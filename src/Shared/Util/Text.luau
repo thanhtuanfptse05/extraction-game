@@ -83,27 +83,62 @@ local function notify()
 	end
 end
 
+-- Bảng chuỗi trong repo được nạp thành một LocalizationTable, để Translator của Roblox
+-- (kể cả trong Studio với Player Emulator) tra được en/vi, và bản dịch tự động trên
+-- Creator Dashboard dùng cùng khóa.
+local TABLE_NAME = "GameStrings"
+
+local function ensureLocalizationTable()
+	local existing = LocalizationService:FindFirstChild(TABLE_NAME)
+	if existing and existing:IsA("LocalizationTable") then
+		return
+	end
+	local localizationTable = Instance.new("LocalizationTable")
+	localizationTable.Name = TABLE_NAME
+	localizationTable.SourceLocaleId = "en"
+	local entries = {}
+	for key, entry in Strings do
+		table.insert(entries, {
+			Key = key,
+			Source = entry.en,
+			Context = "",
+			Example = "",
+			Values = { en = entry.en, vi = entry.vi },
+		})
+	end
+	localizationTable:SetEntries(entries)
+	localizationTable.Parent = LocalizationService
+end
+
+-- Translator của người chơi. Bản Async cần game đã publish; trong Studio (chưa publish)
+-- dùng bản thường, bản này theo đúng Locale đặt trong Player Emulator.
+local function acquireTranslator(player: Player): Translator?
+	local ok, result = pcall(function()
+		return LocalizationService:GetTranslatorForPlayerAsync(player)
+	end)
+	if ok then
+		return result
+	end
+	local okLocal, localResult = pcall(function()
+		return LocalizationService:GetTranslatorForPlayer(player)
+	end)
+	if okLocal then
+		return localResult
+	end
+	Log.warn(`Không lấy được Translator, dùng bảng chuỗi trong repo: {result} / {localResult}`)
+	return nil
+end
+
 -- Chỉ client có ngôn ngữ của người chơi. Lấy Translator ở nền để không chặn lúc nạp.
 if RunService:IsClient() then
 	local player = Players.LocalPlayer :: Player
+	ensureLocalizationTable()
 	task.spawn(function()
-		local ok, result = pcall(function()
-			return LocalizationService:GetTranslatorForPlayerAsync(player)
-		end)
-		if ok then
-			translator = result
-			notify()
-		else
-			Log.warn(`Không lấy được Translator, dùng bảng chuỗi trong repo: {result}`)
-		end
+		translator = acquireTranslator(player)
+		notify()
 	end)
 	player:GetPropertyChangedSignal("LocaleId"):Connect(function()
-		local ok, result = pcall(function()
-			return LocalizationService:GetTranslatorForPlayerAsync(player)
-		end)
-		if ok then
-			translator = result
-		end
+		translator = acquireTranslator(player)
 		notify()
 	end)
 end
