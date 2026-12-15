@@ -40,6 +40,7 @@ function VersionLabelController:Start()
 	render()
 	Text.onLanguageChanged(render)
 
+	label.Text = "Nhặt"
 	gui.Parent = playerGui
 end
 
