@@ -1,0 +1,36 @@
+--!strict
+local ErrorLog = require("../src/Shared/Util/ErrorLog")
+
+return function(t)
+	t.test("gộp lỗi trùng nội dung và đếm số lần", function()
+		local log = ErrorLog.new(5)
+		log:add("boom", "trace", "A", 1)
+		local entry = log:add("boom", "trace", "A", 2)
+		t.eq(entry.count, 2)
+		t.eq(entry.firstAt, 1)
+		t.eq(entry.lastAt, 2)
+		t.eq(#log:recent(), 1)
+		t.eq(log:total(), 2)
+	end)
+
+	t.test("chỉ giữ số lỗi mới nhất theo sức chứa", function()
+		local log = ErrorLog.new(2)
+		log:add("a", "", "S", 1)
+		log:add("b", "", "S", 2)
+		log:add("c", "", "S", 3)
+		local recent = log:recent()
+		t.eq(#recent, 2)
+		t.eq(recent[1].message, "b")
+		t.eq(recent[2].message, "c")
+		-- lỗi đã bị đẩy ra thì thêm lại là lỗi mới
+		local again = log:add("a", "", "S", 4)
+		t.eq(again.count, 1)
+	end)
+
+	t.test("cùng nội dung khác nguồn là hai lỗi", function()
+		local log = ErrorLog.new(5)
+		log:add("x", "", "A", 1)
+		log:add("x", "", "B", 1)
+		t.eq(#log:recent(), 2)
+	end)
+end
