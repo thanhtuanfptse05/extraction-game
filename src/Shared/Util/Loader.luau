@@ -28,7 +28,7 @@ local function collect(folder: Instance): { ModuleScript }
 			table.insert(found, child)
 		end
 	end
-	table.sort(found, function(a, b)
+	table.sort(found, function(a: ModuleScript, b: ModuleScript): boolean
 		return a:GetFullName() < b:GetFullName()
 	end)
 	return found

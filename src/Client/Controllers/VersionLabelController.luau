@@ -10,7 +10,8 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local VersionLabelController = {}
 
 function VersionLabelController:Start()
-	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local player = Players.LocalPlayer :: Player
+	local playerGui = player:WaitForChild("PlayerGui")
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "VersionLabel"

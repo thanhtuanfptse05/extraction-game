@@ -5,7 +5,7 @@
 
 local Ids = {}
 
-local Prefixes: { [string]: string } = table.freeze({
+local Prefixes: { [string]: string } = {
 	char = "char_", -- nhân vật người chơi và NPC
 	wpn = "wpn_", -- súng
 	ammo = "ammo_", -- đạn
@@ -15,7 +15,8 @@ local Prefixes: { [string]: string } = table.freeze({
 	enemy = "enemy_", -- địch và boss
 	prop = "prop_", -- vật trong map
 	build = "build_", -- công trình ở Hideout (về sau)
-})
+}
+table.freeze(Prefixes)
 Ids.Prefixes = Prefixes
 
 -- Trả về true nếu id đúng quy ước.

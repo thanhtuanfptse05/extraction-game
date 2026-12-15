@@ -23,6 +23,11 @@ local warned: { [string]: boolean } = {}
 local listeners: { () -> () } = {}
 
 local function currentLocale(): string
+	-- Trong Studio, Player Emulator chỉ đổi RobloxLocaleId (Player.LocaleId giữ nguyên),
+	-- nên đọc từ đây để thử được mọi ngôn ngữ trước khi publish.
+	if RunService:IsStudio() then
+		return LocalizationService.RobloxLocaleId
+	end
 	if translator then
 		return translator.LocaleId
 	end
@@ -110,22 +115,19 @@ local function ensureLocalizationTable()
 	localizationTable.Parent = LocalizationService
 end
 
--- Translator của người chơi. Bản Async cần game đã publish; trong Studio (chưa publish)
--- dùng bản thường, bản này theo đúng Locale đặt trong Player Emulator.
+-- Translator của người chơi (cần game đã publish). Trong Studio không dùng Translator:
+-- chữ lấy từ bảng chuỗi trong repo theo RobloxLocaleId (xem currentLocale).
 local function acquireTranslator(player: Player): Translator?
+	if RunService:IsStudio() then
+		return nil
+	end
 	local ok, result = pcall(function()
 		return LocalizationService:GetTranslatorForPlayerAsync(player)
 	end)
 	if ok then
-		return result
+		return result :: Translator
 	end
-	local okLocal, localResult = pcall(function()
-		return LocalizationService:GetTranslatorForPlayer(player)
-	end)
-	if okLocal then
-		return localResult
-	end
-	Log.warn(`Không lấy được Translator, dùng bảng chuỗi trong repo: {result} / {localResult}`)
+	Log.warn(`Không lấy được Translator, dùng bảng chuỗi trong repo: {result}`)
 	return nil
 end
 
@@ -137,6 +139,7 @@ if RunService:IsClient() then
 		translator = acquireTranslator(player)
 		notify()
 	end)
+	LocalizationService:GetPropertyChangedSignal("RobloxLocaleId"):Connect(notify)
 	player:GetPropertyChangedSignal("LocaleId"):Connect(function()
 		translator = acquireTranslator(player)
 		notify()
