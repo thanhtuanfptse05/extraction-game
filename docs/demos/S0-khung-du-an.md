@@ -4,7 +4,7 @@
 - **Người làm:** Claude
 - **Nhánh:** `claude/s0-khung-du-an`
 - **Repo:** `thanhtuanfptse05/extraction-game` (riêng tư, tên tạm, đổi được khi bạn chốt tên game)
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (Tuán, 2026-12-16)
 
 ## Mục tiêu
 
