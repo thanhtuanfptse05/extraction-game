@@ -63,7 +63,9 @@ function Theme.freeMouse(parent: Instance)
 	button.Modal = true
 	button.Text = ""
 	button.BackgroundTransparency = 1
-	button.Size = UDim2.fromOffset(0, 0)
+	-- 1x1 px: nút 0x0 có thể bị Roblox coi là không hiện nên Modal không có tác dụng.
+	button.Size = UDim2.fromOffset(1, 1)
+	button.ZIndex = 0
 	button.Selectable = false
 	button.Parent = parent
 end

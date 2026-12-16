@@ -31,9 +31,10 @@ local function row(parent: Instance, order: number): (TextLabel, TextLabel)
 	line.Name = "Line"
 	line.AnchorPoint = Vector2.new(0, 1)
 	line.Position = UDim2.fromScale(0, 1)
-	line.Size = UDim2.new(1, 0, 0, 1)
+	-- 2 px: đường 1 px có thể biến mất khi UIScale thu nhỏ.
+	line.Size = UDim2.new(1, 0, 0, 2)
 	line.BackgroundColor3 = Theme.line
-	line.BackgroundTransparency = 0.8
+	line.BackgroundTransparency = 0.85
 	line.BorderSizePixel = 0
 	line.Parent = frame
 	local label = Theme.label("Label", 18, true)
