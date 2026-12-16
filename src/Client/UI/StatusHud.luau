@@ -194,7 +194,7 @@ function StatusHud.create(parent: Instance): Hud
 	chip.TextWrapped = true
 	chip.TextXAlignment = Enum.TextXAlignment.Left
 	chip.Text = ""
-	chip.Size = UDim2.new(1, 0, 0, 0)
+	chip.Size = UDim2.fromScale(1, 0)
 	chip.AutomaticSize = Enum.AutomaticSize.Y
 	chip.Visible = false
 	chip.Parent = panel
