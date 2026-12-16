@@ -50,12 +50,12 @@ return function(t)
 		t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 90)
 		t.eq(Inventory.countOf(inv, "med_bandage"), 2)
 		t.eq(inv.equipment.gun1.mag, 30)
-		-- 90 viên = 2 ô (60 + 30), 2 băng, 2 nước tăng lực, 2 loot, 2 đồ hộp, 2 chai nước (A8) = 12 ô
+		-- 90 viên = 1 ô (120 một ô), 2 băng, 2 nước tăng lực, 2 loot, 2 đồ hộp, 2 chai nước (A8) = 11 ô
 		local used = 0
 		for _ in inv.cells do
 			used += 1
 		end
-		t.eq(used, 12)
+		t.eq(used, 11)
 		t.eq(Inventory.countOf(inv, "item_canned_food"), 2)
 		t.eq(Inventory.countOf(inv, "item_water_bottle"), 2)
 	end)
@@ -66,11 +66,11 @@ return function(t)
 		t.eq(Inventory.add(inv, defs, BASE, "item_meat", 1), 0)
 	end)
 
-	t.test("đạn xếp chồng tối đa 60 một ô", function()
+	t.test("đạn xếp chồng tối đa 120 một ô", function()
 		local inv = Inventory.new()
-		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 130), 130)
-		t.eq(inv.cells[1].count, 60)
-		t.eq(inv.cells[2].count, 60)
+		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 250), 250)
+		t.eq(inv.cells[1].count, 120)
+		t.eq(inv.cells[2].count, 120)
 		t.eq(inv.cells[3].count, 10)
 	end)
 
@@ -101,10 +101,10 @@ return function(t)
 	t.test("lấy từ vật chứa: không vừa hết thì phần dư ở lại", function()
 		local inv = Inventory.new()
 		Inventory.add(inv, defs, BASE, "item_parts", 5)
-		local container = { { id = "ammo_rifle_sample", count = 100 } }
+		local container = { { id = "ammo_rifle_sample", count = 160 } }
 		local before = sum(Inventory.totals(inv), containerTotals(container))
 		local moved = Inventory.takeFrom(container, 1, inv, defs, BASE)
-		t.eq(moved, 60)
+		t.eq(moved, 120)
 		t.eq(container[1].count, 40)
 		same(t, before, sum(Inventory.totals(inv), containerTotals(container)), "tổng đổi")
 	end)

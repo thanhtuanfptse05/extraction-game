@@ -34,14 +34,14 @@ local list: { Types.ItemDef } = {
 		cells = 14,
 		capacity = 15,
 	},
-	-- Đạn: chồng tối đa 60 viên một ô (kế hoạch A6)
+	-- Đạn: chồng tối đa 120 viên một ô (Tuán chọn 16/12, trước là 60)
 	{
 		id = "ammo_rifle_sample",
 		kind = "ammo",
 		nameKey = "item.ammo_rifle_sample.name",
 		weight = 0.02,
 		value = 1.5,
-		stack = 60,
+		stack = 120,
 	},
 	-- Hồi máu, đồ ăn (A8: đồ hồi thể lực gộp vào nhóm đồ ăn)
 	{
