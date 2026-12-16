@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Vision)
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local RunService = game:GetService("RunService")
 
 local TARGET_TAG = "VisionTarget"
@@ -63,6 +64,11 @@ local function applyDayNight()
 		fade.Range = DayNightMath.lerp(Config.fadeRange, DayNight.fadeRangeNight, darkness)
 		fade.Brightness = DayNightMath.lerp(DayNight.fadeBrightnessDay, DayNight.fadeBrightnessNight, darkness)
 	end
+end
+
+local function currentConeRange(): number
+	local cone = lights.cone
+	return if cone then cone.Range else Config.coneRange
 end
 
 local function addLights(root: BasePart)
@@ -171,6 +177,29 @@ local function checkTargets(character: Model, root: BasePart)
 		end
 		setHidden(target, not visible)
 	end
+end
+
+-- Vật có tag VisionTarget đang bị vật cản che không (A6 dùng để bật viền rương).
+function VisionController.isHidden(target: Instance): boolean
+	return hidden[target] == true
+end
+
+-- Điểm có nằm trong vùng nhìn rõ (nón phía trước hoặc vòng quanh thân) lúc này không.
+function VisionController.inClearZone(point: Vector3): boolean
+	local cam = workspace.CurrentCamera
+	local player = Players.LocalPlayer
+	local character = player and player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if cam == nil or root == nil or not root:IsA("BasePart") then
+		return false
+	end
+	local look = cam.CFrame.LookVector
+	return VisionMath.inClearZone(
+		{ x = root.Position.X, y = root.Position.Y, z = root.Position.Z },
+		{ x = look.X, y = 0, z = look.Z },
+		{ x = point.X, y = point.Y, z = point.Z },
+		{ coneRange = currentConeRange(), coneAngle = Config.coneAngle, bodyRadius = Config.bodyRadius }
+	)
 end
 
 local function onCharacter(character: Model)

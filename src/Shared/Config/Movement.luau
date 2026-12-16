@@ -43,9 +43,6 @@ local Movement = {
 		{ key = "hud.weight_tier.heavy", below = 1.000001, speed = 0.8, cost = 1.6 },
 		{ key = "hud.weight_tier.overloaded", below = math.huge, speed = 0.4, cost = 2.5 },
 	} :: { Types.Tier },
-
-	-- Chỉ trong Studio: phím ] và [ thêm, bớt trọng lượng để thử bốn mức khi chưa có đồ.
-	debugWeightStep = 5,
 }
 
 return Movement

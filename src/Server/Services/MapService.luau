@@ -5,7 +5,9 @@
 --   * Vật cản cao che tầm nhìn, vật nấp thấp, tường rìa, cột đèn ở trại.
 -- Khối xám tạm: Part trơn, không màu, không chi tiết.
 -- Điểm đánh dấu cho A5 (lính, quái) và A7 (điểm rút) nằm trong Map/Markers.
+-- Rương (A6) là Part gắn tag "Container", thuộc tính LootTable; ContainerService lo phần lục.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,11 +20,14 @@ local COVER_GREY = Color3.fromRGB(125, 125, 125)
 local FLOOR_GREY = Color3.fromRGB(105, 105, 105)
 local ZONE_GREY = Color3.fromRGB(175, 175, 175)
 
+local CRATE_GREY = Color3.fromRGB(140, 140, 140)
+
 local MapService = {}
 
 MapService.plan = nil :: RaidPlan.Plan?
 local mapFolder: Folder? = nil
 local random = Random.new()
+local raidListeners: { (RaidPlan.Plan, Folder) -> () } = {}
 
 local function part(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
 	local p = Instance.new("Part")
@@ -86,6 +91,17 @@ local function lamp(parent: Instance, name: string, x: number, z: number)
 	head.CastShadow = false
 end
 
+-- Rương: khối xám có tag "Container" (A6).
+local function crate(parent: Instance, x: number, z: number, loot: string)
+	local size = TestMap.crateSize
+	local box =
+		part(parent, "Crate", Vector3.new(size, size * 0.7, size * 0.8), CFrame.new(x, size * 0.35, z), CRATE_GREY)
+	box:SetAttribute("LootTable", loot)
+	box:SetAttribute("TitleKey", "container.crate")
+	CollectionService:AddTag(box, "Container")
+	CollectionService:AddTag(box, "VisionTarget")
+end
+
 -- Trại: vòng vật nấp thấp có lối vào, cột đèn, chỗ đứng của lính.
 local function camp(parent: Instance, name: string, center: TestMap.Point, size: number, soldiers: number, kind: string)
 	local folder = Instance.new("Folder")
@@ -107,6 +123,12 @@ local function camp(parent: Instance, name: string, center: TestMap.Point, size:
 		local angle = (i / soldiers) * math.pi * 2
 		local r = half * 0.55
 		marker(folder, "SoldierSpot", center.x + math.cos(angle) * r, center.z + math.sin(angle) * r, { camp = kind })
+	end
+	local crates = if kind == "big" then TestMap.bigCampCrates else TestMap.smallCampCrates
+	for i = 1, crates do
+		local angle = (i / crates) * math.pi * 2 + math.pi / 4
+		local r = half * 0.3
+		crate(folder, center.x + math.cos(angle) * r, center.z + math.sin(angle) * r, TestMap.campCrateLoot[kind])
 	end
 end
 
@@ -179,8 +201,20 @@ local function build(plan: RaidPlan.Plan): Folder
 		marker(markers, "MonsterSpot", p.x, p.z, { index = index })
 	end
 
+	local loose = Instance.new("Folder")
+	loose.Name = "Crates"
+	loose.Parent = map
+	for _, p in TestMap.looseCrates do
+		crate(loose, p.x, p.z, TestMap.looseCrateLoot)
+	end
+
 	map.Parent = workspace
 	return map
+end
+
+-- Gọi `callback(plan, mapFolder)` mỗi khi một trận mới dựng xong (kẻ địch, hình nộm dùng).
+function MapService.onRaid(callback: (RaidPlan.Plan, Folder) -> ())
+	table.insert(raidListeners, callback)
 end
 
 local function spawnPosition(): Vector3
@@ -190,6 +224,12 @@ local function spawnPosition(): Vector3
 	return Vector3.new(p.x, 4, p.z)
 end
 
+-- Điểm vào trận, quay mặt vào giữa map.
+function MapService.spawnCFrame(): CFrame
+	local position = spawnPosition()
+	return CFrame.lookAt(position, Vector3.new(0, position.Y, 0))
+end
+
 local function placeCharacter(character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	if root == nil then
@@ -197,7 +237,7 @@ local function placeCharacter(character: Model)
 	end
 	-- Đợi một nhịp để Roblox đặt nhân vật xong rồi mới dời tới điểm vào trận.
 	task.wait()
-	character:PivotTo(CFrame.new(spawnPosition()))
+	character:PivotTo(MapService.spawnCFrame())
 end
 
 -- Dựng lại map với các khu ngẫu nhiên mới (A7 gọi khi vào trận mới).
@@ -215,7 +255,11 @@ function MapService.newRaid()
 		return random:NextInteger(min, max)
 	end)
 	MapService.plan = plan
-	mapFolder = build(plan)
+	local folder = build(plan)
+	mapFolder = folder
+	for _, callback in raidListeners do
+		task.spawn(callback, plan, folder)
+	end
 	Log.info(
 		`Trận mới: điểm vào {plan.spawn}, chỗ quái {table.concat(plan.monsterSpots, ",")}, trại nhỏ {table.concat(
 			plan.smallCamps,

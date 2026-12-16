@@ -1,9 +1,128 @@
 --!strict
 -- Kiểu dữ liệu dùng chung. Claude giữ file này; Codex chỉ đọc.
--- v0: chỉ có kiểu nền. Kiểu cho asset (bảng màu, luật model, file meta) thêm sau khi
--- Tuán duyệt bản thiết kế art bible. Kiểu gameplay (vật phẩm, súng, địch) thêm ở các task A.
+-- v1 (đợt 2 chặng A): vật phẩm, vũ khí, kẻ địch, bảng tỉ lệ rương, bộ đồ mẫu, túi đồ.
+-- Kiểu cho asset (bảng màu, luật model, file meta) thêm sau khi Tuán duyệt art bible.
 
 -- Kích thước theo stud, trục Roblox: x ngang, y cao, z sâu.
 export type Size3 = { x: number, y: number, z: number }
+
+-- Nhóm vật phẩm (D-009): đạn, hồi máu, hồi thể lực, đồ loot, vũ khí, balo.
+export type ItemKind = "ammo" | "med" | "stamina" | "loot" | "gun" | "melee" | "backpack"
+
+-- Tác dụng khi dùng (hồi máu, hồi thể lực), rải đều trong `duration` giây.
+export type ItemUse = {
+	health: number?,
+	stamina: number?,
+	duration: number,
+}
+
+export type ItemDef = {
+	id: string, -- đúng quy ước Contracts/Ids
+	kind: ItemKind,
+	nameKey: string, -- khóa chuỗi, ví dụ "item.ammo_rifle_sample.name"
+	shortKey: string?, -- tên ngắn trên ô đồ (khi chưa có icon); thiếu thì dùng nameKey
+	weight: number, -- kg mỗi đơn vị
+	value: number, -- giá trị mỗi đơn vị (con số không tên tiền tệ, câu hỏi 7)
+	stack: number, -- số tối đa trong một ô
+	use: ItemUse?, -- có thì dùng được từ ô dùng nhanh
+	weapon: string?, -- kind gun/melee: id trong Data/Weapons
+	cells: number?, -- kind backpack: số ô thêm
+	capacity: number?, -- kind backpack: kg sức mang thêm
+}
+
+-- Độ lệch đạn theo tư thế, đơn vị độ (bản giao phần 3).
+export type Spread = {
+	stand: number,
+	walk: number,
+	sprint: number,
+}
+
+export type GunDef = {
+	id: string,
+	kind: "gun",
+	damage: number,
+	rpm: number,
+	magazine: number,
+	reloadTime: number,
+	bulletSpeed: number, -- stud/giây
+	range: number, -- stud, đạn bay quá thì mất
+	ammo: string, -- id item đạn
+	spread: Spread,
+	aimSpreadMul: number, -- ngắm: nhân độ lệch
+	bloomPerShot: number, -- độ, tản thêm mỗi phát
+	bloomMax: number,
+	bloomRecover: number, -- độ/giây
+	recoilPitch: number, -- độ, giật camera lên mỗi phát
+	recoilYaw: number, -- độ, giật ngang ngẫu nhiên tối đa
+}
+
+export type MeleeDef = {
+	id: string,
+	kind: "melee",
+	damage: number,
+	range: number,
+	cooldown: number,
+	arc: number, -- độ, bề rộng vùng chém phía trước
+}
+
+export type WeaponDef = GunDef | MeleeDef
+
+export type LootEntry = {
+	item: string,
+	weight: number, -- trọng số khi bốc thăm
+	min: number,
+	max: number,
+}
+
+export type LootTable = {
+	id: string,
+	rolls: { min: number, max: number }, -- số lần bốc
+	entries: { LootEntry },
+	guaranteed: { { item: string, count: number } }?, -- luôn có (ví dụ súng trên xác lính)
+}
+
+export type EnemyKind = "soldier" | "monster"
+
+export type EnemyDef = {
+	id: string,
+	kind: EnemyKind,
+	nameKey: string,
+	health: number,
+	walkSpeed: number,
+	runSpeed: number,
+	weapon: string?, -- lính: id súng trong Data/Weapons
+	spreadExtra: number?, -- lính: độ lệch cộng thêm (kém chính xác hơn người chơi)
+	fireInterval: number?, -- lính: giây giữa hai phát
+	damage: number?, -- quái: sát thương cắn
+	attackRange: number,
+	attackCooldown: number?,
+	visionRange: number,
+	visionAngle: number,
+	darknessAffects: boolean, -- ban đêm nhìn ngắn đi (lính có, quái không)
+	loot: string, -- id bảng tỉ lệ cho xác
+	bodyColor: { number }?, -- màu khối xám tạm {r, g, b} 0-255
+	scale: number?,
+}
+
+-- Một ô đồ. `mag` chỉ có ở súng: số đạn đang nằm trong băng.
+export type Stack = {
+	id: string,
+	count: number,
+	mag: number?,
+}
+
+export type EquipSlot = "backpack" | "gun1" | "gun2" | "melee"
+
+-- Túi đồ của một người chơi trong trận. Server giữ bản gốc; client chỉ nhận bản sao.
+export type Inventory = {
+	equipment: { [string]: Stack }, -- khóa là EquipSlot
+	cells: { [number]: Stack }, -- ô 1..n, có thể trống
+	quick: { [number]: string }, -- ô dùng nhanh 1..4 (phím 4 đến 7) -> id item
+}
+
+export type Kit = {
+	equipment: { [string]: string },
+	items: { { item: string, count: number } },
+}
 
 return {}

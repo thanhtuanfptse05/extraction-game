@@ -1,0 +1,90 @@
+--!strict
+-- Vật phẩm mẫu chặng A (Claude viết, Tuán đồng ý 16/12; Codex nhận lại từ giai đoạn sau).
+-- Mọi con số là thông số tạm, chỉnh khi chơi thử. Tên là khóa chuỗi, chữ nằm ở Localization/Strings.
+
+local Types = require("../Contracts/Types")
+
+local list: { Types.ItemDef } = {
+	-- Vũ khí và trang bị
+	{
+		id = "wpn_rifle_sample",
+		kind = "gun",
+		nameKey = "item.wpn_rifle_sample.name",
+		weight = 3.5,
+		value = 300,
+		stack = 1,
+		weapon = "wpn_rifle_sample",
+	},
+	{
+		id = "wpn_knife",
+		kind = "melee",
+		nameKey = "item.wpn_knife.name",
+		weight = 0.3,
+		value = 30,
+		stack = 1,
+		weapon = "wpn_knife",
+	},
+	{
+		id = "gear_backpack_sample",
+		kind = "backpack",
+		nameKey = "item.gear_backpack_sample.name",
+		weight = 1,
+		value = 80,
+		stack = 1,
+		cells = 14,
+		capacity = 15,
+	},
+	-- Đạn: chồng tối đa 60 viên một ô (kế hoạch A6)
+	{
+		id = "ammo_rifle_sample",
+		kind = "ammo",
+		nameKey = "item.ammo_rifle_sample.name",
+		weight = 0.02,
+		value = 1.5,
+		stack = 60,
+	},
+	-- Hồi máu, hồi thể lực
+	{
+		id = "med_bandage",
+		kind = "med",
+		nameKey = "item.med_bandage.name",
+		weight = 0.1,
+		value = 40,
+		stack = 1,
+		use = { health = 30, duration = 3 },
+	},
+	{
+		id = "item_energy_drink",
+		kind = "stamina",
+		nameKey = "item.item_energy_drink.name",
+		weight = 0.35,
+		value = 35,
+		stack = 1,
+		use = { stamina = 40, duration = 2 },
+	},
+	-- Đồ loot mẫu (có trọng lượng và giá trị)
+	{
+		id = "item_old_watch",
+		kind = "loot",
+		nameKey = "item.item_old_watch.name",
+		weight = 0.1,
+		value = 120,
+		stack = 1,
+	},
+	{ id = "item_parts", kind = "loot", nameKey = "item.item_parts.name", weight = 0.5, value = 60, stack = 1 },
+	-- Xác quái: thịt, da, xương, răng (D-009)
+	{ id = "item_meat", kind = "loot", nameKey = "item.item_meat.name", weight = 0.8, value = 20, stack = 1 },
+	{ id = "item_hide", kind = "loot", nameKey = "item.item_hide.name", weight = 0.6, value = 35, stack = 1 },
+	{ id = "item_bone", kind = "loot", nameKey = "item.item_bone.name", weight = 0.4, value = 15, stack = 1 },
+	{ id = "item_teeth", kind = "loot", nameKey = "item.item_teeth.name", weight = 0.1, value = 25, stack = 1 },
+}
+
+local byId: { [string]: Types.ItemDef } = {}
+for _, def in list do
+	byId[def.id] = table.freeze(def)
+end
+
+return table.freeze({
+	list = table.freeze(list),
+	byId = table.freeze(byId),
+})
