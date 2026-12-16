@@ -179,7 +179,7 @@ end
 
 function DataService:Init()
 	local name = Profile.storeName(Config, game.GameId)
-	store = ProfileStore.New(name, Profile.template()) :: any
+	store = ProfileStore.New(name, Profile.template() :: any) :: any
 	Log.info(`kho dữ liệu: {name}`)
 end
 
