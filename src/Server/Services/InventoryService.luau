@@ -53,7 +53,17 @@ function InventoryService.changed(player: Player)
 		-- Không được xảy ra: logic thuần đã test. Ghi lỗi để bắt bug P0.
 		Log.error(`Túi đồ của {player.Name} sai: {table.concat(problems, "; ")}`)
 	end
-	Net.event("Inventory"):FireClient(player, Inventory.clone(inv), {
+	-- Ô trống làm bảng thưa; Remote không giữ được bảng thưa nên đổi khóa số thành chuỗi.
+	local copy = Inventory.clone(inv)
+	local cells: { [string]: Types.Stack } = {}
+	for index, stack in copy.cells do
+		cells[tostring(index)] = stack
+	end
+	local quick: { [string]: string } = {}
+	for index, id in copy.quick do
+		quick[tostring(index)] = id
+	end
+	Net.event("Inventory"):FireClient(player, { equipment = copy.equipment, cells = cells, quick = quick }, {
 		cells = Inventory.cellCount(inv, Items.byId, Config.baseCells),
 		capacity = Inventory.capacity(inv, Items.byId, Movement.carryCapacity),
 		weight = Inventory.weight(inv, Items.byId),

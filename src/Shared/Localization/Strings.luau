@@ -16,6 +16,31 @@ export type Entry = {
 }
 
 local Strings: { [string]: Entry } = {
+	["action.searching"] = {
+		en = "Searching",
+		vi = "Đang lục",
+		context = "Thanh tiến trình dưới tâm ngắm khi đang mở rương hay xác",
+	},
+	["action.seconds_left"] = {
+		en = "{seconds} s",
+		vi = "{seconds} s",
+		context = "Số giây còn lại trên thanh tiến trình",
+	},
+	["container.crate"] = {
+		en = "Wooden crate",
+		vi = "Thùng gỗ",
+		context = "Tên vật chứa",
+	},
+	["container.monster_body"] = {
+		en = "Beast carcass",
+		vi = "Xác quái",
+		context = "Tên vật chứa",
+	},
+	["container.soldier_body"] = {
+		en = "Soldier's body",
+		vi = "Xác lính",
+		context = "Tên vật chứa",
+	},
 	["enemy.enemy_monster_basic.name"] = {
 		en = "Wild beast",
 		vi = "Quái hoang",
@@ -76,6 +101,16 @@ local Strings: { [string]: Entry } = {
 		vi = "{current} / {capacity} kg",
 		context = "Trọng lượng đang mang / sức mang tối đa",
 	},
+	["interact.pick_up"] = {
+		en = "Pick up {name}",
+		vi = "Nhặt {name}",
+		context = "Gợi ý phím dưới tâm ngắm; {name} là tên món đồ dưới đất",
+	},
+	["interact.search"] = {
+		en = "Search {name}",
+		vi = "Lục {name}",
+		context = "Gợi ý phím dưới tâm ngắm; {name} là tên vật chứa",
+	},
 	["item.ammo_rifle_sample.name"] = {
 		en = "Sample rifle ammo",
 		vi = "Đạn súng mẫu",
@@ -135,6 +170,176 @@ local Strings: { [string]: Entry } = {
 		en = "Sample rifle",
 		vi = "Súng mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ",
+	},
+	["item_kind.ammo"] = {
+		en = "Ammo",
+		vi = "Đạn",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.backpack"] = {
+		en = "Backpack",
+		vi = "Balo",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.gun"] = {
+		en = "Gun",
+		vi = "Súng",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.loot"] = {
+		en = "Loot",
+		vi = "Đồ bán được",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.med"] = {
+		en = "Healing",
+		vi = "Hồi máu",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.melee"] = {
+		en = "Melee weapon",
+		vi = "Vũ khí cận chiến",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.stamina"] = {
+		en = "Stamina",
+		vi = "Hồi thể lực",
+		context = "Nhóm vật phẩm",
+	},
+	["loot.backpack"] = {
+		en = "Backpack",
+		vi = "Balo",
+		context = "Tiêu đề phần ô balo",
+	},
+	["loot.cells_used"] = {
+		en = "{used} / {total} slots",
+		vi = "{used} / {total} ô",
+		context = "Số ô đã dùng / tổng số ô",
+	},
+	["loot.close"] = {
+		en = "Close",
+		vi = "Đóng",
+		context = "Nút đóng màn balo",
+	},
+	["loot.drop"] = {
+		en = "Drop",
+		vi = "Vứt",
+		context = "Nút vứt món đang chọn ra đất",
+	},
+	["loot.equip"] = {
+		en = "Equip",
+		vi = "Trang bị",
+		context = "Nút trang bị món đang chọn",
+	},
+	["loot.equipment"] = {
+		en = "Equipment",
+		vi = "Trang bị",
+		context = "Tiêu đề cột trái màn balo",
+	},
+	["loot.hint_empty"] = {
+		en = "Select an item to see details",
+		vi = "Chọn một món để xem chi tiết",
+		context = "Cột giữa khi chưa chọn món",
+	},
+	["loot.hint_selected"] = {
+		en = "Tab closes this screen",
+		vi = "Tab để đóng màn này",
+		context = "Gợi ý dưới cột giữa",
+	},
+	["loot.item_count"] = {
+		en = "{count} items",
+		vi = "{count} món",
+		context = "Số món trong vật chứa",
+	},
+	["loot.kg"] = {
+		en = "{value} kg",
+		vi = "{value} kg",
+		context = "Trọng lượng một món",
+	},
+	["loot.mag_value"] = {
+		en = "{mag} / {magazine}",
+		vi = "{mag} / {magazine}",
+		context = "Đạn trong băng / sức chứa băng",
+	},
+	["loot.put"] = {
+		en = "Put in",
+		vi = "Bỏ vào",
+		context = "Nút bỏ món đang chọn vào vật chứa",
+	},
+	["loot.quick_slot"] = {
+		en = "Quick slot",
+		vi = "Ô dùng nhanh",
+		context = "Tiêu đề hàng nút gán ô dùng nhanh",
+	},
+	["loot.slot.backpack"] = {
+		en = "Backpack",
+		vi = "Balo",
+		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.slot.gun1"] = {
+		en = "Gun 1",
+		vi = "Súng 1",
+		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.slot.gun2"] = {
+		en = "Gun 2",
+		vi = "Súng 2",
+		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.slot.melee"] = {
+		en = "Melee",
+		vi = "Cận chiến",
+		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.stacks_to"] = {
+		en = "{kind} · stacks up to {count}",
+		vi = "{kind} · xếp chồng tối đa {count}",
+		context = "Mô tả loại đồ xếp chồng được",
+	},
+	["loot.stat_count"] = {
+		en = "Quantity",
+		vi = "Số lượng",
+		context = "Dòng chỉ số",
+	},
+	["loot.stat_mag"] = {
+		en = "In magazine",
+		vi = "Đạn trong băng",
+		context = "Dòng chỉ số của súng",
+	},
+	["loot.stat_value"] = {
+		en = "Value",
+		vi = "Giá trị",
+		context = "Dòng chỉ số; con số không có tên tiền tệ",
+	},
+	["loot.stat_weight"] = {
+		en = "Weight",
+		vi = "Trọng lượng",
+		context = "Dòng chỉ số",
+	},
+	["loot.take"] = {
+		en = "Take ({key})",
+		vi = "Lấy ({key})",
+		context = "Nút lấy món đang chọn; {key} là phím tắt",
+	},
+	["loot.take_all"] = {
+		en = "Take all",
+		vi = "Lấy hết",
+		context = "Nút lấy hết đồ trong vật chứa",
+	},
+	["loot.unequip"] = {
+		en = "Unequip",
+		vi = "Tháo",
+		context = "Nút tháo trang bị vào balo",
+	},
+	["loot.use_health"] = {
+		en = "Restores {amount} health in {seconds} s",
+		vi = "Hồi {amount} máu trong {seconds} giây",
+		context = "Mô tả đồ hồi máu",
+	},
+	["loot.use_stamina"] = {
+		en = "Restores {amount} stamina in {seconds} s",
+		vi = "Hồi {amount} thể lực trong {seconds} giây",
+		context = "Mô tả đồ hồi thể lực",
 	},
 }
 
