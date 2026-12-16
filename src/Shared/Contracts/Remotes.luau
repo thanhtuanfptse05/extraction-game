@@ -53,6 +53,13 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "view: { titleKey, items: { Stack }, target: Instance }?" },
 	},
+
+	-- Rút, chết, tổng kết (A7)
+	NewRaid = { direction = "toServer", args = {}, rate = 1 },
+	-- Đang đứng trong vòng rút: thời điểm rút xong theo giờ server (workspace:GetServerTimeNow); nil = ra khỏi vòng.
+	ExtractState = { direction = "toClient", args = { "endsAt: number?", "duration: number" } },
+	RaidEnded = { direction = "toClient", args = { "summary: RaidSummary" } },
+	RaidStarted = { direction = "toClient", args = {} },
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

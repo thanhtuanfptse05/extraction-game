@@ -1,0 +1,232 @@
+--!strict
+-- Một trận từ lúc vào tới lúc rút hoặc chết (bản giao phần 6, D-010; kế hoạch A7).
+--   * Vòng rút cố định: đứng trong vòng đủ thời gian thì tự rút; ra khỏi vòng thì đếm lại.
+--     Trong lúc chờ vẫn đánh và bị đánh như thường.
+--   * Rút: giữ toàn bộ đồ. Chết: mất hết trừ dao. Thoát game giữa trận tính là chết.
+--   * Hết trận: màn tổng kết (số địch đã hạ, giá trị đồ mang về nếu sống, thời gian trận).
+--     Bấm nút là vào trận mới ở điểm vào ngẫu nhiên với bộ đồ mẫu (chặng A không lưu gì giữa các trận).
+--   * Server tự sinh nhân vật (tắt CharacterAutoLoads) để chết không tự hồi sinh giữa trận.
+-- Logic thuần ở Util/Raid (đã test bằng Lune).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Raid)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Raid = require(ReplicatedStorage.Shared.Util.Raid)
+local TestMap = require(ReplicatedStorage.Shared.Config.TestMap)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+local ActionService = require(script.Parent.ActionService)
+local CombatService = require(script.Parent.CombatService)
+local ContainerService = require(script.Parent.ContainerService)
+local DayNightService = require(script.Parent.DayNightService)
+local InventoryService = require(script.Parent.InventoryService)
+local MapService = require(script.Parent.MapService)
+
+type State = {
+	status: Types.RaidStatus,
+	startedAt: number,
+	kills: number,
+	waited: number?, -- giây đã đứng trong vòng rút (nil = ngoài vòng)
+}
+
+local RaidService = {}
+
+local states: { [Player]: State } = {}
+
+function RaidService.status(player: Player): Types.RaidStatus?
+	local state = states[player]
+	return if state then state.status else nil
+end
+
+local function rootOf(player: Player): BasePart?
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		return root
+	end
+	return nil
+end
+
+local function sendExtract(player: Player, waited: number?)
+	local endsAt = if waited then workspace:GetServerTimeNow() + (Config.extractTime - waited) else nil
+	Net.event("ExtractState"):FireClient(player, endsAt, Config.extractTime)
+end
+
+-- Kết thúc trận của một người chơi: dừng mọi việc đang làm, gửi màn tổng kết.
+local function finish(player: Player, outcome: "extracted" | "dead")
+	local state = states[player]
+	if state == nil or state.status ~= "in_raid" then
+		return
+	end
+	state.status = outcome
+	if state.waited then
+		state.waited = nil
+		sendExtract(player, nil)
+	end
+	ActionService.cancel(player)
+	ContainerService.close(player)
+
+	local inv = InventoryService.get(player)
+	local value = 0
+	if inv then
+		if outcome == "dead" then
+			local lost = Raid.loseOnDeath(inv)
+			InventoryService.changed(player)
+			Log.info(`{player.Name} chết, mất {lost} món (giữ dao)`)
+		else
+			value = Inventory.value(inv, Items.byId)
+		end
+	end
+	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)
+	Log.info(
+		`{player.Name} hết trận: {outcome}, hạ {summary.kills}, giá trị {summary.value}, {summary.duration} giây`
+	)
+
+	local delay = if outcome == "dead" then Config.deathScreenDelay else Config.extractScreenDelay
+	task.delay(delay, function()
+		if player.Parent == nil or states[player] ~= state or state.status ~= outcome then
+			return
+		end
+		Net.event("RaidEnded"):FireClient(player, summary)
+		-- Rút xong thì nhân vật rời map (kẻ địch không còn đánh được).
+		if outcome == "extracted" and player.Character then
+			player.Character:Destroy()
+		end
+	end)
+end
+
+local function onCharacter(player: Player, character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if humanoid == nil or not humanoid:IsA("Humanoid") then
+		return
+	end
+	humanoid.Died:Connect(function()
+		if player.Character == character then
+			finish(player, "dead")
+		end
+	end)
+end
+
+-- Bắt đầu trận cho một người chơi. Dựng lại map khi không còn ai khác đang ở trong trận.
+local function startRaid(player: Player)
+	local someoneInRaid = false
+	for other, state in states do
+		if other ~= player and state.status == "in_raid" then
+			someoneInRaid = true
+		end
+	end
+	if not someoneInRaid and states[player] ~= nil then
+		MapService.newRaid()
+		DayNightService.restart()
+		local ground = workspace:FindFirstChild("GroundItems")
+		if ground then
+			ground:ClearAllChildren()
+		end
+	end
+	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil }
+	Net.event("RaidStarted"):FireClient(player)
+	-- Nhân vật mới: InventoryService phát bộ đồ mẫu, MapService đặt ở điểm vào trận.
+	task.spawn(function()
+		player:LoadCharacterAsync()
+	end)
+end
+
+local function checkExtraction(dt: number)
+	for player, state in states do
+		if state.status ~= "in_raid" then
+			continue
+		end
+		local root = rootOf(player)
+		local alive = player.Character ~= nil and CombatService.isAlive(player.Character)
+		local inside = false
+		if root and alive then
+			inside = Raid.insideAny(
+				root.Position.X,
+				root.Position.Z,
+				TestMap.extractionPoints,
+				TestMap.extractionRadius
+			) ~= nil
+		end
+		local before = state.waited
+		local waited, done = Raid.stepExtract(before, inside, dt, Config.extractTime)
+		state.waited = waited
+		if done then
+			finish(player, "extracted")
+		elseif (before == nil) ~= (waited == nil) then
+			-- Vừa vào hoặc vừa ra khỏi vòng: báo máy người chơi để hiện hay tắt đồng hồ.
+			sendExtract(player, waited)
+		end
+	end
+end
+
+function RaidService:Init()
+	-- Server tự sinh nhân vật: chết thì nằm đó tới khi người chơi bấm vào trận mới.
+	Players.CharacterAutoLoads = false
+	Net.event("ExtractState")
+	Net.event("RaidEnded")
+	Net.event("RaidStarted")
+end
+
+function RaidService:Start()
+	CombatService.onKilled(function(model: Model, source: Model?)
+		if source == nil or CombatService.sideOf(model) ~= "enemy" then
+			return
+		end
+		local killer = Players:GetPlayerFromCharacter(source)
+		local state = killer and states[killer]
+		if state and state.status == "in_raid" then
+			state.kills += 1
+		end
+	end)
+
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(function(character: Model)
+			onCharacter(player, character)
+		end)
+		if player.Character then
+			task.spawn(onCharacter, player, player.Character)
+		end
+		-- Trận đầu dùng map MapService đã dựng lúc khởi động.
+		if states[player] == nil then
+			startRaid(player)
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayer, player)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		local state = states[player]
+		if state and state.status == "in_raid" then
+			-- D-010: thoát giữa trận tính là chết. Chặng A không lưu gì nên chỉ ghi lại.
+			Log.info(`{player.Name} thoát giữa trận: tính là chết`)
+		end
+		states[player] = nil
+	end)
+
+	Net.on("NewRaid", function(player: Player)
+		local state = states[player]
+		if state == nil or state.status == "in_raid" then
+			return
+		end
+		startRaid(player)
+	end)
+
+	task.spawn(function()
+		local last = os.clock()
+		while true do
+			task.wait(Config.checkInterval)
+			local now = os.clock()
+			checkExtraction(now - last)
+			last = now
+		end
+	end)
+end
+
+return RaidService

@@ -71,6 +71,11 @@ function Text.number(n: number): string
 	return Format.number(n, Text.language())
 end
 
+-- Số có đúng `places` chữ số thập phân theo ngôn ngữ đang dùng (đồng hồ đếm: "6,4").
+function Text.fixed(n: number, places: number): string
+	return Format.fixed(n, places, Text.language())
+end
+
 -- Gọi callback khi người chơi đổi ngôn ngữ, để màn hình vẽ lại chữ. Trả về hàm hủy đăng ký.
 function Text.onLanguageChanged(callback: () -> ()): () -> ()
 	table.insert(listeners, callback)

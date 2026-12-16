@@ -1,6 +1,7 @@
 --!strict
 -- Kiểu dữ liệu dùng chung. Claude giữ file này; Codex chỉ đọc.
 -- v1 (đợt 2 chặng A): vật phẩm, vũ khí, kẻ địch, bảng tỉ lệ rương, bộ đồ mẫu, túi đồ.
+-- Đợt 3 (A7, chỉ thêm, không tăng version): trạng thái một trận và dữ liệu tổng kết.
 -- Kiểu cho asset (bảng màu, luật model, file meta) thêm sau khi Tuán duyệt art bible.
 
 -- Kích thước theo stud, trục Roblox: x ngang, y cao, z sâu.
@@ -123,6 +124,18 @@ export type Inventory = {
 export type Kit = {
 	equipment: { [string]: string },
 	items: { { item: string, count: number } },
+}
+
+-- Trạng thái của người chơi trong một trận (A7, D-010).
+export type RaidStatus = "in_raid" | "extracted" | "dead"
+
+-- Dữ liệu màn tổng kết sau trận.
+export type RaidSummary = {
+	outcome: "extracted" | "dead",
+	kills: number, -- số kẻ địch đã hạ
+	value: number, -- tổng giá trị đồ mang về; chết thì 0
+	duration: number, -- giây, từ lúc vào trận
+	xp: number?, -- chừa khung kinh nghiệm và cấp, chưa tính
 }
 
 return {}
