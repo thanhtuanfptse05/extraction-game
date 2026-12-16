@@ -53,12 +53,14 @@ local shotListeners: { (Vector3, Model?) -> () } = {}
 local random = Random.new()
 
 local function stateOf(player: Player): State
-	local state = states[player]
-	if state == nil then
-		state = { slot = "gun1", lastFire = -math.huge, lastMelee = -math.huge, reloadToken = 0, reloadEnds = nil }
-		states[player] = state
+	local existing = states[player]
+	if existing then
+		return existing
 	end
-	return state :: State
+	local created: State =
+		{ slot = "gun1", lastFire = -math.huge, lastMelee = -math.huge, reloadToken = 0, reloadEnds = nil }
+	states[player] = created
+	return created
 end
 
 -- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao).

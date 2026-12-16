@@ -81,10 +81,10 @@ local list: { Types.ItemDef } = {
 
 local byId: { [string]: Types.ItemDef } = {}
 for _, def in list do
-	byId[def.id] = table.freeze(def)
+	byId[def.id] = def
 end
 
-return table.freeze({
-	list = table.freeze(list),
-	byId = table.freeze(byId),
-})
+return {
+	list = list,
+	byId = byId,
+}

@@ -19,4 +19,4 @@ local kit: Types.Kit = {
 	},
 }
 
-return table.freeze(kit)
+return kit
