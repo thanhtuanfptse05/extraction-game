@@ -1,0 +1,22 @@
+--!strict
+-- Bộ đồ mẫu mỗi lần vào trận (D-010, kế hoạch A6): súng mẫu, balo mẫu, dao, 90 viên đạn,
+-- 2 băng cá nhân, 2 nước tăng lực, 2 món loot.
+
+local Types = require("../Contracts/Types")
+
+local kit: Types.Kit = {
+	equipment = {
+		backpack = "gear_backpack_sample",
+		gun1 = "wpn_rifle_sample",
+		melee = "wpn_knife",
+	},
+	items = {
+		{ item = "ammo_rifle_sample", count = 90 },
+		{ item = "med_bandage", count = 2 },
+		{ item = "item_energy_drink", count = 2 },
+		{ item = "item_old_watch", count = 1 },
+		{ item = "item_parts", count = 1 },
+	},
+}
+
+return kit

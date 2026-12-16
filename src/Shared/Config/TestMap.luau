@@ -49,6 +49,23 @@ local TestMap = {
 	smallCampsUsed = 2,
 	smallCampSoldiers = 2,
 
+	-- Rương (A6): mỗi trại có rương, rương trại lớn tốt hơn; thêm vài thùng rải rác.
+	bigCampCrates = 3,
+	smallCampCrates = 1,
+	campCrateLoot = { big = "loot_crate_camp_big", small = "loot_crate_basic" } :: { [string]: string },
+	looseCrateLoot = "loot_crate_basic",
+	looseCrates = {
+		{ x = -60, z = -52 },
+		{ x = 66, z = -70 },
+		{ x = -100, z = 66 },
+		{ x = 25, z = 165 },
+		{ x = 155, z = 75 },
+		{ x = -145, z = -95 },
+		{ x = 120, z = 66 },
+		{ x = -30, z = 36 },
+	} :: { Point },
+	crateSize = 3,
+
 	-- Vật cản: cao, chắn đường và che tầm nhìn.
 	obstacles = {
 		{ x = -60, z = -60, w = 30, h = 12, d = 2 },

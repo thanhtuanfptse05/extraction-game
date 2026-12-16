@@ -5,6 +5,9 @@
 --   * Bốn mức trọng lượng: đi chậm hơn và tốn thể lực hơn khi chạy, lăn.
 -- Lăn né đi theo phím di chuyển đang giữ; không giữ phím nào thì lăn về phía trước (Tuán duyệt 16/12).
 -- Bản này PvE một người: thể lực tính ở máy người chơi. Server kiểm khi có PvP.
+-- A4: ngắm đi chậm 40%; lăn né báo server để đạn và đòn không trúng.
+-- A6: trọng lượng thật từ túi đồ; đang dùng đồ thì đi chậm, đang mở rương thì đứng yên;
+--     chạy nhanh hoặc lăn khi đang dùng đồ thì ngắt việc đó.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -12,7 +15,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
 local CameraController = require(script.Parent.CameraController)
 
@@ -31,13 +37,15 @@ export type Status = {
 
 local stamina = Stamina.new(Config.stamina)
 local weight = 0
+local capacity = Config.carryCapacity
+local aiming = false
+local sprinting = false
 local rolling = false
 local lastRoll = -math.huge
 local character: Model? = nil
 local listeners: { (Status) -> () } = {}
 
 function MovementController.status(): Status
-	local capacity = Config.carryCapacity
 	local index, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	return {
 		stamina = stamina.value,
@@ -56,9 +64,35 @@ function MovementController.onStatus(callback: (Status) -> ())
 	table.insert(listeners, callback)
 end
 
--- A6 gọi khi balo đổi trọng lượng.
-function MovementController.setWeight(kg: number)
+-- A6 gọi khi túi đồ đổi: trọng lượng đang mang và sức mang (balo thêm sức mang).
+function MovementController.setWeight(kg: number, maxKg: number?)
 	weight = math.max(0, kg)
+	if maxKg then
+		capacity = maxKg
+	end
+end
+
+-- A4: đang ngắm thì đi chậm lại.
+function MovementController.setAiming(value: boolean)
+	aiming = value
+end
+
+-- A4: đang chạy nhanh (độ lệch súng lớn nhất).
+function MovementController.isSprinting(): boolean
+	return sprinting
+end
+
+-- A6: đồ hồi thể lực (server báo qua Remote ItemEffect).
+function MovementController.addStamina(amount: number)
+	stamina.value = math.min(Config.stamina.max, stamina.value + amount)
+	if stamina.value >= Config.stamina.resprintAt then
+		stamina.exhausted = false
+	end
+end
+
+local function busy(): string?
+	local model = character
+	return if model then model:GetAttribute("Busy") :: string? else nil
 end
 
 -- Đang lăn: A4 dùng để đạn và đòn không trúng.
@@ -87,12 +121,16 @@ local function roll()
 	if os.clock() - lastRoll < Config.rollDuration + Config.rollCooldown then
 		return
 	end
-	local _, tier = Stamina.tierFor(weight, Config.carryCapacity, Config.tiers)
+	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	if not Stamina.tryRoll(stamina, Config.rollCost, tier.cost) then
 		return
 	end
 	lastRoll = os.clock()
 	rolling = true
+	Net.event("Roll"):FireServer()
+	if busy() then
+		Net.event("CancelAction"):FireServer()
+	end
 
 	local direction = humanoid.MoveDirection
 	if direction.Magnitude < 0.1 then
@@ -137,14 +175,30 @@ local function step(dt: number)
 	if humanoid == nil then
 		return
 	end
-	local _, tier = Stamina.tierFor(weight, Config.carryCapacity, Config.tiers)
+	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and moving and not rolling
-	local sprinting = wantsSprint and Stamina.canSprint(stamina)
+	local wasSprinting = sprinting
+	sprinting = wantsSprint and Stamina.canSprint(stamina)
 	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost, Config.stamina)
 
+	-- Chạy nhanh ngắt việc đang làm (dùng đồ, mở rương).
+	local job = busy()
+	if sprinting and not wasSprinting and job then
+		Net.event("CancelAction"):FireServer()
+	end
+
 	local base = if sprinting then Config.sprintSpeed else Config.walkSpeed
-	humanoid.WalkSpeed = base * tier.speed
+	local mul = tier.speed
+	if aiming and not sprinting then
+		mul *= Combat.aimWalkMul
+	end
+	if job == "use" and not sprinting then
+		mul *= InventoryConfig.useWalkMul
+	elseif job == "open" then
+		mul = 0
+	end
+	humanoid.WalkSpeed = base * mul
 
 	local status = MovementController.status()
 	for _, callback in listeners do
@@ -173,18 +227,11 @@ function MovementController:Start()
 		Enum.KeyCode.Space
 	)
 
-	if RunService:IsStudio() then
-		UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-			if processed then
-				return
-			end
-			if input.KeyCode == Enum.KeyCode.RightBracket then
-				MovementController.setWeight(weight + Config.debugWeightStep)
-			elseif input.KeyCode == Enum.KeyCode.LeftBracket then
-				MovementController.setWeight(weight - Config.debugWeightStep)
-			end
-		end)
-	end
+	Net.event("ItemEffect").OnClientEvent:Connect(function(effect: any)
+		if type(effect) == "table" and type(effect.stamina) == "number" then
+			MovementController.addStamina(effect.stamina)
+		end
+	end)
 
 	RunService.Heartbeat:Connect(step)
 end

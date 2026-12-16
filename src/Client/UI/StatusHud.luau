@@ -1,6 +1,6 @@
 --!strict
 -- Bảng trạng thái góc dưới trái (màn 1 của docs/design/ui-chang-a.png).
--- A2: thể lực và trọng lượng. A4 thêm thanh máu ở trên cùng.
+-- A2: thể lực và trọng lượng. A4: thanh máu ở trên cùng.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,6 +10,8 @@ local Theme = require(script.Parent.Theme)
 local WIDTH = 240 -- rộng hơn bản vẽ để chừa chỗ cho chữ dịch dài; chữ dài quá thì xuống dòng
 
 export type Values = {
+	health: number,
+	healthMax: number,
 	stamina: number,
 	staminaMax: number,
 	exhausted: boolean,
@@ -87,6 +89,28 @@ function StatusHud.create(parent: Instance): Hud
 	list.Padding = UDim.new(0, 5)
 	list.Parent = panel
 
+	-- Máu: chấm đỏ, thanh đỏ, số.
+	local healthRow = row(panel, 1, 14)
+	local healthDot = Instance.new("Frame")
+	healthDot.Name = "Dot"
+	healthDot.Size = UDim2.fromOffset(8, 8)
+	healthDot.Position = UDim2.new(0, 2, 0.5, -4)
+	healthDot.BackgroundColor3 = Theme.red
+	healthDot.BorderSizePixel = 0
+	healthDot.Parent = healthRow
+	local healthTrack, healthFill = Theme.bar("Bar", 8, Theme.red)
+	healthTrack.AnchorPoint = Vector2.new(0, 0.5)
+	healthTrack.Position = UDim2.new(0, 18, 0.5, 0)
+	healthTrack.Size = UDim2.new(1, -66, 0, 8)
+	healthTrack.Parent = healthRow
+	local healthValue = Theme.label("Value", 12)
+	healthValue.AnchorPoint = Vector2.new(1, 0.5)
+	healthValue.Position = UDim2.fromScale(1, 0.5)
+	healthValue.Size = UDim2.fromOffset(44, 14)
+	healthValue.TextXAlignment = Enum.TextXAlignment.Right
+	healthValue.TextWrapped = false
+	healthValue.Parent = healthRow
+
 	-- Thể lực: chấm màu, thanh, số.
 	local staminaRow = row(panel, 2, 14)
 	local dot = Instance.new("Frame")
@@ -129,6 +153,8 @@ function StatusHud.create(parent: Instance): Hud
 	local last: Values? = nil
 
 	local function render(values: Values)
+		healthFill.Size = UDim2.fromScale(math.clamp(values.health / math.max(1, values.healthMax), 0, 1), 1)
+		healthValue.Text = Text.number(math.ceil(values.health))
 		staminaFill.Size = UDim2.fromScale(math.clamp(values.stamina / values.staminaMax, 0, 1), 1)
 		staminaValue.Text = Text.number(math.floor(values.stamina + 0.5))
 		staminaValue.TextColor3 = if values.exhausted then Theme.red else Theme.text

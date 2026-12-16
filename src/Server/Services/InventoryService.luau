@@ -1,0 +1,149 @@
+--!strict
+-- Túi đồ của người chơi trong trận (bản giao phần 5, D-009; kế hoạch A6). Server giữ bản gốc.
+--   * Mỗi lần nhân vật xuất hiện: nhận bộ đồ mẫu (D-010; A7 sẽ lo chết và rút).
+--   * Mọi thay đổi đi qua Util/Inventory (logic thuần đã test chống mất, nhân đôi đồ).
+--   * Gửi bản sao cho client sau mỗi thay đổi.
+--   * Trang bị, tháo, gán ô dùng nhanh xử lý ở đây; lấy, bỏ, vứt đồ ở ContainerService.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Kit = require(ReplicatedStorage.Shared.Data.Kit)
+local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+local InventoryService = {}
+
+InventoryService.defs = Items.byId
+InventoryService.baseCells = Config.baseCells
+
+local inventories: { [Player]: Types.Inventory } = {}
+local listeners: { (Player) -> () } = {}
+
+-- Băng đạn đầy cho súng trong bộ đồ mẫu.
+local function fullMag(id: string): number?
+	local item = Items.byId[id]
+	if item and item.weapon then
+		local gun = Weapons.guns[item.weapon]
+		if gun then
+			return gun.magazine
+		end
+	end
+	return nil
+end
+
+function InventoryService.get(player: Player): Types.Inventory?
+	return inventories[player]
+end
+
+-- Gọi sau mỗi lần sửa túi đồ: kiểm hợp lệ, gửi bản sao cho client, báo các Service khác.
+function InventoryService.changed(player: Player)
+	local inv = inventories[player]
+	if inv == nil then
+		return
+	end
+	local problems = Inventory.validate(inv, Items.byId, Config.baseCells)
+	if #problems > 0 then
+		-- Không được xảy ra: logic thuần đã test. Ghi lỗi để bắt bug P0.
+		Log.error(`Túi đồ của {player.Name} sai: {table.concat(problems, "; ")}`)
+	end
+	Net.event("Inventory"):FireClient(player, Inventory.clone(inv), {
+		cells = Inventory.cellCount(inv, Items.byId, Config.baseCells),
+		capacity = Inventory.capacity(inv, Items.byId, Movement.carryCapacity),
+		weight = Inventory.weight(inv, Items.byId),
+	})
+	for _, callback in listeners do
+		task.spawn(callback, player)
+	end
+end
+
+function InventoryService.onChanged(callback: (Player) -> ())
+	table.insert(listeners, callback)
+end
+
+-- Phát bộ đồ mẫu (mỗi lần vào trận).
+function InventoryService.giveKit(player: Player)
+	local inv = Inventory.fromKit(Kit, Items.byId, Config.baseCells, fullMag)
+	-- Ô dùng nhanh: gán sẵn các món dùng được theo thứ tự trong bộ đồ.
+	local slot = 1
+	for _, entry in Kit.items do
+		local def = Items.byId[entry.item]
+		if def and def.use and slot <= Config.quickSlots then
+			inv.quick[slot] = entry.item
+			slot += 1
+		end
+	end
+	inventories[player] = inv
+	InventoryService.changed(player)
+end
+
+function InventoryService:Init()
+	Net.event("Inventory")
+end
+
+function InventoryService:Start()
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(function()
+			InventoryService.giveKit(player)
+		end)
+		if player.Character then
+			InventoryService.giveKit(player)
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		inventories[player] = nil
+	end)
+
+	Net.on("EquipItem", function(player: Player, cell: any)
+		local inv = inventories[player]
+		if inv == nil or not Net.isInt(cell, 1, 64) then
+			return
+		end
+		if Inventory.equipFromCell(inv, Items.byId, Config.baseCells, cell) then
+			InventoryService.changed(player)
+		end
+	end)
+
+	Net.on("UnequipItem", function(player: Player, slot: any)
+		local inv = inventories[player]
+		if inv == nil or type(slot) ~= "string" or table.find(Inventory.EQUIP_SLOTS, slot) == nil then
+			return
+		end
+		if Inventory.unequip(inv, Items.byId, Config.baseCells, slot) then
+			InventoryService.changed(player)
+		end
+	end)
+
+	Net.on("SetQuick", function(player: Player, slot: any, item: any)
+		local inv = inventories[player]
+		if inv == nil or not Net.isInt(slot, 1, Config.quickSlots) then
+			return
+		end
+		if item == nil then
+			inv.quick[slot] = nil
+		elseif type(item) == "string" and Items.byId[item] and Items.byId[item].use then
+			-- Một món chỉ nằm ở một ô dùng nhanh.
+			for index, id in inv.quick do
+				if id == item then
+					inv.quick[index] = nil
+				end
+			end
+			inv.quick[slot] = item
+		else
+			return
+		end
+		InventoryService.changed(player)
+	end)
+end
+
+return InventoryService

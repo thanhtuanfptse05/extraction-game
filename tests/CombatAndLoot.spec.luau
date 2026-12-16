@@ -1,0 +1,91 @@
+--!strict
+local CombatMath = require("../src/Shared/Util/CombatMath")
+local LootRoll = require("../src/Shared/Util/LootRoll")
+local RateLimit = require("../src/Shared/Util/RateLimit")
+local Weapons = require("../src/Shared/Data/Weapons")
+local LootTables = require("../src/Shared/Data/LootTables")
+local Items = require("../src/Shared/Data/Items")
+
+local rifle = Weapons.guns.wpn_rifle_sample
+
+return function(t)
+	t.test("trúng đầu tăng 50%", function()
+		t.eq(CombatMath.damage(25, false, 1.5), 25)
+		t.eq(CombatMath.damage(25, true, 1.5), 37.5)
+	end)
+
+	t.test("máu không xuống dưới 0, chết đúng một lần", function()
+		local h, dead = CombatMath.applyDamage(30, 25)
+		t.eq(h, 5)
+		t.eq(dead, false)
+		h, dead = CombatMath.applyDamage(h, 25)
+		t.eq(h, 0)
+		t.eq(dead, true)
+		h, dead = CombatMath.applyDamage(h, 25)
+		t.eq(dead, false)
+		h = CombatMath.applyDamage(50, -10)
+		t.eq(h, 50)
+	end)
+
+	t.test("độ lệch: đứng < đi < chạy, ngắm giảm một nửa", function()
+		t.eq(CombatMath.spread(rifle, "stand", false, 0), 0.5)
+		t.eq(CombatMath.spread(rifle, "walk", false, 0), 1.5)
+		t.eq(CombatMath.spread(rifle, "sprint", false, 0), 4)
+		t.eq(CombatMath.spread(rifle, "walk", true, 0), 0.75)
+		t.eq(CombatMath.spread(rifle, "stand", false, 1), 1.5)
+	end)
+
+	t.test("tản tăng có trần, hồi về 0", function()
+		local b = 0
+		for _ = 1, 100 do
+			b = CombatMath.addBloom(rifle, b)
+		end
+		t.eq(b, rifle.bloomMax)
+		t.eq(CombatMath.recoverBloom(rifle, b, 10), 0)
+	end)
+
+	t.test("600 phát/phút = 0,1 giây một phát", function()
+		t.eq(CombatMath.fireInterval(600), 0.1)
+	end)
+
+	t.test("lệch trong nón không vượt góc", function()
+		for i = 0, 20 do
+			local yaw, pitch = CombatMath.coneOffset(4, i / 20, (i * 7 % 20) / 20)
+			t.ok(math.sqrt(yaw * yaw + pitch * pitch) <= math.rad(4) + 1e-9)
+		end
+	end)
+
+	t.test("bốc đồ: xác lính luôn có súng mẫu", function()
+		local stacks = LootRoll.roll(LootTables.byId.loot_soldier_corpse, function(a, _b)
+			return a
+		end)
+		t.eq(stacks[1].id, "wpn_rifle_sample")
+		t.eq(stacks[2].id, "ammo_rifle_sample")
+		t.eq(stacks[2].count, 10)
+	end)
+
+	t.test("bốc đồ: số lượt trong khoảng, đồ có thật", function()
+		local seed = 7
+		local function rand(a: number, b: number): number
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return a + seed % (b - a + 1)
+		end
+		for _, loot in LootTables.byId do
+			for _ = 1, 50 do
+				for _, stack in LootRoll.split(LootRoll.roll(loot, rand), Items.byId) do
+					t.ok(Items.byId[stack.id] ~= nil, stack.id)
+					t.ok(stack.count >= 1 and stack.count <= Items.byId[stack.id].stack)
+				end
+			end
+		end
+	end)
+
+	t.test("giới hạn tần suất", function()
+		local limiter = RateLimit.new(2)
+		t.ok(RateLimit.allow(limiter, "a", 0))
+		t.ok(RateLimit.allow(limiter, "a", 0))
+		t.ok(not RateLimit.allow(limiter, "a", 0))
+		t.ok(RateLimit.allow(limiter, "b", 0))
+		t.ok(RateLimit.allow(limiter, "a", 0.5))
+	end)
+end

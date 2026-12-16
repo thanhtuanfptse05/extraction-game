@@ -10,7 +10,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local UIState = require(script.Parent.Parent.UI.UIState)
 
 local CAM = Config.camera
 local BIND_NAME = "GameThirdPersonCamera"
@@ -22,6 +24,10 @@ local pitch = math.rad(-15)
 local distance = CAM.distance
 local character: Model? = nil
 local lastFade = 0
+local aiming = false
+local aimBlend = 0
+local recoilDebt = 0 -- độ giật còn chưa hạ về (radian)
+local AIM_SPEED = 10 -- tốc độ chuyển sang ngắm (lần/giây)
 
 -- Hướng nhìn ngang hiện tại (đơn vị, trên mặt phẳng), cho di chuyển và lăn né dùng.
 function CameraController.flatForward(): Vector3
@@ -32,11 +38,29 @@ function CameraController.yaw(): number
 	return yaw
 end
 
-local function freeMouse(): boolean
-	return UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt)
+-- Ngắm (A4): camera gần lại, góc nhìn hẹp hơn.
+function CameraController.setAiming(value: boolean)
+	aiming = value
 end
 
-local function update()
+-- Giật súng (A4): đẩy camera lên `pitchDeg` độ, lệch ngang `yawDeg` độ.
+function CameraController.kick(pitchDeg: number, yawDeg: number)
+	local before = pitch
+	pitch = math.clamp(pitch + math.rad(pitchDeg), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
+	recoilDebt += pitch - before
+	yaw += math.rad(yawDeg)
+end
+
+-- Chuột đang bị khóa giữa màn hình (đang điều khiển camera).
+function CameraController.mouseLocked(): boolean
+	return not UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) and not UIState.anyOpen()
+end
+
+local function freeMouse(): boolean
+	return not CameraController.mouseLocked()
+end
+
+local function update(dt: number)
 	local camera = workspace.CurrentCamera
 	if camera == nil then
 		return
@@ -55,6 +79,13 @@ local function update()
 		pitch = math.clamp(pitch - math.rad(delta.Y * CAM.sensitivity), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	end
 
+	-- Sau loạt bắn camera hạ dần về chỗ cũ.
+	if recoilDebt > 0 then
+		local back = math.min(recoilDebt, math.rad(Combat.recoilRecover) * dt)
+		recoilDebt -= back
+		pitch = math.clamp(pitch - back, math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
+	end
+
 	local model = character
 	if model == nil or model.Parent == nil then
 		return
@@ -71,12 +102,22 @@ local function update()
 	local focus = root.Position
 		+ Vector3.new(0, CAM.height, 0)
 		+ rotation:VectorToWorldSpace(Vector3.new(CAM.shoulder, 0, 0))
-	local wanted = focus + rotation:VectorToWorldSpace(Vector3.new(0, 0, distance))
+	aimBlend = math.clamp(aimBlend + (if aiming then dt else -dt) * AIM_SPEED, 0, 1)
+	local currentDistance = distance * (1 - aimBlend * (1 - Combat.aimDistanceMul))
+	camera.FieldOfView = Combat.normalFov + (Combat.aimFov - Combat.normalFov) * aimBlend
+	local wanted = focus + rotation:VectorToWorldSpace(Vector3.new(0, 0, currentDistance))
 
-	-- Tường chặn camera: đặt camera ngay trước vật cản.
+	-- Tường chặn camera: đặt camera ngay trước vật cản. Chỉ tính vật của map, không tính người,
+	-- kẻ địch hay hình nộm (đứng sát họ thì camera không bị đẩy vào giữa).
 	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { model }
+	local map = workspace:FindFirstChild("Map")
+	if map then
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { map }
+	else
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { model }
+	end
 	local offset = wanted - focus
 	local hit = workspace:Raycast(focus, offset, params)
 	local position = wanted
