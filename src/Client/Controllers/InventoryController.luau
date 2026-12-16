@@ -1,0 +1,67 @@
+--!strict
+-- Bản sao túi đồ phía máy người chơi (server giữ bản gốc, A6). Cập nhật trọng lượng cho di chuyển.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+local MovementController = require(script.Parent.MovementController)
+
+export type Info = { cells: number, capacity: number, weight: number }
+
+local InventoryController = {}
+
+local inventory: Types.Inventory = { equipment = {}, cells = {}, quick = {} }
+local info: Info = { cells = 6, capacity = 30, weight = 0 }
+local listeners: { () -> () } = {}
+
+function InventoryController.get(): (Types.Inventory, Info)
+	return inventory, info
+end
+
+function InventoryController.onChanged(callback: () -> ())
+	table.insert(listeners, callback)
+end
+
+-- Số lượng một loại đồ trong balo.
+function InventoryController.countOf(id: string): number
+	local total = 0
+	for _, stack in inventory.cells do
+		if stack.id == id then
+			total += stack.count
+		end
+	end
+	return total
+end
+
+function InventoryController:Start()
+	Net.event("Inventory").OnClientEvent:Connect(function(newInventory: any, newInfo: any)
+		if type(newInventory) ~= "table" or type(newInfo) ~= "table" then
+			return
+		end
+		-- Remote đổi khóa số thành chuỗi khi bảng thưa; đổi lại thành số.
+		local cells: { [number]: Types.Stack } = {}
+		for key, stack in newInventory.cells or {} do
+			local index = tonumber(key)
+			if index then
+				cells[index] = stack
+			end
+		end
+		local quick: { [number]: string } = {}
+		for key, id in newInventory.quick or {} do
+			local index = tonumber(key)
+			if index then
+				quick[index] = id
+			end
+		end
+		inventory = { equipment = newInventory.equipment or {}, cells = cells, quick = quick }
+		info = newInfo :: Info
+		MovementController.setWeight(info.weight, info.capacity)
+		for _, callback in listeners do
+			task.spawn(callback)
+		end
+	end)
+end
+
+return InventoryController
