@@ -21,6 +21,7 @@ local yaw = 0
 local pitch = math.rad(-15)
 local distance = CAM.distance
 local character: Model? = nil
+local lastFade = 0
 
 -- Hướng nhìn ngang hiện tại (đơn vị, trên mặt phẳng), cho di chuyển và lăn né dùng.
 function CameraController.flatForward(): Vector3
@@ -44,8 +45,11 @@ local function update()
 
 	if freeMouse() then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		UserInputService.MouseIconEnabled = true
 	else
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		-- Chuột khóa thì ẩn mũi tên; tâm ngắm có ở A4.
+		UserInputService.MouseIconEnabled = false
 		local delta = UserInputService:GetMouseDelta()
 		yaw -= math.rad(delta.X * CAM.sensitivity)
 		pitch = math.clamp(pitch - math.rad(delta.Y * CAM.sensitivity), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
@@ -82,6 +86,18 @@ local function update()
 
 	camera.CFrame = CFrame.new(position) * rotation
 	camera.Focus = CFrame.new(focus)
+
+	-- Camera bị tường đẩy sát vào người: làm nhân vật mờ đi để không che màn hình.
+	local closeness = (position - focus).Magnitude
+	local fade = if closeness < CAM.fadeBelow then 1 - closeness / CAM.fadeBelow else 0
+	if math.abs(fade - lastFade) > 0.01 then
+		lastFade = fade
+		for _, item in model:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				(item :: any).LocalTransparencyModifier = math.min(fade, 0.85)
+			end
+		end
+	end
 end
 
 local function onCharacter(model: Model)

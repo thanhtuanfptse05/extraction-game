@@ -15,6 +15,7 @@ local Movement = {
 		sensitivity = 0.25, -- độ xoay (độ) cho mỗi điểm ảnh chuột
 		pitchMin = -70,
 		pitchMax = 50,
+		fadeBelow = 4, -- camera gần hơn số này (do tường) thì nhân vật mờ dần
 	},
 
 	walkSpeed = 12,
