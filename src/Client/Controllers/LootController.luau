@@ -21,6 +21,7 @@ local open = false
 local container: LootScreen.ContainerView? = nil
 local selection: LootScreen.Selection? = nil
 local screen: LootScreen.Screen? = nil
+local blocked = false -- hết trận (màn tổng kết đang mở): không mở balo
 
 local function render()
 	local current = screen
@@ -66,6 +67,14 @@ local function setOpen(value: boolean)
 		screen.setOpen(value)
 	end
 	render()
+end
+
+-- Hết trận: đóng màn và không cho mở lại tới trận sau (RaidController gọi).
+function LootController.setBlocked(value: boolean)
+	blocked = value
+	if value then
+		setOpen(false)
+	end
 end
 
 local function onAction(action: LootScreen.Action)
@@ -151,6 +160,9 @@ function LootController:Start()
 				return Enum.ContextActionResult.Pass
 			end
 			if input.KeyCode == TOGGLE_KEY then
+				if blocked then
+					return Enum.ContextActionResult.Pass
+				end
 				setOpen(not open)
 				return Enum.ContextActionResult.Sink
 			end

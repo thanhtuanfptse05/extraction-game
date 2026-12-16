@@ -92,6 +92,20 @@ function Format.number(n: number, language: string): string
 	return if negative then "-" .. result else result
 end
 
+-- Số luôn có đúng `places` chữ số thập phân: 6 -> "6,0" (vi), "6.0" (en). Dùng cho đồng hồ đếm.
+function Format.fixed(n: number, places: number, language: string): string
+	local decimal = if language == "vi" then "," else "."
+	local scale = 10 ^ places
+	local rounded = math.floor(math.abs(n) * scale + 0.5)
+	local whole = rounded // scale
+	local fraction = rounded % scale
+	local result = Format.number(whole, language)
+	if places > 0 then
+		result ..= decimal .. string.format(`%0{places}d`, fraction)
+	end
+	return if n < 0 and rounded > 0 then "-" .. result else result
+end
+
 -- Kiểm tra cả bảng chuỗi. Trả về danh sách lỗi (rỗng = đạt).
 function Format.validate(strings: { [string]: Entry }): { string }
 	local errors: { string } = {}

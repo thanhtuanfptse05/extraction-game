@@ -341,6 +341,61 @@ local Strings: { [string]: Entry } = {
 		vi = "Hồi {amount} thể lực trong {seconds} giây",
 		context = "Mô tả đồ hồi thể lực",
 	},
+	["raid.clock"] = {
+		en = "{minutes}:{seconds}",
+		vi = "{minutes}:{seconds}",
+		context = "Minutes and seconds, e.g. 14:32",
+	},
+	["raid.dead_note"] = {
+		en = "You lost all your gear except the knife",
+		vi = "Mất toàn bộ đồ, trừ dao",
+		context = "Summary screen, under the death title",
+	},
+	["raid.dead_title"] = {
+		en = "YOU DIED",
+		vi = "BẠN ĐÃ CHẾT",
+		context = "Summary screen title after death",
+	},
+	["raid.duration"] = {
+		en = "Raid lasted {time}",
+		vi = "Trận kéo dài {time}",
+		context = "Summary screen; time is minutes:seconds",
+	},
+	["raid.extracted_title"] = {
+		en = "EXTRACTED",
+		vi = "RÚT THÀNH CÔNG",
+		context = "Summary screen title after a successful extraction",
+	},
+	["raid.extracting"] = {
+		en = "Extracting",
+		vi = "Đang rút",
+		context = "Extraction countdown title, top of screen",
+	},
+	["raid.kills"] = {
+		en = "Enemies killed",
+		vi = "Địch đã hạ",
+		context = "Summary row label",
+	},
+	["raid.new_raid"] = {
+		en = "New raid",
+		vi = "Vào trận mới",
+		context = "Summary screen button",
+	},
+	["raid.value"] = {
+		en = "Value brought out",
+		vi = "Giá trị đồ mang về",
+		context = "Summary row label: total value of items carried out",
+	},
+	["raid.xp"] = {
+		en = "Experience",
+		vi = "Kinh nghiệm",
+		context = "Summary row label",
+	},
+	["raid.xp_reserved"] = {
+		en = "(coming later)",
+		vi = "(chừa khung)",
+		context = "Summary row value: experience is not in the game yet",
+	},
 }
 
 return table.freeze(Strings)

@@ -130,6 +130,9 @@ local function close(player: Player)
 	end
 end
 
+-- Đóng vật chứa người chơi đang xem (A7 gọi khi rút hoặc chết).
+ContainerService.close = close
+
 -- Vứt đồ ra đất trước mặt người chơi.
 local function spawnGround(player: Player, stack: Types.Stack)
 	local root = rootOf(player)

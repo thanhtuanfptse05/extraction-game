@@ -51,7 +51,23 @@ function Theme.label(name: string, size: number, dim: boolean?): TextLabel
 	label.TextColor3 = if dim then Theme.textDim else Theme.text
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextWrapped = true
+	label.Text = "" -- tránh chữ mặc định "Label" của Roblox khi chưa đặt chữ
 	return label
+end
+
+-- Nút vô hình Modal = true: Roblox nhả chuột ngay khi màn chứa nó hiện lên
+-- (đặt MouseBehavior từng khung hình đôi khi phải bấm chuột một cái mới nhả).
+function Theme.freeMouse(parent: Instance)
+	local button = Instance.new("TextButton")
+	button.Name = "FreeMouse"
+	button.Modal = true
+	button.Text = ""
+	button.BackgroundTransparency = 1
+	-- 1x1 px: nút 0x0 có thể bị Roblox coi là không hiện nên Modal không có tác dụng.
+	button.Size = UDim2.fromOffset(1, 1)
+	button.ZIndex = 0
+	button.Selectable = false
+	button.Parent = parent
 end
 
 -- Thanh tiến trình: trả về khung nền và phần tô (đặt Size.X.Scale của phần tô).

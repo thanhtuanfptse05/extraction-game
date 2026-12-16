@@ -1,0 +1,83 @@
+--!strict
+-- Rút, chết, tổng kết (A7, D-010).
+local Format = require("../src/Shared/Localization/Format")
+local Inventory = require("../src/Shared/Util/Inventory")
+local Items = require("../src/Shared/Data/Items")
+local Kit = require("../src/Shared/Data/Kit")
+local Raid = require("../src/Shared/Util/Raid")
+
+local POINTS = { { x = 170, z = -170 }, { x = -170, z = 170 } }
+
+return function(t)
+	t.test("trong vòng rút bán kính 6 stud", function()
+		t.eq(Raid.insideAny(170, -170, POINTS, 6), 1)
+		t.eq(Raid.insideAny(-166, 170, POINTS, 6), 2)
+		t.eq(Raid.insideAny(176, -170, POINTS, 6), 1) -- ngay mép
+		t.eq(Raid.insideAny(176.1, -170, POINTS, 6), nil)
+		t.eq(Raid.insideAny(0, 0, POINTS, 6), nil)
+	end)
+
+	t.test("đứng đủ 10 giây thì rút, ra khỏi vòng thì đếm lại", function()
+		local waited: number? = nil
+		local done = false
+		for _ = 1, 50 do
+			waited, done = Raid.stepExtract(waited, true, 0.1, 10)
+		end
+		t.ok(not done, "mới 5 giây")
+		waited, done = Raid.stepExtract(waited, false, 0.1, 10)
+		t.eq(waited, nil)
+		t.ok(not done)
+		for i = 1, 100 do
+			waited, done = Raid.stepExtract(waited, true, 0.1, 10)
+			if done then
+				t.ok(i >= 99, `rút sớm ở nhịp {i}`)
+				break
+			end
+		end
+		t.ok(done, "phải rút sau 10 giây")
+	end)
+
+	t.test("chết mất hết đồ trừ dao", function()
+		local inv = Inventory.fromKit(Kit, Items.byId, 6, function(): number?
+			return nil
+		end)
+		t.ok(inv.equipment.melee ~= nil, "bộ đồ mẫu có dao")
+		local knife = inv.equipment.melee and inv.equipment.melee.id
+		local lost = Raid.loseOnDeath(inv)
+		t.ok(lost > 0)
+		t.eq(inv.equipment.melee and inv.equipment.melee.id, knife)
+		t.eq(next(inv.cells), nil)
+		t.eq(next(inv.quick), nil)
+		for slot in inv.equipment do
+			t.eq(slot, "melee")
+		end
+		t.eq(#Inventory.validate(inv, Items.byId, 6), 0)
+	end)
+
+	t.test("tổng kết: chết thì giá trị 0, rút thì giữ", function()
+		local alive = Raid.summary("extracted", 3, 872.6, 1240)
+		t.eq(alive.value, 1240)
+		t.eq(alive.kills, 3)
+		t.eq(alive.duration, 872)
+		local dead = Raid.summary("dead", 2, 100, 1240)
+		t.eq(dead.value, 0)
+		t.eq(dead.kills, 2)
+	end)
+
+	t.test("đồng hồ phút giây", function()
+		local m, s = Raid.clock(872.9)
+		t.eq(m, 14)
+		t.eq(s, 32)
+		m, s = Raid.clock(-5)
+		t.eq(m, 0)
+		t.eq(s, 0)
+	end)
+
+	t.test("số có đúng một chữ số thập phân", function()
+		t.eq(Format.fixed(6.4, 1, "vi"), "6,4")
+		t.eq(Format.fixed(6, 1, "vi"), "6,0")
+		t.eq(Format.fixed(6.96, 1, "en"), "7.0")
+		t.eq(Format.fixed(1234.5, 1, "en"), "1,234.5")
+		t.eq(Format.fixed(0.04, 1, "en"), "0.0")
+	end)
+end
