@@ -9,7 +9,7 @@ local Vision = {
 	-- Mắt nhân vật cao hơn tâm thân (HumanoidRootPart) bao nhiêu stud.
 	eyeHeight = 1.5,
 
-	-- Vùng nhìn rõ phía trước: đèn hình nón. Roblox giới hạn tầm đèn tối đa 60 stud.
+	-- Vùng nhìn rõ phía trước (ban ngày): đèn hình nón. Roblox giới hạn tầm đèn tối đa 60 stud.
 	coneRange = 60,
 	coneAngle = 70, -- độ, cả bề rộng của nón
 	coneBrightness = 3,
@@ -21,19 +21,13 @@ local Vision = {
 
 	-- Bên ngoài vùng nhìn rõ: tối dần theo khoảng cách.
 	fadeRange = 60,
-	fadeBrightness = 0.12, -- rất yếu, để vật đang chạy còn nhận ra
 
 	-- Vật động nằm sau vật cản thì ẩn hẳn. Số lần kiểm tra mỗi giây.
 	occlusionChecksPerSecond = 10,
 
-	-- Thế giới tối (A3 sẽ thay bằng ngày và đêm). Màu xám 0 đến 255.
-	worldAmbient = 8,
-	worldOutdoorAmbient = 18,
 	-- Sương đen ở xa để chân trời không sáng (khối đứng yên ở xa không lộ bóng trên nền trời).
+	-- Độ sáng chung của thế giới theo ngày và đêm: xem Config/DayNight.
 	horizonDensity = 0.6,
-
-	-- Bãi thử xám chỉ dựng khi chạy trong Studio.
-	testScene = true,
 }
 
 return Vision
