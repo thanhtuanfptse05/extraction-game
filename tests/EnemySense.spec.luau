@@ -1,0 +1,28 @@
+--!strict
+local EnemySense = require("../src/Shared/Util/EnemySense")
+local Enemies = require("../src/Shared/Data/Enemies")
+
+local soldier = Enemies.byId[Enemies.soldier]
+local monster = Enemies.byId[Enemies.monster]
+
+return function(t)
+	t.test("ban đêm lính nhìn ngắn đi 40%, quái không đổi", function()
+		t.eq(EnemySense.visionRange(soldier, 0, 0.6), 50)
+		t.eq(EnemySense.visionRange(soldier, 1, 0.6), 30)
+		t.eq(EnemySense.visionRange(monster, 1, 0.6), 50)
+	end)
+
+	t.test("điểm nghe tiếng súng lệch không quá bán kính", function()
+		for i = 0, 10 do
+			local x, z = EnemySense.offsetPoint(100, 50, 10, i / 10, (i * 3 % 10) / 10)
+			t.ok((x - 100) ^ 2 + (z - 50) ^ 2 <= 100 + 1e-6)
+		end
+	end)
+
+	t.test("nghe trong 80 stud, mất dấu sau 8 giây", function()
+		t.ok(EnemySense.hears(60, 50, 80))
+		t.ok(not EnemySense.hears(60, 60, 80))
+		t.ok(not EnemySense.lostTrack(10, 3, 8))
+		t.ok(EnemySense.lostTrack(11, 3, 8))
+	end)
+end
