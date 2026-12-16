@@ -17,11 +17,11 @@ local Vision = {
 
 	-- Vòng nhìn thấy sát quanh thân.
 	bodyRadius = 8,
-	bodyBrightness = 1.5,
+	bodyBrightness = 2,
 
 	-- Bên ngoài vùng nhìn rõ: tối dần theo khoảng cách.
 	fadeRange = 60,
-	fadeBrightness = 0.45, -- khoảng 15% so với nón
+	fadeBrightness = 0.12, -- rất yếu, để vật đang chạy còn nhận ra
 
 	-- Vật động nằm sau vật cản thì ẩn hẳn. Số lần kiểm tra mỗi giây.
 	occlusionChecksPerSecond = 10,
@@ -29,6 +29,8 @@ local Vision = {
 	-- Thế giới tối (A3 sẽ thay bằng ngày và đêm). Màu xám 0 đến 255.
 	worldAmbient = 8,
 	worldOutdoorAmbient = 18,
+	-- Sương đen ở xa để chân trời không sáng (khối đứng yên ở xa không lộ bóng trên nền trời).
+	horizonDensity = 0.6,
 
 	-- Bãi thử xám chỉ dựng khi chạy trong Studio.
 	testScene = true,

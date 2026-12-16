@@ -34,6 +34,14 @@ local function darkenWorld()
 	Lighting.OutdoorAmbient = grey(Config.worldOutdoorAmbient)
 	Lighting.EnvironmentDiffuseScale = 0
 	Lighting.EnvironmentSpecularScale = 0
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atmosphere then
+		atmosphere.Density = Config.horizonDensity
+		atmosphere.Color = Color3.new(0, 0, 0)
+		atmosphere.Decay = Color3.new(0, 0, 0)
+		atmosphere.Glare = 0
+		atmosphere.Haze = 0
+	end
 end
 
 local function addLights(root: BasePart)
