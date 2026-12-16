@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#16181b;font-family:Montserrat,Arial,sans-serif;color:#e8e8e8}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;width:1640px}
+.s{position:relative;width:800px;height:450px;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 52% 62%,#7a7a7a 0%,#2b2b2b 30%,#070707 62%)}
+.cap{position:absolute;top:-1px;left:0;right:0;padding:6px 10px;font-size:12px;color:#9aa;background:rgba(0,0,0,.35);z-index:5}
+.p{background:rgba(14,16,20,.86);border:1px solid rgba(255,255,255,.12);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.lbl{display:flex;justify-content:space-between;font-size:10px;color:#cfd3d8;margin-bottom:3px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:6px}.f{height:100%}
+.hp{background:linear-gradient(90deg,#c9504a,#e8807a)}.st{background:linear-gradient(90deg,#d8c25a,#f2e08a)}.w{background:linear-gradient(90deg,#7fa7c9,#a9cbe6)}
+.status{position:absolute;left:14px;bottom:14px;width:190px;padding:8px 10px}
+.ammo{position:absolute;right:14px;bottom:14px;padding:8px 12px;text-align:right;min-width:150px}
+.ammo .big{font-size:26px;font-weight:700}.ammo .sm{font-size:11px;color:#aab}
+.qs{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:6px}
+.q{width:52px;height:52px;padding:4px;font-size:9px;position:relative}.q b{position:absolute;top:3px;left:5px;color:#889;font-size:9px}.q span{position:absolute;bottom:4px;left:5px;right:4px}.q i{position:absolute;bottom:4px;right:5px;font-style:normal;color:#cdd}
+.ch{position:absolute;left:50%;top:50%;width:0;height:0}.ch div{position:absolute;background:#fff;opacity:.9}
+.mm{position:absolute;right:14px;top:30px;width:140px;height:140px;padding:0;overflow:hidden}
+.mm .g{position:absolute;inset:0;background:#2a2d30}.mm .o{position:absolute;background:#55595e}
+.mm .ex{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid #7ee08a}.mm .me{position:absolute;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #fff}
+.mm .qz{position:absolute;width:12px;height:12px;border:1.5px dashed #c9b26a}
+.ext{position:absolute;left:50%;top:40px;transform:translateX(-50%);padding:8px 16px;text-align:center}
+.ext .t{font-size:11px;color:#9fe0a8}.ext .n{font-size:22px;font-weight:700}
+.prog{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:180px;padding:6px 10px;font-size:10px}
+.loot{position:absolute;inset:40px 40px 20px 40px;display:flex;gap:14px}
+.col{padding:10px}.col h4{margin:0 0 8px;font-size:12px;color:#dfe3e8;display:flex;justify-content:space-between}
+.cells{display:grid;gap:5px}.c{height:50px;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:9px;padding:4px;position:relative}
+.c.e{background:rgba(255,255,255,.025)}.c i{position:absolute;bottom:3px;right:4px;font-style:normal;color:#aab}
+.c.sel{border-color:#d8c25a}
+.btn{display:inline-block;padding:6px 12px;border-radius:6px;background:rgba(216,194,90,.18);border:1px solid rgba(216,194,90,.6);font-size:11px;color:#f2e08a}
+.full{position:absolute;inset:0;background:rgba(5,6,8,.82);display:flex;align-items:center;justify-content:center}
+.card{width:380px;padding:20px 22px;text-align:center}
+.card h2{margin:0 0 4px;font-size:22px}.card .sub{font-size:12px;color:#aab;margin-bottom:14px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+</style></head><body><div class="sheet">
+
+<!-- 1 HUD vi -->
+<div class="s"><div class="cap">1. HUD trong trận (tiếng Việt): máu, thể lực, trọng lượng, tâm ngắm, đạn, ô dùng nhanh, mini map, đồng hồ rút, thanh tiến trình</div>
+<div class="p status"><div class="lbl"><span>Máu</span><span>72</span></div><div class="bar"><div class="f hp" style="width:72%"></div></div>
+<div class="lbl"><span>Thể lực</span><span>55</span></div><div class="bar"><div class="f st" style="width:55%"></div></div>
+<div class="lbl"><span>Trọng lượng · Nhẹ</span><span>12,5 / 45 kg</span></div><div class="bar"><div class="f w" style="width:28%"></div></div></div>
+<div class="ch"><div style="left:-1px;top:-14px;width:2px;height:7px"></div><div style="left:-1px;top:7px;width:2px;height:7px"></div><div style="left:-14px;top:-1px;width:7px;height:2px"></div><div style="left:7px;top:-1px;width:7px;height:2px"></div></div>
+<div class="p prog"><div class="lbl"><span>Đang dùng: Băng cá nhân</span><span>1,8 s</span></div><div class="bar" style="margin:0"><div class="f st" style="width:40%"></div></div></div>
+<div class="qs"><div class="p q"><b>4</b><span>Băng cá nhân</span><i>2</i></div><div class="p q"><b>5</b><span>Nước tăng lực</span><i>2</i></div><div class="p q"><b>6</b></div><div class="p q"><b>7</b></div></div>
+<div class="p ammo"><div class="sm">Súng mẫu · Tự động</div><div class="big">24 <span style="font-size:14px;color:#99a">/ 60</span></div></div>
+<div class="p ext"><div class="t">Đang rút</div><div class="n">06,4</div></div>
+<div class="p mm"><div class="g"></div><div class="o" style="left:20px;top:30px;width:40px;height:6px"></div><div class="o" style="left:90px;top:60px;width:6px;height:40px"></div><div class="o" style="left:30px;top:95px;width:30px;height:6px"></div>
+<div class="ex" style="left:112px;top:14px"></div><div class="ex" style="left:12px;top:118px"></div><div class="qz" style="left:60px;top:70px"></div><div class="me" style="left:66px;top:104px"></div></div>
+</div>
+
+<!-- 2 loot vi -->
+<div class="s"><div class="cap">2. Màn lục đồ và balo (tiếng Việt). Bấm một món để chuyển sang bên kia; giữ Shift bấm để chuyển nhanh</div>
+<div class="loot"><div class="p col" style="flex:1"><h4><span>Thùng gỗ</span><span style="color:#aab">4 món</span></h4>
+<div class="cells" style="grid-template-columns:repeat(4,1fr)"><div class="c sel">Đạn súng mẫu<i>30</i></div><div class="c">Băng cá nhân<i>1</i></div><div class="c">Đồng hồ cũ<i>0,3 kg</i></div><div class="c">Linh kiện<i>0,8 kg</i></div><div class="c e"></div><div class="c e"></div><div class="c e"></div><div class="c e"></div></div>
+<div style="margin-top:10px"><span class="btn">Lấy hết (F)</span></div></div>
+<div class="p col" style="flex:1.35"><h4><span>Balo · 9 / 20 ô</span><span>Trọng lượng · Nhẹ · 12,5 / 45 kg</span></h4>
+<div class="cells" style="grid-template-columns:repeat(5,1fr)"><div class="c">Đạn súng mẫu<i>60</i></div><div class="c">Đạn súng mẫu<i>30</i></div><div class="c">Băng cá nhân<i>2</i></div><div class="c">Nước tăng lực<i>2</i></div><div class="c">Đồng hồ cũ</div><div class="c">Răng thú</div><div class="c">Da thú</div><div class="c">Linh kiện</div><div class="c">Xương</div><div class="c e"></div><div class="c e"></div><div class="c e"></div><div class="c e"></div><div class="c e"></div><div class="c e"></div></div>
+<h4 style="margin-top:10px"><span>Trang bị</span></h4><div class="cells" style="grid-template-columns:repeat(4,1fr)"><div class="c">Balo mẫu</div><div class="c">Súng 1: Súng mẫu</div><div class="c e" style="color:#667">Súng 2</div><div class="c">Dao</div></div></div></div>
+</div>
+
+<!-- 3 loot en -->
+<div class="s"><div class="cap">3. Loot screen (English) and HUD in English: same layout, frames grow with text</div>
+<div class="loot" style="inset:40px 40px 90px 40px"><div class="p col" style="flex:1"><h4><span>Soldier's body</span><span style="color:#aab">3 items</span></h4>
+<div class="cells" style="grid-template-columns:repeat(4,1fr)"><div class="c">Sample rifle</div><div class="c">Sample rifle ammo<i>22</i></div><div class="c">Field bandage<i>1</i></div><div class="c e"></div></div>
+<div style="margin-top:10px"><span class="btn">Take all (F)</span></div></div>
+<div class="p col" style="flex:1.35"><h4><span>Backpack · 19 / 20 slots</span><span style="color:#e9c27a">Weight · Heavy · 38.0 / 45 kg</span></h4>
+<div class="cells" style="grid-template-columns:repeat(5,1fr)"><div class="c">Sample rifle ammo<i>60</i></div><div class="c">Field bandage<i>2</i></div><div class="c">Energy drink<i>1</i></div><div class="c">Old watch</div><div class="c e"></div></div></div></div>
+<div class="p status" style="width:210px"><div class="lbl"><span>Health</span><span>72</span></div><div class="bar"><div class="f hp" style="width:72%"></div></div><div class="lbl"><span>Stamina</span><span>55</span></div><div class="bar"><div class="f st" style="width:55%"></div></div></div>
+<div class="p ammo"><div class="sm">Sample rifle · Auto</div><div class="big">24 <span style="font-size:14px;color:#99a">/ 60</span></div></div>
+</div>
+
+<!-- 4 summary + death -->
+<div class="s"><div class="cap">4. Màn tổng kết (rút thành công) và màn chết, tiếng Việt</div>
+<div class="full" style="justify-content:space-around"><div class="p card" style="width:330px"><h2 style="color:#9fe0a8">Rút thành công</h2><div class="sub">Trận kéo dài 14:32</div>
+<div class="kv"><span>Địch đã hạ</span><span>7</span></div><div class="kv"><span>Giá trị đồ mang về</span><span>1.240</span></div><div class="kv" style="color:#778"><span>Kinh nghiệm</span><span>(sau)</span></div>
+<div style="margin-top:14px"><span class="btn">Vào trận mới</span></div></div>
+<div class="p card" style="width:290px"><h2 style="color:#e8807a">Bạn đã chết</h2><div class="sub">Mất toàn bộ đồ, trừ dao</div>
+<div class="kv"><span>Địch đã hạ</span><span>3</span></div><div class="kv"><span>Giá trị đồ mang về</span><span>0</span></div>
+<div style="margin-top:14px"><span class="btn">Vào trận mới</span></div></div></div>
+</div>
+</div></body></html>
