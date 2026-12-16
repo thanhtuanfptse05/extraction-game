@@ -112,7 +112,7 @@ function CombatHud.create(parent: Instance): Hud
 	-- Ô vũ khí góc dưới phải
 	local panel = Theme.panelFrame("Weapon")
 	panel.AnchorPoint = Vector2.new(1, 1)
-	panel.Position = UDim2.new(1, -14, 1, -14)
+	panel.Position = UDim2.new(1, -14, 1, -34) -- chừa chỗ cho dòng số phiên bản bên dưới
 	panel.Size = UDim2.fromOffset(120, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.XY
 	panel.Parent = gui

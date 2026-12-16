@@ -41,12 +41,12 @@ local monster: Types.EnemyDef = {
 }
 
 local byId: { [string]: Types.EnemyDef } = {
-	[soldier.id] = table.freeze(soldier),
-	[monster.id] = table.freeze(monster),
+	[soldier.id] = soldier,
+	[monster.id] = monster,
 }
 
-return table.freeze({
-	byId = table.freeze(byId),
+return {
+	byId = byId,
 	soldier = soldier.id,
 	monster = monster.id,
-})
+}

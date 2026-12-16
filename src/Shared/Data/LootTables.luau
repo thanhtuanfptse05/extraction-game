@@ -50,9 +50,9 @@ local list: { Types.LootTable } = {
 
 local byId: { [string]: Types.LootTable } = {}
 for _, loot in list do
-	byId[loot.id] = table.freeze(loot)
+	byId[loot.id] = loot
 end
 
-return table.freeze({
-	byId = table.freeze(byId),
-})
+return {
+	byId = byId,
+}

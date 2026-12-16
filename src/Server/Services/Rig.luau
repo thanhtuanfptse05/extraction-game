@@ -21,7 +21,7 @@ function Rig.make(name: string, color: Color3, scale: number?, cframe: CFrame): 
 	description.WidthScale = s
 	description.DepthScale = s
 	description.HeadScale = s
-	local model = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)
+	local model = Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
 	model.Name = name
 	-- Không cần mặt, quần áo mặc định.
 	for _, item in model:GetDescendants() do

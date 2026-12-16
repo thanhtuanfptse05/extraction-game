@@ -31,10 +31,10 @@ local knife: Types.MeleeDef = {
 	arc = 90,
 }
 
-local guns: { [string]: Types.GunDef } = { [rifle.id] = table.freeze(rifle) }
-local melee: { [string]: Types.MeleeDef } = { [knife.id] = table.freeze(knife) }
+local guns: { [string]: Types.GunDef } = { [rifle.id] = rifle }
+local melee: { [string]: Types.MeleeDef } = { [knife.id] = knife }
 
-return table.freeze({
-	guns = table.freeze(guns),
-	melee = table.freeze(melee),
-})
+return {
+	guns = guns,
+	melee = melee,
+}
