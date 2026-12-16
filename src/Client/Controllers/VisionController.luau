@@ -90,10 +90,8 @@ local function setHidden(target: Instance, value: boolean)
 	end
 	local modifier = if value then 1 else 0
 	local function apply(item: Instance)
-		if item:IsA("BasePart") then
-			item.LocalTransparencyModifier = modifier
-		elseif item:IsA("Decal") then
-			item.LocalTransparencyModifier = modifier
+		if item:IsA("BasePart") or item:IsA("Decal") then
+			(item :: any).LocalTransparencyModifier = modifier
 		end
 	end
 	apply(target)
