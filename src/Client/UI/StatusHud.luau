@@ -26,13 +26,16 @@ export type Hud = {
 
 local StatusHud = {}
 
+-- Nhẹ xanh dương, Trung bình vàng, Nặng cam, Quá tải đỏ.
 local function tierColor(index: number): Color3
 	if index <= 1 then
 		return Theme.blue
-	elseif index >= 4 then
-		return Theme.red
+	elseif index == 2 then
+		return Theme.stamina
+	elseif index == 3 then
+		return Theme.orange
 	end
-	return Theme.orange
+	return Theme.red
 end
 
 local function row(parent: Instance, order: number, height: number): Frame
@@ -100,7 +103,7 @@ function StatusHud.create(parent: Instance): Hud
 	staminaTrack.Parent = staminaRow
 	local staminaValue = Theme.label("Value", 12)
 	staminaValue.AnchorPoint = Vector2.new(1, 0.5)
-	staminaValue.Position = UDim2.new(1, 0, 0.5, 0)
+	staminaValue.Position = UDim2.fromScale(1, 0.5)
 	staminaValue.Size = UDim2.fromOffset(44, 14)
 	staminaValue.TextXAlignment = Enum.TextXAlignment.Right
 	staminaValue.TextWrapped = false
@@ -114,7 +117,7 @@ function StatusHud.create(parent: Instance): Hud
 	weightLabel.Parent = weightRow
 	local weightValue = Theme.label("Value", 11)
 	weightValue.AnchorPoint = Vector2.new(1, 0)
-	weightValue.Position = UDim2.new(1, 0, 0, 0)
+	weightValue.Position = UDim2.fromScale(1, 0)
 	weightValue.Size = UDim2.new(0.4, 0, 0, 14)
 	weightValue.AutomaticSize = Enum.AutomaticSize.Y
 	weightValue.TextXAlignment = Enum.TextXAlignment.Right
