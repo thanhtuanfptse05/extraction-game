@@ -229,7 +229,7 @@ end
 
 -- Lấy hẳn một ô hay một ô trang bị ra khỏi túi. Trả về chồng đồ đã lấy, hoặc nil.
 -- Không được lấy balo khi các ô của balo còn đồ.
-function Inventory.removeAt(inv: Inventory, defs: Defs, baseCells: number, from: string, key: any): Stack?
+function Inventory.removeAt(inv: Inventory, _defs: Defs, baseCells: number, from: string, key: any): Stack?
 	if from == "cell" then
 		if type(key) ~= "number" then
 			return nil
