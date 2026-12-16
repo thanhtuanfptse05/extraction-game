@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#0d1218;font-family:Montserrat,Arial,sans-serif;color:#fff}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;width:1640px}
+.s{position:relative;width:800px;height:450px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 52% 62%,#7d7f80 0%,#2d3034 30%,#08090b 62%)}
+.cap{position:absolute;top:0;left:0;right:0;padding:6px 10px;font-size:12px;color:#9fb3c4;background:rgba(0,0,0,.45);z-index:9}
+:root{--panel:rgba(16,30,44,.82);--line:rgba(140,190,230,.35);--green:#5fd27a;--orange:#ff9a3c;--red:#e5484d;--blue:#4fb3ff;--sta:#f2d14b;--food:#e0a458;--water:#4fd1c5}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.dim{color:#9fb3c4}
+.bar{height:8px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}.f{height:100%}
+.status{position:absolute;left:14px;bottom:14px;width:240px;padding:9px 10px}
+.row{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:11px}.row .ic{width:16px;text-align:center;font-weight:800}.row .bar{flex:1}.row .v{width:44px;text-align:right;font-weight:700}
+.row.small .bar{height:5px}
+.chip{display:inline-block;margin-bottom:4px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:800}
+.qs{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:5px}
+.q{width:54px;height:54px;position:relative;font-size:9px;font-weight:700}.q b{position:absolute;top:3px;left:5px;color:#9fb3c4}.q span{position:absolute;bottom:4px;left:4px;right:4px;line-height:1.1}.q i{position:absolute;top:3px;right:5px;font-style:normal}
+.ammo{position:absolute;right:14px;bottom:14px;padding:8px 12px;text-align:right}.ammo .big{font-size:28px;font-weight:800}
+.ch{position:absolute;left:50%;top:50%}.ch div{position:absolute;background:#fff}
+.note{position:absolute;right:14px;top:44px;width:330px;padding:10px 12px;font-size:11px;line-height:1.5}
+.info{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:260px;padding:10px 12px;font-size:11px}
+.info .k{display:flex;justify-content:space-between;margin:3px 0}
+.drop{display:inline-block;width:9px;height:9px;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.can{display:inline-block;width:9px;height:10px;border-radius:2px}
+</style></head><body><div class="sheet">
+
+<div class="s"><div class="cap">1. Bình thường (tiếng Việt): thêm 2 thanh mảnh đói (vàng cam) và khát (xanh ngọc) dưới thể lực, trong bảng góc dưới trái</div>
+<div class="ch"><div style="left:-1px;top:-15px;width:2px;height:8px"></div><div style="left:-1px;top:7px;width:2px;height:8px"></div><div style="left:-15px;top:-1px;width:8px;height:2px"></div><div style="left:7px;top:-1px;width:8px;height:2px"></div></div>
+<div class="p status">
+<div class="row"><span class="ic" style="color:var(--red)">+</span><div class="bar"><div class="f" style="width:72%;background:var(--red)"></div></div><span class="v">72</span></div>
+<div class="row"><span class="ic" style="color:var(--sta)">»</span><div class="bar"><div class="f" style="width:55%;background:var(--sta)"></div></div><span class="v">55</span></div>
+<div class="row small"><span class="ic"><span class="can" style="background:var(--food)"></span></span><div class="bar"><div class="f" style="width:81%;background:var(--food)"></div></div><span class="v">81</span></div>
+<div class="row small"><span class="ic"><span class="drop" style="background:var(--water)"></span></span><div class="bar"><div class="f" style="width:64%;background:var(--water)"></div></div><span class="v">64</span></div>
+<div class="row" style="margin-top:7px"><span class="dim">Trọng lượng</span><span style="margin-left:auto;font-weight:700">13,9 / 45 kg</span></div><div class="bar" style="height:5px"><div class="f" style="width:31%;background:var(--blue)"></div></div></div>
+<div class="qs"><div class="p q"><b>4</b><i>2</i><span>Băng cá nhân</span></div><div class="p q"><b>5</b><i>2</i><span>Nước tăng lực</span></div><div class="p q"><b>6</b><i>2</i><span>Đồ hộp</span></div><div class="p q" style="border:2px solid var(--orange)"><b>7</b><i>2</i><span>Chai nước</span></div></div>
+<div class="p ammo"><div class="dim" style="font-size:11px;font-weight:700">Súng mẫu</div><div class="big">24<span style="font-size:15px;color:#9fb3c4"> / 60</span></div></div>
+<div class="p note"><b>Ghi chú thiết kế</b><br>• Hai thanh mảnh hơn máu và thể lực vì đổi chậm, ít phải nhìn.<br>• Icon là hình vẽ bằng khối (hộp, giọt nước), không phải chữ.<br>• Ô dùng nhanh 6 và 7 nhận đồ ăn mẫu trong bộ đồ vào trận.</div>
+</div>
+
+<div class="s"><div class="cap">2. Một thanh cạn (tiếng Việt): thanh và icon đỏ, nhãn nhỏ phía trên bảng báo tác dụng</div>
+<div class="p status">
+<div class="chip" style="background:rgba(255,154,60,.18);color:var(--orange);border:1px solid var(--orange)">Khát · thể lực tốn gấp đôi</div>
+<div class="row"><span class="ic" style="color:var(--red)">+</span><div class="bar"><div class="f" style="width:90%;background:var(--red)"></div></div><span class="v">90</span></div>
+<div class="row"><span class="ic" style="color:var(--sta)">»</span><div class="bar"><div class="f" style="width:30%;background:var(--sta)"></div></div><span class="v">30</span></div>
+<div class="row small"><span class="ic"><span class="can" style="background:var(--food)"></span></span><div class="bar"><div class="f" style="width:42%;background:var(--food)"></div></div><span class="v">42</span></div>
+<div class="row small"><span class="ic"><span class="drop" style="background:var(--red)"></span></span><div class="bar" style="box-shadow:0 0 0 1px var(--red)"><div class="f" style="width:0%"></div></div><span class="v" style="color:var(--red)">0</span></div>
+<div class="row" style="margin-top:7px"><span class="dim">Trọng lượng</span><span style="margin-left:auto;font-weight:700">13,1 / 45 kg</span></div><div class="bar" style="height:5px"><div class="f" style="width:29%;background:var(--blue)"></div></div></div>
+<div class="p info"><b>Chai nước</b><div class="dim" style="font-size:10px;margin-bottom:6px">Đồ ăn · dùng trong 2 giây</div><div class="k"><span class="dim">Khát</span><span>+40</span></div><div class="k"><span class="dim">Thể lực</span><span>+20</span></div><div class="k"><span class="dim">Trọng lượng</span><span>0,5 kg</span></div></div>
+<div class="p note" style="top:250px"><b>Ghi chú</b><br>• Bảng thông tin món (màn lục đồ, cột giữa) liệt kê đúng những thứ món đó hồi.</div>
+</div>
+
+<div class="s"><div class="cap">3. Cả hai cạn (tiếng Việt): nhãn đỏ, thanh máu tụt dần</div>
+<div class="p status">
+<div class="chip" style="background:rgba(229,72,77,.2);color:#ff8a8d;border:1px solid var(--red)">Đói và khát · đang mất máu</div>
+<div class="row"><span class="ic" style="color:var(--red)">+</span><div class="bar" style="box-shadow:0 0 0 1px var(--red)"><div class="f" style="width:38%;background:var(--red)"></div></div><span class="v">38</span></div>
+<div class="row"><span class="ic" style="color:var(--sta)">»</span><div class="bar"><div class="f" style="width:64%;background:var(--sta)"></div></div><span class="v">64</span></div>
+<div class="row small"><span class="ic"><span class="can" style="background:var(--red)"></span></span><div class="bar" style="box-shadow:0 0 0 1px var(--red)"><div class="f" style="width:0%"></div></div><span class="v" style="color:var(--red)">0</span></div>
+<div class="row small"><span class="ic"><span class="drop" style="background:var(--red)"></span></span><div class="bar" style="box-shadow:0 0 0 1px var(--red)"><div class="f" style="width:0%"></div></div><span class="v" style="color:var(--red)">0</span></div>
+<div class="row" style="margin-top:7px"><span class="dim">Trọng lượng</span><span style="margin-left:auto;font-weight:700">12,1 / 45 kg</span></div><div class="bar" style="height:5px"><div class="f" style="width:27%;background:var(--blue)"></div></div></div>
+</div>
+
+<div class="s"><div class="cap">4. English: same layout, the status tag grows with longer text and wraps instead of being cut</div>
+<div class="p status">
+<div class="chip" style="background:rgba(255,154,60,.18);color:var(--orange);border:1px solid var(--orange)">Hungry · stamina costs double</div>
+<div class="row"><span class="ic" style="color:var(--red)">+</span><div class="bar"><div class="f" style="width:90%;background:var(--red)"></div></div><span class="v">90</span></div>
+<div class="row"><span class="ic" style="color:var(--sta)">»</span><div class="bar"><div class="f" style="width:48%;background:var(--sta)"></div></div><span class="v">48</span></div>
+<div class="row small"><span class="ic"><span class="can" style="background:var(--red)"></span></span><div class="bar" style="box-shadow:0 0 0 1px var(--red)"><div class="f" style="width:0%"></div></div><span class="v" style="color:var(--red)">0</span></div>
+<div class="row small"><span class="ic"><span class="drop" style="background:var(--water)"></span></span><div class="bar"><div class="f" style="width:57%;background:var(--water)"></div></div><span class="v">57</span></div>
+<div class="row" style="margin-top:7px"><span class="dim">Weight</span><span style="margin-left:auto;font-weight:700">13.9 / 45 kg</span></div><div class="bar" style="height:5px"><div class="f" style="width:31%;background:var(--blue)"></div></div></div>
+<div class="qs"><div class="p q"><b>4</b><i>2</i><span>Field bandage</span></div><div class="p q"><b>5</b><i>2</i><span>Energy drink</span></div><div class="p q"><b>6</b><i>2</i><span>Canned food</span></div><div class="p q"><b>7</b><i>2</i><span>Water bottle</span></div></div>
+</div>
+
+</div></body></html>
