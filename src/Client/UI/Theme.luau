@@ -19,6 +19,8 @@ local Theme = {
 	red = Color3.fromRGB(229, 72, 77),
 	blue = Color3.fromRGB(79, 179, 255),
 	stamina = Color3.fromRGB(242, 209, 75),
+	food = Color3.fromRGB(224, 164, 88), -- thanh đói (A8)
+	water = Color3.fromRGB(79, 209, 197), -- thanh khát (A8)
 
 	font = Font.fromName("Montserrat", Enum.FontWeight.Bold),
 	fontRegular = Font.fromName("Montserrat", Enum.FontWeight.Medium),

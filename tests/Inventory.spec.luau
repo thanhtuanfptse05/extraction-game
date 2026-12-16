@@ -50,12 +50,14 @@ return function(t)
 		t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 90)
 		t.eq(Inventory.countOf(inv, "med_bandage"), 2)
 		t.eq(inv.equipment.gun1.mag, 30)
-		-- 90 viên = 2 ô (60 + 30), 2 băng, 2 nước, 2 loot = 8 ô
+		-- 90 viên = 2 ô (60 + 30), 2 băng, 2 nước tăng lực, 2 loot, 2 đồ hộp, 2 chai nước (A8) = 12 ô
 		local used = 0
 		for _ in inv.cells do
 			used += 1
 		end
-		t.eq(used, 8)
+		t.eq(used, 12)
+		t.eq(Inventory.countOf(inv, "item_canned_food"), 2)
+		t.eq(Inventory.countOf(inv, "item_water_bottle"), 2)
 	end)
 
 	t.test("không balo chỉ có 6 ô, đầy thì không nhặt thêm", function()

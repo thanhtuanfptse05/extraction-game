@@ -1,6 +1,7 @@
 --!strict
 -- Dùng đồ từ ô dùng nhanh, phím 4 đến 7 (bản giao phần 5, D-009; kế hoạch A6).
 --   * Băng cá nhân hồi 30 máu trong 3 giây; nước tăng lực hồi 40 thể lực trong 2 giây.
+--   * Đồ ăn (A8) hồi đói, khát qua SurvivalService.
 --   * Tác dụng rải đều trong thời gian dùng; đi chậm lại khi đang dùng.
 --   * Bị ngắt khi chạy nhanh, lăn né, bắn, đổi vũ khí; bị trúng đòn không ngắt (câu hỏi 6).
 --   * TẠM (chưa có trong thiết kế, xem khi chơi thử): món đồ bị trừ ngay khi bắt đầu dùng; bị ngắt thì
@@ -17,6 +18,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
+local SurvivalService = require(script.Parent.SurvivalService)
 
 local STAMINA_SEND_STEP = 2 -- gửi thể lực theo từng gói nhỏ, đỡ tốn mạng
 
@@ -44,6 +46,8 @@ local function onUse(player: Player, slot: any)
 
 	local healRate = (use.health or 0) / use.duration
 	local staminaRate = (use.stamina or 0) / use.duration
+	local hungerRate = (use.hunger or 0) / use.duration
+	local thirstRate = (use.thirst or 0) / use.duration
 	local applied = 0
 	local pendingStamina = 0
 	local itemEffect = Net.event("ItemEffect")
@@ -67,6 +71,9 @@ local function onUse(player: Player, slot: any)
 			applied += step
 			if healRate > 0 then
 				CombatService.heal(character, healRate * step)
+			end
+			if hungerRate > 0 or thirstRate > 0 then
+				SurvivalService.restore(player, hungerRate * step, thirstRate * step)
 			end
 			if staminaRate > 0 then
 				pendingStamina += staminaRate * step

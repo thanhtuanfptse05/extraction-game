@@ -20,6 +20,8 @@ local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
+local Survival = require(ReplicatedStorage.Shared.Util.Survival)
+local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local CameraController = require(script.Parent.CameraController)
 
 local MovementController = {}
@@ -100,6 +102,20 @@ function MovementController.isRolling(): boolean
 	return rolling
 end
 
+-- Đói hoặc khát cạn (A8): thể lực tốn gấp đôi. Server ghi hai thanh vào thuộc tính nhân vật.
+local function survivalMul(): number
+	local model = character
+	if model == nil then
+		return 1
+	end
+	local hunger = model:GetAttribute("Hunger")
+	local thirst = model:GetAttribute("Thirst")
+	if type(hunger) ~= "number" or type(thirst) ~= "number" then
+		return 1
+	end
+	return Survival.staminaMul(hunger, thirst, SurvivalConfig)
+end
+
 local function parts(): (Humanoid?, BasePart?)
 	local model = character
 	if model == nil or model.Parent == nil then
@@ -122,7 +138,7 @@ local function roll()
 		return
 	end
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
-	if not Stamina.tryRoll(stamina, Config.rollCost, tier.cost) then
+	if not Stamina.tryRoll(stamina, Config.rollCost, tier.cost * survivalMul()) then
 		return
 	end
 	lastRoll = os.clock()
@@ -180,7 +196,7 @@ local function step(dt: number)
 	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and moving and not rolling
 	local wasSprinting = sprinting
 	sprinting = wantsSprint and Stamina.canSprint(stamina)
-	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost, Config.stamina)
+	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * survivalMul(), Config.stamina)
 
 	-- Chạy nhanh ngắt việc đang làm (dùng đồ, mở rương).
 	local job = busy()

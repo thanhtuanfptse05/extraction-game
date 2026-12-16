@@ -2,18 +2,22 @@
 -- Kiểu dữ liệu dùng chung. Claude giữ file này; Codex chỉ đọc.
 -- v1 (đợt 2 chặng A): vật phẩm, vũ khí, kẻ địch, bảng tỉ lệ rương, bộ đồ mẫu, túi đồ.
 -- Đợt 3 (A7, chỉ thêm, không tăng version): trạng thái một trận và dữ liệu tổng kết.
+-- v2 (A8 đói và khát): nhóm "stamina" gộp vào nhóm "food"; ItemUse thêm hunger, thirst.
 -- Kiểu cho asset (bảng màu, luật model, file meta) thêm sau khi Tuán duyệt art bible.
 
 -- Kích thước theo stud, trục Roblox: x ngang, y cao, z sâu.
 export type Size3 = { x: number, y: number, z: number }
 
--- Nhóm vật phẩm (D-009): đạn, hồi máu, hồi thể lực, đồ loot, vũ khí, balo.
-export type ItemKind = "ammo" | "med" | "stamina" | "loot" | "gun" | "melee" | "backpack"
+-- Nhóm vật phẩm (D-009): đạn, hồi máu, đồ ăn, đồ loot, vũ khí, balo.
+-- Đồ ăn (A8, Tuán duyệt 16/12): mỗi món hồi đói và khát, khát và thể lực, hoặc chỉ thể lực.
+export type ItemKind = "ammo" | "med" | "food" | "loot" | "gun" | "melee" | "backpack"
 
--- Tác dụng khi dùng (hồi máu, hồi thể lực), rải đều trong `duration` giây.
+-- Tác dụng khi dùng (hồi máu, thể lực, đói, khát), rải đều trong `duration` giây.
 export type ItemUse = {
 	health: number?,
 	stamina: number?,
+	hunger: number?,
+	thirst: number?,
 	duration: number,
 }
 

@@ -14,3 +14,8 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 
 ## v1, bổ sung - 2026-12-16 (đợt 3 chặng A, A7)
 - Chỉ thêm, không tăng version: `Types` thêm `RaidStatus`, `RaidSummary`; `Remotes` thêm `NewRaid`, `ExtractState`, `RaidEnded`, `RaidStarted`.
+
+## v2 - 2026-12-16 (A8 đói và khát)
+- `Types.ItemKind`: nhóm `"stamina"` đổi thành `"food"` (Tuán duyệt 16/12: đồ hồi thể lực gộp vào nhóm đồ ăn). Đổi kiểu nên tăng version.
+- `Types.ItemUse`: thêm `hunger`, `thirst` (tùy chọn).
+- `Data/`: nước tăng lực sang nhóm `food`; thêm `item_canned_food`, `item_water_bottle`; bộ đồ mẫu thêm 2 đồ hộp, 2 chai nước; rương thường và rương trại có đồ ăn.

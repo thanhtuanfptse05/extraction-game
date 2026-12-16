@@ -1,9 +1,11 @@
 --!strict
 -- Bảng trạng thái góc dưới trái (màn 1 của docs/design/ui-chang-a.png).
 -- A2: thể lực và trọng lượng. A4: thanh máu ở trên cùng.
+-- A8: hai thanh mảnh đói và khát dưới thể lực, nhãn cảnh báo khi cạn (docs/design/A8/hud-doi-khat.png).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Theme = require(script.Parent.Theme)
 
@@ -19,6 +21,9 @@ export type Values = {
 	capacity: number,
 	tierIndex: number,
 	tierKey: string,
+	hunger: number,
+	thirst: number,
+	survivalMax: number,
 }
 
 export type Hud = {
@@ -133,8 +138,82 @@ function StatusHud.create(parent: Instance): Hud
 	staminaValue.TextWrapped = false
 	staminaValue.Parent = staminaRow
 
+	-- Đói và khát: icon hình khối (hộp, giọt nước), thanh mảnh, số. Cạn thì chuyển đỏ.
+	local function thinRow(order: number, color: Color3, drop: boolean): (Frame, Frame, Frame, TextLabel)
+		local frame = row(panel, order, 12)
+		local icon = Instance.new("Frame")
+		icon.Name = "Icon"
+		icon.Size = if drop then UDim2.fromOffset(8, 8) else UDim2.fromOffset(8, 9)
+		icon.Position = UDim2.new(0, 2, 0.5, if drop then -4 else -5)
+		icon.Rotation = if drop then 45 else 0
+		icon.BackgroundColor3 = color
+		icon.BorderSizePixel = 0
+		icon.Parent = frame
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = if drop then UDim.new(0.5, 0) else UDim.new(0, 2)
+		corner.Parent = icon
+		if drop then
+			-- Giọt nước: một góc nhọn (góc trên, sau khi xoay 45 độ).
+			local tip = Instance.new("Frame")
+			tip.Name = "Tip"
+			tip.Size = UDim2.fromScale(0.5, 0.5)
+			tip.BackgroundColor3 = color
+			tip.BorderSizePixel = 0
+			tip.Parent = icon
+		end
+		local track, fill = Theme.bar("Bar", 5, color)
+		track.AnchorPoint = Vector2.new(0, 0.5)
+		track.Position = UDim2.new(0, 18, 0.5, 0)
+		track.Size = UDim2.new(1, -66, 0, 5)
+		track.Parent = frame
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Theme.red
+		stroke.Thickness = 1
+		stroke.Enabled = false
+		stroke.Parent = track
+		local value = Theme.label("Value", 12)
+		value.AnchorPoint = Vector2.new(1, 0.5)
+		value.Position = UDim2.fromScale(1, 0.5)
+		value.Size = UDim2.fromOffset(44, 12)
+		value.TextXAlignment = Enum.TextXAlignment.Right
+		value.TextWrapped = false
+		value.Parent = frame
+		return icon, track, fill, value
+	end
+	local hungerIcon, hungerTrack, hungerFill, hungerValue = thinRow(3, Theme.food, false)
+	local thirstIcon, thirstTrack, thirstFill, thirstValue = thinRow(4, Theme.water, true)
+
+	-- Nhãn cảnh báo phía trên bảng: một thanh cạn (cam) hoặc cả hai (đỏ). Tự giãn theo chữ, xuống dòng khi dài.
+	local chip = Instance.new("TextLabel")
+	chip.Name = "SurvivalTag"
+	chip.LayoutOrder = 0
+	chip.BackgroundTransparency = 0.8
+	chip.BorderSizePixel = 0
+	chip.FontFace = Theme.font
+	chip.TextSize = 11
+	chip.TextWrapped = true
+	chip.TextXAlignment = Enum.TextXAlignment.Left
+	chip.Text = ""
+	chip.Size = UDim2.fromScale(1, 0)
+	chip.AutomaticSize = Enum.AutomaticSize.Y
+	chip.Visible = false
+	chip.Parent = panel
+	local chipCorner = Instance.new("UICorner")
+	chipCorner.CornerRadius = UDim.new(0, 4)
+	chipCorner.Parent = chip
+	local chipStroke = Instance.new("UIStroke")
+	chipStroke.Thickness = 1
+	chipStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	chipStroke.Parent = chip
+	local chipPadding = Instance.new("UIPadding")
+	chipPadding.PaddingTop = UDim.new(0, 3)
+	chipPadding.PaddingBottom = UDim.new(0, 3)
+	chipPadding.PaddingLeft = UDim.new(0, 8)
+	chipPadding.PaddingRight = UDim.new(0, 8)
+	chipPadding.Parent = chip
+
 	-- Trọng lượng: chữ "Trọng lượng · <mức>" bên trái, "x / y kg" bên phải, thanh mảnh bên dưới.
-	local weightRow = row(panel, 3, 16)
+	local weightRow = row(panel, 5, 16)
 	local weightLabel = Theme.label("Label", 11, true)
 	weightLabel.Size = UDim2.new(0.6, 0, 0, 14)
 	weightLabel.AutomaticSize = Enum.AutomaticSize.Y
@@ -147,7 +226,7 @@ function StatusHud.create(parent: Instance): Hud
 	weightValue.TextXAlignment = Enum.TextXAlignment.Right
 	weightValue.Parent = weightRow
 	local weightTrack, weightFill = Theme.bar("WeightBar", 5, Theme.blue)
-	weightTrack.LayoutOrder = 4
+	weightTrack.LayoutOrder = 6
 	weightTrack.Parent = panel
 
 	local last: Values? = nil
@@ -158,6 +237,42 @@ function StatusHud.create(parent: Instance): Hud
 		staminaFill.Size = UDim2.fromScale(math.clamp(values.stamina / values.staminaMax, 0, 1), 1)
 		staminaValue.Text = Text.number(math.floor(values.stamina + 0.5))
 		staminaValue.TextColor3 = if values.exhausted then Theme.red else Theme.text
+
+		local function survivalBar(
+			icon: Frame,
+			track: Frame,
+			fill: Frame,
+			label: TextLabel,
+			amount: number,
+			color: Color3
+		)
+			local empty = amount <= 0
+			fill.Size = UDim2.fromScale(math.clamp(amount / math.max(1, values.survivalMax), 0, 1), 1)
+			label.Text = Text.number(math.ceil(amount))
+			label.TextColor3 = if empty then Theme.red else Theme.text
+			local tint = if empty then Theme.red else color
+			icon.BackgroundColor3 = tint
+			for _, child in icon:GetChildren() do
+				if child:IsA("Frame") then
+					child.BackgroundColor3 = tint
+				end
+			end
+			local stroke = track:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Enabled = empty
+			end
+		end
+		survivalBar(hungerIcon, hungerTrack, hungerFill, hungerValue, values.hunger, Theme.food)
+		survivalBar(thirstIcon, thirstTrack, thirstFill, thirstValue, values.thirst, Theme.water)
+		local status = Survival.status(values.hunger, values.thirst)
+		chip.Visible = status ~= "ok"
+		if status ~= "ok" then
+			local tagColor = if status == "starving" then Theme.red else Theme.orange
+			chip.Text = Text.get(`hud.{status}`)
+			chip.TextColor3 = tagColor
+			chip.BackgroundColor3 = tagColor
+			chipStroke.Color = tagColor
+		end
 
 		weightLabel.Text = Text.get("hud.weight_line", { tier = Text.get(values.tierKey) })
 		weightLabel.TextColor3 = if values.tierIndex <= 1 then Theme.textDim else tierColor(values.tierIndex)

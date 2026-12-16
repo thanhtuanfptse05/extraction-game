@@ -63,6 +63,7 @@ function QuickBarController:Start()
 		cell.button.Active = false
 		cell.button.AutoButtonColor = false
 		cell.setCorner(UserInputService:GetStringForKeyCode(KEYS[i]))
+		cell.setAlwaysCount(true) -- còn bao nhiêu, hết thì hiện 0 và mờ đi
 		cells[i] = cell
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")

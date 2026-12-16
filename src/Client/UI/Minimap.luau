@@ -1,7 +1,7 @@
 --!strict
 -- Mini map góc trên phải (màn 1 của docs/design/ui-chang-a.png; D-010).
 -- Nhìn từ trên xuống, ít chi tiết: chỉ vật cản tĩnh (không đổi giữa các trận), điểm rút (tròn xanh lá),
--- chỗ khu nhiệm vụ (vuông cam), vị trí và hướng của người chơi (tam giác trắng).
+-- chỗ khu nhiệm vụ (vuông cam), vị trí và hướng của người chơi (chấm trắng có mũi chỉ hướng).
 -- Không hiện kẻ địch, rương hay trại nhỏ (trại nhỏ đổi chỗ mỗi trận).
 -- Trục: x của map sang phải, z của map xuống dưới.
 
@@ -123,23 +123,40 @@ function Minimap.create(parent: Instance): Minimap
 		ring.Parent = dot
 	end
 
-	-- Người chơi: tam giác chỉ hướng nhìn.
-	local arrow = Instance.new("TextLabel")
+	-- Người chơi: chấm tròn trắng và mũi dài chỉ hướng nhìn (dễ đọc hướng hơn tam giác đều).
+	local arrow = Instance.new("Frame")
 	arrow.Name = "Player"
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.Size = UDim2.fromOffset(14, 14)
+	arrow.Size = UDim2.fromOffset(22, 22)
 	arrow.BackgroundTransparency = 1
-	arrow.Text = "▲" -- i18n-ignore: ký hiệu hình, không phải chữ
-	arrow.TextColor3 = Color3.new(1, 1, 1)
-	arrow.TextSize = 14
-	arrow.Font = Enum.Font.GothamBold
 	arrow.ZIndex = 5
 	arrow.Visible = false
 	arrow.Parent = area
-	local arrowStroke = Instance.new("UIStroke")
-	arrowStroke.Color = Theme.panel
-	arrowStroke.Thickness = 1
-	arrowStroke.Parent = arrow
+	local dot = Instance.new("Frame")
+	dot.Name = "Dot"
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.fromScale(0.5, 0.5)
+	dot.Size = UDim2.fromOffset(8, 8)
+	dot.BackgroundColor3 = Color3.new(1, 1, 1)
+	dot.BorderSizePixel = 0
+	dot.ZIndex = 6
+	dot.Parent = arrow
+	local dotCorner = Instance.new("UICorner")
+	dotCorner.CornerRadius = UDim.new(0.5, 0)
+	dotCorner.Parent = dot
+	local dotStroke = Instance.new("UIStroke")
+	dotStroke.Color = Theme.panel
+	dotStroke.Thickness = 1
+	dotStroke.Parent = dot
+	local nose = Instance.new("Frame")
+	nose.Name = "Nose"
+	nose.AnchorPoint = Vector2.new(0.5, 1)
+	nose.Position = UDim2.fromScale(0.5, 0.5)
+	nose.Size = UDim2.fromOffset(3, 11)
+	nose.BackgroundColor3 = Color3.new(1, 1, 1)
+	nose.BorderSizePixel = 0
+	nose.ZIndex = 6
+	nose.Parent = arrow
 
 	gui.Parent = parent
 
@@ -152,7 +169,7 @@ function Minimap.create(parent: Instance): Minimap
 			arrow.Visible = true
 			arrow.Position = toMap(math.clamp(x, -half, half), math.clamp(z, -half, half))
 			if lookX and lookZ and (lookX ~= 0 or lookZ ~= 0) then
-				-- Tam giác mặc định chỉ lên trên (-z); quay theo chiều kim đồng hồ.
+				-- Mũi mặc định chỉ lên trên (-z); quay theo chiều kim đồng hồ.
 				arrow.Rotation = math.deg(math.atan2(lookX, -lookZ))
 			end
 		end,

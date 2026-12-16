@@ -14,6 +14,7 @@ export type Cell = {
 	set: (stack: Types.Stack?, placeholderKey: string?) -> (),
 	setSelected: (boolean) -> (),
 	setCorner: (string?) -> (), -- chữ nhỏ góc trên trái (phím ô dùng nhanh)
+	setAlwaysCount: (boolean) -> (), -- luôn hiện số, kể cả 1 và 0 (ô dùng nhanh)
 }
 
 local ItemCell = {}
@@ -62,14 +63,18 @@ function ItemCell.create(parent: Instance, name: string, size: number): Cell
 
 	local current: Types.Stack? = nil
 	local placeholder: string? = nil
+	local alwaysCount = false
 
 	local function render()
 		local stack = current
 		if stack then
 			local def = Items.byId[stack.id]
 			label.Text = if def then Text.get(def.nameKey) else stack.id
-			label.TextColor3 = Theme.text
-			local showCount = stack.count > 1 or (def ~= nil and def.stack > 1)
+			-- Hết món (ô dùng nhanh): chữ mờ, số 0 màu đỏ.
+			local empty = stack.count <= 0
+			label.TextColor3 = if empty then Theme.textDim else Theme.text
+			count.TextColor3 = if empty then Theme.red else Theme.text
+			local showCount = alwaysCount or stack.count > 1 or (def ~= nil and def.stack > 1)
 			count.Text = if showCount then Text.number(stack.count) else ""
 		else
 			label.Text = if placeholder then Text.get(placeholder :: string) else ""
@@ -95,6 +100,10 @@ function ItemCell.create(parent: Instance, name: string, size: number): Cell
 			stroke.Color = if value then Theme.orange else Theme.line
 			stroke.Transparency = if value then 0 else 0.75
 			stroke.Thickness = if value then 2 else 1
+		end,
+		setAlwaysCount = function(value: boolean)
+			alwaysCount = value
+			render()
 		end,
 		setCorner = function(textValue: string?)
 			cornerLabel.Visible = textValue ~= nil
