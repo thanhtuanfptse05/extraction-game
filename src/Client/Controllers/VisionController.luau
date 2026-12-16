@@ -14,7 +14,10 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Vision)
+local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
+local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local RunService = game:GetService("RunService")
 
 local TARGET_TAG = "VisionTarget"
 
@@ -26,12 +29,9 @@ local function grey(value: number): Color3
 	return Color3.fromRGB(value, value, value)
 end
 
-local function darkenWorld()
-	-- A3 (ngày và đêm) sẽ thay phần này.
-	Lighting.ClockTime = 0
+-- Thế giới chỉ sáng nhờ ánh sáng chung (theo ngày đêm) và đèn của nhân vật; tắt nắng để nắng không soi cả map.
+local function prepareWorld()
 	Lighting.Brightness = 0
-	Lighting.Ambient = grey(Config.worldAmbient)
-	Lighting.OutdoorAmbient = grey(Config.worldOutdoorAmbient)
 	Lighting.EnvironmentDiffuseScale = 0
 	Lighting.EnvironmentSpecularScale = 0
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -41,6 +41,27 @@ local function darkenWorld()
 		atmosphere.Decay = Color3.new(0, 0, 0)
 		atmosphere.Glare = 0
 		atmosphere.Haze = 0
+	end
+end
+
+local lights: { cone: SpotLight?, fade: PointLight? } = {}
+
+-- Ngày và đêm (A3): tối dần thì vùng nhìn rõ ngắn lại, quầng ngoài mờ đi, thế giới tối hơn.
+-- Giờ trong ngày do server đặt vào Lighting.ClockTime.
+local function applyDayNight()
+	local darkness = DayNightMath.darkness(Lighting.ClockTime, DayNight)
+	Lighting.Ambient = grey(DayNightMath.lerp(DayNight.ambientDay, DayNight.ambientNight, darkness))
+	Lighting.OutdoorAmbient =
+		grey(DayNightMath.lerp(DayNight.outdoorAmbientDay, DayNight.outdoorAmbientNight, darkness))
+	Lighting.Brightness = 0
+	local cone = lights.cone
+	if cone and cone.Parent then
+		cone.Range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+	end
+	local fade = lights.fade
+	if fade and fade.Parent then
+		fade.Range = DayNightMath.lerp(Config.fadeRange, DayNight.fadeRangeNight, darkness)
+		fade.Brightness = DayNightMath.lerp(DayNight.fadeBrightnessDay, DayNight.fadeBrightnessNight, darkness)
 	end
 end
 
@@ -69,9 +90,12 @@ local function addLights(root: BasePart)
 	local fade = Instance.new("PointLight")
 	fade.Name = "VisionFade"
 	fade.Range = Config.fadeRange
-	fade.Brightness = Config.fadeBrightness
+	fade.Brightness = DayNight.fadeBrightnessDay
 	fade.Shadows = true
 	fade.Parent = eye
+
+	lights.cone = cone
+	lights.fade = fade
 end
 
 -- Đèn nằm trong thân nhân vật: tắt bóng của chính nhân vật để thân không chắn đèn của mình.
@@ -171,7 +195,8 @@ function VisionController:Start()
 	if not Config.enabled then
 		return
 	end
-	darkenWorld()
+	prepareWorld()
+	RunService.Heartbeat:Connect(applyDayNight)
 
 	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(function(target: Instance)
 		hidden[target] = nil
