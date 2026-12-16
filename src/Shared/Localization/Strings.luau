@@ -41,6 +41,16 @@ local Strings: { [string]: Entry } = {
 		vi = "Xác lính",
 		context = "Tên vật chứa",
 	},
+	["data.load_failed"] = {
+		en = "Couldn't load your save data. Please rejoin in a moment. Your items are safe.",
+		vi = "Không tải được dữ liệu của bạn. Hãy vào lại sau ít phút. Đồ của bạn vẫn an toàn.",
+		context = "Kick message when the player's save cannot be loaded",
+	},
+	["data.session_taken"] = {
+		en = "Your account was opened on another server, so you were disconnected here.",
+		vi = "Tài khoản của bạn vừa được mở ở một server khác, nên bị ngắt ở đây.",
+		context = "Kick message when the same account joins another server",
+	},
 	["enemy.enemy_monster_basic.name"] = {
 		en = "Wild beast",
 		vi = "Quái hoang",
