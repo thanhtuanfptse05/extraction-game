@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/a1-tam-nhin`
 - **Brief:** không có
 - **Bản thiết kế đã duyệt:** không cần (không có UI, không có model; chỉ khối xám tạm)
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (Tuán, 2026-12-16)
 
 ## Mục tiêu
 Thử xem Roblox làm được tầm nhìn giới hạn đúng như thiết kế (bản giao phần 1, D-005) hay không, trước khi dựng các phần dựa vào nó. Xong việc này bạn đi trong một bãi thử xám và thấy: phía trước rõ, quanh người một vòng nhỏ, bên ngoài tối dần, sau tường tối hẳn và kẻ địch nấp sau tường bị ẩn.
