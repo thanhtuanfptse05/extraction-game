@@ -74,6 +74,16 @@ local function lamp(parent: Instance, name: string, x: number, z: number)
 	attachment.Position = Vector3.new(0, TestMap.lampHeight / 2 + 0.5, 0)
 	attachment.Parent = pole
 	light.Parent = attachment
+	-- Đầu đèn tự phát sáng để nhìn từ xa biết đây là cột đèn.
+	local head = part(
+		parent,
+		name .. "Head",
+		Vector3.new(1.4, 0.6, 1.4),
+		CFrame.new(x, TestMap.lampHeight + 0.3, z),
+		Color3.new(1, 1, 1)
+	)
+	head.Material = Enum.Material.Neon
+	head.CastShadow = false
 end
 
 -- Trại: vòng vật nấp thấp có lối vào, cột đèn, chỗ đứng của lính.
