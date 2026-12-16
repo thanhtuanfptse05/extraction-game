@@ -2,10 +2,10 @@
 
 - **Mã task:** A2
 - **Người làm:** Claude
-- **Nhánh:** `claude/a2-camera-di-chuyen`
+- **Nhánh:** `claude/a2-di-chuyen`
 - **Brief:** không có
-- **Bản thiết kế đã duyệt:** `docs/design/A2/hud-the-luc-trong-luong.png` (chờ duyệt cùng phiếu này)
-- **Trạng thái:** Chờ duyệt
+- **Bản thiết kế đã duyệt:** `docs/design/ui-chang-a.png`, màn 1 (Tuán duyệt cùng kế hoạch chặng A, 2026-12-16)
+- **Trạng thái:** Đã duyệt (Tuán duyệt cả kế hoạch chặng A và 11 đề xuất, 2026-12-16)
 
 ## Mục tiêu
 Điều khiển nhân vật đúng bản giao phần 1 (D-005): camera sau lưng, nhân vật quay theo camera, đi, chạy nhanh, lăn né, không nhảy, có thanh thể lực và thanh trọng lượng bốn mức. Chạy được cùng tầm nhìn của A1.
@@ -27,7 +27,7 @@ Mọi con số là thông số tạm trong `Config/Movement.luau`, chỉnh khi t
   | Quá tải | trên 100% | 40% | 250% |
 
   Đi bộ không bao giờ tốn thể lực.
-- **HUD:** bảng thể lực và trọng lượng ở góc dưới trái, theo bản thiết kế. Chữ qua bảng chuỗi en/vi.
+- **HUD:** bảng thể lực và trọng lượng ở góc dưới trái, theo màn 1 của bản thiết kế (thanh máu thêm ở A4). Chữ qua bảng chuỗi en/vi.
 - **Phím thử trong Studio** (chỉ trong Studio, vì A2 chưa có đồ): `]` thêm 5 kg, `[` bớt 5 kg, để bạn thử đủ bốn mức.
 - Phần tính toán thuần (hồi thể lực, chi phí, mức trọng lượng) có test Lune.
 
@@ -42,7 +42,7 @@ Mọi con số là thông số tạm trong `Config/Movement.luau`, chỉnh khi t
 - `src/Client/Controllers/CameraController.luau`, `MovementController.luau`, `src/Client/UI/StatusHud.luau` (mới)
 - `src/Shared/Config/Movement.luau`, `src/Shared/Util/Stamina.luau`, `tests/Stamina.spec.luau` (mới)
 - `src/Shared/Localization/Strings.luau` (thêm khóa `hud.stamina`, `hud.weight`, `hud.weight_value`, `hud.weight_tier.*`)
-- `docs/design/A2/`, `docs/demos/bang-chung/A2/`
+- `docs/demos/bang-chung/A2/`
 
 ## Cách xem (Tuán tự làm)
 1. `git fetch`, `git checkout claude/a2-camera-di-chuyen`, `rojo serve`, Connect, Play.
@@ -68,21 +68,7 @@ Chạy, lăn né và giới hạn thể lực có tạo cảm giác phải tính
 - [ ] Output Studio không có dòng đỏ
 - [ ] CI xanh
 
-## Câu hỏi cho Tuán
-1. **Bảng phím** (A2 dùng 3 dòng đầu, các dòng sau đặt sẵn cho A4 đến A7 để không trùng):
-
-   | Việc | Phím đề xuất |
-   |---|---|
-   | Đi | W A S D |
-   | Chạy nhanh | giữ Shift trái |
-   | Lăn né | Space (không nhảy nên phím này rảnh) |
-   | Bắn / ngắm | chuột trái / giữ chuột phải |
-   | Thay đạn | R |
-   | Súng 1, súng 2, dao | 1, 2, 3 |
-   | Lục đồ, nhặt | F |
-   | Mở balo | Tab |
-   | Ô dùng nhanh | 4, 5, 6, 7 |
-   | Nhả chuột ra khỏi màn hình | Alt trái (giữ) |
-
-2. **Hướng lăn né:** tôi đề xuất lăn theo phím di chuyển đang giữ (giữ A rồi Space là lăn sang trái), không giữ phím nào thì lăn về phía trước. Cách khác là luôn lăn theo hướng nhìn.
-3. **Bản thiết kế HUD:** ảnh `docs/design/A2/hud-the-luc-trong-luong.png`. Duyệt phiếu là duyệt luôn bản này.
+## Trả lời của Tuán (2026-12-16: "làm theo đề xuất")
+- Bảng phím: WASD đi, Shift trái chạy nhanh, Space lăn né, chuột trái bắn, giữ chuột phải ngắm, R thay đạn, 1 2 3 súng và dao, F lục và nhặt, Tab balo, 4 đến 7 ô dùng nhanh, giữ Alt trái nhả chuột.
+- Lăn né theo phím di chuyển đang giữ; không giữ phím nào thì lăn về phía trước.
+- Bản thiết kế HUD: duyệt (`docs/design/ui-chang-a.png`).
