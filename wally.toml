@@ -8,5 +8,7 @@ private = true
 # Thư viện dùng chung (client + server). Thêm ở PR riêng, ghi lý do trong PR.
 [dependencies]
 
-# Thư viện chỉ chạy trên server. ProfileStore được thêm ở task C2.2.
+# Thư viện chỉ chạy trên server.
+# ProfileStore (G2.1): lưu hồ sơ người chơi, khóa phiên chống mất và nhân đôi đồ.
 [server-dependencies]
+ProfileStore = "lm-loleris/profilestore@1.0.3"

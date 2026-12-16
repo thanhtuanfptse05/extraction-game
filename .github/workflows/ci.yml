@@ -32,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Cài thư viện Wally (để kiểm kiểu code gọi thư viện)
+        run: wally install
       - name: Tạo sourcemap và tải định nghĩa kiểu Roblox
         run: |
           rojo sourcemap default.project.json --output sourcemap.json

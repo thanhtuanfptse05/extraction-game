@@ -4,7 +4,8 @@
 --     Trong lúc chờ vẫn đánh và bị đánh như thường.
 --   * Rút: giữ toàn bộ đồ. Chết: mất hết trừ dao. Thoát game giữa trận tính là chết.
 --   * Hết trận: màn tổng kết (số địch đã hạ, giá trị đồ mang về nếu sống, thời gian trận).
---     Bấm nút là vào trận mới ở điểm vào ngẫu nhiên với bộ đồ mẫu (chặng A không lưu gì giữa các trận).
+--     Bấm nút là vào trận mới ở điểm vào ngẫu nhiên với bộ đồ mẫu (chưa lưu đồ giữa các trận).
+--   * Hồ sơ (G2.1): cờ đang trong trận bật khi vào, tắt khi rút hoặc chết (DataService).
 --   * Server tự sinh nhân vật (tắt CharacterAutoLoads) để chết không tự hồi sinh giữa trận.
 -- Logic thuần ở Util/Raid (đã test bằng Lune).
 
@@ -23,6 +24,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
+local DataService = require(script.Parent.DataService)
 local DayNightService = require(script.Parent.DayNightService)
 local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
@@ -64,6 +66,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		return
 	end
 	state.status = outcome
+	DataService.raidEnded(player, outcome)
 	if state.waited then
 		state.waited = nil
 		sendExtract(player, nil)
@@ -129,6 +132,7 @@ local function startRaid(player: Player)
 		end
 	end
 	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil }
+	DataService.raidStarted(player)
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: InventoryService phát bộ đồ mẫu, MapService đặt ở điểm vào trận.
 	task.spawn(function()
@@ -191,6 +195,10 @@ function RaidService:Start()
 		if player.Character then
 			task.spawn(onCharacter, player, player.Character)
 		end
+		-- Chờ hồ sơ tải xong (tải lỗi thì người chơi đã bị đuổi, không vào trận).
+		if DataService.waitFor(player) == nil then
+			return
+		end
 		-- Trận đầu dùng map MapService đã dựng lúc khởi động.
 		if states[player] == nil then
 			startRaid(player)
@@ -204,7 +212,8 @@ function RaidService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local state = states[player]
 		if state and state.status == "in_raid" then
-			-- D-010: thoát giữa trận tính là chết. Chặng A không lưu gì nên chỉ ghi lại.
+			-- D-010: thoát giữa trận tính là chết. Cờ inRaid còn bật trong hồ sơ được lưu,
+			-- lần vào sau DataService tính là chết (Util/Profile.resolveQuitInRaid).
 			Log.info(`{player.Name} thoát giữa trận: tính là chết`)
 		end
 		states[player] = nil
