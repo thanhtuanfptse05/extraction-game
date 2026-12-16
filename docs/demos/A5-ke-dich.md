@@ -9,7 +9,7 @@
 Map có lính và quái hoang; chúng thấy, nghe, đuổi, bắn, cắn người chơi và để lại xác.
 
 ## Sẽ làm
-- Lính: máu 100, súng mẫu nhưng lệch thêm 3°, không hết đạn. Quái: máu 80, cắn 20, chạy 16 stud/giây (nhanh hơn người chơi đi bộ 12).
+- Lính: máu 100, súng mẫu nhưng lệch thêm 5° và bắn 0,7 giây một phát (thông số tạm), không hết đạn. Quái: máu 80, cắn 20, chạy 16 stud/giây (nhanh hơn người chơi đi bộ 12).
 - Vùng nhìn 50 stud, nón 90°, bị vật cản che; ban đêm lính nhìn ngắn đi 40%, quái không.
 - Nghe tiếng súng của người chơi trong 80 stud: đi tới gần chỗ đó, lệch ngẫu nhiên tới 10 stud. Không nghe bước chân.
 - Chưa thấy ai: lính đi tuần quanh chỗ đứng (14 stud), quái lang thang quanh chỗ của nó (18 stud).
