@@ -54,6 +54,10 @@ local COLUMNS = 5
 local GAP = 6
 local LEFT_WIDTH = COLUMNS * CELL + (COLUMNS - 1) * GAP + 24
 local MIDDLE_WIDTH = 260
+local PANEL_HEIGHT = 560
+-- Kích thước cả màn (ba cột, khoảng cách, nút Đóng, lề) để thu nhỏ cho vừa màn hình.
+local FULL_HEIGHT = PANEL_HEIGHT + 90
+local FULL_WIDTH = LEFT_WIDTH * 2 - 66 + MIDDLE_WIDTH + 20 + 60
 local EQUIP_PLACEHOLDER: { [string]: string } = {
 	backpack = "loot.slot.backpack",
 	gun1 = "loot.slot.gun1",
@@ -198,10 +202,12 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 	gui.Enabled = false
 	local scale = Instance.new("UIScale")
 	scale.Parent = gui
+	-- Thu nhỏ cho vừa màn hình (cả màn thấp và hẹp), không cắt mất tiêu đề hay nút.
 	local function rescale()
 		local camera = workspace.CurrentCamera
-		local height = if camera then camera.ViewportSize.Y else 900
-		scale.Scale = math.clamp(height / 900, 0.8, 1.5)
+		local size = if camera then camera.ViewportSize else Vector2.new(1600, 900)
+		local fit = math.min(size.Y / FULL_HEIGHT, size.X / FULL_WIDTH)
+		scale.Scale = math.clamp(fit, 0.35, 1.5)
 	end
 	rescale()
 	if workspace.CurrentCamera then
@@ -220,7 +226,7 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 	row.Name = "Columns"
 	row.AnchorPoint = Vector2.new(0.5, 0.5)
 	row.Position = UDim2.fromScale(0.5, 0.5)
-	row.Size = UDim2.fromOffset(0, 560)
+	row.Size = UDim2.fromOffset(0, PANEL_HEIGHT)
 	row.AutomaticSize = Enum.AutomaticSize.X
 	row.BackgroundTransparency = 1
 	row.Parent = gui
@@ -347,7 +353,7 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 
 	local closeButton = button(gui, "Close", Theme.blue, 0)
 	closeButton.AnchorPoint = Vector2.new(0.5, 0)
-	closeButton.Position = UDim2.new(0.5, 0, 0.5, 290)
+	closeButton.Position = UDim2.new(0.5, 0, 0.5, PANEL_HEIGHT / 2 + 10)
 	closeButton.MouseButton1Click:Connect(function()
 		onAction("close")
 	end)

@@ -41,9 +41,15 @@ local function positionOf(target: Instance): Vector3?
 	return nil
 end
 
+-- Thân nhân vật còn sống; chết thì không lục, không nhặt, không hiện gợi ý.
 local function rootPart(): BasePart?
-	local character = Players.LocalPlayer.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local player = Players.LocalPlayer
+	local character = player and player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid == nil or humanoid.Health <= 0 then
+		return nil
+	end
+	local root = (character :: Model):FindFirstChild("HumanoidRootPart")
 	return if root and root:IsA("BasePart") then root else nil
 end
 
