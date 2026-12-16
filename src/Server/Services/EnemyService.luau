@@ -152,8 +152,19 @@ local function canSee(brain: Brain, target: Model): boolean
 	local eye = brain.root.Position + Vector3.new(0, Config.eyeHeight, 0)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
+	-- Không tính vật che là kẻ địch khác, hình nộm thử bắn, hay đồ vứt dưới đất (chúng không phải vật cản của map).
+	local ignore: { Instance } = { brain.model }
 	local enemiesFolder = folder
-	params.FilterDescendantsInstances = if enemiesFolder then { brain.model, enemiesFolder } else { brain.model }
+	if enemiesFolder then
+		table.insert(ignore, enemiesFolder)
+	end
+	for _, name in { "Dummies", "GroundItems" } do
+		local extra = workspace:FindFirstChild(name)
+		if extra then
+			table.insert(ignore, extra)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
 	local result = workspace:Raycast(eye, targetRoot.Position - eye, params)
 	return result == nil or result.Instance:IsDescendantOf(target)
 end
