@@ -68,13 +68,7 @@ function SummaryScreen.create(parent: Instance, onNewRaid: () -> ()): Screen
 	background.Active = true -- chặn bấm xuyên xuống game
 	background.Parent = gui
 
-	local scale = Instance.new("UIScale")
-	scale.Parent = background
-	local function rescale()
-		local camera = workspace.CurrentCamera
-		local size = if camera then camera.ViewportSize else Vector2.new(1600, 900)
-		scale.Scale = math.clamp(math.min(size.Y / 900, size.X / (CONTENT_WIDTH + 200)), 0.5, 1.5)
-	end
+	Theme.freeMouse(background)
 
 	local content = Instance.new("Frame")
 	content.Name = "Content"
@@ -84,6 +78,14 @@ function SummaryScreen.create(parent: Instance, onNewRaid: () -> ()): Screen
 	content.AutomaticSize = Enum.AutomaticSize.Y
 	content.BackgroundTransparency = 1
 	content.Parent = background
+	-- Co giãn phần nội dung (không co nền đen), giữ ở giữa màn hình.
+	local scale = Instance.new("UIScale")
+	scale.Parent = content
+	local function rescale()
+		local camera = workspace.CurrentCamera
+		local size = if camera then camera.ViewportSize else Vector2.new(1600, 900)
+		scale.Scale = math.clamp(math.min(size.Y / 900, size.X / (CONTENT_WIDTH + 200)), 0.5, 1.5)
+	end
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center

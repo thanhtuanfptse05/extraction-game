@@ -200,6 +200,7 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 20
 	gui.Enabled = false
+	Theme.freeMouse(gui)
 	local scale = Instance.new("UIScale")
 	scale.Parent = gui
 	-- Thu nhỏ cho vừa màn hình (cả màn thấp và hẹp), không cắt mất tiêu đề hay nút.
