@@ -1,0 +1,187 @@
+--!strict
+-- Tầm nhìn giới hạn (bản giao phần 1, D-005), phía máy người chơi.
+-- Vùng nhìn tính từ nhân vật, không tính từ camera:
+--   * Thế giới tối; nhân vật mang ba đèn có đổ bóng. Bóng của tường chính là mảng tối sau vật cản.
+--     - đèn nón phía trước: vùng nhìn rõ
+--     - đèn tròn nhỏ: vòng nhìn thấy sát quanh thân
+--     - đèn tròn rộng và yếu: bên ngoài tối dần theo khoảng cách
+--   * Vật gắn tag "VisionTarget" nằm sau vật cản (tia từ mắt nhân vật bị chặn) thì ẩn hẳn.
+-- Thông số: Shared/Config/Vision.luau (tạm, chỉnh khi test).
+
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Vision)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+
+local TARGET_TAG = "VisionTarget"
+
+local VisionController = {}
+
+local hidden: { [Instance]: boolean } = {}
+
+local function grey(value: number): Color3
+	return Color3.fromRGB(value, value, value)
+end
+
+local function darkenWorld()
+	-- A3 (ngày và đêm) sẽ thay phần này.
+	Lighting.ClockTime = 0
+	Lighting.Brightness = 0
+	Lighting.Ambient = grey(Config.worldAmbient)
+	Lighting.OutdoorAmbient = grey(Config.worldOutdoorAmbient)
+	Lighting.EnvironmentDiffuseScale = 0
+	Lighting.EnvironmentSpecularScale = 0
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atmosphere then
+		atmosphere.Density = Config.horizonDensity
+		atmosphere.Color = Color3.new(0, 0, 0)
+		atmosphere.Decay = Color3.new(0, 0, 0)
+		atmosphere.Glare = 0
+		atmosphere.Haze = 0
+	end
+end
+
+local function addLights(root: BasePart)
+	local eye = Instance.new("Attachment")
+	eye.Name = "VisionEye"
+	eye.CFrame = CFrame.new(0, Config.eyeHeight, 0) * CFrame.Angles(math.rad(-Config.coneTiltDown), 0, 0)
+	eye.Parent = root
+
+	local cone = Instance.new("SpotLight")
+	cone.Name = "VisionCone"
+	cone.Face = Enum.NormalId.Front
+	cone.Angle = Config.coneAngle
+	cone.Range = Config.coneRange
+	cone.Brightness = Config.coneBrightness
+	cone.Shadows = true
+	cone.Parent = eye
+
+	local body = Instance.new("PointLight")
+	body.Name = "VisionBody"
+	body.Range = Config.bodyRadius
+	body.Brightness = Config.bodyBrightness
+	body.Shadows = true
+	body.Parent = eye
+
+	local fade = Instance.new("PointLight")
+	fade.Name = "VisionFade"
+	fade.Range = Config.fadeRange
+	fade.Brightness = Config.fadeBrightness
+	fade.Shadows = true
+	fade.Parent = eye
+end
+
+-- Đèn nằm trong thân nhân vật: tắt bóng của chính nhân vật để thân không chắn đèn của mình.
+local function stopSelfShadow(character: Model)
+	local function apply(part: Instance)
+		if part:IsA("BasePart") then
+			part.CastShadow = false
+		end
+	end
+	for _, part in character:GetDescendants() do
+		apply(part)
+	end
+	character.DescendantAdded:Connect(apply)
+end
+
+local function setHidden(target: Instance, value: boolean)
+	if (hidden[target] == true) == value then
+		return
+	end
+	if value then
+		hidden[target] = true
+	else
+		hidden[target] = nil
+	end
+	local modifier = if value then 1 else 0
+	local function apply(item: Instance)
+		if item:IsA("BasePart") or item:IsA("Decal") then
+			(item :: any).LocalTransparencyModifier = modifier
+		end
+	end
+	apply(target)
+	for _, item in target:GetDescendants() do
+		apply(item)
+	end
+end
+
+-- Các điểm trên vật để bắn tia: tâm và gần đỉnh, để vật nhô lên khỏi vật nấp thấp vẫn thấy.
+local function samplePoints(target: Instance): { Vector3 }
+	local cframe: CFrame, size: Vector3
+	if target:IsA("Model") then
+		cframe, size = target:GetBoundingBox()
+	elseif target:IsA("BasePart") then
+		cframe, size = target.CFrame, target.Size
+	else
+		return {}
+	end
+	return { cframe.Position, cframe.Position + Vector3.new(0, size.Y * 0.4, 0) }
+end
+
+local function isBlocked(eye: Vector3, point: Vector3, params: RaycastParams): boolean
+	local result = workspace:Raycast(eye, point - eye, params)
+	return result ~= nil
+end
+
+local function checkTargets(character: Model, root: BasePart)
+	local targets = CollectionService:GetTagged(TARGET_TAG)
+	local exclude: { Instance } = { character }
+	for _, target in targets do
+		table.insert(exclude, target)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = exclude
+
+	local eye = root.Position + Vector3.new(0, Config.eyeHeight, 0)
+	for _, target in targets do
+		local visible = false
+		for _, point in samplePoints(target) do
+			if not isBlocked(eye, point, params) then
+				visible = true
+				break
+			end
+		end
+		setHidden(target, not visible)
+	end
+end
+
+local function onCharacter(character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not root or not root:IsA("BasePart") then
+		Log.warn("VisionController: không tìm thấy HumanoidRootPart")
+		return
+	end
+	stopSelfShadow(character)
+	addLights(root)
+
+	local interval = 1 / Config.occlusionChecksPerSecond
+	task.spawn(function()
+		while character.Parent and root.Parent do
+			checkTargets(character, root)
+			task.wait(interval)
+		end
+	end)
+end
+
+function VisionController:Start()
+	if not Config.enabled then
+		return
+	end
+	darkenWorld()
+
+	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(function(target: Instance)
+		hidden[target] = nil
+	end)
+
+	local player = Players.LocalPlayer :: Player
+	if player.Character then
+		task.spawn(onCharacter, player.Character)
+	end
+	player.CharacterAdded:Connect(onCharacter)
+end
+
+return VisionController
