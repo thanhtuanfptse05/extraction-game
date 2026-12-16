@@ -14,6 +14,11 @@ function EnemySense.visionRange(def: Types.EnemyDef, darkness: number, nightMul:
 	return def.visionRange * (1 + (nightMul - 1) * t)
 end
 
+-- Lệch riêng cho từng con: nhân với số gốc, trong khoảng [1 - spread, 1 + spread]. `u` trong [0, 1).
+function EnemySense.variance(spread: number, u: number): number
+	return 1 + spread * (2 * u - 1)
+end
+
 -- Điểm đến khi nghe tiếng súng: lệch ngẫu nhiên tới `offset` stud quanh chỗ phát ra.
 -- `u`, `v` là số ngẫu nhiên trong [0, 1).
 function EnemySense.offsetPoint(x: number, z: number, offset: number, u: number, v: number): (number, number)

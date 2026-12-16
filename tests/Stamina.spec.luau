@@ -30,14 +30,21 @@ return function(t)
 		t.ok(near(s.value, 55))
 	end)
 
-	t.test("không chạy thì hồi, thấp thì hồi chậm hơn", function()
+	t.test("không chạy thì hồi, càng thấp càng hồi chậm (đổi dần, không nhảy nấc)", function()
+		t.ok(near(Stamina.regenRate(0, config), config.regenEmpty))
+		t.ok(near(Stamina.regenRate(config.max, config), config.regenFull))
+		local mid = Stamina.regenRate(config.max / 2, config)
+		t.ok(near(mid, (config.regenEmpty + config.regenFull) / 2))
+		local last = -1
+		for value = 0, config.max, 5 do
+			local rate = Stamina.regenRate(value, config)
+			t.ok(rate > last)
+			last = rate
+		end
 		local s = Stamina.new(config)
 		s.value = 50
 		Stamina.step(s, 1, false, 15, 1, config)
-		t.ok(near(s.value, 70))
-		s.value = 10
-		Stamina.step(s, 1, false, 15, 1, config)
-		t.ok(near(s.value, 18))
+		t.ok(near(s.value, 50 + mid))
 	end)
 
 	t.test("cạn thì chỉ đi bộ tới khi hồi đủ mức chạy lại", function()
@@ -49,9 +56,9 @@ return function(t)
 		t.ok(not Stamina.canSprint(s))
 		-- đang cạn mà vẫn giữ chạy: không tốn, vẫn hồi
 		Stamina.step(s, 1, true, 15, 1, config)
-		t.ok(near(s.value, 8))
+		t.ok(near(s.value, config.regenEmpty))
 		t.ok(s.exhausted)
-		Stamina.step(s, 2, false, 15, 1, config)
+		Stamina.step(s, 3, false, 15, 1, config)
 		t.ok(not s.exhausted)
 		t.ok(Stamina.canSprint(s))
 	end)

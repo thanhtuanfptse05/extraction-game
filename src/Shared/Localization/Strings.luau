@@ -437,9 +437,9 @@ local Strings: { [string]: Entry } = {
 		context = "Summary screen button",
 	},
 	["raid.value"] = {
-		en = "Value brought out",
-		vi = "Giá trị đồ mang về",
-		context = "Summary row label: total value of items carried out",
+		en = "Loot value gained",
+		vi = "Giá trị đồ kiếm thêm",
+		context = "Summary row label: value of items carried out beyond what the player brought into the raid",
 	},
 	["raid.xp"] = {
 		en = "Experience",

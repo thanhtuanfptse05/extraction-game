@@ -19,3 +19,6 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `Types.ItemKind`: nhóm `"stamina"` đổi thành `"food"` (Tuán duyệt 16/12: đồ hồi thể lực gộp vào nhóm đồ ăn). Đổi kiểu nên tăng version.
 - `Types.ItemUse`: thêm `hunger`, `thirst` (tùy chọn).
 - `Data/`: nước tăng lực sang nhóm `food`; thêm `item_canned_food`, `item_water_bottle`; bộ đồ mẫu thêm 2 đồ hộp, 2 chai nước; rương thường và rương trại có đồ ăn.
+
+## v2, bổ sung - 2026-12-16 (A9 sửa theo đối chiếu)
+- Chỉ thêm, không tăng version: `Types.ItemDef` thêm `rarity` (tùy chọn, chừa sẵn theo ý Tuán). Các bậc độ hiếm chưa chốt, chưa dùng ở đâu.

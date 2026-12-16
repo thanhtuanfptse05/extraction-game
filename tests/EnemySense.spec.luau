@@ -25,4 +25,12 @@ return function(t)
 		t.ok(not EnemySense.lostTrack(10, 3, 8))
 		t.ok(EnemySense.lostTrack(11, 3, 8))
 	end)
+	t.test("mỗi con nhìn lệch trong khoảng cho phép", function()
+		t.eq(EnemySense.variance(0.1, 0.5), 1)
+		t.ok(math.abs(EnemySense.variance(0.1, 0) - 0.9) < 1e-9)
+		for i = 0, 99 do
+			local mul = EnemySense.variance(0.1, i / 100)
+			t.ok(mul >= 0.9 and mul < 1.1)
+		end
+	end)
 end

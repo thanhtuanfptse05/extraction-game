@@ -24,6 +24,7 @@ InventoryService.defs = Items.byId
 InventoryService.baseCells = Config.baseCells
 
 local inventories: { [Player]: Types.Inventory } = {}
+local startTotals: { [Player]: { [string]: number } } = {}
 local listeners: { (Player) -> () } = {}
 
 -- Băng đạn đầy cho súng trong bộ đồ mẫu.
@@ -90,7 +91,13 @@ function InventoryService.giveKit(player: Player)
 		end
 	end
 	inventories[player] = inv
+	startTotals[player] = Inventory.totals(inv)
 	InventoryService.changed(player)
+end
+
+-- Số mỗi loại đồ lúc vào trận (lúc phát bộ đồ mẫu); tổng kết chỉ tính phần kiếm thêm.
+function InventoryService.startTotals(player: Player): { [string]: number }
+	return startTotals[player] or {}
 end
 
 function InventoryService:Init()
@@ -112,6 +119,7 @@ function InventoryService:Start()
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		inventories[player] = nil
+		startTotals[player] = nil
 	end)
 
 	Net.on("EquipItem", function(player: Player, cell: any)
