@@ -12,7 +12,8 @@ Game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng 
 
 1. **Trước khi làm:** viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `demo-ticket`), để "Chờ duyệt", **dừng lại**. Chỉ làm khi Tuán ghi "Đã duyệt".
 2. **Làm đúng phiếu.** Muốn làm khác phiếu thì dừng hỏi Tuán, không tự quyết.
-3. **Trước khi merge:** PR kèm bằng chứng demo (ảnh/GIF Studio, output test). Tuán xem theo mục "Cách xem" của phiếu và tự merge. Claude không bao giờ tự merge.
+3. **Ngoại lệ chặng A (Tuán duyệt 2026-12-16):** kế hoạch [Kế hoạch dựng cả chặng A](https://claude.ai/artifact/V6a3WWNaUdYR6pK1CAPR3N) đã được duyệt một lần cho A2 đến A7 và mọi bản vẽ UI trong `docs/design/ui-chang-a.png`. Phiếu demo vẫn viết vào repo nhưng không dừng chờ. Dừng hỏi khi: bug P0, P1; phải làm khác kế hoạch; hết mỗi đợt (Tuán chơi thử). Dữ liệu mẫu trong `src/Shared/Data/` cho chặng A do Claude viết (Tuán đồng ý); Codex nhận lại vùng này từ giai đoạn sau.
+4. **Trước khi merge:** PR kèm bằng chứng demo (ảnh/GIF Studio, output test). Tuán xem theo mục "Cách xem" của phiếu và tự merge. Claude không bao giờ tự merge.
 
 ## Luật bắt buộc: thiết kế trước, làm sau (Tuán đặt 2026-12-16)
 
