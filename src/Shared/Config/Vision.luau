@@ -11,7 +11,7 @@ local Vision = {
 
 	-- Vùng nhìn rõ phía trước (ban ngày): đèn hình nón. Roblox giới hạn tầm đèn tối đa 60 stud.
 	coneRange = 60,
-	coneAngle = 70, -- độ, cả bề rộng của nón
+	coneAngle = 85, -- độ, cả bề rộng của nón (Tuán chọn 80-85 ngày 16/12, trước là 70)
 	coneBrightness = 3,
 	coneTiltDown = 8, -- độ, chúc nón xuống đất một chút
 
