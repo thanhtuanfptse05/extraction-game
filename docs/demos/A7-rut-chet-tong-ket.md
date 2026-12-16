@@ -14,7 +14,7 @@ Khép vòng một trận: vào trận, lục, đánh, rồi rút hoặc chết, 
 - Rút: giữ toàn bộ đồ, nhân vật rời map, hiện màn "RÚT THÀNH CÔNG".
 - Chết (hết máu là chết ngay): mất hết đồ trừ dao, nhân vật nằm lại, sau 2 giây hiện màn "BẠN ĐÃ CHẾT" chữ đỏ, dòng "Mất toàn bộ đồ, trừ dao". Không tự hồi sinh giữa trận.
 - Thoát game giữa trận tính là chết (chặng A không lưu gì nên chỉ ghi log).
-- Mini map góc trên phải: nhìn từ trên xuống, vật cản và vật nấp cố định, khung trại lớn, điểm rút (tròn xanh lá), khu nhiệm vụ (vuông cam), tam giác trắng là người chơi và hướng nhìn. Không hiện kẻ địch, rương, trại nhỏ (trại nhỏ đổi chỗ mỗi trận).
+- Mini map góc trên phải: nhìn từ trên xuống, vật cản và vật nấp cố định, khung trại lớn, điểm rút (tròn xanh lá), khu nhiệm vụ (vuông cam), chấm trắng có mũi chỉ hướng nhìn là người chơi. Không hiện kẻ địch, rương, trại nhỏ (trại nhỏ đổi chỗ mỗi trận).
 - Màn tổng kết: nền đen, thời gian trận, số địch đã hạ, giá trị đồ mang về (chết thì 0), dòng kinh nghiệm chừa khung. Nút "Vào trận mới": map dựng lại với khu ngẫu nhiên mới, kẻ địch mới, trời lại buổi sáng, điểm vào ngẫu nhiên, bộ đồ mẫu.
 - Hợp đồng đợt 3 (chỉ thêm, không tăng version): kiểu `RaidStatus`, `RaidSummary`; Remote `NewRaid`, `ExtractState`, `RaidEnded`, `RaidStarted`.
 - Logic thuần trong `Util/Raid` có test Lune: vòng rút, đếm 10 giây và đếm lại, mất đồ khi chết, số liệu tổng kết.
