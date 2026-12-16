@@ -2,7 +2,10 @@
 -- Gắn bảng trạng thái (UI/StatusHud) vào màn hình: máu từ Humanoid, thể lực và trọng lượng từ MovementController.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+
+local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 
 local MovementController = require(script.Parent.MovementController)
 local StatusHud = require(script.Parent.Parent.UI.StatusHud)
@@ -23,6 +26,11 @@ local function hideDefaultGui()
 	end
 end
 
+local function attribute(character: Model?, name: string, default: number): number
+	local value = if character then character:GetAttribute(name) else nil
+	return if type(value) == "number" then value else default
+end
+
 function StatusHudController:Start()
 	local player = Players.LocalPlayer :: Player
 	task.spawn(hideDefaultGui)
@@ -40,6 +48,10 @@ function StatusHudController:Start()
 			capacity = status.capacity,
 			tierIndex = status.tierIndex,
 			tierKey = status.tierKey,
+			-- Đói và khát (A8): server ghi vào thuộc tính nhân vật.
+			hunger = attribute(character, "Hunger", SurvivalConfig.max),
+			thirst = attribute(character, "Thirst", SurvivalConfig.max),
+			survivalMax = SurvivalConfig.max,
 		})
 	end)
 end

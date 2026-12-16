@@ -43,7 +43,7 @@ local list: { Types.ItemDef } = {
 		value = 1.5,
 		stack = 60,
 	},
-	-- Hồi máu, hồi thể lực
+	-- Hồi máu, đồ ăn (A8: đồ hồi thể lực gộp vào nhóm đồ ăn)
 	{
 		id = "med_bandage",
 		kind = "med",
@@ -55,12 +55,30 @@ local list: { Types.ItemDef } = {
 	},
 	{
 		id = "item_energy_drink",
-		kind = "stamina",
+		kind = "food",
 		nameKey = "item.item_energy_drink.name",
 		weight = 0.35,
 		value = 35,
 		stack = 1,
 		use = { stamina = 40, duration = 2 },
+	},
+	{
+		id = "item_canned_food",
+		kind = "food",
+		nameKey = "item.item_canned_food.name",
+		weight = 0.4,
+		value = 25,
+		stack = 1,
+		use = { hunger = 40, thirst = 10, duration = 3 },
+	},
+	{
+		id = "item_water_bottle",
+		kind = "food",
+		nameKey = "item.item_water_bottle.name",
+		weight = 0.5,
+		value = 20,
+		stack = 1,
+		use = { thirst = 40, stamina = 20, duration = 2 },
 	},
 	-- Đồ loot mẫu (có trọng lượng và giá trị)
 	{

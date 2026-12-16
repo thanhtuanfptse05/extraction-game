@@ -272,13 +272,20 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 	kindLabel.Size = UDim2.new(1, 0, 0, 14)
 	kindLabel.AutomaticSize = Enum.AutomaticSize.Y
 	kindLabel.Parent = middle
-	local countName, countValue = statRow(middle, 3)
-	local weightName, weightStat = statRow(middle, 4)
-	local valueName, valueStat = statRow(middle, 5)
-	local extraName, extraStat = statRow(middle, 6)
+	-- Tác dụng khi dùng (A8): mỗi thứ món hồi một dòng, chỉ hiện dòng có giá trị.
+	local EFFECTS = { "health", "stamina", "hunger", "thirst" }
+	local effectRows: { [string]: { name: TextLabel, value: TextLabel } } = {}
+	for index, effect in EFFECTS do
+		local name, value = statRow(middle, 2 + index)
+		effectRows[effect] = { name = name, value = value }
+	end
+	local countName, countValue = statRow(middle, 7)
+	local weightName, weightStat = statRow(middle, 8)
+	local valueName, valueStat = statRow(middle, 9)
+	local extraName, extraStat = statRow(middle, 10)
 	local buttons = Instance.new("Frame")
 	buttons.Name = "Buttons"
-	buttons.LayoutOrder = 7
+	buttons.LayoutOrder = 11
 	buttons.BackgroundTransparency = 1
 	buttons.Size = UDim2.fromScale(1, 0)
 	buttons.AutomaticSize = Enum.AutomaticSize.Y
@@ -441,14 +448,22 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 		end
 		nameLabel.Text = Text.get(def.nameKey)
 		local use = def.use
-		if use and use.health then
-			kindLabel.Text = Text.get("loot.use_health", {
-				amount = Text.number(use.health),
-				seconds = Text.number(use.duration),
-			})
-		elseif use and use.stamina then
-			kindLabel.Text = Text.get("loot.use_stamina", {
-				amount = Text.number(use.stamina),
+		local amounts: { [string]: number? } = if use
+			then { health = use.health, stamina = use.stamina, hunger = use.hunger, thirst = use.thirst }
+			else {}
+		for _, effect in EFFECTS do
+			local rowLabels = effectRows[effect]
+			local amount = amounts[effect]
+			local rowFrame = rowLabels.name.Parent :: GuiObject
+			rowFrame.Visible = amount ~= nil and amount > 0
+			if amount and amount > 0 then
+				rowLabels.name.Text = Text.get(`loot.effect_{effect}`)
+				rowLabels.value.Text = Text.get("loot.effect_amount", { amount = Text.number(amount) })
+			end
+		end
+		if use then
+			kindLabel.Text = Text.get("loot.use_time", {
+				kind = Text.get(`item_kind.{def.kind}`),
 				seconds = Text.number(use.duration),
 			})
 		elseif def.stack > 1 then

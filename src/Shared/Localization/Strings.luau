@@ -56,6 +56,11 @@ local Strings: { [string]: Entry } = {
 		vi = "/ {count}",
 		context = "Sau số đạn trong băng: số đạn còn trong balo",
 	},
+	["hud.hungry"] = {
+		en = "Hungry · stamina costs double",
+		vi = "Đói · thể lực tốn gấp đôi",
+		context = "Status tag when the hunger bar is empty",
+	},
 	["hud.no_weapon"] = {
 		en = "Empty hands",
 		vi = "Tay không",
@@ -65,6 +70,16 @@ local Strings: { [string]: Entry } = {
 		en = "Reloading",
 		vi = "Đang thay đạn",
 		context = "Ô vũ khí góc dưới phải, thay cho tên súng khi đang thay đạn",
+	},
+	["hud.starving"] = {
+		en = "Hungry and thirsty · losing health",
+		vi = "Đói và khát · đang mất máu",
+		context = "Status tag when both bars are empty",
+	},
+	["hud.thirsty"] = {
+		en = "Thirsty · stamina costs double",
+		vi = "Khát · thể lực tốn gấp đôi",
+		context = "Status tag when the thirst bar is empty",
 	},
 	["hud.version"] = {
 		en = "Version {version}",
@@ -126,6 +141,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Xương",
 		context = "Lấy từ xác quái",
 	},
+	["item.item_canned_food.name"] = {
+		en = "Canned food",
+		vi = "Đồ hộp",
+		context = "Food item: restores hunger and some thirst",
+	},
 	["item.item_energy_drink.name"] = {
 		en = "Energy drink",
 		vi = "Nước tăng lực",
@@ -156,6 +176,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Răng thú",
 		context = "Lấy từ xác quái",
 	},
+	["item.item_water_bottle.name"] = {
+		en = "Water bottle",
+		vi = "Chai nước",
+		context = "Food item: restores thirst and some stamina",
+	},
 	["item.med_bandage.name"] = {
 		en = "Field bandage",
 		vi = "Băng cá nhân",
@@ -181,6 +206,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Balo",
 		context = "Nhóm vật phẩm",
 	},
+	["item_kind.food"] = {
+		en = "Food",
+		vi = "Đồ ăn",
+		context = "Item group name",
+	},
 	["item_kind.gun"] = {
 		en = "Gun",
 		vi = "Súng",
@@ -199,11 +229,6 @@ local Strings: { [string]: Entry } = {
 	["item_kind.melee"] = {
 		en = "Melee weapon",
 		vi = "Vũ khí cận chiến",
-		context = "Nhóm vật phẩm",
-	},
-	["item_kind.stamina"] = {
-		en = "Stamina",
-		vi = "Hồi thể lực",
 		context = "Nhóm vật phẩm",
 	},
 	["loot.backpack"] = {
@@ -225,6 +250,31 @@ local Strings: { [string]: Entry } = {
 		en = "Drop",
 		vi = "Vứt",
 		context = "Nút vứt món đang chọn ra đất",
+	},
+	["loot.effect_amount"] = {
+		en = "+{amount}",
+		vi = "+{amount}",
+		context = "Item info row value, amount restored",
+	},
+	["loot.effect_health"] = {
+		en = "Health",
+		vi = "Máu",
+		context = "Item info row label",
+	},
+	["loot.effect_hunger"] = {
+		en = "Hunger",
+		vi = "Đói",
+		context = "Item info row label: how much the item fills the hunger bar",
+	},
+	["loot.effect_stamina"] = {
+		en = "Stamina",
+		vi = "Thể lực",
+		context = "Item info row label",
+	},
+	["loot.effect_thirst"] = {
+		en = "Thirst",
+		vi = "Khát",
+		context = "Item info row label: how much the item fills the thirst bar",
 	},
 	["loot.equip"] = {
 		en = "Equip",
@@ -331,15 +381,10 @@ local Strings: { [string]: Entry } = {
 		vi = "Tháo",
 		context = "Nút tháo trang bị vào balo",
 	},
-	["loot.use_health"] = {
-		en = "Restores {amount} health in {seconds} s",
-		vi = "Hồi {amount} máu trong {seconds} giây",
-		context = "Mô tả đồ hồi máu",
-	},
-	["loot.use_stamina"] = {
-		en = "Restores {amount} stamina in {seconds} s",
-		vi = "Hồi {amount} thể lực trong {seconds} giây",
-		context = "Mô tả đồ hồi thể lực",
+	["loot.use_time"] = {
+		en = "{kind} · used in {seconds} s",
+		vi = "{kind} · dùng trong {seconds} giây",
+		context = "Item info line, e.g. 'Food · used in 2 s'",
 	},
 	["raid.clock"] = {
 		en = "{minutes}:{seconds}",

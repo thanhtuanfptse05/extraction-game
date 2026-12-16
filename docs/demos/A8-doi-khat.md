@@ -3,13 +3,13 @@
 - **Mã task:** A8
 - **Người làm:** Claude
 - **Nhánh:** `claude/a8-doi-khat`
-- **Bản thiết kế:** docs/design/A8/hud-doi-khat.png (chờ duyệt cùng phiếu)
-- **Trạng thái:** Chờ duyệt (A8 nằm ngoài lần duyệt kế hoạch chặng A)
+- **Bản thiết kế đã duyệt:** docs/design/A8/hud-doi-khat.png
+- **Trạng thái:** Đã duyệt (Tuán 16/12: "ok cứ triển khai đi", đồng ý cả 2 đề xuất)
 
 ## Mục tiêu
 Thêm đói và khát vào trận theo phần "Bổ sung: đói và khát" của Cơ chế cốt lõi, ở mức chạy được để chơi thử. Chi tiết từng món ăn để thiết kế sau.
 
-## Chờ Tuán chốt trước (phiếu viết theo đề xuất)
+## Tuán đã chốt (16/12)
 1. "Dựng 2 khung" = 2 thanh chạy thật trong trận (đề xuất), không chỉ chừa chỗ.
 2. Nhóm "đồ hồi thể lực" gộp vào nhóm "đồ ăn" (đề xuất).
 
