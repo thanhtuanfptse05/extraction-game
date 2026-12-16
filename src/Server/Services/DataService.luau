@@ -129,6 +129,11 @@ local function load(player: Player)
 	session:Reconcile() -- thêm trường mới của template còn thiếu
 
 	session.OnSessionEnd:Connect(function()
+		-- Rời game hay server tắt: PlayerRemoving đã gỡ phiên khỏi bảng trước khi đóng,
+		-- nên chỉ phiên còn trong bảng mới là bị server khác giành.
+		if sessions[player] ~= session or ProfileStore.IsClosing then
+			return
+		end
 		sessions[player] = nil
 		if player.Parent == Players then
 			Log.warn(`{player.Name}: hồ sơ được mở ở server khác, đuổi khỏi server này`)
