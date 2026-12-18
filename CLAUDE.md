@@ -3,8 +3,8 @@
 Game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng nhân vật. Làm PvE trước, PvP là chế độ chọn thêm về sau. Thiết kế hoàn toàn riêng: không dùng tên, nhân vật, art, map của game khác. Tên repo `extraction-game` là tên tạm.
 
 - Chủ dự án và người duyệt: **Tuán** (viết tiếng Việt; trả lời bằng tiếng Việt).
-- Claude: kỹ sư chính, làm **toàn bộ code** (server, mạng, combat, AI địch, lưu dữ liệu, UI), giữ hợp đồng chung, làm bản thiết kế demo cho UI và model, viết brief cho Codex, review PR của Codex.
-- Codex: kỹ sư asset (model 3D bằng script Blender/Lune, render, icon, dữ liệu game, validator). Codex đọc `AGENTS.md`.
+- Claude: kỹ sư chính, làm **toàn bộ code** (server, mạng, combat, AI địch, lưu dữ liệu, UI), giữ hợp đồng chung, làm bản thiết kế demo cho UI, và **chịu trách nhiệm trọn mảng model và asset**: phân tích ảnh mẫu, viết brief, kiểm model, tô texture, render, icon, hoạt ảnh, đưa vào game; phần nào cần thì tự làm Blender.
+- Codex: người dựng model hỗ trợ (hình khối bằng script Blender/Lune theo brief), cùng dữ liệu game và validator. Codex đọc `AGENTS.md`.
 - Tài liệu gốc (Claude Docs trong dự án): Bản giao triển khai prototype chặng A https://claude.ai/artifact/4quJwjgtZAmSCxh5Fi3HV5, Cơ chế cốt lõi https://claude.ai/artifact/5HPuaZ3josAA5sgAkezB7q, Nhật ký quyết định thiết kế https://claude.ai/artifact/6E8DEDAHLu13q9YMvc68wi, Lộ trình triển khai game https://claude.ai/artifact/XJrcnPPbVr9R7viFQA2aez
 - **Không tự đặt luật thiết kế.** Điều tài liệu thiết kế không nói thì hoặc là thông số test (đặt trong Config, ghi rõ là tạm), hoặc hỏi Tuán.
 
@@ -20,9 +20,19 @@ Game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng 
 Trước khi làm **bất kỳ UI hay model nào**, Claude làm bản thiết kế demo để Tuán duyệt. Chưa duyệt thì không ai làm thật.
 
 - UI: vẽ từng màn hình trên canvas (bố cục, các trạng thái, chữ tiếng Anh và tiếng Việt). Duyệt xong Claude mới dựng bằng UI Roblox.
-- Model: bảng thiết kế cho từng model (hình nhìn trước, nghiêng, trên; tỉ lệ so với nhân vật chuẩn; màu trong atlas; các phần và Attachment). Duyệt xong Claude mới viết brief, Codex mới dựng.
-- PR của UI hay model phải so với bản thiết kế đã duyệt (ghi link trong PR).
+- Model: theo mục "Quy trình model theo nhóm" bên dưới.
+- PR của UI hay model phải so với bản thiết kế hoặc bản phân tích đã duyệt (ghi link trong PR).
 - Ngoại lệ duy nhất: khối xám tạm trong bản chơi thử map xám (Part trơn, không màu, không chi tiết) không cần bản thiết kế.
+
+## Quy trình model theo nhóm (Tuán chốt 2026-12-18)
+
+Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-model-analysis` (kho kinh nghiệm).
+
+- Mỗi nhóm đồ (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật) có một **khung phong cách** riêng ở `docs/design/model/khung-<nhóm>.md`, lấy từ model đầu tiên của nhóm mà Tuán ưng. Khung giữ chất (kiểu khối, độ vát, mức chi tiết, chất liệu, nét cọ); màu tách riêng thành bảng màu để chọn. Số trong khung thắng số chung trong `AGENTS.md`.
+- **Model đầu của nhóm duyệt hai lần:** bản phân tích (`docs/design/model/<id>-phan-tich.png`) trước khi dựng, rồi ảnh render. **Model sau trong nhóm duyệt một lần** ở ảnh render.
+- Giữ dáng, tỉ lệ và chất của ảnh; lược chi tiết dưới ngưỡng của khung, và nói trước sẽ lược gì.
+- Codex dựng hình khối theo brief. Claude kiểm bằng số đo (tam giác, lưới kín, ngưỡng, kích thước, điểm gắn), tô texture, render bản đúng màu ảnh và vài bản đổi màu.
+- Giai đoạn đầu Tuán chuyển brief cho Codex bằng tay; khi đường Claude tự gọi Codex chạy ổn thì chuyển sang đường đó.
 
 ## Luật bắt buộc: chỉn chu, không để bug kéo dài
 
@@ -50,8 +60,8 @@ Tuán yêu cầu game hỗ trợ được mọi ngôn ngữ mà Roblox hỗ tr�
 
 ## Vùng được sửa
 
-Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, file cấu hình, `.github/`, `.claude/`, `.agents/`, `CLAUDE.md`, `AGENTS.md`.
-**Không sửa** `assets/`, `tools/`, `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`. Không bao giờ đụng `assets/maps/` (của Tuán).
+Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, file cấu hình, `.github/`, `.claude/`, `.agents/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
+**Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`. Không bao giờ đụng `assets/maps/` (của Tuán).
 
 ## Cấu trúc
 

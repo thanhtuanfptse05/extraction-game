@@ -1,16 +1,24 @@
 # Hướng dẫn cho Codex
 
-Bạn là **kỹ sư asset** của một game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng nhân vật. Bạn làm model 3D bằng **script** (Blender Python hoặc Part qua Lune), ảnh render, icon, dữ liệu game và validator. Claude Code làm toàn bộ code và bản thiết kế demo; Tuán là chủ dự án, duyệt và merge.
+Bạn là **người dựng model** của một game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng nhân vật. Bạn dựng hình khối model 3D bằng **script** (Blender Python hoặc Part qua Lune) theo brief, cùng dữ liệu game và validator. Claude Code làm toàn bộ code, phân tích ảnh mẫu, kiểm model, tô texture, render và hoạt ảnh; Tuán là chủ dự án, duyệt và merge.
 
 Hình ảnh: low-poly stylized, một bảng màu atlas chung, ánh sáng Future kèm bloom và atmosphere, icon vật phẩm render từ model 3D, art hoàn toàn của riêng game. Thông số chính thức sẽ nằm trong hợp đồng asset (`src/Shared/Contracts/`) sau khi Tuán duyệt bản thiết kế art bible; lúc đó nếu lệch nhau thì theo hợp đồng.
 
-## Luật bắt buộc: chỉ làm theo bản thiết kế đã duyệt
+## Luật bắt buộc: chỉ làm theo bản phân tích và khung của nhóm
 
-Mọi model và asset hình ảnh phải có bản thiết kế demo do Claude làm và Tuán đã duyệt, được dẫn link trong brief. Brief không có link bản thiết kế đã duyệt: **dừng hỏi**, không tự thiết kế. Làm sai khác bản thiết kế thì cũng phải hỏi trước.
+Mỗi model thuộc một nhóm (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật). Brief của Claude dẫn tới hai thứ, đọc cả hai trước khi làm:
+
+- **Bản phân tích** của model (`docs/design/model/<id>-phan-tich.png`): bộ phận, kích thước, cái gì giữ, cái gì lược, điểm gắn.
+- **Khung của nhóm** (`docs/design/model/khung-<nhóm>.md`): kiểu khối, độ vát, ngưỡng chi tiết, giới hạn tam giác. Số trong khung thắng số chung trong tệp này.
+
+Brief thiếu một trong hai: **dừng hỏi**, không tự thiết kế. Model đầu tiên của một nhóm chưa có khung thì brief ghi rõ điều đó. Làm sai khác bản phân tích thì hỏi trước.
+
+Bạn dựng **hình khối**. Không tô màu, không vẽ texture: mỗi mặt gán một vật liệu tạm đặt tên theo chất liệu ghi trong brief (ví dụ `kim_loai`, `go`, `khe`). Claude tô texture sau khi hình khối qua kiểm.
 
 ## Luật bắt buộc: 2 cổng duyệt
 
 1. Nhận task: đọc brief `docs/tasks/<MÃ>.md`. Viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `demo-ticket`), trạng thái "Chờ duyệt", rồi **DỪNG LẠI**. Không viết model hay code nào trước khi phiếu ghi "Đã duyệt".
+   **Ngoại lệ cho task model (Tuán chốt 2026-12-18):** brief dẫn tới bản phân tích mà Tuán đã duyệt thì đó là cổng thứ nhất. Vẫn viết phiếu demo ngắn, ghi trạng thái "Đã duyệt theo bản phân tích" kèm đường dẫn, và làm luôn, không dừng chờ. Cổng thứ hai là ảnh render trong PR.
 2. Chỉ làm khi phiếu ghi "Đã duyệt". Làm đúng phiếu và brief. Muốn làm khác thì dừng hỏi Tuán.
 3. PR phải kèm: ảnh render 4 góc (ảnh top-down đặt đầu), output các lệnh tự kiểm tra. Từ khi có place AssetGallery: thêm ảnh model cạnh nhân vật chuẩn trong AssetGallery, và ảnh đặt cạnh bản thiết kế đã duyệt.
 4. Không bao giờ tự merge. Không báo "xong" khi chưa chạy đủ lệnh tự kiểm tra.
@@ -41,9 +49,10 @@ Brief chỉ liệt kê một số file được sửa: chỉ sửa đúng nhữn
 - **Nguồn là script.** Mỗi model có script tạo lại được: `assets/source/<id>.py` (Blender) hoặc `assets/source/<id>.luau` (Part qua Lune). Không commit model làm tay không có script. Chạy lại script phải ra đúng model đó.
 - Hàm Blender dùng chung đặt ở `assets/source/lib/` (xuất FBX, render, ghi meta, gán UV palette).
 - **Tên model = ID** (`Contracts/Ids.luau`: snake_case có tiền tố `char_`, `wpn_`, `enemy_`, `prop_`...). Tên từng phần đúng như `Assets.luau`.
-- **Đơn vị:** 1 stud = 1 đơn vị Blender khi xuất. **Hướng:** mặt trước nhìn về -Y trong Blender (thành -Z, LookVector trong Roblox). **Gốc:** giữa đáy chân.
-- **Màu:** chỉ dùng bảng màu atlas chung (file và tên màu chốt khi art bible được duyệt), một material duy nhất.
-- **Số tam giác** theo giới hạn trong hợp đồng asset. Không chi tiết nhỏ hơn 0,2 stud.
+- **Đơn vị:** 1 stud = 1 đơn vị Blender khi xuất. **Hướng:** mặt trước nhìn về -Y trong Blender (thành -Z, LookVector trong Roblox). **Gốc:** giữa đáy chân; đồ cầm tay thì gốc ở điểm cầm ghi trong brief.
+- **Màu:** không tô. Gán vật liệu tạm theo tên chất liệu trong brief; Claude tô texture sau.
+- **Số tam giác và ngưỡng chi tiết** theo khung của nhóm. Nhóm chưa có khung: không chi tiết nhỏ hơn 0,2 stud.
+- **Điểm gắn:** mỗi điểm là một Empty tên `Att_<Tên>` đặt đúng vị trí và hướng trong brief, và được ghi vào meta.
 - Phong cách: low-poly stylized, khối tròn trịa có vát cạnh thô; đồ nhân tạo góc cạnh. Nhìn từ camera góc thứ ba sau lưng nhân vật phải nhận ra được. Không giống nhân vật hay art của game khác.
 - Mỗi model xuất kèm `assets/export/<id>.meta.json` theo kiểu `AssetMeta` trong `Contracts/Types.luau`, đo từ mesh thật, tọa độ theo trục Roblox.
 - File nhị phân (`.rbxm`, `.rbxl`, `.fbx`, `.blend`, `.png` trong `assets/`) đi qua Git LFS (đã cấu hình). Cài Git LFS trước khi commit: `git lfs install`.

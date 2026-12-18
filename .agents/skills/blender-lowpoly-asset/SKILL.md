@@ -7,6 +7,8 @@ description: Dùng khi dựng, xuất hoặc render một model 3D cho game bằ
 
 ## Nguyên tắc
 
+- **Khung của nhóm thắng tệp này.** Model thuộc nhóm đã có `docs/design/model/khung-<nhóm>.md` thì số cạnh trụ, độ vát, ngưỡng chi tiết, cách tô màu, vị trí gốc lấy theo khung và brief; các mục bên dưới chỉ áp cho nhóm chưa có khung.
+
 - Model sinh hoàn toàn từ script `assets/source/<id>.py`; chạy `blender -b -P assets/source/<id>.py` (không giao diện). Không chỉnh tay trong Blender rồi lưu.
 - Hàm dùng chung đặt trong `assets/source/lib/blender_lib.py` và import bằng cách thêm thư mục `lib` vào `sys.path` ở đầu script.
 - Script bắt đầu bằng dọn scene (xóa mọi object, mesh, material thừa) để chạy lại luôn ra cùng kết quả.
