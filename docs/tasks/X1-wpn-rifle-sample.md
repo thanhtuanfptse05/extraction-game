@@ -26,6 +26,7 @@ Bảng số của vòng đầu do Claude ước lượng bằng mắt nên lệc
 
 - Bằng chứng: `docs/design/model/wpn_rifle_sample-do-lai.png` (đường bao bảng cũ và bảng mới chồng lên ảnh mẫu) và `docs/design/model/wpn_rifle_sample-so-sanh-vong-1.png` (ảnh mẫu, model vòng đầu, bản dựng thử theo bảng mới).
 - **Bảng này thay ô 4 (sơ đồ khối) và các số "cao 1,45" của bản phân tích.** Ô 1, 3, 5 của bản phân tích vẫn đúng.
+- **Phân vai (Tuán chốt 2026-12-18):** Codex chỉ tạo model. Kích thước theo stud, điểm gắn, gốc và hướng trong Roblox do Claude quyết và chịu trách nhiệm. Script của vòng đầu đã có sẵn phần điểm gắn, đặt gốc và meta, nên vòng này chỉ thay số theo bảng "Điểm gắn" cho script chạy; không cần cân nhắc hay hỏi về các số đó. Sau khi hình khối qua kiểm, Claude tách phần này sang công cụ của mình.
 - Việc của vòng này: sửa hằng số và thân script theo bảng mới, xuất lại FBX, meta, năm ảnh render, cập nhật phiếu demo, đẩy tiếp lên PR đang mở. Không mở PR mới.
 
 ## Thông số (bằng số đo)
@@ -79,7 +80,7 @@ Kích thước tổng phải ra: dài **3,00** · cao **1,26** (từ H -0,95 đ�
 - Ba vật liệu tạm, tên đúng như sau, màu nào cũng được: `kim_loai`, `go`, `khe`.
 - UV: **chưa cần trải**. Claude trải lại khi tô.
 
-**Điểm gắn** (mỗi điểm là một Empty, trục -Y của Empty hướng về phía nòng trừ khi ghi khác). Vị trí đổi theo bộ phận đã dời:
+**Điểm gắn** (phần của Claude; vòng này chỉ thay số vào script đang có. Mỗi điểm là một Empty, trục -Y của Empty hướng về phía nòng trừ khi ghi khác). Vị trí đổi theo bộ phận đã dời:
 
 | Empty | L | H | Lệch ngang | Ghi chú |
 |---|---|---|---|---|
@@ -131,10 +132,10 @@ Script in ra cuối lượt chạy, và bạn dán vào PR:
 
 ## Dừng lại hỏi Tuán khi
 
-- Một số trong bảng không dựng được hoặc hai bộ phận xuyên vào nhau theo đúng số đã cho.
-- Tổng tam giác vượt 2.500 dù đã làm đúng luật hình khối.
 - Cần sửa file ngoài danh sách.
 - Blender trên máy không chạy nền được.
+
+**Không hỏi Tuán chốt số.** Một số trong bảng không dựng được, hai bộ phận xuyên vào nhau, hay tam giác vượt 2.500: chọn cách giữ đúng đường bao trong bảng, ghi vào mô tả PR dưới mục "Câu hỏi cho Claude" (số nào, vì sao, bạn đã chọn gì), rồi làm tiếp. Claude trả lời và sửa bảng.
 
 Không tự thêm chi tiết cho "đẹp hơn" và không tự đổi kích thước. Thấy chỗ nào xấu thì ghi vào mô tả PR, Claude và Tuán quyết.
 
