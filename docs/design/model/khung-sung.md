@@ -2,7 +2,7 @@
 
 Trạng thái (18/12/2026): bản phân tích khẩu đầu tiên đã được chủ dự án duyệt. **Phần A đã chốt.** Phần B là cách làm dự kiến, sẽ sửa theo kết quả thật khi khẩu đầu qua duyệt lần hai. Ghi ngày mỗi lần sửa.
 
-Ảnh mẫu của nhóm: một khẩu súng trường low-poly thân mập, kim loại xám ngả xanh tím, gỗ cam, bề mặt có nét cọ khô. Bản phân tích đã duyệt: `docs/design/model/wpn_rifle_sample-phan-tich.png`. Bản gốc của tệp này nằm trong kho kinh nghiệm (skill `roblox-model-analysis`); sửa thì sửa cả hai nơi.
+Ảnh mẫu của nhóm: một khẩu súng trường low-poly thân mập, kim loại xám ngả xanh tím, gỗ cam, bề mặt có nét cọ khô. Bản phân tích đã duyệt: `docs/design/model/wpn_rifle_sample-phan-tich.png`. Sơ đồ khối (ô 4) của bản đó đã được đo lại ngày 18/12/2026; số đúng nằm trong `docs/tasks/X1-wpn-rifle-sample.md`, bằng chứng ở `docs/design/model/wpn_rifle_sample-do-lai.png`. Bản gốc của tệp này nằm trong kho kinh nghiệm (skill `roblox-model-analysis`); sửa thì sửa cả hai nơi.
 
 ## A. Đã chốt
 
@@ -12,10 +12,11 @@ Súng low-poly thân mập và ngắn, mặt phẳng lớn, cạnh vát một n�
 
 ### A2. Hình khối
 
-- Mọi bộ phận dày hơn súng thật. Khẩu súng trường mẫu: dài 3,0 stud, cao 1,45 (tính cả băng đạn và đầu ruồi), thân dày 0,30, báng dày 0,26, băng đạn dày 0,18, nòng đường kính 0,14.
+- Mọi bộ phận dày hơn súng thật. Khẩu súng trường mẫu: dài 3,0 stud, cao 1,26 (tính cả băng đạn và đầu ruồi; số 1,45 lúc đầu là ước lượng sai, đo lại 18/12/2026), thân dày 0,30 (tính cả tay kéo nhô ra là 0,36), báng dày 0,26, băng đạn dày 0,18, nòng đường kính 0,14.
 - Từ đó suy ra tỉ lệ giữ cho cả nhóm: thân dày khoảng một phần mười chiều dài súng trường; nòng không mảnh hơn nửa bề dày thân; nòng ngắn, chiếm khoảng một phần tư chiều dài.
-- Mặt phẳng lớn. Cạnh vát **một nấc**, rộng 0,03 đến 0,05 stud. Phần trụ 10 cạnh, tô mịn.
+- Mặt phẳng lớn. Cạnh vát **một nấc**: khối lớn rộng 0,03 đến 0,05 stud, khối cỡ vừa (cạnh ngắn nhất dưới 0,25) rộng 0,02, vì vát to trên khối nhỏ làm khối thành hình đai ốc. Phần trụ 10 cạnh, tô mịn.
 - Chi tiết nổi nhỏ nhất 0,06 stud; chỗ mỏng nhất 0,04 stud. Nhỏ hơn thì thành nét vẽ.
+- **Bảng số của mỗi khẩu phải đo trên ảnh mẫu bằng lưới stud, chồng đường bao lên ảnh và dựng thử trước khi giao dựng.** Không ước lượng vị trí bộ phận bằng mắt (bài học của khẩu đầu: bảng ước lượng lệch 0,2 stud làm model không giống mẫu).
 - Kích thước của loại súng khác (súng lục, súng săn...) quyết trong bản phân tích của chính nó, đặt cạnh khẩu mẫu để so.
 
 ### A3. Giới hạn

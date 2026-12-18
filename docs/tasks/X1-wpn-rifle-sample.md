@@ -20,60 +20,79 @@ Dựng **hình khối** của khẩu súng trường mẫu bằng script Blender
 
 Ảnh mẫu trong bản phân tích chỉ để học dáng và phong cách. Không chép từng chi tiết riêng của ảnh, không đặt tên súng thật ở bất cứ đâu.
 
+## Vòng sửa 1 (2026-12-18): bảng số đo lại
+
+Bảng số của vòng đầu do Claude ước lượng bằng mắt nên lệch ảnh mẫu: hộp thân, tay cầm, vòng cò và băng đạn nằm lệch về phía nòng khoảng 0,2 stud, báng quá dài, đầu ruồi quá cao và mảnh, chiều cao tổng dư 0,19. Codex đã dựng đúng bảng cũ; lỗi nằm ở bảng. Bảng dưới đây đo lại bằng lưới stud chồng lên ảnh mẫu và đã dựng thử ra đúng dáng.
+
+- Bằng chứng: `docs/design/model/wpn_rifle_sample-do-lai.png` (đường bao bảng cũ và bảng mới chồng lên ảnh mẫu) và `docs/design/model/wpn_rifle_sample-so-sanh-vong-1.png` (ảnh mẫu, model vòng đầu, bản dựng thử theo bảng mới).
+- **Bảng này thay ô 4 (sơ đồ khối) và các số "cao 1,45" của bản phân tích.** Ô 1, 3, 5 của bản phân tích vẫn đúng.
+- Việc của vòng này: sửa hằng số và thân script theo bảng mới, xuất lại FBX, meta, năm ảnh render, cập nhật phiếu demo, đẩy tiếp lên PR đang mở. Không mở PR mới.
+
 ## Thông số (bằng số đo)
 
-Hệ tọa độ của bảng: **L** chạy dọc súng, 0 ở mặt sau đế báng, 3,00 ở đầu nòng. **H** là chiều cao, 0 ở trục nòng, dương là lên. **T** là bề dày, chia đều hai bên mặt phẳng giữa. Đơn vị stud.
+Hệ tọa độ của bảng: **L** chạy dọc súng, 0 ở mặt sau đế báng, 3,00 ở đầu nòng. **H** là chiều cao, 0 ở trục nòng, dương là lên. **T** là bề dày, chia đều hai bên mặt phẳng giữa. Đơn vị stud. Đa giác ghi theo đỉnh (L; H).
 
-Đổi sang Blender: nòng hướng về **-Y**, H là **+Z**, T dọc **X**. **Gốc model đặt tại điểm Grip** (L 0,93 · H -0,36 · giữa bề dày).
+Đổi sang Blender: nòng hướng về **-Y**, H là **+Z**, T dọc **X**. **Gốc model đặt tại điểm Grip** (L 0,60 · H -0,40 · giữa bề dày).
 
 | # | Bộ phận | Tên object | Chất | Hình | L | H | T |
 |---|---|---|---|---|---|---|---|
-| 1 | Hộp thân | gộp vào `Body` | kim_loai | hộp | 0,72 đến 1,55 | -0,16 đến 0,12 | 0,30 |
-| 2 | Nắp thân | `Body` | kim_loai | hình thang, đỉnh (0,74; 0,12) (0,80; 0,24) (1,25; 0,24) (1,35; 0,12) | | | 0,26 |
-| 3 | Báng | `Body` | go | nêm, đỉnh (0,08; 0,12) (0,72; 0,10) (0,72; -0,14) (0,08; -0,45) | | | 0,26 |
-| 4 | Đế báng | `Body` | kim_loai | hộp | 0,00 đến 0,08 | -0,45 đến 0,12 | 0,26 |
-| 5 | Tay cầm | `Body` | go | tứ giác, đỉnh (0,84; -0,16) (1,05; -0,16) (0,96; -0,62) (0,72; -0,58) | | | 0,22 |
-| 6 | Ốp tay | `Body` | go | hộp | 1,55 đến 2,20 | -0,16 đến 0,06 | 0,30 |
-| 6a | Hai khe thuôn mỗi bên ốp tay | `Body` | khe | lõm sâu 0,02, dài 0,17, cao 0,05, bo tròn hai đầu | bắt đầu ở 1,68 và 1,93 | -0,07 đến -0,02 | |
-| 7 | Ống trên nòng | `Body` | kim_loai | trụ đường kính 0,12 | 1,55 đến 2,30 | tâm 0,20 | |
-| 7a | Khối kẹp sau | `Body` | kim_loai | hộp | 1,62 đến 1,74 | 0,06 đến 0,30 | 0,20 |
-| 7b | Khối kẹp trước | `Body` | kim_loai | hộp | 2,18 đến 2,32 | -0,10 đến 0,30 | 0,20 |
-| 8 | Nòng | `Body` | kim_loai | trụ đường kính 0,14 | 2,20 đến 2,80 | tâm 0 | |
-| 9 | Khối đầu ruồi | `Body` | kim_loai | đế hộp L 2,42 đến 2,56, H -0,10 đến 0,10, T 0,18; cọc tứ giác đỉnh (2,42; 0,10) (2,56; 0,10) (2,63; 0,42) (2,49; 0,42), T 0,10, có **lỗ tam giác xuyên ngang**, cạnh khoảng 0,10 | | | |
-| 10 | Loa nòng | `Body` | kim_loai | trụ đường kính 0,20 | 2,78 đến 3,00 | tâm 0 | |
-| 11 | Băng đạn | **`Magazine`** (mesh rời) | kim_loai | khối cong về phía trước: miệng L 1,34 đến 1,58 ở H -0,16; đáy L 1,60 đến 1,82 ở H -1,02 đến -0,93 | | | 0,18 |
-| 12 | Vòng cò và cò | `Body` | kim_loai | khung chữ U L 1,05 đến 1,33, H -0,33 đến -0,16, tiết diện 0,04 × 0,10; cò là một thanh dày 0,04 | | | |
-| 13 | Cần gạt | `Body` | kim_loai | thanh nổi 0,28 × 0,035, nhô 0,03 ở bên phải, nghiêng 8° | 1,00 đến 1,28 | quanh -0,03 | |
-| 14 | Tay kéo | `Body` | kim_loai | khối 0,10 × 0,04, nhô 0,06 ở bên phải | 1,20 đến 1,30 | 0,05 đến 0,09 | |
-| 14a | Khe nhả vỏ | `Body` | khe | mặt phẳng bên phải, **không khoét**, chỉ gán vật liệu `khe` | 0,95 đến 1,25 | 0,02 đến 0,07 | |
-| 15 | Khối thước ngắm | `Body` | kim_loai | hộp | 1,35 đến 1,55 | 0,12 đến 0,30 | 0,22 |
+| 1 | Hộp thân | gộp vào `Body` | kim_loai | hộp | 0,52 đến 1,375 | -0,17 đến 0,10 | 0,30 |
+| 1a | Khối đỡ tay cầm | `Body` | kim_loai | hộp | 0,54 đến 0,80 | -0,22 đến -0,17 | 0,20 |
+| 2 | Nắp thân, phần gù | `Body` | kim_loai | đa giác (0,54; 0,10) (0,66; 0,21) (0,93; 0,21) (1,02; 0,15) (1,02; 0,10) | | | 0,26 |
+| 2a | Nắp thân, bậc thấp phía trước | `Body` | kim_loai | hộp | 1,00 đến 1,17 | 0,10 đến 0,15 | 0,26 |
+| 3 | Báng | `Body` | go | đa giác 8 đỉnh (0,08; 0,10) (0,38; 0,10) (0,46; 0,06) (0,52; 0,06) (0,52; -0,17) (0,36; -0,26) (0,28; -0,35) (0,08; -0,42) | | | 0,26 |
+| 4 | Đế báng | `Body` | kim_loai | hộp | 0,00 đến 0,08 | -0,44 đến 0,12 | 0,28 |
+| 5 | Tay cầm | `Body` | go | đa giác (0,555; -0,22) (0,785; -0,22) (0,69; -0,58) (0,60; -0,61) (0,43; -0,535) | | | 0,22 |
+| 6 | Ốp tay | `Body` | go | đa giác (1,375; -0,19) (1,63; -0,19) (1,70; -0,15) (2,085; -0,15) (2,085; 0,10) (1,375; 0,10) | | | 0,30 |
+| 6a | Hai khe thuôn mỗi bên ốp tay | `Body` | khe | lõm sâu 0,02, dài 0,175, cao 0,06, bo tròn hai đầu | bắt đầu ở 1,58 và 1,81 | -0,08 đến -0,02 | |
+| 7 | Ống trên nòng | `Body` | kim_loai | trụ đường kính 0,10 | 1,375 đến 2,04 | tâm 0,19 | |
+| 7a | Khối kẹp sau | `Body` | kim_loai | hộp | 1,46 đến 1,57 | 0,10 đến 0,26 | 0,20 |
+| 7b | Khối kẹp trước | `Body` | kim_loai | đa giác chữ L ngược (2,04; 0,27) (2,20; 0,27) (2,20; -0,13) (2,085; -0,13) (2,085; 0,10) (2,04; 0,10) | | | 0,20 |
+| 8 | Nòng | `Body` | kim_loai | trụ đường kính 0,14 | 2,20 đến 2,73 | tâm 0 | |
+| 9 | Khối đầu ruồi | `Body` | kim_loai | đế hộp L 2,45 đến 2,63, H -0,11 đến 0,08, T 0,20; cọc tứ giác (2,47; 0,08) (2,66; 0,08) (2,71; 0,31) (2,54; 0,31), T 0,18, có **lỗ tam giác xuyên ngang** đỉnh (2,535; 0,14) (2,625; 0,14) (2,62; 0,23) | | | |
+| 10 | Loa nòng | `Body` | kim_loai | trụ đường kính 0,20 | 2,73 đến 3,00 | tâm 0 | |
+| 11 | Băng đạn | **`Magazine`** (mesh rời) | kim_loai | hai đường cong bậc hai. Cạnh sau: (1,08; -0,17), điểm điều khiển (1,081; -0,59), (1,33; -0,91). Cạnh trước: (1,37; -0,17), điểm điều khiển (1,401; -0,5285), (1,60; -0,705) | | | 0,18 |
+| 11a | Đế băng đạn | `Magazine` | kim_loai | tứ giác (1,314; -0,922) (1,616; -0,693) (1,637; -0,721) (1,335; -0,950) | | | 0,22 |
+| 12 | Vòng cò | `Body` | kim_loai | thanh gấp (0,74; -0,30) (1,03; -0,34) (1,07; -0,30) (1,07; -0,17) (1,03; -0,17) (1,03; -0,29) (0,74; -0,26): đầu sau cắm vào mặt trước tay cầm, đầu trước dựng lên đáy hộp thân | | | 0,08 |
+| 12a | Cò | `Body` | kim_loai | thanh dày 0,04, rộng 0,04, hơi ngả về trước | 0,89 đến 0,96 | -0,27 đến -0,17 | 0,04 |
+| 13 | Cần gạt | `Body` | kim_loai | thanh nổi (0,83; -0,10) (1,11; -0,04) (1,11; 0,00) (0,83; -0,06), nhô 0,04 ở bên phải | | | |
+| 14 | Tay kéo | `Body` | kim_loai | khối 0,06 × 0,05, nhô 0,06 ở bên phải | 0,93 đến 0,99 | 0,02 đến 0,07 | |
+| 14a | Khe nhả vỏ | `Body` | khe | mặt phẳng bên phải, **không khoét**, chỉ gán vật liệu `khe` | 0,74 đến 0,95 | 0,03 đến 0,08 | |
+| 15 | Khối thước ngắm | `Body` | kim_loai | hộp | 1,17 đến 1,375 | 0,10 đến 0,27 | 0,24 |
 
-Kích thước tổng phải ra: dài 3,00 · cao 1,44 (từ H -1,02 đến 0,42) · dày nhất 0,30.
+Kích thước tổng phải ra: dài **3,00** · cao **1,26** (từ H -0,95 đến 0,31, sai lệch 0,01 do vát là chấp nhận được) · dày **0,36** (thân 0,30 cộng tay kéo nhô 0,06 ở bên phải).
+
+**Giới hạn bề dày:** vòng đầu brief ghi "dày nhất 0,30" trong khi thân 0,30 còn tay kéo nhô thêm, hai số chọi nhau. Chốt lại: **thân 0,30, cả khẩu tính tay kéo 0,36**. Bỏ phương án thân 0,24.
+
+**Chỗ nối:** hai khối kề nhau thì cho lấn vào nhau 0,01 đến 0,02 thay vì áp mặt trùng khít (bản dựng thử bị mất cả thân khi khối thước ngắm áp trùng mặt với hộp thân). Số trong bảng là mặt nhìn thấy; phần lấn nằm khuất bên trong khối kia.
 
 **Luật hình khối (từ khung):**
 
-- Cạnh vát **một nấc**, rộng 0,03 đến 0,05, trên mọi khối lớn (1 đến 7b, 9, 11, 15). Khối nhỏ (12, 13, 14) vát 0,01 hoặc không vát.
+- Cạnh vát **một nấc**. Khối lớn (1, 2, 4, 6): rộng 0,03. Báng (3): vát rộng 0,05 trên hai vành bên, giữ nguyên đường bao gấp khúc. Khối cỡ vừa (1a, 2a, 7a, 7b, 9, 15): rộng 0,02, vì vát 0,03 trên khối dài 0,11 làm khối thành hình đai ốc. Khối nhỏ (12, 12a, 13, 14): vát 0,01 hoặc không vát.
+- Bộ phận hình đa giác (2, 3, 5, 6, 7b, cọc đầu ruồi, 11): chỉ vát hai vành bên, không vát các cạnh của đường bao, để đường bao đúng số.
 - Trụ **10 cạnh**, tô mịn (smooth) quanh thân, phẳng ở hai đầu.
-- Không có chi tiết nổi nhỏ hơn 0,06 và không có chỗ mỏng hơn 0,04.
+- Không có chi tiết nổi nhỏ hơn 0,06 và không có chỗ mỏng hơn 0,04 (cần gạt đã nâng lên cao 0,04, nhô 0,04 cho đủ ngưỡng).
 - Lòng nòng: lõm sâu 0,03 ở đầu loa nòng, gán `khe`. Khe trên loa nòng **không làm**, Claude vẽ sau.
-- Không làm đinh tán, chốt, gân băng đạn, mặt phía trong.
-- Tối đa **2.500 tam giác** cho cả hai mesh.
-- Hai mesh: `Body` và `Magazine`. Mỗi mesh kín, không cạnh hở, không mặt trùng, normal hướng ra ngoài.
+- Không làm đinh tán, chốt, gân băng đạn, tấm ốp trước hộp thân, mặt phía trong.
+- Tối đa **2.500 tam giác** cho cả hai mesh (bản dựng thử ra khoảng 1.550).
+- Hai mesh: `Body` và `Magazine`. Mỗi mesh kín, không cạnh hở, không mặt trùng, không tam giác cắt nhau, normal hướng ra ngoài.
 - Ba vật liệu tạm, tên đúng như sau, màu nào cũng được: `kim_loai`, `go`, `khe`.
 - UV: **chưa cần trải**. Claude trải lại khi tô.
 
-**Điểm gắn** (mỗi điểm là một Empty, trục -Y của Empty hướng về phía nòng trừ khi ghi khác):
+**Điểm gắn** (mỗi điểm là một Empty, trục -Y của Empty hướng về phía nòng trừ khi ghi khác). Vị trí đổi theo bộ phận đã dời:
 
 | Empty | L | H | Lệch ngang | Ghi chú |
 |---|---|---|---|---|
-| `Att_Grip` | 0,93 | -0,36 | 0 | trùng gốc model |
-| `Att_Support` | 1,88 | -0,18 | 0 | mặt dưới ốp tay |
+| `Att_Grip` | 0,60 | -0,40 | 0 | giữa tay cầm; trùng gốc model |
+| `Att_Support` | 1,75 | -0,15 | 0 | mặt dưới ốp tay |
 | `Att_Muzzle` | 3,00 | 0 | 0 | tâm đầu nòng |
-| `Att_Mag` | 1,46 | -0,16 | 0 | miệng hộp băng đạn; gốc của `Magazine` đặt tại đây |
-| `Att_Eject` | 1,10 | 0,05 | 0,15 về bên phải | trục -Y hướng ra bên phải súng |
-| `Att_Back` | 1,20 | 0 | 0,15 về bên trái | trục -Y hướng ra bên trái súng |
+| `Att_Mag` | 1,22 | -0,17 | 0 | miệng hộp băng đạn; gốc của `Magazine` đặt tại đây |
+| `Att_Eject` | 0,85 | 0,06 | 0,15 về bên phải | trục -Y hướng ra bên phải súng |
+| `Att_Back` | 1,00 | 0 | 0,15 về bên trái | trục -Y hướng ra bên trái súng |
 
 Bên phải của súng là bên phải của người cầm khi nòng chĩa ra trước.
+
+**Ảnh `ref_angle.png`:** render **trực giao**, máy ảnh nhìn từ bên phải súng, lệch 14° về phía đầu nòng và 10° từ trên xuống (hướng từ model tới máy ảnh trong Blender khoảng (-0,955; -0,24; 0,17)). Ảnh mẫu gần như trực giao; render phối cảnh với góc lệch lớn làm khó so.
 
 ## File được sửa (chỉ những file này)
 
@@ -91,7 +110,7 @@ Bên phải của súng là bên phải của người cầm khi nòng chĩa ra 
 2. Viết phiếu demo `docs/demos/X1-wpn-rifle-sample.md`, trạng thái "Đã duyệt theo bản phân tích", dẫn đường dẫn bản phân tích. Không dừng chờ.
 3. Viết `assets/source/wpn_rifle_sample.py`: **mọi số trong bảng trên là hằng số đặt tên ở đầu tệp**, thân script chỉ dùng tên. Chạy lại phải ra đúng model đó.
 4. Xuất FBX (cả hai mesh và sáu Empty), ghi meta đo từ mesh thật.
-5. Render nền trắng, bóng nhẹ, vật liệu tạm tô ba màu xám khác nhau để phân biệt chất: `side.png` (nhìn ngang từ bên phải, trực giao), `top.png`, `front.png`, `ref_angle.png` (cùng góc chéo với ảnh mẫu), `scale.png` (cạnh một hình nhân vật khối cao 5 stud, súng đặt ở tay phải).
+5. Render nền trắng, bóng nhẹ, vật liệu tạm tô ba màu xám khác nhau để phân biệt chất: `side.png` (nhìn ngang từ bên phải, trực giao), `top.png`, `front.png`, `ref_angle.png` (góc ghi ở mục Thông số), `scale.png` (cạnh một hình nhân vật khối cao 5 stud, súng đặt ở tay phải).
 6. Chạy các lệnh tự kiểm, mở PR theo mẫu.
 
 ## Tự kiểm tra (chạy và dán kết quả vào PR)
