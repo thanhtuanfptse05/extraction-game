@@ -1,0 +1,153 @@
+{
+  "id": "wpn_rifle_sample",
+  "units": "stud",
+  "coordinates": "Roblox",
+  "bounds": {
+    "min": [
+      -0.15,
+      -0.66,
+      -2.07
+    ],
+    "max": [
+      0.15,
+      0.78,
+      0.93
+    ],
+    "size": [
+      0.3,
+      1.44,
+      3.0
+    ]
+  },
+  "triangles": 1422,
+  "parts": {
+    "Body": {
+      "triangles": 1298,
+      "bounds": {
+        "min": [
+          -0.15,
+          -0.26,
+          -2.07
+        ],
+        "max": [
+          0.15,
+          0.78,
+          0.93
+        ],
+        "size": [
+          0.3,
+          1.04,
+          3.0
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "openEdges": 0,
+      "edgesOverTwoFaces": 0
+    },
+    "Magazine": {
+      "triangles": 124,
+      "bounds": {
+        "min": [
+          -0.09,
+          -0.66,
+          -0.89
+        ],
+        "max": [
+          0.09,
+          0.2,
+          -0.41
+        ],
+        "size": [
+          0.18,
+          0.86,
+          0.48
+        ]
+      },
+      "origin": [
+        0,
+        0.2,
+        -0.53
+      ],
+      "openEdges": 0,
+      "edgesOverTwoFaces": 0
+    }
+  },
+  "attachments": {
+    "Att_Grip": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "lookVector": [
+        0,
+        0,
+        -1.0
+      ]
+    },
+    "Att_Support": {
+      "position": [
+        0,
+        0.18,
+        -0.95
+      ],
+      "lookVector": [
+        0,
+        0,
+        -1.0
+      ]
+    },
+    "Att_Muzzle": {
+      "position": [
+        0,
+        0.36,
+        -2.07
+      ],
+      "lookVector": [
+        0,
+        0,
+        -1.0
+      ]
+    },
+    "Att_Mag": {
+      "position": [
+        0,
+        0.2,
+        -0.53
+      ],
+      "lookVector": [
+        0,
+        0,
+        -1.0
+      ]
+    },
+    "Att_Eject": {
+      "position": [
+        0.15,
+        0.41,
+        -0.17
+      ],
+      "lookVector": [
+        1.0,
+        0,
+        0
+      ]
+    },
+    "Att_Back": {
+      "position": [
+        -0.15,
+        0.36,
+        -0.27
+      ],
+      "lookVector": [
+        -1.0,
+        0,
+        0
+      ]
+    }
+  }
+}
