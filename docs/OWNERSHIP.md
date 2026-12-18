@@ -11,14 +11,15 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `src/Shared/Localization/` | Claude | Bảng chuỗi en/vi. Codex đề xuất chữ trong mô tả PR |
 | `scripts/` | Claude | Script Lune (xuất CSV dịch...) |
 | `src/Shared/Data/` | Codex | Dữ liệu item, súng, địch, loot. Claude chỉ sửa trong PR đổi hợp đồng |
-| `assets/` (trừ `assets/maps/`) | Codex | Script Blender/Lune, file xuất, render, `.rbxm`, `palette.json`, place AssetGallery |
+| `assets/` (trừ `assets/maps/`) | Codex và Claude | Codex: script dựng hình khối, file xuất, meta. Claude: kiểm, texture, bảng màu, render, hoạt ảnh. File đang nằm trong một brief mở của Codex thì Claude chờ Codex xong (Tuán chốt 2026-12-18) |
 | `assets/maps/` | Tuán | Map. AI không đụng |
-| `tools/` | Codex | Render, validator (`tools/validate.luau` được CI chạy) |
+| `tools/` | Codex và Claude | Validator (`tools/validate.luau` được CI chạy), công cụ kiểm và tô model |
 | `tests/` | Claude | Test Lune cho code |
 | `docs/demos/A*.md`, `docs/demos/C*.md`, `docs/demos/S*.md` | Claude | Phiếu demo của Claude |
 | `docs/playtests/` | Claude ghi, Tuán sửa được | Ghi chú các vòng chơi thử |
 | `docs/demos/X*.md` | Codex | Phiếu demo của Codex |
 | `docs/tasks/` | Claude | Brief giao việc cho Codex |
+| `docs/design/` | Claude | Bản vẽ UI, bản phân tích model, khung phong cách của từng nhóm |
 | `docs/contract-requests.md` | Codex thêm, Claude xử lý | |
 | `docs/DEVLOG.md` | Cả ba thêm dòng | Không sửa dòng cũ |
 | `docs/TASKS.md` | Tuán | |

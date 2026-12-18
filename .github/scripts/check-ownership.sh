@@ -2,7 +2,7 @@
 # Kiểm tra PR chỉ sửa file trong vùng của người làm (xem docs/OWNERSHIP.md).
 # Claude và Codex cùng dùng một tài khoản GitHub, nên phân biệt theo tên nhánh:
 #   codex/*  : chỉ được sửa vùng của Codex
-#   claude/* : không được sửa vùng của Codex, trừ PR đổi hợp đồng (có sửa Contracts/Version.luau)
+#   claude/* : được sửa assets/ (trừ maps) và tools/; src/Shared/Data chỉ trong PR đổi hợp đồng (có sửa Contracts/Version.luau)
 #   nhánh khác (của Tuán): chỉ cảnh báo
 set -euo pipefail
 
@@ -27,6 +27,13 @@ is_codex_zone() {
 is_shared_file() {
 	case "$1" in
 	docs/contract-requests.md | docs/DEVLOG.md) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+# Vùng Codex mà Claude chỉ được sửa trong PR đổi hợp đồng (dữ liệu game và phiếu demo của Codex)
+is_codex_only_zone() {
+	case "$1" in
+	src/Shared/Data/* | docs/demos/X*) return 0 ;;
 	*) return 1 ;;
 	esac
 }
@@ -60,7 +67,7 @@ while IFS= read -r file; do
 	claude/*)
 		if is_tuan_zone "$file"; then
 			violations+=("$file (map chỉ Tuán sửa)")
-		elif is_codex_zone "$file" && [ "$contract_change" != true ]; then
+		elif is_codex_only_zone "$file" && [ "$contract_change" != true ]; then
 			violations+=("$file (vùng Codex; chỉ được sửa trong PR đổi hợp đồng)")
 		fi
 		;;
