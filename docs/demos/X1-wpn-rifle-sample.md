@@ -6,13 +6,13 @@
 - **Brief** [X1](../tasks/X1-wpn-rifle-sample.md)
 - **Bản thiết kế đã duyệt** [Ảnh mẫu và sơ đồ khối, ô 1 và 4](../design/model/wpn_rifle_sample-phan-tich.png) · [Khung súng, phần A](../design/model/khung-sung.md)
 - **Trạng thái** Đã duyệt theo bản phân tích
-- **Tiến độ** Tạm dừng trước khi dựng, chờ số đo mới của hộp thân và tay kéo theo quyết định của Tuán ngày 18/12/2026.
+- **Tuán chốt ngày 18/12/2026** Hộp thân dày 0,24 stud, tay kéo nhô 0,03 stud. Giữ nguyên tọa độ sáu điểm gắn theo bảng X1.
 
 ## Mục tiêu
 Dựng `wpn_rifle_sample` bằng Blender Python để Tuán duyệt dáng và tỉ lệ trước khi Claude tô texture.
 
 ## Sẽ làm
-- Dựng 15 bộ phận theo bảng X1. Súng dài 3,00 stud, dày tối đa 0,30 stud tính cả phần nhô, đặt ở tay phải hình nhân cao 5 stud.
+- Dựng 15 bộ phận theo bảng X1. Súng dài 3,00 stud, cao 1,44 stud, dày tối đa 0,30 stud tính cả phần nhô, đặt ở tay phải hình nhân cao 5 stud.
 - Hợp nhất các phần giao nhau trong `Body`, bỏ mặt bên trong. Giữ cần gạt dài 0,28, cao 0,035, nhô 0,03 stud và nghiêng 8° theo bảng.
 - Xuất hai mesh kín `Body` và `Magazine`, tổng tối đa 2.500 tam giác. Vát một nấc, trụ 10 cạnh, ba vật liệu xám tạm `kim_loai`, `go`, `khe`.
 - Đặt sáu Empty theo bảng. Gốc súng trùng `Att_Grip`, gốc băng đạn trùng `Att_Mag`. Ghi số đo thật theo trục Roblox.
@@ -46,5 +46,5 @@ Không trải UV, tô texture, thêm chữ, đinh tán, chốt, gân băng, khe 
 - [ ] Đủ `Att_Grip`, `Att_Support`, `Att_Muzzle`, `Att_Mag`, `Att_Eject`, `Att_Back` đúng tọa độ và hướng.
 - [ ] CI xanh.
 
-## Số đo chờ điều chỉnh
-Ốp tay đã chiếm từ −0,15 đến +0,15 stud theo chiều ngang. Theo bảng hiện tại, bề dày qua tay kéo là 0,36 stud và qua cần gạt là 0,33 stud. Để giữ độ nhô 0,03 stud của cần gạt, hộp thân đối xứng có thể dày tối đa 0,24 stud. Khi đó tay kéo được nhô tối đa 0,03 stud.
+## Kiểm tra bề dày
+Ốp tay chiếm từ −0,15 đến +0,15 stud theo chiều ngang. Mặt phải hộp thân cách trục giữa 0,12 stud. Tay kéo và cần gạt cùng nhô 0,03 stud nên mép ngoài cùng nằm đúng tại +0,15 stud.
