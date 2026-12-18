@@ -26,7 +26,7 @@ Trước khi làm **bất kỳ UI hay model nào**, Claude làm bản thiết k�
 
 ## Quy trình model theo nhóm (Tuán chốt 2026-12-18)
 
-Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-model-tu-anh` (kho kinh nghiệm).
+Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-model-analysis` (kho kinh nghiệm).
 
 - Mỗi nhóm đồ (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật) có một **khung phong cách** riêng ở `docs/design/model/khung-<nhóm>.md`, lấy từ model đầu tiên của nhóm mà Tuán ưng. Khung giữ chất (kiểu khối, độ vát, mức chi tiết, chất liệu, nét cọ); màu tách riêng thành bảng màu để chọn. Số trong khung thắng số chung trong `AGENTS.md`.
 - **Model đầu của nhóm duyệt hai lần:** bản phân tích (`docs/design/model/<id>-phan-tich.png`) trước khi dựng, rồi ảnh render. **Model sau trong nhóm duyệt một lần** ở ảnh render.

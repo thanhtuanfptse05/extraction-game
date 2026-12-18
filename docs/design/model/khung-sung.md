@@ -2,7 +2,7 @@
 
 Trạng thái (18/12/2026): bản phân tích khẩu đầu tiên đã được chủ dự án duyệt. **Phần A đã chốt.** Phần B là cách làm dự kiến, sẽ sửa theo kết quả thật khi khẩu đầu qua duyệt lần hai. Ghi ngày mỗi lần sửa.
 
-Ảnh mẫu của nhóm: một khẩu súng trường low-poly thân mập, kim loại xám ngả xanh tím, gỗ cam, bề mặt có nét cọ khô. Bản phân tích đã duyệt: `docs/design/model/wpn_rifle_sample-phan-tich.png`. Bản gốc của tệp này nằm trong kho kinh nghiệm (skill `roblox-model-tu-anh`); sửa thì sửa cả hai nơi.
+Ảnh mẫu của nhóm: một khẩu súng trường low-poly thân mập, kim loại xám ngả xanh tím, gỗ cam, bề mặt có nét cọ khô. Bản phân tích đã duyệt: `docs/design/model/wpn_rifle_sample-phan-tich.png`. Bản gốc của tệp này nằm trong kho kinh nghiệm (skill `roblox-model-analysis`); sửa thì sửa cả hai nơi.
 
 ## A. Đã chốt
 
