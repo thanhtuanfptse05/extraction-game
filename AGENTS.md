@@ -15,14 +15,30 @@ Brief thiếu một trong hai: **dừng hỏi**, không tự thiết kế. Model
 
 Bạn dựng **hình khối**. Không tô màu, không vẽ texture: mỗi mặt gán một vật liệu tạm đặt tên theo chất liệu ghi trong brief (ví dụ `kim_loai`, `go`, `khe`). Claude tô texture sau khi hình khối qua kiểm.
 
-**Bạn chỉ tạo model; kích thước, cầm nắm và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18).** Model dài rộng bao nhiêu stud, cầm ở đâu, đỡ ở đâu, điểm gắn nào, gốc đặt ở đâu, quay hướng nào trong Roblox: Claude quyết, ghi số vào brief, rồi tự đặt gốc, điểm gắn, meta và đưa vào game sau khi hình khối qua kiểm. Bạn dựng đúng hình theo bảng số của brief và không quyết các số đó. Gặp số chọi nhau hoặc không dựng được: **không hỏi Tuán chốt số**. Chọn cách giữ đúng đường bao trong bảng, ghi vào mô tả PR dưới mục "Câu hỏi cho Claude", rồi làm tiếp.
+**Bạn chỉ tạo model; kích thước, cầm nắm và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18).** Model dài rộng bao nhiêu stud, cầm ở đâu, đỡ ở đâu, điểm gắn nào, gốc đặt ở đâu, quay hướng nào trong Roblox: Claude quyết, ghi số vào brief, rồi tự đặt gốc, điểm gắn, meta và đưa vào game sau khi hình khối qua kiểm. Bạn không quyết các số đó. Gặp số chọi nhau hoặc không dựng được: **không hỏi Tuán chốt số**. Chọn cách khớp ảnh mẫu nhất, ghi vào mô tả PR dưới mục "Câu hỏi cho Claude", rồi làm tiếp.
+
+## Luật bắt buộc: đích là ảnh mẫu, đo độ giống mỗi vòng (Tuán yêu cầu 2026-12-18)
+
+Bài học của khẩu súng đầu: model dựng đúng từng số trong bảng mà vẫn không giống ảnh mẫu (đường bao trùng 83%), trong khi một bản dựng bằng cách so thẳng với ảnh và sửa nhiều vòng đạt 96%. **Đúng bảng số chưa phải là đạt.**
+
+- **Bảng số là điểm xuất phát, ảnh mẫu là đích.** Claude giữ: khung bao tổng (dài, cao, dày), danh sách bộ phận, bảng giữ và lược, số mesh, trần tam giác, điểm gắn. Trong các giới hạn đó bạn **được chỉnh** vị trí, kích thước, tiết diện và độ vát của từng bộ phận để khớp ảnh. Số nào đã đổi so với bảng thì liệt kê trong mô tả PR.
+- **Mỗi bộ phận một lưới rời trong script**, có tiết diện và độ vát riêng hợp với nó: vát mép ngoài, cắt thẳng trên biên dạng, hay chỉ cắt hai đầu. Giữ các đường cong và góc chuyển tiếp làm nên dáng. Không áp một quy tắc vát chung theo cỡ khối, không gộp các bộ phận bằng boolean. Brief giới hạn số mesh thì ghép (join) lúc xuất.
+- **Chi tiết brief ghi "giữ làm hình khối" phải là hình khối thật** (rãnh, gân, khe, đai, nút, khối nổi). Chúng làm model trông hoàn thiện ngay cả khi chưa tô màu. Chỉ những chi tiết brief ghi "thành nét vẽ" hoặc "lược" mới bỏ.
+- **Mỗi vòng dựng phải đo độ giống trước khi báo kết quả:**
+  1. Render `ref_match.png`: cả model một vật liệu xám, **nền trong suốt**, máy ảnh **trực giao** đúng góc brief ghi (góc xoay ngang và góc ngẩng).
+  2. Chạy `blender -b -P tools/likeness.py -- <ảnh mẫu> assets/renders/<id>/ref_match.png --moc <mốc của brief> --out assets/renders/<id>/ref_diff.png`.
+  3. Xem `ref_diff.png`: đỏ là chỗ ảnh mẫu có mà model thiếu, xanh là chỗ model thừa. Sửa bộ phận lệch nhiều nhất rồi đo lại.
+  4. Dưới mốc thì chưa báo xong. Sau ba vòng vẫn dưới mốc: dừng, ghi bộ phận nào còn lệch và vì sao vào "Câu hỏi cho Claude".
+- **Đường bao không thấy bề dày.** Brief ghi bề dày đích của các khối chính; đo trên mesh thật và ghi vào PR. Khối quá dày làm cả model trông nặng và thô dù đường bao đã trùng.
+- **Có model tham chiếu 3D** (brief ghi rõ được dùng) thì mở nó để đo tỉ lệ từng phần và học cách xử lý cạnh; dựng lại bằng script của bạn, không chép tệp và không mang tên đồ thật vào repo.
+- Mô tả PR có bảng: vòng, độ trùng, bộ phận đã sửa. Ảnh `ref_match.png` đặt cạnh ảnh mẫu, kèm `ref_diff.png`.
 
 ## Luật bắt buộc: 2 cổng duyệt
 
 1. Nhận task: đọc brief `docs/tasks/<MÃ>.md`. Viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `demo-ticket`), trạng thái "Chờ duyệt", rồi **DỪNG LẠI**. Không viết model hay code nào trước khi phiếu ghi "Đã duyệt".
    **Ngoại lệ cho task model (Tuán chốt 2026-12-18):** brief dẫn tới bản phân tích mà Tuán đã duyệt thì đó là cổng thứ nhất. Vẫn viết phiếu demo ngắn, ghi trạng thái "Đã duyệt theo bản phân tích" kèm đường dẫn, và làm luôn, không dừng chờ. Cổng thứ hai là ảnh render trong PR.
 2. Chỉ làm khi phiếu ghi "Đã duyệt". Làm đúng phiếu và brief. Muốn làm khác thì dừng hỏi Tuán.
-3. PR phải kèm: ảnh render 4 góc (ảnh top-down đặt đầu), output các lệnh tự kiểm tra. Từ khi có place AssetGallery: thêm ảnh model cạnh nhân vật chuẩn trong AssetGallery, và ảnh đặt cạnh bản thiết kế đã duyệt.
+3. PR phải kèm: ảnh render 4 góc (ảnh top-down đặt đầu), output các lệnh tự kiểm tra. Task model theo ảnh mẫu: thêm `ref_match.png` cạnh ảnh mẫu, `ref_diff.png` và con số độ trùng của từng vòng. Từ khi có place AssetGallery: thêm ảnh model cạnh nhân vật chuẩn trong AssetGallery, và ảnh đặt cạnh bản thiết kế đã duyệt.
 4. Không bao giờ tự merge. Không báo "xong" khi chưa chạy đủ lệnh tự kiểm tra.
 
 ## Luật bắt buộc: hỗ trợ mọi ngôn ngữ
@@ -64,6 +80,7 @@ Brief chỉ liệt kê một số file được sửa: chỉ sửa đúng nhữn
 
 ```
 blender -b -P assets/source/<id>.py        # với task model
+blender -b -P tools/likeness.py -- <ảnh mẫu> assets/renders/<id>/ref_match.png --moc <mốc> --out assets/renders/<id>/ref_diff.png   # task model theo ảnh mẫu
 lune run tools/validate
 lune run tests/run
 stylua --check src tests tools

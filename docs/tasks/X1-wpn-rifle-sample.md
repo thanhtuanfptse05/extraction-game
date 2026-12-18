@@ -20,6 +20,21 @@ Dựng **hình khối** của khẩu súng trường mẫu bằng script Blender
 
 Ảnh mẫu trong bản phân tích chỉ để học dáng và phong cách. Không chép từng chi tiết riêng của ảnh, không đặt tên súng thật ở bất cứ đâu.
 
+## Vòng sửa 2 (2026-12-18): chờ Tuán chọn hướng, đừng dựng tiếp theo bảng vòng 1
+
+Bản dựng lại theo bảng vòng 1 làm đúng số nhưng đường bao chỉ trùng ảnh mẫu 83%; model tham chiếu trong skill `roblox-field-weapon` trên máy Tuán đạt 96% (`docs/design/model/wpn_rifle_sample-so-sanh-vong-2.png`). Lỗi ở bảng và cách giao của Claude:
+
+- Góc chụp ước sai nên **mọi bề dày trong bảng dưới đều dư** (thân 0,30 trong khi đúng khoảng 0,21).
+- Bảng ép gộp các khối hộp thành hai lưới, một quy tắc vát theo cỡ khối, và cấm thêm chi tiết.
+- Không có tiêu chí giống ảnh mẫu.
+
+Tuán đang chọn: dùng model tham chiếu làm khẩu đầu, hay Codex dựng lại. Phạm vi vòng 2 ghi vào đây sau khi Tuán chọn. Dù hướng nào, từ giờ áp dụng mục "đích là ảnh mẫu" của `AGENTS.md`, với các số sau cho khẩu này:
+
+- **Ảnh mẫu:** `docs/design/model/wpn_rifle_sample-anh-mau.png`.
+- **Máy ảnh đối chiếu:** trực giao, nhìn từ bên phải súng, xoay ngang 20,5° về phía đầu nòng, ngẩng 13,4° (hướng từ model tới máy ảnh trong Blender khoảng (-0,911; -0,341; 0,232)). Thay góc 14° và 10° của `ref_angle.png`.
+- **Mốc độ trùng:** 0,93 (theo khung súng). Lệnh: `blender -b -P tools/likeness.py -- docs/design/model/wpn_rifle_sample-anh-mau.png assets/renders/wpn_rifle_sample/ref_match.png --moc 0.93 --out assets/renders/wpn_rifle_sample/ref_diff.png`.
+- **Model tham chiếu 3D:** được mở model trong skill `roblox-field-weapon` để đo tỉ lệ từng phần và học cách xử lý cạnh. Không chép tệp vào repo, không dùng tên súng thật ở bất cứ đâu.
+
 ## Vòng sửa 1 (2026-12-18): bảng số đo lại
 
 Bảng số của vòng đầu do Claude ước lượng bằng mắt nên lệch ảnh mẫu: hộp thân, tay cầm, vòng cò và băng đạn nằm lệch về phía nòng khoảng 0,2 stud, báng quá dài, đầu ruồi quá cao và mảnh, chiều cao tổng dư 0,19. Codex đã dựng đúng bảng cũ; lỗi nằm ở bảng. Bảng dưới đây đo lại bằng lưới stud chồng lên ảnh mẫu và đã dựng thử ra đúng dáng.

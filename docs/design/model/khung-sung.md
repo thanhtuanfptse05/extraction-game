@@ -17,6 +17,9 @@ Súng low-poly thân mập và ngắn, mặt phẳng lớn, cạnh vát một n�
 - Mặt phẳng lớn. Cạnh vát **một nấc**: khối lớn rộng 0,03 đến 0,05 stud, khối cỡ vừa (cạnh ngắn nhất dưới 0,25) rộng 0,02, vì vát to trên khối nhỏ làm khối thành hình đai ốc. Phần trụ 10 cạnh, tô mịn.
 - Chi tiết nổi nhỏ nhất 0,06 stud; chỗ mỏng nhất 0,04 stud. Nhỏ hơn thì thành nét vẽ.
 - **Bảng số của mỗi khẩu phải đo trên ảnh mẫu bằng lưới stud, chồng đường bao lên ảnh và dựng thử trước khi giao dựng.** Không ước lượng vị trí bộ phận bằng mắt (bài học của khẩu đầu: bảng ước lượng lệch 0,2 stud làm model không giống mẫu).
+- **Bề dày ở dòng đầu đang xem lại (18/12/2026).** Các số dày suy từ góc chụp ước sai (14° và 10°; máy ảnh khớp thật là xoay ngang 20,5°, ngẩng 13,4°) nên dư: quy về cùng chiều dài, model tham chiếu khớp ảnh mẫu có thân dày khoảng 0,21, báng 0,18, ốp tay 0,19, băng đạn 0,14, cả khẩu cao 1,18. Số chính thức điền lại sau vòng sửa 2 của khẩu đầu.
+- **Mỗi bộ phận một lưới rời, tiết diện và độ vát riêng.** Không gộp boolean; ghép theo số mesh ở bước xuất. Các chi tiết làm nên dáng (gân băng đạn, nẹp thân, rãnh đầu nòng, khối nổi bên thân) là hình khối thật khi còn trên ngưỡng.
+- **Độ giống ảnh mẫu là điều kiện đạt.** Render xám ở máy ảnh đã khớp, đo bằng `tools/likeness.py`: đường bao trùng từ **93%** trở lên (số tạm, Tuán sửa được; model tham chiếu đạt 96%, bản dựng theo bảng hộp đạt 83%). Bằng chứng: `wpn_rifle_sample-so-sanh-vong-2.png`.
 - Kích thước của loại súng khác (súng lục, súng săn...) quyết trong bản phân tích của chính nó, đặt cạnh khẩu mẫu để so.
 
 ### A3. Giới hạn

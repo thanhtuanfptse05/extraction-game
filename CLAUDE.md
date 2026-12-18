@@ -32,7 +32,8 @@ Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-mod
 - **Model đầu của nhóm duyệt hai lần:** bản phân tích (`docs/design/model/<id>-phan-tich.png`) trước khi dựng, rồi ảnh render. **Model sau trong nhóm duyệt một lần** ở ảnh render.
 - Giữ dáng, tỉ lệ và chất của ảnh; lược chi tiết dưới ngưỡng của khung, và nói trước sẽ lược gì.
 - Codex **chỉ tạo model**: dựng hình khối theo bảng số của brief. **Kích thước theo stud, điểm cầm và điểm gắn, gốc, hướng và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18):** Claude quyết số, tự đặt và chịu trách nhiệm; Codex không quyết và không hỏi Tuán các số đó. Bảng số phải đo bằng lưới trên ảnh mẫu và dựng thử trước khi giao.
-- Claude kiểm bằng số đo (tam giác, lưới kín, ngưỡng, kích thước, điểm gắn), tô texture, render bản đúng màu ảnh và vài bản đổi màu.
+- **Đích là ảnh mẫu, không phải bảng số (bài học 2026-12-18).** Brief đưa ảnh mẫu, máy ảnh đã khớp bằng render chồng lên ảnh, khung bao tổng, danh sách bộ phận, bảng giữ và lược, bề dày đích; bảng số từng bộ phận chỉ là điểm xuất phát. Người dựng làm bộ phận rời, vát riêng, và tự đo độ trùng đường bao bằng `tools/likeness.py` mỗi vòng. Dưới mốc của khung thì chưa nhận.
+- Claude kiểm bằng số đo (độ trùng với ảnh mẫu, tam giác, lưới kín, ngưỡng, kích thước, điểm gắn), tô texture, render bản đúng màu ảnh và vài bản đổi màu.
 - Giai đoạn đầu Tuán chuyển brief cho Codex bằng tay; khi đường Claude tự gọi Codex chạy ổn thì chuyển sang đường đó.
 
 ## Luật bắt buộc: chỉn chu, không để bug kéo dài
