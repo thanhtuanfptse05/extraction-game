@@ -11,7 +11,7 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `src/Shared/Localization/` | Claude | Bảng chuỗi en/vi. Codex đề xuất chữ trong mô tả PR |
 | `scripts/` | Claude | Script Lune (xuất CSV dịch...) |
 | `src/Shared/Data/` | Codex | Dữ liệu item, súng, địch, loot. Claude chỉ sửa trong PR đổi hợp đồng |
-| `assets/` (trừ `assets/maps/`) | Codex và Claude | Codex: script dựng hình khối, file xuất, meta. Claude: kiểm, texture, bảng màu, render, hoạt ảnh. File đang nằm trong một brief mở của Codex thì Claude chờ Codex xong (Tuán chốt 2026-12-18) |
+| `assets/` (trừ `assets/maps/`) | Codex và Claude | Codex: script dựng hình khối, file xuất. Claude: kiểm, kích thước theo stud, gốc, điểm gắn, meta, texture, bảng màu, render, hoạt ảnh, đưa vào game. File đang nằm trong một brief mở của Codex thì Claude chờ Codex xong (Tuán chốt 2026-12-18) |
 | `assets/maps/` | Tuán | Map. AI không đụng |
 | `tools/` | Codex và Claude | Validator (`tools/validate.luau` được CI chạy), công cụ kiểm và tô model |
 | `tests/` | Claude | Test Lune cho code |

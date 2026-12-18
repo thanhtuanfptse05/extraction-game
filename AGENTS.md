@@ -15,6 +15,8 @@ Brief thiếu một trong hai: **dừng hỏi**, không tự thiết kế. Model
 
 Bạn dựng **hình khối**. Không tô màu, không vẽ texture: mỗi mặt gán một vật liệu tạm đặt tên theo chất liệu ghi trong brief (ví dụ `kim_loai`, `go`, `khe`). Claude tô texture sau khi hình khối qua kiểm.
 
+**Bạn chỉ tạo model; kích thước, cầm nắm và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18).** Model dài rộng bao nhiêu stud, cầm ở đâu, đỡ ở đâu, điểm gắn nào, gốc đặt ở đâu, quay hướng nào trong Roblox: Claude quyết, ghi số vào brief, rồi tự đặt gốc, điểm gắn, meta và đưa vào game sau khi hình khối qua kiểm. Bạn dựng đúng hình theo bảng số của brief và không quyết các số đó. Gặp số chọi nhau hoặc không dựng được: **không hỏi Tuán chốt số**. Chọn cách giữ đúng đường bao trong bảng, ghi vào mô tả PR dưới mục "Câu hỏi cho Claude", rồi làm tiếp.
+
 ## Luật bắt buộc: 2 cổng duyệt
 
 1. Nhận task: đọc brief `docs/tasks/<MÃ>.md`. Viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `demo-ticket`), trạng thái "Chờ duyệt", rồi **DỪNG LẠI**. Không viết model hay code nào trước khi phiếu ghi "Đã duyệt".
@@ -49,10 +51,10 @@ Brief chỉ liệt kê một số file được sửa: chỉ sửa đúng nhữn
 - **Nguồn là script.** Mỗi model có script tạo lại được: `assets/source/<id>.py` (Blender) hoặc `assets/source/<id>.luau` (Part qua Lune). Không commit model làm tay không có script. Chạy lại script phải ra đúng model đó.
 - Hàm Blender dùng chung đặt ở `assets/source/lib/` (xuất FBX, render, ghi meta, gán UV palette).
 - **Tên model = ID** (`Contracts/Ids.luau`: snake_case có tiền tố `char_`, `wpn_`, `enemy_`, `prop_`...). Tên từng phần đúng như `Assets.luau`.
-- **Đơn vị:** 1 stud = 1 đơn vị Blender khi xuất. **Hướng:** mặt trước nhìn về -Y trong Blender (thành -Z, LookVector trong Roblox). **Gốc:** giữa đáy chân; đồ cầm tay thì gốc ở điểm cầm ghi trong brief.
+- **Đơn vị:** 1 stud = 1 đơn vị Blender khi xuất. **Hướng:** mặt trước nhìn về -Y trong Blender (thành -Z, LookVector trong Roblox). **Gốc:** theo số trong brief; brief không ghi thì để ở gốc tọa độ của bảng số, Claude đặt lại sau.
 - **Màu:** không tô. Gán vật liệu tạm theo tên chất liệu trong brief; Claude tô texture sau.
 - **Số tam giác và ngưỡng chi tiết** theo khung của nhóm. Nhóm chưa có khung: không chi tiết nhỏ hơn 0,2 stud.
-- **Điểm gắn:** mỗi điểm là một Empty tên `Att_<Tên>` đặt đúng vị trí và hướng trong brief, và được ghi vào meta.
+- **Điểm gắn:** phần của Claude. Bạn chỉ tạo Empty `Att_<Tên>` khi brief ghi sẵn vị trí, hướng và bảo làm; không tự chọn vị trí.
 - Phong cách: low-poly stylized, khối tròn trịa có vát cạnh thô; đồ nhân tạo góc cạnh. Nhìn từ camera góc thứ ba sau lưng nhân vật phải nhận ra được. Không giống nhân vật hay art của game khác.
 - Mỗi model xuất kèm `assets/export/<id>.meta.json` theo kiểu `AssetMeta` trong `Contracts/Types.luau`, đo từ mesh thật, tọa độ theo trục Roblox.
 - File nhị phân (`.rbxm`, `.rbxl`, `.fbx`, `.blend`, `.png` trong `assets/`) đi qua Git LFS (đã cấu hình). Cài Git LFS trước khi commit: `git lfs install`.
@@ -77,6 +79,8 @@ Dán output vào mô tả PR. Nhánh: `codex/<giai-doan>-<viec>`, ví dụ `code
 - Cần sửa file ngoài vùng hoặc ngoài danh sách của brief.
 - Thông số trong hợp đồng có vẻ sai: ghi đề xuất vào `docs/contract-requests.md`, không tự đổi.
 - Sửa một lỗi 2 lần vẫn chưa xong: viết phân tích nguyên nhân, hỏi trước khi thử tiếp.
+
+Không dừng hỏi Tuán về số đo, kích thước, điểm gắn hay vị trí trong Roblox. Đó là câu hỏi cho Claude: ghi vào mô tả PR và làm tiếp.
 
 ## Môi trường
 
