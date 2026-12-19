@@ -3,6 +3,8 @@
 # Claude và Codex cùng dùng một tài khoản GitHub, nên phân biệt theo tên nhánh:
 #   codex/*  : chỉ được sửa vùng của Codex
 #   claude/* : được sửa assets/ (trừ maps) và tools/; src/Shared/Data chỉ trong PR đổi hợp đồng (có sửa Contracts/Version.luau)
+#              Ngoại lệ GĐ1 đến GĐ4 (kế hoạch triển khai mục 9 điểm 6): nhánh claude/gd1-* đến claude/gd4-* được sửa
+#              src/Shared/Data (dữ liệu mẫu do Claude viết tới hết GĐ4)
 #   nhánh khác (của Tuán): chỉ cảnh báo
 set -euo pipefail
 
@@ -50,6 +52,10 @@ contract_change=false
 if echo "$CHANGED" | grep -qx "src/Shared/Contracts/Version.luau"; then
 	contract_change=true
 fi
+sample_data_branch=false
+case "$BRANCH" in
+claude/gd1-* | claude/gd2-* | claude/gd3-* | claude/gd4-*) sample_data_branch=true ;;
+esac
 
 while IFS= read -r file; do
 	[ -z "$file" ] && continue
@@ -68,7 +74,14 @@ while IFS= read -r file; do
 		if is_tuan_zone "$file"; then
 			violations+=("$file (map chỉ Tuán sửa)")
 		elif is_codex_only_zone "$file" && [ "$contract_change" != true ]; then
-			violations+=("$file (vùng Codex; chỉ được sửa trong PR đổi hợp đồng)")
+			case "$file" in
+			src/Shared/Data/*)
+				if [ "$sample_data_branch" != true ]; then
+					violations+=("$file (vùng Codex; chỉ được sửa trong PR đổi hợp đồng hoặc nhánh claude/gd1-* đến gd4-*)")
+				fi
+				;;
+			*) violations+=("$file (vùng Codex; chỉ được sửa trong PR đổi hợp đồng)") ;;
+			esac
 		fi
 		;;
 	*)

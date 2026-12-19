@@ -17,6 +17,7 @@ Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/Da
 | `quests` | Nhiệm vụ đang làm (đếm theo mục tiêu) và đã xong | D-016 |
 | `starter.claim` | Quyền nhận gói khởi đầu: người mới có một lần, chết thì bật, nhận thì tắt | D-012, D-051 |
 | `orphans` | Món đọc lại không được (id đã xóa khỏi Data, ô sai). Giữ nguyên, không tự xóa | |
+| `statuses` | Tùy chọn (GĐ1.0, không tăng bản): trạng thái xấu mang theo người khi rút về. `DataService.getStatuses`, `setStatuses`; StatusService ghi khi rút, xóa khi chết | D-021, D-033 |
 | `stats` | TẠM: số lần rút và chết, để kiểm phần lưu | G2.1 |
 
 Mỗi món lưu nguyên bản ghi của hợp đồng v3 (`uid`, `id`, `count`, băng đạn, độ bền, mác khóa). DataStore lưu JSON, nên ô đồ lưu với khóa chuỗi (`"1"`, `"5"`): `Profile.packInventory` và `Profile.unpackInventory` đổi qua lại.
