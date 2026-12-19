@@ -57,10 +57,10 @@ PR đã merge: 28 (GĐ0.1), 29 (GĐ0.2), 31 (GĐ0.3), 32 (GĐ0.4), 30 và 39 (G�
 | Chặng A trên nền mới | Đợt 1 chạy trong Studio trên nhánh thử gộp: nhặt, lấy hết, dùng, nạp đạn, rút, chết đều đúng, không dòng đỏ. Ảnh `bang-chung/GD0-dot1/01`, `02`; log trong PR 29, 31, 32. Lỗi tìm thấy và đã sửa: bộ đồ mẫu sau khi chết cho thêm con dao thứ hai (PR 32). |
 | Lưu thật | Place trận của game Dev, kho `ExtractionGame_Dev_v1`: rút, Stop, Play lại thì túi đồ đúng từng món; thoát giữa trận thì lần sau tính là chết. Ảnh `bang-chung/GD0-dot1/03`, `04`; log trong PR 32. |
 | Lớp giao dịch | `tests/Transaction.spec.luau` (lỗi giữa chừng thì trả lại nguyên trạng, kiểm số lượng trước và sau). |
-| Căn cứ → trận → căn cứ | Tuán chơi trên game Dev (hai place đã publish). Thoát giữa trận rồi vào lại: tới căn cứ, tính là chết một lần. Bấm cổng: vào server trận riêng, hồ sơ sang được mà không bị đuổi, nhận lại bộ đồ mẫu sau khi chết. Ảnh và log: `bang-chung/GD0.5-dot2/`, PR 39. Rút rồi về căn cứ, chết rồi về căn cứ: Tuán xác nhận bằng lời là chạy đúng, không có ảnh hay log. |
+| Căn cứ → trận → căn cứ | Tuán chơi trên game Dev (hai place đã publish). Thoát giữa trận rồi vào lại: tới căn cứ, tính là chết một lần. Bấm cổng: vào server trận riêng, hồ sơ sang được mà không bị đuổi, nhận lại bộ đồ mẫu sau khi chết. Ảnh và log: `bang-chung/GD0.5-dot2/`, PR 39. Rút rồi về căn cứ, chết rồi về căn cứ: Tuán xác nhận là chạy đúng; dựng lại từ log ứng dụng Roblox trên máy thử (PR 39): rút ở trận 1, về căn cứ, vào trận 2 với túi 13/20 (bộ đồ mẫu, 2 chai nước, 1 linh kiện nhặt ở trận 1, không có bộ đồ mẫu thứ hai); chết ở trận 2, về căn cứ, trận 3 chỉ còn bộ đồ mẫu. Mỗi lần chuyển place dưới 1 giây, 0 lỗi, 0 cảnh báo. |
 | Output, CI | Không dòng đỏ ở mọi lượt chạy; CI xanh ở mọi PR của GĐ0. |
 
 Chưa thử, mang sang lượt chơi thử đầu của GĐ1:
-- Rút rồi về căn cứ, vào trận lại: chụp log `[Game]` tab Server ở cả hai server, số ô đồ phải giữ nguyên (lần này chỉ có lời xác nhận).
+- Rút rồi về căn cứ, vào trận lại: chụp túi ngay trước khi rút và log `[Game]` tab Server của server trận ("hết trận: extracted", "mất K ô đồ" khi chết); lần này chỉ có log phía người chơi.
 - Đổi ngôn ngữ Roblox sang English và một ngôn ngữ khác: chữ cổng "Vào trận" và nút "Về căn cứ".
 - Vào thẳng server công khai của place trận thì bị đưa về căn cứ (khó tạo khi place trận chỉ mở qua teleport; có thể tắt Direct Access của place trận trên Creator Hub làm lớp chặn thứ hai).
