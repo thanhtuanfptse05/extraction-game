@@ -28,6 +28,8 @@ local lastFade = 0
 local aiming = false
 local aimBlend = 0
 local recoilDebt = 0 -- độ giật còn chưa hạ về (radian)
+local shakeAmount = 0 -- độ, biên độ rung (choáng, GĐ1.4)
+local shakeSpeed = 1 -- vòng mỗi giây
 local AIM_SPEED = 10 -- tốc độ chuyển sang ngắm (lần/giây)
 local COVER_TAG = "Cover"
 local MAX_COVER_SKIPS = 4
@@ -72,6 +74,12 @@ function CameraController.kick(pitchDeg: number, yawDeg: number)
 	pitch = math.clamp(pitch + math.rad(pitchDeg), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	recoilDebt += pitch - before
 	yaw += math.rad(yawDeg)
+end
+
+-- Rung camera nhỏ và chậm (choáng, GĐ1.4). 0 là tắt. Không đổi hướng ngắm thật, chỉ lệch hình.
+function CameraController.setShake(amountDeg: number, cyclesPerSecond: number)
+	shakeAmount = math.max(0, amountDeg)
+	shakeSpeed = math.max(0.1, cyclesPerSecond)
 end
 
 -- Chuột đang bị khóa giữa màn hình (đang điều khiển camera).
@@ -148,7 +156,13 @@ local function update(dt: number)
 		position = hit.Position - offset.Unit * 0.5
 	end
 
-	camera.CFrame = CFrame.new(position) * rotation
+	local shake = CFrame.identity
+	if shakeAmount > 0 then
+		local t = os.clock() * shakeSpeed * math.pi * 2
+		shake =
+			CFrame.Angles(math.rad(shakeAmount * 0.6 * math.sin(t * 1.3 + 1)), math.rad(shakeAmount * math.sin(t)), 0)
+	end
+	camera.CFrame = CFrame.new(position) * rotation * shake
 	camera.Focus = CFrame.new(focus)
 
 	-- Camera bị tường đẩy sát vào người: làm nhân vật mờ đi để không che màn hình.

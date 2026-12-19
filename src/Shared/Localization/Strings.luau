@@ -851,6 +851,41 @@ local Strings: { [string]: Entry } = {
 		vi = "(chừa khung)",
 		context = "Summary row value: experience is not in the game yet",
 	},
+	["status.bleeding"] = {
+		en = "Bleeding",
+		vi = "Chảy máu",
+		context = "Bad status name (toast top-left, icon tooltip in the bag)",
+	},
+	["status.fracture"] = {
+		en = "Fracture",
+		vi = "Gãy xương",
+		context = "Bad status name",
+	},
+	["status.heavy_wound"] = {
+		en = "Severe wound",
+		vi = "Vết thương nặng",
+		context = "Bad status name: max health is lowered until treated",
+	},
+	["status.pain"] = {
+		en = "Pain",
+		vi = "Đau",
+		context = "Bad status name: every action costs more stamina",
+	},
+	["status.stun"] = {
+		en = "Dazed",
+		vi = "Choáng",
+		context = "Bad status name: blurred screen, shaky aim for a few seconds",
+	},
+	["status.toast_needs"] = {
+		en = "{status} · needs {item}",
+		vi = "{status} · cần {item} để chữa",
+		context = "Toast top-left when a bad status starts; {item} is the item that treats it",
+	},
+	["status.toast_wears_off"] = {
+		en = "{status} · wears off in a few seconds",
+		vi = "{status} · tự hết sau vài giây",
+		context = "Toast top-left when the player is dazed",
+	},
 }
 
 return table.freeze(Strings)
