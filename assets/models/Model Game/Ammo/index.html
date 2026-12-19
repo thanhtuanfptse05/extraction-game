@@ -77,8 +77,9 @@ section img{display:block;width:85px;height:44px;object-fit:contain;margin:auto}
 const norm=t=>t.toLowerCase().replaceAll('×','x').replace(/[^a-z0-9]/g,'')
 document.querySelector('input').oninput=e=>{
  let shown=0,term=norm(e.target.value)
+ const exact=Array.from(document.querySelectorAll('section a')).find(a=>norm(a.textContent)===term)
  for(const item of document.querySelectorAll('article')){
-   item.hidden=![item.id,...Array.from(item.querySelectorAll('h2,section a'),a=>a.textContent)].some(v=>norm(v).includes(term))
+   item.hidden=exact ? !item.contains(exact) : ![item.id,...Array.from(item.querySelectorAll('h2,section a'),a=>a.textContent)].some(v=>norm(v).includes(term))
    if(!item.hidden)shown++
  }
  document.querySelector('p').hidden=shown>0
