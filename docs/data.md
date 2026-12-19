@@ -1,6 +1,29 @@
 # Lưu dữ liệu người chơi
 
-Phiếu G2.1. Code: `src/Server/Services/DataService.luau`, logic thuần `src/Shared/Util/Profile.luau`, số tạm `src/Shared/Config/Data.luau`, test `tests/Profile.spec.luau`.
+Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/DataService.luau`, logic thuần `src/Shared/Util/Profile.luau`, số tạm `src/Shared/Config/Data.luau`, test `tests/Profile.spec.luau`.
+
+## Hồ sơ bản 2
+
+| Trường | Nghĩa | Nguồn |
+|---|---|---|
+| `version` | Số phiên bản hồ sơ (hiện là 2) | |
+| `inRaid` | Đang trong trận. Còn bật lúc vào game nghĩa là lần trước thoát giữa trận hay server sập: tính là chết | D-010, D-035, D-063 |
+| `body` | Đồ trên người: ô trang bị, ô balo, ô an toàn, ô dùng nhanh. `nil` khi chưa từng có đồ | D-010, D-012 |
+| `money` | Tiền: một con số trong tài khoản | D-015 |
+| `chests` | Rương kho theo uid của rương: loại rương và các ô | D-012, D-018 |
+| `room` | Phòng riêng: bậc nâng cấp và các thứ đặt trên lưới (rương, bàn, giường...) | D-018 |
+| `mailbox` | Hòm nhận đồ: nơi game gửi đồ cho người chơi | D-018, D-064 |
+| `progress` | Kinh nghiệm, cấp, điểm kỹ năng, điểm đã cộng theo nút của cây | D-017 |
+| `quests` | Nhiệm vụ đang làm (đếm theo mục tiêu) và đã xong | D-016 |
+| `starter.claim` | Quyền nhận gói khởi đầu: người mới có một lần, chết thì bật, nhận thì tắt | D-012, D-051 |
+| `orphans` | Món đọc lại không được (id đã xóa khỏi Data, ô sai). Giữ nguyên, không tự xóa | |
+| `stats` | TẠM: số lần rút và chết, để kiểm phần lưu | G2.1 |
+
+Mỗi món lưu nguyên bản ghi của hợp đồng v3 (`uid`, `id`, `count`, băng đạn, độ bền, mác khóa). DataStore lưu JSON, nên ô đồ lưu với khóa chuỗi (`"1"`, `"5"`): `Profile.packInventory` và `Profile.unpackInventory` đổi qua lại.
+
+Hồ sơ bản 1 được nâng lên bản 2 khi tải (`STEPS[1]`): giữ số đếm, thêm các trường mới; người chơi vào lại như người mới, còn một lần nhận gói khởi đầu.
+
+Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `quests`) mới là chỗ trống; Service của giai đoạn đó điền vào.
 
 ## Cách lưu
 
@@ -24,8 +47,31 @@ Phiếu G2.1. Code: `src/Server/Services/DataService.luau`, logic thuần `src/S
 
 1. **Không bao giờ chơi với hồ sơ trống khi tải lỗi.** Tải quá `loadTimeout` giây, hồ sơ hỏng, hồ sơ do server bản mới hơn lưu: đuổi người chơi (`data.load_failed`), không sửa gì trong kho.
 2. Chỉ sửa dữ liệu qua `DataService.get(player)`, và chỉ khi hàm này trả về bảng (hồ sơ đang mở).
-3. Đồ mang vào trận phải được ghi vào hồ sơ trước khi trận bắt đầu, và cờ `inRaid` bật cùng lúc (làm khi có kho đồ).
-4. Thoát giữa trận tính là chết (D-010): cờ `inRaid` còn bật lúc vào game thì `Profile.resolveQuitInRaid` xử lý như chết.
+3. Đồ và tiền chỉ đổi qua lớp giao dịch (`docs/transactions.md`). Mỗi giao dịch xong, InventoryService ghi đồ trên người vào hồ sơ (`DataService.saveBody`). Thay đổi không qua giao dịch (đạn trong băng giảm khi bắn, sau này độ bền giáp) phải gọi `DataService.saveBody` ít nhất khi hết trận, nếu không hồ sơ giữ số cũ và người chơi được thêm đồ khi thoát game.
+4. Đồ mang vào trận được ghi vào hồ sơ trước khi cờ `inRaid` bật (`InventoryService.prepareRaid` rồi mới `DataService.raidStarted`), không có lệnh chờ ở giữa.
+5. Thoát giữa trận hay server sập giữa trận tính là chết (D-010, D-035, D-063): cờ `inRaid` còn bật lúc vào game thì `Profile.resolveQuitInRaid` áp luật chết lên đồ trên người (giữ cận chiến và ô an toàn) và bật quyền nhận gói khởi đầu.
+6. Món đọc lại không được thì vào `orphans`, không bao giờ tự xóa. Xóa hay đổi id một món trong Data là đổi hợp đồng: cần bước nâng cấp hồ sơ.
+
+## Chuyển place (GĐ0.5)
+
+- `DataService.beginTravel(player)`: gọi ngay trước `TeleportAsync`. Lưu hồ sơ ngay; từ đây lớp giao dịch từ chối mọi thay đổi đồ của người chơi đó, và khi server đích mở hồ sơ thì server này không đuổi người chơi. Trả về `false` (hồ sơ không mở) thì không teleport.
+- `DataService.cancelTravel(player)`: teleport lỗi. Bỏ dấu đang chuyển; nếu server đích đã kịp mở hồ sơ thì đuổi người chơi để họ vào lại, vì server này không còn hồ sơ.
+- Đồ đi theo người chơi qua hồ sơ (`body`), không qua TeleportData.
+
+## Dung lượng
+
+Đo bằng JSON như DataStore lưu (ngày 19/12/2026, hồ sơ bản 2):
+
+| Phần | Byte |
+|---|---|
+| Hồ sơ mới | khoảng 260 |
+| Một món (kể cả khóa ô) | khoảng 80, súng có băng đạn khoảng 115 |
+| Đồ trên người: 3 món trang bị, 40 ô, 2 ô an toàn | khoảng 3,9 KB |
+| Một rương 60 ô đầy | khoảng 5,1 KB |
+| Hồ sơ có 20 rương 60 ô | khoảng 105 KB |
+| Hồ sơ có 100 rương 60 ô | khoảng 510 KB |
+
+Giới hạn của Roblox: 4 MB mỗi khóa; cả game có 100 MB cộng 1 MB cho mỗi người chơi từng vào (áp dụng từ đầu 2026), nên trung bình mỗi người nên dưới 1 MB. Kết luận: GĐ0 chưa cần trần. Số rương bị diện tích lưới phòng giới hạn (D-012, D-018); khi GĐ2.2 có số ô của phòng thì tính lại trần trên và báo Tuán nếu vượt 1 MB. Có test giữ hồ sơ 20 rương 60 ô dưới 1 MB.
 
 ## Đổi cấu trúc hồ sơ
 
@@ -39,7 +85,7 @@ Trường mới chỉ thêm (không đổi tên, không đổi kiểu) thì `Rec
 ## Thử trong Studio
 
 - Thử nhanh: đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server, dữ liệu không ra kho thật.
-- Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Bỏ `StudioTestNoSave`, Play, Stop, Play lại.
+- Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Bỏ `StudioTestNoSave`, Play, Stop, Play lại. Output in số món trên người và tiền khi tải hồ sơ.
 
 ## Trường tạm
 

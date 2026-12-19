@@ -1,6 +1,7 @@
 --!strict
--- Hồ sơ người chơi: cấu trúc, số phiên bản, nâng cấp, cờ "đang trong trận" (phiếu G2.1).
--- Logic thuần, không đụng engine, test bằng tests/Profile.spec.luau.
+-- Hồ sơ người chơi: cấu trúc, số phiên bản, nâng cấp, cờ "đang trong trận" (phiếu G2.1),
+-- bản 2 có đồ trên người, rương kho, phòng, tiền, nhiệm vụ, kinh nghiệm (phiếu GĐ0.4).
+-- Logic thuần, không đụng engine, test bằng tests/Profile.spec.luau. Cách dùng: docs/data.md.
 --
 -- Đổi cấu trúc hồ sơ:
 --   1. Tăng Profile.VERSION.
@@ -8,14 +9,68 @@
 --   3. Sửa template() cho đúng bản mới, thêm test cho bước nâng cấp.
 -- Không bao giờ xóa bước cũ: hồ sơ của người lâu không chơi vẫn phải lên được bản mới.
 
+local Types = require("../Contracts/Types")
+local Inventory = require("./Inventory")
+local Raid = require("./Raid")
+
+type Stack = Types.Stack
+
 local Profile = {}
 
-Profile.VERSION = 1
+Profile.VERSION = 2
 
 export type Stats = {
 	extracted: number, -- TẠM (phiếu G2.1): số trận đã rút, để kiểm phần lưu
 	died: number, -- TẠM: số lần chết, tính cả thoát giữa trận
 }
+
+-- Túi đồ dạng lưu được. DataStore lưu JSON: bảng thưa khóa số (ô 1, ô 5) không giữ đúng được,
+-- nên mọi ô đổi khóa sang chuỗi ("1", "5"). Mỗi món giữ nguyên bản ghi (uid, id, số lượng, độ bền...).
+export type PackedInventory = {
+	equipment: { [string]: Stack },
+	cells: { [string]: Stack },
+	safe: { [string]: Stack },
+	quick: { [string]: string },
+}
+
+-- Một rương kho trong phòng riêng (D-012, D-018). `kind`: id loại rương (dữ liệu ở GĐ2).
+export type Chest = {
+	kind: string,
+	cells: { [string]: Stack },
+}
+
+-- Một thứ đặt trên lưới phòng: rương, bàn, giường... (D-018). Vị trí theo ô lưới, xoay theo 90 độ.
+export type RoomObject = {
+	uid: string,
+	kind: string,
+	x: number,
+	y: number,
+	turn: number,
+}
+
+export type Room = {
+	level: number, -- bậc nâng cấp phòng (D-018); số ô của từng bậc là việc của GĐ2.2
+	objects: { RoomObject },
+}
+
+-- Kinh nghiệm và cấp độ (D-017). Nội dung cây kỹ năng để sau; `skills` là điểm đã cộng theo nút.
+export type Progress = {
+	xp: number,
+	level: number,
+	skillPoints: number,
+	skills: { [string]: number },
+}
+
+-- Nhiệm vụ (D-016): đang làm (đếm theo từng mục tiêu) và đã xong.
+export type QuestState = { counts: { [string]: number } }
+export type Quests = {
+	active: { [string]: QuestState },
+	done: { [string]: boolean },
+}
+
+-- Quyền nhận gói khởi đầu (D-012, D-051): người mới có sẵn một lần; mỗi lần chết thì bật,
+-- nhận rồi thì tắt, chết nhiều lần không cộng dồn.
+export type Starter = { claim: boolean }
 
 export type Data = {
 	version: number,
@@ -23,6 +78,18 @@ export type Data = {
 	-- Còn bật lúc vào game nghĩa là lần trước đã thoát giữa trận.
 	inRaid: boolean,
 	stats: Stats,
+	-- Bản 2 (GĐ0.4)
+	body: PackedInventory?, -- đồ trên người, gồm ô an toàn (D-012). nil: chưa từng có đồ
+	money: number, -- một loại tiền, là một con số trong tài khoản (D-015)
+	chests: { [string]: Chest }, -- rương kho theo uid của rương
+	room: Room,
+	mailbox: { Stack }, -- hòm nhận đồ: nơi game gửi đồ cho người chơi (D-018, D-064)
+	progress: Progress,
+	quests: Quests,
+	starter: Starter,
+	-- Món đọc lại không được (id không còn trong Data, ô sai). Giữ nguyên để sửa bằng bước nâng cấp,
+	-- không bao giờ tự xóa.
+	orphans: { Stack },
 }
 
 export type StoreConfig = {
@@ -32,13 +99,28 @@ export type StoreConfig = {
 	keyPrefix: string,
 }
 
+-- Phần thêm ở bản 2. Dùng cho hồ sơ mới và cho bước nâng cấp từ bản 1.
+local function addV2(data: { [string]: any })
+	data.body = nil
+	data.money = 0
+	data.chests = {}
+	data.room = { level = 1, objects = {} }
+	data.mailbox = {}
+	data.progress = { xp = 0, level = 1, skillPoints = 0, skills = {} }
+	data.quests = { active = {}, done = {} }
+	data.starter = { claim = true }
+	data.orphans = {}
+end
+
 -- Hồ sơ mới của người chơi lần đầu vào game.
 function Profile.template(): Data
-	return {
+	local data: { [string]: any } = {
 		version = Profile.VERSION,
 		inRaid = false,
 		stats = { extracted = 0, died = 0 },
 	}
+	addV2(data)
+	return data :: any
 end
 
 -- Kho chính chỉ dùng khi đang chạy đúng game chính. Mọi chỗ khác (Studio, game Dev,
@@ -53,8 +135,12 @@ function Profile.key(config: StoreConfig, userId: number): string
 	return `{config.keyPrefix}{userId}`
 end
 
--- STEPS[n] nâng hồ sơ bản n lên bản n + 1. Chưa có bước nào vì mới có bản 1.
-local STEPS: { [number]: (data: { [string]: any }) -> () } = {}
+-- STEPS[n] nâng hồ sơ bản n lên bản n + 1.
+local STEPS: { [number]: (data: { [string]: any }) -> () } = {
+	-- Bản 1 (G2.1) chỉ có cờ đang trong trận và số đếm. Bản 2 thêm đồ, tiền, phòng, tiến trình.
+	-- Hồ sơ bản 1 chưa từng lưu đồ: người chơi vào lại như người mới, còn một lần nhận gói khởi đầu.
+	[1] = addV2,
+}
 
 -- Đưa hồ sơ vừa tải về đúng bản hiện tại.
 -- Trả về (true, đã đổi gì không) hoặc (false, lý do). Hồ sơ lỗi thì KHÔNG được chơi tiếp:
@@ -92,15 +178,107 @@ function Profile.migrate(
 	return true, changed
 end
 
--- Gọi một lần sau khi tải hồ sơ. Trả về true nếu lần trước người chơi thoát giữa trận:
--- tính là chết (D-010) và tắt cờ. Khi có kho đồ, đồ mang vào trận đó mất theo luật chết.
-function Profile.resolveQuitInRaid(data: Data): boolean
-	if not data.inRaid then
-		return false
+local function packSlots<T>(list: { [number]: T }): { [string]: T }
+	local out: { [string]: T } = {}
+	for index, value in list do
+		out[tostring(index)] = value
 	end
-	data.inRaid = false
-	data.stats.died += 1
-	return true
+	return out
+end
+
+-- Túi đồ trong bộ nhớ -> dạng lưu vào hồ sơ. Bản sao: sửa túi đồ sau đó không đụng tới hồ sơ.
+function Profile.packInventory(inv: Types.Inventory): PackedInventory
+	local copy = Inventory.clone(inv)
+	local equipment: { [string]: Stack } = {}
+	for slot, stack in copy.equipment do
+		equipment[slot] = stack
+	end
+	return {
+		equipment = equipment,
+		cells = packSlots(copy.cells),
+		safe = packSlots(copy.safe),
+		quick = packSlots(copy.quick),
+	}
+end
+
+local function slotIndex(key: any): number?
+	local index = tonumber(key)
+	if index and index >= 1 and index == math.floor(index) then
+		return index
+	end
+	return nil
+end
+
+-- Dạng lưu -> túi đồ. Món đọc lại không được (id lạ, ô sai, ô bị trùng) không vào túi đồ mà trả về
+-- trong danh sách thứ hai, để server cất vào `orphans` thay vì làm mất.
+function Profile.unpackInventory(
+	packed: PackedInventory?,
+	defs: { [string]: Types.ItemDef }
+): (Types.Inventory, { Stack })
+	local inv = Inventory.new()
+	local orphans: { Stack } = {}
+	if packed == nil then
+		return inv, orphans
+	end
+	-- Dữ liệu đọc từ kho: không tin kiểu, kiểm từng món.
+	local raw: any = packed
+	local equipment: { [any]: any } = raw.equipment or {}
+	local cells: { [any]: any } = raw.cells or {}
+	local safe: { [any]: any } = raw.safe or {}
+	local quick: { [any]: any } = raw.quick or {}
+	local function usable(stack: any): boolean
+		return type(stack) == "table" and type(stack.id) == "string" and defs[stack.id] ~= nil
+	end
+	for slot, stack in equipment do
+		if usable(stack) and table.find(Inventory.EQUIP_SLOTS, slot) then
+			inv.equipment[slot :: any] = Inventory.copyStack(stack)
+		elseif type(stack) == "table" then
+			table.insert(orphans, stack)
+		end
+	end
+	for key, stack in cells do
+		local index = slotIndex(key)
+		if usable(stack) and index and inv.cells[index] == nil then
+			inv.cells[index] = Inventory.copyStack(stack)
+		elseif type(stack) == "table" then
+			table.insert(orphans, stack)
+		end
+	end
+	for key, stack in safe do
+		local index = slotIndex(key)
+		if usable(stack) and index and inv.safe[index] == nil then
+			inv.safe[index] = Inventory.copyStack(stack)
+		elseif type(stack) == "table" then
+			table.insert(orphans, stack)
+		end
+	end
+	for key, id in quick do
+		local index = slotIndex(key)
+		if index and type(id) == "string" and defs[id] then
+			inv.quick[index] = id
+		end
+	end
+	return inv, orphans
+end
+
+-- Gọi một lần sau khi tải hồ sơ. Trả về true nếu lần trước người chơi thoát giữa trận (hay server
+-- sập giữa trận): tính là chết (D-010, D-035, D-063). Đồ trên người mất theo luật chết (giữ cận chiến
+-- và ô an toàn), quyền nhận gói khởi đầu bật lại. Trả thêm số món đã mất.
+function Profile.resolveQuitInRaid(data: Data, defs: { [string]: Types.ItemDef }): (boolean, number)
+	if not data.inRaid then
+		return false, 0
+	end
+	local lost = 0
+	if data.body then
+		local inv, orphans = Profile.unpackInventory(data.body, defs)
+		lost = Raid.loseOnDeath(inv)
+		data.body = Profile.packInventory(inv)
+		for _, stack in orphans do
+			table.insert(data.orphans, stack)
+		end
+	end
+	Profile.raidEnded(data, "dead")
+	return true, lost
 end
 
 function Profile.raidStarted(data: Data)
@@ -116,7 +294,17 @@ function Profile.raidEnded(data: Data, outcome: "extracted" | "dead")
 		data.stats.extracted += 1
 	else
 		data.stats.died += 1
+		data.starter.claim = true -- D-012: mỗi lần chết thì quyền nhận bật lại
 	end
+end
+
+-- Dùng quyền nhận gói khởi đầu: true nếu đang bật (và tắt nó đi).
+function Profile.takeStarterClaim(data: Data): boolean
+	if not data.starter.claim then
+		return false
+	end
+	data.starter.claim = false
+	return true
 end
 
 return Profile
