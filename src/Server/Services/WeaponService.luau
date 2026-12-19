@@ -140,10 +140,29 @@ local function fireModeOf(stack: Types.Stack, gun: Types.GunDef): Types.FireMode
 	return gun.fireModes[1] or fallback
 end
 
-local function sendState(player: Player)
+-- Món đạn mà lần thay tới sẽ nạp (CombatMath.nextLoad): ô vũ khí hiện cấp này và số viên của nó.
+local function nextLoadOf(inv: Types.Inventory, stack: Types.Stack, gun: Types.GunDef): string?
+	local loaded = loadedAmmo(stack, gun)
+	return CombatMath.nextLoad(
+		stack.mag or 0,
+		loaded,
+		pickOf(stack, gun),
+		Inventory.pickAmmo(inv, Items.byId, gun.ammoType, loaded),
+		function(id: string): number
+			return Inventory.countOf(inv, id)
+		end
+	)
+end
+
+-- Đạn cũ trả khỏi băng ở lần thay đạn vừa xong (đổi cấp đạn): `dropped` viên không vừa balo đã vào rương đồ rơi.
+export type Unloaded = { ammo: string, count: number, dropped: number }
+
+-- `unloaded` chỉ gửi một lần, ngay sau lần thay đạn có trả đạn cũ (máy người chơi hiện báo ngắn).
+local function sendState(player: Player, unloaded: Unloaded?)
 	local state = stateOf(player)
 	local stack, gun = held(player)
 	local inv = InventoryService.get(player)
+	local upcoming = if stack and gun and inv then nextLoadOf(inv, stack, gun) else nil
 	local character = player.Character
 	if character then
 		-- Món đang cầm (Contracts/Attributes): luồng trạng thái và đồ trên người đọc.
@@ -155,12 +174,13 @@ local function sendState(player: Player)
 		item = if stack then stack.id else nil,
 		mag = if stack and gun then stack.mag or 0 else nil,
 		magazine = if gun then gun.magazine else nil,
-		reserve = if gun and inv then Inventory.ammoCount(inv, Items.byId, gun.ammoType) else nil,
+		reserve = if gun and inv then (if upcoming then Inventory.countOf(inv, upcoming) else 0) else nil,
 		reloadLeft = if state.reloadEnds then math.max(0, state.reloadEnds - os.clock()) else nil,
-		ammo = if stack and gun then pickOf(stack, gun) else nil,
+		ammo = if stack and gun then upcoming or pickOf(stack, gun) else nil,
 		magAmmo = if stack and gun then loadedAmmo(stack, gun) else nil,
 		fireMode = if stack and gun then fireModeOf(stack, gun) else nil,
 		drawLeft = if state.drawEnds then math.max(0, state.drawEnds - os.clock()) else nil,
+		unloaded = unloaded,
 	})
 end
 
@@ -385,8 +405,9 @@ local function load(
 	stack: Types.Stack,
 	gun: Types.GunDef,
 	plan: CombatMath.ReloadPlan
-): boolean
+): (boolean, Unloaded?)
 	local old = loadedAmmo(stack, gun)
+	local dropped = 0
 	-- Rương đồ rơi của GĐ1.1 cho đạn cũ không vừa balo (Tuán chọn 19/12). nil (người chơi không còn sống):
 	-- giao dịch hủy nếu có đạn thừa, băng giữ nguyên, không viên nào mất.
 	local drop = if plan.unload > 0 then ContainerService.newDrop(player) else nil
@@ -405,6 +426,7 @@ local function load(
 			tx:create(old, plan.unload, "trả từ băng khi đổi cấp đạn")
 			local added = Inventory.add(inv, Items.byId, InventoryService.baseCells, old, plan.unload)
 			local left = plan.unload - added
+			dropped = math.max(0, left)
 			if left > 0 then
 				local def = Items.byId[old]
 				if drop == nil or def == nil then
@@ -424,7 +446,10 @@ local function load(
 	if drop then
 		drop.open()
 	end
-	return loaded
+	if loaded and old and plan.unload > 0 then
+		return true, { ammo = old, count = plan.unload, dropped = dropped }
+	end
+	return loaded, nil
 end
 
 local function onReload(player: Player)
@@ -463,9 +488,16 @@ local function onReload(player: Player)
 		then
 			-- Băng chỉ chứa một món đạn (D-020). Kế hoạch tính lại lúc nạp: trong lúc thay, balo có thể đã đổi.
 			local plan = planFor(currentInv, currentStack, currentGun)
-			if plan and load(player, currentInv, currentStack, currentGun, plan) then
-				InventoryService.changed(player)
+			local unloaded: Unloaded? = nil
+			if plan then
+				local loaded, info = load(player, currentInv, currentStack, currentGun, plan)
+				if loaded then
+					unloaded = info
+					InventoryService.changed(player)
+				end
 			end
+			sendState(player, unloaded)
+			return
 		end
 		sendState(player)
 	end)
@@ -483,7 +515,8 @@ local function onSwitchAmmo(player: Player, tier: any)
 		return
 	end
 	local options = CombatMath.ammoOptions(inv.cells, Items.byId, gun.ammoType, loadedAmmo(stack, gun), stack.mag)
-	local current = pickOf(stack, gun)
+	-- Cấp hiện tại là cấp ô vũ khí đang hiện (lần thay tới sẽ nạp), để mỗi lần nhấn đi đúng một bước trên bảng.
+	local current = nextLoadOf(inv, stack, gun) or pickOf(stack, gun)
 	local pick = if tier ~= nil then CombatMath.pickTier(options, tier) else CombatMath.nextAmmo(options, current)
 	if pick == nil or pick == current then
 		return

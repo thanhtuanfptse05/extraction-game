@@ -204,6 +204,28 @@ export type ReloadPlan = {
 	load: number,
 }
 
+-- Món đạn mà lần thay tới sẽ nạp (cùng tham số như reloadPlan): món đã chọn nếu balo còn, không thì món đang
+-- trong băng nếu balo còn, không thì `fallback`. nil khi balo hết đạn cùng loại. Ô vũ khí ghi số viên còn lại
+-- theo món này (bản vẽ GĐ1.6-4a khung 5).
+function CombatMath.nextLoad(
+	mag: number,
+	magAmmo: string?,
+	pick: string?,
+	fallback: string?,
+	countOf: (string) -> number
+): string?
+	local loaded = if mag > 0 then magAmmo else nil
+	if pick and countOf(pick) > 0 then
+		return pick
+	elseif loaded and countOf(loaded) > 0 then
+		return loaded
+	elseif fallback and countOf(fallback) > 0 then
+		-- Chưa chọn cấp, hoặc cấp đã chọn và cấp trong băng đều hết: nạp món đạn cùng loại còn trong balo.
+		return fallback
+	end
+	return nil
+end
+
 function CombatMath.reloadPlan(
 	magazine: number,
 	mag: number,
@@ -213,15 +235,7 @@ function CombatMath.reloadPlan(
 	countOf: (string) -> number
 ): ReloadPlan?
 	local loaded = if mag > 0 then magAmmo else nil
-	local target: string? = nil
-	if pick and countOf(pick) > 0 then
-		target = pick
-	elseif loaded and countOf(loaded) > 0 then
-		target = loaded
-	elseif fallback and countOf(fallback) > 0 then
-		-- Chưa chọn cấp, hoặc cấp đã chọn và cấp trong băng đều hết: nạp món đạn cùng loại còn trong balo.
-		target = fallback
-	end
+	local target = CombatMath.nextLoad(mag, magAmmo, pick, fallback, countOf)
 	if target == nil then
 		return nil
 	end
