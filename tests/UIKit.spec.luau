@@ -74,9 +74,15 @@ return function(t)
 		local disabled = string.upper(rule(source, "%.dis"))
 		t.ok(string.find(disabled, Tokens.buttonDisabled.top, 1, true), "nút bị khóa")
 		t.ok(string.find(disabled, Tokens.buttonDisabled.text, 1, true), "chữ nút bị khóa")
-		for name, var in { health = "hp", stamina = "st", hunger = "hu", thirst = "th" } do
-			local color = string.match(source, "%-%-" .. var .. ":(#%x+)")
-			t.eq((Tokens.bar :: any)[name], upper(color :: string), `thanh {name}`)
+		local bars = {
+			{ Tokens.bar.health, "hp" },
+			{ Tokens.bar.stamina, "st" },
+			{ Tokens.bar.hunger, "hu" },
+			{ Tokens.bar.thirst, "th" },
+		}
+		for _, pair in bars do
+			local color = string.match(source, "%-%-" .. pair[2] .. ":(#%x+)")
+			t.eq(pair[1], upper(color :: string), `thanh {pair[2]}`)
 		end
 	end)
 
