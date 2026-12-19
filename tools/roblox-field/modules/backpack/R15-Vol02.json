@@ -8,8 +8,8 @@
   "items": [
     {
       "folder": "10_Gecko_10L",
-      "triangles": 3014,
-      "vertices": 1631,
+      "triangles": 2568,
+      "vertices": 1408,
       "meshSizeStud": [
         2.303955,
         1.931816,
@@ -29,8 +29,8 @@
     },
     {
       "folder": "11_Jackal_15L",
-      "triangles": 3818,
-      "vertices": 2029,
+      "triangles": 3320,
+      "vertices": 1780,
       "meshSizeStud": [
         2.303956,
         1.931816,
@@ -50,8 +50,8 @@
     },
     {
       "folder": "12_Hornet_18L",
-      "triangles": 3972,
-      "vertices": 2096,
+      "triangles": 3766,
+      "vertices": 1993,
       "meshSizeStud": [
         2.303958,
         1.949282,
@@ -71,8 +71,8 @@
     },
     {
       "folder": "13_Lynx_22L",
-      "triangles": 3198,
-      "vertices": 1773,
+      "triangles": 2916,
+      "vertices": 1632,
       "meshSizeStud": [
         2.303958,
         1.952249,
@@ -92,8 +92,8 @@
     },
     {
       "folder": "14_Spectre_25L",
-      "triangles": 3970,
-      "vertices": 2093,
+      "triangles": 3586,
+      "vertices": 1901,
       "meshSizeStud": [
         2.303958,
         2.3892,
@@ -113,8 +113,8 @@
     },
     {
       "folder": "15_Coyote_30L",
-      "triangles": 3096,
-      "vertices": 1642,
+      "triangles": 2524,
+      "vertices": 1356,
       "meshSizeStud": [
         2.30396,
         2.092235,
@@ -134,8 +134,8 @@
     },
     {
       "folder": "16_Viper_32L",
-      "triangles": 3764,
-      "vertices": 1994,
+      "triangles": 3374,
+      "vertices": 1799,
       "meshSizeStud": [
         2.30396,
         2.078757,
@@ -155,8 +155,8 @@
     },
     {
       "folder": "17_Chameleon_38L",
-      "triangles": 3974,
-      "vertices": 2107,
+      "triangles": 3240,
+      "vertices": 1740,
       "meshSizeStud": [
         2.303959,
         2.03,
@@ -176,8 +176,8 @@
     },
     {
       "folder": "18_Ibex_42L",
-      "triangles": 3980,
-      "vertices": 2156,
+      "triangles": 3402,
+      "vertices": 1867,
       "meshSizeStud": [
         2.431651,
         2.274,
@@ -197,8 +197,8 @@
     },
     {
       "folder": "19_Wolverine_45L",
-      "triangles": 3714,
-      "vertices": 1987,
+      "triangles": 3488,
+      "vertices": 1874,
       "meshSizeStud": [
         2.303961,
         2.187592,
@@ -218,8 +218,8 @@
     },
     {
       "folder": "20_Rhino_55L",
-      "triangles": 3534,
-      "vertices": 1929,
+      "triangles": 3024,
+      "vertices": 1674,
       "meshSizeStud": [
         2.303961,
         2.256972,
@@ -239,8 +239,8 @@
     },
     {
       "folder": "21_Condor_60L",
-      "triangles": 3998,
-      "vertices": 2171,
+      "triangles": 3708,
+      "vertices": 2026,
       "meshSizeStud": [
         2.431651,
         2.384,
@@ -260,8 +260,8 @@
     },
     {
       "folder": "22_Atlas_70L",
-      "triangles": 3702,
-      "vertices": 1971,
+      "triangles": 3474,
+      "vertices": 1857,
       "meshSizeStud": [
         2.431651,
         2.596558,
@@ -281,8 +281,8 @@
     },
     {
       "folder": "23_Titan_85L",
-      "triangles": 3998,
-      "vertices": 2141,
+      "triangles": 3932,
+      "vertices": 2108,
       "meshSizeStud": [
         2.431651,
         2.414,
@@ -302,8 +302,8 @@
     },
     {
       "folder": "24_Leviathan_95L",
-      "triangles": 3974,
-      "vertices": 2155,
+      "triangles": 3732,
+      "vertices": 2034,
       "meshSizeStud": [
         2.431651,
         2.476697,
