@@ -3,6 +3,7 @@
 
 return table.freeze({
 	baseCells = 6, -- không balo
+	safeCells = 2, -- ô an toàn mặc định 2 ô (D-012, số của thiết kế, không phải số tạm)
 	quickSlots = 4, -- phím 4 đến 7
 	openTime = 1.5, -- giây chờ khi mở vật chứa
 	interactRange = 7, -- stud, phải đứng gần thế này mới lục, nhặt
@@ -10,4 +11,5 @@ return table.freeze({
 	stillTolerance = 1.5, -- stud, nhúc nhích quá thì hủy mở
 	useWalkMul = 0.5, -- đi chậm lại khi đang dùng đồ
 	dropDistance = 3, -- vứt đồ ra trước mặt
+	historySize = 200, -- số giao dịch gần nhất giữ trong bộ nhớ cho mỗi người chơi (GĐ0.3)
 })

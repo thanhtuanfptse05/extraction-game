@@ -3,10 +3,14 @@
 -- Server giữ bản gốc và chỉ sửa túi đồ qua các hàm ở đây. Mọi hàm giữ đúng tổng số đồ:
 -- đồ chỉ chuyển chỗ, không tự mất, không tự sinh (lỗi P0 nếu sai).
 --
--- Luật (D-009 và kế hoạch A6):
---   * Mỗi món một ô; đồ xếp chồng tới `stack` của nó (đạn 60).
+-- Luật (D-009, D-012, D-020 và kế hoạch A6):
+--   * Mỗi món một ô; đồ xếp chồng tới `stack` của nó (đạn 120). Chỉ gộp chồng khi cùng id và cùng
+--     mác khóa (hợp đồng v3).
 --   * Số ô = ô gốc + ô của balo đang đeo. Trọng lượng không chặn nhặt (quá tải chỉ làm chậm).
---   * Trang bị: 1 ô balo, 2 ô súng, 1 ô dao.
+--   * Trang bị: balo, 2 ô súng, cận chiến, giáp thân, 1 ô đội đầu.
+--   * Ô an toàn (D-012): ngăn riêng dưới balo, không chứa món trang bị (vũ khí, giáp, balo, mũ, đèn).
+--   * Mỗi món là một bản ghi có uid (hợp đồng v3). Chuyển chỗ giữ uid; tạo mới hay tách chồng lấy uid
+--     mới từ `Inventory.newUid` (server đặt nguồn uid lúc khởi động, test dùng bộ đếm).
 
 local Types = require("../Contracts/Types")
 
@@ -17,15 +21,87 @@ type Defs = { [string]: ItemDef }
 
 local Inventory = {}
 
-Inventory.EQUIP_SLOTS = table.freeze({ "backpack", "gun1", "gun2", "melee" })
+Inventory.EQUIP_SLOTS = table.freeze({ "backpack", "gun1", "gun2", "melee", "armor", "head" })
+
+-- Ô trang bị của từng nhóm đồ. Nhóm không có trong bảng thì không trang bị được.
+local SLOTS_BY_KIND: { [string]: { string } } = {
+	backpack = { "backpack" },
+	gun = { "gun1", "gun2" },
+	melee = { "melee" },
+	armor = { "armor" },
+	helmet = { "head" },
+	headgear = { "head" },
+}
+
+-- Nhóm đồ không được nằm trong ô an toàn (D-012, D-020, D-037): món trang bị và đèn.
+local NOT_IN_SAFE: { [string]: boolean } = {
+	gun = true,
+	melee = true,
+	backpack = true,
+	armor = true,
+	helmet = true,
+	headgear = true,
+	light = true,
+}
+
+local uidCounter = 0
+local uidSource: () -> string = function(): string
+	uidCounter += 1
+	return `test{uidCounter}`
+end
+
+-- Server gọi một lần lúc khởi động với nguồn uid không trùng giữa các server (ví dụ GUID).
+function Inventory.setUidSource(source: () -> string)
+	uidSource = source
+end
+
+function Inventory.newUid(): string
+	return uidSource()
+end
 
 function Inventory.new(): Inventory
-	return { equipment = {}, cells = {}, quick = {} }
+	return { equipment = {}, cells = {}, safe = {}, quick = {} }
 end
 
-local function copyStack(stack: Stack): Stack
-	return { id = stack.id, count = stack.count, mag = stack.mag }
+function Inventory.slotsFor(kind: string): { string }
+	return SLOTS_BY_KIND[kind] or {}
 end
+
+function Inventory.safeAllows(def: ItemDef): boolean
+	return not NOT_IN_SAFE[def.kind]
+end
+
+-- Hai món có gộp chung một chồng được không (chưa xét giới hạn chồng).
+function Inventory.canMerge(a: Stack, b: Stack): boolean
+	return a.id == b.id and a.lock == b.lock and a.quest == b.quest
+end
+
+-- Bản ghi mới, uid mới. Món có độ bền thì độ bền đầy.
+function Inventory.newStack(def: ItemDef, count: number, mag: number?): Stack
+	return {
+		uid = Inventory.newUid(),
+		id = def.id,
+		count = count,
+		mag = mag,
+		durability = def.durability,
+		maxDurability = def.durability,
+	}
+end
+
+function Inventory.copyStack(stack: Stack): Stack
+	return {
+		uid = stack.uid,
+		id = stack.id,
+		count = stack.count,
+		mag = stack.mag,
+		magAmmo = stack.magAmmo,
+		durability = stack.durability,
+		maxDurability = stack.maxDurability,
+		lock = stack.lock,
+		quest = stack.quest,
+	}
+end
+local copyStack = Inventory.copyStack
 
 -- Bản sao sâu, để gửi cho client hoặc thử trước khi sửa.
 function Inventory.clone(inv: Inventory): Inventory
@@ -35,6 +111,9 @@ function Inventory.clone(inv: Inventory): Inventory
 	end
 	for index, stack in inv.cells do
 		result.cells[index] = copyStack(stack)
+	end
+	for index, stack in inv.safe do
+		result.safe[index] = copyStack(stack)
 	end
 	for index, id in inv.quick do
 		result.quick[index] = id
@@ -71,13 +150,16 @@ function Inventory.weight(inv: Inventory, defs: Defs): number
 	for _, stack in inv.cells do
 		add(stack)
 	end
+	for _, stack in inv.safe do
+		add(stack)
+	end
 	return total
 end
 
 -- Tổng giá trị (màn tổng kết A7).
 function Inventory.value(inv: Inventory, defs: Defs): number
 	local total = 0
-	for _, list in { inv.equipment :: { [any]: Stack }, inv.cells :: { [any]: Stack } } do
+	for _, list in { inv.equipment :: { [any]: Stack }, inv.cells :: { [any]: Stack }, inv.safe :: { [any]: Stack } } do
 		for _, stack in list do
 			local def = defs[stack.id]
 			if def then
@@ -99,29 +181,66 @@ function Inventory.countOf(inv: Inventory, id: string): number
 	return total
 end
 
--- Tổng số mỗi loại đồ, gồm cả trang bị (test dùng để kiểm không mất, không nhân đôi).
+-- Số đạn của một loại đạn trong các ô (D-020: súng nạp mọi món đạn cùng loại).
+function Inventory.ammoCount(inv: Inventory, defs: Defs, ammoType: string): number
+	local total = 0
+	for _, stack in inv.cells do
+		local def = defs[stack.id]
+		if def and def.kind == "ammo" and def.ammoType == ammoType then
+			total += stack.count
+		end
+	end
+	return total
+end
+
+-- Món đạn để nạp: ưu tiên `preferred` (món đang nằm trong băng) nếu còn, không thì món cùng loại
+-- ở ô có số nhỏ nhất. Đổi cấp đạn (GĐ1.2) sẽ thay hàm chọn này.
+function Inventory.pickAmmo(inv: Inventory, defs: Defs, ammoType: string, preferred: string?): string?
+	if preferred and Inventory.countOf(inv, preferred) > 0 then
+		local def = defs[preferred]
+		if def and def.ammoType == ammoType then
+			return preferred
+		end
+	end
+	local best: number? = nil
+	local found: string? = nil
+	for index, stack in inv.cells do
+		local def = defs[stack.id]
+		if def and def.kind == "ammo" and def.ammoType == ammoType and (best == nil or index < best) then
+			best = index
+			found = stack.id
+		end
+	end
+	return found
+end
+
+-- Mọi bản ghi trên người: trang bị, ô balo, ô an toàn.
+function Inventory.each(inv: Inventory, callback: (Stack, string, any) -> ())
+	for slot, stack in inv.equipment do
+		callback(stack, "equip", slot)
+	end
+	for index, stack in inv.cells do
+		callback(stack, "cell", index)
+	end
+	for index, stack in inv.safe do
+		callback(stack, "safe", index)
+	end
+end
+
+-- Tổng số mỗi loại đồ, gồm cả trang bị và ô an toàn (kiểm không mất, không nhân đôi).
 function Inventory.totals(inv: Inventory): { [string]: number }
 	local result: { [string]: number } = {}
-	for _, stack in inv.equipment do
+	Inventory.each(inv, function(stack: Stack)
 		result[stack.id] = (result[stack.id] or 0) + stack.count
-	end
-	for _, stack in inv.cells do
-		result[stack.id] = (result[stack.id] or 0) + stack.count
-	end
+	end)
 	return result
 end
 
 local function equipSlotFor(inv: Inventory, def: ItemDef): string?
-	if def.kind == "backpack" then
-		return if inv.equipment.backpack == nil then "backpack" else nil
-	elseif def.kind == "gun" then
-		if inv.equipment.gun1 == nil then
-			return "gun1"
-		elseif inv.equipment.gun2 == nil then
-			return "gun2"
+	for _, slot in Inventory.slotsFor(def.kind) do
+		if inv.equipment[slot] == nil then
+			return slot
 		end
-	elseif def.kind == "melee" then
-		return if inv.equipment.melee == nil then "melee" else nil
 	end
 	return nil
 end
@@ -146,7 +265,7 @@ function Inventory.add(
 	if autoEquip and def.stack == 1 then
 		local slot = equipSlotFor(inv, def)
 		if slot then
-			inv.equipment[slot] = { id = id, count = 1, mag = mag }
+			inv.equipment[slot] = Inventory.newStack(def, 1, mag)
 			remaining -= 1
 			if remaining == 0 then
 				return count
@@ -158,7 +277,7 @@ function Inventory.add(
 	if def.stack > 1 then
 		for index = 1, cells do
 			local stack = inv.cells[index]
-			if stack and stack.id == id and stack.count < def.stack then
+			if stack and stack.id == id and stack.lock == nil and stack.quest == nil and stack.count < def.stack then
 				local room = def.stack - stack.count
 				local moved = math.min(room, remaining)
 				stack.count += moved
@@ -172,7 +291,7 @@ function Inventory.add(
 	for index = 1, cells do
 		if inv.cells[index] == nil then
 			local moved = math.min(def.stack, remaining)
-			inv.cells[index] = { id = id, count = moved, mag = if def.stack == 1 then mag else nil }
+			inv.cells[index] = Inventory.newStack(def, moved, if def.stack == 1 then mag else nil)
 			remaining -= moved
 			if remaining == 0 then
 				return count
@@ -180,6 +299,52 @@ function Inventory.add(
 		end
 	end
 	return count - remaining
+end
+
+-- Đưa một bản ghi có sẵn (từ vật chứa, đất...) vào túi, giữ uid của nó.
+-- Gộp vào chồng cùng loại trước, phần còn lại đặt nguyên bản ghi vào một ô trống.
+-- Trả về (số đã chuyển, bản ghi có được đặt vào túi không). Sau khi gọi, `stack.count` là phần còn lại
+-- nếu bản ghi không được đặt vào túi; bản ghi đã đặt vào túi thì nằm trong túi.
+function Inventory.insert(
+	inv: Inventory,
+	defs: Defs,
+	baseCells: number,
+	stack: Stack,
+	autoEquip: boolean?
+): (number, boolean)
+	local def = defs[stack.id]
+	if def == nil or stack.count <= 0 or stack.count ~= math.floor(stack.count) or stack.count > def.stack then
+		return 0, false
+	end
+	local total = stack.count
+	if autoEquip and def.stack == 1 then
+		local slot = equipSlotFor(inv, def)
+		if slot then
+			inv.equipment[slot] = stack
+			return total, true
+		end
+	end
+	local cells = Inventory.cellCount(inv, defs, baseCells)
+	if def.stack > 1 then
+		for index = 1, cells do
+			local target = inv.cells[index]
+			if target and target ~= stack and Inventory.canMerge(target, stack) and target.count < def.stack then
+				local moved = math.min(def.stack - target.count, stack.count)
+				target.count += moved
+				stack.count -= moved
+				if stack.count == 0 then
+					return total, false
+				end
+			end
+		end
+	end
+	for index = 1, cells do
+		if inv.cells[index] == nil then
+			inv.cells[index] = stack
+			return total, true
+		end
+	end
+	return total - stack.count, false
 end
 
 -- Bao nhiêu đơn vị của `id` còn nhét vừa (không thử trang bị).
@@ -193,7 +358,7 @@ function Inventory.room(inv: Inventory, defs: Defs, baseCells: number, id: strin
 		local stack = inv.cells[index]
 		if stack == nil then
 			room += def.stack
-		elseif stack.id == id then
+		elseif stack.id == id and stack.lock == nil and stack.quest == nil then
 			room += def.stack - stack.count
 		end
 	end
@@ -230,12 +395,13 @@ end
 -- Lấy hẳn một ô hay một ô trang bị ra khỏi túi. Trả về chồng đồ đã lấy, hoặc nil.
 -- Không được lấy balo khi các ô của balo còn đồ.
 function Inventory.removeAt(inv: Inventory, _defs: Defs, baseCells: number, from: string, key: any): Stack?
-	if from == "cell" then
+	if from == "cell" or from == "safe" then
 		if type(key) ~= "number" then
 			return nil
 		end
-		local stack = inv.cells[key]
-		inv.cells[key] = nil
+		local list: { [number]: Stack? } = if from == "cell" then inv.cells else inv.safe
+		local stack = list[key]
+		list[key] = nil
 		return stack
 	elseif from == "equip" then
 		if type(key) ~= "string" then
@@ -265,9 +431,8 @@ function Inventory.takeFrom(container: { Stack }, index: number, inv: Inventory,
 	if stack == nil then
 		return 0
 	end
-	local moved = Inventory.add(inv, defs, baseCells, stack.id, stack.count, stack.mag, true)
-	stack.count -= moved
-	if stack.count <= 0 then
+	local moved, placed = Inventory.insert(inv, defs, baseCells, stack, true)
+	if placed or stack.count <= 0 then
 		table.remove(container, index)
 	end
 	return moved
@@ -314,16 +479,17 @@ function Inventory.equipFromCell(inv: Inventory, defs: Defs, baseCells: number, 
 	if def == nil then
 		return false
 	end
-	local slot: string? = nil
-	if def.kind == "backpack" then
-		slot = "backpack"
-	elseif def.kind == "melee" then
-		slot = "melee"
-	elseif def.kind == "gun" then
-		slot = if inv.equipment.gun1 == nil then "gun1" elseif inv.equipment.gun2 == nil then "gun2" else "gun1"
-	end
-	if slot == nil then
+	local slots = Inventory.slotsFor(def.kind)
+	if #slots == 0 then
 		return false
+	end
+	-- Ô trống đầu tiên; đầy hết thì đổi chỗ với ô đầu (hai ô súng như nhau, D-022).
+	local slot = slots[1]
+	for _, candidate in slots do
+		if inv.equipment[candidate] == nil then
+			slot = candidate
+			break
+		end
 	end
 	local old = inv.equipment[slot]
 	if slot == "backpack" and old then
@@ -369,7 +535,10 @@ end
 function Inventory.fromKit(kit: Types.Kit, defs: Defs, baseCells: number, magFor: (string) -> number?): Inventory
 	local inv = Inventory.new()
 	for slot, id in kit.equipment do
-		inv.equipment[slot] = { id = id, count = 1, mag = magFor(id) }
+		local def = defs[id]
+		if def then
+			inv.equipment[slot] = Inventory.newStack(def, 1, magFor(id))
+		end
 	end
 	for _, entry in kit.items do
 		Inventory.add(inv, defs, baseCells, entry.item, entry.count)
@@ -377,27 +546,70 @@ function Inventory.fromKit(kit: Types.Kit, defs: Defs, baseCells: number, magFor
 	return inv
 end
 
--- Kiểm túi đồ hợp lệ: id có thật, số lượng nguyên dương và không quá chồng, không có ô ngoài giới hạn.
-function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number): { string }
+-- Kiểm túi đồ hợp lệ: id có thật, số lượng nguyên dương và không quá chồng, không có ô ngoài giới hạn,
+-- uid có và không trùng, độ bền trong giới hạn, ô an toàn đúng luật. `safeCells` mặc định 2 (D-012).
+function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeCells: number?): { string }
 	local problems: { string } = {}
 	local cells = Inventory.cellCount(inv, defs, baseCells)
-	for index, stack in inv.cells do
+	local safeLimit = safeCells or 2
+	local seen: { [string]: boolean } = {}
+
+	local function check(stack: Stack, where: string)
 		local def = defs[stack.id]
-		if def == nil then
-			table.insert(problems, `ô {index}: id lạ {stack.id}`)
-		elseif stack.count < 1 or stack.count > def.stack or stack.count ~= math.floor(stack.count) then
-			table.insert(problems, `ô {index}: số lượng sai {stack.count}`)
+		if type(stack.uid) ~= "string" or stack.uid == "" then
+			table.insert(problems, `{where}: thiếu uid`)
+		elseif seen[stack.uid] then
+			table.insert(problems, `{where}: uid trùng {stack.uid}`)
+		else
+			seen[stack.uid] = true
 		end
+		if def == nil then
+			table.insert(problems, `{where}: id lạ {stack.id}`)
+			return
+		end
+		if stack.count < 1 or stack.count > def.stack or stack.count ~= math.floor(stack.count) then
+			table.insert(problems, `{where}: số lượng sai {stack.count}`)
+		end
+		if def.durability then
+			local max = stack.maxDurability
+			local now = stack.durability
+			if max == nil or now == nil or max > def.durability or max < 0 or now < 0 or now > max then
+				table.insert(problems, `{where}: độ bền sai`)
+			end
+		elseif stack.durability ~= nil or stack.maxDurability ~= nil then
+			table.insert(problems, `{where}: món không có độ bền`)
+		end
+		if stack.lock == "quest" and stack.quest == nil then
+			table.insert(problems, `{where}: đồ nhiệm vụ thiếu id nhiệm vụ`)
+		end
+	end
+
+	for index, stack in inv.cells do
+		check(stack, `ô {index}`)
 		if index < 1 or index > cells or index ~= math.floor(index) then
 			table.insert(problems, `ô {index}: ngoài giới hạn {cells}`)
 		end
 	end
+	for index, stack in inv.safe do
+		check(stack, `ô an toàn {index}`)
+		if index < 1 or index > safeLimit or index ~= math.floor(index) then
+			table.insert(problems, `ô an toàn {index}: ngoài giới hạn {safeLimit}`)
+		end
+		local def = defs[stack.id]
+		if def and not Inventory.safeAllows(def) then
+			table.insert(problems, `ô an toàn {index}: không được chứa {def.kind}`)
+		end
+	end
 	for slot, stack in inv.equipment do
+		check(stack, `ô trang bị {slot}`)
+		local def = defs[stack.id]
 		if table.find(Inventory.EQUIP_SLOTS, slot) == nil then
 			table.insert(problems, `ô trang bị lạ {slot}`)
+		elseif def and table.find(Inventory.slotsFor(def.kind), slot) == nil then
+			table.insert(problems, `ô trang bị {slot}: không hợp với {def.kind}`)
 		end
-		if defs[stack.id] == nil or stack.count ~= 1 then
-			table.insert(problems, `ô trang bị {slot} sai`)
+		if stack.count ~= 1 then
+			table.insert(problems, `ô trang bị {slot} sai số lượng`)
 		end
 	end
 	return problems

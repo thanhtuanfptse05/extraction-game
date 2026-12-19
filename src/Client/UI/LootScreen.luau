@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
@@ -494,7 +495,7 @@ function LootScreen.create(parent: Instance, onSelect: (Selection) -> (), onActi
 
 		local inContainer = selection.area == "container"
 		local hasContainer = container ~= nil
-		local equippable = def.kind == "gun" or def.kind == "melee" or def.kind == "backpack"
+		local equippable = #Inventory.slotsFor(def.kind) > 0
 		takeButton.Visible = inContainer
 		takeButton.Text =
 			Text.get("loot.take", { key = game:GetService("UserInputService"):GetStringForKeyCode(Enum.KeyCode.F) })

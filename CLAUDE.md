@@ -87,6 +87,7 @@ Thêm Service/Controller/màn UI: chỉ tạo file mới trong đúng thư mục
 - Mọi file Luau bắt đầu bằng `--!strict`. Không để cảnh báo kiểu.
 - API mới: `task.wait/spawn/delay`, không `wait/spawn/delay`. Không dùng `:connect` cũ.
 - Server không bao giờ tin client: mọi Remote client→server kiểm tra kiểu, giới hạn tần suất, quyền, khoảng cách, trạng thái (skill `remote-security` khi tới việc mạng).
+- Đổi đồ hay tiền của người chơi (chuyển, nhặt, vứt, dùng, mua, bán, chế, trao đổi, chết) chỉ qua `TransactionService.run` (GĐ0.3, `docs/transactions.md`); không sửa túi đồ, rương, ví trực tiếp ngoài giao dịch.
 - Module dùng chung giữa Studio và Lune (Contracts, logic thuần) require bằng chuỗi tương đối `require("./Types")`, không dùng `game`/`script`.
 - Logic thuần (túi đồ, loot, sát thương, kinh tế) tách khỏi code cần engine để test được bằng Lune.
 - Log qua `Shared/Util/Log` (tiền tố `[Game]`).

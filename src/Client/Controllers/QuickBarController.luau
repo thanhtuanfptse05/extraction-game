@@ -75,7 +75,8 @@ function QuickBarController:Start()
 		for i, cell in cells do
 			local id = inventory.quick[i]
 			if id then
-				cell.set({ id = id, count = InventoryController.countOf(id) }, nil)
+				-- Ô dùng nhanh hiện tổng số của một loại đồ, không phải một món cụ thể: uid rỗng.
+				cell.set({ uid = "", id = id, count = InventoryController.countOf(id) }, nil)
 			else
 				cell.set(nil, nil)
 			end

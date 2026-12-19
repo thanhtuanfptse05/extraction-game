@@ -12,7 +12,7 @@ export type Info = { cells: number, capacity: number, weight: number }
 
 local InventoryController = {}
 
-local inventory: Types.Inventory = { equipment = {}, cells = {}, quick = {} }
+local inventory: Types.Inventory = { equipment = {}, cells = {}, safe = {}, quick = {} }
 local info: Info = { cells = 6, capacity = 30, weight = 0 }
 local listeners: { () -> () } = {}
 
@@ -41,13 +41,18 @@ function InventoryController:Start()
 			return
 		end
 		-- Remote đổi khóa số thành chuỗi khi bảng thưa; đổi lại thành số.
-		local cells: { [number]: Types.Stack } = {}
-		for key, stack in newInventory.cells or {} do
-			local index = tonumber(key)
-			if index then
-				cells[index] = stack
+		local function numbered(list: any): { [number]: Types.Stack }
+			local result: { [number]: Types.Stack } = {}
+			for key, stack in list or {} do
+				local index = tonumber(key)
+				if index then
+					result[index] = stack
+				end
 			end
+			return result
 		end
+		local cells = numbered(newInventory.cells)
+		local safe = numbered(newInventory.safe)
 		local quick: { [number]: string } = {}
 		for key, id in newInventory.quick or {} do
 			local index = tonumber(key)
@@ -55,7 +60,7 @@ function InventoryController:Start()
 				quick[index] = id
 			end
 		end
-		inventory = { equipment = newInventory.equipment or {}, cells = cells, quick = quick }
+		inventory = { equipment = newInventory.equipment or {}, cells = cells, safe = safe, quick = quick }
 		info = newInfo :: Info
 		MovementController.setWeight(info.weight, info.capacity)
 		for _, callback in listeners do
