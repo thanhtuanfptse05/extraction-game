@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H09",
+    "code": "B12",
+    "tier": 1,
+    "title": "Training",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "cdb080",
+      "d5ba8a",
+      "8b6f54",
+      "e2c899",
+      "f69d4b"
+    ],
+    "colors": {
+      "plate": "c7aa7a",
+      "bevel": "dfc495",
+      "trim": "705442",
+      "strap": "98704e",
+      "accent": "f69d4b",
+      "cup": "9d815f",
+      "mount": "d5b989",
+      "metal": "ab957a",
+      "rim": "493a31",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "897762",
+      "foam": "624b3c",
+      "lining": "876449",
+      "recess": "2d241e",
+      "wire": "423735",
+      "pad": "725640",
+      "stitch": "f3ddb3",
+      "hinge": "705442",
+      "clamp": "897762",
+      "bright": "aab9bc",
+      "felt": "624b3c",
+      "core": "2c231d",
+      "patch": "876449"
+    },
+    "seed": 2709,
+    "camera": [
+      35,
+      9,
+      2.18
+    ]
+  },
+  "triangles": {
+    "Helmet": 5620
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "5da5b6865dcb1787b4ccba351086f03872dc7ba3e505fd419a43abd4184326e9",
+    "helmet.blend": "e88394ac46443affb9dd439337f7f268db182ec95c217f5cceb7c5b5132ce1e6",
+    "helmet.fbx": "a96dd1dba4bf7e02dff70f1284308776f8c7b3bc91fae1ef2cbab0712150137f",
+    "palette.png": "7414f04bcc55d75591538f80a3cbd6a74ee378e3bedb12f1fee29788fea3071f",
+    "preview.png": "ce27ea4453abbbbe6b7523637ddf1127b49b4fb6dd66b77c89f1b549f1cc3142",
+    "side.png": "22159ac74ba5e367b494a28591a49a3cca5344c10871f94f01b6114b99dd295b"
+  }
+}

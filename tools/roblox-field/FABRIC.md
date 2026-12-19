@@ -16,7 +16,7 @@ Bắt đầu từ ô tham chiếu gần nhất. Ghi kích thước miệng, thâ
 | Nhóm | Áp dụng | Giữ nguyên |
 | --- | --- | --- |
 | Ba lô | Vỏ mềm, ngăn phụ, nắp và đai đi kèm. Ưu tiên ngăn ngoài của mẫu chống va đập | Tấm chắn cứng, khung, đệm áp lưng và mốc BodyBackAttachment |
-| Giáp | Ngăn trước và các túi hông mềm đã định danh | Nền giáp, tấm cứng, cổ, tay, đai bụng và khớp |
+| Giáp Master | Chỉ tạo độ dày cho đệm vai và các đai | Mặt ngực để trống túi. Giữ nguyên tấm cứng, cổ, tay và khớp |
 | Y tế | FirstAidPouch, LargeFirstAidBag, MilitaryMedicPack, TraumaKit, túi bên RecoveryKit | Hộp cứng, lọ thuốc, dụng cụ bên trong và phần cứng của tay cầm |
 | Sửa chữa | Thân vải, túi phụ, má hông, đai và phù hiệu vải | Quai cầm, gờ bảo vệ, chốt và khóa |
 

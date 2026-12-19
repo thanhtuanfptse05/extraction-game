@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H15",
+    "code": "N42",
+    "tier": 4,
+    "title": "Night Recon",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "ad7c52",
+      "bb8a5a",
+      "6f4f3c",
+      "ce9d66",
+      "f5b950"
+    ],
+    "colors": {
+      "plate": "a5744d",
+      "bevel": "c99863",
+      "trim": "563d33",
+      "strap": "7a5139",
+      "accent": "f5b950",
+      "cup": "7f5a41",
+      "mount": "ba8959",
+      "metal": "977758",
+      "rim": "362d2b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "795f46",
+      "foam": "4a3730",
+      "lining": "6b4936",
+      "recess": "211c1b",
+      "wire": "352b2b",
+      "pad": "594032",
+      "stitch": "f1cc8c",
+      "hinge": "563d33",
+      "clamp": "795f46",
+      "bright": "aab9bc",
+      "felt": "4a3730",
+      "core": "201b1a",
+      "patch": "6b4936"
+    },
+    "seed": 2715,
+    "camera": [
+      33,
+      6,
+      2.28
+    ]
+  },
+  "triangles": {
+    "Helmet": 9152
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "96fd35980cb09a520008afdf165b6b2720ac67c4ea54ee65e622be7fe0f00e95",
+    "helmet.blend": "a31f50ceb82e9056f21803a98ea4023c7cab719311db39d88e98459a4e9091f4",
+    "helmet.fbx": "f0b50dc223708d93ee96646e3db68c05d9e050756cceec56cb727f0d12623869",
+    "palette.png": "e6c25057d0290489a2a7905656140589ef4df43608145d26c5848d29bb6cc8bf",
+    "preview.png": "d404688e9bfa6603ec202e636f706a43db7a2f44ee8f8acb54ed4208e0fb81e5",
+    "side.png": "129542b4993a26d6446ad5085407e7888ae668b5ce6e7d312f209456eaa26057"
+  }
+}

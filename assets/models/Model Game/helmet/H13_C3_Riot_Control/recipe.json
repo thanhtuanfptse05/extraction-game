@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H13",
+    "code": "T32",
+    "tier": 3,
+    "title": "Riot Control",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "688ca9",
+      "7397b4",
+      "425c73",
+      "85a9c6",
+      "70d4df"
+    ],
+    "colors": {
+      "plate": "6084a1",
+      "bevel": "80a4c1",
+      "trim": "32485d",
+      "strap": "435e76",
+      "accent": "70d4df",
+      "cup": "4a6780",
+      "mount": "7296b3",
+      "metal": "627d97",
+      "rim": "202d42",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "4e6479",
+      "foam": "2c3e53",
+      "lining": "3c556c",
+      "recess": "141c29",
+      "wire": "212c3c",
+      "pad": "32465d",
+      "stitch": "d7ebef",
+      "hinge": "32485d",
+      "clamp": "4e6479",
+      "bright": "aab9bc",
+      "felt": "2c3e53",
+      "core": "131b28",
+      "patch": "3c556c"
+    },
+    "seed": 2713,
+    "camera": [
+      33,
+      6,
+      2.21
+    ]
+  },
+  "triangles": {
+    "Helmet": 6772
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "a61f9db54b7623c62b4f5fa4d81155889dd1830d1cad961c05965b32aecffe7b",
+    "helmet.blend": "04ab0306ea09e334ac880c84a176f6b1c119d2a8f840d14dbfd2407c0891a1e4",
+    "helmet.fbx": "b673afdc06165071006bcfeea268a545a65fe83cc6827d0d0961b8e0047ced6b",
+    "palette.png": "4c474dddca561ace5df8a1e599b0d371f856c937c811b989593eedd91e68282a",
+    "preview.png": "0750f3073338b1c92d15ef6fa1f4ad2daa955062e840780c3dd04a040d89a121",
+    "side.png": "4bfd8df41736896504aac75e5fa6e462be5d19decdbe5e03e9fcb5f4a5389ca7"
+  }
+}

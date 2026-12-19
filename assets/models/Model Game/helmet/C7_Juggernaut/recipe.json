@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 7,
+    "title": "Juggernaut",
+    "seed": 1607,
+    "cover": [
+      "414657",
+      "4e5465",
+      "2d3240",
+      "61697a",
+      "dc4246"
+    ],
+    "colors": {
+      "plate": "414657",
+      "bevel": "5e6677",
+      "trim": "252a37",
+      "strap": "343849",
+      "accent": "dc4246",
+      "cup": "343948",
+      "mount": "525869",
+      "metal": "4f5565",
+      "rim": "171c28",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "3f4451",
+      "foam": "202532",
+      "lining": "2e3241",
+      "recess": "0e1119",
+      "wire": "20242d",
+      "pad": "262b39",
+      "stitch": "ff9162",
+      "hinge": "252a37",
+      "clamp": "3f4451",
+      "bright": "aab9bc",
+      "felt": "202532",
+      "core": "a1373d",
+      "patch": "2e3241"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 8882
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "e213067e0709aea4cfc8bd17b1b45e1b6cbe830214af5f4c30297421255302cc",
+    "helmet.blend": "bae6ad7f89f9b41b9a1896a1ec45a2c9dac95fc8e28a724c967a651a69b39545",
+    "helmet.fbx": "b8e232a2c34a753e0225da3f891b6dcb3fa2fca2d13ca484b6acc7f68911dd95",
+    "palette.png": "6bb9e2c90050272c20a346cd4babdd127320f0f7e8c19491d1b095ac4e976c29",
+    "preview.png": "42c1268ecbe86f4102e2631509f3a1818875d5af32bef295af7478efc42bb5a7",
+    "side.png": "296c6667a3d1081c84cdb1003e87884fb4016c1f19a9677a87eccee65c3a8d09"
+  }
+}
