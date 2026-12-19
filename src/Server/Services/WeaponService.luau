@@ -99,36 +99,13 @@ local function tierOf(ammoId: string?): number
 	return if def and def.rank then def.rank else 1
 end
 
--- Món đạn cấp thấp nhất của một loại đạn (theo cấp, rồi theo id).
-local lowestByType: { [string]: string } = {}
-local function lowestAmmo(ammoType: string): string?
-	local cached = lowestByType[ammoType]
-	if cached then
-		return cached
-	end
-	local best: Types.ItemDef? = nil
-	for _, def in Items.byId do
-		if def.kind == "ammo" and def.ammoType == ammoType then
-			local rank, bestRank = def.rank or 1, if best then best.rank or 1 else math.huge
-			if best == nil or rank < bestRank or (rank == bestRank and def.id < best.id) then
-				best = def
-			end
-		end
-	end
-	if best then
-		lowestByType[ammoType] = best.id
-		return best.id
-	end
-	return nil
-end
-
--- Món đạn đang nằm trong băng. Băng có đạn mà chưa ghi món (súng của bộ đồ mẫu nạp sẵn từ trước GĐ1.2)
--- thì coi là món cấp thấp nhất cùng loại, để đổi cấp đạn không biến số đạn đó thành cấp khác.
+-- Món đạn đang nằm trong băng. Băng có đạn mà chưa ghi món (hồ sơ cũ: bộ đồ mẫu nạp sẵn trước GĐ1.1 ghi
+-- magAmmo) thì coi là món cấp thấp nhất cùng loại, để đổi cấp đạn không biến số đạn đó thành cấp khác.
 local function loadedAmmo(stack: Types.Stack, gun: Types.GunDef): string?
 	if (stack.mag or 0) <= 0 then
 		return nil
 	end
-	return stack.magAmmo or lowestAmmo(gun.ammoType)
+	return stack.magAmmo or Inventory.lowestAmmo(Items.byId, gun.ammoType)
 end
 
 -- Món đạn sẽ nạp ở lần thay tới: món đã chọn, không thì món đang trong băng.
