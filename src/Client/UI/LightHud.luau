@@ -222,6 +222,7 @@ function LightHud.create(parent: Instance): Hud
 	end
 
 	set(shown)
+	gui.Parent = parent
 	return { gui = gui, set = set }
 end
 
