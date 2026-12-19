@@ -19,6 +19,7 @@ local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
 local SurvivalService = require(script.Parent.SurvivalService)
+local TransactionService = require(script.Parent.TransactionService)
 
 local STAMINA_SEND_STEP = 2 -- gửi thể lực theo từng gói nhỏ, đỡ tốn mạng
 
@@ -39,7 +40,12 @@ local function onUse(player: Player, slot: any)
 	if id == nil or use == nil or ActionService.current(player) == "use" then
 		return
 	end
-	if Inventory.consume(inv, id, 1) ~= 1 then
+	local used = TransactionService.run(player, "use", { TransactionService.body(player, inv) }, function(tx)
+		local taken = Inventory.consume(inv, id, 1)
+		tx:destroy(id, taken, "dùng")
+		return taken == 1
+	end)
+	if not used then
 		return
 	end
 	InventoryService.changed(player)

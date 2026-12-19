@@ -23,6 +23,7 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
+local TransactionService = require(script.Parent.TransactionService)
 
 local SLOTS = { "gun1", "gun2", "melee" }
 
@@ -253,12 +254,20 @@ local function onReload(player: Player)
 				else Inventory.pickAmmo(currentInv, Items.byId, currentGun.ammoType, stack.magAmmo)
 			if ammoId then
 				local need = currentGun.magazine - (stack.mag or 0)
-				local taken = Inventory.consume(currentInv, ammoId, need)
-				stack.mag = (stack.mag or 0) + taken
-				if taken > 0 then
-					stack.magAmmo = ammoId
+				local places = { TransactionService.body(player, currentInv) }
+				-- Đạn rời túi vào băng: tính là mất khỏi kho đồ (băng súng không phải chỗ chứa đồ).
+				local loaded = TransactionService.run(player, "reload", places, function(tx)
+					local taken = Inventory.consume(currentInv, ammoId, need)
+					tx:destroy(ammoId, taken, "nạp vào băng")
+					stack.mag = (stack.mag or 0) + taken
+					if taken > 0 then
+						stack.magAmmo = ammoId
+					end
+					return taken > 0
+				end)
+				if loaded then
+					InventoryService.changed(player)
 				end
-				InventoryService.changed(player)
 			end
 		end
 		sendState(player)
