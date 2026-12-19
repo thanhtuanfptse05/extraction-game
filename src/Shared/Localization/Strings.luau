@@ -26,6 +26,16 @@ local Strings: { [string]: Entry } = {
 		vi = "{seconds} s",
 		context = "Số giây còn lại trên thanh tiến trình",
 	},
+	["common.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Nút hủy dùng chung (bộ khung UI)",
+	},
+	["common.take"] = {
+		en = "Take",
+		vi = "Lấy",
+		context = "Nút lấy dùng chung; phím tắt hiện riêng trong ô nhỏ cạnh chữ",
+	},
 	["container.crate"] = {
 		en = "Wooden crate",
 		vi = "Thùng gỗ",
@@ -370,6 +380,11 @@ local Strings: { [string]: Entry } = {
 		en = "Quick slot",
 		vi = "Ô dùng nhanh",
 		context = "Tiêu đề hàng nút gán ô dùng nhanh",
+	},
+	["loot.safe_hint"] = {
+		en = "Safe slots: kept when you die",
+		vi = "Ô an toàn: không mất khi chết",
+		context = "Chú thích cạnh 2 ô an toàn trong bảng trang bị",
 	},
 	["loot.slot.backpack"] = {
 		en = "Backpack",
