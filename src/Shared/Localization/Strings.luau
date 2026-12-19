@@ -26,6 +26,226 @@ local Strings: { [string]: Entry } = {
 		vi = "{seconds} s",
 		context = "Số giây còn lại trên thanh tiến trình",
 	},
+	["bag.action.drop"] = {
+		en = "Drop",
+		vi = "Vứt",
+		context = "Nút ở bảng thông tin món; nút đỏ",
+	},
+	["bag.action.equip"] = {
+		en = "Equip",
+		vi = "Trang bị",
+		context = "Nút ở bảng thông tin: đưa súng, dao lên ô trang bị",
+	},
+	["bag.action.split"] = {
+		en = "Split",
+		vi = "Tách",
+		context = "Nút ở bảng thông tin: mở bảng tách chồng",
+	},
+	["bag.action.take"] = {
+		en = "Take",
+		vi = "Lấy",
+		context = "Nút ở bảng thông tin khi món nằm trong vật đang lục; phím F hiện riêng cạnh chữ",
+	},
+	["bag.action.unequip"] = {
+		en = "Unequip",
+		vi = "Cởi ra",
+		context = "Nút ở bảng thông tin: đưa món đang mặc về balo",
+	},
+	["bag.action.use"] = {
+		en = "Use",
+		vi = "Dùng",
+		context = "Nút ở bảng thông tin: dùng đồ y tế, đồ ăn uống, đồ sửa giáp",
+	},
+	["bag.action.wear"] = {
+		en = "Wear",
+		vi = "Mặc",
+		context = "Nút ở bảng thông tin: mặc giáp, mũ, đeo balo",
+	},
+	["bag.assign"] = {
+		en = "Assign key",
+		vi = "Gán phím",
+		context = "Nhãn trước bốn nút 4 5 6 7 để gán món vào ô dùng nhanh",
+	},
+	["bag.drop_chest_note"] = {
+		en = "Disappears once emptied.",
+		vi = "Biến mất khi đã lấy hết.",
+		context = "Dưới lưới đồ của rương đồ rơi",
+	},
+	["bag.drop_zone_note"] = {
+		en = "Dropped items gather into one chest where you stand. Anyone nearby who opens their backpack can see it.",
+		vi = "Đồ vứt ra gom thành một rương ở chỗ bạn đứng. Ai mở balo ở gần cũng thấy.",
+		context = "Chữ nhỏ dưới tiêu đề chỗ vứt; xuống dòng được",
+	},
+	["bag.drop_zone_title"] = {
+		en = "Drag items here to drop them",
+		vi = "Kéo đồ vào đây để vứt",
+		context = "Giữa bảng phải khi không mở vật chứa nào",
+	},
+	["bag.full_banner"] = {
+		en = "Backpack full · {count} items not taken",
+		vi = "Balo hết ô · {count} món chưa lấy",
+		context = "Dải báo trên bảng vật chứa khi balo không còn chỗ",
+	},
+	["bag.hint.move"] = {
+		en = "move items",
+		vi = "chuyển đồ",
+		context = "Dòng phím góc dưới trái, sau ô phím Kéo",
+	},
+	["bag.hint.quick_move"] = {
+		en = "quick move",
+		vi = "chuyển nhanh",
+		context = "Dòng phím góc dưới trái, sau ô phím Nhấp đúp",
+	},
+	["bag.hint.split"] = {
+		en = "split a stack",
+		vi = "tách chồng",
+		context = "Dòng phím góc dưới trái, sau ô phím Ctrl + Kéo",
+	},
+	["bag.key.ctrl"] = {
+		en = "Ctrl",
+		vi = "Ctrl",
+		context = "Tên phím trong ô phím",
+	},
+	["bag.key.double_click"] = {
+		en = "Double-click",
+		vi = "Nhấp đúp",
+		context = "Thao tác chuột trong ô phím",
+	},
+	["bag.key.drag"] = {
+		en = "Drag",
+		vi = "Kéo",
+		context = "Thao tác chuột trong ô phím",
+	},
+	["bag.kind_on"] = {
+		en = "{kind} · on {place}",
+		vi = "{kind} · trên {place}",
+		context = "Dòng dưới tên món khi món nằm trong vật đang lục; {place} là tên vật chứa",
+	},
+	["bag.locked_note"] = {
+		en = "Starter or quest item: can't be sold or traded.",
+		vi = "Đồ khởi đầu hoặc đồ nhiệm vụ: không bán, không trao đổi.",
+		context = "Bảng thông tin món có mác khóa vàng",
+	},
+	["bag.looted_note"] = {
+		en = "All taken. A searched container doesn't refill.",
+		vi = "Đã lấy hết. Vật chứa đã lục xong không ra đồ mới.",
+		context = "Dưới lưới đồ của vật chứa đã trống",
+	},
+	["bag.max_new"] = {
+		en = "{value} (new: {max})",
+		vi = "{value} (mới: {max})",
+		context = "Dòng độ bền tối đa: hiện tại và lúc còn mới",
+	},
+	["bag.opening"] = {
+		en = "Opening…",
+		vi = "Đang mở…",
+		context = "Cạnh tên vật chứa khi đang chờ mở",
+	},
+	["bag.picker.scroll_hint"] = {
+		en = "Scroll to choose",
+		vi = "Lăn chuột để chọn",
+		context = "Dưới danh sách chọn vật lục cạnh tâm ngắm (chỉ khi có chuột)",
+	},
+	["bag.picker.search"] = {
+		en = "Search · {name}",
+		vi = "Lục · {name}",
+		context = "Dòng đang chọn của danh sách chọn vật lục; {name} là tên vật chứa",
+	},
+	["bag.quick_key"] = {
+		en = "{key}",
+		vi = "{key}",
+		context = "Nút gán phím: số phím 4 đến 7",
+	},
+	["bag.ratio"] = {
+		en = "{value} / {max}",
+		vi = "{value} / {max}",
+		context = "Số trên số ở bảng thông tin (độ bền, đạn trong băng)",
+	},
+	["bag.ratio_short"] = {
+		en = "{value}/{max}",
+		vi = "{value}/{max}",
+		context = "Góc dưới phải ô đồ (độ bền, đạn trong băng); chỗ rất chật",
+	},
+	["bag.reason.backpack_fit"] = {
+		en = "Your items don't fit the new number of slots.",
+		vi = "Đồ không vừa số ô mới.",
+		context = "Lý do nút Cởi ra hay Mặc balo bị khóa",
+	},
+	["bag.reason.full"] = {
+		en = "Backpack full. Drop or use something first.",
+		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
+		context = "Lý do nút Lấy hay Tách bị khóa",
+	},
+	["bag.row.durability"] = {
+		en = "Durability",
+		vi = "Độ bền",
+		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.row.max_durability"] = {
+		en = "Max durability",
+		vi = "Độ bền tối đa",
+		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.row.rank"] = {
+		en = "Rarity",
+		vi = "Bậc",
+		context = "Tên dòng ở bảng thông tin: bậc quý hiếm 1 đến 7 của đồ y tế, đồ ăn, vật phẩm",
+	},
+	["bag.row.tier"] = {
+		en = "Tier",
+		vi = "Cấp",
+		context = "Tên dòng ở bảng thông tin: cấp của giáp, đạn, đồ sửa giáp",
+	},
+	["bag.row.use_time"] = {
+		en = "Use time",
+		vi = "Thời gian dùng",
+		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.safe"] = {
+		en = "Safe box",
+		vi = "Ô an toàn",
+		context = "Tiêu đề phần ô an toàn trong túi đồ",
+	},
+	["bag.safe_note"] = {
+		en = "Kept on death · no gear",
+		vi = "Chết vẫn giữ · không chứa trang bị",
+		context = "Chữ phụ cạnh tiêu đề Ô an toàn; xuống dòng khi dài",
+	},
+	["bag.seconds"] = {
+		en = "{value} s",
+		vi = "{value} s",
+		context = "Dòng thời gian dùng ở bảng thông tin",
+	},
+	["bag.split.arrow"] = {
+		en = "→",
+		vi = "→",
+		context = "Mũi tên trong bảng tách chồng",
+	},
+	["bag.split.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Nút trong bảng tách chồng",
+	},
+	["bag.split.confirm"] = {
+		en = "Split",
+		vi = "Tách",
+		context = "Nút xác nhận trong bảng tách chồng; phím Enter hiện riêng",
+	},
+	["bag.split.minus"] = {
+		en = "−",
+		vi = "−",
+		context = "Nút giảm số trong bảng tách chồng",
+	},
+	["bag.split.plus"] = {
+		en = "+",
+		vi = "+",
+		context = "Nút tăng số trong bảng tách chồng",
+	},
+	["bag.split.title"] = {
+		en = "Split",
+		vi = "Tách",
+		context = "Tiêu đề bảng tách chồng",
+	},
 	["base.enter_raid"] = {
 		en = "Enter raid",
 		vi = "Vào trận",
@@ -861,6 +1081,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Ô an toàn: không mất khi chết",
 		context = "Chú thích cạnh 2 ô an toàn trong bảng trang bị",
 	},
+	["loot.slot.armor"] = {
+		en = "Body armor",
+		vi = "Giáp thân",
+		context = "Tên ô trang bị khi trống, chữ nhỏ trong ô 79 px",
+	},
 	["loot.slot.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",
@@ -875,6 +1100,11 @@ local Strings: { [string]: Entry } = {
 		en = "Gun 2",
 		vi = "Súng 2",
 		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.slot.head"] = {
+		en = "Head",
+		vi = "Đội đầu",
+		context = "Tên ô trang bị khi trống, chữ nhỏ trong ô 79 px",
 	},
 	["loot.slot.melee"] = {
 		en = "Melee",

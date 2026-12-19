@@ -1,5 +1,5 @@
 --!strict
--- Dùng đồ từ ô dùng nhanh, phím 4 đến 7 (bản giao phần 5, D-009; kế hoạch A6).
+-- Dùng đồ từ ô dùng nhanh, phím 4 đến 7 (bản giao phần 5, D-009; kế hoạch A6), và nút Dùng của màn túi đồ (GĐ1.1).
 --   * Băng cá nhân hồi 30 máu trong 3 giây; nước tăng lực hồi 40 thể lực trong 2 giây.
 --   * Đồ ăn (A8) hồi đói, khát qua SurvivalService.
 --   * Tác dụng rải đều trong thời gian dùng; đi chậm lại khi đang dùng.
@@ -50,18 +50,15 @@ function ItemUseService.registerUse(kind: Types.ItemKind, handler: UseHandler)
 	handlers[kind] = handler
 end
 
-local function onUse(player: Player, slot: any)
-	if not Net.isInt(slot, 1, Config.quickSlots) then
-		return
-	end
+-- Dùng một món theo id (ô dùng nhanh và nút Dùng của màn túi đồ đi chung đường này).
+local function useItem(player: Player, id: string)
 	local inv = InventoryService.get(player)
 	local character = player.Character
 	if inv == nil or character == nil or not CombatService.isAlive(character) then
 		return
 	end
-	local id = inv.quick[slot]
-	local def = if id then Items.byId[id] else nil
-	if id == nil or def == nil or ActionService.current(player) == "use" then
+	local def = Items.byId[id]
+	if def == nil or ActionService.current(player) == "use" then
 		return
 	end
 	local handler = handlers[def.kind]
@@ -139,7 +136,22 @@ function ItemUseService:Init()
 end
 
 function ItemUseService:Start()
-	Net.on("UseQuick", onUse)
+	Net.on("UseQuick", function(player: Player, slot: any)
+		if not Net.isInt(slot, 1, Config.quickSlots) then
+			return
+		end
+		local inv = InventoryService.get(player)
+		local id = if inv then inv.quick[slot] else nil
+		if id then
+			useItem(player, id)
+		end
+	end)
+	-- Nút Dùng trong màn túi đồ (GĐ1.1): món phải có trong túi (kiểm trong useItem qua Inventory.consume).
+	Net.on("UseItem", function(player: Player, id: any)
+		if type(id) == "string" and Items.byId[id] ~= nil then
+			useItem(player, id)
+		end
+	end)
 end
 
 return ItemUseService

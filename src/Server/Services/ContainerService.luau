@@ -559,12 +559,15 @@ function ContainerService:Start()
 		end)
 	end)
 
-	Net.on("SplitStack", function(player: Player, from: any, key: any, count: any)
+	Net.on("SplitStack", function(player: Player, from: any, key: any, count: any, to: any, toKey: any)
 		if from == "equip" or not validPlace(from) or not validKey(from, key) or not Net.isInt(count, 1, 9999) then
 			return
 		end
-		runMove(player, "split", from == "container", function(ctx)
-			return InventoryMove.split(ctx, from, key, count)
+		if to ~= nil and (to == "equip" or not validPlace(to) or not validKey(to, toKey)) then
+			return
+		end
+		runMove(player, "split", from == "container" or to == "container", function(ctx)
+			return InventoryMove.split(ctx, from, key, count, to, toKey)
 		end)
 	end)
 

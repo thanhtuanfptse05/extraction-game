@@ -16,3 +16,6 @@ globalTypes.d.luau
 Thumbs.db
 *.blend1
 __pycache__/
+
+# Ảnh kiểm từng model do tools/models/chuan_hoa.py sinh lại được (ảnh tổng ở docs/design/model/GD1)
+/assets/renders/GD1/
