@@ -10,7 +10,7 @@ local MovementController = require(script.Parent.MovementController)
 
 export type Info = { cells: number, capacity: number, weight: number }
 
-local InventoryController = {}
+local InventoryController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local inventory: Types.Inventory = { equipment = {}, cells = {}, safe = {}, quick = {} }
 local info: Info = { cells = 6, capacity = 30, weight = 0 }

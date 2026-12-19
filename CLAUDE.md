@@ -82,6 +82,8 @@ tests/                             test Lune: tests/*.spec.luau
 
 Thêm Service/Controller/màn UI: chỉ tạo file mới trong đúng thư mục, không sửa file "tổng".
 
+Game có hai place dùng chung một bộ code (`docs/places.md`): place căn cứ (`base.project.json`, EG-Base) và place trận (`default.project.json`, EG-Map1, cũng là place chạy chặng A trong Studio). Service/Controller chỉ chạy ở một place thì khai báo trong bảng của nó: `local X = { Places = { "raid" } }`; không khai báo là chạy ở mọi place. Sửa cây Rojo thì sửa cả hai file project (test Lune bắt lệch).
+
 ## Luật code
 
 - Mọi file Luau bắt đầu bằng `--!strict`. Không để cảnh báo kiểu.
@@ -112,6 +114,8 @@ selene src tests tools
 lune run tests/run
 lune run tools/validate   # khi đã có
 rojo build default.project.json --output build/ExtractionGame.rbxl
+rojo build base.project.json --output build/ExtractionGame-Base.rbxl
+lune run scripts/check-places
 ```
 
 - Nhánh: `claude/<giai-doan>-<viec>`, ví dụ `claude/g1-raid-service`. Mỗi nhánh một task.
@@ -120,6 +124,7 @@ rojo build default.project.json --output build/ExtractionGame.rbxl
 ## Studio MCP
 
 - Chạy thử qua Remote Control trên máy DESKTOP của Tuán, repo ở `D:\Roblox\extraction-game`. Mỗi AI một cửa sổ Studio: Claude mở place game, Codex mở place AssetGallery. Xác nhận đúng place trước khi làm.
+- Game Dev có hai place: căn cứ EG-Base (10790495525, `rojo serve base.project.json`, cổng 34873) và trận EG-Map1 (10790496116, `rojo serve`, cổng 34872).
 - Khi test đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server.
 - Code chỉ sửa trong repo rồi đồng bộ qua Rojo, không sửa script trực tiếp trong Studio.
 - Lưu qua MCP không publish. Publish luôn do Tuán bấm.

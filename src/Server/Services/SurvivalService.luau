@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Survival)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 
-local SurvivalService = {}
+local SurvivalService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local states: { [Model]: Survival.State } = {}
 

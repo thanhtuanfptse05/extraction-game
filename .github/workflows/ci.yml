@@ -78,9 +78,13 @@ jobs:
           else
             echo "wally.toml chưa có thư viện nào."
           fi
-      - run: |
+      - name: Build hai place (trận, căn cứ)
+        run: |
           mkdir -p build
           rojo build default.project.json --output build/ExtractionGame.rbxl
+          rojo build base.project.json --output build/ExtractionGame-Base.rbxl
+      - name: Kiểm hai place đúng vai, đủ code
+        run: lune run scripts/check-places
       - name: Xuất bảng dịch CSV
         run: lune run scripts/export-localization
       - uses: actions/upload-artifact@v4
@@ -88,6 +92,7 @@ jobs:
           name: ExtractionGame-place
           path: |
             build/ExtractionGame.rbxl
+            build/ExtractionGame-Base.rbxl
             build/localization.csv
           retention-days: 14
 

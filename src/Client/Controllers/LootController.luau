@@ -15,7 +15,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local TOGGLE_KEY = Enum.KeyCode.Tab
 local TAKE_KEY = Enum.KeyCode.F
 
-local LootController = {}
+local LootController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local open = false
 local container: LootScreen.ContainerView? = nil
