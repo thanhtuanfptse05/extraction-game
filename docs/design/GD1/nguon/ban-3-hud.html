@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 3: HUD trạng thái xấu, dấu trúng, đèn</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+const ST = {
+  vi: { bleed: "Chảy máu", bone: "Gãy xương", stun: "Choáng", pain: "Đau", wound: "Vết thương nặng" },
+  en: { bleed: "Bleeding", bone: "Fracture", stun: "Dazed", pain: "Pain", wound: "Severe wound" },
+};
+function minimap() {
+  return `<div class="mini"><svg viewBox="0 0 140 140" width="100%" height="100%"><rect x="20" y="30" width="36" height="8" fill="#6f7f6a"/><rect x="90" y="50" width="8" height="40" fill="#6f7f6a"/><rect x="34" y="96" width="30" height="8" fill="#6f7f6a"/><circle cx="112" cy="24" r="7" fill="#57d07a" stroke="#0b1a10" stroke-width="2"/><circle cx="96" cy="100" r="5" fill="#ff4d4d" stroke="#3a0b0b" stroke-width="2"/><path d="M70 62l9 20-9-5-9 5z" fill="#fff" stroke="#0b1a10" stroke-width="2"/></svg></div>`;
+}
+const allBadges = () => sbadge("bleed", { isNew: true }) + sbadge("bone") + sbadge("stun", { ring: 60, sec: 4 }) + sbadge("pain") + sbadge("wound");
+
+// ================= 3a: HUD trên PC =================
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD1.6-3a-hud-pc">
+ <h1>GĐ1.6 · Bản 3 · HUD trạng thái xấu, dấu trúng, chỉ báo đèn (PC, tiếng Việt)</h1>
+ <p class="lead">HUD trong trận theo bộ khung mẫu C, thêm phần GĐ1: icon trạng thái xấu trên thanh máu, dấu trúng quanh tâm ngắm, chỉ báo đèn trên ô vũ khí, thời gian chờ lăn né cạnh thanh thể lực. Vẽ đủ năm trạng thái một lúc để thấy chỗ; trong trận thường chỉ có một hai cái. Số chỉ là ví dụ.</p>
+ <div class="screen">${sceneBg(false)}<div class="vig"></div>
+  <div class="toast" style="top:16px">${ST.vi.bleed} · cần đồ cầm máu để chữa</div>
+  ${minimap()}
+  <div class="cross" style="top:44%"></div>
+  <div class="hm" style="top:44%">${hitmark("pen", 64)}</div>
+  ${statusBlock({ badges: allBadges(), hp: 58 / 80 * 80, cap: 20, drain: 6, hpText: "58", st: 40, stText: "40", roll: rollChip(45), wl: "medium", kg: "31,4", wp: 70 })}
+  ${quickBar()}
+  ${lightInd({ kind: "hat", on: true, pct: 75, key: "L", style: "position:absolute;right:16px;bottom:178px" })}
+  ${weaponBox({ name: NM("rifle"), mag: 24, reserve: 90, inMag: 4, mode: "auto", modeKey: "B", tierKey: "T" })}
+  ${ann(1, 256, 717)}${ann(2, 119, 686)}${ann(3, 282, 757)}${ann(4, 282, 788)}${ann(5, 1363, 685)}${ann(6, 838, 360)}${ann(7, 360, 20)}${ann(8, 1418, 780)}
+ </div>
+ ${legend([
+   "<b>Icon trạng thái xấu</b> xếp một hàng trên thanh máu, theo thứ tự dính. Icon mới có viền đỏ nhạt trong 2 giây (không nháy). Không có trạng thái thì hàng này không chiếm chỗ.",
+   "<b>Choáng tự hết</b> nên có vòng quét và số giây còn lại ở góc icon. Các trạng thái khác không tự hết nên không có đồng hồ (D-021).",
+   "<b>Thanh máu</b>: chảy máu thì có một đoạn sáng ngay đầu thanh, cho thấy máu đang tụt; vết thương nặng thì phần cuối thanh bị gạch chéo, là phần máu tối đa đã mất cho tới khi chữa.",
+   "<b>Chờ lăn né</b> (D-032): lăn xong thì icon lăn có kim quét hiện cạnh thanh thể lực, hết chờ thì biến mất. Gãy xương thì icon có dấu cấm.",
+   "<b>Chỉ báo đèn</b>: loại đèn đang dùng, bật hay tắt, thanh độ bền; phím L. Không mang đèn thì không hiện.",
+   "<b>Dấu trúng</b> quanh tâm ngắm: xuyên và bị chặn khác cả màu lẫn hình (ô 3 bản sau).",
+   "<b>Báo trạng thái mới</b> ở góc trên trái như báo nhặt đồ của chặng A: tên trạng thái và loại món cần để chữa.",
+   "<b>Ô vũ khí</b>: cấp đạn trong băng, chế độ bắn, phím đổi cấp đạn (xem bản 4).",
+ ])}
+</section>`);
+
+// ================= 3b: các trạng thái =================
+function stunScene() {
+  return `<div style="position:relative;width:100%;height:240px;border-radius:10px;overflow:hidden">
+    <svg viewBox="0 0 830 468" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;filter:blur(2.5px)"><use href="#scene"/></svg>
+    <svg viewBox="0 0 830 468" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;filter:blur(3px);opacity:.35;transform:translate(14px,6px)"><use href="#scene"/></svg>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(123,92,255,0) 40%,rgba(40,24,90,.55) 100%)"></div>
+    <div class="cross" style="top:50%;transform:translate(-50%,-50%) scale(1.6)"></div>
+    <div style="position:absolute;left:12px;bottom:12px">${sbadge("stun", { ring: 60, sec: 4 })}</div>
+  </div>`;
+}
+const hmTile = (kind, title, note, extra = "", head = false) => `<div style="text-align:center;width:150px">
+  <div style="position:relative;width:110px;height:110px;margin:0 auto;border-radius:12px;background:#3d5236;overflow:hidden">
+   <div class="cross" style="top:50%"></div><div class="hm">${hitmark(kind, 66, head)}</div>${extra}</div>
+  <div style="font:700 14px/1.2 Kanit;color:var(--chrome-text);margin-top:8px">${title}</div>
+  <div style="font:500 12px/1.35 Kanit;color:var(--chrome-dim);margin-top:4px">${note}</div></div>`;
+add(`<section class="board" id="GD1.6-3b-hud-trang-thai">
+ <h1>GĐ1.6 · Bản 3 · Trạng thái xấu, dấu trúng, đèn, lăn né: từng trạng thái</h1>
+ <p class="lead">Không có hiệu ứng nào nháy hay chớp sáng (luật Roblox: không quá 3 lần một giây). Thời gian, độ mờ, độ rung là thông số tạm của luồng trạng thái xấu.</p>
+ <div class="tiles" style="grid-template-columns:1fr 1fr">
+  <div class="tile"><p class="lbl">1 · Năm trạng thái xấu (D-021, D-033)</p>
+   <table style="width:100%;border-collapse:collapse;font:500 13px/1.35 Kanit;color:var(--chrome-dim)">
+    ${[["bleed", "Mất máu dần, không tự hết. Không chữa thì chết.", "Đoạn sáng chạy ở đầu thanh máu."],
+       ["bone", "Đi chậm, không chạy nhanh, không lăn né.", "Icon lăn có dấu cấm; trên điện thoại nút chạy và nút lăn mờ đi."],
+       ["stun", "Màn hình mờ hoặc rung, ngắm lệch trong một lúc.", "Vòng quét và số giây; màn hình như ô 2."],
+       ["pain", "Mọi hành động tốn thể lực hơn tới khi dùng thuốc.", "Chỉ icon (thanh thể lực tụt nhanh hơn là đủ thấy)."],
+       ["wound", "Máu tối đa giảm tới khi chữa.", "Phần cuối thanh máu gạch chéo."]].map(([k, e, s]) =>
+      `<tr style="border-top:1px solid #2a3142"><td style="padding:8px 10px 8px 0;width:52px">${sbadge(k)}</td><td style="padding:8px 10px 8px 0;width:150px"><b style="color:var(--chrome-text);font-weight:700">${ST.vi[k]}</b><br>${ST.en[k]}</td><td style="padding:8px 10px 8px 0">${e}</td><td style="padding:8px 0">${s}</td></tr>`).join("")}
+   </table>
+   <p class="cap">Đòn nhẹ gây choáng, đòn nặng gây thẳng vết thương nặng; đau là mức giữa (D-021). Icon hình vẽ, không có chữ, để khỏi tràn chữ khi dịch; tên đầy đủ hiện ở báo góc trên trái và khi bấm vào icon trong màn balo.</p>
+  </div>
+  <div class="tile"><p class="lbl">2 · Choáng: hiệu ứng màn hình</p>
+   ${stunScene()}
+   <p class="cap">Màn hình mờ nhẹ, hình nhòe lệch một chút, mép tối tím; tâm ngắm nở to vì ngắm lệch. Rung camera nhỏ và chậm, không chớp. Hết giờ thì mọi thứ trở lại trong nửa giây. Người chơi tắt bớt rung được trong cài đặt (D-027 có mục cài đặt; làm ở GĐ6).</p>
+  </div>
+  <div class="tile"><p class="lbl">3 · Dấu trúng (D-019)</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    ${hmTile("pen", "Xuyên giáp hoặc không giáp", "X trắng, tiếng trúng thường")}
+    ${hmTile("block", "Bị giáp chặn", "X xanh xám có khiên giữa, tiếng keng")}
+    ${hmTile("pen", "Trúng đầu", "X trắng có vòng tròn giữa", "", true)}
+    ${hmTile("block", "Trúng đầu, giáp đầu chặn", "X xanh xám, vòng tròn và khiên", "", true)}
+    ${hmTile("kill", "Hạ gục", "X đỏ, to hơn")}
+    ${hmTile("pen", "Súng săn, nhiều viên", "Một dấu cho cả loạt, kèm số viên trúng", `<span class="hudtxt" style="position:absolute;right:8px;top:8px;font:800 15px/1 Kanit">×6</span>`)}
+   </div>
+   <p class="cap">Khác nhau cả màu lẫn hình (khiên, vòng tròn) để người mù màu vẫn phân biệt. Dấu hiện 0,25 giây rồi mờ dần. Súng săn bắn nhiều viên: các viên trúng trong 0,1 giây gộp thành một dấu; có viên xuyên thì dấu là xuyên. Số sát thương bay ra là việc của GĐ6 (D-025).</p>
+  </div>
+  <div class="tile"><p class="lbl">4 · Chỉ báo đèn (D-014, D-020, D-083)</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:center;background:#3d5236;padding:14px;border-radius:10px">
+    ${lightInd({ kind: "flash", on: false, pct: 90, key: "L" })}<span class="cap" style="margin:0">Đèn pin trên tay, tắt</span>
+    ${lightInd({ kind: "flash", on: true, pct: 90, key: "L" })}<span class="cap" style="margin:0">Đèn pin trên tay, bật</span>
+    ${lightInd({ kind: "hat", on: true, pct: 75, key: "L" })}<span class="cap" style="margin:0">Mũ có đèn, bật</span>
+    ${lightInd({ kind: "hat", on: true, pct: 12, key: "L" })}<span class="cap" style="margin:0">Sắp hết độ bền (dưới 20%): thanh cam</span>
+    ${lightInd({ kind: "hat", on: false, pct: 0, key: "L", text: "Hết" })}<span class="cap" style="margin:0">Hết độ bền: không bật được, thanh đỏ</span>
+   </div>
+   <p class="cap">Hiện khi đang cầm đèn pin hoặc đội mũ có đèn; không có thì ẩn. Phím L bật tắt đèn đang cầm, không cầm thì mũ có đèn <span class="prop">đề xuất phím</span>. Bật đèn làm lộ vị trí nên trạng thái Bật phải nhìn thấy ngay. Đèn pin cầm tay thì không dùng được súng: ô vũ khí đổi thành đèn pin (ô 6).</p>
+  </div>
+  <div class="tile"><p class="lbl">5 · Chờ lăn né (D-032) và ở căn cứ (D-021)</p>
+   <div style="display:flex;gap:26px;align-items:center;background:#3d5236;padding:14px;border-radius:10px">
+    <div style="display:flex;gap:10px;align-items:center">${rollChip(90)}${rollChip(50)}${rollChip(15)}<span class="cap" style="margin:0">vừa lăn → sắp lăn lại được</span></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="roll" style="opacity:.6"><svg><use href="#g-roll"/></svg><svg style="position:absolute;width:30px;height:30px;left:-3px;top:-3px"><use href="#g-no"/></svg></span><span class="cap" style="margin:0">gãy xương: không lăn được</span></div>
+   </div>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:14px;background:#2b3340;padding:14px;border-radius:10px">
+    ${sbadge("bleed", { paused: true })}${sbadge("bone", { paused: true })}${sbadge("wound", { paused: true })}
+    <span class="cap" style="margin:0 0 0 8px">Ở căn cứ: icon xám có dấu tạm dừng, vẫn còn trạng thái nhưng không có hậu quả (không mất máu, vẫn chạy và lăn). Vào trận thì icon có màu lại. Chết thì xóa hết (D-043, D-069).</span>
+   </div>
+   <p class="cap">Thời gian chờ lăn đang là 0,6 giây (thông số tạm, luồng trạng thái xấu). Icon chỉ hiện trong lúc chờ.</p>
+  </div>
+  <div class="tile"><p class="lbl">6 · Cầm đèn pin thay súng</p>
+   <div style="position:relative;height:200px;background:#3d5236;border-radius:10px;overflow:hidden">
+    ${lightInd({ kind: "flash", on: true, pct: 90, key: "L", style: "position:absolute;right:16px;bottom:124px" })}
+    <div class="ammo"><small class="hudtxt">${NM("flash")}</small><div style="display:flex;justify-content:flex-end;align-items:center;gap:8px"><svg style="width:54px;height:54px"><use href="#i-flash"/></svg></div><div class="hudtxt" style="font:600 12px/1 Kanit;margin-top:4px">Không bắn được khi cầm đèn · ${kc("1", true)} cầm súng</div></div>
+   </div>
+   <p class="cap">Đèn pin lấy ra từ ô dùng nhanh như món dùng được khác (D-083). Trong lúc cầm: ô vũ khí hiện đèn pin, nút bắn không làm gì. Đổi lại súng thì có thời gian cầm súng lên (bản 4).</p>
+  </div>
+ </div>
+</section>`);
+
+// ================= 3c: điện thoại và tiếng Anh =================
+function phoneHud() {
+  KEYBOARD = false;
+  const h = `<div class="screen phone">${sceneBg(false)}<div class="vig"></div>
+   <div class="topbar-guide"><span>thanh của Roblox</span></div><span class="rbx" style="left:52px"></span><span class="rbx" style="left:90px"></span>
+   <div style="position:absolute;left:55px;top:52px;width:200px">
+    <div class="srowi" style="gap:6px;margin-bottom:6px">${sbadge("bleed", { style: "width:34px;height:34px" })}${sbadge("bone", { style: "width:34px;height:34px" })}${sbadge("stun", { ring: 60, sec: 4, style: "width:34px;height:34px" })}</div>
+    <div class="srow" style="margin-bottom:5px"><svg class="si"><use href="#s-hp"/></svg>${bar(60, "var(--hp)", { drain: 6, style: "height:16px" })}<em class="hudtxt" style="font-size:13px">58</em></div>
+    <div class="srow" style="margin-bottom:0"><svg class="si"><use href="#s-st"/></svg>${bar(40, "var(--st)", { style: "height:16px" })}<em class="hudtxt" style="font-size:13px">40</em></div>
+   </div>
+   <div class="mini" style="width:96px;height:96px;right:56px;top:48px"></div>
+   <div class="cross" style="top:46%"></div>
+   <span class="stick" style="left:70px;bottom:30px;width:120px;height:120px"></span>
+   <div class="quick" style="bottom:22px">${cell({ w: 54, ic: "med_Gauze", k: "4" })}${cell({ w: 54, ic: "flash", k: "5" })}${cell({ w: 54, ic: "water", k: "6" })}</div>
+   <span class="tbtn" style="right:60px;bottom:40px;width:84px;height:84px"><svg><use href="#t-fire"/></svg></span>
+   <span class="tbtn" style="right:158px;bottom:30px;width:56px;height:56px"><svg><use href="#t-reload"/></svg></span>
+   <span class="tbtn" style="right:150px;bottom:98px;width:56px;height:56px"><svg><use href="#t-aim"/></svg></span>
+   <span class="tbtn dis" style="right:84px;bottom:136px;width:52px;height:52px"><svg><use href="#t-roll"/></svg><svg style="position:absolute;width:22px;height:22px;right:-4px;top:-4px"><use href="#g-no"/></svg></span>
+   <span class="tbtn dis" style="right:24px;bottom:136px;width:52px;height:52px"><svg><use href="#t-run"/></svg></span>
+   <span class="tbtn" style="right:228px;bottom:86px;width:48px;height:48px;background:rgba(255,230,120,.45)"><svg><use href="#t-bulb"/></svg></span>
+   <div style="position:absolute;right:164px;top:52px">${lightInd({ kind: "hat", on: true, pct: 75 })}</div><div style="position:absolute;right:60px;top:150px;display:flex;align-items:center;gap:6px">${tierBadge(4, 22)}<span class="big" style="font:800 26px/1 Kanit;color:#fff">24<span style="font-size:15px;color:#e3e9f5"> / 90</span></span></div>
+   <div class="safe-guide" style="left:47px;right:47px;top:44px;bottom:21px"></div>
+  </div>`;
+  KEYBOARD = true;
+  return h;
+}
+add(`<section class="board" id="GD1.6-3c-hud-dien-thoai-en">
+ <h1>GĐ1.6 · Bản 3 · Điện thoại và tiếng Anh</h1>
+ <p class="lead">Trên điện thoại góc dưới trái là cần di chuyển, nên thanh máu, thể lực và icon trạng thái lên góc trên trái, dưới thanh của Roblox. Bố cục nút cảm ứng ở đây chỉ để đặt chỗ cho phần GĐ1; nút cảm ứng thật làm ở GĐ6.</p>
+ <div style="display:flex;gap:26px;align-items:flex-start">
+  <div>${phoneHud()}</div>
+  <div class="tile" style="flex:1"><p class="lbl">Trên điện thoại</p>
+   <div class="cap" style="margin-top:0">
+    <p><b>Icon trạng thái</b> nhỏ hơn (34) và tối đa ba cái một hàng, cái thứ tư xuống hàng.</p>
+    <p style="margin-top:6px"><b>Gãy xương</b>: nút lăn và nút chạy nhanh mờ đi, nút lăn có dấu cấm. <b>Chờ lăn</b>: kim quét chạy trên chính nút lăn.</p>
+    <p style="margin-top:6px"><b>Đèn</b>: một nút bóng đèn cạnh nút thay đạn thay cho phím L; chỉ báo đèn nằm trên cụm nút bắn.</p>
+    <p style="margin-top:6px"><b>Dấu trúng</b> như PC.</p>
+   </div>
+  </div>
+ </div>
+ <div class="sect"><p class="lbl">Tiếng Anh</p>
+  <div class="screen" style="width:1600px;height:300px">${sceneBg(false)}<div class="vig"></div>
+   ${(() => { LANG = "en"; const ST_EN = ST.en; const h = `<div class="toast" style="top:16px">${ST_EN.bleed} · needs a bleeding treatment</div>`
+      + statusBlock({ badges: allBadges(), hp: 58, cap: 20, drain: 6, hpText: "58", st: 40, stText: "40", roll: rollChip(45), wl: "medium", kg: "31.4", wp: 70 })
+      + lightInd({ kind: "hat", on: true, pct: 75, key: "L", text: "On", style: "position:absolute;right:16px;bottom:178px" })
+      + weaponBox({ name: NM("rifle"), mag: 24, reserve: 90, inMag: 4, mode: "auto", modeKey: "B", tierKey: "T" }); LANG = "vi"; return h; })()}
+  </div>
+ </div>
+</section>`);
+</script>
+</body></html>
