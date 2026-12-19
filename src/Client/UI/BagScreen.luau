@@ -1012,14 +1012,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		bodyBagTitleRow.Visible = isBody
 		local rest: { number } = {}
 		if isBody then
-			local layout = BagView.bodyLayout(items, Items.byId)
+			local bodyLayout = BagView.bodyLayout(items, Items.byId)
 			for slot, made in bodyEquip do
-				local index = layout.equipment[slot]
+				local index = bodyLayout.equipment[slot]
 				made.target.key = index or (#items + 1)
 				made.target.active = true
 				show(made, if index then items[index] else nil, `loot.slot.{slot}`)
 			end
-			rest = layout.rest
+			rest = bodyLayout.rest
 		else
 			for _, made in bodyEquip do
 				made.target.active = false
