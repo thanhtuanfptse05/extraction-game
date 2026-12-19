@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H19",
+    "code": "S62",
+    "tier": 6,
+    "title": "Aegis Assault",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "515882",
+      "5f6593",
+      "35395a",
+      "7279ab",
+      "b594f1"
+    ],
+    "colors": {
+      "plate": "494f78",
+      "bevel": "6d74a5",
+      "trim": "2a2d49",
+      "strap": "3b3b60",
+      "accent": "b594f1",
+      "cup": "3a3f61",
+      "mount": "5e6492",
+      "metal": "5b5f88",
+      "rim": "191c32",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "494c6d",
+      "foam": "242741",
+      "lining": "343556",
+      "recess": "10111f",
+      "wire": "262639",
+      "pad": "2b2c4a",
+      "stitch": "e2c6ff",
+      "hinge": "2a2d49",
+      "clamp": "494c6d",
+      "bright": "aab9bc",
+      "felt": "242741",
+      "core": "0f111e",
+      "patch": "343556"
+    },
+    "seed": 2719,
+    "camera": [
+      34,
+      9,
+      2.23
+    ]
+  },
+  "triangles": {
+    "Helmet": 6582
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "702c428eb108687a8a43c983460761c6afaf87ce44a22005ad6a5879f3d0503c",
+    "helmet.blend": "107c321d4fedf9e22db3b1021aa898abcc0813acb75bab9d883fc9c7b1a62646",
+    "helmet.fbx": "2f87eda3785ed2ae124f67af7b241bbb54399c60f0d7737a02a6b604d081d365",
+    "palette.png": "4884bfb53f771e2e09fac5bd1ad1f7e81ec4e043f40e019c146127d85632323c",
+    "preview.png": "e984f1f7bdad341fdcff26ddc489076af83ad6efc3f3fa2e9d5bec9100500094",
+    "side.png": "964895f54ca21b504d6cceb2dd3da57bccfe17558cf53c76ee07dc1b83726191"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 1,
+    "title": "Scout",
+    "seed": 1601,
+    "cover": [
+      "c7aa7a",
+      "d2b686",
+      "896d52",
+      "e1c798",
+      "f69d4b"
+    ],
+    "colors": {
+      "plate": "c7aa7a",
+      "bevel": "dfc495",
+      "trim": "705442",
+      "strap": "98704e",
+      "accent": "f69d4b",
+      "cup": "9d815f",
+      "mount": "d5b989",
+      "metal": "ab957a",
+      "rim": "493a31",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "897762",
+      "foam": "624b3c",
+      "lining": "876449",
+      "recess": "2d241e",
+      "wire": "423735",
+      "pad": "725640",
+      "stitch": "f3ddb3",
+      "hinge": "705442",
+      "clamp": "897762",
+      "bright": "aab9bc",
+      "felt": "624b3c",
+      "core": "2c231d",
+      "patch": "876449"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 5732
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "ece582cd9e30084319e2a49b312f6162fe6aa5a0cb972c18491f379661d24c72",
+    "helmet.blend": "03c5e7a20f56454c581ba58f172ee4ffb0154ead8eb9ef2e00349bfe048b1180",
+    "helmet.fbx": "bf9f9ecf0c86157541067e8b01db40fc5177099b37b239f7d01a432ad9e80f61",
+    "palette.png": "c74e8b2318b1089e582a521dc18acdf1275a0db8a7b6a614924e0831d29f25f0",
+    "preview.png": "08df803fddba5682e6fd50a63c64c9ff118aad41c71e9aa3f3713ad3b2c1598d",
+    "side.png": "8659473d76eaea814038db76b781d588424711e8ade1fdbb4b066cd85f714f78"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 2,
+    "title": "Operator",
+    "seed": 1602,
+    "cover": [
+      "7c9156",
+      "899e60",
+      "4c5a3f",
+      "9cb26f",
+      "f2bb57"
+    ],
+    "colors": {
+      "plate": "7c9156",
+      "bevel": "99af6c",
+      "trim": "384435",
+      "strap": "596240",
+      "accent": "f2bb57",
+      "cup": "5b6c46",
+      "mount": "8da263",
+      "metal": "73845e",
+      "rim": "25332b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "5c6a4b",
+      "foam": "313e31",
+      "lining": "4b553b",
+      "recess": "17201b",
+      "wire": "28302c",
+      "pad": "404b36",
+      "stitch": "d3dca7",
+      "hinge": "384435",
+      "clamp": "5c6a4b",
+      "bright": "aab9bc",
+      "felt": "313e31",
+      "core": "161f1a",
+      "patch": "4b553b"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 7812
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "6e79075ac13caeb14c4fc9a930408adee0eaa7dbad56edbb12f9932fb3f116eb",
+    "helmet.blend": "6fd7126baace98af8ea21999a33e80d20ec7fefdbd4c426744d0d860f5d1e49f",
+    "helmet.fbx": "d238d0dcdd76966159105e9eed93939a3d9d7f22dbeec46987b21bd96220b565",
+    "palette.png": "c2f295da8a8b1e0a5248eb57751fe2814a75f685eb1e4f8677199895760627ab",
+    "preview.png": "67ca710770913b23d7bee2cc8f4460f33f0146ac7c021e358f2f1d5fecdcb7e1",
+    "side.png": "45e425d837f5c46ffaec52555ba182222180616df9cacbfe997261ffda0389d8"
+  }
+}

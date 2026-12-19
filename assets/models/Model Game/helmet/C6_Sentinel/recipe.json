@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 6,
+    "title": "Sentinel",
+    "seed": 1606,
+    "cover": [
+      "494f78",
+      "595f8c",
+      "333757",
+      "7178a9",
+      "b594f1"
+    ],
+    "colors": {
+      "plate": "494f78",
+      "bevel": "6d74a5",
+      "trim": "2a2d49",
+      "strap": "3b3b60",
+      "accent": "b594f1",
+      "cup": "3a3f61",
+      "mount": "5e6492",
+      "metal": "5b5f88",
+      "rim": "191c32",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "494c6d",
+      "foam": "242741",
+      "lining": "343556",
+      "recess": "10111f",
+      "wire": "262639",
+      "pad": "2b2c4a",
+      "stitch": "e2c6ff",
+      "hinge": "2a2d49",
+      "clamp": "494c6d",
+      "bright": "aab9bc",
+      "felt": "242741",
+      "core": "0f111e",
+      "patch": "343556"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 9690
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "5cdb92b0a88705b6389dc83c3b6ac753d6c49078ddad47dbad7b8e224f7cd983",
+    "helmet.blend": "219b02d146c5ff59b8c4face4ffe8716b7093ed62b5c1c6cb33fa0cd32659cff",
+    "helmet.fbx": "0e5a5cca9174a3cd83c35341c7c30e1a12953cb8f867a9cdda33766f16bc0451",
+    "palette.png": "4219a365286e4047920362ae5458fbe57b733a611f2d426e694f9f12e1c88361",
+    "preview.png": "f1973d32b3a121101194dcfa710a0aa921f9c6f35a0ee432c2d62caed8609081",
+    "side.png": "3a364dc152569fdbe7074ad258260bb9f2bce806972d93b517e9184cc33f4166"
+  }
+}
