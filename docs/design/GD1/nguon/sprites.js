@@ -1,0 +1,58 @@
+// Hình vẽ dùng chung của bản vẽ GĐ1.6 (SVG). Ảnh món lấy từ icons/ (cắt tạm từ ảnh xem trước của model có sẵn).
+document.write(`<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="scene" viewBox="0 0 830 468" preserveAspectRatio="xMidYMid slice">
+  <rect width="830" height="468" fill="#3d5236"/>
+  <rect width="830" height="150" fill="#5d7a66"/>
+  <path d="M0 150h830v40H0z" fill="#33472f"/>
+  <g fill="#24361f"><path d="M60 170l28-90 28 90z"/><path d="M150 180l34-120 34 120z"/><path d="M640 175l30-100 30 100z"/><path d="M730 185l36-125 36 125z"/><path d="M300 160l20-70 20 70z"/><path d="M520 160l22-76 22 76z"/></g>
+  <g fill="#4a6140"><ellipse cx="200" cy="330" rx="150" ry="26"/><ellipse cx="640" cy="390" rx="170" ry="30"/></g>
+  <path d="M560 250l50-56 50 56z" fill="#8a8a66"/><path d="M596 250l14-30 14 30z" fill="#3a3a2c"/>
+  <rect x="250" y="246" width="54" height="34" fill="#7b6748"/><rect x="250" y="246" width="54" height="8" fill="#96805c"/>
+  <rect x="640" y="292" width="74" height="26" fill="#5c6460"/>
+  <g transform="translate(415 300)"><rect x="-17" y="-2" width="34" height="46" rx="8" fill="#4f5d38"/><rect x="-22" y="6" width="44" height="50" rx="10" fill="#39424a"/><circle cx="0" cy="-20" r="15" fill="#c79a74"/><path d="M-15 -24a15 15 0 0 1 30 0z" fill="#3a2a1e"/><rect x="-18" y="56" width="14" height="34" rx="5" fill="#2e353b"/><rect x="4" y="56" width="14" height="34" rx="5" fill="#2e353b"/></g>
+ </symbol>
+ <symbol id="s-hp" viewBox="0 0 18 18"><path d="M7 2h4v5h5v4h-5v5H7v-5H2V7h5z" fill="#ff4d4d"/></symbol>
+ <symbol id="s-st" viewBox="0 0 18 18"><path d="M10 1L3 10h5l-1 7 8-10h-5z" fill="#ffd23c"/></symbol>
+ <symbol id="s-hu" viewBox="0 0 18 18"><path d="M11 2c4 0 6 4 5 7-1 4-5 5-8 4l-3 3-2-2 3-3c-1-4 1-9 5-9z" fill="#ff9a3c"/></symbol>
+ <symbol id="s-th" viewBox="0 0 18 18"><path d="M9 1c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z" fill="#4fd0ff"/></symbol>
+
+ <symbol id="a-pistol" viewBox="0 0 48 48"><rect x="9" y="25" width="30" height="15" rx="2" fill="#7a5a3c"/><rect x="9" y="25" width="30" height="4" fill="#94714f"/><g fill="#d9a441"><path d="M14 25v-6a3 3 0 0 1 6 0v6z"/><path d="M21 25v-6a3 3 0 0 1 6 0v6z"/><path d="M28 25v-6a3 3 0 0 1 6 0v6z"/></g></symbol>
+ <symbol id="a-smg" viewBox="0 0 48 48"><rect x="8" y="24" width="32" height="16" rx="2" fill="#4d5a6b"/><rect x="8" y="24" width="32" height="4" fill="#66758a"/><g fill="#d9a441"><path d="M12 24v-8l2.5-4 2.5 4v8z"/><path d="M19 24v-8l2.5-4 2.5 4v8z"/><path d="M26 24v-8l2.5-4 2.5 4v8z"/><path d="M33 24v-8l2.5-4 2.5 4v8z"/></g></symbol>
+ <symbol id="a-shell" viewBox="0 0 48 48"><rect x="8" y="26" width="32" height="14" rx="2" fill="#6b4a32"/><g><rect x="11" y="10" width="7" height="17" rx="1.5" fill="#d9483b"/><rect x="11" y="22" width="7" height="5" fill="#d9a441"/><rect x="20.5" y="10" width="7" height="17" rx="1.5" fill="#d9483b"/><rect x="20.5" y="22" width="7" height="5" fill="#d9a441"/><rect x="30" y="10" width="7" height="17" rx="1.5" fill="#d9483b"/><rect x="30" y="22" width="7" height="5" fill="#d9a441"/></g></symbol>
+ <symbol id="a-rifle" viewBox="0 0 48 48"><rect x="8" y="22" width="32" height="18" rx="2" fill="#5d6b3c"/><rect x="8" y="22" width="32" height="5" fill="#768650"/><g fill="#d9a441"><path d="M13 22v-8l3-5 3 5v8z"/><path d="M21 22v-8l3-5 3 5v8z"/><path d="M29 22v-8l3-5 3 5v8z"/></g></symbol>
+ <symbol id="a-sniper" viewBox="0 0 48 48"><rect x="8" y="26" width="32" height="14" rx="2" fill="#3f454a"/><rect x="8" y="26" width="32" height="4" fill="#5a6066"/><g fill="#c9933a"><path d="M14 26v-12l3-7 3 7v12z"/><path d="M22.5 26v-12l3-7 3 7v12z"/><path d="M31 26v-12l3-7 3 7v12z"/></g></symbol>
+ <symbol id="a-belt" viewBox="0 0 48 48"><path d="M4 34c8-6 14-8 20-8s12 2 20 8" stroke="#555d63" stroke-width="5" fill="none"/><g fill="#d9a441"><path d="M8 31l-2-10 3-4 3 4 0 8z"/><path d="M16 28l-1-11 3-4 3 4 0 10z"/><path d="M25 27v-11l3-4 3 4v11z"/><path d="M34 29l1-10 3-4 3 4-2 11z"/></g></symbol>
+
+ <symbol id="i-flash" viewBox="0 0 48 48"><g transform="rotate(-35 24 24)"><rect x="6" y="19" width="26" height="10" rx="3" fill="#9aa0a6"/><path d="M32 16h8v16h-8z" fill="#b8bec4"/><rect x="40" y="17" width="3" height="14" rx="1" fill="#ffe27a"/><rect x="14" y="21" width="6" height="6" rx="1" fill="#6b7178"/></g></symbol>
+ <symbol id="i-lamphat" viewBox="0 0 48 48"><path d="M8 32a16 16 0 0 1 32 0z" fill="#9aa0a6"/><rect x="6" y="31" width="36" height="5" rx="2" fill="#7c828a"/><rect x="19" y="12" width="10" height="8" rx="2" fill="#6b7178"/><circle cx="24" cy="16" r="3" fill="#ffe27a"/></symbol>
+ <symbol id="g-lock" viewBox="0 0 16 16"><path d="M2 3h8l4 5-4 5H2z" fill="#ffd23c" stroke="#4a5060" stroke-width="1.6"/><circle cx="5" cy="8" r="1.6" fill="#4a5060"/></symbol>
+ <symbol id="g-broken" viewBox="0 0 16 16"><path d="M8 1l2 4-3 2 3 3-2 5" stroke="#ff4d4d" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="g-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#ef4040" stroke-width="3"/><path d="M5 19L19 5" stroke="#ef4040" stroke-width="3"/></symbol>
+ <symbol id="g-pause" viewBox="0 0 12 12"><rect x="3" y="2.5" width="2" height="7" rx="1" fill="#4a5060"/><rect x="7" y="2.5" width="2" height="7" rx="1" fill="#4a5060"/></symbol>
+ <symbol id="g-arrow" viewBox="0 0 60 24"><path d="M2 12h48" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M42 3l12 9-12 9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="g-dropbox" viewBox="0 0 64 64"><path d="M32 4v22" stroke="#6a6055" stroke-width="6" stroke-linecap="round"/><path d="M21 17l11 11 11-11" stroke="#6a6055" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 34h48v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#b08a5a" stroke="#4a5060" stroke-width="3"/><path d="M8 34l6-6h36l6 6" fill="#c9a26e" stroke="#4a5060" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="40" width="12" height="8" rx="2" fill="#4a5060"/></symbol>
+ <symbol id="l-crate" viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="19" rx="2" fill="#a07a4c" stroke="#4a5060" stroke-width="2"/><path d="M3 14h26M3 21h26M10 8v19M22 8v19" stroke="#7b5c37" stroke-width="2"/></symbol>
+ <symbol id="l-body" viewBox="0 0 32 32"><circle cx="8" cy="18" r="5" fill="#c79a74" stroke="#4a5060" stroke-width="2"/><rect x="12" y="13" width="17" height="10" rx="4" fill="#4f5d38" stroke="#4a5060" stroke-width="2"/><path d="M5 15a5 5 0 0 1 6-2" stroke="#3a2a1e" stroke-width="3" fill="none"/></symbol>
+ <symbol id="g-wheel" viewBox="0 0 24 34"><rect x="2" y="2" width="20" height="30" rx="10" fill="#fff" stroke="#4a5060" stroke-width="2.5"/><rect x="10" y="7" width="4" height="9" rx="2" fill="#4a5060"/><path d="M12 2v14" stroke="#4a5060" stroke-width="1.5"/></symbol>
+ <symbol id="g-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#9db4d3" stroke="#1d2a3d" stroke-width="2"/></symbol>
+
+ <symbol id="st-bleed" viewBox="0 0 26 26"><path d="M11 2c4 6 8 9 8 14a8 8 0 0 1-16 0c0-5 4-8 8-14z" fill="#e8343a" stroke="#4a5060" stroke-width="1.8"/><path d="M21 14c1.6 2.4 3 3.6 3 5.4a3 3 0 0 1-6 0c0-1.8 1.4-3 3-5.4z" fill="#e8343a" stroke="#4a5060" stroke-width="1.4"/><path d="M7 15c0 2 1 3.5 2.5 4" stroke="#ffb0b0" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="st-bone" viewBox="0 0 26 26"><g transform="rotate(-40 13 13)"><path d="M4 10a3 3 0 1 1 4-2l3 0 0 10-3 0a3 3 0 1 1-4-2" fill="#f2ead8" stroke="#4a5060" stroke-width="1.8"/><path d="M22 10a3 3 0 1 0-4-2l-3 0 0 10 3 0a3 3 0 1 0 4-2" fill="#f2ead8" stroke="#4a5060" stroke-width="1.8"/></g><path d="M12 6l3 4-3 3 3 4-2 4" stroke="#e8343a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="st-stun" viewBox="0 0 26 26"><path d="M13 13m-1 0a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0a7 7 0 1 1-14 0" stroke="#7b5cff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 3l1 2.2 2.3.4-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.4z" fill="#ffd23c" stroke="#4a5060" stroke-width=".9"/></symbol>
+ <symbol id="st-pain" viewBox="0 0 26 26"><path d="M13 1l2.6 6.4 6.6-2.2-3.4 6 6.2 3.2-6.8 1.4 1.6 6.8-5.8-4-4.4 5.6-.4-7L2 16.4l5.4-4.6L3.4 6l6.8 1.4z" fill="#ff9a3c" stroke="#4a5060" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="13" r="3" fill="#fff4d6"/></symbol>
+ <symbol id="st-wound" viewBox="0 0 26 26"><path d="M13 23S3 16.5 3 9.5A5 5 0 0 1 13 7a5 5 0 0 1 10 2.5C23 16.5 13 23 13 23z" fill="#c8202e" stroke="#4a5060" stroke-width="1.8"/><path d="M13 7l-2 5 3 2-2 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+ <symbol id="g-roll" viewBox="0 0 24 24"><path d="M5 15a8 8 0 1 0 2-9" stroke="#4a5060" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M3 3v6h6" stroke="#4a5060" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="t-fire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6" stroke="#fff" stroke-width="2.4"/></symbol>
+ <symbol id="t-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="12" cy="12" r="2.4" fill="#fff"/></symbol>
+ <symbol id="t-reload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M18 2v6h-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="t-run" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2.4" fill="#fff"/><path d="M8 22l3-6 3 2v5M6 11l4-3 5 1 2 4 3 1M11 8l-1 8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="t-roll" viewBox="0 0 24 24"><path d="M5 15a8 8 0 1 0 2-9" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M3 3v6h6" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="t-hand" viewBox="0 0 24 24"><path d="M8 12V5a1.6 1.6 0 0 1 3.2 0v6M11.2 10V3.6a1.6 1.6 0 0 1 3.2 0V10M14.4 10V5a1.6 1.6 0 0 1 3.2 0v8c0 5-3 8-7 8-3 0-4.5-1.5-6-4l-2.4-4a1.6 1.6 0 0 1 2.8-1.6L8 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="t-bulb" viewBox="0 0 24 24"><path d="M9 17h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.8.8-1 1.5-1 2.5H9c0-1-.2-1.7-1-2.5A6 6 0 0 1 12 3z" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="t-bag" viewBox="0 0 24 24"><path d="M9 6a3 3 0 0 1 6 0" stroke="#fff" stroke-width="2.2" fill="none"/><rect x="5" y="6" width="14" height="15" rx="4" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M8 13h8" stroke="#fff" stroke-width="2.2"/></symbol>
+
+ <symbol id="fm-semi" viewBox="0 0 52 28"><path d="M22 22V10l4-6 4 6v12z" fill="#fff" stroke="#4a5060" stroke-width="2"/></symbol>
+ <symbol id="fm-burst" viewBox="0 0 52 28"><g fill="#fff" stroke="#4a5060" stroke-width="2"><path d="M8 22V10l4-6 4 6v12z"/><path d="M22 22V10l4-6 4 6v12z"/><path d="M36 22V10l4-6 4 6v12z"/></g></symbol>
+ <symbol id="fm-auto" viewBox="0 0 52 28"><g fill="#fff" stroke="#4a5060" stroke-width="2"><path d="M4 22V10l4-6 4 6v12z"/><path d="M14 22V10l4-6 4 6v12z"/><path d="M24 22V10l4-6 4 6v12z"/><path d="M34 22V10l4-6 4 6v12z"/></g><path d="M44 8l6 6-6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>`);

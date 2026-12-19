@@ -2,6 +2,8 @@
 -- Phép tính của sáu nhóm súng (D-022, phiếu GĐ1.3): giảm theo cự ly, chế độ bắn, cầm súng lên,
 -- đổi cấp đạn, xuyên nhiều mục tiêu.
 local CombatMath = require("../src/Shared/Util/CombatMath")
+local Config = require("../src/Shared/Config/Combat")
+local Weapons = require("../src/Shared/Data/Weapons")
 
 local function near(a: number, b: number): boolean
 	return math.abs(a - b) < 1e-9
@@ -98,5 +100,42 @@ return function(t)
 		t.eq(CombatMath.pierceDamage(80, 0, 0.6), 80)
 		t.ok(near(CombatMath.pierceDamage(80, 1, 0.6), 48))
 		t.ok(near(CombatMath.pierceDamage(80, 2, 0.6), 28.8))
+	end)
+
+	t.test(
+		"sáu khẩu mẫu: đủ sáu nhóm, mỗi nhóm một loại đạn, chế độ bắn và số hợp lệ",
+		function()
+			local groups: { [string]: boolean } = {}
+			local ammoTypes: { [string]: string } = {}
+			for id, gun in Weapons.guns do
+				groups[gun.group] = true
+				t.ok(
+					ammoTypes[gun.ammoType] == nil or ammoTypes[gun.ammoType] == gun.group,
+					`{id}: loại đạn dùng chung`
+				)
+				ammoTypes[gun.ammoType] = gun.group
+				t.ok(#gun.fireModes >= 1, `{id}: chưa có chế độ bắn`)
+				t.ok(gun.falloff.start < gun.falloff.stop and gun.falloff.minMul > 0 and gun.falloff.minMul <= 1, id)
+				t.ok(gun.noise > 0 and gun.drawTime >= 0, id)
+				if table.find(gun.fireModes, "burst") then
+					t.ok((gun.burstCount or 0) >= 2, `{id}: loạt cần burstCount`)
+				end
+				t.ok(Config.heldBlocks[gun.group] ~= nil, `{id}: thiếu khối xám cầm tay cho nhóm {gun.group}`)
+			end
+			for _, group in { "pistol", "smg", "shotgun", "rifle", "sniper", "mg" } do
+				t.ok(groups[group], `thiếu nhóm {group}`)
+			end
+			t.ok(Config.heldBlocks.melee ~= nil, "thiếu khối xám cầm tay cho dao")
+			t.ok(Config.pierceDamageMul > 0 and Config.pierceDamageMul <= 1)
+		end
+	)
+
+	t.test("súng lục cầm lên nhanh hơn súng máy, súng tỉa ồn và xa hơn súng lục", function()
+		local pistol = Weapons.guns.wpn_pistol_sample
+		local mg = Weapons.guns.wpn_mg_sample
+		local sniper = Weapons.guns.wpn_sniper_sample
+		t.ok(pistol.drawTime < mg.drawTime)
+		t.ok(sniper.noise > pistol.noise)
+		t.ok(sniper.falloff.start > pistol.falloff.start)
 	end)
 end

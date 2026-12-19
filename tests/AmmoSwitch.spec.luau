@@ -120,4 +120,29 @@ return function(t)
 			t.eq(CombatMath.reloadPlan(30, 0, nil, nil, nil, counter({})), nil, "hết đạn thì không thay")
 		end
 	)
+
+	t.test(
+		"số viên còn lại ghi theo món mà lần thay tới sẽ nạp (bản vẽ GĐ1.6-4a khung 5)",
+		function()
+			local bag = counter({ ammo_rifle_t3 = 60, ammo_rifle_t4 = 120, ammo_rifle_t5 = 30 })
+			t.eq(CombatMath.nextLoad(24, "ammo_rifle_t4", "ammo_rifle_t5", "ammo_rifle_t3", bag), "ammo_rifle_t5")
+			t.eq(
+				CombatMath.nextLoad(24, "ammo_rifle_t4", nil, "ammo_rifle_t3", bag),
+				"ammo_rifle_t4",
+				"chưa chọn: cấp trong băng"
+			)
+			local noPick = counter({ ammo_rifle_t3 = 60, ammo_rifle_t4 = 5 })
+			t.eq(
+				CombatMath.nextLoad(24, "ammo_rifle_t4", "ammo_rifle_t5", "ammo_rifle_t3", noPick),
+				"ammo_rifle_t4",
+				"cấp đã chọn hết trong balo: cấp trong băng"
+			)
+			t.eq(
+				CombatMath.nextLoad(0, "ammo_rifle_t4", nil, "ammo_rifle_t3", counter({ ammo_rifle_t3 = 1 })),
+				"ammo_rifle_t3",
+				"băng rỗng: món cùng loại còn lại"
+			)
+			t.eq(CombatMath.nextLoad(30, "ammo_rifle_t4", nil, nil, counter({})), nil, "balo hết đạn cùng loại")
+		end
+	)
 end

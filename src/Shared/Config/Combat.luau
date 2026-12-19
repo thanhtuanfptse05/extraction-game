@@ -51,4 +51,18 @@ return table.freeze({
 	meleePenTier = 1,
 	-- TẠM (GĐ1): cấp xuyên đòn cắn của quái khi loại quái chưa được gán cấp (D-019 gán theo từng loại quái).
 	monsterPenTier = 1,
+	-- TẠM (GĐ1, phiếu GĐ1.3 mục 3): súng có đặc tính xuyên người (GunDef.pierce): mỗi người viên đạn đi qua
+	-- thì sát thương còn lại nhân hệ số này. Viên bị giáp chặn thì dừng.
+	pierceDamageMul = 0.6,
+	-- TẠM (GĐ1, phiếu GĐ1.3 mục 8): khối xám món cầm tay khi chưa có model, { ngang, cao, dài } stud theo nhóm
+	-- súng; `melee` cho dao. Có model thật thì cỡ lấy theo danh mục model.
+	heldBlocks = table.freeze({
+		pistol = { 0.25, 0.5, 1 },
+		smg = { 0.3, 0.6, 1.8 },
+		shotgun = { 0.3, 0.5, 3.2 },
+		rifle = { 0.3, 0.6, 3 },
+		sniper = { 0.3, 0.6, 3.8 },
+		mg = { 0.4, 0.8, 3.6 },
+		melee = { 0.1, 0.25, 1.2 },
+	}),
 })

@@ -47,3 +47,6 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `ItemUseService.registerUse(kind, handler)`: móc cách dùng riêng theo nhóm món (`canUse`, `onDone`, `replace`).
 - `Data/`: tách `Items.luau` thành các file nhóm trong `Data/ItemGroups/` (mỗi file một luồng giữ, `docs/OWNERSHIP.md`); bộ món GĐ1 khoảng 50 món mới (sáu súng, đạn nhiều cấp, giáp và giáp đầu cấp 1 đến 7, đồ sửa, đồ y tế, balo bốn cỡ, đèn); đổi tên hiển thị súng trường, đạn súng trường cấp 1, balo vừa. Mọi số là TẠM.
 - Ngoại lệ vùng sở hữu: nhánh `claude/gd1-*` đến `claude/gd4-*` được sửa `src/Shared/Data/` (dữ liệu mẫu tới hết GĐ4).
+
+## v4, bổ sung - 2026-12-19 (GĐ1.6 HUD đổi cấp đạn)
+- Không tăng version. `Remotes.WeaponState`: `ammo` là món lần thay tới sẽ thật sự nạp (`CombatMath.nextLoad`), `reserve` là số viên của chính món đó trong balo (trước là tổng mọi cấp cùng loại; bản vẽ GĐ1.6-4a khung 5). Thêm trường tùy chọn `unloaded = { ammo, count, dropped }` gửi một lần sau lần thay đạn đã trả đạn cũ khỏi băng, để máy người chơi báo ngắn.

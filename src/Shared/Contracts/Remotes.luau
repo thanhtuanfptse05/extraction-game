@@ -31,10 +31,14 @@ local Remotes: { [string]: RemoteSpec } = {
 	},
 	-- GĐ1.0: thêm `ammo` (id đạn chọn cho lần thay tới), `magAmmo` (id đạn trong băng), `fireMode`,
 	-- `drawLeft` (giây còn lại tới khi cầm lên xong, như `reloadLeft`).
+	-- GĐ1.6 (bản vẽ 4a, không tăng version): `ammo` là món lần thay tới sẽ thật sự nạp (CombatMath.nextLoad);
+	-- `reserve` là số viên của chính món đó trong balo, không còn là tổng mọi cấp cùng loại. Trường tùy chọn
+	-- `unloaded = { ammo, count, dropped }` chỉ có trong lần gửi ngay sau lần thay đạn đã trả đạn cũ khỏi băng
+	-- (đổi cấp): `dropped` viên không vừa balo đã vào rương đồ rơi.
 	WeaponState = {
 		direction = "toClient",
 		args = {
-			"state: { slot, item, mag, magazine, reserve, reloadLeft, ammo, magAmmo, fireMode, drawLeft }",
+			"state: { slot, item, mag, magazine, reserve, reloadLeft, ammo, magAmmo, fireMode, drawLeft, unloaded? }",
 		},
 	},
 
