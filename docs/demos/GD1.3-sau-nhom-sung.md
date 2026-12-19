@@ -52,6 +52,8 @@ Có đủ sáu nhóm súng, mỗi nhóm một khẩu mẫu: loại đạn riêng
 9. **Ô vũ khí** hiện chế độ bắn và lúc đang cầm súng lên theo bản vẽ GĐ1.6.
 10. **Tên trung tính tạm** cho sáu khẩu và sáu loại đạn, có en và vi trong `Strings.luau` (nếu GĐ1.0 chưa thêm).
 
+- **Cầm đèn pin trên tay** (cho luồng "GĐ1 trạng thái xấu và phần còn lại", D-083): `WeaponService.hold(player, uid)` cầm một món nhóm đèn trong túi lên tay (thuộc tính `Held` = "light", `HeldItem` = uid), cất vũ khí nên không bắn, không thay đạn, không đánh dao; gọi lại cùng uid hoặc nhấn 1, 2, 3 thì cầm lại vũ khí, súng phải chờ cầm lên như đổi ô. Đèn rời túi thì tay tự trở lại vũ khí. `WeaponService.onHeldChanged(callback)` báo mỗi khi món trên tay đổi. Ô vũ khí hiện tên món đèn. Luồng đèn gọi `hold` từ ô dùng nhanh và gắn model đèn.
+
 ## Không làm trong task này
 - Từng khẩu súng thật và chỉ số thật (vòng thiết kế map, D-042); khẩu rẻ và khẩu đắt trong cùng nhóm.
 - Phụ kiện súng, ống ngắm, đèn gắn súng (D-020, D-057).
