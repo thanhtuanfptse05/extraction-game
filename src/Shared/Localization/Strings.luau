@@ -176,6 +176,21 @@ local Strings: { [string]: Entry } = {
 		vi = "Đói · thể lực tốn gấp đôi",
 		context = "Status tag when the hunger bar is empty",
 	},
+	["hud.light_empty"] = {
+		en = "Empty",
+		vi = "Hết",
+		context = "Light indicator: the flashlight or headlamp has no durability left and cannot be turned on",
+	},
+	["hud.light_off"] = {
+		en = "Off",
+		vi = "Tắt",
+		context = "Light indicator: the flashlight or headlamp is off",
+	},
+	["hud.light_on"] = {
+		en = "On",
+		vi = "Bật",
+		context = "Light indicator: the flashlight or headlamp is on (gives away your position)",
+	},
 	["hud.no_weapon"] = {
 		en = "Empty hands",
 		vi = "Tay không",
