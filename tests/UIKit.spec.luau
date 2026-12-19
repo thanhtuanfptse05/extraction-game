@@ -214,5 +214,13 @@ return function(t)
 		t.eq(Style.cellNameBox(size.cell, false, true).visible, true, "ô balo có số chồng vẫn hiện tên")
 		t.eq(Style.cellNameBox(size.cell, true, false).visible, true, "ô trang bị có nhãn ô vẫn hiện tên")
 		t.eq(Style.cellNameBox(size.cellQuick, true, true).visible, false, "ô dùng nhanh quá chật thì ẩn tên")
+		-- Bug Studio 19/12 lần 2: TextScaled chỉ giữ dòng đầu ("Sample" thay vì "Sample backpack").
+		-- Cỡ chữ phải vừa hai dòng trong chỗ trống, không to hơn chữ nhỏ 12.
+		for _, case in { { size.cell, false, true }, { size.cell, true, false }, { size.cell, false, false } } do
+			local box = Style.cellNameBox(case[1], case[2], case[3])
+			local free = case[1] - box.top - box.bottom
+			t.ok(box.textSize * 2 <= free, `ô {case[1]}: hai dòng cỡ {box.textSize} vừa {free} px`)
+			t.ok(box.textSize <= Style.textSize(Tokens.text.tiny.size), "không to hơn chữ nhỏ")
+		end
 	end)
 end

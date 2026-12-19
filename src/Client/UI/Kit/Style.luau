@@ -34,11 +34,12 @@ export type CellLook = {
 	label: string, -- màu chữ góc
 }
 
--- Vùng chữ tên món trong ô chưa có icon, tính bằng px bản vẽ từ mép ô.
+-- Vùng chữ tên món trong ô chưa có icon, tính bằng px bản vẽ từ mép ô, và TextSize cho tên.
 export type NameBox = {
 	top: number,
 	bottom: number,
 	side: number,
+	textSize: number,
 	visible: boolean,
 }
 
@@ -131,6 +132,7 @@ end
 
 -- Vùng cho tên món trong ô cao `height` khi chưa có icon: dưới chữ góc trên trái (nếu có), trên đỉnh số
 -- chồng góc dưới phải (nếu có). Đo theo chân chữ và đỉnh chữ số của Kanit, không theo hộp dòng.
+-- Chỗ trống thấp hơn một dòng cỡ tối thiểu thì ẩn tên.
 function Style.cellNameBox(height: number, hasCorner: boolean, hasCount: boolean): NameBox
 	local size = Tokens.size
 	local font = Tokens.font
@@ -147,11 +149,17 @@ function Style.cellNameBox(height: number, hasCorner: boolean, hasCount: boolean
 		local line = Style.textSize(Tokens.text[countStyle].size)
 		bottom = math.ceil(size.stroke + size.cellCountY + line * (1 - font.digitTop) + size.cellNameGap)
 	end
+	-- Cỡ chữ để vừa hai dòng trong chỗ trống (TextScaled của Roblox chỉ giữ một dòng khi ô thấp),
+	-- không to hơn chữ nhỏ 12, không nhỏ hơn cỡ tối thiểu; dài hơn hai dòng thì cắt bằng dấu ba chấm.
+	local free = height - top - bottom
+	local smallest = Style.textSize(size.cellNameMin)
+	local nameStyle: Tokens.TextStyleName = "tiny"
 	return {
 		top = top,
 		bottom = bottom,
 		side = edge,
-		visible = height - top - bottom >= Style.textSize(size.cellNameMin),
+		textSize = math.clamp(math.floor(free / 2), smallest, Style.textSize(Tokens.text[nameStyle].size)),
+		visible = free >= smallest,
 	}
 end
 
