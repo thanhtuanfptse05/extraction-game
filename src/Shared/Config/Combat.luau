@@ -20,6 +20,9 @@ return table.freeze({
 	-- Hình nộm thử bắn: hồi đầy máu sau bao lâu không bị bắn
 	dummyRegenDelay = 3,
 	dummyDistance = 14,
+	-- TẠM (GĐ1, phiếu GĐ1.2 mục 7): hàng hình nộm thử giáp cấp 1..count, cách nhau `gap` stud,
+	-- cách điểm vào trận `distance` stud (xa hơn hình nộm không giáp).
+	armorDummies = table.freeze({ count = 7, gap = 4, distance = 22 }),
 	-- Giật súng: camera tự hạ về dần sau loạt bắn (độ/giây)
 	recoilRecover = 8,
 	-- Vệt đạn
