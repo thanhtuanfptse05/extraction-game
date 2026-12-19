@@ -39,8 +39,8 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 5. Test: thêm 1 test vào `tests/Stamina.spec.luau`, `tests/Light.spec.luau` (6 test), `tests/GearVisual.spec.luau` (6 test).
 
 **Đợt 2 (sau khi hợp đồng GĐ1.0 vào main):**
-6. Lăn né: `MovementController` dùng `rollReadyIn` và không lăn khi nhân vật có `StatusNoRoll` (gãy xương); chỉ báo theo bản vẽ khi được duyệt.
-7. Vật nấp: `MapService` gắn tag `Cover` cho các khối vật nấp; `CameraController` không để vật nấp đẩy camera. Nhờ luồng giáp cho lính nhìn cả đầu mục tiêu (như `VisionController`), vì `EnemyService` là file của luồng đó.
+6. Lăn né: `MovementController` dùng `rollReadyIn` và không lăn khi nhân vật có `StatusNoRoll` (gãy xương). HUD: icon chờ lăn cạnh thanh thể lực, kim quét theo thời gian chờ, chỉ hiện lúc chờ; gãy xương thì icon có dấu cấm (bản vẽ 3a ô 4, 3b ô 5). Icon gắn vào bảng trạng thái hiện có; cả bảng đổi sang bộ khung mẫu C ở đợt 3 cùng icon trạng thái xấu. Cùng lúc `MovementController` đọc các thuộc tính trạng thái xấu (`StatusSpeedMul`, `StatusStaminaMul`, `StatusNoSprint`); thiếu thì như bình thường.
+7. Vật nấp: `MapService` gắn tag `Cover` cho các khối vật nấp; `CameraController` cho tia camera đi xuyên vật nấp. Lính nhìn cả đầu mục tiêu: luồng giáp làm trong `EnemyService` (PR 51). `VisionController`: lính đang bị ẩn sau vật cản thì đồ mới gắn lên người nó cũng ẩn theo.
 8. Đồ trên người: `GearVisualService` (server) tạo `BackWeapon1Attachment`, `BackWeapon2Attachment` trong `UpperTorso` theo `Config/GearVisual`, rồi gắn món theo `GearVisual.plan` bằng `Spawner.spawnForItem` và `Spawner.attach` (PR 53 của luồng model): giáp vào `BodyFrontAttachment` (và các điểm giáp vai, bụng), vật đội đầu vào `HatAttachment`, balo vào `BodyBackAttachment`, súng không cầm vào hai điểm sau lưng. Model chưa nạp thì hiện khối xám rồi tự thay khi model thật tới (`Spawner.onReady`). Dựng lại khi trang bị đổi hoặc thuộc tính `Held` đổi. Model không va chạm, `CanQuery = false` để không chặn đạn và không đổi vùng trúng; làm cho cả người chơi và lính.
 
 **Đợt 4:**
@@ -85,7 +85,8 @@ Logic thuần có test (đợt 1) → hợp đồng GĐ1.0 merge → lăn né, v
 2. Bấm Space hai lần liền: lần hai không lăn; khoảng 1 giây sau mới lăn lại được.
 3. Đứng sau vật nấp thấp, cho lính bắn: đạn trúng vật nấp thì dừng; bước ra một bên thì bị trúng. Bắn lính đứng sau vật nấp: đạn trúng phần đầu, vai nhô lên.
 4. Đi sát vật nấp, hạ camera xuống thấp: camera không bị vật nấp đẩy vào gần.
-5. Mặc giáp, đội mũ, đeo balo, mang hai súng: thấy giáp, mũ, balo; khẩu không cầm ở sau lưng. Đổi súng bằng phím 1, 2: khẩu kia lên lưng. Cầm dao: cả hai súng sau lưng; cất dao thì dao không hiện. Đổi balo nhỏ và to: khối balo nhỏ to theo.
+5. Mặc giáp, đội mũ, đeo balo, mang hai súng: thấy giáp, mũ, balo; khẩu không cầm ở sau lưng, chéo qua balo. Đổi súng bằng phím 1, 2: khẩu kia lên lưng. Cầm dao: cả hai súng sau lưng; cất dao thì dao không hiện. Đổi balo nhỏ và to: balo nhỏ to theo. Lính mặc giáp, đội giáp đầu. Khi model chưa tải lên Roblox, mọi món là khối xám đúng cỡ.
+   Lăn xong thấy icon chờ lăn cạnh thanh thể lực, kim quét hết vòng thì icon ẩn.
 
 Đợt 4:
 6. Chờ trời tối. Gán đèn pin vào ô dùng nhanh, bấm phím ô đó: cầm đèn, súng lên lưng, không bắn được. Bấm phím đèn: chùm sáng, vùng nhìn rõ xa hơn.

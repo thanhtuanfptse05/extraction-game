@@ -1,10 +1,11 @@
 --!strict
 -- Camera góc thứ ba sau lưng nhân vật (bản giao phần 1, D-005; phiếu A2).
 --   * Chuột khóa giữa màn hình, xoay chuột là xoay camera. Giữ Alt trái để nhả chuột.
---   * Lăn chuột thu phóng trong khoảng hẹp. Tường chặn camera.
+--   * Lăn chuột thu phóng trong khoảng hẹp. Tường chặn camera; vật nấp thấp (tag "Cover", GĐ1.5) thì không.
 --   * Nhân vật luôn quay mặt theo hướng camera, kể cả khi bước lùi, bước ngang.
 -- Thông số: Shared/Config/Movement.luau (tạm).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -28,6 +29,28 @@ local aiming = false
 local aimBlend = 0
 local recoilDebt = 0 -- độ giật còn chưa hạ về (radian)
 local AIM_SPEED = 10 -- tốc độ chuyển sang ngắm (lần/giây)
+local COVER_TAG = "Cover"
+local MAX_COVER_SKIPS = 4
+
+-- Tia từ tâm nhìn ra chỗ camera muốn đặt; bỏ qua vật nấp (đi xuyên qua) để camera không bị kéo lại gần.
+local function cameraHit(origin: Vector3, offset: Vector3, params: RaycastParams): RaycastResult?
+	local start = origin
+	local remaining = offset
+	for _ = 1, MAX_COVER_SKIPS do
+		local hit = workspace:Raycast(start, remaining, params)
+		if hit == nil or not CollectionService:HasTag(hit.Instance, COVER_TAG) then
+			return hit
+		end
+		local travelled = (hit.Position - start).Magnitude + 0.05
+		local left = remaining.Magnitude - travelled
+		if left <= 0 then
+			return nil
+		end
+		start = hit.Position + remaining.Unit * 0.05
+		remaining = remaining.Unit * left
+	end
+	return nil
+end
 
 -- Hướng nhìn ngang hiện tại (đơn vị, trên mặt phẳng), cho di chuyển và lăn né dùng.
 function CameraController.flatForward(): Vector3
@@ -119,7 +142,7 @@ local function update(dt: number)
 		params.FilterDescendantsInstances = { model }
 	end
 	local offset = wanted - focus
-	local hit = workspace:Raycast(focus, offset, params)
+	local hit = cameraHit(focus, offset, params)
 	local position = wanted
 	if hit then
 		position = hit.Position - offset.Unit * 0.5
