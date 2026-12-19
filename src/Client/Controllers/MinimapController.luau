@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Minimap = require(script.Parent.Parent.UI.Minimap)
 
-local MinimapController = {}
+local MinimapController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 function MinimapController:Start()
 	local player = Players.LocalPlayer :: Player
