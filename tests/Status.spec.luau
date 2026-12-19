@@ -219,6 +219,15 @@ return function(t)
 		t.ok(near(back.stunLeft, Config.stunDuration - 1))
 	end)
 
+	t.test("trạng thái lạ (của map khác, chưa có trong tầng game) thì bỏ qua", function()
+		local s = Status.new()
+		t.ok(not Status.apply(s, "poison", Config))
+		t.ok(not Status.has(s, "poison"))
+		t.ok(Status.isEmpty(s))
+		local traits: { Trait } = { { status = "poison", chance = 1 } }
+		t.eq(#Status.fromHit({ penetrated = true, damage = 10, traits = traits }, always(0), Config), 0)
+	end)
+
 	t.test("dữ liệu hỏng trong hồ sơ thì bỏ qua, không lỗi", function()
 		t.ok(Status.isEmpty(Status.unpack(nil)))
 		t.ok(Status.isEmpty(Status.unpack("x")))

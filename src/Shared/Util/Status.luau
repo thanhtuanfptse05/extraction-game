@@ -6,16 +6,16 @@
 --   * Đòn quyết định mức chấn thương theo sát thương sau giáp; trúng thêm không leo mức.
 --   * Chảy máu không tự hết. Choáng tự hết sau một lúc. Đau và vết thương nặng còn tới khi chữa.
 --   * Món rẻ chữa một trạng thái, món đắt chữa hết. Ở căn cứ hậu quả tạm dừng. Chết thì xóa hết.
--- Kiểu StatusId khai báo tại đây cho tới khi hợp đồng GĐ1.0 có kiểu chung; tên phải khớp hợp đồng.
+-- Các kiểu dưới đây cùng hình với Contracts/Types của hợp đồng GĐ1.0 (StatusId, StatusTrait, StatusEntry), khai
+-- báo lại tại đây để logic thuần không phụ thuộc thứ tự merge; hai bên dùng lẫn được.
 
--- Trạng thái đang mang. Thứ tự trong ORDER là thứ tự hiện trên HUD.
-export type StatusId = "bleeding" | "fracture" | "stun" | "pain" | "heavy_wound"
-
--- Thứ vũ khí hay quái gây ra. "trauma" là chấn thương: mức do đòn quyết định.
-export type Cause = "bleeding" | "fracture" | "trauma"
+-- Trạng thái đang mang: "bleeding" | "fracture" | "stun" | "pain" | "heavy_wound" (chuỗi vì map có thể thêm
+-- trạng thái riêng; tầng game chỉ biết năm trạng thái này, id lạ thì bỏ qua). Thứ tự ORDER là thứ tự trên HUD.
+export type StatusId = string
 
 -- Đặc tính gây trạng thái của một vũ khí hay một loại quái: tỉ lệ 0..1 cho mỗi đòn xuyên.
-export type Trait = { status: Cause, chance: number }
+-- status: "bleeding" | "fracture" là trạng thái thẳng; "trauma" là chấn thương, mức do đòn quyết định.
+export type Trait = { status: string, chance: number }
 
 -- Một đòn trúng, rút gọn từ HitInfo của CombatService.
 export type Hit = {
@@ -56,7 +56,7 @@ export type Effects = {
 	stunned: boolean,
 }
 
--- Một dòng khi lưu vào hồ sơ: id và số giây choáng còn lại.
+-- Một dòng khi lưu vào hồ sơ hay gửi về máy người chơi: id và số giây còn lại của trạng thái tự hết (choáng).
 export type Packed = { id: StatusId, left: number? }
 
 local ORDER: { StatusId } = { "bleeding", "fracture", "stun", "pain", "heavy_wound" }
@@ -82,14 +82,16 @@ function Status.has(state: State, id: StatusId): boolean
 		return state.stunLeft > 0
 	elseif id == "pain" then
 		return state.pain
+	elseif id == "heavy_wound" then
+		return state.heavyWound
 	end
-	return state.heavyWound
+	return false
 end
 
 -- Các trạng thái đang có, theo thứ tự HUD.
 function Status.list(state: State): { StatusId }
 	local result: { StatusId } = {}
-	for _, id: StatusId in ORDER do
+	for _, id in ORDER do
 		if Status.has(state, id) then
 			table.insert(result, id)
 		end
@@ -124,10 +126,8 @@ function Status.fromHit(hit: Hit, roll: () -> number, config: Config): { StatusI
 		if chance <= 0 or roll() >= chance then
 			continue
 		end
-		local id: StatusId = if trait.status == "trauma"
-			then Status.traumaLevel(hit.damage, config)
-			else trait.status :: StatusId
-		if not table.find(result, id) then
+		local id = if trait.status == "trauma" then Status.traumaLevel(hit.damage, config) else trait.status
+		if Status.isStatus(id) and not table.find(result, id) then
 			table.insert(result, id)
 		end
 	end
@@ -155,9 +155,12 @@ local function remove(state: State, id: StatusId)
 	end
 end
 
--- Thêm một trạng thái. Trả về true nếu trước đó chưa có. Không cộng dồn; dính lại choáng thì
+-- Thêm một trạng thái. Trả về true nếu trước đó chưa có (id lạ thì bỏ qua, trả về false). Không cộng dồn; dính lại choáng thì
 -- tính lại thời gian choáng từ đầu.
 function Status.apply(state: State, id: StatusId, config: Config): boolean
+	if not Status.isStatus(id) then
+		return false
+	end
 	local fresh = not Status.has(state, id)
 	if id == "stun" then
 		state.stunLeft = math.max(state.stunLeft, config.stunDuration)
@@ -170,7 +173,7 @@ end
 -- Chữa các trạng thái trong `ids` (món rẻ: một trạng thái). Trả về những trạng thái đã thật sự chữa.
 function Status.cure(state: State, ids: { StatusId }): { StatusId }
 	local cured: { StatusId } = {}
-	for _, id: StatusId in ids do
+	for _, id in ids do
 		if Status.has(state, id) then
 			remove(state, id)
 			table.insert(cured, id)
@@ -186,7 +189,7 @@ end
 
 -- Chết thì xóa hết (D-043, D-069).
 function Status.clear(state: State)
-	for _, id: StatusId in ORDER do
+	for _, id in ORDER do
 		remove(state, id)
 	end
 end
@@ -250,7 +253,7 @@ end
 -- Gói để lưu vào hồ sơ khi rút về căn cứ.
 function Status.pack(state: State): { Packed }
 	local result: { Packed } = {}
-	for _, id: StatusId in Status.list(state) do
+	for _, id in Status.list(state) do
 		table.insert(result, { id = id, left = if id == "stun" then state.stunLeft else nil })
 	end
 	return result

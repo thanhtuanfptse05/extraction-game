@@ -37,12 +37,12 @@ Trong trận, đòn xuyên giáp có thể gây chảy máu, gãy xương hoặc
 **Đợt 1 (PR này, không cần hợp đồng GĐ1.0):**
 1. `Util/Status.luau`: logic thuần dùng chung cho người chơi và kẻ địch: bốc thăm trạng thái từ một đòn, mức chấn thương theo sát thương, thêm, chữa một, chữa hết, xóa khi chết, nhịp mất máu và đếm choáng, hậu quả trong trận và ở căn cứ, máu tối đa, gói để lưu hồ sơ và đọc lại (dữ liệu hỏng thì bỏ qua).
 2. `Config/Status.luau`: thông số tạm ở bảng dưới, mỗi số ghi `-- TẠM (GĐ1)`.
-3. `tests/Status.spec.luau`: 18 test.
+3. `tests/Status.spec.luau`: 19 test.
 
 **Đợt 3 (sau khi hợp đồng GĐ1.0 vào main và bản vẽ HUD được duyệt):**
 4. `StatusService` (server, mọi place): nghe `onHit(HitInfo)` của CombatService; bốc thăm theo đặc tính của đòn; mỗi 0,5 giây trừ máu chảy máu, đặt máu tối đa, ghi các hệ số lên nhân vật theo `Contracts/Attributes` (tốc độ, thể lực, độ lệch, được chạy nhanh, được lăn); gửi `StatusState` về máy người chơi. Kẻ địch dùng cùng service.
-5. Đồ y tế: đăng ký `ItemUseService.registerUse` cho món có `cures` hoặc `cureAll`; chữa khi dùng xong.
-6. Theo về căn cứ: rút thì ghi vào hồ sơ qua DataService, vào trận thì đọc lại, chết thì xóa. Ở place căn cứ chỉ hiện icon có dấu tạm dừng, không áp hậu quả.
+5. Đồ y tế: đăng ký `ItemUseService.registerUse` cho món có `cures` hoặc `cureAll` (móc `onDone` chỉ chạy khi dùng trọn thời gian); chữa khi dùng xong.
+6. Theo về căn cứ: rút thì ghi vào hồ sơ (`DataService.setStatuses`, trường `statuses` của hồ sơ), vào trận thì đọc lại (`DataService.getStatuses`), chết thì xóa. Ở place căn cứ chỉ hiện icon có dấu tạm dừng, không áp hậu quả.
 7. `MovementController` đọc hệ số tốc độ, thể lực, cấm chạy nhanh, cấm lăn. Choáng: mờ màn hình và rung nhẹ camera theo bản vẽ.
 8. HUD icon trạng thái theo bản vẽ 3 của GĐ1.6, chữ qua khóa `status.*`, có en và vi.
 9. Số tạm của món y tế trong `src/Shared/Data` (ngoại lệ vùng sở hữu của GĐ1.0).
@@ -60,18 +60,26 @@ Trong trận, đòn xuyên giáp có thể gây chảy máu, gãy xương hoặc
 | Máu tối đa khi có vết thương nặng | giảm 30 | 100 thành 70 |
 | `chanceTestMul` | 1 | chỉ để thử: đặt 10 thì đòn xuyên gần như luôn gây trạng thái |
 
-Tỉ lệ gây trạng thái nằm trong dữ liệu của từng vũ khí và từng loại quái (luồng giáp chỉnh súng, luồng này chỉnh quái và đồ y tế). Số khởi đầu đề xuất: súng lục chảy máu 10%, chấn thương 20%; tiểu liên 10% và 20%; súng trường tấn công 15% và 30%; súng săn bắn chùm chảy máu 30%, gãy xương 10%, chấn thương 30%; súng bắn tỉa chảy máu 30%, gãy xương 20%, chấn thương 50%; súng máy 15% và 30%; dao chảy máu 40%; quái cắn chảy máu 25%, gãy xương 10%, chấn thương 25%.
+Tỉ lệ gây trạng thái nằm trong dữ liệu của từng vũ khí và từng loại quái (`statusTraits` của hợp đồng GĐ1.0); luồng giáp ghi số của súng, luồng này giữ cách tính mức chấn thương. Số khởi đầu đề xuất (gộp đề xuất của luồng giáp trong phiếu GĐ1.3, thêm chấn thương cho mọi nhóm súng để thấy được cả ba mức):
+| Đòn | Chảy máu | Gãy xương | Chấn thương |
+|---|---|---|---|
+| Súng lục, tiểu liên | 10% | | 20% |
+| Súng săn bắn chùm | 25% | 10% | 30% |
+| Súng trường tấn công, súng máy | 15% | | 25% |
+| Súng bắn tỉa | | 20% | 30% |
+| Dao | 40% | | |
+| Quái cắn | 25% | 10% | 25% |
 
-Đồ y tế đề xuất (tên hiện trong game là tên trung tính tạm; model gợi ý cho luồng model):
+Đồ y tế (dữ liệu `src/Shared/Data/ItemGroups/Medical.luau` của hợp đồng GĐ1.0, luồng này giữ từ đó; tên hiện trong game là tên trung tính tạm; model gợi ý cho luồng model):
 | Món | Chữa | Thời gian dùng | Model gợi ý |
 |---|---|---|---|
-| Băng cầm máu | chảy máu | 3 giây | Gauze |
-| Nẹp | gãy xương | 5 giây | Splint |
-| Thuốc giảm đau | đau | 2 giây | Painkillers |
-| Bộ khâu vết thương | vết thương nặng | 8 giây | TraumaKit |
-| Hộp y tế toàn phần | mọi trạng thái | 10 giây | ComprehensiveKit |
-| Băng cá nhân (đang có) | hồi 30 máu | 3 giây | FirstAidPouch |
-| Túi sơ cứu lớn | hồi 70 máu | 6 giây | LargeFirstAidBag |
+| `med_gauze` | chảy máu | 3 giây | Gauze |
+| `med_splint` | gãy xương | 5 giây | Splint |
+| `med_painkillers` | đau | 2 giây | Painkillers |
+| `med_trauma_kit` | vết thương nặng, hồi 10 máu | 7 giây | TraumaKit |
+| `med_surgical_kit` | mọi trạng thái, hồi 40 máu | 10 giây | ComprehensiveKit |
+| `med_bandage` | hồi 30 máu | 3 giây | FirstAidPouch |
+| `med_first_aid` | hồi 70 máu | 6 giây | LargeFirstAidBag |
 
 ## Không làm trong task này
 - Trạng thái riêng của từng map (D-021). NPC chữa trị và giường (GĐ2, GĐ4). Dùng đồ y tế ở căn cứ (căn cứ thật ở GĐ2).
@@ -121,6 +129,6 @@ Logic thuần có test (đợt 1) → chờ hợp đồng GĐ1.0 merge → Statu
 1. Mức "đau" do đòn nào gây ra? Đã gửi thẻ chọn trong luồng. Trong lúc chờ, code làm theo cách Claude đề xuất: đòn nhẹ gây choáng, đòn vừa gây đau, đòn nặng gây vết thương nặng (hai ngưỡng ở bảng trên).
 
 ## Điều chưa biết
-- Tên chính thức trong hợp đồng GĐ1.0 (kiểu trạng thái, `HitInfo`, tên thuộc tính nhân vật, Remote). Logic thuần dùng tên đã đề xuất cho luồng điều phối; đổi theo hợp đồng khi GĐ1.0 merge.
+- Hợp đồng GĐ1.0 đang ở PR 47, chưa merge. Logic thuần khai báo kiểu cùng hình với hợp đồng (`StatusId`, `StatusTrait`, `StatusEntry`) để dùng lẫn được; đợt 3 chuyển sang kiểu của hợp đồng.
 - Bản vẽ HUD (bản 3 của GĐ1.6) chưa có.
 - Độ lệch của lính khi choáng và việc server từ chối lăn khi gãy xương nằm trong file của luồng giáp (`EnemyService`, `CombatService`): luồng đó đọc thuộc tính nhân vật theo hợp đồng.
