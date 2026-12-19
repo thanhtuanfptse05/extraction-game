@@ -1,0 +1,95 @@
+Output Studio, thử GĐ1 đợt 1 (PR 51 giáp và đạn, PR 52 sáu nhóm súng, PR 48 rương đồ rơi)
+Ngày 19/12/2026, máy TJOL, Roblox Studio 0.751, tài khoản MCG_LTB.
+Code: nhánh claude/gd1-dot1-thu, commit 7166a6c, đồng bộ qua Rojo cổng 34872 (kiểm Source WeaponService khớp file trên đĩa).
+Place: "Map1" 109272780454802, game Extraction Dev 10788644661, place trận (PlaceRole raid).
+
+Cách chạy:
+- workspace StudioTestNoSave = true đặt trước khi người chơi vào (đặt tạm ở Edit ngay trước Play rồi gỡ ngay sau khi Play bắt đầu,
+  đặt lại phía server). Hồ sơ tải bằng kho giả.
+- Lệnh phía server chạy qua một Script tạm "StudioTestHarness_TAM" tạo trong datamodel Server của phiên Play (mất khi dừng Play,
+  không nằm trong place hay repo), vì execute_luau của MCP require ra bản module riêng, không phải bản game đang chạy.
+  Script tạm gọi đúng hàm của game: WeaponService.fireGun, CombatService.damage, TransactionService.run + tx:create, InventoryService.changed.
+- Script tạm giữ máu người chơi đầy trong lúc thử (lần Play trước đó lính và quái hạ người chơi sau 68 giây) và in
+  "[Thử Studio] người chơi mất ... máu" mỗi lần bị đánh; các dòng đó được gộp thành một dòng đếm ở cuối phần server.
+- Phía client: gọi Remote thật (SwitchAmmo, Reload, Equip, Fire, SwitchFireMode, Interact, DropItem, TakeAll, CloseContainer)
+  và nhấn phím F thật qua MCP. Ảnh chụp từ khung nhìn client; vài ảnh đặt camera tạm bằng BindToRenderStep phía client.
+
+===== Lần Play dùng làm bằng chứng (15:30 đến 15:35 UTC) =====
+[server 15:30:30] [Game] place raid: không chạy 2 module (BaseMapService, RaidGateService)
+[server 15:30:30] [Game] kho dữ liệu: ExtractionGame_Dev_v1
+[server 15:30:30] [Game] Kẻ địch: 9 lính, 6 quái
+[server 15:30:30] [Game] Trận mới: điểm vào 3, chỗ quái 2,4,6, trại nhỏ 1,4
+[server 15:30:30] [Game] chuyển place: tắt (Studio hoặc game chưa đủ hai place)
+[server 15:30:30] [Game] Server started v0.0.1 (contracts v4, place raid, 18 services)
+[server 15:30:30] LỖI DataStoreService: N/A: HTTP 401 API: SetAsync, Data Store: ____PS
+[server 15:30:30] [profilestore]: Roblox API services available - data will be saved
+[server 15:30:30] [Game] MCG_LTB: hồ sơ đã tải (kho giả, bản 2), 0 ô đồ trên người (0 món), tiền 0, stats: rút 0, chết 0
+[server 15:30:30] [Game] giao dịch 1 [kit] MCG_LTB#12146229636: wpn_rifle_sample#28244c +->body:12146229636 0->1, gear_backpack_sample#3d610a +->body:12146229636 0->1, item_canned_food#44bd61 +->body:12146229636 0->1, item_canned_food#480c87 +->body:12146229636 0->1, item_water_bottle#51963f +->body:12146229636 0->1, med_bandage#559645 +->body:12146229636 0->1, item_parts#663d46 +->body:12146229636 0->1, item_old_watch#a4f718 +->body:12146229636 0->1, ammo_rifle_sample#af2a7e +->body:12146229636 0->90, item_energy_drink#b53e3d +->body:12146229636 0->1, med_bandage#cb91ea +->body:12146229636 0->1, item_water_bottle#d03156 +->body:12146229636 0->1, wpn_knife#dd1943 +->body:12146229636 0->1, item_energy_drink#f8773c +->body:12146229636 0->1
+[server 15:30:30] [Game] MCG_LTB: nhận bộ đồ mẫu (quyền nhận gói khởi đầu)
+[client 15:30:30] [Game] place raid: không chạy 1 module (RaidGateController)
+[client 15:30:30] [Game] Client started v0.0.1 (place raid, 15 controllers)
+[server 15:30:32] CẢNH BÁO ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+[client 15:30:32] CẢNH BÁO ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+[server 15:31:02] [Game] Trúng ArmorDummy1 (body): giáp gear_armor_t1 cấp 1, đòn cấp 1, xuyên, mất 20 máu, giáp còn 32.5
+[server 15:31:02] [Game] Trúng ArmorDummy1 (head): giáp gear_helmet_t1 cấp 1, đòn cấp 1, xuyên, mất 30 máu, giáp còn 12.5
+[server 15:31:03] [Game] Trúng ArmorDummy5 (body): giáp gear_armor_t5 cấp 5, đòn cấp 1, chặn, mất 0.75 máu, giáp còn 72.5
+[server 15:31:03] [Game] Trúng ArmorDummy5 (head): giáp gear_helmet_t5 cấp 5, đòn cấp 1, chặn, mất 1.125 máu, giáp còn 32.5
+[server 15:31:04] [Game] Trúng ArmorDummy5 (body): giáp gear_armor_t5 cấp 5, đòn cấp 6, xuyên, mất 25 máu, giáp còn 51.25
+[server 15:31:04] [Game] Trúng ArmorDummy5 (head): giáp gear_helmet_t5 cấp 5, đòn cấp 6, xuyên, mất 37.5 máu, giáp còn 11.25
+[server 15:31:15] [Game] giao dịch 2 [thử Studio] MCG_LTB#12146229636: ammo_rifle_t2#e09428 +->body:12146229636 0->60
+[server 15:31:22] [Game] giao dịch 3 [reload] MCG_LTB#12146229636: ammo_rifle_sample#af2a7e body:12146229636->body:12146229636 90->120, ammo_rifle_t2#e09428 body:12146229636->body:12146229636 60->30
+[server 15:31:56] [Game] Trúng enemy_soldier_basic (body): giáp gear_armor_t1 cấp 1, đòn cấp 1, xuyên, mất 20 máu, giáp còn 32.5
+[server 15:31:57] [Game] Trúng enemy_soldier_basic (head): giáp gear_helmet_t1 cấp 1, đòn cấp 1, xuyên, mất 30 máu, giáp còn 12.5
+[server 15:32:09] [Game] giao dịch 4 [loot:loot_soldier_corpse] MCG_LTB#12146229636: gear_helmet_t1#645629 +->enemy_soldier_basic:2 0->1, ammo_rifle_sample#8c47cf +->enemy_soldier_basic:2 0->17, wpn_rifle_sample#bb1ad8 +->enemy_soldier_basic:2 0->1, gear_armor_t1#c3e3bd +->enemy_soldier_basic:2 0->1
+[server 15:33:59] [Game] giao dịch 5 [drop] MCG_LTB#12146229636: item_old_watch#a4f718 body:12146229636->DropChest:3 1->1
+[server 15:34:00] [Game] giao dịch 6 [drop] MCG_LTB#12146229636: item_parts#663d46 body:12146229636->DropChest:3 1->1
+[server 15:34:48] [Game] giao dịch 7 [take_all] MCG_LTB#12146229636: item_parts#663d46 DropChest:3->body:12146229636 1->1, item_old_watch#a4f718 DropChest:3->body:12146229636 1->1
+[server] (đã gộp 256 dòng "[Thử Studio] người chơi mất ... máu" của script tạm: Workspace.Enemies.enemy_soldier_heavy x32 (25 máu mỗi lần), Workspace.Enemies.enemy_soldier_basic x72 (25 máu), Workspace.Enemies.enemy_monster_basic x152 (12 máu))
+[Output khi dừng Play] [Game] MCG_LTB thoát giữa trận: tính là chết
+
+Số đo lấy trong lúc thử (đọc thẳng từ túi đồ trên server và WeaponState trên client):
+- Hàng hình nộm: TestDummy + ArmorDummy1..7, giáp gear_armor_t1..t7 (độ bền 40..100), mũ gear_helmet_t1..t7 (20..50), máu 100.
+- Đổi cấp đạn: trước: gun1 băng 30 ammo_rifle_sample, balo 90 ammo_rifle_sample, 0 ammo_rifle_t2; thêm 60 ammo_rifle_t2 (giao dịch 2).
+  SwitchAmmo -> ammo (lần nạp tới) = ammo_rifle_t2; Reload -> reloadLeft 2.2 giây; sau: gun1 băng 30/30 magAmmo ammo_rifle_t2,
+  balo 120 ammo_rifle_sample (90 + 30 trả từ băng), 30 ammo_rifle_t2; WeaponState unloaded = {ammo_rifle_sample, 30, dropped 0}.
+  Tổng ammo_rifle_sample 120 -> 120, tổng ammo_rifle_t2 60 -> 60 (30 trong băng + 30 trong balo). Không có rương đồ rơi.
+- Kẻ địch: enemy_soldier_basic 4 (giáp t1 40, mũ t1 20), enemy_soldier_heavy 5 (giáp t4 70, mũ t3 30), enemy_monster_basic 6.
+  Hạ một enemy_soldier_basic: 2 phát ammo_rifle_sample (thân, đầu), rồi CombatService.damage 500 -> killed.
+  Xác: tag Container, LootTable loot_soldier_corpse, TitleKey container.soldier_body. Mở bằng Remote Interact (chờ 1,5 giây lần đầu):
+  container.soldier_body: gear_armor_t1 x1 độ bền 32.5/40; gear_helmet_t1 x1 độ bền 12.5/20; wpn_rifle_sample x1; ammo_rifle_sample x17
+- Súng trên tay: thuộc tính Held = gun1, HeldItem = uid khẩu súng; khối HeldItem (Part 0.3 x 0.6 x 3) gắn RigidConstraint
+  RightHand.RightGripAttachment -> HeldItem.Grip.
+- Rút súng: Equip melee -> Held = melee, DrawUntil = nil. Equip gun1 -> DrawUntil đặt, drawLeft 0.6 giây.
+  Bắn 0,4 giây sau Equip: băng 30 -> 30 (không ra đạn). Bắn 1,4 giây sau Equip: băng 30 -> 29. Server: gun1 mag = 29.
+- Chế độ bắn: SwitchFireMode 3 lần: auto -> burst -> semi -> auto.
+- Rương đồ rơi: DropItem cell 10 (item_old_watch) -> GroundItems 1 rương; DropItem cell 11 (item_parts) -> GroundItems vẫn 1 rương
+  (DropChest, TitleKey container.drop_chest). Nhấn F đứng cạnh rương: ContainerView tới ngay (không chờ 1,5 giây):
+  container.drop_chest: item_old_watch x1; item_parts x1. TakeAll -> GroundItems còn 0, màn đóng (ContainerView nil).
+
+===== Các lần Play trước trong cùng buổi (không dùng làm bằng chứng) =====
+Lần 1 (15:2x UTC): StudioTestNoSave đặt sau khi người chơi đã vào, hồ sơ tải bằng kho thật nên bị 401 và bị đuổi:
+     [Game] place raid: không chạy 2 module (BaseMapService, RaidGateService)
+     [Game] kho dữ liệu: ExtractionGame_Dev_v1
+     [Game] Kẻ địch: 9 lính, 6 quái
+     [Game] Trận mới: điểm vào 4, chỗ quái 1,4,5, trại nhỏ 3,4
+     [Game] chuyển place: tắt (Studio hoặc game chưa đủ hai place)
+     [Game] Server started v0.0.1 (contracts v4, place raid, 18 services)
+LỖI  DataStoreService: N/A: HTTP 401 API: SetAsync, Data Store: ____PS
+     [profilestore]: Roblox API services available - data will be saved
+CẢNH BÁO [profilestore]: DataStore API error (STORE:ExtractionGame_Dev_v1; KEY:Player_12146229636) - HTTP 401
+CẢNH BÁO [profilestore]: DataStore API error (STORE:ExtractionGame_Dev_v1; KEY:Player_12146229636) - HTTP 401
+CẢNH BÁO ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+CẢNH BÁO [profilestore]: DataStore API error (STORE:ExtractionGame_Dev_v1; KEY:Player_12146229636) - HTTP 401
+CẢNH BÁO [profilestore]: DataStore API error (STORE:ExtractionGame_Dev_v1; KEY:Player_12146229636) - HTTP 401
+LỖI  DataStoreService: N/A: HTTP 401 API: SetAsync, Data Store: ____PS
+     [profilestore]: Roblox API services available - data will be saved
+CẢNH BÁO [Game] MCG_LTB: không mở được hồ sơ sau 15 giây, đuổi ra
+Lần 2: hồ sơ kho giả tải được; phiên Play tự dừng giữa chừng (không do tôi bấm), Output có thêm:
+     [Game] MCG_LTB thoát giữa trận: tính là chết
+     Failed to store camera position: HttpRequest "UserDataStoreService::storeUserDataAsync()": got network error status: 401
+Lần 3: người chơi bị quái hạ sau 68 giây khi chưa có script giữ máu:
+     [Game] MCG_LTB: stats: rút 0, chết 1
+     [Game] giao dịch 2 [death] MCG_LTB#12146229636: ammo_rifle_sample#012a73 body:12146229636->- 90->0, ...
+     [Game] MCG_LTB chết, mất 13 ô đồ (giữ cận chiến và ô an toàn)
+     [Game] MCG_LTB hết trận: dead, hạ 0, giá trị 0, 68 giây
+     Ảnh hinh-nom-giap.png chụp ở lần 3 (cùng code 7166a6c), trước khi người chơi chết.
