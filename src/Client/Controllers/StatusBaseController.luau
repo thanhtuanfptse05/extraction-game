@@ -30,7 +30,7 @@ function StatusBaseController:Start()
 	holder.AutomaticSize = Enum.AutomaticSize.XY
 	holder.Size = UDim2.fromOffset(0, 0)
 	holder.AnchorPoint = if touch then Vector2.new(0, 0) else Vector2.new(0, 1)
-	holder.Position = if touch then UDim2.new(0, 14, 0, 64) else UDim2.new(0, 14, 1, -14)
+	holder.Position = if touch then UDim2.fromOffset(14, 64) else UDim2.new(0, 14, 1, -14)
 	holder.Parent = gui
 	local icons = StatusIcons.create(holder, if touch then 34 else 40, if touch then 3 else nil)
 	gui.Parent = player:WaitForChild("PlayerGui")

@@ -163,7 +163,7 @@ function StatusHud.create(parent: Instance): Hud
 	panel.Size = UDim2.fromOffset(0, 0)
 	if touch then
 		panel.AnchorPoint = Vector2.new(0, 0)
-		panel.Position = UDim2.new(0, 14, 0, 64)
+		panel.Position = UDim2.fromOffset(14, 64)
 	else
 		panel.AnchorPoint = Vector2.new(0, 1)
 		panel.Position = UDim2.new(0, 14, 1, -14)
@@ -333,7 +333,7 @@ function StatusHud.create(parent: Instance): Hud
 	-- Báo trạng thái mới góc trên trái: nền khung kem, vạch đỏ bên trái, tự giãn theo chữ.
 	local toastBox = Instance.new("Frame")
 	toastBox.Name = "StatusToast"
-	toastBox.Position = if touch then UDim2.new(0, 14, 0, 210) else UDim2.new(0, 14, 0, 14)
+	toastBox.Position = if touch then UDim2.fromOffset(14, 210) else UDim2.fromOffset(14, 14)
 	toastBox.AutomaticSize = Enum.AutomaticSize.XY
 	toastBox.Size = UDim2.fromOffset(0, 0)
 	toastBox.BackgroundColor3 = Color3.fromHex(C.frameTop)
