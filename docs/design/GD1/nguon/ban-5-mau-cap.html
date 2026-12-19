@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 5: Chọn bộ màu 7 cấp</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.setrow{display:grid;grid-template-columns:300px 560px 330px 1fr;gap:26px;align-items:start;padding:22px 0;border-top:1px solid #262d3c}
+.setrow h2{font:800 26px/1.1 Kanit;color:#fff;margin-bottom:6px}
+.setrow p{font:500 14px/1.45 Kanit;color:var(--chrome-dim)}
+.setrow p b{color:var(--chrome-text)}
+.sw{display:flex;gap:8px;margin-top:12px}
+.sw span{width:34px;height:34px;border-radius:10px;border:3px solid var(--ol);display:flex;align-items:center;justify-content:center;font:800 15px/1 Kanit;color:#fff}
+.hudstrip{position:relative;height:96px;border-radius:12px;overflow:hidden;background:#2f4230;display:flex;align-items:center;justify-content:center;gap:12px}
+.hudstrip svg.bg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)}
+.hudstrip .tbadge{position:relative;z-index:1}
+.sim{display:flex;flex-direction:column;gap:10px}
+.sim .r{display:flex;align-items:center;gap:8px}
+.sim .r em{font:600 12px/1.2 Kanit;color:var(--chrome-dim);width:118px;font-style:normal}
+.sim .r span{width:26px;height:26px;border-radius:8px;border:2px solid var(--ol)}
+.verdict{font:600 14px/1.45 Kanit;color:var(--chrome-text);margin-top:12px}
+.verdict.good{color:#7be86a}
+.verdict.warn{color:#ffb23c}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- Mô phỏng mù màu, ma trận Machado 2009 mức 1.0 (không gian linearRGB) -->
+  <filter id="deu"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="pro"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="tri"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+</svg>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+LANG = "vi"; KEYBOARD = true;
+
+const NOTES = {
+  B1: {
+    pros: "Thứ tự người chơi đã quen từ nhiều game: xám, xanh lá, xanh dương, tím, vàng, cam, đỏ. Nhìn là đoán được cấp cao hay thấp.",
+    cons: "Cấp 7 đỏ trùng màu nhấn N6 (viền ô đang chọn) và màu máu. Cấp 5 vàng gần màu thanh thể lực.",
+    v: "Đề xuất: chọn bộ này.", cls: "good", sim: "Mù xanh lá: cấp 2, 6, 7 gần nhau; cấp 3 và 4 gần nhau.",
+  },
+  B2: {
+    pros: "Không dùng đỏ nên không lẫn với màu nhấn N6 và màu nguy hiểm. Cấp 7 vàng kim đọc như món quý nhất.",
+    cons: "Thứ tự lạ hơn (hồng ở cấp 5). Cấp 6 cam gần màu thanh đói. Cấp 3 và 4 hơi gần nhau khi ô nhỏ.",
+    v: "Hợp nếu Tuán muốn tránh hẳn màu đỏ.", cls: "warn", sim: "Mù xanh lá: cấp 1 và 2 gần nhau; cấp 3, 4, 5 gần nhau; cấp 6 và 7 gần nhau.",
+  },
+  B3: {
+    pros: "Màu trầm, hợp khung kem K12 và model texture low-poly; nhìn đỡ rực.",
+    cons: "Trên ô trắng O20 và trong đêm, các cấp thấp (1, 2) khó phân biệt hơn; dải màu 4 điểm ảnh khó thấy.",
+    v: "Hợp nếu Tuán thấy B1 quá rực.", cls: "warn", sim: "Mù xanh lá: cấp 2, 5, 6 gần nhau; cấp 3 và 4 gần nhau.",
+  },
+};
+
+const scene = `<svg class="bg" viewBox="0 0 830 468" preserveAspectRatio="xMidYMid slice"><use href="#scene"/></svg>`;
+
+function setRow(key) {
+  const S = TIERSETS[key];
+  TIER = S.c;
+  const T = [1, 2, 3, 4, 5, 6, 7];
+  const armor = T.map((t) => cell({ ic: "armor" + t, t, badge: true, du: t === 4 ? "55/60" : null })).join("");
+  const ammo = T.map((t) => cell({ ic: "ammo_rifle", t, badge: true, n: [60, 90, 120, 60, 30, 30, 10][t - 1] })).join("");
+  const misc = [
+    cell({ ic: "med_Gauze", t: 1 }), cell({ ic: "med_Splint", t: 2 }), cell({ ic: "med_Painkillers", t: 3 }),
+    cell({ ic: "repairA", t: 4, badge: true }), cell({ ic: "pack30", t: 5 }), cell({ ic: "helmet6", t: 6, badge: true }), cell({ ic: "helmet7", t: 7, badge: true, sel: true }),
+  ].join("");
+  const sim = (f, lab) => `<div class="r"><em>${lab}</em><div style="display:flex;gap:6px;filter:url(#${f})">${S.c.map((c) => `<span style="background:${c}"></span>`).join("")}</div></div>`;
+  const n = NOTES[key];
+  return `<div class="setrow">
+    <div><h2>${S.name}</h2><p>${S.note}</p>
+      <div class="sw">${S.c.map((c, i) => `<span class="str" style="background:${c}">${i + 1}</span>`).join("")}</div>
+      <p style="margin-top:12px"><b>Được:</b> ${n.pros}</p><p style="margin-top:6px"><b>Chưa được:</b> ${n.cons}</p>
+      <div class="verdict ${n.cls}">${n.v}</div></div>
+    <div class="panel" style="padding:14px">
+      <div class="ph">Trong túi đồ<span>ô trắng O20, khung K12</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:6px">${armor}</div>
+        <div style="display:flex;gap:6px">${ammo}</div>
+        <div style="display:flex;gap:6px">${misc}</div>
+      </div>
+      <div style="font:500 12px/1.4 Kanit;color:var(--dim);margin-top:8px">Hàng 1 giáp cấp 1 tới 7 · hàng 2 đạn · hàng 3 đồ không có cấp chỉ có dải màu, ô cuối đang chọn (viền N6)</div>
+    </div>
+    <div>
+      <div class="lbl">Trên HUD, giữa trận</div>
+      <div class="hudstrip">${scene}${T.map((t) => tierBadge(t, 30)).join("")}</div>
+      <div class="lbl" style="margin-top:16px">Ban đêm (cảnh tối 45%)</div>
+      <div class="hudstrip" style="filter:brightness(.55)">${scene}${T.map((t) => tierBadge(t, 30)).join("")}</div>
+    </div>
+    <div class="sim">
+      <div class="lbl">Người mù màu thấy</div>
+      ${sim("deu", "Mù xanh lá (phổ biến nhất)")}${sim("pro", "Mù đỏ")}${sim("tri", "Mù xanh dương (hiếm)")}
+      <p style="margin-top:6px"><b>${n.sim}</b> Bộ nào cũng có cặp lẫn; giáp, mũ, đạn, bộ sửa luôn có số cấp trong ô nên không phải đoán bằng màu. Đồ không có số trên ô (thuốc, balo) chỉ có dải màu; bảng giữa vẫn ghi số bậc khi bấm vào món.</p>
+    </div>
+  </div>`;
+}
+
+add(`<section class="board" id="GD1.6-5-bo-mau-7-cap">
+ <h1>GĐ1.6 · Bản 5 · Chọn bộ màu 7 cấp</h1>
+ <p class="lead">D-020: một bộ màu cho mọi món (trừ súng). Bộ màu chưa chốt nên đưa ba phương án, cùng một nội dung. Mỗi hàng: bảy màu, cách hiện trong túi đồ (ô số cấp ở góc trên và dải 4 điểm ảnh ở đáy ô), trên HUD ngày và đêm, và mô phỏng người mù màu. Các bản 1 tới 4 đang vẽ bằng <b style="color:#fff">B1</b>; chọn bộ khác thì chỉ đổi bảy mã màu trong <code>Kit/Tokens</code>.</p>
+ ${setRow("B1")}${setRow("B2")}${setRow("B3")}
+</section>`);
+TIER = TIERSETS.B1.c;
+</script>
+</body></html>

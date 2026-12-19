@@ -39,7 +39,7 @@ local function hex(value: string): Color3
 end
 
 local function tier(index: number): Color3
-	return hex(Tokens.tierExample[index])
+	return hex(Tokens.tier[index])
 end
 
 local function block(parent: Instance, name: string, color: string, corner: number?): Frame

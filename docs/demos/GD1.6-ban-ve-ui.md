@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/gd1-ban-ve-ui`
 - **Brief:** không có (Claude tự vẽ)
 - **Bản thiết kế đã duyệt:** bộ khung UI mẫu C, màu K12 · O20 · V12 · N6 · X1 (`docs/design/ui-kit/`, số trong `src/Client/UI/Kit/Tokens.luau`)
-- **Trạng thái:** Chờ duyệt bản vẽ. GĐ1 đã được duyệt một lần (19/12), nhưng bản vẽ UI vẫn duyệt riêng theo luật "thiết kế trước, làm sau": chưa duyệt thì các luồng chưa dựng màn hình.
+- **Trạng thái:** Đã duyệt. Tuán duyệt cả năm bản vẽ và chọn bộ màu B1 ngày 19/12/2026 (thẻ quyết định trong luồng "GĐ1 vẽ UI"). Các luồng dựng UI so với ảnh trong `docs/design/GD1/`.
 
 ## Mục tiêu
 Có bản vẽ đã duyệt cho mọi màn hình GĐ1 cần, để luồng túi đồ (GĐ1.1), luồng giáp, đạn và súng (GĐ1.2, GĐ1.3) và luồng trạng thái xấu (GĐ1.4, GĐ1.5) dựng UI đúng một kiểu.
@@ -41,16 +41,16 @@ Mọi số lấy từ bộ khung mẫu C: ô 62 (ô dùng nhanh 54, ô trang b�
 
 ## File sẽ sửa
 - `docs/demos/GD1.6-ban-ve-ui.md` (phiếu này).
-- Sau khi duyệt: `docs/design/GD1/` (11 ảnh PNG nét gấp đôi và mã nguồn HTML để vẽ lại).
-- Trước khi duyệt, ảnh và mã nguồn nằm ở thư mục dự án `thiet-ke/GD1/`.
+- `docs/design/GD1/` (11 ảnh PNG nét gấp đôi) và `docs/design/GD1/nguon/` (mã nguồn HTML, ảnh món tạm, font Kanit để vẽ lại).
+- Sau khi Tuán chọn B1: `src/Client/UI/Kit/Tokens.luau` (`Tokens.tier`, 7 màu, thay `tierExample` 5 màu ví dụ), `src/Client/UI/Kit/Preview.luau` (dùng `Tokens.tier`), `tests/UIKit.spec.luau` (thêm test: 7 màu trong code khớp bộ B1 trong nguồn bản vẽ).
 
 ## Cách xem (Tuán tự làm)
-1. Mở các ảnh `GD1.6-*.png` trong thư mục dự án `thiet-ke/GD1/` (sau khi duyệt: `git checkout claude/gd1-ban-ve-ui`, thư mục `docs/design/GD1/`).
+1. `git checkout claude/gd1-ban-ve-ui`, mở thư mục `docs/design/GD1/` (cùng ảnh có ở thư mục dự án `thiet-ke/GD1/`).
 2. Đọc theo thứ tự 1a, 1b, 1c, 2a, 2b, 3a, 3b, 3c, 4a, 4b, 5. Mỗi ảnh có số chú thích và lời giải thích dưới từng khung.
 3. Bản 5: chọn một bộ màu B1, B2 hoặc B3.
 
 ## Bằng chứng đính trong PR
-Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/design/GD1/nguon/` (vẽ lại bằng Playwright: `node render.js <trang>.html <thư mục ra> 2`).
+Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/design/GD1/nguon/` (vẽ lại bằng Playwright: `node render.js <trang>.html <thư mục ra> 2`). Output `lune run tests/run` (test bộ màu 7 bậc).
 
 ## Giả thuyết cần thử
 - Người chơi mới có nhận ra ngay món nào cấp cao hơn chỉ nhờ màu và số ở góc ô không.
@@ -63,8 +63,9 @@ Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/desig
 - [ ] Không có thao tác chỉ làm được bằng chuột phải hay rê chuột; nút cảm ứng tối thiểu 44
 - [ ] Chữ chừa ít nhất 40% chiều dài cho bản dịch; không có chữ vẽ trong ảnh món
 - [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn (bản 1c có ô kiểm tiếng Đức)
-- [ ] Tuán chọn bộ màu 7 cấp
+- [x] Tuán chọn bộ màu 7 cấp (B1, 19/12)
+- [ ] CI xanh
 
-## Câu hỏi cho Tuán
-1. Bộ màu 7 cấp: B1 (quen thuộc, đề xuất), B2 (không dùng đỏ, đỉnh vàng kim) hay B3 (trầm)?
-2. Các đề xuất ở mục "Sẽ làm" có đồng ý không, nhất là phím T, B, L và hàng thẻ trong màn lục đồ?
+## Câu hỏi cho Tuán (đã trả lời)
+1. Bộ màu 7 cấp: Tuán chọn B1 (19/12).
+2. Các đề xuất ở mục "Sẽ làm" (phím T, B, L, hàng thẻ trong màn lục đồ...): duyệt cùng bản vẽ (19/12).

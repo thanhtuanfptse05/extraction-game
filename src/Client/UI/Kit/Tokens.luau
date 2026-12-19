@@ -81,9 +81,10 @@ Tokens.bar = {
 	weight = "#FFFFFF",
 }
 
--- Vạch cấp ở chân ô: 5 màu VÍ DỤ của bản vẽ (xám, xanh lá, xanh dương, tím, cam).
--- Thiết kế chưa chốt màu cho 7 bậc; màn thật truyền màu vào ô, không dùng bảng này.
-Tokens.tierExample = { "#9AA0A6", "#5BBF62", "#4C9BF0", "#A66BF0", "#F0A531" }
+-- Bộ màu 7 bậc B1 "Quen thuộc" (xám, xanh lá, xanh dương, tím, vàng, cam, đỏ), Tuán chọn 19/12
+-- trên bản vẽ GĐ1.6 (docs/design/GD1/GD1.6-5-bo-mau-7-cap.png). Dùng cho vạch bậc ở chân ô và
+-- ô số cấp của mọi món trừ súng (D-020). Chỉ số là bậc 1..7.
+Tokens.tier = { "#A7AFB8", "#5BBF62", "#4C9BF0", "#A66BF0", "#F5C518", "#FF8A2A", "#FF3B3B" }
 
 Tokens.size = {
 	stroke = 3, -- viền bảng, ô, nút, thanh (nằm trong khung, như border-box của bản vẽ)

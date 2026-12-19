@@ -7,6 +7,7 @@ local Style = require("../src/Client/UI/Kit/Style")
 local Tokens = require("../src/Client/UI/Kit/Tokens")
 
 local SHEET = "docs/design/ui-kit/mau-C-nguon.html"
+local TIER_SOURCE = "docs/design/GD1/nguon/lib.js"
 
 local function upper(value: string): string
 	return string.upper(value)
@@ -228,5 +229,20 @@ return function(t)
 			distinct += 1
 		end
 		t.eq(distinct, 1, "mọi ô cùng một cỡ tên")
+	end)
+
+	t.test("bộ màu 7 bậc là bộ B1 của bản vẽ GĐ1.6 đã duyệt", function()
+		local drawing = fs.readFile(TIER_SOURCE)
+		local line = string.match(drawing, "B1: {[^\n]*\n[^\n]*")
+		assert(line, `không thấy bộ B1 trong {TIER_SOURCE}`)
+		local colors = {}
+		for color in string.gmatch(line, '"(#%x%x%x%x%x%x)"') do
+			table.insert(colors, upper(color))
+		end
+		t.eq(#colors, 7, "bản vẽ có 7 màu")
+		t.eq(#Tokens.tier, 7, "code có 7 màu")
+		for i = 1, 7 do
+			t.eq(Tokens.tier[i], colors[i], `bậc {i}`)
+		end
 	end)
 end
