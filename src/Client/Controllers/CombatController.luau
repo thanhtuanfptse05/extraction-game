@@ -279,7 +279,7 @@ function CombatController:Start()
 			local ignore = if typeof(shooter) == "Instance" then shooter else nil
 			-- Vệt đạn của người khác xuất phát từ đầu nòng món đang cầm (HeldVisualService, phiếu GĐ1.3 mục 8).
 			local held = if ignore then ignore:FindFirstChild("HeldItem") else nil
-			local muzzle = if held then held:FindFirstChild(Assets.HELD_POINTS.muzzle) else nil
+			local muzzle = if held then held:FindFirstChild(Assets.HELD_POINTS.muzzle, true) else nil
 			local start = if muzzle and muzzle:IsA("Attachment") then muzzle.WorldPosition else origin
 			Tracers.fire(ignore, start, direction, tonumber(speed) or 600, tonumber(range) or 400)
 		end)

@@ -2,7 +2,11 @@
 -- Phép tính của sáu nhóm súng (D-022, phiếu GĐ1.3): giảm theo cự ly, chế độ bắn, cầm súng lên,
 -- đổi cấp đạn, xuyên nhiều mục tiêu.
 local CombatMath = require("../src/Shared/Util/CombatMath")
+local Assets = require("../src/Shared/Contracts/Assets")
+local Catalog = require("../src/Shared/Models/Catalog")
 local Config = require("../src/Shared/Config/Combat")
+local Items = require("../src/Shared/Data/Items")
+local Shape = require("../src/Shared/Models/Shape")
 local Weapons = require("../src/Shared/Data/Weapons")
 
 local function near(a: number, b: number): boolean
@@ -120,12 +124,10 @@ return function(t)
 				if table.find(gun.fireModes, "burst") then
 					t.ok((gun.burstCount or 0) >= 2, `{id}: loạt cần burstCount`)
 				end
-				t.ok(Config.heldBlocks[gun.group] ~= nil, `{id}: thiếu khối xám cầm tay cho nhóm {gun.group}`)
 			end
 			for _, group in { "pistol", "smg", "shotgun", "rifle", "sniper", "mg" } do
 				t.ok(groups[group], `thiếu nhóm {group}`)
 			end
-			t.ok(Config.heldBlocks.melee ~= nil, "thiếu khối xám cầm tay cho dao")
 			t.ok(Config.pierceDamageMul > 0 and Config.pierceDamageMul <= 1)
 		end
 	)
@@ -137,5 +139,25 @@ return function(t)
 		t.ok(pistol.drawTime < mg.drawTime)
 		t.ok(sniper.noise > pistol.noise)
 		t.ok(sniper.falloff.start > pistol.falloff.start)
+	end)
+
+	-- Phiếu GĐ1.3 mục 8, GĐ1.7: món cầm tay hiện bằng model của danh mục (thật hay khối xám cùng cỡ), có điểm Grip;
+	-- súng có thêm Muzzle cho vệt đạn.
+	t.test("mọi súng và dao có model cầm tay trong danh mục, đủ điểm gắn", function()
+		for _, def in Items.list do
+			if def.kind ~= "gun" and def.kind ~= "melee" then
+				continue
+			end
+			local entry, fallback = Shape.entryFor(def, Catalog.byId)
+			t.ok(entry ~= nil and not fallback, `{def.id}: chưa có model trong danh mục`)
+			if entry then
+				t.eq(entry.kind, "held", def.id)
+				t.ok(entry.points[Assets.HELD_POINTS.grip] ~= nil, `{def.id}: thiếu Grip`)
+				if def.kind == "gun" then
+					t.ok(entry.points[Assets.HELD_POINTS.muzzle] ~= nil, `{def.id}: thiếu Muzzle`)
+				end
+			end
+		end
+		t.ok(string.match(Config.holdPose.animation, "^rbxassetid://%d+$") ~= nil, "hoạt ảnh cầm món")
 	end)
 end
