@@ -35,16 +35,16 @@ local inventories: { [Player]: Types.Inventory } = {}
 local startTotals: { [Player]: { [string]: number } } = {}
 local listeners: { (Player) -> () } = {}
 
--- Băng đạn đầy cho súng trong bộ đồ mẫu.
-local function fullMag(id: string): number?
+-- Băng đạn đầy cho súng trong bộ đồ mẫu, nạp đạn cấp thấp nhất cùng loại đạn của súng.
+local function fullMag(id: string): (number?, string?)
 	local item = Items.byId[id]
 	if item and item.weapon then
 		local gun = Weapons.guns[item.weapon]
 		if gun then
-			return gun.magazine
+			return gun.magazine, Inventory.lowestAmmo(Items.byId, gun.ammoType)
 		end
 	end
-	return nil
+	return nil, nil
 end
 
 function InventoryService.get(player: Player): Types.Inventory?

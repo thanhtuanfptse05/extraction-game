@@ -389,4 +389,24 @@ return function(t)
 		end
 		t.ok(copy ~= full, "phải là bản sao")
 	end)
+
+	-- Báo từ luồng giáp, đạn (19/12): súng trong bộ đồ mẫu có băng nạp sẵn nhưng không ghi magAmmo,
+	-- nên không biết băng đang chứa đạn cấp nào.
+	t.test("bộ đồ mẫu nạp sẵn băng thì ghi đạn trong băng", function()
+		local inv = Inventory.fromKit(Kit, defs, BASE, function(id: string): (number?, string?)
+			if id == "wpn_rifle_sample" then
+				return 30, "ammo_rifle_sample"
+			end
+			return nil, nil
+		end)
+		t.eq(inv.equipment.gun1.mag, 30)
+		t.eq(inv.equipment.gun1.magAmmo, "ammo_rifle_sample")
+		t.eq(inv.equipment.melee.magAmmo, nil)
+	end)
+
+	t.test("đạn cấp thấp nhất của một loại đạn", function()
+		t.eq(Inventory.lowestAmmo(defs, "rifle"), "ammo_rifle_sample")
+		t.eq(Inventory.lowestAmmo(defs, "pistol"), "ammo_pistol_t1")
+		t.eq(Inventory.lowestAmmo(defs, "laser"), nil)
+	end)
 end
