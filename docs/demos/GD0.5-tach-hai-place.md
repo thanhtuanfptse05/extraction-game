@@ -94,15 +94,16 @@ Nhánh `claude/gd0-chuyen-place`, từ main sau khi PR 30 (đợt 1) và hồ s�
 ### Cách xem (Tuán, cuối đợt 2, trên game Dev)
 1. `git fetch`, `git checkout claude/gd0-chuyen-place`.
 2. Đồng bộ và publish **cả hai place** (Tuán bấm): place bắt đầu của Extraction Dev với `rojo serve base.project.json` (cổng 34873), place "map" với `rojo serve` (cổng 34872). Mỗi place: đồng bộ xong thì File > Publish to Roblox.
-3. Vào game Extraction Dev từ ứng dụng Roblox (không phải Play trong Studio): tới căn cứ, sàn xám, có một khối xám đứng phía trước. Đi tới khối đó, thấy nhắc "Vào trận" phím F; bấm F: màn tải, rồi vào trận một mình.
-4. Rút: màn tổng kết có nút "Về căn cứ"; bấm: về căn cứ. Chết rồi bấm cũng vậy.
-5. Thoát game, vào lại: dữ liệu đúng (số trận đã rút, đồ trên người).
-6. Vào trận rồi thoát giữa trận, vào lại: tính là chết đúng một lần.
+3. Vào game Extraction Dev từ ứng dụng Roblox (không phải Play trong Studio): tới căn cứ, có một khối xám phía trước. Đi tới, thấy nhắc "Vào trận" phím F; bấm F: màn tải, rồi vào trận một mình.
+4. Nhặt vài món rồi rút: màn tổng kết có nút "Về căn cứ"; bấm: về căn cứ. Vào trận lần nữa: túi đồ đúng như lúc rút.
+5. Chết trong trận, bấm "Về căn cứ", vào trận lại: chỉ còn dao, đồ trong ô an toàn và bộ đồ mẫu.
+6. Vào trận rồi thoát game giữa trận, vào lại: đứng ở căn cứ, Output tính là chết đúng một lần.
 7. Đổi ngôn ngữ Roblox sang English rồi một ngôn ngữ khác: chữ cổng và nút đúng ngôn ngữ, không tràn.
+8. Sau mỗi bước, mở F9 (Developer Console, tab Server), chép các dòng `[Game]` gửi Claude để dán vào PR.
 
 ### Bằng chứng đính trong PR
 - Output `lune run tests/run`, `lune run scripts/check-places`, CI xanh.
-- Studio: chưa chạy được teleport thật trong Studio; bằng chứng chính là lần Tuán chơi thử trên game Dev ở bước 3 đến 6. Claude ghi lại Output của server (Developer Console, F9) nếu Tuán gửi.
+- Studio: chưa chạy được teleport thật trong Studio; bằng chứng chính là lần Tuán chơi thử trên game Dev ở bước 3 đến 7 (cũng là bài chơi thử cuối GĐ0). Claude dán log server (F9, tab Server) Tuán gửi vào PR.
 
 ### Tiêu chí đạt (đợt 2)
 - [ ] Căn cứ → trận → căn cứ chạy được trên game Dev, mỗi lần chuyển không quá vài giây ngoài màn tải của Roblox
