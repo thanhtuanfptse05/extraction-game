@@ -11,5 +11,9 @@ return table.freeze({
 	stillTolerance = 1.5, -- stud, nhúc nhích quá thì hủy mở
 	useWalkMul = 0.5, -- đi chậm lại khi đang dùng đồ
 	dropDistance = 3, -- vứt đồ ra trước mặt
+	-- GĐ1.1, TẠM (thiết kế chưa có số): đồ vứt trong bán kính này gom chung một rương đồ rơi (D-026, D-030)
+	dropChestRadius = 6,
+	-- GĐ1.1, TẠM: góc lệch (độ) coi như cùng hướng khi xếp thứ tự chọn giữa nhiều thứ lục được (D-026)
+	lootPickAngleStep = 20,
 	historySize = 200, -- số giao dịch gần nhất giữ trong bộ nhớ cho mỗi người chơi (GĐ0.3)
 })
