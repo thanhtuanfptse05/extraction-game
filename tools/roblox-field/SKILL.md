@@ -1,15 +1,17 @@
 ---
 name: roblox-field
-description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp, bộ sửa, balo và bản đeo. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender.
+description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, bộ sửa, balo và bản đeo. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender.
 ---
 
 # Roblox Field
 
 ## Bộ trang bị mặc định C1–C7
 
+Dùng [giáp Master](modules/armor/MASTER.md). Giữ mỗi cấp đúng một giáp theo thứ tự A02 Defender, A05 Infantry, A07 Assault, A10 Guardian, A13 Breacher, A18 Phantom, A21 Apex. Giữ mặt trước không có túi ngực. Đặt dấu hai vạch ở lưng. Lấy mẫu theo cấp bằng `armor --tier C6` hoặc theo mã bằng `armor --model A18`. Thêm `--out` để chọn thư mục đích.
+
 Đọc [quy chuẩn hai vạch và lệnh theo bộ](references/gear-sets.md) khi làm mũ, giáp, balo hoặc bộ sửa. Dùng **Stylized Low Poly + Flat Shading + Volumetric Forms**. Mảng màu trơn, viền tối và dấu hai vạch xiên là bản đã duyệt. Bỏ toàn bộ rằn ri trên trang bị mới, trừ khi người dùng yêu cầu kiểu khác. Giữ riêng biểu tượng sửa giáp xanh và sửa mũ cam.
 
-- Gọi `python scripts/generate.py sets --tier C2 --out ./work/set-C2` để lấy một bộ, thay C2 bằng `all` cho cả bảy bộ. Dùng `sets --list` để tra balo theo màu và `sets --verify-only` để đối chiếu toàn bộ 80 model với bản duyệt. Mục lục thư viện ở `Theo-bo/index.html`.
+- Gọi `python scripts/generate.py sets --tier C2 --out ./work/set-C2` để lấy một bộ, thay C2 bằng `all` cho cả bảy bộ. Dùng `sets --list` để tra mã giáp và balo theo bộ và `sets --verify-only` để đối chiếu toàn bộ 80 model với bản duyệt. Mục lục thư viện ở `Theo-bo/index.html`.
 - Lệnh chung lấy các preset đã duyệt từ thư viện bằng cách sao chép và kiểm tệp. Dựng biến thể từ BLEND đã duyệt trong thư mục làm việc. Dùng [field_style.py](scripts/field_style.py) cho bảng màu và dấu hai vạch trên chi tiết mới. Các hướng dẫn lịch sử trong modules vẫn dùng để tham khảo hình khối, cấu tạo và kiểm R15.
 - Chỉ dùng `--legacy` khi cần tái tạo bản cũ. Dùng `--legacy --help` để xem các cờ của bộ dựng lịch sử có sẵn. Giữ đường dẫn gốc của model khi sắp xếp theo bộ.
 

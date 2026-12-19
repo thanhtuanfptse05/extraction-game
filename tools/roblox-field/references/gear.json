@@ -86,85 +86,85 @@
     {
       "tier": "C1",
       "kind": "armor",
-      "code": "C1",
-      "folder": "armor/C1_Lightweight",
+      "code": "A02",
+      "folder": "armor/A02_C1_Defender",
       "files": {
-        "armor.blend": "0eedef7d87515feff02d42fc4832fda7a2d83eb723ed2ad2d98028ec35c2d069",
-        "armor.fbx": "68337a35d580437a4c5e5fe66734f774d15717d30436aec3e93d75617c254a30",
-        "palette.png": "5c74879388ba946af066a674c64e61431326e6973f863bbbb90a14c5e9d8eb91",
-        "preview.png": "3c392b1681d7ef64359cf4e1e40d4a0ac8238d199fe06f1ef4dc16b4b66a620f"
+        "armor.blend": "dcde0618159c25ec24bc663281c46018758f85118419f369aa31e64063dd0c94",
+        "armor.fbx": "203034046082d40f9dca73592048d162a142b3e5733942c8ea0080b7ac40e574",
+        "palette.png": "891997547a12601a0a533eee81a0445f9b54d5803f0c729694b6c1540840d208",
+        "preview.png": "b419ad4e75cc4880fdfb3528ae823f19301a0ba891b4400ebe4cf96ac387365a"
       }
     },
     {
       "tier": "C2",
       "kind": "armor",
-      "code": "C2",
-      "folder": "armor/C2_Operator",
+      "code": "A05",
+      "folder": "armor/A05_C2_Infantry",
       "files": {
-        "armor.blend": "b271ffe630d969b7cd052fb2cdc3673fbd6b001d0ae30cdf1f86ae96a4e8789d",
-        "armor.fbx": "93a7d31847116c2b7ce0c8cea0cae63e25715452f503a2613baab4fa9329979c",
-        "palette.png": "0a042d6ac894ff9a34fdbe82ee0f7f066c24098e9d3b45ba52b1f17e442d8437",
-        "preview.png": "0e05559681b0f29036cf84ff529fcf0b132b4129b1933c31203e5ec39c09729b"
+        "armor.blend": "134b9e021941eec0bf94724fee3518844d65ceb1c3c4d548bcd69c802767114c",
+        "armor.fbx": "470639a74e16c22ecbacc99dac8dc0d86b38eebfed113c8a1d16d65a64a651c0",
+        "palette.png": "b08e44edc862611a0820a411ef907d49c43280e5b2070b7acc869663be14c111",
+        "preview.png": "b44c1083aaadb3f1441a294d5dbb4b1a9961e5140dba3ad7f931c4fa38d9a496"
       }
     },
     {
       "tier": "C3",
       "kind": "armor",
-      "code": "C3",
-      "folder": "armor/C3_Assault",
+      "code": "A07",
+      "folder": "armor/A07_C3_Assault",
       "files": {
-        "armor.blend": "2ccb5b9f705524bd1701d18ba4f870abf36bb753284a8a76c10ca3255f930ff4",
-        "armor.fbx": "26d54abdbdb007602d79b3193e8e0537cb3c54156516355be1aca13be6ba73a0",
-        "palette.png": "ff4157a454f7859e4d54b75076224ab52df5ce2ac7cbf67eea7a4dfc5d5ed500",
-        "preview.png": "5710d0a42238384459ed71ef1b0aa2b62839346c63d0628672caa51b710b7122"
+        "armor.blend": "0ac73b4e1f966ddb78b3e1d5d1263e43137ca658b0906193382fb2e3e1fc86c8",
+        "armor.fbx": "31c7a4438e053d0ff060a05ea93e898c41c00366c91da996aa96cc58dd4cea89",
+        "palette.png": "344dfccfe0ece211a8aa84e2d33e113e78224fa205ba72b2299972165c742236",
+        "preview.png": "548cc556b667cf84d5943845d9714671f0af2f31c3644a1c028105bfba53fd1b"
       }
     },
     {
       "tier": "C4",
       "kind": "armor",
-      "code": "C4",
-      "folder": "armor/C4_Guardian",
+      "code": "A10",
+      "folder": "armor/A10_C4_Guardian",
       "files": {
-        "armor.blend": "60f4739fde0ded13178d1c7531e10f0a68e864b3f7479c0c97e29c51c54681c1",
-        "armor.fbx": "54d5f9f144f118233ed89ed0b1e3593221b3a4fe4c8452f4eadacbe91af732f6",
-        "palette.png": "07e0eec0316d9272480daaf993349d99b0c586df509a0ebd9aa1f91d6703f66e",
-        "preview.png": "27e6e47a82553c928de9c8e990997ca72cb6f0c8ce813a3a65d613d469c7ab6f"
+        "armor.blend": "0c45bcb227f8a7cd1ee05dbb060781c480ac65a73632baec6523ba836f9ace0b",
+        "armor.fbx": "8e214b329a744ca77cd77581d3e9ff5f0968eabd254076b581c0f4623622223a",
+        "palette.png": "6b356d5fcdad5770d9e5252e7c7cba48c6ac7275f71ab930f25f6b86ff00bcd1",
+        "preview.png": "70537487159a2a58b24bed4ebcdbf4db1149e61687e4a7d6846dd5c3f0e1a383"
       }
     },
     {
       "tier": "C5",
       "kind": "armor",
-      "code": "C5",
-      "folder": "armor/C5_Breacher",
+      "code": "A13",
+      "folder": "armor/A13_C5_Breacher",
       "files": {
-        "armor.blend": "3f5f903117bf5e3617da6a048e1425f29bd933347c29718faa462e97e4be3532",
-        "armor.fbx": "c9098c56aa3a537514f9ed4bd45e2e87415504140557b99d7ec7847247dddbd7",
-        "palette.png": "6c50eb06a536b5992262bb940187c407b3206d03a94238bb1a1ae13d58a6926d",
-        "preview.png": "19950c06f23554cc59d9e07bdb2376c54eee3a48f2595ad64e1cdda8f065fa16"
+        "armor.blend": "2765721cb4fd6709f3b4ff488385bfbb364d7f63fec0bc0f01a3af55093d7b86",
+        "armor.fbx": "9d54350c96c05e9ca7fda3d17a180d43551d83e609727d8b46459cb01f78a348",
+        "palette.png": "f592475e16ee478c3ac0ea70a61a13c51f5740be5e13a963facd5077c63bea6e",
+        "preview.png": "30aa58b64a2e749566ff04d251c7da37979fdfa0c9913abbbd5d901aa5366dd4"
       }
     },
     {
       "tier": "C6",
       "kind": "armor",
-      "code": "C6",
-      "folder": "armor/C6_Sentinel",
+      "code": "A18",
+      "folder": "armor/A18_C6_Phantom",
       "files": {
-        "armor.blend": "50d90ebfe3198f1d6dcaa040b5dcc2745a7bc710082448441ec9d6d41f64242e",
-        "armor.fbx": "c76342668ee67c38c577c5463c1504e5f324d55b88162fe5ecc846fea4e419cf",
-        "palette.png": "8423aa2f01930c91890feb29fa1d247f00488cc8cbef46f9ca26ffd0f57f878a",
-        "preview.png": "602a13caca897edecd56b0d6db7f5007a0f1be3597659233333e7cdc91893327"
+        "armor.blend": "26d9a6d69ef59d4e7aef9ee9e40fdd95995f641538e223709f16c71bf937e3c1",
+        "armor.fbx": "021ef3f1e2870edc8641d98be07a4acb07227fff9a32b961d576c6dd68ddfca3",
+        "palette.png": "d34186230063cb2b035a8733b9e9c24f117ef7265fe560cc91ebcd1ae381a954",
+        "preview.png": "5bd35dfa184a3b5a502b62aa5a0a8ad852dd165e13254f94d8e1cfa7c92de2ba"
       }
     },
     {
       "tier": "C7",
       "kind": "armor",
-      "code": "C7",
-      "folder": "armor/C7_Juggernaut",
+      "code": "A21",
+      "folder": "armor/A21_C7_Apex",
       "files": {
-        "armor.blend": "e4887fd3da051453929f9db1f505c92ffc7e18a0963a66a43957af399b7aba7a",
-        "armor.fbx": "e444be78c80f7c1c4a1db4e5e581059b314c56722f7edb1967d456af3bcd2f0c",
-        "palette.png": "3f3c745f1a92d0beacce676973bc3105a213318bcdb4aa35edca3623b37ff6d0",
-        "preview.png": "28bc1ece4d1825dfa2dd10d25009ec7b3bc3f168a3168a4e43f4934c9447e0f7"
+        "armor.blend": "1881d0844031878732565017a22ce2744a1e15c992b3dde433639c4c5db426c2",
+        "armor.fbx": "e925257ec4a0d5ddb815494c27f5e48bdf0f9d8e74e33ff3ffadf07a87172386",
+        "palette.png": "f5aa2253adfe69f3c875c4fffd355c806c9ee0106161f31effed05511a2db4d9",
+        "preview.png": "e39fffac3e5869286b7a9a945804fc9aca439a1eab7c32f0c00d015fd2296083"
       }
     },
     {

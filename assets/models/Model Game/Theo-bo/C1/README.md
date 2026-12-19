@@ -5,7 +5,7 @@
 | Xem trước | Trang bị | Tệp |
 | --- | --- | --- |
 | <img src="../../helmet/C1_Scout/preview.png" alt="Mũ Scout" width="160"> | Mũ Scout | [FBX](../../helmet/C1_Scout/helmet.fbx) · [BLEND](../../helmet/C1_Scout/helmet.blend) |
-| <img src="../../armor/C1_Lightweight/preview.png" alt="Giáp Lightweight" width="160"> | Giáp Lightweight | [FBX](../../armor/C1_Lightweight/armor.fbx) · [BLEND](../../armor/C1_Lightweight/armor.blend) |
+| <img src="../../armor/A02_C1_Defender/preview.png" alt="Giáp A02 · Defender" width="160"> | Giáp A02 · Defender | [FBX](../../armor/A02_C1_Defender/armor.fbx) · [BLEND](../../armor/A02_C1_Defender/armor.blend) |
 | <img src="../../armor%20repair%20kit/ArmorRepairKitC1/ArmorRepairKitC1.png" alt="Bộ sửa giáp" width="160"> | Bộ sửa giáp | [FBX](../../armor%20repair%20kit/ArmorRepairKitC1/ArmorRepairKitC1.fbx) · [BLEND](../../armor%20repair%20kit/ArmorRepairKitC1/ArmorRepairKitC1.blend) |
 | <img src="../../armor%20repair%20kit/HelmetRepairKitC1/HelmetRepairKitC1.png" alt="Bộ sửa mũ" width="160"> | Bộ sửa mũ | [FBX](../../armor%20repair%20kit/HelmetRepairKitC1/HelmetRepairKitC1.fbx) · [BLEND](../../armor%20repair%20kit/HelmetRepairKitC1/HelmetRepairKitC1.blend) |
 | <img src="../../balo/05_Raptor_35L/preview.png" alt="Balo 05 · Raptor 35L" width="160"> | Balo 05 · Raptor 35L | [FBX](../../balo/05_Raptor_35L/backpack.fbx) · [BLEND](../../balo/05_Raptor_35L/backpack.blend) |

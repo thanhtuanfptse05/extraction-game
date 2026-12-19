@@ -5,7 +5,7 @@
 | Xem trước | Trang bị | Tệp |
 | --- | --- | --- |
 | <img src="../../helmet/C5_Breacher/preview.png" alt="Mũ Breacher" width="160"> | Mũ Breacher | [FBX](../../helmet/C5_Breacher/helmet.fbx) · [BLEND](../../helmet/C5_Breacher/helmet.blend) |
-| <img src="../../armor/C5_Breacher/preview.png" alt="Giáp Breacher" width="160"> | Giáp Breacher | [FBX](../../armor/C5_Breacher/armor.fbx) · [BLEND](../../armor/C5_Breacher/armor.blend) |
+| <img src="../../armor/A13_C5_Breacher/preview.png" alt="Giáp A13 · Breacher" width="160"> | Giáp A13 · Breacher | [FBX](../../armor/A13_C5_Breacher/armor.fbx) · [BLEND](../../armor/A13_C5_Breacher/armor.blend) |
 | <img src="../../armor%20repair%20kit/ArmorRepairKitC5/ArmorRepairKitC5.png" alt="Bộ sửa giáp" width="160"> | Bộ sửa giáp | [FBX](../../armor%20repair%20kit/ArmorRepairKitC5/ArmorRepairKitC5.fbx) · [BLEND](../../armor%20repair%20kit/ArmorRepairKitC5/ArmorRepairKitC5.blend) |
 | <img src="../../armor%20repair%20kit/HelmetRepairKitC5/HelmetRepairKitC5.png" alt="Bộ sửa mũ" width="160"> | Bộ sửa mũ | [FBX](../../armor%20repair%20kit/HelmetRepairKitC5/HelmetRepairKitC5.fbx) · [BLEND](../../armor%20repair%20kit/HelmetRepairKitC5/HelmetRepairKitC5.blend) |
 | <img src="../../balo/16_Viper_32L/preview.png" alt="Balo 16 · Viper 32L" width="160"> | Balo 16 · Viper 32L | [FBX](../../balo/16_Viper_32L/backpack.fbx) · [BLEND](../../balo/16_Viper_32L/backpack.blend) · [R15](../../balo/R15_Worn_Vol02/16_Viper_32L/backpack.fbx) |

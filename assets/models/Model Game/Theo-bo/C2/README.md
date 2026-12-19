@@ -5,7 +5,7 @@
 | Xem trước | Trang bị | Tệp |
 | --- | --- | --- |
 | <img src="../../helmet/C2_Operator/preview.png" alt="Mũ Operator" width="160"> | Mũ Operator | [FBX](../../helmet/C2_Operator/helmet.fbx) · [BLEND](../../helmet/C2_Operator/helmet.blend) |
-| <img src="../../armor/C2_Operator/preview.png" alt="Giáp Operator" width="160"> | Giáp Operator | [FBX](../../armor/C2_Operator/armor.fbx) · [BLEND](../../armor/C2_Operator/armor.blend) |
+| <img src="../../armor/A05_C2_Infantry/preview.png" alt="Giáp A05 · Infantry" width="160"> | Giáp A05 · Infantry | [FBX](../../armor/A05_C2_Infantry/armor.fbx) · [BLEND](../../armor/A05_C2_Infantry/armor.blend) |
 | <img src="../../armor%20repair%20kit/ArmorRepairKitC2/ArmorRepairKitC2.png" alt="Bộ sửa giáp" width="160"> | Bộ sửa giáp | [FBX](../../armor%20repair%20kit/ArmorRepairKitC2/ArmorRepairKitC2.fbx) · [BLEND](../../armor%20repair%20kit/ArmorRepairKitC2/ArmorRepairKitC2.blend) |
 | <img src="../../armor%20repair%20kit/HelmetRepairKitC2/HelmetRepairKitC2.png" alt="Bộ sửa mũ" width="160"> | Bộ sửa mũ | [FBX](../../armor%20repair%20kit/HelmetRepairKitC2/HelmetRepairKitC2.fbx) · [BLEND](../../armor%20repair%20kit/HelmetRepairKitC2/HelmetRepairKitC2.blend) |
 | <img src="../../balo/17_Chameleon_38L/preview.png" alt="Balo 17 · Chameleon 38L" width="160"> | Balo 17 · Chameleon 38L | [FBX](../../balo/17_Chameleon_38L/backpack.fbx) · [BLEND](../../balo/17_Chameleon_38L/backpack.blend) · [R15](../../balo/R15_Worn_Vol02/17_Chameleon_38L/backpack.fbx) |

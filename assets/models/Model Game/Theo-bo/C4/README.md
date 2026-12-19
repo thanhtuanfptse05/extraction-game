@@ -5,7 +5,7 @@
 | Xem trước | Trang bị | Tệp |
 | --- | --- | --- |
 | <img src="../../helmet/C4_Guardian/preview.png" alt="Mũ Guardian" width="160"> | Mũ Guardian | [FBX](../../helmet/C4_Guardian/helmet.fbx) · [BLEND](../../helmet/C4_Guardian/helmet.blend) |
-| <img src="../../armor/C4_Guardian/preview.png" alt="Giáp Guardian" width="160"> | Giáp Guardian | [FBX](../../armor/C4_Guardian/armor.fbx) · [BLEND](../../armor/C4_Guardian/armor.blend) |
+| <img src="../../armor/A10_C4_Guardian/preview.png" alt="Giáp A10 · Guardian" width="160"> | Giáp A10 · Guardian | [FBX](../../armor/A10_C4_Guardian/armor.fbx) · [BLEND](../../armor/A10_C4_Guardian/armor.blend) |
 | <img src="../../armor%20repair%20kit/ArmorRepairKitC4/ArmorRepairKitC4.png" alt="Bộ sửa giáp" width="160"> | Bộ sửa giáp | [FBX](../../armor%20repair%20kit/ArmorRepairKitC4/ArmorRepairKitC4.fbx) · [BLEND](../../armor%20repair%20kit/ArmorRepairKitC4/ArmorRepairKitC4.blend) |
 | <img src="../../armor%20repair%20kit/HelmetRepairKitC4/HelmetRepairKitC4.png" alt="Bộ sửa mũ" width="160"> | Bộ sửa mũ | [FBX](../../armor%20repair%20kit/HelmetRepairKitC4/HelmetRepairKitC4.fbx) · [BLEND](../../armor%20repair%20kit/HelmetRepairKitC4/HelmetRepairKitC4.blend) |
 | <img src="../../balo/07_Grizzly_65L/preview.png" alt="Balo 07 · Grizzly 65L" width="160"> | Balo 07 · Grizzly 65L | [FBX](../../balo/07_Grizzly_65L/backpack.fbx) · [BLEND](../../balo/07_Grizzly_65L/backpack.blend) |

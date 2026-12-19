@@ -16,7 +16,7 @@ def title(item):
     parts = Path(item["folder"]).name.split("_")
     if kind == "pack":
         return f"{code} · {parts[1]} {parts[2]}"
-    if code.startswith("H"):
+    if kind == "armor" or code.startswith("H"):
         return code + " · " + " ".join(parts[2:])
     return " ".join(parts[1:])
 
@@ -56,10 +56,10 @@ def groups(data, rows, grouped):
 def markdown(sets):
     yield "README.md", "\n".join([
         "# Field · Trang bị theo bộ", "",
-        "Chọn cấp để xem ba mũ, một giáp, hai bộ sửa và các balo phối màu. Cấp của balo ở đây chỉ dùng để phối đồ. Các bản đeo R15 nằm cạnh mẫu trưng bày.", "",
+        "Chọn cấp để xem ba mũ, một giáp thân không túi ngực, hai bộ sửa và các balo phối màu. Cấp của balo ở đây chỉ dùng để phối đồ. Các bản đeo R15 nằm cạnh mẫu trưng bày.", "",
         "| Bộ | Mũ | Giáp | Balo theo mã |",
         "| --- | --- | --- | --- |",
-        *[f'| [{g["tier"]} · {g["name"]}]({g["tier"]}/README.md) | ![{g["tier"]}]({quote(g["cards"][0]["preview"])}) | ![Giáp]({quote(g["cards"][1]["preview"])}) | '+", ".join(c["code"] for c in g["cards"] if c["kind"]=="pack")+" |" for g in sets],
+        *[f'| [{g["tier"]} · {g["name"]}]({g["tier"]}/README.md) | ![{g["tier"]}]({quote(g["cards"][0]["preview"])}) | ![Giáp]({quote(g["cards"][1]["preview"])}) {g["cards"][1]["name"]} | '+", ".join(c["code"] for c in g["cards"] if c["kind"]=="pack")+" |" for g in sets],
         "", "Sau khi tải các tệp Git LFS, mở [index.html](index.html) để xem từng bộ trên máy.", ""
     ])
     for group in sets:

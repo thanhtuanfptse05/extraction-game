@@ -5,7 +5,7 @@
 | Xem trước | Trang bị | Tệp |
 | --- | --- | --- |
 | <img src="../../helmet/C7_Juggernaut/preview.png" alt="Mũ Juggernaut" width="160"> | Mũ Juggernaut | [FBX](../../helmet/C7_Juggernaut/helmet.fbx) · [BLEND](../../helmet/C7_Juggernaut/helmet.blend) |
-| <img src="../../armor/C7_Juggernaut/preview.png" alt="Giáp Juggernaut" width="160"> | Giáp Juggernaut | [FBX](../../armor/C7_Juggernaut/armor.fbx) · [BLEND](../../armor/C7_Juggernaut/armor.blend) |
+| <img src="../../armor/A21_C7_Apex/preview.png" alt="Giáp A21 · Apex" width="160"> | Giáp A21 · Apex | [FBX](../../armor/A21_C7_Apex/armor.fbx) · [BLEND](../../armor/A21_C7_Apex/armor.blend) |
 | <img src="../../armor%20repair%20kit/ArmorRepairComboC7/ArmorRepairComboC7.png" alt="Bộ sửa giáp Combo" width="160"> | Bộ sửa giáp Combo | [FBX](../../armor%20repair%20kit/ArmorRepairComboC7/ArmorRepairComboC7.fbx) · [BLEND](../../armor%20repair%20kit/ArmorRepairComboC7/ArmorRepairComboC7.blend) |
 | <img src="../../armor%20repair%20kit/HelmetRepairComboC7/HelmetRepairComboC7.png" alt="Bộ sửa mũ Combo" width="160"> | Bộ sửa mũ Combo | [FBX](../../armor%20repair%20kit/HelmetRepairComboC7/HelmetRepairComboC7.fbx) · [BLEND](../../armor%20repair%20kit/HelmetRepairComboC7/HelmetRepairComboC7.blend) |
 | <img src="../../balo/24_Leviathan_95L/preview.png" alt="Balo 24 · Leviathan 95L" width="160"> | Balo 24 · Leviathan 95L | [FBX](../../balo/24_Leviathan_95L/backpack.fbx) · [BLEND](../../balo/24_Leviathan_95L/backpack.blend) · [R15](../../balo/R15_Worn_Vol02/24_Leviathan_95L/backpack.fbx) |

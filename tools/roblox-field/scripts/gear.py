@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "references" / "gear.json"
 TIERS = tuple(f"C{i}" for i in range(1, 8))
 KINDS = ("helmet", "armor", "armor-kit", "helmet-kit", "pack", "worn")
+ARMOR_IDS = ("A02", "A05", "A07", "A10", "A13", "A18", "A21")
 
 
 def catalog():
@@ -30,6 +31,9 @@ def catalog():
         counts = [sum(i["kind"] == k for i in group) for k in KINDS[:4]]
         if counts != [3, 1, 1, 1]:
             raise ValueError(f"Incomplete equipment set {tier}")
+        armor = next(i for i in group if i["kind"] == "armor")
+        if armor["code"] != ARMOR_IDS[TIERS.index(tier)]:
+            raise ValueError(f"Wrong armor for {tier}")
         packs = {i["code"]: i for i in group if i["kind"] == "pack"}
         worn = {i["code"]: i for i in group if i["kind"] == "worn"}
         if not packs or set(worn) != {k for k in packs if int(k) >= 10}:
@@ -108,7 +112,9 @@ def select(items, role, args, parser):
             return [i for i in hats if i["code"].startswith("H") and model in ("vol2", i["code"].lower())]
         return [i for i in hats if i["code"].startswith("C") and (tier or "C1") in ("ALL", i["tier"])]
     if role == "armor":
-        return [i for i in items if i["kind"] == "armor" and tier in ("ALL", i["tier"])]
+        return [i for i in items if i["kind"] == role
+                and tier in (None, "ALL", i["tier"])
+                and model in ("", "all", i["code"].lower())]
     if role == "weapon":
         kits = [i for i in items if i["kind"].endswith("-kit")]
         return [i for i in kits if model in (i["code"], "repair-14", i["kind"].split("-")[0]+"-repair-7")]
@@ -131,10 +137,10 @@ def handles(role, flags):
     if role == "sets":
         return True
     keys = {f.split("=", 1)[0] for f in flags if f.startswith("--")}
-    if "--flat" in keys or "--legacy" in keys:
+    if "--legacy" in keys or ("--flat" in keys and role != "armor"):
         return False
     if role == "armor":
-        return "--tier" in keys
+        return True
     if role == "weapon":
         return bool(re.search(r"--model(?:=|\s+)(?:(?:helmet|armor)-repair-(?:c[1-7]|7)|repair-14)(?:$|\s)", " ".join(flags)))
     if role == "helmet":
@@ -154,7 +160,7 @@ def run(role, flags):
     parser.add_argument("--verify-only", action="store_true")
     if role in ("sets", "armor", "helmet"):
         parser.add_argument("--tier", type=str.upper, choices=(*TIERS, "ALL"))
-    if role in ("helmet", "weapon", "backpack"):
+    if role in ("helmet", "weapon", "backpack", "armor"):
         parser.add_argument("--model")
     if role == "helmet":
         parser.add_argument("--replay", type=Path)
@@ -178,7 +184,7 @@ def run(role, flags):
         for tier in TIERS:
             codes = [r["code"] for r in rows if r["tier"] == tier and r["kind"] == "pack"]
             if codes:
-                print(tier, "backpacks:", ", ".join(codes))
+                print(tier, ARMOR_IDS[TIERS.index(tier)], "backpacks:", ", ".join(codes))
         return
     if args.index and (args.out or args.verify_only or args.tier not in (None, "ALL")):
         parser.error("--index builds the full library index, use only with --library")
