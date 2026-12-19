@@ -147,19 +147,18 @@ function Style.cellNameBox(height: number, hasCorner: boolean, hasCount: boolean
 	local bottom = edge
 	if hasCount then
 		local line = Style.textSize(Tokens.text[countStyle].size)
-		bottom = math.ceil(size.stroke + size.cellCountY + line * (1 - font.digitTop) + size.cellNameGap)
+		bottom =
+			math.ceil(size.stroke + size.cellCountY + line * (1 - font.digitTop) + size.textOutline + size.cellNameGap)
 	end
-	-- Cỡ chữ để vừa hai dòng trong chỗ trống (TextScaled của Roblox chỉ giữ một dòng khi ô thấp),
-	-- không to hơn chữ nhỏ 12, không nhỏ hơn cỡ tối thiểu; dài hơn hai dòng thì cắt bằng dấu ba chấm.
+	-- Cùng một cỡ ở mọi ô (lần chụp 19/12: cỡ theo chỗ trống làm tên ô to, ô nhỏ không đều).
 	local free = height - top - bottom
-	local smallest = Style.textSize(size.cellNameMin)
-	local nameStyle: Tokens.TextStyleName = "tiny"
+	local nameSize = Style.textSize(size.cellName)
 	return {
 		top = top,
 		bottom = bottom,
 		side = edge,
-		textSize = math.clamp(math.floor(free / 2), smallest, Style.textSize(Tokens.text[nameStyle].size)),
-		visible = free >= smallest,
+		textSize = nameSize,
+		visible = free >= nameSize,
 	}
 end
 

@@ -109,10 +109,10 @@ Tokens.size = {
 	cellCornerY = 4,
 	cellCountX = 5, -- số chồng góc dưới phải
 	cellCountY = 3,
-	-- Tên món thay icon khi chưa có icon (TẠM, tới khi có icon I01-I12): cách chữ góc và số chồng 2 px,
-	-- cỡ từ 12 xuống tối thiểu 8; chỗ trống thấp hơn một dòng cỡ 8 thì ẩn tên.
+	-- Tên món thay icon khi chưa có icon (TẠM, tới khi có icon I01-I12): cỡ 9 như nhau ở mọi ô, tối đa
+	-- hai dòng, cách chữ góc và số chồng (kể cả viền chữ) 2 px; chỗ trống thấp hơn một dòng thì ẩn tên.
 	cellNameGap = 2,
-	cellNameMin = 8,
+	cellName = 9,
 	cellIconScale = 42 / 62, -- ảnh món chiếm 42 px trong ô 62
 	tierStrip = 4,
 	barHeight = 20,

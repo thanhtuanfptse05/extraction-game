@@ -195,7 +195,7 @@ return function(t)
 			+ size.cellCornerY
 			+ Style.textSize(Tokens.text.tiny.size) * Tokens.font.baseline
 		local countLine = Style.textSize(Tokens.text.count.size)
-		local countDigitTop = size.stroke + size.cellCountY + countLine * (1 - Tokens.font.digitTop)
+		local countDigitTop = size.stroke + size.cellCountY + countLine * (1 - Tokens.font.digitTop) + size.textOutline
 		for _, height in { size.cell, size.cellQuick } do
 			for _, corner in { false, true } do
 				for _, count in { false, true } do
@@ -215,12 +215,18 @@ return function(t)
 		t.eq(Style.cellNameBox(size.cell, true, false).visible, true, "ô trang bị có nhãn ô vẫn hiện tên")
 		t.eq(Style.cellNameBox(size.cellQuick, true, true).visible, false, "ô dùng nhanh quá chật thì ẩn tên")
 		-- Bug Studio 19/12 lần 2: TextScaled chỉ giữ dòng đầu ("Sample" thay vì "Sample backpack").
-		-- Cỡ chữ phải vừa hai dòng trong chỗ trống, không to hơn chữ nhỏ 12.
+		-- Lần 3: cỡ theo chỗ trống làm cỡ chữ không đều giữa các ô. Hai dòng phải vừa, cùng một cỡ.
+		local sizes: { [number]: boolean } = {}
 		for _, case in { { size.cell, false, true }, { size.cell, true, false }, { size.cell, false, false } } do
 			local box = Style.cellNameBox(case[1], case[2], case[3])
 			local free = case[1] - box.top - box.bottom
 			t.ok(box.textSize * 2 <= free, `ô {case[1]}: hai dòng cỡ {box.textSize} vừa {free} px`)
-			t.ok(box.textSize <= Style.textSize(Tokens.text.tiny.size), "không to hơn chữ nhỏ")
+			sizes[box.textSize] = true
 		end
+		local distinct = 0
+		for _ in sizes do
+			distinct += 1
+		end
+		t.eq(distinct, 1, "mọi ô cùng một cỡ tên")
 	end)
 end
