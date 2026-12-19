@@ -110,7 +110,7 @@ return function(t)
 
 	t.test("Studio: file place thắng Config", function()
 		local role, note = PlaceRole.resolve(Config, BASE, "raid", true)
-		t.eq(role, "raid", "serve default.project.json vào EG-Base vẫn chơi được chặng A")
+		t.eq(role, "raid", "serve default.project.json vào place căn cứ vẫn chơi được chặng A")
 		t.eq(note, nil)
 		t.eq((PlaceRole.resolve(Config, RAID, "base", true)), "base")
 		t.eq((PlaceRole.resolve(Config, BASE, nil, true)), "base")
