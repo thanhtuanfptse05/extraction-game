@@ -382,6 +382,7 @@ return function(t)
 			quest = "q1",
 			ammoPick = "ammo_rifle_t5",
 			fireMode = "burst",
+			points = 12.5,
 		} :: any
 		local copy = Inventory.copyStack(full) :: any
 		for key, value in full do

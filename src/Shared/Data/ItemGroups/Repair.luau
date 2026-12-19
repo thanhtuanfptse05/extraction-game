@@ -1,6 +1,7 @@
 --!strict
 -- Đồ sửa giáp thân và giáp đầu cấp 1 đến 7 (D-019, D-055). Cấp là `rank`; `repair.points` là độ bền hồi
--- khi cùng cấp với giáp (luật chênh cấp ở Util/Armor).
+-- khi cùng cấp với giáp (luật chênh cấp ở Util/Armor). `use.duration` là thời gian sửa (thanh tiến trình); có `use`
+-- thì món vào được ô dùng nhanh. Sửa thừa thì điểm thừa ở lại trong đồ sửa (Stack.points, Util/RepairKit).
 -- Mọi con số là thông số TẠM (GĐ1.0), chỉnh khi chơi thử; tên là khóa chuỗi trong Localization/Strings.
 
 local Types = require("../../Contracts/Types")
@@ -16,6 +17,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 1,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_armor_t2",
@@ -27,6 +29,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 2,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_armor_t3",
@@ -38,6 +41,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 3,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_armor_t4",
@@ -49,6 +53,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 4,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_armor_t5",
@@ -60,6 +65,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 5,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_armor_t6",
@@ -71,6 +77,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 6,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_armor_t7",
@@ -82,6 +89,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 7,
 		repair = { target = "armor", points = 30 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t1",
@@ -93,6 +101,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 1,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t2",
@@ -104,6 +113,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 2,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t3",
@@ -115,6 +125,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 3,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t4",
@@ -126,6 +137,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 4,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t5",
@@ -137,6 +149,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 5,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t6",
@@ -148,6 +161,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 6,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 	{
 		id = "gear_repair_helmet_t7",
@@ -159,6 +173,7 @@ local list: { Types.ItemDef } = {
 		stack = 1,
 		rank = 7,
 		repair = { target = "helmet", points = 15 },
+		use = { duration = 4 },
 	},
 }
 
