@@ -1,0 +1,216 @@
+--!strict
+-- Nút của bộ khung UI mẫu C: 4 loại (chính, phụ, nguy hiểm, trung tính) × 4 trạng thái
+-- (thường, rê chuột, đang nhấn, bị khóa). Cao 44, đệm ngang 18, bo 12, viền 3, gờ dưới 4, chữ 18.
+-- Trạng thái đọc từ GuiState nên chuột, cảm ứng và tay cầm đi chung một đường; bấm thì nối `activated`.
+-- Nút rộng theo chữ đã dịch, nên chữ dài (tiếng Đức, tiếng Nga) không bị cắt.
+
+local TextService = game:GetService("TextService")
+local UserInputService = game:GetService("UserInputService")
+
+local Label = require(script.Parent.Label)
+local Panel = require(script.Parent.Panel)
+local Style = require(script.Parent.Style)
+local Tokens = require(script.Parent.Tokens)
+
+export type Options = {
+	name: string,
+	variant: Tokens.ButtonVariant,
+	key: string,
+	args: { [string]: any }?,
+	-- Tên phím tắt hiện trong ô nhỏ cạnh chữ (ví dụ "F"); chỉ hiện khi máy có bàn phím.
+	keyHint: string?,
+	minWidth: number?,
+	layoutOrder: number?,
+	parent: Instance?,
+}
+
+export type Button = {
+	instance: TextButton,
+	activated: RBXScriptSignal,
+	setEnabled: (boolean) -> (),
+	setVariant: (Tokens.ButtonVariant) -> (),
+	setKey: (key: string, args: { [string]: any }?) -> (),
+	setKeyHint: (string?) -> (),
+	-- Giữ một trạng thái cố định (màn xem thử chụp từng trạng thái); nil thì theo chuột và ngón tay.
+	forceState: (Style.ButtonState?) -> (),
+}
+
+local Button = {}
+
+-- Bề rộng một dòng chữ ở UIScale 1 (không phụ thuộc UIScale của màn đang chứa nút).
+local function textWidth(text: string, style: Tokens.TextStyleName): number
+	if text == "" then
+		return 0
+	end
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text = text
+	params.Font = Label.font(style)
+	params.Size = Label.textSize(style)
+	params.Width = 100000
+	local ok, bounds = pcall(function()
+		return TextService:GetTextBoundsAsync(params)
+	end)
+	if ok then
+		return bounds.X
+	end
+	-- Không đo được (font chưa tải xong): ước lượng rộng tay để không cắt chữ.
+	return (utf8.len(text) or #text) * params.Size * 0.62
+end
+
+function Button.create(options: Options): Button
+	local size = Tokens.size
+	local variant: Tokens.ButtonVariant = options.variant
+	local enabled = true
+	local forced: Style.ButtonState? = nil
+	local hint = options.keyHint
+
+	local root = Instance.new("TextButton")
+	root.Name = options.name
+	root.Text = ""
+	root.AutoButtonColor = false
+	root.BackgroundTransparency = 1
+	root.BorderSizePixel = 0
+	root.Selectable = true
+	root.LayoutOrder = options.layoutOrder or 0
+	root.Size = UDim2.fromOffset(Style.buttonWidth(0, nil, options.minWidth), size.buttonHeight)
+
+	local lip = Panel.lip(root, size.buttonCorner, size.buttonLip)
+
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.Size = UDim2.fromScale(1, 1)
+	face.ZIndex = 1
+	local base = Style.buttonColors(variant)
+	local gradient = Panel.decorate(face, size.buttonCorner, base.top, base.bottom)
+	face.Parent = root
+
+	local row = Instance.new("Frame")
+	row.Name = "Row"
+	row.Size = UDim2.fromScale(1, 1)
+	row.BackgroundTransparency = 1
+	row.Parent = face
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, size.buttonGap)
+	list.Parent = row
+
+	local label = Label.create({
+		name = "Label",
+		style = "button",
+		key = options.key,
+		args = options.args,
+		outline = true,
+		parent = row,
+	})
+	label.instance.LayoutOrder = 1
+
+	local chip = Instance.new("Frame")
+	chip.Name = "KeyHint"
+	chip.LayoutOrder = 2
+	chip.AutomaticSize = Enum.AutomaticSize.XY
+	chip.BackgroundColor3 = Color3.fromHex(Tokens.color.keyChip)
+	chip.BackgroundTransparency = Tokens.color.keyChipTransparency
+	chip.BorderSizePixel = 0
+	chip.Parent = row
+	local chipCorner = Instance.new("UICorner")
+	chipCorner.CornerRadius = UDim.new(0, size.keyChipCorner)
+	chipCorner.Parent = chip
+	local chipPadding = Instance.new("UIPadding")
+	chipPadding.PaddingLeft = UDim.new(0, size.keyChipPaddingX)
+	chipPadding.PaddingRight = UDim.new(0, size.keyChipPaddingX)
+	chipPadding.PaddingTop = UDim.new(0, size.keyChipPaddingY)
+	chipPadding.PaddingBottom = UDim.new(0, size.keyChipPaddingY)
+	chipPadding.Parent = chip
+	local chipLabel = Label.create({ name = "Key", style = "key", parent = chip })
+
+	local function showChip(): boolean
+		return hint ~= nil and UserInputService.KeyboardEnabled
+	end
+
+	-- Đo lại bề rộng sau khi chữ đổi (đổi ngôn ngữ, đổi khóa). Lần đo cũ về muộn thì bỏ.
+	local serial = 0
+	local function remeasure()
+		serial += 1
+		local mine = serial
+		task.defer(function()
+			local text = label.instance.Text
+			local chipText = if showChip() then hint :: string else ""
+			local width = textWidth(text, "button") + size.textOutline * 2
+			local chipWidth: number? = nil
+			if chipText ~= "" then
+				chipWidth = textWidth(chipText, "key") + size.keyChipPaddingX * 2
+			end
+			if mine == serial then
+				root.Size = UDim2.fromOffset(Style.buttonWidth(width, chipWidth, options.minWidth), size.buttonHeight)
+			end
+		end)
+	end
+
+	local function currentState(): Style.ButtonState
+		if forced then
+			return forced
+		elseif not enabled then
+			return "disabled"
+		end
+		local state = root.GuiState
+		if state == Enum.GuiState.Press then
+			return "press"
+		elseif state == Enum.GuiState.Hover then
+			return "hover"
+		end
+		return "idle"
+	end
+
+	local function refresh()
+		local look = Style.button(variant, currentState())
+		gradient.Color = ColorSequence.new(Color3.fromHex(look.top), Color3.fromHex(look.bottom))
+		label.setColor(Color3.fromHex(look.text))
+		label.setOutlined(look.outlined, true)
+		chipLabel.setColor(Color3.fromHex(look.text))
+		face.Position = UDim2.fromOffset(0, look.sink)
+		lip.Visible = look.lipVisible
+		chip.Visible = showChip()
+	end
+
+	local function setKeyHint(value: string?)
+		hint = value
+		chipLabel.setValue(value or "")
+		refresh()
+		remeasure()
+	end
+
+	root:GetPropertyChangedSignal("GuiState"):Connect(refresh)
+	label.instance:GetPropertyChangedSignal("Text"):Connect(remeasure)
+	setKeyHint(hint)
+
+	if options.parent then
+		root.Parent = options.parent
+	end
+
+	return {
+		instance = root,
+		activated = root.Activated,
+		setEnabled = function(value: boolean)
+			enabled = value
+			root.Interactable = value
+			refresh()
+		end,
+		setVariant = function(value: Tokens.ButtonVariant)
+			variant = value
+			refresh()
+		end,
+		setKey = function(key: string, args: { [string]: any }?)
+			label.setKey(key, args)
+		end,
+		setKeyHint = setKeyHint,
+		forceState = function(state: Style.ButtonState?)
+			forced = state
+			refresh()
+		end,
+	}
+end
+
+return Button

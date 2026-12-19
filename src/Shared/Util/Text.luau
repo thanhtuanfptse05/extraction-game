@@ -22,10 +22,18 @@ local translator: Translator? = nil
 local warned: { [string]: boolean } = {}
 local listeners: { () -> () } = {}
 
+-- Chỉ trong Studio: thuộc tính workspace DevLocale ("vi-vn", "en-us") ép ngôn ngữ khi chạy thử, cho
+-- việc chụp bằng chứng qua Studio MCP (MCP không bấm được Player Emulator). Đặt rồi bỏ được khi đang Play.
+local DEV_LOCALE = "DevLocale"
+
 local function currentLocale(): string
 	-- Trong Studio, Player Emulator chỉ đổi RobloxLocaleId (Player.LocaleId giữ nguyên),
 	-- nên đọc từ đây để thử được mọi ngôn ngữ trước khi publish.
 	if RunService:IsStudio() then
+		local forced = workspace:GetAttribute(DEV_LOCALE)
+		if type(forced) == "string" and forced ~= "" then
+			return forced
+		end
 		return LocalizationService.RobloxLocaleId
 	end
 	if translator then
@@ -145,6 +153,9 @@ if RunService:IsClient() then
 		notify()
 	end)
 	LocalizationService:GetPropertyChangedSignal("RobloxLocaleId"):Connect(notify)
+	if RunService:IsStudio() then
+		workspace:GetAttributeChangedSignal(DEV_LOCALE):Connect(notify)
+	end
 	player:GetPropertyChangedSignal("LocaleId"):Connect(function()
 		translator = acquireTranslator(player)
 		notify()

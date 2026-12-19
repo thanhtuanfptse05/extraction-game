@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn màu cho mẫu UI C</title>
+<meta name="claude:search" content="Bảng chọn màu cho bộ khung UI kiểu hoạt hình đậm của một game Roblox thể loại loot, bắn, rút. Bấm vào các tổ hợp màu có sẵn hoặc đổi riêng màu khung, ô đồ, viền, màu nhấn và nút để xem ngay trên HUD trong trận và màn lục đồ. UI color palette picker, game UI kit mockup.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&display=swap">
+<style>
+:root{
+ /* Bố cục: thanh chọn màu dính ở trên, bên dưới là một sân khấu cố định kích thước được thu nhỏ cho vừa khung. */
+ color-scheme:dark;
+ --page:#10131a; --chrome:#1a1f2b; --chrome-line:#2c3446; --chrome-text:#eef2f8; --chrome-dim:#9aa6ba;
+ --fh:"Kanit",system-ui,sans-serif; --fb:"Kanit",system-ui,sans-serif;
+ /* các biến dưới đây do nút chọn màu ghi đè */
+ --p1:#3f7be0; --p2:#2d5fc4; --tx:#fff; --dim:#d5e4ff; --line:rgba(255,255,255,.22);
+ --c1:#e9f2ff; --c2:#c5d9f7; --cl:#0d1b3d; --ce:rgba(13,27,61,.35);
+ --ol:#0d1b3d; --acc:#ffd23c;
+ --ok1:#7be86a; --ok2:#3fc23f; --se1:#5cc8ff; --se2:#2f9bf0;
+ --hp:#ff4d4d; --st:#ffd23c; --hu:#ff9a3c; --th:#4fd0ff; --wt:#ffffff; --bar:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page)}
+body{font-family:var(--fb);font-weight:600;color:var(--chrome-text)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- thanh chọn màu: cột hẹp bên trái, tự cuộn ---------- */
+body{display:grid;grid-template-columns:232px minmax(0,1fr);gap:14px;align-items:start;padding:12px 14px 24px 12px}
+.picker{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--chrome);border:1px solid var(--chrome-line);border-radius:12px;padding:10px 10px 12px;scrollbar-width:thin}
+.picker h1{font:800 16px/1.2 var(--fh);text-wrap:balance}
+.picker .hint{font:500 12px/1.35 var(--fb);color:var(--chrome-dim);margin:3px 0 8px}
+.now{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:7px;border-radius:8px;background:#0f131b;font:500 12px/1.3 var(--fb);color:var(--chrome-dim)}
+.now code{font:700 13px/1.2 var(--fb);color:var(--chrome-text);flex:1 1 100%}
+.now #names{display:none}
+.now button{background:#fff;color:#10131a;border:none;border-radius:6px;padding:4px 8px;font:700 12px/1 var(--fb)}
+.sec-t{font:700 11px/1 var(--fb);color:var(--chrome-dim);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 5px}
+.presets{display:grid;gap:3px}
+.preset{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid transparent;border-radius:7px;padding:3px 5px;font:600 12px/1.1 var(--fb);text-align:left}
+.preset:hover{background:#232a3a}
+.preset[aria-pressed=true]{border-color:#fff;background:#2e3850}
+.preset .mini-sw{display:flex;border-radius:4px;overflow:hidden;border:1px solid #0b0e14;flex:none}
+.preset .mini-sw i{width:9px;height:14px}
+details summary{font:700 11px/1 var(--fb);color:var(--chrome-dim);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;margin:10px 0 5px}
+.grp{font:500 10px/1 var(--fb);color:var(--chrome-dim);margin:5px 0 3px}
+.sws{display:flex;flex-wrap:wrap;gap:4px}
+.swb{width:20px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.28);padding:0}
+.swb[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
+@media (max-width:760px){body{grid-template-columns:1fr}.picker{position:static;max-height:none}}
+
+/* ---------- sân khấu ---------- */
+#fit{overflow:hidden}
+#stage{width:1704px;transform-origin:0 0}
+#stage.one{width:862px}
+.lbl{font:600 13px/1 var(--fb);color:var(--chrome-dim);text-transform:uppercase;letter-spacing:.08em;margin:0 0 9px}
+.row{display:grid;gap:22px}
+.r1{grid-template-columns:830px 1fr}
+.r2{grid-template-columns:470px 520px 1fr;margin-top:22px}
+#stage.one .r1,#stage.one .r2{grid-template-columns:1fr}
+.box{background:#171c28;border-radius:10px;padding:16px 18px}
+
+.panel{position:relative;background:linear-gradient(var(--p1),var(--p2));border:3px solid var(--ol);border-radius:18px;padding:14px;box-shadow:0 5px 0 var(--ol)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;font:800 19px/1 var(--fh);margin-bottom:10px;color:#fff}
+.ph span{font:600 14px/1 var(--fb);color:var(--dim);text-shadow:none}
+.str,.ph,.btn,.hudtxt,.cell .n{text-shadow:-2px -2px 0 var(--ol),2px -2px 0 var(--ol),-2px 2px 0 var(--ol),2px 2px 0 var(--ol),0 -2px 0 var(--ol),0 2px 0 var(--ol),-2px 0 0 var(--ol),2px 0 0 var(--ol),0 4px 0 var(--ol)}
+
+.cell{position:relative;width:62px;height:62px;background:linear-gradient(var(--c1),var(--c2));border:3px solid var(--ol);border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.cell svg{width:42px;height:42px}
+.cell .n{position:absolute;right:5px;bottom:3px;font:800 16px/1 var(--fh);color:#fff}
+.cell .k{position:absolute;left:5px;top:4px;font:600 12px/1 var(--fb);color:var(--cl)}
+.cell i{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 9px 9px}
+.t1{background:#9aa0a6}.t2{background:#5bbf62}.t3{background:#4c9bf0}.t4{background:#a66bf0}.t5{background:#f0a531}
+.cell.sel{outline:4px solid var(--acc);outline-offset:0;z-index:2}
+.cell.hov{filter:brightness(1.12)}
+.cell.lock{opacity:.5}
+.cell.empty{background:var(--ce)}
+.grid{display:grid;grid-template-columns:repeat(5,62px);gap:6px}
+
+.btn{height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font:800 18px/1 var(--fh);white-space:nowrap;border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol);color:#fff}
+.btn kbd{font:700 12px/1 var(--fb);padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.22);text-shadow:none}
+.ok{background:linear-gradient(var(--ok1),var(--ok2))}
+.sec{background:linear-gradient(var(--se1),var(--se2))}
+.dan{background:linear-gradient(#ff7a6a,#ef4040)}
+.neu{background:linear-gradient(#f2f5fb,#cfd8e8);color:var(--ol);text-shadow:none}
+.dis{background:#8793ad;color:#d5dbe8;text-shadow:none}
+.hovr{filter:brightness(1.15)}
+
+.bar{height:20px;background:var(--ol);border:3px solid var(--ol);border-radius:9px;overflow:hidden;flex:1}
+.bar b{display:block;height:100%;border-radius:9px}
+
+.scene{position:relative;height:468px;border-radius:10px;overflow:hidden;background:#2c3a2a}
+.scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.scene .vig{position:absolute;inset:0;background:radial-gradient(ellipse 46% 60% at 50% 46%,transparent 30%,rgba(3,6,5,.82) 100%)}
+.hudtxt{color:#fff}
+.status{position:absolute;left:16px;bottom:16px;width:258px}
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.srow svg{width:18px;height:18px;flex:none}
+.srow em{font:800 15px/1 var(--fh);font-style:normal;width:28px;text-align:right}
+.two{display:flex;gap:10px}.two .srow{flex:1}
+.wrow{display:flex;justify-content:space-between;font:600 13px/1 var(--fb);margin:3px 0 5px;color:var(--dim)}
+.wrow b{color:var(--tx);font-weight:800}
+.wrow.hudtxt{color:#fff}.wrow.hudtxt b{color:#fff}
+.quick{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px}
+.quick .cell{width:54px;height:54px}.quick .cell svg{width:36px;height:36px}
+.ammo{position:absolute;right:16px;bottom:16px;text-align:right}
+.ammo small{display:block;font:600 14px/1 var(--fb);margin-bottom:4px}
+.ammo big{font:800 40px/1 var(--fh)}.ammo big span{font-size:20px;color:#e3e9f5}
+.mini{position:absolute;right:16px;top:16px;width:140px;height:140px;background:#bfe3a6;border:4px solid var(--ol);border-radius:50%;overflow:hidden}
+.timer{position:absolute;left:50%;top:16px;transform:translateX(-50%);text-align:center;background:linear-gradient(var(--p1),var(--p2));border:3px solid var(--ol);border-radius:18px;padding:8px 18px}
+.timer small{display:block;font:600 13px/1 var(--fb);color:var(--dim);margin-bottom:3px}
+.timer big{font:800 30px/1 var(--fh);color:#fff}
+.prompt{position:absolute;left:50%;top:57%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font:800 16px/1 var(--fh)}
+.prompt kbd{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#fff;color:#111;font:800 15px/1 var(--fb);text-shadow:none}
+.toast{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:8px;background:linear-gradient(var(--p1),var(--p2));border:3px solid var(--ol);border-radius:18px;padding:8px 12px;font:600 14px/1 var(--fb)}
+.toast::before{content:"";width:4px;height:16px;background:var(--acc);border-radius:2px}
+.cross{position:absolute;left:50%;top:40%;width:26px;height:26px;transform:translate(-50%,-50%)}
+.cross::before,.cross::after{content:"";position:absolute;background:#fff}
+.cross::before{left:12px;top:0;width:2px;height:8px;box-shadow:0 18px 0 #fff}
+.cross::after{top:12px;left:0;height:2px;width:8px;box-shadow:18px 0 0 #fff}
+
+.loot{position:relative;border-radius:10px;overflow:hidden;height:468px;padding:14px;display:grid;grid-template-columns:366px 1fr 230px;gap:12px;background:#1b241b}
+.loot>svg.bg{position:absolute;inset:0;width:100%;height:100%;filter:blur(6px) brightness(.45)}
+.eq{display:flex;gap:6px;margin-bottom:12px}
+.eq .cell{width:79px;height:62px}
+.eq .cell small{position:absolute;left:5px;top:4px;font:600 11px/1 var(--fb);color:var(--cl)}
+.eq .cell.empty small{color:var(--dim)}
+.safe{display:flex;align-items:center;gap:6px;margin-top:10px}
+.safe span{font:600 13px/1.2 var(--fb);color:var(--dim);margin-left:6px}
+.card .pic{height:120px;border-radius:12px;background:linear-gradient(var(--c1),var(--c2));border:3px solid var(--ol);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.card .pic svg{width:92px;height:92px}
+.card h3{font:800 22px/1.1 var(--fh);color:#fff}
+.card .sub{font:600 14px/1.3 var(--fb);color:var(--dim);margin:4px 0 12px}
+.kv{display:flex;justify-content:space-between;font:600 15px/1 var(--fb);padding:7px 0;border-top:1px solid var(--line);color:var(--dim)}
+.kv b{color:var(--tx);font-weight:800}
+.card .acts{display:flex;gap:8px;margin-top:14px}
+.cont .grid{grid-template-columns:repeat(3,62px)}
+
+.states{display:grid;grid-template-columns:auto auto auto auto;gap:10px;align-items:center;justify-content:start}
+.states label{font:500 12px/1 var(--fb);color:var(--chrome-dim)}
+.cells{display:flex;gap:10px;flex-wrap:wrap}
+.cells div.w{text-align:center;font:500 12px/1.2 var(--fb);color:var(--chrome-dim);width:70px}
+.cells .cell{margin:0 auto 6px}
+.type h2{font:800 34px/1.1 var(--fh);color:#fff}
+.type h4{font:800 19px/1.3 var(--fh);color:#fff;margin-top:4px}
+.type p{font:600 15px/1.45 var(--fb);color:#fff;margin-top:4px}
+.note{font:500 13px/1.45 var(--fb);color:var(--chrome-dim);margin-top:10px}
+.type p.note{color:var(--chrome-dim);font-size:13px;font-weight:500}
+@media (prefers-reduced-motion:no-preference){.panel,.cell,.btn,.timer,.toast{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="i-bandage" viewBox="0 0 48 48"><g transform="rotate(-35 24 24)"><rect x="6" y="16" width="36" height="16" rx="8" fill="#ecd9b8"/><rect x="17" y="16" width="14" height="16" fill="#f7ecd6"/><circle cx="21" cy="21" r="1.4" fill="#c9b08a"/><circle cx="27" cy="21" r="1.4" fill="#c9b08a"/><circle cx="21" cy="27" r="1.4" fill="#c9b08a"/><circle cx="27" cy="27" r="1.4" fill="#c9b08a"/></g></symbol>
+  <symbol id="i-ammo" viewBox="0 0 48 48"><rect x="8" y="22" width="32" height="18" rx="2" fill="#5d6b3c"/><rect x="8" y="22" width="32" height="5" fill="#768650"/><g fill="#d9a441"><path d="M13 22v-8l3-5 3 5v8z"/><path d="M21 22v-8l3-5 3 5v8z"/><path d="M29 22v-8l3-5 3 5v8z"/></g></symbol>
+  <symbol id="i-can" viewBox="0 0 48 48"><rect x="12" y="9" width="24" height="31" rx="3" fill="#a9b0b5"/><rect x="12" y="16" width="24" height="16" fill="#c8523a"/><rect x="12" y="9" width="24" height="4" rx="2" fill="#d5dadd"/><circle cx="24" cy="24" r="5" fill="#f2d9a2"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 48 48"><path d="M19 6h10v6l4 6v20a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V18l4-6z" fill="#69b9e6"/><rect x="19" y="5" width="10" height="4" rx="1" fill="#2e6f9a"/><rect x="15" y="23" width="18" height="9" fill="#e9f5fc"/></symbol>
+  <symbol id="i-drink" viewBox="0 0 48 48"><rect x="15" y="7" width="18" height="34" rx="4" fill="#e9c53a"/><rect x="15" y="7" width="18" height="5" rx="2" fill="#f5e08a"/><path d="M26 15l-7 11h5l-2 9 8-12h-5z" fill="#2b2b2b"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 48 48"><rect x="19" y="4" width="10" height="40" rx="3" fill="#7a5a3c"/><circle cx="24" cy="24" r="11" fill="#d6b45a"/><circle cx="24" cy="24" r="8" fill="#f4efe2"/><path d="M24 18v6l4 3" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-parts" viewBox="0 0 48 48"><path d="M21 5h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z" fill="#9aa3a8"/><circle cx="24" cy="25" r="7" fill="#4b5257"/></symbol>
+  <symbol id="i-meat" viewBox="0 0 48 48"><path d="M30 8c8 0 12 7 10 14-2 8-10 12-17 10l-5 5-4-4 5-5c-2-9 3-20 11-20z" fill="#c9553f"/><ellipse cx="30" cy="19" rx="5" ry="6" fill="#e58b73"/><path d="M14 33l-5 5a3 3 0 1 0 3 3l5-5z" fill="#f2ead8"/></symbol>
+  <symbol id="i-rifle" viewBox="0 0 48 48"><g transform="rotate(-28 24 24)"><rect x="2" y="20" width="30" height="5" fill="#3f454a"/><rect x="30" y="18" width="12" height="9" rx="1" fill="#5a6066"/><path d="M40 20h7v10l-7-3z" fill="#7a5a3c"/><path d="M22 25h6l-2 11h-5z" fill="#2c3034"/><rect x="33" y="27" width="4" height="7" fill="#3f454a"/></g></symbol>
+  <symbol id="i-knife" viewBox="0 0 48 48"><g transform="rotate(-40 24 24)"><path d="M4 24l22-5v8z" fill="#cfd6da"/><rect x="26" y="19" width="3" height="10" fill="#555"/><rect x="29" y="21" width="14" height="6" rx="3" fill="#7a5a3c"/></g></symbol>
+  <symbol id="i-pack" viewBox="0 0 48 48"><path d="M17 10a7 7 0 0 1 14 0" stroke="#4e5a3a" stroke-width="3" fill="none"/><rect x="10" y="12" width="28" height="30" rx="7" fill="#6b7a4b"/><rect x="15" y="25" width="18" height="12" rx="3" fill="#56633c"/><rect x="10" y="18" width="28" height="3" fill="#56633c"/></symbol>
+  <symbol id="s-hp" viewBox="0 0 18 18"><path d="M7 2h4v5h5v4h-5v5H7v-5H2V7h5z" fill="var(--hp)"/></symbol>
+  <symbol id="s-st" viewBox="0 0 18 18"><path d="M10 1L3 10h5l-1 7 8-10h-5z" fill="var(--st)"/></symbol>
+  <symbol id="s-hu" viewBox="0 0 18 18"><path d="M11 2c4 0 6 4 5 7-1 4-5 5-8 4l-3 3-2-2 3-3c-1-4 1-9 5-9z" fill="var(--hu)"/></symbol>
+  <symbol id="s-th" viewBox="0 0 18 18"><path d="M9 1c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z" fill="var(--th)"/></symbol>
+  <symbol id="s-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#9aa0a6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#9aa0a6" stroke-width="2.5" fill="none"/></symbol>
+  <symbol id="scene" viewBox="0 0 830 468" preserveAspectRatio="xMidYMid slice">
+   <rect width="830" height="468" fill="#3d5236"/>
+   <rect width="830" height="150" fill="#5d7a66"/>
+   <path d="M0 150h830v40H0z" fill="#33472f"/>
+   <g fill="#24361f"><path d="M60 170l28-90 28 90z"/><path d="M150 180l34-120 34 120z"/><path d="M640 175l30-100 30 100z"/><path d="M730 185l36-125 36 125z"/><path d="M300 160l20-70 20 70z"/><path d="M520 160l22-76 22 76z"/></g>
+   <g fill="#4a6140"><ellipse cx="200" cy="330" rx="150" ry="26"/><ellipse cx="640" cy="390" rx="170" ry="30"/></g>
+   <path d="M560 250l50-56 50 56z" fill="#8a8a66"/><path d="M596 250l14-30 14 30z" fill="#3a3a2c"/>
+   <rect x="250" y="246" width="54" height="34" fill="#7b6748"/><rect x="250" y="246" width="54" height="8" fill="#96805c"/>
+   <rect x="640" y="292" width="74" height="26" fill="#5c6460"/>
+   <g transform="translate(415 300)"><rect x="-17" y="-2" width="34" height="46" rx="8" fill="#4f5d38"/><rect x="-22" y="6" width="44" height="50" rx="10" fill="#39424a"/><circle cx="0" cy="-20" r="15" fill="#c79a74"/><path d="M-15 -24a15 15 0 0 1 30 0z" fill="#3a2a1e"/><rect x="-18" y="56" width="14" height="34" rx="5" fill="#2e353b"/><rect x="4" y="56" width="14" height="34" rx="5" fill="#2e353b"/></g>
+  </symbol>
+ </defs>
+</svg>
+
+
+<section class="picker" aria-label="Chọn màu">
+ <h1>Mẫu C · bấm để đổi màu</h1>
+ <p class="hint">Rê chuột lên ô màu để xem tên. Thích tổ hợp nào thì gửi lại dòng mã.</p>
+ <div class="now"><code id="code"></code><span id="names"></span><button type="button" id="copy">Chép mã</button></div>
+ <details>
+  <summary>Tổ hợp có sẵn</summary>
+  <div class="presets" id="presets"></div>
+ </details>
+ <div id="parts"></div>
+</section>
+
+<div id="fit"><div id="stage">
+<div class="row r1">
+ <div>
+  <p class="lbl">Trong trận · HUD đặt trên cảnh game để thử độ dễ đọc</p>
+  <div class="scene">
+   <svg class="bg"><use href="#scene"/></svg><div class="vig"></div>
+   <div class="toast hudtxt">Đã nhặt Băng cá nhân ×2</div>
+   <div class="timer"><small>Đang rút</small><big class="str">06,4</big></div>
+   <div class="mini"><svg viewBox="0 0 140 140" width="100%" height="100%"><rect x="20" y="30" width="36" height="8" fill="#6f7f6a"/><rect x="90" y="50" width="8" height="40" fill="#6f7f6a"/><rect x="34" y="96" width="30" height="8" fill="#6f7f6a"/><circle cx="112" cy="24" r="7" fill="#57d07a" stroke="#0b1a10" stroke-width="2"/><circle cx="26" cy="114" r="7" fill="#57d07a" stroke="#0b1a10" stroke-width="2"/><path d="M70 62l9 20-9-5-9 5z" fill="#fff" stroke="#0b1a10" stroke-width="2"/></svg></div>
+   <div class="cross"></div>
+   <div class="prompt hudtxt"><kbd>F</kbd>Lục thùng gỗ</div>
+   <div class="status">
+    <div class="srow"><svg><use href="#s-hp"/></svg><div class="bar"><b style="width:72%;background:var(--hp)"></b></div><em class="hudtxt">72</em></div>
+    <div class="srow"><svg><use href="#s-st"/></svg><div class="bar"><b style="width:55%;background:var(--st)"></b></div><em class="hudtxt">55</em></div>
+    <div class="two">
+     <div class="srow"><svg><use href="#s-hu"/></svg><div class="bar"><b style="width:64%;background:var(--hu)"></b></div></div>
+     <div class="srow"><svg><use href="#s-th"/></svg><div class="bar"><b style="width:22%;background:var(--th)"></b></div></div>
+    </div>
+    <div class="wrow hudtxt"><span>Trọng lượng · Nhẹ</span><b>12,5 / 45 kg</b></div>
+    <div class="bar" style="height:calc(var(--bar)*.6)"><b style="width:28%;background:var(--wt)"></b></div>
+   </div>
+   <div class="quick">
+    <div class="cell"><span class="k">4</span><svg><use href="#i-bandage"/></svg><span class="n">2</span></div>
+    <div class="cell sel"><span class="k">5</span><svg><use href="#i-drink"/></svg><span class="n">2</span></div>
+    <div class="cell"><span class="k">6</span><svg><use href="#i-can"/></svg><span class="n">1</span></div>
+    <div class="cell empty"><span class="k">7</span></div>
+   </div>
+   <div class="ammo"><small class="hudtxt">Súng mẫu</small><big class="hudtxt">24 <span>/ 60</span></big></div>
+  </div>
+ </div>
+
+ <div>
+  <p class="lbl">Lục đồ · balo bên trái, thông tin món ở giữa, vật chứa bên phải</p>
+  <div class="loot">
+   <svg class="bg"><use href="#scene"/></svg>
+   <div class="panel">
+    <div class="ph">Trang bị</div>
+    <div class="eq">
+     <div class="cell"><small>Balo</small><svg><use href="#i-pack"/></svg></div>
+     <div class="cell"><small>Súng 1</small><svg><use href="#i-rifle"/></svg></div>
+     <div class="cell empty"><small>Súng 2</small></div>
+     <div class="cell"><small>Dao</small><svg><use href="#i-knife"/></svg></div>
+    </div>
+    <div class="ph">Balo <span>9 / 20 ô</span></div>
+    <div class="grid">
+     <div class="cell"><svg><use href="#i-ammo"/></svg><span class="n">120</span><i class="t2"></i></div>
+     <div class="cell"><svg><use href="#i-ammo"/></svg><span class="n">30</span><i class="t2"></i></div>
+     <div class="cell"><svg><use href="#i-bandage"/></svg><span class="n">2</span><i class="t1"></i></div>
+     <div class="cell"><svg><use href="#i-drink"/></svg><span class="n">2</span><i class="t1"></i></div>
+     <div class="cell"><svg><use href="#i-parts"/></svg><i class="t3"></i></div>
+     <div class="cell"><svg><use href="#i-meat"/></svg><i class="t1"></i></div>
+     <div class="cell"><svg><use href="#i-can"/></svg><i class="t1"></i></div>
+     <div class="cell"><svg><use href="#i-bottle"/></svg><i class="t1"></i></div>
+     <div class="cell"><svg><use href="#i-watch"/></svg><i class="t4"></i></div>
+     <div class="cell empty"></div>
+    </div>
+    <div class="wrow" style="margin-top:12px"><span>Trọng lượng · Nhẹ</span><b>12,5 / 45 kg</b></div>
+    <div class="bar" style="flex:none"><b style="width:28%;background:var(--wt)"></b></div>
+    <div class="safe"><div class="cell" style="width:50px;height:50px"><svg style="width:32px;height:32px"><use href="#i-ammo"/></svg><span class="n">60</span></div><div class="cell empty" style="width:50px;height:50px"></div><span>Ô an toàn<br>không mất khi chết</span></div>
+   </div>
+   <div class="panel card">
+    <div class="pic"><svg><use href="#i-bandage"/></svg></div>
+    <h3 class="str">Băng cá nhân</h3>
+    <div class="sub">Hồi máu · hồi 30 máu trong 3 giây</div>
+    <div class="kv"><span>Số lượng</span><b>1</b></div>
+    <div class="kv"><span>Trọng lượng</span><b>0,2 kg</b></div>
+    <div class="kv"><span>Giá trị</span><b>45</b></div>
+    <div class="acts"><span class="btn ok">Lấy <kbd>F</kbd></span></div>
+   </div>
+   <div class="panel cont">
+    <div class="ph">Xác lính <span>3 món</span></div>
+    <div class="grid">
+     <div class="cell"><svg><use href="#i-rifle"/></svg><i class="t3"></i></div>
+     <div class="cell"><svg><use href="#i-ammo"/></svg><span class="n">22</span><i class="t2"></i></div>
+     <div class="cell sel"><svg><use href="#i-bandage"/></svg><span class="n">1</span><i class="t1"></i></div>
+     <div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div>
+    </div>
+    <div style="margin-top:14px"><span class="btn sec">Lấy hết</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+
+<div class="row r2">
+ <div class="box">
+  <p class="lbl">Nút · bình thường, rê chuột, bị khóa</p>
+  <div class="states">
+   <span class="btn ok">Lấy <kbd>F</kbd></span><span class="btn ok hovr">Lấy</span><span class="btn dis">Lấy</span><label>Xác nhận</label>
+   <span class="btn sec">Lấy hết</span><span class="btn sec hovr">Lấy hết</span><span class="btn dis">Lấy hết</span><label>Phụ</label>
+   <span class="btn dan">Vứt bỏ</span><span class="btn dan hovr">Vứt bỏ</span><span class="btn dis">Vứt bỏ</span><label>Nguy hiểm</label>
+   <span class="btn neu">Hủy</span><span class="btn neu hovr">Hủy</span><span class="btn dis">Hủy</span><label>Trung tính</label>
+  </div>
+  <div style="margin-top:12px"><span class="btn ok">Alle Gegenstände nehmen</span></div>
+ </div>
+ <div class="box">
+  <p class="lbl">Ô vật phẩm · các trạng thái</p>
+  <div class="cells">
+   <div class="w"><div class="cell empty"></div>Trống</div>
+   <div class="w"><div class="cell"><svg><use href="#i-can"/></svg><i class="t1"></i></div>Có đồ</div>
+   <div class="w"><div class="cell"><svg><use href="#i-ammo"/></svg><span class="n">120</span><i class="t2"></i></div>Có số chồng</div>
+   <div class="w"><div class="cell hov"><svg><use href="#i-bottle"/></svg><i class="t1"></i></div>Rê chuột</div>
+   <div class="w"><div class="cell sel"><svg><use href="#i-watch"/></svg><i class="t4"></i></div>Đang chọn</div>
+   <div class="w"><div class="cell lock"><svg><use href="#s-lock"/></svg></div>Bị khóa</div>
+  </div>
+  <p class="note">Vạch màu ở ô là dấu cấp của món (xám, xanh lá, xanh dương, tím, cam). Đây chỉ là ví dụ cách thể hiện, cấp chưa chốt.</p>
+ </div>
+ <div class="box type">
+  <p class="lbl">Màu và chữ</p>
+  
+  <h2 class="str">Rút thành công</h2>
+  <h4>Balo · Đạn súng mẫu · Sample rifle ammo</h4>
+  <p>Hồi máu, xếp chồng tối đa 5. Ưỡn ngực, đường thẳng, kỹ năng.</p>
+  <p class="note">Chữ Kanit đậm, có sẵn trong Roblox và đủ dấu tiếng Việt. Viền chữ làm bằng UIStroke.</p>
+ </div>
+</div>
+
+
+</div></div>
+
+<script>
+// Mỗi phần có một danh sách lựa chọn. Mã (K1, O2...) là thứ người xem gửi lại. Mã cũ giữ nguyên, mã mới nối tiếp.
+const LT={tx:"#2f2a26",dim:"#6a6055",line:"rgba(40,30,20,.22)"};
+const K=(id,g,name,a,b,o)=>{o=o||{};return {id,g,name,sw:a,v:{"--p1":a,"--p2":b,"--tx":o.tx||"#fff","--dim":o.dim||"rgba(255,255,255,.82)","--line":o.line||"rgba(255,255,255,.22)"}}};
+const O=(id,g,name,a,b,dark)=>({id,g,name,sw:a.startsWith("rgba")?"#1b2030":a,v:{"--c1":a,"--c2":b,"--cl":dark?"#e8edf7":"#262b3a","--ce":"rgba(0,0,0,.3)"}});
+const V=(id,g,name,c)=>({id,g,name,sw:c,v:{"--ol":c}});
+const N=(id,g,name,c)=>({id,g,name,sw:c,v:{"--acc":c}});
+const X=(id,g,name,a1,a2,b1,b2)=>({id,g,name,sw:"linear-gradient(90deg,"+a2+" 50%,"+b2+" 50%)",v:{"--ok1":a1,"--ok2":a2,"--se1":b1,"--se2":b2}});
+const PARTS={
+ K:{label:"Khung",opts:[
+  K("K11","Sáng","Trắng sữa","#fbf7ee","#efe8d8",LT),
+  K("K12","Sáng","Trắng vàng","#fff6d6","#f6e3a6",LT),
+  K("K37","Sáng","Trắng FFFFFF (phẳng)","#ffffff","#ffffff",LT),
+  K("K13","Sáng","Trắng tinh","#ffffff","#e9edf3",LT),
+  K("K9","Sáng","Kem","#f3e3c0","#e4c690",LT),
+  K("K14","Sáng","Be","#e8d9c3","#d4bfa0",LT),
+  K("K15","Sáng","Cát","#dcc79a","#c4a873",LT),
+  K("K16","Sáng","Xám nhạt","#d9dee6","#b9c2cf",LT),
+  K("K17","Sáng","Bạc hà","#d6f3e3","#aee0c8",LT),
+  K("K18","Sáng","Xanh trời nhạt","#d7ecff","#a9d2f7",LT),
+  K("K19","Sáng","Hồng phấn","#ffdfe6","#f7b8c6",LT),
+  K("K20","Sáng","Oải hương","#e6dcff","#c7b5f2",LT),
+  K("K21","Sáng","Vàng bơ","#ffe9a3","#ffd166",LT),
+  K("K1","Tươi","Xanh dương","#3f7be0","#2d5fc4",{dim:"#d5e4ff"}),
+  K("K22","Tươi","Xanh trời","#4fb3ff","#2f8be0"),
+  K("K28","Tươi","Xanh ngọc sáng","#3fd6c6","#1fa89c"),
+  K("K6","Tươi","Xanh ngọc","#2f9a96","#257179",{dim:"#d2f3ef"}),
+  K("K23","Tươi","Xanh lá","#5fd068","#3aa648"),
+  K("K27","Tươi","Vàng","#ffd23c","#f2b01e",LT),
+  K("K24","Tươi","Cam","#ff9f43","#f0762a"),
+  K("K8","Tươi","Đất nung","#d77643","#be4a2f",{dim:"#ffe3cf"}),
+  K("K25","Tươi","Đỏ","#ef5350","#c62828"),
+  K("K26","Tươi","Hồng","#ff7eb6","#e0559a"),
+  K("K7","Tươi","Tím","#8554ab","#5d3580",{dim:"#e6d5f5"}),
+  K("K2","Trầm","Xanh rêu","#6b8c4e","#4c6a3b",{dim:"#e2edcf"}),
+  K("K33","Trầm","Ô liu","#7a7a3c","#5a5a2a"),
+  K("K30","Trầm","Xanh rừng","#2f6b45","#1f4a31"),
+  K("K36","Trầm","Xanh cổ vịt","#1f5f6b","#12414b"),
+  K("K29","Trầm","Xanh navy","#24407a","#162a57"),
+  K("K5","Trầm","Xanh than đêm","#333c57","#1f2438",{dim:"#94b0c2",line:"rgba(255,255,255,.16)"}),
+  K("K4","Trầm","Xám thép","#5a6988","#3a4466",{dim:"#c0cbdc"}),
+  K("K34","Trầm","Xám ấm","#6f6a62","#4d4943"),
+  K("K3","Trầm","Nâu gỗ","#a47548","#7d5535",{dim:"#f3dfc2"}),
+  K("K32","Trầm","Nâu cà phê","#5c4033","#3f2a22"),
+  K("K31","Trầm","Đỏ rượu","#8e2f45","#641d30"),
+  K("K10","Trầm","Than đen","#3a3f4b","#23272f",{dim:"#b7bfcc",line:"rgba(255,255,255,.16)"}),
+  K("K35","Trầm","Đen","#25272c","#131417",{line:"rgba(255,255,255,.16)"})]},
+ O:{label:"Ô đồ",opts:[
+  O("O6","Sáng","Trắng sữa","#fffdf6","#f1ead9"),
+  O("O7","Sáng","Trắng vàng","#fff8dc","#f7e7ad"),
+  O("O20","Sáng","Trắng FFFFFF (phẳng)","#ffffff","#ffffff"),
+  O("O8","Sáng","Trắng tinh","#ffffff","#e6e9ef"),
+  O("O1","Sáng","Trắng xanh","#e9f2ff","#c5d9f7"),
+  O("O2","Sáng","Kem","#fff4dc","#ead4aa"),
+  O("O9","Sáng","Be","#efe2cc","#d9c5a5"),
+  O("O3","Sáng","Xám nhạt","#f4f4f4","#c0cbdc"),
+  O("O10","Sáng","Bạc hà","#e3f8ec","#b9e6cf"),
+  O("O11","Sáng","Hồng phấn","#ffe6ec","#f6c3ce"),
+  O("O19","Sáng","Oải hương","#ece4ff","#cdbdf4"),
+  O("O12","Sáng","Vàng bơ","#fff0b8","#ffd97a"),
+  O("O13","Trầm","Xám trung","#aab3c2","#8490a3"),
+  O("O14","Trầm","Xám đậm","#555c6b","#3a404c",1),
+  O("O4","Trầm","Xanh xám tối","#4a5578","#2b3350",1),
+  O("O17","Trầm","Navy","#2a3f73","#1a2950",1),
+  O("O16","Trầm","Xanh rừng đậm","#2f5a40","#1f3f2c",1),
+  O("O15","Trầm","Nâu đậm","#6b4f3c","#4a3528",1),
+  O("O18","Trầm","Đen","#2a2c31","#17181b",1),
+  O("O5","Trầm","Chìm vào khung","rgba(0,0,0,.28)","rgba(0,0,0,.4)",1)]},
+ V:{label:"Viền",opts:[
+  V("V1","","Xanh than","#0d1b3d"),V("V7","","Navy sáng","#1f3a78"),V("V2","","Đen","#111214"),V("V6","","Xám đậm","#2e3340"),V("V12","","Xám trung","#4a5060"),
+  V("V3","","Nâu sẫm","#3e2731"),V("V8","","Nâu cà phê","#4a2f1f"),V("V9","","Đỏ rượu sẫm","#3d0f1c"),V("V4","","Tím than","#181425"),V("V11","","Tím sẫm","#2a1245"),
+  V("V5","","Xanh rừng sẫm","#12301f"),V("V10","","Xanh cổ vịt sẫm","#0c2d33")]},
+ N:{label:"Màu nhấn",opts:[
+  N("N1","","Vàng","#ffd23c"),N("N11","","Vàng kem","#ffe9a3"),N("N12","","Vàng đồng","#d9a441"),N("N2","","Cam","#f77622"),N("N6","","Đỏ","#ff4d4d"),N("N7","","Hồng","#ff7eb6"),
+  N("N8","","Tím","#a66bf0"),N("N9","","Xanh dương","#41a6f6"),N("N3","","Xanh ngọc","#2ce8f5"),N("N10","","Xanh lá","#3fc23f"),N("N5","","Xanh chanh","#a7f070"),N("N4","","Trắng","#ffffff")]},
+ X:{label:"Nút",opts:[
+  X("X1","","Xanh lá và xanh dương","#7be86a","#3fc23f","#5cc8ff","#2f9bf0"),
+  X("X3","","Xanh lá và xám","#63c74d","#3e8948","#a9b6cb","#7887a2"),
+  X("X9","","Xanh lá đậm và be","#4fae5f","#2f7d42","#efe2cc","#cdb892"),
+  X("X5","","Xanh ngọc và cam","#59d98a","#2f9a6a","#f5976f","#d9603a"),
+  X("X2","","Cam và xanh dương","#feae34","#f77622","#5cc8ff","#2f9bf0"),
+  X("X4","","Vàng và nâu","#fee761","#feae34","#c98a64","#9a5c40"),
+  X("X10","","Vàng và than","#ffe066","#f2b01e","#5a6070","#353a46"),
+  X("X6","","Xanh dương và trắng sữa","#5cc8ff","#2f9bf0","#fbf3df","#e6d7b3"),
+  X("X11","","Navy và cam","#4f7fe0","#2a55b8","#ffb057","#f0762a"),
+  X("X7","","Tím và xanh ngọc","#b488f5","#8554ab","#6fe3d6","#2fa89c"),
+  X("X8","","Hồng và xanh trời","#ff9cc8","#e0559a","#7cc9ff","#3f97e6")]}
+};
+const PRESETS=[
+ {name:"Xanh Roblox (bản gốc)",s:{K:"K1",O:"O1",V:"V1",N:"N1",X:"X1"}},
+ {name:"Trắng sữa",s:{K:"K11",O:"O2",V:"V3",N:"N2",X:"X1"}},
+ {name:"Trắng vàng",s:{K:"K12",O:"O6",V:"V8",N:"N2",X:"X9"}},
+ {name:"Trắng tinh",s:{K:"K13",O:"O3",V:"V6",N:"N9",X:"X1"}},
+ {name:"Be và nâu",s:{K:"K14",O:"O6",V:"V8",N:"N12",X:"X4"}},
+ {name:"Bạc hà",s:{K:"K17",O:"O8",V:"V10",N:"N2",X:"X5"}},
+ {name:"Rừng thưa",s:{K:"K2",O:"O2",V:"V5",N:"N1",X:"X2"}},
+ {name:"Gỗ và giấy",s:{K:"K3",O:"O2",V:"V3",N:"N1",X:"X1"}},
+ {name:"Thép lạnh",s:{K:"K4",O:"O3",V:"V4",N:"N2",X:"X1"}},
+ {name:"Đêm",s:{K:"K5",O:"O4",V:"V2",N:"N3",X:"X1"}},
+ {name:"Ngọc",s:{K:"K6",O:"O2",V:"V1",N:"N1",X:"X2"}},
+ {name:"Hoàng hôn tím",s:{K:"K7",O:"O3",V:"V4",N:"N1",X:"X1"}},
+ {name:"Đất nung",s:{K:"K8",O:"O2",V:"V3",N:"N1",X:"X3"}},
+ {name:"Kem sáng",s:{K:"K9",O:"O5",V:"V3",N:"N2",X:"X1"}},
+ {name:"Navy và vàng",s:{K:"K29",O:"O7",V:"V2",N:"N1",X:"X10"}},
+ {name:"Xanh rừng",s:{K:"K30",O:"O6",V:"V5",N:"N11",X:"X4"}},
+ {name:"Than đen",s:{K:"K10",O:"O4",V:"V2",N:"N1",X:"X1"}},
+ {name:"Than và cam",s:{K:"K10",O:"O5",V:"V2",N:"N2",X:"X2"}},
+ {name:"Rêu và thép",s:{K:"K2",O:"O4",V:"V2",N:"N5",X:"X4"}}
+];
+const KEY="mau-c-mau";
+let state={K:"K12",O:"O20",V:"V12",N:"N6",X:"X1"}; // tổ hợp Tuán chốt 19/12 (18/12 là K1 · O20 · V12 · N1 · X1)
+const opt=(p,id)=>PARTS[p].opts.find(o=>o.id===id)||PARTS[p].opts[0];
+function apply(){
+ const root=document.documentElement.style;
+ for(const p in PARTS){const o=opt(p,state[p]);for(const k in o.v)root.setProperty(k,o.v[k]);}
+ const code=Object.keys(PARTS).map(p=>opt(p,state[p]).id).join(" · ");
+ document.getElementById("code").textContent=code;
+ document.getElementById("names").textContent=Object.keys(PARTS).map(p=>PARTS[p].label+": "+opt(p,state[p]).name).join(", ");
+ document.querySelectorAll(".swb").forEach(b=>b.setAttribute("aria-pressed",String(state[b.dataset.p]===b.dataset.id)));
+ document.querySelectorAll(".preset").forEach((b,i)=>b.setAttribute("aria-pressed",String(Object.keys(PARTS).every(p=>PRESETS[i].s[p]===state[p]))));
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+}
+function build(){
+ const pr=document.getElementById("presets");
+ PRESETS.forEach((t,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="preset";
+  const sw=document.createElement("span");sw.className="mini-sw";
+  [opt("K",t.s.K).sw,opt("O",t.s.O).sw,opt("N",t.s.N).sw,opt("X",t.s.X).v["--ok2"]].forEach(c=>{const s=document.createElement("i");s.style.background=c;sw.appendChild(s);});
+  b.appendChild(sw);b.appendChild(document.createTextNode(t.name));
+  b.addEventListener("click",()=>{state={...t.s};apply();});
+  pr.appendChild(b);
+ });
+ const pa=document.getElementById("parts");
+ for(const p in PARTS){
+  const box=document.createElement("details");box.open=true;
+  const l=document.createElement("summary");l.textContent=PARTS[p].label+" ("+PARTS[p].opts.length+")";box.appendChild(l);
+  let g=null,row=null;
+  PARTS[p].opts.forEach(o=>{
+   if(o.g!==g||!row){g=o.g;if(g){const c=document.createElement("div");c.className="grp";c.textContent=g;box.appendChild(c);}row=document.createElement("div");row.className="sws";box.appendChild(row);}
+   const b=document.createElement("button");b.type="button";b.className="swb";b.dataset.p=p;b.dataset.id=o.id;
+   b.style.background=o.sw;b.title=o.id+" · "+o.name;b.setAttribute("aria-label",PARTS[p].label+" "+o.name);
+   b.addEventListener("click",()=>{state[p]=o.id;apply();});
+   row.appendChild(b);
+  });
+  pa.appendChild(box);
+ }
+ document.getElementById("copy").addEventListener("click",async e=>{
+  const t=document.getElementById("code").textContent;
+  try{await navigator.clipboard.writeText(t);e.target.textContent="Đã chép";}catch(err){e.target.textContent="Hãy tự chép dòng mã";}
+  setTimeout(()=>{e.target.textContent="Chép mã";},1600);
+ });
+}
+function fit(){
+ const box=document.getElementById("fit"),st=document.getElementById("stage");
+ const w=box.clientWidth;st.classList.toggle("one",w<1150);
+ const base=st.classList.contains("one")?862:1704,k=Math.min(1,w/base);
+ st.style.transform="scale("+k+")";box.style.height=(st.offsetHeight*k)+"px";
+}
+function start(saved){
+ try{const s=saved&&saved.K?saved:JSON.parse(localStorage.getItem(KEY)||"null");if(s)for(const p in PARTS)if(s[p])state[p]=s[p];}catch(e){}
+ build();apply();fit();
+ addEventListener("resize",fit);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+ window.claude?.hot?.snapshot?.(()=>state);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
