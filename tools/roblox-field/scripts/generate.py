@@ -3,7 +3,7 @@ from pathlib import Path
 import runpy
 import sys
 
-CATEGORIES = ("sets", "backpack", "armor", "helmet", "weapon", "ammo")
+CATEGORIES = ("sets", "chest-rig", "backpack", "armor", "helmet", "weapon", "ammo")
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -21,6 +21,10 @@ def main():
     if role == "ammo":
         import ammo
         ammo.run(rest)
+        return
+    if role == "chest-rig":
+        import chest_rigs
+        chest_rigs.run(rest)
         return
     import gear
     if gear.handles(role, rest):

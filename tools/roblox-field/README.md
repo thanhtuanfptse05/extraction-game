@@ -2,7 +2,7 @@
 
 [Xem bảy bộ theo màu](../../assets/models/Model%20Game/Theo-bo/README.md) · [Quy chuẩn và cách dùng](references/gear-sets.md) · [Skill](SKILL.md)
 
-Kho chứa 65 mẫu và 15 bản đeo R15. Mỗi bộ có ba mũ, một giáp thân, hai bộ sửa và balo phối màu. Màu phối balo chỉ phục vụ tra cứu. Tải tệp thật bằng Git LFS trước khi xuất. Chạy từ tools/roblox-field.
+Danh mục C1–C7 gồm 65 mẫu và 15 bản đeo R15. Mỗi bộ có ba mũ, một giáp thân, hai bộ sửa và balo phối màu. Màu phối balo chỉ phục vụ tra cứu. Tải tệp thật bằng Git LFS trước khi xuất. Chạy từ tools/roblox-field.
 
 ~~~powershell
 python scripts/generate.py sets --list
@@ -11,6 +11,21 @@ python scripts/generate.py sets --tier C2 --out ./work/set-C2
 ~~~
 
 Thay C2 bằng `all` để lấy cả bảy bộ. Trang index.html cho phép chọn bộ, phóng ảnh và mở tệp. Lệnh chung lấy bản mẫu đã duyệt từ thư viện. Dùng `--legacy` khi cần dựng lại balo phiên bản cũ.
+
+## Túi ngực chiến thuật T01–T06
+
+[Cách dùng và bộ dựng](modules/chest-rig/GUIDE.md) · [Sáu model độc lập](../../assets/models/Model%20Game/chest%20rig)
+
+Lấy riêng một mẫu bằng `python scripts/generate.py chest-rig --tier 3 --out ./work/rig`. Kiểm cả sáu mẫu bằng `python scripts/generate.py chest-rig --verify-only`. Danh mục túi ngực nằm ngoài các bộ giáp C1–C7.
+
+| Cấp | Mẫu | Tam giác | Tệp |
+| --- | --- | --- | --- |
+| T01 | <img src="../../assets/models/Model%20Game/chest%20rig/T01_Lightweight_Basic/preview.png" width="150" alt="Lightweight Basic"><br>Lightweight Basic | 3522 | [FBX](../../assets/models/Model%20Game/chest%20rig/T01_Lightweight_Basic/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T01_Lightweight_Basic/chest_rig.blend) |
+| T02 | <img src="../../assets/models/Model%20Game/chest%20rig/T02_Reconnaissance/preview.png" width="150" alt="Reconnaissance"><br>Reconnaissance | 4336 | [FBX](../../assets/models/Model%20Game/chest%20rig/T02_Reconnaissance/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T02_Reconnaissance/chest_rig.blend) |
+| T03 | <img src="../../assets/models/Model%20Game/chest%20rig/T03_Standard_Combat/preview.png" width="150" alt="Standard Combat"><br>Standard Combat | 5064 | [FBX](../../assets/models/Model%20Game/chest%20rig/T03_Standard_Combat/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T03_Standard_Combat/chest_rig.blend) |
+| T04 | <img src="../../assets/models/Model%20Game/chest%20rig/T04_Field_Operator/preview.png" width="150" alt="Field Operator"><br>Field Operator | 6248 | [FBX](../../assets/models/Model%20Game/chest%20rig/T04_Field_Operator/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T04_Field_Operator/chest_rig.blend) |
+| T05 | <img src="../../assets/models/Model%20Game/chest%20rig/T05_Vanguard_Assault/preview.png" width="150" alt="Vanguard Assault"><br>Vanguard Assault | 6832 | [FBX](../../assets/models/Model%20Game/chest%20rig/T05_Vanguard_Assault/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T05_Vanguard_Assault/chest_rig.blend) |
+| T06 | <img src="../../assets/models/Model%20Game/chest%20rig/T06_Elite_Heavy_Strike/preview.png" width="150" alt="Elite Heavy Strike"><br>Elite Heavy Strike | 7640 | [FBX](../../assets/models/Model%20Game/chest%20rig/T06_Elite_Heavy_Strike/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T06_Elite_Heavy_Strike/chest_rig.blend) |
 
 ## Giáp Master
 
