@@ -108,21 +108,13 @@ function InventoryService.load(player: Player): Types.Inventory?
 	return loaded
 end
 
--- Bộ đồ mẫu thay cho gói khởi đầu (TẠM tới GĐ2.4). Thêm vào đồ đang có: món trang bị vào ô trang bị
--- nếu ô trống, không thì vào balo; hết chỗ thì món đó không được phát. Đồ sinh ra ghi vào nhật ký.
+-- Bộ đồ mẫu thay cho gói khởi đầu (TẠM tới GĐ2.4). Thêm vào đồ đang có (Inventory.addKit): món trang bị
+-- chỉ vào ô trống, ô đã có đồ thì bỏ qua (chết giữ dao thì không phát thêm dao); hết chỗ thì món đó
+-- không được phát. Đồ sinh ra ghi vào nhật ký.
 local function giveKit(player: Player, inv: Types.Inventory): boolean
 	return TransactionService.run(player, "kit", { TransactionService.body(player, inv) }, function(tx)
-		for _, id in Kit.equipment do
-			local added = Inventory.add(inv, Items.byId, Config.baseCells, id, 1, fullMag(id), true)
-			if added > 0 then
-				tx:create(id, added, "bộ đồ mẫu")
-			end
-		end
-		for _, entry in Kit.items do
-			local added = Inventory.add(inv, Items.byId, Config.baseCells, entry.item, entry.count)
-			if added > 0 then
-				tx:create(entry.item, added, "bộ đồ mẫu")
-			end
+		for id, count in Inventory.addKit(inv, Kit, Items.byId, Config.baseCells, fullMag) do
+			tx:create(id, count, "bộ đồ mẫu")
 		end
 		-- Ô dùng nhanh: gán các món dùng được theo thứ tự trong bộ đồ vào ô còn trống.
 		for _, entry in Kit.items do
