@@ -36,6 +36,12 @@ const add = (h) => R.insertAdjacentHTML("beforeend", h);
 LANG = "vi"; KEYBOARD = true;
 
 const NOTES = {
+  T7: {
+    pros: "Cấp 1 trắng là đồ thường; cấp 7 cầu vồng nổi hẳn so với mọi cấp khác, nhìn là biết món hiếm nhất.",
+    cons: "Cấp 1 trắng trên ô trắng O20: vạch đáy ô không thấy, nên đồ cấp 1 trông như không có vạch; ô số cấp có viền tối nên vẫn đọc được. Cấp 6 đỏ trùng màu nhấn N6 (viền ô đang chọn) và màu máu.",
+    v: "Cấp 7 là dải màu đứng yên (Roblox dùng UIGradient), không chạy, không nhấp nháy.", cls: "good",
+    sim: "Mù xanh lá: cấp 2 và 6 gần nhau; cấp 3 và 4 gần nhau; cấp 7 vẫn khác hẳn vì là dải nhiều màu.",
+  },
   B1: {
     pros: "Thứ tự người chơi đã quen từ nhiều game: xám, xanh lá, xanh dương, tím, vàng, cam, đỏ. Nhìn là đoán được cấp cao hay thấp.",
     cons: "Cấp 7 đỏ trùng màu nhấn N6 (viền ô đang chọn) và màu máu. Cấp 5 vàng gần màu thanh thể lực.",
@@ -90,16 +96,16 @@ function setRow(key) {
     <div class="sim">
       <div class="lbl">Người mù màu thấy</div>
       ${sim("deu", "Mù xanh lá (phổ biến nhất)")}${sim("pro", "Mù đỏ")}${sim("tri", "Mù xanh dương (hiếm)")}
-      <p style="margin-top:6px"><b>${n.sim}</b> Bộ nào cũng có cặp lẫn; giáp, mũ, đạn, bộ sửa luôn có số cấp trong ô nên không phải đoán bằng màu. Đồ không có số trên ô (thuốc, balo) chỉ có dải màu; bảng giữa vẫn ghi số bậc khi bấm vào món.</p>
+      <p style="margin-top:6px"><b>${n.sim}</b> Giáp, mũ, đạn, bộ sửa luôn có số cấp trong ô nên không phải đoán bằng màu. Đồ không có số trên ô (thuốc, balo) chỉ có dải màu; bảng giữa vẫn ghi số bậc khi bấm vào món.</p>
     </div>
   </div>`;
 }
 
 add(`<section class="board" id="GD1.6-5-bo-mau-7-cap">
- <h1>GĐ1.6 · Bản 5 · Chọn bộ màu 7 cấp</h1>
- <p class="lead">D-020: một bộ màu cho mọi món (trừ súng). Bộ màu chưa chốt nên đưa ba phương án, cùng một nội dung. Mỗi hàng: bảy màu, cách hiện trong túi đồ (ô số cấp ở góc trên và dải 4 điểm ảnh ở đáy ô), trên HUD ngày và đêm, và mô phỏng người mù màu. Các bản 1 tới 4 đang vẽ bằng <b style="color:#fff">B1</b>; chọn bộ khác thì chỉ đổi bảy mã màu trong <code>Kit/Tokens</code>.</p>
- ${setRow("B1")}${setRow("B2")}${setRow("B3")}
+ <h1>GĐ1.6 · Bản 5 · Bộ màu 7 cấp</h1>
+ <p class="lead">D-020: một bộ màu cho mọi món (trừ súng). Tuán chọn ngày 19/12: <b style="color:#fff">trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng</b>. Hàng dưới cho thấy bộ màu trong túi đồ (ô số cấp ở góc trên và vạch 4 điểm ảnh ở đáy ô), trên HUD ngày và đêm, và với người mù màu. Các bản 1 tới 4 vẽ bằng bộ này; trong code là <code>Kit/Tokens</code>.</p>
+ ${setRow("T7")}
 </section>`);
-TIER = TIERSETS.B1.c;
+TIER = TIERSETS.T7.c;
 </script>
 </body></html>

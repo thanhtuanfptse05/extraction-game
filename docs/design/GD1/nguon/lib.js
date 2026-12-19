@@ -9,7 +9,11 @@ const TIERSETS = {
   B3: { name: "B3 · Trầm, hợp khung kem", note: "đá, rêu, thép xanh, tím than, đồng, đỏ gạch, vàng kim",
         c: ["#b3ac9f", "#7fa35b", "#4f8fbf", "#8e6bb8", "#c9892e", "#c0473a", "#e5b93a"] },
 };
-let TIER = TIERSETS.B1.c;
+// Bộ Tuán chọn 19/12: trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (cấp 7 là dải màu, không chuyển động).
+const RAINBOW = ["#ff3b3b", "#ff8a2a", "#f5c518", "#5bbf62", "#4c9bf0", "#a66bf0"];
+TIERSETS.T7 = { name: "Bộ màu đã chọn", note: "trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (Tuán chọn 19/12)",
+  c: ["#ffffff", "#5bbf62", "#4c9bf0", "#a66bf0", "#f5c518", "#ff3b3b", `linear-gradient(90deg,${RAINBOW.join(",")})`] };
+let TIER = TIERSETS.T7.c;
 const tierColor = (t) => TIER[t - 1];
 
 // ---------- Ảnh món ----------

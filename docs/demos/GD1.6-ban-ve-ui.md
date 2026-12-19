@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/gd1-ban-ve-ui`
 - **Brief:** không có (Claude tự vẽ)
 - **Bản thiết kế đã duyệt:** bộ khung UI mẫu C, màu K12 · O20 · V12 · N6 · X1 (`docs/design/ui-kit/`, số trong `src/Client/UI/Kit/Tokens.luau`)
-- **Trạng thái:** Đã duyệt. Tuán duyệt cả năm bản vẽ và chọn bộ màu B1 ngày 19/12/2026 (thẻ quyết định trong luồng "GĐ1 vẽ UI"). Các luồng dựng UI so với ảnh trong `docs/design/GD1/`.
+- **Trạng thái:** Đã duyệt. Tuán duyệt cả năm bản vẽ ngày 19/12/2026 (thẻ quyết định trong luồng "GĐ1 vẽ UI"), rồi tự chọn bộ màu 7 cấp: trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng. Ảnh đã vẽ lại bằng bộ màu đó. Các luồng dựng UI so với ảnh trong `docs/design/GD1/`.
 
 ## Mục tiêu
 Có bản vẽ đã duyệt cho mọi màn hình GĐ1 cần, để luồng túi đồ (GĐ1.1), luồng giáp, đạn và súng (GĐ1.2, GĐ1.3) và luồng trạng thái xấu (GĐ1.4, GĐ1.5) dựng UI đúng một kiểu.
@@ -17,7 +17,7 @@ Năm bản vẽ (bốn màn hình và một bảng chọn màu), mỗi bản có
 2. **Lục đồ** (`2a`, `2b`): cùng màn với bản 1, bảng phải là thứ đang lục (xác lính có trang bị và balo, nút Lấy hết). Chọn giữa nhiều thứ lục được ở gần: danh sách cạnh tâm ngắm, lăn chuột hoặc vuốt để đổi, F để mở. Chờ mở vật chứa, rương đồ rơi, thùng đã lấy hết, balo đầy, tiếng Anh.
 3. **HUD trạng thái xấu, dấu trúng, đèn** (`3a`, `3b`, `3c`): năm trạng thái (chảy máu, gãy xương, choáng có đếm ngược, đau, vết thương nặng có phần máu bị cắt), trạng thái tạm dừng ở căn cứ, báo ngắn khi mới bị, hiệu ứng màn hình choáng (mờ và rung nhẹ, ngắm lệch), dấu trúng xuyên giáp và bị giáp chặn, trúng đầu, trúng đầu bị giáp đầu chặn, hạ gục, súng săn nhiều viên trúng cùng lúc gộp thành một dấu, chỉ báo đèn (đèn pin cầm tay hoặc mũ có đèn, bật, tắt, độ bền, hết pin), chỉ báo hồi lăn. Điện thoại và tiếng Anh.
 4. **Đổi cấp đạn và chế độ bắn** (`4a`, `4b`): ô vũ khí hiện cấp đạn trong băng và cấp sẽ nạp (khác nhau tới khi thay đạn), bảng chọn cấp đạn, thay đạn, thay xong, không có cấp khác, đổi chế độ bắn (một phát, loạt, liên thanh), balo đầy khi thay đạn (đạn cũ rơi thành rương đồ rơi dưới chân, theo lựa chọn của Tuán 19/12), đang cầm súng lên. Điện thoại: giữ và kéo nút thay đạn ra hình quạt các cấp, thả để chọn. Tiếng Anh.
-5. **Bộ màu 7 cấp** (`5`): ba phương án B1, B2, B3 trên ô trắng, khung kem, HUD ngày và đêm, kèm mô phỏng người mù màu. Bốn bản trên đang vẽ bằng B1.
+5. **Bộ màu 7 cấp** (`5`): bộ Tuán chọn (trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng) trên ô trắng, khung kem, HUD ngày và đêm, kèm mô phỏng người mù màu. Cấp 7 là dải cầu vồng đứng yên (UIGradient), không chạy, không nhấp nháy. Lần gửi đầu có ba phương án B1, B2, B3; Tuán chọn bộ khác nên bản 5 chỉ còn bộ đã chọn.
 
 Mọi số lấy từ bộ khung mẫu C: ô 62 (ô dùng nhanh 54, ô trang bị 79 × 62, ô súng 164 × 62), viền 3, bo 12, nút cao 44, khoảng cách 6, viền chọn 4 màu nhấn, dải bậc 4; màn PC 1600 × 900 ở UIScale 1, điện thoại 844 × 390. Nút và ô cảm ứng tối thiểu 44, ô chọn cấp đạn trên điện thoại 64.
 
@@ -42,12 +42,12 @@ Mọi số lấy từ bộ khung mẫu C: ô 62 (ô dùng nhanh 54, ô trang b�
 ## File sẽ sửa
 - `docs/demos/GD1.6-ban-ve-ui.md` (phiếu này).
 - `docs/design/GD1/` (11 ảnh PNG nét gấp đôi) và `docs/design/GD1/nguon/` (mã nguồn HTML, ảnh món tạm, font Kanit để vẽ lại).
-- Sau khi Tuán chọn B1: `src/Client/UI/Kit/Tokens.luau` (`Tokens.tier`, 7 màu, thay `tierExample` 5 màu ví dụ), `src/Client/UI/Kit/Preview.luau` (dùng `Tokens.tier`), `tests/UIKit.spec.luau` (thêm test: 7 màu trong code khớp bộ B1 trong nguồn bản vẽ).
+- Sau khi Tuán chọn bộ màu: `src/Client/UI/Kit/Tokens.luau` (`Tokens.tier` 6 màu cho bậc 1..6, `Tokens.tierRainbow` các mốc của bậc 7, thay `tierExample` 5 màu ví dụ), `src/Client/UI/Kit/Style.luau` (`Style.tierColors(bậc)`: một màu, hoặc các mốc cầu vồng cho bậc 7), `src/Client/UI/Kit/Preview.luau` (dùng màu mới), `tests/UIKit.spec.luau` (thêm test: màu trong code khớp bộ đã chọn trong nguồn bản vẽ).
 
 ## Cách xem (Tuán tự làm)
 1. `git checkout claude/gd1-ban-ve-ui`, mở thư mục `docs/design/GD1/` (cùng ảnh có ở thư mục dự án `thiet-ke/GD1/`).
 2. Đọc theo thứ tự 1a, 1b, 1c, 2a, 2b, 3a, 3b, 3c, 4a, 4b, 5. Mỗi ảnh có số chú thích và lời giải thích dưới từng khung.
-3. Bản 5: chọn một bộ màu B1, B2 hoặc B3.
+3. Bản 5: bộ màu 7 cấp đã chọn và cách nó hiện trên ô, HUD.
 
 ## Bằng chứng đính trong PR
 Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/design/GD1/nguon/` (vẽ lại bằng Playwright: `node render.js <trang>.html <thư mục ra> 2`). Output `lune run tests/run` (test bộ màu 7 bậc).
@@ -63,9 +63,9 @@ Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/desig
 - [ ] Không có thao tác chỉ làm được bằng chuột phải hay rê chuột; nút cảm ứng tối thiểu 44
 - [ ] Chữ chừa ít nhất 40% chiều dài cho bản dịch; không có chữ vẽ trong ảnh món
 - [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn (bản 1c có ô kiểm tiếng Đức)
-- [x] Tuán chọn bộ màu 7 cấp (B1, 19/12)
+- [x] Tuán chọn bộ màu 7 cấp (19/12: trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng)
 - [ ] CI xanh
 
 ## Câu hỏi cho Tuán (đã trả lời)
-1. Bộ màu 7 cấp: Tuán chọn B1 (19/12).
+1. Bộ màu 7 cấp: Tuán chọn trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (19/12).
 2. Các đề xuất ở mục "Sẽ làm" (phím T, B, L, hàng thẻ trong màn lục đồ...): duyệt cùng bản vẽ (19/12).

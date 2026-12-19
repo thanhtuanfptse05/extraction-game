@@ -231,18 +231,32 @@ return function(t)
 		t.eq(distinct, 1, "mọi ô cùng một cỡ tên")
 	end)
 
-	t.test("bộ màu 7 bậc là bộ B1 của bản vẽ GĐ1.6 đã duyệt", function()
+	t.test("bộ màu 7 bậc là bộ Tuán chọn trong nguồn bản vẽ GĐ1.6", function()
 		local drawing = fs.readFile(TIER_SOURCE)
-		local line = string.match(drawing, "B1: {[^\n]*\n[^\n]*")
-		assert(line, `không thấy bộ B1 trong {TIER_SOURCE}`)
-		local colors = {}
-		for color in string.gmatch(line, '"(#%x%x%x%x%x%x)"') do
-			table.insert(colors, upper(color))
+		local function colors(pattern: string, what: string): { string }
+			local line = string.match(drawing, pattern)
+			assert(line, `không thấy {what} trong {TIER_SOURCE}`)
+			local out = {}
+			for color in string.gmatch(line, '"(#%x%x%x%x%x%x)"') do
+				table.insert(out, upper(color))
+			end
+			return out
 		end
-		t.eq(#colors, 7, "bản vẽ có 7 màu")
-		t.eq(#Tokens.tier, 7, "code có 7 màu")
-		for i = 1, 7 do
-			t.eq(Tokens.tier[i], colors[i], `bậc {i}`)
+		local rainbow = colors("const RAINBOW = %[[^\n]*", "RAINBOW")
+		local chosen = colors("TIERSETS%.T7 = {[^\n]*\n[^\n]*", "TIERSETS.T7")
+		t.eq(#chosen, 6, "bản vẽ có 6 màu đơn cho bậc 1..6")
+		t.eq(Tokens.tierCount, 7)
+		for i = 1, 6 do
+			t.eq(Style.tierColors(i)[1], chosen[i], `bậc {i}`)
+			t.eq(#Style.tierColors(i), 1, `bậc {i} một màu`)
 		end
+		local seven = Style.tierColors(7)
+		t.eq(#seven, #rainbow, "bậc 7 đủ mốc cầu vồng")
+		for i, color in rainbow do
+			t.eq(seven[i], color, `mốc cầu vồng {i}`)
+		end
+		t.ok(not pcall(Style.tierColors, 0), "bậc 0 bị từ chối")
+		t.ok(not pcall(Style.tierColors, 8), "bậc 8 bị từ chối")
+		t.ok(not pcall(Style.tierColors, 2.5), "bậc lẻ bị từ chối")
 	end)
 end
