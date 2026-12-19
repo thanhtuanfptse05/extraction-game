@@ -30,7 +30,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local CONTAINER_TAG = "Container"
 local GROUND_TAG = "GroundItem"
 
-local ContainerService = {}
+local ContainerService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local contents: { [Instance]: { Types.Stack } } = {}
 local viewing: { [Player]: Instance } = {}

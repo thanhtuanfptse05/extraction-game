@@ -22,7 +22,7 @@ local SurvivalService = require(script.Parent.SurvivalService)
 
 local STAMINA_SEND_STEP = 2 -- gửi thể lực theo từng gói nhỏ, đỡ tốn mạng
 
-local ItemUseService = {}
+local ItemUseService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local function onUse(player: Player, slot: any)
 	if not Net.isInt(slot, 1, Config.quickSlots) then

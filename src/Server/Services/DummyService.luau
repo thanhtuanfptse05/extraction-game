@@ -10,7 +10,7 @@ local CombatService = require(script.Parent.CombatService)
 local MapService = require(script.Parent.MapService)
 local Rig = require(script.Parent.Rig)
 
-local DummyService = {}
+local DummyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local current: Model? = nil
 local lastHit = 0

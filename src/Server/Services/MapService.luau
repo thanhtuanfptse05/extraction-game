@@ -22,7 +22,7 @@ local ZONE_GREY = Color3.fromRGB(175, 175, 175)
 
 local CRATE_GREY = Color3.fromRGB(140, 140, 140)
 
-local MapService = {}
+local MapService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 MapService.plan = nil :: RaidPlan.Plan?
 local mapFolder: Folder? = nil

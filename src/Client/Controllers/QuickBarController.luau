@@ -18,7 +18,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local KEYS = { Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven }
 local CELL = 60
 
-local QuickBarController = {}
+local QuickBarController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 QuickBarController.keys = KEYS
 

@@ -9,7 +9,7 @@ local RunService = game:GetService("RunService")
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 
-local DayNightService = {}
+local DayNightService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local startedAt = os.clock()
 

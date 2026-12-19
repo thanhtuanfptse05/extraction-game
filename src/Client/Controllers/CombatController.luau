@@ -33,7 +33,7 @@ export type WeaponState = {
 	reloadEnds: number?, -- giờ máy người chơi (os.clock) khi thay đạn xong
 }
 
-local CombatController = {}
+local CombatController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local state: WeaponState = { slot = "gun1" }
 local triggerHeld = false

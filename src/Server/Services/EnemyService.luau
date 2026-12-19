@@ -52,7 +52,7 @@ type Brain = {
 	angleMul: number, -- góc nhìn riêng của con này so với số gốc
 }
 
-local EnemyService = {}
+local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local brains: { [Model]: Brain } = {}
 local random = Random.new()

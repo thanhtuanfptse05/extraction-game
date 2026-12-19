@@ -13,7 +13,7 @@ local CombatController = require(script.Parent.CombatController)
 local CombatHud = require(script.Parent.Parent.UI.CombatHud)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local CombatHudController = {}
+local CombatHudController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 function CombatHudController:Start()
 	local player = Players.LocalPlayer :: Player

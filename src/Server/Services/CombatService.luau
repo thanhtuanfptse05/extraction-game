@@ -24,7 +24,7 @@ export type HitResult = {
 
 local COMBATANT_TAG = "Combatant"
 
-local CombatService = {}
+local CombatService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local killedListeners: { (Model, Model?) -> () } = {}
 local damagedListeners: { (Model, number, Model?) -> () } = {}

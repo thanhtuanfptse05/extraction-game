@@ -17,7 +17,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local CAM = Config.camera
 local BIND_NAME = "GameThirdPersonCamera"
 
-local CameraController = {}
+local CameraController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local yaw = 0
 local pitch = math.rad(-15)
