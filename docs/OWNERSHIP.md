@@ -10,7 +10,8 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `src/Shared/Util/`, `src/Shared/GameVersion.luau` | Claude | |
 | `src/Shared/Localization/` | Claude | Bảng chuỗi en/vi. Codex đề xuất chữ trong mô tả PR |
 | `scripts/` | Claude | Script Lune (xuất CSV dịch...) |
-| `src/Shared/Data/` | Codex | Dữ liệu item, súng, địch, loot. Claude chỉ sửa trong PR đổi hợp đồng |
+| `src/Shared/Data/` | Codex | Dữ liệu item, súng, địch, loot. Claude chỉ sửa trong PR đổi hợp đồng, và tới hết GĐ4 trên nhánh `claude/gd1-*` đến `claude/gd4-*` (mục dưới) |
+| `src/Shared/Models/` | Claude | Danh mục model của các món (hợp đồng ở `Contracts/Assets.luau`), luồng đưa model vào game giữ |
 | `assets/` (trừ `assets/maps/`) | Codex và Claude | Codex: script dựng hình khối, file xuất. Claude: kiểm, kích thước theo stud, gốc, điểm gắn, meta, texture, bảng màu, render, hoạt ảnh, đưa vào game. File đang nằm trong một brief mở của Codex thì Claude chờ Codex xong (Tuán chốt 2026-12-18) |
 | `assets/maps/` | Tuán | Map. AI không đụng |
 | `tools/` | Codex và Claude | Validator (`tools/validate.luau` được CI chạy), công cụ kiểm và tô model |
@@ -25,8 +26,24 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `docs/TASKS.md` | Tuán | |
 | `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `.github/`, file cấu hình ở gốc | Claude | Tuán duyệt qua PR |
 
-## Ngoại lệ duy nhất
+## Ngoại lệ
+
+### Hợp đồng đổi kiểu
 
 Khi hợp đồng đổi kiểu có sẵn (tăng `Contracts/Version.luau`), Claude sửa luôn các file `src/Shared/Data/` bị ảnh hưởng trong cùng PR. Lúc đó không được có task Codex nào đang mở ở các file đó.
+
+### Dữ liệu mẫu GĐ1 đến GĐ4
+
+Theo kế hoạch triển khai (mục 9, điểm 6), Claude viết dữ liệu mẫu tới hết GĐ4; Codex nhận lại `src/Shared/Data/` từ GĐ5. CI cho nhánh `claude/gd1-*` đến `claude/gd4-*` sửa `src/Shared/Data/`. Trong GĐ1 mỗi file có một luồng giữ để hai luồng không sửa cùng file:
+
+| File | Luồng giữ |
+|---|---|
+| `Data/Items.luau` (chỉ gộp nhóm), `ItemGroups/Backpacks`, `Food`, `Loot`, `Data/Kit.luau`, `Data/LootTables.luau` | Triển khai GĐ1 (điều phối) |
+| `ItemGroups/Weapons`, `Ammo`, `Armor`, `Repair`, `Data/Weapons.luau`, `Data/Enemies.luau` | GĐ1 giáp, đạn và súng |
+| `ItemGroups/Medical`, `Lights` | GĐ1 trạng thái xấu và phần còn lại |
+
+Thêm món vào kit hay bảng loot thì nhắn luồng điều phối.
+
+### File giữ thư mục trống
 
 File `.gitkeep` và `init.meta.json` (giữ thư mục trống) ai thêm cũng được.

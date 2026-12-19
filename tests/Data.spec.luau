@@ -8,6 +8,10 @@ local Enemies = require("../src/Shared/Data/Enemies")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Kit = require("../src/Shared/Data/Kit")
 local Remotes = require("../src/Shared/Contracts/Remotes")
+local Types = require("../src/Shared/Contracts/Types")
+local Assets = require("../src/Shared/Contracts/Assets")
+local Attributes = require("../src/Shared/Contracts/Attributes")
+local Catalog = require("../src/Shared/Models/Catalog")
 
 return function(t)
 	t.test("vật phẩm: id đúng quy ước, có tên en/vi, số hợp lệ", function()
@@ -108,6 +112,228 @@ return function(t)
 			if spec.direction == "toServer" then
 				t.ok(spec.rate ~= nil and spec.rate > 0, name)
 			end
+		end
+	end)
+	-- Hợp đồng v4 (GĐ1.0), luật D-019 đến D-022, D-054, D-083.
+	local function isStatus(id: string): boolean
+		return table.find(Types.STATUS_IDS, id) ~= nil
+	end
+
+	local function checkTraits(where: string, traits: { Types.StatusTrait }?)
+		for _, trait in traits or {} do
+			local ok = trait.status == "bleeding" or trait.status == "fracture" or trait.status == "trauma"
+			t.ok(ok, `{where}: đặc tính trạng thái {trait.status} không có`)
+			t.ok(trait.chance > 0 and trait.chance <= 1, `{where}: tỉ lệ {trait.status} phải trong (0, 1]`)
+		end
+	end
+
+	t.test("súng: đủ sáu nhóm, mỗi nhóm một loại đạn riêng, số hợp lệ", function()
+		local groupAmmo: { [string]: string } = {}
+		for id, gun in Weapons.guns do
+			t.ok(table.find(Types.GUN_GROUPS, gun.group) ~= nil, `{id}: nhóm {gun.group} không có`)
+			local seen = groupAmmo[gun.group]
+			t.ok(seen == nil or seen == gun.ammoType, `{id}: nhóm {gun.group} dùng hai loại đạn`)
+			groupAmmo[gun.group] = gun.ammoType
+			t.ok(gun.damage > 0 and gun.rpm > 0 and gun.magazine >= 1 and gun.reloadTime > 0, id)
+			t.ok(gun.noise > 0 and gun.drawTime >= 0, id)
+			local f = gun.falloff
+			t.ok(f.start >= 0 and f.stop > f.start and f.minMul > 0 and f.minMul <= 1, `{id}: falloff sai`)
+			t.ok(#gun.fireModes >= 1, `{id}: thiếu chế độ bắn`)
+			for _, mode in gun.fireModes do
+				t.ok(mode == "semi" or mode == "burst" or mode == "auto", `{id}: chế độ {mode}`)
+			end
+			if table.find(gun.fireModes, "burst") then
+				t.ok(gun.burstCount ~= nil and gun.burstCount >= 2, `{id}: bắn loạt cần burstCount`)
+			end
+			if gun.pellets ~= nil then
+				t.ok(
+					gun.pellets >= 2 and gun.pelletSpread ~= nil,
+					`{id}: bắn chùm cần pellets >= 2 và pelletSpread`
+				)
+			end
+			checkTraits(id, gun.statusTraits)
+		end
+		for _, group in Types.GUN_GROUPS do
+			t.ok(groupAmmo[group] ~= nil, `thiếu súng nhóm {group}`)
+		end
+		local ammoOwner: { [string]: string } = {}
+		for group, ammoType in groupAmmo do
+			t.ok(ammoOwner[ammoType] == nil, `loại đạn {ammoType} dùng cho hai nhóm`)
+			ammoOwner[ammoType] = group
+		end
+	end)
+
+	t.test("dao: đặc tính trạng thái hợp lệ", function()
+		for id, melee in Weapons.melee do
+			checkTraits(id, melee.statusTraits)
+		end
+	end)
+
+	t.test("đạn súng trường đủ cấp 1 đến 7, mỗi loại đạn có cấp 1", function()
+		local tiers: { [string]: { [number]: boolean } } = {}
+		for _, def in Items.byId do
+			if def.kind == "ammo" then
+				local ammoType = def.ammoType :: string
+				tiers[ammoType] = tiers[ammoType] or {}
+				tiers[ammoType][def.rank :: number] = true
+			end
+		end
+		for tier = 1, 7 do
+			t.ok(tiers.rifle[tier] == true, `thiếu đạn súng trường cấp {tier}`)
+		end
+		for ammoType, set in tiers do
+			t.ok(set[1] == true, `thiếu đạn {ammoType} cấp 1`)
+		end
+	end)
+
+	t.test("giáp thân và giáp đầu đủ cấp 1 đến 7, có độ bền", function()
+		for _, kind in { "armor", "helmet" } do
+			local tiers: { [number]: boolean } = {}
+			for id, def in Items.byId do
+				if def.kind == kind then
+					t.ok(def.durability ~= nil, `{id}: giáp cần độ bền`)
+					tiers[def.rank :: number] = true
+				end
+			end
+			for tier = 1, 7 do
+				t.ok(tiers[tier] == true, `thiếu {kind} cấp {tier}`)
+			end
+		end
+	end)
+
+	t.test("đồ sửa giáp: đủ cấp cho cả giáp thân và giáp đầu", function()
+		local tiers: { [string]: { [number]: boolean } } = { armor = {}, helmet = {} }
+		for id, def in Items.byId do
+			if def.kind == "repair" then
+				local spec = def.repair
+				t.ok(spec ~= nil, `{id}: thiếu repair`)
+				if spec then
+					t.ok(spec.target == "armor" or spec.target == "helmet", id)
+					t.ok(spec.points > 0, id)
+					tiers[spec.target][def.rank :: number] = true
+				end
+			else
+				t.eq(def.repair, nil, `{id}: chỉ đồ sửa giáp có repair`)
+			end
+		end
+		for tier = 1, 7 do
+			t.ok(tiers.armor[tier] and tiers.helmet[tier], `thiếu đồ sửa cấp {tier}`)
+		end
+	end)
+
+	t.test("đồ y tế: chữa đúng trạng thái có thật, đủ món chữa và món chữa hết", function()
+		local cured: { [string]: boolean } = {}
+		local cureAll = 0
+		local heals = 0
+		for id, def in Items.byId do
+			local use = def.use
+			if use and use.cures then
+				t.eq(def.kind, "med", `{id}: món chữa trạng thái phải là đồ y tế`)
+				for _, status in use.cures do
+					t.ok(isStatus(status), `{id}: trạng thái {status} không có`)
+					cured[status] = true
+				end
+			end
+			if use and use.cureAll then
+				cureAll += 1
+			end
+			if def.kind == "med" and use and (use.health or 0) > 0 and not use.cureAll then
+				heals += 1
+			end
+		end
+		for _, status in { "bleeding", "fracture", "pain", "heavy_wound" } do
+			t.ok(cured[status] == true, `thiếu món chữa {status}`)
+		end
+		t.ok(cureAll >= 1, "thiếu món chữa hết")
+		t.ok(heals >= 2, "cần hai món hồi máu")
+	end)
+
+	t.test("đèn: đèn pin và mũ có đèn có độ bền và thông số chùm sáng", function()
+		local kinds: { [string]: boolean } = {}
+		for id, def in Items.byId do
+			local light = def.light
+			if light then
+				t.ok(def.kind == "light" or def.kind == "headgear", `{id}: chỉ đèn và mũ có đèn có light`)
+				t.ok(def.durability ~= nil, `{id}: đèn cần độ bền`)
+				t.ok(light.range > 0 and light.drain > 0 and light.angle > 0, id)
+				kinds[def.kind] = true
+			elseif def.kind == "light" then
+				t.ok(false, `{id}: đèn thiếu light`)
+			end
+		end
+		t.ok(kinds.light and kinds.headgear, "cần đèn pin và mũ có đèn")
+	end)
+
+	t.test("balo: có số ô và sức mang", function()
+		local count = 0
+		for id, def in Items.byId do
+			if def.kind == "backpack" then
+				t.ok((def.cells or 0) > 0 and (def.capacity or 0) > 0, id)
+				count += 1
+			end
+		end
+		t.ok(count >= 3, "cần ít nhất ba cỡ balo")
+	end)
+
+	t.test("kẻ địch: giáp, đạn, đặc tính trạng thái trỏ tới món có thật", function()
+		for id, def in Enemies.byId do
+			if def.armor then
+				t.eq(Items.byId[def.armor] and Items.byId[def.armor].kind, "armor", `{id}: armor`)
+			end
+			if def.helmet then
+				t.eq(Items.byId[def.helmet] and Items.byId[def.helmet].kind, "helmet", `{id}: helmet`)
+			end
+			if def.ammo then
+				local ammo = Items.byId[def.ammo]
+				local gun = if def.weapon then Weapons.guns[def.weapon] else nil
+				t.ok(ammo ~= nil and gun ~= nil and ammo.ammoType == gun.ammoType, `{id}: đạn không hợp súng`)
+			end
+			checkTraits(id, def.statusTraits)
+		end
+	end)
+
+	t.test("model: mã model đúng luật, mục danh mục đủ điểm gắn hợp lệ", function()
+		for id, def in Items.byId do
+			if def.model then
+				t.ok(Ids.isValid(def.model), `{id}: mã model {def.model} sai luật`)
+				t.ok(Assets.KIND_BY_ITEM[def.kind] ~= nil, `{id}: nhóm {def.kind} không có model`)
+			end
+		end
+		local function isVec3(v: { number }): boolean
+			return #v == 3 and type(v[1]) == "number" and type(v[2]) == "number" and type(v[3]) == "number"
+		end
+		for _, entry in Catalog.list do
+			t.ok(Ids.isValid(entry.id), `danh mục model: mã {entry.id} sai luật`)
+			t.ok(isVec3(entry.size) and entry.tris > 0 and #entry.pieces >= 1, entry.id)
+			local pieces: { [string]: boolean } = {}
+			for _, piece in entry.pieces do
+				pieces[piece.name] = true
+				t.ok(isVec3(piece.size), `{entry.id}.{piece.name}: cỡ`)
+				if piece.bodyPoint then
+					t.ok(Assets.BODY_POINTS[piece.bodyPoint] ~= nil, `{entry.id}: điểm thân {piece.bodyPoint}`)
+				end
+			end
+			for name, point in entry.points do
+				local known = table.find({ "Grip", "Support", "Muzzle" }, name) ~= nil
+					or Assets.BODY_POINTS[name] ~= nil
+				t.ok(known, `{entry.id}: điểm {name} không có trong hợp đồng`)
+				t.ok(pieces[point.piece] == true and isVec3(point.pos) and isVec3(point.rot), `{entry.id}.{name}`)
+			end
+			if entry.kind == "held" then
+				t.ok(entry.points.Grip ~= nil, `{entry.id}: đồ cầm tay cần điểm Grip`)
+			end
+		end
+		for _, name in Assets.HELD_POINTS do
+			t.ok(name ~= "", name)
+		end
+	end)
+
+	t.test("thuộc tính nhân vật: tên trùng khóa, không trùng nhau", function()
+		local seen: { [string]: boolean } = {}
+		for key, name in Attributes do
+			t.eq(key, name)
+			t.ok(not seen[name], name)
+			seen[name] = true
 		end
 	end)
 end

@@ -24,10 +24,18 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "shooter: Instance?", "origin: Vector3", "direction: Vector3", "speed: number", "range: number" },
 	},
-	HitConfirm = { direction = "toClient", args = { "headshot: boolean", "killed: boolean" } },
+	-- GĐ1.0: thêm `penetrated` (D-019) để dấu trúng báo xuyên hay bị giáp chặn. Thiếu nghĩa là xuyên.
+	HitConfirm = {
+		direction = "toClient",
+		args = { "headshot: boolean", "killed: boolean", "penetrated: boolean?" },
+	},
+	-- GĐ1.0: thêm `ammo` (id đạn chọn cho lần thay tới), `magAmmo` (id đạn trong băng), `fireMode`,
+	-- `drawLeft` (giây còn lại tới khi cầm lên xong, như `reloadLeft`).
 	WeaponState = {
 		direction = "toClient",
-		args = { "state: { slot, weapon, mag, reserve, reloading, reloadEnds }" },
+		args = {
+			"state: { slot, item, mag, magazine, reserve, reloadLeft, ammo, magAmmo, fireMode, drawLeft }",
+		},
 	},
 
 	-- Lục đồ và túi đồ (A6)
@@ -60,6 +68,46 @@ local Remotes: { [string]: RemoteSpec } = {
 	ContainerView = {
 		direction = "toClient",
 		args = { "view: { titleKey, items: { Stack }, target: Instance }?" },
+	},
+
+	-- Túi đồ đầy đủ (GĐ1.1, D-026): kéo thả giữa các chỗ, tách chồng, chuyển nhanh.
+	-- Chỗ: "cell" ô balo (key số), "equip" ô trang bị (key EquipSlot), "safe" ô an toàn (key số),
+	-- "container" vật đang mở (key số, theo thứ tự trong ContainerView).
+	MoveItem = {
+		direction = "toServer",
+		args = {
+			'from: "cell" | "equip" | "safe" | "container"',
+			"key: number | string",
+			'to: "cell" | "equip" | "safe" | "container"',
+			"toKey: number | string | nil (nil = ô trống đầu tiên hợp lệ)",
+		},
+		rate = 20,
+	},
+	SplitStack = {
+		direction = "toServer",
+		args = { 'from: "cell" | "safe" | "container"', "key: number", "count: number (1..số trong chồng - 1)" },
+		rate = 10,
+	},
+	QuickMove = {
+		direction = "toServer",
+		args = { 'from: "cell" | "equip" | "safe" | "container"', "key: number | string" },
+		rate = 20,
+	},
+
+	-- Giáp, đạn và súng (GĐ1.2, GĐ1.3, D-020, D-022, D-054): nút đổi cấp đạn và nút đổi chế độ bắn là hai nút.
+	-- `tier` nil = sang cấp kế tiếp đang có trong balo cho khẩu đang cầm (phím trên PC);
+	-- có số = chọn đúng cấp đó (kéo nút thay đạn trên điện thoại, D-027). Thay đạn lần tới nạp cấp đã chọn.
+	SwitchAmmo = { direction = "toServer", args = { "tier: number?" }, rate = 6 },
+	SwitchFireMode = { direction = "toServer", args = {}, rate = 6 },
+
+	-- Đèn (GĐ1.5, D-014, D-083): bật tắt đèn đang cầm hoặc mũ có đèn đang đội.
+	ToggleLight = { direction = "toServer", args = {}, rate = 4 },
+
+	-- Trạng thái xấu (GĐ1.4, D-021): các trạng thái đang có; `left` = giây còn lại với trạng thái tự hết,
+	-- thiếu là kéo dài tới khi chữa. `stunLeft` = giây choáng còn lại (thiếu là không choáng).
+	StatusState = {
+		direction = "toClient",
+		args = { "statuses: { StatusEntry }", "stunLeft: number?" },
 	},
 
 	-- Rút, chết, tổng kết (A7)
