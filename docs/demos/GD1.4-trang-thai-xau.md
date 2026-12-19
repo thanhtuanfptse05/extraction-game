@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/gd1-trang-thai-xau` (đợt 1: phiếu và logic thuần). Phần nối vào game làm ở đợt 3, nhánh mới từ main.
 - **Brief:** không có
 - **Bản thiết kế đã duyệt:** HUD trạng thái xấu là bản vẽ 3 của phiếu GĐ1.6, chưa duyệt; chưa duyệt thì chưa dựng HUD. Đồ y tế dùng model có sẵn trong `assets/models/Model Game/medical` (Tuán cho dùng ngày 19/12), luồng "GĐ1 đưa model vào game" đưa vào.
-- **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12). Một luật còn chờ Tuán: mức "đau" do đòn nào gây ra (mục "Câu hỏi cho Tuán").
+- **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12). Mức "đau" do đòn vừa gây ra: Tuán chọn ngày 19/12 (mục "Câu hỏi cho Tuán").
 
 ## Mục tiêu
 Trong trận, đòn xuyên giáp có thể gây chảy máu, gãy xương hoặc chấn thương; mỗi trạng thái có đúng hậu quả của thiết kế và chữa bằng đúng món. Trạng thái theo về căn cứ nhưng tạm dừng, chết thì xóa. Lính và quái dính cùng luật.
@@ -126,7 +126,7 @@ Logic thuần có test (đợt 1) → chờ hợp đồng GĐ1.0 merge → Statu
 - [ ] CI xanh
 
 ## Câu hỏi cho Tuán
-1. Mức "đau" do đòn nào gây ra? Đã gửi thẻ chọn trong luồng. Trong lúc chờ, code làm theo cách Claude đề xuất: đòn nhẹ gây choáng, đòn vừa gây đau, đòn nặng gây vết thương nặng (hai ngưỡng ở bảng trên).
+1. Mức "đau" do đòn nào gây ra? **Tuán chọn ngày 19/12: đòn vừa gây đau.** Đòn nhẹ gây choáng, đòn vừa gây đau, đòn nặng gây vết thương nặng; hai ngưỡng ở bảng trên là số tạm, chỉnh khi chơi thử.
 
 ## Điều chưa biết
 - Hợp đồng GĐ1.0 đang ở PR 47, chưa merge. Logic thuần khai báo kiểu cùng hình với hợp đồng (`StatusId`, `StatusTrait`, `StatusEntry`) để dùng lẫn được; đợt 3 chuyển sang kiểu của hợp đồng.
