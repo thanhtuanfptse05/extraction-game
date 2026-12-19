@@ -1,0 +1,324 @@
+{
+  "rig": "R15, empty HumanoidDescription, standing",
+  "mesh": "Blender FBX reimport to EditableMesh",
+  "previewAtlas": 256,
+  "assetAtlas": 1024,
+  "axis": "X right, Y up, Z back. Centred Handle. Values before automatic Humanoid scaling.",
+  "items": [
+    {
+      "folder": "10_Gecko_10L",
+      "triangles": 2432,
+      "vertices": 1340,
+      "meshSizeStud": [
+        2.303955,
+        1.931816,
+        2.085729
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.217341,
+        0.319814
+      ],
+      "attachmentDeltaStud": 1.9073486328125e-06,
+      "sizeAfterEquipStud": [
+        2.238532,
+        2.050177,
+        2.094071
+      ]
+    },
+    {
+      "folder": "11_Jackal_15L",
+      "triangles": 2886,
+      "vertices": 1563,
+      "meshSizeStud": [
+        2.303956,
+        1.931816,
+        2.297272
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.217341,
+        0.214042
+      ],
+      "attachmentDeltaStud": 4.76837158203125e-07,
+      "sizeAfterEquipStud": [
+        2.238533,
+        2.050177,
+        2.306461
+      ]
+    },
+    {
+      "folder": "12_Hornet_18L",
+      "triangles": 3160,
+      "vertices": 1690,
+      "meshSizeStud": [
+        2.303958,
+        1.949282,
+        2.297186
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.208608,
+        0.214085
+      ],
+      "attachmentDeltaStud": 1.9660499219753547e-06,
+      "sizeAfterEquipStud": [
+        2.238534,
+        2.068713,
+        2.306375
+      ]
+    },
+    {
+      "folder": "13_Lynx_22L",
+      "triangles": 2782,
+      "vertices": 1565,
+      "meshSizeStud": [
+        2.303958,
+        1.952249,
+        2.323981
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.207125,
+        0.200688
+      ],
+      "attachmentDeltaStud": 1.9660499219753547e-06,
+      "sizeAfterEquipStud": [
+        2.238535,
+        2.071862,
+        2.333277
+      ]
+    },
+    {
+      "folder": "14_Spectre_25L",
+      "triangles": 3404,
+      "vertices": 1810,
+      "meshSizeStud": [
+        2.303958,
+        2.3892,
+        2.423149
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.4056,
+        0.151104
+      ],
+      "attachmentDeltaStud": 0,
+      "sizeAfterEquipStud": [
+        2.238535,
+        2.535585,
+        2.432841
+      ]
+    },
+    {
+      "folder": "15_Coyote_30L",
+      "triangles": 2196,
+      "vertices": 1192,
+      "meshSizeStud": [
+        2.30396,
+        2.092235,
+        2.491658
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.165323,
+        0.11685
+      ],
+      "attachmentDeltaStud": 0,
+      "sizeAfterEquipStud": [
+        2.238536,
+        2.220425,
+        2.501624
+      ]
+    },
+    {
+      "folder": "16_Viper_32L",
+      "triangles": 2916,
+      "vertices": 1570,
+      "meshSizeStud": [
+        2.30396,
+        2.078757,
+        2.373418
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.180378,
+        0.175969
+      ],
+      "attachmentDeltaStud": 4.76837158203125e-07,
+      "sizeAfterEquipStud": [
+        2.238536,
+        2.206121,
+        2.382912
+      ]
+    },
+    {
+      "folder": "17_Chameleon_38L",
+      "triangles": 2860,
+      "vertices": 1550,
+      "meshSizeStud": [
+        2.303959,
+        2.03,
+        2.470605
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.186,
+        0.127376
+      ],
+      "attachmentDeltaStud": 0,
+      "sizeAfterEquipStud": [
+        2.238536,
+        2.154377,
+        2.480487
+      ]
+    },
+    {
+      "folder": "18_Ibex_42L",
+      "triangles": 3216,
+      "vertices": 1774,
+      "meshSizeStud": [
+        2.431651,
+        2.274,
+        2.541031
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.134,
+        0.092163
+      ],
+      "attachmentDeltaStud": 3.814697265625e-06,
+      "sizeAfterEquipStud": [
+        2.362601,
+        2.413327,
+        2.551195
+      ]
+    },
+    {
+      "folder": "19_Wolverine_45L",
+      "triangles": 3234,
+      "vertices": 1747,
+      "meshSizeStud": [
+        2.303961,
+        2.187592,
+        2.628675
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.174796,
+        0.048341
+      ],
+      "attachmentDeltaStud": 4.76837158203125e-07,
+      "sizeAfterEquipStud": [
+        2.238537,
+        2.321625,
+        2.639189
+      ]
+    },
+    {
+      "folder": "20_Rhino_55L",
+      "triangles": 2856,
+      "vertices": 1590,
+      "meshSizeStud": [
+        2.303961,
+        2.256972,
+        2.530448
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.185407,
+        0.097454
+      ],
+      "attachmentDeltaStud": 1.4210854715202004e-14,
+      "sizeAfterEquipStud": [
+        2.238537,
+        2.395255,
+        2.54057
+      ]
+    },
+    {
+      "folder": "21_Condor_60L",
+      "triangles": 3704,
+      "vertices": 2024,
+      "meshSizeStud": [
+        2.431651,
+        2.384,
+        2.580621
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.189,
+        0.072368
+      ],
+      "attachmentDeltaStud": 3.84438408218557e-06,
+      "sizeAfterEquipStud": [
+        2.362601,
+        2.530067,
+        2.590944
+      ]
+    },
+    {
+      "folder": "22_Atlas_70L",
+      "triangles": 3178,
+      "vertices": 1709,
+      "meshSizeStud": [
+        2.431651,
+        2.596558,
+        2.555062
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.173367,
+        0.085148
+      ],
+      "attachmentDeltaStud": 4.76837158203125e-07,
+      "sizeAfterEquipStud": [
+        2.362601,
+        2.755648,
+        2.565282
+      ]
+    },
+    {
+      "folder": "23_Titan_85L",
+      "triangles": 3820,
+      "vertices": 2052,
+      "meshSizeStud": [
+        2.431651,
+        2.414,
+        2.638326
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.204,
+        0.043515
+      ],
+      "attachmentDeltaStud": 0,
+      "sizeAfterEquipStud": [
+        2.362601,
+        2.561905,
+        2.64888
+      ]
+    },
+    {
+      "folder": "24_Leviathan_95L",
+      "triangles": 3612,
+      "vertices": 1974,
+      "meshSizeStud": [
+        2.431651,
+        2.476697,
+        2.696958
+      ],
+      "attachmentInHandleStud": [
+        -0.0,
+        -0.235348,
+        0.014199
+      ],
+      "attachmentDeltaStud": 0,
+      "sizeAfterEquipStud": [
+        2.362601,
+        2.628443,
+        2.707746
+      ]
+    }
+  ]
+}
