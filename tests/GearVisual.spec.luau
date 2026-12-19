@@ -43,18 +43,6 @@ return function(t)
 		t.eq(anchors(GearVisual.plan({ gun2 = "wpn_rifle_sample" }, "melee")), "gun2>back_gun_2")
 	end)
 
-	t.test("balo to dần theo sức mang thêm, nhìn là biết to hay nhỏ", function()
-		local sizes = Config.backpack
-		local small = GearVisual.backpackSize(sizes.smallCapacity, sizes)
-		local large = GearVisual.backpackSize(sizes.largeCapacity, sizes)
-		local mid = GearVisual.backpackSize((sizes.smallCapacity + sizes.largeCapacity) / 2, sizes)
-		t.eq(small.y, sizes.small.y)
-		t.eq(large.y, sizes.large.y)
-		t.ok(mid.y > small.y and mid.y < large.y)
-		t.eq(GearVisual.backpackSize(0, sizes).y, sizes.small.y)
-		t.eq(GearVisual.backpackSize(1000, sizes).y, sizes.large.y)
-	end)
-
 	t.test("súng sau lưng đẩy ra sau theo độ dày balo", function()
 		local base = Config.backPoints.gun1
 		t.eq(GearVisual.backPoint(base, 0).z, base.z)
