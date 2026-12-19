@@ -201,6 +201,41 @@ local Strings: { [string]: Entry } = {
 		vi = "Đạn cấp {tier} trong băng ({count} viên) đã về balo",
 		context = "Báo ngắn sau khi thay sang cấp đạn khác: đạn cũ trong băng trả về balo",
 	},
+	["hud.notice.repair_done"] = {
+		en = "Repaired +{restored} durability, max −{loss}. Kit: {left} points left",
+		vi = "Đã sửa +{restored} độ bền, tối đa −{loss}. Đồ sửa còn {left} điểm",
+		context = "Báo ngắn sau khi sửa giáp xong, đồ sửa còn điểm để dùng tiếp",
+	},
+	["hud.notice.repair_done_used_up"] = {
+		en = "Repaired +{restored} durability, max −{loss}. Repair kit used up",
+		vi = "Đã sửa +{restored} độ bền, tối đa −{loss}. Đồ sửa đã hết",
+		context = "Báo ngắn sau khi sửa giáp xong và đồ sửa hết điểm",
+	},
+	["hud.notice.repair_full"] = {
+		en = "Armor is already at full durability",
+		vi = "Giáp còn nguyên độ bền",
+		context = "Báo ngắn khi dùng đồ sửa mà giáp chưa mòn",
+	},
+	["hud.notice.repair_no_armor"] = {
+		en = "No body armor on to repair",
+		vi = "Không mặc giáp thân để sửa",
+		context = "Báo ngắn khi dùng đồ sửa giáp thân mà không mặc giáp thân",
+	},
+	["hud.notice.repair_no_gain"] = {
+		en = "This armor can't be repaired any further",
+		vi = "Giáp này không sửa thêm được nữa",
+		context = "Báo ngắn khi giáp đã mòn tới mức độ bền tối đa không còn",
+	},
+	["hud.notice.repair_no_helmet"] = {
+		en = "No helmet on to repair",
+		vi = "Không đội giáp đầu để sửa",
+		context = "Báo ngắn khi dùng đồ sửa giáp đầu mà không đội giáp đầu",
+	},
+	["hud.notice.repair_tier_low"] = {
+		en = "Repair kit tier too low for this armor",
+		vi = "Đồ sửa thấp cấp quá so với giáp",
+		context = "Báo ngắn khi đồ sửa thấp hơn giáp từ 3 cấp trở lên",
+	},
 	["hud.reloading"] = {
 		en = "Reloading",
 		vi = "Đang thay đạn",
