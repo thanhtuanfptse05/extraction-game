@@ -19,10 +19,8 @@ end
 
 -- Tổng số từng loại đồ ở túi và vật chứa, và mọi uid đều khác nhau.
 local function snapshot(inv, container: { any }?): { [string]: number }
-	local out: { [string]: number } = {}
-	for id, n in Inventory.totals(inv) do
-		out[id] = n
-	end
+	-- totals trả về bảng mới nên cộng thẳng vào được.
+	local out: { [string]: number } = Inventory.totals(inv)
 	for _, stack in container or {} do
 		out[stack.id] = (out[stack.id] or 0) + stack.count
 	end
