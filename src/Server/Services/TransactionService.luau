@@ -17,6 +17,8 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Transaction = require(ReplicatedStorage.Shared.Util.Transaction)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local DataService = require(script.Parent.DataService)
+
 export type Place = Transaction.Place
 export type Tx = Transaction.Tx
 export type Entry = Transaction.Entry
@@ -51,6 +53,11 @@ function TransactionService.run(
 	apply: (tx: Tx) -> (boolean, string?),
 	wallet: Transaction.Wallet?
 ): boolean
+	if DataService.isTraveling(player) then
+		-- Hồ sơ đã lưu để chuyển place: thay đổi lúc này sẽ không theo người chơi sang server mới.
+		Log.warn(`giao dịch [{reason}] của {player.Name} bị từ chối: đang chuyển place`)
+		return false
+	end
 	local outcome, why, entry = Transaction.run({
 		reason = reason,
 		actor = `{player.Name}#{player.UserId}`,

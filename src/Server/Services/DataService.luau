@@ -8,7 +8,10 @@
 --   * Studio có workspace.StudioTestNoSave = true: dùng kho giả trong bộ nhớ, tắt Play là mất.
 --     Studio chưa bật API Services: ProfileStore tự dùng kho giả.
 --   * ProfileStore tự lưu định kỳ và lưu khi server tắt (BindToClose).
--- Logic thuần (cấu trúc, nâng cấp, cờ đang trong trận) ở Util/Profile.
+--   * Hồ sơ bản 2 (GĐ0.4): đồ trên người lưu lại sau mỗi giao dịch (InventoryService), tiền, rương kho,
+--     phòng, nhiệm vụ, kinh nghiệm, quyền nhận gói khởi đầu.
+--   * Chuyển place (GĐ0.5): beginTravel ngay trước khi teleport, cancelTravel khi teleport lỗi.
+-- Logic thuần (cấu trúc, nâng cấp, cờ đang trong trận, đóng gói túi đồ) ở Util/Profile.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,10 +19,13 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Data)
 local Format = require(ReplicatedStorage.Shared.Localization.Format)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 type Data = Profile.Data
 
@@ -28,6 +34,7 @@ type Data = Profile.Data
 type Session = {
 	Data: Data,
 	IsActive: (self: Session) -> boolean,
+	Save: (self: Session) -> (),
 	EndSession: (self: Session) -> (),
 	AddUserId: (self: Session, userId: number) -> (),
 	Reconcile: (self: Session) -> (),
@@ -43,6 +50,7 @@ local DataService = {}
 
 local sessions: { [Player]: Session } = {}
 local waiting: { [Player]: { thread } } = {}
+local traveling: { [Player]: boolean } = {}
 local store: Store
 
 -- Server không có Text.get theo ngôn ngữ người chơi: tra thẳng bảng chuỗi theo LocaleId.
@@ -135,7 +143,10 @@ local function load(player: Player)
 			return
 		end
 		sessions[player] = nil
-		if player.Parent == Players then
+		if traveling[player] then
+			-- Đang chuyển place: server đích mở hồ sơ trước khi người chơi rời server này. Bình thường.
+			Log.info(`{player.Name}: server đích đã mở hồ sơ`)
+		elseif player.Parent == Players then
 			Log.warn(`{player.Name}: hồ sơ được mở ở server khác, đuổi khỏi server này`)
 			kick(player, "data.session_taken")
 		end
@@ -150,14 +161,83 @@ local function load(player: Player)
 
 	sessions[player] = session
 	local data = session.Data
-	if Profile.resolveQuitInRaid(data) then
-		Log.info(`{player.Name}: lần trước thoát giữa trận: tính là chết`)
+	local quit, lost = Profile.resolveQuitInRaid(data, Items.byId)
+	if quit then
+		Log.info(`{player.Name}: lần trước thoát giữa trận: tính là chết, mất {lost} ô đồ`)
 	end
 	local where = if mock then "kho giả" else store.Name
+	local body = Profile.unpackInventory(data.body, Items.byId)
+	-- Đếm theo ô đồ (một chồng là một ô) như dòng chết, kèm tổng số món.
+	local stacks, carried = 0, 0
+	Inventory.each(body, function(stack: Types.Stack)
+		stacks += 1
+		carried += stack.count
+	end)
 	Log.info(
-		`{player.Name}: hồ sơ đã tải ({where}, bản {data.version}), stats: rút {data.stats.extracted}, chết {data.stats.died}`
+		`{player.Name}: hồ sơ đã tải ({where}, bản {data.version}), {stacks} ô đồ trên người ({carried} món), tiền {data.money}, stats: rút {data.stats.extracted}, chết {data.stats.died}`
 	)
 	wake(player)
+end
+
+-- Ghi đồ trên người vào hồ sơ (gọi sau mỗi giao dịch đụng tới túi đồ). Trả về false nếu hồ sơ
+-- không mở (đang tải, đã rời, bị server khác giành): khi đó không được coi như đã lưu.
+function DataService.saveBody(player: Player, inv: Types.Inventory): boolean
+	local data = DataService.get(player)
+	if data == nil then
+		return false
+	end
+	data.body = Profile.packInventory(inv)
+	return true
+end
+
+-- Cất các món đọc lại không được vào hồ sơ, không làm mất (Util/Profile.unpackInventory).
+function DataService.keepOrphans(player: Player, list: { Types.Stack })
+	local data = DataService.get(player)
+	if data == nil or #list == 0 then
+		return
+	end
+	for _, stack in list do
+		table.insert(data.orphans, stack)
+	end
+	Log.error(`{player.Name}: {#list} món trong hồ sơ không đọc lại được, đã cất vào orphans`)
+end
+
+-- Dùng quyền nhận gói khởi đầu (D-012): true nếu đang bật, và tắt nó.
+function DataService.takeStarterClaim(player: Player): boolean
+	local data = DataService.get(player)
+	return data ~= nil and Profile.takeStarterClaim(data)
+end
+
+-- Ví tiền của người chơi cho lớp giao dịch (hồ sơ có trường money).
+function DataService.wallet(player: Player): { money: number }?
+	return DataService.get(player)
+end
+
+-- Gọi ngay trước TeleportAsync. Lưu hồ sơ ngay; từ đây server không nhận thay đổi đồ nào của
+-- người chơi (TransactionService từ chối) và server đích được mở hồ sơ mà không đuổi người chơi.
+-- Trả về false nếu hồ sơ không mở: không được teleport.
+function DataService.beginTravel(player: Player): boolean
+	local session = sessions[player]
+	if session == nil or not session:IsActive() then
+		return false
+	end
+	traveling[player] = true
+	session:Save()
+	return true
+end
+
+-- Teleport lỗi: bỏ dấu đang chuyển. Nếu trong lúc đó server đích đã mở hồ sơ thì server này
+-- không còn hồ sơ: đuổi người chơi để họ vào lại, không chơi tiếp mà không có hồ sơ.
+function DataService.cancelTravel(player: Player)
+	traveling[player] = nil
+	if DataService.get(player) == nil and player.Parent == Players then
+		Log.warn(`{player.Name}: teleport lỗi sau khi hồ sơ đã sang server khác, đuổi ra`)
+		kick(player, "data.session_taken")
+	end
+end
+
+function DataService.isTraveling(player: Player): boolean
+	return traveling[player] == true
 end
 
 -- Vào trận: bật cờ để nếu thoát giữa chừng thì lần sau tính là chết.
@@ -191,6 +271,7 @@ function DataService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local session = sessions[player]
 		sessions[player] = nil
+		traveling[player] = nil
 		if session then
 			session:EndSession()
 		end

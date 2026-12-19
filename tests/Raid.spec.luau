@@ -57,6 +57,21 @@ return function(t)
 		t.eq(#Inventory.validate(inv, Items.byId, 6), 0)
 	end)
 
+	t.test("chết rồi nhận lại bộ đồ mẫu: không có dao thứ hai, đủ súng và balo", function()
+		local noMag = function(): number?
+			return nil
+		end
+		local inv = Inventory.fromKit(Kit, Items.byId, 6, noMag)
+		local knife = inv.equipment.melee and inv.equipment.melee.uid
+		Raid.loseOnDeath(inv)
+		local added = Inventory.addKit(inv, Kit, Items.byId, 6, noMag)
+		t.eq(added.wpn_knife, nil, "ô cận chiến đã có dao thì không phát thêm")
+		t.eq(inv.equipment.melee and inv.equipment.melee.uid, knife)
+		t.eq(Inventory.totals(inv).wpn_knife, 1)
+		t.ok(inv.equipment.gun1 ~= nil and inv.equipment.backpack ~= nil)
+		t.eq(#Inventory.validate(inv, Items.byId, 6), 0)
+	end)
+
 	t.test("tổng kết: chết thì giá trị 0, rút thì giữ", function()
 		local alive = Raid.summary("extracted", 3, 872.6, 1240)
 		t.eq(alive.value, 1240)
