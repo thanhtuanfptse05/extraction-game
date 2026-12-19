@@ -26,6 +26,11 @@ local Strings: { [string]: Entry } = {
 		vi = "{seconds} s",
 		context = "Số giây còn lại trên thanh tiến trình",
 	},
+	["base.enter_raid"] = {
+		en = "Enter raid",
+		vi = "Vào trận",
+		context = "Key prompt on the raid gate in the base (Roblox ProximityPrompt action text, short)",
+	},
 	["common.cancel"] = {
 		en = "Cancel",
 		vi = "Hủy",
@@ -450,6 +455,16 @@ local Strings: { [string]: Entry } = {
 		en = "{kind} · used in {seconds} s",
 		vi = "{kind} · dùng trong {seconds} giây",
 		context = "Item info line, e.g. 'Food · used in 2 s'",
+	},
+	["place.join_from_base"] = {
+		en = "Raids start from the base. Please join the game again to go to the base.",
+		vi = "Trận bắt đầu từ căn cứ. Hãy vào lại game để tới căn cứ.",
+		context = "Kick message when a player joins the raid place directly and cannot be sent to the base",
+	},
+	["raid.back_to_base"] = {
+		en = "Back to base",
+		vi = "Về căn cứ",
+		context = "Summary screen button when the game has a separate base place",
 	},
 	["raid.clock"] = {
 		en = "{minutes}:{seconds}",

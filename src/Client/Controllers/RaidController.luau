@@ -1,13 +1,15 @@
 --!strict
 -- Rút và hết trận phía máy người chơi (kế hoạch A7, D-010).
 --   * Đồng hồ rút giữa phía trên khi đứng trong vòng rút (server quyết định lúc rút xong).
---   * Hết trận (rút hoặc chết): màn tổng kết, nhả chuột, đóng balo; bấm nút gửi yêu cầu vào trận mới.
+--   * Hết trận (rút hoặc chết): màn tổng kết, nhả chuột, đóng balo; bấm nút gửi yêu cầu vào trận mới,
+--     hoặc về căn cứ khi game có hai place (GĐ0.5 đợt 2, Place.travel()).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local LootController = require(script.Parent.LootController)
@@ -43,9 +45,10 @@ function RaidController:Start()
 	local player = Players.LocalPlayer :: Player
 	local playerGui = player:WaitForChild("PlayerGui")
 	local hud = RaidHud.create(playerGui)
+	local travel = Place.travel()
 	local summary = SummaryScreen.create(playerGui, function()
-		Net.event("NewRaid"):FireServer()
-	end)
+		Net.event(if travel then "ReturnToBase" else "NewRaid"):FireServer()
+	end, if travel then "raid.back_to_base" else "raid.new_raid")
 
 	Net.event("ExtractState").OnClientEvent:Connect(function(endsAt: any)
 		extractEndsAt = if type(endsAt) == "number" then endsAt else nil

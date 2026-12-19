@@ -11,7 +11,13 @@ local RAID = Config.dev.raid
 
 -- Thư mục mà Loader nạp, và module ở đó bắt buộc chạy ở mọi place.
 local FOLDERS = { "src/Server/Services", "src/Client/Controllers" }
-local EVERY_PLACE = { "DataService", "ErrorReportService", "ErrorReportController", "VersionLabelController" }
+local EVERY_PLACE = {
+	"DataService",
+	"ErrorReportService",
+	"PlaceService",
+	"ErrorReportController",
+	"VersionLabelController",
+}
 
 type Module = { name: string, places: { string }?, requires: { string } }
 
@@ -191,6 +197,8 @@ return function(t)
 		end
 		t.ok(roleSet(all.RaidService.places).base == nil, "RaidService chỉ ở place trận")
 		t.ok(roleSet(all.BaseMapService.places).raid == nil, "BaseMapService chỉ ở place căn cứ")
+		t.ok(roleSet(all.RaidGateService.places).raid == nil, "RaidGateService chỉ ở place căn cứ")
+		t.ok(roleSet(all.RaidGateController.places).raid == nil, "RaidGateController chỉ ở place căn cứ")
 	end)
 
 	t.test("hai file project Rojo chỉ khác vai, tên, cổng", function()

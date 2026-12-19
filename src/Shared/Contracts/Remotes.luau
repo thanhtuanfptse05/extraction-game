@@ -64,6 +64,9 @@ local Remotes: { [string]: RemoteSpec } = {
 
 	-- Rút, chết, tổng kết (A7)
 	NewRaid = { direction = "toServer", args = {}, rate = 1 },
+	-- Nút sau trận khi game có hai place (GĐ0.5 đợt 2): về căn cứ. Server chỉ nhận khi trận của người đó
+	-- đã hết (rút hoặc chết) và chưa đang chuyển place.
+	ReturnToBase = { direction = "toServer", args = {}, rate = 1 },
 	-- Đang đứng trong vòng rút: thời điểm rút xong theo giờ server (workspace:GetServerTimeNow); nil = ra khỏi vòng.
 	ExtractState = { direction = "toClient", args = { "endsAt: number?", "duration: number" } },
 	RaidEnded = { direction = "toClient", args = { "summary: RaidSummary" } },

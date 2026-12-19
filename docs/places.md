@@ -29,7 +29,7 @@ Loader (`Util/Loader`) chỉ chạy module hợp vai. Module khai báo trong b�
 local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 ```
 
-- Không có `Places`: chạy ở mọi place (DataService, ErrorReportService, ErrorReportController, VersionLabelController).
+- Không có `Places`: chạy ở mọi place (DataService, ErrorReportService, PlaceService, ErrorReportController, VersionLabelController).
 - `{ "raid" }`: chỉ place trận. `{ "base" }`: chỉ place căn cứ. `{ "base", "raid" }`: cả hai (giống không khai báo, viết ra khi muốn nói rõ).
 - Khai báo sai (sai tên vai, bảng rỗng) thì module không chạy, Output báo đỏ.
 - **Luật phụ thuộc** (test Lune kiểm): module chạy ở place nào thì mọi module nó `require(script.Parent.X)` cũng phải chạy ở place đó. Module căn cứ không được gọi vào module chỉ có ở trận.
@@ -37,7 +37,7 @@ local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (do
 Vai hiện tại (GĐ0, tạm; GĐ2 xếp lại theo thiết kế căn cứ):
 
 - Place trận: mọi Service và Controller của chặng A.
-- Place căn cứ: `BaseMapService` dựng khối xám tạm (sàn 120 x 120 stud, một điểm sinh). Camera và điều khiển nhân vật là mặc định của Roblox. Place đã có folder `Workspace.BaseMap` thì không dựng.
+- Place căn cứ: `BaseMapService` dựng khối xám tạm (sàn 120 x 120 stud, một điểm sinh, một cổng vào trận cách điểm sinh 30 stud); `RaidGateService`, `RaidGateController` cho cổng. Camera và điều khiển nhân vật là mặc định của Roblox. Place đã có folder `Workspace.BaseMap` thì không dựng (cổng thật chỉ cần một ProximityPrompt mang tag `RaidGate`).
 
 ## Chạy hai place trong Studio
 
@@ -48,19 +48,35 @@ Vai hiện tại (GĐ0, tạm; GĐ2 xếp lại theo thiết kế căn cứ):
 
 Sửa cây Rojo (thêm thư mục, đổi Lighting...) thì sửa cả hai file project: test `hai file project Rojo chỉ khác vai, tên, cổng` đỏ nếu chỉ sửa một file. CI build cả hai place và chạy `lune run scripts/check-places` để kiểm vai và code trong file đã build.
 
-## Chuyển người chơi giữa hai place (đợt 2, chưa làm)
+## Chuyển người chơi giữa hai place (đợt 2)
 
-Tóm tắt cách làm, chi tiết trong phiếu:
+Đường đi: vào game → căn cứ → bấm cổng → trận (server riêng, một mình) → rút hoặc chết → màn tổng kết → nút "Về căn cứ" → căn cứ.
 
-- `TeleportService:TeleportAsync` trong `pcall`, thử lại khi lỗi, nghe `TeleportInitFailed`.
-- Mỗi trận một server riêng: `TeleportOptions.ReservedServerId` = GUID do server tạo (`HttpService:GenerateGUID(false)`). `ShouldReserveServer`, `ReserveServerAsync`, mã truy cập là cách cũ.
-- Không gửi đồ hay tiền qua TeleportData: dữ liệu này hiện ra ở máy người chơi, không mã hóa. Server mới đọc hồ sơ (ProfileStore, khóa phiên); server cũ nhả phiên khi người chơi rời.
-- Place trận chỉ nhận người chơi trong server riêng: `game.PrivateServerId ~= ""` và `game.PrivateServerOwnerId == 0`.
-- `TeleportAsync` thử được trong chế độ Test của Studio (place đích mở thành một server thử mới), nhưng cần game đã publish đủ hai place.
+| Phần | Ở đâu |
+|---|---|
+| Teleport, thử lại, khóa phiên | `Server/Services/PlaceService.luau` (mọi place) |
+| Logic thuần: place đích, khi nào chuyển được, server riêng, khi nào thử lại | `Shared/Util/Travel.luau`, test `tests/Travel.spec.luau` |
+| Có chuyển được không | `Util/Place.travel()`; server ghi thuộc tính `PlaceTravel` lên ReplicatedStorage (trước `PlaceRole`) cho client |
+| Cổng vào trận (khối xám tạm, ProximityPrompt tag `RaidGate`) | dựng: `BaseMapService`; bấm: `RaidGateService`; chữ: `RaidGateController` |
+| Nút sau trận, người vào thẳng place trận | `RaidService` (Remote `ReturnToBase`), `RaidController`, `UI/SummaryScreen` |
+| Thông số TẠM (số lần thử, giây chờ, vị trí cổng) | `Config/Places.luau` |
+
+Cách làm:
+
+- **Khi nào chuyển:** chỉ khi place đang chạy có trong `Config/Places` và game đó đủ hai PlaceId. Studio không chuyển (trừ khi bật `travelInStudio`), nên Studio vẫn chơi chặng A trong một place, nút sau trận vẫn là "Vào trận mới".
+- **Khóa phiên:** `PlaceService.send` gọi `DataService.beginTravel` ngay trước teleport (lưu hồ sơ, từ đây không đổi đồ được, server đích mở hồ sơ mà không đuổi người chơi). Hết lần thử mà không chuyển được thì `DataService.cancelTravel`: người chơi ở lại, chơi tiếp. Trước khi về căn cứ, RaidService ghi túi đồ vào hồ sơ rồi mới chuyển. Căn cứ GĐ0 chưa có túi đồ trong bộ nhớ (chỉ có trong hồ sơ), nên chiều vào trận không có gì phải ghi thêm.
+- **Teleport:** `TeleportService:TeleportAsync` trong `pcall`; lỗi (kể cả `TeleportInitFailed` báo sau) thì thử lại sau `teleportRetryDelay` giây, `Flooded` thì chờ `teleportFloodedDelay`; tối đa `1 + teleportRetries` lần. `Unauthorized`, `GameNotFound` thì thôi ngay. `IsTeleporting` thì chờ lần đang chạy.
+- **Mỗi trận một server riêng:** `TeleportOptions.ReservedServerId` = GUID do server tạo (`HttpService:GenerateGUID(false)`). `ShouldReserveServer`, `ReserveServerAsync`, mã truy cập là cách cũ. Về căn cứ: server chung bất kỳ của place căn cứ.
+- **Không gửi gì qua TeleportData:** dữ liệu này hiện ra ở máy người chơi, không mã hóa. Server đích đọc hồ sơ. Test Lune chặn `SetTeleportData`, `GetJoinData` trong `src/`.
+- **Place trận chỉ nhận người chơi trong server riêng:** `game.PrivateServerId ~= ""` và `game.PrivateServerOwnerId == 0`. Vào server công khai của place trận thì bị đưa về căn cứ, không vào trận; không đưa được thì bị ngắt với lời nhắn `place.join_from_base`.
+- **Không về được căn cứ:** server gửi lại màn tổng kết, nút bấm được lại. **Không vào được trận:** người chơi đứng lại ở căn cứ, bấm cổng lại được.
+- **Rời giữa trận, rớt mạng:** như cũ, cờ `inRaid` còn bật thì lần vào sau tính là chết (ở bất kỳ place nào, DataService).
+- Màn chờ khi chuyển: màn tải mặc định của Roblox.
+- `TeleportAsync` thử được trong chế độ Test của Studio (place đích mở thành một server thử mới), nhưng cần game đã publish đủ hai place, `travelInStudio = true` và tắt `StudioTestNoSave` (kho giả không sang được server khác).
 
 ## Cài đặt game Dev cần cho đợt 2
 
-- Game Settings > Security > Enable Studio Access to API Services: để Studio dùng được DataStore thật của game Dev.
+- Game Settings > Security > Enable Studio Access to API Services: để Studio dùng được DataStore thật của game Dev (Tuán đã bật 19/12/2026).
 - Access Control for Places / Direct Access của place trận: chặn vào thẳng place trận từ trang web. Code vẫn tự đưa người vào nhầm về căn cứ; cài đặt này là lớp chặn thứ hai.
 
 Nguồn: [Teleport between places](https://create.roblox.com/docs/projects/teleporting), [Teleport to private servers](https://create.roblox.com/docs/projects/teleport-private-servers).

@@ -2,9 +2,9 @@
 
 - **Mã task:** GĐ0.5
 - **Người làm:** Claude
-- **Nhánh:** `claude/gd0-hai-place` (đợt 1); đợt 2 một nhánh mới từ main
+- **Nhánh:** `claude/gd0-hai-place` (đợt 1, PR 30 đã merge); `claude/gd0-chuyen-place` (đợt 2)
 - **Brief:** không có (không có việc của Codex)
-- **Bản thiết kế đã duyệt:** không cần cho đợt 1 (không có UI, không có model; sàn căn cứ là khối xám tạm). Đợt 2 không thêm màn UI mới (xem mục Đợt 2).
+- **Bản thiết kế đã duyệt:** không cần cho đợt 1 (không có UI, không có model; sàn căn cứ là khối xám tạm). Đợt 2 không thêm màn UI mới: cổng là khối xám với nhắc bấm mặc định của Roblox, nút sau trận chỉ đổi chữ (xem mục Đợt 2).
 - **Kế hoạch:** [Kế hoạch triển khai cả game](https://claude.ai/artifact/B8rdkmC7S5w87NKb5Lgm5j), mục 5, GĐ0.5; chia việc: `trien-khai/GD0/GD0-chia-viec.md` trong thư mục dự án
 - **Trạng thái:** Đã duyệt theo cách duyệt của GĐ0 (Tuán duyệt một lần cho cả GĐ0 ngày 19/12/2026; không dừng ở từng phiếu, dừng ở cuối mỗi đợt, khi có P0, P1 hay phải làm khác kế hoạch)
 
@@ -69,33 +69,50 @@ Một game có hai place: **place căn cứ** (place bắt đầu của experien
 
 ## Đợt 2: chuyển căn cứ → trận → căn cứ trên game Dev
 
-Viết chi tiết thêm khi bắt đầu đợt 2 (sau khi Tuán chơi thử đợt 1 và hồ sơ bản 2 của GĐ0.4 vào main). Phạm vi:
+Nhánh `claude/gd0-chuyen-place`, từ main sau khi PR 30 (đợt 1) và hồ sơ bản 2 (GĐ0.4, PR 32) đã vào main. Chi tiết cách chạy: `docs/places.md`, mục "Chuyển người chơi giữa hai place".
 
 ### Sẽ làm
-1. **`PlaceService`** (mới, mọi place): chuyển người chơi bằng `TeleportService:TeleportAsync` trong `pcall`, thử lại khi lỗi (số lần, giây chờ là thông số TẠM trong `Config/Places`), nghe `TeleportInitFailed`.
-2. **Căn cứ → trận:** một khối xám tạm "cổng vào trận" trên sàn căn cứ, có ProximityPrompt của Roblox (chữ qua khóa chuỗi). Server kiểm hồ sơ đã tải, khoảng cách, không đang chuyển. Mỗi trận một server riêng: `TeleportOptions.ReservedServerId` = GUID do server tạo (cách Roblox khuyên từ 2025; `ShouldReserveServer` và `ReserveServerAsync` đã cũ).
-3. **Khóa phiên khi chuyển:** dùng hai móc luồng điều phối thêm vào DataService trong hồ sơ bản 2: `DataService.beginTravel(player)` gọi ngay trước teleport (server khác giành phiên thì không đuổi người chơi nữa), `DataService.cancelTravel(player)` khi teleport lỗi. Không gửi đồ qua TeleportData (dữ liệu này đi qua máy người chơi, không mã hóa); server trận đọc đồ trên người từ hồ sơ (`profile.body` của hồ sơ bản 2).
-4. **Place trận:** chỉ nhận người chơi trong server riêng (`game.PrivateServerId ~= ""` và `game.PrivateServerOwnerId == 0`); vào server công khai của place trận thì đưa về căn cứ. Trong Studio vẫn cho chơi thẳng như chặng A.
-5. **Trận → căn cứ:** sau màn tổng kết, nút đang có trên màn tổng kết đưa người chơi về căn cứ thay vì vào trận mới ngay trong place trận. Chỉ đổi việc nút làm và chữ trên nút (khóa chuỗi mới, en và vi); nếu Tuán thấy cần bản vẽ cho nút này thì dừng hỏi.
-6. **Rời giữa trận, rớt mạng:** giữ đúng luật đang có (cờ `inRaid` còn bật thì lần vào sau tính là chết). Luật đầy đủ của GĐ2.5 làm ở GĐ2.
+1. **`PlaceService`** (mới, mọi place): chuyển người chơi bằng `TeleportService:TeleportAsync` trong `pcall`; lỗi thì thử lại tối đa 3 lần, mỗi lần chờ 2 giây, Roblox báo `Flooded` thì chờ 15 giây, `Unauthorized`, `GameNotFound` thì thôi ngay (thông số TẠM trong `Config/Places`); nghe `TeleportInitFailed`. Logic thuần ở `Util/Travel` (test Lune).
+2. **Khi nào chuyển:** chỉ khi place đang chạy có trong `Config/Places` và game đó đủ hai place. Studio không chuyển (thông số `travelInStudio = false`), nên Studio vẫn chơi chặng A trong một place như trước. Server ghi thuộc tính `PlaceTravel` cho client.
+3. **Căn cứ → trận:** khối xám tạm "cổng vào trận" (8 x 10 x 2 stud, cách điểm sinh 30 stud) có ProximityPrompt của Roblox, phím F, bấm là vào (không giữ), chữ "Vào trận" qua khóa `base.enter_raid`. Server kiểm hồ sơ đã tải, khoảng cách (10 stud cộng 6 stud bù trễ mạng), không đang chuyển. Mỗi trận một server riêng: `TeleportOptions.ReservedServerId` = GUID do server tạo.
+4. **Khóa phiên khi chuyển:** `DataService.beginTravel` ngay trước teleport, `DataService.cancelTravel` khi hết lần thử. Trước khi về căn cứ, ghi túi đồ vào hồ sơ rồi mới khóa. Không gửi gì qua TeleportData (test Lune chặn).
+5. **Place trận:** chỉ nhận người chơi trong server riêng; vào server công khai thì đưa về căn cứ, không đưa được thì ngắt với lời nhắn `place.join_from_base`. Studio vẫn chơi thẳng.
+6. **Trận → căn cứ:** nút có sẵn trên màn tổng kết, khi game có hai place, đổi chữ thành "Về căn cứ" (`raid.back_to_base`) và gửi Remote mới `ReturnToBase` (luồng điều phối GĐ0 đồng ý thêm, không tăng version). Server chỉ nhận khi trận của người đó đã hết và chưa đang chuyển. Không về được thì màn tổng kết hiện lại để bấm lại. Studio: nút vẫn là "Vào trận mới".
+7. **Rời giữa trận, rớt mạng:** giữ đúng luật đang có (cờ `inRaid` còn bật thì lần vào sau tính là chết).
 
 ### Không làm trong đợt 2
 - Tổ đội, chọn map, mức độ (GĐ3). Mang đồ từ kho vào trận (GĐ2).
-- Màn chờ chuyển place riêng (dùng màn tải mặc định của Roblox).
+- Màn chờ chuyển place riêng (dùng màn tải mặc định của Roblox). Thông báo riêng khi teleport lỗi (cần bản vẽ UI).
+- Kiểu dáng nhắc bấm của cổng: dùng nhắc mặc định của Roblox, đúng ngoại lệ khối xám tạm.
+
+### File sẽ sửa (đợt 2)
+- `src/Server/Services/PlaceService.luau`, `RaidGateService.luau`, `src/Client/Controllers/RaidGateController.luau`, `src/Shared/Util/Travel.luau` (mới)
+- `src/Server/Services/BaseMapService.luau`, `RaidService.luau`, `src/Client/Controllers/RaidController.luau`, `src/Client/UI/SummaryScreen.luau`
+- `src/Shared/Util/Place.luau`, `src/Shared/Config/Places.luau`, `src/Shared/Contracts/Remotes.luau` (thêm `ReturnToBase`), `src/Shared/Localization/Strings.luau` (thêm 3 khóa)
+- `tests/Travel.spec.luau` (mới), `tests/PlaceRole.spec.luau`, `docs/places.md`, `docs/DEVLOG.md`, phiếu này
 
 ### Cách xem (Tuán, cuối đợt 2, trên game Dev)
-1. Publish cả hai place (Tuán bấm).
-2. Vào game Dev: tới căn cứ. Đi tới cổng, bấm phím tương tác: chuyển sang place trận, vào trận một mình.
-3. Rút: màn tổng kết, bấm nút: về căn cứ.
-4. Thoát game, vào lại: số trận đã rút tăng đúng một.
-5. Vào trận rồi thoát giữa trận, vào lại: tính là chết đúng một lần.
+1. `git fetch`, `git checkout claude/gd0-chuyen-place`.
+2. Đồng bộ và publish **cả hai place** (Tuán bấm): place bắt đầu của Extraction Dev với `rojo serve base.project.json` (cổng 34873), place "map" với `rojo serve` (cổng 34872). Mỗi place: đồng bộ xong thì File > Publish to Roblox.
+3. Vào game Extraction Dev từ ứng dụng Roblox (không phải Play trong Studio): tới căn cứ, có một khối xám phía trước. Đi tới, thấy nhắc "Vào trận" phím F; bấm F: màn tải, rồi vào trận một mình.
+4. Nhặt vài món rồi rút: màn tổng kết có nút "Về căn cứ"; bấm: về căn cứ. Vào trận lần nữa: túi đồ đúng như lúc rút.
+5. Chết trong trận, bấm "Về căn cứ", vào trận lại: chỉ còn dao, đồ trong ô an toàn và bộ đồ mẫu.
+6. Vào trận rồi thoát game giữa trận, vào lại: đứng ở căn cứ, Output tính là chết đúng một lần.
+7. Đổi ngôn ngữ Roblox sang English rồi một ngôn ngữ khác: chữ cổng và nút đúng ngôn ngữ, không tràn.
+8. Sau mỗi bước, mở F9 (Developer Console, tab Server), chép các dòng `[Game]` gửi Claude để dán vào PR.
+
+### Bằng chứng đính trong PR
+- Output `lune run tests/run`, `lune run scripts/check-places`, CI xanh.
+- Studio: chưa chạy được teleport thật trong Studio; bằng chứng chính là lần Tuán chơi thử trên game Dev ở bước 3 đến 7 (cũng là bài chơi thử cuối GĐ0). Claude dán log server (F9, tab Server) Tuán gửi vào PR.
+- Đã có (19/12/2026, Tuán chơi trên game Dev): ảnh và log ở `docs/demos/bang-chung/GD0.5-dot2/` và mô tả PR 39. Thoát giữa trận rồi vào lại: tới căn cứ, tính là chết đúng một lần; bấm cổng: trận chạy trong server riêng, hồ sơ sang được, nhận lại bộ đồ mẫu sau khi chết; không có dòng lỗi.
 
 ### Tiêu chí đạt (đợt 2)
 - [ ] Căn cứ → trận → căn cứ chạy được trên game Dev, mỗi lần chuyển không quá vài giây ngoài màn tải của Roblox
 - [ ] Không bị đuổi với lỗi "hồ sơ mở ở server khác" khi chuyển place
-- [ ] Teleport lỗi thì người chơi ở lại căn cứ, chơi tiếp được, dữ liệu không đổi
+- [ ] Teleport lỗi thì người chơi ở lại, chơi tiếp được, dữ liệu không đổi (test Lune cho phần thử lại; trên game Dev khó tạo lỗi thật)
 - [ ] Vào server công khai của place trận thì bị đưa về căn cứ
-- [ ] Thoát, vào lại thấy dữ liệu đúng (số rút, số chết, đồ trên người khi hồ sơ bản 2 có)
+- [ ] Thoát, vào lại thấy dữ liệu đúng (số rút, số chết, đồ trên người)
+- [ ] Studio: chặng A vẫn chơi trong một place, nút sau trận là "Vào trận mới"
 - [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ cổng và nút không tràn, không còn chữ viết cứng
 - [ ] CI xanh
 
@@ -103,6 +120,6 @@ Viết chi tiết thêm khi bắt đầu đợt 2 (sau khi Tuán chơi thử đ�
 Không có. Việc thuần kỹ thuật.
 
 ## Câu hỏi cho Tuán
-Không có câu nào chặn đợt 1. Trước đợt 2 cần hai việc trên game Dev, Claude sẽ gửi từng bước khi tới lúc:
-1. Bật Game Settings > Security > Enable Studio Access to API Services (để thử lưu thật).
-2. Cài quyền vào place (Access Control for Places, Direct Access) để người chơi không vào thẳng place trận từ trang web. Code vẫn tự đưa người vào nhầm về căn cứ, cài đặt này chỉ là lớp chặn thứ hai.
+Không có câu nào chặn. Việc trên game Dev:
+1. Bật Game Settings > Security > Enable Studio Access to API Services: Tuán đã bật ngày 19/12/2026.
+2. Không bắt buộc: trên Creator Hub, trong cài đặt của place "map", tắt cho vào thẳng place (Direct Access, [bài giới thiệu của Roblox](https://devforum.roblox.com/t/configure-direct-joins-by-place/2875267)) để người chơi không vào thẳng place trận từ trang web. Code đã tự đưa người vào nhầm về căn cứ; cài đặt này chỉ là lớp chặn thứ hai.
