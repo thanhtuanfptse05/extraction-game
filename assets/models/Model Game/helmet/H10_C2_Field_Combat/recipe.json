@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H10",
+    "code": "F21",
+    "tier": 2,
+    "title": "Field Combat",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "738550",
+      "83965c",
+      "49573d",
+      "9bb06e",
+      "f2bb57"
+    ],
+    "colors": {
+      "plate": "7c9156",
+      "bevel": "99af6c",
+      "trim": "384435",
+      "strap": "596240",
+      "accent": "f2bb57",
+      "cup": "5b6c46",
+      "mount": "8da263",
+      "metal": "73845e",
+      "rim": "25332b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "5c6a4b",
+      "foam": "313e31",
+      "lining": "4b553b",
+      "recess": "17201b",
+      "wire": "28302c",
+      "pad": "404b36",
+      "stitch": "d3dca7",
+      "hinge": "384435",
+      "clamp": "5c6a4b",
+      "bright": "aab9bc",
+      "felt": "313e31",
+      "core": "161f1a",
+      "patch": "4b553b"
+    },
+    "seed": 2710,
+    "camera": [
+      33,
+      4,
+      2.16
+    ]
+  },
+  "triangles": {
+    "Helmet": 4684
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "86cd2bc87d54eeb40847aa23b32befcbb16c3c0b3d140dd56355e6bf10d06312",
+    "helmet.blend": "cbe7065dfba3675f98408275e41490940b9ebac4cc1be8897ddb9799969006af",
+    "helmet.fbx": "b2c77781cd996589d3b34b73ac1660c8140f15e95cdf2412309bc452290d1c21",
+    "palette.png": "38c0563cbccfb29b3bc1cdbb80b5151e1f06bd127f8580dd1d3054eeb3385577",
+    "preview.png": "acb523ade7ae7f35104312c0563772f3f8476775b5552ded6ac2b0fe69c7b0a7",
+    "side.png": "8f67d5a6bf18be4d7b6e0bd6181d4015d15c3ade0c0fb66edb38731eb260e4ab"
+  }
+}
