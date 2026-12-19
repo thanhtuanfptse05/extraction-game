@@ -7,6 +7,7 @@ local Style = require("../src/Client/UI/Kit/Style")
 local Tokens = require("../src/Client/UI/Kit/Tokens")
 
 local SHEET = "docs/design/ui-kit/mau-C-nguon.html"
+local TIER_SOURCE = "docs/design/GD1/nguon/lib.js"
 
 local function upper(value: string): string
 	return string.upper(value)
@@ -228,5 +229,34 @@ return function(t)
 			distinct += 1
 		end
 		t.eq(distinct, 1, "mọi ô cùng một cỡ tên")
+	end)
+
+	t.test("bộ màu 7 bậc là bộ Tuán chọn trong nguồn bản vẽ GĐ1.6", function()
+		local drawing = fs.readFile(TIER_SOURCE)
+		local function colors(pattern: string, what: string): { string }
+			local line = string.match(drawing, pattern)
+			assert(line, `không thấy {what} trong {TIER_SOURCE}`)
+			local out = {}
+			for color in string.gmatch(line, '"(#%x%x%x%x%x%x)"') do
+				table.insert(out, upper(color))
+			end
+			return out
+		end
+		local rainbow = colors("const RAINBOW = %[[^\n]*", "RAINBOW")
+		local chosen = colors("TIERSETS%.T7 = {[^\n]*\n[^\n]*", "TIERSETS.T7")
+		t.eq(#chosen, 6, "bản vẽ có 6 màu đơn cho bậc 1..6")
+		t.eq(Tokens.tierCount, 7)
+		for i = 1, 6 do
+			t.eq(Style.tierColors(i)[1], chosen[i], `bậc {i}`)
+			t.eq(#Style.tierColors(i), 1, `bậc {i} một màu`)
+		end
+		local seven = Style.tierColors(7)
+		t.eq(#seven, #rainbow, "bậc 7 đủ mốc cầu vồng")
+		for i, color in rainbow do
+			t.eq(seven[i], color, `mốc cầu vồng {i}`)
+		end
+		t.ok(not pcall(Style.tierColors, 0), "bậc 0 bị từ chối")
+		t.ok(not pcall(Style.tierColors, 8), "bậc 8 bị từ chối")
+		t.ok(not pcall(Style.tierColors, 2.5), "bậc lẻ bị từ chối")
 	end)
 end
