@@ -1,7 +1,7 @@
 --!strict
 -- Túi đồ của người chơi trong trận (bản giao phần 5, D-009; kế hoạch A6). Server giữ bản gốc.
 --   * Mỗi lần nhân vật xuất hiện: nhận bộ đồ mẫu (D-010; A7 sẽ lo chết và rút).
---   * Mọi thay đổi đi qua Util/Inventory (logic thuần đã test chống mất, nhân đôi đồ).
+--   * Mọi thay đổi đi qua lớp giao dịch (TransactionService, GĐ0.3) và Util/Inventory.
 --   * Gửi bản sao cho client sau mỗi thay đổi.
 --   * Trang bị, tháo, gán ô dùng nhanh xử lý ở đây; lấy, bỏ, vứt đồ ở ContainerService.
 
@@ -18,6 +18,8 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+local TransactionService = require(script.Parent.TransactionService)
 
 local InventoryService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -84,17 +86,29 @@ function InventoryService.onChanged(callback: (Player) -> ())
 	table.insert(listeners, callback)
 end
 
--- Phát bộ đồ mẫu (mỗi lần vào trận).
+-- Phát bộ đồ mẫu (mỗi lần vào trận). Đồ sinh ra được ghi vào nhật ký giao dịch.
 function InventoryService.giveKit(player: Player)
-	local inv = Inventory.fromKit(Kit, Items.byId, Config.baseCells, fullMag)
-	-- Ô dùng nhanh: gán sẵn các món dùng được theo thứ tự trong bộ đồ.
-	local slot = 1
-	for _, entry in Kit.items do
-		local def = Items.byId[entry.item]
-		if def and def.use and slot <= Config.quickSlots then
-			inv.quick[slot] = entry.item
-			slot += 1
+	local inv = Inventory.new()
+	local ok = TransactionService.run(player, "kit", { TransactionService.body(player, inv) }, function(tx)
+		local kit = Inventory.fromKit(Kit, Items.byId, Config.baseCells, fullMag)
+		inv.equipment = kit.equipment
+		inv.cells = kit.cells
+		for id, count in Inventory.totals(kit) do
+			tx:create(id, count, "bộ đồ mẫu")
 		end
+		-- Ô dùng nhanh: gán sẵn các món dùng được theo thứ tự trong bộ đồ.
+		local slot = 1
+		for _, entry in Kit.items do
+			local def = Items.byId[entry.item]
+			if def and def.use and slot <= Config.quickSlots then
+				inv.quick[slot] = entry.item
+				slot += 1
+			end
+		end
+		return true
+	end)
+	if not ok then
+		return
 	end
 	inventories[player] = inv
 	startTotals[player] = Inventory.totals(inv)
@@ -137,7 +151,10 @@ function InventoryService:Start()
 		if inv == nil or not Net.isInt(cell, 1, 64) then
 			return
 		end
-		if Inventory.equipFromCell(inv, Items.byId, Config.baseCells, cell) then
+		local done = TransactionService.run(player, "equip", { TransactionService.body(player, inv) }, function()
+			return Inventory.equipFromCell(inv, Items.byId, Config.baseCells, cell)
+		end)
+		if done then
 			InventoryService.changed(player)
 		end
 	end)
@@ -147,7 +164,10 @@ function InventoryService:Start()
 		if inv == nil or type(slot) ~= "string" or table.find(Inventory.EQUIP_SLOTS, slot) == nil then
 			return
 		end
-		if Inventory.unequip(inv, Items.byId, Config.baseCells, slot) then
+		local done = TransactionService.run(player, "unequip", { TransactionService.body(player, inv) }, function()
+			return Inventory.unequip(inv, Items.byId, Config.baseCells, slot)
+		end)
+		if done then
 			InventoryService.changed(player)
 		end
 	end)

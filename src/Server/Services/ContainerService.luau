@@ -8,6 +8,7 @@
 --   * Đang xem đồ trong vật chứa thì đứng yên: server ghi thuộc tính "Looting" lên nhân vật.
 --   * Đồ vứt ra đất là một khối nhỏ tag "GroundItem"; bấm F là nhặt ngay.
 --   * Mọi lệnh đều được server kiểm: đúng kiểu, đang mở đúng vật chứa, còn đứng gần, còn sống.
+--   * Mọi lần chuyển đồ, bốc đồ, vứt đồ là một giao dịch (TransactionService, GĐ0.3).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -26,6 +27,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
+local TransactionService = require(script.Parent.TransactionService)
 
 local CONTAINER_TAG = "Container"
 local GROUND_TAG = "GroundItem"
@@ -33,6 +35,8 @@ local GROUND_TAG = "GroundItem"
 local ContainerService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local contents: { [Instance]: { Types.Stack } } = {}
+local names: { [Instance]: string } = {}
+local nameCounter = 0
 local viewing: { [Player]: Instance } = {}
 local random = Random.new()
 
@@ -63,8 +67,23 @@ local function within(player: Player, target: Instance, range: number): boolean
 	return (Vector3.new(position.X, root.Position.Y, position.Z) - root.Position).Magnitude <= range
 end
 
--- Đồ trong vật chứa; bốc theo bảng tỉ lệ ở lần đầu.
-local function contentsOf(target: Instance): { Types.Stack }
+-- Tên vật chứa trong nhật ký giao dịch.
+local function nameOf(target: Instance): string
+	local name = names[target]
+	if name == nil then
+		nameCounter += 1
+		name = `{target.Name}:{nameCounter}`
+		names[target] = name
+	end
+	return name
+end
+
+local function placeOf(target: Instance, list: { Types.Stack }): TransactionService.Place
+	return TransactionService.stacks(nameOf(target), list)
+end
+
+-- Đồ trong vật chứa; bốc theo bảng tỉ lệ ở lần đầu người chơi mở (đồ sinh ra ghi vào nhật ký).
+local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	local list = contents[target]
 	if list then
 		return list
@@ -73,25 +92,31 @@ local function contentsOf(target: Instance): { Types.Stack }
 	local loot = if type(lootId) == "string" then LootTables.byId[lootId] else nil
 	local rolled: { Types.Stack } = {}
 	if loot then
-		rolled = LootRoll.split(
-			LootRoll.roll(loot, function(a: number, b: number): number
-				return random:NextInteger(a, b)
-			end),
-			Items.byId
-		)
-		-- Súng trên xác: băng rỗng (đạn rời nằm cạnh).
-		for _, stack in rolled do
-			local def = Items.byId[stack.id]
-			if def and def.kind == "gun" then
-				stack.mag = 0
+		TransactionService.run(player, `loot:{lootId}`, { placeOf(target, rolled) }, function(tx)
+			local stacks = LootRoll.split(
+				LootRoll.roll(loot, function(a: number, b: number): number
+					return random:NextInteger(a, b)
+				end),
+				Items.byId
+			)
+			for _, stack in stacks do
+				-- Súng trên xác: băng rỗng (đạn rời nằm cạnh).
+				local def = Items.byId[stack.id]
+				if def and def.kind == "gun" then
+					stack.mag = 0
+				end
+				table.insert(rolled, stack)
+				tx:create(stack.id, stack.count, `bốc theo bảng {lootId}`)
 			end
-		end
+			return true
+		end)
 	else
 		Log.warn(`Vật chứa {target:GetFullName()} không có bảng tỉ lệ hợp lệ`)
 	end
 	contents[target] = rolled
 	target.Destroying:Connect(function()
 		contents[target] = nil
+		names[target] = nil
 	end)
 	return rolled
 end
@@ -102,7 +127,7 @@ local function sendView(player: Player)
 		Net.event("ContainerView"):FireClient(player, nil)
 		return
 	end
-	local list = contentsOf(target)
+	local list = contentsOf(target, player)
 	local copy: { Types.Stack } = {}
 	for _, stack in list do
 		table.insert(copy, Inventory.copyStack(stack))
@@ -148,8 +173,9 @@ end
 -- Đóng vật chứa người chơi đang xem (A7 gọi khi rút hoặc chết).
 ContainerService.close = close
 
--- Vứt đồ ra đất trước mặt người chơi.
-local function spawnGround(player: Player, stack: Types.Stack)
+-- Vứt đồ ra đất trước mặt người chơi. `list` là bảng đồ đã chuyển ra bằng giao dịch.
+local function spawnGround(player: Player, list: { Types.Stack }, name: string)
+	local stack = list[1]
 	local root = rootOf(player)
 	local character = player.Character
 	local position = if root
@@ -166,11 +192,13 @@ local function spawnGround(player: Player, stack: Types.Stack)
 	part.CFrame = CFrame.new(position.X, 0.3, position.Z)
 	part:SetAttribute("ItemId", stack.id)
 	part:SetAttribute("Count", stack.count)
-	contents[part] = { stack }
+	contents[part] = list
+	names[part] = name
 	CollectionService:AddTag(part, GROUND_TAG)
 	CollectionService:AddTag(part, "VisionTarget")
 	part.Destroying:Connect(function()
 		contents[part] = nil
+		names[part] = nil
 	end)
 	local folder = workspace:FindFirstChild("GroundItems")
 	if folder == nil then
@@ -192,8 +220,11 @@ local function onInteract(player: Player, target: any)
 	end
 	local instance = target :: Instance
 	if CollectionService:HasTag(instance, GROUND_TAG) then
-		local list = contentsOf(instance)
-		Inventory.takeAll(list, inv, Items.byId, Config.baseCells)
+		local list = contentsOf(instance, player)
+		local places = { TransactionService.body(player, inv), placeOf(instance, list) }
+		TransactionService.run(player, "pick_up", places, function()
+			return Inventory.takeAll(list, inv, Items.byId, Config.baseCells) > 0
+		end)
 		InventoryService.changed(player)
 		if #list == 0 then
 			instance:Destroy()
@@ -247,7 +278,7 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 		close(player)
 		return nil, nil
 	end
-	return target, contentsOf(target)
+	return target, contentsOf(target, player)
 end
 
 -- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị hoặc ô an toàn.
@@ -279,7 +310,11 @@ function ContainerService:Start()
 		if target == nil or list == nil or inv == nil or not Net.isInt(index, 1, #list) then
 			return
 		end
-		if Inventory.takeFrom(list, index, inv, Items.byId, Config.baseCells) > 0 then
+		local places = { TransactionService.body(player, inv), placeOf(target, list) }
+		local done = TransactionService.run(player, "take", places, function()
+			return Inventory.takeFrom(list, index, inv, Items.byId, Config.baseCells) > 0
+		end)
+		if done then
 			InventoryService.changed(player)
 		end
 		refresh(target)
@@ -291,7 +326,11 @@ function ContainerService:Start()
 		if target == nil or list == nil or inv == nil then
 			return
 		end
-		if Inventory.takeAll(list, inv, Items.byId, Config.baseCells) > 0 then
+		local places = { TransactionService.body(player, inv), placeOf(target, list) }
+		local done = TransactionService.run(player, "take_all", places, function()
+			return Inventory.takeAll(list, inv, Items.byId, Config.baseCells) > 0
+		end)
+		if done then
 			InventoryService.changed(player)
 		end
 		refresh(target)
@@ -306,7 +345,11 @@ function ContainerService:Start()
 		if not validFrom(from, key) then
 			return
 		end
-		if Inventory.putInto(list, inv, Items.byId, Config.baseCells, from, key) then
+		local places = { TransactionService.body(player, inv), placeOf(target, list) }
+		local done = TransactionService.run(player, "put", places, function()
+			return Inventory.putInto(list, inv, Items.byId, Config.baseCells, from, key)
+		end)
+		if done then
 			InventoryService.changed(player)
 			refresh(target)
 		end
@@ -320,9 +363,15 @@ function ContainerService:Start()
 		if not validFrom(from, key) then
 			return
 		end
-		local stack = Inventory.removeAt(inv, Items.byId, Config.baseCells, from, key)
-		if stack then
-			spawnGround(player, stack)
+		local dropped: { Types.Stack } = {}
+		nameCounter += 1
+		local name = `Dropped:{nameCounter}`
+		local places = { TransactionService.body(player, inv), TransactionService.stacks(name, dropped) }
+		local done = TransactionService.run(player, "drop", places, function()
+			return Inventory.putInto(dropped, inv, Items.byId, Config.baseCells, from, key)
+		end)
+		if done and dropped[1] then
+			spawnGround(player, dropped, name)
 			InventoryService.changed(player)
 		end
 	end)

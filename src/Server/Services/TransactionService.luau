@@ -1,0 +1,104 @@
+--!strict
+-- Lớp giao dịch đồ và tiền ở server (GĐ0.3). Mọi Service đổi đồ hay tiền của người chơi đều gọi
+-- `TransactionService.run`, không sửa túi đồ trực tiếp. Logic kiểm ở Util/Transaction (test bằng Lune).
+--   * Xong: ghi nhật ký (giữ các giao dịch gần nhất của mỗi người chơi trong bộ nhớ server),
+--     báo các Service đăng ký `onCommit` (hồ sơ người chơi lưu lại đồ ở GĐ0.4).
+--   * "aborted": apply tự từ chối (hết chỗ, sai trạng thái...), bình thường, không ghi lỗi.
+--   * "error", "invalid": lỗi code. Đồ đã được trả về như cũ; ghi dòng đỏ để bắt bug P0.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Transaction = require(ReplicatedStorage.Shared.Util.Transaction)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+export type Place = Transaction.Place
+export type Tx = Transaction.Tx
+export type Entry = Transaction.Entry
+
+local TransactionService = {}
+
+local history: { [Player]: { Entry } } = {}
+local listeners: { (Player, Entry) -> () } = {}
+
+local function validatePlace(place: Place): { string }
+	if place.kind == "inventory" then
+		return Inventory.validate(place.ref, Items.byId, Config.baseCells, Config.safeCells)
+	end
+	return {}
+end
+
+-- Chỗ chứa là túi đồ trên người.
+function TransactionService.body(player: Player, inv: Types.Inventory): Place
+	return { name = `body:{player.UserId}`, kind = "inventory", ref = inv }
+end
+
+-- Chỗ chứa là một bảng các món (vật chứa, rương, đồ vứt ra).
+function TransactionService.stacks(name: string, list: { [any]: any }): Place
+	return { name = name, kind = "stacks", ref = list }
+end
+
+-- Chạy một giao dịch cho người chơi. Trả về true nếu xong.
+function TransactionService.run(
+	player: Player,
+	reason: string,
+	places: { Place },
+	apply: (tx: Tx) -> (boolean, string?),
+	wallet: Transaction.Wallet?
+): boolean
+	local outcome, why, entry = Transaction.run({
+		reason = reason,
+		actor = `{player.Name}#{player.UserId}`,
+		places = places,
+		wallet = wallet,
+		apply = apply,
+		validate = validatePlace,
+		now = os.time(),
+	})
+	if outcome == "ok" and entry then
+		local list = history[player]
+		if list == nil then
+			list = {}
+			history[player] = list
+		end
+		table.insert(list, entry)
+		while #list > Config.historySize do
+			table.remove(list, 1)
+		end
+		if RunService:IsStudio() then
+			Log.info(Transaction.describe(entry))
+		end
+		for _, callback in listeners do
+			task.spawn(callback, player, entry)
+		end
+		return true
+	elseif outcome == "aborted" then
+		return false
+	end
+	Log.error(
+		`giao dịch [{reason}] của {player.Name} bị hủy ({outcome}), đồ đã trả về như cũ: {why}`
+	)
+	return false
+end
+
+-- Các giao dịch gần nhất của người chơi trên server này (cũ trước, mới sau).
+function TransactionService.history(player: Player): { Entry }
+	return history[player] or {}
+end
+
+function TransactionService.onCommit(callback: (Player, Entry) -> ())
+	table.insert(listeners, callback)
+end
+
+function TransactionService:Start()
+	Players.PlayerRemoving:Connect(function(player: Player)
+		history[player] = nil
+	end)
+end
+
+return TransactionService
