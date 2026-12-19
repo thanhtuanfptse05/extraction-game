@@ -39,7 +39,7 @@ local function hex(value: string): Color3
 end
 
 local function tier(index: number): Color3
-	return hex(Tokens.tierExample[index])
+	return hex(Style.tierColors(index)[1])
 end
 
 local function block(parent: Instance, name: string, color: string, corner: number?): Frame
@@ -660,7 +660,7 @@ local function buildCells(board: Frame, x: number): number
 		cell.setLocked(spec.locked == true)
 		caption(column, spec.name, 2)
 	end
-	caption(frame, "Tier strips use the sheet's 5 example colours; the 7 tier colours are not decided.", 2) -- i18n-ignore: nhãn xem thử
+	caption(frame, "Tier strips use the 7 tier colours chosen on 19/12 (tier 7 is a rainbow gradient).", 2) -- i18n-ignore: nhãn xem thử
 	caption(frame, "Tap or click a cell: the red frame moves to it.", 3) -- i18n-ignore: nhãn xem thử
 	local live = clear(frame, "Live")
 	live.LayoutOrder = 4

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 2: Lục đồ</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+const LBL = { vi: { body: "Xác lính", crate: "Thùng gỗ", drop: "Rương đồ rơi", open: "Lục", opening: "Đang mở", wheel: "Lăn chuột để chọn" },
+              en: { body: "Soldier's body", crate: "Wooden crate", drop: "Drop chest", open: "Search", opening: "Opening", wheel: "Scroll to choose" } };
+const T2 = (k) => LBL[LANG === "de" ? "en" : LANG][k];
+
+function tabs(active, list) {
+  const ic = { body: "l-body", crate: "l-crate", drop: "g-dropbox" };
+  return `<div class="tabs">${list.map((k) => `<span class="tab ${k === active ? "on" : ""}"><svg style="width:24px;height:24px"><use href="#${ic[k]}"/></svg>${k === active ? T2(k) : ""}</span>`).join("")}</div>`;
+}
+function bodyEq() {
+  return { head: { ic: "helmet3", t: 3, badge: true, du: "18/30" }, armor: { ic: "armor5", t: 5, badge: true, du: "41/80", sel: true },
+           pack: { ic: "pack20", t: 2 }, gun1: { ic: "rifle2", wide: true, du: "12/30", isz: 120 } };
+}
+function bodyPanel(o = {}) {
+  const items = o.items || [{ ic: "ammo_rifle", t: 4, badge: true, n: 38 }, { ic: "ammo_rifle", t: 3, badge: true, n: 60 }, { ic: "med_Gauze", t: 2 }, { ic: "can", t: 1 }, { ic: "med_Painkillers", t: 1 }, { ic: "ammo_pistol", t: 3, badge: true, n: 20 }];
+  return `<div class="panel" style="width:368px;${o.style || ""}">
+    ${o.tabs ? tabs("body", ["body", "crate", "drop"]) : ""}
+    <div class="ph">${T2("body")} <span>${L("items", { n: 10 })}</span></div>
+    ${equipRows(bodyEq())}
+    <div class="ph" style="margin-top:12px">${L("backpack")}</div>
+    ${grid(items, 10)}
+    <div class="acts" style="margin-top:14px">${btn(L("takeAll"), "sec")}</div>
+  </div>`;
+}
+function armor5Info(w) {
+  return infoPanel({ w, ic: "armor5", t: 5, name: NM("armor", 5), sub: LANG === "vi" ? "Giáp thân · trên xác lính" : "Body armor · on the body",
+    rows: [[L("tier"), tierBadge(5)], [L("dur"), `<span style="display:flex;align-items:center;gap:8px">${bar(51, "#ffd23c", { thin: true, style: "width:70px;flex:none" })}41 / 80</span>`], [L("wt"), "10,5 kg"], [L("value"), "2.100"]],
+    acts: btn(L("take"), "ok", { key: "F" }) + btn(L("equipBtn"), "sec") });
+}
+
+// ================= 2a: màn lục xác lính trên PC =================
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD1.6-2a-luc-do-pc">
+ <h1>GĐ1.6 · Bản 2 · Lục đồ (PC, tiếng Việt)</h1>
+ <p class="lead">Cùng màn với bản 1, chỉ khác bảng phải là thứ đang lục. Ở đây là xác lính: thấy cả trang bị lẫn balo của nó (D-009). Bấm một món để xem ở bảng giữa; nhấp đúp để chuyển nhanh; kéo để đặt đúng ô. Số chỉ là ví dụ.</p>
+ <div class="screen">${sceneBg(true)}
+  <div style="position:absolute;left:264px;top:58px;display:flex;gap:12px;align-items:stretch">
+   ${playerPanel({ eq: Object.assign(sampleEq(), { armor: { ic: "armor4", t: 4, badge: true, du: "55/60" } }), items: sampleItems(), used: 14, total: 20, safe: sampleSafe(), wl: "medium", kg: "31,4", wp: 70 })}
+   ${armor5Info(300)}
+   ${bodyPanel({ tabs: true })}
+  </div>
+  <div style="position:absolute;right:24px;top:16px">${btn(L("close"), "neu", { key: "Tab" })}</div>
+  ${quickBar()}
+  ${ann(1, 1336, 70)}${ann(2, 1336, 170)}${ann(3, 1124, 150)}${ann(4, 1090, 474)}${ann(5, 856, 423)}${ann(6, 238, 70)}
+ </div>
+ ${legend([
+   `<b>Hàng thẻ vật lục gần đó</b><span class="prop">đề xuất</span>: khi quanh mình có nhiều thứ lục được, bấm thẻ để đổi sang thứ khác mà không phải đóng màn. Đổi sang vật chứa chưa mở thì vẫn chờ mở như thường. Chỉ có một thứ thì không có hàng thẻ.`,
+   "<b>Trang bị của xác</b>: cùng hàng ô với của mình (đội đầu, giáp thân, balo, cận chiến, hai súng); ô nó không có thì để trống.",
+   "<b>Độ bền giáp trên xác</b> hiện như giáp của mình, nhìn là biết có đáng lấy không.",
+   "<b>Lấy hết</b>: lấy mọi món còn vừa ô, từ trên xuống; món không vừa thì nằm lại và hiện báo \"Balo hết ô\". Quá tải vẫn lấy được (D-005 cho phép quá tải).",
+   "<b>Lấy</b> (phím F) đưa món vào balo. <b>Mặc</b> mặc thẳng lên người; món đang mặc đổi chỗ sang ô của món vừa lấy.",
+   "<b>Túi của mình</b> giữ nguyên như bản 1; kéo thả và chuyển nhanh hai chiều.",
+ ])}
+</section>`);
+
+// ================= 2b: chọn giữa nhiều vật lục, chờ mở, các loại vật chứa =================
+function worldScene(sel, w = 780, h = 420) {
+  const glow = (on) => on ? `stroke="#fff6a8" stroke-width="5"` : `stroke="#fffbe0" stroke-opacity=".7" stroke-width="2.5"`;
+  return `<svg viewBox="0 0 780 420" width="${w}" height="${h}" style="position:absolute;inset:0">
+    <rect width="780" height="420" fill="#2f4230"/><rect width="780" height="120" fill="#4c6656"/><rect y="120" width="780" height="30" fill="#2a3a28"/>
+    <g fill="#1f301c"><path d="M40 140l26-90 26 90z"/><path d="M640 150l30-110 30 110z"/><path d="M520 130l20-70 20 70z"/></g>
+    <ellipse cx="390" cy="330" rx="330" ry="60" fill="#3a5236"/>
+    <g ${glow(sel === "crate")}><rect x="170" y="230" width="96" height="62" fill="#8c6a40"/><path d="M170 251h96M170 272h96M198 230v62M238 230v62" stroke="#6b4f2e" stroke-width="3" stroke-opacity="1"/></g>
+    <g ${glow(sel === "body")}><ellipse cx="400" cy="300" rx="78" ry="20" fill="#39424a"/><circle cx="318" cy="296" r="18" fill="#c79a74"/><rect x="350" y="282" width="40" height="20" rx="8" fill="#4f5d38"/></g>
+    <g ${glow(sel === "drop")}><rect x="600" y="300" width="80" height="50" rx="4" fill="#a8824f"/><path d="M600 300l8-10h64l8 10" fill="#c09a66"/><rect x="632" y="310" width="16" height="10" rx="2" fill="#4a5060"/></g>
+    ${sel ? `<path d="M${{ crate: 218, body: 400, drop: 640 }[sel] - 10} ${{ crate: 205, body: 252, drop: 274 }[sel]}h20l-10 14z" fill="#fff6a8" stroke="#4a5060" stroke-width="2"/>` : ""}
+  </svg>`;
+}
+function chooserPC(sel, x, y) {
+  const list = [["crate", "l-crate", ""], ["body", "l-body", ""], ["drop", "g-dropbox", ""]];
+  return `<div class="chooser" style="left:${x}px;top:${y}px">
+    ${list.map(([k, ic]) => k === sel
+      ? `<div class="ch on">${KEYBOARD ? `<span class="kc">F</span>` : ""}<svg style="width:26px;height:26px"><use href="#${ic}"/></svg>${T2("open")} · ${T2(k)}</div>`
+      : `<div class="ch" style="margin-left:${KEYBOARD ? 36 : 0}px"><svg style="width:22px;height:22px"><use href="#${ic}"/></svg>${T2(k)}</div>`).join("")}
+    ${KEYBOARD ? `<div class="hudtxt" style="display:flex;align-items:center;gap:6px;font:600 12px/1 Kanit;margin:4px 0 0 36px"><svg style="width:14px;height:20px"><use href="#g-wheel"/></svg>${T2("wheel")}</div>` : ""}
+  </div>`;
+}
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD1.6-2b-luc-do-trang-thai">
+ <h1>GĐ1.6 · Bản 2 · Chọn giữa nhiều vật lục, chờ mở, các loại vật chứa</h1>
+ <p class="lead">Nhiều thứ lục được ở gần nhau: lăn chuột, lướt hoặc bấm để chọn thứ muốn mở; luật áp cho vật chứa, xác và rương đồ rơi (D-026, D-051 G17).</p>
+ <div class="tiles" style="grid-template-columns:780px 1fr">
+  <div class="tile" style="padding:0;overflow:hidden"><div style="position:relative;width:780px;height:420px">${worldScene("body")}
+    <div class="cross" style="left:390px;top:180px"></div>
+    ${chooserPC("body", 450, 120)}
+   </div></div>
+  <div class="tile"><p class="lbl">1 · Chọn vật lục trên PC</p>
+   <div class="cap" style="margin-top:0">
+    <p>Trong tầm lục có từ hai thứ trở lên thì gợi ý tương tác thành <b>danh sách</b> cạnh tâm ngắm. Dòng đang chọn to hơn, có phím F; thứ đó trong cảnh có viền sáng đậm hơn và mũi tên nhỏ phía trên.</p>
+    <p style="margin-top:6px"><b>Lăn chuột</b> lên xuống để đổi dòng; <b>F</b> hoặc <b>nhấp chuột vào dòng</b> để mở. Lúc danh sách hiện, lăn chuột chọn dòng thay vì thu phóng camera.</p>
+    <p style="margin-top:6px">Thứ tự: gần tâm ngắm nhất ở trên. Chỉ một thứ thì vẫn là gợi ý một dòng như chặng A.</p>
+   </div>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">2 · Chọn vật lục trên điện thoại</p>
+   <div style="position:relative;height:300px;border-radius:12px;overflow:hidden">${worldScene("crate", 520, 300)}
+    ${(() => { KEYBOARD = false; const h = chooserPC("crate", 250, 70); KEYBOARD = true; return h; })()}
+    <span class="tbtn" style="right:22px;bottom:22px;width:64px;height:64px;background:rgba(255,246,168,.35)"><svg><use href="#t-hand"/></svg></span>
+    <span class="finger" style="left:470px;top:118px"></span><span class="hudtxt" style="position:absolute;left:478px;top:76px;font:800 22px/1 Kanit">↕</span>
+   </div>
+   <p class="cap">Danh sách hiện ngay trên nút tương tác. <b>Vuốt dọc</b> trên danh sách để đổi dòng, <b>chạm một dòng</b> để mở nó, hoặc chạm nút tương tác để mở dòng đang chọn. Mỗi dòng cao ít nhất 44 khi chạm.</p>
+  </div>
+  <div class="tile"><p class="lbl">3 · Chờ mở vật chứa (D-009)</p>
+   <div style="position:relative;height:300px;border-radius:12px;overflow:hidden">${worldScene(null, 520, 300)}
+    <div class="prog" style="position:absolute;left:110px;top:170px"><div class="r"><span>${T2("opening")} · ${T2("crate")}</span><span>0,9 s</span></div>${bar(40, "#3fc23f", { thin: true })}</div>
+   </div>
+   <p class="cap">Mở vật chứa lần đầu phải chờ (đang là 1,5 giây, thông số tạm), có hoạt ảnh lục trên nhân vật. Trong lúc chờ đứng yên, vẫn bị đánh như thường; đi đi thì hủy. Mở lại vật chứa đã lục, mở xác đã mở, mở rương đồ rơi: <b>không chờ</b> (D-051 G16).</p>
+  </div>
+  <div class="tile"><p class="lbl">4 · Rương đồ rơi khi đang lục</p>
+   <div class="panel" style="width:368px">
+    <div class="ph">${T2("drop")} <span>${L("items", { n: 3 })}</span></div>
+    ${grid([{ ic: "pistol" }, { ic: "ammo_pistol", t: 2, badge: true, n: 45 }, { ic: "can", t: 1 }], 5)}
+    <div class="hint" style="margin-top:10px">Biến mất khi đã lấy hết.</div>
+    <div class="acts">${btn(L("takeAll"), "sec")}</div>
+   </div>
+   <p class="cap">Mở balo (Tab) gần một rương đồ rơi thì bảng phải là rương đó, không cần chờ (D-026). Lấy món cuối cùng thì bảng thành chỗ vứt trống như bản 1 và rương biến mất trong cảnh.</p>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">5 · Thùng gỗ đã lấy hết</p>
+   <div class="panel" style="width:368px">${tabs("crate", ["body", "crate", "drop"])}
+    <div class="ph">${T2("crate")} <span>${L("items", { n: 0 })}</span></div>
+    ${grid([], 5)}
+    <div class="hint" style="margin-top:10px">Đã lấy hết. Vật chứa đã lục xong không ra đồ mới (D-009).</div>
+   </div>
+  </div>
+  <div class="tile"><p class="lbl">6 · Balo hết ô</p>
+   <div style="position:relative">
+    <div class="toast" style="position:relative;left:0;top:0;display:inline-flex;margin-bottom:12px">Balo hết ô · 2 món chưa lấy</div>
+    ${infoPanel({ w: 300, ic: "med_TraumaKit", t: 3, isz: 90, name: NM("med_TraumaKit"), sub: "Đồ y tế · trên xác lính", rows: [[L("wt"), "0,8 kg"]], extra: `<div class="hint" style="margin-top:6px;color:#c03a3a">Balo hết ô. Vứt bớt hoặc dùng món khác trước.</div>`, acts: btn(L("take"), "dis") + btn(L("equipBtn"), "dis") })}
+   </div>
+  </div>
+  <div class="tile"><p class="lbl">7 · Tiếng Anh</p>
+   ${(() => { LANG = "en"; const h = `<div style="position:relative;height:150px;border-radius:12px;overflow:hidden;margin-bottom:12px">${worldScene("body", 400, 150)}${chooserPC("body", 170, 8)}</div>` + bodyPanel({ tabs: true, style: "transform:scale(.86);transform-origin:0 0;margin-bottom:-90px" }); LANG = "vi"; return h; })()}
+  </div>
+ </div>
+</section>`);
+</script>
+</body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 4: Đổi cấp đạn và chế độ bắn</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+const TX = {
+  vi: { tier: "Cấp {t}", inMag: "trong băng", next: "lần thay sau", press: "Nhấn {k} lần nữa: cấp kế", reloading: "Đang thay đạn", drawing: "Đang cầm súng lên", noOther: "Không có cấp đạn khác cho súng này",
+        chosen: "Lần thay đạn sau: cấp {t}", noRoom: "Balo đầy: đạn cấp {t} cũ rơi xuống chân", release: "Thả để chọn", head: "Đạn súng trường" },
+  en: { tier: "Tier {t}", inMag: "loaded", next: "next reload", press: "Press {k} again: next tier", reloading: "Reloading", drawing: "Drawing weapon", noOther: "No other ammo tier for this gun",
+        chosen: "Next reload: tier {t}", noRoom: "Backpack full: old tier {t} rounds dropped at your feet", release: "Release to choose", head: "Rifle ammo" },
+};
+const T4 = (k, p) => { let s = TX[LANG === "de" ? "en" : LANG][k]; if (p) for (const x in p) s = s.replace(`{${x}}`, p[x]); return s; };
+
+function frame(inner, w = 520, h = 300) {
+  return `<div style="position:relative;width:${w}px;height:${h}px;border-radius:12px;overflow:hidden;background:#2f4230">
+    <svg viewBox="0 0 830 468" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)"><use href="#scene"/></svg>${inner}</div>`;
+}
+function tierPop(rows, o = {}) {
+  return `<div class="tier-pop" style="position:absolute;${o.pos || "right:232px;bottom:16px"};min-width:220px">
+    <div class="ph" style="margin:2px 6px 2px;font-size:15px">${T4("head")}</div>
+    ${rows.map((r) => `<div class="trow ${r.sel ? "on" : ""}">${tierBadge(r.t, 26)}<span>${T4("tier", { t: r.t })}</span>${r.inMag ? `<span class="tag">${T4("inMag")}</span>` : ""}<span class="c">×${r.n}</span></div>`).join("")}
+    ${o.hint ? `<div class="hint" style="margin:4px 6px 2px;font-size:12px">${o.hint}</div>` : ""}
+  </div>`;
+}
+const cap = (n, title, text) => `<div style="margin-top:10px;font:500 13px/1.45 Kanit;color:var(--chrome-dim)"><b style="color:var(--chrome-text)">${n} · ${title}</b><br>${text}</div>`;
+const W = (o) => weaponBox(Object.assign({ name: NM("rifle"), mag: 24, reserve: 90, inMag: 4, mode: "auto", modeKey: "B", tierKey: "T" }, o));
+const toastAt = (t, pos) => `<div class="toast" style="${pos || "left:16px;top:16px"}">${t}</div>`;
+
+// ================= 4a: PC =================
+LANG = "vi"; KEYBOARD = true;
+const rowsA = [{ t: 3, n: 60 }, { t: 4, n: 120, inMag: true }, { t: 5, n: 30, sel: true }];
+add(`<section class="board" id="GD1.6-4a-cap-dan-pc">
+ <h1>GĐ1.6 · Bản 4 · Đổi cấp đạn và chế độ bắn (PC, tiếng Việt)</h1>
+ <p class="lead">Mang nhiều cấp đạn cho một khẩu thì người chơi tự chọn cấp đang dùng; thay đạn sẽ nạp đúng cấp đó (D-020, D-054). Nút đổi cấp đạn và nút đổi chế độ bắn là hai nút khác nhau (D-022). Phím đề xuất: <b style="color:#fff">T</b> đổi cấp đạn, <b style="color:#fff">B</b> đổi chế độ bắn <span class="prop">đề xuất phím</span>. Mỗi khung là góc dưới phải của HUD.</p>
+ <div class="tiles" style="grid-template-columns:repeat(3,520px);gap:22px 26px">
+  <div>${frame(W({}))}${cap(1, "Bình thường", "Ô vũ khí: tên súng, chế độ bắn kèm phím B, số cấp đạn đang nằm trong băng (ô màu bên trái số viên), số viên trong băng / số viên cùng loại còn trong balo, phím T.")}</div>
+  <div>${frame(tierPop(rowsA, { hint: T4("press", { k: "T" }) }) + W({ next: 5 }))}${cap(2, "Nhấn T", "Hiện bảng cạnh ô vũ khí: các cấp đạn cùng loại đang có trong balo, kèm số viên. Mỗi lần nhấn T chọn cấp kế tiếp (đi vòng). Cấp đang trong băng có nhãn. Bảng tự ẩn sau 1,5 giây không nhấn (thông số tạm). Chọn bằng chuột cũng được.")}</div>
+  <div>${frame(toastAt(T4("chosen", { t: 5 })) + W({ next: 5 }))}${cap(3, "Đã chọn cấp 5", "Băng vẫn là cấp 4 cho tới khi thay đạn: dưới ô cấp hiện mũi tên và cấp sẽ nạp. Báo ngắn ở góc trên trái.")}</div>
+  <div>${frame(W({ next: 5, state: `<div style="margin-top:8px;width:200px;margin-left:auto"><div class="hudtxt" style="font:700 13px/1 Kanit;text-align:right;margin-bottom:5px">${T4("reloading")} · 1,4 s</div>${bar(45, "#ffffff", { thin: true })}</div>` }).replace('class="big"', 'class="big" style="opacity:.55"'))}${cap(4, "Thay đạn (R)", "Thanh thay đạn dưới số viên; số viên mờ đi. Thay xong nạp cấp đã chọn.")}</div>
+  <div>${frame(W({ mag: 30, reserve: 0, inMag: 5 }) + toastAt("Đạn cấp 4 trong băng (24 viên) đã về balo"))}${cap(5, "Thay xong", "Băng là cấp 5. Số viên còn lại ghi theo cấp đang chọn. Đạn cũ trong băng về balo; balo đầy thì xem khung 8.")}</div>
+  <div>${frame(toastAt(T4("noOther")) + W({ inMag: 4 }))}${cap(6, "Không có cấp khác", "Chỉ mang một cấp thì nhấn T chỉ hiện báo ngắn, không mở bảng.")}</div>
+  <div>${frame(W({ mode: "semi" }) + `<div class="hudtxt" style="position:absolute;right:16px;top:16px;display:flex;gap:10px;align-items:center;font:600 13px/1 Kanit">${["semi", "burst", "auto"].map((m) => `<span class="mode" style="${m === "semi" ? "outline:3px solid var(--acc)" : "opacity:.7"}"><svg><use href="#fm-${m}"/></svg></span>`).join("→")}</div>`)}${cap(7, "Đổi chế độ bắn (B)", "Mỗi lần nhấn B sang chế độ kế tiếp mà khẩu đó có: một phát, loạt, liên thanh (đi vòng). Khẩu chỉ có một chế độ thì không có phím B cạnh chip và nhấn B không làm gì. Khẩu nào có chế độ nào do dữ liệu súng (GĐ1.3).")}</div>
+  <div>${frame(toastAt(T4("noRoom", { t: 4 })) + W({ mag: 30, reserve: 0, inMag: 5 }) + `<svg style="position:absolute;left:300px;top:170px;width:44px;height:44px"><use href="#g-dropbox"/></svg>`)}${cap(8, "Balo đầy khi thay đạn", "Theo lựa chọn của Tuán (19/12): thay đạn luôn được; đạn cũ không vừa balo rơi thành rương đồ rơi dưới chân, có báo ngắn. Rương đồ rơi như bản 2.")}</div>
+  <div>${frame(`<div class="cross" style="top:42%;opacity:.4"></div>` + W({ name: NM("lmg"), mag: 100, reserve: 200, inMag: 3, state: `<div style="margin-top:8px;width:200px;margin-left:auto"><div class="hudtxt" style="font:700 13px/1 Kanit;text-align:right;margin-bottom:5px">${T4("drawing")}</div>${bar(30, "#ffd23c", { thin: true })}</div>` }))}${cap(9, "Đang cầm súng lên", "Đổi sang súng từ món khác: có thanh cầm súng lên, tâm ngắm mờ, chưa bắn được. Súng máy lâu nhất (tới 1,2 giây), súng lục nhanh nhất (D-022; số do luồng súng).")}</div>
+ </div>
+</section>`);
+
+// ================= 4b: điện thoại và tiếng Anh =================
+function phoneFrame(inner) {
+  return frame(`<span class="tbtn" style="right:30px;bottom:30px;width:84px;height:84px"><svg><use href="#t-fire"/></svg></span>` + inner, 520, 300);
+}
+function reloadBtn(o = {}) {
+  return `<span class="tbtn" style="right:${o.r ?? 128}px;bottom:${o.b ?? 22}px;width:60px;height:60px;${o.active ? "background:rgba(255,255,255,.4)" : ""}"><svg><use href="#t-reload"/></svg>
+    <span style="position:absolute;right:-6px;top:-6px">${tierBadge(o.t || 4, 22)}</span>${o.next ? `<span class="hudtxt" style="position:absolute;left:-30px;top:-8px;font:800 12px/1 Kanit;display:flex;align-items:center;gap:2px">→${tierBadge(o.next, 18)}</span>` : ""}</span>`;
+}
+function modeBtn(m, o = {}) {
+  return `<span class="tbtn" style="right:${o.r ?? 34}px;bottom:${o.b ?? 126}px;width:48px;height:48px"><svg style="width:34px;height:20px"><use href="#fm-${m}"/></svg></span>`;
+}
+function phoneInfo(o = {}) {
+  return `<div style="position:absolute;right:22px;top:16px;text-align:right"><div class="hudtxt" style="font:600 12px/1 Kanit">${NM("rifle")}</div><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:4px">${tierBadge(o.t || 4, 22)}<span class="big" style="font:800 26px/1 Kanit;color:#fff">${o.mag ?? 24}<span style="font-size:15px;color:#e3e9f5"> / ${o.res ?? 90}</span></span></div></div>`;
+}
+function fan(sel) {
+  const rows = [{ t: 3, n: 60, x: 250, y: 132 }, { t: 4, n: 120, x: 316, y: 92 }, { t: 5, n: 30, x: 392, y: 80 }];
+  return rows.map((r) => `<div style="position:absolute;left:${r.x}px;top:${r.y}px;width:64px;height:64px;border-radius:16px;background:${r.t === sel ? "#fff" : "linear-gradient(var(--p1),var(--p2))"};border:3px solid var(--ol);${r.t === sel ? "outline:4px solid var(--acc);" : ""}box-shadow:0 4px 0 var(--ol);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">${tierBadge(r.t, 24)}<span style="font:800 12px/1 Kanit;color:var(--tx)">×${r.n}</span>${r.t === 4 ? `<span style="position:absolute;top:-10px;font:700 9px/1 Kanit;background:var(--ol);color:#fff;padding:2px 4px;border-radius:4px">${T4("inMag")}</span>` : ""}</div>`).join("");
+}
+LANG = "vi"; KEYBOARD = false;
+add(`<section class="board" id="GD1.6-4b-cap-dan-dien-thoai-en">
+ <h1>GĐ1.6 · Bản 4 · Điện thoại và tiếng Anh</h1>
+ <p class="lead">Kéo nút thay đạn thì hiện các cấp đạn để chọn (D-027). Chạm nút thay đạn như thường thì thay đạn. Luật như PC (D-051 G19): chọn cấp chỉ đổi cấp sẽ nạp, không tự thay đạn. Nút cảm ứng thật làm ở GĐ6; đây là bản thiết kế cho phần đó.</p>
+ <div class="tiles" style="grid-template-columns:repeat(3,520px);gap:22px 26px">
+  <div>${phoneFrame(phoneInfo() + reloadBtn() + modeBtn("auto"))}${cap(1, "Bình thường", "Nút thay đạn có ô cấp đạn đang trong băng ở góc. Nút chế độ bắn nhỏ cạnh nút bắn, hiện hình chế độ đang dùng (không chữ, để khỏi tràn khi dịch).")}</div>
+  <div>${phoneFrame(phoneInfo() + fan(5) + reloadBtn({ active: true }) + modeBtn("auto") + `<span class="finger" style="left:401px;top:89px"></span><div class="hudtxt" style="position:absolute;left:250px;top:46px;font:700 13px/1 Kanit">${T4("release")}</div><svg style="position:absolute;left:330px;top:150px;width:80px;height:80px;overflow:visible"><path d="M70 70C60 40 50 20 30 10" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="6 6" fill="none"/></svg>`)}${cap(2, "Giữ và kéo nút thay đạn", "Kéo ra khỏi nút thì hiện hình quạt các cấp đạn cùng loại đang có, kèm số viên; ô dưới ngón tay sáng lên. Mỗi ô 64, cách nhau đủ rộng cho ngón tay.")}</div>
+  <div>${phoneFrame(toastAt(T4("chosen", { t: 5 })) + phoneInfo() + reloadBtn({ next: 5 }) + modeBtn("auto"))}${cap(3, "Thả tay", "Chọn cấp 5 cho lần thay sau; nút thay đạn hiện mũi tên sang cấp 5. Thả ở ngoài quạt thì không đổi gì. Chạm nút thay đạn để nạp.")}</div>
+  <div>${phoneFrame(phoneInfo() + reloadBtn() + modeBtn("semi") + `<span class="finger" style="right:34px;bottom:126px"></span>`)}${cap(4, "Chạm nút chế độ bắn", "Mỗi lần chạm sang chế độ kế tiếp như phím B. Khẩu chỉ có một chế độ thì không có nút này.")}</div>
+  ${(() => { LANG = "en"; KEYBOARD = true; const h = `<div>${frame(tierPop(rowsA, { hint: T4("press", { k: "T" }) }) + W({ next: 5 }))}${cap(5, "English · PC", "Same layout; labels from the string table.")}</div>
+    <div>${(() => { KEYBOARD = false; const x = phoneFrame(phoneInfo() + fan(5) + reloadBtn({ active: true }) + modeBtn("auto") + `<span class="finger" style="left:401px;top:89px"></span><div class="hudtxt" style="position:absolute;left:250px;top:46px;font:700 13px/1 Kanit">${T4("release")}</div>`); KEYBOARD = true; return x; })()}${cap(6, "English · phone", "Tier chips show numbers only, so they fit every language.")}</div>`; LANG = "vi"; return h; })()}
+ </div>
+</section>`);
+</script>
+</body></html>
