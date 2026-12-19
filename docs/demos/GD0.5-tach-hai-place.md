@@ -104,6 +104,7 @@ Nhánh `claude/gd0-chuyen-place`, từ main sau khi PR 30 (đợt 1) và hồ s�
 ### Bằng chứng đính trong PR
 - Output `lune run tests/run`, `lune run scripts/check-places`, CI xanh.
 - Studio: chưa chạy được teleport thật trong Studio; bằng chứng chính là lần Tuán chơi thử trên game Dev ở bước 3 đến 7 (cũng là bài chơi thử cuối GĐ0). Claude dán log server (F9, tab Server) Tuán gửi vào PR.
+- Đã có (19/12/2026, Tuán chơi trên game Dev): ảnh và log ở `docs/demos/bang-chung/GD0.5-dot2/` và mô tả PR 39. Thoát giữa trận rồi vào lại: tới căn cứ, tính là chết đúng một lần; bấm cổng: trận chạy trong server riêng, hồ sơ sang được, nhận lại bộ đồ mẫu sau khi chết; không có dòng lỗi.
 
 ### Tiêu chí đạt (đợt 2)
 - [ ] Căn cứ → trận → căn cứ chạy được trên game Dev, mỗi lần chuyển không quá vài giây ngoài màn tải của Roblox
