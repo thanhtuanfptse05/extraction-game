@@ -1,0 +1,649 @@
+{
+  "environment": "Blender 5.3.1, offline",
+  "studioTested": false,
+  "method": "Centre minus mean of four axial samples on the selected surface in the BLEND. Sample offset as fraction of width or height. Rise along local outward axis. Compare the same model only.",
+  "scanned": 139,
+  "updated": 64,
+  "items": [
+    {
+      "folder": "armor repair kit/ArmorRepairComboC7",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.01786,
+      "triangles": 9896,
+      "fbxSHA256": "506b5e97de167d2c7eb8cd791d8a9d0520b24eaa2053b54d44cc24179335674e"
+    },
+    {
+      "folder": "armor repair kit/ArmorRepairKitC1",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.00649,
+      "triangles": 2964,
+      "fbxSHA256": "05555768d6c89add7664c1037aed6c138c003df308319976bc229b8a75bce4d7"
+    },
+    {
+      "folder": "armor repair kit/ArmorRepairKitC2",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.00899,
+      "triangles": 6564,
+      "fbxSHA256": "678ba0d3c701b5b25311fe93486ec9f85e60b58617e92e4e8dbc4d99d5ddb615"
+    },
+    {
+      "folder": "armor repair kit/ArmorRepairKitC3",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.01816,
+      "triangles": 8524,
+      "fbxSHA256": "5336e7cf5065a6c17156bc482c1cf3b8cc154b6354fe3817a47fabf3109b1062"
+    },
+    {
+      "folder": "armor repair kit/ArmorRepairKitC4",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.02432,
+      "triangles": 9900,
+      "fbxSHA256": "642c57833b0b8ee2d5a3ba061d13eba242ad272805fe173b2e66e52e0470455f"
+    },
+    {
+      "folder": "armor repair kit/ArmorRepairKitC5",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.00983,
+      "triangles": 9900,
+      "fbxSHA256": "fab7a98d607180cbee9f37787cadc45a30bb7c94ead698112e5a9a4012ff3aeb"
+    },
+    {
+      "folder": "armor repair kit/ArmorRepairKitC6",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.01944,
+      "triangles": 9900,
+      "fbxSHA256": "42f6d49a02a71aff252e4d7963ae61a14dd56d42090d345fb7cf4c177098395f"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairComboC7",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.01755,
+      "triangles": 9900,
+      "fbxSHA256": "50e19670851e81efaf5e77ef7ab370978dfed2e5fc89be37f172e98cb2e52080"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairKitC1",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.00825,
+      "triangles": 3388,
+      "fbxSHA256": "05672078512f712bd668d4ecdb54cb860fbd608d0a3c0c9e959e46b9a7886e33"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairKitC2",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.01054,
+      "triangles": 6516,
+      "fbxSHA256": "3622d466808b34fae1df063436ddd0230d9bac1b616ef65c6da3d38644110ce4"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairKitC3",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.01944,
+      "triangles": 7784,
+      "fbxSHA256": "b0c623a098031d536db6f6a0550447f24c0f35efdd484c190da444ac6567878b"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairKitC4",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.02444,
+      "triangles": 9016,
+      "fbxSHA256": "4e5df5f8a587291d5ea168b46bc38b19a91629d54e2c413abe7ed7f1ea1e8e19"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairKitC5",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.01082,
+      "triangles": 9900,
+      "fbxSHA256": "c55e2c68160e62ccb420255caa38662256d29d28a5354df5b068b34eeffb8f5d"
+    },
+    {
+      "folder": "armor repair kit/HelmetRepairKitC6",
+      "panel": "Patch • embroidered insignia",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.02005,
+      "triangles": 9508,
+      "fbxSHA256": "25f4d4d62c6adb056a80b94c4f8258e5106a5a78f5a99a4223100ce88ad67a11"
+    },
+    {
+      "folder": "armor/C1_Lightweight",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.07624,
+      "triangles": 6592,
+      "fbxSHA256": "1fe7a5ce4e09404dd85eb4fa223dd5b2cade108fb857825d3ff120813350fc4c"
+    },
+    {
+      "folder": "armor/C2_Operator",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.06977,
+      "triangles": 7924,
+      "fbxSHA256": "dd5aeaf76164c387b9597ca77d83216968c53ae29ea34f96e0bbe8de539a32e4"
+    },
+    {
+      "folder": "armor/C3_Assault",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.06977,
+      "triangles": 8540,
+      "fbxSHA256": "09acdd40a7b7f6843c0ed3677bb0bf00e3b9fbab496519fcf4e2705755a6dd1a"
+    },
+    {
+      "folder": "armor/C4_Guardian",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.06977,
+      "triangles": 8164,
+      "fbxSHA256": "f7b6b1648f2bbb9a4bafbd7853aa562e71f894a04e08c9eef532c923f0f4eab7"
+    },
+    {
+      "folder": "armor/C5_Breacher",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.07058,
+      "triangles": 8808,
+      "fbxSHA256": "806fea698d37e150b5a61c405a89d381d96a11ce2184224765249035d1561583"
+    },
+    {
+      "folder": "armor/C6_Sentinel",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.07058,
+      "triangles": 9504,
+      "fbxSHA256": "eee2700b476f86fb44287acea7f0317acba0d68916021fa4342822693a63cba6"
+    },
+    {
+      "folder": "armor/C7_Juggernaut",
+      "panel": "Front pocket 1",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03313,
+      "newRiseStud": 0.07105,
+      "triangles": 9852,
+      "fbxSHA256": "960cd2ef6ebac60f1760fd147c7028bc24b3bd122832d3c9de4007c8a57f7d45"
+    },
+    {
+      "folder": "balo/01_Stingray_8L",
+      "panel": "01 • Expansion pocket",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.09077,
+      "triangles": 2740,
+      "fbxSHA256": "97554feb5d1641a5d69698efcaa9547b67d81ea570e47833568e70963452c05a"
+    },
+    {
+      "folder": "balo/02_Sidewinder_12L",
+      "panel": "02 • Asymmetric sling",
+      "axis": "Y",
+      "sampleFraction": 0.205,
+      "oldRiseStud": 0.02923,
+      "newRiseStud": 0.08241,
+      "triangles": 1804,
+      "fbxSHA256": "46c5fe8356dd93c26f706a3d211942144b8bf7ec753aa4f8e63344f8db4442fe"
+    },
+    {
+      "folder": "balo/03_SandFox_20L",
+      "panel": "Admin • outer pocket",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00118,
+      "newRiseStud": 0.12496,
+      "triangles": 3648,
+      "fbxSHA256": "fee5771f02ed6218fe60cd6fafc1ffa3abe817cf86c4dc427ab466a7fb2f8d6c"
+    },
+    {
+      "folder": "balo/04_Nomad_28L",
+      "panel": "Sack • exterior pocket",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.07537,
+      "triangles": 4000,
+      "fbxSHA256": "79f0fa5aa7d7527810bee7db1cd6b586842149f04bd1ba0984b5114a1763e5bd"
+    },
+    {
+      "folder": "balo/05_Raptor_35L",
+      "panel": "05 • Tri-zip body",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00679,
+      "newRiseStud": 0.07223,
+      "triangles": 3868,
+      "fbxSHA256": "99e4c8b6a86c7e0e317b196d8920be99a5febc11f63655ffd57980860577938c"
+    },
+    {
+      "folder": "balo/07_Grizzly_65L",
+      "panel": "Field pack • front bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": -0.0,
+      "newRiseStud": 0.11474,
+      "triangles": 3996,
+      "fbxSHA256": "c2e696947898f38f4c613601d30f1aae9860b854cab91e252ab4a4d96eb089e4"
+    },
+    {
+      "folder": "balo/08_Mammoth_80L",
+      "panel": "Alpine • front pocket",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00142,
+      "newRiseStud": 0.11684,
+      "triangles": 3980,
+      "fbxSHA256": "613f511d790c130921d76a8e27bf636e8f24686fef2ee1dc84fadcf57138ad51"
+    },
+    {
+      "folder": "balo/09_Behemoth_100L",
+      "panel": "Expedition • admin",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.11304,
+      "triangles": 3996,
+      "fbxSHA256": "6c9d4d8c01b4809a0bd272beb8d7d119f310affcd4decc27e019440101787d49"
+    },
+    {
+      "folder": "balo/10_Gecko_10L",
+      "panel": "Face • laser cut",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01276,
+      "newRiseStud": 0.04065,
+      "triangles": 3038,
+      "fbxSHA256": "94c1757dad628cd5ecc1c87cb85a7c0439fc8b7276a1580229380611e105dd73"
+    },
+    {
+      "folder": "balo/11_Jackal_15L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01146,
+      "newRiseStud": 0.0871,
+      "triangles": 3842,
+      "fbxSHA256": "80a0c1f67b98ca68450b3f092c692aba56ff24422d31a24fc45680f3b65e3975"
+    },
+    {
+      "folder": "balo/12_Hornet_18L",
+      "panel": "Face • elastic field",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0134,
+      "newRiseStud": 0.08115,
+      "triangles": 3996,
+      "fbxSHA256": "717c679984c21daa22290b5d72357b818910629e5ec7245ff5d63574f5904e07"
+    },
+    {
+      "folder": "balo/13_Lynx_22L",
+      "panel": "Face • laser cut",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01325,
+      "newRiseStud": 0.05563,
+      "triangles": 3222,
+      "fbxSHA256": "b863f7df1bcc12dc33a1380889fae8d6b252971896441be8e5bef41ceff9dc44"
+    },
+    {
+      "folder": "balo/14_Spectre_25L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01128,
+      "newRiseStud": 0.08976,
+      "triangles": 3994,
+      "fbxSHA256": "55c039f6a39b5eab645746892e9b9c32de1273b30ee5787386e7854bbcaac1e1"
+    },
+    {
+      "folder": "balo/15_Coyote_30L",
+      "panel": "Body • shaped shell",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03087,
+      "newRiseStud": 0.05509,
+      "triangles": 3120,
+      "fbxSHA256": "36165e1bc3e0b8527a97a6379d542df35b35b3476f56320dbaa897210b8b666a"
+    },
+    {
+      "folder": "balo/16_Viper_32L",
+      "panel": "Face • slant",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01457,
+      "newRiseStud": 0.06388,
+      "triangles": 3812,
+      "fbxSHA256": "d35e84d9040c06eed8dd4a29c1338a2b405864007d8a5b7ceccb8691f30b3936"
+    },
+    {
+      "folder": "balo/17_Chameleon_38L",
+      "panel": "Stretch • mesh",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01376,
+      "newRiseStud": 0.06166,
+      "triangles": 3998,
+      "fbxSHA256": "01feef4d3eecc49826ef1c097cd0bfe3c7f39c3bd9d72ab021ff9bd2edfd9621"
+    },
+    {
+      "folder": "balo/18_Ibex_42L",
+      "panel": "Front • storm pocket",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01221,
+      "newRiseStud": 0.0734,
+      "triangles": 4000,
+      "fbxSHA256": "1c896e07c49f90d15b33eb68da60b5e19a8375730bd48d1e626d6f6aa6e7a6ea"
+    },
+    {
+      "folder": "balo/19_Wolverine_45L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0143,
+      "newRiseStud": 0.10434,
+      "triangles": 3738,
+      "fbxSHA256": "1632855b33c3c34163cc1f62729ad1d4f0a6be6aeb9072414562b7d01e62a192"
+    },
+    {
+      "folder": "balo/20_Rhino_55L",
+      "panel": "Body • shaped shell",
+      "axis": "X",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00783,
+      "newRiseStud": 0.0146,
+      "triangles": 3558,
+      "fbxSHA256": "66e673b9873817c576913bde0df399de3e111cb319aab4f21b0628d744ffb9f0"
+    },
+    {
+      "folder": "balo/21_Condor_60L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01384,
+      "newRiseStud": 0.08284,
+      "triangles": 3978,
+      "fbxSHA256": "ccb9d530a3a30e8d0e9ec52c46ac5a9ddaf052ee682124a79b23142773db6c3b"
+    },
+    {
+      "folder": "balo/22_Atlas_70L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01497,
+      "newRiseStud": 0.12336,
+      "triangles": 3682,
+      "fbxSHA256": "45f82cfdbaeb866f72a783b444728e50e0eade853c94db0c49242f1e2de6b67a"
+    },
+    {
+      "folder": "balo/23_Titan_85L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00468,
+      "newRiseStud": 0.05985,
+      "triangles": 3978,
+      "fbxSHA256": "dee3a3b8a05644f0ec6e8a50b3f121dcdced5134e55294598b4e0948246d049f"
+    },
+    {
+      "folder": "balo/24_Leviathan_95L",
+      "panel": "Base • rounded compartment",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01363,
+      "newRiseStud": 0.07644,
+      "triangles": 3994,
+      "fbxSHA256": "4a9f25adf431ce90153f35faf93cb9d90f67a3b40b274c9cc4e0bc884b08c0ac"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/10_Gecko_10L",
+      "panel": "Face • laser cut",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01276,
+      "newRiseStud": 0.04065,
+      "triangles": 3014,
+      "fbxSHA256": "6a0197fd86d485dc7c2ce6da52571f5d550b2ac1d1ce40b2cb039792dd8a72a6"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/11_Jackal_15L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01146,
+      "newRiseStud": 0.0871,
+      "triangles": 3818,
+      "fbxSHA256": "465786c1ebc3d423f141833e70427804ec89662e7d9bd717dd58085465c54670"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/12_Hornet_18L",
+      "panel": "Face • elastic field",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0134,
+      "newRiseStud": 0.08115,
+      "triangles": 3972,
+      "fbxSHA256": "dd7951a17c3001dd48def19b4314c26d279fedc714f3a91c27ddae5d4c2aac58"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/13_Lynx_22L",
+      "panel": "Face • laser cut",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01325,
+      "newRiseStud": 0.05563,
+      "triangles": 3198,
+      "fbxSHA256": "43706ba216e03609badad5c1f79bfc045c939fcb8eeb35894cb88912317a18a8"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/14_Spectre_25L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01128,
+      "newRiseStud": 0.08976,
+      "triangles": 3970,
+      "fbxSHA256": "22ff561303f764d42836b6c0c4f72289a6376b30b60b1b0e4c265534f0dafe66"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/15_Coyote_30L",
+      "panel": "Body • shaped shell",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.03087,
+      "newRiseStud": 0.05509,
+      "triangles": 3096,
+      "fbxSHA256": "d7f6a340f0e771fbaf106b36cc5e1aa156c4faadce4499dbf2314203e440372c"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/16_Viper_32L",
+      "panel": "Face • slant",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01457,
+      "newRiseStud": 0.06388,
+      "triangles": 3764,
+      "fbxSHA256": "d43dc5e5097014bb181426941b4e4251a4cfb8686fcfdb9aa865724eb1a261ee"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/17_Chameleon_38L",
+      "panel": "Stretch • mesh",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01376,
+      "newRiseStud": 0.06166,
+      "triangles": 3974,
+      "fbxSHA256": "e88088caff692934e4f6c2edc179a4e10c892c28654b64017da42ddd288478e3"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/18_Ibex_42L",
+      "panel": "Front • storm pocket",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01221,
+      "newRiseStud": 0.0734,
+      "triangles": 3980,
+      "fbxSHA256": "e634c8ff0dd185d8e09c60adf12c1ab6d3ee312613fa77d6fa36b8532eed66a9"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/19_Wolverine_45L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0143,
+      "newRiseStud": 0.10434,
+      "triangles": 3714,
+      "fbxSHA256": "e0f2cced982f18f24ad87e0b6e9607dea9f041264629488e7af01bb5f6225bca"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/20_Rhino_55L",
+      "panel": "Body • shaped shell",
+      "axis": "X",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00783,
+      "newRiseStud": 0.0146,
+      "triangles": 3534,
+      "fbxSHA256": "976f83d374a369a0b9d747a5e36bf8bd6bc53a01aaf4867e023ee71aef807def"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/21_Condor_60L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01384,
+      "newRiseStud": 0.08284,
+      "triangles": 3998,
+      "fbxSHA256": "e381a5a8ce3c134a2d10b739f9aa5f1c8cc2898cb56f043279ae6b9422738ad2"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/22_Atlas_70L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01497,
+      "newRiseStud": 0.12336,
+      "triangles": 3702,
+      "fbxSHA256": "cb69ab1cae02b9008212fa0cad8bc6eebe96675dcf4c357551c280252e29eed6"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/23_Titan_85L",
+      "panel": "Pocket • bellows",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.00468,
+      "newRiseStud": 0.05985,
+      "triangles": 3998,
+      "fbxSHA256": "d7779ddfe047781416da631df0f76651b020cba87a7c028301664f11f2065398"
+    },
+    {
+      "folder": "balo/R15_Worn_Vol02/24_Leviathan_95L",
+      "panel": "Base • rounded compartment",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.01363,
+      "newRiseStud": 0.07644,
+      "triangles": 3974,
+      "fbxSHA256": "9525fd3a0e7d3532b8fe843fd59db827e4731cb64a3747b7ad204be32bdcbe88"
+    },
+    {
+      "folder": "medical/FirstAidPouch",
+      "panel": "Padded front",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.0723,
+      "triangles": 2916,
+      "fbxSHA256": "05e32bfc40ad66cee61a4779c4de056e7930afa3e166e76b0bc73518364bd146"
+    },
+    {
+      "folder": "medical/LargeFirstAidBag",
+      "panel": "Padded front",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.05644,
+      "triangles": 6096,
+      "fbxSHA256": "48446b490e412923d583bd55c2f0e5019de08837ce7616315f58886b47196565"
+    },
+    {
+      "folder": "medical/MilitaryMedicPack",
+      "panel": "Padded front",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.05317,
+      "triangles": 7992,
+      "fbxSHA256": "21eb5edab64e5debba6bc7fc8821d8229c923a500d0230bec3ab28e2e663eeff"
+    },
+    {
+      "folder": "medical/RecoveryKit",
+      "panel": "Padded front",
+      "axis": "X",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.03017,
+      "triangles": 7796,
+      "fbxSHA256": "ac4ce7eb72118158858f363d6f0f18ad77a15b0f2d1c83ea7f89a6a252a4ddcc"
+    },
+    {
+      "folder": "medical/TraumaKit",
+      "panel": "Padded front",
+      "axis": "Y",
+      "sampleFraction": 0.355,
+      "oldRiseStud": 0.0,
+      "newRiseStud": 0.04831,
+      "triangles": 8420,
+      "fbxSHA256": "c56460324e1a9678ccafec8396f523dc7caf47aac6728297d13f2777f402b6d4"
+    }
+  ]
+}

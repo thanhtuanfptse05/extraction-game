@@ -1,3 +1,4 @@
+import shape
 from shape import *
 from harness import harness
 
@@ -22,11 +23,12 @@ def bedroll(z, y, length, r, spacing):
     join_rings("Sleep mat • canvas", [circle(x, r * k) for x, k in sections], CLOTH, 43)
     for s in [-1, 1]:
         spir = []
-        for k in range(24):
-            t = k * 0.691
-            rr = r * (0.087 + 0.785 * k / 23)
-            spir.append((s * (a + 0.011), y + rr * cos(t), z + rr * sin(t)))
-        cord("Sleep mat • coil", spir, 0.038, UNDER, X, 4)
+        steps=17 if shape.VOLUME else 24
+        for k in range(steps):
+            t = k * 0.691*23/(steps-1)
+            rr = r * (0.087 + 0.785 * k / (steps-1))
+            spir.append((s * (a + (0.005 if shape.VOLUME else 0.011)), y + rr * cos(t), z + rr * sin(t)))
+        cord("Sleep mat • coil", spir, 0.038, UNDER, X, 3 if shape.VOLUME else 4)
         pts = circle(s * spacing, r * 0.988)
         strap("Sleep mat • cinch", pts + [pts[0]], 0.103, UNDER, 0.026)
         frontclip(s * spacing, y + r * 0.701, z + r * 0.731, 0.105)
@@ -34,7 +36,7 @@ def bedroll(z, y, length, r, spacing):
 
 def flank(s, x, y, z, w, d, h, levels, webbing, short=False):
     r = 0.105 if short else 0.146
-    pouch("Wing • cargo pocket", s * x, y, z, w, d, h, r, dome=0.074)
+    pouch("Wing • cargo pocket", s * x, y, z, w, d, h, r, sub=1 if shape.VOLUME and short else 2, dome=0.074)
     a = x + w / 2
     tape(
         "Wing • zipper",

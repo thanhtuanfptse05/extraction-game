@@ -15,6 +15,8 @@ description: Dựng, chỉnh và kiểm model 3D low-poly Roblox R15 Classic b�
 | Bộ sửa giáp và mũ C1–C7 | weapon --model repair-14 hoặc weapon --model helmet-repair-c6 | [Túi sửa chữa](modules/weapon/references/REPAIR_KITS.md) |
 | Súng, dao, thực phẩm, bình nước, dụng cụ y tế | weapon --list hoặc weapon --model medical-15 | [Đạo cụ](modules/weapon/GUIDE.md) |
 
+Với ba lô, túi trên giáp, bộ y tế và túi sửa chữa, đọc [quy trình tạo độ phồng](FABRIC.md) trước khi dựng. Xác định phần vải mềm, đường may, đai và lớp cứng theo từng ngăn. Kiểm mặt cắt ngang và dọc sau khi xuất FBX.
+
 ## Chọn mẫu và dựng
 
 Đếm từng ô theo thứ tự đọc. Ghi dấu hiệu riêng của từng mẫu gồm đường bao, tỷ lệ, khoảng hở, số túi, đai, khóa, màu và vật liệu. Ảnh nhiều góc của cùng vật phẩm dùng chung khung. Ghi rõ mặt khuất và kích thước phải suy ra. Khi ảnh khác thư viện, chỉnh cấu hình hoặc viết bộ dựng phù hợp với ảnh trước khi xuất.

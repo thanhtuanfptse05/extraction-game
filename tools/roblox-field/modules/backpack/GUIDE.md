@@ -36,6 +36,18 @@ $out = Join-Path $env:TEMP ('field-balo-' + [guid]::NewGuid().ToString('N'))
 - Ở chế độ chuẩn, mỗi thư mục dạng 05_Raptor_35L có backpack.blend, backpack.fbx, palette.png và preview.png. Cấu hình lưu ở thuộc tính Field backpack của cảnh Blender, gồm mã mẫu, tên, dung tích, góc máy, tư thế quai và seed vật liệu 2601–2605 và 2607–2624. Kiểm tra dữ liệu hiện có trước khi dùng lại. Để áp dụng thay đổi script, xuất sang thư mục mới.
 - Lấy bản hoàn chỉnh vào D:\wd c sang d\Documents\Model Game\balo. Khi lưu trữ trên Git theo yêu cầu, dùng assets/models/Model Game/balo. Không thêm bản nháp và thư mục kiểm thử vào đó.
 
+## Độ phồng và bản cũ
+
+Mặc định 01–05 và 07–24 dùng recipe phiên bản 2. [volume.py](scripts/volume.py) thêm các hàng đỉnh theo hai trục và cho vải, nhãn, các hàng đai cùng cong theo từng ngăn. Xem [quy trình tạo độ phồng](../../FABRIC.md). Giữ giới hạn 4.000 tam giác cho từng bản. Nếu thay đổi quai hoặc số đoạn, tính lại chênh lệch số tam giác giữa hai tư thế và so tọa độ thân, túi ngoài, nắp của cả hai.
+
+Dùng `--flat` khi dựng hoặc kiểm recipe phiên bản 1. Xuất vào thư mục trống. Để kiểm cả 23 mẫu phiên bản 2 sau khi xuất, chạy lệnh sau ở thư mục mô-đun.
+
+~~~powershell
+& $b -b --factory-startup --python-exit-code 1 -P ./scripts/review.py -- $out "$out-review" --model 01,02,03,04,05,07,08,09,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24 --skip-images
+~~~
+
+Với bản mở quai dùng `--model vol2 --worn --mesh-only` trong lệnh dựng và kiểm. Dùng đúng thư mục mở quai làm nguồn cho review.py với `--model vol2`. Đọc lại zero_uv, kích thước và tâm từ FBX.
+
 ## Chỉnh hình và vật liệu
 
 - [light.py](scripts/light.py) cho 01–03, [patrol.py](scripts/patrol.py) cho 04–05 và [expedition.py](scripts/expedition.py) cho 07–09. Sửa đường bao chính trước khi dời đai và điểm tiếp xúc. Cặp túi hoặc quai không nhất thiết đối xứng với mẫu đeo chéo.
