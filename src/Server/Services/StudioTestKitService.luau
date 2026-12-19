@@ -3,8 +3,11 @@
 -- Chạy khi đang ở Studio với kho giả (workspace.StudioTestNoSave = true), trừ khi đặt
 -- workspace.StudioTestKit = false. Mỗi người chơi nhận một lần mỗi lượt Play, sau bộ đồ mẫu:
 --   * giáp thân cấp 4 còn 35/70 và giáp đầu cấp 3 còn 15/30 (để thử sửa), súng săn ở ô súng 2 đầy băng;
+--   * balo mẫu đổi thành balo lớn nhất (đủ chỗ cho đồ thử);
 --   * đạn súng trường cấp 2 và cấp 5 (thử phím T), đạn súng săn, đồ sửa giáp thân cấp 4 và cấp 1
---     (cấp 1 thấp hơn giáp 3 cấp: phải bị từ chối), đồ sửa giáp đầu cấp 3, đèn pin.
+--     (cấp 1 thấp hơn giáp 3 cấp: phải bị từ chối), đồ sửa giáp đầu cấp 3, đèn pin;
+--   * cho luồng trạng thái xấu và đèn: gạc, nẹp, thuốc giảm đau, bộ chữa vết thương nặng, bộ phẫu thuật, mũ đèn
+--     (để trong balo, không đội thay giáp đầu).
 -- Đồ sinh ra qua TransactionService.run (tx:create), như bộ đồ mẫu.
 
 local Players = game:GetService("Players")
@@ -36,7 +39,14 @@ local CELLS = {
 	{ id = "gear_repair_helmet_t3", count = 1 },
 	{ id = "gear_repair_armor_t1", count = 1 },
 	{ id = "gear_flashlight", count = 1 },
+	{ id = "med_gauze", count = 1 },
+	{ id = "med_splint", count = 1 },
+	{ id = "med_painkillers", count = 1 },
+	{ id = "med_trauma_kit", count = 1 },
+	{ id = "med_surgical_kit", count = 1 },
+	{ id = "gear_headlamp", count = 1 },
 }
+local BACKPACK = { from = "gear_backpack_sample", to = "gear_backpack_xl" }
 
 local given: { [Player]: boolean } = {}
 
@@ -60,6 +70,13 @@ local function give(player: Player, inv: Types.Inventory)
 					inv.equipment[worn.slot] = stack
 					tx:create(worn.id, 1, "đồ thử Studio")
 				end
+			end
+			local pack = inv.equipment.backpack
+			local bigDef = Items.byId[BACKPACK.to]
+			if pack and pack.id == BACKPACK.from and bigDef then
+				inv.equipment.backpack = Inventory.newStack(bigDef, 1)
+				tx:destroy(BACKPACK.from, 1, "đồ thử Studio: đổi balo")
+				tx:create(BACKPACK.to, 1, "đồ thử Studio: đổi balo")
 			end
 			local gunDef = Items.byId[SECOND_GUN.id]
 			local gun = gunDef and gunDef.weapon and Weapons.guns[gunDef.weapon]
