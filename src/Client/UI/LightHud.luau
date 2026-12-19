@@ -5,7 +5,9 @@
 --   * Bật: ô icon vàng nhạt có quầng sáng, để thấy ngay mình đang lộ vị trí. Dưới 20% thanh cam; hết thì thanh đỏ,
 --     chữ "Hết".
 --   * Không cầm đèn pin, không đội mũ có đèn thì ẩn.
---   * PC: góc dưới phải, trên ô vũ khí. Máy cảm ứng: góc trên phải, cạnh bản đồ nhỏ; không có ô phím.
+--   * PC: góc dưới phải, ngay trên ô vũ khí. Ô vũ khí (UI/CombatHud của luồng giáp) cao thấp theo món đang cầm, nên
+--     đọc mép trên của nó ở thuộc tính "WeaponTop" của ScreenGui "CombatHud" (offset tính từ đáy, cùng thang UIScale).
+--     Máy cảm ứng: góc trên phải, cạnh bản đồ nhỏ; không có ô phím.
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,6 +45,10 @@ local KEY_TEXT = Color3.fromHex("#111111")
 
 local ICON = 30
 local BAR_WIDTH = 64
+local WEAPON_GUI = "CombatHud"
+local WEAPON_TOP = "WeaponTop"
+local WEAPON_GAP = 10 -- khoảng cách tới mép trên ô vũ khí
+local FALLBACK_BOTTOM = 178 -- chưa có ô vũ khí: chỗ của bản vẽ 3a
 
 local function corner(parent: Instance, radius: number)
 	local c = Instance.new("UICorner")
@@ -107,7 +113,7 @@ function LightHud.create(parent: Instance): Hud
 		box.Position = UDim2.new(1, -164, 0, 52)
 	else
 		box.AnchorPoint = Vector2.new(1, 1)
-		box.Position = UDim2.new(1, -16, 1, -178)
+		box.Position = UDim2.new(1, -16, 1, -FALLBACK_BOTTOM)
 	end
 	corner(box, 14)
 	stroke(box, 3)
@@ -218,6 +224,31 @@ function LightHud.create(parent: Instance): Hud
 		chip.Visible = view.key ~= nil and not touch
 		if view.key then
 			keyLabel.setValue(view.key)
+		end
+	end
+
+	-- PC: đi theo mép trên ô vũ khí.
+	if not touch then
+		local watching: RBXScriptConnection? = nil
+		local function follow(child: Instance)
+			if child.Name ~= WEAPON_GUI or not child:IsA("ScreenGui") then
+				return
+			end
+			if watching then
+				watching:Disconnect()
+			end
+			local function place()
+				local top = child:GetAttribute(WEAPON_TOP)
+				local bottom = if type(top) == "number" then top + WEAPON_GAP else FALLBACK_BOTTOM
+				box.Position = UDim2.new(1, -16, 1, -bottom)
+			end
+			watching = child:GetAttributeChangedSignal(WEAPON_TOP):Connect(place)
+			place()
+		end
+		parent.ChildAdded:Connect(follow)
+		local existing = parent:FindFirstChild(WEAPON_GUI)
+		if existing then
+			follow(existing)
 		end
 	end
 
