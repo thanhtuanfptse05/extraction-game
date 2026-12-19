@@ -90,7 +90,7 @@ local function sendState(player: Player)
 		item = if stack then stack.id else nil,
 		mag = if stack and gun then stack.mag or 0 else nil,
 		magazine = if gun then gun.magazine else nil,
-		reserve = if gun and inv then Inventory.countOf(inv, gun.ammo) else nil,
+		reserve = if gun and inv then Inventory.ammoCount(inv, Items.byId, gun.ammoType) else nil,
 		reloadLeft = if state.reloadEnds then math.max(0, state.reloadEnds - os.clock()) else nil,
 	})
 end
@@ -229,7 +229,7 @@ local function onReload(player: Player)
 	if stack == nil or gun == nil or inv == nil or state.reloadEnds ~= nil then
 		return
 	end
-	if (stack.mag or 0) >= gun.magazine or Inventory.countOf(inv, gun.ammo) <= 0 then
+	if (stack.mag or 0) >= gun.magazine or Inventory.ammoCount(inv, Items.byId, gun.ammoType) <= 0 then
 		return
 	end
 	ActionService.cancel(player)
@@ -246,10 +246,20 @@ local function onReload(player: Player)
 		local currentStack, currentGun = held(player)
 		local currentInv = InventoryService.get(player)
 		if character and CombatService.isAlive(character) and currentStack == stack and currentGun and currentInv then
-			local need = currentGun.magazine - (stack.mag or 0)
-			local taken = Inventory.consume(currentInv, currentGun.ammo, need)
-			stack.mag = (stack.mag or 0) + taken
-			InventoryService.changed(player)
+			-- Băng chỉ chứa một món đạn: băng còn đạn thì nạp thêm đúng món đó (D-020; đổi cấp đạn ở GĐ1.2).
+			local current = if (stack.mag or 0) > 0 then stack.magAmmo else nil
+			local ammoId = if current
+				then (if Inventory.countOf(currentInv, current) > 0 then current else nil)
+				else Inventory.pickAmmo(currentInv, Items.byId, currentGun.ammoType, stack.magAmmo)
+			if ammoId then
+				local need = currentGun.magazine - (stack.mag or 0)
+				local taken = Inventory.consume(currentInv, ammoId, need)
+				stack.mag = (stack.mag or 0) + taken
+				if taken > 0 then
+					stack.magAmmo = ammoId
+				end
+				InventoryService.changed(player)
+			end
 		end
 		sendState(player)
 	end)

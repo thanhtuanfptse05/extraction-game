@@ -43,11 +43,14 @@ return function(t)
 		end)
 		t.ok(inv.equipment.melee ~= nil, "bộ đồ mẫu có dao")
 		local knife = inv.equipment.melee and inv.equipment.melee.id
+		local safeAmmo = Inventory.newStack(Items.byId.ammo_rifle_sample, 50)
+		inv.safe[1] = safeAmmo
 		local lost = Raid.loseOnDeath(inv)
 		t.ok(lost > 0)
 		t.eq(inv.equipment.melee and inv.equipment.melee.id, knife)
 		t.eq(next(inv.cells), nil)
 		t.eq(next(inv.quick), nil)
+		t.eq(inv.safe[1], safeAmmo, "ô an toàn giữ nguyên khi chết (D-012)")
 		for slot in inv.equipment do
 			t.eq(slot, "melee")
 		end

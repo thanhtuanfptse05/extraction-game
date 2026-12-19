@@ -5,6 +5,7 @@
 --   * Gửi bản sao cho client sau mỗi thay đổi.
 --   * Trang bị, tháo, gán ô dùng nhanh xử lý ở đây; lấy, bỏ, vứt đồ ở ContainerService.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -49,7 +50,7 @@ function InventoryService.changed(player: Player)
 	if inv == nil then
 		return
 	end
-	local problems = Inventory.validate(inv, Items.byId, Config.baseCells)
+	local problems = Inventory.validate(inv, Items.byId, Config.baseCells, Config.safeCells)
 	if #problems > 0 then
 		-- Không được xảy ra: logic thuần đã test. Ghi lỗi để bắt bug P0.
 		Log.error(`Túi đồ của {player.Name} sai: {table.concat(problems, "; ")}`)
@@ -60,15 +61,20 @@ function InventoryService.changed(player: Player)
 	for index, stack in copy.cells do
 		cells[tostring(index)] = stack
 	end
+	local safe: { [string]: Types.Stack } = {}
+	for index, stack in copy.safe do
+		safe[tostring(index)] = stack
+	end
 	local quick: { [string]: string } = {}
 	for index, id in copy.quick do
 		quick[tostring(index)] = id
 	end
-	Net.event("Inventory"):FireClient(player, { equipment = copy.equipment, cells = cells, quick = quick }, {
-		cells = Inventory.cellCount(inv, Items.byId, Config.baseCells),
-		capacity = Inventory.capacity(inv, Items.byId, Movement.carryCapacity),
-		weight = Inventory.weight(inv, Items.byId),
-	})
+	Net.event("Inventory")
+		:FireClient(player, { equipment = copy.equipment, cells = cells, safe = safe, quick = quick }, {
+			cells = Inventory.cellCount(inv, Items.byId, Config.baseCells),
+			capacity = Inventory.capacity(inv, Items.byId, Movement.carryCapacity),
+			weight = Inventory.weight(inv, Items.byId),
+		})
 	for _, callback in listeners do
 		task.spawn(callback, player)
 	end
@@ -101,6 +107,10 @@ function InventoryService.startTotals(player: Player): { [string]: number }
 end
 
 function InventoryService:Init()
+	-- uid của mỗi món (hợp đồng v3): GUID bỏ gạch, 32 ký tự, không trùng giữa các server.
+	Inventory.setUidSource(function(): string
+		return (string.gsub(HttpService:GenerateGUID(false), "-", ""))
+	end)
 	Net.event("Inventory")
 end
 
