@@ -531,18 +531,37 @@ function Inventory.unequip(inv: Inventory, defs: Defs, baseCells: number, slot: 
 	return true
 end
 
--- Dựng túi đồ từ bộ đồ mẫu.
-function Inventory.fromKit(kit: Types.Kit, defs: Defs, baseCells: number, magFor: (string) -> number?): Inventory
-	local inv = Inventory.new()
+-- Thêm bộ đồ mẫu vào túi đồ đang có. Món trang bị chỉ vào đúng ô của bộ đồ khi ô đó trống; ô đã có
+-- đồ (ví dụ dao giữ lại sau khi chết) thì bỏ qua món đó, không nhét thêm vào balo. Món khác thêm như
+-- nhặt, hết chỗ thì phần thừa không được phát. Trả về số đã thêm của từng loại đồ.
+function Inventory.addKit(
+	inv: Inventory,
+	kit: Types.Kit,
+	defs: Defs,
+	baseCells: number,
+	magFor: (string) -> number?
+): { [string]: number }
+	local added: { [string]: number } = {}
 	for slot, id in kit.equipment do
 		local def = defs[id]
-		if def then
+		if def and inv.equipment[slot] == nil then
 			inv.equipment[slot] = Inventory.newStack(def, 1, magFor(id))
+			added[id] = (added[id] or 0) + 1
 		end
 	end
 	for _, entry in kit.items do
-		Inventory.add(inv, defs, baseCells, entry.item, entry.count)
+		local count = Inventory.add(inv, defs, baseCells, entry.item, entry.count)
+		if count > 0 then
+			added[entry.item] = (added[entry.item] or 0) + count
+		end
 	end
+	return added
+end
+
+-- Dựng túi đồ từ bộ đồ mẫu.
+function Inventory.fromKit(kit: Types.Kit, defs: Defs, baseCells: number, magFor: (string) -> number?): Inventory
+	local inv = Inventory.new()
+	Inventory.addKit(inv, kit, defs, baseCells, magFor)
 	return inv
 end
 
