@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 4,
+    "title": "Guardian",
+    "seed": 1604,
+    "cover": [
+      "a5744d",
+      "b58457",
+      "6d4d3b",
+      "cd9c65",
+      "f5b950"
+    ],
+    "colors": {
+      "plate": "a5744d",
+      "bevel": "c99863",
+      "trim": "563d33",
+      "strap": "7a5139",
+      "accent": "f5b950",
+      "cup": "7f5a41",
+      "mount": "ba8959",
+      "metal": "977758",
+      "rim": "362d2b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "795f46",
+      "foam": "4a3730",
+      "lining": "6b4936",
+      "recess": "211c1b",
+      "wire": "352b2b",
+      "pad": "594032",
+      "stitch": "f1cc8c",
+      "hinge": "563d33",
+      "clamp": "795f46",
+      "bright": "aab9bc",
+      "felt": "4a3730",
+      "core": "201b1a",
+      "patch": "6b4936"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 9150
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "dcedbe06083e34a60e620bee59ad81403967576d882c54062bb52bc5cd4d04cf",
+    "helmet.blend": "538a40124337fcfeebfd6930a1ea5a7a431d03a625c23794f36a4a0827e92515",
+    "helmet.fbx": "51f1341776e1c42da66352e8a7e7296af51e5bb6525bb38b3b140e8643fe1ba0",
+    "palette.png": "0a2e8223a0101c406d3f39439c6ae12f575c9b6d31100202d08ce014b28e631c",
+    "preview.png": "4af00373db317d40b213dc6a13cb62b9c6cbef8153779af67d4ffab60339d8b0",
+    "side.png": "cd1c60589fa293170ec29f4487a7dee1e4bd1b9c89fad3fabd322455e1f366ed"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H16",
+    "code": "B51",
+    "tier": 5,
+    "title": "Bastion",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "455160",
+      "556171",
+      "313c49",
+      "6d7a8b",
+      "f58b3c"
+    ],
+    "colors": {
+      "plate": "4a5665",
+      "bevel": "6a7788",
+      "trim": "293340",
+      "strap": "384150",
+      "accent": "f58b3c",
+      "cup": "3a4553",
+      "mount": "5c6979",
+      "metal": "556072",
+      "rim": "171f2b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "444d5b",
+      "foam": "232c38",
+      "lining": "323b49",
+      "recess": "0e131b",
+      "wire": "202631",
+      "pad": "28313e",
+      "stitch": "ffd08a",
+      "hinge": "293340",
+      "clamp": "444d5b",
+      "bright": "aab9bc",
+      "felt": "232c38",
+      "core": "0e131a",
+      "patch": "323b49"
+    },
+    "seed": 2716,
+    "camera": [
+      32,
+      5,
+      2.21
+    ]
+  },
+  "triangles": {
+    "Helmet": 8264
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "7ca93fbe20e4431929e636e0e5f95d01592fed647aa34369486ce60358a30e3a",
+    "helmet.blend": "97dea8c68c6900eff0aa545757c8725b8772597e84268e928dd5a9ee6a623be1",
+    "helmet.fbx": "fc0b613f44f39e007134c7a90bb5e9a89e371781eec8bca52ac7d551e6dcade9",
+    "palette.png": "8328b7af02794a9fb7cc1f6ea31087a0dcbc0822bc9c4f112b6f0fc83d8fffdc",
+    "preview.png": "5337a823718cbbb1517fc8845f415011f29e55a4ac046be27940273f696d2e35",
+    "side.png": "891f44cd6bff21b8df3779659613ea97eace38aebd21653f1a3b2f5da3b9a3f2"
+  }
+}
