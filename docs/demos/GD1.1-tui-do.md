@@ -18,7 +18,9 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - `Util/LootPick`: chọn giữa nhiều thứ lục được ở gần (vật chứa, xác, rương đồ rơi). Thứ tự TẠM: gần hướng nhìn nhất trước (lệch dưới 20 độ coi như cùng hướng), cùng hướng thì gần hơn trước; lăn chuột hay lướt thì quay vòng (D-026, D-051 G17).
 - Test: mỗi luật một test, cộng một phép thử 2.000 thao tác ngẫu nhiên kiểm không mất, không nhân đôi, túi luôn hợp lệ, uid không trùng.
 
-**Đợt 2 (sau khi bản vẽ được duyệt):** Remote `MoveItem`, `SplitStack`, `QuickMove` ở server (kiểm kiểu, tần suất, khoảng cách, trạng thái, đi qua `TransactionService.run`); rương đồ rơi thay cho đồ vứt từng món trên đất; màn túi đồ, lục đồ và ô chọn thứ lục dựng theo bản vẽ.
+**Phần server (cùng nhánh, làm sớm vì luồng giáp, đạn cần rương đồ rơi):** Remote `MoveItem`, `SplitStack`, `QuickMove` ở server (kiểm kiểu, tần suất, đang mở đúng vật còn trong tầm, còn sống, đi qua `TransactionService.run`); rương đồ rơi thay cho đồ vứt từng món trên đất (khối xám tạm, tên "Rương đồ rơi", mở ngay không chờ, lấy hết thì biến mất); hai móc cho luồng khác: `ContainerService.newDrop(player)` (đồ thừa rơi ra rương đồ rơi trong một giao dịch khác, ví dụ đạn cũ khi thay đạn mà balo đầy, Tuán chọn trên thẻ của luồng giáp, đạn) và `ContainerService.addOnOpen(target, stacks, reason)` (đồ có sẵn trên xác, ví dụ giáp đã mòn của lính).
+
+**Đợt 2 (sau khi bản vẽ được duyệt):** màn túi đồ, lục đồ và ô chọn thứ lục dựng theo bản vẽ; mở balo ở gần rương đồ rơi thì thấy rương.
 
 ## Không làm trong task này
 - Giao diện mới (chờ bản vẽ GĐ1.6).
@@ -27,7 +29,8 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 
 ## File sẽ sửa
 Đợt 1: `src/Shared/Util/InventoryMove.luau`, `src/Shared/Util/DropChest.luau`, `src/Shared/Util/LootPick.luau` (mới), `src/Shared/Config/Inventory.luau`, `tests/InventoryMove.spec.luau`, `tests/DropChest.spec.luau`, `tests/LootPick.spec.luau` (mới).
-Đợt 2: `src/Server/Services/ContainerService.luau`, `InventoryService.luau`, `src/Client/Controllers/` (túi đồ, lục đồ), `src/Client/UI/`, `src/Shared/Localization/Strings.luau`.
+Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controllers/InteractController.luau` (bỏ đồ nằm trên đất), `src/Shared/Localization/Strings.luau`.
+Đợt 2: `src/Client/Controllers/` (túi đồ, lục đồ), `src/Client/UI/`, `src/Shared/Localization/Strings.luau`.
 
 ## Cách xem (Tuán tự làm)
 Đợt 1 là logic thuần: bằng chứng là test Lune trong CI. Đợt 2 (trong Studio, place trận):
