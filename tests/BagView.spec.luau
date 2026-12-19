@@ -27,60 +27,66 @@ local function names(actions): { [string]: any }
 end
 
 return function(t)
-	t.test("ô đồ: giáp có số cấp, vạch bậc, độ bền; súng có số viên, không vạch bậc; đạn có số chồng", function()
-		local armor = make("gear_armor_t4")
-		armor.durability = 55
-		armor.maxDurability = 60
-		local info = BagView.cell(defs.gear_armor_t4, armor)
-		t.eq(info.chip, 4)
-		t.eq(info.rank, 4)
-		t.eq((info.ratio :: any).value, 55)
-		t.eq((info.ratio :: any).max, 60)
-		t.eq(info.count, nil)
+	t.test(
+		"ô đồ: giáp có số cấp, vạch bậc, độ bền; súng có số viên, không vạch bậc; đạn có số chồng",
+		function()
+			local armor = make("gear_armor_t4")
+			armor.durability = 55
+			armor.maxDurability = 60
+			local info = BagView.cell(defs.gear_armor_t4, armor)
+			t.eq(info.chip, 4)
+			t.eq(info.rank, 4)
+			t.eq((info.ratio :: any).value, 55)
+			t.eq((info.ratio :: any).max, 60)
+			t.eq(info.count, nil)
 
-		local gun = make("wpn_rifle_sample")
-		gun.mag = 24
-		local gunInfo = BagView.cell(defs.wpn_rifle_sample, gun, 30)
-		t.eq(gunInfo.chip, nil)
-		t.eq(gunInfo.rank, nil, "súng không có vạch bậc (D-020)")
-		t.eq((gunInfo.ratio :: any).value, 24)
+			local gun = make("wpn_rifle_sample")
+			gun.mag = 24
+			local gunInfo = BagView.cell(defs.wpn_rifle_sample, gun, 30)
+			t.eq(gunInfo.chip, nil)
+			t.eq(gunInfo.rank, nil, "súng không có vạch bậc (D-020)")
+			t.eq((gunInfo.ratio :: any).value, 24)
 
-		local ammo = BagView.cell(defs.ammo_rifle_sample, make("ammo_rifle_sample", 120))
-		t.eq(ammo.count, 120)
-		t.eq(ammo.chip, 1)
+			local ammo = BagView.cell(defs.ammo_rifle_sample, make("ammo_rifle_sample", 120))
+			t.eq(ammo.count, 120)
+			t.eq(ammo.chip, 1)
 
-		local bandage = BagView.cell(defs.med_bandage, make("med_bandage"))
-		t.eq(bandage.chip, nil, "đồ y tế chỉ có vạch bậc, không có số cấp trên ô")
-		t.ok(bandage.rank ~= nil)
-		t.eq(bandage.count, nil)
-	end)
-
-	t.test("bảng giữa: giáp có cấp, độ bền, độ bền tối đa lúc mới, trọng lượng, giá trị", function()
-		local armor = make("gear_armor_t4")
-		armor.durability = 55
-		armor.maxDurability = 60
-		local rows = BagView.rows(defs.gear_armor_t4, armor)
-		local kinds = {}
-		for _, row in rows do
-			kinds[row.kind] = row
+			local bandage = BagView.cell(defs.med_bandage, make("med_bandage"))
+			t.eq(bandage.chip, nil, "đồ y tế chỉ có vạch bậc, không có số cấp trên ô")
+			t.ok(bandage.rank ~= nil)
+			t.eq(bandage.count, nil)
 		end
-		t.eq(kinds.tier.value, 4)
-		t.eq(kinds.durability.value, 55)
-		t.eq(kinds.durability.max, 60)
-		t.eq(kinds.maxDurability.value, 60)
-		t.eq(kinds.maxDurability.max, defs.gear_armor_t4.durability)
-		t.eq(kinds.weight.value, defs.gear_armor_t4.weight)
-		t.eq(kinds.value.value, defs.gear_armor_t4.value)
-		t.eq(kinds.rank, nil)
+	)
 
-		local med = BagView.rows(defs.med_bandage, make("med_bandage"))
-		local medKinds = {}
-		for _, row in med do
-			medKinds[row.kind] = row
+	t.test(
+		"bảng giữa: giáp có cấp, độ bền, độ bền tối đa lúc mới, trọng lượng, giá trị",
+		function()
+			local armor = make("gear_armor_t4")
+			armor.durability = 55
+			armor.maxDurability = 60
+			local rows = BagView.rows(defs.gear_armor_t4, armor)
+			local kinds = {}
+			for _, row in rows do
+				kinds[row.kind] = row
+			end
+			t.eq(kinds.tier.value, 4)
+			t.eq(kinds.durability.value, 55)
+			t.eq(kinds.durability.max, 60)
+			t.eq(kinds.maxDurability.value, 60)
+			t.eq(kinds.maxDurability.max, defs.gear_armor_t4.durability)
+			t.eq(kinds.weight.value, defs.gear_armor_t4.weight)
+			t.eq(kinds.value.value, defs.gear_armor_t4.value)
+			t.eq(kinds.rank, nil)
+
+			local med = BagView.rows(defs.med_bandage, make("med_bandage"))
+			local medKinds = {}
+			for _, row in med do
+				medKinds[row.kind] = row
+			end
+			t.ok(medKinds.rank ~= nil, "đồ y tế ghi Bậc, không ghi Cấp")
+			t.ok(medKinds.useTime ~= nil)
 		end
-		t.ok(medKinds.rank ~= nil, "đồ y tế ghi Bậc, không ghi Cấp")
-		t.ok(medKinds.useTime ~= nil)
-	end)
+	)
 
 	t.test("mức trọng lượng bốn mức theo Config/Movement", function()
 		local tiers = Movement.tiers

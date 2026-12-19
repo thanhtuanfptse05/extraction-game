@@ -12,6 +12,7 @@
 local Types = require("../Contracts/Types")
 local Inventory = require("./Inventory")
 local InventoryMove = require("./InventoryMove")
+local Stamina = require("./Stamina")
 
 type Stack = Types.Stack
 type ItemDef = Types.ItemDef
@@ -30,7 +31,16 @@ export type CellInfo = {
 	locked: boolean, -- món khởi đầu, món nhiệm vụ: không bán, không trao đổi (D-012, D-052)
 }
 
-export type RowKind = "tier" | "rank" | "durability" | "maxDurability" | "magazine" | "count" | "useTime" | "weight" | "value"
+export type RowKind =
+	"tier"
+	| "rank"
+	| "durability"
+	| "maxDurability"
+	| "magazine"
+	| "count"
+	| "useTime"
+	| "weight"
+	| "value"
 
 -- Một dòng của bảng giữa: tên dòng là khóa `bag.row.<kind>`; số do màn định dạng.
 export type Row = {
@@ -39,12 +49,17 @@ export type Row = {
 	max: number?, -- độ bền: tối đa hiện tại; độ bền tối đa: lúc còn mới (khác thì hiện "(mới: x)")
 }
 
-export type ActionName = "take" | "wear" | "equip" | "unequip" | "use" | "split" | "drop"
+-- "take" | "wear" | "equip" | "unequip" | "use" | "split" | "drop". Kiểu chuỗi trơn vì luau-lsp nới
+-- hợp các chuỗi cố định trong bảng thành string.
+export type ActionName = string
 
 -- Một nút của bảng giữa. `reasonKey`: lý do nút bị khóa (hiện dưới các nút).
 export type Action = { name: ActionName, enabled: boolean, reasonKey: string? }
 
-export type Area = InventoryMove.Place
+-- "cell" | "safe" | "equip" | "container" như InventoryMove.Place; chuỗi trơn cho phía UI vì luau-lsp nới hợp
+-- các chuỗi cố định trong bảng thành string. Ép về Place ngay trước khi gọi InventoryMove.
+export type Area = string
+type Place = InventoryMove.Place
 
 export type WeightInfo = { level: number, key: string, fraction: number }
 
@@ -106,7 +121,7 @@ function BagView.rows(def: ItemDef, stack: Stack, magazine: number?): { Row }
 end
 
 -- Mức trọng lượng (D-005), như HUD trong trận: chỉ số mức, khóa tên mức, phần đã dùng (0..1, chặn ở 1).
-function BagView.weight(weight: number, capacity: number, tiers: { Types.Tier }): WeightInfo
+function BagView.weight(weight: number, capacity: number, tiers: { Stamina.Tier }): WeightInfo
 	local fraction = if capacity > 0 then weight / capacity else 1
 	local level = #tiers
 	for index, tier in tiers do
@@ -139,15 +154,22 @@ end
 
 -- Kéo (from, key) thả vào (to, toKey) có được không (toKey nil = chỗ hợp lệ đầu tiên).
 function BagView.canMove(ctx: InventoryMove.Context, from: Area, key: any, to: Area, toKey: any): boolean
-	return InventoryMove.move(copyContext(ctx), from, key, to, toKey)
+	return InventoryMove.move(copyContext(ctx), from :: Place, key, to :: Place, toKey)
 end
 
-function BagView.canSplit(ctx: InventoryMove.Context, from: Area, key: any, count: number, to: Area?, toKey: any): boolean
-	return InventoryMove.split(copyContext(ctx), from, key, count, to, toKey)
+function BagView.canSplit(
+	ctx: InventoryMove.Context,
+	from: Area,
+	key: any,
+	count: number,
+	to: Area?,
+	toKey: any
+): boolean
+	return InventoryMove.split(copyContext(ctx), from :: Place, key, count, to :: Place?, toKey)
 end
 
 function BagView.canQuickMove(ctx: InventoryMove.Context, from: Area, key: any): boolean
-	return InventoryMove.quickMove(copyContext(ctx), from, key)
+	return InventoryMove.quickMove(copyContext(ctx), from :: Place, key)
 end
 
 local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?
@@ -176,7 +198,10 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 	local wearable = #Inventory.slotsFor(def.kind) > 0
 	if area == "container" then
 		local canTake = BagView.canMove(ctx, area, key, "cell", nil)
-		table.insert(actions, { name = "take", enabled = canTake, reasonKey = if canTake then nil else "bag.reason.full" })
+		table.insert(
+			actions,
+			{ name = "take", enabled = canTake, reasonKey = if canTake then nil else "bag.reason.full" }
+		)
 		if wearable then
 			-- Ô trống đầu tiên hợp với món, không có thì món đang mặc đổi chỗ sang ô của món vừa lấy
 			-- (bản vẽ 2a chú thích 5; InventoryMove chọn ô như vậy khi toKey là nil).
@@ -207,7 +232,10 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 	end
 	if def.stack > 1 and stack.count > 1 then
 		local canSplit = BagView.canSplit(ctx, area, key, 1)
-		table.insert(actions, { name = "split", enabled = canSplit, reasonKey = if canSplit then nil else "bag.reason.full" })
+		table.insert(
+			actions,
+			{ name = "split", enabled = canSplit, reasonKey = if canSplit then nil else "bag.reason.full" }
+		)
 	end
 	table.insert(actions, { name = "drop", enabled = true })
 	return actions
