@@ -21,7 +21,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local TransactionService = require(script.Parent.TransactionService)
 
-local InventoryService = {}
+local InventoryService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 InventoryService.defs = Items.byId
 InventoryService.baseCells = Config.baseCells

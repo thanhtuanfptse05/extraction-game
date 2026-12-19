@@ -10,7 +10,7 @@ local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local MovementController = require(script.Parent.MovementController)
 local StatusHud = require(script.Parent.Parent.UI.StatusHud)
 
-local StatusHudController = {}
+local StatusHudController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 -- Tắt thanh máu và bảng người chơi mặc định của Roblox: game có thanh máu riêng, và Tab dùng để mở balo.
 local function hideDefaultGui()
