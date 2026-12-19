@@ -34,6 +34,14 @@ export type CellLook = {
 	label: string, -- màu chữ góc
 }
 
+-- Vùng chữ tên món trong ô chưa có icon, tính bằng px bản vẽ từ mép ô.
+export type NameBox = {
+	top: number,
+	bottom: number,
+	side: number,
+	visible: boolean,
+}
+
 local Style = {}
 
 Style.buttonStates = { "idle", "hover", "press", "disabled" } :: { ButtonState }
@@ -119,6 +127,32 @@ end
 -- TextSize của Roblox cho một cỡ chữ của bản vẽ (xem Tokens.font.lineRatio).
 function Style.textSize(designPx: number): number
 	return math.floor(designPx * Tokens.font.lineRatio + 0.5)
+end
+
+-- Vùng cho tên món trong ô cao `height` khi chưa có icon: dưới chữ góc trên trái (nếu có), trên đỉnh số
+-- chồng góc dưới phải (nếu có). Đo theo chân chữ và đỉnh chữ số của Kanit, không theo hộp dòng.
+function Style.cellNameBox(height: number, hasCorner: boolean, hasCount: boolean): NameBox
+	local size = Tokens.size
+	local font = Tokens.font
+	local cornerStyle: Tokens.TextStyleName = "tiny"
+	local countStyle: Tokens.TextStyleName = "count"
+	local edge = size.stroke + size.cellCornerX
+	local top = edge
+	if hasCorner then
+		local line = Style.textSize(Tokens.text[cornerStyle].size)
+		top = math.ceil(size.stroke + size.cellCornerY + line * font.baseline + size.cellNameGap)
+	end
+	local bottom = edge
+	if hasCount then
+		local line = Style.textSize(Tokens.text[countStyle].size)
+		bottom = math.ceil(size.stroke + size.cellCountY + line * (1 - font.digitTop) + size.cellNameGap)
+	end
+	return {
+		top = top,
+		bottom = bottom,
+		side = edge,
+		visible = height - top - bottom >= Style.textSize(size.cellNameMin),
+	}
 end
 
 -- Độ rộng nút: viền, đệm hai bên, chữ, ô phím (nếu có); không nhỏ hơn chỗ bấm tối thiểu.

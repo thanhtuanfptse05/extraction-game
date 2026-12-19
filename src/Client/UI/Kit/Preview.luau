@@ -449,6 +449,25 @@ local function buildLoot(board: Frame)
 	local weight =
 		Bar.create({ name = "Weight", color = hex(Tokens.bar.weight), layoutOrder = 5, parent = gear.content })
 	weight.set(0.28)
+	-- Hai ô an toàn (không mất khi chết) và chú thích bên phải, như bản vẽ.
+	local safe = clear(gear.content, "Safe")
+	safe.LayoutOrder = 6
+	safe.Size = UDim2.fromOffset(366 - 2 * (size.stroke + size.panelPadding), size.cell)
+	list(safe, Enum.FillDirection.Horizontal, size.cellGap, Enum.VerticalAlignment.Center)
+	local safeViews: { Cell.View? } = { item("item.ammo_rifle_sample.name", 60, 2), nil }
+	for i = 1, 2 do
+		local cell = Cell.create({ name = `Safe{i}`, layoutOrder = i, parent = safe })
+		cell.set(safeViews[i])
+	end
+	local safeHint = text(safe, {
+		name = "Hint",
+		style = "small",
+		key = "loot.safe_hint",
+		color = hex(Tokens.color.frameTextDim),
+		wrap = true,
+	}, 3)
+	safeHint.instance.AutomaticSize = Enum.AutomaticSize.Y
+	safeHint.instance.Size = UDim2.new(1, -(2 * size.cell + 2 * size.cellGap + 4), 0, 0)
 
 	-- Bảng 2: thông tin món đang chọn.
 	local cardWidth = BOARD_WIDTH - x - 28 - 366 - 230 - 24

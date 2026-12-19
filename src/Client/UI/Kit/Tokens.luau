@@ -109,6 +109,10 @@ Tokens.size = {
 	cellCornerY = 4,
 	cellCountX = 5, -- số chồng góc dưới phải
 	cellCountY = 3,
+	-- Tên món thay icon khi chưa có icon (TẠM, tới khi có icon I01-I12): cách chữ góc và số chồng 2 px,
+	-- cỡ từ 12 xuống tối thiểu 8; chỗ trống thấp hơn một dòng cỡ 8 thì ẩn tên.
+	cellNameGap = 2,
+	cellNameMin = 8,
 	cellIconScale = 42 / 62, -- ảnh món chiếm 42 px trong ô 62
 	tierStrip = 4,
 	barHeight = 20,
@@ -139,8 +143,11 @@ Tokens.font = {
 	family = "rbxassetid://12187373592",
 	-- TextSize của Roblox là chiều cao một dòng, còn font-size của bản vẽ là cỡ chữ.
 	-- Một dòng Kanit cao 1,495 lần cỡ chữ (hhea 1100 + 395 trên 1000), nên TextSize = px bản vẽ × 1,495.
-	-- TẠM: so cạnh bản vẽ trong Studio rồi chỉnh.
+	-- Đã so trong Studio 19/12: chữ "Take" cỡ 18 ra TextSize 27, rộng 40 px như bản vẽ.
 	lineRatio = 1.495,
+	-- Vị trí trong một dòng, tính từ đỉnh dòng, theo phần của chiều cao dòng:
+	baseline = 1100 / 1495, -- chân chữ
+	digitTop = (1100 - 654) / 1495, -- đỉnh chữ số và chữ hoa (cao 654 trên 1000)
 }
 
 Tokens.motion = {

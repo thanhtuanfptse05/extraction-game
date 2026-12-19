@@ -341,6 +341,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Ô dùng nhanh",
 		context = "Tiêu đề hàng nút gán ô dùng nhanh",
 	},
+	["loot.safe_hint"] = {
+		en = "Safe slots: kept when you die",
+		vi = "Ô an toàn: không mất khi chết",
+		context = "Chú thích cạnh 2 ô an toàn trong bảng trang bị",
+	},
 	["loot.slot.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",

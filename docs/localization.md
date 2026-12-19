@@ -23,3 +23,5 @@ Tên menu trên Creator Dashboard có thể đổi theo thời gian; hướng d�
 ## Thử trong Studio
 
 Dùng **Test › Player Emulator** (hoặc mục Language trong cài đặt Studio, tùy phiên bản) để đổi ngôn ngữ người chơi, rồi Play lại.
+
+Khi chạy thử bằng Studio MCP (không bấm được Player Emulator), đặt thuộc tính `DevLocale` trên workspace, phía server, lúc đang Play: `workspace:SetAttribute("DevLocale", "vi-vn")`, bỏ bằng `workspace:SetAttribute("DevLocale", nil)`. Chữ đổi ngay, không cần Play lại. Thuộc tính này chỉ có tác dụng trong Studio; game đã publish bỏ qua nó. Chỉ đổi được giữa các ngôn ngữ có trong bảng chuỗi của repo (en, vi); ngôn ngữ khác cần Translator của game đã publish.

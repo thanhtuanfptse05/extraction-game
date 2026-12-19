@@ -137,22 +137,23 @@ function Cell.create(options: Options): Cell
 	icon.Visible = false
 	icon.Parent = face
 
-	-- Chưa có icon thì hiện tên món, gói trong ô, quá dài thì cắt bằng dấu ba chấm.
-	local inset = size.stroke + size.cellCornerX
+	-- Chưa có icon thì hiện tên món (TẠM, tới khi có icon) trong chỗ trống giữa chữ góc và số chồng.
+	-- Chữ tự thu nhỏ cho vừa (không ngắt giữa một từ); chỗ trống quá thấp thì ẩn (Style.cellNameBox).
 	local nameLabel = Label.create({
 		name = "ItemName",
 		style = "tiny",
 		color = Color3.fromHex(Tokens.color.cellText),
 		xAlign = Enum.TextXAlignment.Center,
 		wrap = true,
-		truncate = true,
 		parent = face,
 	})
 	nameLabel.instance.AutomaticSize = Enum.AutomaticSize.None
-	nameLabel.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	nameLabel.instance.Position = UDim2.fromScale(0.5, 0.5)
-	nameLabel.instance.Size = UDim2.new(1, -inset * 2, 1, -inset * 2)
+	nameLabel.instance.TextScaled = true
 	nameLabel.instance.ZIndex = 2
+	local nameFit = Instance.new("UITextSizeConstraint")
+	nameFit.MaxTextSize = Label.textSize("tiny")
+	nameFit.MinTextSize = Style.textSize(size.cellNameMin)
+	nameFit.Parent = nameLabel.instance
 
 	local cornerLabel = Label.create({ name = "Corner", style = "tiny", parent = face })
 	cornerLabel.instance.Position = UDim2.fromOffset(size.stroke + size.cellCornerX, size.stroke + size.cellCornerY)
@@ -237,9 +238,12 @@ function Cell.create(options: Options): Cell
 		local image = if current then current.image else nil
 		icon.Image = image or ""
 		icon.Visible = image ~= nil
-		nameLabel.instance.Visible = current ~= nil and image == nil
-		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
 		local count = if current then current.count else nil
+		local box = Style.cellNameBox(height, cornerLabel.instance.Visible, count ~= nil)
+		nameLabel.instance.Position = UDim2.fromOffset(box.side, box.top)
+		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(box.top + box.bottom))
+		nameLabel.instance.Visible = current ~= nil and image == nil and box.visible
+		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil
 		countLabel.setValue(if count then Text.number(count) else "")
 		local tier = if current then current.tierColor else nil
@@ -276,10 +280,12 @@ function Cell.create(options: Options): Cell
 		setCornerKey = function(key: string?)
 			cornerLabel.setKey(key)
 			cornerLabel.instance.Visible = key ~= nil
+			refresh()
 		end,
 		setCornerValue = function(value: string?)
 			cornerLabel.setValue(value or "")
 			cornerLabel.instance.Visible = value ~= nil
+			refresh()
 		end,
 		forceHover = function(value: boolean?)
 			hoverForced = value

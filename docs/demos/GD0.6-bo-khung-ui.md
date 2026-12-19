@@ -17,10 +17,10 @@ Mọi số lấy từ nguồn HTML của bản vẽ (đơn vị px của bản v
    - Nút chính `#7BE86A → #3FC23F`, nút phụ `#5CC8FF → #2F9BF0`, nút nguy hiểm `#FF7A6A → #EF4040`, nút trung tính `#F2F5FB → #CFD8E8`, nút bị khóa `#8793AD` chữ `#D5DBE8`.
    - Thanh máu `#FF4D4D`, thể lực `#FFD23C`, đói `#FF9A3C`, khát `#4FD0FF`, trọng lượng `#FFFFFF`; rãnh thanh màu viền.
    - Chữ Kanit (Creator Store, `rbxassetid://12187373592`): đậm 800 cho tiêu đề, nút, số; 600 cho chữ thường.
-   - `TextSize` của Roblox là chiều cao một dòng, còn cỡ chữ của bản vẽ là cỡ chữ; một dòng Kanit cao 1,495 lần cỡ chữ, nên `TextSize` = px bản vẽ × 1,495 (chữ nút 18 thành 27). Số tạm, so trong Studio rồi chỉnh.
+   - `TextSize` của Roblox là chiều cao một dòng, còn cỡ chữ của bản vẽ là cỡ chữ; một dòng Kanit cao 1,495 lần cỡ chữ, nên `TextSize` = px bản vẽ × 1,495 (chữ nút 18 thành 27). Đã so trong Studio ngày 19/12: chữ "Take" rộng 40 px, cao 26 px ở tỉ lệ 1, khớp bản vẽ (42 px theo số đo font).
 2. **Bảng** `Kit/Panel`: nền chuyển màu, viền 3, bo 18, gờ dưới 5 màu viền, đệm 14; tiêu đề 19 có viền chữ, chữ phụ bên phải.
 3. **Nút** `Kit/Button`: 4 loại (chính, phụ, nguy hiểm, trung tính) × 4 trạng thái (thường, rê chuột, đang nhấn, bị khóa). Cao 44, đệm ngang 18, bo 12, viền 3, gờ dưới 4, chữ 18. Rê chuột sáng hơn; đang nhấn thì nút lún xuống bằng gờ (trạng thái này không có trong bản vẽ, thêm để ngón tay thấy đã bấm). Ô phím tắt nhỏ (F) chỉ hiện khi có bàn phím. Rộng theo chữ (`AutomaticSize`), nên chữ dịch dài không bị cắt.
-4. **Ô đồ** `Kit/Cell`: 62 × 62, bo 12, viền 3. Trạng thái: trống (nền tối trong), có đồ, có số chồng, rê chuột, đang chọn (viền đỏ 4), bị khóa (ổ khóa, mờ 50%). Vạch cấp 4 px ở chân ô, màu nhận qua tham số. Chữ góc trên trái (tên ô hay phím ô dùng nhanh). Chưa có icon nên ô hiện tên món như hiện nay.
+4. **Ô đồ** `Kit/Cell`: 62 × 62, bo 12, viền 3. Trạng thái: trống (nền tối trong), có đồ, có số chồng, rê chuột, đang chọn (viền đỏ 4), bị khóa (ổ khóa, mờ 50%). Vạch cấp 4 px ở chân ô, màu nhận qua tham số. Chữ góc trên trái (tên ô hay phím ô dùng nhanh). Chưa có icon nên ô hiện tên món (tạm) trong chỗ trống giữa chữ góc và số chồng, chữ tự thu nhỏ cho vừa; ô dùng nhanh 54 quá chật nên ẩn tên, chỉ còn phím, số chồng và vạch cấp.
 5. **Thanh** `Kit/Bar`: cao 20, viền 3, bo 9, rãnh màu viền; icon và số bên phải tùy chọn.
 6. **Chữ** `Kit/Label`: các cỡ tiêu đề lớn 34, tiêu đề 19 đến 22, chữ thường 15, chữ nhỏ 12 đến 13, số lớn 40; chữ trên cảnh game có viền chữ 2 và bóng đổ xuống. Chữ luôn qua `Text.get` và tự vẽ lại khi đổi ngôn ngữ.
 7. **Co giãn** `Kit/Scale`: một `UIScale` theo chiều cao màn hình như các màn hiện có (chia 900, kẹp 0,8 đến 1,5); trên máy cảm ứng không thu nhỏ dưới 1, để chỗ bấm luôn từ 44 trở lên (số tạm, chỉnh ở GĐ6).
@@ -39,7 +39,8 @@ Mọi số lấy từ nguồn HTML của bản vẽ (đơn vị px của bản v
 ## File sẽ sửa
 - `src/Client/UI/Kit/` (mới): `Tokens.luau`, `Style.luau`, `Panel.luau`, `Button.luau`, `Cell.luau`, `Bar.luau`, `Label.luau`, `Scale.luau`, `Preview.luau`
 - `src/Client/Controllers/KitPreviewController.luau` (mới)
-- `src/Shared/Localization/Strings.luau` (thêm `common.take` "Lấy", `common.cancel` "Hủy": nút dùng chung, phím tắt hiện riêng trong ô nhỏ)
+- `src/Shared/Localization/Strings.luau` (thêm `common.take` "Lấy", `common.cancel` "Hủy": nút dùng chung, phím tắt hiện riêng trong ô nhỏ; `loot.safe_hint` chú thích hàng ô an toàn)
+- `src/Shared/Util/Text.luau`, `docs/localization.md`: thuộc tính `DevLocale` chỉ có tác dụng trong Studio, ép ngôn ngữ khi chụp bằng Studio MCP (MCP không bấm được Player Emulator). Thêm sau lần chụp đầu.
 - `tests/UIKit.spec.luau` (mới)
 - `docs/design/ui-kit/` (mới): bản vẽ, nguồn HTML, `README.md` bảng số
 - `docs/demos/GD0.6-bo-khung-ui.md`, `docs/DEVLOG.md` (thêm dòng)
@@ -50,12 +51,12 @@ Mọi số lấy từ nguồn HTML của bản vẽ (đơn vị px của bản v
 3. Giữa màn hình hiện bảng xem thử. Mở `docs/design/ui-kit/mau-C-ban-ve.png` bên cạnh: nút, ô đồ, thanh, chữ phải cùng màu, cùng dáng.
 4. Rê chuột lên nút và ô: sáng lên. Giữ chuột trên nút: nút lún xuống. Bấm một ô: viền đỏ chuyển sang ô đó. Nút bị khóa không phản ứng.
 5. Test tab > Device: chọn một điện thoại, Play lại: chạm vào nút và ô được, ô phím tắt F ẩn.
-6. Test tab > Player Emulator: đổi sang English rồi Deutsch: chữ đổi theo, không tràn, nút giãn theo chữ dài.
+6. Test tab > Player Emulator: đổi sang English rồi Tiếng Việt: chữ đổi theo, không tràn, nút giãn theo chữ dài. (Hoặc khi đang Play, ở thanh lệnh phía server: `workspace:SetAttribute("DevLocale", "vi-vn")`.) Ngôn ngữ thứ ba như Deutsch chỉ thấy được sau khi publish, vì trong Studio chưa có bản dịch tự động của Roblox: Studio sẽ hiện tiếng Anh.
 7. Tắt: `workspace:SetAttribute("KitPreview", nil)`. Chơi bình thường: các màn chặng A y như trước.
 
 ## Bằng chứng đính trong PR
 - Ảnh Studio màn xem thử đặt cạnh bản vẽ, ghi số các chỗ lệch đã sửa.
-- Ảnh ba trạng thái nút (thường, rê, nhấn), ảnh màn xem thử bằng tiếng Anh và tiếng Đức, ảnh trên khung điện thoại.
+- Ảnh ba trạng thái nút (thường, rê, nhấn), ảnh màn xem thử bằng tiếng Anh và tiếng Việt. Ảnh trên khung điện thoại Tuán tự xem ở bước 5 (Studio MCP không bật được giả lập thiết bị).
 - Output `lune run tests/run`, CI xanh.
 
 ## Tiêu chí đạt

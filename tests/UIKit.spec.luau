@@ -187,4 +187,32 @@ return function(t)
 			t.ok(style.weight >= 500 and style.weight <= 800, `độ đậm {name}`)
 		end
 	end)
+
+	-- Bug Studio 19/12: tên món chồng lên số chồng và chữ góc ("Sample ri120", "Backpack" đè tên).
+	t.test("tên món trong ô không chồng lên chữ góc và số chồng", function()
+		local size = Tokens.size
+		local cornerBaseline = size.stroke
+			+ size.cellCornerY
+			+ Style.textSize(Tokens.text.tiny.size) * Tokens.font.baseline
+		local countLine = Style.textSize(Tokens.text.count.size)
+		local countDigitTop = size.stroke + size.cellCountY + countLine * (1 - Tokens.font.digitTop)
+		for _, height in { size.cell, size.cellQuick } do
+			for _, corner in { false, true } do
+				for _, count in { false, true } do
+					local box = Style.cellNameBox(height, corner, count)
+					local label = `ô {height}, góc {corner}, số {count}`
+					if corner then
+						t.ok(box.top > cornerBaseline, `{label}: tên dưới chữ góc`)
+					end
+					if count then
+						t.ok(box.bottom > countDigitTop, `{label}: tên trên số chồng`)
+					end
+					t.ok(box.top >= box.side and box.bottom >= box.side, `{label}: không sát viền`)
+				end
+			end
+		end
+		t.eq(Style.cellNameBox(size.cell, false, true).visible, true, "ô balo có số chồng vẫn hiện tên")
+		t.eq(Style.cellNameBox(size.cell, true, false).visible, true, "ô trang bị có nhãn ô vẫn hiện tên")
+		t.eq(Style.cellNameBox(size.cellQuick, true, true).visible, false, "ô dùng nhanh quá chật thì ẩn tên")
+	end)
 end
