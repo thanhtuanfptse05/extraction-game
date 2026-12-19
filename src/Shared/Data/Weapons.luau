@@ -12,7 +12,7 @@ local rifle: Types.GunDef = {
 	reloadTime = 2.2,
 	bulletSpeed = 600,
 	range = 400,
-	ammo = "ammo_rifle_sample",
+	ammoType = "rifle", -- đạn súng trường (D-020)
 	spread = { stand = 0.5, walk = 1.5, sprint = 4 },
 	aimSpreadMul = 0.5,
 	bloomPerShot = 0.3,

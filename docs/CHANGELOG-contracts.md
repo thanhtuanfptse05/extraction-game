@@ -22,3 +22,13 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 
 ## v2, bổ sung - 2026-12-16 (A9 sửa theo đối chiếu)
 - Chỉ thêm, không tăng version: `Types.ItemDef` thêm `rarity` (tùy chọn, chừa sẵn theo ý Tuán). Các bậc độ hiếm chưa chốt, chưa dùng ở đâu.
+
+## v3 - 2026-12-19 (GĐ0.2 hợp đồng vật phẩm bản 3)
+- `Types.Stack`: mỗi món là một bản ghi có mã riêng `uid` (bắt buộc), thêm `magAmmo`, `durability`, `maxDurability`, `lock`, `quest` (tùy chọn). Chuyển chỗ giữ uid; gộp chồng thì uid phần gộp vào mất; tạo mới hay tách chồng thì uid mới.
+- `Types.ItemLock` mới: `"starter"` (gói khởi đầu), `"quest"` (đồ nhiệm vụ NPC giao) (D-012, D-015, D-052, D-082).
+- `Types.ItemKind` thêm `armor`, `helmet`, `headgear`, `light`, `repair`, `material`, `cash`, `quest` (D-014, D-019, D-020, D-055, D-083).
+- `Types.ItemDef`: bỏ `rarity` (chưa dùng ở đâu), thêm `rank` (bậc 1..7; giáp, giáp đầu, đạn, đồ sửa giáp thì bậc là cấp; súng không có, D-020, D-054), `durability` (độ bền tối đa khi mới), `ammoType` (loại đạn).
+- `Types.GunDef`: `ammo` (id món đạn) đổi thành `ammoType` (loại đạn của nhóm súng, D-020).
+- `Types.EquipSlot` thêm `armor`, `head` (một ô đội đầu cho giáp đầu hoặc mũ đặc biệt, D-014). `Types.Inventory` thêm `safe` (ô an toàn, D-012).
+- `Remotes.PutItem`, `Remotes.DropItem`: `from` nhận thêm `"safe"`.
+- `Data/`: mọi món trừ súng có `rank` (số tạm theo giá), đạn mẫu có `ammoType = "rifle"`, súng mẫu dùng `ammoType`.
