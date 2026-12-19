@@ -18,6 +18,10 @@ Thay C2 bằng `all` để lấy cả bảy bộ. Trang index.html cho phép ch�
 
 Bảy thư mục tên C cũ trong kho chỉ cung cấp ảnh mới theo đường dẫn mà công cụ tạo tài liệu GD1 đang dùng. Chỉ các thư mục A chứa model giáp. Dùng `python scripts/generate.py armor --tier C6 --out ./work/armor` để lấy A18 Phantom.
 
+## Đạn và súng
+
+[Tra 13 bộ đạn theo 27 tên súng](../../assets/models/Model%20Game/Ammo/README.md) · [Dựng lại và kiểm FBX](references/ammo.md)
+
 ## Balo
 
 - [Vol.02](modules/backpack/VOL02.md) có bảng đo từng mẫu, cách dựng, cách kiểm và các lỗi thường gặp.

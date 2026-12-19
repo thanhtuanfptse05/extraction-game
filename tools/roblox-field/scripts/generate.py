@@ -3,7 +3,7 @@ from pathlib import Path
 import runpy
 import sys
 
-CATEGORIES = ("sets", "backpack", "armor", "helmet", "weapon")
+CATEGORIES = ("sets", "backpack", "armor", "helmet", "weapon", "ammo")
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -18,6 +18,10 @@ def main():
         raise ValueError("Unknown field category " + role)
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT / "scripts"))
+    if role == "ammo":
+        import ammo
+        ammo.run(rest)
+        return
     import gear
     if gear.handles(role, rest):
         gear.run(role, rest)
