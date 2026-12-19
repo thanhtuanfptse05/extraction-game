@@ -3,6 +3,8 @@
 --   * Chuột trái bắn (súng tự động: giữ là bắn liên tục), giữ chuột phải ngắm, R thay đạn,
 --     1 2 3 chọn súng 1, súng 2, dao (câu hỏi 3).
 --   * T đổi cấp đạn cho lần thay tới (D-020, D-054; phím đề xuất của phiếu GĐ1.2, chờ bản vẽ GĐ1.6).
+--   * B đổi chế độ bắn (D-022; phím đề xuất của phiếu GĐ1.3). Một phát: mỗi lần bấm một viên; loạt: mỗi lần
+--     bấm đủ số viên của loạt; liên thanh: giữ là bắn. Đổi sang ô súng thì chờ cầm súng lên rồi mới bắn.
 --   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
 --   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), ngắm giảm một nửa, bắn liên tục tản thêm, có giật.
 --   * Máy người chơi vẽ vệt đạn ngay; server cho viên đạn bay thật và quyết định trúng hay trượt.
@@ -13,6 +15,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -44,10 +47,12 @@ local CombatController = { Places = { "raid" } } -- chỉ chạy ở place trậ
 
 local state: WeaponState = { slot = "gun1" }
 local triggerHeld = false
+local shotsLeft = 0 -- số viên còn được bắn trong lần bấm cò này (theo chế độ bắn)
 local aiming = false
 local bloom = 0
 local lastShot = -math.huge
 local lastMelee = -math.huge
+local drawEnds: number? = nil -- giờ máy người chơi khi cầm súng lên xong
 local random = Random.new()
 local stateListeners: { (WeaponState) -> () } = {}
 local hitListeners: { (boolean, boolean, boolean) -> () } = {}
@@ -154,7 +159,17 @@ local function shoot(gun: Types.GunDef)
 	local final = (look * CFrame.Angles(pitch, yaw, 0)).LookVector
 
 	Net.event("Fire"):FireServer(origin, final)
-	Tracers.fire(model, origin, final, gun.bulletSpeed, gun.range)
+	local pellets = math.max(1, gun.pellets or 1)
+	if pellets == 1 then
+		Tracers.fire(model, origin, final, gun.bulletSpeed, gun.range)
+	else
+		-- Súng săn: vẽ từng viên chì; server tự tỏa viên chì và quyết định trúng.
+		local finalLook = CFrame.lookAt(Vector3.zero, final)
+		for _ = 1, pellets do
+			local py, pp = CombatMath.coneOffset(gun.pelletSpread or 0, random:NextNumber(), random:NextNumber())
+			Tracers.fire(model, origin, (finalLook * CFrame.Angles(pp, py, 0)).LookVector, gun.bulletSpeed, gun.range)
+		end
+	end
 	state.mag = math.max(0, (state.mag or 0) - 1)
 	bloom = CombatMath.addBloom(gun, bloom)
 	CameraController.kick(gun.recoilPitch, (random:NextNumber() * 2 - 1) * gun.recoilYaw)
@@ -166,16 +181,29 @@ local function step(dt: number)
 	if gun then
 		bloom = CombatMath.recoverBloom(gun, bloom, dt)
 	end
-	if not triggerHeld or not canAct() then
+	if not canAct() then
+		shotsLeft = 0
 		return
 	end
 	local now = os.clock()
 	if gun then
+		-- Loạt bắn đi hết dù đã nhả cò; một phát và liên thanh theo cò.
+		if shotsLeft <= 0 then
+			return
+		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		if not reloading and (state.mag or 0) > 0 and now - lastShot >= CombatMath.fireInterval(gun.rpm) then
+		if (state.mag or 0) <= 0 then
+			shotsLeft = 0
+			return
+		end
+		if not reloading and CombatMath.drawn(now, drawEnds) and now - lastShot >= CombatMath.fireInterval(gun.rpm) then
 			lastShot = now
+			shotsLeft -= 1
 			shoot(gun)
 		end
+		return
+	end
+	if not triggerHeld then
 		return
 	end
 	local melee = meleeDef()
@@ -209,6 +237,7 @@ function CombatController:Start()
 		local slotChanged = incoming.slot ~= state.slot or incoming.item ~= state.item
 		state = incoming :: WeaponState
 		state.reloadEnds = if type(incoming.reloadLeft) == "number" then os.clock() + incoming.reloadLeft else nil
+		drawEnds = if type(incoming.drawLeft) == "number" then os.clock() + incoming.drawLeft else nil
 		if slotChanged then
 			bloom = 0
 			setAiming(aiming)
@@ -228,11 +257,24 @@ function CombatController:Start()
 				return
 			end
 			local ignore = if typeof(shooter) == "Instance" then shooter else nil
-			Tracers.fire(ignore, origin, direction, tonumber(speed) or 600, tonumber(range) or 400)
+			-- Vệt đạn của người khác xuất phát từ đầu nòng món đang cầm (HeldVisualService, phiếu GĐ1.3 mục 8).
+			local held = if ignore then ignore:FindFirstChild("HeldItem") else nil
+			local muzzle = if held then held:FindFirstChild(Assets.HELD_POINTS.muzzle) else nil
+			local start = if muzzle and muzzle:IsA("Attachment") then muzzle.WorldPosition else origin
+			Tracers.fire(ignore, start, direction, tonumber(speed) or 600, tonumber(range) or 400)
 		end)
 
 	bind("GameFire", { Enum.UserInputType.MouseButton1 }, function(inputState)
 		triggerHeld = inputState == Enum.UserInputState.Begin and canAct()
+		local gun = gunDef()
+		local mode: Types.FireMode = if gun
+			then (if table.find(gun.fireModes, state.fireMode :: any) then state.fireMode :: any else gun.fireModes[1])
+			else "semi"
+		if triggerHeld then
+			shotsLeft = CombatMath.shotsPerPull(mode, if gun then gun.burstCount else nil)
+		elseif mode == "auto" then
+			shotsLeft = 0
+		end
 	end)
 	bind("GameAim", { Enum.UserInputType.MouseButton2 }, function(inputState)
 		setAiming(inputState == Enum.UserInputState.Begin)
@@ -245,6 +287,11 @@ function CombatController:Start()
 	bind("GameSwitchAmmo", { Enum.KeyCode.T }, function(inputState)
 		if inputState == Enum.UserInputState.Begin then
 			Net.event("SwitchAmmo"):FireServer()
+		end
+	end)
+	bind("GameSwitchFireMode", { Enum.KeyCode.B }, function(inputState)
+		if inputState == Enum.UserInputState.Begin then
+			Net.event("SwitchFireMode"):FireServer()
 		end
 	end)
 	local slots = { [Enum.KeyCode.One] = "gun1", [Enum.KeyCode.Two] = "gun2", [Enum.KeyCode.Three] = "melee" }
@@ -268,6 +315,7 @@ function CombatController:Start()
 	UIState.onChanged(function()
 		if UIState.anyOpen() then
 			triggerHeld = false
+			shotsLeft = 0
 			setAiming(false)
 		end
 	end)

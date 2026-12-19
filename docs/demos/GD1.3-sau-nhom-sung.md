@@ -30,24 +30,24 @@ Có đủ sáu nhóm súng, mỗi nhóm một khẩu mẫu: loại đạn riêng
 
 ## Sẽ làm
 1. **Phép tính thuần trong `Util/CombatMath.luau`** (có trong PR này): giảm theo cự ly, đổi chế độ bắn, số viên mỗi lần bấm cò, cầm súng lên, đổi cấp đạn (thứ tự đi vòng theo cấp, dùng cho GĐ1.2), sát thương sau khi xuyên mục tiêu. Test `tests/Guns.spec.luau`.
-2. **Sáu khẩu mẫu** (số đề xuất cho danh mục GĐ1.0, nằm ở `Data/`, luồng này chỉnh về sau). Tất cả `TẠM (GĐ1)`, Tuán chỉnh khi chơi thử:
+2. **Sáu khẩu mẫu** (số nằm ở `Data/Weapons.luau`, luồng điều phối viết bản đầu trong PR 47 của GĐ1.0, luồng này giữ và chỉnh). Tất cả `TẠM (GĐ1)`, Tuán chỉnh khi chơi thử:
 
    | Nhóm | Sát thương mỗi viên | Phát/phút | Băng | Thay đạn (giây) | Tầm hiệu quả: đủ tới / giảm tới / còn lại | Độ ồn (stud) | Cầm lên (giây) | Chế độ bắn |
    |---|---|---|---|---|---|---|---|---|
-   | Súng lục | 22 | 400 | 12 | 1,4 | 20 / 45 / 50% | 60 | 0,3 | một phát |
-   | Tiểu liên | 16 | 800 | 30 | 1,8 | 25 / 50 / 45% | 70 | 0,45 | liên thanh, một phát |
-   | Súng săn | 12 x 8 viên chì | 70 | 6 | 3,0 | 8 / 25 / 20% | 100 | 0,7 | một phát |
-   | Súng trường | 25 | 600 | 30 | 2,2 | 40 / 90 / 60% | 110 | 0,6 | liên thanh, một phát |
-   | Súng bắn tỉa | 80 | 45 | 5 | 3,2 | 80 / 160 / 70% | 150 | 0,9 | một phát |
-   | Súng máy | 24 | 650 | 100 | 6,0 | 45 / 100 / 60% | 130 | 1,2 | liên thanh |
+   | Súng lục | 20 | 400 | 15 | 1,5 | 25 / 70 / 50% | 60 | 0,3 | một phát |
+   | Tiểu liên | 16 | 800 | 30 | 2 | 20 / 60 / 45% | 70 | 0,45 | liên thanh, một phát |
+   | Súng săn | 12 x 8 viên chì | 70 | 6 | 3,5 | 8 / 30 / 20% | 110 | 0,6 | một phát |
+   | Súng trường | 25 | 600 | 30 | 2,2 | 50 / 150 / 60% | 120 | 0,6 | liên thanh, loạt 3 viên, một phát |
+   | Súng bắn tỉa | 75 | 45 | 5 | 3 | 150 / 400 / 80% | 180 | 0,9 | một phát |
+   | Súng máy | 24 | 700 | 100 | 5 | 50 / 160 / 60% | 150 | 1,1 | liên thanh |
 
-   Độ lệch, độ giật, tốc độ đạn bay, tầm bay tối đa và trọng lượng: đặt quanh khẩu súng trường mẫu hiện có (súng tỉa chính xác hơn khi đứng yên nhưng lệch nhiều khi di chuyển, súng máy lệch nhiều hơn), ghi đủ số trong PR nối vào game. Súng săn: 8 viên chì tỏa trong nón 4 độ quanh hướng bắn.
-   Để so: vùng nhìn rõ của người chơi xa 60 stud, lính nhìn 50 stud, lính nghe tiếng súng hiện cố định 80 stud.
-3. **Đặc tính mẫu** (`TẠM`): súng bắn tỉa xuyên thêm 1 mục tiêu, mỗi mục tiêu đi qua còn 60% sát thương (`Config/Combat.pierceDamageMul`); viên bị giáp chặn thì dừng lại. Tỉ lệ gây trạng thái xấu của từng khẩu: luồng này đề xuất số, luồng "GĐ1 trạng thái xấu và phần còn lại" chốt khóa trạng thái và cách tính mức chấn thương; đề xuất khởi đầu: súng lục, tiểu liên chảy máu 10%; súng săn chảy máu 25%, gãy xương 10%; súng trường, súng máy chảy máu 15%; súng bắn tỉa gãy xương 20%, chấn thương 30%.
+   Độ lệch, độ giật, tốc độ đạn bay, tầm bay tối đa: xem `Data/Weapons.luau`. Súng săn: 8 viên chì tỏa trong nón 4 độ quanh hướng bắn.
+   Để so: vùng nhìn rõ của người chơi xa 60 stud, lính nhìn 50 stud; món không ghi độ ồn thì địch nghe trong 80 stud (`Config/Enemies.hearRange`).
+3. **Đặc tính mẫu** (`TẠM`): súng bắn tỉa xuyên thêm 1 mục tiêu, mỗi mục tiêu đi qua còn 60% sát thương (`Config/Combat.pierceDamageMul`); viên bị giáp chặn thì dừng lại. Tỉ lệ gây trạng thái xấu theo bảng của phiếu GĐ1.4 (luồng trạng thái xấu chốt cách tính mức chấn thương): súng lục, tiểu liên chảy máu 10%, chấn thương 20%; súng săn chảy máu 25%, gãy xương 10%, chấn thương 30%; súng trường, súng máy chảy máu 15%, chấn thương 25%; súng bắn tỉa gãy xương 20%, chấn thương 30%; dao chảy máu 40%.
 4. **Giảm theo cự ly** (`WeaponService`): mỗi viên nhớ quãng đã bay; lúc trúng, sát thương gốc nhân `CombatMath.falloff` rồi mới đi qua giáp (GĐ1.2). Súng săn: mỗi viên chì là một viên riêng, tự giảm theo cự ly và tự gặp giáp.
 5. **Độ ồn**: tiếng súng báo cho địch kèm độ ồn của khẩu; lính và quái nghe được khi ở trong bán kính độ ồn (thay cho 80 stud cố định của `Config/Enemies.hearRange`, giữ số đó cho món không có độ ồn).
 6. **Cầm súng lên**: đổi sang ô súng từ ô khác, hay từ món đang cầm khác (dao, đèn pin của GĐ1.5), thì server ghi lúc cầm xong; trước lúc đó không bắn, không thay đạn. Máy người chơi biết lúc cầm xong qua `WeaponState` để không bắn hụt. Dao không có thời gian cầm lên.
-7. **Chế độ bắn**: Remote `SwitchFireMode`; server nhớ chế độ của từng khẩu trong trận (theo uid, không lưu hồ sơ), mặc định là chế độ đầu của khẩu. Máy người chơi: một phát mỗi lần bấm, liên thanh khi giữ, loạt bắn đủ số viên mỗi lần bấm; server vẫn chỉ cho bắn theo nhịp của khẩu. Phím trên PC theo bản vẽ GĐ1.6 (luồng này đề xuất phím B; đổi cấp đạn đề xuất phím T, GĐ1.2).
+7. **Chế độ bắn**: Remote `SwitchFireMode`; chế độ đang chọn ghi vào `Stack.fireMode` của khẩu súng (hợp đồng GĐ1.0, đi theo súng), mặc định là chế độ đầu của khẩu. Máy người chơi: một phát mỗi lần bấm, liên thanh khi giữ, loạt bắn đủ số viên mỗi lần bấm; server vẫn chỉ cho bắn theo nhịp của khẩu. Phím trên PC theo bản vẽ GĐ1.6 (luồng này đề xuất phím B; đổi cấp đạn đề xuất phím T, GĐ1.2).
 8. **Súng trên tay**: server gắn khối xám đơn giản vào tay phải nhân vật khi cầm súng hay dao, theo tên điểm gắn của hợp đồng model (tay cầm, đầu nòng), cỡ theo nhóm súng; luồng model giao model thì thay bằng model, không sửa code. Vệt đạn của người khác xuất phát từ đầu nòng.
 9. **Ô vũ khí** hiện chế độ bắn và lúc đang cầm súng lên theo bản vẽ GĐ1.6.
 10. **Tên trung tính tạm** cho sáu khẩu và sáu loại đạn, có en và vi trong `Strings.luau` (nếu GĐ1.0 chưa thêm).
@@ -106,6 +106,6 @@ Cuối đợt 2 (sau khi phần nối vào game merge), trên máy TJOL theo m�
 
 ## Điều chưa biết
 - Mọi số ở mục "Sẽ làm" 2 và 3 là số tạm, chưa chơi thử lần nào.
-- Loạt bắn ("burst") có trong khung nhưng chưa khẩu mẫu nào dùng; thiết kế không nói có hay không, khẩu nào có là nội dung của vòng thiết kế map.
+- Loạt bắn ("burst"): thiết kế không nói khẩu nào có; danh mục GĐ1.0 cho khẩu súng trường mẫu loạt 3 viên để thử khung. Khẩu nào có thật là nội dung của vòng thiết kế map.
 - Đổi từ súng này sang súng kia cũng tính là "cầm món khác rồi cầm lại súng", nên cũng phải chờ cầm lên. Đây là cách đọc của luồng này.
 - Khối xám trên tay nhìn được tới đâu còn tùy hợp đồng model GĐ1.0 (tên điểm gắn, cỡ).

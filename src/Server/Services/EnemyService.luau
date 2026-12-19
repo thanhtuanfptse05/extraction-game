@@ -1,7 +1,8 @@
 --!strict
 -- Kẻ địch (bản giao phần 4, D-008; kế hoạch A5): một loại lính cầm súng, một loại quái hoang cắn.
 --   * Vùng nhìn giới hạn (50 stud, nón 90°, bị vật cản che); ban đêm lính nhìn ngắn đi, quái không.
---   * Nghe tiếng súng của người chơi trong 80 stud: đi tới gần chỗ phát ra, lệch tới 10 stud. Không nghe bước chân.
+--   * Nghe tiếng súng của người chơi trong bán kính độ ồn của khẩu súng (GunDef.noise, D-022; thiếu thì
+--     Config.hearRange): đi tới gần chỗ phát ra, lệch tới 10 stud. Không nghe bước chân.
 --   * Chưa thấy ai: lính đi tuần quanh chỗ đứng, quái lang thang quanh chỗ của nó.
 --   * Thấy người chơi: quái lao vào cắn; lính đứng giữ chỗ, gọi đồng bọn trong 30 stud, rồi bắn.
 --   * Mất dấu 8 giây thì quay về. Không hồi sinh. Chết để lại xác (lục ở A6).
@@ -376,7 +377,7 @@ local function think(brain: Brain, now: number)
 end
 
 -- Nghe tiếng súng của người chơi.
-local function onShot(position: Vector3, shooter: Model?)
+local function onShot(position: Vector3, shooter: Model?, noise: number?)
 	if CombatService.sideOf(shooter) ~= "player" then
 		return
 	end
@@ -386,7 +387,7 @@ local function onShot(position: Vector3, shooter: Model?)
 			continue
 		end
 		local dx, dz = position.X - brain.root.Position.X, position.Z - brain.root.Position.Z
-		if EnemySense.hears(dx, dz, Config.hearRange) then
+		if EnemySense.hears(dx, dz, if noise and noise > 0 then noise else Config.hearRange) then
 			local x, z = EnemySense.offsetPoint(
 				position.X,
 				position.Z,
