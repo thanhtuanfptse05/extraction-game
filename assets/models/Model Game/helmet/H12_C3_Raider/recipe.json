@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H12",
+    "code": "A31",
+    "tier": 3,
+    "title": "Raider",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "587a96",
+      "698ca8",
+      "3d576d",
+      "83a6c3",
+      "70d4df"
+    ],
+    "colors": {
+      "plate": "6084a1",
+      "bevel": "80a4c1",
+      "trim": "32485d",
+      "strap": "435e76",
+      "accent": "70d4df",
+      "cup": "4a6780",
+      "mount": "7296b3",
+      "metal": "627d97",
+      "rim": "202d42",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "4e6479",
+      "foam": "2c3e53",
+      "lining": "3c556c",
+      "recess": "141c29",
+      "wire": "212c3c",
+      "pad": "32465d",
+      "stitch": "d7ebef",
+      "hinge": "32485d",
+      "clamp": "4e6479",
+      "bright": "aab9bc",
+      "felt": "2c3e53",
+      "core": "131b28",
+      "patch": "3c556c"
+    },
+    "seed": 2712,
+    "camera": [
+      32,
+      5,
+      2.17
+    ]
+  },
+  "triangles": {
+    "Helmet": 5602
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "30f00cbb8918e5e9b30d6423c57a6257a5373c4363234f2d39a1614f9f01f918",
+    "helmet.blend": "c3a46d50a1b2c5743d4e7e7e872986469c972092e56327197a3172bedfc3f8cd",
+    "helmet.fbx": "82660e4c3870f7458eca8b5614cdd6ac587543d919ef421b01da49e52e51e2a4",
+    "palette.png": "1fc90e0c844116054ba3c3705643d6af596c90d70d48fc13e51807151bb30af6",
+    "preview.png": "0e69e2183ccdff0282539ddefbc03ebbe88d6c536446042d2c04b26d0dfd74d5",
+    "side.png": "985341bad87160e99eb375ab6eb14682191e7162a8063b240ecbcafe5f358b2e"
+  }
+}
