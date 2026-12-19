@@ -27,7 +27,7 @@ local INTERACT_KEY = Enum.KeyCode.F
 local FACING_COS = math.cos(math.rad(60)) -- phải quay về phía vật trong khoảng này
 local HIGHLIGHT_RANGE = 70
 
-local InteractController = {}
+local InteractController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local highlights: { [Instance]: Highlight } = {}
 local focused: Instance? = nil

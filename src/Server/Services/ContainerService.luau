@@ -30,7 +30,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local CONTAINER_TAG = "Container"
 local GROUND_TAG = "GroundItem"
 
-local ContainerService = {}
+local ContainerService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local contents: { [Instance]: { Types.Stack } } = {}
 local viewing: { [Player]: Instance } = {}
@@ -105,7 +105,7 @@ local function sendView(player: Player)
 	local list = contentsOf(target)
 	local copy: { Types.Stack } = {}
 	for _, stack in list do
-		table.insert(copy, { id = stack.id, count = stack.count, mag = stack.mag })
+		table.insert(copy, Inventory.copyStack(stack))
 	end
 	local titleKey = target:GetAttribute("TitleKey")
 	Net.event("ContainerView"):FireClient(player, {
@@ -250,6 +250,18 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 	return target, contentsOf(target)
 end
 
+-- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị hoặc ô an toàn.
+local function validFrom(from: any, key: any): boolean
+	if from == "cell" then
+		return Net.isInt(key, 1, 64)
+	elseif from == "safe" then
+		return Net.isInt(key, 1, Config.safeCells)
+	elseif from == "equip" then
+		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
+	end
+	return false
+end
+
 function ContainerService:Init()
 	Net.event("ContainerView")
 end
@@ -291,11 +303,7 @@ function ContainerService:Start()
 		if target == nil or list == nil or inv == nil then
 			return
 		end
-		if from == "cell" and not Net.isInt(key, 1, 64) then
-			return
-		elseif from == "equip" and (type(key) ~= "string" or table.find(Inventory.EQUIP_SLOTS, key) == nil) then
-			return
-		elseif from ~= "cell" and from ~= "equip" then
+		if not validFrom(from, key) then
 			return
 		end
 		if Inventory.putInto(list, inv, Items.byId, Config.baseCells, from, key) then
@@ -309,11 +317,7 @@ function ContainerService:Start()
 		if inv == nil or rootOf(player) == nil then
 			return
 		end
-		if from == "cell" and not Net.isInt(key, 1, 64) then
-			return
-		elseif from == "equip" and (type(key) ~= "string" or table.find(Inventory.EQUIP_SLOTS, key) == nil) then
-			return
-		elseif from ~= "cell" and from ~= "equip" then
+		if not validFrom(from, key) then
 			return
 		end
 		local stack = Inventory.removeAt(inv, Items.byId, Config.baseCells, from, key)

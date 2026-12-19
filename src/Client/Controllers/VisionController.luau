@@ -22,7 +22,7 @@ local RunService = game:GetService("RunService")
 
 local TARGET_TAG = "VisionTarget"
 
-local VisionController = {}
+local VisionController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local hidden: { [Instance]: boolean } = {}
 

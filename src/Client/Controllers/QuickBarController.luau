@@ -18,7 +18,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local KEYS = { Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven }
 local CELL = 60
 
-local QuickBarController = {}
+local QuickBarController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 QuickBarController.keys = KEYS
 
@@ -75,7 +75,8 @@ function QuickBarController:Start()
 		for i, cell in cells do
 			local id = inventory.quick[i]
 			if id then
-				cell.set({ id = id, count = InventoryController.countOf(id) }, nil)
+				-- Ô dùng nhanh hiện tổng số của một loại đồ, không phải một món cụ thể: uid rỗng.
+				cell.set({ uid = "", id = id, count = InventoryController.countOf(id) }, nil)
 			else
 				cell.set(nil, nil)
 			end

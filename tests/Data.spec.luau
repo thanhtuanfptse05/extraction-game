@@ -22,9 +22,55 @@ return function(t)
 		end
 	end)
 
-	t.test("súng dùng đạn có thật", function()
+	t.test("súng có món đạn cùng loại đạn", function()
 		for _, gun in Weapons.guns do
-			t.ok(Items.byId[gun.ammo] ~= nil and Items.byId[gun.ammo].kind == "ammo", gun.id)
+			local found = false
+			for _, def in Items.byId do
+				if def.kind == "ammo" and def.ammoType == gun.ammoType then
+					found = true
+				end
+			end
+			t.ok(found, `{gun.id}: không có đạn loại {gun.ammoType}`)
+		end
+	end)
+
+	-- Hợp đồng v3 (GĐ0.2), luật D-014, D-019, D-020, D-054.
+	t.test("bậc: mọi món trừ súng có bậc 1..7, súng không có", function()
+		for id, def in Items.byId do
+			if def.kind == "gun" then
+				t.eq(def.rank, nil, `{id}: súng không có bậc`)
+			else
+				local rank = def.rank
+				t.ok(rank ~= nil and rank >= 1 and rank <= 7 and rank == math.floor(rank), `{id}: bậc sai`)
+			end
+		end
+	end)
+
+	t.test("độ bền chỉ có ở giáp, giáp đầu, mũ đặc biệt, đèn", function()
+		local allowed = { armor = true, helmet = true, headgear = true, light = true }
+		for id, def in Items.byId do
+			if def.durability ~= nil then
+				t.ok(allowed[def.kind] == true and def.durability > 0, `{id}: không được có độ bền`)
+			end
+		end
+	end)
+
+	t.test("xếp chồng: chỉ đạn, tiền nhặt, vật liệu chồng lên được", function()
+		local stackable = { ammo = true, cash = true, material = true }
+		for id, def in Items.byId do
+			if not stackable[def.kind] then
+				t.eq(def.stack, 1, `{id}: nhóm {def.kind} mỗi món một ô`)
+			end
+		end
+	end)
+
+	t.test("đạn có loại đạn, món khác thì không", function()
+		for id, def in Items.byId do
+			if def.kind == "ammo" then
+				t.ok(type(def.ammoType) == "string" and def.ammoType ~= "", `{id}: thiếu loại đạn`)
+			else
+				t.eq(def.ammoType, nil, `{id}: không phải đạn`)
+			end
 		end
 	end)
 

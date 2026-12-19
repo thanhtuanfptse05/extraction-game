@@ -221,9 +221,19 @@ local Strings: { [string]: Entry } = {
 		vi = "Đạn",
 		context = "Nhóm vật phẩm",
 	},
+	["item_kind.armor"] = {
+		en = "Body armor",
+		vi = "Giáp thân",
+		context = "Nhóm vật phẩm",
+	},
 	["item_kind.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.cash"] = {
+		en = "Cash",
+		vi = "Tiền mặt",
 		context = "Nhóm vật phẩm",
 	},
 	["item_kind.food"] = {
@@ -236,9 +246,29 @@ local Strings: { [string]: Entry } = {
 		vi = "Súng",
 		context = "Nhóm vật phẩm",
 	},
+	["item_kind.headgear"] = {
+		en = "Special headgear",
+		vi = "Mũ đặc biệt",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.helmet"] = {
+		en = "Helmet",
+		vi = "Giáp đầu",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.light"] = {
+		en = "Light",
+		vi = "Đèn",
+		context = "Nhóm vật phẩm",
+	},
 	["item_kind.loot"] = {
 		en = "Loot",
 		vi = "Đồ bán được",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.material"] = {
+		en = "Material",
+		vi = "Vật liệu",
 		context = "Nhóm vật phẩm",
 	},
 	["item_kind.med"] = {
@@ -249,6 +279,16 @@ local Strings: { [string]: Entry } = {
 	["item_kind.melee"] = {
 		en = "Melee weapon",
 		vi = "Vũ khí cận chiến",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.quest"] = {
+		en = "Quest item",
+		vi = "Đồ nhiệm vụ",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.repair"] = {
+		en = "Armor repair",
+		vi = "Đồ sửa giáp",
 		context = "Nhóm vật phẩm",
 	},
 	["loot.backpack"] = {

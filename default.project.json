@@ -3,6 +3,12 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
+      "PlaceRole": {
+        "$className": "StringValue",
+        "$properties": {
+          "Value": "raid"
+        }
+      },
       "Shared": {
         "$path": "src/Shared"
       },

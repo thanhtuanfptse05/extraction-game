@@ -1,7 +1,7 @@
 --!strict
 -- Logic thuần của rút, chết, tổng kết (bản giao phần 6, D-010; kế hoạch A7). Test bằng Lune.
 --   * Đứng trong vòng rút đủ thời gian thì rút; ra khỏi vòng thì đếm lại từ đầu.
---   * Chết: mất hết đồ trừ dao (ô melee).
+--   * Chết: mất hết đồ trừ vũ khí cận chiến (ô melee) và đồ trong ô an toàn (D-010, D-012).
 --   * Tổng kết: số địch đã hạ, giá trị đồ kiếm thêm so với lúc vào trận (chết thì 0), thời gian trận.
 --     Đồ mang vào trận không tính (Tuán chọn 16/12).
 
@@ -35,7 +35,7 @@ function Raid.stepExtract(waited: number?, inside: boolean, dt: number, need: nu
 	return now, now >= need - 1e-6 -- chừa sai số khi cộng dồn số lẻ
 end
 
--- Chết: bỏ mọi thứ trừ các ô trang bị trong KEEP_ON_DEATH. Sửa thẳng túi đồ, trả về số món đã mất.
+-- Chết: bỏ mọi thứ trừ các ô trang bị trong KEEP_ON_DEATH và ô an toàn. Sửa thẳng túi đồ, trả về số món đã mất.
 function Raid.loseOnDeath(inv: Types.Inventory): number
 	local lost = 0
 	for slot in inv.equipment do
