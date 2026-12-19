@@ -10,8 +10,10 @@
 --   * Xác lính: món trang bị hiện ở hàng ô trang bị như của mình (bản vẽ 2a), còn lại là balo của xác.
 
 local Types = require("../Contracts/Types")
+local Armor = require("./Armor")
 local Inventory = require("./Inventory")
 local InventoryMove = require("./InventoryMove")
+local RepairKit = require("./RepairKit")
 local Stamina = require("./Stamina")
 
 type Stack = Types.Stack
@@ -34,6 +36,7 @@ export type CellInfo = {
 export type RowKind =
 	"tier"
 	| "rank"
+	| "points"
 	| "durability"
 	| "maxDurability"
 	| "magazine"
@@ -49,12 +52,26 @@ export type Row = {
 	max: number?, -- độ bền: tối đa hiện tại; độ bền tối đa: lúc còn mới (khác thì hiện "(mới: x)")
 }
 
+-- Xem trước một lần sửa bằng đồ sửa giáp đang chọn (bản vẽ 1b khung 5): sửa món đang mặc thì độ bền, độ bền
+-- tối đa đổi ra sao, hoặc vì sao không sửa được. Chạy đúng phép tính của server (Util/RepairKit, Util/Armor).
+export type RepairPreview = {
+	target: string, -- RepairSpec.target: "armor" | "helmet"
+	tier: number?, -- cấp món đang mặc; nil là chưa mặc món đúng loại
+	reason: string?, -- RepairKit.Reason khi không sửa được; nil là sửa được
+	durability: number?, -- độ bền và độ bền tối đa hiện tại của món đang mặc
+	maxDurability: number?,
+	after: number?, -- độ bền và độ bền tối đa sau khi sửa (khi sửa được)
+	afterMax: number?,
+	maxLoss: number?, -- độ bền tối đa mất đi
+	pointsLeft: number?, -- điểm còn lại trong đồ sửa sau lần sửa
+}
+
 -- "take" | "wear" | "equip" | "unequip" | "use" | "split" | "drop". Kiểu chuỗi trơn vì luau-lsp nới
 -- hợp các chuỗi cố định trong bảng thành string.
 export type ActionName = string
 
 -- Một nút của bảng giữa. `reasonKey`: lý do nút bị khóa (hiện dưới các nút).
-export type Action = { name: ActionName, enabled: boolean, reasonKey: string? }
+export type Action = { name: ActionName, enabled: boolean, reasonKey: string?, reasonArgs: { [string]: any }? }
 
 -- "cell" | "safe" | "equip" | "container" như InventoryMove.Place; chuỗi trơn cho phía UI vì luau-lsp nới hợp
 -- các chuỗi cố định trong bảng thành string. Ép về Place ngay trước khi gọi InventoryMove.
@@ -88,6 +105,8 @@ function BagView.cell(def: ItemDef, stack: Stack, magazine: number?): CellInfo
 	}
 	if def.kind == "gun" and magazine then
 		info.ratio = { value = stack.mag or 0, max = magazine }
+	elseif def.repair then
+		info.ratio = { value = math.ceil(RepairKit.pointsOf(stack, def)), max = def.repair.points }
 	elseif def.durability and stack.durability then
 		info.ratio = { value = math.floor(stack.durability), max = math.floor(stack.maxDurability or def.durability) }
 	elseif def.stack > 1 or stack.count > 1 then
@@ -100,6 +119,13 @@ function BagView.rows(def: ItemDef, stack: Stack, magazine: number?): { Row }
 	local rows: { Row } = {}
 	if def.rank then
 		table.insert(rows, { kind = if HAS_TIER[def.kind] then "tier" else "rank", value = def.rank })
+	end
+	if def.repair then
+		-- Điểm sửa còn lại (sửa thừa thì điểm thừa ở lại, Tuán chọn 19/12). Làm tròn lên: còn 0,4 điểm vẫn là còn.
+		table.insert(
+			rows,
+			{ kind = "points", value = math.ceil(RepairKit.pointsOf(stack, def)), max = def.repair.points }
+		)
 	end
 	if def.durability then
 		local max = stack.maxDurability or def.durability
@@ -118,6 +144,51 @@ function BagView.rows(def: ItemDef, stack: Stack, magazine: number?): { Row }
 	table.insert(rows, { kind = "weight", value = def.weight * stack.count })
 	table.insert(rows, { kind = "value", value = def.value * stack.count })
 	return rows
+end
+
+-- Xem trước sửa giáp bằng đồ sửa `stack` cho món đang mặc trong `inv`. nil khi món không phải đồ sửa giáp.
+-- `inBag`: đồ sửa đang ở balo, bấm Dùng thì server chọn đồ sửa cùng loại còn ít điểm nhất (RepairKit.pick), nên
+-- xem trước đúng món sẽ được dùng. Ở chỗ khác (ô an toàn, vật đang lục) thì xem như dùng chính món này.
+function BagView.repairPreview(
+	inv: Types.Inventory,
+	stack: Stack,
+	def: ItemDef,
+	defs: Defs,
+	tuning: Armor.Tuning,
+	inBag: boolean?
+): RepairPreview?
+	local spec = def.repair
+	if spec == nil then
+		return nil
+	end
+	local preview: RepairPreview = { target = spec.target }
+	local slot = RepairKit.SLOTS[spec.target]
+	local piece = if slot then (inv.equipment :: any)[slot] :: Stack? else nil
+	local pieceDef = if piece then defs[piece.id] else nil
+	if piece and pieceDef and pieceDef.kind == spec.target then
+		preview.tier = pieceDef.rank or 1
+		preview.durability = piece.durability
+		preview.maxDurability = piece.maxDurability
+	end
+	local plan, reason
+	if inBag then
+		plan, reason = RepairKit.plan(inv, def, defs, tuning, nil)
+	else
+		-- Túi tạm chỉ có món đang mặc và chính đồ sửa này.
+		local probe = Inventory.new()
+		probe.equipment = inv.equipment
+		probe.cells = { [1] = stack }
+		plan, reason = RepairKit.plan(probe, def, defs, tuning, stack.uid)
+	end
+	if plan == nil then
+		preview.reason = reason or "no_piece"
+		return preview
+	end
+	preview.after = plan.repair.durability
+	preview.afterMax = plan.repair.maxDurability
+	preview.maxLoss = plan.repair.maxLoss
+	preview.pointsLeft = plan.pointsLeft
+	return preview
 end
 
 -- Mức trọng lượng (D-005), như HUD trong trận: chỉ số mức, khóa tên mức, phần đã dùng (0..1, chặn ở 1).

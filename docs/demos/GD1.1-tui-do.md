@@ -28,10 +28,10 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Lục đồ (2a, 2b): xác lính hiện hàng ô trang bị rồi balo; hàng thẻ các thứ lục được ở gần khi có từ hai thứ trở lên; Lấy hết; dải "balo hết ô"; rương đồ rơi ghi "Biến mất khi đã lấy hết"; mở balo ở gần rương đồ rơi thì rương hiện ngay ở bảng phải.
 - Danh sách chọn vật lục cạnh tâm ngắm (đề xuất duyệt cùng bản vẽ): hiện khi có từ hai thứ trong tầm, dòng chọn sáng và có phím F, lăn chuột đổi dòng (lúc đó lăn chuột không phóng camera), chạm hay bấm một dòng thì mở thứ đó.
 - Remote mới `UseItem { item }` để nút Dùng trong túi đồ dùng được món không nằm ở ô dùng nhanh (cùng đường dùng đồ với ô dùng nhanh).
+- Xem trước sửa giáp (bản vẽ 1b khung 5, nhánh `claude/gd1-xem-truoc-sua-giap` xếp trên PR đồ sửa giáp của luồng giáp): chọn đồ sửa thì bảng thông tin ghi "Giáp thân cấp 4  20 / 60 → 57 / 57" và "Độ bền tối đa −3", hoặc "Không sửa được" kèm lý do và nút Dùng bị khóa. Số lấy đúng phép tính của server (`Util/RepairKit`, `Util/Armor`); đồ sửa nằm trong balo thì xem trước theo món server sẽ dùng (cùng loại còn ít điểm nhất).
 - Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
 
 ## Không làm trong task này
-- Xem trước đồ sửa giáp trong bảng thông tin (bản vẽ 1b khung 5): làm sau khi PR 51 của luồng giáp vào main, vì cần `Util/Armor`.
 - Rương kho, phòng riêng ở căn cứ (GĐ2). Ô an toàn VIP (GĐ2 trở đi).
 - Đổi luật đồ mác khóa khi bỏ vào vật chứa (xem câu hỏi 2).
 
@@ -53,6 +53,7 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 ## Chỗ khác bản vẽ (đợt 2)
 - Thẻ ở hàng thẻ lục đồ là chữ (tên vật chứa), chưa có icon từng loại vật chứa.
 - Viền đứt nét của chỗ vứt là viền liền (Roblox không có viền đứt nét sẵn).
+- Đồ sửa giáp có thêm dòng "Điểm sửa 40 / 60" và góc ô ghi điểm còn lại, vì Tuán chọn ngày 19/12 là điểm sửa thừa ở lại trong đồ sửa (bản vẽ vẽ trước lựa chọn này). Đồ sửa nằm ngoài balo thì nút Dùng khóa, ghi "Chuyển vào balo rồi mới dùng được", vì server chỉ dùng đồ sửa trong balo.
 - Chưa có mũi tên chỉ vật đang chọn trên cảnh 3D; vật đang chọn được tô viền trắng đậm hơn các vật khác.
 
 ## Giả thuyết cần thử

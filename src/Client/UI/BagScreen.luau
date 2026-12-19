@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -937,13 +938,39 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			end
 		end
 		local container = current.container
+		local actions = BagView.actions(context(), selection.area, selection.key)
+		local repair =
+			BagView.repairPreview(current.inventory, stack, def, Items.byId, Combat.armor, selection.area == "cell")
+		if repair then
+			-- Nút Dùng của đồ sửa giáp: server chỉ dùng đồ sửa trong balo, và không dùng khi không sửa được.
+			local reasonKey: string? = nil
+			if selection.area ~= "cell" then
+				reasonKey = "bag.repair.reason.move_to_bag"
+			elseif repair.reason == "no_piece" then
+				reasonKey = `hud.notice.repair_no_{repair.target}`
+			elseif repair.reason == "tier_low" then
+				reasonKey = "bag.repair.reason.tier_low"
+			elseif repair.reason == "full" then
+				reasonKey = "hud.notice.repair_full"
+			elseif repair.reason then
+				reasonKey = "hud.notice.repair_no_gain"
+			end
+			for _, action in actions do
+				if action.name == "use" and reasonKey then
+					action.enabled = false
+					action.reasonKey = reasonKey
+					action.reasonArgs = { count = Text.number(Combat.armor.kitMaxGap) }
+				end
+			end
+		end
 		return {
 			view = view,
 			nameKey = def.nameKey,
-			kindKey = `item_kind.{def.kind}`,
+			kindKey = if def.repair then `bag.repair.kind_{def.repair.target}` else `item_kind.{def.kind}`,
 			placeKey = if selection.area == "container" and container then container.titleKey else nil,
 			rows = BagView.rows(def, stack, magazineOf(def)),
-			actions = BagView.actions(context(), selection.area, selection.key),
+			repair = repair,
+			actions = actions,
 			wear = WEAR_KINDS[def.kind] == true,
 			tagged = stack.lock ~= nil,
 			quick = quick,

@@ -2,9 +2,11 @@
 -- Màn túi đồ và lục đồ (GĐ1.1 đợt 2, bản vẽ GĐ1.6 đã duyệt): ô đồ hiện gì, bảng giữa có dòng và nút gì,
 -- đoán trước kéo thả có được không mà không đổi túi thật.
 local BagView = require("../src/Shared/Util/BagView")
+local Combat = require("../src/Shared/Config/Combat")
 local Inventory = require("../src/Shared/Util/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Movement = require("../src/Shared/Config/Movement")
+local RepairKit = require("../src/Shared/Util/RepairKit")
 
 local defs = Items.byId
 local BASE = 6
@@ -218,4 +220,83 @@ return function(t)
 		t.eq(BagView.splitStep(119, 5, 120), 119)
 		t.eq(BagView.splitStep(1, 0, 2), 1)
 	end)
+	t.test(
+		"đồ sửa giáp: góc ô và dòng điểm sửa là điểm còn lại (làm tròn lên) trên điểm lúc mới",
+		function()
+			local kit = make("gear_repair_armor_t4")
+			local max = defs.gear_repair_armor_t4.repair.points
+			local fresh = BagView.cell(defs.gear_repair_armor_t4, kit)
+			t.eq((fresh.ratio :: any).value, max)
+			t.eq((fresh.ratio :: any).max, max)
+			kit.points = 12.3
+			t.eq((BagView.cell(defs.gear_repair_armor_t4, kit).ratio :: any).value, 13)
+			local points
+			for _, row in BagView.rows(defs.gear_repair_armor_t4, kit) do
+				if row.kind == "points" then
+					points = row
+				end
+			end
+			t.eq(points.value, 13)
+			t.eq(points.max, max)
+		end
+	)
+
+	t.test(
+		"xem trước sửa giáp: cùng số với lần sửa thật của server, đồ sửa nằm ở đâu cũng xem được",
+		function()
+			local inv = Inventory.new()
+			local armor = make("gear_armor_t4")
+			armor.durability = 20
+			inv.equipment.armor = armor
+			local kit = make("gear_repair_armor_t4")
+			kit.points = 25
+			inv.cells[3] = kit
+			local plan = RepairKit.plan(inv, defs.gear_repair_armor_t4, defs, Combat.armor, kit.uid)
+			assert(plan, "server sửa được")
+			local preview = BagView.repairPreview(inv, kit, defs.gear_repair_armor_t4, defs, Combat.armor, true) :: any
+			t.eq(preview.reason, nil)
+			t.eq(preview.tier, 4)
+			t.eq(preview.durability, 20)
+			t.eq(preview.after, plan.repair.durability)
+			t.eq(preview.afterMax, plan.repair.maxDurability)
+			t.eq(preview.maxLoss, plan.repair.maxLoss)
+			t.eq(preview.pointsLeft, plan.pointsLeft)
+			t.eq(armor.durability, 20) -- chỉ xem, không sửa túi thật
+			t.eq(kit.points, 25)
+
+			-- Cùng đồ sửa nhưng đang nằm trong vật đang lục (không ở balo): số xem trước như nhau.
+			inv.cells[3] = nil
+			local onBody = BagView.repairPreview(inv, kit, defs.gear_repair_armor_t4, defs, Combat.armor) :: any
+			t.eq(onBody.after, plan.repair.durability)
+			t.eq(onBody.maxLoss, plan.repair.maxLoss)
+		end
+	)
+
+	t.test(
+		"xem trước sửa giáp: chưa mặc, còn nguyên, đồ sửa thấp hơn 3 cấp thì có lý do",
+		function()
+			local inv = Inventory.new()
+			local kit = make("gear_repair_armor_t2")
+			local none = BagView.repairPreview(inv, kit, defs.gear_repair_armor_t2, defs, Combat.armor) :: any
+			t.eq(none.reason, "no_piece")
+			t.eq(none.tier, nil)
+			t.eq(none.target, "armor")
+
+			local armor = make("gear_armor_t2")
+			inv.equipment.armor = armor
+			local full = BagView.repairPreview(inv, kit, defs.gear_repair_armor_t2, defs, Combat.armor) :: any
+			t.eq(full.reason, "full")
+
+			local high = make("gear_armor_t5")
+			high.durability = 10
+			inv.equipment.armor = high
+			local low = BagView.repairPreview(inv, kit, defs.gear_repair_armor_t2, defs, Combat.armor) :: any
+			t.eq(low.reason, "tier_low")
+			t.eq(low.tier, 5)
+			t.eq(low.durability, 10)
+			t.eq(low.after, nil)
+
+			t.eq(BagView.repairPreview(inv, make("gear_armor_t4"), defs.gear_armor_t4, defs, Combat.armor), nil)
+		end
+	)
 end

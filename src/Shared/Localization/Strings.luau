@@ -176,6 +176,71 @@ local Strings: { [string]: Entry } = {
 		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
 		context = "Lý do nút Lấy hay Tách bị khóa",
 	},
+	["bag.repair.armor"] = {
+		en = "Body armor",
+		vi = "Giáp thân",
+		context = "Tên dòng xem trước sửa giáp khi chưa mặc giáp thân",
+	},
+	["bag.repair.armor_tier"] = {
+		en = "Body armor tier {tier}",
+		vi = "Giáp thân cấp {tier}",
+		context = "Tên dòng xem trước sửa giáp: món đang mặc",
+	},
+	["bag.repair.cannot"] = {
+		en = "Can't repair",
+		vi = "Không sửa được",
+		context = "Bên phải dòng xem trước sửa giáp, chữ đỏ",
+	},
+	["bag.repair.full"] = {
+		en = "Full",
+		vi = "Còn nguyên",
+		context = "Bên phải dòng xem trước sửa giáp khi giáp còn nguyên độ bền",
+	},
+	["bag.repair.helmet"] = {
+		en = "Helmet",
+		vi = "Giáp đầu",
+		context = "Tên dòng xem trước sửa giáp khi chưa đội giáp đầu",
+	},
+	["bag.repair.helmet_tier"] = {
+		en = "Helmet tier {tier}",
+		vi = "Giáp đầu cấp {tier}",
+		context = "Tên dòng xem trước sửa giáp: món đang đội",
+	},
+	["bag.repair.kind_armor"] = {
+		en = "Repairs the body armor you wear",
+		vi = "Sửa giáp thân đang mặc",
+		context = "Dòng dưới tên đồ sửa giáp thân",
+	},
+	["bag.repair.kind_helmet"] = {
+		en = "Repairs the helmet you wear",
+		vi = "Sửa giáp đầu đang đội",
+		context = "Dòng dưới tên đồ sửa giáp đầu",
+	},
+	["bag.repair.loss"] = {
+		en = "−{value}",
+		vi = "−{value}",
+		context = "Độ bền tối đa mất đi khi sửa, chữ đỏ",
+	},
+	["bag.repair.not_worn"] = {
+		en = "Not worn",
+		vi = "Chưa mặc",
+		context = "Bên phải dòng xem trước sửa giáp khi chưa mặc món đúng loại",
+	},
+	["bag.repair.preview"] = {
+		en = "{now} → {after}",
+		vi = "{now} → {after}",
+		context = "Độ bền hiện tại và sau khi sửa, ví dụ 20 / 60 → 57 / 57",
+	},
+	["bag.repair.reason.move_to_bag"] = {
+		en = "Move it into your backpack to use it.",
+		vi = "Chuyển vào balo rồi mới dùng được.",
+		context = "Lý do nút Dùng của đồ sửa giáp bị khóa khi món nằm ngoài balo",
+	},
+	["bag.repair.reason.tier_low"] = {
+		en = "A kit {count} or more tiers below the armor can't repair it.",
+		vi = "Đồ sửa thấp hơn giáp {count} cấp trở lên thì không sửa được.",
+		context = "Lý do nút Dùng của đồ sửa giáp bị khóa",
+	},
 	["bag.row.durability"] = {
 		en = "Durability",
 		vi = "Độ bền",
@@ -185,6 +250,11 @@ local Strings: { [string]: Entry } = {
 		en = "Max durability",
 		vi = "Độ bền tối đa",
 		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.row.points"] = {
+		en = "Repair points",
+		vi = "Điểm sửa",
+		context = "Tên dòng ở bảng thông tin đồ sửa giáp: điểm còn lại trên điểm lúc mới",
 	},
 	["bag.row.rank"] = {
 		en = "Rarity",
