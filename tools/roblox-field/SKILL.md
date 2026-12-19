@@ -1,9 +1,13 @@
 ---
 name: roblox-field
-description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, bộ sửa, balo và bản đeo. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender.
+description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, túi ngực chiến thuật T01–T06 (chest rig), bộ sửa, balo và bản đeo. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender.
 ---
 
 # Roblox Field
+
+## Túi ngực chiến thuật T01–T06
+
+Đọc [hướng dẫn túi ngực](modules/chest-rig/GUIDE.md) và [cách dựng vải](FABRIC.md). Dùng `python scripts/generate.py chest-rig --list` để tra mẫu, `chest-rig --tier 3 --out ./work/rig` để lấy T03, `chest-rig --verify-only` để kiểm sáu mẫu. Lưu riêng ở `Model Game/chest rig`, giữ nguyên giáp và mục lục C1–C7. T01–T02 gồm dây đeo và ngăn trước. T03–T06 có thêm túi dưới theo hông. Dùng mảng vải trơn và hai vạch ở lưng.
 
 ## Bộ trang bị mặc định C1–C7
 
