@@ -163,16 +163,18 @@ local function load(player: Player)
 	local data = session.Data
 	local quit, lost = Profile.resolveQuitInRaid(data, Items.byId)
 	if quit then
-		Log.info(`{player.Name}: lần trước thoát giữa trận: tính là chết, mất {lost} món`)
+		Log.info(`{player.Name}: lần trước thoát giữa trận: tính là chết, mất {lost} ô đồ`)
 	end
 	local where = if mock then "kho giả" else store.Name
 	local body = Profile.unpackInventory(data.body, Items.byId)
-	local carried = 0
-	for _, count in Inventory.totals(body) do
-		carried += count
-	end
+	-- Đếm theo ô đồ (một chồng là một ô) như dòng chết, kèm tổng số món.
+	local stacks, carried = 0, 0
+	Inventory.each(body, function(stack: Types.Stack)
+		stacks += 1
+		carried += stack.count
+	end)
 	Log.info(
-		`{player.Name}: hồ sơ đã tải ({where}, bản {data.version}), {carried} món trên người, tiền {data.money}, stats: rút {data.stats.extracted}, chết {data.stats.died}`
+		`{player.Name}: hồ sơ đã tải ({where}, bản {data.version}), {stacks} ô đồ trên người ({carried} món), tiền {data.money}, stats: rút {data.stats.extracted}, chết {data.stats.died}`
 	)
 	wake(player)
 end

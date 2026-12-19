@@ -94,7 +94,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 				return true
 			end)
 			InventoryService.changed(player)
-			Log.info(`{player.Name} chết, mất {lost} món (giữ cận chiến và ô an toàn)`)
+			Log.info(`{player.Name} chết, mất {lost} ô đồ (giữ cận chiến và ô an toàn)`)
 		else
 			value = Raid.gainValue(Inventory.totals(inv), InventoryService.startTotals(player), Items.byId)
 		end

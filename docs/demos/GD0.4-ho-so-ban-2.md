@@ -31,7 +31,7 @@ Hồ sơ lưu được đồ trên người, ô an toàn, rương kho, phòng, t
 Người chơi hiểu được việc giữ đồ sau khi rút (đồ còn trên người ở trận sau) mà không cần chữ giải thích. Thử ở vòng chơi thử cuối đợt 1.
 
 ## Cách xem (Tuán tự làm, cuối đợt 1)
-1. Studio, Play: Output in "hồ sơ đã tải (..., bản 2), N món trên người". Lần đầu nhận bộ đồ mẫu.
+1. Studio, Play: Output in "hồ sơ đã tải (..., bản 2), N ô đồ trên người (M món)". Lần đầu nhận bộ đồ mẫu.
 2. Nhặt thêm vài món, rút. Bấm vào trận mới: đồ mang về vẫn còn, không nhận thêm bộ đồ mẫu.
 3. Chết: còn dao và đồ trong ô an toàn; vào trận mới thì nhận bộ đồ mẫu.
 4. Trên game Dev (bật API Services, bỏ `StudioTestNoSave`): rút với vài món, Stop, Play lại: đồ vẫn còn. Thoát giữa trận, Play lại: Output in "lần trước thoát giữa trận: tính là chết".
