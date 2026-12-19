@@ -15,8 +15,18 @@ export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
 	image: string?, -- ảnh món (rbxassetid://...), khi đã có icon
 	count: number?, -- số chồng; nil thì không hiện
+	-- Chữ góc dưới phải đã định dạng (độ bền "55/60", số viên trong băng); có thì thay cho count.
+	countText: string?,
 	tierColor: Color3?, -- màu vạch cấp; nil thì không có vạch
+	-- Vạch bậc nhiều màu (bậc 7 cầu vồng, Style.tierColors): có thì thay cho tierColor (GĐ1.6).
+	tierColors: { Color3 }?,
+	chip: number?, -- số cấp trong ô màu góc trên trái (giáp, đạn, đồ sửa giáp; bản vẽ GĐ1.6 1a chú thích 2)
+	chipColors: { Color3 }?, -- màu ô số cấp (một màu, hoặc các mốc cầu vồng)
+	tagged: boolean?, -- mác khóa vàng góc trên phải (đồ khởi đầu, đồ nhiệm vụ; bản vẽ 1b khung 1)
 }
+
+-- Khi đang kéo một món qua ô: nhận được (viền xanh lá) hay không (mờ, dấu cấm). Bản vẽ GĐ1.6 1b khung 2.
+export type DropState = "accept" | "reject"
 
 export type Options = {
 	name: string,
@@ -37,9 +47,38 @@ export type Cell = {
 	setCornerValue: (value: string?) -> (),
 	-- Giữ trạng thái rê chuột (màn xem thử); nil thì theo chuột.
 	forceHover: (boolean?) -> (),
+	setDropState: (DropState?) -> (),
 }
 
 local Cell = {}
+
+local CHIP = 18 -- ô số cấp (bản vẽ: 18 px, bo 5, viền 2)
+local TAG = 14 -- mác khóa vàng góc trên phải
+local ACCEPT = "#3FC23F" -- viền ô nhận được món đang kéo (màu nút chính)
+local TAG_COLOR = "#F5C518"
+
+-- Tô một khung một màu, hoặc nhiều màu trái sang phải bằng UIGradient (mốc cách đều, đứng yên).
+function Cell.paint(frame: GuiObject, colors: { Color3 })
+	local gradient = frame:FindFirstChildOfClass("UIGradient")
+	if #colors <= 1 then
+		frame.BackgroundColor3 = colors[1] or Color3.new(1, 1, 1)
+		if gradient then
+			gradient:Destroy()
+		end
+		return
+	end
+	frame.BackgroundColor3 = Color3.new(1, 1, 1)
+	if gradient == nil then
+		local made = Instance.new("UIGradient")
+		made.Parent = frame
+		gradient = made
+	end
+	local keys: { ColorSequenceKeypoint } = {}
+	for index, color in colors do
+		table.insert(keys, ColorSequenceKeypoint.new((index - 1) / (#colors - 1), color))
+	end
+	(gradient :: UIGradient).Color = ColorSequence.new(keys)
+end
 
 local LOCK_BOX = 42 -- ổ khóa vẽ trong hộp 42 px như icon của bản vẽ
 
@@ -183,6 +222,83 @@ function Cell.create(options: Options): Cell
 
 	local lock = makeLock(face, iconBox)
 
+	-- Ô số cấp: nền màu cấp, viền màu viền, số trắng có viền chữ.
+	local chip = Instance.new("Frame")
+	chip.Name = "Chip"
+	chip.Position = UDim2.fromOffset(size.stroke + 2, size.stroke + 2)
+	chip.Size = UDim2.fromOffset(CHIP, CHIP)
+	chip.BorderSizePixel = 0
+	chip.ZIndex = 4
+	chip.Visible = false
+	local chipCorner = Instance.new("UICorner")
+	chipCorner.CornerRadius = UDim.new(0, 5)
+	chipCorner.Parent = chip
+	local chipStroke = Instance.new("UIStroke")
+	chipStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	chipStroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	chipStroke.Color = Color3.fromHex(Tokens.color.outline)
+	chipStroke.Thickness = 2
+	chipStroke.Parent = chip
+	chip.Parent = face
+	local chipLabel = Label.create({
+		name = "Number",
+		style = "tiny",
+		bold = true,
+		color = Color3.fromHex(Tokens.color.white),
+		outline = true,
+		drop = false,
+		xAlign = Enum.TextXAlignment.Center,
+		parent = chip,
+	})
+	chipLabel.instance.AutomaticSize = Enum.AutomaticSize.None
+	chipLabel.instance.Size = UDim2.fromScale(1, 1)
+	chipLabel.instance.ZIndex = 5
+
+	local tag = Instance.new("Frame")
+	tag.Name = "Tag"
+	tag.AnchorPoint = Vector2.new(1, 0)
+	tag.Position = UDim2.new(1, -(size.stroke + 2), 0, size.stroke + 2)
+	tag.Size = UDim2.fromOffset(TAG, TAG)
+	tag.BackgroundColor3 = Color3.fromHex(TAG_COLOR)
+	tag.BorderSizePixel = 0
+	tag.Rotation = 45
+	tag.ZIndex = 4
+	tag.Visible = false
+	local tagStroke = Instance.new("UIStroke")
+	tagStroke.Color = Color3.fromHex(Tokens.color.outline)
+	tagStroke.Thickness = 2
+	tagStroke.Parent = tag
+	tag.Parent = face
+
+	-- Dấu cấm khi kéo món vào ô không nhận được: vòng tròn đỏ có gạch chéo.
+	local ban = Instance.new("Frame")
+	ban.Name = "Ban"
+	ban.AnchorPoint = Vector2.new(0.5, 0.5)
+	ban.Position = UDim2.fromScale(0.5, 0.5)
+	ban.Size = UDim2.fromOffset(28, 28)
+	ban.BackgroundTransparency = 1
+	ban.ZIndex = 6
+	ban.Visible = false
+	local banCorner = Instance.new("UICorner")
+	banCorner.CornerRadius = UDim.new(0.5, 0)
+	banCorner.Parent = ban
+	local banStroke = Instance.new("UIStroke")
+	banStroke.Color = Color3.fromHex(Tokens.color.accent)
+	banStroke.Thickness = 4
+	banStroke.Parent = ban
+	local slash = Instance.new("Frame")
+	slash.Name = "Slash"
+	slash.AnchorPoint = Vector2.new(0.5, 0.5)
+	slash.Position = UDim2.fromScale(0.5, 0.5)
+	slash.Size = UDim2.new(1, 0, 0, 4)
+	slash.Rotation = -45
+	slash.BackgroundColor3 = Color3.fromHex(Tokens.color.accent)
+	slash.BorderSizePixel = 0
+	slash.ZIndex = 6
+	slash.Parent = ban
+	ban.Parent = root
+	local dropState: DropState? = nil
+
 	-- Viền đang chọn nằm ngoài ô (như outline của bản vẽ), bo theo góc ô.
 	local ring = Instance.new("Frame")
 	ring.Name = "Selected"
@@ -218,11 +334,16 @@ function Cell.create(options: Options): Cell
 			selected = selected,
 			locked = locked,
 		})
+		if dropState == "reject" then
+			look.transparency = math.max(look.transparency, Tokens.motion.lockedTransparency)
+		end
 		face.BackgroundColor3 = Color3.fromHex(look.background)
 		face.BackgroundTransparency = Style.fade(look.backgroundTransparency, look.transparency)
 		stroke.Color = Color3.fromHex(look.stroke)
 		stroke.Transparency = look.transparency
-		ring.Visible = look.selected
+		ring.Visible = look.selected or dropState == "accept"
+		ringStroke.Color = Color3.fromHex(if dropState == "accept" then ACCEPT else Tokens.color.accent)
+		ban.Visible = dropState == "reject"
 		lock.Visible = look.showLock
 		cornerLabel.setColor(Color3.fromHex(look.label))
 		cornerLabel.setTransparency(look.transparency)
@@ -241,13 +362,26 @@ function Cell.create(options: Options): Cell
 		nameLabel.instance.TextSize = box.textSize
 		nameLabel.instance.Visible = current ~= nil and image == nil and box.visible
 		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
-		countLabel.instance.Visible = count ~= nil
-		countLabel.setValue(if count then Text.number(count) else "")
+		local countText = if current then current.countText else nil
+		countLabel.instance.Visible = count ~= nil or countText ~= nil
+		countLabel.setValue(countText or (if count then Text.number(count) else ""))
+		local tiers = if current then current.tierColors else nil
 		local tier = if current then current.tierColor else nil
-		strip.Visible = tier ~= nil
-		if tier then
-			strip.BackgroundColor3 = tier
+		strip.Visible = tiers ~= nil or tier ~= nil
+		if tiers then
+			Cell.paint(strip, tiers)
+		elseif tier then
+			Cell.paint(strip, { tier })
 		end
+		local chipNumber = if current then current.chip else nil
+		chip.Visible = chipNumber ~= nil
+		if chipNumber then
+			chipLabel.setValue(Text.number(chipNumber))
+			Cell.paint(chip, if current and current.chipColors then current.chipColors else { Color3.new(1, 1, 1) })
+		end
+		chip.BackgroundTransparency = look.transparency
+		chipLabel.setTransparency(look.transparency)
+		tag.Visible = current ~= nil and current.tagged == true
 	end
 
 	root:GetPropertyChangedSignal("GuiState"):Connect(refresh)
@@ -287,6 +421,12 @@ function Cell.create(options: Options): Cell
 		forceHover = function(value: boolean?)
 			hoverForced = value
 			refresh()
+		end,
+		setDropState = function(value: DropState?)
+			if dropState ~= value then
+				dropState = value
+				refresh()
+			end
 		end,
 	}
 end

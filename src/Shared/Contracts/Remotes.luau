@@ -61,6 +61,8 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 10,
 	},
 	UseQuick = { direction = "toServer", args = { "slot: number (1..4)" }, rate = 6 },
+	-- Nút Dùng trong màn túi đồ (GĐ1.1, bản vẽ GĐ1.6 bản 1): dùng một món theo id, như ô dùng nhanh.
+	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },
 	SetQuick = { direction = "toServer", args = { "slot: number (1..4)", "item: string?" }, rate = 10 },
 	Inventory = { direction = "toClient", args = { "inventory: Inventory", "info: { cells, capacity, weight }" } },
 	ActionProgress = {
@@ -92,7 +94,13 @@ local Remotes: { [string]: RemoteSpec } = {
 	},
 	SplitStack = {
 		direction = "toServer",
-		args = { 'from: "cell" | "safe" | "container"', "key: number", "count: number (1..số trong chồng - 1)" },
+		args = {
+			'from: "cell" | "safe" | "container"',
+			"key: number",
+			"count: number (1..số trong chồng - 1)",
+			'to: "cell" | "safe" | "container" | nil (nil = ô trống đầu tiên cùng chỗ)',
+			"toKey: number | nil (có to thì bắt buộc)",
+		},
 		rate = 10,
 	},
 	QuickMove = {

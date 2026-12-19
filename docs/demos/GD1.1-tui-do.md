@@ -3,7 +3,7 @@
 - **Mã task:** GĐ1.1
 - **Người làm:** Claude (luồng "Triển khai GĐ1")
 - **Nhánh:** `claude/gd1-tui-do` (đợt 1: logic thuần), các nhánh sau cho phần server và giao diện
-- **Bản thiết kế đã duyệt:** bản vẽ "túi đồ và trang bị" và "lục đồ" của GĐ1.6 (đang vẽ; phần giao diện chỉ dựng sau khi Tuán duyệt)
+- **Bản thiết kế đã duyệt:** bản vẽ GĐ1.6 1a, 1b, 1c (túi đồ và trang bị) và 2a, 2b (lục đồ), Tuán duyệt 19/12 với bộ màu 7 bậc trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (`docs/design/GD1/`, PR 54)
 - **Trạng thái:** Đã duyệt (Tuán xác nhận bản yêu cầu GĐ1 ngày 19/12, một lần cho cả giai đoạn)
 
 ## Mục tiêu
@@ -20,17 +20,25 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 
 **Phần server (cùng nhánh, làm sớm vì luồng giáp, đạn cần rương đồ rơi):** Remote `MoveItem`, `SplitStack`, `QuickMove` ở server (kiểm kiểu, tần suất, đang mở đúng vật còn trong tầm, còn sống, đi qua `TransactionService.run`); rương đồ rơi thay cho đồ vứt từng món trên đất (khối xám tạm, tên "Rương đồ rơi", mở ngay không chờ, lấy hết thì biến mất); hai móc cho luồng khác: `ContainerService.newDrop(player)` (đồ thừa rơi ra rương đồ rơi trong một giao dịch khác, ví dụ đạn cũ khi thay đạn mà balo đầy, Tuán chọn trên thẻ của luồng giáp, đạn) và `ContainerService.addOnOpen(target, stacks, reason)` (đồ có sẵn trên xác, ví dụ giáp đã mòn của lính).
 
-**Đợt 2 (sau khi bản vẽ được duyệt):** màn túi đồ, lục đồ và ô chọn thứ lục dựng theo bản vẽ; mở balo ở gần rương đồ rơi thì thấy rương.
+**Đợt 2 (nhánh `claude/gd1-tui-do-ui`, dựng theo bản vẽ đã duyệt):**
+- Màn túi đồ một bố cục cho mọi chỗ (bản vẽ 1a, 2a): bảng trái là người mình (ô trang bị đội đầu, giáp thân, balo, cận chiến 79×62, hai ô súng 164×62; lưới balo 5 cột ô 62; dòng trọng lượng; ô an toàn 2 ô), bảng giữa là thông tin món đang chọn, bảng phải là vật đang lục hoặc chỗ vứt khi không mở gì. Hàng dùng nhanh 4 ô 54 ở đáy, dòng phím ở góc dưới trái.
+- Ô đồ: vạch đáy và ô số cấp theo màu bậc (bậc 7 cầu vồng bằng UIGradient), số lượng hoặc độ bền ở góc dưới phải, mác khóa vàng. Khi kéo: ô nhận được có viền xanh, ô không nhận được mờ đi và có dấu cấm (bản vẽ 1c).
+- Bảng thông tin (1b): tên, loại, các dòng cấp hoặc bậc, độ bền (có thanh), độ bền tối đa, đạn trong băng, số lượng, thời gian dùng, nặng, giá; nút theo chỗ món đang nằm (Lấy, Mặc, Trang bị, Cởi ra, Dùng, Tách, Vứt), nút bị khóa ghi lý do; hàng gán phím 4 đến 7 cho món dùng được.
+- Kéo thả bằng chuột (kéo quá 6 px) và chạm (giữ 0,3 giây); nhấp đúp hoặc chạm hai lần là chuyển nhanh (không bao giờ vứt); Ctrl kéo hoặc nút Tách mở bảng tách (thanh trượt, nút trừ cộng giữ để lặp, ô gõ số, Enter xác nhận, Esc hủy). Tách vào ô chỉ định: `SplitStack` thêm hai tham số tùy chọn `to`, `toKey`.
+- Lục đồ (2a, 2b): xác lính hiện hàng ô trang bị rồi balo; hàng thẻ các thứ lục được ở gần khi có từ hai thứ trở lên; Lấy hết; dải "balo hết ô"; rương đồ rơi ghi "Biến mất khi đã lấy hết"; mở balo ở gần rương đồ rơi thì rương hiện ngay ở bảng phải.
+- Danh sách chọn vật lục cạnh tâm ngắm (đề xuất duyệt cùng bản vẽ): hiện khi có từ hai thứ trong tầm, dòng chọn sáng và có phím F, lăn chuột đổi dòng (lúc đó lăn chuột không phóng camera), chạm hay bấm một dòng thì mở thứ đó.
+- Remote mới `UseItem { item }` để nút Dùng trong túi đồ dùng được món không nằm ở ô dùng nhanh (cùng đường dùng đồ với ô dùng nhanh).
+- Xem trước sửa giáp (bản vẽ 1b khung 5, nhánh `claude/gd1-xem-truoc-sua-giap` xếp trên PR đồ sửa giáp của luồng giáp): chọn đồ sửa thì bảng thông tin ghi "Giáp thân cấp 4  20 / 60 → 57 / 57" và "Độ bền tối đa −3", hoặc "Không sửa được" kèm lý do và nút Dùng bị khóa. Số lấy đúng phép tính của server (`Util/RepairKit`, `Util/Armor`); đồ sửa nằm trong balo thì xem trước theo món server sẽ dùng (cùng loại còn ít điểm nhất).
+- Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
 
 ## Không làm trong task này
-- Giao diện mới (chờ bản vẽ GĐ1.6).
 - Rương kho, phòng riêng ở căn cứ (GĐ2). Ô an toàn VIP (GĐ2 trở đi).
 - Đổi luật đồ mác khóa khi bỏ vào vật chứa (xem câu hỏi 2).
 
 ## File sẽ sửa
 Đợt 1: `src/Shared/Util/InventoryMove.luau`, `src/Shared/Util/DropChest.luau`, `src/Shared/Util/LootPick.luau` (mới), `src/Shared/Config/Inventory.luau`, `tests/InventoryMove.spec.luau`, `tests/DropChest.spec.luau`, `tests/LootPick.spec.luau` (mới).
 Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controllers/InteractController.luau` (bỏ đồ nằm trên đất), `src/Shared/Localization/Strings.luau`.
-Đợt 2: `src/Client/Controllers/` (túi đồ, lục đồ), `src/Client/UI/`, `src/Shared/Localization/Strings.luau`.
+Đợt 2: `src/Client/Controllers/LootController.luau`, `InteractController.luau`, `CameraController.luau` (chặn lăn chuột khi đang chọn vật lục); `src/Client/UI/BagScreen.luau`, `BagInfo.luau`, `BagDrag.luau`, `SplitDialog.luau`, `LootPicker.luau` (mới), `Kit/Cell.luau` (màu bậc, ô số cấp, mác khóa, trạng thái nhận hay cấm khi kéo); bỏ `LootScreen.luau`; `src/Shared/Util/BagView.luau` (mới), `InventoryMove.luau` (tách vào ô chỉ định); `src/Shared/Contracts/Remotes.luau` (thêm tham số tùy chọn và Remote mới, không tăng version); `src/Server/Services/ContainerService.luau`, `ItemUseService.luau`; `src/Shared/Localization/Strings.luau`; `tests/BagView.spec.luau` (mới), `tests/InventoryMove.spec.luau`.
 
 ## Cách xem (Tuán tự làm)
 Đợt 1 là logic thuần: bằng chứng là test Lune trong CI. Đợt 2 (trong Studio, place trận):
@@ -40,7 +48,13 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 4. Vứt ba món ở cùng chỗ: thấy một rương đồ rơi; lấy hết thì rương biến mất.
 
 ## Bằng chứng đính trong PR
-Đợt 1: output `lune run tests/run`. Đợt 2: ảnh Studio từng bước của mục Cách xem.
+Đợt 1: output `lune run tests/run`. Đợt 2: ảnh Studio từng bước của mục Cách xem, chụp cùng khung với bản vẽ 1a, 1b, 2a, 2b để so.
+
+## Chỗ khác bản vẽ (đợt 2)
+- Thẻ ở hàng thẻ lục đồ là chữ (tên vật chứa), chưa có icon từng loại vật chứa.
+- Viền đứt nét của chỗ vứt là viền liền (Roblox không có viền đứt nét sẵn).
+- Đồ sửa giáp có thêm dòng "Điểm sửa 40 / 60" và góc ô ghi điểm còn lại, vì Tuán chọn ngày 19/12 là điểm sửa thừa ở lại trong đồ sửa (bản vẽ vẽ trước lựa chọn này). Đồ sửa nằm ngoài balo thì nút Dùng khóa, ghi "Chuyển vào balo rồi mới dùng được", vì server chỉ dùng đồ sửa trong balo.
+- Chưa có mũi tên chỉ vật đang chọn trên cảnh 3D; vật đang chọn được tô viền trắng đậm hơn các vật khác.
 
 ## Giả thuyết cần thử
 - Chuyển nhanh theo luật trên có đúng chỗ người chơi chờ không, hay phải kéo tay nhiều.

@@ -207,15 +207,54 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	return true
 end
 
+-- Tách thẳng vào một ô chỉ định (Ctrl + kéo, bản vẽ GĐ1.6 bản 1): ô trống thì thành chồng mới (uid mới),
+-- ô có chồng cùng loại thì gộp vào (vượt giới hạn chồng thì không tách). Ô trang bị không nhận.
+local function splitInto(ctx: Context, stack: Stack, count: number, to: string, toKey: any): boolean
+	local def = ctx.defs[stack.id]
+	if def == nil or to == "equip" or not accepts(ctx, to, toKey, def) then
+		return false
+	end
+	if to == "cell" and toKey > Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells) then
+		return false
+	end
+	local target = get(ctx, to, toKey)
+	if target == stack then
+		return false
+	end
+	if target then
+		if not Inventory.canMerge(target, stack) or target.count + count > def.stack then
+			return false
+		end
+		stack.count -= count
+		target.count += count
+		return true
+	end
+	local part = Inventory.copyStack(stack)
+	part.uid = Inventory.newUid()
+	part.count = count
+	stack.count -= count
+	if to == "container" then
+		-- Vật chứa là mảng liền: ô trống chỉ có thể là ô ngay sau món cuối.
+		table.insert(ctx.container :: { Stack }, part)
+	else
+		set(ctx, to, toKey, part)
+	end
+	return true
+end
+
 -- Tách `count` đơn vị khỏi chồng ở (from, key) thành một chồng mới (uid mới) ở ô trống đầu tiên cùng chỗ.
--- Vật chứa: chồng mới nằm ngay sau chồng cũ. Trả về true nếu tách được.
-function InventoryMove.split(ctx: Context, from: string, key: any, count: any): boolean
+-- Vật chứa: chồng mới nằm ngay sau chồng cũ. Có `to` thì tách thẳng vào (to, toKey) (splitInto).
+-- Trả về true nếu tách được.
+function InventoryMove.split(ctx: Context, from: string, key: any, count: any, to: string?, toKey: any): boolean
 	if from == "equip" or not isIndex(count) then
 		return false
 	end
 	local stack = get(ctx, from, key)
 	if stack == nil or count >= stack.count then
 		return false
+	end
+	if to ~= nil then
+		return splitInto(ctx, stack, count, to, toKey)
 	end
 	local part = Inventory.copyStack(stack)
 	part.uid = Inventory.newUid()
