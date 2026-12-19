@@ -1,0 +1,60 @@
+{
+	"_ghi_chu": "Danh sách model GĐ1 (phiếu docs/demos/GD1.7-dua-model-vao-game.md). Mỗi dòng: id = mã model (tên Model trong ReplicatedStorage.Models), nguon = thư mục trong assets/models/Model Game, loai = cách chuẩn hóa (sung, dao, cam, giap, mu, balo). Số riêng của từng món đặt ở đây, không sửa tay trên model: dai = chiều dài theo stud (súng, dao).",
+	"models": [
+		{ "id": "wpn_pistol_sample", "nguon": "Gun/Glock17", "loai": "sung", "nhom": "pistol" },
+		{ "id": "wpn_smg_sample", "nguon": "Gun/MP5", "loai": "sung", "nhom": "smg" },
+		{ "id": "wpn_shotgun_sample", "nguon": "Gun/Remington870", "loai": "sung", "nhom": "shotgun" },
+		{ "id": "wpn_rifle_sample", "nguon": "Gun/AK47", "loai": "sung", "nhom": "rifle" },
+		{ "id": "wpn_sniper_sample", "nguon": "Gun/AWM", "loai": "sung", "nhom": "sniper", "dai": 4.0 },
+		{ "id": "wpn_mg_sample", "nguon": "Gun/M249", "loai": "sung", "nhom": "mg" },
+		{ "id": "wpn_knife", "nguon": "Knife/KABARUSMC", "loai": "dao", "nhom": "knife" },
+
+		{ "id": "gear_armor_t1", "nguon": "armor/C1_Lightweight", "loai": "giap", "cap": 1 },
+		{ "id": "gear_armor_t2", "nguon": "armor/C2_Operator", "loai": "giap", "cap": 2 },
+		{ "id": "gear_armor_t3", "nguon": "armor/C3_Assault", "loai": "giap", "cap": 3 },
+		{ "id": "gear_armor_t4", "nguon": "armor/C4_Guardian", "loai": "giap", "cap": 4 },
+		{ "id": "gear_armor_t5", "nguon": "armor/C5_Breacher", "loai": "giap", "cap": 5 },
+		{ "id": "gear_armor_t6", "nguon": "armor/C6_Sentinel", "loai": "giap", "cap": 6 },
+		{ "id": "gear_armor_t7", "nguon": "armor/C7_Juggernaut", "loai": "giap", "cap": 7 },
+
+		{ "id": "gear_helmet_t1", "nguon": "helmet/C1_Scout", "loai": "mu", "cap": 1 },
+		{ "id": "gear_helmet_t2", "nguon": "helmet/C2_Operator", "loai": "mu", "cap": 2 },
+		{ "id": "gear_helmet_t3", "nguon": "helmet/C3_Assault", "loai": "mu", "cap": 3 },
+		{ "id": "gear_helmet_t4", "nguon": "helmet/C4_Guardian", "loai": "mu", "cap": 4 },
+		{ "id": "gear_helmet_t5", "nguon": "helmet/C5_Breacher", "loai": "mu", "cap": 5 },
+		{ "id": "gear_helmet_t6", "nguon": "helmet/C6_Sentinel", "loai": "mu", "cap": 6 },
+		{ "id": "gear_helmet_t7", "nguon": "helmet/C7_Juggernaut", "loai": "mu", "cap": 7 },
+
+		{ "id": "gear_repair_armor_t1", "nguon": "armor repair kit/ArmorRepairKitC1", "loai": "cam", "cap": 1 },
+		{ "id": "gear_repair_armor_t2", "nguon": "armor repair kit/ArmorRepairKitC2", "loai": "cam", "cap": 2 },
+		{ "id": "gear_repair_armor_t3", "nguon": "armor repair kit/ArmorRepairKitC3", "loai": "cam", "cap": 3 },
+		{ "id": "gear_repair_armor_t4", "nguon": "armor repair kit/ArmorRepairKitC4", "loai": "cam", "cap": 4 },
+		{ "id": "gear_repair_armor_t5", "nguon": "armor repair kit/ArmorRepairKitC5", "loai": "cam", "cap": 5 },
+		{ "id": "gear_repair_armor_t6", "nguon": "armor repair kit/ArmorRepairKitC6", "loai": "cam", "cap": 6 },
+		{ "id": "gear_repair_armor_t7", "nguon": "armor repair kit/ArmorRepairComboC7", "loai": "cam", "cap": 7 },
+		{ "id": "gear_repair_helmet_t1", "nguon": "armor repair kit/HelmetRepairKitC1", "loai": "cam", "cap": 1 },
+		{ "id": "gear_repair_helmet_t2", "nguon": "armor repair kit/HelmetRepairKitC2", "loai": "cam", "cap": 2 },
+		{ "id": "gear_repair_helmet_t3", "nguon": "armor repair kit/HelmetRepairKitC3", "loai": "cam", "cap": 3 },
+		{ "id": "gear_repair_helmet_t4", "nguon": "armor repair kit/HelmetRepairKitC4", "loai": "cam", "cap": 4 },
+		{ "id": "gear_repair_helmet_t5", "nguon": "armor repair kit/HelmetRepairKitC5", "loai": "cam", "cap": 5 },
+		{ "id": "gear_repair_helmet_t6", "nguon": "armor repair kit/HelmetRepairKitC6", "loai": "cam", "cap": 6 },
+		{ "id": "gear_repair_helmet_t7", "nguon": "armor repair kit/HelmetRepairComboC7", "loai": "cam", "cap": 7 },
+
+		{ "id": "med_gauze", "nguon": "medical/Gauze", "loai": "cam" },
+		{ "id": "med_splint", "nguon": "medical/Splint", "loai": "cam" },
+		{ "id": "med_painkillers", "nguon": "medical/Painkillers", "loai": "cam" },
+		{ "id": "med_trauma_kit", "nguon": "medical/TraumaKit", "loai": "cam" },
+		{ "id": "med_surgical_kit", "nguon": "medical/ComprehensiveKit", "loai": "cam" },
+		{ "id": "med_bandage", "nguon": "medical/FirstAidPouch", "loai": "cam" },
+		{ "id": "med_first_aid", "nguon": "medical/FirstAidBox", "loai": "cam" },
+
+		{ "id": "gear_backpack_small", "nguon": "balo/R15_Worn_Vol02/10_Gecko_10L", "loai": "balo" },
+		{ "id": "gear_backpack_sample", "nguon": "balo/R15_Worn_Vol02/14_Spectre_25L", "loai": "balo" },
+		{ "id": "gear_backpack_large", "nguon": "balo/R15_Worn_Vol02/19_Wolverine_45L", "loai": "balo" },
+		{ "id": "gear_backpack_xl", "nguon": "balo/R15_Worn_Vol02/22_Atlas_70L", "loai": "balo" },
+
+		{ "id": "item_energy_drink", "nguon": "drink/EnergyDrink", "loai": "cam" },
+		{ "id": "item_canned_food", "nguon": "food/CannedMeat", "loai": "cam" },
+		{ "id": "item_water_bottle", "nguon": "drink/WaterBottle", "loai": "cam" }
+	]
+}
