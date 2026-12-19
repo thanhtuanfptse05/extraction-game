@@ -1,0 +1,2906 @@
+{
+ "_ghi_chu": "Sinh bởi tools/models/chuan_hoa.py, không sửa tay. Trục Roblox, stud, điểm tính từ tâm hộp bao của mảnh.",
+ "models": [
+  {
+   "id": "wpn_pistol_sample",
+   "kind": "held",
+   "loai": "sung",
+   "source": "assets/models/Model Game/Gun/Glock17",
+   "size": [
+    0.2074,
+    0.6734,
+    1.108
+   ],
+   "tris": 2296,
+   "scale": 2.9762,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.2074,
+      0.6734,
+      1.108
+     ],
+     "tris": 2296,
+     "center": [
+      0.0031,
+      0.093,
+      -0.3261
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.0031,
+      -0.093,
+      0.3261
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Muzzle": {
+     "piece": "Main",
+     "pos": [
+      -0.0031,
+      0.2032,
+      -0.554
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "wpn_smg_sample",
+   "kind": "held",
+   "loai": "sung",
+   "source": "assets/models/Model Game/Gun/MP5",
+   "size": [
+    0.1762,
+    0.8996,
+    2.3179
+   ],
+   "tris": 5754,
+   "scale": 2.9762,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.1762,
+      0.8996,
+      2.3179
+     ],
+     "tris": 5754,
+     "center": [
+      0.0,
+      0.1096,
+      -0.4453
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.1096,
+      0.4453
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Support": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.132,
+      -0.3714
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Muzzle": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.1928,
+      -1.159
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "wpn_shotgun_sample",
+   "kind": "held",
+   "loai": "sung",
+   "source": "assets/models/Model Game/Gun/Remington870",
+   "size": [
+    0.2612,
+    0.6931,
+    3.5065
+   ],
+   "tris": 4576,
+   "scale": 2.9762,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.2612,
+      0.6931,
+      3.5065
+     ],
+     "tris": 4576,
+     "center": [
+      0.0,
+      -0.0541,
+      -1.0405
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.0541,
+      1.0405
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Support": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.0707,
+      -0.2178
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Muzzle": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.2655,
+      -1.7533
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "wpn_rifle_sample",
+   "kind": "held",
+   "loai": "sung",
+   "source": "assets/models/Model Game/Gun/AK47",
+   "size": [
+    0.2727,
+    1.1804,
+    2.9996
+   ],
+   "tris": 3144,
+   "scale": 2.9762,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.2727,
+      1.1804,
+      2.9996
+     ],
+     "tris": 3144,
+     "center": [
+      0.0317,
+      0.045,
+      -0.8684
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.0317,
+      -0.045,
+      0.8684
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Support": {
+     "piece": "Main",
+     "pos": [
+      -0.0317,
+      0.1716,
+      -0.1983
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Muzzle": {
+     "piece": "Main",
+     "pos": [
+      -0.0317,
+      0.2654,
+      -1.4998
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "wpn_sniper_sample",
+   "kind": "held",
+   "loai": "sung",
+   "source": "assets/models/Model Game/Gun/AWM",
+   "size": [
+    0.4445,
+    1.1063,
+    4.0
+   ],
+   "tris": 5460,
+   "scale": 2.6865,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.4445,
+      1.1063,
+      4.0
+     ],
+     "tris": 5460,
+     "center": [
+      0.0644,
+      0.2533,
+      -0.8477
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.0644,
+      -0.2533,
+      0.8477
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Support": {
+     "piece": "Main",
+     "pos": [
+      -0.0644,
+      -0.0803,
+      -0.1528
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Muzzle": {
+     "piece": "Main",
+     "pos": [
+      -0.0644,
+      0.1412,
+      -2.0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "wpn_mg_sample",
+   "kind": "held",
+   "loai": "sung",
+   "source": "assets/models/Model Game/Gun/M249",
+   "size": [
+    0.5751,
+    1.1418,
+    3.5282
+   ],
+   "tris": 7698,
+   "scale": 2.9762,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.5751,
+      1.1418,
+      3.5282
+     ],
+     "tris": 7698,
+     "center": [
+      0.0,
+      0.2974,
+      -0.7157
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.2974,
+      0.7157
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Support": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.0641,
+      -0.2927
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Muzzle": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.1391,
+      -1.7641
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "wpn_knife",
+   "kind": "held",
+   "loai": "dao",
+   "source": "assets/models/Model Game/Knife/KABARUSMC",
+   "size": [
+    0.1551,
+    0.3101,
+    1.6545
+   ],
+   "tris": 4316,
+   "scale": 2.9762,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.1551,
+      0.3101,
+      1.6545
+     ],
+     "tris": 4316,
+     "center": [
+      0.0,
+      0.006,
+      -0.4557
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.006,
+      0.4557
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t1",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C1_Lightweight",
+   "size": [
+    2.214,
+    2.706,
+    1.9574
+   ],
+   "tris": 6592,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.214,
+      2.706,
+      1.9574
+     ],
+     "tris": 6592,
+     "center": [
+      0.0,
+      3.09,
+      -0.1753
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      0.11,
+      -0.3247
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t2",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C2_Operator",
+   "size": [
+    2.453,
+    2.616,
+    1.9326
+   ],
+   "tris": 7924,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.453,
+      2.616,
+      1.9326
+     ],
+     "tris": 7924,
+     "center": [
+      0.0,
+      3.135,
+      -0.1629
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      0.065,
+      -0.3371
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t3",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C3_Assault",
+   "size": [
+    2.453,
+    3.466,
+    1.9326
+   ],
+   "tris": 8540,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.453,
+      2.4235,
+      1.9326
+     ],
+     "tris": 7940,
+     "center": [
+      0.0,
+      3.2312,
+      -0.1629
+     ]
+    },
+    {
+     "name": "LowerGuard",
+     "bodyPoint": "WaistFrontAttachment",
+     "size": [
+      1.098,
+      1.2788,
+      0.301
+     ],
+     "tris": 600,
+     "center": [
+      0.0,
+      1.6164,
+      -0.7815
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      -0.0312,
+      -0.3371
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "WaistFrontAttachment": {
+     "piece": "LowerGuard",
+     "pos": [
+      0.0,
+      0.5836,
+      0.2815
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t4",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C4_Guardian",
+   "size": [
+    2.453,
+    3.536,
+    1.9326
+   ],
+   "tris": 8164,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.453,
+      2.4235,
+      1.9326
+     ],
+     "tris": 7692,
+     "center": [
+      0.0,
+      3.2312,
+      -0.1629
+     ]
+    },
+    {
+     "name": "LowerGuard",
+     "bodyPoint": "WaistFrontAttachment",
+     "size": [
+      2.192,
+      1.3488,
+      1.3185
+     ],
+     "tris": 472,
+     "center": [
+      0.0,
+      1.5814,
+      -0.2327
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      -0.0312,
+      -0.3371
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "WaistFrontAttachment": {
+     "piece": "LowerGuard",
+     "pos": [
+      0.0,
+      0.6186,
+      -0.2673
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t5",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C5_Breacher",
+   "size": [
+    4.3953,
+    3.764,
+    1.9326
+   ],
+   "tris": 8808,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.5199,
+      2.4975,
+      1.9326
+     ],
+     "tris": 6952,
+     "center": [
+      0.0,
+      3.1942,
+      -0.1629
+     ]
+    },
+    {
+     "name": "LowerGuard",
+     "bodyPoint": "WaistFrontAttachment",
+     "size": [
+      2.192,
+      1.5768,
+      1.3065
+     ],
+     "tris": 480,
+     "center": [
+      0.0,
+      1.4674,
+      -0.2267
+     ]
+    },
+    {
+     "name": "Pauldron_L",
+     "bodyPoint": "LeftShoulderAttachment",
+     "size": [
+      1.1877,
+      1.2155,
+      1.4025
+     ],
+     "tris": 688,
+     "center": [
+      -1.6038,
+      3.7002,
+      -0.0158
+     ]
+    },
+    {
+     "name": "Pauldron_R",
+     "bodyPoint": "RightShoulderAttachment",
+     "size": [
+      1.1877,
+      1.2155,
+      1.4025
+     ],
+     "tris": 688,
+     "center": [
+      1.6038,
+      3.7002,
+      -0.0158
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      0.0058,
+      -0.3371
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "WaistFrontAttachment": {
+     "piece": "LowerGuard",
+     "pos": [
+      0.0,
+      0.7326,
+      -0.2733
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "LeftShoulderAttachment": {
+     "piece": "Pauldron_L",
+     "pos": [
+      0.1038,
+      0.2998,
+      0.0158
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "RightShoulderAttachment": {
+     "piece": "Pauldron_R",
+     "pos": [
+      -0.1038,
+      0.2998,
+      0.0158
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t6",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C6_Sentinel",
+   "size": [
+    4.3953,
+    3.8524,
+    1.9326
+   ],
+   "tris": 9504,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.5199,
+      2.5799,
+      1.9326
+     ],
+     "tris": 7648,
+     "center": [
+      0.0,
+      3.2355,
+      -0.1629
+     ]
+    },
+    {
+     "name": "LowerGuard",
+     "bodyPoint": "WaistFrontAttachment",
+     "size": [
+      2.192,
+      1.5828,
+      1.3065
+     ],
+     "tris": 480,
+     "center": [
+      0.0,
+      1.4644,
+      -0.2267
+     ]
+    },
+    {
+     "name": "Pauldron_L",
+     "bodyPoint": "LeftShoulderAttachment",
+     "size": [
+      1.1877,
+      1.2155,
+      1.4025
+     ],
+     "tris": 688,
+     "center": [
+      -1.6038,
+      3.7002,
+      -0.0158
+     ]
+    },
+    {
+     "name": "Pauldron_R",
+     "bodyPoint": "RightShoulderAttachment",
+     "size": [
+      1.1877,
+      1.2155,
+      1.4025
+     ],
+     "tris": 688,
+     "center": [
+      1.6038,
+      3.7002,
+      -0.0158
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      -0.0355,
+      -0.3371
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "WaistFrontAttachment": {
+     "piece": "LowerGuard",
+     "pos": [
+      0.0,
+      0.7356,
+      -0.2733
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "LeftShoulderAttachment": {
+     "piece": "Pauldron_L",
+     "pos": [
+      0.1038,
+      0.2998,
+      0.0158
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "RightShoulderAttachment": {
+     "piece": "Pauldron_R",
+     "pos": [
+      -0.1038,
+      0.2998,
+      0.0158
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_armor_t7",
+   "kind": "worn",
+   "loai": "giap",
+   "source": "assets/models/Model Game/armor/C7_Juggernaut",
+   "size": [
+    4.3953,
+    3.813,
+    1.9326
+   ],
+   "tris": 9852,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Vest",
+     "bodyPoint": "BodyFrontAttachment",
+     "size": [
+      2.68,
+      2.5805,
+      1.9326
+     ],
+     "tris": 7120,
+     "center": [
+      0.0,
+      3.2357,
+      -0.1629
+     ]
+    },
+    {
+     "name": "LowerGuard",
+     "bodyPoint": "WaistFrontAttachment",
+     "size": [
+      2.9811,
+      1.5428,
+      1.3264
+     ],
+     "tris": 768,
+     "center": [
+      0.0,
+      1.4844,
+      -0.2168
+     ]
+    },
+    {
+     "name": "Pauldron_L",
+     "bodyPoint": "LeftShoulderAttachment",
+     "size": [
+      1.1877,
+      1.278,
+      1.4545
+     ],
+     "tris": 982,
+     "center": [
+      -1.6038,
+      3.721,
+      -0.0418
+     ]
+    },
+    {
+     "name": "Pauldron_R",
+     "bodyPoint": "RightShoulderAttachment",
+     "size": [
+      1.1877,
+      1.278,
+      1.4545
+     ],
+     "tris": 982,
+     "center": [
+      1.6038,
+      3.721,
+      -0.0418
+     ]
+    }
+   ],
+   "points": {
+    "BodyFrontAttachment": {
+     "piece": "Vest",
+     "pos": [
+      0.0,
+      -0.0357,
+      -0.3371
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "WaistFrontAttachment": {
+     "piece": "LowerGuard",
+     "pos": [
+      0.0,
+      0.7156,
+      -0.2832
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "LeftShoulderAttachment": {
+     "piece": "Pauldron_L",
+     "pos": [
+      0.1038,
+      0.279,
+      0.0418
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "RightShoulderAttachment": {
+     "piece": "Pauldron_R",
+     "pos": [
+      -0.1038,
+      0.279,
+      0.0418
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t1",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C1_Scout",
+   "size": [
+    1.6718,
+    1.8202,
+    1.8422
+   ],
+   "tris": 5732,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.6718,
+      1.8202,
+      1.8422
+     ],
+     "tris": 5732,
+     "center": [
+      0.0,
+      4.584,
+      -0.0377
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0,
+      0.516,
+      0.0377
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t2",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C2_Operator",
+   "size": [
+    1.807,
+    1.8202,
+    1.8823
+   ],
+   "tris": 7812,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.807,
+      1.8202,
+      1.8823
+     ],
+     "tris": 7812,
+     "center": [
+      0.0,
+      4.584,
+      -0.0578
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0,
+      0.516,
+      0.0578
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t3",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C3_Assault",
+   "size": [
+    1.807,
+    1.8202,
+    1.8823
+   ],
+   "tris": 9054,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.807,
+      1.8202,
+      1.8823
+     ],
+     "tris": 9054,
+     "center": [
+      0.0,
+      4.584,
+      -0.0578
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0,
+      0.516,
+      0.0578
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t4",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C4_Guardian",
+   "size": [
+    1.8083,
+    1.7981,
+    1.9268
+   ],
+   "tris": 9150,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.8083,
+      1.7981,
+      1.9268
+     ],
+     "tris": 9150,
+     "center": [
+      -0.0006,
+      4.595,
+      -0.08
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0006,
+      0.505,
+      0.08
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t5",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C5_Breacher",
+   "size": [
+    1.807,
+    1.7691,
+    1.9354
+   ],
+   "tris": 9914,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.807,
+      1.7691,
+      1.9354
+     ],
+     "tris": 9914,
+     "center": [
+      0.0,
+      4.5757,
+      -0.0843
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0,
+      0.5243,
+      0.0843
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t6",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C6_Sentinel",
+   "size": [
+    1.762,
+    1.7303,
+    1.9837
+   ],
+   "tris": 9690,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.762,
+      1.7303,
+      1.9837
+     ],
+     "tris": 9690,
+     "center": [
+      0.0,
+      4.5694,
+      -0.1085
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0,
+      0.5306,
+      0.1085
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_helmet_t7",
+   "kind": "worn",
+   "loai": "mu",
+   "source": "assets/models/Model Game/helmet/C7_Juggernaut",
+   "size": [
+    1.805,
+    1.8502,
+    1.9489
+   ],
+   "tris": 8882,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Helmet",
+     "bodyPoint": "HatAttachment",
+     "size": [
+      1.805,
+      1.8502,
+      1.9489
+     ],
+     "tris": 8882,
+     "center": [
+      0.0,
+      4.5916,
+      -0.0911
+     ]
+    }
+   ],
+   "points": {
+    "HatAttachment": {
+     "piece": "Helmet",
+     "pos": [
+      0.0,
+      0.5084,
+      0.0911
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t1",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairKitC1",
+   "size": [
+    1.7597,
+    1.5655,
+    0.3416
+   ],
+   "tris": 2412,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.7597,
+      1.5655,
+      0.3416
+     ],
+     "tris": 2412,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.7671,
+      0.0263
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t2",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairKitC2",
+   "size": [
+    2.0429,
+    1.502,
+    0.7822
+   ],
+   "tris": 4784,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      2.0429,
+      1.502,
+      0.7822
+     ],
+     "tris": 4784,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.7124,
+      0.0295
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t3",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairKitC3",
+   "size": [
+    2.031,
+    1.5852,
+    0.9054
+   ],
+   "tris": 6316,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      2.031,
+      1.5852,
+      0.9054
+     ],
+     "tris": 6316,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.754,
+      0.1056
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t4",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairKitC4",
+   "size": [
+    1.9935,
+    1.6164,
+    0.8638
+   ],
+   "tris": 8182,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.9935,
+      1.6164,
+      0.8638
+     ],
+     "tris": 8182,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.7696,
+      0.0833
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t5",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairKitC5",
+   "size": [
+    1.9521,
+    1.6277,
+    0.7952
+   ],
+   "tris": 8554,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.9521,
+      1.6277,
+      0.7952
+     ],
+     "tris": 8554,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.0113,
+      0.7664,
+      0.0383
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t6",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairKitC6",
+   "size": [
+    1.9484,
+    1.6164,
+    0.9588
+   ],
+   "tris": 7762,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.9484,
+      1.6164,
+      0.9588
+     ],
+     "tris": 7762,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.7696,
+      0.1065
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_armor_t7",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/ArmorRepairComboC7",
+   "size": [
+    2.0655,
+    1.6669,
+    0.9749
+   ],
+   "tris": 8082,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      2.0655,
+      1.6669,
+      0.9749
+     ],
+     "tris": 8082,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.786,
+      0.1167
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t1",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairKitC1",
+   "size": [
+    1.6719,
+    1.5028,
+    0.4493
+   ],
+   "tris": 2608,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.6719,
+      1.5028,
+      0.4493
+     ],
+     "tris": 2608,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.0497,
+      0.7358,
+      0.0323
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t2",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairKitC2",
+   "size": [
+    1.8072,
+    1.45,
+    0.7163
+   ],
+   "tris": 4762,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.8072,
+      1.45,
+      0.7163
+     ],
+     "tris": 4762,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.6864,
+      0.0288
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t3",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairKitC3",
+   "size": [
+    1.771,
+    1.4708,
+    0.8656
+   ],
+   "tris": 5896,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.771,
+      1.4708,
+      0.8656
+     ],
+     "tris": 5896,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.6968,
+      0.1035
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t4",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairKitC4",
+   "size": [
+    1.814,
+    1.5228,
+    0.8212
+   ],
+   "tris": 7222,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.814,
+      1.5228,
+      0.8212
+     ],
+     "tris": 7222,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.7228,
+      0.0753
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t5",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairKitC5",
+   "size": [
+    1.7821,
+    1.5341,
+    0.7256
+   ],
+   "tris": 8582,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.7821,
+      1.5341,
+      0.7256
+     ],
+     "tris": 8582,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.0094,
+      0.7196,
+      0.0368
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t6",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairKitC6",
+   "size": [
+    1.8154,
+    1.5228,
+    0.8973
+   ],
+   "tris": 7628,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.8154,
+      1.5228,
+      0.8973
+     ],
+     "tris": 7628,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.7228,
+      0.1079
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_repair_helmet_t7",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/armor repair kit/HelmetRepairComboC7",
+   "size": [
+    1.9768,
+    1.6149,
+    0.9281
+   ],
+   "tris": 8108,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.9768,
+      1.6149,
+      0.9281
+     ],
+     "tris": 8108,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.76,
+      0.1154
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_gauze",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/Gauze",
+   "size": [
+    0.81,
+    0.557,
+    0.6955
+   ],
+   "tris": 3144,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.81,
+      0.557,
+      0.6955
+     ],
+     "tris": 3144,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.196,
+      0.0,
+      0.139
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_splint",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/Splint",
+   "size": [
+    0.5529,
+    0.4916,
+    1.49
+   ],
+   "tris": 1556,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.5529,
+      0.4916,
+      1.49
+     ],
+     "tris": 1556,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.0,
+      -0.3
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_painkillers",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/Painkillers",
+   "size": [
+    0.82,
+    0.701,
+    0.7101
+   ],
+   "tris": 4800,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.82,
+      0.701,
+      0.7101
+     ],
+     "tris": 4800,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.222,
+      -0.05,
+      0.167
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_trauma_kit",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/TraumaKit",
+   "size": [
+    2.01,
+    1.1836,
+    1.1566
+   ],
+   "tris": 8420,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      2.01,
+      1.1836,
+      1.1566
+     ],
+     "tris": 8420,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.567,
+      0.131
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_surgical_kit",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/ComprehensiveKit",
+   "size": [
+    2.18,
+    1.1926,
+    1.4933
+   ],
+   "tris": 7404,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      2.18,
+      1.1926,
+      1.4933
+     ],
+     "tris": 7404,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.82,
+      -0.48,
+      -0.17
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_bandage",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/FirstAidPouch",
+   "size": [
+    1.15,
+    0.8268,
+    0.6218
+   ],
+   "tris": 2916,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.15,
+      0.8268,
+      0.6218
+     ],
+     "tris": 2916,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      -0.29,
+      0.0,
+      0.0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "med_first_aid",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/medical/FirstAidBox",
+   "size": [
+    1.45,
+    1.0456,
+    0.8461
+   ],
+   "tris": 1992,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      1.45,
+      1.0456,
+      0.8461
+     ],
+     "tris": 1992,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      0.486,
+      0.023
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_backpack_small",
+   "kind": "worn",
+   "loai": "balo",
+   "source": "assets/models/Model Game/balo/R15_Worn_Vol02/10_Gecko_10L",
+   "size": [
+    2.304,
+    1.9318,
+    2.0978
+   ],
+   "tris": 2568,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Backpack",
+     "bodyPoint": "BodyBackAttachment",
+     "size": [
+      2.304,
+      1.9318,
+      2.0978
+     ],
+     "tris": 2568,
+     "center": [
+      0.0,
+      3.2163,
+      0.1862
+     ]
+    }
+   ],
+   "points": {
+    "BodyBackAttachment": {
+     "piece": "Backpack",
+     "pos": [
+      0.0,
+      -0.0163,
+      0.3138
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_backpack_sample",
+   "kind": "worn",
+   "loai": "balo",
+   "source": "assets/models/Model Game/balo/R15_Worn_Vol02/14_Spectre_25L",
+   "size": [
+    2.304,
+    2.3892,
+    2.5181
+   ],
+   "tris": 3586,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Backpack",
+     "bodyPoint": "BodyBackAttachment",
+     "size": [
+      2.304,
+      2.3892,
+      2.5181
+     ],
+     "tris": 3586,
+     "center": [
+      0.0,
+      3.4046,
+      0.3964
+     ]
+    }
+   ],
+   "points": {
+    "BodyBackAttachment": {
+     "piece": "Backpack",
+     "pos": [
+      0.0,
+      -0.2046,
+      0.1036
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_backpack_large",
+   "kind": "worn",
+   "loai": "balo",
+   "source": "assets/models/Model Game/balo/R15_Worn_Vol02/19_Wolverine_45L",
+   "size": [
+    2.304,
+    2.1876,
+    2.7423
+   ],
+   "tris": 3488,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Backpack",
+     "bodyPoint": "BodyBackAttachment",
+     "size": [
+      2.304,
+      2.1876,
+      2.7423
+     ],
+     "tris": 3488,
+     "center": [
+      0.0,
+      3.1738,
+      0.5084
+     ]
+    }
+   ],
+   "points": {
+    "BodyBackAttachment": {
+     "piece": "Backpack",
+     "pos": [
+      0.0,
+      0.0262,
+      -0.0084
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "gear_backpack_xl",
+   "kind": "worn",
+   "loai": "balo",
+   "source": "assets/models/Model Game/balo/R15_Worn_Vol02/22_Atlas_70L",
+   "size": [
+    2.4317,
+    2.5966,
+    2.6903
+   ],
+   "tris": 3474,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Backpack",
+     "bodyPoint": "BodyBackAttachment",
+     "size": [
+      2.4317,
+      2.5966,
+      2.6903
+     ],
+     "tris": 3474,
+     "center": [
+      0.0,
+      3.1724,
+      0.4825
+     ]
+    }
+   ],
+   "points": {
+    "BodyBackAttachment": {
+     "piece": "Backpack",
+     "pos": [
+      0.0,
+      0.0276,
+      0.0175
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "item_energy_drink",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/drink/EnergyDrink",
+   "size": [
+    0.5453,
+    1.02,
+    0.5453
+   ],
+   "tris": 2848,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.5453,
+      1.02,
+      0.5453
+     ],
+     "tris": 2848,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.08,
+      0.0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "item_canned_food",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/food/CannedMeat",
+   "size": [
+    0.81,
+    0.7969,
+    0.81
+   ],
+   "tris": 3184,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.81,
+      0.7969,
+      0.81
+     ],
+     "tris": 3184,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.12,
+      0.0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  },
+  {
+   "id": "item_water_bottle",
+   "kind": "held",
+   "loai": "cam",
+   "source": "assets/models/Model Game/drink/WaterBottle",
+   "size": [
+    0.4993,
+    1.36,
+    0.4881
+   ],
+   "tris": 2880,
+   "scale": 3.5714,
+   "texture": [
+    1024,
+    1024
+   ],
+   "pieces": [
+    {
+     "name": "Main",
+     "bodyPoint": null,
+     "size": [
+      0.4993,
+      1.36,
+      0.4881
+     ],
+     "tris": 2880,
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "points": {
+    "Grip": {
+     "piece": "Main",
+     "pos": [
+      0.0,
+      -0.13,
+      0.0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "warnings": []
+  }
+ ]
+}
