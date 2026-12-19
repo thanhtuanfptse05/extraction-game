@@ -6,7 +6,7 @@
 -- Lăn né đi theo phím di chuyển đang giữ; không giữ phím nào thì lăn về phía trước (Tuán duyệt 16/12).
 -- Bản này PvE một người: thể lực tính ở máy người chơi. Server kiểm khi có PvP.
 -- A4: ngắm đi chậm 40%; lăn né báo server để đạn và đòn không trúng.
--- A6: trọng lượng thật từ túi đồ; đang dùng đồ thì đi chậm, đang mở rương thì đứng yên;
+-- A6: trọng lượng thật từ túi đồ; đang dùng đồ thì đi chậm, đang mở rương hay đang xem đồ trong rương thì đứng yên;
 --     chạy nhanh hoặc lăn khi đang dùng đồ thì ngắt việc đó.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -97,6 +97,12 @@ local function busy(): string?
 	return if model then model:GetAttribute("Busy") :: string? else nil
 end
 
+-- Đang xem đồ trong vật chứa (server ghi): đứng yên, không chạy, không lăn.
+local function looting(): boolean
+	local model = character
+	return model ~= nil and model:GetAttribute("Looting") == true
+end
+
 -- Đang lăn: A4 dùng để đạn và đòn không trúng.
 function MovementController.isRolling(): boolean
 	return rolling
@@ -131,7 +137,7 @@ end
 
 local function roll()
 	local humanoid, root = parts()
-	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 then
+	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 or looting() then
 		return
 	end
 	if os.clock() - lastRoll < Config.rollDuration + Config.rollCooldown then
@@ -193,7 +199,8 @@ local function step(dt: number)
 	end
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
-	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and moving and not rolling
+	local still = looting()
+	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and moving and not rolling and not still
 	local wasSprinting = sprinting
 	sprinting = wantsSprint and Stamina.canSprint(stamina)
 	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * survivalMul(), Config.stamina)
@@ -212,6 +219,9 @@ local function step(dt: number)
 	if job == "use" and not sprinting then
 		mul *= InventoryConfig.useWalkMul
 	elseif job == "open" then
+		mul = 0
+	end
+	if still then
 		mul = 0
 	end
 	humanoid.WalkSpeed = base * mul

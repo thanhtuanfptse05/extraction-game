@@ -4,7 +4,7 @@ Phiếu G2.1. Code: `src/Server/Services/DataService.luau`, logic thuần `src/S
 
 ## Cách lưu
 
-- Thư viện: ProfileStore 1.0.3 (wally, `[server-dependencies]`). Sau khi clone hoặc kéo nhánh mới chạy `wally install`.
+- Thư viện: ProfileStore 1.0.3 (wally, `[server-dependencies]`). Sau khi clone hoặc kéo nhánh mới chạy `wally install`. Tắt `rojo serve` trước khi chạy `wally install` rồi mở lại (Rojo 7.7.1 sập nếu thư mục gói đổi lúc đang serve).
 - Mỗi người chơi một hồ sơ, khóa `Player_<UserId>`.
 - **Khóa phiên:** một hồ sơ chỉ mở ở một server. Người chơi vào server khác thì server cũ đuổi họ ra (`data.session_taken`), nên không nhân đôi được đồ giữa hai server.
 - Lưu tự động mỗi 300 giây (mặc định của ProfileStore), khi rời game và khi server tắt.

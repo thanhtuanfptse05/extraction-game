@@ -3,7 +3,9 @@
 --   * Vật chứa: rương trong map (MapService), xác lính và xác quái (EnemyService). Tag "Container",
 --     thuộc tính LootTable, TitleKey. Đồ trong vật chứa bốc theo bảng tỉ lệ ở lần mở đầu tiên rồi giữ nguyên:
 --     rương đã lục không ra đồ mới.
---   * Mở: đứng gần, chờ 1,5 giây (đứng yên, vẫn bị đánh), rồi mở màn chuyển đồ.
+--   * Mở lần đầu: đứng gần, chờ 1,5 giây (đứng yên, vẫn bị đánh); lúc này mới bốc đồ theo bảng tỉ lệ.
+--     Các lần sau mở ngay, như một rương chứa đồ bình thường (Tuán chọn 16/12).
+--   * Đang xem đồ trong vật chứa thì đứng yên: server ghi thuộc tính "Looting" lên nhân vật.
 --   * Đồ vứt ra đất là một khối nhỏ tag "GroundItem"; bấm F là nhặt ngay.
 --   * Mọi lệnh đều được server kiểm: đúng kiểu, đang mở đúng vật chứa, còn đứng gần, còn sống.
 
@@ -123,9 +125,22 @@ local function refresh(target: Instance)
 	end
 end
 
+-- Ghi người chơi đang xem vật chứa nào; thuộc tính "Looting" trên nhân vật giữ họ đứng yên.
+local function setViewing(player: Player, target: Instance?)
+	if target then
+		viewing[player] = target
+	else
+		viewing[player] = nil
+	end
+	local character = player.Character
+	if character then
+		character:SetAttribute("Looting", if target then true else nil)
+	end
+end
+
 local function close(player: Player)
 	if viewing[player] then
-		viewing[player] = nil
+		setViewing(player, nil)
 		sendView(player)
 	end
 end
@@ -199,6 +214,12 @@ local function onInteract(player: Player, target: any)
 		return
 	end
 	close(player)
+	-- Đã mở (đã bốc đồ) rồi thì mở ngay, không chờ.
+	if contents[instance] ~= nil then
+		setViewing(player, instance)
+		sendView(player)
+		return
+	end
 	local start = root.Position
 	ActionService.start(player, {
 		kind = "open",
@@ -211,7 +232,7 @@ local function onInteract(player: Player, target: any)
 				and within(player, instance, Config.interactRange)
 		end,
 		onDone = function()
-			viewing[player] = instance
+			setViewing(player, instance)
 			sendView(player)
 		end,
 	})

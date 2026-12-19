@@ -2,7 +2,8 @@
 -- Logic thuần của rút, chết, tổng kết (bản giao phần 6, D-010; kế hoạch A7). Test bằng Lune.
 --   * Đứng trong vòng rút đủ thời gian thì rút; ra khỏi vòng thì đếm lại từ đầu.
 --   * Chết: mất hết đồ trừ dao (ô melee).
---   * Tổng kết: số địch đã hạ, giá trị đồ mang về (chết thì 0), thời gian trận.
+--   * Tổng kết: số địch đã hạ, giá trị đồ kiếm thêm so với lúc vào trận (chết thì 0), thời gian trận.
+--     Đồ mang vào trận không tính (Tuán chọn 16/12).
 
 local Types = require("../Contracts/Types")
 
@@ -49,6 +50,24 @@ function Raid.loseOnDeath(inv: Types.Inventory): number
 	end
 	table.clear(inv.quick)
 	return lost
+end
+
+-- Giá trị phần chênh lệch so với lúc vào trận: mỗi loại đồ chỉ tính số đang có nhiều hơn lúc vào.
+-- Đồ mang vào trận (kể cả đã dùng hết) không cộng, không trừ.
+function Raid.gainValue(
+	now: { [string]: number },
+	start: { [string]: number },
+	defs: { [string]: Types.ItemDef }
+): number
+	local total = 0
+	for id, count in now do
+		local gained = count - (start[id] or 0)
+		local def = defs[id]
+		if gained > 0 and def then
+			total += def.value * gained
+		end
+	end
+	return total
 end
 
 function Raid.summary(outcome: "extracted" | "dead", kills: number, duration: number, value: number): Types.RaidSummary

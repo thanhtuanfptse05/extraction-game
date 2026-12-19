@@ -82,7 +82,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 			InventoryService.changed(player)
 			Log.info(`{player.Name} chết, mất {lost} món (giữ dao)`)
 		else
-			value = Inventory.value(inv, Items.byId)
+			value = Raid.gainValue(Inventory.totals(inv), InventoryService.startTotals(player), Items.byId)
 		end
 	end
 	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)

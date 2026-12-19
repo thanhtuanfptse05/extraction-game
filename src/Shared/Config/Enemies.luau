@@ -15,4 +15,8 @@ return table.freeze({
 	monstersPerSpot = 2,
 	soldierFaceTime = 0.6, -- lính quay về phía mục tiêu trước khi bắn
 	corpseLifetime = 0, -- 0 = xác nằm đến hết trận
+	-- Mỗi con nhìn lệch đôi chút so với số gốc trong Data/Enemies (Tuán chọn 16/12; chi tiết từng con làm sau).
+	-- 0.1 = tầm nhìn và góc nhìn mỗi con nhân ngẫu nhiên trong khoảng 0,9 đến 1,1 lúc sinh ra.
+	visionRangeSpread = 0.1,
+	visionAngleSpread = 0.1,
 })

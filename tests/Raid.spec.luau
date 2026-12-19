@@ -80,4 +80,17 @@ return function(t)
 		t.eq(Format.fixed(1234.5, 1, "en"), "1,234.5")
 		t.eq(Format.fixed(0.04, 1, "en"), "0.0")
 	end)
+	t.test("tổng kết chỉ tính đồ kiếm thêm, đồ mang vào không tính", function()
+		local defs = {
+			a = { id = "a", kind = "loot", nameKey = "x", weight = 1, value = 10, stack = 10 },
+			b = { id = "b", kind = "loot", nameKey = "x", weight = 1, value = 3, stack = 10 },
+		} :: any
+		local start = { a = 2, b = 5 }
+		-- Rút tay trắng với đúng bộ đồ mang vào: 0.
+		t.eq(Raid.gainValue({ a = 2, b = 5 }, start, defs), 0)
+		-- Dùng hết b, nhặt thêm 3 a: chỉ tính 3 a, không trừ b đã dùng.
+		t.eq(Raid.gainValue({ a = 5 }, start, defs), 30)
+		-- Đồ mới hoàn toàn tính đủ; id lạ bỏ qua.
+		t.eq(Raid.gainValue({ a = 2, b = 7, khong_co = 4 }, start, defs), 6)
+	end)
 end

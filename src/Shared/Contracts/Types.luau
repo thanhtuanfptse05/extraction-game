@@ -33,6 +33,7 @@ export type ItemDef = {
 	weapon: string?, -- kind gun/melee: id trong Data/Weapons
 	cells: number?, -- kind backpack: số ô thêm
 	capacity: number?, -- kind backpack: kg sức mang thêm
+	rarity: string?, -- chừa sẵn: bậc độ hiếm (Tuán 16/12). Các bậc chưa chốt, chưa dùng ở đâu
 }
 
 -- Độ lệch đạn theo tư thế, đơn vị độ (bản giao phần 3).

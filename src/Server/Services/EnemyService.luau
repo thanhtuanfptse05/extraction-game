@@ -48,6 +48,8 @@ type Brain = {
 	idleUntil: number,
 	lastAttack: number,
 	sawSince: number?, -- lính: lúc bắt đầu thấy mục tiêu (quay người trước khi bắn)
+	rangeMul: number, -- tầm nhìn riêng của con này so với số gốc
+	angleMul: number, -- góc nhìn riêng của con này so với số gốc
 }
 
 local EnemyService = {}
@@ -136,7 +138,7 @@ local function canSee(brain: Brain, target: Model): boolean
 	if targetRoot == nil or not targetRoot:IsA("BasePart") then
 		return false
 	end
-	local range = EnemySense.visionRange(brain.def, darkness(), DayNight.soldierVisionNight)
+	local range = EnemySense.visionRange(brain.def, darkness(), DayNight.soldierVisionNight) * brain.rangeMul
 	local look = brain.root.CFrame.LookVector
 	if
 		not VisionMath.inCone(
@@ -144,7 +146,7 @@ local function canSee(brain: Brain, target: Model): boolean
 			vec(look),
 			vec(targetRoot.Position),
 			range,
-			brain.def.visionAngle
+			brain.def.visionAngle * brain.angleMul
 		)
 	then
 		return false
@@ -413,7 +415,11 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		idleUntil = os.clock() + random:NextNumber(0, Config.idlePause.max),
 		lastAttack = -math.huge,
 		sawSince = nil,
+		rangeMul = EnemySense.variance(Config.visionRangeSpread, random:NextNumber()),
+		angleMul = EnemySense.variance(Config.visionAngleSpread, random:NextNumber()),
 	}
+	model:SetAttribute("VisionRangeMul", brains[model].rangeMul)
+	model:SetAttribute("VisionAngleMul", brains[model].angleMul)
 end
 
 local function spawnAll(map: Folder)

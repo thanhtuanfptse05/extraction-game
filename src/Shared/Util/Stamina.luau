@@ -10,9 +10,8 @@ export type Tier = {
 
 export type Config = {
 	max: number,
-	regenHigh: number,
-	regenLow: number,
-	lowFraction: number,
+	regenFull: number, -- mỗi giây khi gần đầy
+	regenEmpty: number, -- mỗi giây khi cạn; ở giữa thì nội suy theo phần trăm còn lại
 	resprintAt: number,
 }
 
@@ -42,6 +41,12 @@ function Stamina.canSprint(state: State): boolean
 	return not state.exhausted and state.value > 0
 end
 
+-- Tốc độ hồi mỗi giây: càng ít thể lực càng hồi chậm, đổi dần từ regenEmpty (cạn) tới regenFull (đầy).
+function Stamina.regenRate(value: number, config: Config): number
+	local fraction = math.clamp(value / config.max, 0, 1)
+	return config.regenEmpty + (config.regenFull - config.regenEmpty) * fraction
+end
+
 -- Một bước thời gian. Chạy nhanh thì tốn (nhân hệ số trọng lượng); còn lại thì hồi, kể cả lúc đi bộ.
 function Stamina.step(state: State, dt: number, sprinting: boolean, sprintCost: number, costMul: number, config: Config)
 	if sprinting and Stamina.canSprint(state) then
@@ -52,8 +57,7 @@ function Stamina.step(state: State, dt: number, sprinting: boolean, sprintCost: 
 		end
 		return
 	end
-	local rate = if state.value / config.max >= config.lowFraction then config.regenHigh else config.regenLow
-	state.value = math.min(config.max, state.value + rate * dt)
+	state.value = math.min(config.max, state.value + Stamina.regenRate(state.value, config) * dt)
 	if state.exhausted and state.value >= config.resprintAt then
 		state.exhausted = false
 	end

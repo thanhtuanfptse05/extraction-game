@@ -29,9 +29,9 @@ local Movement = {
 
 	stamina = {
 		max = 100,
-		regenHigh = 20, -- mỗi giây khi còn từ ngưỡng thấp trở lên
-		regenLow = 8, -- mỗi giây khi dưới ngưỡng thấp (thấp thì hồi chậm)
-		lowFraction = 0.3,
+		-- Hồi chậm dần khi thể lực thấp (Tuán chọn 16/12, thay cho hai nấc 20/8 ở ngưỡng 30%).
+		regenFull = 20, -- mỗi giây khi gần đầy
+		regenEmpty = 8, -- mỗi giây khi cạn; ở giữa đổi dần theo phần trăm còn lại
 		resprintAt = 20, -- cạn rồi thì hồi tới mức này mới chạy lại được
 	} :: Types.Config,
 
