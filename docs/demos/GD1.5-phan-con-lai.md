@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/gd1-phan-con-lai` (đợt 1: phiếu và logic thuần). Đợt 2 và đợt 4 làm trên nhánh mới từ main.
 - **Hợp đồng dùng:** GĐ1.0 bản 4 (PR 47, chờ merge): dữ liệu đèn trong `ItemGroups/Lights`, điểm gắn trong `Contracts/Assets`, thuộc tính `Held`, `LightOn`, `StatusNoRoll`, Remote `ToggleLight`, `WeaponService.hold`/`held`/`onHeldChanged`.
 - **Brief:** không có
-- **Bản thiết kế đã duyệt:** chỉ báo thời gian chờ lăn né và chỉ báo đèn nằm trong bản vẽ HUD (bản 3 của phiếu GĐ1.6), chưa duyệt; chưa duyệt thì chưa dựng hai chỉ báo này. Đồ trên người: khối xám (ngoại lệ map xám), rồi model có sẵn trong `assets/models/Model Game` (Tuán cho dùng ngày 19/12). Đèn pin và mũ có đèn chưa có model: khối xám.
+- **Bản thiết kế đã duyệt:** chỉ báo thời gian chờ lăn né và chỉ báo đèn theo bản vẽ HUD GĐ1.6 bản 3 (`docs/design/GD1/GD1.6-3a-hud-pc.png`, `GD1.6-3b-hud-trang-thai.png`, `GD1.6-3c-hud-dien-thoai-en.png`), Tuán duyệt 19/12. Đồ trên người: model có sẵn trong `assets/models/Model Game` (Tuán cho dùng ngày 19/12) qua `Models/Spawner` của luồng model; món chưa có model (đèn pin, mũ có đèn) và model chưa nạp thì Spawner trả khối xám đúng cỡ.
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12).
 
 ## Mục tiêu
@@ -28,26 +28,26 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 4. Đèn chỉ hao khi bật. Hết độ bền thì tự tắt, không bật lại được, món vẫn nằm trong túi (thiết kế chưa có cách sửa đèn).
 5. Lộ vị trí: người khác thấy chùm sáng thật trong thế giới; lính thấy người bật đèn từ xa hơn, trời càng tối càng xa.
 6. Cầm dao, đèn pin hay tay không thì cả hai súng đeo sau lưng. Mỗi ô súng có chỗ riêng sau lưng (ô 1 chéo sang một bên, ô 2 chéo ngược lại), để khẩu không nhảy chỗ khi đổi súng; đeo balo thì súng đẩy ra sau balo. Đèn pin đang cầm hiện trong tay.
-7. Khối đồ trên người không chặn đạn, để đạn vẫn trúng đúng vùng đầu hay thân của nhân vật (luồng giáp tính vùng trúng).
+7. Model đồ trên người không chặn đạn, để đạn vẫn trúng đúng vùng đầu hay thân của nhân vật (luồng giáp tính vùng trúng).
 
 ## Sẽ làm
 **Đợt 1 (PR này, không cần hợp đồng GĐ1.0):**
 1. `Util/Stamina.luau`: `rollReadyIn`, `rollReadyFraction` cho thời gian chờ lăn né.
 2. `Util/Light.luau`: bật được khi còn độ bền, hao độ bền khi bật theo mức hao của từng món đèn, phần độ bền còn lại, tầm nhìn khi bật đèn theo tầm chùm của món đèn, tầm kẻ địch thấy người bật đèn theo độ tối.
-3. `Util/GearVisual.luau`: món nào hiện ở chỗ nào trên người theo ô trang bị và thuộc tính `Held`; vị trí súng sau lưng (đẩy ra sau theo độ dày balo); cỡ khối balo theo sức mang.
+3. `Util/GearVisual.luau`: món nào hiện ở chỗ nào trên người theo ô trang bị và thuộc tính `Held`; vị trí súng sau lưng (đẩy ra sau theo độ dày balo).
 4. `Config/Light.luau`, `Config/GearVisual.luau`: số tạm ở bảng dưới.
-5. Test: thêm 1 test vào `tests/Stamina.spec.luau`, `tests/Light.spec.luau` (6 test), `tests/GearVisual.spec.luau` (7 test).
+5. Test: thêm 1 test vào `tests/Stamina.spec.luau`, `tests/Light.spec.luau` (6 test), `tests/GearVisual.spec.luau` (6 test).
 
 **Đợt 2 (sau khi hợp đồng GĐ1.0 vào main):**
 6. Lăn né: `MovementController` dùng `rollReadyIn` và không lăn khi nhân vật có `StatusNoRoll` (gãy xương); chỉ báo theo bản vẽ khi được duyệt.
 7. Vật nấp: `MapService` gắn tag `Cover` cho các khối vật nấp; `CameraController` không để vật nấp đẩy camera. Nhờ luồng giáp cho lính nhìn cả đầu mục tiêu (như `VisionController`), vì `EnemyService` là file của luồng đó.
-8. Đồ trên người: `GearVisualService` (server) tạo `BackWeapon1Attachment`, `BackWeapon2Attachment` trong `UpperTorso` theo `Config/GearVisual`, rồi gắn món theo `GearVisual.plan`: giáp vào `BodyFrontAttachment`, vật đội đầu vào `HatAttachment`, balo vào `BodyBackAttachment`, súng không cầm vào hai điểm sau lưng. Model lấy qua module `Models` của luồng model (chưa có model thì khối xám đúng cỡ, đúng tên điểm). Dựng lại khi trang bị đổi hoặc `WeaponService.onHeldChanged`. Khối không va chạm, `CanQuery = false` để không chặn đạn và không đổi vùng trúng; làm cho cả người chơi và lính.
+8. Đồ trên người: `GearVisualService` (server) tạo `BackWeapon1Attachment`, `BackWeapon2Attachment` trong `UpperTorso` theo `Config/GearVisual`, rồi gắn món theo `GearVisual.plan` bằng `Spawner.spawnForItem` và `Spawner.attach` (PR 53 của luồng model): giáp vào `BodyFrontAttachment` (và các điểm giáp vai, bụng), vật đội đầu vào `HatAttachment`, balo vào `BodyBackAttachment`, súng không cầm vào hai điểm sau lưng. Model chưa nạp thì hiện khối xám rồi tự thay khi model thật tới (`Spawner.onReady`). Dựng lại khi trang bị đổi hoặc thuộc tính `Held` đổi. Model không va chạm, `CanQuery = false` để không chặn đạn và không đổi vùng trúng; làm cho cả người chơi và lính.
 
 **Đợt 4:**
 9. Đèn: `LightService` (server) gắn chùm sáng thật (tầm, độ sáng, góc lấy từ `light` của món đèn) vào đèn pin trong tay hoặc mũ có đèn; bật tắt qua Remote `ToggleLight` (server kiểm tần suất, kiểm còn độ bền, kiểm đang cầm đèn hay đội mũ có đèn); mỗi 0,5 giây trừ độ bền theo `light.drain`; đặt `LightOn` lên nhân vật. Độ bền đổi ngoài giao dịch nên ghi qua `DataService.saveBody` khi hết trận như đạn trong băng.
 10. `VisionController`: đèn bật thì vùng nhìn rõ ban đêm dài theo chùm đèn (`Light.coneRange`). Luồng giáp dùng `Light.detectRange` trong `EnemyService`.
 11. Chỉ báo đèn trên HUD theo bản vẽ.
-12. Thay khối xám đồ trên người bằng model khi luồng "GĐ1 đưa model vào game" giao danh mục model.
+12. Model thật cho đèn pin và mũ có đèn khi luồng model có (hiện là khối xám dự phòng).
 
 ## Thông số tạm (Tuán chỉnh khi chơi thử)
 | Số | Khởi đầu | Chỗ |
@@ -61,10 +61,6 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 | Lính thấy người bật đèn | xa gấp 2 khi tối hẳn, ban ngày không đổi | `Config/Light` |
 | Điểm súng sau lưng ô 1 | lệch 0,2 stud sang phải, cao 0,1, ra sau 0,6; nghiêng 35 độ | `Config/GearVisual` |
 | Điểm súng sau lưng ô 2 | lệch 0,2 stud sang trái, cao 0,1, ra sau 0,75; nghiêng -35 độ | `Config/GearVisual` |
-| Khối giáp thân | 2,2 x 1,8 x 1,3 stud | `Config/GearVisual` |
-| Khối vật đội đầu | 1,4 x 0,7 x 1,4 stud | `Config/GearVisual` |
-| Khối súng sau lưng | 0,35 x 0,5 x 3,6 stud, nghiêng 35 độ | `Config/GearVisual` |
-| Khối balo | từ 1,4 x 1,4 x 0,6 (balo nhỏ nhất, sức mang thêm 8 kg) tới 2,2 x 2,8 x 1,3 (balo lớn nhất, 30 kg) | `Config/GearVisual` |
 | `drainTestMul` | 1 | chỉ để thử: đặt 30 để đèn hết nhanh |
 
 Món đèn trong danh mục GĐ1.0: `gear_flashlight` (đèn pin, nhóm light, bậc 1, 0,3 kg) và `gear_headlamp` (mũ có đèn, ô đội đầu, bậc 2, 0,5 kg). Hai món này thuộc luồng này từ GĐ1.0, chỉnh số ở đó.
@@ -81,7 +77,7 @@ Lưu ý khi thử: vùng nhìn rõ ban đêm hiện là 30 stud (`Config/DayNigh
 - Đợt 2 và 4: `src/Server/Services/{GearVisualService,LightService}.luau` (mới), `src/Server/Services/MapService.luau` (chỉ vật nấp), `src/Client/Controllers/{MovementController,CameraController,VisionController,StatusHudController}.luau`, `src/Client/UI/StatusHud.luau`, `src/Shared/Localization/Strings.luau` (thêm khóa), `src/Shared/Data/ItemGroups/Lights.luau` (chỉ chỉnh số), `tests/`.
 
 ## Thứ tự
-Logic thuần có test (đợt 1) → hợp đồng GĐ1.0 merge → lăn né, vật nấp, đồ trên người bằng khối xám (đợt 2) → đèn, chỉ báo đèn, thay model đồ trên người (đợt 4).
+Logic thuần có test (đợt 1) → hợp đồng GĐ1.0 merge → lăn né, vật nấp, đồ trên người qua Spawner (đợt 2) → đèn, chỉ báo đèn (đợt 4).
 
 ## Cách xem (Tuán tự làm)
 Đợt 2:
@@ -119,6 +115,5 @@ Logic thuần có test (đợt 1) → hợp đồng GĐ1.0 merge → lăn né, v
 
 ## Điều chưa biết
 - Hợp đồng GĐ1.0 (PR 47) chưa merge. Logic thuần dùng tên logic (body, head, back, back_gun_1, back_gun_2), nối với tên điểm thật ở đợt 2.
-- Bản vẽ HUD (bản 3 của GĐ1.6) chưa có.
 - Lính nhìn qua vật nấp, lính thấy người bật đèn và server kiểm lăn khi gãy xương nằm trong file của luồng giáp (`EnemyService`, `CombatService`).
-- Cỡ khối xám chỉ là tạm cho tới khi model thật vào (đợt 4).
+- `Models/Spawner` nằm trong PR 53 (xếp trên PR 47), chưa merge.
