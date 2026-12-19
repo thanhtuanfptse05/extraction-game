@@ -189,12 +189,8 @@ end
 -- Túi đồ trong bộ nhớ -> dạng lưu vào hồ sơ. Bản sao: sửa túi đồ sau đó không đụng tới hồ sơ.
 function Profile.packInventory(inv: Types.Inventory): PackedInventory
 	local copy = Inventory.clone(inv)
-	local equipment: { [string]: Stack } = {}
-	for slot, stack in copy.equipment do
-		equipment[slot] = stack
-	end
 	return {
-		equipment = equipment,
+		equipment = table.clone(copy.equipment) :: any,
 		cells = packSlots(copy.cells),
 		safe = packSlots(copy.safe),
 		quick = packSlots(copy.quick),
