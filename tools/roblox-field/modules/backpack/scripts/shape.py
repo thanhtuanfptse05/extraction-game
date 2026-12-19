@@ -32,6 +32,7 @@ def start(collection, material):
 
 
 project = None
+VOLUME = False
 
 
 def mesh(name, vs, fs, mat, smooth=45, uv=None):
@@ -166,6 +167,10 @@ def pouch(name, x, y, z, w, d, h, r=0.1, mat=CLOTH, sub=2, dome=0.0):
 def sweep(name, pts, w, t, mat=WEB, across=X, rounds=0, sm=None):
     points = list(map(V, pts))
     density = min(0.216, 0.964 / sum((q - p).length for p, q in zip(points, points[1:])))
+    closed = VOLUME and name in ("Sleep mat • cinch", "09 • External tube frame")
+    if closed:
+        assert (points[0] - points[-1]).length < 1e-6
+        points.pop()
     rings = []
     uv = []
     length = 0
@@ -174,6 +179,9 @@ def sweep(name, pts, w, t, mat=WEB, across=X, rounds=0, sm=None):
             length += (p - points[i - 1]).length
         prev = (p - points[max(0, i - 1)]).normalized()
         nex = (points[min(i + 1, len(points) - 1)] - p).normalized()
+        if closed:
+            prev = (p - points[i - 1]).normalized()
+            nex = (points[(i + 1) % len(points)] - p).normalized()
         line = (prev + nex).normalized()
         v = V(across)
         b = line.cross(v).normalized()
@@ -190,6 +198,15 @@ def sweep(name, pts, w, t, mat=WEB, across=X, rounds=0, sm=None):
     if project:
         # Keep zipper teeth and webbing repeats at the same pitch on short sweeps.
         uv = [(0.016 + (u - 0.016) * min(1, length * 0.0049 / 0.964), v) for u, v in uv]
+    if closed:
+        n = len(rings[0])
+        faces = []
+        for i in range(len(rings)):
+            a, b = i * n, (i + 1) % len(rings) * n
+            for j in range(n):
+                k = (j + 1) % n
+                faces.append((a + j, a + k, b + k, b + j))
+        return mesh(name, [v for r in rings for v in r], faces, mat, 69 if rounds else 53, uv)
     return join_rings(name, rings, mat, (69 if rounds else 53) if sm is None else sm, uv)
 
 

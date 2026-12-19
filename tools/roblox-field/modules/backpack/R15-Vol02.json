@@ -1,324 +1,325 @@
 {
-  "rig": "R15, empty HumanoidDescription, standing",
-  "mesh": "Blender FBX reimport to EditableMesh",
-  "previewAtlas": 256,
+  "profile": 2,
+  "mesh": "Blender 5.3 FBX reimport",
+  "studioTested": false,
   "assetAtlas": 1024,
-  "axis": "X right, Y up, Z back. Centred Handle. Values before automatic Humanoid scaling.",
+  "axis": "X right, Y up, Z back. Centred Handle before automatic scaling.",
+  "attachmentNote": "attachmentInHandleStud includes the historical -0.201 stud Y compensation. Verify with the target rig in Studio.",
   "items": [
     {
       "folder": "10_Gecko_10L",
-      "triangles": 2432,
-      "vertices": 1340,
+      "triangles": 3014,
+      "vertices": 1631,
       "meshSizeStud": [
         2.303955,
         1.931816,
-        2.085729
+        2.097818
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.016341,
+        0.313769
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.217341,
-        0.319814
+        0.313769
       ],
-      "attachmentDeltaStud": 1.9073486328125e-06,
-      "sizeAfterEquipStud": [
-        2.238532,
-        2.050177,
-        2.094071
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "11_Jackal_15L",
-      "triangles": 2886,
-      "vertices": 1563,
+      "triangles": 3818,
+      "vertices": 2029,
       "meshSizeStud": [
         2.303956,
         1.931816,
-        2.297272
+        2.429015
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.016341,
+        0.148171
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.217341,
-        0.214042
+        0.148171
       ],
-      "attachmentDeltaStud": 4.76837158203125e-07,
-      "sizeAfterEquipStud": [
-        2.238533,
-        2.050177,
-        2.306461
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "12_Hornet_18L",
-      "triangles": 3160,
-      "vertices": 1690,
+      "triangles": 3972,
+      "vertices": 2096,
       "meshSizeStud": [
         2.303958,
         1.949282,
-        2.297186
+        2.423749
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.007608,
+        0.150804
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.208608,
-        0.214085
+        0.150804
       ],
-      "attachmentDeltaStud": 1.9660499219753547e-06,
-      "sizeAfterEquipStud": [
-        2.238534,
-        2.068713,
-        2.306375
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "13_Lynx_22L",
-      "triangles": 2782,
-      "vertices": 1565,
+      "triangles": 3198,
+      "vertices": 1773,
       "meshSizeStud": [
         2.303958,
         1.952249,
-        2.323981
+        2.349098
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.006125,
+        0.18813
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.207125,
-        0.200688
+        0.18813
       ],
-      "attachmentDeltaStud": 1.9660499219753547e-06,
-      "sizeAfterEquipStud": [
-        2.238535,
-        2.071862,
-        2.333277
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "14_Spectre_25L",
-      "triangles": 3404,
-      "vertices": 1810,
+      "triangles": 3970,
+      "vertices": 2093,
       "meshSizeStud": [
         2.303958,
         2.3892,
-        2.423149
+        2.518086
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.2046,
+        0.103636
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.4056,
-        0.151104
+        0.103636
       ],
-      "attachmentDeltaStud": 0,
-      "sizeAfterEquipStud": [
-        2.238535,
-        2.535585,
-        2.432841
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "15_Coyote_30L",
-      "triangles": 2196,
-      "vertices": 1192,
+      "triangles": 3096,
+      "vertices": 1642,
       "meshSizeStud": [
         2.30396,
         2.092235,
-        2.491658
+        2.541802
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.035677,
+        0.091777
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.165323,
-        0.11685
+        0.091777
       ],
-      "attachmentDeltaStud": 0,
-      "sizeAfterEquipStud": [
-        2.238536,
-        2.220425,
-        2.501624
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "16_Viper_32L",
-      "triangles": 2916,
-      "vertices": 1570,
+      "triangles": 3764,
+      "vertices": 1994,
       "meshSizeStud": [
         2.30396,
         2.078757,
-        2.373418
+        2.419321
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.020622,
+        0.153018
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.180378,
-        0.175969
+        0.153018
       ],
-      "attachmentDeltaStud": 4.76837158203125e-07,
-      "sizeAfterEquipStud": [
-        2.238536,
-        2.206121,
-        2.382912
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "17_Chameleon_38L",
-      "triangles": 2860,
-      "vertices": 1550,
+      "triangles": 3974,
+      "vertices": 2107,
       "meshSizeStud": [
         2.303959,
         2.03,
-        2.470605
+        2.525474
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.015,
+        0.099941
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.186,
-        0.127376
+        0.099941
       ],
-      "attachmentDeltaStud": 0,
-      "sizeAfterEquipStud": [
-        2.238536,
-        2.154377,
-        2.480487
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "18_Ibex_42L",
-      "triangles": 3216,
-      "vertices": 1774,
+      "triangles": 3980,
+      "vertices": 2156,
       "meshSizeStud": [
         2.431651,
         2.274,
-        2.541031
+        2.567159
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.067,
+        0.079099
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.134,
-        0.092163
+        0.079099
       ],
-      "attachmentDeltaStud": 3.814697265625e-06,
-      "sizeAfterEquipStud": [
-        2.362601,
-        2.413327,
-        2.551195
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "19_Wolverine_45L",
-      "triangles": 3234,
-      "vertices": 1747,
+      "triangles": 3714,
+      "vertices": 1987,
       "meshSizeStud": [
         2.303961,
         2.187592,
-        2.628675
+        2.742256
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.026204,
+        -0.008449
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.174796,
-        0.048341
+        -0.008449
       ],
-      "attachmentDeltaStud": 4.76837158203125e-07,
-      "sizeAfterEquipStud": [
-        2.238537,
-        2.321625,
-        2.639189
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "20_Rhino_55L",
-      "triangles": 2856,
-      "vertices": 1590,
+      "triangles": 3534,
+      "vertices": 1929,
       "meshSizeStud": [
         2.303961,
         2.256972,
         2.530448
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.015593,
+        0.097454
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.185407,
         0.097454
       ],
-      "attachmentDeltaStud": 1.4210854715202004e-14,
-      "sizeAfterEquipStud": [
-        2.238537,
-        2.395255,
-        2.54057
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "21_Condor_60L",
-      "triangles": 3704,
-      "vertices": 2024,
+      "triangles": 3998,
+      "vertices": 2171,
       "meshSizeStud": [
         2.431651,
         2.384,
-        2.580621
+        2.657171
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.012,
+        0.034093
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.189,
-        0.072368
+        0.034093
       ],
-      "attachmentDeltaStud": 3.84438408218557e-06,
-      "sizeAfterEquipStud": [
-        2.362601,
-        2.530067,
-        2.590944
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "22_Atlas_70L",
-      "triangles": 3178,
-      "vertices": 1709,
+      "triangles": 3702,
+      "vertices": 1971,
       "meshSizeStud": [
         2.431651,
         2.596558,
-        2.555062
+        2.690349
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        0.027633,
+        0.017504
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.173367,
-        0.085148
+        0.017504
       ],
-      "attachmentDeltaStud": 4.76837158203125e-07,
-      "sizeAfterEquipStud": [
-        2.362601,
-        2.755648,
-        2.565282
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "23_Titan_85L",
-      "triangles": 3820,
-      "vertices": 2052,
+      "triangles": 3998,
+      "vertices": 2141,
       "meshSizeStud": [
         2.431651,
         2.414,
-        2.638326
+        2.697651
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.003,
+        0.013853
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.204,
-        0.043515
+        0.013853
       ],
-      "attachmentDeltaStud": 0,
-      "sizeAfterEquipStud": [
-        2.362601,
-        2.561905,
-        2.64888
-      ]
+      "zero_uv": 0
     },
     {
       "folder": "24_Leviathan_95L",
-      "triangles": 3612,
-      "vertices": 1974,
+      "triangles": 3974,
+      "vertices": 2155,
       "meshSizeStud": [
         2.431651,
         2.476697,
-        2.696958
+        2.730819
+      ],
+      "attachmentXYZ_from_bounds": [
+        -0.0,
+        -0.034348,
+        -0.002731
       ],
       "attachmentInHandleStud": [
         -0.0,
         -0.235348,
-        0.014199
+        -0.002731
       ],
-      "attachmentDeltaStud": 0,
-      "sizeAfterEquipStud": [
-        2.362601,
-        2.628443,
-        2.707746
-      ]
+      "zero_uv": 0
     }
   ]
 }

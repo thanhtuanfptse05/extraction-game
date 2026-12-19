@@ -1,0 +1,471 @@
+diff --git a/modules/armor/GUIDE.md b/modules/armor/GUIDE.md
+--- a/modules/armor/GUIDE.md
++++ b/modules/armor/GUIDE.md
+@@ -5,6 +5,10 @@
+ - Với ảnh Tactical Armor Collection hoặc yêu cầu C1–C7, đọc [bảy cấu hình và cách kiểm tra](references/C1-C7.md). Dùng `--tier all` hoặc `--tier C1` đến `--tier C7`. Chọn `--verify-only` cùng mã để kiểm tệp đã xuất.
+ - Chỉ dùng `--reference` cho [tám mẫu lưu trữ 01–08](references/ARMOR8.md). 07 và C7 có cách chia chi tiết tay khác nhau.
+ - Với yêu cầu sinh ngẫu nhiên, dùng `--seed` hoặc `--count`. Khi có recipe gốc, dùng `--replay`.
++
++## Túi trên giáp C1–C7
++
++Áp dụng [quy trình vải](../../FABRIC.md) qua [pocket_volume.py](scripts/pocket_volume.py) trước khi chiếu UV. Chỉ sửa nhóm túi đã chọn trong Vest. Kiểm mã băm bộ khung, tiếp xúc, vị trí khớp và chuyển động bằng `--tier all --verify-only`. Khi dùng `--replay`, recipe cũ thiếu pocket_profile vẫn dựng theo dáng cũ. Tám mẫu lưu trữ và giáp theo seed dùng quy trình riêng.
+
+ ## Gắn giáp lên R15
+
+diff --git a/modules/armor/scripts/generate.py b/modules/armor/scripts/generate.py
+--- a/modules/armor/scripts/generate.py
++++ b/modules/armor/scripts/generate.py
+@@ -274,7 +274,10 @@
+         if saved["version"] == 6:
+             from tactical import spec
+
+-            if saved != spec(saved.get("tier", 0)):
++            template = spec(saved.get("tier", 0))
++            if "pocket_profile" not in saved:
++                template.pop("pocket_profile")
++            if saved != template:
+                 parser.error("Unexpected C-series recipe")
+         designs = [saved]
+     else:
+diff --git a/modules/armor/scripts/pocket_volume.py b/modules/armor/scripts/pocket_volume.py
+new file mode 100644
+--- /dev/null
++++ b/modules/armor/scripts/pocket_volume.py
+@@ -0,0 +1,48 @@
++"""Tension panels on the sewn magazine pouches only, in local Vest space."""
++import bmesh
++from mathutils import Vector
++
++
++def fill(ob, tier):
++    bm=bmesh.new()
++    bm.from_mesh(ob.data)
++    weights=bm.verts.layers.deform.active
++    for group in ob.vertex_groups:
++        front=group.name.startswith("Front pocket ")
++        if not front and (tier==1 or not group.name.startswith("Side carrier ") or (tier==6 and group.name.endswith(" 1"))):
++            continue
++        sx=1 if group.name.endswith(" 1") else -1
++        w=((1.55/3 if tier==1 else 1.777/4)-.045) if front else .329
++        h=(1.064 if tier==1 or tier>=5 else .99) if front else .75
++        top=3.051 if tier==1 else 3.067
++        z=(top-.5*h if front else 2.527)-3
++        x=((int(group.name[-1])-(2 if tier==1 else 2.5))*(w+.045)) if front else 1.062*sx
++        start=.717 if front else .532
++        def selected(gi=group.index,depth=start):
++            return [v for v in bm.verts if gi in v[weights] and -v.co.y>depth-.022]
++        # Cut right through each stack. Every laminate keeps its own surface and UV.
++        planes=[(0,x),(2,z-.236*h),(2,z+.11*h)]
++        if tier==7:planes=[(0,x),(2,z-.163*h)]
++        if tier<5:planes.extend([(0,x-.251*w),(0,x+.251*w)])
++        for axis,level in planes:
++            verts=selected()
++            edges={e for v in verts for e in v.link_edges}
++            faces={f for e in edges for f in e.link_faces}
++            co=Vector();co[axis]=level
++            no=Vector();no[axis]=1
++            bmesh.ops.bisect_plane(bm,geom=verts+list(edges)+list(faces),plane_co=co,plane_no=no,dist=.0001)
++        for v in selected():
++            a,b,c=v.co
++            u,t=(a-x)/(.526*w),(c-z)/(.51*h)
++            gain=min(1,max(0,(-b-start-.005)/.237))
++            rise=.163*w*gain*max(0,1-u*u)*max(0,1-t*t)**1.11
++            v.co.y-=rise*(1+.06*u-.135*t)
++        for f in {f for v in selected() for f in v.link_faces}:
++            if f.normal.y<-.932:
++                f.smooth=True
++                for e in f.edges:
++                    e.smooth=e.calc_face_angle(0)<.67
++    bm.normal_update()
++    bm.to_mesh(ob.data)
++    bm.free()
++    ob.data.update()
+diff --git a/modules/armor/scripts/studio.py b/modules/armor/scripts/studio.py
+--- a/modules/armor/scripts/studio.py
++++ b/modules/armor/scripts/studio.py
+@@ -122,7 +122,7 @@
+             if "C-series" in scene:
+                 span = max((hi - lo)[:2]) * 1.185
+             shot(center, off, span, 1152, 1152)
+-        scene.cycles.samples = 16 if "C-series" in scene else 12
++        scene.cycles.samples = 5 if "C-series" in scene else 12
+     for screen in bpy.data.screens:
+         for a in screen.areas:
+             if a.type == "VIEW_3D":
+diff --git a/modules/armor/scripts/tactical.py b/modules/armor/scripts/tactical.py
+--- a/modules/armor/scripts/tactical.py
++++ b/modules/armor/scripts/tactical.py
+@@ -45,6 +45,7 @@
+     return dict(
+         kind="armor",
+         version=6,
++        pocket_profile="packed-v1",
+         carrier="field-patrol-08",
+         tier=i,
+         name=f"C{i}_" + NAMES[i - 1],
+@@ -1020,6 +1021,9 @@
+     parts = [g.finish()]
+     if i >= 5:
+         parts.extend(pauldron(s, i) for s in SIDES)
++    if d.get("pocket_profile") == "packed-v1":
++        from pocket_volume import fill
++        fill(parts[0], i)
+     for part in parts:
+         project(part)
+     return parts
+diff --git a/modules/weapon/GUIDE.md b/modules/weapon/GUIDE.md
+--- a/modules/weapon/GUIDE.md
++++ b/modules/weapon/GUIDE.md
+@@ -131,3 +131,7 @@
+ Chỉ dùng `--full --out "$work"` khi cần xem các góc bổ sung, lấy recipe hoặc xuất báo cáo kiểm tra. Bản Blender chỉnh sửa được có sẵn trong gói mặc định. Đặt `$work` ngoài thư viện và ngoài skill. Chế độ này tạo bản đầy đủ kèm `recipe.json` khi dựng, hoặc kèm `verification.json` khi xuất lại. Chỉ giữ thêm tệp người dùng yêu cầu và dọn phần tạm sau khi bàn giao.
+
+ Khi duyệt bộ ảnh đầy đủ, xem [chuẩn tạo hình](references/ART_DIRECTION.md) và [quy tắc của mẫu](references/MODEL_GUIDELINES.md). Kiểm tra `preview.png`, `side.png`, `opposite.png`, `top.png`. Vật phẩm phải nằm gọn trên nền trắng, có bóng mỏng và không có nhân vật, chữ hay watermark.
++
++## Túi y tế và túi sửa chữa
++
++Đọc [quy trình vải](../../FABRIC.md) rồi dùng [soft_cases.py](scripts/soft_cases.py). `--model medical-soft-5` chọn 5 mẫu có phần vải, `--model medical-15` bao gồm cả đạo cụ cứng. `--model repair-14` dựng 14 bộ sửa chữa. Tạo thư mục cha mới, dùng `--out` riêng theo nhóm và kiểm lại bằng `--verify-only`. Thêm `--flat` khi cần mẫu cũ. Khi thay đổi tạo hình, kiểm lại số đỉnh, tam giác, UV, kích thước và mốc cầm. Số đo gốc và số đo mới của y tế nằm tại [field_registry.py](scripts/field_registry.py).
+diff --git a/modules/weapon/references/REPAIR_KITS.md b/modules/weapon/references/REPAIR_KITS.md
+--- a/modules/weapon/references/REPAIR_KITS.md
++++ b/modules/weapon/references/REPAIR_KITS.md
+@@ -40,3 +40,4 @@
+ - [repair_export.py](../scripts/repair_export.py) lưu từng phần trong LOW, tách Studio và ghi thông số trong thuộc tính cảnh Field repair kit. Lệnh kiểm mở lại BLEND, kiểm lưới kín, liên kết các bộ phận, mốc cầm, UV, texture, kích thước và đối chiếu từng đỉnh cùng UV sau khi nhập FBX. Thư mục đã có sẽ được kiểm tại chỗ. Để áp dụng thay đổi bộ dựng, xuất sang một thư mục trống rồi so với bản cũ.
+ - Nếu ảnh mới thay đổi số ngăn, dáng túi, màu hoặc đường đi của đai, sửa cấu hình tương ứng trước khi dựng. Khi sửa lựa chọn mẫu, kiểm một túi giáp, một túi mũ và một mã đạo cụ cũ như first-aid trong vùng tạm.
+
++Phiên bản 2 dùng [soft_cases.py](../scripts/soft_cases.py) để tạo sức căng cho từng lớp trước khi căn tâm. Mốc cầm được tính lại theo tâm mới. Bản cũ dùng `--flat` cả lúc dựng và kiểm. Đối chiếu phần giữa, mép và độ bám của phù hiệu sau khi nhập FBX.
+diff --git a/modules/weapon/scripts/field_medical.py b/modules/weapon/scripts/field_medical.py
+--- a/modules/weapon/scripts/field_medical.py
++++ b/modules/weapon/scripts/field_medical.py
+@@ -426,6 +426,9 @@
+
+     for ob in g.parts:
+         g.proc(ob, clean)
++    if spec.get("pocket_profile") == "packed-v1":
++        import soft_cases
++        soft_cases.medical(g.parts, key)
+     # Match each item to its own illustrated aspect before re-centering and converting to studs.
+     fit = {
+         "Gauze": 0.971,
+diff --git a/modules/weapon/scripts/field_registry.py b/modules/weapon/scripts/field_registry.py
+--- a/modules/weapon/scripts/field_registry.py
++++ b/modules/weapon/scripts/field_registry.py
+@@ -705,3 +705,71 @@
+ }
+ FIELD_MODELS.update(MEDICAL)
+ BATCHES["medical-15"] = MEDICAL
++BATCHES["medical-soft-5"] = ['first-aid', 'large-first-aid', 'medic-pack', 'trauma-kit', 'recovery-kit']
++
++# Keep the original counts and dimensions above for --flat.
++def packed_medical():
++    updated = {
++        "first-aid": {
++            "size_studs": [
++                1.15,
++                0.621806,
++                0.826799
++            ],
++            "counts": [
++                15,
++                1478,
++                2916
++            ]
++        },
++        "large-first-aid": {
++            "size_studs": [
++                1.82,
++                1.082006,
++                1.158007
++            ],
++            "counts": [
++                37,
++                3104,
++                6096
++            ]
++        },
++        "medic-pack": {
++            "size_studs": [
++                1.746213,
++                1.97,
++                1.572818
++            ],
++            "counts": [
++                60,
++                4104,
++                7992
++            ]
++        },
++        "trauma-kit": {
++            "size_studs": [
++                2.01,
++                1.156637,
++                1.183614
++            ],
++            "counts": [
++                57,
++                4302,
++                8420
++            ]
++        },
++        "recovery-kit": {
++            "size_studs": [
++                2.0,
++                1.038021,
++                1.322384
++            ],
++            "counts": [
++                55,
++                3990,
++                7796
++            ]
++        }
++    }
++    for key, metadata in updated.items():
++        MEDICAL[key].update(metadata, pocket_profile="packed-v1", samples=5)
+diff --git a/modules/weapon/scripts/field_repair.py b/modules/weapon/scripts/field_repair.py
+--- a/modules/weapon/scripts/field_repair.py
++++ b/modules/weapon/scripts/field_repair.py
+@@ -4,6 +4,7 @@
+
+ from repair_mesh import X, Y, Z, bag, block, button, cord, piping, sweep
+
++VERSION = 2
+ NAMES = ["Improvised", "Basic", "Standard", "Professional", "HeavyDuty", "Advanced", "Elite"]
+ MODELS = {
+     f"{kind}-repair-c{n}": (n, kind == "helmet") for kind in ("armor", "helmet") for n in range(1, 8)
+@@ -50,7 +51,7 @@
+         "edition": NAMES[n - 1],
+         "shape": [w, d, h, arch, extension, s],
+         "camera": [-90 - yaw, elev, roll],
+-        "version": 1,
++        "version": VERSION,
+         "grip_z": h + arch,
+         "category": "armor repair kit",
+     }
+diff --git a/modules/weapon/scripts/generate.py b/modules/weapon/scripts/generate.py
+--- a/modules/weapon/scripts/generate.py
++++ b/modules/weapon/scripts/generate.py
+@@ -100,6 +100,7 @@
+     p.add_argument('--out', type=Path, help='Parent of model folders. The mixed provisions-14 batch adds food and drink subfolders.')
+     p.add_argument('--full', action='store_true', help='Include extra views and validation data. Game packages already contain a .blend')
+     p.add_argument('--model',choices=[*design.MODELS, *FIELD_MODELS, *BATCHES, *field_repair.MODELS, *field_repair.BATCH])
++    p.add_argument('--flat',action='store_true',help='Reproduce the original medical bags and repair cases')
+     p.add_argument('--list', action='store_true', help='List the supported 3D profiles')
+     p.add_argument('--verify-only', action='store_true', help='Compare existing Field files with a fresh build without publishing')
+     p.add_argument('--seed',type=int,choices=[0])
+@@ -108,6 +109,13 @@
+     args = p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+     if bpy.app.version[:2] != (5,3):
+         raise RuntimeError('Use Blender 5.3.x')
++    if args.flat:
++        if args.model not in (*field_repair.MODELS, *field_repair.BATCH, *MEDICAL, "medical-15", "medical-soft-5"):
++            p.error('--flat is for medical and repair cases only')
++        field_repair.VERSION = 1
++    else:
++        from field_registry import packed_medical
++        packed_medical()
+     if args.list:
+         print('ak47 -> AK47 (V2.3)')
+         for key, spec in FIELD_MODELS.items():
+@@ -116,6 +124,7 @@
+         print('repair-14 -> all repair kits, armor-repair-7 or helmet-repair-7 for one series')
+         for key in field_repair.MODELS:
+             print(f"{key} -> {field_repair.recipe(key)['name']}")
++        print('medical-soft-5 -> five fabric medical cases')
+         print('medical-15 -> all fifteen medical props')
+         print('food-9 -> 9 food props')
+         print('drink-5 -> 5 drinks and containers')
+@@ -143,7 +152,7 @@
+             library = design.FOOD_DIR
+         elif args.model in DRINK_MODELS or args.model == "drink-5":
+             library = design.DRINK_DIR
+-        elif args.model in MEDICAL or args.model == "medical-15":
++        elif args.model in MEDICAL or args.model in ("medical-15","medical-soft-5"):
+             library = design.MEDICAL_DIR
+         elif args.model == "provisions-14":
+             library = design.GAME_DIR.parent
+diff --git a/modules/weapon/scripts/repair_export.py b/modules/weapon/scripts/repair_export.py
+--- a/modules/weapon/scripts/repair_export.py
++++ b/modules/weapon/scripts/repair_export.py
+@@ -153,7 +153,7 @@
+     err = compare(base, after)
+     preview = folder / (name + ".png")
+     if render:
+-        field_studio.render([mesh], dict(s, preview_size=SIZE, samples=8), preview)
++        field_studio.render([mesh], dict(s, preview_size=SIZE, samples=4), preview)
+     image = bpy.data.images.load(str(preview), check_existing=False)
+     assert tuple(image.size) == (SIZE, SIZE) and image.has_data, (image.size[:], image.has_data)
+     print(
+@@ -186,6 +186,9 @@
+     field_repair.build(spec)
+     bpy.context.view_layer.update()
+     parts = list(root.children)
++    if spec["version"] == 2:
++        from soft_cases import repair
++        repair(parts, spec, repair_mesh.SCALE)
+     xyz = np.array([v.co[:] for ob in parts for v in ob.data.vertices])
+     center = Vector((xyz.max(0) + xyz.min(0)) / 2)
+     grip = (Vector((0, 0, spec["grip_z"] * repair_mesh.SCALE)) - center) / 0.28
+@@ -205,7 +208,7 @@
+     markers = r15_mount.install(root, dict(spec, grip_studs=record["grip"]))
+     name = spec["name"]
+     field_studio.render(
+-        parts, dict(spec, preview_size=SIZE, samples=8), folder / (name + ".png"), write_images=False
++        parts, dict(spec, preview_size=SIZE, samples=4), folder / (name + ".png"), write_images=False
+     )
+     studio = bpy.data.collections.new("Studio")
+     sc.collection.children.link(studio)
+diff --git a/modules/weapon/scripts/soft_cases.py b/modules/weapon/scripts/soft_cases.py
+new file mode 100644
+--- /dev/null
++++ b/modules/weapon/scripts/soft_cases.py
+@@ -0,0 +1,151 @@
++"""Local cloth cushions for repair bags and medical packs. Front is -Y.
++Work before centring so handles and mounting remain in the maker's coordinate system.
++"""
++from math import exp
++import bmesh
++from mathutils import Vector
++
++MEDICAL=("first-aid","large-first-aid","medic-pack","trauma-kit","recovery-kit")
++GRID=(0,-.223,.223,-.355,.355)
++
++def span(ob):
++    columns=tuple(zip(*(v.co[:] for v in ob.data.vertices)))
++    return tuple((min(v)+max(v))/2 for v in columns),tuple(max(v)-min(v) for v in columns)
++
++def roundness(u,v):
++    return (max(0,1-u*u)*max(0,1-v*v))**1.23*(1+.068*u-.082*v)
++
++def ramp(k):
++    k=max(0,min(1,k))
++    return k*k*(3-2*k)
++
++def subdivide(ob,axes,room):
++    if not axes:return 0
++    me=ob.data
++    mid,wh=span(ob)
++    bm=bmesh.new()
++    bm.from_mesh(me)
++    original=len(bm.verts)
++    for axis,t in axes:
++        pos=mid[axis]+t*wh[axis]
++        dist=wh[axis]*.001
++        if min(abs(v.co[axis]-pos) for v in bm.verts)<dist:continue
++        crossings=sum((e.verts[0].co[axis]>pos)!=(e.verts[1].co[axis]>pos) for e in bm.edges)
++        if 2*(len(bm.verts)+crossings-original)>room:continue
++        p=Vector();p[axis]=pos
++        n=Vector();n[axis]=1
++        bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),plane_co=p,plane_no=n,dist=dist*.1)
++    extra=2*(len(bm.verts)-original)
++    if extra>room:bm.free();return 0
++    bm.to_mesh(me)
++    bm.free()
++    me.update()
++    return extra
++
++def cuts(a,b,n=3,m=3):
++    return [(a,t) for t in GRID[:n]]+[(b,t) for t in GRID[:m]]
++
++def tailor(parts,fields,edits,stationary,limit=9900):
++    budget=limit-sum(len(p.vertices)-2 for ob in parts for p in ob.data.polygons)
++    for _,ob,axes in sorted(edits,key=lambda a:a[0]):
++        budget-=subdivide(ob,axes,budget)
++    for ob in parts:
++        if ob in stationary:continue
++        for v in ob.data.vertices:
++            offset=fields(*v.co)
++            v.co+=Vector(offset)
++        ob.data.update()
++    return limit-budget
++
++def medical(parts,key):
++    if key not in MEDICAL:return
++    panels=[]
++    sides=[]
++    edits=[]
++    fixed=set()
++    core=None
++    for ob in parts:
++        name=ob.name.split(".")[0]
++        (x,y,z),(w,d,h)=span(ob)
++        if name in ("Red pouch","Pack","Main bag","Purple rescue case"):
++            core=(x,y,z,w,d,h)
++            if key!="recovery-kit":edits.append((2,ob,cuts(0,2)))
++        if name in ("Carry handle","Grip","Grip collar","Handle mount","Strap adjuster","Padded shoulder strap","Back cushion","Load strap","Side release","Clasp tongue"):
++            fixed.add(ob)
++        if name in ("Padded front","Side panel","Side pouch"):
++            if w<d and abs(x)>25:
++                sides.append((x,y,z,w,d,h))
++                edits.append((0,ob,cuts(1,2)))
++            else:
++                panels.append((x,y,z,w,d,h))
++                edits.append((0,ob,cuts(0,2,5,5)))
++        elif name=="Pocket lining":
++            edits.append((1,ob,cuts(1 if w<d else 0,2)))
++        elif name in ("Woven patch","Aid symbol","Velcro pad"):
++            edits.append((1,ob,cuts(1 if w<d else 0,2)))
++        elif name in ("MOLLE webbing","MOLLE loop","Retainer webbing","Side webbing","Side strap","Pocket flap","Tab"):
++            edits.append((1,ob,cuts(0 if w>d else 1,2,3,0)))
++        elif name in ("Side pocket","Side seam"):
++            edits.append((3,ob,cuts(1,2,1,1)))
++        elif name in ("Rear panel","Webbing","Webbing foot"):
++            edits.append((3,ob,cuts(0,2,3 if w>25 else 0,3)))
++    X,Y,Z,W,D,H=core
++    def shift(x,y,z):
++        dy=dx=0
++        if key!="recovery-kit":
++            f=roundness(2*(x-X)/W,2*(z-Z)/H)
++            dy=-min(W,H)*.054*f*ramp((Y-y)/(.42*D))
++            if key in ("first-aid","large-first-aid","trauma-kit"):
++                dy+=min(W,H)*.045*f*ramp((y-Y)/(.4*D))
++        for a,b,c,w,d,h in panels:
++            k=.126
++            if key=="trauma-kit" and a>0:k=.037
++            if key=="first-aid":k=.111
++            dy-=min(w,h)*k*roundness(2*(x-a)/w,2*(z-c)/h)*ramp((b+d-y)/(d*1.34))
++        for a,b,c,w,d,h in sides:
++            if x*a>0:dx+=(1 if x>0 else -1)*min(d,h)*.099*roundness(2*(y-b)/d,2*(z-c)/h)*ramp((abs(x)-abs(a)+.84*w)/w)
++        return dx,dy,0
++    tailor(parts,shift,edits,fixed)
++
++
++def repair(parts,spec,scale):
++    w,d,h,arch,ext,s=spec["shape"]
++    tier=spec["tier"]
++    edits=[]
++    fixed=set()
++    sides=[]
++    panels=[]
++    for ob in parts:
++        name=ob.name.split(".")[0]
++        (x,y,z),(a,b,c)=[tuple(q/scale for q in row) for row in span(ob)]
++        if name.startswith(("Handle","Guard","Sling","Bumper","Zip","Fastex","Adjuster","Crown • zipper")):
++            fixed.add(ob)
++        elif name.startswith(("Patch •","Apron •","Organizer • stitched","Body • field","Body • main","Back • reinforcement")) or name.endswith(("• face","• bellows")):
++            if name.endswith("• bellows"):panels.append((x,y,z,a,b,c))
++            priority=0 if name.startswith("Patch") or name.endswith("• face") else 1
++            edits.append((priority,ob,cuts(0,2,3 if tier>1 else 5,3 if c>22 else 0)))
++        elif name.startswith("Gusset •"):
++            if "padded cheek" in name or "lateral pouch" in name:
++                if "padded cheek" in name or tier==2:
++                    sides.append((x,y,z,a,b,c))
++                edits.append((2,ob,cuts(1,2,3,3)))
++            elif "horizontal tape" in name or "upper panel" in name:
++                edits.append((2,ob,cuts(1,2,3,0)))
++        elif name.startswith(("Harness","Binding","Back • accessory","Crown • binding")):
++            edits.append((3,ob,cuts(0,2,3 if a>50 else 0,3 if c>32 else 0)))
++    def shift(X,Y,Z):
++        x,y,z=X/scale,Y/scale,Z/scale
++        f=roundness(2*x/w,2*z/h-1)
++        tension=1-.60*exp(-((abs(x)-s)/8)**2)
++        if tier==1:tension*=1-.48*exp(-((abs(z-h*.5)-.278*h)/7)**2)
++        # Preserve tension under fastex tabs. The badge itself follows the face.
++        dy=-(.061 if tier in (1,2,5) else .032)*h*f*tension*ramp(-y/(.4*d))
++        dy+=.026*h*f*ramp(y/(.42*d))
++        for a,b,c,A,B,C in panels:
++            dy-=min(A,C)*.075*roundness(2*(x-a)/A,2*(z-c)/C)*ramp((b+.31*B-y)/(.79*B))
++        dx=0
++        for a,b,c,A,B,C in sides:
++            if x*a>0:
++                dx+=(1 if x>0 else -1)*.078*min(B,C)*roundness(2*(y-b)/B,2*(z-c)/C)*ramp((abs(x)-abs(a)+A*.82)/A)
++        return scale*dx,scale*dy,0
++    tailor(parts,shift,edits,fixed)

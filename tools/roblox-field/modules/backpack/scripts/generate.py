@@ -142,6 +142,7 @@ def build(folder, recipe, func, size, samples):
     sc = bpy.context.scene
     sc.collection.children.link(low)
     shape.start(low, mat)
+    shape.VOLUME = recipe["version"]==2
     func()
     if harness.WORN:
         harness.fit_clearance()
@@ -153,6 +154,9 @@ def build(folder, recipe, func, size, samples):
             for v in ob.data.vertices:
                 v.co.x *= width
             ob.data.update()
+    if shape.VOLUME:
+        from volume import inflate
+        inflate(list(low.objects),recipe["index"])
     marker = bpy.data.objects.new(MARK, None)
     sc.collection.objects.link(marker)
     marker.empty_display_type = "ARROWS"
@@ -215,6 +219,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model", default="all")
     ap.add_argument("--verify-only", action="store_true")
+    ap.add_argument("--flat", action="store_true",help="Reproduce the original version 1 profile")
     ap.add_argument("--worn", action="store_true")
     ap.add_argument("--draft", action="store_true")
     ap.add_argument(
@@ -223,7 +228,7 @@ def main():
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     harness.WORN = args.worn
     root = args.out.resolve()
-    size, samples = (448, 4) if args.draft else (1024, 10)
+    size, samples = (448, 4) if args.draft else (1024, 5)
     if args.mesh_only:
         size = 0
     choices = args.model.lower().replace(" ", "").split(",")
@@ -242,7 +247,7 @@ def main():
         name, capacity, az, el, builder = PACKS[i]
         key = f"{i:02}_{name}_{capacity}L"
         recipe = dict(
-            index=i, name=name, liters=capacity, angle=[az, el], seed=2600 + i, version=1, worn=args.worn
+            index=i, name=name, liters=capacity, angle=[az, el], seed=2600 + i, version=1 if args.flat else 2, worn=args.worn
         )
         target = root / key
         if args.verify_only or target.exists():

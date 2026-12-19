@@ -52,4 +52,5 @@ $p = Join-Path $env:TEMP ('field-vol2-' + [guid]::NewGuid().ToString('N'))
 
 
 - Trên ATLAS, thanh ngang ở mặt phẳng -3 của bản trưng bày đi qua sau đầu khi chuyển sang tư thế đeo. Chỉ với --worn, chuyển cả khung, ngàm, đầu đai và thanh đáy đến mặt phẳng 4,2 trong hệ tọa độ cục bộ. Chênh 0,142 stud. Kiểm lại cả góc hông lẫn góc sau. Hai Attachment trùng nhau vẫn có thể có giao cắt ở đầu.
-- [R15-Vol02.json](R15-Vol02.json) ghi kích thước và vị trí gắn đã thử cho 15 FBX trong R15_Worn_Vol02. Dùng attachmentInHandleStud khi Handle có tâm ở giữa hộp bao và các trục đã căn. Giá trị Y đã bao gồm phép bù trên. Không trừ lần thứ hai.
+- [R15-Vol02.json](R15-Vol02.json) ghi số đo khi nhập lại 15 FBX có quai mở phiên bản 2 trong Blender. attachmentXYZ_from_bounds là giá trị hình học. attachmentInHandleStud đã trừ 0,201 stud theo Y theo rig cũ, chỉ dùng làm điểm xuất phát cho lần kiểm Studio mới. Giữ [bảng thử Studio của phiên bản 1](R15-Vol02-v1.json) làm lịch sử.
+- Với phiên bản 2, [volume.py](scripts/volume.py) xử lý cả hai trục sau khi dựng đủ chi tiết. Tránh cộng thêm cách uốn theo chiều ngang của phiên bản 1. Có thể dùng `--flat` để dựng lại bản cũ. Xem [hướng dẫn](GUIDE.md) về bản đeo và giới hạn tam giác.

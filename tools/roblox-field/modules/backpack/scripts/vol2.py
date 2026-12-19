@@ -1173,7 +1173,7 @@ def tailor(i, k, base):
         m = ob.data
         xs = [v.co.x for v in m.vertices]
         if (
-            i in (10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23)
+            not shape.VOLUME and i in (10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23)
             and min(xs) < -k * 12
             and max(xs) > k * 12
             and not ob.name.startswith(
@@ -1215,7 +1215,9 @@ def tailor(i, k, base):
             u = x / (W * 0.5 * k)
             t = (y - 0.61) / k
             h = (z - base) / k
-            if i not in (20, 24):
+            # Preserve the historic rail shape and pose beneath the Atlas shell.
+            fixed_rail = i == 22 and ob.name.startswith(("Frame • skid", "Frame • lower"))
+            if (not shape.VOLUME or fixed_rail) and i not in (20, 24):
                 swell = max(0, 1 - u * u) * max(0, min(1, (t - D * 0.42) / (D * 0.51)))
                 amp = 3.4 if i in [15, 17, 18, 21] else (1.3 if i == 23 else 2.6)
                 v.co.y += k * swell * amp * (0.84 + 0.16 * sin(pi * h / 100))
