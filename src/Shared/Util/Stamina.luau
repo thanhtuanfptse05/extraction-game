@@ -63,6 +63,21 @@ function Stamina.step(state: State, dt: number, sprinting: boolean, sprintCost: 
 	end
 end
 
+-- Thời gian chờ giữa hai lần lăn (D-032, phiếu GĐ1.5): còn bao nhiêu giây nữa mới lăn lại được.
+-- Tính từ lúc bắt đầu lần lăn trước: hết `duration` giây lăn rồi chờ thêm `cooldown` giây. 0 là lăn được.
+function Stamina.rollReadyIn(now: number, lastRoll: number, duration: number, cooldown: number): number
+	return math.max(0, lastRoll + duration + cooldown - now)
+end
+
+-- Phần đã hồi của thời gian chờ, 0..1 (1 là lăn được), cho chỉ báo trên HUD.
+function Stamina.rollReadyFraction(now: number, lastRoll: number, duration: number, cooldown: number): number
+	local total = duration + cooldown
+	if total <= 0 then
+		return 1
+	end
+	return 1 - Stamina.rollReadyIn(now, lastRoll, duration, cooldown) / total
+end
+
 -- Thử trừ thể lực cho một lần lăn. Không đủ, hoặc đang cạn, thì không lăn.
 function Stamina.tryRoll(state: State, rollCost: number, costMul: number): boolean
 	local cost = rollCost * costMul

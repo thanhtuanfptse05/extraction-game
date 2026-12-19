@@ -1,0 +1,261 @@
+--!strict
+-- Đồ hiện trên người (phiếu docs/demos/GD1.5-phan-con-lai.md; D-019, D-026, D-068).
+--   * Người chơi: giáp thân, vật đội đầu, balo và súng không cầm trên tay (đeo sau lưng); dao không hiện khi cất.
+--     Dựng lại khi túi đồ đổi (InventoryService.onChanged) hoặc món đang cầm đổi (thuộc tính Held).
+--   * Lính: giáp thân và giáp đầu theo dữ liệu kẻ địch (EnemyDef.armor, EnemyDef.helmet).
+--   * Model lấy từ Models/Spawner (luồng đưa model vào game): model thật khi đã nạp, chưa có thì khối xám đúng cỡ;
+--     model thật nạp xong thì tự thay.
+--   * Hai điểm súng sau lưng (BackWeapon1Attachment, BackWeapon2Attachment, hợp đồng Contracts/Assets) do service
+--     này tạo trong UpperTorso, vị trí theo Config/GearVisual, đẩy ra sau theo độ dày balo đang đeo.
+--   * Model không va chạm, không nặng, tia không trúng (Spawner.preparePart): đạn trúng đúng thân, đầu như cũ.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local Config = require(ReplicatedStorage.Shared.Config.GearVisual)
+local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
+local GearVisual = require(ReplicatedStorage.Shared.Util.GearVisual)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
+local InventoryService = require(script.Parent.InventoryService)
+
+local GearVisualService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+
+local FOLDER_NAME = "Gear"
+
+type Worn = {
+	pieces: { GearVisual.Piece },
+	folder: Folder,
+	stopReady: { () -> () },
+}
+
+local worn: { [Model]: Worn } = {}
+
+-- Điểm gắn ứng với từng chỗ sau lưng, và ô súng của nó.
+local BACK_POINTS: { { anchor: string, slot: string, name: string } } = {
+	{ anchor = "back_gun_1", slot = "gun1", name = Assets.BACK_WEAPON_POINTS.gun1 },
+	{ anchor = "back_gun_2", slot = "gun2", name = Assets.BACK_WEAPON_POINTS.gun2 },
+}
+
+local function backTarget(anchor: string): string?
+	for _, entry in BACK_POINTS do
+		if entry.anchor == anchor then
+			return entry.name
+		end
+	end
+	return nil
+end
+
+local function upperTorso(character: Model): BasePart?
+	local part = character:FindFirstChild("UpperTorso")
+	return if part and part:IsA("BasePart") then part else nil
+end
+
+-- Đặt (hay dời) hai điểm súng sau lưng trong UpperTorso. `depth` là độ dày balo đang đeo (0 khi không đeo).
+local function placeBackPoints(character: Model, depth: number)
+	local torso = upperTorso(character)
+	if torso == nil then
+		return
+	end
+	for _, entry in BACK_POINTS do
+		local name = entry.name
+		local base = Config.backPoints[entry.slot]
+		if base then
+			local point = GearVisual.backPoint(base, depth)
+			local existing = torso:FindFirstChild(name)
+			local attachment: Attachment
+			if existing and existing:IsA("Attachment") then
+				attachment = existing
+			else
+				attachment = Instance.new("Attachment")
+				attachment.Name = name
+				attachment.Parent = torso
+			end
+			-- Nòng súng (-Z của model) chỉ lên trên qua vai, rồi nghiêng trong mặt phẳng lưng.
+			attachment.CFrame = CFrame.new(point.x, point.y, point.z)
+				* CFrame.Angles(0, 0, math.rad(point.tilt))
+				* CFrame.Angles(math.rad(90), 0, 0)
+		end
+	end
+end
+
+local function clear(character: Model)
+	local entry = worn[character]
+	if entry == nil then
+		return
+	end
+	for _, stop in entry.stopReady do
+		stop()
+	end
+	entry.folder:Destroy()
+	worn[character] = nil
+end
+
+-- Dựng một món lên người. Trả model đã gắn (nil khi món không có model).
+local function wear(character: Model, folder: Folder, piece: GearVisual.Piece): Model?
+	local def = Items.byId[piece.item]
+	if def == nil then
+		return nil
+	end
+	local model = Spawner.spawnForItem(def)
+	if model == nil then
+		return nil
+	end
+	model:SetAttribute("GearSlot", piece.slot)
+	local target = backTarget(piece.anchor)
+	model.Parent = folder
+	if not Spawner.attach(model, character, target) then
+		Log.warn(`Đồ trên người: thiếu điểm gắn cho {piece.item} ({piece.anchor}) trên {character.Name}`)
+	end
+	return model
+end
+
+-- Độ dày balo (stud) để đẩy súng sau lưng ra ngoài balo.
+local function backpackDepth(model: Model?): number
+	if model == nil then
+		return 0
+	end
+	return model:GetExtentsSize().Z
+end
+
+local function build(character: Model, pieces: { GearVisual.Piece })
+	clear(character)
+	if #pieces == 0 then
+		placeBackPoints(character, 0)
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = FOLDER_NAME
+	local entry: Worn = { pieces = pieces, folder = folder, stopReady = {} }
+	worn[character] = entry
+	folder.Parent = character
+
+	-- Balo trước để biết độ dày, rồi mới đặt điểm súng sau lưng.
+	local backpack: Model? = nil
+	for _, piece in pieces do
+		if piece.anchor == "back" then
+			backpack = wear(character, folder, piece)
+		end
+	end
+	placeBackPoints(character, backpackDepth(backpack))
+	for _, piece in pieces do
+		if piece.anchor ~= "back" then
+			wear(character, folder, piece)
+		end
+	end
+
+	-- Model thật nạp xong sau khi đã hiện khối xám: dựng lại một lần.
+	for _, piece in pieces do
+		local def = Items.byId[piece.item]
+		local modelId = def and def.model
+		if modelId and not Spawner.isReady(modelId) then
+			table.insert(
+				entry.stopReady,
+				Spawner.onReady(modelId, function()
+					if worn[character] == entry then
+						build(character, pieces)
+					end
+				end)
+			)
+		end
+	end
+end
+
+local function refresh(character: Model, pieces: { GearVisual.Piece })
+	local entry = worn[character]
+	if entry and GearVisual.same(entry.pieces, pieces) then
+		return
+	end
+	if entry == nil and #pieces == 0 then
+		placeBackPoints(character, 0)
+		return
+	end
+	build(character, pieces)
+end
+
+-- Người chơi: đọc ô trang bị và món đang cầm.
+local function refreshPlayer(player: Player)
+	local character = player.Character
+	if character == nil or character.Parent == nil then
+		return
+	end
+	local inv = InventoryService.get(player)
+	local equipment: { [string]: string } = {}
+	if inv then
+		for slot, stack in inv.equipment do
+			equipment[slot] = stack.id
+		end
+	end
+	local held = character:GetAttribute(Attributes.Held)
+	refresh(character, GearVisual.plan(equipment, if type(held) == "string" then held else nil))
+end
+
+local function onCharacter(player: Player, character: Model)
+	character:GetAttributeChangedSignal(Attributes.Held):Connect(function()
+		refreshPlayer(player)
+	end)
+	character.AncestryChanged:Connect(function(_, parent)
+		if parent == nil then
+			clear(character)
+		end
+	end)
+	-- Chờ UpperTorso để có chỗ đặt điểm sau lưng.
+	character:WaitForChild("UpperTorso", 10)
+	refreshPlayer(player)
+end
+
+-- Lính: giáp theo dữ liệu kẻ địch. Lính cầm súng trên tay nên không có súng sau lưng.
+local function onEnemy(model: Model)
+	local id = model:GetAttribute("EnemyId")
+	local def = if type(id) == "string" then Enemies.byId[id] else nil
+	if def == nil then
+		return
+	end
+	local equipment: { [string]: string } = {}
+	if def.armor then
+		equipment.armor = def.armor
+	end
+	if def.helmet then
+		equipment.head = def.helmet
+	end
+	refresh(model, GearVisual.plan(equipment, nil))
+	model.AncestryChanged:Connect(function(_, parent)
+		if parent == nil then
+			clear(model)
+		end
+	end)
+end
+
+function GearVisualService:Start()
+	local function watchPlayer(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			onCharacter(player, character)
+		end)
+		if player.Character then
+			task.spawn(onCharacter, player, player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(watchPlayer)
+	for _, player in Players:GetPlayers() do
+		watchPlayer(player)
+	end
+	InventoryService.onChanged(refreshPlayer)
+
+	-- Kẻ địch do EnemyService dựng đều có tag VisionTarget và thuộc tính EnemyId trước khi vào workspace.
+	CollectionService:GetInstanceAddedSignal("VisionTarget"):Connect(function(instance: Instance)
+		if instance:IsA("Model") and instance:GetAttribute("EnemyId") ~= nil then
+			task.defer(onEnemy, instance :: Model)
+		end
+	end)
+	for _, instance in CollectionService:GetTagged("VisionTarget") do
+		if instance:IsA("Model") and instance:GetAttribute("EnemyId") ~= nil then
+			task.spawn(onEnemy, instance :: Model)
+		end
+	end
+end
+
+return GearVisualService

@@ -466,6 +466,31 @@ local Strings: { [string]: Entry } = {
 		vi = "Đói · thể lực tốn gấp đôi",
 		context = "Status tag when the hunger bar is empty",
 	},
+	["hud.light_draw_gun"] = {
+		en = "draw weapon",
+		vi = "cầm súng",
+		context = "Ô vũ khí khi cầm đèn pin: sau ô phím cầm lại súng",
+	},
+	["hud.light_empty"] = {
+		en = "Empty",
+		vi = "Hết",
+		context = "Light indicator: the flashlight or headlamp has no durability left and cannot be turned on",
+	},
+	["hud.light_no_fire"] = {
+		en = "Can't shoot while holding a light ·",
+		vi = "Không bắn được khi cầm đèn ·",
+		context = "Ô vũ khí khi cầm đèn pin thay súng; sau dấu chấm giữa là ô phím và chữ cầm súng",
+	},
+	["hud.light_off"] = {
+		en = "Off",
+		vi = "Tắt",
+		context = "Light indicator: the flashlight or headlamp is off",
+	},
+	["hud.light_on"] = {
+		en = "On",
+		vi = "Bật",
+		context = "Light indicator: the flashlight or headlamp is on (gives away your position)",
+	},
 	["hud.no_weapon"] = {
 		en = "Empty hands",
 		vi = "Tay không",
@@ -1290,6 +1315,41 @@ local Strings: { [string]: Entry } = {
 		en = "(coming later)",
 		vi = "(chừa khung)",
 		context = "Summary row value: experience is not in the game yet",
+	},
+	["status.bleeding"] = {
+		en = "Bleeding",
+		vi = "Chảy máu",
+		context = "Bad status name (toast top-left, icon tooltip in the bag)",
+	},
+	["status.fracture"] = {
+		en = "Fracture",
+		vi = "Gãy xương",
+		context = "Bad status name",
+	},
+	["status.heavy_wound"] = {
+		en = "Severe wound",
+		vi = "Vết thương nặng",
+		context = "Bad status name: max health is lowered until treated",
+	},
+	["status.pain"] = {
+		en = "Pain",
+		vi = "Đau",
+		context = "Bad status name: every action costs more stamina",
+	},
+	["status.stun"] = {
+		en = "Dazed",
+		vi = "Choáng",
+		context = "Bad status name: blurred screen, shaky aim for a few seconds",
+	},
+	["status.toast_needs"] = {
+		en = "{status} · needs {item}",
+		vi = "{status} · cần {item} để chữa",
+		context = "Toast top-left when a bad status starts; {item} is the item that treats it",
+	},
+	["status.toast_wears_off"] = {
+		en = "{status} · wears off in a few seconds",
+		vi = "{status} · tự hết sau vài giây",
+		context = "Toast top-left when the player is dazed",
 	},
 }
 

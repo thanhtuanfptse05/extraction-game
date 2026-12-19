@@ -16,9 +16,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Vision)
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
+local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local RunService = game:GetService("RunService")
+
+local LightController = require(script.Parent.LightController)
 
 local TARGET_TAG = "VisionTarget"
 
@@ -57,7 +60,10 @@ local function applyDayNight()
 	Lighting.Brightness = 0
 	local cone = lights.cone
 	if cone and cone.Parent then
-		cone.Range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+		local range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+		-- Đèn pin hay mũ có đèn đang bật (GĐ1.5): vùng nhìn rõ không ngắn hơn chùm đèn.
+		local beam = LightController.beamRange()
+		cone.Range = Light.coneRange(range, beam ~= nil, beam or 0)
 	end
 	local fade = lights.fade
 	if fade and fade.Parent then
@@ -117,7 +123,30 @@ local function stopSelfShadow(character: Model)
 	character.DescendantAdded:Connect(apply)
 end
 
+-- Vật đang ẩn mà có thêm mảnh mới (đồ trên người của GĐ1.5 dựng sau khi lính hiện ra) thì mảnh đó ẩn theo.
+local watched: { [Instance]: RBXScriptConnection } = {}
+local function watch(target: Instance)
+	if watched[target] then
+		return
+	end
+	watched[target] = target.DescendantAdded:Connect(function(item: Instance)
+		if hidden[target] and (item:IsA("BasePart") or item:IsA("Decal")) then
+			(item :: any).LocalTransparencyModifier = 1
+		end
+	end)
+end
+
+local function unwatch(target: Instance)
+	local connection = watched[target]
+	if connection then
+		connection:Disconnect()
+		watched[target] = nil
+	end
+	hidden[target] = nil
+end
+
 local function setHidden(target: Instance, value: boolean)
+	watch(target)
 	if (hidden[target] == true) == value then
 		return
 	end
@@ -227,9 +256,7 @@ function VisionController:Start()
 	prepareWorld()
 	RunService.Heartbeat:Connect(applyDayNight)
 
-	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(function(target: Instance)
-		hidden[target] = nil
-	end)
+	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(unwatch)
 
 	local player = Players.LocalPlayer :: Player
 	if player.Character then
