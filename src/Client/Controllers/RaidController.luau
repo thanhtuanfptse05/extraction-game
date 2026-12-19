@@ -15,7 +15,7 @@ local RaidHud = require(script.Parent.Parent.UI.RaidHud)
 local SummaryScreen = require(script.Parent.Parent.UI.SummaryScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local RaidController = {}
+local RaidController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local extractEndsAt: number? = nil
 

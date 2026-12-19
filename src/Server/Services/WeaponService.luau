@@ -45,7 +45,7 @@ type Bullet = {
 	ignore: { Instance },
 }
 
-local WeaponService = {}
+local WeaponService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}

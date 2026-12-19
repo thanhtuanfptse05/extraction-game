@@ -19,7 +19,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
-local InventoryService = {}
+local InventoryService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 InventoryService.defs = Items.byId
 InventoryService.baseCells = Config.baseCells

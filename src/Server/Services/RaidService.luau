@@ -36,7 +36,7 @@ type State = {
 	waited: number?, -- giây đã đứng trong vòng rút (nil = ngoài vòng)
 }
 
-local RaidService = {}
+local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local states: { [Player]: State } = {}
 
