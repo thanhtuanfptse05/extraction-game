@@ -99,6 +99,12 @@ return function(t)
 		local gun = Shape.fallback("gun", "x_gun")
 		t.ok(gun ~= nil and gun.points.Muzzle ~= nil, "súng dự phòng có đầu nòng")
 		t.eq(Shape.fallback("ammo", "x_ammo"), nil, "đạn không có model")
+		-- Khối giáp bọc quanh thân: điểm mặt trước ngực nằm trong khối, không phải ở tâm khối.
+		local armor = Shape.fallback("armor", "x_armor") :: any
+		local front = armor.points.BodyFrontAttachment.pos
+		t.ok(front[3] < 0 and front[3] > -armor.size[3] / 2, "giáp xám bọc quanh thân")
+		local pack = Shape.fallback("backpack", "x_pack") :: any
+		t.ok(close(pack.points.BodyBackAttachment.pos[3], -pack.size[3] / 2), "balo xám áp vào lưng")
 		for kind in Assets.KIND_BY_ITEM do
 			local entry = Shape.fallback(kind, "x_test")
 			t.ok(entry ~= nil, `nhóm {kind} có khối dự phòng`)
