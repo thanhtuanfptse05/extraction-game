@@ -46,6 +46,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Thùng gỗ",
 		context = "Tên vật chứa",
 	},
+	["container.drop_chest"] = {
+		en = "Dropped items",
+		vi = "Rương đồ rơi",
+		context = "Tên vật chứa: đồ người chơi vứt ra gom lại một chỗ",
+	},
 	["container.monster_body"] = {
 		en = "Beast carcass",
 		vi = "Xác quái",
@@ -75,6 +80,11 @@ local Strings: { [string]: Entry } = {
 		en = "Soldier",
 		vi = "Lính",
 		context = "Tên loại địch",
+	},
+	["enemy.enemy_soldier_heavy.name"] = {
+		en = "Heavy soldier",
+		vi = "Lính giáp nặng",
+		context = "Tên loại địch: lính trại lớn, mặc giáp cấp cao",
 	},
 	["hud.ammo_reserve"] = {
 		en = "/ {count}",
@@ -140,11 +150,6 @@ local Strings: { [string]: Entry } = {
 		en = "{current} / {capacity} kg",
 		vi = "{current} / {capacity} kg",
 		context = "Trọng lượng đang mang / sức mang tối đa",
-	},
-	["interact.pick_up"] = {
-		en = "Pick up {name}",
-		vi = "Nhặt {name}",
-		context = "Gợi ý phím dưới tâm ngắm; {name} là tên món đồ dưới đất",
 	},
 	["interact.search"] = {
 		en = "Search {name}",

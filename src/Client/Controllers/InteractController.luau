@@ -12,7 +12,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
-local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local CameraController = require(script.Parent.CameraController)
@@ -22,7 +21,6 @@ local Theme = require(script.Parent.Parent.UI.Theme)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local CONTAINER_TAG = "Container"
-local GROUND_TAG = "GroundItem"
 local INTERACT_KEY = Enum.KeyCode.F
 local FACING_COS = math.cos(math.rad(60)) -- phải quay về phía vật trong khoảng này
 local HIGHLIGHT_RANGE = 70
@@ -93,9 +91,6 @@ local function update()
 	for _, target in CollectionService:GetTagged(CONTAINER_TAG) do
 		table.insert(candidates, target)
 	end
-	for _, target in CollectionService:GetTagged(GROUND_TAG) do
-		table.insert(candidates, target)
-	end
 
 	local best: Instance? = nil
 	local bestScore = math.huge
@@ -129,11 +124,6 @@ end
 local function promptFor(target: Instance?): (string?, { [string]: any }?)
 	if target == nil then
 		return nil, nil
-	end
-	if CollectionService:HasTag(target, GROUND_TAG) then
-		local id = target:GetAttribute("ItemId")
-		local def = if type(id) == "string" then Items.byId[id] else nil
-		return "interact.pick_up", { name = if def then def.nameKey else "" }
 	end
 	local titleKey = target:GetAttribute("TitleKey")
 	return "interact.search", { name = if type(titleKey) == "string" then titleKey else "container.crate" }

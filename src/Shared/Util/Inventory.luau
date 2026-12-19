@@ -533,21 +533,48 @@ function Inventory.unequip(inv: Inventory, defs: Defs, baseCells: number, slot: 
 	return true
 end
 
+-- Món đạn cấp thấp nhất của một loại đạn (cùng cấp thì theo mã). nil nếu loại đạn không có món nào.
+function Inventory.lowestAmmo(defs: Defs, ammoType: string): string?
+	local best: ItemDef? = nil
+	for _, def in defs do
+		if def.kind == "ammo" and def.ammoType == ammoType then
+			local current = best
+			if
+				current == nil
+				or (def.rank or 0) < (current.rank or 0)
+				or ((def.rank or 0) == (current.rank or 0) and def.id < current.id)
+			then
+				best = def
+			end
+		end
+	end
+	return if best then best.id else nil
+end
+
+-- Băng nạp sẵn cho súng của bộ đồ mẫu: (số viên, mã món đạn trong băng), hoặc nil.
+export type MagFor = (id: string) -> (number?, string?)
+
 -- Thêm bộ đồ mẫu vào túi đồ đang có. Món trang bị chỉ vào đúng ô của bộ đồ khi ô đó trống; ô đã có
 -- đồ (ví dụ dao giữ lại sau khi chết) thì bỏ qua món đó, không nhét thêm vào balo. Món khác thêm như
--- nhặt, hết chỗ thì phần thừa không được phát. Trả về số đã thêm của từng loại đồ.
+-- nhặt, hết chỗ thì phần thừa không được phát. Súng có băng nạp sẵn thì ghi luôn đạn trong băng
+-- (`magAmmo`). Trả về số đã thêm của từng loại đồ.
 function Inventory.addKit(
 	inv: Inventory,
 	kit: Types.Kit,
 	defs: Defs,
 	baseCells: number,
-	magFor: (string) -> number?
+	magFor: MagFor
 ): { [string]: number }
 	local added: { [string]: number } = {}
 	for slot, id in kit.equipment do
 		local def = defs[id]
 		if def and inv.equipment[slot] == nil then
-			inv.equipment[slot] = Inventory.newStack(def, 1, magFor(id))
+			local mag, ammo = magFor(id)
+			local stack = Inventory.newStack(def, 1, mag)
+			if mag and mag > 0 and ammo then
+				stack.magAmmo = ammo
+			end
+			inv.equipment[slot] = stack
 			added[id] = (added[id] or 0) + 1
 		end
 	end
@@ -561,7 +588,7 @@ function Inventory.addKit(
 end
 
 -- Dựng túi đồ từ bộ đồ mẫu.
-function Inventory.fromKit(kit: Types.Kit, defs: Defs, baseCells: number, magFor: (string) -> number?): Inventory
+function Inventory.fromKit(kit: Types.Kit, defs: Defs, baseCells: number, magFor: MagFor): Inventory
 	local inv = Inventory.new()
 	Inventory.addKit(inv, kit, defs, baseCells, magFor)
 	return inv

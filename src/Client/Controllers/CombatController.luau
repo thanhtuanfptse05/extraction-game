@@ -2,6 +2,8 @@
 -- Bắn, ngắm, thay đạn, đổi vũ khí, dao phía máy người chơi (bản giao phần 3; kế hoạch A4).
 --   * Chuột trái bắn (súng tự động: giữ là bắn liên tục), giữ chuột phải ngắm, R thay đạn,
 --     1 2 3 chọn súng 1, súng 2, dao (câu hỏi 3).
+--   * T đổi cấp đạn cho lần thay tới (D-020, D-054; phím đề xuất của phiếu GĐ1.2, chờ bản vẽ GĐ1.6).
+--   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
 --   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), ngắm giảm một nửa, bắn liên tục tản thêm, có giật.
 --   * Máy người chơi vẽ vệt đạn ngay; server cho viên đạn bay thật và quyết định trúng hay trượt.
 -- Thông số: Data/Weapons (từng súng), Config/Combat (chung).
@@ -11,6 +13,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -31,6 +34,10 @@ export type WeaponState = {
 	reserve: number?,
 	reloadLeft: number?,
 	reloadEnds: number?, -- giờ máy người chơi (os.clock) khi thay đạn xong
+	ammo: string?, -- id món đạn sẽ nạp ở lần thay tới (đã chọn bằng nút đổi cấp đạn)
+	magAmmo: string?, -- id món đạn đang nằm trong băng
+	fireMode: string?,
+	drawLeft: number?,
 }
 
 local CombatController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -43,7 +50,7 @@ local lastShot = -math.huge
 local lastMelee = -math.huge
 local random = Random.new()
 local stateListeners: { (WeaponState) -> () } = {}
-local hitListeners: { (boolean, boolean) -> () } = {}
+local hitListeners: { (boolean, boolean, boolean) -> () } = {}
 
 function CombatController.state(): WeaponState
 	return state
@@ -53,8 +60,8 @@ function CombatController.onState(callback: (WeaponState) -> ())
 	table.insert(stateListeners, callback)
 end
 
--- Gọi khi đạn của mình trúng: (trúng đầu, hạ gục).
-function CombatController.onHit(callback: (boolean, boolean) -> ())
+-- Gọi khi đạn của mình trúng: (trúng đầu, hạ gục, xuyên giáp hay không có giáp; false là giáp chặn).
+function CombatController.onHit(callback: (boolean, boolean, boolean) -> ())
 	table.insert(hitListeners, callback)
 end
 
@@ -105,7 +112,10 @@ function CombatController.currentSpread(): number
 		then Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
 		else 0
 	local posture = CombatMath.posture(speed, Movement.walkSpeed, MovementController.isSprinting())
-	return CombatMath.spread(gun, posture, aiming, bloom)
+	local model = Players.LocalPlayer.Character
+	local statusMul = if model then model:GetAttribute(Attributes.StatusSpreadMul) else nil
+	local mul = if type(statusMul) == "number" and statusMul > 0 then statusMul else 1
+	return CombatMath.spread(gun, posture, aiming, bloom) * mul
 end
 
 function CombatController.isAiming(): boolean
@@ -206,9 +216,9 @@ function CombatController:Start()
 		notify()
 	end)
 
-	Net.event("HitConfirm").OnClientEvent:Connect(function(headshot: any, killed: any)
+	Net.event("HitConfirm").OnClientEvent:Connect(function(headshot: any, killed: any, penetrated: any)
 		for _, callback in hitListeners do
-			task.spawn(callback, headshot == true, killed == true)
+			task.spawn(callback, headshot == true, killed == true, penetrated ~= false)
 		end
 	end)
 
@@ -230,6 +240,11 @@ function CombatController:Start()
 	bind("GameReload", { Enum.KeyCode.R }, function(inputState)
 		if inputState == Enum.UserInputState.Begin then
 			Net.event("Reload"):FireServer()
+		end
+	end)
+	bind("GameSwitchAmmo", { Enum.KeyCode.T }, function(inputState)
+		if inputState == Enum.UserInputState.Begin then
+			Net.event("SwitchAmmo"):FireServer()
 		end
 	end)
 	local slots = { [Enum.KeyCode.One] = "gun1", [Enum.KeyCode.Two] = "gun2", [Enum.KeyCode.Three] = "melee" }
