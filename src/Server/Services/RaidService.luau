@@ -5,6 +5,9 @@
 --   * Rút: giữ toàn bộ đồ. Chết: mất hết trừ cận chiến và ô an toàn. Thoát game giữa trận tính là chết.
 --   * Hết trận: màn tổng kết (số địch đã hạ, giá trị đồ mang về nếu sống, thời gian trận).
 --     Bấm nút là vào trận mới ở điểm vào ngẫu nhiên, mang theo đồ đang có trên người (GĐ0.4).
+--   * Game có hai place (GĐ0.5 đợt 2, PlaceService): nút sau trận đưa về căn cứ thay vì vào trận mới;
+--     người chơi vào thẳng place trận (không qua cổng ở căn cứ) thì bị đưa về căn cứ.
+--     Studio và game chưa đủ hai place: như cũ, một place.
 --   * Hồ sơ (G2.1, GĐ0.4): cờ đang trong trận bật khi vào, tắt khi rút hoặc chết (DataService);
 --     đồ trên người lưu trong hồ sơ; chết thì quyền nhận gói khởi đầu bật lại.
 --   * Server tự sinh nhân vật (tắt CharacterAutoLoads) để chết không tự hồi sinh giữa trận.
@@ -29,6 +32,7 @@ local DataService = require(script.Parent.DataService)
 local DayNightService = require(script.Parent.DayNightService)
 local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
+local PlaceService = require(script.Parent.PlaceService)
 local TransactionService = require(script.Parent.TransactionService)
 
 type State = {
@@ -36,6 +40,7 @@ type State = {
 	startedAt: number,
 	kills: number,
 	waited: number?, -- giây đã đứng trong vòng rút (nil = ngoài vòng)
+	summary: Types.RaidSummary?, -- bảng tổng kết khi hết trận (gửi lại nếu về căn cứ không được)
 }
 
 local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -103,6 +108,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		DataService.saveBody(player, inv)
 	end
 	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)
+	state.summary = summary
 	Log.info(
 		`{player.Name} hết trận: {outcome}, hạ {summary.kills}, giá trị {summary.value}, {summary.duration} giây`
 	)
@@ -153,7 +159,7 @@ local function startRaid(player: Player)
 			ground:ClearAllChildren()
 		end
 	end
-	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil }
+	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil }
 	DataService.raidStarted(player)
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: MapService đặt ở điểm vào trận.
@@ -221,6 +227,17 @@ function RaidService:Start()
 		if DataService.waitFor(player) == nil then
 			return
 		end
+		-- Vào thẳng place trận, không qua cổng ở căn cứ: đưa về căn cứ, không vào trận.
+		if PlaceService.mustSendHome() then
+			Log.info(`{player.Name}: vào server công khai của place trận, đưa về căn cứ`)
+			local function stay()
+				PlaceService.kick(player, "place.join_from_base")
+			end
+			if not PlaceService.send(player, "base", { onFail = stay }) then
+				stay()
+			end
+			return
+		end
 		-- Trận đầu dùng map MapService đã dựng lúc khởi động.
 		if states[player] == nil then
 			startRaid(player)
@@ -243,10 +260,35 @@ function RaidService:Start()
 
 	Net.on("NewRaid", function(player: Player)
 		local state = states[player]
-		if state == nil or state.status == "in_raid" then
+		if state == nil or state.status == "in_raid" or PlaceService.canTravel() then
 			return
 		end
 		startRaid(player)
+	end)
+
+	-- Về căn cứ sau màn tổng kết (chỉ khi game có hai place).
+	Net.on("ReturnToBase", function(player: Player)
+		local state = states[player]
+		if state == nil or state.status == "in_raid" or not PlaceService.canTravel() then
+			return
+		end
+		if DataService.isTraveling(player) or PlaceService.isSending(player) then
+			return
+		end
+		-- Túi đồ trong hồ sơ phải đúng trước khi khóa đổi đồ và chuyển place.
+		local inv = InventoryService.get(player)
+		if inv then
+			DataService.saveBody(player, inv)
+		end
+		-- Không về được: hiện lại màn tổng kết để bấm lại.
+		local function showAgain()
+			if states[player] == state and state.summary then
+				Net.event("RaidEnded"):FireClient(player, state.summary)
+			end
+		end
+		if not PlaceService.send(player, "base", { onFail = showAgain }) then
+			showAgain()
+		end
 	end)
 
 	task.spawn(function()

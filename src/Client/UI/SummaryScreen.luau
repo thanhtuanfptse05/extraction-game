@@ -1,6 +1,7 @@
 --!strict
 -- Màn sau trận (màn 4 của docs/design/ui-chang-a.png): nền đen, một dòng chữ lớn
--- (xanh lá khi rút thành công, đỏ khi chết), thời gian trận, số liệu gọn, nút vào trận mới.
+-- (xanh lá khi rút thành công, đỏ khi chết), thời gian trận, số liệu gọn, một nút: vào trận mới
+-- (một place, như chặng A) hoặc về căn cứ (game có hai place, GĐ0.5 đợt 2). Chỉ đổi chữ trên nút.
 -- Kinh nghiệm chỉ chừa khung. Chữ qua bảng chuỗi; khung tự giãn theo độ dài chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -52,7 +53,9 @@ local function row(parent: Instance, order: number): (TextLabel, TextLabel)
 	return label, value
 end
 
-function SummaryScreen.create(parent: Instance, onNewRaid: () -> ()): Screen
+-- buttonKey: khóa chuỗi của chữ trên nút (mặc định "raid.new_raid").
+function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: string?): Screen
+	local labelKey = buttonKey or "raid.new_raid"
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "SummaryScreen"
 	gui.ResetOnSpawn = false
@@ -164,7 +167,7 @@ function SummaryScreen.create(parent: Instance, onNewRaid: () -> ()): Screen
 			return
 		end
 		pressed = true
-		onNewRaid()
+		onButton()
 	end)
 
 	local summary: Types.RaidSummary? = nil
@@ -194,7 +197,7 @@ function SummaryScreen.create(parent: Instance, onNewRaid: () -> ()): Screen
 		xpLabel.Text = Text.get("raid.xp")
 		xpValue.Text = if s.xp then Text.number(s.xp :: number) else Text.get("raid.xp_reserved")
 		xpValue.TextColor3 = if s.xp then Theme.text else Theme.textDim
-		button.Text = Text.get("raid.new_raid")
+		button.Text = Text.get(labelKey)
 	end
 
 	rescale()
