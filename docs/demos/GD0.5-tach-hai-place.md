@@ -9,16 +9,16 @@
 - **Trạng thái:** Đã duyệt theo cách duyệt của GĐ0 (Tuán duyệt một lần cho cả GĐ0 ngày 19/12/2026; không dừng ở từng phiếu, dừng ở cuối mỗi đợt, khi có P0, P1 hay phải làm khác kế hoạch)
 
 ## Mục tiêu
-Một game có hai place: **place căn cứ** (EG-Base, server chung, người chơi vào game là tới đây) và **place trận** (EG-Map1, mỗi trận một server riêng). Người chơi đi căn cứ → trận → căn cứ, mang theo dữ liệu, không mất và không nhân đôi đồ khi chuyển.
+Một game có hai place: **place căn cứ** (place bắt đầu của experience "Extraction Dev", server chung, người chơi vào game là tới đây) và **place trận** (place "map", mỗi trận một server riêng). Người chơi đi căn cứ → trận → căn cứ, mang theo dữ liệu, không mất và không nhân đôi đồ khi chuyển.
 
 ## Đợt 1: tách file và chạy theo vai place
 
 ### Sẽ làm
 1. **Hai file project Rojo**, cùng một bộ code:
-   - `default.project.json`: place trận (EG-Map1). Cũng là place chạy chặng A trong Studio, như hiện nay.
-   - `base.project.json` (mới): place căn cứ (EG-Base), cổng `rojo serve` riêng là 34873 để chạy song song với place trận (34872).
+   - `default.project.json`: place trận. Cũng là place chạy chặng A trong Studio, như hiện nay.
+   - `base.project.json` (mới): place căn cứ, cổng `rojo serve` riêng là 34873 để chạy song song với place trận (34872).
    - Hai file chỉ khác nhau ở `ReplicatedStorage.PlaceRole` (StringValue, giá trị `base` hoặc `raid`), tên và cổng. Test Lune kiểm hai cây giống hệt nhau, để sửa một file mà quên file kia thì CI đỏ.
-2. **`Config/Places.luau`** (mới): Place ID của game Dev (căn cứ 10790495525, trận 10790496116), chỗ cho game chính (0 = chưa có), vai mặc định khi không nhận ra place (`raid`, tức chạy như chặng A).
+2. **`Config/Places.luau`** (mới): Place ID của game Dev "Extraction Dev" (căn cứ 132677191436065 là place bắt đầu, trận 109272780454802 là place "map"; sửa ngày 19/12 vì hai số gửi lúc đầu là ID của hai experience riêng), chỗ cho game chính (0 = chưa có), vai mặc định khi không nhận ra place (`raid`, tức chạy như chặng A).
 3. **Quyết vai của place** (`Util/PlaceRole.luau` logic thuần, `Util/Place.luau` phần engine):
    - Server thật: Place ID có trong Config thì theo Config (tránh trường hợp đưa nhầm file place lên). Không có thì theo `PlaceRole` của file place. Không có nữa thì `raid`.
    - Studio: theo `PlaceRole` của file place trước (để Rojo serve file nào thì chạy vai đó), rồi Config, rồi `raid`.
@@ -51,7 +51,7 @@ Một game có hai place: **place căn cứ** (EG-Base, server chung, người c
 ### Cách xem (Tuán tự làm, cuối đợt 1)
 1. `git fetch` rồi `git checkout claude/gd0-hai-place`. Tắt Rojo đang chạy, `rojo serve` lại.
 2. **Chặng A như cũ:** trong place đang dùng để thử, bấm Play. Output có dòng `Server started ... place raid` và `Client started ... place raid`. Chơi một trận: bắn, lục, rút như trước. Không có dòng đỏ.
-3. **Place căn cứ:** mở EG-Base trong Studio, chạy `rojo serve base.project.json`, kết nối plugin Rojo ở cổng 34873, bấm Play. Output: `place base`, danh sách module không chạy; nhân vật đứng trên sàn xám, không có HUD trận, minimap, vùng nhìn. Không có dòng đỏ.
+3. **Place căn cứ:** mở place căn cứ trong Studio (hoặc chính place thử ở bước 2), chạy `rojo serve base.project.json`, kết nối plugin Rojo ở cổng 34873, bấm Play. Output: `place base`, danh sách module không chạy; nhân vật đứng trên sàn xám, không có HUD trận, minimap, vùng nhìn. Không có dòng đỏ.
 4. Muốn đưa lên game Dev: trong mỗi place, sau khi Rojo đồng bộ thì File > Publish to Roblox (Tuán bấm).
 
 ### Bằng chứng đính trong PR
