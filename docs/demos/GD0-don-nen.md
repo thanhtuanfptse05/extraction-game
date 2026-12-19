@@ -4,7 +4,7 @@
 - **Người làm:** Claude, ba luồng song song
 - **Nguồn:** [Kế hoạch triển khai cả game](https://claude.ai/artifact/B8rdkmC7S5w87NKb5Lgm5j), mục 5 "GĐ0. Dọn nền"
 - **Bản thiết kế đã duyệt:** không cần cho GĐ0.1 đến GĐ0.5 (không có UI mới, không có model). GĐ0.6 cần bản vẽ bộ khung UI mẫu C được Tuán duyệt.
-- **Trạng thái:** Đã duyệt. Tuán 19/12: "Bắt đầu tạo luồng, chia việc, triển khai GĐ0 đi... nếu có gì cần thì yêu cầu lại với tôi".
+- **Trạng thái:** Xong 19/12/2026 (Tuán chơi thử cuối đợt 2 trên game Dev). Đã duyệt từ đầu: Tuán 19/12: "Bắt đầu tạo luồng, chia việc, triển khai GĐ0 đi... nếu có gì cần thì yêu cầu lại với tôi".
 
 ## Mục tiêu
 Đổi nền kỹ thuật để các giai đoạn sau không phải làm lại: đồ có mã riêng và đi qua một lớp giao dịch, hồ sơ lưu được đồ, tiền, phòng, hai place căn cứ và trận, bộ khung UI mới. Người chơi gần như không thấy gì mới.
@@ -41,9 +41,26 @@ Luồng "Triển khai GĐ0 dọn nền" điều phối: giữ `src/Shared/Contra
 4. Đợt 2: vào game Dev bằng Roblox (không phải Studio), đi từ căn cứ vào trận, rút, về căn cứ, thoát, vào lại.
 
 ## Tiêu chí đạt
-- [ ] Chặng A chạy lại được trên nền mới
-- [ ] Lưu thật qua hai lần Play trên game Dev
-- [ ] Test Lune xanh cho lớp giao dịch: không mất, không nhân đôi đồ khi lỗi giữa chừng
-- [ ] Đi căn cứ → trận → căn cứ trên game Dev, dữ liệu đúng
-- [ ] Output Studio không có dòng đỏ
-- [ ] CI xanh ở mọi PR
+- [x] Chặng A chạy lại được trên nền mới
+- [x] Lưu thật qua hai lần Play trên game Dev
+- [x] Test Lune xanh cho lớp giao dịch: không mất, không nhân đôi đồ khi lỗi giữa chừng
+- [x] Đi căn cứ → trận → căn cứ trên game Dev, dữ liệu đúng
+- [x] Output Studio không có dòng đỏ
+- [x] CI xanh ở mọi PR
+
+## Kết quả (19/12/2026)
+
+PR đã merge: 28 (GĐ0.1), 29 (GĐ0.2), 31 (GĐ0.3), 32 (GĐ0.4), 30 và 39 (GĐ0.5 đợt 1 và 2), 33 (GĐ0.6). Main sau GĐ0: 157/157 test Lune đạt, kiểm kiểu sạch, hai place build đúng vai (`lune run scripts/check-places`), CI xanh.
+
+| Tiêu chí | Bằng chứng |
+|---|---|
+| Chặng A trên nền mới | Đợt 1 chạy trong Studio trên nhánh thử gộp: nhặt, lấy hết, dùng, nạp đạn, rút, chết đều đúng, không dòng đỏ. Ảnh `bang-chung/GD0-dot1/01`, `02`; log trong PR 29, 31, 32. Lỗi tìm thấy và đã sửa: bộ đồ mẫu sau khi chết cho thêm con dao thứ hai (PR 32). |
+| Lưu thật | Place trận của game Dev, kho `ExtractionGame_Dev_v1`: rút, Stop, Play lại thì túi đồ đúng từng món; thoát giữa trận thì lần sau tính là chết. Ảnh `bang-chung/GD0-dot1/03`, `04`; log trong PR 32. |
+| Lớp giao dịch | `tests/Transaction.spec.luau` (lỗi giữa chừng thì trả lại nguyên trạng, kiểm số lượng trước và sau). |
+| Căn cứ → trận → căn cứ | Tuán chơi trên game Dev (hai place đã publish). Thoát giữa trận rồi vào lại: tới căn cứ, tính là chết một lần. Bấm cổng: vào server trận riêng, hồ sơ sang được mà không bị đuổi, nhận lại bộ đồ mẫu sau khi chết. Ảnh và log: `bang-chung/GD0.5-dot2/`, PR 39. Rút rồi về căn cứ, chết rồi về căn cứ: Tuán xác nhận bằng lời là chạy đúng, không có ảnh hay log. |
+| Output, CI | Không dòng đỏ ở mọi lượt chạy; CI xanh ở mọi PR của GĐ0. |
+
+Chưa thử, mang sang lượt chơi thử đầu của GĐ1:
+- Rút rồi về căn cứ, vào trận lại: chụp log `[Game]` tab Server ở cả hai server, số ô đồ phải giữ nguyên (lần này chỉ có lời xác nhận).
+- Đổi ngôn ngữ Roblox sang English và một ngôn ngữ khác: chữ cổng "Vào trận" và nút "Về căn cứ".
+- Vào thẳng server công khai của place trận thì bị đưa về căn cứ (khó tạo khi place trận chỉ mở qua teleport; có thể tắt Direct Access của place trận trên Creator Hub làm lớp chặn thứ hai).
