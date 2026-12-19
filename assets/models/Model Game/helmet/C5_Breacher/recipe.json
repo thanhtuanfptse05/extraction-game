@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 5,
+    "title": "Breacher",
+    "seed": 1605,
+    "cover": [
+      "4a5665",
+      "586575",
+      "333d4b",
+      "6e7b8c",
+      "f58b3c"
+    ],
+    "colors": {
+      "plate": "4a5665",
+      "bevel": "6a7788",
+      "trim": "293340",
+      "strap": "384150",
+      "accent": "f58b3c",
+      "cup": "3a4553",
+      "mount": "5c6979",
+      "metal": "556072",
+      "rim": "171f2b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "444d5b",
+      "foam": "232c38",
+      "lining": "323b49",
+      "recess": "0e131b",
+      "wire": "202631",
+      "pad": "28313e",
+      "stitch": "ffd08a",
+      "hinge": "293340",
+      "clamp": "444d5b",
+      "bright": "aab9bc",
+      "felt": "232c38",
+      "core": "0e131a",
+      "patch": "323b49"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 9914
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "24aabc06a1728cf22a8dc800cc72337a001d22a16b08c678c9bb2718a77ffe38",
+    "helmet.blend": "97d04da30213c7b99b94d0e03f91b30c8e1b04de6797ff55753dbacfb1868d61",
+    "helmet.fbx": "9f427a415ea69a19e5d584a34d7c3180e94bc6fa1f5bb674e4de0875ad3271ba",
+    "palette.png": "5952021b2f301f5637df785d203bfcf975595430cf12fc90318711ceb9b32c5b",
+    "preview.png": "bf87a027f8b46e5d4246111a60f4628d00afdad27c152b3e1ce719fb3f1b74cd",
+    "side.png": "6ea33f5ba77503f6609161bc0031a7073b5dcc9579171eb4c4eb17cfb4c6f2ba"
+  }
+}

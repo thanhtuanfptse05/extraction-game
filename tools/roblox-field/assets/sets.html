@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field · Trang bị theo bộ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f33;background:#eef2f0;font-family:"Segoe UI",Arial,sans-serif}header{background:#142d31;color:white}
+.bar,main{max-width:1560px;margin:auto;padding:0 4vw}.bar,.line,nav,footer,.files{display:flex;align-items:center;gap:14px}.bar{height:74px}.brand{font-size:19px;letter-spacing:5px}.mark{height:20px;width:40px;transform:skew(-24deg);border-left:20px solid #afe4ce;border-right:12px solid #afe4ce;margin-left:4px}
+.bar span{border-left:1px solid #637875;padding-left:20px;color:#cce0dc;font-size:15px}.bar small{margin-left:auto;color:#bae3d7}
+nav{padding:22px 0;display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+button,a{font:inherit;cursor:pointer}button{background:white;color:inherit;border:1px solid #dbe4e1;border-radius:13px}
+nav button{text-align:left;padding:13px 16px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}nav button b{font-size:18px}
+nav i{width:9px;height:26px;transform:skew(-16deg);border-radius:2px;margin-right:4px}
+button:hover{border-color:#567e76}nav button[aria-current=true]{background:#183639;border-color:#183639;color:white}nav button span{font-size:13px}
+h1{font-size:clamp(27px,3vw,42px);letter-spacing:-.04em;margin:0}.line{justify-content:space-between;flex-wrap:wrap}p{font-size:14px;color:#506763;margin:6px 0 22px}
+#swatch{display:flex;gap:5px}#swatch i{height:30px;width:40px;border-radius:5px}#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+article{display:flex;flex-direction:column;background:white;overflow:hidden;border:1px solid #dbe4e1;border-radius:15px;padding:15px 17px 16px}
+article small{color:#4d6661;font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+article button{width:100%;border:none;padding:0;display:flex;justify-content:center}article button:hover img{transform:scale(1.055)}
+article img{width:100%;display:block;aspect-ratio:1;object-fit:contain;transition:transform .15s ease}
+article strong{font-size:17px;line-height:1.35;margin:3px 0 8px;letter-spacing:-.02em}.files{gap:7px;margin-top:auto;flex-wrap:wrap}
+.files a{font-size:11px;padding:5px 9px;font-weight:700;text-decoration:none;background:#e8f0ed;color:#284944;border-radius:5px}
+.files a:last-child:nth-child(3){background:#1d4640;color:white}.files a:hover{background:#b3d5c6;color:#0f2729}
+h2{font-size:21px;margin:30px 0 14px;letter-spacing:-.02em}#more{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+#more article{max-width:275px}#more img{max-width:185px}#more strong{font-size:15px}#more article{padding:12px}
+footer{justify-content:space-between;color:#526863;font-size:13px;border-top:1px solid #cbd9d5;margin:28px 0;padding-top:16px}
+dialog{border:0;border-radius:16px;color:#142d31;padding:18px;max-width:93vw;max-height:96vh}dialog::backdrop{background:#102b30ab}dialog img{width:min(75vh,77vw);display:block}dialog button{padding:6px 12px}
+@media(max-width:1120px){nav button{justify-content:center;padding:12px 8px}nav span{display:none}article{padding:12px}#board{gap:9px}}
+@media(max-width:900px){#board{grid-template-columns:repeat(3,minmax(0,1fr))}.bar small{display:none}}
+@media(max-width:620px){nav{gap:4px}nav i{display:none}nav button{padding:10px 0}nav button b{font-size:15px}.bar{height:65px}.bar span{font-size:13px}.bar .brand{font-size:16px}#board,#more{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#more article{max-width:none}article strong{font-size:15px}.files a{padding:4px 6px}#swatch i{width:22px;height:18px}footer{flex-wrap:wrap}footer span{display:none}h1{font-size:26px}}
+</style>
+<header><div class="bar"><i class="mark"></i><b class="brand">FIELD</b><span>Trang bị theo bộ</span><small id="stats"></small></div></header>
+<main>
+<nav aria-label="Cấp trang bị"></nav>
+<div class="line"><h1></h1><div id="swatch"></div></div>
+<p id="desc"></p>
+<section id="board"></section>
+<h2>Mũ và balo thay thế</h2>
+<section id="more"></section>
+<footer>Balo được ghép theo màu dấu hai vạch. Cấp trong game do dữ liệu vật phẩm quy định.<span>← → Đổi bộ &nbsp; · &nbsp; Bấm ảnh để phóng to</span></footer>
+</main>
+<dialog><div class="line"><strong></strong><button>Đóng</button></div><img alt=""></dialog>
+<script>
+const sets=__SETS__;
+const $=s=>document.querySelector(s), modal=$('dialog');
+const el=(tag,t='')=>{let n=document.createElement(tag);n.textContent=t;return n};
+const cards=sets.flatMap(x=>x.cards);
+$('#stats').textContent=cards.length+' mẫu  ·  '+cards.filter(x=>x.links.R15).length+' bản đeo R15';
+let selected=0;
+function card(x){
+ const box=el('article'), btn=el('button'),img=el('img');
+ btn.setAttribute('aria-label','Xem '+x.name);img.src=x.preview;img.alt=x.name;btn.append(img);
+ btn.onclick=()=>{$('dialog strong').textContent=x.name;$('dialog img').src=x.preview;$('dialog img').alt=x.name;modal.showModal()};
+ box.append(el('small',x.kind.endsWith('-kit')?'Dụng cụ':x.slot),btn,el('strong',x.name));
+ const files=el('div');files.className='files';
+ for(const [name,path] of Object.entries(x.links)){const a=el('a',name);a.href=path;a.download='';a.title=path;files.append(a)}
+ if(files.childElementCount)box.append(files);return box
+}
+function show(index){
+ selected=index;const g=sets[index];
+ Array.from($('nav').children).forEach((btn,i)=>btn.setAttribute('aria-current',String(i===index)));
+ $('h1').textContent=g.tier+' · '+g.name;
+ const bags=g.cards.filter(c=>c.kind==='pack').length;
+ $('#desc').textContent='3 mũ  ·  1 giáp  ·  2 bộ sửa  ·  '+bags+' balo';
+ $('#swatch').replaceChildren(...[0,1,2,3,4,6].map(k=>{let dot=el('i');dot.style.background=dot.title='#'+g.colors[k];return dot}));
+ $('#board').replaceChildren(...g.cards.slice(0,5).map(card));
+ $('#more').replaceChildren(...g.cards.slice(5).map(card));
+ $('h2').textContent=bags===1?'Mũ thay thế':'Mũ và balo thay thế';
+}
+sets.forEach((g,i)=>{const btn=el('button'),stripe=el('i');stripe.style.background='#'+g.colors[6];btn.append(stripe,el('b',g.tier),el('span',g.name));btn.onclick=()=>{location.hash=g.tier};$('nav').append(btn)});
+function route(){const i=sets.findIndex(g=>g.tier===location.hash.slice(1));show(i<0?0:i)}
+window.onhashchange=route;route();
+$('dialog button').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};
+document.onkeydown=e=>{if(!modal.open&&['ArrowRight','ArrowLeft'].includes(e.key))location.hash=sets[(selected+(e.key==='ArrowRight'?1:-1)+sets.length)%sets.length].tier};
+</script></html>
