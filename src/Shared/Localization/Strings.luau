@@ -26,6 +26,16 @@ local Strings: { [string]: Entry } = {
 		vi = "{seconds} s",
 		context = "Số giây còn lại trên thanh tiến trình",
 	},
+	["common.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Nút hủy dùng chung (bộ khung UI)",
+	},
+	["common.take"] = {
+		en = "Take",
+		vi = "Lấy",
+		context = "Nút lấy dùng chung; phím tắt hiện riêng trong ô nhỏ cạnh chữ",
+	},
 	["container.crate"] = {
 		en = "Wooden crate",
 		vi = "Thùng gỗ",
