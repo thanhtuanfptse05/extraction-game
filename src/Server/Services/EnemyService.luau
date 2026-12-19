@@ -27,6 +27,8 @@ local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local EnemySense = require(ReplicatedStorage.Shared.Util.EnemySense)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Light = require(ReplicatedStorage.Shared.Util.Light)
+local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
@@ -154,7 +156,11 @@ local function canSee(brain: Brain, target: Model): boolean
 	if targetRoot == nil or not targetRoot:IsA("BasePart") then
 		return false
 	end
-	local range = EnemySense.visionRange(brain.def, darkness(), DayNight.soldierVisionNight) * brain.rangeMul
+	local dark = darkness()
+	local base = EnemySense.visionRange(brain.def, dark, DayNight.soldierVisionNight) * brain.rangeMul
+	-- Người đang bật đèn lộ vị trí: trời càng tối kẻ địch thấy càng xa, tối hẳn thì gấp Config/Light.revealRangeMul,
+	-- ban ngày không đổi (D-014; phiếu GĐ1.5, LightService đặt thuộc tính LightOn).
+	local range = Light.detectRange(base, target:GetAttribute(Attributes.LightOn) == true, dark, LightConfig)
 	local look = brain.root.CFrame.LookVector
 	if
 		not VisionMath.inCone(

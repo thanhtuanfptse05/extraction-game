@@ -14,6 +14,7 @@ local UserInputService = game:GetService("UserInputService")
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -126,6 +127,7 @@ function CombatHudController:Start()
 
 	CombatController.onState(function(state)
 		local gun = gunOf(state)
+		local heldDef = if state.item then Items.byId[state.item] else nil
 		hud.setWeapon({
 			item = state.item,
 			mag = if gun then state.mag else nil,
@@ -140,6 +142,8 @@ function CombatHudController:Start()
 			drawTotal = if gun then gun.drawTime else nil,
 			modeKey = keyName(Enum.KeyCode.B),
 			tierKey = keyName(Enum.KeyCode.T),
+			lightGlyph = if heldDef and heldDef.kind == "light" then LightConfig.icons.hand.glyph else nil,
+			gunKey = keyName(Enum.KeyCode.One),
 		})
 		local unloaded = state.unloaded
 		if unloaded and unloaded ~= lastUnloaded then

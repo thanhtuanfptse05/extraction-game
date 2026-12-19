@@ -176,10 +176,20 @@ local Strings: { [string]: Entry } = {
 		vi = "Đói · thể lực tốn gấp đôi",
 		context = "Status tag when the hunger bar is empty",
 	},
+	["hud.light_draw_gun"] = {
+		en = "draw weapon",
+		vi = "cầm súng",
+		context = "Ô vũ khí khi cầm đèn pin: sau ô phím cầm lại súng",
+	},
 	["hud.light_empty"] = {
 		en = "Empty",
 		vi = "Hết",
 		context = "Light indicator: the flashlight or headlamp has no durability left and cannot be turned on",
+	},
+	["hud.light_no_fire"] = {
+		en = "Can't shoot while holding a light ·",
+		vi = "Không bắn được khi cầm đèn ·",
+		context = "Ô vũ khí khi cầm đèn pin thay súng; sau dấu chấm giữa là ô phím và chữ cầm súng",
 	},
 	["hud.light_off"] = {
 		en = "Off",

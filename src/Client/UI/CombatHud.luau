@@ -38,6 +38,9 @@ export type WeaponView = {
 	drawTotal: number?,
 	modeKey: string?, -- chữ trên ô phím (đã lấy theo bàn phím người chơi); nil = không có bàn phím
 	tierKey: string?,
+	-- Đang cầm đèn pin thay vũ khí (D-083, bản vẽ 3b ô 6): hình đèn và dòng "không bắn được · phím cầm súng".
+	lightGlyph: string?,
+	gunKey: string?,
 }
 
 export type AmmoRow = {
@@ -515,6 +518,36 @@ function CombatHud.create(parent: Instance): Hud
 	local tierKey = keyChip("Key", keyRow)
 	tierKey.instance.LayoutOrder = 2
 
+	-- Cầm đèn pin (bản vẽ 3b ô 6): hình đèn 54 và dòng nhắc phím cầm lại súng.
+	local lightIcon = Label.create({ name = "LightIcon", style = "number", parent = box })
+	lightIcon.instance.LayoutOrder = 6
+	lightIcon.instance.TextSize = 54
+	local lightHint = autoFrame("LightHint", box)
+	lightHint.LayoutOrder = 7
+	list(lightHint, Enum.FillDirection.Horizontal, 6, nil, Enum.VerticalAlignment.Center)
+	local noFire = Label.create({
+		name = "NoFire",
+		style = "tiny",
+		outline = true,
+		drop = false,
+		color = WHITE,
+		key = "hud.light_no_fire",
+		parent = lightHint,
+	})
+	noFire.instance.LayoutOrder = 1
+	local gunKey = keyChip("GunKey", lightHint)
+	gunKey.instance.LayoutOrder = 2
+	local drawGun = Label.create({
+		name = "DrawGun",
+		style = "tiny",
+		outline = true,
+		drop = false,
+		color = WHITE,
+		key = "hud.light_draw_gun",
+		parent = lightHint,
+	})
+	drawGun.instance.LayoutOrder = 3
+
 	local progress = frame("Progress", box)
 	progress.LayoutOrder = 5
 	progress.Size = UDim2.fromOffset(200, 0)
@@ -581,6 +614,9 @@ function CombatHud.create(parent: Instance): Hud
 		-- Bảng nằm bên trái ô vũ khí, cách 16, chân ngang chân ô vũ khí (ô vũ khí rộng theo độ dài chữ đã dịch).
 		local width = box.AbsoluteSize.X / scale.Scale
 		panel.Position = UDim2.new(1, -(16 + width + 16), 1, -30)
+		-- Mép trên ô vũ khí tính từ đáy màn hình (offset ở UIScale 1). Chỉ báo đèn của HUD trạng thái đứng ngay trên
+		-- ô vũ khí nên đọc thuộc tính này; ô cao lên (thanh thay đạn) hay thấp xuống (cầm đèn) thì nó đi theo.
+		gui:SetAttribute("WeaponTop", 30 + box.AbsoluteSize.Y / scale.Scale)
 	end
 	box:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePanel)
 
@@ -592,6 +628,14 @@ function CombatHud.create(parent: Instance): Hud
 			nameLabel.setKey("hud.no_weapon")
 		end
 		local isGun = view.mag ~= nil
+		local holdingLight = view.lightGlyph ~= nil
+		lightIcon.instance.Visible = holdingLight
+		lightHint.Visible = holdingLight
+		if view.lightGlyph then
+			lightIcon.setValue(view.lightGlyph)
+			gunKey.set(view.gunKey)
+			drawGun.instance.Visible = view.gunKey ~= nil
+		end
 		local now = os.clock()
 		local reloading = isGun and view.reloadEnds ~= nil and now < (view.reloadEnds :: number)
 		local drawing = isGun and view.drawEnds ~= nil and now < (view.drawEnds :: number)
