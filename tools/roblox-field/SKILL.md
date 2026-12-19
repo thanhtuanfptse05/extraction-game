@@ -1,9 +1,15 @@
 ---
 name: roblox-field
-description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, túi ngực chiến thuật T01–T06 (chest rig), bộ sửa, balo và bản đeo. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender.
+description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, túi ngực chiến thuật T01–T06 (chest rig), bộ sửa, balo và bản đeo. Dựng và kiểm bộ đạn (ammo) đi cùng súng Field. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender.
 ---
 
 # Roblox Field
+
+## Đạn đi cùng súng
+
+Đọc [bảng 13 loại đạn và 27 mẫu súng](references/ammo.md) để nhận diện từng ô, dựng hộp cùng các viên rời, kiểm FBX và tra súng. Dùng Python thường chạy `python -X utf8 scripts/generate.py ammo --list`. Chọn `ammo --model AK47 --out work/check-AK` hoặc thay AK47 bằng số 01–13 hay all. Bản mặc định dùng ký hiệu. Thêm `--style print` cho bản có chữ theo ảnh ở thư viện trên máy. Kiểm cùng tham số và `--verify-only`.
+
+Lưu một bộ trong `Model Game/Ammo/<ID>` và liên kết từ `Gun/<tên súng>`. Giữ nguyên các tệp súng. Dùng [bộ tạo mục lục](scripts/ammo_index.py) để tạo hoặc kiểm bảng tra hai chiều.
 
 ## Túi ngực chiến thuật T01–T06
 
