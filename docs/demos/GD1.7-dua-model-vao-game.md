@@ -34,7 +34,7 @@
 - **Trục (trục Roblox):** X sang phải, Y lên, -Z là mặt trước. Súng và dao: nòng hay mũi chĩa -Z, phía trên súng là +Y (đúng hợp đồng). Đồ mặc: mặt trước nhân vật là -Z.
 - **Điểm gắn:** tính từ tâm hộp bao của mảnh (gốc của MeshPart), góc 0.
   - Grip: Empty `RightGripAttachment` của Codex. Support: Empty `LeftHandTarget`. Muzzle: tâm lát cắt 3% ở mút trước của nòng.
-  - Đồ mặc: Empty `HatAttachment`, `BodyBackAttachment` của Codex; điểm còn lại (thân trước, bụng, hai vai) theo khung R15 trong tệp Blender của Codex, **TẠM**, đo lại trên nhân vật R15 thật trong Studio.
+  - Đồ mặc: Empty `HatAttachment`, `BodyBackAttachment` của Codex; điểm còn lại (thân trước, bụng, hai vai) đặt trên khung R15 trong tệp Blender của Codex theo vị trí tương đối đo trên avatar R15 thật trong Studio ngày 20/12/2026 (thân trước gần tâm UpperTorso, bụng ở mặt dưới LowerTorso, vai cao 3,75 và lệch vào trong 0,2). Đổi điểm không đổi hình khối, nên tệp đã tải lên vẫn dùng được.
 - **Mảnh giáp:** Vest (thân, `BodyFrontAttachment`), LowerGuard (bụng, `WaistFrontAttachment`, từ cấp 3), Pauldron_L và Pauldron_R (vai, `Left/RightShoulderAttachment`, từ cấp 5) để giáp vai chạy theo tay.
 - **Ngưỡng tam giác (cảnh báo):** súng 8.000, dao 5.000, đồ cầm 9.000, giáp và giáp đầu 10.000, balo 5.000; một mảnh tối đa 20.000 (giới hạn Roblox). Ảnh texture tối đa 1024 px.
 
@@ -100,6 +100,19 @@ python tools/models/tai_len.py assets/export --user <mã người dùng> --chi m
 python tools/models/tai_len.py assets/export --user <mã người dùng> --chi models/wpn_rifle_sample.fbx --chay
 ```
 Hoặc bảo Claude chạy qua Remote Control sau khi khóa đã nằm trong biến môi trường.
+
+Đã làm 20/12/2026: súng trường là asset 120651638594357, Roblox duyệt ngay. Studio trên TJOL đăng nhập tài khoản khác chủ asset, nên `InsertService:LoadAsset` báo "Requester does not have permission for Asset": game phải được cấp quyền Use cho từng model ([Asset privacy](https://create.roblox.com/docs/projects/assets/privacy), [LoadAsset với asset được chia sẻ](https://devforum.roblox.com/t/extending-insertserviceloadasset-to-shared-model-meshpart-assets/3891135)). Bước thêm:
+
+5. Thêm quyền Asset Permissions: Write cho khóa (Creator Dashboard > Open Cloud > API Keys > sửa khóa).
+6. Cấp quyền Use cho game Extraction Dev (universe 10788644661), thử một món rồi cả lô; công cụ gọi `PATCH asset-permissions-api/v1/assets/permissions` (beta), 50 món mỗi lần, ghi `quyen` vào sổ. Quyền đã cấp không gỡ được; chỉ cấp cho game của Tuán. Game chính sau này cấp riêng.
+
+Kết quả 20/12/2026 04:38Z: game Extraction Dev đã có quyền Use với súng trường, nhưng Studio vẫn báo "User is not authorized to access Asset": Roblox đòi cả game lẫn chính tài khoản Studio có quyền dùng. Server thật của game không vướng (game và asset cùng chủ). Tuán chọn (thẻ, 04:41Z): cấp quyền Use cho tài khoản Studio, qua `--cap-quyen-nguoi <userId>` (cùng API, subjectType User; Roblox có thể đòi hai tài khoản là bạn bè). Không được thì cấp tay trên Creator Hub (asset > Permissions > Collaborators).
+
+Kết quả cả lô 20/12/2026 05:11Z (Tuán đồng ý 05:04Z): 48 model và 49 icon tải lên bằng thanhtuanse05, 0 lỗi; cả 98 asset có quyền Use cho game Dev và MCG_LTB. 49 model Approved; 49 icon đang Roblox xét (Reviewing), chạy `tai_len.py assets/export --kiem` để cập nhật. Thư mục `textures/` không tải vì texture nhúng trong FBX lên đủ. Sổ và ảnh Studio đẩy từ TJOL (commit 1125922).
+```
+python tools/models/tai_len.py assets/export --cap-quyen 10788644661 --chi models/wpn_rifle_sample.fbx --chay
+python tools/models/tai_len.py assets/export --user <mã người dùng> --cap-quyen 10788644661 --chay   # cả lô: tải rồi cấp
+```
 
 ## Cách xem (Tuán tự làm)
 1. `git fetch origin claude/project-thread-pg22xh` rồi `git checkout claude/project-thread-pg22xh`, `git lfs pull` (tệp xuất có sau khi chạy script trên TJOL).
