@@ -1,5 +1,7 @@
 --!strict
 -- Balo bốn cỡ (D-005, D-009): số ô thêm `cells` và sức mang thêm `capacity`.
+-- Túi đeo ngực ba cỡ (D-084 đến D-087): số ngăn dùng nhanh thêm `pouches`, có bậc, không độ bền, không cộng
+-- sức mang, không hiện trên nhân vật. Chưa vào bảng loot và bộ đồ mẫu: chờ bản vẽ màn balo có ô túi đeo ngực.
 -- Mọi con số là thông số TẠM (GĐ1.0), chỉnh khi chơi thử; tên là khóa chuỗi trong Localization/Strings.
 
 local Types = require("../../Contracts/Types")
@@ -52,6 +54,36 @@ local list: { Types.ItemDef } = {
 		rank = 4,
 		cells = 26,
 		capacity = 30,
+	},
+	{
+		id = "gear_rig_light",
+		kind = "rig",
+		nameKey = "item.gear_rig_light.name",
+		weight = 0.4,
+		value = 60,
+		stack = 1,
+		rank = 1,
+		pouches = 1,
+	},
+	{
+		id = "gear_rig_standard",
+		kind = "rig",
+		nameKey = "item.gear_rig_standard.name",
+		weight = 0.7,
+		value = 180,
+		stack = 1,
+		rank = 3,
+		pouches = 2,
+	},
+	{
+		id = "gear_rig_heavy",
+		kind = "rig",
+		nameKey = "item.gear_rig_heavy.name",
+		weight = 1.1,
+		value = 420,
+		stack = 1,
+		rank = 5,
+		pouches = 3,
 	},
 }
 

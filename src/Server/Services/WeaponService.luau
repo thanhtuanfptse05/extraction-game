@@ -94,14 +94,14 @@ local function stateOf(player: Player): State
 	return created
 end
 
--- Món có `uid` ở đâu đó trong túi (ô trang bị, ô balo, ô an toàn). nil nếu không còn.
+-- Món có `uid` ở đâu đó trong túi (ô trang bị, ô balo, ngăn dùng nhanh, ô an toàn). nil nếu không còn.
 local function findStack(inv: Types.Inventory, uid: string): Types.Stack?
 	for _, stack in inv.equipment do
 		if stack.uid == uid then
 			return stack
 		end
 	end
-	for _, stack in inv.cells do
+	for _, stack in Inventory.carried(inv) do
 		if stack.uid == uid then
 			return stack
 		end
@@ -565,7 +565,8 @@ local function onSwitchAmmo(player: Player, tier: any)
 	if stack == nil or gun == nil or inv == nil then
 		return
 	end
-	local options = CombatMath.ammoOptions(inv.cells, Items.byId, gun.ammoType, loadedAmmo(stack, gun), stack.mag)
+	local options =
+		CombatMath.ammoOptions(Inventory.carried(inv), Items.byId, gun.ammoType, loadedAmmo(stack, gun), stack.mag)
 	-- Cấp hiện tại là cấp ô vũ khí đang hiện (lần thay tới sẽ nạp), để mỗi lần nhấn đi đúng một bước trên bảng.
 	local current = nextLoadOf(inv, stack, gun) or pickOf(stack, gun)
 	local pick = if tier ~= nil then CombatMath.pickTier(options, tier) else CombatMath.nextAmmo(options, current)

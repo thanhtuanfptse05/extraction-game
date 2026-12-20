@@ -51,6 +51,7 @@ local function render()
 			then inventory.equipment[sel.key] ~= nil
 			elseif sel.area == "cell" then inventory.cells[sel.key] ~= nil
 			elseif sel.area == "safe" then inventory.safe[sel.key] ~= nil
+			elseif sel.area == "quick" then inventory.quick[sel.key] ~= nil
 			else container ~= nil and not container.opening and container.items[sel.key] ~= nil
 		if not exists then
 			selection = nil
@@ -70,6 +71,7 @@ local function render()
 	current.render({
 		inventory = inventory,
 		cells = info.cells,
+		quick = info.quick,
 		capacity = info.capacity,
 		weight = info.weight,
 		container = view,
@@ -192,9 +194,6 @@ function LootController:Start()
 		end,
 		drop = function(ref: BagScreen.Ref)
 			Net.event("DropItem"):FireServer(ref.area, ref.key)
-		end,
-		setQuick = function(slot: number, id: string?)
-			Net.event("SetQuick"):FireServer(slot, id)
 		end,
 		takeAll = function()
 			Net.event("TakeAll"):FireServer()

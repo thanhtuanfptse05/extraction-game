@@ -310,4 +310,25 @@ return function(t)
 		t.eq(BagView.cell(defs.gear_armor_t4, armor).wear, "broken")
 		t.eq(BagView.cell(defs.gear_armor_t4, armor).ratio.value, 0)
 	end)
+
+	t.test(
+		"ngăn dùng nhanh: số phím 4 đến 0, nút như ô balo, túi đeo ngực khóa nút Cởi khi balo đầy",
+		function()
+			t.eq(BagView.quickKey(1), 4)
+			t.eq(BagView.quickKey(6), 9)
+			t.eq(BagView.quickKey(7), 0)
+			local inv = Inventory.new()
+			inv.quick[1] = make("med_bandage")
+			local inQuick = names(BagView.actions(ctxOf(inv), "quick", 1))
+			t.ok(inQuick.use ~= nil and inQuick.drop ~= nil)
+			inv.equipment.rig = make("gear_rig_standard")
+			inv.quick[6] = make("med_gauze")
+			for index = 1, BASE do
+				inv.cells[index] = make("item_parts")
+			end
+			local worn = names(BagView.actions(ctxOf(inv), "equip", "rig"))
+			t.eq(worn.unequip.enabled, false)
+			t.eq(worn.unequip.reasonKey, "bag.reason.rig_fit")
+		end
+	)
 end

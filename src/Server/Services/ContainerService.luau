@@ -397,7 +397,7 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 	return target, contentsOf(target, player)
 end
 
-local PLACES = { cell = true, safe = true, equip = true, container = true }
+local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true }
 
 local function validPlace(place: any): boolean
 	return type(place) == "string" and PLACES[place] == true
@@ -409,6 +409,8 @@ local function validKey(place: string, key: any): boolean
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
 	elseif place == "safe" then
 		return Net.isInt(key, 1, Config.safeCells)
+	elseif place == "quick" then
+		return Net.isInt(key, 1, Config.quickMax)
 	end
 	return Net.isInt(key, 1, 999)
 end
@@ -447,12 +449,14 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 	end
 end
 
--- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị hoặc ô an toàn.
+-- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị, ô an toàn hoặc ngăn dùng nhanh.
 local function validFrom(from: any, key: any): boolean
 	if from == "cell" then
 		return Net.isInt(key, 1, 64)
 	elseif from == "safe" then
 		return Net.isInt(key, 1, Config.safeCells)
+	elseif from == "quick" then
+		return Net.isInt(key, 1, Config.quickMax)
 	elseif from == "equip" then
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
 	end

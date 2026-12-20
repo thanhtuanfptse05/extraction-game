@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -56,11 +57,11 @@ function CombatHudController:Start()
 	local panelStartAmmo: string? = nil
 	local lastUnloaded: { ammo: string, count: number, dropped: number }? = nil
 
-	-- Các cấp đạn chọn được cho khẩu đang cầm (như server: món trong balo cộng món đang trong băng).
+	-- Các cấp đạn chọn được cho khẩu đang cầm (như server: món trong balo và ngăn dùng nhanh cộng món đang trong băng).
 	local function options(state: CombatController.WeaponState, gun: Types.GunDef): { CombatMath.AmmoOption }
 		local inv = InventoryController.get()
 		return CombatMath.sortAmmo(
-			CombatMath.ammoOptions(inv.cells, Items.byId, gun.ammoType, state.magAmmo, state.mag)
+			CombatMath.ammoOptions(Inventory.carried(inv), Items.byId, gun.ammoType, state.magAmmo, state.mag)
 		)
 	end
 
