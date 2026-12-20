@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -139,6 +140,8 @@ function BagScreen.viewOf(stack: Types.Stack?): Cell.View?
 	local ratio = info.ratio
 	return {
 		nameKey = info.nameKey,
+		-- Ảnh món khi luồng model đã tải icon lên Roblox (Contracts/Assets iconId); chưa có thì ô hiện tên ngắn.
+		image = Spawner.icon(def.model or def.id),
 		count = info.count,
 		countText = if ratio
 			then Text.get("bag.ratio_short", { value = Text.number(ratio.value), max = Text.number(ratio.max) })

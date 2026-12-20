@@ -28,6 +28,7 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Lục đồ (2a, 2b): xác lính hiện hàng ô trang bị rồi balo; hàng thẻ các thứ lục được ở gần khi có từ hai thứ trở lên; Lấy hết; dải "balo hết ô"; rương đồ rơi ghi "Biến mất khi đã lấy hết"; mở balo ở gần rương đồ rơi thì rương hiện ngay ở bảng phải.
 - Danh sách chọn vật lục cạnh tâm ngắm (đề xuất duyệt cùng bản vẽ): hiện khi có từ hai thứ trong tầm, dòng chọn sáng và có phím F, lăn chuột đổi dòng (lúc đó lăn chuột không phóng camera), chạm hay bấm một dòng thì mở thứ đó.
 - Remote mới `UseItem { item }` để nút Dùng trong túi đồ dùng được món không nằm ở ô dùng nhanh (cùng đường dùng đồ với ô dùng nhanh).
+- Ô dùng nhanh trên màn chơi (phím 4 đến 7) theo bản vẽ 3a: ô đồ của bộ khung cỡ 54, số phím góc trên trái, ảnh món, số còn trong balo (hết thì 0 và mờ); chạm để dùng trên máy cảm ứng. Ô đồ hiện ảnh món khi luồng model đã tải icon lên Roblox, chưa có thì hiện tên ngắn.
 - Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
 
 ## Không làm trong task này
