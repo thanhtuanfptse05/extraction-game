@@ -26,7 +26,7 @@ return {
 	-- Giây chờ khi Roblox báo gửi teleport quá dày (Flooded), theo ví dụ trong tài liệu Roblox.
 	teleportFloodedDelay = 15,
 	-- Studio: mặc định không chuyển place, place trận chơi thẳng như chặng A. Bật để thử teleport
-	-- trong Studio (cần tắt StudioTestNoSave, vì kho giả không sang được server khác).
+	-- trong Studio (cần bật StudioUseRealData, vì kho giả không sang được server khác).
 	travelInStudio = false,
 	-- Cổng vào trận tạm trên sàn căn cứ: khối xám, nhắc bấm phím của Roblox (ProximityPrompt).
 	gate = {
