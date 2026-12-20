@@ -7,7 +7,9 @@ Trong game nay: thu muc la assets/export (models/*.fbx, icons/*.png); xong thi c
   python tai_len.py <thu_muc> --kiem                                   hoi lai trang thai duyet cua cac mon da gui
   python tai_len.py <thu_muc> --cap-quyen <universeId> [--chi ...] [--chay]   cap quyen Use cho mot game (universe)
      voi moi mon da co ID ma chua cap; di kem --user/--group thi tai truoc roi cap. Toi da 50 mon moi lan goi.
-     Can khi Studio dang nhap tai khoan khac chu asset: LoadAsset doi game phai co quyen dung model.
+  python tai_len.py <thu_muc> --cap-quyen-nguoi <userId> [--chi ...] [--chay]  cap quyen Use cho mot tai khoan
+     Can khi Studio dang nhap tai khoan khac chu asset: LoadAsset doi CA game LAN tai khoan Studio co quyen dung model
+     (tai khoan phai la ban be/Connection cua chu asset theo trang Permissions cua Creator Hub).
      Quyen da cap KHONG go duoc (tai lieu Roblox "Asset privacy"), chi cap cho game cua minh.
 Khoa API: tao o create.roblox.com/dashboard/credentials (quyen assets: Read + Write; them asset-permissions: Write
 neu dung --cap-quyen), dat vao bien moi truong ROBLOX_ASSET_KEY. KHONG dan khoa vao chat, khong ghi vao tep, khong dua len git.
@@ -113,24 +115,26 @@ def write_ids(folder, book):
         h.write("}\n")
     return len(rows)
 
-def grant(folder, book, uni, key, chi, run):
-    """Cap quyen Use cho game uni voi moi mon da xong ma chua cap. Tra ve 0 neu khong loi."""
-    todo = [(rel, e) for rel, e in sorted(book.items()) if e.get("assetId") and e.get("state") == "xong" and uni not in e.get("quyen", [])]
+def grant(folder, book, kind, uni, key, chi, run):
+    """Cap quyen Use cho game (kind "Universe") hoac tai khoan (kind "User") uni voi moi mon da xong ma chua cap.
+    Tra ve 0 neu khong loi."""
+    field, who = ("quyen", "game") if kind == "Universe" else ("quyen_nguoi", "tai khoan")
+    todo = [(rel, e) for rel, e in sorted(book.items()) if e.get("assetId") and e.get("state") == "xong" and uni not in e.get(field, [])]
     if chi: todo = [(rel, e) for rel, e in todo if any(c in rel for c in chi)]
     for rel, e in todo: print(f"cap_quyen    {e['type']:6} {e['assetId']:>16}  {rel}")
-    print(f"\nse cap quyen Use cho game {uni}: {len(todo)} mon, {-(-len(todo) // LO_QUYEN)} lan goi (quyen da cap khong go duoc)")
+    print(f"\nse cap quyen Use cho {who} {uni}: {len(todo)} mon, {-(-len(todo) // LO_QUYEN)} lan goi" + (" (quyen da cap khong go duoc)" if kind == "Universe" else ""))
     if not run: print("CHAY KHO: chua gui gi. Them --chay de gui that."); return 0
     fail = 0
     for i in range(0, len(todo), LO_QUYEN):
         lo = todo[i:i + LO_QUYEN]
-        body = {"subjectType": "Universe", "subjectId": uni, "action": "Use",
+        body = {"subjectType": kind, "subjectId": uni, "action": "Use",
                 "requests": [{"assetId": e["assetId"], "grantToDependencies": True} for _, e in lo]}
         try: r = call(f"{quyen_base()}/assets/permissions", key, json.dumps(body).encode(), "application/json", "PATCH")
         except (RuntimeError, OSError, http.client.HTTPException) as err:   # cap lai cung mot quyen khong hai gi: an toan de chay lai
             print(f"[lo {i // LO_QUYEN + 1}] LOI {err}"); fail += len(lo); continue
         ok = {str(x) for x in r.get("successAssetIds") or []}
         for rel, e in lo:
-            if e["assetId"] in ok: e["quyen"] = sorted(set(e.get("quyen", [])) | {uni})
+            if e["assetId"] in ok: e[field] = sorted(set(e.get(field, [])) | {uni})
         save(folder, book); fail += len(lo) - sum(1 for _, e in lo if e["assetId"] in ok)
         print(f"[lo {i // LO_QUYEN + 1}] cap {len(ok)}/{len(lo)} mon" + (f"; loi: {json.dumps(r.get('errors'))[:300]}" if r.get("errors") else ""))
     print("cap quyen:", fail, "mon loi")
@@ -157,8 +161,12 @@ def main(a):
     folder = a[0]; run = "--chay" in a; recheck = "--kiem" in a
     if not os.path.isdir(folder): sys.exit(f"khong thay thu muc {folder}")
     bp = os.path.join(folder, "tai_len.json"); book = json.load(open(bp, encoding="utf-8")) if os.path.isfile(bp) else {}
-    uni = a[a.index("--cap-quyen") + 1] if "--cap-quyen" in a and a.index("--cap-quyen") + 1 < len(a) else None
-    if "--cap-quyen" in a and not (uni and uni.isdigit()): sys.exit("can --cap-quyen <universeId la so>")
+    grants = []
+    for flag, kind in (("--cap-quyen", "Universe"), ("--cap-quyen-nguoi", "User")):
+        if flag not in a: continue
+        v = a[a.index(flag) + 1] if a.index(flag) + 1 < len(a) else ""
+        if not v.isdigit(): sys.exit(f"can {flag} <so>")
+        grants.append((kind, v))
     chi = a[a.index("--chi") + 1].split(",") if "--chi" in a else None
     key = os.environ.get("ROBLOX_ASSET_KEY", "")
     if (run or recheck) and not key: sys.exit("thieu bien moi truong ROBLOX_ASSET_KEY (dung dan khoa vao chat)")
@@ -170,8 +178,8 @@ def main(a):
         print("ids.luau:", write_ids(folder, book), "mon"); return 0
     creator = {"userId": a[a.index("--user") + 1]} if "--user" in a else {"groupId": a[a.index("--group") + 1]} if "--group" in a else None
     if creator and not list(creator.values())[0].isdigit(): sys.exit("can --user <so> hoac --group <so>")
-    if not creator and not uni: sys.exit("can --user <so> hoac --group <so> (hoac --cap-quyen <universeId>)")
+    if not creator and not grants: sys.exit("can --user <so> hoac --group <so> (hoac --cap-quyen / --cap-quyen-nguoi <so>)")
     rc = send(folder, book, creator, key, chi, run) if creator else 0
-    if uni: print(); rc = grant(folder, book, uni, key, chi, run) or rc
+    for kind, v in grants: print(); rc = grant(folder, book, kind, v, key, chi, run) or rc
     return rc
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
