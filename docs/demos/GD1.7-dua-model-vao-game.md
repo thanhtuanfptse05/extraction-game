@@ -105,6 +105,8 @@ Hoặc bảo Claude chạy qua Remote Control sau khi khóa đã nằm trong bi�
 
 5. Thêm quyền Asset Permissions: Write cho khóa (Creator Dashboard > Open Cloud > API Keys > sửa khóa).
 6. Cấp quyền Use cho game Extraction Dev (universe 10788644661), thử một món rồi cả lô; công cụ gọi `PATCH asset-permissions-api/v1/assets/permissions` (beta), 50 món mỗi lần, ghi `quyen` vào sổ. Quyền đã cấp không gỡ được; chỉ cấp cho game của Tuán. Game chính sau này cấp riêng.
+
+Kết quả 20/12/2026 04:38Z: game Extraction Dev đã có quyền Use với súng trường, nhưng Studio vẫn báo "User is not authorized to access Asset": Roblox đòi cả game lẫn chính tài khoản Studio có quyền dùng. Server thật của game không vướng (game và asset cùng chủ). Tuán chọn một trong: đăng nhập Studio trên TJOL bằng tài khoản chủ asset, cấp quyền Use cho tài khoản Studio (hai tài khoản phải kết bạn), hoặc bỏ kiểm Studio.
 ```
 python tools/models/tai_len.py assets/export --cap-quyen 10788644661 --chi models/wpn_rifle_sample.fbx --chay
 python tools/models/tai_len.py assets/export --user <mã người dùng> --cap-quyen 10788644661 --chay   # cả lô: tải rồi cấp
