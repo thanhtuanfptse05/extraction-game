@@ -1,0 +1,16 @@
+{
+  "id": "V15_CashBundle",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 1100,
+  "studs": [
+    0.30413,
+    0.59,
+    0.16165
+  ],
+  "camera": [
+    40,
+    34
+  ],
+  "blender": "5.3.1"
+}

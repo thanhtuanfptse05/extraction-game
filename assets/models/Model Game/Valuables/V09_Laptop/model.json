@@ -1,0 +1,16 @@
+{
+  "id": "V09_Laptop",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 3408,
+  "studs": [
+    1.25,
+    0.91717,
+    0.77324
+  ],
+  "camera": [
+    31,
+    26
+  ],
+  "blender": "5.3.1"
+}

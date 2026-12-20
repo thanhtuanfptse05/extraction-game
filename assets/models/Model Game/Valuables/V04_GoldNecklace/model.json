@@ -1,0 +1,16 @@
+{
+  "id": "V04_GoldNecklace",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 7392,
+  "studs": [
+    0.58764,
+    0.95,
+    0.06422
+  ],
+  "camera": [
+    35,
+    42
+  ],
+  "blender": "5.3.1"
+}

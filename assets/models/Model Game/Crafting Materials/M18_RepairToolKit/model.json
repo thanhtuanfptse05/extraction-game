@@ -1,0 +1,16 @@
+{
+  "id": "M18_RepairToolKit",
+  "style": "symbols",
+  "meshes": 6,
+  "triangles": 4996,
+  "studs": [
+    1.24,
+    0.66994,
+    0.13361
+  ],
+  "camera": [
+    23,
+    53
+  ],
+  "blender": "5.3.1"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "M11_BallBearing",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 6124,
+  "studs": [
+    0.43,
+    0.43,
+    0.08857
+  ],
+  "camera": [
+    36,
+    51
+  ],
+  "blender": "5.3.1"
+}

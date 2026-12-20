@@ -1,0 +1,16 @@
+{
+  "id": "M01_ScrapMetal",
+  "style": "symbols",
+  "meshes": 12,
+  "triangles": 784,
+  "studs": [
+    0.94,
+    0.8595,
+    0.29446
+  ],
+  "camera": [
+    36,
+    44
+  ],
+  "blender": "5.3.1"
+}
