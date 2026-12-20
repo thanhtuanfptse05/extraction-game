@@ -12,6 +12,12 @@ python scripts/generate.py sets --tier C2 --out ./work/set-C2
 
 Thay C2 bằng `all` để lấy cả bảy bộ. Trang index.html cho phép chọn bộ, phóng ảnh và mở tệp. Lệnh chung lấy bản mẫu đã duyệt từ thư viện. Dùng `--legacy` khi cần dựng lại balo phiên bản cũ.
 
+## Hòm và vật chứa đồ L01–L15
+
+[Xem 15 mẫu](../../assets/models/Model%20Game/Loot%20Containers/README.md) · [Bảng nhận diện, lệnh Blender và cách kiểm FBX](modules/containers/GUIDE.md)
+
+Dùng `python -X utf8 scripts/generate.py containers --model L08 --out work/toolbox` để dựng hộp dụng cụ hoặc chọn `all` cho cả bộ. Thêm `--verify-only` để kiểm thư mục vừa dựng.
+
 ## Túi ngực chiến thuật T01–T06
 
 [Cách dùng và bộ dựng](modules/chest-rig/GUIDE.md) · [Sáu model độc lập](../../assets/models/Model%20Game/chest%20rig)

@@ -16,6 +16,7 @@ Bắt đầu từ ô tham chiếu gần nhất. Ghi kích thước miệng, thâ
 | Nhóm | Áp dụng | Giữ nguyên |
 | --- | --- | --- |
 | Ba lô | Vỏ mềm, ngăn phụ, nắp và đai đi kèm. Ưu tiên ngăn ngoài của mẫu chống va đập | Tấm chắn cứng, khung, đệm áp lưng và mốc BodyBackAttachment |
+| Hòm và vật chứa đồ | L11 và L15 dùng tiết diện phồng, đai theo thân và đệm đáy | Tay xách cứng, khóa, thẻ, L06 và các vỏ hộp cứng |
 | Túi ngực T01–T06 | Thân các ngăn, nắp túi và túi dưới | Quai, khóa, thiết bị, kẹp, ăng-ten và điểm gắn. Mặt trước hướng −Y |
 | Giáp Master | Chỉ tạo độ dày cho đệm vai và các đai | Mặt ngực để trống túi. Giữ nguyên tấm cứng, cổ, tay và khớp |
 | Y tế | FirstAidPouch, LargeFirstAidBag, MilitaryMedicPack, TraumaKit, túi bên RecoveryKit | Hộp cứng, lọ thuốc, dụng cụ bên trong và phần cứng của tay cầm |
