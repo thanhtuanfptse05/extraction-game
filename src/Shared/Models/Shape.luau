@@ -51,10 +51,22 @@ local WORN_POINT: { [string]: string } = {
 }
 table.freeze(WORN_POINT)
 
+-- Vị trí điểm thân trong khối xám đồ mặc, tính từ tâm khối (stud), để khối ngồi đúng chỗ trên R15:
+-- giáp bọc quanh UpperTorso (BodyFrontAttachment ở mặt trước thân, thân dày 1 stud nên lùi 0,5 vào giữa);
+-- đồ đội đầu trùm lên đỉnh đầu (HatAttachment thấp hơn tâm khối); balo áp mặt trước vào lưng.
+local function wornPointPos(kind: string, size: Vec3): Vec3
+	if kind == "armor" then
+		return { 0, 0, -0.5 }
+	elseif kind == "backpack" then
+		return { 0, 0, -size[3] / 2 }
+	end
+	return { 0, -size[2] / 4, 0 }
+end
+
 local ZERO: Vec3 = table.freeze({ 0, 0, 0 })
 
 -- Mục dự phòng (khối xám một mảnh "Main") cho một nhóm món; nil khi nhóm đó không có model (đạn, đồ vặt).
--- Đồ cầm tay: Grip ở giữa nửa sau khối, Muzzle ở đầu -Z (súng). Đồ mặc: điểm thân ở tâm khối.
+-- Đồ cầm tay: Grip ở giữa nửa sau khối, Muzzle ở đầu -Z (súng). Đồ mặc: điểm thân theo wornPointPos.
 function Shape.fallback(kind: string, id: string): ModelEntry?
 	local modelKind = Assets.KIND_BY_ITEM[kind]
 	local size = FALLBACK_SIZE[kind]
@@ -71,7 +83,7 @@ function Shape.fallback(kind: string, id: string): ModelEntry?
 	else
 		local bodyPoint = WORN_POINT[kind]
 		piece.bodyPoint = bodyPoint
-		points[bodyPoint] = { piece = "Main", pos = ZERO, rot = ZERO }
+		points[bodyPoint] = { piece = "Main", pos = wornPointPos(kind, size), rot = ZERO }
 	end
 	local entry: ModelEntry = {
 		id = id,

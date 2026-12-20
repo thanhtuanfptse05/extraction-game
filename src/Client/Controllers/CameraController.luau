@@ -20,6 +20,8 @@ local BIND_NAME = "GameThirdPersonCamera"
 
 local CameraController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
+local wheelBlocked: (() -> boolean)? = nil
+
 local yaw = 0
 local pitch = math.rad(-15)
 local distance = CAM.distance
@@ -186,6 +188,11 @@ local function onCharacter(model: Model)
 	end
 end
 
+-- Hàm trả true khi lăn chuột đang dành cho việc khác (danh sách chọn vật lục cạnh tâm ngắm, GĐ1.1).
+function CameraController.setWheelBlocked(check: (() -> boolean)?)
+	wheelBlocked = check
+end
+
 function CameraController:Start()
 	local player = Players.LocalPlayer :: Player
 	if player.Character then
@@ -195,6 +202,10 @@ function CameraController:Start()
 
 	UserInputService.InputChanged:Connect(function(input: InputObject, processed: boolean)
 		if processed or input.UserInputType ~= Enum.UserInputType.MouseWheel then
+			return
+		end
+		-- Danh sách chọn vật lục đang dùng lăn chuột (GĐ1.1): không thu phóng.
+		if wheelBlocked and wheelBlocked() then
 			return
 		end
 		distance = math.clamp(distance - input.Position.Z * CAM.zoomStep, CAM.zoomMin, CAM.zoomMax)

@@ -1,0 +1,1095 @@
+{
+  "style": "solid-double-slash",
+  "palette_slots": [
+    "body",
+    "light",
+    "webbing",
+    "trim",
+    "recess",
+    "hardware",
+    "accent",
+    "glint"
+  ],
+  "palettes": {
+    "C1": [
+      "c7aa7a",
+      "e6cc9d",
+      "98704e",
+      "705442",
+      "493a31",
+      "423735",
+      "f69d4b",
+      "f3ddb3"
+    ],
+    "C2": [
+      "7c9156",
+      "a2b873",
+      "596240",
+      "384435",
+      "25332b",
+      "28302c",
+      "f2bb57",
+      "d3dca7"
+    ],
+    "C3": [
+      "6084a1",
+      "8aaecb",
+      "435e76",
+      "32485d",
+      "202d42",
+      "212c3c",
+      "70d4df",
+      "d7ebef"
+    ],
+    "C4": [
+      "a5744d",
+      "d4a369",
+      "7a5139",
+      "563d33",
+      "362d2b",
+      "352b2b",
+      "f5b950",
+      "f1cc8c"
+    ],
+    "C5": [
+      "4a5665",
+      "748193",
+      "384150",
+      "293340",
+      "171f2b",
+      "202631",
+      "f58b3c",
+      "ffd08a"
+    ],
+    "C6": [
+      "494f78",
+      "787fb2",
+      "3b3b60",
+      "2a2d49",
+      "191c32",
+      "262639",
+      "b594f1",
+      "e2c6ff"
+    ],
+    "C7": [
+      "414657",
+      "676f80",
+      "343849",
+      "252a37",
+      "171c28",
+      "20242d",
+      "dc4246",
+      "ff9162"
+    ]
+  },
+  "items": [
+    {
+      "tier": "C1",
+      "kind": "armor",
+      "code": "A02",
+      "folder": "armor/A02_C1_Defender",
+      "files": {
+        "armor.blend": "dcde0618159c25ec24bc663281c46018758f85118419f369aa31e64063dd0c94",
+        "armor.fbx": "203034046082d40f9dca73592048d162a142b3e5733942c8ea0080b7ac40e574",
+        "palette.png": "891997547a12601a0a533eee81a0445f9b54d5803f0c729694b6c1540840d208",
+        "preview.png": "b419ad4e75cc4880fdfb3528ae823f19301a0ba891b4400ebe4cf96ac387365a"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "armor",
+      "code": "A05",
+      "folder": "armor/A05_C2_Infantry",
+      "files": {
+        "armor.blend": "134b9e021941eec0bf94724fee3518844d65ceb1c3c4d548bcd69c802767114c",
+        "armor.fbx": "470639a74e16c22ecbacc99dac8dc0d86b38eebfed113c8a1d16d65a64a651c0",
+        "palette.png": "b08e44edc862611a0820a411ef907d49c43280e5b2070b7acc869663be14c111",
+        "preview.png": "b44c1083aaadb3f1441a294d5dbb4b1a9961e5140dba3ad7f931c4fa38d9a496"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "armor",
+      "code": "A07",
+      "folder": "armor/A07_C3_Assault",
+      "files": {
+        "armor.blend": "0ac73b4e1f966ddb78b3e1d5d1263e43137ca658b0906193382fb2e3e1fc86c8",
+        "armor.fbx": "31c7a4438e053d0ff060a05ea93e898c41c00366c91da996aa96cc58dd4cea89",
+        "palette.png": "344dfccfe0ece211a8aa84e2d33e113e78224fa205ba72b2299972165c742236",
+        "preview.png": "548cc556b667cf84d5943845d9714671f0af2f31c3644a1c028105bfba53fd1b"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "armor",
+      "code": "A10",
+      "folder": "armor/A10_C4_Guardian",
+      "files": {
+        "armor.blend": "0c45bcb227f8a7cd1ee05dbb060781c480ac65a73632baec6523ba836f9ace0b",
+        "armor.fbx": "8e214b329a744ca77cd77581d3e9ff5f0968eabd254076b581c0f4623622223a",
+        "palette.png": "6b356d5fcdad5770d9e5252e7c7cba48c6ac7275f71ab930f25f6b86ff00bcd1",
+        "preview.png": "70537487159a2a58b24bed4ebcdbf4db1149e61687e4a7d6846dd5c3f0e1a383"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "armor",
+      "code": "A13",
+      "folder": "armor/A13_C5_Breacher",
+      "files": {
+        "armor.blend": "2765721cb4fd6709f3b4ff488385bfbb364d7f63fec0bc0f01a3af55093d7b86",
+        "armor.fbx": "9d54350c96c05e9ca7fda3d17a180d43551d83e609727d8b46459cb01f78a348",
+        "palette.png": "f592475e16ee478c3ac0ea70a61a13c51f5740be5e13a963facd5077c63bea6e",
+        "preview.png": "30aa58b64a2e749566ff04d251c7da37979fdfa0c9913abbbd5d901aa5366dd4"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "armor",
+      "code": "A18",
+      "folder": "armor/A18_C6_Phantom",
+      "files": {
+        "armor.blend": "26d9a6d69ef59d4e7aef9ee9e40fdd95995f641538e223709f16c71bf937e3c1",
+        "armor.fbx": "021ef3f1e2870edc8641d98be07a4acb07227fff9a32b961d576c6dd68ddfca3",
+        "palette.png": "d34186230063cb2b035a8733b9e9c24f117ef7265fe560cc91ebcd1ae381a954",
+        "preview.png": "5bd35dfa184a3b5a502b62aa5a0a8ad852dd165e13254f94d8e1cfa7c92de2ba"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "armor",
+      "code": "A21",
+      "folder": "armor/A21_C7_Apex",
+      "files": {
+        "armor.blend": "1881d0844031878732565017a22ce2744a1e15c992b3dde433639c4c5db426c2",
+        "armor.fbx": "e925257ec4a0d5ddb815494c27f5e48bdf0f9d8e74e33ff3ffadf07a87172386",
+        "palette.png": "f5aa2253adfe69f3c875c4fffd355c806c9ee0106161f31effed05511a2db4d9",
+        "preview.png": "e39fffac3e5869286b7a9a945804fc9aca439a1eab7c32f0c00d015fd2296083"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "armor-kit",
+      "code": "armor-repair-c7",
+      "folder": "armor repair kit/ArmorRepairComboC7",
+      "files": {
+        "ArmorRepairComboC7.blend": "7251c89a4fd0ec35a9f944d935135a4f4c89f6faeb2485a5044ee43dcde559b0",
+        "ArmorRepairComboC7.fbx": "ed39a4fd54b6474035facdb3d9521c015295a146e4b53624d31db832712c51ff",
+        "ArmorRepairComboC7.png": "129567bdf24db973c282eac3175015a1690a157c47a08a04b6ed0bfbd4d64e80",
+        "palette.png": "cf9d71e02cc0284fe533227315604fd9dd2091abd6cd564006a6e464283ab48f"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "armor-kit",
+      "code": "armor-repair-c1",
+      "folder": "armor repair kit/ArmorRepairKitC1",
+      "files": {
+        "ArmorRepairKitC1.blend": "2877608a35ba1f9f4e81ac2fae9579a578fdad602d0d5b95f372270de073afbe",
+        "ArmorRepairKitC1.fbx": "39133a3e47f309d4bb3bae1e02ae05f8c6ad552fc2cdcf05796845a7944c4c3f",
+        "ArmorRepairKitC1.png": "ad16b1eadbc79bd9a6e8ea11eae0f7f7bbb89eca949ebdadefb879783ecf74a7",
+        "palette.png": "90f613e68064bbec4509d110c6f472889b6d7057e9f48dc60387820560212d72"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "armor-kit",
+      "code": "armor-repair-c2",
+      "folder": "armor repair kit/ArmorRepairKitC2",
+      "files": {
+        "ArmorRepairKitC2.blend": "4008bc52833aeee4de93fb8784c784d1db91f02a51e473f0d6c04fafaa5e9b21",
+        "ArmorRepairKitC2.fbx": "dcea1463c1a5111d641ddad16913074f403e790a2064cfd434288a9f7f046443",
+        "ArmorRepairKitC2.png": "819f58cf0002d927abba0d30581d5d8c27dd08ccd691f9b9820efad0fd50f0bc",
+        "palette.png": "51cedc8ca519254ef92f7cd3497e3ee716bfeb184fcd8206f401b07bf7cb30b3"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "armor-kit",
+      "code": "armor-repair-c3",
+      "folder": "armor repair kit/ArmorRepairKitC3",
+      "files": {
+        "ArmorRepairKitC3.blend": "2e8fb658b0798b3716e20b8e641c7791f41a87c29536dbacc916a02c4d910bf0",
+        "ArmorRepairKitC3.fbx": "82ff21e4c775e6c9710f22ed8a5c2b5ed3467262c187a3048d29b8a136f0ec7d",
+        "ArmorRepairKitC3.png": "b9a2bb19a8a6e270fb7c2a4953f4a5da85e03bce6c540314c0b89c0df99695c8",
+        "palette.png": "673625779eb0410b2b06716059c9efcd82e88a5dd5b687acea105aba8eae1fe3"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "armor-kit",
+      "code": "armor-repair-c4",
+      "folder": "armor repair kit/ArmorRepairKitC4",
+      "files": {
+        "ArmorRepairKitC4.blend": "425ff69a81f60b0b6a439fe84740333c2d8d55f34f220fdf8ea7a8d575d4131c",
+        "ArmorRepairKitC4.fbx": "1055dc96237db8558cf633029585d3608c03015ffe918bda5d164fa2af48694d",
+        "ArmorRepairKitC4.png": "e5c12ade2a922ad351fb0e1e2e5a509277194a4161500fac0c74cc9a6168d21f",
+        "palette.png": "108a7bac3e7cbabde2739ecb389e4ebc738b987a87a1529083dbb4b4e0f12a0e"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "armor-kit",
+      "code": "armor-repair-c5",
+      "folder": "armor repair kit/ArmorRepairKitC5",
+      "files": {
+        "ArmorRepairKitC5.blend": "ed6fabceff35cd2b03b0bb32f84342d33aab6a17d091c6eafdcf2358247c6bda",
+        "ArmorRepairKitC5.fbx": "c417144fa9b3d91f0ede7b6fe118b519652c5fd3ee48484954e8cd6c206012c2",
+        "ArmorRepairKitC5.png": "3fa7af2aaffab3b853ec734f4aa57e4a8c15709441fffed3902080a1f4bdaf2d",
+        "palette.png": "99aef1856eb64c6630bb2b1d948f579d4716b5a75a8d7f85a8adebc48f8d57c6"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "armor-kit",
+      "code": "armor-repair-c6",
+      "folder": "armor repair kit/ArmorRepairKitC6",
+      "files": {
+        "ArmorRepairKitC6.blend": "923362ba26066c8e2b8ff634e8105c376745bfa3c9cac945fcae4ad4c2501ce6",
+        "ArmorRepairKitC6.fbx": "51929764e47e8b181b277eefc1bdea8d000569c5bb12c3518ad47d7698d935aa",
+        "ArmorRepairKitC6.png": "0d04f2d6a8842601c8b74ab59e1ff65ed5adb737e1ba7e075b40a00bc1b8227c",
+        "palette.png": "fb97197b073a6f593456f721c0cdf7e5f2afe01f3d523ccd2044365147bc9d03"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c7",
+      "folder": "armor repair kit/HelmetRepairComboC7",
+      "files": {
+        "HelmetRepairComboC7.blend": "865a891243bdde03133be746dfec343597b7285ca745bee3865a75aa3a199c73",
+        "HelmetRepairComboC7.fbx": "c69294feadd9f66a94298ac4bd8d7e856c37cfa5818099c592072aa0f3ddeeed",
+        "HelmetRepairComboC7.png": "a16d1a3eb0d0d7f847253620de07ee69809d81a1330919145dba07fee2b31683",
+        "palette.png": "4f8af07a7664d94dbcf879d1816387da358902e706622d945ca99cab20e60661"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c1",
+      "folder": "armor repair kit/HelmetRepairKitC1",
+      "files": {
+        "HelmetRepairKitC1.blend": "553b0979a2c3d69c554b5143ac927acb18b10c8260af51b9049c7f09a8f3bd76",
+        "HelmetRepairKitC1.fbx": "62673342d8aa8d7f02a9d548d8ea5dce6517f37102fa547b9be0efaf728d6df9",
+        "HelmetRepairKitC1.png": "1d4d7a8b3d2a4a868ea15b07c5c3ee8a42e9d1202a905cce878e49436f71f7d3",
+        "palette.png": "0084aa6a0aaa4a84f25d8d6dc8d2be699603e884159f415a6c3616601613ed93"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c2",
+      "folder": "armor repair kit/HelmetRepairKitC2",
+      "files": {
+        "HelmetRepairKitC2.blend": "ab7e1d7733596541fe0e0b2a7c1b50016d441298048e9d319173e7c5f15270a3",
+        "HelmetRepairKitC2.fbx": "2c25666196caa5d7dbf447196540b49c60580d6bf6da637b6c9ce90a5bd311b0",
+        "HelmetRepairKitC2.png": "1fff4670032e69059b4e9ebe4201fec257513d9df7440f28669612e92195967e",
+        "palette.png": "7cd576c2a2521e656f164ab802dd4f040b04646ca8ac171302ab08ec763fd9b1"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c3",
+      "folder": "armor repair kit/HelmetRepairKitC3",
+      "files": {
+        "HelmetRepairKitC3.blend": "2d7655bbe8d43e72ed8cede232062b683b4de6b6b2d3d13ed87dda11e512eb4a",
+        "HelmetRepairKitC3.fbx": "c5a777d87f9b6afcc0ee9ea913e428ee6beaeb383527e6eb0270c0120007cdff",
+        "HelmetRepairKitC3.png": "e320a6699c31136fc35ad41a933efa8557571c84026c2435208fa29abc97bb6a",
+        "palette.png": "c26ab18542b07f2962264350e6d6a0937845c09a3bf28efa1ef5682f8d61b04a"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c4",
+      "folder": "armor repair kit/HelmetRepairKitC4",
+      "files": {
+        "HelmetRepairKitC4.blend": "3e95d4ab37284b6e8b1dfc48e93bab19712c23ef78b6d5f21639d59013bceaee",
+        "HelmetRepairKitC4.fbx": "5801cd9e41bda4662f406598192249b454a3076ad9499213880f3e05a7eed3ef",
+        "HelmetRepairKitC4.png": "088c6cfd31fd523b51071e6590b7c263514d6ed41a1ff3d2d313cf2a3e370b50",
+        "palette.png": "bdc38dc77db709a1d7d521e93fac85abfcd2ad6832c94eb1e0cf1746343f4bd8"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c5",
+      "folder": "armor repair kit/HelmetRepairKitC5",
+      "files": {
+        "HelmetRepairKitC5.blend": "bce8add73940e2614b6e04a3e979b306a49042f35b3c64aa5be05bafb230ad44",
+        "HelmetRepairKitC5.fbx": "1b31b2d1cd642c9b2fe1def6716e07e2f588fe96c4c27399f5e3c57a7b1378d2",
+        "HelmetRepairKitC5.png": "de9d402fd90fcfc0d1aea5837492590a3b4fbd8a52bb77f2718dbc4b631aa1d8",
+        "palette.png": "cae4c017d6b7fc51b9c1f245768e2ce638e9709e701f296f55bf4c762e09f527"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "helmet-kit",
+      "code": "helmet-repair-c6",
+      "folder": "armor repair kit/HelmetRepairKitC6",
+      "files": {
+        "HelmetRepairKitC6.blend": "e73ccab49dc55f560f40b5fb37dcc8d82d5c993f68730342c4591ed6805b0298",
+        "HelmetRepairKitC6.fbx": "1b269ebc10b0bd58e7ce0dff791d2ecfab829de85a5669f530e0db29acb2935f",
+        "HelmetRepairKitC6.png": "291246e4b712a2f545a833740856a3427b89ab8939ccce21446472bf4dba526b",
+        "palette.png": "b9ca7f646b84776ee7bd8738a47eafc10a7deb942fc27afbea53a0f93b4c7ac9"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "pack",
+      "code": "01",
+      "folder": "balo/01_Stingray_8L",
+      "files": {
+        "backpack.blend": "2c29b6d0c8a52a8d09bb85de8bfa6a5aadcb67c6f895d1739cde486e32ebdeb0",
+        "backpack.fbx": "76e6b43d14875f3561e7e56457223e0125fc223c8ee9336b53301a6fe7d673a4",
+        "palette.png": "93351186789ca8b01632201c92bddd7f0eb6ba6d3e202ed21a415f3c79008a56",
+        "preview.png": "c02c8cc74e244b93ad29b9c369fc17958f9ad94331aff14201ace150948fcbc3"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "pack",
+      "code": "02",
+      "folder": "balo/02_Sidewinder_12L",
+      "files": {
+        "backpack.blend": "b7a544ae3d410318296adfe76c0edcdf332dbb9e9bdc2b3c39e4d3f5b472ab3b",
+        "backpack.fbx": "a1491befb7f8160a8cbc89ba54ade2aea70526fd0dd52f4cca459a9ccbbaa90d",
+        "palette.png": "63ebd918355a94c960a06d2701d136b5f0af60b37a8911181b317b8128118bbf",
+        "preview.png": "2e5d3c16d1acc022c1ea6e8ada7c21ebe45a20e92c4222ffe239ccb04c54f012"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "pack",
+      "code": "03",
+      "folder": "balo/03_SandFox_20L",
+      "files": {
+        "backpack.blend": "8cc0c1218aa81fb502083501a23641b3afe3252d888120f25b1987d753ba51aa",
+        "backpack.fbx": "3af2f202898039339b19e55534c749b0c71cd27aeadeaf63262e29714958cb11",
+        "palette.png": "d1bf9e59451f659fbf9a7c6cf9b4b223d164c12ee81de28d41756f53524e8fc8",
+        "preview.png": "2abacb33abd35476e1707d92e0b27d6844ec01e55827521b957a4b653f116042"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "pack",
+      "code": "04",
+      "folder": "balo/04_Nomad_28L",
+      "files": {
+        "backpack.blend": "e611eb57f202a100abc3ba4e3ed0dad1a7221b903101953452758300fed51536",
+        "backpack.fbx": "6aad5cb8ac4b0d63a8f40471f2e55048454038115f1d93c88f8e1f47116cce99",
+        "palette.png": "e103e6982e9f32a0c8eff9ba1a13e0c69e51f663958afc76e760f6126b377001",
+        "preview.png": "7a847559b19e7646bc7ce746b71ccee48c21947fedffa01352510fb87c2657e3"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "pack",
+      "code": "05",
+      "folder": "balo/05_Raptor_35L",
+      "files": {
+        "backpack.blend": "d959bd569c4e44ad3ccefe3d3c1a6661319751c421591f55dd971b10072c3ea4",
+        "backpack.fbx": "eeb77f4bb28012664e9e1e08e3b3dcd321d901ac5ff4ef49ea4db2b6892c713a",
+        "palette.png": "744961cb21b022645a9cdc2c3aeb93e1590979636f38ebd49e74a56efb3483cb",
+        "preview.png": "ac2ee1c07ff01f2b5edc6b551fe87781625aaf779cf3288f8172bf57a7bde678"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "pack",
+      "code": "07",
+      "folder": "balo/07_Grizzly_65L",
+      "files": {
+        "backpack.blend": "b96f57058cfcf30e9b49563b3ede6743a7088a2922ec2a8ab9e1b45e67663fd0",
+        "backpack.fbx": "ad24010c488c89ea43c86e9b67c18bc1bef373bf2df93270ba3c4cdea28cf4af",
+        "palette.png": "9c873d7d837d3d16f06ade43da225ecdb8151917e5ad062e72559e52e0c83654",
+        "preview.png": "5a41469db1622f3f74e3d9651550bf32d6fc33a511c32fff5de300c20af1e659"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "pack",
+      "code": "08",
+      "folder": "balo/08_Mammoth_80L",
+      "files": {
+        "backpack.blend": "7b77b860ede3cd9053459f1dc4ca258e4f7a2aa7ddbb1a048e4297c185753555",
+        "backpack.fbx": "76d7d42c9874eb080eb3dd50365f68fe85da40ffa6901cdf0f0479680feb2e83",
+        "palette.png": "dd654abe6921e5086cbd04c9844063f0cf149b49b3efba7e3c33db529dc7f82b",
+        "preview.png": "785f41f95db8b2e9e40c739f3cfe27fd87c568a69abf9f1f40b3d126ea7c18ea"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "pack",
+      "code": "09",
+      "folder": "balo/09_Behemoth_100L",
+      "files": {
+        "backpack.blend": "a1f0c4da5a33f64aed98c652b9d2b40e095f69613447b23245ea358cdc6f7584",
+        "backpack.fbx": "00e28b7be0dccf0bf4b4e820de317d502065a5fca3627ecae8dc0781aa1f2c97",
+        "palette.png": "d1f7286f2a249041fa85cb8e4d3014a274a98b048627aeea7fe96a0f9ccd39b7",
+        "preview.png": "4cb47d09ec3c742c668b9f35dd47a02577a4961a6d17fa95849b22a9014b99d7"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "pack",
+      "code": "10",
+      "folder": "balo/10_Gecko_10L",
+      "files": {
+        "backpack.blend": "a28c55002bdfc2e5975277b0010df3b8fc22499badbbffc4f0e21e428dc04297",
+        "backpack.fbx": "650abe26a64cb42ace9d7f90e95977973852ba1fc640359c390a22ed3c3781d4",
+        "palette.png": "a1fe47b1a2a121b4f9bb3534f68abe4bc2e22c9db3bffdc128bb65fb054fa208",
+        "preview.png": "78dabcf584dda20a053229bc9443ae819681c2fdecb1138188188ad84bb5d9a9"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "pack",
+      "code": "11",
+      "folder": "balo/11_Jackal_15L",
+      "files": {
+        "backpack.blend": "104f67e8a25d4517ca6ffc36ef0c6865acaad5b7a732858262435766a08dbf9c",
+        "backpack.fbx": "f7da0a5c30a4a8d4d6830a387c8953c9f00cab265d5aa44a764e113be930b372",
+        "palette.png": "a9c62c9bfb8aca111aabe5bc80d8f08154d681b71d98647f2465c9a4fcd2698d",
+        "preview.png": "48565e91500d27b2d8b0d622e45de6e87d3bbcd3451ea0c206f10c1b1915fcde"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "pack",
+      "code": "12",
+      "folder": "balo/12_Hornet_18L",
+      "files": {
+        "backpack.blend": "84b96d152f09480f19f2129406505665f9806fb3b9202abaff8d39ad427aaf5a",
+        "backpack.fbx": "696358f27c1d8b4a64cfdf300510e1861cef84b3654d2dec999c603db96b2071",
+        "palette.png": "61b29348bfbfc548323a391760b7eabf1f4e1267dc4d959e36c32da6cc3c278e",
+        "preview.png": "ccc5e4469ac804ef20a3793a3e283aead9661dd3e0cb1bd090d83fc0cb6c0451"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "pack",
+      "code": "13",
+      "folder": "balo/13_Lynx_22L",
+      "files": {
+        "backpack.blend": "e87e99e84c67f86ef15d37520f41bb630a52a8ff33f353ea57262dbc50bf4a6a",
+        "backpack.fbx": "3c29a03428719ecdbe6b55de0726d8150442d86feb6bb16ce0c47e2028f6383a",
+        "palette.png": "f4c3146bd5e444c590eb1d853ec95ab72fe27eb4ed2585cf0697cbfeaabe0a8e",
+        "preview.png": "87b4af49b0192e218ba75a8178003340dd747be8c5a5b5af851cfcf7607d204e"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "pack",
+      "code": "14",
+      "folder": "balo/14_Spectre_25L",
+      "files": {
+        "backpack.blend": "915b2ab8eaaba4b187b17b2dfbd244ab31d9d313023f7b1eb29c710d732b5d3d",
+        "backpack.fbx": "3e9bd2c8d9f16420e051d0e8b9ac2de09ac281b1cc2494086dce342d20fea43f",
+        "palette.png": "9b566dac6387f2404e65a50deeb7473f1a4209de8352faf8ebfb028d0808d65f",
+        "preview.png": "1ecf6dc44a217ce05169cea7b22486b0d089d1fba8b8b28557b8c6ecca865199"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "pack",
+      "code": "15",
+      "folder": "balo/15_Coyote_30L",
+      "files": {
+        "backpack.blend": "0245725c2d9d9e42a1336aacc68fd1e778d9655c49ba523a107c270a3ae0b875",
+        "backpack.fbx": "5b5f3af0eb8b146e65d1b27852a3038aa5a5e4daeba3777fec7f5eac75aef94a",
+        "palette.png": "4db5bf771f4ee3f968048f6792e0efe3b36bf690ddcfbeaad62d74ac239f1843",
+        "preview.png": "4c413d3a0ec12f24b9f11cfe7d58ce6c8e46b796d19e802046c1c08c55008613"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "pack",
+      "code": "16",
+      "folder": "balo/16_Viper_32L",
+      "files": {
+        "backpack.blend": "23626f2198309056be44cf5a5c11cfd86454d07b74597184ecf3f64b6a3c145a",
+        "backpack.fbx": "e6a597a667e3f9da5cfc9f1784d0ae10eef324883a99329555a3a5c0239a00d8",
+        "palette.png": "0b33f43da2de4f92ac3de8f404f8f8776c5ce17662779e8219219ce018ea01c1",
+        "preview.png": "230434ac8e1b627959b474af9c69c6bfd4ae2638265695843ba176d25e5ee907"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "pack",
+      "code": "17",
+      "folder": "balo/17_Chameleon_38L",
+      "files": {
+        "backpack.blend": "9fb75880089b628f88908b8a7e8f7cdf9fc3dfaee85f31335c5c2890ff7fe172",
+        "backpack.fbx": "74d11f2ef8f7c314f461b0f4962c5c011ab8689850ba966fc1006c0df4465a57",
+        "palette.png": "c96ccde1edb6a5af1e610ba3d73fa353d9430212423e03df0f6ff0f770e5399e",
+        "preview.png": "7dbd30efb35c59e194e6a5370c0e4b948e554fcd440945d3b384309fa6b6f789"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "pack",
+      "code": "18",
+      "folder": "balo/18_Ibex_42L",
+      "files": {
+        "backpack.blend": "2ede57b449d12a07681aa6be27e8b15f345ab0e3c9d7fd0b785156bc13bec2d9",
+        "backpack.fbx": "7db4d01c2ae4d47ba9fc62c7685e7891f99ba6bb7edf0de1b6dc0e38e570cd5d",
+        "palette.png": "6f985ea1cd290891accff71bb6b6233ab066cc1eef61228bb969d9110e02b68d",
+        "preview.png": "ec24fd515a3fe9533fa506d0b7e6ce89590b3c133aed3d4712053cd76a10319f"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "pack",
+      "code": "19",
+      "folder": "balo/19_Wolverine_45L",
+      "files": {
+        "backpack.blend": "d14cde85d347781e85ce264776a7ac9eba0aa088823cb4a5ad8d8ecd9f01486f",
+        "backpack.fbx": "1ec34abd41cdca8bc143df9d9cc0113dfce9cfd727b605413656d807b3ed3feb",
+        "palette.png": "6882219434c9a8c9a39b1d1df30be8e4dcbe9eda22415c10644f2a0879dfbcf5",
+        "preview.png": "e092021df1fc4f19447022fe662a1ccbcc6949229e90660c812700796c8307a6"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "pack",
+      "code": "20",
+      "folder": "balo/20_Rhino_55L",
+      "files": {
+        "backpack.blend": "55866e10d24df09d3a7136ca9a4a2566ca076dfda94fecfaaa42d6f468306d71",
+        "backpack.fbx": "aa0531df6c55675cdbac10a7c3f3777a1f82049b7e43b3918e525e9e11b12694",
+        "palette.png": "15e80f465ad9fd1c6e24169b7231e68fcca9dcf9dec4f192af4d2fbea4e0abe5",
+        "preview.png": "63b9b1bc29e63cdfae49e72e27ffe5e32d99738d6e23496328e9f058a0a7d0a1"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "pack",
+      "code": "21",
+      "folder": "balo/21_Condor_60L",
+      "files": {
+        "backpack.blend": "3d24ed20f327ae69d30df78edea963b4cd0c1866be47c99739e60dd04e1101d2",
+        "backpack.fbx": "79fb0b7703996918eede68fd8d9cb67f4d132daf5c6e597ac5ce202e6e44cabe",
+        "palette.png": "e2dcb1447dbec78a1ed75cb91bbaacf6aa4e8a5224c7a1ce590bb72fbed3fdb9",
+        "preview.png": "521195218eb01b7fdedd8444b199df06b3714fc866d82771a9687113b316882f"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "pack",
+      "code": "22",
+      "folder": "balo/22_Atlas_70L",
+      "files": {
+        "backpack.blend": "0e174ea43fc543cbbe52699ef9540b58897fd87e0a3a0d4138f0d26fd36ae432",
+        "backpack.fbx": "b36c47bf47dadfa3ed8ecc526e5e0ad51b70b5ceb205bb586a7a4f3887c6fc25",
+        "palette.png": "a65d7e54d6d659e9eec3f701a1e306c53e86d99a63674c62e0f178c2ad17df37",
+        "preview.png": "7734dea4162c873d0d4c9c66dfa54efd03e7d9610ad4fefaef28b2d95a536017"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "pack",
+      "code": "23",
+      "folder": "balo/23_Titan_85L",
+      "files": {
+        "backpack.blend": "55cf30b4875c1e726e5c84bc40f627262053681c0dbd09e599d71940ea50c491",
+        "backpack.fbx": "10f821ee062d6cea3776165f31402fc1989710ec8e4d854e247aec88be4fa48c",
+        "palette.png": "1d3639dcdf66e9da33558d2b1471552a080b40f737a21ca16d171072a5ea36ef",
+        "preview.png": "090e2cdc7e878524134c7c6dd54ecd36aa65c44bc4afd10551f8bf3d9ee371c0"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "pack",
+      "code": "24",
+      "folder": "balo/24_Leviathan_95L",
+      "files": {
+        "backpack.blend": "b2b9792a3b6a81bb65b26ae1359456a80f4df93d325f5734685b1fc619726b51",
+        "backpack.fbx": "b69539c26e7d4835f6b47fa0635ad8e3607d30f3998125272bfce5fe9a010630",
+        "palette.png": "4aefbb8307ef9a6ba177acd5face1d80a7a64c08ee2bf695c41855a930c5ffa8",
+        "preview.png": "034919f24dbecfd1d872320b354eb2839514b82f2d68bccece276ffe6277d8b0"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "worn",
+      "code": "10",
+      "folder": "balo/R15_Worn_Vol02/10_Gecko_10L",
+      "files": {
+        "backpack.blend": "0652a0f209f8b77771607d60b278e9dc2d3dcc98299e3fb8ef1432bd6895e70a",
+        "backpack.fbx": "ee48cab911d7f5fc55ef12c7eeb8357eb79bd9cce013e9a2c0e41b83d29922e9",
+        "palette.png": "a1fe47b1a2a121b4f9bb3534f68abe4bc2e22c9db3bffdc128bb65fb054fa208"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "worn",
+      "code": "11",
+      "folder": "balo/R15_Worn_Vol02/11_Jackal_15L",
+      "files": {
+        "backpack.blend": "d3863a9bc26b0c060cab40c5951b084101c852bae29154835dc575af994a1b9e",
+        "backpack.fbx": "abce08b38ca7d8dbde7342a37665618570dc5a079aebb1c6df6fe3bef08384ef",
+        "palette.png": "a9c62c9bfb8aca111aabe5bc80d8f08154d681b71d98647f2465c9a4fcd2698d"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "worn",
+      "code": "12",
+      "folder": "balo/R15_Worn_Vol02/12_Hornet_18L",
+      "files": {
+        "backpack.blend": "fdb0a432a1e9617b3fd2ad1d525d9fad6e7df8fec5803cbbd3a1725e44e66c91",
+        "backpack.fbx": "4ce4ef0fc37052ad90ea13900a3e87b49a803d86cf89acf1f7f210cc0840aee1",
+        "palette.png": "61b29348bfbfc548323a391760b7eabf1f4e1267dc4d959e36c32da6cc3c278e"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "worn",
+      "code": "13",
+      "folder": "balo/R15_Worn_Vol02/13_Lynx_22L",
+      "files": {
+        "backpack.blend": "8dbf0e33aeb82e703759d940afeefc7df777bba1370c8a959bd4c40ff0c78efc",
+        "backpack.fbx": "4933d44d2bb5df905fba86f726bd7a87df256e8bb501eeab1930b1849bce0839",
+        "palette.png": "f4c3146bd5e444c590eb1d853ec95ab72fe27eb4ed2585cf0697cbfeaabe0a8e"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "worn",
+      "code": "14",
+      "folder": "balo/R15_Worn_Vol02/14_Spectre_25L",
+      "files": {
+        "backpack.blend": "7c0c5ea1d83036648f661493acc85f94388c6b18b169a4a617dbdce5f70883ec",
+        "backpack.fbx": "2978c59852907a6240e557698883193b99f07e621be311a2a28e58025c273607",
+        "palette.png": "9b566dac6387f2404e65a50deeb7473f1a4209de8352faf8ebfb028d0808d65f"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "worn",
+      "code": "15",
+      "folder": "balo/R15_Worn_Vol02/15_Coyote_30L",
+      "files": {
+        "backpack.blend": "ed0c39619d7bb143ad9f1ad816e87bc1f89761eec021adc44bd7e641c89f15a4",
+        "backpack.fbx": "5ec96934aecdb6a2090235c15d5c66b95869547e95a6cfcf97d7e633c13a0485",
+        "palette.png": "4db5bf771f4ee3f968048f6792e0efe3b36bf690ddcfbeaad62d74ac239f1843"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "worn",
+      "code": "16",
+      "folder": "balo/R15_Worn_Vol02/16_Viper_32L",
+      "files": {
+        "backpack.blend": "fbeb509f8c0dc4e56867c080c95983a77ea0bd2ae93e6d1acd1dea9c894d68b9",
+        "backpack.fbx": "b65d1b7be8d8d5ed0b93072acac1c26e6e54edc25a4e080ce7dabfa90944cfba",
+        "palette.png": "0b33f43da2de4f92ac3de8f404f8f8776c5ce17662779e8219219ce018ea01c1"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "worn",
+      "code": "17",
+      "folder": "balo/R15_Worn_Vol02/17_Chameleon_38L",
+      "files": {
+        "backpack.blend": "3e3160d949b8cbb9caa308e3de312bd830945660d2c440f4f07a73a9d65e68bc",
+        "backpack.fbx": "99d6e3f07bee17f6d327add7d79c5aca4da5268bea493d7d82ee6b2c3d2cc851",
+        "palette.png": "c96ccde1edb6a5af1e610ba3d73fa353d9430212423e03df0f6ff0f770e5399e"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "worn",
+      "code": "18",
+      "folder": "balo/R15_Worn_Vol02/18_Ibex_42L",
+      "files": {
+        "backpack.blend": "bdb2b868f613d538f0e0d0cc5863899677bb8623ea0402e63eed693d793f9117",
+        "backpack.fbx": "e217cd2089ed18df15e01ee4a73a86e6a74f13c2b2d3971cf5e32a3ff4b14845",
+        "palette.png": "6f985ea1cd290891accff71bb6b6233ab066cc1eef61228bb969d9110e02b68d"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "worn",
+      "code": "19",
+      "folder": "balo/R15_Worn_Vol02/19_Wolverine_45L",
+      "files": {
+        "backpack.blend": "fd7fb50ad744d1540600b80d656346edc708634cb6a2863e74cf8b50221d9406",
+        "backpack.fbx": "4e29884477cff072b67d075c369d1213d219471d9ce678f0c9865f9df23570bc",
+        "palette.png": "6882219434c9a8c9a39b1d1df30be8e4dcbe9eda22415c10644f2a0879dfbcf5"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "worn",
+      "code": "20",
+      "folder": "balo/R15_Worn_Vol02/20_Rhino_55L",
+      "files": {
+        "backpack.blend": "a01c350f81e7e9063c6be2637ac3fe29305d2a96453dbc9df6de4de1f7d50fa3",
+        "backpack.fbx": "35174abbf56995caf5c19bd1578d7eb76e6050eefc06a549ccafc400f859cbba",
+        "palette.png": "15e80f465ad9fd1c6e24169b7231e68fcca9dcf9dec4f192af4d2fbea4e0abe5"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "worn",
+      "code": "21",
+      "folder": "balo/R15_Worn_Vol02/21_Condor_60L",
+      "files": {
+        "backpack.blend": "c81bc43f88235647fc7258803068bd936e3778c78a892e6a404baa42ee81defc",
+        "backpack.fbx": "60d5e02df1f5243920bf6827e4c01e2617ebf38e70d4be9354e367d25be590ca",
+        "palette.png": "e2dcb1447dbec78a1ed75cb91bbaacf6aa4e8a5224c7a1ce590bb72fbed3fdb9"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "worn",
+      "code": "22",
+      "folder": "balo/R15_Worn_Vol02/22_Atlas_70L",
+      "files": {
+        "backpack.blend": "552651b4752276ae0ed393fc05e0ddf4756300006f859ee5fbafffafe3629594",
+        "backpack.fbx": "ed09927c33bd69e0869c699ad797e4b871c4758bcead66ab6ae2a0502a8ee1be",
+        "palette.png": "a65d7e54d6d659e9eec3f701a1e306c53e86d99a63674c62e0f178c2ad17df37"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "worn",
+      "code": "23",
+      "folder": "balo/R15_Worn_Vol02/23_Titan_85L",
+      "files": {
+        "backpack.blend": "e367e03e6f7fc129d7c32c32014da6afb0416029da02712061bade7bf265a368",
+        "backpack.fbx": "9aa12e6cb5d16871863e711bbb9afcac5daa04cea316ce14dfd5642f1b10158f",
+        "palette.png": "1d3639dcdf66e9da33558d2b1471552a080b40f737a21ca16d171072a5ea36ef"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "worn",
+      "code": "24",
+      "folder": "balo/R15_Worn_Vol02/24_Leviathan_95L",
+      "files": {
+        "backpack.blend": "69c594c625a39a8e475aaee3914e87cde14d81cebd3fa739776cf28c2bd2f693",
+        "backpack.fbx": "085170c755ed6e43d1723626c2829f1dd8c29f5395ace9e6c7c4994a1f4a465a",
+        "palette.png": "4aefbb8307ef9a6ba177acd5face1d80a7a64c08ee2bf695c41855a930c5ffa8"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "helmet",
+      "code": "C1",
+      "folder": "helmet/C1_Scout",
+      "files": {
+        "front.png": "ece582cd9e30084319e2a49b312f6162fe6aa5a0cb972c18491f379661d24c72",
+        "helmet.blend": "03c5e7a20f56454c581ba58f172ee4ffb0154ead8eb9ef2e00349bfe048b1180",
+        "helmet.fbx": "bf9f9ecf0c86157541067e8b01db40fc5177099b37b239f7d01a432ad9e80f61",
+        "palette.png": "c74e8b2318b1089e582a521dc18acdf1275a0db8a7b6a614924e0831d29f25f0",
+        "preview.png": "08df803fddba5682e6fd50a63c64c9ff118aad41c71e9aa3f3713ad3b2c1598d",
+        "recipe.json": "936747725add8965ea172e820fcab846769889e2245b0010f3ca9834287e0caa",
+        "side.png": "8659473d76eaea814038db76b781d588424711e8ade1fdbb4b066cd85f714f78"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "helmet",
+      "code": "C2",
+      "folder": "helmet/C2_Operator",
+      "files": {
+        "front.png": "6e79075ac13caeb14c4fc9a930408adee0eaa7dbad56edbb12f9932fb3f116eb",
+        "helmet.blend": "6fd7126baace98af8ea21999a33e80d20ec7fefdbd4c426744d0d860f5d1e49f",
+        "helmet.fbx": "d238d0dcdd76966159105e9eed93939a3d9d7f22dbeec46987b21bd96220b565",
+        "palette.png": "c2f295da8a8b1e0a5248eb57751fe2814a75f685eb1e4f8677199895760627ab",
+        "preview.png": "67ca710770913b23d7bee2cc8f4460f33f0146ac7c021e358f2f1d5fecdcb7e1",
+        "recipe.json": "4c7855889a693f29b2d7d3f8d076d0e24c4976a36acfa1bb0d69ce332dfd52c6",
+        "side.png": "45e425d837f5c46ffaec52555ba182222180616df9cacbfe997261ffda0389d8"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "helmet",
+      "code": "C3",
+      "folder": "helmet/C3_Assault",
+      "files": {
+        "front.png": "9a3b1df597348c49439b1ea03024eaa67980f229f1c28f5d752be8adc7776f10",
+        "helmet.blend": "32d40053da8ad7c839d8cf8c9e5149def3c98baa22b69843e4de934fb46a633e",
+        "helmet.fbx": "9caf44fd0d6543cf7e67ef6db9f49cdd4932c5987b5e0b0dc17f32696791aeba",
+        "palette.png": "0c000becff62edcacc331b766376c5822a375aefb8d2752ac3d487b3f6128421",
+        "preview.png": "a49412ecc9fc1decdb474b01b6d2e1378a074753e5648f508355cd4f046b88be",
+        "recipe.json": "552256aadeb7048de0aee95d4f4a9334753a2ed39d1fae9f04449b951b85b8ad",
+        "side.png": "14acdc2c8be4e63c11716b4c28c4ed3d90bdb3bcf0220f8ae7159bbc5ba930bd"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "helmet",
+      "code": "C4",
+      "folder": "helmet/C4_Guardian",
+      "files": {
+        "front.png": "dcedbe06083e34a60e620bee59ad81403967576d882c54062bb52bc5cd4d04cf",
+        "helmet.blend": "538a40124337fcfeebfd6930a1ea5a7a431d03a625c23794f36a4a0827e92515",
+        "helmet.fbx": "51f1341776e1c42da66352e8a7e7296af51e5bb6525bb38b3b140e8643fe1ba0",
+        "palette.png": "0a2e8223a0101c406d3f39439c6ae12f575c9b6d31100202d08ce014b28e631c",
+        "preview.png": "4af00373db317d40b213dc6a13cb62b9c6cbef8153779af67d4ffab60339d8b0",
+        "recipe.json": "f1af4c578173c0d0f46272d4bfaab08b900e7d5b93c31893934bef86a31fbcc9",
+        "side.png": "cd1c60589fa293170ec29f4487a7dee1e4bd1b9c89fad3fabd322455e1f366ed"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "helmet",
+      "code": "C5",
+      "folder": "helmet/C5_Breacher",
+      "files": {
+        "front.png": "24aabc06a1728cf22a8dc800cc72337a001d22a16b08c678c9bb2718a77ffe38",
+        "helmet.blend": "97d04da30213c7b99b94d0e03f91b30c8e1b04de6797ff55753dbacfb1868d61",
+        "helmet.fbx": "9f427a415ea69a19e5d584a34d7c3180e94bc6fa1f5bb674e4de0875ad3271ba",
+        "palette.png": "5952021b2f301f5637df785d203bfcf975595430cf12fc90318711ceb9b32c5b",
+        "preview.png": "bf87a027f8b46e5d4246111a60f4628d00afdad27c152b3e1ce719fb3f1b74cd",
+        "recipe.json": "dc6a4d08e7099b7ddf11e43683c6b57fe42c4be700001ee5136252c07a09b8b5",
+        "side.png": "6ea33f5ba77503f6609161bc0031a7073b5dcc9579171eb4c4eb17cfb4c6f2ba"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "helmet",
+      "code": "C6",
+      "folder": "helmet/C6_Sentinel",
+      "files": {
+        "front.png": "5cdb92b0a88705b6389dc83c3b6ac753d6c49078ddad47dbad7b8e224f7cd983",
+        "helmet.blend": "219b02d146c5ff59b8c4face4ffe8716b7093ed62b5c1c6cb33fa0cd32659cff",
+        "helmet.fbx": "0e5a5cca9174a3cd83c35341c7c30e1a12953cb8f867a9cdda33766f16bc0451",
+        "palette.png": "4219a365286e4047920362ae5458fbe57b733a611f2d426e694f9f12e1c88361",
+        "preview.png": "f1973d32b3a121101194dcfa710a0aa921f9c6f35a0ee432c2d62caed8609081",
+        "recipe.json": "f3fa161f017c86f65fc2253d172ace1fc35f2bbb89a805f430d827515d942b4d",
+        "side.png": "3a364dc152569fdbe7074ad258260bb9f2bce806972d93b517e9184cc33f4166"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "helmet",
+      "code": "C7",
+      "folder": "helmet/C7_Juggernaut",
+      "files": {
+        "front.png": "e213067e0709aea4cfc8bd17b1b45e1b6cbe830214af5f4c30297421255302cc",
+        "helmet.blend": "bae6ad7f89f9b41b9a1896a1ec45a2c9dac95fc8e28a724c967a651a69b39545",
+        "helmet.fbx": "b8e232a2c34a753e0225da3f891b6dcb3fa2fca2d13ca484b6acc7f68911dd95",
+        "palette.png": "6bb9e2c90050272c20a346cd4babdd127320f0f7e8c19491d1b095ac4e976c29",
+        "preview.png": "42c1268ecbe86f4102e2631509f3a1818875d5af32bef295af7478efc42bb5a7",
+        "recipe.json": "c4e206d4f78ed44e570b757525cca286fd10e3395b9b4a6df5ae8bdaa97c67dd",
+        "side.png": "296c6667a3d1081c84cdb1003e87884fb4016c1f19a9677a87eccee65c3a8d09"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "helmet",
+      "code": "H08",
+      "folder": "helmet/H08_C1_Recruit",
+      "files": {
+        "front.png": "1528fb7db6ec80bddd506c943ce243db5f63038a47b079357e7c7cf33dedf35c",
+        "helmet.blend": "28795294d61b3efabb298896490ff4933b8dc02fd1f5d6e32f811961c3adc959",
+        "helmet.fbx": "51f2bfef6e42f6889831dac6ab2acc7848653af751d6045d457c4a0b00b27759",
+        "palette.png": "0c840ceec28eb8831205387443d4d6c44340fed091ec7e9e48a162c4a8645cb8",
+        "preview.png": "74dfcd3728f8a5fc6ea26ccd8ad68a3f9216bc2d750d4fcca16432c8a50864b0",
+        "recipe.json": "cfcb1c6f5448ea4a3e7ac15a6ec24753fa3a425d5639885d1466b1e4230771ac",
+        "side.png": "9804d77988edc150a2d8eb6e50fc9ef5a3c7c3c470a87572299bb93073eb3212"
+      }
+    },
+    {
+      "tier": "C1",
+      "kind": "helmet",
+      "code": "H09",
+      "folder": "helmet/H09_C1_Training",
+      "files": {
+        "front.png": "5da5b6865dcb1787b4ccba351086f03872dc7ba3e505fd419a43abd4184326e9",
+        "helmet.blend": "e88394ac46443affb9dd439337f7f268db182ec95c217f5cceb7c5b5132ce1e6",
+        "helmet.fbx": "a96dd1dba4bf7e02dff70f1284308776f8c7b3bc91fae1ef2cbab0712150137f",
+        "palette.png": "7414f04bcc55d75591538f80a3cbd6a74ee378e3bedb12f1fee29788fea3071f",
+        "preview.png": "ce27ea4453abbbbe6b7523637ddf1127b49b4fb6dd66b77c89f1b549f1cc3142",
+        "recipe.json": "fc5698f1b1c4267eb8919b022e875b3a1ffc7e88610c43e17ae664172e8268be",
+        "side.png": "22159ac74ba5e367b494a28591a49a3cca5344c10871f94f01b6114b99dd295b"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "helmet",
+      "code": "H10",
+      "folder": "helmet/H10_C2_Field_Combat",
+      "files": {
+        "front.png": "86cd2bc87d54eeb40847aa23b32befcbb16c3c0b3d140dd56355e6bf10d06312",
+        "helmet.blend": "cbe7065dfba3675f98408275e41490940b9ebac4cc1be8897ddb9799969006af",
+        "helmet.fbx": "b2c77781cd996589d3b34b73ac1660c8140f15e95cdf2412309bc452290d1c21",
+        "palette.png": "38c0563cbccfb29b3bc1cdbb80b5151e1f06bd127f8580dd1d3054eeb3385577",
+        "preview.png": "acb523ade7ae7f35104312c0563772f3f8476775b5552ded6ac2b0fe69c7b0a7",
+        "recipe.json": "28abee847120b3e46fade52a7b58e98fadfbf26aeb1ef46cafa0ae737b7cf5c9",
+        "side.png": "8f67d5a6bf18be4d7b6e0bd6181d4015d15c3ade0c0fb66edb38731eb260e4ab"
+      }
+    },
+    {
+      "tier": "C2",
+      "kind": "helmet",
+      "code": "H11",
+      "folder": "helmet/H11_C2_Patrol",
+      "files": {
+        "front.png": "0195f6dab188ff35359ea91cac77c24550bcf06210966081f0dabe5111dbceca",
+        "helmet.blend": "3be6e1af13b3aad81f0330d572890b396e3bf9618b4a36ef4a0af8341d183aaf",
+        "helmet.fbx": "f38fb12dce44a5c722ba5cc30f28ee79d89d263169c178abe6566249dc890769",
+        "palette.png": "3f4f97e541085568a6a41fd332b03e94811df7d76a3327e4022513c5cbc04f6f",
+        "preview.png": "0ebd600338abb332ab4db342823c95b2e5847cecc4f77ff1cee178ef58eb245e",
+        "recipe.json": "1c7d50073ce9880b54a4dafc248901850418ed6222164b807a2a580531a8e549",
+        "side.png": "34b19d89b0487acd71d9234e0173a5772094e0110c852a4424d07aaef61c68b9"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "helmet",
+      "code": "H12",
+      "folder": "helmet/H12_C3_Raider",
+      "files": {
+        "front.png": "30f00cbb8918e5e9b30d6423c57a6257a5373c4363234f2d39a1614f9f01f918",
+        "helmet.blend": "c3a46d50a1b2c5743d4e7e7e872986469c972092e56327197a3172bedfc3f8cd",
+        "helmet.fbx": "82660e4c3870f7458eca8b5614cdd6ac587543d919ef421b01da49e52e51e2a4",
+        "palette.png": "1fc90e0c844116054ba3c3705643d6af596c90d70d48fc13e51807151bb30af6",
+        "preview.png": "0e69e2183ccdff0282539ddefbc03ebbe88d6c536446042d2c04b26d0dfd74d5",
+        "recipe.json": "35b4ec0bfd3eba8277de7f636b693325a553fc5b39a6b649dee5fcb22beddd9d",
+        "side.png": "985341bad87160e99eb375ab6eb14682191e7162a8063b240ecbcafe5f358b2e"
+      }
+    },
+    {
+      "tier": "C3",
+      "kind": "helmet",
+      "code": "H13",
+      "folder": "helmet/H13_C3_Riot_Control",
+      "files": {
+        "front.png": "a61f9db54b7623c62b4f5fa4d81155889dd1830d1cad961c05965b32aecffe7b",
+        "helmet.blend": "04ab0306ea09e334ac880c84a176f6b1c119d2a8f840d14dbfd2407c0891a1e4",
+        "helmet.fbx": "b673afdc06165071006bcfeea268a545a65fe83cc6827d0d0961b8e0047ced6b",
+        "palette.png": "4c474dddca561ace5df8a1e599b0d371f856c937c811b989593eedd91e68282a",
+        "preview.png": "0750f3073338b1c92d15ef6fa1f4ad2daa955062e840780c3dd04a040d89a121",
+        "recipe.json": "13edabe8c59c4300ef48d6e949cba99ac264975524f4079a5a71d27d4cd0b111",
+        "side.png": "4bfd8df41736896504aac75e5fa6e462be5d19decdbe5e03e9fcb5f4a5389ca7"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "helmet",
+      "code": "H14",
+      "folder": "helmet/H14_C4_Modular_Combat",
+      "files": {
+        "front.png": "f3433009a1577b85a69b6efb1afa7c697802a092bf3a589e5818e1f69a181db1",
+        "helmet.blend": "1e04df75c437fda0f9a772d2c44658509ed2012a43da801769eb7db1082afd4c",
+        "helmet.fbx": "bca1afd7285d5fc28e53477af653d45ec5b3d71bfa5fdb67e2a2b2d58ec843a8",
+        "palette.png": "f9bbf9152f30a9a497041a853b498e5435acf392eb4e25666b3df79587c8c15f",
+        "preview.png": "24c9300eb01baaa7d6f87a6cbdd029f3dab51c35e6540947c7c770ca59c59f77",
+        "recipe.json": "29e67e3738e4d8c52108d8871c8b2367bd25324ec950cd2926db650d7c199694",
+        "side.png": "6bfa6a3772be494c9522d13dd488c88454b31e7d28ff1cc77fe431133ba0695f"
+      }
+    },
+    {
+      "tier": "C4",
+      "kind": "helmet",
+      "code": "H15",
+      "folder": "helmet/H15_C4_Night_Recon",
+      "files": {
+        "front.png": "96fd35980cb09a520008afdf165b6b2720ac67c4ea54ee65e622be7fe0f00e95",
+        "helmet.blend": "a31f50ceb82e9056f21803a98ea4023c7cab719311db39d88e98459a4e9091f4",
+        "helmet.fbx": "f0b50dc223708d93ee96646e3db68c05d9e050756cceec56cb727f0d12623869",
+        "palette.png": "e6c25057d0290489a2a7905656140589ef4df43608145d26c5848d29bb6cc8bf",
+        "preview.png": "d404688e9bfa6603ec202e636f706a43db7a2f44ee8f8acb54ed4208e0fb81e5",
+        "recipe.json": "36845ae36c44d8e42d029f7ff50befb4ea39449553a971838f867b65e9d617f4",
+        "side.png": "129542b4993a26d6446ad5085407e7888ae668b5ce6e7d312f209456eaa26057"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "helmet",
+      "code": "H16",
+      "folder": "helmet/H16_C5_Bastion",
+      "files": {
+        "front.png": "7ca93fbe20e4431929e636e0e5f95d01592fed647aa34369486ce60358a30e3a",
+        "helmet.blend": "97dea8c68c6900eff0aa545757c8725b8772597e84268e928dd5a9ee6a623be1",
+        "helmet.fbx": "fc0b613f44f39e007134c7a90bb5e9a89e371781eec8bca52ac7d551e6dcade9",
+        "palette.png": "8328b7af02794a9fb7cc1f6ea31087a0dcbc0822bc9c4f112b6f0fc83d8fffdc",
+        "preview.png": "5337a823718cbbb1517fc8845f415011f29e55a4ac046be27940273f696d2e35",
+        "recipe.json": "4f57456d55321cd1bfe51668b47b4f184595748e88c6ca0b73b59b764f2f9768",
+        "side.png": "891f44cd6bff21b8df3779659613ea97eace38aebd21653f1a3b2f5da3b9a3f2"
+      }
+    },
+    {
+      "tier": "C5",
+      "kind": "helmet",
+      "code": "H17",
+      "folder": "helmet/H17_C5_Iron_Guard",
+      "files": {
+        "front.png": "2cf92265dbc193e6c88d7cb786d995d58dbc569d30ccab31cc7fb1e9e75c6f56",
+        "helmet.blend": "bd91ed884b10644ec5bbb0df0c3c56bc2da281981461346ca555a11b7b9b7d42",
+        "helmet.fbx": "601c9ee51e89b1b68049c2cffb00bcf299117a70aaa4d699ae805311045367be",
+        "palette.png": "32ba8018c1e57f72fb1de18375aa4ea09753634b26eb86456c96754b6eefe877",
+        "preview.png": "1cc8504c278d6a4b4029b56895062964aba1a676d1514d6b570a8dabad8ab182",
+        "recipe.json": "d9ee1167345195cf4c8c54775f8d634594a04f1ca47222444f40542d729efc00",
+        "side.png": "8033ebd2fe6096e948bfe0eebbfd350d4203a0398ca70106852aa4734fe1781e"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "helmet",
+      "code": "H18",
+      "folder": "helmet/H18_C6_Night_Hunter",
+      "files": {
+        "front.png": "6c45803fbd990e85429cade7441e2e36d13c1803fc1098e86bedb442b0b68973",
+        "helmet.blend": "2215e4a0ef7e4c86e6d03195c8d717efad780755cc4967d44976ec446593fb20",
+        "helmet.fbx": "c9418cda60b3d1727e5b7f4a7a3037e662d5729c538cff457d8059421196847a",
+        "palette.png": "9159b83e90c705d147567d2258bde52a797161d11f6d415b8fc0d610c7aa3d35",
+        "preview.png": "1b4a6f0e4e3cb3cc58407074f0393f4bde8d3b50076c03f887c2ff6b7330a89e",
+        "recipe.json": "939715a1ebbc8e10f522cde75b2e8ec703e542cdec81c886444b8262d9d18ab9",
+        "side.png": "7060029bde96ce3da9c256383dd8fc34d79956fb78fbab0affb64828d1f7f720"
+      }
+    },
+    {
+      "tier": "C6",
+      "kind": "helmet",
+      "code": "H19",
+      "folder": "helmet/H19_C6_Aegis_Assault",
+      "files": {
+        "front.png": "702c428eb108687a8a43c983460761c6afaf87ce44a22005ad6a5879f3d0503c",
+        "helmet.blend": "107c321d4fedf9e22db3b1021aa898abcc0813acb75bab9d883fc9c7b1a62646",
+        "helmet.fbx": "2f87eda3785ed2ae124f67af7b241bbb54399c60f0d7737a02a6b604d081d365",
+        "palette.png": "4884bfb53f771e2e09fac5bd1ad1f7e81ec4e043f40e019c146127d85632323c",
+        "preview.png": "e984f1f7bdad341fdcff26ddc489076af83ad6efc3f3fa2e9d5bec9100500094",
+        "recipe.json": "cee38d128e7bd00086771d810112170bc45655f5533e6a0ed4847a9aebc7188f",
+        "side.png": "964895f54ca21b504d6cceb2dd3da57bccfe17558cf53c76ee07dc1b83726191"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "helmet",
+      "code": "H20",
+      "folder": "helmet/H20_C7_Vanguard_Elite",
+      "files": {
+        "front.png": "8140d8dc56616ce1ce6786f9eee38b8c78c67bffe357e9900dcdcaaa198ba6ae",
+        "helmet.blend": "66f20b396b1a69fc273f176c2fa4f4b10f94bb94c2b6392bef22acddcb7398f9",
+        "helmet.fbx": "6b0856553ce7d2caf45212780780a73b722bd876ac452a8bcad44ff2237366f7",
+        "palette.png": "47fc127ef55e5de69dc1c61d2b15eeee2560d592853c4683b734c12ae99215da",
+        "preview.png": "b623b5fb83697050df04c9e57583ceef815f62bcbdb6a3ddb9857a703b4b70e9",
+        "recipe.json": "9f7085335e60cc8c10fc25b3cd27bd438765cf535160a12ebb16660d51fd9c91",
+        "side.png": "1b0ec00906322b6a90631d2b05b97a88b776b849cc0f4a8ece2a0e74dbdf9dff"
+      }
+    },
+    {
+      "tier": "C7",
+      "kind": "helmet",
+      "code": "H21",
+      "folder": "helmet/H21_C7_Titan_Fortress",
+      "files": {
+        "front.png": "da9010ae1368f75e6a3788c2ac68e49421a7064e9ebf30cac3c158b5b5dbc03b",
+        "helmet.blend": "067919a1f704804c991c0368ae78a9e07147c0765fcad124462469494bfacf5f",
+        "helmet.fbx": "ab24c8a1178bd755a49144517700fc05ec2714fea628d92f9688abe057af57dd",
+        "palette.png": "f0a58ee5699a66cba76660b651153509eba8baf914a8bee1e53449abce2b9d1d",
+        "preview.png": "357402b5a1fac575a6c03a9dd765a49228bc89eb97d2ff316ddef1f5af6b5962",
+        "recipe.json": "6f370d4acb74488be4a8751ddbb39e3dae5b0e68618952c2490f7dc82014cfc5",
+        "side.png": "e5b42b7b03073a101772b61d9979f9e61830cfe783ee8cb40953272a1d647c52"
+      }
+    }
+  ]
+}

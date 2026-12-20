@@ -1,6 +1,9 @@
 --!strict
--- Ô dùng nhanh giữa cạnh dưới màn hình, phím 4 đến 7 (kế hoạch A6, docs/design/ui-chang-a.png màn 1).
--- Mỗi ô giữ một loại đồ dùng được; số góc trên phải là số còn trong balo. Ô đang dùng viền cam.
+-- Ngăn dùng nhanh giữa cạnh dưới màn hình, phím 4, 5, 6..., theo bản vẽ GĐ1.6 3a (đã duyệt): ô đồ của bộ khung
+-- (Kit/Cell) cỡ 54, số phím góc trên trái, ảnh món (khi đã có icon). Từ hợp đồng v5 (D-084, Tuán chọn 20/12)
+-- mỗi ngăn chứa đồ thật: ô hiện đúng chồng đồ trong ngăn, số góc dưới phải là số của chồng đó, dùng hết thì
+-- ngăn trống. Túi đeo ngực thêm ngăn (tối đa 7, phím tới 0). Ô đang dùng có viền màu nhấn. Ẩn khi đang mở
+-- một màn (balo, lục đồ...). Trên máy cảm ứng chạm vào ô là dùng; trên PC ô không nhận chuột để khỏi chặn nút bắn.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -8,15 +11,29 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local InventoryController = require(script.Parent.InventoryController)
-local ItemCell = require(script.Parent.Parent.UI.ItemCell)
+local BagScreen = require(script.Parent.Parent.UI.BagScreen)
+local Cell = require(script.Parent.Parent.UI.Kit.Cell)
+local Scale = require(script.Parent.Parent.UI.Kit.Scale)
+local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local KEYS = { Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven }
-local CELL = 60
+-- Phím của ngăn 1..Config.quickMax (BagView.quickKey cho số hiện trên ô).
+local KEYS = {
+	Enum.KeyCode.Four,
+	Enum.KeyCode.Five,
+	Enum.KeyCode.Six,
+	Enum.KeyCode.Seven,
+	Enum.KeyCode.Eight,
+	Enum.KeyCode.Nine,
+	Enum.KeyCode.Zero,
+}
+local BOTTOM = 24 -- cách cạnh dưới, như hàng dùng nhanh trong màn balo
 
 local QuickBarController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -24,68 +41,71 @@ QuickBarController.keys = KEYS
 
 function QuickBarController:Start()
 	local player = Players.LocalPlayer :: Player
+	local size = Tokens.size
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "QuickBar"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
-	local function rescale()
-		local camera = workspace.CurrentCamera
-		local height = if camera then camera.ViewportSize.Y else 900
-		scale.Scale = math.clamp(height / 900, 0.8, 1.5)
-	end
-	rescale()
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
-	end
+	Scale.attach(gui)
 
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
 	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -14)
-	bar.Size = UDim2.fromOffset(0, CELL)
+	bar.Position = UDim2.new(0.5, 0, 1, -BOTTOM)
+	bar.Size = UDim2.fromOffset(0, size.cellQuick)
 	bar.AutomaticSize = Enum.AutomaticSize.X
 	bar.BackgroundTransparency = 1
 	bar.Parent = gui
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal
-	list.Padding = UDim.new(0, 8)
+	list.Padding = UDim.new(0, size.cellGap)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = bar
 
-	local cells = {}
-	for i = 1, Config.quickSlots do
-		local cell = ItemCell.create(bar, `Slot{i}`, CELL)
-		cell.button.LayoutOrder = i
-		cell.button.Active = false
-		cell.button.AutoButtonColor = false
-		cell.setCorner(UserInputService:GetStringForKeyCode(KEYS[i]))
-		cell.setAlwaysCount(true) -- còn bao nhiêu, hết thì hiện 0 và mờ đi
-		cells[i] = cell
+	local touch = UserInputService.TouchEnabled
+	local cells: { Cell.Cell } = {}
+	for slot = 1, Config.quickMax do
+		local cell = Cell.create({ name = `Slot{slot}`, width = size.cellQuick, layoutOrder = slot, parent = bar })
+		cell.instance.Visible = slot <= Config.quickSlots
+		cell.instance.Active = touch
+		cell.instance.Selectable = false
+		if touch then
+			cell.activated:Connect(function()
+				if not UIState.anyOpen() then
+					Net.event("UseQuick"):FireServer(slot)
+				end
+			end)
+		end
+		cells[slot] = cell
 	end
+	local function setKeys()
+		for slot, cell in cells do
+			local key = KEYS[slot]
+			cell.setCornerValue(
+				if key then UserInputService:GetStringForKeyCode(key) else Text.number(BagView.quickKey(slot))
+			)
+		end
+	end
+	setKeys()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local usingKey: string? = nil
 
 	local function render()
-		local inventory = InventoryController.get()
-		for i, cell in cells do
-			local id = inventory.quick[i]
-			if id then
-				-- Ô dùng nhanh hiện tổng số của một loại đồ, không phải một món cụ thể: uid rỗng.
-				cell.set({ uid = "", id = id, count = InventoryController.countOf(id) }, nil)
-			else
-				cell.set(nil, nil)
-			end
-			local def = if id then Items.byId[id] else nil
+		local inventory, info = InventoryController.get()
+		for slot, cell in cells do
+			cell.instance.Visible = slot <= info.quick
+			local stack = inventory.quick[slot]
+			local def = if stack then Items.byId[stack.id] else nil
+			cell.set(BagScreen.viewOf(stack))
 			cell.setSelected(def ~= nil and usingKey == def.nameKey)
 		end
 	end
 
 	InventoryController.onChanged(render)
+	Text.onLanguageChanged(render)
 	UIState.onChanged(function()
 		bar.Visible = not UIState.anyOpen()
 	end)

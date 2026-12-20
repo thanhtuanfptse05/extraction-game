@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -72,13 +73,14 @@ function InventoryService.changed(player: Player)
 	for index, stack in copy.safe do
 		safe[tostring(index)] = stack
 	end
-	local quick: { [string]: string } = {}
-	for index, id in copy.quick do
-		quick[tostring(index)] = id
+	local quick: { [string]: Types.Stack } = {}
+	for index, stack in copy.quick do
+		quick[tostring(index)] = stack
 	end
 	Net.event("Inventory")
 		:FireClient(player, { equipment = copy.equipment, cells = cells, safe = safe, quick = quick }, {
 			cells = Inventory.cellCount(inv, Items.byId, Config.baseCells),
+			quick = Inventory.quickCount(inv, Items.byId),
 			capacity = Inventory.capacity(inv, Items.byId, Movement.carryCapacity),
 			weight = Inventory.weight(inv, Items.byId),
 		})
@@ -116,16 +118,11 @@ local function giveKit(player: Player, inv: Types.Inventory): boolean
 		for id, count in Inventory.addKit(inv, Kit, Items.byId, Config.baseCells, fullMag) do
 			tx:create(id, count, "bộ đồ mẫu")
 		end
-		-- Ô dùng nhanh: gán các món dùng được theo thứ tự trong bộ đồ vào ô còn trống.
+		-- Ngăn dùng nhanh: chuyển một chồng mỗi loại món dùng được, theo thứ tự trong bộ đồ, vào ngăn còn trống.
 		for _, entry in Kit.items do
 			local def = Items.byId[entry.item]
-			if def and def.use and table.find(inv.quick, entry.item) == nil then
-				for slot = 1, Config.quickSlots do
-					if inv.quick[slot] == nil then
-						inv.quick[slot] = entry.item
-						break
-					end
-				end
+			if def and InventoryMove.usable(def) then
+				Inventory.toQuick(inv, Items.byId, entry.item)
 			end
 		end
 		return true
@@ -211,28 +208,6 @@ function InventoryService:Start()
 		if done then
 			InventoryService.changed(player)
 		end
-	end)
-
-	Net.on("SetQuick", function(player: Player, slot: any, item: any)
-		local inv = inventories[player]
-		if inv == nil or not Net.isInt(slot, 1, Config.quickSlots) then
-			return
-		end
-		if item == nil then
-			inv.quick[slot] = nil
-		elseif type(item) == "string" and Items.byId[item] and Items.byId[item].use then
-			-- Một món chỉ nằm ở một ô dùng nhanh.
-			for index, id in inv.quick do
-				if id == item then
-					inv.quick[index] = nil
-				end
-			end
-			inv.quick[slot] = item
-		else
-			return
-		end
-		DataService.saveBody(player, inv)
-		InventoryService.changed(player)
 	end)
 end
 

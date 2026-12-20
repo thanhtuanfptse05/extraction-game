@@ -3,7 +3,7 @@
 - **Mã task:** GĐ1.1
 - **Người làm:** Claude (luồng "Triển khai GĐ1")
 - **Nhánh:** `claude/gd1-tui-do` (đợt 1: logic thuần), các nhánh sau cho phần server và giao diện
-- **Bản thiết kế đã duyệt:** bản vẽ "túi đồ và trang bị" và "lục đồ" của GĐ1.6 (đang vẽ; phần giao diện chỉ dựng sau khi Tuán duyệt)
+- **Bản thiết kế đã duyệt:** bản vẽ GĐ1.6 1a, 1b, 1c (túi đồ và trang bị) và 2a, 2b (lục đồ), Tuán duyệt 19/12 với bộ màu 7 bậc trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (`docs/design/GD1/`, PR 54)
 - **Trạng thái:** Đã duyệt (Tuán xác nhận bản yêu cầu GĐ1 ngày 19/12, một lần cho cả giai đoạn)
 
 ## Mục tiêu
@@ -20,17 +20,36 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 
 **Phần server (cùng nhánh, làm sớm vì luồng giáp, đạn cần rương đồ rơi):** Remote `MoveItem`, `SplitStack`, `QuickMove` ở server (kiểm kiểu, tần suất, đang mở đúng vật còn trong tầm, còn sống, đi qua `TransactionService.run`); rương đồ rơi thay cho đồ vứt từng món trên đất (khối xám tạm, tên "Rương đồ rơi", mở ngay không chờ, lấy hết thì biến mất); hai móc cho luồng khác: `ContainerService.newDrop(player)` (đồ thừa rơi ra rương đồ rơi trong một giao dịch khác, ví dụ đạn cũ khi thay đạn mà balo đầy, Tuán chọn trên thẻ của luồng giáp, đạn) và `ContainerService.addOnOpen(target, stacks, reason)` (đồ có sẵn trên xác, ví dụ giáp đã mòn của lính).
 
-**Đợt 2 (sau khi bản vẽ được duyệt):** màn túi đồ, lục đồ và ô chọn thứ lục dựng theo bản vẽ; mở balo ở gần rương đồ rơi thì thấy rương.
+**Đợt 2 (nhánh `claude/gd1-tui-do-ui`, dựng theo bản vẽ đã duyệt):**
+- Màn túi đồ một bố cục cho mọi chỗ (bản vẽ 1a, 2a): bảng trái là người mình (ô trang bị đội đầu, giáp thân, balo, cận chiến 79×62, hai ô súng 164×62; lưới balo 5 cột ô 62; dòng trọng lượng; ô an toàn 2 ô), bảng giữa là thông tin món đang chọn, bảng phải là vật đang lục hoặc chỗ vứt khi không mở gì. Hàng dùng nhanh 4 ô 54 ở đáy, dòng phím ở góc dưới trái.
+- Ô đồ: vạch đáy và ô số cấp theo màu bậc (bậc 7 cầu vồng bằng UIGradient), số lượng hoặc độ bền ở góc dưới phải, mác khóa vàng. Khi kéo: ô nhận được có viền xanh, ô không nhận được mờ đi và có dấu cấm (bản vẽ 1c).
+- Bảng thông tin (1b): tên, loại, các dòng cấp hoặc bậc, độ bền (có thanh), độ bền tối đa, đạn trong băng, số lượng, thời gian dùng, nặng, giá; nút theo chỗ món đang nằm (Lấy, Mặc, Trang bị, Cởi ra, Dùng, Tách, Vứt), nút bị khóa ghi lý do; hàng gán phím 4 đến 7 cho món dùng được.
+- Kéo thả bằng chuột (kéo quá 6 px) và chạm (giữ 0,3 giây); nhấp đúp hoặc chạm hai lần là chuyển nhanh (không bao giờ vứt); Ctrl kéo hoặc nút Tách mở bảng tách (thanh trượt, nút trừ cộng giữ để lặp, ô gõ số, Enter xác nhận, Esc hủy). Tách vào ô chỉ định: `SplitStack` thêm hai tham số tùy chọn `to`, `toKey`.
+- Lục đồ (2a, 2b): xác lính hiện hàng ô trang bị rồi balo; hàng thẻ các thứ lục được ở gần khi có từ hai thứ trở lên; Lấy hết; dải "balo hết ô"; rương đồ rơi ghi "Biến mất khi đã lấy hết"; mở balo ở gần rương đồ rơi thì rương hiện ngay ở bảng phải.
+- Danh sách chọn vật lục cạnh tâm ngắm (đề xuất duyệt cùng bản vẽ): hiện khi có từ hai thứ trong tầm, dòng chọn sáng và có phím F, lăn chuột đổi dòng (lúc đó lăn chuột không phóng camera), chạm hay bấm một dòng thì mở thứ đó.
+- Remote mới `UseItem { item }` để nút Dùng trong túi đồ dùng được món không nằm ở ô dùng nhanh (cùng đường dùng đồ với ô dùng nhanh).
+- Ô dùng nhanh trên màn chơi (phím 4 đến 7) theo bản vẽ 3a: ô đồ của bộ khung cỡ 54, số phím góc trên trái, ảnh món, số còn trong balo (hết thì 0 và mờ); chạm để dùng trên máy cảm ứng. Ô đồ hiện ảnh món khi luồng model đã tải icon lên Roblox, chưa có thì hiện tên ngắn.
+- Sửa sau buổi chơi thử 20/12 (P3): trọng lượng và ô an toàn cố định ở đáy bảng trái, chỉ trang bị và lưới balo cuộn; HUD trận ẩn khi đang mở balo hay màn khác (bản vẽ 1a không có HUD phía sau); ô đồ báo độ bền dưới 25% (số cam) và hết độ bền (số đỏ, vết nứt) theo bản vẽ 1b khung 1; thanh chờ mở thùng và dùng đồ theo bản vẽ 2b khung 3 (khung kem, thanh xanh).
+- Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
+
+**Ngăn dùng nhanh chứa đồ thật và túi đeo ngực (nhánh `claude/gd1-o-dung-nhanh`, hợp đồng v5):** Tuán chọn 20/12 trên thẻ "Ô dùng nhanh giữ đồ theo cách nào?": ô chứa riêng, thêm chỗ ngoài balo. Đúng D-084 đến D-087 của Bản thiết kế hợp nhất (kế hoạch mục GĐ1.1 đã có túi đeo ngực).
+- Mỗi ô dùng nhanh là một ngăn chứa đồ thật như ô balo: kéo món vào thì món rời balo, nằm hẳn ở ngăn; ngăn nhận mọi món, một món một ô, xếp chồng như balo (D-085); tính vào trọng lượng; chết thì mất như ô balo (D-087 T5). Phím dùng món trong ngăn của phím đó, dùng hết thì ngăn trống; phím vào món không dùng được thì không làm gì (T8). Thay đạn lấy cả đạn trong ngăn (thiết kế mục 3), balo trước rồi ngăn (thứ tự TẠM).
+- Không đeo túi đeo ngực: 4 ô cố định (TẠM, D-086, giữ đúng bản vẽ 4 ô phím 4 đến 7). Túi đeo ngực là món trang bị có ô riêng, có bậc, không độ bền, không cộng sức mang, không hiện trên nhân vật, ô an toàn không nhận; thêm 1 đến 3 ngăn (TẠM), tối đa 7 ngăn (phím 4 đến 0). Tháo hay đổi sang túi ít ngăn hơn: đồ ở ngăn thừa tự sang ô balo trống, không đủ ô trống thì không cho (T7).
+- Chuyển nhanh thêm: món dùng được trong balo vào ngăn trống trước ô an toàn; món ở ngăn về balo.
+- Bộ đồ mẫu đặt sẵn một chồng mỗi loại món dùng được vào ngăn trống. Nhặt đồ không tự vào ngăn (TẠM).
+- Hồ sơ lên bản 3: phím tắt cũ bị xóa (đồ vẫn trong balo, không mất món).
+- Màn balo: hàng ngăn dùng nhanh là ô đồ thật, kéo vào, kéo ra, tách, vứt như ô balo; hàng nút "Cho vào ô" 4, 5, 6... ở bảng thông tin chuyển món vào ngăn. Thanh dùng nhanh trên màn chơi hiện đúng chồng trong ngăn với số của chồng đó.
+- Ô túi đeo ngực trong hàng ô trang bị chưa dựng: cần bản vẽ màn balo có ô này (đã nhờ luồng vẽ UI). Tới lúc đó ba túi mẫu chỉ có trong dữ liệu, chưa vào bảng loot và bộ đồ mẫu.
 
 ## Không làm trong task này
-- Giao diện mới (chờ bản vẽ GĐ1.6).
+- Xem trước đồ sửa giáp trong bảng thông tin (bản vẽ 1b khung 5): làm sau khi PR 51 của luồng giáp vào main, vì cần `Util/Armor`.
 - Rương kho, phòng riêng ở căn cứ (GĐ2). Ô an toàn VIP (GĐ2 trở đi).
 - Đổi luật đồ mác khóa khi bỏ vào vật chứa (xem câu hỏi 2).
 
 ## File sẽ sửa
 Đợt 1: `src/Shared/Util/InventoryMove.luau`, `src/Shared/Util/DropChest.luau`, `src/Shared/Util/LootPick.luau` (mới), `src/Shared/Config/Inventory.luau`, `tests/InventoryMove.spec.luau`, `tests/DropChest.spec.luau`, `tests/LootPick.spec.luau` (mới).
 Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controllers/InteractController.luau` (bỏ đồ nằm trên đất), `src/Shared/Localization/Strings.luau`.
-Đợt 2: `src/Client/Controllers/` (túi đồ, lục đồ), `src/Client/UI/`, `src/Shared/Localization/Strings.luau`.
+Đợt 2: `src/Client/Controllers/LootController.luau`, `InteractController.luau`, `CameraController.luau` (chặn lăn chuột khi đang chọn vật lục); `src/Client/UI/BagScreen.luau`, `BagInfo.luau`, `BagDrag.luau`, `SplitDialog.luau`, `LootPicker.luau` (mới), `Kit/Cell.luau` (màu bậc, ô số cấp, mác khóa, trạng thái nhận hay cấm khi kéo); bỏ `LootScreen.luau`; `src/Shared/Util/BagView.luau` (mới), `InventoryMove.luau` (tách vào ô chỉ định); `src/Shared/Contracts/Remotes.luau` (thêm tham số tùy chọn và Remote mới, không tăng version); `src/Server/Services/ContainerService.luau`, `ItemUseService.luau`; `src/Shared/Localization/Strings.luau`; `tests/BagView.spec.luau` (mới), `tests/InventoryMove.spec.luau`.
 
 ## Cách xem (Tuán tự làm)
 Đợt 1 là logic thuần: bằng chứng là test Lune trong CI. Đợt 2 (trong Studio, place trận):
@@ -40,7 +59,14 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 4. Vứt ba món ở cùng chỗ: thấy một rương đồ rơi; lấy hết thì rương biến mất.
 
 ## Bằng chứng đính trong PR
-Đợt 1: output `lune run tests/run`. Đợt 2: ảnh Studio từng bước của mục Cách xem.
+Đợt 1: output `lune run tests/run`. Đợt 2: ảnh Studio từng bước của mục Cách xem, chụp cùng khung với bản vẽ 1a, 1b, 2a, 2b để so.
+
+## Chỗ khác bản vẽ (đợt 2)
+- Thẻ ở hàng thẻ lục đồ là chữ (tên vật chứa), chưa có icon từng loại vật chứa.
+- Viền đứt nét của chỗ vứt là viền liền (Roblox không có viền đứt nét sẵn).
+- Ô trang bị trống chưa có hình mờ của món hợp ô (bản vẽ 1b khung 1): cần icon, làm khi luồng model đã tải icon lên Roblox.
+- Ô dùng nhanh hiện số của chồng trong ngăn (Tuán chọn 20/12 ngăn chứa đồ thật; dùng hết thì ngăn trống).
+- Chưa có mũi tên chỉ vật đang chọn trên cảnh 3D; vật đang chọn được tô viền trắng đậm hơn các vật khác.
 
 ## Giả thuyết cần thử
 - Chuyển nhanh theo luật trên có đúng chỗ người chơi chờ không, hay phải kéo tay nhiều.
@@ -48,7 +74,8 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 
 ## Tiêu chí đạt
 - [ ] Đủ ô trang bị, ô an toàn 2 ô giữ đúng luật, tách chồng, chuyển nhanh, chọn vật lục, rương đồ rơi
-- [ ] Phép thử 2.000 thao tác ngẫu nhiên không mất, không nhân đôi đồ
+- [ ] Phép thử 2.000 thao tác ngẫu nhiên không mất, không nhân đôi đồ (gồm cả ngăn dùng nhanh và túi đeo ngực)
+- [ ] Kéo băng vào ngăn 4: băng rời balo; bấm 4 dùng băng, ngăn trống; chết thì mất đồ trong ngăn
 - [ ] (Đợt 2) Output Studio không có dòng đỏ
 - [ ] (Đợt 2) Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
 - [ ] CI xanh

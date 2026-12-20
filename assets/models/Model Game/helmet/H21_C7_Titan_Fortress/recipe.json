@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H21",
+    "code": "H72",
+    "tier": 7,
+    "title": "Titan Fortress",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "484d5e",
+      "52596a",
+      "2f3442",
+      "626a7b",
+      "dc4246"
+    ],
+    "colors": {
+      "plate": "414657",
+      "bevel": "5e6677",
+      "trim": "252a37",
+      "strap": "343849",
+      "accent": "dc4246",
+      "cup": "343948",
+      "mount": "525869",
+      "metal": "4f5565",
+      "rim": "171c28",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "3f4451",
+      "foam": "202532",
+      "lining": "2e3241",
+      "recess": "0e1119",
+      "wire": "20242d",
+      "pad": "262b39",
+      "stitch": "ff9162",
+      "hinge": "252a37",
+      "clamp": "3f4451",
+      "bright": "aab9bc",
+      "felt": "202532",
+      "core": "a1373d",
+      "patch": "2e3241"
+    },
+    "seed": 2721,
+    "camera": [
+      34,
+      11,
+      2.3
+    ]
+  },
+  "triangles": {
+    "Helmet": 8918
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "da9010ae1368f75e6a3788c2ac68e49421a7064e9ebf30cac3c158b5b5dbc03b",
+    "helmet.blend": "067919a1f704804c991c0368ae78a9e07147c0765fcad124462469494bfacf5f",
+    "helmet.fbx": "ab24c8a1178bd755a49144517700fc05ec2714fea628d92f9688abe057af57dd",
+    "palette.png": "f0a58ee5699a66cba76660b651153509eba8baf914a8bee1e53449abce2b9d1d",
+    "preview.png": "357402b5a1fac575a6c03a9dd765a49228bc89eb97d2ff316ddef1f5af6b5962",
+    "side.png": "e5b42b7b03073a101772b61d9979f9e61830cfe783ee8cb40953272a1d647c52"
+  }
+}

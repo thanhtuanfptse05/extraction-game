@@ -247,6 +247,41 @@ return function(t)
 	)
 
 	t.test(
+		"tách thẳng vào ô chỉ định (Ctrl + kéo): ô trống, gộp cùng loại, từ chối chỗ sai",
+		function()
+			local inv = Inventory.new()
+			inv.cells[1] = make("ammo_rifle_sample", 90)
+			inv.cells[3] = make("ammo_rifle_sample", 50)
+			inv.cells[4] = make("med_bandage", 1)
+			local crate = { make("item_bone", 1) }
+			local ctx = ctxOf(inv, crate)
+			local before = snapshot(inv, crate)
+			t.ok(InventoryMove.split(ctx, "cell", 1, 20, "cell", 5), "ô trống")
+			t.eq(inv.cells[5].count, 20)
+			t.eq(inv.cells[1].count, 70)
+			t.ok(inv.cells[5].uid ~= inv.cells[1].uid)
+			t.ok(InventoryMove.split(ctx, "cell", 1, 10, "cell", 3), "gộp vào chồng cùng loại")
+			t.eq(inv.cells[3].count, 60)
+			local limit = defs.ammo_rifle_sample.stack
+			t.ok(not InventoryMove.split(ctx, "cell", 1, limit, "cell", 3), "vượt giới hạn chồng")
+			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "cell", 4), "ô có món khác")
+			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "cell", 1), "chính ô đó")
+			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "equip", "gun1"), "ô trang bị")
+			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "cell", BASE + 1), "ngoài số ô balo")
+			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "container", 1), "vật chứa: ô có món khác")
+			t.ok(InventoryMove.split(ctx, "cell", 1, 5, "container", 2), "vật chứa: ô ngay sau món cuối")
+			t.eq(crate[2].count, 5)
+			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "container", 9), "vật chứa: ô xa hơn món cuối")
+			t.ok(InventoryMove.split(ctx, "container", 2, 2, "safe", 1), "từ vật chứa vào ô an toàn")
+			t.eq(inv.safe[1].count, 2)
+			t.ok(InventoryMove.split(ctxOf(inv), "cell", 1, 5, "safe", 2))
+			t.ok(not InventoryMove.split(ctxOf(inv), "cell", 4, 1, "cell", 6), "chồng 1 không tách được")
+			sameTotals(t, before, snapshot(inv, crate), "tách vào ô chỉ định")
+			uniqueUids(t, inv, crate)
+		end
+	)
+
+	t.test(
 		"chuyển nhanh từ vật chứa: súng vào ô súng trống, đạn gộp vào chồng sẵn có",
 		function()
 			local inv = Inventory.new()
@@ -317,6 +352,9 @@ return function(t)
 			"med_gauze",
 			"item_parts",
 			"gear_flashlight",
+			"gear_rig_light",
+			"gear_rig_heavy",
+			"item_energy_drink",
 		}
 		local crate = {}
 		for index, id in pool do
@@ -324,7 +362,7 @@ return function(t)
 			inv.cells[index] = make(id, if defs[id].stack > 1 then 90 else 1)
 		end
 		local before = snapshot(inv, crate)
-		local places = { "cell", "safe", "equip", "container" }
+		local places = { "cell", "safe", "equip", "quick", "container" }
 		local slots = Inventory.EQUIP_SLOTS
 		local seed = 7
 		local function rand(n: number): number
@@ -338,6 +376,8 @@ return function(t)
 				return rand(#crate + 1)
 			elseif place == "safe" then
 				return rand(SAFE + 1)
+			elseif place == "quick" then
+				return rand(8)
 			end
 			return rand(22)
 		end
@@ -366,7 +406,12 @@ return function(t)
 				local to = places[rand(#places)]
 				changed = InventoryMove.move(ctx, from, fromKey, to, if rand(3) == 1 then nil else key(to))
 			elseif action == 2 then
-				changed = InventoryMove.split(ctx, from, fromKey, rand(40))
+				if rand(2) == 1 then
+					local to = places[rand(#places)]
+					changed = InventoryMove.split(ctx, from, fromKey, rand(40), to, key(to))
+				else
+					changed = InventoryMove.split(ctx, from, fromKey, rand(40))
+				end
 			else
 				changed = InventoryMove.quickMove(ctx, from, fromKey)
 			end

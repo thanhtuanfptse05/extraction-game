@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H11",
+    "code": "R22",
+    "tier": 2,
+    "title": "Patrol",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "83985b",
+      "8da363",
+      "4e5c40",
+      "9db36f",
+      "f2bb57"
+    ],
+    "colors": {
+      "plate": "7c9156",
+      "bevel": "99af6c",
+      "trim": "384435",
+      "strap": "596240",
+      "accent": "f2bb57",
+      "cup": "5b6c46",
+      "mount": "8da263",
+      "metal": "73845e",
+      "rim": "25332b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "5c6a4b",
+      "foam": "313e31",
+      "lining": "4b553b",
+      "recess": "17201b",
+      "wire": "28302c",
+      "pad": "404b36",
+      "stitch": "d3dca7",
+      "hinge": "384435",
+      "clamp": "5c6a4b",
+      "bright": "aab9bc",
+      "felt": "313e31",
+      "core": "161f1a",
+      "patch": "4b553b"
+    },
+    "seed": 2711,
+    "camera": [
+      32,
+      6,
+      2.17
+    ]
+  },
+  "triangles": {
+    "Helmet": 5132
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "0195f6dab188ff35359ea91cac77c24550bcf06210966081f0dabe5111dbceca",
+    "helmet.blend": "3be6e1af13b3aad81f0330d572890b396e3bf9618b4a36ef4a0af8341d183aaf",
+    "helmet.fbx": "f38fb12dce44a5c722ba5cc30f28ee79d89d263169c178abe6566249dc890769",
+    "palette.png": "3f4f97e541085568a6a41fd332b03e94811df7d76a3327e4022513c5cbc04f6f",
+    "preview.png": "0ebd600338abb332ab4db342823c95b2e5847cecc4f77ff1cee178ef58eb245e",
+    "side.png": "34b19d89b0487acd71d9234e0173a5772094e0110c852a4424d07aaef61c68b9"
+  }
+}

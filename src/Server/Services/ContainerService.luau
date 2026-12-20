@@ -397,7 +397,7 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 	return target, contentsOf(target, player)
 end
 
-local PLACES = { cell = true, safe = true, equip = true, container = true }
+local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true }
 
 local function validPlace(place: any): boolean
 	return type(place) == "string" and PLACES[place] == true
@@ -409,6 +409,8 @@ local function validKey(place: string, key: any): boolean
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
 	elseif place == "safe" then
 		return Net.isInt(key, 1, Config.safeCells)
+	elseif place == "quick" then
+		return Net.isInt(key, 1, Config.quickMax)
 	end
 	return Net.isInt(key, 1, 999)
 end
@@ -447,12 +449,14 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 	end
 end
 
--- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị hoặc ô an toàn.
+-- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị, ô an toàn hoặc ngăn dùng nhanh.
 local function validFrom(from: any, key: any): boolean
 	if from == "cell" then
 		return Net.isInt(key, 1, 64)
 	elseif from == "safe" then
 		return Net.isInt(key, 1, Config.safeCells)
+	elseif from == "quick" then
+		return Net.isInt(key, 1, Config.quickMax)
 	elseif from == "equip" then
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
 	end
@@ -559,12 +563,15 @@ function ContainerService:Start()
 		end)
 	end)
 
-	Net.on("SplitStack", function(player: Player, from: any, key: any, count: any)
+	Net.on("SplitStack", function(player: Player, from: any, key: any, count: any, to: any, toKey: any)
 		if from == "equip" or not validPlace(from) or not validKey(from, key) or not Net.isInt(count, 1, 9999) then
 			return
 		end
-		runMove(player, "split", from == "container", function(ctx)
-			return InventoryMove.split(ctx, from, key, count)
+		if to ~= nil and (to == "equip" or not validPlace(to) or not validKey(to, toKey)) then
+			return
+		end
+		runMove(player, "split", from == "container" or to == "container", function(ctx)
+			return InventoryMove.split(ctx, from, key, count, to, toKey)
 		end)
 	end)
 
