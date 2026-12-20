@@ -310,7 +310,14 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 			reason = FIT_REASON[def.kind] or "bag.reason.full"
 		end
 		table.insert(actions, { name = "unequip", enabled = canUnequip, reasonKey = reason })
-		table.insert(actions, { name = "drop", enabled = true })
+		-- Vứt balo hay túi đeo ngực đang đeo: như Cởi ra, đồ trong ô hay ngăn thừa không rơi theo; không có chỗ
+		-- thì khóa (Inventory.removeAt, D-087 T7).
+		local canDrop = Inventory.removeAt(Inventory.clone(ctx.inv), ctx.defs, ctx.baseCells, "equip", key) ~= nil
+		table.insert(actions, {
+			name = "drop",
+			enabled = canDrop,
+			reasonKey = if canDrop then nil else FIT_REASON[def.kind] or "bag.reason.full",
+		})
 		return actions
 	end
 	if wearable then

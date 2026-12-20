@@ -329,6 +329,10 @@ return function(t)
 			local worn = names(BagView.actions(ctxOf(inv), "equip", "rig"))
 			t.eq(worn.unequip.enabled, false)
 			t.eq(worn.unequip.reasonKey, "bag.reason.rig_fit")
+			t.eq(worn.drop.enabled, false, "vứt túi cũng khóa khi đồ ở ngăn thừa không có chỗ")
+			inv.cells[1] = nil
+			local roomy = names(BagView.actions(ctxOf(inv), "equip", "rig"))
+			t.eq(roomy.drop.enabled, true)
 		end
 	)
 end
