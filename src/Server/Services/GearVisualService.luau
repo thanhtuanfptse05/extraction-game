@@ -114,12 +114,33 @@ local function wear(character: Model, folder: Folder, piece: GearVisual.Piece): 
 	return model
 end
 
--- Độ dày balo (stud) để đẩy súng sau lưng ra ngoài balo.
-local function backpackDepth(model: Model?): number
-	if model == nil then
+-- Balo nhô ra sau lưng bao nhiêu (stud) để đẩy súng sau lưng ra ngoài balo. Đo khung bao balo đã gắn trong
+-- UpperTorso: model balo bọc quanh thân, nên bề dày cả khung bao (GetExtentsSize) lớn hơn phần nhô ra nhiều.
+local function backpackDepth(character: Model, model: Model?): number
+	local torso = upperTorso(character)
+	if model == nil or torso == nil then
 		return 0
 	end
-	return model:GetExtentsSize().Z
+	local box, size = model:GetBoundingBox()
+	local bare = torso:FindFirstChild("BodyBackAttachment")
+	local point = model:FindFirstChild("BodyBackAttachment", true)
+	local piece = point and point.Parent
+	local relative: CFrame
+	if bare and bare:IsA("Attachment") and point and point:IsA("Attachment") and piece and piece:IsA("BasePart") then
+		-- Theo mối hàn (Spawner.attach): mảnh balo nằm ở anchor * point⁻¹ trong UpperTorso. Không đọc vị trí thế giới
+		-- để khỏi phụ thuộc lúc mối hàn đã kéo balo về chỗ hay chưa.
+		relative = bare.CFrame * point.CFrame:Inverse() * piece.CFrame:ToObjectSpace(box)
+	else
+		relative = torso.CFrame:ToObjectSpace(box)
+	end
+	-- Nửa bề dày theo trục z của UpperTorso, kể cả khi khung bao xoay lệch.
+	local halfZ = (
+		math.abs(relative.RightVector.Z) * size.X
+		+ math.abs(relative.UpVector.Z) * size.Y
+		+ math.abs(relative.LookVector.Z) * size.Z
+	) / 2
+	local bareBack = if bare and bare:IsA("Attachment") then bare.Position.Z else torso.Size.Z / 2
+	return GearVisual.packDepth(relative.Position.Z, halfZ, bareBack)
 end
 
 local function build(character: Model, pieces: { GearVisual.Piece })
@@ -141,7 +162,7 @@ local function build(character: Model, pieces: { GearVisual.Piece })
 			backpack = wear(character, folder, piece)
 		end
 	end
-	placeBackPoints(character, backpackDepth(backpack))
+	placeBackPoints(character, backpackDepth(character, backpack))
 	for _, piece in pieces do
 		if piece.anchor ~= "back" then
 			wear(character, folder, piece)
