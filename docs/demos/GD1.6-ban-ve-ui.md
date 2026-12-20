@@ -70,7 +70,7 @@ Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/desig
 1. Bộ màu 7 cấp: Tuán chọn trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (19/12).
 2. Các đề xuất ở mục "Sẽ làm" (phím T, B, L, hàng thẻ trong màn lục đồ...): duyệt cùng bản vẽ (19/12).
 
-## Bổ sung 20/12: túi đeo ngực, ngăn dùng nhanh và khung túi đồ ba cột (chờ duyệt)
+## Bổ sung 20/12: túi đeo ngực, ngăn dùng nhanh và khung túi đồ ba cột (Đã duyệt 20/12)
 
 Tuán chọn ngày 20/12 (D-084 đến D-087): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo; không đeo túi có 4 ngăn cố định (phím 4 đến 7, tạm); túi đeo ngực có ô riêng, có bậc, không độ bền, không hiện trên nhân vật, thêm 1 đến 3 ngăn (tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Luồng Triển khai GĐ1 đã làm phần code (PR 71) và cần bản vẽ trước khi dựng.
 
@@ -90,7 +90,7 @@ Cùng ngày Tuán sửa ba lần trên bản vẽ:
    - **Đang lục vật chứa:** nhấp đúp vẫn chuyển qua lại giữa mình và vật chứa (GĐ1.1), không tự vào ngăn.
 
 - **Bản đã vẽ lại:** 1a, 1b, 1c, 2a, 2b, 6 theo khung ba cột; 3a, 3c theo thanh dùng nhanh một màu. Bản 6: khu túi ngực ở cột 2 (không túi, túi 1 ngăn, túi 3 ngăn), thẻ món của túi (Cởi ra và Vứt mở, hoặc cùng bị khóa với lý do `bag.reason.rig_fit`, D-087 T7), cách cho món vào ngăn (kéo từ balo, nhấp đúp, báo hết ngăn), thanh HUD 4 và 7 ngăn, tiếng Anh, kiểm chữ dài tiếng Đức.
-- **Đề xuất trong phần này** (Tuán duyệt cùng bản vẽ):
+- **Đề xuất trong phần này** (Tuán duyệt cùng bản vẽ ngày 20/12):
   - **Thẻ món** thay cho bảng giữa cũ, vì ba cột chiếm hết chỗ. Bấm một món thì thẻ mở cạnh ô, mũi nhọn chỉ vào ô. Món ở cột 1, 2 mở sang phải, món ở cột 3 mở sang trái. Bấm chỗ khác hoặc Esc thì thẻ đóng.
   - **Bỏ hàng ngăn dùng nhanh ở đáy màn túi đồ**, vì các ngăn đã ở cột 2.
   - **Chip +N** ở góc ô túi là số ngăn túi thêm.
