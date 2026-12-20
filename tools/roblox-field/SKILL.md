@@ -1,6 +1,6 @@
 ---
 name: roblox-field
-description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, túi ngực chiến thuật T01–T06 (chest rig), bộ sửa, balo và bản đeo. Dựng và kiểm bộ đạn (ammo) đi cùng súng Field. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender. Dựng và kiểm hòm, vật chứa đồ và túi loot L01–L15 (loot containers).
+description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo bộ hai vạch, gồm mũ, giáp Master, túi ngực chiến thuật T01–T06 (chest rig), bộ sửa, balo và bản đeo. Dựng và kiểm bộ đạn (ammo) đi cùng súng Field. Dùng khi làm việc với thư viện Model Game hoặc dựng balo trong Blender. Dựng và kiểm hòm, vật chứa đồ và túi loot L01–L15 (loot containers), đồ giá trị V01–V15 (valuables) và vật liệu chế tạo M01–M18 (crafting materials).
 ---
 
 # Roblox Field
@@ -8,6 +8,10 @@ description: Lấy, phối và kiểm trang bị Roblox R15 Field C1–C7 theo b
 ## Hòm và vật chứa đồ L01–L15
 
 Đọc [bảng nhận diện và cách dựng 15 mẫu](modules/containers/GUIDE.md). Dùng Python thường chạy `python -X utf8 scripts/generate.py containers --list`. Chọn `containers --model L01 --out work/crate` hoặc thay L01 bằng `all`. Thêm `--style print` cho nhãn L05 theo ảnh, giữ mặc định ký hiệu trong repo. Giữ cùng cờ và thêm `--verify-only` để kiểm BLEND và nhập lại FBX độc lập. Lưu trong `Model Game/Loot Containers`. Phân biệt thùng L05 với bộ đạn trong túi đồ của lệnh `ammo`.
+
+## Vật liệu chế tạo và đồ giá trị
+
+Đọc [bảng nhận diện, góc nhìn và cách kiểm 33 vật phẩm](references/loot.md). Chạy `python -X utf8 scripts/generate.py loot --list`. Dùng `loot --model V13,M10 --out work/loot` để dựng riêng bình cổ và bánh răng hoặc chọn `valuables`, `crafting`, `all`. Giữ nguyên thư mục gốc khi kiểm bằng `--verify-only`. Thêm `--style print` cho bản có chữ theo ảnh ở thư viện trên máy.
 
 ## Đạn đi cùng súng
 

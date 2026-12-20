@@ -1,0 +1,16 @@
+{
+  "id": "M13_Rubber",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 6456,
+  "studs": [
+    0.75884,
+    0.86,
+    0.49559
+  ],
+  "camera": [
+    40,
+    31
+  ],
+  "blender": "5.3.1"
+}

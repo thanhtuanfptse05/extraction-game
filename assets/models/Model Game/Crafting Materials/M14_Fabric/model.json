@@ -1,0 +1,16 @@
+{
+  "id": "M14_Fabric",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 7444,
+  "studs": [
+    0.78761,
+    0.87,
+    0.55235
+  ],
+  "camera": [
+    37,
+    30
+  ],
+  "blender": "5.3.1"
+}

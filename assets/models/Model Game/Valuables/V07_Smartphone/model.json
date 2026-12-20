@@ -1,0 +1,16 @@
+{
+  "id": "V07_Smartphone",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 2516,
+  "studs": [
+    0.27856,
+    0.56,
+    0.06888
+  ],
+  "camera": [
+    36,
+    33
+  ],
+  "blender": "5.3.1"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "V08_Tablet",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 1196,
+  "studs": [
+    0.67922,
+    0.91,
+    0.06952
+  ],
+  "camera": [
+    40,
+    34
+  ],
+  "blender": "5.3.1"
+}

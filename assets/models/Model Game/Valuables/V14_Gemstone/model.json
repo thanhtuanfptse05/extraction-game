@@ -1,0 +1,16 @@
+{
+  "id": "V14_Gemstone",
+  "style": "symbols",
+  "meshes": 1,
+  "triangles": 78,
+  "studs": [
+    0.25,
+    0.23776,
+    0.20813
+  ],
+  "camera": [
+    27,
+    22
+  ],
+  "blender": "5.3.1"
+}

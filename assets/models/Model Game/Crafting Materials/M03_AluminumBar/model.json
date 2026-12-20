@@ -1,0 +1,16 @@
+{
+  "id": "M03_AluminumBar",
+  "style": "symbols",
+  "meshes": 4,
+  "triangles": 244,
+  "studs": [
+    0.51324,
+    0.94,
+    0.50179
+  ],
+  "camera": [
+    45,
+    29
+  ],
+  "blender": "5.3.1"
+}

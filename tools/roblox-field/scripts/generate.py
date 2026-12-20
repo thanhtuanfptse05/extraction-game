@@ -3,7 +3,7 @@ from pathlib import Path
 import runpy
 import sys
 
-CATEGORIES = ("sets", "chest-rig", "backpack", "armor", "helmet", "weapon", "ammo", "containers")
+CATEGORIES = ("sets", "chest-rig", "backpack", "armor", "helmet", "weapon", "ammo", "containers", "loot")
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -22,6 +22,10 @@ def main():
         sys.path.insert(0, str(ROOT / "modules" / "containers"))
         from run import run
         run(rest)
+        return
+    if role == "loot":
+        import loot
+        loot.run(rest)
         return
     if role == "ammo":
         import ammo

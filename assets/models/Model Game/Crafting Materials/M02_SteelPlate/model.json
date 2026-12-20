@@ -1,0 +1,16 @@
+{
+  "id": "M02_SteelPlate",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 4220,
+  "studs": [
+    0.68013,
+    0.98,
+    0.28628
+  ],
+  "camera": [
+    40,
+    36
+  ],
+  "blender": "5.3.1"
+}

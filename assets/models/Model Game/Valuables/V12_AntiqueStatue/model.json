@@ -1,0 +1,16 @@
+{
+  "id": "V12_AntiqueStatue",
+  "style": "symbols",
+  "meshes": 4,
+  "triangles": 11876,
+  "studs": [
+    0.54166,
+    0.36599,
+    1.08
+  ],
+  "camera": [
+    29,
+    19
+  ],
+  "blender": "5.3.1"
+}

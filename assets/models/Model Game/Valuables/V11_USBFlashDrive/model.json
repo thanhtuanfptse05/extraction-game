@@ -1,0 +1,16 @@
+{
+  "id": "V11_USBFlashDrive",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 1016,
+  "studs": [
+    0.08996,
+    0.27,
+    0.04547
+  ],
+  "camera": [
+    40,
+    34
+  ],
+  "blender": "5.3.1"
+}

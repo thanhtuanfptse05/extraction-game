@@ -1,0 +1,16 @@
+{
+  "id": "V05_GoldBar",
+  "style": "symbols",
+  "meshes": 1,
+  "triangles": 124,
+  "studs": [
+    0.26914,
+    0.58,
+    0.12719
+  ],
+  "camera": [
+    37,
+    35
+  ],
+  "blender": "5.3.1"
+}

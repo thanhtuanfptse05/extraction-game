@@ -1,0 +1,16 @@
+{
+  "id": "V02_GoldWatch",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 4488,
+  "studs": [
+    0.23911,
+    0.39,
+    0.38526
+  ],
+  "camera": [
+    31,
+    25
+  ],
+  "blender": "5.3.1"
+}
