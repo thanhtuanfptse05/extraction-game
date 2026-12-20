@@ -38,7 +38,7 @@ Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `q
 |---|---|
 | Game chính (`game.GameId` bằng `Config/Data.mainGameId`) | `ExtractionGame_Main_v1` |
 | Mọi nơi khác: game Dev, Studio, place lạ | `ExtractionGame_Dev_v1` |
-| Studio có `workspace.StudioTestNoSave = true` | kho giả trong bộ nhớ, tắt Play là mất |
+| Studio có `workspace.StudioTestNoSave = true` | kho giả trong bộ nhớ, tắt Play là mất. Ngoài Studio thuộc tính này bị bỏ qua và Output báo lỗi (issue 74) |
 | Studio chưa bật API Services | ProfileStore tự dùng kho giả |
 
 `mainGameId = 0` nghĩa là chưa có game chính: mọi nơi đều dùng kho Dev. Chỉ ghi GameId của game chính vào Config khi Tuán đã tạo game chính.

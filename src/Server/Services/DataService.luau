@@ -5,7 +5,8 @@
 --   * Tải lỗi, quá hạn, hồ sơ hỏng hay mới hơn server: đuổi người chơi, KHÔNG cho chơi với hồ sơ
 --     trống. Chơi với hồ sơ trống rồi lưu đè là cách mất đồ phổ biến nhất.
 --   * Bản Dev và bản chính dùng kho khác tên (Config/Data, Util/Profile.storeName).
---   * Studio có workspace.StudioTestNoSave = true: dùng kho giả trong bộ nhớ, tắt Play là mất.
+--   * Studio có workspace.StudioTestNoSave = true: dùng kho giả trong bộ nhớ, tắt Play là mất. Ngoài Studio
+--     thuộc tính này bị bỏ qua (place có thể lưu sẵn nó; Profile.useMockStore, issue 74).
 --     Studio chưa bật API Services: ProfileStore tự dùng kho giả.
 --   * ProfileStore tự lưu định kỳ và lưu khi server tắt (BindToClose).
 --   * Hồ sơ bản 2 (GĐ0.4): đồ trên người lưu lại sau mỗi giao dịch (InventoryService), tiền, rương kho,
@@ -15,6 +16,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Data)
@@ -96,8 +98,18 @@ function DataService.waitFor(player: Player): Data?
 	return DataService.get(player)
 end
 
+local warnedMock = false
+
 local function useMock(): boolean
-	return workspace:GetAttribute("StudioTestNoSave") == true
+	local flag = workspace:GetAttribute("StudioTestNoSave")
+	local studio = RunService:IsStudio()
+	if flag == true and not studio and not warnedMock then
+		warnedMock = true
+		Log.error(
+			"Place đang lưu sẵn StudioTestNoSave = true ngoài Studio: bỏ qua, dùng kho thật. Xóa thuộc tính này khỏi Workspace."
+		)
+	end
+	return Profile.useMockStore(studio, flag)
 end
 
 local function load(player: Player)
