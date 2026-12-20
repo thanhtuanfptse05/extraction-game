@@ -1,7 +1,7 @@
 --!strict
 -- CHỈ CÓ TRÊN NHÁNH THỬ claude/gd1-dot1-thu, KHÔNG MERGE: đồ thử cho buổi chơi thử cuối đợt GĐ1 trong Studio.
--- Chạy khi đang ở Studio với kho giả (workspace.StudioTestNoSave = true), trừ khi đặt
--- workspace.StudioTestKit = false. Mỗi người chơi nhận một lần mỗi lượt Play, sau bộ đồ mẫu:
+-- Chạy khi Play trong Studio đang dùng kho giả (mặc định từ issue 77; không chạy khi đặt
+-- workspace.StudioUseRealData = true), trừ khi đặt workspace.StudioTestKit = false. Mỗi người chơi nhận một lần mỗi lượt Play, sau bộ đồ mẫu:
 --   * giáp thân cấp 4 còn 35/70 và giáp đầu cấp 3 còn 15/30 (để thử sửa), súng săn ở ô súng 2 đầy băng;
 --   * balo mẫu đổi thành balo lớn nhất (đủ chỗ cho đồ thử);
 --   * đạn súng trường cấp 2 và cấp 5 (thử phím T), đạn súng săn, đồ sửa giáp thân cấp 4 và cấp 1
@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
@@ -50,10 +51,14 @@ local BACKPACK = { from = "gear_backpack_sample", to = "gear_backpack_xl" }
 
 local given: { [Player]: boolean } = {}
 
+-- Cùng luật với DataService (issue 77): chỉ khi Studio đang dùng kho giả, để đồ thử không bao giờ vào hồ sơ thật.
 local function enabled(): boolean
-	return RunService:IsStudio()
-		and workspace:GetAttribute("StudioTestNoSave") == true
-		and workspace:GetAttribute("StudioTestKit") ~= false
+	local mock = Profile.useMockStore(
+		RunService:IsStudio(),
+		workspace:GetAttribute("StudioUseRealData"),
+		workspace:GetAttribute("StudioTestNoSave")
+	)
+	return mock and workspace:GetAttribute("StudioTestKit") ~= false
 end
 
 local function give(player: Player, inv: Types.Inventory)
