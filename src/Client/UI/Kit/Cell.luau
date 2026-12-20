@@ -24,6 +24,8 @@ export type View = {
 	chipColors: { Color3 }?, -- màu ô số cấp (một màu, hoặc các mốc cầu vồng)
 	tagged: boolean?, -- mác khóa vàng góc trên phải (đồ khởi đầu, đồ nhiệm vụ; bản vẽ 1b khung 1)
 	dimmed: boolean?, -- mờ cả ô như ô bị khóa nhưng không có ổ khóa (ô dùng nhanh đã hết món)
+	-- Độ bền thấp (bản vẽ 1b khung 1): "low" số góc dưới màu cam, "broken" số đỏ và vết nứt đỏ cạnh trái.
+	wear: string?,
 }
 
 -- Khi đang kéo một món qua ô: nhận được (viền xanh lá) hay không (mờ, dấu cấm). Bản vẽ GĐ1.6 1b khung 2.
@@ -57,6 +59,35 @@ local CHIP = 18 -- ô số cấp (bản vẽ: 18 px, bo 5, viền 2)
 local TAG = 14 -- mác khóa vàng góc trên phải
 local ACCEPT = "#3FC23F" -- viền ô nhận được món đang kéo (màu nút chính)
 local TAG_COLOR = "#F5C518"
+local WEAR_LOW = Tokens.bar.hunger -- cam, như số "12/60" của bản vẽ
+local WEAR_BROKEN = Tokens.color.accent -- đỏ, như số "0/60" và vết nứt của bản vẽ
+
+-- Vết nứt đỏ hình tia chớp cạnh trái ô (món hết độ bền: vẫn mặc, không chặn gì).
+local function makeCrack(parent: Instance): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Crack"
+	holder.AnchorPoint = Vector2.new(0, 0.5)
+	holder.Position = UDim2.new(0, 7, 0.5, 4)
+	holder.Size = UDim2.fromOffset(8, 18)
+	holder.BackgroundTransparency = 1
+	holder.ZIndex = 4
+	holder.Visible = false
+	local segments = { { 4, 2, 25 }, { 4, 9, -35 }, { 4, 16, 25 } }
+	for index, segment in segments do
+		local bar = Instance.new("Frame")
+		bar.Name = `Segment{index}`
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.fromOffset(segment[1], segment[2])
+		bar.Size = UDim2.fromOffset(3, 8)
+		bar.Rotation = segment[3]
+		bar.BackgroundColor3 = Color3.fromHex(WEAR_BROKEN)
+		bar.BorderSizePixel = 0
+		bar.ZIndex = 4
+		bar.Parent = holder
+	end
+	holder.Parent = parent
+	return holder
+end
 
 -- Tô một khung một màu, hoặc nhiều màu trái sang phải bằng UIGradient (mốc cách đều, đứng yên).
 function Cell.paint(frame: GuiObject, colors: { Color3 })
@@ -236,6 +267,7 @@ function Cell.create(options: Options): Cell
 	strip.Parent = face
 
 	local lock = makeLock(face, iconBox)
+	local crack = makeCrack(face)
 
 	-- Ô số cấp: nền màu cấp, viền màu viền, số trắng có viền chữ.
 	local chip = Instance.new("Frame")
@@ -386,6 +418,13 @@ function Cell.create(options: Options): Cell
 		nameLabel.instance.Visible = current ~= nil and image == nil and fits
 		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil or countText ~= nil
+		local wear = if current then current.wear else nil
+		countLabel.setColor(
+			Color3.fromHex(
+				if wear == "broken" then WEAR_BROKEN elseif wear == "low" then WEAR_LOW else Tokens.color.white
+			)
+		)
+		crack.Visible = wear == "broken"
 		countLabel.setValue(countText or (if count then Text.number(count) else ""))
 		local tiers = if current then current.tierColors else nil
 		local tier = if current then current.tierColor else nil
