@@ -125,6 +125,6 @@ lune run scripts/check-places
 
 - Chạy thử qua Remote Control trên máy TJOL của Tuán (từ 19/12/2026; trước đó là máy DESKTOP), repo ở `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game` (đường dẫn có dấu cách: đặt trong ngoặc kép khi gõ lệnh). Hai `rojo serve` (34873 căn cứ, 34872 trận) tắt khi khởi động lại máy: bật lại trong thư mục repo. Mỗi AI một cửa sổ Studio: Claude mở place game, Codex mở place AssetGallery. Xác nhận đúng place trước khi làm.
 - Game Dev là experience "Extraction Dev": căn cứ là place bắt đầu 132677191436065 (`rojo serve base.project.json`, cổng 34873), trận là place "map" 109272780454802 (`rojo serve`, cổng 34872).
-- Khi test đặt `workspace:SetAttribute("StudioTestNoSave", true)` ở chế độ Edit rồi mới Play: hồ sơ nạp lúc người chơi vào, nên đặt khi đang Play là đã muộn. Thuộc tính được lưu vào place (Team Create lưu luôn), nhưng ngoài Studio nó bị bỏ qua và Output báo lỗi (issue 74). Stop xong thì xóa thuộc tính.
+- Play trong Studio mặc định dùng kho giả, không ghi vào kho thật của game Dev (issue 77). Chỉ khi cần thử lưu thật mới đặt `workspace:SetAttribute("StudioUseRealData", true)` ở chế độ Edit trước Play (hồ sơ nạp lúc người chơi vào, đặt khi đang Play là muộn), và xóa ngay sau Stop. Ngoài Studio mọi thuộc tính này bị bỏ qua, server thật luôn dùng kho thật (issue 74).
 - Code chỉ sửa trong repo rồi đồng bộ qua Rojo, không sửa script trực tiếp trong Studio.
 - Lưu qua MCP không publish. Publish luôn do Tuán bấm.
