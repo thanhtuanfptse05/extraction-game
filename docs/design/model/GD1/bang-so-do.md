@@ -9,7 +9,7 @@ Trục Roblox, stud: X sang phải, Y lên, -Z là mặt trước. Điểm gắn
 | `wpn_pistol_sample` | Súng | Gun/Glock17 | { 0.2074, 0.6734, 1.108 } | 2296 | 2.9762 | Main | Grip { -0.0031, -0.093, 0.3261 }; Muzzle { -0.0031, 0.2032, -0.554 } | chưa tải |  |
 | `wpn_smg_sample` | Súng | Gun/MP5 | { 0.1762, 0.8996, 2.3179 } | 5754 | 2.9762 | Main | Grip { 0, -0.1096, 0.4453 }; Muzzle { 0, 0.1928, -1.159 }; Support { 0, 0.132, -0.3714 } | chưa tải |  |
 | `wpn_shotgun_sample` | Súng | Gun/Remington870 | { 0.2612, 0.6931, 3.5065 } | 4576 | 2.9762 | Main | Grip { 0, 0.0541, 1.0405 }; Muzzle { 0, 0.2655, -1.7533 }; Support { 0, 0.0707, -0.2178 } | chưa tải |  |
-| `wpn_rifle_sample` | Súng | Gun/AK47 | { 0.2727, 1.1804, 2.9996 } | 3144 | 2.9762 | Main | Grip { -0.0317, -0.045, 0.8684 }; Muzzle { -0.0317, 0.2654, -1.4998 }; Support { -0.0317, 0.1716, -0.1983 } | chưa tải |  |
+| `wpn_rifle_sample` | Súng | Gun/AK47 | { 0.2727, 1.1804, 2.9996 } | 3144 | 2.9762 | Main | Grip { -0.0317, -0.045, 0.8684 }; Muzzle { -0.0317, 0.2654, -1.4998 }; Support { -0.0317, 0.1716, -0.1983 } | 120651638594357 |  |
 | `wpn_sniper_sample` | Súng | Gun/AWM | { 0.4445, 1.1063, 4 } | 5460 | 2.6865 | Main | Grip { -0.0644, -0.2533, 0.8477 }; Muzzle { -0.0644, 0.1412, -2 }; Support { -0.0644, -0.0803, -0.1528 } | chưa tải |  |
 | `wpn_mg_sample` | Súng | Gun/M249 | { 0.5751, 1.1418, 3.5282 } | 7698 | 2.9762 | Main | Grip { 0, -0.2974, 0.7157 }; Muzzle { 0, 0.1391, -1.7641 }; Support { 0, -0.0641, -0.2927 } | chưa tải |  |
 | `wpn_knife` | Dao | Knife/KABARUSMC | { 0.1551, 0.3101, 1.6545 } | 4316 | 2.9762 | Main | Grip { 0, -0.006, 0.4557 } | chưa tải |  |

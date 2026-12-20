@@ -65,6 +65,7 @@ local list: { Assets.ModelEntry } = {
 			Muzzle = { piece = "Main", pos = { -0.0317, 0.2654, -1.4998 }, rot = { 0, 0, 0 } },
 			Support = { piece = "Main", pos = { -0.0317, 0.1716, -0.1983 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 120651638594357,
 		source = "assets/models/Model Game/Gun/AK47",
 	},
 	{
