@@ -29,6 +29,7 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Danh sách chọn vật lục cạnh tâm ngắm (đề xuất duyệt cùng bản vẽ): hiện khi có từ hai thứ trong tầm, dòng chọn sáng và có phím F, lăn chuột đổi dòng (lúc đó lăn chuột không phóng camera), chạm hay bấm một dòng thì mở thứ đó.
 - Remote mới `UseItem { item }` để nút Dùng trong túi đồ dùng được món không nằm ở ô dùng nhanh (cùng đường dùng đồ với ô dùng nhanh).
 - Xem trước sửa giáp (bản vẽ 1b khung 5, nhánh `claude/gd1-xem-truoc-sua-giap` xếp trên PR đồ sửa giáp của luồng giáp): chọn đồ sửa thì bảng thông tin ghi "Giáp thân cấp 4  20 / 60 → 57 / 57" và "Độ bền tối đa −3", hoặc "Không sửa được" kèm lý do và nút Dùng bị khóa. Số lấy đúng phép tính của server (`Util/RepairKit`, `Util/Armor`); đồ sửa nằm trong balo thì xem trước theo món server sẽ dùng (cùng loại còn ít điểm nhất).
+- Ô dùng nhanh trên màn chơi (phím 4 đến 7) theo bản vẽ 3a: ô đồ của bộ khung cỡ 54, số phím góc trên trái, ảnh món, số còn trong balo (hết thì 0 và mờ); chạm để dùng trên máy cảm ứng. Ô đồ hiện ảnh món khi luồng model đã tải icon lên Roblox, chưa có thì hiện tên ngắn.
 - Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
 
 ## Không làm trong task này
