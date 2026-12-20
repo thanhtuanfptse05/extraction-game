@@ -32,6 +32,15 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Sửa sau buổi chơi thử 20/12 (P3): trọng lượng và ô an toàn cố định ở đáy bảng trái, chỉ trang bị và lưới balo cuộn; HUD trận ẩn khi đang mở balo hay màn khác (bản vẽ 1a không có HUD phía sau); ô đồ báo độ bền dưới 25% (số cam) và hết độ bền (số đỏ, vết nứt) theo bản vẽ 1b khung 1; thanh chờ mở thùng và dùng đồ theo bản vẽ 2b khung 3 (khung kem, thanh xanh).
 - Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
 
+**Ngăn dùng nhanh chứa đồ thật và túi đeo ngực (nhánh `claude/gd1-o-dung-nhanh`, hợp đồng v5):** Tuán chọn 20/12 trên thẻ "Ô dùng nhanh giữ đồ theo cách nào?": ô chứa riêng, thêm chỗ ngoài balo. Đúng D-084 đến D-087 của Bản thiết kế hợp nhất (kế hoạch mục GĐ1.1 đã có túi đeo ngực).
+- Mỗi ô dùng nhanh là một ngăn chứa đồ thật như ô balo: kéo món vào thì món rời balo, nằm hẳn ở ngăn; ngăn nhận mọi món, một món một ô, xếp chồng như balo (D-085); tính vào trọng lượng; chết thì mất như ô balo (D-087 T5). Phím dùng món trong ngăn của phím đó, dùng hết thì ngăn trống; phím vào món không dùng được thì không làm gì (T8). Thay đạn lấy cả đạn trong ngăn (thiết kế mục 3), balo trước rồi ngăn (thứ tự TẠM).
+- Không đeo túi đeo ngực: 4 ô cố định (TẠM, D-086, giữ đúng bản vẽ 4 ô phím 4 đến 7). Túi đeo ngực là món trang bị có ô riêng, có bậc, không độ bền, không cộng sức mang, không hiện trên nhân vật, ô an toàn không nhận; thêm 1 đến 3 ngăn (TẠM), tối đa 7 ngăn (phím 4 đến 0). Tháo hay đổi sang túi ít ngăn hơn: đồ ở ngăn thừa tự sang ô balo trống, không đủ ô trống thì không cho (T7).
+- Chuyển nhanh thêm: món dùng được trong balo vào ngăn trống trước ô an toàn; món ở ngăn về balo.
+- Bộ đồ mẫu đặt sẵn một chồng mỗi loại món dùng được vào ngăn trống. Nhặt đồ không tự vào ngăn (TẠM).
+- Hồ sơ lên bản 3: phím tắt cũ bị xóa (đồ vẫn trong balo, không mất món).
+- Màn balo: hàng ngăn dùng nhanh là ô đồ thật, kéo vào, kéo ra, tách, vứt như ô balo; hàng nút "Cho vào ô" 4, 5, 6... ở bảng thông tin chuyển món vào ngăn. Thanh dùng nhanh trên màn chơi hiện đúng chồng trong ngăn với số của chồng đó.
+- Ô túi đeo ngực trong hàng ô trang bị chưa dựng: cần bản vẽ màn balo có ô này (đã nhờ luồng vẽ UI). Tới lúc đó ba túi mẫu chỉ có trong dữ liệu, chưa vào bảng loot và bộ đồ mẫu.
+
 ## Không làm trong task này
 - Xem trước đồ sửa giáp trong bảng thông tin (bản vẽ 1b khung 5): làm sau khi PR 51 của luồng giáp vào main, vì cần `Util/Armor`.
 - Rương kho, phòng riêng ở căn cứ (GĐ2). Ô an toàn VIP (GĐ2 trở đi).
@@ -56,7 +65,7 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 - Thẻ ở hàng thẻ lục đồ là chữ (tên vật chứa), chưa có icon từng loại vật chứa.
 - Viền đứt nét của chỗ vứt là viền liền (Roblox không có viền đứt nét sẵn).
 - Ô trang bị trống chưa có hình mờ của món hợp ô (bản vẽ 1b khung 1): cần icon, làm khi luồng model đã tải icon lên Roblox.
-- Ô dùng nhanh hiện số còn lại trong balo (bản vẽ 3a chỉ có số phím; ô dùng nhanh chặng A có số này): đang hỏi Tuán.
+- Ô dùng nhanh hiện số của chồng trong ngăn (Tuán chọn 20/12 ngăn chứa đồ thật; dùng hết thì ngăn trống).
 - Chưa có mũi tên chỉ vật đang chọn trên cảnh 3D; vật đang chọn được tô viền trắng đậm hơn các vật khác.
 
 ## Giả thuyết cần thử
@@ -65,7 +74,8 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 
 ## Tiêu chí đạt
 - [ ] Đủ ô trang bị, ô an toàn 2 ô giữ đúng luật, tách chồng, chuyển nhanh, chọn vật lục, rương đồ rơi
-- [ ] Phép thử 2.000 thao tác ngẫu nhiên không mất, không nhân đôi đồ
+- [ ] Phép thử 2.000 thao tác ngẫu nhiên không mất, không nhân đôi đồ (gồm cả ngăn dùng nhanh và túi đeo ngực)
+- [ ] Kéo băng vào ngăn 4: băng rời balo; bấm 4 dùng băng, ngăn trống; chết thì mất đồ trong ngăn
 - [ ] (Đợt 2) Output Studio không có dòng đỏ
 - [ ] (Đợt 2) Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
 - [ ] CI xanh

@@ -13,7 +13,6 @@ local UserInputService = game:GetService("UserInputService")
 
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
-local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
@@ -48,6 +47,7 @@ export type Tab = { target: Instance, titleKey: string }
 export type Model = {
 	inventory: Types.Inventory,
 	cells: number,
+	quick: number, -- số ngăn dùng nhanh đang có (ô cố định cộng ngăn của túi đeo ngực)
 	capacity: number,
 	weight: number,
 	container: ContainerView?,
@@ -62,7 +62,6 @@ export type Callbacks = {
 	split: (from: Ref, count: number, to: Area?, toKey: any) -> (),
 	quickMove: (Ref) -> (),
 	drop: (Ref) -> (),
-	setQuick: (slot: number, id: string?) -> (),
 	takeAll: () -> (),
 	openTab: (Instance) -> (),
 	close: () -> (),
@@ -75,8 +74,8 @@ export type Screen = {
 	openSplit: (Ref) -> (),
 }
 
--- Chỗ thả của kéo thả: một ô (vị trí trong túi hay vật chứa), một ô dùng nhanh, hoặc cả một vùng.
--- kind: "cell" | "quick" | "zone"; zone: "drop" | "container" | "bag". Chuỗi trơn vì luau-lsp nới hợp
+-- Chỗ thả của kéo thả: một ô (vị trí trong túi hay vật chứa, kể cả ngăn dùng nhanh), hoặc cả một vùng.
+-- kind: "cell" | "zone"; zone: "drop" | "container" | "bag". Chuỗi trơn vì luau-lsp nới hợp
 -- các chuỗi cố định trong bảng thành string.
 type Target = {
 	kind: string,
@@ -298,6 +297,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return current.inventory.cells[key]
 		elseif area == "safe" then
 			return current.inventory.safe[key]
+		elseif area == "quick" then
+			return current.inventory.quick[key]
 		elseif area == "equip" then
 			return current.inventory.equipment[key]
 		elseif current.container then
@@ -342,9 +343,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return false
 		end
 		local ctx = context()
-		if target.kind == "quick" then
-			return BagView.usable(def) and (from.area == "cell" or from.area == "safe")
-		elseif target.kind == "zone" then
+		if target.kind == "zone" then
 			if target.zone == "drop" then
 				return from.area ~= "container"
 			elseif target.zone == "container" then
@@ -406,9 +405,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			if stack == nil then
 				return
 			end
-			if t.kind == "quick" then
-				callbacks.setQuick(t.key, stack.id)
-			elseif t.kind == "zone" then
+			if t.kind == "zone" then
 				if t.zone == "drop" then
 					callbacks.drop(from)
 				elseif t.zone == "container" then
@@ -596,11 +593,13 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		local current = model
 		local selection = if current then current.selection else nil
 		local stack = if selection then stackAt(selection.area, selection.key) else nil
-		if current == nil or stack == nil then
+		if current == nil or selection == nil or stack == nil then
 			return
 		end
-		-- Bấm lại phím đang gán thì bỏ gán.
-		callbacks.setQuick(slot, if current.inventory.quick[slot] == stack.id then nil else stack.id)
+		-- Chuyển món đang chọn vào ngăn của phím đó (ngăn có món khác thì đổi chỗ, như kéo thả).
+		if not (selection.area == "quick" and selection.key == slot) then
+			callbacks.move(selection, "quick", slot)
+		end
 	end
 	local middleInfo = BagInfo.create(middleScroll, MIDDLE_WIDTH - (size.stroke + size.panelPadding) * 2, false, {
 		action = onAction,
@@ -768,7 +767,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	zones.drop = { frame = dropZone, stroke = dropStroke, target = dropTarget }
 	drag.register(rightPanel.instance, dropTarget, false)
 
-	-- Hàng ô dùng nhanh 4 đến 7 dưới giữa màn (bản vẽ 1a chú thích 9): kéo món vào để gán phím.
+	-- Hàng ngăn dùng nhanh dưới giữa màn (bản vẽ 1a chú thích 9): ngăn chứa đồ thật như ô balo (hợp đồng v5,
+	-- D-084, Tuán chọn 20/12), kéo món vào hay ra như ô balo. Phím 4, 5, 6...; túi đeo ngực thêm ngăn.
 	local quickBlock = Instance.new("Frame")
 	quickBlock.Name = "Quick"
 	quickBlock.AnchorPoint = Vector2.new(0.5, 1)
@@ -798,16 +798,20 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	quickRow.Size = UDim2.fromOffset(0, 0)
 	quickRow.Parent = quickBlock
 	listLayout(quickRow, size.cellGap, true)
-	local quickCells: { Cell.Cell } = {}
-	for slot = 1, Config.quickSlots do
-		local cell =
-			Cell.create({ name = `Quick{slot}`, width = size.cellQuick, layoutOrder = slot, parent = quickRow })
-		cell.setCornerValue(Text.number(slot + 3))
-		local target: Target = { kind = "quick", key = slot, active = true }
-		targetsOf[target] = cell
-		drag.register(cell.instance, target, false)
-		quickCells[slot] = cell
+	local quickSlots: { Slot } = {}
+	local function ensureQuick(count: number)
+		for slot = #quickSlots + 1, count do
+			local made = makeSlot(`Quick{slot}`, quickRow, size.cellQuick, nil, "quick", slot)
+			made.cell.instance.LayoutOrder = slot
+			quickSlots[slot] = made
+		end
+		for slot, made in quickSlots do
+			local shown = slot <= count
+			made.cell.instance.Visible = shown
+			made.target.active = shown
+		end
 	end
+	ensureQuick(Config.quickSlots)
 
 	-- Nút Đóng (Tab) trên phải; dòng phím dưới trái chỉ khi có bàn phím (bản vẽ 1a chú thích 10).
 	local close = Button.create({
@@ -953,12 +957,6 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if stack == nil or def == nil or view == nil then
 			return nil
 		end
-		local quick: number? = nil
-		for slot = 1, Config.quickSlots do
-			if current.inventory.quick[slot] == stack.id then
-				quick = slot
-			end
-		end
 		local container = current.container
 		return {
 			view = view,
@@ -969,8 +967,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			actions = BagView.actions(context(), selection.area, selection.key),
 			wear = WEAR_KINDS[def.kind] == true,
 			tagged = stack.lock ~= nil,
-			quick = quick,
-			assignable = BagView.usable(def) and selection.area ~= "container",
+			quick = if selection.area == "quick" then selection.key else nil,
+			quickCount = current.quick,
+			assignable = selection.area ~= "container" and selection.area ~= "equip",
 			rankColors = tierColors(def.rank),
 		}
 	end
@@ -1136,19 +1135,12 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			tabTargets[index] = nil
 		end
 
-		-- Ô dùng nhanh.
-		for slot, cell in quickCells do
-			local id = inventory.quick[slot]
-			local def = if id then Items.byId[id] else nil
-			if id and def then
-				cell.set({
-					nameKey = def.shortKey or def.nameKey,
-					count = Inventory.countOf(inventory, id),
-					tierColors = tierColors(def.rank),
-				})
-			else
-				cell.set(nil)
-			end
+		-- Ngăn dùng nhanh: số phím góc trên khi ngăn trống, như chữ tên ô trang bị.
+		ensureQuick(current.quick)
+		for slot = 1, current.quick do
+			local made = quickSlots[slot]
+			show(made, inventory.quick[slot])
+			made.cell.setCornerValue(Text.number(BagView.quickKey(slot)))
 		end
 
 		-- Món đang chọn.

@@ -47,3 +47,14 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `ItemUseService.registerUse(kind, handler)`: móc cách dùng riêng theo nhóm món (`canUse`, `onDone`, `replace`).
 - `Data/`: tách `Items.luau` thành các file nhóm trong `Data/ItemGroups/` (mỗi file một luồng giữ, `docs/OWNERSHIP.md`); bộ món GĐ1 khoảng 50 món mới (sáu súng, đạn nhiều cấp, giáp và giáp đầu cấp 1 đến 7, đồ sửa, đồ y tế, balo bốn cỡ, đèn); đổi tên hiển thị súng trường, đạn súng trường cấp 1, balo vừa. Mọi số là TẠM.
 - Ngoại lệ vùng sở hữu: nhánh `claude/gd1-*` đến `claude/gd4-*` được sửa `src/Shared/Data/` (dữ liệu mẫu tới hết GĐ4).
+
+## v5 - 2026-12-20 (GĐ1.1 ngăn dùng nhanh chứa đồ thật, túi đeo ngực)
+- Tuán chọn 20/12 (thẻ "Ô dùng nhanh giữ đồ theo cách nào?": ô chứa riêng), đúng D-084 đến D-087 của Bản thiết kế hợp nhất.
+- `Types.Inventory.quick`: từ `{ [number]: string }` (phím tắt ghi id món) thành `{ [number]: Stack }` (ngăn chứa đồ thật như ô balo: mọi món, một món một ô, xếp chồng như balo). Đổi kiểu nên tăng version.
+- `Types.ItemKind` thêm `rig` (túi đeo ngực). `Types.EquipSlot` thêm `rig`. `Types.ItemDef` thêm `pouches` (tùy chọn, số ngăn dùng nhanh túi thêm vào).
+- `Remotes`: bỏ `SetQuick` (kéo món vào ngăn bằng `MoveItem` tới chỗ `"quick"`); `MoveItem`, `SplitStack`, `QuickMove`, `PutItem`, `DropItem` nhận chỗ `"quick"`; `UseQuick` dùng món trong ngăn của phím (1..`quickMax`); `Inventory` (toClient) thêm `info.quick` (số ngăn đang có).
+- `Config/Inventory`: `quickSlots` (4, TẠM) nay là số ô cố định khi không đeo túi đeo ngực (D-086); thêm `quickMax` (7, TẠM, phím 4 đến 0).
+- Hồ sơ lên bản 3 (`Profile.VERSION = 3`): bước nâng cấp xóa phím tắt cũ, không mất món.
+- `Util/Inventory`: thêm `quickCount`, `fitQuick`, `carried`, `consumeAt`, `toQuick`; `countOf`, `ammoCount`, `pickAmmo`, `consume`, `weight`, `value`, `each` tính cả ngăn dùng nhanh. Code quét `inv.cells` để tìm đạn, đồ dùng, đồ sửa thì đổi sang `Inventory.carried(inv)`.
+- `ItemUseService` (móc `registerUse`): `replace(player, def, source?)` nhận thêm `source` (`{ place = "quick", key }` khi bấm phím dùng nhanh).
+- `Data/`: ba túi đeo ngực mẫu (`gear_rig_light`, `gear_rig_standard`, `gear_rig_heavy`, 1 đến 3 ngăn, TẠM), chưa vào bảng loot và bộ đồ mẫu tới khi bản vẽ màn balo có ô túi đeo ngực được duyệt.

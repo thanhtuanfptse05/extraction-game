@@ -73,9 +73,13 @@ local BagView = {}
 -- Nhóm món có "cấp" (sức chặn, sức xuyên, cấp đồ sửa): hiện số cấp trên ô (bản vẽ 1a chú thích 2).
 local HAS_TIER: { [string]: boolean } = { armor = true, helmet = true, ammo = true, repair = true }
 
--- Ô dùng nhanh nhận món dùng được (đồ y tế, đồ ăn uống, đồ sửa giáp; bản vẽ 1b khung 8).
-function BagView.usable(def: ItemDef): boolean
-	return def.use ~= nil or def.repair ~= nil
+-- Món dùng được (đồ y tế, đồ ăn uống, đồ sửa giáp): có nút Dùng, phím dùng nhanh dùng được. Ngăn dùng
+-- nhanh nhận mọi món như ô balo (D-085); phím vào món không dùng được thì không làm gì.
+BagView.usable = InventoryMove.usable
+
+-- Số phím của ngăn dùng nhanh thứ `slot`: 4, 5, 6, 7, 8, 9, 0 (Config/Inventory.quickMax = 7).
+function BagView.quickKey(slot: number): number
+	return (slot + 3) % 10
 end
 
 -- Dưới phần này của độ bền tối đa thì ô báo độ bền thấp (bản vẽ GĐ1.6 1b khung 1: "Độ bền dưới 25%").
@@ -188,6 +192,8 @@ local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?
 		return ctx.inv.cells[key]
 	elseif area == "safe" then
 		return ctx.inv.safe[key]
+	elseif area == "quick" then
+		return ctx.inv.quick[key]
 	elseif area == "equip" then
 		return ctx.inv.equipment[key]
 	elseif ctx.container then
@@ -196,9 +202,15 @@ local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?
 	return nil
 end
 
+-- Lý do không mặc, không cởi được của món làm đổi số ô: balo (ô balo), túi đeo ngực (ngăn dùng nhanh).
+local FIT_REASON: { [string]: string } = {
+	backpack = "bag.reason.backpack_fit",
+	rig = "bag.reason.rig_fit",
+}
+
 -- Các nút của bảng giữa cho món ở (area, key), theo bản vẽ 1a, 1b, 2a:
---   vật chứa: Lấy (F), Mặc (món trang bị); ô trang bị: Cởi ra, Vứt; ô balo và ô an toàn: Mặc (món trang bị),
---   Dùng (món dùng được), Tách (chồng nhiều hơn 1), Vứt.
+--   vật chứa: Lấy (F), Mặc (món trang bị); ô trang bị: Cởi ra, Vứt; ô balo, ô an toàn và ngăn dùng nhanh:
+--   Mặc (món trang bị), Dùng (món dùng được), Tách (chồng nhiều hơn 1), Vứt.
 function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Action }
 	local stack = stackAt(ctx, area, key)
 	local def = if stack then ctx.defs[stack.id] else nil
@@ -224,7 +236,7 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 		local canUnequip = BagView.canMove(ctx, area, key, "cell", nil)
 		local reason = nil
 		if not canUnequip then
-			reason = if def.kind == "backpack" then "bag.reason.backpack_fit" else "bag.reason.full"
+			reason = FIT_REASON[def.kind] or "bag.reason.full"
 		end
 		table.insert(actions, { name = "unequip", enabled = canUnequip, reasonKey = reason })
 		table.insert(actions, { name = "drop", enabled = true })
@@ -235,7 +247,7 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 		table.insert(actions, {
 			name = "equip",
 			enabled = canEquip,
-			reasonKey = if canEquip or def.kind ~= "backpack" then nil else "bag.reason.backpack_fit",
+			reasonKey = if canEquip then nil else FIT_REASON[def.kind],
 		})
 	end
 	if BagView.usable(def) then

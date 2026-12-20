@@ -9,6 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
@@ -26,7 +27,8 @@ export type Info = {
 	actions: { BagView.Action },
 	wear: boolean, -- nút trang bị ghi "Mặc" (giáp, mũ, balo) thay vì "Trang bị" (súng, dao)
 	tagged: boolean,
-	quick: number?, -- ô dùng nhanh đang gán (1..4); dùng cùng `assignable`
+	quick: number?, -- món đang nằm ở ngăn dùng nhanh này (nút của ngăn đó xanh); dùng cùng `assignable`
+	quickCount: number, -- số ngăn dùng nhanh đang có (ô cố định cộng ngăn của túi đeo ngực)
 	assignable: boolean,
 	rankColors: { Color3 }?,
 }
@@ -344,9 +346,12 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 		buttons[name] = made
 	end
 
-	-- Gán phím 4 đến 7 (bản vẽ 1b khung 8): nút xanh là phím đang gán.
+	-- Cho vào ngăn dùng nhanh 4, 5, 6... (bản vẽ 1b khung 8; từ hợp đồng v5 ngăn chứa đồ thật nên nút chuyển
+	-- món vào ngăn, không còn gán phím): nút xanh là ngăn món đang nằm. Túi đeo ngực thêm nút, hàng tự xuống dòng.
 	local assignFrame = holder("Assign", 6, root)
-	list(assignFrame, 8, true).VerticalAlignment = Enum.VerticalAlignment.Center
+	local assignList = list(assignFrame, 8, true)
+	assignList.VerticalAlignment = Enum.VerticalAlignment.Center
+	assignList.Wraps = true
 	assignFrame.Visible = false
 	local assignLabel = Label.create({
 		name = "AssignLabel",
@@ -357,12 +362,12 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 	})
 	assignLabel.instance.LayoutOrder = 0
 	local assignButtons: { Button.Button } = {}
-	for slot = 1, 4 do
+	for slot = 1, Config.quickMax do
 		local made = Button.create({
 			name = `Key{slot}`,
 			variant = "neutral",
 			key = "bag.quick_key",
-			args = { key = slot + 3 },
+			args = { key = BagView.quickKey(slot) },
 			minWidth = size.touchMin,
 			layoutOrder = slot,
 			parent = assignFrame,
@@ -453,6 +458,7 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 		buttons.equip.setKey(if info.wear then "bag.action.wear" else "bag.action.equip")
 		assignFrame.Visible = info.assignable and not compact
 		for slot, button in assignButtons do
+			button.instance.Visible = slot <= info.quickCount
 			button.setVariant(if info.quick == slot then "primary" else "neutral")
 		end
 	end

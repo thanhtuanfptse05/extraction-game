@@ -2,13 +2,13 @@
 
 Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/DataService.luau`, logic thuần `src/Shared/Util/Profile.luau`, số tạm `src/Shared/Config/Data.luau`, test `tests/Profile.spec.luau`.
 
-## Hồ sơ bản 2
+## Hồ sơ bản 3
 
 | Trường | Nghĩa | Nguồn |
 |---|---|---|
-| `version` | Số phiên bản hồ sơ (hiện là 2) | |
+| `version` | Số phiên bản hồ sơ (hiện là 3) | |
 | `inRaid` | Đang trong trận. Còn bật lúc vào game nghĩa là lần trước thoát giữa trận hay server sập: tính là chết | D-010, D-035, D-063 |
-| `body` | Đồ trên người: ô trang bị, ô balo, ô an toàn, ô dùng nhanh. `nil` khi chưa từng có đồ | D-010, D-012 |
+| `body` | Đồ trên người: ô trang bị (kể cả túi đeo ngực), ô balo, ô an toàn, ngăn dùng nhanh (bản 3: chứa đồ thật). `nil` khi chưa từng có đồ | D-010, D-012, D-084 |
 | `money` | Tiền: một con số trong tài khoản | D-015 |
 | `chests` | Rương kho theo uid của rương: loại rương và các ô | D-012, D-018 |
 | `room` | Phòng riêng: bậc nâng cấp và các thứ đặt trên lưới (rương, bàn, giường...) | D-018 |
@@ -23,6 +23,8 @@ Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/Da
 Mỗi món lưu nguyên bản ghi của hợp đồng v3 (`uid`, `id`, `count`, băng đạn, độ bền, mác khóa). DataStore lưu JSON, nên ô đồ lưu với khóa chuỗi (`"1"`, `"5"`): `Profile.packInventory` và `Profile.unpackInventory` đổi qua lại.
 
 Hồ sơ bản 1 được nâng lên bản 2 khi tải (`STEPS[1]`): giữ số đếm, thêm các trường mới; người chơi vào lại như người mới, còn một lần nhận gói khởi đầu.
+
+Hồ sơ bản 2 được nâng lên bản 3 khi tải (`STEPS[2]`, hợp đồng v5): `body.quick` cũ ghi id món của phím tắt dùng nhanh, đồ vẫn nằm trong balo, nên bước này chỉ xóa phím tắt, không mất món nào. Từ bản 3 mỗi ngăn dùng nhanh lưu nguyên bản ghi như ô balo. Server bản cũ gặp hồ sơ bản 3 thì từ chối đọc (không lưu đè).
 
 Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `quests`) mới là chỗ trống; Service của giai đoạn đó điền vào.
 

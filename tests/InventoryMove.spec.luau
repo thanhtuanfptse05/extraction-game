@@ -352,6 +352,9 @@ return function(t)
 			"med_gauze",
 			"item_parts",
 			"gear_flashlight",
+			"gear_rig_light",
+			"gear_rig_heavy",
+			"item_energy_drink",
 		}
 		local crate = {}
 		for index, id in pool do
@@ -359,7 +362,7 @@ return function(t)
 			inv.cells[index] = make(id, if defs[id].stack > 1 then 90 else 1)
 		end
 		local before = snapshot(inv, crate)
-		local places = { "cell", "safe", "equip", "container" }
+		local places = { "cell", "safe", "equip", "quick", "container" }
 		local slots = Inventory.EQUIP_SLOTS
 		local seed = 7
 		local function rand(n: number): number
@@ -373,6 +376,8 @@ return function(t)
 				return rand(#crate + 1)
 			elseif place == "safe" then
 				return rand(SAFE + 1)
+			elseif place == "quick" then
+				return rand(8)
 			end
 			return rand(22)
 		end

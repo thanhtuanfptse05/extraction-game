@@ -48,7 +48,11 @@ function Raid.loseOnDeath(inv: Types.Inventory): number
 		inv.cells[index] = nil
 		lost += 1
 	end
-	table.clear(inv.quick)
+	-- Ngăn dùng nhanh chứa đồ thật (D-087 T5): mất như ô balo, kể cả túi đeo ngực (ô trang bị ở trên).
+	for index in inv.quick do
+		inv.quick[index] = nil
+		lost += 1
+	end
 	return lost
 end
 

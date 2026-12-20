@@ -62,9 +62,9 @@ local Strings: { [string]: Entry } = {
 		context = "Nút ở bảng thông tin: mặc giáp, mũ, đeo balo",
 	},
 	["bag.assign"] = {
-		en = "Assign key",
-		vi = "Gán phím",
-		context = "Nhãn trước bốn nút 4 5 6 7 để gán món vào ô dùng nhanh",
+		en = "Put in slot",
+		vi = "Cho vào ô",
+		context = "Nhãn trước các nút 4 5 6 7...: chuyển món đang chọn vào ngăn dùng nhanh của phím đó",
 	},
 	["bag.drop_chest_note"] = {
 		en = "Disappears once emptied.",
@@ -154,7 +154,7 @@ local Strings: { [string]: Entry } = {
 	["bag.quick_key"] = {
 		en = "{key}",
 		vi = "{key}",
-		context = "Nút gán phím: số phím 4 đến 7",
+		context = "Nút chuyển vào ngăn dùng nhanh: số phím 4, 5, 6, 7, 8, 9, 0",
 	},
 	["bag.ratio"] = {
 		en = "{value} / {max}",
@@ -175,6 +175,11 @@ local Strings: { [string]: Entry } = {
 		en = "Backpack full. Drop or use something first.",
 		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
 		context = "Lý do nút Lấy hay Tách bị khóa",
+	},
+	["bag.reason.rig_fit"] = {
+		en = "Not enough free backpack slots for the items in the extra pouches.",
+		vi = "Balo không đủ ô trống cho đồ ở các ngăn thừa.",
+		context = "Lý do nút Cởi ra hay Mặc túi đeo ngực bị khóa: đồ ở các ngăn dùng nhanh sẽ mất phải sang ô balo trống",
 	},
 	["bag.row.durability"] = {
 		en = "Durability",
@@ -651,6 +656,21 @@ local Strings: { [string]: Entry } = {
 		vi = "Đồ sửa giáp đầu cấp 7",
 		context = "Tên đồ sửa giáp (D-019, D-055)",
 	},
+	["item.gear_rig_heavy.name"] = {
+		en = "Heavy chest rig",
+		vi = "Túi đeo ngực lớn",
+		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
+	},
+	["item.gear_rig_light.name"] = {
+		en = "Light chest rig",
+		vi = "Túi đeo ngực nhỏ",
+		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
+	},
+	["item.gear_rig_standard.name"] = {
+		en = "Standard chest rig",
+		vi = "Túi đeo ngực vừa",
+		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
+	},
 	["item.item_bone.name"] = {
 		en = "Bone",
 		vi = "Xương",
@@ -841,6 +861,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Đồ sửa giáp",
 		context = "Nhóm vật phẩm",
 	},
+	["item_kind.rig"] = {
+		en = "Chest rig",
+		vi = "Túi đeo ngực",
+		context = "Nhóm vật phẩm",
+	},
 	["loot.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",
@@ -927,9 +952,9 @@ local Strings: { [string]: Entry } = {
 		context = "Nút bỏ món đang chọn vào vật chứa",
 	},
 	["loot.quick_slot"] = {
-		en = "Quick slot",
+		en = "Quick slots",
 		vi = "Ô dùng nhanh",
-		context = "Tiêu đề hàng nút gán ô dùng nhanh",
+		context = "Tiêu đề hàng ngăn dùng nhanh dưới màn balo (ngăn chứa đồ thật, phím 4, 5, 6...)",
 	},
 	["loot.safe_hint"] = {
 		en = "Safe slots: kept when you die",
@@ -964,6 +989,11 @@ local Strings: { [string]: Entry } = {
 	["loot.slot.melee"] = {
 		en = "Melee",
 		vi = "Cận chiến",
+		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.slot.rig"] = {
+		en = "Chest rig",
+		vi = "Túi ngực",
 		context = "Ô trang bị trống, chữ mờ",
 	},
 	["loot.stacks_to"] = {
