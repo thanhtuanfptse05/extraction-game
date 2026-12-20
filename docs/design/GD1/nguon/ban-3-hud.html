@@ -43,7 +43,7 @@ add(`<section class="board" id="GD1.6-3a-hud-pc">
    "<b>Dấu trúng</b> quanh tâm ngắm: xuyên và bị chặn khác cả màu lẫn hình (ô 3 bản sau).",
    "<b>Báo trạng thái mới</b> ở góc trên trái như báo nhặt đồ của chặng A: tên trạng thái và loại món cần để chữa.",
    "<b>Ô vũ khí</b>: cấp đạn trong băng, chế độ bắn, phím đổi cấp đạn (xem bản 4).",
-   "<b>Thanh dùng nhanh</b>: 4 ngăn cố định (phím 4 đến 7) và ngăn của túi ngực trong khay có hình túi (phím 8, 9, 0); ngăn chứa đồ thật, nhấn phím là dùng món trong ngăn (D-084 đến D-087, bản 6).",
+   "<b>Thanh dùng nhanh</b>: một thanh khung kem, mọi ngăn cùng màu; 4 ngăn cố định (phím 4 đến 7), túi ngực nối thêm ngăn (phím 8, 9, 0); ngăn chứa đồ thật, nhấn phím là dùng món trong ngăn (D-084 đến D-087, bản 6).",
  ])}
 </section>`);
 
@@ -136,7 +136,7 @@ function phoneHud() {
    <div class="mini" style="width:96px;height:96px;right:56px;top:48px"></div>
    <div class="cross" style="top:46%"></div>
    <span class="stick" style="left:70px;bottom:30px;width:120px;height:120px"></span>
-   <div class="quick" style="bottom:22px">${cell({ w: 54, ic: "med_Gauze", k: "4" })}${cell({ w: 54, ic: "flash", k: "5" })}${cell({ w: 54, ic: "water", k: "6" })}</div>
+   ${quickBar("bottom:22px;left:44%", { pouches: null, fixed: [{ ic: "med_Gauze", t: 2 }, { ic: "flash", t: 2 }, { ic: "water", t: 1 }, null] })}
    <span class="tbtn" style="right:60px;bottom:40px;width:84px;height:84px"><svg><use href="#t-fire"/></svg></span>
    <span class="tbtn" style="right:158px;bottom:30px;width:56px;height:56px"><svg><use href="#t-reload"/></svg></span>
    <span class="tbtn" style="right:150px;bottom:98px;width:56px;height:56px"><svg><use href="#t-aim"/></svg></span>

@@ -113,9 +113,9 @@ body{font-family:"Kanit",system-ui,sans-serif;font-weight:600;color:var(--chrome
 .wrow.hudtxt,.wrow.hudtxt b{color:#fff}
 .quick{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;align-items:flex-end}
 .quick.static{position:relative;left:auto;bottom:auto;transform:none}
-.ptray{position:relative;display:flex;gap:6px;padding:5px;margin:-8px 0 -8px 6px;border-radius:14px;background:linear-gradient(var(--p1),var(--p2));border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
-.ptab{position:absolute;left:10px;top:-22px;height:22px;padding:0 8px;border-radius:9px 9px 0 0;background:var(--p1);border:3px solid var(--ol);border-bottom:none;display:flex;align-items:center}
-.ptab img{max-height:18px;max-width:22px}
+.qbar{display:flex;gap:6px;padding:6px;border-radius:16px;background:linear-gradient(var(--p1),var(--p2));border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
+.quick .cell.empty{background:linear-gradient(var(--c1),var(--c2))}
+.quick .cell .kb{color:#b4bac6;text-shadow:none}
 .cell .kb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 22px/1 Kanit;color:rgba(255,255,255,.8);text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .cell .pc{position:absolute;right:4px;bottom:5px;font:800 12px/1 Kanit;color:#fff;z-index:3;padding:1px 4px;border-radius:6px;background:var(--ol)}
 .quick .cell{width:54px;height:54px}.quick .cell img{max-width:38px;max-height:38px}

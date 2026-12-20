@@ -42,19 +42,17 @@ function dropPanel(w, h, ok, compact) {
     </div>
   </div>`;
 }
-// Hàng ngăn dùng nhanh (D-084..D-087): 4 ô cố định (phím 4..7) và ngăn của túi đeo ngực (phím 8, 9, 0)
-// nằm trong khay màu khung có thẻ hình túi. o.pouches: mảng món của ngăn túi (null = không đeo túi).
+// Hàng ngăn dùng nhanh (D-084..D-087): một thanh khung kem liền, mọi ngăn giống hệt nhau (Tuán 20/12:
+// "toàn bộ phải có màu giống nhau"). 4 ngăn cố định (phím 4..7); túi đeo ngực nối thêm ngăn vào cùng thanh
+// (phím 8, 9, 0), không khay riêng, không màu riêng. o.pouches: mảng món của ngăn túi (null = không đeo túi).
 const QKEYS = ["4", "5", "6", "7", "8", "9", "0"];
 function quickBar(style, o = {}) {
   const fixed = o.fixed || [{ ic: "med_Gauze", t: 2 }, { ic: "med_FirstAidPouch", t: 3 }, { ic: "water", t: 1 }, null];
   const pouches = o.pouches === undefined ? [{ ic: "ammo_rifle", t: 4, badge: true, n: 60 }, null, { ic: "med_Painkillers", t: 2 }] : o.pouches;
   const sz = o.size || 54;
   const one = (it, i) => cell(Object.assign({ w: sz, h: sz, k: QKEYS[i] }, it || { empty: true }, o.cellExtra ? o.cellExtra(i) : {}));
-  let h = fixed.map((it, i) => one(it, i)).join("");
-  if (pouches && pouches.length) {
-    h += `<div class="ptray"><span class="ptab">${icon(o.rigIc || "rig5", 22)}</span>${pouches.map((it, j) => one(it, 4 + j)).join("")}</div>`;
-  }
-  return `<div class="quick" style="${style || ""}">${h}</div>`;
+  const all = fixed.concat(pouches || []);
+  return `<div class="quick" style="${style || ""}"><div class="qbar">${all.map((it, i) => one(it, i)).join("")}</div></div>`;
 }
 
 // Hàng "Cho vào ô" ở bảng giữa: một nút cho mỗi ngăn đang có (4..7, thêm 8, 9, 0 khi đeo túi ngực).

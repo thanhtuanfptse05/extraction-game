@@ -5,7 +5,7 @@
 .hudbox{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#2f4230}
 .hudbox svg.bg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)}
 .hudbox .quick{bottom:18px}
-.qwrap{background:rgba(0,0,0,.25);border-radius:12px;padding:30px 14px 14px;display:inline-block}
+.qwrap{background:rgba(0,0,0,.25);border-radius:12px;padding:14px 14px 18px;display:inline-block}
 .qwrap .quick{position:relative;left:auto;bottom:auto;transform:none}
 .row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .note6{font:600 12px/1.3 Kanit;color:var(--chrome-dim);margin-top:6px}
@@ -40,11 +40,11 @@ add(`<section class="board" id="GD1.6-6-tui-nguc-ngan-dung-nhanh">
   <div class="tile"><p class="lbl">2 · Hàng ngăn dùng nhanh ở đáy màn balo</p>
    <div style="display:flex;flex-direction:column;gap:14px">
     <div>${qWrap(quickBar("", { pouches: null, fixed: [full[0], full[1], full[2], null] }), "Không đeo túi: 4 ngăn cố định, ngăn trống hiện số phím")}</div>
-    <div>${qWrap(quickBar("", { pouches: [{ ic: "ammo_pistol", t: 2, badge: true, n: 30 }], rigIc: "rig1" }), "Túi nhỏ: thêm 1 ngăn (phím 8)")}</div>
-    <div>${qWrap(quickBar("", { cellExtra: (i) => (i === 5 ? { ok: true } : {}) }), "Túi lớn: 4 ngăn cố định và 3 ngăn của túi (phím 8, 9, 0). Đang kéo một món: ngăn 9 trống sáng viền xanh (thả được)")}</div>
+    <div>${qWrap(quickBar("", { pouches: [{ ic: "ammo_pistol", t: 2, badge: true, n: 30 }] }), "Túi nhỏ: thanh dài thêm 1 ngăn (phím 8)")}</div>
+    <div>${qWrap(quickBar("", { cellExtra: (i) => (i === 5 ? { ok: true } : {}) }), "Túi lớn: thanh dài thêm 3 ngăn (phím 8, 9, 0), đủ 7 ngăn. Đang kéo một món: ngăn 9 sáng viền xanh (thả được)")}</div>
    </div>
-   <div class="cap"><p><b>Ngăn của túi</b> nằm trong một khay màu khung (kem), có thẻ hình túi ở trên, để thấy ngay ngăn nào là của túi và sẽ mất khi cởi túi. Ô trong khay giống hệt ô cố định (ô trắng 54, vạch bậc, số chồng), nên đồ nào cũng hiện như nhau.</p>
-   <p style="margin-top:6px">Ngăn có đồ thì số phím nhỏ ở góc trên phải; ngăn trống hiện số phím to giữa ô. Kéo thả, nhấp đúp, tách chồng ở ngăn như ở ô balo (bản 1b).</p></div>
+   <div class="cap"><p><b>Mọi ngăn giống hệt nhau</b> (Tuán 20/12): cùng ô trắng 54 × 54 trong một thanh khung kem liền, có đồ hay trống, ngăn cố định hay ngăn của túi đều cùng màu. Đeo túi thì thanh dài thêm ngăn ở bên phải; cởi túi thì thanh ngắn lại. Ngăn nào của túi thì xem số ngăn ở ô túi ngực (chip +3) và bảng giữa của túi.</p>
+   <p style="margin-top:6px">Ngăn có đồ thì số phím nhỏ ở góc trên phải; ngăn trống hiện số phím to màu xám giữa ô. Viền xanh khi kéo thả chỉ hiện lúc đang kéo, không phải màu riêng của ngăn. Kéo thả, nhấp đúp, tách chồng ở ngăn như ở ô balo (bản 1b).</p></div>
   </div>
   <div class="tile"><p class="lbl">3 · Bảng giữa khi chọn túi đeo ngực</p>
    <div class="row">
@@ -65,7 +65,7 @@ add(`<section class="board" id="GD1.6-6-tui-nguc-ngan-dung-nhanh">
     <div style="flex:1"><div class="hudbox">${scene}${quickBar("", { pouches: null, fixed: [full[0], full[1], full[2], null] })}</div><div class="note6">Không đeo túi: 4 ngăn</div></div>
     <div style="flex:1"><div class="hudbox">${scene}${quickBar()}</div><div class="note6">Túi lớn: 7 ngăn, ngăn 9 trống</div></div>
    </div>
-   <div class="cap"><p>Thanh giữa đáy màn hình, giống hàng ở màn balo: nhấn phím của ngăn là dùng món trong ngăn (món dùng được); món không dùng được thì phím không làm gì. Thay đạn lấy cả đạn trong ngăn. Mở balo thì thanh này ẩn, hàng trong màn balo thay nó. Bảy ngăn rộng 432, vẫn nằm giữa thanh trạng thái bên trái và ô vũ khí bên phải ở màn 1600 × 900. Nút cảm ứng của thanh trên điện thoại làm ở GĐ6.</p></div>
+   <div class="cap"><p>Thanh giữa đáy màn hình, giống hàng ở màn balo: nhấn phím của ngăn là dùng món trong ngăn (món dùng được); món không dùng được thì phím không làm gì. Thay đạn lấy cả đạn trong ngăn. Mở balo thì thanh này ẩn, hàng trong màn balo thay nó. Thanh bảy ngăn rộng 432 (cả khung), vẫn nằm giữa thanh trạng thái bên trái và ô vũ khí bên phải ở màn 1600 × 900. Nút cảm ứng của thanh trên điện thoại làm ở GĐ6.</p></div>
   </div>
   ${(() => {
     LANG = "en";
