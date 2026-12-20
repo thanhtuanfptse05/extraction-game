@@ -299,4 +299,15 @@ return function(t)
 			t.eq(BagView.repairPreview(inv, make("gear_armor_t4"), defs.gear_armor_t4, defs, Combat.armor), nil)
 		end
 	)
+	t.test("ô đồ báo độ bền thấp dưới 25% và hết độ bền (bản vẽ 1b khung 1)", function()
+		local armor = make("gear_armor_t4")
+		armor.maxDurability = 60
+		armor.durability = 30
+		t.eq(BagView.cell(defs.gear_armor_t4, armor).wear, nil)
+		armor.durability = 12
+		t.eq(BagView.cell(defs.gear_armor_t4, armor).wear, "low")
+		armor.durability = 0
+		t.eq(BagView.cell(defs.gear_armor_t4, armor).wear, "broken")
+		t.eq(BagView.cell(defs.gear_armor_t4, armor).ratio.value, 0)
+	end)
 end

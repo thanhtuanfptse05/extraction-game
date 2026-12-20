@@ -151,6 +151,7 @@ function BagScreen.viewOf(stack: Types.Stack?): Cell.View?
 		chip = info.chip,
 		chipColors = tierColors(info.chip),
 		tagged = info.locked,
+		wear = info.wear,
 	}
 end
 
@@ -525,7 +526,18 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local _, bagNote = header(leftScroll, 3, "loot.backpack")
 	local bagGrid = grid(leftScroll, 4)
 	local bagSlots: { Slot } = {}
-	local weightBlock = frame("Weight", 5, leftScroll)
+	-- Trọng lượng và ô an toàn nằm cố định ở đáy bảng trái, chỉ phần trang bị và lưới balo cuộn
+	-- (chơi thử 20/12: balo to thì phải cuộn mới thấy hai phần này; bản vẽ 1a luôn thấy cả hai).
+	local leftFooter = Instance.new("Frame")
+	leftFooter.Name = "Footer"
+	leftFooter.AnchorPoint = Vector2.new(0, 1)
+	leftFooter.Position = UDim2.fromScale(0, 1)
+	leftFooter.Size = UDim2.fromScale(1, 0)
+	leftFooter.AutomaticSize = Enum.AutomaticSize.Y
+	leftFooter.BackgroundTransparency = 1
+	leftFooter.Parent = leftPanel.content
+	listLayout(leftFooter, size.panelHeaderGap)
+	local weightBlock = frame("Weight", 5, leftFooter)
 	listLayout(weightBlock, 6)
 	local weightRow = frame("Line", 1, weightBlock)
 	local weightLeft = Label.create({
@@ -546,9 +558,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	weightRight.instance.Position = UDim2.fromScale(1, 0)
 	local weightBar = Bar.create({ name = "Bar", color = Color3.fromHex(Tokens.bar.weight), layoutOrder = 2 })
 	weightBar.instance.Parent = weightBlock
-	local _, safeNote = header(leftScroll, 6, "bag.safe")
+	local _, safeNote = header(leftFooter, 6, "bag.safe")
 	safeNote.setKey("bag.safe_note")
-	local safeRow = frame("Safe", 7, leftScroll)
+	local safeRow = frame("Safe", 7, leftFooter)
 	listLayout(safeRow, size.cellGap, true)
 	local safeSlots: { Slot } = {}
 	for index = 1, Config.safeCells do
@@ -556,6 +568,13 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		made.cell.instance.LayoutOrder = index
 		safeSlots[index] = made
 	end
+	local function fitLeft()
+		local scale = math.max(uiScale.Scale, 0.01)
+		local footer = leftFooter.AbsoluteSize.Y / scale
+		leftScroll.Size = UDim2.new(1, size.panelPadding - 2, 1, -(footer + size.panelHeaderGap))
+	end
+	leftFooter:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitLeft)
+	fitLeft()
 	local bagZone: Target = { kind = "zone", zone = "bag", active = true }
 	zones.bag = { frame = leftPanel.instance, target = bagZone }
 	drag.register(leftPanel.instance, bagZone, false)
@@ -885,6 +904,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		hints.Visible = not compact and UserInputService.KeyboardEnabled
 		close.instance.Position = UDim2.new(1, if compact then -12 else -24, 0, if compact then 8 else 24)
 		dropZone.Size = UDim2.new(1, 0, 0, math.max(160, panelHeight - 110))
+		fitLeft()
 	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	uiScale:GetPropertyChangedSignal("Scale"):Connect(layout)
@@ -1030,8 +1050,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		drag.register(rightPanel.instance, if container == nil then dropTarget else containerZone, false)
 		containerTitle.setKey(if container then container.titleKey else "container.drop_chest")
 		local items = if open and container then container.items else {}
+		-- Không mở gì thì dòng này ẩn; không tra khóa rỗng (chơi thử 20/12: cảnh báo "Thiếu khóa chuỗi").
 		containerNote.setKey(
-			if opening then "bag.opening" else if container then "loot.item_count" else "",
+			if opening then "bag.opening" elseif container then "loot.item_count" else nil,
 			{ count = Text.number(#items) }
 		)
 		containerNote.instance.Visible = container ~= nil
