@@ -29,6 +29,7 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Danh sách chọn vật lục cạnh tâm ngắm (đề xuất duyệt cùng bản vẽ): hiện khi có từ hai thứ trong tầm, dòng chọn sáng và có phím F, lăn chuột đổi dòng (lúc đó lăn chuột không phóng camera), chạm hay bấm một dòng thì mở thứ đó.
 - Remote mới `UseItem { item }` để nút Dùng trong túi đồ dùng được món không nằm ở ô dùng nhanh (cùng đường dùng đồ với ô dùng nhanh).
 - Ô dùng nhanh trên màn chơi (phím 4 đến 7) theo bản vẽ 3a: ô đồ của bộ khung cỡ 54, số phím góc trên trái, ảnh món, số còn trong balo (hết thì 0 và mờ); chạm để dùng trên máy cảm ứng. Ô đồ hiện ảnh món khi luồng model đã tải icon lên Roblox, chưa có thì hiện tên ngắn.
+- Sửa sau buổi chơi thử 20/12 (P3): trọng lượng và ô an toàn cố định ở đáy bảng trái, chỉ trang bị và lưới balo cuộn; HUD trận ẩn khi đang mở balo hay màn khác (bản vẽ 1a không có HUD phía sau); ô đồ báo độ bền dưới 25% (số cam) và hết độ bền (số đỏ, vết nứt) theo bản vẽ 1b khung 1; thanh chờ mở thùng và dùng đồ theo bản vẽ 2b khung 3 (khung kem, thanh xanh).
 - Logic thuần màn túi đồ `Util/BagView` (ô hiện gì, dòng thông tin, nút nào bật và lý do, kéo được vào đâu) có test Lune.
 
 ## Không làm trong task này
@@ -54,6 +55,8 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 ## Chỗ khác bản vẽ (đợt 2)
 - Thẻ ở hàng thẻ lục đồ là chữ (tên vật chứa), chưa có icon từng loại vật chứa.
 - Viền đứt nét của chỗ vứt là viền liền (Roblox không có viền đứt nét sẵn).
+- Ô trang bị trống chưa có hình mờ của món hợp ô (bản vẽ 1b khung 1): cần icon, làm khi luồng model đã tải icon lên Roblox.
+- Ô dùng nhanh hiện số còn lại trong balo (bản vẽ 3a chỉ có số phím; ô dùng nhanh chặng A có số này): đang hỏi Tuán.
 - Chưa có mũi tên chỉ vật đang chọn trên cảnh 3D; vật đang chọn được tô viền trắng đậm hơn các vật khác.
 
 ## Giả thuyết cần thử

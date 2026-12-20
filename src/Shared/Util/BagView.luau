@@ -28,6 +28,8 @@ export type CellInfo = {
 	rank: number?, -- màu vạch bậc ở chân ô
 	count: number?, -- số chồng góc dưới phải
 	ratio: Ratio?, -- độ bền hay số viên trong băng, góc dưới phải
+	-- Độ bền thấp: "low" dưới 25% (số màu cam), "broken" hết độ bền (số đỏ, vết nứt). Bản vẽ 1b khung 1.
+	wear: string?,
 	locked: boolean, -- món khởi đầu, món nhiệm vụ: không bán, không trao đổi (D-012, D-052)
 }
 
@@ -76,6 +78,9 @@ function BagView.usable(def: ItemDef): boolean
 	return def.use ~= nil or def.repair ~= nil
 end
 
+-- Dưới phần này của độ bền tối đa thì ô báo độ bền thấp (bản vẽ GĐ1.6 1b khung 1: "Độ bền dưới 25%").
+BagView.LOW_DURABILITY = 0.25
+
 function BagView.cell(def: ItemDef, stack: Stack, magazine: number?): CellInfo
 	local info: CellInfo = {
 		id = stack.id,
@@ -89,7 +94,13 @@ function BagView.cell(def: ItemDef, stack: Stack, magazine: number?): CellInfo
 	if def.kind == "gun" and magazine then
 		info.ratio = { value = stack.mag or 0, max = magazine }
 	elseif def.durability and stack.durability then
-		info.ratio = { value = math.floor(stack.durability), max = math.floor(stack.maxDurability or def.durability) }
+		local max = stack.maxDurability or def.durability
+		info.ratio = { value = math.floor(stack.durability), max = math.floor(max) }
+		if stack.durability <= 0 then
+			info.wear = "broken"
+		elseif max > 0 and stack.durability < max * BagView.LOW_DURABILITY then
+			info.wear = "low"
+		end
 	elseif def.stack > 1 or stack.count > 1 then
 		info.count = stack.count
 	end
