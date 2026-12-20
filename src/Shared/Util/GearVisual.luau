@@ -55,6 +55,13 @@ function GearVisual.backPoint(base: BackPoint, backpackDepth: number): BackPoint
 	return { x = base.x, y = base.y, z = base.z + math.max(0, backpackDepth), tilt = base.tilt }
 end
 
+-- Balo nhô ra sau lưng bao nhiêu (stud), để đẩy súng sau lưng ra ngoài balo. Tính trong UpperTorso, z dương là ra
+-- sau: `centerZ` là tâm khung bao balo, `halfZ` là nửa bề dày khung bao theo trục z, `bareBack` là lưng trần
+-- (BodyBackAttachment). Model balo bọc quanh thân (dây đeo vòng ra trước ngực) nên không lấy cả bề dày khung bao.
+function GearVisual.packDepth(centerZ: number, halfZ: number, bareBack: number): number
+	return math.max(0, centerZ + halfZ - bareBack)
+end
+
 -- Hai danh sách có khác nhau không (để chỉ dựng lại khi đồ trên người đổi).
 function GearVisual.same(a: { Piece }, b: { Piece }): boolean
 	if #a ~= #b then
