@@ -31,6 +31,7 @@ export type ItemKind =
 	| "helmet"
 	| "headgear"
 	| "light"
+	| "rig"
 	| "repair"
 	| "material"
 	| "cash"
@@ -93,6 +94,9 @@ export type ItemDef = {
 	weapon: string?, -- kind gun/melee: id trong Data/Weapons
 	cells: number?, -- kind backpack: số ô thêm
 	capacity: number?, -- kind backpack: kg sức mang thêm
+	-- kind rig (túi đeo ngực, D-084 đến D-087): số ngăn dùng nhanh thêm vào sau các ô cố định. Túi không có
+	-- độ bền, không cộng sức mang, không hiện trên nhân vật. Số ngăn là thông số tạm.
+	pouches: number?,
 	repair: RepairSpec?, -- kind repair
 	light: LightSpec?, -- kind light, và headgear có đèn
 	-- Mã model (Contracts/Assets, danh mục src/Shared/Models). nil: khối xám theo nhóm món. Nhiều món dùng chung
@@ -241,16 +245,19 @@ export type Stack = {
 	points: number?,
 }
 
--- Ô trang bị trên người (D-009, D-014, D-019, D-022): balo, hai ô súng như nhau, cận chiến,
--- giáp thân, một ô đội đầu (giáp đầu hoặc mũ đặc biệt).
-export type EquipSlot = "backpack" | "gun1" | "gun2" | "melee" | "armor" | "head"
+-- Ô trang bị trên người (D-009, D-014, D-019, D-022, D-087): balo, hai ô súng như nhau, cận chiến,
+-- giáp thân, một ô đội đầu (giáp đầu hoặc mũ đặc biệt), túi đeo ngực.
+export type EquipSlot = "backpack" | "gun1" | "gun2" | "melee" | "armor" | "head" | "rig"
 
 -- Đồ trên người một người chơi. Server giữ bản gốc; client chỉ nhận bản sao.
 export type Inventory = {
 	equipment: { [string]: Stack }, -- khóa là EquipSlot
 	cells: { [number]: Stack }, -- ô balo 1..n, có thể trống
 	safe: { [number]: Stack }, -- ô an toàn 1..n dưới balo (D-012), chết vẫn giữ
-	quick: { [number]: string }, -- ô dùng nhanh 1..4 (phím 4 đến 7) -> id item
+	-- Ngăn dùng nhanh (D-084 đến D-087, hợp đồng v5): ngăn chứa đồ thật như ô balo (mọi món, một món một ô,
+	-- xếp chồng như balo), không phải phím tắt. Ô 1..quickSlots là ô cố định, sau đó là các ngăn của túi
+	-- đeo ngực đang đeo (ItemDef.pouches). Phím 4, 5, 6... theo thứ tự ô. Chết thì mất như ô balo.
+	quick: { [number]: Stack },
 }
 
 export type Kit = {

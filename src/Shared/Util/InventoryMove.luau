@@ -5,16 +5,19 @@
 --
 -- Chỗ (khớp Remote MoveItem, SplitStack, QuickMove):
 --   "cell" ô balo (key 1..số ô), "safe" ô an toàn (key 1..safeCells), "equip" ô trang bị (key EquipSlot),
+--   "quick" ngăn dùng nhanh (key 1..Inventory.quickCount, hợp đồng v5: ngăn chứa đồ thật như ô balo, D-085),
 --   "container" vật đang mở (key 1..#container, theo thứ tự trong ContainerView).
 -- Luật:
 --   * Thả lên món cùng loại xếp chồng được thì gộp tới giới hạn chồng, phần thừa ở lại chỗ cũ.
 --   * Thả lên món khác thì đổi chỗ hai món, chỉ khi cả hai món hợp chỗ mới của mình.
 --   * Ô trang bị nhận đúng nhóm đồ; ô an toàn không nhận món trang bị và đèn (D-012, D-020, D-037).
 --   * Sau khi chuyển, mọi món trong ô balo phải nằm trong số ô của balo đang đeo (đổi, tháo balo).
+--   * Tháo hay đổi túi đeo ngực: đồ ở ngăn thừa sang ô balo trống, không đủ chỗ thì không chuyển (D-087 T7).
 --   * Không hợp lệ thì không đổi gì và trả về false.
 -- Chuyển nhanh (TẠM, cách Claude hiểu vì thiết kế chỉ ghi "có thêm một thao tác chuyển nhanh", D-026):
 --   vật đang mở -> người (vào ô trang bị nếu trống, rồi balo); người -> vật đang mở khi có vật đang mở;
---   không có vật đang mở: ô balo -> ô trang bị trống, không được thì ô an toàn; ô an toàn và ô trang bị -> balo.
+--   không có vật đang mở: ô balo -> ô trang bị trống, không được thì ngăn dùng nhanh trống (chỉ món dùng
+--   được), không được thì ô an toàn; ô an toàn, ngăn dùng nhanh và ô trang bị -> balo.
 
 local Types = require("../Contracts/Types")
 local Inventory = require("./Inventory")
@@ -23,7 +26,7 @@ type Stack = Types.Stack
 type ItemDef = Types.ItemDef
 type Defs = { [string]: ItemDef }
 
-export type Place = "cell" | "safe" | "equip" | "container"
+export type Place = "cell" | "safe" | "equip" | "quick" | "container"
 
 export type Context = {
 	inv: Types.Inventory,
@@ -35,6 +38,12 @@ export type Context = {
 
 local InventoryMove = {}
 
+-- Món dùng được bằng phím dùng nhanh: có tác dụng dùng (đồ y tế, đồ ăn uống) hoặc là đồ sửa giáp.
+local function usable(def: ItemDef): boolean
+	return def.use ~= nil or def.repair ~= nil
+end
+InventoryMove.usable = usable
+
 local function isIndex(key: any): boolean
 	return type(key) == "number" and key >= 1 and key == math.floor(key)
 end
@@ -44,6 +53,8 @@ local function get(ctx: Context, place: string, key: any): Stack?
 		return ctx.inv.cells[key]
 	elseif place == "safe" and isIndex(key) then
 		return ctx.inv.safe[key]
+	elseif place == "quick" and isIndex(key) then
+		return ctx.inv.quick[key]
 	elseif place == "equip" and type(key) == "string" then
 		return ctx.inv.equipment[key]
 	elseif place == "container" and isIndex(key) and ctx.container then
@@ -57,6 +68,8 @@ local function set(ctx: Context, place: string, key: any, stack: Stack?)
 		ctx.inv.cells[key] = stack :: any
 	elseif place == "safe" then
 		ctx.inv.safe[key] = stack :: any
+	elseif place == "quick" then
+		ctx.inv.quick[key] = stack :: any
 	elseif place == "equip" then
 		ctx.inv.equipment[key] = stack :: any
 	elseif place == "container" then
@@ -71,6 +84,8 @@ local function accepts(ctx: Context, place: string, key: any, def: ItemDef): boo
 		return isIndex(key)
 	elseif place == "safe" then
 		return isIndex(key) and key <= ctx.safeCells and Inventory.safeAllows(def)
+	elseif place == "quick" then
+		return isIndex(key) and key <= Inventory.quickCount(ctx.inv, ctx.defs)
 	elseif place == "equip" then
 		return type(key) == "string" and table.find(Inventory.slotsFor(def.kind), key) ~= nil
 	elseif place == "container" then
@@ -109,6 +124,16 @@ local function compact(ctx: Context, length: number)
 	end
 end
 
+-- Số ô và bảng ô của một chỗ trong túi: ô balo, ô an toàn hay ngăn dùng nhanh.
+local function limitOf(ctx: Context, place: string): (number, { [number]: Stack })
+	if place == "safe" then
+		return ctx.safeCells, ctx.inv.safe
+	elseif place == "quick" then
+		return Inventory.quickCount(ctx.inv, ctx.defs), ctx.inv.quick
+	end
+	return Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells), ctx.inv.cells
+end
+
 -- Ô đích đầu tiên khi người chơi thả vào một chỗ mà không chỉ ô (toKey nil): gộp được thì gộp, rồi ô trống.
 local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemDef): any
 	if place == "equip" then
@@ -120,7 +145,10 @@ local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemD
 		end
 		return slots[1]
 	elseif place == "container" then
-		local list = ctx.container :: { Stack }
+		local list = ctx.container
+		if list == nil then
+			return nil
+		end
 		if def.stack > 1 then
 			for index, other in list do
 				if other ~= stack and Inventory.canMerge(other, stack) and other.count < def.stack then
@@ -130,8 +158,7 @@ local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemD
 		end
 		return #list + 1
 	end
-	local limit = if place == "safe" then ctx.safeCells else Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells)
-	local list = if place == "safe" then ctx.inv.safe else ctx.inv.cells
+	local limit, list = limitOf(ctx, place)
 	if def.stack > 1 then
 		for index = 1, limit do
 			local other = list[index]
@@ -198,7 +225,8 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	end
 	set(ctx, to, toKey, stack)
 	set(ctx, from, key, target)
-	if not cellsFit(ctx) then
+	local rigChanged = (to == "equip" and toKey == "rig") or (from == "equip" and key == "rig")
+	if not cellsFit(ctx) or (rigChanged and not Inventory.fitQuick(ctx.inv, ctx.defs, ctx.baseCells)) then
 		set(ctx, from, key, stack)
 		set(ctx, to, toKey, target)
 		return false
@@ -214,7 +242,7 @@ local function splitInto(ctx: Context, stack: Stack, count: number, to: string, 
 	if def == nil or to == "equip" or not accepts(ctx, to, toKey, def) then
 		return false
 	end
-	if to == "cell" and toKey > Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells) then
+	if (to == "cell" or to == "quick") and toKey > (limitOf(ctx, to)) then
 		return false
 	end
 	local target = get(ctx, to, toKey)
@@ -264,8 +292,7 @@ function InventoryMove.split(ctx: Context, from: string, key: any, count: any, t
 		table.insert(ctx.container :: { Stack }, key + 1, part)
 		return true
 	end
-	local limit = if from == "safe" then ctx.safeCells else Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells)
-	local list = if from == "safe" then ctx.inv.safe else ctx.inv.cells
+	local limit, list = limitOf(ctx, from)
 	for index = 1, limit do
 		if list[index] == nil then
 			stack.count -= count
@@ -300,6 +327,9 @@ function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (strin
 				return "equip", slot
 			end
 		end
+		if usable(def) and firstTarget(ctx, "quick", stack, def) ~= nil then
+			return "quick", nil
+		end
 		if Inventory.safeAllows(def) then
 			return "safe", nil
 		end
@@ -319,7 +349,7 @@ function InventoryMove.quickMove(ctx: Context, from: string, key: any): boolean
 		local list = ctx.container :: { Stack }
 		return Inventory.takeFrom(list, key, ctx.inv, ctx.defs, ctx.baseCells) > 0
 	end
-	if to == "cell" or to == "safe" then
+	if to == "cell" or to == "safe" or to == "quick" then
 		-- Gộp vào mọi chồng cùng loại trước, phần còn lại vào ô trống.
 		local moved = false
 		while true do
