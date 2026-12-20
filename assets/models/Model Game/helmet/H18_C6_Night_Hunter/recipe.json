@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H18",
+    "code": "N61",
+    "tier": 6,
+    "title": "Night Hunter",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "454a72",
+      "575c88",
+      "323555",
+      "7077a8",
+      "b594f1"
+    ],
+    "colors": {
+      "plate": "494f78",
+      "bevel": "6d74a5",
+      "trim": "2a2d49",
+      "strap": "3b3b60",
+      "accent": "b594f1",
+      "cup": "3a3f61",
+      "mount": "5e6492",
+      "metal": "5b5f88",
+      "rim": "191c32",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "494c6d",
+      "foam": "242741",
+      "lining": "343556",
+      "recess": "10111f",
+      "wire": "262639",
+      "pad": "2b2c4a",
+      "stitch": "e2c6ff",
+      "hinge": "2a2d49",
+      "clamp": "494c6d",
+      "bright": "aab9bc",
+      "felt": "242741",
+      "core": "0f111e",
+      "patch": "343556"
+    },
+    "seed": 2718,
+    "camera": [
+      34,
+      6,
+      2.3
+    ]
+  },
+  "triangles": {
+    "Helmet": 9432
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "6c45803fbd990e85429cade7441e2e36d13c1803fc1098e86bedb442b0b68973",
+    "helmet.blend": "2215e4a0ef7e4c86e6d03195c8d717efad780755cc4967d44976ec446593fb20",
+    "helmet.fbx": "c9418cda60b3d1727e5b7f4a7a3037e662d5729c538cff457d8059421196847a",
+    "palette.png": "9159b83e90c705d147567d2258bde52a797161d11f6d415b8fc0d610c7aa3d35",
+    "preview.png": "1b4a6f0e4e3cb3cc58407074f0393f4bde8d3b50076c03f887c2ff6b7330a89e",
+    "side.png": "7060029bde96ce3da9c256383dd8fc34d79956fb78fbab0affb64828d1f7f720"
+  }
+}

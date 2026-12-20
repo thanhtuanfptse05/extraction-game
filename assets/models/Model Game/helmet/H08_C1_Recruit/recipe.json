@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H08",
+    "code": "M10",
+    "tier": 1,
+    "title": "Recruit",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "bb9b6f",
+      "c9ac7e",
+      "86694f",
+      "e0c596",
+      "f69d4b"
+    ],
+    "colors": {
+      "plate": "c7aa7a",
+      "bevel": "dfc495",
+      "trim": "705442",
+      "strap": "98704e",
+      "accent": "f69d4b",
+      "cup": "9d815f",
+      "mount": "d5b989",
+      "metal": "ab957a",
+      "rim": "493a31",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "897762",
+      "foam": "624b3c",
+      "lining": "876449",
+      "recess": "2d241e",
+      "wire": "423735",
+      "pad": "725640",
+      "stitch": "f3ddb3",
+      "hinge": "705442",
+      "clamp": "897762",
+      "bright": "aab9bc",
+      "felt": "624b3c",
+      "core": "2c231d",
+      "patch": "876449"
+    },
+    "seed": 2708,
+    "camera": [
+      32,
+      4,
+      2.16
+    ]
+  },
+  "triangles": {
+    "Helmet": 5480
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "1528fb7db6ec80bddd506c943ce243db5f63038a47b079357e7c7cf33dedf35c",
+    "helmet.blend": "28795294d61b3efabb298896490ff4933b8dc02fd1f5d6e32f811961c3adc959",
+    "helmet.fbx": "51f2bfef6e42f6889831dac6ab2acc7848653af751d6045d457c4a0b00b27759",
+    "palette.png": "0c840ceec28eb8831205387443d4d6c44340fed091ec7e9e48a162c4a8645cb8",
+    "preview.png": "74dfcd3728f8a5fc6ea26ccd8ad68a3f9216bc2d750d4fcca16432c8a50864b0",
+    "side.png": "9804d77988edc150a2d8eb6e50fc9ef5a3c7c3c470a87572299bb93073eb3212"
+  }
+}

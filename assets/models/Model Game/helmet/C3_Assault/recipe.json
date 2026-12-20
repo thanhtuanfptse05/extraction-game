@@ -1,0 +1,56 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 6,
+    "tier": 3,
+    "title": "Assault",
+    "seed": 1603,
+    "cover": [
+      "6084a1",
+      "6e92af",
+      "3f5971",
+      "84a8c5",
+      "70d4df"
+    ],
+    "colors": {
+      "plate": "6084a1",
+      "bevel": "80a4c1",
+      "trim": "32485d",
+      "strap": "435e76",
+      "accent": "70d4df",
+      "cup": "4a6780",
+      "mount": "7296b3",
+      "metal": "627d97",
+      "rim": "202d42",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "4e6479",
+      "foam": "2c3e53",
+      "lining": "3c556c",
+      "recess": "141c29",
+      "wire": "212c3c",
+      "pad": "32465d",
+      "stitch": "d7ebef",
+      "hinge": "32485d",
+      "clamp": "4e6479",
+      "bright": "aab9bc",
+      "felt": "2c3e53",
+      "core": "131b28",
+      "patch": "3c556c"
+    },
+    "pattern": "solid-double-slash"
+  },
+  "triangles": {
+    "Helmet": 9054
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "9a3b1df597348c49439b1ea03024eaa67980f229f1c28f5d752be8adc7776f10",
+    "helmet.blend": "32d40053da8ad7c839d8cf8c9e5149def3c98baa22b69843e4de934fb46a633e",
+    "helmet.fbx": "9caf44fd0d6543cf7e67ef6db9f49cdd4932c5987b5e0b0dc17f32696791aeba",
+    "palette.png": "0c000becff62edcacc331b766376c5822a375aefb8d2752ac3d487b3f6128421",
+    "preview.png": "a49412ecc9fc1decdb474b01b6d2e1378a074753e5648f508355cd4f046b88be",
+    "side.png": "14acdc2c8be4e63c11716b4c28c4ed3d90bdb3bcf0220f8ae7159bbc5ba930bd"
+  }
+}

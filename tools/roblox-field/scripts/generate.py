@@ -1,25 +1,31 @@
-"""Route a single Field category into an isolated Blender process per invocation."""
-
+"""Route reviewed Field presets and historical builders, one category per invocation."""
 from pathlib import Path
 import runpy
 import sys
 
-CATEGORIES = ("backpack", "armor", "helmet", "weapon")
+CATEGORIES = ("sets", "backpack", "armor", "helmet", "weapon")
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
     if not args or args[0] in ("-h", "--help", "--list"):
         print("Field: choose", ", ".join(CATEGORIES))
-        print("Pass <category> --help to see that generator's arguments.")
+        print("Use sets --list, <category> --help or <category> --legacy --help.")
         return
     role, *rest = args
     if role not in CATEGORIES:
         raise ValueError("Unknown field category " + role)
-    path = ROOT / "modules" / role / "scripts" / "generate.py"
     sys.dont_write_bytecode = True
-    sys.argv = [str(path), "--", *rest]
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import gear
+    if gear.handles(role, rest):
+        gear.run(role, rest)
+        return
+    path = ROOT / "modules" / role / "scripts" / "generate.py"
+    if not path.is_file():
+        raise ValueError("This builder needs the full local skill. Approved sets are available using sets --tier all.")
+    sys.argv = [str(path), "--", *(x for x in rest if x != "--legacy")]
     runpy.run_path(str(path), run_name="__main__")
 
 

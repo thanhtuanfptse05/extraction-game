@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H14",
+    "code": "M41",
+    "tier": 4,
+    "title": "Modular Combat",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "9a6b48",
+      "ae7e53",
+      "6a4a39",
+      "cb9b64",
+      "f5b950"
+    ],
+    "colors": {
+      "plate": "a5744d",
+      "bevel": "c99863",
+      "trim": "563d33",
+      "strap": "7a5139",
+      "accent": "f5b950",
+      "cup": "7f5a41",
+      "mount": "ba8959",
+      "metal": "977758",
+      "rim": "362d2b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "795f46",
+      "foam": "4a3730",
+      "lining": "6b4936",
+      "recess": "211c1b",
+      "wire": "352b2b",
+      "pad": "594032",
+      "stitch": "f1cc8c",
+      "hinge": "563d33",
+      "clamp": "795f46",
+      "bright": "aab9bc",
+      "felt": "4a3730",
+      "core": "201b1a",
+      "patch": "6b4936"
+    },
+    "seed": 2714,
+    "camera": [
+      32,
+      6,
+      2.18
+    ]
+  },
+  "triangles": {
+    "Helmet": 7334
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "f3433009a1577b85a69b6efb1afa7c697802a092bf3a589e5818e1f69a181db1",
+    "helmet.blend": "1e04df75c437fda0f9a772d2c44658509ed2012a43da801769eb7db1082afd4c",
+    "helmet.fbx": "bca1afd7285d5fc28e53477af653d45ec5b3d71bfa5fdb67e2a2b2d58ec843a8",
+    "palette.png": "f9bbf9152f30a9a497041a853b498e5435acf392eb4e25666b3df79587c8c15f",
+    "preview.png": "24c9300eb01baaa7d6f87a6cbdd029f3dab51c35e6540947c7c770ca59c59f77",
+    "side.png": "6bfa6a3772be494c9522d13dd488c88454b31e7d28ff1cc77fe431133ba0695f"
+  }
+}

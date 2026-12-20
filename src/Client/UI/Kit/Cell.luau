@@ -23,6 +23,7 @@ export type View = {
 	chip: number?, -- số cấp trong ô màu góc trên trái (giáp, đạn, đồ sửa giáp; bản vẽ GĐ1.6 1a chú thích 2)
 	chipColors: { Color3 }?, -- màu ô số cấp (một màu, hoặc các mốc cầu vồng)
 	tagged: boolean?, -- mác khóa vàng góc trên phải (đồ khởi đầu, đồ nhiệm vụ; bản vẽ 1b khung 1)
+	dimmed: boolean?, -- mờ cả ô như ô bị khóa nhưng không có ổ khóa (ô dùng nhanh đã hết món)
 }
 
 -- Khi đang kéo một món qua ô: nhận được (viền xanh lá) hay không (mờ, dấu cấm). Bản vẽ GĐ1.6 1b khung 2.
@@ -206,6 +207,20 @@ function Cell.create(options: Options): Cell
 	countLabel.instance.AnchorPoint = Vector2.new(1, 1)
 	countLabel.instance.Position = UDim2.new(1, -(size.stroke + size.cellCountX), 1, -(size.stroke + size.cellCountY))
 	countLabel.instance.ZIndex = 3
+	-- Số góc dưới phải không bao giờ tràn khỏi ô: hộp rộng bằng ô trừ lề, chữ dài ("300/300") tự nhỏ lại
+	-- (lần chơi thử 20/12: số của hai ô cạnh nhau dính liền).
+	local countSize = countLabel.instance.TextSize
+	countLabel.instance.AutomaticSize = Enum.AutomaticSize.None
+	countLabel.instance.Size = UDim2.new(1, -(size.stroke + size.cellCountX) * 2, 0, countSize)
+	for _, text in { countLabel.instance :: Instance, table.unpack(countLabel.instance:GetChildren()) } do
+		if text:IsA("TextLabel") then
+			text.TextScaled = true
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MaxTextSize = countSize
+			limit.MinTextSize = 8
+			limit.Parent = text
+		end
+	end
 
 	local strip = Instance.new("Frame")
 	strip.Name = "Tier"
@@ -334,7 +349,7 @@ function Cell.create(options: Options): Cell
 			selected = selected,
 			locked = locked,
 		})
-		if dropState == "reject" then
+		if dropState == "reject" or (current ~= nil and current.dimmed == true) then
 			look.transparency = math.max(look.transparency, Tokens.motion.lockedTransparency)
 		end
 		face.BackgroundColor3 = Color3.fromHex(look.background)
@@ -356,13 +371,20 @@ function Cell.create(options: Options): Cell
 		icon.Image = image or ""
 		icon.Visible = image ~= nil
 		local count = if current then current.count else nil
-		local box = Style.cellNameBox(height, cornerLabel.instance.Visible, count ~= nil)
-		nameLabel.instance.Position = UDim2.fromOffset(box.side, box.top)
-		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(box.top + box.bottom))
-		nameLabel.instance.TextSize = box.textSize
-		nameLabel.instance.Visible = current ~= nil and image == nil and box.visible
-		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
 		local countText = if current then current.countText else nil
+		local chipNumber = if current then current.chip else nil
+		-- Tên món nằm giữa chữ góc (hoặc ô số cấp) và số góc dưới, không bị chúng đè (chơi thử 20/12).
+		local box = Style.cellNameBox(height, cornerLabel.instance.Visible, count ~= nil or countText ~= nil)
+		local top = box.top
+		if chipNumber ~= nil then
+			top = math.max(top, size.stroke + 2 + CHIP + size.cellNameGap)
+		end
+		local fits = height - top - box.bottom >= box.textSize
+		nameLabel.instance.Position = UDim2.fromOffset(box.side, top)
+		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + box.bottom))
+		nameLabel.instance.TextSize = box.textSize
+		nameLabel.instance.Visible = current ~= nil and image == nil and fits
+		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil or countText ~= nil
 		countLabel.setValue(countText or (if count then Text.number(count) else ""))
 		local tiers = if current then current.tierColors else nil
@@ -373,7 +395,6 @@ function Cell.create(options: Options): Cell
 		elseif tier then
 			Cell.paint(strip, { tier })
 		end
-		local chipNumber = if current then current.chip else nil
 		chip.Visible = chipNumber ~= nil
 		if chipNumber then
 			chipLabel.setValue(Text.number(chipNumber))
