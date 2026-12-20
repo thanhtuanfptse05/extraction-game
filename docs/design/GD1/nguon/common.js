@@ -62,13 +62,13 @@ function quickBar(style, o = {}) {
 function assignRow(n, o = {}) {
   return `<div class="assign" style="${o.style || ""}"><span class="al">${L("assign")}</span>${QKEYS.slice(0, n).map((k) => `<span class="btn ${k === o.cur ? "ok" : "neu"} sq">${k}</span>`).join("")}</div>`;
 }
-// Bảng giữa khi chọn túi đeo ngực đang đeo. o.locked: Cởi ra bị khóa vì đồ ở ngăn thừa không vừa balo.
+// Bảng giữa khi chọn túi đeo ngực đang đeo. o.locked: Cởi ra và Vứt bị khóa vì đồ ở ngăn thừa không vừa balo (D-087 T7).
 function rigInfo(w, o = {}) {
   const ic = o.ic || "rig5", t = o.t || 5, n = o.pouches || 3;
   return infoPanel({
     w, ic, t, isz: 110, name: NM(ic), sub: L("rigKind", { n }),
     rows: [[L("rank"), tierBadge(t)], [L("pouches"), String(n)], [L("wt"), o.kg || "1,1 kg"], [L("value"), o.value || "420"]],
-    acts: btn(L("unequip"), o.locked ? "dis" : "sec") + btn(L("drop"), "dan"),
+    acts: btn(L("unequip"), o.locked ? "dis" : "sec") + btn(L("drop"), o.locked ? "dis" : "dan"),
     extra: o.locked ? `<div class="why"><svg><use href="#g-no"/></svg><span>${L("rigFit")}</span></div>` : "",
   });
 }
