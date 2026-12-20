@@ -84,7 +84,7 @@ Trường mới chỉ thêm (không đổi tên, không đổi kiểu) thì `Rec
 
 ## Thử trong Studio
 
-- Thử nhanh: đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server, dữ liệu không ra kho thật.
+- Thử nhanh: đặt `workspace:SetAttribute("StudioTestNoSave", true)` ở chế độ Edit rồi Play, dữ liệu không ra kho thật. Phải đặt trước Play, vì DataService chỉ đọc thuộc tính lúc nạp hồ sơ người chơi. Stop xong thì xóa thuộc tính; nếu quên thì ngoài Studio nó vẫn bị bỏ qua.
 - Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Bỏ `StudioTestNoSave`, Play, Stop, Play lại. Output in số món trên người và tiền khi tải hồ sơ.
 
 ## Trường tạm
