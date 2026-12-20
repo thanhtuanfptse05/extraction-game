@@ -12,19 +12,19 @@
 Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn mà vẫn cho nhìn và bắn qua; ban đêm có đèn pin cầm tay và mũ có đèn, đèn hao độ bền và làm lộ vị trí; nhìn một nhân vật là thấy giáp, vật đội đầu, balo to hay nhỏ và khẩu súng sau lưng.
 
 ## Nguồn
-[Bản thiết kế hợp nhất](https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo) mục 1 (lăn né), mục 2 và 3 (vật nấp), mục 5 và 13 (đồ trên người), mục 9 "Nguồn sáng", mục 11 phần 2 (độ bền); D-006, D-007, D-014, D-019, D-020, D-024, D-026, D-032, D-057, D-068, D-083. Phiếu giai đoạn GĐ1. Tệp chia việc GĐ1, mục 3.
+[Bản thiết kế hợp nhất](https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo) mục 1 (lăn né), mục 2 và 3 (vật nấp), mục 5 và 13 (đồ trên người), mục 9 "Nguồn sáng", mục 11 phần 2 (độ bền); D-006, D-007, D-014, D-019, D-020, D-024, D-026, D-032, D-057, D-068, D-083, D-084 đến D-087 (ngăn dùng nhanh, túi đeo ngực; hợp đồng v5). Phiếu giai đoạn GĐ1. Tệp chia việc GĐ1, mục 3.
 
 ## Luật của thiết kế (giữ nguyên)
 - Lăn né tốn thể lực và có thời gian chờ giữa hai lần, ở cả PvE và PvP; thời gian chờ là thông số tạm (D-007, D-024, D-032). Gãy xương thì không lăn (GĐ1.4).
 - Vật nấp khác vật cản: thấp cỡ nửa người hoặc che một bên, vẫn cho nhìn và bắn được. Viên trúng vật nấp bị chặn, viên đi qua chỗ hở thì trúng (D-006, D-007).
-- Đèn pin cầm như một món đồ bình thường; lúc cầm đèn không dùng được súng. Đèn pin không có ô riêng: nằm trong balo, lấy ra cầm như các món dùng được khác (D-057, D-083). Mũ có đèn là mũ đặc biệt ở ô đội đầu, không đội cùng giáp đầu (D-014). Đèn gắn súng đi cùng phụ kiện súng, làm sau (D-020, D-057).
+- Đèn pin cầm như một món đồ bình thường; lúc cầm đèn không dùng được súng. Đèn pin không có ô riêng: nằm trong balo hoặc túi đeo ngực, lấy ra cầm như các món dùng được khác (D-057, D-083, D-084 đến D-087). Mũ có đèn là mũ đặc biệt ở ô đội đầu, không đội cùng giáp đầu (D-014). Đèn gắn súng đi cùng phụ kiện súng, làm sau (D-020, D-057).
 - Đèn và mũ đặc biệt có độ bền (D-020). Bật đèn thì phát sáng và làm lộ vị trí (D-014). PvP luôn là ban ngày.
 - Trên nhân vật hiện giáp, mũ hoặc giáp đầu, balo (nhìn là biết to hay nhỏ) và khẩu súng thứ hai đeo sau lưng; vũ khí cận chiến không hiện khi không cầm (D-026). Mỗi cấp giáp trông khác nhau (D-019).
 
 ## Cách hiểu của Claude (thiết kế chưa nói; làm theo cách này trừ khi Tuán nói khác)
 1. Thời gian chờ lăn né hiện trên HUD theo bản vẽ. Tính từ lúc bắt đầu lăn: lăn 0,4 giây rồi chờ thêm 0,6 giây (số đang có từ A2).
 2. Vật nấp không đẩy camera lại gần. Kẻ địch thấy phần người nhô lên khỏi vật nấp, như người chơi thấy kẻ địch nhô lên (đã có từ A1).
-3. Lấy đèn pin ra: gán đèn vào ô dùng nhanh, bấm phím ô đó để cầm (thuộc tính `Held = "light"`); bấm lại hoặc rút súng để cất, rút súng có thời gian rút như đổi súng. Đang cầm đèn pin thì phím đèn bật tắt đèn pin; không cầm thì phím đèn bật tắt mũ có đèn.
+3. Lấy đèn pin ra: đặt đèn vào một ngăn dùng nhanh (hợp đồng v5: ngăn chứa đồ thật), bấm phím ngăn đó để cầm; nút Dùng trong màn túi đồ cũng lấy ra được (thuộc tính `Held = "light"`); bấm lại hoặc rút súng để cất, rút súng có thời gian rút như đổi súng. Đang cầm đèn pin thì phím đèn bật tắt đèn pin; không cầm thì phím đèn bật tắt mũ có đèn.
 4. Đèn chỉ hao khi bật. Hết độ bền thì tự tắt, không bật lại được, món vẫn nằm trong túi (thiết kế chưa có cách sửa đèn).
 5. Lộ vị trí: người khác thấy chùm sáng thật trong thế giới; lính thấy người bật đèn từ xa hơn, trời càng tối càng xa.
 6. Cầm dao, đèn pin hay tay không thì cả hai súng đeo sau lưng. Mỗi ô súng có chỗ riêng sau lưng (ô 1 chéo sang một bên, ô 2 chéo ngược lại), để khẩu không nhảy chỗ khi đổi súng; đeo balo thì súng đẩy ra sau balo. Đèn pin đang cầm hiện trong tay.
@@ -50,7 +50,7 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 **Đợt 4:**
 9. Đèn: `LightService` (server) gắn chùm sáng thật (tầm, độ sáng, góc lấy từ `light` của món đèn) vào đèn pin trong tay hoặc mũ có đèn; bật tắt qua Remote `ToggleLight` (server kiểm tần suất, kiểm còn độ bền, kiểm đang cầm đèn hay đội mũ có đèn); mỗi 0,5 giây trừ độ bền theo `light.drain`; đặt `LightOn` lên nhân vật. Độ bền đổi ngoài giao dịch nên ghi qua `DataService.saveBody` khi hết trận như đạn trong băng.
 10. `VisionController`: đèn bật thì vùng nhìn rõ ban đêm dài theo chùm đèn (`Light.coneRange`). Luồng giáp dùng `Light.detectRange` trong `EnemyService`.
-11. Chỉ báo đèn trên HUD theo bản vẽ (`UI/LightHud`, `LightController`): loại đèn, Bật, Tắt, Hết, thanh độ bền vàng, dưới 20% cam, hết thì đỏ; phím L (đề xuất duyệt cùng bản vẽ). PC: góc dưới phải trên ô vũ khí; máy cảm ứng: góc trên phải, chưa có nút bóng đèn (nút cảm ứng làm ở GĐ6). Ô dùng nhanh có đèn pin: `ItemUseService.registerUse("light", { replace })` gọi `WeaponService.hold` của luồng giáp (PR 59); đèn pin đang cầm hiện trên tay phải (model `HeldLight` qua `Spawner`).
+11. Chỉ báo đèn trên HUD theo bản vẽ (`UI/LightHud`, `LightController`): loại đèn, Bật, Tắt, Hết, thanh độ bền vàng, dưới 20% cam, hết thì đỏ; phím L (đề xuất duyệt cùng bản vẽ). PC: góc dưới phải trên ô vũ khí; máy cảm ứng: góc trên phải, chưa có nút bóng đèn (nút cảm ứng làm ở GĐ6). Dùng đèn pin: `ItemUseService.registerUse("light", { replace })` gọi `WeaponService.hold` của luồng giáp (PR 59); bấm phím ngăn thì cầm đúng món trong ngăn đó (`source` của hợp đồng v5); đèn pin đang cầm hiện trên tay phải (model `HeldLight` qua `Spawner`).
 12. Model thật cho đèn pin và mũ có đèn khi luồng model có (hiện là khối xám dự phòng).
 
 ## Thông số tạm (Tuán chỉnh khi chơi thử)
@@ -96,7 +96,7 @@ Logic thuần có test (đợt 1) → hợp đồng GĐ1.0 merge → lăn né, v
    Lăn xong thấy icon chờ lăn cạnh thanh thể lực, kim quét hết vòng thì icon ẩn.
 
 Đợt 4:
-6. Chờ trời tối. Gán đèn pin vào ô dùng nhanh, bấm phím ô đó: cầm đèn, súng lên lưng, không bắn được. Bấm phím đèn: chùm sáng, vùng nhìn rõ xa hơn.
+6. Chờ trời tối. Đặt đèn pin vào một ngăn dùng nhanh, bấm phím ngăn đó: cầm đèn, súng lên lưng, không bắn được. Bấm phím đèn: chùm sáng, vùng nhìn rõ xa hơn.
 7. Đội mũ có đèn, bật đèn: vẫn bắn được.
 8. Ban đêm, bật đèn rồi tắt đèn khi lại gần trại lính: bật đèn thì lính phát hiện từ xa hơn.
 9. Đặt `drainTestMul = 30` trong `Config/Light`: đèn hết độ bền, tự tắt, không bật lại được, chỉ báo đèn về 0.

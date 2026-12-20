@@ -51,6 +51,11 @@ local function findByUid(inv: Types.Inventory, uid: string): Types.Stack?
 			return stack
 		end
 	end
+	for _, stack in inv.quick do
+		if stack.uid == uid then
+			return stack
+		end
+	end
 	for _, stack in inv.safe do
 		if stack.uid == uid then
 			return stack
@@ -80,11 +85,12 @@ function Light.activeSource(inv: Types.Inventory?, held: any, heldItem: any, def
 	return nil
 end
 
--- Chọn món đèn để lấy ra khi bấm ô dùng nhanh có món `id`: món còn độ bền trước, không có thì món nào cũng được;
--- cùng loại thì ô balo số nhỏ trước, rồi tới ô an toàn. nil khi túi không có món đó.
+-- Chọn món đèn để lấy ra khi dùng món `id` mà không chỉ rõ món nào (nút Dùng của màn túi đồ): món còn độ bền
+-- trước, không có thì món nào cũng được; cùng loại thì ô balo số nhỏ trước, rồi tới ngăn dùng nhanh (thứ tự của
+-- Inventory.carried). Ô an toàn không chứa được đèn (D-020). nil khi túi không có món đó.
 function Light.pickToHold(inv: Types.Inventory, id: string): Types.Stack?
 	local ordered: { Types.Stack } = {}
-	for _, list in { inv.cells, inv.safe } do
+	for _, list in { inv.cells, inv.quick } do
 		local keys: { number } = {}
 		for index, stack in list do
 			if stack.id == id then

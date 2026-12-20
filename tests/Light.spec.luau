@@ -95,6 +95,11 @@ return function(t)
 		local head = Light.activeSource(inv, "gun1", "g", DEFS)
 		t.eq(head and head.where, "head")
 		t.eq(head and head.stack.uid, "h")
+		-- Đèn pin trong ngăn dùng nhanh (hợp đồng v5) cũng cầm được.
+		inv.cells[3] = nil
+		inv.quick[2] = stack("f", "flash", 100)
+		local pouch = Light.activeSource(inv, "light", "f", DEFS)
+		t.eq(pouch and pouch.where, "hand")
 		-- Đèn pin đang cầm đã rời túi: về mũ có đèn.
 		local gone = Light.activeSource(inv, "light", "khong-co", DEFS)
 		t.eq(gone and gone.where, "head")
@@ -103,24 +108,27 @@ return function(t)
 		t.eq(Light.activeSource(nil, "light", "f", DEFS), nil)
 	end)
 
-	t.test("lấy đèn pin ra: món còn độ bền trước, ô balo số nhỏ trước ô an toàn", function()
-		local inv: Types.Inventory = {
-			equipment = {},
-			cells = { [7] = stack("a", "flash", 0), [2] = stack("b", "flash", 50), [5] = stack("c", "flash", 80) },
-			safe = { [1] = stack("d", "flash", 300) },
-			quick = {},
-		}
-		local picked = Light.pickToHold(inv, "flash")
-		t.eq(picked and picked.uid, "b")
-		inv.cells[2] = nil
-		inv.cells[5] = nil
-		picked = Light.pickToHold(inv, "flash")
-		t.eq(picked and picked.uid, "d")
-		inv.safe[1] = nil
-		picked = Light.pickToHold(inv, "flash")
-		t.eq(picked and picked.uid, "a")
-		t.eq(Light.pickToHold(inv, "lamp"), nil)
-	end)
+	t.test(
+		"lấy đèn pin ra: món còn độ bền trước, ô balo số nhỏ trước ngăn dùng nhanh",
+		function()
+			local inv: Types.Inventory = {
+				equipment = {},
+				cells = { [7] = stack("a", "flash", 0), [2] = stack("b", "flash", 50), [5] = stack("c", "flash", 80) },
+				safe = {},
+				quick = { [1] = stack("d", "flash", 300) },
+			}
+			local picked = Light.pickToHold(inv, "flash")
+			t.eq(picked and picked.uid, "b")
+			inv.cells[2] = nil
+			inv.cells[5] = nil
+			picked = Light.pickToHold(inv, "flash")
+			t.eq(picked and picked.uid, "d")
+			inv.quick[1] = nil
+			picked = Light.pickToHold(inv, "flash")
+			t.eq(picked and picked.uid, "a")
+			t.eq(Light.pickToHold(inv, "lamp"), nil)
+		end
+	)
 
 	t.test("nấc độ bền gửi cho máy người chơi và màu thanh", function()
 		t.eq(Light.step(300, 300, 20), 20)

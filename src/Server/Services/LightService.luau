@@ -1,7 +1,8 @@
 --!strict
 -- Đèn pin cầm tay và mũ có đèn trong trận (phiếu docs/demos/GD1.5-phan-con-lai.md mục 9; D-014, D-020, D-057, D-083).
---   * Đèn pin không có ô riêng: bấm ô dùng nhanh có đèn pin là lấy ra cầm (WeaponService.hold, súng lên lưng, không
---     bắn được); bấm lại là cất, cầm lại vũ khí. Đèn pin đang cầm hiện trên tay phải (model "HeldLight").
+--   * Đèn pin không có ô riêng, nằm trong balo hoặc túi đeo ngực (D-083, D-084 đến D-087): bấm phím ngăn dùng nhanh
+--     có đèn pin là lấy ra cầm (WeaponService.hold, súng lên lưng, không bắn được); bấm lại là cất, cầm lại vũ khí.
+--     Đèn pin đang cầm hiện trên tay phải (model "HeldLight").
 --   * Phím đèn (Remote ToggleLight): đang cầm đèn pin thì bật tắt đèn pin, không thì bật tắt mũ có đèn ở ô đội đầu
 --     (Util/Light.activeSource). Hết độ bền thì không bật được.
 --   * Bật đèn: chùm sáng thật (SpotLight, tầm, độ sáng, góc theo `light` của món) mà mọi người đều thấy; thuộc tính
@@ -194,19 +195,25 @@ local function onToggle(player: Player)
 	turnOn(player, source)
 end
 
--- Ô dùng nhanh có đèn pin: lấy ra cầm, hoặc cất nếu đang cầm đúng loại đó.
-local function onUseLight(player: Player, def: Types.ItemDef)
+-- Dùng món đèn pin: lấy ra cầm, hoặc cất nếu đang cầm. Bấm phím ngăn dùng nhanh (`source`, hợp đồng v5) thì cầm
+-- đúng món trong ngăn đó; nút Dùng của màn túi đồ (không có `source`) thì chọn món theo Light.pickToHold.
+-- WeaponService.hold với uid đang cầm là cất đèn.
+local function onUseLight(player: Player, def: Types.ItemDef, source: ItemUseService.Source?)
 	local character = player.Character
 	local inv = InventoryService.get(player)
 	if character == nil or inv == nil then
 		return
 	end
 	local current = sourceOf(player)
-	if current and current.where == "hand" and current.def.id == def.id then
-		WeaponService.hold(player, nil)
-		return
+	local stack: Types.Stack? = nil
+	if source and source.place == "quick" then
+		local inPouch = inv.quick[source.key]
+		stack = if inPouch and inPouch.id == def.id then inPouch else nil
+	elseif current and current.where == "hand" and current.def.id == def.id then
+		stack = current.stack
+	else
+		stack = Light.pickToHold(inv, def.id)
 	end
-	local stack = Light.pickToHold(inv, def.id)
 	if stack then
 		WeaponService.hold(player, stack.uid)
 	end

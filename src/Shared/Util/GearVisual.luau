@@ -2,7 +2,8 @@
 -- Logic thuần cho đồ hiện trên nhân vật (Bản thiết kế hợp nhất mục 5 và mục 13 "Đồ trên người";
 -- D-019, D-026, D-068; phiếu docs/demos/GD1.5-phan-con-lai.md). Test bằng Lune.
 --   * Hiện giáp thân, vật đội đầu (giáp đầu hoặc mũ đặc biệt), balo và súng không cầm trên tay (đeo sau lưng).
---   * Vũ khí cận chiến không hiện khi không cầm. Món đang cầm do phần cầm tay vẽ, không nằm ở đây.
+--   * Vũ khí cận chiến không hiện khi không cầm. Túi đeo ngực (ô "rig", hợp đồng v5) không hiện (D-087).
+--     Món đang cầm do phần cầm tay vẽ, không nằm ở đây.
 --   * Model (thật hay khối xám đúng cỡ) lấy từ module Models/Spawner của luồng model; balo to nhỏ theo model.
 -- Chỗ gắn ở đây là tên logic; tên Attachment thật lấy từ hợp đồng model (Contracts/Assets, GĐ1.0): body là
 -- BodyFrontAttachment, head là HatAttachment, back là BodyBackAttachment, back_gun_1 và back_gun_2 là hai điểm sau
