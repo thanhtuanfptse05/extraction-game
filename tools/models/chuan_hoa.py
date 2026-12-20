@@ -1,7 +1,8 @@
 """Chuẩn hóa model có sẵn (assets/models/Model Game) để đưa vào game (phiếu docs/demos/GD1.7-dua-model-vao-game.md).
 
 Chạy bằng Blender 5.3 hoặc gói bpy 5.3 (cloud: pip install bpy==5.3.1), từ gốc repo:
-  blender -b --factory-startup --python-exit-code 1 -P tools/models/chuan_hoa.py -- [--chi id1,id2] [--khong-anh]
+  blender -b --factory-startup --python-exit-code 1 -P tools/models/chuan_hoa.py -- [--chi id1,id2] [--khong-anh] [--ra dir]
+  --ra dir: ghi FBX, texture, icon, ảnh kiểm vào dir thay vì assets/ (chỉ cần số đo mới, giữ nguyên tệp đã tải lên).
   python -I -c "import runpy, sys; sys.argv = ['x', '--chi', 'wpn_rifle_sample']; runpy.run_path('tools/models/chuan_hoa.py')"
 
 Đọc tools/models/danh_sach_gd1.json. Mỗi món đi qua đúng một khâu chung (skill roblox-game-builder,
@@ -52,16 +53,20 @@ TAM_GIAC_TOI_DA = 20000  # giới hạn một mesh của Roblox
 TAM_GIAC_CANH_BAO = {"sung": 8000, "dao": 5000, "cam": 9000, "giap": 10000, "mu": 10000, "balo": 5000}
 
 # Điểm thân R15 trên khung R15 của Codex (Blender, stud, chân ở z = 0, nhân vật nhìn -Y, bên trái là +X).
-# HatAttachment, BodyBackAttachment lấy đúng Empty Codex đặt trong tệp mũ, balo. Các điểm còn lại suy từ khung
-# xương R15 trong tệp giáp (UpperTorso 2,4-4,0; LowerTorso 2,0-2,4; vai ở x = ±1, z = 3,763).
-# GIẢ ĐỊNH, đo lại trên rig R15 thật trong Studio ở lần thử đầu rồi sửa số ở đây.
+# HatAttachment, BodyBackAttachment lấy đúng Empty Codex đặt trong tệp mũ, balo. Các điểm còn lại đặt trên khung
+# xương R15 trong tệp giáp (UpperTorso 2,4-4,0, sâu 1; LowerTorso 2,0-2,4; cánh tay trên tâm x = ±1,5, rộng 1;
+# vai ở z = 3,763) theo vị trí tương đối đo trên avatar R15 thật trong Studio (20/12/2026, tỉ lệ 1):
+#   BodyFront  UpperTorso (0, -0,05, -0,481), cỡ (1,839, 1,901, 1,073): gần tâm thân, sát mặt trước
+#   WaistFront LowerTorso (0, -0,328, -0,52), cỡ (1,672, 0,632, 1,037): ở mặt dưới, mặt trước
+#   Shoulder   UpperArm (±0,184 vào trong, 0,51, -0,075), cỡ (0,942, 1,213, 0,759): cao 3,74 tính từ chân
+# Avatar mỗi người khác nhau; điểm gắn bám theo Attachment của từng avatar nên chỉ cần đúng vị trí tương đối.
 DIEM_THAN = {
     "HatAttachment": (0.0, 0.0, 5.1),
     "BodyBackAttachment": (0.0, 0.5, 3.2),
-    "BodyFrontAttachment": (0.0, -0.5, 3.2),
-    "WaistFrontAttachment": (0.0, -0.5, 2.2),
-    "LeftShoulderAttachment": (1.5, 0.0, 4.0),
-    "RightShoulderAttachment": (-1.5, 0.0, 4.0),
+    "BodyFrontAttachment": (0.0, -0.45, 3.16),
+    "WaistFrontAttachment": (0.0, -0.5, 2.0),
+    "LeftShoulderAttachment": (1.3, -0.08, 3.75),
+    "RightShoulderAttachment": (-1.3, -0.08, 3.75),
 }
 # Mảnh giáp của Codex -> điểm thân (Contracts/Assets BODY_POINTS).
 MANH_GIAP = {
@@ -76,6 +81,7 @@ DOI_TRUC = axis_conversion(from_forward="Y", from_up="Z", to_forward="Z", to_up=
 
 
 def doc_tham_so():
+    global RA_MODEL, RA_ICON, RA_TEXTURE, RA_KIEM
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     chi, anh = None, True
     i = 0
@@ -85,6 +91,11 @@ def doc_tham_so():
             i += 1
         elif argv[i] == "--khong-anh":
             anh = False
+        elif argv[i] == "--ra":
+            ra = os.path.abspath(argv[i + 1])
+            RA_MODEL, RA_ICON = os.path.join(ra, "models"), os.path.join(ra, "icons")
+            RA_TEXTURE, RA_KIEM = os.path.join(ra, "textures"), os.path.join(ra, "renders")
+            i += 1
         i += 1
     return chi, anh
 
