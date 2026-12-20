@@ -63,8 +63,6 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 | Chùm đèn pin | tầm 40 stud, rộng 45 độ, độ sáng 2 | dữ liệu `ItemGroups/Lights` |
 | Chùm mũ có đèn | tầm 30 stud, rộng 60 độ, độ sáng 1,6 | dữ liệu `ItemGroups/Lights` |
 | Lính thấy người bật đèn | xa gấp 2 khi tối hẳn, ban ngày không đổi | `Config/Light` |
-| Điểm súng sau lưng ô 1 | lệch 0,2 stud sang phải, cao 0,1, ra sau 0,6; nghiêng 35 độ | `Config/GearVisual` |
-| Điểm súng sau lưng ô 2 | lệch 0,2 stud sang trái, cao 0,1, ra sau 0,75; nghiêng -35 độ | `Config/GearVisual` |
 | Chỗ đặt chùm đèn pin | lệch 0,9 stud sang phải, cao 0,6, ra trước 0,9 tính từ HumanoidRootPart; chúc xuống 6 độ | `Config/Light` |
 | Chỗ đặt chùm mũ có đèn | cao 0,45, ra trước 0,55 tính từ Head; chúc xuống 8 độ | `Config/Light` |
 | Điểm súng sau lưng ô 1 | lệch 0,2 stud sang phải, cao 0,1, ra sau 0,8; nghiêng 35 độ | `Config/GearVisual` |
