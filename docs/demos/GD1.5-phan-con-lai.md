@@ -67,6 +67,8 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 | Điểm súng sau lưng ô 2 | lệch 0,2 stud sang trái, cao 0,1, ra sau 0,75; nghiêng -35 độ | `Config/GearVisual` |
 | Chỗ đặt chùm đèn pin | lệch 0,9 stud sang phải, cao 0,6, ra trước 0,9 tính từ HumanoidRootPart; chúc xuống 6 độ | `Config/Light` |
 | Chỗ đặt chùm mũ có đèn | cao 0,45, ra trước 0,55 tính từ Head; chúc xuống 8 độ | `Config/Light` |
+| Điểm súng sau lưng ô 1 | lệch 0,2 stud sang phải, cao 0,1, ra sau 0,8; nghiêng 35 độ | `Config/GearVisual` |
+| Điểm súng sau lưng ô 2 | lệch 0,2 stud sang trái, cao 0,1, ra sau 0,95; nghiêng -35 độ | `Config/GearVisual` |
 | `drainTestMul` | 1 | chỉ để thử: đặt 30 để đèn hết nhanh |
 
 Món đèn trong danh mục GĐ1.0: `gear_flashlight` (đèn pin, nhóm light, bậc 1, 0,3 kg) và `gear_headlamp` (mũ có đèn, ô đội đầu, bậc 2, 0,5 kg). Hai món này thuộc luồng này từ GĐ1.0, chỉnh số ở đó.
