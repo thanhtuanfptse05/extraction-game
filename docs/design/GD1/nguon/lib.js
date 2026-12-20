@@ -33,7 +33,7 @@ const S = {
     dropChest: "Rương đồ rơi", dropHint: "Kéo đồ vào đây để vứt", dropNote: "Đồ vứt ra gom thành một rương ở chỗ bạn đứng. Ai mở balo ở gần cũng thấy.",
     take: "Lấy", takeAll: "Lấy hết", put: "Cất vào", equipBtn: "Mặc", unequip: "Cởi ra", use: "Dùng", split: "Tách", drop: "Vứt", close: "Đóng", cancel: "Hủy",
     tier: "Cấp", rank: "Bậc", dur: "Độ bền", durMax: "Độ bền tối đa", count: "Số lượng", wt: "Trọng lượng", value: "Giá trị",
-    pouchSlots: "{n} / {m} ngăn", quick: "Ô dùng nhanh", items: "{n} món", assign: "Cho vào ô", rigFit: "Balo không đủ ô trống cho đồ ở các ngăn thừa.", pouches: "Số ngăn", rigKind: "Túi đeo ngực · thêm {n} ngăn dùng nhanh",
+    pouchSlots: "{n} / {m} ngăn", quick: "Ô dùng nhanh", items: "{n} món", quickFull: "Ngăn dùng nhanh đã đầy", rigFit: "Balo không đủ ô trống cho đồ ở các ngăn thừa.", pouches: "Số ngăn", rigKind: "Túi đeo ngực · thêm {n} ngăn dùng nhanh",
   },
   en: {
     equip: "Equipment", backpack: "Backpack", slots: "{n} / {m} slots", safe: "Safe box", safeNote: "Kept on death · no gear",
@@ -42,7 +42,7 @@ const S = {
     dropChest: "Drop chest", dropHint: "Drag items here to drop them", dropNote: "Dropped items gather into one chest where you stand. Anyone nearby who opens their backpack can see it.",
     take: "Take", takeAll: "Take all", put: "Put in", equipBtn: "Equip", unequip: "Unequip", use: "Use", split: "Split", drop: "Drop", close: "Close", cancel: "Cancel",
     tier: "Tier", rank: "Rank", dur: "Durability", durMax: "Max durability", count: "Amount", wt: "Weight", value: "Value",
-    pouchSlots: "{n} / {m} pouches", quick: "Quick slots", items: "{n} items", assign: "Put in slot", rigFit: "Not enough free backpack slots for the items in the extra pouches.", pouches: "Pouches", rigKind: "Chest rig · adds {n} quick slots",
+    pouchSlots: "{n} / {m} pouches", quick: "Quick slots", items: "{n} items", quickFull: "Quick slots are full", rigFit: "Not enough free backpack slots for the items in the extra pouches.", pouches: "Pouches", rigKind: "Chest rig · adds {n} quick slots",
   },
   de: {
     equip: "Ausrüstung", backpack: "Rucksack", slots: "{n} / {m} Plätze", safe: "Sicherer Behälter", safeNote: "Bleibt beim Tod · keine Ausrüstung",
@@ -51,7 +51,7 @@ const S = {
     dropChest: "Abwurfkiste", dropHint: "Gegenstände hierher ziehen, um sie abzulegen", dropNote: "",
     take: "Nehmen", takeAll: "Alles nehmen", put: "Hineinlegen", equipBtn: "Ausrüsten", unequip: "Ablegen", use: "Benutzen", split: "Aufteilen", drop: "Wegwerfen", close: "Schließen", cancel: "Abbrechen",
     tier: "Stufe", rank: "Rang", dur: "Haltbarkeit", durMax: "Max. Haltbarkeit", count: "Anzahl", wt: "Gewicht", value: "Wert",
-    pouchSlots: "{n} / {m} Taschen", quick: "Schnellplätze", items: "{n} Gegenstände", assign: "In Platz legen", rigFit: "Nicht genug freie Rucksackplätze für die Gegenstände in den zusätzlichen Taschen.", pouches: "Taschen", rigKind: "Brusttasche · {n} zusätzliche Schnellplätze",
+    pouchSlots: "{n} / {m} Taschen", quick: "Schnellplätze", items: "{n} Gegenstände", quickFull: "Schnellplätze sind voll", rigFit: "Nicht genug freie Rucksackplätze für die Gegenstände in den zusätzlichen Taschen.", pouches: "Taschen", rigKind: "Brusttasche · {n} zusätzliche Schnellplätze",
   },
 };
 let LANG = "vi";

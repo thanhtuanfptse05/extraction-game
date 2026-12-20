@@ -55,11 +55,6 @@ function quickBar(style, o = {}) {
   return `<div class="quick" style="${style || ""}"><div class="qbar">${all.map((it, i) => one(it, i)).join("")}</div></div>`;
 }
 
-// Hàng "Cho vào ô" ở bảng giữa: một nút cho mỗi ngăn đang có (4..7, thêm 8, 9, 0 khi đeo túi ngực).
-// Nút xanh là ngăn món đang nằm. Nhãn và nút nằm chung một hàng tự xuống dòng (BagInfo: list Wraps).
-function assignRow(n, o = {}) {
-  return `<div class="assign" style="${o.style || ""}"><span class="al">${L("assign")}</span>${QKEYS.slice(0, n).map((k) => `<span class="btn ${k === o.cur ? "ok" : "neu"} sq">${k}</span>`).join("")}</div>`;
-}
 // Bảng giữa khi chọn túi đeo ngực đang đeo. o.locked: Cởi ra và Vứt bị khóa vì đồ ở ngăn thừa không vừa balo (D-087 T7).
 function rigInfo(w, o = {}) {
   const ic = o.ic || "rig5", t = o.t || 5, n = o.pouches || 3;
@@ -187,7 +182,6 @@ function gauzeCard(x, y, o = {}) {
     sub: LANG === "vi" ? "Đồ y tế · chữa chảy máu" : "Medical · stops bleeding",
     rows: [[L("rank"), tierBadge(2)], [LANG === "vi" ? "Thời gian dùng" : "Use time", "3 s"], [L("wt"), LANG === "vi" ? "0,1 kg" : "0.1 kg"]],
     acts: btn(L("use"), "ok") + btn(L("drop"), "dan"),
-    after: assignRow(7),
   }, o));
 }
 // Thẻ món của túi đeo ngực đang đeo. o.locked: Cởi ra và Vứt bị khóa vì đồ ở ngăn thừa không vừa balo (D-087 T7).

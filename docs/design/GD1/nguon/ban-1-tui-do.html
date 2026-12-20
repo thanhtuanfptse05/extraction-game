@@ -25,8 +25,8 @@ add(`<section class="board" id="GD1.6-1a-tui-do-pc">
    "<b>Cột 1 · Trang bị</b> (D-009, D-022), theo hình Tuán vẽ: đội đầu và giáp thân là ô vuông 110 × 110 chồng nhau ở giữa; súng 1 và súng 2 là ô dài 226 × 110 (bằng hai ô vuông), cận chiến cạnh súng 1. Ô trống hiện tên ô và hình mờ của món hợp ô. Trọng lượng ở chân cột: bốn mức của D-005.",
    "<b>Dấu cấp</b>: món có cấp (giáp, đạn, đồ sửa giáp) hiện số cấp ở góc trên trái. Mọi món trừ súng có vạch màu bậc ở chân ô (D-020, D-054).",
    "<b>Độ bền</b> của giáp, đèn, mũ đặc biệt ở góc dưới phải. Súng hiện số viên trong băng ở chỗ đó.",
-   "<b>Thẻ món</b> <span class=\"prop\">đề xuất</span> thay cho bảng giữa cũ: bấm một món thì thẻ mở ngay cạnh ô đó, mũi nhọn chỉ vào ô, có đủ dòng và nút; bấm chỗ khác hoặc Esc thì đóng. Thẻ mở về phía còn chỗ: món ở cột 1 và cột 2 mở sang phải, món ở cột 3 mở sang trái. Ở đây đang chọn băng cầm máu trong balo: có Dùng, Vứt và hàng Cho vào ô (bản 6). Mọi việc làm được bằng bấm, không cần chuột phải hay rê chuột (D-027).",
-   "<b>Cột 2 · Túi ngực</b> (D-084 đến D-087): ô túi ngực 100 × 100 bên trái (chip +3 là số ngăn túi thêm), ngăn dùng nhanh bên phải. Hàng trên là 4 ngăn cố định (phím 4 đến 7), hàng dưới là ngăn của túi (8, 9, 0). Mọi ngăn cùng một ô trắng, ngăn trống hiện số phím.",
+   "<b>Thẻ món</b> <span class=\"prop\">đề xuất</span> thay cho bảng giữa cũ: bấm một món thì thẻ mở ngay cạnh ô đó, mũi nhọn chỉ vào ô, có đủ dòng và nút; bấm chỗ khác hoặc Esc thì đóng. Thẻ mở về phía còn chỗ: món ở cột 1 và cột 2 mở sang phải, món ở cột 3 mở sang trái. Ở đây đang chọn băng cầm máu trong balo: có Dùng và Vứt. Mọi việc làm được bằng bấm, không cần chuột phải hay rê chuột (D-027).",
+   "<b>Cột 2 · Túi ngực</b> (D-084 đến D-087): ô túi ngực 100 × 100 bên trái (chip +3 là số ngăn túi thêm), ngăn dùng nhanh bên phải. Hàng trên là 4 ngăn cố định (phím 4 đến 7), hàng dưới là ngăn của túi (8, 9, 0). Mọi ngăn cùng một ô trắng, ngăn trống hiện số phím. Cho món vào ngăn bằng cách kéo từ balo lên, hoặc nhấp đúp món dùng được trong balo (Tuán chốt 20/12, bản 6).",
    "<b>Cột 2 · Balo</b>: ô balo 100 × 100 bên trái, lưới 5 cột bên phải, số ô đang dùng trên tổng số ô. Balo to thì lưới dài ra và cả cột 2 cuộn.",
    "<b>Cột 2 · Ô an toàn</b> 2 ô ở cuối, chết vẫn giữ; không nhận trang bị và đèn, nhận đạn và đồ sửa giáp (D-012, D-020). Hình hộp bên trái chỉ để thẳng hàng, không bấm được.",
    "<b>Cột 3 là chỗ vứt</b>: kéo món vào là vứt; đồ gom thành rương đồ rơi ở chỗ đứng (D-026, D-030). Đang mở vật chứa thì cột 3 là vật chứa (bản 2).",
@@ -89,7 +89,7 @@ add(`<section class="board" id="GD1.6-1b-tui-do-trang-thai">
    </div>
    <div class="cap">
     <p><b>Đang mở vật chứa</b> (thùng, xác, rương đồ rơi): món sang bảng bên kia, vào ô trống đầu tiên; đạn cùng loại cùng cấp thì gộp vào chồng sẵn có trước.</p>
-    <p style="margin-top:6px"><b>Không mở vật chứa</b> (luật của GĐ1.1, Tuán chỉnh sau khi chơi thử): món trong balo lên ô trang bị trống hợp với nó, không được thì vào ô an toàn; món ở ô an toàn hay ô trang bị về balo. Chuyển nhanh <b>không bao giờ vứt đồ</b>, để không mất đồ vì lỡ tay.</p>
+    <p style="margin-top:6px"><b>Không mở vật chứa</b> (luật của GĐ1.1, Tuán chỉnh sau khi chơi thử; thêm luật ngăn dùng nhanh Tuán chốt 20/12): <b>món dùng được</b> (đồ y tế, ăn uống, đồ sửa giáp, đèn cầm tay) trong balo vào ngăn trống đầu tiên theo thứ tự phím 4 đến 0, hết ngăn trống thì hiện báo \"Ngăn dùng nhanh đã đầy\". Món khác trong balo lên ô trang bị trống hợp với nó, không được thì vào ô an toàn; món ở ngăn, ô an toàn hay ô trang bị về balo. Chuyển nhanh <b>không bao giờ vứt đồ</b>, để không mất đồ vì lỡ tay.</p>
     <p style="margin-top:6px">Kéo thả lên ô đã có đồ thì đổi chỗ hai món, nếu cả hai hợp chỗ mới.</p>
    </div>
   </div>
