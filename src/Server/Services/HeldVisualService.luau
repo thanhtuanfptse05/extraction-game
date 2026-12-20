@@ -1,81 +1,49 @@
 --!strict
 -- Món đang cầm hiện trên tay phải nhân vật người chơi (phiếu GĐ1.3 mục 8).
 --   * Đọc thuộc tính Held và HeldItem (Contracts/Attributes, WeaponService đặt), dựng món ở ô trang bị đó.
---   * Chưa có model thật: khối xám trơn, cỡ theo nhóm súng (Config/Combat.heldBlocks, TẠM), có hai điểm gắn đúng
---     tên của hợp đồng model: Grip (chỗ tay cầm, khớp RightGripAttachment trong RightHand) và Muzzle (đầu nòng,
---     -Z là hướng bắn). Vệt đạn của người khác xuất phát từ Muzzle.
---   * Có model thật (luồng "GĐ1 đưa model vào game", danh mục src/Shared/Models) thì thay khối xám ở hàm `build`,
---     không sửa chỗ khác: model có cùng tên điểm gắn.
--- Khối không va chạm, không nhận tia (CanQuery = false) nên không chặn đạn và tầm nhìn.
+--   * Model lấy từ danh mục model (Models/Spawner, phiếu GĐ1.7): model thật khi ModelService đã nạp; chưa nạp thì
+--     khối xám đúng cỡ và đúng điểm gắn, nạp xong thì tự thay bằng model thật. Điểm Grip hàn vào
+--     RightGripAttachment trong RightHand; Muzzle là đầu nòng (-Z là hướng bắn), vệt đạn của người khác xuất phát
+--     từ đó (CombatController).
+--   * Model tên "HeldItem", thuộc tính ItemId; các mảnh không va chạm, không nhận tia nên không chặn đạn và tầm nhìn.
+--   * Tư thế giơ tay cầm do máy người chơi chạy (Client/Controllers/HoldPoseController).
+-- Đèn pin cầm tay (Held = "light") do luồng đèn dựng riêng; ở đây ô "light" không phải ô trang bị nên bỏ qua.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
+local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 
 local InventoryService = require(script.Parent.InventoryService)
 
 local HELD_NAME = "HeldItem"
-local GREY = Color3.fromRGB(150, 150, 150)
 
 local HeldVisualService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
--- Cỡ khối xám của một món cầm tay, stud: x ngang, y cao, z dài theo nòng.
-local function blockSize(itemId: string): Vector3?
-	local def = Items.byId[itemId]
-	local weaponId = def and def.weapon
-	if weaponId == nil then
-		return nil
-	end
-	local gun = Weapons.guns[weaponId]
-	local size = if gun then Config.heldBlocks[gun.group] else nil
-	if size == nil and Weapons.melee[weaponId] then
-		size = Config.heldBlocks.melee
-	end
-	return if size then Vector3.new(size[1], size[2], size[3]) else nil
-end
+-- Nhân vật đang chờ model thật của món đang cầm: hàm hủy theo dõi.
+local waiting: { [Model]: () -> () } = {}
 
--- Dựng món cầm tay: khối xám có Grip ở phần sau, Muzzle ở đầu trước (-Z).
-local function build(itemId: string): BasePart?
-	local size = blockSize(itemId)
-	if size == nil then
-		return nil
+local function stopWaiting(character: Model)
+	local stop = waiting[character]
+	if stop then
+		waiting[character] = nil
+		stop()
 	end
-	local part = Instance.new("Part")
-	part.Name = HELD_NAME
-	part.Size = size
-	part.Color = GREY
-	part.Material = Enum.Material.SmoothPlastic
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Massless = true
-	part.CastShadow = false
-	part:SetAttribute("ItemId", itemId)
-	local grip = Instance.new("Attachment")
-	grip.Name = Assets.HELD_POINTS.grip
-	-- Tay cầm ở một phần tư phía sau, dưới thân súng.
-	grip.Position = Vector3.new(0, -size.Y / 2, size.Z / 4)
-	grip.Parent = part
-	local muzzle = Instance.new("Attachment")
-	muzzle.Name = Assets.HELD_POINTS.muzzle
-	muzzle.Position = Vector3.new(0, 0, -size.Z / 2)
-	muzzle.Parent = part
-	return part
 end
 
 local function clear(character: Model)
+	stopWaiting(character)
 	local old = character:FindFirstChild(HELD_NAME)
 	if old then
 		old:Destroy()
 	end
 end
 
-local function refresh(player: Player, character: Model)
+local refresh: (player: Player, character: Model) -> ()
+
+function refresh(player: Player, character: Model)
 	local slot = character:GetAttribute(Attributes.Held)
 	local uid = character:GetAttribute(Attributes.HeldItem)
 	local current = character:FindFirstChild(HELD_NAME)
@@ -89,22 +57,28 @@ local function refresh(player: Player, character: Model)
 		return
 	end
 	clear(character)
-	local hand = character:FindFirstChild("RightHand")
-	local handPoint = hand and hand:FindFirstChild("RightGripAttachment")
-	if hand == nil or handPoint == nil or not handPoint:IsA("Attachment") then
+	local def = Items.byId[stack.id]
+	local model = if def then Spawner.spawnForItem(def) else nil
+	if model == nil then
 		return
 	end
-	local part = build(stack.id)
-	if part == nil then
+	model.Name = HELD_NAME
+	model:SetAttribute("ItemId", stack.id)
+	if not Spawner.attach(model, character) then
+		model:Destroy()
 		return
 	end
-	local grip = part:FindFirstChild(Assets.HELD_POINTS.grip) :: Attachment
-	local joint = Instance.new("RigidConstraint")
-	joint.Attachment0 = handPoint
-	joint.Attachment1 = grip
-	joint.Parent = part
-	part.CFrame = handPoint.WorldCFrame * grip.CFrame:Inverse()
-	part.Parent = character
+	-- Đang là khối xám mà danh mục có model thật: nạp xong thì dựng lại.
+	local modelId = model:GetAttribute("ModelId")
+	if not Spawner.isReal(model) and type(modelId) == "string" and Spawner.entry(modelId) then
+		waiting[character] = Spawner.onReady(modelId, function()
+			waiting[character] = nil
+			if model.Parent == character then
+				model:Destroy()
+				refresh(player, character)
+			end
+		end)
+	end
 end
 
 local function watch(player: Player, character: Model)
@@ -113,6 +87,11 @@ local function watch(player: Player, character: Model)
 	end
 	character:GetAttributeChangedSignal(Attributes.Held):Connect(update)
 	character:GetAttributeChangedSignal(Attributes.HeldItem):Connect(update)
+	character.AncestryChanged:Connect(function()
+		if character.Parent == nil then
+			stopWaiting(character)
+		end
+	end)
 	update()
 end
 

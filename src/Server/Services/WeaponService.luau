@@ -45,6 +45,9 @@ type State = {
 	reloadToken: number,
 	reloadEnds: number?,
 	drawEnds: number?, -- còn đang cầm súng lên tới lúc này (os.clock); nil là đã cầm xong
+	light: string?, -- uid món đèn đang cầm trên tay (D-083); nil là đang cầm vũ khí của ô `slot`
+	lastHeld: string?, -- giá trị Held, HeldItem đã đặt lần trước, để báo onHeldChanged khi đổi
+	lastHeldItem: string?,
 }
 
 type Bullet = {
@@ -71,6 +74,7 @@ local WeaponService = { Places = { "raid" } } -- chỉ chạy ở place trận (
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}
 local shotListeners: { (Vector3, Model?, number) -> () } = {}
+local heldListeners: { (Player) -> () } = {}
 local random = Random.new()
 
 local function stateOf(player: Player): State
@@ -90,10 +94,43 @@ local function stateOf(player: Player): State
 	return created
 end
 
--- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao).
+-- Món có `uid` ở đâu đó trong túi (ô trang bị, ô balo, ô an toàn). nil nếu không còn.
+local function findStack(inv: Types.Inventory, uid: string): Types.Stack?
+	for _, stack in inv.equipment do
+		if stack.uid == uid then
+			return stack
+		end
+	end
+	for _, stack in inv.cells do
+		if stack.uid == uid then
+			return stack
+		end
+	end
+	for _, stack in inv.safe do
+		if stack.uid == uid then
+			return stack
+		end
+	end
+	return nil
+end
+
+-- Món đèn đang cầm trên tay, nếu còn trong túi và đúng nhóm đèn.
+local function lightStack(player: Player): Types.Stack?
+	local uid = stateOf(player).light
+	local inv = InventoryService.get(player)
+	if uid == nil or inv == nil then
+		return nil
+	end
+	local stack = findStack(inv, uid)
+	local def = if stack then Items.byId[stack.id] else nil
+	return if def and def.kind == "light" then stack else nil
+end
+
+-- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao). Đang cầm đèn thì không có vũ khí
+-- nào trên tay (không bắn, không thay đạn, không đánh dao).
 local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDef?)
 	local inv = InventoryService.get(player)
-	if inv == nil then
+	if inv == nil or stateOf(player).light ~= nil then
 		return nil, nil, nil
 	end
 	local stack = inv.equipment[stateOf(player).slot]
@@ -160,18 +197,32 @@ export type Unloaded = { ammo: string, count: number, dropped: number }
 -- `unloaded` chỉ gửi một lần, ngay sau lần thay đạn có trả đạn cũ (máy người chơi hiện báo ngắn).
 local function sendState(player: Player, unloaded: Unloaded?)
 	local state = stateOf(player)
+	local lamp = lightStack(player)
+	if state.light ~= nil and lamp == nil then
+		-- Đèn đang cầm đã rời túi (vứt, chuyển vào rương): tay trở lại vũ khí của ô đang chọn, không phải chờ.
+		state.light = nil
+	end
 	local stack, gun = held(player)
 	local inv = InventoryService.get(player)
 	local upcoming = if stack and gun and inv then nextLoadOf(inv, stack, gun) else nil
+	local heldName = if lamp then "light" elseif stack then state.slot else ""
+	local heldItem = if lamp then lamp.uid elseif stack then stack.uid else ""
 	local character = player.Character
 	if character then
 		-- Món đang cầm (Contracts/Attributes): luồng trạng thái và đồ trên người đọc.
-		character:SetAttribute(Attributes.Held, if stack then state.slot else "")
-		character:SetAttribute(Attributes.HeldItem, if stack then stack.uid else "")
+		character:SetAttribute(Attributes.Held, heldName)
+		character:SetAttribute(Attributes.HeldItem, heldItem)
+	end
+	if heldName ~= state.lastHeld or heldItem ~= state.lastHeldItem then
+		state.lastHeld = heldName
+		state.lastHeldItem = heldItem
+		for _, callback in heldListeners do
+			task.spawn(callback, player)
+		end
 	end
 	Net.event("WeaponState"):FireClient(player, {
-		slot = state.slot,
-		item = if stack then stack.id else nil,
+		slot = if lamp then "light" else state.slot,
+		item = if lamp then lamp.id elseif stack then stack.id else nil,
 		mag = if stack and gun then stack.mag or 0 else nil,
 		magazine = if gun then gun.magazine else nil,
 		reserve = if gun and inv then (if upcoming then Inventory.countOf(inv, upcoming) else 0) else nil,
@@ -602,18 +653,9 @@ local function onMelee(player: Player, direction: any)
 	end
 end
 
-local function onEquip(player: Player, slot: any)
-	if type(slot) ~= "string" or table.find(SLOTS, slot) == nil then
-		return
-	end
+-- Cầm vũ khí của ô đang chọn lên: súng phải chờ thời gian cầm lên (GunDef.drawTime, D-022); dao không phải chờ.
+local function startDraw(player: Player)
 	local state = stateOf(player)
-	if state.slot == slot then
-		return
-	end
-	cancelReload(player)
-	ActionService.cancel(player)
-	state.slot = slot
-	-- Cầm súng lên khi đổi từ món khác (kể cả từ khẩu súng kia, cách đọc của phiếu GĐ1.3); dao không phải chờ.
 	local _, gun = held(player)
 	local now = os.clock()
 	state.drawEnds = if gun and gun.drawTime > 0 then CombatMath.drawEnds(now, gun.drawTime) else nil
@@ -621,7 +663,60 @@ local function onEquip(player: Player, slot: any)
 	if character then
 		character:SetAttribute(Attributes.DrawUntil, state.drawEnds)
 	end
+end
+
+local function onEquip(player: Player, slot: any)
+	if type(slot) ~= "string" or table.find(SLOTS, slot) == nil then
+		return
+	end
+	local state = stateOf(player)
+	if state.slot == slot and state.light == nil then
+		return
+	end
+	cancelReload(player)
+	ActionService.cancel(player)
+	state.slot = slot
+	-- Đang cầm đèn thì nhấn 1, 2, 3 là cất đèn, cầm vũ khí của ô đó.
+	state.light = nil
+	-- Cầm súng lên khi đổi từ món khác (kể cả từ khẩu súng kia, cách đọc của phiếu GĐ1.3).
+	startDraw(player)
 	sendState(player)
+end
+
+-- Cầm một món đèn trong túi lên tay (D-083, cho luồng đèn: ItemUseService.registerUse("light")). Cất vũ khí:
+-- không bắn, không thay đạn, không đánh dao tới khi cầm lại vũ khí. Gọi lại với cùng `uid`, hoặc `uid` nil, là cất
+-- đèn và cầm lại vũ khí của ô đang chọn (chờ cầm súng lên như đổi ô); nhấn 1, 2, 3 cũng vậy. Không hủy việc dùng
+-- đồ đang chạy (ActionService): bên gọi tự quyết. Trả về true khi món trên tay đã đổi.
+function WeaponService.hold(player: Player, uid: string?): boolean
+	local state = stateOf(player)
+	if uid == nil or uid == state.light then
+		if state.light == nil then
+			return false
+		end
+		state.light = nil
+		cancelReload(player)
+		startDraw(player)
+		sendState(player)
+		return true
+	end
+	local character = player.Character
+	local inv = InventoryService.get(player)
+	local stack = if inv then findStack(inv, uid) else nil
+	local def = if stack then Items.byId[stack.id] else nil
+	if def == nil or def.kind ~= "light" or character == nil or not CombatService.isAlive(character) then
+		return false
+	end
+	cancelReload(player)
+	state.light = uid
+	state.drawEnds = nil
+	character:SetAttribute(Attributes.DrawUntil, nil)
+	sendState(player)
+	return true
+end
+
+-- Gọi `callback(player)` mỗi khi món trên tay đổi (thuộc tính Held hoặc HeldItem trên nhân vật đổi).
+function WeaponService.onHeldChanged(callback: (Player) -> ())
+	table.insert(heldListeners, callback)
 end
 
 function WeaponService:Init()
@@ -650,6 +745,10 @@ function WeaponService:Start()
 			local state = stateOf(player)
 			state.slot = "gun1"
 			state.drawEnds = nil
+			state.light = nil
+			-- Nhân vật mới chưa có thuộc tính Held: báo lại món trên tay cho bên nghe onHeldChanged.
+			state.lastHeld = nil
+			state.lastHeldItem = nil
 			sendState(player)
 		end)
 	end
