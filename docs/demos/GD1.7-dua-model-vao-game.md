@@ -101,6 +101,15 @@ python tools/models/tai_len.py assets/export --user <mã người dùng> --chi m
 ```
 Hoặc bảo Claude chạy qua Remote Control sau khi khóa đã nằm trong biến môi trường.
 
+Đã làm 20/12/2026: súng trường là asset 120651638594357, Roblox duyệt ngay. Studio trên TJOL đăng nhập tài khoản khác chủ asset, nên `InsertService:LoadAsset` báo "Requester does not have permission for Asset": game phải được cấp quyền Use cho từng model ([Asset privacy](https://create.roblox.com/docs/projects/assets/privacy), [LoadAsset với asset được chia sẻ](https://devforum.roblox.com/t/extending-insertserviceloadasset-to-shared-model-meshpart-assets/3891135)). Bước thêm:
+
+5. Thêm quyền Asset Permissions: Write cho khóa (Creator Dashboard > Open Cloud > API Keys > sửa khóa).
+6. Cấp quyền Use cho game Extraction Dev (universe 10788644661), thử một món rồi cả lô; công cụ gọi `PATCH asset-permissions-api/v1/assets/permissions` (beta), 50 món mỗi lần, ghi `quyen` vào sổ. Quyền đã cấp không gỡ được; chỉ cấp cho game của Tuán. Game chính sau này cấp riêng.
+```
+python tools/models/tai_len.py assets/export --cap-quyen 10788644661 --chi models/wpn_rifle_sample.fbx --chay
+python tools/models/tai_len.py assets/export --user <mã người dùng> --cap-quyen 10788644661 --chay   # cả lô: tải rồi cấp
+```
+
 ## Cách xem (Tuán tự làm)
 1. `git fetch origin claude/project-thread-pg22xh` rồi `git checkout claude/project-thread-pg22xh`, `git lfs pull` (tệp xuất có sau khi chạy script trên TJOL).
 2. Mở `docs/design/model/GD1/tong-icon.png`: 49 icon, mỗi món nhìn ra ngay là gì.
