@@ -107,6 +107,8 @@ Hoặc bảo Claude chạy qua Remote Control sau khi khóa đã nằm trong bi�
 6. Cấp quyền Use cho game Extraction Dev (universe 10788644661), thử một món rồi cả lô; công cụ gọi `PATCH asset-permissions-api/v1/assets/permissions` (beta), 50 món mỗi lần, ghi `quyen` vào sổ. Quyền đã cấp không gỡ được; chỉ cấp cho game của Tuán. Game chính sau này cấp riêng.
 
 Kết quả 20/12/2026 04:38Z: game Extraction Dev đã có quyền Use với súng trường, nhưng Studio vẫn báo "User is not authorized to access Asset": Roblox đòi cả game lẫn chính tài khoản Studio có quyền dùng. Server thật của game không vướng (game và asset cùng chủ). Tuán chọn (thẻ, 04:41Z): cấp quyền Use cho tài khoản Studio, qua `--cap-quyen-nguoi <userId>` (cùng API, subjectType User; Roblox có thể đòi hai tài khoản là bạn bè). Không được thì cấp tay trên Creator Hub (asset > Permissions > Collaborators).
+
+Kết quả cả lô 20/12/2026 05:11Z (Tuán đồng ý 05:04Z): 48 model và 49 icon tải lên bằng thanhtuanse05, 0 lỗi; cả 98 asset có quyền Use cho game Dev và MCG_LTB. 49 model Approved; 49 icon đang Roblox xét (Reviewing), chạy `tai_len.py assets/export --kiem` để cập nhật. Thư mục `textures/` không tải vì texture nhúng trong FBX lên đủ. Sổ và ảnh Studio đẩy từ TJOL (commit 1125922).
 ```
 python tools/models/tai_len.py assets/export --cap-quyen 10788644661 --chi models/wpn_rifle_sample.fbx --chay
 python tools/models/tai_len.py assets/export --user <mã người dùng> --cap-quyen 10788644661 --chay   # cả lô: tải rồi cấp

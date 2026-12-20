@@ -20,6 +20,8 @@ local list: { Assets.ModelEntry } = {
 			Grip = { piece = "Main", pos = { -0.0031, -0.093, 0.3261 }, rot = { 0, 0, 0 } },
 			Muzzle = { piece = "Main", pos = { -0.0031, 0.2032, -0.554 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 87072992056565,
+		iconId = 112221609707738,
 		source = "assets/models/Model Game/Gun/Glock17",
 	},
 	{
@@ -35,6 +37,8 @@ local list: { Assets.ModelEntry } = {
 			Muzzle = { piece = "Main", pos = { 0, 0.1928, -1.159 }, rot = { 0, 0, 0 } },
 			Support = { piece = "Main", pos = { 0, 0.132, -0.3714 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 132540186694163,
+		iconId = 138757751124388,
 		source = "assets/models/Model Game/Gun/MP5",
 	},
 	{
@@ -50,6 +54,8 @@ local list: { Assets.ModelEntry } = {
 			Muzzle = { piece = "Main", pos = { 0, 0.2655, -1.7533 }, rot = { 0, 0, 0 } },
 			Support = { piece = "Main", pos = { 0, 0.0707, -0.2178 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 133968163182321,
+		iconId = 101738352887835,
 		source = "assets/models/Model Game/Gun/Remington870",
 	},
 	{
@@ -66,6 +72,7 @@ local list: { Assets.ModelEntry } = {
 			Support = { piece = "Main", pos = { -0.0317, 0.1716, -0.1983 }, rot = { 0, 0, 0 } },
 		},
 		assetId = 120651638594357,
+		iconId = 79538731656036,
 		source = "assets/models/Model Game/Gun/AK47",
 	},
 	{
@@ -81,6 +88,8 @@ local list: { Assets.ModelEntry } = {
 			Muzzle = { piece = "Main", pos = { -0.0644, 0.1412, -2 }, rot = { 0, 0, 0 } },
 			Support = { piece = "Main", pos = { -0.0644, -0.0803, -0.1528 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 120435623620741,
+		iconId = 106920929409641,
 		source = "assets/models/Model Game/Gun/AWM",
 	},
 	{
@@ -96,6 +105,8 @@ local list: { Assets.ModelEntry } = {
 			Muzzle = { piece = "Main", pos = { 0, 0.1391, -1.7641 }, rot = { 0, 0, 0 } },
 			Support = { piece = "Main", pos = { 0, -0.0641, -0.2927 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 85485068699462,
+		iconId = 73053361493436,
 		source = "assets/models/Model Game/Gun/M249",
 	},
 	{
@@ -109,6 +120,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, -0.006, 0.4557 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 108252754409363,
+		iconId = 85120098321348,
 		source = "assets/models/Model Game/Knife/KABARUSMC",
 	},
 	{
@@ -122,6 +135,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyFrontAttachment = { piece = "Vest", pos = { 0, 0.07, -0.2747 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 106951480581759,
+		iconId = 82814900343261,
 		source = "assets/models/Model Game/armor/C1_Lightweight",
 	},
 	{
@@ -135,6 +150,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyFrontAttachment = { piece = "Vest", pos = { 0, 0.025, -0.2871 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 74536606451662,
+		iconId = 75887540078162,
 		source = "assets/models/Model Game/armor/C2_Operator",
 	},
 	{
@@ -150,6 +167,8 @@ local list: { Assets.ModelEntry } = {
 			BodyFrontAttachment = { piece = "Vest", pos = { 0, -0.0712, -0.2871 }, rot = { 0, 0, 0 } },
 			WaistFrontAttachment = { piece = "LowerGuard", pos = { 0, 0.3836, 0.2815 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 78675897843691,
+		iconId = 103975454780868,
 		source = "assets/models/Model Game/armor/C3_Assault",
 	},
 	{
@@ -165,6 +184,8 @@ local list: { Assets.ModelEntry } = {
 			BodyFrontAttachment = { piece = "Vest", pos = { 0, -0.0712, -0.2871 }, rot = { 0, 0, 0 } },
 			WaistFrontAttachment = { piece = "LowerGuard", pos = { 0, 0.4186, -0.2673 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 102009284859564,
+		iconId = 131443757982732,
 		source = "assets/models/Model Game/armor/C4_Guardian",
 	},
 	{
@@ -184,6 +205,8 @@ local list: { Assets.ModelEntry } = {
 			RightShoulderAttachment = { piece = "Pauldron_R", pos = { -0.3038, 0.0498, -0.0642 }, rot = { 0, 0, 0 } },
 			WaistFrontAttachment = { piece = "LowerGuard", pos = { 0, 0.5326, -0.2733 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 131436482329402,
+		iconId = 121939401590947,
 		source = "assets/models/Model Game/armor/C5_Breacher",
 	},
 	{
@@ -203,6 +226,8 @@ local list: { Assets.ModelEntry } = {
 			RightShoulderAttachment = { piece = "Pauldron_R", pos = { -0.3038, 0.0498, -0.0642 }, rot = { 0, 0, 0 } },
 			WaistFrontAttachment = { piece = "LowerGuard", pos = { 0, 0.5356, -0.2733 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 83535318644964,
+		iconId = 97105944860004,
 		source = "assets/models/Model Game/armor/C6_Sentinel",
 	},
 	{
@@ -222,6 +247,8 @@ local list: { Assets.ModelEntry } = {
 			RightShoulderAttachment = { piece = "Pauldron_R", pos = { -0.3038, 0.029, -0.0382 }, rot = { 0, 0, 0 } },
 			WaistFrontAttachment = { piece = "LowerGuard", pos = { 0, 0.5156, -0.2832 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 123183000338875,
+		iconId = 88266555652266,
 		source = "assets/models/Model Game/armor/C7_Juggernaut",
 	},
 	{
@@ -235,6 +262,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0, 0.516, 0.0377 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 95581910084387,
+		iconId = 100641861115758,
 		source = "assets/models/Model Game/helmet/C1_Scout",
 	},
 	{
@@ -248,6 +277,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0, 0.516, 0.0578 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 129234186812783,
+		iconId = 134560079204254,
 		source = "assets/models/Model Game/helmet/C2_Operator",
 	},
 	{
@@ -261,6 +292,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0, 0.516, 0.0578 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 92778305468808,
+		iconId = 100662839608457,
 		source = "assets/models/Model Game/helmet/C3_Assault",
 	},
 	{
@@ -274,6 +307,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0.0006, 0.505, 0.08 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 140454552760859,
+		iconId = 130383507299443,
 		source = "assets/models/Model Game/helmet/C4_Guardian",
 	},
 	{
@@ -287,6 +322,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0, 0.5243, 0.0843 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 70449833410452,
+		iconId = 79717918876535,
 		source = "assets/models/Model Game/helmet/C5_Breacher",
 	},
 	{
@@ -300,6 +337,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0, 0.5306, 0.1085 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 80923002881910,
+		iconId = 140576868403999,
 		source = "assets/models/Model Game/helmet/C6_Sentinel",
 	},
 	{
@@ -313,6 +352,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			HatAttachment = { piece = "Helmet", pos = { 0, 0.5084, 0.0911 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 127505780371995,
+		iconId = 92223943724694,
 		source = "assets/models/Model Game/helmet/C7_Juggernaut",
 	},
 	{
@@ -326,6 +367,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.7671, 0.0263 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 96819937318243,
+		iconId = 103123117338383,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairKitC1",
 	},
 	{
@@ -339,6 +382,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.7124, 0.0295 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 139080387648522,
+		iconId = 128741403811281,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairKitC2",
 	},
 	{
@@ -352,6 +397,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.754, 0.1056 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 76046252857548,
+		iconId = 100973701214943,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairKitC3",
 	},
 	{
@@ -365,6 +412,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.7696, 0.0833 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 76700977310167,
+		iconId = 120528779626093,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairKitC4",
 	},
 	{
@@ -378,6 +427,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { -0.0113, 0.7664, 0.0383 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 125613254020842,
+		iconId = 96264822471748,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairKitC5",
 	},
 	{
@@ -391,6 +442,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.7696, 0.1065 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 79474539200214,
+		iconId = 98281136416528,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairKitC6",
 	},
 	{
@@ -404,6 +457,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.786, 0.1167 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 135425665858308,
+		iconId = 77688316336034,
 		source = "assets/models/Model Game/armor repair kit/ArmorRepairComboC7",
 	},
 	{
@@ -417,6 +472,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { -0.0497, 0.7358, 0.0323 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 133326061073092,
+		iconId = 110836366438893,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairKitC1",
 	},
 	{
@@ -430,6 +487,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.6864, 0.0288 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 136057205247819,
+		iconId = 92619891429083,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairKitC2",
 	},
 	{
@@ -443,6 +502,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.6968, 0.1035 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 112729170481985,
+		iconId = 105977828267352,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairKitC3",
 	},
 	{
@@ -456,6 +517,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.7228, 0.0753 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 101475068842444,
+		iconId = 88433699164226,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairKitC4",
 	},
 	{
@@ -469,6 +532,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { -0.0094, 0.7196, 0.0368 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 131572858698146,
+		iconId = 86405426204657,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairKitC5",
 	},
 	{
@@ -482,6 +547,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.7228, 0.1079 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 113600539309994,
+		iconId = 107886536989392,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairKitC6",
 	},
 	{
@@ -495,6 +562,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.76, 0.1154 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 108804068062505,
+		iconId = 140264380899878,
 		source = "assets/models/Model Game/armor repair kit/HelmetRepairComboC7",
 	},
 	{
@@ -508,6 +577,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0.196, 0, 0.139 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 120004195655807,
+		iconId = 117435564124266,
 		source = "assets/models/Model Game/medical/Gauze",
 	},
 	{
@@ -521,6 +592,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0, -0.3 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 118491116652732,
+		iconId = 80442991369633,
 		source = "assets/models/Model Game/medical/Splint",
 	},
 	{
@@ -534,6 +607,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0.222, -0.05, 0.167 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 72754385318301,
+		iconId = 88835154725462,
 		source = "assets/models/Model Game/medical/Painkillers",
 	},
 	{
@@ -547,6 +622,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.567, 0.131 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 106267909472448,
+		iconId = 78773695201647,
 		source = "assets/models/Model Game/medical/TraumaKit",
 	},
 	{
@@ -560,6 +637,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { -0.82, -0.48, -0.17 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 79513794334505,
+		iconId = 75127598215875,
 		source = "assets/models/Model Game/medical/ComprehensiveKit",
 	},
 	{
@@ -573,6 +652,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { -0.29, 0, 0 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 92058696593548,
+		iconId = 102117689518689,
 		source = "assets/models/Model Game/medical/FirstAidPouch",
 	},
 	{
@@ -586,6 +667,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, 0.486, 0.023 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 73071844887471,
+		iconId = 81553998131139,
 		source = "assets/models/Model Game/medical/FirstAidBox",
 	},
 	{
@@ -599,6 +682,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Backpack", pos = { 0, -0.0163, 0.3138 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 140408825658734,
+		iconId = 116550710588012,
 		source = "assets/models/Model Game/balo/R15_Worn_Vol02/10_Gecko_10L",
 	},
 	{
@@ -612,6 +697,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Backpack", pos = { 0, -0.2046, 0.1036 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 72072668644170,
+		iconId = 105571540568179,
 		source = "assets/models/Model Game/balo/R15_Worn_Vol02/14_Spectre_25L",
 	},
 	{
@@ -625,6 +712,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Backpack", pos = { 0, 0.0262, -0.0084 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 124136617924998,
+		iconId = 91818364984902,
 		source = "assets/models/Model Game/balo/R15_Worn_Vol02/19_Wolverine_45L",
 	},
 	{
@@ -638,6 +727,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Backpack", pos = { 0, 0.0276, 0.0175 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 86426936336216,
+		iconId = 104794024833887,
 		source = "assets/models/Model Game/balo/R15_Worn_Vol02/22_Atlas_70L",
 	},
 	{
@@ -651,6 +742,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, -0.08, 0 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 118959096328413,
+		iconId = 109627939685054,
 		source = "assets/models/Model Game/drink/EnergyDrink",
 	},
 	{
@@ -664,6 +757,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, -0.12, 0 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 121977743455079,
+		iconId = 73543181130613,
 		source = "assets/models/Model Game/food/CannedMeat",
 	},
 	{
@@ -677,6 +772,8 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			Grip = { piece = "Main", pos = { 0, -0.13, 0 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 120824775493290,
+		iconId = 93518841778310,
 		source = "assets/models/Model Game/drink/WaterBottle",
 	},
 }
