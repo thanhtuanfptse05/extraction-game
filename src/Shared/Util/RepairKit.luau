@@ -1,5 +1,6 @@
 --!strict
--- Đồ sửa giáp (D-019, phiếu GĐ1.2 mục 8): chọn đồ sửa trong balo, tính một lần sửa món đang mặc, ghi kết quả.
+-- Đồ sửa giáp (D-019, phiếu GĐ1.2 mục 8): chọn đồ sửa trong balo hay ngăn dùng nhanh (hợp đồng v5), tính một lần
+-- sửa món đang mặc, ghi kết quả.
 -- Logic thuần, test bằng tests/RepairKit.spec.luau. Phép tính hồi và mất độ bền tối đa ở Util/Armor.
 --
 -- Đồ sửa giáp thân sửa ô `armor`, đồ sửa giáp đầu sửa ô `head` (chỉ khi ô đó là giáp đầu, không phải mũ đặc biệt).
@@ -22,7 +23,8 @@ export type Plan = {
 	slot: string, -- ô trang bị của món được sửa
 	piece: Stack,
 	kit: Stack,
-	kitCell: number, -- ô balo của đồ sửa
+	kitPlace: string, -- chỗ của đồ sửa: "cell" (ô balo) hay "quick" (ngăn dùng nhanh)
+	kitKey: number, -- số ô hay số ngăn
 	repair: Armor.Repair,
 	pointsLeft: number, -- điểm còn lại trong đồ sửa sau lần sửa; 0 là đồ sửa hết
 }
@@ -49,25 +51,36 @@ function RepairKit.pointsOf(stack: Stack, def: ItemDef): number
 	return math.clamp(points, 0, spec.points)
 end
 
--- Đồ sửa loại `def` trong balo sẽ được dùng: cái còn ít điểm nhất (cái dùng dở hết trước, đỡ chiếm ô).
--- Cùng điểm thì ô nhỏ hơn. `uid` cho trước thì chỉ lấy đúng món đó.
-function RepairKit.pick(inv: Inventory, def: ItemDef, uid: string?): (Stack?, number?)
+-- Đồ sửa loại `def` sẽ được dùng, trong ô balo và ngăn dùng nhanh (hợp đồng v5): cái còn ít điểm nhất (cái dùng
+-- dở hết trước, đỡ chiếm ô). Cùng điểm thì ô balo trước ngăn, rồi số nhỏ hơn. `uid` cho trước thì chỉ lấy đúng
+-- món đó. Trả về món, chỗ ("cell" hay "quick") và số ô.
+function RepairKit.pick(inv: Inventory, def: ItemDef, uid: string?): (Stack?, string?, number?)
 	local best: Stack? = nil
-	local bestCell: number? = nil
+	local bestPlace: string? = nil
+	local bestKey: number? = nil
+	local bestRank = math.huge
 	local bestPoints = math.huge
-	for cell, stack in inv.cells do
-		if stack.id ~= def.id or (uid ~= nil and stack.uid ~= uid) then
-			continue
-		end
-		local points = RepairKit.pointsOf(stack, def)
-		if points <= 0 then
-			continue
-		end
-		if points < bestPoints or (points == bestPoints and bestCell ~= nil and cell < bestCell) then
-			best, bestCell, bestPoints = stack, cell, points
+	for rank, place in { "cell", "quick" } do
+		local list: { [number]: Stack } = if place == "cell" then inv.cells else inv.quick
+		for key, stack in list do
+			if stack.id ~= def.id or (uid ~= nil and stack.uid ~= uid) then
+				continue
+			end
+			local points = RepairKit.pointsOf(stack, def)
+			if points <= 0 then
+				continue
+			end
+			local better = points < bestPoints
+				or (
+					points == bestPoints
+					and (rank < bestRank or (rank == bestRank and bestKey ~= nil and key < bestKey))
+				)
+			if better then
+				best, bestPlace, bestKey, bestRank, bestPoints = stack, place, key, rank, points
+			end
 		end
 	end
-	return best, bestCell
+	return best, bestPlace, bestKey
 end
 
 -- Tính một lần sửa bằng đồ sửa loại `def`. Trả về kế hoạch, hoặc nil và lý do.
@@ -98,8 +111,8 @@ function RepairKit.plan(
 	end
 	local durability = piece.durability :: number
 	local maxDurability = piece.maxDurability :: number
-	local kit, kitCell = RepairKit.pick(inv, def, kitUid)
-	if kit == nil or kitCell == nil then
+	local kit, kitPlace, kitKey = RepairKit.pick(inv, def, kitUid)
+	if kit == nil or kitPlace == nil or kitKey == nil then
 		return nil, "empty"
 	end
 	if durability >= maxDurability then
@@ -128,20 +141,22 @@ function RepairKit.plan(
 		slot = slot,
 		piece = piece,
 		kit = kit,
-		kitCell = kitCell,
+		kitPlace = kitPlace,
+		kitKey = kitKey,
 		repair = result,
 		pointsLeft = left,
 	},
 		nil
 end
 
--- Ghi kế hoạch vào túi (gọi trong giao dịch). Trả về true khi đồ sửa hết điểm và đã bỏ khỏi balo.
+-- Ghi kế hoạch vào túi (gọi trong giao dịch). Trả về true khi đồ sửa hết điểm và đã bỏ khỏi ô balo hay ngăn.
 function RepairKit.apply(inv: Inventory, plan: Plan): boolean
 	plan.piece.durability = plan.repair.durability
 	plan.piece.maxDurability = plan.repair.maxDurability
 	if plan.pointsLeft <= 0 then
-		if inv.cells[plan.kitCell] == plan.kit then
-			inv.cells[plan.kitCell] = nil
+		local list: { [number]: Stack } = if plan.kitPlace == "quick" then inv.quick else inv.cells
+		if list[plan.kitKey] == plan.kit then
+			list[plan.kitKey] = nil
 		end
 		return true
 	end

@@ -155,10 +155,11 @@ function CombatMath.nextAmmo(options: { AmmoOption }, current: string?): string?
 	return sorted[1].id
 end
 
--- Các món đạn chọn được cho một khẩu (D-020): mỗi món đạn cùng loại đạn đang có trong các ô balo, cộng món
--- đang nằm trong băng (dù balo đã hết món đó). Mỗi món một lần.
+-- Các món đạn chọn được cho một khẩu (D-020): mỗi món đạn cùng loại đạn đang có trong `stacks` (đồ mang theo:
+-- ô balo và ngăn dùng nhanh, `Inventory.carried`), cộng món đang nằm trong băng (dù túi đã hết món đó).
+-- Mỗi món một lần.
 function CombatMath.ammoOptions(
-	cells: { [number]: Types.Stack },
+	stacks: { [number]: Types.Stack },
 	defs: { [string]: Types.ItemDef },
 	ammoType: string,
 	magAmmo: string?,
@@ -174,7 +175,7 @@ function CombatMath.ammoOptions(
 		seen[id] = true
 		table.insert(options, { id = id, tier = def.rank or 1 })
 	end
-	for _, stack in cells do
+	for _, stack in stacks do
 		add(stack.id)
 	end
 	if magAmmo and (mag or 0) > 0 then
