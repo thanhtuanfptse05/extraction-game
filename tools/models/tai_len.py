@@ -128,7 +128,8 @@ def grant(folder, book, kind, uni, key, chi, run):
     for i in range(0, len(todo), LO_QUYEN):
         lo = todo[i:i + LO_QUYEN]
         body = {"subjectType": kind, "subjectId": uni, "action": "Use",
-                "requests": [{"assetId": e["assetId"], "grantToDependencies": True} for _, e in lo]}
+                # grantToDependencies chi nhan voi Universe + Use (Roblox tra 400 "CompositeGrantConfig..." voi User)
+                "requests": [{"assetId": e["assetId"], **({"grantToDependencies": True} if kind == "Universe" else {})} for _, e in lo]}
         try: r = call(f"{quyen_base()}/assets/permissions", key, json.dumps(body).encode(), "application/json", "PATCH")
         except (RuntimeError, OSError, http.client.HTTPException) as err:   # cap lai cung mot quyen khong hai gi: an toan de chay lai
             print(f"[lo {i // LO_QUYEN + 1}] LOI {err}"); fail += len(lo); continue
