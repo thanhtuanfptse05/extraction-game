@@ -19,9 +19,9 @@ const tierColor = (t) => TIER[t - 1];
 // ---------- Ảnh món ----------
 const IMG = (k) => `icons/${k}.png`;
 const SYM = { ammo_pistol: "a-pistol", ammo_smg: "a-smg", ammo_shell: "a-shell", ammo_rifle: "a-rifle", ammo_sniper: "a-sniper", ammo_belt: "a-belt", flash: "i-flash", lamphat: "i-lamphat" };
-function icon(k, size) {
+function icon(k, size, hmax) {
   if (SYM[k]) return `<svg class="ic" style="${size ? `width:${size}px;height:${size}px` : ""}"><use href="#${SYM[k]}"/></svg>`;
-  return `<img src="${IMG(k)}" style="${size ? `max-width:${size}px;max-height:${size}px` : ""}">`;
+  return `<img src="${IMG(k)}" style="${size ? `max-width:${size}px;max-height:${hmax || size}px` : ""}">`;
 }
 
 // ---------- Chữ: en (gốc), vi, de (kiểm chữ dài) ----------
@@ -33,7 +33,7 @@ const S = {
     dropChest: "Rương đồ rơi", dropHint: "Kéo đồ vào đây để vứt", dropNote: "Đồ vứt ra gom thành một rương ở chỗ bạn đứng. Ai mở balo ở gần cũng thấy.",
     take: "Lấy", takeAll: "Lấy hết", put: "Cất vào", equipBtn: "Mặc", unequip: "Cởi ra", use: "Dùng", split: "Tách", drop: "Vứt", close: "Đóng", cancel: "Hủy",
     tier: "Cấp", rank: "Bậc", dur: "Độ bền", durMax: "Độ bền tối đa", count: "Số lượng", wt: "Trọng lượng", value: "Giá trị",
-    quick: "Ô dùng nhanh", items: "{n} món", assign: "Cho vào ô", rigFit: "Balo không đủ ô trống cho đồ ở các ngăn thừa.", pouches: "Số ngăn", rigKind: "Túi đeo ngực · thêm {n} ngăn dùng nhanh",
+    pouchSlots: "{n} / {m} ngăn", quick: "Ô dùng nhanh", items: "{n} món", assign: "Cho vào ô", rigFit: "Balo không đủ ô trống cho đồ ở các ngăn thừa.", pouches: "Số ngăn", rigKind: "Túi đeo ngực · thêm {n} ngăn dùng nhanh",
   },
   en: {
     equip: "Equipment", backpack: "Backpack", slots: "{n} / {m} slots", safe: "Safe box", safeNote: "Kept on death · no gear",
@@ -42,7 +42,7 @@ const S = {
     dropChest: "Drop chest", dropHint: "Drag items here to drop them", dropNote: "Dropped items gather into one chest where you stand. Anyone nearby who opens their backpack can see it.",
     take: "Take", takeAll: "Take all", put: "Put in", equipBtn: "Equip", unequip: "Unequip", use: "Use", split: "Split", drop: "Drop", close: "Close", cancel: "Cancel",
     tier: "Tier", rank: "Rank", dur: "Durability", durMax: "Max durability", count: "Amount", wt: "Weight", value: "Value",
-    quick: "Quick slots", items: "{n} items", assign: "Put in slot", rigFit: "Not enough free backpack slots for the items in the extra pouches.", pouches: "Pouches", rigKind: "Chest rig · adds {n} quick slots",
+    pouchSlots: "{n} / {m} pouches", quick: "Quick slots", items: "{n} items", assign: "Put in slot", rigFit: "Not enough free backpack slots for the items in the extra pouches.", pouches: "Pouches", rigKind: "Chest rig · adds {n} quick slots",
   },
   de: {
     equip: "Ausrüstung", backpack: "Rucksack", slots: "{n} / {m} Plätze", safe: "Sicherer Behälter", safeNote: "Bleibt beim Tod · keine Ausrüstung",
@@ -51,7 +51,7 @@ const S = {
     dropChest: "Abwurfkiste", dropHint: "Gegenstände hierher ziehen, um sie abzulegen", dropNote: "",
     take: "Nehmen", takeAll: "Alles nehmen", put: "Hineinlegen", equipBtn: "Ausrüsten", unequip: "Ablegen", use: "Benutzen", split: "Aufteilen", drop: "Wegwerfen", close: "Schließen", cancel: "Abbrechen",
     tier: "Stufe", rank: "Rang", dur: "Haltbarkeit", durMax: "Max. Haltbarkeit", count: "Anzahl", wt: "Gewicht", value: "Wert",
-    quick: "Schnellplätze", items: "{n} Gegenstände", assign: "In Platz legen", rigFit: "Nicht genug freie Rucksackplätze für die Gegenstände in den zusätzlichen Taschen.", pouches: "Taschen", rigKind: "Brusttasche · {n} zusätzliche Schnellplätze",
+    pouchSlots: "{n} / {m} Taschen", quick: "Schnellplätze", items: "{n} Gegenstände", assign: "In Platz legen", rigFit: "Nicht genug freie Rucksackplätze für die Gegenstände in den zusätzlichen Taschen.", pouches: "Taschen", rigKind: "Brusttasche · {n} zusätzliche Schnellplätze",
   },
 };
 let LANG = "vi";
@@ -84,8 +84,8 @@ function cell(o = {}) {
   if (o.k && !o.empty) s += `<span class="k">${o.k}</span>`;
   if (o.k && o.empty) s += `<span class="kb">${o.k}</span>`;
   if (o.pc) s += `<span class="pc">+${o.pc}</span>`;
-  if (o.sil) s += `<span class="sil">${icon(o.sil, o.isz)}</span>`;
-  if (o.ic) s += icon(o.ic, o.isz);
+  if (o.sil) s += `<span class="sil">${icon(o.sil, o.isz, o.ish)}</span>`;
+  if (o.ic) s += icon(o.ic, o.isz, o.ish);
   if (o.t && o.badge) s += `<span class="tb" style="background:${tierColor(o.t)}">${o.t}</span>`;
   if (o.n != null) s += `<span class="n">${o.n}</span>`;
   if (o.du) s += `<span class="du ${o.duState || ""}">${o.du}</span>`;

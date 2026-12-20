@@ -70,12 +70,24 @@ Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/desig
 1. Bộ màu 7 cấp: Tuán chọn trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (19/12).
 2. Các đề xuất ở mục "Sẽ làm" (phím T, B, L, hàng thẻ trong màn lục đồ...): duyệt cùng bản vẽ (19/12).
 
-## Bổ sung 20/12: túi đeo ngực và ngăn dùng nhanh (chờ duyệt)
+## Bổ sung 20/12: túi đeo ngực, ngăn dùng nhanh và khung túi đồ ba cột (chờ duyệt)
 
-Tuán chọn ngày 20/12 (D-084 đến D-087): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo; không đeo túi có 4 ngăn cố định (phím 4 đến 7, tạm); túi đeo ngực có ô trang bị riêng, có bậc, không độ bền, không hiện trên nhân vật, thêm 1 đến 3 ngăn (tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Luồng Triển khai GĐ1 đã làm phần code (PR 71) và cần bản vẽ trước khi dựng.
+Tuán chọn ngày 20/12 (D-084 đến D-087): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo; không đeo túi có 4 ngăn cố định (phím 4 đến 7, tạm); túi đeo ngực có ô riêng, có bậc, không độ bền, không hiện trên nhân vật, thêm 1 đến 3 ngăn (tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Luồng Triển khai GĐ1 đã làm phần code (PR 71) và cần bản vẽ trước khi dựng.
 
-- **Bản 6 mới** (`GD1.6-6-tui-nguc-ngan-dung-nhanh.png`): ô túi ngực trong hàng trang bị (trống và đang đeo); hàng ngăn dùng nhanh khi không đeo túi, túi 1 ngăn, túi 3 ngăn (mọi ngăn giống hệt nhau trong một thanh khung kem liền, túi chỉ làm thanh dài thêm; ngăn trống hiện số phím); bảng giữa của túi (Cởi ra và Vứt mở, hoặc cùng bị khóa với lý do `bag.reason.rig_fit`, D-087 T7); hàng "Cho vào ô" (`bag.assign`) 7 nút 44 × 44 tự xuống dòng, và 4 nút khi không đeo túi; thanh dùng nhanh trên HUD 4 và 7 ngăn; tiếng Anh và kiểm chữ dài tiếng Đức.
-- **Vẽ lại theo bản 6:** 1a, 1b, 1c (hàng trang bị năm ô, hàng ngăn dùng nhanh, ô 8 của 1b), 2a, 2b (ô túi ngực trên xác lính), 3a (thanh dùng nhanh 7 ngăn, thêm chú thích 9), 3b, 3c.
-- **Đề xuất trong phần này:** hàng trên của ô trang bị thành năm ô 62 × 62 (trước là bốn ô 79 × 62) để thêm ô túi ngực cạnh giáp thân mà không đổi bề ngang bảng; chip +3 ở góc ô túi là số ngăn túi thêm; tên ô trống một dòng, tự thu nhỏ từ cỡ 11 xuống 8 cho vừa ô 62.
-- **Sửa theo Tuán 20/12** ("ngăn dùng nhanh thì toàn bộ phải có màu giống nhau hết"): bỏ khay và thẻ hình túi; mọi ngăn là ô trắng 54 × 54 cùng màu, có đồ hay trống, cố định hay của túi, trong một thanh khung kem (viền 3, bo 16, đệm 6); ngăn trống hiện số phím màu xám. Vẽ lại 1a, 2a, 3a, 3c (điện thoại cũng thành một thanh 4 ngăn) và bản 6.
+Cùng ngày Tuán sửa hai lần trên bản vẽ:
+
+1. "Ngăn dùng nhanh thì toàn bộ phải có màu giống nhau hết": mọi ngăn là cùng một ô trắng, có đồ hay trống, cố định hay của túi; ngăn trống hiện số phím màu xám. Thanh trên HUD là một thanh khung kem liền (viền 3, bo 16, đệm 6), túi chỉ làm thanh dài thêm.
+2. Màn túi đồ chia ba cột như hai ảnh mẫu Tuán gửi (chỉ lấy cách chia, không lấy hình). Tuán chọn phương án A (ô balo nằm cạnh lưới balo ở cột 2) và vẽ lại cột 1:
+   - **Cột 1 · Trang bị:** đội đầu và giáp thân là ô vuông 110 × 110 chồng nhau ở giữa; súng 1 và súng 2 là ô 226 × 110; cận chiến ô 110 cạnh súng 1; trọng lượng ở chân cột.
+   - **Cột 2:** túi ngực (ô túi 100 × 100, hàng trên 4 ngăn cố định, hàng dưới ngăn của túi), balo (ô balo 100 × 100, lưới 5 cột, cả cột cuộn khi balo to), ô an toàn (2 ô).
+   - **Cột 3:** chỗ vứt, hoặc vật chứa đang lục (xác, thùng, rương đồ rơi).
+   - Màn 1600 × 900: cột 370, 474, 420, cách nhau 14, giữa màn. Điện thoại: cột 1 và cột 2 chồng trong một bảng cuộn bên trái (ô chứa 62, lưới 4 cột), bảng phải là cột 3.
+
+- **Bản đã vẽ lại:** 1a, 1b, 1c, 2a, 2b, 6 theo khung ba cột; 3a, 3c theo thanh dùng nhanh một màu. Bản 6: khu túi ngực ở cột 2 (không túi, túi 1 ngăn, túi 3 ngăn), thẻ món của túi (Cởi ra và Vứt mở, hoặc cùng bị khóa với lý do `bag.reason.rig_fit`, D-087 T7), hàng "Cho vào ô" (`bag.assign`) 7 nút 44 × 44 tự xuống dòng và 4 nút khi không đeo túi, thanh HUD 4 và 7 ngăn, tiếng Anh, kiểm chữ dài tiếng Đức.
+- **Đề xuất trong phần này** (Tuán duyệt cùng bản vẽ):
+  - **Thẻ món** thay cho bảng giữa cũ, vì ba cột chiếm hết chỗ. Bấm một món thì thẻ mở cạnh ô, mũi nhọn chỉ vào ô. Món ở cột 1, 2 mở sang phải, món ở cột 3 mở sang trái. Bấm chỗ khác hoặc Esc thì thẻ đóng.
+  - **Bỏ hàng ngăn dùng nhanh ở đáy màn túi đồ**, vì các ngăn đã ở cột 2.
+  - **Chip +N** ở góc ô túi là số ngăn túi thêm.
+  - **Trang bị của xác ở cột 3** dùng hàng ô gọn 62, vì cột 3 hẹp hơn cột 1.
+  - **Hình hộp** bên trái ô an toàn chỉ để thẳng hàng, không bấm được.
 - Ảnh túi là ảnh tạm cắt từ ảnh xem trước của model túi có sẵn (`assets/models/Model Game/chest rig/`).

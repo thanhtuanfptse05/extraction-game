@@ -10,67 +10,57 @@
 const R = document.getElementById("root");
 const add = (h) => R.insertAdjacentHTML("beforeend", h);
 
-// ================= 1a: màn túi đồ trên PC =================
+// ================= 1a: màn túi đồ trên PC (khung ba cột, Tuán chọn 20/12) =================
 LANG = "vi";
 add(`<section class="board" id="GD1.6-1a-tui-do-pc">
  <h1>GĐ1.6 · Bản 1 · Túi đồ và trang bị (PC, tiếng Việt)</h1>
- <p class="lead">Mở bằng Tab khi đang trong trận. Bố cục giữ như chặng A Tuán đã duyệt: túi của mình bên trái, thông tin món ở giữa, bên phải là chỗ vứt đồ hoặc vật chứa đang mở. Màn hình 1600 × 900 ở UIScale 1, đúng số của bộ khung mẫu C. Ảnh món là ảnh tạm cắt từ model có sẵn; số trên ô chỉ là ví dụ. Màu bậc là bộ Tuán chọn (xem bản 5).</p>
+ <p class="lead">Mở bằng Tab khi đang trong trận. Khung ba cột Tuán chọn ngày 20/12 (phương án A, cột 1 theo hình Tuán vẽ): cột 1 là trang bị mặc trên người, cột 2 là túi ngực, balo và ô an toàn, cột 3 là vật chứa đang mở hoặc chỗ vứt. Màn hình 1600 × 900 ở UIScale 1, đúng số của bộ khung mẫu C. Ảnh món là ảnh tạm cắt từ model có sẵn; số trên ô chỉ là ví dụ. Màu bậc là bộ Tuán chọn (xem bản 5).</p>
  <div class="screen">${sceneBg(true)}
-  <div style="position:absolute;left:264px;top:58px;display:flex;gap:12px;align-items:stretch">
-   ${playerPanel({ eq: sampleEq(), items: sampleItems(), used: 14, total: 20, safe: sampleSafe(), wl: "medium", kg: "31,4", wp: 70 })}
-   ${armorInfo(300)}
-   ${dropPanel(368)}
-  </div>
+  ${threeCols({ c2: { items: sampleItems().map((x, i) => (i === 4 ? Object.assign({}, x, { sel: true }) : x)) }, card: gauzeCard(1016, 318) })}
   <div style="position:absolute;right:24px;top:16px">${btn(L("close"), "neu", { key: "Tab" })}</div>
-  <div class="hudtxt" style="position:absolute;left:50%;bottom:104px;transform:translateX(-50%);font:600 13px/1 Kanit">${L("quick")}</div>
-  ${quickBar()}
-  <div class="hudtxt" style="position:absolute;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;font:600 13px/1 Kanit">
-   <span style="display:flex;align-items:center;gap:8px">${kc("Kéo", true)} chuyển đồ</span>
-   <span style="display:flex;align-items:center;gap:8px">${kc("Nhấp đúp", true)} chuyển nhanh</span>
-   <span style="display:flex;align-items:center;gap:8px">${kc("Ctrl", true)}+${kc("Kéo", true)} tách chồng</span>
-  </div>
-  ${ann(1, 238, 70)}${ann(2, 262, 128)}${ann(3, 404, 160)}${ann(4, 500, 244)}${ann(5, 480, 538)}${ann(6, 470, 640)}${ann(7, 930, 46)}${ann(8, 1310, 46)}${ann(9, 1024, 840)}${ann(10, 210, 800)}
+  ${keyRow7()}
+  ${ann(1, 128, 88)}${ann(2, 258, 140)}${ann(3, 404, 214)}${ann(4, 1318, 318)}${ann(5, 524, 88)}${ann(6, 524, 318)}${ann(7, 524, 622)}${ann(8, 1440, 88)}${ann(9, 788, 792)}${ann(10, 124, 846)}
  </div>
  ${legend([
-   "<b>Bảy ô trang bị</b> (D-009, D-022, D-087): đội đầu, giáp thân, túi ngực, balo, cận chiến ở hàng trên (ô 62 × 62 cho vừa năm ô); hai ô súng như nhau, rộng, ở hàng dưới. Ô trống hiện tên ô và hình mờ của món hợp ô. Túi ngực có chip +3 là số ngăn nó thêm.",
+   "<b>Cột 1 · Trang bị</b> (D-009, D-022), theo hình Tuán vẽ: đội đầu và giáp thân là ô vuông 110 × 110 chồng nhau ở giữa; súng 1 và súng 2 là ô dài 226 × 110 (bằng hai ô vuông), cận chiến cạnh súng 1. Ô trống hiện tên ô và hình mờ của món hợp ô. Trọng lượng ở chân cột: bốn mức của D-005.",
    "<b>Dấu cấp</b>: món có cấp (giáp, đạn, đồ sửa giáp) hiện số cấp ở góc trên trái. Mọi món trừ súng có vạch màu bậc ở chân ô (D-020, D-054).",
    "<b>Độ bền</b> của giáp, đèn, mũ đặc biệt ở góc dưới phải. Súng hiện số viên trong băng ở chỗ đó.",
-   "<b>Số ô</b> đang dùng trên tổng số ô của balo. Balo to thì lưới dài ra và cuộn trong bảng.",
-   "<b>Trọng lượng</b>: bốn mức của D-005, thanh đổi màu theo mức (xem ô trạng thái bên dưới).",
-   "<b>Ô an toàn</b> 2 ô ngay dưới balo, chết vẫn giữ; không nhận trang bị và đèn, nhận đạn và đồ sửa giáp (D-012, D-020).",
-   "<b>Bảng giữa</b>: thông tin và nút của món đang chọn. Mọi việc làm được bằng bấm, không cần chuột phải hay rê chuột (D-027).",
-   "<b>Bên phải là chỗ vứt</b>: kéo món vào là vứt; đồ gom thành rương đồ rơi ở chỗ đứng (D-026, D-030). Đang mở vật chứa thì bên phải là vật chứa (bản 2).",
-   "<b>Ngăn dùng nhanh</b> chứa đồ thật như ô balo (D-084 đến D-087): 4 ngăn cố định phím 4 đến 7, túi ngực nối thêm ngăn vào cùng thanh (phím 8, 9, 0). Mọi ngăn giống hệt nhau, cùng màu, trong một thanh khung kem. Kéo món vào để cất; ngăn trống hiện số phím.",
+   "<b>Thẻ món</b> <span class=\"prop\">đề xuất</span> thay cho bảng giữa cũ: bấm một món thì thẻ mở ngay cạnh ô đó, mũi nhọn chỉ vào ô, có đủ dòng và nút; bấm chỗ khác hoặc Esc thì đóng. Thẻ mở về phía còn chỗ: món ở cột 1 và cột 2 mở sang phải, món ở cột 3 mở sang trái. Ở đây đang chọn băng cầm máu trong balo: có Dùng, Vứt và hàng Cho vào ô (bản 6). Mọi việc làm được bằng bấm, không cần chuột phải hay rê chuột (D-027).",
+   "<b>Cột 2 · Túi ngực</b> (D-084 đến D-087): ô túi ngực 100 × 100 bên trái (chip +3 là số ngăn túi thêm), ngăn dùng nhanh bên phải. Hàng trên là 4 ngăn cố định (phím 4 đến 7), hàng dưới là ngăn của túi (8, 9, 0). Mọi ngăn cùng một ô trắng, ngăn trống hiện số phím.",
+   "<b>Cột 2 · Balo</b>: ô balo 100 × 100 bên trái, lưới 5 cột bên phải, số ô đang dùng trên tổng số ô. Balo to thì lưới dài ra và cả cột 2 cuộn.",
+   "<b>Cột 2 · Ô an toàn</b> 2 ô ở cuối, chết vẫn giữ; không nhận trang bị và đèn, nhận đạn và đồ sửa giáp (D-012, D-020). Hình hộp bên trái chỉ để thẳng hàng, không bấm được.",
+   "<b>Cột 3 là chỗ vứt</b>: kéo món vào là vứt; đồ gom thành rương đồ rơi ở chỗ đứng (D-026, D-030). Đang mở vật chứa thì cột 3 là vật chứa (bản 2).",
+   "<b>Không còn hàng ngăn dùng nhanh ở đáy màn</b>: các ngăn đã nằm ở cột 2. Thanh dùng nhanh trên HUD (bản 3a) vẫn có, ẩn khi mở màn này.",
    "<b>Dòng phím</b> chỉ hiện khi máy có bàn phím. Nút Đóng có phím Tab.",
  ])}
 </section>`);
 
 // ================= 1b: các trạng thái =================
-const capRow = (items) => `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">${items.map(([h, c]) => `<div style="text-align:center;font:500 12px/1.3 Kanit;color:var(--chrome-dim);width:${Math.max(84, 0)}px">${h}<div style="margin-top:6px">${c}</div></div>`).join("")}</div>`;
+const capRow = (items) => `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">${items.map(([h, c]) => `<div style="text-align:center;font:500 12px/1.3 Kanit;color:var(--chrome-dim);width:116px">${h}<div style="margin-top:6px">${c}</div></div>`).join("")}</div>`;
 add(`<section class="board" id="GD1.6-1b-tui-do-trang-thai">
  <h1>GĐ1.6 · Bản 1 · Các trạng thái của túi đồ</h1>
  <p class="lead">Mỗi ô là một phần của màn túi đồ ở một trạng thái. Số trong ví dụ (lượng sửa, ô khi không có balo...) là thông số tạm, luồng làm cơ chế đặt trong Config.</p>
  <div class="tiles" style="grid-template-columns:1fr 1fr">
   <div class="tile"><p class="lbl">1 · Ô trang bị</p>
    ${capRow([
-     ["", cell({ empty: true, lab: L("head"), w: EQW, sil: "helmet4", isz: 40 }) + `<div style="margin-top:6px">Trống</div>`],
-     ["", cell({ ic: "helmet4", t: 4, badge: true, du: "32/40", w: EQW }) + `<div style="margin-top:6px">Có đồ</div>`],
-     ["", cell({ ic: "armor4", t: 4, badge: true, du: "12/60", duState: "low", w: EQW }) + `<div style="margin-top:6px">Độ bền dưới 25%</div>`],
-     ["", cell({ ic: "armor4", t: 4, badge: true, du: "0/60", duState: "zero", w: EQW }) + `<div style="margin-top:6px">Hết độ bền: vẫn mặc, không chặn gì (D-051 G4)</div>`],
-     ["", cell({ ic: "lamphat", du: "45/60", w: EQW, t: 3 }) + `<div style="margin-top:6px">Mũ có đèn ở ô đội đầu (D-014)</div>`],
-     ["", cell({ ic: "knife", w: EQW, isz: 60, lock: true, t: 1 }) + `<div style="margin-top:6px">Mác khóa (đồ khởi đầu, đồ nhiệm vụ)</div>`],
+     ["", cell({ empty: true, lab: L("head"), w: U7, h: U7, sil: "helmet4", isz: 66 }) + `<div style="margin-top:6px">Trống</div>`],
+     ["", cell({ ic: "helmet4", t: 4, badge: true, du: "32/40", w: U7, h: U7, isz: 88 }) + `<div style="margin-top:6px">Có đồ</div>`],
+     ["", cell({ ic: "armor4", t: 4, badge: true, du: "12/60", duState: "low", w: U7, h: U7, isz: 88 }) + `<div style="margin-top:6px">Độ bền dưới 25%</div>`],
+     ["", cell({ ic: "armor4", t: 4, badge: true, du: "0/60", duState: "zero", w: U7, h: U7, isz: 88 }) + `<div style="margin-top:6px">Hết độ bền: vẫn mặc, không chặn gì (D-051 G4)</div>`],
+     ["", cell({ ic: "lamphat", du: "45/60", w: U7, h: U7, t: 3, isz: 80 }) + `<div style="margin-top:6px">Mũ có đèn ở ô đội đầu (D-014)</div>`],
+     ["", cell({ ic: "knife", w: U7, h: U7, isz: 96, lock: true, t: 1 }) + `<div style="margin-top:6px">Mác khóa (đồ khởi đầu, đồ nhiệm vụ)</div>`],
    ])}
-   <p class="cap">Ô đội đầu nhận giáp đầu hoặc mũ đặc biệt, không cả hai (D-014). Dấu mác khóa là cái thẻ vàng góc trên phải; bấm món thì bảng giữa ghi rõ "không bán, không trao đổi" (D-012, D-052).</p>
+   <p class="cap">Ô vuông 110 của cột 1 (đội đầu, giáp thân, cận chiến). Ô đội đầu nhận giáp đầu hoặc mũ đặc biệt, không cả hai (D-014). Dấu mác khóa là cái thẻ vàng góc trên phải; bấm món thì thẻ món ghi rõ "không bán, không trao đổi" (D-012, D-052).</p>
   </div>
   <div class="tile"><p class="lbl">2 · Kéo thả: ô nhận được và không nhận được</p>
-   <div style="position:relative;height:200px">
-    <div class="panel" style="position:absolute;left:0;top:0;width:368px">
-     <div class="eqrow">${cell({ ic: "rifle", wide: true, du: "24/30", w: GUNW, isz: 120 })}${cell({ empty: true, lab: L("gun2"), w: GUNW, ok: true, sil: "rifle", isz: 96 })}</div>
-     <div class="ph" style="margin:12px 0 8px">${L("safe")} <span>${L("safeNote")}</span></div>
+   <div style="position:relative;height:262px">
+    <div class="panel" style="position:absolute;left:0;top:0;width:282px">
+     ${cell({ empty: true, lab: L("gun2"), w: GUN7, h: U7, ok: true, sil: "rifle", isz: 170, ish: 80 })}
+     <div class="ph" style="margin:12px 0 8px">${L("safe")}</div>
      <div class="eqrow">${cell({ ic: "ammo_rifle", t: 5, badge: true, n: 60, no: true })}${cell({ empty: true, no: true })}</div>
     </div>
-    <div class="ghost" style="left:236px;top:30px">${cell({ ic: "smg", w: GUNW, wide: true, isz: 120 })}</div>
-    <div style="position:absolute;left:392px;top:0">${dropPanel(330, 190, true, true)}</div>
+    <div class="ghost" style="left:96px;top:44px">${cell({ ic: "smg", w: GUN7, h: U7, wide: true, isz: 180, ish: 80 })}</div>
+    <div style="position:absolute;left:310px;top:0">${dropPanel(330, 250, true, true)}</div>
    </div>
    <p class="cap">Đang kéo <b>${NM("smg")}</b>: ô súng trống sáng viền xanh lá (nhận được), rương đồ rơi sáng xanh (thả là vứt), ô an toàn mờ đi và có dấu cấm (không nhận trang bị). Thả vào chỗ không nhận được thì món bay về chỗ cũ. Điện thoại: giữ ngón tay trên món một chút rồi kéo, để không lẫn với cuộn bảng.</p>
   </div>
@@ -84,7 +74,7 @@ add(`<section class="board" id="GD1.6-1b-tui-do-trang-thai">
      <div class="acts" style="justify-content:flex-end">${btn(L("cancel"), "neu")}${btn(L("split"), "ok", { key: "Enter" })}</div>
     </div>
     <div style="position:absolute;left:370px;top:6px;right:0" class="cap">
-     <p><b>Mở bằng</b> nút Tách ở bảng giữa (chọn một chồng), hoặc giữ Ctrl rồi kéo chồng sang ô khác.</p>
+     <p><b>Mở bằng</b> nút Tách ở thẻ món (chọn một chồng), hoặc giữ Ctrl rồi kéo chồng sang ô khác.</p>
      <p style="margin-top:8px"><b>Chọn số</b> bằng thanh kéo, nút − và + (giữ để chạy nhanh) hoặc gõ số. Từ 1 tới số trong chồng trừ 1.</p>
      <p style="margin-top:8px"><b>Phần tách ra</b> vào ô trống đầu tiên; mở bằng Ctrl + kéo thì vào đúng ô vừa thả. Hết ô trống thì nút Tách bị khóa, ghi "Balo hết ô".</p>
      <p style="margin-top:8px">Chỉ đạn, tiền nhặt, vật liệu xếp chồng (D-020), nên chỉ các món đó có nút Tách.</p>
@@ -105,17 +95,17 @@ add(`<section class="board" id="GD1.6-1b-tui-do-trang-thai">
   </div>
   <div class="tile"><p class="lbl">5 · Dùng đồ sửa giáp (D-019)</p>
    <div style="display:flex;gap:16px;align-items:flex-start">
-    ${infoPanel({ w: 300, ic: "repairA", t: 4, isz: 96, name: NM("repairA", 4), sub: "Sửa giáp thân đang mặc",
+    ${itemCard({ w: 300, ic: "repairA", t: 4, badge: true, name: NM("repairA", 4), sub: "Sửa giáp thân đang mặc",
        rows: [["Giáp thân cấp 4", `20 / 60 → <span style="color:#2e9b3a">57 / 57</span>`], [L("durMax"), `<span style="color:#d04040">−3</span>`]],
        acts: btn(L("use"), "ok") + btn(L("drop"), "dan") })}
     <div style="width:300px">
-     ${infoPanel({ w: 300, ic: "repairA", t: 2, isz: 70, name: NM("repairA", 2), sub: "Sửa giáp thân đang mặc",
+     ${itemCard({ w: 300, ic: "repairA", t: 2, badge: true, name: NM("repairA", 2), sub: "Sửa giáp thân đang mặc",
         rows: [["Giáp thân cấp 5", `<span style="color:#d04040">Không sửa được</span>`]],
         extra: `<div class="hint" style="margin-top:6px">Đồ sửa thấp hơn giáp 3 cấp trở lên thì không sửa được.</div>`,
         acts: btn(L("use"), "dis") })}
     </div>
    </div>
-   <p class="cap">Bảng giữa cho xem trước kết quả trước khi bấm Dùng: độ bền mới và độ bền tối đa bị mất. Giáp hết hẳn độ bền rồi mới sửa thì phần mất gấp đôi; đồ sửa thấp hơn 1 hoặc 2 cấp thì hồi ít đi và mất thêm, đúng luật D-019. Dùng đồ tốn thời gian và bị ngắt được như đồ y tế (D-009). Mức hồi và mức mất là thông số tạm (D-053).</p>
+   <p class="cap">Thẻ món cho xem trước kết quả trước khi bấm Dùng: độ bền mới và độ bền tối đa bị mất. Giáp hết hẳn độ bền rồi mới sửa thì phần mất gấp đôi; đồ sửa thấp hơn 1 hoặc 2 cấp thì hồi ít đi và mất thêm, đúng luật D-019. Dùng đồ tốn thời gian và bị ngắt được như đồ y tế (D-009). Mức hồi và mức mất là thông số tạm (D-053).</p>
   </div>
   <div class="tile"><p class="lbl">6 · Trọng lượng bốn mức (D-005)</p>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px" class="panel">
@@ -125,24 +115,17 @@ add(`<section class="board" id="GD1.6-1b-tui-do-trang-thai">
    <p class="cap">Thanh trắng, vàng, cam, đỏ theo mức; chữ mức đứng cạnh chữ Trọng lượng nên không chỉ dựa vào màu. Ngưỡng phần trăm là thông số tạm (D-005). HUD trong trận dùng đúng thanh này.</p>
   </div>
   <div class="tile"><p class="lbl">7 · Không có balo (D-009)</p>
-   <div class="panel" style="width:368px">
-    <div class="eqrow">${cell({ empty: true, lab: L("head"), w: EQW, sil: "helmet4", isz: 40 })}${cell({ ic: "armor2", t: 2, badge: true, du: "40/40", w: EQW })}${cell({ empty: true, lab: L("rig"), w: EQW, sil: "rig3", isz: 40 })}${cell({ empty: true, lab: L("pack"), w: EQW, sil: "pack30", isz: 40, sel: true })}${cell({ ic: "knife", t: 1, w: EQW, isz: 60 })}</div>
-    <div class="ph" style="margin-top:12px">${L("backpack")} <span>${L("slots", { n: 2, m: 6 })}</span></div>
-    ${grid([{ ic: "ammo_pistol", t: 1, badge: true, n: 30 }, { ic: "med_Gauze", t: 2 }], 6)}
-   </div>
-   <p class="cap">Không có balo vẫn có vài ô nhặt; số ô là thông số tạm (đang là 6 trong Config). Mặc balo vào thì lưới dài thêm số ô của balo. Đổi hay cởi balo chỉ được khi mọi món vừa số ô mới (GĐ1.1); không vừa thì nút Cởi bị khóa và hiện lý do.</p>
+   ${col2({ only: "pack", pack: null, packCell: { sel: true }, items: [{ ic: "ammo_pistol", t: 1, badge: true, n: 30 }, { ic: "med_Gauze", t: 2 }], total: 6, used: 2 })}
+   <p class="cap">Không có balo vẫn có vài ô nhặt; số ô là thông số tạm (đang là 6 trong Config). Ô balo trống ghi "Balo", hình mờ. Mặc balo vào thì lưới dài thêm số ô của balo. Đổi hay cởi balo chỉ được khi mọi món vừa số ô mới (GĐ1.1); không vừa thì nút Cởi ra trên thẻ bị khóa và hiện lý do.</p>
   </div>
-  <div class="tile"><p class="lbl">8 · Món dùng được và cho vào ngăn dùng nhanh</p>
-   <div style="display:flex;gap:16px;align-items:flex-start">
-    ${infoPanel({ w: 300, style: "flex:none", ic: "med_Gauze", t: 2, isz: 96, name: NM("med_Gauze"), sub: "Đồ y tế · chữa chảy máu",
-       rows: [[L("rank"), tierBadge(2)], ["Thời gian dùng", "3 s"], [L("wt"), "0,1 kg"]],
-       after: assignRow(7, { cur: "4" }),
-       acts: btn(L("use"), "ok") + btn(L("drop"), "dan") })}
-    <div class="cap" style="margin-top:0">
-     <p><b>Món đồ y tế, đồ ăn uống, đồ sửa giáp</b> có nút Dùng. Mọi món ở balo hay ngăn dùng nhanh có hàng <b>Cho vào ô</b>: mỗi nút là một ngăn (4 đến 7, thêm 8, 9, 0 khi đeo túi ngực), bấm là chuyển món vào ngăn đó; nút xanh là ngăn món đang nằm. Hàng tự xuống dòng; nút 44 cho ngón tay. Không đeo túi ngực thì chỉ có 4 nút.</p>
-     <p style="margin-top:6px">Trên ô, bậc của các món này chỉ là dải màu, vì bậc chỉ nói món đáng giá cỡ nào (D-020); bảng giữa ghi thêm số bậc để người mù màu cũng đọc được.</p>
-     <p style="margin-top:6px">Tên món trong bản vẽ là tên tạm; món nào chữa trạng thái nào do luồng trạng thái xấu chốt trong GĐ1.4.</p>
-    </div>
+  <div class="tile"><p class="lbl">8 · Thẻ món của trang bị đang mặc</p>
+   <div style="position:relative;height:530px">
+    <div style="position:absolute;left:0;top:0">${col1(Object.assign(sampleEq7(), { armor: { ic: "armor4", t: 4, badge: true, du: "55/60", sel: true } }), { noWeight: true })}</div>
+    ${armorCard(258, 172)}
+   </div>
+   <div class="cap">
+    <p>Bấm giáp thân đang mặc: thẻ mở sang phải, mũi nhọn chỉ vào ô đang chọn (viền đỏ), che tạm phần bên phải. <b>Cởi ra</b> đưa giáp về balo (balo không đủ chỗ thì nút khóa và ghi lý do); <b>Vứt</b> thả xuống rương đồ rơi. Kéo thả vẫn dùng được khi thẻ đang mở; bấm chỗ khác hoặc Esc thì thẻ đóng.</p>
+    <p style="margin-top:6px">Trên ô, bậc của món không có cấp chỉ là dải màu, vì bậc chỉ nói món đáng giá cỡ nào (D-020); thẻ món ghi thêm số bậc để người mù màu cũng đọc được.</p>
    </div>
   </div>
  </div>
@@ -151,17 +134,19 @@ add(`<section class="board" id="GD1.6-1b-tui-do-trang-thai">
 // ================= 1c: điện thoại, tiếng Anh, chữ dài =================
 LANG = "vi"; KEYBOARD = false;
 function phoneBag() {
-  const items = sampleItems();
+  // Điện thoại: cột 1 và cột 2 chồng nhau trong một bảng cuộn dọc bên trái (ô chứa 62, lưới 4 cột); bảng phải là cột 3.
+  const items = sampleItems().map((x, i) => (i === 0 ? Object.assign({}, x, { sel: true }) : x));
+  const left = `<div class="panel" style="width:370px">${col1(sampleEq7(), { inner: true })}<div class="sec7">${col2({ inner: true, box: 62, cols: 4, items, only: "rig" })}</div><div class="sec7">${col2({ inner: true, box: 62, cols: 4, items, only: "pack" })}</div><div class="sec7">${col2({ inner: true, box: 62, cols: 4, only: "safe" })}</div></div>`;
   return `<div class="screen phone">${sceneBg(true)}
    <div class="topbar-guide"><span>thanh của Roblox</span></div><span class="rbx" style="left:52px"></span><span class="rbx" style="left:90px"></span>
-   <div style="position:absolute;left:51px;top:50px;width:368px;height:332px;overflow:hidden;border-radius:18px">
-    ${playerPanel({ eq: Object.assign(sampleEq(), { armor: { ic: "armor4", t: 4, badge: true, du: "55/60" } }), items: items.map((x, i) => i === 0 ? Object.assign({}, x, { sel: true }) : x), used: 14, total: 20, safe: sampleSafe() })}
+   <div style="position:absolute;left:51px;top:50px;width:370px;height:332px;overflow:hidden;border-radius:18px">
+    <div style="transform:translateY(-600px)">${left}</div>
    </div>
-   <div style="position:absolute;left:51px;top:50px;width:368px;height:332px;border-radius:18px;box-shadow:inset 0 -26px 18px -14px rgba(0,0,0,.35);pointer-events:none"></div>
-   <span style="position:absolute;left:410px;top:120px;width:5px;height:90px;border-radius:3px;background:rgba(74,80,96,.7)"></span>
-   <div style="position:absolute;left:427px;top:50px">${dropPanel(310, 332)}</div>
+   <div style="position:absolute;left:51px;top:50px;width:370px;height:332px;border-radius:18px;box-shadow:inset 0 -26px 18px -14px rgba(0,0,0,.35),inset 0 26px 18px -14px rgba(0,0,0,.25);pointer-events:none"></div>
+   <span style="position:absolute;left:412px;top:210px;width:5px;height:70px;border-radius:3px;background:rgba(74,80,96,.7)"></span>
+   <div style="position:absolute;left:429px;top:50px">${dropPanel(310, 332)}</div>
    <div style="position:absolute;left:745px;top:50px">${btn("✕", "neu", { cls: "sq" })}</div>
-   <div class="panel" style="position:absolute;left:250px;top:205px;width:230px;padding:12px;z-index:20">
+   <div class="panel" style="position:absolute;left:226px;top:150px;width:230px;padding:12px;z-index:20">
     <div style="display:flex;gap:10px;align-items:center">${cell({ ic: "ammo_rifle", t: 4, badge: true, n: 120, w: 54 })}<div><div class="str" style="font:800 16px/1.15 Kanit;color:#fff">${NM("ammo_rifle", 4)}</div><div class="hint">120 viên · 1,2 kg</div></div></div>
     <div style="display:flex;gap:8px;margin-top:10px">${btn(L("split"), "sec", { cls: "sm", style: "flex:1;height:44px" })}${btn(L("drop"), "dan", { cls: "sm", style: "flex:1;height:44px" })}</div>
    </div>
@@ -175,7 +160,8 @@ add(`<section class="board" id="GD1.6-1c-tui-do-dien-thoai-en">
   <div>${phoneBag()}</div>
   <div class="tile" style="flex:1"><p class="lbl">Cách dùng trên điện thoại</p>
    <div class="cap" style="margin-top:0">
-    <p><b>Hai bảng</b>: túi đồ trái, vật chứa hoặc chỗ vứt phải. Không đủ chỗ cho bảng giữa nên thông tin món hiện thành <b>thẻ nhỏ cạnh ô vừa chạm</b>, có nút to; chạm chỗ khác thì thẻ đóng.</p>
+    <p><b>Hai bảng</b>: ba cột của PC thu còn hai. Bảng trái cuộn dọc: trang bị (cột 1) ở trên, rồi túi ngực, balo, ô an toàn (cột 2); ô túi ngực và ô balo thu còn 62, lưới 4 cột cho vừa. Bảng phải là vật chứa hoặc chỗ vứt (cột 3). Hình đang cuộn tới balo.</p>
+    <p style="margin-top:6px">Thông tin món là <b>thẻ món</b> như PC, nhỏ hơn, cạnh ô vừa chạm, có nút to; chạm chỗ khác thì thẻ đóng.</p>
     <p style="margin-top:6px"><b>Chạm</b>: chọn món, mở thẻ. <b>Chạm hai lần</b>: chuyển nhanh. <b>Giữ rồi kéo</b>: chuyển đồ, vứt, cho vào ngăn dùng nhanh. <b>Vuốt dọc</b>: cuộn bảng (thanh cuộn hiện ở mép).</p>
     <p style="margin-top:6px">Thẻ chỉ hiện các nút dùng được cho món đó (ở đây là Tách và Vứt), mỗi nút cao 44.</p>
     <p style="margin-top:6px">Nút đóng ✕ ở góc trên phải, ngoài thanh của Roblox.</p>
@@ -183,17 +169,18 @@ add(`<section class="board" id="GD1.6-1c-tui-do-dien-thoai-en">
   </div>
  </div>
  <div class="sect"><p class="lbl">Tiếng Anh: cùng bố cục, khung tự giãn theo chữ</p>
-  <div style="display:flex;gap:12px;align-items:stretch;transform-origin:0 0">
-   ${(() => { LANG = "en"; KEYBOARD = true; const h = playerPanel({ eq: sampleEq(), items: sampleItems(), used: 14, total: 20, safe: sampleSafe(), wl: "heavy", kg: "40.2", wp: 89 }) + armorInfo(300) + dropPanel(368); return h; })()}
-  </div>
+  ${(() => { LANG = "en"; KEYBOARD = true; const h = `<div style="position:relative;width:1600px;height:660px">${threeCols({ top: 0, c1: { weight: ["heavy", "40.2", "45", 89] }, c2: { items: sampleItems().map((x, i) => (i === 4 ? Object.assign({}, x, { sel: true }) : x)) }, card: gauzeCard(1016, 218) })}</div>`; return h; })()}
  </div>
  <div class="sect tile"><p class="lbl">Chữ dài nhất (tiếng Đức) ở các chỗ chật</p>
-  ${(() => { LANG = "de"; return `<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
-    <div class="panel" style="width:368px">${equipRows({})}</div>
-    <div class="panel" style="width:300px"><div class="acts" style="margin-top:0">${btn(L("unequip"), "sec")}${btn(L("drop"), "dan")}${btn(L("split"), "sec")}${btn(L("use"), "ok")}${btn(L("takeAll"), "sec")}</div></div>
-    <div class="panel" style="width:368px"><div class="ph">${L("safe")} <span>${L("safeNote")}</span></div><div class="ph" style="margin-top:6px">${L("backpack")} <span>${L("slots", { n: 14, m: 20 })}</span></div>${weightRow("over", "52,0", "45", 100)}</div>
-   </div>`; })()}
-  <p class="cap">Tên ô trang bị chỉ hiện khi ô trống, một dòng, cỡ 11 và tự thu nhỏ tới 8 cho vừa ô 62 ("Körperpanzer", "Brusttasche"). Nút trong bảng giữa xuống dòng khi không đủ chỗ (không cắt chữ). Tiêu đề và chữ phụ dài ("Sicherer Behälter", "Bleibt beim Tod...") thì chữ phụ xuống dòng dưới tiêu đề. Khi dựng: AutomaticSize, UITextSizeConstraint, không TextScaled cho chữ nhiều dòng.</p>
+  ${(() => { LANG = "de"; const h = `<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+    ${col1({}, { noWeight: true })}
+    <div style="display:flex;flex-direction:column;gap:14px">
+     ${col2({ rig: null, only: "rig" })}
+     <div class="panel" style="width:${COL2W}px"><div class="ph">${L("safe")} <span>${L("safeNote")}</span></div><div class="ph" style="margin-top:6px">${L("backpack")} <span>${L("slots", { n: 14, m: 20 })}</span></div>${weightRow("over", "52,0", "45", 100)}</div>
+     <div class="panel" style="width:300px"><div class="acts" style="margin-top:0">${btn(L("unequip"), "sec")}${btn(L("drop"), "dan")}${btn(L("split"), "sec")}${btn(L("use"), "ok")}${btn(L("takeAll"), "sec")}</div></div>
+    </div>
+   </div>`; LANG = "vi"; return h; })()}
+  <p class="cap">Tên ô trang bị chỉ hiện khi ô trống, một dòng; ô 110 và ô 100 đủ chỗ cho "Körperpanzer", "Brusttasche", ô nhỏ hơn thì tự thu cỡ chữ từ 11 xuống 8. Nút trên thẻ món xuống dòng khi không đủ chỗ (không cắt chữ). Tiêu đề và chữ phụ dài ("Sicherer Behälter", "Bleibt beim Tod...") thì chữ phụ xuống dòng dưới tiêu đề. Khi dựng: AutomaticSize, UITextSizeConstraint, không TextScaled cho chữ nhiều dòng.</p>
  </div>
 </section>`);
 </script>

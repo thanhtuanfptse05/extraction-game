@@ -19,66 +19,56 @@
 const R = document.getElementById("root");
 const add = (h) => R.insertAdjacentHTML("beforeend", h);
 const scene = `<svg class="bg" viewBox="0 0 830 468" preserveAspectRatio="xMidYMax slice"><use href="#scene"/></svg>`;
-const eqPanel = (eq, title) => `<div class="panel" style="width:368px"><div class="ph">${title || L("equip")}</div>${equipRows(eq)}</div>`;
-const baseEq = () => { const e = sampleEq(); e.armor = Object.assign({}, e.armor, { sel: false }); return e; };
-const qWrap = (inner, label) => `<div class="qwrap">${inner}</div>${label ? `<div class="note6">${label}</div>` : ""}`;
 const full = [{ ic: "med_Gauze", t: 2 }, { ic: "med_FirstAidPouch", t: 3 }, { ic: "water", t: 1 }, { ic: "can", t: 1 }];
 
 LANG = "vi"; KEYBOARD = true;
+const heavyRig = () => col2({ only: "rig", qExtra: (i) => (i === 5 ? { ok: true } : {}) });
+const deGauze = (cur, n) => itemCard({ w: 300, ic: "med_Gauze", t: 2, name: "Blutstillender Verband", sub: "", acts: btn(L("use"), "ok") + btn(L("drop"), "dan"), after: assignRow(n, cur ? { cur } : {}) });
 add(`<section class="board" id="GD1.6-6-tui-nguc-ngan-dung-nhanh">
  <h1>GĐ1.6 · Bản 6 · Túi đeo ngực và ngăn dùng nhanh</h1>
- <p class="lead">Theo D-084 đến D-087 (Tuán chọn 20/12): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo, dùng hết thì trống. Không đeo túi thì có 4 ngăn cố định (phím 4 đến 7, thông số tạm); túi đeo ngực thêm 1 đến 3 ngăn (thông số tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Túi có ô trang bị riêng, có bậc, không độ bền, không hiện trên nhân vật. Bản 1a, 1b, 3a đã vẽ lại theo bản này. Ảnh túi là ảnh tạm cắt từ model túi có sẵn.</p>
+ <p class="lead">Theo D-084 đến D-087 (Tuán chọn 20/12): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo, dùng hết thì trống. Không đeo túi thì có 4 ngăn cố định (phím 4 đến 7, thông số tạm); túi đeo ngực thêm 1 đến 3 ngăn (thông số tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Túi có ô riêng, có bậc, không độ bền, không hiện trên nhân vật. Trong khung ba cột Tuán chọn ngày 20/12, túi ngực là khu đầu của cột 2 và thông tin món là thẻ món (bản 1a). Ảnh túi là ảnh tạm cắt từ model túi có sẵn.</p>
  <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
-  <div class="tile"><p class="lbl">1 · Ô túi ngực trong hàng trang bị</p>
-   <div class="row">
-    <div>${eqPanel(Object.assign(baseEq(), { rig: null }))}<div class="note6">Không đeo túi: ô trống ghi "Túi ngực", hình mờ của túi</div></div>
-    <div>${eqPanel(Object.assign(baseEq(), { rig: { ic: "rig5", t: 5, pc: 3, sel: true } }))}<div class="note6">Đeo túi lớn (bậc 5, thêm 3 ngăn), đang chọn</div></div>
+  <div class="tile" style="grid-column:1 / span 2"><p class="lbl">1 · Khu túi ngực ở đầu cột 2</p>
+   <div class="row" style="flex-wrap:nowrap">
+    <div>${col2({ only: "rig", rig: null })}<div class="note6">Không đeo túi: ô túi trống ghi "Túi ngực", chỉ có 4 ngăn cố định</div></div>
+    <div>${col2({ only: "rig", rig: { ic: "rig1", t: 1, pc: 1 }, pouches: [{ ic: "ammo_pistol", t: 2, badge: true, n: 30 }] })}<div class="note6">Túi nhỏ (bậc 1): thêm 1 ngăn, phím 8</div></div>
+    <div>${heavyRig()}<div class="note6">Túi lớn (bậc 5): thêm 3 ngăn, phím 8, 9, 0. Đang kéo một món: ngăn 9 sáng viền xanh (thả được)</div></div>
    </div>
-   <div class="cap"><p>Hàng trên có năm ô: đội đầu, giáp thân, <b>túi ngực</b>, balo, cận chiến. Năm ô 62 × 62 vừa đúng bề ngang bảng (trước là bốn ô 79 × 62); hai ô súng ở hàng dưới giữ nguyên. Túi đặt cạnh giáp thân vì cùng đeo trên ngực.</p>
-   <p style="margin-top:6px">Túi có vạch màu bậc ở chân ô như balo, không có số cấp ở góc (số cấp chỉ cho giáp, đạn, đồ sửa). Chip <b>+3</b> ở góc dưới phải là số ngăn túi thêm, chỗ mà giáp dùng để ghi độ bền <span class="prop">đề xuất</span>. Ô túi trên xác lính (bản 2) cũng có, trống nếu lính không đeo.</p></div>
+   <div class="cap"><p>Ô túi ngực 100 × 100 ở đầu khu, có vạch màu bậc ở chân ô như balo (không có số cấp ở góc); chip <b>+3</b> ở góc dưới phải là số ngăn túi thêm <span class="prop">đề xuất</span>. Bên phải là các ngăn: hàng trên 4 ngăn cố định (phím 4 đến 7), hàng dưới ngăn của túi (8, 9, 0). <b>Mọi ngăn cùng một ô trắng</b> (Tuán 20/12), có đồ hay trống, cố định hay của túi. Đeo túi thì hàng dưới hiện ra, cởi túi thì mất; số trên tiêu đề là số ngăn có đồ trên tổng số ngăn.</p>
+   <p style="margin-top:6px">Ngăn có đồ thì số phím nhỏ ở góc trên phải; ngăn trống hiện số phím to màu xám giữa ô. Viền xanh chỉ hiện lúc đang kéo, không phải màu riêng của ngăn. Kéo thả, nhấp đúp, tách chồng ở ngăn như ở ô balo (bản 1b). Kéo một túi ngực khác thả vào ô túi là đổi túi. Xác lính đeo túi thì ô túi ở hàng trang bị của xác (bản 2).</p></div>
   </div>
-  <div class="tile"><p class="lbl">2 · Hàng ngăn dùng nhanh ở đáy màn balo</p>
-   <div style="display:flex;flex-direction:column;gap:14px">
-    <div>${qWrap(quickBar("", { pouches: null, fixed: [full[0], full[1], full[2], null] }), "Không đeo túi: 4 ngăn cố định, ngăn trống hiện số phím")}</div>
-    <div>${qWrap(quickBar("", { pouches: [{ ic: "ammo_pistol", t: 2, badge: true, n: 30 }] }), "Túi nhỏ: thanh dài thêm 1 ngăn (phím 8)")}</div>
-    <div>${qWrap(quickBar("", { cellExtra: (i) => (i === 5 ? { ok: true } : {}) }), "Túi lớn: thanh dài thêm 3 ngăn (phím 8, 9, 0), đủ 7 ngăn. Đang kéo một món: ngăn 9 sáng viền xanh (thả được)")}</div>
-   </div>
-   <div class="cap"><p><b>Mọi ngăn giống hệt nhau</b> (Tuán 20/12): cùng ô trắng 54 × 54 trong một thanh khung kem liền, có đồ hay trống, ngăn cố định hay ngăn của túi đều cùng màu. Đeo túi thì thanh dài thêm ngăn ở bên phải; cởi túi thì thanh ngắn lại. Ngăn nào của túi thì xem số ngăn ở ô túi ngực (chip +3) và bảng giữa của túi.</p>
-   <p style="margin-top:6px">Ngăn có đồ thì số phím nhỏ ở góc trên phải; ngăn trống hiện số phím to màu xám giữa ô. Viền xanh khi kéo thả chỉ hiện lúc đang kéo, không phải màu riêng của ngăn. Kéo thả, nhấp đúp, tách chồng ở ngăn như ở ô balo (bản 1b).</p></div>
-  </div>
-  <div class="tile"><p class="lbl">3 · Bảng giữa khi chọn túi đeo ngực</p>
+  <div class="tile"><p class="lbl">2 · Thẻ món của túi ngực</p>
    <div class="row">
-    ${rigInfo(300, {})}
-    ${rigInfo(300, { locked: true })}
+    ${rigCard({ card: { w: 300 } })}
+    ${rigCard({ locked: true, card: { w: 300 } })}
    </div>
-   <div class="cap"><p>Bảng giữa của túi: bậc, số ngăn, trọng lượng, giá trị (không có độ bền). Trái: cởi được. Phải: các ngăn 8, 9, 0 đang có đồ mà balo không đủ ô trống để nhận, nên <b>Cởi ra</b> và <b>Vứt</b> cùng bị khóa và ghi lý do (khóa <code>bag.reason.rig_fit</code>): vứt túi cũng không làm rơi món nào, đồ ở ngăn thừa phải sang ô balo trống như khi cởi. Đổi sang túi ít ngăn hơn cũng theo luật đó: đồ ở ngăn thừa sang ô balo trống, không đủ thì không cho; không có món nào bị vứt (D-087).</p></div>
+   <div class="cap"><p>Bấm ô túi ngực: thẻ có bậc, số ngăn, trọng lượng, giá trị (không có độ bền). Trái: cởi được. Phải: các ngăn 8, 9, 0 đang có đồ mà balo không đủ ô trống để nhận, nên <b>Cởi ra</b> và <b>Vứt</b> cùng bị khóa và ghi lý do (khóa <code>bag.reason.rig_fit</code>): vứt túi cũng không làm rơi món nào, đồ ở ngăn thừa phải sang ô balo trống như khi cởi. Đổi sang túi ít ngăn hơn cũng theo luật đó: đồ ở ngăn thừa sang ô balo trống, không đủ thì không cho; không có món nào bị vứt (D-087).</p></div>
   </div>
-  <div class="tile"><p class="lbl">4 · Hàng "Cho vào ô" ở bảng giữa</p>
+  <div class="tile"><p class="lbl">3 · Hàng "Cho vào ô" trên thẻ món</p>
    <div class="row">
-    ${infoPanel({ w: 300, ic: "med_Gauze", t: 2, isz: 90, name: NM("med_Gauze"), sub: "Đồ y tế · chữa chảy máu", rows: [[L("rank"), tierBadge(2)], [L("wt"), "0,1 kg"]], acts: btn(L("use"), "ok") + btn(L("drop"), "dan"), after: assignRow(7, { cur: "8" }) })}
-    ${infoPanel({ w: 300, ic: "med_Gauze", t: 2, isz: 90, name: NM("med_Gauze"), sub: "Đồ y tế · chữa chảy máu", rows: [[L("rank"), tierBadge(2)], [L("wt"), "0,1 kg"]], acts: btn(L("use"), "ok") + btn(L("drop"), "dan"), after: assignRow(4) })}
+    ${gauzeCard(null, null, { w: 300, arrow: null, after: assignRow(7, { cur: "8" }) })}
+    ${gauzeCard(null, null, { w: 300, arrow: null, after: assignRow(4) })}
    </div>
    <div class="cap"><p>Trái: đeo túi 3 ngăn, món đang nằm ở ngăn 8 (nút 8 xanh); bảy nút 44 × 44, nhãn và nút chung một hàng tự xuống dòng. Phải: không đeo túi, món đang ở balo: chỉ 4 nút, không nút nào xanh. Bấm một nút là chuyển món vào ngăn đó, như kéo thả; ngăn đã có món khác thì như thả lên ô có đồ (gộp hoặc đổi chỗ, luật GĐ1.1). Hàng này có ở mọi món trong balo hay ngăn, không chỉ món dùng được.</p></div>
   </div>
-  <div class="tile" style="grid-column:1 / span 2"><p class="lbl">5 · Thanh dùng nhanh trên HUD (bản 3a)</p>
+  <div class="tile" style="grid-column:1 / span 2"><p class="lbl">4 · Thanh dùng nhanh trên HUD (bản 3a)</p>
    <div class="row" style="flex-wrap:nowrap">
     <div style="flex:1"><div class="hudbox">${scene}${quickBar("", { pouches: null, fixed: [full[0], full[1], full[2], null] })}</div><div class="note6">Không đeo túi: 4 ngăn</div></div>
     <div style="flex:1"><div class="hudbox">${scene}${quickBar()}</div><div class="note6">Túi lớn: 7 ngăn, ngăn 9 trống</div></div>
    </div>
-   <div class="cap"><p>Thanh giữa đáy màn hình, giống hàng ở màn balo: nhấn phím của ngăn là dùng món trong ngăn (món dùng được); món không dùng được thì phím không làm gì. Thay đạn lấy cả đạn trong ngăn. Mở balo thì thanh này ẩn, hàng trong màn balo thay nó. Thanh bảy ngăn rộng 432 (cả khung), vẫn nằm giữa thanh trạng thái bên trái và ô vũ khí bên phải ở màn 1600 × 900. Nút cảm ứng của thanh trên điện thoại làm ở GĐ6.</p></div>
+   <div class="cap"><p>Thanh giữa đáy màn hình, mọi ngăn cùng ô trắng trong một thanh khung kem: nhấn phím của ngăn là dùng món trong ngăn (món dùng được); món không dùng được thì phím không làm gì. Thay đạn lấy cả đạn trong ngăn. Mở màn túi đồ thì thanh này ẩn, các ngăn hiện ở khu túi ngực của cột 2. Thanh bảy ngăn rộng 432 (cả khung), vẫn nằm giữa thanh trạng thái bên trái và ô vũ khí bên phải ở màn 1600 × 900. Nút cảm ứng của thanh trên điện thoại làm ở GĐ6.</p></div>
   </div>
   ${(() => {
     LANG = "en";
-    const h = `<div class="tile"><p class="lbl">6 · English</p>
-     <div class="row">${eqPanel(Object.assign(baseEq(), { rig: null }))}${rigInfo(300, { locked: true })}</div>
-     <div style="margin-top:14px">${qWrap(quickBar(""), "")}</div>
-     <div style="margin-top:14px">${infoPanel({ w: 300, ic: "med_Gauze", t: 2, isz: 70, name: NM("med_Gauze"), sub: "Medical · stops bleeding", rows: [[L("wt"), "0.1 kg"]], acts: btn(L("use"), "ok") + btn(L("drop"), "dan"), after: assignRow(7, { cur: "8" }) })}</div>
+    const h = `<div class="tile"><p class="lbl">5 · English</p>
+     ${col2({ only: "rig" })}
+     <div class="row" style="margin-top:14px">${rigCard({ locked: true, card: { w: 300 } })}${gauzeCard(null, null, { w: 300, arrow: null, after: assignRow(7, { cur: "8" }) })}</div>
      <div class="cap">Same layout; every label comes from the string table. The reason text wraps; nothing is cut.</div></div>`;
     LANG = "de";
-    const d = `<div class="tile"><p class="lbl">7 · Kiểm chữ dài (tiếng Đức)</p>
-     <div class="row">${eqPanel(Object.assign(baseEq(), { rig: null }))}${rigInfo(300, { locked: true })}</div>
-     <div style="margin-top:14px">${infoPanel({ w: 300, ic: "med_Gauze", t: 2, isz: 70, name: "Blutstillender Verband", sub: "", rows: [], acts: btn(L("use"), "ok") + btn(L("drop"), "dan"), after: assignRow(7, { cur: "8" }) })}</div>
-     <div class="cap">Chữ dài hơn tiếng Anh khoảng 40%: tên ô trống tự thu nhỏ (cỡ 11 xuống 8) cho vừa một dòng trong ô 62, lý do xuống nhiều dòng, nhãn "In Platz legen" đẩy nút xuống dòng sau. Không chữ nào bị cắt.</div></div>`;
+    const d = `<div class="tile"><p class="lbl">6 · Kiểm chữ dài (tiếng Đức)</p>
+     ${col2({ only: "rig", rig: null })}
+     <div class="row" style="margin-top:14px">${rigCard({ locked: true, card: { w: 300 } })}${deGauze("8", 7)}</div>
+     <div class="cap">Chữ dài hơn tiếng Anh khoảng 40%: "Brusttasche" vừa một dòng trong ô 100, lý do xuống nhiều dòng, nhãn "In Platz legen" đẩy nút xuống dòng sau. Không chữ nào bị cắt.</div></div>`;
     LANG = "vi";
     return h + d;
   })()}

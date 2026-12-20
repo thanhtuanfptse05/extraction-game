@@ -18,12 +18,12 @@ function tabs(active, list) {
   return `<div class="tabs">${list.map((k) => `<span class="tab ${k === active ? "on" : ""}"><svg style="width:24px;height:24px"><use href="#${ic[k]}"/></svg>${k === active ? T2(k) : ""}</span>`).join("")}</div>`;
 }
 function bodyEq() {
-  return { head: { ic: "helmet3", t: 3, badge: true, du: "18/30" }, armor: { ic: "armor5", t: 5, badge: true, du: "41/80", sel: true },
+  return { head: { ic: "helmet3", t: 3, badge: true, du: "18/30", sel: true }, armor: { ic: "armor5", t: 5, badge: true, du: "41/80" },
            pack: { ic: "pack20", t: 2 }, gun1: { ic: "rifle2", wide: true, du: "12/30", isz: 120 } };
 }
 function bodyPanel(o = {}) {
   const items = o.items || [{ ic: "ammo_rifle", t: 4, badge: true, n: 38 }, { ic: "ammo_rifle", t: 3, badge: true, n: 60 }, { ic: "med_Gauze", t: 2 }, { ic: "can", t: 1 }, { ic: "med_Painkillers", t: 1 }, { ic: "ammo_pistol", t: 3, badge: true, n: 20 }];
-  return `<div class="panel" style="width:368px;${o.style || ""}">
+  return `<div class="panel" style="width:${o.w || 368}px;${o.style || ""}">
     ${o.tabs ? tabs("body", ["body", "crate", "drop"]) : ""}
     <div class="ph">${T2("body")} <span>${L("items", { n: 10 })}</span></div>
     ${equipRows(bodyEq())}
@@ -32,9 +32,9 @@ function bodyPanel(o = {}) {
     <div class="acts" style="margin-top:14px">${btn(L("takeAll"), "sec")}</div>
   </div>`;
 }
-function armor5Info(w) {
-  return infoPanel({ w, ic: "armor5", t: 5, name: NM("armor", 5), sub: LANG === "vi" ? "Giáp thân · trên xác lính" : "Body armor · on the body",
-    rows: [[L("tier"), tierBadge(5)], [L("dur"), `<span style="display:flex;align-items:center;gap:8px">${bar(51, "#ffd23c", { thin: true, style: "width:70px;flex:none" })}41 / 80</span>`], [L("wt"), "10,5 kg"], [L("value"), "2.100"]],
+function helmet3Card(x, y) {
+  return itemCard({ x, y, arrow: "right", at: 30, ic: "helmet3", t: 3, badge: true, du: "18/30", name: LANG === "vi" ? "Giáp đầu cấp 3" : "Tier 3 helmet", sub: LANG === "vi" ? "Giáp đầu · trên xác lính" : "Helmet · on the body",
+    rows: [[L("tier"), tierBadge(3)], [L("dur"), `<span style="display:flex;align-items:center;gap:8px">${bar(60, "#ffd23c", { thin: true, style: "width:64px;flex:none" })}18 / 30</span>`], [L("wt"), "1,6 kg"], [L("value"), "640"]],
     acts: btn(L("take"), "ok", { key: "F" }) + btn(L("equipBtn"), "sec") });
 }
 
@@ -42,24 +42,20 @@ function armor5Info(w) {
 LANG = "vi"; KEYBOARD = true;
 add(`<section class="board" id="GD1.6-2a-luc-do-pc">
  <h1>GĐ1.6 · Bản 2 · Lục đồ (PC, tiếng Việt)</h1>
- <p class="lead">Cùng màn với bản 1, chỉ khác bảng phải là thứ đang lục. Ở đây là xác lính: thấy cả trang bị lẫn balo của nó (D-009). Bấm một món để xem ở bảng giữa; nhấp đúp để chuyển nhanh; kéo để đặt đúng ô. Số chỉ là ví dụ.</p>
+ <p class="lead">Cùng khung ba cột với bản 1, chỉ khác cột 3 là thứ đang lục. Ở đây là xác lính: thấy cả trang bị lẫn balo của nó (D-009). Bấm một món để mở thẻ món; nhấp đúp để chuyển nhanh; kéo để chuyển hay mặc.</p>
  <div class="screen">${sceneBg(true)}
-  <div style="position:absolute;left:264px;top:58px;display:flex;gap:12px;align-items:stretch">
-   ${playerPanel({ eq: Object.assign(sampleEq(), { armor: { ic: "armor4", t: 4, badge: true, du: "55/60" } }), items: sampleItems(), used: 14, total: 20, safe: sampleSafe(), wl: "medium", kg: "31,4", wp: 70 })}
-   ${armor5Info(300)}
-   ${bodyPanel({ tabs: true })}
-  </div>
+  ${threeCols({ eq: Object.assign(sampleEq7(), { armor: { ic: "armor4", t: 4, badge: true, du: "55/60" } }), c3: bodyPanel({ tabs: true, w: COL3W }), card: helmet3Card(730, 189) })}
   <div style="position:absolute;right:24px;top:16px">${btn(L("close"), "neu", { key: "Tab" })}</div>
-  ${quickBar()}
-  ${ann(1, 1336, 70)}${ann(2, 1336, 170)}${ann(3, 1060, 140)}${ann(4, 1090, 474)}${ann(5, 856, 423)}${ann(6, 238, 70)}
+  ${keyRow7()}
+  ${ann(1, 1440, 100)}${ann(2, 1440, 230)}${ann(3, 1150, 172)}${ann(4, 1160, 522)}${ann(5, 716, 176)}${ann(6, 128, 88)}
  </div>
  ${legend([
    `<b>Hàng thẻ vật lục gần đó</b><span class="prop">đề xuất</span>: khi quanh mình có nhiều thứ lục được, bấm thẻ để đổi sang thứ khác mà không phải đóng màn. Đổi sang vật chứa chưa mở thì vẫn chờ mở như thường. Chỉ có một thứ thì không có hàng thẻ.`,
-   "<b>Trang bị của xác</b>: cùng hàng ô với của mình (đội đầu, giáp thân, balo, cận chiến, hai súng); ô nó không có thì để trống.",
+   "<b>Trang bị của xác</b> <span class=\"prop\">đề xuất</span>: cột 3 hẹp hơn cột 1 nên trang bị của xác dùng hàng ô gọn 62 (đội đầu, giáp thân, túi ngực, balo, cận chiến; hai súng ở hàng dưới); ô nó không có thì để trống.",
    "<b>Độ bền giáp trên xác</b> hiện như giáp của mình, nhìn là biết có đáng lấy không.",
    "<b>Lấy hết</b>: lấy mọi món còn vừa ô, từ trên xuống; món không vừa thì nằm lại và hiện báo \"Balo hết ô\". Quá tải vẫn lấy được (D-005 cho phép quá tải).",
-   "<b>Lấy</b> (phím F) đưa món vào balo. <b>Mặc</b> mặc thẳng lên người; món đang mặc đổi chỗ sang ô của món vừa lấy.",
-   "<b>Túi của mình</b> giữ nguyên như bản 1; kéo thả và chuyển nhanh hai chiều.",
+   "<b>Thẻ món</b> của món trên xác mở sang trái (món ở cột 3). <b>Lấy</b> (phím F) đưa món vào balo; <b>Mặc</b> mặc thẳng lên người, món đang mặc đổi chỗ sang ô của món vừa lấy.",
+   "<b>Túi của mình</b> là cột 1 và cột 2 như bản 1; kéo thả và chuyển nhanh hai chiều với cột 3.",
  ])}
 </section>`);
 
@@ -124,7 +120,7 @@ add(`<section class="board" id="GD1.6-2b-luc-do-trang-thai">
     <div class="hint" style="margin-top:10px">Biến mất khi đã lấy hết.</div>
     <div class="acts">${btn(L("takeAll"), "sec")}</div>
    </div>
-   <p class="cap">Mở balo (Tab) gần một rương đồ rơi thì bảng phải là rương đó, không cần chờ (D-026). Lấy món cuối cùng thì bảng thành chỗ vứt trống như bản 1 và rương biến mất trong cảnh.</p>
+   <p class="cap">Mở balo (Tab) gần một rương đồ rơi thì cột 3 là rương đó, không cần chờ (D-026). Lấy món cuối cùng thì cột 3 thành chỗ vứt trống như bản 1 và rương biến mất trong cảnh.</p>
   </div>
  </div>
  <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:18px">
@@ -138,7 +134,7 @@ add(`<section class="board" id="GD1.6-2b-luc-do-trang-thai">
   <div class="tile"><p class="lbl">6 · Balo hết ô</p>
    <div style="position:relative">
     <div class="toast" style="position:relative;left:0;top:0;display:inline-flex;margin-bottom:12px">Balo hết ô · 2 món chưa lấy</div>
-    ${infoPanel({ w: 300, ic: "med_TraumaKit", t: 3, isz: 90, name: NM("med_TraumaKit"), sub: "Đồ y tế · trên xác lính", rows: [[L("wt"), "0,8 kg"]], extra: `<div class="hint" style="margin-top:6px;color:#c03a3a">Balo hết ô. Vứt bớt hoặc dùng món khác trước.</div>`, acts: btn(L("take"), "dis") + btn(L("equipBtn"), "dis") })}
+    ${itemCard({ w: 300, ic: "med_TraumaKit", t: 3, name: NM("med_TraumaKit"), sub: "Đồ y tế · trên xác lính", rows: [[L("wt"), "0,8 kg"]], extra: `<div class="hint" style="margin-top:6px;color:#c03a3a">Balo hết ô. Vứt bớt hoặc dùng món khác trước.</div>`, acts: btn(L("take"), "dis") + btn(L("equipBtn"), "dis") })}
    </div>
   </div>
   <div class="tile"><p class="lbl">7 · Tiếng Anh</p>

@@ -202,3 +202,18 @@ body{font-family:"Kanit",system-ui,sans-serif;font-weight:600;color:var(--chrome
 .why{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(239,64,64,.12);font:600 14px/1.35 Kanit;color:#b8322a}
 .why svg{width:18px;height:18px;flex:none;margin-top:1px}
 .cell.empty .lab{white-space:nowrap;left:4px;right:2px;overflow:hidden}
+/* ---------- Khung ba cột (Tuán chọn A, 20/12) ---------- */
+.cols{position:absolute;display:flex;gap:14px;align-items:stretch}
+.sec7{padding-top:12px;margin-top:12px;border-top:2px solid var(--line)}
+.sec7:first-child{padding-top:0;margin-top:0;border-top:none}
+.srow7{display:flex;gap:12px;align-items:flex-start}
+.box7{width:100px;flex:none}
+.safeic{width:100px;height:62px;flex:none;display:flex;align-items:center;justify-content:center;opacity:.45}
+.qgrid .cell.empty{background:linear-gradient(var(--c1),var(--c2))}
+.qgrid .cell .kb{color:#b4bac6;text-shadow:none}
+.qgrid .cell .k{left:auto;right:5px}
+.eq7{display:grid;grid-template-columns:repeat(3,110px);gap:6px;grid-template-areas:". head ." ". armor ." "gun1 gun1 melee" "gun2 gun2 ."}
+.card7{z-index:20;padding:12px}
+.card7 .kv{font-size:14px;padding:6px 0}
+.card7.ar-left:before{content:"";position:absolute;left:-14px;top:var(--at);border-style:solid;border-width:11px 14px 11px 0;border-color:transparent var(--ol) transparent transparent}
+.card7.ar-right:before{content:"";position:absolute;right:-14px;top:var(--at);border-style:solid;border-width:11px 0 11px 14px;border-color:transparent transparent transparent var(--ol)}
