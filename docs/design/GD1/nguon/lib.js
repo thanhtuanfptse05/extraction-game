@@ -28,30 +28,30 @@ function icon(k, size) {
 const S = {
   vi: {
     equip: "Trang bị", backpack: "Balo", slots: "{n} / {m} ô", safe: "Ô an toàn", safeNote: "Chết vẫn giữ · không chứa trang bị",
-    head: "Đội đầu", armor: "Giáp thân", pack: "Balo", melee: "Cận chiến", gun1: "Súng 1", gun2: "Súng 2",
+    head: "Đội đầu", armor: "Giáp thân", rig: "Túi ngực", pack: "Balo", melee: "Cận chiến", gun1: "Súng 1", gun2: "Súng 2",
     weight: "Trọng lượng", light: "Nhẹ", medium: "Trung bình", heavy: "Nặng", over: "Quá tải",
     dropChest: "Rương đồ rơi", dropHint: "Kéo đồ vào đây để vứt", dropNote: "Đồ vứt ra gom thành một rương ở chỗ bạn đứng. Ai mở balo ở gần cũng thấy.",
     take: "Lấy", takeAll: "Lấy hết", put: "Cất vào", equipBtn: "Mặc", unequip: "Cởi ra", use: "Dùng", split: "Tách", drop: "Vứt", close: "Đóng", cancel: "Hủy",
     tier: "Cấp", rank: "Bậc", dur: "Độ bền", durMax: "Độ bền tối đa", count: "Số lượng", wt: "Trọng lượng", value: "Giá trị",
-    quick: "Ô dùng nhanh", items: "{n} món",
+    quick: "Ô dùng nhanh", items: "{n} món", assign: "Cho vào ô", rigFit: "Balo không đủ ô trống cho đồ ở các ngăn thừa.", pouches: "Số ngăn", rigKind: "Túi đeo ngực · thêm {n} ngăn dùng nhanh",
   },
   en: {
     equip: "Equipment", backpack: "Backpack", slots: "{n} / {m} slots", safe: "Safe box", safeNote: "Kept on death · no gear",
-    head: "Head", armor: "Body armor", pack: "Backpack", melee: "Melee", gun1: "Gun 1", gun2: "Gun 2",
+    head: "Head", armor: "Body armor", rig: "Chest rig", pack: "Backpack", melee: "Melee", gun1: "Gun 1", gun2: "Gun 2",
     weight: "Weight", light: "Light", medium: "Medium", heavy: "Heavy", over: "Overloaded",
     dropChest: "Drop chest", dropHint: "Drag items here to drop them", dropNote: "Dropped items gather into one chest where you stand. Anyone nearby who opens their backpack can see it.",
     take: "Take", takeAll: "Take all", put: "Put in", equipBtn: "Equip", unequip: "Unequip", use: "Use", split: "Split", drop: "Drop", close: "Close", cancel: "Cancel",
     tier: "Tier", rank: "Rank", dur: "Durability", durMax: "Max durability", count: "Amount", wt: "Weight", value: "Value",
-    quick: "Quick slots", items: "{n} items",
+    quick: "Quick slots", items: "{n} items", assign: "Put in slot", rigFit: "Not enough free backpack slots for the items in the extra pouches.", pouches: "Pouches", rigKind: "Chest rig · adds {n} quick slots",
   },
   de: {
     equip: "Ausrüstung", backpack: "Rucksack", slots: "{n} / {m} Plätze", safe: "Sicherer Behälter", safeNote: "Bleibt beim Tod · keine Ausrüstung",
-    head: "Kopf", armor: "Körperpanzer", pack: "Rucksack", melee: "Nahkampf", gun1: "Waffe 1", gun2: "Waffe 2",
+    head: "Kopf", armor: "Körperpanzer", rig: "Brusttasche", pack: "Rucksack", melee: "Nahkampf", gun1: "Waffe 1", gun2: "Waffe 2",
     weight: "Gewicht", light: "Leicht", medium: "Mittel", heavy: "Schwer", over: "Überladen",
     dropChest: "Abwurfkiste", dropHint: "Gegenstände hierher ziehen, um sie abzulegen", dropNote: "",
     take: "Nehmen", takeAll: "Alles nehmen", put: "Hineinlegen", equipBtn: "Ausrüsten", unequip: "Ablegen", use: "Benutzen", split: "Aufteilen", drop: "Wegwerfen", close: "Schließen", cancel: "Abbrechen",
     tier: "Stufe", rank: "Rang", dur: "Haltbarkeit", durMax: "Max. Haltbarkeit", count: "Anzahl", wt: "Gewicht", value: "Wert",
-    quick: "Schnellplätze", items: "{n} Gegenstände",
+    quick: "Schnellplätze", items: "{n} Gegenstände", assign: "In Platz legen", rigFit: "Nicht genug freie Rucksackplätze für die Gegenstände in den zusätzlichen Taschen.", pouches: "Taschen", rigKind: "Brusttasche · {n} zusätzliche Schnellplätze",
   },
 };
 let LANG = "vi";
@@ -64,13 +64,13 @@ const NAMES = {
         ammo_smg: "Đạn tiểu liên cấp {t}", ammo_sniper: "Đạn bắn tỉa cấp {t}", ammo_belt: "Đạn súng máy cấp {t}",
         repairA: "Đồ sửa giáp thân cấp {t}", repairH: "Đồ sửa giáp đầu cấp {t}", med_Gauze: "Băng cầm máu", med_Splint: "Nẹp xương", med_Painkillers: "Thuốc giảm đau",
         med_TraumaKit: "Bộ chữa vết thương", med_ComprehensiveKit: "Hộp chữa mọi trạng thái", med_FirstAidPouch: "Túi cứu thương nhỏ", med_LargeFirstAidBag: "Túi cứu thương lớn",
-        can: "Thịt hộp", water: "Nước", energy: "Nước tăng lực", pack30: "Balo vừa", pack20: "Balo nhỏ", pack80: "Balo lớn", flash: "Đèn pin", lamphat: "Mũ có đèn" },
+        can: "Thịt hộp", water: "Nước", energy: "Nước tăng lực", pack30: "Balo vừa", pack20: "Balo nhỏ", pack80: "Balo lớn", flash: "Đèn pin", lamphat: "Mũ có đèn", rig1: "Túi đeo ngực nhỏ", rig3: "Túi đeo ngực vừa", rig5: "Túi đeo ngực lớn" },
   en: { rifle: "Sample rifle", pistol: "Sample pistol", smg: "Sample SMG", shotgun: "Sample shotgun", sniper: "Sample sniper rifle", lmg: "Sample machine gun", knife: "Knife",
         armor: "Tier {t} body armor", helmet: "Tier {t} helmet", ammo_rifle: "Tier {t} rifle ammo", ammo_pistol: "Tier {t} pistol ammo", ammo_shell: "Tier {t} shotgun shells",
         ammo_smg: "Tier {t} SMG ammo", ammo_sniper: "Tier {t} sniper ammo", ammo_belt: "Tier {t} MG ammo",
         repairA: "Tier {t} armor repair kit", repairH: "Tier {t} helmet repair kit", med_Gauze: "Hemostatic bandage", med_Splint: "Splint", med_Painkillers: "Painkillers",
         med_TraumaKit: "Trauma kit", med_ComprehensiveKit: "Full recovery kit", med_FirstAidPouch: "Small first aid pouch", med_LargeFirstAidBag: "Large first aid bag",
-        can: "Canned meat", water: "Water", energy: "Energy drink", pack30: "Medium backpack", pack20: "Small backpack", pack80: "Large backpack", flash: "Flashlight", lamphat: "Lamp helmet" },
+        can: "Canned meat", water: "Water", energy: "Energy drink", pack30: "Medium backpack", pack20: "Small backpack", pack80: "Large backpack", flash: "Flashlight", lamphat: "Lamp helmet", rig1: "Light chest rig", rig3: "Standard chest rig", rig5: "Heavy chest rig" },
 };
 const NM = (k, t) => (NAMES[LANG === "de" ? "en" : LANG][k] || k).replace("{t}", t);
 
@@ -81,7 +81,9 @@ function cell(o = {}) {
   const cls = ["cell", o.empty ? "empty" : "", o.sel ? "sel" : "", o.hov ? "hov" : "", o.ok ? "ok" : "", o.no ? "no" : "", o.dim ? "dim" : "", o.wide ? "wide" : ""].join(" ");
   let s = `<div class="${cls}" style="width:${w}px;height:${h}px;${o.style || ""}">`;
   if (o.lab && (o.empty || o.showLab)) s += `<span class="lab">${o.lab}</span>`;
-  if (o.k) s += `<span class="k">${o.k}</span>`;
+  if (o.k && !o.empty) s += `<span class="k">${o.k}</span>`;
+  if (o.k && o.empty) s += `<span class="kb">${o.k}</span>`;
+  if (o.pc) s += `<span class="pc">+${o.pc}</span>`;
   if (o.sil) s += `<span class="sil">${icon(o.sil, o.isz)}</span>`;
   if (o.ic) s += icon(o.ic, o.isz);
   if (o.t && o.badge) s += `<span class="tb" style="background:${tierColor(o.t)}">${o.t}</span>`;
@@ -94,7 +96,7 @@ function cell(o = {}) {
   s += `</div>`;
   return s;
 }
-const EQW = 79; // ô trang bị
+const EQW = 62; // ô trang bị hàng trên: 5 ô vừa một hàng (trước có túi ngực là 79)
 const GUNW = (334 - 6) / 2; // ô súng rộng: 164
 
 // Hàng trang bị của người chơi (hoặc của xác lính).
@@ -104,7 +106,7 @@ function equipRows(eq = {}) {
     if (!it) return cell({ empty: true, lab: L(key), w, h: 62, sil, isz: key.startsWith("gun") ? 96 : 38 });
     return cell(Object.assign({ w, h: 62, lab: L(key) }, it));
   };
-  return `<div class="eqrow">${slot("head", EQW, "helmet4")}${slot("armor", EQW, "armor4")}${slot("pack", EQW, "pack30")}${slot("melee", EQW, "knife")}</div>
+  return `<div class="eqrow">${slot("head", EQW, "helmet4")}${slot("armor", EQW, "armor4")}${slot("rig", EQW, "rig3")}${slot("pack", EQW, "pack30")}${slot("melee", EQW, "knife")}</div>
           <div class="eqrow" style="margin-top:6px">${slot("gun1", GUNW, "rifle")}${slot("gun2", GUNW, "rifle")}</div>`;
 }
 function grid(items, total, cols = 5) {
@@ -150,6 +152,7 @@ function infoPanel(o) {
     ${(o.rows || []).map((r) => `<div class="kv"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}
     ${o.extra || ""}
     <div class="acts">${o.acts || ""}</div>
+    ${o.after || ""}
   </div>`;
 }
 
@@ -219,3 +222,15 @@ function weaponBox(o) {
     ${o.state || ""}
   </div>`;
 }
+
+// Tên ô trống: một dòng, cỡ 11, tự thu nhỏ tới 8 cho vừa ô (Roblox: TextScaled + UITextSizeConstraint 8..11).
+window.addEventListener("load", () => document.fonts.ready.then(() => {
+  document.querySelectorAll(".cell.empty .lab").forEach((el) => {
+    let size = 11;
+    el.style.fontSize = size + "px";
+    while (el.scrollWidth > el.clientWidth && size > 8) {
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+    }
+  });
+}));

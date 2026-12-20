@@ -14,9 +14,13 @@ items = {
  'repairA':'armor repair kit/ArmorRepairKitC4/ArmorRepairKitC4.png','repairH':'armor repair kit/HelmetRepairKitC2/HelmetRepairKitC2.png',
  'can':'food/CannedMeat/CannedMeat.png','water':'drink/WaterBottle/WaterBottle.png','energy':'drink/EnergyDrink/EnergyDrink.png',
 }
+for i, f in enumerate(sorted(os.listdir(os.path.join(M,'chest rig'))), 1):
+    items['rig%d' % i] = 'chest rig/%s/preview.png' % f
 for f in os.listdir(os.path.join(M,'medical')):
     items['med_'+f] = 'medical/%s/%s.png' % (f, f)
+only = set(sys.argv[3:])
 for key, rel in items.items():
+    if only and key not in only: continue
     p = os.path.join(M, rel)
     im = Image.open(p).convert('RGB')
     w, h = im.size

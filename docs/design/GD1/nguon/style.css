@@ -111,7 +111,13 @@ body{font-family:"Kanit",system-ui,sans-serif;font-weight:600;color:var(--chrome
 .wrow{display:flex;justify-content:space-between;font:600 13px/1 Kanit;margin:3px 0 5px;color:var(--dim)}
 .wrow b{color:var(--tx);font-weight:800}
 .wrow.hudtxt,.wrow.hudtxt b{color:#fff}
-.quick{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px}
+.quick{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;align-items:flex-end}
+.quick.static{position:relative;left:auto;bottom:auto;transform:none}
+.ptray{position:relative;display:flex;gap:6px;padding:5px;margin:-8px 0 -8px 6px;border-radius:14px;background:linear-gradient(var(--p1),var(--p2));border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
+.ptab{position:absolute;left:10px;top:-22px;height:22px;padding:0 8px;border-radius:9px 9px 0 0;background:var(--p1);border:3px solid var(--ol);border-bottom:none;display:flex;align-items:center}
+.ptab img{max-height:18px;max-width:22px}
+.cell .kb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 22px/1 Kanit;color:rgba(255,255,255,.8);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cell .pc{position:absolute;right:4px;bottom:5px;font:800 12px/1 Kanit;color:#fff;z-index:3;padding:1px 4px;border-radius:6px;background:var(--ol)}
 .quick .cell{width:54px;height:54px}.quick .cell img{max-width:38px;max-height:38px}
 .ammo{position:absolute;right:16px;bottom:16px;text-align:right}
 .ammo small{display:block;font:600 14px/1 Kanit;margin-bottom:4px}
@@ -190,3 +196,9 @@ body{font-family:"Kanit",system-ui,sans-serif;font-weight:600;color:var(--chrome
 .mode{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:9px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);font:700 13px/1 Kanit;color:#fff}
 .mode svg{width:26px;height:14px}
 .swatch{width:30px;height:30px;border-radius:7px;border:3px solid var(--ol)}
+.quick .cell .k{left:auto;right:5px}
+.assign{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.assign .al{font:600 15px/1 Kanit;color:var(--dim);margin-right:2px}
+.why{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(239,64,64,.12);font:600 14px/1.35 Kanit;color:#b8322a}
+.why svg{width:18px;height:18px;flex:none;margin-top:1px}
+.cell.empty .lab{white-space:nowrap;left:4px;right:2px;overflow:hidden}
