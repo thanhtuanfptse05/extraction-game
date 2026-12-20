@@ -4,7 +4,7 @@
 
 return table.freeze({
 	thinkInterval = 0.2, -- giây giữa hai lần nghĩ
-	hearRange = 80, -- nghe tiếng súng trong bán kính này
+	hearRange = 80, -- nghe tiếng súng trong bán kính này khi khẩu súng không ghi độ ồn (GunDef.noise, GĐ1.3)
 	hearOffset = 10, -- đi tới gần chỗ phát ra, lệch ngẫu nhiên tới chừng này
 	callRange = 30, -- lính gọi đồng bọn trong bán kính này
 	loseTrackTime = 8, -- mất dấu chừng này giây thì quay về

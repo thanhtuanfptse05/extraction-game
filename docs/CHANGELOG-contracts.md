@@ -58,3 +58,10 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `Util/Inventory`: thêm `quickCount`, `fitQuick`, `carried`, `consumeAt`, `toQuick`; `countOf`, `ammoCount`, `pickAmmo`, `consume`, `weight`, `value`, `each` tính cả ngăn dùng nhanh. Code quét `inv.cells` để tìm đạn, đồ dùng, đồ sửa thì đổi sang `Inventory.carried(inv)`.
 - `ItemUseService` (móc `registerUse`): `replace(player, def, source?)` nhận thêm `source` (`{ place = "quick", key }` khi bấm phím dùng nhanh).
 - `Data/`: ba túi đeo ngực mẫu (`gear_rig_light`, `gear_rig_standard`, `gear_rig_heavy`, 1 đến 3 ngăn, TẠM), chưa vào bảng loot và bộ đồ mẫu tới khi bản vẽ màn balo có ô túi đeo ngực được duyệt.
+
+## v4, bổ sung - 2026-12-19 (GĐ1.6 HUD đổi cấp đạn)
+- Không tăng version. `Remotes.WeaponState`: `ammo` là món lần thay tới sẽ thật sự nạp (`CombatMath.nextLoad`), `reserve` là số viên của chính món đó trong balo (trước là tổng mọi cấp cùng loại; bản vẽ GĐ1.6-4a khung 5). Thêm trường tùy chọn `unloaded = { ammo, count, dropped }` gửi một lần sau lần thay đạn đã trả đạn cũ khỏi băng, để máy người chơi báo ngắn.
+
+## v4, bổ sung - 2026-12-19 (GĐ1.2 đồ sửa giáp)
+- Không tăng version, chỉ thêm (luồng điều phối đồng ý). `Types.Stack`: trường tùy chọn `points` (đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`; Tuán chọn sửa thừa thì điểm thừa ở lại). `Inventory.copyStack` chép trường này; `Inventory.validate` bắt điểm sai.
+- `Remotes`: thêm `Notice` (server tới client, `{ key, args? }`): báo ngắn bằng khóa chuỗi, client hiện bằng `UI/Toast`. Mọi luồng dùng chung.

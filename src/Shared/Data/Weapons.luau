@@ -3,6 +3,7 @@
 -- đổi số ở đây, đổi model ở danh mục model, không sửa code.
 -- Mọi con số là thông số TẠM, chỉnh khi chơi thử (Tuán chốt 19/12: số thiết kế chưa có giá trị đặt tạm trong
 -- Config hay Data). Khẩu súng trường giữ nguyên số chặng A. Luồng giáp, đạn và súng giữ file này.
+-- Tỉ lệ gây trạng thái xấu (statusTraits) theo bảng phiếu GĐ1.4 (luồng trạng thái xấu, 19/12), cũng TẠM.
 
 local Types = require("../Contracts/Types")
 
@@ -28,7 +29,7 @@ local pistol: Types.GunDef = {
 	noise = 60,
 	drawTime = 0.3,
 	fireModes = { "semi" },
-	statusTraits = { { status = "bleeding", chance = 0.1 } },
+	statusTraits = { { status = "bleeding", chance = 0.1 }, { status = "trauma", chance = 0.2 } },
 }
 
 local smg: Types.GunDef = {
@@ -53,7 +54,7 @@ local smg: Types.GunDef = {
 	noise = 70,
 	drawTime = 0.45,
 	fireModes = { "auto", "semi" },
-	statusTraits = { { status = "bleeding", chance = 0.1 } },
+	statusTraits = { { status = "bleeding", chance = 0.1 }, { status = "trauma", chance = 0.2 } },
 }
 
 local shotgun: Types.GunDef = {
@@ -80,7 +81,11 @@ local shotgun: Types.GunDef = {
 	fireModes = { "semi" },
 	pellets = 8,
 	pelletSpread = 4,
-	statusTraits = { { status = "bleeding", chance = 0.25 }, { status = "trauma", chance = 0.15 } },
+	statusTraits = {
+		{ status = "bleeding", chance = 0.25 },
+		{ status = "fracture", chance = 0.1 },
+		{ status = "trauma", chance = 0.3 },
+	},
 }
 
 local rifle: Types.GunDef = {
@@ -106,7 +111,7 @@ local rifle: Types.GunDef = {
 	drawTime = 0.6,
 	fireModes = { "auto", "burst", "semi" },
 	burstCount = 3,
-	statusTraits = { { status = "bleeding", chance = 0.15 }, { status = "fracture", chance = 0.05 } },
+	statusTraits = { { status = "bleeding", chance = 0.15 }, { status = "trauma", chance = 0.25 } },
 }
 
 local sniper: Types.GunDef = {
@@ -132,7 +137,7 @@ local sniper: Types.GunDef = {
 	drawTime = 0.9,
 	fireModes = { "semi" },
 	pierce = 1,
-	statusTraits = { { status = "fracture", chance = 0.25 }, { status = "trauma", chance = 0.35 } },
+	statusTraits = { { status = "fracture", chance = 0.2 }, { status = "trauma", chance = 0.3 } },
 }
 
 local mg: Types.GunDef = {
@@ -157,7 +162,7 @@ local mg: Types.GunDef = {
 	noise = 150,
 	drawTime = 1.1,
 	fireModes = { "auto" },
-	statusTraits = { { status = "bleeding", chance = 0.15 }, { status = "fracture", chance = 0.1 } },
+	statusTraits = { { status = "bleeding", chance = 0.15 }, { status = "trauma", chance = 0.25 } },
 }
 
 local knife: Types.MeleeDef = {
@@ -168,7 +173,7 @@ local knife: Types.MeleeDef = {
 	cooldown = 0.6,
 	arc = 90,
 	penTier = 1,
-	statusTraits = { { status = "bleeding", chance = 0.3 } },
+	statusTraits = { { status = "bleeding", chance = 0.4 } },
 }
 
 local guns: { [string]: Types.GunDef } = {}

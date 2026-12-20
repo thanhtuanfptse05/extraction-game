@@ -240,6 +240,9 @@ export type Stack = {
 	quest: string?, -- lock = "quest": id nhiệm vụ đã giao món này
 	ammoPick: string?, -- súng: id món đạn người chơi chọn cho lần thay đạn tới (nút đổi cấp đạn, D-020, D-054)
 	fireMode: string?, -- súng: chế độ bắn đang chọn (FireMode)
+	-- Đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`. Sửa thừa thì phần thừa ở lại để dùng tiếp
+	-- (Tuán chọn 2026-12-19, phiếu GĐ1.2 câu 1).
+	points: number?,
 }
 
 -- Ô trang bị trên người (D-009, D-014, D-019, D-022, D-087): balo, hai ô súng như nhau, cận chiến,

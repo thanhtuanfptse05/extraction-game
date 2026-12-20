@@ -306,10 +306,95 @@ local Strings: { [string]: Entry } = {
 		vi = "Lính",
 		context = "Tên loại địch",
 	},
+	["enemy.enemy_soldier_heavy.name"] = {
+		en = "Heavy soldier",
+		vi = "Lính giáp nặng",
+		context = "Tên loại địch: lính trại lớn, mặc giáp cấp cao",
+	},
+	["hud.ammo_count"] = {
+		en = "×{count}",
+		vi = "×{count}",
+		context = "Số viên: cạnh cấp đạn trong bảng chọn cấp, cạnh dấu trúng khi gộp nhiều viên chì",
+	},
+	["hud.ammo_next"] = {
+		en = "→",
+		vi = "→",
+		context = "Mũi tên trước ô cấp đạn sẽ nạp ở lần thay tới (ô vũ khí)",
+	},
+	["hud.ammo_panel_hint"] = {
+		en = "Press {key} again: next tier",
+		vi = "Nhấn {key} lần nữa: cấp kế",
+		context = "Dòng cuối bảng chọn cấp đạn; {key} là phím đổi cấp đạn",
+	},
 	["hud.ammo_reserve"] = {
 		en = "/ {count}",
 		vi = "/ {count}",
 		context = "Sau số đạn trong băng: số đạn còn trong balo",
+	},
+	["hud.ammo_tag_loaded"] = {
+		en = "loaded",
+		vi = "trong băng",
+		context = "Nhãn nhỏ trên dòng cấp đạn đang nằm trong băng súng",
+	},
+	["hud.ammo_tier"] = {
+		en = "Tier {tier}",
+		vi = "Cấp {tier}",
+		context = "Một dòng trong bảng chọn cấp đạn",
+	},
+	["hud.ammo_tier_key"] = {
+		en = "Ammo tier",
+		vi = "Cấp đạn",
+		context = "Ô vũ khí: chữ trước ô phím đổi cấp đạn",
+	},
+	["hud.ammo_type.mg"] = {
+		en = "Machine gun ammo",
+		vi = "Đạn súng máy",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.pistol"] = {
+		en = "Pistol ammo",
+		vi = "Đạn súng lục",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.rifle"] = {
+		en = "Rifle ammo",
+		vi = "Đạn súng trường",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.shotgun"] = {
+		en = "Shotgun shells",
+		vi = "Đạn súng săn",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.smg"] = {
+		en = "SMG ammo",
+		vi = "Đạn tiểu liên",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.sniper"] = {
+		en = "Sniper ammo",
+		vi = "Đạn bắn tỉa",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.drawing"] = {
+		en = "Drawing weapon",
+		vi = "Đang cầm súng lên",
+		context = "Ô vũ khí: trên thanh tiến độ khi vừa đổi sang súng, chưa bắn được",
+	},
+	["hud.fire_mode.auto"] = {
+		en = "Auto",
+		vi = "Liên thanh",
+		context = "Chế độ bắn: giữ cò là bắn liên tục",
+	},
+	["hud.fire_mode.burst"] = {
+		en = "Burst",
+		vi = "Loạt",
+		context = "Chế độ bắn: mỗi lần bóp cò bắn một loạt vài viên",
+	},
+	["hud.fire_mode.semi"] = {
+		en = "Single",
+		vi = "Một phát",
+		context = "Chế độ bắn: mỗi lần bóp cò một viên",
 	},
 	["hud.hungry"] = {
 		en = "Hungry · stamina costs double",
@@ -321,10 +406,70 @@ local Strings: { [string]: Entry } = {
 		vi = "Tay không",
 		context = "Ô vũ khí khi ô đang chọn không có vũ khí",
 	},
+	["hud.notice.ammo_chosen"] = {
+		en = "Next reload: tier {tier}",
+		vi = "Lần thay đạn sau: cấp {tier}",
+		context = "Báo ngắn góc trên trái sau khi chọn cấp đạn",
+	},
+	["hud.notice.ammo_dropped"] = {
+		en = "Backpack full: old tier {tier} rounds dropped at your feet",
+		vi = "Balo đầy: đạn cấp {tier} cũ rơi xuống chân",
+		context = "Báo ngắn: thay sang cấp đạn khác, balo hết chỗ nên đạn cũ rơi thành rương đồ rơi",
+	},
+	["hud.notice.ammo_no_other"] = {
+		en = "No other ammo tier for this gun",
+		vi = "Không có cấp đạn khác cho súng này",
+		context = "Báo ngắn khi nhấn phím đổi cấp đạn mà chỉ mang một cấp",
+	},
+	["hud.notice.ammo_returned"] = {
+		en = "Tier {tier} rounds from the magazine ({count}) went back to your backpack",
+		vi = "Đạn cấp {tier} trong băng ({count} viên) đã về balo",
+		context = "Báo ngắn sau khi thay sang cấp đạn khác: đạn cũ trong băng trả về balo",
+	},
+	["hud.notice.repair_done"] = {
+		en = "Repaired +{restored} durability, max −{loss}. Kit: {left} points left",
+		vi = "Đã sửa +{restored} độ bền, tối đa −{loss}. Đồ sửa còn {left} điểm",
+		context = "Báo ngắn sau khi sửa giáp xong, đồ sửa còn điểm để dùng tiếp",
+	},
+	["hud.notice.repair_done_used_up"] = {
+		en = "Repaired +{restored} durability, max −{loss}. Repair kit used up",
+		vi = "Đã sửa +{restored} độ bền, tối đa −{loss}. Đồ sửa đã hết",
+		context = "Báo ngắn sau khi sửa giáp xong và đồ sửa hết điểm",
+	},
+	["hud.notice.repair_full"] = {
+		en = "Armor is already at full durability",
+		vi = "Giáp còn nguyên độ bền",
+		context = "Báo ngắn khi dùng đồ sửa mà giáp chưa mòn",
+	},
+	["hud.notice.repair_no_armor"] = {
+		en = "No body armor on to repair",
+		vi = "Không mặc giáp thân để sửa",
+		context = "Báo ngắn khi dùng đồ sửa giáp thân mà không mặc giáp thân",
+	},
+	["hud.notice.repair_no_gain"] = {
+		en = "This armor can't be repaired any further",
+		vi = "Giáp này không sửa thêm được nữa",
+		context = "Báo ngắn khi giáp đã mòn tới mức độ bền tối đa không còn",
+	},
+	["hud.notice.repair_no_helmet"] = {
+		en = "No helmet on to repair",
+		vi = "Không đội giáp đầu để sửa",
+		context = "Báo ngắn khi dùng đồ sửa giáp đầu mà không đội giáp đầu",
+	},
+	["hud.notice.repair_tier_low"] = {
+		en = "Repair kit tier too low for this armor",
+		vi = "Đồ sửa thấp cấp quá so với giáp",
+		context = "Báo ngắn khi đồ sửa thấp hơn giáp từ 3 cấp trở lên",
+	},
 	["hud.reloading"] = {
 		en = "Reloading",
 		vi = "Đang thay đạn",
 		context = "Ô vũ khí góc dưới phải, thay cho tên súng khi đang thay đạn",
+	},
+	["hud.reloading_left"] = {
+		en = "Reloading · {seconds} s",
+		vi = "Đang thay đạn · {seconds} s",
+		context = "Ô vũ khí: trên thanh thay đạn, số giây còn lại",
 	},
 	["hud.starving"] = {
 		en = "Hungry and thirsty · losing health",
