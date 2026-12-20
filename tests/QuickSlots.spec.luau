@@ -167,6 +167,71 @@ return function(t)
 		valid(t, inv, "sau chuyển nhanh")
 	end)
 
+	t.test(
+		"chuyển nhanh món dùng được khi ngăn đầy: món nằm yên, báo ngăn đầy, không vào ô an toàn",
+		function()
+			local inv = Inventory.new()
+			for slot = 1, Config.quickSlots do
+				inv.quick[slot] = make("med_gauze", 1)
+			end
+			inv.cells[1] = make("med_bandage", 1)
+			local to, _, reason = InventoryMove.quickTarget(ctxOf(inv), "cell", 1)
+			t.eq(to, nil)
+			t.eq(reason, "bag.quick_full")
+			t.eq(InventoryMove.quickMove(ctxOf(inv), "cell", 1), false)
+			t.eq(inv.cells[1] and inv.cells[1].id, "med_bandage")
+			t.eq(inv.safe[1], nil, "món dùng được không tự vào ô an toàn (bản 6 ô 3, Tuán 20/12)")
+		end
+	)
+
+	t.test(
+		"chuyển nhanh vào ngăn trống đầu tiên theo phím 4 đến 0, kể cả ngăn của túi đeo ngực",
+		function()
+			local inv = Inventory.new()
+			inv.equipment.rig = make("gear_rig_heavy", 1)
+			for slot = 1, Config.quickSlots do
+				inv.quick[slot] = make("med_gauze", 1)
+			end
+			inv.quick[Config.quickSlots + 2] = make("med_gauze", 1)
+			inv.cells[1] = make("med_bandage", 1)
+			t.ok(InventoryMove.quickMove(ctxOf(inv), "cell", 1))
+			t.eq(inv.quick[Config.quickSlots + 1] and inv.quick[Config.quickSlots + 1].id, "med_bandage")
+			valid(t, inv, "sau chuyển nhanh vào ngăn túi")
+		end
+	)
+
+	t.test("đèn pin cầm tay là món dùng được: nhấp đúp đưa vào ngăn; đạn thì không", function()
+		local inv = Inventory.new()
+		inv.cells[1] = make("gear_flashlight", 1)
+		inv.cells[2] = make("ammo_rifle_t2", 30)
+		t.ok(InventoryMove.usable(defs.gear_flashlight))
+		t.eq(InventoryMove.usable(defs.ammo_rifle_t2), false)
+		t.ok(InventoryMove.quickMove(ctxOf(inv), "cell", 1))
+		t.eq(inv.quick[1] and inv.quick[1].id, "gear_flashlight")
+		t.ok(InventoryMove.quickMove(ctxOf(inv), "cell", 2))
+		t.eq(inv.quick[2], nil, "đạn không tự vào ngăn")
+		t.eq(inv.safe[1] and inv.safe[1].id, "ammo_rifle_t2")
+	end)
+
+	t.test("đang lục vật chứa: nhấp đúp món trong ngăn thì chuyển sang vật chứa", function()
+		local inv = Inventory.new()
+		inv.quick[1] = make("med_bandage", 1)
+		local box = {}
+		t.ok(InventoryMove.quickMove(ctxOf(inv, box), "quick", 1))
+		t.eq(inv.quick[1], nil)
+		t.eq(box[1] and box[1].id, "med_bandage")
+	end)
+
+	t.test("nhấp đúp món trong ngăn khi balo đầy: không làm gì", function()
+		local inv = Inventory.new()
+		for index = 1, BASE do
+			inv.cells[index] = make("item_old_watch", 1)
+		end
+		inv.quick[1] = make("med_bandage", 1)
+		t.eq(InventoryMove.quickMove(ctxOf(inv), "quick", 1), false)
+		t.eq(inv.quick[1] and inv.quick[1].id, "med_bandage")
+	end)
+
 	t.test("tách chồng trong ngăn và vào ngăn", function()
 		local inv = Inventory.new()
 		inv.quick[1] = make("ammo_rifle_sample", 60)

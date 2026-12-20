@@ -1,9 +1,10 @@
 --!strict
--- Ngăn dùng nhanh giữa cạnh dưới màn hình, phím 4, 5, 6..., theo bản vẽ GĐ1.6 3a (đã duyệt): ô đồ của bộ khung
--- (Kit/Cell) cỡ 54, số phím góc trên trái, ảnh món (khi đã có icon). Từ hợp đồng v5 (D-084, Tuán chọn 20/12)
--- mỗi ngăn chứa đồ thật: ô hiện đúng chồng đồ trong ngăn, số góc dưới phải là số của chồng đó, dùng hết thì
--- ngăn trống. Túi đeo ngực thêm ngăn (tối đa 7, phím tới 0). Ô đang dùng có viền màu nhấn. Ẩn khi đang mở
--- một màn (balo, lục đồ...). Trên máy cảm ứng chạm vào ô là dùng; trên PC ô không nhận chuột để khỏi chặn nút bắn.
+-- Ngăn dùng nhanh giữa cạnh dưới màn hình, phím 4, 5, 6..., theo bản vẽ GĐ1.6 3a và bản 6 ô 4 (Tuán duyệt 20/12):
+-- một thanh khung kem liền (viền 3, bo 16, đệm 6, gờ 4) chứa mọi ngăn; mọi ngăn là ô trắng 54 giống hệt nhau
+-- ("toàn bộ phải có màu giống nhau"), ngăn trống hiện số phím to màu xám giữa ô, ngăn có đồ hiện số phím nhỏ
+-- góc trên phải. Từ hợp đồng v5 (D-084) mỗi ngăn chứa đồ thật: dùng hết thì ngăn trống. Túi đeo ngực nối thêm
+-- ngăn vào bên phải cùng thanh (tối đa 7, phím tới 0). Ô đang dùng có viền màu nhấn. Ẩn khi đang mở một màn
+-- (balo, lục đồ...). Trên máy cảm ứng chạm vào ô là dùng; trên PC ô không nhận chuột để khỏi chặn nút bắn.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -19,6 +20,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InventoryController = require(script.Parent.InventoryController)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local Cell = require(script.Parent.Parent.UI.Kit.Cell)
+local Panel = require(script.Parent.Parent.UI.Kit.Panel)
 local Scale = require(script.Parent.Parent.UI.Kit.Scale)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -33,7 +35,10 @@ local KEYS = {
 	Enum.KeyCode.Nine,
 	Enum.KeyCode.Zero,
 }
-local BOTTOM = 24 -- cách cạnh dưới, như hàng dùng nhanh trong màn balo
+local BOTTOM = 16 -- cách cạnh dưới (bản vẽ 3a)
+local BAR_CORNER = 16
+local BAR_PADDING = 6
+local BAR_LIP = 4
 
 local QuickBarController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -50,24 +55,46 @@ function QuickBarController:Start()
 	gui.DisplayOrder = 10
 	Scale.attach(gui)
 
+	-- Khung kem: gờ màu viền phía sau, mặt kem chuyển dọc, đệm 6 quanh các ngăn.
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
 	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -BOTTOM)
-	bar.Size = UDim2.fromOffset(0, size.cellQuick)
-	bar.AutomaticSize = Enum.AutomaticSize.X
+	bar.Position = UDim2.new(0.5, 0, 1, -(BOTTOM + BAR_LIP))
+	bar.Size = UDim2.fromOffset(0, 0)
+	bar.AutomaticSize = Enum.AutomaticSize.XY
 	bar.BackgroundTransparency = 1
 	bar.Parent = gui
+	Panel.lip(bar, BAR_CORNER, BAR_LIP)
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.Size = UDim2.fromOffset(0, 0)
+	face.AutomaticSize = Enum.AutomaticSize.XY
+	face.ZIndex = 1
+	Panel.decorate(face, BAR_CORNER)
+	face.Parent = bar
+	local pad = Instance.new("UIPadding")
+	local inset = UDim.new(0, size.stroke + BAR_PADDING)
+	pad.PaddingLeft = inset
+	pad.PaddingRight = inset
+	pad.PaddingTop = inset
+	pad.PaddingBottom = inset
+	pad.Parent = face
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal
 	list.Padding = UDim.new(0, size.cellGap)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = bar
+	list.Parent = face
 
 	local touch = UserInputService.TouchEnabled
 	local cells: { Cell.Cell } = {}
 	for slot = 1, Config.quickMax do
-		local cell = Cell.create({ name = `Slot{slot}`, width = size.cellQuick, layoutOrder = slot, parent = bar })
+		local cell = Cell.create({
+			name = `Slot{slot}`,
+			width = size.cellQuick,
+			layoutOrder = slot,
+			pouch = true,
+			parent = face,
+		})
 		cell.instance.Visible = slot <= Config.quickSlots
 		cell.instance.Active = touch
 		cell.instance.Selectable = false
@@ -83,7 +110,7 @@ function QuickBarController:Start()
 	local function setKeys()
 		for slot, cell in cells do
 			local key = KEYS[slot]
-			cell.setCornerValue(
+			cell.setKeyMark(
 				if key then UserInputService:GetStringForKeyCode(key) else Text.number(BagView.quickKey(slot))
 			)
 		end
