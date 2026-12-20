@@ -1,0 +1,177 @@
+{
+  "packs": [
+    {
+      "id": "Ammo01_556x45",
+      "caliber": "5.56×45 mm",
+      "guns": [
+        "M4A1",
+        "AUG",
+        "SCARL",
+        "Mini14",
+        "M249"
+      ],
+      "preview": "Ammo01_556x45/Ammo01_556x45.png",
+      "fbx": "Ammo01_556x45/Ammo01_556x45.fbx",
+      "blend": "Ammo01_556x45/Ammo01_556x45.blend"
+    },
+    {
+      "id": "Ammo02_9x19",
+      "caliber": "9×19 mm",
+      "guns": [
+        "Glock17",
+        "BerettaM9",
+        "MP5",
+        "Uzi"
+      ],
+      "preview": "Ammo02_9x19/Ammo02_9x19.png",
+      "fbx": "Ammo02_9x19/Ammo02_9x19.fbx",
+      "blend": "Ammo02_9x19/Ammo02_9x19.blend"
+    },
+    {
+      "id": "Ammo03_12Gauge",
+      "caliber": "12 Gauge",
+      "guns": [
+        "SingleBarrel",
+        "DoubleBarrel",
+        "Remington870",
+        "SPAS12"
+      ],
+      "preview": "Ammo03_12Gauge/Ammo03_12Gauge.png",
+      "fbx": "Ammo03_12Gauge/Ammo03_12Gauge.fbx",
+      "blend": "Ammo03_12Gauge/Ammo03_12Gauge.blend"
+    },
+    {
+      "id": "Ammo04_762x39",
+      "caliber": "7.62×39 mm",
+      "guns": [
+        "AK47",
+        "SKS",
+        "RPK"
+      ],
+      "preview": "Ammo04_762x39/Ammo04_762x39.png",
+      "fbx": "Ammo04_762x39/Ammo04_762x39.fbx",
+      "blend": "Ammo04_762x39/Ammo04_762x39.blend"
+    },
+    {
+      "id": "Ammo05_45ACP",
+      "caliber": ".45 ACP",
+      "guns": [
+        "M1911",
+        "Vector"
+      ],
+      "preview": "Ammo05_45ACP/Ammo05_45ACP.png",
+      "fbx": "Ammo05_45ACP/Ammo05_45ACP.fbx",
+      "blend": "Ammo05_45ACP/Ammo05_45ACP.blend"
+    },
+    {
+      "id": "Ammo06_762x54R",
+      "caliber": "7.62×54R",
+      "guns": [
+        "MosinNagant",
+        "SVD"
+      ],
+      "preview": "Ammo06_762x54R/Ammo06_762x54R.png",
+      "fbx": "Ammo06_762x54R/Ammo06_762x54R.fbx",
+      "blend": "Ammo06_762x54R/Ammo06_762x54R.blend"
+    },
+    {
+      "id": "Ammo07_57x28",
+      "caliber": "5.7×28 mm",
+      "guns": [
+        "P90"
+      ],
+      "preview": "Ammo07_57x28/Ammo07_57x28.png",
+      "fbx": "Ammo07_57x28/Ammo07_57x28.fbx",
+      "blend": "Ammo07_57x28/Ammo07_57x28.blend"
+    },
+    {
+      "id": "Ammo08_762x51",
+      "caliber": "7.62×51 mm",
+      "guns": [
+        "MK14EBR"
+      ],
+      "preview": "Ammo08_762x51/Ammo08_762x51.png",
+      "fbx": "Ammo08_762x51/Ammo08_762x51.fbx",
+      "blend": "Ammo08_762x51/Ammo08_762x51.blend"
+    },
+    {
+      "id": "Ammo09_792x57",
+      "caliber": "7.92×57 mm",
+      "guns": [
+        "Kar98k"
+      ],
+      "preview": "Ammo09_792x57/Ammo09_792x57.png",
+      "fbx": "Ammo09_792x57/Ammo09_792x57.fbx",
+      "blend": "Ammo09_792x57/Ammo09_792x57.blend"
+    },
+    {
+      "id": "Ammo10_357Magnum",
+      "caliber": ".357 Magnum",
+      "guns": [
+        "ColtPython"
+      ],
+      "preview": "Ammo10_357Magnum/Ammo10_357Magnum.png",
+      "fbx": "Ammo10_357Magnum/Ammo10_357Magnum.fbx",
+      "blend": "Ammo10_357Magnum/Ammo10_357Magnum.blend"
+    },
+    {
+      "id": "Ammo11_50AE",
+      "caliber": ".50 AE",
+      "guns": [
+        "DesertEagle"
+      ],
+      "preview": "Ammo11_50AE/Ammo11_50AE.png",
+      "fbx": "Ammo11_50AE/Ammo11_50AE.fbx",
+      "blend": "Ammo11_50AE/Ammo11_50AE.blend"
+    },
+    {
+      "id": "Ammo12_338Lapua",
+      "caliber": ".338 Lapua Magnum",
+      "guns": [
+        "AWM"
+      ],
+      "preview": "Ammo12_338Lapua/Ammo12_338Lapua.png",
+      "fbx": "Ammo12_338Lapua/Ammo12_338Lapua.fbx",
+      "blend": "Ammo12_338Lapua/Ammo12_338Lapua.blend"
+    },
+    {
+      "id": "Ammo13_50BMG",
+      "caliber": ".50 BMG",
+      "guns": [
+        "BarrettM82"
+      ],
+      "preview": "Ammo13_50BMG/Ammo13_50BMG.png",
+      "fbx": "Ammo13_50BMG/Ammo13_50BMG.fbx",
+      "blend": "Ammo13_50BMG/Ammo13_50BMG.blend"
+    }
+  ],
+  "byGun": {
+    "AK47": "Ammo04_762x39",
+    "AUG": "Ammo01_556x45",
+    "AWM": "Ammo12_338Lapua",
+    "BarrettM82": "Ammo13_50BMG",
+    "BerettaM9": "Ammo02_9x19",
+    "ColtPython": "Ammo10_357Magnum",
+    "DesertEagle": "Ammo11_50AE",
+    "DoubleBarrel": "Ammo03_12Gauge",
+    "Glock17": "Ammo02_9x19",
+    "Kar98k": "Ammo09_792x57",
+    "M1911": "Ammo05_45ACP",
+    "M249": "Ammo01_556x45",
+    "M4A1": "Ammo01_556x45",
+    "MK14EBR": "Ammo08_762x51",
+    "MP5": "Ammo02_9x19",
+    "Mini14": "Ammo01_556x45",
+    "MosinNagant": "Ammo06_762x54R",
+    "P90": "Ammo07_57x28",
+    "RPK": "Ammo04_762x39",
+    "Remington870": "Ammo03_12Gauge",
+    "SCARL": "Ammo01_556x45",
+    "SKS": "Ammo04_762x39",
+    "SPAS12": "Ammo03_12Gauge",
+    "SVD": "Ammo06_762x54R",
+    "SingleBarrel": "Ammo03_12Gauge",
+    "Uzi": "Ammo02_9x19",
+    "Vector": "Ammo05_45ACP"
+  }
+}

@@ -123,8 +123,8 @@ lune run scripts/check-places
 
 ## Studio MCP
 
-- Chạy thử qua Remote Control trên máy TJOL của Tuán (từ 19/12/2026; trước đó là máy DESKTOP), repo ở `D:\Roblox\extraction-game`. Hai `rojo serve` (34873 căn cứ, 34872 trận) tắt khi khởi động lại máy: bật lại trong thư mục repo. Mỗi AI một cửa sổ Studio: Claude mở place game, Codex mở place AssetGallery. Xác nhận đúng place trước khi làm.
+- Chạy thử qua Remote Control trên máy TJOL của Tuán (từ 19/12/2026; trước đó là máy DESKTOP), repo ở `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game` (đường dẫn có dấu cách: đặt trong ngoặc kép khi gõ lệnh). Hai `rojo serve` (34873 căn cứ, 34872 trận) tắt khi khởi động lại máy: bật lại trong thư mục repo. Mỗi AI một cửa sổ Studio: Claude mở place game, Codex mở place AssetGallery. Xác nhận đúng place trước khi làm.
 - Game Dev là experience "Extraction Dev": căn cứ là place bắt đầu 132677191436065 (`rojo serve base.project.json`, cổng 34873), trận là place "map" 109272780454802 (`rojo serve`, cổng 34872).
-- Khi test đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server.
+- Khi test đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server, lúc đang Play; không đặt ở chế độ Edit, vì Team Create lưu luôn thuộc tính vào place. Ngoài Studio thuộc tính này bị bỏ qua (issue 74).
 - Code chỉ sửa trong repo rồi đồng bộ qua Rojo, không sửa script trực tiếp trong Studio.
 - Lưu qua MCP không publish. Publish luôn do Tuán bấm.
