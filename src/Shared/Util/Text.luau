@@ -67,7 +67,9 @@ function Text.get(key: string, args: { [string]: any }?): string
 	if template == nil then
 		if not warned[key] then
 			warned[key] = true
-			Log.warn(`Thiếu khóa chuỗi "{key}" trong Localization/Strings.luau`)
+			-- Khóa rỗng là lỗi ở chỗ gọi, không phải thiếu chuỗi: ghi kèm nơi gọi để tìm ra.
+			local where = if key == "" then `\n{debug.traceback(nil, 2)}` else ""
+			Log.warn(`Thiếu khóa chuỗi "{key}" trong Localization/Strings.luau{where}`)
 		end
 		return key
 	end
