@@ -56,6 +56,19 @@ return function(t)
 		t.eq(GearVisual.backPoint(base, 1.3).tilt, base.tilt)
 	end)
 
+	t.test(
+		"balo bọc quanh thân: chỉ tính phần nhô ra sau lưng, không tính cả bề dày khung bao",
+		function()
+			-- Balo 70L của danh mục: khung bao sâu 2,69 stud, tâm cách tâm UpperTorso 0,50 về sau (dây đeo vòng ra trước
+			-- ngực), lưng trần ở 0,519. Mặt sau balo ở 0,50 + 1,345 = 1,845, nên nhô ra sau lưng 1,326 stud.
+			local depth = GearVisual.packDepth(0.50, 2.69 / 2, 0.519)
+			t.ok(math.abs(depth - 1.326) < 1e-6)
+			t.ok(depth < 2.69)
+			-- Balo nằm trong lưng (khung bao không vượt lưng trần) thì không đẩy.
+			t.eq(GearVisual.packDepth(0.1, 0.3, 0.519), 0)
+		end
+	)
+
 	t.test("so hai danh sách để chỉ dựng lại khi đồ đổi", function()
 		local a = GearVisual.plan(FULL, "gun1")
 		t.ok(GearVisual.same(a, GearVisual.plan(FULL, "gun1")))
