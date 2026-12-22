@@ -140,14 +140,12 @@ end
 
 -- Kẻ địch không làm hại nhau ở chặng A (chừa khung). Ở căn cứ không ai làm hại ai (D-089).
 function CombatService.canDamage(source: Model?, target: Model): boolean
-	if source == target or Place.role() == "base" then
-		return false
-	end
-	local a, b = CombatService.sideOf(source), CombatService.sideOf(target)
-	if a == "enemy" and b == "enemy" then
-		return false
-	end
-	return true
+	return CombatMath.canDamage(
+		Place.role(),
+		source == target,
+		CombatService.sideOf(source),
+		CombatService.sideOf(target)
+	)
 end
 
 -- Nguồn đòn và khoảng cách cho dòng Output (chạy thử GĐ2 22/12: người chơi không giáp chết mà Output không nói vì sao).
