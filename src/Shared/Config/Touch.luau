@@ -15,6 +15,11 @@ Touch.designHeight = 390
 Touch.scaleMin = 0.9 -- TẠM: không nhỏ hơn để nút nhỏ nhất (44) vẫn đủ cho ngón tay
 Touch.scaleMax = 1.5 -- TẠM
 
+-- Chia đáy màn với cụm giữa đáy (UI/Dock), Util/TouchLayout. `dockBand`: chiều cao dải trạng thái và thanh vũ khí
+-- trên điện thoại (điểm ảnh ở tỉ lệ 1, đo bản vẽ 9b khoảng 103, chừa thêm), `dockGap`: khe tới nút gần nhất.
+Touch.dockBand = 110 -- TẠM
+Touch.dockGap = 6 -- TẠM
+
 Touch.spots = {
 	stick = { size = 120, corner = "bottomLeft", x = 23, y = 10 },
 	sprintLock = { size = 44, corner = "bottomLeft", x = 61, y = 142 },
