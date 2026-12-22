@@ -7,9 +7,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
 local InputMode = require(script.Parent.InputMode)
+local KeyChip = require(script.Parent.KeyChip)
 local Scale = require(script.Parent.Kit.Scale)
 local Theme = require(script.Parent.Theme)
 
@@ -18,6 +20,9 @@ export type Minimap = {
 	setPlayer: (x: number?, z: number?, lookX: number?, lookZ: number?) -> (),
 	-- Vẽ lại các hình tĩnh (stud).
 	setShapes: (shapes: { MinimapShapes.Shape }) -> (),
+	-- Bấm hay chạm vào bản đồ nhỏ (mở bản đồ toàn màn, bản vẽ GĐ1.6-9f, 9g).
+	onClick: (callback: () -> ()) -> (),
+	setVisible: (visible: boolean) -> (),
 }
 
 -- Màu theo bản vẽ 9a (nền xanh nhạt, vật cản xám đậm, viền khung xám than).
@@ -178,6 +183,22 @@ function Minimap.create(parent: Instance): Minimap
 	nose.ZIndex = 6
 	nose.Parent = arrow
 
+	-- Cả khung là nút: bấm hay chạm thì mở bản đồ toàn màn. Chữ phím M dưới khung (PC).
+	local hit = Instance.new("TextButton")
+	hit.Name = "Open"
+	hit.Text = ""
+	hit.BackgroundTransparency = 1
+	hit.Size = UDim2.fromScale(1, 1)
+	hit.ZIndex = 8
+	hit.Parent = panel
+	local hitRound = Instance.new("UICorner")
+	hitRound.CornerRadius = UDim.new(0.5, 0)
+	hitRound.Parent = hit
+	local chip = KeyChip(Keys.inputFor("map") :: string, panel)
+	chip.AnchorPoint = Vector2.new(0.5, 0.5)
+	chip.Position = UDim2.fromScale(0.5, 1)
+	chip.ZIndex = 9
+
 	gui.Parent = parent
 
 	return {
@@ -193,6 +214,12 @@ function Minimap.create(parent: Instance): Minimap
 				-- Mũi mặc định chỉ lên trên (-z); quay theo chiều kim đồng hồ.
 				arrow.Rotation = math.deg(math.atan2(lookX, -lookZ))
 			end
+		end,
+		onClick = function(callback: () -> ())
+			hit.Activated:Connect(callback)
+		end,
+		setVisible = function(visible: boolean)
+			panel.Visible = visible
 		end,
 		setShapes = function(shapes: { MinimapShapes.Shape })
 			area:ClearAllChildren()

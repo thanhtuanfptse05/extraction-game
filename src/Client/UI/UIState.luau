@@ -26,6 +26,16 @@ function UIState.anyOpen(): boolean
 	return next(open) ~= nil
 end
 
+-- Có màn nào đang mở ngoài các màn trong `names` không (ví dụ bản đồ toàn màn không chặn cụm cảm ứng).
+function UIState.anyOpenExcept(names: { string }): boolean
+	for name in open do
+		if not table.find(names, name) then
+			return true
+		end
+	end
+	return false
+end
+
 function UIState.onChanged(callback: () -> ())
 	table.insert(listeners, callback)
 end

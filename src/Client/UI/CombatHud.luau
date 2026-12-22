@@ -20,6 +20,7 @@ local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local ProgressState = require(script.Parent.ProgressState)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
@@ -489,7 +490,8 @@ function CombatHud.create(parent: Instance): Hud
 	})
 	drawGun.instance.LayoutOrder = 3
 
-	-- Thanh thay đạn hoặc cầm súng lên: ngay trên cụm vũ khí, giữa màn.
+	-- Thanh cầm súng lên: ngay trên cụm vũ khí, giữa màn. Thay đạn hiện ở bảng tiến độ dùng chung dưới tâm ngắm
+	-- (UI/ProgressHud qua UI/ProgressState, bản vẽ GĐ1.6-9e), có nút hủy.
 	local progress = frame("Progress", progressSlot)
 	progress.Size = UDim2.fromOffset(200, 0)
 	progress.AutomaticSize = Enum.AutomaticSize.Y
@@ -557,6 +559,25 @@ function CombatHud.create(parent: Instance): Hud
 	end
 	barSlot:GetPropertyChangedSignal("AbsolutePosition"):Connect(placePanel)
 
+	-- Báo việc thay đạn cho bảng tiến độ dùng chung; chỉ báo lại khi lượt thay đạn đổi.
+	local reportedReloadEnds: number? = nil
+	local function setReload(ends: number?, total: number?)
+		if ends == reportedReloadEnds then
+			return
+		end
+		reportedReloadEnds = ends
+		if ends == nil then
+			ProgressState.set("reload", nil)
+			return
+		end
+		local duration = math.max(total or 1, 0.01)
+		ProgressState.set("reload", {
+			labelKey = "hud.reloading",
+			duration = duration,
+			startedAt = ends - duration, -- reloadEnds tính bằng os.clock() như bảng tiến độ
+		})
+	end
+
 	local function render()
 		local def = if view.item then Items.byId[view.item] else nil
 		if def then
@@ -614,13 +635,9 @@ function CombatHud.create(parent: Instance): Hud
 		end
 		weaponBar.set(slots)
 
-		progress.Visible = present and (reloading or drawing)
-		if reloading then
-			local left = math.max(0, (view.reloadEnds :: number) - now)
-			progressLabel.setKey("hud.reloading_left", { seconds = Text.fixed(left, 1) })
-			progressBar.setColor(WHITE)
-			progressBar.set(math.clamp(1 - left / math.max(view.reloadTotal or 1, 0.01), 0, 1))
-		elseif drawing then
+		setReload(if present and reloading then view.reloadEnds else nil, view.reloadTotal)
+		progress.Visible = present and drawing and not reloading
+		if drawing then
 			local left = math.max(0, (view.drawEnds :: number) - now)
 			progressLabel.setKey("hud.drawing")
 			progressBar.setColor(Color3.fromHex(Tokens.bar.stamina))
@@ -774,6 +791,7 @@ function CombatHud.create(parent: Instance): Hud
 				if not visible then
 					cross.Visible = false
 					progress.Visible = false
+					setReload(nil, nil)
 				end
 			end
 		end,

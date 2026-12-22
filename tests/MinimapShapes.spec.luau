@@ -43,4 +43,29 @@ return function(t)
 		t.eq(ox + 20 * 2, 50)
 		t.eq(oy + -10 * 2, 50)
 	end)
+	t.test("điểm rút có tên A, B; khu căn cứ giữ khóa tên", function()
+		local letters = {}
+		for _, shape in MinimapShapes.fromTestMap(TestMap) do
+			if shape.kind == "extract" then
+				table.insert(letters, (shape.labelArgs :: any).name)
+			end
+		end
+		t.eq(letters[1], "A")
+		t.eq(letters[2], "B")
+		local zones = MinimapShapes.fromZones({ { x = 0, z = 0, w = 4, d = 4, nameKey = "base.zone.range" } })
+		t.eq(zones[1].labelKey, "base.zone.range")
+	end)
+
+	t.test("vùng bao vuông quanh mọi hình, chừa lề", function()
+		local box = MinimapShapes.bounds({
+			{ kind = "zone", x = 0, z = 0, w = 20, d = 10 },
+			{ kind = "zone", x = 40, z = 0, w = 20, d = 10 },
+		}, 5)
+		-- Ngang từ -10 tới 50 (60), dọc từ -5 tới 5: cạnh 60 + 2 x 5.
+		t.eq(box.size, 70)
+		t.eq(box.minX, -15)
+		t.eq(box.minZ, -35)
+		local raid = MinimapShapes.bounds(MinimapShapes.fromTestMap(TestMap), 0)
+		t.eq(raid.size <= TestMap.size, true)
+	end)
 end
