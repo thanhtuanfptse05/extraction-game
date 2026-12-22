@@ -553,7 +553,8 @@ local function contextOf(
 		defs = Items.byId,
 		baseCells = Config.baseCells,
 		safeCells = Config.safeCells,
-		container = list,
+		-- Giá treo không có danh sách vật chứa (view.list rỗng, không nằm trong giao dịch).
+		container = if view and view.rack then nil else list,
 		containerCells = if view then view.cells else nil,
 		containerTakeOnly = if view then view.takeOnly else nil,
 		rack = if view then view.rack else nil,
@@ -608,9 +609,10 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 		return apply(ctx)
 	end)
 	if done then
-		InventoryService.changed(player)
 		sourceChanged(player, target)
 	end
+	-- Gửi lại túi đồ cả khi giao dịch bị hủy: client có thể đã vẽ trước nước đi.
+	InventoryService.changed(player)
 	if target then
 		refresh(target)
 		removeIfEmpty(target)
