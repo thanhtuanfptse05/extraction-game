@@ -184,8 +184,18 @@ function StatusHud.create(parent: Instance): Hud
 	local icons = StatusIcons.create(panel, if touch then 34 else 40, if touch then 3 else nil)
 	icons.instance.LayoutOrder = 1
 
+	-- Chỗ cho hàng hai thẻ giáp (bản vẽ GĐ1.6-8a): nằm giữa hàng icon trạng thái và dòng máu, rộng bằng dòng máu.
+	-- Luồng giáp gắn thẻ vào đây (PlayerGui.StatusHud.Status.ArmorSlot); khung tự cao theo thẻ.
+	local armorSlot = Instance.new("Frame")
+	armorSlot.Name = "ArmorSlot"
+	armorSlot.LayoutOrder = 2
+	armorSlot.BackgroundTransparency = 1
+	armorSlot.Size = UDim2.fromOffset(ICON + 8 + HEALTH_WIDTH, 0)
+	armorSlot.AutomaticSize = Enum.AutomaticSize.Y
+	armorSlot.Parent = panel
+
 	-- Máu.
-	local healthRow = row(panel, "Health", 2, Tokens.size.barHeight)
+	local healthRow = row(panel, "Health", 3, Tokens.size.barHeight)
 	cross(healthRow, 1)
 	local health = Bar.create({ name = "Bar", color = RED, width = HEALTH_WIDTH, layoutOrder = 2 })
 	health.instance.Parent = healthRow
@@ -234,7 +244,7 @@ function StatusHud.create(parent: Instance): Hud
 	local healthValue = value(healthRow, 3)
 
 	-- Thể lực và chờ lăn né.
-	local staminaRow = row(panel, "Stamina", 3, Tokens.size.barHeight)
+	local staminaRow = row(panel, "Stamina", 4, Tokens.size.barHeight)
 	glyph(staminaRow, 1, "⚡")
 	local stamina = Bar.create({ name = "Bar", color = STAMINA, width = STAMINA_WIDTH, layoutOrder = 2 })
 	stamina.instance.Parent = staminaRow
@@ -281,7 +291,7 @@ function StatusHud.create(parent: Instance): Hud
 	rollSlash.Parent = rollIcon
 
 	-- Đói và khát: hai nửa thanh cạnh nhau.
-	local survivalRow = row(panel, "Survival", 4, 16)
+	local survivalRow = row(panel, "Survival", 5, 16)
 	glyph(survivalRow, 1, "🍗")
 	local hunger = Bar.create({ name = "Hunger", color = HUNGER, width = HALF_WIDTH, height = 16, layoutOrder = 2 })
 	hunger.instance.Parent = survivalRow
@@ -292,7 +302,7 @@ function StatusHud.create(parent: Instance): Hud
 	-- Trọng lượng: "Trọng lượng · <mức>" trái, "x / y kg" phải, thanh mảnh dưới.
 	local weightBox = Instance.new("Frame")
 	weightBox.Name = "Weight"
-	weightBox.LayoutOrder = 5
+	weightBox.LayoutOrder = 6
 	weightBox.BackgroundTransparency = 1
 	weightBox.Size = UDim2.fromOffset(ICON + 8 + HEALTH_WIDTH, 0)
 	weightBox.AutomaticSize = Enum.AutomaticSize.Y

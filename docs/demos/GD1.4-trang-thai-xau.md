@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng "GĐ1 trạng thái xấu và phần còn lại")
 - **Nhánh:** `claude/gd1-trang-thai-xau` (đợt 1: phiếu và logic thuần). Phần nối vào game làm ở đợt 3, nhánh mới từ main.
 - **Brief:** không có
-- **Bản thiết kế đã duyệt:** HUD trạng thái xấu theo bản vẽ GĐ1.6 bản 3 (`docs/design/GD1/GD1.6-3a-hud-pc.png`, `GD1.6-3b-hud-trang-thai.png`, `GD1.6-3c-hud-dien-thoai-en.png`), Tuán duyệt 19/12. Đồ y tế dùng model có sẵn trong `assets/models/Model Game/medical` (Tuán cho dùng ngày 19/12), luồng "GĐ1 đưa model vào game" đưa vào.
+- **Bản thiết kế đã duyệt:** HUD trạng thái xấu theo bản vẽ GĐ1.6 bản 3 (`docs/design/GD1/GD1.6-3a-hud-pc.png`, `GD1.6-3b-hud-trang-thai.png`, `GD1.6-3c-hud-dien-thoai-en.png`), Tuán duyệt 19/12; bản 8 (`GD1.6-8a-cum-hud-pc.png`, Tuán duyệt 22/12) thêm hàng hai thẻ giáp giữa hàng icon trạng thái và dòng máu: StatusHud chừa khung `ArmorSlot` rộng 258, luồng giáp gắn thẻ vào. Đồ y tế dùng model có sẵn trong `assets/models/Model Game/medical` (Tuán cho dùng ngày 19/12), luồng "GĐ1 đưa model vào game" đưa vào.
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12). Một luật còn chờ Tuán: mức "đau" do đòn nào gây ra (mục "Câu hỏi cho Tuán").
 
 ## Mục tiêu
