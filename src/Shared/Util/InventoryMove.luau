@@ -12,6 +12,11 @@
 --   * Lưới ô cố định (`containerCells`, rương kho D-012): key là số ô 1..containerCells, có ô trống, món nằm
 --     yên ở ô của nó như ô balo, đầy thì không cất thêm được.
 --   `containerTakeOnly` (hòm nhận đồ D-018): chỉ lấy ra, không cất vào, không tách chồng bên trong.
+--   "rack" giá treo bộ đồ đang mở (hợp đồng GĐ2.0, D-089, bản vẽ GĐ2.6 bản 2): key là tên ô trong RACK_SLOTS.
+--   Giá là một túi đồ (`ctx.rack`): sáu ô trang bị, đồ trong balo trên giá ở `cells` (ô > baseCells) và đồ
+--   trong các ngăn túi đeo ngực thêm ở `quick` (ngăn > quickSlots). Đồ bên trong chỉ để xem, không có chỗ
+--   kéo riêng; balo hay túi đeo ngực còn đồ bên trong thì không lấy riêng khỏi giá được (đổi cả bộ bằng
+--   RackWear). Ô giá không tách chồng.
 -- Luật:
 --   * Thả lên món cùng loại xếp chồng được thì gộp tới giới hạn chồng, phần thừa ở lại chỗ cũ.
 --   * Thả lên món khác thì đổi chỗ hai món, chỉ khi cả hai món hợp chỗ mới của mình.
@@ -32,7 +37,7 @@ type Stack = Types.Stack
 type ItemDef = Types.ItemDef
 type Defs = { [string]: ItemDef }
 
-export type Place = "cell" | "safe" | "equip" | "quick" | "container"
+export type Place = "cell" | "safe" | "equip" | "quick" | "container" | "rack"
 
 export type Context = {
 	inv: Types.Inventory,
@@ -42,9 +47,15 @@ export type Context = {
 	container: { Stack }?, -- vật đang mở; nil nếu không mở gì
 	containerCells: number?, -- có số: vật đang mở là lưới ô cố định (rương kho), bảng thưa khóa 1..containerCells
 	containerTakeOnly: boolean?, -- true: chỉ lấy ra (hòm nhận đồ)
+	rack: Types.Inventory?, -- giá treo đang mở (D-089); nil nếu không mở giá
 }
 
 local InventoryMove = {}
+
+-- Ô của giá treo (bản vẽ GĐ2.6 bản 2a, Tuán duyệt 22/12): dao và ô an toàn không lên giá.
+local RACK_SLOTS: { string } = { "head", "armor", "rig", "backpack", "gun1", "gun2" }
+table.freeze(RACK_SLOTS)
+InventoryMove.RACK_SLOTS = RACK_SLOTS
 
 -- Món dùng được bằng phím dùng nhanh: có tác dụng dùng (đồ y tế, đồ ăn uống) hoặc là đồ sửa giáp.
 -- Món dùng được (có nút Dùng): đồ y tế, ăn uống (def.use), đồ sửa giáp (def.repair), đèn pin cầm tay (kind "light",
@@ -69,6 +80,8 @@ local function get(ctx: Context, place: string, key: any): Stack?
 		return ctx.inv.equipment[key]
 	elseif place == "container" and isIndex(key) and ctx.container then
 		return ctx.container[key]
+	elseif place == "rack" and type(key) == "string" and ctx.rack then
+		return ctx.rack.equipment[key]
 	end
 	return nil
 end
@@ -85,6 +98,9 @@ local function set(ctx: Context, place: string, key: any, stack: Stack?)
 	elseif place == "container" then
 		local list = ctx.container :: { Stack }
 		list[key] = stack :: any
+	elseif place == "rack" then
+		local rack = ctx.rack :: Types.Inventory
+		rack.equipment[key] = stack :: any
 	end
 end
 
@@ -106,6 +122,11 @@ local function accepts(ctx: Context, place: string, key: any, def: ItemDef): boo
 			return key <= ctx.containerCells
 		end
 		return key <= #(ctx.container :: { Stack }) + 1
+	elseif place == "rack" then
+		return ctx.rack ~= nil
+			and type(key) == "string"
+			and table.find(RACK_SLOTS, key) ~= nil
+			and table.find(Inventory.slotsFor(def.kind), key) ~= nil
 	end
 	return false
 end
@@ -115,6 +136,27 @@ local function cellsFit(ctx: Context): boolean
 	local count = Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells)
 	for index in ctx.inv.cells do
 		if index > count then
+			return false
+		end
+	end
+	return true
+end
+
+-- Đồ bên trong giá vẫn nằm trong balo và túi đeo ngực đang treo trên giá (không lấy riêng món còn đồ).
+local function rackFits(ctx: Context): boolean
+	local rack = ctx.rack
+	if rack == nil then
+		return true
+	end
+	local cells = Inventory.cellCount(rack, ctx.defs, ctx.baseCells)
+	for index in rack.cells do
+		if index > cells then
+			return false
+		end
+	end
+	local quick = Inventory.quickCount(rack, ctx.defs)
+	for index in rack.quick do
+		if index > quick then
 			return false
 		end
 	end
@@ -259,7 +301,11 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	set(ctx, to, toKey, stack)
 	set(ctx, from, key, target)
 	local rigChanged = (to == "equip" and toKey == "rig") or (from == "equip" and key == "rig")
-	if not cellsFit(ctx) or (rigChanged and not Inventory.fitQuick(ctx.inv, ctx.defs, ctx.baseCells)) then
+	if
+		not cellsFit(ctx)
+		or not rackFits(ctx)
+		or (rigChanged and not Inventory.fitQuick(ctx.inv, ctx.defs, ctx.baseCells))
+	then
 		set(ctx, from, key, stack)
 		set(ctx, to, toKey, target)
 		return false
@@ -272,7 +318,7 @@ end
 -- ô có chồng cùng loại thì gộp vào (vượt giới hạn chồng thì không tách). Ô trang bị không nhận.
 local function splitInto(ctx: Context, stack: Stack, count: number, to: string, toKey: any): boolean
 	local def = ctx.defs[stack.id]
-	if def == nil or to == "equip" or not accepts(ctx, to, toKey, def) then
+	if def == nil or to == "equip" or to == "rack" or not accepts(ctx, to, toKey, def) then
 		return false
 	end
 	if (to == "cell" or to == "quick") and toKey > (limitOf(ctx, to)) then
@@ -307,7 +353,7 @@ end
 -- Vật chứa: chồng mới nằm ngay sau chồng cũ. Có `to` thì tách thẳng vào (to, toKey) (splitInto).
 -- Trả về true nếu tách được.
 function InventoryMove.split(ctx: Context, from: string, key: any, count: any, to: string?, toKey: any): boolean
-	if from == "equip" or not isIndex(count) then
+	if from == "equip" or from == "rack" or not isIndex(count) then
 		return false
 	end
 	local stack = get(ctx, from, key)
@@ -359,13 +405,21 @@ function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (strin
 	if stack == nil or def == nil then
 		return nil, nil, nil
 	end
-	if from == "container" then
+	if from == "container" or from == "rack" then
 		for _, slot in Inventory.slotsFor(def.kind) do
 			if ctx.inv.equipment[slot] == nil then
 				return "equip", slot, nil
 			end
 		end
 		return "cell", nil, nil
+	end
+	-- Giá đang mở: món hợp một ô trống của giá thì lên giá; món khác theo luật thường.
+	if ctx.rack ~= nil then
+		for _, slot in Inventory.slotsFor(def.kind) do
+			if table.find(RACK_SLOTS, slot) and ctx.rack.equipment[slot] == nil then
+				return "rack", slot, nil
+			end
+		end
 	end
 	if ctx.container ~= nil and not ctx.containerTakeOnly then
 		return "container", nil, nil
