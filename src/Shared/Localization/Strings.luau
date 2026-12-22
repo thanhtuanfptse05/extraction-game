@@ -1376,6 +1376,26 @@ local Strings: { [string]: Entry } = {
 		vi = "(chừa khung)",
 		context = "Summary row value: experience is not in the game yet",
 	},
+	["room.object.bed_basic.name"] = {
+		en = "Bed",
+		vi = "Giường",
+		context = "Tên món đặt trong phòng riêng: giường nằm hồi máu",
+	},
+	["room.object.bench_basic.name"] = {
+		en = "Workbench",
+		vi = "Bàn chế tạo",
+		context = "Tên món đặt trong phòng riêng",
+	},
+	["room.object.chest_basic.name"] = {
+		en = "Storage chest",
+		vi = "Rương kho",
+		context = "Tên món đặt trong phòng riêng; cũng là tiêu đề khi mở rương",
+	},
+	["room.object.rack_basic.name"] = {
+		en = "Gear rack",
+		vi = "Giá treo bộ đồ",
+		context = "Tên món đặt trong phòng riêng: giá giữ một bộ trang bị để mặc nhanh",
+	},
 	["status.bleeding"] = {
 		en = "Bleeding",
 		vi = "Chảy máu",

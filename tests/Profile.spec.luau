@@ -29,6 +29,115 @@ local function sampleInventory()
 end
 
 return function(t)
+	-- Hợp đồng GĐ2.0
+	t.test(
+		"chỗ hiện ở căn cứ: người mới cạnh NPC khởi đầu, sau trận ở bãi xe, vào game lại trong phòng",
+		function()
+			local data = Profile.template()
+			t.eq(Profile.takeSpawnPoint(data), "starter")
+			t.eq(
+				Profile.takeSpawnPoint(data),
+				"starter",
+				"người mới chưa nhận gói thì vẫn ở NPC khởi đầu"
+			)
+			-- Người mới đi trận ngay: về bãi xe, không quay lại NPC khởi đầu.
+			data.arrival = "carpark"
+			Profile.raidStarted(data)
+			Profile.raidEnded(data, "extracted")
+			t.eq(Profile.takeSpawnPoint(data), "carpark")
+			t.eq(data.arrival, nil, "đọc xong phải xóa dấu")
+			t.eq(Profile.takeSpawnPoint(data), "room", "vào game lại thì hiện trong phòng")
+			-- Thoát giữa trận: tính là chết, lần sau cũng ở bãi xe (D-043).
+			data.arrival = "carpark"
+			Profile.raidStarted(data)
+			t.ok(Profile.resolveQuitInRaid(viaJson(data), defs))
+			local reloaded = viaJson(data)
+			Profile.resolveQuitInRaid(reloaded, defs)
+			t.eq(Profile.takeSpawnPoint(reloaded), "carpark")
+			-- Kết quả trận gần nhất để báo ở bãi xe: thoát giữa trận cũng là chết.
+			t.eq(reloaded.lastRaid, "dead")
+			local fresh = Profile.template()
+			t.eq(fresh.lastRaid, nil)
+			Profile.raidStarted(fresh)
+			Profile.raidEnded(fresh, "extracted")
+			t.eq(fresh.lastRaid, "extracted")
+			-- Nhận gói khởi đầu rồi (chưa đánh trận nào) thì không còn là người mới.
+			local claimed = Profile.template()
+			t.ok(Profile.takeStarterClaim(claimed))
+			t.eq(Profile.takeSpawnPoint(claimed), "room")
+		end
+	)
+
+	t.test(
+		"máu, đói, khát: chưa lưu là nil (đầy); lưu, qua JSON, đọc lại đúng; số hỏng bị kẹp về 0",
+		function()
+			local data = Profile.template()
+			t.eq(Profile.getVitals(data), nil)
+			Profile.setVitals(data, { health = 62.5, hunger = 40, thirst = 0 })
+			local back = Profile.getVitals(viaJson(data))
+			t.ok(back ~= nil)
+			if back then
+				t.eq(back.health, 62.5)
+				t.eq(back.hunger, 40)
+				t.eq(back.thirst, 0)
+				-- Bản sao: sửa bản đọc ra không đụng hồ sơ.
+				back.health = 1
+			end
+			local again = Profile.getVitals(data)
+			t.eq(again and again.health, 62.5)
+			Profile.setVitals(data, { health = -5, hunger = 0 / 0, thirst = 10 })
+			local clean = Profile.getVitals(data)
+			t.eq(clean and clean.health, 0)
+			t.eq(clean and clean.hunger, 0)
+			t.eq(clean and clean.thirst, 10)
+			Profile.setVitals(data, nil)
+			t.eq(Profile.getVitals(data), nil)
+			-- Bản ghi hỏng thì coi như chưa lưu, không lỗi.
+			local broken: any = data
+			broken.vitals = { health = "x" }
+			t.eq(Profile.getVitals(data), nil)
+		end
+	)
+
+	t.test(
+		"ô rương kho: mở ra bảng khóa số, ghi lại khóa chuỗi, qua JSON giữ nguyên ô thưa và uid",
+		function()
+			local a = Inventory.newStack(defs.ammo_rifle_sample, 90)
+			local b = Inventory.newStack(defs.med_bandage, 1)
+			local list, orphans = Profile.unpackCells(viaJson({ ["2"] = a, ["17"] = b }), 30)
+			t.eq(#orphans, 0)
+			t.eq(list[2].uid, a.uid)
+			t.eq(list[17].uid, b.uid)
+			t.eq(list[1], nil)
+			local packed = viaJson(Profile.packCells(list))
+			t.eq(packed["2"].uid, a.uid)
+			t.eq(packed["2"].count, 90)
+			t.eq(packed["17"].uid, b.uid)
+			local count = 0
+			for _ in packed do
+				count += 1
+			end
+			t.eq(count, 2)
+		end
+	)
+
+	t.test(
+		"ô rương kho: ô khóa sai hoặc ngoài số ô của rương không mất, trả về để cất riêng",
+		function()
+			local a = Inventory.newStack(defs.item_parts, 1)
+			local b = Inventory.newStack(defs.item_bone, 1)
+			local c = Inventory.newStack(defs.med_bandage, 1)
+			local list, orphans = Profile.unpackCells({ ["3"] = a, ["31"] = b, x = c }, 30)
+			t.eq(list[3], a)
+			t.eq(#orphans, 2)
+			local total = 0
+			for _ in list do
+				total += 1
+			end
+			t.eq(total, 1)
+		end
+	)
+
 	t.test("hồ sơ mới: bản hiện tại, không trong trận, số đếm 0", function()
 		local data = Profile.template()
 		t.eq(data.version, Profile.VERSION)

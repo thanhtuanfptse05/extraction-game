@@ -255,6 +255,46 @@ function DataService.setStatuses(player: Player, list: { Types.StatusEntry }): b
 	return true
 end
 
+-- Máu, đói, khát mang theo người giữa căn cứ và trận (hợp đồng GĐ2.0). Trả về bản sao; nil nếu chưa
+-- lưu (coi như đầy) hoặc hồ sơ không mở.
+function DataService.getVitals(player: Player): Types.Vitals?
+	local data = DataService.get(player)
+	return if data then Profile.getVitals(data) else nil
+end
+
+-- Ghi máu, đói, khát (nil là xóa). Trả về false nếu hồ sơ không mở.
+function DataService.setVitals(player: Player, vitals: Types.Vitals?): boolean
+	local data = DataService.get(player)
+	if data == nil then
+		return false
+	end
+	Profile.setVitals(data, vitals)
+	return true
+end
+
+-- Đặt chỗ hiện ra ở căn cứ cho lần tới ("carpark": bãi xe; nil: xóa). Place trận gọi lúc bắt đầu trận.
+function DataService.setArrival(player: Player, arrival: string?): boolean
+	local data = DataService.get(player)
+	if data == nil then
+		return false
+	end
+	data.arrival = arrival
+	return true
+end
+
+-- Chỗ nhân vật hiện ra ở căn cứ lần này (D-089), đọc rồi xóa dấu. nil nếu hồ sơ không mở.
+function DataService.takeSpawnPoint(player: Player): Profile.SpawnPoint?
+	local data = DataService.get(player)
+	return if data then Profile.takeSpawnPoint(data) else nil
+end
+
+-- Kết quả trận gần nhất ("extracted" | "dead"; thoát giữa trận là "dead"), chỉ đọc. nil nếu chưa đánh trận nào
+-- hoặc hồ sơ không mở.
+function DataService.lastRaid(player: Player): ("extracted" | "dead")?
+	local data = DataService.get(player)
+	return if data then data.lastRaid else nil
+end
+
 -- Dùng quyền nhận gói khởi đầu (D-012): true nếu đang bật, và tắt nó.
 function DataService.takeStarterClaim(player: Player): boolean
 	local data = DataService.get(player)
@@ -293,19 +333,31 @@ function DataService.isTraveling(player: Player): boolean
 	return traveling[player] == true
 end
 
--- Vào trận: bật cờ để nếu thoát giữa chừng thì lần sau tính là chết.
+-- Lưu hồ sơ ngay, không chờ lượt tự lưu (300 giây).
+local function saveNow(player: Player)
+	local session = sessions[player]
+	if session ~= nil and session:IsActive() then
+		session:Save()
+	end
+end
+
+-- Vào trận: bật cờ để nếu thoát giữa chừng thì lần sau tính là chết. Lưu ngay, để server trận sập trước
+-- lượt tự lưu thì kho vẫn có cờ, vào lại vẫn tính là chết (D-035, D-063), không giữ nguyên đồ mang vào.
 function DataService.raidStarted(player: Player)
 	local data = DataService.get(player)
 	if data then
 		Profile.raidStarted(data)
+		saveNow(player)
 	end
 end
 
--- Rút hoặc chết: tắt cờ, đếm.
+-- Rút hoặc chết: tắt cờ, đếm. Lưu ngay, để server sập lúc đang xem màn tổng kết sau khi rút không bị
+-- tính là chết.
 function DataService.raidEnded(player: Player, outcome: "extracted" | "dead")
 	local data = DataService.get(player)
 	if data then
 		Profile.raidEnded(data, outcome)
+		saveNow(player)
 		Log.info(`{player.Name}: stats: rút {data.stats.extracted}, chết {data.stats.died}`)
 	end
 end
