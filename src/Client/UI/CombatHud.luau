@@ -20,6 +20,10 @@ local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local CancelState = require(script.Parent.CancelState)
+local RedButton = require(script.Parent.RedButton)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
@@ -490,7 +494,11 @@ function CombatHud.create(parent: Instance): Hud
 	drawGun.instance.LayoutOrder = 3
 
 	-- Thanh thay đạn hoặc cầm súng lên: ngay trên cụm vũ khí, giữa màn.
-	local progress = frame("Progress", progressSlot)
+	-- Lúc thay đạn có nút hủy tròn đỏ bên phải thanh (bản vẽ GĐ1.6-9e: một nút cho mọi việc có thanh tiến độ).
+	local progressRow = autoFrame("ProgressRow", progressSlot)
+	list(progressRow, Enum.FillDirection.Horizontal, 8, nil, Enum.VerticalAlignment.Center)
+	local progress = frame("Progress", progressRow)
+	progress.LayoutOrder = 1
 	progress.Size = UDim2.fromOffset(200, 0)
 	progress.AutomaticSize = Enum.AutomaticSize.Y
 	progress.Visible = false
@@ -506,6 +514,12 @@ function CombatHud.create(parent: Instance): Hud
 	progressLabel.instance.LayoutOrder = 1
 	local progressBar = Bar.create({ name = "Bar", color = WHITE, width = 200, height = 12, parent = progress })
 	progressBar.instance.LayoutOrder = 2
+	local reloadCancel = RedButton.create("Cancel", 44, Keys.inputFor("cancel"), progressRow)
+	reloadCancel.instance.LayoutOrder = 2
+	reloadCancel.instance.Visible = false
+	reloadCancel.onClick(function()
+		InputActions.trigger("cancel", "begin")
+	end)
 
 	-- Bảng chọn cấp đạn (bản vẽ tierPop): khung trắng vàng bo 16, các dòng cao 40, dòng đang chọn nền trắng viền đỏ.
 	local panel = autoFrame("AmmoPanel", gui)
@@ -615,6 +629,8 @@ function CombatHud.create(parent: Instance): Hud
 		weaponBar.set(slots)
 
 		progress.Visible = present and (reloading or drawing)
+		reloadCancel.instance.Visible = present and reloading
+		CancelState.set("reload", present and reloading)
 		if reloading then
 			local left = math.max(0, (view.reloadEnds :: number) - now)
 			progressLabel.setKey("hud.reloading_left", { seconds = Text.fixed(left, 1) })
@@ -774,6 +790,8 @@ function CombatHud.create(parent: Instance): Hud
 				if not visible then
 					cross.Visible = false
 					progress.Visible = false
+					reloadCancel.instance.Visible = false
+					CancelState.set("reload", false)
 				end
 			end
 		end,

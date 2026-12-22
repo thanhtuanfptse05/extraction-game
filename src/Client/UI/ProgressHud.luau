@@ -4,7 +4,13 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local CancelState = require(script.Parent.CancelState)
+local InputMode = require(script.Parent.InputMode)
+local RedButton = require(script.Parent.RedButton)
+local Scale = require(script.Parent.Kit.Scale)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
@@ -12,6 +18,11 @@ local Theme = require(script.Parent.Theme)
 local Tokens = require(script.Parent.Kit.Tokens)
 
 local PANEL_WIDTH = 300
+-- Điện thoại (bản vẽ GĐ1.6-9e, màn 844 x 390): bảng rộng 216, góc trên trái ở (300, 214), tức lệch tâm màn (-122, 19).
+local PHONE_WIDTH = 216
+local PHONE_OFFSET = Vector2.new(300 - 844 / 2, 214 - 390 / 2)
+local CANCEL_SIZE = 44
+local CANCEL_GAP = 8
 local TIME_WIDTH = 64 -- chỗ cho "0,9 s" bên phải
 
 export type Action = {
@@ -50,19 +61,42 @@ function ProgressHud.create(parent: Instance): Hud
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 11
-	scaled(gui)
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local touch = InputMode.touchOnly()
+	if touch then
+		Scale.attach(gui)
+	else
+		scaled(gui)
+	end
+
+	-- Bảng tiến độ và nút hủy cạnh nhau (bản vẽ GĐ1.6-9e): bảng giữ chỗ cũ dưới tâm ngắm, nút tròn đỏ bên phải.
+	local width = if touch then PHONE_WIDTH else PANEL_WIDTH
+	local row = Instance.new("Frame")
+	row.Name = "ProgressRow"
+	row.BackgroundTransparency = 1
+	row.Position = if touch
+		then UDim2.new(0.5, PHONE_OFFSET.X, 0.5, PHONE_OFFSET.Y)
+		else UDim2.new(0.5, -PANEL_WIDTH / 2, 0.5, 60)
+	row.Size = UDim2.fromOffset(0, 0)
+	row.AutomaticSize = Enum.AutomaticSize.XY
+	row.Visible = false
+	row.Parent = gui
+	local rowList = Instance.new("UIListLayout")
+	rowList.FillDirection = Enum.FillDirection.Horizontal
+	rowList.VerticalAlignment = Enum.VerticalAlignment.Center
+	rowList.SortOrder = Enum.SortOrder.LayoutOrder
+	rowList.Padding = UDim.new(0, CANCEL_GAP)
+	rowList.Parent = row
 
 	-- Thanh tiến trình theo bản vẽ GĐ1.6 2b khung 3 (đã duyệt): khung kem của bộ khung UI, tên việc bên
 	-- trái ("Đang mở · Thùng gỗ"), giây còn lại bên phải, thanh xanh lá bên dưới.
 	local size = Tokens.size
 	local panel = Instance.new("Frame")
 	panel.Name = "Progress"
-	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.Position = UDim2.new(0.5, 0, 0.5, 60)
-	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
+	panel.LayoutOrder = 1
+	panel.Size = UDim2.fromOffset(width, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
-	panel.Visible = false
-	panel.Parent = gui
+	panel.Parent = row
 	Panel.decorate(panel, size.cellCorner)
 	local panelStroke = Instance.new("UIStroke")
 	panelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -89,7 +123,7 @@ function ProgressHud.create(parent: Instance): Hud
 	top.Parent = panel
 	local label = Label.create({
 		name = "Label",
-		style = "small",
+		style = if touch then "tiny" else "small",
 		bold = true,
 		color = Color3.fromHex(Tokens.color.frameText),
 		wrap = true,
@@ -99,7 +133,7 @@ function ProgressHud.create(parent: Instance): Hud
 	label.instance.Size = UDim2.new(1, -TIME_WIDTH, 0, 0)
 	local timeLabel = Label.create({
 		name = "Time",
-		style = "small",
+		style = if touch then "tiny" else "small",
 		bold = true,
 		color = Color3.fromHex(Tokens.color.frameText),
 		xAlign = Enum.TextXAlignment.Right,
@@ -107,6 +141,12 @@ function ProgressHud.create(parent: Instance): Hud
 	})
 	timeLabel.instance.AnchorPoint = Vector2.new(1, 0)
 	timeLabel.instance.Position = UDim2.fromScale(1, 0)
+	local cancel = RedButton.create("Cancel", CANCEL_SIZE, Keys.inputFor("cancel"), row)
+	cancel.instance.LayoutOrder = 2
+	cancel.onClick(function()
+		InputActions.trigger("cancel", "begin")
+	end)
+
 	local bar = Bar.create({
 		name = "Bar",
 		color = Color3.fromHex(Tokens.button.primary.bottom),
@@ -157,7 +197,8 @@ function ProgressHud.create(parent: Instance): Hud
 
 	local function render()
 		local current = action
-		panel.Visible = current ~= nil
+		row.Visible = current ~= nil
+		CancelState.set("action", current ~= nil)
 		if current then
 			local elapsed = os.clock() - current.startedAt
 			local left = math.max(0, current.duration - elapsed)

@@ -18,7 +18,8 @@ function HudHideController:Start()
 	local playerGui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 
 	local function apply()
-		local hide = UIState.anyOpen()
+		-- Bản đồ toàn màn ("map") không che HUD (bản vẽ 9f, 9g: HUD mờ phía sau).
+		local hide = UIState.anyOpenExcept({ "map" })
 		for _, name in HUD_NAMES do
 			local gui = playerGui:FindFirstChild(name)
 			if gui == nil or not gui:IsA("ScreenGui") then

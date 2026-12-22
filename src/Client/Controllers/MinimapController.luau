@@ -1,20 +1,31 @@
 --!strict
--- Bản đồ nhỏ góc trên phải ở cả hai place (kế hoạch A7, D-010; bản vẽ GĐ1.6-9a, 9b, 9d): cập nhật vị trí và hướng
--- của người chơi mỗi khung hình. Hình tĩnh do place cấp (Util/MinimapShapes): place trận lấy Config/TestMap, căn cứ
--- lấy các khối khu mang tag BaseZone (Contracts/BaseMarkers), nên sảnh dựng lại không phải sửa file này.
+-- Bản đồ nhỏ góc trên phải và bản đồ toàn màn ở cả hai place (kế hoạch A7, D-010; bản vẽ GĐ1.6-9a, 9b, 9d, 9f, 9g).
+-- Hình tĩnh do place cấp (Util/MinimapShapes): place trận lấy Config/TestMap, căn cứ lấy các khối khu mang tag
+-- BaseZone (Contracts/BaseMarkers), nên sảnh dựng lại không phải sửa file này.
+-- Bản đồ toàn màn: mở bằng bấm hay chạm bản đồ nhỏ, hoặc hành động map (phím M). Đóng bằng nút ✕, map lần nữa, bấm
+-- ra ngoài bảng; tự đóng khi mở màn khác (túi đồ...) hay bị trúng đạn. Đang mở vẫn đi lại được; UIState "map" chặn
+-- bắn, ngắm, dùng đồ, thay đạn, tương tác (các controller đó không nhận khi có màn mở) và nhả chuột để bấm.
+-- Trong phòng riêng không có bản đồ (HUD căn cứ ẩn ở đó).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local TestMap = require(ReplicatedStorage.Shared.Config.TestMap)
+local MapScreen = require(script.Parent.Parent.UI.MapScreen)
 local Minimap = require(script.Parent.Parent.UI.Minimap)
+local UIState = require(script.Parent.Parent.UI.UIState)
 
 local MinimapController = {}
+
+local SCREEN = "map" -- tên màn trong UIState; cụm cảm ứng giữ cần di chuyển khi chỉ màn này mở
+local BASE_MARGIN = 8 -- stud chừa quanh các khu trên bản đồ toàn màn của căn cứ
 
 -- Các khối khu của sảnh, trong Workspace (bỏ khối nằm ngoài Workspace, ví dụ còn trong ReplicatedStorage).
 local function zoneBlocks(): { MinimapShapes.Block }
@@ -22,23 +33,36 @@ local function zoneBlocks(): { MinimapShapes.Block }
 	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.Zone) do
 		if instance:IsA("BasePart") and instance:IsDescendantOf(workspace) then
 			local _, yaw, _ = instance.CFrame:ToOrientation()
+			local nameKey = instance:GetAttribute(BaseMarkers.Attributes.NameKey)
 			table.insert(blocks, {
 				x = instance.Position.X,
 				z = instance.Position.Z,
 				w = instance.Size.X,
 				d = instance.Size.Z,
 				turn = math.deg(yaw),
+				nameKey = if type(nameKey) == "string" then nameKey else nil,
 			})
 		end
 	end
 	return blocks
 end
 
+local function inRoom(character: Model?): boolean
+	local owner = if character then character:GetAttribute(Attributes.RoomOwner) else nil
+	return type(owner) == "number" and owner ~= 0
+end
+
 function MinimapController:Start()
 	local player = Players.LocalPlayer :: Player
-	local map = Minimap.create(player:WaitForChild("PlayerGui"))
+	local playerGui = player:WaitForChild("PlayerGui")
+	local map = Minimap.create(playerGui)
+	local screen = MapScreen.create(playerGui)
+	local isBase = Place.role() == "base"
 
-	if Place.role() == "base" then
+	local shapes: { MinimapShapes.Shape } = {}
+	local bounds: MinimapShapes.Bounds
+	if isBase then
+		bounds = MinimapShapes.bounds({}, 0)
 		-- Khu có thể tới sau (sảnh dựng lúc chạy, nhân bản chậm): vẽ lại khi có khối khu mới hay mất khối.
 		local pending = false
 		local function redraw()
@@ -48,27 +72,102 @@ function MinimapController:Start()
 			pending = true
 			task.defer(function()
 				pending = false
-				map.setShapes(MinimapShapes.fromZones(zoneBlocks()))
+				shapes = MinimapShapes.fromZones(zoneBlocks())
+				bounds = MinimapShapes.bounds(shapes, BASE_MARGIN)
+				map.setShapes(shapes)
 			end)
 		end
 		CollectionService:GetInstanceAddedSignal(BaseMarkers.Tags.Zone):Connect(redraw)
 		CollectionService:GetInstanceRemovedSignal(BaseMarkers.Tags.Zone):Connect(redraw)
 		redraw()
 	else
-		map.setShapes(MinimapShapes.fromTestMap(TestMap))
+		shapes = MinimapShapes.fromTestMap(TestMap)
+		-- Trận: bản đồ toàn màn thấy cả map thử (vuông TestMap.size, tâm ở gốc).
+		bounds = { minX = -TestMap.size / 2, minZ = -TestMap.size / 2, size = TestMap.size }
+		map.setShapes(shapes)
 	end
 
+	local function close()
+		if screen.isOpen() then
+			screen.close()
+			UIState.set(SCREEN, false)
+		end
+	end
+	local function allowed(): boolean
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		return humanoid ~= nil and humanoid.Health > 0 and not inRoom(character)
+	end
+	local function toggle()
+		if screen.isOpen() then
+			close()
+		elseif allowed() and not UIState.anyOpenExcept({ SCREEN }) then
+			screen.open(if isBase then "base" else "raid", shapes, bounds)
+			UIState.set(SCREEN, true)
+		end
+	end
+
+	map.onClick(toggle)
+	screen.onCloseRequest(close)
+	InputActions.bind("map", function(state: InputActions.State)
+		if state == "begin" then
+			toggle()
+		end
+	end)
+	-- Mở màn khác (túi đồ, lục đồ...) thì bản đồ tự đóng.
+	UIState.onChanged(function()
+		if screen.isOpen() and UIState.anyOpenExcept({ SCREEN }) then
+			close()
+		end
+	end)
+
+	local lastHealth: number? = nil
+	local function watchCharacter(character: Model)
+		close()
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid == nil or not humanoid:IsA("Humanoid") then
+			return
+		end
+		lastHealth = humanoid.Health
+		-- Trúng đạn (máu giảm) thì bản đồ tự đóng.
+		humanoid.HealthChanged:Connect(function(health: number)
+			if lastHealth and health < lastHealth then
+				close()
+			end
+			lastHealth = health
+		end)
+		humanoid.Died:Connect(close)
+	end
+	if player.Character then
+		task.spawn(watchCharacter, player.Character)
+	end
+	player.CharacterAdded:Connect(watchCharacter)
+
+	local wasRoom = false
 	RunService.RenderStepped:Connect(function()
 		local character = player.Character
+		local room = inRoom(character)
+		if room ~= wasRoom then
+			wasRoom = room
+			map.setVisible(not room)
+			InputActions.setAvailable("map", not room)
+			if room then
+				close()
+			end
+		end
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if root == nil or not root:IsA("BasePart") or humanoid == nil or humanoid.Health <= 0 then
 			map.setPlayer(nil, nil, nil, nil)
+			screen.setPlayer(nil, nil, nil, nil)
 			return
 		end
 		local camera = workspace.CurrentCamera
 		local look = if camera then camera.CFrame.LookVector else root.CFrame.LookVector
 		map.setPlayer(root.Position.X, root.Position.Z, look.X, look.Z)
+		if screen.isOpen() then
+			screen.setPlayer(root.Position.X, root.Position.Z, look.X, look.Z)
+		end
 	end)
 end
 

@@ -16,11 +16,9 @@ return function(t)
 		end
 	end)
 
-	t.test("mọi hành động đều có phím trên PC (trừ hành động chờ bản vẽ)", function()
+	t.test("mọi hành động đều có phím trên PC", function()
 		for _, def in UIActions.list do
-			if not Keys.awaitingDrawing[def.name] then
-				t.eq(Keys.inputFor(def.name) ~= nil, true, def.name)
-			end
+			t.eq(Keys.inputFor(def.name) ~= nil, true, def.name)
 		end
 	end)
 
