@@ -182,7 +182,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 		parent = side.body,
 	})
 	selInfo.instance.LayoutOrder = 3
-	selInfo.instance.Size = UDim2.new(1, 0, 0, 0)
+	selInfo.instance.Size = UDim2.fromScale(1, 0)
 	selInfo.instance.AutomaticSize = Enum.AutomaticSize.Y
 	local buttons = Instance.new("Frame")
 	buttons.Name = "Buttons"
@@ -211,7 +211,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 		parent = side.body,
 	})
 	gridNote.instance.LayoutOrder = 5
-	gridNote.instance.Size = UDim2.new(1, 0, 0, 0)
+	gridNote.instance.Size = UDim2.fromScale(1, 0)
 	gridNote.instance.AutomaticSize = Enum.AutomaticSize.Y
 
 	local room: Room? = nil

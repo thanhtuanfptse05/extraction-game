@@ -132,7 +132,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 		local texts = Instance.new("Frame")
 		texts.Name = "Texts"
 		texts.BackgroundTransparency = 1
-		texts.Size = UDim2.new(0.62, 0, 1, 0)
+		texts.Size = UDim2.fromScale(0.62, 1)
 		texts.Parent = frame
 		local column = Instance.new("UIListLayout")
 		column.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -151,7 +151,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 			title.setValue(name.value)
 		end
 		title.instance.LayoutOrder = 1
-		title.instance.Size = UDim2.new(1, 0, 0, 0)
+		title.instance.Size = UDim2.fromScale(1, 0)
 		title.instance.AutomaticSize = Enum.AutomaticSize.Y
 		if subKey then
 			local sub = Label.create({
@@ -163,7 +163,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 				parent = texts,
 			})
 			sub.instance.LayoutOrder = 2
-			sub.instance.Size = UDim2.new(1, 0, 0, 0)
+			sub.instance.Size = UDim2.fromScale(1, 0)
 			sub.instance.AutomaticSize = Enum.AutomaticSize.Y
 		end
 
@@ -189,7 +189,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 			})
 			note.instance.AnchorPoint = Vector2.new(1, 0.5)
 			note.instance.Position = UDim2.fromScale(1, 0.5)
-			note.instance.Size = UDim2.new(0.36, 0, 0, 0)
+			note.instance.Size = UDim2.fromScale(0.36, 0)
 			note.instance.AutomaticSize = Enum.AutomaticSize.Y
 		end
 	end
