@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local CAM = Config.camera
@@ -84,8 +85,12 @@ function CameraController.setShake(amountDeg: number, cyclesPerSecond: number)
 	shakeSpeed = math.max(0.1, cyclesPerSecond)
 end
 
--- Chuột đang bị khóa giữa màn hình (đang điều khiển camera).
+-- Chuột đang bị khóa giữa màn hình (đang điều khiển camera). Máy chỉ có cảm ứng không có chuột: camera ở chế độ
+-- chơi (xoay bằng vuốt, GĐ2.9) khi không mở màn nào.
 function CameraController.mouseLocked(): boolean
+	if InputMode.touchOnly() then
+		return not UIState.anyOpen()
+	end
 	return not UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) and not UIState.anyOpen()
 end
 
@@ -212,6 +217,13 @@ function CameraController:Start()
 	end)
 
 	RunService:BindToRenderStep(BIND_NAME, Enum.RenderPriority.Camera.Value + 1, update)
+end
+
+-- GĐ2.9: vuốt nửa phải màn trên điện thoại (và hỗ trợ ngắm) xoay camera. `dx`, `dy`: độ xoay ngang, dọc; dương là
+-- sang phải, xuống dưới, như kéo chuột.
+function CameraController.turn(dxDeg: number, dyDeg: number)
+	yaw -= math.rad(dxDeg)
+	pitch = math.clamp(pitch - math.rad(dyDeg), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 end
 
 return CameraController
