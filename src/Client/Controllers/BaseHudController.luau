@@ -1,6 +1,6 @@
 --!strict
 -- Nhãn khu vực ở căn cứ (bản vẽ GĐ2.6 bảng 4a chú thích 1, bảng 4b ô 4): góc trên trái ghi "Căn cứ" và tên khu đang
--- đứng (theo Config/Base), trong khu tập bắn ghi "Khu tập bắn · Bắn bia không tốn đạn" (thuộc tính InShootingRange do
+-- đứng (khối có tag BaseZone, Util/BaseSites.zoneAt; docs/base-map.md), trong khu tập bắn ghi "Khu tập bắn · Bắn bia không tốn đạn" (thuộc tính InShootingRange do
 -- server đặt, GĐ2.7). Ngoài các khu chỉ còn "Căn cứ". Trong phòng riêng (thuộc tính RoomOwner khác 0) nhãn ẩn: luồng
 -- phòng riêng vẽ nhãn phòng ở cùng góc (bản vẽ 3b). Báo ngắn (UI/Toast) dời xuống ngay dưới nhãn.
 
@@ -8,8 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local Base = require(ReplicatedStorage.Shared.Config.Base)
-local BaseLayout = require(ReplicatedStorage.Shared.Util.BaseLayout)
+local BaseSites = require(ReplicatedStorage.Shared.Util.BaseSites)
 local BaseHud = require(script.Parent.Parent.UI.BaseHud)
 local Toast = require(script.Parent.Parent.UI.Toast)
 
@@ -17,12 +16,6 @@ local CHECK_EVERY = 0.25 -- giây giữa hai lần xét nhân vật đang ở kh
 local TOAST_GAP = 8 -- px giữa nhãn và báo ngắn
 
 local BaseHudController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
-
-type Rect = BaseLayout.Rect
-local rects: { { rect: Rect, nameKey: string } } = {}
-for _, zone in Base.zones do
-	table.insert(rects, { rect = BaseLayout.zoneRect(zone), nameKey = zone.nameKey })
-end
 
 -- Đang đứng trong một phòng riêng (nhãn phòng của luồng phòng riêng thay nhãn này).
 local function inRoom(character: Model?): boolean
@@ -40,11 +33,9 @@ local function labelFor(character: Model?): (string, string?)
 	end
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
-		local position = root.Position
-		for _, entry in rects do
-			if BaseLayout.containsPoint(entry.rect, position.X, position.Z) then
-				return "base.title", entry.nameKey
-			end
+		local _, nameKey = BaseSites.zoneAt(root.Position)
+		if nameKey then
+			return "base.title", nameKey
 		end
 	end
 	return "base.title", nil

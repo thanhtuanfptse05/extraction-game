@@ -1,0 +1,47 @@
+# Sảnh căn cứ: hợp đồng khối và tag
+
+Sảnh căn cứ (place căn cứ) được làm theo kiểu module (Tuán, 22/12/2026): thay hay sửa một phần của sảnh không làm hỏng phần khác, miễn phần mới làm cùng chức năng và mang cùng tag, thuộc tính. Không hệ nào đọc tọa độ của sảnh. Mọi hệ tìm chỗ qua **tag CollectionService** và **thuộc tính** trên khối.
+
+- Tên tag và thuộc tính: `src/Shared/Contracts/BaseMarkers.luau`. Đây là nơi duy nhất ghi các tên này.
+- Hệ tìm chỗ: `src/Shared/Util/BaseSites.luau` (điểm hiện, khu đang đứng). Phần kiểm: `src/Shared/Util/BaseMapCheck.luau`.
+- Sảnh khối xám (`BaseMapService`, bảng số `Config/Base`) chỉ là **một bản dựng mẫu** theo đúng hợp đồng này. Place có folder `Workspace.BaseMap` thì khối xám không được dựng, và sảnh trong folder đó được dùng.
+
+## Cách thay sảnh
+
+1. Dựng sảnh mới trong folder `Workspace.BaseMap` của place căn cứ. Có thể chỉ thay từng phần: chép bản khối xám ra (Play, chép folder `BaseMap`, Stop, dán vào Workspace), rồi đổi từng khối.
+2. Gắn tag và thuộc tính theo bảng dưới. Trong Studio: chọn khối, mở Properties, dùng mục Tags và Attributes.
+3. Kiểm:
+   - Trong Studio: bấm Play, xem Output. Server ghi `sảnh căn cứ: đủ khối theo hợp đồng`, hoặc liệt kê từng khối thiếu và khối sai (dòng đỏ là lỗi, dòng vàng là cảnh báo).
+   - Trên file: lưu place ra `.rbxl`, rồi chạy `lune run scripts/check-base-map <file.rbxl>`. Lệnh thoát mã 1 nếu có lỗi.
+
+## Các khối
+
+"Bắt buộc" nghĩa là thiếu thì một chức năng chính không chạy (kiểm báo **lỗi**). "Nên có" nghĩa là thiếu thì vẫn chơi được, chỉ mất một phần phụ (kiểm báo **cảnh báo**).
+
+| Khối | Tag | Loại | Thuộc tính | Mức | Thiếu thì |
+|---|---|---|---|---|---|
+| Điểm hiện ở bãi xe | `BaseSpawn` | BasePart hoặc Attachment | `SpawnKind = "carpark"` | Bắt buộc | Mọi người hiện ở gốc tọa độ |
+| Điểm hiện của người mới, cạnh NPC khởi đầu | `BaseSpawn` | BasePart hoặc Attachment | `SpawnKind = "starter"` | Nên có | Người mới hiện ở bãi xe |
+| Nhắc vào trận ở xe | `RaidGate` | ProximityPrompt | (chữ do code đặt) | Bắt buộc | Không vào trận được |
+| Thang máy lên phòng riêng | `BaseElevator` | BasePart | | Bắt buộc | Không lên phòng riêng được |
+| Chỗ người từ phòng về sảnh đứng | `BaseLobbyExit` | BasePart hoặc Attachment | | Nên có | Đứng trước mặt khối thang máy |
+| Mốc dãy phòng riêng | `BaseRoomRow` | BasePart hoặc Attachment | | Nên có | Dãy phòng theo `Config/Room` |
+| NPC nhiệm vụ khởi đầu | `StarterNpc` | BasePart | | Bắt buộc | Người mới không nhận được gói khởi đầu |
+| Khối phủ khu tập bắn | `ShootingRange` | BasePart (trong suốt, không va chạm) | | Nên có | Ở căn cứ không rút súng được ở đâu |
+| Bia tập bắn | `RangeTarget` | BasePart | | Nên có (khi có khu tập bắn) | Không có gì để bắn |
+| Khối phủ một khu | `BaseZone` | BasePart (trong suốt, không va chạm) | `ZoneId`, `NameKey` | Nên có | Nhãn góc trên trái chỉ ghi "Căn cứ" |
+| Biển tên khu hay NPC | `BaseLabel` | BasePart | `NameKey`, `LabelKind = "zone"` hoặc `"npc"` | Nên có | Không có chữ nổi |
+
+Ghi chú:
+
+- **Hướng:** điểm hiện, chỗ ra sảnh và mốc đứng dùng mặt trước của khối (LookVector, mũi tên xanh khi xoay trong Studio). Nhân vật đứng trên mặt khối và quay theo hướng đó. Thang máy nên quay mặt trước về phía sảnh.
+- **Nhiều điểm hiện cùng loại** thì người chơi lần lượt hiện ở từng điểm. Ở bãi xe, người chơi còn được rải trong bán kính `Config/Base.spawnSpread`.
+- **Khối khu lồng nhau:** người chơi đứng trong nhiều khối khu thì khối nhỏ nhất thắng. Khu tập bắn ghi "Khu tập bắn" theo thuộc tính `InShootingRange` mà server đặt khi người chơi ở trong khối `ShootingRange`.
+- **`NameKey`** là khóa chuỗi trong `src/Shared/Localization/Strings.luau` (ví dụ `base.zone.carpark`), không phải chữ hiển thị. Khu mới cần thêm khóa vào bảng chuỗi (en, vi). Lệnh kiểm báo lỗi nếu khóa không có.
+- **Bia:** phần trên cùng cao `Config/Base.range.headHeight` stud tính là trúng đầu.
+- **Một khối có thể mang nhiều tag.** Ví dụ khối NPC khởi đầu mang cả `StarterNpc` và `BaseLabel` (`LabelKind = "npc"`).
+- **Không có tag nào cho thùng rác.** Thùng rác nằm trong màn túi đồ, không phải khối trong sảnh.
+
+## Thông số không phải tọa độ
+
+Các thông số sau vẫn ở `Config/Base`, dùng cho mọi sảnh: `spawnSpread`, `respawnDelay`, `range.headHeight`, `range.checkEvery`. Mọi số còn lại trong `Config/Base` chỉ dùng cho bản dựng khối xám. Test `tests/BaseMapCheck.spec.luau` chặn việc hệ khác đọc tọa độ trong `Config/Base`.

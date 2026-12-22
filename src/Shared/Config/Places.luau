@@ -4,6 +4,8 @@
 --   * Place trận (raid): mỗi trận một server riêng.
 -- Vai của place đang chạy do Util/Place quyết, theo bảng này và PlaceRole trong file place.
 
+local BaseMarkers = require("../Contracts/BaseMarkers")
+
 return {
 	-- PlaceId của từng place. 0 = chưa có.
 	-- Game Dev: experience "Extraction Dev" Tuán tạo ngày 19/12/2026.
@@ -29,7 +31,7 @@ return {
 	-- Cổng vào trận ở căn cứ: mọi nhắc bấm phím (ProximityPrompt) mang tag này. GĐ2.1: nhắc nằm trên xe ở bãi xe
 	-- (vị trí, cỡ xe, khoảng bấm ở Config/Base.car); căn cứ thật chỉ cần đặt tag này lên nhắc của xe.
 	gate = {
-		tag = "RaidGate", -- tag CollectionService của ProximityPrompt
+		tag = BaseMarkers.Tags.RaidGate, -- tag CollectionService của ProximityPrompt (Contracts/BaseMarkers)
 		serverSlack = 6, -- stud cộng thêm khi server kiểm khoảng cách (trễ mạng)
 	},
 }
