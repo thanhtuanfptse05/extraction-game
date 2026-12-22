@@ -12,6 +12,9 @@
 --     đồ trên người lưu trong hồ sơ; chết thì quyền nhận gói khởi đầu bật lại.
 --   * Server tự sinh nhân vật (tắt CharacterAutoLoads) để chết không tự hồi sinh giữa trận.
 --   * Máu, đói, khát mang từ căn cứ vào trận, rút thì mang về, chết thì đầy (D-043, GĐ2.3): VitalsService.
+--   * Rời trận khi trận chưa xong (thoát, rớt mạng, server sập) là chết (GĐ2.5): mọi dấu của trận (chỗ hiện ở căn
+--     cứ, máu đói khát) ghi trước, rồi mới bật cờ trong trận (DataService.raidStarted lưu hồ sơ ngay), nên lần
+--     lưu đó đã có đủ. Hết trận ghi một dòng Output: số món lúc vào, lúc ra, số giao dịch trong trận (so nhật ký).
 -- Logic thuần ở Util/Raid (đã test bằng Lune).
 
 local Players = game:GetService("Players")
@@ -43,7 +46,17 @@ type State = {
 	kills: number,
 	waited: number?, -- giây đã đứng trong vòng rút (nil = ngoài vòng)
 	summary: Types.RaidSummary?, -- bảng tổng kết khi hết trận (gửi lại nếu về căn cứ không được)
+	commits: number, -- số giao dịch đồ của người chơi trong trận (dòng Output cuối trận, GĐ2.5)
 }
+
+-- Tổng số món trong một bảng tổng theo loại đồ.
+local function countAll(totals: { [string]: number }): number
+	local sum = 0
+	for _, count in totals do
+		sum += count
+	end
+	return sum
+end
 
 local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -92,18 +105,28 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 	if inv then
 		if outcome == "dead" then
 			local lost = 0
-			TransactionService.run(player, "death", { TransactionService.body(player, inv) }, function(tx)
-				local before = Inventory.totals(inv)
-				lost = Raid.loseOnDeath(inv)
-				local after = Inventory.totals(inv)
-				for id, count in before do
-					local gone = count - (after[id] or 0)
-					if gone > 0 then
-						tx:destroy(id, gone, "chết")
+			-- Trạng thái đã đổi sang "dead" ở trên (chặn gọi finish hai lần) nên onCommit không đếm giao dịch này:
+			-- đếm tay để dòng Output cuối trận khớp nhật ký (chạy thử GĐ2 ngày 22/12 ghi "0 giao dịch" khi chết).
+			local committed = TransactionService.run(
+				player,
+				"death",
+				{ TransactionService.body(player, inv) },
+				function(tx)
+					local before = Inventory.totals(inv)
+					lost = Raid.loseOnDeath(inv)
+					local after = Inventory.totals(inv)
+					for id, count in before do
+						local gone = count - (after[id] or 0)
+						if gone > 0 then
+							tx:destroy(id, gone, "chết")
+						end
 					end
+					return true
 				end
-				return true
-			end)
+			)
+			if committed then
+				state.commits += 1
+			end
 			InventoryService.changed(player)
 			Log.info(`{player.Name} chết, mất {lost} ô đồ (giữ cận chiến và ô an toàn)`)
 		else
@@ -115,6 +138,12 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 	end
 	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)
 	state.summary = summary
+	-- So tay với nhật ký giao dịch (GĐ2.5): món lúc vào, lúc ra, số giao dịch của trận này.
+	local carriedIn = countAll(InventoryService.startTotals(player))
+	local carriedOut = if inv then countAll(Inventory.totals(inv)) else 0
+	Log.info(
+		`{player.Name} đồ trong trận: vào {carriedIn} món, ra {carriedOut} món, {state.commits} giao dịch`
+	)
 	Log.info(
 		`{player.Name} hết trận: {outcome}, hạ {summary.kills}, giá trị {summary.value}, {summary.duration} giây`
 	)
@@ -146,7 +175,7 @@ end
 
 -- Bắt đầu trận cho một người chơi. Dựng lại map khi không còn ai khác đang ở trong trận.
 local function startRaid(player: Player)
-	-- Đồ mang vào trận (bộ đồ mẫu nếu quyền nhận đang bật) có trong hồ sơ trước khi bật cờ trong trận.
+	-- Đồ mang vào trận có trong hồ sơ trước khi bật cờ trong trận.
 	if not InventoryService.prepareRaid(player) then
 		Log.warn(`{player.Name}: hồ sơ chưa mở, chưa vào trận được`)
 		return
@@ -165,12 +194,14 @@ local function startRaid(player: Player)
 			ground:ClearAllChildren()
 		end
 	end
-	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil }
-	DataService.raidStarted(player)
+	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil, commits = 0 }
 	-- Về căn cứ lần tới thì hiện ở bãi xe, dù rút, chết hay thoát giữa trận (D-012, D-018, D-043; GĐ2.1).
 	DataService.setArrival(player, "carpark")
 	-- Máu, đói, khát mang vào trận; bản trong hồ sơ xóa ngay, nên thoát giữa trận thì lần sau đầy (D-010, D-043).
 	VitalsService.beginRaid(player)
+	-- Bật cờ trong trận sau cùng: raidStarted lưu hồ sơ ngay, lần lưu đó có cả hai dấu trên (server sập giữa trận
+	-- thì lần tải sau vẫn tính là chết, về bãi xe, đầy máu; GĐ2.5).
+	DataService.raidStarted(player)
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: MapService đặt ở điểm vào trận.
 	task.spawn(function()
@@ -215,6 +246,12 @@ function RaidService:Init()
 end
 
 function RaidService:Start()
+	TransactionService.onCommit(function(player: Player)
+		local state = states[player]
+		if state and state.status == "in_raid" then
+			state.commits += 1
+		end
+	end)
 	CombatService.onKilled(function(model: Model, source: Model?)
 		if source == nil or CombatService.sideOf(model) ~= "enemy" then
 			return
