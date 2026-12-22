@@ -28,6 +28,7 @@ local LootPicker = require(script.Parent.Parent.UI.LootPicker)
 local ProgressHud = require(script.Parent.Parent.UI.ProgressHud)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local UIState = require(script.Parent.Parent.UI.UIState)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
 
 local CONTAINER_TAG = "Container"
 local INTERACT_KEY = (Enum.KeyCode :: any)[Keys.inputFor("interact") or "F"] :: Enum.KeyCode -- chữ phím trong nhắc (Config/Keys)
@@ -199,6 +200,26 @@ local function promptFor(target: Instance?): (string?, { [string]: any }?)
 	return "interact.search", { name = titleOf(target) }
 end
 
+-- GĐ2.9: nút tương tác trên điện thoại cần biết chữ việc sẽ làm. Gọi cb(textKey, args) mỗi khi đổi; nil là không
+-- nhắm vật nào. `args.name` đã dịch.
+local focusListeners: { (string?, { [string]: any }?) -> () } = {}
+local lastFocus: string? = nil
+
+local function reportFocus(textKey: string?, args: { [string]: any }?)
+	local signature = if textKey then `{textKey}|{if args then tostring(args.name) else ""}` else nil
+	if signature == lastFocus then
+		return
+	end
+	lastFocus = signature
+	for _, callback in focusListeners do
+		task.spawn(callback, textKey, args)
+	end
+end
+
+function InteractController.onFocus(callback: (string?, { [string]: any }?) -> ())
+	table.insert(focusListeners, callback)
+end
+
 function InteractController:Start()
 	local player = Players.LocalPlayer :: Player
 	local playerGui = player:WaitForChild("PlayerGui")
@@ -273,7 +294,10 @@ function InteractController:Start()
 		if args and type(args.name) == "string" and args.name ~= "" then
 			args = { name = Text.get(args.name) }
 		end
-		hud.setPrompt(if textKey then keyName else nil, textKey, args)
+		-- Máy chỉ có cảm ứng: chữ việc sẽ làm nằm cạnh nút tương tác (GĐ2.9), không hiện gợi ý dưới tâm ngắm.
+		local touch = InputMode.touchOnly()
+		hud.setPrompt(if textKey and not touch then keyName else nil, if touch then nil else textKey, args)
+		reportFocus(textKey, args)
 		-- Chỉ dựng lại danh sách khi đổi thứ trong danh sách hay dòng đang chọn.
 		local signature = ""
 		if showList then
