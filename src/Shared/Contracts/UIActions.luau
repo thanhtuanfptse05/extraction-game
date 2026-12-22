@@ -27,6 +27,8 @@ UIActions.list = {
 	{ name = "bag", kind = "press" }, -- mở hoặc đóng màn túi đồ
 	{ name = "quick_use", kind = "press" }, -- dùng ngăn dùng nhanh; arg = số ngăn (4..9, 0), nil = món đang cần nhất
 	{ name = "light", kind = "press" }, -- bật tắt đèn
+	{ name = "cancel", kind = "press" }, -- hủy việc đang làm có thanh tiến độ (dùng đồ, thay đạn, lục đồ...)
+	{ name = "map", kind = "press" }, -- mở hoặc đóng bản đồ toàn màn
 } :: { ActionDef }
 
 UIActions.byName = {} :: { [string]: ActionDef }

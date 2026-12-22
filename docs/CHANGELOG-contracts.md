@@ -85,5 +85,5 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 
 Chỉ thêm, không tăng version. Theo D-097 (cảm ứng đầy đủ ngay ở GĐ2) và bản vẽ GĐ1.6-9a đến 9d.
 
-- `Contracts/UIActions`: danh sách hành động của người chơi (`sprint`, `roll`, `fire`, `aim`, `reload`, `fire_mode`, `ammo_tier`, `weapon`, `interact`, `bag`, `quick_use`, `light`), mỗi hành động kiểu `press` hoặc `hold`, có tham số nếu cần (`reload` cấp đạn, `weapon` ô, `quick_use` số ngăn hoặc nil = món đang cần nhất).
+- `Contracts/UIActions`: danh sách hành động của người chơi (`sprint`, `roll`, `fire`, `aim`, `reload`, `fire_mode`, `ammo_tier`, `weapon`, `interact`, `bag`, `quick_use`, `light`, `cancel`, `map`), mỗi hành động kiểu `press` hoặc `hold`, có tham số nếu cần (`reload` cấp đạn, `weapon` ô, `quick_use` số ngăn hoặc nil = món đang cần nhất).
 - `Util/InputActions`: controller làm hành động gọi `bind(name, handler)` (mỗi tên một bên làm); phím, chuột, nút cảm ứng chỉ gọi `trigger(name, state, arg)`; `setAvailable` và `onAvailableChanged` để màn cảm ứng ẩn hay hiện nút (ví dụ không có `fire` ở căn cứ ngoài khu tập bắn). Hành động `hold` bị tắt khi đang giữ thì nhận `"end"` ngay.
