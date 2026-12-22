@@ -4,10 +4,8 @@
 - **Người làm:** Claude (luồng "GĐ1 trạng thái xấu và phần còn lại")
 - **Nhánh:** `claude/gd1-trang-thai-xau` (đợt 1: phiếu và logic thuần). Phần nối vào game làm ở đợt 3, nhánh mới từ main.
 - **Brief:** không có
-- **Bản thiết kế đã duyệt:** HUD trạng thái xấu là bản vẽ 3 của phiếu GĐ1.6, chưa duyệt; chưa duyệt thì chưa dựng HUD. Đồ y tế dùng model có sẵn trong `assets/models/Model Game/medical` (Tuán cho dùng ngày 19/12), luồng "GĐ1 đưa model vào game" đưa vào.
-- **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12). Mức "đau" do đòn vừa gây ra: Tuán chọn ngày 19/12 (mục "Câu hỏi cho Tuán").
 - **Bản thiết kế đã duyệt:** HUD trạng thái xấu theo bản vẽ GĐ1.6 bản 3 (`docs/design/GD1/GD1.6-3a-hud-pc.png`, `GD1.6-3b-hud-trang-thai.png`, `GD1.6-3c-hud-dien-thoai-en.png`), Tuán duyệt 19/12. Đồ y tế dùng model có sẵn trong `assets/models/Model Game/medical` (Tuán cho dùng ngày 19/12), luồng "GĐ1 đưa model vào game" đưa vào.
-- **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12). Một luật còn chờ Tuán: mức "đau" do đòn nào gây ra (mục "Câu hỏi cho Tuán").
+- **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán "Xác nhận" 19/12). Mức "đau" do đòn vừa gây ra: Tuán chọn ngày 19/12 (mục "Câu hỏi cho Tuán").
 
 ## Mục tiêu
 Trong trận, đòn xuyên giáp có thể gây chảy máu, gãy xương hoặc chấn thương; mỗi trạng thái có đúng hậu quả của thiết kế và chữa bằng đúng món. Trạng thái theo về căn cứ nhưng tạm dừng, chết thì xóa. Lính và quái dính cùng luật.
