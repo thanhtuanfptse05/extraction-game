@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 9: HUD chừa hai bên, nút cảm ứng</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.zone{position:absolute;bottom:0;width:500px;height:450px;border:3px dashed rgba(120,220,255,.75);background:rgba(0,194,255,.07);border-radius:14px;display:flex;align-items:flex-start;justify-content:center;padding-top:12px;font:700 14px/1.3 Kanit;color:rgba(190,235,255,.95);text-align:center}
+.mid{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px}
+.mid .quick,.pmid .quick{position:relative;left:auto;bottom:auto;transform:none}
+.pmid{position:absolute;left:50%;bottom:21px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pz{zoom:1.7}
+.tl{position:absolute;transform:translateX(-50%);font:700 9px/1 Kanit;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
+.btab{width:100%;border-collapse:collapse;font:500 13px/1.4 Kanit;color:var(--chrome-dim)}
+.btab td{padding:8px 10px 8px 0;border-top:1px solid #2a3142;vertical-align:middle}
+.btab b{color:var(--chrome-text);font-weight:700}
+.bi{position:relative;display:inline-flex;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.75);align-items:center;justify-content:center}
+.bi svg{width:55%;height:55%}
+.dock{display:flex;flex-direction:column;gap:6px;width:512px}
+.dock .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}
+.dock .wbar{align-self:stretch}
+.qp .cell.empty{background:#fff}
+.pw{padding:4px;gap:4px;border-radius:12px;border-width:2px;box-shadow:0 3px 0 var(--ol)}
+.pw .ws{height:36px;border-width:2px;border-radius:9px}
+.pw .ws.on{outline-width:3px}
+.dock .ws{flex:1;width:auto;justify-content:flex-start;padding:0 8px;gap:8px}
+.dock .ws.kn{flex:none;width:54px;justify-content:center;padding:0}
+.dock .ws img{max-width:92px;max-height:40px}
+.dock .ws.kn img{max-width:44px}
+.dock .ws .amo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-right:12px}
+.dock .ws .amo .r{display:flex;align-items:center;gap:5px}
+.dock .ws .amo b{font:800 26px/1 Kanit;color:var(--tx)}
+.dock .ws .amo b.low{color:#e23b3b}
+.dock .ws .amo b span{font-size:15px;color:var(--dim)}
+.dock .ws .amo svg{width:26px;height:12px;filter:invert(.75)}
+.dock .ws .mg{margin-left:auto;padding-right:12px;font:800 15px/1 Kanit;color:#a2a8b4}
+.dock .ws .k{top:3px;right:5px}
+.dock .row{display:flex;gap:8px}
+.dock .row .quick{position:relative;left:auto;bottom:auto;transform:none}
+</style></head>
+<body>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+const mini = (st = "") => `<div class="mini" style="${st}"><svg viewBox="0 0 140 140" width="100%" height="100%"><rect x="20" y="30" width="36" height="8" fill="#6f7f6a"/><rect x="90" y="50" width="8" height="40" fill="#6f7f6a"/><circle cx="112" cy="24" r="7" fill="#57d07a" stroke="#0b1a10" stroke-width="2"/><path d="M70 62l9 20-9-5-9 5z" fill="#fff" stroke="#0b1a10" stroke-width="2"/></svg></div>`;
+const bagCell = () => `<div class="qbar"><div class="cell" style="width:54px;height:54px;background:#fff"><svg style="width:30px;height:30px;filter:invert(.72)"><use href="#t-bag"/></svg>${KEYBOARD ? `<span class="k" style="left:auto;right:5px">Tab</span>` : ""}</div></div>`;
+// Cụm giữa đáy: thanh vũ khí chồng trên thanh dùng nhanh (Tuán chốt 22/12). o: { held, mag, reserve, t, mode, low, am1, am2, g2, name, phone, base }
+function dock(o = {}) {
+  const gun = (n, ic, am) => {
+    const on = o.held === n;
+    return `<div class="ws ${on ? "on" : ""} ${ic ? "" : "none"}"><img src="icons/${ic || "smg"}.png">${on
+      ? `<div class="amo"><div class="r">${tierBadge(o.t, 20)}<b class="${o.low ? "low" : ""}">${o.mag}<span> / ${o.reserve}</span></b></div><svg><use href="#fm-${o.mode}"/></svg></div>`
+      : (am != null ? `<span class="mg">${am}</span>` : "")}${KEYBOARD ? `<span class="k">${n}</span>` : ""}</div>`;
+  };
+  const top = !o.phone && !o.base ? `<div class="top"><span class="hudtxt" style="font:600 14px/1 Kanit">${o.name || NM("rifle")}</span><span style="display:flex;gap:8px;align-items:center">${o.held !== 3 ? `<span class="mode"><svg><use href="#fm-${o.mode}"/></svg>${MODE[LANG][o.mode]}${kc("B", true)}</span><span class="mode">${TXT[LANG].tier}${kc("T", true)}</span>` : ""}</span></div>` : "";
+  const wb = o.base ? "" : `<div class="wbar">${gun(1, "rifle", o.am1)}${gun(2, o.g2 === undefined ? "smg" : o.g2, o.am2)}<div class="ws kn ${o.held === 3 ? "on" : ""}"><img src="icons/knife.png">${KEYBOARD ? `<span class="k">3</span>` : ""}</div></div>`;
+  return `<div class="dock">${top}${wb}<div class="row">${quickBar("")}${bagCell()}</div></div>`;
+}
+const STATIC = "position:relative;left:auto;bottom:auto;transform:none";
+
+// ================= 9a: PC =================
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD1.6-9a-hud-hai-ben-pc">
+ <h1>GĐ1.6 · Bản 9 · HUD chừa hai bên (PC, tiếng Việt) · chờ Tuán duyệt</h1>
+ <p class="lead">Tuán chốt ngày 22/12: khi đang chơi, nửa dưới hai bên màn để trống trên cả PC và điện thoại, để hai bản không khác nhau nhiều. Bản này dời các cụm của bản 3a và xếp lại cụm vũ khí của bản 8 cho gọn: số đạn nằm ngay trong ô súng đang cầm. Hai khung nét đứt chỉ để thấy vùng chừa, trong game không hiện.</p>
+ <div class="screen">${sceneBg(false)}<div class="vig"></div>
+  <div class="zone" style="left:0">Vùng chừa bên trái<br>(điện thoại: cần di chuyển)</div>
+  <div class="zone" style="right:0">Vùng chừa bên phải<br>(điện thoại: cụm nút)</div>
+  ${statusNew({ badges: sbadge("bleed", { isNew: true }) + sbadge("stun", { ring: 60, sec: 4 }), hp: 58, cap: 20, drain: 6, hpText: "58", st: 40, stText: "40", roll: rollChip(45), wl: "medium", kg: "31,4", wp: 70, style: "left:16px;top:16px;bottom:auto" }, H4, A4)}
+  <div class="toast" style="left:50%;transform:translateX(-50%);top:16px">Chảy máu · cần đồ cầm máu để chữa</div>
+  ${mini()}
+  <div class="cross" style="top:44%"></div>
+  ${lightInd({ kind: "hat", on: true, pct: 75, key: "L", style: "position:absolute;right:16px;top:170px" })}
+  <div class="mid">${dock({ held: 1, mag: 24, reserve: 90, t: 4, mode: "auto", am2: 30 })}</div>
+  ${ann(1, 290, 60)}${ann(2, 1040, 22)}${ann(3, 1420, 30)}${ann(4, 496, 762)}${ann(5, 496, 838)}${ann(7, 1076, 838)}${ann(6, 170, 520)}${ann(8, 1380, 176)}
+ </div>
+ ${legend([
+   "<b>Trạng thái lên góc trên trái</b>: icon trạng thái xấu, hai thẻ giáp, máu, thể lực (kèm chờ lăn né), đói, khát, trọng lượng. Thứ tự và hình như bản 3a và bản 8.",
+   "<b>Báo ngắn</b> (trạng thái mới, nhặt đồ, hết ngăn) dời ra giữa mép trên, vì góc trên trái đã có cụm trạng thái.",
+   "<b>Bản đồ nhỏ</b> giữ ở góc trên phải.",
+   "<b>Thanh vũ khí</b> nằm chồng ngay trên thanh dùng nhanh, cùng chiều rộng 512. Ô súng đang cầm có viền đỏ và chứa luôn cấp đạn, số đạn, hình chế độ bắn; ô súng kia là hình mờ kèm số viên trong băng. Dòng chữ nhỏ phía trên chỉ có trên PC: tên súng, phím B đổi chế độ bắn, phím T đổi cấp đạn.",
+   "<b>Thanh dùng nhanh</b> giữ ở giữa đáy màn, đủ các ngăn (phím 4 đến 0).",
+   "<b>Vùng chừa</b>: nửa dưới mỗi bên, rộng 500 × cao 450 trên màn 1600 × 900 (thông số tạm). Trên PC không đặt gì vào đây; trên điện thoại là cần di chuyển và cụm nút (bản 9b).",
+   "<b>Ô balo</b>: một ô bấm được ở cuối thanh dùng nhanh, mở màn túi đồ. PC vẫn dùng phím Tab; điện thoại chạm vào ô này.",
+   "<b>Chỉ báo đèn</b> dời lên dưới bản đồ nhỏ; không mang đèn thì không hiện.",
+ ])}
+</section>`);
+
+// ================= 9b: điện thoại (cấu trúc mới, Tuán gửi 22/12) =================
+KEYBOARD = false;
+const tb = (ic, x, y, s, extra = "", st = "") => `<span class="tbtn" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;${st}"><svg><use href="#${ic}"/></svg>${extra}</span>`;
+const ring = (x, y, s, pct, col) => `<span style="position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;border-radius:50%;background:conic-gradient(${col} ${pct * 3.6}deg, rgba(20,24,32,.55) 0);-webkit-mask:radial-gradient(circle, transparent ${s / 2 - 5}px, #000 ${s / 2 - 4}px);mask:radial-gradient(circle, transparent ${s / 2 - 5}px, #000 ${s / 2 - 4}px)"></span>`;
+const chip = (txt, x, y, red) => `<span style="position:absolute;left:${x}px;top:${y}px;height:22px;padding:0 9px;border-radius:11px;background:linear-gradient(var(--p1),var(--p2));border:2px solid ${red ? "var(--acc)" : "var(--ol)"};font:700 11px/18px Kanit;color:var(--tx);white-space:nowrap;transform:translateX(-100%)">${txt}</span>`;
+const miniArmor = (ic, t, pct) => `<span style="display:flex;flex-direction:column;gap:2px;width:24px"><span style="position:relative;height:20px;border-radius:6px;border:2px solid var(--ol);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="icons/${ic}.png" style="max-width:17px;max-height:14px"><i style="position:absolute;left:0;right:0;bottom:0;height:3px;background:${tierColor(t)}"></i></span><span style="height:4px;border-radius:2px;background:var(--ol);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${pct < 25 ? "#ff9a3c" : "#57c46a"}"></i></span></span>`;
+// Dải đọc nhanh giữa đáy: giáp, máu, thể lực, thanh vũ khí. Rộng 316.
+function strip(o) {
+  const top = o.base ? 336 : 296;
+  const hp = `<div style="position:absolute;left:264px;top:${top}px;width:316px;height:26px;display:flex;align-items:flex-start;gap:5px">
+    ${miniArmor("helmet4", 4, 80)}${miniArmor("armor4", 4, 92)}
+    <div style="flex:1;display:flex;flex-direction:column;gap:3px;padding-top:2px">${bar(o.alert ? 60 : 90, "var(--hp)", o.alert ? { drain: 6, style: "height:15px;flex:none" } : { style: "height:15px;flex:none" })}${o.alert ? bar(40, "var(--st)", { thin: true, style: "height:8px;flex:none;border-width:2px" }) : ""}</div>
+    <em class="hudtxt" style="font:800 17px/19px Kanit;font-style:normal;min-width:26px;text-align:right">${o.alert ? 58 : 72}</em></div>`;
+  const badges = o.alert ? `<div style="position:absolute;left:264px;top:${top - 30}px;display:flex;gap:5px">${sbadge("bleed", { isNew: true, style: "width:26px;height:26px" })}${sbadge("stun", { ring: 60, sec: 4, style: "width:26px;height:26px" })}</div>` : "";
+  const wb = o.base ? "" : `<div style="position:absolute;left:264px;top:326px;width:316px"><div class="wbar pw">
+     <div class="ws on" style="flex:1;width:auto;justify-content:flex-start;gap:5px;padding:0 3px 0 5px"><img src="icons/rifle.png" style="max-width:62px;max-height:26px">${tierBadge(4, 16)}<b style="font:800 21px/1 Kanit;color:var(--tx)">24</b><span style="font:700 12px/1 Kanit;color:var(--dim);white-space:nowrap">/ 90</span><span style="margin-left:auto;width:36px;height:26px;border-radius:7px;background:var(--ol);display:flex;align-items:center;justify-content:center;flex:none"><svg style="width:24px;height:12px"><use href="#fm-auto"/></svg></span></div>
+     <div class="ws" style="width:72px;justify-content:space-between;padding:0 6px 0 4px"><img src="icons/smg.png" style="max-width:40px;max-height:22px"><span style="font:800 12px/1 Kanit;color:#8b919e">30</span></div>
+     <div class="ws" style="width:44px"><img src="icons/knife.png" style="max-width:32px;max-height:22px"></div>
+    </div></div>`;
+  return badges + hp + wb;
+}
+const QITEMS = [{ ic: "ammo_rifle", t: 4, badge: true, n: 60 }, null, null, null, { ic: "med_Gauze", t: 2 }, { ic: "water", t: 1 }, { ic: "med_FirstAidPouch", t: 3, sel: true }, { ic: "med_Painkillers", t: 2 }];
+// o.mode: fight (đang chảy máu, gần thùng), calm, quick (đang giữ nút dùng nhanh), base
+function phone2(o = {}) {
+  const m = o.mode || "fight", base = m === "base", alert = m === "fight" || m === "quick";
+  const quse = alert
+    ? `<span style="position:absolute;left:576px;top:242px;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid var(--ol);outline:4px solid var(--acc);display:flex;align-items:center;justify-content:center;box-sizing:border-box"><img src="icons/med_Gauze.png" style="max-width:36px;max-height:34px"></span>${chip("Cầm máu", 568, 259, true)}`
+    : `<span style="position:absolute;left:576px;top:242px;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid var(--ol);display:flex;align-items:center;justify-content:center;box-sizing:border-box"><img src="icons/med_FirstAidPouch.png" style="max-width:36px;max-height:34px"></span>`;
+  const panel = m === "quick" ? `<div class="hudtxt" style="position:absolute;left:452px;top:84px;font:700 12px/1 Kanit;white-space:nowrap">Kéo tới món cần dùng rồi thả tay</div>
+    <div class="panel qp" style="position:absolute;left:450px;top:102px;padding:8px;border-radius:14px;display:grid;grid-template-columns:repeat(4,46px);gap:5px;box-shadow:0 4px 0 var(--ol)">${QITEMS.map((it) => (it ? cell(Object.assign({ w: 46, h: 46, isz: 30 }, it)) : cell({ w: 46, h: 46, empty: true }))).join("")}</div>
+    <span class="finger" style="left:572px;top:156px;width:36px;height:36px"></span>` : "";
+  return `<div class="pz" style="${o.zoom ? `zoom:${o.zoom}` : ""}"><div class="screen phone">${sceneBg(false)}<div class="vig"></div>
+   <div class="topbar-guide"><span>thanh của Roblox</span></div><span class="rbx" style="left:52px"></span><span class="rbx" style="left:90px"></span>
+   ${ring(45, 46, 60, 70, "#ffd23c")}${tb("t-bag", 52, 53, 46)}
+   ${alert ? `<span style="position:absolute;left:112px;top:62px;width:28px;height:28px;border-radius:9px;background:#fff;border:2px solid var(--ol);display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg style="width:15px;height:15px"><use href="#s-th"/></svg></span>` : ""}
+   ${base ? "" : ring(650, 45, 58, 75, "#ffd23c") + tb("t-bulb", 657, 52, 44, "", "background:rgba(255,230,120,.45)")}
+   ${mini("width:84px;height:84px;right:auto;left:709px;top:50px")}
+   <div class="cross" style="top:44%"></div>
+   <span style="position:absolute;left:119px;top:205px;width:22px;height:42px;border-radius:11px;background:linear-gradient(to top, rgba(255,255,255,.3), rgba(255,255,255,.06))"></span>
+   ${tb("t-run", 108, 183, 44)}
+   <span class="stick" style="left:70px;top:239px;width:120px;height:120px"></span>
+   ${strip({ base, alert })}
+   ${base ? "" : tb("t-fire", 699, 263, 84) + tb("t-aim", 645, 238, 56) + tb("t-reload", 640, 304, 56, `<span style="position:absolute;right:-5px;top:-5px">${tierBadge(4, 19)}</span>`)}
+   ${tb("t-roll", 699, 200, 56)}
+   ${quse}<span style="position:absolute;left:573px;top:235px;width:22px;height:22px;border-radius:50%;background:var(--ol);border:2px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:12px;height:12px" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span>
+   ${m === "fight" || base ? tb("t-hand", 604, 174, 60, "", "background:rgba(255,255,255,.42)") + chip(base ? "Mở rương" : "Mở thùng", 598, 193) : ""}
+   ${panel}
+   <div class="safe-guide" style="left:47px;right:47px;top:44px;bottom:21px"></div>
+   ${o.ann || ""}
+  </div></div>`;
+}
+const pann = (n, x, y) => `<span class="ann" style="left:${x / 0.6}px;top:${y / 0.6}px;zoom:.6">${n}</span>`;
+const pfig = (h, c) => `<div><div style="font:700 15px/1.3 Kanit;color:var(--chrome-text);margin:0 0 4px 12px">${c}</div>${h}</div>`;
+add(`<section class="board" id="GD1.6-9b-hud-dien-thoai">
+ <h1>GĐ1.6 · Bản 9 · HUD và nút cảm ứng trên điện thoại · chờ Tuán duyệt</h1>
+ <p class="lead">Màn 844 × 390. Cấu trúc theo bản ý tưởng Tuán gửi ngày 22/12 (ưu tiên tay cầm điện thoại, một số cụm khác chỗ so với PC), vẽ lại bằng bộ khung mẫu C của game: khung kem, ô trắng viền xám, hình món thật, nút cảm ứng tròn trong mờ viền trắng. Khung lớn là lúc giao tranh: đang chảy máu, đứng gần thùng.</p>
+ ${phone2({ mode: "fight", ann: pann(1, 198, 300) + pann(2, 160, 186) + pann(3, 790, 268) + pann(4, 632, 290) + pann(5, 622, 350) + pann(6, 762, 196) + pann(7, 536, 232) + pann(8, 670, 168) + pann(9, 246, 304) + pann(10, 246, 344) + pann(11, 106, 54) + pann(12, 640, 100) })}
+ ${legend([
+   "<b>Cần di chuyển</b> 120 ở góc dưới trái.",
+   "<b>Khóa chạy</b> (44): đẩy cần lên chốt để chạy nhanh mà không nhấc ngón; kéo cần về hoặc dừng lại thì thôi chạy. Gãy xương hay hết thể lực thì chốt mờ.",
+   "<b>Bắn</b> (84): giữ để bắn, kéo ngón tay trên nút để vừa bắn vừa xoay camera.",
+   "<b>Ngắm</b> (56): chạm bật, chạm tắt; khi ngắm có hỗ trợ ngắm nhẹ (thông số tạm, chỉ PvE).",
+   "<b>Thay đạn</b> (56): chạm là thay đạn; giữ và kéo thì hiện quạt chọn cấp đạn (bản 4b). Ô số là cấp đạn trong băng.",
+   "<b>Lăn né</b> (56): đang chờ thì có kim quét trên nút; gãy xương thì có dấu cấm.",
+   "<b>Dùng nhanh</b> (56): một nút thay cho hàng ngăn. Nút hiện món đang cần nhất trong các ngăn (đang chảy máu thì hiện băng cầm máu, viền đỏ, kèm chữ việc sẽ làm); chạm là dùng. Giữ và kéo để chọn món khác (khung bên dưới).",
+   "<b>Tương tác</b> (60): chỉ hiện khi đứng gần vật, có chữ việc sẽ làm. Chỗ cố định.",
+   "<b>Giáp, trạng thái xấu, máu, thể lực</b>: một dải rộng 316 ngay trên thanh vũ khí. Hai ô giáp có vạch màu cấp và vạch độ bền; thanh thể lực mảnh chỉ hiện khi đang hao.",
+   "<b>Thanh vũ khí</b>: ô đang cầm chứa cấp đạn, số đạn và nút chế độ bắn (chạm để đổi); chạm ô súng kia hoặc ô dao để đổi món. Vùng chạm rộng hơn hình vẽ, tối thiểu 44.",
+   "<b>Balo</b> (46) ở góc trên trái: vành ngoài là trọng lượng. Đói, khát chỉ hiện ô nhỏ bên cạnh khi thấp.",
+   "<b>Đèn</b> (44) cạnh bản đồ nhỏ: vành ngoài là pin; không mang đèn thì ẩn.",
+ ])}
+ <div style="display:flex;gap:18px;margin-top:26px">
+  ${pfig(phone2({ mode: "calm", zoom: 0.9 }), "Lúc bình thường: không có trạng thái xấu, nút dùng nhanh hiện món hồi máu")}
+  ${pfig(phone2({ mode: "quick", zoom: 0.9 }), "Giữ nút dùng nhanh: bảng các ngăn mở ra, kéo tới món rồi thả")}
+ </div>
+ <p class="lead" style="margin-top:12px">Bảng dùng nhanh là khung kem, ô trắng như ô balo; món đang trỏ tới có viền đỏ. Món hay dùng nằm hàng dưới, sát ngón cái. Thả tay ngoài bảng thì không dùng gì.</p>
+</section>`);
+
+// ================= 9d: căn cứ =================
+KEYBOARD = true;
+const baseStatus = statusNew({ hp: 72, hpText: "72", wl: "light", kg: "12,5", wp: 28, style: "left:16px;top:16px;bottom:auto" }, H4, A4).replace(/<div class="srow"><svg class="si"><use href="#s-st"\/>.*?<\/div>\s*<div class="two">/s, '<div class="two">');
+add(`<section class="board" id="GD1.6-9d-hud-can-cu">
+ <h1>GĐ1.6 · Bản 9 · HUD ở căn cứ (PC và điện thoại) · chờ Tuán duyệt</h1>
+ <p class="lead">Cùng bố cục với lúc trong trận, bớt phần vũ khí. Ở căn cứ chạy và lăn không tốn thể lực nên thanh thể lực ẩn (D-097). Trong khu tập bắn thì thanh vũ khí và các nút bắn hiện lại như bản 9a, 9b, số đạn mang theo ghi ∞.</p>
+ <div class="screen">${sceneBg(false)}<div class="vig"></div>
+  ${baseStatus}
+  ${mini()}
+  <div class="mid">${dock({ base: true })}</div>
+  ${ann(1, 290, 60)}${ann(2, 496, 838)}
+ </div>
+ <div style="height:26px"></div>
+ ${(KEYBOARD = false, phone2({ mode: "base", ann: pann(3, 762, 196) + pann(4, 670, 168) + pann(5, 246, 332) }))}
+ ${legend([
+   "<b>Trạng thái ở căn cứ</b>: giáp, máu, đói, khát, trọng lượng; không có thanh thể lực.",
+   "<b>Giữa đáy</b> chỉ còn thanh dùng nhanh và ô balo; thanh vũ khí ẩn vì ở căn cứ không rút súng ngoài khu tập bắn.",
+   "<b>Điện thoại</b>: còn cần di chuyển, khóa chạy, lăn né, dùng nhanh, balo; các nút bắn, ngắm, thay đạn, đèn và thanh vũ khí ẩn.",
+   "<b>Nút tương tác</b> vẫn hiện khi đứng gần rương, giường, giá đồ, thang máy, xe ra trận.",
+   "<b>Dải giáp và máu</b> tụt xuống sát đáy vì không còn thanh vũ khí; không có thanh thể lực.",
+ ])}
+</section>`);
+KEYBOARD = false;
+// ================= 9c: bảng nút =================
+const bi = (ic, extra = "") => `<span class="bi"><svg><use href="#${ic}"/></svg>${extra}</span>`;
+add(`<section class="board" id="GD1.6-9c-nut-cam-ung">
+ <h1>GĐ1.6 · Bản 9 · Bảng nút cảm ứng và trạng thái</h1>
+ <p class="lead">Kích thước tính trên màn 844 × 390; nút tròn nhỏ nhất 44, đủ cho ngón tay. Chữ trên nút tương tác đi qua bảng chuỗi. PC không hiện nút nào trong bảng này.</p>
+ <div class="tiles" style="grid-template-columns:1fr 1fr">
+  <div class="tile"><p class="lbl">1 · Nút và phím tương ứng</p>
+   <table class="btab">
+    ${[["t-fire", "Bắn", "84", "Chuột trái", "Giữ để bắn"],
+       ["t-aim", "Ngắm", "56", "Chuột phải", "Chạm bật, chạm tắt"],
+       ["t-reload", "Thay đạn", "56", "R, T", "Chạm thay đạn; kéo chọn cấp đạn"],
+       ["t-roll", "Lăn né", "56", "Space", "Chạm; lăn theo hướng cần di chuyển"],
+       ["t-run", "Khóa chạy", "44", "Shift", "Đẩy cần di chuyển lên chốt"],
+       ["t-hand", "Tương tác", "60", "F", "Chỉ hiện khi gần vật; có chữ việc sẽ làm"],
+       ["t-bag", "Balo", "46", "Tab", "Góc trên trái; vành ngoài là trọng lượng"],
+       ["t-bulb", "Đèn", "44", "L", "Bật, tắt; vành ngoài là pin"],
+       ["t-hand", "Dùng nhanh", "56", "4 đến 0", "Chạm dùng món đang cần; giữ và kéo để chọn món"]].map(([ic, n, s, k, d]) =>
+      `<tr><td style="width:54px">${bi(ic)}</td><td style="width:110px"><b>${n}</b></td><td style="width:44px">${s}</td><td style="width:96px">${k}</td><td>${d}</td></tr>`).join("")}
+    <tr><td><span class="bi"><svg style="width:30px;height:18px"><use href="#fm-auto"/></svg></span></td><td><b>Chế độ bắn</b></td><td>36 × 26</td><td>B</td><td>Nằm trong ô súng đang cầm; vùng chạm 44</td></tr>
+   </table>
+   <p class="cap">Phím PC ở cột thứ tư ghi theo bản đang chạy; nếu phím nào khác thì luồng dựng sửa theo code, không đổi bố cục.</p>
+  </div>
+  <div class="tile"><p class="lbl">2 · Trạng thái nút</p>
+   <div class="gbg" style="gap:34px">
+    <figure><span class="bi" style="width:56px;height:56px"><svg><use href="#t-run"/></svg></span><figcaption>Thường</figcaption></figure>
+    <figure><span class="bi" style="width:56px;height:56px;background:rgba(255,255,255,.5)"><svg><use href="#t-run"/></svg></span><figcaption>Đang bật (chạy, ngắm)</figcaption></figure>
+    <figure><span class="bi" style="width:56px;height:56px;opacity:.45"><svg><use href="#t-roll"/></svg><svg style="position:absolute;width:22px;height:22px;right:-4px;top:-4px"><use href="#g-no"/></svg></span><figcaption>Không dùng được (gãy xương)</figcaption></figure>
+    <figure><span class="bi" style="width:56px;height:56px"><span style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(74,80,96,.7) 160deg, rgba(0,0,0,0) 0)"></span><svg style="position:relative"><use href="#t-roll"/></svg></span><figcaption>Đang chờ (lăn né)</figcaption></figure>
+    <figure style="margin-left:34px"><span class="bi" style="width:56px;height:56px"><svg><use href="#t-reload"/></svg><span style="position:absolute;right:-6px;top:-6px">${tierBadge(4, 20)}</span><span class="hudtxt" style="position:absolute;left:-30px;top:-8px;font:800 12px/1 Kanit;display:flex;align-items:center;gap:2px">→${tierBadge(5, 18)}</span></span><figcaption>Đã chọn cấp 5 cho lần thay sau</figcaption></figure>
+   </div>
+   <p class="cap">Nút không nháy. Nút đang bật sáng hơn, nút không dùng được mờ 45%. Ở căn cứ không có vũ khí nên các nút bắn, ngắm, thay đạn, chế độ bắn ẩn; còn cần di chuyển, chạy, lăn, tương tác, balo.</p>
+   <p class="cap">Không có nút nhảy trên điện thoại (Tuán chốt 22/12): nút nhảy mặc định của Roblox ẩn đi, lăn né thay chỗ.</p>
+  </div>
+ </div>
+</section>`);
+</script></body></html>

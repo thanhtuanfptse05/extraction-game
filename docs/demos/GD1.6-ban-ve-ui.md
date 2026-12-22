@@ -110,3 +110,29 @@ Tuán yêu cầu ngày 22/12: nhìn một chỗ là thấy súng đang cầm, đ
 - **Thẻ giáp, góc dưới trái:** một hàng hai thẻ ngay trên thanh máu, mũ bên trái, giáp thân bên phải; mỗi thẻ cao 36, chia đều chiều rộng 258: hình món, ô số cấp, độ bền "còn / tối đa", vạch độ bền (xanh, dưới 25% cam, hết thì đỏ và thẻ nền đỏ nhạt), vạch màu cấp ở đáy. Không mặc: thẻ viền nét đứt, chữ `hud.no_helmet`, `hud.no_armor` (tên khóa đề xuất).
 - Máu, thể lực, đói, khát, trọng lượng và hàng trạng thái xấu giữ như 3a.
 - Điện thoại: không có số phím, chạm một ô trên thanh vũ khí để đổi món; bố cục nút cảm ứng làm ở GĐ6.
+
+## Bổ sung 22/12: HUD chừa hai bên và nút cảm ứng trên điện thoại (Đã duyệt 22/12)
+
+Tuán yêu cầu sau buổi chơi thử GĐ2 (D-097): điện thoại chơi trọn vòng bằng cảm ứng ngay ở GĐ2, nửa dưới hai bên màn để trống trên cả PC và điện thoại, màn túi đồ, rương, giá vẫn phủ cả màn. Bản vẽ: `docs/design/GD1/GD1.6-9a-hud-hai-ben-pc.png`, `GD1.6-9b-hud-dien-thoai.png`, `GD1.6-9c-nut-cam-ung.png`, `GD1.6-9d-hud-can-cu.png`. Nguồn số đo: `nguon/ban-9-hud-hai-ben.html` (`dock` cho PC, `phone2` và `strip` cho điện thoại, tọa độ theo màn 844 × 390).
+
+Bản 9 thay bố cục HUD của bản 3a, 3b, 3c và vị trí các cụm của bản 8. Hình từng phần (thanh vũ khí, ô, thẻ giáp, icon trạng thái) vẫn theo bản 8 và bộ khung mẫu C. Bản 3 chưa vẽ lại; chỗ nào khác nhau thì bản 9 thắng.
+
+- **PC (9a):**
+  - Giáp, máu, thể lực, đói, khát, trọng lượng và trạng thái xấu ở góc trên trái. Bản đồ nhỏ ở góc trên phải, chỉ báo đèn ngay dưới.
+  - Giữa đáy: thanh vũ khí chồng ngay trên thanh dùng nhanh, hai thanh rộng bằng nhau (512). Ô súng đang cầm chứa cấp đạn, số đạn và chế độ bắn. Cuối thanh dùng nhanh có ô balo bấm được (phím Tab).
+  - Báo ngắn ở giữa mép trên.
+  - Nửa dưới hai bên trống.
+- **Điện thoại (9b):** cấu trúc khác PC, theo bản ý tưởng Tuán gửi ngày 22/12, ưu tiên tay cầm.
+  - **Trái:** cần di chuyển 120; khóa chạy 44 ngay trên cần (đẩy cần lên chốt để chạy, không nhấc ngón). Cần di chuyển phải tự làm, không dùng cần mặc định của Roblox.
+  - **Phải:** bắn 84, ngắm 56, thay đạn 56 (giữ và kéo để chọn cấp đạn, bản 4b), lăn né 56. Không có nút nhảy.
+  - **Dùng nhanh:** một nút 56 thay hàng ngăn. Nút hiện món đang cần nhất trong các ngăn (đang chảy máu thì hiện băng cầm máu, viền đỏ, kèm chữ việc sẽ làm); chạm là dùng. Giữ thì mở bảng các ngăn, kéo tới món rồi thả; thả ngoài bảng thì không dùng gì.
+  - **Tương tác:** nút 60 ở chỗ cố định, chỉ hiện khi đứng gần vật, kèm chữ việc sẽ làm.
+  - **Giữa đáy, rộng 316:** hai ô giáp nhỏ (vạch màu cấp, vạch độ bền), thanh máu kèm số, thanh thể lực mảnh chỉ hiện khi đang hao, trạng thái xấu ngay trên; dưới cùng là thanh vũ khí (ô đang cầm có cấp đạn, số đạn, nút chế độ bắn; ô súng kia; ô dao).
+  - **Góc trên trái:** nút balo 46, vành ngoài là trọng lượng; đói, khát chỉ hiện ô nhỏ khi thấp.
+  - **Góc trên phải:** nút đèn 44, vành ngoài là pin; bản đồ nhỏ 84.
+  - Vùng chạm tối thiểu 44, kể cả ô vũ khí và nút chế độ bắn vẽ nhỏ hơn.
+- **Căn cứ (9d):** cùng bố cục, ẩn thanh vũ khí, các nút bắn, ngắm, thay đạn, đèn và thanh thể lực. Trong khu tập bắn thì phần vũ khí hiện lại như lúc trong trận, số đạn mang theo ghi ∞.
+- **Bảng nút (9c):** từng nút cảm ứng, kích thước, phím tương ứng trên PC và các trạng thái (đang chờ, bị khóa, đang bật).
+- **Khác nhau giữa hai máy** (Tuán chấp nhận khi duyệt): PC có đủ hàng ngăn dùng nhanh, điện thoại chỉ có một nút; máu và giáp trên PC ở góc trên trái, trên điện thoại ở giữa đáy.
+- **Chưa có luật, luồng dựng đặt thông số tạm trong Config:** cách chọn "món đang cần nhất" cho nút dùng nhanh, và mức hỗ trợ ngắm.
+- Chữ trên nút (`Cầm máu`, `Mở thùng`, `Mở rương`, câu nhắc kéo thả) đều qua khóa chuỗi; tên khóa do luồng dựng chốt.
