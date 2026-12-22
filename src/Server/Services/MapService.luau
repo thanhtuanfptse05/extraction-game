@@ -15,6 +15,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
@@ -39,6 +40,10 @@ local raidListeners: { (RaidPlan.Plan, Folder) -> () } = {}
 local Layout: RaidLayout.Layout = RaidMap.get()
 local prebuilt = RaidLayout.prebuilt(Layout)
 local FLOOR = Layout.floorY
+-- Chỉ trong Studio: thuộc tính số trên Workspace ép điểm vào của trận (1..số điểm vào) để thử lần lượt từng điểm.
+local STUDIO_SPAWN_ATTRIBUTE = "StudioRaidSpawn"
+-- Giây chờ máy người chơi tải vùng quanh điểm vào trước khi dời nhân vật tới (map lớn bật streaming).
+local STREAM_TIMEOUT = 5
 
 local function part(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
 	local p = Instance.new("Part")
@@ -293,7 +298,26 @@ local function placeCharacter(character: Model)
 	end
 	-- Đợi một nhịp để Roblox đặt nhân vật xong rồi mới dời tới điểm vào trận.
 	task.wait()
-	character:PivotTo(MapService.spawnCFrame())
+	local target = MapService.spawnCFrame()
+	-- Map lớn bật streaming: máy người chơi chưa có sàn ở điểm vào thì nhân vật rơi. Xin tải vùng đó trước
+	-- (đứng yên chờ, tối đa STREAM_TIMEOUT giây); không được thì vẫn dời như cũ.
+	local player = Players:GetPlayerFromCharacter(character)
+	if player and workspace.StreamingEnabled then
+		local rootPart = root :: BasePart
+		rootPart.Anchored = true
+		local ok, err = pcall(function()
+			player:RequestStreamAroundAsync(target.Position, STREAM_TIMEOUT)
+		end)
+		if not ok then
+			Log.warn(`MapService: tải vùng quanh điểm vào lỗi: {err}`)
+		end
+		if character.Parent then
+			character:PivotTo(target)
+			rootPart.Anchored = false
+		end
+		return
+	end
+	character:PivotTo(target)
 end
 
 -- Dựng lại map với các khu ngẫu nhiên mới (A7 gọi khi vào trận mới).
@@ -316,6 +340,11 @@ function MapService.newRaid()
 		smallCamps = Layout.smallCamps :: any,
 		minDistance = Layout.enemyMinDistanceFromSpawn,
 	})
+	local forced = workspace:GetAttribute(STUDIO_SPAWN_ATTRIBUTE)
+	if RunService:IsStudio() and type(forced) == "number" and Layout.playerSpawns[forced] then
+		plan.spawn = forced
+		Log.info(`Trận mới: Studio ép điểm vào {forced} ({STUDIO_SPAWN_ATTRIBUTE})`)
+	end
 	MapService.plan = plan
 	local folder = build(plan)
 	mapFolder = folder
