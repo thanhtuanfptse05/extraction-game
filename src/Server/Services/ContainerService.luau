@@ -77,7 +77,7 @@ export type Source = {
 
 local sources: { [string]: Source } = {}
 type Opened = { target: Instance, view: SourceView, source: Source }
-local opened: { [Player]: Opened } = {}
+local sourceViews: { [Player]: Opened } = {}
 
 local function positionOf(target: Instance): Vector3?
 	if target:IsA("BasePart") then
@@ -177,7 +177,7 @@ local function sendView(player: Player)
 		Net.event("ContainerView"):FireClient(player, nil)
 		return
 	end
-	local own = opened[player]
+	local own = sourceViews[player]
 	if own and own.target == target then
 		-- Nguồn bên ngoài. Lưới ô là bảng thưa, Remote không giữ được: gửi mảng liền `items` kèm `slots` (số ô
 		-- của từng món, cùng thứ tự).
@@ -238,9 +238,9 @@ local function setViewing(player: Player, target: Instance?)
 	else
 		viewing[player] = nil
 	end
-	local own = opened[player]
+	local own = sourceViews[player]
 	if own and own.target ~= target then
-		opened[player] = nil
+		sourceViews[player] = nil
 	end
 	local character = player.Character
 	if character then
@@ -446,7 +446,7 @@ local function onInteract(player: Player, target: any)
 			return
 		end
 		close(player)
-		opened[player] = { target = instance, view = view, source = source }
+		sourceViews[player] = { target = instance, view = view, source = source }
 		setViewing(player, instance)
 		sendView(player)
 		return
@@ -485,7 +485,7 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 		close(player)
 		return nil, nil
 	end
-	local own = opened[player]
+	local own = sourceViews[player]
 	if own and own.target == target then
 		return target, own.view.list :: { Types.Stack }
 	end
@@ -494,7 +494,7 @@ end
 
 -- Chỗ chứa của vật người chơi đang mở, cho lớp giao dịch.
 local function viewedPlace(player: Player, target: Instance, list: { Types.Stack }): TransactionService.Place
-	local own = opened[player]
+	local own = sourceViews[player]
 	if own and own.target == target then
 		return TransactionService.stacks(own.view.name, own.view.list)
 	end
@@ -508,7 +508,7 @@ local function contextOf(
 	target: Instance?,
 	list: { Types.Stack }?
 ): InventoryMove.Context
-	local own = opened[player]
+	local own = sourceViews[player]
 	local view = if own and own.target == target then own.view else nil
 	return {
 		inv = inv,
@@ -523,7 +523,7 @@ end
 
 -- Sau một giao dịch xong có vật đang mở tham gia: nguồn bên ngoài ghi lại vào hồ sơ.
 local function sourceChanged(player: Player, target: Instance?)
-	local own = opened[player]
+	local own = sourceViews[player]
 	if own and own.target == target and own.source.changed then
 		own.source.changed(player, own.target, own.view)
 	end
@@ -722,7 +722,7 @@ function ContainerService:Start()
 
 	Players.PlayerRemoving:Connect(function(player: Player)
 		viewing[player] = nil
-		opened[player] = nil
+		sourceViews[player] = nil
 	end)
 
 	-- Đi xa hoặc chết thì màn chuyển đồ tự đóng.
