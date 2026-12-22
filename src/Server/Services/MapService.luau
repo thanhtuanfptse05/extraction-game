@@ -6,6 +6,7 @@
 -- Khối xám tạm: Part trơn, không màu, không chi tiết.
 -- Điểm đánh dấu cho A5 (lính, quái) và A7 (điểm rút) nằm trong Map/Markers.
 -- Rương (A6) là Part gắn tag "Container", thuộc tính LootTable; ContainerService lo phần lục.
+-- Vật nấp thấp gắn tag "Cover" (GĐ1.5): camera không bị vật nấp đẩy lại gần.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -21,6 +22,7 @@ local FLOOR_GREY = Color3.fromRGB(105, 105, 105)
 local ZONE_GREY = Color3.fromRGB(175, 175, 175)
 
 local CRATE_GREY = Color3.fromRGB(140, 140, 140)
+local COVER_TAG = "Cover"
 
 local MapService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -113,9 +115,11 @@ local function camp(parent: Instance, name: string, center: TestMap.Point, size:
 	for _, sx in { -1, 1 } do
 		for _, sz in { -1, 1 } do
 			local cx, cz = center.x + sx * (half - side / 2), center.z + sz * half
-			part(folder, "Cover", Vector3.new(side, 3, 1.5), CFrame.new(cx, 1.5, cz), COVER_GREY)
+			local a = part(folder, "Cover", Vector3.new(side, 3, 1.5), CFrame.new(cx, 1.5, cz), COVER_GREY)
+			CollectionService:AddTag(a, COVER_TAG)
 			local ex, ez = center.x + sx * half, center.z + sz * (half - side / 2)
-			part(folder, "Cover", Vector3.new(1.5, 3, side), CFrame.new(ex, 1.5, ez), COVER_GREY)
+			local b = part(folder, "Cover", Vector3.new(1.5, 3, side), CFrame.new(ex, 1.5, ez), COVER_GREY)
+			CollectionService:AddTag(b, COVER_TAG)
 		end
 	end
 	lamp(folder, "Lamp", center.x, center.z)
@@ -160,7 +164,7 @@ local function build(plan: RaidPlan.Plan): Folder
 	cover.Name = "Cover"
 	cover.Parent = map
 	for i, b in TestMap.cover do
-		block(cover, `Cover{i}`, b, COVER_GREY)
+		CollectionService:AddTag(block(cover, `Cover{i}`, b, COVER_GREY), COVER_TAG)
 	end
 
 	local markers = Instance.new("Folder")

@@ -117,7 +117,30 @@ local function stopSelfShadow(character: Model)
 	character.DescendantAdded:Connect(apply)
 end
 
+-- Vật đang ẩn mà có thêm mảnh mới (đồ trên người của GĐ1.5 dựng sau khi lính hiện ra) thì mảnh đó ẩn theo.
+local watched: { [Instance]: RBXScriptConnection } = {}
+local function watch(target: Instance)
+	if watched[target] then
+		return
+	end
+	watched[target] = target.DescendantAdded:Connect(function(item: Instance)
+		if hidden[target] and (item:IsA("BasePart") or item:IsA("Decal")) then
+			(item :: any).LocalTransparencyModifier = 1
+		end
+	end)
+end
+
+local function unwatch(target: Instance)
+	local connection = watched[target]
+	if connection then
+		connection:Disconnect()
+		watched[target] = nil
+	end
+	hidden[target] = nil
+end
+
 local function setHidden(target: Instance, value: boolean)
+	watch(target)
 	if (hidden[target] == true) == value then
 		return
 	end
@@ -227,9 +250,7 @@ function VisionController:Start()
 	prepareWorld()
 	RunService.Heartbeat:Connect(applyDayNight)
 
-	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(function(target: Instance)
-		hidden[target] = nil
-	end)
+	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(unwatch)
 
 	local player = Players.LocalPlayer :: Player
 	if player.Character then

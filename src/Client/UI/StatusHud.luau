@@ -2,6 +2,8 @@
 -- Bảng trạng thái góc dưới trái (màn 1 của docs/design/ui-chang-a.png).
 -- A2: thể lực và trọng lượng. A4: thanh máu ở trên cùng.
 -- A8: hai thanh mảnh đói và khát dưới thể lực, nhãn cảnh báo khi cạn (docs/design/A8/hud-doi-khat.png).
+-- GĐ1.5: icon chờ lăn né cạnh thanh thể lực, kim quét theo thời gian chờ; gãy xương thì icon có dấu cấm
+--     (docs/design/GD1/GD1.6-3a-hud-pc.png ô 4, GD1.6-3b-hud-trang-thai.png ô 5). Chỉ hiện lúc chờ hay lúc cấm.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,6 +26,9 @@ export type Values = {
 	hunger: number,
 	thirst: number,
 	survivalMax: number,
+	rollWait: number, -- giây còn chờ lăn né
+	rollReady: number, -- 0 vừa lăn, 1 lăn lại được
+	rollBlocked: boolean, -- gãy xương: không lăn được
 }
 
 export type Hud = {
@@ -180,6 +185,51 @@ function StatusHud.create(parent: Instance): Hud
 		value.Parent = frame
 		return icon, track, fill, value
 	end
+	-- Chờ lăn né: vòng tròn ngoài khung, kim quét từ đỉnh theo chiều kim đồng hồ; hết chờ thì ẩn.
+	-- Gãy xương: vòng đỏ có gạch chéo (dấu cấm). Không có chữ nên không cần dịch.
+	local ROLL_SIZE = 18
+	local rollIcon = Instance.new("Frame")
+	rollIcon.Name = "RollCooldown"
+	rollIcon.AnchorPoint = Vector2.new(0, 0.5)
+	rollIcon.Position = UDim2.new(1, 18, 0.5, 0)
+	rollIcon.Size = UDim2.fromOffset(ROLL_SIZE, ROLL_SIZE)
+	rollIcon.BackgroundColor3 = Theme.panel
+	rollIcon.BackgroundTransparency = 0.2
+	rollIcon.BorderSizePixel = 0
+	rollIcon.Visible = false
+	rollIcon.Parent = staminaRow
+	local rollCorner = Instance.new("UICorner")
+	rollCorner.CornerRadius = UDim.new(0.5, 0)
+	rollCorner.Parent = rollIcon
+	local rollStroke = Instance.new("UIStroke")
+	rollStroke.Thickness = 2
+	rollStroke.Color = Theme.text
+	rollStroke.Parent = rollIcon
+	-- Kim: thanh mảnh từ tâm lên đỉnh; xoay quanh tâm bằng một khung vuông trong suốt cùng cỡ.
+	local rollPivot = Instance.new("Frame")
+	rollPivot.Name = "Pivot"
+	rollPivot.BackgroundTransparency = 1
+	rollPivot.Size = UDim2.fromScale(1, 1)
+	rollPivot.Parent = rollIcon
+	local rollHand = Instance.new("Frame")
+	rollHand.Name = "Hand"
+	rollHand.AnchorPoint = Vector2.new(0.5, 1)
+	rollHand.Position = UDim2.fromScale(0.5, 0.5)
+	rollHand.Size = UDim2.new(0, 2, 0.5, -3)
+	rollHand.BackgroundColor3 = Theme.text
+	rollHand.BorderSizePixel = 0
+	rollHand.Parent = rollPivot
+	local rollSlash = Instance.new("Frame")
+	rollSlash.Name = "Slash"
+	rollSlash.AnchorPoint = Vector2.new(0.5, 0.5)
+	rollSlash.Position = UDim2.fromScale(0.5, 0.5)
+	rollSlash.Size = UDim2.new(1, -2, 0, 2)
+	rollSlash.Rotation = -45
+	rollSlash.BackgroundColor3 = Theme.red
+	rollSlash.BorderSizePixel = 0
+	rollSlash.Visible = false
+	rollSlash.Parent = rollIcon
+
 	local hungerIcon, hungerTrack, hungerFill, hungerValue = thinRow(3, Theme.food, false)
 	local thirstIcon, thirstTrack, thirstFill, thirstValue = thinRow(4, Theme.water, true)
 
@@ -237,6 +287,13 @@ function StatusHud.create(parent: Instance): Hud
 		staminaFill.Size = UDim2.fromScale(math.clamp(values.stamina / values.staminaMax, 0, 1), 1)
 		staminaValue.Text = Text.number(math.floor(values.stamina + 0.5))
 		staminaValue.TextColor3 = if values.exhausted then Theme.red else Theme.text
+
+		local blocked = values.rollBlocked
+		rollIcon.Visible = blocked or values.rollWait > 0
+		rollSlash.Visible = blocked
+		rollPivot.Visible = not blocked
+		rollStroke.Color = if blocked then Theme.red else Theme.text
+		rollPivot.Rotation = math.clamp(values.rollReady, 0, 1) * 360
 
 		local function survivalBar(
 			icon: Frame,

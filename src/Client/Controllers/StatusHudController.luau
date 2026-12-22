@@ -52,6 +52,9 @@ function StatusHudController:Start()
 			hunger = attribute(character, "Hunger", SurvivalConfig.max),
 			thirst = attribute(character, "Thirst", SurvivalConfig.max),
 			survivalMax = SurvivalConfig.max,
+			rollWait = status.rollWait,
+			rollReady = status.rollReady,
+			rollBlocked = status.rollBlocked,
 		})
 	end)
 end
