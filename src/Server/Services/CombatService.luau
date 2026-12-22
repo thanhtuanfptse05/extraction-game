@@ -150,10 +150,22 @@ function CombatService.canDamage(source: Model?, target: Model): boolean
 	return true
 end
 
+-- Nguồn đòn và khoảng cách cho dòng Output (chạy thử GĐ2 22/12: người chơi không giáp chết mà Output không nói vì sao).
+local function sourceText(target: Model, source: Model?): string
+	if source == nil or source.Parent == nil then
+		return "không rõ nguồn (trạng thái, đói khát...)"
+	end
+	local distance = (source:GetPivot().Position - target:GetPivot().Position).Magnitude
+	return `{source.Name}, cách {math.floor(distance + 0.5)} stud`
+end
+
 local function apply(target: Model, amount: number, source: Model?): boolean
 	local humanoid = CombatService.humanoidOf(target) :: Humanoid
 	local after, killed = CombatMath.applyDamage(humanoid.Health, amount)
 	humanoid.Health = after
+	if killed and Players:GetPlayerFromCharacter(target) then
+		Log.info(`{target.Name} chết do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
+	end
 	for _, callback in damagedListeners do
 		task.spawn(callback, target, amount, source)
 	end
@@ -302,6 +314,15 @@ function CombatService.strike(strike: Strike): HitResult
 			`Trúng {target.Name} ({strike.zone}): giáp {cover.id} cấp {cover.tier}, đòn cấp {strike.penTier}, `
 				.. `{if result.penetrated then "xuyên" else "chặn"}, mất {result.damage} máu, `
 				.. `giáp còn {durabilityOf(cover)}`
+		)
+	end
+	if cover == nil and player and RunService:IsStudio() then
+		-- Người chơi không giáp: dòng trúng có nguồn và khoảng cách (chỉ trong Studio, như dòng trúng giáp ở trên).
+		Log.info(
+			`Trúng {target.Name} ({strike.zone}): không giáp, từ {sourceText(target, strike.source)}, `
+				.. `mất {result.damage} máu, còn {math.floor(
+					(CombatService.humanoidOf(target) :: Humanoid).Health + 0.5
+				)}`
 		)
 	end
 	for _, callback in hitListeners do

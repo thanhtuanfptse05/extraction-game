@@ -48,6 +48,9 @@ local TestMap = {
 	} :: { Point },
 	smallCampsUsed = 2,
 	smallCampSoldiers = 2,
+	-- TẠM (chạy thử GĐ2 22/12): chỗ quái và trại nhỏ của trận cách điểm vào đã bốc ít nhất chừng này stud (tâm tới
+	-- tâm, mặt phẳng x, z). Tầm nhìn quái 45-55 stud, chạy 16 stud/giây.
+	enemyMinDistanceFromSpawn = 80,
 
 	-- Rương (A6): mỗi trại có rương, rương trại lớn tốt hơn; thêm vài thùng rải rác.
 	bigCampCrates = 3,

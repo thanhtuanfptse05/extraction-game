@@ -257,7 +257,12 @@ function MapService.newRaid()
 		smallCampsUsed = TestMap.smallCampsUsed,
 	}, function(min: number, max: number): number
 		return random:NextInteger(min, max)
-	end)
+	end, {
+		spawns = TestMap.playerSpawns,
+		monsterSpots = TestMap.monsterSpots,
+		smallCamps = TestMap.smallCamps,
+		minDistance = TestMap.enemyMinDistanceFromSpawn,
+	})
 	MapService.plan = plan
 	local folder = build(plan)
 	mapFolder = folder
@@ -270,6 +275,11 @@ function MapService.newRaid()
 			","
 		)}`
 	)
+	for _, near in plan.near do
+		Log.warn(
+			`Trận mới: {near.kind} {near.index} chỉ cách điểm vào {math.floor(near.distance)} stud (dưới {TestMap.enemyMinDistanceFromSpawn}), không đủ chỗ xa hơn`
+		)
+	end
 end
 
 function MapService:Start()
