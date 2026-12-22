@@ -86,10 +86,90 @@ local Strings: { [string]: Entry } = {
 		vi = "Lính giáp nặng",
 		context = "Tên loại địch: lính trại lớn, mặc giáp cấp cao",
 	},
+	["hud.ammo_count"] = {
+		en = "×{count}",
+		vi = "×{count}",
+		context = "Số viên: cạnh cấp đạn trong bảng chọn cấp, cạnh dấu trúng khi gộp nhiều viên chì",
+	},
+	["hud.ammo_next"] = {
+		en = "→",
+		vi = "→",
+		context = "Mũi tên trước ô cấp đạn sẽ nạp ở lần thay tới (ô vũ khí)",
+	},
+	["hud.ammo_panel_hint"] = {
+		en = "Press {key} again: next tier",
+		vi = "Nhấn {key} lần nữa: cấp kế",
+		context = "Dòng cuối bảng chọn cấp đạn; {key} là phím đổi cấp đạn",
+	},
 	["hud.ammo_reserve"] = {
 		en = "/ {count}",
 		vi = "/ {count}",
 		context = "Sau số đạn trong băng: số đạn còn trong balo",
+	},
+	["hud.ammo_tag_loaded"] = {
+		en = "loaded",
+		vi = "trong băng",
+		context = "Nhãn nhỏ trên dòng cấp đạn đang nằm trong băng súng",
+	},
+	["hud.ammo_tier"] = {
+		en = "Tier {tier}",
+		vi = "Cấp {tier}",
+		context = "Một dòng trong bảng chọn cấp đạn",
+	},
+	["hud.ammo_tier_key"] = {
+		en = "Ammo tier",
+		vi = "Cấp đạn",
+		context = "Ô vũ khí: chữ trước ô phím đổi cấp đạn",
+	},
+	["hud.ammo_type.mg"] = {
+		en = "Machine gun ammo",
+		vi = "Đạn súng máy",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.pistol"] = {
+		en = "Pistol ammo",
+		vi = "Đạn súng lục",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.rifle"] = {
+		en = "Rifle ammo",
+		vi = "Đạn súng trường",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.shotgun"] = {
+		en = "Shotgun shells",
+		vi = "Đạn súng săn",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.smg"] = {
+		en = "SMG ammo",
+		vi = "Đạn tiểu liên",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.sniper"] = {
+		en = "Sniper ammo",
+		vi = "Đạn bắn tỉa",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.drawing"] = {
+		en = "Drawing weapon",
+		vi = "Đang cầm súng lên",
+		context = "Ô vũ khí: trên thanh tiến độ khi vừa đổi sang súng, chưa bắn được",
+	},
+	["hud.fire_mode.auto"] = {
+		en = "Auto",
+		vi = "Liên thanh",
+		context = "Chế độ bắn: giữ cò là bắn liên tục",
+	},
+	["hud.fire_mode.burst"] = {
+		en = "Burst",
+		vi = "Loạt",
+		context = "Chế độ bắn: mỗi lần bóp cò bắn một loạt vài viên",
+	},
+	["hud.fire_mode.semi"] = {
+		en = "Single",
+		vi = "Một phát",
+		context = "Chế độ bắn: mỗi lần bóp cò một viên",
 	},
 	["hud.hungry"] = {
 		en = "Hungry · stamina costs double",
@@ -101,10 +181,35 @@ local Strings: { [string]: Entry } = {
 		vi = "Tay không",
 		context = "Ô vũ khí khi ô đang chọn không có vũ khí",
 	},
+	["hud.notice.ammo_chosen"] = {
+		en = "Next reload: tier {tier}",
+		vi = "Lần thay đạn sau: cấp {tier}",
+		context = "Báo ngắn góc trên trái sau khi chọn cấp đạn",
+	},
+	["hud.notice.ammo_dropped"] = {
+		en = "Backpack full: old tier {tier} rounds dropped at your feet",
+		vi = "Balo đầy: đạn cấp {tier} cũ rơi xuống chân",
+		context = "Báo ngắn: thay sang cấp đạn khác, balo hết chỗ nên đạn cũ rơi thành rương đồ rơi",
+	},
+	["hud.notice.ammo_no_other"] = {
+		en = "No other ammo tier for this gun",
+		vi = "Không có cấp đạn khác cho súng này",
+		context = "Báo ngắn khi nhấn phím đổi cấp đạn mà chỉ mang một cấp",
+	},
+	["hud.notice.ammo_returned"] = {
+		en = "Tier {tier} rounds from the magazine ({count}) went back to your backpack",
+		vi = "Đạn cấp {tier} trong băng ({count} viên) đã về balo",
+		context = "Báo ngắn sau khi thay sang cấp đạn khác: đạn cũ trong băng trả về balo",
+	},
 	["hud.reloading"] = {
 		en = "Reloading",
 		vi = "Đang thay đạn",
 		context = "Ô vũ khí góc dưới phải, thay cho tên súng khi đang thay đạn",
+	},
+	["hud.reloading_left"] = {
+		en = "Reloading · {seconds} s",
+		vi = "Đang thay đạn · {seconds} s",
+		context = "Ô vũ khí: trên thanh thay đạn, số giây còn lại",
 	},
 	["hud.starving"] = {
 		en = "Hungry and thirsty · losing health",

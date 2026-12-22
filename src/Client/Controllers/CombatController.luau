@@ -2,7 +2,7 @@
 -- Bắn, ngắm, thay đạn, đổi vũ khí, dao phía máy người chơi (bản giao phần 3; kế hoạch A4).
 --   * Chuột trái bắn (súng tự động: giữ là bắn liên tục), giữ chuột phải ngắm, R thay đạn,
 --     1 2 3 chọn súng 1, súng 2, dao (câu hỏi 3).
---   * T đổi cấp đạn cho lần thay tới (D-020, D-054; phím đề xuất của phiếu GĐ1.2, chờ bản vẽ GĐ1.6).
+--   * T đổi cấp đạn cho lần thay tới (D-020, D-054; bản vẽ GĐ1.6-4a): mỗi lần nhấn sang cấp kế, HUD mở bảng cấp.
 --   * B đổi chế độ bắn (D-022; phím đề xuất của phiếu GĐ1.3). Một phát: mỗi lần bấm một viên; loạt: mỗi lần
 --     bấm đủ số viên của loạt; liên thanh: giữ là bắn. Đổi sang ô súng thì chờ cầm súng lên rồi mới bắn.
 --   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
@@ -41,6 +41,10 @@ export type WeaponState = {
 	magAmmo: string?, -- id món đạn đang nằm trong băng
 	fireMode: string?,
 	drawLeft: number?,
+	drawEnds: number?, -- giờ máy người chơi (os.clock) khi cầm súng lên xong
+	-- Chỉ có trong lần gửi ngay sau lần thay đạn đã trả đạn cũ khỏi băng (đổi cấp đạn); `dropped` viên không vừa
+	-- balo đã vào rương đồ rơi (Contracts/Remotes, WeaponState).
+	unloaded: { ammo: string, count: number, dropped: number }?,
 }
 
 local CombatController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -56,6 +60,7 @@ local drawEnds: number? = nil -- giờ máy người chơi khi cầm súng lên 
 local random = Random.new()
 local stateListeners: { (WeaponState) -> () } = {}
 local hitListeners: { (boolean, boolean, boolean) -> () } = {}
+local ammoKeyListeners: { () -> () } = {}
 
 function CombatController.state(): WeaponState
 	return state
@@ -68,6 +73,20 @@ end
 -- Gọi khi đạn của mình trúng: (trúng đầu, hạ gục, xuyên giáp hay không có giáp; false là giáp chặn).
 function CombatController.onHit(callback: (boolean, boolean, boolean) -> ())
 	table.insert(hitListeners, callback)
+end
+
+-- Gọi khi người chơi nhấn phím đổi cấp đạn (HUD mở bảng chọn cấp).
+function CombatController.onAmmoKey(callback: () -> ())
+	table.insert(ammoKeyListeners, callback)
+end
+
+-- Chọn cấp đạn cho lần thay tới: nil = cấp kế tiếp, số = đúng cấp đó (bấm vào dòng trong bảng chọn cấp).
+function CombatController.switchAmmo(tier: number?)
+	if tier == nil then
+		Net.event("SwitchAmmo"):FireServer()
+	else
+		Net.event("SwitchAmmo"):FireServer(tier)
+	end
 end
 
 local function notify()
@@ -238,6 +257,7 @@ function CombatController:Start()
 		state = incoming :: WeaponState
 		state.reloadEnds = if type(incoming.reloadLeft) == "number" then os.clock() + incoming.reloadLeft else nil
 		drawEnds = if type(incoming.drawLeft) == "number" then os.clock() + incoming.drawLeft else nil
+		state.drawEnds = drawEnds
 		if slotChanged then
 			bloom = 0
 			setAiming(aiming)
@@ -285,8 +305,11 @@ function CombatController:Start()
 		end
 	end)
 	bind("GameSwitchAmmo", { Enum.KeyCode.T }, function(inputState)
-		if inputState == Enum.UserInputState.Begin then
-			Net.event("SwitchAmmo"):FireServer()
+		if inputState == Enum.UserInputState.Begin and gunDef() ~= nil then
+			CombatController.switchAmmo(nil)
+			for _, callback in ammoKeyListeners do
+				task.spawn(callback)
+			end
 		end
 	end)
 	bind("GameSwitchFireMode", { Enum.KeyCode.B }, function(inputState)

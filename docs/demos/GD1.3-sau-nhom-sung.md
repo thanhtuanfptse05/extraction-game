@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng "GĐ1 giáp, đạn và súng")
 - **Nhánh:** `claude/gd1-sau-nhom-sung` (phiếu này và phép tính thuần); phần nối vào game làm sau khi hợp đồng GĐ1.0 và phần nối của GĐ1.2 vào main, nhánh `claude/gd1-sau-nhom-sung-noi-day`
 - **Brief:** không có
-- **Bản thiết kế đã duyệt:** ô vũ khí có chế độ bắn và lúc đang cầm súng lên: bản vẽ GĐ1.6 (luồng "GĐ1 vẽ UI"), chưa duyệt, phần UI chờ bản vẽ. Súng trên tay: model có sẵn trong `assets/models/Model Game` (Tuán cho dùng 19/12), luồng "GĐ1 đưa model vào game" giao; tới lúc đó là khối xám.
+- **Bản thiết kế đã duyệt:** ô vũ khí có chế độ bắn và lúc đang cầm súng lên: bản vẽ GĐ1.6-4a khung 7 và 9 (`docs/design/GD1/GD1.6-4a-cap-dan-pc.png`), Tuán duyệt 19/12; dựng chung với phần HUD của phiếu GĐ1.2 (mục 11) trên nhánh `claude/gd1-hud-giap-sung`. Súng trên tay: model có sẵn trong `assets/models/Model Game` (Tuán cho dùng 19/12), luồng "GĐ1 đưa model vào game" giao; tới lúc đó là khối xám.
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD1-vat-pham-chien-dau.md` (Tuán xác nhận 19/12/2026). Không dừng chờ duyệt phiếu con.
 
 ## Mục tiêu
@@ -47,7 +47,7 @@ Có đủ sáu nhóm súng, mỗi nhóm một khẩu mẫu: loại đạn riêng
 4. **Giảm theo cự ly** (`WeaponService`): mỗi viên nhớ quãng đã bay; lúc trúng, sát thương gốc nhân `CombatMath.falloff` rồi mới đi qua giáp (GĐ1.2). Súng săn: mỗi viên chì là một viên riêng, tự giảm theo cự ly và tự gặp giáp.
 5. **Độ ồn**: tiếng súng báo cho địch kèm độ ồn của khẩu; lính và quái nghe được khi ở trong bán kính độ ồn (thay cho 80 stud cố định của `Config/Enemies.hearRange`, giữ số đó cho món không có độ ồn).
 6. **Cầm súng lên**: đổi sang ô súng từ ô khác, hay từ món đang cầm khác (dao, đèn pin của GĐ1.5), thì server ghi lúc cầm xong; trước lúc đó không bắn, không thay đạn. Máy người chơi biết lúc cầm xong qua `WeaponState` để không bắn hụt. Dao không có thời gian cầm lên.
-7. **Chế độ bắn**: Remote `SwitchFireMode`; chế độ đang chọn ghi vào `Stack.fireMode` của khẩu súng (hợp đồng GĐ1.0, đi theo súng), mặc định là chế độ đầu của khẩu. Máy người chơi: một phát mỗi lần bấm, liên thanh khi giữ, loạt bắn đủ số viên mỗi lần bấm; server vẫn chỉ cho bắn theo nhịp của khẩu. Phím trên PC theo bản vẽ GĐ1.6 (luồng này đề xuất phím B; đổi cấp đạn đề xuất phím T, GĐ1.2).
+7. **Chế độ bắn**: Remote `SwitchFireMode`; chế độ đang chọn ghi vào `Stack.fireMode` của khẩu súng (hợp đồng GĐ1.0, đi theo súng), mặc định là chế độ đầu của khẩu. Máy người chơi: một phát mỗi lần bấm, liên thanh khi giữ, loạt bắn đủ số viên mỗi lần bấm; server vẫn chỉ cho bắn theo nhịp của khẩu. Phím trên PC: B (bản vẽ GĐ1.6-4a khung 7 đã duyệt). Ô vũ khí có chip chế độ bắn (hình viên đạn và chữ), khẩu một chế độ thì không có phím B cạnh chip; vừa đổi sang súng có thanh vàng "Đang cầm súng lên" và tâm ngắm mờ (khung 9).
 8. **Súng trên tay**: server gắn khối xám đơn giản vào tay phải nhân vật khi cầm súng hay dao, theo tên điểm gắn của hợp đồng model (tay cầm, đầu nòng), cỡ theo nhóm súng; luồng model giao model thì thay bằng model, không sửa code. Vệt đạn của người khác xuất phát từ đầu nòng.
 9. **Ô vũ khí** hiện chế độ bắn và lúc đang cầm súng lên theo bản vẽ GĐ1.6.
 10. **Tên trung tính tạm** cho sáu khẩu và sáu loại đạn, có en và vi trong `Strings.luau` (nếu GĐ1.0 chưa thêm).
