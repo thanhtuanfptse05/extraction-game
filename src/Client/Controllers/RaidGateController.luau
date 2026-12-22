@@ -54,8 +54,14 @@ function RaidGateController:Start()
 	local sentAt = -math.huge
 	local openedAt: ProximityPrompt? = nil
 
+	-- Lúc bảng mở, nhắc F của xe tắt ở máy này: nhắc bật thì Roblox nhận phím F cho nhắc, bảng không nhận được
+	-- (chạy thử GĐ2 ngày 22/12, bảng gói khởi đầu). Server không đổi gì; đóng bảng thì bật lại.
 	local function onClosed()
+		local prompt = openedAt
 		openedAt = nil
+		if prompt then
+			prompt.Enabled = true
+		end
 		UIState.set(STATE, false)
 	end
 
@@ -64,6 +70,7 @@ function RaidGateController:Start()
 			return
 		end
 		openedAt = prompt
+		prompt.Enabled = false
 		UIState.set(STATE, true)
 		panel.open(function()
 			sentAt = os.clock()
