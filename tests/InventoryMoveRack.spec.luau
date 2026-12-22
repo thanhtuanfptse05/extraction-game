@@ -14,8 +14,8 @@ local function make(id: string, count: number?)
 	return Inventory.newStack(defs[id], count or 1)
 end
 
-local function ctxOf(inv, rack): any
-	return { inv = inv, defs = defs, baseCells = BASE, safeCells = SAFE, rack = rack }
+local function ctxOf(inv, rack, container): any
+	return { inv = inv, defs = defs, baseCells = BASE, safeCells = SAFE, rack = rack, container = container }
 end
 
 local function total(list: { any }): { [string]: number }
@@ -53,6 +53,22 @@ return function(t)
 		t.ok(InventoryMove.move(ctx, "cell", 1, "rack", "armor"))
 		t.eq(rack.equipment.armor, armor)
 		t.eq(inv.cells[1], nil)
+	end)
+
+	-- Lỗi tìm khi chạy thử 22/12: giá đang mở mà server vẫn đưa danh sách rỗng của nguồn làm vật chứa, món không hợp ô
+	-- nào của giá (dao) bị chuyển nhanh vào danh sách đó, ngoài giao dịch.
+	t.test("giá treo: đang mở giá thì không có chỗ vật chứa", function()
+		local inv, rack, list = Inventory.new(), Inventory.new(), {}
+		inv.cells[1] = make("wpn_knife")
+		inv.cells[2] = make("item_parts")
+		local ctx = ctxOf(inv, rack, list)
+		local place = InventoryMove.quickTarget(ctx, "cell", 1)
+		t.ok(place ~= "container", "dao không vào vật chứa")
+		InventoryMove.quickMove(ctx, "cell", 1)
+		t.ok(not InventoryMove.move(ctx, "cell", 2, "container", 1))
+		t.ok(not InventoryMove.put(ctx, "cell", 2))
+		t.eq(#list, 0)
+		t.eq(rack.equipment.melee, nil)
 	end)
 
 	t.test("giá treo: đổi súng trên người với súng trên giá", function()

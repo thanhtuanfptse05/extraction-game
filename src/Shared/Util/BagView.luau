@@ -246,6 +246,7 @@ local function copyContext(ctx: InventoryMove.Context): InventoryMove.Context
 		container = container,
 		containerCells = ctx.containerCells,
 		containerTakeOnly = ctx.containerTakeOnly,
+		rack = if ctx.rack then Inventory.clone(ctx.rack) else nil,
 	}
 end
 
@@ -284,6 +285,8 @@ local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?
 		return ctx.inv.quick[key]
 	elseif area == "equip" then
 		return ctx.inv.equipment[key]
+	elseif area == "rack" then
+		return if ctx.rack then ctx.rack.equipment[key] else nil
 	elseif ctx.container then
 		return ctx.container[key]
 	end
@@ -308,6 +311,16 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any, atBas
 	end
 	local actions: { Action } = {}
 	local wearable = #Inventory.slotsFor(def.kind) > 0
+	-- Món trên giá treo (bản vẽ GĐ2.6 bảng 2a): Lấy về balo, Mặc; không vứt, không tách.
+	if area == "rack" then
+		local canTake = BagView.canMove(ctx, area, key, "cell", nil)
+		table.insert(
+			actions,
+			{ name = "take", enabled = canTake, reasonKey = if canTake then nil else "bag.reason.full" }
+		)
+		table.insert(actions, { name = "wear", enabled = BagView.canMove(ctx, area, key, "equip", nil) })
+		return actions
+	end
 	if area == "container" then
 		local canTake = BagView.canMove(ctx, area, key, "cell", nil)
 		table.insert(
@@ -420,6 +433,14 @@ end
 -- Giá trị mới của thanh tách chồng sau khi bấm + hay - (giữ trong 1..count - 1).
 function BagView.splitStep(current: number, delta: number, count: number): number
 	return math.clamp(math.floor(current + delta), 1, math.max(1, count - 1))
+end
+
+-- Bấm (vị trí của InputObject) có nằm trong khung (AbsolutePosition, AbsoluteSize) không. Hai số cùng tính từ dưới
+-- thanh trên của Roblox, kể cả trong ScreenGui có IgnoreGuiInset: không cộng GuiInset (lỗi P1 ngày 22/12).
+export type Point = { x: number, y: number }
+
+function BagView.pressInside(press: Point, origin: Point, size: Point): boolean
+	return press.x >= origin.x and press.x <= origin.x + size.x and press.y >= origin.y and press.y <= origin.y + size.y
 end
 
 return BagView

@@ -115,7 +115,8 @@ local function accepts(ctx: Context, place: string, key: any, def: ItemDef): boo
 	elseif place == "equip" then
 		return type(key) == "string" and table.find(Inventory.slotsFor(def.kind), key) ~= nil
 	elseif place == "container" then
-		if ctx.container == nil or ctx.containerTakeOnly or not isIndex(key) then
+		-- Giá đang mở thì không có vật chứa: giá là chỗ duy nhất bên ngoài túi.
+		if ctx.container == nil or ctx.rack ~= nil or ctx.containerTakeOnly or not isIndex(key) then
 			return false
 		end
 		if ctx.containerCells then
@@ -421,7 +422,7 @@ function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (strin
 			end
 		end
 	end
-	if ctx.container ~= nil and not ctx.containerTakeOnly then
+	if ctx.container ~= nil and ctx.rack == nil and not ctx.containerTakeOnly then
 		return "container", nil, nil
 	end
 	if from == "cell" then
@@ -488,7 +489,7 @@ end
 -- Lưới ô đầy hoặc vật chỉ lấy ra thì không cất, trả về false.
 function InventoryMove.put(ctx: Context, from: string, key: any): boolean
 	local list = ctx.container
-	if list == nil or ctx.containerTakeOnly or from == "container" then
+	if list == nil or ctx.rack ~= nil or ctx.containerTakeOnly or from == "container" then
 		return false
 	end
 	if not ctx.containerCells then

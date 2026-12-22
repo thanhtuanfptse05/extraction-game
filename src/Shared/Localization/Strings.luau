@@ -636,6 +636,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Sảnh thang máy",
 		context = "Dòng ra sảnh ở bảng thang máy",
 	},
+	["elevator.my_room"] = {
+		en = "My room",
+		vi = "Phòng của tôi",
+		context = "Dòng phòng của chính người chơi ở bảng thang máy",
+	},
 	["elevator.nobody"] = {
 		en = "No one else is in this base",
 		vi = "Chưa có ai khác trong căn cứ",
@@ -1426,6 +1431,41 @@ local Strings: { [string]: Entry } = {
 		vi = "Túi đeo ngực",
 		context = "Nhóm vật phẩm",
 	},
+	["key.backspace"] = {
+		en = "Backspace",
+		vi = "Backspace",
+		context = "Key name in a key hint box",
+	},
+	["key.ctrl"] = {
+		en = "Ctrl",
+		vi = "Ctrl",
+		context = "Key name in a key hint box",
+	},
+	["key.enter"] = {
+		en = "Enter",
+		vi = "Enter",
+		context = "Key name in a key hint box",
+	},
+	["key.escape"] = {
+		en = "Esc",
+		vi = "Esc",
+		context = "Key name in a key hint box",
+	},
+	["key.shift"] = {
+		en = "Shift",
+		vi = "Shift",
+		context = "Key name in a key hint box",
+	},
+	["key.space"] = {
+		en = "Space",
+		vi = "Space",
+		context = "Key name in a key hint box",
+	},
+	["key.tab"] = {
+		en = "Tab",
+		vi = "Tab",
+		context = "Key name in a key hint box",
+	},
 	["loot.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",
@@ -1650,6 +1690,31 @@ local Strings: { [string]: Entry } = {
 		en = "Raids start from the base. Please join the game again to go to the base.",
 		vi = "Trận bắt đầu từ căn cứ. Hãy vào lại game để tới căn cứ.",
 		context = "Kick message when a player joins the raid place directly and cannot be sent to the base",
+	},
+	["rack.empty"] = {
+		en = "Empty",
+		vi = "Trống",
+		context = "Chữ phụ bên phải tiêu đề giá treo khi giá chưa có gì",
+	},
+	["rack.empty_note"] = {
+		en = "Empty rack: press the button to hang your whole worn set here, or drag items into the slots one by one.",
+		vi = "Giá trống: bấm nút để treo cả bộ đang mặc lên giá, hoặc kéo từng món vào ô.",
+		context = "Dòng nhắc dưới nút Mặc bộ này khi giá treo trống",
+	},
+	["rack.inside"] = {
+		en = "Inside the racked backpack and rig",
+		vi = "Trong balo và túi ngực trên giá",
+		context = "Tiêu đề phần đồ bên trong balo và túi ngực đang treo trên giá (chỉ xem)",
+	},
+	["rack.on_rack"] = {
+		en = "On the rack",
+		vi = "Trên giá",
+		context = "Chữ phụ bên phải tiêu đề giá treo khi giá có đồ",
+	},
+	["rack.wear"] = {
+		en = "Wear this set",
+		vi = "Mặc bộ này",
+		context = "Nút đổi cả bộ đang mặc với bộ trên giá treo",
 	},
 	["raid.back_to_base"] = {
 		en = "Back to base",

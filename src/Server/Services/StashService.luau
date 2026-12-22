@@ -12,6 +12,7 @@
 --   * "Mặc" ở giá treo (RackWear, D-089): đổi cả bộ đang mặc với bộ trên giá trong một giao dịch (Util/GearRack).
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
@@ -119,6 +120,10 @@ local function saveRack(data: Profile.Data, uid: string, rack: any)
 	data.racks = racks
 end
 
+-- Giá đang mở trên màn túi đồ của từng người: bảng túi đồ của giá là đúng bảng ContainerService đang giữ, để
+-- "Mặc bộ này" đổi thẳng trên đó rồi gửi lại, không phải đóng màn.
+local openRacks: { [Player]: { target: Instance, uid: string, rack: any } } = {}
+
 local function openRack(player: Player, target: Instance): any
 	local uid = uidOf(target)
 	local data = DataService.get(player)
@@ -130,12 +135,14 @@ local function openRack(player: Player, target: Instance): any
 	if def == nil then
 		return nil
 	end
+	local rack = rackOf(player, data, uid)
+	openRacks[player] = { target = target, uid = uid, rack = rack }
 	return {
 		list = {},
 		name = `rack:{player.UserId}:{uid}`,
 		titleKey = def.nameKey,
 		kind = "rack",
-		rack = rackOf(player, data, uid),
+		rack = rack,
 	}
 end
 
@@ -174,9 +181,17 @@ local function onRackWear(player: Player, uid: any)
 	if data == nil or body == nil or rackPart(player, uid) == nil then
 		return
 	end
-	-- Giá đang mở trên màn túi đồ giữ bản túi đồ cũ của giá: đóng trước khi đổi (hợp đồng GĐ2.0).
-	ContainerService.close(player)
-	local rack = rackOf(player, data, uid)
+	-- Đang mở đúng giá này: đổi trên bảng màn đang giữ rồi gửi lại. Không thì đóng vật đang mở (nó có thể giữ bản
+	-- cũ của giá, hợp đồng GĐ2.0) và đổi trên bản đọc từ hồ sơ.
+	local open = openRacks[player]
+	local viewing = ContainerService.viewingOf(player)
+	local rack
+	if open and open.uid == uid and viewing == open.target then
+		rack = open.rack
+	else
+		ContainerService.close(player)
+		rack = rackOf(player, data, uid)
+	end
 	local places = {
 		TransactionService.body(player, body),
 		TransactionService.inventory(`rack:{player.UserId}:{uid}`, rack),
@@ -185,11 +200,12 @@ local function onRackWear(player: Player, uid: any)
 		if GearRack.wear(body, rack, InventoryConfig.baseCells, InventoryConfig.quickSlots) then
 			return true, nil
 		end
-		return false, "rack.nothing_to_swap"
+		return false, "rack.nothing_to_swap" -- i18n-ignore: lý do giao dịch, chỉ ghi log
 	end)
 	if done then
 		saveRack(data, uid, rack)
 		InventoryService.changed(player)
+		ContainerService.resend(player)
 	end
 end
 
@@ -198,6 +214,9 @@ function StashService:Start()
 	ContainerService.registerSource(RoomConfig.tags.mailbox, { open = openMailbox })
 	ContainerService.registerSource(RoomConfig.tags.rack, { open = openRack, changed = rackChanged })
 	Net.on("RackWear", onRackWear)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		openRacks[player] = nil
+	end)
 end
 
 return StashService
