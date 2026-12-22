@@ -295,4 +295,25 @@ return function(t)
 			t.eq(Profile.takeStarterClaim(data), false, "rút không bật công tắc")
 		end
 	)
+	t.test("đếm trước số món khởi đầu cũ sẽ thu lại ở mọi chỗ (bảng nhận gói)", function()
+		local s = stores()
+		t.eq(Starter.countOld(s), 0, "chưa có món khởi đầu nào")
+		s.body.cells[1] = make("med_bandage", 2, "starter")
+		s.body.cells[2] = make("med_bandage", 1) -- đồ của người chơi, không tính
+		s.racks.r1.equipment.gun1 = make("wpn_rifle_sample", 1, "starter")
+		s.chests.c1.cells["3"] = make("item_canned_food", 1, "starter")
+		table.insert(s.mailbox, make("item_water_bottle", 1, "starter"))
+		t.eq(Starter.countOld(s), 4, "mỗi ô một món: người, giá, rương, hòm nhận đồ")
+		t.eq(claimTx(s), "ok")
+		local locked = 0
+		for _, stack in everything(s) do
+			if stack.lock == "starter" then
+				locked += 1
+			end
+		end
+		t.ok(locked > 0, "gói mới có món mang mác khóa")
+		t.eq(Starter.countOld(s), locked, "sau khi nhận chỉ còn đồ của gói mới")
+		t.eq(s.chests.c1.cells["3"], nil, "món cũ trong rương đã thu")
+		t.eq(#s.mailbox, 0, "món cũ trong hòm nhận đồ đã thu")
+	end)
 end

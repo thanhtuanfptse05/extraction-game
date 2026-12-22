@@ -129,10 +129,33 @@ return function(t)
 		local chest = defs.chest_basic
 		t.eq(
 			count,
-			(size.width * size.depth) // (chest.size.x * chest.size.y),
-			"lấp kín lưới bằng rương 2 ô"
+			(size.width * size.depth - #Config.doorCells) // (chest.size.x * chest.size.y),
+			"lấp kín lưới bằng rương 2 ô, trừ ô trước cửa"
 		)
+		for _, cell in Config.doorCells do
+			t.eq(RoomGrid.occupancy(room, defs)[`{cell.x},{cell.y}`], nil, "ô trước cửa vẫn trống")
+		end
 		t.eq(#RoomGrid.validate(room, defs), 0, "không chồng lấn")
+	end)
+
+	t.test("không đặt hay dời món lên ô trước cửa thang máy (không chặn lối ra cửa)", function()
+		local room = emptyRoom()
+		local size = RoomGrid.size(1)
+		local door = Config.doorCells[1]
+		t.ok(RoomGrid.isDoor(door.x, door.y), "ô cửa theo Config")
+		t.eq(RoomGrid.isDoor(1, 1), false, "ô góc không phải ô cửa")
+		local ok, reason =
+			RoomGrid.place(room, defs, size, { uid = "rack", kind = "rack_basic", x = door.x, y = door.y, turn = 0 })
+		t.eq(ok, false)
+		t.eq(reason, "door")
+		t.ok(RoomGrid.place(room, defs, size, { uid = "bed", kind = "bed_basic", x = 6, y = 2, turn = 0 }))
+		ok, reason = RoomGrid.move(room, defs, size, "bed", door.x, door.y, 0)
+		t.eq(reason, "door", "dời giường lên ô cửa thì không được")
+		local bed = RoomGrid.find(room, "bed") :: Profile.RoomObject
+		t.eq(bed.x, 6, "giường nằm yên")
+		local broken: Profile.Room =
+			{ level = 1, objects = { { uid = "x", kind = "rack_basic", x = door.x, y = door.y, turn = 0 } } }
+		t.eq(#RoomGrid.validate(broken, defs), 1, "kiểm phòng bắt món chặn cửa")
 	end)
 
 	t.test("kiểm phòng bắt chồng lấn, ra ngoài lưới, uid trùng trong dữ liệu hỏng", function()

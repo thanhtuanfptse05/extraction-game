@@ -3,7 +3,7 @@
 - **Mã task:** GĐ2.4
 - **Người làm:** Claude (luồng "GĐ2 phòng riêng và rương kho")
 - **Nhánh:** đợt 1 `claude/gd2-phong-kho-logic`; đợt 2 `claude/gd2-goi-khoi-dau`
-- **Bản thiết kế đã duyệt:** chưa có. Màn nhận gói ở NPC khởi đầu chờ bản vẽ GĐ2.6 Tuán duyệt; NPC là khối xám có tên (luồng căn cứ dựng).
+- **Bản thiết kế đã duyệt:** bản vẽ GĐ2.6 bảng 4a, 4b (Tuán duyệt 22/12, `docs/design/GD2/`): bảng nhận gói ở NPC khởi đầu, báo trước số món khởi đầu cũ sẽ thu lại, trạng thái "Đã nhận". NPC là khối xám có tên (luồng căn cứ dựng).
 - **Trạng thái:** Đã duyệt (Tuán xác nhận cả GĐ2 ngày 22/12; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`)
 
 ## Mục tiêu
@@ -18,13 +18,13 @@ Người mới và người vừa chết nhận gói khởi đầu ở NPC nhi�
 ## Sẽ làm
 
 ### Đợt 1: logic thuần có test (nhánh `claude/gd2-phong-kho-logic`)
-- `Util/Starter`: thu lại mọi món mác khóa `starter` ở người (cả ô an toàn, ngăn dùng nhanh), mọi rương kho (dạng hồ sơ), mọi giá treo, hòm nhận đồ; thêm gói vào người, mọi món sinh ra đã mang mác khóa ngay từ đầu (không gộp với đồ thường); trả về số đã thu và số đã thêm để khai báo `tx:destroy`, `tx:create` trong giao dịch.
+- `Util/Starter`: thu lại mọi món mác khóa `starter` ở người (cả ô an toàn, ngăn dùng nhanh), mọi rương kho (dạng hồ sơ), mọi giá treo, hòm nhận đồ; thêm gói vào người, mọi món sinh ra đã mang mác khóa ngay từ đầu (không gộp với đồ thường); trả về số đã thu và số đã thêm để khai báo `tx:destroy`, `tx:create` trong giao dịch. `Starter.countOld` đếm trước số món cũ cho bảng nhận gói.
 - Công tắc quyền nhận đã có ở `Util/Profile` (`starter.claim`, `takeStarterClaim`, `raidEnded`); test lại đủ các trường hợp.
 
 ### Đợt 2: nhận gói ở NPC
 - `StarterService` (mới, chỉ chạy ở căn cứ): nhận `StarterClaim`, kiểm đang đứng gần NPC khởi đầu và quyền nhận đang bật; đóng rương đang mở (`ContainerService.close`) rồi chạy một giao dịch gồm người, mọi rương, mọi giá, hòm nhận đồ; xong thì tắt công tắc, ghi rương và giá vào hồ sơ, báo bằng `Notice`. Không xong thì công tắc giữ nguyên.
 - Bỏ cách tạm của GĐ0.4 trong `InventoryService.prepareRaid` (luồng căn cứ giữ file đó; hai luồng thống nhất lúc bỏ).
-- Màn nhận gói: dựng sau khi bản vẽ GĐ2.6 được duyệt. Trước đó thử bằng lời nhắc bấm phím của NPC khối xám.
+- Màn nhận gói theo bảng 4b; số món sẽ thu lại lấy từ `Starter.countOld`.
 
 ## Cách làm Claude theo (thiết kế không nói; Tuán đổi được)
 - **Gói tạm:** bộ mẫu hiện có `Data/Kit.luau` (súng mẫu, balo mẫu, dao, túi đeo ngực nhẹ, 90 viên đạn, 2 băng, 2 nước tăng lực, 2 đồ hộp, 2 chai nước, 1 đồng hồ cũ, 1 linh kiện), thêm mác khóa lúc phát. Đồ thật của gói làm ở vòng thiết kế map.

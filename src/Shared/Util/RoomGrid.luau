@@ -5,7 +5,8 @@
 -- Luật:
 --   * Đồ neo ở ô góc nhỏ nhất (x, y), chiếm size.x x size.y ô (Data/RoomObjects); xoay 90 độ mỗi nấc (turn 0..3),
 --     nấc lẻ thì đổi hai cạnh.
---   * Mọi ô của một món phải nằm trong lưới, không món nào chồng lên món khác.
+--   * Mọi ô của một món phải nằm trong lưới, không món nào chồng lên món khác, không món nào nằm trên ô trước cửa
+--     thang máy (Config/Room.doorCells, bản vẽ GĐ2.6 bản 3a: không chặn lối ra cửa).
 --   * Không hợp lệ thì không đổi gì và trả về (false, lý do). Lý do là mã nội bộ; Service đổi sang khóa chuỗi.
 -- Hồ sơ lưu phòng ở `data.room` (Util/Profile, kiểu Room và RoomObject); hàm ở đây sửa thẳng bảng đó.
 
@@ -19,7 +20,7 @@ type ObjectDef = Types.RoomObjectDef
 type Defs = { [string]: ObjectDef } -- Data/RoomObjects.byId
 
 export type Size = { width: number, depth: number }
--- Lý do không hợp lệ (mã nội bộ): "unknown_kind", "bad_turn", "outside", "overlap", "missing", "duplicate".
+-- Lý do không hợp lệ (mã nội bộ): "unknown_kind", "bad_turn", "outside", "overlap", "door", "missing", "duplicate".
 export type Reason = string
 
 local RoomGrid = {}
@@ -51,6 +52,16 @@ end
 
 local function cellKey(x: number, y: number): string
 	return `{x},{y}`
+end
+
+local DOOR: { [string]: boolean } = {}
+for _, cell in Config.doorCells do
+	DOOR[cellKey(cell.x, cell.y)] = true
+end
+
+-- Ô (x, y) có phải ô trước cửa thang máy (không đặt món lên được) không.
+function RoomGrid.isDoor(x: number, y: number): boolean
+	return DOOR[cellKey(x, y)] == true
 end
 
 -- Các ô một món chiếm, dạng "x,y".
@@ -107,7 +118,11 @@ function RoomGrid.fits(
 	local taken = RoomGrid.occupancy(room, defs, ignore)
 	for dy = 0, d - 1 do
 		for dx = 0, w - 1 do
-			if taken[cellKey(x + dx, y + dy)] then
+			local key = cellKey(x + dx, y + dy)
+			if DOOR[key] then
+				return false, "door"
+			end
+			if taken[key] then
 				return false, "overlap"
 			end
 		end
@@ -220,6 +235,9 @@ function RoomGrid.validate(room: Room, defs: Defs): { string }
 				table.insert(problems, `{where}: ra ngoài lưới`)
 			end
 			for _, key in RoomGrid.cellsOf(object, def) do
+				if DOOR[key] then
+					table.insert(problems, `{where}: chặn lối ra cửa ở ô {key}`)
+				end
 				local other = taken[key]
 				if other and other ~= object.uid then
 					table.insert(problems, `{where}: chồng lên {other} ở ô {key}`)

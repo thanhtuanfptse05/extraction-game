@@ -112,4 +112,26 @@ return function(t)
 			t.eq(RoomSession.roomOf(state, FRIEND), OWNER)
 		end
 	)
+	t.test(
+		"bảng mời: bạn bè tự thấy phòng, người đã mời có Thôi mời, người khác có Mời",
+		function()
+			local state = base()
+			RoomSession.invite(state, OWNER, OTHER)
+			local parts: { string } = {}
+			for _, person in RoomSession.people(state, OWNER, isFriend) do
+				table.insert(parts, `{person.userId}:{person.status}`)
+			end
+			t.eq(table.concat(parts, ","), `{FRIEND}:friend,{OTHER}:invited,{STRANGER}:none`)
+			RoomSession.leave(state, OTHER)
+			parts = {}
+			for _, person in RoomSession.people(state, OWNER, isFriend) do
+				table.insert(parts, `{person.userId}:{person.status}`)
+			end
+			t.eq(
+				table.concat(parts, ","),
+				`{FRIEND}:friend,{STRANGER}:none`,
+				"người rời căn cứ không còn trong bảng"
+			)
+		end
+	)
 end

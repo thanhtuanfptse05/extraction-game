@@ -77,6 +77,30 @@ local function sweepInventory(inv: Inv, removed: Counts)
 	sweep(inv.quick, removed)
 end
 
+-- Số món khởi đầu cũ đang có ở mọi chỗ (mỗi ô một món), để bảng nhận gói báo trước sẽ thu lại bao nhiêu món
+-- (bản vẽ GĐ2.6 bản 4b, ô 1).
+function Starter.countOld(stores: Stores): number
+	local total = 0
+	local function visit(stack: Stack)
+		if Starter.isStarter(stack) then
+			total += 1
+		end
+	end
+	Inventory.each(stores.body, visit)
+	for _, rack in stores.racks do
+		Inventory.each(rack, visit)
+	end
+	for _, chest in stores.chests do
+		for _, stack in chest.cells do
+			visit(stack)
+		end
+	end
+	for _, stack in stores.mailbox do
+		visit(stack)
+	end
+	return total
+end
+
 -- Thu lại mọi món khởi đầu ở mọi chỗ. Trả về số đã thu của từng loại đồ (để khai báo tx:destroy).
 -- Chỉ bỏ món đi; đồ của người chơi nằm trong balo hay túi đeo ngực vừa bị thu do `Starter.claim` dồn lại.
 function Starter.recall(stores: Stores): Counts

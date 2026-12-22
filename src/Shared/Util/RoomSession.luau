@@ -123,6 +123,33 @@ function RoomSession.list(state: State, viewer: number, isFriend: IsFriend): { E
 	return result
 end
 
+export type Person = { userId: number, status: "friend" | "invited" | "none" }
+
+-- Phần "Người trong căn cứ, mời vào phòng của tôi" của bảng thang máy (bản vẽ GĐ2.6 bản 3b): mọi người khác đang ở
+-- căn cứ. "friend": bạn bè, tự thấy phòng, không cần mời; "invited": đã mời (nút Thôi mời); "none": nút Mời.
+-- Bạn bè trước, rồi người đã mời, rồi người khác; cùng loại thì theo userId.
+function RoomSession.people(state: State, viewer: number, isFriend: IsFriend): { Person }
+	local order = { friend = 1, invited = 2, none = 3 }
+	local invited = state.invites[viewer] or {}
+	local result: { Person } = {}
+	for userId in state.slotOf do
+		if userId ~= viewer then
+			local status: "friend" | "invited" | "none" = if isFriend(viewer, userId)
+				then "friend"
+				elseif invited[userId] then "invited"
+				else "none"
+			table.insert(result, { userId = userId, status = status })
+		end
+	end
+	table.sort(result, function(a: Person, b: Person): boolean
+		if a.status ~= b.status then
+			return order[a.status] < order[b.status]
+		end
+		return a.userId < b.userId
+	end)
+	return result
+end
+
 -- Chủ phòng mời một người đang ở cùng căn cứ. Không mời chính mình. Trả về true nếu có mời mới.
 function RoomSession.invite(state: State, owner: number, guest: number): boolean
 	if owner == guest or not RoomSession.online(state, owner) or not RoomSession.online(state, guest) then

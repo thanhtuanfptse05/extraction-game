@@ -3,11 +3,11 @@
 -- mặc với bộ trên giá). Logic thuần, test bằng tests/GearRack.spec.luau.
 --
 -- Giá là một túi đồ (Types.Inventory) chỉ chứa phần "bộ đồ":
---   * Ô trang bị của bộ: hai súng, giáp thân, đội đầu, balo, túi đeo ngực. Không có ô cận chiến, không có ô an toàn
---     (phiếu giai đoạn GĐ2, cách làm Claude theo).
+--   * Sáu ô của giá: đội đầu, giáp thân, túi đeo ngực, balo, súng 1, súng 2. Dao và ô an toàn không lên giá (bản vẽ
+--     GĐ2.6 bản 2, Tuán duyệt 22/12).
 --   * Đồ trong balo đi theo balo (Tuán chọn 22/12, câu 3 A): các ô balo có số lớn hơn baseCells là ô của balo.
---   * Đồ trong túi đeo ngực đi theo túi: các ngăn dùng nhanh có số lớn hơn Config/Inventory.quickSlots là ngăn của
---     túi. Đây là cách Claude hiểu theo luật balo, thiết kế chưa nói riêng (ghi trong phiếu GĐ2.2).
+--   * Túi đeo ngực và đồ trong các ngăn nó thêm đi theo túi lên giá như balo (Tuán duyệt cùng bản vẽ GĐ2.6 bản 2,
+--     22/12): các ngăn dùng nhanh có số lớn hơn Config/Inventory.quickSlots là ngăn của túi.
 -- "Mặc" đổi chỗ toàn bộ phần đó giữa người và giá; ô balo gốc, ngăn dùng nhanh cố định, dao, ô an toàn ở lại người.
 -- Đổi chỗ nguyên bản ghi (giữ uid): không món nào sinh ra hay mất đi.
 
@@ -82,6 +82,38 @@ function GearRack.wear(body: Inv, rack: Inv, baseCells: number, quickSlots: numb
 	swapAbove(body.cells, rack.cells, baseCells)
 	swapAbove(body.quick, rack.quick, fixedQuick)
 	return moved
+end
+
+-- Món `def` treo được vào ô `slot` của giá không (ô thuộc bộ đồ và hợp nhóm đồ, như ô trang bị trên người).
+function GearRack.accepts(def: Types.ItemDef, slot: string): boolean
+	return table.find(GearRack.SLOTS, slot) ~= nil and table.find(Inventory.slotsFor(def.kind), slot) ~= nil
+end
+
+-- Treo một món vào ô trống `slot` của giá (kéo từng món, bản vẽ GĐ2.6 bản 2). Trả về true nếu treo được.
+function GearRack.hang(rack: Inv, defs: Defs, slot: string, stack: Stack): boolean
+	local def = defs[stack.id]
+	if def == nil or rack.equipment[slot] ~= nil or not GearRack.accepts(def, slot) then
+		return false
+	end
+	rack.equipment[slot] = stack
+	return true
+end
+
+-- Lấy riêng một món khỏi ô `slot` của giá. Như trên người: balo còn đồ hay túi đeo ngực còn đồ trong ngăn thì
+-- không lấy riêng được (đồ bên trong không có chỗ nào khác trên giá); muốn lấy cả bộ thì bấm "Mặc".
+function GearRack.takeOff(rack: Inv, slot: string): Stack?
+	local stack = rack.equipment[slot]
+	if stack == nil then
+		return nil
+	end
+	if slot == "backpack" and next(rack.cells) ~= nil then
+		return nil
+	end
+	if slot == "rig" and next(rack.quick) ~= nil then
+		return nil
+	end
+	rack.equipment[slot] = nil
+	return stack
 end
 
 -- Kiểm giá: luật chung của túi đồ (Inventory.validate) cộng luật riêng của giá.
