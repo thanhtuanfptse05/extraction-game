@@ -37,6 +37,8 @@ end
 -- Place có Lighting riêng (default.project.json: nắng, trời chiếu sáng khắp nơi, sương xanh nhạt). Lighting và
 -- Atmosphere nhân bản xuống máy người chơi có thể tới sau khi controller chạy và đè lại số đặt một lần
 -- (lỗi lần chơi thử 22/12: thấy hết cả map). Vì vậy giữ các số này mỗi khung, và theo dõi mọi Atmosphere.
+-- Kiểu ánh sáng phải là Realistic: kiểu Soft (mặc định của place mới) làm cảnh sáng đều dù đã tắt nắng và
+-- ánh sáng trời, nên ngoài vùng nhìn không tối. Thuộc tính cũ Technology = Future không còn đặt được từ Rojo.
 local atmospheres: { [Atmosphere]: boolean } = {}
 
 local function trackAtmosphere(child: Instance)
@@ -54,6 +56,7 @@ end
 local BLACK = Color3.new(0, 0, 0)
 
 local function keepWorldDark()
+	Lighting.LightingStyle = Enum.LightingStyle.Realistic
 	Lighting.Brightness = 0
 	Lighting.EnvironmentDiffuseScale = 0
 	Lighting.EnvironmentSpecularScale = 0
