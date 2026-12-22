@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng "GĐ2 phòng riêng và rương kho")
 - **Nhánh:** đợt 1 `claude/gd2-phong-kho-logic`; đợt 2, đợt 3 mỗi phần một nhánh `claude/gd2-<việc>`
 - **Bản thiết kế đã duyệt:** bản vẽ GĐ2.6 (Tuán duyệt cả tám bảng ngày 22/12, phiếu `docs/demos/GD2.6-ban-ve-ui.md`, ảnh `docs/design/GD2/`): bảng 1a, 1b (rương kho ở cột 3 túi đồ, hòm nhận đồ, thùng rác), 2a, 2b (giá treo), 3a, 3b (sắp xếp phòng, thang máy, mời vào phòng, giường). Phòng dùng khối xám.
-- **Trạng thái:** Đã duyệt (Tuán xác nhận cả GĐ2 ngày 22/12; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`, cách duyệt không dừng ở từng phiếu con)
+- **Trạng thái:** Xong 22/12 (Đã duyệt cùng cả GĐ2 ngày 22/12; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`). Code ở PR 92, 95 (đã merge) và PR 106 (phòng theo mốc, module hóa). Chạy thử ba lần trong Studio: `docs/demos/bang-chung/GD2.2/chay-thu-2026-12-22.md`. Còn mở: xem mục "Còn lại khi đóng phiếu".
 
 ## Mục tiêu
 Mỗi người chơi có một phòng riêng trong server căn cứ, lên bằng thang máy, sắp xếp đồ trên lưới ô, cất và lấy đồ ở rương kho, nằm giường hồi máu, treo và mặc lại một bộ đồ, lấy đồ game gửi về hòm nhận đồ; bạn bè và người được mời vào xem được.
@@ -85,10 +85,15 @@ Output `lune run tests/run`, `luau-lsp analyze`, `stylua --check`, `selene`, hai
 - Lưới 6 x 5 có đủ chỗ cho người chơi sắp xếp ở đầu game không, hay chật ngay.
 
 ## Tiêu chí đạt
-- [ ] Test Lune xanh: lưới không chồng lấn, không ra ngoài; rương kho cất, lấy, đầy không mất, không nhân đôi đồ; "Mặc" ở giá treo không mất món nào và đổi lại thì về đúng chỗ; quyền vào phòng, mời, thu lời mời, chủ phòng rời căn cứ
-- [ ] Lên phòng bằng thang máy; cất và lấy đồ ở rương kho; rương đầy thì không cất thêm được; đồ còn sau khi vào lại game
-- [ ] Sắp xếp, xoay đồ trên lưới; món không đặt chồng lên nhau hay ra ngoài phòng được
-- [ ] Nằm giường hồi máu; "Mặc" đổi cả bộ; hòm nhận đồ chỉ lấy ra
-- [ ] Bạn bè vào chỉ nhìn, người lạ phải được mời, không ai ngoài chủ phòng mở được rương
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
-- [ ] Output Studio không có dòng đỏ, CI xanh
+- [x] Test Lune xanh: lưới không chồng lấn, không ra ngoài; rương kho cất, lấy, đầy không mất, không nhân đôi đồ; "Mặc" ở giá treo không mất món nào và đổi lại thì về đúng chỗ; quyền vào phòng, mời, thu lời mời, chủ phòng rời căn cứ (CI của PR 92, 95)
+- [x] Lên phòng bằng thang máy; cất và lấy đồ ở rương kho (bằng chứng bước b, d; lần 2 bước b). Rương đầy không cất thêm và đồ còn sau khi vào lại game: chỉ có test Lune, chưa thử trong Studio (Play trong Studio dùng kho giả)
+- [x] Sắp xếp, xoay đồ trên lưới; món không đặt chồng lên nhau hay ra ngoài phòng được (bước g, lần 2 bước g)
+- [x] Nằm giường hồi máu; "Mặc" đổi cả bộ; hòm nhận đồ chỉ lấy ra (lần 2 bước e, f, h)
+- [x] Người lạ phải được mời, khách không mở được rương, thu lời mời và chủ thoát thì khách về sảnh (lần 3). Bạn bè Roblox thấy phòng nhau: chưa thử được trong Studio (người thử không phải bạn bè)
+- [x] Đổi ngôn ngữ sang English: bảng thang máy, màn sắp xếp, giá treo, nhắc bấm đều tiếng Anh, không tràn (lần 2 bước j). Chưa thử ngôn ngữ thứ ba
+- [x] Output Studio không có dòng đỏ từ code game (lần 3), CI xanh. Cảnh báo vàng `rbxassetid://203785492` đến từ file place, không từ repo
+
+## Còn lại khi đóng phiếu
+- Chưa thử trong Studio: rương đầy, đồ còn sau khi vào lại game với kho thật (thử ở game Dev), bạn bè Roblox thấy phòng nhau, ngôn ngữ thứ ba.
+- Cần xem (lần 2): sau "Mặc bộ này", cột giữa vẫn ghi "Balo 3/6 ô" với 3 món khi trên người không còn balo; dòng gợi ý dưới nút "Mặc bộ này" khi giá trống bị cắt cuối.
+- P3: tiêu đề bảng thang máy bị nút Roblox che một phần trên máy tính (lần 3). Trên điện thoại, bảng thang máy giờ thấp lại vừa màn (PR 110, kiểm 22/12 lần 3).
