@@ -1,5 +1,5 @@
 --!strict
--- Báo ngắn góc trên trái (bản vẽ GĐ1.6: 3a mục 7, 4a khung 3, 5, 6, 8): khung trắng vàng bo 18, viền 3, vạch nhấn
+-- Báo ngắn giữa mép trên (bản vẽ GĐ1.6-9a ô 2; hình như 3a mục 7, 4a khung 3, 5, 6, 8): khung trắng vàng bo 18, viền 3, vạch nhấn
 -- đỏ bên trái, chữ 14. Dùng chung cho mọi luồng: Toast.show("khóa.chuỗi", { tham số }).
 --   * Hiện Config/Hud.toast.show giây rồi mờ dần; tối đa Config/Hud.toast.max báo, báo cũ nhất đi trước.
 --   * Cùng một chữ đang hiện thì chỉ hiện lại từ đầu, không chồng thêm báo.
@@ -26,7 +26,7 @@ local Toast = {}
 
 local holder: Frame? = nil
 local entries: { Entry } = {}
-local top = 16 -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
+local top = Hud.toast.top -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
 local counter = 0
 
 local function ensureHolder(): Frame
@@ -41,17 +41,20 @@ local function ensureHolder(): Frame
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 30
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới thanh của Roblox; đặt sau IgnoreGuiInset
 	Scale.attach(gui)
 	local frame = Instance.new("Frame")
 	frame.Name = "Stack"
 	frame.BackgroundTransparency = 1
-	frame.Position = UDim2.fromOffset(16, top)
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.new(0.5, 0, 0, top)
 	frame.Size = UDim2.fromOffset(0, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.XY
 	frame.Parent = gui
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Padding = UDim.new(0, 8)
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Parent = frame
 	gui.Parent = player:WaitForChild("PlayerGui")
 	holder = frame
@@ -141,7 +144,7 @@ function Toast.setTop(y: number)
 	top = y
 	local existing = holder
 	if existing then
-		existing.Position = UDim2.fromOffset(16, top)
+		existing.Position = UDim2.new(0.5, 0, 0, top)
 	end
 end
 

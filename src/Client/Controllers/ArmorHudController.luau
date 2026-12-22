@@ -16,6 +16,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InventoryController = require(script.Parent.InventoryController)
 local ArmorPills = require(script.Parent.Parent.UI.ArmorPills)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
 local Scale = require(script.Parent.Parent.UI.Kit.Scale)
 
 local ArmorHudController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
@@ -41,7 +42,8 @@ end
 
 function ArmorHudController:Start()
 	local playerGui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
-	local pills = ArmorPills.create(nil)
+	-- Máy chỉ có cảm ứng: hai ô giáp nhỏ trong dải giữa đáy (GĐ2.8, bản vẽ GĐ1.6-9b ô 9).
+	local pills = if InputMode.touchOnly() then ArmorPills.createMini(nil) else ArmorPills.create(nil)
 
 	local function render()
 		local inv = InventoryController.get()
@@ -54,10 +56,12 @@ function ArmorHudController:Start()
 	InventoryController.onChanged(render)
 	render()
 
-	-- Chỗ gắn: StatusHud.Status.ArmorSlot. Chờ một lúc vì StatusHud do controller khác tạo.
+	-- Chỗ gắn: khung ArmorSlot của HUD trạng thái, chỉ tới qua StatusHud.ArmorSlotRef (khung có thể nằm trong cột
+	-- giữa đáy trên điện thoại). Chờ một lúc vì StatusHud do controller khác tạo.
 	local statusGui = playerGui:WaitForChild("StatusHud", SLOT_WAIT)
-	local panel = if statusGui then statusGui:WaitForChild("Status", SLOT_WAIT) else nil
-	local slot = if panel then panel:WaitForChild("ArmorSlot", 2) else nil
+	local ref = if statusGui then statusGui:WaitForChild("ArmorSlotRef", SLOT_WAIT) else nil
+	local slot = if ref and ref:IsA("ObjectValue") then ref.Value else nil
+	local panel = if slot then slot.Parent else nil
 	if slot and slot:IsA("GuiObject") then
 		pills.instance.Parent = slot
 		return

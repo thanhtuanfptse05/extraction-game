@@ -7,8 +7,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
 local TestMap = require(ReplicatedStorage.Shared.Config.TestMap)
+local InputMode = require(script.Parent.InputMode)
+local Scale = require(script.Parent.Kit.Scale)
 local Theme = require(script.Parent.Theme)
 
 export type Minimap = {
@@ -28,22 +31,31 @@ function Minimap.create(parent: Instance): Minimap
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- không có chữ
 	gui.DisplayOrder = 10
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
-	local function rescale()
-		local camera = workspace.CurrentCamera
-		local height = if camera then camera.ViewportSize.Y else 900
-		scale.Scale = math.clamp(height / 900, 0.8, 1.5)
-	end
-	rescale()
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	-- Máy chỉ có cảm ứng (GĐ2.8, bản vẽ GĐ1.6-9b ô 12): nhỏ hơn, trong vùng an toàn, nút đèn của GĐ2.9 nằm bên trái.
+	local touch = InputMode.touchOnly()
+	if touch then
+		gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- đặt sau IgnoreGuiInset
+		Scale.attach(gui)
+	else
+		local scale = Instance.new("UIScale")
+		scale.Parent = gui
+		local function rescale()
+			local camera = workspace.CurrentCamera
+			local height = if camera then camera.ViewportSize.Y else 900
+			scale.Scale = math.clamp(height / 900, 0.8, 1.5)
+		end
+		rescale()
+		if workspace.CurrentCamera then
+			workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+		end
 	end
 
-	local size = RaidConfig.minimapSize
+	local size = if touch then Hud.phoneMinimap.size else RaidConfig.minimapSize
 	local panel = Theme.panelFrame("Panel")
 	panel.AnchorPoint = Vector2.new(1, 0)
-	panel.Position = UDim2.new(1, -16, 0, 16)
+	panel.Position = if touch
+		then UDim2.new(1, -Hud.phoneMinimap.right, 0, Hud.phoneMinimap.top)
+		else UDim2.new(1, -16, 0, 16)
 	panel.Size = UDim2.fromOffset(size, size)
 	panel.ClipsDescendants = true
 	panel.Parent = gui

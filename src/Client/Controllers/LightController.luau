@@ -15,6 +15,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 
 local InventoryController = require(script.Parent.InventoryController)
 local LightHud = require(script.Parent.Parent.UI.LightHud)
@@ -61,7 +62,8 @@ function LightController:Start()
 			else nil
 		InputActions.setAvailable("light", source ~= nil)
 		lightOn = character ~= nil and character:GetAttribute(Attributes.LightOn) == true
-		if source == nil then
+		-- Căn cứ không hiện chỉ báo đèn (bản vẽ GĐ1.6-9d).
+		if source == nil or Place.role() == "base" then
 			hud.set(nil)
 			return
 		end

@@ -1,7 +1,8 @@
 --!strict
 -- Gắn tâm ngắm, dấu trúng, ô vũ khí và bảng chọn cấp đạn (UI/CombatHud) vào màn hình, cập nhật từ CombatController
 -- (bản vẽ GĐ1.6-3a, 3b, 4a, 8a).
---   * Thanh ba ô vũ khí (bản vẽ 8): vẽ lại khi món cầm hoặc túi đồ đổi; chạm một ô là cầm món ở ô đó.
+--   * Thanh ba ô vũ khí (bản vẽ 8, 9): vẽ lại khi món cầm hoặc túi đồ đổi; chạm một ô là hành động weapon, chạm nút
+--     chế độ bắn (điện thoại) là fire_mode.
 --   * Nhấn T: mở bảng các cấp đạn cùng loại đang có; mỗi lần nhấn sang cấp kế (server đổi); bảng tự ẩn sau
 --     Config/Hud.ammoPanel.hideAfter giây không nhấn. Đóng bảng mà cấp sẽ nạp đã khác lúc mở thì báo ngắn.
 --     Chỉ có một cấp thì chỉ báo ngắn, không mở bảng.
@@ -18,6 +19,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local HudView = require(ReplicatedStorage.Shared.Util.HudView)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
@@ -167,8 +169,12 @@ function CombatHudController:Start()
 		refreshPanel()
 	end)
 
+	-- Chạm ô hay nút chế độ trên thanh vũ khí đi qua bảng hành động như phím 1, 2, 3 và B (GĐ2.8).
 	hud.onSlotPick(function(index: number)
-		CombatController.equip(HudView.WEAPON_SLOTS[index])
+		InputActions.trigger("weapon", "begin", HudView.WEAPON_SLOTS[index])
+	end)
+	hud.onModePick(function()
+		InputActions.trigger("fire_mode", "begin")
 	end)
 
 	local function showState(state: CombatController.WeaponState)

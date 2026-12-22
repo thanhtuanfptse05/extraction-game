@@ -48,6 +48,10 @@ Phím, chuột và nút cảm ứng cùng đi qua một bảng hành động. HU
   - Không có hàng ngăn dùng nhanh và không có cụm trạng thái góc trên trái: nút dùng nhanh, balo và đèn là việc của GĐ2.9.
   - Đói, khát chỉ hiện ô nhỏ cạnh nút balo khi thấp; phần này làm chung với GĐ2.9.
 - **Căn cứ (9d):** ẩn thanh vũ khí, chỉ báo đèn và thanh thể lực; trong khu tập bắn thì thanh vũ khí hiện lại, số mang theo ghi ∞.
+- **Chỗ bản vẽ không nói, luồng dựng chọn (Tuán xem lại khi chơi thử):**
+  - Nhãn khu ở căn cứ dời từ góc trên trái ra giữa mép trên, vì góc trên trái giờ là cụm trạng thái; báo ngắn nằm ngay dưới nhãn.
+  - Báo trạng thái mới (chảy máu...) đi chung báo ngắn giữa mép trên, như bản 9a ô 2.
+  - PC: chữ phím Tab trên ô balo nằm ở góc trên trái (kiểu chữ góc của ô đồ), bản vẽ để góc trên phải.
 
 ## Không làm trong task này
 
@@ -60,7 +64,11 @@ Phím, chuột và nút cảm ứng cùng đi qua một bảng hành động. HU
 - Phần 1:
   - Mới: `src/Shared/Config/Keys.luau`, `src/Client/Controllers/KeyboardController.luau`, `src/Client/UI/InputMode.luau`, `tests/Keys.spec.luau`.
   - Sửa: `src/Client/Controllers/{Movement,Combat,CombatHud,Interact,Loot,QuickBar,Light}Controller.luau`.
-- Phần 2: `src/Client/UI/{StatusHud,CombatHud,WeaponBar,LightHud,Toast}.luau`, `src/Client/Controllers/{StatusHud,CombatHud,QuickBar,Light,ArmorHud}Controller.luau`, `Config` (vùng chừa), `Localization/Strings.luau` nếu cần khóa mới.
+- Phần 2:
+  - Mới: `src/Client/UI/Dock.luau` (cột giữa đáy), `src/Client/UI/WeaponGlyphs.luau` (ô cấp đạn, hình chế độ bắn dùng chung).
+  - Sửa UI: `src/Client/UI/{StatusHud,CombatHud,WeaponBar,ArmorPills,LightHud,Minimap,Toast,BaseHud}.luau`.
+  - Sửa controller: `src/Client/Controllers/{CombatHud,QuickBar,Light,ArmorHud,HudHide}Controller.luau`.
+  - `Config/Hud` (dock, status, phoneMinimap: TẠM) và khóa chuỗi `hud.ammo_tier_chip`.
 
 ## Cách xem (Tuán tự làm)
 
