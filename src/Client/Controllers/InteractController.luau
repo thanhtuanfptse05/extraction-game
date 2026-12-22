@@ -43,7 +43,9 @@ local focused: Instance? = nil
 local facingList: { Instance } = {}
 local inRange: { Nearby } = {}
 local selectedIndex = 0
-local ids: { [Instance]: string } = setmetatable({}, { __mode = "k" }) :: any
+-- Bảng giữ chặt, bỏ khi vật bị xóa: Roblox có thể thu gom vỏ Lua của Instance làm khóa yếu dù vật còn trong game,
+-- làm mất id (luồng phòng riêng tìm ra khi chạy thử ngày 22/12).
+local ids: { [Instance]: string } = {}
 local nextId = 0
 
 local function idOf(target: Instance): string
@@ -52,6 +54,9 @@ local function idOf(target: Instance): string
 		nextId += 1
 		id = tostring(nextId)
 		ids[target] = id
+		target.Destroying:Once(function()
+			ids[target] = nil
+		end)
 	end
 	return id
 end

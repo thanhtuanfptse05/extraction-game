@@ -3,6 +3,7 @@
 -- (khung trắng vàng, vạch nhấn đỏ), chữ đậm "Căn cứ" rồi tên khu chữ nhạt. Ngoài các khu (trên lối đi) chỉ còn
 -- chữ đậm. Khu tập bắn ghi "Khu tập bắn" và "Bắn bia không tốn đạn" (bảng 4b ô 4). Báo ngắn nằm ngay dưới nhãn.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 
 local Label = require(script.Parent.Kit.Label)
@@ -31,6 +32,9 @@ function BaseHud.create(): Hud
 	gui.Name = "BaseHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Vùng an toàn cạnh các nút của Roblox (chạy thử 22/12: chip bị nút menu che, cộng GuiInset vẫn không đủ).
+	-- Đặt sau IgnoreGuiInset vì IgnoreGuiInset đổi luôn ScreenInsets.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
 	local uiScale = Scale.attach(gui)
@@ -102,11 +106,15 @@ function BaseHud.create(): Hud
 			body.Visible = visible
 		end,
 		bottom = function(): number
+			-- Đáy nhãn theo toạ độ của màn bỏ qua thanh trên (Toast): AbsolutePosition tính từ dưới thanh trên nên
+			-- cộng lại khoảng thanh trên, rồi đổi sang điểm ảnh trước UIScale.
 			local scale = math.max(uiScale.Scale, 0.01)
-			return TOP + body.AbsoluteSize.Y / scale
+			local y = body.AbsolutePosition.Y + body.AbsoluteSize.Y + GuiService:GetGuiInset().Y
+			return y / scale
 		end,
 		onResized = function(callback: () -> ())
 			body:GetPropertyChangedSignal("AbsoluteSize"):Connect(callback)
+			body:GetPropertyChangedSignal("AbsolutePosition"):Connect(callback)
 			uiScale:GetPropertyChangedSignal("Scale"):Connect(callback)
 		end,
 	}

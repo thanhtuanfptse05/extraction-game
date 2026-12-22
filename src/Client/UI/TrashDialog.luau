@@ -5,10 +5,11 @@
 -- Chữ dài (tiếng Đức...) thì hộp cao thêm, nút xuống dòng.
 
 local ContextActionService = game:GetService("ContextActionService")
-local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
+local KeyLabel = require(script.Parent.KeyLabel)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -130,7 +131,7 @@ function TrashDialog.create(parent: Instance): Dialog
 		name = "Confirm",
 		variant = "danger",
 		key = "bag.action.trash",
-		keyHint = UserInputService:GetStringForKeyCode(Enum.KeyCode.Return),
+		keyHint = KeyLabel(Enum.KeyCode.Return),
 		layoutOrder = 1,
 	})
 	ok.instance.Parent = actions
@@ -154,6 +155,12 @@ function TrashDialog.create(parent: Instance): Dialog
 	cancel.activated:Connect(close)
 	shade.Activated:Connect(close)
 	ok.activated:Connect(accept)
+	-- Roblox giữ phím Esc để mở menu, game không nhận được phím đó: menu mở thì hộp hỏi lại coi như Hủy.
+	GuiService.MenuOpened:Connect(function()
+		if shade.Visible then
+			close()
+		end
+	end)
 
 	return {
 		open = function(view: Cell.View, nameKey: string, onConfirm: () -> ())

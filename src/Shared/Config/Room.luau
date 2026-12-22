@@ -40,10 +40,53 @@ for _, placement in defaults do
 	table.freeze(placement)
 end
 
+-- Chỗ đặt các phòng trong server căn cứ: mỗi người một khối xám riêng, xếp thành dãy theo trục x, cao hẳn trên căn cứ
+-- nên không đi bộ tới được (chỉ vào bằng thang máy). Ô số n (RoomSession.join) có tâm sàn ở
+-- (originX + (n - 1) * spacing, originY, originZ).
+local placement = {
+	originX = 0,
+	originY = 400,
+	originZ = 0,
+	spacing = 60, -- lớn hơn cỡ phòng lớn nhất cộng tường
+}
+
+-- Tag CollectionService. Hai tag đầu do luồng căn cứ đặt trên khối của căn cứ (Config/Base của luồng đó); các tag
+-- còn lại do RoomService đặt trên khối của phòng.
+local tags = {
+	elevator = "BaseElevator", -- thang máy ở sảnh căn cứ
+	starterNpc = "StarterNpc", -- NPC nhiệm vụ khởi đầu
+	door = "RoomDoor", -- cửa thang máy trong phòng
+	chest = "StashChest", -- rương kho (kèm tag "Container" của ContainerService)
+	mailbox = "StashMailbox", -- hòm nhận đồ (kèm "Container")
+	rack = "GearRack", -- giá treo bộ đồ (kèm "Container")
+	bed = "RoomBed",
+}
+
+-- Chiều cao khối xám của từng loại đồ đặt trong phòng (stud), theo `kind` của Data/RoomObjects.
+local heights: { [string]: number } = {
+	chest = 3,
+	bench = 3.5,
+	bed = 1.5,
+	rack = 6.5,
+}
+
 return table.freeze({
 	levels = table.freeze(levels),
 	doorCells = table.freeze(doorCells),
 	defaults = table.freeze(defaults),
 	cellSize = 4, -- TẠM: stud mỗi ô lưới
 	bedHealthPerSecond = 2, -- TẠM: máu hồi mỗi giây khi nằm giường (bản vẽ 3b: "+2 máu mỗi giây")
+	placement = table.freeze(placement),
+	tags = table.freeze(tags),
+	heights = table.freeze(heights),
+	wallHeight = 10, -- TẠM: stud
+	-- Khoảng bấm được (stud) của thang máy, cửa phòng, giường, NPC khởi đầu; server kiểm thêm 2 stud cho lệch mạng.
+	interactRange = 8,
+	-- TẠM: khoảng hiện nhắc của cửa thang máy trong phòng (stud), ngắn hơn để đứng ở hòm nhận đồ, giá treo gần đó
+	-- thì F không mở nhầm cửa (chạy thử 22/12).
+	doorPromptRange = 5,
+	-- Nằm giường mà nhân vật lệch khỏi chỗ nằm quá chừng này (stud) là đã đứng dậy đi.
+	bedLeaveDistance = 2,
+	-- Giây giữa hai lần xét ai đang đứng trong phòng nào (RoomService).
+	checkInterval = 0.25,
 })
