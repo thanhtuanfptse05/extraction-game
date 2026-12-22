@@ -6,17 +6,21 @@
 --     Config/Hud.ammoPanel.hideAfter giây không nhấn. Đóng bảng mà cấp sẽ nạp đã khác lúc mở thì báo ngắn.
 --     Chỉ có một cấp thì chỉ báo ngắn, không mở bảng.
 --   * Thay đạn xong có trả đạn cũ khỏi băng: báo ngắn đạn về balo, hoặc balo đầy và đạn cũ rơi xuống chân.
+--   * Căn cứ (bản vẽ GĐ2.6-4a chú thích 4, 4b ô 4): cụm súng và tâm ngắm chỉ hiện trong khu tập bắn (thuộc tính
+--     InShootingRange); phần dự trữ ghi ∞ vì tập bắn không tốn đạn.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -31,7 +35,7 @@ local Toast = require(script.Parent.Parent.UI.Toast)
 local WeaponBar = require(script.Parent.Parent.UI.WeaponBar)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local CombatHudController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local CombatHudController = { Places = { "base", "raid" } } -- căn cứ: chỉ trong khu tập bắn (docs/places.md)
 
 local function gunOf(state: CombatController.WeaponState): Types.GunDef?
 	local def = if state.item then Items.byId[state.item] else nil
@@ -168,6 +172,7 @@ function CombatHudController:Start()
 			item = state.item,
 			mag = if gun then state.mag else nil,
 			reserve = state.reserve,
+			infinite = Place.role() == "base",
 			inMag = if (state.mag or 0) > 0 then tierOf(state.magAmmo) else nil,
 			nextTier = tierOf(state.ammo),
 			fireMode = if gun then (state.fireMode :: any) or gun.fireModes[1] else nil,
@@ -215,7 +220,11 @@ function CombatHudController:Start()
 		hud.addHit({ headshot = headshot, killed = killed, penetrated = penetrated }, merge)
 	end)
 
+	local atBase = Place.role() == "base"
 	RunService.RenderStepped:Connect(function()
+		-- Căn cứ: chỉ trong khu tập bắn mới có cụm súng và tâm ngắm.
+		local character = Players.LocalPlayer.Character
+		hud.setPresent(not atBase or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true))
 		local visible = CameraController.mouseLocked() and not UIState.anyOpen()
 		hud.setSpread(CombatController.currentSpread(), visible)
 		if panelOpen and (os.clock() > panelUntil or UIState.anyOpen()) then

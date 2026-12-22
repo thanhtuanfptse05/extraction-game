@@ -105,4 +105,28 @@ return function(t)
 		end
 		t.eq(#missing, 0, "Thiếu trong Localization/Strings.luau:\n      " .. table.concat(missing, "\n      "))
 	end)
+
+	t.test("mọi chuỗi trông như khóa của một khu vực có trong bảng chuỗi", function()
+		local areas: { [string]: boolean } = {}
+		for key in Strings do
+			areas[string.match(key, "^([^.]+)") :: string] = true
+		end
+		local sample = table.concat({
+			'row({ key = "elevator.nope" }, "elevator.here", "./Types", "Players.x")',
+			'-- ghi chú "elevator.note"',
+			'return false, "elevator.internal" -- i18n-ignore: chỉ ghi log',
+		}, "\n")
+		t.eq(table.concat(Scan.keyLiterals(sample, areas), ","), "elevator.nope,elevator.here")
+		local missing = {}
+		for _, path in Scan.luauFiles(fs, "src") do
+			if not string.match(path, "Localization/Strings%.luau$") then
+				for _, key in Scan.keyLiterals(fs.readFile(path), areas) do
+					if Strings[key] == nil then
+						table.insert(missing, `{path}: {key}`)
+					end
+				end
+			end
+		end
+		t.eq(#missing, 0, "Thiếu trong Localization/Strings.luau:\n      " .. table.concat(missing, "\n      "))
+	end)
 end

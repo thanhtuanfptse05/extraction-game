@@ -8,6 +8,8 @@
 --     - đèn tròn rộng và yếu: bên ngoài tối dần theo khoảng cách
 --   * Vật gắn tag "VisionTarget" nằm sau vật cản (tia từ mắt nhân vật bị chặn) thì ẩn hẳn.
 -- Thông số: Shared/Config/Vision.luau (tạm, chỉnh khi test).
+-- Căn cứ (GĐ2.1): không giới hạn vùng nhìn dù bật lại ở Config; controller chạy ở căn cứ chỉ để InteractController
+-- hỏi được isHidden, inClearZone.
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
@@ -19,6 +21,7 @@ local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local RunService = game:GetService("RunService")
 
@@ -26,9 +29,14 @@ local LightController = require(script.Parent.LightController)
 
 local TARGET_TAG = "VisionTarget"
 
-local VisionController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local VisionController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local hidden: { [Instance]: boolean } = {}
+
+-- Có giới hạn vùng nhìn ở place này không: chỉ ở place trận, khi Config bật.
+local function limited(): boolean
+	return Config.enabled and Place.role() ~= "base"
+end
 
 local function grey(value: number): Color3
 	return Color3.fromRGB(value, value, value)
@@ -247,7 +255,7 @@ end
 
 -- Điểm có nằm trong vùng nhìn rõ (nón phía trước hoặc vòng quanh thân) lúc này không.
 function VisionController.inClearZone(point: Vector3): boolean
-	if not Config.enabled then
+	if not limited() then
 		return true -- không giới hạn vùng nhìn thì chỗ nào cũng thấy rõ
 	end
 	local cam = workspace.CurrentCamera
@@ -285,7 +293,7 @@ local function onCharacter(character: Model)
 end
 
 function VisionController:Start()
-	if not Config.enabled then
+	if not limited() then
 		return
 	end
 	prepareWorld()

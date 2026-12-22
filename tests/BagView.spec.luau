@@ -364,4 +364,25 @@ return function(t)
 			t.eq(inv.cells[1].id, "med_bandage", "chỉ xem, không đổi túi đồ")
 		end
 	)
+
+	t.test(
+		"giá treo đang mở: đoán kéo thả lên giá, nút Lấy và Mặc cho món trên giá, không đổi giá thật",
+		function()
+			local inv = Inventory.new()
+			inv.cells[1] = make("gear_armor_t4")
+			inv.cells[2] = make("wpn_knife")
+			local rack = Inventory.new()
+			rack.equipment.backpack = make("gear_backpack_small")
+			local ctx: any = ctxOf(inv)
+			ctx.rack = rack
+			t.ok(BagView.canMove(ctx, "cell", 1, "rack", "armor"), "giáp lên ô giáp của giá")
+			t.ok(not BagView.canMove(ctx, "cell", 1, "rack", "head"), "sai loại thì không")
+			t.ok(not BagView.canMove(ctx, "cell", 2, "rack", "gun1"), "dao không lên giá")
+			t.eq(rack.equipment.armor, nil, "chỉ đoán, giá thật không đổi")
+			local actions = names(BagView.actions(ctx, "rack", "backpack"))
+			t.ok(actions.take and actions.take.enabled, "Lấy về balo")
+			t.ok(actions.wear and actions.wear.enabled, "Mặc món này")
+			t.eq(actions.drop, nil, "không vứt từ giá")
+		end
+	)
 end

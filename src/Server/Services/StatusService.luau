@@ -274,26 +274,10 @@ local function tick(dt: number)
 end
 
 -- Đồ y tế: chữa khi dùng xong. Món chỉ chữa trạng thái (không hồi máu) mà người dùng không có trạng thái đó
--- thì không cho dùng, để khỏi phí món (cách hiểu 11 của phiếu GĐ1.4).
+-- thì không cho dùng, để khỏi phí món (cách hiểu 11 của phiếu GĐ1.4; logic ở Util/Status, căn cứ dùng chung).
 local function canUseMed(player: Player, def: Types.ItemDef): boolean
-	local use = def.use
-	if use == nil or (use.health or 0) > 0 or use.cureAll then
-		return true
-	end
-	local cures = use.cures
-	if cures == nil then
-		return true
-	end
 	local entry = players[player]
-	if entry == nil then
-		return false
-	end
-	for _, id in cures do
-		if Status.has(entry.state, id) then
-			return true
-		end
-	end
-	return false
+	return Status.medUseful(if entry then entry.state else nil, def.use)
 end
 
 local function onMedDone(player: Player, def: Types.ItemDef)

@@ -23,7 +23,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local InventoryService = require(script.Parent.InventoryService)
 
-local GearVisualService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local GearVisualService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local FOLDER_NAME = "Gear"
 

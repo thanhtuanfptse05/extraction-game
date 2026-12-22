@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ2.6 bản 3: Thang máy và phòng riêng</title>
+<link rel="stylesheet" href="../../GD1/nguon/style.css"></head>
+<body>
+<script src="../../GD1/nguon/sprites.js"></script>
+<script src="../../GD1/nguon/lib.js"></script>
+<script src="../../GD1/nguon/common.js"></script>
+<div id="root"></div>
+<script src="gd2.js"></script>
+<script>
+function liftPanel(o = {}) {
+  const inRoom = o.inRoom;
+  return `<div class="panel" style="width:${o.w || 440}px;${o.style || ""}">
+    <div class="ph">${T("lift")} <span>${LANG === "vi" ? "Căn cứ Sói Xám 12" : "Base Grey Wolf 12"}</span></div>
+    <div class="hint" style="margin:-2px 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:12px">${T("rooms")}</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+     ${rowLine("b-user", T("myRoom"), "", inRoom === "me" ? `<span class="hint">${LANG === "vi" ? "Đang ở đây" : "You are here"}</span>` : sbtn(T("enter"), "ok", "F"), { on: true })}
+     ${rowLine("b-eye", "Minh_2010", T("friend"), sbtn(T("look"), "sec"))}
+     ${rowLine("b-eye", "LanAnh_vn", T("friend"), sbtn(T("look"), "sec"))}
+     ${rowLine("b-eye", "xX_Hoang_Xx", T("invited"), sbtn(T("look"), "sec"))}
+     ${inRoom ? rowLine("b-lift", T("lobby"), "", sbtn(T("leave"), "neu")) : ""}
+    </div>
+    ${o.noInvite ? "" : `<div class="hint" style="margin:14px 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:12px">${T("people")} · ${LANG === "vi" ? "mời vào phòng của tôi" : "invite to my room"}</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+     ${rowLine("b-user", "Minh_2010", LANG === "vi" ? "Bạn bè · tự thấy phòng bạn" : "Friend · already sees your room", "")}
+     ${rowLine("b-user", "xX_Hoang_Xx", LANG === "vi" ? "Đã mời" : "Invited", sbtn(T("uninvite"), "neu"))}
+     ${rowLine("b-user", "KhoaPro99", "", sbtn(T("invite"), "sec"))}
+     ${rowLine("b-user", "bao_bao", "", sbtn(T("invite"), "sec"))}
+    </div>`}
+    <div class="acts">${btn(L("close"), "neu", { key: "Esc" })}</div>
+  </div>`;
+}
+function editSide(o = {}) {
+  return `<div class="panel" style="width:300px;${o.style || ""}">
+    <div class="ph">${T("arrange")}</div>
+    <div style="display:flex;gap:10px;align-items:center">${sym("b-chest", 46)}<div><div style="font:800 17px/1.2 Kanit">${T("chest")}</div><div class="hint">${LANG === "vi" ? "Chiếm 2 × 1 ô · 18 / 30 ô đồ" : "Takes 2 × 1 cells · 18 / 30 slots"}</div></div></div>
+    <div class="acts">${btn(T("rotate"), "sec", { key: "R" })}${btn(T("done"), "ok", { key: "B" })}</div>
+    <div class="hint" style="margin-top:10px">${LANG === "vi" ? "Lưới 6 × 5 ô (bậc phòng 1, thông số tạm). Nâng cấp phòng thì lưới rộng hơn." : "6 × 5 grid (room level 1, test value). Upgrading the room widens the grid."}</div>
+  </div>`;
+}
+const moving = () => [{ k: "chest", x: 0, y: 0, w: 2, h: 1, st: "from" }, { k: "chest", x: 2, y: 3, w: 2, h: 1, st: "ok" }, { k: "bench", x: 3, y: 0, w: 2, h: 1 }, { k: "bed", x: 5, y: 1, w: 1, h: 2 }, { k: "rack", x: 0, y: 3, w: 1, h: 1 }];
+
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD2.6-3a-sap-xep-phong-pc">
+ <h1>GĐ2.6 · Bản 3 · Sắp xếp phòng riêng (PC, tiếng Việt)</h1>
+ <p class="lead">Phòng riêng là lưới ô, chủ phòng tự dời và xoay rương, bàn, giường, giá (D-018). Bản này là chế độ sắp xếp: nhìn phòng từ trên xuống, thấy lưới. Model phòng và đồ trong phòng ở GĐ2 là khối xám.</p>
+ <div class="screen" style="background:#3b4048">
+  <div style="position:absolute;left:330px;top:150px;transform:scale(1.32);transform-origin:0 0">${roomGrid({ objs: moving(), cell: 64 })}</div>
+  <div class="toast" style="left:16px;top:60px">${T("arrange")}<span class="hint" style="margin-left:6px">Phòng của tôi</span></div>
+  ${editSide({ style: "position:absolute;right:40px;top:150px" })}
+  <div class="hudtxt" style="position:absolute;left:330px;bottom:30px;display:flex;gap:22px;font:600 13px/1 Kanit">
+   <span style="display:flex;align-items:center;gap:8px">${kc("Bấm", true)} chọn món</span>
+   <span style="display:flex;align-items:center;gap:8px">${kc("Kéo", true)} dời</span>
+   <span style="display:flex;align-items:center;gap:8px">${kc("R", true)} xoay 90 độ</span>
+   <span style="display:flex;align-items:center;gap:8px">${kc("B", true)} xong</span>
+  </div>
+  ${ann(1, 300, 140)}${ann(2, 700, 470)}${ann(3, 360, 190)}${ann(4, 596, 660)}${ann(5, 1236, 140)}${ann(6, 24, 100)}
+ </div>
+ ${legend([
+   `<b>Lưới phòng</b>: mỗi món chiếm một số ô (rương 2 × 1, bàn 2 × 1, giường 1 × 2, giá 1 × 1; thông số tạm). Món không đè lên nhau và không ra ngoài lưới.`,
+   `<b>Chỗ định đặt</b>: viền xanh là đặt được, viền đỏ là không (đè món khác, ra ngoài lưới, chặn lối ra cửa). Thả ra thì món về chỗ mới.`,
+   `<b>Chỗ cũ</b> của món đang dời hiện mờ cho tới khi đặt xong. Rương dời đi thì đồ bên trong đi theo, không cần lấy ra.`,
+   `<b>Cửa thang máy và hòm nhận đồ</b> cố định ở tường, không nằm trên lưới và không dời được.`,
+   `<b>Bảng món đang chọn</b>: tên, số ô chiếm, nút Xoay và Xong. <span class="prop">đề xuất</span> Vào chế độ này bằng nút "Sắp xếp phòng" (phím B) chỉ hiện khi đứng trong phòng của mình; trong lúc sắp xếp nhân vật đứng yên.`,
+   `<span class="prop" style="margin-left:0">đề xuất</span> GĐ2 chỉ dời và xoay các món có sẵn. Thêm món mới (chế rương thứ hai), cất món đi, nâng cấp phòng là việc của GĐ4 nên chưa có nút.`,
+ ])}
+</section>`);
+
+LANG = "vi";
+add(`<section class="board" id="GD2.6-3b-thang-may-phong-trang-thai">
+ <h1>GĐ2.6 · Bản 3 · Thang máy, mời vào phòng, khách, giường</h1>
+ <p class="lead">Thang máy của căn cứ đưa mỗi người lên phòng riêng (D-012). Bạn bè Roblox đang ở cùng căn cứ tự thấy phòng của nhau; người khác phải được chủ phòng mời; ai vào phòng người khác cũng chỉ được nhìn (D-012, D-089).</p>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="tile"><p class="lbl">1 · Bảng thang máy (đứng ở sảnh, bấm F)</p>
+   ${liftPanel({ w: 440 })}
+   <p class="cap">Phần trên: các phòng mình vào được. Phần dưới: mời người đang ở cùng căn cứ vào phòng mình. Bạn bè không cần mời. <span class="prop">đề xuất</span> Lời mời hết khi chủ phòng rời căn cứ; chủ phòng rời thì khách đang ở trong phòng được đưa về sảnh.</p>
+  </div>
+  <div class="tile"><p class="lbl">2 · Đang ở trong phòng mình (bấm F ở cửa)</p>
+   ${liftPanel({ w: 440, inRoom: "me", noInvite: true })}
+   <p class="cap">Cùng bảng đó mở từ cửa phòng: có thêm dòng <b>Sảnh thang máy</b> để ra. Phần mời người vẫn có ở dưới (ở đây lược cho gọn).</p>
+   <div style="position:relative;height:150px;border-radius:12px;overflow:hidden;margin-top:14px">${roomBg(false)}
+    ${prompt(150, 60, T("lift"))}</div>
+   <p class="cap">Gợi ý tương tác ở cửa thang máy, cùng kiểu gợi ý lục đồ.</p>
+  </div>
+  <div class="tile"><p class="lbl">3 · Khách trong phòng người khác</p>
+   <div style="position:relative;height:250px;border-radius:12px;overflow:hidden">${roomBg(false)}
+    <div class="toast" style="left:12px;top:12px">${sym("b-eye", 22)}Phòng của Minh_2010<span class="hint" style="margin-left:6px">chỉ xem</span></div>
+    ${prompt(150, 150, T("leave"))}
+   </div>
+   <p class="cap">Khách chỉ nhìn: không có gợi ý mở rương, giá, hòm nhận đồ, giường hay nút sắp xếp phòng. Góc trên trái luôn ghi đang ở phòng của ai. Chủ phòng thấy tên khách trên đầu nhân vật như ở căn cứ.</p>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">4 · Giường: nằm nghỉ hồi máu (D-018)</p>
+   <div style="position:relative;height:250px;border-radius:12px;overflow:hidden">${roomBg(false)}
+    <div class="prog" style="position:absolute;left:60px;top:40px;width:330px"><div class="r"><span>${T("rest")}</span><span>+2 máu mỗi giây</span></div>${bar(64, "var(--hp)", { thin: true })}<div class="acts" style="margin-top:8px">${sbtn(T("getUp"), "neu", "F")}</div></div>
+    ${statusBlock({ hp: 64, hpText: "64", st: 100, stText: "100", style: "left:12px;bottom:10px;transform:scale(.8);transform-origin:0 100%" })}
+   </div>
+   <p class="cap">Bấm F ở giường để nằm. Máu và thể lực hồi từ từ, đổi lại là thời gian nằm (tốc độ là thông số tạm). Đầy máu thì tự dậy; bấm F hoặc đi là dậy. <span class="prop">đề xuất</span> Giường không chữa trạng thái xấu và không hồi đói khát.</p>
+  </div>
+  <div class="tile"><p class="lbl">5 · Chỗ không đặt được</p>
+   <div style="display:flex;justify-content:center">${roomGrid({ cell: 52, objs: [{ k: "chest", x: 0, y: 0, w: 2, h: 1 }, { k: "bench", x: 3, y: 0, w: 2, h: 1 }, { k: "bed", x: 5, y: 1, w: 1, h: 2, st: "from" }, { k: "bed", x: 3, y: 0, w: 2, h: 1, st: "no" }, { k: "rack", x: 0, y: 3, w: 1, h: 1 }] })}</div>
+   <p class="cap">Giường xoay ngang rồi kéo đè lên bàn: viền đỏ, thả ra thì giường về chỗ cũ. Nút Xong vẫn bấm được vì chưa có gì đổi.</p>
+  </div>
+  <div class="tile"><p class="lbl">6 · Tiếng Anh</p>
+   ${(() => { LANG = "en"; const h = liftPanel({ w: 440, inRoom: "me" }); LANG = "vi"; return h; })()}
+  </div>
+ </div>
+</section>`);
+</script>
+</body></html>

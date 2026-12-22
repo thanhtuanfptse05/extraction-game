@@ -40,6 +40,11 @@ function TransactionService.body(player: Player, inv: Types.Inventory): Place
 	return { name = `body:{player.UserId}`, kind = "inventory", ref = inv }
 end
 
+-- Chỗ chứa là một túi đồ không phải đồ trên người (giá treo bộ đồ, hợp đồng GĐ2.0).
+function TransactionService.inventory(name: string, inv: Types.Inventory): Place
+	return { name = name, kind = "inventory", ref = inv }
+end
+
 -- Chỗ chứa là một bảng các món (vật chứa, rương, đồ vứt ra).
 function TransactionService.stacks(name: string, list: { [any]: any }): Place
 	return { name = name, kind = "stacks", ref = list }

@@ -21,7 +21,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 
 local TOGGLE_KEY = Enum.KeyCode.L
 
-local LightController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local LightController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local source: Light.Source? = nil
 local lightOn = false

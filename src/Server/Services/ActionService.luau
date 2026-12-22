@@ -22,7 +22,7 @@ export type Spec = {
 
 type Running = Spec & { startedAt: number, elapsed: number }
 
-local ActionService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local ActionService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local running: { [Player]: Running } = {}
 

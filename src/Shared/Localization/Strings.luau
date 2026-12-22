@@ -26,6 +26,61 @@ local Strings: { [string]: Entry } = {
 		vi = "{seconds} s",
 		context = "Số giây còn lại trên thanh tiến trình",
 	},
+	["arrange.done"] = {
+		en = "Done",
+		vi = "Xong",
+		context = "Nút thoát chế độ sắp xếp phòng (phím B)",
+	},
+	["arrange.grid_note"] = {
+		en = "Grid {w} × {d} (room level {level}). Upgrading the room makes the grid bigger.",
+		vi = "Lưới {w} × {d} ô (bậc phòng {level}). Nâng cấp phòng thì lưới rộng hơn.",
+		context = "Ghi chú dưới bảng sắp xếp phòng",
+	},
+	["arrange.hint_done"] = {
+		en = "B: done",
+		vi = "B: xong",
+		context = "Gợi ý phím dưới lưới sắp xếp phòng",
+	},
+	["arrange.hint_drag"] = {
+		en = "Drag: move",
+		vi = "Kéo: dời",
+		context = "Gợi ý dưới lưới sắp xếp phòng",
+	},
+	["arrange.hint_rotate"] = {
+		en = "R: rotate 90°",
+		vi = "R: xoay 90 độ",
+		context = "Gợi ý phím dưới lưới sắp xếp phòng",
+	},
+	["arrange.hint_select"] = {
+		en = "Click: select",
+		vi = "Bấm: chọn món",
+		context = "Gợi ý dưới lưới sắp xếp phòng",
+	},
+	["arrange.info"] = {
+		en = "Takes {w} × {d} cells",
+		vi = "Chiếm {w} × {d} ô",
+		context = "Bảng sắp xếp phòng: số ô lưới món đang chọn chiếm",
+	},
+	["arrange.info_chest"] = {
+		en = "Takes {w} × {d} cells · holds {cells} items",
+		vi = "Chiếm {w} × {d} ô · {cells} ô đồ",
+		context = "Bảng sắp xếp phòng: rương đang chọn",
+	},
+	["arrange.pick"] = {
+		en = "Pick something to move",
+		vi = "Chọn một món để dời",
+		context = "Bảng sắp xếp phòng khi chưa chọn món",
+	},
+	["arrange.rotate"] = {
+		en = "Rotate",
+		vi = "Xoay",
+		context = "Nút xoay món đang chọn 90 độ (phím R)",
+	},
+	["arrange.title"] = {
+		en = "Arrange room",
+		vi = "Sắp xếp phòng",
+		context = "Tiêu đề chế độ sắp xếp phòng riêng; cũng là nút mở chế độ này (phím B)",
+	},
 	["bag.action.drop"] = {
 		en = "Drop",
 		vi = "Vứt",
@@ -45,6 +100,11 @@ local Strings: { [string]: Entry } = {
 		en = "Take",
 		vi = "Lấy",
 		context = "Nút ở bảng thông tin khi món nằm trong vật đang lục; phím F hiện riêng cạnh chữ",
+	},
+	["bag.action.trash"] = {
+		en = "Delete",
+		vi = "Xóa",
+		context = "Nút xóa hẳn món ở căn cứ (thùng rác)",
 	},
 	["bag.action.unequip"] = {
 		en = "Unequip",
@@ -186,10 +246,20 @@ local Strings: { [string]: Entry } = {
 		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
 		context = "Lý do nút Lấy hay Tách bị khóa",
 	},
+	["bag.reason.quest_trash"] = {
+		en = "Quest items can't be deleted.",
+		vi = "Đồ nhiệm vụ không xóa được.",
+		context = "Lý do nút Xóa bị khóa",
+	},
 	["bag.reason.rig_fit"] = {
 		en = "Not enough free backpack slots for the items in the extra pouches.",
 		vi = "Balo không đủ ô trống cho đồ ở các ngăn thừa.",
 		context = "Lý do nút Cởi ra hay Mặc túi đeo ngực bị khóa: đồ ở các ngăn dùng nhanh sẽ mất phải sang ô balo trống",
+	},
+	["bag.receive_all"] = {
+		en = "Take all",
+		vi = "Nhận hết",
+		context = "Nút lấy hết đồ trong hòm nhận đồ",
 	},
 	["bag.repair.armor"] = {
 		en = "Body armor",
@@ -346,15 +416,150 @@ local Strings: { [string]: Entry } = {
 		vi = "Tách",
 		context = "Tiêu đề bảng tách chồng",
 	},
+	["bag.take_only_note"] = {
+		en = "Take only · items can't be stored here",
+		vi = "Chỉ lấy ra · không cất vào được",
+		context = "Ghi chú dưới hòm nhận đồ",
+	},
+	["bag.trash.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Nút hủy của hộp hỏi lại trước khi xóa",
+	},
+	["bag.trash.confirm_note"] = {
+		en = "Deleted items are gone for good and can't be recovered.",
+		vi = "Món bị xóa sẽ mất hẳn, không lấy lại được.",
+		context = "Lời nhắc trong hộp hỏi lại trước khi xóa",
+	},
+	["bag.trash.confirm_title"] = {
+		en = "Delete this item?",
+		vi = "Xóa món này?",
+		context = "Tiêu đề hộp hỏi lại trước khi xóa",
+	},
+	["bag.trash.title"] = {
+		en = "Trash bin",
+		vi = "Thùng rác",
+		context = "Tiêu đề thùng rác trong màn túi đồ ở căn cứ",
+	},
+	["bag.trash.zone_note"] = {
+		en = "You can't drop items on the ground at the base. Store extras in your storage chest, or delete them here.",
+		vi = "Ở căn cứ không vứt đồ ra đất. Đồ thừa thì cất vào rương kho, hoặc xóa ở đây.",
+		context = "Ghi chú của thùng rác khi không mở gì",
+	},
+	["bag.trash.zone_title"] = {
+		en = "Drag items here to delete them",
+		vi = "Kéo đồ vào đây để xóa hẳn",
+		context = "Chữ hướng dẫn của thùng rác",
+	},
+	["base.arrive.carpark"] = {
+		en = "Back at the car park · your gear is still on you, put it in a stash chest to keep it",
+		vi = "Về tới bãi xe · đồ vẫn trên người, cất vào rương kho để giữ",
+		context = "Short notice when the player appears in the base after extracting from a raid",
+	},
+	["base.arrive.died"] = {
+		en = "You died · get a new starter pack from the starter NPC",
+		vi = "Bạn đã chết · nhận gói khởi đầu mới ở NPC khởi đầu",
+		context = "Short notice when the player appears in the base after dying in a raid",
+	},
+	["base.arrive.room"] = {
+		en = "Welcome back · you are in your private room",
+		vi = "Chào mừng trở lại · bạn đang ở phòng riêng",
+		context = "Short notice when the player rejoins the game and appears in their private room",
+	},
+	["base.car"] = {
+		en = "Car",
+		vi = "Xe",
+		context = "Object text on the key prompt of the car in the base car park (short)",
+	},
 	["base.enter_raid"] = {
 		en = "Enter raid",
 		vi = "Vào trận",
 		context = "Key prompt on the raid gate in the base (Roblox ProximityPrompt action text, short)",
 	},
+	["base.raid_panel.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Button that closes the enter-raid panel",
+	},
+	["base.raid_panel.note"] = {
+		en = "Test build: enter a solo raid on the grey map. The full panel (map, difficulty, squad) comes in a later phase.",
+		vi = "Bản GĐ2: vào trận một mình trên map xám. Bảng điều khiển đầy đủ (map, độ khó, tổ đội) có ở GĐ3.",
+		context = "Line under the title of the enter-raid panel",
+	},
+	["base.raid_panel.title"] = {
+		en = "Enter raid",
+		vi = "Vào trận",
+		context = "Title of the panel opened at the car in the base",
+	},
+	["base.range.no_ammo"] = {
+		en = "Target practice, no ammo used",
+		vi = "Bắn bia không tốn đạn",
+		context = "Zone label next to 'Shooting range': shooting here does not use ammo",
+	},
+	["base.title"] = {
+		en = "Base",
+		vi = "Căn cứ",
+		context = "Zone label at the top left of the screen in the base: the bold part",
+	},
+	["base.zone.carpark"] = {
+		en = "Car park",
+		vi = "Bãi xe",
+		context = "Zone name sign floating over the base car park",
+	},
+	["base.zone.elevator"] = {
+		en = "Elevator",
+		vi = "Thang máy",
+		context = "Zone name sign: elevator up to private rooms",
+	},
+	["base.zone.medical"] = {
+		en = "Medical area",
+		vi = "Khu y tế",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.quests"] = {
+		en = "Quests",
+		vi = "Khu nhiệm vụ",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.range"] = {
+		en = "Shooting range",
+		vi = "Khu tập bắn",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.tavern"] = {
+		en = "Tavern",
+		vi = "Quán rượu",
+		context = "Zone name sign in the base; player trading happens here",
+	},
+	["base.zone.traders"] = {
+		en = "Traders",
+		vi = "Khu thương nhân",
+		context = "Zone name sign in the base",
+	},
+	["bed.rate"] = {
+		en = "+{value} health per second",
+		vi = "+{value} máu mỗi giây",
+		context = "Bảng nằm nghỉ trên giường",
+	},
+	["bed.stand"] = {
+		en = "Get up",
+		vi = "Dậy",
+		context = "Nút đứng dậy khỏi giường (phím F)",
+	},
+	["bed.title"] = {
+		en = "Resting",
+		vi = "Nằm nghỉ",
+		context = "Tiêu đề bảng khi đang nằm giường hồi máu",
+	},
 	["common.cancel"] = {
 		en = "Cancel",
 		vi = "Hủy",
 		context = "Nút hủy dùng chung (bộ khung UI)",
+	},
+	["common.close"] = {
+		en = "Close",
+		vi = "Đóng",
+		context = "Nút đóng bảng (phím Esc)",
 	},
 	["common.take"] = {
 		en = "Take",
@@ -391,6 +596,86 @@ local Strings: { [string]: Entry } = {
 		vi = "Tài khoản của bạn vừa được mở ở một server khác, nên bị ngắt ở đây.",
 		context = "Kick message when the same account joins another server",
 	},
+	["elevator.enter"] = {
+		en = "Enter",
+		vi = "Vào",
+		context = "Nút vào phòng của mình ở bảng thang máy",
+	},
+	["elevator.friend_look"] = {
+		en = "Friend · look only",
+		vi = "Bạn bè · chỉ xem",
+		context = "Dòng phụ dưới tên phòng bạn bè ở bảng thang máy",
+	},
+	["elevator.friend_sees"] = {
+		en = "Friend · already sees your room",
+		vi = "Bạn bè · tự thấy phòng bạn",
+		context = "Dòng phụ: bạn bè không cần mời",
+	},
+	["elevator.here"] = {
+		en = "You are here",
+		vi = "Đang ở đây",
+		context = "Bảng thang máy: đang đứng trong phòng này",
+	},
+	["elevator.invite"] = {
+		en = "Invite",
+		vi = "Mời",
+		context = "Nút mời người chơi vào phòng mình",
+	},
+	["elevator.invited"] = {
+		en = "Invited",
+		vi = "Đã mời",
+		context = "Dòng phụ: người mình đã mời vào phòng",
+	},
+	["elevator.invited_you"] = {
+		en = "Invited you",
+		vi = "Đã mời bạn",
+		context = "Dòng phụ dưới tên phòng của người đã mời mình",
+	},
+	["elevator.lobby"] = {
+		en = "Elevator lobby",
+		vi = "Sảnh thang máy",
+		context = "Dòng ra sảnh ở bảng thang máy",
+	},
+	["elevator.my_room"] = {
+		en = "My room",
+		vi = "Phòng của tôi",
+		context = "Dòng phòng của chính người chơi ở bảng thang máy",
+	},
+	["elevator.nobody"] = {
+		en = "No one else is in this base",
+		vi = "Chưa có ai khác trong căn cứ",
+		context = "Bảng thang máy khi chỉ có mình trong căn cứ",
+	},
+	["elevator.people"] = {
+		en = "Players in this base · invite to my room",
+		vi = "Người trong căn cứ · mời vào phòng của tôi",
+		context = "Tiêu đề phần mời ở bảng thang máy",
+	},
+	["elevator.rooms"] = {
+		en = "Rooms",
+		vi = "Phòng",
+		context = "Tiêu đề phần danh sách phòng ở bảng thang máy",
+	},
+	["elevator.title"] = {
+		en = "Elevator",
+		vi = "Thang máy",
+		context = "Tiêu đề bảng thang máy lên phòng riêng",
+	},
+	["elevator.to_lobby"] = {
+		en = "To lobby",
+		vi = "Ra sảnh",
+		context = "Nút ra sảnh thang máy",
+	},
+	["elevator.uninvite"] = {
+		en = "Uninvite",
+		vi = "Thôi mời",
+		context = "Nút thu lời mời vào phòng",
+	},
+	["elevator.visit"] = {
+		en = "Visit",
+		vi = "Vào xem",
+		context = "Nút vào xem phòng người khác (chỉ nhìn)",
+	},
 	["enemy.enemy_monster_basic.name"] = {
 		en = "Wild beast",
 		vi = "Quái hoang",
@@ -425,6 +710,11 @@ local Strings: { [string]: Entry } = {
 		en = "/ {count}",
 		vi = "/ {count}",
 		context = "Sau số đạn trong băng: số đạn còn trong balo",
+	},
+	["hud.ammo_reserve_infinite"] = {
+		en = "/ ∞",
+		vi = "/ ∞",
+		context = "After the rounds in the magazine at the shooting range in the base: reserve ammo is unlimited (shooting there uses no ammo)",
 	},
 	["hud.ammo_tag_loaded"] = {
 		en = "loaded",
@@ -1141,6 +1431,41 @@ local Strings: { [string]: Entry } = {
 		vi = "Túi đeo ngực",
 		context = "Nhóm vật phẩm",
 	},
+	["key.backspace"] = {
+		en = "Backspace",
+		vi = "Backspace",
+		context = "Key name in a key hint box",
+	},
+	["key.ctrl"] = {
+		en = "Ctrl",
+		vi = "Ctrl",
+		context = "Key name in a key hint box",
+	},
+	["key.enter"] = {
+		en = "Enter",
+		vi = "Enter",
+		context = "Key name in a key hint box",
+	},
+	["key.escape"] = {
+		en = "Esc",
+		vi = "Esc",
+		context = "Key name in a key hint box",
+	},
+	["key.shift"] = {
+		en = "Shift",
+		vi = "Shift",
+		context = "Key name in a key hint box",
+	},
+	["key.space"] = {
+		en = "Space",
+		vi = "Space",
+		context = "Key name in a key hint box",
+	},
+	["key.tab"] = {
+		en = "Tab",
+		vi = "Tab",
+		context = "Key name in a key hint box",
+	},
 	["loot.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",
@@ -1311,10 +1636,85 @@ local Strings: { [string]: Entry } = {
 		vi = "{kind} · dùng trong {seconds} giây",
 		context = "Item info line, e.g. 'Food · used in 2 s'",
 	},
+	["npc.event"] = {
+		en = "Event trader",
+		vi = "NPC sự kiện",
+		context = "Name over a base NPC: holds limited, seasonal items",
+	},
+	["npc.gear"] = {
+		en = "Gear trader",
+		vi = "Thương nhân trang bị",
+		context = "Name over a base NPC",
+	},
+	["npc.healer"] = {
+		en = "Healer",
+		vi = "NPC chữa trị",
+		context = "Name over a base NPC: heals for money",
+	},
+	["npc.materials"] = {
+		en = "Materials trader",
+		vi = "Thương nhân vật liệu",
+		context = "Name over a base NPC",
+	},
+	["npc.medic_trader"] = {
+		en = "Medical trader",
+		vi = "Thương nhân đồ y tế",
+		context = "Name over a base NPC",
+	},
+	["npc.misc"] = {
+		en = "Junk trader",
+		vi = "Thương nhân đồ linh tinh",
+		context = "Name over a base NPC: the only NPC that buys items",
+	},
+	["npc.starter"] = {
+		en = "Starter quests",
+		vi = "Nhiệm vụ khởi đầu",
+		context = "Name over the base NPC that gives the starter pack",
+	},
+	["npc.supplies"] = {
+		en = "Supplies trader",
+		vi = "Thương nhân nhu yếu phẩm",
+		context = "Name over a base NPC: food and water",
+	},
+	["npc.tavern_keeper"] = {
+		en = "Tavern keeper",
+		vi = "Chủ quán rượu",
+		context = "Name over a base NPC: explains trading and fees",
+	},
+	["npc.weapons"] = {
+		en = "Weapons trader",
+		vi = "Thương nhân vũ khí",
+		context = "Name over a base NPC",
+	},
 	["place.join_from_base"] = {
 		en = "Raids start from the base. Please join the game again to go to the base.",
 		vi = "Trận bắt đầu từ căn cứ. Hãy vào lại game để tới căn cứ.",
 		context = "Kick message when a player joins the raid place directly and cannot be sent to the base",
+	},
+	["rack.empty"] = {
+		en = "Empty",
+		vi = "Trống",
+		context = "Chữ phụ bên phải tiêu đề giá treo khi giá chưa có gì",
+	},
+	["rack.empty_note"] = {
+		en = "Empty rack: press the button to hang your whole worn set here, or drag items into the slots one by one.",
+		vi = "Giá trống: bấm nút để treo cả bộ đang mặc lên giá, hoặc kéo từng món vào ô.",
+		context = "Dòng nhắc dưới nút Mặc bộ này khi giá treo trống",
+	},
+	["rack.inside"] = {
+		en = "Inside the racked backpack and rig",
+		vi = "Trong balo và túi ngực trên giá",
+		context = "Tiêu đề phần đồ bên trong balo và túi ngực đang treo trên giá (chỉ xem)",
+	},
+	["rack.on_rack"] = {
+		en = "On the rack",
+		vi = "Trên giá",
+		context = "Chữ phụ bên phải tiêu đề giá treo khi giá có đồ",
+	},
+	["rack.wear"] = {
+		en = "Wear this set",
+		vi = "Mặc bộ này",
+		context = "Nút đổi cả bộ đang mặc với bộ trên giá treo",
 	},
 	["raid.back_to_base"] = {
 		en = "Back to base",
@@ -1375,6 +1775,156 @@ local Strings: { [string]: Entry } = {
 		en = "(coming later)",
 		vi = "(chừa khung)",
 		context = "Summary row value: experience is not in the game yet",
+	},
+	["room.blocked.bad_turn"] = {
+		en = "Can't place it there",
+		vi = "Không đặt được ở đây",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.door"] = {
+		en = "Can't place it there: it blocks the door",
+		vi = "Không đặt được: chặn lối ra cửa",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.duplicate"] = {
+		en = "Can't place it there",
+		vi = "Không đặt được ở đây",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.missing"] = {
+		en = "Can't place it there",
+		vi = "Không đặt được ở đây",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.outside"] = {
+		en = "Can't place it there: outside the room",
+		vi = "Không đặt được: ra ngoài lưới",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.overlap"] = {
+		en = "Can't place it there: something is in the way",
+		vi = "Không đặt được: đè lên món khác",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.unknown"] = {
+		en = "Can't place it there",
+		vi = "Không đặt được ở đây",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.blocked.unknown_kind"] = {
+		en = "Can't place it there",
+		vi = "Không đặt được ở đây",
+		context = "Báo ngắn khi sắp xếp phòng",
+	},
+	["room.label.guest"] = {
+		en = "{name}'s room",
+		vi = "Phòng của {name}",
+		context = "Nhãn góc trên trái khi đứng trong phòng người khác; name là tên người chơi",
+	},
+	["room.label.look_only"] = {
+		en = "look only",
+		vi = "chỉ xem",
+		context = "Nhãn phụ cạnh tên phòng khi là khách",
+	},
+	["room.label.own"] = {
+		en = "My room",
+		vi = "Phòng của tôi",
+		context = "Nhãn góc trên trái khi đứng trong phòng mình",
+	},
+	["room.object.bed_basic.name"] = {
+		en = "Bed",
+		vi = "Giường",
+		context = "Tên món đặt trong phòng riêng: giường nằm hồi máu",
+	},
+	["room.object.bench_basic.name"] = {
+		en = "Workbench",
+		vi = "Bàn chế tạo",
+		context = "Tên món đặt trong phòng riêng",
+	},
+	["room.object.chest_basic.name"] = {
+		en = "Storage chest",
+		vi = "Rương kho",
+		context = "Tên món đặt trong phòng riêng; cũng là tiêu đề khi mở rương",
+	},
+	["room.object.rack_basic.name"] = {
+		en = "Gear rack",
+		vi = "Giá treo bộ đồ",
+		context = "Tên món đặt trong phòng riêng: giá giữ một bộ trang bị để mặc nhanh",
+	},
+	["starter.about"] = {
+		en = "Basic gear, locked: can't be sold or traded. Everyone has only one starter set.",
+		vi = "Đồ kém, có khóa: không bán, không trao đổi. Mỗi người chỉ có một bộ khởi đầu.",
+		context = "Bảng gói khởi đầu: giải thích đồ khởi đầu",
+	},
+	["starter.claim"] = {
+		en = "Claim",
+		vi = "Nhận",
+		context = "Nút nhận gói khởi đầu (phím F)",
+	},
+	["starter.claimed"] = {
+		en = "Claimed",
+		vi = "Đã nhận",
+		context = "Nút bị khóa khi đã nhận gói khởi đầu",
+	},
+	["starter.claimed_about"] = {
+		en = "You already have your pack. Die in a raid to get a new one.",
+		vi = "Bạn đã nhận gói rồi. Chết trong trận thì nhận được gói mới.",
+		context = "Bảng gói khởi đầu khi đã nhận",
+	},
+	["starter.close"] = {
+		en = "Close",
+		vi = "Đóng",
+		context = "Nút đóng bảng gói khởi đầu (phím Esc)",
+	},
+	["starter.count"] = {
+		en = "{count} items",
+		vi = "{count} món",
+		context = "Số món trong gói khởi đầu, góc phải tiêu đề",
+	},
+	["starter.footer"] = {
+		en = "Items go into your backpack; whatever doesn't fit goes to the delivery box in your room.",
+		vi = "Đồ vào balo; không vừa thì vào hòm nhận đồ trong phòng.",
+		context = "Dòng cuối bảng gói khởi đầu",
+	},
+	["starter.npc"] = {
+		en = "Starter guide",
+		vi = "NPC khởi đầu",
+		context = "Tên NPC phát gói khởi đầu, trên nhắc bấm F",
+	},
+	["starter.recall"] = {
+		en = "Claiming a new pack takes back {count} old starter items you still have (on you, in chests, on the rack, in the delivery box).",
+		vi = "Nhận gói mới thì game thu lại {count} món khởi đầu cũ bạn đang có (trên người, trong rương kho, trên giá, trong hòm nhận đồ).",
+		context = "Khung báo trong bảng gói khởi đầu",
+	},
+	["starter.talk"] = {
+		en = "Talk",
+		vi = "Nói chuyện",
+		context = "Nhắc bấm F ở NPC khởi đầu",
+	},
+	["starter.title"] = {
+		en = "Starter pack",
+		vi = "Gói khởi đầu",
+		context = "Tiêu đề bảng gói khởi đầu",
+	},
+	["room.prompt.elevator"] = {
+		en = "Elevator",
+		vi = "Thang máy",
+		context = "Nhắc bấm F ở thang máy",
+	},
+	["room.prompt.rest"] = {
+		en = "Rest",
+		vi = "Nằm nghỉ",
+		context = "Nhắc bấm F ở giường",
+	},
+	["room.prompt.to_lobby"] = {
+		en = "To lobby",
+		vi = "Ra sảnh",
+		context = "Nhắc bấm F ở cửa thang máy khi là khách trong phòng người khác",
+	},
+	["stash.mailbox"] = {
+		en = "Delivery box",
+		vi = "Hòm nhận đồ",
+		context = "Tên hòm nhận đồ trong phòng riêng: nơi game gửi đồ về, chỉ lấy ra",
 	},
 	["status.bleeding"] = {
 		en = "Bleeding",

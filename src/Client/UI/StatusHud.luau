@@ -43,8 +43,9 @@ export type Values = {
 export type Hud = {
 	gui: ScreenGui,
 	update: (Values) -> (),
-	-- Trạng thái xấu từ server. `toast`: khóa chuỗi và tham số của báo mới (nil là không báo).
-	setStatuses: (ids: { string }, stunLeft: number?) -> (),
+	-- Trạng thái xấu từ server. `paused`: ở căn cứ, icon xám có dấu tạm dừng, không có hậu quả (bản vẽ GĐ1.6 3b ô 5).
+	-- `toast`: khóa chuỗi và tham số của báo mới (nil là không báo).
+	setStatuses: (ids: { string }, stunLeft: number?, paused: boolean?) -> (),
 	toast: (key: string, args: { [string]: any }) -> (),
 }
 
@@ -452,9 +453,10 @@ function StatusHud.create(parent: Instance): Hud
 			last = values
 			render(values)
 		end,
-		setStatuses = function(ids: { string }, stunLeft: number?)
-			bleeding = table.find(ids, "bleeding") ~= nil
-			icons.set(ids, stunLeft, false)
+		setStatuses = function(ids: { string }, stunLeft: number?, paused: boolean?)
+			-- Tạm dừng thì chảy máu không làm thanh máu nhấp nháy.
+			bleeding = not paused and table.find(ids, "bleeding") ~= nil
+			icons.set(ids, stunLeft, paused == true)
 			if last then
 				render(last)
 			end

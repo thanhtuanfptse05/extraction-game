@@ -18,6 +18,10 @@ Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/Da
 | `starter.claim` | Quyền nhận gói khởi đầu: người mới có một lần, chết thì bật, nhận thì tắt | D-012, D-051 |
 | `orphans` | Món đọc lại không được (id đã xóa khỏi Data, ô sai). Giữ nguyên, không tự xóa | |
 | `statuses` | Tùy chọn (GĐ1.0, không tăng bản): trạng thái xấu mang theo người khi rút về. `DataService.getStatuses`, `setStatuses`; StatusService ghi khi rút, xóa khi chết | D-021, D-033 |
+| `vitals` | Tùy chọn (GĐ2.0, không tăng bản): máu, đói, khát mang theo người giữa căn cứ và trận. Thiếu là đầy. `DataService.getVitals`, `setVitals` | D-011, D-037 |
+| `arrival` | Tùy chọn (GĐ2.0): `"carpark"` nghĩa là lần hiện tới ở căn cứ là bãi xe; place trận đặt lúc bắt đầu trận. `DataService.setArrival`, `takeSpawnPoint` (đọc rồi xóa) | D-043, D-089 |
+| `lastRaid` | Tùy chọn (GĐ2.0): kết quả trận gần nhất, `"extracted"` hoặc `"dead"` (thoát giữa trận là chết). `DataService.lastRaid` | D-010, D-089 |
+| `racks` | Tùy chọn (GĐ2.0): bộ đồ trên giá treo, theo uid của giá trong `room.objects`, cùng dạng với `body` | D-089 |
 | `stats` | TẠM: số lần rút và chết, để kiểm phần lưu | G2.1 |
 
 Mỗi món lưu nguyên bản ghi của hợp đồng v3 (`uid`, `id`, `count`, băng đạn, độ bền, mác khóa). DataStore lưu JSON, nên ô đồ lưu với khóa chuỗi (`"1"`, `"5"`): `Profile.packInventory` và `Profile.unpackInventory` đổi qua lại.
@@ -27,6 +31,10 @@ Hồ sơ bản 1 được nâng lên bản 2 khi tải (`STEPS[1]`): giữ số 
 Hồ sơ bản 2 được nâng lên bản 3 khi tải (`STEPS[2]`, hợp đồng v5): `body.quick` cũ ghi id món của phím tắt dùng nhanh, đồ vẫn nằm trong balo, nên bước này chỉ xóa phím tắt, không mất món nào. Từ bản 3 mỗi ngăn dùng nhanh lưu nguyên bản ghi như ô balo. Server bản cũ gặp hồ sơ bản 3 thì từ chối đọc (không lưu đè).
 
 Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `quests`) mới là chỗ trống; Service của giai đoạn đó điền vào.
+
+Rương kho (GĐ2.0): `chests[uid].cells` lưu khóa chuỗi như ô balo. Lúc mở rương, `Profile.unpackCells(cells, số ô)` đổi sang bảng khóa số cho `ContainerService.registerSource`; sau mỗi giao dịch, `Profile.packCells(list)` ghi lại. Ô có khóa sai hay ngoài số ô của rương được trả về riêng để cất vào `orphans`, không mất.
+
+Chỗ hiện ra ở căn cứ (D-089): `Profile.takeSpawnPoint` trả `"starter"` cho người mới (chưa đánh trận nào và chưa nhận gói khởi đầu), `"carpark"` khi vừa từ một trận về (rút, chết hay thoát giữa trận), còn lại là `"room"`.
 
 ## Cách lưu
 

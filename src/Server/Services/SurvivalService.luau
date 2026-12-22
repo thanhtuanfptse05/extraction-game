@@ -3,16 +3,18 @@
 --   * Server giữ hai thanh, ghi vào thuộc tính "Hunger", "Thirst" của nhân vật để máy người chơi hiện
 --     và tính thể lực (một thanh cạn: thể lực tốn gấp đôi, MovementController).
 --   * Cả hai cạn: mất máu dần, hết máu là chết như mọi cách chết khác (RaidService lo).
---   * Mỗi nhân vật mới (mỗi trận) bắt đầu đầy.
+--   * Mỗi nhân vật mới bắt đầu đầy; VitalsService đặt lại số mang theo người (rút giữ nguyên, D-043; GĐ2.3).
+--   * Ở căn cứ (GĐ2.1, D-089): hai thanh đứng yên, chỉ đồ ăn làm đổi.
 -- Logic thuần ở Util/Survival (đã test bằng Lune).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Survival)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 
-local SurvivalService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local SurvivalService = { Places = { "base", "raid" } } -- căn cứ: đứng yên (docs/places.md)
 
 local states: { [Model]: Survival.State } = {}
 
@@ -33,13 +35,39 @@ function SurvivalService.restore(player: Player, hunger: number, thirst: number)
 	publish(character, state)
 end
 
-local function onCharacter(character: Model)
-	local state = Survival.new(Config)
-	states[character] = state
+local function stateOf(character: Model): Survival.State
+	local state = states[character]
+	if state == nil then
+		local made = Survival.new(Config)
+		states[character] = made
+		character.Destroying:Connect(function()
+			states[character] = nil
+		end)
+		state = made
+	end
+	return state :: Survival.State
+end
+
+-- Đói, khát của nhân vật; nil nếu chưa có.
+function SurvivalService.get(character: Model): (number?, number?)
+	local state = states[character]
+	if state == nil then
+		return nil, nil
+	end
+	return state.hunger, state.thirst
+end
+
+-- Đặt đói, khát (VitalsService: số mang theo người từ hồ sơ). Gọi được cả trước khi onCharacter chạy.
+function SurvivalService.set(character: Model, hunger: number, thirst: number)
+	local state = stateOf(character)
+	state.hunger = math.clamp(hunger, 0, Config.max)
+	state.thirst = math.clamp(thirst, 0, Config.max)
 	publish(character, state)
-	character.Destroying:Connect(function()
-		states[character] = nil
-	end)
+end
+
+local function onCharacter(character: Model)
+	-- VitalsService có thể đã đặt số trước (thứ tự CharacterAdded không cố định): giữ số đó.
+	publish(character, stateOf(character))
 end
 
 function SurvivalService:Start()
@@ -59,6 +87,10 @@ function SurvivalService:Start()
 		end
 	end)
 
+	-- Căn cứ: hai thanh đứng yên, không cần nhịp giảm.
+	if Place.role() == "base" then
+		return
+	end
 	task.spawn(function()
 		local last = os.clock()
 		while true do

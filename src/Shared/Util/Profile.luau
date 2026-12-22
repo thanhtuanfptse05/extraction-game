@@ -94,7 +94,22 @@ export type Data = {
 	-- GĐ1.0 (trường tùy chọn, không tăng bản): trạng thái xấu mang theo người khi rút về (D-033).
 	-- StatusService ghi khi rút, xóa khi chết, đọc khi vào trận. nil: không có trạng thái nào.
 	statuses: { Types.StatusEntry }?,
+	-- Hợp đồng GĐ2.0 (trường tùy chọn, không tăng bản).
+	-- Máu, đói, khát mang theo người giữa căn cứ và trận (D-011, D-037). nil: đầy cả ba.
+	vitals: Types.Vitals?,
+	-- Lần hiện tới ở căn cứ là ở đâu. "carpark": bãi xe (place trận đặt lúc bắt đầu trận, nên rút, chết
+	-- hay thoát giữa trận đều về bãi xe, D-043). nil: người đã chơi hiện trong phòng riêng (D-089).
+	arrival: string?,
+	-- Bộ đồ trên giá treo, theo uid của giá trong `room.objects` (D-089: giá giữ đồ thật).
+	racks: { [string]: PackedInventory }?,
+	-- Kết quả trận gần nhất, để báo khi hiện ra ở bãi xe (bản vẽ GĐ2.6-4b ô 3). Thoát giữa trận tính "dead".
+	-- Profile.raidEnded ghi; nil: chưa đánh trận nào.
+	lastRaid: ("extracted" | "dead")?,
 }
+
+-- Chỗ nhân vật hiện ra ở căn cứ (D-089): "starter" cạnh NPC khởi đầu (người mới), "carpark" bãi xe
+-- (sau một trận), "room" trong phòng riêng (vào game lại).
+export type SpawnPoint = "starter" | "carpark" | "room"
 
 export type StoreConfig = {
 	storePrefix: string,
@@ -232,6 +247,33 @@ local function slotIndex(key: any): number?
 	return nil
 end
 
+-- Các ô của một rương kho trong hồ sơ (khóa chuỗi) -> bảng thưa khóa số cho lúc mở rương
+-- (ContainerService.registerSource, InventoryMove với `containerCells`). Giữ nguyên bản ghi từng món,
+-- không sao chép. Ô có khóa sai hoặc ngoài `limit` không vào bảng mà trả về trong danh sách thứ hai,
+-- để bên gọi cất vào `orphans` thay vì làm mất.
+function Profile.unpackCells(cells: { [string]: Stack }, limit: number?): ({ [number]: Stack }, { Stack })
+	local list: { [number]: Stack } = {}
+	local orphans: { Stack } = {}
+	for key, stack in cells do
+		local index = slotIndex(key)
+		if index and (limit == nil or index <= limit) and list[index] == nil then
+			list[index] = stack
+		else
+			table.insert(orphans, stack)
+		end
+	end
+	return list, orphans
+end
+
+-- Ngược lại: bảng thưa khóa số -> các ô khóa chuỗi để ghi vào hồ sơ (gọi sau mỗi giao dịch đụng rương).
+function Profile.packCells(list: { [number]: Stack }): { [string]: Stack }
+	local out: { [string]: Stack } = {}
+	for index, stack in list do
+		out[tostring(index)] = stack
+	end
+	return out
+end
+
 -- Dạng lưu -> túi đồ. Món đọc lại không được (id lạ, ô sai, ô bị trùng) không vào túi đồ mà trả về
 -- trong danh sách thứ hai, để server cất vào `orphans` thay vì làm mất.
 function Profile.unpackInventory(
@@ -317,12 +359,60 @@ function Profile.raidEnded(data: Data, outcome: "extracted" | "dead")
 		return
 	end
 	data.inRaid = false
+	data.lastRaid = outcome
 	if outcome == "extracted" then
 		data.stats.extracted += 1
 	else
 		data.stats.died += 1
 		data.starter.claim = true -- D-012: mỗi lần chết thì quyền nhận bật lại
 	end
+end
+
+-- Người mới: chưa đánh trận nào và chưa nhận gói khởi đầu lần nào.
+function Profile.isNew(data: Data): boolean
+	return data.starter.claim and data.stats.extracted + data.stats.died == 0
+end
+
+-- Chỗ hiện ra ở căn cứ cho lần vào này (D-089), và xóa dấu "về bãi xe" để lần vào game sau hiện trong phòng.
+function Profile.takeSpawnPoint(data: Data): SpawnPoint
+	local arrival = data.arrival
+	data.arrival = nil
+	if Profile.isNew(data) then
+		return "starter"
+	elseif arrival == "carpark" then
+		return "carpark"
+	end
+	return "room"
+end
+
+-- Bản sao máu, đói, khát đã lưu; nil nếu chưa lưu (đầy) hoặc bản ghi hỏng.
+function Profile.getVitals(data: Data): Types.Vitals?
+	local saved: any = data.vitals
+	if
+		type(saved) ~= "table"
+		or type(saved.health) ~= "number"
+		or type(saved.hunger) ~= "number"
+		or type(saved.thirst) ~= "number"
+	then
+		return nil
+	end
+	return { health = saved.health, hunger = saved.hunger, thirst = saved.thirst }
+end
+
+-- Ghi máu, đói, khát (nil là xóa: lần đọc sau coi như đầy). Số âm hay NaN bị kẹp về 0.
+function Profile.setVitals(data: Data, vitals: Types.Vitals?)
+	if vitals == nil then
+		data.vitals = nil
+		return
+	end
+	local function clean(value: number): number
+		return if value == value and value > 0 then value else 0
+	end
+	data.vitals = {
+		health = clean(vitals.health),
+		hunger = clean(vitals.hunger),
+		thirst = clean(vitals.thirst),
+	}
 end
 
 -- Dùng quyền nhận gói khởi đầu: true nếu đang bật (và tắt nó đi).

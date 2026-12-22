@@ -12,6 +12,13 @@
 --   * Kéo thả, tách chồng, chuyển nhanh (GĐ1.1): Remote MoveItem, SplitStack, QuickMove, logic ở Util/InventoryMove.
 --   * Móc cho luồng khác: ContainerService.newDrop (đồ thừa rơi ra rương đồ rơi trong một giao dịch khác),
 --     ContainerService.addOnOpen (đồ có sẵn trên xác, ví dụ giáp đã mòn của lính, sinh ra ở lần mở đầu).
+--   * Nguồn vật chứa bên ngoài (hợp đồng GĐ2.0): ContainerService.registerSource(tag, source). Vật mang tag
+--     "Container" cùng tag của nguồn thì đồ không bốc theo bảng tỉ lệ mà do nguồn cấp (rương kho đọc từ hồ sơ,
+--     hòm nhận đồ...), mở ngay không chờ. Nguồn có thể là lưới ô cố định (`cells`) hoặc chỉ lấy ra (`takeOnly`);
+--     vẫn dùng đúng các Remote TakeItem, TakeAll, PutItem, MoveItem, SplitStack, QuickMove và ContainerView.
+--   * Ở căn cứ (D-089, GĐ2.1): không vứt đồ ra đất (DropItem bị từ chối, newDrop trả nil); thay vào đó là thùng rác
+--     (Remote TrashItem, chỉ ở căn cứ): món bỏ vào bị xóa hẳn cả chồng trong một giao dịch có ghi nhật ký, kể cả món
+--     trong vật đang mở (rương kho, hòm nhận đồ). Đồ nhiệm vụ không xóa được (Util/Trash).
 --   * Mọi lệnh đều được server kiểm: đúng kiểu, đang mở đúng vật chứa, còn đứng gần, còn sống.
 --   * Mọi lần chuyển đồ, bốc đồ, vứt đồ là một giao dịch (TransactionService, GĐ0.3).
 
@@ -29,6 +36,8 @@ local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local LootTables = require(ReplicatedStorage.Shared.Data.LootTables)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Trash = require(ReplicatedStorage.Shared.Util.Trash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local ActionService = require(script.Parent.ActionService)
@@ -40,7 +49,7 @@ local CONTAINER_TAG = "Container"
 local DROP_TAG = "DropChest"
 local GROUND_FOLDER = "GroundItems"
 
-local ContainerService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local ContainerService = { Places = { "base", "raid" } } -- căn cứ: thùng rác thay chỗ vứt (docs/places.md)
 
 local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
@@ -53,6 +62,30 @@ local pending: { [Instance]: { stacks: { Types.Stack }, reason: string } } = {}
 
 type Drop = { part: BasePart, list: { Types.Stack } }
 local drops: { Drop } = {}
+
+-- Một lần mở vật chứa của nguồn bên ngoài.
+export type SourceView = {
+	list: { [number]: Types.Stack }, -- bản gốc: giao dịch sửa thẳng bảng này. Lưới ô: bảng thưa khóa 1..cells
+	name: string, -- tên chỗ chứa trong nhật ký giao dịch, ví dụ "chest:<userId>:<uid>"
+	titleKey: string,
+	kind: string?, -- gửi cho client để chọn cách vẽ: "chest", "mailbox"...
+	cells: number?, -- có số: lưới ô cố định (rương kho, D-012); nil: mảng liền như vật chứa trong trận
+	takeOnly: boolean?, -- true: chỉ lấy ra (hòm nhận đồ, D-018)
+	-- Giá treo bộ đồ (D-089): có bảng này thì vật đang mở là giá, chỗ "rack" trong MoveItem và QuickMove;
+	-- `list` để rỗng. Bản gốc: giao dịch sửa thẳng bảng này (đóng gói bằng Profile.packInventory khi ghi).
+	rack: Types.Inventory?,
+}
+
+export type Source = {
+	-- Người chơi bấm mở `target`. Trả nil nếu người này không được mở (không phải chủ, hồ sơ chưa tải...).
+	open: (player: Player, target: Instance) -> SourceView?,
+	-- Gọi sau mỗi giao dịch xong có nguồn này tham gia, để nguồn ghi lại vào hồ sơ.
+	changed: ((player: Player, target: Instance, view: SourceView) -> ())?,
+}
+
+local sources: { [string]: Source } = {}
+type Opened = { target: Instance, view: SourceView, source: Source }
+local sourceViews: { [Player]: Opened } = {}
 
 local function positionOf(target: Instance): Vector3?
 	if target:IsA("BasePart") then
@@ -152,6 +185,59 @@ local function sendView(player: Player)
 		Net.event("ContainerView"):FireClient(player, nil)
 		return
 	end
+	local own = sourceViews[player]
+	if own and own.target == target then
+		-- Nguồn bên ngoài. Lưới ô là bảng thưa, Remote không giữ được: gửi mảng liền `items` kèm `slots` (số ô
+		-- của từng món, cùng thứ tự).
+		local view = own.view
+		local items: { Types.Stack } = {}
+		local slots: { number } = {}
+		if view.cells then
+			for index = 1, view.cells do
+				local stack = view.list[index]
+				if stack then
+					table.insert(items, Inventory.copyStack(stack))
+					table.insert(slots, index)
+				end
+			end
+		else
+			for _, stack in view.list do
+				table.insert(items, Inventory.copyStack(stack))
+			end
+		end
+		local rackView = nil
+		local rack = view.rack
+		if rack then
+			-- Sáu ô của giá, cùng đồ trong balo và túi đeo ngực trên giá (chỉ để xem), theo thứ tự ô.
+			local equipment: { [string]: Types.Stack } = {}
+			for slot, stack in rack.equipment do
+				equipment[slot] = Inventory.copyStack(stack)
+			end
+			local inside: { Types.Stack } = {}
+			for _, part in { rack.cells, rack.quick } do
+				local keys: { number } = {}
+				for index in part do
+					table.insert(keys, index)
+				end
+				table.sort(keys)
+				for _, index in keys do
+					table.insert(inside, Inventory.copyStack(part[index]))
+				end
+			end
+			rackView = { equipment = equipment, inside = inside }
+		end
+		Net.event("ContainerView"):FireClient(player, {
+			titleKey = view.titleKey,
+			items = items,
+			target = target,
+			kind = view.kind,
+			cells = view.cells,
+			slots = if view.cells then slots else nil,
+			takeOnly = view.takeOnly,
+			rack = rackView,
+		})
+		return
+	end
 	local list = contentsOf(target, player)
 	local copy: { Types.Stack } = {}
 	for _, stack in list do
@@ -182,6 +268,10 @@ local function setViewing(player: Player, target: Instance?)
 	else
 		viewing[player] = nil
 	end
+	local own = sourceViews[player]
+	if own and own.target ~= target then
+		sourceViews[player] = nil
+	end
 	local character = player.Character
 	if character then
 		character:SetAttribute("Looting", if target then true else nil)
@@ -197,6 +287,19 @@ end
 
 -- Đóng vật chứa người chơi đang xem (A7 gọi khi rút hoặc chết).
 ContainerService.close = close
+
+-- Vật người chơi đang xem (nil nếu không xem gì).
+function ContainerService.viewingOf(player: Player): Instance?
+	return viewing[player]
+end
+
+-- Gửi lại bảng của vật đang xem, sau khi nguồn bên ngoài tự đổi bảng của nó trong một giao dịch riêng
+-- (ví dụ giá treo "Mặc bộ này", StashService).
+function ContainerService.resend(player: Player)
+	if viewing[player] then
+		sendView(player)
+	end
+end
 
 local function groundFolder(): Instance
 	local folder = workspace:FindFirstChild(GROUND_FOLDER)
@@ -286,8 +389,12 @@ export type DropHandle = {
 }
 
 -- Rương đồ rơi cho đồ người chơi vứt ra hay đồ thừa (ví dụ đạn cũ khi thay đạn mà balo đầy): rương gần
--- chỗ người chơi trong bán kính gom thì dùng chung, không có thì rương mới. nil nếu người chơi không còn sống.
+-- chỗ người chơi trong bán kính gom thì dùng chung, không có thì rương mới. nil nếu người chơi không còn sống,
+-- hoặc ở căn cứ (không vứt đồ ra đất, D-089): giao dịch của bên gọi phải hủy nếu có đồ thừa.
 function ContainerService.newDrop(player: Player): DropHandle?
+	if Place.role() == "base" then
+		return nil
+	end
 	local position = dropPosition(player)
 	if position == nil then
 		return nil
@@ -340,6 +447,24 @@ function ContainerService.addOnOpen(target: Instance, stacks: { Types.Stack }, r
 	end
 end
 
+-- Đăng ký nguồn vật chứa bên ngoài cho mọi vật mang tag `tag` (vật đó vẫn phải mang tag "Container").
+function ContainerService.registerSource(tag: string, source: Source)
+	if sources[tag] ~= nil then
+		Log.error(`registerSource: tag {tag} đã có nguồn, bỏ qua lần đăng ký sau`)
+		return
+	end
+	sources[tag] = source
+end
+
+local function sourceOf(target: Instance): Source?
+	for tag, source in sources do
+		if CollectionService:HasTag(target, tag) then
+			return source
+		end
+	end
+	return nil
+end
+
 local function onInteract(player: Player, target: any)
 	if typeof(target) ~= "Instance" or not within(player, target, Config.interactRange) then
 		return
@@ -358,6 +483,19 @@ local function onInteract(player: Player, target: any)
 	end
 	local root = rootOf(player)
 	if root == nil then
+		return
+	end
+	local source = sourceOf(instance)
+	if source then
+		-- Nguồn bên ngoài: mở ngay, không chờ, không bốc bảng tỉ lệ. Nguồn tự quyết người này có được mở không.
+		local view = source.open(player, instance)
+		if view == nil then
+			return
+		end
+		close(player)
+		sourceViews[player] = { target = instance, view = view, source = source }
+		setViewing(player, instance)
+		sendView(player)
 		return
 	end
 	close(player)
@@ -394,10 +532,57 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 		close(player)
 		return nil, nil
 	end
+	local own = sourceViews[player]
+	if own and own.target == target then
+		return target, own.view.list :: { Types.Stack }
+	end
 	return target, contentsOf(target, player)
 end
 
-local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true }
+-- Chỗ chứa của vật người chơi đang mở, cho lớp giao dịch.
+local function viewedPlace(player: Player, target: Instance, list: { Types.Stack }): TransactionService.Place
+	local own = sourceViews[player]
+	if own and own.target == target then
+		local rack = own.view.rack
+		if rack then
+			return TransactionService.inventory(own.view.name, rack)
+		end
+		return TransactionService.stacks(own.view.name, own.view.list)
+	end
+	return placeOf(target, list)
+end
+
+-- Ngữ cảnh chuyển đồ: túi đồ của người chơi và vật đang mở (nếu có).
+local function contextOf(
+	player: Player,
+	inv: Types.Inventory,
+	target: Instance?,
+	list: { Types.Stack }?
+): InventoryMove.Context
+	local own = sourceViews[player]
+	local view = if own and own.target == target then own.view else nil
+	return {
+		inv = inv,
+		defs = Items.byId,
+		baseCells = Config.baseCells,
+		safeCells = Config.safeCells,
+		-- Giá treo không có danh sách vật chứa (view.list rỗng, không nằm trong giao dịch).
+		container = if view and view.rack then nil else list,
+		containerCells = if view then view.cells else nil,
+		containerTakeOnly = if view then view.takeOnly else nil,
+		rack = if view then view.rack else nil,
+	}
+end
+
+-- Sau một giao dịch xong có vật đang mở tham gia: nguồn bên ngoài ghi lại vào hồ sơ.
+local function sourceChanged(player: Player, target: Instance?)
+	local own = sourceViews[player]
+	if own and own.target == target and own.source.changed then
+		own.source.changed(player, own.target, own.view)
+	end
+end
+
+local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true, rack = true }
 
 local function validPlace(place: any): boolean
 	return type(place) == "string" and PLACES[place] == true
@@ -407,6 +592,8 @@ end
 local function validKey(place: string, key: any): boolean
 	if place == "equip" then
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
+	elseif place == "rack" then
+		return type(key) == "string" and table.find(InventoryMove.RACK_SLOTS, key) ~= nil
 	elseif place == "safe" then
 		return Net.isInt(key, 1, Config.safeCells)
 	elseif place == "quick" then
@@ -428,21 +615,17 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 	end
 	local places = { TransactionService.body(player, inv) }
 	if target and list then
-		table.insert(places, placeOf(target, list))
+		table.insert(places, viewedPlace(player, target, list))
 	end
-	local ctx: InventoryMove.Context = {
-		inv = inv,
-		defs = Items.byId,
-		baseCells = Config.baseCells,
-		safeCells = Config.safeCells,
-		container = list,
-	}
+	local ctx = contextOf(player, inv, target, list)
 	local done = TransactionService.run(player, reason, places, function()
 		return apply(ctx)
 	end)
 	if done then
-		InventoryService.changed(player)
+		sourceChanged(player, target)
 	end
+	-- Gửi lại túi đồ cả khi giao dịch bị hủy: client có thể đã vẽ trước nước đi.
+	InventoryService.changed(player)
 	if target then
 		refresh(target)
 		removeIfEmpty(target)
@@ -477,15 +660,20 @@ function ContainerService:Start()
 	Net.on("TakeItem", function(player: Player, index: any)
 		local target, list = viewed(player)
 		local inv = InventoryService.get(player)
-		if target == nil or list == nil or inv == nil or not Net.isInt(index, 1, #list) then
+		if target == nil or list == nil or inv == nil then
 			return
 		end
-		local places = { TransactionService.body(player, inv), placeOf(target, list) }
+		local ctx = contextOf(player, inv, target, list)
+		if not Net.isInt(index, 1, ctx.containerCells or #list) then
+			return
+		end
+		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
 		local done = TransactionService.run(player, "take", places, function()
-			return Inventory.takeFrom(list, index, inv, Items.byId, Config.baseCells) > 0
+			return InventoryMove.take(ctx, index) > 0
 		end)
 		if done then
 			InventoryService.changed(player)
+			sourceChanged(player, target)
 		end
 		refresh(target)
 		removeIfEmpty(target)
@@ -497,12 +685,14 @@ function ContainerService:Start()
 		if target == nil or list == nil or inv == nil then
 			return
 		end
-		local places = { TransactionService.body(player, inv), placeOf(target, list) }
+		local ctx = contextOf(player, inv, target, list)
+		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
 		local done = TransactionService.run(player, "take_all", places, function()
-			return Inventory.takeAll(list, inv, Items.byId, Config.baseCells) > 0
+			return InventoryMove.takeAll(ctx) > 0
 		end)
 		if done then
 			InventoryService.changed(player)
+			sourceChanged(player, target)
 		end
 		refresh(target)
 		removeIfEmpty(target)
@@ -517,17 +707,22 @@ function ContainerService:Start()
 		if not validFrom(from, key) then
 			return
 		end
-		local places = { TransactionService.body(player, inv), placeOf(target, list) }
+		local ctx = contextOf(player, inv, target, list)
+		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
 		local done = TransactionService.run(player, "put", places, function()
-			return Inventory.putInto(list, inv, Items.byId, Config.baseCells, from, key)
+			return InventoryMove.put(ctx, from, key)
 		end)
 		if done then
 			InventoryService.changed(player)
+			sourceChanged(player, target)
 			refresh(target)
 		end
 	end)
 
 	Net.on("DropItem", function(player: Player, from: any, key: any)
+		if Place.role() == "base" then
+			return -- căn cứ không vứt đồ ra đất (D-089): dùng thùng rác
+		end
 		local inv = InventoryService.get(player)
 		if inv == nil or rootOf(player) == nil then
 			return
@@ -549,6 +744,52 @@ function ContainerService:Start()
 		drop.open()
 	end)
 
+	-- Thùng rác ở căn cứ (D-089): xóa hẳn cả chồng ở (from, key), một giao dịch có ghi nhật ký.
+	Net.on("TrashItem", function(player: Player, from: any, key: any)
+		if Place.role() ~= "base" then
+			return
+		end
+		if from == "container" then
+			if not Net.isInt(key, 1, 999) then
+				return
+			end
+		elseif not validFrom(from, key) then
+			return
+		end
+		local inv = InventoryService.get(player)
+		if inv == nil or rootOf(player) == nil then
+			return
+		end
+		local target, list = viewed(player)
+		if from == "container" and list == nil then
+			return
+		end
+		local places = { TransactionService.body(player, inv) }
+		if target and list then
+			table.insert(places, viewedPlace(player, target, list))
+		end
+		local ctx = contextOf(player, inv, target, list)
+		local trashed: Types.Stack? = nil
+		local done = TransactionService.run(player, "trash", places, function(tx)
+			local stack = Trash.take(ctx, from, key)
+			if stack == nil then
+				return false
+			end
+			tx:destroy(stack.id, stack.count, "thùng rác")
+			trashed = stack
+			return true
+		end)
+		if done then
+			InventoryService.changed(player)
+			sourceChanged(player, target)
+			local gone = trashed :: Types.Stack
+			Log.info(`{player.Name} bỏ vào thùng rác: {gone.id} x{gone.count}`)
+		end
+		if target then
+			refresh(target)
+		end
+	end)
+
 	-- Kéo thả, tách chồng, chuyển nhanh (GĐ1.1, D-026).
 	Net.on("MoveItem", function(player: Player, from: any, key: any, to: any, toKey: any)
 		if not validPlace(from) or not validPlace(to) or not validKey(from, key) then
@@ -557,7 +798,7 @@ function ContainerService:Start()
 		if toKey ~= nil and not validKey(to, toKey) then
 			return
 		end
-		local needsContainer = from == "container" or to == "container"
+		local needsContainer = from == "container" or to == "container" or from == "rack" or to == "rack"
 		runMove(player, "move", needsContainer, function(ctx)
 			return InventoryMove.move(ctx, from, key, to, toKey)
 		end)
@@ -579,13 +820,14 @@ function ContainerService:Start()
 		if not validPlace(from) or not validKey(from, key) then
 			return
 		end
-		runMove(player, "quick_move", from == "container", function(ctx)
+		runMove(player, "quick_move", from == "container" or from == "rack", function(ctx)
 			return InventoryMove.quickMove(ctx, from, key)
 		end)
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
 		viewing[player] = nil
+		sourceViews[player] = nil
 	end)
 
 	-- Đi xa hoặc chết thì màn chuyển đồ tự đóng.

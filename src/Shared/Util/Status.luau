@@ -187,6 +187,43 @@ function Status.cureAll(state: State): { StatusId }
 	return Status.cure(state, ORDER)
 end
 
+-- Phần `use` của món y tế mà logic này đọc (cùng hình với Types.ItemUse).
+export type MedUse = { health: number?, cureAll: boolean?, cures: { StatusId }? }
+
+-- Món y tế có dùng được không (cách hiểu 11 của phiếu GĐ1.4): món hồi máu hay chữa hết thì luôn được; món chỉ
+-- chữa trạng thái mà người dùng không có trạng thái nào trong đó thì không, để khỏi phí món. Dùng ở cả trận và
+-- căn cứ (GĐ2.1: ở căn cứ trạng thái tạm dừng nhưng vẫn chữa được). `state` nil: chưa biết trạng thái.
+function Status.medUseful(state: State?, use: MedUse?): boolean
+	if use == nil or (use.health or 0) > 0 or use.cureAll then
+		return true
+	end
+	local cures = use.cures
+	if cures == nil then
+		return true
+	end
+	if state == nil then
+		return false
+	end
+	for _, id in cures do
+		if Status.has(state, id) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Dùng xong món y tế: chữa theo `use`. Trả về các trạng thái đã chữa.
+function Status.applyMed(state: State, use: MedUse?): { StatusId }
+	if use == nil then
+		return {}
+	elseif use.cureAll then
+		return Status.cureAll(state)
+	elseif use.cures then
+		return Status.cure(state, use.cures)
+	end
+	return {}
+end
+
 -- Chết thì xóa hết (D-043, D-069).
 function Status.clear(state: State)
 	for _, id in ORDER do
