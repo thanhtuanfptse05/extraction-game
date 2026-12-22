@@ -1,10 +1,15 @@
 --!strict
 -- Hình nộm xám đứng yên trước điểm vào trận để thử bắn (kế hoạch A4).
 -- Hồi đầy máu khi một lúc không bị bắn; bị hạ thì dựng lại sau ít giây.
+-- GĐ1.2 (phiếu docs/demos/GD1.2-giap-dan.md mục 7): thêm một hàng hình nộm thử giáp. Hình nộm thứ n mặc giáp thân
+-- và giáp đầu cấp n; giáp đầy lại cùng lúc hồi máu, để thử ba trường hợp đạn gặp giáp ở mọi cấp.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.CombatService)
 local MapService = require(script.Parent.MapService)
@@ -12,17 +17,56 @@ local Rig = require(script.Parent.Rig)
 
 local DummyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
-local current: Model? = nil
-local lastHit = 0
+-- Chỗ đứng 0 là hình nộm không giáp (A4); chỗ 1..n là hàng thử giáp, cấp giáp bằng số chỗ.
+local current: { [number]: Model } = {}
+local slotOf: { [Model]: number } = {}
+local lastHit: { [Model]: number } = {}
 
-local function spawnDummy()
-	if current then
-		current:Destroy()
-	end
+local function cframeFor(slot: number): CFrame
 	local spawn = MapService.spawnCFrame()
-	local position = (spawn * CFrame.new(0, 0, -Config.dummyDistance)).Position
-	local cframe = CFrame.lookAt(position, Vector3.new(spawn.Position.X, position.Y, spawn.Position.Z))
-	local dummy = Rig.make("TestDummy", Color3.fromRGB(160, 160, 160), 1, cframe)
+	local offset = if slot == 0
+		then CFrame.new(0, 0, -Config.dummyDistance)
+		else CFrame.new(
+			(slot - (Config.armorDummies.count + 1) / 2) * Config.armorDummies.gap,
+			0,
+			-Config.armorDummies.distance
+		)
+	local position = (spawn * offset).Position
+	return CFrame.lookAt(position, Vector3.new(spawn.Position.X, position.Y, spawn.Position.Z))
+end
+
+local function dress(dummy: Model, tier: number)
+	local gear: { { zone: Types.HitZone, id: string } } = {
+		{ zone = "body" :: Types.HitZone, id = `gear_armor_t{tier}` },
+		{ zone = "head" :: Types.HitZone, id = `gear_helmet_t{tier}` },
+	}
+	for _, entry in gear do
+		local item = Items.byId[entry.id]
+		if item then
+			CombatService.wear(dummy, entry.zone, Inventory.newStack(item, 1))
+		end
+	end
+end
+
+-- Giáp đầy lại (hình nộm không lục được, bản ghi giáp chỉ sống trong trận).
+local function repairAll(dummy: Model)
+	local function refill(zone: Types.HitZone)
+		local stack = CombatService.wornStack(dummy, zone)
+		if stack then
+			stack.durability = stack.maxDurability
+		end
+	end
+	refill("body")
+	refill("head")
+end
+
+local function spawnDummy(slot: number)
+	local old = current[slot]
+	if old then
+		old:Destroy()
+	end
+	local name = if slot == 0 then "TestDummy" else `ArmorDummy{slot}`
+	local dummy = Rig.make(name, Color3.fromRGB(160, 160, 160), 1, cframeFor(slot))
 	local root = dummy:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
 		root.Anchored = true
@@ -33,32 +77,52 @@ local function spawnDummy()
 		humanoid.Health = Config.maxHealth
 	end
 	CombatService.register(dummy, "dummy")
+	if slot > 0 then
+		dress(dummy, slot)
+	end
+	dummy.Destroying:Connect(function()
+		slotOf[dummy] = nil
+		lastHit[dummy] = nil
+	end)
 	dummy.Parent = Rig.folder("Dummies")
-	current = dummy
+	current[slot] = dummy
+	slotOf[dummy] = slot
+end
+
+local function spawnAll()
+	for slot = 0, Config.armorDummies.count do
+		spawnDummy(slot)
+	end
 end
 
 function DummyService:Init()
 	MapService.onRaid(function()
-		spawnDummy()
+		spawnAll()
 	end)
 end
 
 function DummyService:Start()
 	CombatService.onDamaged(function(model: Model)
-		if model ~= current then
+		if slotOf[model] == nil then
 			return
 		end
-		lastHit = os.clock()
-		local stamp = lastHit
+		local stamp = os.clock()
+		lastHit[model] = stamp
 		task.delay(Config.dummyRegenDelay, function()
-			if lastHit == stamp and current == model and CombatService.isAlive(model) then
+			if lastHit[model] == stamp and CombatService.isAlive(model) then
 				CombatService.heal(model, Config.maxHealth)
+				repairAll(model)
 			end
 		end)
 	end)
 	CombatService.onKilled(function(model: Model)
-		if model == current then
-			task.delay(Config.dummyRegenDelay, spawnDummy)
+		local slot = slotOf[model]
+		if slot ~= nil then
+			task.delay(Config.dummyRegenDelay, function()
+				if current[slot] == model then
+					spawnDummy(slot)
+				end
+			end)
 		end
 	end)
 end

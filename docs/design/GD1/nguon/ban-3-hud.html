@@ -28,11 +28,11 @@ add(`<section class="board" id="GD1.6-3a-hud-pc">
   ${minimap()}
   <div class="cross" style="top:44%"></div>
   <div class="hm" style="top:44%">${hitmark("pen", 64)}</div>
-  ${statusBlock({ badges: allBadges(), hp: 58 / 80 * 80, cap: 20, drain: 6, hpText: "58", st: 40, stText: "40", roll: rollChip(45), wl: "medium", kg: "31,4", wp: 70 })}
+  ${statusNew({ badges: allBadges(), hp: 58 / 80 * 80, cap: 20, drain: 6, hpText: "58", st: 40, stText: "40", roll: rollChip(45), wl: "medium", kg: "31,4", wp: 70 }, H4, A4)}
   ${quickBar()}
-  ${lightInd({ kind: "hat", on: true, pct: 75, key: "L", style: "position:absolute;right:16px;bottom:178px" })}
-  ${weaponBox({ name: NM("rifle"), mag: 24, reserve: 90, inMag: 4, mode: "auto", modeKey: "B", tierKey: "T" })}
-  ${ann(1, 256, 717)}${ann(2, 119, 686)}${ann(3, 282, 757)}${ann(4, 282, 788)}${ann(5, 1363, 685)}${ann(6, 838, 360)}${ann(7, 360, 20)}${ann(8, 1418, 780)}
+  ${lightInd({ kind: "hat", on: true, pct: 75, key: "L", style: "position:absolute;right:16px;bottom:172px" })}
+  ${weaponCluster({ held: 1, name: NM("rifle"), mag: 24, reserve: 90, t: 4, mode: "auto", am2: 30 })}
+  ${ann(1, 296, 684)}${ann(2, 119, 652)}${ann(3, 282, 757)}${ann(4, 282, 788)}${ann(5, 1363, 685)}${ann(6, 838, 360)}${ann(7, 360, 20)}${ann(8, 1296, 746)}${ann(9, 1024, 840)}
  </div>
  ${legend([
    "<b>Icon trạng thái xấu</b> xếp một hàng trên thanh máu, theo thứ tự dính. Icon mới có viền đỏ nhạt trong 2 giây (không nháy). Không có trạng thái thì hàng này không chiếm chỗ.",
@@ -42,7 +42,8 @@ add(`<section class="board" id="GD1.6-3a-hud-pc">
    "<b>Chỉ báo đèn</b>: loại đèn đang dùng, bật hay tắt, thanh độ bền; phím L. Không mang đèn thì không hiện.",
    "<b>Dấu trúng</b> quanh tâm ngắm: xuyên và bị chặn khác cả màu lẫn hình (ô 3 bản sau).",
    "<b>Báo trạng thái mới</b> ở góc trên trái như báo nhặt đồ của chặng A: tên trạng thái và loại món cần để chữa.",
-   "<b>Ô vũ khí</b>: cấp đạn trong băng, chế độ bắn, phím đổi cấp đạn (xem bản 4).",
+   "<b>Cụm vũ khí</b> (bản 8, Tuán duyệt 22/12): thanh ba ô súng 1, súng 2, cận chiến; món đang cầm có viền đỏ; trên là tên súng, chế độ bắn, cấp đạn trong băng và số đạn. Hai thẻ giáp (mũ, giáp thân) nằm trên thanh máu.",
+   "<b>Thanh dùng nhanh</b>: một thanh khung kem, mọi ngăn cùng màu; 4 ngăn cố định (phím 4 đến 7), túi ngực nối thêm ngăn (phím 8, 9, 0); ngăn chứa đồ thật, nhấn phím là dùng món trong ngăn (D-084 đến D-087, bản 6).",
  ])}
 </section>`);
 
@@ -135,7 +136,7 @@ function phoneHud() {
    <div class="mini" style="width:96px;height:96px;right:56px;top:48px"></div>
    <div class="cross" style="top:46%"></div>
    <span class="stick" style="left:70px;bottom:30px;width:120px;height:120px"></span>
-   <div class="quick" style="bottom:22px">${cell({ w: 54, ic: "med_Gauze", k: "4" })}${cell({ w: 54, ic: "flash", k: "5" })}${cell({ w: 54, ic: "water", k: "6" })}</div>
+   ${quickBar("bottom:22px;left:44%", { pouches: null, fixed: [{ ic: "med_Gauze", t: 2 }, { ic: "flash", t: 2 }, { ic: "water", t: 1 }, null] })}
    <span class="tbtn" style="right:60px;bottom:40px;width:84px;height:84px"><svg><use href="#t-fire"/></svg></span>
    <span class="tbtn" style="right:158px;bottom:30px;width:56px;height:56px"><svg><use href="#t-reload"/></svg></span>
    <span class="tbtn" style="right:150px;bottom:98px;width:56px;height:56px"><svg><use href="#t-aim"/></svg></span>

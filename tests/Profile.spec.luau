@@ -24,7 +24,7 @@ local function sampleInventory()
 	inv.cells[1] = Inventory.newStack(defs.ammo_rifle_sample, 90)
 	inv.cells[5] = Inventory.newStack(defs.med_bandage, 1)
 	inv.safe[2] = Inventory.newStack(defs.item_old_watch, 1)
-	inv.quick[2] = "med_bandage"
+	inv.quick[2] = Inventory.newStack(defs.med_bandage, 1)
 	return inv
 end
 
@@ -40,9 +40,9 @@ return function(t)
 		t.eq(Profile.template().stats.died, 0)
 	end)
 
-	t.test("hồ sơ mới bản 2: chưa có đồ, tiền 0, còn một lần nhận gói khởi đầu", function()
+	t.test("hồ sơ mới bản 3: chưa có đồ, tiền 0, còn một lần nhận gói khởi đầu", function()
 		local data = Profile.template()
-		t.eq(Profile.VERSION, 2)
+		t.eq(Profile.VERSION, 3)
 		t.eq(data.body, nil)
 		t.eq(data.money, 0)
 		t.eq(data.starter.claim, true)
@@ -55,12 +55,12 @@ return function(t)
 		t.eq(#data.orphans, 0)
 	end)
 
-	t.test("nâng hồ sơ bản 1 lên bản 2: giữ số đếm, thêm các trường mới", function()
+	t.test("nâng hồ sơ bản 1 lên bản hiện tại: giữ số đếm, thêm các trường mới", function()
 		local old = { version = 1, inRaid = false, stats = { extracted = 3, died = 4 } } :: any
 		local ok, changed = Profile.migrate(old)
 		t.eq(ok, true)
 		t.eq(changed, true)
-		t.eq(old.version, 2)
+		t.eq(old.version, Profile.VERSION)
 		t.eq(old.stats.extracted, 3)
 		t.eq(old.stats.died, 4)
 		t.eq(old.money, 0)
@@ -107,7 +107,8 @@ return function(t)
 			t.eq(back.cells[2], nil)
 			t.eq(back.safe[2].uid, inv.safe[2].uid)
 			t.eq(back.safe[1], nil)
-			t.eq(back.quick[2], "med_bandage")
+			t.eq(back.quick[2].uid, inv.quick[2].uid)
+			t.eq(back.quick[2].id, "med_bandage")
 			local before, after = Inventory.totals(inv), Inventory.totals(back)
 			for id, count in before do
 				t.eq(after[id], count, id)
@@ -161,9 +162,62 @@ return function(t)
 		t.eq(Profile.storeName(config, 0), "ExtractionGame_Dev_v1")
 	end)
 
+	t.test("kho giả chỉ dùng trong Studio, kể cả khi place lưu sẵn StudioTestNoSave (issue 74)", function()
+		t.eq(Profile.useMockStore(false, nil, true), false, "server thật luôn dùng kho thật")
+		t.eq(Profile.useMockStore(false, nil, nil), false)
+		t.eq(Profile.useMockStore(false, true, nil), false)
+		t.eq(Profile.useMockStore(false, true, true), false)
+	end)
+
+	t.test(
+		"trong Studio mặc định dùng kho giả, chỉ lưu thật khi bật StudioUseRealData (issue 77)",
+		function()
+			t.eq(
+				Profile.useMockStore(true, nil, nil),
+				true,
+				"quên đặt thuộc tính không được ghi kho thật"
+			)
+			t.eq(Profile.useMockStore(true, "true", nil), true, "chỉ đúng giá trị true mới bật lưu thật")
+			t.eq(Profile.useMockStore(true, true, nil), false)
+			t.eq(Profile.useMockStore(true, true, true), true, "StudioTestNoSave thắng khi bật cả hai")
+			t.eq(Profile.useMockStore(true, nil, true), true)
+		end
+	)
+
 	t.test("khóa hồ sơ theo UserId", function()
 		t.eq(Profile.key(Config, 42), "Player_42")
 	end)
+
+	t.test("nâng hồ sơ bản 2 lên bản 3: bỏ phím tắt dùng nhanh cũ, không mất món nào", function()
+		local body = Profile.packInventory(sampleInventory()) :: any
+		body.quick = { ["1"] = "med_bandage", ["3"] = "item_energy_drink" }
+		local old = Profile.template() :: any
+		old.version = 2
+		old.body = viaJson(body)
+		local ok, changed = Profile.migrate(old)
+		t.eq(ok, true)
+		t.eq(changed, true)
+		t.eq(old.version, 3)
+		t.eq(next(old.body.quick), nil)
+		local back, orphans = Profile.unpackInventory(old.body, defs)
+		t.eq(#orphans, 0)
+		t.eq(back.cells[5].id, "med_bandage")
+		t.eq(next(back.quick), nil)
+	end)
+
+	t.test(
+		"mở túi đồ: id phím tắt cũ trong ngăn dùng nhanh bị bỏ qua, ngăn ngoài giới hạn vào orphans",
+		function()
+			local packed = viaJson(Profile.packInventory(sampleInventory())) :: any
+			packed.quick["1"] = "med_bandage"
+			packed.quick["9"] = packed.quick["2"]
+			packed.quick["2"] = nil
+			local back, orphans = Profile.unpackInventory(packed, defs)
+			t.eq(next(back.quick), nil)
+			t.eq(#orphans, 1)
+			t.eq(orphans[1].id, "med_bandage")
+		end
+	)
 
 	t.test("hồ sơ đúng bản: không đổi gì", function()
 		local data = Profile.template() :: any
@@ -292,13 +346,14 @@ return function(t)
 			local saved = viaJson(data) -- server tắt hay người chơi thoát: hồ sơ lưu với cờ còn bật
 			local quit, lost = Profile.resolveQuitInRaid(saved, defs)
 			t.eq(quit, true)
-			t.eq(lost, 4) -- súng, balo, đạn, băng
+			t.eq(lost, 5) -- súng, balo, đạn, băng trong balo, băng trong ngăn dùng nhanh
 			t.eq(saved.starter.claim, true)
 			local back = Profile.unpackInventory(saved.body, defs)
 			t.eq(back.equipment.melee and back.equipment.melee.uid, knife)
 			t.eq(back.equipment.gun1, nil)
 			t.eq(back.equipment.backpack, nil)
 			t.eq(next(back.cells), nil)
+			t.eq(next(back.quick), nil)
 			t.eq(back.safe[2].uid, watch)
 		end
 	)

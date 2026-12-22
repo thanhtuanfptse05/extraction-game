@@ -45,6 +45,7 @@ return function(t)
 		local knife = inv.equipment.melee and inv.equipment.melee.id
 		local safeAmmo = Inventory.newStack(Items.byId.ammo_rifle_sample, 50)
 		inv.safe[1] = safeAmmo
+		inv.quick[1] = Inventory.newStack(Items.byId.med_bandage, 1)
 		local lost = Raid.loseOnDeath(inv)
 		t.ok(lost > 0)
 		t.eq(inv.equipment.melee and inv.equipment.melee.id, knife)

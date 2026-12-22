@@ -62,7 +62,7 @@ Tuán yêu cầu game hỗ trợ được mọi ngôn ngữ mà Roblox hỗ tr�
 ## Vùng được sửa
 
 Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, file cấu hình, `.github/`, `.claude/`, `.agents/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
-**Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`. Không bao giờ đụng `assets/maps/` (của Tuán).
+**Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`, và trừ dữ liệu mẫu GĐ1 đến GĐ4 trên nhánh `claude/gd1-*` đến `claude/gd4-*` (mỗi file một luồng giữ, xem `docs/OWNERSHIP.md`). Không bao giờ đụng `assets/maps/` (của Tuán).
 
 ## Cấu trúc
 
@@ -123,8 +123,8 @@ lune run scripts/check-places
 
 ## Studio MCP
 
-- Chạy thử qua Remote Control trên máy TJOL của Tuán (từ 19/12/2026; trước đó là máy DESKTOP), repo ở `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game` (đường dẫn có dấu cách: đặt trong ngoặc kép khi gõ lệnh). Hai `rojo serve` (34873 căn cứ, 34872 trận) tắt khi khởi động lại máy: bật lại trong thư mục repo. Mỗi AI một cửa sổ Studio: Claude mở place game, Codex mở place AssetGallery. Xác nhận đúng place trước khi làm.
+- Chạy thử qua Remote Control trên máy TJOL của Tuán (từ 19/12/2026; trước đó là máy DESKTOP), repo ở `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game` (đường dẫn có dấu cách: đặt trong ngoặc kép khi gõ lệnh). Worktree riêng của một luồng đặt cạnh repo trong `Roblox Design`, log và ảnh chạy thử ở `Roblox Design\extraction-game-chay-thu`. Hai `rojo serve` (34873 căn cứ, 34872 trận) tắt khi khởi động lại máy: bật lại trong thư mục repo. Mỗi AI một cửa sổ Studio: Claude mở place game, Codex mở place AssetGallery. Xác nhận đúng place trước khi làm.
 - Game Dev là experience "Extraction Dev": căn cứ là place bắt đầu 132677191436065 (`rojo serve base.project.json`, cổng 34873), trận là place "map" 109272780454802 (`rojo serve`, cổng 34872).
-- Khi test đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server.
+- Play trong Studio mặc định dùng kho giả, không ghi vào kho thật của game Dev (issue 77). Chỉ khi cần thử lưu thật mới đặt `workspace:SetAttribute("StudioUseRealData", true)` ở chế độ Edit trước Play (hồ sơ nạp lúc người chơi vào, đặt khi đang Play là muộn), và xóa ngay sau Stop. Ngoài Studio mọi thuộc tính này bị bỏ qua, server thật luôn dùng kho thật (issue 74).
 - Code chỉ sửa trong repo rồi đồng bộ qua Rojo, không sửa script trực tiếp trong Studio.
 - Lưu qua MCP không publish. Publish luôn do Tuán bấm.

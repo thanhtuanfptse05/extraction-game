@@ -1,6 +1,7 @@
 --!strict
 -- Hồ sơ người chơi: cấu trúc, số phiên bản, nâng cấp, cờ "đang trong trận" (phiếu G2.1),
--- bản 2 có đồ trên người, rương kho, phòng, tiền, nhiệm vụ, kinh nghiệm (phiếu GĐ0.4).
+-- bản 2 có đồ trên người, rương kho, phòng, tiền, nhiệm vụ, kinh nghiệm (phiếu GĐ0.4), bản 3 ngăn dùng
+-- nhanh chứa đồ thật (hợp đồng v5, D-084).
 -- Logic thuần, không đụng engine, test bằng tests/Profile.spec.luau. Cách dùng: docs/data.md.
 --
 -- Đổi cấu trúc hồ sơ:
@@ -17,7 +18,7 @@ type Stack = Types.Stack
 
 local Profile = {}
 
-Profile.VERSION = 2
+Profile.VERSION = 3
 
 export type Stats = {
 	extracted: number, -- TẠM (phiếu G2.1): số trận đã rút, để kiểm phần lưu
@@ -30,7 +31,7 @@ export type PackedInventory = {
 	equipment: { [string]: Stack },
 	cells: { [string]: Stack },
 	safe: { [string]: Stack },
-	quick: { [string]: string },
+	quick: { [string]: Stack }, -- ngăn dùng nhanh (bản 3; bản 2 ghi id món của phím tắt)
 }
 
 -- Một rương kho trong phòng riêng (D-012, D-018). `kind`: id loại rương (dữ liệu ở GĐ2).
@@ -90,6 +91,9 @@ export type Data = {
 	-- Món đọc lại không được (id không còn trong Data, ô sai). Giữ nguyên để sửa bằng bước nâng cấp,
 	-- không bao giờ tự xóa.
 	orphans: { Stack },
+	-- GĐ1.0 (trường tùy chọn, không tăng bản): trạng thái xấu mang theo người khi rút về (D-033).
+	-- StatusService ghi khi rút, xóa khi chết, đọc khi vào trận. nil: không có trạng thái nào.
+	statuses: { Types.StatusEntry }?,
 }
 
 export type StoreConfig = {
@@ -112,6 +116,15 @@ local function addV2(data: { [string]: any })
 	data.orphans = {}
 end
 
+-- Bản 3 (hợp đồng v5, D-084): ngăn dùng nhanh chứa đồ thật thay cho phím tắt ghi id món. Phím tắt cũ không
+-- giữ đồ nào (đồ vẫn nằm trong balo) nên bỏ đi, không mất món nào.
+local function addV3(data: { [string]: any })
+	local body = data.body
+	if type(body) == "table" then
+		body.quick = {}
+	end
+end
+
 -- Hồ sơ mới của người chơi lần đầu vào game.
 function Profile.template(): Data
 	local data: { [string]: any } = {
@@ -131,6 +144,18 @@ function Profile.storeName(config: StoreConfig, gameId: number): string
 	return `{config.storePrefix}_{kind}_v{config.storeVersion}`
 end
 
+-- Có dùng kho giả trong bộ nhớ không.
+--   * Server thật (ngoài Studio): không bao giờ. Place có thể lưu sẵn thuộc tính của Workspace (Team Create),
+--     và dùng kho giả ở server thật là mất dữ liệu (issue 74, P0).
+--   * Studio: mặc định có, vì quên đặt thuộc tính trước Play từng ghi đè hồ sơ thật của game Dev (issue 77).
+--     Chỉ dùng kho thật khi Workspace có StudioUseRealData = true và không có StudioTestNoSave = true.
+function Profile.useMockStore(isStudio: boolean, useRealData: any, noSave: any): boolean
+	if not isStudio then
+		return false
+	end
+	return noSave == true or useRealData ~= true
+end
+
 function Profile.key(config: StoreConfig, userId: number): string
 	return `{config.keyPrefix}{userId}`
 end
@@ -140,6 +165,8 @@ local STEPS: { [number]: (data: { [string]: any }) -> () } = {
 	-- Bản 1 (G2.1) chỉ có cờ đang trong trận và số đếm. Bản 2 thêm đồ, tiền, phòng, tiến trình.
 	-- Hồ sơ bản 1 chưa từng lưu đồ: người chơi vào lại như người mới, còn một lần nhận gói khởi đầu.
 	[1] = addV2,
+	-- Bản 2 lên 3: bỏ phím tắt dùng nhanh cũ (id món), ngăn dùng nhanh giờ chứa đồ thật.
+	[2] = addV3,
 }
 
 -- Đưa hồ sơ vừa tải về đúng bản hiện tại.
@@ -248,10 +275,14 @@ function Profile.unpackInventory(
 			table.insert(orphans, stack)
 		end
 	end
-	for key, id in quick do
+	-- Ngăn dùng nhanh chứa đồ thật từ hợp đồng v5. Hồ sơ cũ ghi id món (phím tắt, không phải đồ): bỏ qua.
+	local quickLimit = Inventory.quickCount(inv, defs)
+	for key, stack in quick do
 		local index = slotIndex(key)
-		if index and type(id) == "string" and defs[id] then
-			inv.quick[index] = id
+		if usable(stack) and index and index <= quickLimit and inv.quick[index] == nil then
+			inv.quick[index] = Inventory.copyStack(stack)
+		elseif type(stack) == "table" then
+			table.insert(orphans, stack)
 		end
 	end
 	return inv, orphans

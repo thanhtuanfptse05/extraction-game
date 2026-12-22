@@ -1,5 +1,6 @@
 --!strict
 -- Tầm nhìn giới hạn (bản giao phần 1, D-005), phía máy người chơi.
+-- ĐANG TẮT (Config/Vision.enabled = false): Tuán bỏ việc hạn chế tầm nhìn của người chơi ngày 22/12.
 -- Vùng nhìn tính từ nhân vật, không tính từ camera:
 --   * Thế giới tối; nhân vật mang ba đèn có đổ bóng. Bóng của tường chính là mảng tối sau vật cản.
 --     - đèn nón phía trước: vùng nhìn rõ
@@ -16,9 +17,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Vision)
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
+local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local RunService = game:GetService("RunService")
+
+local LightController = require(script.Parent.LightController)
 
 local TARGET_TAG = "VisionTarget"
 
@@ -31,18 +35,49 @@ local function grey(value: number): Color3
 end
 
 -- Thế giới chỉ sáng nhờ ánh sáng chung (theo ngày đêm) và đèn của nhân vật; tắt nắng để nắng không soi cả map.
-local function prepareWorld()
+-- Place có Lighting riêng (default.project.json: nắng, trời chiếu sáng khắp nơi, sương xanh nhạt). Lighting và
+-- Atmosphere nhân bản xuống máy người chơi có thể tới sau khi controller chạy và đè lại số đặt một lần
+-- (lỗi lần chơi thử 22/12: thấy hết cả map). Vì vậy giữ các số này mỗi khung, và theo dõi mọi Atmosphere.
+-- Kiểu ánh sáng phải là Realistic: kiểu Soft (mặc định của place mới) làm cảnh sáng đều dù đã tắt nắng và
+-- ánh sáng trời, nên ngoài vùng nhìn không tối. LightingStyle đặt trong file project (Rojo); script trong game
+-- không được ghi thuộc tính này (cần quyền plugin), đừng đặt ở đây.
+local atmospheres: { [Atmosphere]: boolean } = {}
+
+local function trackAtmosphere(child: Instance)
+	if child:IsA("Atmosphere") then
+		atmospheres[child] = true
+	end
+end
+
+local function untrackAtmosphere(child: Instance)
+	if child:IsA("Atmosphere") then
+		atmospheres[child] = nil
+	end
+end
+
+local BLACK = Color3.new(0, 0, 0)
+
+local function keepWorldDark()
 	Lighting.Brightness = 0
 	Lighting.EnvironmentDiffuseScale = 0
 	Lighting.EnvironmentSpecularScale = 0
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
-	if atmosphere then
+	for atmosphere in atmospheres do
 		atmosphere.Density = Config.horizonDensity
-		atmosphere.Color = Color3.new(0, 0, 0)
-		atmosphere.Decay = Color3.new(0, 0, 0)
+		atmosphere.Offset = 0
+		atmosphere.Color = BLACK
+		atmosphere.Decay = BLACK
 		atmosphere.Glare = 0
-		atmosphere.Haze = 0
+		atmosphere.Haze = Config.horizonHaze
 	end
+end
+
+local function prepareWorld()
+	for _, child in Lighting:GetChildren() do
+		trackAtmosphere(child)
+	end
+	Lighting.ChildAdded:Connect(trackAtmosphere)
+	Lighting.ChildRemoved:Connect(untrackAtmosphere)
+	keepWorldDark()
 end
 
 local lights: { cone: SpotLight?, fade: PointLight? } = {}
@@ -54,10 +89,13 @@ local function applyDayNight()
 	Lighting.Ambient = grey(DayNightMath.lerp(DayNight.ambientDay, DayNight.ambientNight, darkness))
 	Lighting.OutdoorAmbient =
 		grey(DayNightMath.lerp(DayNight.outdoorAmbientDay, DayNight.outdoorAmbientNight, darkness))
-	Lighting.Brightness = 0
+	keepWorldDark()
 	local cone = lights.cone
 	if cone and cone.Parent then
-		cone.Range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+		local range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+		-- Đèn pin hay mũ có đèn đang bật (GĐ1.5): vùng nhìn rõ không ngắn hơn chùm đèn.
+		local beam = LightController.beamRange()
+		cone.Range = Light.coneRange(range, beam ~= nil, beam or 0)
 	end
 	local fade = lights.fade
 	if fade and fade.Parent then
@@ -117,7 +155,30 @@ local function stopSelfShadow(character: Model)
 	character.DescendantAdded:Connect(apply)
 end
 
+-- Vật đang ẩn mà có thêm mảnh mới (đồ trên người của GĐ1.5 dựng sau khi lính hiện ra) thì mảnh đó ẩn theo.
+local watched: { [Instance]: RBXScriptConnection } = {}
+local function watch(target: Instance)
+	if watched[target] then
+		return
+	end
+	watched[target] = target.DescendantAdded:Connect(function(item: Instance)
+		if hidden[target] and (item:IsA("BasePart") or item:IsA("Decal")) then
+			(item :: any).LocalTransparencyModifier = 1
+		end
+	end)
+end
+
+local function unwatch(target: Instance)
+	local connection = watched[target]
+	if connection then
+		connection:Disconnect()
+		watched[target] = nil
+	end
+	hidden[target] = nil
+end
+
 local function setHidden(target: Instance, value: boolean)
+	watch(target)
 	if (hidden[target] == true) == value then
 		return
 	end
@@ -186,6 +247,9 @@ end
 
 -- Điểm có nằm trong vùng nhìn rõ (nón phía trước hoặc vòng quanh thân) lúc này không.
 function VisionController.inClearZone(point: Vector3): boolean
+	if not Config.enabled then
+		return true -- không giới hạn vùng nhìn thì chỗ nào cũng thấy rõ
+	end
 	local cam = workspace.CurrentCamera
 	local player = Players.LocalPlayer
 	local character = player and player.Character
@@ -227,9 +291,7 @@ function VisionController:Start()
 	prepareWorld()
 	RunService.Heartbeat:Connect(applyDayNight)
 
-	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(function(target: Instance)
-		hidden[target] = nil
-	end)
+	CollectionService:GetInstanceRemovedSignal(TARGET_TAG):Connect(unwatch)
 
 	local player = Players.LocalPlayer :: Player
 	if player.Character then

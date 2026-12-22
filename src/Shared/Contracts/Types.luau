@@ -5,6 +5,10 @@
 -- v2 (A8 đói và khát): nhóm "stamina" gộp vào nhóm "food"; ItemUse thêm hunger, thirst.
 -- v3 (GĐ0.2): mỗi món là một bản ghi có mã riêng (uid); bậc, độ bền, mác khóa, loại đạn;
 --     thêm nhóm đồ và ô trang bị (giáp, đội đầu), ô an toàn.
+-- v4 (GĐ1.0): súng thêm nhóm súng, giảm sát thương theo cự ly, độ ồn, thời gian cầm lên, chế độ bắn
+--     (bắt buộc); đồ sửa giáp, đèn, đồ y tế chữa trạng thái xấu; kẻ địch mặc giáp; kiểu trúng đòn HitInfo;
+--     trạng thái xấu StatusId; món trỏ tới model bằng `model`. Hợp đồng model ở Contracts/Assets, tên thuộc tính
+--     nhân vật ở Contracts/Attributes.
 -- Kiểu cho asset (bảng màu, luật model, file meta) thêm sau khi Tuán duyệt art bible.
 
 -- Kích thước theo stud, trục Roblox: x ngang, y cao, z sâu.
@@ -27,18 +31,50 @@ export type ItemKind =
 	| "helmet"
 	| "headgear"
 	| "light"
+	| "rig"
 	| "repair"
 	| "material"
 	| "cash"
 	| "quest"
 
+-- Trạng thái xấu của tầng game (D-021, D-033): chảy máu, gãy xương, và chấn thương ba mức nặng dần
+-- (choáng, đau, vết thương nặng). Map có thể thêm trạng thái riêng nên kiểu là chuỗi; danh sách chuẩn ở
+-- STATUS_IDS bên dưới.
+export type StatusId = string
+
+-- Một trạng thái xấu đang có. `left` = giây còn lại với trạng thái tự hết; thiếu là kéo dài tới khi chữa.
+-- Dùng cho Remote StatusState và cho hồ sơ (trạng thái mang theo người giữa các trận, D-033).
+export type StatusEntry = {
+	id: StatusId,
+	left: number?,
+}
+
 -- Tác dụng khi dùng (hồi máu, thể lực, đói, khát), rải đều trong `duration` giây.
+-- Đồ y tế (D-021): `cures` là các trạng thái món này chữa; `cureAll` thì chữa mọi trạng thái trong một lần.
 export type ItemUse = {
 	health: number?,
 	stamina: number?,
 	hunger: number?,
 	thirst: number?,
 	duration: number,
+	cures: { StatusId }?,
+	cureAll: boolean?,
+}
+
+-- Đồ sửa giáp (D-019, D-055): sửa giáp thân hay giáp đầu, hồi bao nhiêu độ bền khi cùng cấp với giáp.
+-- Cấp của đồ sửa là `rank` của món. Luật giảm độ hồi theo chênh cấp nằm ở Util/Armor (luồng giáp).
+export type RepairSpec = {
+	target: "armor" | "helmet",
+	points: number,
+}
+
+-- Đèn (D-014, D-020, D-083): đèn pin cầm tay (kind light) và mũ có đèn (kind headgear).
+-- Độ bền tối đa là `durability` của món; bật đèn thì độ bền hao `drain` mỗi giây.
+export type LightSpec = {
+	range: number, -- stud
+	brightness: number,
+	angle: number, -- độ, bề rộng chùm sáng
+	drain: number, -- độ bền mỗi giây khi bật
 }
 
 export type ItemDef = {
@@ -58,6 +94,14 @@ export type ItemDef = {
 	weapon: string?, -- kind gun/melee: id trong Data/Weapons
 	cells: number?, -- kind backpack: số ô thêm
 	capacity: number?, -- kind backpack: kg sức mang thêm
+	-- kind rig (túi đeo ngực, D-084 đến D-087): số ngăn dùng nhanh thêm vào sau các ô cố định. Túi không có
+	-- độ bền, không cộng sức mang, không hiện trên nhân vật. Số ngăn là thông số tạm.
+	pouches: number?,
+	repair: RepairSpec?, -- kind repair
+	light: LightSpec?, -- kind light, và headgear có đèn
+	-- Mã model (Contracts/Assets, danh mục src/Shared/Models). nil: khối xám theo nhóm món. Nhiều món dùng chung
+	-- được một model; đổi model của món thì chỉ đổi trường này.
+	model: string?,
 }
 
 -- Độ lệch đạn theo tư thế, đơn vị độ (bản giao phần 3).
@@ -67,9 +111,32 @@ export type Spread = {
 	sprint: number,
 }
 
+-- Sáu nhóm súng (D-022), mỗi nhóm một loại đạn riêng (D-020).
+export type GunGroup = "pistol" | "smg" | "shotgun" | "rifle" | "sniper" | "mg"
+
+-- Chế độ bắn (D-022): phát một, loạt ngắn, liên thanh. Khẩu có nhiều chế độ thì đổi bằng một nút.
+export type FireMode = "semi" | "burst" | "auto"
+
+-- Giảm sát thương theo khoảng cách (D-022): đủ sát thương tới `start` stud, giảm đều tới `stop` stud,
+-- xa hơn thì nhân `minMul`. Khoảng cách không đổi việc xuyên hay bị chặn (D-051 G6).
+export type Falloff = {
+	start: number,
+	stop: number,
+	minMul: number,
+}
+
+-- Đặc tính gây trạng thái xấu của một đòn (D-021): súng, dao, quái. Chỉ đòn xuyên giáp hoặc trúng chỗ không
+-- giáp mới tung tỉ lệ. "bleeding", "fracture" là trạng thái thẳng; "trauma" là chấn thương, mức (choáng, đau,
+-- vết thương nặng) do độ mạnh của đòn quyết định (luật ở Util/Status, luồng trạng thái xấu).
+export type StatusTrait = {
+	status: string, -- "bleeding" | "fracture" | "trauma" (chuỗi thường vì luau-lsp nới kiểu chữ trong bảng; test kiểm)
+	chance: number, -- 0..1
+}
+
 export type GunDef = {
 	id: string,
 	kind: "gun",
+	group: GunGroup,
 	damage: number,
 	rpm: number,
 	magazine: number,
@@ -84,6 +151,15 @@ export type GunDef = {
 	bloomRecover: number, -- độ/giây
 	recoilPitch: number, -- độ, giật camera lên mỗi phát
 	recoilYaw: number, -- độ, giật ngang ngẫu nhiên tối đa
+	falloff: Falloff,
+	noise: number, -- stud, kẻ địch trong bán kính này nghe tiếng súng (D-008, D-022)
+	drawTime: number, -- giây, cầm súng lên khi đang cầm món khác (D-022)
+	fireModes: { FireMode }, -- phần tử đầu là chế độ mặc định
+	burstCount: number?, -- số viên một loạt ngắn (có "burst" trong fireModes)
+	pellets: number?, -- súng săn bắn chùm: số viên mỗi phát (thiếu là 1)
+	pelletSpread: number?, -- độ, độ tỏa của chùm viên quanh hướng bắn
+	pierce: number?, -- số mục tiêu viên đạn bắn xuyên qua thêm (thiếu là 0)
+	statusTraits: { StatusTrait }?,
 }
 
 export type MeleeDef = {
@@ -93,6 +169,8 @@ export type MeleeDef = {
 	range: number,
 	cooldown: number,
 	arc: number, -- độ, bề rộng vùng chém phía trước
+	penTier: number?, -- cấp xuyên của nhát chém (thiếu là 1)
+	statusTraits: { StatusTrait }?,
 }
 
 export type WeaponDef = GunDef | MeleeDef
@@ -132,6 +210,14 @@ export type EnemyDef = {
 	loot: string, -- id bảng tỉ lệ cho xác
 	bodyColor: { number }?, -- màu khối xám tạm {r, g, b} 0-255
 	scale: number?,
+	-- Lính mặc giáp và dùng đạn có cấp theo cùng luật với người chơi (D-019, D-051 G3).
+	armor: string?, -- id món giáp thân
+	helmet: string?, -- id món giáp đầu
+	ammo: string?, -- lính: id món đạn đang dùng (quyết định cấp xuyên)
+	-- Quái (D-019): cấp xuyên của đòn cắn; lớp da hoặc vỏ tính như giáp có cấp (thiếu là không có).
+	penTier: number?,
+	hide: { tier: number, durability: number }?,
+	statusTraits: { StatusTrait }?, -- quái: đặc tính gây trạng thái xấu của đòn cắn (D-021)
 }
 
 -- Mác khóa (D-012, D-015, D-052, D-082): không bán, không trao đổi, không lục được từ xác người chơi.
@@ -147,27 +233,57 @@ export type Stack = {
 	count: number,
 	mag: number?, -- súng: số viên đang nằm trong băng
 	magAmmo: string?, -- súng: id món đạn đang nằm trong băng
-	durability: number?, -- độ bền còn lại (món có ItemDef.durability)
+	durability: number?, -- độ bền còn lại (món có ItemDef.durability). Mòn giáp và hao đèn sửa thẳng trường này
+	-- ngoài giao dịch (như băng đạn khi bắn); DataService.saveBody lúc hết trận lưu lại.
 	maxDurability: number?, -- độ bền tối đa hiện tại; giảm sau mỗi lần sửa (D-019)
 	lock: ItemLock?,
 	quest: string?, -- lock = "quest": id nhiệm vụ đã giao món này
+	ammoPick: string?, -- súng: id món đạn người chơi chọn cho lần thay đạn tới (nút đổi cấp đạn, D-020, D-054)
+	fireMode: string?, -- súng: chế độ bắn đang chọn (FireMode)
+	-- Đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`. Sửa thừa thì phần thừa ở lại để dùng tiếp
+	-- (Tuán chọn 2026-12-19, phiếu GĐ1.2 câu 1).
+	points: number?,
 }
 
--- Ô trang bị trên người (D-009, D-014, D-019, D-022): balo, hai ô súng như nhau, cận chiến,
--- giáp thân, một ô đội đầu (giáp đầu hoặc mũ đặc biệt).
-export type EquipSlot = "backpack" | "gun1" | "gun2" | "melee" | "armor" | "head"
+-- Ô trang bị trên người (D-009, D-014, D-019, D-022, D-087): balo, hai ô súng như nhau, cận chiến,
+-- giáp thân, một ô đội đầu (giáp đầu hoặc mũ đặc biệt), túi đeo ngực.
+export type EquipSlot = "backpack" | "gun1" | "gun2" | "melee" | "armor" | "head" | "rig"
 
 -- Đồ trên người một người chơi. Server giữ bản gốc; client chỉ nhận bản sao.
 export type Inventory = {
 	equipment: { [string]: Stack }, -- khóa là EquipSlot
 	cells: { [number]: Stack }, -- ô balo 1..n, có thể trống
 	safe: { [number]: Stack }, -- ô an toàn 1..n dưới balo (D-012), chết vẫn giữ
-	quick: { [number]: string }, -- ô dùng nhanh 1..4 (phím 4 đến 7) -> id item
+	-- Ngăn dùng nhanh (D-084 đến D-087, hợp đồng v5): ngăn chứa đồ thật như ô balo (mọi món, một món một ô,
+	-- xếp chồng như balo), không phải phím tắt. Ô 1..quickSlots là ô cố định, sau đó là các ngăn của túi
+	-- đeo ngực đang đeo (ItemDef.pouches). Phím 4, 5, 6... theo thứ tự ô. Chết thì mất như ô balo.
+	quick: { [number]: Stack },
 }
 
 export type Kit = {
 	equipment: { [string]: string },
 	items: { { item: string, count: number } },
+}
+
+-- Vùng trúng (D-019): giáp đầu che đầu, giáp thân che mọi phần còn lại.
+export type HitZone = "head" | "body"
+
+-- Một đòn trúng, sau khi tính giáp. CombatService phát qua `onHit` (luồng giáp dựng, GĐ1.2);
+-- StatusService đọc để gây trạng thái xấu (GĐ1.4): chỉ đòn `penetrated` mới có tỉ lệ gây trạng thái (D-021).
+export type HitInfo = {
+	target: Model,
+	source: Model?,
+	weapon: string?, -- id vũ khí (súng, dao) hoặc id kẻ địch khi là quái cắn
+	ammo: string?, -- id món đạn; nil với cận chiến và quái
+	penTier: number, -- cấp xuyên của đòn (đạn, cận chiến, quái)
+	zone: HitZone,
+	baseDamage: number, -- sau giảm theo cự ly, trước giáp và trúng đầu
+	damage: number, -- sát thương thật, sau giáp và trúng đầu
+	armored: boolean, -- vùng trúng có giáp còn độ bền
+	penetrated: boolean, -- true: xuyên giáp, không có giáp hoặc giáp hết độ bền; false: giáp chặn
+	armorWear: number, -- độ bền giáp mất vì đòn này (0 nếu không có giáp)
+	killed: boolean,
+	statusTraits: { StatusTrait }?, -- bên gây đòn điền từ GunDef, MeleeDef hay EnemyDef để StatusService khỏi tra Data
 }
 
 -- Trạng thái của người chơi trong một trận (A7, D-010).
@@ -182,4 +298,14 @@ export type RaidSummary = {
 	xp: number?, -- chừa khung kinh nghiệm và cấp, chưa tính
 }
 
-return {}
+-- Trạng thái xấu chuẩn của tầng game (D-021). "stun", "pain", "heavy_wound" là ba mức chấn thương.
+local STATUS_IDS: { StatusId } = { "bleeding", "fracture", "stun", "pain", "heavy_wound" }
+table.freeze(STATUS_IDS)
+
+local GUN_GROUPS: { GunGroup } = { "pistol", "smg", "shotgun", "rifle", "sniper", "mg" }
+table.freeze(GUN_GROUPS)
+
+return table.freeze({
+	STATUS_IDS = STATUS_IDS,
+	GUN_GROUPS = GUN_GROUPS,
+})

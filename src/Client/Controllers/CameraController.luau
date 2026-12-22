@@ -1,10 +1,11 @@
 --!strict
 -- Camera góc thứ ba sau lưng nhân vật (bản giao phần 1, D-005; phiếu A2).
 --   * Chuột khóa giữa màn hình, xoay chuột là xoay camera. Giữ Alt trái để nhả chuột.
---   * Lăn chuột thu phóng trong khoảng hẹp. Tường chặn camera.
+--   * Lăn chuột thu phóng trong khoảng hẹp. Tường chặn camera; vật nấp thấp (tag "Cover", GĐ1.5) thì không.
 --   * Nhân vật luôn quay mặt theo hướng camera, kể cả khi bước lùi, bước ngang.
 -- Thông số: Shared/Config/Movement.luau (tạm).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,6 +20,8 @@ local BIND_NAME = "GameThirdPersonCamera"
 
 local CameraController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
+local wheelBlocked: (() -> boolean)? = nil
+
 local yaw = 0
 local pitch = math.rad(-15)
 local distance = CAM.distance
@@ -27,7 +30,31 @@ local lastFade = 0
 local aiming = false
 local aimBlend = 0
 local recoilDebt = 0 -- độ giật còn chưa hạ về (radian)
+local shakeAmount = 0 -- độ, biên độ rung (choáng, GĐ1.4)
+local shakeSpeed = 1 -- vòng mỗi giây
 local AIM_SPEED = 10 -- tốc độ chuyển sang ngắm (lần/giây)
+local COVER_TAG = "Cover"
+local MAX_COVER_SKIPS = 4
+
+-- Tia từ tâm nhìn ra chỗ camera muốn đặt; bỏ qua vật nấp (đi xuyên qua) để camera không bị kéo lại gần.
+local function cameraHit(origin: Vector3, offset: Vector3, params: RaycastParams): RaycastResult?
+	local start = origin
+	local remaining = offset
+	for _ = 1, MAX_COVER_SKIPS do
+		local hit = workspace:Raycast(start, remaining, params)
+		if hit == nil or not CollectionService:HasTag(hit.Instance, COVER_TAG) then
+			return hit
+		end
+		local travelled = (hit.Position - start).Magnitude + 0.05
+		local left = remaining.Magnitude - travelled
+		if left <= 0 then
+			return nil
+		end
+		start = hit.Position + remaining.Unit * 0.05
+		remaining = remaining.Unit * left
+	end
+	return nil
+end
 
 -- Hướng nhìn ngang hiện tại (đơn vị, trên mặt phẳng), cho di chuyển và lăn né dùng.
 function CameraController.flatForward(): Vector3
@@ -49,6 +76,12 @@ function CameraController.kick(pitchDeg: number, yawDeg: number)
 	pitch = math.clamp(pitch + math.rad(pitchDeg), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	recoilDebt += pitch - before
 	yaw += math.rad(yawDeg)
+end
+
+-- Rung camera nhỏ và chậm (choáng, GĐ1.4). 0 là tắt. Không đổi hướng ngắm thật, chỉ lệch hình.
+function CameraController.setShake(amountDeg: number, cyclesPerSecond: number)
+	shakeAmount = math.max(0, amountDeg)
+	shakeSpeed = math.max(0.1, cyclesPerSecond)
 end
 
 -- Chuột đang bị khóa giữa màn hình (đang điều khiển camera).
@@ -119,13 +152,19 @@ local function update(dt: number)
 		params.FilterDescendantsInstances = { model }
 	end
 	local offset = wanted - focus
-	local hit = workspace:Raycast(focus, offset, params)
+	local hit = cameraHit(focus, offset, params)
 	local position = wanted
 	if hit then
 		position = hit.Position - offset.Unit * 0.5
 	end
 
-	camera.CFrame = CFrame.new(position) * rotation
+	local shake = CFrame.identity
+	if shakeAmount > 0 then
+		local t = os.clock() * shakeSpeed * math.pi * 2
+		shake =
+			CFrame.Angles(math.rad(shakeAmount * 0.6 * math.sin(t * 1.3 + 1)), math.rad(shakeAmount * math.sin(t)), 0)
+	end
+	camera.CFrame = CFrame.new(position) * rotation * shake
 	camera.Focus = CFrame.new(focus)
 
 	-- Camera bị tường đẩy sát vào người: làm nhân vật mờ đi để không che màn hình.
@@ -149,6 +188,11 @@ local function onCharacter(model: Model)
 	end
 end
 
+-- Hàm trả true khi lăn chuột đang dành cho việc khác (danh sách chọn vật lục cạnh tâm ngắm, GĐ1.1).
+function CameraController.setWheelBlocked(check: (() -> boolean)?)
+	wheelBlocked = check
+end
+
 function CameraController:Start()
 	local player = Players.LocalPlayer :: Player
 	if player.Character then
@@ -158,6 +202,10 @@ function CameraController:Start()
 
 	UserInputService.InputChanged:Connect(function(input: InputObject, processed: boolean)
 		if processed or input.UserInputType ~= Enum.UserInputType.MouseWheel then
+			return
+		end
+		-- Danh sách chọn vật lục đang dùng lăn chuột (GĐ1.1): không thu phóng.
+		if wheelBlocked and wheelBlocked() then
 			return
 		end
 		distance = math.clamp(distance - input.Position.Z * CAM.zoomStep, CAM.zoomMin, CAM.zoomMax)

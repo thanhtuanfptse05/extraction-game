@@ -2,13 +2,13 @@
 
 Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/DataService.luau`, logic thuần `src/Shared/Util/Profile.luau`, số tạm `src/Shared/Config/Data.luau`, test `tests/Profile.spec.luau`.
 
-## Hồ sơ bản 2
+## Hồ sơ bản 3
 
 | Trường | Nghĩa | Nguồn |
 |---|---|---|
-| `version` | Số phiên bản hồ sơ (hiện là 2) | |
+| `version` | Số phiên bản hồ sơ (hiện là 3) | |
 | `inRaid` | Đang trong trận. Còn bật lúc vào game nghĩa là lần trước thoát giữa trận hay server sập: tính là chết | D-010, D-035, D-063 |
-| `body` | Đồ trên người: ô trang bị, ô balo, ô an toàn, ô dùng nhanh. `nil` khi chưa từng có đồ | D-010, D-012 |
+| `body` | Đồ trên người: ô trang bị (kể cả túi đeo ngực), ô balo, ô an toàn, ngăn dùng nhanh (bản 3: chứa đồ thật). `nil` khi chưa từng có đồ | D-010, D-012, D-084 |
 | `money` | Tiền: một con số trong tài khoản | D-015 |
 | `chests` | Rương kho theo uid của rương: loại rương và các ô | D-012, D-018 |
 | `room` | Phòng riêng: bậc nâng cấp và các thứ đặt trên lưới (rương, bàn, giường...) | D-018 |
@@ -17,11 +17,14 @@ Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/Da
 | `quests` | Nhiệm vụ đang làm (đếm theo mục tiêu) và đã xong | D-016 |
 | `starter.claim` | Quyền nhận gói khởi đầu: người mới có một lần, chết thì bật, nhận thì tắt | D-012, D-051 |
 | `orphans` | Món đọc lại không được (id đã xóa khỏi Data, ô sai). Giữ nguyên, không tự xóa | |
+| `statuses` | Tùy chọn (GĐ1.0, không tăng bản): trạng thái xấu mang theo người khi rút về. `DataService.getStatuses`, `setStatuses`; StatusService ghi khi rút, xóa khi chết | D-021, D-033 |
 | `stats` | TẠM: số lần rút và chết, để kiểm phần lưu | G2.1 |
 
 Mỗi món lưu nguyên bản ghi của hợp đồng v3 (`uid`, `id`, `count`, băng đạn, độ bền, mác khóa). DataStore lưu JSON, nên ô đồ lưu với khóa chuỗi (`"1"`, `"5"`): `Profile.packInventory` và `Profile.unpackInventory` đổi qua lại.
 
 Hồ sơ bản 1 được nâng lên bản 2 khi tải (`STEPS[1]`): giữ số đếm, thêm các trường mới; người chơi vào lại như người mới, còn một lần nhận gói khởi đầu.
+
+Hồ sơ bản 2 được nâng lên bản 3 khi tải (`STEPS[2]`, hợp đồng v5): `body.quick` cũ ghi id món của phím tắt dùng nhanh, đồ vẫn nằm trong balo, nên bước này chỉ xóa phím tắt, không mất món nào. Từ bản 3 mỗi ngăn dùng nhanh lưu nguyên bản ghi như ô balo. Server bản cũ gặp hồ sơ bản 3 thì từ chối đọc (không lưu đè).
 
 Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `quests`) mới là chỗ trống; Service của giai đoạn đó điền vào.
 
@@ -38,7 +41,8 @@ Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `q
 |---|---|
 | Game chính (`game.GameId` bằng `Config/Data.mainGameId`) | `ExtractionGame_Main_v1` |
 | Mọi nơi khác: game Dev, Studio, place lạ | `ExtractionGame_Dev_v1` |
-| Studio có `workspace.StudioTestNoSave = true` | kho giả trong bộ nhớ, tắt Play là mất |
+| Studio (mặc định) | kho giả trong bộ nhớ, tắt Play là mất (issue 77) |
+| Studio có `workspace.StudioUseRealData = true` (và không có `StudioTestNoSave = true`) | kho thật như dòng trên, Output cảnh báo |
 | Studio chưa bật API Services | ProfileStore tự dùng kho giả |
 
 `mainGameId = 0` nghĩa là chưa có game chính: mọi nơi đều dùng kho Dev. Chỉ ghi GameId của game chính vào Config khi Tuán đã tạo game chính.
@@ -84,8 +88,9 @@ Trường mới chỉ thêm (không đổi tên, không đổi kiểu) thì `Rec
 
 ## Thử trong Studio
 
-- Thử nhanh: đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server, dữ liệu không ra kho thật.
-- Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Bỏ `StudioTestNoSave`, Play, Stop, Play lại. Output in số món trên người và tiền khi tải hồ sơ.
+- Thử nhanh: cứ Play. Studio mặc định dùng kho giả, dữ liệu không ra kho thật (Output in "Studio: dùng kho giả").
+- Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Ở chế độ Edit đặt `workspace:SetAttribute("StudioUseRealData", true)` rồi Play, Stop, Play lại. Output in số món trên người và tiền khi tải hồ sơ. Phải đặt trước Play, vì DataService chỉ đọc thuộc tính lúc nạp hồ sơ người chơi. Thử xong thì xóa thuộc tính.
+- Ngoài Studio cả `StudioUseRealData` lẫn `StudioTestNoSave` (thuộc tính cũ) đều bị bỏ qua: server thật luôn dùng kho thật, Output báo lỗi nếu place còn lưu thuộc tính (issue 74). Trong Studio `StudioTestNoSave = true` vẫn ép kho giả.
 
 ## Trường tạm
 

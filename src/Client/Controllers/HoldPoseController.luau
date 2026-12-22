@@ -1,0 +1,114 @@
+--!strict
+-- Tư thế cầm món trên tay (phiếu GĐ1.3 mục 8): đang cầm súng, dao hay đèn thì tay phải giơ ra trước, để món chĩa
+-- theo hướng nhân vật thay vì buông dọc người. Máy người chơi chạy hoạt ảnh trên nhân vật của mình; Roblox tự gửi
+-- hoạt ảnh đó cho người khác. Hoạt ảnh là thông số tạm (Config/Combat.holdPose) tới khi có hoạt ảnh riêng.
+--
+-- Chơi thử 20/12: đang cầm súng mà không có track nào của hoạt ảnh này, cũng không có dòng lỗi. Nên: tự giữ cờ
+-- "muốn chạy" thay vì đọc IsPlaying (đổi Held nhanh trong lúc track đang mờ dần thì IsPlaying vẫn true, Play bị bỏ
+-- qua), nạp lại nếu lần nạp đầu hỏng (nhân vật chưa vào workspace), và chạy lại khi track bị dừng từ chỗ khác.
+-- Output ghi lúc bắt đầu chạy và lúc bị dừng từ chỗ khác, để lần chơi thử sau biết chuyện gì xảy ra.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+
+local HoldPoseController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+
+local MAX_LOAD_TRIES = 3
+
+local function watch(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if humanoid == nil or not humanoid:IsA("Humanoid") then
+		Log.warn("tư thế cầm: không thấy Humanoid")
+		return
+	end
+	local animator = humanoid:FindFirstChildOfClass("Animator") or humanoid:WaitForChild("Animator", 10)
+	if animator == nil or not animator:IsA("Animator") then
+		Log.warn("tư thế cầm: không thấy Animator")
+		return
+	end
+	local animation = Instance.new("Animation")
+	animation.AnimationId = Config.holdPose.animation
+	local track: AnimationTrack? = nil
+	local tries = 0
+	local wanted = false
+	local announced = false
+	local warnedStop = false
+
+	local function load(): AnimationTrack?
+		if track ~= nil or tries >= MAX_LOAD_TRIES then
+			return track
+		end
+		if not character:IsDescendantOf(workspace) then
+			return nil -- chưa vào workspace thì Animator chưa nạp được; lần đổi Held sau thử lại
+		end
+		tries += 1
+		local ok, result = pcall(function(): AnimationTrack
+			return animator:LoadAnimation(animation)
+		end)
+		if not ok then
+			Log.warn(`tư thế cầm: không nạp được hoạt ảnh (lần {tries}): {result}`)
+			return nil
+		end
+		local loaded = result
+		loaded.Priority = Enum.AnimationPriority.Action
+		loaded.Looped = true
+		loaded.Stopped:Connect(function()
+			if wanted and character.Parent ~= nil then
+				if not warnedStop then
+					warnedStop = true
+					Log.warn("tư thế cầm: hoạt ảnh bị dừng từ chỗ khác khi đang cầm, chạy lại")
+				end
+				loaded:Play(Config.holdPose.fade)
+			end
+		end)
+		track = loaded
+		return loaded
+	end
+
+	local function update()
+		local held = character:GetAttribute(Attributes.Held)
+		local holding = type(held) == "string" and held ~= ""
+		local current = load()
+		if current == nil then
+			wanted = false -- chưa có track: lần đổi Held sau tính lại từ đầu
+			return
+		end
+		if holding == wanted then
+			return
+		end
+		wanted = holding
+		if holding then
+			current:Play(Config.holdPose.fade)
+			if not announced then
+				announced = true
+				Log.info(`tư thế cầm: chạy {Config.holdPose.animation} (Held = {held})`)
+			end
+		else
+			current:Stop(Config.holdPose.fade)
+		end
+	end
+
+	character:GetAttributeChangedSignal(Attributes.Held):Connect(update)
+	character.AncestryChanged:Connect(function()
+		if character:IsDescendantOf(workspace) then
+			update()
+		end
+	end)
+	update()
+end
+
+function HoldPoseController:Start()
+	local player = Players.LocalPlayer
+	player.CharacterAdded:Connect(function(character: Model)
+		task.spawn(watch, character)
+	end)
+	if player.Character then
+		task.spawn(watch, player.Character)
+	end
+end
+
+return HoldPoseController

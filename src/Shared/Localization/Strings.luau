@@ -26,6 +26,326 @@ local Strings: { [string]: Entry } = {
 		vi = "{seconds} s",
 		context = "Số giây còn lại trên thanh tiến trình",
 	},
+	["bag.action.drop"] = {
+		en = "Drop",
+		vi = "Vứt",
+		context = "Nút ở bảng thông tin món; nút đỏ",
+	},
+	["bag.action.equip"] = {
+		en = "Equip",
+		vi = "Trang bị",
+		context = "Nút ở bảng thông tin: đưa súng, dao lên ô trang bị",
+	},
+	["bag.action.split"] = {
+		en = "Split",
+		vi = "Tách",
+		context = "Nút ở bảng thông tin: mở bảng tách chồng",
+	},
+	["bag.action.take"] = {
+		en = "Take",
+		vi = "Lấy",
+		context = "Nút ở bảng thông tin khi món nằm trong vật đang lục; phím F hiện riêng cạnh chữ",
+	},
+	["bag.action.unequip"] = {
+		en = "Unequip",
+		vi = "Cởi ra",
+		context = "Nút ở bảng thông tin: đưa món đang mặc về balo",
+	},
+	["bag.action.use"] = {
+		en = "Use",
+		vi = "Dùng",
+		context = "Nút ở bảng thông tin: dùng đồ y tế, đồ ăn uống, đồ sửa giáp",
+	},
+	["bag.action.wear"] = {
+		en = "Wear",
+		vi = "Mặc",
+		context = "Nút ở bảng thông tin: mặc giáp, mũ, đeo balo",
+	},
+	["bag.drop_chest_note"] = {
+		en = "Disappears once emptied.",
+		vi = "Biến mất khi đã lấy hết.",
+		context = "Dưới lưới đồ của rương đồ rơi",
+	},
+	["bag.drop_zone_note"] = {
+		en = "Dropped items gather into one chest where you stand. Anyone nearby who opens their backpack can see it.",
+		vi = "Đồ vứt ra gom thành một rương ở chỗ bạn đứng. Ai mở balo ở gần cũng thấy.",
+		context = "Chữ nhỏ dưới tiêu đề chỗ vứt; xuống dòng được",
+	},
+	["bag.drop_zone_title"] = {
+		en = "Drag items here to drop them",
+		vi = "Kéo đồ vào đây để vứt",
+		context = "Giữa bảng phải khi không mở vật chứa nào",
+	},
+	["bag.full_banner"] = {
+		en = "Backpack full · {count} items not taken",
+		vi = "Balo hết ô · {count} món chưa lấy",
+		context = "Dải báo trên bảng vật chứa khi balo không còn chỗ",
+	},
+	["bag.hint.move"] = {
+		en = "move items",
+		vi = "chuyển đồ",
+		context = "Dòng phím góc dưới trái, sau ô phím Kéo",
+	},
+	["bag.hint.quick_move"] = {
+		en = "quick move",
+		vi = "chuyển nhanh",
+		context = "Dòng phím góc dưới trái, sau ô phím Nhấp đúp",
+	},
+	["bag.hint.split"] = {
+		en = "split a stack",
+		vi = "tách chồng",
+		context = "Dòng phím góc dưới trái, sau ô phím Ctrl + Kéo",
+	},
+	["bag.hint.use_pouch"] = {
+		en = "use pouch item",
+		vi = "dùng món trong ngăn",
+		context = "Dòng phím dưới màn túi đồ, sau hai ô phím 4 … 0",
+	},
+	["bag.key.ctrl"] = {
+		en = "Ctrl",
+		vi = "Ctrl",
+		context = "Tên phím trong ô phím",
+	},
+	["bag.key.double_click"] = {
+		en = "Double-click",
+		vi = "Nhấp đúp",
+		context = "Thao tác chuột trong ô phím",
+	},
+	["bag.key.drag"] = {
+		en = "Drag",
+		vi = "Kéo",
+		context = "Thao tác chuột trong ô phím",
+	},
+	["bag.kind_on"] = {
+		en = "{kind} · on {place}",
+		vi = "{kind} · trên {place}",
+		context = "Dòng dưới tên món khi món nằm trong vật đang lục; {place} là tên vật chứa",
+	},
+	["bag.locked_note"] = {
+		en = "Starter or quest item: can't be sold or traded.",
+		vi = "Đồ khởi đầu hoặc đồ nhiệm vụ: không bán, không trao đổi.",
+		context = "Bảng thông tin món có mác khóa vàng",
+	},
+	["bag.looted_note"] = {
+		en = "All taken. A searched container doesn't refill.",
+		vi = "Đã lấy hết. Vật chứa đã lục xong không ra đồ mới.",
+		context = "Dưới lưới đồ của vật chứa đã trống",
+	},
+	["bag.max_new"] = {
+		en = "{value} (new: {max})",
+		vi = "{value} (mới: {max})",
+		context = "Dòng độ bền tối đa: hiện tại và lúc còn mới",
+	},
+	["bag.opening"] = {
+		en = "Opening…",
+		vi = "Đang mở…",
+		context = "Cạnh tên vật chứa khi đang chờ mở",
+	},
+	["bag.picker.scroll_hint"] = {
+		en = "Scroll to choose",
+		vi = "Lăn chuột để chọn",
+		context = "Dưới danh sách chọn vật lục cạnh tâm ngắm (chỉ khi có chuột)",
+	},
+	["bag.picker.search"] = {
+		en = "Search · {name}",
+		vi = "Lục · {name}",
+		context = "Dòng đang chọn của danh sách chọn vật lục; {name} là tên vật chứa",
+	},
+	["bag.pouch_plus"] = {
+		en = "+{count}",
+		vi = "+{count}",
+		context = "Chip nhỏ góc dưới phải ô túi đeo ngực: số ngăn dùng nhanh túi thêm vào",
+	},
+	["bag.pouches_used"] = {
+		en = "{used} / {total} pouches",
+		vi = "{used} / {total} ngăn",
+		context = "Chữ phụ cạnh tiêu đề Túi ngực: số ngăn dùng nhanh đang có đồ / tổng số ngăn",
+	},
+	["bag.quick_full"] = {
+		en = "Quick slots are full",
+		vi = "Ngăn dùng nhanh đã đầy",
+		context = "Báo ngắn khi nhấp đúp một món dùng được trong balo mà mọi ngăn dùng nhanh đều có đồ; món nằm yên",
+	},
+	["bag.ratio"] = {
+		en = "{value} / {max}",
+		vi = "{value} / {max}",
+		context = "Số trên số ở bảng thông tin (độ bền, đạn trong băng)",
+	},
+	["bag.ratio_short"] = {
+		en = "{value}/{max}",
+		vi = "{value}/{max}",
+		context = "Góc dưới phải ô đồ (độ bền, đạn trong băng); chỗ rất chật",
+	},
+	["bag.reason.backpack_fit"] = {
+		en = "Your items don't fit the new number of slots.",
+		vi = "Đồ không vừa số ô mới.",
+		context = "Lý do nút Cởi ra hay Mặc balo bị khóa",
+	},
+	["bag.reason.full"] = {
+		en = "Backpack full. Drop or use something first.",
+		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
+		context = "Lý do nút Lấy hay Tách bị khóa",
+	},
+	["bag.reason.rig_fit"] = {
+		en = "Not enough free backpack slots for the items in the extra pouches.",
+		vi = "Balo không đủ ô trống cho đồ ở các ngăn thừa.",
+		context = "Lý do nút Cởi ra hay Mặc túi đeo ngực bị khóa: đồ ở các ngăn dùng nhanh sẽ mất phải sang ô balo trống",
+	},
+	["bag.repair.armor"] = {
+		en = "Body armor",
+		vi = "Giáp thân",
+		context = "Tên dòng xem trước sửa giáp khi chưa mặc giáp thân",
+	},
+	["bag.repair.armor_tier"] = {
+		en = "Body armor tier {tier}",
+		vi = "Giáp thân cấp {tier}",
+		context = "Tên dòng xem trước sửa giáp: món đang mặc",
+	},
+	["bag.repair.cannot"] = {
+		en = "Can't repair",
+		vi = "Không sửa được",
+		context = "Bên phải dòng xem trước sửa giáp, chữ đỏ",
+	},
+	["bag.repair.full"] = {
+		en = "Full",
+		vi = "Còn nguyên",
+		context = "Bên phải dòng xem trước sửa giáp khi giáp còn nguyên độ bền",
+	},
+	["bag.repair.helmet"] = {
+		en = "Helmet",
+		vi = "Giáp đầu",
+		context = "Tên dòng xem trước sửa giáp khi chưa đội giáp đầu",
+	},
+	["bag.repair.helmet_tier"] = {
+		en = "Helmet tier {tier}",
+		vi = "Giáp đầu cấp {tier}",
+		context = "Tên dòng xem trước sửa giáp: món đang đội",
+	},
+	["bag.repair.kind_armor"] = {
+		en = "Repairs the body armor you wear",
+		vi = "Sửa giáp thân đang mặc",
+		context = "Dòng dưới tên đồ sửa giáp thân",
+	},
+	["bag.repair.kind_helmet"] = {
+		en = "Repairs the helmet you wear",
+		vi = "Sửa giáp đầu đang đội",
+		context = "Dòng dưới tên đồ sửa giáp đầu",
+	},
+	["bag.repair.loss"] = {
+		en = "−{value}",
+		vi = "−{value}",
+		context = "Độ bền tối đa mất đi khi sửa, chữ đỏ",
+	},
+	["bag.repair.not_worn"] = {
+		en = "Not worn",
+		vi = "Chưa mặc",
+		context = "Bên phải dòng xem trước sửa giáp khi chưa mặc món đúng loại",
+	},
+	["bag.repair.preview"] = {
+		en = "{now} → {after}",
+		vi = "{now} → {after}",
+		context = "Độ bền hiện tại và sau khi sửa, ví dụ 20 / 60 → 57 / 57",
+	},
+	["bag.repair.reason.move_to_bag"] = {
+		en = "Move it into your backpack to use it.",
+		vi = "Chuyển vào balo rồi mới dùng được.",
+		context = "Lý do nút Dùng của đồ sửa giáp bị khóa khi món nằm ngoài balo",
+	},
+	["bag.repair.reason.tier_low"] = {
+		en = "A kit {count} or more tiers below the armor can't repair it.",
+		vi = "Đồ sửa thấp hơn giáp {count} cấp trở lên thì không sửa được.",
+		context = "Lý do nút Dùng của đồ sửa giáp bị khóa",
+	},
+	["bag.rig"] = {
+		en = "Chest rig",
+		vi = "Túi ngực",
+		context = "Tiêu đề khu túi đeo ngực và các ngăn dùng nhanh ở cột giữa màn túi đồ",
+	},
+	["bag.rig_kind"] = {
+		en = "Chest rig · adds {count} quick slots",
+		vi = "Túi đeo ngực · thêm {count} ngăn dùng nhanh",
+		context = "Dòng phụ dưới tên túi đeo ngực trong thẻ món",
+	},
+	["bag.row.durability"] = {
+		en = "Durability",
+		vi = "Độ bền",
+		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.row.max_durability"] = {
+		en = "Max durability",
+		vi = "Độ bền tối đa",
+		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.row.points"] = {
+		en = "Repair points",
+		vi = "Điểm sửa",
+		context = "Tên dòng ở bảng thông tin đồ sửa giáp: điểm còn lại trên điểm lúc mới",
+	},
+	["bag.row.pouches"] = {
+		en = "Pouches",
+		vi = "Số ngăn",
+		context = "Dòng trong thẻ món của túi đeo ngực: số ngăn dùng nhanh túi thêm vào",
+	},
+	["bag.row.rank"] = {
+		en = "Rarity",
+		vi = "Bậc",
+		context = "Tên dòng ở bảng thông tin: bậc quý hiếm 1 đến 7 của đồ y tế, đồ ăn, vật phẩm",
+	},
+	["bag.row.tier"] = {
+		en = "Tier",
+		vi = "Cấp",
+		context = "Tên dòng ở bảng thông tin: cấp của giáp, đạn, đồ sửa giáp",
+	},
+	["bag.row.use_time"] = {
+		en = "Use time",
+		vi = "Thời gian dùng",
+		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.safe"] = {
+		en = "Safe box",
+		vi = "Ô an toàn",
+		context = "Tiêu đề phần ô an toàn trong túi đồ",
+	},
+	["bag.safe_note"] = {
+		en = "Kept on death · no gear",
+		vi = "Chết vẫn giữ · không chứa trang bị",
+		context = "Chữ phụ cạnh tiêu đề Ô an toàn; xuống dòng khi dài",
+	},
+	["bag.seconds"] = {
+		en = "{value} s",
+		vi = "{value} s",
+		context = "Dòng thời gian dùng ở bảng thông tin",
+	},
+	["bag.split.arrow"] = {
+		en = "→",
+		vi = "→",
+		context = "Mũi tên trong bảng tách chồng",
+	},
+	["bag.split.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Nút trong bảng tách chồng",
+	},
+	["bag.split.confirm"] = {
+		en = "Split",
+		vi = "Tách",
+		context = "Nút xác nhận trong bảng tách chồng; phím Enter hiện riêng",
+	},
+	["bag.split.minus"] = {
+		en = "−",
+		vi = "−",
+		context = "Nút giảm số trong bảng tách chồng",
+	},
+	["bag.split.plus"] = {
+		en = "+",
+		vi = "+",
+		context = "Nút tăng số trong bảng tách chồng",
+	},
+	["bag.split.title"] = {
+		en = "Split",
+		vi = "Tách",
+		context = "Tiêu đề bảng tách chồng",
+	},
 	["base.enter_raid"] = {
 		en = "Enter raid",
 		vi = "Vào trận",
@@ -45,6 +365,11 @@ local Strings: { [string]: Entry } = {
 		en = "Wooden crate",
 		vi = "Thùng gỗ",
 		context = "Tên vật chứa",
+	},
+	["container.drop_chest"] = {
+		en = "Dropped items",
+		vi = "Rương đồ rơi",
+		context = "Tên vật chứa: đồ người chơi vứt ra gom lại một chỗ",
 	},
 	["container.monster_body"] = {
 		en = "Beast carcass",
@@ -76,25 +401,205 @@ local Strings: { [string]: Entry } = {
 		vi = "Lính",
 		context = "Tên loại địch",
 	},
+	["enemy.enemy_soldier_heavy.name"] = {
+		en = "Heavy soldier",
+		vi = "Lính giáp nặng",
+		context = "Tên loại địch: lính trại lớn, mặc giáp cấp cao",
+	},
+	["hud.ammo_count"] = {
+		en = "×{count}",
+		vi = "×{count}",
+		context = "Số viên: cạnh cấp đạn trong bảng chọn cấp, cạnh dấu trúng khi gộp nhiều viên chì",
+	},
+	["hud.ammo_next"] = {
+		en = "→",
+		vi = "→",
+		context = "Mũi tên trước ô cấp đạn sẽ nạp ở lần thay tới (ô vũ khí)",
+	},
+	["hud.ammo_panel_hint"] = {
+		en = "Press {key} again: next tier",
+		vi = "Nhấn {key} lần nữa: cấp kế",
+		context = "Dòng cuối bảng chọn cấp đạn; {key} là phím đổi cấp đạn",
+	},
 	["hud.ammo_reserve"] = {
 		en = "/ {count}",
 		vi = "/ {count}",
 		context = "Sau số đạn trong băng: số đạn còn trong balo",
+	},
+	["hud.ammo_tag_loaded"] = {
+		en = "loaded",
+		vi = "trong băng",
+		context = "Nhãn nhỏ trên dòng cấp đạn đang nằm trong băng súng",
+	},
+	["hud.ammo_tier"] = {
+		en = "Tier {tier}",
+		vi = "Cấp {tier}",
+		context = "Một dòng trong bảng chọn cấp đạn",
+	},
+	["hud.ammo_type.mg"] = {
+		en = "Machine gun ammo",
+		vi = "Đạn súng máy",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.pistol"] = {
+		en = "Pistol ammo",
+		vi = "Đạn súng lục",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.rifle"] = {
+		en = "Rifle ammo",
+		vi = "Đạn súng trường",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.shotgun"] = {
+		en = "Shotgun shells",
+		vi = "Đạn súng săn",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.smg"] = {
+		en = "SMG ammo",
+		vi = "Đạn tiểu liên",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.ammo_type.sniper"] = {
+		en = "Sniper ammo",
+		vi = "Đạn bắn tỉa",
+		context = "Tiêu đề bảng chọn cấp đạn: loại đạn của súng đang cầm",
+	},
+	["hud.drawing"] = {
+		en = "Drawing weapon",
+		vi = "Đang cầm súng lên",
+		context = "Ô vũ khí: trên thanh tiến độ khi vừa đổi sang súng, chưa bắn được",
+	},
+	["hud.fire_mode.auto"] = {
+		en = "Auto",
+		vi = "Liên thanh",
+		context = "Chế độ bắn: giữ cò là bắn liên tục",
+	},
+	["hud.fire_mode.burst"] = {
+		en = "Burst",
+		vi = "Loạt",
+		context = "Chế độ bắn: mỗi lần bóp cò bắn một loạt vài viên",
+	},
+	["hud.fire_mode.semi"] = {
+		en = "Single",
+		vi = "Một phát",
+		context = "Chế độ bắn: mỗi lần bóp cò một viên",
 	},
 	["hud.hungry"] = {
 		en = "Hungry · stamina costs double",
 		vi = "Đói · thể lực tốn gấp đôi",
 		context = "Status tag when the hunger bar is empty",
 	},
+	["hud.light_draw_gun"] = {
+		en = "draw weapon",
+		vi = "cầm súng",
+		context = "Ô vũ khí khi cầm đèn pin: sau ô phím cầm lại súng",
+	},
+	["hud.light_empty"] = {
+		en = "Empty",
+		vi = "Hết",
+		context = "Light indicator: the flashlight or headlamp has no durability left and cannot be turned on",
+	},
+	["hud.light_no_fire"] = {
+		en = "Can't shoot while holding a light ·",
+		vi = "Không bắn được khi cầm đèn ·",
+		context = "Ô vũ khí khi cầm đèn pin thay súng; sau dấu chấm giữa là ô phím và chữ cầm súng",
+	},
+	["hud.light_off"] = {
+		en = "Off",
+		vi = "Tắt",
+		context = "Light indicator: the flashlight or headlamp is off",
+	},
+	["hud.light_on"] = {
+		en = "On",
+		vi = "Bật",
+		context = "Light indicator: the flashlight or headlamp is on (gives away your position)",
+	},
+	["hud.armor_durability"] = {
+		en = "{current} / {max}",
+		vi = "{current} / {max}",
+		context = "Thẻ giáp trên thanh máu: độ bền còn / độ bền tối đa của mũ hoặc giáp đang mặc",
+	},
+	["hud.no_armor"] = {
+		en = "No armor",
+		vi = "Không giáp",
+		context = "Thẻ giáp trên thanh máu khi không mặc giáp thân",
+	},
+	["hud.no_helmet"] = {
+		en = "No helmet",
+		vi = "Không mũ",
+		context = "Thẻ giáp trên thanh máu khi không đội mũ",
+	},
 	["hud.no_weapon"] = {
 		en = "Empty hands",
 		vi = "Tay không",
 		context = "Ô vũ khí khi ô đang chọn không có vũ khí",
 	},
+	["hud.notice.ammo_chosen"] = {
+		en = "Next reload: tier {tier}",
+		vi = "Lần thay đạn sau: cấp {tier}",
+		context = "Báo ngắn góc trên trái sau khi chọn cấp đạn",
+	},
+	["hud.notice.ammo_dropped"] = {
+		en = "Backpack full: old tier {tier} rounds dropped at your feet",
+		vi = "Balo đầy: đạn cấp {tier} cũ rơi xuống chân",
+		context = "Báo ngắn: thay sang cấp đạn khác, balo hết chỗ nên đạn cũ rơi thành rương đồ rơi",
+	},
+	["hud.notice.ammo_no_other"] = {
+		en = "No other ammo tier for this gun",
+		vi = "Không có cấp đạn khác cho súng này",
+		context = "Báo ngắn khi nhấn phím đổi cấp đạn mà chỉ mang một cấp",
+	},
+	["hud.notice.ammo_returned"] = {
+		en = "Tier {tier} rounds from the magazine ({count}) went back to your backpack",
+		vi = "Đạn cấp {tier} trong băng ({count} viên) đã về balo",
+		context = "Báo ngắn sau khi thay sang cấp đạn khác: đạn cũ trong băng trả về balo",
+	},
+	["hud.notice.repair_done"] = {
+		en = "Repaired +{restored} durability, max −{loss}. Kit: {left} points left",
+		vi = "Đã sửa +{restored} độ bền, tối đa −{loss}. Đồ sửa còn {left} điểm",
+		context = "Báo ngắn sau khi sửa giáp xong, đồ sửa còn điểm để dùng tiếp",
+	},
+	["hud.notice.repair_done_used_up"] = {
+		en = "Repaired +{restored} durability, max −{loss}. Repair kit used up",
+		vi = "Đã sửa +{restored} độ bền, tối đa −{loss}. Đồ sửa đã hết",
+		context = "Báo ngắn sau khi sửa giáp xong và đồ sửa hết điểm",
+	},
+	["hud.notice.repair_full"] = {
+		en = "Armor is already at full durability",
+		vi = "Giáp còn nguyên độ bền",
+		context = "Báo ngắn khi dùng đồ sửa mà giáp chưa mòn",
+	},
+	["hud.notice.repair_no_armor"] = {
+		en = "No body armor on to repair",
+		vi = "Không mặc giáp thân để sửa",
+		context = "Báo ngắn khi dùng đồ sửa giáp thân mà không mặc giáp thân",
+	},
+	["hud.notice.repair_no_gain"] = {
+		en = "This armor can't be repaired any further",
+		vi = "Giáp này không sửa thêm được nữa",
+		context = "Báo ngắn khi giáp đã mòn tới mức độ bền tối đa không còn",
+	},
+	["hud.notice.repair_no_helmet"] = {
+		en = "No helmet on to repair",
+		vi = "Không đội giáp đầu để sửa",
+		context = "Báo ngắn khi dùng đồ sửa giáp đầu mà không đội giáp đầu",
+	},
+	["hud.notice.repair_tier_low"] = {
+		en = "Repair kit tier too low for this armor",
+		vi = "Đồ sửa thấp cấp quá so với giáp",
+		context = "Báo ngắn khi đồ sửa thấp hơn giáp từ 3 cấp trở lên",
+	},
 	["hud.reloading"] = {
 		en = "Reloading",
 		vi = "Đang thay đạn",
 		context = "Ô vũ khí góc dưới phải, thay cho tên súng khi đang thay đạn",
+	},
+	["hud.reloading_left"] = {
+		en = "Reloading · {seconds} s",
+		vi = "Đang thay đạn · {seconds} s",
+		context = "Ô vũ khí: trên thanh thay đạn, số giây còn lại",
 	},
 	["hud.starving"] = {
 		en = "Hungry and thirsty · losing health",
@@ -141,25 +646,305 @@ local Strings: { [string]: Entry } = {
 		vi = "{current} / {capacity} kg",
 		context = "Trọng lượng đang mang / sức mang tối đa",
 	},
-	["interact.pick_up"] = {
-		en = "Pick up {name}",
-		vi = "Nhặt {name}",
-		context = "Gợi ý phím dưới tâm ngắm; {name} là tên món đồ dưới đất",
-	},
 	["interact.search"] = {
 		en = "Search {name}",
 		vi = "Lục {name}",
 		context = "Gợi ý phím dưới tâm ngắm; {name} là tên vật chứa",
 	},
+	["item.ammo_mg_t1.name"] = {
+		en = "Machine gun ammo, tier 1",
+		vi = "Đạn súng máy cấp 1",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_mg_t3.name"] = {
+		en = "Machine gun ammo, tier 3",
+		vi = "Đạn súng máy cấp 3",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_mg_t5.name"] = {
+		en = "Machine gun ammo, tier 5",
+		vi = "Đạn súng máy cấp 5",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_pistol_t1.name"] = {
+		en = "Pistol ammo, tier 1",
+		vi = "Đạn súng lục cấp 1",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_pistol_t3.name"] = {
+		en = "Pistol ammo, tier 3",
+		vi = "Đạn súng lục cấp 3",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_pistol_t5.name"] = {
+		en = "Pistol ammo, tier 5",
+		vi = "Đạn súng lục cấp 5",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
 	["item.ammo_rifle_sample.name"] = {
-		en = "Sample rifle ammo",
-		vi = "Đạn súng mẫu",
-		context = "Tên loại đạn",
+		en = "Rifle ammo, tier 1",
+		vi = "Đạn súng trường cấp 1",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_rifle_t2.name"] = {
+		en = "Rifle ammo, tier 2",
+		vi = "Đạn súng trường cấp 2",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_rifle_t3.name"] = {
+		en = "Rifle ammo, tier 3",
+		vi = "Đạn súng trường cấp 3",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_rifle_t4.name"] = {
+		en = "Rifle ammo, tier 4",
+		vi = "Đạn súng trường cấp 4",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_rifle_t5.name"] = {
+		en = "Rifle ammo, tier 5",
+		vi = "Đạn súng trường cấp 5",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_rifle_t6.name"] = {
+		en = "Rifle ammo, tier 6",
+		vi = "Đạn súng trường cấp 6",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_rifle_t7.name"] = {
+		en = "Rifle ammo, tier 7",
+		vi = "Đạn súng trường cấp 7",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_shotgun_t1.name"] = {
+		en = "Shotgun shells, tier 1",
+		vi = "Đạn súng săn cấp 1",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_shotgun_t3.name"] = {
+		en = "Shotgun shells, tier 3",
+		vi = "Đạn súng săn cấp 3",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_shotgun_t5.name"] = {
+		en = "Shotgun shells, tier 5",
+		vi = "Đạn súng săn cấp 5",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_smg_t1.name"] = {
+		en = "SMG ammo, tier 1",
+		vi = "Đạn tiểu liên cấp 1",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_smg_t3.name"] = {
+		en = "SMG ammo, tier 3",
+		vi = "Đạn tiểu liên cấp 3",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_smg_t5.name"] = {
+		en = "SMG ammo, tier 5",
+		vi = "Đạn tiểu liên cấp 5",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_sniper_t1.name"] = {
+		en = "Sniper ammo, tier 1",
+		vi = "Đạn bắn tỉa cấp 1",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_sniper_t3.name"] = {
+		en = "Sniper ammo, tier 3",
+		vi = "Đạn bắn tỉa cấp 3",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.ammo_sniper_t5.name"] = {
+		en = "Sniper ammo, tier 5",
+		vi = "Đạn bắn tỉa cấp 5",
+		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
+	},
+	["item.gear_armor_t1.name"] = {
+		en = "Body armor, tier 1",
+		vi = "Giáp thân cấp 1",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_armor_t2.name"] = {
+		en = "Body armor, tier 2",
+		vi = "Giáp thân cấp 2",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_armor_t3.name"] = {
+		en = "Body armor, tier 3",
+		vi = "Giáp thân cấp 3",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_armor_t4.name"] = {
+		en = "Body armor, tier 4",
+		vi = "Giáp thân cấp 4",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_armor_t5.name"] = {
+		en = "Body armor, tier 5",
+		vi = "Giáp thân cấp 5",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_armor_t6.name"] = {
+		en = "Body armor, tier 6",
+		vi = "Giáp thân cấp 6",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_armor_t7.name"] = {
+		en = "Body armor, tier 7",
+		vi = "Giáp thân cấp 7",
+		context = "Tên giáp thân và cấp giáp (D-019)",
+	},
+	["item.gear_backpack_large.name"] = {
+		en = "Large backpack",
+		vi = "Balo lớn",
+		context = "Tên balo",
 	},
 	["item.gear_backpack_sample.name"] = {
-		en = "Sample backpack",
-		vi = "Balo mẫu",
+		en = "Medium backpack",
+		vi = "Balo vừa",
 		context = "Tên balo",
+	},
+	["item.gear_backpack_small.name"] = {
+		en = "Small backpack",
+		vi = "Balo nhỏ",
+		context = "Tên balo",
+	},
+	["item.gear_backpack_xl.name"] = {
+		en = "Expedition backpack",
+		vi = "Balo rất lớn",
+		context = "Tên balo",
+	},
+	["item.gear_flashlight.name"] = {
+		en = "Flashlight",
+		vi = "Đèn pin",
+		context = "Đèn cầm tay, lấy từ balo ra cầm (D-083)",
+	},
+	["item.gear_headlamp.name"] = {
+		en = "Headlamp cap",
+		vi = "Mũ có đèn",
+		context = "Mũ đặc biệt có đèn, đội ở ô đội đầu (D-014)",
+	},
+	["item.gear_helmet_t1.name"] = {
+		en = "Helmet, tier 1",
+		vi = "Giáp đầu cấp 1",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_helmet_t2.name"] = {
+		en = "Helmet, tier 2",
+		vi = "Giáp đầu cấp 2",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_helmet_t3.name"] = {
+		en = "Helmet, tier 3",
+		vi = "Giáp đầu cấp 3",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_helmet_t4.name"] = {
+		en = "Helmet, tier 4",
+		vi = "Giáp đầu cấp 4",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_helmet_t5.name"] = {
+		en = "Helmet, tier 5",
+		vi = "Giáp đầu cấp 5",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_helmet_t6.name"] = {
+		en = "Helmet, tier 6",
+		vi = "Giáp đầu cấp 6",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_helmet_t7.name"] = {
+		en = "Helmet, tier 7",
+		vi = "Giáp đầu cấp 7",
+		context = "Tên giáp đầu và cấp giáp (D-019)",
+	},
+	["item.gear_repair_armor_t1.name"] = {
+		en = "Armor repair kit, tier 1",
+		vi = "Đồ sửa giáp thân cấp 1",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_armor_t2.name"] = {
+		en = "Armor repair kit, tier 2",
+		vi = "Đồ sửa giáp thân cấp 2",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_armor_t3.name"] = {
+		en = "Armor repair kit, tier 3",
+		vi = "Đồ sửa giáp thân cấp 3",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_armor_t4.name"] = {
+		en = "Armor repair kit, tier 4",
+		vi = "Đồ sửa giáp thân cấp 4",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_armor_t5.name"] = {
+		en = "Armor repair kit, tier 5",
+		vi = "Đồ sửa giáp thân cấp 5",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_armor_t6.name"] = {
+		en = "Armor repair kit, tier 6",
+		vi = "Đồ sửa giáp thân cấp 6",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_armor_t7.name"] = {
+		en = "Armor repair kit, tier 7",
+		vi = "Đồ sửa giáp thân cấp 7",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t1.name"] = {
+		en = "Helmet repair kit, tier 1",
+		vi = "Đồ sửa giáp đầu cấp 1",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t2.name"] = {
+		en = "Helmet repair kit, tier 2",
+		vi = "Đồ sửa giáp đầu cấp 2",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t3.name"] = {
+		en = "Helmet repair kit, tier 3",
+		vi = "Đồ sửa giáp đầu cấp 3",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t4.name"] = {
+		en = "Helmet repair kit, tier 4",
+		vi = "Đồ sửa giáp đầu cấp 4",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t5.name"] = {
+		en = "Helmet repair kit, tier 5",
+		vi = "Đồ sửa giáp đầu cấp 5",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t6.name"] = {
+		en = "Helmet repair kit, tier 6",
+		vi = "Đồ sửa giáp đầu cấp 6",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_repair_helmet_t7.name"] = {
+		en = "Helmet repair kit, tier 7",
+		vi = "Đồ sửa giáp đầu cấp 7",
+		context = "Tên đồ sửa giáp (D-019, D-055)",
+	},
+	["item.gear_rig_heavy.name"] = {
+		en = "Heavy chest rig",
+		vi = "Túi đeo ngực lớn",
+		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
+	},
+	["item.gear_rig_light.name"] = {
+		en = "Light chest rig",
+		vi = "Túi đeo ngực nhỏ",
+		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
+	},
+	["item.gear_rig_standard.name"] = {
+		en = "Standard chest rig",
+		vi = "Túi đeo ngực vừa",
+		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
 	},
 	["item.item_bone.name"] = {
 		en = "Bone",
@@ -211,15 +996,70 @@ local Strings: { [string]: Entry } = {
 		vi = "Băng cá nhân",
 		context = "Đồ hồi máu",
 	},
+	["item.med_first_aid.name"] = {
+		en = "First aid kit",
+		vi = "Hộp cứu thương",
+		context = "Đồ hồi máu đắt",
+	},
+	["item.med_gauze.name"] = {
+		en = "Gauze",
+		vi = "Gạc cầm máu",
+		context = "Chữa chảy máu (D-021)",
+	},
+	["item.med_painkillers.name"] = {
+		en = "Painkillers",
+		vi = "Thuốc giảm đau",
+		context = "Chữa đau, chấn thương mức 2 (D-021)",
+	},
+	["item.med_splint.name"] = {
+		en = "Splint",
+		vi = "Nẹp xương",
+		context = "Chữa gãy xương (D-021)",
+	},
+	["item.med_surgical_kit.name"] = {
+		en = "Surgical kit",
+		vi = "Bộ phẫu thuật",
+		context = "Chữa mọi trạng thái xấu trong một lần dùng (D-021)",
+	},
+	["item.med_trauma_kit.name"] = {
+		en = "Trauma kit",
+		vi = "Bộ chữa vết thương",
+		context = "Chữa vết thương nặng, chấn thương mức 3 (D-021)",
+	},
 	["item.wpn_knife.name"] = {
 		en = "Knife",
 		vi = "Dao",
 		context = "Tên vũ khí cận chiến",
 	},
+	["item.wpn_mg_sample.name"] = {
+		en = "Sample machine gun",
+		vi = "Súng máy mẫu",
+		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_pistol_sample.name"] = {
+		en = "Sample pistol",
+		vi = "Súng lục mẫu",
+		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
 	["item.wpn_rifle_sample.name"] = {
-		en = "Sample rifle",
-		vi = "Súng mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ",
+		en = "Sample assault rifle",
+		vi = "Súng trường mẫu",
+		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_shotgun_sample.name"] = {
+		en = "Sample shotgun",
+		vi = "Súng săn mẫu",
+		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_smg_sample.name"] = {
+		en = "Sample SMG",
+		vi = "Tiểu liên mẫu",
+		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_sniper_sample.name"] = {
+		en = "Sample sniper rifle",
+		vi = "Súng bắn tỉa mẫu",
+		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
 	["item_kind.ammo"] = {
 		en = "Ammo",
@@ -294,6 +1134,11 @@ local Strings: { [string]: Entry } = {
 	["item_kind.repair"] = {
 		en = "Armor repair",
 		vi = "Đồ sửa giáp",
+		context = "Nhóm vật phẩm",
+	},
+	["item_kind.rig"] = {
+		en = "Chest rig",
+		vi = "Túi đeo ngực",
 		context = "Nhóm vật phẩm",
 	},
 	["loot.backpack"] = {
@@ -381,15 +1226,15 @@ local Strings: { [string]: Entry } = {
 		vi = "Bỏ vào",
 		context = "Nút bỏ món đang chọn vào vật chứa",
 	},
-	["loot.quick_slot"] = {
-		en = "Quick slot",
-		vi = "Ô dùng nhanh",
-		context = "Tiêu đề hàng nút gán ô dùng nhanh",
-	},
 	["loot.safe_hint"] = {
 		en = "Safe slots: kept when you die",
 		vi = "Ô an toàn: không mất khi chết",
 		context = "Chú thích cạnh 2 ô an toàn trong bảng trang bị",
+	},
+	["loot.slot.armor"] = {
+		en = "Body armor",
+		vi = "Giáp thân",
+		context = "Tên ô trang bị khi trống, chữ nhỏ trong ô 79 px",
 	},
 	["loot.slot.backpack"] = {
 		en = "Backpack",
@@ -406,9 +1251,19 @@ local Strings: { [string]: Entry } = {
 		vi = "Súng 2",
 		context = "Ô trang bị trống, chữ mờ",
 	},
+	["loot.slot.head"] = {
+		en = "Head",
+		vi = "Đội đầu",
+		context = "Tên ô trang bị khi trống, chữ nhỏ trong ô 79 px",
+	},
 	["loot.slot.melee"] = {
 		en = "Melee",
 		vi = "Cận chiến",
+		context = "Ô trang bị trống, chữ mờ",
+	},
+	["loot.slot.rig"] = {
+		en = "Chest rig",
+		vi = "Túi ngực",
 		context = "Ô trang bị trống, chữ mờ",
 	},
 	["loot.stacks_to"] = {
@@ -520,6 +1375,41 @@ local Strings: { [string]: Entry } = {
 		en = "(coming later)",
 		vi = "(chừa khung)",
 		context = "Summary row value: experience is not in the game yet",
+	},
+	["status.bleeding"] = {
+		en = "Bleeding",
+		vi = "Chảy máu",
+		context = "Bad status name (toast top-left, icon tooltip in the bag)",
+	},
+	["status.fracture"] = {
+		en = "Fracture",
+		vi = "Gãy xương",
+		context = "Bad status name",
+	},
+	["status.heavy_wound"] = {
+		en = "Severe wound",
+		vi = "Vết thương nặng",
+		context = "Bad status name: max health is lowered until treated",
+	},
+	["status.pain"] = {
+		en = "Pain",
+		vi = "Đau",
+		context = "Bad status name: every action costs more stamina",
+	},
+	["status.stun"] = {
+		en = "Dazed",
+		vi = "Choáng",
+		context = "Bad status name: blurred screen, shaky aim for a few seconds",
+	},
+	["status.toast_needs"] = {
+		en = "{status} · needs {item}",
+		vi = "{status} · cần {item} để chữa",
+		context = "Toast top-left when a bad status starts; {item} is the item that treats it",
+	},
+	["status.toast_wears_off"] = {
+		en = "{status} · wears off in a few seconds",
+		vi = "{status} · tự hết sau vài giây",
+		context = "Toast top-left when the player is dazed",
 	},
 }
 

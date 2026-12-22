@@ -367,4 +367,47 @@ return function(t)
 		t.eq(Inventory.pickAmmo(inv, defs, "rifle", nil), "ammo_rifle_sample")
 		t.eq(Inventory.pickAmmo(inv, defs, "pistol", nil), nil)
 	end)
+
+	-- GĐ1.0: copyStack dùng ở giao dịch (hoàn tác) và lúc đọc hồ sơ: thiếu trường nào là mất trường đó.
+	t.test("copyStack giữ mọi trường của một món", function()
+		local full = {
+			uid = "u1",
+			id = "wpn_rifle_sample",
+			count = 1,
+			mag = 12,
+			magAmmo = "ammo_rifle_t3",
+			durability = 40,
+			maxDurability = 90,
+			lock = "quest",
+			quest = "q1",
+			ammoPick = "ammo_rifle_t5",
+			fireMode = "burst",
+			points = 12.5,
+		} :: any
+		local copy = Inventory.copyStack(full) :: any
+		for key, value in full do
+			t.eq(copy[key], value, `copyStack mất trường {key}`)
+		end
+		t.ok(copy ~= full, "phải là bản sao")
+	end)
+
+	-- Báo từ luồng giáp, đạn (19/12): súng trong bộ đồ mẫu có băng nạp sẵn nhưng không ghi magAmmo,
+	-- nên không biết băng đang chứa đạn cấp nào.
+	t.test("bộ đồ mẫu nạp sẵn băng thì ghi đạn trong băng", function()
+		local inv = Inventory.fromKit(Kit, defs, BASE, function(id: string): (number?, string?)
+			if id == "wpn_rifle_sample" then
+				return 30, "ammo_rifle_sample"
+			end
+			return nil, nil
+		end)
+		t.eq(inv.equipment.gun1.mag, 30)
+		t.eq(inv.equipment.gun1.magAmmo, "ammo_rifle_sample")
+		t.eq(inv.equipment.melee.magAmmo, nil)
+	end)
+
+	t.test("đạn cấp thấp nhất của một loại đạn", function()
+		t.eq(Inventory.lowestAmmo(defs, "rifle"), "ammo_rifle_sample")
+		t.eq(Inventory.lowestAmmo(defs, "pistol"), "ammo_pistol_t1")
+		t.eq(Inventory.lowestAmmo(defs, "laser"), nil)
+	end)
 end

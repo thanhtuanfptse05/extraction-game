@@ -3,17 +3,19 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local MovementController = require(script.Parent.MovementController)
 
-export type Info = { cells: number, capacity: number, weight: number }
+-- `quick`: số ngăn dùng nhanh (ô cố định cộng ngăn của túi đeo ngực, hợp đồng v5).
+export type Info = { cells: number, quick: number, capacity: number, weight: number }
 
 local InventoryController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local inventory: Types.Inventory = { equipment = {}, cells = {}, safe = {}, quick = {} }
-local info: Info = { cells = 6, capacity = 30, weight = 0 }
+local info: Info = { cells = 6, quick = Config.quickSlots, capacity = 30, weight = 0 }
 local listeners: { () -> () } = {}
 
 function InventoryController.get(): (Types.Inventory, Info)
@@ -24,12 +26,14 @@ function InventoryController.onChanged(callback: () -> ())
 	table.insert(listeners, callback)
 end
 
--- Số lượng một loại đồ trong balo.
+-- Số lượng một loại đồ trong balo và ngăn dùng nhanh.
 function InventoryController.countOf(id: string): number
 	local total = 0
-	for _, stack in inventory.cells do
-		if stack.id == id then
-			total += stack.count
+	for _, list in { inventory.cells, inventory.quick } do
+		for _, stack in list do
+			if stack.id == id then
+				total += stack.count
+			end
 		end
 	end
 	return total
@@ -53,15 +57,12 @@ function InventoryController:Start()
 		end
 		local cells = numbered(newInventory.cells)
 		local safe = numbered(newInventory.safe)
-		local quick: { [number]: string } = {}
-		for key, id in newInventory.quick or {} do
-			local index = tonumber(key)
-			if index then
-				quick[index] = id
-			end
-		end
+		local quick = numbered(newInventory.quick)
 		inventory = { equipment = newInventory.equipment or {}, cells = cells, safe = safe, quick = quick }
 		info = newInfo :: Info
+		if type(info.quick) ~= "number" then
+			info.quick = Config.quickSlots
+		end
 		MovementController.setWeight(info.weight, info.capacity)
 		for _, callback in listeners do
 			task.spawn(callback)

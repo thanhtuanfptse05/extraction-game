@@ -32,3 +32,36 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `Types.EquipSlot` thêm `armor`, `head` (một ô đội đầu cho giáp đầu hoặc mũ đặc biệt, D-014). `Types.Inventory` thêm `safe` (ô an toàn, D-012).
 - `Remotes.PutItem`, `Remotes.DropItem`: `from` nhận thêm `"safe"`.
 - `Data/`: mọi món trừ súng có `rank` (số tạm theo giá), đạn mẫu có `ammoType = "rifle"`, súng mẫu dùng `ammoType`.
+
+## v4 - 2026-12-19 (GĐ1.0 hợp đồng vật phẩm và chiến đấu)
+- `Types.GunDef` thêm trường bắt buộc `group` (sáu nhóm súng `GunGroup`, D-022), `falloff` (giảm sát thương theo cự ly), `noise` (bán kính địch nghe tiếng súng), `drawTime` (thời gian cầm lên), `fireModes` (`FireMode`: semi, burst, auto). Tùy chọn: `burstCount`, `pellets`, `pelletSpread`, `pierce`, `statusTraits`. Thêm trường bắt buộc nên tăng version.
+- `Types.StatusId`, `Types.StatusEntry`, `Types.StatusTrait` mới (trạng thái xấu D-021; "trauma" là chấn thương, mức do độ mạnh của đòn quyết định). Danh sách chuẩn ở `Types.STATUS_IDS`, nhóm súng ở `Types.GUN_GROUPS` (Types giờ trả về bảng hằng số thay vì bảng rỗng).
+- `Types.ItemUse` thêm `cures`, `cureAll`. `Types.ItemDef` thêm `repair` (`RepairSpec`) và `light` (`LightSpec`).
+- `Types.MeleeDef` thêm `penTier`, `statusTraits`. `Types.EnemyDef` thêm `armor`, `helmet`, `ammo` (lính), `penTier`, `hide`, `statusTraits` (quái).
+- `Types.Stack` thêm `ammoPick` (đạn chọn cho lần thay tới), `fireMode`. Mòn giáp và hao đèn sửa `durability` ngoài giao dịch, lưu lúc hết trận.
+- `Types.HitZone`, `Types.HitInfo` mới: một đòn trúng sau khi tính giáp (CombatService phát qua `onHit`).
+- `Remotes`: `HitConfirm` thêm `penetrated`; `WeaponState` thêm `ammo`, `magAmmo`, `fireMode`, `drawLeft`; mới `MoveItem`, `SplitStack`, `QuickMove` (túi đồ đầy đủ), `SwitchAmmo`, `SwitchFireMode`, `ToggleLight`, `StatusState`.
+- `Contracts/Attributes.luau` mới: tên thuộc tính đặt trên nhân vật, mỗi tên một bên đặt.
+- `Contracts/Assets.luau` mới: hợp đồng model (chỗ gắn `Mount`, tên Attachment, `ModelSpec`, đầu nòng). Danh mục model ở `src/Shared/Models/Catalog.luau`.
+- Hồ sơ: trường tùy chọn `statuses` (không tăng `Profile.VERSION`); `DataService.getStatuses`, `setStatuses`.
+- `ItemUseService.registerUse(kind, handler)`: móc cách dùng riêng theo nhóm món (`canUse`, `onDone`, `replace`).
+- `Data/`: tách `Items.luau` thành các file nhóm trong `Data/ItemGroups/` (mỗi file một luồng giữ, `docs/OWNERSHIP.md`); bộ món GĐ1 khoảng 50 món mới (sáu súng, đạn nhiều cấp, giáp và giáp đầu cấp 1 đến 7, đồ sửa, đồ y tế, balo bốn cỡ, đèn); đổi tên hiển thị súng trường, đạn súng trường cấp 1, balo vừa. Mọi số là TẠM.
+- Ngoại lệ vùng sở hữu: nhánh `claude/gd1-*` đến `claude/gd4-*` được sửa `src/Shared/Data/` (dữ liệu mẫu tới hết GĐ4).
+
+## v4, bổ sung - 2026-12-19 (GĐ1.6 HUD đổi cấp đạn)
+- Không tăng version. `Remotes.WeaponState`: `ammo` là món lần thay tới sẽ thật sự nạp (`CombatMath.nextLoad`), `reserve` là số viên của chính món đó trong balo (trước là tổng mọi cấp cùng loại; bản vẽ GĐ1.6-4a khung 5). Thêm trường tùy chọn `unloaded = { ammo, count, dropped }` gửi một lần sau lần thay đạn đã trả đạn cũ khỏi băng, để máy người chơi báo ngắn.
+
+## v4, bổ sung - 2026-12-19 (GĐ1.2 đồ sửa giáp)
+- Không tăng version, chỉ thêm (luồng điều phối đồng ý). `Types.Stack`: trường tùy chọn `points` (đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`; Tuán chọn sửa thừa thì điểm thừa ở lại). `Inventory.copyStack` chép trường này; `Inventory.validate` bắt điểm sai.
+- `Remotes`: thêm `Notice` (server tới client, `{ key, args? }`): báo ngắn bằng khóa chuỗi, client hiện bằng `UI/Toast`. Mọi luồng dùng chung.
+
+## v5 - 2026-12-20 (GĐ1.1 ngăn dùng nhanh chứa đồ thật, túi đeo ngực)
+- Tuán chọn 20/12 (thẻ "Ô dùng nhanh giữ đồ theo cách nào?": ô chứa riêng), đúng D-084 đến D-087 của Bản thiết kế hợp nhất.
+- `Types.Inventory.quick`: từ `{ [number]: string }` (phím tắt ghi id món) thành `{ [number]: Stack }` (ngăn chứa đồ thật như ô balo: mọi món, một món một ô, xếp chồng như balo). Đổi kiểu nên tăng version.
+- `Types.ItemKind` thêm `rig` (túi đeo ngực). `Types.EquipSlot` thêm `rig`. `Types.ItemDef` thêm `pouches` (tùy chọn, số ngăn dùng nhanh túi thêm vào).
+- `Remotes`: bỏ `SetQuick` (kéo món vào ngăn bằng `MoveItem` tới chỗ `"quick"`); `MoveItem`, `SplitStack`, `QuickMove`, `PutItem`, `DropItem` nhận chỗ `"quick"`; `UseQuick` dùng món trong ngăn của phím (1..`quickMax`); `Inventory` (toClient) thêm `info.quick` (số ngăn đang có).
+- `Config/Inventory`: `quickSlots` (4, TẠM) nay là số ô cố định khi không đeo túi đeo ngực (D-086); thêm `quickMax` (7, TẠM, phím 4 đến 0).
+- Hồ sơ lên bản 3 (`Profile.VERSION = 3`): bước nâng cấp xóa phím tắt cũ, không mất món.
+- `Util/Inventory`: thêm `quickCount`, `fitQuick`, `carried`, `consumeAt`, `toQuick`; `countOf`, `ammoCount`, `pickAmmo`, `consume`, `weight`, `value`, `each` tính cả ngăn dùng nhanh. Code quét `inv.cells` để tìm đạn, đồ dùng, đồ sửa thì đổi sang `Inventory.carried(inv)`.
+- `ItemUseService` (móc `registerUse`): `replace(player, def, source?)` nhận thêm `source` (`{ place = "quick", key }` khi bấm phím dùng nhanh).
+- `Data/`: ba túi đeo ngực mẫu (`gear_rig_light`, `gear_rig_standard`, `gear_rig_heavy`, 1 đến 3 ngăn, TẠM), chưa vào bảng loot và bộ đồ mẫu tới khi bản vẽ màn balo có ô túi đeo ngực được duyệt.

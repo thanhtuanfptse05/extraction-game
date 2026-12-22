@@ -5,7 +5,9 @@
 --   * Tải lỗi, quá hạn, hồ sơ hỏng hay mới hơn server: đuổi người chơi, KHÔNG cho chơi với hồ sơ
 --     trống. Chơi với hồ sơ trống rồi lưu đè là cách mất đồ phổ biến nhất.
 --   * Bản Dev và bản chính dùng kho khác tên (Config/Data, Util/Profile.storeName).
---   * Studio có workspace.StudioTestNoSave = true: dùng kho giả trong bộ nhớ, tắt Play là mất.
+--   * Studio mặc định dùng kho giả trong bộ nhớ, tắt Play là mất (issue 77). Lưu thật trong Studio: đặt
+--     workspace.StudioUseRealData = true ở chế độ Edit trước Play. Ngoài Studio luôn dùng kho thật, mọi
+--     thuộc tính bị bỏ qua (place có thể lưu sẵn chúng; Profile.useMockStore, issue 74).
 --     Studio chưa bật API Services: ProfileStore tự dùng kho giả.
 --   * ProfileStore tự lưu định kỳ và lưu khi server tắt (BindToClose).
 --   * Hồ sơ bản 2 (GĐ0.4): đồ trên người lưu lại sau mỗi giao dịch (InventoryService), tiền, rương kho,
@@ -15,6 +17,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Data)
@@ -96,8 +99,28 @@ function DataService.waitFor(player: Player): Data?
 	return DataService.get(player)
 end
 
+local warnedStore = false
+
 local function useMock(): boolean
-	return workspace:GetAttribute("StudioTestNoSave") == true
+	local noSave = workspace:GetAttribute("StudioTestNoSave")
+	local useReal = workspace:GetAttribute("StudioUseRealData")
+	local studio = RunService:IsStudio()
+	local mock = Profile.useMockStore(studio, useReal, noSave)
+	if not warnedStore then
+		warnedStore = true
+		if not studio and (noSave ~= nil or useReal ~= nil) then
+			Log.error(
+				"Place đang lưu sẵn StudioTestNoSave hoặc StudioUseRealData ngoài Studio: bỏ qua, dùng kho thật. Xóa thuộc tính khỏi Workspace."
+			)
+		elseif studio and mock then
+			Log.info(
+				"Studio: dùng kho giả, tắt Play là mất. Lưu thật: đặt StudioUseRealData = true ở Edit trước Play."
+			)
+		elseif studio then
+			Log.warn("Studio: StudioUseRealData = true, đang ghi vào kho thật của game Dev.")
+		end
+	end
+	return mock
 end
 
 local function load(player: Player)
@@ -200,6 +223,36 @@ function DataService.keepOrphans(player: Player, list: { Types.Stack })
 		table.insert(data.orphans, stack)
 	end
 	Log.error(`{player.Name}: {#list} món trong hồ sơ không đọc lại được, đã cất vào orphans`)
+end
+
+-- Trạng thái xấu mang theo người giữa các trận (D-033, GĐ1.4). Trả về bản sao; nil nếu hồ sơ không mở.
+function DataService.getStatuses(player: Player): { Types.StatusEntry }?
+	local data = DataService.get(player)
+	if data == nil then
+		return nil
+	end
+	local copy: { Types.StatusEntry } = {}
+	local saved = data.statuses
+	if saved then
+		for _, entry in saved do
+			table.insert(copy, { id = entry.id, left = entry.left })
+		end
+	end
+	return copy
+end
+
+-- Ghi trạng thái xấu vào hồ sơ (danh sách rỗng thì xóa trường). Trả về false nếu hồ sơ không mở.
+function DataService.setStatuses(player: Player, list: { Types.StatusEntry }): boolean
+	local data = DataService.get(player)
+	if data == nil then
+		return false
+	end
+	local copy: { Types.StatusEntry } = {}
+	for _, entry in list do
+		table.insert(copy, { id = entry.id, left = entry.left })
+	end
+	data.statuses = if #copy > 0 then copy else nil
+	return true
 end
 
 -- Dùng quyền nhận gói khởi đầu (D-012): true nếu đang bật, và tắt nó.

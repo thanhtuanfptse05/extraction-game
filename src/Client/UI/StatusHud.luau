@@ -1,19 +1,30 @@
 --!strict
--- Bảng trạng thái góc dưới trái (màn 1 của docs/design/ui-chang-a.png).
--- A2: thể lực và trọng lượng. A4: thanh máu ở trên cùng.
--- A8: hai thanh mảnh đói và khát dưới thể lực, nhãn cảnh báo khi cạn (docs/design/A8/hud-doi-khat.png).
+-- Bảng trạng thái góc dưới trái theo bộ khung mẫu C và bản vẽ GĐ1.6 bản 3
+-- (docs/design/GD1/GD1.6-3a-hud-pc.png, GD1.6-3b-hud-trang-thai.png, GD1.6-3c-hud-dien-thoai-en.png).
+--   * Hàng icon trạng thái xấu trên thanh máu (UI/StatusIcons).
+--   * Thanh máu: chảy máu thì có đoạn sáng ở đầu phần tô; vết thương nặng thì phần cuối thanh (máu tối đa đã mất)
+--     gạch chéo cho tới khi chữa.
+--   * Thanh thể lực, icon chờ lăn né (kim quét; gãy xương thì dấu cấm), đói và khát (A8), trọng lượng.
+--   * Báo trạng thái mới ở góc trên trái: tên trạng thái và món cần để chữa.
+--   * Máy cảm ứng: góc dưới trái là cần di chuyển, nên cả bảng lên góc trên trái, icon nhỏ hơn, 3 cái một hàng.
+-- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
+local Fx = require(ReplicatedStorage.Shared.Config.StatusFx)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
-local Theme = require(script.Parent.Theme)
-
-local WIDTH = 240 -- rộng hơn bản vẽ để chừa chỗ cho chữ dịch dài; chữ dài quá thì xuống dòng
+local Bar = require(script.Parent.Kit.Bar)
+local Label = require(script.Parent.Kit.Label)
+local Scale = require(script.Parent.Kit.Scale)
+local Tokens = require(script.Parent.Kit.Tokens)
+local StatusIcons = require(script.Parent.StatusIcons)
 
 export type Values = {
 	health: number,
 	healthMax: number,
+	healthBase: number, -- máu tối đa khi không có vết thương nặng
 	stamina: number,
 	staminaMax: number,
 	exhausted: boolean,
@@ -24,264 +35,407 @@ export type Values = {
 	hunger: number,
 	thirst: number,
 	survivalMax: number,
+	rollWait: number, -- giây còn chờ lăn né
+	rollReady: number, -- 0 vừa lăn, 1 lăn lại được
+	rollBlocked: boolean, -- gãy xương: không lăn được
 }
 
 export type Hud = {
 	gui: ScreenGui,
 	update: (Values) -> (),
+	-- Trạng thái xấu từ server. `toast`: khóa chuỗi và tham số của báo mới (nil là không báo).
+	setStatuses: (ids: { string }, stunLeft: number?) -> (),
+	toast: (key: string, args: { [string]: any }) -> (),
 }
 
 local StatusHud = {}
 
--- Nhẹ xanh dương, Trung bình vàng, Nặng cam, Quá tải đỏ.
+local C = Tokens.color
+local OUTLINE = Color3.fromHex(C.outline)
+local WHITE = Color3.fromHex(C.white)
+local RED = Color3.fromHex(Tokens.bar.health)
+local STAMINA = Color3.fromHex(Tokens.bar.stamina)
+local HUNGER = Color3.fromHex(Tokens.bar.hunger)
+local THIRST = Color3.fromHex(Tokens.bar.thirst)
+local BLEED_GLOW = Color3.fromRGB(242, 196, 196)
+local ORANGE = Color3.fromRGB(255, 154, 60)
+
+local ICON = 20 -- cạnh icon nhỏ đầu mỗi thanh
+local HEALTH_WIDTH = 230
+local STAMINA_WIDTH = 190
+local HALF_WIDTH = 110
+local VALUE_WIDTH = 44
+
+-- Mức trọng lượng: Nhẹ trắng, Trung bình vàng, Nặng cam, Quá tải đỏ.
 local function tierColor(index: number): Color3
 	if index <= 1 then
-		return Theme.blue
+		return WHITE
 	elseif index == 2 then
-		return Theme.stamina
+		return STAMINA
 	elseif index == 3 then
-		return Theme.orange
+		return ORANGE
 	end
-	return Theme.red
+	return RED
 end
 
-local function row(parent: Instance, order: number, height: number): Frame
+local function row(parent: Instance, name: string, order: number, height: number): Frame
 	local frame = Instance.new("Frame")
-	frame.Name = `Row{order}`
+	frame.Name = name
 	frame.LayoutOrder = order
 	frame.BackgroundTransparency = 1
-	frame.Size = UDim2.new(1, 0, 0, height)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
+	frame.Size = UDim2.fromOffset(0, height)
+	frame.AutomaticSize = Enum.AutomaticSize.X
 	frame.Parent = parent
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, 8)
+	list.Parent = frame
 	return frame
 end
 
+-- Icon nhỏ đầu thanh: emoji tạm (không phải chữ cần dịch).
+local function glyph(parent: Instance, order: number, text: string): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Name = "Icon"
+	label.LayoutOrder = order
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromOffset(ICON, ICON)
+	label.TextScaled = true
+	label.Font = Enum.Font.SourceSans
+	label.Text = text -- i18n-ignore: icon emoji, không phải chữ
+	label.Parent = parent
+	return label
+end
+
+-- Dấu cộng đỏ của thanh máu (hai thanh chéo nhau, có viền).
+local function cross(parent: Instance, order: number)
+	local holder = Instance.new("Frame")
+	holder.Name = "Icon"
+	holder.LayoutOrder = order
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(ICON, ICON)
+	holder.Parent = parent
+	for i, size in { UDim2.new(1, -2, 0.32, 0), UDim2.new(0.32, 0, 1, -2) } do
+		local bar = Instance.new("Frame")
+		bar.Name = `Arm{i}`
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.fromScale(0.5, 0.5)
+		bar.Size = size
+		bar.BackgroundColor3 = RED
+		bar.BorderSizePixel = 0
+		bar.Parent = holder
+	end
+end
+
+local function value(parent: Instance, order: number): Label.Label
+	local label = Label.create({
+		name = "Value",
+		style = "stat",
+		color = WHITE,
+		outline = true,
+		drop = false,
+		xAlign = Enum.TextXAlignment.Right,
+		parent = parent,
+	})
+	label.instance.LayoutOrder = order
+	label.instance.AutomaticSize = Enum.AutomaticSize.Y
+	label.instance.Size = UDim2.fromOffset(VALUE_WIDTH, 0)
+	return label
+end
+
 function StatusHud.create(parent: Instance): Hud
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "StatusHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
+	Scale.attach(gui)
 
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
-	local function rescale()
-		local camera = workspace.CurrentCamera
-		local height = if camera then camera.ViewportSize.Y else 900
-		scale.Scale = math.clamp(height / 900, 0.8, 1.5)
+	local panel = Instance.new("Frame")
+	panel.Name = "Status"
+	panel.BackgroundTransparency = 1
+	panel.AutomaticSize = Enum.AutomaticSize.XY
+	panel.Size = UDim2.fromOffset(0, 0)
+	if touch then
+		panel.AnchorPoint = Vector2.new(0, 0)
+		panel.Position = UDim2.fromOffset(14, 64)
+	else
+		panel.AnchorPoint = Vector2.new(0, 1)
+		panel.Position = UDim2.new(0, 14, 1, -14)
 	end
-	rescale()
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
-	end
-
-	local panel = Theme.panelFrame("Status")
-	panel.AnchorPoint = Vector2.new(0, 1)
-	panel.Position = UDim2.new(0, 14, 1, -14)
-	panel.Size = UDim2.fromOffset(WIDTH, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.Parent = gui
-
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 9)
-	padding.PaddingBottom = UDim.new(0, 9)
-	padding.PaddingLeft = UDim.new(0, 10)
-	padding.PaddingRight = UDim.new(0, 10)
-	padding.Parent = panel
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, 5)
+	list.Padding = UDim.new(0, 8)
+	list.VerticalAlignment = if touch then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom
 	list.Parent = panel
 
-	-- Máu: chấm đỏ, thanh đỏ, số.
-	local healthRow = row(panel, 1, 14)
-	local healthDot = Instance.new("Frame")
-	healthDot.Name = "Dot"
-	healthDot.Size = UDim2.fromOffset(8, 8)
-	healthDot.Position = UDim2.new(0, 2, 0.5, -4)
-	healthDot.BackgroundColor3 = Theme.red
-	healthDot.BorderSizePixel = 0
-	healthDot.Parent = healthRow
-	local healthTrack, healthFill = Theme.bar("Bar", 8, Theme.red)
-	healthTrack.AnchorPoint = Vector2.new(0, 0.5)
-	healthTrack.Position = UDim2.new(0, 18, 0.5, 0)
-	healthTrack.Size = UDim2.new(1, -66, 0, 8)
-	healthTrack.Parent = healthRow
-	local healthValue = Theme.label("Value", 12)
-	healthValue.AnchorPoint = Vector2.new(1, 0.5)
-	healthValue.Position = UDim2.fromScale(1, 0.5)
-	healthValue.Size = UDim2.fromOffset(44, 14)
-	healthValue.TextXAlignment = Enum.TextXAlignment.Right
-	healthValue.TextWrapped = false
-	healthValue.Parent = healthRow
+	-- Nhãn đói khát (A8) trên cùng: một thanh cạn (cam) hoặc cả hai (đỏ).
+	local chip = Label.create({ name = "SurvivalTag", style = "small", color = ORANGE, outline = true, drop = false })
+	chip.instance.LayoutOrder = 0
+	chip.instance.Visible = false
+	chip.instance.Parent = panel
 
-	-- Thể lực: chấm màu, thanh, số.
-	local staminaRow = row(panel, 2, 14)
-	local dot = Instance.new("Frame")
-	dot.Name = "Dot"
-	dot.Size = UDim2.fromOffset(8, 8)
-	dot.Position = UDim2.new(0, 2, 0.5, -4)
-	dot.BackgroundColor3 = Theme.stamina
-	dot.BorderSizePixel = 0
-	dot.Parent = staminaRow
-	local staminaTrack, staminaFill = Theme.bar("Bar", 8, Theme.stamina)
-	staminaTrack.AnchorPoint = Vector2.new(0, 0.5)
-	staminaTrack.Position = UDim2.new(0, 18, 0.5, 0)
-	staminaTrack.Size = UDim2.new(1, -66, 0, 8)
-	staminaTrack.Parent = staminaRow
-	local staminaValue = Theme.label("Value", 12)
-	staminaValue.AnchorPoint = Vector2.new(1, 0.5)
-	staminaValue.Position = UDim2.fromScale(1, 0.5)
-	staminaValue.Size = UDim2.fromOffset(44, 14)
-	staminaValue.TextXAlignment = Enum.TextXAlignment.Right
-	staminaValue.TextWrapped = false
-	staminaValue.Parent = staminaRow
+	local icons = StatusIcons.create(panel, if touch then 34 else 40, if touch then 3 else nil)
+	icons.instance.LayoutOrder = 1
 
-	-- Đói và khát: icon hình khối (hộp, giọt nước), thanh mảnh, số. Cạn thì chuyển đỏ.
-	local function thinRow(order: number, color: Color3, drop: boolean): (Frame, Frame, Frame, TextLabel)
-		local frame = row(panel, order, 12)
-		local icon = Instance.new("Frame")
-		icon.Name = "Icon"
-		icon.Size = if drop then UDim2.fromOffset(8, 8) else UDim2.fromOffset(8, 9)
-		icon.Position = UDim2.new(0, 2, 0.5, if drop then -4 else -5)
-		icon.Rotation = if drop then 45 else 0
-		icon.BackgroundColor3 = color
-		icon.BorderSizePixel = 0
-		icon.Parent = frame
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = if drop then UDim.new(0.5, 0) else UDim.new(0, 2)
-		corner.Parent = icon
-		if drop then
-			-- Giọt nước: một góc nhọn (góc trên, sau khi xoay 45 độ).
-			local tip = Instance.new("Frame")
-			tip.Name = "Tip"
-			tip.Size = UDim2.fromScale(0.5, 0.5)
-			tip.BackgroundColor3 = color
-			tip.BorderSizePixel = 0
-			tip.Parent = icon
-		end
-		local track, fill = Theme.bar("Bar", 5, color)
-		track.AnchorPoint = Vector2.new(0, 0.5)
-		track.Position = UDim2.new(0, 18, 0.5, 0)
-		track.Size = UDim2.new(1, -66, 0, 5)
-		track.Parent = frame
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Theme.red
-		stroke.Thickness = 1
-		stroke.Enabled = false
-		stroke.Parent = track
-		local value = Theme.label("Value", 12)
-		value.AnchorPoint = Vector2.new(1, 0.5)
-		value.Position = UDim2.fromScale(1, 0.5)
-		value.Size = UDim2.fromOffset(44, 12)
-		value.TextXAlignment = Enum.TextXAlignment.Right
-		value.TextWrapped = false
-		value.Parent = frame
-		return icon, track, fill, value
+	-- Chỗ cho hàng hai thẻ giáp (bản vẽ GĐ1.6-8a): nằm giữa hàng icon trạng thái và dòng máu, rộng bằng dòng máu.
+	-- Luồng giáp gắn thẻ vào đây (PlayerGui.StatusHud.Status.ArmorSlot); khung tự cao theo thẻ.
+	local armorSlot = Instance.new("Frame")
+	armorSlot.Name = "ArmorSlot"
+	armorSlot.LayoutOrder = 2
+	armorSlot.BackgroundTransparency = 1
+	armorSlot.Size = UDim2.fromOffset(ICON + 8 + HEALTH_WIDTH, 0)
+	armorSlot.AutomaticSize = Enum.AutomaticSize.Y
+	armorSlot.Parent = panel
+
+	-- Máu.
+	local healthRow = row(panel, "Health", 3, Tokens.size.barHeight)
+	cross(healthRow, 1)
+	local health = Bar.create({ name = "Bar", color = RED, width = HEALTH_WIDTH, layoutOrder = 2 })
+	health.instance.Parent = healthRow
+	local healthInner = health.instance:FindFirstChild("Inner") :: Frame
+	healthInner.ClipsDescendants = true
+	local bleed = Instance.new("Frame")
+	bleed.Name = "Bleed"
+	bleed.AnchorPoint = Vector2.new(1, 0)
+	bleed.Size = UDim2.new(0, 10, 1, 0)
+	bleed.BackgroundColor3 = BLEED_GLOW
+	bleed.BorderSizePixel = 0
+	bleed.Visible = false
+	bleed.ZIndex = 2
+	bleed.Parent = healthInner
+	-- Phần máu tối đa đã mất vì vết thương nặng: nền tối, gạch chéo trắng, vạch trắng ở mốc.
+	local lost = Instance.new("Frame")
+	lost.Name = "Lost"
+	lost.AnchorPoint = Vector2.new(1, 0)
+	lost.Position = UDim2.fromScale(1, 0)
+	lost.BackgroundColor3 = OUTLINE
+	lost.BorderSizePixel = 0
+	lost.ClipsDescendants = true
+	lost.Visible = false
+	lost.ZIndex = 3
+	lost.Parent = healthInner
+	for i = 0, 9 do
+		local stripe = Instance.new("Frame")
+		stripe.Name = `Stripe{i}`
+		stripe.AnchorPoint = Vector2.new(0.5, 0.5)
+		stripe.Position = UDim2.new(0, i * 9, 0.5, 0)
+		stripe.Size = UDim2.new(0, 3, 2, 0)
+		stripe.Rotation = 35
+		stripe.BackgroundColor3 = WHITE
+		stripe.BackgroundTransparency = 0.6
+		stripe.BorderSizePixel = 0
+		stripe.ZIndex = 4
+		stripe.Parent = lost
 	end
-	local hungerIcon, hungerTrack, hungerFill, hungerValue = thinRow(3, Theme.food, false)
-	local thirstIcon, thirstTrack, thirstFill, thirstValue = thinRow(4, Theme.water, true)
+	local mark = Instance.new("Frame")
+	mark.Name = "Mark"
+	mark.Size = UDim2.new(0, 2, 1, 0)
+	mark.BackgroundColor3 = WHITE
+	mark.BorderSizePixel = 0
+	mark.ZIndex = 5
+	mark.Parent = lost
+	local healthValue = value(healthRow, 3)
 
-	-- Nhãn cảnh báo phía trên bảng: một thanh cạn (cam) hoặc cả hai (đỏ). Tự giãn theo chữ, xuống dòng khi dài.
-	local chip = Instance.new("TextLabel")
-	chip.Name = "SurvivalTag"
-	chip.LayoutOrder = 0
-	chip.BackgroundTransparency = 0.8
-	chip.BorderSizePixel = 0
-	chip.FontFace = Theme.font
-	chip.TextSize = 11
-	chip.TextWrapped = true
-	chip.TextXAlignment = Enum.TextXAlignment.Left
-	chip.Text = ""
-	chip.Size = UDim2.fromScale(1, 0)
-	chip.AutomaticSize = Enum.AutomaticSize.Y
-	chip.Visible = false
-	chip.Parent = panel
-	local chipCorner = Instance.new("UICorner")
-	chipCorner.CornerRadius = UDim.new(0, 4)
-	chipCorner.Parent = chip
-	local chipStroke = Instance.new("UIStroke")
-	chipStroke.Thickness = 1
-	chipStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	chipStroke.Parent = chip
-	local chipPadding = Instance.new("UIPadding")
-	chipPadding.PaddingTop = UDim.new(0, 3)
-	chipPadding.PaddingBottom = UDim.new(0, 3)
-	chipPadding.PaddingLeft = UDim.new(0, 8)
-	chipPadding.PaddingRight = UDim.new(0, 8)
-	chipPadding.Parent = chip
+	-- Thể lực và chờ lăn né.
+	local staminaRow = row(panel, "Stamina", 4, Tokens.size.barHeight)
+	glyph(staminaRow, 1, "⚡")
+	local stamina = Bar.create({ name = "Bar", color = STAMINA, width = STAMINA_WIDTH, layoutOrder = 2 })
+	stamina.instance.Parent = staminaRow
+	local staminaValue = value(staminaRow, 3)
+	local ROLL = 28
+	local rollIcon = Instance.new("Frame")
+	rollIcon.Name = "RollCooldown"
+	rollIcon.LayoutOrder = 4
+	rollIcon.Size = UDim2.fromOffset(ROLL, ROLL)
+	rollIcon.BackgroundColor3 = WHITE
+	rollIcon.BorderSizePixel = 0
+	rollIcon.Visible = false
+	rollIcon.Parent = staminaRow
+	local rollCorner = Instance.new("UICorner")
+	rollCorner.CornerRadius = UDim.new(0.5, 0)
+	rollCorner.Parent = rollIcon
+	local rollStroke = Instance.new("UIStroke")
+	rollStroke.Thickness = Tokens.size.stroke
+	rollStroke.Color = OUTLINE
+	rollStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rollStroke.Parent = rollIcon
+	local rollPivot = Instance.new("Frame")
+	rollPivot.Name = "Pivot"
+	rollPivot.BackgroundTransparency = 1
+	rollPivot.Size = UDim2.fromScale(1, 1)
+	rollPivot.Parent = rollIcon
+	local rollHand = Instance.new("Frame")
+	rollHand.Name = "Hand"
+	rollHand.AnchorPoint = Vector2.new(0.5, 1)
+	rollHand.Position = UDim2.fromScale(0.5, 0.5)
+	rollHand.Size = UDim2.new(0, 3, 0.5, -4)
+	rollHand.BackgroundColor3 = OUTLINE
+	rollHand.BorderSizePixel = 0
+	rollHand.Parent = rollPivot
+	local rollSlash = Instance.new("Frame")
+	rollSlash.Name = "Slash"
+	rollSlash.AnchorPoint = Vector2.new(0.5, 0.5)
+	rollSlash.Position = UDim2.fromScale(0.5, 0.5)
+	rollSlash.Size = UDim2.new(1, -4, 0, 3)
+	rollSlash.Rotation = -45
+	rollSlash.BackgroundColor3 = RED
+	rollSlash.BorderSizePixel = 0
+	rollSlash.Visible = false
+	rollSlash.Parent = rollIcon
 
-	-- Trọng lượng: chữ "Trọng lượng · <mức>" bên trái, "x / y kg" bên phải, thanh mảnh bên dưới.
-	local weightRow = row(panel, 5, 16)
-	local weightLabel = Theme.label("Label", 11, true)
-	weightLabel.Size = UDim2.new(0.6, 0, 0, 14)
-	weightLabel.AutomaticSize = Enum.AutomaticSize.Y
-	weightLabel.Parent = weightRow
-	local weightValue = Theme.label("Value", 11)
-	weightValue.AnchorPoint = Vector2.new(1, 0)
-	weightValue.Position = UDim2.fromScale(1, 0)
-	weightValue.Size = UDim2.new(0.4, 0, 0, 14)
-	weightValue.AutomaticSize = Enum.AutomaticSize.Y
-	weightValue.TextXAlignment = Enum.TextXAlignment.Right
-	weightValue.Parent = weightRow
-	local weightTrack, weightFill = Theme.bar("WeightBar", 5, Theme.blue)
-	weightTrack.LayoutOrder = 6
-	weightTrack.Parent = panel
+	-- Đói và khát: hai nửa thanh cạnh nhau.
+	local survivalRow = row(panel, "Survival", 5, 16)
+	glyph(survivalRow, 1, "🍗")
+	local hunger = Bar.create({ name = "Hunger", color = HUNGER, width = HALF_WIDTH, height = 16, layoutOrder = 2 })
+	hunger.instance.Parent = survivalRow
+	glyph(survivalRow, 3, "💧")
+	local thirst = Bar.create({ name = "Thirst", color = THIRST, width = HALF_WIDTH, height = 16, layoutOrder = 4 })
+	thirst.instance.Parent = survivalRow
+
+	-- Trọng lượng: "Trọng lượng · <mức>" trái, "x / y kg" phải, thanh mảnh dưới.
+	local weightBox = Instance.new("Frame")
+	weightBox.Name = "Weight"
+	weightBox.LayoutOrder = 6
+	weightBox.BackgroundTransparency = 1
+	weightBox.Size = UDim2.fromOffset(ICON + 8 + HEALTH_WIDTH, 0)
+	weightBox.AutomaticSize = Enum.AutomaticSize.Y
+	weightBox.Parent = panel
+	local weightList = Instance.new("UIListLayout")
+	weightList.SortOrder = Enum.SortOrder.LayoutOrder
+	weightList.Padding = UDim.new(0, 4)
+	weightList.Parent = weightBox
+	local weightTop = Instance.new("Frame")
+	weightTop.Name = "Top"
+	weightTop.LayoutOrder = 1
+	weightTop.BackgroundTransparency = 1
+	weightTop.Size = UDim2.fromScale(1, 0)
+	weightTop.AutomaticSize = Enum.AutomaticSize.Y
+	weightTop.Parent = weightBox
+	local weightLabel =
+		Label.create({ name = "Label", style = "small", color = WHITE, outline = true, drop = false, wrap = true })
+	weightLabel.instance.AutomaticSize = Enum.AutomaticSize.Y
+	weightLabel.instance.Size = UDim2.fromScale(0.62, 0)
+	weightLabel.instance.Parent = weightTop
+	local weightValue = Label.create({
+		name = "Value",
+		style = "small",
+		bold = true,
+		color = WHITE,
+		outline = true,
+		drop = false,
+		xAlign = Enum.TextXAlignment.Right,
+	})
+	weightValue.instance.AnchorPoint = Vector2.new(1, 0)
+	weightValue.instance.Position = UDim2.fromScale(1, 0)
+	weightValue.instance.AutomaticSize = Enum.AutomaticSize.Y
+	weightValue.instance.Size = UDim2.fromScale(0.38, 0)
+	weightValue.instance.Parent = weightTop
+	local weight = Bar.create({ name = "WeightBar", color = WHITE, height = 12, layoutOrder = 2 })
+	weight.instance.Parent = weightBox
+
+	-- Báo trạng thái mới góc trên trái: nền khung kem, vạch đỏ bên trái, tự giãn theo chữ.
+	local toastBox = Instance.new("Frame")
+	toastBox.Name = "StatusToast"
+	toastBox.Position = if touch then UDim2.fromOffset(14, 210) else UDim2.fromOffset(14, 14)
+	toastBox.AutomaticSize = Enum.AutomaticSize.XY
+	toastBox.Size = UDim2.fromOffset(0, 0)
+	toastBox.BackgroundColor3 = Color3.fromHex(C.frameTop)
+	toastBox.BorderSizePixel = 0
+	toastBox.Visible = false
+	toastBox.Parent = gui
+	local toastCorner = Instance.new("UICorner")
+	toastCorner.CornerRadius = UDim.new(0, 14)
+	toastCorner.Parent = toastBox
+	local toastStroke = Instance.new("UIStroke")
+	toastStroke.Thickness = Tokens.size.stroke
+	toastStroke.Color = OUTLINE
+	toastStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	toastStroke.Parent = toastBox
+	local toastGradient = Instance.new("UIGradient")
+	toastGradient.Rotation = 90
+	toastGradient.Color = ColorSequence.new(Color3.fromHex(C.frameTop), Color3.fromHex(C.frameBottom))
+	toastGradient.Parent = toastBox
+	local toastPadding = Instance.new("UIPadding")
+	toastPadding.PaddingTop = UDim.new(0, 8)
+	toastPadding.PaddingBottom = UDim.new(0, 8)
+	toastPadding.PaddingLeft = UDim.new(0, 12)
+	toastPadding.PaddingRight = UDim.new(0, 14)
+	toastPadding.Parent = toastBox
+	local toastList = Instance.new("UIListLayout")
+	toastList.FillDirection = Enum.FillDirection.Horizontal
+	toastList.VerticalAlignment = Enum.VerticalAlignment.Center
+	toastList.Padding = UDim.new(0, 8)
+	toastList.SortOrder = Enum.SortOrder.LayoutOrder
+	toastList.Parent = toastBox
+	local accent = Instance.new("Frame")
+	accent.Name = "Accent"
+	accent.LayoutOrder = 1
+	accent.Size = UDim2.fromOffset(4, 18)
+	accent.BackgroundColor3 = Color3.fromHex(C.accent)
+	accent.BorderSizePixel = 0
+	accent.Parent = toastBox
+	local toastText = Label.create({ name = "Text", style = "body", bold = true, wrap = true })
+	toastText.instance.LayoutOrder = 2
+	toastText.instance.AutomaticSize = Enum.AutomaticSize.XY
+	toastText.instance.Size = UDim2.fromOffset(0, 0)
+	toastText.instance.Parent = toastBox
+	local toastLimit = Instance.new("UISizeConstraint")
+	toastLimit.MaxSize = Vector2.new(if touch then 320 else 460, math.huge)
+	toastLimit.Parent = toastText.instance
+	local toastToken = 0
 
 	local last: Values? = nil
+	local bleeding = false
 
 	local function render(values: Values)
-		healthFill.Size = UDim2.fromScale(math.clamp(values.health / math.max(1, values.healthMax), 0, 1), 1)
-		healthValue.Text = Text.number(math.ceil(values.health))
-		staminaFill.Size = UDim2.fromScale(math.clamp(values.stamina / values.staminaMax, 0, 1), 1)
-		staminaValue.Text = Text.number(math.floor(values.stamina + 0.5))
-		staminaValue.TextColor3 = if values.exhausted then Theme.red else Theme.text
+		local base = math.max(1, values.healthBase)
+		local fraction = math.clamp(values.health / base, 0, 1)
+		health.set(fraction)
+		local maxFraction = math.clamp(values.healthMax / base, 0, 1)
+		lost.Visible = maxFraction < 1
+		lost.Size = UDim2.fromScale(1 - maxFraction, 1)
+		bleed.Visible = bleeding and fraction > 0
+		bleed.Position = UDim2.fromScale(fraction, 0)
+		healthValue.setValue(Text.number(math.ceil(values.health)))
 
-		local function survivalBar(
-			icon: Frame,
-			track: Frame,
-			fill: Frame,
-			label: TextLabel,
-			amount: number,
-			color: Color3
-		)
-			local empty = amount <= 0
-			fill.Size = UDim2.fromScale(math.clamp(amount / math.max(1, values.survivalMax), 0, 1), 1)
-			label.Text = Text.number(math.ceil(amount))
-			label.TextColor3 = if empty then Theme.red else Theme.text
-			local tint = if empty then Theme.red else color
-			icon.BackgroundColor3 = tint
-			for _, child in icon:GetChildren() do
-				if child:IsA("Frame") then
-					child.BackgroundColor3 = tint
-				end
-			end
-			local stroke = track:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Enabled = empty
-			end
-		end
-		survivalBar(hungerIcon, hungerTrack, hungerFill, hungerValue, values.hunger, Theme.food)
-		survivalBar(thirstIcon, thirstTrack, thirstFill, thirstValue, values.thirst, Theme.water)
+		stamina.set(values.stamina / math.max(1, values.staminaMax))
+		staminaValue.setValue(Text.number(math.floor(values.stamina + 0.5)))
+		staminaValue.setColor(if values.exhausted then RED else WHITE)
+
+		local blocked = values.rollBlocked
+		rollIcon.Visible = blocked or values.rollWait > 0
+		rollSlash.Visible = blocked
+		rollPivot.Visible = not blocked
+		rollStroke.Color = if blocked then RED else OUTLINE
+		rollPivot.Rotation = math.clamp(values.rollReady, 0, 1) * 360
+
+		local survivalMax = math.max(1, values.survivalMax)
+		hunger.set(values.hunger / survivalMax)
+		hunger.setColor(if values.hunger <= 0 then RED else HUNGER)
+		thirst.set(values.thirst / survivalMax)
+		thirst.setColor(if values.thirst <= 0 then RED else THIRST)
 		local status = Survival.status(values.hunger, values.thirst)
-		chip.Visible = status ~= "ok"
+		chip.instance.Visible = status ~= "ok"
 		if status ~= "ok" then
-			local tagColor = if status == "starving" then Theme.red else Theme.orange
-			chip.Text = Text.get(`hud.{status}`)
-			chip.TextColor3 = tagColor
-			chip.BackgroundColor3 = tagColor
-			chipStroke.Color = tagColor
+			chip.setKey(`hud.{status}`)
+			chip.setColor(if status == "starving" then RED else ORANGE)
 		end
 
-		weightLabel.Text = Text.get("hud.weight_line", { tier = Text.get(values.tierKey) })
-		weightLabel.TextColor3 = if values.tierIndex <= 1 then Theme.textDim else tierColor(values.tierIndex)
-		weightValue.Text = Text.get("hud.weight_value", {
+		weightLabel.setKey("hud.weight_line", { tier = Text.get(values.tierKey) })
+		weightLabel.setColor(tierColor(values.tierIndex))
+		weightValue.setKey("hud.weight_value", {
 			current = Text.number(math.floor(values.weight * 10 + 0.5) / 10),
 			capacity = Text.number(values.capacity),
 		})
-		weightFill.Size = UDim2.fromScale(math.clamp(values.weight / values.capacity, 0, 1), 1)
-		weightFill.BackgroundColor3 = tierColor(values.tierIndex)
+		weight.set(values.weight / math.max(1, values.capacity))
+		weight.setColor(tierColor(values.tierIndex))
 	end
 
 	Text.onLanguageChanged(function()
@@ -297,6 +451,24 @@ function StatusHud.create(parent: Instance): Hud
 		update = function(values: Values)
 			last = values
 			render(values)
+		end,
+		setStatuses = function(ids: { string }, stunLeft: number?)
+			bleeding = table.find(ids, "bleeding") ~= nil
+			icons.set(ids, stunLeft, false)
+			if last then
+				render(last)
+			end
+		end,
+		toast = function(key: string, args: { [string]: any })
+			toastToken += 1
+			local token = toastToken
+			toastText.setKey(key, args)
+			toastBox.Visible = true
+			task.delay(Fx.toastSeconds, function()
+				if toastToken == token then
+					toastBox.Visible = false
+				end
+			end)
 		end,
 	}
 end

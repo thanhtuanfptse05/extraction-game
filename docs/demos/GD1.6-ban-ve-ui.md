@@ -69,3 +69,44 @@ Mười một ảnh trong `docs/design/GD1/`, mã nguồn HTML trong `docs/desig
 ## Câu hỏi cho Tuán (đã trả lời)
 1. Bộ màu 7 cấp: Tuán chọn trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (19/12).
 2. Các đề xuất ở mục "Sẽ làm" (phím T, B, L, hàng thẻ trong màn lục đồ...): duyệt cùng bản vẽ (19/12).
+
+## Bổ sung 20/12: túi đeo ngực, ngăn dùng nhanh và khung túi đồ ba cột (Đã duyệt 20/12)
+
+Tuán chọn ngày 20/12 (D-084 đến D-087): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo; không đeo túi có 4 ngăn cố định (phím 4 đến 7, tạm); túi đeo ngực có ô riêng, có bậc, không độ bền, không hiện trên nhân vật, thêm 1 đến 3 ngăn (tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Luồng Triển khai GĐ1 đã làm phần code (PR 71) và cần bản vẽ trước khi dựng.
+
+Cùng ngày Tuán sửa ba lần trên bản vẽ:
+
+1. "Ngăn dùng nhanh thì toàn bộ phải có màu giống nhau hết": mọi ngăn là cùng một ô trắng, có đồ hay trống, cố định hay của túi; ngăn trống hiện số phím màu xám. Thanh trên HUD là một thanh khung kem liền (viền 3, bo 16, đệm 6), túi chỉ làm thanh dài thêm.
+2. Màn túi đồ chia ba cột như hai ảnh mẫu Tuán gửi (chỉ lấy cách chia, không lấy hình). Tuán chọn phương án A (ô balo nằm cạnh lưới balo ở cột 2) và vẽ lại cột 1:
+   - **Cột 1 · Trang bị:** đội đầu và giáp thân là ô vuông 110 × 110 chồng nhau ở giữa; súng 1 và súng 2 là ô 226 × 110; cận chiến ô 110 cạnh súng 1; trọng lượng ở chân cột.
+   - **Cột 2:** túi ngực (ô túi 100 × 100, hàng trên 4 ngăn cố định, hàng dưới ngăn của túi), balo (ô balo 100 × 100, lưới 5 cột, cả cột cuộn khi balo to), ô an toàn (2 ô).
+   - **Cột 3:** chỗ vứt, hoặc vật chứa đang lục (xác, thùng, rương đồ rơi).
+   - Màn 1600 × 900: cột 370, 474, 420, cách nhau 14, giữa màn. Điện thoại: cột 1 và cột 2 chồng trong một bảng cuộn bên trái (ô chứa 62, lưới 4 cột), bảng phải là cột 3.
+3. Bỏ hàng "Cho vào ô" trên thẻ món, ở mọi chỗ: túi ngực và balo đều là chỗ chứa đồ, muốn dùng nhanh thì kéo món từ balo vào ngăn của túi ngực. Luật Tuán chốt (hỏi đáp 20/12, giả định Tuán đồng ý "tạm được"):
+   - **Kéo thả:** kéo món từ balo, hoặc từ vật chứa đang lục, thả vào ngăn. Ngăn trống thả được thì sáng viền xanh; thả lên ngăn có đồ thì gộp hoặc đổi chỗ như ô balo (GĐ1.1). Kéo món từ ngăn xuống balo là cất lại. Điện thoại: giữ ngón tay một chút rồi kéo.
+   - **Nhấp đúp, không mở vật chứa:** món dùng được trong balo vào ngăn trống đầu tiên theo thứ tự phím 4, 5, 6, 7, 8, 9, 0. Món dùng được là món có nút Dùng: đồ y tế, ăn uống, đồ sửa giáp, đèn cầm tay. Đạn không tính, vì thay đạn đã lấy được đạn ở balo; đạn và món khác giữ luật GĐ1.1 (lên ô trang bị hợp, không thì vào ô an toàn).
+   - **Hết ngăn trống:** món nằm yên, hiện báo ngắn "Ngăn dùng nhanh đã đầy" (khóa chuỗi mới, đề xuất `bag.quick_full`, luồng dựng chốt tên).
+   - **Nhấp đúp món trong ngăn:** món về ô trống đầu tiên của balo; balo đầy thì không làm gì.
+   - **Đang lục vật chứa:** nhấp đúp vẫn chuyển qua lại giữa mình và vật chứa (GĐ1.1), không tự vào ngăn.
+
+- **Bản đã vẽ lại:** 1a, 1b, 1c, 2a, 2b, 6 theo khung ba cột; 3a, 3c theo thanh dùng nhanh một màu. Bản 6: khu túi ngực ở cột 2 (không túi, túi 1 ngăn, túi 3 ngăn), thẻ món của túi (Cởi ra và Vứt mở, hoặc cùng bị khóa với lý do `bag.reason.rig_fit`, D-087 T7), cách cho món vào ngăn (kéo từ balo, nhấp đúp, báo hết ngăn), thanh HUD 4 và 7 ngăn, tiếng Anh, kiểm chữ dài tiếng Đức.
+- **Đề xuất trong phần này** (Tuán duyệt cùng bản vẽ ngày 20/12):
+  - **Thẻ món** thay cho bảng giữa cũ, vì ba cột chiếm hết chỗ. Bấm một món thì thẻ mở cạnh ô, mũi nhọn chỉ vào ô. Món ở cột 1, 2 mở sang phải, món ở cột 3 mở sang trái. Bấm chỗ khác hoặc Esc thì thẻ đóng.
+  - **Bỏ hàng ngăn dùng nhanh ở đáy màn túi đồ**, vì các ngăn đã ở cột 2.
+  - **Chip +N** ở góc ô túi là số ngăn túi thêm.
+  - **Trang bị của xác ở cột 3** dùng hàng ô gọn 62, vì cột 3 hẹp hơn cột 1.
+  - **Hình hộp** bên trái ô an toàn chỉ để thẳng hàng, không bấm được.
+- Ảnh túi là ảnh tạm cắt từ ảnh xem trước của model túi có sẵn (`assets/models/Model Game/chest rig/`).
+
+## Bổ sung 22/12: cụm vũ khí và thẻ giáp trên HUD (Đã duyệt 22/12)
+
+Tuán yêu cầu ngày 22/12: nhìn một chỗ là thấy súng đang cầm, đạn, chế độ bắn, mức giáp và máu, gọn hơn; phong cách theo game mình. Bản vẽ: `docs/design/GD1/GD1.6-8a-cum-hud-pc.png`, `GD1.6-8b-cum-hud-trang-thai.png`; bản 3a vẽ lại theo. Nguồn số đo: `nguon/common.js` (`weaponCluster`, `apill`) và cuối `nguon/style.css`.
+
+- **Cụm vũ khí, góc dưới phải** (thay ô vũ khí cũ của 3a, 3b, 3c):
+  - Thanh khung kem như thanh dùng nhanh (viền 3, bo 16, đệm 6, cách 6), ba ô trắng cao 54: súng 1 và súng 2 rộng 124, cận chiến rộng 54; số phím 1, 2, 3 ở góc trên phải.
+  - Món đang cầm: hình đủ màu, viền đỏ 4. Món không cầm: hình xám mờ 45%, số viên trong băng ở góc dưới trái. Ô chưa có súng: hình mờ 16%.
+  - Trên thanh, canh phải: tên súng, chế độ bắn (phím B), ô cấp đạn trong băng (phím T), số viên trong băng cỡ 40 và số đạn mang theo cỡ 20. Băng dưới 25% (tạm) thì số chuyển đỏ nhạt. Cầm dao thì chỉ còn tên.
+  - Chỉ báo đèn nằm ngay trên cụm.
+- **Thẻ giáp, góc dưới trái:** một hàng hai thẻ ngay trên thanh máu, mũ bên trái, giáp thân bên phải; mỗi thẻ cao 36, chia đều chiều rộng 258: hình món, ô số cấp, độ bền "còn / tối đa", vạch độ bền (xanh, dưới 25% cam, hết thì đỏ và thẻ nền đỏ nhạt), vạch màu cấp ở đáy. Không mặc: thẻ viền nét đứt, chữ `hud.no_helmet`, `hud.no_armor` (tên khóa đề xuất).
+- Máu, thể lực, đói, khát, trọng lượng và hàng trạng thái xấu giữ như 3a.
+- Điện thoại: không có số phím, chạm một ô trên thanh vũ khí để đổi món; bố cục nút cảm ứng làm ở GĐ6.

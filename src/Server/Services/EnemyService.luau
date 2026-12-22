@@ -1,12 +1,16 @@
 --!strict
 -- Kẻ địch (bản giao phần 4, D-008; kế hoạch A5): một loại lính cầm súng, một loại quái hoang cắn.
 --   * Vùng nhìn giới hạn (50 stud, nón 90°, bị vật cản che); ban đêm lính nhìn ngắn đi, quái không.
---   * Nghe tiếng súng của người chơi trong 80 stud: đi tới gần chỗ phát ra, lệch tới 10 stud. Không nghe bước chân.
+--   * Nghe tiếng súng của người chơi trong bán kính độ ồn của khẩu súng (GunDef.noise, D-022; thiếu thì
+--     Config.hearRange): đi tới gần chỗ phát ra, lệch tới 10 stud. Không nghe bước chân.
 --   * Chưa thấy ai: lính đi tuần quanh chỗ đứng, quái lang thang quanh chỗ của nó.
 --   * Thấy người chơi: quái lao vào cắn; lính đứng giữ chỗ, gọi đồng bọn trong 30 stud, rồi bắn.
 --   * Mất dấu 8 giây thì quay về. Không hồi sinh. Chết để lại xác (lục ở A6).
 --   * Lính không hết đạn (câu hỏi 5). Lính và quái không đánh nhau (chừa khung ở CombatService.canDamage).
 -- Khối xám tạm: rig R15 một màu. Thông số: Data/Enemies (từng loại), Config/Enemies (hành vi).
+-- GĐ1.2 (D-019): lính mặc giáp thân, giáp đầu và bắn đạn có cấp ghi trong Data/Enemies; lính trại lớn
+-- (SoldierSpot có camp = "big") là loại lính giáp nặng. Chết thì xác có đúng món giáp đã mòn.
+-- Quái cắn đi qua giáp như đạn, với cấp xuyên của loại quái. Trạng thái xấu (GĐ1.4) đặt hệ số tốc độ, độ lệch.
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
@@ -14,17 +18,24 @@ local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Enemies)
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local EnemySense = require(ReplicatedStorage.Shared.Util.EnemySense)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Light = require(ReplicatedStorage.Shared.Util.Light)
+local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local CombatService = require(script.Parent.CombatService)
+local ContainerService = require(script.Parent.ContainerService)
 local MapService = require(script.Parent.MapService)
 local Rig = require(script.Parent.Rig)
 local WeaponService = require(script.Parent.WeaponService)
@@ -70,10 +81,17 @@ local function darkness(): number
 	return DayNightMath.darkness(Lighting.ClockTime, DayNight)
 end
 
+-- Tốc độ chạy hay đi bộ, nhân hệ số trạng thái xấu (gãy xương, StatusService đặt).
+local function speedOf(brain: Brain, run: boolean): number
+	local mul = brain.model:GetAttribute(Attributes.StatusSpeedMul)
+	local base = if run then brain.def.runSpeed else brain.def.walkSpeed
+	return base * (if type(mul) == "number" and mul > 0 then mul else 1)
+end
+
 -- Tìm đường bằng bộ tìm đường của Roblox (map phẳng một tầng). Chạy nền, không chặn vòng nghĩ.
 local function setGoal(brain: Brain, position: Vector3, run: boolean)
 	brain.goal = position
-	brain.humanoid.WalkSpeed = if run then brain.def.runSpeed else brain.def.walkSpeed
+	brain.humanoid.WalkSpeed = speedOf(brain, run)
 	brain.pathToken += 1
 	local token = brain.pathToken
 	brain.waypoints = { position }
@@ -138,7 +156,11 @@ local function canSee(brain: Brain, target: Model): boolean
 	if targetRoot == nil or not targetRoot:IsA("BasePart") then
 		return false
 	end
-	local range = EnemySense.visionRange(brain.def, darkness(), DayNight.soldierVisionNight) * brain.rangeMul
+	local dark = darkness()
+	local base = EnemySense.visionRange(brain.def, dark, DayNight.soldierVisionNight) * brain.rangeMul
+	-- Người đang bật đèn lộ vị trí: trời càng tối kẻ địch thấy càng xa, tối hẳn thì gấp Config/Light.revealRangeMul,
+	-- ban ngày không đổi (D-014; phiếu GĐ1.5, LightService đặt thuộc tính LightOn).
+	local range = Light.detectRange(base, target:GetAttribute(Attributes.LightOn) == true, dark, LightConfig)
 	local look = brain.root.CFrame.LookVector
 	if
 		not VisionMath.inCone(
@@ -167,8 +189,19 @@ local function canSee(brain: Brain, target: Model): boolean
 		end
 	end
 	params.FilterDescendantsInstances = ignore
-	local result = workspace:Raycast(eye, targetRoot.Position - eye, params)
-	return result == nil or result.Instance:IsDescendantOf(target)
+	-- Tia tới gốc rồi tới đầu: núp sau vật nấp thấp vẫn bị thấy đầu (giống VisionController ở máy người chơi).
+	local points: { Vector3 } = { targetRoot.Position }
+	local head = target:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		table.insert(points, head.Position)
+	end
+	for _, point in points do
+		local result = workspace:Raycast(eye, point - eye, params)
+		if result == nil or result.Instance:IsDescendantOf(target) then
+			return true
+		end
+	end
+	return false
 end
 
 local function playerTargets(): { Model }
@@ -258,14 +291,23 @@ local function think(brain: Brain, now: number)
 		if brain.def.kind == "monster" then
 			-- Quái: lao vào, cắn khi đủ gần.
 			local chasePoint = if seen then targetPos else brain.lastSeenPos or targetPos
-			brain.humanoid.WalkSpeed = brain.def.runSpeed
+			brain.humanoid.WalkSpeed = speedOf(brain, true)
 			brain.goal = nil
 			brain.humanoid:MoveTo(chasePoint)
 			local distance = (flat(targetPos) - flat(brain.root.Position)).Magnitude
 			if seen and distance <= brain.def.attackRange then
 				if now - brain.lastAttack >= (brain.def.attackCooldown or 1) then
 					brain.lastAttack = now
-					CombatService.damage(target, brain.def.damage or 0, brain.model, false)
+					-- Đòn cắn đi qua giáp như đạn (D-019), cấp xuyên của loại quái.
+					CombatService.strike({
+						target = target,
+						source = brain.model,
+						baseDamage = brain.def.damage or 0,
+						penTier = brain.def.penTier or CombatConfig.monsterPenTier,
+						zone = "body" :: Types.HitZone,
+						weapon = brain.def.id,
+						statusTraits = brain.def.statusTraits,
+					})
 				end
 			end
 			return
@@ -292,7 +334,14 @@ local function think(brain: Brain, now: number)
 					else brain.root.Position
 				local aimPart = target:FindFirstChild("UpperTorso") or target:FindFirstChild("HumanoidRootPart")
 				local aimAt = if aimPart and aimPart:IsA("BasePart") then aimPart.Position else targetPos
-				WeaponService.enemyFire(brain.model, origin, aimAt - origin, gun, brain.def.spreadExtra or 0)
+				WeaponService.enemyFire(
+					brain.model,
+					origin,
+					aimAt - origin,
+					gun,
+					brain.def.spreadExtra or 0,
+					brain.def.ammo
+				)
 			end
 		elseif brain.lastSeenPos then
 			-- Không thấy nữa: tới chỗ thấy lần cuối.
@@ -334,7 +383,7 @@ local function think(brain: Brain, now: number)
 end
 
 -- Nghe tiếng súng của người chơi.
-local function onShot(position: Vector3, shooter: Model?)
+local function onShot(position: Vector3, shooter: Model?, noise: number?)
 	if CombatService.sideOf(shooter) ~= "player" then
 		return
 	end
@@ -344,7 +393,7 @@ local function onShot(position: Vector3, shooter: Model?)
 			continue
 		end
 		local dx, dz = position.X - brain.root.Position.X, position.Z - brain.root.Position.Z
-		if EnemySense.hears(dx, dz, Config.hearRange) then
+		if EnemySense.hears(dx, dz, if noise and noise > 0 then noise else Config.hearRange) then
 			local x, z = EnemySense.offsetPoint(
 				position.X,
 				position.Z,
@@ -364,6 +413,20 @@ end
 local function makeCorpse(brain: Brain)
 	brains[brain.model] = nil
 	local model = brain.model
+	-- Món giáp lính đang mặc, đúng độ bền đã mòn trong trận, nằm trong xác (phiếu GĐ1.2 mục 6).
+	local gear: { Types.Stack } = {}
+	local function takeOff(zone: Types.HitZone)
+		local stack = CombatService.wornStack(model, zone)
+		if stack then
+			table.insert(gear, stack)
+			CombatService.wear(model, zone, nil)
+		end
+	end
+	takeOff("body")
+	takeOff("head")
+	if #gear > 0 then
+		ContainerService.addOnOpen(model, gear, `giáp của {brain.def.id}`)
+	end
 	model:SetAttribute("LootTable", brain.def.loot)
 	model:SetAttribute(
 		"TitleKey",
@@ -396,6 +459,20 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 	humanoid.WalkSpeed = def.walkSpeed
 	model:SetAttribute("EnemyId", def.id)
 	CombatService.register(model, "enemy")
+	-- Giáp của lính (bản ghi mới, độ bền đầy) và lớp da của quái (D-019).
+	local gear: { { zone: Types.HitZone, id: string? } } = {
+		{ zone = "body" :: Types.HitZone, id = def.armor },
+		{ zone = "head" :: Types.HitZone, id = def.helmet },
+	}
+	for _, entry in gear do
+		local item = if entry.id then Items.byId[entry.id] else nil
+		if item then
+			CombatService.wear(model, entry.zone, Inventory.newStack(item, 1))
+		end
+	end
+	if def.hide then
+		CombatService.wearHide(model, def.hide, def.id)
+	end
 	model.Parent = folder
 	root:SetNetworkOwner(nil)
 	brains[model] = {
@@ -428,6 +505,7 @@ local function spawnAll(map: Folder)
 	folder = enemiesFolder
 	table.clear(brains)
 	local soldierDef = Enemies.byId[Enemies.soldier]
+	local heavyDef = Enemies.byId[Enemies.heavySoldier]
 	local monsterDef = Enemies.byId[Enemies.monster]
 	local soldiers, monsters = 0, 0
 	for _, item in map:GetDescendants() do
@@ -436,7 +514,7 @@ local function spawnAll(map: Folder)
 		end
 		local position = Vector3.new(item.Position.X, 0, item.Position.Z)
 		if item.Name == "SoldierSpot" then
-			spawnEnemy(soldierDef, position)
+			spawnEnemy(if item:GetAttribute("camp") == "big" then heavyDef else soldierDef, position)
 			soldiers += 1
 		elseif item.Name == "MonsterSpot" then
 			for i = 1, Config.monstersPerSpot do

@@ -84,4 +84,4 @@ Không dừng hỏi Tuán về số đo, kích thước, điểm gắn hay vị 
 
 ## Môi trường
 
-Bạn chạy trên máy Windows của Tuán (Codex CLI hoặc tiện ích VS Code), thư mục làm việc riêng `D:\Roblox\extraction-game-codex` (git worktree). Blender 4.x đã cài; nếu `blender` chưa có trong PATH, dùng đường dẫn đầy đủ tới `blender.exe`. Công cụ khác cài bằng `rokit install`. Codex bản cloud không có Blender.
+Bạn chạy trên máy Windows của Tuán (Codex CLI hoặc tiện ích VS Code), thư mục làm việc riêng `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game-codex` trên máy TJOL (từ 19/12; trước đó `D:\Roblox\extraction-game-codex` trên máy cũ). Blender 4.x đã cài; nếu `blender` chưa có trong PATH, dùng đường dẫn đầy đủ tới `blender.exe`. Công cụ khác cài bằng `rokit install`. Codex bản cloud không có Blender.

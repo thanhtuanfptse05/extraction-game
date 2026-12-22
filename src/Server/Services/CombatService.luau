@@ -3,16 +3,27 @@
 --   * Máu 100, không tự hồi, hồi chỉ bằng đồ. Hết máu là chết ngay.
 --   * Trúng đầu tăng 50%. Đang lăn né thì đạn và đòn không trúng.
 --   * Kẻ địch không làm hại nhau (chừa khung lính và quái đánh nhau).
---   * Trạng thái xấu (chảy máu, chấn thương, gãy xương): chỉ có chỗ gắn, chưa có hiệu ứng.
+--   * Giáp (D-019, phiếu GĐ1.2): đòn của vũ khí đi qua `strike`: vùng trúng (đầu hay thân), giáp che vùng đó,
+--     cấp xuyên của đòn, phép tính ở Util/Armor. Giáp mòn ghi thẳng vào độ bền của món đang mặc.
+--     Sau mỗi đòn trúng phát `onHit(HitInfo)` (StatusService của luồng trạng thái xấu nghe để gây trạng thái).
+--   * `damage` là sát thương thẳng vào máu, không qua giáp, không phát onHit (chảy máu, rơi...).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local RunService = game:GetService("RunService")
+
+local Armor = require(ReplicatedStorage.Shared.Util.Armor)
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+local InventoryService = require(script.Parent.InventoryService)
 
 export type Side = "player" | "enemy" | "dummy"
 
@@ -20,7 +31,44 @@ export type HitResult = {
 	hit: boolean, -- trúng (kể cả khi bị chặn vì lăn né thì false)
 	killed: boolean,
 	dodged: boolean,
+	penetrated: boolean?, -- chỉ có với `strike`: xuyên giáp hoặc không có giáp còn tác dụng
+	armored: boolean?, -- chỉ có với `strike`: vùng trúng có giáp còn độ bền
 }
+
+-- Một đòn của vũ khí (đạn, dao, quái cắn) trước khi tính giáp.
+export type Strike = {
+	target: Model,
+	source: Model?,
+	baseDamage: number, -- sát thương của vũ khí, đã giảm theo cự ly (GĐ1.3)
+	penTier: number, -- cấp xuyên: cấp của món đạn, Config.meleePenTier, hay cấp của loại quái
+	zone: Types.HitZone,
+	weapon: string?, -- id súng, dao, hoặc id loại quái
+	ammo: string?, -- id món đạn
+	statusTraits: { Types.StatusTrait }?,
+}
+
+-- Giáp đang che một vùng: món giáp (`stack`) hoặc lớp da, vỏ của quái (`hide`). Độ bền nằm ở bản ghi đó.
+type Cover = {
+	tier: number,
+	id: string,
+	stack: Types.Stack?,
+	hide: { durability: number }?,
+}
+
+local function durabilityOf(cover: Cover): number
+	if cover.stack then
+		return cover.stack.durability or 0
+	end
+	return if cover.hide then cover.hide.durability else 0
+end
+
+local function setDurability(cover: Cover, value: number)
+	if cover.stack then
+		cover.stack.durability = value
+	elseif cover.hide then
+		cover.hide.durability = value
+	end
+end
 
 local COMBATANT_TAG = "Combatant"
 
@@ -28,7 +76,11 @@ local CombatService = { Places = { "raid" } } -- chỉ chạy ở place trận (
 
 local killedListeners: { (Model, Model?) -> () } = {}
 local damagedListeners: { (Model, number, Model?) -> () } = {}
+local hitListeners: { (Types.HitInfo) -> () } = {}
 local rollStarted: { [Player]: number } = {}
+-- Giáp của lính, hình nộm, quái theo vùng. Người chơi không nằm ở đây: đọc ô armor, head trong túi đồ.
+local worn: { [Model]: { [string]: Cover? } } = {}
+local pendingSend: { [Player]: boolean } = {}
 
 -- Đăng ký một nhân vật có máu. Mọi thứ đánh được đều phải đăng ký.
 function CombatService.register(model: Model, side: Side)
@@ -95,16 +147,8 @@ function CombatService.canDamage(source: Model?, target: Model): boolean
 	return true
 end
 
--- Gây sát thương. `headshot` nhân thêm theo Config.headshotMul.
-function CombatService.damage(target: Model, base: number, source: Model?, headshot: boolean?): HitResult
-	if not CombatService.isAlive(target) or not CombatService.canDamage(source, target) then
-		return { hit = false, killed = false, dodged = false }
-	end
-	if CombatService.isRolling(target) then
-		return { hit = false, killed = false, dodged = true }
-	end
+local function apply(target: Model, amount: number, source: Model?): boolean
 	local humanoid = CombatService.humanoidOf(target) :: Humanoid
-	local amount = CombatMath.damage(base, headshot == true, Config.headshotMul)
 	local after, killed = CombatMath.applyDamage(humanoid.Health, amount)
 	humanoid.Health = after
 	for _, callback in damagedListeners do
@@ -115,7 +159,163 @@ function CombatService.damage(target: Model, base: number, source: Model?, heads
 			task.spawn(callback, target, source)
 		end
 	end
+	return killed
+end
+
+-- Sát thương thẳng vào máu, không qua giáp, không phát onHit. `headshot` nhân thêm theo Config.headshotMul.
+function CombatService.damage(target: Model, base: number, source: Model?, headshot: boolean?): HitResult
+	if not CombatService.isAlive(target) or not CombatService.canDamage(source, target) then
+		return { hit = false, killed = false, dodged = false }
+	end
+	if CombatService.isRolling(target) then
+		return { hit = false, killed = false, dodged = true }
+	end
+	local amount = CombatMath.damage(base, headshot == true, Config.headshotMul)
+	local killed = apply(target, amount, source)
 	return { hit = true, killed = killed, dodged = false }
+end
+
+-- Vùng trúng theo part bị trúng (D-019): part `Head` là đầu, mọi part khác là thân.
+function CombatService.zoneOf(part: Instance): Types.HitZone
+	local zone: Types.HitZone = if part.Name == "Head" then "head" else "body"
+	return zone
+end
+
+local function itemCover(stack: Types.Stack?, kind: string): Cover?
+	if stack == nil then
+		return nil
+	end
+	local def = Items.byId[stack.id]
+	if def == nil or def.kind ~= kind or def.rank == nil then
+		return nil
+	end
+	return { tier = def.rank, id = stack.id, stack = stack }
+end
+
+-- Giáp che vùng `zone` của `target`, nil nếu không có.
+local function coverOf(target: Model, zone: Types.HitZone): (Cover?, Player?)
+	local player = Players:GetPlayerFromCharacter(target)
+	if player then
+		local inv = InventoryService.get(player)
+		if inv == nil then
+			return nil, player
+		end
+		-- Chỉ giáp thân và giáp đầu chặn đạn; mũ đặc biệt ở ô đội đầu không chặn (phiếu GĐ1.2 mục 4).
+		if zone == "head" then
+			return itemCover(inv.equipment.head, "helmet"), player
+		end
+		return itemCover(inv.equipment.armor, "armor"), player
+	end
+	local covers = worn[target]
+	return if covers then covers[zone] else nil, nil
+end
+
+-- Mặc món giáp cho lính hay hình nộm (vùng thân: giáp thân; vùng đầu: giáp đầu). `stack` nil là cởi.
+-- Bản ghi được giữ nguyên: giáp mòn sửa thẳng `stack.durability`, xác lính chứa đúng bản ghi này.
+function CombatService.wear(model: Model, zone: Types.HitZone, stack: Types.Stack?)
+	local covers = worn[model]
+	if covers == nil then
+		local created: { [string]: Cover? } = {}
+		covers = created
+		worn[model] = created
+		model.Destroying:Connect(function()
+			worn[model] = nil
+		end)
+	end
+	local cover = itemCover(stack, if zone == "head" then "helmet" else "armor")
+	if stack and cover == nil then
+		Log.warn(`CombatService.wear: {stack.id} không phải giáp vùng {zone}`)
+	end
+	(covers :: { [string]: Cover? })[zone] = cover
+end
+
+-- Lớp da hay vỏ của quái (D-019): tính như giáp có cấp, che cả đầu lẫn thân, một độ bền chung.
+function CombatService.wearHide(model: Model, hide: { tier: number, durability: number }, id: string)
+	CombatService.wear(model, "body", nil)
+	local covers = worn[model] :: { [string]: Cover? }
+	local cover: Cover = { tier = hide.tier, id = id, hide = { durability = hide.durability } }
+	covers.body = cover
+	covers.head = cover
+end
+
+-- Món giáp đang mặc ở một vùng (lính, hình nộm). Quái và người chơi: nil.
+function CombatService.wornStack(model: Model, zone: Types.HitZone): Types.Stack?
+	local covers = worn[model]
+	local cover = if covers then covers[zone] else nil
+	return if cover then cover.stack else nil
+end
+
+-- Túi đồ trên máy người chơi cập nhật sau khi giáp mòn, gộp tối đa 4 lần mỗi giây (phiếu GĐ1.2 mục 5).
+local function sendLater(player: Player)
+	if pendingSend[player] then
+		return
+	end
+	pendingSend[player] = true
+	task.delay(0.25, function()
+		pendingSend[player] = nil
+		InventoryService.changed(player)
+	end)
+end
+
+-- Một đòn của vũ khí: tính giáp vùng trúng, trừ máu, mòn giáp, phát onHit.
+-- Thứ tự (phiếu GĐ1.2 mục 4): sát thương của vũ khí, giảm theo cự ly (bên gọi), giáp, trúng đầu.
+function CombatService.strike(strike: Strike): HitResult
+	local target = strike.target
+	if not CombatService.isAlive(target) or not CombatService.canDamage(strike.source, target) then
+		return { hit = false, killed = false, dodged = false }
+	end
+	if CombatService.isRolling(target) then
+		return { hit = false, killed = false, dodged = true }
+	end
+	local cover, player = coverOf(target, strike.zone)
+	local piece: Armor.Piece? = if cover then { tier = cover.tier, durability = durabilityOf(cover) } else nil
+	local result =
+		Armor.resolve(strike.baseDamage, strike.penTier, piece, strike.zone == "head", Config.headshotMul, Config.armor)
+	if cover and result.durability ~= nil and result.durability ~= durabilityOf(cover) then
+		setDurability(cover, result.durability)
+		if player then
+			sendLater(player)
+		end
+	end
+	local killed = apply(target, result.damage, strike.source)
+	local info: Types.HitInfo = {
+		target = target,
+		source = strike.source,
+		weapon = strike.weapon,
+		ammo = strike.ammo,
+		penTier = strike.penTier,
+		zone = strike.zone,
+		baseDamage = strike.baseDamage,
+		damage = result.damage,
+		armored = result.armored,
+		penetrated = result.penetrated,
+		armorWear = result.wear,
+		killed = killed,
+		statusTraits = strike.statusTraits,
+	}
+	if cover and RunService:IsStudio() then
+		-- Phiếu GĐ1.2 mục 10: trước khi có dấu trúng theo bản vẽ, Output ghi từng đòn trúng giáp (chỉ trong Studio).
+		Log.info(
+			`Trúng {target.Name} ({strike.zone}): giáp {cover.id} cấp {cover.tier}, đòn cấp {strike.penTier}, `
+				.. `{if result.penetrated then "xuyên" else "chặn"}, mất {result.damage} máu, `
+				.. `giáp còn {durabilityOf(cover)}`
+		)
+	end
+	for _, callback in hitListeners do
+		task.spawn(callback, info)
+	end
+	return {
+		hit = true,
+		killed = killed,
+		dodged = false,
+		penetrated = result.penetrated,
+		armored = result.armored,
+	}
+end
+
+-- Gọi `callback(HitInfo)` sau mỗi đòn trúng của vũ khí (StatusService gây trạng thái xấu, GĐ1.4).
+function CombatService.onHit(callback: (Types.HitInfo) -> ())
+	table.insert(hitListeners, callback)
 end
 
 -- Hồi máu (đồ hồi máu ở A6). Không vượt máu tối đa.
@@ -178,11 +378,16 @@ function CombatService:Start()
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		rollStarted[player] = nil
+		pendingSend[player] = nil
 	end)
 
 	Net.on("Roll", function(player: Player)
 		local character = player.Character
 		if character == nil or not CombatService.isAlive(character) then
+			return
+		end
+		-- Gãy xương trong trận: không lăn được (StatusService đặt, GĐ1.4).
+		if character:GetAttribute(Attributes.StatusNoRoll) == true then
 			return
 		end
 		local now = os.clock()

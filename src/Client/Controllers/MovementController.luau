@@ -8,6 +8,9 @@
 -- A4: ngắm đi chậm 40%; lăn né báo server để đạn và đòn không trúng.
 -- A6: trọng lượng thật từ túi đồ; đang dùng đồ thì đi chậm, đang mở rương hay đang xem đồ trong rương thì đứng yên;
 --     chạy nhanh hoặc lăn khi đang dùng đồ thì ngắt việc đó.
+-- GĐ1.5: thời gian chờ lăn né tính từ lúc bắt đầu lăn (Util/Stamina.rollReadyIn), HUD hiện lúc chờ.
+-- GĐ1.4: trạng thái xấu do server ghi vào thuộc tính nhân vật (Contracts/Attributes): gãy xương đi chậm,
+--     không chạy nhanh, không lăn; đau tốn thể lực hơn. Server vẫn tự kiểm lăn né.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -15,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
@@ -35,6 +39,9 @@ export type Status = {
 	tierIndex: number,
 	tierKey: string,
 	rolling: boolean,
+	rollWait: number, -- giây còn phải chờ mới lăn lại được (0 là lăn được)
+	rollReady: number, -- 0 vừa lăn, 1 lăn lại được
+	rollBlocked: boolean, -- gãy xương: không lăn được
 }
 
 local stamina = Stamina.new(Config.stamina)
@@ -47,8 +54,21 @@ local lastRoll = -math.huge
 local character: Model? = nil
 local listeners: { (Status) -> () } = {}
 
+-- Thuộc tính trạng thái xấu trên nhân vật (server ghi). Thiếu nghĩa là 1 hoặc false.
+local function statusNumber(name: string): number
+	local model = character
+	local value = if model then model:GetAttribute(name) else nil
+	return if type(value) == "number" and value > 0 then value else 1
+end
+
+local function statusFlag(name: string): boolean
+	local model = character
+	return model ~= nil and model:GetAttribute(name) == true
+end
+
 function MovementController.status(): Status
 	local index, tier = Stamina.tierFor(weight, capacity, Config.tiers)
+	local now = os.clock()
 	return {
 		stamina = stamina.value,
 		staminaMax = Config.stamina.max,
@@ -58,6 +78,9 @@ function MovementController.status(): Status
 		tierIndex = index,
 		tierKey = tier.key,
 		rolling = rolling,
+		rollWait = Stamina.rollReadyIn(now, lastRoll, Config.rollDuration, Config.rollCooldown),
+		rollReady = Stamina.rollReadyFraction(now, lastRoll, Config.rollDuration, Config.rollCooldown),
+		rollBlocked = statusFlag(Attributes.StatusNoRoll),
 	}
 end
 
@@ -109,17 +132,19 @@ function MovementController.isRolling(): boolean
 end
 
 -- Đói hoặc khát cạn (A8): thể lực tốn gấp đôi. Server ghi hai thanh vào thuộc tính nhân vật.
-local function survivalMul(): number
+-- Đau (GĐ1.4): mọi hành động tốn thể lực hơn.
+local function costMul(): number
 	local model = character
 	if model == nil then
 		return 1
 	end
+	local pain = statusNumber(Attributes.StatusStaminaMul)
 	local hunger = model:GetAttribute("Hunger")
 	local thirst = model:GetAttribute("Thirst")
 	if type(hunger) ~= "number" or type(thirst) ~= "number" then
-		return 1
+		return pain
 	end
-	return Survival.staminaMul(hunger, thirst, SurvivalConfig)
+	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain
 end
 
 local function parts(): (Humanoid?, BasePart?)
@@ -140,11 +165,14 @@ local function roll()
 	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 or looting() then
 		return
 	end
-	if os.clock() - lastRoll < Config.rollDuration + Config.rollCooldown then
+	if statusFlag(Attributes.StatusNoRoll) then
+		return
+	end
+	if Stamina.rollReadyIn(os.clock(), lastRoll, Config.rollDuration, Config.rollCooldown) > 0 then
 		return
 	end
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
-	if not Stamina.tryRoll(stamina, Config.rollCost, tier.cost * survivalMul()) then
+	if not Stamina.tryRoll(stamina, Config.rollCost, tier.cost * costMul()) then
 		return
 	end
 	lastRoll = os.clock()
@@ -200,10 +228,14 @@ local function step(dt: number)
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local still = looting()
-	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and moving and not rolling and not still
+	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+		and moving
+		and not rolling
+		and not still
+		and not statusFlag(Attributes.StatusNoSprint)
 	local wasSprinting = sprinting
 	sprinting = wantsSprint and Stamina.canSprint(stamina)
-	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * survivalMul(), Config.stamina)
+	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * costMul(), Config.stamina)
 
 	-- Chạy nhanh ngắt việc đang làm (dùng đồ, mở rương).
 	local job = busy()
@@ -212,7 +244,7 @@ local function step(dt: number)
 	end
 
 	local base = if sprinting then Config.sprintSpeed else Config.walkSpeed
-	local mul = tier.speed
+	local mul = tier.speed * statusNumber(Attributes.StatusSpeedMul)
 	if aiming and not sprinting then
 		mul *= Combat.aimWalkMul
 	end
