@@ -1,6 +1,6 @@
 --!strict
 -- Thông số rút, chết, tổng kết (bản giao phần 6, D-010; kế hoạch A7).
--- TẠM: chỉnh khi chơi thử. Vòng rút 6 stud nằm ở Config/TestMap (extractionRadius).
+-- TẠM: chỉnh khi chơi thử. Vòng rút nằm ở bảng map (extractionRadius, Config/TestMap và Config/Map08).
 
 return {
 	extractTime = 10, -- giây đứng trong vòng rút thì tự rút (kế hoạch A7)

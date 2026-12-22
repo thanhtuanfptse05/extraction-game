@@ -1,7 +1,9 @@
 --!strict
 -- Camera góc thứ ba sau lưng nhân vật (bản giao phần 1, D-005; phiếu A2).
 --   * Chuột khóa giữa màn hình, xoay chuột là xoay camera. Giữ Alt trái để nhả chuột.
---   * Lăn chuột thu phóng trong khoảng hẹp. Tường chặn camera; vật nấp thấp (tag "Cover", GĐ1.5) thì không.
+--   * Lăn chuột thu phóng trong khoảng hẹp (D-095: đang cố định). Tường chặn camera; vật nấp thấp (tag "Cover",
+--     GĐ1.5) và giới hạn vô hình của map (Util/MapRay) thì không.
+--   * Ngắm: góc nhìn thứ nhất (D-091), camera về mắt nhân vật và ẩn thân mình.
 --   * Nhân vật luôn quay mặt theo hướng camera, kể cả khi bước lùi, bước ngang.
 -- Thông số: Shared/Config/Movement.luau (tạm).
 
@@ -13,6 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -141,26 +144,37 @@ local function update(dt: number)
 		+ Vector3.new(0, CAM.height, 0)
 		+ rotation:VectorToWorldSpace(Vector3.new(CAM.shoulder, 0, 0))
 	aimBlend = math.clamp(aimBlend + (if aiming then dt else -dt) * AIM_SPEED, 0, 1)
-	local currentDistance = distance * (1 - aimBlend * (1 - Combat.aimDistanceMul))
+	local firstPerson = Combat.aimFirstPerson
+	local currentDistance = if firstPerson then distance else distance * (1 - aimBlend * (1 - Combat.aimDistanceMul))
 	camera.FieldOfView = Combat.normalFov + (Combat.aimFov - Combat.normalFov) * aimBlend
 	local wanted = focus + rotation:VectorToWorldSpace(Vector3.new(0, 0, currentDistance))
 
 	-- Tường chặn camera: đặt camera ngay trước vật cản. Chỉ tính vật của map, không tính người,
 	-- kẻ địch hay hình nộm (đứng sát họ thì camera không bị đẩy vào giữa).
+	-- Map dựng sẵn (MAP08) nằm ngoài thư mục Map: tính cả thư mục của nó.
 	local params = RaycastParams.new()
-	local map = workspace:FindFirstChild("Map")
-	if map then
+	local folders = MapRay.folders()
+	if #folders > 0 then
 		params.FilterType = Enum.RaycastFilterType.Include
-		params.FilterDescendantsInstances = { map }
+		params.FilterDescendantsInstances = folders
 	else
 		params.FilterType = Enum.RaycastFilterType.Exclude
 		params.FilterDescendantsInstances = { model }
 	end
+	MapRay.apply(params)
 	local offset = wanted - focus
 	local hit = cameraHit(focus, offset, params)
 	local position = wanted
 	if hit then
 		position = hit.Position - offset.Unit * 0.5
+	end
+	local wallDistance = (position - focus).Magnitude
+	-- Góc nhìn thứ nhất: trượt từ chỗ sau lưng về mắt nhân vật theo độ ngắm. Mắt luôn nằm trong thân nên không cần
+	-- kiểm tường lần nữa.
+	if firstPerson and aimBlend > 0 then
+		local eye = root.Position + Vector3.new(0, CAM.eyeHeight, 0)
+		position = position:Lerp(eye, aimBlend)
+		focus = focus:Lerp(eye, aimBlend)
 	end
 
 	local shake = CFrame.identity
@@ -173,13 +187,16 @@ local function update(dt: number)
 	camera.Focus = CFrame.new(focus)
 
 	-- Camera bị tường đẩy sát vào người: làm nhân vật mờ đi để không che màn hình.
-	local closeness = (position - focus).Magnitude
-	local fade = if closeness < CAM.fadeBelow then 1 - closeness / CAM.fadeBelow else 0
+	-- Ngắm góc nhìn thứ nhất quá nửa đường: ẩn hẳn thân mình.
+	local fade = if wallDistance < CAM.fadeBelow then math.min(1 - wallDistance / CAM.fadeBelow, 0.85) else 0
+	if firstPerson and aimBlend > 0.5 then
+		fade = 1
+	end
 	if math.abs(fade - lastFade) > 0.01 then
 		lastFade = fade
 		for _, item in model:GetDescendants() do
 			if item:IsA("BasePart") or item:IsA("Decal") then
-				(item :: any).LocalTransparencyModifier = math.min(fade, 0.85)
+				(item :: any).LocalTransparencyModifier = fade
 			end
 		end
 	end

@@ -23,7 +23,13 @@ local RedButton = require(script.Parent.RedButton)
 export type PlaceKind = "raid" | "base"
 
 export type MapScreen = {
-	open: (place: PlaceKind, shapes: { MinimapShapes.Shape }, bounds: MinimapShapes.Bounds) -> (),
+	-- subtitleKey: dòng phụ dưới tiêu đề (khóa chuỗi); nil thì theo place.
+	open: (
+		place: PlaceKind,
+		shapes: { MinimapShapes.Shape },
+		bounds: MinimapShapes.Bounds,
+		subtitleKey: string?
+	) -> (),
 	close: () -> (),
 	isOpen: () -> boolean,
 	setPlayer: (x: number?, z: number?, lookX: number?, lookZ: number?) -> (),
@@ -35,6 +41,8 @@ export type MapScreen = {
 local RAID_FILL = Color3.fromHex("#BFE3A6")
 local BASE_FILL = Color3.fromHex("#D9DDE6")
 local OBSTACLE = Color3.fromHex("#6F7F6A")
+local BUILDING = Color3.fromHex("#7A6A5C")
+local WATER = Color3.fromHex("#6EAACD")
 local COVER = Color3.fromHex("#9AA88F")
 local LINE = Color3.fromHex("#4A5060")
 local QUEST = Color3.fromHex("#FF9A3C")
@@ -378,6 +386,12 @@ function MapScreen.create(parent: Instance): MapScreen
 				frame.BackgroundColor3 = OBSTACLE
 			elseif shape.kind == "cover" then
 				frame.BackgroundColor3 = COVER
+			elseif shape.kind == "building" then
+				frame.BackgroundColor3 = BUILDING
+			elseif shape.kind == "water" then
+				frame.BackgroundColor3 = WATER
+			elseif shape.kind == "label" then
+				frame.BackgroundTransparency = 1
 			elseif shape.kind == "outline" then
 				frame.BackgroundTransparency = 1
 				line(frame, LINE, 3)
@@ -490,11 +504,16 @@ function MapScreen.create(parent: Instance): MapScreen
 	gui.Parent = parent
 
 	return {
-		open = function(place: PlaceKind, shapes: { MinimapShapes.Shape }, newBounds: MinimapShapes.Bounds)
+		open = function(
+			place: PlaceKind,
+			shapes: { MinimapShapes.Shape },
+			newBounds: MinimapShapes.Bounds,
+			subtitleKey: string?
+		)
 			bounds = newBounds
 			perPx = look.size / math.max(newBounds.size, 1)
 			box.BackgroundColor3 = if place == "raid" then RAID_FILL else BASE_FILL
-			sub.setKey(if place == "raid" then "map.place_raid" else "map.place_base")
+			sub.setKey(subtitleKey or (if place == "raid" then "map.place_raid" else "map.place_base"))
 			setLegend(place)
 			draw(place, shapes)
 			isOpen = true

@@ -3,11 +3,18 @@
 -- TẠM: vị trí và kích thước là thông số chỉnh khi test. Sửa bảng này là đổi map.
 -- Toạ độ x, z theo stud, tâm map ở (0, 0). Map phẳng một tầng, không chỗ nào phải nhảy.
 
-export type Point = { x: number, z: number }
-export type Block = { x: number, z: number, w: number, h: number, d: number, turn: number? }
+-- Cùng kiểu với các map khác (Util/RaidLayout); Config/RaidMaps chọn map cho trận. Giữ map này để thử: đặt thuộc tính
+-- RaidMap = "test" trên Workspace của place (Edit, trước Play) là chơi map xám kể cả ở place đã có MAP08.
 
-local TestMap = {
+local RaidLayout = require("../Util/RaidLayout")
+
+export type Point = RaidLayout.Point
+export type Block = RaidLayout.Block
+
+local TestMap: RaidLayout.Layout = {
+	id = "test",
 	size = 400,
+	floorY = 0,
 	edgeWallHeight = 20,
 
 	-- Khu cố định, trận nào cũng ở nguyên chỗ.
@@ -30,7 +37,7 @@ local TestMap = {
 		{ x = 100, z = 185 },
 		{ x = 185, z = 40 },
 		{ x = 185, z = -70 },
-	} :: { Point },
+	} :: { RaidLayout.Spawn },
 	monsterSpots = {
 		{ x = -120, z = -40 },
 		{ x = -60, z = 100 },
@@ -45,7 +52,7 @@ local TestMap = {
 		{ x = 110, z = -20 },
 		{ x = -40, z = 150 },
 		{ x = 60, z = 110 },
-	} :: { Point },
+	} :: { RaidLayout.Camp },
 	smallCampsUsed = 2,
 	smallCampSoldiers = 2,
 	-- TẠM (chạy thử GĐ2 22/12): chỗ quái và trại nhỏ của trận cách điểm vào đã bốc ít nhất chừng này stud (tâm tới

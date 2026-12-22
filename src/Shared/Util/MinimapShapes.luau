@@ -1,10 +1,12 @@
 --!strict
 -- Hình trên bản đồ nhỏ (bản vẽ GĐ1.6-9a, 9b, 9d: bản đồ tròn, người chơi ở giữa), tính bằng stud theo trục x, z của
--- thế giới. UI/Minimap chỉ vẽ danh sách này nên mỗi place tự cấp hình của mình: place trận lấy từ Config/TestMap,
+-- thế giới. UI/Minimap chỉ vẽ danh sách này nên mỗi place tự cấp hình của mình: place trận lấy từ bảng map đang dùng
+-- (Util/RaidMap: Config/TestMap, Config/Map08...),
 -- căn cứ lấy từ các khối khu (tag BaseZone, Contracts/BaseMarkers). Thay map hay dựng lại sảnh không phải sửa UI.
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
-export type Kind = "obstacle" | "cover" | "outline" | "quest" | "zone" | "extract"
+-- building, water: nhà và mặt nước của map dựng sẵn; label: chỉ có tên (tên khu), không có hình.
+export type Kind = "obstacle" | "cover" | "outline" | "quest" | "zone" | "extract" | "building" | "water" | "label"
 
 export type Shape = {
 	kind: Kind,
@@ -24,9 +26,21 @@ export type Bounds = { minX: number, minZ: number, size: number }
 
 local MinimapShapes = {}
 
--- Place trận: vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam), điểm rút (tròn xanh lá).
-function MinimapShapes.fromTestMap(map: any): { Shape }
+-- Place trận: hình thêm của map (nước, nhà, tên khu), vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam),
+-- điểm rút (tròn xanh lá). Nước vẽ trước, nhà sau, nên điểm rút luôn nằm trên.
+function MinimapShapes.fromRaidMap(map: any): { Shape }
 	local shapes: { Shape } = {}
+	local extra = map.minimap or {}
+	for _, kind in { "water", "building", "label" } do
+		for _, s in extra do
+			if s.kind == kind then
+				table.insert(
+					shapes,
+					{ kind = s.kind, x = s.x, z = s.z, w = s.w, d = s.d, turn = s.turn, labelKey = s.labelKey }
+				)
+			end
+		end
+	end
 	for _, b in map.obstacles do
 		table.insert(shapes, { kind = "obstacle", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn })
 	end
@@ -63,6 +77,8 @@ function MinimapShapes.fromTestMap(map: any): { Shape }
 	end
 	return shapes
 end
+
+MinimapShapes.fromTestMap = MinimapShapes.fromRaidMap
 
 -- Căn cứ: mỗi khối khu thành một khung. Khối to nhất vẽ trước để khu nhỏ nằm trên.
 function MinimapShapes.fromZones(blocks: { Block }): { Shape }

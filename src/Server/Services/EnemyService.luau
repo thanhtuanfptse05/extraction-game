@@ -31,6 +31,7 @@ local Light = require(ReplicatedStorage.Shared.Util.Light)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
@@ -189,6 +190,7 @@ local function canSee(brain: Brain, target: Model): boolean
 		end
 	end
 	params.FilterDescendantsInstances = ignore
+	MapRay.apply(params) -- giới hạn vô hình của map không che tầm nhìn
 	-- Tia tới gốc rồi tới đầu: núp sau vật nấp thấp vẫn bị thấy đầu (giống VisionController ở máy người chơi).
 	local points: { Vector3 } = { targetRoot.Position }
 	local head = target:FindFirstChild("Head")

@@ -5,17 +5,22 @@
 local Types = require("../Util/Stamina")
 
 local Movement = {
+	-- Camera theo D-095 (bản của bên làm map, Tuán chọn 22/12): sau lưng 4 stud, lệch phải 1,25, góc nhìn 65 độ
+	-- (Config/Combat.normalFov). TẠM cho demo Map1: thu phóng hay cố định chưa chốt, đang để cố định 4 stud.
 	camera = {
-		distance = 11, -- khoảng cách ban đầu
-		zoomMin = 8,
-		zoomMax = 14,
+		distance = 4, -- khoảng cách sau lưng
+		zoomMin = 4,
+		zoomMax = 4,
 		zoomStep = 1,
-		shoulder = 1.5, -- lệch sang phải
+		shoulder = 1.25, -- lệch sang phải
 		height = 2, -- điểm nhìn cao hơn tâm thân
+		eyeHeight = 1.5, -- mắt nhân vật cao hơn tâm thân: chỗ đặt camera khi ngắm góc nhìn thứ nhất (D-091)
 		sensitivity = 0.25, -- độ xoay (độ) cho mỗi điểm ảnh chuột
 		pitchMin = -70,
 		pitchMax = 50,
-		fadeBelow = 4, -- camera gần hơn số này (do tường) thì nhân vật mờ dần
+		-- Camera bị tường đẩy gần hơn số này thì nhân vật mờ dần. Camera chỉ cách 4 stud nên phải nhỏ hơn hẳn,
+		-- không thì chạm vật nhỏ nhất đã mờ (bản giao map, mục 6).
+		fadeBelow = 1.5,
 	},
 
 	walkSpeed = 12,

@@ -21,6 +21,7 @@ local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local RunService = game:GetService("RunService")
@@ -234,6 +235,7 @@ local function checkTargets(character: Model, root: BasePart)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = exclude
+	MapRay.apply(params)
 
 	local eye = root.Position + Vector3.new(0, Config.eyeHeight, 0)
 	for _, target in targets do

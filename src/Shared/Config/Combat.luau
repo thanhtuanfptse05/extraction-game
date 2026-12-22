@@ -5,11 +5,13 @@
 return table.freeze({
 	maxHealth = 100,
 	headshotMul = 1.5, -- trúng đầu tăng 50% (Tuán đặt)
-	-- Ngắm: camera gần lại, đi chậm 40%
+	-- Ngắm: góc nhìn thứ nhất như PUBG (D-091): camera về mắt nhân vật, ẩn thân mình, góc nhìn hẹp; đi chậm 40%.
+	-- aimFirstPerson = false thì về kiểu cũ: camera gần lại theo aimDistanceMul.
+	aimFirstPerson = true,
 	aimDistanceMul = 0.6,
 	aimWalkMul = 0.6,
 	aimFov = 55,
-	normalFov = 70,
+	normalFov = 65, -- D-095
 	-- Server kiểm lệnh bắn: nòng súng cách đầu nhân vật tối đa bao nhiêu stud
 	maxOriginOffset = 8,
 	-- Cho phép bắn nhanh hơn nhịp súng một chút vì độ trễ mạng

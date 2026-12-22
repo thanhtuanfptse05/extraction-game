@@ -31,6 +31,8 @@ local RIM = Color3.fromRGB(58, 64, 76)
 local OBSTACLE = Color3.fromRGB(104, 112, 104)
 local COVER = Color3.fromRGB(138, 150, 132)
 local ZONE = Color3.fromRGB(236, 244, 226)
+local BUILDING = Color3.fromRGB(120, 106, 92)
+local WATER = Color3.fromRGB(110, 170, 205)
 local PLAYER = Color3.fromRGB(30, 34, 42)
 
 local Minimap = {}
@@ -124,6 +126,13 @@ function Minimap.create(parent: Instance): Minimap
 			frame.BackgroundColor3 = OBSTACLE
 		elseif shape.kind == "cover" then
 			frame.BackgroundColor3 = COVER
+		elseif shape.kind == "building" then
+			frame.BackgroundColor3 = BUILDING
+		elseif shape.kind == "water" then
+			frame.BackgroundColor3 = WATER
+		elseif shape.kind == "label" then
+			-- Tên khu chỉ hiện trên bản đồ toàn màn.
+			frame.Visible = false
 		elseif shape.kind == "outline" then
 			frame.BackgroundTransparency = 1
 			line(OBSTACLE, 2)
