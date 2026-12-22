@@ -15,6 +15,13 @@
 --   * Dưới trái là dòng phím (chỉ khi có bàn phím), trên phải nút Đóng.
 -- Điện thoại (màn hẹp hơn 1100 sau UIScale): hai bảng. Bảng trái cuộn dọc: cột 1 rồi cột 2, ô túi ngực và ô balo
 -- thu còn 62, lưới balo 4 cột. Bảng phải là cột 3.
+-- Căn cứ (GĐ2.1; bản vẽ GĐ2.6 bảng 1a, 1b đã duyệt 22/12/2026, docs/design/GD2/):
+--   * Không vứt đồ ra đất: cột 3 khi không mở gì là thùng rác (khung lớn, bảng 1b ô 1); khi đang mở rương kho hay
+--     hòm nhận đồ thì là dải thùng rác dưới cùng cột 3 (bảng 1a chú thích 4). Thả món vào thì hiện hộp hỏi lại
+--     (UI/TrashDialog), đồng ý mới xóa. Nút Vứt trên thẻ món thành Xóa, cũng hỏi lại.
+--   * Rương kho là lưới ô cố định (ContainerView.cells): món nằm đúng ô của nó (`items` là bảng thưa khóa số ô),
+--     kéo vào ô trống nào thì nằm ở ô đó, số "đã dùng / tổng ô"; không có nút Lấy hết.
+--   * Hòm nhận đồ chỉ lấy ra (ContainerView.takeOnly): ô báo đỏ khi kéo đồ vào, dòng "Chỉ lấy ra", nút Nhận hết.
 -- Màn không đổi túi đồ: mọi thao tác báo Controller (callbacks), server làm và gửi túi đồ mới về.
 
 local CollectionService = game:GetService("CollectionService")
@@ -33,6 +40,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local BagDrag = require(script.Parent.BagDrag)
+local KeyLabel = require(script.Parent.KeyLabel)
 local BagInfo = require(script.Parent.BagInfo)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
@@ -44,20 +52,20 @@ local Style = require(script.Parent.Kit.Style)
 local SplitDialog = require(script.Parent.SplitDialog)
 local Toast = require(script.Parent.Toast)
 local Tokens = require(script.Parent.Kit.Tokens)
+local TrashDialog = require(script.Parent.TrashDialog)
 
 export type Area = BagView.Area
 export type Ref = { area: Area, key: any }
 
 export type ContainerView = {
 	titleKey: string,
+	-- Món trong vật chứa: mảng liền, hoặc với lưới ô cố định (`cells`) là bảng thưa khóa số ô 1..cells.
 	items: { Types.Stack },
 	target: Instance?,
 	opening: boolean?, -- đang chờ mở (đổi sang vật chứa chưa lục)
-	-- Hợp đồng GĐ2.0, vật chứa của nguồn bên ngoài (rương kho, hòm nhận đồ). Màn hiện tại vẫn vẽ `items`
-	-- dồn liền; lưới ô đúng vị trí và cách vẽ riêng theo `kind` dựng sau khi bản vẽ GĐ2.6 được duyệt.
+	-- Hợp đồng GĐ2.0, vật chứa của nguồn bên ngoài: "chest" (rương kho), "mailbox" (hòm nhận đồ).
 	kind: string?,
 	cells: number?, -- lưới ô cố định: số ô
-	slots: { number }?, -- số ô của từng món trong `items`, cùng thứ tự
 	takeOnly: boolean?, -- chỉ lấy ra
 	rack: Types.RackView?, -- giá treo bộ đồ đang mở (chỗ "rack", key là tên ô)
 }
@@ -74,6 +82,7 @@ export type Model = {
 	container: ContainerView?,
 	tabs: { Tab },
 	selection: Ref?,
+	atBase: boolean?, -- place căn cứ: thùng rác thay chỗ vứt, nút Xóa thay Vứt (D-089)
 }
 
 export type Callbacks = {
@@ -83,6 +92,7 @@ export type Callbacks = {
 	split: (from: Ref, count: number, to: Area?, toKey: any) -> (),
 	quickMove: (Ref) -> (),
 	drop: (Ref) -> (),
+	trash: (Ref) -> (), -- xóa hẳn (căn cứ), gọi sau khi người chơi đồng ý ở hộp hỏi lại
 	takeAll: () -> (),
 	openTab: (Instance) -> (),
 	close: () -> (),
@@ -96,7 +106,7 @@ export type Screen = {
 }
 
 -- Chỗ thả của kéo thả: một ô (vị trí trong túi hay vật chứa, kể cả ngăn dùng nhanh), hoặc cả một vùng.
--- kind: "cell" | "zone"; zone: "drop" | "container" | "bag". Chuỗi trơn vì luau-lsp nới hợp
+-- kind: "cell" | "zone"; zone: "drop" | "container" | "bag" | "trash". Chuỗi trơn vì luau-lsp nới hợp
 -- các chuỗi cố định trong bảng thành string.
 type Target = {
 	kind: string,
@@ -370,6 +380,51 @@ local function safeIcon(parent: Instance): Frame
 	return holder
 end
 
+-- Hình thùng rác (bản vẽ GĐ2.6 bảng 1): nắp, quai, thân có ba vạch. `scale` 1 là cỡ khung lớn (48 × 56).
+local function trashIcon(parent: Instance, order: number, scale: number): Frame
+	local color = Color3.fromHex(Tokens.color.frameTextDim)
+	local holder = Instance.new("Frame")
+	holder.Name = "TrashIcon"
+	holder.LayoutOrder = order
+	holder.Size = UDim2.fromOffset(math.floor(48 * scale), math.floor(56 * scale))
+	holder.BackgroundTransparency = 1
+	holder.Parent = parent
+	local function bar(name: string, x: number, y: number, w: number, h: number): Frame
+		local f = Instance.new("Frame")
+		f.Name = name
+		f.AnchorPoint = Vector2.new(0.5, 0)
+		f.Position = UDim2.new(0.5, math.floor(x * scale), 0, math.floor(y * scale))
+		f.Size = UDim2.fromOffset(math.max(2, math.floor(w * scale)), math.max(2, math.floor(h * scale)))
+		f.BackgroundColor3 = color
+		f.BorderSizePixel = 0
+		f.Parent = holder
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, math.max(1, math.floor(2 * scale)))
+		corner.Parent = f
+		return f
+	end
+	bar("Handle", 0, 0, 16, 5)
+	bar("Lid", 0, 6, 46, 6)
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.AnchorPoint = Vector2.new(0.5, 0)
+	body.Position = UDim2.new(0.5, 0, 0, math.floor(15 * scale))
+	body.Size = UDim2.fromOffset(math.floor(36 * scale), math.floor(40 * scale))
+	body.BackgroundTransparency = 1
+	body.Parent = holder
+	local bodyCorner = Instance.new("UICorner")
+	bodyCorner.CornerRadius = UDim.new(0, math.max(2, math.floor(6 * scale)))
+	bodyCorner.Parent = body
+	local bodyStroke = Instance.new("UIStroke")
+	bodyStroke.Color = color
+	bodyStroke.Thickness = math.max(2, math.floor(4 * scale))
+	bodyStroke.Parent = body
+	for index, x in { -9, 0, 9 } do
+		bar(`Line{index}`, x, 22, 4, 26)
+	end
+	return holder
+end
+
 function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local size = Tokens.size
 	local model: Model? = nil
@@ -432,6 +487,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local targetsOf: { [Target]: Cell.Cell } = {}
 	local hovered: Target? = nil
 	local splitDialog = SplitDialog.create(layer)
+	local trashDialog = TrashDialog.create(layer)
 
 	local function stackAt(area: Area, key: any): Types.Stack?
 		local current = model
@@ -454,26 +510,33 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 
 	local function context(): any
 		local current = model :: Model
+		local container = if current.container and not current.container.opening then current.container else nil
 		return {
 			inv = current.inventory,
 			defs = Items.byId,
 			baseCells = Config.baseCells,
 			safeCells = Config.safeCells,
-			container = if current.container and not current.container.opening then current.container.items else nil,
+			container = if container then container.items else nil,
+			containerCells = if container then container.cells else nil,
+			containerTakeOnly = if container then container.takeOnly else nil,
 		}
 	end
 
 	-- Kéo thả.
 	local zones: { [string]: { frame: GuiObject, stroke: UIStroke?, target: Target } } = {}
 
+	-- Một viền có thể thuộc hai vùng (khung lớn là chỗ vứt trong trận, thùng rác ở căn cứ): sáng khi một trong hai sáng.
 	local function setZoneLit(target: Target?, accept: boolean?)
+		local lit: { [UIStroke]: boolean } = {}
 		for _, zone in zones do
 			local stroke = zone.stroke
 			if stroke then
-				local lit = target == zone.target and accept == true
-				stroke.Color = Color3.fromHex(if lit then "#3FC23F" else Tokens.color.frameTextDim)
-				stroke.Thickness = if lit then 4 else 2
+				lit[stroke] = lit[stroke] == true or (target == zone.target and accept == true)
 			end
+		end
+		for stroke, on in lit do
+			stroke.Color = Color3.fromHex(if on then "#3FC23F" else Tokens.color.frameTextDim)
+			stroke.Thickness = if on then 4 else 2
 		end
 	end
 
@@ -491,6 +554,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if target.kind == "zone" then
 			if target.zone == "drop" then
 				return from.area ~= "container"
+			elseif target.zone == "trash" then
+				return BagView.canTrash(ctx, from.area, from.key)
 			elseif target.zone == "container" then
 				return BagView.canMove(ctx, from.area, from.key, "container", nil)
 			end
@@ -504,6 +569,24 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return stack.count > 1 and BagView.canSplit(ctx, from.area, from.key, 1, to, target.key)
 		end
 		return BagView.canMove(ctx, from.area, from.key, to, target.key)
+	end
+
+	-- Hộp hỏi lại rồi mới xóa (bản vẽ GĐ2.6 bảng 1b ô 3).
+	local function openTrash(ref: Ref)
+		local stack = stackAt(ref.area, ref.key)
+		local def = if stack then Items.byId[stack.id] else nil
+		local view = BagScreen.viewOf(stack)
+		if stack == nil or def == nil or view == nil then
+			return
+		end
+		local uid = stack.uid
+		trashDialog.open(view, def.nameKey, function()
+			-- Trong lúc hỏi, món có thể đã đổi chỗ (server gửi túi đồ mới): chỉ xóa nếu vẫn đúng món đó.
+			local now = stackAt(ref.area, ref.key)
+			if now and now.uid == uid then
+				callbacks.trash(ref)
+			end
+		end)
 	end
 
 	local drag = BagDrag.new(playerGui, gui, layer, {
@@ -553,6 +636,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			if t.kind == "zone" then
 				if t.zone == "drop" then
 					callbacks.drop(from)
+				elseif t.zone == "trash" then
+					openTrash(from)
 				elseif t.zone == "container" then
 					callbacks.move(from, "container", nil)
 				else
@@ -795,6 +880,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if name == "split" then
 			openSplit(selection)
 			return
+		elseif name == "trash" then
+			openTrash(selection)
+			return
 		end
 		callbacks.action(name, selection)
 	end
@@ -820,7 +908,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local cardFull = BagInfo.create(card.content, cardInner, false, { action = onAction })
 	local cardCompact = BagInfo.create(card.content, cardInner, true, { action = onAction })
 
-	-- Cột 3: vật đang lục, hoặc chỗ vứt.
+	-- Cột 3: vật đang lục, hoặc chỗ vứt (căn cứ: thùng rác).
 	local banner = Instance.new("Frame")
 	banner.Name = "Banner"
 	banner.LayoutOrder = 0
@@ -899,7 +987,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local containerZone: Target = { kind = "zone", zone = "container", active = false }
 	zones.container = { frame = col3Panel.instance, target = containerZone }
 
-	-- Chỗ vứt (không mở gì): khung viền đứt, hộp có mũi tên, chữ hướng dẫn (bản vẽ 1a chú thích 8).
+	-- Chỗ vứt (không mở gì): khung viền đứt, hộp có mũi tên, chữ hướng dẫn (bản vẽ 1a chú thích 8). Ở căn cứ cùng
+	-- khung đó là thùng rác: hình thùng rác thay hộp, chữ của thùng rác (bản vẽ GĐ2.6 bảng 1b ô 1).
 	local dropZone = Instance.new("Frame")
 	dropZone.Name = "DropZone"
 	dropZone.LayoutOrder = 8
@@ -947,6 +1036,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	boxSlot.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
 	boxSlot.BorderSizePixel = 0
 	boxSlot.Parent = box
+	local bigTrash = trashIcon(dropInner, 1, 1)
+	bigTrash.Visible = false
 	local dropTitle = Label.create({
 		name = "Title",
 		key = "bag.drop_zone_title",
@@ -976,12 +1067,75 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	zones.drop = { frame = dropZone, stroke = dropStroke, target = dropTarget }
 	drag.register(col3Panel.instance, dropTarget, false)
 
+	-- Dải thùng rác dưới cùng cột 3 khi đang mở một vật ở căn cứ (bản vẽ GĐ2.6 bảng 1a chú thích 4).
+	local trashTarget: Target = { kind = "zone", zone = "trash", active = false }
+	zones.trash = { frame = dropZone, stroke = dropStroke, target = trashTarget }
+	local trashStrip = Instance.new("Frame")
+	trashStrip.Name = "TrashStrip"
+	trashStrip.LayoutOrder = 9
+	trashStrip.BackgroundTransparency = 1
+	trashStrip.Size = UDim2.fromScale(1, 0)
+	trashStrip.AutomaticSize = Enum.AutomaticSize.Y
+	trashStrip.Visible = false
+	trashStrip.Parent = col3Scroll
+	local stripCorner = Instance.new("UICorner")
+	stripCorner.CornerRadius = UDim.new(0, size.cellCorner)
+	stripCorner.Parent = trashStrip
+	local stripStroke = Instance.new("UIStroke")
+	stripStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stripStroke.Color = Color3.fromHex(Tokens.color.frameTextDim)
+	stripStroke.Thickness = 2
+	stripStroke.Transparency = 0.2
+	stripStroke.Parent = trashStrip
+	local stripPad = Instance.new("UIPadding")
+	stripPad.PaddingLeft = UDim.new(0, 16)
+	stripPad.PaddingRight = UDim.new(0, 16)
+	stripPad.PaddingTop = UDim.new(0, 12)
+	stripPad.PaddingBottom = UDim.new(0, 12)
+	stripPad.Parent = trashStrip
+	local stripRow = listLayout(trashStrip, 14, true)
+	stripRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	trashIcon(trashStrip, 1, 0.6)
+	local stripTexts = Instance.new("Frame")
+	stripTexts.Name = "Texts"
+	stripTexts.LayoutOrder = 2
+	stripTexts.BackgroundTransparency = 1
+	stripTexts.Size = UDim2.new(1, -44, 0, 0)
+	stripTexts.AutomaticSize = Enum.AutomaticSize.Y
+	stripTexts.Parent = trashStrip
+	listLayout(stripTexts, 2)
+	local stripTitle = Label.create({
+		name = "Title",
+		key = "bag.trash.title",
+		style = "body",
+		bold = true,
+		color = Color3.fromHex(Tokens.color.frameText),
+		wrap = true,
+		parent = stripTexts,
+	})
+	stripTitle.instance.LayoutOrder = 1
+	stripTitle.instance.AutomaticSize = Enum.AutomaticSize.Y
+	stripTitle.instance.Size = UDim2.fromScale(1, 0)
+	local stripNote = Label.create({
+		name = "Note",
+		key = "bag.trash.zone_title",
+		style = "small",
+		color = Color3.fromHex(Tokens.color.frameTextDim),
+		wrap = true,
+		parent = stripTexts,
+	})
+	stripNote.instance.LayoutOrder = 2
+	stripNote.instance.AutomaticSize = Enum.AutomaticSize.Y
+	stripNote.instance.Size = UDim2.fromScale(1, 0)
+	zones.trashStrip = { frame = trashStrip, stroke = stripStroke, target = trashTarget }
+	drag.register(trashStrip, trashTarget, false)
+
 	-- Nút Đóng (phím Tab) trên phải (bản vẽ 1a: phải 24, trên 16).
 	local close = Button.create({
 		name = "Close",
 		variant = "neutral",
 		key = "loot.close",
-		keyHint = UserInputService:GetStringForKeyCode(Enum.KeyCode.Tab),
+		keyHint = KeyLabel(Enum.KeyCode.Tab),
 		parent = root,
 	})
 	close.instance.AnchorPoint = Vector2.new(1, 0)
@@ -1154,7 +1308,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return nil
 		end
 		local container = current.container
-		local actions = BagView.actions(context(), selection.area, selection.key)
+		local actions = BagView.actions(context(), selection.area, selection.key, current.atBase)
 		local inBag = selection.area == "cell"
 		local repair = BagView.repairPreview(current.inventory, stack, def, Items.byId, Combat.armor, inBag)
 		if repair then
@@ -1258,21 +1412,42 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		weightBar.set(weight.fraction)
 		weightBar.setColor(Color3.fromHex(WEIGHT_COLORS[weight.level] or Tokens.bar.weight))
 
-		-- Cột 3: vật đang lục hoặc chỗ vứt.
+		-- Cột 3: vật đang lục hoặc chỗ vứt; ở căn cứ chỗ vứt là thùng rác, đang mở vật gì thì có dải thùng rác.
 		local container = current.container
+		local atBase = current.atBase == true
 		local opening = container ~= nil and container.opening == true
 		local open = container ~= nil and not opening
+		local fixedCells = if open and container then container.cells else nil
+		local takeOnly = open and container ~= nil and container.takeOnly == true
 		containerZone.active = open
-		dropTarget.active = container == nil
+		dropTarget.active = container == nil and not atBase
+		trashTarget.active = atBase
 		dropZone.Visible = container == nil
-		drag.register(col3Panel.instance, if container == nil then dropTarget else containerZone, false)
-		containerTitle.setKey(if container then container.titleKey else "container.drop_chest")
-		local items = if open and container then container.items else {}
-		-- Không mở gì thì dòng này ẩn; không tra khóa rỗng (chơi thử 20/12: cảnh báo "Thiếu khóa chuỗi").
-		containerNote.setKey(
-			if opening then "bag.opening" elseif container then "loot.item_count" else nil,
-			{ count = Text.number(#items) }
+		box.Visible = not atBase
+		bigTrash.Visible = atBase
+		dropTitle.setKey(if atBase then "bag.trash.zone_title" else "bag.drop_zone_title")
+		dropNote.setKey(if atBase then "bag.trash.zone_note" else "bag.drop_zone_note")
+		trashStrip.Visible = atBase and container ~= nil
+		local idleTarget = if atBase then trashTarget else dropTarget
+		drag.register(col3Panel.instance, if container == nil then idleTarget else containerZone, false)
+		containerTitle.setKey(
+			if container then container.titleKey elseif atBase then "bag.trash.title" else "container.drop_chest"
 		)
+		local items: { [number]: Types.Stack } = if open and container then container.items else {}
+		-- Số món (bảng thưa của lưới ô không đếm được bằng #).
+		local itemCount = 0
+		for _ in items do
+			itemCount += 1
+		end
+		-- Không mở gì thì dòng này ẩn; không tra khóa rỗng (chơi thử 20/12: cảnh báo "Thiếu khóa chuỗi").
+		if fixedCells then
+			containerNote.setKey("loot.cells_used", { used = Text.number(itemCount), total = Text.number(fixedCells) })
+		else
+			containerNote.setKey(
+				if opening then "bag.opening" elseif container then "loot.item_count" else nil,
+				{ count = Text.number(itemCount) }
+			)
+		end
 		containerNote.instance.Visible = container ~= nil
 		local target = if container then container.target else nil
 		local isDropChest = target ~= nil and CollectionService:HasTag(target, "DropChest")
@@ -1297,28 +1472,42 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				table.insert(rest, index)
 			end
 		end
-		local shownCells = if open then BagView.containerCells(#rest, CONTAINER_COLUMNS) else 0
-		ensure(containerSlots, shownCells, containerGrid, "container", "Item")
-		for position = 1, shownCells do
-			local made = containerSlots[position]
-			local index = rest[position]
-			-- Ô trống của vật chứa là chỗ thả "sau món cuối".
-			made.target.key = index or (#items + 1)
-			show(made, if index then items[index] else nil)
+		if fixedCells then
+			-- Lưới ô cố định (rương kho): ô thứ p là ô số p, có đồ hay trống; thả vào ô trống là đặt vào ô đó.
+			ensure(containerSlots, fixedCells, containerGrid, "container", "Item")
+			for position = 1, fixedCells do
+				local made = containerSlots[position]
+				made.target.key = position
+				show(made, items[position])
+			end
+		else
+			local shownCells = if open then BagView.containerCells(#rest, CONTAINER_COLUMNS) else 0
+			ensure(containerSlots, shownCells, containerGrid, "container", "Item")
+			for position = 1, shownCells do
+				local made = containerSlots[position]
+				local index = rest[position]
+				-- Ô trống của vật chứa là chỗ thả "sau món cuối".
+				made.target.key = index or (#items + 1)
+				show(made, if index then items[index] else nil)
+			end
 		end
 		containerGrid.Visible = open
 		local left = if open then BagView.leftOver(context()) else 0
 		banner.Visible = left > 0
 		bannerText.setKey("bag.full_banner", { count = Text.number(left) })
-		if open and #items == 0 then
+		if takeOnly then
+			containerHint.setKey("bag.take_only_note")
+		elseif open and itemCount == 0 and not fixedCells then
 			containerHint.setKey(if isDropChest then "bag.drop_chest_note" else "bag.looted_note")
 		elseif open and isDropChest then
 			containerHint.setKey("bag.drop_chest_note")
 		else
 			containerHint.setKey(nil)
 		end
-		containerHint.instance.Visible = open and (isDropChest or #items == 0)
-		takeAllRow.Visible = open and #items > 0
+		containerHint.instance.Visible = takeOnly or (open and not fixedCells and (isDropChest or itemCount == 0))
+		-- Rương kho không có nút Lấy hết (bản vẽ GĐ2.6 bảng 1a chú thích 5); hòm nhận đồ là Nhận hết.
+		takeAllRow.Visible = open and itemCount > 0 and not fixedCells
+		takeAll.setKey(if takeOnly then "bag.receive_all" else "loot.take_all")
 
 		-- Hàng thẻ: chỉ khi có từ hai thứ lục được trở lên.
 		local tabs = current.tabs
@@ -1473,15 +1662,21 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
 			return
 		end
-		-- Vị trí của InputObject tính từ dưới thanh trên của Roblox; màn này bỏ qua thanh đó (IgnoreGuiInset).
-		local point = Vector2.new(input.Position.X, input.Position.Y) + GuiService:GetGuiInset()
 		local origin = card.instance.AbsolutePosition
 		local extent = card.instance.AbsoluteSize
-		local inside = point.X >= origin.X
-			and point.X <= origin.X + extent.X
-			and point.Y >= origin.Y
-			and point.Y <= origin.Y + extent.Y
+		local inside = BagView.pressInside(
+			{ x = input.Position.X, y = input.Position.Y },
+			{ x = origin.X, y = origin.Y },
+			{ x = extent.X, y = extent.Y }
+		)
 		if not inside then
+			callbacks.select(nil)
+		end
+	end)
+
+	-- Roblox giữ phím Esc để mở menu nên phím đó thường không tới game: menu mở thì thẻ món cũng đóng.
+	GuiService.MenuOpened:Connect(function()
+		if gui.Enabled and cardOpen then
 			callbacks.select(nil)
 		end
 	end)

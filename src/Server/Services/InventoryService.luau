@@ -1,9 +1,11 @@
 --!strict
--- Túi đồ của người chơi trong trận (bản giao phần 5, D-009; kế hoạch A6). Server giữ bản gốc.
+-- Túi đồ của người chơi (bản giao phần 5, D-009; kế hoạch A6). Server giữ bản gốc. Chạy ở trận và căn cứ (GĐ2.1:
+-- túi đồ, ô dùng nhanh, ăn uống dùng được ở căn cứ).
 --   * Đồ trên người đọc từ hồ sơ khi vào game và ghi lại vào hồ sơ sau mỗi giao dịch (GĐ0.4):
 --     rút thì đồ còn nguyên cho trận sau, thoát game ngoài trận cũng giữ nguyên (D-010, D-012).
---   * Vào trận khi quyền nhận gói khởi đầu đang bật (người mới, hoặc vừa chết; D-012, D-051):
---     nhận bộ đồ mẫu. TẠM tới GĐ2.4: chưa có NPC và gói khởi đầu thật nên tự nhận lúc vào trận.
+--   * Gói khởi đầu nhận ở NPC khởi đầu tại căn cứ (GĐ2.4, StarterService); vào trận không còn tự phát bộ đồ mẫu như
+--     GĐ0.4. Riêng Play thẳng place trận trong Studio với kho giả (không đi qua căn cứ, lần Play nào cũng là người
+--     mới): vẫn tự phát bộ đồ mẫu lúc vào trận để thử trận được. Ngoài Studio, hay khi StudioUseRealData, không phát.
 --   * Mọi thay đổi đi qua lớp giao dịch (TransactionService, GĐ0.3) và Util/Inventory.
 --   * Gửi bản sao cho client sau mỗi thay đổi.
 --   * Trang bị, tháo, gán ô dùng nhanh xử lý ở đây; lấy, bỏ, vứt đồ ở ContainerService.
@@ -11,6 +13,7 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -21,16 +24,19 @@ local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
 local TransactionService = require(script.Parent.TransactionService)
 
-local InventoryService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local InventoryService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 InventoryService.defs = Items.byId
 InventoryService.baseCells = Config.baseCells
+
+local BASE_SAVE_EVERY = 10 -- giây (TẠM): ở căn cứ ghi lại túi đồ đều đặn, xem Start
 
 local inventories: { [Player]: Types.Inventory } = {}
 local startTotals: { [Player]: { [string]: number } } = {}
@@ -110,7 +116,7 @@ function InventoryService.load(player: Player): Types.Inventory?
 	return loaded
 end
 
--- Bộ đồ mẫu thay cho gói khởi đầu (TẠM tới GĐ2.4). Thêm vào đồ đang có (Inventory.addKit): món trang bị
+-- Bộ đồ mẫu, chỉ còn dùng khi thử place trận trong Studio (studioKit). Thêm vào đồ đang có (Inventory.addKit): món trang bị
 -- chỉ vào ô trống, ô đã có đồ thì bỏ qua (chết giữ dao thì không phát thêm dao); hết chỗ thì món đó
 -- không được phát. Đồ sinh ra ghi vào nhật ký.
 local function giveKit(player: Player, inv: Types.Inventory): boolean
@@ -129,16 +135,26 @@ local function giveKit(player: Player, inv: Types.Inventory): boolean
 	end)
 end
 
--- Chuẩn bị đồ khi vào trận: nhận bộ đồ mẫu nếu quyền nhận đang bật, ghi lại đồ mang vào
--- (tổng kết chỉ tính phần kiếm thêm). Trả về false nếu hồ sơ chưa mở.
+-- Play thẳng place trận trong Studio với kho giả (cùng luật chọn kho của DataService): được phát bộ đồ mẫu.
+local function studioKit(): boolean
+	return Place.role() == "raid"
+		and Profile.useMockStore(
+			RunService:IsStudio(),
+			workspace:GetAttribute("StudioUseRealData"),
+			workspace:GetAttribute("StudioTestNoSave")
+		)
+end
+
+-- Chuẩn bị đồ khi vào trận: ghi lại đồ mang vào (tổng kết chỉ tính phần kiếm thêm). Trả về false nếu hồ sơ chưa
+-- mở. Thử trận trong Studio với kho giả: phát bộ đồ mẫu nếu quyền nhận gói khởi đầu đang bật (studioKit).
 function InventoryService.prepareRaid(player: Player): boolean
 	local inv = InventoryService.load(player)
 	if inv == nil then
 		return false
 	end
-	if DataService.takeStarterClaim(player) then
+	if studioKit() and DataService.takeStarterClaim(player) then
 		if giveKit(player, inv) then
-			Log.info(`{player.Name}: nhận bộ đồ mẫu (quyền nhận gói khởi đầu)`)
+			Log.info(`{player.Name}: Studio, kho giả: nhận bộ đồ mẫu để thử trận`)
 		end
 	end
 	startTotals[player] = Inventory.totals(inv)
@@ -183,6 +199,19 @@ function InventoryService:Start()
 		inventories[player] = nil
 		startTotals[player] = nil
 	end)
+
+	-- Căn cứ: độ bền đèn pin đổi ngoài giao dịch (như đạn trong băng trong trận). Trận ghi lại lúc hết trận; căn cứ
+	-- không có lúc đó nên ghi đều đặn, để rời game ở căn cứ không trả lại độ bền đã hao.
+	if Place.role() == "base" then
+		task.spawn(function()
+			while true do
+				task.wait(BASE_SAVE_EVERY)
+				for player, inv in inventories do
+					DataService.saveBody(player, inv)
+				end
+			end
+		end)
+	end
 
 	Net.on("EquipItem", function(player: Player, cell: any)
 		local inv = inventories[player]

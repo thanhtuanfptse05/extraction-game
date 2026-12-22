@@ -15,6 +15,9 @@
 --     mới đi qua giáp; súng săn bắn nhiều viên chì, mỗi viên tự giảm và tự gặp giáp; súng có `pierce` xuyên
 --     thêm người (viên bị giáp chặn thì dừng); tiếng súng báo cho địch kèm độ ồn của khẩu; đổi sang ô súng
 --     thì phải chờ cầm súng lên (drawTime) mới bắn, thay đạn được; chế độ bắn ghi vào Stack.fireMode.
+--   * Ở căn cứ (D-089, GĐ2.1): chỉ trong khu tập bắn (thuộc tính InShootingRange trên nhân vật, server đặt) mới
+--     cầm súng và dao lên tay; ngoài khu tay không cầm vũ khí (đèn pin vẫn cầm được). Ra vào khu thì món trên tay
+--     đổi ngay.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +29,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -69,7 +73,7 @@ type Bullet = {
 	ignore: { Instance },
 }
 
-local WeaponService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí chỉ trong khu tập bắn (docs/places.md)
 
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}
@@ -128,9 +132,18 @@ end
 
 -- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao). Đang cầm đèn thì không có vũ khí
 -- nào trên tay (không bắn, không thay đạn, không đánh dao).
+-- Ở căn cứ: chỉ trong khu tập bắn mới cầm vũ khí lên tay (D-089).
+local function armed(player: Player): boolean
+	if Place.role() ~= "base" then
+		return true
+	end
+	local character = player.Character
+	return character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true
+end
+
 local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDef?)
 	local inv = InventoryService.get(player)
-	if inv == nil or stateOf(player).light ~= nil then
+	if inv == nil or stateOf(player).light ~= nil or not armed(player) then
 		return nil, nil, nil
 	end
 	local stack = inv.equipment[stateOf(player).slot]
@@ -741,7 +754,16 @@ function WeaponService:Start()
 	end)
 
 	local function onPlayer(player: Player)
-		player.CharacterAdded:Connect(function()
+		player.CharacterAdded:Connect(function(character: Model)
+			-- Căn cứ: vào hay ra khỏi khu tập bắn thì cầm vũ khí lên (chờ như đổi ô) hay cất đi.
+			character:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(function()
+				if player.Character ~= character or stateOf(player).light ~= nil then
+					return
+				end
+				cancelReload(player)
+				startDraw(player)
+				sendState(player)
+			end)
 			cancelReload(player)
 			local state = stateOf(player)
 			state.slot = "gun1"

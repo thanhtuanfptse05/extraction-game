@@ -30,7 +30,7 @@ local TransactionService = require(script.Parent.TransactionService)
 
 local STAMINA_SEND_STEP = 2 -- gửi thể lực theo từng gói nhỏ, đỡ tốn mạng
 
-local ItemUseService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local ItemUseService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 -- Cách dùng riêng của một nhóm món (ItemDef.kind). Mọi hàm chạy ở server, sau khi đã kiểm người chơi còn sống,
 -- món có trong túi.

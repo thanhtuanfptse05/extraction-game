@@ -8,6 +8,8 @@
 --   * Kéo thả: đoán trước thả vào đâu thì được (ô sáng viền xanh lá) bằng chính Util/InventoryMove chạy trên
 --     bản sao, nên màn và server luôn cùng một luật.
 --   * Xác lính: món trang bị hiện ở hàng ô trang bị như của mình (bản vẽ 2a), còn lại là balo của xác.
+--   * Căn cứ (GĐ2.1, bản vẽ GĐ2.6 bảng 1): nút Vứt thành Xóa (thùng rác, Util/Trash); rương kho là lưới ô cố định
+--     (`containerCells`), hòm nhận đồ chỉ lấy ra (`containerTakeOnly`), cùng luật với server.
 
 local Types = require("../Contracts/Types")
 local Armor = require("./Armor")
@@ -15,6 +17,7 @@ local Inventory = require("./Inventory")
 local InventoryMove = require("./InventoryMove")
 local RepairKit = require("./RepairKit")
 local Stamina = require("./Stamina")
+local Trash = require("./Trash")
 
 type Stack = Types.Stack
 type ItemDef = Types.ItemDef
@@ -70,7 +73,7 @@ export type RepairPreview = {
 	pointsLeft: number?, -- điểm còn lại trong đồ sửa sau lần sửa
 }
 
--- "take" | "wear" | "equip" | "unequip" | "use" | "split" | "drop". Kiểu chuỗi trơn vì luau-lsp nới
+-- "take" | "wear" | "equip" | "unequip" | "use" | "split" | "drop" | "trash". Kiểu chuỗi trơn vì luau-lsp nới
 -- hợp các chuỗi cố định trong bảng thành string.
 export type ActionName = string
 
@@ -241,6 +244,8 @@ local function copyContext(ctx: InventoryMove.Context): InventoryMove.Context
 		baseCells = ctx.baseCells,
 		safeCells = ctx.safeCells,
 		container = container,
+		containerCells = ctx.containerCells,
+		containerTakeOnly = ctx.containerTakeOnly,
 	}
 end
 
@@ -294,7 +299,8 @@ local FIT_REASON: { [string]: string } = {
 -- Các nút của bảng giữa cho món ở (area, key), theo bản vẽ 1a, 1b, 2a:
 --   vật chứa: Lấy (F), Mặc (món trang bị); ô trang bị: Cởi ra, Vứt; ô balo, ô an toàn và ngăn dùng nhanh:
 --   Mặc (món trang bị), Dùng (món dùng được), Tách (chồng nhiều hơn 1), Vứt.
-function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Action }
+-- `atBase`: ở căn cứ Vứt thành Xóa (bản vẽ GĐ2.6 bảng 1a chú thích 6); đồ nhiệm vụ thì Xóa mờ, có lý do.
+function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any, atBase: boolean?): { Action }
 	local stack = stackAt(ctx, area, key)
 	local def = if stack then ctx.defs[stack.id] else nil
 	if stack == nil or def == nil then
@@ -325,10 +331,11 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 		-- Vứt balo hay túi đeo ngực đang đeo: như Cởi ra, đồ trong ô hay ngăn thừa không rơi theo; không có chỗ
 		-- thì khóa (Inventory.removeAt, D-087 T7).
 		local canDrop = Inventory.removeAt(Inventory.clone(ctx.inv), ctx.defs, ctx.baseCells, "equip", key) ~= nil
+		local blocked = if atBase then Trash.reason(def, stack) else nil
 		table.insert(actions, {
-			name = "drop",
-			enabled = canDrop,
-			reasonKey = if canDrop then nil else FIT_REASON[def.kind] or "bag.reason.full",
+			name = if atBase then "trash" else "drop",
+			enabled = canDrop and blocked == nil,
+			reasonKey = blocked or (if canDrop then nil else FIT_REASON[def.kind] or "bag.reason.full"),
 		})
 		return actions
 	end
@@ -350,8 +357,19 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any): { Ac
 			{ name = "split", enabled = canSplit, reasonKey = if canSplit then nil else "bag.reason.full" }
 		)
 	end
-	table.insert(actions, { name = "drop", enabled = true })
+	if atBase then
+		local blocked = Trash.reason(def, stack)
+		table.insert(actions, { name = "trash", enabled = blocked == nil, reasonKey = blocked })
+	else
+		table.insert(actions, { name = "drop", enabled = true })
+	end
 	return actions
+end
+
+-- Kéo món ở (area, key) thả vào thùng rác có được không (ở căn cứ): đồ nhiệm vụ không; balo, túi đeo ngực đang
+-- đeo mà đồ bên trong không còn chỗ thì không (như Vứt). Món trong vật đang mở thì được, kể cả hòm chỉ lấy ra.
+function BagView.canTrash(ctx: InventoryMove.Context, area: Area, key: any): boolean
+	return Trash.take(copyContext(ctx), area, key) ~= nil
 end
 
 -- Xác lính: món trang bị vào ô trang bị đầu tiên còn trống hợp với nó, phần còn lại theo thứ tự.
@@ -384,7 +402,8 @@ end
 -- Số món trong vật chứa không còn chỗ trong balo khi lấy hết (báo "Balo hết ô", bản vẽ 2b khung 6).
 function BagView.leftOver(ctx: InventoryMove.Context): number
 	local list = ctx.container
-	if list == nil or #list == 0 then
+	-- Lưới ô cố định (rương kho) không có nút lấy hết (bản vẽ GĐ2.6 bảng 1a chú thích 5): không báo.
+	if list == nil or ctx.containerCells or #list == 0 then
 		return 0
 	end
 	local copy = copyContext(ctx)
@@ -401,6 +420,14 @@ end
 -- Giá trị mới của thanh tách chồng sau khi bấm + hay - (giữ trong 1..count - 1).
 function BagView.splitStep(current: number, delta: number, count: number): number
 	return math.clamp(math.floor(current + delta), 1, math.max(1, count - 1))
+end
+
+-- Bấm (vị trí của InputObject) có nằm trong khung (AbsolutePosition, AbsoluteSize) không. Hai số cùng tính từ dưới
+-- thanh trên của Roblox, kể cả trong ScreenGui có IgnoreGuiInset: không cộng GuiInset (lỗi P1 ngày 22/12).
+export type Point = { x: number, y: number }
+
+function BagView.pressInside(press: Point, origin: Point, size: Point): boolean
+	return press.x >= origin.x and press.x <= origin.x + size.x and press.y >= origin.y and press.y <= origin.y + size.y
 end
 
 return BagView

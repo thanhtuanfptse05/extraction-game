@@ -16,6 +16,9 @@
 --     "Container" cùng tag của nguồn thì đồ không bốc theo bảng tỉ lệ mà do nguồn cấp (rương kho đọc từ hồ sơ,
 --     hòm nhận đồ...), mở ngay không chờ. Nguồn có thể là lưới ô cố định (`cells`) hoặc chỉ lấy ra (`takeOnly`);
 --     vẫn dùng đúng các Remote TakeItem, TakeAll, PutItem, MoveItem, SplitStack, QuickMove và ContainerView.
+--   * Ở căn cứ (D-089, GĐ2.1): không vứt đồ ra đất (DropItem bị từ chối, newDrop trả nil); thay vào đó là thùng rác
+--     (Remote TrashItem, chỉ ở căn cứ): món bỏ vào bị xóa hẳn cả chồng trong một giao dịch có ghi nhật ký, kể cả món
+--     trong vật đang mở (rương kho, hòm nhận đồ). Đồ nhiệm vụ không xóa được (Util/Trash).
 --   * Mọi lệnh đều được server kiểm: đúng kiểu, đang mở đúng vật chứa, còn đứng gần, còn sống.
 --   * Mọi lần chuyển đồ, bốc đồ, vứt đồ là một giao dịch (TransactionService, GĐ0.3).
 
@@ -33,6 +36,8 @@ local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local LootTables = require(ReplicatedStorage.Shared.Data.LootTables)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Trash = require(ReplicatedStorage.Shared.Util.Trash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local ActionService = require(script.Parent.ActionService)
@@ -44,7 +49,7 @@ local CONTAINER_TAG = "Container"
 local DROP_TAG = "DropChest"
 local GROUND_FOLDER = "GroundItems"
 
-local ContainerService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local ContainerService = { Places = { "base", "raid" } } -- căn cứ: thùng rác thay chỗ vứt (docs/places.md)
 
 local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
@@ -371,8 +376,12 @@ export type DropHandle = {
 }
 
 -- Rương đồ rơi cho đồ người chơi vứt ra hay đồ thừa (ví dụ đạn cũ khi thay đạn mà balo đầy): rương gần
--- chỗ người chơi trong bán kính gom thì dùng chung, không có thì rương mới. nil nếu người chơi không còn sống.
+-- chỗ người chơi trong bán kính gom thì dùng chung, không có thì rương mới. nil nếu người chơi không còn sống,
+-- hoặc ở căn cứ (không vứt đồ ra đất, D-089): giao dịch của bên gọi phải hủy nếu có đồ thừa.
 function ContainerService.newDrop(player: Player): DropHandle?
+	if Place.role() == "base" then
+		return nil
+	end
 	local position = dropPosition(player)
 	if position == nil then
 		return nil
@@ -698,6 +707,9 @@ function ContainerService:Start()
 	end)
 
 	Net.on("DropItem", function(player: Player, from: any, key: any)
+		if Place.role() == "base" then
+			return -- căn cứ không vứt đồ ra đất (D-089): dùng thùng rác
+		end
 		local inv = InventoryService.get(player)
 		if inv == nil or rootOf(player) == nil then
 			return
@@ -717,6 +729,52 @@ function ContainerService:Start()
 			InventoryService.changed(player)
 		end
 		drop.open()
+	end)
+
+	-- Thùng rác ở căn cứ (D-089): xóa hẳn cả chồng ở (from, key), một giao dịch có ghi nhật ký.
+	Net.on("TrashItem", function(player: Player, from: any, key: any)
+		if Place.role() ~= "base" then
+			return
+		end
+		if from == "container" then
+			if not Net.isInt(key, 1, 999) then
+				return
+			end
+		elseif not validFrom(from, key) then
+			return
+		end
+		local inv = InventoryService.get(player)
+		if inv == nil or rootOf(player) == nil then
+			return
+		end
+		local target, list = viewed(player)
+		if from == "container" and list == nil then
+			return
+		end
+		local places = { TransactionService.body(player, inv) }
+		if target and list then
+			table.insert(places, viewedPlace(player, target, list))
+		end
+		local ctx = contextOf(player, inv, target, list)
+		local trashed: Types.Stack? = nil
+		local done = TransactionService.run(player, "trash", places, function(tx)
+			local stack = Trash.take(ctx, from, key)
+			if stack == nil then
+				return false
+			end
+			tx:destroy(stack.id, stack.count, "thùng rác")
+			trashed = stack
+			return true
+		end)
+		if done then
+			InventoryService.changed(player)
+			sourceChanged(player, target)
+			local gone = trashed :: Types.Stack
+			Log.info(`{player.Name} bỏ vào thùng rác: {gone.id} x{gone.count}`)
+		end
+		if target then
+			refresh(target)
+		end
 	end)
 
 	-- Kéo thả, tách chồng, chuyển nhanh (GĐ1.1, D-026).

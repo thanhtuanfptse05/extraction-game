@@ -12,7 +12,7 @@ local MovementController = require(script.Parent.MovementController)
 -- `quick`: số ngăn dùng nhanh (ô cố định cộng ngăn của túi đeo ngực, hợp đồng v5).
 export type Info = { cells: number, quick: number, capacity: number, weight: number }
 
-local InventoryController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local InventoryController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local inventory: Types.Inventory = { equipment = {}, cells = {}, safe = {}, quick = {} }
 local info: Info = { cells = 6, quick = Config.quickSlots, capacity = 30, weight = 0 }
