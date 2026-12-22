@@ -25,6 +25,9 @@ local Movement = {
 	rollDistance = 10,
 	rollDuration = 0.4,
 	rollCost = 30,
+	-- Hệ số thể lực tốn khi chạy nhanh và lăn theo place (Tuán 22/12: "trong căn cứ thì chạy nhanh hay lăn ko mất
+	-- thể lực"). Place không có ở đây thì hệ số 1. Thời gian chờ lăn và chậm khi quá tải vẫn giữ.
+	staminaCostByPlace = { base = 0 } :: { [string]: number },
 	rollCooldown = 0.6,
 
 	stamina = {
