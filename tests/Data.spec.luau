@@ -7,6 +7,7 @@ local Weapons = require("../src/Shared/Data/Weapons")
 local Enemies = require("../src/Shared/Data/Enemies")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Kit = require("../src/Shared/Data/Kit")
+local Inventory = require("../src/Shared/Util/Inventory")
 local Remotes = require("../src/Shared/Contracts/Remotes")
 local Types = require("../src/Shared/Contracts/Types")
 local Assets = require("../src/Shared/Contracts/Assets")
@@ -104,6 +105,27 @@ return function(t)
 		end
 		for _, entry in Kit.items do
 			t.ok(Items.byId[entry.item] ~= nil, entry.item)
+		end
+	end)
+
+	t.test("bộ đồ mẫu: mỗi món trang bị nằm đúng ô hợp nhóm của nó", function()
+		for slot, id in Kit.equipment do
+			local def = Items.byId[id]
+			t.ok(def ~= nil and table.find(Inventory.slotsFor(def.kind), slot) ~= nil, `{slot} = {id}`)
+		end
+	end)
+
+	t.test("túi đeo ngực có trong bảng loot (màn balo đã có ô túi ngực)", function()
+		local found: { [string]: boolean } = {}
+		for _, loot in LootTables.byId do
+			for _, entry in loot.entries do
+				found[entry.item] = true
+			end
+		end
+		for id, def in Items.byId do
+			if def.kind == "rig" then
+				t.ok(found[id] == true, id)
+			end
 		end
 	end)
 
