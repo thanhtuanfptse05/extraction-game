@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -152,7 +153,7 @@ function LootPicker.create(parent: Instance): Picker
 				view.button.Size = UDim2.fromOffset(ROW_WIDTH, if active then SELECTED_HEIGHT else ROW_HEIGHT)
 				view.button.BackgroundColor3 = Color3.fromHex(if active then Tokens.color.frameTop else DARK)
 				view.button.BackgroundTransparency = if active then 0 else 0.15
-				view.key.Visible = active and UserInputService.KeyboardEnabled
+				view.key.Visible = active and not InputMode.touchOnly()
 				view.text.setColor(Color3.fromHex(if active then Tokens.color.frameText else Tokens.color.white))
 				if active then
 					-- Tên trong câu là khóa chuỗi: dịch trước khi ghép vào câu "Lục · {name}".
@@ -164,7 +165,7 @@ function LootPicker.create(parent: Instance): Picker
 			for index = #list + 1, #rows do
 				rows[index].button.Visible = false
 			end
-			hint.instance.Visible = UserInputService.MouseEnabled
+			hint.instance.Visible = not InputMode.touchOnly()
 		end,
 		hide = function()
 			gui.Enabled = false

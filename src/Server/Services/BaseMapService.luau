@@ -3,21 +3,24 @@
 --   * Sàn chung có tường bao, vòng đi sau trận (bãi xe, khu thương nhân, thang máy, về bãi xe), lối rẽ ra quán rượu
 --     và khu tập bắn ở vòng ngoài. Mỗi khu một mặt sàn xám nhạt hơn và một biển tên; NPC là khối xám có tên.
 --     Tên là khóa chuỗi trong thuộc tính "NameKey" (tag "BaseLabel"); BaseLabelController hiện chữ theo ngôn ngữ.
---   * Xe ở bãi xe thay cổng tạm của GĐ0: nhắc bấm phím của Roblox mang tag Config/Places.gate.tag, RaidGateService
---     lo phần bấm (vào trận một mình; bảng điều khiển ở bãi xe là GĐ3.2).
---   * Luồng khác gắn chức năng vào khối có tag: NPC nhiệm vụ khởi đầu "StarterNpc", thang máy Config/Base.elevator.tag
---     (luồng phòng riêng); bia Config/Base.range.targetTag và khối khu tập bắn Config/Base.range.volumeTag (GĐ2.7).
+--   * Xe ở bãi xe thay cổng tạm của GĐ0: nhắc bấm phím của Roblox, RaidGateService lo phần bấm (vào trận một mình;
+--     bảng điều khiển ở bãi xe là GĐ3.2).
+--   * Sảnh khối xám chỉ là một bản dựng mẫu theo hợp đồng Contracts/BaseMarkers (docs/base-map.md): mọi hệ khác tìm
+--     chỗ qua tag và thuộc tính (Util/BaseSites), không đọc tọa độ trong Config/Base. Bảng Config/Base chỉ dùng ở đây.
 --   * Khối xám: Part trơn, chỉ có các mức xám, không chi tiết (ngoại lệ của luật thiết kế trước, làm sau).
---   * Place đã có folder "BaseMap" (căn cứ thật dựng tay trong Studio) thì không dựng gì. Điểm hiện: Part tên
---     "Spawn_<tên>" trong folder đó nếu có, không thì theo Config/Base.spawns.
+--   * Place đã có folder "BaseMap" (sảnh dựng tay trong Studio) thì không dựng gì. Dựng hay không, lúc bắt đầu đều
+--     kiểm sảnh (Util/BaseMapCheck) và ghi khối thiếu, khối sai vào Output.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config.Base)
 local BaseLayout = require(ReplicatedStorage.Shared.Util.BaseLayout)
+local BaseMapCheck = require(ReplicatedStorage.Shared.Util.BaseMapCheck)
+local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
+local BaseSites = require(ReplicatedStorage.Shared.Util.BaseSites)
+local Config = require(ReplicatedStorage.Shared.Config.Base)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
-local Places = require(ReplicatedStorage.Shared.Config.Places)
+local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
 
 local FLOOR_GREY = Color3.fromRGB(105, 105, 105)
 local PATH_GREY = Color3.fromRGB(135, 135, 135)
@@ -26,7 +29,8 @@ local WALL_GREY = Color3.fromRGB(90, 90, 90)
 local NPC_GREY = Color3.fromRGB(160, 160, 160)
 local CAR_GREY = Color3.fromRGB(80, 80, 80)
 local TARGET_GREY = Color3.fromRGB(175, 175, 175)
-local LABEL_TAG = "BaseLabel"
+local Tags = BaseMarkers.Tags
+local Attr = BaseMarkers.Attributes
 local WALL_THICKNESS = 2
 local PAD_HEIGHT = 0.1
 
@@ -67,9 +71,28 @@ local function label(parent: Instance, nameKey: string, position: Vector3, kind:
 	anchor.CanCollide = false
 	anchor.CanQuery = false
 	anchor.CanTouch = false
-	anchor:SetAttribute("NameKey", nameKey)
-	anchor:SetAttribute("LabelKind", kind)
-	CollectionService:AddTag(anchor, LABEL_TAG)
+	anchor:SetAttribute(Attr.NameKey, nameKey)
+	anchor:SetAttribute(Attr.LabelKind, kind)
+	CollectionService:AddTag(anchor, Tags.Label)
+end
+
+-- Khối trong suốt, không va chạm, không chặn đạn (khối khu, khu tập bắn, điểm hiện).
+local function ghost(p: BasePart)
+	p.Transparency = 1
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+end
+
+-- Khối đánh dấu một điểm đứng (điểm hiện, chỗ ra sảnh), mặt trước quay theo hướng `toward`.
+local function standMarker(parent: Instance, name: string, at: Config.Point, toward: Vector3, tag: string): Part
+	local position = Vector3.new(at.x, 0.1, at.z)
+	local flat = Vector3.new(toward.X, 0, toward.Z)
+	local cframe = if flat.Magnitude > 0.01 then CFrame.lookAt(position, position + flat.Unit) else CFrame.new(position)
+	local p = part(parent, name, Vector3.new(4, 0.2, 4), cframe, FLOOR_GREY)
+	ghost(p)
+	CollectionService:AddTag(p, tag)
+	return p
 end
 
 -- Tường một cạnh của khu (`side`: "n" z âm, "s" z dương, "e" x dương, "w" x âm).
@@ -100,9 +123,9 @@ local function npc(parent: Instance, zone: Config.Zone, def: Config.Npc)
 		else CFrame.lookAt(position, position + Vector3.new(0, 0, 1))
 	local body = part(parent, `Npc_{def.id}`, Vector3.new(size.x, size.y, size.z), cframe, NPC_GREY)
 	body:SetAttribute("NpcId", def.id)
-	body:SetAttribute("NameKey", def.nameKey)
-	body:SetAttribute("LabelKind", "npc")
-	CollectionService:AddTag(body, LABEL_TAG)
+	body:SetAttribute(Attr.NameKey, def.nameKey)
+	body:SetAttribute(Attr.LabelKind, "npc")
+	CollectionService:AddTag(body, Tags.Label)
 	if def.tag then
 		CollectionService:AddTag(body, def.tag)
 	end
@@ -122,7 +145,7 @@ local function buildRange(parent: Instance, zone: Config.Zone)
 	for index, at in range.targets do
 		local target =
 			part(parent, `Target{index}`, Vector3.new(t.x, t.y, t.z), CFrame.new(at.x, t.y / 2, at.z), TARGET_GREY)
-		CollectionService:AddTag(target, range.targetTag)
+		CollectionService:AddTag(target, Tags.RangeTarget)
 	end
 	-- Khối phủ cả khu (trong suốt, không va chạm, đạn không trúng): server xét người chơi ở trong hay ngoài.
 	local h = Config.zoneWallHeight
@@ -133,11 +156,8 @@ local function buildRange(parent: Instance, zone: Config.Zone)
 		CFrame.new(zone.center.x, h / 2, zone.center.z),
 		FLOOR_GREY
 	)
-	volume.Transparency = 1
-	volume.CanCollide = false
-	volume.CanQuery = false
-	volume.CanTouch = false
-	CollectionService:AddTag(volume, range.volumeTag)
+	ghost(volume)
+	CollectionService:AddTag(volume, Tags.ShootingRange)
 end
 
 local function buildCar(parent: Instance)
@@ -160,24 +180,53 @@ local function buildCar(parent: Instance)
 	prompt.MaxActivationDistance = car.promptDistance
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = body
-	CollectionService:AddTag(prompt, Places.gate.tag)
+	CollectionService:AddTag(prompt, Tags.RaidGate)
 end
 
+-- Thang máy quay mặt trước về chỗ ra sảnh; mốc chỗ ra sảnh (BaseLobbyExit) đứng trước cửa, quay lưng về thang máy.
 local function buildElevator(parent: Instance)
 	local e = Config.elevator
-	local shaft = part(
+	local position = Vector3.new(e.at.x, e.size.y / 2, e.at.z)
+	local lobby = Config.spawns.lobby.at
+	local toward = Vector3.new(lobby.x, position.Y, lobby.z)
+	local cframe = if (toward - position).Magnitude > 0.1 then CFrame.lookAt(position, toward) else CFrame.new(position)
+	-- Cỡ theo trục của khối sau khi xoay: rộng (x) là cạnh dọc theo mặt trước, sâu (z) là cạnh hướng về sảnh.
+	local shaft = part(parent, "Elevator", Vector3.new(e.size.z, e.size.y, e.size.x), cframe, WALL_GREY)
+	CollectionService:AddTag(shaft, Tags.Elevator)
+	standMarker(parent, "LobbyExit", lobby, toward - position, Tags.LobbyExit)
+end
+
+-- Khối phủ một khu (trong suốt): nhãn góc trên trái theo khu người chơi đang đứng (Util/BaseSites.zoneAt).
+local function zoneVolume(parent: Instance, zone: Config.Zone)
+	local h = Config.zoneWallHeight
+	local volume = part(
 		parent,
-		"Elevator",
-		Vector3.new(e.size.x, e.size.y, e.size.z),
-		CFrame.new(e.at.x, e.size.y / 2, e.at.z),
-		WALL_GREY
+		"ZoneVolume",
+		Vector3.new(zone.size.x, h, zone.size.z),
+		CFrame.new(zone.center.x, h / 2, zone.center.z),
+		FLOOR_GREY
 	)
-	CollectionService:AddTag(shaft, e.tag)
+	ghost(volume)
+	volume:SetAttribute(Attr.ZoneId, zone.id)
+	volume:SetAttribute(Attr.NameKey, zone.nameKey)
+	CollectionService:AddTag(volume, Tags.Zone)
+end
+
+-- Điểm hiện ở bãi xe và cạnh NPC khởi đầu, quay mặt về điểm `face` của Config/Base.spawns.
+local function buildSpawns(parent: Instance)
+	for _, kind in BaseMarkers.SpawnKinds do
+		local spawn = (Config.spawns :: any)[kind]
+		if spawn then
+			local toward = Vector3.new(spawn.face.x - spawn.at.x, 0, spawn.face.z - spawn.at.z)
+			local marker = standMarker(parent, `Spawn_{kind}`, spawn.at, toward, Tags.Spawn)
+			marker:SetAttribute(Attr.SpawnKind, kind)
+		end
+	end
 end
 
 local function build(): Folder
 	local folder = Instance.new("Folder")
-	folder.Name = "BaseMap"
+	folder.Name = BaseMarkers.Folder
 
 	-- Sàn chung và tường bao.
 	local f = Config.floor
@@ -204,6 +253,8 @@ local function build(): Folder
 		pad(paths, `Spur{index}`, BaseLayout.pathRect(spur), PATH_GREY, 0.05)
 	end
 
+	buildSpawns(folder)
+
 	-- Các khu.
 	local zones = Instance.new("Folder")
 	zones.Name = "Zones"
@@ -213,6 +264,7 @@ local function build(): Folder
 		zf.Name = zone.id
 		zf.Parent = zones
 		pad(zf, "Pad", BaseLayout.zoneRect(zone), ZONE_GREY, 0.1)
+		zoneVolume(zf, zone)
 		label(zf, zone.nameKey, Vector3.new(zone.center.x, Config.zoneLabelHeight, zone.center.z), "zone")
 		local sides: { string } = zone.walls or {}
 		for _, side in sides do
@@ -232,35 +284,37 @@ local function build(): Folder
 	return folder
 end
 
--- Chỗ nhân vật hiện ra ở căn cứ: "carpark", "starter" hoặc "lobby" (sảnh thang máy). Nhân vật quay mặt về điểm
--- `face` của Config/Base.spawns. Căn cứ dựng tay có Part "Spawn_<tên>" thì theo Part đó (mặt trước của Part).
-function BaseMapService.spawnCFrame(name: string): CFrame
-	local map = workspace:FindFirstChild("BaseMap")
-	local custom = map and map:FindFirstChild(`Spawn_{name}`, true)
-	if custom and custom:IsA("BasePart") then
-		return custom.CFrame + Vector3.new(0, custom.Size.Y / 2 + 3, 0)
+-- Kiểm sảnh theo hợp đồng (docs/base-map.md) và ghi kết quả vào Output. Trả về số lỗi.
+function BaseMapService.check(): number
+	local problems = BaseMapCheck.run(BaseSites.markers(), function(key: string): boolean
+		return (Strings :: any)[key] ~= nil
+	end)
+	for _, problem in problems do
+		if problem.level == "error" then
+			Log.error(`sảnh căn cứ: {problem.text}`)
+		else
+			Log.warn(`sảnh căn cứ: {problem.text}`)
+		end
 	end
-	local spawn = (Config.spawns :: any)[name] or Config.spawns.carpark
-	local at = Vector3.new(spawn.at.x, 3, spawn.at.z)
-	local face = Vector3.new(spawn.face.x, 3, spawn.face.z)
-	if (face - at).Magnitude < 0.1 then
-		return CFrame.new(at)
-	end
-	return CFrame.lookAt(at, face)
+	return BaseMapCheck.errors(problems)
 end
 
 function BaseMapService:Init()
-	if workspace:FindFirstChild("BaseMap") then
+	if workspace:FindFirstChild(BaseMarkers.Folder) then
 		Log.info("place căn cứ: đã có BaseMap, không dựng khối xám")
-		return
+	else
+		local problems = BaseLayout.check(Config)
+		if #problems > 0 then
+			-- Test Lune chặn trước khi tới đây; vẫn dựng để chơi thử được, nhưng báo đỏ.
+			Log.error(`Config/Base sai: {table.concat(problems, "; ")}`)
+		end
+		build().Parent = workspace
+		Log.info(`place căn cứ: dựng căn cứ khối xám, {#Config.zones} khu`)
 	end
-	local problems = BaseLayout.check(Config)
-	if #problems > 0 then
-		-- Test Lune chặn trước khi tới đây; vẫn dựng để chơi thử được, nhưng báo đỏ.
-		Log.error(`Config/Base sai: {table.concat(problems, "; ")}`)
+	local errors = BaseMapService.check()
+	if errors == 0 then
+		Log.info("sảnh căn cứ: đủ khối theo hợp đồng (docs/base-map.md)")
 	end
-	build().Parent = workspace
-	Log.info(`place căn cứ: dựng căn cứ khối xám, {#Config.zones} khu`)
 end
 
 return BaseMapService
