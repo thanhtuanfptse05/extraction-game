@@ -32,26 +32,20 @@ function BaseHud.create(): Hud
 	gui.Name = "BaseHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Vùng an toàn cạnh các nút của Roblox (chạy thử 22/12: chip bị nút menu che, cộng GuiInset vẫn không đủ).
+	-- Đặt sau IgnoreGuiInset vì IgnoreGuiInset đổi luôn ScreenInsets.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
 	local uiScale = Scale.attach(gui)
 
 	local body = Instance.new("Frame")
 	body.Name = "Zone"
-	-- Màn bỏ qua thanh trên (IgnoreGuiInset) nên chừa chỗ cho các nút của Roblox ở đó (chạy thử 22/12: chip bị che).
-	-- Khoảng thanh trên tính bằng điểm ảnh thật, đổi sang điểm ảnh trước UIScale.
-	local function top(): number
-		return TOP + GuiService:GetGuiInset().Y / math.max(uiScale.Scale, 0.01)
-	end
-	local function place()
-		body.Position = UDim2.fromOffset(LEFT, top())
-	end
+	body.Position = UDim2.fromOffset(LEFT, TOP)
 	body.Size = UDim2.fromOffset(0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.XY
 	Panel.decorate(body, size.panelCorner)
 	body.Parent = gui
-	place()
-	uiScale:GetPropertyChangedSignal("Scale"):Connect(place)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, size.stroke + 8)
 	padding.PaddingBottom = UDim.new(0, size.stroke + 8)
@@ -112,11 +106,15 @@ function BaseHud.create(): Hud
 			body.Visible = visible
 		end,
 		bottom = function(): number
+			-- Đáy nhãn theo toạ độ của màn bỏ qua thanh trên (Toast): AbsolutePosition tính từ dưới thanh trên nên
+			-- cộng lại khoảng thanh trên, rồi đổi sang điểm ảnh trước UIScale.
 			local scale = math.max(uiScale.Scale, 0.01)
-			return top() + body.AbsoluteSize.Y / scale
+			local y = body.AbsolutePosition.Y + body.AbsoluteSize.Y + GuiService:GetGuiInset().Y
+			return y / scale
 		end,
 		onResized = function(callback: () -> ())
 			body:GetPropertyChangedSignal("AbsoluteSize"):Connect(callback)
+			body:GetPropertyChangedSignal("AbsolutePosition"):Connect(callback)
 			uiScale:GetPropertyChangedSignal("Scale"):Connect(callback)
 		end,
 	}
