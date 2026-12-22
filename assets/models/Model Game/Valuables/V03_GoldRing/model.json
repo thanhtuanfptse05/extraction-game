@@ -1,0 +1,16 @@
+{
+  "id": "V03_GoldRing",
+  "style": "symbols",
+  "meshes": 1,
+  "triangles": 1056,
+  "studs": [
+    0.15,
+    0.03369,
+    0.15
+  ],
+  "camera": [
+    -41,
+    30
+  ],
+  "blender": "5.3.1"
+}

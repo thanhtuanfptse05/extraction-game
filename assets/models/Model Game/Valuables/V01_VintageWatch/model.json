@@ -1,0 +1,16 @@
+{
+  "id": "V01_VintageWatch",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 5024,
+  "studs": [
+    0.23134,
+    0.37682,
+    0.38
+  ],
+  "camera": [
+    29,
+    26
+  ],
+  "blender": "5.3.1"
+}

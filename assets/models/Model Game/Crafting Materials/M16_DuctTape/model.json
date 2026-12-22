@@ -1,0 +1,16 @@
+{
+  "id": "M16_DuctTape",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 3824,
+  "studs": [
+    0.37151,
+    0.46,
+    0.11649
+  ],
+  "camera": [
+    30,
+    35
+  ],
+  "blender": "5.3.1"
+}

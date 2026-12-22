@@ -1,0 +1,16 @@
+{
+  "id": "M05_ElectricalWireCoil",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 8360,
+  "studs": [
+    0.86563,
+    0.91,
+    0.25257
+  ],
+  "camera": [
+    0,
+    39
+  ],
+  "blender": "5.3.1"
+}

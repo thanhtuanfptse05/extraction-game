@@ -1,6 +1,49 @@
-# Roblox Field · Ba lô
+# Roblox Field · Trang bị C1–C7
 
-Kho này lưu [hướng dẫn chung](SKILL.md), lệnh điều phối và trọn mô-đun [ba lô](modules/backpack/GUIDE.md) của skill. Các nhóm khác trong bảng chung thuộc bản cài cục bộ và không cần cho lệnh backpack. Có thể dùng trực tiếp bản trong kho với Blender 5.3.
+[Xem bảy bộ theo màu](../../assets/models/Model%20Game/Theo-bo/README.md) · [Quy chuẩn và cách dùng](references/gear-sets.md) · [Skill](SKILL.md)
+
+Danh mục C1–C7 gồm 65 mẫu và 15 bản đeo R15. Mỗi bộ có ba mũ, một giáp thân, hai bộ sửa và balo phối màu. Màu phối balo chỉ phục vụ tra cứu. Tải tệp thật bằng Git LFS trước khi xuất. Chạy từ tools/roblox-field.
+
+~~~powershell
+python scripts/generate.py sets --list
+python scripts/generate.py sets --verify-only
+python scripts/generate.py sets --tier C2 --out ./work/set-C2
+~~~
+
+Thay C2 bằng `all` để lấy cả bảy bộ. Trang index.html cho phép chọn bộ, phóng ảnh và mở tệp. Lệnh chung lấy bản mẫu đã duyệt từ thư viện. Dùng `--legacy` khi cần dựng lại balo phiên bản cũ.
+
+## Hòm và vật chứa đồ L01–L15
+
+[Xem 15 mẫu](../../assets/models/Model%20Game/Loot%20Containers/README.md) · [Bảng nhận diện, lệnh Blender và cách kiểm FBX](modules/containers/GUIDE.md)
+
+Dùng `python -X utf8 scripts/generate.py containers --model L08 --out work/toolbox` để dựng hộp dụng cụ hoặc chọn `all` cho cả bộ. Thêm `--verify-only` để kiểm thư mục vừa dựng.
+
+## Túi ngực chiến thuật T01–T06
+
+[Cách dùng và bộ dựng](modules/chest-rig/GUIDE.md) · [Sáu model độc lập](../../assets/models/Model%20Game/chest%20rig)
+
+Lấy riêng một mẫu bằng `python scripts/generate.py chest-rig --tier 3 --out ./work/rig`. Kiểm cả sáu mẫu bằng `python scripts/generate.py chest-rig --verify-only`. Danh mục túi ngực nằm ngoài các bộ giáp C1–C7.
+
+| Cấp | Mẫu | Tam giác | Tệp |
+| --- | --- | --- | --- |
+| T01 | <img src="../../assets/models/Model%20Game/chest%20rig/T01_Lightweight_Basic/preview.png" width="150" alt="Lightweight Basic"><br>Lightweight Basic | 3522 | [FBX](../../assets/models/Model%20Game/chest%20rig/T01_Lightweight_Basic/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T01_Lightweight_Basic/chest_rig.blend) |
+| T02 | <img src="../../assets/models/Model%20Game/chest%20rig/T02_Reconnaissance/preview.png" width="150" alt="Reconnaissance"><br>Reconnaissance | 4336 | [FBX](../../assets/models/Model%20Game/chest%20rig/T02_Reconnaissance/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T02_Reconnaissance/chest_rig.blend) |
+| T03 | <img src="../../assets/models/Model%20Game/chest%20rig/T03_Standard_Combat/preview.png" width="150" alt="Standard Combat"><br>Standard Combat | 5064 | [FBX](../../assets/models/Model%20Game/chest%20rig/T03_Standard_Combat/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T03_Standard_Combat/chest_rig.blend) |
+| T04 | <img src="../../assets/models/Model%20Game/chest%20rig/T04_Field_Operator/preview.png" width="150" alt="Field Operator"><br>Field Operator | 6248 | [FBX](../../assets/models/Model%20Game/chest%20rig/T04_Field_Operator/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T04_Field_Operator/chest_rig.blend) |
+| T05 | <img src="../../assets/models/Model%20Game/chest%20rig/T05_Vanguard_Assault/preview.png" width="150" alt="Vanguard Assault"><br>Vanguard Assault | 6832 | [FBX](../../assets/models/Model%20Game/chest%20rig/T05_Vanguard_Assault/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T05_Vanguard_Assault/chest_rig.blend) |
+| T06 | <img src="../../assets/models/Model%20Game/chest%20rig/T06_Elite_Heavy_Strike/preview.png" width="150" alt="Elite Heavy Strike"><br>Elite Heavy Strike | 7640 | [FBX](../../assets/models/Model%20Game/chest%20rig/T06_Elite_Heavy_Strike/chest_rig.fbx) · [BLEND](../../assets/models/Model%20Game/chest%20rig/T06_Elite_Heavy_Strike/chest_rig.blend) |
+
+## Giáp Master
+
+[Bảng mã Master, cấu tạo và cách dựng](modules/armor/MASTER.md) · [Giáp](../../assets/models/Model%20Game/armor)
+
+Bảy thư mục tên C cũ trong kho chỉ cung cấp ảnh mới theo đường dẫn mà công cụ tạo tài liệu GD1 đang dùng. Chỉ các thư mục A chứa model giáp. Dùng `python scripts/generate.py armor --tier C6 --out ./work/armor` để lấy A18 Phantom.
+
+## Đạn và súng
+
+[Tra 13 bộ đạn theo 27 tên súng](../../assets/models/Model%20Game/Ammo/README.md) · [Dựng lại và kiểm FBX](references/ammo.md)
+
+## Balo
 
 - [Vol.02](modules/backpack/VOL02.md) có bảng đo từng mẫu, cách dựng, cách kiểm và các lỗi thường gặp.
 - [Bộ mẫu](../../assets/models/Model%20Game/balo) chứa BLEND, FBX, atlas và ảnh xem trước. Tải tệp nhị phân bằng Git LFS.
@@ -16,9 +59,11 @@ $out = Join-Path $env:TEMP ('balo-' + [guid]::NewGuid().ToString('N'))
 & $b -b --factory-startup --python-exit-code 1 -P $g -- backpack --model vol2 --out $out --verify-only
 ~~~
 
-Đọc [hướng dẫn về độ phồng](FABRIC.md) trước khi thêm túi. Phiên bản 2 là mặc định. Chọn `--flat` để dựng và kiểm phiên bản 1. Bản ghi Studio trước đây chỉ áp dụng cho phiên bản 1.
+Đọc [hướng dẫn về độ phồng](FABRIC.md) trước khi thêm túi. Trong bộ dựng lịch sử, phiên bản 2 là mặc định. Chọn `--flat` để dựng và kiểm phiên bản 1. Bản ghi Studio trước đây chỉ áp dụng cho phiên bản 1.
 
-## Giáp, y tế và sửa chữa
+## Dữ liệu lịch sử trước bản Master
+
+Bản vá và số đo dưới đây mô tả phiên bản cũ. Không áp dụng cho giáp Master.
 
 [Bản cập nhật cho hai mô-đun cục bộ](patches/packed-gear.patch) chứa phần mã và hướng dẫn đã đổi, gồm bộ dựng túi trên giáp, 5 túi y tế và 14 túi sửa chữa. Bản này dùng với skill đầy đủ trước đợt chỉnh độ phồng. Thư mục trong repo vẫn chạy độc lập cho ba lô. Không áp dụng lại bản vá trên máy đã cập nhật.
 

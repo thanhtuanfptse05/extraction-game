@@ -1,0 +1,63 @@
+{
+  "rig": "R15",
+  "design": {
+    "kind": "helmet",
+    "version": 7,
+    "model": "H17",
+    "code": "G52",
+    "tier": 5,
+    "title": "Iron Guard",
+    "pattern": "solid-double-slash",
+    "cover": [
+      "525e6d",
+      "5d6a7a",
+      "353f4d",
+      "6f7c8d",
+      "f58b3c"
+    ],
+    "colors": {
+      "plate": "4a5665",
+      "bevel": "6a7788",
+      "trim": "293340",
+      "strap": "384150",
+      "accent": "f58b3c",
+      "cup": "3a4553",
+      "mount": "5c6979",
+      "metal": "556072",
+      "rim": "171f2b",
+      "rubber": "1a212c",
+      "black": "0e141e",
+      "iron": "444d5b",
+      "foam": "232c38",
+      "lining": "323b49",
+      "recess": "0e131b",
+      "wire": "202631",
+      "pad": "28313e",
+      "stitch": "ffd08a",
+      "hinge": "293340",
+      "clamp": "444d5b",
+      "bright": "aab9bc",
+      "felt": "232c38",
+      "core": "0e131a",
+      "patch": "323b49"
+    },
+    "seed": 2717,
+    "camera": [
+      34,
+      9,
+      2.23
+    ]
+  },
+  "triangles": {
+    "Helmet": 7794
+  },
+  "blender": "5.3.1",
+  "sha256": {
+    "front.png": "2cf92265dbc193e6c88d7cb786d995d58dbc569d30ccab31cc7fb1e9e75c6f56",
+    "helmet.blend": "bd91ed884b10644ec5bbb0df0c3c56bc2da281981461346ca555a11b7b9b7d42",
+    "helmet.fbx": "601c9ee51e89b1b68049c2cffb00bcf299117a70aaa4d699ae805311045367be",
+    "palette.png": "32ba8018c1e57f72fb1de18375aa4ea09753634b26eb86456c96754b6eefe877",
+    "preview.png": "1cc8504c278d6a4b4029b56895062964aba1a676d1514d6b570a8dabad8ab182",
+    "side.png": "8033ebd2fe6096e948bfe0eebbfd350d4203a0398ca70106852aa4734fe1781e"
+  }
+}

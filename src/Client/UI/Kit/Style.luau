@@ -172,6 +172,16 @@ function Style.buttonWidth(textWidth: number, keyChipWidth: number?, minWidth: n
 	return math.max(math.ceil(width), size.touchMin, minWidth or 0)
 end
 
+-- Màu của một bậc (1..7): một màu cho bậc 1..6; nhiều màu cho bậc 7 (dải cầu vồng, làm bằng
+-- UIGradient với các mốc cách đều). Bậc ngoài khoảng thì lỗi, để dữ liệu sai lộ ra sớm.
+function Style.tierColors(tier: number): { string }
+	assert(tier == math.floor(tier) and tier >= 1 and tier <= Tokens.tierCount, `bậc không hợp lệ: {tier}`)
+	if tier == Tokens.tierCount then
+		return table.clone(Tokens.tierRainbow)
+	end
+	return { Tokens.tier[tier] }
+end
+
 -- UIScale cho một màn hình cao viewportHeight; máy cảm ứng không thu nhỏ dưới Tokens.scale.touchMin.
 function Style.scaleFor(viewportHeight: number, touch: boolean): number
 	local scale = Tokens.scale

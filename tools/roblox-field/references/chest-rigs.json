@@ -1,0 +1,99 @@
+{
+  "style": "solid-double-slash",
+  "items": [
+    {
+      "code": "T01",
+      "name": "Lightweight Basic",
+      "folder": "chest rig/T01_Lightweight_Basic",
+      "triangles": 3522,
+      "nodes": {
+        "ChestRig": 3522
+      },
+      "files": {
+        "chest_rig.blend": "d11efc72acb4a9ac3599b08382e202fd8bb992e19168594c5fa5ffc2872e57c2",
+        "chest_rig.fbx": "0b81fd18a17ceb762c87a810730821f6bb035938334ed619aa5f186f23c369ca",
+        "palette.png": "955664731fc34039ea5e2708a0921bef71947e853045e35c4de3fa48924dca3b",
+        "preview.png": "4b17b5bb49ef17db98792304b65d5b2c10980f270512895e3e81cc5e9dc9eef0"
+      }
+    },
+    {
+      "code": "T02",
+      "name": "Reconnaissance",
+      "folder": "chest rig/T02_Reconnaissance",
+      "triangles": 4336,
+      "nodes": {
+        "ChestRig": 4336
+      },
+      "files": {
+        "chest_rig.blend": "a3decf49e7dce2c88dd33039332fbb3147e2f0b7095111eafa4c2bf6a7b29eeb",
+        "chest_rig.fbx": "b53897ee1208d82c601e1f8f6f54557c0e5690f2f0e6539e6689106d3babd6ea",
+        "palette.png": "d00fcfb99d92bf7dc6b37d3e7199fa9e75ffd2fa03de204a1c69f0152368467e",
+        "preview.png": "305a8af111113633bb9628dd13e63e6dd75a0a308af1b34084c8c846cfb16bff"
+      }
+    },
+    {
+      "code": "T03",
+      "name": "Standard Combat",
+      "folder": "chest rig/T03_Standard_Combat",
+      "triangles": 5064,
+      "nodes": {
+        "ChestRig": 4550,
+        "UtilityDrop": 514
+      },
+      "files": {
+        "chest_rig.blend": "5cd490376e39b174e9a87e54475695bf4244da49629f5176f53429dea7d9a9ce",
+        "chest_rig.fbx": "6e1200036b5c97223c6a1d20ca032605fb06e4647738553aa1234650f1819e47",
+        "palette.png": "ab61c7dbb53fccf4ce901bc13cca16c3fbc40036e53d4bdd612308312fb0cf1b",
+        "preview.png": "e9034e78b900382f29f365266ea8b4ec8122027468e98cd7708e1c5d77a877f9"
+      }
+    },
+    {
+      "code": "T04",
+      "name": "Field Operator",
+      "folder": "chest rig/T04_Field_Operator",
+      "triangles": 6248,
+      "nodes": {
+        "ChestRig": 5698,
+        "UtilityDrop": 550
+      },
+      "files": {
+        "chest_rig.blend": "b8315bd41f354fdb3dd492aa923e84f0ae8c687878a93c5a89624b003d57648f",
+        "chest_rig.fbx": "8abf29639a4a05496795cc6bf1b8c070355d9578f7997b7cc7e3aee459d1a726",
+        "palette.png": "53f266f5b014ef463da9d2471917f2b2abfe1f3d1359258349407b382e446b75",
+        "preview.png": "860b5caa7e653dcfb64aeeaccd50497f1f1593bb0cdf65cf814291cc89088e38"
+      }
+    },
+    {
+      "code": "T05",
+      "name": "Vanguard Assault",
+      "folder": "chest rig/T05_Vanguard_Assault",
+      "triangles": 6832,
+      "nodes": {
+        "ChestRig": 6318,
+        "UtilityDrop": 514
+      },
+      "files": {
+        "chest_rig.blend": "bd442c3627fa12e05eea71dfe4c1ce2f6b89ee26c92b189d40c78456ef0bfb59",
+        "chest_rig.fbx": "70ba395dfbf1b6f28a027dc1db018b7c5bb7b9da1b5986ff4f8d5384f8056182",
+        "palette.png": "bf6936449fccd891359f71ebebab8fea9fa391a4390427ad62c40f70b63ff99f",
+        "preview.png": "953278711de91397e476868c4109091bef70e666f0fe432594fab0f8158524cc"
+      }
+    },
+    {
+      "code": "T06",
+      "name": "Elite Heavy Strike",
+      "folder": "chest rig/T06_Elite_Heavy_Strike",
+      "triangles": 7640,
+      "nodes": {
+        "ChestRig": 7094,
+        "UtilityDrop": 546
+      },
+      "files": {
+        "chest_rig.blend": "92f826a561e389f38a979535def1ce662bae2837830108dd433afa8f5c25408a",
+        "chest_rig.fbx": "49bdcca01f2539d2df7d6fbe98dd37d895d21b9008223c67404c5eac22781a53",
+        "palette.png": "0f60ae075456271247dba2cfc1fe0e13b59137383909e01579e4741ef268b07e",
+        "preview.png": "6fc322561960e08923b12f7d53b9bd0920444660f899909d7448ad9bfa488725"
+      }
+    }
+  ]
+}
