@@ -6,9 +6,10 @@
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Button = require(script.Parent.Kit.Button)
+local KeyLabel = require(script.Parent.KeyLabel)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -85,7 +86,7 @@ function RaidPanel.create(): RaidPanel
 		name = "Enter",
 		variant = "primary",
 		key = "base.enter_raid",
-		keyHint = UserInputService:GetStringForKeyCode(Enum.KeyCode.F),
+		keyHint = KeyLabel(Enum.KeyCode.F),
 		layoutOrder = 1,
 	})
 	enter.instance.Parent = actions
@@ -93,7 +94,7 @@ function RaidPanel.create(): RaidPanel
 		name = "Cancel",
 		variant = "neutral",
 		key = "base.raid_panel.cancel",
-		keyHint = UserInputService:GetStringForKeyCode(Enum.KeyCode.Escape),
+		keyHint = KeyLabel(Enum.KeyCode.Escape),
 		layoutOrder = 2,
 	})
 	cancel.instance.Parent = actions
@@ -124,6 +125,8 @@ function RaidPanel.create(): RaidPanel
 
 	cancel.activated:Connect(close)
 	enter.activated:Connect(accept)
+	-- Roblox giữ phím Esc để mở menu, game không nhận được phím đó: menu mở thì bảng đóng như bấm Hủy.
+	GuiService.MenuOpened:Connect(close)
 
 	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 
