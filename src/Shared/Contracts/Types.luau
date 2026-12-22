@@ -265,6 +265,34 @@ export type Kit = {
 	items: { { item: string, count: number } },
 }
 
+-- Máu, đói, khát mang theo người giữa căn cứ và trận (hợp đồng GĐ2.0, D-011, D-037). Hồ sơ không có
+-- nghĩa là đầy cả ba.
+export type Vitals = {
+	health: number,
+	hunger: number,
+	thirst: number,
+}
+
+-- Đồ đặt trên lưới phòng riêng (D-018, hợp đồng GĐ2.0). Dữ liệu ở Data/RoomObjects.
+export type RoomObjectKind = "chest" | "bench" | "bed" | "rack"
+
+export type RoomObjectDef = {
+	id: string,
+	kind: RoomObjectKind,
+	nameKey: string,
+	size: { x: number, y: number }, -- số ô chiếm trên lưới phòng khi chưa xoay
+	cells: number?, -- chỉ rương kho: số ô chứa đồ (D-012)
+}
+
+-- Một dòng trong bảng thang máy (D-013, D-089): phòng mà người chơi được vào.
+-- "own": phòng của mình. "friend": bạn bè Roblox đang ở cùng căn cứ, vào chỉ để nhìn. "invited": được chủ mời.
+export type RoomAccess = "own" | "friend" | "invited"
+export type RoomEntry = {
+	owner: number, -- userId của chủ phòng
+	name: string, -- tên hiển thị của chủ phòng (tên người chơi, không dịch)
+	access: RoomAccess,
+}
+
 -- Vùng trúng (D-019): giáp đầu che đầu, giáp thân che mọi phần còn lại.
 export type HitZone = "head" | "body"
 

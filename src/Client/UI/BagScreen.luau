@@ -53,6 +53,12 @@ export type ContainerView = {
 	items: { Types.Stack },
 	target: Instance?,
 	opening: boolean?, -- đang chờ mở (đổi sang vật chứa chưa lục)
+	-- Hợp đồng GĐ2.0, vật chứa của nguồn bên ngoài (rương kho, hòm nhận đồ). Màn hiện tại vẫn vẽ `items`
+	-- dồn liền; lưới ô đúng vị trí và cách vẽ riêng theo `kind` dựng sau khi bản vẽ GĐ2.6 được duyệt.
+	kind: string?,
+	cells: number?, -- lưới ô cố định: số ô
+	slots: { number }?, -- số ô của từng món trong `items`, cùng thứ tự
+	takeOnly: boolean?, -- chỉ lấy ra
 }
 
 -- Một thứ lục được ở gần (hàng thẻ trên cột 3, bản vẽ 2a chú thích 1).

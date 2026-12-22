@@ -77,14 +77,21 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Báo ngắn từ server (GĐ1.2 đồ sửa giáp; mọi luồng dùng chung): client hiện bằng UI/Toast góc trên trái.
 	-- `key` là khóa chuỗi (hud.notice.*); `args` là tham số có tên của chuỗi, số được định dạng ở client.
 	Notice = { direction = "toClient", args = { "notice: { key: string, args: { [string]: number | string }? }" } },
+	-- GĐ2.0 (không tăng version, chỉ thêm trường tùy chọn): vật chứa của nguồn bên ngoài
+	-- (ContainerService.registerSource) gửi thêm `kind` ("chest", "mailbox"...), `takeOnly` (chỉ lấy ra),
+	-- và với lưới ô cố định (rương kho): `cells` (số ô) cùng `slots` (số ô của từng món trong `items`,
+	-- cùng thứ tự; Remote không giữ được bảng thưa nên không gửi thẳng lưới).
 	ContainerView = {
 		direction = "toClient",
-		args = { "view: { titleKey, items: { Stack }, target: Instance }?" },
+		args = {
+			"view: { titleKey, items: { Stack }, target: Instance, kind: string?, cells: number?, slots: { number }?, takeOnly: boolean? }?",
+		},
 	},
 
 	-- Túi đồ đầy đủ (GĐ1.1, D-026): kéo thả giữa các chỗ, tách chồng, chuyển nhanh.
 	-- Chỗ: "cell" ô balo (key số), "equip" ô trang bị (key EquipSlot), "safe" ô an toàn (key số),
-	-- "quick" ngăn dùng nhanh (key số, hợp đồng v5), "container" vật đang mở (key số, theo thứ tự trong ContainerView).
+	-- "quick" ngăn dùng nhanh (key số, hợp đồng v5), "container" vật đang mở (key số, theo thứ tự trong ContainerView;
+	-- vật có `cells` thì key là số ô 1..cells, và TakeItem cũng nhận số ô).
 	MoveItem = {
 		direction = "toServer",
 		args = {
@@ -137,6 +144,42 @@ local Remotes: { [string]: RemoteSpec } = {
 	ExtractState = { direction = "toClient", args = { "endsAt: number?", "duration: number" } },
 	RaidEnded = { direction = "toClient", args = { "summary: RaidSummary" } },
 	RaidStarted = { direction = "toClient", args = {} },
+
+	-- Căn cứ và phòng riêng (hợp đồng GĐ2.0). Mọi Remote dưới đây chỉ có Service nhận ở place căn cứ.
+	-- Thùng rác (D-089): món bỏ vào bị xóa hẳn trong một giao dịch. Nhận: luồng căn cứ và vòng trận.
+	TrashItem = {
+		direction = "toServer",
+		args = { 'from: "cell" | "equip" | "safe" | "quick"', "key: number | string" },
+		rate = 10,
+	},
+	-- Thang máy (D-013, D-089). Nhận: RoomService (luồng phòng riêng và rương kho).
+	-- ElevatorOpen: xin danh sách phòng vào được (server kiểm đang đứng gần thang máy hoặc cửa phòng).
+	ElevatorOpen = { direction = "toServer", args = {}, rate = 2 },
+	ElevatorList = { direction = "toClient", args = { "rooms: { RoomEntry }? (nil = đóng bảng)" } },
+	-- owner: userId của chủ phòng muốn vào; nil = ra sảnh thang máy.
+	ElevatorGo = { direction = "toServer", args = { "owner: number?" }, rate = 2 },
+	-- Chủ phòng mời hoặc thôi mời một người đang ở cùng căn cứ (người lạ phải được mời mới vào được).
+	RoomInvite = { direction = "toServer", args = { "target: number (userId)" }, rate = 2 },
+	RoomUninvite = { direction = "toServer", args = { "target: number (userId)" }, rate = 2 },
+	-- Phòng người chơi đang đứng trong: bậc phòng, cỡ lưới và đồ đặt trên lưới; nil = đã ra khỏi phòng.
+	RoomState = {
+		direction = "toClient",
+		args = {
+			"state: { owner: number, access: RoomAccess, level: number, width: number, depth: number, objects: { RoomObject } }?",
+		},
+	},
+	-- Chủ phòng dời hoặc xoay một món trên lưới phòng (D-018). turn: số lần xoay 90 độ.
+	RoomMoveObject = {
+		direction = "toServer",
+		args = { "uid: string", "x: number", "y: number", "turn: number (0..3)" },
+		rate = 10,
+	},
+	-- Nằm giường hồi máu (D-018): on = true nằm xuống (server kiểm đang đứng gần giường trong phòng mình), false dậy.
+	BedRest = { direction = "toServer", args = { "on: boolean" }, rate = 2 },
+	-- Giá treo bộ đồ (D-089): đổi bộ đang mặc với bộ trên giá `uid`.
+	RackWear = { direction = "toServer", args = { "uid: string" }, rate = 2 },
+	-- Nhận gói khởi đầu ở NPC khởi đầu (D-012, D-066): server kiểm đang đứng gần NPC và quyền nhận đang bật.
+	StarterClaim = { direction = "toServer", args = {}, rate = 1 },
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

@@ -255,6 +255,39 @@ function DataService.setStatuses(player: Player, list: { Types.StatusEntry }): b
 	return true
 end
 
+-- Máu, đói, khát mang theo người giữa căn cứ và trận (hợp đồng GĐ2.0). Trả về bản sao; nil nếu chưa
+-- lưu (coi như đầy) hoặc hồ sơ không mở.
+function DataService.getVitals(player: Player): Types.Vitals?
+	local data = DataService.get(player)
+	return if data then Profile.getVitals(data) else nil
+end
+
+-- Ghi máu, đói, khát (nil là xóa). Trả về false nếu hồ sơ không mở.
+function DataService.setVitals(player: Player, vitals: Types.Vitals?): boolean
+	local data = DataService.get(player)
+	if data == nil then
+		return false
+	end
+	Profile.setVitals(data, vitals)
+	return true
+end
+
+-- Đặt chỗ hiện ra ở căn cứ cho lần tới ("carpark": bãi xe; nil: xóa). Place trận gọi lúc bắt đầu trận.
+function DataService.setArrival(player: Player, arrival: string?): boolean
+	local data = DataService.get(player)
+	if data == nil then
+		return false
+	end
+	data.arrival = arrival
+	return true
+end
+
+-- Chỗ nhân vật hiện ra ở căn cứ lần này (D-089), đọc rồi xóa dấu. nil nếu hồ sơ không mở.
+function DataService.takeSpawnPoint(player: Player): Profile.SpawnPoint?
+	local data = DataService.get(player)
+	return if data then Profile.takeSpawnPoint(data) else nil
+end
+
 -- Dùng quyền nhận gói khởi đầu (D-012): true nếu đang bật, và tắt nó.
 function DataService.takeStarterClaim(player: Player): boolean
 	local data = DataService.get(player)

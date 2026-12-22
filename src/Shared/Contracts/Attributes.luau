@@ -28,6 +28,16 @@ local Attributes = {
 
 	-- Đèn đang bật (D-014: bật đèn thì phát sáng và lộ vị trí). Đặt: LightService. Đọc: EnemyService.
 	LightOn = "LightOn",
+
+	-- Căn cứ (hợp đồng GĐ2.0, D-089).
+	-- true: nhân vật đang đứng trong khu tập bắn, rút súng và bắn bia được, không tốn đạn. Thiếu là ngoài khu.
+	-- Đặt: Service khu tập bắn (luồng căn cứ và vòng trận, GĐ2.7). Đọc: WeaponService, máy người chơi.
+	InShootingRange = "InShootingRange",
+	-- userId của chủ phòng riêng mà nhân vật đang đứng trong; 0 hoặc thiếu là ngoài phòng.
+	-- Đặt: RoomService (luồng phòng riêng và rương kho). Đọc: mọi Service ở căn cứ, máy người chơi.
+	RoomOwner = "RoomOwner",
+	-- true: đang nằm giường hồi máu (D-018). Đặt: RoomService. Đọc: MovementController, máy người chơi.
+	Resting = "Resting",
 }
 
 return table.freeze(Attributes)

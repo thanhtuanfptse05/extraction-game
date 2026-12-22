@@ -7,6 +7,7 @@ local Weapons = require("../src/Shared/Data/Weapons")
 local Enemies = require("../src/Shared/Data/Enemies")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Kit = require("../src/Shared/Data/Kit")
+local RoomObjects = require("../src/Shared/Data/RoomObjects")
 local Inventory = require("../src/Shared/Util/Inventory")
 local Remotes = require("../src/Shared/Contracts/Remotes")
 local Types = require("../src/Shared/Contracts/Types")
@@ -15,6 +16,35 @@ local Attributes = require("../src/Shared/Contracts/Attributes")
 local Catalog = require("../src/Shared/Models/Catalog")
 
 return function(t)
+	t.test(
+		"đồ đặt trong phòng: có tên en/vi, cỡ trên lưới hợp lệ, chỉ rương kho có số ô",
+		function()
+			local kinds = { chest = true, bench = true, bed = true, rack = true }
+			local count = 0
+			for id, def in RoomObjects.byId do
+				count += 1
+				t.eq(def.id, id)
+				t.ok(kinds[def.kind], `{id}: loại lạ {def.kind}`)
+				t.ok(Strings[def.nameKey] ~= nil, `thiếu khóa {def.nameKey}`)
+				t.ok(def.size.x >= 1 and def.size.y >= 1 and def.size.x % 1 == 0 and def.size.y % 1 == 0, id)
+				if def.kind == "chest" then
+					t.ok(def.cells ~= nil and def.cells >= 1 and def.cells % 1 == 0, `{id}: rương phải có số ô`)
+				else
+					t.eq(def.cells, nil, `{id}: chỉ rương kho có số ô`)
+				end
+			end
+			t.eq(count, #RoomObjects.list)
+			-- Phòng mặc định (D-018) cần đủ bốn loại.
+			for kind in kinds do
+				local found = false
+				for _, def in RoomObjects.list do
+					found = found or def.kind == kind
+				end
+				t.ok(found, `thiếu loại {kind}`)
+			end
+		end
+	)
+
 	t.test("vật phẩm: id đúng quy ước, có tên en/vi, số hợp lệ", function()
 		for id, def in Items.byId do
 			t.eq(def.id, id)

@@ -7,6 +7,11 @@
 --   "cell" ô balo (key 1..số ô), "safe" ô an toàn (key 1..safeCells), "equip" ô trang bị (key EquipSlot),
 --   "quick" ngăn dùng nhanh (key 1..Inventory.quickCount, hợp đồng v5: ngăn chứa đồ thật như ô balo, D-085),
 --   "container" vật đang mở (key 1..#container, theo thứ tự trong ContainerView).
+-- Vật đang mở có hai dạng (hợp đồng GĐ2.0):
+--   * Mảng liền (vật chứa trong trận, rương đồ rơi): không có ô trống, lấy món ra thì các món sau dồn lên.
+--   * Lưới ô cố định (`containerCells`, rương kho D-012): key là số ô 1..containerCells, có ô trống, món nằm
+--     yên ở ô của nó như ô balo, đầy thì không cất thêm được.
+--   `containerTakeOnly` (hòm nhận đồ D-018): chỉ lấy ra, không cất vào, không tách chồng bên trong.
 -- Luật:
 --   * Thả lên món cùng loại xếp chồng được thì gộp tới giới hạn chồng, phần thừa ở lại chỗ cũ.
 --   * Thả lên món khác thì đổi chỗ hai món, chỉ khi cả hai món hợp chỗ mới của mình.
@@ -35,6 +40,8 @@ export type Context = {
 	baseCells: number,
 	safeCells: number,
 	container: { Stack }?, -- vật đang mở; nil nếu không mở gì
+	containerCells: number?, -- có số: vật đang mở là lưới ô cố định (rương kho), bảng thưa khóa 1..containerCells
+	containerTakeOnly: boolean?, -- true: chỉ lấy ra (hòm nhận đồ)
 }
 
 local InventoryMove = {}
@@ -92,7 +99,13 @@ local function accepts(ctx: Context, place: string, key: any, def: ItemDef): boo
 	elseif place == "equip" then
 		return type(key) == "string" and table.find(Inventory.slotsFor(def.kind), key) ~= nil
 	elseif place == "container" then
-		return ctx.container ~= nil and isIndex(key) and key <= #(ctx.container :: { Stack }) + 1
+		if ctx.container == nil or ctx.containerTakeOnly or not isIndex(key) then
+			return false
+		end
+		if ctx.containerCells then
+			return key <= ctx.containerCells
+		end
+		return key <= #(ctx.container :: { Stack }) + 1
 	end
 	return false
 end
@@ -111,8 +124,8 @@ end
 -- Vật chứa là mảng liền: bỏ các lỗ sau khi chuyển.
 local function compact(ctx: Context, length: number)
 	local list = ctx.container
-	if list == nil then
-		return
+	if list == nil or ctx.containerCells then
+		return -- lưới ô cố định: món nằm yên ở ô của nó
 	end
 	local write = 0
 	for read = 1, length do
@@ -151,6 +164,23 @@ local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemD
 		local list = ctx.container
 		if list == nil then
 			return nil
+		end
+		local cells = ctx.containerCells
+		if cells then
+			if def.stack > 1 then
+				for index = 1, cells do
+					local other = list[index]
+					if other and other ~= stack and Inventory.canMerge(other, stack) and other.count < def.stack then
+						return index
+					end
+				end
+			end
+			for index = 1, cells do
+				if list[index] == nil then
+					return index
+				end
+			end
+			return nil -- rương đầy
 		end
 		if def.stack > 1 then
 			for index, other in list do
@@ -201,7 +231,7 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	if not accepts(ctx, to, toKey, def) then
 		return false
 	end
-	local length = if ctx.container then #(ctx.container :: { Stack }) else 0
+	local length = if ctx.container and not ctx.containerCells then #(ctx.container :: { Stack }) else 0
 	local target = get(ctx, to, toKey)
 
 	-- Gộp chồng.
@@ -264,7 +294,7 @@ local function splitInto(ctx: Context, stack: Stack, count: number, to: string, 
 	part.uid = Inventory.newUid()
 	part.count = count
 	stack.count -= count
-	if to == "container" then
+	if to == "container" and not ctx.containerCells then
 		-- Vật chứa là mảng liền: ô trống chỉ có thể là ô ngay sau món cuối.
 		table.insert(ctx.container :: { Stack }, part)
 	else
@@ -291,6 +321,21 @@ function InventoryMove.split(ctx: Context, from: string, key: any, count: any, t
 	part.uid = Inventory.newUid()
 	part.count = count
 	if from == "container" then
+		if ctx.containerTakeOnly then
+			return false
+		end
+		local cells = ctx.containerCells
+		if cells then
+			local grid = ctx.container :: { Stack }
+			for index = 1, cells do
+				if grid[index] == nil then
+					stack.count -= count
+					grid[index] = part
+					return true
+				end
+			end
+			return false
+		end
 		stack.count -= count
 		table.insert(ctx.container :: { Stack }, key + 1, part)
 		return true
@@ -322,7 +367,7 @@ function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (strin
 		end
 		return "cell", nil, nil
 	end
-	if ctx.container ~= nil then
+	if ctx.container ~= nil and not ctx.containerTakeOnly then
 		return "container", nil, nil
 	end
 	if from == "cell" then
@@ -347,6 +392,68 @@ function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (strin
 	return "cell", nil, nil
 end
 
+-- Lấy món ở ô `key` của vật đang mở vào người như nhặt (gộp chồng, rồi ô trống). Trả về số đơn vị đã chuyển.
+-- Mảng liền: món sau dồn lên. Lưới ô cố định: ô đó trống đi, các món khác nằm yên.
+function InventoryMove.take(ctx: Context, key: any): number
+	local list = ctx.container
+	if list == nil or not isIndex(key) then
+		return 0
+	end
+	if not ctx.containerCells then
+		return Inventory.takeFrom(list, key, ctx.inv, ctx.defs, ctx.baseCells)
+	end
+	local stack = list[key]
+	if stack == nil then
+		return 0
+	end
+	local moved, placed = Inventory.insert(ctx.inv, ctx.defs, ctx.baseCells, stack, true)
+	if placed or stack.count <= 0 then
+		list[key] = nil :: any
+	end
+	return moved
+end
+
+-- Lấy hết những gì vừa từ vật đang mở. Trả về tổng số đơn vị đã chuyển.
+function InventoryMove.takeAll(ctx: Context): number
+	local list = ctx.container
+	if list == nil then
+		return 0
+	end
+	local cells = ctx.containerCells
+	if not cells then
+		return Inventory.takeAll(list, ctx.inv, ctx.defs, ctx.baseCells)
+	end
+	local total = 0
+	for index = 1, cells do
+		total += InventoryMove.take(ctx, index)
+	end
+	return total
+end
+
+-- Cất món ở (from, key) trên người vào vật đang mở: gộp chồng rồi ô trống đầu tiên.
+-- Lưới ô đầy hoặc vật chỉ lấy ra thì không cất, trả về false.
+function InventoryMove.put(ctx: Context, from: string, key: any): boolean
+	local list = ctx.container
+	if list == nil or ctx.containerTakeOnly or from == "container" then
+		return false
+	end
+	if not ctx.containerCells then
+		return Inventory.putInto(list, ctx.inv, ctx.defs, ctx.baseCells, from, key)
+	end
+	local moved = false
+	while true do
+		local stack = get(ctx, from, key)
+		if stack == nil or not InventoryMove.move(ctx, from, key, "container", nil) then
+			break
+		end
+		moved = true
+		if get(ctx, from, key) ~= stack then
+			break
+		end
+	end
+	return moved
+end
+
 -- Chuyển nhanh một món. Từ vật chứa vào balo thì gộp hết những chồng gộp được (như nhặt).
 -- Trả về true nếu có đồ được chuyển.
 function InventoryMove.quickMove(ctx: Context, from: string, key: any): boolean
@@ -355,8 +462,7 @@ function InventoryMove.quickMove(ctx: Context, from: string, key: any): boolean
 		return false
 	end
 	if from == "container" and to == "cell" then
-		local list = ctx.container :: { Stack }
-		return Inventory.takeFrom(list, key, ctx.inv, ctx.defs, ctx.baseCells) > 0
+		return InventoryMove.take(ctx, key) > 0
 	end
 	if to == "cell" or to == "safe" or to == "quick" then
 		-- Gộp vào mọi chồng cùng loại trước, phần còn lại vào ô trống.
