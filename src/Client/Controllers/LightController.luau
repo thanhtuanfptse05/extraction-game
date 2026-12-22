@@ -18,6 +18,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 
 local InventoryController = require(script.Parent.InventoryController)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
 local LightHud = require(script.Parent.Parent.UI.LightHud)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -36,9 +37,9 @@ function LightController.beamRange(): number?
 	return nil
 end
 
--- Chữ trên ô phím theo bàn phím của người chơi (AZERTY...). nil khi máy không có bàn phím.
+-- Chữ trên ô phím theo bàn phím của người chơi (AZERTY...). nil khi chơi bằng cảm ứng (UI/InputMode).
 local function keyName(code: Enum.KeyCode): string?
-	if not UserInputService.KeyboardEnabled then
+	if InputMode.touchOnly() then
 		return nil
 	end
 	local name = UserInputService:GetStringForKeyCode(code)

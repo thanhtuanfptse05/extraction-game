@@ -35,6 +35,7 @@ local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
 local CombatHud = require(script.Parent.Parent.UI.CombatHud)
 local Toast = require(script.Parent.Parent.UI.Toast)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
 local WeaponBar = require(script.Parent.Parent.UI.WeaponBar)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -50,9 +51,9 @@ local function tierOf(ammoId: string?): number?
 	return if def then def.rank or 1 else nil
 end
 
--- Chữ trên ô phím theo bàn phím của người chơi (AZERTY...). nil khi máy không có bàn phím.
+-- Chữ trên ô phím theo bàn phím của người chơi (AZERTY...). nil khi chơi bằng cảm ứng (UI/InputMode).
 local function keyName(code: Enum.KeyCode): string?
-	if not UserInputService.KeyboardEnabled then
+	if InputMode.touchOnly() then
 		return nil
 	end
 	local name = UserInputService:GetStringForKeyCode(code)

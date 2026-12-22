@@ -10,11 +10,11 @@
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Light)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
+local InputMode = require(script.Parent.InputMode)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Scale = require(script.Parent.Kit.Scale)
@@ -86,7 +86,7 @@ local function glyphFor(icon: Light.Icon, parent: Instance): GuiObject
 end
 
 function LightHud.create(parent: Instance): Hud
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local touch = InputMode.touchOnly()
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LightHud"

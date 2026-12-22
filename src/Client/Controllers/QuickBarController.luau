@@ -98,7 +98,7 @@ function QuickBarController:Start()
 	local function setBagKey()
 		local name = Keys.inputFor("bag")
 		bagCell.setCornerValue(
-			if name and UserInputService.KeyboardEnabled then KeyLabel((Enum.KeyCode :: any)[name]) else nil
+			if name and not InputMode.touchOnly() then KeyLabel((Enum.KeyCode :: any)[name]) else nil
 		)
 	end
 	setBagKey()
@@ -132,7 +132,7 @@ function QuickBarController:Start()
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = face
 
-	local touch = UserInputService.TouchEnabled
+	local touch = InputMode.touchOnly()
 	local cells: { Cell.Cell } = {}
 	for slot = 1, Config.quickMax do
 		local cell = Cell.create({
