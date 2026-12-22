@@ -20,6 +20,7 @@ local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
@@ -56,7 +57,12 @@ local function keyName(code: Enum.KeyCode): string?
 	return if name ~= "" then string.upper(name) else code.Name
 end
 
-local SLOT_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three }
+-- Phím của một hành động theo Config/Keys (GĐ2.8).
+local function keyOf(action: string, arg: any?): Enum.KeyCode
+	return (Enum.KeyCode :: any)[Keys.inputFor(action, arg) or "Unknown"]
+end
+
+local SLOT_KEYS = { keyOf("weapon", "gun1"), keyOf("weapon", "gun2"), keyOf("weapon", "melee") }
 
 local function iconOf(id: string?): string?
 	local def = if id then Items.byId[id] else nil
@@ -135,7 +141,7 @@ function CombatHudController:Start()
 		end
 		hud.setAmmoPanel({
 			titleKey = `hud.ammo_type.{gun.ammoType}`,
-			key = keyName(Enum.KeyCode.T),
+			key = keyName(keyOf("ammo_tier")),
 			rows = rows,
 		}, function(tier: number)
 			panelUntil = os.clock() + Hud.ammoPanel.hideAfter
@@ -181,10 +187,10 @@ function CombatHudController:Start()
 			reloadTotal = if gun then gun.reloadTime else nil,
 			drawEnds = state.drawEnds,
 			drawTotal = if gun then gun.drawTime else nil,
-			modeKey = keyName(Enum.KeyCode.B),
-			tierKey = keyName(Enum.KeyCode.T),
+			modeKey = keyName(keyOf("fire_mode")),
+			tierKey = keyName(keyOf("ammo_tier")),
 			lightGlyph = if heldDef and heldDef.kind == "light" then LightConfig.icons.hand.glyph else nil,
-			gunKey = keyName(Enum.KeyCode.One),
+			gunKey = keyName(SLOT_KEYS[1]),
 			magazine = if gun then gun.magazine else nil,
 			slots = slotViews(state),
 		})

@@ -9,7 +9,6 @@
 --     không có viền, không có gợi ý. Server vẫn tự từ chối mở.
 
 local CollectionService = game:GetService("CollectionService")
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,6 +17,8 @@ local UserInputService = game:GetService("UserInputService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local LootPick = require(ReplicatedStorage.Shared.Util.LootPick)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
@@ -29,7 +30,7 @@ local Theme = require(script.Parent.Parent.UI.Theme)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local CONTAINER_TAG = "Container"
-local INTERACT_KEY = Enum.KeyCode.F
+local INTERACT_KEY = (Enum.KeyCode :: any)[Keys.inputFor("interact") or "F"] :: Enum.KeyCode -- chữ phím trong nhắc (Config/Keys)
 local FACING_COS = math.cos(math.rad(60)) -- phải quay về phía vật trong khoảng này
 local HIGHLIGHT_RANGE = 70
 
@@ -240,22 +241,19 @@ function InteractController:Start()
 		})
 	end)
 
-	ContextActionService:BindAction(
-		"GameInteract",
-		function(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
-			if inputState ~= Enum.UserInputState.Begin or UIState.anyOpen() then
-				return Enum.ContextActionResult.Pass
-			end
-			local target = focused
-			if target then
-				Net.event("Interact"):FireServer(target)
-				return Enum.ContextActionResult.Sink
-			end
-			return Enum.ContextActionResult.Pass
-		end,
-		false,
-		INTERACT_KEY
-	)
+	-- Hành động interact (GĐ2.8): F trên PC, nút tương tác trên điện thoại. Chỉ dùng được khi đang nhắm một vật và
+	-- không mở màn nào (ProximityPrompt của xe, NPC, thang máy không đi qua đây).
+	InputActions.bind("interact", function()
+		local target = focused
+		if target and not UIState.anyOpen() then
+			Net.event("Interact"):FireServer(target)
+		end
+	end)
+	local function refreshAvailable()
+		InputActions.setAvailable("interact", focused ~= nil and not UIState.anyOpen())
+	end
+	UIState.onChanged(refreshAvailable)
+	refreshAvailable()
 
 	local elapsed = 0
 	local lastSignature = ""
@@ -267,6 +265,7 @@ function InteractController:Start()
 		if elapsed >= 0.1 then
 			elapsed = 0
 			update()
+			refreshAvailable()
 		end
 		local showList = pickerShown()
 		local textKey, args = promptFor(if UIState.anyOpen() or showList then nil else focused)

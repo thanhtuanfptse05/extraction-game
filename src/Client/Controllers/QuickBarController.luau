@@ -6,14 +6,15 @@
 -- ngăn vào bên phải cùng thanh (tối đa 7, phím tới 0). Ô đang dùng có viền màu nhấn. Ẩn khi đang mở một màn
 -- (balo, lục đồ...). Trên máy cảm ứng chạm vào ô là dùng; trên PC ô không nhận chuột để khỏi chặn nút bắn.
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
@@ -25,16 +26,12 @@ local Scale = require(script.Parent.Parent.UI.Kit.Scale)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
--- Phím của ngăn 1..Config.quickMax (BagView.quickKey cho số hiện trên ô).
-local KEYS = {
-	Enum.KeyCode.Four,
-	Enum.KeyCode.Five,
-	Enum.KeyCode.Six,
-	Enum.KeyCode.Seven,
-	Enum.KeyCode.Eight,
-	Enum.KeyCode.Nine,
-	Enum.KeyCode.Zero,
-}
+-- Phím của ngăn 1..Config.quickMax: phím của hành động quick_use có arg là số trên ô (BagView.quickKey; Config/Keys).
+local KEYS: { Enum.KeyCode } = {}
+for slot = 1, Config.quickMax do
+	local name = Keys.inputFor("quick_use", BagView.quickKey(slot))
+	KEYS[slot] = if name then (Enum.KeyCode :: any)[name] else nil
+end
 local BOTTOM = 16 -- cách cạnh dưới (bản vẽ 3a)
 local BAR_CORNER = 16
 local BAR_PADDING = 6
@@ -141,21 +138,19 @@ function QuickBarController:Start()
 		render()
 	end)
 
-	ContextActionService:BindAction(
-		"GameQuickUse",
-		function(_: string, inputState: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
-			if inputState ~= Enum.UserInputState.Begin or UIState.anyOpen() then
-				return Enum.ContextActionResult.Pass
-			end
-			local slot = table.find(KEYS, input.KeyCode)
-			if slot then
+	-- Hành động quick_use (GĐ2.8): arg là số trên ô (4..9, 0); nil thì bỏ qua (nút dùng nhanh trên điện thoại tự
+	-- chọn món rồi gửi số ngăn).
+	InputActions.bind("quick_use", function(_: InputActions.State, key: any?)
+		if UIState.anyOpen() or type(key) ~= "number" then
+			return
+		end
+		for slot = 1, Config.quickMax do
+			if BagView.quickKey(slot) == key then
 				Net.event("UseQuick"):FireServer(slot)
+				return
 			end
-			return Enum.ContextActionResult.Pass
-		end,
-		false,
-		table.unpack(KEYS)
-	)
+		end
+	end)
 	render()
 end
 
