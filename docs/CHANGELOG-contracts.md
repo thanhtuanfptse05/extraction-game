@@ -87,6 +87,7 @@ Chỉ thêm, không tăng version. Theo D-097 (cảm ứng đầy đủ ngay ở
 
 - `Contracts/UIActions`: danh sách hành động của người chơi (`sprint`, `roll`, `fire`, `aim`, `reload`, `fire_mode`, `ammo_tier`, `weapon`, `interact`, `bag`, `quick_use`, `light`), mỗi hành động kiểu `press` hoặc `hold`, có tham số nếu cần (`reload` cấp đạn, `weapon` ô, `quick_use` số ngăn hoặc nil = món đang cần nhất).
 - `Util/InputActions`: controller làm hành động gọi `bind(name, handler)` (mỗi tên một bên làm); phím, chuột, nút cảm ứng chỉ gọi `trigger(name, state, arg)`; `setAvailable` và `onAvailableChanged` để màn cảm ứng ẩn hay hiện nút (ví dụ không có `fire` ở căn cứ ngoài khu tập bắn). Hành động `hold` bị tắt khi đang giữ thì nhận `"end"` ngay.
+
 ## v5, bổ sung - 2026-12-22 (sảnh căn cứ thay được từng phần)
 
 - `Contracts/BaseMarkers.luau` mới: tên folder `BaseMap`, tag (`BaseSpawn`, `BaseZone`, `BaseLabel`, `RaidGate`, `BaseElevator`, `BaseLobbyExit`, `BaseRoomRow`, `StarterNpc`, `ShootingRange`, `RangeTarget`), thuộc tính (`SpawnKind`, `ZoneId`, `NameKey`, `LabelKind`), các giá trị `SpawnKinds` (`carpark`, `starter`) và `LabelKinds` (`zone`, `npc`). Tag cũ giữ nguyên tên; `BaseSpawn`, `BaseZone`, `BaseLobbyExit`, `BaseRoomRow` là mới. Hợp đồng khối của sảnh: `docs/base-map.md`.

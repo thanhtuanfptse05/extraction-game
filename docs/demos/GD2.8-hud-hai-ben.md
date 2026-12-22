@@ -48,6 +48,9 @@ Phím, chuột và nút cảm ứng cùng đi qua một bảng hành động. HU
   - Không có hàng ngăn dùng nhanh và không có cụm trạng thái góc trên trái: nút dùng nhanh, balo và đèn là việc của GĐ2.9.
   - Đói, khát chỉ hiện ô nhỏ cạnh nút balo khi thấp; phần này làm chung với GĐ2.9.
 - **Căn cứ (9d):** ẩn thanh vũ khí, chỉ báo đèn và thanh thể lực; trong khu tập bắn thì thanh vũ khí hiện lại, số mang theo ghi ∞.
+- **Bản đồ nhỏ (9a, 9b, 9d):** khung tròn nền xanh nhạt, người chơi luôn ở giữa, bắc ở trên; khung thấy `Config/Hud.minimap.viewStuds` 160 stud (TẠM). Có ở cả căn cứ: hình là các khối khu (tag `BaseZone`), nên sảnh dựng lại tự đổi theo. Hình do place cấp qua `Util/MinimapShapes`.
+- **Chữ phím chỉ khi chơi bằng bàn phím:** mọi chỗ (thanh vũ khí, đèn, dùng nhanh, nút của bộ khung UI, LootPicker, dòng phím của túi đồ) xét `UI/InputMode.touchOnly()` (theo `PreferredInput`), không xét `KeyboardEnabled`.
+- **Túi đồ trên màn hẹp:** hàng bảng thu nhỏ vừa màn khi hẹp hơn hai bảng (điện thoại 749 × 388 tràn 5 px mỗi bên lúc chạy thử 22/12).
 - **Chỗ bản vẽ không nói, luồng dựng chọn (Tuán xem lại khi chơi thử):**
   - Nhãn khu ở căn cứ dời từ góc trên trái ra giữa mép trên, vì góc trên trái giờ là cụm trạng thái; báo ngắn nằm ngay dưới nhãn.
   - Báo trạng thái mới (chảy máu...) đi chung báo ngắn giữa mép trên, như bản 9a ô 2.
