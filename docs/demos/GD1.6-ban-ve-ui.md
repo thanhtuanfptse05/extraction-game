@@ -136,3 +136,23 @@ Bản 9 thay bố cục HUD của bản 3a, 3b, 3c và vị trí các cụm củ
 - **Khác nhau giữa hai máy** (Tuán chấp nhận khi duyệt): PC có đủ hàng ngăn dùng nhanh, điện thoại chỉ có một nút; máu và giáp trên PC ở góc trên trái, trên điện thoại ở giữa đáy.
 - **Chưa có luật, luồng dựng đặt thông số tạm trong Config:** cách chọn "món đang cần nhất" cho nút dùng nhanh, và mức hỗ trợ ngắm.
 - Chữ trên nút (`Cầm máu`, `Mở thùng`, `Mở rương`, câu nhắc kéo thả) đều qua khóa chuỗi; tên khóa do luồng dựng chốt.
+
+## Bổ sung 22/12: nút hủy khi đang dùng đồ và bản đồ toàn màn (Đã duyệt 22/12)
+
+Tuán yêu cầu ngày 22/12: đang dùng đồ phải hủy được trên cả điện thoại lẫn PC; bản đồ nhỏ là hình tròn chỉ thấy một vùng quanh nhân vật, bấm vào thì hiện cả bản đồ. Bản vẽ: `docs/design/GD1/GD1.6-9e-nut-huy.png`, `GD1.6-9f-ban-do-pc.png`, `GD1.6-9g-ban-do-dien-thoai.png`. Nguồn số đo: `nguon/ban-9-hud-hai-ben.html` (`useBar`, `mapPanel`, `raidMap`, `baseMap`).
+
+- **Nút hủy (9e):**
+  - Nút tròn đỏ 44, dấu ✕, gắn ở đầu phải bảng tiến độ dưới tâm ngắm (`UI/ProgressHud`); bảng hiện lúc nào thì nút hiện lúc đó. Dùng chung cho mọi việc có thanh tiến độ: dùng đồ, thay đạn, lục đồ.
+  - Bấm bằng chuột hoặc chạm. PC thêm phím X (hành động `cancel`), chữ phím hiện ở góc nút. Không dùng Esc, không dùng chuột phải.
+  - Điện thoại: bảng tiến độ rộng 216 tại (300, 214) trên màn 844 × 390, nút hủy ngay bên phải; trong lúc đó chữ gợi ý cạnh nút dùng nhanh ẩn đi.
+  - Hủy xong: bảng tắt ngay, món không bị trừ, hiện báo ngắn "Đã hủy" ở giữa mép trên (khóa chuỗi mới, luồng dựng chốt tên).
+  - Bản vẽ chỉ thêm cách hủy bằng nút và phím; các luật đang có về việc gì làm đứt việc đang làm thì giữ nguyên.
+- **Bản đồ toàn màn (9f PC, 9g điện thoại):**
+  - Mở: bấm hoặc chạm vào bản đồ nhỏ; PC thêm phím M (hành động `map`), chữ phím hiện dưới bản đồ nhỏ.
+  - Bảng khung kem ở giữa màn, nền phía sau tối đi, game không dừng. Bản đồ vuông thấy cả map, hướng bắc ở trên, không xoay: PC cạnh 640, điện thoại cạnh 276. Bên phải là tiêu đề, tên place, nút đóng và chú thích; chú thích chỉ liệt kê thứ có trên bản đồ của place đó.
+  - Đóng: nút ✕ (PC 40, điện thoại 44), phím M lần nữa, hoặc bấm ra ngoài bảng. Mở túi đồ hay bị trúng đạn thì bảng tự đóng.
+  - Trên bản đồ: mũi tên trắng là mình và hướng đang nhìn; vòng nét đứt là vùng bản đồ nhỏ đang thấy. Trong trận có điểm rút (tròn xanh lá, kèm tên), khu nhiệm vụ, khung trại lớn, vật cản. Căn cứ có các khu của sảnh kèm tên khu. Không hiện địch, rương hay người chơi khác.
+  - Điện thoại: tên trên bản đồ trong trận ẩn bớt, chạm một điểm rút thì hiện tên điểm đó; cần di chuyển vẫn dùng được, các nút bên phải và dải giữa đáy bị che.
+  - Đang mở bản đồ vẫn đi lại được, không bắn và không dùng đồ.
+  - Trong phòng riêng không có bản đồ (HUD căn cứ đang ẩn ở đó).
+  - Chưa có phóng to, kéo bản đồ, đánh dấu điểm; map thật lớn hơn thì vẽ thêm sau.
