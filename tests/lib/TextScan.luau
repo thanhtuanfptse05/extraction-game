@@ -61,6 +61,20 @@ function TextScan.usedKeys(source: string): { string }
 	return keys
 end
 
+-- Mọi chuỗi trong code trông như khóa chuỗi (`khu_vực.tên`) mà khu vực có trong
+-- bảng chuỗi, kể cả khóa không đi thẳng qua Text.get (ví dụ `{ key = "..." }`,
+-- `titleKey = "..."`, khóa truyền làm tham số).
+function TextScan.keyLiterals(source: string, areas: { [string]: boolean }): { string }
+	local keys: { string } = {}
+	for literal in string.gmatch(source, "[\"']([a-z][a-z0-9_]*%.[a-z0-9_.]+)[\"']") do
+		local area = string.match(literal, "^([^.]+)")
+		if area and areas[area] then
+			table.insert(keys, literal)
+		end
+	end
+	return keys
+end
+
 -- Mọi file .luau dưới thư mục root (đệ quy), đã sắp xếp.
 function TextScan.luauFiles(fs: any, root: string): { string }
 	local files: { string } = {}
