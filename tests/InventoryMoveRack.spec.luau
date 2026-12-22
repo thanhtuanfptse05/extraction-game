@@ -105,7 +105,11 @@ return function(t)
 			t.ok(InventoryMove.quickMove(ctx, "cell", 1))
 			t.ok(rack.equipment.head ~= nil)
 			InventoryMove.quickMove(ctx, "cell", 2)
-			t.eq(next(rack.equipment, "head"), nil, "băng không lên giá")
+			local count = 0
+			for _ in rack.equipment do
+				count += 1
+			end
+			t.eq(count, 1, "băng không lên giá")
 			t.ok(InventoryMove.quickMove(ctx, "rack", "head"), "từ giá về người")
 			t.ok(inv.equipment.head ~= nil)
 		end
