@@ -204,6 +204,13 @@ return function(t)
 			end
 		end
 		t.eq(count.label, 17)
+		t.eq(count.building, 52) -- một hình cho mỗi nhà vào được, khớp 52 rương
+		t.ok((count.water or 0) > 0, "phải có mặt nước")
+		for _, shape in shapes do
+			if shape.kind == "outline" or shape.kind == "quest" then
+				t.eq(shape.labelKey, nil) -- tên khu đã ghi, không ghi đè "Trại lớn", "Khu nhiệm vụ"
+			end
+		end
 		t.eq(count.extract, 4)
 		t.eq(count.quest, 1)
 		t.ok((Strings :: any)[Map08.subtitleKey :: string] ~= nil, "thiếu chuỗi dòng phụ")

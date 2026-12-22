@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
@@ -204,6 +205,16 @@ end
 
 local function onCharacter(model: Model)
 	character = model
+	-- Server đặt nhân vật ở điểm vào trận kèm hướng nhìn: quay camera theo (mặc định camera nhìn về bắc).
+	local function face()
+		local value = model:GetAttribute(Attributes.FaceYaw)
+		if type(value) == "number" then
+			yaw = value
+			pitch = math.rad(-15)
+		end
+	end
+	model:GetAttributeChangedSignal(Attributes.FaceYaw):Connect(face)
+	face()
 	local humanoid = model:WaitForChild("Humanoid", 10)
 	if humanoid and humanoid:IsA("Humanoid") then
 		humanoid.AutoRotate = false

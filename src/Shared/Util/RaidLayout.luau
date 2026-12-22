@@ -7,6 +7,8 @@
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
 export type Point = { x: number, z: number }
+-- Điểm rút: labelSide đặt tên bên trái hay phải vòng trên bản đồ toàn màn (thiếu thì theo nửa map).
+export type Extract = { x: number, z: number, labelSide: ("left" | "right")? }
 -- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map.
 export type Spawn = { x: number, z: number, lookX: number?, lookZ: number? }
 -- Trại: chỗ lính đứng và rương của trại theo tọa độ (map dựng sẵn); không có thì rải theo vòng (map xám).
@@ -36,7 +38,7 @@ export type Layout = {
 	bounds: Bounds?, -- map dựng sẵn
 	floorY: number, -- mặt sàn đi được
 
-	extractionPoints: { Point },
+	extractionPoints: { Extract },
 	extractionRadius: number,
 	bigCamp: Point,
 	bigCampSize: number,
@@ -72,6 +74,8 @@ export type Layout = {
 	lampPole: boolean?,
 
 	dayCycleMinutes: number?, -- thay Config/DayNight.cycleMinutes khi chơi map này
+	survivalTimeMul: number?, -- nhân thời gian thanh đói, khát từ đầy tới cạn (Config/Survival)
+	campLabels: boolean?, -- false: khung trại lớn và khu nhiệm vụ không có tên trên bản đồ (tên khu đã có)
 	dummies: boolean?, -- false: không dựng hàng hình nộm thử bắn trước điểm vào (DummyService)
 	subtitleKey: string?, -- dòng phụ dưới tiêu đề bản đồ toàn màn (khóa chuỗi); nil: "map.place_raid"
 	minimap: { MinimapShape }?,

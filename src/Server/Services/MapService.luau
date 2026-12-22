@@ -17,6 +17,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
@@ -299,6 +300,9 @@ local function placeCharacter(character: Model)
 	-- Đợi một nhịp để Roblox đặt nhân vật xong rồi mới dời tới điểm vào trận.
 	task.wait()
 	local target = MapService.spawnCFrame()
+	-- Camera ở máy người chơi tự quay nhân vật theo hướng camera: báo hướng của điểm vào để camera quay theo.
+	local _, yaw, _ = target:ToOrientation()
+	character:SetAttribute(Attributes.FaceYaw, yaw)
 	-- Map lớn bật streaming: máy người chơi chưa có sàn ở điểm vào thì nhân vật rơi. Xin tải vùng đó trước
 	-- (đứng yên chờ, tối đa STREAM_TIMEOUT giây); không được thì vẫn dời như cũ.
 	local player = Players:GetPlayerFromCharacter(character)

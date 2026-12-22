@@ -433,7 +433,9 @@ function MapScreen.create(parent: Instance): MapScreen
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
 				if shape.kind == "extract" then
 					-- Tên bên phải điểm rút nửa trái map, bên trái điểm rút nửa phải.
-					local leftHalf = shape.x < bounds.minX + bounds.size / 2
+					local leftHalf = if shape.labelSide
+						then shape.labelSide == "right"
+						else shape.x < bounds.minX + bounds.size / 2
 					local gap = frame.Size.X.Offset / 2 + 6
 					label.AnchorPoint = if leftHalf then Vector2.new(0, 0.5) else Vector2.new(1, 0.5)
 					label.Position = frame.Position + UDim2.fromOffset(if leftHalf then gap else -gap, 0)
@@ -445,7 +447,11 @@ function MapScreen.create(parent: Instance): MapScreen
 						end)
 					end
 				else
-					label.AnchorPoint = Vector2.new(0.5, 0.5)
+					-- Tên sát mép trái, phải của bản đồ thì neo vào mép trong để không bị cắt (chạy thử MAP08:
+					-- "Pump Station" mất chữ ở mép phải).
+					local fraction = (shape.x - bounds.minX) / math.max(bounds.size, 1)
+					local anchorX = if fraction > 0.85 then 1 elseif fraction < 0.15 then 0 else 0.5
+					label.AnchorPoint = Vector2.new(anchorX, 0.5)
 					label.Position = frame.Position
 					label.Visible = not (touch and place == "raid")
 				end

@@ -21,7 +21,7 @@ local TestMap: RaidLayout.Layout = {
 	extractionPoints = {
 		{ x = 170, z = -170 },
 		{ x = -170, z = 170 },
-	} :: { Point },
+	} :: { RaidLayout.Extract },
 	extractionRadius = 6,
 	bigCamp = { x = 0, z = -110 } :: Point,
 	bigCampSize = 44,

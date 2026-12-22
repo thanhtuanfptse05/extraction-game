@@ -17,6 +17,7 @@ export type Shape = {
 	turn: number?, -- độ, quanh trục đứng
 	labelKey: string?, -- tên hiện trên bản đồ toàn màn (khóa chuỗi)
 	labelArgs: { [string]: any }?,
+	labelSide: ("left" | "right")?, -- điểm rút: tên bên trái hay phải vòng; thiếu thì theo nửa map
 }
 
 export type Block = { x: number, z: number, w: number, d: number, turn: number?, nameKey: string? }
@@ -47,13 +48,16 @@ function MinimapShapes.fromRaidMap(map: any): { Shape }
 	for _, b in map.cover do
 		table.insert(shapes, { kind = "cover", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn })
 	end
+	-- Map có tên khu thì khung trại và khu nhiệm vụ không ghi tên nữa (chạy thử MAP08: chữ đè nhau); chú thích bản
+	-- đồ vẫn giải nghĩa hai khung.
+	local campLabels = map.campLabels ~= false
 	table.insert(shapes, {
 		kind = "outline",
 		x = map.bigCamp.x,
 		z = map.bigCamp.z,
 		w = map.bigCampSize,
 		d = map.bigCampSize,
-		labelKey = "map.big_camp",
+		labelKey = if campLabels then "map.big_camp" else nil,
 	})
 	table.insert(shapes, {
 		kind = "quest",
@@ -61,7 +65,7 @@ function MinimapShapes.fromRaidMap(map: any): { Shape }
 		z = map.questZone.z,
 		w = map.questZoneSize,
 		d = map.questZoneSize,
-		labelKey = "map.quest_zone",
+		labelKey = if campLabels then "map.quest_zone" else nil,
 	})
 	for index, p in map.extractionPoints do
 		local size = map.extractionRadius * 2
@@ -73,6 +77,7 @@ function MinimapShapes.fromRaidMap(map: any): { Shape }
 			d = size,
 			labelKey = "map.extract_named",
 			labelArgs = { name = string.char(64 + index) }, -- i18n-ignore: chữ cái đặt tên điểm rút A, B...
+			labelSide = p.labelSide,
 		})
 	end
 	return shapes
