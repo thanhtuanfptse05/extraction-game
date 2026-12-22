@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 6: Túi đeo ngực và ngăn dùng nhanh</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.hudbox{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#2f4230}
+.hudbox svg.bg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)}
+.hudbox .quick{bottom:18px}
+.qwrap{background:rgba(0,0,0,.25);border-radius:12px;padding:14px 14px 18px;display:inline-block}
+.qwrap .quick{position:relative;left:auto;bottom:auto;transform:none}
+.row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.note6{font:600 12px/1.3 Kanit;color:var(--chrome-dim);margin-top:6px}
+</style></head>
+<body>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+const scene = `<svg class="bg" viewBox="0 0 830 468" preserveAspectRatio="xMidYMax slice"><use href="#scene"/></svg>`;
+const full = [{ ic: "med_Gauze", t: 2 }, { ic: "med_FirstAidPouch", t: 3 }, { ic: "water", t: 1 }, { ic: "can", t: 1 }];
+
+LANG = "vi"; KEYBOARD = true;
+const heavyRig = () => col2({ only: "rig", qExtra: (i) => (i === 5 ? { ok: true } : {}) });
+const deGauze = () => itemCard({ w: 300, ic: "med_Gauze", t: 2, name: "Blutstillender Verband", sub: "", acts: btn(L("use"), "ok") + btn(L("drop"), "dan") });
+// Cho món vào ngăn: kéo từ balo lên ngăn 9 (bóng món đang kéo, ô gốc mờ đi).
+function fillDemo() {
+  const items = sampleItems().map((x, i) => (i === 4 ? Object.assign({}, x, { dim: true }) : x));
+  return `<div style="position:relative;width:${COL2W}px">${col2({ only: "rig,pack", items, qExtra: (i) => (i === 5 ? { ok: true } : {}) })}
+    <svg style="position:absolute;left:0;top:0;width:${COL2W}px;height:300px;pointer-events:none;z-index:8" viewBox="0 0 ${COL2W} 300"><defs><marker id="ah6" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fff"/></marker></defs><path d="M402 238 C 376 204, 322 204, 290 196" stroke="#fff" stroke-width="4" stroke-dasharray="9 7" fill="none" stroke-linecap="round" marker-end="url(#ah6)"/></svg>
+    <div class="ghost" style="left:214px;top:126px;z-index:7">${cell({ ic: "med_Gauze", t: 2 })}</div>
+  </div>`;
+}
+add(`<section class="board" id="GD1.6-6-tui-nguc-ngan-dung-nhanh">
+ <h1>GĐ1.6 · Bản 6 · Túi đeo ngực và ngăn dùng nhanh</h1>
+ <p class="lead">Theo D-084 đến D-087 (Tuán chọn 20/12): mỗi ô dùng nhanh là một ngăn chứa đồ thật, nhận mọi món như ô balo, dùng hết thì trống. Không đeo túi thì có 4 ngăn cố định (phím 4 đến 7, thông số tạm); túi đeo ngực thêm 1 đến 3 ngăn (thông số tạm), tối đa 7 ngăn (phím 4, 5, 6, 7, 8, 9, 0). Túi có ô riêng, có bậc, không độ bền, không hiện trên nhân vật. Trong khung ba cột Tuán chọn ngày 20/12, túi ngực là khu đầu của cột 2 và thông tin món là thẻ món (bản 1a). Ảnh túi là ảnh tạm cắt từ model túi có sẵn.</p>
+ <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
+  <div class="tile" style="grid-column:1 / span 2"><p class="lbl">1 · Khu túi ngực ở đầu cột 2</p>
+   <div class="row" style="flex-wrap:nowrap">
+    <div>${col2({ only: "rig", rig: null })}<div class="note6">Không đeo túi: ô túi trống ghi "Túi ngực", chỉ có 4 ngăn cố định</div></div>
+    <div>${col2({ only: "rig", rig: { ic: "rig1", t: 1, pc: 1 }, pouches: [{ ic: "ammo_pistol", t: 2, badge: true, n: 30 }] })}<div class="note6">Túi nhỏ (bậc 1): thêm 1 ngăn, phím 8</div></div>
+    <div>${heavyRig()}<div class="note6">Túi lớn (bậc 5): thêm 3 ngăn, phím 8, 9, 0. Đang kéo một món: ngăn 9 sáng viền xanh (thả được)</div></div>
+   </div>
+   <div class="cap"><p>Ô túi ngực 100 × 100 ở đầu khu, có vạch màu bậc ở chân ô như balo (không có số cấp ở góc); chip <b>+3</b> ở góc dưới phải là số ngăn túi thêm <span class="prop">đề xuất</span>. Bên phải là các ngăn: hàng trên 4 ngăn cố định (phím 4 đến 7), hàng dưới ngăn của túi (8, 9, 0). <b>Mọi ngăn cùng một ô trắng</b> (Tuán 20/12), có đồ hay trống, cố định hay của túi. Đeo túi thì hàng dưới hiện ra, cởi túi thì mất; số trên tiêu đề là số ngăn có đồ trên tổng số ngăn.</p>
+   <p style="margin-top:6px">Ngăn có đồ thì số phím nhỏ ở góc trên phải; ngăn trống hiện số phím to màu xám giữa ô. Viền xanh chỉ hiện lúc đang kéo, không phải màu riêng của ngăn. Kéo thả, nhấp đúp, tách chồng ở ngăn như ở ô balo (bản 1b). Kéo một túi ngực khác thả vào ô túi là đổi túi. Xác lính đeo túi thì ô túi ở hàng trang bị của xác (bản 2).</p></div>
+  </div>
+  <div class="tile"><p class="lbl">2 · Thẻ món của túi ngực</p>
+   <div class="row">
+    ${rigCard({ card: { w: 300 } })}
+    ${rigCard({ locked: true, card: { w: 300 } })}
+   </div>
+   <div class="cap"><p>Bấm ô túi ngực: thẻ có bậc, số ngăn, trọng lượng, giá trị (không có độ bền). Trái: cởi được. Phải: các ngăn 8, 9, 0 đang có đồ mà balo không đủ ô trống để nhận, nên <b>Cởi ra</b> và <b>Vứt</b> cùng bị khóa và ghi lý do (khóa <code>bag.reason.rig_fit</code>): vứt túi cũng không làm rơi món nào, đồ ở ngăn thừa phải sang ô balo trống như khi cởi. Đổi sang túi ít ngăn hơn cũng theo luật đó: đồ ở ngăn thừa sang ô balo trống, không đủ thì không cho; không có món nào bị vứt (D-087).</p></div>
+  </div>
+  <div class="tile"><p class="lbl">3 · Cho món vào ngăn dùng nhanh (Tuán chốt 20/12)</p>
+   ${fillDemo()}
+   <div class="toast" style="position:relative;left:0;top:0;display:inline-flex;margin-top:14px">${L("quickFull")}</div>
+   <div class="cap"><p>Không có hàng nút "Cho vào ô": túi ngực và balo đều là chỗ chứa đồ. <b>Kéo</b> món từ balo (hoặc từ vật chứa đang lục) lên ngăn: ngăn trống thả được sáng viền xanh; thả lên ngăn có đồ thì gộp hoặc đổi chỗ như ô balo (GĐ1.1). Kéo món từ ngăn xuống balo là cất lại.</p>
+   <p style="margin-top:6px"><b>Nhấp đúp</b> (chạm hai lần) món dùng được trong balo khi không mở vật chứa: món vào ngăn trống đầu tiên theo thứ tự phím 4, 5, 6, 7, 8, 9, 0. Món dùng được là món có nút Dùng: đồ y tế, ăn uống, đồ sửa giáp, đèn cầm tay. Hết ngăn trống thì hiện báo ngắn "Ngăn dùng nhanh đã đầy" và món nằm yên. Nhấp đúp món trong ngăn thì món về ô trống đầu tiên của balo.</p>
+   <p style="margin-top:6px">Đạn không tự vào ngăn khi nhấp đúp (thay đạn đã lấy được đạn ở balo), nhưng vẫn kéo vào ngăn được. Đang lục vật chứa thì nhấp đúp vẫn chuyển qua lại giữa mình và vật chứa (GĐ1.1). Trên điện thoại kéo là giữ ngón tay một chút rồi kéo.</p></div>
+  </div>
+  <div class="tile" style="grid-column:1 / span 2"><p class="lbl">4 · Thanh dùng nhanh trên HUD (bản 3a)</p>
+   <div class="row" style="flex-wrap:nowrap">
+    <div style="flex:1"><div class="hudbox">${scene}${quickBar("", { pouches: null, fixed: [full[0], full[1], full[2], null] })}</div><div class="note6">Không đeo túi: 4 ngăn</div></div>
+    <div style="flex:1"><div class="hudbox">${scene}${quickBar()}</div><div class="note6">Túi lớn: 7 ngăn, ngăn 9 trống</div></div>
+   </div>
+   <div class="cap"><p>Thanh giữa đáy màn hình, mọi ngăn cùng ô trắng trong một thanh khung kem: nhấn phím của ngăn là dùng món trong ngăn (món dùng được); món không dùng được thì phím không làm gì. Thay đạn lấy cả đạn trong ngăn. Mở màn túi đồ thì thanh này ẩn, các ngăn hiện ở khu túi ngực của cột 2. Thanh bảy ngăn rộng 432 (cả khung), vẫn nằm giữa thanh trạng thái bên trái và ô vũ khí bên phải ở màn 1600 × 900. Nút cảm ứng của thanh trên điện thoại làm ở GĐ6.</p></div>
+  </div>
+  ${(() => {
+    LANG = "en";
+    const h = `<div class="tile"><p class="lbl">5 · English</p>
+     ${col2({ only: "rig" })}
+     <div class="row" style="margin-top:14px">${rigCard({ locked: true, card: { w: 300 } })}<div>${gauzeCard(null, null, { w: 300, arrow: null })}<div class="toast" style="position:relative;left:0;top:0;display:inline-flex;margin-top:12px">${L("quickFull")}</div></div></div>
+     <div class="cap">Same layout; every label comes from the string table. The reason text wraps; nothing is cut.</div></div>`;
+    LANG = "de";
+    const d = `<div class="tile"><p class="lbl">6 · Kiểm chữ dài (tiếng Đức)</p>
+     ${col2({ only: "rig", rig: null })}
+     <div class="row" style="margin-top:14px">${rigCard({ locked: true, card: { w: 300 } })}<div>${deGauze()}<div class="toast" style="position:relative;left:0;top:0;display:inline-flex;margin-top:12px">${L("quickFull")}</div></div></div>
+     <div class="cap">Chữ dài hơn tiếng Anh khoảng 40%: "Brusttasche" vừa một dòng trong ô 100, lý do xuống nhiều dòng, nút Wegwerfen xuống dòng khi không đủ chỗ. Không chữ nào bị cắt.</div></div>`;
+    LANG = "vi";
+    return h + d;
+  })()}
+ </div>
+</section>`);
+</script>
+</body></html>
