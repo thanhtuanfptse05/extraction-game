@@ -429,11 +429,7 @@ end
 
 -- Giá treo dưới dạng túi đồ cho việc đoán kéo thả (chỉ sáu ô; đồ bên trong không kéo được từ màn này).
 local function rackInventory(rack: Types.RackView): Types.Inventory
-	local equipment: { [string]: Types.Stack } = {}
-	for slot, stack in rack.equipment do
-		equipment[slot] = stack
-	end
-	return { equipment = equipment :: any, cells = {}, safe = {}, quick = {} }
+	return { equipment = table.clone(rack.equipment) :: any, cells = {}, safe = {}, quick = {} }
 end
 
 function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
