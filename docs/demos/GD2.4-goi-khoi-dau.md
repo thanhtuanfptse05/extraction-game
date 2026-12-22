@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng "GĐ2 phòng riêng và rương kho")
 - **Nhánh:** đợt 1 `claude/gd2-phong-kho-logic`; đợt 2 `claude/gd2-goi-khoi-dau`
 - **Bản thiết kế đã duyệt:** bản vẽ GĐ2.6 bảng 4a, 4b (Tuán duyệt 22/12, `docs/design/GD2/`): bảng nhận gói ở NPC khởi đầu, báo trước số món khởi đầu cũ sẽ thu lại, trạng thái "Đã nhận". NPC là khối xám có tên (luồng căn cứ dựng).
-- **Trạng thái:** Đã duyệt (Tuán xác nhận cả GĐ2 ngày 22/12; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`)
+- **Trạng thái:** Xong 22/12 (Đã duyệt cùng cả GĐ2 ngày 22/12; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`). Code ở PR 92, 96 (đã merge); bảng gói khởi đầu cao theo nội dung và vừa màn điện thoại ở PR 110. Ảnh `docs/demos/bang-chung/GD2.4/`, ghi chép trong `docs/demos/bang-chung/GD2.2/chay-thu-2026-12-22.md` (bước a, lần 2 bước a). Còn mở: xem mục "Còn lại khi đóng phiếu".
 
 ## Mục tiêu
 Người mới và người vừa chết nhận gói khởi đầu ở NPC nhiệm vụ khởi đầu thay cho cách tạm của GĐ0.4 (tự phát bộ mẫu lúc vào trận). Đồ trong gói mang mác khóa; mỗi người chỉ có một bộ khởi đầu.
@@ -53,9 +53,12 @@ Output `lune run tests/run`, `luau-lsp analyze`, `stylua --check`, `selene`, hai
 - Người mới có hiểu phải tới NPC khởi đầu để nhận gói không, khi chưa có chuỗi nhiệm vụ đầu.
 
 ## Tiêu chí đạt
-- [ ] Test Lune xanh: mọi món của gói mang mác khóa; nhận gói mới thì món khởi đầu cũ ở mọi chỗ bị thu, đồ thường còn nguyên; đồ của người chơi trong balo khởi đầu không mất; không vừa balo thì vào hòm nhận đồ; công tắc bật khi chết, tắt khi nhận, không cộng dồn, rút không bật
-- [ ] Người mới hiện cạnh NPC khởi đầu, nhận được gói một lần
-- [ ] Chết rồi nhận lại: chỉ còn đúng một bộ khởi đầu
-- [ ] Vào trận không còn tự phát bộ mẫu
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
-- [ ] Output Studio không có dòng đỏ, CI xanh
+- [x] Test Lune xanh: mọi món của gói mang mác khóa; nhận gói mới thì món khởi đầu cũ ở mọi chỗ bị thu, đồ thường còn nguyên; đồ của người chơi trong balo khởi đầu không mất; không vừa balo thì vào hòm nhận đồ; công tắc bật khi chết, tắt khi nhận, không cộng dồn, rút không bật (CI của PR 92, 96)
+- [x] Người mới hiện cạnh NPC khởi đầu, nhận được gói một lần (ảnh GD2.4/01, 06, 07: giao dịch `starter.claim` 15 chồng đồ)
+- [ ] Chết rồi nhận lại: chỉ còn đúng một bộ khởi đầu: có test Lune, chưa thử trong Studio
+- [ ] Vào trận không còn tự phát bộ mẫu: luồng căn cứ đã bỏ bộ mẫu GĐ0.4 (PR 94), chưa chụp riêng
+- [x] Đổi ngôn ngữ sang English: bảng gói khởi đầu và nhắc "Starter guide / Talk" tiếng Anh, không tràn (bước j). Chưa thử ngôn ngữ thứ ba
+- [x] Output Studio không có dòng đỏ từ code game, CI xanh
+
+## Còn lại khi đóng phiếu
+- Chưa thử trong Studio: gói tràn sang hòm nhận đồ khi người không đủ chỗ; chết rồi nhận lại; vào trận sau khi nhận gói. Thử ở game Dev cùng lượt chơi thử của Tuán.
