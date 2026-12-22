@@ -2,7 +2,7 @@
 -- Khung chat của Roblox nằm giữa mép trên trên mọi máy (Tuán chọn 22/12, phiếu GĐ2.8): góc trên trái trên PC là
 -- cụm trạng thái của bản vẽ GĐ1.6-9a. Roblox chỉ cho căn khung chat theo mép (ChatWindowConfiguration
 -- HorizontalAlignment, VerticalAlignment), không cho dời bằng điểm ảnh, nên khung chat luôn sát mép trên; các phần
--- giữa mép trên của game (nhãn khu ở căn cứ, báo ngắn) đứng ngay dưới khung chat khi khung có kích thước.
+-- giữa mép trên của game (nhãn khu ở căn cứ, báo ngắn) đứng ngay dưới khung chat và ô gõ chat khi chúng có kích thước.
 local TextChatService = game:GetService("TextChatService")
 
 local ChatSpace = {}
@@ -25,24 +25,36 @@ function ChatSpace.place()
 	end)
 end
 
--- Đáy khung chat tính từ mép trên của gui, điểm ảnh màn hình (chưa chia UIScale). 0 khi tắt chat hay khung chưa hiện.
-function ChatSpace.bottomIn(gui: GuiBase2d): number
-	local found = config()
-	if found == nil or not found.Enabled then
-		return 0
-	end
-	local size = found.AbsoluteSize
-	if size.Y <= 0 then
-		return 0
-	end
-	return math.max(0, found.AbsolutePosition.Y + size.Y - gui.AbsolutePosition.Y)
+local function inputBar(): ChatInputBarConfiguration?
+	return TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
 end
 
--- Gọi lại khi khung chat đổi chỗ, đổi cỡ, bật hay tắt.
-function ChatSpace.onChanged(callback: () -> ())
+-- Đáy thấp nhất của khung chat và ô gõ chat (ô gõ nằm ngay dưới khung, chạy thử 22/12), tính từ mép trên của
+-- gui, điểm ảnh màn hình (chưa chia UIScale). 0 khi tắt chat hay khung chưa hiện.
+function ChatSpace.bottomIn(gui: GuiBase2d): number
+	local window = config()
+	if window == nil or not window.Enabled then
+		return 0
+	end
+	local bottom = 0
+	local size = window.AbsoluteSize
+	if size.Y > 0 then
+		bottom = window.AbsolutePosition.Y + size.Y
+	end
+	local bar = inputBar()
+	if bar and bar.Enabled and bar.AbsoluteSize.Y > 0 then
+		bottom = math.max(bottom, bar.AbsolutePosition.Y + bar.AbsoluteSize.Y)
+	end
+	if bottom <= 0 then
+		return 0
+	end
+	return math.max(0, bottom - gui.AbsolutePosition.Y)
+end
+
+local function watch(name: string, callback: () -> ())
 	task.spawn(function()
-		local found = config() or TextChatService:WaitForChild("ChatWindowConfiguration", WAIT_SECONDS)
-		if found == nil or not found:IsA("ChatWindowConfiguration") then
+		local found = TextChatService:FindFirstChild(name) or TextChatService:WaitForChild(name, WAIT_SECONDS)
+		if found == nil then
 			return
 		end
 		for _, property in { "AbsoluteSize", "AbsolutePosition", "Enabled" } do
@@ -50,6 +62,12 @@ function ChatSpace.onChanged(callback: () -> ())
 		end
 		callback()
 	end)
+end
+
+-- Gọi lại khi khung chat hay ô gõ đổi chỗ, đổi cỡ, bật hay tắt.
+function ChatSpace.onChanged(callback: () -> ())
+	watch("ChatWindowConfiguration", callback)
+	watch("ChatInputBarConfiguration", callback)
 end
 
 return ChatSpace

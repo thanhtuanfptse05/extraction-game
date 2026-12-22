@@ -37,6 +37,8 @@ local function ensure(): Frame
 	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- tránh tai thỏ, thanh vuốt; đặt sau IgnoreGuiInset
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
+	-- Con vẽ trên cha (chạy thử 22/12: kiểu Global để số đạn ZIndex 1 nằm dưới nền ô ZIndex 2 nên không hiện).
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	Scale.attach(gui)
 
 	local frame = Instance.new("Frame")
