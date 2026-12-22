@@ -288,6 +288,19 @@ end
 -- Đóng vật chứa người chơi đang xem (A7 gọi khi rút hoặc chết).
 ContainerService.close = close
 
+-- Vật người chơi đang xem (nil nếu không xem gì).
+function ContainerService.viewingOf(player: Player): Instance?
+	return viewing[player]
+end
+
+-- Gửi lại bảng của vật đang xem, sau khi nguồn bên ngoài tự đổi bảng của nó trong một giao dịch riêng
+-- (ví dụ giá treo "Mặc bộ này", StashService).
+function ContainerService.resend(player: Player)
+	if viewing[player] then
+		sendView(player)
+	end
+end
+
 local function groundFolder(): Instance
 	local folder = workspace:FindFirstChild(GROUND_FOLDER)
 	if folder == nil then
@@ -553,7 +566,8 @@ local function contextOf(
 		defs = Items.byId,
 		baseCells = Config.baseCells,
 		safeCells = Config.safeCells,
-		container = list,
+		-- Giá treo không có danh sách vật chứa (view.list rỗng, không nằm trong giao dịch).
+		container = if view and view.rack then nil else list,
 		containerCells = if view then view.cells else nil,
 		containerTakeOnly = if view then view.takeOnly else nil,
 		rack = if view then view.rack else nil,
@@ -608,9 +622,10 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 		return apply(ctx)
 	end)
 	if done then
-		InventoryService.changed(player)
 		sourceChanged(player, target)
 	end
+	-- Gửi lại túi đồ cả khi giao dịch bị hủy: client có thể đã vẽ trước nước đi.
+	InventoryService.changed(player)
 	if target then
 		refresh(target)
 		removeIfEmpty(target)

@@ -246,6 +246,7 @@ local function copyContext(ctx: InventoryMove.Context): InventoryMove.Context
 		container = container,
 		containerCells = ctx.containerCells,
 		containerTakeOnly = ctx.containerTakeOnly,
+		rack = if ctx.rack then Inventory.clone(ctx.rack) else nil,
 	}
 end
 
@@ -284,6 +285,8 @@ local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?
 		return ctx.inv.quick[key]
 	elseif area == "equip" then
 		return ctx.inv.equipment[key]
+	elseif area == "rack" then
+		return if ctx.rack then ctx.rack.equipment[key] else nil
 	elseif ctx.container then
 		return ctx.container[key]
 	end
@@ -308,6 +311,16 @@ function BagView.actions(ctx: InventoryMove.Context, area: Area, key: any, atBas
 	end
 	local actions: { Action } = {}
 	local wearable = #Inventory.slotsFor(def.kind) > 0
+	-- Món trên giá treo (bản vẽ GĐ2.6 bảng 2a): Lấy về balo, Mặc; không vứt, không tách.
+	if area == "rack" then
+		local canTake = BagView.canMove(ctx, area, key, "cell", nil)
+		table.insert(
+			actions,
+			{ name = "take", enabled = canTake, reasonKey = if canTake then nil else "bag.reason.full" }
+		)
+		table.insert(actions, { name = "wear", enabled = BagView.canMove(ctx, area, key, "equip", nil) })
+		return actions
+	end
 	if area == "container" then
 		local canTake = BagView.canMove(ctx, area, key, "cell", nil)
 		table.insert(
