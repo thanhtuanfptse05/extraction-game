@@ -51,6 +51,7 @@ Phím, chuột và nút cảm ứng cùng đi qua một bảng hành động. HU
 - **Chỗ bản vẽ không nói, luồng dựng chọn (Tuán xem lại khi chơi thử):**
   - Nhãn khu ở căn cứ dời từ góc trên trái ra giữa mép trên, vì góc trên trái giờ là cụm trạng thái; báo ngắn nằm ngay dưới nhãn.
   - Báo trạng thái mới (chảy máu...) đi chung báo ngắn giữa mép trên, như bản 9a ô 2.
+- **Khung chat của Roblox (Tuán chọn 22/12 trên thẻ "Dời khung chat ra giữa mép trên"):** code căn khung chat giữa mép trên (`UI/ChatSpace`, `ChatPlacementController`, cả hai place); cụm trạng thái giữ góc trên trái. Roblox chỉ cho căn khung chat theo mép, không cho dời bằng điểm ảnh, nên khung chat sát mép trên và nhãn khu, báo ngắn đứng ngay dưới khung chat khi khung đang có (khe `Config/Hud.toast.belowChat` 8, TẠM).
   - PC: chữ phím Tab trên ô balo nằm ở góc trên trái (kiểu chữ góc của ô đồ), bản vẽ để góc trên phải.
 
 ## Không làm trong task này

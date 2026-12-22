@@ -5,8 +5,11 @@
 -- chữ đậm. Khu tập bắn ghi "Khu tập bắn" và "Bắn bia không tốn đạn" (bảng 4b ô 4). Báo ngắn nằm ngay dưới nhãn.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Label = require(script.Parent.Kit.Label)
+local ChatSpace = require(script.Parent.ChatSpace)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -46,6 +49,14 @@ function BaseHud.create(): Hud
 	body.AutomaticSize = Enum.AutomaticSize.XY
 	Panel.decorate(body, size.panelCorner)
 	body.Parent = gui
+	-- Nhãn đứng dưới khung chat của Roblox khi khung đang có (khung chat giữa mép trên, UI/ChatSpace).
+	local function placeBody()
+		local chat = ChatSpace.bottomIn(gui) / math.max(uiScale.Scale, 0.01)
+		local y = if chat > 0 then math.max(TOP, chat + Hud.toast.belowChat) else TOP
+		body.Position = UDim2.new(0.5, 0, 0, y)
+	end
+	ChatSpace.onChanged(placeBody)
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(placeBody)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, size.stroke + 8)
 	padding.PaddingBottom = UDim.new(0, size.stroke + 8)
