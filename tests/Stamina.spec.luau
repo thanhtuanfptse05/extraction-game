@@ -78,4 +78,19 @@ return function(t)
 		Stamina.step(s, 10, false, 15, 1, config)
 		t.eq(s.value, config.max)
 	end)
+
+	t.test(
+		"thời gian chờ lăn né: tính từ lúc bắt đầu lăn, hết lăn rồi chờ thêm (GĐ1.5)",
+		function()
+			local d, c = Movement.rollDuration, Movement.rollCooldown
+			t.ok(near(Stamina.rollReadyIn(10, 10, d, c), d + c))
+			t.ok(near(Stamina.rollReadyIn(10 + d, 10, d, c), c))
+			t.eq(Stamina.rollReadyIn(10 + d + c, 10, d, c), 0)
+			t.eq(Stamina.rollReadyIn(100, 10, d, c), 0)
+			t.eq(Stamina.rollReadyIn(0, -math.huge, d, c), 0)
+			t.ok(near(Stamina.rollReadyFraction(10, 10, d, c), 0))
+			t.ok(near(Stamina.rollReadyFraction(10 + (d + c) / 2, 10, d, c), 0.5))
+			t.eq(Stamina.rollReadyFraction(50, 10, d, c), 1)
+		end
+	)
 end
