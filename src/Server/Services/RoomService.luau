@@ -23,12 +23,14 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
+local RoomPlace = require(ReplicatedStorage.Shared.Util.RoomPlace)
 local RoomSession = require(ReplicatedStorage.Shared.Util.RoomSession)
 local Stash = require(ReplicatedStorage.Shared.Util.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
@@ -182,12 +184,47 @@ local function placeObject(room: Built, object: Profile.RoomObject)
 	end
 end
 
+-- CFrame của một mốc trên map căn cứ: khối (BasePart) hay Attachment.
+local function markerCFrame(instance: Instance): CFrame?
+	if instance:IsA("BasePart") then
+		return instance.CFrame
+	elseif instance:IsA("Attachment") then
+		return instance.WorldCFrame
+	end
+	return nil
+end
+
+local function toVec(v: Vector3): RoomPlace.Vec
+	return { x = v.X, y = v.Y, z = v.Z }
+end
+
+local function fromVec(v: RoomPlace.Vec): Vector3
+	return Vector3.new(v.x, v.y, v.z)
+end
+
+local function standCFrame(stand: RoomPlace.Stand): CFrame
+	local at = fromVec(stand.at)
+	return CFrame.lookAt(at, at + fromVec(stand.look))
+end
+
+-- Gốc của dãy phòng: vị trí mốc dãy phòng (BaseMarkers.Tags.RoomRow) nếu map căn cứ có đặt, không thì Config/Room.
+-- Đọc mỗi lần dựng phòng nên đổi mốc trên map không cần sửa code; phòng đã dựng giữ chỗ cũ tới khi dựng lại.
+local function rowOrigin(): RoomPlace.Vec
+	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.RoomRow) do
+		local cframe = markerCFrame(instance)
+		if cframe then
+			return toVec(cframe.Position)
+		end
+	end
+	local p = Config.placement
+	return { x = p.originX, y = p.originY, z = p.originZ }
+end
+
 -- Dựng khối xám của một phòng từ hồ sơ.
 local function build(owner: number, slot: number, data: Profile.Data): Built
 	local size = RoomGrid.size(data.room.level)
 	local cell = Config.cellSize
-	local p = Config.placement
-	local origin = Vector3.new(p.originX + (slot - 1) * p.spacing, p.originY, p.originZ)
+	local origin = fromVec(RoomPlace.slotOrigin(rowOrigin(), Config.placement.spacing, slot))
 	local width, depth = size.width * cell, size.depth * cell
 	local model = Instance.new("Model")
 	model.Name = `Room_{owner}`
@@ -287,16 +324,30 @@ local function inside(room: Built, position: Vector3): boolean
 		and offset.Y <= Config.wallHeight + 20
 end
 
+-- Chỗ đưa người về sảnh (khách bị mời ra, chủ phòng đi thang máy xuống). Chỉ tìm qua mốc (docs/base-map.md), không
+-- đoán theo tọa độ của sảnh:
+--   1. mốc điểm ra sảnh (BaseMarkers.Tags.LobbyExit): đứng ở đó, quay mặt theo LookVector của mốc;
+--   2. không có thì đứng trước mặt khối thang máy (LookVector của khối), cách mép khối 4 stud.
 local function lobbyCFrame(): CFrame?
-	for _, instance in CollectionService:GetTagged(Config.tags.elevator) do
+	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.LobbyExit) do
+		local cframe = markerCFrame(instance)
+		if cframe then
+			return standCFrame(RoomPlace.standAt(toVec(cframe.Position), toVec(cframe.LookVector), 3))
+		end
+	end
+	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.Elevator) do
 		if instance:IsA("BasePart") then
-			-- Đứng trước thang máy, về phía tâm căn cứ.
-			local position = instance.Position
-			local toward = Vector3.new(-position.X, 0, -position.Z)
-			local direction = if toward.Magnitude > 0.1 then toward.Unit else Vector3.new(0, 0, 1)
-			local at = Vector3.new(position.X, position.Y - instance.Size.Y / 2 + 3, position.Z)
-				+ direction * (math.max(instance.Size.X, instance.Size.Z) / 2 + 4)
-			return CFrame.lookAt(at, at + direction)
+			local cframe = instance.CFrame
+			return standCFrame(
+				RoomPlace.inFrontOf(
+					toVec(cframe.Position),
+					toVec(cframe.LookVector),
+					instance.Size.Z,
+					instance.Size.Y,
+					4,
+					3
+				)
+			)
 		end
 	end
 	return nil
@@ -382,7 +433,7 @@ end
 
 -- Người chơi đứng gần thang máy ở sảnh hay cửa thang máy của phòng đang đứng trong.
 local function atElevator(player: Player): boolean
-	for _, instance in CollectionService:GetTagged(Config.tags.elevator) do
+	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.Elevator) do
 		if instance:IsA("BasePart") and near(player, instance, Config.interactRange) then
 			return true
 		end
@@ -581,10 +632,10 @@ function RoomService:Start()
 			prompt(instance, "elevator")
 		end
 	end
-	for _, instance in CollectionService:GetTagged(Config.tags.elevator) do
+	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.Elevator) do
 		addElevatorPrompt(instance)
 	end
-	CollectionService:GetInstanceAddedSignal(Config.tags.elevator):Connect(addElevatorPrompt)
+	CollectionService:GetInstanceAddedSignal(BaseMarkers.Tags.Elevator):Connect(addElevatorPrompt)
 
 	Players.PlayerAdded:Connect(function(player: Player)
 		task.spawn(onJoin, player)
