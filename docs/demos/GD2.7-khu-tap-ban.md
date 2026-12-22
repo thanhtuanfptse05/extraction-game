@@ -56,7 +56,7 @@ D-089 (C1); phiếu giai đoạn GĐ2 dòng GĐ2.7 và mục luật.
 ## Tiêu chí đạt
 - [x] Chỉ trong khu mới rút súng và bắn được; ra khỏi khu súng về lưng
 - [x] Bắn không tốn đạn, không có viên nào vẫn bắn được; trúng bia có dấu trúng, trúng đầu có dấu trúng đầu
-- [ ] (có trong code, chưa có test riêng, chưa thử hai người) Bắn người chơi khác ở căn cứ không mất máu
+- [ ] (có trong code và `tests/CanDamage.spec.luau`, chưa thử hai người) Bắn người chơi khác ở căn cứ không mất máu
 - [x] Giống bản vẽ GĐ2.6-4b ô 4; đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn
 - [x] Test Lune xanh; Output không có dòng đỏ; CI xanh
 
@@ -67,5 +67,5 @@ D-089 (C1); phiếu giai đoạn GĐ2 dòng GĐ2.7 và mục luật.
   - bắn trúng bia và trúng đầu đều có dấu;
   - băng không giảm;
   - ra khỏi khu thì súng về lưng.
-- Luật ở căn cứ không ai mất máu nằm trong `CombatService` (ở place căn cứ không trừ máu), chưa có test Lune riêng. Chưa thử bằng tay với hai người chơi (Studio Test 2 người); để vào buổi thử hai người của GĐ2.2.
+- Luật ở căn cứ không ai mất máu nằm trong `CombatMath.canDamage` (CombatService dùng), có test `tests/CanDamage.spec.luau`. Chưa thử bằng tay với hai người chơi (Studio Test 2 người); để vào buổi thử hai người của GĐ2.2.
 - Từ bản vẽ 9d (GĐ2.8, PR 111), thanh vũ khí trong khu tập bắn nằm ở giữa đáy như trong trận.
