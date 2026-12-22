@@ -149,7 +149,8 @@ return function(t)
 		local plan = RepairKit.plan(inv, defs.gear_repair_helmet_t3, defs, tuning)
 		assert(plan, "sửa được")
 		t.eq(plan.slot, "head")
-		t.eq(plan.kitCell, 2)
+		t.eq(plan.kitPlace, "cell")
+		t.eq(plan.kitKey, 2)
 	end)
 
 	t.test("có nhiều đồ sửa cùng loại: dùng cái còn ít điểm nhất trước", function()
@@ -159,13 +160,46 @@ return function(t)
 		inv.cells[6] = kit(3, 12)
 		local plan = RepairKit.plan(inv, defs.gear_repair_armor_t3, defs, tuning)
 		assert(plan, "sửa được")
-		t.eq(plan.kitCell, 4)
+		t.eq(plan.kitKey, 4)
 		t.eq(plan.pointsLeft, 0)
 		-- uid cho trước thì chỉ dùng đúng món đó.
 		local fixed = RepairKit.plan(inv, defs.gear_repair_armor_t3, defs, tuning, inv.cells[6].uid)
 		assert(fixed, "sửa được")
-		t.eq(fixed.kitCell, 6)
+		t.eq(fixed.kitKey, 6)
 	end)
+
+	t.test(
+		"đồ sửa trong ngăn dùng nhanh (hợp đồng v5): chọn được, hết điểm thì ngăn trống",
+		function()
+			local inv = wearing(4, 60)
+			inv.quick[2] = kit(4, 5)
+			local plan = RepairKit.plan(inv, defs.gear_repair_armor_t4, defs, tuning)
+			assert(plan, "sửa được")
+			t.eq(plan.kitPlace, "quick")
+			t.eq(plan.kitKey, 2)
+			t.eq(plan.pointsLeft, 0)
+			t.eq(RepairKit.apply(inv, plan), true)
+			t.eq(inv.quick[2], nil, "đồ sửa hết điểm rời ngăn")
+			t.eq(#problems(inv), 0)
+			-- Cùng điểm: ô balo trước ngăn. Ít điểm hơn thì ngăn vẫn được chọn trước.
+			local both = wearing(4, 60)
+			both.cells[3] = kit(4, 8)
+			both.quick[1] = kit(4, 8)
+			local first = RepairKit.plan(both, defs.gear_repair_armor_t4, defs, tuning)
+			assert(first, "sửa được")
+			t.eq(first.kitPlace, "cell")
+			both.quick[1].points = 4
+			local second = RepairKit.plan(both, defs.gear_repair_armor_t4, defs, tuning)
+			assert(second, "sửa được")
+			t.eq(second.kitPlace, "quick")
+			-- uid của món trong ngăn (phím dùng nhanh của ngăn đó) thì dùng đúng món đó dù balo có cái ít điểm hơn.
+			both.cells[3].points = 2
+			local chosen = RepairKit.plan(both, defs.gear_repair_armor_t4, defs, tuning, both.quick[1].uid)
+			assert(chosen, "sửa được")
+			t.eq(chosen.kitPlace, "quick")
+			t.eq(chosen.kitKey, 1)
+		end
+	)
 
 	t.test("điểm sửa sai bị validate bắt", function()
 		local inv = wearing(3, 10)

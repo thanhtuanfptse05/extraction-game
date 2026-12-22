@@ -1,6 +1,7 @@
 --!strict
 -- Đổi cấp đạn và thay đạn đúng cấp (D-020, D-054, phiếu GĐ1.2 mục 9).
 local CombatMath = require("../src/Shared/Util/CombatMath")
+local Inventory = require("../src/Shared/Util/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Types = require("../src/Shared/Contracts/Types")
 
@@ -37,6 +38,20 @@ return function(t)
 		t.eq(options[2].id, "ammo_rifle_t6")
 		local empty = CombatMath.ammoOptions(cells, Items.byId, "rifle", "ammo_rifle_t6", 0)
 		t.eq(#empty, 1, "băng rỗng thì món cũ trong băng không còn để chọn")
+	end)
+
+	t.test("món chọn được: có cả đạn trong ngăn dùng nhanh (hợp đồng v5)", function()
+		local inv = Inventory.new()
+		inv.cells[1] = stack("ammo_rifle_t2", 30)
+		inv.quick[1] = stack("ammo_rifle_t5", 20)
+		inv.quick[2] = stack("med_bandage", 1)
+		local options = CombatMath.ammoOptions(Inventory.carried(inv), Items.byId, "rifle", nil, 0)
+		t.eq(#options, 2)
+		t.eq(options[2].id, "ammo_rifle_t5")
+		-- Thay đạn lấy được đạn chỉ có trong ngăn.
+		t.eq(Inventory.countOf(inv, "ammo_rifle_t5"), 20)
+		t.eq(Inventory.consume(inv, "ammo_rifle_t5", 30), 20)
+		t.eq(inv.quick[1], nil)
 	end)
 
 	t.test("chọn thẳng một cấp (kéo nút thay đạn trên điện thoại)", function()

@@ -87,13 +87,26 @@ local function finish(player: Player, def: Types.ItemDef, slot: string, pieceUid
 	end
 end
 
-local function onRepair(player: Player, def: Types.ItemDef)
+-- `source`: bấm phím của một ngăn dùng nhanh thì dùng đúng đồ sửa trong ngăn đó (hợp đồng v5); nil (nút Dùng)
+-- hay ngăn không còn món đó thì dùng đồ sửa cùng loại còn ít điểm nhất (RepairKit.pick).
+local function onRepair(player: Player, def: Types.ItemDef, source: ItemUseService.Source?)
 	local inv = InventoryService.get(player)
 	local use = def.use
 	if inv == nil or use == nil then
 		return
 	end
-	local plan, reason = RepairKit.plan(inv, def, Items.byId, Config.armor, nil)
+	local preferred: string? = nil
+	if source then
+		local list: { [number]: Types.Stack }? = if source.place == "quick"
+			then inv.quick
+			elseif source.place == "cell" then inv.cells
+			else nil
+		local stack = if list then list[source.key] else nil
+		if stack and stack.id == def.id and RepairKit.pointsOf(stack, def) > 0 then
+			preferred = stack.uid
+		end
+	end
+	local plan, reason = RepairKit.plan(inv, def, Items.byId, Config.armor, preferred)
 	if plan == nil then
 		refuse(player, def, reason)
 		return
