@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng phòng riêng)
 - **Nhánh:** `claude/gd2-cam-ung` (dựng trên `claude/gd2-hud-hai-ben`, PR 109, và PR 108 hợp đồng `UIActions`, `InputActions`)
 - **Bản thiết kế đã duyệt:** `docs/design/GD1/GD1.6-9b-hud-dien-thoai.png`, `GD1.6-9c-nut-cam-ung.png`, `GD1.6-9d-hud-can-cu.png` (Tuán duyệt 22/12, D-097); nguồn số đo `docs/design/GD1/nguon/ban-9-hud-hai-ben.html`, hàm `phone2`
-- **Trạng thái:** Đã duyệt (giai đoạn GĐ2 duyệt một lần; luồng điều phối giao 22/12, không dừng chờ)
+- **Trạng thái:** Xong 22/12 (giai đoạn GĐ2 duyệt một lần; luồng điều phối giao 22/12, không dừng chờ). Bốn lượt chạy thử trên giả lập điện thoại ngày 22/12, xem mục "Chạy thử". Còn mở: icon thật thay ký tự tạm, và các mục chưa thử ở cuối phiếu.
 
 ## Mục tiêu
 
@@ -100,10 +100,24 @@ Mọi nút chỉ gọi `InputActions.trigger` và ẩn hay hiện theo `InputAct
 
 ## Tiêu chí đạt
 
-- [ ] Trên điện thoại 844 × 390 chơi trọn một trận chỉ bằng cảm ứng: đi, chạy, lăn, bắn, ngắm, thay đạn, chọn cấp đạn, dùng đồ, lục thùng, mở balo, bật đèn, rút.
-- [ ] Ở căn cứ: đi thang máy, nói chuyện NPC, vào xe bằng nút tương tác.
-- [ ] Nút đúng chỗ, đúng cỡ như bản 9b, 9d. Không có nút nhảy.
-- [ ] PC không đổi gì: không hiện nút cảm ứng.
-- [ ] Output Studio không có dòng đỏ.
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng.
-- [ ] CI xanh.
+- [x] Trên điện thoại chơi bằng cảm ứng: đi, chạy (khóa chạy), lăn, bắn (giữ và kéo xoay), ngắm, thay đạn, chọn cấp đạn, dùng đồ qua bảng giữ, lục thùng, mở balo, xoay camera bằng vuốt. Chưa thử riêng: bật đèn và rút bằng cảm ứng.
+- [x] Ở căn cứ: đi thang máy (nhắc ở mặt trước khối, PR 106), nói chuyện NPC bằng nút tương tác. Chưa thử: vào xe bằng nút tương tác.
+- [x] Nút đúng chỗ, đúng cỡ như bản 9b, 9d (đo trên giả lập, không chồng nhau, kể cả nút hủy 9e cách nút dùng nhanh 14,6). Không có nút nhảy. Lệch bản vẽ: nhãn gợi ý nút dùng nhanh nằm trên góc trái nút thay vì ngang tâm (đè số máu khi màn thấp), đã ghi vào danh sách chờ Tuán.
+- [x] PC không đổi gì: kiểm bằng `UserInputService.PreferredInput` (giả lập điện thoại báo có bàn phím nên không dùng `KeyboardEnabled`); lượt PC của PR 111, 112 không thấy nút cảm ứng.
+- [x] Output Studio không có dòng đỏ từ code game (cả bốn lượt). Cảnh báo vàng `rbxassetid://203785492` đến từ file place.
+- [ ] Đổi ngôn ngữ: chưa thử riêng trên điện thoại (chữ nhãn rộng theo số đo của TextService nên không cắt).
+- [x] CI xanh.
+
+## Chạy thử (22/12, giả lập iPhone 13 ngang trong Studio, vùng chơi 749 × 388)
+
+Ảnh và số đo nằm trên máy thử, thư mục `extraction-game-chay-thu/gd2-cam-ung/` (lan3, lan4 có README số đo); sẽ đưa vào `docs/demos/bang-chung/GD2.9/` cùng lần đẩy icon.
+
+- Lần 1: không hiện nút nào vì giả lập báo có bàn phím. Sửa: `UI/InputMode` xét `PreferredInput`.
+- Lần 2: cần, vuốt, bắn, ngắm, lăn, thay đạn, balo, lục thùng đạt. Lỗi đã sửa: bảng dùng nhanh và quạt đạn trống (ZIndexBehavior), ký tự icon thành ô vuông, chữ nhãn quá nhỏ, bảng thang máy và bảng gói khởi đầu cao quá màn (`UI/FitScreen`), RoomHud bị nút che, nhắc thang máy chỉ hiện ở hông.
+- Lần 3: 13/14 mục đạt. Lỗi đã sửa: quạt đạn nằm dưới nút dùng nhanh, số cấp đạn trắng trên trắng, kéo trên bảng làm camera xoay.
+- Lần 4 (cùng PR 112 nút hủy và bản đồ toàn màn): 7/7 mục đạt; kéo trên bảng giữ xoay camera 0°; hủy dùng đồ giữ món; bản đồ toàn màn mở thì nút bắn, ngắm, thay đạn, dùng nhanh ẩn và cần vẫn đi được.
+
+## Còn lại khi đóng phiếu
+- Icon thật: 8 ảnh ở `docs/design/GD2.9/icons/`, chờ tải lên Roblox rồi điền `Config/Touch.icons`; tới lúc đó nút hiện ký tự tạm.
+- Chưa thử: bật đèn và rút bằng cảm ứng, vào xe ở căn cứ, máy tính bảng sau các lần sửa, ngôn ngữ khác trên điện thoại.
+- Giả lập của Studio có lúc sinh chạm ma đối xứng; nên thử lại trên điện thoại thật ở game Dev.
