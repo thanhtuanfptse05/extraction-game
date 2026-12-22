@@ -24,7 +24,7 @@ Sảnh căn cứ (place căn cứ) được làm theo kiểu module (Tuán, 22/1
 | Điểm hiện của người mới, cạnh NPC khởi đầu | `BaseSpawn` | BasePart hoặc Attachment | `SpawnKind = "starter"` | Nên có | Người mới hiện ở bãi xe |
 | Nhắc vào trận ở xe | `RaidGate` | ProximityPrompt | (chữ do code đặt) | Bắt buộc | Không vào trận được |
 | Thang máy lên phòng riêng | `BaseElevator` | BasePart | | Bắt buộc | Không lên phòng riêng được |
-| Chỗ người từ phòng về sảnh đứng | `BaseLobbyExit` | BasePart hoặc Attachment | | Nên có | Đứng trước mặt khối thang máy |
+| Chỗ người từ phòng về sảnh đứng | `BaseLobbyExit` | BasePart hoặc Attachment | | Nên có | Đứng trước mặt khối thang máy, cách mép 4 stud |
 | Mốc dãy phòng riêng | `BaseRoomRow` | BasePart hoặc Attachment | | Nên có | Dãy phòng theo `Config/Room` |
 | NPC nhiệm vụ khởi đầu | `StarterNpc` | BasePart | | Bắt buộc | Người mới không nhận được gói khởi đầu |
 | Khối phủ khu tập bắn | `ShootingRange` | BasePart (trong suốt, không va chạm) | | Nên có | Ở căn cứ không rút súng được ở đâu |
@@ -41,6 +41,21 @@ Ghi chú:
 - **Bia:** phần trên cùng cao `Config/Base.range.headHeight` stud tính là trúng đầu.
 - **Một khối có thể mang nhiều tag.** Ví dụ khối NPC khởi đầu mang cả `StarterNpc` và `BaseLabel` (`LabelKind = "npc"`).
 - **Không có tag nào cho thùng rác.** Thùng rác nằm trong màn túi đồ, không phải khối trong sảnh.
+
+## Phòng riêng
+
+Phòng riêng, rương kho, hòm nhận đồ, giá treo, giường và gói khởi đầu (`RoomService`, `StashService`, `StarterService`) chỉ dùng bốn mốc của sảnh. Không hệ nào trong số này đọc tọa độ sảnh hay `Config/Base`.
+
+| Mốc | Phòng riêng dùng để làm gì |
+|---|---|
+| `BaseElevator` | Gắn nhắc bấm F (mở bảng thang máy) vào mọi khối mang tag, kể cả khối thêm vào khi đang chạy. Server chỉ nhận yêu cầu khi người chơi đứng trong `Config/Room.interactRange` (8 stud, tạm) tính từ khối. Có thể có nhiều thang máy. |
+| `BaseLobbyExit` | Chỗ đứng khi rời phòng về sảnh: bấm "Ra sảnh" ở thang máy trong phòng, khách bị chủ thôi mời, chủ phòng rời căn cứ khi khách còn trong phòng. Đứng trên mốc, nâng 3 stud, quay theo mặt trước của mốc. Có nhiều mốc thì lấy mốc đầu tiên tìm thấy. |
+| `BaseRoomRow` | Gốc của dãy phòng. Phòng số n có tâm sàn ở gốc cộng `(n - 1) * Config/Room.placement.spacing` theo trục x. Không có mốc thì gốc là `Config/Room.placement` (0, 400, 0). Đặt mốc ở chỗ trống, xa sảnh, cao hoặc ngoài tường bao, để không ai đi bộ tới phòng được (chỉ vào bằng thang máy) và dãy phòng không đè lên sảnh. Mốc chỉ được đọc khi dựng phòng: đổi mốc khi đang chạy thì phòng đã dựng giữ chỗ cũ. |
+| `StarterNpc` | Gắn nhắc bấm F (mở bảng gói khởi đầu) vào khối. Server nhận yêu cầu trong 8 stud (tạm) tính từ khối. |
+
+- Khối trong phòng (cửa thang máy, rương, hòm nhận đồ, giá treo, giường) do `RoomService` tự dựng và tự gắn tag (`Config/Room.tags`), không thuộc sảnh. Dựng lại sảnh không cần đụng tới chúng.
+- Vào game lại thì hiện trong phòng riêng: `RoomService` cấp điểm hiện cho `BaseSpawnService` (`setRoomSpawn`), không cần mốc trong sảnh.
+- Cách tính chỗ đứng nằm trong `src/Shared/Util/RoomPlace.luau` (logic thuần, test ở `tests/RoomPlace.spec.luau`).
 
 ## Thông số không phải tọa độ
 

@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GearRack = require(ReplicatedStorage.Shared.Util.GearRack)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
@@ -30,7 +31,7 @@ local TransactionService = require(script.Parent.TransactionService)
 
 local StarterService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
-local NPC_TAG = "StarterNpc" -- tag luồng căn cứ đặt trên khối NPC khởi đầu (Config/Base của luồng đó)
+local NPC_TAG = BaseMarkers.Tags.StarterNpc -- khối NPC khởi đầu trên map căn cứ (docs/base-map.md)
 local RANGE = 8 -- stud, khoảng bấm được (TẠM, như thang máy và giường của phòng riêng)
 local SLACK = 2 -- stud cộng thêm vào khoảng bấm khi server kiểm (lệch mạng)
 
