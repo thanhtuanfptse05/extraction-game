@@ -70,7 +70,7 @@ Dung lượng hồ sơ: lưới 6 x 5 trừ ô trước cửa lấp kín bằng 
 
 ## File sẽ sửa
 - Đợt 1: `src/Shared/Config/Room.luau`, `src/Shared/Util/{RoomGrid,Stash,GearRack,RoomSession}.luau`, `tests/{RoomGrid,Stash,GearRack,RoomSession}.spec.luau`, phiếu này.
-- Đợt 2, 3: `src/Server/Services/{RoomService,StashService,RackService}.luau` (mới), `src/Client/Controllers/Room*.luau` (mới), `src/Client/UI/` các màn của phòng (sau khi bản vẽ được duyệt), `src/Shared/Localization/Strings.luau` (khóa `room.`, `stash.`, chỉ thêm), `docs/DEVLOG.md` (chỉ thêm dòng).
+- Đợt 2, 3: `src/Server/Services/{RoomService,StashService}.luau` (mới; giường trong RoomService, hòm nhận đồ và giá treo trong StashService), `src/Client/Controllers/RoomController.luau` (mới), `src/Client/UI/{ElevatorPanel,ArrangeScreen,RoomHud}.luau` (mới), `src/Shared/Localization/Strings.luau` (khóa `room.`, `stash.`, chỉ thêm), `docs/DEVLOG.md` (chỉ thêm dòng).
 
 ## Cách xem (Tuán tự làm)
 - Đợt 1 là việc thuần kỹ thuật: bằng chứng là test trong PR, chưa có gì mới để nhìn trong game.
