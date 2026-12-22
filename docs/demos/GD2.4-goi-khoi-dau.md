@@ -40,7 +40,7 @@ Người mới và người vừa chết nhận gói khởi đầu ở NPC nhi�
 
 ## File sẽ sửa
 - Đợt 1: `src/Shared/Util/Starter.luau`, `tests/Starter.spec.luau`, phiếu này.
-- Đợt 2: `src/Server/Services/StarterService.luau` (mới), `src/Client/Controllers/Starter*.luau` (mới), `src/Shared/Localization/Strings.luau` (khóa `starter.`, chỉ thêm), có thể `src/Shared/Data/Kit.luau` (nhánh `claude/gd2-*`).
+- Đợt 2: `src/Server/Services/StarterService.luau` (mới), `src/Client/Controllers/StarterController.luau`, `src/Client/UI/StarterPanel.luau` (mới), `src/Shared/Localization/Strings.luau` (khóa `starter.`, chỉ thêm), có thể `src/Shared/Data/Kit.luau` (nhánh `claude/gd2-*`).
 
 ## Cách xem (Tuán tự làm)
 - Đợt 1 là việc thuần kỹ thuật: bằng chứng là test trong PR.
