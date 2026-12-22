@@ -147,9 +147,10 @@ local Remotes: { [string]: RemoteSpec } = {
 
 	-- Căn cứ và phòng riêng (hợp đồng GĐ2.0). Mọi Remote dưới đây chỉ có Service nhận ở place căn cứ.
 	-- Thùng rác (D-089): món bỏ vào bị xóa hẳn trong một giao dịch. Nhận: luồng căn cứ và vòng trận.
+	-- "container": món trong vật đang mở (bản vẽ GĐ2.6-1b ô 2), key như MoveItem (số ô với vật có `cells`).
 	TrashItem = {
 		direction = "toServer",
-		args = { 'from: "cell" | "equip" | "safe" | "quick"', "key: number | string" },
+		args = { 'from: "cell" | "equip" | "safe" | "quick" | "container"', "key: number | string" },
 		rate = 10,
 	},
 	-- Thang máy (D-013, D-089). Nhận: RoomService (luồng phòng riêng và rương kho).
