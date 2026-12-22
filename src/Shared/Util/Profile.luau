@@ -102,6 +102,9 @@ export type Data = {
 	arrival: string?,
 	-- Bộ đồ trên giá treo, theo uid của giá trong `room.objects` (D-089: giá giữ đồ thật).
 	racks: { [string]: PackedInventory }?,
+	-- Kết quả trận gần nhất, để báo khi hiện ra ở bãi xe (bản vẽ GĐ2.6-4b ô 3). Thoát giữa trận tính "dead".
+	-- Profile.raidEnded ghi; nil: chưa đánh trận nào.
+	lastRaid: ("extracted" | "dead")?,
 }
 
 -- Chỗ nhân vật hiện ra ở căn cứ (D-089): "starter" cạnh NPC khởi đầu (người mới), "carpark" bãi xe
@@ -356,6 +359,7 @@ function Profile.raidEnded(data: Data, outcome: "extracted" | "dead")
 		return
 	end
 	data.inRaid = false
+	data.lastRaid = outcome
 	if outcome == "extracted" then
 		data.stats.extracted += 1
 	else
