@@ -71,6 +71,8 @@ function ArrangeScreen.create(actions: Actions): Screen
 	gui.Name = "ArrangeScreen"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Tránh các nút của Roblox ở góc trên (chạy thử 22/12 lần 3: tiêu đề bảng bị nút menu che).
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 18
 	gui.Enabled = false
