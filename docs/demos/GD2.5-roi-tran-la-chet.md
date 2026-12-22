@@ -5,6 +5,7 @@
 - **Nhánh:** `claude/gd2-roi-tran-la-chet` (đợt 3). PR đặt base vào `main`.
 - **Bản thiết kế đã duyệt:** không có UI mới (báo "Bạn đã chết" dùng bản vẽ GĐ2.6-4b ô 3 của GĐ2.3).
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md` (Tuán xác nhận 22/12/2026). Làm ở đợt 3; không dừng chờ ở phiếu con.
+- **Đóng giai đoạn (22/12):** code và test đã vào main (PR 98). Buổi thử trên game Dev còn để ngỏ: 10 trận, rút mạng, Leave. Việc này chờ Tuán publish. Xem mục "Kết quả".
 
 ## Mục tiêu
 Rời trận bằng bất cứ cách nào khi trận chưa xong (bấm Leave, tắt game, rớt mạng, server trận sập, lỗi của game) đều tính là chết, và không vào lại được trận đang chạy. Có bằng chứng đồ không mất, không nhân đôi qua 10 trận liên tiếp.
@@ -56,7 +57,17 @@ D-010, D-035, D-044, D-063, D-081; phiếu giai đoạn GĐ2 dòng GĐ2.5.
 Output test Lune; Output 10 trận trên game Dev (bảng đồ trước, sau, số dòng giao dịch).
 
 ## Tiêu chí đạt
-- [ ] Rời trận bằng mọi cách khi trận chưa xong đều tính là chết; không vào lại trận đang chạy
-- [ ] 10 trận liên tiếp: đồ trước và sau mỗi trận khớp nhật ký giao dịch, không món trùng
-- [ ] Rút dây mạng giữa trận tính là chết
-- [ ] Test Lune xanh; Output không có dòng đỏ; CI xanh
+- [ ] (Studio Stop đạt; Leave và rút mạng chờ game Dev) Rời trận bằng mọi cách khi trận chưa xong đều tính là chết; không vào lại trận đang chạy
+- [ ] (test Lune đạt; trên game Dev chờ) 10 trận liên tiếp: đồ trước và sau mỗi trận khớp nhật ký giao dịch, không món trùng
+- [ ] (chờ game Dev) Rút dây mạng giữa trận tính là chết
+- [x] Test Lune xanh; Output không có dòng đỏ; CI xanh
+
+## Kết quả (đóng GĐ2, 22/12/2026)
+- `tests/RaidSoak.spec.luau` cho 10 trận khớp nhật ký giao dịch: xanh.
+- Chạy thử Studio 22/12 với kho thật của game Dev, bước 5 (`docs/demos/bang-chung/GD2.1/chay-thu-2026-12-22.md`): Stop giữa trận rồi Play lại cho dòng Output "lần trước thoát giữa trận: tính là chết", đạt.
+- Dòng cuối trận đếm thiếu giao dịch chết: đã sửa ở PR 98, trước khi merge.
+- **Chờ Tuán publish game Dev** (không làm được trong Studio):
+  - 10 trận liên tiếp, so số món với dòng cuối trận;
+  - tắt mạng giữa trận;
+  - bấm Leave giữa trận.
+  Ảnh và Output sẽ vào `docs/demos/bang-chung/GD2.5/`. Lần vào đầu tiên trên hồ sơ Dev của tài khoản thử sẽ tính một lần chết, vì lần chạy thử còn để lại dấu "đang trong trận". Đó không phải lỗi.
