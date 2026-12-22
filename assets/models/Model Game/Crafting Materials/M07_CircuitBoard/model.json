@@ -1,0 +1,16 @@
+{
+  "id": "M07_CircuitBoard",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 5244,
+  "studs": [
+    0.69,
+    0.65821,
+    0.08649
+  ],
+  "camera": [
+    44,
+    42
+  ],
+  "blender": "5.3.1"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "M15_Leather",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 10616,
+  "studs": [
+    0.4644,
+    0.83,
+    0.43494
+  ],
+  "camera": [
+    40,
+    27
+  ],
+  "blender": "5.3.1"
+}

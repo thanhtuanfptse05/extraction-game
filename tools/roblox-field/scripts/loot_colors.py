@@ -1,0 +1,78 @@
+"""Fixed atlas tile order, shared between command line and Blender."""
+
+SAMPLES = """17191e 242831 363a40 4d535a 686e73 858b90 b3bbc2 dfe4e6
+fff5e0 e0d4b4 baab88 998b6a 6e644d 504834 433025 2f211d
+8c501b b87722 e6a839 f5c65b ffe290 fff2bd b26d42 df9160
+503124 734533 935a3e b87953 d8a972 63523f 554029 402d21
+5c6d7e 7b8b9b 99a9b9 c5d1dd 1d2733 314460 455f87 6687aa
+742932 b6433f e26351 d4a644 8c8965 716f51 555539 3a3c30
+164935 28724b 519765 97aa78 077356 119868 28c484 64e9a1
+b6fbd2 06473f 226459 4c7969 81927d 988851 706339 484c3c""".split()
+COLORS = SAMPLES
+(
+    black,
+    ink,
+    coal,
+    slate,
+    iron,
+    gray,
+    steel,
+    silver,
+    ivory,
+    cream,
+    tan,
+    khaki,
+    earth,
+    soil,
+    espresso,
+    pitch,
+    ochre,
+    brass,
+    gold,
+    honey,
+    sun,
+    lemon,
+    copper,
+    peach,
+    brown,
+    sienna,
+    hide,
+    clay,
+    thread,
+    bark,
+    leather,
+    mocha,
+    gun,
+    bluegray,
+    alu,
+    frost,
+    night,
+    navy,
+    cobalt,
+    sky,
+    wine,
+    red,
+    coral,
+    mustard,
+    sage,
+    olive,
+    moss,
+    peat,
+    pine,
+    green,
+    leaf,
+    mint,
+    jade,
+    emerald,
+    aqua,
+    seafoam,
+    ice,
+    deep,
+    teal,
+    patina,
+    verdigris,
+    bronze,
+    antique,
+    aged,
+) = range(64)
+ART = 64

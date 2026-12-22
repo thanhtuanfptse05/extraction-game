@@ -1,0 +1,16 @@
+{
+  "id": "M04_CopperWire",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 7984,
+  "studs": [
+    0.33303,
+    0.72,
+    0.13618
+  ],
+  "camera": [
+    29,
+    42
+  ],
+  "blender": "5.3.1"
+}

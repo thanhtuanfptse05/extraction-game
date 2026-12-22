@@ -1,0 +1,16 @@
+{
+  "id": "M08_Battery",
+  "style": "symbols",
+  "meshes": 5,
+  "triangles": 6340,
+  "studs": [
+    0.39,
+    0.31741,
+    0.25243
+  ],
+  "camera": [
+    29,
+    26
+  ],
+  "blender": "5.3.1"
+}

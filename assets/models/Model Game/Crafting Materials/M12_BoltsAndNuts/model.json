@@ -1,0 +1,16 @@
+{
+  "id": "M12_BoltsAndNuts",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 7524,
+  "studs": [
+    0.4935,
+    0.51,
+    0.20581
+  ],
+  "camera": [
+    11,
+    39
+  ],
+  "blender": "5.3.1"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "V13_AntiqueVase",
+  "style": "symbols",
+  "meshes": 1,
+  "triangles": 4316,
+  "studs": [
+    0.84143,
+    0.84143,
+    1.21
+  ],
+  "camera": [
+    24,
+    19
+  ],
+  "blender": "5.3.1"
+}

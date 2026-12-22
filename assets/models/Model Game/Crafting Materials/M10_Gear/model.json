@@ -1,0 +1,16 @@
+{
+  "id": "M10_Gear",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 3014,
+  "studs": [
+    0.56,
+    0.55771,
+    0.1015
+  ],
+  "camera": [
+    26,
+    49
+  ],
+  "blender": "5.3.1"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "V10_HardDrive",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 2084,
+  "studs": [
+    0.37944,
+    0.55,
+    0.10619
+  ],
+  "camera": [
+    40,
+    33
+  ],
+  "blender": "5.3.1"
+}

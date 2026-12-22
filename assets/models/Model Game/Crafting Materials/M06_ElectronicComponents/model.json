@@ -1,0 +1,16 @@
+{
+  "id": "M06_ElectronicComponents",
+  "style": "symbols",
+  "meshes": 3,
+  "triangles": 4108,
+  "studs": [
+    0.66,
+    0.62562,
+    0.27242
+  ],
+  "camera": [
+    39,
+    37
+  ],
+  "blender": "5.3.1"
+}

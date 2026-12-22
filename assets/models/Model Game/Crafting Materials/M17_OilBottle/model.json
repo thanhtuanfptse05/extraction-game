@@ -1,0 +1,16 @@
+{
+  "id": "M17_OilBottle",
+  "style": "symbols",
+  "meshes": 2,
+  "triangles": 2208,
+  "studs": [
+    0.47587,
+    0.24827,
+    0.84
+  ],
+  "camera": [
+    -42,
+    23
+  ],
+  "blender": "5.3.1"
+}
