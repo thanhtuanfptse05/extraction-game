@@ -28,10 +28,10 @@ Người mới và người vừa chết nhận gói khởi đầu ở NPC nhi�
 
 ## Cách làm Claude theo (thiết kế không nói; Tuán đổi được)
 - **Gói tạm:** bộ mẫu hiện có `Data/Kit.luau` (súng mẫu, balo mẫu, dao, túi đeo ngực nhẹ, 90 viên đạn, 2 băng, 2 nước tăng lực, 2 đồ hộp, 2 chai nước, 1 đồng hồ cũ, 1 linh kiện), thêm mác khóa lúc phát. Đồ thật của gói làm ở vòng thiết kế map.
-- **Gói vào thẳng người:** món trang bị vào đúng ô của gói nếu trống, không thì ô cùng nhóm còn trống, không nữa thì vào balo như món thường (ví dụ đang đeo dao của mình thì dao của gói nằm trong balo). Món dùng được vào ngăn dùng nhanh còn trống, như bộ mẫu GĐ1.
-- **Thiếu chỗ:** cả gói phải vừa, thiếu chỗ cho một món là không nhận gì, công tắc giữ nguyên, báo "không đủ chỗ, cất bớt đồ vào rương" (khóa chuỗi thêm ở đợt 2).
+- **Món trang bị của gói:** món trang bị vào đúng ô của gói nếu trống, không thì ô cùng nhóm còn trống, không nữa thì vào balo như món thường (ví dụ đang đeo dao của mình thì dao của gói nằm trong balo). Món dùng được vào ngăn dùng nhanh còn trống, như bộ mẫu GĐ1.
+- **Không vừa balo:** phần không vừa vào hòm nhận đồ trong phòng (bản vẽ 4a, đã duyệt), nên nhận gói không bao giờ thiếu chỗ.
 - **"Mọi chỗ":** người (gồm ô an toàn, ngăn dùng nhanh), rương kho, giá treo và hòm nhận đồ.
-- **Balo hay túi đeo ngực khởi đầu còn đồ của người chơi** (trên người hay trên giá): khi thu lại, đồ của người chơi dồn vào balo trên người sau khi đã nhận gói mới; không đủ chỗ thì không nhận gì (như trên). Không món nào của người chơi mất.
+- **Balo hay túi đeo ngực khởi đầu còn đồ của người chơi** (trên người hay trên giá): khi thu lại, đồ của người chơi dồn vào balo trên người sau khi đã nhận gói mới; không vừa thì vào hòm nhận đồ. Không món nào của người chơi mất.
 - **Đạn trong băng của súng khởi đầu** là số viên, không phải món, nên không mang mác khóa; tháo băng (đổi cấp đạn) thì đạn ra thành đạn thường. Ảnh hưởng tới bán đồ ở GĐ4: ghi lại để xử lý khi làm mua bán.
 
 ## Không làm trong task này
@@ -53,7 +53,7 @@ Output `lune run tests/run`, `luau-lsp analyze`, `stylua --check`, `selene`, hai
 - Người mới có hiểu phải tới NPC khởi đầu để nhận gói không, khi chưa có chuỗi nhiệm vụ đầu.
 
 ## Tiêu chí đạt
-- [ ] Test Lune xanh: mọi món của gói mang mác khóa; nhận gói mới thì món khởi đầu cũ ở mọi chỗ bị thu, đồ thường còn nguyên; đồ của người chơi trong balo khởi đầu không mất; thiếu chỗ thì không đổi gì; công tắc bật khi chết, tắt khi nhận, không cộng dồn, rút không bật
+- [ ] Test Lune xanh: mọi món của gói mang mác khóa; nhận gói mới thì món khởi đầu cũ ở mọi chỗ bị thu, đồ thường còn nguyên; đồ của người chơi trong balo khởi đầu không mất; không vừa balo thì vào hòm nhận đồ; công tắc bật khi chết, tắt khi nhận, không cộng dồn, rút không bật
 - [ ] Người mới hiện cạnh NPC khởi đầu, nhận được gói một lần
 - [ ] Chết rồi nhận lại: chỉ còn đúng một bộ khởi đầu
 - [ ] Vào trận không còn tự phát bộ mẫu

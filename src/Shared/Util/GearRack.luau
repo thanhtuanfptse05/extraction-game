@@ -84,38 +84,6 @@ function GearRack.wear(body: Inv, rack: Inv, baseCells: number, quickSlots: numb
 	return moved
 end
 
--- Món `def` treo được vào ô `slot` của giá không (ô thuộc bộ đồ và hợp nhóm đồ, như ô trang bị trên người).
-function GearRack.accepts(def: Types.ItemDef, slot: string): boolean
-	return table.find(GearRack.SLOTS, slot) ~= nil and table.find(Inventory.slotsFor(def.kind), slot) ~= nil
-end
-
--- Treo một món vào ô trống `slot` của giá (kéo từng món, bản vẽ GĐ2.6 bản 2). Trả về true nếu treo được.
-function GearRack.hang(rack: Inv, defs: Defs, slot: string, stack: Stack): boolean
-	local def = defs[stack.id]
-	if def == nil or rack.equipment[slot] ~= nil or not GearRack.accepts(def, slot) then
-		return false
-	end
-	rack.equipment[slot] = stack
-	return true
-end
-
--- Lấy riêng một món khỏi ô `slot` của giá. Như trên người: balo còn đồ hay túi đeo ngực còn đồ trong ngăn thì
--- không lấy riêng được (đồ bên trong không có chỗ nào khác trên giá); muốn lấy cả bộ thì bấm "Mặc".
-function GearRack.takeOff(rack: Inv, slot: string): Stack?
-	local stack = rack.equipment[slot]
-	if stack == nil then
-		return nil
-	end
-	if slot == "backpack" and next(rack.cells) ~= nil then
-		return nil
-	end
-	if slot == "rig" and next(rack.quick) ~= nil then
-		return nil
-	end
-	rack.equipment[slot] = nil
-	return stack
-end
-
 -- Kiểm giá: luật chung của túi đồ (Inventory.validate) cộng luật riêng của giá.
 function GearRack.validate(rack: Inv, defs: Defs, baseCells: number, quickSlots: number?): { string }
 	local fixedQuick = quickSlots or InventoryConfig.quickSlots

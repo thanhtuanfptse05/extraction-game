@@ -24,7 +24,7 @@ Mỗi người chơi có một phòng riêng trong server căn cứ, lên bằng
 ### Đợt 1: logic thuần có test (nhánh `claude/gd2-phong-kho-logic`)
 - `Util/RoomGrid`: đặt, dời, xoay (90 độ mỗi nấc, nấc lẻ đổi hai cạnh), không ra ngoài lưới, không chồng lấn, không chặn ô trước cửa (bản vẽ 3a), tìm chỗ trống, đặt phòng mặc định, tâm và góc xoay của món để dựng khối xám, kiểm cả phòng.
 - `Util/Stash`: số ô của rương theo loại (`Data/RoomObjects`), đổi giữa dạng hồ sơ (ô khóa chuỗi) và dạng lúc mở (bảng thưa khóa số cho `InventoryMove` với `containerCells`), kiểm mọi rương (uid không nằm ở hai rương). Luật cất, lấy, gộp chồng, đầy thì không cất là của `InventoryMove` (hợp đồng GĐ2.0), không viết lại.
-- `Util/GearRack`: "Mặc" đổi bộ giữa người và giá; treo và lấy từng món (bản vẽ 2a); kiểm giá.
+- `Util/GearRack`: "Mặc" đổi bộ giữa người và giá; kiểm giá. Kéo từng món giữa người, rương và giá là chỗ "rack" của `InventoryMove` (hợp đồng GĐ2.0, luồng điều phối giữ).
 - `Util/RoomSession`: chỗ đặt phòng của mỗi người trong server, danh sách ở thang máy, bảng "Người trong căn cứ" (bạn bè, đã mời, chưa mời; bản vẽ 3b), mời và thu lời mời, ai đang ở phòng nào, ai được dùng đồ trong phòng.
 - `Config/Room`: cỡ lưới theo bậc phòng, vị trí đồ của phòng mặc định, cỡ ô, tốc độ hồi máu của giường.
 
@@ -35,7 +35,7 @@ Mỗi người chơi có một phòng riêng trong server căn cứ, lên bằng
 
 ### Đợt 3: giường, giá treo, hòm nhận đồ, vào phòng bạn
 - Giường (`BedRest`, thuộc tính `Resting`): nằm thì máu hồi `bedHealthPerSecond`; thể lực hồi như thường (đã tự hồi khi đứng yên). Không chữa trạng thái xấu, không hồi đói khát (bản vẽ 3b). Đầy máu tự đứng dậy; đứng dậy khi bấm F lại, khi di chuyển hay khi bị đưa ra khỏi phòng.
-- Giá treo (`RackWear`, màn bảng 2a, 2b): một giao dịch gồm người và giá, ghi `racks[uid]` vào hồ sơ. Kéo từng món giữa người, rương và giá cần thêm hợp đồng (Remote xem và chuyển món của giá), luồng điều phối giữ.
+- Giá treo (`RackWear`, màn bảng 2a, 2b): một giao dịch gồm người và giá, ghi `racks[uid]` vào hồ sơ. Kéo từng món: `MoveItem`, `QuickMove` với chỗ "rack"; mở giá qua móc `ContainerService.registerSource` (kind "rack").
 - Hòm nhận đồ: nguồn vật chứa `takeOnly`, list là `data.mailbox`; gắn cố định trên tường, ngoài lưới (bản vẽ 3a).
 - Vào phòng bạn và mời (`RoomInvite`, `RoomUninvite`): thử với hai người.
 
@@ -57,7 +57,7 @@ Dung lượng hồ sơ: lưới 6 x 5 trừ ô trước cửa lấp kín bằng 
 - **Phòng nằm ở đâu:** mỗi phòng là một khối riêng trong cùng server căn cứ, đặt thành dãy cách xa sảnh; thang máy đưa nhân vật tới cửa phòng. Mỗi người một chỗ trong dãy (số nhỏ nhất còn trống), rời căn cứ thì trả chỗ.
 - **Giá treo, túi đeo ngực:** túi đeo ngực và đồ trong các ngăn nó thêm lên giá cùng balo (Tuán duyệt cùng bản vẽ 2a, 22/12).
 - **Giá treo, các ô:** đội đầu, giáp thân, túi đeo ngực, balo, súng 1, súng 2 (bản vẽ 2a, đã duyệt). Dao, ô an toàn, ô balo gốc (khi không đeo balo) và ngăn dùng nhanh cố định ở lại người.
-- **Giá treo, kéo từng món:** treo một món vào ô trống cùng nhóm như ô trang bị; balo còn đồ hay túi đeo ngực còn đồ trong ngăn thì không lấy riêng khỏi giá (đồ bên trong không có chỗ khác trên giá), muốn lấy thì bấm "Mặc bộ này".
+- **Giá treo, kéo từng món** (luật ở `InventoryMove`, hợp đồng GĐ2.0): đúng nhóm đồ như ô trang bị; balo còn đồ hay túi đeo ngực còn đồ trong ngăn thì không lấy riêng khỏi giá, muốn lấy thì bấm "Mặc bộ này".
 - **Thu lời mời:** người bị thu lời mời mà đang ở trong phòng thì về sảnh thang máy. Bạn bè vào được nhờ là bạn bè, thu lời mời không đẩy họ ra.
 - **Chủ phòng rời căn cứ:** người đang ở trong phòng về sảnh thang máy, mọi lời mời của phòng đó hết.
 - **Ai dùng đồ trong phòng:** chỉ chủ phòng, khi đứng trong phòng mình (mở rương, giường, giá treo, sắp xếp lưới). Khách và bạn bè chỉ nhìn.

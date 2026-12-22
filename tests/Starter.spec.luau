@@ -216,36 +216,49 @@ return function(t)
 		end
 	)
 
-	t.test("thiếu chỗ cho cả gói thì không nhận gì, mọi chỗ về như cũ", function()
-		local s = stores()
-		-- Balo lớn của người chơi đầy đồ thường, chiếm ô balo; gói không còn chỗ.
-		s.body.equipment.backpack = make("gear_backpack_xl", 1)
-		local cells = Inventory.cellCount(s.body, defs, BASE)
-		for index = 1, cells do
-			s.body.cells[index] = make("item_old_watch", 1)
+	t.test(
+		"balo đầy: phần gói không vừa vào hòm nhận đồ, đồ của người chơi giữ nguyên",
+		function()
+			local s = stores()
+			-- Balo lớn của người chơi đầy đồ thường, chiếm ô balo; gói không còn chỗ trên người.
+			s.body.equipment.backpack = make("gear_backpack_xl", 1)
+			local cells = Inventory.cellCount(s.body, defs, BASE)
+			for index = 1, cells do
+				s.body.cells[index] = make("item_old_watch", 1)
+			end
+			s.body.equipment.rig = make("gear_rig_heavy", 1)
+			for index = 1, Inventory.quickCount(s.body, defs) do
+				s.body.quick[index] = make("item_canned_food", 1)
+			end
+			s.body.safe[1] = make("item_parts", 1, "starter")
+			local before: { [string]: string } = {}
+			for uid, stack in everything(s) do
+				if stack.lock ~= "starter" then
+					before[uid] = `{stack.id}x{stack.count}`
+				end
+			end
+			local outcome, reason = claimTx(s)
+			t.eq(outcome, "ok", reason)
+			local after = everything(s)
+			for uid, text in before do
+				t.ok(after[uid] ~= nil, `món {uid} còn`)
+				t.eq(`{after[uid].id}x{after[uid].count}`, text)
+			end
+			t.ok(#s.mailbox > 0, "phần không vừa nằm trong hòm nhận đồ")
+			for _, stack in s.mailbox do
+				t.eq(stack.lock, "starter", "món trong hòm mang mác khóa")
+			end
+			local totals: { [string]: number } = {}
+			for _, stack in after do
+				if stack.lock == "starter" then
+					totals[stack.id] = (totals[stack.id] or 0) + stack.count
+				end
+			end
+			for id, n in kitTotals() do
+				t.eq(totals[id], n, `đủ {id} của gói (trên người và trong hòm)`)
+			end
 		end
-		s.body.quick[1] = make("item_canned_food", 1)
-		s.body.equipment.rig = make("gear_rig_heavy", 1)
-		for index = 2, Inventory.quickCount(s.body, defs) do
-			s.body.quick[index] = make("item_canned_food", 1)
-		end
-		s.body.safe[1] = make("item_parts", 1, "starter")
-		local before: { [string]: string } = {}
-		for uid, stack in everything(s) do
-			before[uid] = `{stack.id}x{stack.count}`
-		end
-		local outcome, reason = claimTx(s)
-		t.eq(outcome, "aborted")
-		t.eq(reason, "starter.no_room")
-		local after = everything(s)
-		for uid, text in before do
-			t.ok(after[uid] ~= nil, `món {uid} còn`)
-			t.eq(`{after[uid].id}x{after[uid].count}`, text)
-		end
-		for uid in after do
-			t.ok(before[uid] ~= nil, `không có món lạ {uid}`)
-		end
-	end)
+	)
 
 	t.test(
 		"ô trang bị của gói đã có đồ thường: món của gói vào balo, đồ thường giữ nguyên",

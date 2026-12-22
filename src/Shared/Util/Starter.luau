@@ -9,12 +9,13 @@
 --   * Đồ trong gói mang mác khóa "starter": không bán, không trao đổi, không lục được từ xác (D-015, D-052).
 --   * Mỗi người chỉ có một bộ đồ khởi đầu: nhận gói mới thì thu lại mọi món khởi đầu cũ ở mọi chỗ: trên người
 --     (cả ô an toàn, ngăn dùng nhanh), rương kho, giá treo, hòm nhận đồ (D-066).
+--   * Đồ vào balo; không vừa thì vào hòm nhận đồ trong phòng (bản vẽ GĐ2.6 bản 4a, Tuán duyệt 22/12). Hòm nhận đồ
+--     không giới hạn ô, nên nhận gói không bao giờ thiếu chỗ.
 -- Cách làm Claude theo (phiếu GĐ2.4, thiết kế không nói):
---   * Gói vào thẳng người. Món trang bị vào đúng ô của gói nếu trống, không thì ô cùng nhóm còn trống, không nữa thì
---     vào balo như món thường. Món dùng được (đồ y tế, ăn uống) vào ngăn dùng nhanh còn trống, như bộ mẫu GĐ1.
+--   * Món trang bị vào đúng ô của gói nếu trống, không thì ô cùng nhóm còn trống, không nữa thì vào balo như món
+--     thường. Món dùng được (đồ y tế, ăn uống) vào ngăn dùng nhanh còn trống, như bộ mẫu GĐ1.
 --   * Thu lại balo hay túi đeo ngực khởi đầu mà trong đó còn đồ của người chơi: đồ đó dồn vào balo trên người
---     (sau khi đã nhận gói mới), không món nào mất.
---   * Cả gói phải vừa: thiếu chỗ cho một món là không nhận gì, công tắc giữ nguyên (lý do "starter.no_room").
+--     (sau khi đã nhận gói mới), không vừa thì vào hòm nhận đồ; không món nào mất.
 
 local Inventory = require("./Inventory")
 local InventoryMove = require("./InventoryMove")
@@ -173,13 +174,25 @@ local function toQuick(inv: Inv, defs: Defs, id: string)
 	end
 end
 
--- Thêm gói vào người (không thu bộ cũ). Trả về (true, số đã thêm của từng loại) hoặc (false, ..., lý do) khi
--- thiếu chỗ; khi false, người có thể đã bị sửa dở: chỉ gọi trong giao dịch, hoặc qua `Starter.claim`.
-function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, Counts, string?)
+-- Đưa một món vào balo trên người; phần không vừa vào cuối hòm nhận đồ. Trả về true nếu có phần vào hòm.
+local function stow(stores: Stores, ctx: Context, stack: Stack): boolean
+	local _, placed = Inventory.insert(stores.body, ctx.defs, ctx.baseCells, stack, false)
+	if not placed and stack.count > 0 then
+		table.insert(stores.mailbox, stack)
+		return true
+	end
+	return false
+end
+
+-- Thêm gói vào người (không thu bộ cũ); không vừa thì vào hòm nhận đồ. Trả về (true, số đã thêm của từng loại,
+-- nil, số chồng vào hòm) hoặc (false, ..., lý do) khi gói hỏng ("starter.bad_kit"); khi false, các chỗ chứa có
+-- thể đã bị sửa dở: chỉ gọi trong giao dịch, hoặc qua `Starter.claim`.
+function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, Counts, string?, number)
 	local inv = stores.body
 	local defs = ctx.defs
 	local added: Counts = {}
 	local leftovers: { Stack } = {}
+	local mailed = 0
 
 	-- 1. Món trang bị: balo và túi đeo ngực vào trước để số ô, số ngăn đúng cho các bước sau.
 	local order: { string } = {}
@@ -196,7 +209,7 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 	for _, slot in order do
 		local def = defs[kit.equipment[slot]]
 		if def == nil then
-			return false, added, "starter.bad_kit"
+			return false, added, "starter.bad_kit", mailed
 		end
 		local mag, ammo = ctx.magFor(def.id)
 		local stack = lockedStack(def, 1, mag)
@@ -226,34 +239,31 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 	local own: { Stack } = {}
 	displaced(inv, defs, ctx.baseCells, own)
 	for _, stack in own do
-		local _, placed = Inventory.insert(inv, defs, ctx.baseCells, stack, false)
-		if not placed and stack.count > 0 then
-			return false, added, "starter.no_room"
+		if stow(stores, ctx, stack) then
+			mailed += 1
 		end
 	end
 
-	-- 3. Món trang bị không có ô trống, rồi đồ của gói, vào balo như nhặt (chỉ gộp với món khởi đầu cùng loại).
+	-- 3. Món trang bị không có ô trống, rồi đồ của gói, vào balo như nhặt (chỉ gộp với món khởi đầu cùng loại);
+	-- không vừa thì vào hòm nhận đồ.
 	for _, stack in leftovers do
-		local _, placed = Inventory.insert(inv, defs, ctx.baseCells, stack, false)
-		if not placed then
-			return false, added, "starter.no_room"
+		if stow(stores, ctx, stack) then
+			mailed += 1
 		end
 	end
 	for _, entry in kit.items do
 		local def = defs[entry.item]
-		if def == nil or entry.count <= 0 then
-			return false, added, "starter.bad_kit"
+		if def == nil or entry.count <= 0 or entry.count ~= math.floor(entry.count) then
+			return false, added, "starter.bad_kit", mailed
 		end
 		local remaining = entry.count
 		while remaining > 0 do
 			local amount = math.min(def.stack, remaining)
-			local stack = lockedStack(def, amount, nil)
-			local moved, placed = Inventory.insert(inv, defs, ctx.baseCells, stack, false)
-			if not placed and stack.count > 0 then
-				return false, added, "starter.no_room"
+			if stow(stores, ctx, lockedStack(def, amount, nil)) then
+				mailed += 1
 			end
-			remaining -= moved
-			added[def.id] = (added[def.id] or 0) + moved
+			remaining -= amount
+			added[def.id] = (added[def.id] or 0) + amount
 		end
 	end
 
@@ -264,12 +274,13 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 			toQuick(inv, defs, entry.item)
 		end
 	end
-	return true, added, nil
+	return true, added, nil, mailed
 end
 
 -- Nhận gói: thu lại bộ cũ ở mọi chỗ, dồn đồ của người chơi khỏi balo, túi ngực trên giá vừa bị thu, rồi thêm gói
--- mới vào người. Trả về (true, đã thu, đã thêm) hoặc (false, đã thu, đã thêm, lý do); khi false phải hủy giao dịch.
-function Starter.claim(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, Counts, Counts, string?)
+-- mới vào người. Trả về (true, đã thu, đã thêm, nil, số chồng vào hòm nhận đồ) hoặc (false, đã thu, đã thêm, lý do,
+-- ...); khi false phải hủy giao dịch.
+function Starter.claim(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, Counts, Counts, string?, number)
 	local recalled = Starter.recall(stores)
 	-- Đồ của người chơi trong balo hay túi đeo ngực khởi đầu đang treo trên giá: rời giá, về người. Giá chỉ có ô
 	-- của balo và ngăn của túi (GearRack), nên mất balo hay túi là mọi món trong đó nằm ngoài giới hạn.
@@ -277,17 +288,16 @@ function Starter.claim(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, 
 	for _, rack in stores.racks do
 		displaced(rack, ctx.defs, ctx.baseCells, fromRacks)
 	end
-	local ok, added, reason = Starter.give(stores, kit, ctx)
+	local ok, added, reason, mailed = Starter.give(stores, kit, ctx)
 	if not ok then
-		return false, recalled, added, reason
+		return false, recalled, added, reason, mailed
 	end
 	for _, stack in fromRacks do
-		local _, placed = Inventory.insert(stores.body, ctx.defs, ctx.baseCells, stack, false)
-		if not placed and stack.count > 0 then
-			return false, recalled, added, "starter.no_room"
+		if stow(stores, ctx, stack) then
+			mailed += 1
 		end
 	end
-	return true, recalled, added, nil
+	return true, recalled, added, nil, mailed
 end
 
 return Starter

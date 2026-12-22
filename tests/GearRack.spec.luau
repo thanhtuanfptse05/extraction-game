@@ -161,37 +161,4 @@ return function(t)
 		local problems = GearRack.validate(rack, defs, BASE)
 		t.ok(#problems >= 4, `cần ít nhất 4 lỗi, có {#problems}: {table.concat(problems, "; ")}`)
 	end)
-	t.test(
-		"kéo từng món: chỉ treo đúng nhóm đồ vào ô trống của giá, dao không lên giá",
-		function()
-			local rack = GearRack.new()
-			local gun = make("wpn_rifle_sample", 1)
-			t.ok(GearRack.accepts(defs[gun.id], "gun2"), "súng vào ô súng 2")
-			t.eq(GearRack.accepts(defs[gun.id], "armor"), false, "súng không vào ô giáp")
-			t.eq(GearRack.accepts(defs.wpn_knife, "melee"), false, "giá không có ô dao")
-			t.ok(GearRack.hang(rack, defs, "gun1", gun), "treo súng")
-			t.eq(GearRack.hang(rack, defs, "gun1", make("wpn_rifle_sample", 1)), false, "ô đã có món")
-			t.eq(GearRack.hang(rack, defs, "backpack", make("med_bandage", 1)), false, "băng không phải balo")
-			t.eq(GearRack.takeOff(rack, "gun1"), gun, "lấy lại đúng món")
-			t.eq(GearRack.takeOff(rack, "gun1"), nil, "ô trống thì không lấy được gì")
-			t.ok(GearRack.isEmpty(rack))
-		end
-	)
-
-	t.test(
-		"balo hay túi đeo ngực trên giá còn đồ thì không lấy riêng được, Mặc thì được",
-		function()
-			local body = fullSet()
-			local rack = GearRack.new()
-			GearRack.wear(body, rack, BASE)
-			t.eq(GearRack.takeOff(rack, "backpack"), nil, "balo còn đồ")
-			t.eq(GearRack.takeOff(rack, "rig"), nil, "túi đeo ngực còn đồ trong ngăn")
-			t.ok(rack.equipment.backpack ~= nil and rack.equipment.rig ~= nil, "cả hai vẫn trên giá")
-			t.ok(GearRack.takeOff(rack, "gun1") ~= nil, "súng lấy riêng được")
-			rack.cells = {}
-			rack.quick = {}
-			t.ok(GearRack.takeOff(rack, "backpack") ~= nil, "balo rỗng lấy riêng được")
-			t.ok(GearRack.takeOff(rack, "rig") ~= nil, "túi rỗng lấy riêng được")
-		end
-	)
 end
