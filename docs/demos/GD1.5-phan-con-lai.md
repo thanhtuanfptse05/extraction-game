@@ -49,7 +49,7 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 
 **Đợt 4:**
 9. Đèn: `LightService` (server) gắn chùm sáng thật (tầm, độ sáng, góc lấy từ `light` của món đèn) vào đèn pin trong tay hoặc mũ có đèn; bật tắt qua Remote `ToggleLight` (server kiểm tần suất, kiểm còn độ bền, kiểm đang cầm đèn hay đội mũ có đèn); mỗi 0,5 giây trừ độ bền theo `light.drain`; đặt `LightOn` lên nhân vật. Độ bền đổi ngoài giao dịch nên ghi qua `DataService.saveBody` khi hết trận như đạn trong băng.
-10. `VisionController`: đèn bật thì vùng nhìn rõ ban đêm dài theo chùm đèn (`Light.coneRange`). Luồng giáp dùng `Light.detectRange` trong `EnemyService`.
+10. `VisionController`: đèn bật thì vùng nhìn rõ ban đêm dài theo chùm đèn (`Light.coneRange`). Luồng giáp dùng `Light.detectRange` trong `EnemyService`. Từ 22/12 vùng nhìn giới hạn của người chơi đã tắt (Tuán bỏ, map lo phần che khuất), nên đèn chỉ còn chiếu sáng và làm địch thấy mình xa hơn.
 11. Chỉ báo đèn trên HUD theo bản vẽ (`UI/LightHud`, `LightController`): loại đèn, Bật, Tắt, Hết, thanh độ bền vàng, dưới 20% cam, hết thì đỏ; phím L (đề xuất duyệt cùng bản vẽ). PC: góc dưới phải trên ô vũ khí; máy cảm ứng: góc trên phải, chưa có nút bóng đèn (nút cảm ứng làm ở GĐ6). Dùng đèn pin: `ItemUseService.registerUse("light", { replace })` gọi `WeaponService.hold` của luồng giáp (PR 59); bấm phím ngăn thì cầm đúng món trong ngăn đó (`source` của hợp đồng v5); đèn pin đang cầm hiện trên tay phải (model `HeldLight` qua `Spawner`).
 12. Model thật cho đèn pin và mũ có đèn khi luồng model có (hiện là khối xám dự phòng).
 

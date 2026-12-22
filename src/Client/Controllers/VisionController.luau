@@ -1,5 +1,6 @@
 --!strict
 -- Tầm nhìn giới hạn (bản giao phần 1, D-005), phía máy người chơi.
+-- ĐANG TẮT (Config/Vision.enabled = false): Tuán bỏ việc hạn chế tầm nhìn của người chơi ngày 22/12.
 -- Vùng nhìn tính từ nhân vật, không tính từ camera:
 --   * Thế giới tối; nhân vật mang ba đèn có đổ bóng. Bóng của tường chính là mảng tối sau vật cản.
 --     - đèn nón phía trước: vùng nhìn rõ
@@ -246,6 +247,9 @@ end
 
 -- Điểm có nằm trong vùng nhìn rõ (nón phía trước hoặc vòng quanh thân) lúc này không.
 function VisionController.inClearZone(point: Vector3): boolean
+	if not Config.enabled then
+		return true -- không giới hạn vùng nhìn thì chỗ nào cũng thấy rõ
+	end
 	local cam = workspace.CurrentCamera
 	local player = Players.LocalPlayer
 	local character = player and player.Character
