@@ -284,6 +284,29 @@ export type RoomObjectDef = {
 	cells: number?, -- chỉ rương kho: số ô chứa đồ (D-012)
 }
 
+-- Một người đang ở cùng căn cứ, trong phần mời vào phòng của bảng thang máy (bản vẽ GĐ2.6-3b).
+-- "friend": bạn bè Roblox, tự thấy phòng mình nên không cần mời; "invited": đã mời; "none": chưa mời.
+export type RoomPersonStatus = "friend" | "invited" | "none"
+export type RoomPerson = {
+	userId: number,
+	name: string, -- tên hiển thị của người chơi, không dịch
+	status: RoomPersonStatus,
+}
+
+-- Bảng gói khởi đầu ở NPC (bản vẽ GĐ2.6-4a, 4b). `claimable`: quyền nhận đang bật; `recall`: số món khởi
+-- đầu cũ ở mọi chỗ sẽ bị thu lại khi nhận (D-066).
+export type StarterView = {
+	claimable: boolean,
+	recall: number,
+}
+
+-- Giá treo bộ đồ đang mở, gửi về máy người chơi trong ContainerView (D-089). `equipment`: sáu ô của giá
+-- (InventoryMove.RACK_SLOTS); `inside`: đồ trong balo và túi đeo ngực trên giá, chỉ để xem.
+export type RackView = {
+	equipment: { [string]: Stack },
+	inside: { Stack },
+}
+
 -- Một dòng trong bảng thang máy (D-013, D-089): phòng mà người chơi được vào.
 -- "own": phòng của mình. "friend": bạn bè Roblox đang ở cùng căn cứ, vào chỉ để nhìn. "invited": được chủ mời.
 export type RoomAccess = "own" | "friend" | "invited"

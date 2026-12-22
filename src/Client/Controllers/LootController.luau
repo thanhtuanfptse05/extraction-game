@@ -249,6 +249,7 @@ function LootController:Start()
 				cells = if type(view.cells) == "number" then view.cells else nil,
 				slots = if type(view.slots) == "table" then view.slots else nil,
 				takeOnly = view.takeOnly == true,
+				rack = if type(view.rack) == "table" then view.rack else nil,
 			}
 			switching = nil
 			setOpen(true)
