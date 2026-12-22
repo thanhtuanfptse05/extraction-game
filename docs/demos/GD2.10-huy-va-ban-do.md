@@ -11,8 +11,8 @@
 
 ## Sẽ làm
 - **Nút hủy (9e):**
-  - Nút tròn đỏ 44, dấu ✕ (`UI/RedButton`), bên phải bảng tiến độ dưới tâm ngắm (`UI/ProgressHud`, khe 8). Bảng hiện thì nút hiện. Dùng cho dùng đồ và lục đồ.
-  - Lúc thay đạn, thanh thay đạn trên cụm vũ khí (`UI/CombatHud`) có cùng nút bên phải. Ở đó là thanh có sẵn, nên nút đặt cạnh thanh đó, không dời thanh.
+  - Nút tròn đỏ 44, dấu ✕ (`UI/RedButton`), bên phải bảng tiến độ dưới tâm ngắm (`UI/ProgressHud`, khe 8). Bảng hiện thì nút hiện.
+  - Một bảng dùng chung cho dùng đồ, lục đồ và thay đạn, đúng như 9e. Thay đạn trước đây có thanh riêng trên cụm vũ khí; giờ nó hiện ở bảng chung ("Đang thay đạn" kèm số giây), qua `UI/ProgressState`. Thanh trên cụm vũ khí chỉ còn cho lúc cầm súng lên (việc này không hủy được).
   - Bấm chuột hay chạm đều được. Trên PC thêm phím X (hành động `cancel`), chữ phím ở góc dưới phải nút, chỉ hiện khi chơi bằng bàn phím.
   - Máy chủ hủy việc qua Remote `CancelAction`: ActionService (dùng đồ, lục đồ) và WeaponService (thay đạn, qua `ActionService.onCancelRequest`). Món không bị trừ, băng đạn giữ số cũ.
   - Hủy xong thì hiện báo ngắn "Đã hủy" (`action.cancelled`). Hành động `cancel` chỉ bật khi có việc hủy được (`UI/CancelState`).
@@ -29,13 +29,15 @@
   - Đang mở vẫn đi lại được. Màn "map" trong UIState chặn bắn, ngắm, dùng nhanh, thay đạn, tương tác (các controller đó không nhận khi có màn mở) và nhả chuột để bấm. HUD không ẩn (HudHideController bỏ qua "map"). Cụm cảm ứng giữ cần di chuyển (PR 110).
   - Trong phòng riêng không có bản đồ nhỏ và không mở được bản đồ.
 
+## Khác bản vẽ
+- Khung trại lớn và vòng vùng bản đồ nhỏ là nét liền thay cho nét đứt, vì `UIStroke` của Roblox chưa có nét đứt.
+
 ## Không làm trong task này
 - Phóng to, kéo bản đồ, đánh dấu điểm (bản vẽ để sau).
 - Đổi luật việc gì làm đứt việc đang làm.
-- Nét đứt: Roblox `UIStroke` chưa có nét đứt, nên khung trại lớn và vòng bản đồ nhỏ là nét liền.
 
 ## File sẽ sửa
-- Mới: `src/Client/UI/{RedButton,KeyChip,CancelState,MapScreen}.luau`, `src/Client/Controllers/CancelController.luau`.
+- Mới: `src/Client/UI/{RedButton,KeyChip,CancelState,ProgressState,MapScreen}.luau`, `src/Client/Controllers/CancelController.luau`.
 - Sửa UI: `src/Client/UI/{ProgressHud,CombatHud,Minimap,RedButton,UIState}.luau`.
 - Sửa controller: `src/Client/Controllers/{MinimapController,HudHideController,QuickBarController}.luau`.
 - Sửa server: `src/Server/Services/{ActionService,WeaponService}.luau`.
@@ -44,7 +46,7 @@
 ## Cách xem (Tuán tự làm)
 1. `git checkout claude/gd2-huy-va-ban-do`, rồi bật Rojo hai place.
 2. Place trận, Play trên PC. Dùng băng gạc: bảng tiến độ có nút đỏ ✕ với chữ X. Bấm nút (hoặc phím X) thì bảng tắt, băng gạc còn nguyên, hiện "Đã hủy" giữa mép trên.
-3. Bấm R thay đạn, rồi bấm X: thanh thay đạn tắt, băng giữ số viên cũ.
+3. Bấm R thay đạn: "Đang thay đạn" hiện ở cùng bảng dưới tâm ngắm, có nút hủy. Bấm X: bảng tắt, băng giữ số viên cũ.
 4. Lục một thùng, bấm X: dừng lục.
 5. Bấm M (hoặc bấm bản đồ nhỏ): bảng bản đồ hiện, có điểm rút A và B, khu nhiệm vụ, trại lớn, mũi tên của mình kèm vòng tròn. Vừa đi vừa xem mũi tên chạy. Bấm chuột trái không bắn. Bấm M, ✕, hoặc bấm ra ngoài bảng để đóng. Mở bản đồ rồi bấm Tab: bản đồ đóng, túi đồ mở.
 6. Place căn cứ: bấm M thấy các khu của sảnh kèm tên. Vào phòng riêng: không còn bản đồ nhỏ, M không mở gì.

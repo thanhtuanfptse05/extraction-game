@@ -1,7 +1,7 @@
 --!strict
--- Việc nào đang chạy mà người chơi hủy được bằng nút hủy hay phím X (bản vẽ GĐ1.6-9e): dùng đồ và lục đồ (bảng tiến
--- độ, UI/ProgressHud), thay đạn (thanh trên cụm vũ khí, UI/CombatHud). Mỗi nơi báo việc của mình; CancelController
--- bật hành động cancel khi có ít nhất một việc.
+-- Có việc nào đang chạy mà người chơi hủy được bằng nút hủy hay phím X không (bản vẽ GĐ1.6-9e). Hiện chỉ có nguồn
+-- "progress": UI/ProgressHud đang hiện bảng tiến độ (dùng đồ, lục đồ, thay đạn). CancelController bật hành động
+-- cancel khi có ít nhất một nguồn.
 
 local CancelState = {}
 

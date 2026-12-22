@@ -1,5 +1,6 @@
 --!strict
--- Thanh tiến trình dưới tâm ngắm khi lục đồ, dùng đồ (màn 1 của docs/design/ui-chang-a.png),
+-- Thanh tiến trình dưới tâm ngắm khi lục đồ, dùng đồ, thay đạn (màn 1 của docs/design/ui-chang-a.png, bản vẽ
+-- GĐ1.6-9e: một bảng dùng chung, việc nào cũng đi qua UI/ProgressState),
 -- và gợi ý phím tương tác khi đứng gần rương hay đồ dưới đất.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,6 +9,7 @@ local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local CancelState = require(script.Parent.CancelState)
+local ProgressState = require(script.Parent.ProgressState)
 local InputMode = require(script.Parent.InputMode)
 local RedButton = require(script.Parent.RedButton)
 local Scale = require(script.Parent.Kit.Scale)
@@ -25,12 +27,7 @@ local CANCEL_SIZE = 44
 local CANCEL_GAP = 8
 local TIME_WIDTH = 64 -- chỗ cho "0,9 s" bên phải
 
-export type Action = {
-	labelKey: string,
-	labelArgs: { [string]: any }?,
-	duration: number,
-	startedAt: number, -- os.clock() của máy người chơi
-}
+export type Action = ProgressState.Action
 
 export type Hud = {
 	setAction: (Action?) -> (),
@@ -192,13 +189,12 @@ function ProgressHud.create(parent: Instance): Hud
 	promptLabel.TextWrapped = false
 	promptLabel.Parent = prompt
 
-	local action: Action? = nil
 	local promptState: { key: string?, textKey: string?, args: { [string]: any }? } = {}
 
 	local function render()
-		local current = action
+		local current = ProgressState.current()
 		row.Visible = current ~= nil
-		CancelState.set("action", current ~= nil)
+		CancelState.set("progress", current ~= nil)
 		if current then
 			local elapsed = os.clock() - current.startedAt
 			local left = math.max(0, current.duration - elapsed)
@@ -215,11 +211,12 @@ function ProgressHud.create(parent: Instance): Hud
 	end
 
 	Text.onLanguageChanged(render)
+	ProgressState.onChanged(render)
 	gui.Parent = parent
 
 	return {
 		setAction = function(newAction: Action?)
-			action = newAction
+			ProgressState.set("action", newAction)
 			render()
 		end,
 		setPrompt = function(key: string?, textKey: string?, args: { [string]: any }?)
