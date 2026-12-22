@@ -45,7 +45,8 @@ local ROW_HEIGHT = 30 -- dòng của thẻ món (bản vẽ: chữ 14, đệm 6)
 local REASON_TEXT = "#B8322A" -- chữ lý do trên nền đỏ nhạt (bản vẽ: .why)
 local BAR_WIDTH = 84
 
-local ACTION_ORDER: { BagView.ActionName } = { "take", "wear", "equip", "unequip", "use", "split", "drop" }
+-- "trash": nút Xóa ở căn cứ thay cho Vứt (bản vẽ GĐ2.6 bảng 1a chú thích 6).
+local ACTION_ORDER: { BagView.ActionName } = { "take", "wear", "equip", "unequip", "use", "split", "drop", "trash" }
 local VARIANTS: { [string]: Tokens.ButtonVariant } = {
 	take = "primary",
 	wear = "secondary",
@@ -54,6 +55,7 @@ local VARIANTS: { [string]: Tokens.ButtonVariant } = {
 	use = "primary",
 	split = "secondary",
 	drop = "danger",
+	trash = "danger",
 }
 local ROW_KEYS: { [string]: string } = {
 	tier = "bag.row.tier",

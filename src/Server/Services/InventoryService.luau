@@ -1,5 +1,6 @@
 --!strict
--- Túi đồ của người chơi trong trận (bản giao phần 5, D-009; kế hoạch A6). Server giữ bản gốc.
+-- Túi đồ của người chơi (bản giao phần 5, D-009; kế hoạch A6). Server giữ bản gốc. Chạy ở trận và căn cứ (GĐ2.1:
+-- túi đồ, ô dùng nhanh, ăn uống dùng được ở căn cứ).
 --   * Đồ trên người đọc từ hồ sơ khi vào game và ghi lại vào hồ sơ sau mỗi giao dịch (GĐ0.4):
 --     rút thì đồ còn nguyên cho trận sau, thoát game ngoài trận cũng giữ nguyên (D-010, D-012).
 --   * Vào trận khi quyền nhận gói khởi đầu đang bật (người mới, hoặc vừa chết; D-012, D-051):
@@ -21,16 +22,19 @@ local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
 local TransactionService = require(script.Parent.TransactionService)
 
-local InventoryService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local InventoryService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 InventoryService.defs = Items.byId
 InventoryService.baseCells = Config.baseCells
+
+local BASE_SAVE_EVERY = 10 -- giây (TẠM): ở căn cứ ghi lại túi đồ đều đặn, xem Start
 
 local inventories: { [Player]: Types.Inventory } = {}
 local startTotals: { [Player]: { [string]: number } } = {}
@@ -183,6 +187,19 @@ function InventoryService:Start()
 		inventories[player] = nil
 		startTotals[player] = nil
 	end)
+
+	-- Căn cứ: độ bền đèn pin đổi ngoài giao dịch (như đạn trong băng trong trận). Trận ghi lại lúc hết trận; căn cứ
+	-- không có lúc đó nên ghi đều đặn, để rời game ở căn cứ không trả lại độ bền đã hao.
+	if Place.role() == "base" then
+		task.spawn(function()
+			while true do
+				task.wait(BASE_SAVE_EVERY)
+				for player, inv in inventories do
+					DataService.saveBody(player, inv)
+				end
+			end
+		end)
+	end
 
 	Net.on("EquipItem", function(player: Player, cell: any)
 		local inv = inventories[player]

@@ -5,6 +5,8 @@
 --   * Từ hai thứ lục được trở lên trước mặt: gợi ý thành danh sách cạnh tâm ngắm (bản vẽ GĐ1.6 bản 2b);
 --     lăn chuột đổi dòng (camera không thu phóng lúc đó), F hoặc bấm một dòng để mở. Thứ tự: Util/LootPick.
 --   * Thanh tiến trình dưới tâm ngắm khi đang lục hoặc dùng đồ.
+--   * Căn cứ (GĐ2.6 bản vẽ 3b khung 3): rương, hòm, giá trong phòng của người khác (thuộc tính RoomOwner khác mình)
+--     không có viền, không có gợi ý. Server vẫn tự từ chối mở.
 
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -13,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local LootPick = require(ReplicatedStorage.Shared.Util.LootPick)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -30,7 +33,7 @@ local INTERACT_KEY = Enum.KeyCode.F
 local FACING_COS = math.cos(math.rad(60)) -- phải quay về phía vật trong khoảng này
 local HIGHLIGHT_RANGE = 70
 
-local InteractController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local InteractController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 export type Nearby = { target: Instance, titleKey: string }
 
@@ -113,6 +116,12 @@ local function isCorpseAlive(target: Instance): boolean
 	return humanoid ~= nil and humanoid.Health > 0
 end
 
+-- Vật trong phòng riêng của người khác (luồng phòng riêng gắn RoomOwner = userId chủ phòng).
+local function othersRoom(target: Instance): boolean
+	local owner = target:GetAttribute(Attributes.RoomOwner)
+	return type(owner) == "number" and owner ~= 0 and owner ~= (Players.LocalPlayer :: Player).UserId
+end
+
 -- Vật có thấy được (trong vùng nhìn rõ, không bị che) không.
 local function visible(target: Instance, position: Vector3): boolean
 	return not VisionController.isHidden(target) and VisionController.inClearZone(position)
@@ -126,7 +135,7 @@ local function update()
 	local byId: { [string]: Instance } = {}
 	for _, target in CollectionService:GetTagged(CONTAINER_TAG) do
 		local position = positionOf(target)
-		if position == nil or root == nil or isCorpseAlive(target) then
+		if position == nil or root == nil or isCorpseAlive(target) or othersRoom(target) then
 			if highlights[target] then
 				highlights[target].Enabled = false
 			end

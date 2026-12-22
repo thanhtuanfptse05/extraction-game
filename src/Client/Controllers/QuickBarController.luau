@@ -40,7 +40,7 @@ local BAR_CORNER = 16
 local BAR_PADDING = 6
 local BAR_LIP = 4
 
-local QuickBarController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local QuickBarController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 QuickBarController.keys = KEYS
 

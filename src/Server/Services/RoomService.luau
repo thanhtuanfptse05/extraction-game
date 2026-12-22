@@ -484,14 +484,28 @@ local function learnFriends(player: Player)
 	end
 end
 
-local function onJoin(player: Player)
-	local data = DataService.waitFor(player)
+-- Dựng phòng của người chơi nếu hồ sơ đã mở mà phòng chưa có. Gọi từ lúc vào server và từ móc điểm hiện (hai
+-- Service cùng chờ hồ sơ, không biết bên nào chạy trước).
+local function ensureRoom(player: Player): Built?
+	local room = built[player.UserId]
+	if room then
+		return room
+	end
+	local data = DataService.get(player)
 	if data == nil or player.Parent ~= Players then
-		return
+		return nil
 	end
 	local slot = RoomSession.join(session, player.UserId)
 	prepare(player, data)
-	built[player.UserId] = build(player.UserId, slot, data)
+	local made = build(player.UserId, slot, data)
+	built[player.UserId] = made
+	return made
+end
+
+local function onJoin(player: Player)
+	if DataService.waitFor(player) == nil or ensureRoom(player) == nil then
+		return
+	end
 	-- Hỏi Roblox ai là bạn bè (gọi mạng, có thể chậm): sau khi phòng đã dựng.
 	learnFriends(player)
 	refreshPanels()
@@ -522,9 +536,9 @@ local function onLeave(player: Player)
 	refreshPanels()
 end
 
--- Điểm hiện trong phòng của người chơi (vào game lại, D-089). nil khi phòng chưa dựng xong.
+-- Điểm hiện trong phòng của người chơi (vào game lại, D-089). nil khi hồ sơ chưa mở.
 function RoomService.spawnCFrame(player: Player): CFrame?
-	local room = built[player.UserId]
+	local room = ensureRoom(player)
 	return if room then room.spawn else nil
 end
 

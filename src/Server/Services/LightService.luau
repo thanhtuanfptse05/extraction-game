@@ -33,7 +33,7 @@ local HELD_NAME = "HeldLight" -- khác "HeldItem" của HeldVisualService (nó x
 local BEAM_NAME = "LightBeam"
 local BEAM_COLOR = Color3.fromRGB(255, 244, 214)
 
-local LightService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local LightService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 type State = {
 	uid: string?, -- món đèn đang bật; nil là đang tắt

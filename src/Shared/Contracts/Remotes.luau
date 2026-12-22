@@ -137,6 +137,8 @@ local Remotes: { [string]: RemoteSpec } = {
 	},
 
 	-- Rút, chết, tổng kết (A7)
+	-- Ở căn cứ (GĐ2.1): nút "Vào trận" của bảng ở bãi xe (bản vẽ GĐ2.6-4b ô 5); server kiểm còn sống, đứng gần
+	-- xe, không đang chuyển place.
 	NewRaid = { direction = "toServer", args = {}, rate = 1 },
 	-- Nút sau trận khi game có hai place (GĐ0.5 đợt 2): về căn cứ. Server chỉ nhận khi trận của người đó
 	-- đã hết (rút hoặc chết) và chưa đang chuyển place.

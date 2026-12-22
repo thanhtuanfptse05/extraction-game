@@ -18,7 +18,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local CAM = Config.camera
 local BIND_NAME = "GameThirdPersonCamera"
 
-local CameraController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local CameraController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local wheelBlocked: (() -> boolean)? = nil
 

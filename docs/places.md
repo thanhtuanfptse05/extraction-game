@@ -34,10 +34,16 @@ local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (do
 - Khai báo sai (sai tên vai, bảng rỗng) thì module không chạy, Output báo đỏ.
 - **Luật phụ thuộc** (test Lune kiểm): module chạy ở place nào thì mọi module nó `require(script.Parent.X)` cũng phải chạy ở place đó. Module căn cứ không được gọi vào module chỉ có ở trận.
 
-Vai hiện tại (GĐ0, tạm; GĐ2 xếp lại theo thiết kế căn cứ):
+Vai hiện tại (GĐ2):
 
 - Place trận: mọi Service và Controller của chặng A.
-- Place căn cứ: `BaseMapService` dựng khối xám tạm (sàn 120 x 120 stud, một điểm sinh, một cổng vào trận cách điểm sinh 30 stud); `RaidGateService`, `RaidGateController` cho cổng. Camera và điều khiển nhân vật là mặc định của Roblox. Place đã có folder `Workspace.BaseMap` thì không dựng (cổng thật chỉ cần một ProximityPrompt mang tag `RaidGate`).
+- Place căn cứ (GĐ2.1, phiếu `docs/demos/GD2.1-can-cu-khoi-xam.md`): `BaseMapService` dựng căn cứ khối xám theo `Config/Base` (vòng đi sau trận, bảy khu, NPC khối xám có tên, xe ở bãi xe có nhắc bấm tag `RaidGate`, khối thang máy tag `BaseElevator`, khu tập bắn); `BaseSpawnService` sinh nhân vật sau khi hồ sơ tải xong, ở chỗ `DataService.takeSpawnPoint` chọn; `BaseLabelController` hiện tên khu và tên NPC; `RaidGateService`, `RaidGateController` cho xe. Place đã có folder `Workspace.BaseMap` thì không dựng (xe thật chỉ cần một ProximityPrompt mang tag `RaidGate`; điểm hiện là Part `Spawn_carpark`, `Spawn_starter`, `Spawn_lobby` nếu có). Sơ đồ nhìn từ trên xuống: `lune run scripts/base-sketch`.
+- Chạy ở cả hai place (GĐ2.1 phần 2, GĐ2.3): các hệ của người chơi. Server: `InventoryService`, `ContainerService`, `ActionService`, `CombatService`, `ItemUseService`, `SurvivalService`, `GearVisualService`, `HeldVisualService`, `WeaponService`, `LightService`, `RepairService`, `VitalsService`. Máy người chơi: camera, di chuyển, túi đồ và lục đồ, tương tác, tầm nhìn, đèn, ô dùng nhanh, HUD trạng thái, thẻ giáp, ẩn HUD, báo ngắn, tư thế cầm. Mỗi module đọc `Place.role()` cho luật riêng của căn cứ:
+  - `CombatService`: không ai gây sát thương ở căn cứ. `SurvivalService`: đói, khát đứng yên. `StatusBaseService` (chỉ căn cứ): trạng thái xấu tạm dừng, đồ y tế vẫn chữa được; HUD hiện icon xám có dấu tạm dừng.
+  - `WeaponService`: ở căn cứ chỉ cầm súng và dao khi nhân vật có thuộc tính `InShootingRange` (GĐ2.7); đèn pin cầm được mọi chỗ.
+  - `ContainerService`: không vứt đồ, không có rương đồ rơi; Remote `TrashItem` (chỉ căn cứ) xóa hẳn món trong một giao dịch "trash". `InventoryService` ghi túi đồ vào hồ sơ mỗi 10 giây ở căn cứ (độ bền đèn đổi ngoài giao dịch).
+  - `VitalsService`: máu, đói, khát lúc rút ghi vào hồ sơ (`DataService.setVitals`), áp lại khi hiện ở căn cứ và khi vào trận sau; chết thì đầy lại. Ở căn cứ mỗi lần đổi ghi lại, nên Reset hay thoát game không hồi đầy.
+  - Chỉ căn cứ: `BaseHudController` (nhãn khu góc trên trái, bản vẽ GĐ2.6-4a), bảng "Vào trận" ở xe (`UI/RaidPanel`, Remote `NewRaid` ở căn cứ), báo khi hiện ra (`BaseSpawnService`, bản vẽ 4b ô 3).
 
 ## Chạy hai place trong Studio
 
@@ -57,9 +63,9 @@ Sửa cây Rojo (thêm thư mục, đổi Lighting...) thì sửa cả hai file 
 | Teleport, thử lại, khóa phiên | `Server/Services/PlaceService.luau` (mọi place) |
 | Logic thuần: place đích, khi nào chuyển được, server riêng, khi nào thử lại | `Shared/Util/Travel.luau`, test `tests/Travel.spec.luau` |
 | Có chuyển được không | `Util/Place.travel()`; server ghi thuộc tính `PlaceTravel` lên ReplicatedStorage (trước `PlaceRole`) cho client |
-| Cổng vào trận (khối xám tạm, ProximityPrompt tag `RaidGate`) | dựng: `BaseMapService`; bấm: `RaidGateService`; chữ: `RaidGateController` |
+| Cổng vào trận (GĐ2.1: xe ở bãi xe, ProximityPrompt tag `RaidGate`) | dựng: `BaseMapService`; bấm: `RaidGateService`; chữ: `RaidGateController` |
 | Nút sau trận, người vào thẳng place trận | `RaidService` (Remote `ReturnToBase`), `RaidController`, `UI/SummaryScreen` |
-| Thông số TẠM (số lần thử, giây chờ, vị trí cổng) | `Config/Places.luau` |
+| Thông số TẠM (số lần thử, giây chờ) | `Config/Places.luau`; vị trí xe và các khu: `Config/Base.luau` |
 
 Cách làm:
 
