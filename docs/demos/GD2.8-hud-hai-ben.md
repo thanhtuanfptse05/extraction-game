@@ -97,10 +97,23 @@ Nửa dưới hai bên trống thì trên PC vẫn đọc máu và đạn nhanh 
 
 ## Tiêu chí đạt
 
-- [ ] Mọi phím ở bước 2 chạy như trước GĐ2.8
-- [ ] Ở căn cứ ngoài khu tập bắn không rút súng, không bắn được
-- [ ] HUD PC giống bản 9a, 9d; nửa dưới hai bên trống
-- [ ] Điện thoại: dải giữa đáy giống bản 9b
-- [ ] Output Studio không có dòng đỏ
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
-- [ ] CI xanh
+- [x] Mọi phím ở bước 2 chạy như trước GĐ2.8
+- [x] Ở căn cứ ngoài khu tập bắn không rút súng, không bắn được
+- [x] HUD PC giống bản 9a, 9d; nửa dưới hai bên trống
+- [ ] (luồng nút cảm ứng chạy thử điện thoại) Điện thoại: dải giữa đáy giống bản 9b
+- [x] Output Studio không có dòng đỏ
+- [x] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
+- [x] CI xanh
+
+## Kết quả (đóng GĐ2, 22/12/2026)
+- Lượt chạy thử PC thứ nhất trên TJOL (nhánh thử `claude/gd2-chay-thu-hud`): phím, nút bấm chuột và căn cứ đều đạt. Ảnh ở nhánh `claude/gd2-bang-chung-hud`, `docs/demos/bang-chung/GD2.8/`. Lượt này tìm ra hai lỗi, đã sửa ở ae3a2f9:
+  - số đạn trong ô súng bị che (Dock để ZIndexBehavior Global);
+  - báo ngắn và nhãn khu đè lên thanh gõ chat.
+- Lượt PC thứ hai trên nhánh PR 112 (f10d615, có PR 111):
+  - số đạn hiện trong ô súng đang cầm;
+  - nhãn khu và báo ngắn nằm dưới khung chat;
+  - bản đồ nhỏ tròn, lấy mình làm tâm, căn cứ có vẽ các khu;
+  - English không tràn;
+  - không có dòng đỏ từ code game. Có dòng `ContentId 203785492` đến từ file place, không nằm trong repo (PR 104).
+- Điện thoại: luồng nút cảm ứng chạy và đánh dấu mục 9b.
+- Ở khung nhìn Studio thấp (548), nhãn khu ở căn cứ luôn nằm dưới khung chat, khoảng y 199. Đây là giới hạn của Roblox: khung chat chỉ canh lề được, không dời được. Mục này đã vào danh sách chờ Tuán xem lại.
