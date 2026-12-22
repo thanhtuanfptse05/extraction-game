@@ -15,7 +15,7 @@
   - Một bảng dùng chung cho dùng đồ, lục đồ và thay đạn, đúng như 9e. Thay đạn trước đây có thanh riêng trên cụm vũ khí; giờ nó hiện ở bảng chung ("Đang thay đạn" kèm số giây), qua `UI/ProgressState`. Thanh trên cụm vũ khí chỉ còn cho lúc cầm súng lên (việc này không hủy được).
   - Bấm chuột hay chạm đều được. Trên PC thêm phím X (hành động `cancel`), chữ phím ở góc dưới phải nút, chỉ hiện khi chơi bằng bàn phím.
   - Máy chủ hủy việc qua Remote `CancelAction`: ActionService (dùng đồ, lục đồ) và WeaponService (thay đạn, qua `ActionService.onCancelRequest`). Băng đạn giữ số cũ.
-  - Món không bị trừ khi hủy (9e). Chạy thử 22/12 thấy luật tạm cũ trừ món lúc bắt đầu dùng, nên hủy vẫn mất món. **Tuán chốt 22/12** (thẻ chọn "Giữ món, hồi lúc dùng xong"): món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng; hủy hay bị ngắt (chạy, lăn, bắn) đều giữ món, không có tác dụng. Món bị dời hay mất trong lúc dùng thì không có tác dụng (`Inventory.consumeUsed`).
+  - Món không bị trừ khi hủy (9e). Chạy thử 22/12 thấy luật tạm cũ trừ món lúc bắt đầu dùng, nên hủy vẫn mất món. **Tuán chốt 22/12, D-098** (thẻ chọn "Giữ món, hồi lúc dùng xong"): món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng; hủy hay bị ngắt (chạy, lăn, bắn) đều giữ món, không có tác dụng. Món bị dời hay mất trong lúc dùng thì không có tác dụng (`Inventory.consumeUsed`).
   - Hủy xong thì hiện báo ngắn "Đã hủy" (`action.cancelled`). Hành động `cancel` chỉ bật khi có việc hủy được (`UI/CancelState`).
   - Điện thoại: bảng tiến độ rộng 216, góc trên trái ở (300, 214) trên màn 844 × 390, chữ cỡ 12. Phần ẩn chữ gợi ý cạnh nút dùng nhanh do luồng nút cảm ứng làm (PR 110, theo thuộc tính Busy).
 - **Bản đồ toàn màn (9f, 9g; `UI/MapScreen`):**

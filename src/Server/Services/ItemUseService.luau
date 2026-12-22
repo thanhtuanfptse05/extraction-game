@@ -7,7 +7,7 @@
 --   * Đi chậm lại khi đang dùng.
 --   * Bị ngắt khi chạy nhanh, lăn né, bắn, đổi vũ khí; bị trúng đòn không ngắt (câu hỏi 6). Hủy bằng nút hay phím X
 --     (bản vẽ GĐ1.6-9e: "hủy xong món không bị trừ").
---   * Tuán chốt 22/12: món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng; hủy hay bị ngắt thì giữ
+--   * D-098 (Tuán chốt 22/12): món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng; hủy hay bị ngắt thì giữ
 --     món, không có tác dụng gì. (Thay luật tạm cũ: trừ món lúc bắt đầu, tác dụng rải đều.)
 -- Thể lực tính ở máy người chơi (A2), nên server gửi phần thể lực qua Remote ItemEffect.
 --
