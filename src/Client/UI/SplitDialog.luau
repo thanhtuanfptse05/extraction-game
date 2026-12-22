@@ -5,6 +5,7 @@
 --   * Hủy, hoặc Tách (phím Enter). Mặc định tách một nửa.
 
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -12,6 +13,7 @@ local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
+local KeyLabel = require(script.Parent.KeyLabel)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -200,7 +202,7 @@ function SplitDialog.create(parent: Instance): Dialog
 		name = "Confirm",
 		variant = "primary",
 		key = "bag.split.confirm",
-		keyHint = UserInputService:GetStringForKeyCode(Enum.KeyCode.Return),
+		keyHint = KeyLabel(Enum.KeyCode.Return),
 		layoutOrder = 2,
 	})
 	ok.instance.Parent = actions
@@ -237,6 +239,13 @@ function SplitDialog.create(parent: Instance): Dialog
 		confirm = nil
 		ContextActionService:UnbindAction(ACTION)
 	end
+
+	-- Roblox giữ phím Esc để mở menu, game không nhận được phím đó: menu mở thì hộp chia coi như Hủy.
+	GuiService.MenuOpened:Connect(function()
+		if shade.Visible then
+			close()
+		end
+	end)
 
 	local function accept()
 		local callback = confirm
