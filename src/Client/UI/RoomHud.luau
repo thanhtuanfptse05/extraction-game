@@ -5,6 +5,7 @@
 --   * Nút "Sắp xếp phòng" (phím B) chỉ hiện khi đứng trong phòng của mình (bảng 3a chú thích 5).
 --   * Bảng nằm nghỉ khi đang nằm giường: "+N máu mỗi giây", thanh máu, nút Dậy (F) (bảng 3b khung 4).
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -41,7 +42,8 @@ function RoomHud.create(actions: Actions): Hud
 
 	local tag = Instance.new("Frame")
 	tag.Name = "RoomLabel"
-	tag.Position = UDim2.fromOffset(16, 16)
+	-- Dưới thanh trên của Roblox (màn bỏ qua phần lề trên, nên tự cộng lề vào).
+	tag.Position = UDim2.fromOffset(16, 16 + GuiService:GetGuiInset().Y)
 	tag.AutomaticSize = Enum.AutomaticSize.XY
 	tag.BackgroundColor3 = Color3.fromHex(Tokens.color.frameTop)
 	tag.Visible = false

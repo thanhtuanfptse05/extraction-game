@@ -120,7 +120,7 @@ local function block(name: string, size: Vector3, cframe: CFrame, color: Color3,
 end
 
 -- Nhắc bấm F: server tạo với chữ trống, máy người chơi đặt chữ theo ngôn ngữ (RoomController).
-local function prompt(parent: BasePart, kind: string)
+local function prompt(parent: BasePart, kind: string, range: number?)
 	local made = Instance.new("ProximityPrompt")
 	made.Name = "RoomPrompt"
 	made.AutoLocalize = false
@@ -129,7 +129,7 @@ local function prompt(parent: BasePart, kind: string)
 	made.KeyboardKeyCode = Enum.KeyCode.F
 	made.HoldDuration = 0
 	made.RequiresLineOfSight = false
-	made.MaxActivationDistance = Config.interactRange
+	made.MaxActivationDistance = range or Config.interactRange
 	made:SetAttribute("RoomPrompt", kind)
 	made.Parent = parent
 end
@@ -247,12 +247,13 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 	)
 	doorPart:SetAttribute(Attributes.RoomOwner, owner)
 	CollectionService:AddTag(doorPart, Config.tags.door)
-	prompt(doorPart, "door")
+	prompt(doorPart, "door", Config.doorPromptRange)
 	-- Hòm nhận đồ gắn trên tường cạnh cửa, ngoài lưới (bản vẽ 3a chú thích 4): cao hơn mặt rương, không chặn ô nào.
 	local mailbox = block(
 		"Mailbox",
 		Vector3.new(2.5, 2, 0.8),
-		CFrame.new(origin + Vector3.new(doorRight + cell / 2, 5.5, depth / 2 - 0.4)),
+		-- Góc phải của tường có cửa, xa cửa thang máy để F ở hòm không mở nhầm cửa (chạy thử 22/12).
+		CFrame.new(origin + Vector3.new(width / 2 - cell / 2, 5.5, depth / 2 - 0.4)),
 		DOOR,
 		model
 	)

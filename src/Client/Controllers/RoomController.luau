@@ -30,14 +30,36 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local RoomController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
 local F_ACTION = "RoomPanelKey"
+local STILL_ACTION = "RoomArrangeStill"
+-- Phím đi lại và nhảy bị giữ lúc sắp xếp phòng (MovementController đặt WalkSpeed mỗi khung, nên chặn từ phím).
+local STILL_KEYS: { Enum.PlayerActions | Enum.KeyCode } = {
+	Enum.PlayerActions.CharacterForward,
+	Enum.PlayerActions.CharacterBackward,
+	Enum.PlayerActions.CharacterLeft,
+	Enum.PlayerActions.CharacterRight,
+	Enum.PlayerActions.CharacterJump,
+	Enum.KeyCode.W,
+	Enum.KeyCode.A,
+	Enum.KeyCode.S,
+	Enum.KeyCode.D,
+	Enum.KeyCode.Up,
+	Enum.KeyCode.Down,
+	Enum.KeyCode.Left,
+	Enum.KeyCode.Right,
+	Enum.KeyCode.Space,
+	Enum.KeyCode.Thumbstick1,
+	Enum.KeyCode.ButtonA,
+}
 local F_PRIORITY = Enum.ContextActionPriority.High.Value + 10 -- trên phím nhặt đồ (LootController)
 
 local player = Players.LocalPlayer :: Player
 local roomState: any = nil -- RoomState mới nhất (nil: không ở phòng nào)
 local awaitingList = false
 local resting = false
--- Nhắc bấm của phòng riêng và thang máy đang có trên máy này.
-local prompts: { [ProximityPrompt]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- Nhắc bấm của phòng riêng và thang máy đang có trên máy này. Bảng giữ chặt (không dùng khóa yếu: Roblox có thể
+-- thu gom vỏ Lua của Instance làm khóa yếu dù Instance còn trong game, nhắc rơi khỏi bảng thì không tắt được khi
+-- bảng mở và không đổi chữ theo ngôn ngữ); nhắc bị xóa thì tự bỏ khỏi bảng.
+local prompts: { [ProximityPrompt]: boolean } = {}
 
 local elevator: ElevatorPanel.Panel
 local arrange: ArrangeScreen.Screen
@@ -165,8 +187,17 @@ local function setArranging(on: boolean)
 		if ctl then
 			ctl:Disable()
 		end
+		ContextActionService:BindActionAtPriority(STILL_ACTION, function(): Enum.ContextActionResult
+			return Enum.ContextActionResult.Sink
+		end, false, F_PRIORITY, table.unpack(STILL_KEYS))
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid:Move(Vector3.zero)
+		end
 	else
 		arrange.hide()
+		ContextActionService:UnbindAction(STILL_ACTION)
 		if ctl then
 			ctl:Enable()
 		end
@@ -275,9 +306,12 @@ function RoomController:Start()
 	local function track(descendant: Instance)
 		if descendant:IsA("ProximityPrompt") then
 			task.defer(function()
-				if promptKind(descendant) then
+				if promptKind(descendant) and prompts[descendant] == nil then
 					prompts[descendant] = true
 					label(descendant)
+					descendant.Destroying:Connect(function()
+						prompts[descendant] = nil
+					end)
 				end
 			end)
 		end
