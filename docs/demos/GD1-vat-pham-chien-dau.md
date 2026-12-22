@@ -4,7 +4,7 @@
 - **Người làm:** Claude, năm luồng song song
 - **Nguồn:** [Kế hoạch triển khai cả game](https://claude.ai/artifact/B8rdkmC7S5w87NKb5Lgm5j), mục 5 "GĐ1"; [Bản thiết kế hợp nhất](https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo), mục 1, 3, 5, 9, 11, 13
 - **Bản thiết kế đã duyệt:** UI cần 4 bản vẽ của phiếu GĐ1.6, Tuán duyệt rồi mới dựng. Model: Tuán cho dùng model có sẵn trong `assets/models/Model Game` làm hình tạm, thay được về sau (19/12).
-- **Trạng thái:** Đã duyệt 19/12/2026. Tuán trả lời sáu câu hỏi trong luồng "Triển khai GĐ1" rồi ghi "Xác nhận" cho bản yêu cầu (20:41 giờ Việt Nam).
+- **Trạng thái:** Xong, vào main ngày 22/12/2026 (PR 82, gộp mọi PR của giai đoạn trong một merge commit, sau khi Tuán chơi thử và ghi "khá ổn rồi, giờ merge tất cả"). Còn thiếu: ảnh Studio chụp cùng khung với bản vẽ 1a, 2a, 6, 8a. Thay đổi sau chơi thử 22/12: bỏ vùng nhìn giới hạn của người chơi (Tuán chọn), HUD theo bản vẽ 8. Đã duyệt 19/12/2026. Tuán trả lời sáu câu hỏi trong luồng "Triển khai GĐ1" rồi ghi "Xác nhận" cho bản yêu cầu (20:41 giờ Việt Nam).
 
 ## Mục tiêu
 Cuối GĐ1 Tuán chơi một trận trên map xám có giáp và giáp đầu 7 cấp, đạn có cấp, sáu nhóm súng, trạng thái xấu và đồ y tế, đủ ô trang bị, rương đồ rơi. Đồ trong trận dùng model có sẵn trong repo thay cho khối xám.
