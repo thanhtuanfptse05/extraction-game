@@ -110,3 +110,49 @@ Tuán yêu cầu ngày 22/12: nhìn một chỗ là thấy súng đang cầm, đ
 - **Thẻ giáp, góc dưới trái:** một hàng hai thẻ ngay trên thanh máu, mũ bên trái, giáp thân bên phải; mỗi thẻ cao 36, chia đều chiều rộng 258: hình món, ô số cấp, độ bền "còn / tối đa", vạch độ bền (xanh, dưới 25% cam, hết thì đỏ và thẻ nền đỏ nhạt), vạch màu cấp ở đáy. Không mặc: thẻ viền nét đứt, chữ `hud.no_helmet`, `hud.no_armor` (tên khóa đề xuất).
 - Máu, thể lực, đói, khát, trọng lượng và hàng trạng thái xấu giữ như 3a.
 - Điện thoại: không có số phím, chạm một ô trên thanh vũ khí để đổi món; bố cục nút cảm ứng làm ở GĐ6.
+
+## Bổ sung 22/12: HUD chừa hai bên và nút cảm ứng trên điện thoại (Đã duyệt 22/12)
+
+Tuán yêu cầu sau buổi chơi thử GĐ2 (D-097): điện thoại chơi trọn vòng bằng cảm ứng ngay ở GĐ2, nửa dưới hai bên màn để trống trên cả PC và điện thoại, màn túi đồ, rương, giá vẫn phủ cả màn. Bản vẽ: `docs/design/GD1/GD1.6-9a-hud-hai-ben-pc.png`, `GD1.6-9b-hud-dien-thoai.png`, `GD1.6-9c-nut-cam-ung.png`, `GD1.6-9d-hud-can-cu.png`. Nguồn số đo: `nguon/ban-9-hud-hai-ben.html` (`dock` cho PC, `phone2` và `strip` cho điện thoại, tọa độ theo màn 844 × 390).
+
+Bản 9 thay bố cục HUD của bản 3a, 3b, 3c và vị trí các cụm của bản 8. Hình từng phần (thanh vũ khí, ô, thẻ giáp, icon trạng thái) vẫn theo bản 8 và bộ khung mẫu C. Bản 3 chưa vẽ lại; chỗ nào khác nhau thì bản 9 thắng.
+
+- **PC (9a):**
+  - Giáp, máu, thể lực, đói, khát, trọng lượng và trạng thái xấu ở góc trên trái. Bản đồ nhỏ ở góc trên phải, chỉ báo đèn ngay dưới.
+  - Giữa đáy: thanh vũ khí chồng ngay trên thanh dùng nhanh, hai thanh rộng bằng nhau (512). Ô súng đang cầm chứa cấp đạn, số đạn và chế độ bắn. Cuối thanh dùng nhanh có ô balo bấm được (phím Tab).
+  - Báo ngắn ở giữa mép trên.
+  - Nửa dưới hai bên trống.
+- **Điện thoại (9b):** cấu trúc khác PC, theo bản ý tưởng Tuán gửi ngày 22/12, ưu tiên tay cầm.
+  - **Trái:** cần di chuyển 120; khóa chạy 44 ngay trên cần (đẩy cần lên chốt để chạy, không nhấc ngón). Cần di chuyển phải tự làm, không dùng cần mặc định của Roblox.
+  - **Phải:** bắn 84, ngắm 56, thay đạn 56 (giữ và kéo để chọn cấp đạn, bản 4b), lăn né 56. Không có nút nhảy.
+  - **Dùng nhanh:** một nút 56 thay hàng ngăn. Nút hiện món đang cần nhất trong các ngăn (đang chảy máu thì hiện băng cầm máu, viền đỏ, kèm chữ việc sẽ làm); chạm là dùng. Giữ thì mở bảng các ngăn, kéo tới món rồi thả; thả ngoài bảng thì không dùng gì.
+  - **Tương tác:** nút 60 ở chỗ cố định, chỉ hiện khi đứng gần vật, kèm chữ việc sẽ làm.
+  - **Giữa đáy, rộng 316:** hai ô giáp nhỏ (vạch màu cấp, vạch độ bền), thanh máu kèm số, thanh thể lực mảnh chỉ hiện khi đang hao, trạng thái xấu ngay trên; dưới cùng là thanh vũ khí (ô đang cầm có cấp đạn, số đạn, nút chế độ bắn; ô súng kia; ô dao).
+  - **Góc trên trái:** nút balo 46, vành ngoài là trọng lượng; đói, khát chỉ hiện ô nhỏ khi thấp.
+  - **Góc trên phải:** nút đèn 44, vành ngoài là pin; bản đồ nhỏ 84.
+  - Vùng chạm tối thiểu 44, kể cả ô vũ khí và nút chế độ bắn vẽ nhỏ hơn.
+- **Căn cứ (9d):** cùng bố cục, ẩn thanh vũ khí, các nút bắn, ngắm, thay đạn, đèn và thanh thể lực. Trong khu tập bắn thì phần vũ khí hiện lại như lúc trong trận, số đạn mang theo ghi ∞.
+- **Bảng nút (9c):** từng nút cảm ứng, kích thước, phím tương ứng trên PC và các trạng thái (đang chờ, bị khóa, đang bật).
+- **Khác nhau giữa hai máy** (Tuán chấp nhận khi duyệt): PC có đủ hàng ngăn dùng nhanh, điện thoại chỉ có một nút; máu và giáp trên PC ở góc trên trái, trên điện thoại ở giữa đáy.
+- **Chưa có luật, luồng dựng đặt thông số tạm trong Config:** cách chọn "món đang cần nhất" cho nút dùng nhanh, và mức hỗ trợ ngắm.
+- Chữ trên nút (`Cầm máu`, `Mở thùng`, `Mở rương`, câu nhắc kéo thả) đều qua khóa chuỗi; tên khóa do luồng dựng chốt.
+
+## Bổ sung 22/12: nút hủy khi đang dùng đồ và bản đồ toàn màn (Đã duyệt 22/12)
+
+Tuán yêu cầu ngày 22/12: đang dùng đồ phải hủy được trên cả điện thoại lẫn PC; bản đồ nhỏ là hình tròn chỉ thấy một vùng quanh nhân vật, bấm vào thì hiện cả bản đồ. Bản vẽ: `docs/design/GD1/GD1.6-9e-nut-huy.png`, `GD1.6-9f-ban-do-pc.png`, `GD1.6-9g-ban-do-dien-thoai.png`. Nguồn số đo: `nguon/ban-9-hud-hai-ben.html` (`useBar`, `mapPanel`, `raidMap`, `baseMap`).
+
+- **Nút hủy (9e):**
+  - Nút tròn đỏ 44, dấu ✕, gắn ở đầu phải bảng tiến độ dưới tâm ngắm (`UI/ProgressHud`); bảng hiện lúc nào thì nút hiện lúc đó. Dùng chung cho mọi việc có thanh tiến độ: dùng đồ, thay đạn, lục đồ.
+  - Bấm bằng chuột hoặc chạm. PC thêm phím X (hành động `cancel`), chữ phím hiện ở góc nút. Không dùng Esc, không dùng chuột phải.
+  - Điện thoại: bảng tiến độ rộng 216 tại (300, 214) trên màn 844 × 390, nút hủy ngay bên phải; trong lúc đó chữ gợi ý cạnh nút dùng nhanh ẩn đi.
+  - Hủy xong: bảng tắt ngay, món không bị trừ, hiện báo ngắn "Đã hủy" ở giữa mép trên (khóa chuỗi mới, luồng dựng chốt tên).
+  - Bản vẽ chỉ thêm cách hủy bằng nút và phím; các luật đang có về việc gì làm đứt việc đang làm thì giữ nguyên.
+- **Bản đồ toàn màn (9f PC, 9g điện thoại):**
+  - Mở: bấm hoặc chạm vào bản đồ nhỏ; PC thêm phím M (hành động `map`), chữ phím hiện dưới bản đồ nhỏ.
+  - Bảng khung kem ở giữa màn, nền phía sau tối đi, game không dừng. Bản đồ vuông thấy cả map, hướng bắc ở trên, không xoay: PC cạnh 640, điện thoại cạnh 276. Bên phải là tiêu đề, tên place, nút đóng và chú thích; chú thích chỉ liệt kê thứ có trên bản đồ của place đó.
+  - Đóng: nút ✕ (PC 40, điện thoại 44), phím M lần nữa, hoặc bấm ra ngoài bảng. Mở túi đồ hay bị trúng đạn thì bảng tự đóng.
+  - Trên bản đồ: mũi tên trắng là mình và hướng đang nhìn; vòng nét đứt là vùng bản đồ nhỏ đang thấy. Trong trận có điểm rút (tròn xanh lá, kèm tên), khu nhiệm vụ, khung trại lớn, vật cản. Căn cứ có các khu của sảnh kèm tên khu. Không hiện địch, rương hay người chơi khác.
+  - Điện thoại: tên trên bản đồ trong trận ẩn bớt, chạm một điểm rút thì hiện tên điểm đó; cần di chuyển vẫn dùng được, các nút bên phải và dải giữa đáy bị che.
+  - Đang mở bản đồ vẫn đi lại được, không bắn và không dùng đồ.
+  - Trong phòng riêng không có bản đồ (HUD căn cứ đang ẩn ở đó).
+  - Chưa có phóng to, kéo bản đồ, đánh dấu điểm; map thật lớn hơn thì vẽ thêm sau.
