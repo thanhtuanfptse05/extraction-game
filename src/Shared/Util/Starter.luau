@@ -209,7 +209,7 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 	for _, slot in order do
 		local def = defs[kit.equipment[slot]]
 		if def == nil then
-			return false, added, "starter.bad_kit", mailed
+			return false, added, "starter.bad_kit", mailed -- i18n-ignore: lý do lỗi nội bộ, chỉ ghi log
 		end
 		local mag, ammo = ctx.magFor(def.id)
 		local stack = lockedStack(def, 1, mag)
@@ -254,7 +254,7 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 	for _, entry in kit.items do
 		local def = defs[entry.item]
 		if def == nil or entry.count <= 0 or entry.count ~= math.floor(entry.count) then
-			return false, added, "starter.bad_kit", mailed
+			return false, added, "starter.bad_kit", mailed -- i18n-ignore: lý do lỗi nội bộ, chỉ ghi log
 		end
 		local remaining = entry.count
 		while remaining > 0 do
