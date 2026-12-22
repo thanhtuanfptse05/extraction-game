@@ -367,4 +367,26 @@ return function(t)
 		t.eq(Inventory.pickAmmo(inv, defs, "rifle", nil), "ammo_rifle_sample")
 		t.eq(Inventory.pickAmmo(inv, defs, "pistol", nil), nil)
 	end)
+
+	-- GĐ1.0: copyStack dùng ở giao dịch (hoàn tác) và lúc đọc hồ sơ: thiếu trường nào là mất trường đó.
+	t.test("copyStack giữ mọi trường của một món", function()
+		local full = {
+			uid = "u1",
+			id = "wpn_rifle_sample",
+			count = 1,
+			mag = 12,
+			magAmmo = "ammo_rifle_t3",
+			durability = 40,
+			maxDurability = 90,
+			lock = "quest",
+			quest = "q1",
+			ammoPick = "ammo_rifle_t5",
+			fireMode = "burst",
+		} :: any
+		local copy = Inventory.copyStack(full) :: any
+		for key, value in full do
+			t.eq(copy[key], value, `copyStack mất trường {key}`)
+		end
+		t.ok(copy ~= full, "phải là bản sao")
+	end)
 end

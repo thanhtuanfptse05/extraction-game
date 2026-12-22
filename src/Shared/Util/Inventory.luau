@@ -99,6 +99,8 @@ function Inventory.copyStack(stack: Stack): Stack
 		maxDurability = stack.maxDurability,
 		lock = stack.lock,
 		quest = stack.quest,
+		ammoPick = stack.ammoPick,
+		fireMode = stack.fireMode,
 	}
 end
 local copyStack = Inventory.copyStack

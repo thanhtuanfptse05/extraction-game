@@ -62,7 +62,7 @@ Tuán yêu cầu game hỗ trợ được mọi ngôn ngữ mà Roblox hỗ tr�
 ## Vùng được sửa
 
 Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, file cấu hình, `.github/`, `.claude/`, `.agents/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
-**Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`. Không bao giờ đụng `assets/maps/` (của Tuán).
+**Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`, và trừ dữ liệu mẫu GĐ1 đến GĐ4 trên nhánh `claude/gd1-*` đến `claude/gd4-*` (mỗi file một luồng giữ, xem `docs/OWNERSHIP.md`). Không bao giờ đụng `assets/maps/` (của Tuán).
 
 ## Cấu trúc
 

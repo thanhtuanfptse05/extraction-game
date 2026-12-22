@@ -90,6 +90,9 @@ export type Data = {
 	-- Món đọc lại không được (id không còn trong Data, ô sai). Giữ nguyên để sửa bằng bước nâng cấp,
 	-- không bao giờ tự xóa.
 	orphans: { Stack },
+	-- GĐ1.0 (trường tùy chọn, không tăng bản): trạng thái xấu mang theo người khi rút về (D-033).
+	-- StatusService ghi khi rút, xóa khi chết, đọc khi vào trận. nil: không có trạng thái nào.
+	statuses: { Types.StatusEntry }?,
 }
 
 export type StoreConfig = {

@@ -32,3 +32,18 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `Types.EquipSlot` thêm `armor`, `head` (một ô đội đầu cho giáp đầu hoặc mũ đặc biệt, D-014). `Types.Inventory` thêm `safe` (ô an toàn, D-012).
 - `Remotes.PutItem`, `Remotes.DropItem`: `from` nhận thêm `"safe"`.
 - `Data/`: mọi món trừ súng có `rank` (số tạm theo giá), đạn mẫu có `ammoType = "rifle"`, súng mẫu dùng `ammoType`.
+
+## v4 - 2026-12-19 (GĐ1.0 hợp đồng vật phẩm và chiến đấu)
+- `Types.GunDef` thêm trường bắt buộc `group` (sáu nhóm súng `GunGroup`, D-022), `falloff` (giảm sát thương theo cự ly), `noise` (bán kính địch nghe tiếng súng), `drawTime` (thời gian cầm lên), `fireModes` (`FireMode`: semi, burst, auto). Tùy chọn: `burstCount`, `pellets`, `pelletSpread`, `pierce`, `statusTraits`. Thêm trường bắt buộc nên tăng version.
+- `Types.StatusId`, `Types.StatusEntry`, `Types.StatusTrait` mới (trạng thái xấu D-021; "trauma" là chấn thương, mức do độ mạnh của đòn quyết định). Danh sách chuẩn ở `Types.STATUS_IDS`, nhóm súng ở `Types.GUN_GROUPS` (Types giờ trả về bảng hằng số thay vì bảng rỗng).
+- `Types.ItemUse` thêm `cures`, `cureAll`. `Types.ItemDef` thêm `repair` (`RepairSpec`) và `light` (`LightSpec`).
+- `Types.MeleeDef` thêm `penTier`, `statusTraits`. `Types.EnemyDef` thêm `armor`, `helmet`, `ammo` (lính), `penTier`, `hide`, `statusTraits` (quái).
+- `Types.Stack` thêm `ammoPick` (đạn chọn cho lần thay tới), `fireMode`. Mòn giáp và hao đèn sửa `durability` ngoài giao dịch, lưu lúc hết trận.
+- `Types.HitZone`, `Types.HitInfo` mới: một đòn trúng sau khi tính giáp (CombatService phát qua `onHit`).
+- `Remotes`: `HitConfirm` thêm `penetrated`; `WeaponState` thêm `ammo`, `magAmmo`, `fireMode`, `drawLeft`; mới `MoveItem`, `SplitStack`, `QuickMove` (túi đồ đầy đủ), `SwitchAmmo`, `SwitchFireMode`, `ToggleLight`, `StatusState`.
+- `Contracts/Attributes.luau` mới: tên thuộc tính đặt trên nhân vật, mỗi tên một bên đặt.
+- `Contracts/Assets.luau` mới: hợp đồng model (chỗ gắn `Mount`, tên Attachment, `ModelSpec`, đầu nòng). Danh mục model ở `src/Shared/Models/Catalog.luau`.
+- Hồ sơ: trường tùy chọn `statuses` (không tăng `Profile.VERSION`); `DataService.getStatuses`, `setStatuses`.
+- `ItemUseService.registerUse(kind, handler)`: móc cách dùng riêng theo nhóm món (`canUse`, `onDone`, `replace`).
+- `Data/`: tách `Items.luau` thành các file nhóm trong `Data/ItemGroups/` (mỗi file một luồng giữ, `docs/OWNERSHIP.md`); bộ món GĐ1 khoảng 50 món mới (sáu súng, đạn nhiều cấp, giáp và giáp đầu cấp 1 đến 7, đồ sửa, đồ y tế, balo bốn cỡ, đèn); đổi tên hiển thị súng trường, đạn súng trường cấp 1, balo vừa. Mọi số là TẠM.
+- Ngoại lệ vùng sở hữu: nhánh `claude/gd1-*` đến `claude/gd4-*` được sửa `src/Shared/Data/` (dữ liệu mẫu tới hết GĐ4).

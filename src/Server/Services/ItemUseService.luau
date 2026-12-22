@@ -7,10 +7,15 @@
 --   * TẠM (chưa có trong thiết kế, xem khi chơi thử): món đồ bị trừ ngay khi bắt đầu dùng; bị ngắt thì
 --     phần tác dụng còn lại mất.
 -- Thể lực tính ở máy người chơi (A2), nên server gửi phần thể lực qua Remote ItemEffect.
+--
+-- Móc theo nhóm món (GĐ1.0): luồng khác gắn cách dùng riêng bằng ItemUseService.registerUse(kind, handler)
+-- trong Init của Service mình, không sửa file này. Đồ y tế chữa trạng thái xấu (luồng trạng thái xấu)
+-- dùng `onDone`; đồ sửa giáp (luồng giáp) và đèn pin dùng `replace` để tự chạy cả luồng dùng.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -25,6 +30,26 @@ local STAMINA_SEND_STEP = 2 -- gửi thể lực theo từng gói nhỏ, đỡ t
 
 local ItemUseService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
+-- Cách dùng riêng của một nhóm món (ItemDef.kind). Mọi hàm chạy ở server, sau khi đã kiểm người chơi còn sống,
+-- món có trong túi.
+export type UseHandler = {
+	-- Trước khi trừ món: trả về false để từ chối (ví dụ đang không mặc giáp cần sửa).
+	canUse: ((player: Player, def: Types.ItemDef) -> boolean)?,
+	-- Dùng xong trọn thời gian `use.duration` (không bị ngắt). Bị ngắt thì không gọi.
+	onDone: ((player: Player, def: Types.ItemDef) -> ())?,
+	-- Thay hẳn cách dùng mặc định: không trừ món, không chạy thanh dùng, không cần `def.use`.
+	-- Bên đăng ký tự làm hết, đổi đồ thì qua TransactionService.run.
+	replace: ((player: Player, def: Types.ItemDef) -> ())?,
+}
+
+local handlers: { [string]: UseHandler } = {}
+
+-- Gắn cách dùng riêng cho một nhóm món. Mỗi nhóm một bên giữ; gắn hai lần là lỗi.
+function ItemUseService.registerUse(kind: Types.ItemKind, handler: UseHandler)
+	assert(handlers[kind] == nil, `ItemUseService: nhóm {kind} đã có cách dùng riêng`)
+	handlers[kind] = handler
+end
+
 local function onUse(player: Player, slot: any)
 	if not Net.isInt(slot, 1, Config.quickSlots) then
 		return
@@ -36,8 +61,18 @@ local function onUse(player: Player, slot: any)
 	end
 	local id = inv.quick[slot]
 	local def = if id then Items.byId[id] else nil
-	local use = def and def.use
-	if id == nil or use == nil or ActionService.current(player) == "use" then
+	if id == nil or def == nil or ActionService.current(player) == "use" then
+		return
+	end
+	local handler = handlers[def.kind]
+	if handler and handler.replace then
+		if Inventory.countOf(inv, id) > 0 then
+			handler.replace(player, def)
+		end
+		return
+	end
+	local use = def.use
+	if use == nil or (handler and handler.canUse and not handler.canUse(player, def)) then
 		return
 	end
 	local used = TransactionService.run(player, "use", { TransactionService.body(player, inv) }, function(tx)
@@ -67,7 +102,7 @@ local function onUse(player: Player, slot: any)
 
 	ActionService.start(player, {
 		kind = "use",
-		labelKey = (def :: any).nameKey,
+		labelKey = def.nameKey,
 		duration = use.duration,
 		onTick = function(dt: number): boolean
 			local step = math.min(dt, use.duration - applied)
@@ -89,7 +124,12 @@ local function onUse(player: Player, slot: any)
 			end
 			return true
 		end,
-		onDone = flush,
+		onDone = function()
+			flush()
+			if handler and handler.onDone then
+				handler.onDone(player, def)
+			end
+		end,
 		onCancel = flush,
 	})
 end
