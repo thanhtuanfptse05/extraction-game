@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ2.6 bản 4: Căn cứ: HUD, gói khởi đầu, khu tập bắn, bãi xe</title>
+<link rel="stylesheet" href="../../GD1/nguon/style.css"></head>
+<body>
+<script src="../../GD1/nguon/sprites.js"></script>
+<script src="../../GD1/nguon/lib.js"></script>
+<script src="../../GD1/nguon/common.js"></script>
+<div id="root"></div>
+<script src="gd2.js"></script>
+<script>
+const starterItems = () => [{ ic: "rifle", isz: 54, lock: true }, { ic: "knife", lock: true }, { ic: "pack20", t: 1, lock: true }, { ic: "ammo_rifle", t: 1, badge: true, n: 90, lock: true }, { ic: "med_Gauze", t: 1, lock: true }, { ic: "can", t: 1, lock: true }, { ic: "water", t: 1, lock: true }];
+function starterPanel(o = {}) {
+  const st = o.state || "ready";
+  return `<div class="panel" style="width:${o.w || 440}px;${o.style || ""}">
+    <div class="ph">${T("starter")} <span>${L("items", { n: 7 })}</span></div>
+    <div class="hint" style="margin-bottom:10px">${st === "none" ? (LANG === "vi" ? "Bạn đã nhận gói rồi. Chết trong trận thì nhận được gói mới." : "You already claimed it. Die in a raid to get a new pack.") : (LANG === "vi" ? "Đồ kém, có khóa: không bán, không trao đổi. Mỗi người chỉ có một bộ khởi đầu." : "Basic gear, locked: cannot be sold or traded. You only ever have one starter set.")}</div>
+    <div style="${st === "none" ? "opacity:.45" : ""}">${grid(starterItems(), 10)}</div>
+    ${st === "recall" ? `<div class="why" style="background:rgba(255,210,60,.22)"><svg><use href="#g-lock"/></svg><span>${LANG === "vi" ? "Nhận gói mới thì game thu lại 3 món khởi đầu cũ đang nằm trong rương kho và trên giá (D-066)." : "Claiming a new pack takes back the 3 old starter items in your chests and on your rack (D-066)."}</span></div>` : ""}
+    <div class="acts">${btn(st === "none" ? T("claimed") : T("claim"), st === "none" ? "dis" : "ok", { key: "F" })}${btn(L("close"), "neu", { key: "Esc" })}</div>
+    ${st === "ready" ? `<div class="hint" style="margin-top:8px">${LANG === "vi" ? "Đồ vào balo; không vừa thì vào hòm nhận đồ trong phòng." : "Items go to your backpack; whatever does not fit goes to the delivery box in your room."}</div>` : ""}
+  </div>`;
+}
+function rangeCluster(o = {}) {
+  return weaponCluster(Object.assign({ held: 1, name: NM("rifle"), mag: 30, reserve: "∞", t: 1, mode: "auto", am2: 30 }, o));
+}
+
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD2.6-4a-can-cu-pc">
+ <h1>GĐ2.6 · Bản 4 · Căn cứ: HUD, gói khởi đầu (PC, tiếng Việt)</h1>
+ <p class="lead">Ở căn cứ không ai đánh ai và đói khát không giảm, nên HUD gọn hơn trong trận: còn thanh trạng thái, ô dùng nhanh và nhãn khu vực; cụm súng chỉ hiện trong khu tập bắn (D-089). Người mới hiện lần đầu cạnh NPC khởi đầu (D-018).</p>
+ <div class="screen">${baseBg({ npc: 620, car: false })}
+  ${placeChip(T("base"), LANG === "vi" ? "Khu nhiệm vụ" : "Quest area")}
+  ${prompt(560, 330, LANG === "vi" ? "Nói chuyện · NPC khởi đầu" : "Talk · Starter NPC")}
+  ${starterPanel({ style: "position:absolute;left:1110px;top:160px" })}
+  ${statusNew({ hp: 100, hpText: "100", st: 100, stText: "100", hu: 64, th: 40, wl: "light", kg: "3,2", wp: 7 }, { ic: "helmet1", none: LANG === "vi" ? "Không mũ" : "No helmet" }, { ic: "armor1", none: LANG === "vi" ? "Không giáp" : "No armor" })}
+  ${quickBar("", { fixed: [null, null, null, null], pouches: null })}
+  ${ann(1, 16, 30)}${ann(2, 1100, 150)}${ann(3, 530, 300)}${ann(4, 16, 650)}${ann(5, 700, 800)}
+ </div>
+ ${legend([
+   `<b>Nhãn khu vực</b> <span class="prop">đề xuất</span>: góc trên trái ghi đang ở căn cứ và tên khu (bãi xe, khu nhiệm vụ, khu tập bắn, sảnh thang máy...). Thay chỗ của đồng hồ trận.`,
+   `<b>Bảng gói khởi đầu</b>: mở khi bấm F ở NPC khởi đầu và quyền nhận đang bật. Thấy đủ các món trước khi nhận. Món có khóa nhỏ ở góc là đồ khởi đầu.`,
+   `<b>Gợi ý ở NPC</b> cùng kiểu gợi ý lục đồ. NPC khác ở GĐ2 chỉ đứng làm cảnh (chức năng ở GĐ4).`,
+   `<b>Thanh trạng thái</b> như trong trận. Ở căn cứ đói và khát đứng yên, máu không tự hồi (chỉ giường và NPC y tế sau này). Không có cụm súng vì ngoài khu tập bắn không rút súng được.`,
+   `<b>Ô dùng nhanh</b> vẫn dùng được (ăn, uống, đồ y tế).`,
+ ])}
+</section>`);
+
+add(`<section class="board" id="GD2.6-4b-can-cu-trang-thai">
+ <h1>GĐ2.6 · Bản 4 · Gói khởi đầu, khu tập bắn, bãi xe, chỗ hiện ra</h1>
+ <p class="lead">Các trường hợp còn lại ở căn cứ.</p>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="tile"><p class="lbl">1 · Nhận gói mới khi còn đồ khởi đầu cũ</p>
+   ${starterPanel({ state: "recall", w: 440 })}
+   <p class="cap">Mỗi người chỉ có một bộ khởi đầu (D-066): nhận gói mới thì món khởi đầu cũ ở mọi chỗ (trên người, rương kho, giá, ô an toàn, hòm nhận đồ) bị thu lại trong cùng một lần. Bảng nói trước sẽ thu mấy món.</p>
+  </div>
+  <div class="tile"><p class="lbl">2 · Đã nhận, chưa chết lần nào</p>
+   ${starterPanel({ state: "none", w: 440 })}
+  </div>
+  <div class="tile"><p class="lbl">3 · Báo khi hiện ra ở căn cứ</p>
+   <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+    <div class="toast" style="position:relative;left:0;top:0">${LANG === "vi" ? "Về tới bãi xe · đồ vẫn trên người, cất vào rương kho để giữ" : "Back at the car park · your gear is still on you, store it in a chest to keep it"}</div>
+    <div class="toast" style="position:relative;left:0;top:0">${LANG === "vi" ? "Bạn đã chết · nhận gói khởi đầu mới ở NPC khởi đầu" : "You died · claim a new starter pack at the starter NPC"}</div>
+    <div class="toast" style="position:relative;left:0;top:0">${LANG === "vi" ? "Chào mừng trở lại · bạn đang ở phòng riêng" : "Welcome back · you are in your room"}</div>
+   </div>
+   <p class="cap">Chỗ hiện ra (D-089): người mới cạnh NPC khởi đầu; sau một trận (rút, chết hay thoát giữa trận) ở bãi xe; vào game lại thì trong phòng riêng. <span class="prop">đề xuất</span> Mỗi lần hiện ra có một báo ngắn như trên.</p>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr 1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">4 · Khu tập bắn (D-089)</p>
+   <div style="position:relative;height:420px;border-radius:12px;overflow:hidden">${baseBg({ targets: true, car: false })}
+    <div class="toast" style="left:12px;top:12px">${T("range")}<span class="hint" style="margin-left:6px">${T("rangeNote")}</span></div>
+    <div class="cross" style="left:50%;top:40%"><svg viewBox="0 0 26 26" width="26" height="26"><path d="M13 3v7M13 16v7M3 13h7M16 13h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div style="position:absolute;left:47%;top:23%">${hitmark("pen", 46)}</div>
+    ${rangeCluster({ style: "right:12px;bottom:12px" })}
+   </div>
+   <p class="cap">Bước qua vạch vàng vào khu thì rút súng được, bắn bia như trong trận. <b>Không tốn đạn</b>: số viên trong băng không giảm, phần dự trữ ghi ∞, nên không có đạn vẫn tập được. Bước ra khỏi khu thì súng về lưng. Bắn trúng người khác không mất máu. <span class="prop">đề xuất</span> Bia là khối xám có dấu trúng; trúng đầu hiện dấu trúng đầu.</p>
+  </div>
+  <div class="tile"><p class="lbl">5 · Bãi xe: vào trận</p>
+   <div style="position:relative;height:420px;border-radius:12px;overflow:hidden">${baseBg({})}
+    ${prompt(1000 * 0.5, 120, T("toRaid"))}
+    <div class="panel" style="position:absolute;left:40px;top:180px;width:420px">
+     <div class="ph">${T("toRaid")}</div>
+     <div class="hint">${LANG === "vi" ? "Bản GĐ2: vào trận một mình trên map xám. Bảng điều khiển đầy đủ (map, độ khó, tổ đội) có ở GĐ3." : "GĐ2 version: a solo raid on the grey map. The full panel (map, difficulty, squad) comes in GĐ3."}</div>
+     <div class="acts">${btn(T("toRaid"), "ok", { key: "F" })}${btn(L("cancel"), "neu")}</div>
+    </div>
+   </div>
+   <p class="cap">Bấm F ở xe để mở bảng vào trận. GĐ2 chỉ có một nút: vào trận một mình (đúng như cổng thử của GĐ0). Bảng đầy đủ là việc của GĐ3.</p>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">6 · Sơ đồ căn cứ nhìn từ trên xuống</p>
+   <p class="cap" style="margin-top:0">Luồng "GĐ2 căn cứ và vòng trận" đang vẽ sơ đồ khối xám (thứ tự khu theo D-018: bãi xe, NPC giữa khu thương nhân, thang máy, quay lại bãi xe; khu nhiệm vụ sát lối đi; quán và khu tập bắn ở vòng ngoài). Sơ đồ sẽ thêm vào bản này khi xong, trước khi dựng căn cứ.</p>
+  </div>
+ </div>
+</section>`);
+</script>
+</body></html>
