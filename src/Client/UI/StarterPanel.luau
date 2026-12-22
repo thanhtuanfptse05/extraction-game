@@ -93,7 +93,7 @@ function StarterPanel.create(actions: Actions): Screen
 			parent = panel.body,
 		})
 		made.instance.LayoutOrder = order
-		made.instance.Size = UDim2.new(1, 0, 0, 0)
+		made.instance.Size = UDim2.fromScale(1, 0)
 		made.instance.AutomaticSize = Enum.AutomaticSize.Y
 		return made
 	end
@@ -132,7 +132,7 @@ function StarterPanel.create(actions: Actions): Screen
 	local warning = Instance.new("Frame")
 	warning.Name = "Recall"
 	warning.LayoutOrder = 4
-	warning.Size = UDim2.new(1, 0, 0, 0)
+	warning.Size = UDim2.fromScale(1, 0)
 	warning.AutomaticSize = Enum.AutomaticSize.Y
 	warning.BackgroundColor3 = Color3.fromHex("#FFE3A3")
 	warning.Parent = panel.body
@@ -153,7 +153,7 @@ function StarterPanel.create(actions: Actions): Screen
 		wrap = true,
 		parent = warning,
 	})
-	warningText.instance.Size = UDim2.new(1, 0, 0, 0)
+	warningText.instance.Size = UDim2.fromScale(1, 0)
 	warningText.instance.AutomaticSize = Enum.AutomaticSize.Y
 
 	local buttons = Instance.new("Frame")
