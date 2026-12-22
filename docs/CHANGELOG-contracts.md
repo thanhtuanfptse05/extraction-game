@@ -80,3 +80,10 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - `Util/InventoryMove`: `Context` thêm `containerCells` (vật đang mở là lưới ô cố định, bảng thưa khóa 1..n) và `containerTakeOnly` (chỉ lấy ra). Hàm mới `take`, `takeAll`, `put` chạy cho cả mảng liền và lưới ô.
 - `ContainerService.registerSource(tag, source)`: nguồn vật chứa bên ngoài (`open(player, target)` trả `SourceView { list, name, titleKey, kind?, cells?, takeOnly? }` hoặc nil nếu không được mở; `changed(player, target, view)` gọi sau mỗi giao dịch xong). `open` không được chờ (yield). Trong lúc một rương đang mở, bảng `list` của lần mở là bản đúng: code khác muốn sửa rương đó (thu lại gói khởi đầu...) gọi `ContainerService.close(player)` trước.
 - Hồ sơ, trường tùy chọn (không tăng `Profile.VERSION`): `vitals`, `arrival` (hiện chỉ có `"carpark"`), `racks` (theo uid của giá trong `room.objects`). `Profile.getVitals`, `setVitals`, `isNew`, `takeSpawnPoint` (trả `"starter"`, `"carpark"`, `"room"` và xóa `arrival`), `unpackCells`, `packCells` (ô rương khóa chuỗi trong hồ sơ, khóa số khi mở). `DataService.getVitals`, `setVitals`, `setArrival`, `takeSpawnPoint`.
+
+## v5, bổ sung - 2026-12-22 (GĐ2, hành động dùng chung cho phím và cảm ứng)
+
+Chỉ thêm, không tăng version. Theo D-097 (cảm ứng đầy đủ ngay ở GĐ2) và bản vẽ GĐ1.6-9a đến 9d.
+
+- `Contracts/UIActions`: danh sách hành động của người chơi (`sprint`, `roll`, `fire`, `aim`, `reload`, `fire_mode`, `weapon`, `interact`, `bag`, `quick_use`, `light`), mỗi hành động kiểu `press` hoặc `hold`, có tham số nếu cần (`reload` cấp đạn, `weapon` ô, `quick_use` số ngăn hoặc nil = món đang cần nhất).
+- `Util/InputActions`: controller làm hành động gọi `bind(name, handler)` (mỗi tên một bên làm); phím, chuột, nút cảm ứng chỉ gọi `trigger(name, state, arg)`; `setAvailable` và `onAvailableChanged` để màn cảm ứng ẩn hay hiện nút (ví dụ không có `fire` ở căn cứ ngoài khu tập bắn). Hành động `hold` bị tắt khi đang giữ thì nhận `"end"` ngay.
