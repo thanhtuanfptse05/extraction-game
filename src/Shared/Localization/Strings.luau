@@ -636,6 +636,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Sảnh thang máy",
 		context = "Dòng ra sảnh ở bảng thang máy",
 	},
+	["elevator.my_room"] = {
+		en = "My room",
+		vi = "Phòng của tôi",
+		context = "Dòng phòng của chính người chơi ở bảng thang máy",
+	},
 	["elevator.nobody"] = {
 		en = "No one else is in this base",
 		vi = "Chưa có ai khác trong căn cứ",

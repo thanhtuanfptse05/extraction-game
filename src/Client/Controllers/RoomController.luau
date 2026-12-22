@@ -5,11 +5,15 @@
 --     "Thang máy" mở bảng; khách: "Ra sảnh" đi thẳng), giường trong phòng mình ("Nằm nghỉ"). Chữ đặt theo ngôn ngữ
 --     người chơi. Nhắc của giường người khác tắt trên máy này (khách chỉ nhìn).
 --   * Bảng thang máy (UI/ElevatorPanel): mở khi server gửi ElevatorList sau khi mình bấm; F là vào phòng mình, Esc đóng.
+--     Phím F của bảng và của lúc nằm nghỉ nhận qua ContextActionService ưu tiên cao (nhắc bấm và phím nhặt đồ cũng dùng
+--     F, nên InputBegan nhận F đã bị xử lý). Esc thì Roblox giữ để mở menu: bảng đóng khi menu Roblox mở.
 --   * Nhãn phòng, nút Sắp xếp phòng (B), bảng nằm nghỉ (UI/RoomHud); chế độ sắp xếp (UI/ArrangeScreen): nhân vật đứng
 --     yên, R xoay, B hay Xong thoát.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -24,6 +28,9 @@ local RoomHud = require(script.Parent.Parent.UI.RoomHud)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local RoomController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
+
+local F_ACTION = "RoomPanelKey"
+local F_PRIORITY = Enum.ContextActionPriority.High.Value + 10 -- trên phím nhặt đồ (LootController)
 
 local player = Players.LocalPlayer :: Player
 local roomState: any = nil -- RoomState mới nhất (nil: không ở phòng nào)
@@ -88,7 +95,46 @@ local function label(prompt: ProximityPrompt)
 	end
 end
 
+local closeElevator: () -> ()
+
+local function onKeyF()
+	if resting then
+		Net.event("BedRest"):FireServer(false)
+	elseif elevator.isOpen() and here() ~= player.UserId then
+		Net.event("ElevatorGo"):FireServer(player.UserId)
+		closeElevator()
+	end
+end
+
+local keyBound = false
+-- F riêng của phòng chỉ giữ khi bảng thang máy mở hoặc đang nằm nghỉ; ngoài lúc đó F về nhắc bấm như thường.
+local function bindKeys()
+	local want = resting or elevator.isOpen()
+	if want == keyBound then
+		return
+	end
+	keyBound = want
+	if want then
+		ContextActionService:BindActionAtPriority(
+			F_ACTION,
+			function(_: string, state: Enum.UserInputState, _input: InputObject): Enum.ContextActionResult
+				if state ~= Enum.UserInputState.Begin then
+					return Enum.ContextActionResult.Pass
+				end
+				onKeyF()
+				return Enum.ContextActionResult.Sink
+			end,
+			false,
+			F_PRIORITY,
+			Enum.KeyCode.F
+		)
+	else
+		ContextActionService:UnbindAction(F_ACTION)
+	end
+end
+
 local function labelAll()
+	bindKeys()
 	for prompt in prompts do
 		if prompt.Parent then
 			label(prompt)
@@ -98,7 +144,7 @@ local function labelAll()
 	end
 end
 
-local function closeElevator()
+function closeElevator()
 	awaitingList = false
 	elevator.hide()
 	UIState.set("elevator", false)
@@ -145,6 +191,7 @@ end
 local function watchCharacter(character: Model)
 	resting = false
 	hud.setResting(nil)
+	labelAll()
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if humanoid == nil or not humanoid:IsA("Humanoid") then
 		return
@@ -250,15 +297,12 @@ function RoomController:Start()
 			setArranging(not arrange.isOpen())
 		elseif key == Enum.KeyCode.R and arrange.isOpen() then
 			arrange.rotate()
-		elseif key == Enum.KeyCode.Escape and elevator.isOpen() then
+		end
+	end)
+	-- Esc mở menu Roblox, game không nhận được phím: đóng bảng thang máy khi menu mở.
+	GuiService.MenuOpened:Connect(function()
+		if elevator.isOpen() then
 			closeElevator()
-		elseif key == Enum.KeyCode.F then
-			if resting then
-				Net.event("BedRest"):FireServer(false)
-			elseif elevator.isOpen() and here() ~= player.UserId then
-				Net.event("ElevatorGo"):FireServer(player.UserId)
-				closeElevator()
-			end
 		end
 	end)
 
