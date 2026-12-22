@@ -15,6 +15,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Button = require(script.Parent.Kit.Button)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
+local FitScreen = require(script.Parent.FitScreen)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
 
@@ -47,7 +48,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 20
 	gui.Enabled = false
-	Scale.attach(gui)
+	local kitScale = Scale.attach(gui)
 
 	local panel = Panel.create({
 		name = "Panel",
@@ -58,6 +59,8 @@ function ElevatorPanel.create(actions: Actions): Panel
 	panel.instance.AnchorPoint = Vector2.new(0, 0.5)
 	panel.instance.Position = UDim2.new(0, 48, 0.5, 0)
 	panel.instance.Parent = gui
+	-- Màn thấp (điện thoại) thì bảng thấp lại, danh sách cuộn; nút Đóng luôn trong màn.
+	FitScreen.height(panel.instance, gui, kitScale, HEIGHT, 12)
 
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "List"

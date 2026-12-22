@@ -294,4 +294,36 @@ function MovementController:Start()
 	RunService.Heartbeat:Connect(step)
 end
 
+-- GĐ2.9: hướng đi từ cần di chuyển trên điện thoại (TouchController). `direction`: x sang phải, y tiến lên, độ dài
+-- 0 đến 1, theo hướng camera; nil là thả cần. Chạy ngay sau bước Input của Roblox nên thắng điều khiển mặc định
+-- khi đang giữ cần; thả cần thì đứng lại một lần rồi trả quyền cho điều khiển mặc định. Lăn né đi theo hướng này.
+local stickDirection: Vector2? = nil
+local stickBound = false
+local STICK_STEP = "GameTouchStick"
+
+local function applyStick()
+	local humanoid = parts()
+	if humanoid == nil then
+		return
+	end
+	local direction = stickDirection
+	if direction == nil then
+		humanoid:Move(Vector3.zero, false)
+		RunService:UnbindFromRenderStep(STICK_STEP)
+		stickBound = false
+		return
+	end
+	local forward = CameraController.flatForward()
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+	humanoid:Move(right * direction.X + forward * direction.Y, false)
+end
+
+function MovementController.setStick(direction: Vector2?)
+	stickDirection = if direction and direction.Magnitude > 0 then direction else nil
+	if not stickBound and stickDirection then
+		stickBound = true
+		RunService:BindToRenderStep(STICK_STEP, Enum.RenderPriority.Input.Value + 1, applyStick)
+	end
+end
+
 return MovementController

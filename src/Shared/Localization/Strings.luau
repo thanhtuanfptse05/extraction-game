@@ -2036,6 +2036,51 @@ local Strings: { [string]: Entry } = {
 		vi = "{status} · tự hết sau vài giây",
 		context = "Toast top-left when the player is dazed",
 	},
+	["touch.quick.cure"] = {
+		en = "Treat",
+		vi = "Chữa trị",
+		context = "Chip beside the phone quick-use button: the chosen item treats a bad status (fallback)",
+	},
+	["touch.quick.cure.bleeding"] = {
+		en = "Stop bleeding",
+		vi = "Cầm máu",
+		context = "Chip beside the phone quick-use button: the chosen item stops bleeding",
+	},
+	["touch.quick.cure.fracture"] = {
+		en = "Splint",
+		vi = "Nẹp xương",
+		context = "Chip beside the phone quick-use button: the chosen item treats a fracture",
+	},
+	["touch.quick.cure.heavy_wound"] = {
+		en = "Dress wound",
+		vi = "Băng vết thương",
+		context = "Chip beside the phone quick-use button: the chosen item treats a severe wound",
+	},
+	["touch.quick.cure.pain"] = {
+		en = "Ease pain",
+		vi = "Giảm đau",
+		context = "Chip beside the phone quick-use button: the chosen item eases pain",
+	},
+	["touch.quick.drink"] = {
+		en = "Drink",
+		vi = "Uống",
+		context = "Chip beside the phone quick-use button: thirst is low, the chosen item is a drink",
+	},
+	["touch.quick.eat"] = {
+		en = "Eat",
+		vi = "Ăn",
+		context = "Chip beside the phone quick-use button: hunger is low, the chosen item is food",
+	},
+	["touch.quick.heal"] = {
+		en = "Heal",
+		vi = "Hồi máu",
+		context = "Chip beside the phone quick-use button: health is low, the chosen item heals",
+	},
+	["touch.quick.panel_hint"] = {
+		en = "Drag to an item, then let go",
+		vi = "Kéo tới món cần dùng rồi thả tay",
+		context = "Hint above the phone quick-use panel opened by holding the button",
+	},
 }
 
 return table.freeze(Strings)
