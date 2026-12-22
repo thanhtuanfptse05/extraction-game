@@ -4,12 +4,15 @@
 --   * Nhắc bấm F ở NPC khởi đầu ("Nói chuyện · NPC khởi đầu"): server tạo nhắc với chữ trống, máy này đặt chữ theo
 --     ngôn ngữ người chơi. Bấm thì xin StarterView; server gửi về thì mở bảng (UI/StarterPanel).
 --   * Bảng đang mở: F là Nhận (khi còn quyền nhận), Esc đóng. Đi xa NPC thì đóng.
+--     F nhận qua ContextActionService ưu tiên cao lúc bảng mở (nhắc bấm và phím nhặt đồ cũng dùng F, nên InputBegan
+--     nhận F đã bị xử lý). Esc thì Roblox giữ để mở menu: bảng đóng khi menu Roblox mở.
 
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -22,6 +25,8 @@ local StarterController = { Places = { "base" } } -- chỉ chạy ở place căn
 
 local PROMPT = "StarterPrompt" -- tên nhắc do StarterService tạo
 local CLOSE_DISTANCE = 14 -- stud: đi xa NPC hơn chừng này thì bảng tự đóng
+local KEY_ACTION = "StarterPanelKey"
+local KEY_PRIORITY = Enum.ContextActionPriority.High.Value + 10 -- trên phím nhặt đồ (LootController)
 
 local player = Players.LocalPlayer :: Player
 local panel: StarterPanel.Screen
@@ -47,9 +52,32 @@ local function labelAll()
 	end
 end
 
+local function claim()
+	if claimable then
+		Net.event("StarterClaim"):FireServer()
+	end
+end
+
+local function bindKey()
+	ContextActionService:BindActionAtPriority(
+		KEY_ACTION,
+		function(_: string, state: Enum.UserInputState, _input: InputObject): Enum.ContextActionResult
+			if state ~= Enum.UserInputState.Begin or not panel.isOpen() then
+				return Enum.ContextActionResult.Pass
+			end
+			claim()
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		KEY_PRIORITY,
+		Enum.KeyCode.F
+	)
+end
+
 local function close()
 	awaiting = false
 	openedAt = nil
+	ContextActionService:UnbindAction(KEY_ACTION)
 	panel.hide()
 	UIState.set("starter", false)
 	labelAll()
@@ -57,11 +85,7 @@ end
 
 function StarterController:Start()
 	panel = StarterPanel.create({
-		claim = function()
-			if claimable then
-				Net.event("StarterClaim"):FireServer()
-			end
-		end,
+		claim = claim,
 		close = close,
 	})
 
@@ -79,6 +103,7 @@ function StarterController:Start()
 			claimable = claimable,
 			recall = if type(view.recall) == "number" then view.recall else 0,
 		} :: Types.StarterView)
+		bindKey()
 		UIState.set("starter", true)
 		labelAll()
 	end)
@@ -104,14 +129,10 @@ function StarterController:Start()
 		end
 	end)
 
-	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-		if processed or not panel.isOpen() then
-			return
-		end
-		if input.KeyCode == Enum.KeyCode.Escape then
+	-- Esc mở menu Roblox, game không nhận được phím: đóng bảng khi menu mở.
+	GuiService.MenuOpened:Connect(function()
+		if panel.isOpen() then
 			close()
-		elseif input.KeyCode == Enum.KeyCode.F and claimable then
-			Net.event("StarterClaim"):FireServer()
 		end
 	end)
 
