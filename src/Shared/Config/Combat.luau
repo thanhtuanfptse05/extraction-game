@@ -27,4 +27,25 @@ return table.freeze({
 	tracerWidth = 0.12,
 	-- Tâm ngắm: độ rộng nhỏ nhất (pixel)
 	crosshairMinGap = 4,
+
+	-- Giáp gặp đòn và sửa giáp (D-019, phiếu GĐ1.2). Phép tính ở Util/Armor.
+	armor = table.freeze({
+		-- TẠM (GĐ1): đạn bằng cấp giáp thì 80% sát thương lọt qua (D-019: "trừ đi một chút").
+		equalPass = 0.8,
+		-- TẠM (GĐ1): đạn thấp hơn giáp 1, 2, 3, 4, 5, 6 cấp thì lọt qua 20%, 10%, 5%, 3%, 2%, 1%
+		-- (D-019: giáp chặn phần lớn, vẫn lọt một ít, chênh càng nhiều cấp càng ít lọt).
+		belowPass = table.freeze({ 0.2, 0.1, 0.05, 0.03, 0.02, 0.01 }),
+		-- TẠM (GĐ1): độ bền giáp mất trên mỗi điểm sát thương gốc, theo cấp xuyên 1..7
+		-- (D-019: cấp càng cao giáp càng mòn nhiều). Viên 25 sát thương cấp 1 làm mòn 7,5; cấp 7 làm mòn 25.
+		wearPerDamage = table.freeze({ 0.3, 0.4, 0.5, 0.6, 0.7, 0.85, 1 }),
+		-- TẠM (GĐ1, D-053): sửa 10 điểm độ bền bằng đồ cùng cấp thì độ bền tối đa giảm 1.
+		repairMaxLoss = 0.1,
+		brokenRepairMul = 2, -- D-019 (Tuán đặt): để giáp hết hẳn độ bền rồi mới sửa thì mất gấp đôi
+		kitTierStep = 1 / 3, -- D-019 (Tuán đặt): đồ sửa thấp hơn mỗi cấp, hồi giảm 1/3, phần mất tăng 1/3
+		kitMaxGap = 3, -- D-019 (Tuán đặt): thấp hơn 3 cấp trở lên thì không sửa được
+	}),
+	-- TẠM (GĐ1, D-053): cấp xuyên chung của mọi vũ khí cận chiến của người chơi, ở mức thấp (D-019).
+	meleePenTier = 1,
+	-- TẠM (GĐ1): cấp xuyên đòn cắn của quái khi loại quái chưa được gán cấp (D-019 gán theo từng loại quái).
+	monsterPenTier = 1,
 })
