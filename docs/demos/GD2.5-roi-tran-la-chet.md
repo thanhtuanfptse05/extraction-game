@@ -22,15 +22,18 @@ D-010, D-035, D-044, D-063, D-081; phiếu giai đoạn GĐ2 dòng GĐ2.5.
 - Place trận chỉ nhận người trong server riêng; vào lại game là vào place căn cứ (place bắt đầu).
 - Máu, đói, khát (GĐ2.3) và trạng thái xấu (GĐ1.4) bị xóa khỏi hồ sơ lúc vào trận, nên rời giữa trận thì về căn cứ đầy, không trạng thái.
 
+## Chỗ đã sửa khi làm phiếu này
+- **Server trận sập trong 5 phút đầu không tính là chết.** Nguyên nhân gốc: `DataService.raidStarted` chỉ bật cờ trong trận trong bộ nhớ; ProfileStore tự lưu mỗi 300 giây, nên sập trước lần lưu đó thì bản trong kho vẫn là "không trong trận" với túi đồ trước trận, người chơi giữ nguyên đồ mang vào. Lỗi chưa lên game chính. Sửa: luồng điều phối cho `raidStarted` và `raidEnded` lưu hồ sơ ngay (PR 90, 3921b87); `RaidService` ghi chỗ hiện ở căn cứ và máu, đói, khát trước rồi mới bật cờ, để lần lưu đó có đủ (về bãi xe, đầy máu).
+
 ## Cách hiểu của Claude (thiết kế chưa nói; làm theo cách này trừ khi Tuán nói khác)
 1. Rời trận lúc đang đứng trong vòng rút mà đồng hồ chưa hết vẫn là chết.
 2. Rời trận sau khi màn tổng kết đã hiện (đã rút hay đã chết) không đổi kết quả: trận đã xong.
 3. "Khớp nhật ký" nghĩa là: đồ trên người lúc vào trận, cộng các dòng giao dịch của trận đó (nhặt, vứt, dùng, chết...), bằng đồ trên người lúc về căn cứ; không món nào có uid xuất hiện hai lần.
 
 ## Sẽ làm
-1. Test Lune `tests/RaidSoak.spec.luau`: 10 trận liên tiếp mô phỏng bằng logic thuần (túi đồ, giao dịch, hồ sơ đóng gói và mở lại, luật chết), trộn rút, chết, thoát giữa trận; sau mỗi trận so đồ với nhật ký giao dịch và kiểm không trùng uid.
-2. Test cho các lối rời trận: thoát khi đang rút, thoát sau tổng kết, thoát khi đang chuyển place (`beginTravel` rồi mất kết nối).
-3. Dòng Output cuối mỗi trận ở server trận: số ô đồ, số món mang vào, mang ra, số dòng giao dịch; dòng Output khi tải hồ sơ ở căn cứ đã có số ô đồ. Dùng để so tay trên game Dev.
+1. Test Lune `tests/RaidSoak.spec.luau`: 10 trận liên tiếp chạy bằng đúng logic thuần của server (túi đồ, giao dịch, hồ sơ đóng gói và mở lại, luật chết), trộn 6 lần rút, 2 lần chết, 2 lần rời giữa trận; sau mỗi trận đồ lúc vào cộng nhật ký giao dịch bằng đồ lúc ra, đóng gói rồi mở lại giữ nguyên từng món, không uid nào nằm hai chỗ. Đã thử làm hỏng luật chết khi rời trận: test đỏ.
+2. Test cho các lối rời trận: rời khi đang đứng trong vòng rút, rời sau khi đã rút (đang xem tổng kết), rớt mạng lúc đang chuyển từ căn cứ (trận chưa bắt đầu).
+3. Dòng Output cuối mỗi trận ở server trận: "đồ trong trận: vào X món, ra Y món, N giao dịch"; dòng Output khi tải hồ sơ ở căn cứ đã có số ô đồ và số món. Dùng để so tay trên game Dev.
 4. Thử trên game Dev (cần Tuán publish và chơi cùng): 10 trận liên tiếp từ xe, chép dòng Output; một trận rút dây mạng (tắt Wi-Fi) giữa trận rồi bật lại và vào game: về bãi xe, báo "Bạn đã chết".
 5. Sửa nếu thấy lệch (theo skill bug-fix: test đỏ, sửa, test xanh).
 
@@ -39,13 +42,14 @@ D-010, D-035, D-044, D-063, D-081; phiếu giai đoạn GĐ2 dòng GĐ2.5.
 - Tổ đội rời trận (GĐ3).
 
 ## File sẽ sửa
-`tests/RaidSoak.spec.luau` (mới), có thể `src/Server/Services/RaidService.luau` (dòng Output cuối trận), `docs/demos/bang-chung/GD2.5/` (Output 10 trận).
+`tests/RaidSoak.spec.luau` (mới), `src/Server/Services/RaidService.luau` (thứ tự ghi lúc vào trận, dòng Output cuối trận), `docs/demos/bang-chung/GD2.5/` (Output 10 trận, khi thử trên game Dev). `DataService` (lưu ngay) do luồng điều phối sửa ở PR 90.
 
 ## Cách xem (Tuán tự làm, cuối đợt 3)
 1. `lune run tests/run`: phần RaidSoak xanh.
 2. Trên game Dev: vào 10 trận liên tiếp từ xe, mỗi trận nhặt vài món rồi rút hoặc chết. Mỗi lần về căn cứ, số ô đồ trong Output khớp với dòng cuối trận.
 3. Vào trận, tắt Wi-Fi giữa trận khoảng 1 phút, bật lại, vào game: hiện ở bãi xe, báo "Bạn đã chết", đồ chỉ còn dao và ô an toàn, máu, đói, khát đầy.
 4. Bấm Leave giữa trận rồi vào lại: như bước 3.
+5. Server trận sập: trong Studio, đặt `StudioUseRealData` ở Edit, Play place trận, vào trận rồi bấm Stop giữa trận; xóa thuộc tính, Play lại: Output "lần trước thoát giữa trận: tính là chết".
 
 ## Bằng chứng đính trong PR
 Output test Lune; Output 10 trận trên game Dev (bảng đồ trước, sau, số dòng giao dịch).
