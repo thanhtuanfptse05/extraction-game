@@ -3,6 +3,7 @@
 -- (khung trắng vàng, vạch nhấn đỏ), chữ đậm "Căn cứ" rồi tên khu chữ nhạt. Ngoài các khu (trên lối đi) chỉ còn
 -- chữ đậm. Khu tập bắn ghi "Khu tập bắn" và "Bắn bia không tốn đạn" (bảng 4b ô 4). Báo ngắn nằm ngay dưới nhãn.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 
 local Label = require(script.Parent.Kit.Label)
@@ -37,11 +38,20 @@ function BaseHud.create(): Hud
 
 	local body = Instance.new("Frame")
 	body.Name = "Zone"
-	body.Position = UDim2.fromOffset(LEFT, TOP)
+	-- Màn bỏ qua thanh trên (IgnoreGuiInset) nên chừa chỗ cho các nút của Roblox ở đó (chạy thử 22/12: chip bị che).
+	-- Khoảng thanh trên tính bằng điểm ảnh thật, đổi sang điểm ảnh trước UIScale.
+	local function top(): number
+		return TOP + GuiService:GetGuiInset().Y / math.max(uiScale.Scale, 0.01)
+	end
+	local function place()
+		body.Position = UDim2.fromOffset(LEFT, top())
+	end
 	body.Size = UDim2.fromOffset(0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.XY
 	Panel.decorate(body, size.panelCorner)
 	body.Parent = gui
+	place()
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(place)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, size.stroke + 8)
 	padding.PaddingBottom = UDim.new(0, size.stroke + 8)
@@ -103,7 +113,7 @@ function BaseHud.create(): Hud
 		end,
 		bottom = function(): number
 			local scale = math.max(uiScale.Scale, 0.01)
-			return TOP + body.AbsoluteSize.Y / scale
+			return top() + body.AbsoluteSize.Y / scale
 		end,
 		onResized = function(callback: () -> ())
 			body:GetPropertyChangedSignal("AbsoluteSize"):Connect(callback)
