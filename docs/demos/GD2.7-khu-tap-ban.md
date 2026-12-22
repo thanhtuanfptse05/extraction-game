@@ -6,6 +6,7 @@
 - **Hợp đồng dùng:** GĐ2.0 (PR 90): thuộc tính `InShootingRange` trên nhân vật.
 - **Bản thiết kế đã duyệt:** bản vẽ GĐ2.6-4b ô 4 (Tuán duyệt 22/12, PR 91): nhãn "Khu tập bắn · Bắn bia không tốn đạn", cụm súng như trong trận với phần dự trữ ghi ∞.
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md` (Tuán trả lời 22/12: "1 B tập bắn ko tốn đạn"). Làm ở đợt 3; không dừng chờ ở phiếu con.
+- **Đóng giai đoạn (22/12):** xong, đã vào main (PR 97). Còn một mục chưa thử bằng tay: hai người chơi bắn nhau ở căn cứ. Xem mục "Kết quả".
 
 ## Mục tiêu
 Ở căn cứ chỉ trong khu tập bắn mới rút súng và bắn được, bắn vào bia, không tốn đạn. Bước ra khỏi khu thì súng về lưng.
@@ -53,8 +54,18 @@ D-089 (C1); phiếu giai đoạn GĐ2 dòng GĐ2.7 và mục luật.
 - Có khu tập bắn không tốn đạn thì người chơi có thử súng mới trước khi mang vào trận không.
 
 ## Tiêu chí đạt
-- [ ] Chỉ trong khu mới rút súng và bắn được; ra khỏi khu súng về lưng
-- [ ] Bắn không tốn đạn, không có viên nào vẫn bắn được; trúng bia có dấu trúng, trúng đầu có dấu trúng đầu
-- [ ] Bắn người chơi khác ở căn cứ không mất máu
-- [ ] Giống bản vẽ GĐ2.6-4b ô 4; đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn
-- [ ] Test Lune xanh; Output không có dòng đỏ; CI xanh
+- [x] Chỉ trong khu mới rút súng và bắn được; ra khỏi khu súng về lưng
+- [x] Bắn không tốn đạn, không có viên nào vẫn bắn được; trúng bia có dấu trúng, trúng đầu có dấu trúng đầu
+- [ ] (có trong code, chưa có test riêng, chưa thử hai người) Bắn người chơi khác ở căn cứ không mất máu
+- [x] Giống bản vẽ GĐ2.6-4b ô 4; đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn
+- [x] Test Lune xanh; Output không có dòng đỏ; CI xanh
+
+## Kết quả (đóng GĐ2, 22/12/2026)
+- Chạy thử Studio 22/12, bước e (`docs/demos/bang-chung/GD2.1/chay-thu-2026-12-22.md`, ảnh `bang-chung/GD2.7/09` đến `11`), đạt:
+  - nhãn khu hiện đúng;
+  - rút súng ghi "30 / ∞";
+  - bắn trúng bia và trúng đầu đều có dấu;
+  - băng không giảm;
+  - ra khỏi khu thì súng về lưng.
+- Luật ở căn cứ không ai mất máu nằm trong `CombatService` (ở place căn cứ không trừ máu), chưa có test Lune riêng. Chưa thử bằng tay với hai người chơi (Studio Test 2 người); để vào buổi thử hai người của GĐ2.2.
+- Từ bản vẽ 9d (GĐ2.8, PR 111), thanh vũ khí trong khu tập bắn nằm ở giữa đáy như trong trận.

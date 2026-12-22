@@ -6,6 +6,7 @@
 - **Hợp đồng dùng:** GĐ2.0 (PR 90): `DataService.takeSpawnPoint`, `setArrival`, `getVitals`, `setVitals`, `lastRaid`; Remote `TrashItem`, `NewRaid` (ở căn cứ); thuộc tính `InShootingRange`, `RoomOwner`; `ContainerView` có `kind`, `cells`, `slots`, `takeOnly`.
 - **Bản thiết kế đã duyệt:** căn cứ và NPC là khối xám (ngoại lệ của luật thiết kế trước, làm sau). Túi đồ, ô dùng nhanh, HUD máu, đói, khát ở căn cứ dùng lại đúng bản vẽ GĐ1.6 đã duyệt. Thùng rác, lưới rương kho, nhãn khu, báo khi hiện ra, bảng vào trận ở xe theo bản vẽ GĐ2.6 (Tuán duyệt 22/12, PR 91): bảng 1a, 1b, 4a, 4b (`docs/design/GD2/`).
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md` (Tuán xác nhận 22/12/2026). Không dừng chờ ở phiếu con.
+- **Đóng giai đoạn (22/12):** xong trong Studio, đã vào main (PR 93, 94, 100, 102). Còn một mục chờ game Dev: vào trận từ xe rồi về bãi xe (Studio không chuyển place). Xem mục "Kết quả".
 
 ## Mục tiêu
 Mở game là vào một căn cứ khối xám có đủ các khu của thiết kế, đi một vòng sau trận được (bãi xe, khu thương nhân, thang máy, về bãi xe), lên xe ở bãi xe là vào trận. Ở căn cứ nhân vật đi, chạy, mở túi đồ, ăn uống, dùng đồ y tế như trong trận; súng nằm sau lưng.
@@ -91,11 +92,19 @@ Sơ đồ nhìn từ trên xuống vẽ từ `Config/Base`; output `lune run tes
 - Người mới có hiểu phải tới NPC khởi đầu không khi hiện ngay cạnh NPC đó.
 
 ## Tiêu chí đạt
-- [ ] Mở game ở place căn cứ: người mới hiện cạnh NPC nhiệm vụ khởi đầu
-- [ ] Có đủ bãi xe, khu thương nhân (sáu thương nhân tính cả NPC đồ y tế ở khu y tế), khu nhiệm vụ, thang máy, khu y tế, quán rượu, khu tập bắn; NPC có tên
-- [ ] Bấm xe ở bãi xe là vào trận; rút, chết hay thoát giữa trận thì về căn cứ ở bãi xe
-- [ ] Ở căn cứ đi, chạy, lăn, mở túi đồ, ăn uống, dùng đồ y tế như trong trận; súng nằm sau lưng, không rút ra được (phần 2)
-- [ ] Bỏ món vào thùng rác: luôn hỏi lại, xóa thì mất hẳn, các món khác còn nguyên; đồ nhiệm vụ không xóa được
-- [ ] Nhãn khu, bảng vào trận ở xe, báo khi hiện ra giống bản vẽ GĐ2.6-4a, 4b
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
-- [ ] Test Lune xanh; Output Studio không có dòng đỏ; CI xanh
+- [x] Mở game ở place căn cứ: người mới hiện cạnh NPC nhiệm vụ khởi đầu
+- [x] Có đủ bãi xe, khu thương nhân (sáu thương nhân tính cả NPC đồ y tế ở khu y tế), khu nhiệm vụ, thang máy, khu y tế, quán rượu, khu tập bắn; NPC có tên
+- [ ] (chờ game Dev) Bấm xe ở bãi xe là vào trận; rút, chết hay thoát giữa trận thì về căn cứ ở bãi xe
+- [x] Ở căn cứ đi, chạy, lăn, mở túi đồ, ăn uống, dùng đồ y tế như trong trận; súng nằm sau lưng, không rút ra được (phần 2)
+- [x] Bỏ món vào thùng rác: luôn hỏi lại, xóa thì mất hẳn, các món khác còn nguyên; đồ nhiệm vụ không xóa được
+- [x] Nhãn khu, bảng vào trận ở xe, báo khi hiện ra giống bản vẽ GĐ2.6-4a, 4b
+- [x] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
+- [x] Test Lune xanh; Output Studio không có dòng đỏ; CI xanh
+
+## Kết quả (đóng GĐ2, 22/12/2026)
+- Chạy thử Studio 22/12 trên TJOL: `docs/demos/bang-chung/GD2.1/chay-thu-2026-12-22.md` (ảnh trong `bang-chung/GD2.1/`). Các bước a đến h đạt hoặc đạt một phần; lỗi tìm được đã sửa trước khi merge: nút Xóa trên thẻ món (P1, PR 100), phím F và Esc ở bảng, ô phím trống (PR 94), khóa chuỗi thang máy (luồng phòng, PR 95), chữ "Đồ bán được" (PR 104).
+- Đủ khu: Output "dựng căn cứ khối xám, 7 khu" và ảnh 01. Ngày 22/12, Tuán yêu cầu sảnh làm theo khối thay được (PR 105, `docs/base-map.md`), nên số đo sảnh giờ đặt bằng khối trong place, không còn ở `Config/Base`.
+- Đồ nhiệm vụ không bỏ thùng rác được: chỉ có test Lune (`tests/Trash.spec.luau`), chưa có đồ nhiệm vụ trong trận để thử bằng tay.
+- Ở căn cứ chạy nhanh, lăn không tốn thể lực, ẩn thanh thể lực: thêm sau buổi Tuán chơi thử (PR 103).
+- Chữ hiện trên màn theo bố cục mới của bản vẽ 9d (GĐ2.8, PR 111): nhãn khu và báo ngắn nằm ở giữa mép trên, dưới khung chat.
+- Chờ game Dev (Tuán publish): vào trận từ xe; rút, chết hay thoát giữa trận thì về bãi xe (gộp với phiếu GĐ2.3, GĐ2.5).

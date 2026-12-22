@@ -6,6 +6,7 @@
 - **Hợp đồng dùng:** GĐ2.0 (PR 90): `DataService.getVitals`, `setVitals`, `setArrival`, `lastRaid`; Remote `NewRaid` ở căn cứ; Remote `Notice`.
 - **Bản thiết kế đã duyệt:** báo khi hiện ra ở căn cứ và bảng vào trận ở bãi xe theo bản vẽ GĐ2.6-4b ô 3, ô 5 (Tuán duyệt 22/12, PR 91). HUD máu, đói, khát dùng lại bản vẽ GĐ1.6.
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md` (Tuán xác nhận 22/12/2026). Không dừng chờ ở phiếu con.
+- **Đóng giai đoạn (22/12):** code đã vào main (PR 94, 98). Phần cần chuyển place (rút, chết, vào lại) chờ game Dev. Xem mục "Kết quả".
 
 ## Mục tiêu
 Một người chơi đi trọn vòng: từ căn cứ lên xe vào trận, rút về bãi xe với đúng máu, đói, khát, trạng thái xấu như lúc rút và đồ vẫn trên người; chết thì về bãi xe đầy máu, đói, khát, hết trạng thái xấu, mất đồ trừ dao và ô an toàn.
@@ -55,8 +56,17 @@ Output `lune run tests/run`, `luau-lsp analyze` hai place, `rojo build` hai plac
 - Giữ máu, đói, khát khi rút có làm người chơi muốn chuẩn bị (ăn, chữa) ở căn cứ trước trận sau không.
 
 ## Tiêu chí đạt
-- [ ] Rút về: máu, đói, khát, trạng thái xấu đúng như lúc rút; đồ vẫn trên người
-- [ ] Chết: về bãi xe đầy máu, đói, khát, hết trạng thái xấu, mất đồ trừ dao và ô an toàn
-- [ ] Thoát game ở căn cứ rồi vào lại: số không đổi, không hồi đầy
-- [ ] Báo khi hiện ra và bảng vào trận giống bản vẽ GĐ2.6-4b; đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
-- [ ] Test Lune xanh; Output không có dòng đỏ; CI xanh
+- [ ] (chờ game Dev) Rút về: máu, đói, khát, trạng thái xấu đúng như lúc rút; đồ vẫn trên người
+- [ ] (chờ game Dev) Chết: về bãi xe đầy máu, đói, khát, hết trạng thái xấu, mất đồ trừ dao và ô an toàn
+- [ ] (chờ game Dev) Thoát game ở căn cứ rồi vào lại: số không đổi, không hồi đầy
+- [ ] (bảng vào trận đạt; báo khi về chờ game Dev) Báo khi hiện ra và bảng vào trận giống bản vẽ GĐ2.6-4b; đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
+- [x] Test Lune xanh; Output không có dòng đỏ; CI xanh
+
+## Kết quả (đóng GĐ2, 22/12/2026)
+- Lưu và đặt lại máu, đói, khát có test Lune (`tests/Vitals.spec.luau`, `tests/RaidSoak.spec.luau`).
+- Chạy thử Studio 22/12 (`docs/demos/bang-chung/GD2.1/chay-thu-2026-12-22.md`):
+  - Bảng vào trận ở xe đạt (ảnh `GD2.3/08`).
+  - Ăn uống ở căn cứ đạt: đói 50 lên 90, khát 40 lên 90, đứng yên 62 giây không tụt (ảnh `GD2.3/15`, `16`).
+  - Trận lục, vứt, rút đạt: dòng cuối trận khớp số món (ảnh `GD2.3/20` đến `25`).
+- Lỗi chết sau 11 giây ở điểm vào 6: địch sinh quá gần điểm vào. Đã sửa ở PR 102: địch cách điểm vào ít nhất 80 stud, số tạm.
+- Chờ game Dev: rút, chết, thoát rồi vào lại. Ba việc này cần chuyển place thật giữa căn cứ và trận.
