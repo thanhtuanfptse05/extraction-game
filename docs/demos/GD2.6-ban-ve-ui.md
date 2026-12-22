@@ -3,8 +3,8 @@
 - **Mã task:** GĐ2.6
 - **Người làm:** Claude (luồng "Điều phối và triển khai GĐ2")
 - **Nhánh:** `claude/gd2-ban-ve-ui`
-- **Bản thiết kế đã duyệt:** đây là bản thiết kế, chờ Tuán duyệt (luật "thiết kế trước, làm sau")
-- **Trạng thái:** Chờ duyệt
+- **Bản thiết kế đã duyệt:** chính là tám bảng trong `docs/design/GD2/` (Tuán duyệt 22/12)
+- **Trạng thái:** Đã duyệt 22/12/2026 (Tuán chọn "Duyệt hết" trên thẻ duyệt: cả tám bảng, tám đề xuất, và túi ngực cùng đồ trong ngăn đi lên giá treo như balo)
 
 ## Mục tiêu
 Vẽ mọi màn hình mới của GĐ2 để Tuán duyệt trước khi hai luồng làm dựng UI thật. Cùng bộ khung mẫu C và cùng màn túi đồ ba cột đã duyệt ở GĐ1.6.
@@ -43,4 +43,4 @@ Mở tám ảnh trong `docs/design/GD2/` (hoặc trong thư mục Thiết kế G
 - [ ] Không vẽ chữ vào ảnh món (chữ đều là chữ của UI, đi qua khóa chuỗi khi dựng)
 
 ## Câu hỏi cho Tuán
-- Túi đeo ngực và đồ trong các ngăn nó thêm có đi theo lên giá treo như balo không (thiết kế mới nói balo)? Bản vẽ đang vẽ là có.
+- Túi đeo ngực và đồ trong các ngăn nó thêm có đi theo lên giá treo như balo không? Đã chốt 22/12: có (Tuán chọn "Duyệt hết", phương án ghi rõ túi ngực đi lên giá cùng đồ trong ngăn).
