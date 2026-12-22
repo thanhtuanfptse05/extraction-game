@@ -79,7 +79,8 @@ Touch.quickPick = {
 	lowHunger = 0.25, -- TẠM: phần thanh đói
 }
 
--- Ảnh icon nút (ui_touch_*.png vẽ từ bản vẽ, chép vào assets/export/icons/ rồi tải lên bằng tools/models/tai_len.py).
+-- Ảnh icon nút: docs/design/GD2.9/icons/ui_touch_*.png (vẽ lại từ các hình t-* trong docs/design/GD1/nguon/sprites.js,
+-- 256 x 256, trắng trên nền trong), tải lên bằng tools/models/tai_len.py.
 -- Chưa tải lên thì để nil: nút hiện ký tự tạm.
 Touch.icons = {
 	fire = nil :: string?,
