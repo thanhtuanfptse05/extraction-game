@@ -40,6 +40,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local BagDrag = require(script.Parent.BagDrag)
+local KeyLabel = require(script.Parent.KeyLabel)
 local BagInfo = require(script.Parent.BagInfo)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
@@ -1134,7 +1135,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		name = "Close",
 		variant = "neutral",
 		key = "loot.close",
-		keyHint = UserInputService:GetStringForKeyCode(Enum.KeyCode.Tab),
+		keyHint = KeyLabel(Enum.KeyCode.Tab),
 		parent = root,
 	})
 	close.instance.AnchorPoint = Vector2.new(1, 0)
@@ -1661,15 +1662,21 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
 			return
 		end
-		-- Vị trí của InputObject tính từ dưới thanh trên của Roblox; màn này bỏ qua thanh đó (IgnoreGuiInset).
-		local point = Vector2.new(input.Position.X, input.Position.Y) + GuiService:GetGuiInset()
 		local origin = card.instance.AbsolutePosition
 		local extent = card.instance.AbsoluteSize
-		local inside = point.X >= origin.X
-			and point.X <= origin.X + extent.X
-			and point.Y >= origin.Y
-			and point.Y <= origin.Y + extent.Y
+		local inside = BagView.pressInside(
+			{ x = input.Position.X, y = input.Position.Y },
+			{ x = origin.X, y = origin.Y },
+			{ x = extent.X, y = extent.Y }
+		)
 		if not inside then
+			callbacks.select(nil)
+		end
+	end)
+
+	-- Roblox giữ phím Esc để mở menu nên phím đó thường không tới game: menu mở thì thẻ món cũng đóng.
+	GuiService.MenuOpened:Connect(function()
+		if gui.Enabled and cardOpen then
 			callbacks.select(nil)
 		end
 	end)

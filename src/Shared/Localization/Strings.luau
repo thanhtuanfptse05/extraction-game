@@ -1276,6 +1276,41 @@ local Strings: { [string]: Entry } = {
 		vi = "Túi đeo ngực",
 		context = "Nhóm vật phẩm",
 	},
+	["key.backspace"] = {
+		en = "Backspace",
+		vi = "Backspace",
+		context = "Key name in a key hint box",
+	},
+	["key.ctrl"] = {
+		en = "Ctrl",
+		vi = "Ctrl",
+		context = "Key name in a key hint box",
+	},
+	["key.enter"] = {
+		en = "Enter",
+		vi = "Enter",
+		context = "Key name in a key hint box",
+	},
+	["key.escape"] = {
+		en = "Esc",
+		vi = "Esc",
+		context = "Key name in a key hint box",
+	},
+	["key.shift"] = {
+		en = "Shift",
+		vi = "Shift",
+		context = "Key name in a key hint box",
+	},
+	["key.space"] = {
+		en = "Space",
+		vi = "Space",
+		context = "Key name in a key hint box",
+	},
+	["key.tab"] = {
+		en = "Tab",
+		vi = "Tab",
+		context = "Key name in a key hint box",
+	},
 	["loot.backpack"] = {
 		en = "Backpack",
 		vi = "Balo",
