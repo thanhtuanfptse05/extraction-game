@@ -68,15 +68,10 @@ function CombatMath.coneOffset(angle: number, u: number, v: number): (number, nu
 end
 
 -- Sáu nhóm súng (D-022, phiếu GĐ1.3) -----------------------------------------------------------------
--- Các kiểu dưới đây là bản của phép tính thuần; hợp đồng GĐ1.0 khai báo trường tương ứng trong GunDef.
 
 -- Giảm sát thương theo khoảng cách (D-022; D-051 G6): đủ sát thương tới `start` stud, giảm đều tới
 -- `minMul` ở `stop` stud, xa hơn giữ `minMul`. Khoảng cách không đổi việc xuyên hay chặn của giáp.
-export type Falloff = {
-	start: number,
-	stop: number,
-	minMul: number,
-}
+export type Falloff = Types.Falloff
 
 -- Hệ số sát thương ở khoảng cách `distance` (stud). Không có bảng giảm thì không giảm.
 function CombatMath.falloff(distance: number, falloff: Falloff?): number
@@ -91,7 +86,7 @@ function CombatMath.falloff(distance: number, falloff: Falloff?): number
 end
 
 -- Chế độ bắn (D-022): một phát mỗi lần bấm, liên thanh khi giữ, hoặc loạt vài viên mỗi lần bấm.
-export type FireMode = "semi" | "auto" | "burst"
+export type FireMode = Types.FireMode
 
 -- Chế độ kế tiếp khi bấm nút đổi chế độ bắn. Khẩu chỉ có một chế độ thì giữ nguyên.
 -- `current` không nằm trong danh sách (hoặc nil) thì về chế độ đầu tiên.
@@ -158,6 +153,86 @@ function CombatMath.nextAmmo(options: { AmmoOption }, current: string?): string?
 		end
 	end
 	return sorted[1].id
+end
+
+-- Các món đạn chọn được cho một khẩu (D-020): mỗi món đạn cùng loại đạn đang có trong các ô balo, cộng món
+-- đang nằm trong băng (dù balo đã hết món đó). Mỗi món một lần.
+function CombatMath.ammoOptions(
+	cells: { [number]: Types.Stack },
+	defs: { [string]: Types.ItemDef },
+	ammoType: string,
+	magAmmo: string?,
+	mag: number?
+): { AmmoOption }
+	local seen: { [string]: boolean } = {}
+	local options: { AmmoOption } = {}
+	local function add(id: string)
+		local def = defs[id]
+		if seen[id] or def == nil or def.kind ~= "ammo" or def.ammoType ~= ammoType then
+			return
+		end
+		seen[id] = true
+		table.insert(options, { id = id, tier = def.rank or 1 })
+	end
+	for _, stack in cells do
+		add(stack.id)
+	end
+	if magAmmo and (mag or 0) > 0 then
+		add(magAmmo)
+	end
+	return CombatMath.sortAmmo(options)
+end
+
+-- Món đạn có đúng cấp `tier` (kéo nút thay đạn trên điện thoại chọn thẳng một cấp). Không có thì nil.
+function CombatMath.pickTier(options: { AmmoOption }, tier: number): string?
+	for _, option in CombatMath.sortAmmo(options) do
+		if option.tier == tier then
+			return option.id
+		end
+	end
+	return nil
+end
+
+-- Kế hoạch một lần thay đạn (D-020, D-054: thay đạn nạp đúng cấp đang chọn).
+--   `mag`, `magAmmo`: số viên và món đạn đang nằm trong băng. `pick`: món đạn người chơi đã chọn (nil = chưa chọn).
+--   `fallback`: món đạn cùng loại còn trong balo (Inventory.pickAmmo). `countOf(id)`: số viên của món đó trong balo.
+-- Trả về nil khi không cần hay không thể thay; hoặc { ammo = món sẽ nạp, unload = số viên cũ trả về balo,
+-- load = số viên lấy từ balo }. Băng còn đạn cấp khác cấp đang chọn thì trả hết đạn cũ rồi nạp đầy cấp mới.
+export type ReloadPlan = {
+	ammo: string,
+	unload: number,
+	load: number,
+}
+
+function CombatMath.reloadPlan(
+	magazine: number,
+	mag: number,
+	magAmmo: string?,
+	pick: string?,
+	fallback: string?,
+	countOf: (string) -> number
+): ReloadPlan?
+	local loaded = if mag > 0 then magAmmo else nil
+	local target: string? = nil
+	if pick and countOf(pick) > 0 then
+		target = pick
+	elseif loaded and countOf(loaded) > 0 then
+		target = loaded
+	elseif fallback and countOf(fallback) > 0 then
+		-- Chưa chọn cấp, hoặc cấp đã chọn và cấp trong băng đều hết: nạp món đạn cùng loại còn trong balo.
+		target = fallback
+	end
+	if target == nil then
+		return nil
+	end
+	local swap = loaded ~= nil and loaded ~= target
+	local unload = if swap then mag else 0
+	local space = magazine - (mag - unload)
+	local load = math.min(space, countOf(target))
+	if load <= 0 then
+		return nil
+	end
+	return { ammo = target, unload = unload, load = load }
 end
 
 -- Sát thương còn lại của viên đạn sau khi đã xuyên qua `pierced` mục tiêu (đặc tính xuyên nhiều mục tiêu).

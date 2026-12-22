@@ -81,6 +81,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Lính",
 		context = "Tên loại địch",
 	},
+	["enemy.enemy_soldier_heavy.name"] = {
+		en = "Heavy soldier",
+		vi = "Lính giáp nặng",
+		context = "Tên loại địch: lính trại lớn, mặc giáp cấp cao",
+	},
 	["hud.ammo_reserve"] = {
 		en = "/ {count}",
 		vi = "/ {count}",
