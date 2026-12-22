@@ -14,8 +14,8 @@ BaseMarkers.Folder = "BaseMap"
 BaseMarkers.Tags = {
 	-- Điểm hiện (BasePart hoặc Attachment), thuộc tính SpawnKind. Nhân vật đứng trên mặt khối, quay theo LookVector.
 	Spawn = "BaseSpawn",
-	-- Khối phủ một khu (BasePart, nên trong suốt, không va chạm), thuộc tính ZoneId và NameKey. Nhãn khu ở góc trên
-	-- trái màn hình theo khu người chơi đang đứng; nằm trong nhiều khối thì khối nhỏ nhất thắng.
+	-- Khối phủ một khu (BasePart, nên trong suốt, không va chạm), thuộc tính ZoneId và NameKey. Nhãn khu ở giữa mép trên
+	-- màn hình theo khu người chơi đang đứng; nằm trong nhiều khối thì khối nhỏ nhất thắng.
 	Zone = "BaseZone",
 	-- Chỗ treo biển tên (BasePart), thuộc tính NameKey và LabelKind.
 	Label = "BaseLabel",
