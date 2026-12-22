@@ -70,7 +70,7 @@ Ghi mỗi lần tăng `src/Shared/Contracts/Version.luau`.
 - Không tăng version, chỉ thêm. Tên do hai luồng làm GĐ2 đề xuất, luồng điều phối chốt.
 - `Types`: `Vitals` (máu, đói, khát mang theo người), `RoomObjectKind` (`chest`, `bench`, `bed`, `rack`), `RoomObjectDef` (cỡ trên lưới phòng; rương kho có `cells`), `RoomAccess` (`own`, `friend`, `invited`), `RoomEntry` (một dòng trong bảng thang máy).
 - `Data/RoomObjects.luau` mới (luồng điều phối giữ): `chest_basic` (30 ô), `bench_basic`, `bed_basic`, `rack_basic`. Mọi số là TẠM.
-- `Remotes` mới: `TrashItem` (thùng rác ở căn cứ, D-089; luồng căn cứ nhận), `ElevatorOpen`, `ElevatorList`, `ElevatorGo`, `RoomInvite`, `RoomUninvite`, `RoomState`, `RoomMoveObject`, `BedRest`, `RackWear`, `StarterClaim` (luồng phòng nhận).
+- `Remotes` mới: `TrashItem` (thùng rác ở căn cứ, D-089; luồng căn cứ nhận; `from` nhận cả `"container"` để xóa thẳng món trong rương đang mở), `ElevatorOpen`, `ElevatorList`, `ElevatorGo`, `RoomInvite`, `RoomUninvite`, `RoomState`, `RoomMoveObject`, `BedRest`, `RackWear`, `StarterClaim` (luồng phòng nhận).
 - `Remotes.ContainerView` thêm trường tùy chọn `kind`, `cells`, `slots`, `takeOnly`. Vật chứa có `cells` (rương kho) thì khóa `"container"` trong `MoveItem`, `SplitStack`, `QuickMove` và `index` của `TakeItem` là số ô 1..`cells`, không phải thứ tự trong `items`.
 - `Attributes` mới: `InShootingRange` (luồng căn cứ đặt), `RoomOwner`, `Resting` (luồng phòng đặt).
 - `Util/InventoryMove`: `Context` thêm `containerCells` (vật đang mở là lưới ô cố định, bảng thưa khóa 1..n) và `containerTakeOnly` (chỉ lấy ra). Hàm mới `take`, `takeAll`, `put` chạy cho cả mảng liền và lưới ô.
