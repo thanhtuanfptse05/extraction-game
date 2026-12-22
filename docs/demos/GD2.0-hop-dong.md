@@ -13,9 +13,10 @@ Chốt một lần mọi tên và kiểu mà hai luồng làm GĐ2 cùng dùng (
 - **Rương kho là lưới ô cố định** (D-012): `Util/InventoryMove` nhận vật đang mở dạng lưới ô (`containerCells`): món nằm yên ở ô của nó, thả vào ô chỉ định, gộp chồng rồi ô trống đầu tiên khi không chỉ ô, rương đầy thì không cất. Thêm dạng **chỉ lấy ra** (`containerTakeOnly`) cho hòm nhận đồ (D-018). Hàm mới `take`, `takeAll`, `put` chạy được cả hai dạng.
 - **Móc nguồn vật chứa** `ContainerService.registerSource(tag, source)`: vật mang tag `Container` cùng tag của nguồn thì đồ do nguồn cấp (rương kho đọc từ hồ sơ, hòm nhận đồ), mở ngay không chờ. Vẫn dùng các Remote `TakeItem`, `TakeAll`, `PutItem`, `MoveItem`, `SplitStack`, `QuickMove`, `ContainerView` và mọi lần chuyển vẫn là một giao dịch. Sau mỗi giao dịch xong, nguồn được gọi `changed` để ghi lại vào hồ sơ.
 - `ContainerView` thêm trường tùy chọn `kind`, `cells`, `slots`, `takeOnly`. Màn túi đồ hiện tại vẫn mở được rương kho (hiện dồn liền, gửi lên server đúng số ô thật); lưới ô đúng vị trí dựng sau khi bản vẽ GĐ2.6 được duyệt.
-- `Types`: `Vitals` (máu, đói, khát), `RoomObjectKind`, `RoomObjectDef`, `RoomAccess`, `RoomEntry`.
+- **Giá treo bộ đồ** (bản vẽ GĐ2.6-2a, 2b, Tuán duyệt 22/12): chỗ `"rack"` trong `InventoryMove`, `MoveItem` và `QuickMove` (key là tên ô); giá mở qua cùng móc nguồn vật chứa (`SourceView.rack`); `ContainerView.rack` gửi sáu ô và đồ bên trong để xem.
+- `Types`: `Vitals` (máu, đói, khát), `RoomObjectKind`, `RoomObjectDef`, `RoomAccess`, `RoomEntry`, `RoomPerson`, `StarterView`, `RackView`.
 - `Data/RoomObjects.luau`: bốn món đặt trong phòng (rương kho 30 ô, bàn chế tạo, giường, giá treo) với cỡ trên lưới. Mọi số là TẠM.
-- `Remotes` mới: `TrashItem` (thùng rác, D-089), `ElevatorOpen`, `ElevatorList`, `ElevatorGo`, `RoomInvite`, `RoomUninvite`, `RoomState`, `RoomMoveObject`, `BedRest`, `RackWear`, `StarterClaim`.
+- `Remotes` mới: `TrashItem` (thùng rác, D-089), `ElevatorOpen`, `ElevatorList`, `ElevatorGo`, `RoomInvite`, `RoomUninvite`, `RoomState`, `RoomMoveObject`, `BedRest`, `RackWear`, `StarterOpen`, `StarterView`, `StarterClaim`; `TrashItem` nhận cả món trong vật đang mở; `ElevatorList` mang thêm danh sách người trong căn cứ để mời.
 - `Attributes` mới: `InShootingRange`, `RoomOwner`, `Resting`.
 - Hồ sơ, ba trường tùy chọn (không tăng bản hồ sơ): `vitals` (máu, đói, khát mang theo người), `arrival` (lần tới hiện ở bãi xe), `racks` (bộ đồ trên giá treo). Hàm thuần `Profile.getVitals`, `setVitals`, `takeSpawnPoint`, `isNew`, `unpackCells`, `packCells`; `DataService.getVitals`, `setVitals`, `setArrival`, `takeSpawnPoint`.
 - Bốn khóa chuỗi tên món đặt trong phòng (en, vi).
@@ -23,7 +24,6 @@ Chốt một lần mọi tên và kiểu mà hai luồng làm GĐ2 cùng dùng (
 ## Không làm trong task này
 - Không có Service nào của căn cứ hay phòng: hai luồng làm dựng trên hợp đồng này. `ContainerService` vẫn chỉ chạy ở place trận; luồng căn cứ cho nó chạy ở căn cứ trong GĐ2.1.
 - Không có giao diện mới. Màn rương kho dạng lưới, bảng thang máy, giá treo, thùng rác chờ bản vẽ GĐ2.6.
-- Chưa có Remote xem đồ trên giá treo: thêm sau khi bản vẽ giá treo được duyệt.
 - Không đổi luật nào của trận. Vật chứa trong trận chạy đúng như cũ (mảng liền).
 
 ## File sẽ sửa

@@ -84,20 +84,21 @@ local Remotes: { [string]: RemoteSpec } = {
 	ContainerView = {
 		direction = "toClient",
 		args = {
-			"view: { titleKey, items: { Stack }, target: Instance, kind: string?, cells: number?, slots: { number }?, takeOnly: boolean? }?",
+			"view: { titleKey, items: { Stack }, target: Instance, kind: string?, cells: number?, slots: { number }?, takeOnly: boolean?, rack: RackView? }?",
 		},
 	},
 
 	-- Túi đồ đầy đủ (GĐ1.1, D-026): kéo thả giữa các chỗ, tách chồng, chuyển nhanh.
 	-- Chỗ: "cell" ô balo (key số), "equip" ô trang bị (key EquipSlot), "safe" ô an toàn (key số),
 	-- "quick" ngăn dùng nhanh (key số, hợp đồng v5), "container" vật đang mở (key số, theo thứ tự trong ContainerView;
-	-- vật có `cells` thì key là số ô 1..cells, và TakeItem cũng nhận số ô).
+	-- vật có `cells` thì key là số ô 1..cells, và TakeItem cũng nhận số ô), "rack" ô của giá treo đang mở
+	-- (key là tên ô: head, armor, rig, backpack, gun1, gun2; chỉ MoveItem và QuickMove, GĐ2.0).
 	MoveItem = {
 		direction = "toServer",
 		args = {
-			'from: "cell" | "equip" | "safe" | "quick" | "container"',
+			'from: "cell" | "equip" | "safe" | "quick" | "container" | "rack"',
 			"key: number | string",
-			'to: "cell" | "equip" | "safe" | "quick" | "container"',
+			'to: "cell" | "equip" | "safe" | "quick" | "container" | "rack"',
 			"toKey: number | string | nil (nil = ô trống đầu tiên hợp lệ)",
 		},
 		rate = 20,
@@ -115,7 +116,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	},
 	QuickMove = {
 		direction = "toServer",
-		args = { 'from: "cell" | "equip" | "safe" | "quick" | "container"', "key: number | string" },
+		args = { 'from: "cell" | "equip" | "safe" | "quick" | "container" | "rack"', "key: number | string" },
 		rate = 20,
 	},
 
@@ -147,15 +148,20 @@ local Remotes: { [string]: RemoteSpec } = {
 
 	-- Căn cứ và phòng riêng (hợp đồng GĐ2.0). Mọi Remote dưới đây chỉ có Service nhận ở place căn cứ.
 	-- Thùng rác (D-089): món bỏ vào bị xóa hẳn trong một giao dịch. Nhận: luồng căn cứ và vòng trận.
+	-- "container": món trong vật đang mở (bản vẽ GĐ2.6-1b ô 2), key như MoveItem (số ô với vật có `cells`).
 	TrashItem = {
 		direction = "toServer",
-		args = { 'from: "cell" | "equip" | "safe" | "quick"', "key: number | string" },
+		args = { 'from: "cell" | "equip" | "safe" | "quick" | "container"', "key: number | string" },
 		rate = 10,
 	},
 	-- Thang máy (D-013, D-089). Nhận: RoomService (luồng phòng riêng và rương kho).
 	-- ElevatorOpen: xin danh sách phòng vào được (server kiểm đang đứng gần thang máy hoặc cửa phòng).
 	ElevatorOpen = { direction = "toServer", args = {}, rate = 2 },
-	ElevatorList = { direction = "toClient", args = { "rooms: { RoomEntry }? (nil = đóng bảng)" } },
+	-- people: người đang ở cùng căn cứ cho phần mời vào phòng (bản vẽ GĐ2.6-3b); nil khi không cần phần đó.
+	ElevatorList = {
+		direction = "toClient",
+		args = { "rooms: { RoomEntry }? (nil = đóng bảng)", "people: { RoomPerson }?" },
+	},
 	-- owner: userId của chủ phòng muốn vào; nil = ra sảnh thang máy.
 	ElevatorGo = { direction = "toServer", args = { "owner: number?" }, rate = 2 },
 	-- Chủ phòng mời hoặc thôi mời một người đang ở cùng căn cứ (người lạ phải được mời mới vào được).
@@ -178,7 +184,10 @@ local Remotes: { [string]: RemoteSpec } = {
 	BedRest = { direction = "toServer", args = { "on: boolean" }, rate = 2 },
 	-- Giá treo bộ đồ (D-089): đổi bộ đang mặc với bộ trên giá `uid`.
 	RackWear = { direction = "toServer", args = { "uid: string" }, rate = 2 },
-	-- Nhận gói khởi đầu ở NPC khởi đầu (D-012, D-066): server kiểm đang đứng gần NPC và quyền nhận đang bật.
+	-- Gói khởi đầu ở NPC khởi đầu (D-012, D-066, bản vẽ GĐ2.6-4a, 4b). StarterOpen: bấm F ở NPC, server kiểm
+	-- đứng gần rồi gửi StarterView (nil = đóng bảng). StarterClaim: nhận, server kiểm đứng gần và quyền nhận.
+	StarterOpen = { direction = "toServer", args = {}, rate = 2 },
+	StarterView = { direction = "toClient", args = { "view: StarterView?" } },
 	StarterClaim = { direction = "toServer", args = {}, rate = 1 },
 }
 

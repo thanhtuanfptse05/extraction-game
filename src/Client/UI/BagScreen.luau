@@ -59,6 +59,7 @@ export type ContainerView = {
 	cells: number?, -- lưới ô cố định: số ô
 	slots: { number }?, -- số ô của từng món trong `items`, cùng thứ tự
 	takeOnly: boolean?, -- chỉ lấy ra
+	rack: Types.RackView?, -- giá treo bộ đồ đang mở (chỗ "rack", key là tên ô)
 }
 
 -- Một thứ lục được ở gần (hàng thẻ trên cột 3, bản vẽ 2a chú thích 1).
