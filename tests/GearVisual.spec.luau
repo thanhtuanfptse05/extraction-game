@@ -43,6 +43,12 @@ return function(t)
 		t.eq(anchors(GearVisual.plan({ gun2 = "wpn_rifle_sample" }, "melee")), "gun2>back_gun_2")
 	end)
 
+	t.test("túi đeo ngực không hiện trên người (D-087)", function()
+		local withRig = table.clone(FULL)
+		withRig.rig = "gear_rig_sample"
+		t.eq(anchors(GearVisual.plan(withRig, "gun1")), "armor>body,head>head,backpack>back,gun2>back_gun_2")
+	end)
+
 	t.test("súng sau lưng đẩy ra sau theo độ dày balo", function()
 		local base = Config.backPoints.gun1
 		t.eq(GearVisual.backPoint(base, 0).z, base.z)
