@@ -2,6 +2,8 @@
 -- Bảng tỉ lệ ra đồ chặng A (kế hoạch A6): rương ở trại lớn tốt hơn. Thông số tạm.
 -- GĐ1.0: thêm đồ của bộ món GĐ1 (đạn các cấp, giáp, đồ sửa, đồ y tế, balo, đèn, súng) để chơi thử tìm được.
 -- Rương thường ra đồ cấp thấp, rương trại lớn ra đồ cấp cao hơn. TẠM, bảng thật ở vòng thiết kế map.
+-- 20/12: túi đeo ngực (D-084) vào rương khi màn balo đã có ô túi ngực: túi nhẹ ở rương thường, túi vừa
+-- và túi nặng ở rương trại lớn.
 
 local Types = require("../Contracts/Types")
 
@@ -29,6 +31,7 @@ local list: { Types.LootTable } = {
 			{ item = "gear_repair_armor_t1", weight = 1, min = 1, max = 1 },
 			{ item = "gear_repair_helmet_t1", weight = 1, min = 1, max = 1 },
 			{ item = "gear_backpack_small", weight = 1, min = 1, max = 1 },
+			{ item = "gear_rig_light", weight = 1, min = 1, max = 1 },
 			{ item = "gear_flashlight", weight = 1, min = 1, max = 1 },
 			{ item = "wpn_pistol_sample", weight = 1, min = 1, max = 1 },
 		},
@@ -67,6 +70,8 @@ local list: { Types.LootTable } = {
 			{ item = "gear_repair_armor_t3", weight = 1, min = 1, max = 1 },
 			{ item = "gear_repair_helmet_t3", weight = 1, min = 1, max = 1 },
 			{ item = "gear_backpack_large", weight = 1, min = 1, max = 1 },
+			{ item = "gear_rig_standard", weight = 1, min = 1, max = 1 },
+			{ item = "gear_rig_heavy", weight = 1, min = 1, max = 1 },
 			{ item = "gear_headlamp", weight = 1, min = 1, max = 1 },
 			{ item = "wpn_smg_sample", weight = 1, min = 1, max = 1 },
 			{ item = "wpn_shotgun_sample", weight = 1, min = 1, max = 1 },
