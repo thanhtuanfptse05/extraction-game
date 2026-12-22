@@ -14,7 +14,8 @@
   - Nút tròn đỏ 44, dấu ✕ (`UI/RedButton`), bên phải bảng tiến độ dưới tâm ngắm (`UI/ProgressHud`, khe 8). Bảng hiện thì nút hiện.
   - Một bảng dùng chung cho dùng đồ, lục đồ và thay đạn, đúng như 9e. Thay đạn trước đây có thanh riêng trên cụm vũ khí; giờ nó hiện ở bảng chung ("Đang thay đạn" kèm số giây), qua `UI/ProgressState`. Thanh trên cụm vũ khí chỉ còn cho lúc cầm súng lên (việc này không hủy được).
   - Bấm chuột hay chạm đều được. Trên PC thêm phím X (hành động `cancel`), chữ phím ở góc dưới phải nút, chỉ hiện khi chơi bằng bàn phím.
-  - Máy chủ hủy việc qua Remote `CancelAction`: ActionService (dùng đồ, lục đồ) và WeaponService (thay đạn, qua `ActionService.onCancelRequest`). Món không bị trừ, băng đạn giữ số cũ.
+  - Máy chủ hủy việc qua Remote `CancelAction`: ActionService (dùng đồ, lục đồ) và WeaponService (thay đạn, qua `ActionService.onCancelRequest`). Băng đạn giữ số cũ.
+  - Món không bị trừ khi hủy (9e). Chạy thử 22/12 thấy luật tạm cũ trừ món lúc bắt đầu dùng, nên hủy vẫn mất món. **Chờ Tuán chốt**, đang làm theo đề xuất: món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng; hủy hay bị ngắt (chạy, lăn, bắn) đều giữ món, không có tác dụng. Món bị dời hay mất trong lúc dùng thì không có tác dụng (`Inventory.consumeUsed`).
   - Hủy xong thì hiện báo ngắn "Đã hủy" (`action.cancelled`). Hành động `cancel` chỉ bật khi có việc hủy được (`UI/CancelState`).
   - Điện thoại: bảng tiến độ rộng 216, góc trên trái ở (300, 214) trên màn 844 × 390, chữ cỡ 12. Phần ẩn chữ gợi ý cạnh nút dùng nhanh do luồng nút cảm ứng làm (PR 110, theo thuộc tính Busy).
 - **Bản đồ toàn màn (9f, 9g; `UI/MapScreen`):**
@@ -40,8 +41,8 @@
 - Mới: `src/Client/UI/{RedButton,KeyChip,CancelState,ProgressState,MapScreen}.luau`, `src/Client/Controllers/CancelController.luau`.
 - Sửa UI: `src/Client/UI/{ProgressHud,CombatHud,Minimap,RedButton,UIState}.luau`.
 - Sửa controller: `src/Client/Controllers/{MinimapController,HudHideController,QuickBarController}.luau`.
-- Sửa server: `src/Server/Services/{ActionService,WeaponService}.luau`.
-- `src/Shared/Util/MinimapShapes.luau` (tên trên bản đồ, vùng bao), `src/Shared/Config/Keys.luau` (X, M), `src/Shared/Localization/Strings.luau`, `tests/{Keys,MinimapShapes}.spec.luau`.
+- Sửa server: `src/Server/Services/{ActionService,WeaponService,ItemUseService}.luau`.
+- `src/Shared/Util/Inventory.luau` (`consumeUsed`), `src/Shared/Util/MinimapShapes.luau` (tên trên bản đồ, vùng bao), `src/Shared/Config/Keys.luau` (X, M), `src/Shared/Localization/Strings.luau`, `tests/{Keys,MinimapShapes,QuickSlots}.spec.luau`.
 
 ## Cách xem (Tuán tự làm)
 1. `git checkout claude/gd2-huy-va-ban-do`, rồi bật Rojo hai place.
@@ -54,7 +55,9 @@
 8. Đổi ngôn ngữ sang English và một ngôn ngữ khác.
 
 ## Bằng chứng đính trong PR
-Output test Lune, kiểm kiểu, selene. Ảnh Studio PC chụp ở lượt máy tới. Phần điện thoại do luồng nút cảm ứng chụp.
+Output test Lune, kiểm kiểu, selene. Phần điện thoại do luồng nút cảm ứng chụp.
+
+Chạy thử PC 22/12 trên TJOL (f10d615): PR 111 đạt; PR 112 đạt thay đạn, lục thùng, bản đồ (mở, bốn cách đóng, tự đóng khi mở túi đồ và mất máu), căn cứ (7 khu, phòng riêng không có bản đồ), English. Không đạt: hủy dùng đồ vẫn mất món. Lỗi hình: nút đỏ bị bóng đè thành xám, chữ bản đồ nhỏ, chú thích "Bạn" đè tên place, dấu mình chưa phải mũi tên. Đã sửa sau lượt đó, chờ chạy lại. Chưa sửa: trên khung nhìn Studio thấp (548) báo "Đã hủy" bị đẩy xuống dưới khung chat nên chạm tâm ngắm. Ảnh để trên TJOL (`extraction-game-chay-thu\gd2-huy-ban-do`), chưa đẩy lên.
 
 ## Tiêu chí đạt
 - [ ] Nút hủy và phím X hủy được dùng đồ, lục đồ, thay đạn; món không bị trừ; hiện "Đã hủy"

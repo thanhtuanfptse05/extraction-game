@@ -4,10 +4,11 @@
 -- không làm gì (D-087 T8). Nút Dùng dùng theo id: ô balo trước, rồi ngăn dùng nhanh.
 --   * Băng cá nhân hồi 30 máu trong 3 giây; nước tăng lực hồi 40 thể lực trong 2 giây.
 --   * Đồ ăn (A8) hồi đói, khát qua SurvivalService.
---   * Tác dụng rải đều trong thời gian dùng; đi chậm lại khi đang dùng.
---   * Bị ngắt khi chạy nhanh, lăn né, bắn, đổi vũ khí; bị trúng đòn không ngắt (câu hỏi 6).
---   * TẠM (chưa có trong thiết kế, xem khi chơi thử): món đồ bị trừ ngay khi bắt đầu dùng; bị ngắt thì
---     phần tác dụng còn lại mất.
+--   * Đi chậm lại khi đang dùng.
+--   * Bị ngắt khi chạy nhanh, lăn né, bắn, đổi vũ khí; bị trúng đòn không ngắt (câu hỏi 6). Hủy bằng nút hay phím X
+--     (bản vẽ GĐ1.6-9e: "hủy xong món không bị trừ").
+--   * Chờ Tuán chốt 22/12 (đề xuất của Claude): món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng;
+--     hủy hay bị ngắt thì giữ món, không có tác dụng gì. (Luật tạm cũ: trừ món lúc bắt đầu, tác dụng rải đều.)
 -- Thể lực tính ở máy người chơi (A2), nên server gửi phần thể lực qua Remote ItemEffect.
 --
 -- Móc theo nhóm món (GĐ1.0): luồng khác gắn cách dùng riêng bằng ItemUseService.registerUse(kind, handler)
@@ -27,8 +28,6 @@ local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
 local SurvivalService = require(script.Parent.SurvivalService)
 local TransactionService = require(script.Parent.TransactionService)
-
-local STAMINA_SEND_STEP = 2 -- gửi thể lực theo từng gói nhỏ, đỡ tốn mạng
 
 local ItemUseService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
@@ -79,30 +78,43 @@ local function useItem(player: Player, id: string, source: Source?)
 	if use == nil or (handler and handler.canUse and not handler.canUse(player, def)) then
 		return
 	end
-	local used = TransactionService.run(player, "use", { TransactionService.body(player, inv) }, function(tx)
-		local taken = if source
-			then Inventory.consumeAt(inv, source.place, source.key, 1)
-			else Inventory.consume(inv, id, 1)
-		tx:destroy(id, taken, "dùng")
-		return taken == 1
-	end)
-	if not used then
+	if Inventory.countOf(inv, id) <= 0 then
 		return
 	end
-	InventoryService.changed(player)
 
-	local healRate = (use.health or 0) / use.duration
-	local staminaRate = (use.stamina or 0) / use.duration
-	local hungerRate = (use.hunger or 0) / use.duration
-	local thirstRate = (use.thirst or 0) / use.duration
-	local applied = 0
-	local pendingStamina = 0
-	local itemEffect = Net.event("ItemEffect")
-
-	local function flush()
-		if pendingStamina > 0 then
-			itemEffect:FireClient(player, { stamina = pendingStamina })
-			pendingStamina = 0
+	-- Dùng xong mới trừ món rồi cho trọn tác dụng: hủy hay bị ngắt thì món còn nguyên. Món đã bị dời hay mất
+	-- trong lúc dùng thì Inventory.consumeUsed không lấy được, không có tác dụng.
+	local function finish()
+		local current = InventoryService.get(player)
+		if current == nil or player.Character ~= character or not CombatService.isAlive(character) then
+			return
+		end
+		local used = TransactionService.run(player, "use", { TransactionService.body(player, current) }, function(tx)
+			local taken = Inventory.consumeUsed(
+				current,
+				id,
+				if source then source.place else nil,
+				if source then source.key else nil
+			)
+			tx:destroy(id, taken, "dùng")
+			return taken == 1
+		end)
+		if not used then
+			return
+		end
+		InventoryService.changed(player)
+		if (use.health or 0) > 0 then
+			CombatService.heal(character, use.health :: number)
+		end
+		if (use.hunger or 0) > 0 or (use.thirst or 0) > 0 then
+			SurvivalService.restore(player, use.hunger or 0, use.thirst or 0)
+		end
+		if (use.stamina or 0) > 0 then
+			-- Thể lực tính ở máy người chơi (A2).
+			Net.event("ItemEffect"):FireClient(player, { stamina = use.stamina })
+		end
+		if handler and handler.onDone then
+			handler.onDone(player, def)
 		end
 	end
 
@@ -110,33 +122,7 @@ local function useItem(player: Player, id: string, source: Source?)
 		kind = "use",
 		labelKey = def.nameKey,
 		duration = use.duration,
-		onTick = function(dt: number): boolean
-			local step = math.min(dt, use.duration - applied)
-			if step <= 0 then
-				return true
-			end
-			applied += step
-			if healRate > 0 then
-				CombatService.heal(character, healRate * step)
-			end
-			if hungerRate > 0 or thirstRate > 0 then
-				SurvivalService.restore(player, hungerRate * step, thirstRate * step)
-			end
-			if staminaRate > 0 then
-				pendingStamina += staminaRate * step
-				if pendingStamina >= STAMINA_SEND_STEP then
-					flush()
-				end
-			end
-			return true
-		end,
-		onDone = function()
-			flush()
-			if handler and handler.onDone then
-				handler.onDone(player, def)
-			end
-		end,
-		onCancel = flush,
+		onDone = finish,
 	})
 end
 

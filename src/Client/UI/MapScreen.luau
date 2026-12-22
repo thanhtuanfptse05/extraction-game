@@ -82,37 +82,29 @@ local function mapText(parent: Instance, size: number): TextLabel
 	return label
 end
 
--- Mũi tên người chơi (chấm và mũi chỉ hướng như bản đồ nhỏ), màu trắng viền sẫm.
-local function playerMark(parent: Instance): Frame
-	local arrow = Instance.new("Frame")
-	arrow.Name = "Player"
-	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.Size = UDim2.fromOffset(24, 24)
+-- Mũi tên người chơi (bản vẽ 9f: mũi tên trắng viền sẫm, đầu chỉ hướng nhìn). Vẽ bằng ký tự ▲ có viền chữ, vì
+-- Roblox không có hình đa giác; ▲ hiện đúng trên mọi máy đã thử (khác ⌖, ↻). `size`: chiều cao mũi tên.
+local function playerMark(parent: Instance, size: number): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Player"
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Size = UDim2.fromOffset(size, size)
+	holder.BackgroundTransparency = 1
+	holder.ZIndex = 8
+	holder.Parent = parent
+	local arrow = Instance.new("TextLabel")
+	arrow.Name = "Arrow"
 	arrow.BackgroundTransparency = 1
-	arrow.ZIndex = 8
-	arrow.Parent = parent
-	local nose = Instance.new("Frame")
-	nose.Name = "Nose"
-	nose.AnchorPoint = Vector2.new(0.5, 1)
-	nose.Position = UDim2.fromScale(0.5, 0.5)
-	nose.Size = UDim2.fromOffset(5, 13)
-	nose.BackgroundColor3 = Color3.new(1, 1, 1)
-	nose.BorderSizePixel = 0
-	nose.ZIndex = 8
-	nose.Parent = arrow
-	line(nose, DARK, 1.5)
-	local dot = Instance.new("Frame")
-	dot.Name = "Dot"
-	dot.AnchorPoint = Vector2.new(0.5, 0.5)
-	dot.Position = UDim2.fromScale(0.5, 0.5)
-	dot.Size = UDim2.fromOffset(11, 11)
-	dot.BackgroundColor3 = Color3.new(1, 1, 1)
-	dot.BorderSizePixel = 0
-	dot.ZIndex = 9
-	dot.Parent = arrow
-	corner(dot, UDim.new(0.5, 0))
-	line(dot, DARK, 2)
-	return arrow
+	arrow.Size = UDim2.fromScale(1, 1)
+	arrow.Text = "▲" -- i18n-ignore: hình mũi tên, không phải chữ
+	arrow.TextScaled = true
+	arrow.FontFace = Label.font("small", true)
+	arrow.TextColor3 = Color3.new(1, 1, 1)
+	arrow.TextStrokeColor3 = DARK
+	arrow.TextStrokeTransparency = 0
+	arrow.ZIndex = 9
+	arrow.Parent = holder
+	return holder
 end
 
 function MapScreen.create(parent: Instance): MapScreen
@@ -190,6 +182,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	head.LayoutOrder = 1
 	head.BackgroundTransparency = 1
 	head.Size = UDim2.new(1, 0, 0, look.close)
+	head.AutomaticSize = Enum.AutomaticSize.Y -- tên place dài xuống dòng thì đẩy chú thích xuống, không đè
 	head.Parent = side
 	local titles = Instance.new("Frame")
 	titles.Name = "Titles"
@@ -315,7 +308,8 @@ function MapScreen.create(parent: Instance): MapScreen
 
 	local function draw(place: PlaceKind, shapes: { MinimapShapes.Shape })
 		area:ClearAllChildren()
-		local textSize = if touch then 11 else 13
+		-- Chữ cỡ 13 trên bản 400 của bản vẽ, phóng theo cạnh bản đồ (PC 640: 21), không nhỏ hơn 11.
+		local textSize = math.max(11, math.floor(look.size * 13 / 400 + 0.5))
 		for index, shape in shapes do
 			local frame: GuiObject
 			if shape.kind == "extract" then
@@ -392,7 +386,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		corner(ring, UDim.new(0.5, 0))
 		line(ring, Color3.new(1, 1, 1), 2)
 		view = ring
-		local mark = playerMark(area)
+		local mark = playerMark(area, math.max(18, look.size * 24 / 400))
 		mark.Visible = false
 		player = mark
 	end
@@ -403,7 +397,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		end
 		table.clear(legendRows)
 		legendRow(1, "map.legend_you", function(holder)
-			local mark = playerMark(holder)
+			local mark = playerMark(holder, 20)
 			mark.Position = UDim2.fromScale(0.5, 0.5)
 		end)
 		if place == "raid" then

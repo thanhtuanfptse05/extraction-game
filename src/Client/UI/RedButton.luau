@@ -2,12 +2,15 @@
 -- Nút tròn đỏ dấu ✕ (bản vẽ GĐ1.6-9e nút hủy, 9f và 9g nút đóng bản đồ): nền đỏ chuyển từ #FF7A6A xuống #EF4040,
 -- viền 3 màu viền của bộ khung UI, bóng đổ 4. Chữ phím (nếu có) ở góc dưới phải, chỉ hiện khi chơi bằng bàn phím.
 -- Dấu ✕ vẽ bằng hai thanh trắng (không dùng ký tự, font nào cũng như nhau).
+-- Bóng đổ là anh em của nút trong một khung trong suốt: con của một GuiObject luôn vẽ trên nó, ZIndex âm không đưa
+-- con xuống dưới (chạy thử 22/12: bóng làm con thì đè kín nút thành màu xám).
 
 local KeyChip = require(script.Parent.KeyChip)
 local Tokens = require(script.Parent.Kit.Tokens)
 
 export type RedButton = {
-	instance: TextButton,
+	instance: Frame, -- khung ngoài: đặt Position, AnchorPoint, LayoutOrder, Visible ở đây
+	button: TextButton,
 	onClick: (callback: () -> ()) -> (),
 }
 
@@ -17,11 +20,17 @@ local RedButton = {}
 
 -- `size`: đường kính (px ở UIScale 1). `keyName`: tên phím trong Enum.KeyCode, ví dụ "X".
 function RedButton.create(name: string, size: number, keyName: string?, parent: Instance?): RedButton
+	local holder = Instance.new("Frame")
+	holder.Name = name
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+
 	local button = Instance.new("TextButton")
-	button.Name = name
+	button.Name = "Button"
 	button.Text = ""
 	button.AutoButtonColor = false
-	button.Size = UDim2.fromOffset(size, size)
+	button.Size = UDim2.fromScale(1, 1)
+	button.ZIndex = 2
 	button.BackgroundColor3 = Color3.new(1, 1, 1)
 	button.BorderSizePixel = 0
 	local round = Instance.new("UICorner")
@@ -45,8 +54,8 @@ function RedButton.create(name: string, size: number, keyName: string?, parent: 
 	shadow.Size = UDim2.new(1, 6, 1, 6)
 	shadow.BackgroundColor3 = OUTLINE
 	shadow.BorderSizePixel = 0
-	shadow.ZIndex = -1
-	shadow.Parent = button
+	shadow.ZIndex = 1
+	shadow.Parent = holder
 	local shadowRound = Instance.new("UICorner")
 	shadowRound.CornerRadius = UDim.new(0.5, 0)
 	shadowRound.Parent = shadow
@@ -69,13 +78,16 @@ function RedButton.create(name: string, size: number, keyName: string?, parent: 
 	end
 
 	if keyName then
-		local chip = KeyChip(keyName, button)
+		local chip = KeyChip(keyName, holder)
 		chip.Position = UDim2.new(1, -12, 1, -12)
+		chip.ZIndex = 3
 	end
 
-	button.Parent = parent
+	button.Parent = holder
+	holder.Parent = parent
 	return {
-		instance = button,
+		instance = holder,
+		button = button,
 		onClick = function(callback: () -> ())
 			button.Activated:Connect(callback)
 		end,
