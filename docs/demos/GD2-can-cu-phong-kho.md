@@ -1,7 +1,7 @@
 # Phiếu giai đoạn GĐ2: Căn cứ, phòng riêng, kho
 
 - **Mã:** GĐ2 (phiếu con GĐ2.0 đến GĐ2.6)
-- **Người làm:** Claude, luồng "Điều phối và triển khai GĐ2" điều phối; số luồng làm chờ Tuán chọn (câu hỏi ở cuối phiếu)
+- **Người làm:** Claude, ba luồng (Tuán chọn 22/12): "Điều phối và triển khai GĐ2" (điều phối, hợp đồng GĐ2.0, bản vẽ GĐ2.6, kiểm PR), "GĐ2 căn cứ và vòng trận" (GĐ2.1, 2.3, 2.5), "GĐ2 phòng riêng và rương kho" (GĐ2.2, 2.4)
 - **Nguồn:** [Kế hoạch triển khai cả game](https://claude.ai/artifact/B8rdkmC7S5w87NKb5Lgm5j), mục 5 "GĐ2" và mục 6; [Bản thiết kế hợp nhất](https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo), mục 6, 7 và 10 (bố cục căn cứ)
 - **Bản thiết kế đã duyệt:** chưa có. Bản vẽ UI của phiếu GĐ2.6 phải được Tuán duyệt rồi mới dựng UI. Căn cứ và phòng dùng khối xám (ngoại lệ của luật thiết kế trước, làm sau).
 - **Trạng thái:** Chờ duyệt
@@ -71,7 +71,7 @@ Tuán duyệt một lần cho cả GĐ2 khi đã trả lời các câu hỏi ở
 ## Câu hỏi cho Tuán
 Thiết kế chưa có luật cho các điểm dưới đây. Mỗi câu chọn một chữ (hoặc ghi ý khác), ví dụ "1A, 2B". Chưa ghi gì vào thiết kế cho tới khi Tuán chọn.
 
-0. **Chia luồng** (hỏi bằng thẻ chọn trong luồng): A ba luồng (luồng này điều phối, giữ hợp đồng, vẽ UI, kiểm PR; "GĐ2 căn cứ và vòng trận" làm GĐ2.1, 2.3, 2.5; "GĐ2 phòng riêng và rương kho" làm GĐ2.2, 2.4), B hai luồng (luồng này vừa điều phối, vẽ UI vừa làm GĐ2.2, 2.4), C một luồng làm lần lượt. Claude nghiêng về A.
+0. **Chia luồng.** Đã chọn ngày 22/12: A. Các lựa chọn từng có: A ba luồng (luồng này điều phối, giữ hợp đồng, vẽ UI, kiểm PR; "GĐ2 căn cứ và vòng trận" làm GĐ2.1, 2.3, 2.5; "GĐ2 phòng riêng và rương kho" làm GĐ2.2, 2.4), B hai luồng (luồng này vừa điều phối, vẽ UI vừa làm GĐ2.2, 2.4), C một luồng làm lần lượt.
 1. **Súng ở căn cứ.** Vừa rút về bãi xe, tay đang cầm súng. A: ở căn cứ không rút súng ra được, súng nằm trên lưng; khu tập bắn chỉ dựng khối xám, chức năng làm sau. B: chỉ rút và bắn trong khu tập bắn, bắn vào bia, có tốn đạn. Claude nghiêng về A, vì thiết kế chưa có luật cho khu tập bắn và GĐ2 tập trung vào vòng cất đồ.
 2. **Vứt đồ ở căn cứ.** Balo đầy đồ khởi đầu mác khóa (không bán, không tháo được), muốn bỏ bớt. A: ở căn cứ không vứt được, chỉ cất rương. B: vứt ở căn cứ là hủy hẳn món đó, có hỏi lại trước khi hủy, không ai nhặt được. C: vứt thành rương đồ rơi như trong trận, người khác nhặt được. Claude nghiêng về B: C thành đường trao đổi ngoài bàn ở quán rượu, né phí 5% và cờ chặn của Roblox (D-015, D-065); A làm đồ mác khóa kẹt mãi trong rương.
 3. **Giá treo bộ đồ.** Bạn có một bộ để đi map khó: súng, giáp, mũ, balo, túi đeo ngực. A: giá giữ đồ thật, có đủ ô trang bị; bấm "Mặc" thì đổi cả bộ đang mặc với bộ trên giá, đồ trong balo đi theo balo. B: giá chỉ nhớ danh sách món; bấm "Mặc" thì game tìm đúng các món đó trong các rương của phòng rồi mặc vào. Claude nghiêng về A: không có trường hợp thiếu món, một món không nằm ở hai chỗ. Phòng mặc định của GĐ2 đặt sẵn 1 giá để thử; giá có phải chế hay không thì quyết ở GĐ4.
