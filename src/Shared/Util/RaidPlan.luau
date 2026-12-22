@@ -12,10 +12,25 @@ export type Counts = {
 	smallCampsUsed: number,
 }
 
+export type Point = { x: number, z: number }
+
+-- Vị trí đặt sẵn để giữ chỗ địch cách xa điểm vào đã bốc (GĐ2, chạy thử 22/12: quái ở chỗ 5 sinh cách điểm vào 6
+-- chừng 45 stud, cắn chết người đứng yên sau 11 giây).
+export type Layout = {
+	spawns: { Point },
+	monsterSpots: { Point },
+	smallCamps: { Point },
+	minDistance: number, -- stud trên mặt phẳng x, z, từ điểm vào tới tâm chỗ địch
+}
+
+-- Chỗ địch phải dùng dù gần điểm vào hơn minDistance (khi các chỗ xa không đủ số cần dùng).
+export type Near = { kind: "monster" | "camp", index: number, distance: number }
+
 export type Plan = {
 	spawn: number,
 	monsterSpots: { number },
 	smallCamps: { number },
+	near: { Near }, -- rỗng khi mọi chỗ địch đều đủ xa (hoặc không có Layout)
 }
 
 local RaidPlan = {}
@@ -35,11 +50,81 @@ function RaidPlan.pickDistinct(n: number, k: number, randInt: RandInt): { number
 	return picked
 end
 
-function RaidPlan.make(counts: Counts, randInt: RandInt): Plan
+local function distance(a: Point, b: Point): number
+	local dx, dz = a.x - b.x, a.z - b.z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Chọn `used` chỗ trong `spots`: bốc ngẫu nhiên trong các chỗ cách `from` ít nhất `minDistance`; thiếu thì lấy thêm
+-- các chỗ gần, chỗ xa nhất trước, và ghi vào `near`.
+function RaidPlan.pickAway(
+	spots: { Point },
+	used: number,
+	from: Point,
+	minDistance: number,
+	kind: "monster" | "camp",
+	randInt: RandInt,
+	near: { Near }
+): { number }
+	local far, close = {}, {}
+	for index, spot in spots do
+		if distance(spot, from) >= minDistance then
+			table.insert(far, index)
+		else
+			table.insert(close, index)
+		end
+	end
+	local picked = {}
+	for _, i in RaidPlan.pickDistinct(#far, used, randInt) do
+		table.insert(picked, far[i])
+	end
+	table.sort(close, function(a: number, b: number): boolean
+		return distance(spots[a], from) > distance(spots[b], from)
+	end)
+	local need = math.min(used, #spots) - #picked
+	for i = 1, need do
+		local index = close[i]
+		table.insert(picked, index)
+		table.insert(near, { kind = kind, index = index, distance = distance(spots[index], from) })
+	end
+	table.sort(picked)
+	return picked
+end
+
+-- Kế hoạch một trận. Có `layout` thì chỗ quái và trại nhỏ tránh điểm vào đã bốc (xem pickAway).
+function RaidPlan.make(counts: Counts, randInt: RandInt, layout: Layout?): Plan
+	local spawn = randInt(1, counts.spawns)
+	if layout == nil then
+		return {
+			spawn = spawn,
+			monsterSpots = RaidPlan.pickDistinct(counts.monsterSpots, counts.monsterSpotsUsed, randInt),
+			smallCamps = RaidPlan.pickDistinct(counts.smallCamps, counts.smallCampsUsed, randInt),
+			near = {},
+		}
+	end
+	local from = layout.spawns[spawn]
+	local near: { Near } = {}
 	return {
-		spawn = randInt(1, counts.spawns),
-		monsterSpots = RaidPlan.pickDistinct(counts.monsterSpots, counts.monsterSpotsUsed, randInt),
-		smallCamps = RaidPlan.pickDistinct(counts.smallCamps, counts.smallCampsUsed, randInt),
+		spawn = spawn,
+		monsterSpots = RaidPlan.pickAway(
+			layout.monsterSpots,
+			counts.monsterSpotsUsed,
+			from,
+			layout.minDistance,
+			"monster",
+			randInt,
+			near
+		),
+		smallCamps = RaidPlan.pickAway(
+			layout.smallCamps,
+			counts.smallCampsUsed,
+			from,
+			layout.minDistance,
+			"camp",
+			randInt,
+			near
+		),
+		near = near,
 	}
 end
 
