@@ -436,11 +436,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Cấp {tier}",
 		context = "Một dòng trong bảng chọn cấp đạn",
 	},
-	["hud.ammo_tier_key"] = {
-		en = "Ammo tier",
-		vi = "Cấp đạn",
-		context = "Ô vũ khí: chữ trước ô phím đổi cấp đạn",
-	},
 	["hud.ammo_type.mg"] = {
 		en = "Machine gun ammo",
 		vi = "Đạn súng máy",
@@ -520,6 +515,21 @@ local Strings: { [string]: Entry } = {
 		en = "On",
 		vi = "Bật",
 		context = "Light indicator: the flashlight or headlamp is on (gives away your position)",
+	},
+	["hud.armor_durability"] = {
+		en = "{current} / {max}",
+		vi = "{current} / {max}",
+		context = "Thẻ giáp trên thanh máu: độ bền còn / độ bền tối đa của mũ hoặc giáp đang mặc",
+	},
+	["hud.no_armor"] = {
+		en = "No armor",
+		vi = "Không giáp",
+		context = "Thẻ giáp trên thanh máu khi không mặc giáp thân",
+	},
+	["hud.no_helmet"] = {
+		en = "No helmet",
+		vi = "Không mũ",
+		context = "Thẻ giáp trên thanh máu khi không đội mũ",
 	},
 	["hud.no_weapon"] = {
 		en = "Empty hands",

@@ -5,8 +5,10 @@
 --   * Tâm ngắm: bốn vạch, khoảng hở bằng đúng độ lệch hiện tại của súng; mờ khi đang cầm súng lên.
 --   * Dấu trúng: X trắng (xuyên hoặc không giáp), X xanh xám có khiên (bị giáp chặn), X đỏ to (hạ gục), thêm vòng
 --     tròn khi trúng đầu; súng nhiều viên gộp một dấu kèm số viên (Util/HitMark, Config/Hud.hitMark).
---   * Ô vũ khí góc dưới phải: tên, chế độ bắn kèm phím, ô cấp đạn trong băng (mũi tên sang cấp sẽ nạp khi khác),
---     số viên trong băng / số viên của cấp sẽ nạp, phím đổi cấp đạn, thanh thay đạn hoặc cầm súng lên.
+--   * Cụm vũ khí góc dưới phải (bản vẽ 8, Tuán duyệt 22/12, thay ô vũ khí cũ): thanh ba ô vũ khí (UI/WeaponBar),
+--     trên thanh là tên, chế độ bắn kèm phím, ô cấp đạn trong băng (mũi tên sang cấp sẽ nạp khi khác) kèm phím
+--     đổi cấp, số viên trong băng / số viên của cấp sẽ nạp (băng dưới 25% thì số đỏ nhạt), thanh thay đạn hoặc
+--     cầm súng lên. Cầm dao chỉ còn tên.
 --   * Bảng chọn cấp đạn cạnh ô vũ khí (mở khi nhấn phím đổi cấp đạn, do CombatHudController điều khiển).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local HitMark = require(ReplicatedStorage.Shared.Util.HitMark)
+local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
@@ -23,6 +26,7 @@ local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
 local Style = require(script.Parent.Kit.Style)
 local Tokens = require(script.Parent.Kit.Tokens)
+local WeaponBar = require(script.Parent.WeaponBar)
 
 export type WeaponView = {
 	item: string?,
@@ -41,6 +45,9 @@ export type WeaponView = {
 	-- Đang cầm đèn pin thay vũ khí (D-083, bản vẽ 3b ô 6): hình đèn và dòng "không bắn được · phím cầm súng".
 	lightGlyph: string?,
 	gunKey: string?,
+	-- Bản vẽ 8: sức chứa băng (số viên đỏ nhạt khi băng dưới ngưỡng) và ba ô của thanh vũ khí.
+	magazine: number?,
+	slots: { WeaponBar.SlotView }?,
 }
 
 export type AmmoRow = {
@@ -62,6 +69,7 @@ export type Hud = {
 	addHit: (hit: HitMark.Hit, merge: boolean) -> (),
 	setWeapon: (WeaponView) -> (),
 	setAmmoPanel: (view: AmmoPanelView?, onPick: ((tier: number) -> ())?) -> (),
+	onSlotPick: (callback: (index: number) -> ()) -> (), -- chạm một ô của thanh vũ khí (1, 2, 3)
 	tick: () -> (),
 }
 
@@ -82,6 +90,8 @@ local MARK_OUTLINE = Color3.fromHex("#20242C")
 local SHIELD_FILL = Color3.fromHex("#9DB4D3")
 local SHIELD_OUTLINE = Color3.fromHex("#1D2A3D")
 local RESERVE_COLOR = Color3.fromHex("#E3E9F5")
+local MAG_LOW_COLOR = Color3.fromHex("#FF6B6B")
+local BOX_BOTTOM = 30 + WeaponBar.lip -- đáy cụm vũ khí cách đáy màn hình
 local KEY_TEXT = Color3.fromHex("#111111")
 
 local function frame(name: string, parent: Instance?): Frame
@@ -415,11 +425,28 @@ function CombatHud.create(parent: Instance): Hud
 	local marks = markView(gui)
 	local mark: HitMark.Mark? = nil
 
-	-- Ô vũ khí góc dưới phải (bản vẽ weaponBox): chữ trắng có viền chữ, không có nền.
+	-- Cụm vũ khí góc dưới phải (bản vẽ 8, weaponCluster): thanh ba ô vũ khí ở đáy; ngay trên là dòng thông tin món
+	-- đang cầm (tên và chế độ bắn, cấp đạn, số đạn), chữ trắng có viền chữ, không có nền.
 	local box = autoFrame("Weapon", gui)
 	box.AnchorPoint = Vector2.new(1, 1)
-	box.Position = UDim2.new(1, -16, 1, -30) -- chừa dòng số phiên bản ở góc dưới phải
-	list(box, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Right)
+	box.Position = UDim2.new(1, -16, 1, -BOX_BOTTOM) -- chừa dòng số phiên bản và gờ dưới của thanh
+	list(box, Enum.FillDirection.Vertical, 8, Enum.HorizontalAlignment.Right)
+
+	local weaponBar = WeaponBar.create(box)
+	weaponBar.instance.LayoutOrder = 9
+	local slotPick: ((index: number) -> ())? = nil
+	weaponBar.onPick(function(index: number)
+		if slotPick then
+			slotPick(index)
+		end
+	end)
+
+	local info = autoFrame("Info", box)
+	info.LayoutOrder = 8
+	list(info, Enum.FillDirection.Horizontal, 12, nil, Enum.VerticalAlignment.Bottom)
+	local nameColumn = autoFrame("NameColumn", info)
+	nameColumn.LayoutOrder = 1
+	list(nameColumn, Enum.FillDirection.Vertical, 4, Enum.HorizontalAlignment.Right)
 
 	local nameLabel = Label.create({
 		name = "Name",
@@ -429,9 +456,9 @@ function CombatHud.create(parent: Instance): Hud
 		xAlign = Enum.TextXAlignment.Right,
 	})
 	nameLabel.instance.LayoutOrder = 1
-	nameLabel.instance.Parent = box
+	nameLabel.instance.Parent = nameColumn
 
-	local modeChip = autoFrame("FireMode", box)
+	local modeChip = autoFrame("FireMode", nameColumn)
 	modeChip.LayoutOrder = 2
 	modeChip.BackgroundTransparency = 0.65
 	modeChip.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -457,12 +484,12 @@ function CombatHud.create(parent: Instance): Hud
 	local modeKey = keyChip("ModeKey", modeChip)
 	modeKey.instance.LayoutOrder = 3
 
-	local ammoRow = autoFrame("Ammo", box)
-	ammoRow.LayoutOrder = 3
-	list(ammoRow, Enum.FillDirection.Horizontal, 10, nil, Enum.VerticalAlignment.Center)
+	local ammoRow = autoFrame("Ammo", info)
+	ammoRow.LayoutOrder = 2
+	list(ammoRow, Enum.FillDirection.Horizontal, 12, nil, Enum.VerticalAlignment.Bottom)
 	local tierColumn = autoFrame("Tiers", ammoRow)
 	tierColumn.LayoutOrder = 1
-	list(tierColumn, Enum.FillDirection.Vertical, 3, Enum.HorizontalAlignment.Center)
+	list(tierColumn, Enum.FillDirection.Vertical, 4, Enum.HorizontalAlignment.Center)
 	local inMag = badge("InMag", 26, tierColumn)
 	inMag.instance.LayoutOrder = 1
 	local nextRow = autoFrame("Next", tierColumn)
@@ -502,21 +529,9 @@ function CombatHud.create(parent: Instance): Hud
 		parent = reserveHolder,
 	})
 
-	local keyRow = autoFrame("TierKey", box)
-	keyRow.LayoutOrder = 4
-	list(keyRow, Enum.FillDirection.Horizontal, 6, nil, Enum.VerticalAlignment.Center)
-	local keyRowLabel = Label.create({
-		name = "Label",
-		style = "tiny",
-		outline = true,
-		drop = false,
-		color = WHITE,
-		key = "hud.ammo_tier_key",
-		parent = keyRow,
-	})
-	keyRowLabel.instance.LayoutOrder = 1
-	local tierKey = keyChip("Key", keyRow)
-	tierKey.instance.LayoutOrder = 2
+	-- Phím đổi cấp đạn nằm ngay dưới ô cấp (bản vẽ 8), không còn dòng chữ riêng.
+	local tierKey = keyChip("TierKey", tierColumn)
+	tierKey.instance.LayoutOrder = 3
 
 	-- Cầm đèn pin (bản vẽ 3b ô 6): hình đèn 54 và dòng nhắc phím cầm lại súng.
 	local lightIcon = Label.create({ name = "LightIcon", style = "number", parent = box })
@@ -613,10 +628,10 @@ function CombatHud.create(parent: Instance): Hud
 	local function placePanel()
 		-- Bảng nằm bên trái ô vũ khí, cách 16, chân ngang chân ô vũ khí (ô vũ khí rộng theo độ dài chữ đã dịch).
 		local width = box.AbsoluteSize.X / scale.Scale
-		panel.Position = UDim2.new(1, -(16 + width + 16), 1, -30)
+		panel.Position = UDim2.new(1, -(16 + width + 16), 1, -BOX_BOTTOM)
 		-- Mép trên ô vũ khí tính từ đáy màn hình (offset ở UIScale 1). Chỉ báo đèn của HUD trạng thái đứng ngay trên
 		-- ô vũ khí nên đọc thuộc tính này; ô cao lên (thanh thay đạn) hay thấp xuống (cầm đèn) thì nó đi theo.
-		gui:SetAttribute("WeaponTop", 30 + box.AbsoluteSize.Y / scale.Scale)
+		gui:SetAttribute("WeaponTop", BOX_BOTTOM + box.AbsoluteSize.Y / scale.Scale)
 	end
 	box:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePanel)
 
@@ -649,8 +664,8 @@ function CombatHud.create(parent: Instance): Hud
 		end
 		modeKey.set(if view.modeCount > 1 then view.modeKey else nil)
 
+		weaponBar.set(view.slots or {})
 		ammoRow.Visible = isGun
-		keyRow.Visible = isGun and view.tierKey ~= nil
 		if isGun then
 			inMag.set(view.inMag)
 			local showNext = view.nextTier ~= nil and view.inMag ~= nil and view.nextTier ~= view.inMag
@@ -662,7 +677,12 @@ function CombatHud.create(parent: Instance): Hud
 			end
 			local mag = view.mag :: number
 			magLabel.setValue(Text.number(mag))
-			magLabel.setColor(if mag <= 0 then Color3.fromHex(Tokens.bar.health) else WHITE)
+			magLabel.setColor(
+				if mag <= 0
+					then Color3.fromHex(Tokens.bar.health)
+					elseif HudView.magLow(mag, view.magazine, Hud.weaponBar.lowMag) then MAG_LOW_COLOR
+					else WHITE
+			)
 			reserveLabel.setKey("hud.ammo_reserve", { count = Text.number(view.reserve or 0) })
 			tierKey.set(view.tierKey)
 			-- Đang thay đạn: số viên mờ đi (bản vẽ 4a khung 4).
@@ -816,6 +836,9 @@ function CombatHud.create(parent: Instance): Hud
 			render()
 		end,
 		setAmmoPanel = setAmmoPanel,
+		onSlotPick = function(callback: (index: number) -> ())
+			slotPick = callback
+		end,
 		tick = function()
 			local now = os.clock()
 			if

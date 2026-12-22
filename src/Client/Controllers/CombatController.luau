@@ -81,6 +81,13 @@ function CombatController.onAmmoKey(callback: () -> ())
 end
 
 -- Chọn cấp đạn cho lần thay tới: nil = cấp kế tiếp, số = đúng cấp đó (bấm vào dòng trong bảng chọn cấp).
+-- Cầm món ở ô vũ khí `slot` ("gun1", "gun2", "melee"): như nhấn phím 1, 2, 3 (chạm ô trên thanh vũ khí).
+function CombatController.equip(slot: string)
+	if not UIState.anyOpen() then
+		Net.event("Equip"):FireServer(slot)
+	end
+end
+
 function CombatController.switchAmmo(tier: number?)
 	if tier == nil then
 		Net.event("SwitchAmmo"):FireServer()

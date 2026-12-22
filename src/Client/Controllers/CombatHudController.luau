@@ -1,6 +1,7 @@
 --!strict
 -- Gắn tâm ngắm, dấu trúng, ô vũ khí và bảng chọn cấp đạn (UI/CombatHud) vào màn hình, cập nhật từ CombatController
--- (bản vẽ GĐ1.6-3a, 3b, 4a).
+-- (bản vẽ GĐ1.6-3a, 3b, 4a, 8a).
+--   * Thanh ba ô vũ khí (bản vẽ 8): vẽ lại khi món cầm hoặc túi đồ đổi; chạm một ô là cầm món ở ô đó.
 --   * Nhấn T: mở bảng các cấp đạn cùng loại đang có; mỗi lần nhấn sang cấp kế (server đổi); bảng tự ẩn sau
 --     Config/Hud.ammoPanel.hideAfter giây không nhấn. Đóng bảng mà cấp sẽ nạp đã khác lúc mở thì báo ngắn.
 --     Chỉ có một cấp thì chỉ báo ngắn, không mở bảng.
@@ -13,9 +14,11 @@ local UserInputService = game:GetService("UserInputService")
 
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
+local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
+local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -25,6 +28,7 @@ local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
 local CombatHud = require(script.Parent.Parent.UI.CombatHud)
 local Toast = require(script.Parent.Parent.UI.Toast)
+local WeaponBar = require(script.Parent.Parent.UI.WeaponBar)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local CombatHudController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -46,6 +50,33 @@ local function keyName(code: Enum.KeyCode): string?
 	end
 	local name = UserInputService:GetStringForKeyCode(code)
 	return if name ~= "" then string.upper(name) else code.Name
+end
+
+local SLOT_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three }
+
+local function iconOf(id: string?): string?
+	local def = if id then Items.byId[id] else nil
+	return if def then Spawner.icon(def.model or def.id) else nil
+end
+
+-- Ba ô của thanh vũ khí. Đang cầm đèn thì không ô nào sáng.
+local function slotViews(state: CombatController.WeaponState): { WeaponBar.SlotView }
+	local heldDef = if state.item then Items.byId[state.item] else nil
+	local heldSlot = if heldDef and heldDef.kind == "light" then "" else state.slot
+	local views: { WeaponBar.SlotView } = {}
+	for index, slot in HudView.weaponSlots(InventoryController.get(), heldSlot, Items.byId) do
+		local def = if slot.item then Items.byId[slot.item] else nil
+		table.insert(views, {
+			image = iconOf(slot.item),
+			nameKey = if def then def.nameKey else nil,
+			ghost = iconOf(Hud.weaponBar.ghosts[slot.slot]),
+			held = slot.held and def ~= nil,
+			-- Băng của khẩu đang cầm lấy từ trạng thái bắn (mới hơn túi đồ); ô đang cầm không hiện số.
+			mag = slot.mag,
+			key = keyName(SLOT_KEYS[index]),
+		})
+	end
+	return views
 end
 
 function CombatHudController:Start()
@@ -126,7 +157,11 @@ function CombatHudController:Start()
 		refreshPanel()
 	end)
 
-	CombatController.onState(function(state)
+	hud.onSlotPick(function(index: number)
+		CombatController.equip(HudView.WEAPON_SLOTS[index])
+	end)
+
+	local function showState(state: CombatController.WeaponState)
 		local gun = gunOf(state)
 		local heldDef = if state.item then Items.byId[state.item] else nil
 		hud.setWeapon({
@@ -145,7 +180,14 @@ function CombatHudController:Start()
 			tierKey = keyName(Enum.KeyCode.T),
 			lightGlyph = if heldDef and heldDef.kind == "light" then LightConfig.icons.hand.glyph else nil,
 			gunKey = keyName(Enum.KeyCode.One),
+			magazine = if gun then gun.magazine else nil,
+			slots = slotViews(state),
 		})
+	end
+
+	CombatController.onState(function(state)
+		local gun = gunOf(state)
+		showState(state)
 		local unloaded = state.unloaded
 		if unloaded and unloaded ~= lastUnloaded then
 			lastUnloaded = unloaded
@@ -162,7 +204,10 @@ function CombatHudController:Start()
 			refreshPanel()
 		end
 	end)
-	InventoryController.onChanged(refreshPanel)
+	InventoryController.onChanged(function()
+		refreshPanel()
+		showState(CombatController.state()) -- súng ở ô không cầm đổi (nhặt, tháo, đổi chỗ)
+	end)
 
 	CombatController.onHit(function(headshot: boolean, killed: boolean, penetrated: boolean)
 		local gun = gunOf(CombatController.state())
