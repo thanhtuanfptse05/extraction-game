@@ -37,7 +37,7 @@ local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (do
 Vai hiện tại (GĐ0, tạm; GĐ2 xếp lại theo thiết kế căn cứ):
 
 - Place trận: mọi Service và Controller của chặng A.
-- Place căn cứ: `BaseMapService` dựng khối xám tạm (sàn 120 x 120 stud, một điểm sinh, một cổng vào trận cách điểm sinh 30 stud); `RaidGateService`, `RaidGateController` cho cổng. Camera và điều khiển nhân vật là mặc định của Roblox. Place đã có folder `Workspace.BaseMap` thì không dựng (cổng thật chỉ cần một ProximityPrompt mang tag `RaidGate`).
+- Place căn cứ (GĐ2.1, phiếu `docs/demos/GD2.1-can-cu-khoi-xam.md`): `BaseMapService` dựng căn cứ khối xám theo `Config/Base` (vòng đi sau trận, bảy khu, NPC khối xám có tên, xe ở bãi xe có nhắc bấm tag `RaidGate`, khối thang máy tag `BaseElevator`, khu tập bắn); `BaseSpawnService` sinh nhân vật sau khi hồ sơ tải xong, ở chỗ `DataService.takeSpawnPoint` chọn; `BaseLabelController` hiện tên khu và tên NPC; `RaidGateService`, `RaidGateController` cho xe. Place đã có folder `Workspace.BaseMap` thì không dựng (xe thật chỉ cần một ProximityPrompt mang tag `RaidGate`; điểm hiện là Part `Spawn_carpark`, `Spawn_starter`, `Spawn_lobby` nếu có). Sơ đồ nhìn từ trên xuống: `lune run scripts/base-sketch`.
 
 ## Chạy hai place trong Studio
 
@@ -57,9 +57,9 @@ Sửa cây Rojo (thêm thư mục, đổi Lighting...) thì sửa cả hai file 
 | Teleport, thử lại, khóa phiên | `Server/Services/PlaceService.luau` (mọi place) |
 | Logic thuần: place đích, khi nào chuyển được, server riêng, khi nào thử lại | `Shared/Util/Travel.luau`, test `tests/Travel.spec.luau` |
 | Có chuyển được không | `Util/Place.travel()`; server ghi thuộc tính `PlaceTravel` lên ReplicatedStorage (trước `PlaceRole`) cho client |
-| Cổng vào trận (khối xám tạm, ProximityPrompt tag `RaidGate`) | dựng: `BaseMapService`; bấm: `RaidGateService`; chữ: `RaidGateController` |
+| Cổng vào trận (GĐ2.1: xe ở bãi xe, ProximityPrompt tag `RaidGate`) | dựng: `BaseMapService`; bấm: `RaidGateService`; chữ: `RaidGateController` |
 | Nút sau trận, người vào thẳng place trận | `RaidService` (Remote `ReturnToBase`), `RaidController`, `UI/SummaryScreen` |
-| Thông số TẠM (số lần thử, giây chờ, vị trí cổng) | `Config/Places.luau` |
+| Thông số TẠM (số lần thử, giây chờ) | `Config/Places.luau`; vị trí xe và các khu: `Config/Base.luau` |
 
 Cách làm:
 
