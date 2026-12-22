@@ -1806,6 +1806,61 @@ local Strings: { [string]: Entry } = {
 		vi = "Hòm nhận đồ",
 		context = "Tên hòm nhận đồ trong phòng riêng: nơi game gửi đồ về, chỉ lấy ra",
 	},
+	["starter.about"] = {
+		en = "Basic gear, locked: can't be sold or traded. Everyone has only one starter set.",
+		vi = "Đồ kém, có khóa: không bán, không trao đổi. Mỗi người chỉ có một bộ khởi đầu.",
+		context = "Bảng gói khởi đầu: giải thích đồ khởi đầu",
+	},
+	["starter.claim"] = {
+		en = "Claim",
+		vi = "Nhận",
+		context = "Nút nhận gói khởi đầu (phím F)",
+	},
+	["starter.claimed"] = {
+		en = "Claimed",
+		vi = "Đã nhận",
+		context = "Nút bị khóa khi đã nhận gói khởi đầu",
+	},
+	["starter.claimed_about"] = {
+		en = "You already have your pack. Die in a raid to get a new one.",
+		vi = "Bạn đã nhận gói rồi. Chết trong trận thì nhận được gói mới.",
+		context = "Bảng gói khởi đầu khi đã nhận",
+	},
+	["starter.close"] = {
+		en = "Close",
+		vi = "Đóng",
+		context = "Nút đóng bảng gói khởi đầu (phím Esc)",
+	},
+	["starter.count"] = {
+		en = "{count} items",
+		vi = "{count} món",
+		context = "Số món trong gói khởi đầu, góc phải tiêu đề",
+	},
+	["starter.footer"] = {
+		en = "Items go into your backpack; whatever doesn't fit goes to the delivery box in your room.",
+		vi = "Đồ vào balo; không vừa thì vào hòm nhận đồ trong phòng.",
+		context = "Dòng cuối bảng gói khởi đầu",
+	},
+	["starter.npc"] = {
+		en = "Starter guide",
+		vi = "NPC khởi đầu",
+		context = "Tên NPC phát gói khởi đầu, trên nhắc bấm F",
+	},
+	["starter.recall"] = {
+		en = "Claiming a new pack takes back {count} old starter items you still have (on you, in chests, on the rack, in the delivery box).",
+		vi = "Nhận gói mới thì game thu lại {count} món khởi đầu cũ bạn đang có (trên người, trong rương kho, trên giá, trong hòm nhận đồ).",
+		context = "Khung báo trong bảng gói khởi đầu",
+	},
+	["starter.talk"] = {
+		en = "Talk",
+		vi = "Nói chuyện",
+		context = "Nhắc bấm F ở NPC khởi đầu",
+	},
+	["starter.title"] = {
+		en = "Starter pack",
+		vi = "Gói khởi đầu",
+		context = "Tiêu đề bảng gói khởi đầu",
+	},
 	["status.bleeding"] = {
 		en = "Bleeding",
 		vi = "Chảy máu",
