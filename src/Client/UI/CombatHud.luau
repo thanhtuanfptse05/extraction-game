@@ -32,6 +32,7 @@ export type WeaponView = {
 	item: string?,
 	mag: number?, -- nil: món đang cầm không phải súng
 	reserve: number?,
+	infinite: boolean?, -- khu tập bắn ở căn cứ: phần dự trữ ghi ∞ (bản vẽ GĐ2.6-4b ô 4)
 	inMag: number?, -- cấp đạn đang nằm trong băng (nil: băng rỗng)
 	nextTier: number?, -- cấp đạn lần thay tới sẽ nạp
 	fireMode: Types.FireMode?,
@@ -70,6 +71,8 @@ export type Hud = {
 	setWeapon: (WeaponView) -> (),
 	setAmmoPanel: (view: AmmoPanelView?, onPick: ((tier: number) -> ())?) -> (),
 	onSlotPick: (callback: (index: number) -> ()) -> (), -- chạm một ô của thanh vũ khí (1, 2, 3)
+	-- Ở căn cứ ngoài khu tập bắn: ẩn cụm vũ khí và tâm ngắm (bản vẽ GĐ2.6-4a chú thích 4).
+	setPresent: (visible: boolean) -> (),
 	tick: () -> (),
 }
 
@@ -683,7 +686,11 @@ function CombatHud.create(parent: Instance): Hud
 					elseif HudView.magLow(mag, view.magazine, Hud.weaponBar.lowMag) then MAG_LOW_COLOR
 					else WHITE
 			)
-			reserveLabel.setKey("hud.ammo_reserve", { count = Text.number(view.reserve or 0) })
+			if view.infinite then
+				reserveLabel.setKey("hud.ammo_reserve_infinite")
+			else
+				reserveLabel.setKey("hud.ammo_reserve", { count = Text.number(view.reserve or 0) })
+			end
 			tierKey.set(view.tierKey)
 			-- Đang thay đạn: số viên mờ đi (bản vẽ 4a khung 4).
 			local fade = if reloading then 0.45 else 0
@@ -705,8 +712,9 @@ function CombatHud.create(parent: Instance): Hud
 		end
 	end
 
+	local present = true
 	local function setSpread(degrees: number, visible: boolean)
-		cross.Visible = visible
+		cross.Visible = visible and present
 		local camera = workspace.CurrentCamera
 		if camera == nil then
 			return
@@ -838,6 +846,15 @@ function CombatHud.create(parent: Instance): Hud
 		setAmmoPanel = setAmmoPanel,
 		onSlotPick = function(callback: (index: number) -> ())
 			slotPick = callback
+		end,
+		setPresent = function(visible: boolean)
+			if visible ~= present then
+				present = visible
+				box.Visible = visible
+				if not visible then
+					cross.Visible = false
+				end
+			end
 		end,
 		tick = function()
 			local now = os.clock()

@@ -556,6 +556,11 @@ local Strings: { [string]: Entry } = {
 		vi = "/ {count}",
 		context = "Sau số đạn trong băng: số đạn còn trong balo",
 	},
+	["hud.ammo_reserve_infinite"] = {
+		en = "/ ∞",
+		vi = "/ ∞",
+		context = "After the rounds in the magazine at the shooting range in the base: reserve ammo is unlimited (shooting there uses no ammo)",
+	},
 	["hud.ammo_tag_loaded"] = {
 		en = "loaded",
 		vi = "trong băng",

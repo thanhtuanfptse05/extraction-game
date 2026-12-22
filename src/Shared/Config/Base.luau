@@ -160,6 +160,8 @@ local Base = {
 			{ x = 55, z = -134 }, -- 48 stud
 		} :: { Point },
 		targetSize = { x = 3, y = 5, z = 1 },
+		headHeight = 1.25, -- stud trên cùng của bia tính là trúng đầu (TẠM, khối xám cỡ người cao 5)
+		checkEvery = 0.2, -- giây giữa hai lần server xét người chơi trong hay ngoài khu (TẠM)
 	},
 
 	-- Điểm hiện (D-018, D-089): người mới cạnh NPC nhiệm vụ khởi đầu; sau mỗi trận ở bãi xe; vào game lại trong phòng
