@@ -1,7 +1,9 @@
 --!strict
 -- Căn cứ khối xám (phiếu docs/demos/GD2.1-can-cu-khoi-xam.md; D-012, D-018, D-027, D-089). Cách dùng: docs/places.md.
--- TẠM (GĐ2): mọi vị trí và kích thước là thông số chỉnh khi chơi thử; căn cứ thật do Tuán dựng (khi đó place có
--- sẵn folder Workspace.BaseMap và bảng này chỉ còn dùng cho điểm hiện nếu folder đó không có điểm hiện riêng).
+-- TẠM (GĐ2): mọi vị trí và kích thước là thông số chỉnh khi chơi thử. Bảng này chỉ dùng cho bản dựng khối xám
+-- (BaseMapService): các hệ khác tìm chỗ qua tag (Contracts/BaseMarkers, docs/base-map.md). Sảnh thật do Tuán dựng
+-- (folder Workspace.BaseMap) thì các tọa độ ở đây không còn dùng; range.headHeight, checkEvery, spawnSpread,
+-- respawnDelay vẫn dùng.
 -- Toạ độ x, z theo stud. Bãi xe ở phía z dương, đi vào căn cứ là đi về phía z âm.
 --
 -- Thiết kế chỉ định (D-018, mục 10 Bản thiết kế hợp nhất): các khu xếp theo vòng đi sau mỗi trận: bãi xe, NPC linh
@@ -9,11 +11,13 @@
 -- rượu và khu tập bắn ở vòng ngoài. Khu y tế có NPC bán đồ y tế và NPC chữa trị đứng chung. Vị trí cụ thể của từng
 -- khu (khu y tế, khu nhiệm vụ đặt ở cạnh nào của vòng) là đề xuất của Claude, Tuán xem trên sơ đồ nhìn từ trên xuống.
 
+local BaseMarkers = require("../Contracts/BaseMarkers")
+
 export type Point = { x: number, z: number }
 export type Size = { x: number, z: number }
 
 -- Một NPC khối xám có tên (chưa có chức năng ở GĐ2, trừ NPC nhiệm vụ khởi đầu của luồng phòng riêng).
--- `tag`: tag CollectionService cho luồng khác gắn chức năng (ví dụ "StarterNpc").
+-- `tag`: tag CollectionService cho luồng khác gắn chức năng (tên tag ở Contracts/BaseMarkers).
 export type Npc = { id: string, nameKey: string, at: Point, tag: string? }
 
 -- Một khu: mặt sàn xám nhạt hơn sàn chung, có biển tên. Mỗi khu có đúng một trong ba cách đặt:
@@ -89,7 +93,12 @@ local Base = {
 			byPath = true,
 			-- Khu nhiệm vụ sát lối đi (D-018). Người mới hiện lần đầu cạnh NPC nhiệm vụ khởi đầu (D-018).
 			npcs = {
-				{ id = "starter", nameKey = "npc.starter", at = { x = -8, z = -68 }, tag = "StarterNpc" },
+				{
+					id = "starter",
+					nameKey = "npc.starter",
+					at = { x = -8, z = -68 },
+					tag = BaseMarkers.Tags.StarterNpc,
+				},
 			},
 		},
 		{
@@ -146,14 +155,11 @@ local Base = {
 	elevator = {
 		at = { x = -82, z = -45 } :: Point,
 		size = { x = 6, y = 16, z = 12 },
-		tag = "BaseElevator",
 	},
 
 	-- Khu tập bắn (GĐ2.7, Tuán 22/12): vạch bắn ở cạnh gần lối vào, bia khối xám ở xa.
 	range = {
 		firingLine = -86, -- z của vạch bắn
-		targetTag = "RangeTarget",
-		volumeTag = "ShootingRange", -- khối trong suốt phủ cả khu, server xét người chơi ở trong hay ngoài
 		targets = {
 			{ x = 35, z = -110 }, -- cách vạch 24 stud
 			{ x = 45, z = -122 }, -- 36 stud

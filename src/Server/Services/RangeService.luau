@@ -1,10 +1,10 @@
 --!strict
 -- Khu tập bắn ở căn cứ (phiếu docs/demos/GD2.7-khu-tap-ban.md; D-089). Server xét mỗi Config/Base.range.checkEvery
--- giây thân nhân vật có nằm trong khối phủ khu (tag Config/Base.range.volumeTag, BaseMapService dựng; căn cứ thật
+-- giây thân nhân vật có nằm trong khối phủ khu (tag ShootingRange, Contracts/BaseMarkers, BaseMapService dựng; căn cứ thật
 -- chỉ cần gắn tag vào khối) không, rồi đặt thuộc tính InShootingRange (Contracts/Attributes) trên nhân vật: true
 -- trong khu, bỏ khi ra. WeaponService đọc thuộc tính này để cho cầm súng, dao và bắn không tốn đạn; máy người chơi
 -- đọc để hiện cụm súng và nhãn khu.
--- Trúng bia: WeaponService (bia mang tag Config/Base.range.targetTag).
+-- Trúng bia: WeaponService (bia mang tag RangeTarget, Contracts/BaseMarkers).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -12,12 +12,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Base = require(ReplicatedStorage.Shared.Config.Base)
+local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Range = require(ReplicatedStorage.Shared.Util.Range)
 
 local RangeService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
 local function inRange(position: Vector3): boolean
-	for _, volume in CollectionService:GetTagged(Base.range.volumeTag) do
+	for _, volume in CollectionService:GetTagged(BaseMarkers.Tags.ShootingRange) do
 		if volume:IsA("BasePart") then
 			local localPoint = volume.CFrame:PointToObjectSpace(position)
 			local size = volume.Size
