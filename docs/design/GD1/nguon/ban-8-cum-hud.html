@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ1.6 bản 8: cụm vũ khí và giáp trên HUD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="sprites.js"></script>
+<script src="lib.js"></script>
+<script src="common.js"></script>
+<div id="root"></div>
+<script>
+const R = document.getElementById("root");
+const add = (h) => R.insertAdjacentHTML("beforeend", h);
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD1.6-8a-cum-hud-pc">
+ <h1>GĐ1.6 · Bản 8 · Cụm vũ khí và giáp trên HUD (Tuán duyệt 22/12)</h1>
+ <p class="lead">Tuán yêu cầu ngày 22/12: nhìn một chỗ là thấy súng đang cầm, đạn, chế độ bắn, mức giáp và máu. Bản này vẽ theo bộ khung mẫu C của game, không lấy hình của game khác. Số chỉ là ví dụ.</p>
+ <div class="screen">${sceneBg(false)}<div class="vig"></div>
+  <div class="mini"><svg viewBox="0 0 140 140" width="100%" height="100%"><rect x="20" y="30" width="36" height="8" fill="#6f7f6a"/><rect x="90" y="50" width="8" height="40" fill="#6f7f6a"/><path d="M70 62l9 20-9-5-9 5z" fill="#fff" stroke="#0b1a10" stroke-width="2"/></svg></div>
+  <div class="cross" style="top:44%"></div>
+  ${statusNew({ badges: sbadge("bleed"), hp: 58, drain: 6, hpText: "58", st: 40, stText: "40", wl: "medium", kg: "31,4", wp: 70 }, H4, A4)}
+  ${quickBar()}
+  ${lightInd({ kind: "hat", on: true, pct: 75, key: "L", style: "position:absolute;right:16px;bottom:172px" })}
+  ${weaponCluster({ held: 1, name: NM("rifle"), mag: 24, reserve: 90, t: 4, mode: "auto", am2: 30 })}
+  ${ann(1, 1210, 846)}${ann(2, 1556, 734)}${ann(3, 1296, 746)}${ann(4, 286, 716)}${ann(5, 286, 756)}
+ </div>
+ ${legend([
+   "<b>Thanh vũ khí</b> <span class=\"prop\">đề xuất</span>: một khung kem như thanh dùng nhanh, ba ô trắng cho súng 1, súng 2, cận chiến (phím 1, 2, 3). Món đang cầm rõ màu và có viền đỏ; món không cầm chỉ là hình mờ, kèm số viên trong băng. Ô chưa có súng thì hình rất mờ.",
+   "<b>Đạn và cấp đạn</b>: số viên trong băng thật to, số đạn mang theo nhỏ hơn; ô số màu là cấp đạn trong băng (phím T đổi cấp, bản 4). Băng dưới 25% thì số chuyển đỏ nhạt.",
+   "<b>Tên súng và chế độ bắn</b> (phím B). Cầm dao thì phần đạn và chế độ bắn ẩn đi, chỉ còn tên.",
+   "<b>Thẻ giáp</b> <span class=\"prop\">đề xuất</span>: hai thẻ nhỏ ngay trên thanh máu, mũ bên trái, giáp thân bên phải. Mỗi thẻ có hình món, số cấp, độ bền còn lại và vạch màu cấp ở đáy. Hết độ bền thì thẻ chuyển đỏ; không mặc thì thẻ viền nét đứt.",
+   "<b>Máu, thể lực, đói, khát, trọng lượng</b> giữ như bản 3a; trạng thái xấu vẫn xếp trên cùng.",
+ ])}
+</section>`);
+
+const fig = (h, c) => `<figure>${h}<figcaption>${c}</figcaption></figure>`;
+add(`<section class="board" id="GD1.6-8b-cum-hud-trang-thai">
+ <h1>GĐ1.6 · Bản 8 · Cụm vũ khí và giáp: các trạng thái</h1>
+ <p class="lead">Mỗi hình là một trạng thái của cụm. Ngưỡng 25% là thông số tạm.</p>
+ <div class="tiles" style="grid-template-columns:1fr">
+  <div class="tile"><p class="lbl">1 · Thanh vũ khí</p>
+   <div class="gbg">
+    ${fig(weaponCluster({ st: 1, held: 1, name: NM("rifle"), mag: 24, reserve: 90, t: 4, mode: "auto", am2: 30 }), "Cầm súng 1")}
+    ${fig(weaponCluster({ st: 1, held: 2, g2: "smg", name: NM("smg"), mag: 30, reserve: 60, t: 2, mode: "burst", am1: 24 }), "Cầm súng 2, chế độ loạt")}
+    ${fig(weaponCluster({ st: 1, held: 3, name: TXT.vi.knife, am1: 24, am2: 30 }), "Cầm dao: không có phần đạn")}
+    ${fig(weaponCluster({ st: 1, held: 1, g2: null, name: NM("rifle"), mag: 5, reserve: 0, t: 4, mode: "semi", low: true }), "Băng sắp hết, chưa có súng 2")}
+   </div>
+  </div>
+  <div class="tile"><p class="lbl">2 · Thẻ giáp trên thanh máu</p>
+   <div class="gbg">
+    ${fig(`<div class="stw">${armorRow(H4, A4)}</div>`, "Mũ và giáp cấp 4 còn tốt")}
+    ${fig(`<div class="stw">${armorRow({ ic: "helmet2", t: 2, cur: 6, max: 30 }, { ic: "armor5", t: 5, cur: 70, max: 70 })}</div>`, "Mũ dưới 25%: vạch cam")}
+    ${fig(`<div class="stw">${armorRow(H4, { ic: "armor4", t: 4, cur: 0, max: 60 })}</div>`, "Giáp hết độ bền: thẻ đỏ (vẫn mặc, không chặn gì)")}
+    ${fig(`<div class="stw">${armorRow({ none: TXT.vi.noHelm, ic: "helmet1" }, { none: TXT.vi.none, ic: "armor1" })}</div>`, "Không mặc: thẻ viền nét đứt")}
+   </div>
+   <p class="cap">Thẻ co theo chiều rộng thanh máu (258). Bị trúng vào giáp thì số độ bền tụt ngay trên thẻ, không cần mở túi đồ.</p>
+  </div>
+  <div class="tile"><p class="lbl">3 · English và kiểm chữ dài (tiếng Đức)</p>
+   <div class="gbg">
+    ${(LANG = "en", fig(weaponCluster({ st: 1, held: 1, name: NM("rifle"), mag: 24, reserve: 90, t: 4, mode: "auto", am2: 30 }), "English"))}
+    ${fig(`<div class="stw">${armorRow({ none: TXT.en.noHelm, ic: "helmet1" }, { none: TXT.en.none, ic: "armor1" })}</div>`, "English")}
+    ${(LANG = "de", fig(weaponCluster({ st: 1, held: 2, name: "Muster-Maschinenpistole", mag: 30, reserve: 60, t: 2, mode: "burst", am1: 24 }), "Deutsch: tên dài đẩy cụm sang trái, không cắt chữ"))}
+    ${fig(`<div class="stw">${armorRow({ none: TXT.de.noHelm, ic: "helmet1" }, { none: TXT.de.none, ic: "armor1" })}</div>`, "Deutsch")}
+   </div>
+   <p class="cap">Điện thoại: không có số phím; chạm một ô trên thanh vũ khí là đổi sang món đó. Bố cục nút cảm ứng làm ở GĐ6.</p>
+  </div>
+ </div>
+</section>`);
+LANG = "vi";
+</script></body></html>

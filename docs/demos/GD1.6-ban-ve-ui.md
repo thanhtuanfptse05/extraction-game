@@ -97,3 +97,16 @@ Cùng ngày Tuán sửa ba lần trên bản vẽ:
   - **Trang bị của xác ở cột 3** dùng hàng ô gọn 62, vì cột 3 hẹp hơn cột 1.
   - **Hình hộp** bên trái ô an toàn chỉ để thẳng hàng, không bấm được.
 - Ảnh túi là ảnh tạm cắt từ ảnh xem trước của model túi có sẵn (`assets/models/Model Game/chest rig/`).
+
+## Bổ sung 22/12: cụm vũ khí và thẻ giáp trên HUD (Đã duyệt 22/12)
+
+Tuán yêu cầu ngày 22/12: nhìn một chỗ là thấy súng đang cầm, đạn, chế độ bắn, mức giáp và máu, gọn hơn; phong cách theo game mình. Bản vẽ: `docs/design/GD1/GD1.6-8a-cum-hud-pc.png`, `GD1.6-8b-cum-hud-trang-thai.png`; bản 3a vẽ lại theo. Nguồn số đo: `nguon/common.js` (`weaponCluster`, `apill`) và cuối `nguon/style.css`.
+
+- **Cụm vũ khí, góc dưới phải** (thay ô vũ khí cũ của 3a, 3b, 3c):
+  - Thanh khung kem như thanh dùng nhanh (viền 3, bo 16, đệm 6, cách 6), ba ô trắng cao 54: súng 1 và súng 2 rộng 124, cận chiến rộng 54; số phím 1, 2, 3 ở góc trên phải.
+  - Món đang cầm: hình đủ màu, viền đỏ 4. Món không cầm: hình xám mờ 45%, số viên trong băng ở góc dưới trái. Ô chưa có súng: hình mờ 16%.
+  - Trên thanh, canh phải: tên súng, chế độ bắn (phím B), ô cấp đạn trong băng (phím T), số viên trong băng cỡ 40 và số đạn mang theo cỡ 20. Băng dưới 25% (tạm) thì số chuyển đỏ nhạt. Cầm dao thì chỉ còn tên.
+  - Chỉ báo đèn nằm ngay trên cụm.
+- **Thẻ giáp, góc dưới trái:** một hàng hai thẻ ngay trên thanh máu, mũ bên trái, giáp thân bên phải; mỗi thẻ cao 36, chia đều chiều rộng 258: hình món, ô số cấp, độ bền "còn / tối đa", vạch độ bền (xanh, dưới 25% cam, hết thì đỏ và thẻ nền đỏ nhạt), vạch màu cấp ở đáy. Không mặc: thẻ viền nét đứt, chữ `hud.no_helmet`, `hud.no_armor` (tên khóa đề xuất).
+- Máu, thể lực, đói, khát, trọng lượng và hàng trạng thái xấu giữ như 3a.
+- Điện thoại: không có số phím, chạm một ô trên thanh vũ khí để đổi món; bố cục nút cảm ứng làm ở GĐ6.
