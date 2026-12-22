@@ -178,7 +178,7 @@ function StarterPanel.create(actions: Actions): Screen
 	local closeButton = Button.create({
 		name = "Close",
 		variant = "neutral",
-		key = "common.close",
+		key = "starter.close",
 		keyHint = "Esc",
 		layoutOrder = 2,
 		parent = buttons,

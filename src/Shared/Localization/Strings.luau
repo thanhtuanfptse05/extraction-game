@@ -356,11 +356,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Hủy",
 		context = "Nút hủy dùng chung (bộ khung UI)",
 	},
-	["common.close"] = {
-		en = "Close",
-		vi = "Đóng",
-		context = "Nút đóng bảng (phím Esc)",
-	},
 	["common.take"] = {
 		en = "Take",
 		vi = "Lấy",
@@ -1420,6 +1415,11 @@ local Strings: { [string]: Entry } = {
 		en = "You already have your pack. Die in a raid to get a new one.",
 		vi = "Bạn đã nhận gói rồi. Chết trong trận thì nhận được gói mới.",
 		context = "Bảng gói khởi đầu khi đã nhận",
+	},
+	["starter.close"] = {
+		en = "Close",
+		vi = "Đóng",
+		context = "Nút đóng bảng gói khởi đầu (phím Esc)",
 	},
 	["starter.count"] = {
 		en = "{count} items",
