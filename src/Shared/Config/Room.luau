@@ -42,7 +42,8 @@ end
 
 -- Chỗ đặt các phòng trong server căn cứ: mỗi người một khối xám riêng, xếp thành dãy theo trục x, cao hẳn trên căn cứ
 -- nên không đi bộ tới được (chỉ vào bằng thang máy). Ô số n (RoomSession.join) có tâm sàn ở
--- (originX + (n - 1) * spacing, originY, originZ).
+-- (gốc.X + (n - 1) * spacing, gốc.Y, gốc.Z). Gốc là vị trí mốc dãy phòng (tag BaseMarkers.Tags.RoomRow) nếu map căn
+-- cứ có đặt; không có mốc thì là (originX, originY, originZ) dưới đây (docs/base-map.md).
 local placement = {
 	originX = 0,
 	originY = 400,
@@ -50,11 +51,9 @@ local placement = {
 	spacing = 60, -- lớn hơn cỡ phòng lớn nhất cộng tường
 }
 
--- Tag CollectionService. Hai tag đầu do luồng căn cứ đặt trên khối của căn cứ (Config/Base của luồng đó); các tag
--- còn lại do RoomService đặt trên khối của phòng.
+-- Tag CollectionService do RoomService đặt trên khối của phòng. Tag trên khối của sảnh (thang máy, NPC khởi đầu, điểm
+-- ra sảnh, mốc dãy phòng) ở Contracts/BaseMarkers.
 local tags = {
-	elevator = "BaseElevator", -- thang máy ở sảnh căn cứ
-	starterNpc = "StarterNpc", -- NPC nhiệm vụ khởi đầu
 	door = "RoomDoor", -- cửa thang máy trong phòng
 	chest = "StashChest", -- rương kho (kèm tag "Container" của ContainerService)
 	mailbox = "StashMailbox", -- hòm nhận đồ (kèm "Container")

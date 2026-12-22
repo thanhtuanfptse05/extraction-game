@@ -27,7 +27,7 @@ Trong trận, đòn xuyên giáp có thể gây chảy máu, gãy xương hoặc
 3. Ba mức chấn thương là ba trạng thái riêng, có thể có cùng lúc (ví dụ đau và vết thương nặng); thuốc giảm đau không chữa vết thương nặng.
 4. Vũ khí có nhiều đặc tính thì mỗi đặc tính bốc thăm riêng, một đòn có thể gây hai trạng thái.
 5. "Đòn nhẹ, đòn nặng" tính bằng sát thương sau giáp của đòn đó (đã gồm trúng đầu và cự ly).
-6. Món y tế chữa khi dùng xong; bị ngắt giữa chừng thì không chữa (món đã trừ khi bắt đầu dùng, như luật dùng đồ tạm đang có).
+6. Món y tế chữa khi dùng xong; bị ngắt giữa chừng thì không chữa. ~~Món đã trừ khi bắt đầu dùng, như luật dùng đồ tạm đang có.~~ Thay bởi D-098 (22/12): món chỉ bị trừ khi dùng xong; hủy hay bị ngắt thì giữ món.
 7. Vết thương nặng hạ máu tối đa; máu đang có cao hơn mức mới thì hạ xuống bằng mức mới, không ai chết vì việc này. Chữa xong máu tối đa trở lại, máu đang có giữ nguyên.
 8. Ở căn cứ choáng cũng dừng đếm, vào trận đếm tiếp.
 9. Đau làm chạy nhanh và lăn né tốn thể lực hơn (dao không tốn thể lực, D-007).

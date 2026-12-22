@@ -181,7 +181,7 @@ function QuickBarController:Start()
 	Text.onLanguageChanged(render)
 	-- Ẩn khi đang mở một màn, và trên máy chỉ có cảm ứng (nút dùng nhanh của GĐ2.9 thay hàng ngăn).
 	local function refreshVisible()
-		row.Visible = not UIState.anyOpen() and not InputMode.touchOnly()
+		row.Visible = not UIState.anyOpenExcept({ "map" }) and not InputMode.touchOnly()
 	end
 	UIState.onChanged(refreshVisible)
 	InputMode.onChanged(refreshVisible)

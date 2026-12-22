@@ -13,9 +13,14 @@ export type Shape = {
 	w: number, -- bề ngang theo x, stud (điểm rút: đường kính)
 	d: number, -- bề sâu theo z, stud
 	turn: number?, -- độ, quanh trục đứng
+	labelKey: string?, -- tên hiện trên bản đồ toàn màn (khóa chuỗi)
+	labelArgs: { [string]: any }?,
 }
 
-export type Block = { x: number, z: number, w: number, d: number, turn: number? }
+export type Block = { x: number, z: number, w: number, d: number, turn: number?, nameKey: string? }
+
+-- Vùng vuông bao các hình (bản đồ toàn màn thấy cả map): góc trên trái (minX, minZ) và cạnh, stud.
+export type Bounds = { minX: number, minZ: number, size: number }
 
 local MinimapShapes = {}
 
@@ -34,6 +39,7 @@ function MinimapShapes.fromTestMap(map: any): { Shape }
 		z = map.bigCamp.z,
 		w = map.bigCampSize,
 		d = map.bigCampSize,
+		labelKey = "map.big_camp",
 	})
 	table.insert(shapes, {
 		kind = "quest",
@@ -41,10 +47,19 @@ function MinimapShapes.fromTestMap(map: any): { Shape }
 		z = map.questZone.z,
 		w = map.questZoneSize,
 		d = map.questZoneSize,
+		labelKey = "map.quest_zone",
 	})
-	for _, p in map.extractionPoints do
+	for index, p in map.extractionPoints do
 		local size = map.extractionRadius * 2
-		table.insert(shapes, { kind = "extract", x = p.x, z = p.z, w = size, d = size })
+		table.insert(shapes, {
+			kind = "extract",
+			x = p.x,
+			z = p.z,
+			w = size,
+			d = size,
+			labelKey = "map.extract_named",
+			labelArgs = { name = string.char(64 + index) }, -- i18n-ignore: chữ cái đặt tên điểm rút A, B...
+		})
 	end
 	return shapes
 end
@@ -57,9 +72,34 @@ function MinimapShapes.fromZones(blocks: { Block }): { Shape }
 	end)
 	local shapes: { Shape } = {}
 	for _, b in sorted do
-		table.insert(shapes, { kind = "zone", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn })
+		table.insert(shapes, { kind = "zone", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn, labelKey = b.nameKey })
 	end
 	return shapes
+end
+
+-- Vùng vuông bao mọi hình, chừa `margin` stud mỗi bên. Không có hình thì vùng 1 stud quanh gốc.
+function MinimapShapes.bounds(shapes: { Shape }, margin: number): Bounds
+	if #shapes == 0 then
+		return { minX = -0.5, minZ = -0.5, size = 1 }
+	end
+	local minX, minZ, maxX, maxZ = math.huge, math.huge, -math.huge, -math.huge
+	for _, shape in shapes do
+		-- Hình xoay thì lấy nửa đường chéo cho chắc.
+		local halfW, halfD = shape.w / 2, shape.d / 2
+		if shape.turn and shape.turn % 90 ~= 0 then
+			local half = math.sqrt(halfW * halfW + halfD * halfD)
+			halfW, halfD = half, half
+		elseif shape.turn and (shape.turn % 180) == 90 then
+			halfW, halfD = halfD, halfW
+		end
+		minX = math.min(minX, shape.x - halfW)
+		maxX = math.max(maxX, shape.x + halfW)
+		minZ = math.min(minZ, shape.z - halfD)
+		maxZ = math.max(maxZ, shape.z + halfD)
+	end
+	local size = math.max(maxX - minX, maxZ - minZ) + margin * 2
+	local centerX, centerZ = (minX + maxX) / 2, (minZ + maxZ) / 2
+	return { minX = centerX - size / 2, minZ = centerZ - size / 2, size = size }
 end
 
 -- Chỗ đặt gốc thế giới (0, 0) trong khung tròn bán kính `radius` px để người chơi ở (x, z) nằm giữa.

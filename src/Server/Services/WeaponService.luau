@@ -768,6 +768,13 @@ function WeaponService:Start()
 	Net.on("Fire", onFire)
 	Net.on("Reload", onReload)
 	Net.on("Melee", onMelee)
+	-- Nút hủy hay phím X lúc đang thay đạn (bản vẽ GĐ1.6-9e): dừng thay đạn, băng giữ nguyên số viên cũ.
+	ActionService.onCancelRequest(function(player: Player)
+		if stateOf(player).reloadEnds ~= nil then
+			cancelReload(player)
+			sendState(player)
+		end
+	end)
 	Net.on("Equip", onEquip)
 	Net.on("SwitchAmmo", onSwitchAmmo)
 	Net.on("SwitchFireMode", onSwitchFireMode)

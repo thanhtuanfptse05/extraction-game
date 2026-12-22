@@ -487,6 +487,22 @@ function Inventory.consumeAt(inv: Inventory, place: string, key: number, count: 
 	return moved
 end
 
+-- Lấy 1 món `id` khi dùng xong: đúng chỗ người chơi bấm dùng (`place`, `key`) nếu chỗ đó vẫn còn món `id`; chỗ đó
+-- đã đổi (món bị dời trong lúc dùng) hay không có chỗ thì lấy theo id như Inventory.consume. Trả về số đã lấy (0 hay 1).
+function Inventory.consumeUsed(inv: Inventory, id: string, place: string?, key: number?): number
+	if place and key then
+		local list: { [number]: Stack }? = if place == "cell"
+			then inv.cells
+			elseif place == "quick" then inv.quick
+			else nil
+		local stack = if list then list[key] else nil
+		if stack and stack.id == id then
+			return Inventory.consumeAt(inv, place, key, 1)
+		end
+	end
+	return Inventory.consume(inv, id, 1)
+end
+
 -- Chuyển chồng đầu tiên của `id` trong ô balo sang ngăn dùng nhanh trống đầu tiên (bộ đồ mẫu đặt sẵn đồ
 -- dùng được vào ngăn). Loại đồ đã có ở một ngăn thì thôi. Trả về true nếu có chuyển.
 function Inventory.toQuick(inv: Inventory, defs: Defs, id: string): boolean
