@@ -5,14 +5,13 @@
 --   * Thanh máu: chảy máu thì có đoạn sáng ở đầu phần tô; vết thương nặng thì phần cuối thanh (máu tối đa đã mất)
 --     gạch chéo cho tới khi chữa.
 --   * Thanh thể lực, icon chờ lăn né (kim quét; gãy xương thì dấu cấm), đói và khát (A8), trọng lượng.
---   * Báo trạng thái mới ở góc trên trái: tên trạng thái và món cần để chữa.
+--   * Báo trạng thái mới (tên trạng thái và món cần để chữa) qua báo ngắn dùng chung UI/Toast.
 --   * Máy cảm ứng: góc dưới trái là cần di chuyển, nên cả bảng lên góc trên trái, icon nhỏ hơn, 3 cái một hàng.
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Fx = require(ReplicatedStorage.Shared.Config.StatusFx)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
@@ -20,6 +19,7 @@ local Label = require(script.Parent.Kit.Label)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
 local StatusIcons = require(script.Parent.StatusIcons)
+local Toast = require(script.Parent.Toast)
 
 export type Values = {
 	health: number,
@@ -340,57 +340,6 @@ function StatusHud.create(parent: Instance): Hud
 	local weight = Bar.create({ name = "WeightBar", color = WHITE, height = 12, layoutOrder = 2 })
 	weight.instance.Parent = weightBox
 
-	-- Báo trạng thái mới góc trên trái: nền khung kem, vạch đỏ bên trái, tự giãn theo chữ.
-	local toastBox = Instance.new("Frame")
-	toastBox.Name = "StatusToast"
-	toastBox.Position = if touch then UDim2.fromOffset(14, 210) else UDim2.fromOffset(14, 14)
-	toastBox.AutomaticSize = Enum.AutomaticSize.XY
-	toastBox.Size = UDim2.fromOffset(0, 0)
-	toastBox.BackgroundColor3 = Color3.fromHex(C.frameTop)
-	toastBox.BorderSizePixel = 0
-	toastBox.Visible = false
-	toastBox.Parent = gui
-	local toastCorner = Instance.new("UICorner")
-	toastCorner.CornerRadius = UDim.new(0, 14)
-	toastCorner.Parent = toastBox
-	local toastStroke = Instance.new("UIStroke")
-	toastStroke.Thickness = Tokens.size.stroke
-	toastStroke.Color = OUTLINE
-	toastStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	toastStroke.Parent = toastBox
-	local toastGradient = Instance.new("UIGradient")
-	toastGradient.Rotation = 90
-	toastGradient.Color = ColorSequence.new(Color3.fromHex(C.frameTop), Color3.fromHex(C.frameBottom))
-	toastGradient.Parent = toastBox
-	local toastPadding = Instance.new("UIPadding")
-	toastPadding.PaddingTop = UDim.new(0, 8)
-	toastPadding.PaddingBottom = UDim.new(0, 8)
-	toastPadding.PaddingLeft = UDim.new(0, 12)
-	toastPadding.PaddingRight = UDim.new(0, 14)
-	toastPadding.Parent = toastBox
-	local toastList = Instance.new("UIListLayout")
-	toastList.FillDirection = Enum.FillDirection.Horizontal
-	toastList.VerticalAlignment = Enum.VerticalAlignment.Center
-	toastList.Padding = UDim.new(0, 8)
-	toastList.SortOrder = Enum.SortOrder.LayoutOrder
-	toastList.Parent = toastBox
-	local accent = Instance.new("Frame")
-	accent.Name = "Accent"
-	accent.LayoutOrder = 1
-	accent.Size = UDim2.fromOffset(4, 18)
-	accent.BackgroundColor3 = Color3.fromHex(C.accent)
-	accent.BorderSizePixel = 0
-	accent.Parent = toastBox
-	local toastText = Label.create({ name = "Text", style = "body", bold = true, wrap = true })
-	toastText.instance.LayoutOrder = 2
-	toastText.instance.AutomaticSize = Enum.AutomaticSize.XY
-	toastText.instance.Size = UDim2.fromOffset(0, 0)
-	toastText.instance.Parent = toastBox
-	local toastLimit = Instance.new("UISizeConstraint")
-	toastLimit.MaxSize = Vector2.new(if touch then 320 else 460, math.huge)
-	toastLimit.Parent = toastText.instance
-	local toastToken = 0
-
 	local last: Values? = nil
 	local bleeding = false
 
@@ -459,16 +408,9 @@ function StatusHud.create(parent: Instance): Hud
 				render(last)
 			end
 		end,
+		-- Báo ngắn dùng chung góc trên trái (UI/Toast), cùng chỗ với mọi báo khác để không chồng lên nhau.
 		toast = function(key: string, args: { [string]: any })
-			toastToken += 1
-			local token = toastToken
-			toastText.setKey(key, args)
-			toastBox.Visible = true
-			task.delay(Fx.toastSeconds, function()
-				if toastToken == token then
-					toastBox.Visible = false
-				end
-			end)
+			Toast.show(key, args)
 		end,
 	}
 end

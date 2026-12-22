@@ -11,8 +11,7 @@ export type Icon = {
 local StatusFx = {
 	-- Icon mới có viền đỏ nhạt trong chừng này giây (bản vẽ: 2 giây, không nháy).
 	newHighlight = 2,
-	-- Báo trạng thái mới ở góc trên trái hiện trong chừng này giây.
-	toastSeconds = 4, -- TẠM (GĐ1)
+	-- Báo trạng thái mới đi qua báo ngắn dùng chung (UI/Toast): thời gian hiện ở Config/Hud.toast.
 
 	-- Choáng: màn hình mờ nhẹ, mép tối tím, rung camera nhỏ và chậm. Hết giờ thì trở lại trong nửa giây (bản vẽ).
 	stunBlur = 8, -- TẠM (GĐ1): cỡ BlurEffect
