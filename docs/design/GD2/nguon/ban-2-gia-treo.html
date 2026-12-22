@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ2.6 bản 2: Giá treo bộ đồ</title>
+<link rel="stylesheet" href="../../GD1/nguon/style.css"></head>
+<body>
+<script src="../../GD1/nguon/sprites.js"></script>
+<script src="../../GD1/nguon/lib.js"></script>
+<script src="../../GD1/nguon/common.js"></script>
+<div id="root"></div>
+<script src="gd2.js"></script>
+<script>
+// Bộ đồ trên giá: sáu ô (đội đầu, giáp thân, túi ngực, balo, súng 1, súng 2). Dao và ô an toàn không lên giá.
+const rackSet = () => ({ head: { ic: "helmet5", t: 5, badge: true, du: "50/50" }, armor: { ic: "armor5", t: 5, badge: true, du: "80/80" }, rig: { ic: "rig3", t: 3, pc: 2 },
+  pack: { ic: "pack80", t: 5 }, gun1: { ic: "sniper", wide: true, du: "5/5", isz: 120 }, gun2: { ic: "smg", wide: true, du: "30/30", isz: 110 } });
+const wornSet = () => ({ head: { ic: "helmet4", t: 4, badge: true, du: "32/40" }, armor: { ic: "armor4", t: 4, badge: true, du: "55/60" }, rig: { ic: "rig5", t: 5, pc: 3 },
+  pack: { ic: "pack30", t: 3 }, gun1: { ic: "rifle", wide: true, du: "24/30", isz: 104, ish: 50 } });
+function rackRows(eq) {
+  const slot = (key, w, sil) => { const it = eq[key]; return it ? cell(Object.assign({ w, h: 62, lab: L(key) }, it)) : cell({ empty: true, lab: L(key), w, h: 62, sil, isz: key.startsWith("gun") ? 96 : 38 }); };
+  const W4 = (334 - 18) / 4;
+  return `<div class="eqrow">${slot("head", W4, "helmet4")}${slot("armor", W4, "armor4")}${slot("rig", W4, "rig3")}${slot("pack", W4, "pack30")}</div>
+          <div class="eqrow" style="margin-top:6px">${slot("gun1", GUNW, "rifle")}${slot("gun2", GUNW, "rifle")}</div>`;
+}
+function rackPanel(o = {}) {
+  const eq = o.eq === undefined ? rackSet() : o.eq;
+  const inside = o.inside || [{ ic: "ammo_sniper", t: 5, badge: true, n: 40 }, { ic: "ammo_smg", t: 3, badge: true, n: 100 }, { ic: "ammo_smg", t: 3, badge: true, n: 100 }, { ic: "med_TraumaKit", t: 3 }, { ic: "med_Gauze", t: 2 }, { ic: "can", t: 1 }, { ic: "water", t: 1 }, { ic: "repairA", t: 4, badge: true }];
+  const has = eq && Object.keys(eq).length > 0;
+  return `<div class="panel" style="width:${o.w || COL3W}px;display:flex;flex-direction:column;${o.style || ""}">
+    ${o.tabs ? baseTabs("rack", o.tabs) : ""}
+    <div class="ph">${T("rack")} <span>${has ? T("onRack") : T("empty")}</span></div>
+    ${rackRows(eq || {})}
+    ${has && eq.pack ? `<div class="ph" style="margin-top:12px;font-size:16px">${LANG === "vi" ? "Trong balo và túi ngực trên giá" : "Inside the racked backpack and rig"} <span>${L("items", { n: inside.length })}</span></div>
+    <div style="opacity:.8">${grid(inside.map((x) => Object.assign({ dim: false }, x)), 10)}</div>` : ""}
+    <div class="acts" style="margin-top:14px">${btn(T("wearSet"), has || o.canStore ? "ok" : "dis")}</div>
+    ${o.note ? `<div class="hint" style="margin-top:8px">${o.note}</div>` : ""}
+    ${o.noTrash ? "" : `<div style="height:14px;flex:none"></div>` + trashStrip("", true)}
+  </div>`;
+}
+function miniSet(title, eq, tag) {
+  return `<div class="panel" style="width:362px;padding:12px"><div class="ph" style="font-size:16px">${title} <span>${tag}</span></div>${rackRows(eq)}</div>`;
+}
+
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD2.6-2a-gia-treo-pc">
+ <h1>GĐ2.6 · Bản 2 · Giá treo bộ đồ (PC, tiếng Việt)</h1>
+ <p class="lead">Giá treo giữ một bộ đồ thật để đổi nhanh trước trận (D-089: giá chứa đồ thật, bấm "Mặc" là bộ trên người và bộ trên giá đổi chỗ). Mở giá thì cột 3 của màn ba cột là giá; cột 1 và cột 2 vẫn là đồ trên người.</p>
+ <div class="screen">${roomBg(true)}
+  ${threeCols({ eq: Object.assign(sampleEq7(), {}), c3: rackPanel({ tabs: ["chest", "chest2", "mail", "rack"] }) })}
+  <div style="position:absolute;right:24px;top:16px">${btn(L("close"), "neu", { key: "Tab" })}</div>
+  ${keyRow7()}
+  ${ann(1, 1440, 196)}${ann(2, 1440, 350)}${ann(3, 1170, 560)}${ann(4, 1440, 100)}
+ </div>
+ ${legend([
+   `<b>Sáu ô của giá</b>: đội đầu, giáp thân, túi ngực, balo, súng 1, súng 2. Kéo từng món giữa người, rương và giá như với ô trang bị. <span class="prop">đề xuất</span> Dao và ô an toàn không lên giá: luôn ở lại trên người.`,
+   `<b>Đồ bên trong đi theo balo và túi ngực</b> <span class="prop">đề xuất</span>: treo balo lên giá thì đồ trong các ô của balo đi theo nó; túi ngực cũng vậy với đồ ở các ngăn nó thêm. Hàng này chỉ để xem; muốn đổi đồ bên trong thì mặc bộ đó vào. Sáu ô balo sẵn có và bốn ngăn dùng nhanh cố định là của người, không lên giá. <b>Cần Tuán xác nhận</b>: thiết kế mới nói tới balo, chưa nói túi ngực.`,
+   `<b>Mặc bộ này</b>: đổi cả bộ trong một lần. Mọi món ở sáu ô trên người sang giá, mọi món trên giá sang người, kể cả ô đang trống (giá không có súng 2 thì sau khi đổi mình không có súng 2). Luôn đổi được vì mỗi bộ mang theo đồ bên trong của nó.`,
+   `<b>Hàng thẻ</b> như bản 1: đổi qua lại giữa rương kho, hòm nhận đồ và giá mà không đóng màn. Mỗi phòng mặc định có một giá; thêm giá là việc của chế tạo (GĐ4).`,
+ ])}
+</section>`);
+
+add(`<section class="board" id="GD2.6-2b-gia-treo-trang-thai">
+ <h1>GĐ2.6 · Bản 2 · Giá treo bộ đồ: đổi bộ, giá trống, tiếng Anh</h1>
+ <p class="lead">Ví dụ đổi bộ và các trường hợp còn lại.</p>
+ <div class="tiles" style="grid-template-columns:1fr">
+  <div class="tile"><p class="lbl">1 · Bấm "Mặc bộ này": trước và sau</p>
+   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:10px">${miniSet(T("onYou"), wornSet(), "trước")}${miniSet(T("rack"), rackSet(), "trước")}</div>
+    <div class="hudtxt" style="font:800 44px/1 Kanit">→</div>
+    <div style="display:flex;flex-direction:column;gap:10px">${miniSet(T("onYou"), rackSet(), "sau")}${miniSet(T("rack"), wornSet(), "sau")}</div>
+    <div class="cap" style="max-width:520px;margin:0 0 0 12px">
+     <p>Bộ đang mặc (súng trường, giáp cấp 4, balo vừa) sang giá; bộ bắn tỉa trên giá sang người. Trước đó mình không có súng 2 nên sau khi đổi giá cũng không có súng 2.</p>
+     <p style="margin-top:6px">Đổi bộ là một giao dịch ở server: hoặc đổi hết, hoặc không đổi gì, không có lúc nào đồ ở cả hai nơi hay mất khỏi cả hai nơi.</p>
+     <p style="margin-top:6px">Súng trên giá giữ đạn trong băng; giáp giữ độ bền. Món đang cầm trên tay được cất trước khi đổi.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">2 · Giá trống</p>
+   ${rackPanel({ w: 400, eq: {}, canStore: true, noTrash: true, note: "Giá trống: bấm nút để treo cả bộ đang mặc lên giá, hoặc kéo từng món vào ô." })}
+   <p class="cap">Giá chưa có gì: sáu ô trống có tên ô và hình mờ. <b>Mặc bộ này</b> lúc này nghĩa là cởi cả bộ đang mặc lên giá.</p>
+  </div>
+  <div class="tile"><p class="lbl">3 · Kéo một món lên giá</p>
+   <div style="position:relative">${rackPanel({ w: 400, eq: { armor: { ic: "armor5", t: 5, badge: true, du: "80/80" }, gun1: { ic: "sniper", wide: true, du: "5/5", isz: 120 } }, noTrash: true })}
+    <div class="ghost" style="left:26px;top:38px">${cell({ ic: "helmet5", t: 5, badge: true, du: "50/50" })}</div></div>
+   <p class="cap">Ô của giá chỉ nhận đúng loại món như ô trang bị trên người (mũ vào ô đội đầu...). Sai loại thì ô báo đỏ.</p>
+  </div>
+  <div class="tile"><p class="lbl">4 · Tiếng Anh</p>
+   ${(() => { LANG = "en"; const h = rackPanel({ w: 400, tabs: ["chest", "mail", "rack"], noTrash: true }); LANG = "vi"; return h; })()}
+  </div>
+ </div>
+</section>`);
+</script>
+</body></html>

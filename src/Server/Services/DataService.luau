@@ -333,19 +333,31 @@ function DataService.isTraveling(player: Player): boolean
 	return traveling[player] == true
 end
 
--- Vào trận: bật cờ để nếu thoát giữa chừng thì lần sau tính là chết.
+-- Lưu hồ sơ ngay, không chờ lượt tự lưu (300 giây).
+local function saveNow(player: Player)
+	local session = sessions[player]
+	if session ~= nil and session:IsActive() then
+		session:Save()
+	end
+end
+
+-- Vào trận: bật cờ để nếu thoát giữa chừng thì lần sau tính là chết. Lưu ngay, để server trận sập trước
+-- lượt tự lưu thì kho vẫn có cờ, vào lại vẫn tính là chết (D-035, D-063), không giữ nguyên đồ mang vào.
 function DataService.raidStarted(player: Player)
 	local data = DataService.get(player)
 	if data then
 		Profile.raidStarted(data)
+		saveNow(player)
 	end
 end
 
--- Rút hoặc chết: tắt cờ, đếm.
+-- Rút hoặc chết: tắt cờ, đếm. Lưu ngay, để server sập lúc đang xem màn tổng kết sau khi rút không bị
+-- tính là chết.
 function DataService.raidEnded(player: Player, outcome: "extracted" | "dead")
 	local data = DataService.get(player)
 	if data then
 		Profile.raidEnded(data, outcome)
+		saveNow(player)
 		Log.info(`{player.Name}: stats: rút {data.stats.extracted}, chết {data.stats.died}`)
 	end
 end

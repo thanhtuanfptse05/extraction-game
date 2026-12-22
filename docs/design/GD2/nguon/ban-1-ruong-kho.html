@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ2.6 bản 1: Rương kho và thùng rác</title>
+<link rel="stylesheet" href="../../GD1/nguon/style.css"></head>
+<body>
+<script src="../../GD1/nguon/sprites.js"></script>
+<script src="../../GD1/nguon/lib.js"></script>
+<script src="../../GD1/nguon/common.js"></script>
+<div id="root"></div>
+<script src="gd2.js"></script>
+<script>
+function armor5Card(x, y) {
+  return itemCard({ x, y, arrow: "right", at: 30, ic: "armor5", t: 5, badge: true, du: "80/80", name: NM("armor", 5),
+    sub: LANG === "vi" ? "Giáp thân · trong rương kho" : "Body armor · in the chest",
+    rows: [[L("tier"), tierBadge(5)], [L("dur"), `<span style="display:flex;align-items:center;gap:8px">${bar(100, "#5bbf62", { thin: true, style: "width:64px;flex:none" })}80 / 80</span>`], [L("wt"), LANG === "vi" ? "9,8 kg" : "9.8 kg"], [L("value"), LANG === "vi" ? "2.400" : "2,400"]],
+    acts: btn(L("take"), "ok", { key: "F" }) + btn(L("equipBtn"), "sec") });
+}
+function chestSel() { const a = chestItems(); a[0] = Object.assign({}, a[0], { sel: true }); return a; }
+
+// ================= 1a: mở rương kho trên PC =================
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD2.6-1a-ruong-kho-pc">
+ <h1>GĐ2.6 · Bản 1 · Rương kho và thùng rác (PC, tiếng Việt)</h1>
+ <p class="lead">Mở rương kho trong phòng riêng. Vẫn là màn túi đồ ba cột của GĐ1.6: cột 1 và cột 2 là đồ trên người, cột 3 là rương đang mở. Khác trong trận ở hai chỗ: rương kho là lưới ô cố định, và ở căn cứ không vứt đồ ra đất mà có thùng rác (D-089).</p>
+ <div class="screen">${roomBg(true)}
+  ${threeCols({ c3: chestPanel({ tabs: ["chest", "chest2", "mail", "rack"], items: chestSel() }), card: armor5Card(726, 189) })}
+  <div style="position:absolute;right:24px;top:16px">${btn(L("close"), "neu", { key: "Tab" })}</div>
+  ${keyRow7()}
+  ${ann(1, 1440, 100)}${ann(2, 1440, 172)}${ann(3, 1440, 330)}${ann(4, 1440, 706)}${ann(5, 712, 176)}${ann(6, 128, 88)}
+ </div>
+ ${legend([
+   `<b>Hàng thẻ</b>: các thứ mở được trong phòng (từng rương kho, hòm nhận đồ, giá treo). Bấm thẻ để đổi sang thứ khác mà không phải đóng màn rồi đi tới. Cùng kiểu với hàng thẻ vật lục trong trận. <span class="prop">đề xuất</span> Thẻ chỉ hiện các thứ đang ở trong tầm với (như trong trận), không phải mọi thứ trong phòng.`,
+   `<b>Số ô</b> theo loại rương (rương thường đang là 30 ô, thông số tạm). Rương tốt hơn chế ở bàn sau này có nhiều ô hơn.`,
+   `<b>Lưới ô cố định</b>: món nằm yên ở ô mình đặt, lấy một món ra thì các món khác không dồn lại, nên tự xếp theo hàng được (súng, đạn, đồ y tế...). Kéo món vào ô nào thì nằm ô đó; kéo lên món cùng loại thì gộp chồng; kéo lên món khác thì đổi chỗ. Nhấp đúp món trên người thì cất vào: gộp chồng trước, rồi tới ô trống đầu tiên.`,
+   `<b>Thùng rác</b> <span class="prop">đề xuất</span>: một dải luôn nằm dưới cùng cột 3 khi ở căn cứ. Kéo món vào thì hiện hộp hỏi lại; đồng ý thì món bị xóa hẳn. Thay cho ô "Rương đồ rơi" của trận. Mở túi đồ ở đâu trong căn cứ cũng có, không cần đi tới một cái thùng.`,
+   `<b>Thẻ món</b> của món trong rương mở sang trái. <b>Lấy</b> (phím F) đưa vào balo; <b>Mặc</b> mặc thẳng lên người, món đang mặc đổi chỗ vào ô của món vừa lấy. <span class="prop">đề xuất</span> Rương kho không có nút "Lấy hết" (hiếm khi muốn dốc cả kho ra người).`,
+   `<b>Đồ trên người</b> như bản 1 của GĐ1.6. Ở căn cứ, nút <b>Vứt</b> trên thẻ món đổi thành <b>Xóa</b> (cũng hỏi lại như kéo vào thùng rác).`,
+ ])}
+</section>`);
+
+// ================= 1b: các trạng thái =================
+function stage(inner, h = 300, w = 400) { return `<div style="position:relative;width:${w}px;height:${h}px">${inner}</div>`; }
+LANG = "vi"; KEYBOARD = true;
+add(`<section class="board" id="GD2.6-1b-ruong-kho-trang-thai">
+ <h1>GĐ2.6 · Bản 1 · Rương kho, hòm nhận đồ, thùng rác: các trạng thái</h1>
+ <p class="lead">Các trường hợp của cột 3 ở căn cứ. Mọi bảng dưới đây là cột 3 của màn ba cột ở bản 1a.</p>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="tile"><p class="lbl">1 · Không mở gì (bấm Tab ở căn cứ)</p>
+   ${trashPanel(400)}
+   <p class="cap">Mở túi đồ khi không đứng cạnh rương nào: cột 3 chỉ có thùng rác. Trong trận chỗ này là "Rương đồ rơi".</p>
+  </div>
+  <div class="tile"><p class="lbl">2 · Kéo món vào thùng rác</p>
+   <div style="position:relative">${chestPanel({ w: 400, total: 15, items: chestItems().slice(0, 15), trash: "ok", compact: true })}
+    <div class="ghost" style="left:214px;top:236px">${cell({ ic: "armor2", t: 2, badge: true, du: "12/40" })}</div></div>
+   <p class="cap">Đang kéo một món tới: dải thùng rác sáng lên như mọi chỗ thả hợp lệ. Thả ra thì hiện hộp hỏi lại (ô 3), chưa xóa ngay.</p>
+  </div>
+  <div class="tile"><p class="lbl">3 · Hỏi lại trước khi xóa</p>
+   ${deleteDialog({ w: 380 })}
+   <p class="cap"><span class="prop" style="margin-left:0">đề xuất</span> Luôn hỏi lại, vì xóa là mất hẳn. Chồng nhiều món (đạn) thì xóa cả chồng; muốn xóa một phần thì tách chồng trước. Đồ khóa (đồ khởi đầu) cũng xóa được; đồ nhiệm vụ thì không (nút Xóa mờ, có dòng giải thích).</p>
+  </div>
+ </div>
+ <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:18px">
+  <div class="tile"><p class="lbl">4 · Hòm nhận đồ (D-018)</p>
+   ${mailPanel({ w: 400, tabs: ["chest", "mail", "rack"] })}
+   <p class="cap">Nơi game gửi đồ cho mình (gói khởi đầu, đồ trả lại khi có lỗi...). <b>Chỉ lấy ra</b>: kéo món của mình vào thì ô báo đỏ và không nhận. <b>Nhận hết</b> lấy mọi món còn vừa balo. Món có khóa nhỏ ở góc là đồ khởi đầu.</p>
+  </div>
+  <div class="tile"><p class="lbl">5 · Rương kho hết ô</p>
+   <div style="position:relative">
+    <div class="toast" style="position:relative;left:0;top:0;display:inline-flex;margin-bottom:12px">${T("chestFull")}</div>
+    ${chestPanel({ w: 400, total: 10, items: [{ ic: "armor5", t: 5, badge: true, du: "80/80" }, { ic: "helmet3", t: 3, badge: true, du: "30/30" }, { ic: "rifle2", isz: 54 }, { ic: "smg", isz: 54 }, { ic: "pack80", t: 5 }, { ic: "ammo_rifle", t: 4, badge: true, n: 120 }, { ic: "ammo_rifle", t: 4, badge: true, n: 120 }, { ic: "med_Gauze", t: 2 }, { ic: "can", t: 1 }, { ic: "water", t: 1 }], noTrash: true })}
+   </div>
+   <p class="cap">Rương không còn ô trống và không còn chồng nào gộp được: món ở lại trên người, hiện báo ngắn. Đạn cùng loại vẫn gộp được vào chồng chưa đầy.</p>
+  </div>
+  <div class="tile"><p class="lbl">6 · Tiếng Anh</p>
+   ${(() => { LANG = "en"; const h = chestPanel({ w: 400, total: 10, tabs: ["chest", "mail", "rack"], items: chestItems().slice(0, 10), compact: true }); LANG = "vi"; return h; })()}
+   <p class="cap">Chữ tiếng Anh. Tên thẻ đang chọn dài thì các thẻ khác chỉ còn hình; dải thùng rác xuống dòng được.</p>
+  </div>
+ </div>
+</section>`);
+</script>
+</body></html>
