@@ -3,7 +3,7 @@
 - **Mã task:** GĐ1.1
 - **Người làm:** Claude (luồng "Triển khai GĐ1")
 - **Nhánh:** `claude/gd1-tui-do` (đợt 1: logic thuần), các nhánh sau cho phần server và giao diện
-- **Bản thiết kế đã duyệt:** bản vẽ GĐ1.6 1a, 1b, 1c (túi đồ và trang bị) và 2a, 2b (lục đồ), Tuán duyệt 19/12 với bộ màu 7 bậc trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (`docs/design/GD1/`, PR 54)
+- **Bản thiết kế đã duyệt:** bản vẽ GĐ1.6 1a, 1b, 1c (túi đồ và trang bị) và 2a, 2b (lục đồ), Tuán duyệt 19/12 với bộ màu 7 bậc trắng, xanh lá, xanh lam, tím, vàng, đỏ, cầu vồng (`docs/design/GD1/`, PR 54). Khung ba cột và túi ngực: bản 1a, 1b, 1c, 2a, 2b, 3a, 3c, 6 vẽ lại, Tuán duyệt 20/12 (PR 76, nguồn số đo `docs/design/GD1/nguon/common.js`)
 - **Trạng thái:** Đã duyệt (Tuán xác nhận bản yêu cầu GĐ1 ngày 19/12, một lần cho cả giai đoạn)
 
 ## Mục tiêu
@@ -39,8 +39,21 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Chuyển nhanh thêm: món dùng được trong balo vào ngăn trống trước ô an toàn; món ở ngăn về balo.
 - Bộ đồ mẫu đặt sẵn một chồng mỗi loại món dùng được vào ngăn trống. Nhặt đồ không tự vào ngăn (TẠM).
 - Hồ sơ lên bản 3: phím tắt cũ bị xóa (đồ vẫn trong balo, không mất món).
-- Màn balo: hàng ngăn dùng nhanh là ô đồ thật, kéo vào, kéo ra, tách, vứt như ô balo; hàng nút "Cho vào ô" 4, 5, 6... ở bảng thông tin chuyển món vào ngăn. Thanh dùng nhanh trên màn chơi hiện đúng chồng trong ngăn với số của chồng đó.
-- Ô túi đeo ngực trong hàng ô trang bị chưa dựng: cần bản vẽ màn balo có ô này (đã nhờ luồng vẽ UI). Tới lúc đó ba túi mẫu chỉ có trong dữ liệu, chưa vào bảng loot và bộ đồ mẫu.
+- Màn balo: ngăn dùng nhanh là ô đồ thật, kéo vào, kéo ra, tách, vứt như ô balo. Thanh dùng nhanh trên màn chơi hiện đúng chồng trong ngăn với số của chồng đó. (Hàng nút "Cho vào ô" đã bỏ, xem mục khung ba cột.)
+- Ô túi đeo ngực có ở khung ba cột (bản 6). Ba túi mẫu vào bảng loot và bộ đồ mẫu ở nhánh sau.
+
+**Màn túi đồ ba cột (nhánh `claude/gd1-tui-do-ba-cot`, xếp trên `claude/gd1-xem-truoc-sua-giap`):** Tuán ngày 20/12 đổi bố cục thành ba cột, chọn phương án A, vẽ lại cột 1, rồi duyệt các bản vẽ lại. Số đo theo màn 1600 × 900 ở UIScale 1.
+- Ba bảng rộng 370, 474, 420, cách nhau 14, cách đỉnh 100, nằm giữa màn, cùng cao.
+- Cột 1, trang bị mặc trên người: lưới ô 110 khe 6; đội đầu ở hàng 1 giữa, giáp thân hàng 2 giữa; súng 1 (226 × 110) hàng 3 bên trái, dao bên phải; súng 2 hàng 4. Thanh trọng lượng ở chân cột.
+- Cột 2, ba khu có tiêu đề và số đếm, ngăn nhau bằng vạch 2 px: túi ngực (ô túi 100 và lưới ngăn 4 cột, phím 4 đến 7 rồi 8, 9, 0); balo (ô balo 100 và lưới 5 cột, cả cột cuộn khi balo to); ô an toàn (hình hộp và 2 ô). Mọi ngăn là ô trắng như nhau; ngăn trống hiện số phím to màu xám ở giữa, ngăn có đồ hiện số phím nhỏ ở góc trên phải.
+- Cột 3: vật đang lục, hoặc chỗ vứt khi không mở gì. Trang bị của xác là hàng ô gọn 62 (đội đầu, giáp, túi ngực, balo, cận chiến), hai súng ở hàng dưới.
+- Bảng thông tin giữa bỏ, thay bằng thẻ món rộng 296 mở cạnh ô vừa bấm, có mũi nhọn chỉ vào ô: món ở cột 1, 2 mở sang phải, món ở cột 3 mở sang trái, tràn màn thì lật bên. Bấm ra ngoài thẻ hoặc Esc thì thẻ đóng. Ô bị cuộn khuất thì thẻ ẩn.
+- Bỏ hàng ngăn dùng nhanh ở đáy màn túi đồ và hàng nút "Cho vào ô" trên thẻ món (Tuán 20/12: "muốn dùng nhanh phải kéo đồ ở dưới vào ô của túi ngực").
+- Cho món vào ngăn: kéo từ balo hay từ vật đang lục thả vào ngăn (ngăn nhận được sáng viền xanh; thả lên ngăn có đồ thì gộp hay đổi chỗ như ô balo; kéo từ ngăn xuống balo là cất lại). Nhấp đúp khi không mở gì: món dùng được (đồ y tế, ăn uống, đồ sửa giáp, đèn cầm tay; đạn không tính) vào ngăn trống đầu tiên theo phím 4, 5, 6, 7, 8, 9, 0; hết ngăn trống thì món nằm yên và báo "Ngăn dùng nhanh đã đầy". Món khác giữ luật cũ (ô trang bị trống, rồi ô an toàn). Nhấp đúp món trong ngăn thì về ô balo trống đầu tiên, balo đầy thì không làm gì. Đang lục thì nhấp đúp vẫn chuyển giữa mình và vật chứa. Điện thoại: giữ rồi kéo.
+- Ô trang bị trống hiện tên ô và hình mờ của món hợp ô (khi món đó đã có icon). Nút Dùng của món trong ngăn dùng đúng món ở ngăn đó (`UseQuick`); đồ sửa giáp trong ngăn dùng được.
+- Dòng phím dưới trái thẳng mép cột 1 (chỉ khi có bàn phím): Kéo, Nhấp đúp, Ctrl + Kéo, 4 … 0 dùng món trong ngăn. Nút Đóng (Tab) trên phải.
+- Thanh dùng nhanh trên màn chơi (bản 3a, 6): một khung kem liền chứa các ngăn trắng 54 như nhau; đeo túi ngực thì dài thêm ngăn bên phải.
+- Điện thoại (bản 1c): bảng trái cuộn dọc, cột 1 rồi cột 2; ô túi ngực và ô balo thu còn 62, lưới balo 4 cột; bảng phải là cột 3. Thẻ món bản gọn.
 
 ## Không làm trong task này
 - Rương kho, phòng riêng ở căn cứ (GĐ2). Ô an toàn VIP (GĐ2 trở đi).
@@ -49,6 +62,7 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 ## File sẽ sửa
 Đợt 1: `src/Shared/Util/InventoryMove.luau`, `src/Shared/Util/DropChest.luau`, `src/Shared/Util/LootPick.luau` (mới), `src/Shared/Config/Inventory.luau`, `tests/InventoryMove.spec.luau`, `tests/DropChest.spec.luau`, `tests/LootPick.spec.luau` (mới).
 Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controllers/InteractController.luau` (bỏ đồ nằm trên đất), `src/Shared/Localization/Strings.luau`.
+Khung ba cột: `src/Client/UI/BagScreen.luau` (viết lại), `BagInfo.luau` (thẻ món), `Kit/Cell.luau` (ngăn, hình mờ, chip +N, đổi cỡ), `src/Client/Controllers/QuickBarController.luau`, `LootController.luau`, `src/Shared/Util/InventoryMove.luau`, `BagView.luau`, `src/Shared/Localization/Strings.luau`, `tests/QuickSlots.spec.luau`, `tests/BagView.spec.luau`.
 Đợt 2: `src/Client/Controllers/LootController.luau`, `InteractController.luau`, `CameraController.luau` (chặn lăn chuột khi đang chọn vật lục); `src/Client/UI/BagScreen.luau`, `BagInfo.luau`, `BagDrag.luau`, `SplitDialog.luau`, `LootPicker.luau` (mới), `Kit/Cell.luau` (màu bậc, ô số cấp, mác khóa, trạng thái nhận hay cấm khi kéo); bỏ `LootScreen.luau`; `src/Shared/Util/BagView.luau` (mới), `InventoryMove.luau` (tách vào ô chỉ định); `src/Shared/Contracts/Remotes.luau` (thêm tham số tùy chọn và Remote mới, không tăng version); `src/Server/Services/ContainerService.luau`, `ItemUseService.luau`; `src/Shared/Localization/Strings.luau`; `tests/BagView.spec.luau` (mới), `tests/InventoryMove.spec.luau`.
 
 ## Cách xem (Tuán tự làm)
@@ -65,8 +79,9 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 - Thẻ ở hàng thẻ lục đồ là chữ (tên vật chứa), chưa có icon từng loại vật chứa.
 - Viền đứt nét của chỗ vứt là viền liền (Roblox không có viền đứt nét sẵn).
 - Đồ sửa giáp có thêm dòng "Điểm sửa 40 / 60" và góc ô ghi điểm còn lại, vì Tuán chọn ngày 19/12 là điểm sửa thừa ở lại trong đồ sửa (bản vẽ vẽ trước lựa chọn này). Đồ sửa nằm ngoài balo thì nút Dùng khóa, ghi "Chuyển vào balo rồi mới dùng được", vì server chỉ dùng đồ sửa trong balo.
-- Ô trang bị trống chưa có hình mờ của món hợp ô (bản vẽ 1b khung 1): cần icon, làm khi luồng model đã tải icon lên Roblox.
+- Hình mờ của ô trang bị trống lấy icon của món đầu tiên trong danh mục hợp ô đó; món chưa có icon thì ô chỉ ghi tên ô.
 - Ô dùng nhanh hiện số của chồng trong ngăn (Tuán chọn 20/12 ngăn chứa đồ thật; dùng hết thì ngăn trống).
+- Mũi nhọn của thẻ món là hình vuông xoay 45 độ nằm dưới thẻ (Roblox không vẽ tam giác sẵn), nhìn như tam giác của bản vẽ.
 - Chưa có mũi tên chỉ vật đang chọn trên cảnh 3D; vật đang chọn được tô viền trắng đậm hơn các vật khác.
 
 ## Giả thuyết cần thử
@@ -77,10 +92,13 @@ Phần server: `src/Server/Services/ContainerService.luau`, `src/Client/Controll
 - [ ] Đủ ô trang bị, ô an toàn 2 ô giữ đúng luật, tách chồng, chuyển nhanh, chọn vật lục, rương đồ rơi
 - [ ] Phép thử 2.000 thao tác ngẫu nhiên không mất, không nhân đôi đồ (gồm cả ngăn dùng nhanh và túi đeo ngực)
 - [ ] Kéo băng vào ngăn 4: băng rời balo; bấm 4 dùng băng, ngăn trống; chết thì mất đồ trong ngăn
+- [ ] (Khung ba cột) Màn túi đồ khớp bản vẽ 1a, 6 chụp cùng khung: ba cột, thẻ món cạnh ô, không còn hàng ngăn ở đáy
+- [ ] (Khung ba cột) Nhấp đúp băng trong balo: băng vào ngăn trống đầu tiên; mọi ngăn có đồ thì băng nằm yên và hiện "Ngăn dùng nhanh đã đầy"
+- [ ] (Khung ba cột) Bấm ra ngoài thẻ món hoặc Esc thì thẻ đóng
 - [ ] (Đợt 2) Output Studio không có dòng đỏ
 - [ ] (Đợt 2) Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
 - [ ] CI xanh
 
 ## Câu hỏi cho Tuán (hỏi cuối đợt, đang làm theo cách đã ghi)
-1. Chuyển nhanh: thiết kế chỉ ghi "có thêm một thao tác chuyển nhanh". Claude làm theo cách ở mục Sẽ làm; Tuán chơi thử rồi chỉnh.
+1. Chuyển nhanh: thiết kế chỉ ghi "có thêm một thao tác chuyển nhanh". Phần vào ngăn dùng nhanh Tuán đã chốt ngày 20/12 (mục khung ba cột); phần còn lại Claude làm theo cách ở mục Sẽ làm, Tuán chơi thử rồi chỉnh.
 2. Đồ mác khóa (gói khởi đầu, đồ nhiệm vụ) không bán, không trao đổi được. Hiện vẫn bỏ được vào thùng hay vứt ra rương đồ rơi, nên người khác cùng trận có thể nhặt. Có chặn không?

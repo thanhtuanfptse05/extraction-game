@@ -3,6 +3,7 @@
 -- đoán trước kéo thả có được không mà không đổi túi thật.
 local BagView = require("../src/Shared/Util/BagView")
 local Combat = require("../src/Shared/Config/Combat")
+local Config = require("../src/Shared/Config/Inventory")
 local Inventory = require("../src/Shared/Util/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Movement = require("../src/Shared/Config/Movement")
@@ -333,6 +334,34 @@ return function(t)
 			inv.cells[1] = nil
 			local roomy = names(BagView.actions(ctxOf(inv), "equip", "rig"))
 			t.eq(roomy.drop.enabled, true)
+		end
+	)
+	t.test("túi đeo ngực: chip +N số ngăn, dòng số ngăn trong thẻ món", function()
+		local def = Items.byId.gear_rig_heavy
+		local stack = Inventory.newStack(def, 1)
+		local info = BagView.cell(def, stack, nil)
+		t.eq(info.plus, def.pouches)
+		local kinds = {}
+		for _, row in BagView.rows(def, stack, nil) do
+			kinds[row.kind] = row.value
+		end
+		t.eq(kinds.pouches, def.pouches)
+		t.eq(BagView.cell(Items.byId.med_bandage, Inventory.newStack(Items.byId.med_bandage, 1), nil).plus, nil)
+	end)
+
+	t.test(
+		"nhấp đúp món dùng được khi ngăn đầy: báo ngăn đầy; có chỗ thì không báo",
+		function()
+			local inv = Inventory.new()
+			for slot = 1, Config.quickSlots do
+				inv.quick[slot] = Inventory.newStack(Items.byId.med_gauze, 1)
+			end
+			inv.cells[1] = Inventory.newStack(Items.byId.med_bandage, 1)
+			inv.cells[2] = Inventory.newStack(Items.byId.item_old_watch, 1)
+			local ctx = { inv = inv, defs = Items.byId, baseCells = 6, safeCells = 2 }
+			t.eq(BagView.quickMoveNotice(ctx, "cell", 1), "bag.quick_full")
+			t.eq(BagView.quickMoveNotice(ctx, "cell", 2), nil)
+			t.eq(inv.cells[1].id, "med_bandage", "chỉ xem, không đổi túi đồ")
 		end
 	)
 end

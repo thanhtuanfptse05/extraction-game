@@ -33,11 +33,13 @@ export type CellInfo = {
 	-- Độ bền thấp: "low" dưới 25% (số màu cam), "broken" hết độ bền (số đỏ, vết nứt). Bản vẽ 1b khung 1.
 	wear: string?,
 	locked: boolean, -- món khởi đầu, món nhiệm vụ: không bán, không trao đổi (D-012, D-052)
+	plus: number?, -- túi đeo ngực: số ngăn thêm, chip "+N" góc dưới phải (bản vẽ GĐ1.6 bản 6 ô 1)
 }
 
 export type RowKind =
 	"tier"
 	| "rank"
+	| "pouches"
 	| "points"
 	| "durability"
 	| "maxDurability"
@@ -111,6 +113,7 @@ function BagView.cell(def: ItemDef, stack: Stack, magazine: number?): CellInfo
 		count = nil,
 		ratio = nil,
 		locked = stack.lock ~= nil,
+		plus = if def.kind == "rig" then def.pouches else nil,
 	}
 	if def.kind == "gun" and magazine then
 		info.ratio = { value = stack.mag or 0, max = magazine }
@@ -134,6 +137,9 @@ function BagView.rows(def: ItemDef, stack: Stack, magazine: number?): { Row }
 	local rows: { Row } = {}
 	if def.rank then
 		table.insert(rows, { kind = if HAS_TIER[def.kind] then "tier" else "rank", value = def.rank })
+	end
+	if def.kind == "rig" and def.pouches then
+		table.insert(rows, { kind = "pouches", value = def.pouches })
 	end
 	if def.repair then
 		-- Điểm sửa còn lại (sửa thừa thì điểm thừa ở lại, Tuán chọn 19/12). Làm tròn lên: còn 0,4 điểm vẫn là còn.
@@ -256,6 +262,12 @@ end
 
 function BagView.canQuickMove(ctx: InventoryMove.Context, from: Area, key: any): boolean
 	return InventoryMove.quickMove(copyContext(ctx), from :: Place, key)
+end
+
+-- Chuyển nhanh không có chỗ thì báo gì (khóa chuỗi, ví dụ "bag.quick_full"); nil khi có chỗ hoặc không cần báo.
+function BagView.quickMoveNotice(ctx: InventoryMove.Context, from: Area, key: any): string?
+	local to, _, reason = InventoryMove.quickTarget(ctx, from :: Place, key)
+	return if to == nil then reason else nil
 end
 
 local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?

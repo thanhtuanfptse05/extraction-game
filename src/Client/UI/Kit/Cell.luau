@@ -26,6 +26,7 @@ export type View = {
 	dimmed: boolean?, -- mờ cả ô như ô bị khóa nhưng không có ổ khóa (ô dùng nhanh đã hết món)
 	-- Độ bền thấp (bản vẽ 1b khung 1): "low" số góc dưới màu cam, "broken" số đỏ và vết nứt đỏ cạnh trái.
 	wear: string?,
+	plus: number?, -- chip tối "+N" góc dưới phải: số ngăn dùng nhanh túi đeo ngực thêm (bản vẽ GĐ1.6 bản 6)
 }
 
 -- Khi đang kéo một món qua ô: nhận được (viền xanh lá) hay không (mờ, dấu cấm). Bản vẽ GĐ1.6 1b khung 2.
@@ -37,6 +38,9 @@ export type Options = {
 	height: number?, -- mặc định bằng width
 	layoutOrder: number?,
 	parent: Instance?,
+	-- Ngăn dùng nhanh (bản vẽ GĐ1.6 bản 6, Tuán 20/12 "toàn bộ phải có màu giống nhau"): ô luôn trắng, có đồ
+	-- hay trống; số phím to màu xám giữa ô khi trống, nhỏ ở góc trên phải khi có đồ (setKeyMark).
+	pouch: boolean?,
 }
 
 export type Cell = {
@@ -48,6 +52,12 @@ export type Cell = {
 	-- Chữ nhỏ góc trên trái: tên ô trang bị (khóa chuỗi) hoặc số phím của ô dùng nhanh.
 	setCornerKey: (key: string?) -> (),
 	setCornerValue: (value: string?) -> (),
+	-- Số phím của ngăn dùng nhanh (ô tạo với pouch = true).
+	setKeyMark: (value: string?) -> (),
+	-- Hình mờ của món hợp ô khi ô trống (ô trang bị, bản vẽ 1a: "ô trống ghi tên ô và hình mờ").
+	setGhost: (image: string?) -> (),
+	-- Đổi cỡ ô (ô túi ngực, ô balo 100 trên máy tính, 62 trên điện thoại); ảnh món đổi theo.
+	setSize: (width: number, height: number?) -> (),
 	-- Giữ trạng thái rê chuột (màn xem thử); nil thì theo chuột.
 	forceHover: (boolean?) -> (),
 	setDropState: (DropState?) -> (),
@@ -58,6 +68,10 @@ local Cell = {}
 local CHIP = 18 -- ô số cấp (bản vẽ: 18 px, bo 5, viền 2)
 local TAG = 14 -- mác khóa vàng góc trên phải
 local ACCEPT = "#3FC23F" -- viền ô nhận được món đang kéo (màu nút chính)
+local KEY_MARK = "#B4BAC6" -- số phím to của ngăn dùng nhanh trống
+local GHOST_TRANSPARENCY = 0.82 -- hình mờ của ô trang bị trống
+local BIG_ICON = 0.8 -- ô từ 90 trở lên (ô trang bị 110, ô túi ngực và balo 100): ảnh chiếm 80% như bản vẽ
+local WIDE = 1.6 -- ô rộng (súng 226 × 110): ảnh rộng 87%, cao 80%
 local TAG_COLOR = "#F5C518"
 local WEAR_LOW = Tokens.bar.hunger -- cam, như số "12/60" của bản vẽ
 local WEAR_BROKEN = Tokens.color.accent -- đỏ, như số "0/60" và vết nứt của bản vẽ
@@ -162,11 +176,24 @@ local function makeLock(parent: Instance, box: number): Frame
 	return holder
 end
 
+-- Hộp ảnh món trong ô rộng `width`, cao `height`.
+local function iconBoxOf(width: number, height: number): (number, number)
+	if width >= height * WIDE then
+		return math.floor(width * 0.87 + 0.5), math.floor(height * BIG_ICON + 0.5)
+	end
+	local side = math.min(width, height)
+	local box = math.floor(side * (if side >= 90 then BIG_ICON else Tokens.size.cellIconScale) + 0.5)
+	return box, box
+end
+
 function Cell.create(options: Options): Cell
 	local size = Tokens.size
 	local width = options.width or size.cell
 	local height = options.height or width
-	local iconBox = math.floor(math.min(width, height) * size.cellIconScale + 0.5)
+	local iconWidth, iconBox = iconBoxOf(width, height)
+	local pouch = options.pouch == true
+	local keyMark: string? = nil
+	local ghost: string? = nil
 
 	local view: View? = nil
 	local selected, locked = false, false
@@ -201,7 +228,7 @@ function Cell.create(options: Options): Cell
 	icon.Name = "Icon"
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
 	icon.Position = UDim2.fromScale(0.5, 0.5)
-	icon.Size = UDim2.fromOffset(iconBox, iconBox)
+	icon.Size = UDim2.fromOffset(iconWidth, iconBox)
 	icon.BackgroundTransparency = 1
 	icon.ScaleType = Enum.ScaleType.Fit
 	icon.ZIndex = 2
@@ -226,6 +253,55 @@ function Cell.create(options: Options): Cell
 	cornerLabel.instance.Position = UDim2.fromOffset(size.stroke + size.cellCornerX, size.stroke + size.cellCornerY)
 	cornerLabel.instance.ZIndex = 3
 	cornerLabel.instance.Visible = false
+	if pouch then
+		-- Ngăn có đồ: số phím nhỏ góc trên phải (góc trên trái để cho ô số cấp).
+		cornerLabel.instance.AnchorPoint = Vector2.new(1, 0)
+		cornerLabel.instance.Position =
+			UDim2.new(1, -(size.stroke + size.cellCornerX), 0, size.stroke + size.cellCornerY)
+	end
+
+	-- Ngăn trống: số phím to màu xám giữa ô.
+	local bigKey = Label.create({
+		name = "KeyMark",
+		style = "title",
+		color = Color3.fromHex(KEY_MARK),
+		xAlign = Enum.TextXAlignment.Center,
+		parent = face,
+	})
+	bigKey.instance.AutomaticSize = Enum.AutomaticSize.None
+	bigKey.instance.Size = UDim2.fromScale(1, 1)
+	bigKey.instance.ZIndex = 2
+	bigKey.instance.Visible = false
+
+	-- Chip "+N" của túi đeo ngực: nền màu viền, chữ trắng, góc dưới phải.
+	local plus = Instance.new("Frame")
+	plus.Name = "Plus"
+	plus.AnchorPoint = Vector2.new(1, 1)
+	plus.Position = UDim2.new(1, -(size.stroke + 4), 1, -(size.stroke + 5))
+	plus.AutomaticSize = Enum.AutomaticSize.XY
+	plus.Size = UDim2.fromOffset(0, 0)
+	plus.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
+	plus.BorderSizePixel = 0
+	plus.ZIndex = 4
+	plus.Visible = false
+	local plusCorner = Instance.new("UICorner")
+	plusCorner.CornerRadius = UDim.new(0, 6)
+	plusCorner.Parent = plus
+	local plusPad = Instance.new("UIPadding")
+	plusPad.PaddingLeft = UDim.new(0, 4)
+	plusPad.PaddingRight = UDim.new(0, 4)
+	plusPad.PaddingTop = UDim.new(0, 1)
+	plusPad.PaddingBottom = UDim.new(0, 1)
+	plusPad.Parent = plus
+	plus.Parent = face
+	local plusLabel = Label.create({
+		name = "Text",
+		style = "tiny",
+		bold = true,
+		color = Color3.fromHex(Tokens.color.white),
+		parent = plus,
+	})
+	plusLabel.instance.ZIndex = 5
 
 	local countLabel = Label.create({
 		name = "Count",
@@ -376,7 +452,7 @@ function Cell.create(options: Options): Cell
 	local function refresh()
 		local current = view
 		local look = Style.cell({
-			filled = current ~= nil,
+			filled = current ~= nil or pouch,
 			hovered = hovered(),
 			selected = selected,
 			locked = locked,
@@ -400,13 +476,35 @@ function Cell.create(options: Options): Cell
 		strip.BackgroundTransparency = look.transparency
 
 		local image = if current then current.image else nil
-		icon.Image = image or ""
-		icon.Visible = image ~= nil
+		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
+		local ghostShown = current == nil and ghost ~= nil
+		icon.Image = image or (if ghostShown then ghost else nil) or ""
+		icon.Visible = image ~= nil or ghostShown
+		icon.ImageColor3 = if ghostShown then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
+		if ghostShown then
+			icon.ImageTransparency = Style.fade(GHOST_TRANSPARENCY, look.transparency)
+		end
+		if pouch then
+			bigKey.instance.Visible = current == nil and keyMark ~= nil
+			bigKey.setValue(keyMark or "")
+			bigKey.setTransparency(look.transparency)
+			cornerLabel.instance.Visible = current ~= nil and keyMark ~= nil
+			cornerLabel.setValue(keyMark or "")
+		end
+		local plusCount = if current then current.plus else nil
+		plus.Visible = plusCount ~= nil
+		if plusCount then
+			plusLabel.setValue(Text.get("bag.pouch_plus", { count = Text.number(plusCount) }))
+		end
 		local count = if current then current.count else nil
 		local countText = if current then current.countText else nil
 		local chipNumber = if current then current.chip else nil
 		-- Tên món nằm giữa chữ góc (hoặc ô số cấp) và số góc dưới, không bị chúng đè (chơi thử 20/12).
-		local box = Style.cellNameBox(height, cornerLabel.instance.Visible, count ~= nil or countText ~= nil)
+		local box = Style.cellNameBox(
+			height,
+			cornerLabel.instance.Visible and not pouch,
+			count ~= nil or countText ~= nil or plusCount ~= nil
+		)
 		local top = box.top
 		if chipNumber ~= nil then
 			top = math.max(top, size.stroke + 2 + CHIP + size.cellNameGap)
@@ -476,6 +574,31 @@ function Cell.create(options: Options): Cell
 		setCornerValue = function(value: string?)
 			cornerLabel.setValue(value or "")
 			cornerLabel.instance.Visible = value ~= nil
+			refresh()
+		end,
+		setKeyMark = function(value: string?)
+			keyMark = value
+			refresh()
+		end,
+		setGhost = function(image: string?)
+			if ghost ~= image then
+				ghost = image
+				refresh()
+			end
+		end,
+		setSize = function(newWidth: number, newHeight: number?)
+			local h = newHeight or newWidth
+			if newWidth == width and h == height then
+				return
+			end
+			width, height = newWidth, h
+			root.Size = UDim2.fromOffset(width, height)
+			iconWidth, iconBox = iconBoxOf(width, height)
+			icon.Size = UDim2.fromOffset(iconWidth, iconBox)
+			local lockScale = lock:FindFirstChildOfClass("UIScale")
+			if lockScale then
+				lockScale.Scale = iconBox / LOCK_BOX
+			end
 			refresh()
 		end,
 		forceHover = function(value: boolean?)

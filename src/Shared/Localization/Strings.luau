@@ -61,11 +61,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Mặc",
 		context = "Nút ở bảng thông tin: mặc giáp, mũ, đeo balo",
 	},
-	["bag.assign"] = {
-		en = "Put in slot",
-		vi = "Cho vào ô",
-		context = "Nhãn trước các nút 4 5 6 7...: chuyển món đang chọn vào ngăn dùng nhanh của phím đó",
-	},
 	["bag.drop_chest_note"] = {
 		en = "Disappears once emptied.",
 		vi = "Biến mất khi đã lấy hết.",
@@ -100,6 +95,11 @@ local Strings: { [string]: Entry } = {
 		en = "split a stack",
 		vi = "tách chồng",
 		context = "Dòng phím góc dưới trái, sau ô phím Ctrl + Kéo",
+	},
+	["bag.hint.use_pouch"] = {
+		en = "use pouch item",
+		vi = "dùng món trong ngăn",
+		context = "Dòng phím dưới màn túi đồ, sau hai ô phím 4 … 0",
 	},
 	["bag.key.ctrl"] = {
 		en = "Ctrl",
@@ -151,10 +151,20 @@ local Strings: { [string]: Entry } = {
 		vi = "Lục · {name}",
 		context = "Dòng đang chọn của danh sách chọn vật lục; {name} là tên vật chứa",
 	},
-	["bag.quick_key"] = {
-		en = "{key}",
-		vi = "{key}",
-		context = "Nút chuyển vào ngăn dùng nhanh: số phím 4, 5, 6, 7, 8, 9, 0",
+	["bag.pouch_plus"] = {
+		en = "+{count}",
+		vi = "+{count}",
+		context = "Chip nhỏ góc dưới phải ô túi đeo ngực: số ngăn dùng nhanh túi thêm vào",
+	},
+	["bag.pouches_used"] = {
+		en = "{used} / {total} pouches",
+		vi = "{used} / {total} ngăn",
+		context = "Chữ phụ cạnh tiêu đề Túi ngực: số ngăn dùng nhanh đang có đồ / tổng số ngăn",
+	},
+	["bag.quick_full"] = {
+		en = "Quick slots are full",
+		vi = "Ngăn dùng nhanh đã đầy",
+		context = "Báo ngắn khi nhấp đúp một món dùng được trong balo mà mọi ngăn dùng nhanh đều có đồ; món nằm yên",
 	},
 	["bag.ratio"] = {
 		en = "{value} / {max}",
@@ -246,6 +256,16 @@ local Strings: { [string]: Entry } = {
 		vi = "Đồ sửa thấp hơn giáp {count} cấp trở lên thì không sửa được.",
 		context = "Lý do nút Dùng của đồ sửa giáp bị khóa",
 	},
+	["bag.rig"] = {
+		en = "Chest rig",
+		vi = "Túi ngực",
+		context = "Tiêu đề khu túi đeo ngực và các ngăn dùng nhanh ở cột giữa màn túi đồ",
+	},
+	["bag.rig_kind"] = {
+		en = "Chest rig · adds {count} quick slots",
+		vi = "Túi đeo ngực · thêm {count} ngăn dùng nhanh",
+		context = "Dòng phụ dưới tên túi đeo ngực trong thẻ món",
+	},
 	["bag.row.durability"] = {
 		en = "Durability",
 		vi = "Độ bền",
@@ -260,6 +280,11 @@ local Strings: { [string]: Entry } = {
 		en = "Repair points",
 		vi = "Điểm sửa",
 		context = "Tên dòng ở bảng thông tin đồ sửa giáp: điểm còn lại trên điểm lúc mới",
+	},
+	["bag.row.pouches"] = {
+		en = "Pouches",
+		vi = "Số ngăn",
+		context = "Dòng trong thẻ món của túi đeo ngực: số ngăn dùng nhanh túi thêm vào",
 	},
 	["bag.row.rank"] = {
 		en = "Rarity",
@@ -1190,11 +1215,6 @@ local Strings: { [string]: Entry } = {
 		en = "Put in",
 		vi = "Bỏ vào",
 		context = "Nút bỏ món đang chọn vào vật chứa",
-	},
-	["loot.quick_slot"] = {
-		en = "Quick slots",
-		vi = "Ô dùng nhanh",
-		context = "Tiêu đề hàng ngăn dùng nhanh dưới màn balo (ngăn chứa đồ thật, phím 4, 5, 6...)",
 	},
 	["loot.safe_hint"] = {
 		en = "Safe slots: kept when you die",

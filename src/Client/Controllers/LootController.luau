@@ -146,6 +146,8 @@ local function stackOf(ref: BagScreen.Ref): Types.Stack?
 		return inventory.cells[ref.key]
 	elseif ref.area == "safe" then
 		return inventory.safe[ref.key]
+	elseif ref.area == "quick" then
+		return inventory.quick[ref.key]
 	elseif ref.area == "equip" then
 		return inventory.equipment[ref.key]
 	elseif container then
@@ -165,7 +167,10 @@ local function onAction(name: string, ref: BagScreen.Ref)
 		Net.event("MoveItem"):FireServer("equip", ref.key, "cell", nil)
 	elseif name == "use" then
 		local stack = stackOf(ref)
-		if stack then
+		if stack and ref.area == "quick" then
+			-- Món trong ngăn dùng nhanh: dùng đúng món ở ngăn đó, như bấm phím của ngăn.
+			Net.event("UseQuick"):FireServer(ref.key)
+		elseif stack then
 			Net.event("UseItem"):FireServer(stack.id)
 		end
 	elseif name == "drop" then

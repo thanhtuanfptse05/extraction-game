@@ -1,15 +1,15 @@
 --!strict
--- Thông tin món đang chọn trong màn túi đồ (GĐ1.1 đợt 2; bản vẽ GĐ1.6 bản 1a chú thích 7, bản 1b khung 8,
--- bản 1c "thẻ nhỏ", bản 2a chú thích 5).
---   * Máy tính: bảng giữa có ảnh lớn, tên, nhóm món, các dòng số, các nút và hàng gán phím 4 đến 7.
---   * Điện thoại (compact): thẻ nhỏ cạnh ô vừa chạm, ô nhỏ, tên, trọng lượng và các nút, mỗi nút cao 44.
--- Mọi việc làm được bằng bấm nút, không cần chuột phải hay rê chuột (D-027). Nút bị khóa ghi lý do bên dưới.
+-- Thẻ món của màn túi đồ: mở cạnh ô vừa chọn (bản vẽ GĐ1.6 bản 1a chú thích 4, bản 1b khung 5 và 8, bản 2a
+-- chú thích 5, bản 6 ô 2; khung ba cột Tuán duyệt 20/12, thay bảng giữa cũ).
+--   * Máy tính: ô món, tên, nhóm món, các dòng số, lý do nút bị khóa, các nút.
+--   * Điện thoại (compact): ô món, tên, trọng lượng và các nút dùng được, mỗi nút cao 44 (bản 1c).
+-- Không còn hàng "Cho vào ô": muốn dùng nhanh thì kéo món vào ngăn của túi ngực (Tuán chốt 20/12).
+-- Mọi việc làm được bằng bấm nút, không cần chuột phải hay rê chuột (D-027). Nút bị khóa ghi lý do bên trên.
 -- Các nút tạo một lần rồi ẩn hiện, để chữ dịch chỉ đo một lần và bảng không nháy khi túi đồ đổi.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
@@ -22,21 +22,18 @@ export type Info = {
 	view: Cell.View,
 	nameKey: string,
 	kindKey: string, -- item_kind.<nhóm>
+	kindArgs: { [string]: any }?, -- tham số của kindKey (túi đeo ngực: số ngăn thêm)
 	placeKey: string?, -- tên vật chứa khi món nằm trong vật đang lục ("· trên xác lính")
 	rows: { BagView.Row },
 	actions: { BagView.Action },
 	wear: boolean, -- nút trang bị ghi "Mặc" (giáp, mũ, balo) thay vì "Trang bị" (súng, dao)
 	tagged: boolean,
-	quick: number?, -- món đang nằm ở ngăn dùng nhanh này (nút của ngăn đó xanh); dùng cùng `assignable`
-	quickCount: number, -- số ngăn dùng nhanh đang có (ô cố định cộng ngăn của túi đeo ngực)
-	assignable: boolean,
 	rankColors: { Color3 }?,
 	repair: BagView.RepairPreview?, -- đồ sửa giáp: xem trước lần sửa món đang mặc (bản vẽ 1b khung 5)
 }
 
 export type Callbacks = {
 	action: (BagView.ActionName) -> (),
-	assign: (slot: number) -> (),
 }
 
 export type BagInfo = {
@@ -44,7 +41,8 @@ export type BagInfo = {
 	set: (Info?) -> (),
 }
 
-local ROW_HEIGHT = 34
+local ROW_HEIGHT = 30 -- dòng của thẻ món (bản vẽ: chữ 14, đệm 6)
+local REASON_TEXT = "#B8322A" -- chữ lý do trên nền đỏ nhạt (bản vẽ: .why)
 local BAR_WIDTH = 84
 
 local ACTION_ORDER: { BagView.ActionName } = { "take", "wear", "equip", "unequip", "use", "split", "drop" }
@@ -60,6 +58,7 @@ local VARIANTS: { [string]: Tokens.ButtonVariant } = {
 local ROW_KEYS: { [string]: string } = {
 	tier = "bag.row.tier",
 	rank = "bag.row.rank",
+	pouches = "bag.row.pouches",
 	points = "bag.row.points",
 	durability = "bag.row.durability",
 	maxDurability = "bag.row.max_durability",
@@ -228,43 +227,24 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 	root.Parent = parent
 	list(root, 10)
 
-	-- Ảnh món: ô lớn ở bảng giữa, ô thường ở thẻ nhỏ (tên đặt cạnh).
+	-- Đầu thẻ: ô món bên trái, tên và nhóm món bên phải.
 	local top = holder("Top", 1, root)
-	list(top, 10, compact)
-	local preview = Cell.create({
-		name = "Preview",
-		width = if compact then size.cell else width,
-		height = if compact then size.cell else 150,
-		layoutOrder = 1,
-		parent = top,
-	})
+	local topRow = list(top, 10, true)
+	topRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	local preview = Cell.create({ name = "Preview", width = size.cell, layoutOrder = 1, parent = top })
 	preview.instance.Interactable = false
-	local bigName = Label.create({
-		name = "PreviewName",
-		style = "body",
-		color = Color3.fromHex(Tokens.color.cellText),
-		xAlign = Enum.TextXAlignment.Center,
-		wrap = true,
-		parent = preview.instance,
-	})
-	bigName.instance.AutomaticSize = Enum.AutomaticSize.None
-	bigName.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	bigName.instance.Position = UDim2.fromScale(0.5, 0.5)
-	bigName.instance.Size = UDim2.new(1, -40, 1, -40)
-	bigName.instance.ZIndex = 3
-	bigName.instance.Visible = not compact
 
 	local titles = Instance.new("Frame")
 	titles.Name = "Titles"
 	titles.LayoutOrder = 2
 	titles.BackgroundTransparency = 1
-	titles.Size = if compact then UDim2.fromOffset(width - size.cell - 10, 0) else UDim2.fromScale(1, 0)
+	titles.Size = UDim2.fromOffset(width - size.cell - 10, 0)
 	titles.AutomaticSize = Enum.AutomaticSize.Y
 	titles.Parent = top
 	list(titles, 2)
 	local title = Label.create({
 		name = "Title",
-		style = if compact then "heading" else "title",
+		style = "heading",
 		color = Color3.fromHex(Tokens.color.white),
 		outline = true,
 		wrap = true,
@@ -284,7 +264,7 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 	subtitle.instance.Size = UDim2.fromScale(1, 0)
 	subtitle.instance.LayoutOrder = 2
 
-	-- Các dòng số (bảng giữa); thẻ nhỏ chỉ có một dòng trọng lượng dưới tên.
+	-- Các dòng số (máy tính); thẻ điện thoại chỉ có một dòng trọng lượng dưới tên.
 	local rowsFrame = holder("Rows", 2, root)
 	list(rowsFrame, 0)
 	rowsFrame.Visible = not compact
@@ -373,20 +353,64 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 	lockNote.instance.AutomaticSize = Enum.AutomaticSize.Y
 	lockNote.instance.Size = UDim2.fromScale(1, 0)
 
+	-- Lý do nút bị khóa: hộp nền đỏ nhạt có dấu cấm (bản vẽ 1b khung 5, bản 6 ô 2).
+	local reasonBox = Instance.new("Frame")
+	reasonBox.Name = "Reason"
+	reasonBox.LayoutOrder = 4
+	reasonBox.BackgroundColor3 = Color3.fromHex(Tokens.color.accent)
+	reasonBox.BackgroundTransparency = 0.88
+	reasonBox.BorderSizePixel = 0
+	reasonBox.Size = UDim2.fromScale(1, 0)
+	reasonBox.AutomaticSize = Enum.AutomaticSize.Y
+	reasonBox.Parent = root
+	local reasonCorner = Instance.new("UICorner")
+	reasonCorner.CornerRadius = UDim.new(0, 10)
+	reasonCorner.Parent = reasonBox
+	local reasonPad = Instance.new("UIPadding")
+	reasonPad.PaddingLeft = UDim.new(0, 10)
+	reasonPad.PaddingRight = UDim.new(0, 10)
+	reasonPad.PaddingTop = UDim.new(0, 8)
+	reasonPad.PaddingBottom = UDim.new(0, 8)
+	reasonPad.Parent = reasonBox
+	local reasonRow = list(reasonBox, 8, true)
+	reasonRow.VerticalAlignment = Enum.VerticalAlignment.Top
+	local ban = Instance.new("Frame")
+	ban.Name = "Ban"
+	ban.LayoutOrder = 1
+	ban.Size = UDim2.fromOffset(16, 16)
+	ban.BackgroundTransparency = 1
+	ban.Parent = reasonBox
+	local banCorner = Instance.new("UICorner")
+	banCorner.CornerRadius = UDim.new(0.5, 0)
+	banCorner.Parent = ban
+	local banStroke = Instance.new("UIStroke")
+	banStroke.Color = Color3.fromHex(REASON_TEXT)
+	banStroke.Thickness = 2
+	banStroke.Parent = ban
+	local slash = Instance.new("Frame")
+	slash.Name = "Slash"
+	slash.AnchorPoint = Vector2.new(0.5, 0.5)
+	slash.Position = UDim2.fromScale(0.5, 0.5)
+	slash.Size = UDim2.new(1, 0, 0, 2)
+	slash.Rotation = -45
+	slash.BackgroundColor3 = Color3.fromHex(REASON_TEXT)
+	slash.BorderSizePixel = 0
+	slash.Parent = ban
 	local reason = Label.create({
-		name = "Reason",
+		name = "Text",
 		style = "small",
 		bold = true,
-		color = Color3.fromHex(Tokens.color.accent),
+		color = Color3.fromHex(REASON_TEXT),
 		wrap = true,
-		parent = root,
+		parent = reasonBox,
 	})
-	reason.instance.LayoutOrder = 4
+	reason.instance.LayoutOrder = 2
 	reason.instance.AutomaticSize = Enum.AutomaticSize.Y
-	reason.instance.Size = UDim2.fromScale(1, 0)
+	reason.instance.Size = UDim2.new(1, -24, 0, 0)
 
 	-- Nút: xuống dòng khi chữ dịch dài (bản vẽ 1c, chữ tiếng Đức).
 	local buttonsFrame = holder("Buttons", 5, root)
+	-- Lý do nằm trên các nút như bản vẽ: hộp lý do LayoutOrder 4, nút 5.
 	local buttonRow = list(buttonsFrame, 8, true)
 	buttonRow.Wraps = true
 	local buttons: { [string]: Button.Button } = {}
@@ -406,59 +430,18 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 		buttons[name] = made
 	end
 
-	-- Cho vào ngăn dùng nhanh 4, 5, 6... (bản vẽ 1b khung 8; từ hợp đồng v5 ngăn chứa đồ thật nên nút chuyển
-	-- món vào ngăn, không còn gán phím): nút xanh là ngăn món đang nằm. Túi đeo ngực thêm nút, hàng tự xuống dòng.
-	local assignFrame = holder("Assign", 6, root)
-	local assignList = list(assignFrame, 8, true)
-	assignList.VerticalAlignment = Enum.VerticalAlignment.Center
-	assignList.Wraps = true
-	assignFrame.Visible = false
-	local assignLabel = Label.create({
-		name = "AssignLabel",
-		key = "bag.assign",
-		style = "body",
-		color = Color3.fromHex(Tokens.color.frameTextDim),
-		parent = assignFrame,
-	})
-	assignLabel.instance.LayoutOrder = 0
-	local assignButtons: { Button.Button } = {}
-	for slot = 1, Config.quickMax do
-		local made = Button.create({
-			name = `Key{slot}`,
-			variant = "neutral",
-			key = "bag.quick_key",
-			args = { key = BagView.quickKey(slot) },
-			minWidth = size.touchMin,
-			layoutOrder = slot,
-			parent = assignFrame,
-		})
-		made.activated:Connect(function()
-			callbacks.assign(slot)
-		end)
-		assignButtons[slot] = made
-	end
-	assignFrame.Visible = false
-
 	local function set(info: Info?)
 		root.Visible = info ~= nil
 		if info == nil then
 			return
 		end
-		preview.set(if compact then info.view else nil)
-		if not compact then
-			-- Ô lớn: chỉ giữ ô số cấp và vạch bậc, tên món chữ to ở giữa (tới khi có icon).
-			local big = table.clone(info.view)
-			big.nameKey = nil
-			big.count = nil
-			big.countText = nil
-			preview.set(big)
-			bigName.setKey(if info.view.image then nil else info.nameKey)
-		end
+		preview.set(info.view)
 		title.setKey(info.nameKey)
+		local kind = Text.get(info.kindKey, info.kindArgs)
 		if info.placeKey then
-			subtitle.setKey("bag.kind_on", { kind = Text.get(info.kindKey), place = Text.get(info.placeKey) })
+			subtitle.setKey("bag.kind_on", { kind = kind, place = Text.get(info.placeKey) })
 		else
-			subtitle.setKey(info.kindKey)
+			subtitle.setValue(kind)
 		end
 
 		local weightRow: BagView.Row? = nil
@@ -522,7 +505,7 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 				reasonArgs = action.reasonArgs
 			end
 		end
-		reason.instance.Visible = reasonKey ~= nil
+		reasonBox.Visible = reasonKey ~= nil
 		if reasonKey then
 			reason.setKey(reasonKey, reasonArgs)
 		end
@@ -535,11 +518,6 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 			end
 		end
 		buttons.equip.setKey(if info.wear then "bag.action.wear" else "bag.action.equip")
-		assignFrame.Visible = info.assignable and not compact
-		for slot, button in assignButtons do
-			button.instance.Visible = slot <= info.quickCount
-			button.setVariant(if info.quick == slot then "primary" else "neutral")
-		end
 	end
 
 	set(nil)

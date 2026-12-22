@@ -14,10 +14,11 @@
 --   * Sau khi chuyển, mọi món trong ô balo phải nằm trong số ô của balo đang đeo (đổi, tháo balo).
 --   * Tháo hay đổi túi đeo ngực: đồ ở ngăn thừa sang ô balo trống, không đủ chỗ thì không chuyển (D-087 T7).
 --   * Không hợp lệ thì không đổi gì và trả về false.
--- Chuyển nhanh (TẠM, cách Claude hiểu vì thiết kế chỉ ghi "có thêm một thao tác chuyển nhanh", D-026):
+-- Chuyển nhanh (D-026; luật trong phiếu GĐ1.1 và bản vẽ GĐ1.6 bản 1b khung 4, bản 6 ô 3, Tuán duyệt 20/12):
 --   vật đang mở -> người (vào ô trang bị nếu trống, rồi balo); người -> vật đang mở khi có vật đang mở;
---   không có vật đang mở: ô balo -> ô trang bị trống, không được thì ngăn dùng nhanh trống (chỉ món dùng
---   được), không được thì ô an toàn; ô an toàn, ngăn dùng nhanh và ô trang bị -> balo.
+--   không có vật đang mở: ô balo -> ô trang bị trống hợp món; món dùng được (usable) -> ngăn dùng nhanh trống
+--   đầu tiên theo phím 4 đến 0, hết ngăn thì nằm yên và báo "bag.quick_full"; món khác -> ô an toàn;
+--   ô an toàn, ngăn dùng nhanh và ô trang bị -> balo. Chuyển nhanh không bao giờ vứt đồ.
 
 local Types = require("../Contracts/Types")
 local Inventory = require("./Inventory")
@@ -39,8 +40,10 @@ export type Context = {
 local InventoryMove = {}
 
 -- Món dùng được bằng phím dùng nhanh: có tác dụng dùng (đồ y tế, đồ ăn uống) hoặc là đồ sửa giáp.
+-- Món dùng được (có nút Dùng): đồ y tế, ăn uống (def.use), đồ sửa giáp (def.repair), đèn pin cầm tay (kind "light",
+-- Dùng là cầm lên tay; mũ có đèn là đồ đội đầu nên không tính). Đạn không tính: thay đạn lấy cả đạn trong balo.
 local function usable(def: ItemDef): boolean
-	return def.use ~= nil or def.repair ~= nil
+	return def.use ~= nil or def.repair ~= nil or def.kind == "light"
 end
 InventoryMove.usable = usable
 
@@ -303,39 +306,45 @@ function InventoryMove.split(ctx: Context, from: string, key: any, count: any, t
 	return false
 end
 
--- Chỗ đích của thao tác chuyển nhanh, theo luật TẠM ở đầu file. nil = không có chỗ.
-function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (string?, any)
+-- Chỗ đích của thao tác chuyển nhanh, theo luật ở đầu file: (chỗ, khóa, lý do). Chỗ nil = không có chỗ; lý do là
+-- khóa chuỗi để màn báo cho người chơi (hiện chỉ có "bag.quick_full"), nil thì không báo gì.
+function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (string?, any, string?)
 	local stack = get(ctx, from, key)
 	local def = if stack then ctx.defs[stack.id] else nil
 	if stack == nil or def == nil then
-		return nil, nil
+		return nil, nil, nil
 	end
 	if from == "container" then
 		for _, slot in Inventory.slotsFor(def.kind) do
 			if ctx.inv.equipment[slot] == nil then
-				return "equip", slot
+				return "equip", slot, nil
 			end
 		end
-		return "cell", nil
+		return "cell", nil, nil
 	end
 	if ctx.container ~= nil then
-		return "container", nil
+		return "container", nil, nil
 	end
 	if from == "cell" then
 		for _, slot in Inventory.slotsFor(def.kind) do
 			if ctx.inv.equipment[slot] == nil then
-				return "equip", slot
+				return "equip", slot, nil
 			end
 		end
-		if usable(def) and firstTarget(ctx, "quick", stack, def) ~= nil then
-			return "quick", nil
+		-- Món dùng được vào ngăn trống đầu tiên theo phím 4 đến 0; hết ngăn thì nằm yên và báo ngăn đầy
+		-- (bản vẽ GĐ1.6 bản 6 ô 3, Tuán chốt 20/12). Không tự vào ô an toàn.
+		if usable(def) then
+			if firstTarget(ctx, "quick", stack, def) ~= nil then
+				return "quick", nil, nil
+			end
+			return nil, nil, "bag.quick_full"
 		end
 		if Inventory.safeAllows(def) then
-			return "safe", nil
+			return "safe", nil, nil
 		end
-		return nil, nil
+		return nil, nil, nil
 	end
-	return "cell", nil
+	return "cell", nil, nil
 end
 
 -- Chuyển nhanh một món. Từ vật chứa vào balo thì gộp hết những chồng gộp được (như nhặt).
