@@ -9,7 +9,7 @@ local Players = game:GetService("Players")
 
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local HUD_NAMES = { "CombatHud", "RaidHud", "StatusHud", "LightHud", "Minimap" }
+local HUD_NAMES = { "CombatHud", "RaidHud", "StatusHud", "LightHud", "Minimap", "ArmorHud" }
 local HIDDEN = "HiddenByScreen" -- thuộc tính đánh dấu HUD do controller này ẩn
 
 local HudHideController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
