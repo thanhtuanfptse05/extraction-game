@@ -105,18 +105,28 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 	if inv then
 		if outcome == "dead" then
 			local lost = 0
-			TransactionService.run(player, "death", { TransactionService.body(player, inv) }, function(tx)
-				local before = Inventory.totals(inv)
-				lost = Raid.loseOnDeath(inv)
-				local after = Inventory.totals(inv)
-				for id, count in before do
-					local gone = count - (after[id] or 0)
-					if gone > 0 then
-						tx:destroy(id, gone, "chết")
+			-- Trạng thái đã đổi sang "dead" ở trên (chặn gọi finish hai lần) nên onCommit không đếm giao dịch này:
+			-- đếm tay để dòng Output cuối trận khớp nhật ký (chạy thử GĐ2 ngày 22/12 ghi "0 giao dịch" khi chết).
+			local committed = TransactionService.run(
+				player,
+				"death",
+				{ TransactionService.body(player, inv) },
+				function(tx)
+					local before = Inventory.totals(inv)
+					lost = Raid.loseOnDeath(inv)
+					local after = Inventory.totals(inv)
+					for id, count in before do
+						local gone = count - (after[id] or 0)
+						if gone > 0 then
+							tx:destroy(id, gone, "chết")
+						end
 					end
+					return true
 				end
-				return true
-			end)
+			)
+			if committed then
+				state.commits += 1
+			end
 			InventoryService.changed(player)
 			Log.info(`{player.Name} chết, mất {lost} ô đồ (giữ cận chiến và ô an toàn)`)
 		else
