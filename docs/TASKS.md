@@ -35,18 +35,18 @@ Phiếu giai đoạn: docs/demos/GD0-don-nen.md. Ba luồng Claude làm song son
 | GĐ0.6 | Bộ khung UI mẫu C thành Theme và mảnh dùng chung | Dựng bộ khung UI mẫu C | Xong (PR 33) | docs/demos/GD0.6-bo-khung-ui.md |
 | T-GĐ0 | Tạo game Dev riêng tư có hai place, bật API Services | Tuán | Xong (game Extraction Dev) | docs/places.md |
 
-## GĐ1. Vật phẩm và chiến đấu đầy đủ (Tuán bảo bắt đầu 19/12)
+## GĐ1. Vật phẩm và chiến đấu đầy đủ (bắt đầu 19/12, vào main 22/12)
 
 Phiếu giai đoạn: docs/demos/GD1-vat-pham-chien-dau.md. Năm luồng Claude làm song song; chia việc: `/mnt/project-files/trien-khai/GD1/GD1-chia-viec.md`.
 
 | Mã | Việc | Luồng | Trạng thái | Phiếu |
 |---|---|---|---|---|
-| GĐ1.0 | Hợp đồng GĐ1: kiểu dữ liệu, Remote, hợp đồng model, danh mục ~50 món | Triển khai GĐ1 | Đang làm | docs/demos/GD1-vat-pham-chien-dau.md |
-| GĐ1.1 | Túi đồ đầy đủ, ô an toàn, tách chồng, chuyển nhanh, chọn vật lục, rương đồ rơi | Triển khai GĐ1 | Chờ phiếu | |
-| GĐ1.2 | Giáp và đạn 7 cấp, vùng trúng, mòn, sửa, đổi cấp đạn | GĐ1 giáp, đạn và súng | Chờ phiếu | |
-| GĐ1.3 | Sáu nhóm súng | GĐ1 giáp, đạn và súng | Chờ phiếu | |
-| GĐ1.4 | Trạng thái xấu và đồ y tế | GĐ1 trạng thái xấu và phần còn lại | Chờ phiếu | |
-| GĐ1.5 | Lăn né, vật nấp, đèn, đồ hiện trên người | GĐ1 trạng thái xấu và phần còn lại | Chờ phiếu | |
-| GĐ1.6 | Bốn bản vẽ UI theo bộ khung mẫu C | GĐ1 vẽ UI | Chờ phiếu | |
-| GĐ1.7 | Đưa ~50 model có sẵn vào game | GĐ1 đưa model vào game | Chờ phiếu | |
+| GĐ1.0 | Hợp đồng GĐ1: kiểu dữ liệu, Remote, hợp đồng model, danh mục ~50 món | Triển khai GĐ1 | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.0-hop-dong.md |
+| GĐ1.1 | Túi đồ đầy đủ, ô an toàn, tách chồng, chuyển nhanh, chọn vật lục, rương đồ rơi | Triển khai GĐ1 | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.1-tui-do.md |
+| GĐ1.2 | Giáp và đạn 7 cấp, vùng trúng, mòn, sửa, đổi cấp đạn | GĐ1 giáp, đạn và súng | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.2-giap-dan.md |
+| GĐ1.3 | Sáu nhóm súng | GĐ1 giáp, đạn và súng | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.3-sau-nhom-sung.md |
+| GĐ1.4 | Trạng thái xấu và đồ y tế | GĐ1 trạng thái xấu và phần còn lại | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.4-trang-thai-xau.md |
+| GĐ1.5 | Lăn né, vật nấp, đèn, đồ hiện trên người | GĐ1 trạng thái xấu và phần còn lại | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.5-phan-con-lai.md |
+| GĐ1.6 | Bốn bản vẽ UI theo bộ khung mẫu C | GĐ1 vẽ UI | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.6-ban-ve-ui.md |
+| GĐ1.7 | Đưa ~50 model có sẵn vào game | GĐ1 đưa model vào game | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.7-dua-model-vao-game.md |
 | T-GĐ1 | Tạo khóa Open Cloud để tải model lên (luồng model gửi từng bước) | Tuán | Chờ | |
