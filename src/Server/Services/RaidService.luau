@@ -11,6 +11,7 @@
 --   * Hồ sơ (G2.1, GĐ0.4): cờ đang trong trận bật khi vào, tắt khi rút hoặc chết (DataService);
 --     đồ trên người lưu trong hồ sơ; chết thì quyền nhận gói khởi đầu bật lại.
 --   * Server tự sinh nhân vật (tắt CharacterAutoLoads) để chết không tự hồi sinh giữa trận.
+--   * Máu, đói, khát mang từ căn cứ vào trận, rút thì mang về, chết thì đầy (D-043, GĐ2.3): VitalsService.
 -- Logic thuần ở Util/Raid (đã test bằng Lune).
 
 local Players = game:GetService("Players")
@@ -34,6 +35,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
 local TransactionService = require(script.Parent.TransactionService)
+local VitalsService = require(script.Parent.VitalsService)
 
 type State = {
 	status: Types.RaidStatus,
@@ -74,6 +76,10 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 	end
 	state.status = outcome
 	DataService.raidEnded(player, outcome)
+	if outcome == "extracted" then
+		-- Rút: máu, đói, khát giữ như lúc rút (D-043). Chết thì hồ sơ không có bản nào: lần sau đầy.
+		VitalsService.save(player)
+	end
 	if state.waited then
 		state.waited = nil
 		sendExtract(player, nil)
@@ -161,6 +167,10 @@ local function startRaid(player: Player)
 	end
 	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil }
 	DataService.raidStarted(player)
+	-- Về căn cứ lần tới thì hiện ở bãi xe, dù rút, chết hay thoát giữa trận (D-012, D-018, D-043; GĐ2.1).
+	DataService.setArrival(player, "carpark")
+	-- Máu, đói, khát mang vào trận; bản trong hồ sơ xóa ngay, nên thoát giữa trận thì lần sau đầy (D-010, D-043).
+	VitalsService.beginRaid(player)
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: MapService đặt ở điểm vào trận.
 	task.spawn(function()

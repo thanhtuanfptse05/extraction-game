@@ -54,6 +54,13 @@ return function(t)
 			local reloaded = viaJson(data)
 			Profile.resolveQuitInRaid(reloaded, defs)
 			t.eq(Profile.takeSpawnPoint(reloaded), "carpark")
+			-- Kết quả trận gần nhất để báo ở bãi xe: thoát giữa trận cũng là chết.
+			t.eq(reloaded.lastRaid, "dead")
+			local fresh = Profile.template()
+			t.eq(fresh.lastRaid, nil)
+			Profile.raidStarted(fresh)
+			Profile.raidEnded(fresh, "extracted")
+			t.eq(fresh.lastRaid, "extracted")
 			-- Nhận gói khởi đầu rồi (chưa đánh trận nào) thì không còn là người mới.
 			local claimed = Profile.template()
 			t.ok(Profile.takeStarterClaim(claimed))

@@ -8,7 +8,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Toast = require(script.Parent.Parent.UI.Toast)
 
-local NoticeController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local NoticeController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 -- Số nguyên giữ nguyên, số lẻ lấy một chữ số thập phân ("2,7").
 local function formatArg(value: any): string?

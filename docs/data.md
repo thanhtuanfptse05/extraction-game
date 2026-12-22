@@ -20,6 +20,7 @@ Phiếu G2.1, hồ sơ bản 2 ở phiếu GĐ0.4. Code: `src/Server/Services/Da
 | `statuses` | Tùy chọn (GĐ1.0, không tăng bản): trạng thái xấu mang theo người khi rút về. `DataService.getStatuses`, `setStatuses`; StatusService ghi khi rút, xóa khi chết | D-021, D-033 |
 | `vitals` | Tùy chọn (GĐ2.0, không tăng bản): máu, đói, khát mang theo người giữa căn cứ và trận. Thiếu là đầy. `DataService.getVitals`, `setVitals` | D-011, D-037 |
 | `arrival` | Tùy chọn (GĐ2.0): `"carpark"` nghĩa là lần hiện tới ở căn cứ là bãi xe; place trận đặt lúc bắt đầu trận. `DataService.setArrival`, `takeSpawnPoint` (đọc rồi xóa) | D-043, D-089 |
+| `lastRaid` | Tùy chọn (GĐ2.0): kết quả trận gần nhất, `"extracted"` hoặc `"dead"` (thoát giữa trận là chết). `DataService.lastRaid` | D-010, D-089 |
 | `racks` | Tùy chọn (GĐ2.0): bộ đồ trên giá treo, theo uid của giá trong `room.objects`, cùng dạng với `body` | D-089 |
 | `stats` | TẠM: số lần rút và chết, để kiểm phần lưu | G2.1 |
 

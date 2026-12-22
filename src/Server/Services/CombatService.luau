@@ -7,6 +7,8 @@
 --     cấp xuyên của đòn, phép tính ở Util/Armor. Giáp mòn ghi thẳng vào độ bền của món đang mặc.
 --     Sau mỗi đòn trúng phát `onHit(HitInfo)` (StatusService của luồng trạng thái xấu nghe để gây trạng thái).
 --   * `damage` là sát thương thẳng vào máu, không qua giáp, không phát onHit (chảy máu, rơi...).
+--   * Ở căn cứ (GĐ2.1, D-089): không ai gây sát thương cho ai (canDamage luôn false). Máu không tự hồi như trong
+--     trận; VitalsService đặt máu mang theo người sau khi nhân vật được dựng (onSetup).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -21,6 +23,7 @@ local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InventoryService = require(script.Parent.InventoryService)
@@ -72,7 +75,7 @@ end
 
 local COMBATANT_TAG = "Combatant"
 
-local CombatService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local CombatService = { Places = { "base", "raid" } } -- căn cứ: không ai gây sát thương (docs/places.md)
 
 local killedListeners: { (Model, Model?) -> () } = {}
 local damagedListeners: { (Model, number, Model?) -> () } = {}
@@ -135,9 +138,9 @@ function CombatService.isRolling(model: Model): boolean
 	return type(untilTime) == "number" and os.clock() < untilTime
 end
 
--- Kẻ địch không làm hại nhau ở chặng A (chừa khung).
+-- Kẻ địch không làm hại nhau ở chặng A (chừa khung). Ở căn cứ không ai làm hại ai (D-089).
 function CombatService.canDamage(source: Model?, target: Model): boolean
-	if source == target then
+	if source == target or Place.role() == "base" then
 		return false
 	end
 	local a, b = CombatService.sideOf(source), CombatService.sideOf(target)
@@ -345,6 +348,13 @@ function CombatService.onRoll(callback: (Player) -> ())
 	table.insert(rollListeners, callback)
 end
 
+-- Gọi `callback(character)` sau khi nhân vật người chơi được đặt máu tối đa (VitalsService đặt lại máu mang
+-- theo người ở đây).
+local setupListeners: { (Model) -> () } = {}
+function CombatService.onSetup(callback: (Model) -> ())
+	table.insert(setupListeners, callback)
+end
+
 local function setupCharacter(character: Model)
 	CombatService.register(character, "player")
 	local humanoid = character:WaitForChild("Humanoid", 10)
@@ -354,10 +364,21 @@ local function setupCharacter(character: Model)
 	humanoid.MaxHealth = Config.maxHealth
 	humanoid.Health = Config.maxHealth
 	humanoid.BreakJointsOnDeath = false
-	-- Máu không tự hồi: bỏ script hồi máu mặc định của Roblox.
-	local regen = character:WaitForChild("Health", 5)
+	-- Máu không tự hồi: bỏ script hồi máu mặc định của Roblox. Script chưa có thì chờ nó trong nền, để máu mang
+	-- theo người được đặt ngay, không trễ theo lần chờ này.
+	local regen = character:FindFirstChild("Health")
 	if regen and regen:IsA("Script") then
 		regen:Destroy()
+	else
+		task.spawn(function()
+			local late = character:WaitForChild("Health", 5)
+			if late and late:IsA("Script") then
+				late:Destroy()
+			end
+		end)
+	end
+	for _, callback in setupListeners do
+		task.spawn(callback, character)
 	end
 end
 

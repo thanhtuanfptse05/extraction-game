@@ -15,8 +15,6 @@ return {
 	-- Vai khi không nhận ra place (file place cũ chưa có PlaceRole, PlaceId chưa ghi ở trên):
 	-- chạy như place trận, đúng như chặng A chạy trong một place.
 	fallbackRole = "raid",
-	-- Khối xám tạm của place căn cứ trong GĐ0: cạnh sàn (stud). GĐ2.1 thay bằng căn cứ thật. TẠM.
-	baseFloorSize = 120,
 
 	-- Chuyển người chơi giữa hai place (đợt 2 của GĐ0.5). Mọi số dưới đây là thông số TẠM.
 	-- Số lần thử lại sau lần teleport đầu bị lỗi (tổng cộng 1 + số này lần).
@@ -28,12 +26,10 @@ return {
 	-- Studio: mặc định không chuyển place, place trận chơi thẳng như chặng A. Bật để thử teleport
 	-- trong Studio (cần bật StudioUseRealData, vì kho giả không sang được server khác).
 	travelInStudio = false,
-	-- Cổng vào trận tạm trên sàn căn cứ: khối xám, nhắc bấm phím của Roblox (ProximityPrompt).
+	-- Cổng vào trận ở căn cứ: mọi nhắc bấm phím (ProximityPrompt) mang tag này. GĐ2.1: nhắc nằm trên xe ở bãi xe
+	-- (vị trí, cỡ xe, khoảng bấm ở Config/Base.car); căn cứ thật chỉ cần đặt tag này lên nhắc của xe.
 	gate = {
-		tag = "RaidGate", -- tag CollectionService của ProximityPrompt; GĐ2 đặt tag này lên cổng thật
-		position = { x = 0, z = -30 }, -- giữa đáy cổng, stud (điểm sinh ở giữa sàn)
-		size = { x = 8, y = 10, z = 2 },
-		promptDistance = 10, -- stud, khoảng bấm được
+		tag = "RaidGate", -- tag CollectionService của ProximityPrompt
 		serverSlack = 6, -- stud cộng thêm khi server kiểm khoảng cách (trễ mạng)
 	},
 }

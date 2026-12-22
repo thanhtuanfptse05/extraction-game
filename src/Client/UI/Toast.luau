@@ -26,6 +26,7 @@ local Toast = {}
 
 local holder: Frame? = nil
 local entries: { Entry } = {}
+local top = 16 -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
 local counter = 0
 
 local function ensureHolder(): Frame
@@ -44,7 +45,7 @@ local function ensureHolder(): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = "Stack"
 	frame.BackgroundTransparency = 1
-	frame.Position = UDim2.fromOffset(16, 16)
+	frame.Position = UDim2.fromOffset(16, top)
 	frame.Size = UDim2.fromOffset(0, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.XY
 	frame.Parent = gui
@@ -133,6 +134,15 @@ local function build(parent: Frame, key: string, args: { [string]: any }?): Canv
 
 	root.Parent = parent
 	return root
+end
+
+-- Đặt đỉnh của chồng báo (px ở UIScale 1). Căn cứ (GĐ2.1): nhãn khu vực nằm ở góc trên trái, báo nằm ngay dưới.
+function Toast.setTop(y: number)
+	top = y
+	local existing = holder
+	if existing then
+		existing.Position = UDim2.fromOffset(16, top)
+	end
 end
 
 -- Hiện một báo ngắn. `key` là khóa chuỗi (Localization/Strings), `args` là tham số có tên.

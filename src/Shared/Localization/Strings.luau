@@ -46,6 +46,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Lấy",
 		context = "Nút ở bảng thông tin khi món nằm trong vật đang lục; phím F hiện riêng cạnh chữ",
 	},
+	["bag.action.trash"] = {
+		en = "Delete",
+		vi = "Xóa",
+		context = "Nút xóa hẳn món ở căn cứ (thùng rác)",
+	},
 	["bag.action.unequip"] = {
 		en = "Unequip",
 		vi = "Cởi ra",
@@ -186,10 +191,20 @@ local Strings: { [string]: Entry } = {
 		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
 		context = "Lý do nút Lấy hay Tách bị khóa",
 	},
+	["bag.reason.quest_trash"] = {
+		en = "Quest items can't be deleted.",
+		vi = "Đồ nhiệm vụ không xóa được.",
+		context = "Lý do nút Xóa bị khóa",
+	},
 	["bag.reason.rig_fit"] = {
 		en = "Not enough free backpack slots for the items in the extra pouches.",
 		vi = "Balo không đủ ô trống cho đồ ở các ngăn thừa.",
 		context = "Lý do nút Cởi ra hay Mặc túi đeo ngực bị khóa: đồ ở các ngăn dùng nhanh sẽ mất phải sang ô balo trống",
+	},
+	["bag.receive_all"] = {
+		en = "Take all",
+		vi = "Nhận hết",
+		context = "Nút lấy hết đồ trong hòm nhận đồ",
 	},
 	["bag.repair.armor"] = {
 		en = "Body armor",
@@ -346,10 +361,125 @@ local Strings: { [string]: Entry } = {
 		vi = "Tách",
 		context = "Tiêu đề bảng tách chồng",
 	},
+	["bag.take_only_note"] = {
+		en = "Take only · items can't be stored here",
+		vi = "Chỉ lấy ra · không cất vào được",
+		context = "Ghi chú dưới hòm nhận đồ",
+	},
+	["bag.trash.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Nút hủy của hộp hỏi lại trước khi xóa",
+	},
+	["bag.trash.confirm_note"] = {
+		en = "Deleted items are gone for good and can't be recovered.",
+		vi = "Món bị xóa sẽ mất hẳn, không lấy lại được.",
+		context = "Lời nhắc trong hộp hỏi lại trước khi xóa",
+	},
+	["bag.trash.confirm_title"] = {
+		en = "Delete this item?",
+		vi = "Xóa món này?",
+		context = "Tiêu đề hộp hỏi lại trước khi xóa",
+	},
+	["bag.trash.title"] = {
+		en = "Trash bin",
+		vi = "Thùng rác",
+		context = "Tiêu đề thùng rác trong màn túi đồ ở căn cứ",
+	},
+	["bag.trash.zone_note"] = {
+		en = "You can't drop items on the ground at the base. Store extras in your storage chest, or delete them here.",
+		vi = "Ở căn cứ không vứt đồ ra đất. Đồ thừa thì cất vào rương kho, hoặc xóa ở đây.",
+		context = "Ghi chú của thùng rác khi không mở gì",
+	},
+	["bag.trash.zone_title"] = {
+		en = "Drag items here to delete them",
+		vi = "Kéo đồ vào đây để xóa hẳn",
+		context = "Chữ hướng dẫn của thùng rác",
+	},
+	["base.arrive.carpark"] = {
+		en = "Back at the car park · your gear is still on you, put it in a stash chest to keep it",
+		vi = "Về tới bãi xe · đồ vẫn trên người, cất vào rương kho để giữ",
+		context = "Short notice when the player appears in the base after extracting from a raid",
+	},
+	["base.arrive.died"] = {
+		en = "You died · get a new starter pack from the starter NPC",
+		vi = "Bạn đã chết · nhận gói khởi đầu mới ở NPC khởi đầu",
+		context = "Short notice when the player appears in the base after dying in a raid",
+	},
+	["base.arrive.room"] = {
+		en = "Welcome back · you are in your private room",
+		vi = "Chào mừng trở lại · bạn đang ở phòng riêng",
+		context = "Short notice when the player rejoins the game and appears in their private room",
+	},
+	["base.car"] = {
+		en = "Car",
+		vi = "Xe",
+		context = "Object text on the key prompt of the car in the base car park (short)",
+	},
 	["base.enter_raid"] = {
 		en = "Enter raid",
 		vi = "Vào trận",
 		context = "Key prompt on the raid gate in the base (Roblox ProximityPrompt action text, short)",
+	},
+	["base.raid_panel.cancel"] = {
+		en = "Cancel",
+		vi = "Hủy",
+		context = "Button that closes the enter-raid panel",
+	},
+	["base.raid_panel.note"] = {
+		en = "Test build: enter a solo raid on the grey map. The full panel (map, difficulty, squad) comes in a later phase.",
+		vi = "Bản GĐ2: vào trận một mình trên map xám. Bảng điều khiển đầy đủ (map, độ khó, tổ đội) có ở GĐ3.",
+		context = "Line under the title of the enter-raid panel",
+	},
+	["base.raid_panel.title"] = {
+		en = "Enter raid",
+		vi = "Vào trận",
+		context = "Title of the panel opened at the car in the base",
+	},
+	["base.range.no_ammo"] = {
+		en = "Target practice, no ammo used",
+		vi = "Bắn bia không tốn đạn",
+		context = "Zone label next to 'Shooting range': shooting here does not use ammo",
+	},
+	["base.title"] = {
+		en = "Base",
+		vi = "Căn cứ",
+		context = "Zone label at the top left of the screen in the base: the bold part",
+	},
+	["base.zone.carpark"] = {
+		en = "Car park",
+		vi = "Bãi xe",
+		context = "Zone name sign floating over the base car park",
+	},
+	["base.zone.elevator"] = {
+		en = "Elevator",
+		vi = "Thang máy",
+		context = "Zone name sign: elevator up to private rooms",
+	},
+	["base.zone.medical"] = {
+		en = "Medical area",
+		vi = "Khu y tế",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.quests"] = {
+		en = "Quests",
+		vi = "Khu nhiệm vụ",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.range"] = {
+		en = "Shooting range",
+		vi = "Khu tập bắn",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.tavern"] = {
+		en = "Tavern",
+		vi = "Quán rượu",
+		context = "Zone name sign in the base; player trading happens here",
+	},
+	["base.zone.traders"] = {
+		en = "Traders",
+		vi = "Khu thương nhân",
+		context = "Zone name sign in the base",
 	},
 	["common.cancel"] = {
 		en = "Cancel",
@@ -1310,6 +1440,56 @@ local Strings: { [string]: Entry } = {
 		en = "{kind} · used in {seconds} s",
 		vi = "{kind} · dùng trong {seconds} giây",
 		context = "Item info line, e.g. 'Food · used in 2 s'",
+	},
+	["npc.event"] = {
+		en = "Event trader",
+		vi = "NPC sự kiện",
+		context = "Name over a base NPC: holds limited, seasonal items",
+	},
+	["npc.gear"] = {
+		en = "Gear trader",
+		vi = "Thương nhân trang bị",
+		context = "Name over a base NPC",
+	},
+	["npc.healer"] = {
+		en = "Healer",
+		vi = "NPC chữa trị",
+		context = "Name over a base NPC: heals for money",
+	},
+	["npc.materials"] = {
+		en = "Materials trader",
+		vi = "Thương nhân vật liệu",
+		context = "Name over a base NPC",
+	},
+	["npc.medic_trader"] = {
+		en = "Medical trader",
+		vi = "Thương nhân đồ y tế",
+		context = "Name over a base NPC",
+	},
+	["npc.misc"] = {
+		en = "Junk trader",
+		vi = "Thương nhân đồ linh tinh",
+		context = "Name over a base NPC: the only NPC that buys items",
+	},
+	["npc.starter"] = {
+		en = "Starter quests",
+		vi = "Nhiệm vụ khởi đầu",
+		context = "Name over the base NPC that gives the starter pack",
+	},
+	["npc.supplies"] = {
+		en = "Supplies trader",
+		vi = "Thương nhân nhu yếu phẩm",
+		context = "Name over a base NPC: food and water",
+	},
+	["npc.tavern_keeper"] = {
+		en = "Tavern keeper",
+		vi = "Chủ quán rượu",
+		context = "Name over a base NPC: explains trading and fees",
+	},
+	["npc.weapons"] = {
+		en = "Weapons trader",
+		vi = "Thương nhân vũ khí",
+		context = "Name over a base NPC",
 	},
 	["place.join_from_base"] = {
 		en = "Raids start from the base. Please join the game again to go to the base.",
