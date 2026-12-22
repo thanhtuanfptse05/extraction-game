@@ -24,6 +24,7 @@ Keys.bindings = {
 	{ action = "aim", input = "MouseButton2" },
 	{ action = "reload", input = "R" },
 	{ action = "fire_mode", input = "B" },
+	{ action = "ammo_tier", input = "T" },
 	{ action = "weapon", input = "One", arg = "gun1" },
 	{ action = "weapon", input = "Two", arg = "gun2" },
 	{ action = "weapon", input = "Three", arg = "melee" },

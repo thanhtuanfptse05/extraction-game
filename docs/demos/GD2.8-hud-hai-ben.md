@@ -16,19 +16,19 @@ Phím, chuột và nút cảm ứng cùng đi qua một bảng hành động. HU
 
 - `Config/Keys` là bảng phím PC duy nhất cho các hành động của `Contracts/UIActions`:
   - `sprint` = Shift trái; `roll` = Space (vẫn chặn nhảy).
-  - `fire` = chuột trái; `aim` = chuột phải; `reload` = R; `fire_mode` = B.
+  - `fire` = chuột trái; `aim` = chuột phải; `reload` = R; `fire_mode` = B; `ammo_tier` = T.
   - `weapon` = 1, 2, 3 (gun1, gun2, melee).
   - `interact` = F; `bag` = Tab; `quick_use` = 4 đến 9 và 0 (arg là số trên ô); `light` = L.
 - `KeyboardController` mới là chỗ duy nhất đọc các phím đó và gọi `InputActions.trigger`. Mỗi controller làm hành động thì gọi `InputActions.bind`:
   - `MovementController`: sprint, roll.
-  - `CombatController`: fire, aim, reload (arg cấp đạn thì đổi sang cấp đó rồi thay đạn), fire_mode, weapon.
+  - `CombatController`: fire, aim, reload (arg cấp đạn thì đổi sang cấp đó rồi thay đạn), fire_mode, ammo_tier, weapon.
   - `InteractController`: interact. `LootController`: bag. `QuickBarController`: quick_use. `LightController`: light.
 - Chỗ không dùng được thì `setAvailable(false)`, để màn cảm ứng ẩn nút:
   - Ở căn cứ ngoài khu tập bắn: weapon, fire, aim, reload, fire_mode.
-  - Không cầm súng: aim, reload, fire_mode.
+  - Không cầm súng: aim, reload, fire_mode, ammo_tier.
   - Không có vật để tương tác, hoặc đang mở màn: interact.
   - Không mang đèn: light. Hết trận (màn tổng kết): bag.
-- Phím riêng của từng màn giữ nguyên: Enter và Esc trong hộp thoại, F lấy món khi balo mở, B và R khi xếp phòng, F trong bảng xe và bảng NPC. Phím T đổi cấp đạn cũng giữ nguyên, vì hợp đồng chưa có hành động này; điện thoại chọn cấp bằng cách kéo nút thay đạn.
+- Phím riêng của từng màn giữ nguyên: Enter và Esc trong hộp thoại, F lấy món khi balo mở, B và R khi xếp phòng, F trong bảng xe và bảng NPC. Điện thoại chọn cấp đạn bằng cách kéo nút thay đạn (reload kèm cấp).
 - `UI/InputMode` mới: `touchOnly()` (có cảm ứng và không có bàn phím) và `onChanged`. HUD và màn cảm ứng dùng chung.
 
 ### Phần 2: bố cục HUD (bản 9a, 9b, 9d)

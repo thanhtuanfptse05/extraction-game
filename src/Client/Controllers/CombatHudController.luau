@@ -141,7 +141,7 @@ function CombatHudController:Start()
 		end
 		hud.setAmmoPanel({
 			titleKey = `hud.ammo_type.{gun.ammoType}`,
-			key = keyName(Enum.KeyCode.T),
+			key = keyName(keyOf("ammo_tier")),
 			rows = rows,
 		}, function(tier: number)
 			panelUntil = os.clock() + Hud.ammoPanel.hideAfter
@@ -188,7 +188,7 @@ function CombatHudController:Start()
 			drawEnds = state.drawEnds,
 			drawTotal = if gun then gun.drawTime else nil,
 			modeKey = keyName(keyOf("fire_mode")),
-			tierKey = keyName(Enum.KeyCode.T),
+			tierKey = keyName(keyOf("ammo_tier")),
 			lightGlyph = if heldDef and heldDef.kind == "light" then LightConfig.icons.hand.glyph else nil,
 			gunKey = keyName(SLOT_KEYS[1]),
 			magazine = if gun then gun.magazine else nil,

@@ -12,7 +12,6 @@
 --     (Util/Range).
 -- Thông số: Data/Weapons (từng súng), Config/Combat (chung).
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -271,6 +270,7 @@ local function refreshAvailable()
 	InputActions.setAvailable("aim", gun)
 	InputActions.setAvailable("reload", gun)
 	InputActions.setAvailable("fire_mode", gun)
+	InputActions.setAvailable("ammo_tier", gun)
 end
 
 function CombatController:Start()
@@ -344,21 +344,15 @@ function CombatController:Start()
 			Net.event("Equip"):FireServer(slot)
 		end
 	end)
-	-- T đổi cấp đạn: phím riêng của PC, chưa có trong Contracts/UIActions (điện thoại chọn cấp bằng kéo nút thay đạn).
-	ContextActionService:BindAction(
-		"GameSwitchAmmo",
-		function(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
-			if inputState == Enum.UserInputState.Begin and not UIState.anyOpen() and gunDef() ~= nil then
-				CombatController.switchAmmo(nil)
-				for _, callback in ammoKeyListeners do
-					task.spawn(callback)
-				end
+	-- Đổi cấp đạn cho lần thay đạn sau (phím T); arg = cấp, nil = cấp kế tiếp.
+	bind("ammo_tier", function(begin: boolean, tier: any?)
+		if begin then
+			CombatController.switchAmmo(if type(tier) == "number" then tier else nil)
+			for _, callback in ammoKeyListeners do
+				task.spawn(callback)
 			end
-			return Enum.ContextActionResult.Pass
-		end,
-		false,
-		Enum.KeyCode.T
-	)
+		end
+	end)
 
 	local function watchCharacter(model: Model)
 		model:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(refreshAvailable)
