@@ -288,6 +288,19 @@ end
 -- Đóng vật chứa người chơi đang xem (A7 gọi khi rút hoặc chết).
 ContainerService.close = close
 
+-- Vật người chơi đang xem (nil nếu không xem gì).
+function ContainerService.viewingOf(player: Player): Instance?
+	return viewing[player]
+end
+
+-- Gửi lại bảng của vật đang xem, sau khi nguồn bên ngoài tự đổi bảng của nó trong một giao dịch riêng
+-- (ví dụ giá treo "Mặc bộ này", StashService).
+function ContainerService.resend(player: Player)
+	if viewing[player] then
+		sendView(player)
+	end
+end
+
 local function groundFolder(): Instance
 	local folder = workspace:FindFirstChild(GROUND_FOLDER)
 	if folder == nil then

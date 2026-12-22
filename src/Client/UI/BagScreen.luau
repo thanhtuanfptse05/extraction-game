@@ -47,6 +47,7 @@ local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
+local RackPanel = require(script.Parent.RackPanel)
 local Scale = require(script.Parent.Kit.Scale)
 local Style = require(script.Parent.Kit.Style)
 local SplitDialog = require(script.Parent.SplitDialog)
@@ -96,6 +97,7 @@ export type Callbacks = {
 	takeAll: () -> (),
 	openTab: (Instance) -> (),
 	close: () -> (),
+	wearRack: (() -> ())?, -- "Mặc bộ này" của giá treo đang mở (bản vẽ GĐ2.6 bảng 2a)
 }
 
 export type Screen = {
@@ -425,6 +427,15 @@ local function trashIcon(parent: Instance, order: number, scale: number): Frame
 	return holder
 end
 
+-- Giá treo dưới dạng túi đồ cho việc đoán kéo thả (chỉ sáu ô; đồ bên trong không kéo được từ màn này).
+local function rackInventory(rack: Types.RackView): Types.Inventory
+	local equipment: { [string]: Types.Stack } = {}
+	for slot, stack in rack.equipment do
+		equipment[slot] = stack
+	end
+	return { equipment = equipment :: any, cells = {}, safe = {}, quick = {} }
+end
+
 function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local size = Tokens.size
 	local model: Model? = nil
@@ -502,6 +513,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return current.inventory.quick[key]
 		elseif area == "equip" then
 			return current.inventory.equipment[key]
+		elseif area == "rack" then
+			local rack = if current.container then current.container.rack else nil
+			return if rack then rack.equipment[key] else nil
 		elseif current.container then
 			return current.container.items[key]
 		end
@@ -511,14 +525,17 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local function context(): any
 		local current = model :: Model
 		local container = if current.container and not current.container.opening then current.container else nil
+		-- Giá treo đang mở: không có chỗ vật chứa, chỉ có chỗ "rack" (như server, PR 90 4553935).
+		local rack = if container then container.rack else nil
 		return {
 			inv = current.inventory,
 			defs = Items.byId,
 			baseCells = Config.baseCells,
 			safeCells = Config.safeCells,
-			container = if container then container.items else nil,
+			container = if container and rack == nil then container.items else nil,
 			containerCells = if container then container.cells else nil,
 			containerTakeOnly = if container then container.takeOnly else nil,
+			rack = if rack then rackInventory(rack) else nil,
 		}
 	end
 
@@ -966,6 +983,19 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		made.cell.instance.LayoutOrder = index
 		bodyEquip[slot] = made
 	end
+	-- Giá treo bộ đồ (bản vẽ GĐ2.6 bảng 2a, 2b): sáu ô, đồ bên trong để xem, nút Mặc bộ này.
+	local rackPanel = RackPanel.create(col3Scroll, 3, {
+		makeSlot = makeSlot,
+		header = header,
+		frame = frame,
+		listLayout = listLayout,
+		width = gridWidth(CONTAINER_COLUMNS),
+		wear = function()
+			if callbacks.wearRack then
+				callbacks.wearRack()
+			end
+		end,
+	})
 	local bodyBagTitle = header(col3Scroll, 4, "loot.backpack")
 	local bodyBagTitleRow = bodyBagTitle.instance.Parent :: Frame
 	local containerGrid = grid(col3Scroll, 5, CONTAINER_COLUMNS)
@@ -1440,7 +1470,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			itemCount += 1
 		end
 		-- Không mở gì thì dòng này ẩn; không tra khóa rỗng (chơi thử 20/12: cảnh báo "Thiếu khóa chuỗi").
-		if fixedCells then
+		local rackOpen = if open and container then container.rack else nil
+		if rackOpen then
+			local onRack = false
+			for _ in rackOpen.equipment do
+				onRack = true
+			end
+			containerNote.setKey(if onRack then "rack.on_rack" else "rack.empty")
+		elseif fixedCells then
 			containerNote.setKey("loot.cells_used", { used = Text.number(itemCount), total = Text.number(fixedCells) })
 		else
 			containerNote.setKey(
@@ -1452,6 +1489,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		local target = if container then container.target else nil
 		local isDropChest = target ~= nil and CollectionService:HasTag(target, "DropChest")
 		local isBody = open and container ~= nil and container.titleKey == "container.soldier_body"
+		local rackView = if open and container then container.rack else nil
+		rackPanel.render(rackView, show, ghostOf)
 		bodyEquipFrame.Visible = isBody
 		bodyBagTitleRow.Visible = isBody
 		local rest: { number } = {}
@@ -1491,7 +1530,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				show(made, if index then items[index] else nil)
 			end
 		end
-		containerGrid.Visible = open
+		containerGrid.Visible = open and rackView == nil
 		local left = if open then BagView.leftOver(context()) else 0
 		banner.Visible = left > 0
 		bannerText.setKey("bag.full_banner", { count = Text.number(left) })
@@ -1504,9 +1543,10 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		else
 			containerHint.setKey(nil)
 		end
-		containerHint.instance.Visible = takeOnly or (open and not fixedCells and (isDropChest or itemCount == 0))
+		containerHint.instance.Visible = rackView == nil
+			and (takeOnly or (open and not fixedCells and (isDropChest or itemCount == 0)))
 		-- Rương kho không có nút Lấy hết (bản vẽ GĐ2.6 bảng 1a chú thích 5); hòm nhận đồ là Nhận hết.
-		takeAllRow.Visible = open and itemCount > 0 and not fixedCells
+		takeAllRow.Visible = open and itemCount > 0 and not fixedCells and rackView == nil
 		takeAll.setKey(if takeOnly then "bag.receive_all" else "loot.take_all")
 
 		-- Hàng thẻ: chỉ khi có từ hai thứ lục được trở lên.

@@ -38,12 +38,17 @@ function RoomHud.create(actions: Actions): Hud
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 12
-	Scale.attach(gui)
+	local uiScale = Scale.attach(gui)
 
 	local tag = Instance.new("Frame")
 	tag.Name = "RoomLabel"
-	-- Dưới thanh trên của Roblox (màn bỏ qua phần lề trên, nên tự cộng lề vào).
-	tag.Position = UDim2.fromOffset(16, 16 + GuiService:GetGuiInset().Y)
+	-- Dưới thanh trên của Roblox (màn bỏ qua phần lề trên, nên tự cộng lề vào). Lề tính bằng điểm ảnh thật, đổi
+	-- sang điểm ảnh trước UIScale (như BaseHud).
+	local function place()
+		tag.Position = UDim2.fromOffset(16, 16 + GuiService:GetGuiInset().Y / math.max(uiScale.Scale, 0.01))
+	end
+	place()
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(place)
 	tag.AutomaticSize = Enum.AutomaticSize.XY
 	tag.BackgroundColor3 = Color3.fromHex(Tokens.color.frameTop)
 	tag.Visible = false

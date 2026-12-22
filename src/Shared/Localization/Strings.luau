@@ -1686,6 +1686,31 @@ local Strings: { [string]: Entry } = {
 		vi = "Trận bắt đầu từ căn cứ. Hãy vào lại game để tới căn cứ.",
 		context = "Kick message when a player joins the raid place directly and cannot be sent to the base",
 	},
+	["rack.empty"] = {
+		en = "Empty",
+		vi = "Trống",
+		context = "Chữ phụ bên phải tiêu đề giá treo khi giá chưa có gì",
+	},
+	["rack.empty_note"] = {
+		en = "Empty rack: press the button to hang your whole worn set here, or drag items into the slots one by one.",
+		vi = "Giá trống: bấm nút để treo cả bộ đang mặc lên giá, hoặc kéo từng món vào ô.",
+		context = "Dòng nhắc dưới nút Mặc bộ này khi giá treo trống",
+	},
+	["rack.inside"] = {
+		en = "Inside the racked backpack and rig",
+		vi = "Trong balo và túi ngực trên giá",
+		context = "Tiêu đề phần đồ bên trong balo và túi ngực đang treo trên giá (chỉ xem)",
+	},
+	["rack.on_rack"] = {
+		en = "On the rack",
+		vi = "Trên giá",
+		context = "Chữ phụ bên phải tiêu đề giá treo khi giá có đồ",
+	},
+	["rack.wear"] = {
+		en = "Wear this set",
+		vi = "Mặc bộ này",
+		context = "Nút đổi cả bộ đang mặc với bộ trên giá treo",
+	},
 	["raid.back_to_base"] = {
 		en = "Back to base",
 		vi = "Về căn cứ",

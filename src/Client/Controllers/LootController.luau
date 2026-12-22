@@ -164,8 +164,8 @@ end
 
 local function onAction(name: string, ref: BagScreen.Ref)
 	if name == "take" then
-		if ref.area == "container" then
-			Net.event("MoveItem"):FireServer("container", ref.key, "cell", nil)
+		if ref.area == "container" or ref.area == "rack" then
+			Net.event("MoveItem"):FireServer(ref.area, ref.key, "cell", nil)
 		end
 	elseif name == "wear" or name == "equip" then
 		Net.event("MoveItem"):FireServer(ref.area, ref.key, "equip", nil)
@@ -213,6 +213,14 @@ function LootController:Start()
 			Net.event("TakeAll"):FireServer()
 		end,
 		openTab = openTarget,
+		-- Giá treo đang mở: đổi cả bộ (StashService, RackWear; khóa là uid của giá trong phòng).
+		wearRack = function()
+			local target = if container then container.target else nil
+			local uid = if target then target:GetAttribute("ObjectUid") else nil
+			if type(uid) == "string" then
+				Net.event("RackWear"):FireServer(uid)
+			end
+		end,
 		close = function()
 			setOpen(false)
 		end,
