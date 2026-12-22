@@ -120,6 +120,13 @@ local function block(name: string, size: Vector3, cframe: CFrame, color: Color3,
 end
 
 -- Nhắc bấm F: server tạo với chữ trống, máy người chơi đặt chữ theo ngôn ngữ (RoomController).
+-- userId gửi lên từ client: số nguyên dương. Trong Studio (Test > Clients and Servers) người chơi thử có id âm
+-- (-1, -2...), nên chỉ ở Studio mới nhận id âm (chạy thử 22/12: mời và vào phòng không được).
+local MIN_USER_ID = if RunService:IsStudio() then -(2 ^ 31) else 1
+local function validUserId(value: any): boolean
+	return Net.isInt(value, MIN_USER_ID, 2 ^ 53) and value ~= 0
+end
+
 local function prompt(parent: BasePart, kind: string, range: number?)
 	local made = Instance.new("ProximityPrompt")
 	made.Name = "RoomPrompt"
@@ -596,7 +603,7 @@ function RoomService:Start()
 	end)
 
 	Net.on("ElevatorGo", function(player: Player, owner: any)
-		if owner ~= nil and not Net.isInt(owner, 1, 2 ^ 53) then
+		if owner ~= nil and not validUserId(owner) then
 			return
 		end
 		if not atElevator(player) then
@@ -616,7 +623,7 @@ function RoomService:Start()
 	end)
 
 	Net.on("RoomInvite", function(player: Player, target: any)
-		if not Net.isInt(target, 1, 2 ^ 53) or target == player.UserId then
+		if not validUserId(target) or target == player.UserId then
 			return
 		end
 		if RoomSession.invite(session, player.UserId, target :: number) then
@@ -625,7 +632,7 @@ function RoomService:Start()
 	end)
 
 	Net.on("RoomUninvite", function(player: Player, target: any)
-		if not Net.isInt(target, 1, 2 ^ 53) then
+		if not validUserId(target) then
 			return
 		end
 		local removed, sendBack = RoomSession.uninvite(session, player.UserId, target :: number, isFriend)

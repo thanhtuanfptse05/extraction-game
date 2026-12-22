@@ -5,7 +5,6 @@
 --   * Nút "Sắp xếp phòng" (phím B) chỉ hiện khi đứng trong phòng của mình (bảng 3a chú thích 5).
 --   * Bảng nằm nghỉ khi đang nằm giường: "+N máu mỗi giây", thanh máu, nút Dậy (F) (bảng 3b khung 4).
 
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -36,19 +35,15 @@ function RoomHud.create(actions: Actions): Hud
 	gui.Name = "RoomHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Tránh các nút của Roblox ở góc trên trái (chạy thử 22/12 lần 2: GetGuiInset chưa đủ, nhãn vẫn nằm dưới nút menu).
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 12
-	local uiScale = Scale.attach(gui)
+	Scale.attach(gui)
 
 	local tag = Instance.new("Frame")
 	tag.Name = "RoomLabel"
-	-- Dưới thanh trên của Roblox (màn bỏ qua phần lề trên, nên tự cộng lề vào). Lề tính bằng điểm ảnh thật, đổi
-	-- sang điểm ảnh trước UIScale (như BaseHud).
-	local function place()
-		tag.Position = UDim2.fromOffset(16, 16 + GuiService:GetGuiInset().Y / math.max(uiScale.Scale, 0.01))
-	end
-	place()
-	uiScale:GetPropertyChangedSignal("Scale"):Connect(place)
+	tag.Position = UDim2.fromOffset(16, 16)
 	tag.AutomaticSize = Enum.AutomaticSize.XY
 	tag.BackgroundColor3 = Color3.fromHex(Tokens.color.frameTop)
 	tag.Visible = false
