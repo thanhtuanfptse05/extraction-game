@@ -72,7 +72,7 @@ Cách làm:
 - **Không về được căn cứ:** server gửi lại màn tổng kết, nút bấm được lại. **Không vào được trận:** người chơi đứng lại ở căn cứ, bấm cổng lại được.
 - **Rời giữa trận, rớt mạng:** như cũ, cờ `inRaid` còn bật thì lần vào sau tính là chết (ở bất kỳ place nào, DataService).
 - Màn chờ khi chuyển: màn tải mặc định của Roblox.
-- `TeleportAsync` thử được trong chế độ Test của Studio (place đích mở thành một server thử mới), nhưng cần game đã publish đủ hai place, `travelInStudio = true` và tắt `StudioTestNoSave` (kho giả không sang được server khác).
+- `TeleportAsync` thử được trong chế độ Test của Studio (place đích mở thành một server thử mới), nhưng cần game đã publish đủ hai place, `travelInStudio = true` và bật `StudioUseRealData` (kho giả không sang được server khác).
 
 ## Cài đặt game Dev cần cho đợt 2
 

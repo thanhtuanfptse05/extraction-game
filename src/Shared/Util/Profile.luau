@@ -144,6 +144,18 @@ function Profile.storeName(config: StoreConfig, gameId: number): string
 	return `{config.storePrefix}_{kind}_v{config.storeVersion}`
 end
 
+-- Có dùng kho giả trong bộ nhớ không.
+--   * Server thật (ngoài Studio): không bao giờ. Place có thể lưu sẵn thuộc tính của Workspace (Team Create),
+--     và dùng kho giả ở server thật là mất dữ liệu (issue 74, P0).
+--   * Studio: mặc định có, vì quên đặt thuộc tính trước Play từng ghi đè hồ sơ thật của game Dev (issue 77).
+--     Chỉ dùng kho thật khi Workspace có StudioUseRealData = true và không có StudioTestNoSave = true.
+function Profile.useMockStore(isStudio: boolean, useRealData: any, noSave: any): boolean
+	if not isStudio then
+		return false
+	end
+	return noSave == true or useRealData ~= true
+end
+
 function Profile.key(config: StoreConfig, userId: number): string
 	return `{config.keyPrefix}{userId}`
 end

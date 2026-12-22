@@ -41,7 +41,8 @@ Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `q
 |---|---|
 | Game chính (`game.GameId` bằng `Config/Data.mainGameId`) | `ExtractionGame_Main_v1` |
 | Mọi nơi khác: game Dev, Studio, place lạ | `ExtractionGame_Dev_v1` |
-| Studio có `workspace.StudioTestNoSave = true` | kho giả trong bộ nhớ, tắt Play là mất |
+| Studio (mặc định) | kho giả trong bộ nhớ, tắt Play là mất (issue 77) |
+| Studio có `workspace.StudioUseRealData = true` (và không có `StudioTestNoSave = true`) | kho thật như dòng trên, Output cảnh báo |
 | Studio chưa bật API Services | ProfileStore tự dùng kho giả |
 
 `mainGameId = 0` nghĩa là chưa có game chính: mọi nơi đều dùng kho Dev. Chỉ ghi GameId của game chính vào Config khi Tuán đã tạo game chính.
@@ -87,8 +88,9 @@ Trường mới chỉ thêm (không đổi tên, không đổi kiểu) thì `Rec
 
 ## Thử trong Studio
 
-- Thử nhanh: đặt `workspace:SetAttribute("StudioTestNoSave", true)` phía server, dữ liệu không ra kho thật.
-- Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Bỏ `StudioTestNoSave`, Play, Stop, Play lại. Output in số món trên người và tiền khi tải hồ sơ.
+- Thử nhanh: cứ Play. Studio mặc định dùng kho giả, dữ liệu không ra kho thật (Output in "Studio: dùng kho giả").
+- Thử lưu thật: cần game Dev đã publish và bật Game Settings > Security > Enable Studio Access to API Services. Ở chế độ Edit đặt `workspace:SetAttribute("StudioUseRealData", true)` rồi Play, Stop, Play lại. Output in số món trên người và tiền khi tải hồ sơ. Phải đặt trước Play, vì DataService chỉ đọc thuộc tính lúc nạp hồ sơ người chơi. Thử xong thì xóa thuộc tính.
+- Ngoài Studio cả `StudioUseRealData` lẫn `StudioTestNoSave` (thuộc tính cũ) đều bị bỏ qua: server thật luôn dùng kho thật, Output báo lỗi nếu place còn lưu thuộc tính (issue 74). Trong Studio `StudioTestNoSave = true` vẫn ép kho giả.
 
 ## Trường tạm
 

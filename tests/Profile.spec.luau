@@ -162,6 +162,28 @@ return function(t)
 		t.eq(Profile.storeName(config, 0), "ExtractionGame_Dev_v1")
 	end)
 
+	t.test("kho giả chỉ dùng trong Studio, kể cả khi place lưu sẵn StudioTestNoSave (issue 74)", function()
+		t.eq(Profile.useMockStore(false, nil, true), false, "server thật luôn dùng kho thật")
+		t.eq(Profile.useMockStore(false, nil, nil), false)
+		t.eq(Profile.useMockStore(false, true, nil), false)
+		t.eq(Profile.useMockStore(false, true, true), false)
+	end)
+
+	t.test(
+		"trong Studio mặc định dùng kho giả, chỉ lưu thật khi bật StudioUseRealData (issue 77)",
+		function()
+			t.eq(
+				Profile.useMockStore(true, nil, nil),
+				true,
+				"quên đặt thuộc tính không được ghi kho thật"
+			)
+			t.eq(Profile.useMockStore(true, "true", nil), true, "chỉ đúng giá trị true mới bật lưu thật")
+			t.eq(Profile.useMockStore(true, true, nil), false)
+			t.eq(Profile.useMockStore(true, true, true), true, "StudioTestNoSave thắng khi bật cả hai")
+			t.eq(Profile.useMockStore(true, nil, true), true)
+		end
+	)
+
 	t.test("khóa hồ sơ theo UserId", function()
 		t.eq(Profile.key(Config, 42), "Player_42")
 	end)
