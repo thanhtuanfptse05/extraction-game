@@ -65,19 +65,36 @@ local function line(parent: Instance, color: Color3, thickness: number)
 	stroke.Parent = parent
 end
 
--- Chữ trên bản đồ: chữ đậm sẫm, viền trắng (như bản vẽ).
-local function mapText(parent: Instance, size: number): TextLabel
+-- Chữ trên bản đồ: chữ đậm sẫm, viền trắng (như bản vẽ), trên nền trắng mờ để nét viền ô khu và vòng bản đồ nhỏ
+-- không cắt ngang chữ (chạy thử điện thoại 22/12). `wrapWidth`: có thì chữ dài xuống dòng trong bề rộng đó.
+local LABEL_BG = 0.25 -- độ trong của nền chữ
+local function mapText(parent: Instance, size: number, wrapWidth: number?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Name"
-	label.BackgroundTransparency = 1
+	label.BackgroundColor3 = Color3.new(1, 1, 1)
+	label.BackgroundTransparency = LABEL_BG
+	label.BorderSizePixel = 0
 	label.FontFace = Label.font("small", true)
 	label.TextSize = size
 	label.TextColor3 = INK
 	label.TextStrokeColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0
-	label.Size = UDim2.fromOffset(0, size + 4)
-	label.AutomaticSize = Enum.AutomaticSize.X
+	if wrapWidth then
+		label.TextWrapped = true
+		label.Size = UDim2.fromOffset(wrapWidth, size + 4)
+		label.AutomaticSize = Enum.AutomaticSize.Y
+	else
+		label.Size = UDim2.fromOffset(0, size + 4)
+		label.AutomaticSize = Enum.AutomaticSize.X
+	end
 	label.ZIndex = 6
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 4)
+	round.Parent = label
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 3)
+	padding.PaddingRight = UDim.new(0, 3)
+	padding.Parent = label
 	label.Parent = parent
 	return label
 end
@@ -118,6 +135,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 15 -- trên HUD và cụm nút cảm ứng (12)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- bảng không lấn thanh menu Roblox (đặt sau IgnoreGuiInset)
 	gui.Enabled = false
 	Scale.attach(gui)
 
@@ -127,7 +145,9 @@ function MapScreen.create(parent: Instance): MapScreen
 	dim.BackgroundColor3 = DIM
 	dim.BackgroundTransparency = 0.45
 	dim.BorderSizePixel = 0
-	dim.Size = UDim2.fromScale(1, 1)
+	-- ScreenGui không cắt con: nền tràn ra ngoài vùng an toàn để phủ cả thanh menu và tai thỏ.
+	dim.Position = UDim2.fromOffset(-1000, -1000)
+	dim.Size = UDim2.new(1, 2000, 1, 2000)
 	dim.Parent = gui
 
 	local panel = Instance.new("Frame")
@@ -272,6 +292,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	end
 
 	local radius = Hud.minimap.viewStuds / 2
+	local labels: { TextLabel } = {}
 	local player: Frame? = nil
 	local view: Frame? = nil
 	local bounds: MinimapShapes.Bounds = { minX = 0, minZ = 0, size = 1 }
@@ -308,8 +329,10 @@ function MapScreen.create(parent: Instance): MapScreen
 
 	local function draw(place: PlaceKind, shapes: { MinimapShapes.Shape })
 		area:ClearAllChildren()
-		-- Chữ cỡ 13 trên bản 400 của bản vẽ, phóng theo cạnh bản đồ (PC 640: 21), không nhỏ hơn 11.
-		local textSize = math.max(11, math.floor(look.size * 13 / 400 + 0.5))
+		-- Chữ cỡ 13 trên bản 400 của bản vẽ, phóng theo cạnh bản đồ (PC 640: 21). Điện thoại không nhỏ hơn 13: bản
+		-- 276 phóng ra chỉ còn 9 (chạy thử điện thoại 22/12: cỡ 11 vẫn khó đọc).
+		local textSize = math.max(if touch then 13 else 11, math.floor(look.size * 13 / 400 + 0.5))
+		table.clear(labels)
 		for index, shape in shapes do
 			local frame: GuiObject
 			if shape.kind == "extract" then
@@ -351,7 +374,10 @@ function MapScreen.create(parent: Instance): MapScreen
 				line(frame, DARK, 3)
 			end
 			if shape.labelKey then
-				local label = mapText(area, textSize)
+				-- Tên khu xuống dòng trong bề rộng ô khu (ít nhất 64), để tên dài không tràn qua viền ô khác.
+				local wrap = if shape.kind == "zone" then math.max(64, shape.w * perPx - 6) else nil
+				local label = mapText(area, textSize, wrap)
+				table.insert(labels, label)
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
 				if shape.kind == "extract" then
 					-- Tên bên phải điểm rút nửa trái map, bên trái điểm rút nửa phải.
@@ -380,13 +406,13 @@ function MapScreen.create(parent: Instance): MapScreen
 		ring.Size = UDim2.fromOffset(radius * 2 * perPx, radius * 2 * perPx)
 		ring.BackgroundColor3 = Color3.new(1, 1, 1)
 		ring.BackgroundTransparency = 0.78
-		ring.ZIndex = 7
+		ring.ZIndex = 5 -- dưới chữ (6), trên điểm rút (4)
 		ring.Visible = false
 		ring.Parent = area
 		corner(ring, UDim.new(0.5, 0))
 		line(ring, Color3.new(1, 1, 1), 2)
 		view = ring
-		local mark = playerMark(area, math.max(18, look.size * 24 / 400))
+		local mark = playerMark(area, if touch then 30 else 36)
 		mark.Visible = false
 		player = mark
 	end
@@ -397,7 +423,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		end
 		table.clear(legendRows)
 		legendRow(1, "map.legend_you", function(holder)
-			local mark = playerMark(holder, 20)
+			local mark = playerMark(holder, 22)
 			mark.Position = UDim2.fromScale(0.5, 0.5)
 		end)
 		if place == "raid" then
@@ -459,6 +485,17 @@ function MapScreen.create(parent: Instance): MapScreen
 			ring.Position = mark.Position
 			if lookX and lookZ and (lookX ~= 0 or lookZ ~= 0) then
 				mark.Rotation = math.deg(math.atan2(lookX, -lookZ))
+			end
+			-- Đứng trên một tên khu thì tên đó mờ đi, mũi tên không che chữ.
+			local center = mark.AbsolutePosition + mark.AbsoluteSize / 2
+			local reach = mark.AbsoluteSize / 2
+			for _, label in labels do
+				local min = label.AbsolutePosition - reach
+				local max = label.AbsolutePosition + label.AbsoluteSize + reach
+				local under = center.X > min.X and center.Y > min.Y and center.X < max.X and center.Y < max.Y
+				label.TextTransparency = if under then 0.65 else 0
+				label.TextStrokeTransparency = if under then 0.8 else 0
+				label.BackgroundTransparency = if under then 0.85 else LABEL_BG
 			end
 		end,
 		onCloseRequest = function(callback: () -> ())
