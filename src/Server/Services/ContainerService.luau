@@ -6,7 +6,12 @@
 --   * Mở lần đầu: đứng gần, chờ 1,5 giây (đứng yên, vẫn bị đánh); lúc này mới bốc đồ theo bảng tỉ lệ.
 --     Các lần sau mở ngay, như một rương chứa đồ bình thường (Tuán chọn 16/12).
 --   * Đang xem đồ trong vật chứa thì đứng yên: server ghi thuộc tính "Looting" lên nhân vật.
---   * Đồ vứt ra đất là một khối nhỏ tag "GroundItem"; bấm F là nhặt ngay.
+--   * Vứt đồ (GĐ1.1, D-026, D-030, D-051 G16): đồ vứt gom vào rương đồ rơi gần nhất trong bán kính
+--     Config.dropChestRadius, xa hơn thì tạo rương mới. Rương là vật chứa tag "DropChest", mở ngay không chờ,
+--     lấy hết thì biến mất. Nằm trong thư mục workspace.GroundItems (địch không coi là vật che, trận mới dọn).
+--   * Kéo thả, tách chồng, chuyển nhanh (GĐ1.1): Remote MoveItem, SplitStack, QuickMove, logic ở Util/InventoryMove.
+--   * Móc cho luồng khác: ContainerService.newDrop (đồ thừa rơi ra rương đồ rơi trong một giao dịch khác),
+--     ContainerService.addOnOpen (đồ có sẵn trên xác, ví dụ giáp đã mòn của lính, sinh ra ở lần mở đầu).
 --   * Mọi lệnh đều được server kiểm: đúng kiểu, đang mở đúng vật chứa, còn đứng gần, còn sống.
 --   * Mọi lần chuyển đồ, bốc đồ, vứt đồ là một giao dịch (TransactionService, GĐ0.3).
 
@@ -16,7 +21,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local LootTables = require(ReplicatedStorage.Shared.Data.LootTables)
@@ -30,7 +37,8 @@ local InventoryService = require(script.Parent.InventoryService)
 local TransactionService = require(script.Parent.TransactionService)
 
 local CONTAINER_TAG = "Container"
-local GROUND_TAG = "GroundItem"
+local DROP_TAG = "DropChest"
+local GROUND_FOLDER = "GroundItems"
 
 local ContainerService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -39,6 +47,12 @@ local names: { [Instance]: string } = {}
 local nameCounter = 0
 local viewing: { [Player]: Instance } = {}
 local random = Random.new()
+
+-- Đồ có sẵn chờ lần mở đầu (addOnOpen).
+local pending: { [Instance]: { stacks: { Types.Stack }, reason: string } } = {}
+
+type Drop = { part: BasePart, list: { Types.Stack } }
+local drops: { Drop } = {}
 
 local function positionOf(target: Instance): Vector3?
 	if target:IsA("BasePart") then
@@ -90,23 +104,34 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	end
 	local lootId = target:GetAttribute("LootTable")
 	local loot = if type(lootId) == "string" then LootTables.byId[lootId] else nil
+	local extra = pending[target]
+	pending[target] = nil
 	local rolled: { Types.Stack } = {}
-	if loot then
-		TransactionService.run(player, `loot:{lootId}`, { placeOf(target, rolled) }, function(tx)
-			local stacks = LootRoll.split(
-				LootRoll.roll(loot, function(a: number, b: number): number
-					return random:NextInteger(a, b)
-				end),
-				Items.byId
-			)
-			for _, stack in stacks do
-				-- Súng trên xác: băng rỗng (đạn rời nằm cạnh).
-				local def = Items.byId[stack.id]
-				if def and def.kind == "gun" then
-					stack.mag = 0
+	if loot or extra then
+		local reason = if loot then `loot:{lootId}` else "loot:on_open"
+		TransactionService.run(player, reason, { placeOf(target, rolled) }, function(tx)
+			if extra then
+				for _, stack in extra.stacks do
+					table.insert(rolled, stack)
+					tx:create(stack.id, stack.count, extra.reason)
 				end
-				table.insert(rolled, stack)
-				tx:create(stack.id, stack.count, `bốc theo bảng {lootId}`)
+			end
+			if loot then
+				local stacks = LootRoll.split(
+					LootRoll.roll(loot, function(a: number, b: number): number
+						return random:NextInteger(a, b)
+					end),
+					Items.byId
+				)
+				for _, stack in stacks do
+					-- Súng trên xác: băng rỗng (đạn rời nằm cạnh).
+					local def = Items.byId[stack.id]
+					if def and def.kind == "gun" then
+						stack.mag = 0
+					end
+					table.insert(rolled, stack)
+					tx:create(stack.id, stack.count, `bốc theo bảng {lootId}`)
+				end
 			end
 			return true
 		end)
@@ -173,41 +198,146 @@ end
 -- Đóng vật chứa người chơi đang xem (A7 gọi khi rút hoặc chết).
 ContainerService.close = close
 
--- Vứt đồ ra đất trước mặt người chơi. `list` là bảng đồ đã chuyển ra bằng giao dịch.
-local function spawnGround(player: Player, list: { Types.Stack }, name: string)
-	local stack = list[1]
+local function groundFolder(): Instance
+	local folder = workspace:FindFirstChild(GROUND_FOLDER)
+	if folder == nil then
+		local created = Instance.new("Folder")
+		created.Name = GROUND_FOLDER
+		created.Parent = workspace
+		folder = created
+	end
+	return folder :: Instance
+end
+
+local function point(position: Vector3): DropChest.Point
+	return { x = position.X, y = position.Y, z = position.Z }
+end
+
+-- Chỗ đặt đồ vứt: trước mặt người chơi, sát đất.
+local function dropPosition(player: Player): Vector3?
 	local root = rootOf(player)
-	local character = player.Character
-	local position = if root
-		then root.Position + root.CFrame.LookVector * Config.dropDistance
-		elseif character then character:GetPivot().Position
-		else Vector3.zero
+	if root == nil then
+		return nil
+	end
+	local position = root.Position + root.CFrame.LookVector * Config.dropDistance
+	return Vector3.new(position.X, 0.5, position.Z)
+end
+
+local function nearestDrop(position: Vector3): Drop?
+	local chests: { DropChest.Chest } = {}
+	local byName: { [string]: Drop } = {}
+	for _, drop in drops do
+		local name = nameOf(drop.part)
+		byName[name] = drop
+		table.insert(chests, { id = name, position = point(drop.part.Position) })
+	end
+	local found = DropChest.nearest(chests, point(position), Config.dropChestRadius)
+	return if found then byName[found.id] else nil
+end
+
+-- Dựng rương đồ rơi (khối xám tạm) giữ bảng đồ `list` đã chuyển vào bằng giao dịch.
+local function spawnDrop(position: Vector3, list: { Types.Stack }, name: string): BasePart
 	local part = Instance.new("Part")
-	part.Name = "Dropped"
-	part.Size = Vector3.new(1.2, 0.5, 1.2)
+	part.Name = "DropChest"
+	part.Size = Vector3.new(1.6, 1, 1.2)
 	part.Anchored = true
 	part.CanCollide = false
 	part.Color = Color3.fromRGB(165, 165, 165)
 	part.Material = Enum.Material.SmoothPlastic
-	part.CFrame = CFrame.new(position.X, 0.3, position.Z)
-	part:SetAttribute("ItemId", stack.id)
-	part:SetAttribute("Count", stack.count)
+	part.CFrame = CFrame.new(position)
+	part:SetAttribute("TitleKey", "container.drop_chest")
 	contents[part] = list
 	names[part] = name
-	CollectionService:AddTag(part, GROUND_TAG)
+	local drop: Drop = { part = part, list = list }
+	table.insert(drops, drop)
+	CollectionService:AddTag(part, CONTAINER_TAG)
+	CollectionService:AddTag(part, DROP_TAG)
 	CollectionService:AddTag(part, "VisionTarget")
 	part.Destroying:Connect(function()
 		contents[part] = nil
 		names[part] = nil
+		local index = table.find(drops, drop)
+		if index then
+			table.remove(drops, index)
+		end
 	end)
-	local folder = workspace:FindFirstChild("GroundItems")
-	if folder == nil then
-		local created = Instance.new("Folder")
-		created.Name = "GroundItems"
-		created.Parent = workspace
-		folder = created
+	part.Parent = groundFolder()
+	return part
+end
+
+-- Rương đồ rơi lấy hết thì biến mất (D-051 G16).
+local function removeIfEmpty(target: Instance)
+	local list = contents[target]
+	if not CollectionService:HasTag(target, DROP_TAG) or list == nil or #list > 0 then
+		return
 	end
-	part.Parent = folder
+	for player, current in viewing do
+		if current == target then
+			close(player)
+		end
+	end
+	target:Destroy()
+end
+
+export type DropHandle = {
+	list: { Types.Stack }, -- bỏ đồ vào đây trong giao dịch
+	place: TransactionService.Place, -- đưa vào TransactionService.run cùng các chỗ khác
+	open: () -> (), -- gọi sau khi giao dịch xong: dựng rương mới nếu có đồ, cập nhật người đang xem
+}
+
+-- Rương đồ rơi cho đồ người chơi vứt ra hay đồ thừa (ví dụ đạn cũ khi thay đạn mà balo đầy): rương gần
+-- chỗ người chơi trong bán kính gom thì dùng chung, không có thì rương mới. nil nếu người chơi không còn sống.
+function ContainerService.newDrop(player: Player): DropHandle?
+	local position = dropPosition(player)
+	if position == nil then
+		return nil
+	end
+	local existing = nearestDrop(position)
+	if existing then
+		local part = existing.part
+		return {
+			list = existing.list,
+			place = placeOf(part, existing.list),
+			open = function()
+				refresh(part)
+				removeIfEmpty(part)
+			end,
+		}
+	end
+	nameCounter += 1
+	local name = `DropChest:{nameCounter}`
+	local list: { Types.Stack } = {}
+	local opened = false
+	return {
+		list = list,
+		place = TransactionService.stacks(name, list),
+		open = function()
+			if not opened and #list > 0 then
+				opened = true
+				spawnDrop(position, list, name)
+			end
+		end,
+	}
+end
+
+-- Đồ có sẵn trên một vật chứa (ví dụ giáp, mũ của lính với độ bền đã mòn trong trận): sinh ra bằng
+-- tx:create trong cùng giao dịch với lần bốc bảng tỉ lệ ở lần mở đầu tiên. Gọi trước lần mở đầu.
+function ContainerService.addOnOpen(target: Instance, stacks: { Types.Stack }, reason: string)
+	if contents[target] ~= nil then
+		Log.warn(`addOnOpen: {target:GetFullName()} đã mở rồi, bỏ qua {#stacks} món`)
+		return
+	end
+	local entry = pending[target]
+	if entry == nil then
+		entry = { stacks = {}, reason = reason }
+		pending[target] = entry
+		target.Destroying:Connect(function()
+			pending[target] = nil
+		end)
+	end
+	for _, stack in stacks do
+		table.insert((entry :: any).stacks, stack)
+	end
 end
 
 local function onInteract(player: Player, target: any)
@@ -219,20 +349,6 @@ local function onInteract(player: Player, target: any)
 		return
 	end
 	local instance = target :: Instance
-	if CollectionService:HasTag(instance, GROUND_TAG) then
-		local list = contentsOf(instance, player)
-		local places = { TransactionService.body(player, inv), placeOf(instance, list) }
-		TransactionService.run(player, "pick_up", places, function()
-			return Inventory.takeAll(list, inv, Items.byId, Config.baseCells) > 0
-		end)
-		InventoryService.changed(player)
-		if #list == 0 then
-			instance:Destroy()
-		else
-			instance:SetAttribute("Count", list[1].count)
-		end
-		return
-	end
 	if not CollectionService:HasTag(instance, CONTAINER_TAG) or viewing[player] == instance then
 		return
 	end
@@ -281,6 +397,56 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 	return target, contentsOf(target, player)
 end
 
+local PLACES = { cell = true, safe = true, equip = true, container = true }
+
+local function validPlace(place: any): boolean
+	return type(place) == "string" and PLACES[place] == true
+end
+
+-- Kiểu của khóa theo chỗ (giới hạn thật do Util/InventoryMove kiểm).
+local function validKey(place: string, key: any): boolean
+	if place == "equip" then
+		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
+	elseif place == "safe" then
+		return Net.isInt(key, 1, Config.safeCells)
+	end
+	return Net.isInt(key, 1, 999)
+end
+
+-- Chạy một thao tác chuyển đồ trong một giao dịch: túi đồ, cộng vật đang mở nếu có.
+-- `needsContainer`: thao tác đụng vật đang mở thì phải đang mở một vật còn trong tầm.
+local function runMove(player: Player, reason: string, needsContainer: boolean, apply: (any) -> boolean)
+	local inv = InventoryService.get(player)
+	if inv == nil or rootOf(player) == nil then
+		return
+	end
+	local target, list = viewed(player)
+	if needsContainer and list == nil then
+		return
+	end
+	local places = { TransactionService.body(player, inv) }
+	if target and list then
+		table.insert(places, placeOf(target, list))
+	end
+	local ctx: InventoryMove.Context = {
+		inv = inv,
+		defs = Items.byId,
+		baseCells = Config.baseCells,
+		safeCells = Config.safeCells,
+		container = list,
+	}
+	local done = TransactionService.run(player, reason, places, function()
+		return apply(ctx)
+	end)
+	if done then
+		InventoryService.changed(player)
+	end
+	if target then
+		refresh(target)
+		removeIfEmpty(target)
+	end
+end
+
 -- Kiểm chỗ lấy đồ trong túi do client gửi: ô balo, ô trang bị hoặc ô an toàn.
 local function validFrom(from: any, key: any): boolean
 	if from == "cell" then
@@ -318,6 +484,7 @@ function ContainerService:Start()
 			InventoryService.changed(player)
 		end
 		refresh(target)
+		removeIfEmpty(target)
 	end)
 
 	Net.on("TakeAll", function(player: Player)
@@ -334,6 +501,7 @@ function ContainerService:Start()
 			InventoryService.changed(player)
 		end
 		refresh(target)
+		removeIfEmpty(target)
 	end)
 
 	Net.on("PutItem", function(player: Player, from: any, key: any)
@@ -363,17 +531,50 @@ function ContainerService:Start()
 		if not validFrom(from, key) then
 			return
 		end
-		local dropped: { Types.Stack } = {}
-		nameCounter += 1
-		local name = `Dropped:{nameCounter}`
-		local places = { TransactionService.body(player, inv), TransactionService.stacks(name, dropped) }
+		local drop = ContainerService.newDrop(player)
+		if drop == nil then
+			return
+		end
+		local places = { TransactionService.body(player, inv), drop.place }
 		local done = TransactionService.run(player, "drop", places, function()
-			return Inventory.putInto(dropped, inv, Items.byId, Config.baseCells, from, key)
+			return Inventory.putInto(drop.list, inv, Items.byId, Config.baseCells, from, key)
 		end)
-		if done and dropped[1] then
-			spawnGround(player, dropped, name)
+		if done then
 			InventoryService.changed(player)
 		end
+		drop.open()
+	end)
+
+	-- Kéo thả, tách chồng, chuyển nhanh (GĐ1.1, D-026).
+	Net.on("MoveItem", function(player: Player, from: any, key: any, to: any, toKey: any)
+		if not validPlace(from) or not validPlace(to) or not validKey(from, key) then
+			return
+		end
+		if toKey ~= nil and not validKey(to, toKey) then
+			return
+		end
+		local needsContainer = from == "container" or to == "container"
+		runMove(player, "move", needsContainer, function(ctx)
+			return InventoryMove.move(ctx, from, key, to, toKey)
+		end)
+	end)
+
+	Net.on("SplitStack", function(player: Player, from: any, key: any, count: any)
+		if from == "equip" or not validPlace(from) or not validKey(from, key) or not Net.isInt(count, 1, 9999) then
+			return
+		end
+		runMove(player, "split", from == "container", function(ctx)
+			return InventoryMove.split(ctx, from, key, count)
+		end)
+	end)
+
+	Net.on("QuickMove", function(player: Player, from: any, key: any)
+		if not validPlace(from) or not validKey(from, key) then
+			return
+		end
+		runMove(player, "quick_move", from == "container", function(ctx)
+			return InventoryMove.quickMove(ctx, from, key)
+		end)
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
