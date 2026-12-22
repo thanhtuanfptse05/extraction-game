@@ -4,7 +4,11 @@
 return table.freeze({
 	baseCells = 6, -- không balo
 	safeCells = 2, -- ô an toàn mặc định 2 ô (D-012, số của thiết kế, không phải số tạm)
-	quickSlots = 4, -- phím 4 đến 7
+	-- Ngăn dùng nhanh cố định khi không đeo túi đeo ngực (D-086). TẠM: thiết kế chỉ nói "vài ô"; 4 để giữ
+	-- bản vẽ GĐ1.6 (phím 4 đến 7). Túi đeo ngực thêm ngăn sau các ô này (ItemDef.pouches, D-087).
+	quickSlots = 4,
+	-- Tối đa số ngăn dùng nhanh kể cả túi đeo ngực: phím 4, 5, 6, 7, 8, 9, 0. TẠM.
+	quickMax = 7,
 	openTime = 1.5, -- giây chờ khi mở vật chứa
 	interactRange = 7, -- stud, phải đứng gần thế này mới lục, nhặt
 	closeRange = 10, -- đi xa hơn thì màn chuyển đồ tự đóng

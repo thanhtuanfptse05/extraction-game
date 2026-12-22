@@ -8,10 +8,15 @@
 --     mác khóa (hợp đồng v3).
 --   * Số ô = ô gốc + ô của balo đang đeo. Trọng lượng không chặn nhặt (quá tải chỉ làm chậm).
 --   * Trang bị: balo, 2 ô súng, cận chiến, giáp thân, 1 ô đội đầu.
---   * Ô an toàn (D-012): ngăn riêng dưới balo, không chứa món trang bị (vũ khí, giáp, balo, mũ, đèn).
+--   * Ô an toàn (D-012): ngăn riêng dưới balo, không chứa món trang bị (vũ khí, giáp, balo, mũ, đèn, túi ngực).
+--   * Ngăn dùng nhanh (D-084 đến D-087, hợp đồng v5): ngăn chứa đồ thật như ô balo. Số ngăn = ô cố định
+--     (Config/Inventory.quickSlots) cộng ngăn của túi đeo ngực đang đeo. Tính vào trọng lượng; chết thì mất.
+--     Tháo hay đổi sang túi ít ngăn hơn: đồ ở ngăn thừa sang ô balo trống, không đủ chỗ thì không cho (T7).
+--     Nhặt đồ không tự vào ngăn dùng nhanh (TẠM): người chơi tự kéo vào.
 --   * Mỗi món là một bản ghi có uid (hợp đồng v3). Chuyển chỗ giữ uid; tạo mới hay tách chồng lấy uid
 --     mới từ `Inventory.newUid` (server đặt nguồn uid lúc khởi động, test dùng bộ đếm).
 
+local Config = require("../Config/Inventory")
 local Types = require("../Contracts/Types")
 
 type Inventory = Types.Inventory
@@ -21,7 +26,7 @@ type Defs = { [string]: ItemDef }
 
 local Inventory = {}
 
-Inventory.EQUIP_SLOTS = table.freeze({ "backpack", "gun1", "gun2", "melee", "armor", "head" })
+Inventory.EQUIP_SLOTS = table.freeze({ "backpack", "gun1", "gun2", "melee", "armor", "head", "rig" })
 
 -- Ô trang bị của từng nhóm đồ. Nhóm không có trong bảng thì không trang bị được.
 local SLOTS_BY_KIND: { [string]: { string } } = {
@@ -31,9 +36,10 @@ local SLOTS_BY_KIND: { [string]: { string } } = {
 	armor = { "armor" },
 	helmet = { "head" },
 	headgear = { "head" },
+	rig = { "rig" },
 }
 
--- Nhóm đồ không được nằm trong ô an toàn (D-012, D-020, D-037): món trang bị và đèn.
+-- Nhóm đồ không được nằm trong ô an toàn (D-012, D-020, D-037, D-087): món trang bị, đèn, túi đeo ngực.
 local NOT_IN_SAFE: { [string]: boolean } = {
 	gun = true,
 	melee = true,
@@ -42,6 +48,7 @@ local NOT_IN_SAFE: { [string]: boolean } = {
 	helmet = true,
 	headgear = true,
 	light = true,
+	rig = true,
 }
 
 local uidCounter = 0
@@ -118,10 +125,50 @@ function Inventory.clone(inv: Inventory): Inventory
 	for index, stack in inv.safe do
 		result.safe[index] = copyStack(stack)
 	end
-	for index, id in inv.quick do
-		result.quick[index] = id
+	for index, stack in inv.quick do
+		result.quick[index] = copyStack(stack)
 	end
 	return result
+end
+
+-- Số ngăn dùng nhanh: ô cố định cộng ngăn của túi đeo ngực đang đeo (D-086, D-087), tối đa quickMax.
+function Inventory.quickCount(inv: Inventory, defs: Defs): number
+	local rig = inv.equipment.rig
+	local def = if rig then defs[rig.id] else nil
+	return math.min(Config.quickSlots + (if def and def.pouches then def.pouches else 0), Config.quickMax)
+end
+
+-- Sau khi tháo hay đổi túi đeo ngực: đồ ở ngăn thừa (ngoài số ngăn mới) sang ô balo trống, theo thứ tự
+-- (D-087 T7, không món nào rơi ra đất). Không đủ ô trống thì không đổi gì và trả về false.
+function Inventory.fitQuick(inv: Inventory, defs: Defs, baseCells: number): boolean
+	local count = Inventory.quickCount(inv, defs)
+	local extra: { number } = {}
+	for index in inv.quick do
+		if index > count then
+			table.insert(extra, index)
+		end
+	end
+	if #extra == 0 then
+		return true
+	end
+	table.sort(extra)
+	local free: { number } = {}
+	for index = 1, Inventory.cellCount(inv, defs, baseCells) do
+		if #free == #extra then
+			break
+		end
+		if inv.cells[index] == nil then
+			table.insert(free, index)
+		end
+	end
+	if #free < #extra then
+		return false
+	end
+	for order, index in extra do
+		inv.cells[free[order]] = inv.quick[index]
+		inv.quick[index] = nil
+	end
+	return true
 end
 
 -- Số ô dùng được.
@@ -156,13 +203,17 @@ function Inventory.weight(inv: Inventory, defs: Defs): number
 	for _, stack in inv.safe do
 		add(stack)
 	end
+	for _, stack in inv.quick do
+		add(stack)
+	end
 	return total
 end
 
 -- Tổng giá trị (màn tổng kết A7).
 function Inventory.value(inv: Inventory, defs: Defs): number
 	local total = 0
-	for _, list in { inv.equipment :: { [any]: Stack }, inv.cells :: { [any]: Stack }, inv.safe :: { [any]: Stack } } do
+	local lists: { { [any]: Stack } } = { inv.equipment, inv.cells, inv.safe, inv.quick }
+	for _, list in lists do
 		for _, stack in list do
 			local def = defs[stack.id]
 			if def then
@@ -173,24 +224,46 @@ function Inventory.value(inv: Inventory, defs: Defs): number
 	return total
 end
 
--- Số lượng một loại đồ trong các ô (không tính trang bị).
+-- Đồ mang theo để dùng: ô balo theo thứ tự ô, rồi ngăn dùng nhanh theo thứ tự ngăn (không gồm trang bị,
+-- ô an toàn). Mảng mới mỗi lần gọi. Dùng chỗ này thay cho `inv.cells` khi tìm đạn, đồ dùng, đồ sửa
+-- (thiết kế mục 3: thay đạn lấy cả đạn trong ngăn dùng nhanh).
+function Inventory.carried(inv: Inventory): { Stack }
+	local result: { Stack } = {}
+	for _, list in { inv.cells, inv.quick } do
+		local keys: { number } = {}
+		for index in list do
+			table.insert(keys, index)
+		end
+		table.sort(keys)
+		for _, index in keys do
+			table.insert(result, list[index])
+		end
+	end
+	return result
+end
+
+-- Số lượng một loại đồ trong ô balo và ngăn dùng nhanh (không tính trang bị, ô an toàn).
 function Inventory.countOf(inv: Inventory, id: string): number
 	local total = 0
-	for _, stack in inv.cells do
-		if stack.id == id then
-			total += stack.count
+	for _, list in { inv.cells, inv.quick } do
+		for _, stack in list do
+			if stack.id == id then
+				total += stack.count
+			end
 		end
 	end
 	return total
 end
 
--- Số đạn của một loại đạn trong các ô (D-020: súng nạp mọi món đạn cùng loại).
+-- Số đạn của một loại đạn trong ô balo và ngăn dùng nhanh (D-020: súng nạp mọi món đạn cùng loại).
 function Inventory.ammoCount(inv: Inventory, defs: Defs, ammoType: string): number
 	local total = 0
-	for _, stack in inv.cells do
-		local def = defs[stack.id]
-		if def and def.kind == "ammo" and def.ammoType == ammoType then
-			total += stack.count
+	for _, list in { inv.cells, inv.quick } do
+		for _, stack in list do
+			local def = defs[stack.id]
+			if def and def.kind == "ammo" and def.ammoType == ammoType then
+				total += stack.count
+			end
 		end
 	end
 	return total
@@ -205,19 +278,16 @@ function Inventory.pickAmmo(inv: Inventory, defs: Defs, ammoType: string, prefer
 			return preferred
 		end
 	end
-	local best: number? = nil
-	local found: string? = nil
-	for index, stack in inv.cells do
+	for _, stack in Inventory.carried(inv) do
 		local def = defs[stack.id]
-		if def and def.kind == "ammo" and def.ammoType == ammoType and (best == nil or index < best) then
-			best = index
-			found = stack.id
+		if def and def.kind == "ammo" and def.ammoType == ammoType then
+			return stack.id
 		end
 	end
-	return found
+	return nil
 end
 
--- Mọi bản ghi trên người: trang bị, ô balo, ô an toàn.
+-- Mọi bản ghi trên người: trang bị, ô balo, ô an toàn, ngăn dùng nhanh.
 function Inventory.each(inv: Inventory, callback: (Stack, string, any) -> ())
 	for slot, stack in inv.equipment do
 		callback(stack, "equip", slot)
@@ -227,6 +297,9 @@ function Inventory.each(inv: Inventory, callback: (Stack, string, any) -> ())
 	end
 	for index, stack in inv.safe do
 		callback(stack, "safe", index)
+	end
+	for index, stack in inv.quick do
+		callback(stack, "quick", index)
 	end
 end
 
@@ -368,41 +441,91 @@ function Inventory.room(inv: Inventory, defs: Defs, baseCells: number, id: strin
 	return room
 end
 
--- Lấy bớt `count` đơn vị `id` từ các ô (ô cuối trước). Trả về số đã lấy.
+-- Lấy bớt `count` đơn vị `id`: ô balo trước (ô cuối trước), rồi ngăn dùng nhanh (ngăn cuối trước).
+-- Trả về số đã lấy. Thứ tự balo trước ngăn là TẠM: thiết kế chỉ nói thay đạn lấy được từ cả hai.
 function Inventory.consume(inv: Inventory, id: string, count: number): number
 	local taken = 0
-	local indices: { number } = {}
-	for index, stack in inv.cells do
-		if stack.id == id then
-			table.insert(indices, index)
+	for _, list in { inv.cells, inv.quick } do
+		local indices: { number } = {}
+		for index, stack in list do
+			if stack.id == id then
+				table.insert(indices, index)
+			end
 		end
-	end
-	table.sort(indices, function(a: number, b: number): boolean
-		return a > b
-	end)
-	for _, index in indices do
-		if taken >= count then
-			break
-		end
-		local stack = inv.cells[index]
-		local moved = math.min(stack.count, count - taken)
-		stack.count -= moved
-		taken += moved
-		if stack.count <= 0 then
-			inv.cells[index] = nil
+		table.sort(indices, function(a: number, b: number): boolean
+			return a > b
+		end)
+		for _, index in indices do
+			if taken >= count then
+				return taken
+			end
+			local stack = list[index]
+			local moved = math.min(stack.count, count - taken)
+			stack.count -= moved
+			taken += moved
+			if stack.count <= 0 then
+				list[index] = nil
+			end
 		end
 	end
 	return taken
 end
 
--- Lấy hẳn một ô hay một ô trang bị ra khỏi túi. Trả về chồng đồ đã lấy, hoặc nil.
--- Không được lấy balo khi các ô của balo còn đồ.
-function Inventory.removeAt(inv: Inventory, _defs: Defs, baseCells: number, from: string, key: any): Stack?
-	if from == "cell" or from == "safe" then
+-- Lấy bớt `count` đơn vị từ đúng một ô balo hay một ngăn dùng nhanh (phím dùng nhanh dùng món trong ngăn
+-- của phím đó). Trả về số đã lấy; hết thì ô trống.
+function Inventory.consumeAt(inv: Inventory, place: string, key: number, count: number): number
+	local list: { [number]: Stack }? = if place == "cell" then inv.cells elseif place == "quick" then inv.quick else nil
+	local stack = if list then list[key] else nil
+	if list == nil or stack == nil or count <= 0 then
+		return 0
+	end
+	local moved = math.min(stack.count, count)
+	stack.count -= moved
+	if stack.count <= 0 then
+		list[key] = nil
+	end
+	return moved
+end
+
+-- Chuyển chồng đầu tiên của `id` trong ô balo sang ngăn dùng nhanh trống đầu tiên (bộ đồ mẫu đặt sẵn đồ
+-- dùng được vào ngăn). Loại đồ đã có ở một ngăn thì thôi. Trả về true nếu có chuyển.
+function Inventory.toQuick(inv: Inventory, defs: Defs, id: string): boolean
+	for _, stack in inv.quick do
+		if stack.id == id then
+			return false
+		end
+	end
+	local from: number? = nil
+	for index, stack in inv.cells do
+		if stack.id == id and (from == nil or index < from) then
+			from = index
+		end
+	end
+	if from == nil then
+		return false
+	end
+	for slot = 1, Inventory.quickCount(inv, defs) do
+		if inv.quick[slot] == nil then
+			inv.quick[slot] = inv.cells[from]
+			inv.cells[from] = nil
+			return true
+		end
+	end
+	return false
+end
+
+-- Lấy hẳn một ô, một ngăn dùng nhanh hay một ô trang bị ra khỏi túi. Trả về chồng đồ đã lấy, hoặc nil.
+-- Không được lấy balo khi các ô của balo còn đồ. Lấy túi đeo ngực thì đồ ở ngăn thừa sang ô balo trống
+-- (Inventory.fitQuick), không đủ chỗ thì không lấy.
+function Inventory.removeAt(inv: Inventory, defs: Defs, baseCells: number, from: string, key: any): Stack?
+	if from == "cell" or from == "safe" or from == "quick" then
 		if type(key) ~= "number" then
 			return nil
 		end
-		local list: { [number]: Stack? } = if from == "cell" then inv.cells else inv.safe
+		local list: { [number]: Stack? } = if from == "cell"
+			then inv.cells
+			elseif from == "safe" then inv.safe
+			else inv.quick
 		local stack = list[key]
 		list[key] = nil
 		return stack
@@ -422,6 +545,10 @@ function Inventory.removeAt(inv: Inventory, _defs: Defs, baseCells: number, from
 			end
 		end
 		inv.equipment[key] = nil
+		if key == "rig" and not Inventory.fitQuick(inv, defs, baseCells) then
+			inv.equipment[key] = stack
+			return nil
+		end
 		return stack
 	end
 	return nil
@@ -506,6 +633,12 @@ function Inventory.equipFromCell(inv: Inventory, defs: Defs, baseCells: number, 
 	end
 	inv.equipment[slot] = stack
 	inv.cells[cell] = old
+	if slot == "rig" and not Inventory.fitQuick(inv, defs, baseCells) then
+		-- Đổi sang túi ít ngăn hơn mà đồ ở ngăn thừa không có chỗ (D-087 T7).
+		inv.equipment[slot] = old
+		inv.cells[cell] = stack
+		return false
+	end
 	return true
 end
 
@@ -526,11 +659,12 @@ function Inventory.unequip(inv: Inventory, defs: Defs, baseCells: number, slot: 
 	if free == nil then
 		return false
 	end
-	local removed = Inventory.removeAt(inv, defs, baseCells, "equip", slot)
-	if removed == nil then
+	-- Giữ ô trước, để đồ ở ngăn thừa của túi đeo ngực (nếu tháo túi) không lấy mất ô này.
+	inv.cells[free] = stack
+	if Inventory.removeAt(inv, defs, baseCells, "equip", slot) == nil then
+		inv.cells[free] = nil
 		return false
 	end
-	inv.cells[free] = removed
 	return true
 end
 
@@ -656,6 +790,13 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 		local def = defs[stack.id]
 		if def and not Inventory.safeAllows(def) then
 			table.insert(problems, `ô an toàn {index}: không được chứa {def.kind}`)
+		end
+	end
+	local quickLimit = Inventory.quickCount(inv, defs)
+	for index, stack in inv.quick do
+		check(stack, `ngăn dùng nhanh {index}`)
+		if index < 1 or index > quickLimit or index ~= math.floor(index) then
+			table.insert(problems, `ngăn dùng nhanh {index}: ngoài giới hạn {quickLimit}`)
 		end
 	end
 	for slot, stack in inv.equipment do

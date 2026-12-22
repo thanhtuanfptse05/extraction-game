@@ -5,7 +5,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Bar = require(script.Parent.Kit.Bar)
+local Label = require(script.Parent.Kit.Label)
+local Panel = require(script.Parent.Kit.Panel)
 local Theme = require(script.Parent.Theme)
+local Tokens = require(script.Parent.Kit.Tokens)
+
+local PANEL_WIDTH = 300
+local TIME_WIDTH = 64 -- chỗ cho "0,9 s" bên phải
 
 export type Action = {
 	labelKey: string,
@@ -45,17 +52,27 @@ function ProgressHud.create(parent: Instance): Hud
 	gui.DisplayOrder = 11
 	scaled(gui)
 
-	-- Thanh tiến trình
-	local panel = Theme.panelFrame("Progress")
+	-- Thanh tiến trình theo bản vẽ GĐ1.6 2b khung 3 (đã duyệt): khung kem của bộ khung UI, tên việc bên
+	-- trái ("Đang mở · Thùng gỗ"), giây còn lại bên phải, thanh xanh lá bên dưới.
+	local size = Tokens.size
+	local panel = Instance.new("Frame")
+	panel.Name = "Progress"
 	panel.AnchorPoint = Vector2.new(0.5, 0)
 	panel.Position = UDim2.new(0.5, 0, 0.5, 60)
-	panel.Size = UDim2.fromOffset(230, 0)
+	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.Visible = false
 	panel.Parent = gui
+	Panel.decorate(panel, size.cellCorner)
+	local panelStroke = Instance.new("UIStroke")
+	panelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	panelStroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	panelStroke.Color = Color3.fromHex(Tokens.color.outline)
+	panelStroke.Thickness = size.stroke
+	panelStroke.Parent = panel
 	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 7)
-	padding.PaddingBottom = UDim.new(0, 8)
+	padding.PaddingTop = UDim.new(0, 8)
+	padding.PaddingBottom = UDim.new(0, 10)
 	padding.PaddingLeft = UDim.new(0, 12)
 	padding.PaddingRight = UDim.new(0, 12)
 	padding.Parent = panel
@@ -66,23 +83,37 @@ function ProgressHud.create(parent: Instance): Hud
 	local top = Instance.new("Frame")
 	top.Name = "Top"
 	top.BackgroundTransparency = 1
-	top.Size = UDim2.new(1, 0, 0, 14)
+	top.Size = UDim2.fromScale(1, 0)
 	top.AutomaticSize = Enum.AutomaticSize.Y
 	top.LayoutOrder = 1
 	top.Parent = panel
-	local label = Theme.label("Label", 12)
-	label.Size = UDim2.new(0.72, 0, 0, 14)
-	label.AutomaticSize = Enum.AutomaticSize.Y
-	label.Parent = top
-	local timeLabel = Theme.label("Time", 12)
-	timeLabel.AnchorPoint = Vector2.new(1, 0)
-	timeLabel.Position = UDim2.fromScale(1, 0)
-	timeLabel.Size = UDim2.new(0.28, 0, 0, 14)
-	timeLabel.TextXAlignment = Enum.TextXAlignment.Right
-	timeLabel.Parent = top
-	local track, fill = Theme.bar("Bar", 5, Theme.green)
-	track.LayoutOrder = 2
-	track.Parent = panel
+	local label = Label.create({
+		name = "Label",
+		style = "small",
+		bold = true,
+		color = Color3.fromHex(Tokens.color.frameText),
+		wrap = true,
+		parent = top,
+	})
+	label.instance.AutomaticSize = Enum.AutomaticSize.Y
+	label.instance.Size = UDim2.new(1, -TIME_WIDTH, 0, 0)
+	local timeLabel = Label.create({
+		name = "Time",
+		style = "small",
+		bold = true,
+		color = Color3.fromHex(Tokens.color.frameText),
+		xAlign = Enum.TextXAlignment.Right,
+		parent = top,
+	})
+	timeLabel.instance.AnchorPoint = Vector2.new(1, 0)
+	timeLabel.instance.Position = UDim2.fromScale(1, 0)
+	local bar = Bar.create({
+		name = "Bar",
+		color = Color3.fromHex(Tokens.button.primary.bottom),
+		height = 12,
+		layoutOrder = 2,
+		parent = panel,
+	})
 
 	-- Gợi ý phím
 	local prompt = Theme.panelFrame("Prompt")
@@ -130,10 +161,9 @@ function ProgressHud.create(parent: Instance): Hud
 		if current then
 			local elapsed = os.clock() - current.startedAt
 			local left = math.max(0, current.duration - elapsed)
-			label.Text = Text.get(current.labelKey, current.labelArgs)
-			timeLabel.Text =
-				Text.get("action.seconds_left", { seconds = Text.number(math.floor(left * 10 + 0.5) / 10) })
-			fill.Size = UDim2.fromScale(math.clamp(elapsed / current.duration, 0, 1), 1)
+			label.setKey(current.labelKey, current.labelArgs)
+			timeLabel.setKey("action.seconds_left", { seconds = Text.number(math.floor(left * 10 + 0.5) / 10) })
+			bar.set(math.clamp(elapsed / current.duration, 0, 1))
 		end
 		local showPrompt = promptState.key ~= nil and promptState.textKey ~= nil and current == nil
 		prompt.Visible = showPrompt

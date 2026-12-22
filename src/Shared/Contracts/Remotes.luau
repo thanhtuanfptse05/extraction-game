@@ -50,19 +50,24 @@ local Remotes: { [string]: RemoteSpec } = {
 	TakeAll = { direction = "toServer", args = {}, rate = 4 },
 	PutItem = {
 		direction = "toServer",
-		args = { 'from: "cell" | "equip" | "safe"', "key: number | string" },
+		args = { 'from: "cell" | "equip" | "safe" | "quick"', "key: number | string" },
 		rate = 20,
 	},
 	EquipItem = { direction = "toServer", args = { "cell: number" }, rate = 10 },
 	UnequipItem = { direction = "toServer", args = { "slot: string" }, rate = 10 },
 	DropItem = {
 		direction = "toServer",
-		args = { 'from: "cell" | "equip" | "safe"', "key: number | string" },
+		args = { 'from: "cell" | "equip" | "safe" | "quick"', "key: number | string" },
 		rate = 10,
 	},
-	UseQuick = { direction = "toServer", args = { "slot: number (1..4)" }, rate = 6 },
-	SetQuick = { direction = "toServer", args = { "slot: number (1..4)", "item: string?" }, rate = 10 },
-	Inventory = { direction = "toClient", args = { "inventory: Inventory", "info: { cells, capacity, weight }" } },
+	-- Phím 4, 5, 6...: dùng món nằm trong ngăn dùng nhanh `slot` (hợp đồng v5: ngăn chứa đồ thật, D-084).
+	UseQuick = { direction = "toServer", args = { "slot: number (1..Config.Inventory.quickMax)" }, rate = 6 },
+	-- Nút Dùng trong màn túi đồ (GĐ1.1, bản vẽ GĐ1.6 bản 1): dùng một món theo id, như ô dùng nhanh.
+	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },
+	Inventory = {
+		direction = "toClient",
+		args = { "inventory: Inventory", "info: { cells, capacity, weight, quick (số ngăn dùng nhanh) }" },
+	},
 	ActionProgress = {
 		direction = "toClient",
 		args = { "action: { kind, labelKey, duration, startedAt }?" },
@@ -79,25 +84,31 @@ local Remotes: { [string]: RemoteSpec } = {
 
 	-- Túi đồ đầy đủ (GĐ1.1, D-026): kéo thả giữa các chỗ, tách chồng, chuyển nhanh.
 	-- Chỗ: "cell" ô balo (key số), "equip" ô trang bị (key EquipSlot), "safe" ô an toàn (key số),
-	-- "container" vật đang mở (key số, theo thứ tự trong ContainerView).
+	-- "quick" ngăn dùng nhanh (key số, hợp đồng v5), "container" vật đang mở (key số, theo thứ tự trong ContainerView).
 	MoveItem = {
 		direction = "toServer",
 		args = {
-			'from: "cell" | "equip" | "safe" | "container"',
+			'from: "cell" | "equip" | "safe" | "quick" | "container"',
 			"key: number | string",
-			'to: "cell" | "equip" | "safe" | "container"',
+			'to: "cell" | "equip" | "safe" | "quick" | "container"',
 			"toKey: number | string | nil (nil = ô trống đầu tiên hợp lệ)",
 		},
 		rate = 20,
 	},
 	SplitStack = {
 		direction = "toServer",
-		args = { 'from: "cell" | "safe" | "container"', "key: number", "count: number (1..số trong chồng - 1)" },
+		args = {
+			'from: "cell" | "safe" | "quick" | "container"',
+			"key: number",
+			"count: number (1..số trong chồng - 1)",
+			'to: "cell" | "safe" | "quick" | "container" | nil (nil = ô trống đầu tiên cùng chỗ)',
+			"toKey: number | nil (có to thì bắt buộc)",
+		},
 		rate = 10,
 	},
 	QuickMove = {
 		direction = "toServer",
-		args = { 'from: "cell" | "equip" | "safe" | "container"', "key: number | string" },
+		args = { 'from: "cell" | "equip" | "safe" | "quick" | "container"', "key: number | string" },
 		rate = 20,
 	},
 

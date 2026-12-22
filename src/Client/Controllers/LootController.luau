@@ -1,27 +1,42 @@
 --!strict
--- Mở màn balo (Tab) và màn lục đồ (khi server mở xong vật chứa); chuyển lệnh của người chơi lên server.
--- Server giữ túi đồ và vật chứa; máy người chơi chỉ hiện bản sao và gửi yêu cầu (kế hoạch A6).
+-- Màn túi đồ (Tab) và lục đồ (GĐ1.1 đợt 2; bản vẽ GĐ1.6 bản 1 và bản 2 đã duyệt). Chuyển thao tác của người
+-- chơi lên server; server giữ túi đồ và vật chứa, máy người chơi chỉ hiện bản sao và gửi yêu cầu.
+--   * Tab mở hay đóng màn. Mở balo gần một rương đồ rơi thì bảng phải là rương đó, không chờ (D-026).
+--   * Server mở xong một vật chứa thì màn mở với vật đó ở bảng phải.
+--   * Hàng thẻ trên bảng phải: các thứ lục được ở gần; bấm thẻ khác để đổi mà không đóng màn. Đổi sang vật
+--     chưa lục thì vẫn chờ mở như thường (bảng phải ghi "Đang mở").
+--   * F khi màn mở: lấy món đang chọn trong vật chứa.
 
+local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local InteractController = require(script.Parent.InteractController)
 local InventoryController = require(script.Parent.InventoryController)
-local LootScreen = require(script.Parent.Parent.UI.LootScreen)
+local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local TOGGLE_KEY = Enum.KeyCode.Tab
 local TAKE_KEY = Enum.KeyCode.F
+local DROP_CHEST_TAG = "DropChest"
+local OPENING_TIMEOUT = Config.openTime + 2 -- giây chờ vật mới mở; quá thì bảng phải về chỗ vứt
+local TABS_EVERY = 0.25
 
 local LootController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local open = false
-local container: LootScreen.ContainerView? = nil
-local selection: LootScreen.Selection? = nil
-local screen: LootScreen.Screen? = nil
+local container: BagScreen.ContainerView? = nil
+local switching: { target: Instance, since: number }? = nil
+local selection: BagScreen.Ref? = nil
+local screen: BagScreen.Screen? = nil
 local blocked = false -- hết trận (màn tổng kết đang mở): không mở balo
+local tabs: { BagScreen.Tab } = {}
 
 local function render()
 	local current = screen
@@ -29,23 +44,38 @@ local function render()
 		return
 	end
 	local inventory, info = InventoryController.get()
-	-- Món đang chọn đã biến mất (bị lấy, bị vứt): bỏ chọn.
+	-- Món đang chọn đã biến mất (bị lấy, bị vứt, đổi vật chứa): bỏ chọn.
 	local sel = selection
 	if sel then
 		local exists = if sel.area == "equip"
 			then inventory.equipment[sel.key] ~= nil
 			elseif sel.area == "cell" then inventory.cells[sel.key] ~= nil
-			else container ~= nil and (container :: LootScreen.ContainerView).items[sel.key] ~= nil
+			elseif sel.area == "safe" then inventory.safe[sel.key] ~= nil
+			elseif sel.area == "quick" then inventory.quick[sel.key] ~= nil
+			else container ~= nil and not container.opening and container.items[sel.key] ~= nil
 		if not exists then
 			selection = nil
 		end
 	end
+	local view = container
+	local pending = switching
+	if pending and (view == nil or view.target ~= pending.target) then
+		local titleKey = pending.target:GetAttribute("TitleKey")
+		view = {
+			titleKey = if type(titleKey) == "string" then titleKey else "container.crate",
+			items = {},
+			target = pending.target,
+			opening = true,
+		}
+	end
 	current.render({
 		inventory = inventory,
 		cells = info.cells,
+		quick = info.quick,
 		capacity = info.capacity,
 		weight = info.weight,
-		container = container,
+		container = view,
+		tabs = if view then tabs else {},
 		selection = selection,
 	})
 end
@@ -57,6 +87,7 @@ local function setOpen(value: boolean)
 	open = value
 	if not value then
 		selection = nil
+		switching = nil
 		if container then
 			container = nil
 			Net.event("CloseContainer"):FireServer()
@@ -69,6 +100,38 @@ local function setOpen(value: boolean)
 	render()
 end
 
+-- Rương đồ rơi gần nhất trong tầm lục (mở balo gần rương thì thấy rương, D-026).
+local function nearbyDropChest(): Instance?
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return nil
+	end
+	local chests: { DropChest.Chest } = {}
+	local byId: { [string]: Instance } = {}
+	for index, chest in CollectionService:GetTagged(DROP_CHEST_TAG) do
+		if chest:IsA("BasePart") then
+			local id = tostring(index)
+			byId[id] = chest
+			local p = chest.Position
+			table.insert(chests, { id = id, position = { x = p.X, y = p.Y, z = p.Z } })
+		end
+	end
+	local at = root.Position
+	local nearest = DropChest.nearest(chests, { x = at.X, y = at.Y, z = at.Z }, Config.interactRange)
+	return if nearest then byId[nearest.id] else nil
+end
+
+local function openTarget(target: Instance)
+	if container and container.target == target then
+		return
+	end
+	switching = { target = target, since = os.clock() }
+	selection = nil
+	Net.event("Interact"):FireServer(target)
+	render()
+end
+
 -- Hết trận: đóng màn và không cho mở lại tới trận sau (RaidController gọi).
 function LootController.setBlocked(value: boolean)
 	blocked = value
@@ -77,70 +140,85 @@ function LootController.setBlocked(value: boolean)
 	end
 end
 
-local function onAction(action: LootScreen.Action)
-	local sel = selection
-	if action == "close" then
-		setOpen(false)
-		return
-	elseif action == "take_all" then
-		Net.event("TakeAll"):FireServer()
-		return
+local function stackOf(ref: BagScreen.Ref): Types.Stack?
+	local inventory = InventoryController.get()
+	if ref.area == "cell" then
+		return inventory.cells[ref.key]
+	elseif ref.area == "safe" then
+		return inventory.safe[ref.key]
+	elseif ref.area == "equip" then
+		return inventory.equipment[ref.key]
+	elseif container then
+		return container.items[ref.key]
 	end
-	if sel == nil then
-		return
-	end
-	local fromContainer = sel.area == "container"
-	local fromCell = sel.area == "cell"
-	local fromEquip = sel.area == "equip"
-	if action == "take" then
-		if fromContainer then
-			Net.event("TakeItem"):FireServer(sel.key)
+	return nil
+end
+
+local function onAction(name: string, ref: BagScreen.Ref)
+	if name == "take" then
+		if ref.area == "container" then
+			Net.event("MoveItem"):FireServer("container", ref.key, "cell", nil)
 		end
-	elseif action == "put" then
-		if not fromContainer then
-			Net.event("PutItem"):FireServer(sel.area, sel.key)
+	elseif name == "wear" or name == "equip" then
+		Net.event("MoveItem"):FireServer(ref.area, ref.key, "equip", nil)
+	elseif name == "unequip" then
+		Net.event("MoveItem"):FireServer("equip", ref.key, "cell", nil)
+	elseif name == "use" then
+		local stack = stackOf(ref)
+		if stack then
+			Net.event("UseItem"):FireServer(stack.id)
 		end
-	elseif action == "equip" then
-		if fromCell then
-			Net.event("EquipItem"):FireServer(sel.key)
-		end
-	elseif action == "unequip" then
-		if fromEquip then
-			Net.event("UnequipItem"):FireServer(sel.key)
-		end
-	elseif action == "drop" then
-		if not fromContainer then
-			Net.event("DropItem"):FireServer(sel.area, sel.key)
-		end
-	elseif string.sub(action, 1, 5) == "quick" and not fromContainer then
-		local inventory = InventoryController.get()
-		local stack = if sel.area == "cell" then inventory.cells[sel.key] else inventory.equipment[sel.key]
-		local slot = tonumber(string.sub(action, 6))
-		if stack and slot then
-			-- Bấm lại ô đang gán thì bỏ gán.
-			local item = if inventory.quick[slot] == stack.id then nil else stack.id
-			Net.event("SetQuick"):FireServer(slot, item)
+	elseif name == "drop" then
+		if ref.area ~= "container" then
+			Net.event("DropItem"):FireServer(ref.area, ref.key)
 		end
 	end
 end
 
 function LootController:Start()
 	local player = Players.LocalPlayer :: Player
-	screen = LootScreen.create(player:WaitForChild("PlayerGui"), function(newSelection)
-		selection = newSelection
-		render()
-	end, onAction)
+	screen = BagScreen.create(player:WaitForChild("PlayerGui") :: PlayerGui, {
+		select = function(ref: BagScreen.Ref?)
+			selection = ref
+			render()
+		end,
+		action = onAction,
+		move = function(from: BagScreen.Ref, to: BagScreen.Area, toKey: any)
+			Net.event("MoveItem"):FireServer(from.area, from.key, to, toKey)
+		end,
+		split = function(from: BagScreen.Ref, count: number, to: BagScreen.Area?, toKey: any)
+			Net.event("SplitStack"):FireServer(from.area, from.key, count, to, toKey)
+		end,
+		quickMove = function(ref: BagScreen.Ref)
+			Net.event("QuickMove"):FireServer(ref.area, ref.key)
+		end,
+		drop = function(ref: BagScreen.Ref)
+			Net.event("DropItem"):FireServer(ref.area, ref.key)
+		end,
+		takeAll = function()
+			Net.event("TakeAll"):FireServer()
+		end,
+		openTab = openTarget,
+		close = function()
+			setOpen(false)
+		end,
+	})
 
 	InventoryController.onChanged(render)
 
 	Net.event("ContainerView").OnClientEvent:Connect(function(view: any)
 		if type(view) == "table" and type(view.titleKey) == "string" and type(view.items) == "table" then
-			container = { titleKey = view.titleKey, items = view.items }
+			local target = if typeof(view.target) == "Instance" then view.target else nil
+			if container == nil or container.target ~= target then
+				selection = nil
+			end
+			container = { titleKey = view.titleKey, items = view.items, target = target }
+			switching = nil
 			setOpen(true)
 		else
 			local had = container ~= nil
 			container = nil
-			if had and open then
+			if had and open and switching == nil then
 				-- Server đóng (đi xa, chết): đóng cả màn.
 				open = false
 				selection = nil
@@ -163,12 +241,22 @@ function LootController:Start()
 				if blocked then
 					return Enum.ContextActionResult.Pass
 				end
-				setOpen(not open)
+				local opening = not open
+				setOpen(opening)
+				if opening and container == nil then
+					local chest = nearbyDropChest()
+					if chest then
+						openTarget(chest)
+					end
+				end
 				return Enum.ContextActionResult.Sink
 			end
 			-- F khi màn đang mở: lấy món đang chọn trong vật chứa.
 			if input.KeyCode == TAKE_KEY and open then
-				onAction("take")
+				local sel = selection
+				if sel and sel.area == "container" then
+					onAction("take", sel)
+				end
 				return Enum.ContextActionResult.Sink
 			end
 			return Enum.ContextActionResult.Pass
@@ -178,6 +266,35 @@ function LootController:Start()
 		TOGGLE_KEY,
 		TAKE_KEY
 	)
+
+	-- Hàng thẻ và hết giờ chờ mở.
+	task.spawn(function()
+		while true do
+			task.wait(TABS_EVERY)
+			if not open then
+				continue
+			end
+			local fresh: { BagScreen.Tab } = {}
+			for _, candidate in InteractController.nearby() do
+				table.insert(fresh, { target = candidate.target, titleKey = candidate.titleKey })
+			end
+			local changed = #fresh ~= #tabs
+			for index, tab in fresh do
+				if tabs[index] == nil or tabs[index].target ~= tab.target then
+					changed = true
+				end
+			end
+			tabs = fresh
+			local pending = switching
+			if pending and os.clock() - pending.since > OPENING_TIMEOUT then
+				switching = nil
+				changed = true
+			end
+			if changed then
+				render()
+			end
+		end
+	end)
 
 	player.CharacterAdded:Connect(function()
 		setOpen(false)
