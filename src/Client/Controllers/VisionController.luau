@@ -1,5 +1,6 @@
 --!strict
 -- Tầm nhìn giới hạn (bản giao phần 1, D-005), phía máy người chơi.
+-- ĐANG TẮT (Config/Vision.enabled = false): Tuán bỏ việc hạn chế tầm nhìn của người chơi ngày 22/12.
 -- Vùng nhìn tính từ nhân vật, không tính từ camera:
 --   * Thế giới tối; nhân vật mang ba đèn có đổ bóng. Bóng của tường chính là mảng tối sau vật cản.
 --     - đèn nón phía trước: vùng nhìn rõ
@@ -38,7 +39,8 @@ end
 -- Atmosphere nhân bản xuống máy người chơi có thể tới sau khi controller chạy và đè lại số đặt một lần
 -- (lỗi lần chơi thử 22/12: thấy hết cả map). Vì vậy giữ các số này mỗi khung, và theo dõi mọi Atmosphere.
 -- Kiểu ánh sáng phải là Realistic: kiểu Soft (mặc định của place mới) làm cảnh sáng đều dù đã tắt nắng và
--- ánh sáng trời, nên ngoài vùng nhìn không tối. Thuộc tính cũ Technology = Future không còn đặt được từ Rojo.
+-- ánh sáng trời, nên ngoài vùng nhìn không tối. LightingStyle đặt trong file project (Rojo); script trong game
+-- không được ghi thuộc tính này (cần quyền plugin), đừng đặt ở đây.
 local atmospheres: { [Atmosphere]: boolean } = {}
 
 local function trackAtmosphere(child: Instance)
@@ -56,7 +58,6 @@ end
 local BLACK = Color3.new(0, 0, 0)
 
 local function keepWorldDark()
-	Lighting.LightingStyle = Enum.LightingStyle.Realistic
 	Lighting.Brightness = 0
 	Lighting.EnvironmentDiffuseScale = 0
 	Lighting.EnvironmentSpecularScale = 0
@@ -246,6 +247,9 @@ end
 
 -- Điểm có nằm trong vùng nhìn rõ (nón phía trước hoặc vòng quanh thân) lúc này không.
 function VisionController.inClearZone(point: Vector3): boolean
+	if not Config.enabled then
+		return true -- không giới hạn vùng nhìn thì chỗ nào cũng thấy rõ
+	end
 	local cam = workspace.CurrentCamera
 	local player = Players.LocalPlayer
 	local character = player and player.Character
