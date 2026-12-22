@@ -60,10 +60,10 @@ Output test Lune, kiểm kiểu, selene. Phần điện thoại do luồng nút 
 Chạy thử PC 22/12 trên TJOL (f10d615): PR 111 đạt; PR 112 đạt thay đạn, lục thùng, bản đồ (mở, bốn cách đóng, tự đóng khi mở túi đồ và mất máu), căn cứ (7 khu, phòng riêng không có bản đồ), English. Không đạt: hủy dùng đồ vẫn mất món. Lỗi hình: nút đỏ bị bóng đè thành xám, chữ bản đồ nhỏ, chú thích "Bạn" đè tên place, dấu mình chưa phải mũi tên. Đã sửa sau lượt đó, chờ chạy lại. Chưa sửa: trên khung nhìn Studio thấp (548) báo "Đã hủy" bị đẩy xuống dưới khung chat nên chạm tâm ngắm. Ảnh để trên TJOL (`extraction-game-chay-thu\gd2-huy-ban-do`), chưa đẩy lên.
 
 ## Tiêu chí đạt
-- [ ] Nút hủy và phím X hủy được dùng đồ, lục đồ, thay đạn; món không bị trừ; hiện "Đã hủy"
-- [ ] Bản đồ toàn màn mở, đóng đúng mọi cách trong bản vẽ; tự đóng khi mở túi đồ hay trúng đạn
-- [ ] Đang mở bản đồ: đi được, không bắn, không dùng đồ
-- [ ] Bản đồ giống 9f (PC), 9g (điện thoại), ở cả trận và căn cứ
-- [ ] Output Studio không có dòng đỏ
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
-- [ ] CI xanh
+- [ ] (thay đạn, lục đồ đạt; giữ món sửa ở b40fa8a, chờ chạy lại) Nút hủy và phím X hủy được dùng đồ, lục đồ, thay đạn; món không bị trừ; hiện "Đã hủy"
+- [x] Bản đồ toàn màn mở, đóng đúng mọi cách trong bản vẽ; tự đóng khi mở túi đồ hay trúng đạn
+- [x] Đang mở bản đồ: đi được, không bắn, không dùng đồ
+- [ ] (lỗi hình đã sửa ở b40fa8a, chờ chạy lại PC; điện thoại do luồng nút cảm ứng) Bản đồ giống 9f (PC), 9g (điện thoại), ở cả trận và căn cứ
+- [x] Output Studio không có dòng đỏ
+- [x] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
+- [x] CI xanh
