@@ -24,6 +24,7 @@ Keys.bindings = {
 	{ action = "aim", input = "MouseButton2" },
 	{ action = "reload", input = "R" },
 	{ action = "fire_mode", input = "B" },
+	{ action = "ammo_tier", input = "T" },
 	{ action = "weapon", input = "One", arg = "gun1" },
 	{ action = "weapon", input = "Two", arg = "gun2" },
 	{ action = "weapon", input = "Three", arg = "melee" },
@@ -37,6 +38,9 @@ Keys.bindings = {
 	{ action = "quick_use", input = "Nine", arg = 9 },
 	{ action = "quick_use", input = "Zero", arg = 0 },
 	{ action = "light", input = "L" },
+	-- Bản vẽ GĐ1.6-9e, 9f, 9g (Tuán duyệt 22/12): X hủy việc đang có thanh tiến độ, M mở hay đóng bản đồ toàn màn.
+	{ action = "cancel", input = "X" },
+	{ action = "map", input = "M" },
 } :: { Binding }
 
 -- Phím (tên trong Enum.KeyCode) của một hành động, để vẽ chữ phím trên HUD. arg nil = dòng đầu tiên của hành động.

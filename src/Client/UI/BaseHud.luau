@@ -1,18 +1,20 @@
 --!strict
--- Nhãn khu vực ở căn cứ (bản vẽ GĐ2.6 bảng 4a chú thích 1, đề xuất 7 đã duyệt): góc trên trái, cùng kiểu báo ngắn
+-- Nhãn khu vực ở căn cứ (bản vẽ GĐ2.6 bảng 4a chú thích 1, đề xuất 7 đã duyệt): giữa mép trên (GĐ2.8: góc trên
+-- trái giờ là cụm trạng thái, bản vẽ GĐ1.6-9d), cùng kiểu báo ngắn
 -- (khung trắng vàng, vạch nhấn đỏ), chữ đậm "Căn cứ" rồi tên khu chữ nhạt. Ngoài các khu (trên lối đi) chỉ còn
 -- chữ đậm. Khu tập bắn ghi "Khu tập bắn" và "Bắn bia không tốn đạn" (bảng 4b ô 4). Báo ngắn nằm ngay dưới nhãn.
 
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Label = require(script.Parent.Kit.Label)
+local ChatSpace = require(script.Parent.ChatSpace)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
 
 local TOP = 16
-local LEFT = 16
 
 export type Hud = {
 	gui: ScreenGui,
@@ -41,11 +43,20 @@ function BaseHud.create(): Hud
 
 	local body = Instance.new("Frame")
 	body.Name = "Zone"
-	body.Position = UDim2.fromOffset(LEFT, TOP)
+	body.AnchorPoint = Vector2.new(0.5, 0)
+	body.Position = UDim2.new(0.5, 0, 0, TOP)
 	body.Size = UDim2.fromOffset(0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.XY
 	Panel.decorate(body, size.panelCorner)
 	body.Parent = gui
+	-- Nhãn đứng dưới khung chat của Roblox khi khung đang có (khung chat giữa mép trên, UI/ChatSpace).
+	local function placeBody()
+		local chat = ChatSpace.bottomIn(gui) / math.max(uiScale.Scale, 0.01)
+		local y = if chat > 0 then math.max(TOP, chat + Hud.toast.belowChat) else TOP
+		body.Position = UDim2.new(0.5, 0, 0, y)
+	end
+	ChatSpace.onChanged(placeBody)
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(placeBody)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, size.stroke + 8)
 	padding.PaddingBottom = UDim.new(0, size.stroke + 8)
@@ -106,10 +117,9 @@ function BaseHud.create(): Hud
 			body.Visible = visible
 		end,
 		bottom = function(): number
-			-- Đáy nhãn theo toạ độ của màn bỏ qua thanh trên (Toast): AbsolutePosition tính từ dưới thanh trên nên
-			-- cộng lại khoảng thanh trên, rồi đổi sang điểm ảnh trước UIScale.
+			-- Đáy nhãn tính từ mép trên vùng an toàn (báo ngắn dùng cùng vùng an toàn), đổi sang điểm ảnh trước UIScale.
 			local scale = math.max(uiScale.Scale, 0.01)
-			local y = body.AbsolutePosition.Y + body.AbsoluteSize.Y + GuiService:GetGuiInset().Y
+			local y = body.AbsolutePosition.Y - gui.AbsolutePosition.Y + body.AbsoluteSize.Y
 			return y / scale
 		end,
 		onResized = function(callback: () -> ())

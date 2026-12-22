@@ -40,6 +40,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local BagDrag = require(script.Parent.BagDrag)
+local InputMode = require(script.Parent.InputMode)
 local KeyLabel = require(script.Parent.KeyLabel)
 local BagInfo = require(script.Parent.BagInfo)
 local Bar = require(script.Parent.Kit.Bar)
@@ -148,6 +149,7 @@ local PANEL_MIN = 280
 local CARD_WIDTH = 296
 local ARROW = 14 -- mũi nhọn của thẻ món
 local ARROW_AT = 45 -- tâm mũi nhọn cách đỉnh thẻ (bản vẽ: 34 + nửa mũi 11)
+local FIT_MARGIN = 6 -- khe tối thiểu giữa hàng bảng và mép màn (TẠM)
 local COMPACT_BELOW = 1100 -- bề rộng (sau UIScale) dưới mức này thì dùng bố cục điện thoại
 local DOUBLE_CLICK = 0.35
 -- Cột 1 theo hình Tuán vẽ (lưới 3 cột ô 110, khe 6): vị trí (cột, hàng) và cỡ theo số ô.
@@ -474,6 +476,10 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	row.Size = UDim2.fromOffset(0, 0)
 	row.Parent = root
 	listLayout(row, GAP, true)
+	-- Màn hẹp hơn hai bảng (điện thoại 749 x 388, chạy thử 22/12: tràn khoảng 5 px mỗi bên) thì thu cả hàng bảng.
+	local rowFit = Instance.new("UIScale")
+	rowFit.Name = "Fit"
+	rowFit.Parent = row
 
 	local col1Panel, col1Scroll = scrollingPanel("Equipment", COL1_CONTENT + PANEL_INSET, row)
 	col1Panel.instance.LayoutOrder = 1
@@ -1628,7 +1634,6 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		compact = width < COMPACT_BELOW
 		local top = if compact then 56 else TOP
 		local bottom = if compact then 12 else BOTTOM
-		local panelHeight = math.clamp(height - top - bottom, PANEL_MIN, PANEL_MAX)
 
 		col1Panel.instance.Visible = not compact
 		equipBlock.Parent = if compact then col2Scroll else col1Scroll
@@ -1650,16 +1655,19 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			col2Content + PANEL_INSET,
 			col3Content + PANEL_INSET,
 		}
+		local total = widths[2] + widths[3] + GAP
+		if not compact then
+			total += widths[1] + GAP
+		end
+		local fit = math.min(1, (width - 2 * FIT_MARGIN) / total)
+		rowFit.Scale = fit
+		local panelHeight = math.clamp((height - top - bottom) / fit, PANEL_MIN, PANEL_MAX)
 		col1Panel.instance.Size = UDim2.fromOffset(widths[1], panelHeight)
 		col2Panel.instance.Size = UDim2.fromOffset(widths[2], panelHeight)
 		col3Panel.instance.Size = UDim2.fromOffset(widths[3], panelHeight)
 		row.Position = UDim2.new(0.5, 0, 0, top)
 
-		local total = widths[2] + widths[3] + GAP
-		if not compact then
-			total += widths[1] + GAP
-		end
-		hints.Visible = not compact and UserInputService.KeyboardEnabled
+		hints.Visible = not compact and not InputMode.touchOnly()
 		hints.Position = UDim2.new(0, math.max(24, (width - total) / 2), 1, -30)
 		close.instance.Position = UDim2.new(1, if compact then -12 else -24, 0, if compact then 8 else 16)
 		dropZone.Size = UDim2.new(1, 0, 0, math.max(160, panelHeight - 110))

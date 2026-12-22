@@ -1,25 +1,30 @@
 --!strict
--- Bảng trạng thái góc dưới trái theo bộ khung mẫu C và bản vẽ GĐ1.6 bản 3
--- (docs/design/GD1/GD1.6-3a-hud-pc.png, GD1.6-3b-hud-trang-thai.png, GD1.6-3c-hud-dien-thoai-en.png).
+-- Bảng trạng thái theo bộ khung mẫu C và bản vẽ GĐ1.6 bản 3 (hình), bản 9 (vị trí, GĐ2.8):
+--   * PC (9a ô 1): góc trên trái, dưới các nút của Roblox.
+--   * Máy chỉ có cảm ứng (9b ô 9, 11): dải giữa đáy rộng Config/Hud.dock.phoneWidth trong cột UI/Dock: icon trạng
+--     thái xấu, hai ô giáp nhỏ, thanh máu kèm số, thanh thể lực mảnh chỉ hiện khi đang hao. Đói, khát chỉ hiện ô nhỏ
+--     cạnh nút balo khi thấp; không có dòng trọng lượng (vành nút balo của GĐ2.9 thay).
 --   * Hàng icon trạng thái xấu trên thanh máu (UI/StatusIcons).
 --   * Thanh máu: chảy máu thì có đoạn sáng ở đầu phần tô; vết thương nặng thì phần cuối thanh (máu tối đa đã mất)
 --     gạch chéo cho tới khi chữa.
 --   * Thanh thể lực, icon chờ lăn né (kim quét; gãy xương thì dấu cấm), đói và khát (A8), trọng lượng.
---   * Báo trạng thái mới ở góc trên trái: tên trạng thái và món cần để chữa.
---   * Máy cảm ứng: góc dưới trái là cần di chuyển, nên cả bảng lên góc trên trái, icon nhỏ hơn, 3 cái một hàng.
+--   * Báo trạng thái mới (tên trạng thái và món cần để chữa) đi qua báo ngắn chung (UI/Toast, giữa mép trên).
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
-local Fx = require(ReplicatedStorage.Shared.Config.StatusFx)
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
+local ArmorPills = require(script.Parent.ArmorPills)
+local Dock = require(script.Parent.Dock)
+local InputMode = require(script.Parent.InputMode)
 local StatusIcons = require(script.Parent.StatusIcons)
+local Toast = require(script.Parent.Toast)
 
 export type Values = {
 	health: number,
@@ -47,6 +52,8 @@ export type Hud = {
 	-- `toast`: khóa chuỗi và tham số của báo mới (nil là không báo).
 	setStatuses: (ids: { string }, stunLeft: number?, paused: boolean?) -> (),
 	toast: (key: string, args: { [string]: any }) -> (),
+	-- Ẩn thanh thể lực (ở căn cứ chạy nhanh và lăn không tốn thể lực, Tuán 22/12). Dấu chờ lăn vẫn hiện khi chờ.
+	setStaminaShown: (shown: boolean) -> (),
 }
 
 local StatusHud = {}
@@ -66,6 +73,10 @@ local HEALTH_WIDTH = 230
 local STAMINA_WIDTH = 190
 local HALF_WIDTH = 110
 local VALUE_WIDTH = 44
+local PHONE_VALUE_WIDTH = 28
+local PHONE_HEALTH_HEIGHT = 15
+local PHONE_STAMINA_HEIGHT = 5
+local PHONE_SURVIVAL = 28 -- ô đói, khát cạnh nút balo
 
 -- Mức trọng lượng: Nhẹ trắng, Trung bình vàng, Nặng cam, Quá tải đỏ.
 local function tierColor(index: number): Color3
@@ -147,7 +158,7 @@ local function value(parent: Instance, order: number): Label.Label
 end
 
 function StatusHud.create(parent: Instance): Hud
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local touch = InputMode.touchOnly()
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "StatusHud"
@@ -155,6 +166,7 @@ function StatusHud.create(parent: Instance): Hud
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới các nút của Roblox; đặt sau IgnoreGuiInset
 	Scale.attach(gui)
 
 	local panel = Instance.new("Frame")
@@ -163,17 +175,17 @@ function StatusHud.create(parent: Instance): Hud
 	panel.AutomaticSize = Enum.AutomaticSize.XY
 	panel.Size = UDim2.fromOffset(0, 0)
 	if touch then
-		panel.AnchorPoint = Vector2.new(0, 0)
-		panel.Position = UDim2.fromOffset(14, 64)
+		panel.AutomaticSize = Enum.AutomaticSize.Y
+		panel.Size = UDim2.fromOffset(Hud.dock.phoneWidth, 0)
+		panel.Parent = Dock.slot(Dock.order.status, "Status")
 	else
-		panel.AnchorPoint = Vector2.new(0, 1)
-		panel.Position = UDim2.new(0, 14, 1, -14)
+		panel.Position = UDim2.fromOffset(Hud.status.left, Hud.status.top)
+		panel.Parent = gui
 	end
-	panel.Parent = gui
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, 8)
-	list.VerticalAlignment = if touch then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom
+	list.Padding = UDim.new(0, if touch then 4 else 8)
+	list.VerticalAlignment = Enum.VerticalAlignment.Top
 	list.Parent = panel
 
 	-- Nhãn đói khát (A8) trên cùng: một thanh cạn (cam) hoặc cả hai (đỏ).
@@ -182,8 +194,42 @@ function StatusHud.create(parent: Instance): Hud
 	chip.instance.Visible = false
 	chip.instance.Parent = panel
 
-	local icons = StatusIcons.create(panel, if touch then 34 else 40, if touch then 3 else nil)
+	local icons = StatusIcons.create(panel, if touch then 26 else 40, nil)
 	icons.instance.LayoutOrder = 1
+
+	-- Điện thoại: hàng chính gồm hai ô giáp nhỏ, cột thanh máu và thanh thể lực mảnh, số máu.
+	local mainRow: Frame? = nil
+	local barColumn: Frame? = nil
+	local phoneBarWidth = Hud.dock.phoneWidth - ArmorPills.MINI_WIDTH - PHONE_VALUE_WIDTH - 2 * 5
+	if touch then
+		local made = Instance.new("Frame")
+		made.Name = "Main"
+		made.LayoutOrder = 3
+		made.BackgroundTransparency = 1
+		made.Size = UDim2.fromOffset(Hud.dock.phoneWidth, ArmorPills.MINI_HEIGHT)
+		made.Parent = panel
+		local mainList = Instance.new("UIListLayout")
+		mainList.FillDirection = Enum.FillDirection.Horizontal
+		mainList.VerticalAlignment = Enum.VerticalAlignment.Top
+		mainList.SortOrder = Enum.SortOrder.LayoutOrder
+		mainList.Padding = UDim.new(0, 5)
+		mainList.Parent = made
+		local column = Instance.new("Frame")
+		column.Name = "Bars"
+		column.LayoutOrder = 2
+		column.BackgroundTransparency = 1
+		column.Size = UDim2.fromOffset(phoneBarWidth, ArmorPills.MINI_HEIGHT)
+		column.Parent = made
+		local columnList = Instance.new("UIListLayout")
+		columnList.SortOrder = Enum.SortOrder.LayoutOrder
+		columnList.Padding = UDim.new(0, 3)
+		columnList.Parent = column
+		local columnPadding = Instance.new("UIPadding")
+		columnPadding.PaddingTop = UDim.new(0, 2)
+		columnPadding.Parent = column
+		mainRow = made
+		barColumn = column
+	end
 
 	-- Chỗ cho hàng hai thẻ giáp (bản vẽ GĐ1.6-8a): nằm giữa hàng icon trạng thái và dòng máu, rộng bằng dòng máu.
 	-- Luồng giáp gắn thẻ vào đây (PlayerGui.StatusHud.Status.ArmorSlot); khung tự cao theo thẻ.
@@ -194,12 +240,35 @@ function StatusHud.create(parent: Instance): Hud
 	armorSlot.Size = UDim2.fromOffset(ICON + 8 + HEALTH_WIDTH, 0)
 	armorSlot.AutomaticSize = Enum.AutomaticSize.Y
 	armorSlot.Parent = panel
+	if mainRow then
+		armorSlot.LayoutOrder = 1
+		armorSlot.Size = UDim2.fromOffset(ArmorPills.MINI_WIDTH, ArmorPills.MINI_HEIGHT)
+		armorSlot.AutomaticSize = Enum.AutomaticSize.None
+		armorSlot.Parent = mainRow
+	end
+	-- Thẻ giáp (ArmorHudController) tìm khung này qua StatusHud.ArmorSlotRef, vì trên điện thoại khung nằm trong cột
+	-- giữa đáy chứ không trong ScreenGui này.
+	local armorRef = Instance.new("ObjectValue")
+	armorRef.Name = "ArmorSlotRef"
+	armorRef.Value = armorSlot
+	armorRef.Parent = gui
 
 	-- Máu.
 	local healthRow = row(panel, "Health", 3, Tokens.size.barHeight)
 	cross(healthRow, 1)
 	local health = Bar.create({ name = "Bar", color = RED, width = HEALTH_WIDTH, layoutOrder = 2 })
 	health.instance.Parent = healthRow
+	if barColumn then
+		healthRow:Destroy()
+		health = Bar.create({
+			name = "Bar",
+			color = RED,
+			width = phoneBarWidth,
+			height = PHONE_HEALTH_HEIGHT,
+			layoutOrder = 1,
+		})
+		health.instance.Parent = barColumn
+	end
 	local healthInner = health.instance:FindFirstChild("Inner") :: Frame
 	healthInner.ClipsDescendants = true
 	local bleed = Instance.new("Frame")
@@ -242,11 +311,28 @@ function StatusHud.create(parent: Instance): Hud
 	mark.BorderSizePixel = 0
 	mark.ZIndex = 5
 	mark.Parent = lost
-	local healthValue = value(healthRow, 3)
+	local healthValue = value(if mainRow then mainRow else healthRow, 3)
+	if mainRow then
+		healthValue.instance.Size = UDim2.fromOffset(PHONE_VALUE_WIDTH, 0)
+	end
+
+	-- Điện thoại: thanh thể lực mảnh dưới thanh máu, chỉ hiện khi đang hao (bản vẽ 9b ô 9).
+	local thinStamina: Bar.Bar? = nil
+	if barColumn then
+		local made = Bar.create({
+			name = "Stamina",
+			color = STAMINA,
+			width = phoneBarWidth,
+			height = PHONE_STAMINA_HEIGHT,
+			layoutOrder = 2,
+		})
+		made.instance.Parent = barColumn
+		thinStamina = made
+	end
 
 	-- Thể lực và chờ lăn né.
 	local staminaRow = row(panel, "Stamina", 4, Tokens.size.barHeight)
-	glyph(staminaRow, 1, "⚡")
+	local staminaIcon = glyph(staminaRow, 1, "⚡")
 	local stamina = Bar.create({ name = "Bar", color = STAMINA, width = STAMINA_WIDTH, layoutOrder = 2 })
 	stamina.instance.Parent = staminaRow
 	local staminaValue = value(staminaRow, 3)
@@ -341,59 +427,54 @@ function StatusHud.create(parent: Instance): Hud
 	local weight = Bar.create({ name = "WeightBar", color = WHITE, height = 12, layoutOrder = 2 })
 	weight.instance.Parent = weightBox
 
-	-- Báo trạng thái mới góc trên trái: nền khung kem, vạch đỏ bên trái, tự giãn theo chữ.
-	local toastBox = Instance.new("Frame")
-	toastBox.Name = "StatusToast"
-	toastBox.Position = if touch then UDim2.fromOffset(14, 210) else UDim2.fromOffset(14, 14)
-	toastBox.AutomaticSize = Enum.AutomaticSize.XY
-	toastBox.Size = UDim2.fromOffset(0, 0)
-	toastBox.BackgroundColor3 = Color3.fromHex(C.frameTop)
-	toastBox.BorderSizePixel = 0
-	toastBox.Visible = false
-	toastBox.Parent = gui
-	local toastCorner = Instance.new("UICorner")
-	toastCorner.CornerRadius = UDim.new(0, 14)
-	toastCorner.Parent = toastBox
-	local toastStroke = Instance.new("UIStroke")
-	toastStroke.Thickness = Tokens.size.stroke
-	toastStroke.Color = OUTLINE
-	toastStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	toastStroke.Parent = toastBox
-	local toastGradient = Instance.new("UIGradient")
-	toastGradient.Rotation = 90
-	toastGradient.Color = ColorSequence.new(Color3.fromHex(C.frameTop), Color3.fromHex(C.frameBottom))
-	toastGradient.Parent = toastBox
-	local toastPadding = Instance.new("UIPadding")
-	toastPadding.PaddingTop = UDim.new(0, 8)
-	toastPadding.PaddingBottom = UDim.new(0, 8)
-	toastPadding.PaddingLeft = UDim.new(0, 12)
-	toastPadding.PaddingRight = UDim.new(0, 14)
-	toastPadding.Parent = toastBox
-	local toastList = Instance.new("UIListLayout")
-	toastList.FillDirection = Enum.FillDirection.Horizontal
-	toastList.VerticalAlignment = Enum.VerticalAlignment.Center
-	toastList.Padding = UDim.new(0, 8)
-	toastList.SortOrder = Enum.SortOrder.LayoutOrder
-	toastList.Parent = toastBox
-	local accent = Instance.new("Frame")
-	accent.Name = "Accent"
-	accent.LayoutOrder = 1
-	accent.Size = UDim2.fromOffset(4, 18)
-	accent.BackgroundColor3 = Color3.fromHex(C.accent)
-	accent.BorderSizePixel = 0
-	accent.Parent = toastBox
-	local toastText = Label.create({ name = "Text", style = "body", bold = true, wrap = true })
-	toastText.instance.LayoutOrder = 2
-	toastText.instance.AutomaticSize = Enum.AutomaticSize.XY
-	toastText.instance.Size = UDim2.fromOffset(0, 0)
-	toastText.instance.Parent = toastBox
-	local toastLimit = Instance.new("UISizeConstraint")
-	toastLimit.MaxSize = Vector2.new(if touch then 320 else 460, math.huge)
-	toastLimit.Parent = toastText.instance
-	local toastToken = 0
+	-- Điện thoại: không có dòng thể lực, đói khát, trọng lượng; đói, khát thành ô nhỏ cạnh nút balo khi thấp.
+	local survivalCells: { hunger: Frame, thirst: Frame }? = nil
+	if touch then
+		staminaRow.Visible = false
+		survivalRow.Visible = false
+		weightBox.Visible = false
+		chip.instance.Parent = nil
+		local holder = Instance.new("Frame")
+		holder.Name = "Survival"
+		holder.BackgroundTransparency = 1
+		holder.Position = UDim2.fromOffset(Hud.status.phoneSurvivalLeft, Hud.status.phoneSurvivalTop)
+		holder.Size = UDim2.fromOffset(0, PHONE_SURVIVAL)
+		holder.AutomaticSize = Enum.AutomaticSize.X
+		holder.Parent = gui
+		local holderList = Instance.new("UIListLayout")
+		holderList.FillDirection = Enum.FillDirection.Horizontal
+		holderList.SortOrder = Enum.SortOrder.LayoutOrder
+		holderList.Padding = UDim.new(0, 5)
+		holderList.Parent = holder
+		local function cell(name: string, order: number, text: string): Frame
+			local box = Instance.new("Frame")
+			box.Name = name
+			box.LayoutOrder = order
+			box.Size = UDim2.fromOffset(PHONE_SURVIVAL, PHONE_SURVIVAL)
+			box.BackgroundColor3 = WHITE
+			box.BorderSizePixel = 0
+			box.Visible = false
+			box.Parent = holder
+			local boxCorner = Instance.new("UICorner")
+			boxCorner.CornerRadius = UDim.new(0, 9)
+			boxCorner.Parent = box
+			local boxStroke = Instance.new("UIStroke")
+			boxStroke.Thickness = 2
+			boxStroke.Color = OUTLINE
+			boxStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			boxStroke.Parent = box
+			local icon = glyph(box, 1, text)
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.Position = UDim2.fromScale(0.5, 0.5)
+			icon.Size = UDim2.fromOffset(PHONE_SURVIVAL - 8, PHONE_SURVIVAL - 8)
+			return box
+		end
+		survivalCells = { hunger = cell("Hunger", 1, "🍗"), thirst = cell("Thirst", 2, "💧") }
+	end
 
 	local last: Values? = nil
 	local bleeding = false
+	local staminaShown = true
 
 	local function render(values: Values)
 		local base = math.max(1, values.healthBase)
@@ -407,11 +488,17 @@ function StatusHud.create(parent: Instance): Hud
 		healthValue.setValue(Text.number(math.ceil(values.health)))
 
 		stamina.set(values.stamina / math.max(1, values.staminaMax))
+		if thinStamina then
+			thinStamina.set(values.stamina / math.max(1, values.staminaMax))
+			thinStamina.setColor(if values.exhausted then RED else STAMINA)
+			thinStamina.instance.Visible = staminaShown and values.stamina < values.staminaMax - 0.5
+		end
 		staminaValue.setValue(Text.number(math.floor(values.stamina + 0.5)))
 		staminaValue.setColor(if values.exhausted then RED else WHITE)
 
 		local blocked = values.rollBlocked
 		rollIcon.Visible = blocked or values.rollWait > 0
+		staminaRow.Visible = not touch and (staminaShown or rollIcon.Visible)
 		rollSlash.Visible = blocked
 		rollPivot.Visible = not blocked
 		rollStroke.Color = if blocked then RED else OUTLINE
@@ -422,6 +509,12 @@ function StatusHud.create(parent: Instance): Hud
 		hunger.setColor(if values.hunger <= 0 then RED else HUNGER)
 		thirst.set(values.thirst / survivalMax)
 		thirst.setColor(if values.thirst <= 0 then RED else THIRST)
+		local cells = survivalCells
+		if cells then
+			local low = Hud.status.lowSurvival
+			cells.hunger.Visible = values.hunger / survivalMax <= low
+			cells.thirst.Visible = values.thirst / survivalMax <= low
+		end
 		local status = Survival.status(values.hunger, values.thirst)
 		chip.instance.Visible = status ~= "ok"
 		if status ~= "ok" then
@@ -453,6 +546,16 @@ function StatusHud.create(parent: Instance): Hud
 			last = values
 			render(values)
 		end,
+		setStaminaShown = function(shown: boolean)
+			staminaShown = shown
+			staminaIcon.Visible = shown
+			stamina.instance.Visible = shown
+			staminaValue.instance.Visible = shown
+			staminaRow.Visible = not touch and (shown or rollIcon.Visible)
+			if thinStamina then
+				thinStamina.instance.Visible = false
+			end
+		end,
 		setStatuses = function(ids: { string }, stunLeft: number?, paused: boolean?)
 			-- Tạm dừng thì chảy máu không làm thanh máu nhấp nháy.
 			bleeding = not paused and table.find(ids, "bleeding") ~= nil
@@ -462,15 +565,7 @@ function StatusHud.create(parent: Instance): Hud
 			end
 		end,
 		toast = function(key: string, args: { [string]: any })
-			toastToken += 1
-			local token = toastToken
-			toastText.setKey(key, args)
-			toastBox.Visible = true
-			task.delay(Fx.toastSeconds, function()
-				if toastToken == token then
-					toastBox.Visible = false
-				end
-			end)
+			Toast.show(key, args)
 		end,
 	}
 end

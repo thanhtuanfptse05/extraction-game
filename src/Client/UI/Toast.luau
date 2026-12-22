@@ -1,5 +1,5 @@
 --!strict
--- Báo ngắn góc trên trái (bản vẽ GĐ1.6: 3a mục 7, 4a khung 3, 5, 6, 8): khung trắng vàng bo 18, viền 3, vạch nhấn
+-- Báo ngắn giữa mép trên (bản vẽ GĐ1.6-9a ô 2; hình như 3a mục 7, 4a khung 3, 5, 6, 8): khung trắng vàng bo 18, viền 3, vạch nhấn
 -- đỏ bên trái, chữ 14. Dùng chung cho mọi luồng: Toast.show("khóa.chuỗi", { tham số }).
 --   * Hiện Config/Hud.toast.show giây rồi mờ dần; tối đa Config/Hud.toast.max báo, báo cũ nhất đi trước.
 --   * Cùng một chữ đang hiện thì chỉ hiện lại từ đầu, không chồng thêm báo.
@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local ChatSpace = require(script.Parent.ChatSpace)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -26,8 +27,27 @@ local Toast = {}
 
 local holder: Frame? = nil
 local entries: { Entry } = {}
-local top = 16 -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
+local top = Hud.toast.top -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
 local counter = 0
+local uiScale: UIScale? = nil
+
+-- Đỉnh chồng báo thật: dưới mức đặt (Toast.setTop) và dưới khung chat của Roblox (UI/ChatSpace).
+local function effectiveTop(frame: Frame): number
+	local gui = frame:FindFirstAncestorOfClass("ScreenGui")
+	local scale = if uiScale then math.max(uiScale.Scale, 0.01) else 1
+	local chat = if gui then ChatSpace.bottomIn(gui) / scale else 0
+	if chat <= 0 then
+		return top
+	end
+	return math.max(top, chat + Hud.toast.belowChat)
+end
+
+local function placeStack()
+	local frame = holder
+	if frame then
+		frame.Position = UDim2.new(0.5, 0, 0, effectiveTop(frame))
+	end
+end
 
 local function ensureHolder(): Frame
 	local existing = holder
@@ -41,20 +61,27 @@ local function ensureHolder(): Frame
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 30
-	Scale.attach(gui)
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới thanh của Roblox; đặt sau IgnoreGuiInset
+	local scale = Scale.attach(gui)
+	uiScale = scale
 	local frame = Instance.new("Frame")
 	frame.Name = "Stack"
 	frame.BackgroundTransparency = 1
-	frame.Position = UDim2.fromOffset(16, top)
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.new(0.5, 0, 0, top)
 	frame.Size = UDim2.fromOffset(0, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.XY
 	frame.Parent = gui
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Padding = UDim.new(0, 8)
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Parent = frame
 	gui.Parent = player:WaitForChild("PlayerGui")
 	holder = frame
+	placeStack()
+	ChatSpace.onChanged(placeStack)
+	scale:GetPropertyChangedSignal("Scale"):Connect(placeStack)
 	return frame
 end
 
@@ -139,10 +166,7 @@ end
 -- Đặt đỉnh của chồng báo (px ở UIScale 1). Căn cứ (GĐ2.1): nhãn khu vực nằm ở góc trên trái, báo nằm ngay dưới.
 function Toast.setTop(y: number)
 	top = y
-	local existing = holder
-	if existing then
-		existing.Position = UDim2.fromOffset(16, top)
-	end
+	placeStack()
 end
 
 -- Hiện một báo ngắn. `key` là khóa chuỗi (Localization/Strings), `args` là tham số có tên.

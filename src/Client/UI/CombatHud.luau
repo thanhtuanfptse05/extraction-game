@@ -5,10 +5,10 @@
 --   * Tâm ngắm: bốn vạch, khoảng hở bằng đúng độ lệch hiện tại của súng; mờ khi đang cầm súng lên.
 --   * Dấu trúng: X trắng (xuyên hoặc không giáp), X xanh xám có khiên (bị giáp chặn), X đỏ to (hạ gục), thêm vòng
 --     tròn khi trúng đầu; súng nhiều viên gộp một dấu kèm số viên (Util/HitMark, Config/Hud.hitMark).
---   * Cụm vũ khí góc dưới phải (bản vẽ 8, Tuán duyệt 22/12, thay ô vũ khí cũ): thanh ba ô vũ khí (UI/WeaponBar),
---     trên thanh là tên, chế độ bắn kèm phím, ô cấp đạn trong băng (mũi tên sang cấp sẽ nạp khi khác) kèm phím
---     đổi cấp, số viên trong băng / số viên của cấp sẽ nạp (băng dưới 25% thì số đỏ nhạt), thanh thay đạn hoặc
---     cầm súng lên. Cầm dao chỉ còn tên.
+--   * Cụm vũ khí giữa đáy (GĐ2.8, bản vẽ 9a, 9b thay vị trí của bản 8): thanh ba ô vũ khí (UI/WeaponBar) trong cột
+--     giữa đáy (UI/Dock); ô súng đang cầm chứa cấp đạn, số viên trong băng / số viên của cấp sẽ nạp (băng dưới 25%
+--     thì đỏ nhạt) và chế độ bắn. PC có dòng chữ trên thanh: tên, chế độ bắn kèm phím, cấp đạn kèm phím (mũi tên
+--     sang cấp sẽ nạp khi khác). Thanh thay đạn hoặc cầm súng lên ngay trên cụm. Cầm dao chỉ còn tên.
 --   * Bảng chọn cấp đạn cạnh ô vũ khí (mở khi nhấn phím đổi cấp đạn, do CombatHudController điều khiển).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,13 +20,16 @@ local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local ProgressState = require(script.Parent.ProgressState)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
-local Style = require(script.Parent.Kit.Style)
 local Tokens = require(script.Parent.Kit.Tokens)
+local Dock = require(script.Parent.Dock)
+local InputMode = require(script.Parent.InputMode)
 local WeaponBar = require(script.Parent.WeaponBar)
+local WeaponGlyphs = require(script.Parent.WeaponGlyphs)
 
 export type WeaponView = {
 	item: string?,
@@ -71,6 +74,7 @@ export type Hud = {
 	setWeapon: (WeaponView) -> (),
 	setAmmoPanel: (view: AmmoPanelView?, onPick: ((tier: number) -> ())?) -> (),
 	onSlotPick: (callback: (index: number) -> ()) -> (), -- chạm một ô của thanh vũ khí (1, 2, 3)
+	onModePick: (callback: () -> ()) -> (), -- chạm nút chế độ bắn trong ô súng (điện thoại)
 	-- Ở căn cứ ngoài khu tập bắn: ẩn cụm vũ khí và tâm ngắm (bản vẽ GĐ2.6-4a chú thích 4).
 	setPresent: (visible: boolean) -> (),
 	tick: () -> (),
@@ -92,9 +96,7 @@ local MARK_COLOR: { [HitMark.Kind]: Color3 } = {
 local MARK_OUTLINE = Color3.fromHex("#20242C")
 local SHIELD_FILL = Color3.fromHex("#9DB4D3")
 local SHIELD_OUTLINE = Color3.fromHex("#1D2A3D")
-local RESERVE_COLOR = Color3.fromHex("#E3E9F5")
 local MAG_LOW_COLOR = Color3.fromHex("#FF6B6B")
-local BOX_BOTTOM = 30 + WeaponBar.lip -- đáy cụm vũ khí cách đáy màn hình
 local KEY_TEXT = Color3.fromHex("#111111")
 
 local function frame(name: string, parent: Instance?): Frame
@@ -153,50 +155,8 @@ local function stroke(
 	return s
 end
 
--- Ô số cấp (bản vẽ tierBadge): ô vuông màu bậc, viền 2, bo 6, số trắng có viền chữ. Bậc 7 là dải cầu vồng.
-type Badge = { instance: Frame, set: (tier: number?) -> () }
-
-local function badge(name: string, size: number, parent: Instance): Badge
-	local box = frame(name, parent)
-	box.Size = UDim2.fromOffset(size, size)
-	box.BackgroundTransparency = 0
-	box.BackgroundColor3 = WHITE
-	corner(box, if size >= 24 then 6 else 5)
-	stroke(box, OUTLINE, 2)
-	local gradient = Instance.new("UIGradient")
-	gradient.Parent = box
-	local number = Label.create({
-		name = "Tier",
-		style = if size >= 24 then "count" else "tiny",
-		bold = true,
-		outline = true,
-		color = WHITE,
-		parent = box,
-	})
-	number.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	number.instance.Position = UDim2.fromScale(0.5, 0.5)
-	number.instance.ZIndex = 2
-	return {
-		instance = box,
-		set = function(tier: number?)
-			box.Visible = tier ~= nil
-			if tier == nil then
-				return
-			end
-			local colors = Style.tierColors(math.clamp(tier, 1, Tokens.tierCount))
-			if #colors == 1 then
-				gradient.Color = ColorSequence.new(Color3.fromHex(colors[1]))
-			else
-				local points = {}
-				for index, hex in colors do
-					table.insert(points, ColorSequenceKeypoint.new((index - 1) / (#colors - 1), Color3.fromHex(hex)))
-				end
-				gradient.Color = ColorSequence.new(points)
-			end
-			number.setValue(Text.number(tier))
-		end,
-	}
-end
+-- Ô số cấp và hình chế độ bắn: UI/WeaponGlyphs (dùng chung với thanh vũ khí).
+local badge = WeaponGlyphs.badge
 
 -- Ô phím (bản vẽ .kc.sm): nền trắng, viền 2, bo 5, chữ đen 12.
 type KeyChip = { instance: Frame, set: (key: string?) -> () }
@@ -230,36 +190,7 @@ local function keyChip(name: string, parent: Instance): KeyChip
 	}
 end
 
--- Hình chế độ bắn (bản vẽ fm-semi, fm-burst, fm-auto; khung 52 x 28 vẽ ở 26 x 14): viên đạn bo tròn, liên thanh
--- thêm dấu ">".
-local function fireModeIcon(parent: Instance, mode: string): Frame
-	local k = 0.5
-	local icon = frame(`Mode_{mode}`, parent)
-	icon.Size = UDim2.fromOffset(52 * k, 28 * k)
-	local xs: { number } = if mode == "semi" then { 22 } elseif mode == "burst" then { 8, 22, 36 } else { 4, 14, 24, 34 }
-	for index, x in xs do
-		local bullet = frame(`Bullet{index}`, icon)
-		bullet.Position = UDim2.fromOffset(x * k, 4 * k)
-		bullet.Size = UDim2.fromOffset(8 * k, 18 * k)
-		bullet.BackgroundTransparency = 0
-		bullet.BackgroundColor3 = WHITE
-		corner(bullet, 2)
-		stroke(bullet, OUTLINE, 1, Enum.BorderStrokePosition.Outer)
-	end
-	if mode == "auto" then
-		for index, y in { 11, 17 } do
-			local arm = frame(`Chevron{index}`, icon)
-			arm.AnchorPoint = Vector2.new(0.5, 0.5)
-			arm.Position = UDim2.fromOffset(47 * k, y * k)
-			arm.Size = UDim2.fromOffset(11.5 * k, 3 * k)
-			arm.Rotation = if index == 1 then 45 else -45
-			arm.BackgroundTransparency = 0
-			arm.BackgroundColor3 = WHITE
-			corner(arm, 1)
-		end
-	end
-	return icon
-end
+local fireModeIcon = WeaponGlyphs.fireMode
 
 -- Dấu trúng (bản vẽ lib.js hitmark, khung 54 x 54): bốn nét chéo từ bán kính 11 tới 21 (hạ gục 25), dày 3,2
 -- (hạ gục 4,2), viền tối 1,5 mỗi bên; vòng tròn bán kính 9,5 khi trúng đầu; khiên giữa khi bị chặn.
@@ -428,53 +359,78 @@ function CombatHud.create(parent: Instance): Hud
 	local marks = markView(gui)
 	local mark: HitMark.Mark? = nil
 
-	-- Cụm vũ khí góc dưới phải (bản vẽ 8, weaponCluster): thanh ba ô vũ khí ở đáy; ngay trên là dòng thông tin món
-	-- đang cầm (tên và chế độ bắn, cấp đạn, số đạn), chữ trắng có viền chữ, không có nền.
-	local box = autoFrame("Weapon", gui)
-	box.AnchorPoint = Vector2.new(1, 1)
-	box.Position = UDim2.new(1, -16, 1, -BOX_BOTTOM) -- chừa dòng số phiên bản và gờ dưới của thanh
-	list(box, Enum.FillDirection.Vertical, 8, Enum.HorizontalAlignment.Right)
+	-- Cụm vũ khí giữa đáy (GĐ2.8, bản vẽ GĐ1.6-9a, 9b): đặt vào cột giữa đáy (UI/Dock), nên chồng ngay trên thanh dùng
+	-- nhanh (PC) hoặc ngay dưới dải trạng thái (điện thoại) mà không cần biết hai phần kia.
+	--   * PC: dòng chữ nhỏ trên thanh (tên súng; chế độ bắn kèm phím; cấp đạn kèm phím) rồi thanh vũ khí.
+	--   * Điện thoại: chỉ thanh vũ khí; số đạn và nút chế độ bắn nằm trong ô súng đang cầm.
+	local phone = InputMode.touchOnly()
+	local infoSlot = Dock.slot(Dock.order.weaponInfo, "WeaponInfo")
+	local barSlot = Dock.slot(Dock.order.weapon, "Weapon")
+	local progressSlot = Dock.slot(Dock.order.progress, "WeaponProgress")
 
-	local weaponBar = WeaponBar.create(box)
-	weaponBar.instance.LayoutOrder = 9
+	local weaponBar = WeaponBar.create(barSlot, phone)
 	local slotPick: ((index: number) -> ())? = nil
+	local modePick: (() -> ())? = nil
 	weaponBar.onPick(function(index: number)
 		if slotPick then
 			slotPick(index)
 		end
 	end)
+	weaponBar.onMode(function()
+		if modePick then
+			modePick()
+		end
+	end)
 
-	local info = autoFrame("Info", box)
-	info.LayoutOrder = 8
-	list(info, Enum.FillDirection.Horizontal, 12, nil, Enum.VerticalAlignment.Bottom)
-	local nameColumn = autoFrame("NameColumn", info)
-	nameColumn.LayoutOrder = 1
-	list(nameColumn, Enum.FillDirection.Vertical, 4, Enum.HorizontalAlignment.Right)
+	-- Dòng chữ trên thanh (PC): tên bên trái, hai chip bên phải, rộng bằng thanh.
+	local info = frame("Info", infoSlot)
+	info.Size = UDim2.fromOffset(Hud.dock.width, 0)
+	info.AutomaticSize = Enum.AutomaticSize.Y
+	info.Visible = not phone
+	local infoPadding = Instance.new("UIPadding")
+	infoPadding.PaddingLeft = UDim.new(0, 4)
+	infoPadding.PaddingRight = UDim.new(0, 4)
+	infoPadding.Parent = info
+	-- Tên sát trái, hai chip sát phải.
+	local infoList = list(info, Enum.FillDirection.Horizontal, 8, nil, Enum.VerticalAlignment.Center)
+	infoList.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
+	local nameRow = autoFrame("NameRow", info)
+	nameRow.LayoutOrder = 1
+	list(nameRow, Enum.FillDirection.Horizontal, 6, nil, Enum.VerticalAlignment.Center)
+	local lightIcon = Label.create({ name = "LightIcon", style = "heading", parent = nameRow })
+	lightIcon.instance.LayoutOrder = 1
+	local nameLabel = Label.create({ name = "Name", style = "note", outline = true, color = WHITE, parent = nameRow })
+	nameLabel.instance.LayoutOrder = 2
+	-- Chữ dài (tiếng Đức, tiếng Nga) xuống dòng trong nửa trái, không đè lên hai chip.
+	local nameLimit = Instance.new("UISizeConstraint")
+	nameLimit.MaxSize = Vector2.new(Hud.dock.width / 2 - 10, math.huge)
+	nameLimit.Parent = nameLabel.instance
+	nameLabel.instance.TextWrapped = true
 
-	local nameLabel = Label.create({
-		name = "Name",
-		style = "note",
-		outline = true,
-		color = WHITE,
-		xAlign = Enum.TextXAlignment.Right,
-	})
-	nameLabel.instance.LayoutOrder = 1
-	nameLabel.instance.Parent = nameColumn
+	local chips = autoFrame("Chips", info)
+	chips.LayoutOrder = 2
+	list(chips, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
 
-	local modeChip = autoFrame("FireMode", nameColumn)
-	modeChip.LayoutOrder = 2
-	modeChip.BackgroundTransparency = 0.65
-	modeChip.BackgroundColor3 = Color3.new(0, 0, 0)
-	corner(modeChip, 9)
-	local chipStroke = stroke(modeChip, WHITE, 2)
-	chipStroke.Transparency = 0.65
-	local chipPadding = Instance.new("UIPadding")
-	chipPadding.PaddingTop = UDim.new(0, 6)
-	chipPadding.PaddingBottom = UDim.new(0, 6)
-	chipPadding.PaddingLeft = UDim.new(0, 10)
-	chipPadding.PaddingRight = UDim.new(0, 10)
-	chipPadding.Parent = modeChip
-	list(modeChip, Enum.FillDirection.Horizontal, 6, nil, Enum.VerticalAlignment.Center)
+	-- Chip tối viền trắng mờ (bản vẽ 8, 9a): nội dung xếp ngang, cao theo ô phím.
+	local function darkChip(name: string, order: number): Frame
+		local chip = autoFrame(name, chips)
+		chip.LayoutOrder = order
+		chip.BackgroundTransparency = 0.65
+		chip.BackgroundColor3 = Color3.new(0, 0, 0)
+		corner(chip, 9)
+		local chipStroke = stroke(chip, WHITE, 2)
+		chipStroke.Transparency = 0.65
+		local chipPadding = Instance.new("UIPadding")
+		chipPadding.PaddingTop = UDim.new(0, 4)
+		chipPadding.PaddingBottom = UDim.new(0, 4)
+		chipPadding.PaddingLeft = UDim.new(0, 10)
+		chipPadding.PaddingRight = UDim.new(0, 6)
+		chipPadding.Parent = chip
+		list(chip, Enum.FillDirection.Horizontal, 6, nil, Enum.VerticalAlignment.Center)
+		return chip
+	end
+
+	local modeChip = darkChip("FireMode", 1)
 	local modeIcons: { [string]: Frame } = {}
 	for _, mode in { "semi", "burst", "auto" } do
 		local icon = fireModeIcon(modeChip, mode)
@@ -487,61 +443,29 @@ function CombatHud.create(parent: Instance): Hud
 	local modeKey = keyChip("ModeKey", modeChip)
 	modeKey.instance.LayoutOrder = 3
 
-	local ammoRow = autoFrame("Ammo", info)
-	ammoRow.LayoutOrder = 2
-	list(ammoRow, Enum.FillDirection.Horizontal, 12, nil, Enum.VerticalAlignment.Bottom)
-	local tierColumn = autoFrame("Tiers", ammoRow)
-	tierColumn.LayoutOrder = 1
-	list(tierColumn, Enum.FillDirection.Vertical, 4, Enum.HorizontalAlignment.Center)
-	local inMag = badge("InMag", 26, tierColumn)
-	inMag.instance.LayoutOrder = 1
-	local nextRow = autoFrame("Next", tierColumn)
-	nextRow.LayoutOrder = 2
-	list(nextRow, Enum.FillDirection.Horizontal, 3, nil, Enum.VerticalAlignment.Center)
+	-- Chip cấp đạn: "Cấp đạn", mũi tên sang cấp sẽ nạp khi khác cấp trong băng, phím đổi cấp.
+	local tierChip = darkChip("AmmoTier", 2)
+	local tierChipLabel = Label.create({ name = "Label", style = "small", color = WHITE, key = "hud.ammo_tier_chip" })
+	tierChipLabel.instance.LayoutOrder = 1
+	tierChipLabel.instance.FontFace = Font.new(Tokens.font.family, Enum.FontWeight.Bold)
+	tierChipLabel.instance.Parent = tierChip
 	local arrow = Label.create({
 		name = "Arrow",
 		style = "tiny",
 		bold = true,
-		outline = true,
-		drop = false,
 		color = WHITE,
 		key = "hud.ammo_next",
-		parent = nextRow,
+		parent = tierChip,
 	})
-	arrow.instance.LayoutOrder = 1
-	local nextBadge = badge("NextTier", 18, nextRow)
-	nextBadge.instance.LayoutOrder = 2
+	arrow.instance.LayoutOrder = 2
+	local nextBadge = badge("NextTier", 18, tierChip)
+	nextBadge.instance.LayoutOrder = 3
+	local tierKey = keyChip("TierKey", tierChip)
+	tierKey.instance.LayoutOrder = 4
 
-	local numbers = autoFrame("Numbers", ammoRow)
-	numbers.LayoutOrder = 2
-	list(numbers, Enum.FillDirection.Horizontal, 0, nil, Enum.VerticalAlignment.Bottom)
-	local magLabel = Label.create({ name = "Mag", style = "number", outline = true, color = WHITE, parent = numbers })
-	magLabel.instance.LayoutOrder = 1
-	-- Chữ 19 đặt chân chữ ngang chân số 40: phần dưới chân chữ của hai cỡ chênh khoảng 8.
-	local reserveHolder = autoFrame("ReserveHolder", numbers)
-	reserveHolder.LayoutOrder = 2
-	local reservePadding = Instance.new("UIPadding")
-	reservePadding.PaddingLeft = UDim.new(0, 5)
-	reservePadding.PaddingBottom = UDim.new(0, 8)
-	reservePadding.Parent = reserveHolder
-	local reserveLabel = Label.create({
-		name = "Reserve",
-		style = "heading",
-		outline = true,
-		color = RESERVE_COLOR,
-		parent = reserveHolder,
-	})
-
-	-- Phím đổi cấp đạn nằm ngay dưới ô cấp (bản vẽ 8), không còn dòng chữ riêng.
-	local tierKey = keyChip("TierKey", tierColumn)
-	tierKey.instance.LayoutOrder = 3
-
-	-- Cầm đèn pin (bản vẽ 3b ô 6): hình đèn 54 và dòng nhắc phím cầm lại súng.
-	local lightIcon = Label.create({ name = "LightIcon", style = "number", parent = box })
-	lightIcon.instance.LayoutOrder = 6
-	lightIcon.instance.TextSize = 54
-	local lightHint = autoFrame("LightHint", box)
-	lightHint.LayoutOrder = 7
+	-- Cầm đèn pin (bản vẽ 3b ô 6): dòng nhắc phím cầm lại súng thay hai chip.
+	local lightHint = autoFrame("LightHint", chips)
+	lightHint.LayoutOrder = 3
 	list(lightHint, Enum.FillDirection.Horizontal, 6, nil, Enum.VerticalAlignment.Center)
 	local noFire = Label.create({
 		name = "NoFire",
@@ -566,21 +490,19 @@ function CombatHud.create(parent: Instance): Hud
 	})
 	drawGun.instance.LayoutOrder = 3
 
-	local progress = frame("Progress", box)
-	progress.LayoutOrder = 5
+	-- Thanh cầm súng lên: ngay trên cụm vũ khí, giữa màn. Thay đạn hiện ở bảng tiến độ dùng chung dưới tâm ngắm
+	-- (UI/ProgressHud qua UI/ProgressState, bản vẽ GĐ1.6-9e), có nút hủy.
+	local progress = frame("Progress", progressSlot)
 	progress.Size = UDim2.fromOffset(200, 0)
 	progress.AutomaticSize = Enum.AutomaticSize.Y
-	list(progress, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Right)
-	local progressPadding = Instance.new("UIPadding")
-	progressPadding.PaddingTop = UDim.new(0, 2)
-	progressPadding.Parent = progress
+	progress.Visible = false
+	list(progress, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Center)
 	local progressLabel = Label.create({
 		name = "Label",
 		style = "small",
 		bold = true,
 		outline = true,
 		color = WHITE,
-		xAlign = Enum.TextXAlignment.Right,
 		parent = progress,
 	})
 	progressLabel.instance.LayoutOrder = 1
@@ -628,15 +550,33 @@ function CombatHud.create(parent: Instance): Hud
 
 	local view: WeaponView = { modeCount = 0 }
 
+	local present = true
+
 	local function placePanel()
-		-- Bảng nằm bên trái ô vũ khí, cách 16, chân ngang chân ô vũ khí (ô vũ khí rộng theo độ dài chữ đã dịch).
-		local width = box.AbsoluteSize.X / scale.Scale
-		panel.Position = UDim2.new(1, -(16 + width + 16), 1, -BOX_BOTTOM)
-		-- Mép trên ô vũ khí tính từ đáy màn hình (offset ở UIScale 1). Chỉ báo đèn của HUD trạng thái đứng ngay trên
-		-- ô vũ khí nên đọc thuộc tính này; ô cao lên (thanh thay đạn) hay thấp xuống (cầm đèn) thì nó đi theo.
-		gui:SetAttribute("WeaponTop", BOX_BOTTOM + box.AbsoluteSize.Y / scale.Scale)
+		-- Bảng nằm ngay trên cột giữa đáy, giữa màn.
+		panel.AnchorPoint = Vector2.new(0.5, 1)
+		panel.Position = UDim2.new(0.5, 0, 1, -(Dock.top() + 12))
 	end
-	box:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePanel)
+	barSlot:GetPropertyChangedSignal("AbsolutePosition"):Connect(placePanel)
+
+	-- Báo việc thay đạn cho bảng tiến độ dùng chung; chỉ báo lại khi lượt thay đạn đổi.
+	local reportedReloadEnds: number? = nil
+	local function setReload(ends: number?, total: number?)
+		if ends == reportedReloadEnds then
+			return
+		end
+		reportedReloadEnds = ends
+		if ends == nil then
+			ProgressState.set("reload", nil)
+			return
+		end
+		local duration = math.max(total or 1, 0.01)
+		ProgressState.set("reload", {
+			labelKey = "hud.reloading",
+			duration = duration,
+			startedAt = ends - duration, -- reloadEnds tính bằng os.clock() như bảng tiến độ
+		})
+	end
 
 	local function render()
 		local def = if view.item then Items.byId[view.item] else nil
@@ -658,7 +598,7 @@ function CombatHud.create(parent: Instance): Hud
 		local reloading = isGun and view.reloadEnds ~= nil and now < (view.reloadEnds :: number)
 		local drawing = isGun and view.drawEnds ~= nil and now < (view.drawEnds :: number)
 
-		modeChip.Visible = isGun and view.fireMode ~= nil
+		modeChip.Visible = isGun and view.fireMode ~= nil and not holdingLight
 		if view.fireMode then
 			for mode, icon in modeIcons do
 				icon.Visible = mode == view.fireMode
@@ -667,44 +607,37 @@ function CombatHud.create(parent: Instance): Hud
 		end
 		modeKey.set(if view.modeCount > 1 then view.modeKey else nil)
 
-		weaponBar.set(view.slots or {})
-		ammoRow.Visible = isGun
-		if isGun then
-			inMag.set(view.inMag)
-			local showNext = view.nextTier ~= nil and view.inMag ~= nil and view.nextTier ~= view.inMag
-			nextRow.Visible = showNext
-			nextBadge.set(if showNext then view.nextTier else nil)
-			-- Băng rỗng mà đã biết cấp sẽ nạp: ô cấp hiện luôn cấp đó (chưa có gì để so).
-			if view.inMag == nil then
-				inMag.set(view.nextTier)
-			end
-			local mag = view.mag :: number
-			magLabel.setValue(Text.number(mag))
-			magLabel.setColor(
-				if mag <= 0
+		tierChip.Visible = isGun and not holdingLight
+		local showNext = isGun and view.nextTier ~= nil and view.inMag ~= nil and view.nextTier ~= view.inMag
+		arrow.instance.Visible = showNext
+		nextBadge.set(if showNext then view.nextTier else nil)
+		tierKey.set(view.tierKey)
+
+		-- Số đạn nằm trong ô súng đang cầm (bản vẽ 9a ô 4).
+		local slots: { WeaponBar.SlotView } = table.clone(view.slots or {})
+		for index, slot: WeaponBar.SlotView in slots do
+			if slot.held and isGun then
+				local mag = view.mag :: number
+				local copy: WeaponBar.SlotView = table.clone(slot)
+				copy.mag = mag
+				copy.tier = if view.inMag ~= nil then view.inMag else view.nextTier
+				copy.reserve = view.reserve
+				copy.infinite = view.infinite
+				copy.magColor = if mag <= 0
 					then Color3.fromHex(Tokens.bar.health)
 					elseif HudView.magLow(mag, view.magazine, Hud.weaponBar.lowMag) then MAG_LOW_COLOR
-					else WHITE
-			)
-			if view.infinite then
-				reserveLabel.setKey("hud.ammo_reserve_infinite")
-			else
-				reserveLabel.setKey("hud.ammo_reserve", { count = Text.number(view.reserve or 0) })
+					else nil
+				copy.fireMode = view.fireMode
+				copy.modeSwitch = view.modeCount > 1
+				copy.faded = reloading
+				slots[index] = copy
 			end
-			tierKey.set(view.tierKey)
-			-- Đang thay đạn: số viên mờ đi (bản vẽ 4a khung 4).
-			local fade = if reloading then 0.45 else 0
-			magLabel.setTransparency(fade)
-			reserveLabel.setTransparency(fade)
 		end
+		weaponBar.set(slots)
 
-		progress.Visible = reloading or drawing
-		if reloading then
-			local left = math.max(0, (view.reloadEnds :: number) - now)
-			progressLabel.setKey("hud.reloading_left", { seconds = Text.fixed(left, 1) })
-			progressBar.setColor(WHITE)
-			progressBar.set(math.clamp(1 - left / math.max(view.reloadTotal or 1, 0.01), 0, 1))
-		elseif drawing then
+		setReload(if present and reloading then view.reloadEnds else nil, view.reloadTotal)
+		progress.Visible = present and drawing and not reloading
+		if drawing then
 			local left = math.max(0, (view.drawEnds :: number) - now)
 			progressLabel.setKey("hud.drawing")
 			progressBar.setColor(Color3.fromHex(Tokens.bar.stamina))
@@ -712,7 +645,6 @@ function CombatHud.create(parent: Instance): Hud
 		end
 	end
 
-	local present = true
 	local function setSpread(degrees: number, visible: boolean)
 		cross.Visible = visible and present
 		local camera = workspace.CurrentCamera
@@ -847,12 +779,19 @@ function CombatHud.create(parent: Instance): Hud
 		onSlotPick = function(callback: (index: number) -> ())
 			slotPick = callback
 		end,
+		onModePick = function(callback: () -> ())
+			modePick = callback
+		end,
 		setPresent = function(visible: boolean)
 			if visible ~= present then
 				present = visible
-				box.Visible = visible
+				infoSlot.Visible = visible
+				barSlot.Visible = visible
+				progressSlot.Visible = visible
 				if not visible then
 					cross.Visible = false
+					progress.Visible = false
+					setReload(nil, nil)
 				end
 			end
 		end,

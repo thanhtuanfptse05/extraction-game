@@ -250,6 +250,17 @@ function CombatMath.reloadPlan(
 	return { ammo = target, unload = unload, load = load }
 end
 
+-- Một đòn có được làm mất máu không. `place`: vai của place ("base" | "raid"); `self`: nguồn đòn là chính mục tiêu;
+-- `sourceSide`, `targetSide`: phe ("player" | "enemy" | "dummy"), nil khi không rõ.
+--   * Ở căn cứ không ai làm hại ai (D-089), kể cả người chơi bắn nhau trong khu tập bắn.
+--   * Không tự làm hại mình; kẻ địch không làm hại nhau (chặng A, chừa khung).
+function CombatMath.canDamage(place: string?, self: boolean, sourceSide: string?, targetSide: string?): boolean
+	if self or place == "base" then
+		return false
+	end
+	return not (sourceSide == "enemy" and targetSide == "enemy")
+end
+
 -- Sát thương còn lại của viên đạn sau khi đã xuyên qua `pierced` mục tiêu (đặc tính xuyên nhiều mục tiêu).
 function CombatMath.pierceDamage(base: number, pierced: number, mulPerTarget: number): number
 	return base * mulPerTarget ^ math.max(0, pierced)

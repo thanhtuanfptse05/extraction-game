@@ -5,6 +5,9 @@
 --     nên rút, chết hay thoát giữa trận đều về bãi xe); vào game lại thì trong phòng riêng. Luật chọn ở
 --     Util/Profile.takeSpawnPoint (hợp đồng GĐ2.0).
 --   * Điểm hiện trong phòng do luồng phòng riêng cấp qua BaseSpawnService.setRoomSpawn; chưa có thì ở bãi xe.
+--   * Bãi xe và chỗ người mới là khối có tag BaseSpawn trong sảnh (Contracts/BaseMarkers, docs/base-map.md), tìm qua
+--     Util/BaseSites, không đọc tọa độ. Sảnh thiếu điểm người mới thì hiện ở bãi xe; thiếu cả bãi xe thì ở gốc tọa độ
+--     (BaseMapService đã báo đỏ lúc bắt đầu).
 --   * Nhân vật chết ở căn cứ (không ai gây sát thương ở căn cứ; chỉ có nút Reset của Roblox) thì sinh lại sau
 --     Config/Base.respawnDelay giây, theo cùng luật vào game lại. Máu, đói, khát không vì thế mà đầy lại
 --     (VitalsService, GĐ2.3).
@@ -16,11 +19,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BaseLayout = require(ReplicatedStorage.Shared.Util.BaseLayout)
+local BaseSites = require(ReplicatedStorage.Shared.Util.BaseSites)
 local Config = require(ReplicatedStorage.Shared.Config.Base)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
-local BaseMapService = require(script.Parent.BaseMapService)
 local DataService = require(script.Parent.DataService)
 
 local BaseSpawnService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
@@ -36,9 +39,15 @@ function BaseSpawnService.setRoomSpawn(callback: (Player) -> CFrame?)
 	roomSpawn = callback
 end
 
+local FALLBACK = CFrame.new(0, 5, 0) -- sảnh không có điểm hiện ở bãi xe (lỗi sảnh, đã báo lúc bắt đầu)
+
 local function placeFor(player: Player, point: string?): (CFrame, string)
+	counter += 1
 	if point == "starter" then
-		return BaseMapService.spawnCFrame("starter"), "starter"
+		local starter = BaseSites.spawn("starter", counter)
+		if starter then
+			return starter, "starter"
+		end
 	elseif point == "room" and roomSpawn then
 		local ok, cframe = pcall(roomSpawn, player)
 		if ok and cframe then
@@ -47,10 +56,10 @@ local function placeFor(player: Player, point: string?): (CFrame, string)
 			Log.warn(`{player.Name}: lỗi lấy điểm hiện trong phòng ({cframe}), hiện ở bãi xe`)
 		end
 	end
-	-- Bãi xe: rải nhiều người quanh điểm hiện.
-	counter += 1
+	-- Bãi xe: rải nhiều người quanh điểm hiện (sảnh có nhiều điểm bãi xe thì lần lượt từng điểm).
 	local offset = BaseLayout.spreadOffset(counter, Config.spawnSpread)
-	return BaseMapService.spawnCFrame("carpark") + Vector3.new(offset.x, 0, offset.z), "carpark"
+	local carpark = BaseSites.spawn("carpark", counter) or FALLBACK
+	return carpark + Vector3.new(offset.x, 0, offset.z), "carpark"
 end
 
 -- Khóa chuỗi của báo khi hiện ra (bản vẽ GĐ2.6-4b ô 3), hoặc nil nếu lần này không báo.

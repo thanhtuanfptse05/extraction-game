@@ -93,4 +93,24 @@ return function(t)
 			t.eq(Stamina.rollReadyFraction(50, 10, d, c), 1)
 		end
 	)
+
+	t.test("căn cứ: chạy nhanh và lăn không tốn thể lực (Tuán 22/12); trận vẫn tốn", function()
+		local base = Stamina.placeCostMul("base", Movement.staminaCostByPlace)
+		local raid = Stamina.placeCostMul("raid", Movement.staminaCostByPlace)
+		t.eq(base, 0)
+		t.eq(raid, 1)
+		local state = Stamina.new(Movement.stamina)
+		for _ = 1, 600 do
+			Stamina.step(state, 0.1, true, Movement.sprintCost, 1.5 * base, Movement.stamina)
+		end
+		t.eq(state.value, Movement.stamina.max)
+		t.eq(state.exhausted, false)
+		for _ = 1, 20 do
+			t.eq(Stamina.tryRoll(state, Movement.rollCost, 1.5 * base), true)
+		end
+		t.eq(state.value, Movement.stamina.max)
+		local raidState = Stamina.new(Movement.stamina)
+		Stamina.step(raidState, 1, true, Movement.sprintCost, raid, Movement.stamina)
+		t.eq(raidState.value < Movement.stamina.max, true)
+	end)
 end

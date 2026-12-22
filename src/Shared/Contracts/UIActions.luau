@@ -21,11 +21,14 @@ UIActions.list = {
 	{ name = "aim", kind = "hold" }, -- ngắm kỹ; trên điện thoại nút ngắm bật tắt thì gửi "begin" rồi "end" khi tắt
 	{ name = "reload", kind = "press" }, -- thay đạn; arg = cấp đạn (number) khi kéo nút để chọn cấp, nil = cấp đang dùng
 	{ name = "fire_mode", kind = "press" }, -- đổi chế độ bắn
+	{ name = "ammo_tier", kind = "press" }, -- đổi cấp đạn cho lần thay đạn sau; arg = cấp (number), nil = cấp kế tiếp
 	{ name = "weapon", kind = "press" }, -- cầm món ở ô trang bị; arg = "gun1" | "gun2" | "melee"
 	{ name = "interact", kind = "press" }, -- tương tác với vật gần nhất (phím F): lục đồ, NPC, xe, thang máy, giường
 	{ name = "bag", kind = "press" }, -- mở hoặc đóng màn túi đồ
 	{ name = "quick_use", kind = "press" }, -- dùng ngăn dùng nhanh; arg = số ngăn (4..9, 0), nil = món đang cần nhất
 	{ name = "light", kind = "press" }, -- bật tắt đèn
+	{ name = "cancel", kind = "press" }, -- hủy việc đang làm có thanh tiến độ (dùng đồ, thay đạn, lục đồ...)
+	{ name = "map", kind = "press" }, -- mở hoặc đóng bản đồ toàn màn
 } :: { ActionDef }
 
 UIActions.byName = {} :: { [string]: ActionDef }

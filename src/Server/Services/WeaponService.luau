@@ -19,7 +19,7 @@
 --     cầm súng và dao lên tay; ngoài khu tay không cầm vũ khí (đèn pin vẫn cầm được). Ra vào khu thì món trên tay
 --     đổi ngay.
 --   * Khu tập bắn (GĐ2.7, Tuán 22/12): bắn không tốn đạn (băng không vơi, băng rỗng vẫn bắn, thay đạn không làm gì;
---     Util/Range). Đạn trúng bia (tag Config/Base.range.targetTag) thì báo dấu trúng như trúng người, phần trên cùng
+--     Util/Range). Đạn trúng bia (tag RangeTarget, Contracts/BaseMarkers) thì báo dấu trúng như trúng người, phần trên cùng
 --     của bia là đầu. Ở căn cứ không ai mất máu (CombatService.canDamage), nên đạn bay xuyên người chơi khác.
 
 local CollectionService = game:GetService("CollectionService")
@@ -29,6 +29,7 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Base = require(ReplicatedStorage.Shared.Config.Base)
+local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
@@ -362,7 +363,11 @@ local function stepBullets(dt: number)
 			continue
 		end
 		local hitPart = result.Instance
-		if bullet.player and hitPart:IsA("BasePart") and CollectionService:HasTag(hitPart, Base.range.targetTag) then
+		if
+			bullet.player
+			and hitPart:IsA("BasePart")
+			and CollectionService:HasTag(hitPart, BaseMarkers.Tags.RangeTarget)
+		then
 			-- Bia khu tập bắn: dấu trúng như trúng người (xuyên, không hạ gục); viên đạn dừng ở bia.
 			local headshot =
 				Range.isHeadshot(result.Position.Y, hitPart.Position.Y, hitPart.Size.Y, Base.range.headHeight)
@@ -763,6 +768,13 @@ function WeaponService:Start()
 	Net.on("Fire", onFire)
 	Net.on("Reload", onReload)
 	Net.on("Melee", onMelee)
+	-- Nút hủy hay phím X lúc đang thay đạn (bản vẽ GĐ1.6-9e): dừng thay đạn, băng giữ nguyên số viên cũ.
+	ActionService.onCancelRequest(function(player: Player)
+		if stateOf(player).reloadEnds ~= nil then
+			cancelReload(player)
+			sendState(player)
+		end
+	end)
 	Net.on("Equip", onEquip)
 	Net.on("SwitchAmmo", onSwitchAmmo)
 	Net.on("SwitchFireMode", onSwitchFireMode)

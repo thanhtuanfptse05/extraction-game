@@ -16,6 +16,11 @@ export type Entry = {
 }
 
 local Strings: { [string]: Entry } = {
+	["action.cancelled"] = {
+		en = "Cancelled",
+		vi = "Đã hủy",
+		context = "Báo ngắn giữa mép trên sau khi bấm nút hủy hay phím X lúc đang dùng đồ, lục đồ, thay đạn",
+	},
 	["action.searching"] = {
 		en = "Searching",
 		vi = "Đang lục",
@@ -726,6 +731,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Cấp {tier}",
 		context = "Một dòng trong bảng chọn cấp đạn",
 	},
+	["hud.ammo_tier_chip"] = {
+		en = "Ammo tier",
+		vi = "Cấp đạn",
+		context = "HUD chip above the weapon bar (PC): label next to the key that switches the ammo tier loaded on the next reload",
+	},
 	["hud.ammo_type.mg"] = {
 		en = "Machine gun ammo",
 		vi = "Đạn súng máy",
@@ -1398,8 +1408,8 @@ local Strings: { [string]: Entry } = {
 	},
 	["item_kind.loot"] = {
 		en = "Loot",
-		vi = "Đồ bán được",
-		context = "Nhóm vật phẩm",
+		vi = "Chiến lợi phẩm",
+		context = "Item group: valuables found in raids (watches, parts...). Not a promise the item can be sold: starter and quest items of this group are locked",
 	},
 	["item_kind.material"] = {
 		en = "Material",
@@ -1635,6 +1645,71 @@ local Strings: { [string]: Entry } = {
 		en = "{kind} · used in {seconds} s",
 		vi = "{kind} · dùng trong {seconds} giây",
 		context = "Item info line, e.g. 'Food · used in 2 s'",
+	},
+	["map.big_camp"] = {
+		en = "Large camp",
+		vi = "Trại lớn",
+		context = "Tên trên bản đồ",
+	},
+	["map.extract_named"] = {
+		en = "Extraction {name}",
+		vi = "Điểm rút {name}",
+		context = "Tên điểm rút trên bản đồ, name là chữ cái A, B...",
+	},
+	["map.legend_camp"] = {
+		en = "Large camp",
+		vi = "Trại lớn",
+		context = "Chú thích bản đồ: khung trại địch lớn",
+	},
+	["map.legend_extract"] = {
+		en = "Extraction point",
+		vi = "Điểm rút",
+		context = "Chú thích bản đồ: tròn xanh lá",
+	},
+	["map.legend_obstacle"] = {
+		en = "Obstacle",
+		vi = "Vật cản",
+		context = "Chú thích bản đồ: khối xám",
+	},
+	["map.legend_quest"] = {
+		en = "Quest zone",
+		vi = "Khu nhiệm vụ",
+		context = "Chú thích bản đồ: ô cam",
+	},
+	["map.legend_view"] = {
+		en = "Minimap view",
+		vi = "Vùng bản đồ nhỏ thấy",
+		context = "Chú thích bản đồ: vòng quanh người chơi là phần bản đồ nhỏ đang thấy",
+	},
+	["map.legend_you"] = {
+		en = "You",
+		vi = "Bạn",
+		context = "Chú thích bản đồ: mũi tên là người chơi",
+	},
+	["map.legend_zone"] = {
+		en = "Base area",
+		vi = "Khu trong căn cứ",
+		context = "Chú thích bản đồ căn cứ: các khu của sảnh",
+	},
+	["map.place_base"] = {
+		en = "Base",
+		vi = "Căn cứ",
+		context = "Dòng phụ dưới tiêu đề bản đồ khi ở căn cứ",
+	},
+	["map.place_raid"] = {
+		en = "Test map · raid",
+		vi = "Map thử · trận",
+		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận (map thử)",
+	},
+	["map.quest_zone"] = {
+		en = "Quest zone",
+		vi = "Khu nhiệm vụ",
+		context = "Tên trên bản đồ",
+	},
+	["map.title"] = {
+		en = "Map",
+		vi = "Bản đồ",
+		context = "Tiêu đề bảng bản đồ toàn màn",
 	},
 	["npc.event"] = {
 		en = "Event trader",
