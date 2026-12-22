@@ -25,7 +25,6 @@
 -- Màn không đổi túi đồ: mọi thao tác báo Controller (callbacks), server làm và gửi túi đồ mới về.
 
 local CollectionService = game:GetService("CollectionService")
-local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -1662,14 +1661,13 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
 			return
 		end
-		-- Vị trí của InputObject tính từ dưới thanh trên của Roblox; màn này bỏ qua thanh đó (IgnoreGuiInset).
-		local point = Vector2.new(input.Position.X, input.Position.Y) + GuiService:GetGuiInset()
 		local origin = card.instance.AbsolutePosition
 		local extent = card.instance.AbsoluteSize
-		local inside = point.X >= origin.X
-			and point.X <= origin.X + extent.X
-			and point.Y >= origin.Y
-			and point.Y <= origin.Y + extent.Y
+		local inside = BagView.pressInside(
+			{ x = input.Position.X, y = input.Position.Y },
+			{ x = origin.X, y = origin.Y },
+			{ x = extent.X, y = extent.Y }
+		)
 		if not inside then
 			callbacks.select(nil)
 		end
