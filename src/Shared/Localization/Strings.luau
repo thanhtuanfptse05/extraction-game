@@ -1398,8 +1398,8 @@ local Strings: { [string]: Entry } = {
 	},
 	["item_kind.loot"] = {
 		en = "Loot",
-		vi = "Đồ bán được",
-		context = "Nhóm vật phẩm",
+		vi = "Chiến lợi phẩm",
+		context = "Item group: valuables found in raids (watches, parts...). Not a promise the item can be sold: starter and quest items of this group are locked",
 	},
 	["item_kind.material"] = {
 		en = "Material",
