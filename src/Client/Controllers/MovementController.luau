@@ -23,6 +23,7 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
@@ -132,19 +133,23 @@ function MovementController.isRolling(): boolean
 end
 
 -- Đói hoặc khát cạn (A8): thể lực tốn gấp đôi. Server ghi hai thanh vào thuộc tính nhân vật.
--- Đau (GĐ1.4): mọi hành động tốn thể lực hơn.
+-- Đau (GĐ1.4): mọi hành động tốn thể lực hơn. Ở căn cứ chạy nhanh và lăn không tốn (Tuán 22/12).
 local function costMul(): number
+	local placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace)
+	if placeMul == 0 then
+		return 0
+	end
 	local model = character
 	if model == nil then
-		return 1
+		return placeMul
 	end
 	local pain = statusNumber(Attributes.StatusStaminaMul)
 	local hunger = model:GetAttribute("Hunger")
 	local thirst = model:GetAttribute("Thirst")
 	if type(hunger) ~= "number" or type(thirst) ~= "number" then
-		return pain
+		return pain * placeMul
 	end
-	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain
+	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain * placeMul
 end
 
 local function parts(): (Humanoid?, BasePart?)

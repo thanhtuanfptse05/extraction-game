@@ -79,6 +79,11 @@ function Stamina.rollReadyFraction(now: number, lastRoll: number, duration: numb
 end
 
 -- Thử trừ thể lực cho một lần lăn. Không đủ, hoặc đang cạn, thì không lăn.
+-- Hệ số thể lực tốn ở place `role` ("base", "raid"); ở căn cứ chạy nhanh và lăn không tốn (Config/Movement).
+function Stamina.placeCostMul(role: string, byPlace: { [string]: number }): number
+	return byPlace[role] or 1
+end
+
 function Stamina.tryRoll(state: State, rollCost: number, costMul: number): boolean
 	local cost = rollCost * costMul
 	if state.exhausted or state.value < cost then

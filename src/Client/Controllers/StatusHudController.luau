@@ -75,6 +75,8 @@ function StatusHudController:Start()
 	local current: { string } = {}
 	local stunEnds = 0
 	local atBase = Place.role() == "base"
+	-- Ở căn cứ chạy nhanh và lăn không tốn thể lực nên thanh thể lực ẩn (Tuán 22/12).
+	hud.setStaminaShown(not atBase)
 	Net.event("StatusState").OnClientEvent:Connect(function(list: any, stunLeft: any)
 		local ids = idsOf(list)
 		local stun = if type(stunLeft) == "number" and stunLeft > 0 then stunLeft else nil
