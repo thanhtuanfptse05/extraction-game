@@ -50,3 +50,18 @@ Phiếu giai đoạn: docs/demos/GD1-vat-pham-chien-dau.md. Năm luồng Claude 
 | GĐ1.6 | Bốn bản vẽ UI theo bộ khung mẫu C | GĐ1 vẽ UI | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.6-ban-ve-ui.md |
 | GĐ1.7 | Đưa ~50 model có sẵn vào game | GĐ1 đưa model vào game | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.7-dua-model-vao-game.md |
 | T-GĐ1 | Tạo khóa Open Cloud để tải model lên (luồng model gửi từng bước) | Tuán | Chờ | |
+
+## GĐ2. Căn cứ, phòng riêng, kho (Tuán duyệt 22/12)
+
+Phiếu giai đoạn: docs/demos/GD2-can-cu-phong-kho.md. Ba luồng Claude; chia việc: `/mnt/project-files/trien-khai/GD2/GD2-chia-viec.md`.
+
+| Mã | Việc | Luồng | Trạng thái | Phiếu |
+|---|---|---|---|---|
+| GĐ2.0 | Hợp đồng GĐ2: phòng, rương kho, hòm nhận đồ, giá treo, Remote mới, hồ sơ giữ máu, đói, khát | Điều phối và triển khai GĐ2 | Đang làm | |
+| GĐ2.1 | Căn cứ khối xám, túi đồ và di chuyển ở căn cứ, thùng rác | GĐ2 căn cứ và vòng trận | Chờ phiếu | |
+| GĐ2.2 | Phòng riêng: lưới ô, rương kho, giường, giá treo, hòm nhận đồ, thang máy, mời vào phòng | GĐ2 phòng riêng và rương kho | Chờ phiếu | |
+| GĐ2.3 | Vòng căn cứ và trận cho một người, giữ máu, đói, khát | GĐ2 căn cứ và vòng trận | Chờ phiếu | |
+| GĐ2.4 | Gói khởi đầu và mác khóa, thu lại bộ cũ | GĐ2 phòng riêng và rương kho | Chờ phiếu | |
+| GĐ2.5 | Rời trận, rớt mạng, server sập tính là chết; 10 trận khớp nhật ký | GĐ2 căn cứ và vòng trận | Chờ phiếu | |
+| GĐ2.6 | Bản vẽ UI GĐ2 theo bộ khung mẫu C | Điều phối và triển khai GĐ2 | Đang làm | |
+| GĐ2.7 | Khu tập bắn: chỉ bắn trong khu, không tốn đạn | GĐ2 căn cứ và vòng trận | Chờ phiếu | |
