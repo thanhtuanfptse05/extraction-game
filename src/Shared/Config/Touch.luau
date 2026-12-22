@@ -24,12 +24,14 @@ Touch.spots = {
 	stick = { size = 120, corner = "bottomLeft", x = 23, y = 10 },
 	sprintLock = { size = 44, corner = "bottomLeft", x = 61, y = 142 },
 	fire = { size = 84, corner = "bottomRight", x = 14, y = 22 },
-	aim = { size = 56, corner = "bottomRight", x = 96, y = 75 },
-	reload = { size = 56, corner = "bottomRight", x = 101, y = 9 },
+	-- Bản vẽ: ngắm x = 96, thay đạn x = 101, dùng nhanh x = 165, tương tác y = 135. Vùng chạm là hình vuông bọc nút
+	-- tròn (chạy thử demo 22/12: hộp bắn, ngắm, lăn chạm nhau), nên dời để mọi hộp cách nhau ít nhất 4 điểm ảnh cả
+	-- khi co tới scaleMin (khe 5 ở tỉ lệ 1).
+	aim = { size = 56, corner = "bottomRight", x = 103, y = 75 },
+	reload = { size = 56, corner = "bottomRight", x = 103, y = 9 },
 	roll = { size = 56, corner = "bottomRight", x = 42, y = 113 },
-	-- Bản vẽ: x = 165, chồng 4 điểm ảnh lên số máu của dải giữa đáy; lùi sang phải 6 (chạy thử 22/12).
-	quick = { size = 56, corner = "bottomRight", x = 159, y = 71 },
-	interact = { size = 60, corner = "bottomRight", x = 133, y = 135 },
+	quick = { size = 56, corner = "bottomRight", x = 164, y = 71 },
+	interact = { size = 60, corner = "bottomRight", x = 133, y = 136 },
 	bag = { size = 46, corner = "topLeft", x = 5, y = 9 },
 	light = { size = 44, corner = "topRight", x = 96, y = 8 },
 } :: { [string]: Spot }

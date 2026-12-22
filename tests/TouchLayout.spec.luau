@@ -90,6 +90,30 @@ return function(t)
 		end)
 	end
 
+	for _, screen in SCREENS do
+		t.test(
+			`{screen.name}: vùng chạm (hộp vuông) của mọi nút cách nhau ít nhất 4 điểm ảnh`,
+			function()
+				local scale = layout(screen)
+				local rects: { [string]: Rect } = {}
+				for name, spot in Config.spots do
+					rects[name] = rectOf(spot, screen.safe, scale)
+				end
+				for a, ra in rects do
+					for b, rb in rects do
+						if a < b then
+							local grown = { x0 = ra.x0 - 4, y0 = ra.y0 - 4, x1 = ra.x1 + 4, y1 = ra.y1 + 4 }
+							t.ok(
+								not overlaps(grown, rb),
+								`hộp nút {a} cách hộp nút {b} chưa tới 4 điểm ảnh`
+							)
+						end
+					end
+				end
+			end
+		)
+	end
+
 	t.test("màn thấp thì cụm nút co theo chiều cao, máy tính bảng thì to ra có trần", function()
 		t.ok(TouchLayout.heightScale(360, Config) < 1, "360 thấp hơn bản vẽ")
 		t.eq(TouchLayout.heightScale(390, Config), 1)
