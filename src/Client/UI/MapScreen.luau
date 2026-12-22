@@ -109,18 +109,24 @@ local function playerMark(parent: Instance, size: number): Frame
 	holder.BackgroundTransparency = 1
 	holder.ZIndex = 8
 	holder.Parent = parent
-	local arrow = Instance.new("TextLabel")
-	arrow.Name = "Arrow"
-	arrow.BackgroundTransparency = 1
-	arrow.Size = UDim2.fromScale(1, 1)
-	arrow.Text = "▲" -- i18n-ignore: hình mũi tên, không phải chữ
-	arrow.TextScaled = true
-	arrow.FontFace = Label.font("small", true)
-	arrow.TextColor3 = Color3.new(1, 1, 1)
-	arrow.TextStrokeColor3 = DARK
-	arrow.TextStrokeTransparency = 0
-	arrow.ZIndex = 9
-	arrow.Parent = holder
+	-- Hai lớp ▲: lớp sẫm to làm viền dày, lớp trắng nhỏ hơn ở trên (viền chữ của Roblox chỉ dày 1 px, chạy thử 22/12
+	-- thấy mũi tên mảnh).
+	for index, layer in
+		{ { name = "Outline", scale = 1, color = DARK }, { name = "Arrow", scale = 0.68, color = Color3.new(1, 1, 1) } }
+	do
+		local arrow = Instance.new("TextLabel")
+		arrow.Name = layer.name
+		arrow.BackgroundTransparency = 1
+		arrow.AnchorPoint = Vector2.new(0.5, 0.5)
+		arrow.Position = UDim2.fromScale(0.5, if index == 1 then 0.5 else 0.56)
+		arrow.Size = UDim2.fromScale(layer.scale, layer.scale)
+		arrow.Text = "▲" -- i18n-ignore: hình mũi tên, không phải chữ
+		arrow.TextScaled = true
+		arrow.FontFace = Label.font("small", true)
+		arrow.TextColor3 = layer.color
+		arrow.ZIndex = 8 + index
+		arrow.Parent = holder
+	end
 	return holder
 end
 
@@ -158,6 +164,24 @@ function MapScreen.create(parent: Instance): MapScreen
 	panel.Size = UDim2.fromOffset(0, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.XY
 	panel.Parent = gui
+	-- Màn thấp hơn bảng (Studio 548, PC cửa sổ nhỏ) thì co cả bảng cho vừa vùng an toàn, chừa mép 8.
+	local fit = Instance.new("UIScale")
+	fit.Name = "Fit"
+	fit.Parent = panel
+	local function refit()
+		local scale = fit.Scale
+		local raw = panel.AbsoluteSize / math.max(scale, 0.01)
+		local room = gui.AbsoluteSize - Vector2.new(16, 16)
+		if raw.X <= 0 or raw.Y <= 0 then
+			return
+		end
+		local wanted = math.min(1, room.X / raw.X, room.Y / raw.Y)
+		if math.abs(wanted - scale) > 0.005 then
+			fit.Scale = wanted
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	Panel.decorate(panel, Tokens.size.panelCorner)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, look.pad)
@@ -374,9 +398,23 @@ function MapScreen.create(parent: Instance): MapScreen
 				line(frame, DARK, 3)
 			end
 			if shape.labelKey then
-				-- Tên khu xuống dòng trong bề rộng ô khu (ít nhất 64), để tên dài không tràn qua viền ô khác.
-				local wrap = if shape.kind == "zone" then math.max(64, shape.w * perPx - 6) else nil
-				local label = mapText(area, textSize, wrap)
+				local label = mapText(area, textSize)
+				if shape.kind == "zone" then
+					-- Tên khu nằm gọn trong ô khu: xuống dòng, chữ tự nhỏ lại tới 8 nếu ô hẹp ("Elevator" tràn 39 px khi
+					-- chạy thử 22/12). Nằm trong ô nên không cần nền: viền ô không cắt qua chữ.
+					label.AutomaticSize = Enum.AutomaticSize.None
+					label.BackgroundTransparency = 1
+					label.TextWrapped = true
+					label.TextScaled = true
+					label.Size = UDim2.fromOffset(
+						math.max(8, shape.w * perPx - 8),
+						math.max(10, math.min(shape.d * perPx - 8, textSize * 2 + 6))
+					)
+					local limit = Instance.new("UITextSizeConstraint")
+					limit.MaxTextSize = textSize
+					limit.MinTextSize = 8
+					limit.Parent = label
+				end
 				table.insert(labels, label)
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
 				if shape.kind == "extract" then
@@ -412,7 +450,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		corner(ring, UDim.new(0.5, 0))
 		line(ring, Color3.new(1, 1, 1), 2)
 		view = ring
-		local mark = playerMark(area, if touch then 30 else 36)
+		local mark = playerMark(area, if touch then 36 else 44)
 		mark.Visible = false
 		player = mark
 	end
@@ -495,7 +533,7 @@ function MapScreen.create(parent: Instance): MapScreen
 				local under = center.X > min.X and center.Y > min.Y and center.X < max.X and center.Y < max.Y
 				label.TextTransparency = if under then 0.65 else 0
 				label.TextStrokeTransparency = if under then 0.8 else 0
-				label.BackgroundTransparency = if under then 0.85 else LABEL_BG
+				label.BackgroundTransparency = if label.TextScaled then 1 elseif under then 0.85 else LABEL_BG
 			end
 		end,
 		onCloseRequest = function(callback: () -> ())
