@@ -18,6 +18,7 @@ local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local MovementController = require(script.Parent.MovementController)
+local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local StatusHud = require(script.Parent.Parent.UI.StatusHud)
 
 local StatusHudController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
@@ -70,7 +71,13 @@ end
 function StatusHudController:Start()
 	local player = Players.LocalPlayer :: Player
 	task.spawn(hideDefaultGui)
-	local hud = StatusHud.create(player:WaitForChild("PlayerGui"))
+	-- Dựng lại khi đổi kiểu máy (UI/HudSwap): bảng trạng thái ở góc trên trái (máy tính) hay trong dải giữa đáy.
+	local playerGui = player:WaitForChild("PlayerGui")
+	local hud = HudSwap.wrap(function()
+		return StatusHud.create(playerGui)
+	end, function(old)
+		old.destroy()
+	end, { "toast" })
 
 	local current: { string } = {}
 	local stunEnds = 0

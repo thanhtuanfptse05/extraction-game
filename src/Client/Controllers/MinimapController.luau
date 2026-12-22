@@ -20,6 +20,7 @@ local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local MapScreen = require(script.Parent.Parent.UI.MapScreen)
 local Minimap = require(script.Parent.Parent.UI.Minimap)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -57,7 +58,11 @@ end
 function MinimapController:Start()
 	local player = Players.LocalPlayer :: Player
 	local playerGui = player:WaitForChild("PlayerGui")
-	local map = Minimap.create(playerGui)
+	local map = HudSwap.wrap(function()
+		return Minimap.create(playerGui)
+	end, function(old)
+		old.destroy()
+	end)
 	local screen = MapScreen.create(playerGui)
 	local isBase = Place.role() == "base"
 

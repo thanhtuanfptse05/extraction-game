@@ -41,8 +41,15 @@ function ProgressState.current(): Action?
 	return best
 end
 
-function ProgressState.onChanged(callback: () -> ())
+-- Trả về hàm hủy đăng ký.
+function ProgressState.onChanged(callback: () -> ()): () -> ()
 	table.insert(listeners, callback)
+	return function()
+		local index = table.find(listeners, callback)
+		if index then
+			table.remove(listeners, index)
+		end
+	end
 end
 
 return ProgressState

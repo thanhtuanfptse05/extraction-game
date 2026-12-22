@@ -34,6 +34,7 @@ local CameraController = require(script.Parent.CameraController)
 local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
 local CombatHud = require(script.Parent.Parent.UI.CombatHud)
+local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local Toast = require(script.Parent.Parent.UI.Toast)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local WeaponBar = require(script.Parent.Parent.UI.WeaponBar)
@@ -94,7 +95,13 @@ end
 
 function CombatHudController:Start()
 	local player = Players.LocalPlayer :: Player
-	local hud = CombatHud.create(player:WaitForChild("PlayerGui"))
+	-- Dựng lại khi đổi kiểu máy (UI/HudSwap): thanh vũ khí 512 kèm dòng tên súng (máy tính) hay 316 (điện thoại).
+	local playerGui = player:WaitForChild("PlayerGui")
+	local hud = HudSwap.wrap(function()
+		return CombatHud.create(playerGui)
+	end, function(old)
+		old.destroy()
+	end, { "addHit" })
 
 	local panelOpen = false
 	local panelUntil = 0

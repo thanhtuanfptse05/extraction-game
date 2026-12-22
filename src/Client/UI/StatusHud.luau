@@ -54,9 +54,24 @@ export type Hud = {
 	toast: (key: string, args: { [string]: any }) -> (),
 	-- Ẩn thanh thể lực (ở căn cứ chạy nhanh và lăn không tốn thể lực, Tuán 22/12). Dấu chờ lăn vẫn hiện khi chờ.
 	setStaminaShown: (shown: boolean) -> (),
+	-- Gỡ bảng (UI/HudSwap dựng lại khi đổi kiểu máy).
+	destroy: () -> (),
 }
 
 local StatusHud = {}
+
+-- Khung gắn hai thẻ giáp của bảng đang hiện (ArmorHudController). Bảng dựng lại khi đổi kiểu máy thì khung mới
+-- báo qua onArmorSlot.
+local currentArmorSlot: Frame? = nil
+local armorSlotListeners: { (Frame) -> () } = {}
+
+function StatusHud.armorSlot(): Frame?
+	return currentArmorSlot
+end
+
+function StatusHud.onArmorSlot(callback: (Frame) -> ())
+	table.insert(armorSlotListeners, callback)
+end
 
 local C = Tokens.color
 local OUTLINE = Color3.fromHex(C.outline)
@@ -252,6 +267,10 @@ function StatusHud.create(parent: Instance): Hud
 	armorRef.Name = "ArmorSlotRef"
 	armorRef.Value = armorSlot
 	armorRef.Parent = gui
+	currentArmorSlot = armorSlot
+	for _, callback in armorSlotListeners do
+		task.spawn(callback, armorSlot)
+	end
 
 	-- Máu.
 	local healthRow = row(panel, "Health", 3, Tokens.size.barHeight)
@@ -566,6 +585,16 @@ function StatusHud.create(parent: Instance): Hud
 		end,
 		toast = function(key: string, args: { [string]: any })
 			Toast.show(key, args)
+		end,
+		destroy = function()
+			if touch then
+				local holder = panel.Parent
+				if holder and holder ~= gui then
+					holder:Destroy()
+				end
+			end
+			panel:Destroy()
+			gui:Destroy()
 		end,
 	}
 end

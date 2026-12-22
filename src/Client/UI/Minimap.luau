@@ -23,6 +23,8 @@ export type Minimap = {
 	-- Bấm hay chạm vào bản đồ nhỏ (mở bản đồ toàn màn, bản vẽ GĐ1.6-9f, 9g).
 	onClick: (callback: () -> ()) -> (),
 	setVisible: (visible: boolean) -> (),
+	-- Gỡ bản đồ nhỏ (UI/HudSwap dựng lại khi đổi kiểu máy).
+	destroy: () -> (),
 }
 
 -- Màu theo bản vẽ 9a (nền xanh nhạt, vật cản xám đậm, viền khung xám than).
@@ -229,6 +231,9 @@ function Minimap.create(parent: Instance): Minimap
 		end,
 		setVisible = function(visible: boolean)
 			panel.Visible = visible
+		end,
+		destroy = function()
+			gui:Destroy()
 		end,
 		setShapes = function(shapes: { MinimapShapes.Shape })
 			area:ClearAllChildren()

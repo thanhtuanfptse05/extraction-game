@@ -33,6 +33,8 @@ export type Hud = {
 	setAction: (Action?) -> (),
 	setPrompt: (key: string?, textKey: string?, args: { [string]: any }?) -> (),
 	tick: () -> (),
+	-- Gỡ bảng (UI/HudSwap dựng lại khi đổi kiểu máy).
+	destroy: () -> (),
 }
 
 local ProgressHud = {}
@@ -211,7 +213,7 @@ function ProgressHud.create(parent: Instance): Hud
 	end
 
 	Text.onLanguageChanged(render)
-	ProgressState.onChanged(render)
+	local unsubscribe = ProgressState.onChanged(render)
 	gui.Parent = parent
 
 	return {
@@ -224,6 +226,10 @@ function ProgressHud.create(parent: Instance): Hud
 			render()
 		end,
 		tick = render,
+		destroy = function()
+			unsubscribe()
+			gui:Destroy()
+		end,
 	}
 end
 

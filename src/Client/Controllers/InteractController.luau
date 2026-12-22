@@ -24,6 +24,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local CameraController = require(script.Parent.CameraController)
 local VisionController = require(script.Parent.VisionController)
+local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local LootPicker = require(script.Parent.Parent.UI.LootPicker)
 local ProgressHud = require(script.Parent.Parent.UI.ProgressHud)
 local Theme = require(script.Parent.Parent.UI.Theme)
@@ -223,7 +224,11 @@ end
 function InteractController:Start()
 	local player = Players.LocalPlayer :: Player
 	local playerGui = player:WaitForChild("PlayerGui")
-	local hud = ProgressHud.create(playerGui)
+	local hud = HudSwap.wrap(function()
+		return ProgressHud.create(playerGui)
+	end, function(old)
+		old.destroy()
+	end)
 	local picker = LootPicker.create(playerGui)
 	local keyName = UserInputService:GetStringForKeyCode(INTERACT_KEY)
 
