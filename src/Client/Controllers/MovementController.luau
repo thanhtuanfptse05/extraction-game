@@ -28,7 +28,7 @@ local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local CameraController = require(script.Parent.CameraController)
 
-local MovementController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local MovementController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 export type Status = {
 	stamina: number,

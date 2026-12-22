@@ -15,7 +15,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 
-local HoldPoseController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local HoldPoseController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local MAX_LOAD_TRIES = 3
 

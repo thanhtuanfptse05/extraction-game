@@ -2,6 +2,8 @@
 -- Gắn bảng trạng thái (UI/StatusHud) vào màn hình: máu từ Humanoid, thể lực và trọng lượng từ MovementController,
 -- trạng thái xấu từ server (Remote StatusState, GĐ1.4). Trạng thái mới thì báo ở góc trên trái: tên trạng thái và
 -- món rẻ nhất chữa được nó (theo dữ liệu đồ y tế).
+-- Căn cứ (GĐ2.1, bản vẽ GĐ2.6 bảng 4a): cùng bảng như trong trận; trạng thái xấu hiện xám có dấu tạm dừng và không
+-- báo (thay cho StatusBaseController của GĐ1.4).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +12,7 @@ local StarterGui = game:GetService("StarterGui")
 local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Status = require(ReplicatedStorage.Shared.Util.Status)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -17,7 +20,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local MovementController = require(script.Parent.MovementController)
 local StatusHud = require(script.Parent.Parent.UI.StatusHud)
 
-local StatusHudController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local StatusHudController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 -- Tắt thanh máu và bảng người chơi mặc định của Roblox: game có thanh máu riêng, và Tab dùng để mở balo.
 local function hideDefaultGui()
@@ -71,9 +74,16 @@ function StatusHudController:Start()
 
 	local current: { string } = {}
 	local stunEnds = 0
+	local atBase = Place.role() == "base"
 	Net.event("StatusState").OnClientEvent:Connect(function(list: any, stunLeft: any)
 		local ids = idsOf(list)
 		local stun = if type(stunLeft) == "number" and stunLeft > 0 then stunLeft else nil
+		if atBase then
+			-- Ở căn cứ trạng thái tạm dừng: chỉ hiện icon, không báo.
+			current = ids
+			hud.setStatuses(ids, stun, true)
+			return
+		end
 		-- Báo trạng thái vừa dính (cái mới nhất), và choáng khi dính lại (thời gian choáng được tính lại).
 		local newest: string? = nil
 		for _, id in ids do

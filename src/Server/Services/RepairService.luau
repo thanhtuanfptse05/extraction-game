@@ -21,7 +21,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local ItemUseService = require(script.Parent.ItemUseService)
 local TransactionService = require(script.Parent.TransactionService)
 
-local RepairService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local RepairService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 -- Khóa chuỗi báo ngắn theo lý do không sửa được.
 local REASON_KEYS: { [string]: string } = {

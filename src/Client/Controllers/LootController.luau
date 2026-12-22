@@ -6,6 +6,10 @@
 --   * Hàng thẻ trên bảng phải: các thứ lục được ở gần; bấm thẻ khác để đổi mà không đóng màn. Đổi sang vật
 --     chưa lục thì vẫn chờ mở như thường (bảng phải ghi "Đang mở").
 --   * F khi màn mở: lấy món đang chọn trong vật chứa.
+--   * Căn cứ (GĐ2.1): Tab mở túi đồ ở đâu cũng được; cột 3 là thùng rác (Remote TrashItem sau khi người chơi đồng ý
+--     ở hộp hỏi lại); rương kho, hòm nhận đồ của phòng riêng mở qua cùng các Remote của vật chứa.
+--   * Vật chứa lưới ô cố định (rương kho, hợp đồng GĐ2.0): server gửi mảng liền `items` kèm `slots` (số ô của từng
+--     món); ở đây dựng lại bảng thưa khóa số ô, nên khóa gửi lên server là số ô thật.
 
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -15,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InteractController = require(script.Parent.InteractController)
@@ -28,7 +33,7 @@ local DROP_CHEST_TAG = "DropChest"
 local OPENING_TIMEOUT = Config.openTime + 2 -- giây chờ vật mới mở; quá thì bảng phải về chỗ vứt
 local TABS_EVERY = 0.25
 
-local LootController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local LootController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local open = false
 local container: BagScreen.ContainerView? = nil
@@ -77,6 +82,7 @@ local function render()
 		container = view,
 		tabs = if view then tabs else {},
 		selection = selection,
+		atBase = Place.role() == "base",
 	})
 end
 
@@ -156,34 +162,10 @@ local function stackOf(ref: BagScreen.Ref): Types.Stack?
 	return nil
 end
 
--- Khóa gửi lên server cho một ô. Vật chứa dạng lưới ô (rương kho, hợp đồng GĐ2.0) hiện dồn liền trên màn,
--- nhưng server cần số ô thật: đổi vị trí trên màn sang số ô theo `slots`. Vị trí chưa có món thì là ô
--- trống đầu tiên của lưới (nil nếu lưới đầy: server từ chối).
-local function wireKey(area: BagScreen.Area?, key: any): any
-	local view = container
-	if area ~= "container" or view == nil or view.slots == nil or key == nil then
-		return key
-	end
-	local slot = view.slots[key]
-	if slot then
-		return slot
-	end
-	local used: { [number]: boolean } = {}
-	for _, index in view.slots do
-		used[index] = true
-	end
-	for index = 1, view.cells or 0 do
-		if not used[index] then
-			return index
-		end
-	end
-	return nil
-end
-
 local function onAction(name: string, ref: BagScreen.Ref)
 	if name == "take" then
 		if ref.area == "container" then
-			Net.event("MoveItem"):FireServer("container", wireKey(ref.area, ref.key), "cell", nil)
+			Net.event("MoveItem"):FireServer("container", ref.key, "cell", nil)
 		end
 	elseif name == "wear" or name == "equip" then
 		Net.event("MoveItem"):FireServer(ref.area, ref.key, "equip", nil)
@@ -213,16 +195,19 @@ function LootController:Start()
 		end,
 		action = onAction,
 		move = function(from: BagScreen.Ref, to: BagScreen.Area, toKey: any)
-			Net.event("MoveItem"):FireServer(from.area, wireKey(from.area, from.key), to, wireKey(to, toKey))
+			Net.event("MoveItem"):FireServer(from.area, from.key, to, toKey)
 		end,
 		split = function(from: BagScreen.Ref, count: number, to: BagScreen.Area?, toKey: any)
-			Net.event("SplitStack"):FireServer(from.area, wireKey(from.area, from.key), count, to, wireKey(to, toKey))
+			Net.event("SplitStack"):FireServer(from.area, from.key, count, to, toKey)
 		end,
 		quickMove = function(ref: BagScreen.Ref)
-			Net.event("QuickMove"):FireServer(ref.area, wireKey(ref.area, ref.key))
+			Net.event("QuickMove"):FireServer(ref.area, ref.key)
 		end,
 		drop = function(ref: BagScreen.Ref)
 			Net.event("DropItem"):FireServer(ref.area, ref.key)
+		end,
+		trash = function(ref: BagScreen.Ref)
+			Net.event("TrashItem"):FireServer(ref.area, ref.key)
 		end,
 		takeAll = function()
 			Net.event("TakeAll"):FireServer()
@@ -241,13 +226,25 @@ function LootController:Start()
 			if container == nil or container.target ~= target then
 				selection = nil
 			end
+			local cells = if type(view.cells) == "number" then view.cells else nil
+			local items: { Types.Stack } = view.items
+			if cells and type(view.slots) == "table" then
+				-- Lưới ô cố định: món thứ i nằm ở ô slots[i].
+				local placed: { [number]: Types.Stack } = {}
+				for index, stack in view.items do
+					local slot = view.slots[index]
+					if type(slot) == "number" then
+						placed[slot] = stack
+					end
+				end
+				items = placed :: any
+			end
 			container = {
 				titleKey = view.titleKey,
-				items = view.items,
+				items = items,
 				target = target,
 				kind = if type(view.kind) == "string" then view.kind else nil,
-				cells = if type(view.cells) == "number" then view.cells else nil,
-				slots = if type(view.slots) == "table" then view.slots else nil,
+				cells = cells,
 				takeOnly = view.takeOnly == true,
 				rack = if type(view.rack) == "table" then view.rack else nil,
 			}

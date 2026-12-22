@@ -20,7 +20,7 @@ local InventoryService = require(script.Parent.InventoryService)
 
 local HELD_NAME = "HeldItem"
 
-local HeldVisualService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local HeldVisualService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 -- Nhân vật đang chờ model thật của món đang cầm: hàm hủy theo dõi.
 local waiting: { [Model]: () -> () } = {}

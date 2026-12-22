@@ -18,7 +18,7 @@ local InventoryController = require(script.Parent.InventoryController)
 local ArmorPills = require(script.Parent.Parent.UI.ArmorPills)
 local Scale = require(script.Parent.Parent.UI.Kit.Scale)
 
-local ArmorHudController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local ArmorHudController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local SLOT_WAIT = 15 -- giây chờ StatusHud chừa chỗ
 

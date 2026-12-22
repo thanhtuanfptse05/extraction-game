@@ -8,6 +8,9 @@
 --   * Nhân vật chết ở căn cứ (không ai gây sát thương ở căn cứ; chỉ có nút Reset của Roblox) thì sinh lại sau
 --     Config/Base.respawnDelay giây, theo cùng luật vào game lại. Máu, đói, khát không vì thế mà đầy lại
 --     (VitalsService, GĐ2.3).
+--   * Lần hiện đầu tiên của mỗi lần vào place có một báo ngắn (bản vẽ GĐ2.6-4b ô 3): về bãi xe sau khi rút, về bãi
+--     xe sau khi chết (hồ sơ lastRaid), hiện trong phòng riêng. Người mới cạnh NPC khởi đầu và sinh lại sau Reset
+--     không có báo.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BaseLayout = require(ReplicatedStorage.Shared.Util.BaseLayout)
 local Config = require(ReplicatedStorage.Shared.Config.Base)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local BaseMapService = require(script.Parent.BaseMapService)
 local DataService = require(script.Parent.DataService)
@@ -24,6 +28,8 @@ local BaseSpawnService = { Places = { "base" } } -- chỉ chạy ở place căn 
 -- Điểm hiện trong phòng riêng của người chơi (luồng phòng riêng). nil: chưa có phòng, hiện ở bãi xe.
 local roomSpawn: ((Player) -> CFrame?)? = nil
 local counter = 0
+-- Người chơi đã hiện ít nhất một lần trong place này (báo khi hiện ra chỉ cho lần đầu).
+local arrived: { [Player]: boolean } = {}
 
 -- Luồng phòng riêng gọi một lần (trong Init): trả về CFrame chỗ hiện trong phòng của người chơi, hoặc nil.
 function BaseSpawnService.setRoomSpawn(callback: (Player) -> CFrame?)
@@ -45,6 +51,16 @@ local function placeFor(player: Player, point: string?): (CFrame, string)
 	counter += 1
 	local offset = BaseLayout.spreadOffset(counter, Config.spawnSpread)
 	return BaseMapService.spawnCFrame("carpark") + Vector3.new(offset.x, 0, offset.z), "carpark"
+end
+
+-- Khóa chuỗi của báo khi hiện ra (bản vẽ GĐ2.6-4b ô 3), hoặc nil nếu lần này không báo.
+local function arrivalNotice(player: Player, point: string, where: string): string?
+	if point == "carpark" then
+		return if DataService.lastRaid(player) == "dead" then "base.arrive.died" else "base.arrive.carpark"
+	elseif point == "room" and where == "room" then
+		return "base.arrive.room"
+	end
+	return nil
 end
 
 local function spawn(player: Player)
@@ -74,6 +90,13 @@ local function spawn(player: Player)
 		return
 	end
 	Log.info(`{player.Name}: hiện ở căn cứ ({where})`)
+	if not arrived[player] then
+		arrived[player] = true
+		local key = arrivalNotice(player, point, where)
+		if key then
+			Net.event("Notice"):FireClient(player, { key = key })
+		end
+	end
 end
 
 local function watchDeath(player: Player, character: Model)
@@ -108,6 +131,9 @@ function BaseSpawnService:Start()
 		task.spawn(onPlayer, player)
 	end
 	Players.PlayerAdded:Connect(onPlayer)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		arrived[player] = nil
+	end)
 end
 
 return BaseSpawnService
