@@ -288,6 +288,13 @@ function DataService.takeSpawnPoint(player: Player): Profile.SpawnPoint?
 	return if data then Profile.takeSpawnPoint(data) else nil
 end
 
+-- Kết quả trận gần nhất ("extracted" | "dead"; thoát giữa trận là "dead"), chỉ đọc. nil nếu chưa đánh trận nào
+-- hoặc hồ sơ không mở.
+function DataService.lastRaid(player: Player): ("extracted" | "dead")?
+	local data = DataService.get(player)
+	return if data then data.lastRaid else nil
+end
+
 -- Dùng quyền nhận gói khởi đầu (D-012): true nếu đang bật, và tắt nó.
 function DataService.takeStarterClaim(player: Player): boolean
 	local data = DataService.get(player)

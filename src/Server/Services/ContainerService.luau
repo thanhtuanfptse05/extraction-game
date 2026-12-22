@@ -66,6 +66,9 @@ export type SourceView = {
 	kind: string?, -- gửi cho client để chọn cách vẽ: "chest", "mailbox"...
 	cells: number?, -- có số: lưới ô cố định (rương kho, D-012); nil: mảng liền như vật chứa trong trận
 	takeOnly: boolean?, -- true: chỉ lấy ra (hòm nhận đồ, D-018)
+	-- Giá treo bộ đồ (D-089): có bảng này thì vật đang mở là giá, chỗ "rack" trong MoveItem và QuickMove;
+	-- `list` để rỗng. Bản gốc: giao dịch sửa thẳng bảng này (đóng gói bằng Profile.packInventory khi ghi).
+	rack: Types.Inventory?,
 }
 
 export type Source = {
@@ -197,6 +200,27 @@ local function sendView(player: Player)
 				table.insert(items, Inventory.copyStack(stack))
 			end
 		end
+		local rackView = nil
+		local rack = view.rack
+		if rack then
+			-- Sáu ô của giá, cùng đồ trong balo và túi đeo ngực trên giá (chỉ để xem), theo thứ tự ô.
+			local equipment: { [string]: Types.Stack } = {}
+			for slot, stack in rack.equipment do
+				equipment[slot] = Inventory.copyStack(stack)
+			end
+			local inside: { Types.Stack } = {}
+			for _, part in { rack.cells, rack.quick } do
+				local keys: { number } = {}
+				for index in part do
+					table.insert(keys, index)
+				end
+				table.sort(keys)
+				for _, index in keys do
+					table.insert(inside, Inventory.copyStack(part[index]))
+				end
+			end
+			rackView = { equipment = equipment, inside = inside }
+		end
 		Net.event("ContainerView"):FireClient(player, {
 			titleKey = view.titleKey,
 			items = items,
@@ -205,6 +229,7 @@ local function sendView(player: Player)
 			cells = view.cells,
 			slots = if view.cells then slots else nil,
 			takeOnly = view.takeOnly,
+			rack = rackView,
 		})
 		return
 	end
@@ -496,6 +521,10 @@ end
 local function viewedPlace(player: Player, target: Instance, list: { Types.Stack }): TransactionService.Place
 	local own = sourceViews[player]
 	if own and own.target == target then
+		local rack = own.view.rack
+		if rack then
+			return TransactionService.inventory(own.view.name, rack)
+		end
 		return TransactionService.stacks(own.view.name, own.view.list)
 	end
 	return placeOf(target, list)
@@ -518,6 +547,7 @@ local function contextOf(
 		container = list,
 		containerCells = if view then view.cells else nil,
 		containerTakeOnly = if view then view.takeOnly else nil,
+		rack = if view then view.rack else nil,
 	}
 end
 
@@ -529,7 +559,7 @@ local function sourceChanged(player: Player, target: Instance?)
 	end
 end
 
-local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true }
+local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true, rack = true }
 
 local function validPlace(place: any): boolean
 	return type(place) == "string" and PLACES[place] == true
@@ -539,6 +569,8 @@ end
 local function validKey(place: string, key: any): boolean
 	if place == "equip" then
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
+	elseif place == "rack" then
+		return type(key) == "string" and table.find(InventoryMove.RACK_SLOTS, key) ~= nil
 	elseif place == "safe" then
 		return Net.isInt(key, 1, Config.safeCells)
 	elseif place == "quick" then
@@ -693,7 +725,7 @@ function ContainerService:Start()
 		if toKey ~= nil and not validKey(to, toKey) then
 			return
 		end
-		local needsContainer = from == "container" or to == "container"
+		local needsContainer = from == "container" or to == "container" or from == "rack" or to == "rack"
 		runMove(player, "move", needsContainer, function(ctx)
 			return InventoryMove.move(ctx, from, key, to, toKey)
 		end)
@@ -715,7 +747,7 @@ function ContainerService:Start()
 		if not validPlace(from) or not validKey(from, key) then
 			return
 		end
-		runMove(player, "quick_move", from == "container", function(ctx)
+		runMove(player, "quick_move", from == "container" or from == "rack", function(ctx)
 			return InventoryMove.quickMove(ctx, from, key)
 		end)
 	end)
