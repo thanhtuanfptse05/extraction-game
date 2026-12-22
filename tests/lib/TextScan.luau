@@ -63,13 +63,20 @@ end
 
 -- Mọi chuỗi trong code trông như khóa chuỗi (`khu_vực.tên`) mà khu vực có trong
 -- bảng chuỗi, kể cả khóa không đi thẳng qua Text.get (ví dụ `{ key = "..." }`,
--- `titleKey = "..."`, khóa truyền làm tham số).
+-- `titleKey = "..."`, khóa truyền làm tham số). Bỏ qua dòng chú thích và dòng có "i18n-ignore" (chuỗi nội bộ
+-- trông như khóa, ví dụ lý do lỗi chỉ ghi log).
 function TextScan.keyLiterals(source: string, areas: { [string]: boolean }): { string }
 	local keys: { string } = {}
-	for literal in string.gmatch(source, "[\"']([a-z][a-z0-9_]*%.[a-z0-9_.]+)[\"']") do
-		local area = string.match(literal, "^([^.]+)")
-		if area and areas[area] then
-			table.insert(keys, literal)
+	for line in string.gmatch(source .. "\n", "([^\n]*)\n") do
+		local trimmed = string.match(line, "^%s*(.-)%s*$") or line
+		if string.sub(trimmed, 1, 2) == "--" or string.find(line, "i18n-ignore", 1, true) then
+			continue
+		end
+		for literal in string.gmatch(line, "[\"']([a-z][a-z0-9_]*%.[a-z0-9_.]+)[\"']") do
+			local area = string.match(literal, "^([^.]+)")
+			if area and areas[area] then
+				table.insert(keys, literal)
+			end
 		end
 	end
 	return keys

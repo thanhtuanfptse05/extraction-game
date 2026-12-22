@@ -111,7 +111,11 @@ return function(t)
 		for key in Strings do
 			areas[string.match(key, "^([^.]+)") :: string] = true
 		end
-		local sample = 'row({ key = "elevator.nope" }, "elevator.here", "./Types", "Players.x")'
+		local sample = table.concat({
+			'row({ key = "elevator.nope" }, "elevator.here", "./Types", "Players.x")',
+			'-- ghi chú "elevator.note"',
+			'return false, "elevator.internal" -- i18n-ignore: chỉ ghi log',
+		}, "\n")
 		t.eq(table.concat(Scan.keyLiterals(sample, areas), ","), "elevator.nope,elevator.here")
 		local missing = {}
 		for _, path in Scan.luauFiles(fs, "src") do
