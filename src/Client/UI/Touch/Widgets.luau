@@ -279,7 +279,12 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 		setBadge = function(text: string?, color: Color3?)
 			badge.Visible = text ~= nil
 			badge.Text = text or ""
-			badge.BackgroundColor3 = color or OUTLINE
+			local fill = color or OUTLINE
+			badge.BackgroundColor3 = fill
+			-- Màu cấp sáng (cấp 1 trắng, cấp 5 vàng) thì chữ tối (chạy thử lần 3: trắng trên trắng khó đọc).
+			local light = 0.299 * fill.R + 0.587 * fill.G + 0.114 * fill.B > 0.6
+			badge.TextColor3 = if light then OUTLINE else WHITE
+			badge.TextStrokeTransparency = if light then 1 else 0
 		end,
 		setIcon = function(iconName2: string)
 			setIconContent(image, glyph, iconName2)

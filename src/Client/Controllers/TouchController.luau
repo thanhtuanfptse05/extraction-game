@@ -55,6 +55,9 @@ local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
 local Widgets = require(script.Parent.Parent.UI.Touch.Widgets)
 
+-- Màn mở mà cụm cảm ứng vẫn bật (tên đặt qua UIState.set). Bản vẽ 9g: mở bản đồ toàn màn vẫn đi lại được.
+local MODELESS = { "map" }
+
 local TouchController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local WHITE = Color3.new(1, 1, 1)
@@ -371,7 +374,9 @@ function TouchController:Start()
 
 	local function refreshEnabled()
 		local on = InputMode.touchOnly()
-		gui.Enabled = on and not UIState.anyOpen()
+		-- Bản đồ toàn màn (bản vẽ 9g) không tắt cụm cảm ứng: cần di chuyển vẫn chạy, nút nào không dùng được thì
+		-- ẩn theo InputActions.
+		gui.Enabled = on and not UIState.anyOpenExcept(MODELESS)
 		GuiService.TouchControlsEnabled = not on -- nút di chuyển và nút nhảy mặc định của Roblox
 	end
 
@@ -412,6 +417,14 @@ function TouchController:Start()
 		end
 	end)
 
+	local function insideOf(button: GuiObject, position: Vector3): boolean
+		local from, size = button.AbsolutePosition, button.AbsoluteSize
+		return position.X >= from.X
+			and position.X <= from.X + size.X
+			and position.Y >= from.Y
+			and position.Y <= from.Y + size.Y
+	end
+
 	-- Xoay camera: vuốt nửa phải màn ngoài các nút, hoặc kéo ngón trên nút bắn.
 	local cameraInput: InputObject? = nil
 	local cameraLast = Vector3.zero
@@ -422,8 +435,28 @@ function TouchController:Start()
 		local k = Config.camera.degPerPixel / s
 		CameraController.turn(delta.X * k, delta.Y * k)
 	end
+	-- Chạm bắt đầu trên một nút của cụm (kể cả nút bắn, đã tự xoay camera) không xoay camera (chạy thử lần 3: kéo
+	-- trên bảng dùng nhanh và quạt đạn làm camera lật lên trời).
+	local function onScreen(object: GuiObject): boolean
+		local current: Instance? = object
+		while current and current ~= gui do
+			if current:IsA("GuiObject") and not current.Visible then
+				return false
+			end
+			current = current.Parent
+		end
+		return current == gui
+	end
+	local function onAnyButton(position: Vector3): boolean
+		for _, target in { fire.hit, aim.hit, reload.hit, roll.hit, interact.hit, quick.hit, bag.hit, light.hit } do
+			if onScreen(target) and insideOf(target, position) then
+				return true
+			end
+		end
+		return false
+	end
 	UserInputService.TouchStarted:Connect(function(input: InputObject, processed: boolean)
-		if processed or cameraInput or not gui.Enabled then
+		if processed or cameraInput or not gui.Enabled or onAnyButton(input.Position) then
 			return
 		end
 		local camera = Workspace.CurrentCamera
@@ -536,14 +569,6 @@ function TouchController:Start()
 		return moved >= Config.hold.dragPixels or os.clock() - hold.started >= Config.hold.seconds
 	end
 
-	local function insideOf(button: GuiObject, position: Vector3): boolean
-		local from, size = button.AbsolutePosition, button.AbsoluteSize
-		return position.X >= from.X
-			and position.X <= from.X + size.X
-			and position.Y >= from.Y
-			and position.Y <= from.Y + size.Y
-	end
-
 	local function useQuick(slot: number)
 		InputActions.trigger("quick_use", "begin", BagView.quickKey(slot))
 	end
@@ -645,6 +670,11 @@ function TouchController:Start()
 		end
 	end)
 
+	local function busyNow(): boolean
+		local character = player.Character
+		return character ~= nil and character:GetAttribute("Busy") ~= nil
+	end
+
 	-- Món đang cần nhất cho nút dùng nhanh.
 	local function refreshQuick()
 		local character = player.Character
@@ -668,13 +698,21 @@ function TouchController:Start()
 			elseif reason then
 				chipText = Text.get(`touch.quick.{reason}`)
 			end
-			quickChip.set(chipText, pick.urgent)
+			-- Bản vẽ 9e: lúc bảng tiến độ hiện thì chữ gợi ý ẩn đi, nhường chỗ cho nút hủy.
+			quickChip.set(if busyNow() then nil else chipText, pick.urgent)
 		else
 			quick.set(nil, false)
 			quickChip.set(nil)
 		end
 	end
 	InventoryController.onChanged(refreshQuick)
+	local function watchBusy(character: Model)
+		character:GetAttributeChangedSignal("Busy"):Connect(refreshQuick)
+	end
+	if player.Character then
+		watchBusy(player.Character)
+	end
+	player.CharacterAdded:Connect(watchBusy)
 	Text.onLanguageChanged(refreshQuick)
 
 	-- Hỗ trợ ngắm: kéo camera nhẹ về địch gần tâm khi đang ngắm (chỉ địch, chỉ thấy được).

@@ -78,7 +78,10 @@ function HoldPicker.create(button: GuiObject, name: string, cellSize: number, sc
 		return cell
 	end
 
+	-- Lúc mở, nút chủ nổi lên trên các nút anh em (chạy thử lần 3: quạt đạn nằm dưới nút dùng nhanh bên cạnh).
+	local restingZ = button.ZIndex
 	local function show(views: { Cell.View? }, layout: Layout, hintText: string?)
+		button.ZIndex = restingZ + 20
 		current = layout
 		hovered = nil
 		table.clear(centers)
@@ -145,6 +148,7 @@ function HoldPicker.create(button: GuiObject, name: string, cellSize: number, sc
 		frame = frame,
 		show = show,
 		hide = function()
+			button.ZIndex = restingZ
 			frame.Visible = false
 			current = nil
 			hovered = nil
