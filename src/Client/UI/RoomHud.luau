@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
+local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -85,9 +86,23 @@ function RoomHud.create(actions: Actions): Hud
 		keyHint = "B",
 		parent = gui,
 	})
-	arrangeButton.instance.AnchorPoint = Vector2.new(1, 1)
-	arrangeButton.instance.Position = UDim2.new(1, -24, 1, -140)
 	arrangeButton.instance.Visible = false
+
+	-- Trên máy cảm ứng (bản vẽ GĐ1.6-9d) góc trên trái có nút balo và ô đói khát, cụm phải dưới có nút tương tác và
+	-- lăn né (chạy thử 22/12: nhãn phòng nằm dưới nút balo, nút sắp xếp nằm dưới nút tương tác). Dời hai chỗ đó.
+	local function layout()
+		if InputMode.touchOnly() then
+			tag.Position = UDim2.fromOffset(132, 16)
+			arrangeButton.instance.AnchorPoint = Vector2.new(1, 0)
+			arrangeButton.instance.Position = UDim2.new(1, -100, 0, 8)
+		else
+			tag.Position = UDim2.fromOffset(16, 16)
+			arrangeButton.instance.AnchorPoint = Vector2.new(1, 1)
+			arrangeButton.instance.Position = UDim2.new(1, -24, 1, -140)
+		end
+	end
+	layout()
+	InputMode.onChanged(layout)
 	arrangeButton.activated:Connect(actions.arrange)
 
 	local rest = Panel.create({

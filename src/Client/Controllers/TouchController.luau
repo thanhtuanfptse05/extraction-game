@@ -148,7 +148,7 @@ local function quickButton(parent: Instance): QuickButton
 	name.Parent = hit
 	local arrow = Instance.new("TextLabel")
 	arrow.Name = "HoldMark"
-	arrow.Text = "⌃" -- i18n-ignore: mũi tên, không phải chữ
+	arrow.Text = "▲" -- i18n-ignore: mũi tên, không phải chữ
 	arrow.TextScaled = true
 	arrow.TextColor3 = WHITE
 	arrow.BackgroundColor3 = OUTLINE
@@ -189,6 +189,8 @@ function TouchController:Start()
 	gui.ResetOnSpawn = false
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 12
+	-- ZIndex chỉ so giữa các anh em (chạy thử 22/12: để Global thì nền bảng dùng nhanh che hết các ô).
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	-- Vùng an toàn dưới thanh của Roblox và ngoài tai thỏ (đường kẻ an toàn của bản vẽ). Tọa độ AbsolutePosition
 	-- của gui này cùng hệ với InputObject.Position (cùng nằm dưới thanh của Roblox).
 	gui.IgnoreGuiInset = false
@@ -534,6 +536,14 @@ function TouchController:Start()
 		return moved >= Config.hold.dragPixels or os.clock() - hold.started >= Config.hold.seconds
 	end
 
+	local function insideOf(button: GuiObject, position: Vector3): boolean
+		local from, size = button.AbsolutePosition, button.AbsoluteSize
+		return position.X >= from.X
+			and position.X <= from.X + size.X
+			and position.Y >= from.Y
+			and position.Y <= from.Y + size.Y
+	end
+
 	local function useQuick(slot: number)
 		InputActions.trigger("quick_use", "begin", BagView.quickKey(slot))
 	end
@@ -582,6 +592,9 @@ function TouchController:Start()
 				local choice = if index then ammoChoices[index] else nil
 				if choice then
 					InputActions.trigger("reload", "begin", choice.tier)
+				elseif insideOf(reload.hit, input.Position) then
+					-- Thả lại trên nút: thay đạn như chạm (chạy thử 22/12: trước đây là hủy).
+					InputActions.trigger("reload", "begin")
 				end
 			else
 				InputActions.trigger("reload", "begin")

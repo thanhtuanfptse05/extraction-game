@@ -22,7 +22,8 @@ Touch.spots = {
 	aim = { size = 56, corner = "bottomRight", x = 96, y = 75 },
 	reload = { size = 56, corner = "bottomRight", x = 101, y = 9 },
 	roll = { size = 56, corner = "bottomRight", x = 42, y = 113 },
-	quick = { size = 56, corner = "bottomRight", x = 165, y = 71 },
+	-- Bản vẽ: x = 165, chồng 4 điểm ảnh lên số máu của dải giữa đáy; lùi sang phải 6 (chạy thử 22/12).
+	quick = { size = 56, corner = "bottomRight", x = 159, y = 71 },
 	interact = { size = 60, corner = "bottomRight", x = 133, y = 135 },
 	bag = { size = 46, corner = "topLeft", x = 5, y = 9 },
 	light = { size = 44, corner = "topRight", x = 96, y = 8 },
