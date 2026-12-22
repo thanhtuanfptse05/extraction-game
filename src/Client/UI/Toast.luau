@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local ChatSpace = require(script.Parent.ChatSpace)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -28,6 +29,25 @@ local holder: Frame? = nil
 local entries: { Entry } = {}
 local top = Hud.toast.top -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
 local counter = 0
+local uiScale: UIScale? = nil
+
+-- Đỉnh chồng báo thật: dưới mức đặt (Toast.setTop) và dưới khung chat của Roblox (UI/ChatSpace).
+local function effectiveTop(frame: Frame): number
+	local gui = frame:FindFirstAncestorOfClass("ScreenGui")
+	local scale = if uiScale then math.max(uiScale.Scale, 0.01) else 1
+	local chat = if gui then ChatSpace.bottomIn(gui) / scale else 0
+	if chat <= 0 then
+		return top
+	end
+	return math.max(top, chat + Hud.toast.belowChat)
+end
+
+local function placeStack()
+	local frame = holder
+	if frame then
+		frame.Position = UDim2.new(0.5, 0, 0, effectiveTop(frame))
+	end
+end
 
 local function ensureHolder(): Frame
 	local existing = holder
@@ -42,7 +62,8 @@ local function ensureHolder(): Frame
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 30
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới thanh của Roblox; đặt sau IgnoreGuiInset
-	Scale.attach(gui)
+	local scale = Scale.attach(gui)
+	uiScale = scale
 	local frame = Instance.new("Frame")
 	frame.Name = "Stack"
 	frame.BackgroundTransparency = 1
@@ -58,6 +79,9 @@ local function ensureHolder(): Frame
 	list.Parent = frame
 	gui.Parent = player:WaitForChild("PlayerGui")
 	holder = frame
+	placeStack()
+	ChatSpace.onChanged(placeStack)
+	scale:GetPropertyChangedSignal("Scale"):Connect(placeStack)
 	return frame
 end
 
@@ -142,10 +166,7 @@ end
 -- Đặt đỉnh của chồng báo (px ở UIScale 1). Căn cứ (GĐ2.1): nhãn khu vực nằm ở góc trên trái, báo nằm ngay dưới.
 function Toast.setTop(y: number)
 	top = y
-	local existing = holder
-	if existing then
-		existing.Position = UDim2.new(0.5, 0, 0, top)
-	end
+	placeStack()
 end
 
 -- Hiện một báo ngắn. `key` là khóa chuỗi (Localization/Strings), `args` là tham số có tên.

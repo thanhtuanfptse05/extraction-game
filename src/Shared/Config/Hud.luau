@@ -34,6 +34,7 @@ return table.freeze({
 		fade = 0.3,
 		max = 3,
 		top = 16,
+		belowChat = 8, -- khe giữa đáy khung chat của Roblox và nhãn khu, báo ngắn (GĐ2.8, TẠM)
 	}),
 	-- Cụm giữa đáy (GĐ2.8, bản vẽ GĐ1.6-9a, 9b; px ở UIScale 1, điện thoại theo màn 844 x 390).
 	--   * PC: thanh vũ khí chồng trên thanh dùng nhanh, cùng rộng `width`, cách nhau `gap`, đáy cách `bottom`.
