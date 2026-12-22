@@ -16,6 +16,7 @@ local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
+local FitScreen = require(script.Parent.FitScreen)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
 
@@ -85,6 +86,13 @@ function StarterPanel.create(actions: Actions): Screen
 	panel.instance.AnchorPoint = Vector2.new(1, 0.5)
 	panel.instance.Position = UDim2.new(1, -48, 0.5, 0)
 	panel.instance.Parent = gui
+	-- Cao theo nội dung (chạy thử 22/12: chiều cao cố định để lại khoảng trống lớn trên hàng nút), và thu nhỏ khi
+	-- màn thấp hơn bảng (điện thoại).
+	panel.instance.Size = UDim2.fromOffset(WIDTH, 0)
+	panel.instance.AutomaticSize = Enum.AutomaticSize.Y
+	panel.body.Size = UDim2.fromScale(1, 0)
+	panel.body.AutomaticSize = Enum.AutomaticSize.Y
+	FitScreen.shrink(panel.instance, gui, 8)
 
 	local function text(name: string, order: number, color: string?): Label.Label
 		local made = Label.create({

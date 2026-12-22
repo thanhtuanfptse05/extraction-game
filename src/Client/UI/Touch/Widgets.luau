@@ -4,10 +4,10 @@
 -- Số đo theo nguồn bản vẽ (docs/design/GD1/nguon/style.css: .tbtn, .stick; ban-9-hud-hai-ben.html: chip, ring).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
 local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
-local Label = require(script.Parent.Parent.Kit.Label)
 local Tokens = require(script.Parent.Parent.Kit.Tokens)
 
 export type ButtonState = "normal" | "on" | "disabled"
@@ -48,12 +48,13 @@ local FILL = { normal = 0.78, on = 0.55, disabled = 0.78 }
 local STROKE = { normal = 0.25, on = 0, disabled = 0.25 }
 local FADE = 0.55 -- phần mờ thêm khi không dùng được (còn 45%)
 
--- Ký tự tạm khi icon chưa tải lên (Config/Touch.icons). Không phải chữ cần dịch.
+-- Ký tự tạm khi icon chưa tải lên (Config/Touch.icons). Không phải chữ cần dịch. Chạy thử 22/12: ⌖ ↻ ⟲ ⊘ hiện ô
+-- vuông rỗng trên Roblox, nên chỉ dùng emoji và ký tự đã thấy hiện đúng (◉ ▲).
 local GLYPHS: { [string]: string } = {
-	fire = "⌖", -- i18n-ignore: ký tự icon tạm
+	fire = "🎯", -- i18n-ignore: ký tự icon tạm
 	aim = "◉", -- i18n-ignore: ký tự icon tạm
-	reload = "↻", -- i18n-ignore: ký tự icon tạm
-	roll = "⟲", -- i18n-ignore: ký tự icon tạm
+	reload = "🔄", -- i18n-ignore: ký tự icon tạm
+	roll = "💨", -- i18n-ignore: ký tự icon tạm
 	run = "🏃", -- i18n-ignore: ký tự icon tạm
 	hand = "✋", -- i18n-ignore: ký tự icon tạm
 	bag = "🎒", -- i18n-ignore: ký tự icon tạm
@@ -216,10 +217,9 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 
 	local blocked = Instance.new("TextLabel")
 	blocked.Name = "Blocked"
-	blocked.Text = "⊘" -- i18n-ignore: dấu cấm, không phải chữ
+	blocked.Text = "🚫" -- i18n-ignore: dấu cấm, không phải chữ
 	blocked.TextScaled = true
-	blocked.TextColor3 = Color3.fromHex("#EF4040")
-	blocked.BackgroundColor3 = WHITE
+	blocked.BackgroundTransparency = 1
 	blocked.AnchorPoint = Vector2.new(0.5, 0.5)
 	blocked.Position = UDim2.new(1, -4, 0, 4)
 	blocked.Size = UDim2.fromOffset(22, 22)
@@ -232,8 +232,10 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	badge.Name = "Badge"
 	badge.BackgroundColor3 = OUTLINE
 	badge.TextColor3 = WHITE
-	badge.FontFace = Label.font("count", true)
-	badge.TextSize = 13
+	badge.TextStrokeColor3 = OUTLINE
+	badge.TextStrokeTransparency = 0 -- màu cấp sáng (cấp 1 trắng) vẫn đọc được số
+	badge.Font = Enum.Font.GothamBlack
+	badge.TextSize = 14
 	badge.AnchorPoint = Vector2.new(0.5, 0.5)
 	badge.Position = UDim2.new(1, -2, 0, 2)
 	badge.Size = UDim2.fromOffset(20, 20)
@@ -285,13 +287,22 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	}
 end
 
+-- Bề rộng của chữ một dòng (điểm ảnh ở tỉ lệ 1).
+function Widgets.textWidth(text: string, size: number, font: Enum.Font): number
+	return math.ceil(TextService:GetTextSize(text, size, font, Vector2.new(2000, size * 2)).X)
+end
+
+local CHIP_TEXT = 12
+local CHIP_PAD = 9
+local CHIP_FONT = Enum.Font.GothamBold
+
 -- Nhãn chữ kem cạnh nút (bản vẽ: chip "Cầm máu", "Mở thùng"): mép phải nhãn chạm điểm neo, cao 22, bo tròn,
--- viền xám, viền đỏ khi gấp. Co theo độ dài chữ (AutomaticSize), không cắt chữ.
+-- viền xám, viền đỏ khi gấp. Rộng theo độ dài chữ (đo bằng TextService), không cắt, không co chữ. Chạy thử 22/12:
+-- AutomaticSize làm nhãn hẹp và chữ co còn khoảng 6 điểm ảnh, nên giờ đặt bề rộng theo số đo.
 function Widgets.chip(parent: Instance, name: string): Chip
 	local frame = Instance.new("Frame")
 	frame.Name = name
 	frame.AnchorPoint = Vector2.new(1, 0.5)
-	frame.AutomaticSize = Enum.AutomaticSize.X
 	frame.Size = UDim2.fromOffset(0, 22)
 	frame.BackgroundColor3 = WHITE
 	frame.Visible = false
@@ -310,23 +321,20 @@ function Widgets.chip(parent: Instance, name: string): Chip
 	local text = Instance.new("TextLabel")
 	text.Name = "Text"
 	text.BackgroundTransparency = 1
-	text.AutomaticSize = Enum.AutomaticSize.X
-	text.Size = UDim2.fromScale(0, 1)
-	text.FontFace = Label.font("small", true)
-	text.TextSize = 12
+	text.Size = UDim2.fromScale(1, 1)
+	text.Font = CHIP_FONT
+	text.TextSize = CHIP_TEXT
+	text.TextScaled = false
 	text.TextColor3 = FRAME_TEXT
 	text.ZIndex = 6
 	text.Parent = frame
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 9)
-	pad.PaddingRight = UDim.new(0, 9)
-	pad.Parent = frame
 
 	return {
 		frame = frame,
 		set = function(value: string?, urgent: boolean?)
 			frame.Visible = value ~= nil and value ~= ""
 			text.Text = value or ""
+			frame.Size = UDim2.fromOffset(Widgets.textWidth(text.Text, CHIP_TEXT, CHIP_FONT) + CHIP_PAD * 2, 22)
 			stroke.Color = if urgent then ACCENT else OUTLINE
 		end,
 	}

@@ -10,6 +10,7 @@ local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
 local Cell = require(script.Parent.Parent.Kit.Cell)
 local Panel = require(script.Parent.Parent.Kit.Panel)
 local Tokens = require(script.Parent.Parent.Kit.Tokens)
+local Widgets = require(script.Parent.Widgets)
 
 export type Layout = {
 	points: { TouchMath.Point }, -- tâm từng ô, điểm ảnh ở tỉ lệ 1, so với `origin`
@@ -50,7 +51,6 @@ function HoldPicker.create(button: GuiObject, name: string, cellSize: number, sc
 	local hint = Instance.new("TextLabel")
 	hint.Name = "Hint"
 	hint.BackgroundTransparency = 1
-	hint.AutomaticSize = Enum.AutomaticSize.X
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Position = UDim2.fromOffset(2, -4)
 	hint.Size = UDim2.fromOffset(0, 14)
@@ -90,6 +90,7 @@ function HoldPicker.create(button: GuiObject, name: string, cellSize: number, sc
 		end
 		hint.Text = hintText or ""
 		hint.Visible = hintText ~= nil
+		hint.Size = UDim2.fromOffset(Widgets.textWidth(hint.Text, 12, Enum.Font.GothamBold) + 4, 14)
 		for index, point in layout.points do
 			local cell = cellAt(index)
 			local x, y = point.x, point.y
