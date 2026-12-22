@@ -1,6 +1,6 @@
 --!strict
 -- Tên khu và tên NPC khối xám ở căn cứ (phiếu docs/demos/GD2.1-can-cu-khoi-xam.md). Server đặt khóa chuỗi vào thuộc
--- tính "NameKey" của khối mang tag "BaseLabel" (BaseMapService); máy người chơi gắn một bảng chữ nổi
+-- tính "NameKey" của khối mang tag "BaseLabel" (Contracts/BaseMarkers, docs/base-map.md); máy người chơi gắn một bảng chữ nổi
 -- (BillboardGui) theo ngôn ngữ người chơi và đổi chữ khi đổi ngôn ngữ.
 -- TẠM tới khi có bản vẽ: chữ trắng kiểu "chữ trên cảnh game" của bộ khung mẫu C (Kit/Label có viền), không khung nền.
 -- Tên khu treo cao, nhìn từ xa; tên NPC ngay trên đầu, chỉ hiện khi đứng gần.
@@ -11,12 +11,13 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local LabelDeclutter = require(ReplicatedStorage.Shared.Util.LabelDeclutter)
 
 local Label = require(script.Parent.Parent.UI.Kit.Label)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 
-local TAG = "BaseLabel"
+local TAG = BaseMarkers.Tags.Label
 -- Khoảng nhìn thấy chữ (stud) theo loại.
 local ZONE_DISTANCE = 220
 local NPC_DISTANCE = 45
@@ -34,11 +35,11 @@ local function attach(instance: Instance, playerGui: Instance)
 	if not instance:IsA("BasePart") then
 		return
 	end
-	local key = instance:GetAttribute("NameKey")
+	local key = instance:GetAttribute(BaseMarkers.Attributes.NameKey)
 	if type(key) ~= "string" then
 		return
 	end
-	local isZone = instance:GetAttribute("LabelKind") == "zone"
+	local isZone = instance:GetAttribute(BaseMarkers.Attributes.LabelKind) == "zone"
 	local board = Instance.new("BillboardGui")
 	board.Name = `Label_{instance.Name}`
 	board.AutoLocalize = false -- chữ đã dịch qua Text.get (Kit/Label), Roblox không dịch lần hai
