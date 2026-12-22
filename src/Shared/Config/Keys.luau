@@ -40,6 +40,10 @@ Keys.bindings = {
 	{ action = "light", input = "L" },
 } :: { Binding }
 
+-- Hành động đã có trong hợp đồng nhưng chưa có phím vì bản vẽ chưa duyệt (hủy, bản đồ toàn màn: luồng vẽ UI đang
+-- vẽ, 22/12). Có bản vẽ duyệt thì thêm phím vào Keys.bindings và xóa khỏi đây.
+Keys.awaitingDrawing = { cancel = true, map = true } :: { [string]: boolean }
+
 -- Phím (tên trong Enum.KeyCode) của một hành động, để vẽ chữ phím trên HUD. arg nil = dòng đầu tiên của hành động.
 function Keys.inputFor(action: string, arg: any?): string?
 	for _, binding in Keys.bindings do
