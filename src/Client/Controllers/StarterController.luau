@@ -33,7 +33,9 @@ local panel: StarterPanel.Screen
 local claimable = false
 local awaiting = false
 local openedAt: BasePart? = nil
-local prompts: { [ProximityPrompt]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- Giữ chặt (không dùng khóa yếu: Roblox có thể thu gom vỏ Lua của Instance làm khóa yếu dù nhắc còn trong game,
+-- nhắc rơi khỏi bảng thì không tắt được khi bảng mở và ăn mất phím F); nhắc bị xóa thì tự bỏ khỏi bảng.
+local prompts: { [ProximityPrompt]: boolean } = {}
 
 local function label(prompt: ProximityPrompt)
 	prompt.AutoLocalize = false
@@ -109,9 +111,12 @@ function StarterController:Start()
 	end)
 
 	local function track(descendant: Instance)
-		if descendant:IsA("ProximityPrompt") and descendant.Name == PROMPT then
+		if descendant:IsA("ProximityPrompt") and descendant.Name == PROMPT and prompts[descendant] == nil then
 			prompts[descendant] = true
 			label(descendant)
+			descendant.Destroying:Connect(function()
+				prompts[descendant] = nil
+			end)
 		end
 	end
 	for _, descendant in workspace:GetDescendants() do
