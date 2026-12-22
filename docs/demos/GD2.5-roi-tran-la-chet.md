@@ -24,6 +24,7 @@ D-010, D-035, D-044, D-063, D-081; phiếu giai đoạn GĐ2 dòng GĐ2.5.
 
 ## Chỗ đã sửa khi làm phiếu này
 - **Server trận sập trong 5 phút đầu không tính là chết.** Nguyên nhân gốc: `DataService.raidStarted` chỉ bật cờ trong trận trong bộ nhớ; ProfileStore tự lưu mỗi 300 giây, nên sập trước lần lưu đó thì bản trong kho vẫn là "không trong trận" với túi đồ trước trận, người chơi giữ nguyên đồ mang vào. Lỗi chưa lên game chính. Sửa: luồng điều phối cho `raidStarted` và `raidEnded` lưu hồ sơ ngay (PR 90, 3921b87); `RaidService` ghi chỗ hiện ở căn cứ và máu, đói, khát trước rồi mới bật cờ, để lần lưu đó có đủ (về bãi xe, đầy máu).
+- **Dòng Output cuối trận đếm thiếu giao dịch chết (P3, chạy thử Studio 22/12).** Nguyên nhân gốc: `RaidService.finish` đổi trạng thái sang "dead" trước khi chạy giao dịch chết, mà bộ đếm chỉ đếm khi đang "in_raid". Sửa: đếm giao dịch chết ngay trong `finish`.
 
 ## Cách hiểu của Claude (thiết kế chưa nói; làm theo cách này trừ khi Tuán nói khác)
 1. Rời trận lúc đang đứng trong vòng rút mà đồng hồ chưa hết vẫn là chết.
