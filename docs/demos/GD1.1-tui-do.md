@@ -40,7 +40,7 @@ Túi đồ có đủ mọi thao tác của thiết kế: kéo thả giữa ô ba
 - Bộ đồ mẫu đặt sẵn một chồng mỗi loại món dùng được vào ngăn trống. Nhặt đồ không tự vào ngăn (TẠM).
 - Hồ sơ lên bản 3: phím tắt cũ bị xóa (đồ vẫn trong balo, không mất món).
 - Màn balo: ngăn dùng nhanh là ô đồ thật, kéo vào, kéo ra, tách, vứt như ô balo. Thanh dùng nhanh trên màn chơi hiện đúng chồng trong ngăn với số của chồng đó. (Hàng nút "Cho vào ô" đã bỏ, xem mục khung ba cột.)
-- Ô túi đeo ngực có ở khung ba cột (bản 6). Ba túi mẫu vào bảng loot và bộ đồ mẫu ở nhánh sau.
+- Ô túi đeo ngực có ở khung ba cột (bản 6). Ba túi mẫu vào game ở nhánh `claude/gd1-tui-nguc-loot` (TẠM để chơi thử): túi nhẹ (1 ngăn) trong rương thường và đeo sẵn trong bộ đồ mẫu, túi vừa (2 ngăn) và túi nặng (3 ngăn) trong rương trại lớn.
 
 **Màn túi đồ ba cột (nhánh `claude/gd1-tui-do-ba-cot`, xếp trên `claude/gd1-xem-truoc-sua-giap`):** Tuán ngày 20/12 đổi bố cục thành ba cột, chọn phương án A, vẽ lại cột 1, rồi duyệt các bản vẽ lại. Số đo theo màn 1600 × 900 ở UIScale 1.
 - Ba bảng rộng 370, 474, 420, cách nhau 14, cách đỉnh 100, nằm giữa màn, cùng cao.
