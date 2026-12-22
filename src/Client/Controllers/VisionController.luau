@@ -16,9 +16,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Vision)
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
+local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local RunService = game:GetService("RunService")
+
+local LightController = require(script.Parent.LightController)
 
 local TARGET_TAG = "VisionTarget"
 
@@ -57,7 +60,10 @@ local function applyDayNight()
 	Lighting.Brightness = 0
 	local cone = lights.cone
 	if cone and cone.Parent then
-		cone.Range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+		local range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
+		-- Đèn pin hay mũ có đèn đang bật (GĐ1.5): vùng nhìn rõ không ngắn hơn chùm đèn.
+		local beam = LightController.beamRange()
+		cone.Range = Light.coneRange(range, beam ~= nil, beam or 0)
 	end
 	local fade = lights.fade
 	if fade and fade.Parent then

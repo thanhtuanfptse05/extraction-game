@@ -29,6 +29,10 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 5. Lộ vị trí: người khác thấy chùm sáng thật trong thế giới; lính thấy người bật đèn từ xa hơn, trời càng tối càng xa.
 6. Cầm dao, đèn pin hay tay không thì cả hai súng đeo sau lưng. Mỗi ô súng có chỗ riêng sau lưng (ô 1 chéo sang một bên, ô 2 chéo ngược lại), để khẩu không nhảy chỗ khi đổi súng; đeo balo thì súng đẩy ra sau balo. Đèn pin đang cầm hiện trong tay.
 7. Model đồ trên người không chặn đạn, để đạn vẫn trúng đúng vùng đầu hay thân của nhân vật (luồng giáp tính vùng trúng).
+8. Đèn pin trên tay chiếu từ ngang tay phải về phía trước nhân vật, không gắn theo bàn tay: chưa có tư thế tay cầm đèn, tay buông thì chùm sẽ chúc xuống đất. Mũ có đèn chiếu từ trán. Hai chỗ đặt là số tạm trong `Config/Light`.
+9. Đèn đang bật mà món đó không còn là đèn của phím đèn (cất đèn pin, vứt, tháo mũ) thì tắt; muốn bật đèn khác thì bấm phím đèn lại. Có nhiều đèn pin thì lấy ra món còn độ bền trước.
+10. Máy người chơi thấy độ bền đèn theo nấc 5% (server gửi lại túi đồ mỗi nấc), không theo từng giây.
+11. Icon chỉ báo đèn là emoji tạm (🔦, 🪖) tới khi ảnh icon theo bản vẽ được tải lên, như icon trạng thái xấu.
 
 ## Sẽ làm
 **Đợt 1 (PR này, không cần hợp đồng GĐ1.0):**
@@ -46,7 +50,7 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 **Đợt 4:**
 9. Đèn: `LightService` (server) gắn chùm sáng thật (tầm, độ sáng, góc lấy từ `light` của món đèn) vào đèn pin trong tay hoặc mũ có đèn; bật tắt qua Remote `ToggleLight` (server kiểm tần suất, kiểm còn độ bền, kiểm đang cầm đèn hay đội mũ có đèn); mỗi 0,5 giây trừ độ bền theo `light.drain`; đặt `LightOn` lên nhân vật. Độ bền đổi ngoài giao dịch nên ghi qua `DataService.saveBody` khi hết trận như đạn trong băng.
 10. `VisionController`: đèn bật thì vùng nhìn rõ ban đêm dài theo chùm đèn (`Light.coneRange`). Luồng giáp dùng `Light.detectRange` trong `EnemyService`.
-11. Chỉ báo đèn trên HUD theo bản vẽ.
+11. Chỉ báo đèn trên HUD theo bản vẽ (`UI/LightHud`, `LightController`): loại đèn, Bật, Tắt, Hết, thanh độ bền vàng, dưới 20% cam, hết thì đỏ; phím L (đề xuất duyệt cùng bản vẽ). PC: góc dưới phải trên ô vũ khí; máy cảm ứng: góc trên phải, chưa có nút bóng đèn (nút cảm ứng làm ở GĐ6). Ô dùng nhanh có đèn pin: `ItemUseService.registerUse("light", { replace })` gọi `WeaponService.hold` của luồng giáp (PR 59); đèn pin đang cầm hiện trên tay phải (model `HeldLight` qua `Spawner`).
 12. Model thật cho đèn pin và mũ có đèn khi luồng model có (hiện là khối xám dự phòng).
 
 ## Thông số tạm (Tuán chỉnh khi chơi thử)
@@ -59,6 +63,8 @@ Người chơi thấy lúc nào lăn lại được; vật nấp chặn đạn m
 | Chùm đèn pin | tầm 40 stud, rộng 45 độ, độ sáng 2 | dữ liệu `ItemGroups/Lights` |
 | Chùm mũ có đèn | tầm 30 stud, rộng 60 độ, độ sáng 1,6 | dữ liệu `ItemGroups/Lights` |
 | Lính thấy người bật đèn | xa gấp 2 khi tối hẳn, ban ngày không đổi | `Config/Light` |
+| Chỗ đặt chùm đèn pin | lệch 0,9 stud sang phải, cao 0,6, ra trước 0,9 tính từ HumanoidRootPart; chúc xuống 6 độ | `Config/Light` |
+| Chỗ đặt chùm mũ có đèn | cao 0,45, ra trước 0,55 tính từ Head; chúc xuống 8 độ | `Config/Light` |
 | Điểm súng sau lưng ô 1 | lệch 0,2 stud sang phải, cao 0,1, ra sau 0,8; nghiêng 35 độ | `Config/GearVisual` |
 | Điểm súng sau lưng ô 2 | lệch 0,2 stud sang trái, cao 0,1, ra sau 0,95; nghiêng -35 độ | `Config/GearVisual` |
 | `drainTestMul` | 1 | chỉ để thử: đặt 30 để đèn hết nhanh |
@@ -74,7 +80,8 @@ Lưu ý khi thử: vùng nhìn rõ ban đêm hiện là 30 stud (`Config/DayNigh
 
 ## File sẽ sửa
 - Đợt 1: `src/Shared/Util/Stamina.luau`, `src/Shared/Util/Light.luau` (mới), `src/Shared/Util/GearVisual.luau` (mới), `src/Shared/Config/Light.luau` (mới), `src/Shared/Config/GearVisual.luau` (mới), `tests/Stamina.spec.luau`, `tests/Light.spec.luau` (mới), `tests/GearVisual.spec.luau` (mới), phiếu này, `docs/DEVLOG.md`.
-- Đợt 2 và 4: `src/Server/Services/{GearVisualService,LightService}.luau` (mới), `src/Server/Services/MapService.luau` (chỉ vật nấp), `src/Client/Controllers/{MovementController,CameraController,VisionController,StatusHudController}.luau`, `src/Client/UI/StatusHud.luau`, `src/Shared/Localization/Strings.luau` (thêm khóa), `src/Shared/Data/ItemGroups/Lights.luau` (chỉ chỉnh số), `tests/`.
+- Đợt 4 (đã làm): `src/Server/Services/LightService.luau` (mới), `src/Client/Controllers/LightController.luau` (mới), `src/Client/UI/LightHud.luau` (mới), `src/Client/Controllers/VisionController.luau`, `src/Shared/Util/Light.luau` (thêm `activeSource`, `pickToHold`, `step`, `level`), `src/Shared/Config/Light.luau`, `src/Shared/Localization/Strings.luau` (`hud.light_on`, `hud.light_off`, `hud.light_empty`), `tests/Light.spec.luau` (thêm 3 test).
+- Đợt 2 và 4 (kế hoạch ban đầu): `src/Server/Services/{GearVisualService,LightService}.luau` (mới), `src/Server/Services/MapService.luau` (chỉ vật nấp), `src/Client/Controllers/{MovementController,CameraController,VisionController,StatusHudController}.luau`, `src/Client/UI/StatusHud.luau`, `src/Shared/Localization/Strings.luau` (thêm khóa), `src/Shared/Data/ItemGroups/Lights.luau` (chỉ chỉnh số), `tests/`.
 
 ## Thứ tự
 Logic thuần có test (đợt 1) → hợp đồng GĐ1.0 merge → lăn né, vật nấp, đồ trên người qua Spawner (đợt 2) → đèn, chỉ báo đèn (đợt 4).
