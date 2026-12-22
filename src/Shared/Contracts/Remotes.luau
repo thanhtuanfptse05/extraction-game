@@ -69,6 +69,9 @@ local Remotes: { [string]: RemoteSpec } = {
 	},
 	-- Thể lực tính ở máy người chơi (A2), nên server báo máy người chơi tự cộng thể lực khi dùng đồ.
 	ItemEffect = { direction = "toClient", args = { "effect: { stamina: number }" } },
+	-- Báo ngắn từ server (GĐ1.2 đồ sửa giáp; mọi luồng dùng chung): client hiện bằng UI/Toast góc trên trái.
+	-- `key` là khóa chuỗi (hud.notice.*); `args` là tham số có tên của chuỗi, số được định dạng ở client.
+	Notice = { direction = "toClient", args = { "notice: { key: string, args: { [string]: number | string }? }" } },
 	ContainerView = {
 		direction = "toClient",
 		args = { "view: { titleKey, items: { Stack }, target: Instance }?" },

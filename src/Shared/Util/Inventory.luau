@@ -101,6 +101,7 @@ function Inventory.copyStack(stack: Stack): Stack
 		quest = stack.quest,
 		ammoPick = stack.ammoPick,
 		fireMode = stack.fireMode,
+		points = stack.points,
 	}
 end
 local copyStack = Inventory.copyStack
@@ -626,6 +627,15 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 			end
 		elseif stack.durability ~= nil or stack.maxDurability ~= nil then
 			table.insert(problems, `{where}: món không có độ bền`)
+		end
+		local points = stack.points
+		if points ~= nil then
+			local spec = def.repair
+			if spec == nil then
+				table.insert(problems, `{where}: món không có điểm sửa`)
+			elseif points <= 0 or points > spec.points then
+				table.insert(problems, `{where}: điểm sửa sai {points}`)
+			end
 		end
 		if stack.lock == "quest" and stack.quest == nil then
 			table.insert(problems, `{where}: đồ nhiệm vụ thiếu id nhiệm vụ`)
