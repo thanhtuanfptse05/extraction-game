@@ -129,7 +129,7 @@ local function validUserId(value: any): boolean
 	return Net.isInt(value, MIN_USER_ID, 2 ^ 53) and value ~= 0
 end
 
-local function prompt(parent: BasePart, kind: string, range: number?)
+local function prompt(parent: Instance, kind: string, range: number?)
 	local made = Instance.new("ProximityPrompt")
 	made.Name = "RoomPrompt"
 	made.AutoLocalize = false
@@ -627,9 +627,15 @@ end
 
 function RoomService:Start()
 	-- Nhắc bấm F ở thang máy của sảnh (khối do luồng căn cứ dựng).
+	-- Nhắc bấm đặt ở mặt trước khối (LookVector, docs/base-map.md), sát mặt đất: khối thang máy to thì người đứng
+	-- trước mặt vẫn trong tầm bấm (chạy thử 22/12: nhắc gắn ở tâm khối chỉ hiện khi đứng cạnh hông).
 	local function addElevatorPrompt(instance: Instance)
-		if instance:IsA("BasePart") and instance:FindFirstChild("RoomPrompt") == nil then
-			prompt(instance, "elevator")
+		if instance:IsA("BasePart") and instance:FindFirstChild("RoomPromptPoint") == nil then
+			local point = Instance.new("Attachment")
+			point.Name = "RoomPromptPoint"
+			point.Position = Vector3.new(0, -instance.Size.Y / 2 + 3, -instance.Size.Z / 2)
+			point.Parent = instance
+			prompt(point, "elevator")
 		end
 	end
 	for _, instance in CollectionService:GetTagged(BaseMarkers.Tags.Elevator) do
