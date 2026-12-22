@@ -34,18 +34,46 @@ local function grey(value: number): Color3
 end
 
 -- Thế giới chỉ sáng nhờ ánh sáng chung (theo ngày đêm) và đèn của nhân vật; tắt nắng để nắng không soi cả map.
-local function prepareWorld()
+-- Place có Lighting riêng (default.project.json: nắng, trời chiếu sáng khắp nơi, sương xanh nhạt). Lighting và
+-- Atmosphere nhân bản xuống máy người chơi có thể tới sau khi controller chạy và đè lại số đặt một lần
+-- (lỗi lần chơi thử 22/12: thấy hết cả map). Vì vậy giữ các số này mỗi khung, và theo dõi mọi Atmosphere.
+local atmospheres: { [Atmosphere]: boolean } = {}
+
+local function trackAtmosphere(child: Instance)
+	if child:IsA("Atmosphere") then
+		atmospheres[child] = true
+	end
+end
+
+local function untrackAtmosphere(child: Instance)
+	if child:IsA("Atmosphere") then
+		atmospheres[child] = nil
+	end
+end
+
+local BLACK = Color3.new(0, 0, 0)
+
+local function keepWorldDark()
 	Lighting.Brightness = 0
 	Lighting.EnvironmentDiffuseScale = 0
 	Lighting.EnvironmentSpecularScale = 0
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
-	if atmosphere then
+	for atmosphere in atmospheres do
 		atmosphere.Density = Config.horizonDensity
-		atmosphere.Color = Color3.new(0, 0, 0)
-		atmosphere.Decay = Color3.new(0, 0, 0)
+		atmosphere.Offset = 0
+		atmosphere.Color = BLACK
+		atmosphere.Decay = BLACK
 		atmosphere.Glare = 0
-		atmosphere.Haze = 0
+		atmosphere.Haze = Config.horizonHaze
 	end
+end
+
+local function prepareWorld()
+	for _, child in Lighting:GetChildren() do
+		trackAtmosphere(child)
+	end
+	Lighting.ChildAdded:Connect(trackAtmosphere)
+	Lighting.ChildRemoved:Connect(untrackAtmosphere)
+	keepWorldDark()
 end
 
 local lights: { cone: SpotLight?, fade: PointLight? } = {}
@@ -57,7 +85,7 @@ local function applyDayNight()
 	Lighting.Ambient = grey(DayNightMath.lerp(DayNight.ambientDay, DayNight.ambientNight, darkness))
 	Lighting.OutdoorAmbient =
 		grey(DayNightMath.lerp(DayNight.outdoorAmbientDay, DayNight.outdoorAmbientNight, darkness))
-	Lighting.Brightness = 0
+	keepWorldDark()
 	local cone = lights.cone
 	if cone and cone.Parent then
 		local range = DayNightMath.lerp(Config.coneRange, DayNight.coneRangeNight, darkness)
