@@ -178,7 +178,7 @@ local Map08: RaidLayout.Layout = {
 
 	-- Bản đồ: mặt nước (72 hình chữ nhật gộp từ lưới 20 stud quanh 3 mesh nước), 52 nhà vào được (hộp bao tường của
 	-- từng nhà, lập từ danh mục mảnh của Map08 trong Map1 ngày 23/12), rồi tên 17 khu (tâm khu theo danh mục POI của
-	-- bên làm map; Đài radio và Trạm xăng dời ra để chữ không đè nhau).
+	-- bên làm map; Đài radio, Trạm xăng, Xưởng cưa, Trại kiểm lâm dời ra để chữ không đè nhau).
 	minimap = {
 		{ kind = "water", x = 2510, z = -150, w = 120, d = 360, turn = 0 },
 		{ kind = "water", x = 2270, z = -170, w = 80, d = 240, turn = 0 },
@@ -305,7 +305,7 @@ local Map08: RaidLayout.Layout = {
 		{ kind = "building", x = 3295, z = 720, w = 46.5, d = 36.5, turn = 0 },
 		{ kind = "building", x = 3320, z = -763.5, w = 46.5, d = 36.5, turn = 0 },
 		{ kind = "label", x = 1583, z = -787, w = 1, d = 1, labelKey = "map.poi.p01" },
-		{ kind = "label", x = 1980, z = -630, w = 1, d = 1, labelKey = "map.poi.p02" },
+		{ kind = "label", x = 1980, z = -595, w = 1, d = 1, labelKey = "map.poi.p02" },
 		{ kind = "label", x = 2319, z = -472, w = 1, d = 1, labelKey = "map.poi.p03" },
 		{ kind = "label", x = 2816, z = -720, w = 1, d = 1, labelKey = "map.poi.p04" },
 		{ kind = "label", x = 3316, z = -745, w = 1, d = 1, labelKey = "map.poi.p05" },
@@ -315,7 +315,7 @@ local Map08: RaidLayout.Layout = {
 		{ kind = "label", x = 3080, z = -240, w = 1, d = 1, labelKey = "map.poi.p09" },
 		{ kind = "label", x = 1942, z = 278, w = 1, d = 1, labelKey = "map.poi.p10" },
 		{ kind = "label", x = 1572, z = 759, w = 1, d = 1, labelKey = "map.poi.p11" },
-		{ kind = "label", x = 2150, z = 631, w = 1, d = 1, labelKey = "map.poi.p12" },
+		{ kind = "label", x = 2140, z = 605, w = 1, d = 1, labelKey = "map.poi.p12" },
 		{ kind = "label", x = 2759, z = 543, w = 1, d = 1, labelKey = "map.poi.p13" },
 		{ kind = "label", x = 3216, z = 167, w = 1, d = 1, labelKey = "map.poi.p14" },
 		{ kind = "label", x = 3304, z = 729, w = 1, d = 1, labelKey = "map.poi.p15" },
