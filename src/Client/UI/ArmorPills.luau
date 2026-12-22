@@ -239,4 +239,123 @@ function ArmorPills.create(parent: Instance?): ArmorPills
 	}
 end
 
+-- Hai ô giáp nhỏ của dải giữa đáy trên điện thoại (GĐ2.8, bản vẽ GĐ1.6-9b ô 9, `miniArmor`): mỗi ô rộng 24, hình món
+-- trong ô trắng cao 20 có vạch màu cấp ở đáy, vạch độ bền ngay dưới ô (xanh; dưới 25% cam; hết thì đỏ).
+-- Không mặc: ô mờ, không có vạch.
+ArmorPills.MINI_WIDTH = 24 * 2 + 5
+ArmorPills.MINI_HEIGHT = 26
+
+local function makeMini(parent: Instance, name: string, order: number): Pill
+	local column = Instance.new("Frame")
+	column.Name = name
+	column.LayoutOrder = order
+	column.Size = UDim2.fromOffset(24, ArmorPills.MINI_HEIGHT)
+	column.BackgroundTransparency = 1
+	column.Parent = parent
+
+	local box = Instance.new("Frame")
+	box.Name = "Box"
+	box.Size = UDim2.fromOffset(24, 20)
+	box.BackgroundColor3 = WHITE
+	box.BorderSizePixel = 0
+	box.ClipsDescendants = true
+	box.Parent = column
+	local boxCorner = Instance.new("UICorner")
+	boxCorner.CornerRadius = UDim.new(0, 6)
+	boxCorner.Parent = box
+	local boxStroke = Instance.new("UIStroke")
+	boxStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	boxStroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	boxStroke.Color = OUTLINE
+	boxStroke.Thickness = 2
+	boxStroke.Parent = box
+	local icon = Instance.new("ImageLabel")
+	icon.Name = "Icon"
+	icon.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.Position = UDim2.new(0.5, 0, 0.5, -1)
+	icon.Size = UDim2.fromOffset(16, 14)
+	icon.BackgroundTransparency = 1
+	icon.ScaleType = Enum.ScaleType.Fit
+	icon.Parent = box
+	local strip = Instance.new("Frame")
+	strip.Name = "TierStrip"
+	strip.AnchorPoint = Vector2.new(0.5, 1)
+	strip.Position = UDim2.new(0.5, 0, 1, -2)
+	strip.Size = UDim2.new(1, -6, 0, 3)
+	strip.BackgroundColor3 = WHITE
+	strip.BorderSizePixel = 0
+	strip.Parent = box
+	local stripGradient = Instance.new("UIGradient")
+	stripGradient.Parent = strip
+
+	local track = Instance.new("Frame")
+	track.Name = "Durability"
+	track.AnchorPoint = Vector2.new(0, 1)
+	track.Position = UDim2.fromScale(0, 1)
+	track.Size = UDim2.fromOffset(24, 4)
+	track.BackgroundColor3 = TRACK
+	track.BorderSizePixel = 0
+	track.ClipsDescendants = true
+	track.Parent = column
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(0, 2)
+	trackCorner.Parent = track
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+
+	return {
+		set = function(view: PillView)
+			local data = view.pill
+			local state = data.state
+			local worn = state ~= "none"
+			local rated = state == "ok" or state == "low" or state == "broken"
+			box.BackgroundColor3 = if state == "broken" then BROKEN_FILL else WHITE
+			box.BackgroundTransparency = if worn then 0 else 0.72
+			boxStroke.Transparency = if worn then 0 else 0.4
+			local image = if worn then view.image else view.ghost
+			icon.Visible = image ~= nil
+			icon.Image = image or ""
+			icon.ImageColor3 = if worn then WHITE else Color3.fromRGB(120, 120, 120)
+			icon.ImageTransparency = if worn then 0 else 0.65
+			local tier = data.tier
+			strip.Visible = worn and tier ~= nil
+			if tier then
+				stripGradient.Color = gradientOf(Style.tierColors(math.clamp(tier, 1, Tokens.tierCount)))
+			end
+			track.Visible = rated
+			if rated then
+				fill.Size = UDim2.fromScale(data.fraction or 0, 1)
+				fill.BackgroundColor3 = STATE_COLOR[state]
+			end
+		end,
+	}
+end
+
+function ArmorPills.createMini(parent: Instance?): ArmorPills
+	local row = Instance.new("Frame")
+	row.Name = "ArmorMini"
+	row.Size = UDim2.fromOffset(ArmorPills.MINI_WIDTH, ArmorPills.MINI_HEIGHT)
+	row.BackgroundTransparency = 1
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 5)
+	layout.Parent = row
+	local head = makeMini(row, "Head", 1)
+	local armor = makeMini(row, "Armor", 2)
+	if parent then
+		row.Parent = parent
+	end
+	return {
+		instance = row,
+		set = function(headView: PillView, armorView: PillView)
+			head.set(headView)
+			armor.set(armorView)
+		end,
+	}
+end
+
 return ArmorPills

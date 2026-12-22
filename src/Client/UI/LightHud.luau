@@ -5,16 +5,16 @@
 --   * Bật: ô icon vàng nhạt có quầng sáng, để thấy ngay mình đang lộ vị trí. Dưới 20% thanh cam; hết thì thanh đỏ,
 --     chữ "Hết".
 --   * Không cầm đèn pin, không đội mũ có đèn thì ẩn.
---   * PC: góc dưới phải, ngay trên ô vũ khí. Ô vũ khí (UI/CombatHud của luồng giáp) cao thấp theo món đang cầm, nên
---     đọc mép trên của nó ở thuộc tính "WeaponTop" của ScreenGui "CombatHud" (offset tính từ đáy, cùng thang UIScale).
---     Máy cảm ứng: góc trên phải, cạnh bản đồ nhỏ; không có ô phím.
+--   * PC (GĐ2.8, bản vẽ GĐ1.6-9a ô 8): góc trên phải, ngay dưới bản đồ nhỏ.
+--   * Máy chỉ có cảm ứng: không hiện; nút đèn có vành pin cạnh bản đồ nhỏ thay chỗ này (GĐ2.9, bản vẽ 9b).
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Light)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
+local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
+local InputMode = require(script.Parent.InputMode)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
 local Scale = require(script.Parent.Kit.Scale)
@@ -45,10 +45,7 @@ local KEY_TEXT = Color3.fromHex("#111111")
 
 local ICON = 30
 local BAR_WIDTH = 64
-local WEAPON_GUI = "CombatHud"
-local WEAPON_TOP = "WeaponTop"
-local WEAPON_GAP = 10 -- khoảng cách tới mép trên ô vũ khí
-local FALLBACK_BOTTOM = 178 -- chưa có ô vũ khí: chỗ của bản vẽ 3a
+local MINIMAP_GAP = 12 -- khoảng cách tới mép dưới bản đồ nhỏ
 
 local function corner(parent: Instance, radius: number)
 	local c = Instance.new("UICorner")
@@ -89,7 +86,7 @@ local function glyphFor(icon: Light.Icon, parent: Instance): GuiObject
 end
 
 function LightHud.create(parent: Instance): Hud
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local touch = InputMode.touchOnly()
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LightHud"
@@ -108,13 +105,8 @@ function LightHud.create(parent: Instance): Hud
 	box.BackgroundTransparency = 0.65
 	box.BorderSizePixel = 0
 	box.Visible = false
-	if touch then
-		box.AnchorPoint = Vector2.new(1, 0)
-		box.Position = UDim2.new(1, -164, 0, 52)
-	else
-		box.AnchorPoint = Vector2.new(1, 1)
-		box.Position = UDim2.new(1, -16, 1, -FALLBACK_BOTTOM)
-	end
+	box.AnchorPoint = Vector2.new(1, 0)
+	box.Position = UDim2.new(1, -16, 0, 16 + RaidConfig.minimapSize + MINIMAP_GAP)
 	corner(box, 14)
 	stroke(box, 3)
 	local padding = Instance.new("UIPadding")
@@ -208,7 +200,7 @@ function LightHud.create(parent: Instance): Hud
 
 	local function set(view: View?)
 		shown = view
-		box.Visible = view ~= nil
+		box.Visible = view ~= nil and not touch
 		if view == nil then
 			return
 		end
@@ -224,31 +216,6 @@ function LightHud.create(parent: Instance): Hud
 		chip.Visible = view.key ~= nil and not touch
 		if view.key then
 			keyLabel.setValue(view.key)
-		end
-	end
-
-	-- PC: đi theo mép trên ô vũ khí.
-	if not touch then
-		local watching: RBXScriptConnection? = nil
-		local function follow(child: Instance)
-			if child.Name ~= WEAPON_GUI or not child:IsA("ScreenGui") then
-				return
-			end
-			if watching then
-				watching:Disconnect()
-			end
-			local function place()
-				local top = child:GetAttribute(WEAPON_TOP)
-				local bottom = if type(top) == "number" then top + WEAPON_GAP else FALLBACK_BOTTOM
-				box.Position = UDim2.new(1, -16, 1, -bottom)
-			end
-			watching = child:GetAttributeChangedSignal(WEAPON_TOP):Connect(place)
-			place()
-		end
-		parent.ChildAdded:Connect(follow)
-		local existing = parent:FindFirstChild(WEAPON_GUI)
-		if existing then
-			follow(existing)
 		end
 	end
 

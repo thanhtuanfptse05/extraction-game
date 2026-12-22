@@ -5,8 +5,8 @@
 -- Nút rộng theo chữ đã dịch, nên chữ dài (tiếng Đức, tiếng Nga) không bị cắt.
 
 local TextService = game:GetService("TextService")
-local UserInputService = game:GetService("UserInputService")
 
+local InputMode = require(script.Parent.Parent.InputMode)
 local Label = require(script.Parent.Label)
 local Panel = require(script.Parent.Panel)
 local Style = require(script.Parent.Style)
@@ -127,7 +127,8 @@ function Button.create(options: Options): Button
 	local chipLabel = Label.create({ name = "Key", style = "key", parent = chip })
 
 	local function showChip(): boolean
-		return hint ~= nil and UserInputService.KeyboardEnabled
+		-- Chip phím chỉ khi đang chơi bằng bàn phím (UI/InputMode, giả lập điện thoại vẫn có KeyboardEnabled).
+		return hint ~= nil and not InputMode.touchOnly()
 	end
 
 	-- Đo lại bề rộng sau khi chữ đổi (đổi ngôn ngữ, đổi khóa). Lần đo cũ về muộn thì bỏ.

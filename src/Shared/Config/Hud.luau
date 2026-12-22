@@ -27,10 +27,46 @@ return table.freeze({
 		lowFraction = 0.25,
 		ghosts = table.freeze({ head = "gear_helmet_t1", armor = "gear_armor_t1" }),
 	}),
-	-- Báo ngắn góc trên trái: hiện `show` giây rồi mờ dần trong `fade` giây; tối đa `max` báo một lúc.
+	-- Báo ngắn giữa mép trên (bản vẽ GĐ1.6-9a): hiện `show` giây rồi mờ dần trong `fade` giây; tối đa `max` báo một
+	-- lúc. `top`: cách mép trên an toàn.
 	toast = table.freeze({
 		show = 2.5,
 		fade = 0.3,
 		max = 3,
+		top = 16,
+		belowChat = 8, -- khe giữa đáy khung chat của Roblox và nhãn khu, báo ngắn (GĐ2.8, TẠM)
+	}),
+	-- Cụm giữa đáy (GĐ2.8, bản vẽ GĐ1.6-9a, 9b; px ở UIScale 1, điện thoại theo màn 844 x 390).
+	--   * PC: thanh vũ khí chồng trên thanh dùng nhanh, cùng rộng `width`, cách nhau `gap`, đáy cách `bottom`.
+	--   * Điện thoại: dải trạng thái trên thanh vũ khí, rộng `phoneWidth`, đáy cách mép an toàn `phoneBottom`.
+	--   * Nửa dưới mỗi bên rộng `reserveWidth`, cao `reserveHeight` (màn 1600 x 900) để trống (TẠM, bản vẽ 9a ô 6).
+	dock = table.freeze({
+		width = 512,
+		gap = 6,
+		bottom = 16,
+		phoneWidth = 316,
+		phoneBottom = 2,
+		reserveWidth = 500,
+		reserveHeight = 450,
+		bagGhost = "gear_backpack_sample", -- hình mờ của ô balo cuối thanh dùng nhanh
+	}),
+	-- Góc trên trái (bản vẽ GĐ1.6-9a ô 1): cụm trạng thái cách mép an toàn (PC).
+	-- Điện thoại (bản vẽ 9b ô 11): đói, khát chỉ hiện ô nhỏ cạnh nút balo khi còn dưới `lowSurvival` (TẠM).
+	status = table.freeze({
+		left = 14,
+		top = 14,
+		phoneSurvivalLeft = 64,
+		phoneSurvivalTop = 16,
+		lowSurvival = 0.25,
+	}),
+	-- Bản đồ nhỏ trên điện thoại (bản vẽ 9b ô 12): cạnh 84, cách mép phải và mép trên vùng an toàn.
+	-- Bản đồ nhỏ tròn, người chơi ở giữa (bản vẽ GĐ1.6-9a, 9b, 9d): đường kính khung thấy bao nhiêu stud (TẠM).
+	minimap = table.freeze({
+		viewStuds = 160,
+	}),
+	phoneMinimap = table.freeze({
+		size = 84,
+		right = 4,
+		top = 6,
 	}),
 })

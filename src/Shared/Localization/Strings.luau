@@ -726,6 +726,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Cấp {tier}",
 		context = "Một dòng trong bảng chọn cấp đạn",
 	},
+	["hud.ammo_tier_chip"] = {
+		en = "Ammo tier",
+		vi = "Cấp đạn",
+		context = "HUD chip above the weapon bar (PC): label next to the key that switches the ammo tier loaded on the next reload",
+	},
 	["hud.ammo_type.mg"] = {
 		en = "Machine gun ammo",
 		vi = "Đạn súng máy",

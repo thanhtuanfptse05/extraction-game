@@ -5,8 +5,10 @@
 -- góc trên phải. Từ hợp đồng v5 (D-084) mỗi ngăn chứa đồ thật: dùng hết thì ngăn trống. Túi đeo ngực nối thêm
 -- ngăn vào bên phải cùng thanh (tối đa 7, phím tới 0). Ô đang dùng có viền màu nhấn. Ẩn khi đang mở một màn
 -- (balo, lục đồ...). Trên máy cảm ứng chạm vào ô là dùng; trên PC ô không nhận chuột để khỏi chặn nút bắn.
+-- GĐ2.8 (bản vẽ GĐ1.6-9a ô 5, 7): thanh nằm trong cột giữa đáy (UI/Dock), ngay dưới thanh vũ khí, cuối thanh có ô
+-- balo bấm được (hành động bag, phím Tab). Máy chỉ có cảm ứng không có thanh này: một nút dùng nhanh thay cho hàng
+-- ngăn (GĐ2.9, bản vẽ 9b).
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -16,13 +18,17 @@ local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 
 local InventoryController = require(script.Parent.InventoryController)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local Cell = require(script.Parent.Parent.UI.Kit.Cell)
+local Dock = require(script.Parent.Parent.UI.Dock)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
+local KeyLabel = require(script.Parent.Parent.UI.KeyLabel)
 local Panel = require(script.Parent.Parent.UI.Kit.Panel)
-local Scale = require(script.Parent.Parent.UI.Kit.Scale)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -32,7 +38,6 @@ for slot = 1, Config.quickMax do
 	local name = Keys.inputFor("quick_use", BagView.quickKey(slot))
 	KEYS[slot] = if name then (Enum.KeyCode :: any)[name] else nil
 end
-local BOTTOM = 16 -- cách cạnh dưới (bản vẽ 3a)
 local BAR_CORNER = 16
 local BAR_PADDING = 6
 local BAR_LIP = 4
@@ -42,25 +47,70 @@ local QuickBarController = { Places = { "base", "raid" } } -- căn cứ và tr�
 QuickBarController.keys = KEYS
 
 function QuickBarController:Start()
-	local player = Players.LocalPlayer :: Player
 	local size = Tokens.size
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "QuickBar"
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
-	gui.DisplayOrder = 10
-	Scale.attach(gui)
+	-- Hàng trong cột giữa đáy: thanh các ngăn rồi ô balo, cách nhau 8.
+	local row = Dock.slot(Dock.order.quick, "QuickRow")
+	local rowList = Instance.new("UIListLayout")
+	rowList.FillDirection = Enum.FillDirection.Horizontal
+	rowList.VerticalAlignment = Enum.VerticalAlignment.Top
+	rowList.SortOrder = Enum.SortOrder.LayoutOrder
+	rowList.Padding = UDim.new(0, 8)
+	rowList.Parent = row
+	local rowPadding = Instance.new("UIPadding")
+	rowPadding.PaddingBottom = UDim.new(0, BAR_LIP) -- gờ dưới của khung kem
+	rowPadding.Parent = row
 
 	-- Khung kem: gờ màu viền phía sau, mặt kem chuyển dọc, đệm 6 quanh các ngăn.
+	local function creamBox(name: string, order: number): (Frame, Frame)
+		local box = Instance.new("Frame")
+		box.Name = name
+		box.LayoutOrder = order
+		box.Size = UDim2.fromOffset(0, 0)
+		box.AutomaticSize = Enum.AutomaticSize.XY
+		box.BackgroundTransparency = 1
+		box.Parent = row
+		Panel.lip(box, BAR_CORNER, BAR_LIP)
+		local inner = Instance.new("Frame")
+		inner.Name = "Face"
+		inner.Size = UDim2.fromOffset(0, 0)
+		inner.AutomaticSize = Enum.AutomaticSize.XY
+		inner.ZIndex = 1
+		Panel.decorate(inner, BAR_CORNER)
+		inner.Parent = box
+		local innerPad = Instance.new("UIPadding")
+		local innerInset = UDim.new(0, size.stroke + BAR_PADDING)
+		innerPad.PaddingLeft = innerInset
+		innerPad.PaddingRight = innerInset
+		innerPad.PaddingTop = innerInset
+		innerPad.PaddingBottom = innerInset
+		innerPad.Parent = inner
+		return box, inner
+	end
+
+	-- Ô balo: hình balo mờ, chữ phím ở góc; bấm là hành động bag (như Tab).
+	local _, bagFace = creamBox("Bag", 2)
+	local bagCell = Cell.create({ name = "Bag", width = size.cellQuick, parent = bagFace })
+	bagCell.instance.Selectable = false
+	bagCell.setGhost(Spawner.icon(Hud.dock.bagGhost))
+	bagCell.activated:Connect(function()
+		InputActions.trigger("bag", "begin")
+	end)
+	local function setBagKey()
+		local name = Keys.inputFor("bag")
+		bagCell.setCornerValue(
+			if name and not InputMode.touchOnly() then KeyLabel((Enum.KeyCode :: any)[name]) else nil
+		)
+	end
+	setBagKey()
+	Text.onLanguageChanged(setBagKey)
+
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
-	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -(BOTTOM + BAR_LIP))
+	bar.LayoutOrder = 1
 	bar.Size = UDim2.fromOffset(0, 0)
 	bar.AutomaticSize = Enum.AutomaticSize.XY
 	bar.BackgroundTransparency = 1
-	bar.Parent = gui
+	bar.Parent = row
 	Panel.lip(bar, BAR_CORNER, BAR_LIP)
 	local face = Instance.new("Frame")
 	face.Name = "Face"
@@ -82,7 +132,7 @@ function QuickBarController:Start()
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = face
 
-	local touch = UserInputService.TouchEnabled
+	local touch = InputMode.touchOnly()
 	local cells: { Cell.Cell } = {}
 	for slot = 1, Config.quickMax do
 		local cell = Cell.create({
@@ -113,7 +163,6 @@ function QuickBarController:Start()
 		end
 	end
 	setKeys()
-	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local usingKey: string? = nil
 
@@ -130,9 +179,13 @@ function QuickBarController:Start()
 
 	InventoryController.onChanged(render)
 	Text.onLanguageChanged(render)
-	UIState.onChanged(function()
-		bar.Visible = not UIState.anyOpen()
-	end)
+	-- Ẩn khi đang mở một màn, và trên máy chỉ có cảm ứng (nút dùng nhanh của GĐ2.9 thay hàng ngăn).
+	local function refreshVisible()
+		row.Visible = not UIState.anyOpen() and not InputMode.touchOnly()
+	end
+	UIState.onChanged(refreshVisible)
+	InputMode.onChanged(refreshVisible)
+	refreshVisible()
 	Net.event("ActionProgress").OnClientEvent:Connect(function(action: any)
 		usingKey = if type(action) == "table" and action.kind == "use" then tostring(action.labelKey) else nil
 		render()
