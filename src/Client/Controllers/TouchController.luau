@@ -26,6 +26,8 @@ local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
+local TouchLayout = require(ReplicatedStorage.Shared.Util.TouchLayout)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -54,6 +56,7 @@ local Style = require(script.Parent.Parent.UI.Kit.Style)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
 local Widgets = require(script.Parent.Parent.UI.Touch.Widgets)
+local Space = require(script.Parent.Parent.UI.Touch.Space)
 
 -- Màn mở mà cụm cảm ứng vẫn bật (tên đặt qua UIState.set). Bản vẽ 9g: mở bản đồ toàn màn vẫn đi lại được.
 local MODELESS = { "map" }
@@ -205,10 +208,24 @@ function TouchController:Start()
 	local function scale(): number
 		return uiScale.Scale
 	end
+	-- Tỉ lệ theo chiều cao màn, co thêm khi đáy không đủ chỗ cho cụm giữa đáy (Util/TouchLayout, lỗi P1 22/12 màn
+	-- 780 x 360), rồi báo khoảng trống ở đáy cho UI/Dock qua UI/Touch/Space.
 	local function rescale()
 		local camera = Workspace.CurrentCamera
 		local height = if camera then camera.ViewportSize.Y else Config.designHeight
-		uiScale.Scale = TouchMath.scale(height, Config.designHeight, Config.scaleMin, Config.scaleMax)
+		local safeLeft = gui.AbsolutePosition.X
+		local safeWidth = gui.AbsoluteSize.X
+		if safeWidth <= 0 then
+			uiScale.Scale = TouchLayout.heightScale(height, Config)
+			return
+		end
+		local s = TouchLayout.clusterScale(height, safeWidth, Hud.dock.phoneWidth, Config.dockBand, Config)
+		uiScale.Scale = s
+		if gui.Enabled then
+			Space.set(TouchLayout.freeBottom(safeLeft, safeLeft + safeWidth, s, Config.dockBand, Config))
+		else
+			Space.set(nil)
+		end
 	end
 
 	local spots = Config.spots
@@ -848,6 +865,9 @@ function TouchController:Start()
 		end
 		rescale()
 	end)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(rescale)
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(rescale)
+	gui:GetPropertyChangedSignal("Enabled"):Connect(rescale)
 	rescale()
 	refreshQuick()
 	refreshButtons()
