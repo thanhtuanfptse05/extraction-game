@@ -271,7 +271,10 @@ function TouchController:Start()
 
 	-- Chữ cạnh nút: dùng nhanh và tương tác (mép phải chữ cách mép trái nút 8).
 	local quickChip = Widgets.chip(quick.frame, "Chip")
-	quickChip.frame.Position = UDim2.new(0, -8, 0.5, 0)
+	-- Bản vẽ 9b đặt nhãn ngang tâm nút, bên trái. Chạy thử lần 4: ở đó nhãn đè số máu của dải giữa đáy (dải nằm cao
+	-- hơn bản vẽ khi màn thấp), nên nhãn lên góc trên trái nút: đáy nhãn ngang mép trên nút.
+	quickChip.frame.AnchorPoint = Vector2.new(1, 1)
+	quickChip.frame.Position = UDim2.fromOffset(-2, 4)
 	local interactChip = Widgets.chip(interact.frame, "Chip")
 	interactChip.frame.Position = UDim2.new(0, -6, 0.5, 0)
 
