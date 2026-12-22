@@ -37,7 +37,8 @@
     },
     "Lighting": {
       "$properties": {
-        "Technology": "Future",
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": true,
         "GlobalShadows": true,
         "Brightness": 2,
         "EnvironmentDiffuseScale": 0.6,
