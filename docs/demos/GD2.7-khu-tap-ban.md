@@ -37,7 +37,7 @@ D-089 (C1); phiếu giai đoạn GĐ2 dòng GĐ2.7 và mục luật.
 - Số sát thương hiện trên bia, bia chạy, chấm điểm (GĐ6.2 hoặc sau). Model bia (khối xám).
 
 ## File sẽ sửa
-`src/Server/Services/RangeService.luau` (mới), `WeaponService.luau`, `src/Client/Controllers/CombatController.luau`, `CombatHudController.luau`, `src/Client/UI/CombatHud.luau`, `src/Shared/Config/Base.luau`, logic thuần mới trong `src/Shared/Util/`, test mới trong `tests/`.
+`src/Server/Services/RangeService.luau` (mới), `WeaponService.luau`, `src/Client/Controllers/CombatController.luau`, `CombatHudController.luau`, `src/Client/UI/CombatHud.luau`, `src/Shared/Config/Base.luau` (`range.headHeight` 1,25 stud, `range.checkEvery` 0,2 giây, TẠM), `src/Shared/Util/Range.luau` (mới), `tests/Range.spec.luau` (mới), `Strings.luau` (`hud.ammo_reserve_infinite`), `docs/places.md`.
 
 ## Cách xem (Tuán tự làm, cuối đợt 3)
 1. Play ở place căn cứ, đi lối rẽ phía trên bên phải vào khu tập bắn: nhãn góc trái đổi thành "Khu tập bắn · Bắn bia không tốn đạn".

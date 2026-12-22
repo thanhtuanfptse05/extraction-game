@@ -8,6 +8,8 @@
 --   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
 --   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), ngắm giảm một nửa, bắn liên tục tản thêm, có giật.
 --   * Máy người chơi vẽ vệt đạn ngay; server cho viên đạn bay thật và quyết định trúng hay trượt.
+--   * Căn cứ (GĐ2.7): súng chỉ lên tay trong khu tập bắn (server quyết); ở đó bắn không tốn đạn, băng rỗng vẫn bắn
+--     (Util/Range).
 -- Thông số: Data/Weapons (từng súng), Config/Combat (chung).
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -21,6 +23,8 @@ local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Range = require(ReplicatedStorage.Shared.Util.Range)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
@@ -47,7 +51,7 @@ export type WeaponState = {
 	unloaded: { ammo: string, count: number, dropped: number }?,
 }
 
-local CombatController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
+local CombatController = { Places = { "base", "raid" } } -- căn cứ: chỉ trong khu tập bắn (docs/places.md)
 
 local state: WeaponState = { slot = "gun1" }
 local triggerHeld = false
@@ -196,7 +200,7 @@ local function shoot(gun: Types.GunDef)
 			Tracers.fire(model, origin, (finalLook * CFrame.Angles(pp, py, 0)).LookVector, gun.bulletSpeed, gun.range)
 		end
 	end
-	state.mag = math.max(0, (state.mag or 0) - 1)
+	state.mag = Range.afterShot(state.mag, Range.usesAmmo(Place.role()))
 	bloom = CombatMath.addBloom(gun, bloom)
 	CameraController.kick(gun.recoilPitch, (random:NextNumber() * 2 - 1) * gun.recoilYaw)
 	notify()
@@ -218,7 +222,7 @@ local function step(dt: number)
 			return
 		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		if (state.mag or 0) <= 0 then
+		if not Range.canFire(state.mag, Range.usesAmmo(Place.role())) then
 			shotsLeft = 0
 			return
 		end
