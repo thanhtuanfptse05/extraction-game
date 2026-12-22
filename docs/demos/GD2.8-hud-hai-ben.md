@@ -1,0 +1,94 @@
+# Phiếu demo GĐ2.8: HUD chừa hai bên và bảng hành động
+
+- **Mã task:** GĐ2.8
+- **Người làm:** Claude (luồng căn cứ)
+- **Nhánh:** `claude/gd2-hud-hai-ben` (phần 1, phím), nhánh sau cho phần 2 (bố cục HUD)
+- **Bản thiết kế đã duyệt:** GĐ1.6 bản 9a đến 9d (`docs/design/GD1/GD1.6-9a-hud-hai-ben-pc.png`, `9b-hud-dien-thoai`, `9c-nut-cam-ung`, `9d-hud-can-cu`; PR 107; Tuán duyệt 22/12, D-097). Hợp đồng: PR 108 (`Contracts/UIActions`, `Util/InputActions`).
+- **Trạng thái:** Đã duyệt (GĐ2 duyệt một lần; phần bổ sung 22/12 theo bản vẽ 9 đã duyệt, viết phiếu không dừng chờ)
+
+## Mục tiêu
+
+Phím, chuột và nút cảm ứng cùng đi qua một bảng hành động. HUD trên PC chừa trống nửa dưới hai bên màn; trên điện thoại máu, giáp và thanh vũ khí gom vào một dải giữa đáy, để chỗ cho cần di chuyển và cụm nút cảm ứng (GĐ2.9, luồng phòng riêng).
+
+## Sẽ làm
+
+### Phần 1: phím sang bảng hành động
+
+- `Config/Keys` là bảng phím PC duy nhất cho các hành động của `Contracts/UIActions`:
+  - `sprint` = Shift trái; `roll` = Space (vẫn chặn nhảy).
+  - `fire` = chuột trái; `aim` = chuột phải; `reload` = R; `fire_mode` = B.
+  - `weapon` = 1, 2, 3 (gun1, gun2, melee).
+  - `interact` = F; `bag` = Tab; `quick_use` = 4 đến 9 và 0 (arg là số trên ô); `light` = L.
+- `KeyboardController` mới là chỗ duy nhất đọc các phím đó và gọi `InputActions.trigger`. Mỗi controller làm hành động thì gọi `InputActions.bind`:
+  - `MovementController`: sprint, roll.
+  - `CombatController`: fire, aim, reload (arg cấp đạn thì đổi sang cấp đó rồi thay đạn), fire_mode, weapon.
+  - `InteractController`: interact. `LootController`: bag. `QuickBarController`: quick_use. `LightController`: light.
+- Chỗ không dùng được thì `setAvailable(false)`, để màn cảm ứng ẩn nút:
+  - Ở căn cứ ngoài khu tập bắn: weapon, fire, aim, reload, fire_mode.
+  - Không cầm súng: aim, reload, fire_mode.
+  - Không có vật để tương tác, hoặc đang mở màn: interact.
+  - Không mang đèn: light. Hết trận (màn tổng kết): bag.
+- Phím riêng của từng màn giữ nguyên: Enter và Esc trong hộp thoại, F lấy món khi balo mở, B và R khi xếp phòng, F trong bảng xe và bảng NPC. Phím T đổi cấp đạn cũng giữ nguyên, vì hợp đồng chưa có hành động này; điện thoại chọn cấp bằng cách kéo nút thay đạn.
+- `UI/InputMode` mới: `touchOnly()` (có cảm ứng và không có bàn phím) và `onChanged`. HUD và màn cảm ứng dùng chung.
+
+### Phần 2: bố cục HUD (bản 9a, 9b, 9d)
+
+- **PC (9a):**
+  - Cụm trạng thái (`StatusHud`: icon trạng thái xấu, hai thẻ giáp, máu, thể lực kèm chờ lăn, đói, khát, trọng lượng) lên góc trên trái.
+  - Giữa đáy: thanh vũ khí chồng ngay trên thanh dùng nhanh, cách nhau 6, cùng rộng 512.
+    - Ô súng đang cầm chứa cấp đạn, số viên trong băng cỡ 26, số mang theo cỡ 15, và hình chế độ bắn.
+    - Dòng chữ nhỏ phía trên: tên súng, phím B chế độ bắn, phím T cấp đạn.
+  - Ô balo 54 cuối thanh dùng nhanh: bấm được, mở túi đồ (hành động bag).
+  - Báo ngắn ra giữa mép trên. Chỉ báo đèn dưới bản đồ nhỏ, góc trên phải.
+  - Không đặt gì vào vùng chừa: nửa dưới mỗi bên rộng 500, cao 450 trên màn 1600 × 900 (thông số tạm trong Config).
+- **Điện thoại (9b; `InputMode.touchOnly()`; tọa độ theo màn 844 × 390):**
+  - Dải giữa đáy rộng 316: hai ô giáp nhỏ, thanh máu kèm số, thanh thể lực mảnh chỉ hiện khi đang hao, icon trạng thái xấu ngay trên.
+  - Dưới cùng là thanh vũ khí: ô đang cầm có cấp đạn, số đạn và nút chế độ bắn; rồi ô súng kia và ô dao.
+  - Chạm ô thì gọi hành động weapon; chạm nút chế độ thì gọi fire_mode. Vùng chạm tối thiểu 44.
+  - Không có hàng ngăn dùng nhanh và không có cụm trạng thái góc trên trái: nút dùng nhanh, balo và đèn là việc của GĐ2.9.
+  - Đói, khát chỉ hiện ô nhỏ cạnh nút balo khi thấp; phần này làm chung với GĐ2.9.
+- **Căn cứ (9d):** ẩn thanh vũ khí, chỉ báo đèn và thanh thể lực; trong khu tập bắn thì thanh vũ khí hiện lại, số mang theo ghi ∞.
+
+## Không làm trong task này
+
+- Nút cảm ứng, cần di chuyển, vuốt camera, nút dùng nhanh, hỗ trợ ngắm (GĐ2.9, luồng phòng riêng).
+- Màn túi đồ, rương, giá đồ: vẫn phủ cả màn, không đổi.
+- Đổi phím trong cài đặt (GĐ6).
+
+## File sẽ sửa
+
+- Phần 1:
+  - Mới: `src/Shared/Config/Keys.luau`, `src/Client/Controllers/KeyboardController.luau`, `src/Client/UI/InputMode.luau`, `tests/Keys.spec.luau`.
+  - Sửa: `src/Client/Controllers/{Movement,Combat,CombatHud,Interact,Loot,QuickBar,Light}Controller.luau`.
+- Phần 2: `src/Client/UI/{StatusHud,CombatHud,WeaponBar,LightHud,Toast}.luau`, `src/Client/Controllers/{StatusHud,CombatHud,QuickBar,Light,ArmorHud}Controller.luau`, `Config` (vùng chừa), `Localization/Strings.luau` nếu cần khóa mới.
+
+## Cách xem (Tuán tự làm)
+
+1. `git checkout claude/gd2-hud-hai-ben`, bật `rojo serve`, mở place trận, bấm Play.
+2. Phần 1: mọi phím chạy như trước.
+   - Shift chạy; Space lăn và không nhảy.
+   - Chuột trái bắn, chuột phải ngắm; R thay đạn; B đổi chế độ; T đổi cấp đạn.
+   - 1, 2, 3 đổi món; F lục đồ; Tab mở túi; 4 đến 0 dùng ngăn; L bật đèn.
+3. Ở căn cứ, ngoài khu tập bắn: 1, chuột trái không rút súng, không bắn. Vào khu tập bắn thì dùng được.
+4. Phần 2:
+   - PC: trạng thái ở góc trên trái; thanh vũ khí và thanh dùng nhanh ở giữa đáy; nửa dưới hai bên trống.
+   - Điện thoại: Studio, Device Emulator, chọn một điện thoại ngang 844 × 390 và một máy tính bảng. Dải giữa đáy như bản 9b.
+5. Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn.
+
+## Bằng chứng đính trong PR
+
+Output test Lune, ảnh Studio PC và Device Emulator so với bản 9a, 9b, 9d.
+
+## Giả thuyết cần thử
+
+Nửa dưới hai bên trống thì trên PC vẫn đọc máu và đạn nhanh như trước không (mắt phải nhìn góc trên trái thay vì góc dưới).
+
+## Tiêu chí đạt
+
+- [ ] Mọi phím ở bước 2 chạy như trước GĐ2.8
+- [ ] Ở căn cứ ngoài khu tập bắn không rút súng, không bắn được
+- [ ] HUD PC giống bản 9a, 9d; nửa dưới hai bên trống
+- [ ] Điện thoại: dải giữa đáy giống bản 9b
+- [ ] Output Studio không có dòng đỏ
+- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
+- [ ] CI xanh

@@ -1,17 +1,18 @@
 --!strict
 -- Đèn phía máy người chơi (phiếu docs/demos/GD1.5-phan-con-lai.md mục 9 đến 11; bản vẽ GĐ1.6 bản 3 mục 4, 5).
---   * Phím L bật tắt đèn (Remote ToggleLight): đang cầm đèn pin thì đèn pin, không thì mũ có đèn. Server kiểm hết.
+--   * Hành động light (phím L, nút đèn trên điện thoại; GĐ2.8) bật tắt đèn (Remote ToggleLight): đang cầm đèn pin thì đèn pin, không thì mũ có đèn. Server kiểm hết.
 --   * Chỉ báo đèn trên HUD (UI/LightHud): loại đèn, bật tắt, độ bền (từ túi đồ server gửi), phím.
 --   * Đèn bật thì vùng nhìn rõ ban đêm dài theo chùm đèn: VisionController hỏi `beamRange`.
 -- Đèn nào đang dùng: Util/Light.activeSource trên túi đồ và thuộc tính Held, HeldItem, LightOn của nhân vật.
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
@@ -19,7 +20,7 @@ local InventoryController = require(script.Parent.InventoryController)
 local LightHud = require(script.Parent.Parent.UI.LightHud)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local TOGGLE_KEY = Enum.KeyCode.L
+local TOGGLE_KEY = (Enum.KeyCode :: any)[Keys.inputFor("light") or "L"] :: Enum.KeyCode -- chữ phím trên ô đèn (Config/Keys)
 
 local LightController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
@@ -58,6 +59,7 @@ function LightController:Start()
 				Items.byId
 			)
 			else nil
+		InputActions.setAvailable("light", source ~= nil)
 		lightOn = character ~= nil and character:GetAttribute(Attributes.LightOn) == true
 		if source == nil then
 			hud.set(nil)
@@ -89,18 +91,14 @@ function LightController:Start()
 	InventoryController.onChanged(refresh)
 
 	local toggle = Net.event("ToggleLight")
-	ContextActionService:BindAction(
-		"GameToggleLight",
-		function(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
-			if inputState ~= Enum.UserInputState.Begin or UIState.anyOpen() or source == nil then
-				return Enum.ContextActionResult.Pass
-			end
-			toggle:FireServer()
-			return Enum.ContextActionResult.Pass
-		end,
-		false,
-		TOGGLE_KEY
-	)
+	-- Hành động light (GĐ2.8): phím L, nút đèn trên điện thoại. Không mang đèn thì không dùng được (nút ẩn).
+	InputActions.bind("light", function()
+		if UIState.anyOpen() or source == nil then
+			return
+		end
+		toggle:FireServer()
+	end)
+	InputActions.setAvailable("light", source ~= nil)
 end
 
 return LightController

@@ -20,6 +20,7 @@ local RunService = game:GetService("RunService")
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -249,14 +250,27 @@ local function setAiming(value: boolean)
 	MovementController.setAiming(aiming)
 end
 
-local function bind(name: string, keys: { Enum.KeyCode | Enum.UserInputType }, handler: (Enum.UserInputState) -> ())
-	ContextActionService:BindAction(name, function(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
-		if UIState.anyOpen() then
-			return Enum.ContextActionResult.Pass
+-- Hành động bắn, ngắm, thay đạn, đổi chế độ, cầm món đi qua bảng hành động (GĐ2.8): phím trong Config/Keys, nút
+-- cảm ứng, thanh vũ khí. Lúc đang mở màn (túi đồ...) thì bỏ qua, như trước.
+local function bind(name: string, handler: (begin: boolean, arg: any?) -> ())
+	InputActions.bind(name, function(actionState: InputActions.State, arg: any?)
+		if actionState == "begin" and UIState.anyOpen() then
+			return
 		end
-		handler(inputState)
-		return Enum.ContextActionResult.Pass
-	end, false, table.unpack(keys))
+		handler(actionState == "begin", arg)
+	end)
+end
+
+-- Ở căn cứ chỉ dùng súng, dao trong khu tập bắn (D-089). Không cầm súng thì không có ngắm, thay đạn, đổi chế độ.
+local function refreshAvailable()
+	local model = (Players.LocalPlayer :: Player).Character
+	local allowed = Place.role() ~= "base" or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
+	local gun = allowed and gunDef() ~= nil
+	InputActions.setAvailable("weapon", allowed)
+	InputActions.setAvailable("fire", allowed and (gun or meleeDef() ~= nil))
+	InputActions.setAvailable("aim", gun)
+	InputActions.setAvailable("reload", gun)
+	InputActions.setAvailable("fire_mode", gun)
 end
 
 function CombatController:Start()
@@ -273,6 +287,7 @@ function CombatController:Start()
 			bloom = 0
 			setAiming(aiming)
 		end
+		refreshAvailable()
 		notify()
 	end)
 
@@ -295,8 +310,8 @@ function CombatController:Start()
 			Tracers.fire(ignore, start, direction, tonumber(speed) or 600, tonumber(range) or 400)
 		end)
 
-	bind("GameFire", { Enum.UserInputType.MouseButton1 }, function(inputState)
-		triggerHeld = inputState == Enum.UserInputState.Begin and canAct()
+	bind("fire", function(begin: boolean)
+		triggerHeld = begin and canAct()
 		local gun = gunDef()
 		local mode: Types.FireMode = if gun
 			then (if table.find(gun.fireModes, state.fireMode :: any) then state.fireMode :: any else gun.fireModes[1])
@@ -307,44 +322,54 @@ function CombatController:Start()
 			shotsLeft = 0
 		end
 	end)
-	bind("GameAim", { Enum.UserInputType.MouseButton2 }, function(inputState)
-		setAiming(inputState == Enum.UserInputState.Begin)
+	bind("aim", function(begin: boolean)
+		setAiming(begin)
 	end)
-	bind("GameReload", { Enum.KeyCode.R }, function(inputState)
-		if inputState == Enum.UserInputState.Begin then
+	-- arg = cấp đạn (kéo nút thay đạn trên điện thoại để chọn cấp): đổi sang cấp đó rồi thay đạn.
+	bind("reload", function(begin: boolean, tier: any?)
+		if begin then
+			if type(tier) == "number" then
+				CombatController.switchAmmo(tier)
+			end
 			Net.event("Reload"):FireServer()
 		end
 	end)
-	bind("GameSwitchAmmo", { Enum.KeyCode.T }, function(inputState)
-		if inputState == Enum.UserInputState.Begin and gunDef() ~= nil then
-			CombatController.switchAmmo(nil)
-			for _, callback in ammoKeyListeners do
-				task.spawn(callback)
-			end
-		end
-	end)
-	bind("GameSwitchFireMode", { Enum.KeyCode.B }, function(inputState)
-		if inputState == Enum.UserInputState.Begin then
+	bind("fire_mode", function(begin: boolean)
+		if begin then
 			Net.event("SwitchFireMode"):FireServer()
 		end
 	end)
-	local slots = { [Enum.KeyCode.One] = "gun1", [Enum.KeyCode.Two] = "gun2", [Enum.KeyCode.Three] = "melee" }
+	bind("weapon", function(begin: boolean, slot: any?)
+		if begin and (slot == "gun1" or slot == "gun2" or slot == "melee") then
+			Net.event("Equip"):FireServer(slot)
+		end
+	end)
+	-- T đổi cấp đạn: phím riêng của PC, chưa có trong Contracts/UIActions (điện thoại chọn cấp bằng kéo nút thay đạn).
 	ContextActionService:BindAction(
-		"GameWeaponSlot",
-		function(_: string, inputState: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
-			if inputState == Enum.UserInputState.Begin and not UIState.anyOpen() then
-				local slot = slots[input.KeyCode]
-				if slot then
-					Net.event("Equip"):FireServer(slot)
+		"GameSwitchAmmo",
+		function(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
+			if inputState == Enum.UserInputState.Begin and not UIState.anyOpen() and gunDef() ~= nil then
+				CombatController.switchAmmo(nil)
+				for _, callback in ammoKeyListeners do
+					task.spawn(callback)
 				end
 			end
 			return Enum.ContextActionResult.Pass
 		end,
 		false,
-		Enum.KeyCode.One,
-		Enum.KeyCode.Two,
-		Enum.KeyCode.Three
+		Enum.KeyCode.T
 	)
+
+	local function watchCharacter(model: Model)
+		model:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(refreshAvailable)
+		refreshAvailable()
+	end
+	local player = Players.LocalPlayer :: Player
+	if player.Character then
+		watchCharacter(player.Character)
+	end
+	player.CharacterAdded:Connect(watchCharacter)
+	refreshAvailable()
 
 	UIState.onChanged(function()
 		if UIState.anyOpen() then

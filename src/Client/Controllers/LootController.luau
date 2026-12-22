@@ -1,7 +1,7 @@
 --!strict
 -- Màn túi đồ (Tab) và lục đồ (GĐ1.1 đợt 2; bản vẽ GĐ1.6 bản 1 và bản 2 đã duyệt). Chuyển thao tác của người
 -- chơi lên server; server giữ túi đồ và vật chứa, máy người chơi chỉ hiện bản sao và gửi yêu cầu.
---   * Tab mở hay đóng màn. Mở balo gần một rương đồ rơi thì bảng phải là rương đó, không chờ (D-026).
+--   * Hành động bag (Tab, ô balo, nút balo trên điện thoại; GĐ2.8) mở hay đóng màn. Mở balo gần một rương đồ rơi thì bảng phải là rương đó, không chờ (D-026).
 --   * Server mở xong một vật chứa thì màn mở với vật đó ở bảng phải.
 --   * Hàng thẻ trên bảng phải: các thứ lục được ở gần; bấm thẻ khác để đổi mà không đóng màn. Đổi sang vật
 --     chưa lục thì vẫn chờ mở như thường (bảng phải ghi "Đang mở").
@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
@@ -27,7 +28,6 @@ local InventoryController = require(script.Parent.InventoryController)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local TOGGLE_KEY = Enum.KeyCode.Tab
 local TAKE_KEY = Enum.KeyCode.F
 local DROP_CHEST_TAG = "DropChest"
 local OPENING_TIMEOUT = Config.openTime + 2 -- giây chờ vật mới mở; quá thì bảng phải về chỗ vứt
@@ -141,6 +141,7 @@ end
 -- Hết trận: đóng màn và không cho mở lại tới trận sau (RaidController gọi).
 function LootController.setBlocked(value: boolean)
 	blocked = value
+	InputActions.setAvailable("bag", not value)
 	if value then
 		setOpen(false)
 	end
@@ -274,39 +275,34 @@ function LootController:Start()
 		render()
 	end)
 
+	-- Hành động bag (GĐ2.8): Tab trên PC, ô balo cuối thanh dùng nhanh, nút balo trên điện thoại. Hết trận thì tắt.
+	InputActions.bind("bag", function()
+		local opening = not open
+		setOpen(opening)
+		if opening and container == nil then
+			local chest = nearbyDropChest()
+			if chest then
+				openTarget(chest)
+			end
+		end
+	end)
+	InputActions.setAvailable("bag", not blocked)
+
+	-- F khi màn đang mở: lấy món đang chọn trong vật chứa. Phím riêng của màn, ưu tiên cao hơn F tương tác.
 	ContextActionService:BindActionAtPriority(
-		"GameInventory",
-		function(_: string, inputState: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
-			if inputState ~= Enum.UserInputState.Begin then
+		"GameInventoryTake",
+		function(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
+			if inputState ~= Enum.UserInputState.Begin or not open then
 				return Enum.ContextActionResult.Pass
 			end
-			if input.KeyCode == TOGGLE_KEY then
-				if blocked then
-					return Enum.ContextActionResult.Pass
-				end
-				local opening = not open
-				setOpen(opening)
-				if opening and container == nil then
-					local chest = nearbyDropChest()
-					if chest then
-						openTarget(chest)
-					end
-				end
-				return Enum.ContextActionResult.Sink
+			local sel = selection
+			if sel and sel.area == "container" then
+				onAction("take", sel)
 			end
-			-- F khi màn đang mở: lấy món đang chọn trong vật chứa.
-			if input.KeyCode == TAKE_KEY and open then
-				local sel = selection
-				if sel and sel.area == "container" then
-					onAction("take", sel)
-				end
-				return Enum.ContextActionResult.Sink
-			end
-			return Enum.ContextActionResult.Pass
+			return Enum.ContextActionResult.Sink
 		end,
 		false,
 		Enum.ContextActionPriority.High.Value,
-		TOGGLE_KEY,
 		TAKE_KEY
 	)
 

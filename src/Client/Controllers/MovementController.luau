@@ -12,15 +12,14 @@
 -- GĐ1.4: trạng thái xấu do server ghi vào thuộc tính nhân vật (Contracts/Attributes): gãy xương đi chậm,
 --     không chạy nhanh, không lăn; đau tốn thể lực hơn. Server vẫn tự kiểm lăn né.
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
@@ -50,6 +49,7 @@ local capacity = Config.carryCapacity
 local aiming = false
 local sprinting = false
 local rolling = false
+local sprintHeld = false -- đang giữ hành động "sprint" (Shift, khóa chạy)
 local lastRoll = -math.huge
 local character: Model? = nil
 local listeners: { (Status) -> () } = {}
@@ -228,7 +228,7 @@ local function step(dt: number)
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local still = looting()
-	local wantsSprint = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+	local wantsSprint = sprintHeld
 		and moving
 		and not rolling
 		and not still
@@ -271,19 +271,14 @@ function MovementController:Start()
 	end
 	player.CharacterAdded:Connect(onCharacter)
 
-	-- Space là lăn né. Chặn luôn phím nhảy mặc định.
-	ContextActionService:BindActionAtPriority(
-		"GameRoll",
-		function(_: string, state: Enum.UserInputState): Enum.ContextActionResult
-			if state == Enum.UserInputState.Begin then
-				roll()
-			end
-			return Enum.ContextActionResult.Sink
-		end,
-		false,
-		Enum.ContextActionPriority.High.Value,
-		Enum.KeyCode.Space
-	)
+	-- Chạy nhanh và lăn né qua bảng hành động (GĐ2.8): Shift, Space trên PC (Config/Keys; Space còn chặn phím nhảy
+	-- mặc định), khóa chạy và nút lăn trên điện thoại.
+	InputActions.bind("sprint", function(state: InputActions.State)
+		sprintHeld = state == "begin"
+	end)
+	InputActions.bind("roll", function()
+		roll()
+	end)
 
 	Net.event("ItemEffect").OnClientEvent:Connect(function(effect: any)
 		if type(effect) == "table" and type(effect.stamina) == "number" then
