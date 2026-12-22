@@ -403,4 +403,12 @@ function BagView.splitStep(current: number, delta: number, count: number): numbe
 	return math.clamp(math.floor(current + delta), 1, math.max(1, count - 1))
 end
 
+-- Bấm (vị trí của InputObject) có nằm trong khung (AbsolutePosition, AbsoluteSize) không. Hai số cùng tính từ dưới
+-- thanh trên của Roblox, kể cả trong ScreenGui có IgnoreGuiInset: không cộng GuiInset (lỗi P1 ngày 22/12).
+export type Point = { x: number, y: number }
+
+function BagView.pressInside(press: Point, origin: Point, size: Point): boolean
+	return press.x >= origin.x and press.x <= origin.x + size.x and press.y >= origin.y and press.y <= origin.y + size.y
+end
+
 return BagView
