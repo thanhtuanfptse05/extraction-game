@@ -4,7 +4,7 @@
 - **Người làm:** Claude, ba luồng (Tuán chọn 22/12): "Điều phối và triển khai GĐ2" (điều phối, hợp đồng GĐ2.0, bản vẽ GĐ2.6, kiểm PR), "GĐ2 căn cứ và vòng trận" (GĐ2.1, 2.3, 2.5), "GĐ2 phòng riêng và rương kho" (GĐ2.2, 2.4)
 - **Nguồn:** [Kế hoạch triển khai cả game](https://claude.ai/artifact/B8rdkmC7S5w87NKb5Lgm5j), mục 5 "GĐ2" và mục 6; [Bản thiết kế hợp nhất](https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo), mục 6, 7 và 10 (bố cục căn cứ)
 - **Bản thiết kế đã duyệt:** chưa có. Bản vẽ UI của phiếu GĐ2.6 phải được Tuán duyệt rồi mới dựng UI. Căn cứ và phòng dùng khối xám (ngoại lệ của luật thiết kế trước, làm sau).
-- **Trạng thái:** Đã duyệt 22/12/2026. Tuán chọn ba luồng trên thẻ (12:50), trả lời năm câu hỏi (12:57), rồi ghi "2 vẫn có thùng rác để vứt vào thì đồ bị xóa luôn. xác nhận" (13:14 giờ Việt Nam).
+- **Trạng thái:** Gần xong 23/12/2026: mọi PR đã vào main, còn buổi thử trên game Dev (GĐ2.3, GĐ2.5) và tải icon cảm ứng. Đã duyệt 22/12/2026. Tuán chọn ba luồng trên thẻ (12:50), trả lời năm câu hỏi (12:57), rồi ghi "2 vẫn có thùng rác để vứt vào thì đồ bị xóa luôn. xác nhận" (13:14 giờ Việt Nam).
 
 ## Mục tiêu
 Cuối GĐ2 Tuán mở game là vào căn cứ, đi lên phòng riêng bằng thang máy, cất đồ vào rương kho, soạn đồ, lên xe ở bãi xe vào trận một mình, rút hoặc chết rồi về lại bãi xe đúng trạng thái: rút thì giữ đồ trên người và giữ máu, đói, khát; chết thì mất đồ theo luật, về đầy máu.
@@ -64,15 +64,21 @@ Tuán đã duyệt một lần cho cả GĐ2. Mỗi phiếu con vẫn viết và
 - Người mới có hiểu phải tới NPC khởi đầu để nhận gói không, khi chưa có chuỗi nhiệm vụ đầu.
 
 ## Tiêu chí đạt
-- [ ] Mở game là vào căn cứ; người mới hiện cạnh NPC khởi đầu, nhận được gói một lần
-- [ ] Lên phòng bằng thang máy, cất và lấy đồ ở rương kho, rương đầy thì không cất thêm được
-- [ ] Ở căn cứ: bỏ món vào thùng rác thì món mất hẳn; chỉ rút súng và bắn được trong khu tập bắn, bắn không tốn đạn
+- [x] Mở game là vào căn cứ; người mới hiện cạnh NPC khởi đầu, nhận được gói một lần
+- [x] Lên phòng bằng thang máy, cất và lấy đồ ở rương kho, rương đầy thì không cất thêm được
+- [x] Ở căn cứ: bỏ món vào thùng rác thì món mất hẳn; chỉ rút súng và bắn được trong khu tập bắn, bắn không tốn đạn
 - [ ] Rút về bãi xe giữ đồ trên người, máu, đói, khát và trạng thái xấu; chết về đầy, mất đồ trừ dao và ô an toàn
-- [ ] Nhận gói mới thì món khởi đầu cũ ở mọi chỗ bị thu lại
+- [x] Nhận gói mới thì món khởi đầu cũ ở mọi chỗ bị thu lại
 - [ ] 10 trận liên tiếp: đồ trước và sau mỗi trận khớp nhật ký giao dịch; rút dây mạng giữa trận tính là chết
-- [ ] Test Lune xanh cho rương kho, lưới phòng, gói khởi đầu, thu lại đồ khởi đầu, giữ máu, đói, khát
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
+- [x] Test Lune xanh cho rương kho, lưới phòng, gói khởi đầu, thu lại đồ khởi đầu, giữ máu, đói, khát
+- [x] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ tiếng Việt viết cứng
 - [ ] Output Studio không có dòng đỏ, CI xanh
+
+## Kết quả (23/12/2026)
+- Tuán duyệt cả GĐ2 ngày 22/12 và giao ngày 23/12 cho Claude tự quyết phần còn lại; các điểm Claude tự quyết nằm trong danh sách chờ Tuán xem lại (`/mnt/project-files/trien-khai/GD2/GD2-can-quyet-dinh.md`).
+- Thêm trong GĐ2 sau buổi Tuán chơi thử 22/12: GĐ2.8 HUD chừa hai bên màn, GĐ2.9 điều khiển cảm ứng (D-097), GĐ2.10 nút hủy và bản đồ toàn màn (D-098); sảnh căn cứ và phòng tìm nhau qua tag để thay từng phần (`docs/base-map.md`).
+- Đã merge vào main: PR 89 đến 98, 100, 102 đến 116.
+- Còn mở: buổi thử trên game Dev (rút, chết, vào lại từ xe; 10 trận; tắt mạng và Leave giữa trận), tải 8 icon cảm ứng, đặt ngôn ngữ nguồn English trên Creator Dashboard (Tuán).
 
 ## Câu hỏi cho Tuán
 Tuán đã trả lời cả năm câu ngày 22/12 (12:57): "1 B tập bắn ko tốn đạn, 2 A, 3 A, 4 A, 5 B". Dưới đây giữ lại câu hỏi để đối chiếu; câu trả lời ghi ở cuối mỗi câu.

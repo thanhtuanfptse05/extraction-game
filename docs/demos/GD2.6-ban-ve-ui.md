@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng "Điều phối và triển khai GĐ2")
 - **Nhánh:** `claude/gd2-ban-ve-ui`
 - **Bản thiết kế đã duyệt:** chính là tám bảng trong `docs/design/GD2/` (Tuán duyệt 22/12)
-- **Trạng thái:** Đã duyệt 22/12/2026 (Tuán chọn "Duyệt hết" trên thẻ duyệt: cả tám bảng, tám đề xuất, và túi ngực cùng đồ trong ngăn đi lên giá treo như balo)
+- **Trạng thái:** Xong 22/12/2026 (đã merge vào main). Đã duyệt 22/12/2026 (Tuán chọn "Duyệt hết" trên thẻ duyệt: cả tám bảng, tám đề xuất, và túi ngực cùng đồ trong ngăn đi lên giá treo như balo)
 
 ## Mục tiêu
 Vẽ mọi màn hình mới của GĐ2 để Tuán duyệt trước khi hai luồng làm dựng UI thật. Cùng bộ khung mẫu C và cùng màn túi đồ ba cột đã duyệt ở GĐ1.6.
