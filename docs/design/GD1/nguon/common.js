@@ -194,3 +194,34 @@ function rigCard(o = {}) {
     extra: o.locked ? `<div class="why"><svg><use href="#g-no"/></svg><span>${L("rigFit")}</span></div>` : "",
   }, o.card || {}));
 }
+
+// ---------- Cụm vũ khí và thẻ giáp trên HUD (bản 8, Tuán duyệt 22/12) ----------
+const MODE = { vi: { semi: "Một phát", auto: "Liên thanh", burst: "Loạt" }, en: { semi: "Single", auto: "Auto", burst: "Burst" }, de: { semi: "Einzel", auto: "Auto", burst: "Salve" } };
+const TXT = { vi: { tier: "Cấp đạn", none: "Không giáp", noHelm: "Không mũ", knife: "Dao mẫu" }, en: { tier: "Ammo tier", none: "No armor", noHelm: "No helmet", knife: "Sample knife" }, de: { tier: "Munition", none: "Keine Weste", noHelm: "Kein Helm", knife: "Messer" } };
+// Cụm vũ khí. o: { held: 1|2|3, g1, g2 (icon hoặc null), mag, reserve, t, mode, name, low, st }
+function weaponCluster(o) {
+  const slot = (n, ic, wide, am) => `<div class="ws ${wide ? "w" : ""} ${o.held === n ? "on" : ""} ${ic ? "" : "none"}"><img src="icons/${ic || (n === 2 ? "smg" : "rifle")}.png">${KEYBOARD ? `<span class="k">${n}</span>` : ""}${am != null && o.held !== n ? `<span class="am">${am}</span>` : ""}</div>`;
+  const gun = o.held !== 3;
+  return `<div class="wc ${o.st ? "st" : ""}" style="${o.style || ""}">
+    <div class="info">
+      <div class="col">
+        <span class="nm hudtxt">${o.name}</span>
+        ${gun ? `<span class="mode"><svg><use href="#${{ semi: "fm-semi", auto: "fm-auto", burst: "fm-burst" }[o.mode]}"/></svg>${MODE[LANG][o.mode]}${KEYBOARD ? kc("B", true) : ""}</span>` : ""}
+      </div>
+      ${gun ? `<div class="col" style="align-items:center;gap:4px">${tierBadge(o.t, 26)}${KEYBOARD ? kc("T", true) : ""}</div><span class="big ${o.low ? "low" : ""}">${o.mag}<span> / ${o.reserve}</span></span>` : ""}
+    </div>
+    <div class="wbar">${slot(1, o.g1 === undefined ? "rifle" : o.g1, true, o.am1)}${slot(2, o.g2 === undefined ? "smg" : o.g2, true, o.am2)}${slot(3, "knife", false)}</div>
+  </div>`;
+}
+// Thẻ giáp. o: { ic, t, cur, max } hoặc { none: chữ, ic }
+function apill(o) {
+  if (o.none) return `<div class="apill none"><img src="icons/${o.ic}.png"><div class="d"><b class="hudtxt">${o.none}</b></div></div>`;
+  const p = o.cur / o.max * 100, c = o.cur <= 0 ? "#ff4d4d" : p < 25 ? "#ff9a3c" : "#57c46a";
+  return `<div class="apill ${o.cur <= 0 ? "broke" : ""}"><img src="icons/${o.ic}.png">${tierBadge(o.t, 19)}<div class="d"><b style="${o.cur <= 0 ? "color:#d92c2c" : ""}">${o.cur} / ${o.max}</b><i><u style="width:${p}%;background:${c}"></u></i></div><i class="ts2" style="background:${tierColor(o.t)}"></i></div>`;
+}
+const armorRow = (h, a) => `<div class="ap">${apill(h)}${apill(a)}</div>`;
+function statusNew(o, h, a) {
+  return statusBlock(o).replace(`<div class="srow"><svg class="si"><use href="#s-hp"/>`, armorRow(h, a) + `<div class="srow"><svg class="si"><use href="#s-hp"/>`);
+}
+const H4 = { ic: "helmet4", t: 4, cur: 32, max: 40 }, A4 = { ic: "armor4", t: 4, cur: 55, max: 60 };
+
