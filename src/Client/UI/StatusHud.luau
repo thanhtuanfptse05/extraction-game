@@ -47,6 +47,8 @@ export type Hud = {
 	-- `toast`: khóa chuỗi và tham số của báo mới (nil là không báo).
 	setStatuses: (ids: { string }, stunLeft: number?, paused: boolean?) -> (),
 	toast: (key: string, args: { [string]: any }) -> (),
+	-- Ẩn thanh thể lực (ở căn cứ chạy nhanh và lăn không tốn thể lực, Tuán 22/12). Dấu chờ lăn vẫn hiện khi chờ.
+	setStaminaShown: (shown: boolean) -> (),
 }
 
 local StatusHud = {}
@@ -246,7 +248,7 @@ function StatusHud.create(parent: Instance): Hud
 
 	-- Thể lực và chờ lăn né.
 	local staminaRow = row(panel, "Stamina", 4, Tokens.size.barHeight)
-	glyph(staminaRow, 1, "⚡")
+	local staminaIcon = glyph(staminaRow, 1, "⚡")
 	local stamina = Bar.create({ name = "Bar", color = STAMINA, width = STAMINA_WIDTH, layoutOrder = 2 })
 	stamina.instance.Parent = staminaRow
 	local staminaValue = value(staminaRow, 3)
@@ -394,6 +396,7 @@ function StatusHud.create(parent: Instance): Hud
 
 	local last: Values? = nil
 	local bleeding = false
+	local staminaShown = true
 
 	local function render(values: Values)
 		local base = math.max(1, values.healthBase)
@@ -412,6 +415,7 @@ function StatusHud.create(parent: Instance): Hud
 
 		local blocked = values.rollBlocked
 		rollIcon.Visible = blocked or values.rollWait > 0
+		staminaRow.Visible = staminaShown or rollIcon.Visible
 		rollSlash.Visible = blocked
 		rollPivot.Visible = not blocked
 		rollStroke.Color = if blocked then RED else OUTLINE
@@ -452,6 +456,13 @@ function StatusHud.create(parent: Instance): Hud
 		update = function(values: Values)
 			last = values
 			render(values)
+		end,
+		setStaminaShown = function(shown: boolean)
+			staminaShown = shown
+			staminaIcon.Visible = shown
+			stamina.instance.Visible = shown
+			staminaValue.instance.Visible = shown
+			staminaRow.Visible = shown or rollIcon.Visible
 		end,
 		setStatuses = function(ids: { string }, stunLeft: number?, paused: boolean?)
 			-- Tạm dừng thì chảy máu không làm thanh máu nhấp nháy.

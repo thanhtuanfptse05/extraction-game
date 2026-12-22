@@ -18,7 +18,7 @@ Mở game là vào một căn cứ khối xám có đủ các khu của thiết 
 - Các khu xếp theo vòng đi sau mỗi trận: bãi xe, NPC linh tinh ở giữa khu thương nhân, thang máy lên phòng riêng, rồi quay lại bãi xe. Khu nhiệm vụ nằm sát lối đi này. Quán rượu và khu tập bắn ở vòng ngoài (D-018).
 - Sáu NPC thương nhân: vũ khí, nhu yếu phẩm, đồ y tế, trang bị, vật liệu, đồ linh tinh (D-012, D-039). Khu y tế có NPC bán đồ y tế và NPC chữa trị đứng chung. Có chủ quán rượu, NPC sự kiện, NPC nhiệm vụ khởi đầu. Sảnh chung không có bàn chế tạo (D-018).
 - Ở căn cứ: đói và khát đứng yên (D-046); trạng thái xấu còn nhưng tạm dừng (D-033); chỉ rút súng và bắn được trong khu tập bắn (D-089, GĐ2.7); không vứt đồ ra đất, có thùng rác xóa hẳn món bỏ vào (D-089).
-- Ở căn cứ chạy nhanh và lăn không tốn thể lực (Tuán, buổi chơi thử 22/12). Thời gian chờ lăn và chậm khi quá tải giữ như trong trận (cách hiểu của Claude, chờ Tuán xác nhận cùng việc ẩn thanh thể lực ở căn cứ).
+- Ở căn cứ chạy nhanh và lăn không tốn thể lực (Tuán, buổi chơi thử 22/12). Thanh thể lực ẩn ở căn cứ (dấu chờ lăn vẫn hiện khi đang chờ). Thời gian chờ lăn và chậm khi quá tải giữ như trong trận (Tuán xác nhận 22/12).
 
 ## Cách hiểu của Claude (thiết kế chưa nói; làm theo cách này trừ khi Tuán nói khác)
 1. Vị trí cụ thể từng khu là đề xuất, xem sơ đồ `docs/demos/bang-chung/GD2.1/so-do-can-cu.png`: vòng đi là hình chữ nhật, bãi xe ở cạnh dưới, khu thương nhân ở cạnh phải, khu nhiệm vụ ở cạnh trên, thang máy ở góc trên trái. Khu y tế đặt ở cạnh trái, trên đường từ thang máy về bãi xe (thiết kế không nói chỗ).
