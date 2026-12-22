@@ -96,6 +96,10 @@ local function spawnAll()
 end
 
 function DummyService:Init()
+	-- Map thật (MAP08) không có hàng hình nộm trước điểm vào: tập bắn ở khu tập bắn của căn cứ (GĐ2.7).
+	if MapService.layout().dummies == false then
+		return
+	end
 	MapService.onRaid(function()
 		spawnAll()
 	end)

@@ -23,7 +23,13 @@ local RedButton = require(script.Parent.RedButton)
 export type PlaceKind = "raid" | "base"
 
 export type MapScreen = {
-	open: (place: PlaceKind, shapes: { MinimapShapes.Shape }, bounds: MinimapShapes.Bounds) -> (),
+	-- subtitleKey: dòng phụ dưới tiêu đề (khóa chuỗi); nil thì theo place.
+	open: (
+		place: PlaceKind,
+		shapes: { MinimapShapes.Shape },
+		bounds: MinimapShapes.Bounds,
+		subtitleKey: string?
+	) -> (),
 	close: () -> (),
 	isOpen: () -> boolean,
 	setPlayer: (x: number?, z: number?, lookX: number?, lookZ: number?) -> (),
@@ -35,6 +41,8 @@ export type MapScreen = {
 local RAID_FILL = Color3.fromHex("#BFE3A6")
 local BASE_FILL = Color3.fromHex("#D9DDE6")
 local OBSTACLE = Color3.fromHex("#6F7F6A")
+local BUILDING = Color3.fromHex("#7A6A5C")
+local WATER = Color3.fromHex("#6EAACD")
 local COVER = Color3.fromHex("#9AA88F")
 local LINE = Color3.fromHex("#4A5060")
 local QUEST = Color3.fromHex("#FF9A3C")
@@ -378,6 +386,12 @@ function MapScreen.create(parent: Instance): MapScreen
 				frame.BackgroundColor3 = OBSTACLE
 			elseif shape.kind == "cover" then
 				frame.BackgroundColor3 = COVER
+			elseif shape.kind == "building" then
+				frame.BackgroundColor3 = BUILDING
+			elseif shape.kind == "water" then
+				frame.BackgroundColor3 = WATER
+			elseif shape.kind == "label" then
+				frame.BackgroundTransparency = 1
 			elseif shape.kind == "outline" then
 				frame.BackgroundTransparency = 1
 				line(frame, LINE, 3)
@@ -419,7 +433,9 @@ function MapScreen.create(parent: Instance): MapScreen
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
 				if shape.kind == "extract" then
 					-- Tên bên phải điểm rút nửa trái map, bên trái điểm rút nửa phải.
-					local leftHalf = shape.x < bounds.minX + bounds.size / 2
+					local leftHalf = if shape.labelSide
+						then shape.labelSide == "right"
+						else shape.x < bounds.minX + bounds.size / 2
 					local gap = frame.Size.X.Offset / 2 + 6
 					label.AnchorPoint = if leftHalf then Vector2.new(0, 0.5) else Vector2.new(1, 0.5)
 					label.Position = frame.Position + UDim2.fromOffset(if leftHalf then gap else -gap, 0)
@@ -431,7 +447,11 @@ function MapScreen.create(parent: Instance): MapScreen
 						end)
 					end
 				else
-					label.AnchorPoint = Vector2.new(0.5, 0.5)
+					-- Tên sát mép trái, phải của bản đồ thì neo vào mép trong để không bị cắt (chạy thử MAP08:
+					-- "Pump Station" mất chữ ở mép phải).
+					local fraction = (shape.x - bounds.minX) / math.max(bounds.size, 1)
+					local anchorX = if fraction > 0.85 then 1 elseif fraction < 0.15 then 0 else 0.5
+					label.AnchorPoint = Vector2.new(anchorX, 0.5)
 					label.Position = frame.Position
 					label.Visible = not (touch and place == "raid")
 				end
@@ -490,11 +510,16 @@ function MapScreen.create(parent: Instance): MapScreen
 	gui.Parent = parent
 
 	return {
-		open = function(place: PlaceKind, shapes: { MinimapShapes.Shape }, newBounds: MinimapShapes.Bounds)
+		open = function(
+			place: PlaceKind,
+			shapes: { MinimapShapes.Shape },
+			newBounds: MinimapShapes.Bounds,
+			subtitleKey: string?
+		)
 			bounds = newBounds
 			perPx = look.size / math.max(newBounds.size, 1)
 			box.BackgroundColor3 = if place == "raid" then RAID_FILL else BASE_FILL
-			sub.setKey(if place == "raid" then "map.place_raid" else "map.place_base")
+			sub.setKey(subtitleKey or (if place == "raid" then "map.place_raid" else "map.place_base"))
 			setLegend(place)
 			draw(place, shapes)
 			isOpen = true

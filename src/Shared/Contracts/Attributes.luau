@@ -38,6 +38,10 @@ local Attributes = {
 	RoomOwner = "RoomOwner",
 	-- true: đang nằm giường hồi máu (D-018). Đặt: RoomService. Đọc: MovementController, máy người chơi.
 	Resting = "Resting",
+
+	-- Hướng nhìn (radian quanh trục đứng, cùng quy ước với CFrame.Angles(0, yaw, 0)) server muốn camera quay về sau khi
+	-- đặt nhân vật ở điểm vào trận. Đặt: MapService. Đọc: CameraController (đặt lại hướng camera mỗi lần đổi).
+	FaceYaw = "FaceYaw",
 }
 
 return table.freeze(Attributes)

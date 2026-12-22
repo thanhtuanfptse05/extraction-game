@@ -26,7 +26,6 @@ local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Raid = require(ReplicatedStorage.Shared.Util.Raid)
-local TestMap = require(ReplicatedStorage.Shared.Config.TestMap)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local ActionService = require(script.Parent.ActionService)
@@ -221,8 +220,8 @@ local function checkExtraction(dt: number)
 			inside = Raid.insideAny(
 				root.Position.X,
 				root.Position.Z,
-				TestMap.extractionPoints,
-				TestMap.extractionRadius
+				MapService.layout().extractionPoints :: any, -- Extract có thêm labelSide, Raid chỉ đọc x, z
+				MapService.layout().extractionRadius
 			) ~= nil
 		end
 		local before = state.waited

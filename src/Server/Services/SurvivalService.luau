@@ -10,9 +10,18 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config.Survival)
+local BaseConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
+local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
+
+-- Map to kéo dài thời gian đói, khát cạn (bảng map, survivalTimeMul; Util/RaidMap). Căn cứ dùng map xám: hệ số 1.
+local Config = table.clone(BaseConfig)
+do
+	local mul = RaidMap.get().survivalTimeMul or 1
+	Config.hungerEmptyAfter *= mul
+	Config.thirstEmptyAfter *= mul
+end
 
 local SurvivalService = { Places = { "base", "raid" } } -- căn cứ: đứng yên (docs/places.md)
 

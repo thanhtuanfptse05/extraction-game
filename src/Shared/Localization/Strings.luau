@@ -1691,6 +1691,91 @@ local Strings: { [string]: Entry } = {
 		vi = "Khu trong căn cứ",
 		context = "Chú thích bản đồ căn cứ: các khu của sảnh",
 	},
+	["map.poi.p01"] = {
+		en = "Rail Yard",
+		vi = "Ga hàng",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p02"] = {
+		en = "Sawmill",
+		vi = "Xưởng cưa",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p03"] = {
+		en = "Water Tower",
+		vi = "Tháp nước",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p04"] = {
+		en = "Farmstead",
+		vi = "Nông trại",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p05"] = {
+		en = "Pump Station",
+		vi = "Trạm bơm",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p06"] = {
+		en = "Car Lot",
+		vi = "Bãi xe",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p07"] = {
+		en = "Fishing Pier",
+		vi = "Bến cá",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p08"] = {
+		en = "Lakeside Camp",
+		vi = "Trại ven hồ",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p09"] = {
+		en = "Gas Station",
+		vi = "Trạm xăng",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p10"] = {
+		en = "Hill Market",
+		vi = "Chợ đồi",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p11"] = {
+		en = "Bamboo Village",
+		vi = "Làng tre",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p12"] = {
+		en = "Ranger Camp",
+		vi = "Trại kiểm lâm",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p13"] = {
+		en = "Old Mill",
+		vi = "Cối xay",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p14"] = {
+		en = "Machine Shop",
+		vi = "Xưởng máy",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p15"] = {
+		en = "Quarry",
+		vi = "Mỏ đá",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p16"] = {
+		en = "Old Dam",
+		vi = "Đập cũ",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
+	["map.poi.p17"] = {
+		en = "Radio Station",
+		vi = "Đài radio",
+		context = "Tên khu trên bản đồ toàn màn (map MAP08)",
+	},
 	["map.place_base"] = {
 		en = "Base",
 		vi = "Căn cứ",
@@ -1700,6 +1785,11 @@ local Strings: { [string]: Entry } = {
 		en = "Test map · raid",
 		vi = "Map thử · trận",
 		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận (map thử)",
+	},
+	["map.place_raid_map08"] = {
+		en = "Map 1 · raid",
+		vi = "Map 1 · trận",
+		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map MAP08 (place Map1)",
 	},
 	["map.quest_zone"] = {
 		en = "Quest zone",
