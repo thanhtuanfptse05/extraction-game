@@ -353,16 +353,18 @@ function TouchController:Start()
 	end
 	local currentPick: QuickPick.Pick? = nil
 	local function refreshButtons()
-		fire.setVisible(canUse("fire"))
-		aim.setVisible(canUse("aim"))
-		reload.setVisible(canUse("reload"))
+		-- Bản vẽ 9g: đang mở bản đồ thì vẫn đi lại được nhưng không bắn, không ngắm, không dùng đồ.
+		local fight = not UIState.anyOpen()
+		fire.setVisible(fight and canUse("fire"))
+		aim.setVisible(fight and canUse("aim"))
+		reload.setVisible(fight and canUse("reload"))
 		roll.setVisible(canUse("roll"))
 		bag.setVisible(canUse("bag"))
 		bagHolder.Visible = canUse("bag")
 		local lightShown = canUse("light") and not atBase -- bản vẽ 9d: căn cứ không có nút đèn
 		light.setVisible(lightShown)
 		lightHolder.Visible = lightShown
-		quick.frame.Visible = canUse("quick_use") and currentPick ~= nil
+		quick.frame.Visible = fight and canUse("quick_use") and currentPick ~= nil
 		local prompt = shownPrompt()
 		local lootFocus = canUse("interact") and focusText ~= nil
 		interact.setVisible(lootFocus or prompt ~= nil)
@@ -658,8 +660,19 @@ function TouchController:Start()
 
 	UIState.onChanged(function()
 		refreshEnabled()
+		refreshButtons()
 		if not gui.Enabled then
 			releaseAll()
+		elseif UIState.anyOpen() then
+			-- Màn không tắt cụm (bản đồ): nhả bắn và các bảng giữ, cần di chuyển giữ nguyên.
+			if fireInput then
+				fireInput = nil
+				InputActions.trigger("fire", "end")
+			end
+			reloadHold = nil
+			quickHold = nil
+			fan.hide()
+			quickPanel.hide()
 		end
 	end)
 	InputMode.onChanged(function()
