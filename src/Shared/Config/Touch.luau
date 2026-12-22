@@ -33,7 +33,9 @@ Touch.spots = {
 	quick = { size = 56, corner = "bottomRight", x = 164, y = 71 },
 	interact = { size = 60, corner = "bottomRight", x = 133, y = 136 },
 	bag = { size = 46, corner = "topLeft", x = 5, y = 9 },
-	light = { size = 44, corner = "topRight", x = 96, y = 8 },
+	-- Bản vẽ: x = 96 (vành pin cách bản đồ nhỏ 0,5). Bản đồ nhỏ không co theo cụm nút, nên trên màn thấp vành đèn
+	-- chạm bản đồ (chạy thử lần 5, 780 x 360): lùi trái để vành cách bản đồ ít nhất 4 điểm ảnh cả ở scaleMin.
+	light = { size = 44, corner = "topRight", x = 110, y = 8 },
 } :: { [string]: Spot }
 
 -- Vành ngoài của balo (trọng lượng) và đèn (pin): đường kính vành theo bản vẽ.

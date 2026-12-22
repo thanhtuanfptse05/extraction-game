@@ -114,6 +114,33 @@ return function(t)
 		)
 	end
 
+	for _, screen in SCREENS do
+		t.test(
+			`{screen.name}: vành pin của nút đèn cách bản đồ nhỏ ít nhất 4 điểm ảnh`,
+			function()
+				local scale = layout(screen)
+				local spot = Config.spots.light
+				local button = rectOf(spot, screen.safe, scale)
+				local pad = (Config.ring.light - spot.size) / 2 * scale
+				local ring = {
+					x0 = button.x0 - pad - 4,
+					y0 = button.y0 - pad - 4,
+					x1 = button.x1 + pad + 4,
+					y1 = button.y1 + pad + 4,
+				}
+				-- Bản đồ nhỏ (Config/Hud.phoneMinimap) ở tỉ lệ bộ khung 1 trên điện thoại và máy tính bảng thấp hơn 900.
+				local map = Hud.phoneMinimap
+				local minimap = {
+					x0 = screen.safe.x1 - map.right - map.size,
+					y0 = screen.safe.y0 + map.top,
+					x1 = screen.safe.x1 - map.right,
+					y1 = screen.safe.y0 + map.top + map.size,
+				}
+				t.ok(not overlaps(ring, minimap), "vành đèn chạm bản đồ nhỏ")
+			end
+		)
+	end
+
 	t.test("màn thấp thì cụm nút co theo chiều cao, máy tính bảng thì to ra có trần", function()
 		t.ok(TouchLayout.heightScale(360, Config) < 1, "360 thấp hơn bản vẽ")
 		t.eq(TouchLayout.heightScale(390, Config), 1)
