@@ -7,8 +7,8 @@
 --   * Đi chậm lại khi đang dùng.
 --   * Bị ngắt khi chạy nhanh, lăn né, bắn, đổi vũ khí; bị trúng đòn không ngắt (câu hỏi 6). Hủy bằng nút hay phím X
 --     (bản vẽ GĐ1.6-9e: "hủy xong món không bị trừ").
---   * Chờ Tuán chốt 22/12 (đề xuất của Claude): món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng;
---     hủy hay bị ngắt thì giữ món, không có tác dụng gì. (Luật tạm cũ: trừ món lúc bắt đầu, tác dụng rải đều.)
+--   * Tuán chốt 22/12: món chỉ bị trừ khi dùng đủ thời gian, lúc đó mới có trọn tác dụng; hủy hay bị ngắt thì giữ
+--     món, không có tác dụng gì. (Thay luật tạm cũ: trừ món lúc bắt đầu, tác dụng rải đều.)
 -- Thể lực tính ở máy người chơi (A2), nên server gửi phần thể lực qua Remote ItemEffect.
 --
 -- Móc theo nhóm món (GĐ1.0): luồng khác gắn cách dùng riêng bằng ItemUseService.registerUse(kind, handler)
