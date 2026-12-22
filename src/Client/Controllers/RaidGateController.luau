@@ -1,5 +1,5 @@
 --!strict
--- Chữ trên nhắc bấm phím của cổng vào trận ở place căn cứ (đợt 2 của phiếu GĐ0.5).
+-- Chữ trên nhắc bấm phím của cổng vào trận ở place căn cứ (đợt 2 của phiếu GĐ0.5; GĐ2.1: cổng là xe ở bãi xe).
 -- Nhắc là ProximityPrompt mặc định của Roblox (khối xám tạm, chưa có bản vẽ riêng); server tạo nó
 -- với chữ trống và AutoLocalize tắt, client đặt chữ theo ngôn ngữ người chơi qua khóa chuỗi.
 -- Bấm cổng: RaidGateService.
@@ -16,6 +16,7 @@ local function label(instance: Instance)
 	if instance:IsA("ProximityPrompt") then
 		instance.AutoLocalize = false
 		instance.ActionText = Text.get("base.enter_raid")
+		instance.ObjectText = Text.get("base.car")
 	end
 end
 

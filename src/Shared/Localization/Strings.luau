@@ -346,10 +346,50 @@ local Strings: { [string]: Entry } = {
 		vi = "Tách",
 		context = "Tiêu đề bảng tách chồng",
 	},
+	["base.car"] = {
+		en = "Car",
+		vi = "Xe",
+		context = "Object text on the key prompt of the car in the base car park (short)",
+	},
 	["base.enter_raid"] = {
 		en = "Enter raid",
 		vi = "Vào trận",
 		context = "Key prompt on the raid gate in the base (Roblox ProximityPrompt action text, short)",
+	},
+	["base.zone.carpark"] = {
+		en = "Car park",
+		vi = "Bãi xe",
+		context = "Zone name sign floating over the base car park",
+	},
+	["base.zone.elevator"] = {
+		en = "Elevator",
+		vi = "Thang máy",
+		context = "Zone name sign: elevator up to private rooms",
+	},
+	["base.zone.medical"] = {
+		en = "Medical area",
+		vi = "Khu y tế",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.quests"] = {
+		en = "Quests",
+		vi = "Khu nhiệm vụ",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.range"] = {
+		en = "Shooting range",
+		vi = "Khu tập bắn",
+		context = "Zone name sign in the base",
+	},
+	["base.zone.tavern"] = {
+		en = "Tavern",
+		vi = "Quán rượu",
+		context = "Zone name sign in the base; player trading happens here",
+	},
+	["base.zone.traders"] = {
+		en = "Traders",
+		vi = "Khu thương nhân",
+		context = "Zone name sign in the base",
 	},
 	["common.cancel"] = {
 		en = "Cancel",
@@ -1310,6 +1350,56 @@ local Strings: { [string]: Entry } = {
 		en = "{kind} · used in {seconds} s",
 		vi = "{kind} · dùng trong {seconds} giây",
 		context = "Item info line, e.g. 'Food · used in 2 s'",
+	},
+	["npc.event"] = {
+		en = "Event trader",
+		vi = "NPC sự kiện",
+		context = "Name over a base NPC: holds limited, seasonal items",
+	},
+	["npc.gear"] = {
+		en = "Gear trader",
+		vi = "Thương nhân trang bị",
+		context = "Name over a base NPC",
+	},
+	["npc.healer"] = {
+		en = "Healer",
+		vi = "NPC chữa trị",
+		context = "Name over a base NPC: heals for money",
+	},
+	["npc.materials"] = {
+		en = "Materials trader",
+		vi = "Thương nhân vật liệu",
+		context = "Name over a base NPC",
+	},
+	["npc.medic_trader"] = {
+		en = "Medical trader",
+		vi = "Thương nhân đồ y tế",
+		context = "Name over a base NPC",
+	},
+	["npc.misc"] = {
+		en = "Junk trader",
+		vi = "Thương nhân đồ linh tinh",
+		context = "Name over a base NPC: the only NPC that buys items",
+	},
+	["npc.starter"] = {
+		en = "Starter quests",
+		vi = "Nhiệm vụ khởi đầu",
+		context = "Name over the base NPC that gives the starter pack",
+	},
+	["npc.supplies"] = {
+		en = "Supplies trader",
+		vi = "Thương nhân nhu yếu phẩm",
+		context = "Name over a base NPC: food and water",
+	},
+	["npc.tavern_keeper"] = {
+		en = "Tavern keeper",
+		vi = "Chủ quán rượu",
+		context = "Name over a base NPC: explains trading and fees",
+	},
+	["npc.weapons"] = {
+		en = "Weapons trader",
+		vi = "Thương nhân vũ khí",
+		context = "Name over a base NPC",
 	},
 	["place.join_from_base"] = {
 		en = "Raids start from the base. Please join the game again to go to the base.",

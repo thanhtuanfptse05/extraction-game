@@ -161,6 +161,8 @@ local function startRaid(player: Player)
 	end
 	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil }
 	DataService.raidStarted(player)
+	-- Về căn cứ lần tới thì hiện ở bãi xe, dù rút, chết hay thoát giữa trận (D-012, D-018, D-043; GĐ2.1).
+	DataService.setArrival(player, "carpark")
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: MapService đặt ở điểm vào trận.
 	task.spawn(function()
