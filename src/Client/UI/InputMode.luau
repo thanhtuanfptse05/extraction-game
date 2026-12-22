@@ -1,30 +1,30 @@
 --!strict
--- Máy đang chơi là máy chỉ có cảm ứng (điện thoại, máy tính bảng không gắn bàn phím) hay không (GĐ2.8, GĐ2.9).
+-- Máy đang chơi bằng cảm ứng (điện thoại, máy tính bảng) hay không (GĐ2.8, GĐ2.9).
 -- Dùng chung cho HUD (dải giữa đáy, bản vẽ GĐ1.6-9b) và màn cảm ứng (UI/Touch).
+-- Theo UserInputService.PreferredInput (cách Roblox khuyên dùng): Touch là cảm ứng. Không dùng "TouchEnabled và không
+-- có KeyboardEnabled": trong giả lập điện thoại của Studio KeyboardEnabled vẫn là true (chạy thử 22/12), và máy tính
+-- bảng cắm bàn phím thì PreferredInput tự chuyển sang KeyboardAndMouse khi người chơi gõ phím.
 
 local UserInputService = game:GetService("UserInputService")
 
 local InputMode = {}
 
 function InputMode.touchOnly(): boolean
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
 end
 
--- Gọi cb(touchOnly) mỗi khi đổi (ví dụ cắm bàn phím vào máy tính bảng). Trả về hàm hủy.
+-- Gọi cb(touchOnly) mỗi khi đổi (ví dụ cắm bàn phím vào máy tính bảng rồi gõ). Trả về hàm hủy.
 function InputMode.onChanged(callback: (touchOnly: boolean) -> ()): () -> ()
 	local last = InputMode.touchOnly()
-	local function check()
+	local connection = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 		local now = InputMode.touchOnly()
 		if now ~= last then
 			last = now
 			callback(now)
 		end
-	end
-	local a = UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(check)
-	local b = UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(check)
+	end)
 	return function()
-		a:Disconnect()
-		b:Disconnect()
+		connection:Disconnect()
 	end
 end
 
