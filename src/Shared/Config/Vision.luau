@@ -11,7 +11,7 @@ local Vision = {
 
 	-- Vùng nhìn rõ phía trước (ban ngày): đèn hình nón. Roblox giới hạn tầm đèn tối đa 60 stud.
 	coneRange = 60,
-	coneAngle = 85, -- độ, cả bề rộng của nón (Tuán chọn 80-85 ngày 16/12, trước là 70)
+	coneAngle = 110, -- độ, cả bề rộng của nón (Tuán chọn 110 sau lần chơi thử 22/12; trước 85, trước nữa 70)
 	coneBrightness = 3,
 	coneTiltDown = 8, -- độ, chúc nón xuống đất một chút
 
@@ -28,6 +28,8 @@ local Vision = {
 	-- Sương đen ở xa để chân trời không sáng (khối đứng yên ở xa không lộ bóng trên nền trời).
 	-- Độ sáng chung của thế giới theo ngày và đêm: xem Config/DayNight.
 	horizonDensity = 0.6,
+	-- Độ phủ của sương đen lên phần trời sát chân trời (0 là trời giữ nguyên màu).
+	horizonHaze = 0,
 }
 
 return Vision
