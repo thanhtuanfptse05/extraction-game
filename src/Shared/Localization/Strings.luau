@@ -1892,9 +1892,9 @@ local Strings: { [string]: Entry } = {
 		context = "Dòng phụ dưới tiêu đề bản đồ khi ở căn cứ",
 	},
 	["map.place_map08"] = {
-		en = "Greystone Lake · raid",
-		vi = "Hồ Đá Xám · trận",
-		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map đầu tiên (Hồ Đá Xám là tên map)",
+		en = "Marlow Lake · raid",
+		vi = "Hồ Marlow · trận",
+		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map đầu tiên (Hồ Marlow là tên map)",
 	},
 	["map.place_raid"] = {
 		en = "Test map · raid",

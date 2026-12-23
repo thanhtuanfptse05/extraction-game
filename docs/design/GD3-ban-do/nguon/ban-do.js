@@ -36,8 +36,8 @@ const LEG = lg(`<svg width="20" height="20" viewBox="-12 -13 24 26">${ME(0, 0)}<
 const EN = (h) => [["Đồng đội", "Teammate"], ["Điểm rút", "Extraction point"], ["Vùng bản đồ nhỏ thấy", "Minimap view"], [">Bạn<", ">You<"]].reduce((a, [v, e]) => a.replace(v, e), h);
 const zb = (s, t, off) => `<span style="width:${s}px;height:${s}px;border-radius:12px;background:#fff;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:800 ${s * 0.6}px/1 Kanit;color:var(--tx);${off ? "opacity:.4" : ""}">${t}</span>`;
 const zoomRow = (s, lvl, key) => `<div style="margin-top:auto;display:flex;align-items:center;gap:8px">${zb(s, "−", lvl === 1)}${zb(s, "+", lvl > 1)}<span style="font:600 13px/1.25 Kanit;color:var(--dim)">${key || ""}</span></div>`;
-const PC = { size: 780, legW: 220, title: "Bản đồ", sub: "Hồ Đá Xám · trận", key: "M" };
-const PH = { size: 296, legW: 160, pad: 8, gap: 7, fs: 18, btn: 44, title: "Bản đồ", sub: "Hồ Đá Xám · trận" };
+const PC = { size: 780, legW: 220, title: "Bản đồ", sub: "Hồ Marlow · trận", key: "M" };
+const PH = { size: 296, legW: 160, pad: 8, gap: 7, fs: 18, btn: 44, title: "Bản đồ", sub: "Hồ Marlow · trận" };
 const small = (h) => h.replace(/font:600 14px/g, "font:600 12px");
 // Bảng trên điện thoại nằm trong vùng an toàn: cao 318, từ 47 tới 365.
 const phPanel = (o) => mapPanel(o).replace("top:50%;transform:translate(-50%,-50%)", "top:46px;transform:translateX(-50%)");
@@ -49,11 +49,11 @@ const phone = (o) => phone2(o).replace(/<div class="mini"[\s\S]*?<\/svg><\/div>/
 KEYBOARD = true;
 add(`<section class="board" id="BD-1-ban-do-lon-pc">
  <h1>Bản đồ lớn (PC) · Tuán duyệt 23/12</h1>
- <p class="lead">Thay bản 9f. Hình nền là toàn bộ Hồ Đá Xám nhìn từ trên xuống, dựng từ số liệu của map thật nên đường, nước, nhà, núi, cây và đá nằm đúng chỗ. Bấm M hoặc bấm vào bản đồ nhỏ thì mở.</p>
+ <p class="lead">Thay bản 9f. Hình nền là toàn bộ Hồ Marlow nhìn từ trên xuống, dựng từ số liệu của map thật nên đường, nước, nhà, núi, cây và đá nằm đúng chỗ. Bấm M hoặc bấm vào bản đồ nhỏ thì mở.</p>
  ${pcScreen(miniMap({ d: 140 }), DIM + mapPanel({ ...PC, map: bigMap({ px: 780, names: 1, fs: 14 }), leg: LEG + zoomRow(40, 1, "Lăn chuột cũng được") }) + ann(1, 306, 70) + ann(2, 438, 184) + ann(3, 1000, 262) + ann(4, 1220, 82) + ann(5, 1130, 752))}
  <div class="frow" style="margin-top:18px;gap:24px">
   <div><div class="fcap">Phóng to 2,5 lần (PC)</div><div style="zoom:.49">${pcScreen(miniMap({ d: 140 }), DIM + mapPanel({ ...PC, map: bigMap({ px: 780, zoom: 2.5, cx: YOU[0], cz: YOU[1], names: 1, fs: 18, ex: 16, dot: 8, me: 1.2 }), leg: LEG + zoomRow(40, 2, "Lăn chuột cũng được") }))}</div></div>
-  <div><div class="fcap">Tiếng Anh</div><div style="zoom:.49">${pcScreen(miniMap({ d: 140 }), DIM + mapPanel({ ...PC, title: "Map", sub: "Greystone Lake · raid", map: bigMap({ px: 780, names: 1, fs: 14, en: 1 }), leg: EN(LEG) + zoomRow(40, 1, "Or use the mouse wheel") }))}</div></div>
+  <div><div class="fcap">Tiếng Anh</div><div style="zoom:.49">${pcScreen(miniMap({ d: 140 }), DIM + mapPanel({ ...PC, title: "Map", sub: "Marlow Lake · raid", map: bigMap({ px: 780, names: 1, fs: 14, en: 1 }), leg: EN(LEG) + zoomRow(40, 1, "Or use the mouse wheel") }))}</div></div>
  </div>
  ${legend([
    "<b>Hình tổng thể</b>: thấy cả map, bắc ở trên. Chữ do game viết đè lên, không nằm trong ảnh, nên đổi ngôn ngữ vẫn đúng.",
