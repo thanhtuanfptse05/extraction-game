@@ -1,0 +1,229 @@
+{
+  "unit_mm_per_stud": 280,
+  "anchors": {
+    "ak47": {
+      "name": "AK-47 V2.3",
+      "size_xyz_studs": [0.3273, 3.5996, 1.4165],
+      "reference_mm": 880,
+      "source": "Small Arms Survey · Kalashnikov AK-47, fixed stock",
+      "url": "https://www.smallarmssurvey.org/sites/default/files/SAS-weapons-assault-rifles-Kalashnikov-AK-47.pdf#page=1",
+      "fbx_sha256": "a624eaac12469e8ad3ced1b989183529970f3c75749e07cea99bec2ef6de4a87"
+    },
+    "glock17": {
+      "name": "Glock 17",
+      "size_xyz_studs": [0.2489, 1.3296, 0.8081],
+      "fbx_sha256": "b5832ba293d5d24d25b6e52c60d62eea8e404e8e4c2d4f4ce5332d642cc1ee85"
+    }
+  },
+  "profiles": {
+    "uzi": {
+      "name": "Uzi",
+      "category": "SMG",
+      "variant": "Uzi cỡ đầy đủ, báng kim loại mở",
+      "aliases": [
+        "Uzi SMG",
+        "IMI Uzi",
+        "Uzi extended"
+      ],
+      "source": "Small Arms Survey · Uzi, stock extended / folded",
+      "url": "https://www.smallarmssurvey.org/sites/default/files/SAS_weapons-sub-machine-guns-Uzi.pdf#page=1",
+      "length": [650, "mm"],
+      "zones": [28, 42, 30],
+      "h": [34, 44],
+      "w": [8, 13],
+      "landmarks": "Cuối báng mở → lưng hộp thân → mép sau ốp → đầu trước. Hộp tiếp đạn cùng trục với tay cầm. Hai gờ ngắm nhỏ nằm ở hai đầu phần hộp.",
+      "brief": "Full-size classic Uzi, extended thin metal stock with open negative space. Squared, ribbed compact center with two small sight ears at the ends, straight magazine within the grip, short ribbed fore-end and a short exposed tip. Keep the grip central to the box. Exclude Mini, Micro and Pro silhouettes.",
+      "alternative": {
+        "id": "uzi-folded",
+        "variant": "Uzi cỡ đầy đủ, báng kim loại gập",
+        "length": [470, "mm"],
+        "zones": [0, 58, 42],
+        "h": [47, 61],
+        "w": [11, 18],
+        "landmarks": "Bắt đầu ở lưng hộp thân, báng gập nằm dưới thân. Mốc chia đầu trùng mép sau. Mốc chia sau tại đầu gần tay cầm của ốp.",
+        "brief": "Full-size classic Uzi, metal stock folded under the body, no rear extension. Preserve the full-size rectangular body, integrated grip magazine and compact fore-end. This is the folded configuration, distinct from a Mini or Micro Uzi."
+      },
+      "crosscheck": [
+        "Small Arms Survey · phân biệt Uzi, Mini và Micro",
+        "https://www.smallarmssurvey.org/resource/weapons-identification-sheets"
+      ]
+    },
+    "mp5": {
+      "name": "MP5",
+      "category": "SMG",
+      "variant": "MP5A2, báng cố định",
+      "aliases": [
+        "MP5A2",
+        "HK MP5",
+        "MP5 SMG"
+      ],
+      "source": "Heckler & Koch · Catalog, MP5A2 FS, Overall Length",
+      "url": "https://hk-usa.com/wp-content/uploads/HK-USA-Combo-Milt-LE-Civilian-Catalog-04102015sfs.pdf#page=22",
+      "length": [680, "mm"],
+      "zones": [30, 37, 33],
+      "h": [36, 43],
+      "w": [7, 10],
+      "landmarks": "Đế báng → mép trước báng liền → đầu sau ốp → đầu trước. Hộp tiếp đạn hơi cong cách tay cầm bằng một khoảng trống.",
+      "brief": "Classic MP5A2 with a solid fixed stock, compact rounded upper silhouette, tapered fore-end, gently curved magazine clearly forward of the grip. Leave a small front ring visible. Preserve the full stock and fore-end, avoid the cropped MP5K silhouette.",
+      "reference_xz_mm": [50, 260],
+      "crosscheck": [
+        "H&K · phân biệt MP5, K, SD và MLI. Ảnh bìa không phải A2",
+        "https://www.heckler-koch.com/en/Products/Military%20and%20Law%20Enforcement/Submachine%20guns/MP5"
+      ]
+    },
+    "m4a1": {
+      "name": "M4A1",
+      "category": "Assault Rifle",
+      "variant": "M4A1, báng kéo hết",
+      "aliases": [
+        "M4A1 carbine",
+        "M4A1 extended"
+      ],
+      "source": "U.S. Army · M4A1 Carbine, stock open / closed",
+      "url": "https://cpeground.army.mil/Equipment/Equipment-Portfolio/PM-SL-Portfolio/M4A1-Carbine/",
+      "length": [33, "in"],
+      "zones": [29, 29, 42],
+      "h": [30, 37],
+      "w": [7, 11],
+      "landmarks": "Đế báng → điểm nối cụm báng với thân → đầu sau ốp → đầu trước. Giữ đường đỉnh ngang và khoảng âm tam giác ở báng.",
+      "brief": "M4A1 carbine with extended adjustable stock, level top line and compact central block. Show the stock opening, shallow curved magazine and a distinct slim length ahead of the handguard. Keep the silhouette clean and accessory-free.",
+      "alternative": {
+        "id": "m4a1-closed",
+        "variant": "M4A1, báng thu hết",
+        "length": [29.75, "in"],
+        "zones": [21, 32, 47],
+        "h": [33, 41],
+        "w": [8, 12],
+        "landmarks": "Cùng mốc M4A1. Báng thu ngắn phía sau, giữ chiều dài thân và đầu trước khi so chung thước.",
+        "brief": "M4A1 carbine with its telescoping stock fully collapsed. Retain a full-length center and fore-end, level top line, distinct magazine and clean slim front."
+      },
+      "crosscheck": [
+        "U.S. Army · PEO Soldier Portfolio 2018, M4/M4A1, tr. PDF 198",
+        "https://cpeground.army.mil/Portals/53/files/PEO%20Portfolio%20pages-2018.pdf#page=198"
+      ]
+    },
+    "mosin-nagant": {
+      "name": "Mosin Nagant",
+      "category": "Sniper",
+      "variant": "M1891/30 PU, không lưỡi lê",
+      "aliases": [
+        "Mosin",
+        "Mosin Nagant PU",
+        "Mosin Nagant M1891/30",
+        "M91/30",
+        "M1891/30 PU"
+      ],
+      "source": "Australian War Memorial · RELAWM40269, M1891/30 PU",
+      "url": "https://collection.awm.gov.au/C153687",
+      "length": [1230, "mm"],
+      "zones": [28, 19, 53],
+      "h": [14, 20],
+      "w": [5, 9],
+      "landmarks": "Đế báng → cổ gỗ dưới đuôi thân thép → đầu trước thân thép → mút trước. Thớ gỗ chạy liên tục qua các vùng. Mẫu bảo tàng thiếu kính, chiều cao gợi ý tính cả kính PU.",
+      "brief": "Mosin Nagant M1891/30 PU, a long restrained one-piece warm timber silhouette, subtle wrist and a shallow center. Carry the wood well forward and finish with a fine exposed tip. Small period PU scope. No modern stock, oversize optic or bayonet.",
+      "crosscheck": [
+        "Australian War Memorial · REL/10150 còn kính PU",
+        "https://collection.awm.gov.au/C238955"
+      ]
+    },
+    "m249": {
+      "name": "M249",
+      "category": "LMG",
+      "variant": "M249 SAW tiêu chuẩn, chân đỡ gập",
+      "aliases": [
+        "M249 SAW",
+        "M249 LMG",
+        "Standard M249"
+      ],
+      "source": "U.S. Army · Standard M249, Length",
+      "url": "https://cpeground.army.mil/Equipment/Equipment-Portfolio/PM-SL-Portfolio/M249-Squad-Automatic-Weapon/",
+      "length": [40.75, "in"],
+      "zones": [23, 35, 42],
+      "h": [30, 39],
+      "w": [13, 20],
+      "landmarks": "Đế báng → lưng khối thân → đầu sau ốp → đầu trước. Tính cả hộp dưới thân và tay xách gập. Tập trung độ dày ở giữa, giữ đầu trước dài và gọn.",
+      "brief": "Standard-length M249 SAW. Broad layered center with a single compact box underneath, folded support legs close to the long slim front and a low carry handle. Concentrate visual mass in the center. Preserve the standard silhouette, avoid a shortened Para profile.",
+      "crosscheck": [
+        "U.S. Army · PEO Soldier Portfolio 2018, M249, tr. PDF 244",
+        "https://cpeground.army.mil/Portals/53/files/PEO%20Portfolio%20pages-2018.pdf#page=244"
+      ]
+    },
+    "awm": {
+      "name": "AWM",
+      "category": "Sniper",
+      "variant": "AWM, lấy L115A3 làm mẫu chiều dài, báng mở",
+      "aliases": [
+        "L115A3",
+        "AWM sniper",
+        "Arctic Warfare Magnum"
+      ],
+      "source": "British Army · L115A3, Length",
+      "url": "https://www.army.mod.uk/learn-and-explore/equipment/small-arms-and-support-weapons/l115a3-long-range-sniper-rifle/",
+      "length": [1300, "mm"],
+      "zones": [29, 20, 51],
+      "h": [17, 24],
+      "w": [6, 10],
+      "landmarks": "Đế báng → cổ báng có khoảng rỗng → đầu sau ốp trước hộp tiếp đạn → đầu trước. Gồm kính vừa, chân đỡ gập. L115A3 là mốc của dự án cho AWM, không đại diện mọi phiên bản.",
+      "brief": "AWM in the long L115A3 silhouette, extended rear, characteristic thumbhole stock, mid-sized scope with two simple supports and a slender long front. Preserve the open stock silhouette. Keep the scope subordinate to the length and any bipod folded.",
+      "crosscheck": [
+        "National Army Museum · tên AWM L115A3. Ảnh có phụ kiện ở đầu",
+        "https://collection.nam.ac.uk/detail.php?acc=2016-04-106--343"
+      ]
+    },
+    "double-barrel": {
+      "name": "Double Barrel",
+      "category": "Shotgun",
+      "variant": "Hai nòng ngang, dáng dài, tham chiếu CZ Sharp-Tail 06401",
+      "aliases": [
+        "Double Barrel Shotgun",
+        "double",
+        "SxS",
+        "side by side",
+        "shotgun hai nòng",
+        "hai nòng ngang"
+      ],
+      "source": "CZ-USA · 2022 Catalog, SKU 06401 Sharp-Tail, Overall Length",
+      "url": "https://cz-usa.com/wp-content/uploads/2022/06/9996-CZ-2022-CatalogDIGITAL_6-15-22.pdf#page=49",
+      "length": [45.75, "in"],
+      "zones": [33, 8, 59],
+      "h": [13, 18],
+      "w": [5, 8],
+      "landmarks": "Đế báng → gỗ chạm mặt bên khối kim loại → đầu trước khối đó → miệng nòng. Hai ống cùng cao, song song, dừng ngang nhau. Đo một ống ở đoạn thẳng. Cổ báng gỗ cong tự nhiên, khối giữa ngắn. Giữ các chi tiết nhỏ, không trộn dáng búa ngoài của mẫu khác.",
+      "brief": "Full-length classic side-by-side double-barrel shotgun. Two equally slim, parallel tubes at the same height with two small adjacent openings at the same depth. A fine separate silver-lavender streak on each. Long burnt-orange wood shoulder stock with a natural curved wrist, short chestnut forearm tucked near a compact lighter gray-violet center. Leave most of the long front exposed. Clean low top line, no protruding hammers, a delicate single trigger and simple guard. Avoid a stubby silhouette, huge rims, stacked tubes and modern accessories.",
+      "forearm": [15, 21],
+      "tube": [2.2, 3.3],
+      "count": 2,
+      "crosscheck": [
+        "CZ · Sharp-Tail, ảnh và nhận diện biến thể",
+        "https://www.czfirearms.com/en-us/products/shotguns/cz-sharp-tail"
+      ]
+    },
+    "single-barrel": {
+      "name": "Single Barrel",
+      "category": "Shotgun",
+      "variant": "Một nòng cổ điển, dáng dài, tham chiếu Henry H015-12",
+      "aliases": [
+        "Single Barrel Shotgun",
+        "single",
+        "shotgun một nòng",
+        "một nòng",
+        "single shot shotgun"
+      ],
+      "source": "Henry · H015-12, Overall Length",
+      "url": "https://www.henryusa.com/wp-content/uploads/2021/04/Henry-H015-Shotgun-Series-User-Manual.pdf#page=6",
+      "length": [43.5, "in"],
+      "zones": [33, 7, 60],
+      "h": [13, 18],
+      "w": [4, 6.5],
+      "landmarks": "Đế báng → gỗ chạm mặt bên khối kim loại → đầu trước khối đó → miệng nòng. Một ống ở giữa, một miệng và một dải phản sáng chính. Thân và ốp thanh hơn mẫu hai nòng.",
+      "brief": "Classic full-length single-barrel single-shot field shotgun. One slim central dark purple tube, one small opening and one silver reflection. Natural curved wrist, long warm orange-brown shoulder stock, small light steel center, a slim dark buttplate, short tapered chestnut forearm. Keep a clean single line underneath, no secondary tube, pump grip or tactical additions.",
+      "forearm": [15, 22],
+      "tube": [2.3, 3.5],
+      "count": 1,
+      "crosscheck": [
+        "Henry · H015, dáng gỗ và đệm báng",
+        "https://www.henryusa.com/wp-content/uploads/2021/04/Henry-H015-Shotgun-Series-User-Manual.pdf#page=5"
+      ]
+    }
+  }
+}

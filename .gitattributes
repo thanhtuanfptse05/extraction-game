@@ -7,3 +7,7 @@ assets/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
 assets/**/*.blend filter=lfs diff=lfs merge=lfs -text
 assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+
+# Khuôn và ảnh chốt của các bộ sinh trang bị (tools/gear) cũng là tệp nhị phân
+tools/gear/**/*.blend filter=lfs diff=lfs merge=lfs -text
+tools/gear/**/*.png filter=lfs diff=lfs merge=lfs -text
