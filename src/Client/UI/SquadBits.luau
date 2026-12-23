@@ -321,7 +321,7 @@ function SquadBits.button(options: ButtonOptions): SquadButton
 	row.Name = "Row"
 	row.BackgroundTransparency = 1
 	row.ZIndex = 2
-	row.Size = if width then UDim2.fromScale(1, 1) else UDim2.new(0, 0, 1, 0)
+	row.Size = if width then UDim2.fromScale(1, 1) else UDim2.fromScale(0, 1)
 	row.AutomaticSize = if width then Enum.AutomaticSize.None else Enum.AutomaticSize.X
 	row.Parent = root
 	local padding = Instance.new("UIPadding")

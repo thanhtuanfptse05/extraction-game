@@ -326,7 +326,7 @@ function RaidPanel.create(): RaidPanel
 		cell.Text = ""
 		cell.AutoButtonColor = false
 		cell.LayoutOrder = order
-		cell.Size = UDim2.new(0, 0, 0, d.segH)
+		cell.Size = UDim2.fromOffset(0, d.segH)
 		cell.BorderSizePixel = 0
 		cell.BackgroundColor3 = if state == "on" then SquadBits.WHITE else Color3.new(0, 0, 0)
 		cell.BackgroundTransparency = if state == "on" then 0 elseif state == "off" then 0.9 else 0.95
