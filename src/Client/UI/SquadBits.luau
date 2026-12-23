@@ -396,4 +396,111 @@ function SquadBits.button(options: ButtonOptions): SquadButton
 	return { instance = root, activated = root.Activated }
 end
 
+-- Vương miện nhỏ cạnh "Trưởng tổ đội" (gd3-js.js crown: vàng #FFD23C, viền màu viền), vẽ bằng khung: thân và ba răng.
+function SquadBits.crown(parent: Instance, size: number, order: number?): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Crown"
+	holder.LayoutOrder = order or 0
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+	local gold = Color3.fromHex("#FFD23C")
+	local function piece(x: number, y: number, w: number, h: number, rotation: number)
+		local part = Instance.new("Frame")
+		part.BorderSizePixel = 0
+		part.BackgroundColor3 = gold
+		part.AnchorPoint = Vector2.new(0.5, 0.5)
+		part.Position = UDim2.fromScale(x, y)
+		part.Size = UDim2.fromScale(w, h)
+		part.Rotation = rotation
+		local rim = Instance.new("UIStroke")
+		rim.Color = SquadBits.OUTLINE
+		rim.Thickness = 1.5
+		rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		rim.Parent = part
+		part.Parent = holder
+	end
+	piece(0.2, 0.42, 0.22, 0.22, 45)
+	piece(0.5, 0.32, 0.24, 0.24, 45)
+	piece(0.8, 0.42, 0.22, 0.22, 45)
+	piece(0.5, 0.7, 0.86, 0.36, 0)
+	holder.Parent = parent
+	return holder
+end
+
+-- Ổ khóa nhỏ (ô PvP "Sắp có"): quai tròn và thân.
+function SquadBits.lock(parent: Instance, size: number, color: Color3, order: number?): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Lock"
+	holder.LayoutOrder = order or 0
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+	local shackle = Instance.new("Frame")
+	shackle.Name = "Shackle"
+	shackle.BackgroundTransparency = 1
+	shackle.AnchorPoint = Vector2.new(0.5, 0)
+	shackle.Position = UDim2.fromScale(0.5, 0)
+	shackle.Size = UDim2.fromScale(0.56, 0.6)
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0.5, 0)
+	round.Parent = shackle
+	local ring = Instance.new("UIStroke")
+	ring.Color = color
+	ring.Thickness = math.max(1.5, size / 7)
+	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ring.Parent = shackle
+	shackle.Parent = holder
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.BorderSizePixel = 0
+	body.BackgroundColor3 = color
+	body.AnchorPoint = Vector2.new(0.5, 1)
+	body.Position = UDim2.fromScale(0.5, 1)
+	body.Size = UDim2.fromScale(0.8, 0.55)
+	local bodyRound = Instance.new("UICorner")
+	bodyRound.CornerRadius = UDim.new(0, 2)
+	bodyRound.Parent = body
+	body.ZIndex = 2
+	body.Parent = holder
+	holder.Parent = parent
+	return holder
+end
+
+-- Thu nhỏ `root` (một khung giữa màn của `gui`) cho vừa màn khi nội dung cao hơn chỗ trống: chừa thanh trên của
+-- Roblox và `margin` px mỗi phía. Chạy thử 23/12: bảng điều khiển trên điện thoại 749x388 cao 538, tràn cả trên lẫn
+-- dưới, nút Vào trận ra ngoài màn. Giữa phần dưới thanh trên. Gọi lại khi nội dung đổi cỡ.
+function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
+	local GuiService = game:GetService("GuiService")
+	local fit = root:FindFirstChild("FitScale") :: UIScale?
+	if fit == nil then
+		local made = Instance.new("UIScale")
+		made.Name = "FitScale"
+		made.Parent = root
+		fit = made
+	end
+	local scale = fit :: UIScale
+	local function apply()
+		local kit = gui:FindFirstChildOfClass("UIScale")
+		local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
+		local current = math.max(scale.Scale, 0.01)
+		local natural = root.AbsoluteSize.Y / current -- px màn hình khi chưa thu nhỏ
+		local inset = GuiService:GetGuiInset().Y
+		local available = gui.AbsoluteSize.Y - inset - 2 * margin * kitScale
+		if natural <= 0 or available <= 0 then
+			return
+		end
+		local wanted = math.min(1, available / natural)
+		if math.abs(wanted - scale.Scale) > 0.005 then
+			scale.Scale = wanted
+		end
+		-- Tâm bảng ở giữa phần màn dưới thanh trên (offset tính theo UIScale của màn).
+		root.AnchorPoint = Vector2.new(0.5, 0.5)
+		root.Position = UDim2.new(0.5, 0, 0.5, inset / 2 / kitScale)
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		task.defer(apply)
+	end)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
+	task.defer(apply)
+end
+
 return SquadBits

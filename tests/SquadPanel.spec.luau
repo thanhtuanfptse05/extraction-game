@@ -94,7 +94,11 @@ return function(test)
 			test.eq(model.canInvite, true)
 			test.eq(model.canLeave, false)
 			test.eq(model.squadTitle, "squad.title{max=2,n=1}")
-			test.eq(model.members[1].role, nil)
+			test.eq(
+				model.members[1].role,
+				"squad.leader",
+				"bản vẽ 1a: đi một mình vẫn ghi Trưởng tổ đội"
+			)
 			test.eq(model.members[1].pill, nil)
 		end
 	)

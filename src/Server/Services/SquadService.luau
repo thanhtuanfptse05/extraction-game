@@ -44,6 +44,13 @@ local SquadService = { Places = { "base" } } -- chỉ chạy ở place căn cứ
 local CATALOG: RaidPick.Catalog = { maps = RaidMaps.catalog, panel = RaidMaps.panel }
 local IS_DEV = Travel.isDev(PlacesConfig, game.PlaceId, RunService:IsStudio())
 
+-- userId gửi lên từ client: số nguyên dương. Trong Studio (Test > Clients and Servers) người chơi thử có id âm
+-- (-1, -2...), nên chỉ ở Studio mới nhận id âm (như RoomService; chạy thử 23/12: lời mời không tới).
+local MIN_USER_ID = if RunService:IsStudio() then -(2 ^ 31) else 1
+local function validUserId(value: any): boolean
+	return Net.isInt(value, MIN_USER_ID, 2 ^ 53) and value ~= 0
+end
+
 local squads: { [string]: Types.Squad } = {} -- tổ đội có ít nhất một người ở server này
 local squadOf: { [Player]: string } = {}
 local panelOpen: { [Player]: boolean } = {}
@@ -394,7 +401,7 @@ end
 
 local function onInvite(player: Player, target: any)
 	local squad = squadFor(player)
-	if squad == nil or not Net.isInt(target, 1, 2 ^ 53) then
+	if squad == nil or not validUserId(target) then
 		return
 	end
 	local targetId = target :: number
@@ -465,7 +472,7 @@ local function admit(squad: Types.Squad, userId: number): boolean
 end
 
 local function onAnswer(player: Player, from: any, accept: any)
-	if not Net.isInt(from, 1, 2 ^ 53) or type(accept) ~= "boolean" then
+	if not validUserId(from) or type(accept) ~= "boolean" then
 		return
 	end
 	local fromId = from :: number
@@ -485,6 +492,7 @@ local function onAnswer(player: Player, from: any, accept: any)
 			if list then
 				list[player.UserId] = nil
 			end
+			sendInviteList(inviter) -- dòng người này thôi "Đã mời", mời lại được
 		else
 			SquadStoreService.publish({ t = "declined", to = fromId, from = player.UserId, name = player.DisplayName })
 		end
@@ -530,7 +538,7 @@ end
 
 local function onGiveLead(player: Player, target: any)
 	local squad = squadFor(player)
-	if squad == nil or not Net.isInt(target, 1, 2 ^ 53) then
+	if squad == nil or not validUserId(target) then
 		return
 	end
 	if Squad.giveLead(squad, player.UserId, target :: number) then
@@ -631,6 +639,7 @@ local function onMessage(message: SquadStoreService.Message)
 			list[message.from] = nil
 		end
 		notify(target, "squad.declined", { name = if type(message.name) == "string" then message.name else "" })
+		sendInviteList(target)
 	elseif kind == "accept" then
 		-- Server của người mời: giữ chỗ rồi báo lại.
 		local from = message.from
@@ -775,6 +784,7 @@ function SquadService:Start()
 						local inviter = playerOf(from)
 						if inviter then
 							notify(inviter, "squad.invite_expired", { name = nameOf(to) })
+							task.spawn(sendInviteList, inviter) -- danh sách có thể chờ đọc bạn bè: không chặn vòng lặp
 						end
 					end
 				end

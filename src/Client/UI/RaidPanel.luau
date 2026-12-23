@@ -236,6 +236,8 @@ function RaidPanel.create(): RaidPanel
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Active = true
 	root.Parent = gui
+	-- Bảng cao hơn màn (điện thoại, chữ dịch dài) thì thu nhỏ cho vừa, nút lớn luôn trong màn (chạy thử 23/12, P1).
+	SquadBits.fitToScreen(gui, root, 6)
 
 	local handlers: Handlers? = nil
 	local current: SquadPanel.Model? = nil
@@ -297,7 +299,7 @@ function RaidPanel.create(): RaidPanel
 		list.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
 		SquadBits.text({
 			name = "Title",
-			text = string.upper(title),
+			text = title, -- không viết hoa: string.upper làm hỏng chữ có dấu (chạy thử 23/12)
 			px = d.h3,
 			weight = 800,
 			color = if red then SquadBits.RED else SquadBits.DIM,
@@ -379,6 +381,14 @@ function RaidPanel.create(): RaidPanel
 			label.TextTransparency = 0.5
 		end
 		if soon then
+			local lock = SquadBits.lock(row, math.floor(d.segText * 0.9 + 0.5), SquadBits.DIM, 0)
+			for _, piece in lock:GetDescendants() do
+				if piece:IsA("Frame") and piece.Name == "Body" then
+					piece.BackgroundTransparency = 0.5
+				elseif piece:IsA("UIStroke") then
+					piece.Transparency = 0.5
+				end
+			end
 			local small = SquadBits.text({
 				name = "Soon",
 				text = soon,
@@ -663,13 +673,16 @@ function RaidPanel.create(): RaidPanel
 			})
 		end
 		if row.role then
+			-- "♛ Trưởng tổ đội" (.rl): vương miện và chữ.
+			local roleLine = SquadBits.box({ name = "RoleLine", parent = info, order = 2, list = "h", gap = 3 })
+			SquadBits.crown(roleLine, d.role + 2, 1)
 			SquadBits.text({
 				name = "Role",
 				text = row.role,
 				px = d.role,
 				color = SquadBits.DIM,
 				order = 2,
-				parent = info,
+				parent = roleLine,
 			})
 		end
 		if row.pill and row.pillText then
@@ -678,24 +691,30 @@ function RaidPanel.create(): RaidPanel
 	end
 
 	local function emptySlot(d: Dims, parent: Instance, order: number, text: string, invite: string?)
-		local slot = SquadBits.box({
+		-- Khung ngoài cao cố định mang viền nét đứt; hàng chữ và nút nằm trong khung con có bố cục. Viền nét đứt không
+		-- được nằm chung với UIListLayout: bố cục xếp nó như một phần tử (chạy thử 23/12: ô cao gần hết cột, chữ và nút
+		-- lòi ra mép phải bảng).
+		local outer = SquadBits.box({
 			name = "Empty",
 			parent = parent,
 			order = order,
 			color = SquadBits.WHITE,
 			transparency = 0.6,
 			radius = d.memberRadius,
+			height = math.max(d.memberMin, d.sbtnH + 2 * (d.memberPadY + d.memberStroke)),
+		})
+		SquadBits.dashed(outer, SquadBits.OUTLINE, d.memberStroke)
+		local slot = SquadBits.box({
+			name = "Row",
+			parent = outer,
 			padX = d.memberPadX + d.memberStroke,
-			padY = d.memberPadY + d.memberStroke,
 			list = "h",
 			gap = 8,
 		})
+		slot.Size = UDim2.fromScale(1, 1)
+		slot.AutomaticSize = Enum.AutomaticSize.None
 		local list = slot:FindFirstChildOfClass("UIListLayout") :: UIListLayout
 		list.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
-		local size = Instance.new("UISizeConstraint")
-		size.MinSize = Vector2.new(0, d.memberMin)
-		size.Parent = slot
-		SquadBits.dashed(slot, SquadBits.OUTLINE, d.memberStroke)
 		SquadBits.text({
 			name = "Text",
 			text = text,

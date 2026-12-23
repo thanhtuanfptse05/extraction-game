@@ -193,7 +193,23 @@ function RaidGateController:Start()
 			render()
 		end
 	end)
-	SquadController.onTargets(function()
+	-- Danh sách mới từ server là gốc: người không còn được đánh dấu đã mời (bị từ chối, hết hạn, đã nhận lời) thì bỏ
+	-- giờ đếm ở máy này để nút Mời hiện lại. Lời mời vừa bấm chưa kịp tới server thì giữ (2 giây).
+	SquadController.onTargets(function(targets: { Types.InviteTarget }?)
+		local flagged: { [number]: boolean } = {}
+		local list: { Types.InviteTarget } = targets or {}
+		for _, target in list do
+			if target.invited then
+				flagged[target.userId] = true
+			end
+		end
+		local now = os.clock()
+		for userId, untilAt in sentUntil do
+			local invitedAt = untilAt - SquadConfig.inviteSeconds
+			if not flagged[userId] and now - invitedAt > 2 then
+				sentUntil[userId] = nil
+			end
+		end
 		renderList()
 	end)
 	InventoryController.onChanged(render)

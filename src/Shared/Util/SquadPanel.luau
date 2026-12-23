@@ -328,7 +328,7 @@ function SquadPanel.build(options: Options): Model
 			name = member.name,
 			you = member.userId == me,
 			leader = isLeader,
-			role = if isLeader and #view.members > 1 then t("squad.leader") else nil,
+			role = if isLeader then t("squad.leader") else nil,
 			pill = pill,
 			pillText = pillText,
 			bad = blocked[member.userId] == true,
