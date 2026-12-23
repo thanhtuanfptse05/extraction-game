@@ -342,4 +342,18 @@ return function(test)
 		test.eq(SquadPanel.inviteLeft(130, 115, 30), 0.5)
 		test.eq(SquadPanel.inviteLeft(130, 200, 30), 0)
 	end)
+	test.test(
+		"thẻ tổ đội ở căn cứ: đồng đội trừ mình, có dấu trưởng; một mình thì không có thẻ",
+		function()
+			test.eq(#SquadPanel.mates(view(), ME), 0)
+			test.eq(#SquadPanel.mates(nil, ME), 0)
+			local mates =
+				SquadPanel.mates(view({ leader = MATE, members = { member(MATE, "Minh"), member(ME, "Khoa") } }), ME)
+			test.eq(#mates, 1)
+			test.eq(mates[1].name, "Minh")
+			test.eq(mates[1].leader, true)
+			local led = SquadPanel.mates(view({ members = { member(ME, "Khoa"), member(MATE, "Minh") } }), ME)
+			test.eq(led[1].leader, false)
+		end
+	)
 end

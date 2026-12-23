@@ -463,4 +463,19 @@ function SquadPanel.inviteLeft(expiresAt: number, now: number, seconds: number):
 	return math.clamp((expiresAt - now) / seconds, 0, 1)
 end
 
+-- Thẻ tổ đội ở căn cứ (bản vẽ GĐ3.1-2 mục 4): mọi đồng đội trừ mình, theo thứ tự vào; rỗng khi đi một mình.
+export type Mate = { userId: number, name: string, leader: boolean }
+function SquadPanel.mates(view: Types.SquadView?, me: number): { Mate }
+	local result: { Mate } = {}
+	if view == nil then
+		return result
+	end
+	for _, member in view.members do
+		if member.userId ~= me then
+			table.insert(result, { userId = member.userId, name = member.name, leader = member.userId == view.leader })
+		end
+	end
+	return result
+end
+
 return SquadPanel

@@ -24,7 +24,7 @@ Bảng điều khiển thay bảng "Vào trận" hiện tại ở xe: chọn map
 ## Tiến độ
 - PR 146 (logic thuần), PR 151 (server), PR UI: `UI/RaidPanel` (bảng), `UI/SquadInviteList`, `UI/SquadInviteCard`, `UI/SquadBits` (mảnh hình chung), `Util/SquadPanel` (nội dung bảng, có test), `Controllers/RaidGateController`, `Controllers/SquadInviteController`.
 - Khác bản vẽ (luật thắng bản vẽ, ghi ở `GD3-can-quyet-dinh.md` T13, T14): giáp thân tối thiểu là dòng điều kiện riêng; điện thoại vẫn có nút Trao quyền trưởng.
-- Còn lại của bản vẽ 2: thẻ tổ đội góc trên trái ở căn cứ (mục 4), làm sau lần chạy thử Studio cuối đợt 2.
+- Thẻ tổ đội ở căn cứ (bản vẽ 2 mục 4): `UI/SquadChip`, dưới nhãn khu vực, báo ngắn dời xuống dưới thẻ (PR 155).
 
 ## Không làm trong task này
 PvP (hàng chờ, đồng hồ): GĐ7. Map thứ hai. Đổi cách chọn điểm rút (luật tạm A23 thuộc luồng map).
