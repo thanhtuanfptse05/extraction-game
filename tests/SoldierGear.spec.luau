@@ -66,6 +66,28 @@ return function(t)
 		t.eq(#SoldierGear.corpse(def, Config.corpseKeep, always(0.999), low), 0)
 	end)
 
+	t.test("mô phỏng 20.000 xác: tỷ lệ từng món đúng với Config", function()
+		local def = SoldierGear.dress(Enemies.byId[Enemies.soldier], Config.soldierOutfits[1])
+		local keep = Config.corpseKeep
+		local total = 20000
+		local seen: { [string]: number } = {}
+		math.randomseed(20261223)
+		for _ = 1, total do
+			for _, drop in SoldierGear.corpse(def, keep, math.random, math.random) do
+				seen[drop.id] = (seen[drop.id] or 0) + 1
+			end
+		end
+		local function near(id: string, chance: number)
+			local rate = (seen[id] or 0) / total
+			t.ok(math.abs(rate - chance) < 0.02, `{id}: {rate}, cần {chance}`)
+		end
+		near(def.weapon :: string, keep.weapon)
+		near(def.ammo :: string, keep.ammo)
+		for _, entry in keep.pocket do
+			near(entry.item, entry.chance)
+		end
+	end)
+
 	t.test("tỷ lệ trong xác nằm giữa 0 và 1, món có thật", function()
 		local keep = Config.corpseKeep
 		for _, chance in { keep.weapon, keep.armor, keep.helmet, keep.ammo } do
