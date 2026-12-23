@@ -1,0 +1,288 @@
+--!strict
+-- Danh sách mời vào tổ đội (phiếu GĐ3.2; bản vẽ GĐ3.1-2 khung 1, 5 và "Phóng to: danh sách mời"): mở bằng nút Mời ở
+-- chỗ trống của bảng điều khiển, đè lên cột Tổ đội. Hai thẻ Bạn bè và Cùng căn cứ; mỗi dòng tên, đang ở đâu, nút
+-- Mời. Mời rồi thì nút thành "Đã mời · 24 s" (đếm ở máy này). Người trong trận, không mở game, đã có tổ đội: mờ,
+-- không có nút.
+--   * Rộng 380 (điện thoại 330), đệm 14 (8 10). Nội dung tính ở Util/SquadPanel.inviteList (có test).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local InputMode = require(script.Parent.InputMode)
+local Panel = require(script.Parent.Kit.Panel)
+local RedButton = require(script.Parent.RedButton)
+local Scale = require(script.Parent.Kit.Scale)
+local SquadBits = require(script.Parent.SquadBits)
+local Tokens = require(script.Parent.Kit.Tokens)
+
+export type Handlers = {
+	invite: (userId: number) -> (),
+	closed: () -> (),
+}
+
+export type InviteList = {
+	open: (handlers: Handlers) -> (),
+	close: () -> (),
+	isOpen: () -> boolean,
+	-- Danh sách mới từ server (nil chưa có). Gọi lại mỗi giây để đếm giây "Đã mời".
+	render: (targets: { Types.InviteTarget }?, sentUntil: { [number]: number }, now: number) -> (),
+}
+
+local SquadInviteList = {}
+
+function SquadInviteList.create(): InviteList
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SquadInviteList"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
+	gui.DisplayOrder = 21 -- trên bảng điều khiển
+	gui.Enabled = false
+	Scale.attach(gui)
+
+	local root = Instance.new("Frame")
+	root.Name = "InviteList"
+	root.BackgroundTransparency = 1
+	root.AutomaticSize = Enum.AutomaticSize.Y
+	root.Active = true
+	root.Parent = gui
+
+	local handlers: Handlers? = nil
+	local tab: SquadPanel.InviteTab = "friends"
+	local lastTargets: { Types.InviteTarget }? = nil
+	local lastSent: { [number]: number } = {}
+	local lastNow = 0
+	local body: Frame? = nil
+
+	local function close()
+		if not gui.Enabled then
+			return
+		end
+		gui.Enabled = false
+		local h = handlers
+		handlers = nil
+		if h then
+			h.closed()
+		end
+	end
+
+	local function build()
+		local old = body
+		if old then
+			old:Destroy()
+		end
+		local phone = InputMode.touchOnly()
+		local width = if phone then 330 else 380
+		-- Đè lên cột Tổ đội của bảng điều khiển: bên phải giữa màn (bảng PC rộng 1120, điện thoại 756).
+		root.AnchorPoint = Vector2.new(1, 0.5)
+		root.Position = UDim2.new(0.5, if phone then 372 else 556, 0.5, 0)
+		root.Size = UDim2.fromOffset(width, 0)
+		local list = SquadPanel.inviteList(lastTargets or {}, tab, lastNow, lastSent, Text.get)
+
+		local made = Instance.new("Frame")
+		made.Name = "Body"
+		made.Size = UDim2.fromScale(1, 0)
+		made.AutomaticSize = Enum.AutomaticSize.Y
+		made.ZIndex = 1
+		Panel.decorate(made, if phone then 14 else Tokens.size.panelCorner)
+		local pad = Instance.new("UIPadding")
+		local padX = UDim.new(0, (if phone then 10 else 14) + Tokens.size.stroke)
+		local padY = UDim.new(0, (if phone then 8 else 14) + Tokens.size.stroke)
+		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = padX, padX, padY, padY
+		pad.Parent = made
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Padding = UDim.new(0, if phone then 6 else 8)
+		layout.Parent = made
+
+		local head = SquadBits.box({ name = "Head", parent = made, order = 1, list = "h", gap = 8 })
+		local headList = head:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+		headList.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
+		SquadBits.text({
+			name = "Title",
+			text = Text.get("squad.invite_title"),
+			px = if phone then 15 else 19,
+			weight = 800,
+			order = 1,
+			parent = head,
+		})
+		local closeButton = RedButton.create("Close", if phone then 30 else 34, nil, head)
+		closeButton.instance.LayoutOrder = 2
+		closeButton.onClick(close)
+
+		-- Hai thẻ (.tabs): thẻ đang mở nền trắng, thẻ kia nền tối 10%.
+		local tabs = SquadBits.box({ name = "Tabs", parent = made, order = 2, list = "h", gap = 6 })
+		local tabsList = tabs:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+		tabsList.Wraps = true
+		local tabNames: { SquadPanel.InviteTab } = { "friends", "base" }
+		for index, name: SquadPanel.InviteTab in tabNames do
+			local on = name == tab
+			local button = Instance.new("TextButton")
+			button.Name = `Tab_{name}`
+			button.Text = ""
+			button.AutoButtonColor = false
+			button.LayoutOrder = index
+			button.BorderSizePixel = 0
+			button.Size = UDim2.fromOffset(0, if phone then 32 else 38)
+			button.AutomaticSize = Enum.AutomaticSize.X
+			button.BackgroundColor3 = if on then SquadBits.WHITE else Color3.new(0, 0, 0)
+			button.BackgroundTransparency = if on then 0 else 0.9
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 10)
+			corner.Parent = button
+			local rim = Instance.new("UIStroke")
+			rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			rim.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+			rim.Color = SquadBits.OUTLINE
+			rim.Thickness = if phone then 2 else 3
+			rim.Parent = button
+			local tabPad = Instance.new("UIPadding")
+			tabPad.PaddingLeft = UDim.new(0, 12)
+			tabPad.PaddingRight = UDim.new(0, 12)
+			tabPad.Parent = button
+			local label = SquadBits.text({
+				name = "Label",
+				text = if name == "friends" then list.friends else list.base,
+				px = if phone then 12 else 14,
+				weight = 800,
+				color = if on then SquadBits.TEXT else SquadBits.DIM,
+				parent = button,
+			})
+			label.AutomaticSize = Enum.AutomaticSize.X
+			label.Size = UDim2.fromScale(0, 1)
+			button.Activated:Connect(function()
+				if tab ~= name then
+					tab = name
+					build()
+				end
+			end)
+			button.Parent = tabs
+		end
+
+		local rows =
+			SquadBits.box({ name = "Rows", parent = made, order = 3, list = "v", gap = if phone then 4 else 6 })
+		for index, row in list.rows do
+			local off = row.state == "off"
+			local card = SquadBits.box({
+				name = "Row",
+				parent = rows,
+				order = index,
+				color = SquadBits.WHITE,
+				transparency = if off then 0.5 else 0,
+				stroke = SquadBits.OUTLINE,
+				strokeWidth = if phone then 2 else 3,
+				strokeTransparency = if off then 0.5 else 0,
+				radius = if phone then 9 else 12,
+				padX = if phone then 6 else 8,
+				padY = if phone then 3 else 6,
+				list = "h",
+				gap = 8,
+			})
+			local minSize = Instance.new("UISizeConstraint")
+			minSize.MinSize = Vector2.new(0, if phone then 40 else 46)
+			minSize.Parent = card
+			local avatar = SquadBits.avatar(card, row.userId, row.name, if phone then 24 else 30, 1)
+			avatar.BackgroundTransparency = if off then 0.5 else 0
+			local info = SquadBits.box({ name = "Info", parent = card, order = 2, list = "v", gap = 1 })
+			info.Size = UDim2.fromScale(0, 0)
+			local flex = Instance.new("UIFlexItem")
+			flex.FlexMode = Enum.UIFlexMode.Fill
+			flex.Parent = info
+			local name = SquadBits.text({
+				name = "Name",
+				text = row.name,
+				px = if phone then 12 else 15,
+				weight = 800,
+				order = 1,
+				parent = info,
+			})
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			local where = SquadBits.text({
+				name = "Where",
+				text = row.where,
+				px = if phone then 9 else 11,
+				color = SquadBits.DIM,
+				wrap = true,
+				order = 2,
+				parent = info,
+			})
+			if off then
+				name.TextTransparency = 0.5
+				where.TextTransparency = 0.5
+			end
+			if row.state == "invite" then
+				local button = SquadBits.button({
+					name = "Invite",
+					text = Text.get("squad.invite"),
+					variant = "secondary",
+					height = if phone then 32 else 28,
+					px = if phone then 11 else 12,
+					radius = 9,
+					order = 3,
+					parent = card,
+				})
+				local userId = row.userId
+				button.activated:Connect(function()
+					local h = handlers
+					if h then
+						h.invite(userId)
+					end
+				end)
+			elseif row.state == "invited" and row.invited then
+				SquadBits.button({
+					name = "Invited",
+					text = row.invited,
+					variant = "disabled",
+					height = if phone then 32 else 28,
+					px = if phone then 11 else 12,
+					radius = 9,
+					order = 3,
+					parent = card,
+				})
+			end
+		end
+
+		local oldLip = root:FindFirstChild("Lip")
+		if oldLip then
+			oldLip:Destroy()
+		end
+		Panel.lip(root, if phone then 14 else Tokens.size.panelCorner, Tokens.size.panelLip)
+		made.Parent = root
+		body = made
+	end
+
+	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
+	Text.onLanguageChanged(function()
+		if gui.Enabled then
+			build()
+		end
+	end)
+
+	return {
+		open = function(h: Handlers)
+			handlers = h
+			if not gui.Enabled then
+				tab = "friends"
+				gui.Enabled = true
+				build()
+			end
+		end,
+		close = close,
+		isOpen = function(): boolean
+			return gui.Enabled
+		end,
+		render = function(targets: { Types.InviteTarget }?, sentUntil: { [number]: number }, now: number)
+			lastTargets = targets
+			lastSent = sentUntil
+			lastNow = now
+			if gui.Enabled then
+				build()
+			end
+		end,
+	}
+end
+
+return SquadInviteList
