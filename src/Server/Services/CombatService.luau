@@ -26,8 +26,11 @@ local DownedConfig = require(ReplicatedStorage.Shared.Config.Downed)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
+local RollGuard = require(ReplicatedStorage.Shared.Util.RollGuard)
+local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InventoryService = require(script.Parent.InventoryService)
@@ -85,6 +88,7 @@ local killedListeners: { (Model, Model?) -> () } = {}
 local damagedListeners: { (Model, number, Model?) -> () } = {}
 local hitListeners: { (Types.HitInfo) -> () } = {}
 local rollStarted: { [Player]: number } = {}
+local rollGuards: { [Player]: RollGuard.State } = {} -- thể lực server tự tính cho lăn né
 -- Giáp của lính, hình nộm, quái theo vùng. Người chơi không nằm ở đây: đọc ô armor, head trong túi đồ.
 local worn: { [Model]: { [string]: Cover? } } = {}
 local pendingSend: { [Player]: boolean } = {}
@@ -399,6 +403,14 @@ function CombatService.onDamaged(callback: (Model, number, Model?) -> ())
 end
 
 -- Bắt đầu lăn né (máy người chơi gửi lên). Server giữ nhịp, không cho lăn liên tục.
+-- Đồ hồi thể lực (ItemUseService): cộng cả vào số server tự tính.
+function CombatService.addStamina(player: Player, amount: number)
+	local guard = rollGuards[player]
+	if guard then
+		RollGuard.add(guard, os.clock(), amount, Movement.stamina)
+	end
+end
+
 local rollListeners: { (Player) -> () } = {}
 function CombatService.onRoll(callback: (Player) -> ())
 	table.insert(rollListeners, callback)
@@ -444,7 +456,10 @@ end
 
 function CombatService:Start()
 	local function onPlayer(player: Player)
-		player.CharacterAdded:Connect(setupCharacter)
+		player.CharacterAdded:Connect(function(character: Model)
+			rollGuards[player] = nil -- nhân vật mới thì thể lực đầy
+			setupCharacter(character)
+		end)
 		if player.Character then
 			task.spawn(setupCharacter, player.Character)
 		end
@@ -455,6 +470,7 @@ function CombatService:Start()
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		rollStarted[player] = nil
+		rollGuards[player] = nil
 		pendingSend[player] = nil
 	end)
 
@@ -470,6 +486,12 @@ function CombatService:Start()
 		local now = os.clock()
 		local last = rollStarted[player]
 		if last and now - last < Config.rollCooldown then
+			return
+		end
+		local guard = rollGuards[player] or RollGuard.new(now, Movement.stamina)
+		rollGuards[player] = guard
+		local cost = Movement.rollCost * Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace)
+		if not RollGuard.try(guard, now, cost, Config.rollSlack, Movement.stamina) then
 			return
 		end
 		rollStarted[player] = now

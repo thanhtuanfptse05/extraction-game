@@ -19,6 +19,8 @@ return table.freeze({
 	-- Lăn né: server coi là đang lăn trong khoảng này (giây), đạn và đòn không trúng
 	rollInvulnerable = 0.4,
 	rollCooldown = 0.9,
+	-- TẠM: server tự tính thể lực cho lăn né (Util/RollGuard); thiếu dưới chừng này vẫn cho qua vì độ trễ mạng.
+	rollSlack = 5,
 	-- Hình nộm thử bắn: hồi đầy máu sau bao lâu không bị bắn
 	dummyRegenDelay = 3,
 	dummyDistance = 14,
