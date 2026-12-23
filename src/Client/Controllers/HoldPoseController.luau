@@ -9,9 +9,10 @@
 -- Output ghi lúc bắt đầu chạy và lúc bị dừng từ chỗ khác, để lần chơi thử sau biết chuyện gì xảy ra.
 --
 -- Lượt chạy cuối GĐ2 (23/12): mỗi lần vào trận, track "bị dừng từ chỗ khác" chỉ 2 ms sau khi chạy rồi tự chạy lại.
--- Không code nào của game dừng track. Giả thuyết (chưa xem trên máy): hoạt ảnh chưa tải xong nên track dài 0 giây,
--- chạy là hết ngay. Nên: tải trước hoạt ảnh một lần (ContentProvider) và ghi độ dài track vào dòng cảnh báo; track
--- dài 0 lúc dừng thì chỉ ghi dòng thường, vì đó là đang tải chứ không phải bị dừng từ chỗ khác.
+-- Lượt chạy cuối đợt P3 (main d25eb31) đo được track dài 0,042 giây (một khung, hoạt ảnh toolnone là một tư thế)
+-- chứ không phải 0. Gốc lỗi: Roblox ghi đè Looped của track bằng Looped của hoạt ảnh lúc tải xong, nên Looped đặt
+-- ngay sau LoadAnimation bị mất, track chạy hết một khung là dừng. Nên: đặt Looped = true ngay trước mỗi lần Play.
+-- Vẫn tải trước hoạt ảnh (ContentProvider); track dài 0 lúc dừng thì chờ rồi chạy lại.
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -29,6 +30,12 @@ local LOADING_RETRY = 0.1 -- giây chờ trước khi chạy lại track dừng 
 -- Một Animation dùng chung cho mọi nhân vật của người chơi này, tải trước lúc bắt đầu.
 local animation = Instance.new("Animation")
 animation.AnimationId = Config.holdPose.animation
+
+-- Chạy track lặp lại: Looped đặt lại mỗi lần vì Roblox có thể ghi đè nó khi hoạt ảnh tải xong.
+local function playLooped(track: AnimationTrack)
+	track.Looped = true
+	track:Play(Config.holdPose.fade)
+end
 
 local function watch(character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10)
@@ -76,7 +83,7 @@ local function watch(character: Model)
 					end
 					task.delay(LOADING_RETRY, function()
 						if wanted and character:IsDescendantOf(workspace) and not loaded.IsPlaying then
-							loaded:Play(Config.holdPose.fade)
+							playLooped(loaded)
 						end
 					end)
 					return
@@ -87,7 +94,7 @@ local function watch(character: Model)
 						`tư thế cầm: hoạt ảnh bị dừng từ chỗ khác khi đang cầm (dài {loaded.Length} giây), chạy lại`
 					)
 				end
-				loaded:Play(Config.holdPose.fade)
+				playLooped(loaded)
 			end
 		end)
 		track = loaded
@@ -107,7 +114,7 @@ local function watch(character: Model)
 		end
 		wanted = holding
 		if holding then
-			current:Play(Config.holdPose.fade)
+			playLooped(current)
 			if not announced then
 				announced = true
 				Log.info(`tư thế cầm: chạy {Config.holdPose.animation} (Held = {held})`)
