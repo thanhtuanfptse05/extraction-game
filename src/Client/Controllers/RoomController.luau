@@ -15,17 +15,20 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local Config = require(ReplicatedStorage.Shared.Config.Room)
 
 local ArrangeScreen = require(script.Parent.Parent.UI.ArrangeScreen)
 local ElevatorPanel = require(script.Parent.Parent.UI.ElevatorPanel)
 local RoomHud = require(script.Parent.Parent.UI.RoomHud)
 local UIState = require(script.Parent.Parent.UI.UIState)
+local MovementController = require(script.Parent.MovementController)
 
 local RoomController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
@@ -243,6 +246,12 @@ local function watchCharacter(character: Model)
 end
 
 function RoomController:Start()
+	-- D-100: nằm giường thì thể lực hồi thêm (máu hồi ở server, RoomService).
+	RunService.Heartbeat:Connect(function(dt: number)
+		if resting then
+			MovementController.addStamina(Config.bedStaminaPerSecond * dt)
+		end
+	end)
 	elevator = ElevatorPanel.create({
 		go = function(owner: number?)
 			Net.event("ElevatorGo"):FireServer(owner)

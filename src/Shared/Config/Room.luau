@@ -92,6 +92,9 @@ return table.freeze({
 	defaults = table.freeze(defaults),
 	cellSize = 4, -- TẠM: stud mỗi ô lưới
 	bedHealthPerSecond = 2, -- TẠM: máu hồi mỗi giây khi nằm giường (bản vẽ 3b: "+2 máu mỗi giây")
+	-- TẠM (D-100, Tuán 23/12: nằm giường hồi chậm máu, thể lực): thể lực hồi thêm mỗi giây khi nằm, cộng vào mức tự hồi
+	-- khi đứng yên của Config/Movement. Đói, khát không hồi; trạng thái xấu không chữa.
+	bedStaminaPerSecond = 2,
 	placement = table.freeze(placement),
 	tags = table.freeze(tags),
 	heights = table.freeze(heights),
