@@ -3,7 +3,7 @@
 - **Mã task:** GĐ3.10
 - **Người làm:** Claude
 - **Nhánh:** `claude/gd3-ngoi`
-- **Trạng thái:** Đã duyệt phần luật (Tuán xác nhận bản chốt 23/12/2026; D-106). Nút ngồi trên điện thoại chờ duyệt bản vẽ `docs/design/GD3-ngoi/NG-1-nut-ngoi.png`.
+- **Trạng thái:** Đã duyệt phần luật (Tuán xác nhận bản chốt 23/12/2026; D-106). Nút ngồi trên điện thoại theo bản vẽ `docs/design/GD3-ngoi/NG-1-nut-ngoi.png`, Tuán duyệt 23/12 lúc 22:30.
 
 ## Mục tiêu
 Ngồi xuống để núp sau vật chắn thấp và bắn chuẩn hơn. Khi ngắm góc nhìn thứ nhất thì thấy khẩu súng đang cầm, giống PUBG.
@@ -11,11 +11,12 @@ Ngồi xuống để núp sau vật chắn thấp và bắn chuẩn hơn. Khi ng
 ## Sẽ làm
 - PC bấm C để ngồi, bấm lại để đứng. Người, đầu và mắt thấp xuống 1,1 stud, độ lệch súng còn 70%, đi chậm còn một nửa. Địch phát hiện như cũ. Mọi số TẠM ở `Config/Movement.crouch`.
 - Bấm chạy nhanh hoặc lăn khi đang ngồi thì đứng dậy. Dưới trần thấp thì giữ ngồi. Gục hoặc nằm giường thì thôi ngồi.
+- Điện thoại: nút ngồi dưới nút dùng nhanh, sáng khi đang ngồi; ở căn cứ chỉ hiện trong khu tập bắn.
 - Người chơi khác thấy mình ngồi (chân gập chồng lên hoạt ảnh đi, đứng; chưa có hoạt ảnh riêng).
 - Ngắm: khẩu súng hiện trước camera, đỉnh súng ngay dưới tâm ngắm, nòng chỉ theo hướng nhìn. Số ở `Config/Movement.aimView`.
 
 ## Không làm trong task này
-Tay cầm súng khi ngắm (mới có khẩu súng), ống ngắm, hoạt ảnh ngồi riêng, địch biết ngồi. Nút điện thoại làm sau khi bản vẽ được duyệt.
+Tay cầm súng khi ngắm (mới có khẩu súng), ống ngắm, hoạt ảnh ngồi riêng, địch biết ngồi.
 
 ## Cách xem (Tuán tự làm)
 1. Vào trận Map1, bấm C sau một vật chắn thấp: người thấp xuống, tâm ngắm khép lại, đi chậm.

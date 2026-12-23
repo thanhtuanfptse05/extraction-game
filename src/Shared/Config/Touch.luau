@@ -31,6 +31,7 @@ Touch.spots = {
 	reload = { size = 56, corner = "bottomRight", x = 103, y = 9 },
 	roll = { size = 56, corner = "bottomRight", x = 42, y = 113 },
 	quick = { size = 56, corner = "bottomRight", x = 164, y = 71 },
+	crouch = { size = 56, corner = "bottomRight", x = 164, y = 9 }, -- bản vẽ NG-1 (docs/design/GD3-ngoi, duyệt 23/12)
 	interact = { size = 60, corner = "bottomRight", x = 133, y = 136 },
 	bag = { size = 46, corner = "topLeft", x = 5, y = 9 },
 	-- Bản vẽ: x = 96 (vành pin cách bản đồ nhỏ 0,5). Bản đồ nhỏ không co theo cụm nút, nên trên màn thấp vành đèn
@@ -96,6 +97,7 @@ Touch.icons = {
 	aim = "rbxassetid://135991724531121" :: string?,
 	reload = "rbxassetid://75179962989170" :: string?,
 	roll = "rbxassetid://71268224783751" :: string?,
+	crouch = nil :: string?, -- ui_touch_crouch.png, chưa tải lên
 	run = "rbxassetid://139931679155847" :: string?,
 	hand = "rbxassetid://80870644788789" :: string?,
 	bag = "rbxassetid://128271643339033" :: string?,
