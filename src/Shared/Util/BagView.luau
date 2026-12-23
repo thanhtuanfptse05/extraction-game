@@ -276,6 +276,30 @@ function BagView.quickMoveNotice(ctx: InventoryMove.Context, from: Area, key: an
 	return if to == nil then reason else nil
 end
 
+-- Món ở (area, key) của túi đồ và vật đang mở; nil khi ô trống hay chưa mở gì. Màn (BagScreen) và controller
+-- (LootController) dùng chung, để thêm một loại chỗ mới (giá treo "rack") thì không bên nào sót.
+function BagView.stackIn(
+	inv: Types.Inventory,
+	container: { items: { [any]: Stack }, rack: Types.RackView? }?,
+	area: string,
+	key: any
+): Stack?
+	if area == "cell" then
+		return inv.cells[key]
+	elseif area == "safe" then
+		return inv.safe[key]
+	elseif area == "quick" then
+		return inv.quick[key]
+	elseif area == "equip" then
+		return inv.equipment[key]
+	elseif container == nil then
+		return nil
+	elseif area == "rack" then
+		return if container.rack then container.rack.equipment[key] else nil
+	end
+	return container.items[key]
+end
+
 local function stackAt(ctx: InventoryMove.Context, area: Area, key: any): Stack?
 	if area == "cell" then
 		return ctx.inv.cells[key]

@@ -385,4 +385,21 @@ return function(t)
 			t.eq(actions.drop, nil, "không vứt từ giá")
 		end
 	)
+
+	t.test(
+		"món ở mọi loại chỗ tìm đúng bảng, kể cả giá treo (chọn món trên giá thì hiện thông tin)",
+		function()
+			local inv = Inventory.new()
+			inv.cells[1] = make("med_bandage", 2)
+			local worn = make("med_bandage", 1)
+			local chest = { items = { make("med_bandage", 3) } }
+			local rack = { items = {}, rack = { equipment = { armor = worn } } } :: any
+			t.eq(BagView.stackIn(inv, nil, "cell", 1), inv.cells[1])
+			t.eq(BagView.stackIn(inv, chest, "container", 1), chest.items[1])
+			t.eq(BagView.stackIn(inv, rack, "rack", "armor"), worn, "món trên giá")
+			t.eq(BagView.stackIn(inv, rack, "container", "armor"), nil, "giá không có chỗ vật chứa")
+			t.eq(BagView.stackIn(inv, chest, "rack", "armor"), nil, "rương không có giá")
+			t.eq(BagView.stackIn(inv, nil, "container", 1), nil, "chưa mở gì")
+		end
+	)
 end

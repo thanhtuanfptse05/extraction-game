@@ -25,6 +25,9 @@ return {
 	viewRefresh = 1,
 	-- Giây giữa hai lần xét người sẵn sàng còn đứng ở bãi xe không. TẠM.
 	carParkCheck = 0.5,
+	-- Giây giữ chỗ cho người nhận lời từ căn cứ khác đang được chuyển sang; quá hạn (họ thoát game giữa chừng) thì bỏ
+	-- khỏi tổ đội, để tổ đội không kẹt một người không bao giờ tới. TẠM.
+	arriveTimeout = 60,
 	-- Khu được tính là bãi xe (khối khu có thuộc tính ZoneId, Config/Base.zones). Không có khu này thì tính theo
 	-- khoảng bấm của nhắc ở xe.
 	carParkZone = "carpark",

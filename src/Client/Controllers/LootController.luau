@@ -18,6 +18,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
@@ -55,13 +56,8 @@ local function render()
 	-- Món đang chọn đã biến mất (bị lấy, bị vứt, đổi vật chứa): bỏ chọn.
 	local sel = selection
 	if sel then
-		local exists = if sel.area == "equip"
-			then inventory.equipment[sel.key] ~= nil
-			elseif sel.area == "cell" then inventory.cells[sel.key] ~= nil
-			elseif sel.area == "safe" then inventory.safe[sel.key] ~= nil
-			elseif sel.area == "quick" then inventory.quick[sel.key] ~= nil
-			else container ~= nil and not container.opening and container.items[sel.key] ~= nil
-		if not exists then
+		local opened = if container and not container.opening then container else nil
+		if BagView.stackIn(inventory, opened, sel.area, sel.key) == nil then
 			selection = nil
 		end
 	end
@@ -95,9 +91,11 @@ local function setOpen(value: boolean)
 	end
 	open = value
 	if not value then
+		local pending = switching
 		selection = nil
 		switching = nil
-		if container then
+		-- Đang chờ mở (1,5 giây) cũng báo: server hủy việc mở, không thì mở xong màn tự bật lại.
+		if container or pending then
 			container = nil
 			Net.event("CloseContainer"):FireServer()
 		end
@@ -156,19 +154,7 @@ function LootController.setBlocked(value: boolean)
 end
 
 local function stackOf(ref: BagScreen.Ref): Types.Stack?
-	local inventory = InventoryController.get()
-	if ref.area == "cell" then
-		return inventory.cells[ref.key]
-	elseif ref.area == "safe" then
-		return inventory.safe[ref.key]
-	elseif ref.area == "quick" then
-		return inventory.quick[ref.key]
-	elseif ref.area == "equip" then
-		return inventory.equipment[ref.key]
-	elseif container then
-		return container.items[ref.key]
-	end
-	return nil
+	return BagView.stackIn(InventoryController.get(), container, ref.area, ref.key)
 end
 
 local function onAction(name: string, ref: BagScreen.Ref)
@@ -310,7 +296,7 @@ function LootController:Start()
 				return Enum.ContextActionResult.Pass
 			end
 			local sel = selection
-			if sel and sel.area == "container" then
+			if sel and (sel.area == "container" or sel.area == "rack") then
 				onAction("take", sel)
 			end
 			return Enum.ContextActionResult.Sink

@@ -52,6 +52,7 @@ type Brain = {
 	def: Types.EnemyDef,
 	home: Vector3,
 	mode: Mode,
+	modeSince: number, -- os.clock lúc bắt đầu đi tới chỗ nghe tiếng động hay đi về (Config.walkTimeout)
 	target: Model?,
 	lastSeen: number,
 	lastSeenPos: Vector3?,
@@ -287,6 +288,7 @@ local function callAllies(caller: Brain, target: Model, position: Vector3, now: 
 		end
 		if (other.root.Position - caller.root.Position).Magnitude <= Config.callRange then
 			other.mode = "investigate"
+			other.modeSince = now
 			other.target = target
 			other.lastSeen = now
 			other.lastSeenPos = position
@@ -297,6 +299,7 @@ end
 
 local function goHome(brain: Brain)
 	brain.mode = "return"
+	brain.modeSince = os.clock()
 	brain.target = nil
 	brain.sawSince = nil
 	setGoal(brain, brain.home, false)
@@ -418,14 +421,21 @@ local function think(brain: Brain, now: number)
 			brain.mode = "idle"
 			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
 		end
-		if brain.lastSeenPos and EnemySense.lostTrack(now, brain.lastSeen, Config.loseTrackTime) then
+		if
+			(brain.lastSeenPos and EnemySense.lostTrack(now, brain.lastSeen, Config.loseTrackTime))
+			or (brain.mode == "investigate" and EnemySense.lostTrack(now, brain.modeSince, Config.walkTimeout))
+		then
 			goHome(brain)
 		end
 		return
 	end
 
 	if brain.mode == "return" then
-		if follow(brain) then
+		local tired = EnemySense.lostTrack(now, brain.modeSince, Config.walkTimeout)
+		if tired then
+			stop(brain) -- không về được tới chỗ: đứng nghỉ tại đây, lần đi tuần sau lại hướng về chỗ của mình
+		end
+		if tired or follow(brain) then
 			brain.mode = "idle"
 			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
 		end
@@ -462,6 +472,7 @@ local function onShot(position: Vector3, shooter: Model?, noise: number?)
 				random:NextNumber()
 			)
 			brain.mode = "investigate"
+			brain.modeSince = now
 			brain.lastSeenPos = nil
 			brain.lastSeen = now
 			setGoal(brain, Vector3.new(x, brain.root.Position.Y, z), true)
@@ -542,6 +553,7 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		def = def,
 		home = position,
 		mode = "idle",
+		modeSince = 0,
 		target = nil,
 		lastSeen = -math.huge,
 		lastSeenPos = nil,

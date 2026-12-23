@@ -182,7 +182,8 @@ local function setArranging(on: boolean)
 	end
 	local ctl = controls()
 	if on then
-		if not inOwnRoom() or resting then
+		-- Đang mở màn khác (túi đồ...) thì không mở chồng; bảng thang máy thì đóng ngay dưới đây.
+		if not inOwnRoom() or resting or UIState.anyOpenExcept({ "elevator" }) then
 			return
 		end
 		closeElevator()

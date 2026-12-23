@@ -239,12 +239,22 @@ local function onJoin(player: Player)
 	names[userId] = player.DisplayName
 	local id = arriving[userId] or SquadStoreService.idOf(userId)
 	arriving[userId] = nil
-	if player.Parent ~= Players then
-		return
-	end
 	local squad: Types.Squad? = nil
-	if id then
-		squad = squads[id] or SquadStoreService.load(id)
+	if id and player.Parent == Players then
+		squad = squads[id]
+		if squad == nil then
+			local loaded = SquadStoreService.load(id)
+			-- Hai người của tổ đội về cùng lúc: trong lúc chờ đọc, người kia có thể đã đưa bản ghi vào bộ nhớ. Dùng
+			-- đúng bản đó, không thì hai bản đè nhau và một người bị kẹt ở "Đang trong trận".
+			squad = squads[id] or loaded
+		end
+	end
+	if player.Parent ~= Players then
+		-- Thoát ngay trong lúc chờ đọc: onLeave chưa biết tổ đội của người này nên phải rời ở đây.
+		if id then
+			SquadStoreService.quit(userId, player.Name, id)
+		end
+		return
 	end
 	if squad and Squad.has(squad, userId) then
 		Squad.back(squad, userId)
@@ -604,11 +614,22 @@ local function onMessage(message: SquadStoreService.Message)
 			return
 		end
 		squads[id] = fresh
+		local present: { number } = {}
 		for _, other in Players:GetPlayers() do
-			if squadOf[other] == id and not Squad.has(fresh, other.UserId) then
+			if squadOf[other] ~= id then
+				continue
+			end
+			if not Squad.has(fresh, other.UserId) then
 				squadOf[other] = nil
 				soloFor(other)
+			elseif not PlaceService.isSending(other) and not DataService.isTraveling(other) then
+				table.insert(present, other.UserId)
 			end
+		end
+		-- Bản trong kho còn ghi người đang đứng ở đây là "trong trận" (server khác ghi đè bằng bản cũ): sửa và ghi lại.
+		if Squad.arrived(fresh, present) then
+			commit(fresh)
+			return
 		end
 		setAttribute(fresh)
 		push(fresh)
@@ -659,6 +680,25 @@ local function onMessage(message: SquadStoreService.Message)
 			return
 		end
 		arriving[from] = squad.id
+		task.delay(Config.arriveTimeout, function()
+			-- Vẫn chưa tới (thoát game giữa chừng): bỏ khỏi tổ đội.
+			local current = squads[squad.id]
+			if arriving[from] ~= squad.id or playerOf(from) ~= nil then
+				return
+			end
+			arriving[from] = nil
+			if current and Squad.has(current, from) then
+				Squad.remove(current, from)
+				for _, userId in current.members do
+					local mate = playerOf(userId)
+					if mate and squadOf[mate] == current.id then
+						notify(mate, "squad.left", { name = nameOf(from) })
+					end
+				end
+				commit(current)
+			end
+			release(squad.id)
+		end)
 		commit(squad)
 		SquadStoreService.publish({ t = "accepted", to = from, from = to, job = game.JobId, squad = squad.id })
 	elseif kind == "accepted" then

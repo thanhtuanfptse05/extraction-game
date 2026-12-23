@@ -7,6 +7,8 @@ return table.freeze({
 	hearRange = 80, -- nghe tiếng súng trong bán kính này khi khẩu súng không ghi độ ồn (GunDef.noise, GĐ1.3)
 	hearOffset = 10, -- đi tới gần chỗ phát ra, lệch ngẫu nhiên tới chừng này
 	callRange = 30, -- lính gọi đồng bọn trong bán kính này
+	-- TẠM: đi tới chỗ nghe súng hay đi về chỗ mà quá chừng này giây chưa tới (đường bị chặn) thì thôi, để không đi mãi.
+	walkTimeout = 45,
 	loseTrackTime = 8, -- mất dấu chừng này giây thì quay về
 	wanderRadius = 18, -- quái đi lang thang quanh chỗ của nó
 	patrolRadius = 14, -- lính đi tuần quanh chỗ đứng

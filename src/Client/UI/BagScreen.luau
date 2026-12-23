@@ -519,24 +519,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 
 	local function stackAt(area: Area, key: any): Types.Stack?
 		local current = model
-		if current == nil then
-			return nil
-		end
-		if area == "cell" then
-			return current.inventory.cells[key]
-		elseif area == "safe" then
-			return current.inventory.safe[key]
-		elseif area == "quick" then
-			return current.inventory.quick[key]
-		elseif area == "equip" then
-			return current.inventory.equipment[key]
-		elseif area == "rack" then
-			local rack = if current.container then current.container.rack else nil
-			return if rack then rack.equipment[key] else nil
-		elseif current.container then
-			return current.container.items[key]
-		end
-		return nil
+		return if current then BagView.stackIn(current.inventory, current.container, area, key) else nil
 	end
 
 	local function context(): any

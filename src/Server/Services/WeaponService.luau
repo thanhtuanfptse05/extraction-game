@@ -660,7 +660,12 @@ local function onMelee(player: Player, direction: any)
 	local best: Model? = nil
 	local bestDistance = math.huge
 	for _, model in CombatService.combatants() do
-		if model == character or not CombatService.isAlive(model) then
+		-- Chỉ chọn người đánh trúng được: đồng đội hay người gục đứng gần hơn không được "hứng" nhát chém thay địch.
+		if
+			model == character
+			or not CombatService.isTargetable(model)
+			or not CombatService.canDamage(character, model)
+		then
 			continue
 		end
 		local targetRoot = model:FindFirstChild("HumanoidRootPart")

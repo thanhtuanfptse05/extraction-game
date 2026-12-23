@@ -52,6 +52,11 @@ local function zoneBlocks(): { MinimapShapes.Block }
 	return blocks
 end
 
+-- Người gục chỉ chờ hoặc giữ bỏ cuộc (Tuán 23/12): không mở bản đồ toàn màn.
+local function isDowned(character: Model?): boolean
+	return character ~= nil and character:GetAttribute(Attributes.Downed) == true
+end
+
 local function inRoom(character: Model?): boolean
 	local owner = if character then character:GetAttribute(Attributes.RoomOwner) else nil
 	return type(owner) == "number" and owner ~= 0
@@ -115,7 +120,7 @@ function MinimapController:Start()
 	local function allowed(): boolean
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		return humanoid ~= nil and humanoid.Health > 0 and not inRoom(character)
+		return humanoid ~= nil and humanoid.Health > 0 and not inRoom(character) and not isDowned(character)
 	end
 	local function toggle()
 		if screen.isOpen() then
@@ -180,14 +185,19 @@ function MinimapController:Start()
 	end
 
 	local wasRoom = false
+	local wasOff = false
 	RunService.RenderStepped:Connect(function()
 		local character = player.Character
 		local room = inRoom(character)
 		if room ~= wasRoom then
 			wasRoom = room
 			map.setVisible(not room)
-			InputActions.setAvailable("map", not room)
-			if room then
+		end
+		local off = room or isDowned(character)
+		if off ~= wasOff then
+			wasOff = off
+			InputActions.setAvailable("map", not off)
+			if off then
 				close()
 			end
 		end

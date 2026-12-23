@@ -528,15 +528,31 @@ local function prepare(player: Player, data: Profile.Data)
 	end
 end
 
+local FRIEND_TRIES = 3 -- số lần hỏi Roblox hai người có là bạn không
+local FRIEND_RETRY = 2 -- giây giữa hai lần hỏi
+
 local function learnFriends(player: Player)
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
 			local key = pairKey(player.UserId, other.UserId)
 			if friendPairs[key] == nil then
-				local ok, result = pcall(function()
-					return player:IsFriendsWithAsync(other.UserId)
-				end)
-				friendPairs[key] = ok and result == true
+				-- Roblox lỗi thì thử lại; vẫn lỗi thì để trống (lần sau hỏi lại), không ghi thành "không phải bạn".
+				for try = 1, FRIEND_TRIES do
+					local ok, result = pcall(function()
+						return player:IsFriendsWithAsync(other.UserId)
+					end)
+					if player.Parent ~= Players then
+						return
+					end
+					if ok then
+						if other.Parent == Players then
+							friendPairs[key] = result == true
+						end
+						break
+					elseif try < FRIEND_TRIES then
+						task.wait(FRIEND_RETRY)
+					end
+				end
 			end
 		end
 	end
@@ -586,7 +602,7 @@ local function onLeave(player: Player)
 		room.model:Destroy()
 	end
 	for key in friendPairs do
-		local a, b = string.match(key, "^(%d+):(%d+)$")
+		local a, b = string.match(key, "^(-?%d+):(-?%d+)$")
 		if tonumber(a) == player.UserId or tonumber(b) == player.UserId then
 			friendPairs[key] = nil
 		end
