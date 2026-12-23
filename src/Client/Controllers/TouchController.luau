@@ -268,8 +268,26 @@ function TouchController:Start()
 	local interact = Widgets.roundButton(gui, "Interact", spots.interact, "hand")
 	local quick = quickButton(gui)
 	-- Bản vẽ GĐ3.1-4: đang gục thì chỗ nút tương tác là nút đỏ ✕, giữ ~2 giây để bỏ cuộc (vòng chạy quanh nút).
-	local giveUp = Widgets.roundButton(gui, "GiveUp", spots.interact, "cross")
+	-- Chạy thử 23/12: ký tự ✕ không có trong font (hiện ô vuông) và nền nút mờ như các nút khác nên không thấy đỏ;
+	-- giờ nền đỏ đặc, dấu ✕ vẽ bằng hai vạch trắng.
+	local giveUp = Widgets.roundButton(gui, "GiveUp", spots.interact, "")
 	giveUp.hit.BackgroundColor3 = Color3.fromHex(Style.buttonColors("danger").bottom)
+	giveUp.hit.BackgroundTransparency = 0.05
+	for _, angle in { 45, -45 } do
+		local stroke = Instance.new("Frame")
+		stroke.Name = "Cross"
+		stroke.AnchorPoint = Vector2.new(0.5, 0.5)
+		stroke.Position = UDim2.fromScale(0.5, 0.5)
+		stroke.Size = UDim2.new(0.5, 0, 0, 5)
+		stroke.Rotation = angle
+		stroke.BackgroundColor3 = Color3.new(1, 1, 1)
+		stroke.BorderSizePixel = 0
+		stroke.ZIndex = 3
+		stroke.Parent = giveUp.hit
+		local strokeCorner = Instance.new("UICorner")
+		strokeCorner.CornerRadius = UDim.new(0.5, 0)
+		strokeCorner.Parent = stroke
+	end
 	giveUp.setVisible(false)
 	local giveUpLabel = Instance.new("TextLabel")
 	giveUpLabel.Name = "Label"

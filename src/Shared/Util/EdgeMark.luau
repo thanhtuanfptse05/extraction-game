@@ -12,9 +12,18 @@ export type Mark = {
 
 local EdgeMark = {}
 
--- `width`, `height`: cỡ màn; `margin`: khoảng chừa từ mép màn tới tâm dấu.
-function EdgeMark.place(x: number, y: number, depth: number, width: number, height: number, margin: number): Mark
-	local left, top, right, bottom = margin, margin, width - margin, height - margin
+-- `width`, `height`: cỡ màn; `margin`: khoảng chừa từ mép màn tới tâm dấu; `bottomMargin`: khoảng chừa riêng ở
+-- mép dưới (cụm HUD đáy màn), mặc định bằng `margin`.
+function EdgeMark.place(
+	x: number,
+	y: number,
+	depth: number,
+	width: number,
+	height: number,
+	margin: number,
+	bottomMargin: number?
+): Mark
+	local left, top, right, bottom = margin, margin, width - margin, height - math.max(margin, bottomMargin or margin)
 	if depth > 0 and x >= left and x <= right and y >= top and y <= bottom then
 		return { x = x, y = y, edge = false, angle = 0 }
 	end
@@ -27,11 +36,13 @@ function EdgeMark.place(x: number, y: number, depth: number, width: number, heig
 	if math.abs(dx) < 1e-6 and math.abs(dy) < 1e-6 then
 		dy = 1 -- ngay sau lưng: chỉ xuống dưới
 	end
-	local halfW, halfH = math.max(right - cx, 1e-6), math.max(bottom - cy, 1e-6)
+	-- Khoảng từ tâm tới khung chừa mép theo phía của tia (mép dưới có thể chừa nhiều hơn).
+	local reachX = math.max(if dx >= 0 then right - cx else cx - left, 1e-6)
+	local reachY = math.max(if dy >= 0 then bottom - cy else cy - top, 1e-6)
 	-- Kéo dài tia từ tâm tới khi chạm khung chừa mép.
 	local scale = math.min(
-		if math.abs(dx) > 1e-6 then halfW / math.abs(dx) else math.huge,
-		if math.abs(dy) > 1e-6 then halfH / math.abs(dy) else math.huge
+		if math.abs(dx) > 1e-6 then reachX / math.abs(dx) else math.huge,
+		if math.abs(dy) > 1e-6 then reachY / math.abs(dy) else math.huge
 	)
 	return { x = cx + dx * scale, y = cy + dy * scale, edge = true, angle = math.atan2(dy, dx) }
 end

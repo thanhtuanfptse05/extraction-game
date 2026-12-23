@@ -240,18 +240,49 @@ function DownHud.create(parent: Instance): Hud
 	tint.BorderSizePixel = 0
 	tint.Visible = false
 	tint.Parent = screen
-	for index, rotation in { 0, 90, 180, 270 } do
+	-- Viền đỏ: bốn dải dày cố định ở bốn mép, đỏ đậm ở mép nhạt dần vào trong. Chạy thử 23/12: dải tính theo phần
+	-- trăm màn thì màn rộng gần như đỏ hết (bản vẽ: màn xám, chỉ viền đỏ).
+	local thickness = if touch then 48 else 90
+	for index, side in
+		{
+			{
+				rotation = 0,
+				anchor = Vector2.new(0, 0),
+				position = UDim2.fromScale(0, 0),
+				size = UDim2.new(0, thickness, 1, 0),
+			},
+			{
+				rotation = 90,
+				anchor = Vector2.new(0, 0),
+				position = UDim2.fromScale(0, 0),
+				size = UDim2.new(1, 0, 0, thickness),
+			},
+			{
+				rotation = 180,
+				anchor = Vector2.new(1, 0),
+				position = UDim2.fromScale(1, 0),
+				size = UDim2.new(0, thickness, 1, 0),
+			},
+			{
+				rotation = 270,
+				anchor = Vector2.new(0, 1),
+				position = UDim2.fromScale(0, 1),
+				size = UDim2.new(1, 0, 0, thickness),
+			},
+		}
+	do
 		local edge = Instance.new("Frame")
 		edge.Name = `Edge{index}`
 		edge.BackgroundColor3 = DARK_RED
 		edge.BorderSizePixel = 0
-		edge.Size = UDim2.fromScale(1, 1)
+		edge.AnchorPoint = side.anchor
+		edge.Position = side.position
+		edge.Size = side.size
 		edge.Parent = tint
 		local gradient = Instance.new("UIGradient")
-		gradient.Rotation = rotation
+		gradient.Rotation = side.rotation
 		gradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.15),
-			NumberSequenceKeypoint.new(0.22, 1),
+			NumberSequenceKeypoint.new(0, 0.2),
 			NumberSequenceKeypoint.new(1, 1),
 		})
 		gradient.Parent = edge
@@ -328,13 +359,19 @@ function DownHud.create(parent: Instance): Hud
 	local lock = Instance.new("Frame")
 	lock.Name = "Locked"
 	lock.AnchorPoint = Vector2.new(0.5, 1)
-	lock.Position = UDim2.new(0.5, 0, 1, if touch then -18 else -112)
+	lock.Position = UDim2.new(0.5, 0, 1, -112)
 	lock.Size = UDim2.fromOffset(0, 26)
 	lock.AutomaticSize = Enum.AutomaticSize.X
 	lock.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
 	lock.BackgroundTransparency = 0.15
 	lock.Visible = false
-	lock.Parent = gui
+	-- Điện thoại: đáy màn là thanh vũ khí (chạy thử 23/12: nhãn đè lên), nên nhãn nằm trong cột trên, dưới bảng gục.
+	if touch then
+		lock.LayoutOrder = 3
+		lock.Parent = column
+	else
+		lock.Parent = gui
+	end
 	local lockCorner = Instance.new("UICorner")
 	lockCorner.CornerRadius = UDim.new(0.5, 0)
 	lockCorner.Parent = lock

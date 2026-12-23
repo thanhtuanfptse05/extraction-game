@@ -52,4 +52,12 @@ return function(t)
 		t.ok(m.y >= 40 - 1e-6 and m.y <= 860 + 1e-6)
 		t.ok(near(m.y, 40) or near(m.x, 40))
 	end)
+
+	t.test("sau lưng thì dấu dừng trên dải HUD đáy màn", function()
+		local m = EdgeMark.place(800, 450, -5, 1600, 900, 40, 225)
+		t.ok(m.edge)
+		t.ok(near(m.y, 675), `y = {m.y}`)
+		local up = EdgeMark.place(800, -400, 10, 1600, 900, 40, 225)
+		t.ok(near(up.y, 40), `y = {up.y}`)
+	end)
 end

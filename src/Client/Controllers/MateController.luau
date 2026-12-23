@@ -72,6 +72,10 @@ function MateController:Start()
 					if tagged == nil or tagged.model ~= model then
 						dropTag(mate.userId)
 						tagged = { model = model, tag = MateTag.create(playerGui, head) }
+						-- Chạy thử 23/12: tên mặc định của Roblox chồng dưới tên đồng đội; tắt ở máy mình.
+						if humanoid then
+							humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+						end
 						tags[mate.userId] = tagged
 					end
 					(tagged :: Tagged).tag.set(mate.name, health, true)

@@ -284,7 +284,15 @@ end
 function DownService.extracted(player: Player)
 	local squad = squadOf(player)
 	if squad then
-		apply(squad, Downed.extracted(squad, idOf(player)))
+		local events = Downed.extracted(squad, idOf(player))
+		-- Rút khi cả tổ đội còn đứng thì không có sự kiện nào, nhưng thẻ đồng đội vẫn phải thành "Đã rút"
+		-- (lỗi P2 chạy thử 23/12: apply thoát sớm khi không có sự kiện nên không gửi MateList).
+		if #events == 0 then
+			broadcast(squad)
+			refreshWatch(squad)
+		else
+			apply(squad, events)
+		end
 	end
 end
 
