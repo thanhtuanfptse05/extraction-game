@@ -148,14 +148,29 @@ function SquadBits.box(options: BoxOptions): Frame
 	return frame
 end
 
+-- Tích mọi UIScale từ khung lên tới ScreenGui (UIScale của màn và FitScale của bảng): đổi AbsoluteSize về px ở
+-- UIScale 1. Chạy thử 23/12: chỉ chia UIScale của màn thì nét đứt nhỏ hơn khung khi bảng bị thu nhỏ.
+function SquadBits.totalScale(object: Instance): number
+	local scale = 1
+	local node: Instance? = object
+	while node do
+		local own = node:FindFirstChildOfClass("UIScale")
+		if own then
+			scale *= own.Scale
+		end
+		if node:IsA("ScreenGui") then
+			break
+		end
+		node = node.Parent
+	end
+	return math.max(scale, 0.01)
+end
+
 -- Viền nét đứt theo cỡ thật của khung (chia UIScale của màn), dựng lại khi khung đổi cỡ.
 function SquadBits.dashed(frame: GuiObject, color: Color3, thickness: number, transparency: number?)
 	local style: Dashed.Style = { color = color, thickness = thickness, dash = 7, gap = 5, transparency = transparency }
 	local function rebuild()
-		local gui = frame:FindFirstAncestorOfClass("ScreenGui")
-		local uiScale = gui and gui:FindFirstChildOfClass("UIScale")
-		local scale = if uiScale then math.max(uiScale.Scale, 0.01) else 1
-		local size = frame.AbsoluteSize / scale
+		local size = frame.AbsoluteSize / SquadBits.totalScale(frame)
 		if size.X > 0 and size.Y > 0 then
 			Dashed.rect(frame, math.floor(size.X), math.floor(size.Y), style)
 		end
@@ -465,11 +480,10 @@ function SquadBits.lock(parent: Instance, size: number, color: Color3, order: nu
 	return holder
 end
 
--- Thu nhỏ `root` (một khung giữa màn của `gui`) cho vừa màn khi nội dung cao hơn chỗ trống: chừa thanh trên của
--- Roblox và `margin` px mỗi phía. Chạy thử 23/12: bảng điều khiển trên điện thoại 749x388 cao 538, tràn cả trên lẫn
--- dưới, nút Vào trận ra ngoài màn. Giữa phần dưới thanh trên. Gọi lại khi nội dung đổi cỡ.
+-- Thu nhỏ `root` (một khung giữa màn của `gui`) cho vừa màn khi nội dung cao hơn chỗ trống, chừa `margin` px mỗi
+-- phía. `gui` đặt ScreenInsets = CoreUISafeInsets nên vùng của nó đã trừ thanh trên của Roblox (chạy thử 23/12: bảng
+-- điện thoại cao 538 tràn màn; lần sửa đầu tính GetGuiInset ra 0, nút ✕ nằm dưới thanh Roblox, không bấm được).
 function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
-	local GuiService = game:GetService("GuiService")
 	local fit = root:FindFirstChild("FitScale") :: UIScale?
 	if fit == nil then
 		local made = Instance.new("UIScale")
@@ -483,8 +497,7 @@ function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
 		local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
 		local current = math.max(scale.Scale, 0.01)
 		local natural = root.AbsoluteSize.Y / current -- px màn hình khi chưa thu nhỏ
-		local inset = GuiService:GetGuiInset().Y
-		local available = gui.AbsoluteSize.Y - inset - 2 * margin * kitScale
+		local available = gui.AbsoluteSize.Y - 2 * margin * kitScale
 		if natural <= 0 or available <= 0 then
 			return
 		end
@@ -492,10 +505,9 @@ function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
 		if math.abs(wanted - scale.Scale) > 0.005 then
 			scale.Scale = wanted
 		end
-		-- Tâm bảng ở giữa phần màn dưới thanh trên (offset tính theo UIScale của màn).
-		root.AnchorPoint = Vector2.new(0.5, 0.5)
-		root.Position = UDim2.new(0.5, 0, 0.5, inset / 2 / kitScale)
 	end
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.5)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		task.defer(apply)
 	end)

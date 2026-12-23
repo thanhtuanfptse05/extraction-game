@@ -38,6 +38,9 @@ function SquadInviteList.create(): InviteList
 	gui.Name = "SquadInviteList"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Vùng an toàn: không nằm dưới thanh trên và các nút của Roblox (chạy thử 23/12: nút ✕ trên điện thoại nằm trong
+	-- dải thanh Roblox, không bấm được). Đặt sau IgnoreGuiInset vì IgnoreGuiInset đổi luôn ScreenInsets.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 21 -- trên bảng điều khiển
 	gui.Enabled = false
@@ -199,7 +202,7 @@ function SquadInviteList.create(): InviteList
 		local rowsPad = Instance.new("UIPadding")
 		rowsPad.PaddingRight = UDim.new(0, 6) -- chỗ cho thanh cuộn
 		rowsPad.PaddingTop = UDim.new(0, 1)
-		rowsPad.PaddingBottom = UDim.new(0, 1)
+		rowsPad.PaddingBottom = UDim.new(0, 4) -- dòng chữ cuối không sát mép (chạy thử 23/12: bị cắt)
 		rowsPad.Parent = rows
 		rows.Parent = made
 		if #list.rows == 0 then

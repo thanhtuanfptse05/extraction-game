@@ -223,6 +223,9 @@ function RaidPanel.create(): RaidPanel
 	gui.Name = "RaidPanel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Vùng an toàn: không nằm dưới thanh trên và các nút của Roblox (chạy thử 23/12: nút ✕ trên điện thoại nằm trong
+	-- dải thanh Roblox, không bấm được). Đặt sau IgnoreGuiInset vì IgnoreGuiInset đổi luôn ScreenInsets.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 20
 	gui.Enabled = false
@@ -810,6 +813,17 @@ function RaidPanel.create(): RaidPanel
 		local closeButton = RedButton.create("Close", d.close, nil, head)
 		closeButton.instance.LayoutOrder = 3
 		closeButton.onClick(close)
+		-- Vùng chạm 44 quanh nút ✕ (nút vẽ 32 trên điện thoại, nhỏ hơn nữa khi bảng thu nhỏ).
+		local hit = Instance.new("TextButton")
+		hit.Name = "CloseHit"
+		hit.Text = ""
+		hit.BackgroundTransparency = 1
+		hit.AnchorPoint = Vector2.new(0.5, 0.5)
+		hit.Position = UDim2.fromScale(0.5, 0.5)
+		hit.Size = UDim2.fromOffset(math.max(44, d.close + 12), math.max(44, d.close + 12))
+		hit.ZIndex = 5
+		hit.Activated:Connect(close)
+		hit.Parent = closeButton.instance
 
 		-- Lưới cột; các cột cao bằng nhau để nút lớn nằm ở đáy cột phải.
 		local grid = SquadBits.box({ name = "Grid", parent = made, order = 2, list = "h", gap = d.gridGap })
