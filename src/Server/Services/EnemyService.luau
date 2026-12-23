@@ -205,6 +205,15 @@ local function follow(brain: Brain): boolean
 	return false
 end
 
+-- Đuổi theo: đặt đích khi chưa có, hoặc khi đích cũ đã lệch xa chỗ cần tới.
+local function chase(brain: Brain, position: Vector3)
+	local goal = brain.goal
+	if goal == nil or EnemySense.goalStale(goal.X, goal.Z, position.X, position.Z, Config.chaseDrift) then
+		setGoal(brain, position, true)
+	end
+	follow(brain)
+end
+
 local function faceTowards(brain: Brain, position: Vector3)
 	local from = brain.root.Position
 	local to = Vector3.new(position.X, from.Y, position.Z)
@@ -391,10 +400,7 @@ local function think(brain: Brain, now: number)
 		if seen and gun then
 			local distance = (targetPos - brain.root.Position).Magnitude
 			if distance > brain.def.attackRange then
-				if brain.goal == nil then
-					setGoal(brain, targetPos, true)
-				end
-				follow(brain)
+				chase(brain, targetPos)
 				return
 			end
 			stop(brain)
@@ -420,10 +426,7 @@ local function think(brain: Brain, now: number)
 			end
 		elseif brain.lastSeenPos then
 			-- Không thấy nữa: tới chỗ thấy lần cuối.
-			if brain.goal == nil then
-				setGoal(brain, brain.lastSeenPos :: Vector3, true)
-			end
-			follow(brain)
+			chase(brain, brain.lastSeenPos :: Vector3)
 		end
 		return
 	end

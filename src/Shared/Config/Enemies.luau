@@ -9,6 +9,8 @@ return table.freeze({
 	callRange = 30, -- lính gọi đồng bọn trong bán kính này
 	-- TẠM: đi tới chỗ nghe súng hay đi về chỗ mà quá chừng này giây chưa tới (đường bị chặn) thì thôi, để không đi mãi.
 	walkTimeout = 45,
+	-- TẠM: người chơi rời chỗ quá chừng này stud thì lính đang đuổi tính lại đường, không chạy tới chỗ cũ rồi mới quay.
+	chaseDrift = 8,
 	loseTrackTime = 8, -- mất dấu chừng này giây thì quay về
 	wanderRadius = 18, -- quái đi lang thang quanh chỗ của nó
 	patrolRadius = 14, -- lính đi tuần quanh chỗ đứng
