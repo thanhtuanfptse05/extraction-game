@@ -32,6 +32,14 @@ return function(t)
 		t.eq(shown.far, true)
 	end)
 
+	t.test("khung chữ trống chỗ: đè một phần là không trống, chạm mép thì được", function()
+		local others = { { x = 10, y = 10, w = 50, h = 20 } }
+		t.eq(LabelDeclutter.free({ x = 40, y = 20, w = 50, h = 20 }, others), false)
+		t.eq(LabelDeclutter.free({ x = 60, y = 10, w = 50, h = 20 }, others), true)
+		t.eq(LabelDeclutter.free({ x = 10, y = 30, w = 50, h = 20 }, others), true)
+		t.eq(LabelDeclutter.free({ x = 0, y = 0, w = 5, h = 5 }, {}), true)
+	end)
+
 	t.test(
 		"chuỗi ba biển: biển giữa bị ẩn thì biển thứ ba chỉ so với biển đã giữ",
 		function()

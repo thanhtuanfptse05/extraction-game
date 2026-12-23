@@ -1891,15 +1891,15 @@ local Strings: { [string]: Entry } = {
 		vi = "Căn cứ",
 		context = "Dòng phụ dưới tiêu đề bản đồ khi ở căn cứ",
 	},
+	["map.place_map08"] = {
+		en = "Marlow Lake · raid",
+		vi = "Hồ Marlow · trận",
+		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map đầu tiên (Hồ Marlow là tên map)",
+	},
 	["map.place_raid"] = {
 		en = "Test map · raid",
 		vi = "Map thử · trận",
 		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận (map thử)",
-	},
-	["map.place_raid_unnamed"] = {
-		en = "Raid",
-		vi = "Trận",
-		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map chưa có tên chính thức (TẠM)",
 	},
 	["map.quest_zone"] = {
 		en = "Quest zone",
@@ -1910,6 +1910,11 @@ local Strings: { [string]: Entry } = {
 		en = "Map",
 		vi = "Bản đồ",
 		context = "Tiêu đề bảng bản đồ toàn màn",
+	},
+	["map.zoom_hint"] = {
+		en = "Or use the mouse wheel",
+		vi = "Lăn chuột cũng được",
+		context = "Chữ nhỏ cạnh hai nút phóng to, thu nhỏ bản đồ (chỉ trên máy tính)",
 	},
 	["mate.dead"] = {
 		en = "Dead",
