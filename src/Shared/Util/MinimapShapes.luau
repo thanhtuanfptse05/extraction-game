@@ -5,8 +5,19 @@
 -- căn cứ lấy từ các khối khu (tag BaseZone, Contracts/BaseMarkers). Thay map hay dựng lại sảnh không phải sửa UI.
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
--- building, water: nhà và mặt nước của map dựng sẵn; label: chỉ có tên (tên khu), không có hình.
-export type Kind = "obstacle" | "cover" | "outline" | "quest" | "zone" | "extract" | "building" | "water" | "label"
+-- building, water: nhà và mặt nước của map dựng sẵn; label: chỉ có tên (tên khu), không có hình; picture: một ô của
+-- ảnh tổng thể nhìn từ trên xuống.
+export type Kind =
+	"picture"
+	| "obstacle"
+	| "cover"
+	| "outline"
+	| "quest"
+	| "zone"
+	| "extract"
+	| "building"
+	| "water"
+	| "label"
 
 export type Shape = {
 	kind: Kind,
@@ -17,7 +28,7 @@ export type Shape = {
 	turn: number?, -- độ, quanh trục đứng
 	labelKey: string?, -- tên hiện trên bản đồ toàn màn (khóa chuỗi)
 	labelArgs: { [string]: any }?,
-	labelSide: ("left" | "right")?, -- điểm rút: tên bên trái hay phải vòng; thiếu thì theo nửa map
+	image: string?, -- mã ảnh của ô ảnh (kind "picture")
 }
 
 export type Block = { x: number, z: number, w: number, d: number, turn: number?, nameKey: string? }
@@ -29,14 +40,35 @@ local RaidLayout = require("./RaidLayout")
 
 local MinimapShapes = {}
 
--- Place trận: hình thêm của map (nước, nhà, tên khu), vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam),
+-- Các ô ảnh tổng thể của map, phủ đúng khung map (RaidLayout.bounds).
+local function pictureTiles(map: any): { Shape }
+	local bounds = RaidLayout.bounds(map)
+	local perSide = map.picture.perSide
+	local size = bounds.size / perSide
+	local tiles: { Shape } = {}
+	for index, image in map.picture.tiles do
+		local column, row = (index - 1) % perSide, math.floor((index - 1) / perSide)
+		table.insert(tiles, {
+			kind = "picture",
+			x = bounds.minX + (column + 0.5) * size,
+			z = bounds.minZ + (row + 0.5) * size,
+			w = size,
+			d = size,
+			image = image,
+		})
+	end
+	return tiles
+end
+
+-- Place trận: ảnh tổng thể của map (có thì thay nước và nhà), hình thêm của map (nước, nhà, tên khu), vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam),
 -- điểm rút (tròn xanh lá). Nước vẽ trước, nhà sau, nên điểm rút luôn nằm trên.
 -- `spawnIndex`: điểm vào của trận đang chơi; map ghép điểm rút theo điểm vào thì chỉ vẽ các điểm rút đang mở
 -- (RaidLayout.openExtracts). Tên điểm rút (A, B...) theo thứ tự trong bảng map nên không đổi giữa các trận.
 function MinimapShapes.fromRaidMap(map: any, spawnIndex: number?): { Shape }
-	local shapes: { Shape } = {}
+	local shapes: { Shape } = if map.picture then pictureTiles(map) else {}
 	local extra = map.minimap or {}
-	for _, kind in { "water", "building", "label" } do
+	local extraKinds: { Kind } = if map.picture then { "label" } else { "water", "building", "label" }
+	for _, kind in extraKinds do
 		for _, s in extra do
 			if s.kind == kind then
 				table.insert(
@@ -86,7 +118,6 @@ function MinimapShapes.fromRaidMap(map: any, spawnIndex: number?): { Shape }
 			d = size,
 			labelKey = "map.extract_named",
 			labelArgs = { name = string.char(64 + index) }, -- i18n-ignore: chữ cái đặt tên điểm rút A, B...
-			labelSide = p.labelSide,
 		})
 	end
 	return shapes
@@ -105,6 +136,15 @@ function MinimapShapes.fromZones(blocks: { Block }): { Shape }
 		table.insert(shapes, { kind = "zone", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn, labelKey = b.nameKey })
 	end
 	return shapes
+end
+
+-- Các loại hình đang có: chú thích của bản đồ toàn màn chỉ liệt kê thứ có thật trên bản đồ.
+function MinimapShapes.kinds(shapes: { Shape }): { [string]: boolean }
+	local kinds: { [string]: boolean } = {}
+	for _, shape in shapes do
+		kinds[shape.kind] = true
+	end
+	return kinds
 end
 
 -- Vùng vuông bao mọi hình, chừa `margin` stud mỗi bên. Không có hình thì vùng 1 stud quanh gốc.
