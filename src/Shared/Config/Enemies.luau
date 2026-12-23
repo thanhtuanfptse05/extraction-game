@@ -19,4 +19,11 @@ return table.freeze({
 	-- 0.1 = tầm nhìn và góc nhìn mỗi con nhân ngẫu nhiên trong khoảng 0,9 đến 1,1 lúc sinh ra.
 	visionRangeSpread = 0.1,
 	visionAngleSpread = 0.1,
+	-- Kỹ thuật, không phải luật chơi (map lớn có vài trăm chỗ địch; TẠM, chỉnh khi đo tải):
+	-- kẻ địch chỉ được sinh ra khi có người chơi còn sống tới gần chỗ của nó trong wakeRadius stud. Số này lớn hơn
+	-- tầm máy người chơi tải map (320 stud) và tầm nghe tiếng súng to nhất (180), nên người chơi không thấy khác.
+	wakeRadius = 350,
+	wakePerTick = 6, -- mỗi nhịp nghĩ sinh nhiều nhất chừng này con, tránh khựng máy chủ
+	-- Kẻ địch đang nhàn mà mọi người chơi ở xa hơn sleepRadius thì đứng yên, không nghĩ, không tìm đường.
+	sleepRadius = 450,
 })

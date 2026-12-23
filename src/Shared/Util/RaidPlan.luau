@@ -24,13 +24,17 @@ export type Layout = {
 }
 
 -- Chỗ địch phải dùng dù gần điểm vào hơn minDistance (khi các chỗ xa không đủ số cần dùng).
-export type Near = { kind: "monster" | "camp", index: number, distance: number }
+export type Near = { kind: "monster" | "camp" | "site", index: number, distance: number }
+
+-- Điểm địch đặt theo tọa độ (Util/RaidLayout.Site; ở đây chỉ đọc vị trí, cấp và có phải pool không).
+export type SiteRef = { x: number, z: number, level: string, pool: boolean? }
 
 export type Plan = {
 	spawn: number,
 	monsterSpots: { number },
 	smallCamps: { number },
 	near: { Near }, -- rỗng khi mọi chỗ địch đều đủ xa (hoặc không có Layout)
+	sites: { number }?, -- map có điểm địch theo tọa độ: chỉ số các điểm có mặt trận này (pickSites)
 }
 
 local RaidPlan = {}
@@ -62,7 +66,7 @@ function RaidPlan.pickAway(
 	used: number,
 	from: Point,
 	minDistance: number,
-	kind: "monster" | "camp",
+	kind: "monster" | "camp" | "site",
 	randInt: RandInt,
 	near: { Near }
 ): { number }
@@ -86,6 +90,50 @@ function RaidPlan.pickAway(
 		local index = close[i]
 		table.insert(picked, index)
 		table.insert(near, { kind = kind, index = index, distance = distance(spots[index], from) })
+	end
+	table.sort(picked)
+	return picked
+end
+
+-- Các điểm địch có mặt trong trận (chỉ số, đã sắp xếp): mọi điểm cố định, cộng với mỗi cấp `used[cấp]` điểm bốc
+-- trong các điểm pool của cấp đó (thiếu số thì bốc hết), tránh điểm vào `from` như pickAway.
+function RaidPlan.pickSites(
+	sites: { SiteRef },
+	used: { [string]: number },
+	from: Point,
+	minDistance: number,
+	randInt: RandInt,
+	near: { Near }
+): { number }
+	local picked: { number } = {}
+	local byLevel: { [string]: { number } } = {}
+	local levels: { string } = {}
+	for index, site in sites do
+		if site.pool then
+			if byLevel[site.level] == nil then
+				byLevel[site.level] = {}
+				table.insert(levels, site.level)
+			end
+			table.insert(byLevel[site.level], index)
+		else
+			table.insert(picked, index)
+		end
+	end
+	table.sort(levels) -- thứ tự bốc không phụ thuộc thứ tự bảng
+	for _, level in levels do
+		local indexes = byLevel[level]
+		local points: { Point } = {}
+		for i, index in indexes do
+			points[i] = sites[index]
+		end
+		local closeOnes: { Near } = {}
+		local count = used[level] or #indexes
+		for _, i in RaidPlan.pickAway(points, count, from, minDistance, "site", randInt, closeOnes) do
+			table.insert(picked, indexes[i])
+		end
+		for _, entry in closeOnes do
+			table.insert(near, { kind = "site", index = indexes[entry.index], distance = entry.distance })
+		end
 	end
 	table.sort(picked)
 	return picked

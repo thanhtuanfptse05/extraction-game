@@ -586,6 +586,26 @@ local Strings: { [string]: Entry } = {
 		vi = "Thùng gỗ",
 		context = "Tên vật chứa",
 	},
+	["container.crate_tier1"] = {
+		en = "Tier 1 crate",
+		vi = "Hòm cấp 1",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 1 (1 là thấp nhất)",
+	},
+	["container.crate_tier2"] = {
+		en = "Tier 2 crate",
+		vi = "Hòm cấp 2",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 2 (1 là thấp nhất)",
+	},
+	["container.crate_tier3"] = {
+		en = "Tier 3 crate",
+		vi = "Hòm cấp 3",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 3 (1 là thấp nhất)",
+	},
+	["container.crate_tier4"] = {
+		en = "Tier 4 crate",
+		vi = "Hòm cấp 4",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 4 (1 là thấp nhất)",
+	},
 	["container.drop_chest"] = {
 		en = "Dropped items",
 		vi = "Rương đồ rơi",
