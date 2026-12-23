@@ -1,6 +1,6 @@
 --!strict
 -- Bảng trạng thái theo bộ khung mẫu C và bản vẽ GĐ1.6 bản 3 (hình), bản 9 (vị trí, GĐ2.8):
---   * PC (9a ô 1): góc trên trái, dưới các nút của Roblox.
+--   * PC (bản vẽ 3a mục 1 đến 4, Tuán chọn lại 23/12): góc dưới trái; hàng mọc lên trên khi có thêm trạng thái xấu.
 --   * Máy chỉ có cảm ứng (9b ô 9, 11): dải giữa đáy rộng Config/Hud.dock.phoneWidth trong cột UI/Dock: icon trạng
 --     thái xấu, hai ô giáp nhỏ, thanh máu kèm số, thanh thể lực mảnh chỉ hiện khi đang hao. Đói, khát chỉ hiện ô nhỏ
 --     cạnh nút balo khi thấp; không có dòng trọng lượng (vành nút balo của GĐ2.9 thay).
@@ -8,7 +8,7 @@
 --   * Thanh máu: chảy máu thì có đoạn sáng ở đầu phần tô; vết thương nặng thì phần cuối thanh (máu tối đa đã mất)
 --     gạch chéo cho tới khi chữa.
 --   * Thanh thể lực, icon chờ lăn né (kim quét; gãy xương thì dấu cấm), đói và khát (A8), trọng lượng.
---   * Báo trạng thái mới (tên trạng thái và món cần để chữa) đi qua báo ngắn chung (UI/Toast, giữa mép trên).
+--   * Báo trạng thái mới (tên trạng thái và món cần để chữa) đi qua báo ngắn chung (UI/Toast).
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -194,7 +194,8 @@ function StatusHud.create(parent: Instance): Hud
 		panel.Size = UDim2.fromOffset(Hud.dock.phoneWidth, 0)
 		panel.Parent = Dock.slot(Dock.order.status, "Status")
 	else
-		panel.Position = UDim2.fromOffset(Hud.status.left, Hud.status.top)
+		panel.AnchorPoint = Vector2.new(0, 1)
+		panel.Position = UDim2.new(0, Hud.status.left, 1, -Hud.status.bottom)
 		panel.Parent = gui
 	end
 	local list = Instance.new("UIListLayout")

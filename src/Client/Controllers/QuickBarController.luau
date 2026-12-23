@@ -5,8 +5,8 @@
 -- góc trên phải. Từ hợp đồng v5 (D-084) mỗi ngăn chứa đồ thật: dùng hết thì ngăn trống. Túi đeo ngực nối thêm
 -- ngăn vào bên phải cùng thanh (tối đa 7, phím tới 0). Ô đang dùng có viền màu nhấn. Ẩn khi đang mở một màn
 -- (balo, lục đồ...). Trên máy cảm ứng chạm vào ô là dùng; trên PC ô không nhận chuột để khỏi chặn nút bắn.
--- GĐ2.8 (bản vẽ GĐ1.6-9a ô 5, 7): thanh nằm trong cột giữa đáy (UI/Dock), ngay dưới thanh vũ khí, cuối thanh có ô
--- balo bấm được (hành động bag, phím Tab). Máy chỉ có cảm ứng không có thanh này: một nút dùng nhanh thay cho hàng
+-- GĐ2.8 (bản vẽ GĐ1.6-9a ô 5, 7): thanh nằm trong cột giữa đáy (UI/Dock), cuối thanh có ô balo bấm được (hành
+-- động bag, phím Tab). Thanh vũ khí trên PC nằm ở góc dưới phải (bản vẽ 3a, Tuán chọn lại 23/12). Máy chỉ có cảm ứng không có thanh này: một nút dùng nhanh thay cho hàng
 -- ngăn (GĐ2.9, bản vẽ 9b).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

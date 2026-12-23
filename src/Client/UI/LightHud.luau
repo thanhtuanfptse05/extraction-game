@@ -5,7 +5,7 @@
 --   * Bật: ô icon vàng nhạt có quầng sáng, để thấy ngay mình đang lộ vị trí. Dưới 20% thanh cam; hết thì thanh đỏ,
 --     chữ "Hết".
 --   * Không cầm đèn pin, không đội mũ có đèn thì ẩn.
---   * PC (GĐ2.8, bản vẽ GĐ1.6-9a ô 8): góc trên phải, ngay dưới bản đồ nhỏ.
+--   * PC (bản vẽ GĐ1.6-3a mục 5, Tuán chọn lại 23/12): góc dưới phải, ngay trên cụm vũ khí (cột góc của UI/Dock).
 --   * Máy chỉ có cảm ứng: không hiện; nút đèn có vành pin cạnh bản đồ nhỏ thay chỗ này (GĐ2.9, bản vẽ 9b).
 -- Chữ đi qua khóa chuỗi; icon là hình, không có chữ.
 
@@ -13,7 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Light)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
-local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
+local Dock = require(script.Parent.Dock)
 local InputMode = require(script.Parent.InputMode)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)
@@ -47,7 +47,6 @@ local KEY_TEXT = Color3.fromHex("#111111")
 
 local ICON = 30
 local BAR_WIDTH = 64
-local MINIMAP_GAP = 12 -- khoảng cách tới mép dưới bản đồ nhỏ
 
 local function corner(parent: Instance, radius: number)
 	local c = Instance.new("UICorner")
@@ -107,8 +106,6 @@ function LightHud.create(parent: Instance): Hud
 	box.BackgroundTransparency = 0.65
 	box.BorderSizePixel = 0
 	box.Visible = false
-	box.AnchorPoint = Vector2.new(1, 0)
-	box.Position = UDim2.new(1, -16, 0, 16 + RaidConfig.minimapSize + MINIMAP_GAP)
 	corner(box, 14)
 	stroke(box, 3)
 	local padding = Instance.new("UIPadding")
@@ -123,15 +120,17 @@ function LightHud.create(parent: Instance): Hud
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.Padding = UDim.new(0, 8)
 	list.Parent = box
-	box.Parent = gui
+	-- Máy chỉ có cảm ứng không hiện bảng này nên không lấy chỗ trong cột.
+	local slot: Frame? = if touch then nil else Dock.slot(Dock.order.light, "Light")
+	box.Parent = slot or gui
 
 	-- Ô icon trắng 30, viền 2, bo 8; bật thì nền vàng nhạt và quầng sáng phía sau.
-	local slot = Instance.new("Frame")
-	slot.Name = "Icon"
-	slot.LayoutOrder = 1
-	slot.Size = UDim2.fromOffset(ICON, ICON)
-	slot.BackgroundTransparency = 1
-	slot.Parent = box
+	local iconSlot = Instance.new("Frame")
+	iconSlot.Name = "Icon"
+	iconSlot.LayoutOrder = 1
+	iconSlot.Size = UDim2.fromOffset(ICON, ICON)
+	iconSlot.BackgroundTransparency = 1
+	iconSlot.Parent = box
 	local glow = Instance.new("Frame")
 	glow.Name = "Glow"
 	glow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -143,7 +142,7 @@ function LightHud.create(parent: Instance): Hud
 	glow.Visible = false
 	glow.ZIndex = 1
 	corner(glow, 14)
-	glow.Parent = slot
+	glow.Parent = iconSlot
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.fromScale(1, 1)
@@ -152,7 +151,7 @@ function LightHud.create(parent: Instance): Hud
 	face.ZIndex = 2
 	corner(face, 8)
 	stroke(face, 2)
-	face.Parent = slot
+	face.Parent = iconSlot
 	local glyphs: { [string]: GuiObject } = {
 		hand = glyphFor(Config.icons.hand, face),
 		head = glyphFor(Config.icons.head, face),
@@ -203,6 +202,10 @@ function LightHud.create(parent: Instance): Hud
 	local function set(view: View?)
 		shown = view
 		box.Visible = view ~= nil and not touch
+		if slot then
+			-- Chỗ ẩn thì cột không chừa khe.
+			slot.Visible = box.Visible
+		end
 		if view == nil then
 			return
 		end
@@ -227,6 +230,9 @@ function LightHud.create(parent: Instance): Hud
 		gui = gui,
 		set = set,
 		destroy = function()
+			if slot then
+				slot:Destroy()
+			end
 			gui:Destroy()
 		end,
 	}
