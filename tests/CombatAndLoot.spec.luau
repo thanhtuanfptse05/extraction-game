@@ -5,6 +5,7 @@ local RateLimit = require("../src/Shared/Util/RateLimit")
 local Weapons = require("../src/Shared/Data/Weapons")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Items = require("../src/Shared/Data/Items")
+local RaidLayout = require("../src/Shared/Util/RaidLayout")
 
 local rifle = Weapons.guns.wpn_rifle_sample
 
@@ -55,8 +56,58 @@ return function(t)
 		end
 	end)
 
-	t.test("bốc đồ: xác lính luôn có súng mẫu", function()
-		local stacks = LootRoll.roll(LootTables.byId.loot_soldier_corpse, function(a, _b)
+	t.test("bốc đồ: balo của xác chỉ ra đồ để bán (D-105)", function()
+		for _, id in { "loot_soldier_corpse", "loot_monster_corpse" } do
+			local loot = LootTables.byId[id]
+			t.ok(loot.rolls.min >= 1, id)
+			t.eq(loot.guaranteed, nil)
+			for _, entry in loot.entries do
+				t.eq(Items.byId[entry.item].kind, "loot", entry.item)
+			end
+		end
+	end)
+
+	t.test(
+		"hòm của map chỉ ra đồ giá trị, vật liệu, tiền; hòm cấp cao ra đồ quý hơn (D-105)",
+		function()
+			local allowed = { loot = true, material = true, cash = true }
+			local lastValue = 0
+			for tier = 1, 4 do
+				local loot = LootTables.byId[RaidLayout.crateLoot(tier, "loot_crate_basic")]
+				t.eq(loot.id, `loot_crate_tier{tier}`)
+				local total, value = 0, 0
+				for _, entry in loot.entries do
+					local def = Items.byId[entry.item]
+					t.ok(allowed[def.kind], entry.item)
+					t.ok(
+						entry.weight >= 1 and entry.weight % 1 == 0,
+						`{entry.item}: trọng số phải là số nguyên`
+					)
+					total += entry.weight
+					value += entry.weight * def.value * (entry.min + entry.max) / 2
+				end
+				local perCrate = value / total * (loot.rolls.min + loot.rolls.max) / 2
+				t.ok(perCrate > lastValue, `hòm cấp {tier}: trung bình {perCrate}`)
+				lastValue = perCrate
+			end
+			-- Hòm không ghi cấp hay cấp lạ: dùng bảng ghi ở chỗ đặt hòm.
+			t.eq(RaidLayout.crateLoot(nil, "loot_crate_basic"), "loot_crate_basic")
+			t.eq(RaidLayout.crateLoot(5, "loot_crate_basic"), "loot_crate_basic")
+			for _, id in { "loot_crate_basic", "loot_crate_camp_big" } do
+				for _, entry in LootTables.byId[id].entries do
+					t.ok(allowed[Items.byId[entry.item].kind], entry.item)
+				end
+			end
+		end
+	)
+
+	t.test("bốc đồ: món luôn có ra trước", function()
+		local stacks = LootRoll.roll({
+			id = "loot_test",
+			rolls = { min = 1, max = 1 },
+			entries = { { item = "ammo_rifle_sample", weight = 1, min = 10, max = 25 } },
+			guaranteed = { { item = "wpn_rifle_sample", count = 1 } },
+		}, function(a, _b)
 			return a
 		end)
 		t.eq(stacks[1].id, "wpn_rifle_sample")

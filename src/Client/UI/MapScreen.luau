@@ -1,8 +1,10 @@
 --!strict
--- Bản đồ toàn màn (bản vẽ GĐ1.6-9f PC, 9g điện thoại; Tuán duyệt 22/12). Bảng khung kem giữa màn, nền sau tối đi,
--- game không dừng. Bên trái là bản đồ vuông thấy cả map, bắc ở trên, không xoay (PC cạnh 640, điện thoại 276). Bên
--- phải: tiêu đề, tên place, nút đóng tròn đỏ (PC 40 kèm chữ phím M, điện thoại 44), chú thích chỉ những thứ có trên
--- bản đồ của place đó. Trên bản đồ: mũi tên trắng là mình, vòng tròn là vùng bản đồ nhỏ đang thấy.
+-- Bản đồ toàn màn (bản vẽ docs/design/GD3-ban-do, Tuán duyệt 23/12, thay 9f và 9g). Bảng khung kem giữa màn, nền
+-- sau tối đi, game không dừng. Bên trái là bản đồ vuông thấy cả map, bắc ở trên, không xoay. Bên phải: tiêu đề, tên
+-- place, nút đóng tròn đỏ (PC kèm chữ phím M), chú thích chỉ những thứ có trên bản đồ đang xem.
+-- Map có ảnh tổng thể (RaidLayout.picture) thì nền là ảnh và phóng to được (Util/MapZoom): nút + và −, lăn chuột,
+-- chụm hai ngón, kéo để xem chỗ khác. Chữ, dấu là hình của game nằm trên ảnh nên giữ nguyên cỡ khi phóng to và theo
+-- ngôn ngữ người chơi. Điện thoại thấy cả map thì ẩn tên khu, phóng to mới hiện.
 -- Hình do place cấp (Util/MinimapShapes), như bản đồ nhỏ. Mở, đóng, tự đóng do MinimapController quyết.
 -- Khác bản vẽ vì giới hạn UI của Roblox: khung trại lớn và vòng bản đồ nhỏ là nét liền (UIStroke không có nét đứt).
 
@@ -11,6 +13,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local LabelDeclutter = require(ReplicatedStorage.Shared.Util.LabelDeclutter)
+local MapZoom = require(ReplicatedStorage.Shared.Util.MapZoom)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
@@ -18,6 +22,7 @@ local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
+local MapMarks = require(script.Parent.MapMarks)
 local RedButton = require(script.Parent.RedButton)
 
 export type PlaceKind = "raid" | "base"
@@ -37,6 +42,8 @@ export type MapScreen = {
 	setMates: (points: { { x: number, z: number } }) -> (),
 	-- Người chơi bấm nút đóng hay bấm ra ngoài bảng.
 	onCloseRequest: (callback: () -> ()) -> (),
+	-- Bỏ màn này để dựng lại khi máy đổi giữa bàn phím và cảm ứng.
+	destroy: () -> (),
 }
 
 -- Màu theo nguồn bản vẽ (ban-9-hud-hai-ben.html: raidMap, baseMap).
@@ -48,17 +55,54 @@ local WATER = Color3.fromHex("#6EAACD")
 local COVER = Color3.fromHex("#9AA88F")
 local LINE = Color3.fromHex("#4A5060")
 local QUEST = Color3.fromHex("#FF9A3C")
-local EXTRACT = Color3.fromHex("#57D07A")
-local DARK = Color3.fromHex("#0B1A10")
+local EXTRACT_NAME = Color3.fromHex("#0F6B2C")
 local INK = Color3.fromHex("#2F2A26")
 local ZONE_COLORS = { "#CFE0FF", "#FFE2B8", "#D6F0C8", "#F6D5D5", "#E6DAF6", "#FFF3B8", "#D2F1F0" }
 local DIM = Color3.fromRGB(8, 12, 18)
-local MATE = Color3.fromHex("#3B82F6")
 
-type Look = { size: number, legend: number, pad: number, gap: number, close: number, title: string, text: string }
+type Look = {
+	size: number,
+	legend: number,
+	pad: number,
+	gap: number,
+	button: number, -- nút đóng và hai nút phóng to
+	title: string,
+	text: string,
+	names: number, -- cỡ chữ tên trên ảnh tổng thể
+	zoneNames: number, -- cỡ chữ tên trên bản đồ không có ảnh (căn cứ, map thử)
+	player: number,
+	extract: number,
+	mate: number,
+}
 
-local PC: Look = { size = 640, legend = 230, pad = 14, gap = 10, close = 40, title = "title", text = "note" }
-local PHONE: Look = { size = 276, legend = 150, pad = 10, gap = 6, close = 44, title = "heading", text = "tiny" }
+local PC: Look = {
+	size = 780,
+	legend = 220,
+	pad = 14,
+	gap = 10,
+	button = 40,
+	title = "title",
+	text = "note",
+	names = 14,
+	zoneNames = 21,
+	player = 36,
+	extract = 24,
+	mate = 12,
+}
+local PHONE: Look = {
+	size = 296,
+	legend = 160,
+	pad = 8,
+	gap = 7,
+	button = 44,
+	title = "heading",
+	text = "tiny",
+	names = 13, -- cỡ 11 khó đọc trên điện thoại (chạy thử 22/12)
+	zoneNames = 13,
+	player = 28,
+	extract = 18,
+	mate = 10,
+}
 
 local MapScreen = {}
 
@@ -76,28 +120,32 @@ local function line(parent: Instance, color: Color3, thickness: number)
 	stroke.Parent = parent
 end
 
--- Chữ trên bản đồ: chữ đậm sẫm, viền trắng (như bản vẽ), trên nền trắng mờ để nét viền ô khu và vòng bản đồ nhỏ
--- không cắt ngang chữ (chạy thử điện thoại 22/12). `wrapWidth`: có thì chữ dài xuống dòng trong bề rộng đó.
+-- Chữ trên bản đồ: chữ đậm sẫm, viền trắng (như bản vẽ). Bản đồ không có ảnh thì thêm nền trắng mờ để nét viền ô
+-- khu và vòng bản đồ nhỏ không cắt ngang chữ (chạy thử điện thoại 22/12).
 local LABEL_BG = 0.25 -- độ trong của nền chữ
-local function mapText(parent: Instance, size: number, wrapWidth: number?): TextLabel
+local MARGIN = 5 -- px chừa giữa bảng và mép vùng an toàn
+local PINCH = 1.15 -- chụm hai ngón quá tỉ lệ này thì đổi mức phóng
+local function mapText(parent: Instance, size: number, onPicture: boolean): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Name"
 	label.BackgroundColor3 = Color3.new(1, 1, 1)
-	label.BackgroundTransparency = LABEL_BG
+	label.BackgroundTransparency = if onPicture then 1 else LABEL_BG
 	label.BorderSizePixel = 0
 	label.FontFace = Label.font("small", true)
 	label.TextSize = size
 	label.TextColor3 = INK
-	label.TextStrokeColor3 = Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0
-	if wrapWidth then
-		label.TextWrapped = true
-		label.Size = UDim2.fromOffset(wrapWidth, size + 4)
-		label.AutomaticSize = Enum.AutomaticSize.Y
+	if onPicture then
+		-- Viền chữ sẵn có của Roblox chỉ dày 1 px, trên ảnh nhiều màu thì mảnh.
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Color3.new(1, 1, 1)
+		stroke.Thickness = 1.5
+		stroke.Parent = label
 	else
-		label.Size = UDim2.fromOffset(0, size + 4)
-		label.AutomaticSize = Enum.AutomaticSize.X
+		label.TextStrokeColor3 = Color3.new(1, 1, 1)
+		label.TextStrokeTransparency = 0
 	end
+	label.Size = UDim2.fromOffset(0, size + 4)
+	label.AutomaticSize = Enum.AutomaticSize.X
 	label.ZIndex = 6
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(0, 4)
@@ -110,35 +158,32 @@ local function mapText(parent: Instance, size: number, wrapWidth: number?): Text
 	return label
 end
 
--- Mũi tên người chơi (bản vẽ 9f: mũi tên trắng viền sẫm, đầu chỉ hướng nhìn). Vẽ bằng ký tự ▲ có viền chữ, vì
--- Roblox không có hình đa giác; ▲ hiện đúng trên mọi máy đã thử (khác ⌖, ↻). `size`: chiều cao mũi tên.
-local function playerMark(parent: Instance, size: number): Frame
-	local holder = Instance.new("Frame")
-	holder.Name = "Player"
-	holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	holder.Size = UDim2.fromOffset(size, size)
-	holder.BackgroundTransparency = 1
-	holder.ZIndex = 8
-	holder.Parent = parent
-	-- Hai lớp ▲: lớp sẫm to làm viền dày, lớp trắng nhỏ hơn ở trên (viền chữ của Roblox chỉ dày 1 px, chạy thử 22/12
-	-- thấy mũi tên mảnh).
-	for index, layer in
-		{ { name = "Outline", scale = 1, color = DARK }, { name = "Arrow", scale = 0.68, color = Color3.new(1, 1, 1) } }
-	do
-		local arrow = Instance.new("TextLabel")
-		arrow.Name = layer.name
-		arrow.BackgroundTransparency = 1
-		arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-		arrow.Position = UDim2.fromScale(0.5, if index == 1 then 0.5 else 0.56)
-		arrow.Size = UDim2.fromScale(layer.scale, layer.scale)
-		arrow.Text = "▲" -- i18n-ignore: hình mũi tên, không phải chữ
-		arrow.TextScaled = true
-		arrow.FontFace = Label.font("small", true)
-		arrow.TextColor3 = layer.color
-		arrow.ZIndex = 8 + index
-		arrow.Parent = holder
+-- Nút vuông trắng dấu cộng hay trừ, dấu vẽ bằng thanh.
+local function zoomButton(name: string, size: number, plus: boolean, parent: Instance): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Text = ""
+	button.AutoButtonColor = false
+	button.Size = UDim2.fromOffset(size, size)
+	button.BackgroundColor3 = Color3.new(1, 1, 1)
+	button.BorderSizePixel = 0
+	corner(button, UDim.new(0, 12))
+	line(button, Color3.fromHex(Tokens.color.outline), 3)
+	local bars: { Vector2 } = if plus
+		then { Vector2.new(0.4, 0.11), Vector2.new(0.11, 0.4) }
+		else { Vector2.new(0.4, 0.11) }
+	for _, bar in bars do
+		local part = Instance.new("Frame")
+		part.Name = "Bar"
+		part.AnchorPoint = Vector2.new(0.5, 0.5)
+		part.Position = UDim2.fromScale(0.5, 0.5)
+		part.Size = UDim2.fromScale(bar.X, bar.Y)
+		part.BackgroundColor3 = INK
+		part.BorderSizePixel = 0
+		part.Parent = button
 	end
-	return holder
+	button.Parent = parent
+	return button
 end
 
 function MapScreen.create(parent: Instance): MapScreen
@@ -172,17 +217,19 @@ function MapScreen.create(parent: Instance): MapScreen
 	panel.Active = true -- chặn bấm xuyên bảng
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.fromOffset(0, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.XY
+	-- Cỡ cố định, không dùng AutomaticSize: cỡ tự động tính cả lớp Area đã phóng to dù khung bản đồ có cắt, nên phóng
+	-- to thì bảng phình ra rồi `refit` thu nhỏ cả bảng (chạy thử 23/12: ô bản đồ 463 còn 300 px).
+	panel.Size = UDim2.fromOffset(look.size + look.legend + look.pad * 3, look.size + look.pad * 2)
 	panel.Parent = gui
-	-- Màn thấp hơn bảng (Studio 548, PC cửa sổ nhỏ) thì co cả bảng cho vừa vùng an toàn, chừa mép 8.
+	-- Màn thấp hơn bảng (Studio 548, PC cửa sổ nhỏ) thì co cả bảng cho vừa vùng an toàn, chừa mép MARGIN.
 	local fit = Instance.new("UIScale")
 	fit.Name = "Fit"
 	fit.Parent = panel
 	local function refit()
 		local scale = fit.Scale
+		-- AbsoluteSize gồm cả tỉ lệ chung của ScreenGui (Kit/Scale), nên chia cho riêng tỉ lệ của bảng.
 		local raw = panel.AbsoluteSize / math.max(scale, 0.01)
-		local room = gui.AbsoluteSize - Vector2.new(16, 16)
+		local room = gui.AbsoluteSize - Vector2.new(MARGIN * 2, MARGIN * 2)
 		if raw.X <= 0 or raw.Y <= 0 then
 			return
 		end
@@ -212,6 +259,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	box.Size = UDim2.fromOffset(look.size, look.size)
 	box.BorderSizePixel = 0
 	box.ClipsDescendants = true
+	box.Active = true -- kéo, chụm trên bản đồ không xoay camera
 	box.Parent = panel
 	corner(box, UDim.new(0, 12))
 	line(box, LINE, 3)
@@ -228,21 +276,26 @@ function MapScreen.create(parent: Instance): MapScreen
 	side.BackgroundTransparency = 1
 	side.Size = UDim2.fromOffset(look.legend, look.size)
 	side.Parent = panel
-	local sideList = Instance.new("UIListLayout")
-	sideList.SortOrder = Enum.SortOrder.LayoutOrder
-	sideList.Padding = UDim.new(0, look.gap)
-	sideList.Parent = side
+	local column = Instance.new("Frame")
+	column.Name = "Column"
+	column.BackgroundTransparency = 1
+	column.Size = UDim2.fromScale(1, 1)
+	column.Parent = side
+	local columnList = Instance.new("UIListLayout")
+	columnList.SortOrder = Enum.SortOrder.LayoutOrder
+	columnList.Padding = UDim.new(0, look.gap)
+	columnList.Parent = column
 	local head = Instance.new("Frame")
 	head.Name = "Head"
 	head.LayoutOrder = 1
 	head.BackgroundTransparency = 1
-	head.Size = UDim2.new(1, 0, 0, look.close)
+	head.Size = UDim2.new(1, 0, 0, look.button)
 	head.AutomaticSize = Enum.AutomaticSize.Y -- tên place dài xuống dòng thì đẩy chú thích xuống, không đè
-	head.Parent = side
+	head.Parent = column
 	local titles = Instance.new("Frame")
 	titles.Name = "Titles"
 	titles.BackgroundTransparency = 1
-	titles.Size = UDim2.new(1, -(look.close + 8), 0, 0)
+	titles.Size = UDim2.new(1, -(look.button + 8), 0, 0)
 	titles.AutomaticSize = Enum.AutomaticSize.Y
 	titles.Parent = head
 	local titleList = Instance.new("UIListLayout")
@@ -269,9 +322,36 @@ function MapScreen.create(parent: Instance): MapScreen
 	sub.instance.LayoutOrder = 2
 	sub.instance.AutomaticSize = Enum.AutomaticSize.Y
 	sub.instance.Size = UDim2.fromScale(1, 0)
-	local closeButton = RedButton.create("Close", look.close, Keys.inputFor("map"), head)
+	local closeButton = RedButton.create("Close", look.button, Keys.inputFor("map"), head)
 	closeButton.instance.AnchorPoint = Vector2.new(1, 0)
 	closeButton.instance.Position = UDim2.fromScale(1, 0)
+
+	-- Hai nút phóng to ở chân cột, chỉ có khi bản đồ có ảnh.
+	local zoomRow = Instance.new("Frame")
+	zoomRow.Name = "Zoom"
+	zoomRow.AnchorPoint = Vector2.new(0, 1)
+	zoomRow.Position = UDim2.fromScale(0, 1)
+	zoomRow.Size = UDim2.new(1, 0, 0, look.button)
+	zoomRow.BackgroundTransparency = 1
+	zoomRow.Visible = false
+	zoomRow.Parent = side
+	local zoomOut = zoomButton("Out", look.button, false, zoomRow)
+	local zoomIn = zoomButton("In", look.button, true, zoomRow)
+	zoomIn.Position = UDim2.fromOffset(look.button + 10, 0)
+	if not touch then
+		local hint = Label.create({
+			name = "Hint",
+			style = "small",
+			key = "map.zoom_hint",
+			color = Color3.fromHex(Tokens.color.frameTextDim),
+			wrap = true,
+			parent = zoomRow,
+		})
+		hint.instance.AnchorPoint = Vector2.new(0, 0.5)
+		hint.instance.Position = UDim2.new(0, look.button * 2 + 20, 0.5, 0)
+		hint.instance.Size = UDim2.new(1, -(look.button * 2 + 20), 0, 0)
+		hint.instance.AutomaticSize = Enum.AutomaticSize.Y
+	end
 
 	local legendRows: { Frame } = {}
 	local mateDots: { Frame } = {}
@@ -282,7 +362,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		row.BackgroundTransparency = 1
 		row.Size = UDim2.new(1, 0, 0, 20)
 		row.AutomaticSize = Enum.AutomaticSize.Y
-		row.Parent = side
+		row.Parent = column
 		local holder = Instance.new("Frame")
 		holder.Name = "Icon"
 		holder.BackgroundTransparency = 1
@@ -333,6 +413,19 @@ function MapScreen.create(parent: Instance): MapScreen
 	local view: Frame? = nil
 	local bounds: MinimapShapes.Bounds = { minX = 0, minZ = 0, size = 1 }
 	local perPx = 1
+	local hasPicture = false
+	local zoom = MapZoom.whole()
+	local playerAt: Vector2? = nil -- phần của cạnh map
+	-- Hình xoay không bị khung cắt (ClipsDescendants bỏ qua hình có Rotation), nên dấu ra ngoài khung thì ẩn.
+	type Placed = { gui: Frame, at: Vector2 }
+	local extractMarks: { Placed } = {}
+	local placeNames: { TextLabel } = {}
+	-- Tên điểm rút kèm dấu của nó: tên nằm trên dấu, đè tên khu thì xuống dưới (chạy thử 23/12).
+	local extractNames: { { label: TextLabel, mark: Frame } } = {}
+	local arrangeIn = 0 -- số khung còn chờ để cỡ chữ tính xong rồi mới xếp tên điểm rút
+	-- Khóa chuỗi của từng tên, để viết lại khi người chơi đổi ngôn ngữ.
+	local texts: { { label: TextLabel, key: string, args: { [string]: any }? } } = {}
+	local connections: { RBXScriptConnection } = {}
 	local isOpen = false
 	local closeRequests: { () -> () } = {}
 
@@ -343,7 +436,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	end
 	closeButton.onClick(requestClose)
 	-- Bấm hay chạm ra ngoài bảng thì đóng. Chạm vào nút khác của game (cần di chuyển...) thì không.
-	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	local function pressedOutside(input: InputObject, processed: boolean)
 		if not isOpen or processed then
 			return
 		end
@@ -357,28 +450,181 @@ function MapScreen.create(parent: Instance): MapScreen
 		if at.X < min.X or at.Y < min.Y or at.X > max.X or at.Y > max.Y then
 			requestClose()
 		end
+	end
+	table.insert(connections, UserInputService.InputBegan:Connect(pressedOutside))
+
+	local function fraction(x: number, z: number): Vector2
+		return Vector2.new((x - bounds.minX) / bounds.size, (z - bounds.minZ) / bounds.size)
+	end
+	local function toMap(x: number, z: number): UDim2
+		local at = fraction(x, z)
+		return UDim2.fromScale(at.X, at.Y)
+	end
+	local function inView(at: Vector2): boolean
+		return MapZoom.contains(zoom, at.X, at.Y, 0.02)
+	end
+
+	-- Tên điểm rút nằm trên dấu; đè lên một tên khu đang hiện mà bên dưới trống thì chuyển xuống dưới dấu.
+	local function arrangeExtractNames()
+		local others: { LabelDeclutter.Rect } = {}
+		for _, label in placeNames do
+			if label.Visible then
+				local at, size = label.AbsolutePosition, label.AbsoluteSize
+				table.insert(others, { x = at.X, y = at.Y, w = size.X, h = size.Y })
+			end
+		end
+		for _, entry in extractNames do
+			local label, mark = entry.label, entry.mark
+			local size, half = label.AbsoluteSize, mark.AbsoluteSize.Y / 2
+			local middle = mark.AbsolutePosition.Y + half
+			local gap = half + 3
+			local x = label.AbsolutePosition.X
+			local above = { x = x, y = middle - gap - size.Y, w = size.X, h = size.Y }
+			local below = { x = x, y = middle + gap, w = size.X, h = size.Y }
+			local down = not LabelDeclutter.free(above, others) and LabelDeclutter.free(below, others)
+			local offset = look.extract / 2 + 3
+			label.AnchorPoint = Vector2.new(label.AnchorPoint.X, if down then 0 else 1)
+			label.Position = mark.Position + UDim2.fromOffset(0, if down then offset else -offset)
+		end
+	end
+
+	local function setZoomView(new: MapZoom.View)
+		if new.zoom ~= zoom.zoom then
+			arrangeIn = 2
+		end
+		zoom = new
+		local x, y = MapZoom.offset(new)
+		area.Position = UDim2.fromScale(x, y)
+		area.Size = UDim2.fromScale(new.zoom, new.zoom)
+		for _, mark in extractMarks do
+			mark.gui.Visible = inView(mark.at)
+		end
+		if player then
+			player.Visible = playerAt ~= nil and inView(playerAt)
+		end
+		for _, label in placeNames do
+			label.Visible = not touch or new.zoom > 1
+		end
+		zoomOut.BackgroundTransparency = if new.zoom > MapZoom.LEVELS[1] then 0 else 0.6
+		zoomIn.BackgroundTransparency = if new.zoom < MapZoom.LEVELS[#MapZoom.LEVELS] then 0 else 0.6
+	end
+	-- `at`: chỗ con trỏ trong khung (0 đến 1); không có thì phóng quanh người chơi.
+	local function stepZoom(direction: number, at: Vector2?)
+		local level = MapZoom.step(zoom.zoom, direction)
+		if not hasPicture or level == zoom.zoom then
+			return
+		end
+		if at then
+			setZoomView(MapZoom.zoomAt(zoom, level, at.X, at.Y))
+		else
+			local center = playerAt or Vector2.new(zoom.x, zoom.y)
+			setZoomView(MapZoom.clamp({ zoom = level, x = center.X, y = center.Y }))
+		end
+	end
+	local function inBox(position: Vector3): Vector2
+		return (Vector2.new(position.X, position.Y) - box.AbsolutePosition) / box.AbsoluteSize
+	end
+	zoomIn.Activated:Connect(function()
+		stepZoom(1)
+	end)
+	zoomOut.Activated:Connect(function()
+		stepZoom(-1)
 	end)
 
-	local function toMap(x: number, z: number): UDim2
-		return UDim2.fromOffset((x - bounds.minX) * perPx, (z - bounds.minZ) * perPx)
+	local dragInput: InputObject? = nil
+	local dragFrom = Vector2.zero
+	box.InputBegan:Connect(function(input: InputObject)
+		local kind = input.UserInputType
+		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
+			dragInput = input
+			dragFrom = inBox(input.Position)
+		end
+	end)
+	box.InputChanged:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseWheel then
+			stepZoom(input.Position.Z, inBox(input.Position))
+		end
+	end)
+	local function dragged(input: InputObject)
+		local held = dragInput
+		if held == nil or not isOpen or not hasPicture then
+			return
+		end
+		-- Chuột: sự kiện di chuyển là một InputObject khác với lần nhấn.
+		local moved = input == held
+			or (
+				held.UserInputType == Enum.UserInputType.MouseButton1
+				and input.UserInputType == Enum.UserInputType.MouseMovement
+			)
+		if moved then
+			local at = inBox(input.Position)
+			setZoomView(MapZoom.drag(zoom, at.X - dragFrom.X, at.Y - dragFrom.Y))
+			dragFrom = at
+		end
+	end
+	table.insert(connections, UserInputService.InputChanged:Connect(dragged))
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input: InputObject)
+			if input == dragInput then
+				dragInput = nil
+			end
+		end)
+	)
+	box.TouchPinch:Connect(function(positions: { Vector2 }, scale: number)
+		if #positions < 2 or (scale < PINCH and scale > 1 / PINCH) then
+			return
+		end
+		dragInput = nil -- hai ngón là chụm, không phải kéo
+		local middle = (positions[1] + positions[2]) / 2
+		stepZoom(if scale > 1 then 1 else -1, inBox(Vector3.new(middle.X, middle.Y, 0)))
+	end)
+
+	-- Tên sát mép trái, phải của bản đồ thì neo vào mép trong để không bị cắt (chạy thử MAP08: "Pump Station" mất chữ
+	-- ở mép phải).
+	local function nameAnchor(x: number): number
+		local at = (x - bounds.minX) / bounds.size
+		return if at > 0.93 then 1 elseif at < 0.07 then 0 else 0.5
 	end
 
 	local function draw(place: PlaceKind, shapes: { MinimapShapes.Shape })
 		area:ClearAllChildren()
-		-- Chữ cỡ 13 trên bản 400 của bản vẽ, phóng theo cạnh bản đồ (PC 640: 21). Điện thoại không nhỏ hơn 13: bản
-		-- 276 phóng ra chỉ còn 9 (chạy thử điện thoại 22/12: cỡ 11 vẫn khó đọc).
-		local textSize = math.max(if touch then 13 else 11, math.floor(look.size * 13 / 400 + 0.5))
+		local textSize = if hasPicture then look.names else look.zoneNames
 		table.clear(labels)
+		table.clear(extractMarks)
+		table.clear(placeNames)
+		table.clear(extractNames)
+		table.clear(texts)
 		for index, shape in shapes do
-			local frame: GuiObject
-			if shape.kind == "extract" then
-				local button = Instance.new("TextButton")
-				button.Text = ""
-				button.AutoButtonColor = false
-				frame = button
-			else
-				frame = Instance.new("Frame")
+			if shape.kind == "picture" then
+				local picture = Instance.new("ImageLabel")
+				picture.Name = "Picture"
+				picture.BackgroundTransparency = 1
+				picture.Image = shape.image or ""
+				picture.AnchorPoint = Vector2.new(0.5, 0.5)
+				picture.Position = toMap(shape.x, shape.z)
+				-- Rộng hơn 1 px để hai ô cạnh nhau không hở vạch.
+				picture.Size = UDim2.new(shape.w / bounds.size, 1, shape.d / bounds.size, 1)
+				picture.ZIndex = 0
+				picture.Parent = area
+				continue
+			elseif shape.kind == "extract" then
+				local mark = MapMarks.extract(area, look.extract, 4)
+				mark.Position = toMap(shape.x, shape.z)
+				table.insert(extractMarks, { gui = mark, at = fraction(shape.x, shape.z) })
+				if shape.labelKey then
+					local name = mapText(area, textSize, hasPicture)
+					name.Text = Text.get(shape.labelKey, shape.labelArgs)
+					table.insert(texts, { label = name, key = shape.labelKey, args = shape.labelArgs })
+					table.insert(extractNames, { label = name, mark = mark })
+					name.TextColor3 = EXTRACT_NAME
+					name.AnchorPoint = Vector2.new(nameAnchor(shape.x), 1)
+					name.Position = mark.Position - UDim2.fromOffset(0, look.extract / 2 + 3)
+					table.insert(labels, name)
+				end
+				continue
 			end
+			local frame = Instance.new("Frame")
 			frame.Name = shape.kind
 			frame.AnchorPoint = Vector2.new(0.5, 0.5)
 			frame.Position = toMap(shape.x, shape.z)
@@ -406,17 +652,9 @@ function MapScreen.create(parent: Instance): MapScreen
 			elseif shape.kind == "zone" then
 				frame.BackgroundColor3 = Color3.fromHex(ZONE_COLORS[(index - 1) % #ZONE_COLORS + 1])
 				line(frame, LINE, 2.5)
-			elseif shape.kind == "extract" then
-				-- Điểm rút: tròn 26 trên bản 400 của bản vẽ.
-				local diameter = math.max(16, look.size * 26 / 400)
-				frame.Size = UDim2.fromOffset(diameter, diameter)
-				frame.BackgroundColor3 = EXTRACT
-				frame.ZIndex = 4
-				corner(frame, UDim.new(0.5, 0))
-				line(frame, DARK, 3)
 			end
 			if shape.labelKey then
-				local label = mapText(area, textSize)
+				local label = mapText(area, textSize, hasPicture)
 				if shape.kind == "zone" then
 					-- Tên khu nằm gọn trong ô khu: xuống dòng, chữ tự nhỏ lại tới 8 nếu ô hẹp ("Elevator" tràn 39 px khi
 					-- chạy thử 22/12). Nằm trong ô nên không cần nền: viền ô không cắt qua chữ.
@@ -435,29 +673,11 @@ function MapScreen.create(parent: Instance): MapScreen
 				end
 				table.insert(labels, label)
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
-				if shape.kind == "extract" then
-					-- Tên bên phải điểm rút nửa trái map, bên trái điểm rút nửa phải.
-					local leftHalf = if shape.labelSide
-						then shape.labelSide == "right"
-						else shape.x < bounds.minX + bounds.size / 2
-					local gap = frame.Size.X.Offset / 2 + 6
-					label.AnchorPoint = if leftHalf then Vector2.new(0, 0.5) else Vector2.new(1, 0.5)
-					label.Position = frame.Position + UDim2.fromOffset(if leftHalf then gap else -gap, 0)
-					-- Điện thoại trong trận: tên ẩn bớt, chạm điểm rút thì hiện tên điểm đó (bản vẽ 9g ô 3).
-					if touch and place == "raid" then
-						label.Visible = false
-						(frame :: TextButton).Activated:Connect(function()
-							label.Visible = not label.Visible
-						end)
-					end
-				else
-					-- Tên sát mép trái, phải của bản đồ thì neo vào mép trong để không bị cắt (chạy thử MAP08:
-					-- "Pump Station" mất chữ ở mép phải).
-					local fraction = (shape.x - bounds.minX) / math.max(bounds.size, 1)
-					local anchorX = if fraction > 0.85 then 1 elseif fraction < 0.15 then 0 else 0.5
-					label.AnchorPoint = Vector2.new(anchorX, 0.5)
-					label.Position = frame.Position
-					label.Visible = not (touch and place == "raid")
+				table.insert(texts, { label = label, key = shape.labelKey, args = shape.labelArgs })
+				label.AnchorPoint = Vector2.new(nameAnchor(shape.x), 0.5)
+				label.Position = frame.Position
+				if place == "raid" then
+					table.insert(placeNames, label)
 				end
 			end
 		end
@@ -465,56 +685,70 @@ function MapScreen.create(parent: Instance): MapScreen
 		local ring = Instance.new("Frame")
 		ring.Name = "MinimapView"
 		ring.AnchorPoint = Vector2.new(0.5, 0.5)
-		ring.Size = UDim2.fromOffset(radius * 2 * perPx, radius * 2 * perPx)
+		ring.Size = UDim2.fromScale(radius * 2 / bounds.size, radius * 2 / bounds.size)
 		ring.BackgroundColor3 = Color3.new(1, 1, 1)
-		ring.BackgroundTransparency = 0.78
+		ring.BackgroundTransparency = 0.84
 		ring.ZIndex = 5 -- dưới chữ (6), trên điểm rút (4)
 		ring.Visible = false
 		ring.Parent = area
 		corner(ring, UDim.new(0.5, 0))
 		line(ring, Color3.new(1, 1, 1), 2)
 		view = ring
-		local mark = playerMark(area, if touch then 36 else 44)
+		local mark = MapMarks.player(area, look.player, 8)
 		mark.Visible = false
 		player = mark
 	end
 
-	local function setLegend(place: PlaceKind)
+	local function setLegend(place: PlaceKind, kinds: { [string]: boolean })
 		for _, row in legendRows do
 			row:Destroy()
 		end
 		table.clear(legendRows)
 		legendRow(1, "map.legend_you", function(holder)
-			local mark = playerMark(holder, 22)
-			mark.Position = UDim2.fromScale(0.5, 0.5)
+			MapMarks.player(holder, 22, 2)
 		end)
 		if place == "raid" then
-			legendRow(2, "map.legend_extract", function(holder)
-				swatch(holder, EXTRACT, DARK, true, 16, 16)
+			legendRow(2, "map.legend_mate", function(holder)
+				MapMarks.dot("Mate", holder, 14, MapMarks.MATE, 2)
 			end)
-			legendRow(3, "map.legend_quest", function(holder)
+		end
+		if kinds.extract then
+			legendRow(3, "map.legend_extract", function(holder)
+				MapMarks.extract(holder, 18, 2)
+			end)
+		end
+		if kinds.quest then
+			legendRow(4, "map.legend_quest", function(holder)
 				swatch(holder, QUEST, QUEST, false, 16, 14, 0.75)
 			end)
-			legendRow(4, "map.legend_camp", function(holder)
+		end
+		if kinds.outline then
+			legendRow(5, "map.legend_camp", function(holder)
 				swatch(holder, nil, LINE)
 			end)
-			legendRow(5, "map.legend_obstacle", function(holder)
+		end
+		if kinds.obstacle then
+			legendRow(6, "map.legend_obstacle", function(holder)
 				swatch(holder, OBSTACLE, nil, false, 16, 10)
 			end)
-		else
-			legendRow(2, "map.legend_zone", function(holder)
+		end
+		if kinds.zone then
+			legendRow(7, "map.legend_zone", function(holder)
 				swatch(holder, Color3.fromHex(ZONE_COLORS[1]), LINE)
 			end)
 		end
-		if place == "raid" then
-			legendRow(6, "map.legend_mate", function(holder)
-				swatch(holder, MATE, DARK, true, 14, 14)
-			end)
-		end
-		legendRow(9, "map.legend_view", function(holder)
+		legendRow(8, "map.legend_view", function(holder)
 			swatch(holder, Color3.new(1, 1, 1), LINE, true, 16, 16)
 		end)
 	end
+
+	-- Đổi ngôn ngữ giữa trận: viết lại tên trên bản đồ (chú thích và tiêu đề là Kit/Label, tự đổi).
+	local stopLanguage = Text.onLanguageChanged(function()
+		for _, entry in texts do
+			entry.label.Text = Text.get(entry.key, entry.args)
+		end
+		arrangeIn = 2
+	end)
 
 	gui.Parent = parent
 
@@ -529,8 +763,14 @@ function MapScreen.create(parent: Instance): MapScreen
 			perPx = look.size / math.max(newBounds.size, 1)
 			box.BackgroundColor3 = if place == "raid" then RAID_FILL else BASE_FILL
 			sub.setKey(subtitleKey or (if place == "raid" then "map.place_raid" else "map.place_base"))
-			setLegend(place)
+			local kinds = MinimapShapes.kinds(shapes)
+			hasPicture = kinds.picture == true
+			zoomRow.Visible = hasPicture
+			playerAt = nil
+			setLegend(place, kinds)
 			draw(place, shapes)
+			setZoomView(MapZoom.whole())
+			arrangeIn = 2
 			isOpen = true
 			gui.Enabled = true
 		end,
@@ -542,16 +782,26 @@ function MapScreen.create(parent: Instance): MapScreen
 			return isOpen
 		end,
 		setPlayer = function(x: number?, z: number?, lookX: number?, lookZ: number?)
+			-- Gọi mỗi khung khi bản đồ mở.
+			if arrangeIn > 0 then
+				arrangeIn -= 1
+				if arrangeIn == 0 then
+					arrangeExtractNames()
+				end
+			end
 			local mark, ring = player, view
 			if mark == nil or ring == nil then
 				return
 			end
 			if x == nil or z == nil then
+				playerAt = nil
 				mark.Visible = false
 				ring.Visible = false
 				return
 			end
-			mark.Visible = true
+			local at = fraction(x, z)
+			playerAt = at
+			mark.Visible = inView(at)
 			ring.Visible = true
 			mark.Position = toMap(x, z)
 			ring.Position = mark.Position
@@ -566,8 +816,13 @@ function MapScreen.create(parent: Instance): MapScreen
 				local max = label.AbsolutePosition + label.AbsoluteSize + reach
 				local under = center.X > min.X and center.Y > min.Y and center.X < max.X and center.Y < max.Y
 				label.TextTransparency = if under then 0.65 else 0
-				label.TextStrokeTransparency = if under then 0.8 else 0
-				label.BackgroundTransparency = if label.TextScaled then 1 elseif under then 0.85 else LABEL_BG
+				local stroke = label:FindFirstChildOfClass("UIStroke")
+				if stroke then
+					stroke.Transparency = if under then 0.8 else 0
+				else
+					label.TextStrokeTransparency = if under then 0.8 else 0
+					label.BackgroundTransparency = if label.TextScaled then 1 elseif under then 0.85 else LABEL_BG
+				end
 			end
 		end,
 		setMates = function(points: { { x: number, z: number } })
@@ -580,15 +835,7 @@ function MapScreen.create(parent: Instance): MapScreen
 						if dot then
 							dot:Destroy()
 						end
-						local created = Instance.new("Frame")
-						created.Name = "Mate" .. index
-						created.AnchorPoint = Vector2.new(0.5, 0.5)
-						created.Size = UDim2.fromOffset(if touch then 12 else 16, if touch then 12 else 16)
-						created.BackgroundColor3 = MATE
-						created.ZIndex = 7
-						created.Parent = area
-						corner(created, UDim.new(0.5, 0))
-						line(created, DARK, 2)
+						local created = MapMarks.dot("Mate" .. index, area, look.mate, MapMarks.MATE, 7)
 						mateDots[index] = created
 						dot = created
 					end
@@ -602,6 +849,14 @@ function MapScreen.create(parent: Instance): MapScreen
 		end,
 		onCloseRequest = function(callback: () -> ())
 			table.insert(closeRequests, callback)
+		end,
+		destroy = function()
+			isOpen = false
+			stopLanguage()
+			for _, connection in connections do
+				connection:Disconnect()
+			end
+			gui:Destroy()
 		end,
 	}
 end

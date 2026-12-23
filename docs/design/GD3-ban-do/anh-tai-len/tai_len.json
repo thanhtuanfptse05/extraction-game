@@ -1,0 +1,46 @@
+{
+ "map08_1_1.png": {
+  "assetId": "94853397634677",
+  "duyet": "Approved",
+  "op": "operations/ecd842db-6361-4d6a-ad19-183dd336dcba",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "c1006ae547972e784522669e8dc547a51d772b32",
+  "state": "xong",
+  "type": "Image"
+ },
+ "map08_1_2.png": {
+  "assetId": "71532983026810",
+  "duyet": "Approved",
+  "op": "operations/904060e0-de1e-4440-8e0c-45b02f6fb83f",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "e3b1901781f6a46e14ae7e5cc9052e9c9b97fe70",
+  "state": "xong",
+  "type": "Image"
+ },
+ "map08_2_1.png": {
+  "assetId": "137207620640904",
+  "duyet": "Approved",
+  "op": "operations/2eabd898-e7c3-4930-affc-c97e36e46e2b",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "c10573e76db0c921eaf19d1da7363f926499ae79",
+  "state": "xong",
+  "type": "Image"
+ },
+ "map08_2_2.png": {
+  "assetId": "123935638080123",
+  "duyet": "Approved",
+  "op": "operations/b8d23c0f-88a3-41df-930f-62daa8f7c350",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "c96c6f8828b3cf2b6015e13b1eb643a52f8cd39d",
+  "state": "xong",
+  "type": "Image"
+ }
+}

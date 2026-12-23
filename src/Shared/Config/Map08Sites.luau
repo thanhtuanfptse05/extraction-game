@@ -6,7 +6,7 @@
 --   * Mỗi điểm vào mở hai điểm rút trong các điểm đã ghép: điểm xa nhất và điểm tầm trung theo đường đi bộ.
 --   * Chỗ từng kẻ địch đứng (`spots`) do Claude rải quanh điểm (trang chỉ có một điểm và số con): điểm lớn rải trong
 --     khu hòm, 3 chỗ đầu cạnh hòm cấp cao nhất; điểm trung trong 26 stud, điểm nhỏ trong 13 stud.
---   * TẠM: cấp hòm chưa có bảng loot riêng (cấp 1, 2 dùng loot_crate_basic; cấp 3, 4 dùng loot_crate_camp_big).
+--   * Đồ trong hòm theo cấp hòm (`tier`, RaidLayout.crateLoot); `loot` ở đây chỉ dùng khi hòm không ghi cấp.
 
 local RaidLayout = require("../Util/RaidLayout")
 

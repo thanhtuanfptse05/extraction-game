@@ -232,7 +232,7 @@ local function checkExtraction(dt: number)
 			inside = Raid.insideAny(
 				root.Position.X,
 				root.Position.Z,
-				MapService.extractionPoints() :: any, -- Extract có thêm labelSide, Raid chỉ đọc x, z
+				MapService.extractionPoints(),
 				MapService.layout().extractionRadius
 			) ~= nil
 		end
@@ -315,6 +315,13 @@ function RaidService:Start()
 			DownService.left(player)
 		end
 		states[player] = nil
+	end)
+
+	-- Hết trận rồi thì không bắn nữa: đạn trong băng đổi ngoài giao dịch, hồ sơ đã ghi lúc hết trận (finish), nên bắn
+	-- thêm trong lúc chờ màn tổng kết rồi thoát game là được trả lại số đạn đó.
+	Net.gate({ "Fire" }, function(player: Player): boolean
+		local state = states[player]
+		return state ~= nil and state.status == "in_raid"
 	end)
 
 	Net.on("NewRaid", function(player: Player)

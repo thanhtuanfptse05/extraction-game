@@ -48,6 +48,23 @@ return function(t)
 		t.eq(hungry.slot, 5)
 	end)
 
+	t.test(
+		"khát: chai nước ở ngăn sau thắng đồ hộp chỉ bù một ít khát ở ngăn trước",
+		function()
+			local list: any = {
+				soup = { id = "soup", use = { duration = 2, hunger = 40, thirst = 10 } },
+				water = defs.water,
+			}
+			local slots: any = { stack("soup"), stack("water") }
+			local thirsty = QuickPick.pick(slots, 2, list, needs(nil, 1, 1, 0.1), limits) :: QuickPick.Pick
+			t.eq(thirsty.slot, 2)
+			local only =
+				QuickPick.pick({ stack("soup") } :: any, 1, list, needs(nil, 1, 1, 0.1), limits) :: QuickPick.Pick
+			t.eq(only.slot, 1)
+			t.eq(only.reason, "drink")
+		end
+	)
+
 	t.test("bình thường: món hồi máu, không gấp, không chữ", function()
 		local pick = QuickPick.pick(quick, 5, defs, needs(), limits) :: QuickPick.Pick
 		t.eq(pick.slot, 3)

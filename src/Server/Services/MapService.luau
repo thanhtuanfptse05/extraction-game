@@ -126,7 +126,7 @@ local function crate(parent: Instance, x: number, z: number, loot: string, turn:
 	local size = Layout.crateSize
 	local cframe = CFrame.new(x, FLOOR + size * 0.35, z) * CFrame.Angles(0, math.rad(turn or 0), 0)
 	local box = part(parent, "Crate", Vector3.new(size, size * 0.7, size * 0.8), cframe, CRATE_GREY)
-	box:SetAttribute("LootTable", loot)
+	box:SetAttribute("LootTable", RaidLayout.crateLoot(tier, loot))
 	box:SetAttribute("TitleKey", RaidLayout.crateTitleKey(tier))
 	if tier then
 		box:SetAttribute("Tier", tier)

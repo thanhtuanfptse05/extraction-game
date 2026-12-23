@@ -265,6 +265,7 @@ function TouchController:Start()
 	local aim = Widgets.roundButton(gui, "Aim", spots.aim, "aim")
 	local reload = Widgets.roundButton(gui, "Reload", spots.reload, "reload")
 	local roll = Widgets.roundButton(gui, "Roll", spots.roll, "roll")
+	local crouch = Widgets.roundButton(gui, "Crouch", spots.crouch, "crouch")
 	local interact = Widgets.roundButton(gui, "Interact", spots.interact, "hand")
 	local quick = quickButton(gui)
 	-- Bản vẽ GĐ3.1-4: đang gục thì chỗ nút tương tác là nút đỏ ✕, giữ ~2 giây để bỏ cuộc (vòng chạy quanh nút).
@@ -514,7 +515,18 @@ function TouchController:Start()
 	end
 	local function onAnyButton(position: Vector3): boolean
 		for _, target in
-			{ fire.hit, aim.hit, reload.hit, roll.hit, interact.hit, giveUp.hit, quick.hit, bag.hit, light.hit }
+			{
+				fire.hit,
+				aim.hit,
+				reload.hit,
+				roll.hit,
+				crouch.hit,
+				interact.hit,
+				giveUp.hit,
+				quick.hit,
+				bag.hit,
+				light.hit,
+			}
 		do
 			if onScreen(target) and insideOf(target, position) then
 				return true
@@ -548,6 +560,10 @@ function TouchController:Start()
 	end)
 	roll.hit.Activated:Connect(function()
 		InputActions.trigger("roll", "begin")
+	end)
+	-- Ngồi: chạm để ngồi, chạm lại để đứng (bản vẽ NG-1).
+	crouch.hit.Activated:Connect(function()
+		InputActions.trigger("crouch", "begin")
 	end)
 	bag.hit.Activated:Connect(function()
 		InputActions.trigger("bag", "begin")
@@ -875,6 +891,14 @@ function TouchController:Start()
 		roll.setBlocked(status.rollBlocked)
 		roll.setState(if status.rollBlocked then "disabled" else "normal")
 		roll.setSweep(if status.rollWait > 0 and not status.rollBlocked then status.rollReady else nil)
+
+		-- Ngồi: sáng khi đang ngồi. Ở căn cứ chỉ hiện trong khu tập bắn (cùng điều kiện với cầm súng), hoặc khi đang
+		-- ngồi để còn đứng lên được.
+		local crouching = MovementController.isCrouching()
+		crouch.setVisible(
+			not UIState.anyOpen() and not DownState.isDowned() and (InputActions.isAvailable("weapon") or crouching)
+		)
+		crouch.setState(if crouching then "on" else "normal")
 
 		-- Khóa chạy: sáng khi đang chạy; mờ khi hết thể lực hay gãy xương.
 		local noSprint = status.exhausted

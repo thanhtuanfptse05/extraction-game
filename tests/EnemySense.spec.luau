@@ -25,6 +25,13 @@ return function(t)
 		t.ok(not EnemySense.lostTrack(10, 3, 8))
 		t.ok(EnemySense.lostTrack(11, 3, 8))
 	end)
+	t.test(
+		"đang đuổi: người chơi đi xa khỏi đích cũ thì tính lại đường, nhích ít thì giữ",
+		function()
+			t.ok(not EnemySense.goalStale(0, 0, 5, 5, 8))
+			t.ok(EnemySense.goalStale(0, 0, 6, 6, 8))
+		end
+	)
 	t.test("mỗi con nhìn lệch trong khoảng cho phép", function()
 		t.eq(EnemySense.variance(0.1, 0.5), 1)
 		t.ok(math.abs(EnemySense.variance(0.1, 0) - 0.9) < 1e-9)

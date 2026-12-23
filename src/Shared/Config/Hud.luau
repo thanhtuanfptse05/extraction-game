@@ -66,11 +66,12 @@ return table.freeze({
 		phoneSurvivalTop = 16,
 		lowSurvival = 0.25,
 	}),
-	-- Bản đồ nhỏ trên điện thoại (bản vẽ 9b ô 12): cạnh 84, cách mép phải và mép trên vùng an toàn.
-	-- Bản đồ nhỏ tròn, người chơi ở giữa (bản vẽ GĐ1.6-9a, 9b, 9d): đường kính khung thấy bao nhiêu stud (TẠM).
+	-- Bản đồ nhỏ tròn, người chơi ở giữa (bản vẽ GĐ1.6-9a, 9b, 9d): đường kính khung thấy bao nhiêu stud (160 tăng
+	-- 20% theo Tuán 23/12).
 	minimap = table.freeze({
-		viewStuds = 160,
+		viewStuds = 192,
 	}),
+	-- Bản đồ nhỏ trên điện thoại (bản vẽ 9b ô 12): cạnh 84, cách mép phải và mép trên vùng an toàn.
 	phoneMinimap = table.freeze({
 		size = 84,
 		right = 4,

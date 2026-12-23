@@ -478,4 +478,13 @@ function SquadPanel.mates(view: Types.SquadView?, me: number): { Mate }
 	return result
 end
 
+-- Tỉ lệ thu nhỏ mới của bảng. Đổi tỉ lệ làm chữ xuống dòng khác đi nên chiều cao tự nhiên cũng đổi nhẹ; cần nhỏ hơn thì
+-- theo ngay, chỉ to ra khi dư rõ, nếu không bảng nhảy qua lại giữa hai tỉ lệ (chạy thử 23/12: 0,867 và 0,875).
+function SquadPanel.fitScale(current: number, wanted: number): number
+	if wanted < current - 0.001 or wanted > current + 0.03 then
+		return wanted
+	end
+	return current
+end
+
 return SquadPanel

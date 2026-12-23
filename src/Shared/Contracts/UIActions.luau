@@ -17,6 +17,7 @@ local UIActions = {}
 UIActions.list = {
 	{ name = "sprint", kind = "hold" }, -- chạy nhanh; cần di chuyển khóa chạy thì gửi "begin" và giữ tới khi mở khóa
 	{ name = "roll", kind = "press" }, -- lăn né
+	{ name = "crouch", kind = "press" }, -- ngồi xuống hoặc đứng lên (D-106)
 	{ name = "fire", kind = "hold" }, -- bắn (súng) hoặc đánh (dao)
 	{ name = "aim", kind = "hold" }, -- ngắm kỹ; trên điện thoại nút ngắm bật tắt thì gửi "begin" rồi "end" khi tắt
 	{ name = "reload", kind = "press" }, -- thay đạn; arg = cấp đạn (number) khi kéo nút để chọn cấp, nil = cấp đang dùng

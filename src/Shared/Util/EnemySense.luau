@@ -48,4 +48,10 @@ function EnemySense.lostTrack(now: number, lastSeen: number, loseTime: number): 
 	return now - lastSeen >= loseTime
 end
 
+-- Đích đang đi tới đã lệch quá `drift` stud so với chỗ cần tới (mặt phẳng ngang): phải tính lại đường.
+function EnemySense.goalStale(goalX: number, goalZ: number, x: number, z: number, drift: number): boolean
+	local dx, dz = goalX - x, goalZ - z
+	return dx * dx + dz * dz > drift * drift
+end
+
 return EnemySense

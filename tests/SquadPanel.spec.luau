@@ -356,4 +356,26 @@ return function(test)
 			test.eq(led[1].leader, false)
 		end
 	)
+
+	test.test(
+		"thu nhỏ bảng: hai tỉ lệ sát nhau kéo qua kéo lại thì dừng ở tỉ lệ nhỏ",
+		function()
+			-- Ở 0,867 thì đo ra vừa 0,875, ở 0,875 lại đo ra 0,867 (chữ xuống dòng khác nhau).
+			local scale, changes = 1, 0
+			for _ = 1, 80 do
+				local wanted = if scale <= 0.87 then 0.875 else 0.867
+				local after = SquadPanel.fitScale(scale, wanted)
+				changes += if after ~= scale then 1 else 0
+				scale = after
+			end
+			test.eq(scale, 0.867)
+			test.eq(changes, 1)
+		end
+	)
+	test.test("thu nhỏ bảng: màn rộng ra rõ thì bảng to lại", function()
+		test.eq(SquadPanel.fitScale(0.8, 0.9), 0.9)
+		test.eq(SquadPanel.fitScale(0.8, 1), 1)
+		test.eq(SquadPanel.fitScale(0.99, 1), 0.99)
+		test.eq(SquadPanel.fitScale(1, 1), 1)
+	end)
 end

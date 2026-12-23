@@ -1,6 +1,6 @@
 --!strict
 -- Di chuyển, thể lực, trọng lượng (bản giao phần 1, D-005; phiếu A2).
---   * Đi, chạy nhanh (giữ Shift trái), lăn né (Space). Không nhảy, không cúi.
+--   * Đi, chạy nhanh (giữ Shift trái), lăn né (Space). Không nhảy.
 --   * Thể lực tự hồi cả khi đi bộ; chạy nhanh và lăn né tốn; cạn thì chỉ đi bộ.
 --   * Bốn mức trọng lượng: đi chậm hơn và tốn thể lực hơn khi chạy, lăn.
 -- Lăn né đi theo phím di chuyển đang giữ; không giữ phím nào thì lăn về phía trước (Tuán duyệt 16/12).
@@ -11,6 +11,8 @@
 -- GĐ1.5: thời gian chờ lăn né tính từ lúc bắt đầu lăn (Util/Stamina.rollReadyIn), HUD hiện lúc chờ.
 -- GĐ1.4: trạng thái xấu do server ghi vào thuộc tính nhân vật (Contracts/Attributes): gãy xương đi chậm,
 --     không chạy nhanh, không lăn; đau tốn thể lực hơn. Server vẫn tự kiểm lăn né.
+-- GĐ3.10 (D-106): bấm để ngồi, bấm lại để đứng. Ngồi thì đi chậm; bấm chạy nhanh hoặc lăn là đứng dậy. Đứng dưới
+--     trần thấp thì không đứng lên được. Hạ người và gập chân: CrouchController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,9 +20,11 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Crouch = require(ReplicatedStorage.Shared.Util.Crouch)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
@@ -50,6 +54,7 @@ local capacity = Config.carryCapacity
 local aiming = false
 local sprinting = false
 local rolling = false
+local crouching = false
 local sprintHeld = false -- đang giữ hành động "sprint" (Shift, khóa chạy)
 local lastRoll = -math.huge
 local character: Model? = nil
@@ -106,6 +111,11 @@ end
 -- A4: đang chạy nhanh (độ lệch súng lớn nhất).
 function MovementController.isSprinting(): boolean
 	return sprinting
+end
+
+-- GĐ3.10: đang ngồi (độ lệch súng nhỏ hơn, CrouchController hạ người).
+function MovementController.isCrouching(): boolean
+	return crouching
 end
 
 -- A6: đồ hồi thể lực (server báo qua Remote ItemEffect).
@@ -165,6 +175,51 @@ local function parts(): (Humanoid?, BasePart?)
 	return nil, nil
 end
 
+-- Trên đầu có đủ chỗ để đứng lên không.
+local function headroom(root: BasePart): boolean
+	local model = character
+	if model == nil then
+		return true
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { model }
+	params.RespectCanCollide = true
+	MapRay.apply(params)
+	-- Đầu cao hơn tâm thân khoảng 2 stud; quét một quả cầu cỡ cái đầu từ tâm thân lên thêm phần sẽ đứng lên.
+	local radius = 0.6
+	local up = 2 - radius + Config.crouch.drop
+	return workspace:Spherecast(root.Position, radius, Vector3.new(0, up, 0), params) == nil
+end
+
+local function setCrouching(value: boolean)
+	if crouching == value then
+		return
+	end
+	crouching = value
+	Net.event("Crouch"):FireServer(value)
+end
+
+-- Đứng lên nếu đang ngồi và đủ chỗ. Trả về true khi đang đứng.
+local function stand(root: BasePart): boolean
+	if crouching and headroom(root) then
+		setCrouching(false)
+	end
+	return not crouching
+end
+
+local function toggleCrouch()
+	local humanoid, root = parts()
+	if humanoid == nil or root == nil or humanoid.Health <= 0 or rolling then
+		return
+	end
+	if crouching then
+		stand(root)
+	elseif not statusFlag(Attributes.Downed) and not statusFlag(Attributes.Resting) then
+		setCrouching(true)
+	end
+end
+
 local function roll()
 	local humanoid, root = parts()
 	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 or looting() then
@@ -175,6 +230,9 @@ local function roll()
 		return
 	end
 	if Stamina.rollReadyIn(os.clock(), lastRoll, Config.rollDuration, Config.rollCooldown) > 0 then
+		return
+	end
+	if not stand(root) then
 		return
 	end
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
@@ -216,6 +274,7 @@ end
 local function onCharacter(model: Model)
 	character = model
 	rolling = false
+	crouching = false
 	stamina = Stamina.new(Config.stamina)
 	local humanoid = model:WaitForChild("Humanoid", 10)
 	if humanoid and humanoid:IsA("Humanoid") then
@@ -234,7 +293,12 @@ local function step(dt: number)
 	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local still = looting()
+	-- Gục hoặc nằm giường thì thôi ngồi (server cũng tự bỏ thuộc tính khi gục).
+	if crouching and (humanoid.Health <= 0 or statusFlag(Attributes.Downed) or statusFlag(Attributes.Resting)) then
+		setCrouching(false)
+	end
 	local wantsSprint = sprintHeld
+		and not crouching
 		and moving
 		and not rolling
 		and not still
@@ -252,8 +316,8 @@ local function step(dt: number)
 
 	local base = if sprinting then Config.sprintSpeed else Config.walkSpeed
 	local mul = tier.speed * statusNumber(Attributes.StatusSpeedMul)
-	if aiming and not sprinting then
-		mul *= Combat.aimWalkMul
+	if not sprinting then
+		mul *= Crouch.walkMul(crouching, Config.crouch.walkMul, aiming, Combat.aimWalkMul)
 	end
 	if job == "use" and not sprinting then
 		mul *= InventoryConfig.useWalkMul
@@ -286,6 +350,16 @@ function MovementController:Start()
 	-- mặc định), khóa chạy và nút lăn trên điện thoại.
 	InputActions.bind("sprint", function(state: InputActions.State)
 		sprintHeld = state == "begin"
+		-- Bấm chạy khi đang ngồi thì đứng dậy chạy. Đang giữ chạy mà bấm ngồi thì ngồi, bấm chạy lại mới đứng.
+		if sprintHeld then
+			local _, root = parts()
+			if root then
+				stand(root)
+			end
+		end
+	end)
+	InputActions.bind("crouch", function()
+		toggleCrouch()
 	end)
 	InputActions.bind("roll", function()
 		roll()

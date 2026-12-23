@@ -20,6 +20,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	Melee = { direction = "toServer", args = { "direction: Vector3 (đơn vị)" }, rate = 4 },
 	Equip = { direction = "toServer", args = { 'slot: "gun1" | "gun2" | "melee"' }, rate = 8 },
 	Roll = { direction = "toServer", args = {}, rate = 4 },
+	Crouch = { direction = "toServer", args = { "crouching: boolean" }, rate = 8 }, -- GĐ3.10 (D-106)
 	ShotFired = {
 		direction = "toClient",
 		args = { "shooter: Instance?", "origin: Vector3", "direction: Vector3", "speed: number", "range: number" },

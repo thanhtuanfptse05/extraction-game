@@ -8,8 +8,9 @@
 --   * Mất dấu 8 giây thì quay về. Không hồi sinh. Chết để lại xác (lục ở A6).
 --   * Lính không hết đạn (câu hỏi 5). Lính và quái không đánh nhau (chừa khung ở CombatService.canDamage).
 -- Khối xám tạm: rig R15 một màu. Thông số: Data/Enemies (từng loại), Config/Enemies (hành vi).
--- GĐ1.2 (D-019): lính mặc giáp thân, giáp đầu và bắn đạn có cấp ghi trong Data/Enemies; lính trại lớn
--- (SoldierSpot có camp = "big") là loại lính giáp nặng. Chết thì xác có đúng món giáp đã mòn.
+-- GĐ1.2 (D-019), D-104: mỗi người lính bốc một bộ giáp và đạn lúc sinh ra (Config.soldierOutfits), cấp càng cao
+-- càng hiếm, ở trại nào cũng vậy. D-105: chết thì mỗi món đang mang (súng, đạn, giáp đã mòn, đồ y tế, đồ ăn) còn
+-- lại trong xác theo tỷ lệ Config.corpseKeep; đồ bán trong balo của xác bốc theo bảng loot của Data/Enemies.
 -- Map lớn (phiếu DM3): chỗ địch chỉ sinh kẻ địch khi có người chơi còn sống tới gần (Config.wakeRadius), và kẻ
 -- địch đang nhàn mà mọi người chơi ở xa (Config.sleepRadius) thì đứng yên, không nghĩ. Kỹ thuật, không đổi luật.
 -- Quái cắn đi qua giáp như đạn, với cấp xuyên của loại quái. Trạng thái xấu (GĐ1.4) đặt hệ số tốc độ, độ lệch.
@@ -33,7 +34,9 @@ local Light = require(ReplicatedStorage.Shared.Util.Light)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local SoldierGear = require(ReplicatedStorage.Shared.Util.SoldierGear)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
@@ -83,6 +86,14 @@ local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (d
 local brains: { [Model]: Brain } = {}
 local random = Random.new()
 local folder: Folder? = nil
+
+local function rand(): number
+	return random:NextNumber()
+end
+
+local function randInt(a: number, b: number): number
+	return random:NextInteger(a, b)
+end
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -192,6 +203,15 @@ local function follow(brain: Brain): boolean
 	end
 	brain.humanoid:MoveTo(point or goal)
 	return false
+end
+
+-- Đuổi theo: đặt đích khi chưa có, hoặc khi đích cũ đã lệch xa chỗ cần tới.
+local function chase(brain: Brain, position: Vector3)
+	local goal = brain.goal
+	if goal == nil or EnemySense.goalStale(goal.X, goal.Z, position.X, position.Z, Config.chaseDrift) then
+		setGoal(brain, position, true)
+	end
+	follow(brain)
 end
 
 local function faceTowards(brain: Brain, position: Vector3)
@@ -380,10 +400,7 @@ local function think(brain: Brain, now: number)
 		if seen and gun then
 			local distance = (targetPos - brain.root.Position).Magnitude
 			if distance > brain.def.attackRange then
-				if brain.goal == nil then
-					setGoal(brain, targetPos, true)
-				end
-				follow(brain)
+				chase(brain, targetPos)
 				return
 			end
 			stop(brain)
@@ -409,10 +426,7 @@ local function think(brain: Brain, now: number)
 			end
 		elseif brain.lastSeenPos then
 			-- Không thấy nữa: tới chỗ thấy lần cuối.
-			if brain.goal == nil then
-				setGoal(brain, brain.lastSeenPos :: Vector3, true)
-			end
-			follow(brain)
+			chase(brain, brain.lastSeenPos :: Vector3)
 		end
 		return
 	end
@@ -485,19 +499,31 @@ end
 local function makeCorpse(brain: Brain)
 	brains[brain.model] = nil
 	local model = brain.model
-	-- Món giáp lính đang mặc, đúng độ bền đã mòn trong trận, nằm trong xác (phiếu GĐ1.2 mục 6).
+	-- Món lính đang mang còn lại theo tỷ lệ (D-105). Giáp còn lại giữ đúng độ bền đã mòn trong trận (GĐ1.2 mục 6).
 	local gear: { Types.Stack } = {}
-	local function takeOff(zone: Types.HitZone)
-		local stack = CombatService.wornStack(model, zone)
-		if stack then
-			table.insert(gear, stack)
-			CombatService.wear(model, zone, nil)
+	if brain.def.kind == "soldier" then
+		local keep = Config.corpseKeep
+		for _, drop in LootRoll.split(SoldierGear.corpse(brain.def, keep, rand, randInt), Items.byId) do
+			local item = Items.byId[drop.id]
+			if item and item.kind == "gun" then
+				drop.mag = 0 -- băng rỗng, đạn rời nằm cạnh
+			end
+			table.insert(gear, drop)
 		end
+		local function takeOff(zone: Types.HitZone, chance: number)
+			local stack = CombatService.wornStack(model, zone)
+			if stack then
+				CombatService.wear(model, zone, nil)
+				if SoldierGear.keeps(chance, rand) then
+					table.insert(gear, stack)
+				end
+			end
+		end
+		takeOff("body", keep.armor)
+		takeOff("head", keep.helmet)
 	end
-	takeOff("body")
-	takeOff("head")
 	if #gear > 0 then
-		ContainerService.addOnOpen(model, gear, `giáp của {brain.def.id}`)
+		ContainerService.addOnOpen(model, gear, `đồ trên người {brain.def.id}`)
 	end
 	model:SetAttribute("LootTable", brain.def.loot)
 	model:SetAttribute(
@@ -586,19 +612,21 @@ local function spawnAll(map: Folder)
 	folder = enemiesFolder
 	table.clear(brains)
 	table.clear(pending)
-	local soldierDef = Enemies.byId[Enemies.soldier]
-	local heavyDef = Enemies.byId[Enemies.heavySoldier]
 	local monsterDef = Enemies.byId[Enemies.monster]
 	local soldiers, monsters = 0, 0
+	local worn: { [string]: number } = {} -- giáp thân đã bốc, chỉ để ghi log
 	for _, item in map:GetDescendants() do
 		if not item:IsA("BasePart") then
 			continue
 		end
 		local position = Vector3.new(item.Position.X, 0, item.Position.Z)
 		if item.Name == "SoldierSpot" then
-			local def = if item:GetAttribute("camp") == "big" then heavyDef else soldierDef
+			local outfit = SoldierGear.pick(Config.soldierOutfits, rand)
+			local def = SoldierGear.dress(Enemies.byId[outfit.enemy], outfit)
 			table.insert(pending, { def = def, position = position })
 			soldiers += 1
+			local armor = outfit.armor or "không giáp"
+			worn[armor] = (worn[armor] or 0) + 1
 		elseif item.Name == "MonsterSpot" then
 			for i = 1, Config.monstersPerSpot do
 				local angle = (i / Config.monstersPerSpot) * math.pi * 2
@@ -612,8 +640,13 @@ local function spawnAll(map: Folder)
 			monsters += 1
 		end
 	end
+	local counts: { string } = {}
+	for _, outfit in Config.soldierOutfits do
+		local armor = outfit.armor or "không giáp"
+		table.insert(counts, `{armor} {worn[armor] or 0}`)
+	end
 	Log.info(
-		`Kẻ địch: {soldiers} lính, {monsters} quái (sinh khi người chơi tới gần {Config.wakeRadius} stud)`
+		`Kẻ địch: {soldiers} lính ({table.concat(counts, ", ")}), {monsters} quái (sinh khi người chơi tới gần {Config.wakeRadius} stud)`
 	)
 end
 

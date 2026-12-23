@@ -15,18 +15,28 @@ local Map08: RaidLayout.Layout = {
 	rayGroup = "MapRay",
 	-- Khung bản đồ toàn màn: X 1350 đến 3450, Z -950 đến 950, làm vuông.
 	bounds = { minX = 1350, minZ = -1050, size = 2100 },
+	-- Ảnh tổng thể nhìn từ trên xuống, phủ đúng `bounds` (nguồn: docs/design/GD3-ban-do/anh-tai-len, tải lên 23/12).
+	-- Sửa map thì dựng lại ảnh bằng nguon/dung-hinh.py rồi tải ảnh mới, thay 4 mã này.
+	picture = {
+		perSide = 2,
+		tiles = {
+			"rbxassetid://94853397634677", -- trên trái
+			"rbxassetid://71532983026810", -- trên phải
+			"rbxassetid://137207620640904", -- dưới trái
+			"rbxassetid://123935638080123", -- dưới phải
+		},
+	},
 	floorY = -0.11,
-	-- TẠM: map chưa có tên cho người chơi; có tên chính thức thì thành "<tên map> · trận".
-	subtitleKey = "map.place_raid_unnamed",
+	subtitleKey = "map.place_map08",
 	dummies = false,
 
 	-- 6 điểm vào (mỗi trận bốc 1). Mỗi điểm vào mở 2 trong 6 điểm rút: điểm xa nhất và điểm tầm trung trong các điểm
-	-- Tuán ghép với nó (bờ bên kia hồ). TẠM: ở PvE điều này khác D-004, D-006 (điểm rút luôn mở), chờ Tuán chốt.
+	-- Tuán ghép với nó (bờ bên kia hồ). Riêng map này; map khác theo D-004, D-006 (Tuán chốt 23/12, D-103).
 	playerSpawns = Map08Sites.spawns,
 	extractionPoints = Map08Sites.extracts,
 	extractionRadius = 6,
 
-	-- Điểm địch theo tọa độ: 17 điểm lớn (mỗi POI một điểm, 10 đến 15 lính giáp nặng), 6 điểm trung (trại 6 lính,
+	-- Điểm địch theo tọa độ: 17 điểm lớn (mỗi POI một điểm, 10 đến 15 lính), 6 điểm trung (trại 6 lính,
 	-- mỗi trận bốc 3), 15 điểm nhỏ (toán 3 đến 4 quái). Hòm đi theo điểm: 566 hòm cấp 1 đến 4.
 	sites = Map08Sites.sites,
 	sitePoolUsed = { medium = 3 }, -- số trại trung mỗi trận, theo ô "số trại bốc mỗi trận" trên trang
@@ -69,8 +79,8 @@ local Map08: RaidLayout.Layout = {
 	campLabels = false,
 
 	-- Bản đồ: mặt nước (72 hình chữ nhật gộp từ lưới 20 stud quanh 3 mesh nước), 52 nhà vào được (hộp bao tường của
-	-- từng nhà, lập từ danh mục mảnh của Map08 trong Map1 ngày 23/12), rồi tên 17 khu (tâm khu theo danh mục POI của
-	-- bên làm map; Đài radio, Trạm xăng, Xưởng cưa, Trại kiểm lâm dời ra để chữ không đè nhau).
+	-- từng nhà, lập từ danh mục mảnh của Map08 trong Map1 ngày 23/12), rồi tên 17 khu, đặt cạnh cụm nhà để chữ không
+	-- đè lên nhà (bản vẽ docs/design/GD3-ban-do). Có `picture` thì nước và nhà không vẽ nữa.
 	minimap = {
 		{ kind = "water", x = 2510, z = -150, w = 120, d = 360, turn = 0 },
 		{ kind = "water", x = 2270, z = -170, w = 80, d = 240, turn = 0 },
@@ -196,23 +206,23 @@ local Map08: RaidLayout.Layout = {
 		{ kind = "building", x = 3290, z = -720, w = 11.5, d = 10.5, turn = 2 },
 		{ kind = "building", x = 3295, z = 720, w = 46.5, d = 36.5, turn = 0 },
 		{ kind = "building", x = 3320, z = -763.5, w = 46.5, d = 36.5, turn = 0 },
-		{ kind = "label", x = 1583, z = -787, w = 1, d = 1, labelKey = "map.poi.p01" },
-		{ kind = "label", x = 1980, z = -595, w = 1, d = 1, labelKey = "map.poi.p02" },
-		{ kind = "label", x = 2319, z = -472, w = 1, d = 1, labelKey = "map.poi.p03" },
-		{ kind = "label", x = 2816, z = -720, w = 1, d = 1, labelKey = "map.poi.p04" },
-		{ kind = "label", x = 3316, z = -745, w = 1, d = 1, labelKey = "map.poi.p05" },
-		{ kind = "label", x = 1577, z = -246, w = 1, d = 1, labelKey = "map.poi.p06" },
-		{ kind = "label", x = 2118, z = -99, w = 1, d = 1, labelKey = "map.poi.p07" },
-		{ kind = "label", x = 2711, z = -123, w = 1, d = 1, labelKey = "map.poi.p08" },
-		{ kind = "label", x = 3080, z = -240, w = 1, d = 1, labelKey = "map.poi.p09" },
-		{ kind = "label", x = 1942, z = 278, w = 1, d = 1, labelKey = "map.poi.p10" },
-		{ kind = "label", x = 1572, z = 759, w = 1, d = 1, labelKey = "map.poi.p11" },
-		{ kind = "label", x = 2140, z = 605, w = 1, d = 1, labelKey = "map.poi.p12" },
-		{ kind = "label", x = 2759, z = 543, w = 1, d = 1, labelKey = "map.poi.p13" },
-		{ kind = "label", x = 3216, z = 167, w = 1, d = 1, labelKey = "map.poi.p14" },
-		{ kind = "label", x = 3304, z = 729, w = 1, d = 1, labelKey = "map.poi.p15" },
-		{ kind = "label", x = 2448, z = 467, w = 1, d = 1, labelKey = "map.poi.p16" },
-		{ kind = "label", x = 2800, z = -410, w = 1, d = 1, labelKey = "map.poi.p17" },
+		{ kind = "label", x = 1551, z = -864, w = 1, d = 1, labelKey = "map.poi.p01" },
+		{ kind = "label", x = 1972, z = -685, w = 1, d = 1, labelKey = "map.poi.p02" },
+		{ kind = "label", x = 2334, z = -401, w = 1, d = 1, labelKey = "map.poi.p03" },
+		{ kind = "label", x = 2796, z = -803, w = 1, d = 1, labelKey = "map.poi.p04" },
+		{ kind = "label", x = 3308, z = -703, w = 1, d = 1, labelKey = "map.poi.p05" },
+		{ kind = "label", x = 1625, z = -291, w = 1, d = 1, labelKey = "map.poi.p06" },
+		{ kind = "label", x = 2100, z = -209, w = 1, d = 1, labelKey = "map.poi.p07" },
+		{ kind = "label", x = 2722, z = -217, w = 1, d = 1, labelKey = "map.poi.p08" },
+		{ kind = "label", x = 3000, z = -231, w = 1, d = 1, labelKey = "map.poi.p09" },
+		{ kind = "label", x = 1959, z = 183, w = 1, d = 1, labelKey = "map.poi.p10" },
+		{ kind = "label", x = 1557, z = 642, w = 1, d = 1, labelKey = "map.poi.p11" },
+		{ kind = "label", x = 2140, z = 535, w = 1, d = 1, labelKey = "map.poi.p12" },
+		{ kind = "label", x = 2741, z = 469, w = 1, d = 1, labelKey = "map.poi.p13" },
+		{ kind = "label", x = 3203, z = 99, w = 1, d = 1, labelKey = "map.poi.p14" },
+		{ kind = "label", x = 3296, z = 671, w = 1, d = 1, labelKey = "map.poi.p15" },
+		{ kind = "label", x = 2470, z = 519, w = 1, d = 1, labelKey = "map.poi.p16" },
+		{ kind = "label", x = 2850, z = -438, w = 1, d = 1, labelKey = "map.poi.p17" },
 	} :: { RaidLayout.MinimapShape },
 }
 

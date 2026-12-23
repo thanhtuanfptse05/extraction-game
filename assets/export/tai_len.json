@@ -546,6 +546,46 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/item_antique_vase.png": {
+  "assetId": "92341581129522",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "d161d9fa8bab4d0c93880a90855004eff4b0c1c9",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_batteries.png": {
+  "assetId": "94417122541663",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "8de5ac748cf4997ac89ff66dafaa392edb73a364",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_bolts.png": {
+  "assetId": "124531361267951",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "e5b0783be8b9a327023a6e996d51c26991f5dc7e",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_camera.png": {
+  "assetId": "98864327724946",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "8adad073cc35d6693af2f71854be3d1d5b62fb01",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/item_canned_food.png": {
   "assetId": "73543181130613",
   "duyet": "Approved",
@@ -557,6 +597,36 @@
    "12146229636"
   ],
   "sha": "20a09fa183236695c3152264ceec17d8057cae7f",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_cash_bundle.png": {
+  "assetId": "81945536223253",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "f97e6fd8dde9fbc11c5a0abf3316b154d6e2cc25",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_copper_wire.png": {
+  "assetId": "139861662838927",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "7e5fe3212929b8c7824ca0e5efc76897308c0dec",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_duct_tape.png": {
+  "assetId": "115050016128415",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "65d5813193347b19eac0236b1dbdf1fc369cf64a",
   "state": "xong",
   "type": "Image"
  },
@@ -574,6 +644,76 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/item_fabric.png": {
+  "assetId": "103962783522493",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "e879c7d90e5cfb0ae6087579681433c6e65f7173",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_gemstone.png": {
+  "assetId": "107493742697499",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "a0662431793e6ffca1cc61c3c9d341ce4e128203",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_gold_bar.png": {
+  "assetId": "83762345524099",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "8861b5b0a460cc813dce397cf00b3af90b4b197e",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_gold_necklace.png": {
+  "assetId": "112919765310085",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "4e3e5f88e7608475fa350c5935a51c329bcd2b4a",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_gold_ring.png": {
+  "assetId": "122302922829405",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "a5eb99ae24235164421b1d6d4bfb985f9a2e5512",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_gold_watch.png": {
+  "assetId": "107312150823180",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "f77c074531917b537f77e5a3572fcf893e72c618",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_hard_drive.png": {
+  "assetId": "126109019837322",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "0d77e5d853f562f2e5cbdae14362a0f33c45d762",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/item_hide.png": {
   "assetId": "81201214851562",
   "duyet": "Approved",
@@ -582,6 +722,16 @@
    "10788644661"
   ],
   "sha": "f194bd8a7e5a81e13b2ebb608b9c92bcbc0a8f7c",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_laptop.png": {
+  "assetId": "125405752075459",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "a6a8d8c9f28ecf563c5c7cb275fef219e9bbacee",
   "state": "xong",
   "type": "Image"
  },
@@ -604,6 +754,46 @@
    "10788644661"
   ],
   "sha": "1dd4ea4ea7ca09aa40eb6957268e2ce233bf2868",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_scrap_metal.png": {
+  "assetId": "139537710872088",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "002733121390993d1e01959766e315527126327c",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_smartphone.png": {
+  "assetId": "126606211020356",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "6cfeb0a2f7efbed67d6970ca611e2a1ad2b90adc",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_tablet.png": {
+  "assetId": "76758776848658",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "27e3273bbc4849c8489ecaeb21d26ce8649b154d",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_usb_drive.png": {
+  "assetId": "113394494998402",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "082360522684e128c7f8ed8e5f7c9fcb33377b96",
   "state": "xong",
   "type": "Image"
  },
@@ -848,6 +1038,16 @@
    "10788644661"
   ],
   "sha": "a2dcf8e12a157478bf10efb1230de6999844e81c",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_crouch.png": {
+  "assetId": "87194228169707",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "4c0fb6447dd59662074ae1e9d0cdb733816dc470",
   "state": "xong",
   "type": "Image"
  },

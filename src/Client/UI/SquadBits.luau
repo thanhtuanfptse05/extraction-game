@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MateView = require(ReplicatedStorage.Shared.Util.MateView)
+local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
 local Dashed = require(script.Parent.Dashed)
 local KeyChip = require(script.Parent.KeyChip)
 local Panel = require(script.Parent.Kit.Panel)
@@ -520,7 +521,7 @@ function SquadBits.lock(parent: Instance, size: number, color: Color3, order: nu
 	return holder
 end
 
--- Thu nhỏ `root` (một khung giữa màn của `gui`) cho vừa màn khi nội dung cao hơn chỗ trống, chừa `margin` px mỗi
+-- Thu nhỏ `root` (một khung giữa màn của `gui`) cho vừa màn khi nội dung cao hay rộng hơn chỗ trống, chừa `margin` px mỗi
 -- phía. `gui` đặt ScreenInsets = CoreUISafeInsets nên vùng của nó đã trừ thanh trên của Roblox (chạy thử 23/12: bảng
 -- điện thoại cao 538 tràn màn; lần sửa đầu tính GetGuiInset ra 0, nút ✕ nằm dưới thanh Roblox, không bấm được).
 function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
@@ -536,14 +537,15 @@ function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
 		local kit = gui:FindFirstChildOfClass("UIScale")
 		local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
 		local current = math.max(scale.Scale, 0.01)
-		local natural = root.AbsoluteSize.Y / current -- px màn hình khi chưa thu nhỏ
-		local available = gui.AbsoluteSize.Y - 2 * margin * kitScale
-		if natural <= 0 or available <= 0 then
+		local natural = root.AbsoluteSize / current -- px màn hình khi chưa thu nhỏ
+		local available = gui.AbsoluteSize - Vector2.one * (2 * margin * kitScale)
+		if natural.X <= 0 or natural.Y <= 0 or available.X <= 0 or available.Y <= 0 then
 			return
 		end
-		local wanted = math.min(1, available / natural)
-		if math.abs(wanted - scale.Scale) > 0.005 then
-			scale.Scale = wanted
+		local wanted = math.min(1, available.X / natural.X, available.Y / natural.Y)
+		local nextScale = SquadPanel.fitScale(scale.Scale, wanted)
+		if nextScale ~= scale.Scale then
+			scale.Scale = nextScale
 		end
 	end
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
