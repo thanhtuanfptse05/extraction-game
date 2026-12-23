@@ -15,6 +15,17 @@ local Map08: RaidLayout.Layout = {
 	rayGroup = "MapRay",
 	-- Khung bản đồ toàn màn: X 1350 đến 3450, Z -950 đến 950, làm vuông.
 	bounds = { minX = 1350, minZ = -1050, size = 2100 },
+	-- Ảnh tổng thể nhìn từ trên xuống, phủ đúng `bounds` (nguồn: docs/design/GD3-ban-do/anh-tai-len, tải lên 23/12).
+	-- Sửa map thì dựng lại ảnh bằng nguon/dung-hinh.py rồi tải ảnh mới, thay 4 mã này.
+	picture = {
+		perSide = 2,
+		tiles = {
+			"rbxassetid://94853397634677", -- trên trái
+			"rbxassetid://71532983026810", -- trên phải
+			"rbxassetid://137207620640904", -- dưới trái
+			"rbxassetid://123935638080123", -- dưới phải
+		},
+	},
 	floorY = -0.11,
 	subtitleKey = "map.place_map08",
 	dummies = false,

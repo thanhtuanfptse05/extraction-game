@@ -342,8 +342,10 @@ return function(t)
 				end
 			end
 			t.eq(count.label, 17)
-			t.eq(count.building, 52)
-			t.ok((count.water or 0) > 0, "phải có mặt nước")
+			-- Nước và nhà nằm trong ảnh tổng thể, không vẽ khối đè lên.
+			t.eq(count.picture, 4)
+			t.eq(count.building, nil)
+			t.eq(count.water, nil)
 			t.eq(count.extract, 2)
 			-- Tên điểm rút theo thứ tự trong bảng map (R4 là D, R5 là E), không đổi giữa các trận.
 			t.eq(table.concat(letters, ","), "D,E")
