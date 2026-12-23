@@ -150,6 +150,8 @@ local CARD_WIDTH = 296
 local ARROW = 14 -- mũi nhọn của thẻ món
 local ARROW_AT = 45 -- tâm mũi nhọn cách đỉnh thẻ (bản vẽ: 34 + nửa mũi 11)
 local FIT_MARGIN = 6 -- khe tối thiểu giữa hàng bảng và mép màn (TẠM)
+local ZONE_FILL = "#BFE8A8" -- nền xanh nhạt của chỗ thả đang sáng (bản vẽ GĐ2.6-1b ô 2)
+local ZONE_FILL_TRANSPARENCY = 0.35
 local COMPACT_BELOW = 1100 -- bề rộng (sau UIScale) dưới mức này thì dùng bố cục điện thoại
 local DOUBLE_CLICK = 0.35
 -- Cột 1 theo hình Tuán vẽ (lưới 3 cột ô 110, khe 6): vị trí (cột, hàng) và cỡ theo số ô.
@@ -545,17 +547,24 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local zones: { [string]: { frame: GuiObject, stroke: UIStroke?, target: Target } } = {}
 
 	-- Một viền có thể thuộc hai vùng (khung lớn là chỗ vứt trong trận, thùng rác ở căn cứ): sáng khi một trong hai sáng.
+	-- Chỗ thả có viền (vứt, thùng rác): sáng viền xanh và nền xanh nhạt khi thả được (bản vẽ GĐ2.6-1b ô 2). Viền vẫn
+	-- là nét liền vì UIStroke không có nét đứt.
 	local function setZoneLit(target: Target?, accept: boolean?)
 		local lit: { [UIStroke]: boolean } = {}
+		local fills: { [UIStroke]: GuiObject } = {}
 		for _, zone in zones do
 			local stroke = zone.stroke
 			if stroke then
 				lit[stroke] = lit[stroke] == true or (target == zone.target and accept == true)
+				fills[stroke] = zone.frame
 			end
 		end
 		for stroke, on in lit do
 			stroke.Color = Color3.fromHex(if on then "#3FC23F" else Tokens.color.frameTextDim)
 			stroke.Thickness = if on then 4 else 2
+			local zoneFrame = fills[stroke]
+			zoneFrame.BackgroundColor3 = Color3.fromHex(ZONE_FILL)
+			zoneFrame.BackgroundTransparency = if on then ZONE_FILL_TRANSPARENCY else 1
 		end
 	end
 

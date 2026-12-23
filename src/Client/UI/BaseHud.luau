@@ -1,6 +1,7 @@
 --!strict
--- Nhãn khu vực ở căn cứ (bản vẽ GĐ2.6 bảng 4a chú thích 1, đề xuất 7 đã duyệt): giữa mép trên (GĐ2.8: góc trên
--- trái giờ là cụm trạng thái, bản vẽ GĐ1.6-9d), cùng kiểu báo ngắn
+-- Nhãn khu vực ở căn cứ (bản vẽ GĐ2.6 bảng 4a chú thích 1, đề xuất 7 đã duyệt). PC: góc trên trái như bản vẽ 4a
+-- (cụm trạng thái đã xuống góc dưới trái theo D-099, lượt chụp PC 23/12). Máy cảm ứng: giữa mép trên, dưới khung
+-- chat (góc trên trái có nút balo, bản vẽ GĐ1.6-9d). Cùng kiểu báo ngắn
 -- (khung trắng vàng, vạch nhấn đỏ), chữ đậm "Căn cứ" rồi tên khu chữ nhạt. Ngoài các khu (trên lối đi) chỉ còn
 -- chữ đậm. Khu tập bắn ghi "Khu tập bắn" và "Bắn bia không tốn đạn" (bảng 4b ô 4). Báo ngắn nằm ngay dưới nhãn.
 
@@ -10,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Label = require(script.Parent.Kit.Label)
 local ChatSpace = require(script.Parent.ChatSpace)
+local InputMode = require(script.Parent.InputMode)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -49,13 +51,21 @@ function BaseHud.create(): Hud
 	body.AutomaticSize = Enum.AutomaticSize.XY
 	Panel.decorate(body, size.panelCorner)
 	body.Parent = gui
-	-- Nhãn đứng dưới khung chat của Roblox khi khung đang có (khung chat giữa mép trên, UI/ChatSpace).
+	-- Cảm ứng: nhãn đứng dưới khung chat của Roblox khi khung đang có (khung chat giữa mép trên, UI/ChatSpace).
 	local function placeBody()
+		if not InputMode.touchOnly() then
+			body.AnchorPoint = Vector2.new(0, 0)
+			body.Position = UDim2.fromOffset(Hud.toast.left, TOP)
+			return
+		end
 		local chat = ChatSpace.bottomIn(gui) / math.max(uiScale.Scale, 0.01)
 		local y = if chat > 0 then math.max(TOP, chat + Hud.toast.belowChat) else TOP
+		body.AnchorPoint = Vector2.new(0.5, 0)
 		body.Position = UDim2.new(0.5, 0, 0, y)
 	end
+	placeBody()
 	ChatSpace.onChanged(placeBody)
+	InputMode.onChanged(placeBody)
 	uiScale:GetPropertyChangedSignal("Scale"):Connect(placeBody)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, size.stroke + 8)
