@@ -3,7 +3,7 @@
 # Luật của game vẫn nằm ở CLAUDE.md và AGENTS.md; tệp này chỉ cho skill của kho biết tìm thứ gì ở đâu.
 
 [kb]
-release = "1.0.2"                  # bản của kho mà game dùng; phiên cloud cài đúng bản này lúc khởi động
+release = "1.1.0"                  # bản của kho mà game dùng; phiên cloud cài đúng bản này lúc khởi động
 repo = "lethebao-op/roblox-kb"
 
 [paths]                            # skill đọc các khóa này thay vì đoán đường dẫn
