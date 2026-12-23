@@ -169,6 +169,14 @@ function RaidLayout.crateTitleKey(tier: number?): string
 	return "container.crate"
 end
 
+-- Bảng đồ của hòm: hòm có cấp thì theo cấp (D-105), không thì dùng bảng ghi ở chỗ đặt hòm.
+function RaidLayout.crateLoot(tier: number?, fallback: string): string
+	if tier and tier >= 1 and tier <= MAX_CRATE_TIER and tier % 1 == 0 then
+		return `loot_crate_tier{tier}`
+	end
+	return fallback
+end
+
 -- Chọn map cho trận. Thứ tự: thuộc tính ép (`forced`, ví dụ Workspace có RaidMap = "test" để thử map xám) nếu tên
 -- có trong `maps`; rồi map dựng sẵn đầu tiên trong `order` mà place có thư mục (`hasFolder`); rồi `fallback`.
 -- Trả thêm một câu báo khi tên ép không có.

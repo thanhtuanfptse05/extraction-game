@@ -1351,25 +1351,100 @@ local Strings: { [string]: Entry } = {
 		vi = "Túi đeo ngực vừa",
 		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
 	},
+	["item.item_antique_vase.name"] = {
+		en = "Antique vase",
+		vi = "Bình cổ",
+		context = "Đồ loot bán được",
+	},
+	["item.item_batteries.name"] = {
+		en = "Batteries",
+		vi = "Pin",
+		context = "Vật liệu chế tạo",
+	},
+	["item.item_bolts.name"] = {
+		en = "Bolts and nuts",
+		vi = "Bu lông, đai ốc",
+		context = "Vật liệu chế tạo",
+	},
 	["item.item_bone.name"] = {
 		en = "Bone",
 		vi = "Xương",
 		context = "Lấy từ xác quái",
+	},
+	["item.item_camera.name"] = {
+		en = "Camera",
+		vi = "Máy ảnh",
+		context = "Đồ loot bán được",
 	},
 	["item.item_canned_food.name"] = {
 		en = "Canned food",
 		vi = "Đồ hộp",
 		context = "Food item: restores hunger and some thirst",
 	},
+	["item.item_cash_bundle.name"] = {
+		en = "Cash bundle",
+		vi = "Bó tiền",
+		context = "Tiền nhặt trong trận",
+	},
+	["item.item_copper_wire.name"] = {
+		en = "Copper wire",
+		vi = "Dây đồng",
+		context = "Vật liệu chế tạo",
+	},
+	["item.item_duct_tape.name"] = {
+		en = "Duct tape",
+		vi = "Băng keo",
+		context = "Vật liệu chế tạo",
+	},
 	["item.item_energy_drink.name"] = {
 		en = "Energy drink",
 		vi = "Nước tăng lực",
 		context = "Đồ hồi thể lực",
 	},
+	["item.item_fabric.name"] = {
+		en = "Fabric",
+		vi = "Vải",
+		context = "Vật liệu chế tạo",
+	},
+	["item.item_gemstone.name"] = {
+		en = "Gemstone",
+		vi = "Đá quý",
+		context = "Đồ loot bán được",
+	},
+	["item.item_gold_bar.name"] = {
+		en = "Gold bar",
+		vi = "Vàng thỏi",
+		context = "Đồ loot bán được",
+	},
+	["item.item_gold_necklace.name"] = {
+		en = "Gold necklace",
+		vi = "Dây chuyền vàng",
+		context = "Đồ loot bán được",
+	},
+	["item.item_gold_ring.name"] = {
+		en = "Gold ring",
+		vi = "Nhẫn vàng",
+		context = "Đồ loot bán được",
+	},
+	["item.item_gold_watch.name"] = {
+		en = "Gold watch",
+		vi = "Đồng hồ vàng",
+		context = "Đồ loot bán được",
+	},
+	["item.item_hard_drive.name"] = {
+		en = "Hard drive",
+		vi = "Ổ cứng",
+		context = "Đồ loot bán được",
+	},
 	["item.item_hide.name"] = {
 		en = "Hide",
 		vi = "Da thú",
 		context = "Lấy từ xác quái",
+	},
+	["item.item_laptop.name"] = {
+		en = "Laptop",
+		vi = "Máy tính xách tay",
+		context = "Đồ loot bán được",
 	},
 	["item.item_meat.name"] = {
 		en = "Raw meat",
@@ -1386,10 +1461,30 @@ local Strings: { [string]: Entry } = {
 		vi = "Linh kiện",
 		context = "Đồ loot bán được",
 	},
+	["item.item_scrap_metal.name"] = {
+		en = "Scrap metal",
+		vi = "Sắt vụn",
+		context = "Vật liệu chế tạo",
+	},
+	["item.item_smartphone.name"] = {
+		en = "Smartphone",
+		vi = "Điện thoại",
+		context = "Đồ loot bán được",
+	},
+	["item.item_tablet.name"] = {
+		en = "Tablet",
+		vi = "Máy tính bảng",
+		context = "Đồ loot bán được",
+	},
 	["item.item_teeth.name"] = {
 		en = "Teeth",
 		vi = "Răng thú",
 		context = "Lấy từ xác quái",
+	},
+	["item.item_usb_drive.name"] = {
+		en = "USB drive",
+		vi = "USB",
+		context = "Đồ loot bán được",
 	},
 	["item.item_water_bottle.name"] = {
 		en = "Water bottle",
