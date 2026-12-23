@@ -26,7 +26,7 @@ local function label(instance: Instance)
 	if instance:IsA("ProximityPrompt") then
 		instance.AutoLocalize = false
 		instance.ActionText = Text.get("base.enter_raid")
-		instance.ObjectText = Text.get("base.car")
+		instance.ObjectText = "" -- bản vẽ GĐ2.6-4b: xe chỉ ghi "Vào trận"
 	end
 end
 
