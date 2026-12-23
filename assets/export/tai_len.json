@@ -1041,6 +1041,16 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/ui_touch_crouch.png": {
+  "assetId": "87194228169707",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "4c0fb6447dd59662074ae1e9d0cdb733816dc470",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/ui_touch_fire.png": {
   "assetId": "98305026863303",
   "duyet": "Approved",
