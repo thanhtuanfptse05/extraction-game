@@ -85,7 +85,7 @@ end
 local function rotate(rig: Rig, target: any, angle: number, swing: number)
 	local current = target.Transform :: CFrame
 	local base = if rig.written[target] == current then rig.base[target] else current
-	local value = CFrame.Angles(angle, 0, 0) * CFrame.identity:Lerp(base, swing)
+	local value = CFrame.Angles(angle, 0, 0) * CFrame.new():Lerp(base, swing)
 	target.Transform = value
 	rig.base[target] = base
 	rig.written[target] = target.Transform
