@@ -1,7 +1,73 @@
 {
+ "icons/ammo_mg.png": {
+  "assetId": "95161628841661",
+  "duyet": "Approved",
+  "op": "operations/23f9a926-0860-4720-9126-08612eeccaad",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "54d97c277580d3d054f2998ef8280ba5bb63fa67",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ammo_pistol.png": {
+  "assetId": "139249025123207",
+  "duyet": "Approved",
+  "op": "operations/f75e0464-b318-47be-b5c2-55b0dfc3c8db",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "713ec8586ea7ec8868e1afc5e5016813f1987aad",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ammo_rifle.png": {
+  "assetId": "139379389283421",
+  "duyet": "Approved",
+  "op": "operations/f1d8e2f5-03a1-4d70-9c99-7898dae79fb6",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "00d4778afd71afac9b807626cb4fa6b28f702d2d",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ammo_shotgun.png": {
+  "assetId": "78164657103272",
+  "duyet": "Approved",
+  "op": "operations/19d800b7-99e4-43be-8e6f-1d2456e44c01",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "c5d4287849e5ce7c681aeab05848b6bae0423446",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ammo_smg.png": {
+  "assetId": "88773788720643",
+  "duyet": "Approved",
+  "op": "operations/67b574dc-96a3-4c8c-a541-74919b8396a7",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "85b9b9b01df822ee46c92b30d9a72fd9af1b646f",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ammo_sniper.png": {
+  "assetId": "115323964853776",
+  "duyet": "Approved",
+  "op": "operations/5f70d04e-29ca-4940-9e51-d0c0f583b102",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "1dfc8f3203dd045389ec82c6f718a0ec1e039ed8",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/gear_armor_t1.png": {
   "assetId": "82814900343261",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/28a6b181-df1b-483c-93c3-c86d4637e2ca",
   "quyen": [
    "10788644661"
@@ -15,7 +81,7 @@
  },
  "icons/gear_armor_t2.png": {
   "assetId": "75887540078162",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/793b77c3-46f6-4c43-be44-701502ef9c70",
   "quyen": [
    "10788644661"
@@ -29,7 +95,7 @@
  },
  "icons/gear_armor_t3.png": {
   "assetId": "103975454780868",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/ae75fe5a-1fc9-41dd-809e-c07170752feb",
   "quyen": [
    "10788644661"
@@ -43,7 +109,7 @@
  },
  "icons/gear_armor_t4.png": {
   "assetId": "131443757982732",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/dd5349bd-7971-401f-a0c6-2e35a813799d",
   "quyen": [
    "10788644661"
@@ -57,7 +123,7 @@
  },
  "icons/gear_armor_t5.png": {
   "assetId": "121939401590947",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/df35e1ae-f5ea-4269-a4aa-32886d8e48ba",
   "quyen": [
    "10788644661"
@@ -71,7 +137,7 @@
  },
  "icons/gear_armor_t6.png": {
   "assetId": "97105944860004",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/ead7207e-2069-4c16-94d2-54fb5f4971ea",
   "quyen": [
    "10788644661"
@@ -85,7 +151,7 @@
  },
  "icons/gear_armor_t7.png": {
   "assetId": "88266555652266",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/44506a19-5e3d-45a4-94e9-495f2ec904c6",
   "quyen": [
    "10788644661"
@@ -99,7 +165,7 @@
  },
  "icons/gear_backpack_large.png": {
   "assetId": "91818364984902",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/eea3b4cf-a80e-44ff-8679-28c37d8c670b",
   "quyen": [
    "10788644661"
@@ -113,7 +179,7 @@
  },
  "icons/gear_backpack_sample.png": {
   "assetId": "105571540568179",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/f9499fb0-485e-4edf-be7a-0fed8106edfa",
   "quyen": [
    "10788644661"
@@ -127,7 +193,7 @@
  },
  "icons/gear_backpack_small.png": {
   "assetId": "116550710588012",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/056cc067-403d-482f-a7ff-9df6dbf7eeb1",
   "quyen": [
    "10788644661"
@@ -141,7 +207,7 @@
  },
  "icons/gear_backpack_xl.png": {
   "assetId": "104794024833887",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/ab125e92-dd4f-48f4-ad32-5a16729c083f",
   "quyen": [
    "10788644661"
@@ -155,7 +221,7 @@
  },
  "icons/gear_helmet_t1.png": {
   "assetId": "100641861115758",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/24b37ded-9db8-4187-88f2-ebc7c64bd835",
   "quyen": [
    "10788644661"
@@ -169,7 +235,7 @@
  },
  "icons/gear_helmet_t2.png": {
   "assetId": "134560079204254",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/42c14187-a6c4-4b74-9dc4-2cc44fcdcf26",
   "quyen": [
    "10788644661"
@@ -183,7 +249,7 @@
  },
  "icons/gear_helmet_t3.png": {
   "assetId": "100662839608457",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/921bf604-c0e5-49c6-96e9-666b27f69efd",
   "quyen": [
    "10788644661"
@@ -197,7 +263,7 @@
  },
  "icons/gear_helmet_t4.png": {
   "assetId": "130383507299443",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/9e842fd9-8e1e-4d70-b02b-e2d1496872c6",
   "quyen": [
    "10788644661"
@@ -211,7 +277,7 @@
  },
  "icons/gear_helmet_t5.png": {
   "assetId": "79717918876535",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/6eb0920e-7fe0-4baa-83af-6def0c848cdf",
   "quyen": [
    "10788644661"
@@ -225,7 +291,7 @@
  },
  "icons/gear_helmet_t6.png": {
   "assetId": "140576868403999",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/a4507364-58cc-4707-a296-bc6063a289f4",
   "quyen": [
    "10788644661"
@@ -239,7 +305,7 @@
  },
  "icons/gear_helmet_t7.png": {
   "assetId": "92223943724694",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/14e9fa1a-95ef-4790-b01f-e0ccdbaedd3b",
   "quyen": [
    "10788644661"
@@ -253,7 +319,7 @@
  },
  "icons/gear_repair_armor_t1.png": {
   "assetId": "103123117338383",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/7502187c-7a2f-494e-b8b1-eff4f9828286",
   "quyen": [
    "10788644661"
@@ -267,7 +333,7 @@
  },
  "icons/gear_repair_armor_t2.png": {
   "assetId": "128741403811281",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/24f38578-5778-4cd1-a55e-a984dd80a220",
   "quyen": [
    "10788644661"
@@ -281,7 +347,7 @@
  },
  "icons/gear_repair_armor_t3.png": {
   "assetId": "100973701214943",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/c8eec8db-5cb4-43cd-a182-f003123e245b",
   "quyen": [
    "10788644661"
@@ -295,7 +361,7 @@
  },
  "icons/gear_repair_armor_t4.png": {
   "assetId": "120528779626093",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/477a5303-9ecf-4c29-8ef4-5fb4834d7cff",
   "quyen": [
    "10788644661"
@@ -309,7 +375,7 @@
  },
  "icons/gear_repair_armor_t5.png": {
   "assetId": "96264822471748",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/53309142-1a39-41d6-91cb-6281e744c087",
   "quyen": [
    "10788644661"
@@ -323,7 +389,7 @@
  },
  "icons/gear_repair_armor_t6.png": {
   "assetId": "98281136416528",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/11ff97b6-cf91-4c3a-86bd-23d818c2239a",
   "quyen": [
    "10788644661"
@@ -337,7 +403,7 @@
  },
  "icons/gear_repair_armor_t7.png": {
   "assetId": "77688316336034",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/f3fe7d9a-9765-4ace-b0b4-5dcc505811f1",
   "quyen": [
    "10788644661"
@@ -351,7 +417,7 @@
  },
  "icons/gear_repair_helmet_t1.png": {
   "assetId": "110836366438893",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/f821344b-d6e5-4151-a958-09eb98ff949c",
   "quyen": [
    "10788644661"
@@ -365,7 +431,7 @@
  },
  "icons/gear_repair_helmet_t2.png": {
   "assetId": "92619891429083",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/7fd395fc-1a26-4427-b4d1-8669cfb33283",
   "quyen": [
    "10788644661"
@@ -379,7 +445,7 @@
  },
  "icons/gear_repair_helmet_t3.png": {
   "assetId": "105977828267352",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/685e0aba-fc3b-4de6-b424-8050eafbb90a",
   "quyen": [
    "10788644661"
@@ -393,7 +459,7 @@
  },
  "icons/gear_repair_helmet_t4.png": {
   "assetId": "88433699164226",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/1ee310bd-2f11-4566-b83d-93070487d256",
   "quyen": [
    "10788644661"
@@ -407,7 +473,7 @@
  },
  "icons/gear_repair_helmet_t5.png": {
   "assetId": "86405426204657",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/34a04435-3b98-41b5-adc8-fb3fcc017267",
   "quyen": [
    "10788644661"
@@ -421,7 +487,7 @@
  },
  "icons/gear_repair_helmet_t6.png": {
   "assetId": "107886536989392",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/cda6da80-1cec-4246-ab9e-c3d274ccd4a3",
   "quyen": [
    "10788644661"
@@ -435,7 +501,7 @@
  },
  "icons/gear_repair_helmet_t7.png": {
   "assetId": "140264380899878",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/bb250492-8d4d-4f64-8a0d-567cb4705d7f",
   "quyen": [
    "10788644661"
@@ -447,9 +513,42 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/gear_rig_heavy.png": {
+  "assetId": "113243181126394",
+  "duyet": "Approved",
+  "op": "operations/da60ab7c-7a84-4ab2-8059-ad66c40ba628",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "1cb60a9184f6b2ca8cb07f57affeefcf9e471d0e",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/gear_rig_light.png": {
+  "assetId": "77592719116801",
+  "duyet": "Approved",
+  "op": "operations/966b2db1-152b-4ee6-8110-9778c2965706",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "e71bca7d128b93c99f06b64acd9903a5a1f6ff2a",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/gear_rig_standard.png": {
+  "assetId": "118935571621124",
+  "duyet": "Approved",
+  "op": "operations/64a4aa44-5997-4fb8-a8fa-ce808572ba76",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "06bb998d6a133db61be371463dc1d65c03e23c5e",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/item_canned_food.png": {
   "assetId": "73543181130613",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/bb1ddf4d-191f-491f-bfb2-e4e492628173",
   "quyen": [
    "10788644661"
@@ -463,7 +562,7 @@
  },
  "icons/item_energy_drink.png": {
   "assetId": "109627939685054",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/918b455e-dc6b-4f5b-947a-1c3d8632ce91",
   "quyen": [
    "10788644661"
@@ -475,9 +574,42 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/item_hide.png": {
+  "assetId": "81201214851562",
+  "duyet": "Approved",
+  "op": "operations/6a39ef10-e750-439e-8d24-26f314605366",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "f194bd8a7e5a81e13b2ebb608b9c92bcbc0a8f7c",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_old_watch.png": {
+  "assetId": "83012657551336",
+  "duyet": "Approved",
+  "op": "operations/77414a83-ef0a-43d7-9c0d-8e5b1f35ccee",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "e4faf4a052594c457e255139c11ebba3ab2d4306",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/item_parts.png": {
+  "assetId": "84535402770688",
+  "duyet": "Approved",
+  "op": "operations/c7e72435-7609-443f-be3b-a8bed3b87167",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "1dd4ea4ea7ca09aa40eb6957268e2ce233bf2868",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/item_water_bottle.png": {
   "assetId": "93518841778310",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/719dcd21-a2f9-4ae4-aec7-80a2e2a185fc",
   "quyen": [
    "10788644661"
@@ -491,7 +623,7 @@
  },
  "icons/med_bandage.png": {
   "assetId": "102117689518689",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/fab5d40d-cc63-4892-9a0f-83d786f9b8fa",
   "quyen": [
    "10788644661"
@@ -505,7 +637,7 @@
  },
  "icons/med_first_aid.png": {
   "assetId": "81553998131139",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/3bbea412-607c-480c-aa52-6682c1d840e7",
   "quyen": [
    "10788644661"
@@ -519,7 +651,7 @@
  },
  "icons/med_gauze.png": {
   "assetId": "117435564124266",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/6f84173d-7135-4101-bd34-247e8a5a038e",
   "quyen": [
    "10788644661"
@@ -533,7 +665,7 @@
  },
  "icons/med_painkillers.png": {
   "assetId": "88835154725462",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/70627116-2a7d-4490-a41b-06cecd014bc0",
   "quyen": [
    "10788644661"
@@ -547,7 +679,7 @@
  },
  "icons/med_splint.png": {
   "assetId": "80442991369633",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/0b3ad89d-7eb7-4dc7-b2f4-9d2b7ee51610",
   "quyen": [
    "10788644661"
@@ -561,7 +693,7 @@
  },
  "icons/med_surgical_kit.png": {
   "assetId": "75127598215875",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/9243e19a-78d4-416a-995c-3b5c43126093",
   "quyen": [
    "10788644661"
@@ -575,7 +707,7 @@
  },
  "icons/med_trauma_kit.png": {
   "assetId": "78773695201647",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/47c644f4-2391-4b62-b478-a24435fba826",
   "quyen": [
    "10788644661"
@@ -776,7 +908,7 @@
  },
  "icons/wpn_knife.png": {
   "assetId": "85120098321348",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/057aba6f-7bd7-4338-8617-d8e610834339",
   "quyen": [
    "10788644661"
@@ -790,7 +922,7 @@
  },
  "icons/wpn_mg_sample.png": {
   "assetId": "73053361493436",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/af65fc8b-912e-41a3-82d8-f2239a7977b9",
   "quyen": [
    "10788644661"
@@ -804,7 +936,7 @@
  },
  "icons/wpn_pistol_sample.png": {
   "assetId": "112221609707738",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/bda3b1dc-5aca-40e1-948f-413c0b7520cc",
   "quyen": [
    "10788644661"
@@ -818,7 +950,7 @@
  },
  "icons/wpn_rifle_sample.png": {
   "assetId": "79538731656036",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/5fe1a154-c746-42f2-a8fa-65d94c296f30",
   "quyen": [
    "10788644661"
@@ -832,7 +964,7 @@
  },
  "icons/wpn_shotgun_sample.png": {
   "assetId": "101738352887835",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/fac87ceb-49d3-440b-a78e-e6e2562fd2ba",
   "quyen": [
    "10788644661"
@@ -846,7 +978,7 @@
  },
  "icons/wpn_smg_sample.png": {
   "assetId": "138757751124388",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/1d637000-bb30-4aca-b20c-65c6ee715f20",
   "quyen": [
    "10788644661"
@@ -860,7 +992,7 @@
  },
  "icons/wpn_sniper_sample.png": {
   "assetId": "106920929409641",
-  "duyet": "Reviewing",
+  "duyet": "Approved",
   "op": "operations/590643ff-90bb-4233-ac4d-13fdc9bc9afc",
   "quyen": [
    "10788644661"
