@@ -13,7 +13,25 @@ export type Sign = {
 	onScreen: boolean,
 }
 
+-- Khung chữ nhật trên màn hình: góc trên trái và cỡ (điểm ảnh).
+export type Rect = { x: number, y: number, w: number, h: number }
+
 local LabelDeclutter = {}
+
+-- `rect` không đè lên khung nào trong `others` (chạm mép thì không tính là đè).
+function LabelDeclutter.free(rect: Rect, others: { Rect }): boolean
+	for _, other in others do
+		if
+			rect.x < other.x + other.w
+			and other.x < rect.x + rect.w
+			and rect.y < other.y + other.h
+			and other.y < rect.y + rect.h
+		then
+			return false
+		end
+	end
+	return true
+end
 
 local function overlaps(a: Sign, b: Sign, gap: number): boolean
 	return math.abs(a.x - b.x) * 2 < a.width + b.width + gap * 2
