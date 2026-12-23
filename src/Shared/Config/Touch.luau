@@ -90,16 +90,16 @@ Touch.quickPick = {
 
 -- Ảnh icon nút: assets/export/icons/ui_touch_*.png (vẽ lại từ các hình t-* trong docs/design/GD1/nguon/sprites.js,
 -- 256 x 256, trắng trên nền trong), tải lên bằng tools/models/tai_len.py.
--- Chưa tải lên thì để nil: nút hiện ký tự tạm.
+-- Tải lên 23/12 (Approved, quyền Use cho game Dev; mã ghi trong assets/export/tai_len.json). Để nil thì nút hiện ký tự tạm.
 Touch.icons = {
-	fire = nil :: string?,
-	aim = nil :: string?,
-	reload = nil :: string?,
-	roll = nil :: string?,
-	run = nil :: string?,
-	hand = nil :: string?,
-	bag = nil :: string?,
-	bulb = nil :: string?,
+	fire = "rbxassetid://98305026863303" :: string?,
+	aim = "rbxassetid://135991724531121" :: string?,
+	reload = "rbxassetid://75179962989170" :: string?,
+	roll = "rbxassetid://71268224783751" :: string?,
+	run = "rbxassetid://139931679155847" :: string?,
+	hand = "rbxassetid://80870644788789" :: string?,
+	bag = "rbxassetid://128271643339033" :: string?,
+	bulb = "rbxassetid://70532318436441" :: string?,
 }
 
 return table.freeze(Touch)
