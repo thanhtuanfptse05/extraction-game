@@ -71,17 +71,18 @@ local heights: { [string]: number } = {
 
 -- Hình nhỏ của màn phòng riêng, thang máy, gói khởi đầu (bản vẽ GĐ2.6, ký hiệu b-* trong docs/design/GD2/nguon/gd2.js
 -- và g-lock của GĐ1): ảnh assets/export/icons/ui_room_*.png 128 x 128, tải lên bằng tools/models/tai_len.py.
--- Chưa tải lên thì để nil: chỗ của hình vẫn giữ nhưng để trống.
+-- Tải lên 23/12 (Approved, quyền Use cho game Dev; mã ghi trong assets/export/tai_len.json). Để nil thì chỗ của hình
+-- vẫn giữ nhưng để trống.
 local icons = {
-	chest = nil :: string?,
-	bench = nil :: string?,
-	bed = nil :: string?,
-	rack = nil :: string?,
-	lift = nil :: string?,
-	mail = nil :: string?,
-	eye = nil :: string?,
-	user = nil :: string?,
-	lock = nil :: string?,
+	chest = "rbxassetid://140446450931062" :: string?,
+	bench = "rbxassetid://83564404503704" :: string?,
+	bed = "rbxassetid://130506997154913" :: string?,
+	rack = "rbxassetid://136362526361196" :: string?,
+	lift = "rbxassetid://116478636682419" :: string?,
+	mail = "rbxassetid://93690620114810" :: string?,
+	eye = "rbxassetid://70994676716676" :: string?,
+	user = "rbxassetid://131156064369705" :: string?,
+	lock = "rbxassetid://130723357965674" :: string?,
 }
 
 return table.freeze({
