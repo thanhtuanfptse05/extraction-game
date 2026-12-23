@@ -1776,6 +1776,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Vật cản",
 		context = "Chú thích bản đồ: khối xám",
 	},
+	["map.legend_mate"] = {
+		en = "Teammate",
+		vi = "Đồng đội",
+		context = "Chú thích bản đồ trận: chấm xanh lam là đồng đội",
+	},
 	["map.legend_quest"] = {
 		en = "Quest zone",
 		vi = "Khu nhiệm vụ",

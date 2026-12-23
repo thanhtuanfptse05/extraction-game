@@ -77,10 +77,12 @@ local function number(model: Model, name: string): number
 end
 
 -- Giây còn cứu được của một nhân vật đang gục (đồng hồ dừng khi đang được cứu: DownEndsAt = 0).
-local function bleedLeft(model: Model, now: number): number
+-- Thẻ đồng đội (MateController) dùng chung. now: workspace:GetServerTimeNow().
+function DownController.bleedLeft(model: Model, now: number): number
 	local endsAt = number(model, Attributes.DownEndsAt)
 	return if endsAt > 0 then math.max(0, endsAt - now) else number(model, Attributes.DownLeft)
 end
+local bleedLeft = DownController.bleedLeft
 
 local function isDowned(model: Model?): boolean
 	return model ~= nil and model:GetAttribute(Attributes.Downed) == true

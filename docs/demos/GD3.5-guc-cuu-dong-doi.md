@@ -33,7 +33,7 @@ Ba bước, mỗi bước một PR nhỏ:
 - Bước 1: `src/Shared/Config/Downed.luau`, `src/Shared/Util/Downed.luau`, `src/Shared/Util/Watch.luau`, `tests/Downed.spec.luau`, `tests/Watch.spec.luau`, phiếu này.
 - Bước 2: `RaidService`, `CombatService`, `EnemyService` (phần chọn mục tiêu), một service mới cho gục và cứu.
 - Bước 3a (bảng 4, 5): `DownController` (danh sách đồng đội, giữ F cứu, giữ X bỏ cuộc, dấu đồng đội gục ở mép màn), `UI/DownHud` (khung gục, thanh đếm, khung đang được cứu, dòng giữ để cứu, khung đang cứu, viền đỏ), `UI/DownState` (dùng chung với cụm cảm ứng), `Util/EdgeMark` (dấu mép màn, có test), `TouchController` (đang gục: ẩn nút đánh, nút đỏ ✕ giữ để bỏ cuộc; gần đồng đội gục: nút tương tác giữ để cứu), `WatchController`, `UI/WatchScreen` (bảng chọn xem đồng đội hay về căn cứ, màn đang xem), `CameraController.watch`, `RaidController` (hỏi xem trước khi hiện tổng kết), 23 khóa chuỗi `down.*`, `mate.*`, `watch.*`.
-- Bước 3b (bảng 3): thẻ đồng đội, tên và máu trên đầu, chấm xanh trên bản đồ nhỏ và bản đồ lớn.
+- Bước 3b (bảng 3): `MateController`, `UI/MateCards` (thẻ đồng đội: sống, gục đếm giây, chết, đã rút; PC góc trên trái và báo ngắn xuống dưới thẻ, điện thoại cạnh nút balo), `UI/MateTag` (tên xanh lam và máu trên đầu, vật cản che thì ẩn), `UI/MateRoster`, chấm xanh lam trên `UI/Minimap` (bám mép vòng) và `UI/MapScreen` (thêm dòng chú thích "Đồng đội"), `Util/MateView` (có test).
 - Bước 3: `MinimapController`, `UI/{RaidHud,Minimap,MapScreen,SummaryScreen}`, controller và màn UI mới, `Localization/Strings.luau` (chỉ thêm khóa).
 
 ## Cách xem (Tuán tự làm, một lần ở cuối GĐ3)

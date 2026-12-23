@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local MateView = require(ReplicatedStorage.Shared.Util.MateView)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
 local InputMode = require(script.Parent.InputMode)
@@ -18,6 +19,8 @@ local Theme = require(script.Parent.Theme)
 export type Minimap = {
 	-- Vị trí người chơi (x, z theo stud) và hướng nhìn (x, z); nil = ẩn dấu người chơi.
 	setPlayer: (x: number?, z: number?, lookX: number?, lookZ: number?) -> (),
+	-- Đồng đội (x, z theo stud): chấm xanh lam, ra ngoài vòng thì bám mép vòng (bản vẽ GĐ3.1-3 mục 3).
+	setMates: (points: { MatePoint }) -> (),
 	-- Vẽ lại các hình tĩnh (stud).
 	setShapes: (shapes: { MinimapShapes.Shape }) -> (),
 	-- Bấm hay chạm vào bản đồ nhỏ (mở bản đồ toàn màn, bản vẽ GĐ1.6-9f, 9g).
@@ -26,6 +29,8 @@ export type Minimap = {
 	-- Gỡ bản đồ nhỏ (UI/HudSwap dựng lại khi đổi kiểu máy).
 	destroy: () -> (),
 }
+
+export type MatePoint = { x: number, z: number }
 
 -- Màu theo bản vẽ 9a (nền xanh nhạt, vật cản xám đậm, viền khung xám than).
 local FILL = Color3.fromRGB(194, 226, 161)
@@ -36,6 +41,8 @@ local ZONE = Color3.fromRGB(236, 244, 226)
 local BUILDING = Color3.fromRGB(120, 106, 92)
 local WATER = Color3.fromRGB(110, 170, 205)
 local PLAYER = Color3.fromRGB(30, 34, 42)
+local MATE = Color3.fromHex("#3B82F6") -- chấm đồng đội xanh lam (bản vẽ GĐ3.1-3)
+local MATE_DOT = 10
 
 local Minimap = {}
 
@@ -194,6 +201,34 @@ function Minimap.create(parent: Instance): Minimap
 	nose.ZIndex = 6
 	nose.Parent = arrow
 
+	-- Chấm đồng đội: nằm trên khung (ngoài lớp cắt) để chấm bám mép vẫn thấy trọn.
+	local mateDots: { Frame } = {}
+	local playerX: number? = nil
+	local playerZ: number? = nil
+	local function mateDot(index: number): Frame
+		local existing = mateDots[index]
+		if existing then
+			return existing
+		end
+		local mate = Instance.new("Frame")
+		mate.Name = "Mate" .. index
+		mate.AnchorPoint = Vector2.new(0.5, 0.5)
+		mate.Size = UDim2.fromOffset(MATE_DOT, MATE_DOT)
+		mate.BackgroundColor3 = MATE
+		mate.BorderSizePixel = 0
+		mate.ZIndex = 5
+		mate.Parent = panel
+		local mateCorner = Instance.new("UICorner")
+		mateCorner.CornerRadius = UDim.new(0.5, 0)
+		mateCorner.Parent = mate
+		local mateStroke = Instance.new("UIStroke")
+		mateStroke.Color = RIM
+		mateStroke.Thickness = 1.5
+		mateStroke.Parent = mate
+		mateDots[index] = mate
+		return mate
+	end
+
 	-- Cả khung là nút: bấm hay chạm thì mở bản đồ toàn màn. Chữ phím M dưới khung (PC).
 	local hit = Instance.new("TextButton")
 	hit.Name = "Open"
@@ -214,6 +249,7 @@ function Minimap.create(parent: Instance): Minimap
 
 	return {
 		setPlayer = function(x: number?, z: number?, lookX: number?, lookZ: number?)
+			playerX, playerZ = x, z
 			if x == nil or z == nil then
 				arrow.Visible = false
 				return
@@ -224,6 +260,22 @@ function Minimap.create(parent: Instance): Minimap
 			if lookX and lookZ and (lookX ~= 0 or lookZ ~= 0) then
 				-- Mũi mặc định chỉ lên trên (-z); quay theo chiều kim đồng hồ.
 				arrow.Rotation = math.deg(math.atan2(lookX, -lookZ))
+			end
+		end,
+		setMates = function(points: { MatePoint })
+			local px, pz = playerX, playerZ
+			local count = if px and pz then #points else 0
+			for index = 1, math.max(count, #mateDots) do
+				local point = if index <= count then points[index] else nil
+				if point and px and pz then
+					local dx, dy =
+						MateView.clamp((point.x - px) * perStud, (point.z - pz) * perStud, radius - MATE_DOT / 2 - 1)
+					local mate = mateDot(index)
+					mate.Position = UDim2.new(0.5, dx, 0.5, dy)
+					mate.Visible = true
+				elseif mateDots[index] then
+					mateDots[index].Visible = false
+				end
 			end
 		end,
 		onClick = function(callback: () -> ())
