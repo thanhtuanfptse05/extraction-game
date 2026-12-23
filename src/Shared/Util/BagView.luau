@@ -443,4 +443,14 @@ function BagView.pressInside(press: Point, origin: Point, size: Point): boolean
 	return press.x >= origin.x and press.x <= origin.x + size.x and press.y >= origin.y and press.y <= origin.y + size.y
 end
 
+-- Vị trí bóng món khi kéo, theo tỉ lệ của lớp phủ (origin, size: AbsolutePosition, AbsoluteSize của lớp phủ), để
+-- UIScale của màn không làm lệch. Vị trí con trỏ dùng nguyên, không cộng GuiInset (lỗi P2 ngày 23/12: bóng nằm dưới
+-- con trỏ đúng bằng độ cao thanh trên). nil khi lớp phủ chưa có kích thước.
+function BagView.ghostScale(press: Point, origin: Point, size: Point): Point?
+	if size.x <= 0 or size.y <= 0 then
+		return nil
+	end
+	return { x = (press.x - origin.x) / size.x, y = (press.y - origin.y) / size.y }
+end
+
 return BagView
