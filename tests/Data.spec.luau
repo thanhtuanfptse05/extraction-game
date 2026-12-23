@@ -5,6 +5,7 @@ local Strings = require("../src/Shared/Localization/Strings")
 local Items = require("../src/Shared/Data/Items")
 local Weapons = require("../src/Shared/Data/Weapons")
 local Enemies = require("../src/Shared/Data/Enemies")
+local EnemyConfig = require("../src/Shared/Config/Enemies")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Kit = require("../src/Shared/Data/Kit")
 local RoomObjects = require("../src/Shared/Data/RoomObjects")
@@ -145,12 +146,11 @@ return function(t)
 		end
 	end)
 
-	t.test("túi đeo ngực có trong bảng loot (màn balo đã có ô túi ngực)", function()
+	-- Từ D-105 trang bị không còn trong hòm: túi đeo ngực tìm được trên xác lính.
+	t.test("túi đeo ngực tìm được trong trận (màn balo đã có ô túi ngực)", function()
 		local found: { [string]: boolean } = {}
-		for _, loot in LootTables.byId do
-			for _, entry in loot.entries do
-				found[entry.item] = true
-			end
+		for _, entry in EnemyConfig.corpseKeep.pocket do
+			found[entry.item] = true
 		end
 		for id, def in Items.byId do
 			if def.kind == "rig" then

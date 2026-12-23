@@ -1,84 +1,73 @@
 --!strict
--- Bảng tỉ lệ ra đồ chặng A (kế hoạch A6): rương ở trại lớn tốt hơn. Thông số tạm.
--- GĐ1.0: thêm đồ của bộ món GĐ1 (đạn các cấp, giáp, đồ sửa, đồ y tế, balo, đèn, súng) để chơi thử tìm được.
--- Rương thường ra đồ cấp thấp, rương trại lớn ra đồ cấp cao hơn. TẠM, bảng thật ở vòng thiết kế map.
--- 20/12: túi đeo ngực (D-084) vào rương khi màn balo đã có ô túi ngực: túi nhẹ ở rương thường, túi vừa
--- và túi nặng ở rương trại lớn.
+-- Bảng tỉ lệ ra đồ. Hòm của map chỉ ra đồ giá trị, vật liệu và tiền (D-105); cấp hòm là độ hiếm của đồ bên trong.
+-- Súng, đạn, giáp, đồ y tế, đồ ăn trong trận lấy từ xác kẻ địch (Config/Enemies.corpseKeep).
+-- Mọi con số là TẠM, bản demo (phiếu docs/demos/GD3.9-do-trong-hom.md): `CRATES` là trọng số của cả nhóm, chia đều cho
+-- các món trong nhóm.
 
 local Types = require("../Contracts/Types")
 
+-- Nhóm đồ của hòm: đồ giá trị theo bậc hiếm, vật liệu, tiền.
+local GROUPS: { [string]: { string } } = {
+	rank1 = { "item_usb_drive", "item_parts", "item_hard_drive" },
+	rank2 = { "item_old_watch", "item_smartphone", "item_camera" },
+	rank3 = { "item_tablet", "item_gold_ring", "item_laptop", "item_antique_vase" },
+	rank4 = { "item_gold_watch", "item_gold_necklace", "item_gemstone", "item_gold_bar" },
+	material = {
+		"item_scrap_metal",
+		"item_fabric",
+		"item_bolts",
+		"item_duct_tape",
+		"item_copper_wire",
+		"item_batteries",
+	},
+	cash = { "item_cash_bundle" },
+}
+
+local AMOUNT: { [string]: { min: number, max: number } } = {
+	material = { min = 1, max = 3 },
+	cash = { min = 1, max = 2 },
+}
+
+-- Số chia hết cho mọi cỡ nhóm (1, 3, 4, 6) để trọng số từng món là số nguyên (LootRoll bốc bằng số nguyên).
+local SHARE = 12
+
+type CrateSpec = { id: string, rolls: { min: number, max: number }, groups: { [string]: number } }
+
+local TIER1 = { rank1 = 40, rank2 = 8, material = 45, cash = 7 }
+local TIER2 = { rank1 = 25, rank2 = 30, rank3 = 5, material = 30, cash = 10 }
+local TIER3 = { rank2 = 35, rank3 = 40, rank4 = 5, cash = 20 }
+local TIER4 = { rank2 = 10, rank3 = 40, rank4 = 30, cash = 20 }
+
+local CRATES: { CrateSpec } = {
+	{ id = "loot_crate_tier1", rolls = { min = 1, max = 2 }, groups = TIER1 },
+	{ id = "loot_crate_tier2", rolls = { min = 2, max = 3 }, groups = TIER2 },
+	{ id = "loot_crate_tier3", rolls = { min = 2, max = 4 }, groups = TIER3 },
+	{ id = "loot_crate_tier4", rolls = { min = 3, max = 5 }, groups = TIER4 },
+	-- Hòm không ghi cấp (map xám): rương thường như cấp 1, rương trại lớn như cấp 3.
+	{ id = "loot_crate_basic", rolls = { min = 1, max = 2 }, groups = TIER1 },
+	{ id = "loot_crate_camp_big", rolls = { min = 2, max = 4 }, groups = TIER3 },
+}
+
+local function crateTable(spec: CrateSpec): Types.LootTable
+	local entries: { Types.LootEntry } = {}
+	-- Đi theo thứ tự cố định để cùng một số bốc luôn ra cùng một món.
+	for _, name in { "rank1", "rank2", "rank3", "rank4", "material", "cash" } do
+		local weight = spec.groups[name]
+		if weight then
+			local items = GROUPS[name]
+			local amount = AMOUNT[name] or { min = 1, max = 1 }
+			for _, item in items do
+				table.insert(
+					entries,
+					{ item = item, weight = weight * SHARE // #items, min = amount.min, max = amount.max }
+				)
+			end
+		end
+	end
+	return { id = spec.id, rolls = spec.rolls, entries = entries }
+end
+
 local list: { Types.LootTable } = {
-	{
-		id = "loot_crate_basic",
-		rolls = { min = 1, max = 3 },
-		entries = {
-			{ item = "ammo_rifle_sample", weight = 3, min = 10, max = 30 },
-			{ item = "med_bandage", weight = 2, min = 1, max = 1 },
-			{ item = "item_energy_drink", weight = 2, min = 1, max = 1 },
-			{ item = "item_canned_food", weight = 2, min = 1, max = 1 },
-			{ item = "item_water_bottle", weight = 2, min = 1, max = 1 },
-			{ item = "item_parts", weight = 3, min = 1, max = 1 },
-			{ item = "item_old_watch", weight = 1, min = 1, max = 1 },
-			{ item = "ammo_pistol_t1", weight = 2, min = 10, max = 30 },
-			{ item = "ammo_smg_t1", weight = 2, min = 15, max = 40 },
-			{ item = "ammo_shotgun_t1", weight = 2, min = 6, max = 16 },
-			{ item = "ammo_rifle_t2", weight = 2, min = 10, max = 30 },
-			{ item = "med_gauze", weight = 2, min = 1, max = 1 },
-			{ item = "med_splint", weight = 1, min = 1, max = 1 },
-			{ item = "med_painkillers", weight = 1, min = 1, max = 1 },
-			{ item = "gear_armor_t1", weight = 1, min = 1, max = 1 },
-			{ item = "gear_helmet_t1", weight = 1, min = 1, max = 1 },
-			{ item = "gear_repair_armor_t1", weight = 1, min = 1, max = 1 },
-			{ item = "gear_repair_helmet_t1", weight = 1, min = 1, max = 1 },
-			{ item = "gear_backpack_small", weight = 1, min = 1, max = 1 },
-			{ item = "gear_rig_light", weight = 1, min = 1, max = 1 },
-			{ item = "gear_flashlight", weight = 1, min = 1, max = 1 },
-			{ item = "wpn_pistol_sample", weight = 1, min = 1, max = 1 },
-		},
-	},
-	{
-		id = "loot_crate_camp_big",
-		rolls = { min = 3, max = 5 },
-		entries = {
-			{ item = "ammo_rifle_sample", weight = 4, min = 20, max = 40 },
-			{ item = "med_bandage", weight = 3, min = 1, max = 1 },
-			{ item = "item_energy_drink", weight = 2, min = 1, max = 1 },
-			{ item = "item_canned_food", weight = 2, min = 1, max = 1 },
-			{ item = "item_water_bottle", weight = 2, min = 1, max = 1 },
-			{ item = "item_parts", weight = 3, min = 1, max = 1 },
-			{ item = "item_old_watch", weight = 3, min = 1, max = 1 },
-			{ item = "ammo_rifle_t3", weight = 3, min = 10, max = 30 },
-			{ item = "ammo_rifle_t4", weight = 2, min = 10, max = 30 },
-			{ item = "ammo_rifle_t5", weight = 1, min = 10, max = 20 },
-			{ item = "ammo_rifle_t6", weight = 1, min = 5, max = 15 },
-			{ item = "ammo_rifle_t7", weight = 1, min = 5, max = 10 },
-			{ item = "ammo_pistol_t3", weight = 2, min = 10, max = 30 },
-			{ item = "ammo_smg_t3", weight = 2, min = 15, max = 40 },
-			{ item = "ammo_shotgun_t3", weight = 2, min = 6, max = 16 },
-			{ item = "ammo_sniper_t1", weight = 2, min = 5, max = 15 },
-			{ item = "ammo_sniper_t3", weight = 1, min = 5, max = 10 },
-			{ item = "ammo_mg_t1", weight = 2, min = 30, max = 80 },
-			{ item = "ammo_mg_t3", weight = 1, min = 20, max = 60 },
-			{ item = "med_first_aid", weight = 2, min = 1, max = 1 },
-			{ item = "med_trauma_kit", weight = 1, min = 1, max = 1 },
-			{ item = "med_surgical_kit", weight = 1, min = 1, max = 1 },
-			{ item = "gear_armor_t3", weight = 2, min = 1, max = 1 },
-			{ item = "gear_armor_t4", weight = 1, min = 1, max = 1 },
-			{ item = "gear_armor_t5", weight = 1, min = 1, max = 1 },
-			{ item = "gear_helmet_t3", weight = 2, min = 1, max = 1 },
-			{ item = "gear_helmet_t4", weight = 1, min = 1, max = 1 },
-			{ item = "gear_repair_armor_t3", weight = 1, min = 1, max = 1 },
-			{ item = "gear_repair_helmet_t3", weight = 1, min = 1, max = 1 },
-			{ item = "gear_backpack_large", weight = 1, min = 1, max = 1 },
-			{ item = "gear_rig_standard", weight = 1, min = 1, max = 1 },
-			{ item = "gear_rig_heavy", weight = 1, min = 1, max = 1 },
-			{ item = "gear_headlamp", weight = 1, min = 1, max = 1 },
-			{ item = "wpn_smg_sample", weight = 1, min = 1, max = 1 },
-			{ item = "wpn_shotgun_sample", weight = 1, min = 1, max = 1 },
-			{ item = "wpn_sniper_sample", weight = 1, min = 1, max = 1 },
-			{ item = "wpn_mg_sample", weight = 1, min = 1, max = 1 },
-		},
-	},
 	{
 		-- Balo của xác lính: đồ để bán (D-105). Súng, đạn, giáp, đồ y tế lính đang mang thì theo tỷ lệ trong
 		-- Config/Enemies.corpseKeep.
@@ -105,6 +94,9 @@ local list: { Types.LootTable } = {
 local byId: { [string]: Types.LootTable } = {}
 for _, loot in list do
 	byId[loot.id] = loot
+end
+for _, spec in CRATES do
+	byId[spec.id] = crateTable(spec)
 end
 
 return {

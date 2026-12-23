@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="../../GD1/nguon/style.css">
+<style>
+body{margin:0;background:#10141d}
+#b{width:1400px;padding:34px 36px;box-sizing:border-box;font:500 17px/1.35 Kanit;color:#dfe4ee}
+h1{font:800 34px/1.1 Kanit;margin:0 0 6px;color:#fff}h2{font:800 22px/1.1 Kanit;margin:26px 0 12px;color:#fff}
+p{margin:0;color:#a8b1c2}
+.row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.lab{width:150px;font:800 20px/1.15 Kanit}.lab small{display:block;font:500 14px/1.3 Kanit;color:#a8b1c2}
+.it{width:196px;background:#fdf1cf;border:3px solid #4A5060;border-radius:14px;overflow:hidden;color:#2b303b;text-align:center}
+.it img{width:112px;height:112px;margin:6px 0 0}
+.it b{display:block;font:700 17px/1.2 Kanit}.it i{display:block;font:500 13px/1.2 Kanit;color:#6d7484}
+.it u{display:block;text-decoration:none;font:800 18px/1 Kanit;padding:6px 0 8px}.it s{display:block;height:9px}
+table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;border-top:1px solid #2c3446;text-align:left}th{font:700 15px Kanit;color:#a8b1c2}
+td b{color:#fff}
+</style></head><body><div id="b"></div>
+<script>
+const C=["#FFFFFF","#5BBF62","#4C9BF0","#A66BF0"];
+const V=[["Bậc 1","Thường",[["usb_drive","USB","USB drive",40],["parts","Linh kiện","Parts",60],["hard_drive","Ổ cứng","Hard drive",70]]],
+["Bậc 2","Khá",[["old_watch","Đồng hồ cũ","Old watch",120],["smartphone","Điện thoại","Smartphone",150],["camera","Máy ảnh","Camera",180]]],
+["Bậc 3","Hiếm",[["tablet","Máy tính bảng","Tablet",280],["gold_ring","Nhẫn vàng","Gold ring",320],["laptop","Máy tính xách tay","Laptop",400],["antique_vase","Bình cổ","Antique vase",450]]],
+["Bậc 4","Rất hiếm",[["gold_watch","Đồng hồ vàng","Gold watch",700],["gold_necklace","Dây chuyền vàng","Gold necklace",750],["gemstone","Đá quý","Gemstone",1000],["gold_bar","Vàng thỏi","Gold bar",1200]]]];
+const M=[["scrap_metal","Sắt vụn","Scrap metal",20],["fabric","Vải","Fabric",15],["bolts","Bu lông, đai ốc","Bolts and nuts",20],["duct_tape","Băng keo","Duct tape",25],["copper_wire","Dây đồng","Copper wire",30],["batteries","Pin","Batteries",35]];
+const it=(x,c)=>`<div class="it"><img src="../../../../assets/export/icons/item_${x[0]}.png"><b>${x[1]}</b><i>${x[2]}</i><u>${x[3].toLocaleString("vi")}</u><s style="background:${c}"></s></div>`;
+b.innerHTML=`<h1>Đồ trong hòm · bản demo</h1><p>Hình lấy từ model có sẵn trong Model Game. Số dưới tên là giá trị, tất cả là số tạm.</p>
+<h2>Đồ giá trị: 14 món, 4 bậc hiếm</h2>${V.map((v,i)=>`<div class="row"><div class="lab" style="color:${C[i]}">${v[0]}<small>${v[1]}</small></div>${v[2].map(x=>it(x,C[i])).join("")}</div>`).join("")}
+<h2>Vật liệu và tiền</h2><div class="row">${M.map(x=>it(x,C[0])).join("")}</div><div class="row">${it(["cash_bundle","Bó tiền","Cash bundle",100],C[1])}<p>Vật liệu cùng loại chồng tới 10 cái một ô, bó tiền chồng tới 10 bó một ô.</p></div>
+<h2>Hòm nào ra gì</h2><table><tr><th>Hòm</th><th>Số món</th><th>Thường ra</th><th>Thỉnh thoảng</th><th>Số hòm trên map</th></tr>
+<tr><td><b>Cấp 1</b></td><td>1 đến 2</td><td>Vật liệu, đồ bậc 1</td><td>Đồ bậc 2, bó tiền</td><td>313</td></tr>
+<tr><td><b>Cấp 2</b></td><td>2 đến 3</td><td>Vật liệu, đồ bậc 1 và 2</td><td>Đồ bậc 3, bó tiền</td><td>143</td></tr>
+<tr><td><b>Cấp 3</b></td><td>2 đến 4</td><td>Đồ bậc 2 và 3, bó tiền</td><td>Đồ bậc 4</td><td>93</td></tr>
+<tr><td><b>Cấp 4</b></td><td>3 đến 5</td><td>Đồ bậc 3 và 4, bó tiền</td><td>Đồ bậc 2</td><td>17</td></tr></table>`;
+</script></body></html>

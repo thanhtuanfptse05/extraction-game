@@ -22,6 +22,26 @@ Icons.byKey = table.freeze({
 	item_old_watch = 83012657551336 :: number?, -- Valuables/V01_VintageWatch
 	item_parts = 84535402770688 :: number?, -- Crafting Materials/M06_ElectronicComponents
 	item_hide = 81201214851562 :: number?, -- Crafting Materials/M15_Leather (tạm, là da thuộc)
+	-- Đồ trong hòm (GĐ3.9), chưa tải lên.
+	item_usb_drive = nil :: number?, -- Valuables/V11_USBFlashDrive
+	item_hard_drive = nil :: number?, -- Valuables/V10_HardDrive
+	item_smartphone = nil :: number?, -- Valuables/V07_Smartphone
+	item_camera = nil :: number?, -- Valuables/V06_DigitalCamera
+	item_tablet = nil :: number?, -- Valuables/V08_Tablet
+	item_gold_ring = nil :: number?, -- Valuables/V03_GoldRing
+	item_laptop = nil :: number?, -- Valuables/V09_Laptop
+	item_antique_vase = nil :: number?, -- Valuables/V13_AntiqueVase
+	item_gold_watch = nil :: number?, -- Valuables/V02_GoldWatch
+	item_gold_necklace = nil :: number?, -- Valuables/V04_GoldNecklace
+	item_gemstone = nil :: number?, -- Valuables/V14_Gemstone
+	item_gold_bar = nil :: number?, -- Valuables/V05_GoldBar
+	item_cash_bundle = nil :: number?, -- Valuables/V15_CashBundle
+	item_scrap_metal = nil :: number?, -- Crafting Materials/M01_ScrapMetal
+	item_fabric = nil :: number?, -- Crafting Materials/M14_Fabric
+	item_bolts = nil :: number?, -- Crafting Materials/M12_BoltsAndNuts
+	item_duct_tape = nil :: number?, -- Crafting Materials/M16_DuctTape
+	item_copper_wire = nil :: number?, -- Crafting Materials/M04_CopperWire
+	item_batteries = nil :: number?, -- Crafting Materials/M08_Battery
 })
 
 -- Tất cả khóa icon (để test đối chiếu với tệp ảnh).
@@ -38,6 +58,25 @@ Icons.keys = table.freeze({
 	"item_old_watch",
 	"item_parts",
 	"item_hide",
+	"item_usb_drive",
+	"item_hard_drive",
+	"item_smartphone",
+	"item_camera",
+	"item_tablet",
+	"item_gold_ring",
+	"item_laptop",
+	"item_antique_vase",
+	"item_gold_watch",
+	"item_gold_necklace",
+	"item_gemstone",
+	"item_gold_bar",
+	"item_cash_bundle",
+	"item_scrap_metal",
+	"item_fabric",
+	"item_bolts",
+	"item_duct_tape",
+	"item_copper_wire",
+	"item_batteries",
 })
 
 -- Hình mờ cho ô trang bị trống khi bản vẽ chọn một món riêng (5a: ô túi ngực trống lấy túi ngực vừa).
