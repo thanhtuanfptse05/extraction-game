@@ -68,7 +68,8 @@ const G = {
   "down.wait": { vi: "{name} còn {seconds} s để cứu bạn", en: "{name} has {seconds} s to revive you", de: "{name} hat {seconds} s, um dich zu retten" },
   "down.being_saved": { vi: "{name} đang cứu bạn", en: "{name} is reviving you", de: "{name} belebt dich wieder" },
   "down.locked": { vi: "Đang gục: không bắn, không dùng đồ", en: "Down: no shooting, no items", de: "Am Boden: kein Schießen, keine Gegenstände" },
-  "down.crawl": { vi: "Bò chậm được", en: "You can crawl slowly", de: "Du kannst langsam kriechen" },
+  "down.give_up": { vi: "Giữ để bỏ cuộc", en: "Hold to give up", de: "Halten, um aufzugeben" },
+  "down.giving_up": { vi: "Đang bỏ cuộc", en: "Giving up", de: "Du gibst auf" },
   "down.mate": { vi: "Gục · {seconds} s", en: "Down · {seconds} s", de: "Am Boden · {seconds} s" },
   "down.hold": { vi: "Giữ để cứu {name}", en: "Hold to revive {name}", de: "Halten, um {name} zu retten" },
   "down.saving": { vi: "Đang cứu {name}", en: "Reviving {name}", de: "{name} wird gerettet" },
@@ -274,12 +275,13 @@ add(`<section class="board" id="GD3.1-3-hud-dong-doi">
 </section>`);
 
 // ---------- Bản 4: gục và cứu ----------
+const giveUpBtn = (x, y, d, pct) => `<span style="position:absolute;left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:#c62828;border:3px solid var(--ol);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff;font:800 30px/1 Kanit;z-index:17">✕</span>` + ring(x, y, d, pct, "#ffb4a8") + `<span style="position:absolute;left:${x + d / 2}px;top:${y + d + 6}px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1.2 Kanit;color:#fff;text-shadow:0 1px 2px #000;z-index:17">${tx("down.give_up")}</span>`;
 const lockTag = (st) => `<span class="ltag" style="${st}">${SV(I_LOCK, 13, "#fff", 2.5)}${tx("down.locked")}</span>`;
 add(`<section class="board" id="GD3.1-4-guc-va-cuu">
- <h1>GĐ3.1 · Bản 4 · Gục và cứu (PC và điện thoại) · chờ Tuán duyệt</h1>
- <p class="lead">Đi tổ đội: hết máu thì gục, đồng đội cứu được trong một khoảng thời gian; đang gục thì không bắn, không dùng đồ, vẫn bị đánh tiếp và chết hẳn được; cả hai cùng gục thì cả hai chết (D-023, D-051). Số giây là ví dụ, thời gian thật là thông số tạm. Ba chỗ có nhãn ${TMP} là vẽ theo phương án Claude nghiêng về, chờ Tuán trả lời câu 2, 3, 4 của phiếu GĐ3.</p>
+ <h1>GĐ3.1 · Bản 4 · Gục và cứu (PC và điện thoại) · sửa theo luật chốt 23/12</h1>
+ <p class="lead">Đi tổ đội: hết máu thì gục, đồng đội cứu được trong 90 giây, cứu mất 7 giây, cứu dậy còn 25% máu (D-101). Đang gục thì nằm yên, không bắn, không dùng đồ; địch bỏ qua và người gục không mất máu thêm (D-102). Tối đa 2 lần gục một trận. Sửa 23/12 theo luật Tuán chốt: bỏ “bò chậm”, thêm nút giữ để bỏ cuộc.</p>
  <div class="frow">
-  ${zoomed(0.5, pcRaid(banner({ style: "top:110px", t: tx("down.you"), s: tx("down.wait", { name: MATE, seconds: 42 }), pct: 70, x: tx("down.crawl") + " (W A S D)" }) + lockTag("left:50%;bottom:150px") + mateCard({ style: "left:16px;top:16px" }), { grey: 1, red: 1, lock: 1, hp: 0, noCross: 1 }), "1 · Người gục (PC)")}
+  ${zoomed(0.5, pcRaid(banner({ style: "top:110px", t: tx("down.you"), s: tx("down.wait", { name: MATE, seconds: 42 }), pct: 70, x: kc("X", true) + " " + tx("down.give_up") }) + lockTag("left:50%;bottom:150px") + mateCard({ style: "left:16px;top:16px" }), { grey: 1, red: 1, lock: 1, hp: 0, noCross: 1 }), "1 · Người gục (PC)")}
   ${zoomed(0.5, pcRaid(mateCard({ state: "down", style: "left:16px;top:16px" }) + figure(1010, 470, 1) + dm(1040, 430) + `<span class="pr" style="top:calc(44% + 34px)">${kc("F", true)}${tx("down.hold", { name: MATE })}</span>` + dm(1560, 300, { arrow: 90, dist: 34 }), {}), "2 · Người cứu (PC): tới gần thì hiện gợi ý giữ F")}
  </div>
  <div class="frow">
@@ -288,23 +290,24 @@ add(`<section class="board" id="GD3.1-4-guc-va-cuu">
  </div>
  ${(KEYBOARD = false, "")}
  <div class="frow">
-  ${phz("5 · Người gục (điện thoại): chỉ còn cần di chuyển", { mode: "calm", noFight: 1, noStrip: 1, ann: `<div class="red"></div>` + banner({ style: "top:52px;min-width:300px;padding:8px 14px;font-size:12px", t: `<span style="font-size:20px">${tx("down.you")}</span>`, s: tx("down.wait", { name: MATE, seconds: 42 }), pct: 70, x: tx("down.crawl") }) + lockTag("left:422px;top:330px") + mateCard({ s: 1, style: "left:112px;top:60px" }) })}
+  ${phz("5 · Người gục (điện thoại): nằm yên, chỉ còn nút bỏ cuộc (giữ)", { mode: "calm", noFight: 1, noStrip: 1, ann: `<div class="red"></div>` + banner({ style: "top:52px;min-width:300px;padding:8px 14px;font-size:12px", t: `<span style="font-size:20px">${tx("down.you")}</span>`, s: tx("down.wait", { name: MATE, seconds: 42 }), pct: 70, x: tx("down.give_up") }) + lockTag("left:422px;top:330px") + mateCard({ s: 1, style: "left:112px;top:60px" }) + giveUpBtn(597, 167, 74, 40) })}
   ${phz("6 · Người cứu (điện thoại): giữ nút tương tác", { mode: "calm", f: tx("down.hold", { name: MATE }), ann: mateCard({ s: 1, state: "down", sec: 31, style: "left:112px;top:60px" }) + figure(330, 120, 1, 0.6) + dm(360, 118, { sec: 31 }).replace('class="dm"', 'class="dm" data-s="1"') + holdBar({ w: 216, fs: 12, label: tx("down.saving", { name: MATE }), sec: "2,1 s", pct: 55, sub: tx("down.release"), style: "left:304px;top:226px" }) + ring(597, 167, 74, 55, "#57c46a") })}
  </div>
  <div class="frow">
   <div><div class="fcap">Dấu gục: trên màn hình, và ở mép màn khi đồng đội nằm ngoài tầm nhìn</div><div style="display:flex;gap:24px;padding:14px 24px;background:#27382a;border-radius:10px"><span style="position:relative;display:block;width:110px;height:96px">${dm(55, 44)}</span><span style="position:relative;display:block;width:110px;height:96px">${dm(55, 44, { arrow: 90, dist: 34 })}</span><span style="position:relative;display:block;width:110px;height:96px">${dm(55, 44, { arrow: 270, dist: 12, sec: 9 })}</span></div></div>
-  <div><div class="fcap">Phóng to: bảng của người gục</div><div style="display:flex;flex-direction:column;gap:10px">${banner({ style: "position:relative;left:0;transform:none", t: tx("down.you"), s: tx("down.wait", { name: MATE, seconds: 42 }), pct: 70, x: tx("down.crawl") + " (W A S D)" })}${banner({ style: "position:relative;left:0;transform:none", g: 1, t: tx("down.being_saved", { name: MATE }), s: "2,1 s", pct: 55 })}</div></div>
-  <div><div class="fcap">Ở điểm rút khi đồng đội đang gục ${TMP}</div><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><div class="toast" style="position:relative;left:0;top:0;border-color:#c62828">${tx("down.extract_warn", { name: MATE })}</div><div class="toast" style="position:relative;left:0;top:0">${tx("down.extract_self")}</div><div class="toast" style="position:relative;left:0;top:0">${tx("down.saved", { name: MATE })}</div></div></div>
+  <div><div class="fcap">Phóng to: bảng của người gục</div><div style="display:flex;flex-direction:column;gap:10px">${banner({ style: "position:relative;left:0;transform:none", t: tx("down.you"), s: tx("down.wait", { name: MATE, seconds: 42 }), pct: 70, x: kc("X", true) + " " + tx("down.give_up") })}${banner({ style: "position:relative;left:0;transform:none", g: 1, t: tx("down.being_saved", { name: MATE }), s: "2,1 s", pct: 55 })}<div style="position:relative;height:74px">${holdBar({ w: 320, label: tx("down.giving_up"), sec: "1,2 s", pct: 40, sub: tx("down.release"), style: "left:0;top:0" }).replace("#57c46a", "#ef4040")}</div></div></div>
+  <div><div class="fcap">Ở điểm rút khi đồng đội đang gục</div><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><div class="toast" style="position:relative;left:0;top:0;border-color:#c62828">${tx("down.extract_warn", { name: MATE })}</div><div class="toast" style="position:relative;left:0;top:0">${tx("down.extract_self")}</div><div class="toast" style="position:relative;left:0;top:0">${tx("down.saved", { name: MATE })}</div></div></div>
  </div>
  ${legend([
-   "<b>Người gục</b>: màn hình ngả xám, viền đỏ. Bảng giữa mép trên ghi “Bạn đã gục” và đồng đội còn bao nhiêu giây để cứu, vạch đỏ rút dần. Hết giờ hoặc bị đánh tiếp thì chết.",
+   "<b>Người gục</b>: màn hình ngả xám, viền đỏ. Bảng giữa mép trên ghi “Bạn đã gục” và đồng đội còn bao nhiêu giây để cứu, vạch đỏ rút dần (dừng khi đang được cứu). Chết khi hết giờ, đồng đội gục, chết hoặc rút, thoát game, hoặc tự bỏ cuộc.",
    "<b>Khóa</b>: thanh vũ khí và ngăn dùng nhanh mờ đi, kèm nhãn nói rõ. Trên điện thoại các nút bắn, ngắm, thay đạn, lăn né, dùng nhanh ẩn hẳn.",
-   "<b>Bò chậm</b> " + TMP + ": người gục vẫn di chuyển được rất chậm bằng W A S D hoặc cần di chuyển, để vào chỗ nấp.",
+   "<b>Nằm yên</b>: người gục không di chuyển được. Địch không nhắm vào người gục.",
+   "<b>Bỏ cuộc</b>: giữ X khoảng 2 giây (điện thoại: giữ nút đỏ ✕, vòng chạy quanh nút) thì chết ngay. Thả ra là dừng; thanh đỏ “Đang bỏ cuộc” hiện trong lúc giữ.",
    "<b>Người cứu</b>: thẻ đồng đội chuyển đỏ và đếm ngược; dấu gục đỏ hiện trên người gục, hoặc bám mép màn kèm mũi tên và khoảng cách khi ở ngoài tầm nhìn.",
    "<b>Cứu</b>: tới gần thì hiện gợi ý “Giữ để cứu”. Giữ F (điện thoại: giữ nút tương tác) thì bảng tiến độ chạy; thả ra là dừng, nên không cần nút hủy. Vòng xanh quanh nút tương tác trên điện thoại chạy cùng thanh.",
-   "<b>Đang cứu mà bị bắn</b> " + TMP + ": vẫn cứu tiếp, chỉ dừng khi thả phím, đi ra xa hoặc chính mình gục.",
-   "<b>Được cứu</b>: người gục thấy bảng đổi sang màu xanh “đang cứu bạn”. Cứu xong, HUD trở lại bình thường, máu hồi một phần (thông số tạm).",
-   "<b>Gục trong vòng rút</b> " + TMP + ": người gục không rút được. Đồng đội đứng trong vòng thấy cảnh báo đỏ: rút đi thì người gục chết.",
+   "<b>Đang cứu mà bị bắn</b>: vẫn cứu tiếp. Người cứu phải đứng yên; thả phím, nhích đi hoặc chính mình gục thì dừng, lần sau cứu lại từ đầu.",
+   "<b>Được cứu</b>: người gục thấy bảng đổi sang màu xanh “đang cứu bạn”. Cứu xong, HUD trở lại bình thường, còn 25% máu, trạng thái xấu còn nguyên, bị bắn ngay như thường.",
+   "<b>Gục trong vòng rút</b>: người gục không rút được. Đồng đội đứng trong vòng thấy cảnh báo đỏ: rút đi thì người gục chết.",
    "<b>Cả hai cùng gục</b>: cả hai chết ngay, chuyển sang màn tổng kết. Đi một mình không có gục.",
  ])}
 </section>`);
