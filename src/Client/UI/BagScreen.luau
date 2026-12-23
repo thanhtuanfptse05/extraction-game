@@ -49,6 +49,8 @@ local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local RackPanel = require(script.Parent.RackPanel)
+local RoomIcon = require(script.Parent.RoomIcon)
+local RoomConfig = require(ReplicatedStorage.Shared.Config.Room)
 local Scale = require(script.Parent.Kit.Scale)
 local Style = require(script.Parent.Kit.Style)
 local SplitDialog = require(script.Parent.SplitDialog)
@@ -150,6 +152,9 @@ local CARD_WIDTH = 296
 local ARROW = 14 -- mũi nhọn của thẻ món
 local ARROW_AT = 45 -- tâm mũi nhọn cách đỉnh thẻ (bản vẽ: 34 + nửa mũi 11)
 local FIT_MARGIN = 6 -- khe tối thiểu giữa hàng bảng và mép màn (TẠM)
+-- Hình của thẻ theo loại vật chứa (thuộc tính ContainerKind do RoomService đặt; bản vẽ GĐ2.6-1a chú thích 1, 1b ô 4).
+local TAB_ICONS: { [string]: RoomIcon.Name } = { chest = "chest", mailbox = "mail", rack = "rack" }
+local TAB_ICON = 22
 local ZONE_FILL = "#BFE8A8" -- nền xanh nhạt của chỗ thả đang sáng (bản vẽ GĐ2.6-1b ô 2)
 local ZONE_FILL_TRANSPARENCY = 0.35
 local COMPACT_BELOW = 1100 -- bề rộng (sau UIScale) dưới mức này thì dùng bố cục điện thoại
@@ -1587,6 +1592,21 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				pad.PaddingLeft = UDim.new(0, 12)
 				pad.PaddingRight = UDim.new(0, 12)
 				pad.Parent = made
+				-- Hình rồi chữ, căn giữa theo chiều dọc.
+				local tabRow = Instance.new("UIListLayout")
+				tabRow.FillDirection = Enum.FillDirection.Horizontal
+				tabRow.VerticalAlignment = Enum.VerticalAlignment.Center
+				tabRow.SortOrder = Enum.SortOrder.LayoutOrder
+				tabRow.Padding = UDim.new(0, 8)
+				tabRow.Parent = made
+				local icon = Instance.new("ImageLabel")
+				icon.Name = "Icon"
+				icon.LayoutOrder = 1
+				icon.BackgroundTransparency = 1
+				icon.Size = UDim2.fromOffset(TAB_ICON, TAB_ICON)
+				icon.ScaleType = Enum.ScaleType.Fit
+				icon.Visible = false
+				icon.Parent = made
 				local text = Label.create({
 					name = "Text",
 					style = "small",
@@ -1594,8 +1614,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 					color = Color3.fromHex(Tokens.color.frameText),
 					parent = made,
 				})
-				text.instance.AnchorPoint = Vector2.new(0, 0.5)
-				text.instance.Position = UDim2.fromScale(0, 0.5)
+				text.instance.LayoutOrder = 2
 				made:SetAttribute("Index", index)
 				made.Activated:Connect(function()
 					local chosen = tabTargets[index]
@@ -1611,9 +1630,20 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			button.Visible = true
 			local active = target == tab.target
 			button.BackgroundColor3 = Color3.fromHex(if active then Tokens.color.white else Tokens.color.frameBottom)
+			-- Thẻ có hình (rương, hòm nhận đồ, giá): thẻ đang chọn có hình và tên, thẻ khác chỉ còn hình. Hình chưa tải
+			-- lên (Config/Room.icons nil) hay vật chứa không có hình (thùng, xác) thì hiện tên như cũ.
+			local kind = tab.target:GetAttribute("ContainerKind")
+			local iconName = if type(kind) == "string" then TAB_ICONS[kind] else nil
+			local image = if iconName then (RoomConfig.icons :: any)[iconName] else nil
+			local icon = button:FindFirstChild("Icon")
+			if icon and icon:IsA("ImageLabel") then
+				icon.Visible = image ~= nil
+				icon.Image = image or ""
+			end
 			local text = button:FindFirstChild("Text")
 			if text and text:IsA("TextLabel") then
 				text.Text = Text.get(tab.titleKey)
+				text.Visible = image == nil or active
 			end
 		end
 		for index = #tabs + 1, #tabButtons do
