@@ -17,6 +17,9 @@ Sáu bảng vẽ trong `docs/design/GD3/` (nguồn trong `docs/design/GD3/nguon/
 - **4. Gục và cứu:** phía người gục (màn xám đỏ, bảng đếm giờ, khóa thanh vũ khí và ngăn dùng nhanh) và phía người cứu (gợi ý, bảng tiến độ, dấu gục có hướng và khoảng cách).
 - **5. Xem theo đồng đội:** bảng chọn "Xem" hay "Về căn cứ" khi chết hoặc rút trước, thanh đang xem.
 
+## Sửa sau khi duyệt (23/12, luật Tuán chốt trong phiếu GĐ3, D-101, D-102)
+Bảng 4 vẽ lại: bỏ "Bò chậm được" (`down.crawl`), người gục nằm yên; thêm nút giữ để bỏ cuộc (PC giữ X khoảng 2 giây, điện thoại giữ nút đỏ ✕ có vòng chạy, thanh đỏ "Đang bỏ cuộc" khi giữ); điểm TẠM 1 và 3 thành luật; chữ mô tả theo luật mới (địch bỏ qua người gục, cứu dậy 25% máu, đứng yên khi cứu).
+
 ## Điểm vẽ TẠM (phiếu giai đoạn GĐ3 chưa chốt; Tuán duyệt cùng bản vẽ 23/12)
 1. Bị bắn khi đang cứu thì không đứt việc cứu.
 2. Người gục bò chậm được.
@@ -123,7 +126,8 @@ Tên khóa do luồng dựng chốt. Tiếng Đức trong bản vẽ chỉ để
 | `down.wait` | {name} has {seconds} s to revive you | {name} còn {seconds} s để cứu bạn |
 | `down.being_saved` | {name} is reviving you | {name} đang cứu bạn |
 | `down.locked` | Down: no shooting, no items | Đang gục: không bắn, không dùng đồ |
-| `down.crawl` | You can crawl slowly | Bò chậm được |
+| `down.give_up` | Hold to give up | Giữ để bỏ cuộc |
+| `down.giving_up` | Giving up | Đang bỏ cuộc |
 | `down.mate` | Down · {seconds} s | Gục · {seconds} s |
 | `down.hold` | Hold to revive {name} | Giữ để cứu {name} |
 | `down.saving` | Reviving {name} | Đang cứu {name} |
