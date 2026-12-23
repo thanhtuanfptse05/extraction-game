@@ -4,7 +4,7 @@
 - **Người làm:** Claude
 - **Nhánh:** `claude/project-thread-zztglf`
 - **Bản thiết kế đã duyệt:** không có UI hay model mới; lính và hòm dùng hình đang có (Tuán 23/12: "demo thì giáp, quái, hòm, dùng chung 1 model các thứ. về sau thì thay model sửa lại sau")
-- **Trạng thái:** Đã duyệt (Tuán yêu cầu 23/12: "thử demo 1 POI xem là nó sẽ như nào trong game thì tôi mới sửa đổi chỉnh sửa được"; thuộc bản demo Map1, không chờ phiếu)
+- **Trạng thái:** Xong, thay bằng phiếu DM3 (Tuán xem bản thử trong Studio 23/12 và bảo làm cho cả map; bảng `map08_p14` đã bỏ). Lúc làm: Đã duyệt (Tuán yêu cầu 23/12: "thử demo 1 POI xem là nó sẽ như nào trong game thì tôi mới sửa đổi chỉnh sửa được"; thuộc bản demo Map1, không chờ phiếu)
 
 ## Mục tiêu
 Tuán vào trận và thấy P14 Xưởng máy có đúng số lính và đúng các hòm đã đặt trên trang "Đặt điểm MAP08", để chỉnh tiếp trên trang trước khi đưa cả map vào game.

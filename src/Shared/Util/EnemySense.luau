@@ -32,6 +32,17 @@ function EnemySense.hears(dx: number, dz: number, range: number): boolean
 	return dx * dx + dz * dz <= range * range
 end
 
+-- Điểm (x, z) có cách một điểm nào trong `points` không quá `radius` stud (mặt phẳng ngang) không.
+function EnemySense.nearAny(x: number, z: number, points: { { x: number, z: number } }, radius: number): boolean
+	for _, p in points do
+		local dx, dz = x - p.x, z - p.z
+		if dx * dx + dz * dz <= radius * radius then
+			return true
+		end
+	end
+	return false
+end
+
 -- Mất dấu: lâu quá không thấy mục tiêu.
 function EnemySense.lostTrack(now: number, lastSeen: number, loseTime: number): boolean
 	return now - lastSeen >= loseTime

@@ -33,4 +33,16 @@ return function(t)
 			t.ok(mul >= 0.9 and mul < 1.1)
 		end
 	end)
+
+	t.test(
+		"gần một điểm nào đó: tính trên mặt phẳng ngang, đúng bằng bán kính vẫn tính là gần",
+		function()
+			local points = { { x = 0, z = 0 }, { x = 1000, z = 0 } }
+			t.eq(EnemySense.nearAny(300, 0, points, 350), true)
+			t.eq(EnemySense.nearAny(350, 0, points, 350), true)
+			t.eq(EnemySense.nearAny(500, 0, points, 350), false)
+			t.eq(EnemySense.nearAny(700, 0, points, 350), true)
+			t.eq(EnemySense.nearAny(0, 0, {}, 350), false)
+		end
+	)
 end

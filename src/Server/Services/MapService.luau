@@ -6,6 +6,10 @@
 --     và dựng lại mỗi trận). Chỉ đặt điểm đánh dấu, rương, đèn treo, vòng rút; chỗ lính và rương theo tọa độ.
 --   * Khu cố định: điểm rút, trại lính lớn, chỗ chừa cho khu nhiệm vụ.
 --   * Khu ngẫu nhiên mỗi trận: 1 điểm vào trong 6, 3 chỗ quái trong 6, 2 trại nhỏ trong 4.
+--   * Map có bảng `sites` (điểm địch theo tọa độ, phiếu DM3): mỗi điểm có mặt trong trận thành một thư mục Site_<tên>
+--     với chỗ từng kẻ địch (SoldierSpot, MonsterAt), hòm của điểm và đèn treo; trại kiểu cũ không dựng.
+--   * Điểm vào có ghép điểm rút (`extracts`): chỉ dựng vòng và điểm đánh dấu của các điểm rút đang mở; điểm vào
+--     của trận ghi lên ReplicatedStorage (Config/RaidMaps.spawnAttribute) để bản đồ ở máy người chơi vẽ theo.
 --   * Vật cản cao che tầm nhìn, vật nấp thấp, tường rìa, cột đèn ở trại.
 -- Khối xám tạm: Part trơn, không màu, không chi tiết.
 -- Điểm đánh dấu cho A5 (lính, quái) và A7 (điểm rút) nằm trong Map/Markers.
@@ -22,6 +26,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidPlan = require(ReplicatedStorage.Shared.Util.RaidPlan)
 
 local WALL_GREY = Color3.fromRGB(150, 150, 150)
@@ -38,6 +43,8 @@ MapService.plan = nil :: RaidPlan.Plan?
 local mapFolder: Folder? = nil
 local random = Random.new()
 local raidListeners: { (RaidPlan.Plan, Folder) -> () } = {}
+-- Điểm rút đang mở của trận (RaidLayout.openExtracts theo điểm vào đã bốc).
+local openExtracts: { RaidLayout.Extract } = {}
 local Layout: RaidLayout.Layout = RaidMap.get()
 local prebuilt = RaidLayout.prebuilt(Layout)
 local FLOOR = Layout.floorY
@@ -181,6 +188,28 @@ local function camp(
 	end
 end
 
+-- Một điểm địch theo tọa độ: chỗ từng kẻ địch (EnemyService đọc), hòm của điểm, đèn treo ở điểm có lính.
+local function site(parent: Instance, s: RaidLayout.Site)
+	local folder = Instance.new("Folder")
+	folder.Name = `Site_{s.name}`
+	folder.Parent = parent
+	folder:SetAttribute("Level", s.level)
+	if s.enemy ~= "monster" then
+		lamp(folder, "Lamp", s.x, s.z)
+	end
+	for _, spot in s.spots do
+		if s.enemy == "monster" then
+			marker(folder, "MonsterAt", spot.x, spot.z)
+		else
+			marker(folder, "SoldierSpot", spot.x, spot.z, { camp = if s.enemy == "heavy" then "big" else "small" })
+		end
+	end
+	local crates: { RaidLayout.Crate } = s.crates or {}
+	for _, c in crates do
+		crate(folder, c.x, c.z, c.loot, c.turn, c.tier)
+	end
+end
+
 local function build(plan: RaidPlan.Plan): Folder
 	local map = Instance.new("Folder")
 	map.Name = "Map"
@@ -219,7 +248,10 @@ local function build(plan: RaidPlan.Plan): Folder
 	markers.Parent = map
 
 	-- Khu cố định.
-	for i, p in Layout.extractionPoints do
+	table.clear(openExtracts)
+	for _, i in RaidLayout.openExtracts(Layout, plan.spawn) do
+		local p = Layout.extractionPoints[i]
+		table.insert(openExtracts, p)
 		local pad = part(
 			map,
 			`Extract{i}`,
@@ -232,18 +264,23 @@ local function build(plan: RaidPlan.Plan): Folder
 		pad.CanQuery = false
 		marker(markers, "ExtractionPoint", p.x, p.z, { index = i, radius = Layout.extractionRadius })
 	end
-	camp(map, "BigCamp", Layout.bigCamp, Layout.bigCampSize, Layout.bigCampSoldiers, "big", Layout.bigCampSpots)
+	local bigCamp = Layout.bigCamp
+	if bigCamp then
+		camp(map, "BigCamp", bigCamp, Layout.bigCampSize, Layout.bigCampSoldiers, "big", Layout.bigCampSpots)
+	end
 	local q = Layout.questZone
-	local quest = part(
-		map,
-		"QuestZone",
-		Vector3.new(Layout.questZoneSize, 0.1, Layout.questZoneSize),
-		CFrame.new(q.x, FLOOR + 0.1, q.z),
-		ZONE_GREY
-	)
-	quest.CanCollide = false
-	quest.CanQuery = false
-	quest.Transparency = 0.5
+	if q then
+		local quest = part(
+			map,
+			"QuestZone",
+			Vector3.new(Layout.questZoneSize, 0.1, Layout.questZoneSize),
+			CFrame.new(q.x, FLOOR + 0.1, q.z),
+			ZONE_GREY
+		)
+		quest.CanCollide = false
+		quest.CanQuery = false
+		quest.Transparency = 0.5
+	end
 
 	-- Khu ngẫu nhiên của trận này.
 	for _, index in plan.smallCamps do
@@ -253,6 +290,13 @@ local function build(plan: RaidPlan.Plan): Folder
 	for _, index in plan.monsterSpots do
 		local p = Layout.monsterSpots[index]
 		marker(markers, "MonsterSpot", p.x, p.z, { index = index })
+	end
+	local sites = Layout.sites
+	if sites then
+		local present: { number } = plan.sites or {}
+		for _, index in present do
+			site(map, sites[index])
+		end
 	end
 
 	local loose = Instance.new("Folder")
@@ -288,6 +332,11 @@ function MapService.spawnCFrame(): CFrame
 	local plan = MapService.plan
 	local look = RaidLayout.lookAt(Layout, if plan then plan.spawn else 1)
 	return CFrame.lookAt(position, Vector3.new(look.x, position.Y, look.z))
+end
+
+-- Các điểm rút đang mở của trận (map ghép điểm rút theo điểm vào thì chỉ là các điểm ghép với điểm vào đã bốc).
+function MapService.extractionPoints(): { RaidLayout.Extract }
+	return openExtracts
 end
 
 -- Bảng của map đang dùng (Util/RaidLayout).
@@ -352,9 +401,24 @@ function MapService.newRaid()
 		plan.spawn = forced
 		Log.info(`Trận mới: Studio ép điểm vào {forced} ({STUDIO_SPAWN_ATTRIBUTE})`)
 	end
+	local sites = Layout.sites
+	if sites then
+		-- Bốc sau khi đã biết điểm vào (kể cả điểm ép trong Studio) để điểm pool tránh đúng điểm vào đó.
+		plan.sites = RaidPlan.pickSites(
+			sites :: any, -- Site có thêm trường (tên, chỗ đứng, hòm); RaidPlan chỉ đọc x, z, cấp, pool
+			Layout.sitePoolUsed or {},
+			Layout.playerSpawns[plan.spawn],
+			Layout.enemyMinDistanceFromSpawn,
+			function(min: number, max: number): number
+				return random:NextInteger(min, max)
+			end,
+			plan.near
+		)
+	end
 	MapService.plan = plan
 	local folder = build(plan)
 	mapFolder = folder
+	ReplicatedStorage:SetAttribute(RaidMaps.spawnAttribute, plan.spawn)
 	for _, callback in raidListeners do
 		task.spawn(callback, plan, folder)
 	end
@@ -364,6 +428,19 @@ function MapService.newRaid()
 			","
 		)}`
 	)
+	if sites then
+		local names: { string } = {}
+		local present: { number } = plan.sites or {}
+		for _, index in present do
+			table.insert(names, sites[index].name)
+		end
+		Log.info(
+			`Trận mới: {#names} điểm địch ({table.concat(names, ",")}), điểm rút mở {table.concat(
+				RaidLayout.openExtracts(Layout, plan.spawn),
+				","
+			)}`
+		)
+	end
 	for _, near in plan.near do
 		Log.warn(
 			`Trận mới: {near.kind} {near.index} chỉ cách điểm vào {math.floor(near.distance)} stud (dưới {Layout.enemyMinDistanceFromSpawn}), không đủ chỗ xa hơn`
