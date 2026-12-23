@@ -1,92 +1,172 @@
 --!strict
--- Cổng vào trận ở place căn cứ (đợt 2 của phiếu GĐ0.5): vào trận một mình, mỗi trận một server riêng. Cổng là mọi
--- ProximityPrompt có tag Config.gate.tag (GĐ2.1: chiếc xe ở bãi xe của BaseMapService; căn cứ thật chỉ cần gắn tag).
--- GĐ2.1 (bản vẽ GĐ2.6-4b ô 5): bấm nhắc ở xe chỉ mở bảng "Vào trận" trên máy người chơi (RaidGateController); nút
--- "Vào trận" của bảng gửi Remote NewRaid. Server không tin client: kiểm hồ sơ đã tải, còn sống, đứng gần một cổng
--- (khoảng bấm của nhắc cộng Config.gate.serverSlack), không đang chuyển place.
--- Trước khi chuyển place, ghi lại túi đồ và máu, đói, khát vào hồ sơ (độ bền đèn đổi ngoài giao dịch; VitalsService
--- thường đã ghi rồi, ghi lại cho chắc).
--- Tổ đội, chọn map, mức độ: GĐ3.
+-- Cổng vào trận ở place căn cứ: xe ở bãi xe (GĐ0.5, GĐ2.1), bảng điều khiển (GĐ3.3) và nút Vào trận của cả tổ đội.
+-- Cổng là mọi ProximityPrompt có tag Config.gate.tag (Util/RaidGate).
+--   * RaidPanelOpen: người chơi bấm F ở xe; server kiểm đứng gần cổng rồi mở bảng (SquadService.setPanel).
+--   * NewRaid: trưởng (hay người đi một mình) bấm Vào trận. Server không tin client: kiểm trưởng đứng gần cổng, mọi
+--     người trong tổ đội đang ở server này, còn sống, không đang chuyển place, đã sẵn sàng (Util/Squad.canStart),
+--     lựa chọn trận còn hợp lệ, và cả tổ đội đủ điều kiện vào map (Util/EntryRules, đọc túi đồ thật ở server).
+--   * Rồi: ghi túi đồ và máu, đói, khát của từng người vào hồ sơ, ghi thông tin trận (RaidTicketService.issue) và
+--     đưa cả tổ đội vào cùng một server trận riêng (một ReservedServerId chung).
+--   * Đi một mình vẫn qua đúng đường này (tổ đội một người), như GĐ2.
 
-local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config.Places)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Players = game:GetService("Players")
+local RaidGate = require(ReplicatedStorage.Shared.Util.RaidGate)
+local RaidPick = require(ReplicatedStorage.Shared.Util.RaidPick)
+local Squad = require(ReplicatedStorage.Shared.Util.Squad)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local BaseRegistryService = require(script.Parent.BaseRegistryService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
 local PlaceService = require(script.Parent.PlaceService)
+local RaidTicketService = require(script.Parent.RaidTicketService)
+local SquadService = require(script.Parent.SquadService)
 local VitalsService = require(script.Parent.VitalsService)
 
 local RaidGateService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
-local function gatePosition(prompt: ProximityPrompt): Vector3?
-	local parent = prompt.Parent
-	if parent and parent:IsA("BasePart") then
-		return parent.Position
-	elseif parent and parent:IsA("Attachment") then
-		return parent.WorldPosition
-	elseif parent and parent:IsA("Model") then
-		return parent:GetPivot().Position
-	end
-	return nil
-end
+local starting: { [string]: boolean } = {} -- tổ đội đang được đưa đi (chặn bấm hai lần)
 
--- Khoảng cách (stud) từ `position` tới cổng gần nhất còn bật, và khoảng cho phép của cổng đó.
-local function nearestGate(position: Vector3): (number, number)
-	local best, allowed = math.huge, 0
-	for _, instance in CollectionService:GetTagged(Config.gate.tag) do
-		if not instance:IsA("ProximityPrompt") or not instance.Enabled then
-			continue
-		end
-		local gate = gatePosition(instance)
-		if gate then
-			local distance = (position - gate).Magnitude
-			if distance < best then
-				best, allowed = distance, instance.MaxActivationDistance + Config.gate.serverSlack
-			end
-		end
-	end
-	return best, allowed
-end
-
-local function onNewRaid(player: Player)
-	if DataService.get(player) == nil or PlaceService.isSending(player) then
-		return
-	end
+local function rootOf(player: Player): BasePart?
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if humanoid == nil or humanoid.Health <= 0 or root == nil or not root:IsA("BasePart") then
+		return nil
+	end
+	return root
+end
+
+local function nearGate(player: Player): boolean
+	local root = rootOf(player)
+	if root == nil then
+		return false
+	end
+	if RaidGate.near(root.Position) then
+		return true
+	end
+	local distance = RaidGate.nearest(root.Position)
+	if distance < math.huge then
+		Log.warn(`{player.Name}: bấm ở xe từ xa {math.floor(distance)} stud, bỏ qua`)
+	end
+	return false
+end
+
+local function notify(player: Player, key: string)
+	Net.event("Notice"):FireClient(player, { key = key })
+end
+
+local function onPanelOpen(player: Player)
+	if DataService.get(player) == nil or PlaceService.isSending(player) or not nearGate(player) then
 		return
 	end
-	local distance, allowed = nearestGate(root.Position)
-	if distance > allowed then
-		if distance < math.huge then
-			Log.warn(`{player.Name}: bấm vào trận từ xa {math.floor(distance)} stud, bỏ qua`)
+	SquadService.setPanel(player, true)
+end
+
+-- Mọi người của tổ đội, đúng thứ tự, nếu ai cũng đang ở server này, còn sống, có hồ sơ và không đang chuyển place.
+local function present(squad: Types.Squad): { Player }?
+	local list: { Player } = {}
+	for _, userId in squad.members do
+		local member = Players:GetPlayerByUserId(userId)
+		if
+			member == nil
+			or SquadService.get(member) ~= squad
+			or rootOf(member) == nil
+			or DataService.get(member) == nil
+			or PlaceService.isSending(member)
+			or DataService.isTraveling(member)
+		then
+			return nil
+		end
+		table.insert(list, member)
+	end
+	return list
+end
+
+local function onNewRaid(player: Player)
+	if DataService.get(player) == nil or PlaceService.isSending(player) or not nearGate(player) then
+		return
+	end
+	local squad = SquadService.get(player)
+	if squad == nil or starting[squad.id] then
+		return
+	end
+	local catalog = SquadService.catalog()
+	if not RaidPick.validate(catalog, squad.pick, SquadService.isDev()) then
+		return
+	end
+	local ok, reason = Squad.canStart(squad, player.UserId, RaidPick.maxSquad(catalog, squad.pick))
+	if not ok then
+		Log.info(`{player.Name}: chưa vào trận được ({reason})`)
+		return
+	end
+	local members = present(squad)
+	if members == nil then
+		notify(player, "squad.not_all_here")
+		return
+	end
+	if #SquadService.fails(squad) > 0 then
+		SquadService.refresh(squad)
+		notify(player, "squad.blocked")
+		return
+	end
+
+	if not PlaceService.canTravel() then
+		-- Studio hay game chưa đủ hai place: không chuyển được, như GĐ2.
+		notify(player, "base.raid_failed")
+		return
+	end
+	starting[squad.id] = true
+	for _, member in members do
+		local inv = InventoryService.get(member)
+		if inv then
+			DataService.saveBody(member, inv)
+		end
+		VitalsService.save(member)
+	end
+	local raid = HttpService:GenerateGUID(false)
+	if not RaidTicketService.issue(squad, raid, BaseRegistryService.number()) then
+		starting[squad.id] = nil
+		for _, member in members do
+			notify(member, "base.raid_failed")
 		end
 		return
 	end
-	local inv = InventoryService.get(player)
-	if inv then
-		DataService.saveBody(player, inv)
+	-- Không chuyển được (Studio, thiếu PlaceId, Roblox từ chối sau mọi lần thử): báo ngắn, người đó ở lại căn cứ.
+	local sent = 0
+	for _, member in members do
+		local function failed()
+			notify(member, "base.raid_failed")
+			SquadService.back(member)
+		end
+		if PlaceService.send(member, "raid", { reservedId = raid, onFail = failed }) then
+			sent += 1
+		else
+			notify(member, "base.raid_failed")
+		end
 	end
-	VitalsService.save(player)
-	-- Không chuyển được (Studio, thiếu PlaceId, Roblox từ chối sau mọi lần thử): báo ngắn, người chơi ở lại căn cứ.
-	-- Trước đây bảng đóng, chuột khóa lại giữa màn mà không có báo gì (lượt chạy cuối GĐ2).
-	local function notifyFailed()
-		Net.event("Notice"):FireClient(player, { key = "base.raid_failed" })
+	if sent > 0 then
+		SquadService.started(squad)
+		Log.info(
+			`{player.Name}: tổ đội {squad.id} ({#members} người) vào trận {squad.pick.map} {squad.pick.level}`
+		)
 	end
-	if PlaceService.send(player, "raid", { reserved = true, onFail = notifyFailed }) then
-		Log.info(`{player.Name}: vào trận từ căn cứ`)
-	else
-		notifyFailed()
+	-- Người không đi được thì vẫn ở căn cứ: coi như đã về.
+	for _, member in members do
+		if not PlaceService.isSending(member) then
+			SquadService.back(member)
+		end
 	end
+	starting[squad.id] = nil
 end
 
 function RaidGateService:Start()
+	Net.on("RaidPanelOpen", onPanelOpen)
 	Net.on("NewRaid", onNewRaid)
 end
 

@@ -111,4 +111,20 @@ return function(t)
 		end
 		t.eq(#found, 0, table.concat(found, ", "))
 	end)
+	t.test("game Dev: Studio hay place của game Dev; game chính thì không", function()
+		local config = {
+			dev = { base = 11, raid = 12 },
+			main = { base = 21, raid = 22 },
+			fallbackRole = "raid",
+			teleportRetries = 3,
+			teleportRetryDelay = 2,
+			teleportFloodedDelay = 15,
+			travelInStudio = false,
+		}
+		t.eq(Travel.isDev(config :: any, 0, true), true)
+		t.eq(Travel.isDev(config :: any, 11, false), true)
+		t.eq(Travel.isDev(config :: any, 12, false), true)
+		t.eq(Travel.isDev(config :: any, 21, false), false)
+		t.eq(Travel.isDev(config :: any, 0, false), false)
+	end)
 end

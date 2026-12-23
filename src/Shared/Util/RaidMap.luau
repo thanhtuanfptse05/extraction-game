@@ -2,30 +2,62 @@
 -- Map trận đang dùng (Config/RaidMaps, logic chọn ở Util/RaidLayout.pick). Tệp này chỉ đọc engine.
 --   Server: chọn một lần lúc khởi động, ghi thuộc tính RaidMap lên ReplicatedStorage.
 --   Client: đọc thuộc tính đó (chờ tối đa CLIENT_WAIT giây), nên hai bên luôn cùng map.
+--   GĐ3.3: server trận thật (chuyển place được, server riêng) dùng map trưởng tổ đội chọn ở bảng điều khiển, đọc từ
+--   thông tin trận (hợp đồng GĐ3.0, Util/RaidTicket) của người vào đầu tiên. Đọc trước khi RaidTicketService chạy
+--   (nó xóa bản sau khi đọc), vì map được chọn lúc các service còn đang nạp.
 
+local MemoryStoreService = game:GetService("MemoryStoreService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(script.Parent.Parent.Config.RaidMaps)
 local Log = require(script.Parent.Log)
+local Place = require(script.Parent.Place)
+local PlacesConfig = require(script.Parent.Parent.Config.Places)
 local RaidLayout = require(script.Parent.RaidLayout)
+local RaidTicket = require(script.Parent.RaidTicket)
+local Travel = require(script.Parent.Travel)
 
-local CLIENT_WAIT = 10
+local CLIENT_WAIT = 30 -- server trận thật chờ người vào đầu tiên rồi mới chọn map
+local TICKET_WAIT = 20 -- giây server trận chờ thông tin trận của người vào đầu tiên
 
 local RaidMap = {}
 
 local current: RaidLayout.Layout? = nil
 
-local function decide(): string
-	local id, note = RaidLayout.pick(
-		Config.maps,
-		Config.order,
-		Config.fallback,
-		workspace:GetAttribute(Config.attribute),
-		function(name: string): boolean
-			return workspace:FindFirstChild(name) ~= nil
+-- Map trong thông tin trận của người vào đầu tiên; nil khi không phải server trận thật hay không đọc được.
+local function ticketMap(): string?
+	if not Place.travel() or not Travel.isReserved(game.PrivateServerId, game.PrivateServerOwnerId) then
+		return nil
+	end
+	local deadline = os.clock() + TICKET_WAIT
+	while os.clock() < deadline do
+		for _, player in Players:GetPlayers() do
+			local ok, value = pcall(function()
+				return MemoryStoreService:GetHashMap(PlacesConfig.ticket.store):GetAsync(RaidTicket.key(player.UserId))
+			end)
+			local ticket = if ok
+				then RaidTicket.validate(value, player.UserId, os.time(), PlacesConfig.ticket.maxAge)
+				else nil
+			if ticket and Config.maps[ticket.pick.map] then
+				return ticket.pick.map
+			end
 		end
-	)
+		task.wait(0.5)
+	end
+	Log.warn("không đọc được map của trận từ thông tin trận, dùng map mặc định")
+	return nil
+end
+
+local function decide(): string
+	local forced = workspace:GetAttribute(Config.attribute)
+	if RunService:IsServer() and forced == nil then
+		forced = ticketMap()
+	end
+	local id, note = RaidLayout.pick(Config.maps, Config.order, Config.fallback, forced, function(name: string): boolean
+		return workspace:FindFirstChild(name) ~= nil
+	end)
 	if note then
 		Log.warn(note)
 	end

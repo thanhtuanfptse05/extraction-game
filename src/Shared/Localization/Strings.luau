@@ -2136,6 +2136,386 @@ local Strings: { [string]: Entry } = {
 		vi = "Giá treo bộ đồ",
 		context = "Tên món đặt trong phòng riêng: giá giữ một bộ trang bị để mặc nhanh",
 	},
+	["squad.accept"] = {
+		en = "Accept",
+		vi = "Nhận lời",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.all_ready"] = {
+		en = "The whole squad is ready",
+		vi = "Cả tổ đội đã sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.base_full"] = {
+		en = "{name}'s base is full",
+		vi = "Căn cứ của {name} đã đầy",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.base_name"] = {
+		en = "Base {n}",
+		vi = "Căn cứ {n}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.blocked"] = {
+		en = "Entry rules not met",
+		vi = "Chưa đủ điều kiện",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.blocked_hint"] = {
+		en = "If one member fails a rule, the whole squad cannot enter",
+		vi = "Một người thiếu điều kiện thì cả tổ đội chưa vào được",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.decline"] = {
+		en = "Decline",
+		vi = "Từ chối",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.declined"] = {
+		en = "{name} declined",
+		vi = "{name} đã từ chối",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.dev_only"] = {
+		en = "Dev game only",
+		vi = "Chỉ có ở game Dev",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.empty_slot"] = {
+		en = "Empty slot",
+		vi = "Chỗ trống",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.enter"] = {
+		en = "Start raid",
+		vi = "Vào trận",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_armor_min"] = {
+		en = "Body armour tier {tier}, this map needs tier {min}",
+		vi = "Giáp thân cấp {tier}, map này cần cấp {min}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_cap"] = {
+		en = "Gear value {value}, {over} over the limit",
+		vi = "Giá trị trang bị {value}, vượt {over}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_floor"] = {
+		en = "Gear value {value}, {under} short",
+		vi = "Giá trị trang bị {value}, thiếu {under}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_no_armor"] = {
+		en = "No body armour, this map needs tier {min}",
+		vi = "Không mặc giáp thân, map này cần cấp {min}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_tier"] = {
+		en = "{item} is tier {tier}, this map allows tier {max}",
+		vi = "{item} cấp {tier}, map này tối đa cấp {max}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_tier_safe"] = {
+		en = "{item} tier {tier} in the safe box, tier {max} at most",
+		vi = "{item} cấp {tier} trong ô an toàn, tối đa cấp {max}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.fail_who"] = {
+		en = "{name} · {reason}",
+		vi = "{name} · {reason}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.give_lead"] = {
+		en = "Make leader",
+		vi = "Trao quyền trưởng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.go_car"] = {
+		en = "Go to the car park to get ready",
+		vi = "Ra bãi xe để sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite"] = {
+		en = "Invite",
+		vi = "Mời",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite_expired"] = {
+		en = "Your invite to {name} expired",
+		vi = "Lời mời {name} đã hết hạn",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite_failed"] = {
+		en = "Could not invite {name}",
+		vi = "Không mời được {name}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite_from"] = {
+		en = "{name} invites you to a squad",
+		vi = "{name} mời bạn vào tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite_move"] = {
+		en = "If you accept, you are moved to {name}'s {base}.",
+		vi = "Nhận lời thì bạn được chuyển sang {base} của {name}.",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite_same"] = {
+		en = "Meet at the car park to get ready.",
+		vi = "Ra bãi xe để cùng sẵn sàng.",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invite_title"] = {
+		en = "Invite to squad",
+		vi = "Mời vào tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.invited"] = {
+		en = "Invited · {seconds} s",
+		vi = "Đã mời · {seconds} s",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.joined"] = {
+		en = "{name} joined the squad",
+		vi = "{name} đã vào tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.leader"] = {
+		en = "Squad leader",
+		vi = "Trưởng tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.leader_picks"] = {
+		en = "{name} picks the raid. You only need to get ready.",
+		vi = "{name} chọn trận. Bạn chỉ cần sẵn sàng.",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.leader_starts"] = {
+		en = "Waiting for {name} to start",
+		vi = "Chờ {name} bấm vào trận",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.leave_squad"] = {
+		en = "Leave squad",
+		vi = "Rời tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.left"] = {
+		en = "{name} left the squad",
+		vi = "{name} đã rời tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.left_car"] = {
+		en = "You left the car park and are no longer ready",
+		vi = "Bạn đã rời bãi xe nên hết sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.level"] = {
+		en = "Difficulty",
+		vi = "Mức độ",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.level_easy"] = {
+		en = "Easy",
+		vi = "Dễ",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.level_hard"] = {
+		en = "Hard",
+		vi = "Khó",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.level_normal"] = {
+		en = "Normal",
+		vi = "Thường",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.level_only"] = {
+		en = "This map only has {level}",
+		vi = "Map này chỉ có mức {level}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.map"] = {
+		en = "Map",
+		vi = "Bản đồ",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.map_first"] = {
+		en = "First map",
+		vi = "Map đầu tiên",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.map_test"] = {
+		en = "Test map",
+		vi = "Map thử",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.mode"] = {
+		en = "Mode",
+		vi = "Chế độ",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.mode_pve"] = {
+		en = "PvE",
+		vi = "PvE",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.mode_pvp"] = {
+		en = "PvP",
+		vi = "PvP",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.new_leader"] = {
+		en = "{name} is now the squad leader",
+		vi = "{name} giờ là trưởng tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.not_all_here"] = {
+		en = "The whole squad must be at this base",
+		vi = "Cả tổ đội phải ở căn cứ này",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.not_ready"] = {
+		en = "Not ready",
+		vi = "Chưa sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.panel_sub"] = {
+		en = "Car park · pick a raid",
+		vi = "Bãi xe · chọn trận",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.panel_title"] = {
+		en = "Control panel",
+		vi = "Bảng điều khiển",
+		context = "Tiêu đề bảng điều khiển ở bãi xe (bản vẽ GĐ3.1-1a)",
+	},
+	["squad.ready"] = {
+		en = "Ready",
+		vi = "Sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rule_armor_min"] = {
+		en = "Body armour: at least tier {min}",
+		vi = "Giáp thân: tối thiểu cấp {min}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rule_cap"] = {
+		en = "Gear value: {max} at most",
+		vi = "Giá trị trang bị: tối đa {max}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rule_floor"] = {
+		en = "Gear value: at least {min}",
+		vi = "Giá trị trang bị: tối thiểu {min}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rule_no_floor"] = {
+		en = "No minimum",
+		vi = "Không có mức tối thiểu",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rule_tier"] = {
+		en = "Armour, ammo, repair kits: tier {max} at most",
+		vi = "Giáp, đạn, đồ sửa giáp: tối đa cấp {max}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rule_tier_range"] = {
+		en = "Armour, ammo, repair kits: tier {min} to {max}",
+		vi = "Giáp, đạn, đồ sửa giáp: cấp {min} đến {max}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.rules"] = {
+		en = "Entry rules",
+		vi = "Điều kiện vào trận",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.soon"] = {
+		en = "Coming soon",
+		vi = "Sắp có",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.tab_base"] = {
+		en = "This base ({n})",
+		vi = "Cùng căn cứ ({n})",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.tab_friends"] = {
+		en = "Friends ({n})",
+		vi = "Bạn bè ({n})",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.tier_n"] = {
+		en = "tier {n}",
+		vi = "cấp {n}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.title"] = {
+		en = "Squad ({n}/{max})",
+		vi = "Tổ đội ({n}/{max})",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.unready"] = {
+		en = "Not ready",
+		vi = "Hủy sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.wait_back"] = {
+		en = "Waiting for {name} to come back from the raid",
+		vi = "Chờ {name} về từ trận",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.wait_ready"] = {
+		en = "Waiting for {name} to be ready",
+		vi = "Chờ {name} sẵn sàng",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.where_here"] = {
+		en = "In this base",
+		vi = "Đang ở căn cứ này",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.where_off"] = {
+		en = "Not in the game",
+		vi = "Không mở game",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.where_other"] = {
+		en = "In {base}",
+		vi = "Đang ở {base}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.where_raid"] = {
+		en = "In a raid",
+		vi = "Đang trong trận",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.where_squad"] = {
+		en = "Already in a squad",
+		vi = "Đã có tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.you"] = {
+		en = "You",
+		vi = "Bạn",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.you_have"] = {
+		en = "You: {value}",
+		vi = "Bạn: {value}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.you_joined"] = {
+		en = "You joined {name}'s squad",
+		vi = "Bạn đã vào tổ đội của {name}",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
+	["squad.you_left"] = {
+		en = "You left the squad",
+		vi = "Bạn đã rời tổ đội",
+		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+	},
 	["starter.about"] = {
 		en = "Basic gear, locked: can't be sold or traded. Everyone has only one starter set.",
 		vi = "Đồ kém, có khóa: không bán, không trao đổi. Mỗi người chỉ có một bộ khởi đầu.",

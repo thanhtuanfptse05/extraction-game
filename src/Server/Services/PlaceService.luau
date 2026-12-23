@@ -6,7 +6,11 @@
 --     mở hồ sơ mà không đuổi người chơi); hết lần thử thì DataService.cancelTravel.
 --   * Không gửi gì qua TeleportData (dữ liệu đó đi qua máy người chơi, không mã hóa).
 --     Server đích đọc mọi thứ từ hồ sơ.
---   * Vào trận: mỗi trận một server riêng (TeleportOptions.ReservedServerId = GUID mới).
+--   * Vào trận: mỗi trận một server riêng (TeleportOptions.ReservedServerId = GUID mới). GĐ3.3: cả tổ đội dùng chung
+--     một id (`reservedId`) nên vào cùng một server.
+--   * Về căn cứ từ trận (GĐ3.2, D-102): về server căn cứ của trưởng lúc vào trận (RaidTicket.homeBase, tra JobId ở
+--     BaseRegistryService). Server đó không còn hay đầy thì về một server căn cứ bất kỳ.
+--   * Sang một server căn cứ cụ thể (`instanceId`): nhận lời mời từ căn cứ khác (GĐ3.2).
 --   * Studio và game chưa đủ hai place: không chuyển (Place.travel() = false), chặng A chạy như cũ.
 -- Logic thuần (place đích, khi nào thử lại) ở Util/Travel.
 
@@ -23,11 +27,17 @@ local PlaceRole = require(ReplicatedStorage.Shared.Util.PlaceRole)
 local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 
+local BaseRegistryService = require(script.Parent.BaseRegistryService)
 local DataService = require(script.Parent.DataService)
+local RaidTicketService = require(script.Parent.RaidTicketService)
 
 export type SendOptions = {
 	-- true: server riêng mới (một trận). false/nil: server chung bất kỳ của place đích (căn cứ).
 	reserved: boolean?,
+	-- Id server riêng dùng chung cho cả tổ đội (GĐ3.3). Có thì thay cho `reserved`.
+	reservedId: string?,
+	-- JobId của một server căn cứ cụ thể (GĐ3.2). Không vào được server đó thì thôi, không sang server khác.
+	instanceId: string?,
 	-- Gọi khi hết lần thử mà vẫn không chuyển được (người chơi còn ở server này).
 	onFail: (() -> ())?,
 }
@@ -38,6 +48,8 @@ type Pending = {
 	options: TeleportOptions,
 	tries: number,
 	onFail: (() -> ())?,
+	-- Về căn cứ của trưởng: lần thử đầu tra JobId; server đó lỗi thì các lần sau về server bất kỳ.
+	homeBase: number?,
 }
 
 local PlaceService = {}
@@ -95,6 +107,14 @@ local function failed(player: Player, result: string, message: string)
 		return
 	end
 	local delay = Travel.retryDelay(Config, job.tries, result)
+	if job.homeBase and job.options.ServerInstanceId ~= "" then
+		-- Server căn cứ của trưởng không vào được (đã tắt, đầy): về server căn cứ bất kỳ.
+		Log.warn(`{player.Name}: không vào được căn cứ của trưởng ({result}), về căn cứ khác`)
+		job.options.ServerInstanceId = ""
+		if delay == nil and job.tries <= Config.teleportRetries then
+			delay = Config.teleportRetryDelay
+		end
+	end
 	if delay == nil then
 		giveUp(player, `{result}: {message}`)
 		return
@@ -113,6 +133,16 @@ function attempt(player: Player)
 		return
 	end
 	job.tries += 1
+	local homeBase = job.homeBase
+	if homeBase and job.tries == 1 then
+		local target = BaseRegistryService.jobOf(homeBase)
+		if pending[player] ~= job then
+			return
+		end
+		if target then
+			job.options.ServerInstanceId = target
+		end
+	end
 	local ok, err = pcall(function()
 		TeleportService:TeleportAsync(job.placeId, { player }, job.options)
 	end)
@@ -144,8 +174,18 @@ function PlaceService.send(player: Player, role: PlaceRole.Role, options: SendOp
 		return false
 	end
 	local teleportOptions = Instance.new("TeleportOptions")
-	if options and options.reserved then
+	local reservedId = options and options.reservedId
+	local instanceId = options and options.instanceId
+	local homeBase: number? = nil
+	if reservedId then
+		teleportOptions.ReservedServerId = reservedId
+	elseif options and options.reserved then
 		teleportOptions.ReservedServerId = HttpService:GenerateGUID(false)
+	elseif instanceId then
+		teleportOptions.ServerInstanceId = instanceId
+	elseif role == "base" and Place.role() == "raid" then
+		local ticket = RaidTicketService.get(player)
+		homeBase = ticket and ticket.homeBase
 	end
 	pending[player] = {
 		role = role,
@@ -153,6 +193,7 @@ function PlaceService.send(player: Player, role: PlaceRole.Role, options: SendOp
 		options = teleportOptions,
 		tries = 0,
 		onFail = options and options.onFail,
+		homeBase = homeBase,
 	}
 	task.spawn(attempt, player)
 	return true
@@ -175,7 +216,10 @@ function PlaceService:Start()
 		failed(player, result.Name, message)
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
-		pending[player] = nil
+		-- Để các service khác (SquadStoreService) còn hỏi isSending trong lúc xử lý người rời server.
+		task.defer(function()
+			pending[player] = nil
+		end)
 	end)
 end
 

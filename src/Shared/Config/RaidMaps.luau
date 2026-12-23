@@ -33,6 +33,8 @@ return {
 			},
 		},
 	} :: { [string]: Types.RaidMapInfo },
+	-- Thứ tự map trong bảng điều khiển (Util/RaidPick.visible). Map chỉ có ở game Dev tự ẩn ở game chính.
+	panel = { "map08", "test" },
 	-- Lựa chọn khi chưa ai chọn gì (người mới, tổ đội mới).
 	defaultPick = { map = "map08", level = "easy", mode = "pve" } :: Types.RaidPick,
 	order = { "map08" },

@@ -44,6 +44,11 @@ function Travel.targetOf(config: Config, placeId: number, role: PlaceRole.Role):
 	return if target ~= 0 then target else nil
 end
 
+-- Đang chạy ở game Dev (hoặc Studio): map chỉ có ở game Dev (map thử, phiếu GĐ3.3) hiện trong bảng điều khiển.
+function Travel.isDev(config: Config, placeId: number, isStudio: boolean): boolean
+	return isStudio or (placeId ~= 0 and (config.dev.base == placeId or config.dev.raid == placeId))
+end
+
 -- Có chuyển place được không: place đang chạy có trong Config, game đó đủ hai place,
 -- và không phải Studio (trừ khi bật travelInStudio).
 function Travel.enabled(config: Config, placeId: number, isStudio: boolean): boolean
