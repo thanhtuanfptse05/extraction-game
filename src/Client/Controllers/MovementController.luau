@@ -261,6 +261,10 @@ local function step(dt: number)
 	if still then
 		mul = 0
 	end
+	-- Người gục nằm yên, không bò (D-101; DownService đặt thuộc tính Downed).
+	if statusFlag(Attributes.Downed) then
+		mul = 0
+	end
 	humanoid.WalkSpeed = base * mul
 
 	local status = MovementController.status()

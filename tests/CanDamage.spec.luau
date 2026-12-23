@@ -11,14 +11,14 @@ return function(t)
 	end)
 
 	t.test(
-		"trận: người chơi và kẻ địch làm hại nhau; kẻ địch không làm hại nhau; không tự làm hại mình",
+		"trận PvE: người chơi và kẻ địch làm hại nhau; kẻ địch không làm hại nhau, người chơi cũng không",
 		function()
 			t.eq(CombatMath.canDamage("raid", false, "player", "enemy"), true)
 			t.eq(CombatMath.canDamage("raid", false, "enemy", "player"), true)
 			t.eq(
 				CombatMath.canDamage("raid", false, "player", "player"),
-				true,
-				"PvE vẫn bắn trúng nhau như trước"
+				false,
+				"PvE: đồng đội không gây sát thương cho nhau (GĐ3.5, D-023, D-051)"
 			)
 			t.eq(CombatMath.canDamage("raid", false, "enemy", "enemy"), false)
 			t.eq(CombatMath.canDamage("raid", true, "player", "player"), false, "tự bắn mình")

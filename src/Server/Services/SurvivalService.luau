@@ -2,7 +2,7 @@
 -- Đói và khát trong trận (Cơ chế cốt lõi, "Bổ sung: đói và khát"; phiếu A8, Tuán duyệt 16/12).
 --   * Server giữ hai thanh, ghi vào thuộc tính "Hunger", "Thirst" của nhân vật để máy người chơi hiện
 --     và tính thể lực (một thanh cạn: thể lực tốn gấp đôi, MovementController).
---   * Cả hai cạn: mất máu dần, hết máu là chết như mọi cách chết khác (RaidService lo).
+--   * Cả hai cạn: mất máu dần, hết máu là chết như mọi cách chết khác (RaidService lo); đi tổ đội thì gục (GĐ3.5).
 --   * Mỗi nhân vật mới bắt đầu đầy; VitalsService đặt lại số mang theo người (rút giữ nguyên, D-043; GĐ2.3).
 --   * Ở căn cứ (GĐ2.1, D-089): hai thanh đứng yên, chỉ đồ ăn làm đổi.
 -- Logic thuần ở Util/Survival (đã test bằng Lune).
@@ -14,6 +14,8 @@ local BaseConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
+
+local CombatService = require(script.Parent.CombatService)
 
 -- Map to kéo dài thời gian đói, khát cạn (bảng map, survivalTimeMul; Util/RaidMap). Căn cứ dùng map xám: hệ số 1.
 local Config = table.clone(BaseConfig)
@@ -116,7 +118,8 @@ function SurvivalService:Start()
 				publish(character, state)
 				if damage > 0 then
 					-- Không qua CombatService.damage: đói khát không né được bằng lăn và không có ai gây ra.
-					humanoid.Health = math.max(0, humanoid.Health - damage)
+					-- Qua drain để hết máu vì đói khát cũng gục khi đi tổ đội (GĐ3.5).
+					CombatService.drain(character, damage)
 				end
 			end
 		end

@@ -63,3 +63,12 @@ Output `lune run tests/run`; từ bước 2: Output Studio và ảnh hai phía (
 - Một người chỉ cứu một người một lúc; một người gục chỉ có một người cứu.
 - Người gục bỏ cuộc được cả khi đang được cứu.
 - Người gục giữ 1 máu (Humanoid không chết) cho tới khi được cứu hay chết hẳn.
+- Người gục vẫn mở balo, xếp và vứt đồ được; chỉ không dùng, không mặc, không cầm món khác, không mở rương.
+- Trận PvE: người chơi không gây sát thương cho nhau (cả server trận là một tổ đội).
+- Tư thế nằm tạm: nằm ngửa tại chỗ (PlatformStand), tới khi có hoạt ảnh nằm.
+- Người gục không hồi máu bằng đồ (chỉ dậy khi được cứu).
+- Địch đang đánh người vừa gục thì thôi, về chỗ, thấy người khác thì đánh người đó.
+
+## Tiến độ
+- Bước 1: PR 145.
+- Bước 2: `DownService` mới; `CombatService` (hỏi DownService trước đòn chí mạng, người gục không nhận sát thương, `drain` cho đói khát, `isTargetable`), `EnemyService` (bỏ qua người gục), `RaidService` (người gục không rút; báo DownService khi vào trận, rút, chết, thoát), `SurvivalService` (đói khát qua `drain`), `Util/CombatMath` (đồng đội không bắn trúng nhau), `Util/Net` (cổng chặn Remote khi gục), `MovementController` (người gục đứng yên).

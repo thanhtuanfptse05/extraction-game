@@ -17,6 +17,7 @@ export type DeathReason =
 	| "mates_gone" -- đang gục thì đồng đội cuối cùng gục, chết hoặc rút
 	| "give_up" -- người gục tự bỏ cuộc
 	| "left" -- thoát game giữa trận
+	| "killed" -- server báo chết theo đường khác (không qua hết máu của module này)
 
 export type Rules = {
 	bleedOut: number,
@@ -57,6 +58,40 @@ function Downed.new(ids: { string }): Squad
 		squad.members[id] = { state = "up", downs = 0, bleed = 0, reviver = nil, revive = 0, giveUp = 0 }
 	end
 	return squad
+end
+
+-- Thêm người vào tổ đội (vào trận muộn, hay chuyển từ tổ đội khác). Có sẵn `member` thì giữ nguyên trạng thái đó
+-- (chuyển tổ đội), không thì đứng, chưa gục lần nào (vào trận mới).
+function Downed.add(squad: Squad, id: string, member: Member?)
+	if squad.members[id] == nil then
+		table.insert(squad.order, id)
+	end
+	squad.members[id] = member or { state = "up", downs = 0, bleed = 0, reviver = nil, revive = 0, giveUp = 0 }
+end
+
+-- Bỏ người khỏi tổ đội, không kéo theo ai (dùng khi chuyển tổ đội). Trả về bản ghi để đưa sang tổ đội mới.
+function Downed.remove(squad: Squad, id: string): Member?
+	local member = squad.members[id]
+	if member == nil then
+		return nil
+	end
+	squad.members[id] = nil
+	local index = table.find(squad.order, id)
+	if index then
+		table.remove(squad.order, index)
+	end
+	for _, other in squad.members do
+		if other.reviver == id then
+			other.reviver = nil
+			other.revive = 0
+		end
+	end
+	return member
+end
+
+-- Trạng thái như đồng đội thấy (hợp đồng GĐ3.0, Types.MateState).
+function Downed.mateState(state: State): "alive" | "down" | "dead" | "out"
+	return if state == "up" then "alive" else state
 end
 
 function Downed.state(squad: Squad, id: string): State?

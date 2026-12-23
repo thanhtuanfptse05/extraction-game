@@ -9,6 +9,9 @@
 --   * `damage` là sát thương thẳng vào máu, không qua giáp, không phát onHit (chảy máu, rơi...).
 --   * Ở căn cứ (GĐ2.1, D-089): không ai gây sát thương cho ai (canDamage luôn false). Máu không tự hồi như trong
 --     trận; VitalsService đặt máu mang theo người sau khi nhân vật được dựng (onSetup).
+--   * Gục (GĐ3.5, D-101, D-102): đòn làm người chơi hết máu thì hỏi `setLethalGuard` (DownService) trước; được nhận
+--     là gục thì máu giữ ở Config/Downed.downedHealth, không chết. Người gục (thuộc tính Downed) không nhận sát
+--     thương, không được hồi máu bằng đồ, và không phải mục tiêu của địch (`isTargetable`).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Armor = require(ReplicatedStorage.Shared.Util.Armor)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local DownedConfig = require(ReplicatedStorage.Shared.Config.Downed)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -133,6 +137,23 @@ function CombatService.isAlive(model: Model?): boolean
 end
 
 -- Đang lăn né: đạn và đòn không trúng.
+-- Đang gục (DownService đặt thuộc tính Downed): không nhận sát thương, không làm gì được.
+function CombatService.isDowned(model: Model?): boolean
+	return model ~= nil and model:GetAttribute(Attributes.Downed) == true
+end
+
+-- Địch nhắm được: còn sống và không gục (D-102: địch bỏ qua người gục).
+function CombatService.isTargetable(model: Model?): boolean
+	return CombatService.isAlive(model) and not CombatService.isDowned(model)
+end
+
+-- Hỏi trước khi một đòn làm người chơi hết máu: trả về true là người đó gục thay vì chết (DownService đặt).
+-- Hàm phải chạy ngay, không yield.
+local lethalGuard: ((Model) -> boolean)? = nil
+function CombatService.setLethalGuard(guard: (Model) -> boolean)
+	lethalGuard = guard
+end
+
 function CombatService.isRolling(model: Model): boolean
 	local untilTime = model:GetAttribute("RollUntil")
 	return type(untilTime) == "number" and os.clock() < untilTime
@@ -159,7 +180,16 @@ end
 
 local function apply(target: Model, amount: number, source: Model?): boolean
 	local humanoid = CombatService.humanoidOf(target) :: Humanoid
+	if CombatService.isDowned(target) then
+		return false -- người gục không mất máu thêm (D-102)
+	end
 	local after, killed = CombatMath.applyDamage(humanoid.Health, amount)
+	local guard = lethalGuard
+	if killed and guard and Players:GetPlayerFromCharacter(target) and guard(target) then
+		-- Gục thay vì chết: giữ máu ở sàn để Humanoid không chết (D-101).
+		after, killed = DownedConfig.downedHealth, false
+		Log.info(`{target.Name} gục do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
+	end
 	humanoid.Health = after
 	if killed and Players:GetPlayerFromCharacter(target) then
 		Log.info(`{target.Name} chết do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
@@ -177,7 +207,7 @@ end
 
 -- Sát thương thẳng vào máu, không qua giáp, không phát onHit. `headshot` nhân thêm theo Config.headshotMul.
 function CombatService.damage(target: Model, base: number, source: Model?, headshot: boolean?): HitResult
-	if not CombatService.isAlive(target) or not CombatService.canDamage(source, target) then
+	if not CombatService.isTargetable(target) or not CombatService.canDamage(source, target) then
 		return { hit = false, killed = false, dodged = false }
 	end
 	if CombatService.isRolling(target) then
@@ -274,7 +304,7 @@ end
 -- Thứ tự (phiếu GĐ1.2 mục 4): sát thương của vũ khí, giảm theo cự ly (bên gọi), giáp, trúng đầu.
 function CombatService.strike(strike: Strike): HitResult
 	local target = strike.target
-	if not CombatService.isAlive(target) or not CombatService.canDamage(strike.source, target) then
+	if not CombatService.isTargetable(target) or not CombatService.canDamage(strike.source, target) then
 		return { hit = false, killed = false, dodged = false }
 	end
 	if CombatService.isRolling(target) then
@@ -340,10 +370,17 @@ function CombatService.onHit(callback: (Types.HitInfo) -> ())
 	table.insert(hitListeners, callback)
 end
 
--- Hồi máu (đồ hồi máu ở A6). Không vượt máu tối đa.
+-- Mất máu không do ai gây ra và không né được bằng lăn (đói khát, SurvivalService). Vẫn đi qua gục (GĐ3.5).
+function CombatService.drain(target: Model, amount: number)
+	if CombatService.isAlive(target) and amount > 0 then
+		apply(target, amount, nil)
+	end
+end
+
+-- Hồi máu (đồ hồi máu ở A6). Không vượt máu tối đa. Người gục không hồi bằng đồ (máu giữ ở sàn tới khi được cứu).
 function CombatService.heal(target: Model, amount: number)
 	local humanoid = CombatService.humanoidOf(target)
-	if humanoid and humanoid.Health > 0 then
+	if humanoid and humanoid.Health > 0 and not CombatService.isDowned(target) then
 		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + amount)
 	end
 end

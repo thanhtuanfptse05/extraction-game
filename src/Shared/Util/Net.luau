@@ -49,6 +49,19 @@ function Net.event(name: string): RemoteEvent
 	return remote :: RemoteEvent
 end
 
+-- Cổng chặn chung theo trạng thái người chơi (GĐ3.5: người gục không bắn, không dùng đồ). Một service đặt cổng cho
+-- Remote của service khác mà không phải sửa từng handler. Cổng trả về false thì lệnh bị bỏ, handler không chạy.
+local gates: { [string]: { (Player) -> boolean } } = {}
+
+function Net.gate(names: { string }, allow: (Player) -> boolean)
+	for _, name in names do
+		assert(Remotes[name], `Remote "{name}" chưa khai báo trong Contracts/Remotes`)
+		local list = gates[name] or {}
+		gates[name] = list
+		table.insert(list, allow)
+	end
+end
+
 -- Server nhận lệnh từ client, đã giới hạn tần suất theo Contracts/Remotes. Lỗi trong handler được ghi log.
 function Net.on(name: string, handler: (Player, ...any) -> ())
 	local spec = Remotes[name]
@@ -60,6 +73,14 @@ function Net.on(name: string, handler: (Player, ...any) -> ())
 	Net.event(name).OnServerEvent:Connect(function(player: Player, ...: any)
 		if not RateLimit.allow(limiter, player, os.clock()) then
 			return
+		end
+		local list = gates[name]
+		if list then
+			for _, allow in list do
+				if not allow(player) then
+					return
+				end
+			end
 		end
 		local args = table.pack(...)
 		local ok, err = pcall(function()
