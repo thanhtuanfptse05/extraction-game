@@ -5,11 +5,13 @@
 --     chế độ bắn (điện thoại) là fire_mode.
 --   * Nhấn T: mở bảng các cấp đạn cùng loại đang có; mỗi lần nhấn sang cấp kế (server đổi); bảng tự ẩn sau
 --     Config/Hud.ammoPanel.hideAfter giây không nhấn. Đóng bảng mà cấp sẽ nạp đã khác lúc mở thì báo ngắn.
---     Chỉ có một cấp thì chỉ báo ngắn, không mở bảng.
+--     Chỉ có một cấp thì chỉ báo ngắn, không mở bảng. Nhấn Esc (mở menu Roblox) cũng đóng bảng: phím Esc không tới
+--     được game, nên bắt bằng GuiService.MenuOpened như các hộp thoại (P3 lượt chụp 23/12).
 --   * Thay đạn xong có trả đạn cũ khỏi băng: báo ngắn đạn về balo, hoặc balo đầy và đạn cũ rơi xuống chân.
 --   * Căn cứ (bản vẽ GĐ2.6-4a chú thích 4, 4b ô 4): cụm súng và tâm ngắm chỉ hiện trong khu tập bắn (thuộc tính
 --     InShootingRange); phần dự trữ ghi ∞ vì tập bắn không tốn đạn.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -239,6 +241,8 @@ function CombatHudController:Start()
 		local merge = gun ~= nil and (gun.pellets or 1) > 1
 		hud.addHit({ headshot = headshot, killed = killed, penetrated = penetrated }, merge)
 	end)
+
+	GuiService.MenuOpened:Connect(closePanel)
 
 	local atBase = Place.role() == "base"
 	RunService.RenderStepped:Connect(function()

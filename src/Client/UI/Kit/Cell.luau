@@ -66,7 +66,10 @@ export type Cell = {
 local Cell = {}
 
 local CHIP = 18 -- ô số cấp (bản vẽ: 18 px, bo 5, viền 2)
-local TAG = 14 -- mác khóa vàng góc trên phải
+-- Mác khóa vàng góc trên phải (bản vẽ GĐ2.6-1b ô 4): thẻ chữ nhật nhỏ có đầu nhọn bên phải và lỗ tròn, không
+-- phải hình thoi to (lượt chụp PC 23/12).
+local TAG_WIDTH = 18
+local TAG_HEIGHT = 12
 local ACCEPT = "#3FC23F" -- viền ô nhận được món đang kéo (màu nút chính)
 local KEY_MARK = "#B4BAC6" -- số phím to của ngăn dùng nhanh trống
 local GHOST_TRANSPARENCY = 0.82 -- hình mờ của ô trang bị trống
@@ -380,17 +383,64 @@ function Cell.create(options: Options): Cell
 	local tag = Instance.new("Frame")
 	tag.Name = "Tag"
 	tag.AnchorPoint = Vector2.new(1, 0)
-	tag.Position = UDim2.new(1, -(size.stroke + 2), 0, size.stroke + 2)
-	tag.Size = UDim2.fromOffset(TAG, TAG)
-	tag.BackgroundColor3 = Color3.fromHex(TAG_COLOR)
-	tag.BorderSizePixel = 0
-	tag.Rotation = 45
+	tag.Position = UDim2.new(1, -(size.stroke + 3), 0, size.stroke + 3)
+	tag.Size = UDim2.fromOffset(TAG_WIDTH, TAG_HEIGHT)
+	tag.BackgroundTransparency = 1
 	tag.ZIndex = 4
 	tag.Visible = false
-	local tagStroke = Instance.new("UIStroke")
-	tagStroke.Color = Color3.fromHex(Tokens.color.outline)
-	tagStroke.Thickness = 2
-	tagStroke.Parent = tag
+	local tagOutline = Color3.fromHex(Tokens.color.outline)
+	-- Đầu nhọn: hình vuông xoay 45 độ nằm sau thân, chỉ lộ nửa bên phải.
+	local tip = Instance.new("Frame")
+	tip.Name = "Tip"
+	tip.AnchorPoint = Vector2.new(0.5, 0.5)
+	local side = math.floor(TAG_HEIGHT / math.sqrt(2) + 0.5)
+	tip.Position = UDim2.new(1, -side / 2 - 1, 0.5, 0)
+	tip.Size = UDim2.fromOffset(side, side)
+	tip.Rotation = 45
+	tip.BackgroundColor3 = Color3.fromHex(TAG_COLOR)
+	tip.BorderSizePixel = 0
+	tip.ZIndex = 4
+	local tipStroke = Instance.new("UIStroke")
+	tipStroke.Color = tagOutline
+	tipStroke.Thickness = 2
+	tipStroke.Parent = tip
+	tip.Parent = tag
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.Size = UDim2.new(1, -side / 2 - 1, 1, 0)
+	body.BackgroundColor3 = Color3.fromHex(TAG_COLOR)
+	body.BorderSizePixel = 0
+	body.ZIndex = 5
+	local bodyCorner = Instance.new("UICorner")
+	bodyCorner.CornerRadius = UDim.new(0, 2)
+	bodyCorner.Parent = body
+	local bodyStroke = Instance.new("UIStroke")
+	bodyStroke.Color = tagOutline
+	bodyStroke.Thickness = 2
+	bodyStroke.Parent = body
+	body.Parent = tag
+	-- Che đường viền giữa thân và đầu nhọn để hai phần liền một khối.
+	local seam = Instance.new("Frame")
+	seam.Name = "Seam"
+	seam.AnchorPoint = Vector2.new(0.5, 0.5)
+	seam.Position = UDim2.new(1, -side / 2 - 1, 0.5, 0)
+	seam.Size = UDim2.fromOffset(4, TAG_HEIGHT - 2)
+	seam.BackgroundColor3 = Color3.fromHex(TAG_COLOR)
+	seam.BorderSizePixel = 0
+	seam.ZIndex = 6
+	seam.Parent = tag
+	local hole = Instance.new("Frame")
+	hole.Name = "Hole"
+	hole.AnchorPoint = Vector2.new(0.5, 0.5)
+	hole.Position = UDim2.new(1, -side / 2 - 1, 0.5, 0)
+	hole.Size = UDim2.fromOffset(4, 4)
+	hole.BackgroundColor3 = tagOutline
+	hole.BorderSizePixel = 0
+	hole.ZIndex = 7
+	local holeCorner = Instance.new("UICorner")
+	holeCorner.CornerRadius = UDim.new(0.5, 0)
+	holeCorner.Parent = hole
+	hole.Parent = tag
 	tag.Parent = face
 
 	-- Dấu cấm khi kéo món vào ô không nhận được: vòng tròn đỏ có gạch chéo.

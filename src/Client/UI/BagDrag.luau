@@ -7,9 +7,10 @@
 -- Chỗ thả là bất kỳ GuiObject nào màn đăng ký (`register`); đi ngược từ thứ nằm trên cùng dưới con trỏ lên cha
 -- để tìm chỗ gần nhất, nên ô nằm trong bảng thắng cả bảng.
 
-local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Cell = require(script.Parent.Kit.Cell)
 
 local MOUSE_SLOP = 6 -- px rê chuột trước khi coi là kéo
@@ -39,20 +40,11 @@ type Dragging = { target: any, input: InputObject, touch: boolean, split: boolea
 
 local BagDrag = {}
 
-function BagDrag.new(playerGui: PlayerGui, gui: ScreenGui, layer: Frame, handlers: Handlers): Drag
+function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handlers: Handlers): Drag
 	local targets: { [Instance]: any } = {}
 	local press: Press? = nil
 	local dragging: Dragging? = nil
 	local blockedUntil = 0
-
-	-- Vị trí của InputObject (không gồm thanh trên cùng) sang vị trí tuyệt đối của khung trong ScreenGui này.
-	local function absolute(position: Vector2): Vector2
-		if gui.IgnoreGuiInset then
-			local inset = GuiService:GetGuiInset()
-			return position + inset
-		end
-		return position
-	end
 
 	local function hit(position: Vector2): any?
 		for _, object in playerGui:GetGuiObjectsAtPosition(position.X, position.Y) do
@@ -69,14 +61,16 @@ function BagDrag.new(playerGui: PlayerGui, gui: ScreenGui, layer: Frame, handler
 	end
 
 	local function place(ghost: Cell.Cell, position: Vector2)
-		local at = absolute(position)
 		local origin = layer.AbsolutePosition
 		local size = layer.AbsoluteSize
-		if size.X <= 0 or size.Y <= 0 then
-			return
+		local at = BagView.ghostScale(
+			{ x = position.X, y = position.Y },
+			{ x = origin.X, y = origin.Y },
+			{ x = size.X, y = size.Y }
+		)
+		if at then
+			ghost.instance.Position = UDim2.fromScale(at.x, at.y)
 		end
-		-- Đặt theo tỉ lệ của lớp phủ nên UIScale của màn không làm lệch bóng khỏi con trỏ.
-		ghost.instance.Position = UDim2.fromScale((at.X - origin.X) / size.X, (at.Y - origin.Y) / size.Y)
 	end
 
 	local function stop()

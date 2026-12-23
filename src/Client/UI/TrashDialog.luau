@@ -1,7 +1,8 @@
 --!strict
 -- Hộp hỏi lại trước khi xóa (bản vẽ GĐ2.6 bảng 1b ô 3, đề xuất 1 đã duyệt): luôn hỏi, vì xóa là mất hẳn.
 --   * Ô món, tên món, dòng "Món bị xóa sẽ mất hẳn, không lấy lại được."; chồng nhiều món thì xóa cả chồng.
---   * Xóa (nút đỏ, phím Enter) hoặc Hủy (phím Esc, hay bấm ra ngoài).
+--   * Xóa (nút đỏ, phím Enter) hoặc Hủy (phím Esc, hay bấm ra ngoài). Nút không vẽ ô phím Enter (bản vẽ GĐ2.6-1b
+--     ô 3, lượt chụp PC 23/12); phím Enter vẫn dùng được.
 -- Chữ dài (tiếng Đức...) thì hộp cao thêm, nút xuống dòng.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -9,7 +10,6 @@ local GuiService = game:GetService("GuiService")
 
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
-local KeyLabel = require(script.Parent.KeyLabel)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -131,7 +131,6 @@ function TrashDialog.create(parent: Instance): Dialog
 		name = "Confirm",
 		variant = "danger",
 		key = "bag.action.trash",
-		keyHint = KeyLabel(Enum.KeyCode.Return),
 		layoutOrder = 1,
 	})
 	ok.instance.Parent = actions
