@@ -245,10 +245,10 @@ local function ghostOf(slot: string): string?
 			end
 		end
 		-- Bản vẽ chọn riêng hình mờ cho vài ô (GĐ2.6-5a: ô túi ngực trống lấy túi ngực vừa).
-		for slot, id in Icons.ghosts do
+		for ghostSlot, id in Icons.ghosts do
 			local image = Spawner.icon(id)
 			if image then
-				made[slot] = image
+				made[ghostSlot] = image
 			end
 		end
 		ghosts = made
