@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local LabelDeclutter = require(ReplicatedStorage.Shared.Util.LabelDeclutter)
 local MapZoom = require(ReplicatedStorage.Shared.Util.MapZoom)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -41,6 +42,8 @@ export type MapScreen = {
 	setMates: (points: { { x: number, z: number } }) -> (),
 	-- Người chơi bấm nút đóng hay bấm ra ngoài bảng.
 	onCloseRequest: (callback: () -> ()) -> (),
+	-- Bỏ màn này để dựng lại khi máy đổi giữa bàn phím và cảm ứng.
+	destroy: () -> (),
 }
 
 -- Màu theo nguồn bản vẽ (ban-9-hud-hai-ben.html: raidMap, baseMap).
@@ -214,8 +217,9 @@ function MapScreen.create(parent: Instance): MapScreen
 	panel.Active = true -- chặn bấm xuyên bảng
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.fromOffset(0, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.XY
+	-- Cỡ cố định, không dùng AutomaticSize: cỡ tự động tính cả lớp Area đã phóng to dù khung bản đồ có cắt, nên phóng
+	-- to thì bảng phình ra rồi `refit` thu nhỏ cả bảng (chạy thử 23/12: ô bản đồ 463 còn 300 px).
+	panel.Size = UDim2.fromOffset(look.size + look.legend + look.pad * 3, look.size + look.pad * 2)
 	panel.Parent = gui
 	-- Màn thấp hơn bảng (Studio 548, PC cửa sổ nhỏ) thì co cả bảng cho vừa vùng an toàn, chừa mép MARGIN.
 	local fit = Instance.new("UIScale")
@@ -223,6 +227,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	fit.Parent = panel
 	local function refit()
 		local scale = fit.Scale
+		-- AbsoluteSize gồm cả tỉ lệ chung của ScreenGui (Kit/Scale), nên chia cho riêng tỉ lệ của bảng.
 		local raw = panel.AbsoluteSize / math.max(scale, 0.01)
 		local room = gui.AbsoluteSize - Vector2.new(MARGIN * 2, MARGIN * 2)
 		if raw.X <= 0 or raw.Y <= 0 then
@@ -415,6 +420,12 @@ function MapScreen.create(parent: Instance): MapScreen
 	type Placed = { gui: Frame, at: Vector2 }
 	local extractMarks: { Placed } = {}
 	local placeNames: { TextLabel } = {}
+	-- Tên điểm rút kèm dấu của nó: tên nằm trên dấu, đè tên khu thì xuống dưới (chạy thử 23/12).
+	local extractNames: { { label: TextLabel, mark: Frame } } = {}
+	local arrangeIn = 0 -- số khung còn chờ để cỡ chữ tính xong rồi mới xếp tên điểm rút
+	-- Khóa chuỗi của từng tên, để viết lại khi người chơi đổi ngôn ngữ.
+	local texts: { { label: TextLabel, key: string, args: { [string]: any }? } } = {}
+	local connections: { RBXScriptConnection } = {}
 	local isOpen = false
 	local closeRequests: { () -> () } = {}
 
@@ -425,7 +436,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	end
 	closeButton.onClick(requestClose)
 	-- Bấm hay chạm ra ngoài bảng thì đóng. Chạm vào nút khác của game (cần di chuyển...) thì không.
-	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	local function pressedOutside(input: InputObject, processed: boolean)
 		if not isOpen or processed then
 			return
 		end
@@ -439,7 +450,8 @@ function MapScreen.create(parent: Instance): MapScreen
 		if at.X < min.X or at.Y < min.Y or at.X > max.X or at.Y > max.Y then
 			requestClose()
 		end
-	end)
+	end
+	table.insert(connections, UserInputService.InputBegan:Connect(pressedOutside))
 
 	local function fraction(x: number, z: number): Vector2
 		return Vector2.new((x - bounds.minX) / bounds.size, (z - bounds.minZ) / bounds.size)
@@ -452,7 +464,34 @@ function MapScreen.create(parent: Instance): MapScreen
 		return MapZoom.contains(zoom, at.X, at.Y, 0.02)
 	end
 
+	-- Tên điểm rút nằm trên dấu; đè lên một tên khu đang hiện mà bên dưới trống thì chuyển xuống dưới dấu.
+	local function arrangeExtractNames()
+		local others: { LabelDeclutter.Rect } = {}
+		for _, label in placeNames do
+			if label.Visible then
+				local at, size = label.AbsolutePosition, label.AbsoluteSize
+				table.insert(others, { x = at.X, y = at.Y, w = size.X, h = size.Y })
+			end
+		end
+		for _, entry in extractNames do
+			local label, mark = entry.label, entry.mark
+			local size, half = label.AbsoluteSize, mark.AbsoluteSize.Y / 2
+			local middle = mark.AbsolutePosition.Y + half
+			local gap = half + 3
+			local x = label.AbsolutePosition.X
+			local above = { x = x, y = middle - gap - size.Y, w = size.X, h = size.Y }
+			local below = { x = x, y = middle + gap, w = size.X, h = size.Y }
+			local down = not LabelDeclutter.free(above, others) and LabelDeclutter.free(below, others)
+			local offset = look.extract / 2 + 3
+			label.AnchorPoint = Vector2.new(label.AnchorPoint.X, if down then 0 else 1)
+			label.Position = mark.Position + UDim2.fromOffset(0, if down then offset else -offset)
+		end
+	end
+
 	local function setZoomView(new: MapZoom.View)
+		if new.zoom ~= zoom.zoom then
+			arrangeIn = 2
+		end
 		zoom = new
 		local x, y = MapZoom.offset(new)
 		area.Position = UDim2.fromScale(x, y)
@@ -506,7 +545,7 @@ function MapScreen.create(parent: Instance): MapScreen
 			stepZoom(input.Position.Z, inBox(input.Position))
 		end
 	end)
-	UserInputService.InputChanged:Connect(function(input: InputObject)
+	local function dragged(input: InputObject)
 		local held = dragInput
 		if held == nil or not isOpen or not hasPicture then
 			return
@@ -522,12 +561,16 @@ function MapScreen.create(parent: Instance): MapScreen
 			setZoomView(MapZoom.drag(zoom, at.X - dragFrom.X, at.Y - dragFrom.Y))
 			dragFrom = at
 		end
-	end)
-	UserInputService.InputEnded:Connect(function(input: InputObject)
-		if input == dragInput then
-			dragInput = nil
-		end
-	end)
+	end
+	table.insert(connections, UserInputService.InputChanged:Connect(dragged))
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input: InputObject)
+			if input == dragInput then
+				dragInput = nil
+			end
+		end)
+	)
 	box.TouchPinch:Connect(function(positions: { Vector2 }, scale: number)
 		if #positions < 2 or (scale < PINCH and scale > 1 / PINCH) then
 			return
@@ -550,6 +593,8 @@ function MapScreen.create(parent: Instance): MapScreen
 		table.clear(labels)
 		table.clear(extractMarks)
 		table.clear(placeNames)
+		table.clear(extractNames)
+		table.clear(texts)
 		for index, shape in shapes do
 			if shape.kind == "picture" then
 				local picture = Instance.new("ImageLabel")
@@ -570,6 +615,8 @@ function MapScreen.create(parent: Instance): MapScreen
 				if shape.labelKey then
 					local name = mapText(area, textSize, hasPicture)
 					name.Text = Text.get(shape.labelKey, shape.labelArgs)
+					table.insert(texts, { label = name, key = shape.labelKey, args = shape.labelArgs })
+					table.insert(extractNames, { label = name, mark = mark })
 					name.TextColor3 = EXTRACT_NAME
 					name.AnchorPoint = Vector2.new(nameAnchor(shape.x), 1)
 					name.Position = mark.Position - UDim2.fromOffset(0, look.extract / 2 + 3)
@@ -626,6 +673,7 @@ function MapScreen.create(parent: Instance): MapScreen
 				end
 				table.insert(labels, label)
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
+				table.insert(texts, { label = label, key = shape.labelKey, args = shape.labelArgs })
 				label.AnchorPoint = Vector2.new(nameAnchor(shape.x), 0.5)
 				label.Position = frame.Position
 				if place == "raid" then
@@ -694,6 +742,14 @@ function MapScreen.create(parent: Instance): MapScreen
 		end)
 	end
 
+	-- Đổi ngôn ngữ giữa trận: viết lại tên trên bản đồ (chú thích và tiêu đề là Kit/Label, tự đổi).
+	local stopLanguage = Text.onLanguageChanged(function()
+		for _, entry in texts do
+			entry.label.Text = Text.get(entry.key, entry.args)
+		end
+		arrangeIn = 2
+	end)
+
 	gui.Parent = parent
 
 	return {
@@ -714,6 +770,7 @@ function MapScreen.create(parent: Instance): MapScreen
 			setLegend(place, kinds)
 			draw(place, shapes)
 			setZoomView(MapZoom.whole())
+			arrangeIn = 2
 			isOpen = true
 			gui.Enabled = true
 		end,
@@ -725,6 +782,13 @@ function MapScreen.create(parent: Instance): MapScreen
 			return isOpen
 		end,
 		setPlayer = function(x: number?, z: number?, lookX: number?, lookZ: number?)
+			-- Gọi mỗi khung khi bản đồ mở.
+			if arrangeIn > 0 then
+				arrangeIn -= 1
+				if arrangeIn == 0 then
+					arrangeExtractNames()
+				end
+			end
 			local mark, ring = player, view
 			if mark == nil or ring == nil then
 				return
@@ -785,6 +849,14 @@ function MapScreen.create(parent: Instance): MapScreen
 		end,
 		onCloseRequest = function(callback: () -> ())
 			table.insert(closeRequests, callback)
+		end,
+		destroy = function()
+			isOpen = false
+			stopLanguage()
+			for _, connection in connections do
+				connection:Disconnect()
+			end
+			gui:Destroy()
 		end,
 	}
 end
