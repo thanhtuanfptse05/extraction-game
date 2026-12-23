@@ -69,7 +69,7 @@ Output `lune run tests/run`; từ bước 2: Output Studio và ảnh hai phía (
 - Trận PvE: người chơi không gây sát thương cho nhau (cả server trận là một tổ đội).
 - Tư thế nằm tạm: nằm ngửa tại chỗ (PlatformStand), tới khi có hoạt ảnh nằm.
 - Người gục không hồi máu bằng đồ (chỉ dậy khi được cứu).
-- Địch đang đánh người vừa gục thì thôi, về chỗ, thấy người khác thì đánh người đó.
+- Gục là một trạng thái riêng, không phải bị địch "thôi đánh" (Tuán làm rõ 23/12): người bị hạ coi như đã chết. Địch xử người gục như người vừa bị giết (không còn là mục tiêu, về chỗ, thấy người khác thì đánh người đó); người gục không nhận sát thương và không làm gì ngoài chờ hoặc giữ bỏ cuộc. Khác chết thật ở một điểm: còn đồng đội đứng và chưa quá 2 lần gục trong trận thì đồng đội cứu dậy được trong 90 giây. Đi một mình, đồng đội đều gục hay đã ra khỏi trận, hoặc hết máu lần thứ ba, thì là chết thật.
 
 ## Tiến độ
 - Bước 1: PR 145.
