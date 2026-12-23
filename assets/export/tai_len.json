@@ -587,6 +587,94 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/ui_touch_aim.png": {
+  "assetId": "135991724531121",
+  "duyet": "Approved",
+  "op": "operations/817588da-c439-4ff1-9462-1217bd89f0ab",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "92b329ab96f2ccb8d6f840fa362b6ec8ddd82fd0",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_bag.png": {
+  "assetId": "128271643339033",
+  "duyet": "Approved",
+  "op": "operations/b5b98ee8-8e61-4322-b83f-57db988201a7",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "a732776f2dd9c1c403ff19ba535c02ac8dad3fae",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_bulb.png": {
+  "assetId": "70532318436441",
+  "duyet": "Approved",
+  "op": "operations/50a5d964-7fa0-4d0d-882f-cc86e8ae6360",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "a2dcf8e12a157478bf10efb1230de6999844e81c",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_fire.png": {
+  "assetId": "98305026863303",
+  "duyet": "Approved",
+  "op": "operations/a8243d39-8660-45bf-8c7a-9018b1996680",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "b978ab58fc0300dd11d1d5faa579daf933c4ed71",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_hand.png": {
+  "assetId": "80870644788789",
+  "duyet": "Approved",
+  "op": "operations/d7cb19a8-9c70-4e4a-b5db-644d23485a2e",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "4916ca99ae5615b322aeb6ed9aae5ceff0801168",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_reload.png": {
+  "assetId": "75179962989170",
+  "duyet": "Approved",
+  "op": "operations/1c121d4d-4a45-443d-85b0-b7148f21fd81",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "ca09be2c7067326c56bd373a8a03579b861e0e8a",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_roll.png": {
+  "assetId": "71268224783751",
+  "duyet": "Approved",
+  "op": "operations/1d2cf56a-51d0-4445-a2de-a3400455a0b1",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "eca73892edcdc0d3f73d8842f340d5a05f29da83",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_touch_run.png": {
+  "assetId": "139931679155847",
+  "duyet": "Approved",
+  "op": "operations/41413a61-b34a-48e6-8ab3-6c7ae1ca550f",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "5903de924d16656202552c33719ef727e9aabb0b",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/wpn_knife.png": {
   "assetId": "85120098321348",
   "duyet": "Reviewing",
