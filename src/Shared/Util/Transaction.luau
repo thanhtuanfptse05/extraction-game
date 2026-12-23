@@ -40,6 +40,8 @@ export type Change = {
 	to: string?,
 	before: number,
 	after: number,
+	fromSlot: string?, -- ô trong túi đồ ("cell 3", "equip gun1"...); nil với chỗ chứa dạng danh sách
+	toSlot: string?,
 }
 
 export type Entry = {
@@ -109,14 +111,14 @@ local function restore(place: Place, saved: any)
 	end
 end
 
-type Seen = { [string]: { id: string, count: number, place: string } }
+type Seen = { [string]: { id: string, count: number, place: string, slot: string? } }
 
 -- Đếm mọi món trong các chỗ chứa. Trả về bảng theo uid, tổng theo loại đồ, danh sách uid trùng.
 local function census(places: { Place }): (Seen, { [string]: number }, { string })
 	local byUid: Seen = {}
 	local totals: { [string]: number } = {}
 	local duplicates: { string } = {}
-	local function visit(stack: Stack, where: string)
+	local function visit(stack: Stack, where: string, slot: string?)
 		local uid = stack.uid
 		if type(uid) ~= "string" or uid == "" then
 			table.insert(duplicates, `món không có uid ở {where}`)
@@ -126,13 +128,13 @@ local function census(places: { Place }): (Seen, { [string]: number }, { string 
 			table.insert(duplicates, `uid {uid} nằm ở {byUid[uid].place} và {where}`)
 			return
 		end
-		byUid[uid] = { id = stack.id, count = stack.count, place = where }
+		byUid[uid] = { id = stack.id, count = stack.count, place = where, slot = slot }
 		totals[stack.id] = (totals[stack.id] or 0) + stack.count
 	end
 	for _, place in places do
 		if place.kind == "inventory" then
-			Inventory.each(place.ref :: Inv, function(stack: Stack)
-				visit(stack, place.name)
+			Inventory.each(place.ref :: Inv, function(stack: Stack, kind: string, key: any)
+				visit(stack, place.name, `{kind} {key}`)
 			end)
 		else
 			for _, stack in place.ref :: { [any]: Stack } do
@@ -278,13 +280,23 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 	for uid, before in beforeUid do
 		local after = afterUid[uid]
 		if after == nil then
-			table.insert(changes, { uid = uid, id = before.id, from = before.place, before = before.count, after = 0 })
-		elseif after.place ~= before.place or after.count ~= before.count then
+			table.insert(changes, {
+				uid = uid,
+				id = before.id,
+				from = before.place,
+				fromSlot = before.slot,
+				before = before.count,
+				after = 0,
+			})
+		elseif after.place ~= before.place or after.slot ~= before.slot or after.count ~= before.count then
+			-- Đổi ô trong cùng túi cũng ghi (chuyển đồ trong túi trước đây ra dòng nhật ký rỗng).
 			table.insert(changes, {
 				uid = uid,
 				id = before.id,
 				from = before.place,
 				to = after.place,
+				fromSlot = before.slot,
+				toSlot = after.slot,
 				before = before.count,
 				after = after.count,
 			})
@@ -292,7 +304,10 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 	end
 	for uid, after in afterUid do
 		if beforeUid[uid] == nil then
-			table.insert(changes, { uid = uid, id = after.id, to = after.place, before = 0, after = after.count })
+			table.insert(
+				changes,
+				{ uid = uid, id = after.id, to = after.place, toSlot = after.slot, before = 0, after = after.count }
+			)
 		end
 	end
 	table.sort(changes, function(a: Change, b: Change): boolean
@@ -315,12 +330,17 @@ end
 
 -- Một dòng chữ ngắn cho Output.
 function Transaction.describe(entry: Entry): string
+	local function where(place: string?, slot: string?, none: string): string
+		if place == nil then
+			return none
+		end
+		return if slot then `{place}[{slot}]` else place
+	end
 	local parts: { string } = {}
 	for _, change in entry.changes do
-		table.insert(
-			parts,
-			`{change.id}#{string.sub(change.uid, 1, 6)} {change.from or "+"}->{change.to or "-"} {change.before}->{change.after}`
-		)
+		local from = where(change.from, change.fromSlot, "+")
+		local to = where(change.to, change.toSlot, "-")
+		table.insert(parts, `{change.id}#{string.sub(change.uid, 1, 6)} {from}->{to} {change.before}->{change.after}`)
 	end
 	local money = if entry.money ~= 0 then ` tiền {entry.money}` else ""
 	return `giao dịch {entry.id} [{entry.reason}] {entry.actor or "?"}: {table.concat(parts, ", ")}{money}`

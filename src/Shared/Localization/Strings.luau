@@ -491,6 +491,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Vào trận",
 		context = "Key prompt on the raid gate in the base (Roblox ProximityPrompt action text, short)",
 	},
+	["base.raid_failed"] = {
+		en = "Couldn't enter the raid. Try again in a moment.",
+		vi = "Chưa vào trận được. Thử lại sau giây lát.",
+		context = "Short notice when moving from the base to a raid fails; the player stays in the base",
+	},
 	["base.raid_panel.cancel"] = {
 		en = "Cancel",
 		vi = "Hủy",
@@ -1816,10 +1821,10 @@ local Strings: { [string]: Entry } = {
 		vi = "Map thử · trận",
 		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận (map thử)",
 	},
-	["map.place_raid_map08"] = {
-		en = "Map 1 · raid",
-		vi = "Map 1 · trận",
-		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map MAP08 (place Map1)",
+	["map.place_raid_unnamed"] = {
+		en = "Raid",
+		vi = "Trận",
+		context = "Dòng phụ dưới tiêu đề bản đồ khi ở trong trận trên map chưa có tên chính thức (TẠM)",
 	},
 	["map.quest_zone"] = {
 		en = "Quest zone",

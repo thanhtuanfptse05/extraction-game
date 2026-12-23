@@ -74,8 +74,15 @@ local function onNewRaid(player: Player)
 		DataService.saveBody(player, inv)
 	end
 	VitalsService.save(player)
-	if PlaceService.send(player, "raid", { reserved = true }) then
+	-- Không chuyển được (Studio, thiếu PlaceId, Roblox từ chối sau mọi lần thử): báo ngắn, người chơi ở lại căn cứ.
+	-- Trước đây bảng đóng, chuột khóa lại giữa màn mà không có báo gì (lượt chạy cuối GĐ2).
+	local function notifyFailed()
+		Net.event("Notice"):FireClient(player, { key = "base.raid_failed" })
+	end
+	if PlaceService.send(player, "raid", { reserved = true, onFail = notifyFailed }) then
 		Log.info(`{player.Name}: vào trận từ căn cứ`)
+	else
+		notifyFailed()
 	end
 end
 
