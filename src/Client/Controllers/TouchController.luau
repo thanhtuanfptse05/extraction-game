@@ -50,6 +50,7 @@ local InventoryController = require(script.Parent.InventoryController)
 local MovementController = require(script.Parent.MovementController)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local Cell = require(script.Parent.Parent.UI.Kit.Cell)
+local DownState = require(script.Parent.Parent.UI.DownState)
 local HoldPicker = require(script.Parent.Parent.UI.Touch.HoldPicker)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local Style = require(script.Parent.Parent.UI.Kit.Style)
@@ -266,6 +267,22 @@ function TouchController:Start()
 	local roll = Widgets.roundButton(gui, "Roll", spots.roll, "roll")
 	local interact = Widgets.roundButton(gui, "Interact", spots.interact, "hand")
 	local quick = quickButton(gui)
+	-- Bản vẽ GĐ3.1-4: đang gục thì chỗ nút tương tác là nút đỏ ✕, giữ ~2 giây để bỏ cuộc (vòng chạy quanh nút).
+	local giveUp = Widgets.roundButton(gui, "GiveUp", spots.interact, "cross")
+	giveUp.hit.BackgroundColor3 = Color3.fromHex(Style.buttonColors("danger").bottom)
+	giveUp.setVisible(false)
+	local giveUpLabel = Instance.new("TextLabel")
+	giveUpLabel.Name = "Label"
+	giveUpLabel.BackgroundTransparency = 1
+	giveUpLabel.AnchorPoint = Vector2.new(0.5, 0)
+	giveUpLabel.Position = UDim2.new(0.5, 0, 1, 4)
+	giveUpLabel.Size = UDim2.fromOffset(0, 16)
+	giveUpLabel.AutomaticSize = Enum.AutomaticSize.X
+	giveUpLabel.Font = Enum.Font.GothamBold
+	giveUpLabel.TextSize = 13
+	giveUpLabel.TextColor3 = Color3.new(1, 1, 1)
+	giveUpLabel.TextStrokeTransparency = 0.4
+	giveUpLabel.Parent = giveUp.frame
 
 	-- Balo và đèn có vành ngoài (trọng lượng, pin): vành to hơn nút, cùng tâm.
 	local function ringed(
@@ -366,22 +383,38 @@ function TouchController:Start()
 	local currentPick: QuickPick.Pick? = nil
 	local function refreshButtons()
 		-- Bản vẽ 9g: đang mở bản đồ thì vẫn đi lại được nhưng không bắn, không ngắm, không dùng đồ.
-		local fight = not UIState.anyOpen()
+		local downed = DownState.isDowned()
+		local fight = not UIState.anyOpen() and not downed
 		fire.setVisible(fight and canUse("fire"))
 		aim.setVisible(fight and canUse("aim"))
 		reload.setVisible(fight and canUse("reload"))
-		roll.setVisible(canUse("roll"))
+		roll.setVisible(not downed and canUse("roll"))
 		bag.setVisible(canUse("bag"))
 		bagHolder.Visible = canUse("bag")
 		local lightShown = canUse("light") and not atBase -- bản vẽ 9d: căn cứ không có nút đèn
 		light.setVisible(lightShown)
 		lightHolder.Visible = lightShown
 		quick.frame.Visible = fight and canUse("quick_use") and currentPick ~= nil
-		local prompt = shownPrompt()
-		local lootFocus = canUse("interact") and focusText ~= nil
-		interact.setVisible(lootFocus or prompt ~= nil)
-		interactChip.set(if lootFocus then focusText elseif prompt then prompt.ActionText else nil)
+		giveUp.setVisible(downed)
+		giveUpLabel.Text = Text.get("down.give_up")
+		local reviveName = if downed then nil else DownState.reviveName()
+		if downed then
+			interact.setVisible(false)
+			interactChip.set(nil)
+		elseif reviveName then
+			-- Bản vẽ GĐ3.1-4: đứng gần đồng đội gục thì nút tương tác thành nút giữ để cứu.
+			interact.setVisible(true)
+			interactChip.set(Text.get("down.hold", { name = reviveName }))
+		else
+			local prompt = shownPrompt()
+			local lootFocus = canUse("interact") and focusText ~= nil
+			interact.setVisible(lootFocus or prompt ~= nil)
+			interactChip.set(if lootFocus then focusText elseif prompt then prompt.ActionText else nil)
+		end
 	end
+	DownState.onChanged(function()
+		refreshButtons()
+	end)
 	InputActions.onAvailableChanged(function()
 		refreshButtons()
 	end)
@@ -462,7 +495,9 @@ function TouchController:Start()
 		return current == gui
 	end
 	local function onAnyButton(position: Vector3): boolean
-		for _, target in { fire.hit, aim.hit, reload.hit, roll.hit, interact.hit, quick.hit, bag.hit, light.hit } do
+		for _, target in
+			{ fire.hit, aim.hit, reload.hit, roll.hit, interact.hit, giveUp.hit, quick.hit, bag.hit, light.hit }
+		do
 			if onScreen(target) and insideOf(target, position) then
 				return true
 			end
@@ -502,7 +537,35 @@ function TouchController:Start()
 	light.hit.Activated:Connect(function()
 		InputActions.trigger("light", "begin")
 	end)
+	-- Cứu: chạm giữ nút tương tác, thả ra là dừng (máy chủ đếm 7 giây).
+	local reviveInput: InputObject? = nil
+	interact.hit.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch and reviveInput == nil and DownState.reviveName() then
+			reviveInput = input
+			DownState.revive(true)
+		end
+	end)
+	-- Bỏ cuộc: chạm giữ nút đỏ, thả ra là dừng.
+	local giveUpInput: InputObject? = nil
+	giveUp.hit.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch and giveUpInput == nil then
+			giveUpInput = input
+			DownState.giveUpHold(true)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input: InputObject)
+		if input == reviveInput then
+			reviveInput = nil
+			DownState.revive(false)
+		elseif input == giveUpInput then
+			giveUpInput = nil
+			DownState.giveUpHold(false)
+		end
+	end)
 	interact.hit.Activated:Connect(function()
+		if reviveInput ~= nil or DownState.reviveName() then
+			return
+		end
 		if InputActions.isAvailable("interact") and focusText ~= nil then
 			InputActions.trigger("interact", "begin")
 			return
@@ -785,6 +848,10 @@ function TouchController:Start()
 		end
 		local status = MovementController.status()
 		local character = player.Character
+		if DownState.isDowned() then
+			local held = DownState.giveUpProgress()
+			giveUp.setSweep(if held > 0 then held else nil)
+		end
 
 		-- Lăn né: kim quét lúc chờ, dấu cấm khi gãy xương.
 		roll.setBlocked(status.rollBlocked)

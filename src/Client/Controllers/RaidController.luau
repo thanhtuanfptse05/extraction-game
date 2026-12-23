@@ -3,6 +3,8 @@
 --   * Đồng hồ rút giữa phía trên khi đứng trong vòng rút (server quyết định lúc rút xong).
 --   * Hết trận (rút hoặc chết): màn tổng kết, nhả chuột, đóng balo; bấm nút gửi yêu cầu vào trận mới,
 --     hoặc về căn cứ khi game có hai place (GĐ0.5 đợt 2, Place.travel()).
+--   * Tổ đội (GĐ3.6): đồng đội còn trong trận thì trước tổng kết là bảng chọn xem đồng đội hay về căn cứ
+--     (WatchController); tổng kết hiện khi thôi xem.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +18,7 @@ local LootController = require(script.Parent.LootController)
 local RaidHud = require(script.Parent.Parent.UI.RaidHud)
 local SummaryScreen = require(script.Parent.Parent.UI.SummaryScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
+local WatchController = require(script.Parent.WatchController)
 
 local RaidController = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -65,11 +68,17 @@ function RaidController:Start()
 		extractEndsAt = nil
 		hud.setExtract(nil)
 		LootController.setBlocked(true)
-		UIState.set("summary", true)
-		summary.show(data)
+		local function show()
+			UIState.set("summary", true)
+			summary.show(data)
+		end
+		if not WatchController.offer(data.outcome, show) then
+			show()
+		end
 	end)
 
 	Net.event("RaidStarted").OnClientEvent:Connect(function()
+		WatchController.reset()
 		extractEndsAt = nil
 		hud.setExtract(nil)
 		summary.show(nil)

@@ -26,6 +26,7 @@ local BIND_NAME = "GameThirdPersonCamera"
 local CameraController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local wheelBlocked: (() -> boolean)? = nil
+local watchTarget: Model? = nil -- đang xem đồng đội (GĐ3.6): camera theo người đó, người xem không điều khiển
 
 local yaw = 0
 local pitch = math.rad(-15)
@@ -128,7 +129,8 @@ local function update(dt: number)
 		pitch = math.clamp(pitch - back, math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	end
 
-	local model = character
+	local watched = watchTarget
+	local model = if watched and watched.Parent then watched else character
 	if model == nil or model.Parent == nil then
 		return
 	end
@@ -137,8 +139,18 @@ local function update(dt: number)
 		return
 	end
 
-	-- Nhân vật quay theo camera.
-	root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0)
+	if watched and model == watched then
+		-- Xem đồng đội (bản vẽ GĐ3.1-5): camera sau lưng người đó, quay theo hướng người đó nhìn.
+		local look = root.CFrame.LookVector
+		if math.abs(look.X) + math.abs(look.Z) > 1e-3 then
+			yaw = math.atan2(-look.X, -look.Z)
+		end
+		pitch = math.rad(-15)
+		aiming = false
+	elseif model:GetAttribute(Attributes.Downed) ~= true then
+		-- Nhân vật quay theo camera. Người gục nằm yên (GĐ3.5): không xoay thân, camera vẫn xoay quanh.
+		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0)
+	end
 
 	local rotation = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 	local focus = root.Position
@@ -219,6 +231,11 @@ local function onCharacter(model: Model)
 	if humanoid and humanoid:IsA("Humanoid") then
 		humanoid.AutoRotate = false
 	end
+end
+
+-- Xem đồng đội (GĐ3.6, WatchController): camera theo nhân vật `model`; nil là về nhân vật của mình.
+function CameraController.watch(model: Model?)
+	watchTarget = model
 end
 
 -- Hàm trả true khi lăn chuột đang dành cho việc khác (danh sách chọn vật lục cạnh tâm ngắm, GĐ1.1).
