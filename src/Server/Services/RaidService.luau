@@ -232,7 +232,7 @@ local function checkExtraction(dt: number)
 			inside = Raid.insideAny(
 				root.Position.X,
 				root.Position.Z,
-				MapService.extractionPoints() :: any, -- Extract có thêm labelSide, Raid chỉ đọc x, z
+				MapService.extractionPoints(),
 				MapService.layout().extractionRadius
 			) ~= nil
 		end

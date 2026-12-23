@@ -6,6 +6,7 @@
 -- Bản đồ toàn màn: mở bằng bấm hay chạm bản đồ nhỏ, hoặc hành động map (phím M). Đóng bằng nút ✕, map lần nữa, bấm
 -- ra ngoài bảng; tự đóng khi mở màn khác (túi đồ...) hay bị trúng đạn. Đang mở vẫn đi lại được; UIState "map" chặn
 -- bắn, ngắm, dùng đồ, thay đạn, tương tác (các controller đó không nhận khi có màn mở) và nhả chuột để bấm.
+-- Bản đồ nhỏ trong trận có chấm đỏ cho địch đang thấy trên màn hình (D-025): trong khung nhìn và không bị che.
 -- Trong phòng riêng không có bản đồ (HUD căn cứ ẩn ở đó).
 
 local CollectionService = game:GetService("CollectionService")
@@ -15,7 +16,9 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
@@ -30,6 +33,8 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local MinimapController = {}
 
 local SCREEN = "map" -- tên màn trong UIState; cụm cảm ứng giữ cần di chuyển khi chỉ màn này mở
+local ENEMY_FOLDER = "Enemies" -- folder kẻ địch trong Workspace (EnemyService)
+local FOE_SCAN = 0.15 -- giây giữa hai lần dò địch đang thấy
 local BASE_MARGIN = 8 -- stud chừa quanh các khu trên bản đồ toàn màn của căn cứ
 
 -- Các khối khu của sảnh, trong Workspace (bỏ khối nằm ngoài Workspace, ví dụ còn trong ReplicatedStorage).
@@ -60,6 +65,44 @@ end
 local function inRoom(character: Model?): boolean
 	local owner = if character then character:GetAttribute(Attributes.RoomOwner) else nil
 	return type(owner) == "number" and owner ~= 0
+end
+
+-- Kẻ địch còn sống, trong vùng bản đồ nhỏ quanh `center`, nằm trong khung nhìn và không bị vật của map che.
+local function seenFoes(character: Model, center: Vector3): { BasePart }
+	local seen: { BasePart } = {}
+	local folder = workspace:FindFirstChild(ENEMY_FOLDER)
+	local camera = workspace.CurrentCamera
+	if folder == nil or camera == nil then
+		return seen
+	end
+	local eye = camera.CFrame.Position
+	local reach = Hud.minimap.viewStuds / 2
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character, folder }
+	MapRay.apply(params)
+	for _, model in folder:GetChildren() do
+		local root = model:FindFirstChild("HumanoidRootPart")
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if root == nil or not root:IsA("BasePart") or humanoid == nil or humanoid.Health <= 0 then
+			continue
+		end
+		local away = root.Position - center
+		if away.X * away.X + away.Z * away.Z > reach * reach then
+			continue
+		end
+		-- Thấy đầu hoặc thân là thấy (địch núp sau vật thấp vẫn ló đầu).
+		local head = model:FindFirstChild("Head")
+		local parts: { BasePart } = if head and head:IsA("BasePart") then { head, root } else { root }
+		for _, part in parts do
+			local _, onScreen = camera:WorldToViewportPoint(part.Position)
+			if onScreen and workspace:Raycast(eye, part.Position - eye, params) == nil then
+				table.insert(seen, root)
+				break
+			end
+		end
+	end
+	return seen
 end
 
 function MinimapController:Start()
@@ -168,7 +211,7 @@ function MinimapController:Start()
 	player.CharacterAdded:Connect(watchCharacter)
 
 	-- Đồng đội còn trong trận (sống hay gục, UI/MateRoster): chấm xanh lam (bản vẽ GĐ3.1-3 mục 3).
-	local matePoints: { Minimap.MatePoint } = {}
+	local matePoints: { Minimap.Point } = {}
 	local function updateMates()
 		table.clear(matePoints)
 		for _, other in MateRoster.get() do
@@ -182,6 +225,24 @@ function MinimapController:Start()
 		if screen.isOpen() then
 			screen.setMates(matePoints)
 		end
+	end
+
+	local foes: { BasePart } = {}
+	local foePoints: { Minimap.Point } = {}
+	local lastScan = 0
+	local function updateFoes(character: Model, center: Vector3)
+		local now = os.clock()
+		if now - lastScan >= FOE_SCAN then
+			lastScan = now
+			foes = seenFoes(character, center)
+		end
+		table.clear(foePoints)
+		for _, root in foes do
+			if root.Parent then
+				table.insert(foePoints, { x = root.Position.X, z = root.Position.Z })
+			end
+		end
+		map.setFoes(foePoints)
 	end
 
 	local wasRoom = false
@@ -203,8 +264,10 @@ function MinimapController:Start()
 		end
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if root == nil or not root:IsA("BasePart") or humanoid == nil or humanoid.Health <= 0 then
+		if character == nil or root == nil or not root:IsA("BasePart") or humanoid == nil or humanoid.Health <= 0 then
 			map.setPlayer(nil, nil, nil, nil)
+			map.setFoes({})
+			map.setMates({})
 			screen.setPlayer(nil, nil, nil, nil)
 			return
 		end
@@ -215,6 +278,9 @@ function MinimapController:Start()
 			screen.setPlayer(root.Position.X, root.Position.Z, look.X, look.Z)
 		end
 		updateMates()
+		if not isBase then
+			updateFoes(character, root.Position)
+		end
 	end)
 end
 

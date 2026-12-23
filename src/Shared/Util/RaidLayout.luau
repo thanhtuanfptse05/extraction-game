@@ -7,8 +7,7 @@
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
 export type Point = { x: number, z: number }
--- Điểm rút: labelSide đặt tên bên trái hay phải vòng trên bản đồ toàn màn (thiếu thì theo nửa map).
-export type Extract = { x: number, z: number, labelSide: ("left" | "right")? }
+export type Extract = Point
 -- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map. `extracts`: chỉ số các điểm rút mở
 -- cho trận vào ở điểm này (điểm rút ghép theo điểm vào); không có thì mọi điểm rút đều mở.
 export type Spawn = { x: number, z: number, lookX: number?, lookZ: number?, extracts: { number }? }
@@ -47,6 +46,9 @@ export type MinimapShape = {
 	turn: number?,
 	labelKey: string?,
 }
+-- Ảnh tổng thể nhìn từ trên xuống của map dựng sẵn, phủ đúng `bounds`: cắt thành perSide x perSide ô vuông vì
+-- Roblox thu ảnh to về cạnh 1024. `tiles`: mã ảnh theo hàng, từ trái sang phải rồi từ trên xuống.
+export type MapPicture = { perSide: number, tiles: { string } }
 -- Vùng vuông bản đồ toàn màn thấy: góc trên trái (minX, minZ) và cạnh, stud.
 export type Bounds = { minX: number, minZ: number, size: number }
 
@@ -104,6 +106,8 @@ export type Layout = {
 	dummies: boolean?, -- false: không dựng hàng hình nộm thử bắn trước điểm vào (DummyService)
 	subtitleKey: string?, -- dòng phụ dưới tiêu đề bản đồ toàn màn (khóa chuỗi); nil: "map.place_raid"
 	minimap: { MinimapShape }?,
+	-- Có ảnh thì hai bản đồ dùng ảnh, không vẽ nước và nhà trong `minimap` (chỉ còn tên khu).
+	picture: MapPicture?,
 }
 
 local RaidLayout = {}

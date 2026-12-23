@@ -68,4 +68,41 @@ return function(t)
 		local raid = MinimapShapes.bounds(MinimapShapes.fromTestMap(TestMap), 0)
 		t.eq(raid.size <= TestMap.size, true)
 	end)
+
+	t.test("map có ảnh tổng thể: các ô phủ kín khung, thay nước và nhà, giữ tên khu", function()
+		local map: any = {
+			bounds = { minX = 100, minZ = -50, size = 200 },
+			picture = { perSide = 2, tiles = { "a", "b", "c", "d" } },
+			minimap = {
+				{ kind = "water", x = 0, z = 0, w = 1, d = 1 },
+				{ kind = "building", x = 0, z = 0, w = 1, d = 1 },
+				{ kind = "label", x = 150, z = 0, w = 1, d = 1, labelKey = "map.title" },
+			},
+			obstacles = {},
+			cover = {},
+			extractionPoints = { { x = 120, z = 0 } },
+			extractionRadius = 6,
+			playerSpawns = { { x = 0, z = 0 } },
+		}
+		local shapes = MinimapShapes.fromRaidMap(map, 1)
+		t.eq(#shapes, 6)
+		-- Theo hàng: a trên trái, b trên phải, c dưới trái, d dưới phải.
+		t.eq(shapes[1].image, "a")
+		t.eq(shapes[1].x, 150)
+		t.eq(shapes[1].z, 0)
+		t.eq(shapes[2].image, "b")
+		t.eq(shapes[2].x, 250)
+		t.eq(shapes[2].z, 0)
+		t.eq(shapes[3].image, "c")
+		t.eq(shapes[3].x, 150)
+		t.eq(shapes[3].z, 100)
+		t.eq(shapes[4].w, 100)
+		local kinds = MinimapShapes.kinds(shapes)
+		t.eq(kinds.picture, true)
+		t.eq(kinds.label, true)
+		t.eq(kinds.extract, true)
+		t.eq(kinds.water, nil)
+		t.eq(kinds.building, nil)
+		t.eq(kinds.quest, nil)
+	end)
 end

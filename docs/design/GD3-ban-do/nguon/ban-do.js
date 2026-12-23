@@ -1,7 +1,7 @@
 // Bản vẽ bản đồ nhỏ và bản đồ lớn dùng hình tổng thể nhìn từ trên xuống (Tuán yêu cầu 23/12).
 // Ảnh nền: map08-tren-xuong.png, do dung-hinh.py dựng từ hồ sơ map; trục x sang phải, z xuống dưới, 1350..3450 và -1050..1050.
 const MAP_IMG = "map08-tren-xuong.png";
-const VIEW = 160; // stud, bằng Config/Hud.minimap.viewStuds
+const VIEW = 192; // stud, Config/Hud.minimap.viewStuds (Tuán 23/12: rộng hơn khoảng 20% so với 160)
 const B = { x: 1350, z: -1050, s: 2100 };
 // Chỗ đặt tên: nằm trên hoặc dưới cụm nhà, không đè lên nhà.
 const POI = [["Ga hàng", 1551, -851], ["Xưởng cưa", 1972, -672], ["Tháp nước", 2334, -388], ["Nông trại", 2796, -790], ["Trạm bơm", 3308, -690], ["Bãi xe", 1625, -278], ["Bến cá", 2100, -196], ["Trại ven hồ", 2722, -204], ["Trạm xăng", 3000, -218], ["Chợ đồi", 1959, 196], ["Làng tre", 1557, 655], ["Trại kiểm lâm", 2140, 548], ["Cối xay", 2741, 482], ["Xưởng máy", 3203, 112], ["Mỏ đá", 3296, 684], ["Đập cũ", 2470, 532], ["Đài radio", 2850, -425]];
@@ -48,7 +48,7 @@ const phone = (o) => phone2(o).replace(/<div class="mini"[\s\S]*?<\/svg><\/div>/
 
 KEYBOARD = true;
 add(`<section class="board" id="BD-1-ban-do-lon-pc">
- <h1>Bản đồ lớn (PC) · chờ Tuán duyệt</h1>
+ <h1>Bản đồ lớn (PC) · Tuán duyệt 23/12</h1>
  <p class="lead">Thay bản 9f. Hình nền là toàn bộ Hồ Đá Xám nhìn từ trên xuống, dựng từ số liệu của map thật nên đường, nước, nhà, núi, cây và đá nằm đúng chỗ. Bấm M hoặc bấm vào bản đồ nhỏ thì mở.</p>
  ${pcScreen(miniMap({ d: 140 }), DIM + mapPanel({ ...PC, map: bigMap({ px: 780, names: 1, fs: 14 }), leg: LEG + zoomRow(40, 1, "Lăn chuột cũng được") }) + ann(1, 306, 70) + ann(2, 438, 184) + ann(3, 1000, 262) + ann(4, 1220, 82) + ann(5, 1130, 752))}
  <div class="frow" style="margin-top:18px;gap:24px">
@@ -64,8 +64,8 @@ add(`<section class="board" id="BD-1-ban-do-lon-pc">
  ])}
 </section>`);
 add(`<section class="board" id="BD-2-ban-do-nho">
- <h1>Bản đồ nhỏ · chờ Tuán duyệt</h1>
- <p class="lead">Khung tròn, cỡ và vị trí giữ nguyên như bản đang chạy. Chỉ đổi hình bên trong: dùng cùng hình với bản đồ lớn, và thêm chấm đỏ cho địch đang thấy trên màn hình.</p>
+ <h1>Bản đồ nhỏ · Tuán duyệt 23/12</h1>
+ <p class="lead">Khung tròn, cỡ và vị trí giữ nguyên như bản đang chạy; vùng nhìn thấy rộng hơn 20% (192 stud). Chỉ đổi hình bên trong: dùng cùng hình với bản đồ lớn, và thêm chấm đỏ cho địch đang thấy trên màn hình.</p>
  ${pcScreen(miniMap({ d: 140, foes: FOE, mate: PAL }), ann(1, 1412, 60) )}
  <div class="frow" style="margin-top:18px;gap:28px">
   ${[["Trạm xăng: đồng đội bên cạnh, thấy hai địch", { foes: FOE, mate: PAL }], ["Trại ven hồ", { x: 2716, z: -104, r: -60 }], ["Ga hàng (trước đây gần như trống)", { x: 1546, z: -700, r: 20 }], ["Đứng cạnh điểm rút", { x: 3121, z: -72, r: 200, ex: [[3099, -22]] }]].map(([c, o]) => `<div><div class="fcap">${c}</div>${miniMap({ ...o, d: 300, m: 2.1, st: "position:relative;right:auto;top:auto;border-width:8px" })}</div>`).join("")}
@@ -75,7 +75,7 @@ add(`<section class="board" id="BD-2-ban-do-nho">
 KEYBOARD = false;
 const row = (a, b) => `<div class="frow">${a}</div>`;
 add(`<section class="board" id="BD-3-ban-do-dien-thoai">
- <h1>Bản đồ (điện thoại) · chờ Tuán duyệt</h1>
+ <h1>Bản đồ (điện thoại) · Tuán duyệt 23/12</h1>
  <p class="lead">Thay bản 9g. Màn 844 × 390. Trên: lúc chơi. Giữa: chạm vào bản đồ nhỏ, thấy cả map. Dưới: bấm + hoặc chụm hai ngón để phóng to.</p>
  ${phone({ mode: "calm" })}<div style="height:20px"></div>
  ${phone({ mode: "calm", ann: DIM + stickTop + phPanel({ ...PH, map: bigMap({ px: 296, fs: 11, ex: 8, dot: 4, me: 0.6 }), leg: small(LEG) + zoomRow(44, 1) }) + pann(1, 200, 60) })}<div style="height:20px"></div>
