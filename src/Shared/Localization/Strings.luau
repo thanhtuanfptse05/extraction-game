@@ -487,8 +487,8 @@ local Strings: { [string]: Entry } = {
 		context = "Button that closes the enter-raid panel",
 	},
 	["base.raid_panel.note"] = {
-		en = "Test build: enter a solo raid on the grey map. The full panel (map, difficulty, squad) comes in a later phase.",
-		vi = "Bản GĐ2: vào trận một mình trên map xám. Bảng điều khiển đầy đủ (map, độ khó, tổ đội) có ở GĐ3.",
+		en = "Test build: enter a solo raid. The full panel (map, difficulty, squad) comes in a later phase.",
+		vi = "Bản GĐ2: vào trận một mình. Bảng điều khiển đầy đủ (map, độ khó, tổ đội) có ở GĐ3.",
 		context = "Line under the title of the enter-raid panel",
 	},
 	["base.raid_panel.title"] = {

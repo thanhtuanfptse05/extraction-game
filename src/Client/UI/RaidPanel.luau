@@ -1,6 +1,6 @@
 --!strict
 -- Bảng "Vào trận" ở bãi xe (bản vẽ GĐ2.6 bảng 4b ô 5): mở khi bấm F ở xe. GĐ2 chỉ có một nút: vào trận một mình
--- trên map xám (như cổng thử của GĐ0); bảng đầy đủ (map, độ khó, tổ đội) là GĐ3.
+-- (như cổng thử của GĐ0); bảng đầy đủ (map, độ khó, tổ đội) là GĐ3.
 --   * Tiêu đề "Vào trận", một dòng giải thích, nút Vào trận (xanh lá, phím F) và Hủy (phím Esc).
 --   * Đặt giữa, nửa dưới màn hình, không che xe. Chữ dài (tiếng Đức...) thì bảng cao thêm, nút xuống dòng.
 
