@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>GĐ2 bản 5: Icon các món còn thiếu</title>
+<link rel="stylesheet" href="../../GD1/nguon/style.css">
+<style>
+ .sec{margin-bottom:22px}
+ .row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+ .it{width:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+ .it .cap{font:700 14px/1.2 Kanit;color:#3a4050;text-align:center}
+ .it .src{font:500 12px/1.25 Kanit;color:#6b7280;text-align:center}
+ .big img{max-width:80px!important;max-height:80px!important}
+ .txt{font:700 12px/1.1 Kanit;color:#4a5060;text-align:center;padding:0 4px}
+ .note{font:500 15px/1.45 Kanit;color:var(--chrome-dim);max-width:1560px}
+ .qs{font:600 16px/1.5 Kanit;color:#fff;max-width:1560px}
+ .qs b{color:#ffd23c}
+</style></head>
+<body>
+<script src="../../GD1/nguon/sprites.js"></script>
+<script src="../../GD1/nguon/lib.js"></script>
+<div id="root"></div>
+<script>
+const OLD = "../../../../assets/export/icons/";
+const NEW = "icon-moi/";
+const R = document.getElementById("root");
+const C = (img, o = {}) => cell(Object.assign({ w: 96, h: 96 }, o)).replace("</div>", (img ? `<img src="${img}" style="max-width:80px;max-height:80px">` : "") + "</div>");
+function item(img, cap, src, o = {}) {
+  return `<div class="it">${o.raw || C(img, o)}<div class="cap">${cap}</div>${src ? `<div class="src">${src}</div>` : ""}</div>`;
+}
+const ghost = (img) => `<div class="cell empty" style="width:96px;height:96px"><span class="lab">Túi ngực</span><span class="sil"><img src="${img}" style="max-width:62px;max-height:62px"></span></div>`;
+const ghostPack = `<div class="cell empty" style="width:96px;height:96px"><span class="lab">Balo</span><span class="sil"><img src="${OLD}gear_backpack_sample.png" style="max-width:62px;max-height:62px"></span></div>`;
+const noIcon = (t) => `<div class="cell" style="width:96px;height:96px"><span class="txt">${t}</span></div>`;
+R.innerHTML = `<div class="board" id="GD2.6-5a-icon-mon">
+ <h1>GĐ2 · Icon các món còn thiếu (chờ duyệt)</h1>
+ <div class="lead">Icon mới chụp từ model có sẵn trong assets/models/Model Game, cùng góc máy, đèn và cỡ 512 x 512 nền trong như các icon đang có trong game (tools/models/chuan_hoa.py). Ô dưới đây vẽ theo ô túi đồ: vạch màu dưới ô là cấp, số góc dưới phải là số lượng.</div>
+ <div class="panel sec"><div class="ph">Icon đang có trong game (để so)</div><div class="row">
+  ${item(OLD + "med_bandage.png", "Băng gạc")}
+  ${item(OLD + "item_canned_food.png", "Thịt hộp")}
+  ${item(OLD + "gear_backpack_sample.png", "Balo", "", { t: 2 })}
+  ${item(OLD + "gear_armor_t3.png", "Giáp cấp 3", "", { t: 3 })}
+  ${item(OLD + "gear_repair_helmet_t1.png", "Đồ sửa mũ cấp 1", "đã có icon, Roblox duyệt 23/12", { t: 1 })}
+  ${item(OLD + "wpn_rifle_sample.png", "Súng trường", "", { t: 1 })}
+ </div></div>
+ <div class="panel sec"><div class="ph">1 · Túi ngực</div><div class="row">
+  ${item(NEW + "gear_rig_light.png", "Túi ngực nhẹ", "chest rig / T01 Lightweight", { t: 1 })}
+  ${item(NEW + "gear_rig_standard.png", "Túi ngực vừa", "chest rig / T03 Standard Combat", { t: 3 })}
+  ${item(NEW + "gear_rig_heavy.png", "Túi ngực nặng", "chest rig / T05 Vanguard Assault", { t: 5 })}
+  ${item(null, "Ô túi ngực trống", "hình mờ của túi vừa", { raw: ghost(NEW + "gear_rig_standard.png") })}
+  ${item(null, "Ô balo trống (đang có)", "để so độ mờ", { raw: ghostPack })}
+ </div></div>
+ <div class="panel sec"><div class="ph">2 · Đạn: một hình cho mỗi loại, cấp xem ở vạch màu</div><div class="row">
+  ${item(NEW + "ammo_rifle.png", "Đạn súng trường (gói khởi đầu)", "Ammo / 7.62×39 (súng AK)", { t: 1, n: 90 })}
+  ${item(NEW + "ammo_pistol.png", "Đạn súng lục", "Ammo / 9×19 (súng Glock)", { t: 3, n: 30 })}
+  ${item(NEW + "ammo_smg.png", "Đạn tiểu liên", "Ammo / .45 ACP", { t: 1, n: 60 })}
+  ${item(NEW + "ammo_shotgun.png", "Đạn súng săn", "Ammo / 12 Gauge", { t: 5, n: 12 })}
+  ${item(NEW + "ammo_sniper.png", "Đạn bắn tỉa", "Ammo / .338 Lapua (súng AWM)", { t: 3, n: 10 })}
+  ${item(NEW + "ammo_mg.png", "Đạn súng máy", "Ammo / .50 BMG (thùng đạn)", { t: 1, n: 100 })}
+ </div></div>
+ <div class="panel sec"><div class="ph">3 · Đồ thu nhặt</div><div class="row">
+  ${item(NEW + "item_old_watch.png", "Đồng hồ cũ", "Valuables / V01 Vintage Watch")}
+  ${item(NEW + "item_parts.png", "Linh kiện", "Crafting / M06 Electronic Components")}
+  ${item(NEW + "item_hide.png", "Da thú", "Crafting / M15 Leather (tạm, là da thuộc)")}
+ </div></div>
+ <div class="panel sec"><div class="ph">4 · Chưa có model: lần này chưa làm, ô vẫn hiện tên ngắn như bây giờ</div><div class="row">
+  ${item(null, "Xương", "", { raw: noIcon("Xương") })}
+  ${item(null, "Thịt sống", "", { raw: noIcon("Thịt sống") })}
+  ${item(null, "Răng thú", "", { raw: noIcon("Răng thú") })}
+  ${item(null, "Đèn pin", "", { raw: noIcon("Đèn pin") })}
+  ${item(null, "Mũ có đèn", "", { raw: noIcon("Mũ có đèn") })}
+ </div></div>
+</div>`;
+</script>
+</body></html>

@@ -1,0 +1,49 @@
+--!strict
+-- Icon ô đồ cho món chưa có model (Models/Icons, bản vẽ GĐ2.6-5a). Chạy bằng `lune run tests/run`.
+local fs = require("@lune/fs")
+
+local Catalog = require("../src/Shared/Models/Catalog")
+local Icons = require("../src/Shared/Models/Icons")
+local Items = require("../src/Shared/Data/Items")
+
+-- Món còn chưa có model nên chưa có icon (bản vẽ 5a mục 4): ô hiện tên ngắn.
+local WITHOUT = { item_bone = true, item_meat = true, item_teeth = true, gear_flashlight = true, gear_headlamp = true }
+
+return function(t)
+	t.test("icon món: mỗi khóa có ảnh trong assets/export/icons", function()
+		for _, key in Icons.keys do
+			t.ok(fs.isFile(`assets/export/icons/{key}.png`), `{key}: thiếu ảnh`)
+		end
+	end)
+
+	t.test("icon món: mọi loại đạn, mọi cấp dùng hình của loại", function()
+		t.eq(Icons.keyOf("ammo_rifle_sample"), "ammo_rifle")
+		t.eq(Icons.keyOf("ammo_pistol_t3"), "ammo_pistol")
+		t.eq(Icons.keyOf("ammo_mg_t5"), "ammo_mg")
+		t.eq(Icons.keyOf("gear_rig_standard"), "gear_rig_standard")
+		t.eq(Icons.keyOf("item_bone"), nil)
+		for id, def in Items.byId do
+			if def.kind == "ammo" then
+				t.ok(Icons.keyOf(id) ~= nil, `{id}: đạn chưa có khóa icon`)
+			end
+		end
+	end)
+
+	t.test("icon món: mọi món có icon (Catalog hay Icons) trừ các món chưa có model", function()
+		for id, def in Items.byId do
+			local model = def.model or id
+			local has = (Catalog.byId[model] ~= nil and Catalog.byId[model].iconId ~= nil) or Icons.keyOf(id) ~= nil
+			if WITHOUT[id] then
+				t.ok(not has, `{id}: đã có icon, bỏ khỏi danh sách chưa có`)
+			else
+				t.ok(has, `{id}: chưa có icon`)
+			end
+		end
+	end)
+
+	t.test("icon món: hình mờ ô túi ngực trỏ tới khóa có thật", function()
+		for _, id in Icons.ghosts do
+			t.ok(Icons.keyOf(id) ~= nil, `{id}: không có khóa icon`)
+		end
+	end)
+end
