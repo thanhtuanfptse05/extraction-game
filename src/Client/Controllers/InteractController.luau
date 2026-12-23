@@ -159,7 +159,8 @@ local function update()
 		highlight.Enabled = seen
 		highlight.OutlineColor = if target:GetAttribute("Looted") == true then Theme.textDim else Theme.orange
 		highlight.OutlineTransparency = 0.2
-		if seen and distance <= Config.interactRange then
+		local level = math.abs(position.Y - root.Position.Y) <= Config.reachHeight -- server cũng kiểm (khác tầng)
+		if seen and level and distance <= Config.interactRange then
 			local id = idOf(target)
 			byId[id] = target
 			local candidate: LootPick.Candidate =
