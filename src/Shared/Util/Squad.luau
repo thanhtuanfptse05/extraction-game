@@ -17,26 +17,17 @@
 --   * Đổi map, mức độ hay chế độ, hoặc đổi trưởng, thì mọi người phải sẵn sàng lại.
 --   * Người còn trong trận thì không bấm sẵn sàng được.
 
+local Types = require("../Contracts/Types")
+
 local Squad = {}
 
-export type Level = "easy" | "normal" | "hard"
-export type Mode = "pve" | "pvp"
-
+export type Level = Types.RaidLevel
+export type Mode = Types.RaidMode
 -- Trận trưởng đang chọn trong bảng điều khiển.
-export type Pick = {
-	map: string,
-	level: Level,
-	mode: Mode,
-}
-
-export type Squad = {
-	id: string,
-	leader: number,
-	members: { number }, -- theo thứ tự vào tổ đội; trưởng cũng nằm trong đây
-	ready: { [number]: boolean }, -- thành viên (không phải trưởng) đã bấm sẵn sàng
-	away: { [number]: boolean }, -- đang trong trận, chưa về căn cứ
-	pick: Pick,
-}
+export type Pick = Types.RaidPick
+-- members: theo thứ tự vào tổ đội, trưởng cũng nằm trong đây; ready: thành viên (không phải trưởng) đã bấm sẵn
+-- sàng; away: đang trong trận, chưa về căn cứ (hợp đồng GĐ3.0).
+export type Squad = Types.Squad
 
 -- Lý do một thao tác bị từ chối. Bảng điều khiển đổi lý do thành khóa chuỗi.
 export type Reason =

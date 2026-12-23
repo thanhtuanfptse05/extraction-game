@@ -5,12 +5,13 @@ local RaidPick = require("../src/Shared/Util/RaidPick")
 
 local CATALOG: RaidPick.Catalog = {
 	maps = {
-		map08 = { levels = { easy = { maxSquad = 2, tierMax = 3, valueCap = 12000 } } },
+		map08 = { nameKey = "squad.map_first", levels = { easy = { maxSquad = 2, tierMax = 3, valueCap = 12000 } } },
 		test = {
+			nameKey = "squad.map_test",
 			devOnly = true,
 			levels = { hard = { maxSquad = 3, tierMin = 3, tierMax = 5, valueFloor = 5000, valueCap = 60000 } },
 		},
-		empty = { levels = {} },
+		empty = { nameKey = "x", levels = {} },
 	},
 	panel = { "map08", "test", "empty" },
 }

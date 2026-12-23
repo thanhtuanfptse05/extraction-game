@@ -30,18 +30,12 @@ export type Tuning = {
 	wornMinFraction: number,
 }
 
-export type Kind = "tier" | "armor_min" | "cap" | "floor"
+export type Kind = Types.EntryFailKind
 
--- Một điều không đạt. `limit` là số của luật (cấp tối đa, cấp tối thiểu, trần, sàn).
-export type Failure = {
-	userId: number,
-	kind: Kind,
-	item: string?, -- id món gây ra (tier, armor_min khi có mặc giáp)
-	tier: number?, -- cấp của món đó
-	limit: number,
-	value: number?, -- giá trị trang bị của người đó (cap, floor)
-	safe: boolean?, -- tier: món nằm trong ô an toàn
-}
+-- Một điều không đạt (hợp đồng GĐ3.0). `limit` là số của luật (cấp tối đa, cấp tối thiểu, trần, sàn); `item`, `tier`
+-- là món gây ra (tier, armor_min khi có mặc giáp); `value` là giá trị trang bị của người đó (cap, floor); `safe`: món
+-- nằm trong ô an toàn.
+export type Failure = Types.EntryFail
 
 -- Nhóm có cấp (D-014, D-054).
 EntryRules.TIER_KINDS =

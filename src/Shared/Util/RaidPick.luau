@@ -11,22 +11,14 @@
 -- Server không tin client (SYSTEMS-R02): mọi lựa chọn gửi lên đi qua `fromClient` rồi `validate`.
 
 local Squad = require("./Squad")
+local Types = require("../Contracts/Types")
 
 local RaidPick = {}
 
 -- Luật vào trận của một map ở một mức độ (GĐ3.4). Thiếu trường nào thì không có luật đó.
-export type LevelRules = {
-	maxSquad: number, -- số người tối đa của tổ đội
-	tierMax: number?, -- cấp tối đa của giáp, đạn, đồ sửa giáp mang theo (cả ô an toàn)
-	tierMin: number?, -- cấp tối thiểu của giáp thân đang mặc
-	valueCap: number?, -- trần giá trị trang bị
-	valueFloor: number?, -- sàn giá trị trang bị
-}
-
-export type MapEntry = {
-	levels: { [string]: LevelRules }, -- khóa là Squad.Level
-	devOnly: boolean?,
-}
+export type LevelRules = Types.LevelRules
+-- Một map trong bảng: tên, các mức có, chỉ ở game Dev hay không (Config/RaidMaps.catalog).
+export type MapEntry = Types.RaidMapInfo
 
 export type Catalog = {
 	maps: { [string]: MapEntry },

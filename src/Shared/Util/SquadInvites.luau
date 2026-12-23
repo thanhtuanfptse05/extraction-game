@@ -13,19 +13,16 @@
 --   * Một người nhận được nhiều lời mời cùng lúc; nhận một lời thì các lời khác bỏ đi.
 
 local Squad = require("./Squad")
+local Types = require("../Contracts/Types")
 
 local SquadInvites = {}
 
-export type Invite = {
-	from: number,
-	to: number,
-	squad: string, -- id tổ đội của người mời
-	expires: number, -- giây (os.time) lúc hết hạn
-	fromBase: string?, -- căn cứ của người mời, khi mời sang căn cứ khác
-}
+-- squad: id tổ đội của người mời; expires: giây (os.time) lúc hết hạn; fromBase: số căn cứ của người mời, khi mời
+-- sang căn cứ khác (hợp đồng GĐ3.0).
+export type Invite = Types.SquadInvite
 
 -- Người được mời đang ở đâu (server căn cứ tra bằng danh sách người chơi và chỗ ở của bạn bè).
-export type Where = "here" | "other" | "raid" | "off"
+export type Where = Types.SquadWhere
 
 -- Trạng thái của một người trong danh sách mời. "ok" là mời được; còn lại là lý do không mời được, bảng điều khiển
 -- đổi thành khóa chuỗi (squad.where_raid, squad.where_off, squad.where_squad...).
@@ -96,7 +93,7 @@ function SquadInvites.add(
 	squadId: string,
 	now: number,
 	seconds: number,
-	fromBase: string?
+	fromBase: number?
 ): Invite
 	local invite: Invite = {
 		from = from,
