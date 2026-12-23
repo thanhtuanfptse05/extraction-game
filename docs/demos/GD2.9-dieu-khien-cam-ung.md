@@ -56,7 +56,7 @@ Mọi nút chỉ gọi `InputActions.trigger` và ẩn hay hiện theo `InputAct
   - Ô đói và khát cạnh balo
   - Bản đồ nhỏ
   - Ẩn thanh dùng nhanh của PC
-- Ảnh icon nút: đã vẽ từ bản vẽ ra 8 tệp PNG `ui_touch_*.png` (128 × 128, trắng trên nền trong) nằm trong thư mục dự án `trien-khai/GD2/GD2.9/icons/`. Tệp chưa vào repo, vì máy dựng không đẩy được Git LFS. Chép vào `assets/export/icons/` rồi tải lên Roblox bằng `tools/models/tai_len.py` với khóa API của Tuán, rồi ghi mã ảnh vào `Config/Touch.icons`. Chưa có mã ảnh thì nút hiện ký tự tạm.
+- Ảnh icon nút: đã vẽ từ bản vẽ ra 8 tệp PNG `assets/export/icons/ui_touch_*.png` (256 × 256, trắng trên nền trong, lưu bằng Git LFS). Còn tải lên Roblox bằng `tools/models/tai_len.py` với khóa API của Tuán, rồi ghi mã ảnh vào `Config/Touch.icons`. Chưa có mã ảnh thì nút hiện ký tự tạm.
 - Tay cầm (gamepad).
 - PvP. Hỗ trợ ngắm chỉ kéo về kẻ địch (PvE).
 
@@ -118,6 +118,6 @@ Mọi nút chỉ gọi `InputActions.trigger` và ẩn hay hiện theo `InputAct
 - Lần 4 (cùng PR 112 nút hủy và bản đồ toàn màn): 7/7 mục đạt; kéo trên bảng giữ xoay camera 0°; hủy dùng đồ giữ món; bản đồ toàn màn mở thì nút bắn, ngắm, thay đạn, dùng nhanh ẩn và cần vẫn đi được.
 
 ## Còn lại khi đóng phiếu
-- Icon thật: 8 ảnh ở `docs/design/GD2.9/icons/`, chờ tải lên Roblox rồi điền `Config/Touch.icons`; tới lúc đó nút hiện ký tự tạm.
+- Icon thật: 8 ảnh ở `assets/export/icons/ui_touch_*.png`, chờ tải lên Roblox rồi điền `Config/Touch.icons`; tới lúc đó nút hiện ký tự tạm.
 - Chưa thử: bật đèn và rút bằng cảm ứng, vào xe ở căn cứ, máy tính bảng sau các lần sửa, ngôn ngữ khác trên điện thoại.
 - Giả lập của Studio có lúc sinh chạm ma đối xứng; nên thử lại trên điện thoại thật ở game Dev.
