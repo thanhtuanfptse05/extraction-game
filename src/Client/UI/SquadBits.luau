@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MateView = require(ReplicatedStorage.Shared.Util.MateView)
+local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
 local Dashed = require(script.Parent.Dashed)
 local KeyChip = require(script.Parent.KeyChip)
 local Panel = require(script.Parent.Kit.Panel)
@@ -542,8 +543,9 @@ function SquadBits.fitToScreen(gui: ScreenGui, root: GuiObject, margin: number)
 			return
 		end
 		local wanted = math.min(1, available.X / natural.X, available.Y / natural.Y)
-		if math.abs(wanted - scale.Scale) > 0.005 then
-			scale.Scale = wanted
+		local nextScale = SquadPanel.fitScale(scale.Scale, wanted)
+		if nextScale ~= scale.Scale then
+			scale.Scale = nextScale
 		end
 	end
 	root.AnchorPoint = Vector2.new(0.5, 0.5)

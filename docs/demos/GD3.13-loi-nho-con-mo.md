@@ -10,6 +10,7 @@
 - Sau khi rút hoặc chết, server bỏ lệnh bắn. Trước đây bắn trong nửa giây chờ màn tổng kết rồi thoát game thì số đạn đó được trả lại.
 - Danh sách mời nằm gọn trong màn điện thoại thấp: mép phải không vượt vùng an toàn, nhiều người thì cuộn bên trong khung.
 - Bảng điều khiển thu theo cả chiều rộng (rộng 756, vùng an toàn của màn 780x360 chỉ 685).
+- Bảng điều khiển không nháy khi tỉ lệ thu nhỏ nhảy qua lại (gặp ở iPhone 13, màn 844x390).
 
 ## Không làm
 - Trạng thái xấu còn lại sau khi chết từ lúc gục: chỉ gặp khi chơi lại ngay trong Studio, game thật về căn cứ nên không có.

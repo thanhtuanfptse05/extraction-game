@@ -279,7 +279,8 @@ function SquadInviteList.create(): InviteList
 			if scale <= 0 then
 				return
 			end
-			local content = rowsList.AbsoluteContentSize.Y / scale + ROWS_PAD_TOP + ROWS_PAD_BOTTOM
+			-- Làm tròn lên: thiếu nửa px là thanh cuộn hiện dù không có gì để cuộn.
+			local content = math.ceil(rowsList.AbsoluteContentSize.Y / scale) + ROWS_PAD_TOP + ROWS_PAD_BOTTOM + 1
 			rows.Size = UDim2.new(1, 0, 0, math.min(content, limit))
 		end
 		local restored = scrolled == Vector2.zero
