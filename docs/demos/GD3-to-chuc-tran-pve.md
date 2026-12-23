@@ -73,7 +73,8 @@ Claude chạy thử trong Studio một lần ở cuối mỗi đợt, không ch�
 
 ## Luật Tuán đặt cho GĐ3 (chốt 23/12; Nhật ký D-101, D-102)
 **Gục và cứu**
-- Người gục nằm yên, không bò, không bắn, không dùng đồ. Địch bỏ qua người gục và người gục không mất máu thêm; chảy máu tạm dừng.
+- Người gục nằm yên, không bò, không bắn, không dùng đồ, không mở túi đồ. Người gục không mất máu thêm; chảy máu tạm dừng.
+- Gục là một trạng thái riêng, không phải bị địch "thôi đánh" (Tuán làm rõ 23/12): người bị hạ coi như đã chết. Địch xử người gục như người vừa bị giết (không còn là mục tiêu, về chỗ, thấy người khác thì đánh người đó); người gục không nhận sát thương và không làm gì ngoài chờ hoặc giữ bỏ cuộc. Khác chết thật ở một điểm: còn đồng đội đứng và chưa quá 2 lần gục trong trận thì đồng đội cứu dậy được trong 90 giây. Đi một mình, đồng đội đều gục hay đã ra khỏi trận, hoặc hết máu lần thứ ba, thì là chết thật.
 - Mỗi người gục tối đa 2 lần một trận; hết máu lần thứ ba là chết ngay. Được cứu không hồi lại số lần.
 - Còn cứu được trong 90 giây; đồng hồ tạm dừng khi đang được cứu, dừng cứu thì chạy tiếp từ chỗ đó.
 - Người gục chết khi: hết 90 giây; đồng đội gục, chết hoặc rút; thoát game; hoặc tự giữ một phím khoảng 2 giây (TẠM) để bỏ cuộc. Nút bỏ cuộc chưa có trong bản vẽ bảng 4, phải thêm.

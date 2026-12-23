@@ -15,4 +15,28 @@ return table.freeze({
 	metersPerStud = 0.28, -- TẠM: đổi stud ra mét cho dấu gục "42 s · 34 m" (cách quy đổi Roblox hay dùng)
 	markBottom = 0.25, -- TẠM: phần chiều cao màn ở đáy mà dấu đồng đội gục không vào (cụm HUD đáy: thanh đồ, vũ khí)
 	mateTagDistance = 250, -- TẠM: stud xa nhất còn thấy tên và máu trên đầu đồng đội (bản vẽ GĐ3.1-3 mục 2)
+	-- Remote server bỏ qua khi người gửi đang gục. Tuán 23/12 (sửa G9): người gục chỉ chờ hoặc giữ bỏ cuộc, không mở
+	-- balo, không xếp, vứt, lấy hay cất đồ; cùng với luật cũ: không bắn, không dùng đồ, không lăn, không bật đèn.
+	blockedRemotes = table.freeze({
+		"Fire",
+		"Reload",
+		"Melee",
+		"Equip",
+		"SwitchAmmo",
+		"SwitchFireMode",
+		"UseQuick",
+		"UseItem",
+		"Interact",
+		"Roll",
+		"EquipItem",
+		"UnequipItem",
+		"TakeItem",
+		"TakeAll",
+		"PutItem",
+		"DropItem",
+		"MoveItem",
+		"SplitStack",
+		"QuickMove",
+		"ToggleLight",
+	}),
 })

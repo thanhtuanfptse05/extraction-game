@@ -6,7 +6,8 @@
 --     hết máu là chết như GĐ2.
 --   * Hết máu: CombatService hỏi qua setLethalGuard. Gục thì máu giữ ở Config/Downed.downedHealth, thuộc tính Downed
 --     bật ngay (đòn sau trong cùng nhịp không trúng), nhân vật nằm xuống (PlatformStand), không đi, không bắn, không
---     dùng đồ (Net.gate), địch bỏ qua (CombatService.isTargetable), không rút được (RaidService).
+--     dùng đồ, không đụng túi đồ (Net.gate, Config/Downed.blockedRemotes), địch bỏ qua
+--     (CombatService.isTargetable), không rút được (RaidService).
 --   * Cứu: ReviveHold (giữ F hay nút tương tác). Server kiểm cùng tổ đội, khoảng cách, đứng yên mỗi nhịp.
 --   * Bỏ cuộc: GiveUpHold. Xem đồng đội: WatchMate, server đặt ReplicationFocus.
 --   * Chết hẳn: server đặt máu 0, RaidService.finish lo phần còn lại (mất đồ, tổng kết) như mọi cái chết.
@@ -33,22 +34,6 @@ type Hold = { target: Player, start: Vector3 }
 
 local RULES: Downed.Rules = Config
 local TICK = 0.1 -- giây giữa hai nhịp đếm giờ và kiểm người cứu
-
--- Remote bị chặn khi đang gục (D-101: không bắn, không dùng đồ; nằm yên nên không lăn, không mở rương, không thay đồ).
-local BLOCKED_WHEN_DOWN = {
-	"Fire",
-	"Reload",
-	"Melee",
-	"Equip",
-	"SwitchAmmo",
-	"SwitchFireMode",
-	"UseQuick",
-	"UseItem",
-	"Interact",
-	"Roll",
-	"EquipItem",
-	"UnequipItem",
-}
 
 local DownService = { Places = { "raid" } }
 
@@ -444,7 +429,7 @@ function DownService:Start()
 		return down
 	end)
 
-	Net.gate(BLOCKED_WHEN_DOWN, function(player: Player): boolean
+	Net.gate(Config.blockedRemotes, function(player: Player): boolean
 		return not CombatService.isDowned(player.Character)
 	end)
 	Net.on("ReviveHold", onReviveHold)

@@ -260,7 +260,7 @@ local function playerTargets(): { Model }
 	local result: { Model } = {}
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
-		-- Địch bỏ qua người gục (D-102).
+		-- Người gục coi như đã chết với địch (D-102, Tuán làm rõ 23/12).
 		if character and CombatService.isTargetable(character) then
 			table.insert(result, character)
 		end
@@ -337,7 +337,8 @@ local function think(brain: Brain, now: number)
 
 	if brain.mode == "combat" then
 		local target = brain.target
-		-- Mục tiêu gục (D-102) hay chết: thôi đánh, về chỗ; thấy người khác thì đánh người đó.
+		-- Mục tiêu gục hay chết: với địch hai trạng thái là một (Tuán 23/12: người gục coi như đã chết, chỉ đồng đội
+		-- cứu dậy được). Về chỗ như sau khi hạ một người; thấy người khác thì đánh người đó.
 		if target == nil or not CombatService.isTargetable(target) then
 			goHome(brain)
 			return
