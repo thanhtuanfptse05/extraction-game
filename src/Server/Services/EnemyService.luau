@@ -31,6 +31,7 @@ local Light = require(ReplicatedStorage.Shared.Util.Light)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
@@ -61,7 +62,17 @@ type Brain = {
 	sawSince: number?, -- lính: lúc bắt đầu thấy mục tiêu (quay người trước khi bắn)
 	rangeMul: number, -- tầm nhìn riêng của con này so với số gốc
 	angleMul: number, -- góc nhìn riêng của con này so với số gốc
+	stuckFrom: Vector3?, -- chỗ đứng lúc bắt đầu đếm kẹt (đang có đích mà không nhích)
+	stuckSince: number,
+	sideStepUntil: number, -- đang bước né sang ngang tới lúc này (gỡ kẹt)
 }
+
+-- Gỡ kẹt (chạy thử MAP08 23/12: lính nặng ở P08 đứng ì hơn 20 giây trước tường nhà, đi thẳng vì không tính được
+-- đường). TẠM: đứng nhích dưới STUCK_MOVE stud trong STUCK_TIME giây là kẹt: bước ngang một chút rồi tính lại đường.
+local STUCK_TIME = 2
+local STUCK_MOVE = 1
+local SIDE_STEP_TIME = 0.8
+local SIDE_STEP = 6
 
 local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -97,11 +108,23 @@ local function setGoal(brain: Brain, position: Vector3, run: boolean)
 	brain.waypoints = { position }
 	brain.waypointIndex = 1
 	task.spawn(function()
-		local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = false })
-		local ok = pcall(function()
-			path:ComputeAsync(brain.root.Position, position)
-		end)
-		if brain.pathToken ~= token or not ok or path.Status ~= Enum.PathStatus.Success then
+		-- Đứng sát tường thì bộ tìm đường với bán kính 2 hay báo không có đường: thử lại với bán kính nhỏ hơn.
+		local path: Path? = nil
+		for _, radius in { 2, 1 } do
+			local attempt =
+				PathfindingService:CreatePath({ AgentRadius = radius, AgentHeight = 5, AgentCanJump = false })
+			local ok = pcall(function()
+				attempt:ComputeAsync(brain.root.Position, position)
+			end)
+			if brain.pathToken ~= token then
+				return
+			end
+			if ok and attempt.Status == Enum.PathStatus.Success then
+				path = attempt
+				break
+			end
+		end
+		if path == nil then
 			return
 		end
 		local points: { Vector3 } = {}
@@ -132,6 +155,31 @@ local function follow(brain: Brain): boolean
 	if (flat(brain.root.Position) - flat(goal)).Magnitude < 3 then
 		stop(brain)
 		return true
+	end
+	local now = os.clock()
+	if now < brain.sideStepUntil then
+		return false -- đang bước né, để Humanoid đi hết bước
+	end
+	local here = flat(brain.root.Position)
+	local from = brain.stuckFrom
+	if from == nil or (here - from).Magnitude >= STUCK_MOVE then
+		brain.stuckFrom = here
+		brain.stuckSince = now
+	elseif now - brain.stuckSince > STUCK_TIME then
+		-- Kẹt: bước ngang (bên trái hay phải ngẫu nhiên) so với hướng tới đích, rồi tính lại đường.
+		local toward = flat(goal) - here
+		local side = if toward.Magnitude > 0.1 then toward.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
+		local sign = if random:NextNumber() < 0.5 then -1 else 1
+		brain.humanoid:MoveTo(brain.root.Position + side * sign * SIDE_STEP - toward.Unit * 2)
+		brain.sideStepUntil = now + SIDE_STEP_TIME
+		brain.stuckFrom = nil
+		local run = brain.humanoid.WalkSpeed > speedOf(brain, false) + 0.01
+		task.delay(SIDE_STEP_TIME, function()
+			if brain.goal == goal then
+				setGoal(brain, goal, run)
+			end
+		end)
+		return false
 	end
 	local point = brain.waypoints[brain.waypointIndex]
 	while point and (flat(brain.root.Position) - flat(point)).Magnitude < 2.5 do
@@ -189,6 +237,7 @@ local function canSee(brain: Brain, target: Model): boolean
 		end
 	end
 	params.FilterDescendantsInstances = ignore
+	MapRay.apply(params) -- giới hạn vô hình của map không che tầm nhìn
 	-- Tia tới gốc rồi tới đầu: núp sau vật nấp thấp vẫn bị thấy đầu (giống VisionController ở máy người chơi).
 	local points: { Vector3 } = { targetRoot.Position }
 	local head = target:FindFirstChild("Head")
@@ -256,6 +305,11 @@ local function wanderPoint(brain: Brain): Vector3
 end
 
 local function think(brain: Brain, now: number)
+	-- Server giữ quyền điều khiển kẻ địch (chạy thử MAP08: lính kẹt tường đang do máy người chơi điều khiển; gắn
+	-- giáp hay đổi khớp có thể trả quyền về tự động).
+	if brain.root:CanSetNetworkOwnership() and brain.root:GetNetworkOwner() ~= nil then
+		brain.root:SetNetworkOwner(nil)
+	end
 	-- Nhìn quanh tìm người chơi.
 	local seen: Model? = nil
 	local bestDistance = math.huge
@@ -494,6 +548,9 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		sawSince = nil,
 		rangeMul = EnemySense.variance(Config.visionRangeSpread, random:NextNumber()),
 		angleMul = EnemySense.variance(Config.visionAngleSpread, random:NextNumber()),
+		stuckFrom = nil,
+		stuckSince = 0,
+		sideStepUntil = 0,
 	}
 	model:SetAttribute("VisionRangeMul", brains[model].rangeMul)
 	model:SetAttribute("VisionAngleMul", brains[model].angleMul)

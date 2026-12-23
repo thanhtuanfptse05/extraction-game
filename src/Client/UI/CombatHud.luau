@@ -78,6 +78,8 @@ export type Hud = {
 	-- Ở căn cứ ngoài khu tập bắn: ẩn cụm vũ khí và tâm ngắm (bản vẽ GĐ2.6-4a chú thích 4).
 	setPresent: (visible: boolean) -> (),
 	tick: () -> (),
+	-- Gỡ cụm (UI/HudSwap dựng lại khi đổi kiểu máy): ScreenGui và ba chỗ trong cột giữa đáy.
+	destroy: () -> (),
 }
 
 local CombatHud = {}
@@ -766,6 +768,13 @@ function CombatHud.create(parent: Instance): Hud
 	placePanel()
 
 	return {
+		destroy = function()
+			setReload(nil, nil)
+			infoSlot:Destroy()
+			barSlot:Destroy()
+			progressSlot:Destroy()
+			gui:Destroy()
+		end,
 		gui = gui,
 		setSpread = setSpread,
 		addHit = function(hit: HitMark.Hit, merge: boolean)

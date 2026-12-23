@@ -15,18 +15,27 @@ Touch.designHeight = 390
 Touch.scaleMin = 0.9 -- TẠM: không nhỏ hơn để nút nhỏ nhất (44) vẫn đủ cho ngón tay
 Touch.scaleMax = 1.5 -- TẠM
 
+-- Chia đáy màn với cụm giữa đáy (UI/Dock), Util/TouchLayout. `dockBand`: chiều cao dải trạng thái và thanh vũ khí
+-- trên điện thoại (điểm ảnh ở tỉ lệ 1, đo bản vẽ 9b khoảng 103, chừa thêm), `dockGap`: khe tới nút gần nhất.
+Touch.dockBand = 110 -- TẠM
+Touch.dockGap = 6 -- TẠM
+
 Touch.spots = {
 	stick = { size = 120, corner = "bottomLeft", x = 23, y = 10 },
 	sprintLock = { size = 44, corner = "bottomLeft", x = 61, y = 142 },
 	fire = { size = 84, corner = "bottomRight", x = 14, y = 22 },
-	aim = { size = 56, corner = "bottomRight", x = 96, y = 75 },
-	reload = { size = 56, corner = "bottomRight", x = 101, y = 9 },
+	-- Bản vẽ: ngắm x = 96, thay đạn x = 101, dùng nhanh x = 165, tương tác y = 135. Vùng chạm là hình vuông bọc nút
+	-- tròn (chạy thử demo 22/12: hộp bắn, ngắm, lăn chạm nhau), nên dời để mọi hộp cách nhau ít nhất 4 điểm ảnh cả
+	-- khi co tới scaleMin (khe 5 ở tỉ lệ 1).
+	aim = { size = 56, corner = "bottomRight", x = 103, y = 75 },
+	reload = { size = 56, corner = "bottomRight", x = 103, y = 9 },
 	roll = { size = 56, corner = "bottomRight", x = 42, y = 113 },
-	-- Bản vẽ: x = 165, chồng 4 điểm ảnh lên số máu của dải giữa đáy; lùi sang phải 6 (chạy thử 22/12).
-	quick = { size = 56, corner = "bottomRight", x = 159, y = 71 },
-	interact = { size = 60, corner = "bottomRight", x = 133, y = 135 },
+	quick = { size = 56, corner = "bottomRight", x = 164, y = 71 },
+	interact = { size = 60, corner = "bottomRight", x = 133, y = 136 },
 	bag = { size = 46, corner = "topLeft", x = 5, y = 9 },
-	light = { size = 44, corner = "topRight", x = 96, y = 8 },
+	-- Bản vẽ: x = 96 (vành pin cách bản đồ nhỏ 0,5). Bản đồ nhỏ không co theo cụm nút, nên trên màn thấp vành đèn
+	-- chạm bản đồ (chạy thử lần 5, 780 x 360): lùi trái để vành cách bản đồ ít nhất 4 điểm ảnh cả ở scaleMin.
+	light = { size = 44, corner = "topRight", x = 110, y = 8 },
 } :: { [string]: Spot }
 
 -- Vành ngoài của balo (trọng lượng) và đèn (pin): đường kính vành theo bản vẽ.
@@ -79,18 +88,18 @@ Touch.quickPick = {
 	lowHunger = 0.25, -- TẠM: phần thanh đói
 }
 
--- Ảnh icon nút: docs/design/GD2.9/icons/ui_touch_*.png (vẽ lại từ các hình t-* trong docs/design/GD1/nguon/sprites.js,
+-- Ảnh icon nút: assets/export/icons/ui_touch_*.png (vẽ lại từ các hình t-* trong docs/design/GD1/nguon/sprites.js,
 -- 256 x 256, trắng trên nền trong), tải lên bằng tools/models/tai_len.py.
--- Chưa tải lên thì để nil: nút hiện ký tự tạm.
+-- Tải lên 23/12 (Approved, quyền Use cho game Dev; mã ghi trong assets/export/tai_len.json). Để nil thì nút hiện ký tự tạm.
 Touch.icons = {
-	fire = nil :: string?,
-	aim = nil :: string?,
-	reload = nil :: string?,
-	roll = nil :: string?,
-	run = nil :: string?,
-	hand = nil :: string?,
-	bag = nil :: string?,
-	bulb = nil :: string?,
+	fire = "rbxassetid://98305026863303" :: string?,
+	aim = "rbxassetid://135991724531121" :: string?,
+	reload = "rbxassetid://75179962989170" :: string?,
+	roll = "rbxassetid://71268224783751" :: string?,
+	run = "rbxassetid://139931679155847" :: string?,
+	hand = "rbxassetid://80870644788789" :: string?,
+	bag = "rbxassetid://128271643339033" :: string?,
+	bulb = "rbxassetid://70532318436441" :: string?,
 }
 
 return table.freeze(Touch)

@@ -2,15 +2,19 @@
 -- Cụm giữa đáy màn (GĐ2.8, bản vẽ GĐ1.6-9a, 9b): một cột căn giữa, các phần xếp chồng theo thứ tự, cách nhau
 -- Config/Hud.dock.gap. Phần nào ẩn thì cột tự co, nên các phần không cần biết nhau.
 --   * PC: dòng tên súng, thanh vũ khí, hàng thanh dùng nhanh và ô balo (rộng Config/Hud.dock.width).
---   * Điện thoại (UI/InputMode.touchOnly): dải trạng thái rồi thanh vũ khí (rộng Config/Hud.dock.phoneWidth).
+--   * Điện thoại (UI/InputMode.touchOnly): dải trạng thái rồi thanh vũ khí (rộng Config/Hud.dock.phoneWidth). Cột
+--     đặt tâm ở giữa khoảng trống mà cụm nút cảm ứng để lại ở đáy (UI/Touch/Space) và co lại khi khoảng trống hẹp
+--     hơn (Util/DockFit; lỗi P1 22/12 màn 780 x 360: thanh vũ khí đè nút thay đạn và nút dùng nhanh).
 -- Dùng: Dock.slot(Dock.order.weapon, "Weapon") trả về một khung tự co theo nội dung, đặt nội dung vào đó.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local DockFit = require(ReplicatedStorage.Shared.Util.DockFit)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
+local Space = require(script.Parent.Touch.Space)
 
 local Dock = {}
 
@@ -39,7 +43,7 @@ local function ensure(): Frame
 	gui.DisplayOrder = 10
 	-- Con vẽ trên cha (chạy thử 22/12: kiểu Global để số đạn ZIndex 1 nằm dưới nền ô ZIndex 2 nên không hiện).
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	Scale.attach(gui)
+	local kitScale = Scale.attach(gui)
 
 	local frame = Instance.new("Frame")
 	frame.Name = "Stack"
@@ -56,12 +60,30 @@ local function ensure(): Frame
 	list.Padding = UDim.new(0, Hud.dock.gap)
 	list.Parent = frame
 
+	-- Co thêm khi khoảng trống ở đáy hẹp hơn cột (UIScale riêng, co quanh điểm neo giữa đáy).
+	local fit = Instance.new("UIScale")
+	fit.Name = "Fit"
+	fit.Parent = frame
+
 	local function place()
-		local bottom = if InputMode.touchOnly() then Hud.dock.phoneBottom else Hud.dock.bottom
-		frame.Position = UDim2.new(0.5, 0, 1, -bottom)
+		local touch = InputMode.touchOnly()
+		local bottom = if touch then Hud.dock.phoneBottom else Hud.dock.bottom
+		local spot = DockFit.place(
+			if touch then Space.get() else nil,
+			gui.AbsolutePosition.X,
+			gui.AbsoluteSize.X,
+			Hud.dock.phoneWidth,
+			kitScale.Scale
+		)
+		frame.Position = UDim2.new(spot.x, 0, 1, -bottom)
+		fit.Scale = spot.fit
 	end
 	place()
 	InputMode.onChanged(place)
+	Space.onChanged(place)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(place)
+	kitScale:GetPropertyChangedSignal("Scale"):Connect(place)
 
 	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	stack = frame

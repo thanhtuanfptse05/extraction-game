@@ -30,6 +30,8 @@ export type View = {
 export type Hud = {
 	gui: ScreenGui,
 	set: (View?) -> (),
+	-- Gỡ bảng (UI/HudSwap dựng lại khi đổi kiểu máy).
+	destroy: () -> (),
 }
 
 local LightHud = {}
@@ -221,7 +223,13 @@ function LightHud.create(parent: Instance): Hud
 
 	set(shown)
 	gui.Parent = parent
-	return { gui = gui, set = set }
+	return {
+		gui = gui,
+		set = set,
+		destroy = function()
+			gui:Destroy()
+		end,
+	}
 end
 
 return LightHud

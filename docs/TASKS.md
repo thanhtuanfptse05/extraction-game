@@ -60,11 +60,11 @@ Phiếu giai đoạn: docs/demos/GD2-can-cu-phong-kho.md. Ba luồng Claude; chi
 | GĐ2.0 | Hợp đồng GĐ2: phòng, rương kho, hòm nhận đồ, giá treo, Remote mới, hồ sơ giữ máu, đói, khát | Điều phối và triển khai GĐ2 | Xong | PR 90 (GD2.0-hop-dong.md), bổ sung PR 108 |
 | GĐ2.1 | Căn cứ khối xám, túi đồ và di chuyển ở căn cứ, thùng rác | GĐ2 căn cứ và vòng trận | Xong | PR 93, 94, 100, 104, 105 (GD2.1-can-cu-khoi-xam.md) |
 | GĐ2.2 | Phòng riêng: lưới ô, rương kho, giường, giá treo, hòm nhận đồ, thang máy, mời vào phòng | GĐ2 phòng riêng và rương kho | Xong | PR 92, 95, 106 (GD2.2-phong-rieng.md) |
-| GĐ2.3 | Vòng căn cứ và trận cho một người, giữ máu, đói, khát | GĐ2 căn cứ và vòng trận | Xong trong Studio; chờ thử trên game Dev | PR 94, 98 (GD2.3-vong-can-cu-tran.md) |
+| GĐ2.3 | Vòng căn cứ và trận cho một người, giữ máu, đói, khát | GĐ2 căn cứ và vòng trận | Xong (Studio, kho thật); vòng qua dịch chuyển Tuán tự thử | PR 94, 98 (GD2.3-vong-can-cu-tran.md) |
 | GĐ2.4 | Gói khởi đầu và mác khóa, thu lại bộ cũ | GĐ2 phòng riêng và rương kho | Xong | PR 96 (GD2.4-goi-khoi-dau.md) |
-| GĐ2.5 | Rời trận, rớt mạng, server sập tính là chết; 10 trận khớp nhật ký | GĐ2 căn cứ và vòng trận | Test 10 trận xanh; chờ thử rút mạng trên game Dev | PR 98, 102 (GD2.5-roi-tran-la-chet.md) |
+| GĐ2.5 | Rời trận, rớt mạng, server sập tính là chết; 10 trận khớp nhật ký | GĐ2 căn cứ và vòng trận | Xong (test 10 trận, thoát giữa trận trong Studio); 10 trận trên game Dev Tuán tự thử | PR 98, 102 (GD2.5-roi-tran-la-chet.md) |
 | GĐ2.6 | Bản vẽ UI GĐ2 theo bộ khung mẫu C | Điều phối và triển khai GĐ2 | Xong | PR 91 (GD2.6-ban-ve-ui.md) |
 | GĐ2.7 | Khu tập bắn: chỉ bắn trong khu, không tốn đạn | GĐ2 căn cứ và vòng trận | Xong | PR 97, 114 (GD2.7-khu-tap-ban.md) |
 | GĐ2.8 | HUD chừa hai bên màn, phím qua bảng hành động, khung chat giữa mép trên (D-097, bản vẽ 9a đến 9d) | GĐ2 căn cứ và vòng trận | Xong | PR 103, 109, 111 (GD2.8-hud-hai-ben.md) |
-| GĐ2.9 | Điều khiển cảm ứng trên điện thoại (D-097, bản vẽ 9b, 9d) | GĐ2 phòng riêng và rương kho | Xong; icon chờ tải lên | PR 110 (GD2.9-dieu-khien-cam-ung.md) |
-| GĐ2.10 | Nút hủy khi đang dùng đồ, bản đồ toàn màn (D-098, bản vẽ 9e đến 9g) | GĐ2 căn cứ và vòng trận | Xong | PR 112, 116 (GD2.10-huy-va-ban-do.md) |
+| GĐ2.9 | Điều khiển cảm ứng trên điện thoại (D-097, bản vẽ 9b, 9d) | GĐ2 phòng riêng và rương kho | Xong | PR 110 (GD2.9-dieu-khien-cam-ung.md) |
+| GĐ2.10 | Nút hủy khi đang dùng đồ, bản đồ toàn màn (D-098, bản vẽ 9e đến 9g) | GĐ2 căn cứ và vòng trận | Xong | PR 112, 116, 118, 120 đến 124 (GD2.10-huy-va-ban-do.md) |

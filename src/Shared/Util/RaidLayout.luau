@@ -1,0 +1,142 @@
+--!strict
+-- Bố cục một map trận (bảng trong Shared/Config: TestMap là map thử xám, Map08 là MAP08 chép từ "Map Game 1").
+-- Mọi Service và Controller của trận đọc map đang dùng qua Util/RaidMap, không require thẳng một bảng.
+--   * Map xám (không có worldFolder): MapService tự dựng sàn, tường rìa, vật cản, vật nấp, vòng nấp quanh trại.
+--   * Map dựng sẵn (có worldFolder): hình học nằm sẵn trong place, ở Workspace.<worldFolder>, ngoài thư mục
+--     Workspace.Map (MapService phá thư mục đó mỗi trận). MapService chỉ đặt điểm đánh dấu, rương, đèn, vòng rút.
+-- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
+
+export type Point = { x: number, z: number }
+-- Điểm rút: labelSide đặt tên bên trái hay phải vòng trên bản đồ toàn màn (thiếu thì theo nửa map).
+export type Extract = { x: number, z: number, labelSide: ("left" | "right")? }
+-- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map.
+export type Spawn = { x: number, z: number, lookX: number?, lookZ: number? }
+-- Trại: chỗ lính đứng và rương của trại theo tọa độ (map dựng sẵn); không có thì rải theo vòng (map xám).
+export type Camp = { x: number, z: number, spots: { Point }?, crate: Point? }
+-- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot.
+export type Crate = { x: number, z: number, turn: number?, loot: string }
+export type Block = { x: number, z: number, w: number, h: number, d: number, turn: number? }
+-- Hình thêm cho bản đồ nhỏ (nhà, mặt nước, tên khu) tính sẵn từ map dựng sẵn.
+export type MinimapShape = {
+	kind: "building" | "water" | "label",
+	x: number,
+	z: number,
+	w: number,
+	d: number,
+	turn: number?,
+	labelKey: string?,
+}
+-- Vùng vuông bản đồ toàn màn thấy: góc trên trái (minX, minZ) và cạnh, stud.
+export type Bounds = { minX: number, minZ: number, size: number }
+
+export type Layout = {
+	id: string,
+	worldFolder: string?,
+	-- Nhóm va chạm cho tia của game (đạn, tầm nhìn, camera): đi qua giới hạn vô hình của map (D-094).
+	rayGroup: string?,
+	size: number?, -- map xám: cạnh vuông, tâm ở gốc
+	bounds: Bounds?, -- map dựng sẵn
+	floorY: number, -- mặt sàn đi được
+
+	extractionPoints: { Extract },
+	extractionRadius: number,
+	bigCamp: Point,
+	bigCampSize: number,
+	bigCampSoldiers: number,
+	bigCampSpots: { Point }?,
+	bigCampCrates: number,
+	smallCamps: { Camp },
+	smallCampsUsed: number,
+	smallCampSoldiers: number,
+	smallCampCrates: number,
+	campCrateLoot: { [string]: string },
+	questZone: Point,
+	questZoneSize: number,
+
+	playerSpawns: { Spawn },
+	monsterSpots: { Point },
+	monsterSpotsUsed: number,
+	enemyMinDistanceFromSpawn: number,
+
+	looseCrates: { Point },
+	looseCrateLoot: string,
+	crates: { Crate }?,
+	crateSize: number,
+
+	obstacles: { Block },
+	cover: { Block },
+	edgeWallHeight: number,
+
+	lampRange: number,
+	lampBrightness: number,
+	lampHeight: number,
+	-- Map dựng sẵn: đèn trại là nguồn sáng treo vô hình, không cột (cột có thể rơi vào nhà).
+	lampPole: boolean?,
+
+	dayCycleMinutes: number?, -- thay Config/DayNight.cycleMinutes khi chơi map này
+	survivalTimeMul: number?, -- nhân thời gian thanh đói, khát từ đầy tới cạn (Config/Survival)
+	campLabels: boolean?, -- false: khung trại lớn và khu nhiệm vụ không có tên trên bản đồ (tên khu đã có)
+	dummies: boolean?, -- false: không dựng hàng hình nộm thử bắn trước điểm vào (DummyService)
+	subtitleKey: string?, -- dòng phụ dưới tiêu đề bản đồ toàn màn (khóa chuỗi); nil: "map.place_raid"
+	minimap: { MinimapShape }?,
+}
+
+local RaidLayout = {}
+
+-- Map dựng sẵn hay map xám.
+function RaidLayout.prebuilt(layout: Layout): boolean
+	return layout.worldFolder ~= nil
+end
+
+-- Vùng bản đồ toàn màn thấy.
+function RaidLayout.bounds(layout: Layout): Bounds
+	if layout.bounds then
+		return layout.bounds
+	end
+	local size = layout.size or 400
+	return { minX = -size / 2, minZ = -size / 2, size = size }
+end
+
+-- Tâm khung map.
+function RaidLayout.center(layout: Layout): Point
+	local b = RaidLayout.bounds(layout)
+	return { x = b.minX + b.size / 2, z = b.minZ + b.size / 2 }
+end
+
+-- Điểm điểm vào quay mặt về.
+function RaidLayout.lookAt(layout: Layout, index: number): Point
+	local spawn = layout.playerSpawns[index]
+	if spawn.lookX and spawn.lookZ then
+		return { x = spawn.lookX, z = spawn.lookZ }
+	end
+	return RaidLayout.center(layout)
+end
+
+-- Chọn map cho trận. Thứ tự: thuộc tính ép (`forced`, ví dụ Workspace có RaidMap = "test" để thử map xám) nếu tên
+-- có trong `maps`; rồi map dựng sẵn đầu tiên trong `order` mà place có thư mục (`hasFolder`); rồi `fallback`.
+-- Trả thêm một câu báo khi tên ép không có.
+function RaidLayout.pick(
+	maps: { [string]: Layout },
+	order: { string },
+	fallback: string,
+	forced: any,
+	hasFolder: (name: string) -> boolean
+): (string, string?)
+	local note: string? = nil
+	if type(forced) == "string" and forced ~= "" then
+		if maps[forced] then
+			return forced, nil
+		end
+		note = `RaidMap "{forced}" không có trong Config/RaidMaps, chọn tự động`
+	end
+	for _, id in order do
+		local layout = maps[id]
+		local folder = layout and layout.worldFolder
+		if folder and hasFolder(folder) then
+			return id, note
+		end
+	end
+	return fallback, note
+end
+
+return RaidLayout

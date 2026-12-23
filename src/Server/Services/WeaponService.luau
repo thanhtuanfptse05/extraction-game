@@ -34,6 +34,7 @@ local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Range = require(ReplicatedStorage.Shared.Util.Range)
@@ -353,6 +354,7 @@ local function stepBullets(dt: number)
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude
 		params.FilterDescendantsInstances = bullet.ignore
+		MapRay.apply(params) -- đạn bay qua giới hạn vô hình của map (D-094)
 		local result = workspace:Raycast(bullet.position, bullet.direction * distance, params)
 		if result == nil then
 			bullet.position += bullet.direction * distance

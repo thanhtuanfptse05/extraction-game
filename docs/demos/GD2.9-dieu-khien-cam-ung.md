@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng phòng riêng)
 - **Nhánh:** `claude/gd2-cam-ung` (dựng trên `claude/gd2-hud-hai-ben`, PR 109, và PR 108 hợp đồng `UIActions`, `InputActions`)
 - **Bản thiết kế đã duyệt:** `docs/design/GD1/GD1.6-9b-hud-dien-thoai.png`, `GD1.6-9c-nut-cam-ung.png`, `GD1.6-9d-hud-can-cu.png` (Tuán duyệt 22/12, D-097); nguồn số đo `docs/design/GD1/nguon/ban-9-hud-hai-ben.html`, hàm `phone2`
-- **Trạng thái:** Xong 22/12 (giai đoạn GĐ2 duyệt một lần; luồng điều phối giao 22/12, không dừng chờ). Bốn lượt chạy thử trên giả lập điện thoại ngày 22/12, xem mục "Chạy thử". Còn mở: icon thật thay ký tự tạm, và các mục chưa thử ở cuối phiếu.
+- **Trạng thái:** Xong 22/12 (giai đoạn GĐ2 duyệt một lần; luồng điều phối giao 22/12, không dừng chờ). Bốn lượt chạy thử trên giả lập điện thoại ngày 22/12, xem mục "Chạy thử". Icon thật đã gắn 23/12. Còn mở: các mục chưa thử ở cuối phiếu.
 
 ## Mục tiêu
 
@@ -56,7 +56,7 @@ Mọi nút chỉ gọi `InputActions.trigger` và ẩn hay hiện theo `InputAct
   - Ô đói và khát cạnh balo
   - Bản đồ nhỏ
   - Ẩn thanh dùng nhanh của PC
-- Ảnh icon nút: đã vẽ từ bản vẽ ra 8 tệp PNG `ui_touch_*.png` (128 × 128, trắng trên nền trong) nằm trong thư mục dự án `trien-khai/GD2/GD2.9/icons/`. Tệp chưa vào repo, vì máy dựng không đẩy được Git LFS. Chép vào `assets/export/icons/` rồi tải lên Roblox bằng `tools/models/tai_len.py` với khóa API của Tuán, rồi ghi mã ảnh vào `Config/Touch.icons`. Chưa có mã ảnh thì nút hiện ký tự tạm.
+- Ảnh icon nút: 8 tệp PNG `assets/export/icons/ui_touch_*.png` (256 × 256, trắng trên nền trong, vẽ từ bản vẽ, lưu bằng Git LFS). Tải lên Roblox 23/12 bằng `tools/models/tai_len.py` (cả 8 Approved, quyền Use cho game Dev), mã ảnh ở `Config/Touch.icons` và `assets/export/tai_len.json`. Để nil thì nút hiện ký tự tạm.
 - Tay cầm (gamepad).
 - PvP. Hỗ trợ ngắm chỉ kéo về kẻ địch (PvE).
 
@@ -118,6 +118,6 @@ Mọi nút chỉ gọi `InputActions.trigger` và ẩn hay hiện theo `InputAct
 - Lần 4 (cùng PR 112 nút hủy và bản đồ toàn màn): 7/7 mục đạt; kéo trên bảng giữ xoay camera 0°; hủy dùng đồ giữ món; bản đồ toàn màn mở thì nút bắn, ngắm, thay đạn, dùng nhanh ẩn và cần vẫn đi được.
 
 ## Còn lại khi đóng phiếu
-- Icon thật: 8 ảnh ở `docs/design/GD2.9/icons/`, chờ tải lên Roblox rồi điền `Config/Touch.icons`; tới lúc đó nút hiện ký tự tạm.
+- Icon thật: đã gắn 23/12. Kiểm trên giả lập iPhone 13 ở place trận: cả 8 nút hiện đúng icon (nút tương tác và nút đèn được ép hiện tạm trong phiên Play để xem), không nút nào trắng.
 - Chưa thử: bật đèn và rút bằng cảm ứng, vào xe ở căn cứ, máy tính bảng sau các lần sửa, ngôn ngữ khác trên điện thoại.
 - Giả lập của Studio có lúc sinh chạm ma đối xứng; nên thử lại trên điện thoại thật ở game Dev.

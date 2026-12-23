@@ -1,10 +1,12 @@
 --!strict
 -- Hình trên bản đồ nhỏ (bản vẽ GĐ1.6-9a, 9b, 9d: bản đồ tròn, người chơi ở giữa), tính bằng stud theo trục x, z của
--- thế giới. UI/Minimap chỉ vẽ danh sách này nên mỗi place tự cấp hình của mình: place trận lấy từ Config/TestMap,
+-- thế giới. UI/Minimap chỉ vẽ danh sách này nên mỗi place tự cấp hình của mình: place trận lấy từ bảng map đang dùng
+-- (Util/RaidMap: Config/TestMap, Config/Map08...),
 -- căn cứ lấy từ các khối khu (tag BaseZone, Contracts/BaseMarkers). Thay map hay dựng lại sảnh không phải sửa UI.
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
-export type Kind = "obstacle" | "cover" | "outline" | "quest" | "zone" | "extract"
+-- building, water: nhà và mặt nước của map dựng sẵn; label: chỉ có tên (tên khu), không có hình.
+export type Kind = "obstacle" | "cover" | "outline" | "quest" | "zone" | "extract" | "building" | "water" | "label"
 
 export type Shape = {
 	kind: Kind,
@@ -15,6 +17,7 @@ export type Shape = {
 	turn: number?, -- độ, quanh trục đứng
 	labelKey: string?, -- tên hiện trên bản đồ toàn màn (khóa chuỗi)
 	labelArgs: { [string]: any }?,
+	labelSide: ("left" | "right")?, -- điểm rút: tên bên trái hay phải vòng; thiếu thì theo nửa map
 }
 
 export type Block = { x: number, z: number, w: number, d: number, turn: number?, nameKey: string? }
@@ -24,22 +27,37 @@ export type Bounds = { minX: number, minZ: number, size: number }
 
 local MinimapShapes = {}
 
--- Place trận: vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam), điểm rút (tròn xanh lá).
-function MinimapShapes.fromTestMap(map: any): { Shape }
+-- Place trận: hình thêm của map (nước, nhà, tên khu), vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam),
+-- điểm rút (tròn xanh lá). Nước vẽ trước, nhà sau, nên điểm rút luôn nằm trên.
+function MinimapShapes.fromRaidMap(map: any): { Shape }
 	local shapes: { Shape } = {}
+	local extra = map.minimap or {}
+	for _, kind in { "water", "building", "label" } do
+		for _, s in extra do
+			if s.kind == kind then
+				table.insert(
+					shapes,
+					{ kind = s.kind, x = s.x, z = s.z, w = s.w, d = s.d, turn = s.turn, labelKey = s.labelKey }
+				)
+			end
+		end
+	end
 	for _, b in map.obstacles do
 		table.insert(shapes, { kind = "obstacle", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn })
 	end
 	for _, b in map.cover do
 		table.insert(shapes, { kind = "cover", x = b.x, z = b.z, w = b.w, d = b.d, turn = b.turn })
 	end
+	-- Map có tên khu thì khung trại và khu nhiệm vụ không ghi tên nữa (chạy thử MAP08: chữ đè nhau); chú thích bản
+	-- đồ vẫn giải nghĩa hai khung.
+	local campLabels = map.campLabels ~= false
 	table.insert(shapes, {
 		kind = "outline",
 		x = map.bigCamp.x,
 		z = map.bigCamp.z,
 		w = map.bigCampSize,
 		d = map.bigCampSize,
-		labelKey = "map.big_camp",
+		labelKey = if campLabels then "map.big_camp" else nil,
 	})
 	table.insert(shapes, {
 		kind = "quest",
@@ -47,7 +65,7 @@ function MinimapShapes.fromTestMap(map: any): { Shape }
 		z = map.questZone.z,
 		w = map.questZoneSize,
 		d = map.questZoneSize,
-		labelKey = "map.quest_zone",
+		labelKey = if campLabels then "map.quest_zone" else nil,
 	})
 	for index, p in map.extractionPoints do
 		local size = map.extractionRadius * 2
@@ -59,10 +77,13 @@ function MinimapShapes.fromTestMap(map: any): { Shape }
 			d = size,
 			labelKey = "map.extract_named",
 			labelArgs = { name = string.char(64 + index) }, -- i18n-ignore: chữ cái đặt tên điểm rút A, B...
+			labelSide = p.labelSide,
 		})
 	end
 	return shapes
 end
+
+MinimapShapes.fromTestMap = MinimapShapes.fromRaidMap
 
 -- Căn cứ: mỗi khối khu thành một khung. Khối to nhất vẽ trước để khu nhỏ nằm trên.
 function MinimapShapes.fromZones(blocks: { Block }): { Shape }

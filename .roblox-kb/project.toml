@@ -1,0 +1,53 @@
+# Nối repo game này với kho kinh nghiệm roblox-kb (skill, kiến thức, công cụ, bài học dùng chung cho mọi AI).
+# Con số và phong cách ở đây thắng mặc định của kho; riêng luật an toàn thì bên chặt hơn thắng (luật CORE-R10 của kho).
+# Luật của game vẫn nằm ở CLAUDE.md và AGENTS.md; tệp này chỉ cho skill của kho biết tìm thứ gì ở đâu.
+
+[kb]
+release = "1.0.1"                  # bản của kho mà game dùng; phiên cloud cài đúng bản này lúc khởi động
+repo = "lethebao-op/roblox-kb"
+
+[paths]                            # skill đọc các khóa này thay vì đoán đường dẫn
+rules = "CLAUDE.md"                # Codex đọc AGENTS.md
+contract_changes = "docs/CHANGELOG-contracts.md"   # quyết định thiết kế nằm ở các tài liệu gốc ghi đầu CLAUDE.md
+task_records = "docs/demos"        # phiếu demo, mỗi việc một tệp <MÃ>.md
+task_template = "docs/demos/_TEMPLATE.md"
+briefs = "docs/tasks"
+brief_template = "docs/tasks/_TEMPLATE.md"
+devlog = "docs/DEVLOG.md"
+ownership = "docs/OWNERSHIP.md"
+playtests = "docs/playtests"
+style_frames = "docs/design/model" # khung phong cách theo nhóm đồ: khung-<nhóm>.md
+model_source = "assets/source"
+model_templates = "assets/source/templates"   # khuôn đã duyệt theo nhóm đồ: templates/<nhóm>/
+map_kit = "assets/source/map-kit"  # bộ kit GLB của map và manifest
+gear_tools = "tools/roblox-field"  # thư viện trang bị của riêng game này (đạn, đồ nhặt, bộ đồ)
+gear_generators = "tools/gear"     # bộ sinh súng, mũ, giáp: tools/gear/<nhóm>/
+
+[commands]                         # các lệnh ở mục "Trước khi mở PR" của CLAUDE.md
+format = "stylua src tests"
+lint = "selene src tests tools"
+test = "lune run tests/run"
+# validate = "lune run tools/validate"   # thêm khi đã có
+build = "rojo build default.project.json --output build/ExtractionGame.rbxl && rojo build base.project.json --output build/ExtractionGame-Base.rbxl"
+places = "lune run scripts/check-places"
+
+[branches]
+prefix = "claude/<giai-doan>-<viec>"   # Codex: codex/<việc>
+merge_by = "owner"                     # chủ dự án gộp; AI không tự gộp
+
+[domains]                          # thư mục thuộc miền nào của kho, để chọn skill và nhật ký bài học
+"src/Server" = "systems"
+"src/Client/Controllers" = "systems"
+"src/Client/UI" = "ui"
+"src/Shared" = "systems"
+"tests" = "systems"
+"assets" = "model"
+"assets/maps" = "map"
+"tools/roblox-field" = "model"
+"docs/design" = "design"
+
+[exceptions.studio_real_data]      # ngoại lệ của luật SYSTEMS-R06, chủ dự án duyệt (câu 38 A)
+experience = "Extraction Dev"      # chỉ game Dev, DataStore tên khác game chính
+switch = "workspace:SetAttribute(\"StudioUseRealData\", true)"  # đặt ở chế độ Edit trước Play, xóa ngay sau Stop
+approved = "2026-12-23"
+note = "Play trong Studio mặc định dùng kho giả. Ngoài Studio thuộc tính này bị bỏ qua, server thật luôn dùng kho thật."

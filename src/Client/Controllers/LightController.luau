@@ -18,6 +18,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 
 local InventoryController = require(script.Parent.InventoryController)
+local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local LightHud = require(script.Parent.Parent.UI.LightHud)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -48,7 +49,12 @@ end
 
 function LightController:Start()
 	local player = Players.LocalPlayer :: Player
-	local hud = LightHud.create(player:WaitForChild("PlayerGui"))
+	local playerGui = player:WaitForChild("PlayerGui")
+	local hud = HudSwap.wrap(function()
+		return LightHud.create(playerGui)
+	end, function(old)
+		old.destroy()
+	end)
 
 	local function refresh()
 		local character = player.Character

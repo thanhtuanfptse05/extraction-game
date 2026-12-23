@@ -1,0 +1,106 @@
+[
+  {
+    "id": "cedar_near",
+    "triangles": 888,
+    "size": [
+      5.522,
+      10.6,
+      5.475
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "trunk"
+  },
+  {
+    "id": "cedar_far",
+    "triangles": 122,
+    "size": [
+      5.159,
+      10.6,
+      5.356
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "trunk"
+  },
+  {
+    "id": "basalt_near",
+    "triangles": 472,
+    "size": [
+      5.154,
+      3.5,
+      3.608
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "hull"
+  },
+  {
+    "id": "basalt_far",
+    "triangles": 82,
+    "size": [
+      4.444,
+      3.5,
+      3.629
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "hull"
+  },
+  {
+    "id": "cargo_near",
+    "triangles": 708,
+    "size": [
+      4.0,
+      3.045,
+      3.12
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "box"
+  },
+  {
+    "id": "cargo_far",
+    "triangles": 84,
+    "size": [
+      4.0,
+      3.0,
+      3.0
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "box"
+  },
+  {
+    "id": "lantern_near",
+    "triangles": 1216,
+    "size": [
+      1.959,
+      6.17,
+      1.959
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "post"
+  },
+  {
+    "id": "lantern_far",
+    "triangles": 280,
+    "size": [
+      1.959,
+      6.17,
+      1.959
+    ],
+    "pivot": "base",
+    "author": "MapFactory",
+    "material": "PortPalette",
+    "collision": "post"
+  }
+]

@@ -1,6 +1,7 @@
 --!strict
 -- Bản đồ nhỏ góc trên phải và bản đồ toàn màn ở cả hai place (kế hoạch A7, D-010; bản vẽ GĐ1.6-9a, 9b, 9d, 9f, 9g).
--- Hình tĩnh do place cấp (Util/MinimapShapes): place trận lấy Config/TestMap, căn cứ lấy các khối khu mang tag
+-- Hình tĩnh do place cấp (Util/MinimapShapes): place trận lấy bảng map đang dùng (Util/RaidMap), căn cứ lấy các
+-- khối khu mang tag
 -- BaseZone (Contracts/BaseMarkers), nên sảnh dựng lại không phải sửa file này.
 -- Bản đồ toàn màn: mở bằng bấm hay chạm bản đồ nhỏ, hoặc hành động map (phím M). Đóng bằng nút ✕, map lần nữa, bấm
 -- ra ngoài bảng; tự đóng khi mở màn khác (túi đồ...) hay bị trúng đạn. Đang mở vẫn đi lại được; UIState "map" chặn
@@ -17,7 +18,9 @@ local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
-local TestMap = require(ReplicatedStorage.Shared.Config.TestMap)
+local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
+local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local MapScreen = require(script.Parent.Parent.UI.MapScreen)
 local Minimap = require(script.Parent.Parent.UI.Minimap)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -55,12 +58,17 @@ end
 function MinimapController:Start()
 	local player = Players.LocalPlayer :: Player
 	local playerGui = player:WaitForChild("PlayerGui")
-	local map = Minimap.create(playerGui)
+	local map = HudSwap.wrap(function()
+		return Minimap.create(playerGui)
+	end, function(old)
+		old.destroy()
+	end)
 	local screen = MapScreen.create(playerGui)
 	local isBase = Place.role() == "base"
 
 	local shapes: { MinimapShapes.Shape } = {}
 	local bounds: MinimapShapes.Bounds
+	local subtitleKey: string? = nil
 	if isBase then
 		bounds = MinimapShapes.bounds({}, 0)
 		-- Khu có thể tới sau (sảnh dựng lúc chạy, nhân bản chậm): vẽ lại khi có khối khu mới hay mất khối.
@@ -81,9 +89,11 @@ function MinimapController:Start()
 		CollectionService:GetInstanceRemovedSignal(BaseMarkers.Tags.Zone):Connect(redraw)
 		redraw()
 	else
-		shapes = MinimapShapes.fromTestMap(TestMap)
-		-- Trận: bản đồ toàn màn thấy cả map thử (vuông TestMap.size, tâm ở gốc).
-		bounds = { minX = -TestMap.size / 2, minZ = -TestMap.size / 2, size = TestMap.size }
+		local layout = RaidMap.get()
+		shapes = MinimapShapes.fromRaidMap(layout)
+		-- Trận: bản đồ toàn màn thấy cả khung map (map xám: vuông quanh gốc; MAP08: khung trong bảng map).
+		bounds = RaidLayout.bounds(layout)
+		subtitleKey = layout.subtitleKey
 		map.setShapes(shapes)
 	end
 
@@ -102,7 +112,7 @@ function MinimapController:Start()
 		if screen.isOpen() then
 			close()
 		elseif allowed() and not UIState.anyOpenExcept({ SCREEN }) then
-			screen.open(if isBase then "base" else "raid", shapes, bounds)
+			screen.open(if isBase then "base" else "raid", shapes, bounds, subtitleKey)
 			UIState.set(SCREEN, true)
 		end
 	end

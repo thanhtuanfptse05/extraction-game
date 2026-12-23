@@ -22,6 +22,7 @@ local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Range = require(ReplicatedStorage.Shared.Util.Range)
@@ -168,6 +169,7 @@ local function aimPoint(model: Model, range: number): Vector3
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { model, Tracers.folder() }
+	MapRay.apply(params)
 	local result = workspace:Raycast(ray.Origin, ray.Direction * range, params)
 	return if result then result.Position else ray.Origin + ray.Direction * range
 end

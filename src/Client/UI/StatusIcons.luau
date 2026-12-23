@@ -181,7 +181,7 @@ function StatusIcons.create(parent: Instance, size: number, perRow: number?): Ic
 		slot.sweep.Rotation = (1 - left / math.max(stunTotal, 0.01)) * 360
 	end
 
-	RunService.RenderStepped:Connect(function()
+	local stepped = RunService.RenderStepped:Connect(function()
 		if not row.Visible then
 			return
 		end
@@ -190,6 +190,9 @@ function StatusIcons.create(parent: Instance, size: number, perRow: number?): Ic
 			style(slot, now)
 		end
 		updateStun(now)
+	end)
+	row.Destroying:Connect(function()
+		stepped:Disconnect()
 	end)
 
 	return {

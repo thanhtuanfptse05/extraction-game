@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 
 local COLOR = Color3.fromRGB(255, 226, 150)
 
@@ -57,6 +58,7 @@ function Tracers.fire(ignore: Instance?, origin: Vector3, direction: Vector3, sp
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = if ignore then { ignore, folder } else { folder }
+	MapRay.apply(params)
 	local unit = direction.Unit
 	local result = workspace:Raycast(origin, unit * range, params)
 	local length = if result then (result.Position - origin).Magnitude else range

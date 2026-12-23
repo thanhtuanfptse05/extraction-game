@@ -17,9 +17,13 @@ Bạn dựng **hình khối**. Không tô màu, không vẽ texture: mỗi mặt
 
 **Bạn chỉ tạo model; kích thước, cầm nắm và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18).** Model dài rộng bao nhiêu stud, cầm ở đâu, đỡ ở đâu, điểm gắn nào, gốc đặt ở đâu, quay hướng nào trong Roblox: Claude quyết, ghi số vào brief, rồi tự đặt gốc, điểm gắn, meta và đưa vào game sau khi hình khối qua kiểm. Bạn dựng đúng hình theo bảng số của brief và không quyết các số đó. Gặp số chọi nhau hoặc không dựng được: **không hỏi Tuán chốt số**. Chọn cách giữ đúng đường bao trong bảng, ghi vào mô tả PR dưới mục "Câu hỏi cho Claude", rồi làm tiếp.
 
+## Kho kinh nghiệm (skill dùng chung)
+
+Skill, kiến thức, công cụ và bài học về cách làm game Roblox nằm ở kho `lethebao-op/roblox-kb`, dùng chung cho Claude và Codex. Repo này không giữ bản chép skill nào; `.roblox-kb/project.toml` ghi bản của kho mà game dùng. Trên máy, bộ skill được cài một lần bằng `python tools/kb.py install` trong kho. Mọi việc vào qua skill `roblox-task-execution`; dựng model theo `roblox-3d-modeling`, map theo `roblox-map-production`. Luật trong tệp này là luật riêng của game và thắng mặc định của kho; riêng luật an toàn thì bên chặt hơn thắng.
+
 ## Luật bắt buộc: 2 cổng duyệt
 
-1. Nhận task: đọc brief `docs/tasks/<MÃ>.md`. Viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `demo-ticket`), trạng thái "Chờ duyệt", rồi **DỪNG LẠI**. Không viết model hay code nào trước khi phiếu ghi "Đã duyệt".
+1. Nhận task: đọc brief `docs/tasks/<MÃ>.md`. Viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `roblox-task-execution`), trạng thái "Chờ duyệt", rồi **DỪNG LẠI**. Không viết model hay code nào trước khi phiếu ghi "Đã duyệt".
    **Ngoại lệ cho task model (Tuán chốt 2026-12-18):** brief dẫn tới bản phân tích mà Tuán đã duyệt thì đó là cổng thứ nhất. Vẫn viết phiếu demo ngắn, ghi trạng thái "Đã duyệt theo bản phân tích" kèm đường dẫn, và làm luôn, không dừng chờ. Cổng thứ hai là ảnh render trong PR.
 2. Chỉ làm khi phiếu ghi "Đã duyệt". Làm đúng phiếu và brief. Muốn làm khác thì dừng hỏi Tuán.
 3. PR phải kèm: ảnh render 4 góc (ảnh top-down đặt đầu), output các lệnh tự kiểm tra. Từ khi có place AssetGallery: thêm ảnh model cạnh nhân vật chuẩn trong AssetGallery, và ảnh đặt cạnh bản thiết kế đã duyệt.
