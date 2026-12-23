@@ -88,6 +88,6 @@ Phiếu giai đoạn: docs/demos/GD3-to-chuc-tran-pve.md. Ba luồng Claude mớ
 | GĐ3.10 | Ngồi, súng hiện khi ngắm (D-106) | Điều phối GĐ3 | Xong (Studio); chụm hai ngón phóng bản đồ và nút ngồi chờ thử trên điện thoại thật | PR 166 (GD3.10-ngoi-va-sung-khi-ngam.md) |
 | GĐ3.11 | Server tự tính thể lực cho lăn né | Điều phối GĐ3 | Xong (Studio) | PR 167 (GD3.11-the-luc-lan-ne-o-server.md) |
 | GĐ3.12 | Sửa lỗi nhỏ sau lượt chạy thử | Điều phối GĐ3 | Xong (Studio) | PR 168 (GD3.12-sua-loi-nho-sau-chay-thu.md) |
-| GĐ3.13 | Sửa các lỗi nhỏ còn mở từ lượt rà soát code | Điều phối GĐ3 | Chờ chạy Studio | GD3.13-loi-nho-con-mo.md |
+| GĐ3.13 | Sửa các lỗi nhỏ còn mở từ lượt rà soát code | Điều phối GĐ3 | Xong (Studio) | PR 169 (GD3.13-loi-nho-con-mo.md) |
 
-Game Dev riêng tư chạy main 4683775 (GĐ3.0 đến GĐ3.12) từ 23/12/2026. Còn lại của GĐ3: Tuán chơi thử hai tài khoản.
+Game Dev riêng tư chạy main 0da55b7 (GĐ3.0 đến GĐ3.13) từ 00:15 ngày 24/12/2026. Còn lại của GĐ3: Tuán chơi thử hai tài khoản.

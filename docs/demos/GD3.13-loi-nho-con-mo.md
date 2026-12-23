@@ -20,7 +20,7 @@
 2. Điện thoại nằm ngang, mở danh sách mời: thấy đủ khung, bấm được nút ✕.
 
 ## Tiêu chí đạt
-- [ ] Lính đổi hướng theo người chơi, không khựng
-- [ ] Danh sách mời nằm gọn trong màn 780x360
-- [ ] Output Studio không có dòng đỏ
-- [ ] CI xanh
+- [x] Lính đổi hướng theo người chơi, không khựng
+- [x] Danh sách mời nằm gọn trong màn 780x360
+- [x] Output Studio không có dòng đỏ
+- [x] CI xanh
