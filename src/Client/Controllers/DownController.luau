@@ -233,7 +233,15 @@ function DownController:Start()
 			if camera then
 				local point = camera:WorldToViewportPoint(mateRoot.Position + Vector3.new(0, 2.5, 0))
 				local size = camera.ViewportSize
-				local placed = EdgeMark.place(point.X, point.Y, point.Z, size.X, size.Y, DownHud.MARK_MARGIN)
+				local placed = EdgeMark.place(
+					point.X,
+					point.Y,
+					point.Z,
+					size.X,
+					size.Y,
+					DownHud.MARK_MARGIN,
+					size.Y * Config.markBottom
+				)
 				table.insert(markers, {
 					id = mate.userId,
 					x = placed.x,
