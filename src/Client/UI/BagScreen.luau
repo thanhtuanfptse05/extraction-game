@@ -36,6 +36,7 @@ local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
+local Icons = require(ReplicatedStorage.Shared.Models.Icons)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -241,6 +242,13 @@ local function ghostOf(slot: string): string?
 						made[fits] = image
 					end
 				end
+			end
+		end
+		-- Bản vẽ chọn riêng hình mờ cho vài ô (GĐ2.6-5a: ô túi ngực trống lấy túi ngực vừa).
+		for ghostSlot, id in Icons.ghosts do
+			local image = Spawner.icon(id)
+			if image then
+				made[ghostSlot] = image
 			end
 		end
 		ghosts = made

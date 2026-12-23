@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Assets = require(script.Parent.Parent.Contracts.Assets)
 local Types = require(script.Parent.Parent.Contracts.Types)
 local Catalog = require(script.Parent.Catalog)
+local Icons = require(script.Parent.Icons)
 local Shape = require(script.Parent.Shape)
 
 type ModelEntry = Assets.ModelEntry
@@ -156,7 +157,8 @@ function Spawner.icon(id: string): string?
 	if entry and entry.iconId then
 		return `rbxassetid://{entry.iconId}`
 	end
-	return nil
+	-- Món chưa có model (túi ngực, đạn, đồ thu nhặt): icon riêng (Models/Icons, bản vẽ GĐ2.6-5a).
+	return Icons.image(id)
 end
 
 local function findAttachment(character: Model, partName: string?, name: string): Attachment?
