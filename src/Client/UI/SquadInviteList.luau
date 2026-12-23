@@ -32,6 +32,10 @@ export type InviteList = {
 	render: (targets: { Types.InviteTarget }?, sentUntil: { [number]: number }, now: number) -> (),
 }
 
+local EDGE = 6 -- px chừa tới mép vùng an toàn
+local ROWS_PAD_TOP = 1
+local ROWS_PAD_BOTTOM = 4
+
 local SquadInviteList = {}
 
 function SquadInviteList.create(): InviteList
@@ -53,8 +57,8 @@ function SquadInviteList.create(): InviteList
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Active = true
 	root.Parent = gui
-	-- Màn điện thoại thấp: cả khung thu lại cho vừa như bảng điều khiển. build() đặt chỗ đứng sau dòng này.
-	SquadBits.fitToScreen(gui, root, 6)
+	-- Màn điện thoại thấp: cả khung thu lại cho vừa như bảng điều khiển. place() đặt chỗ đứng sau dòng này.
+	SquadBits.fitToScreen(gui, root, EDGE)
 
 	local handlers: Handlers? = nil
 	local tab: SquadPanel.InviteTab = "friends"
@@ -81,8 +85,27 @@ function SquadInviteList.create(): InviteList
 	local countdowns: { [number]: SquadBits.SquadButton } = {} -- nút "Đã mời · 24 s" theo người, đổi chữ tại chỗ
 	local rowsFrame: ScrollingFrame? = nil
 	local shownTab: SquadPanel.InviteTab? = nil
+	local fitRows: (() -> ())? = nil -- tính lại chiều cao khung cuộn của lần dựng gần nhất
 
 	local shown = "" -- nội dung đang vẽ; giống hệt thì không dựng lại (nút Mời, ✕ không bị thay giữa cú bấm)
+
+	-- Đè lên cột Tổ đội của bảng điều khiển: bên phải giữa màn (bảng PC rộng 1120, điện thoại 756). Vùng an toàn hẹp
+	-- hơn bảng thì kéo vào cho mép phải còn trong màn (chạy thử 23/12: màn 780x360 cắt mất nửa nút ✕).
+	local function place()
+		local kit = gui:FindFirstChildOfClass("UIScale")
+		local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
+		local half = gui.AbsoluteSize.X / kitScale / 2
+		local right = if InputMode.touchOnly() then 372 else 556
+		root.AnchorPoint = Vector2.new(1, 0.5)
+		root.Position = UDim2.new(0.5, if half > 0 then math.min(right, half - EDGE) else right, 0.5, 0)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		place()
+		local fit = fitRows
+		if fit then
+			fit()
+		end
+	end)
 
 	local function build()
 		local phone = InputMode.touchOnly()
@@ -127,9 +150,7 @@ function SquadInviteList.create(): InviteList
 			end
 			old:Destroy()
 		end
-		-- Đè lên cột Tổ đội của bảng điều khiển: bên phải giữa màn (bảng PC rộng 1120, điện thoại 756).
-		root.AnchorPoint = Vector2.new(1, 0.5)
-		root.Position = UDim2.new(0.5, if phone then 372 else 556, 0.5, 0)
+		place()
 		root.Size = UDim2.fromOffset(width, 0)
 
 		local made = Instance.new("Frame")
@@ -233,28 +254,43 @@ function SquadInviteList.create(): InviteList
 		rows.BackgroundTransparency = 1
 		rows.BorderSizePixel = 0
 		rows.Size = UDim2.fromScale(1, 0)
-		rows.AutomaticSize = Enum.AutomaticSize.Y
 		rows.CanvasSize = UDim2.fromScale(0, 0)
 		rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		rows.ScrollingDirection = Enum.ScrollingDirection.Y
 		rows.ScrollBarThickness = 4
 		rows.ScrollBarImageColor3 = SquadBits.OUTLINE
-		local kit = gui:FindFirstChildOfClass("UIScale")
-		local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
-		local screen = gui.AbsoluteSize.Y / kitScale
-		local maxRows = Instance.new("UISizeConstraint")
-		maxRows.MaxSize = Vector2.new(math.huge, math.max(120, screen - (if phone then 190 else 260)))
-		maxRows.Parent = rows
 		local rowsList = Instance.new("UIListLayout")
 		rowsList.SortOrder = Enum.SortOrder.LayoutOrder
 		rowsList.Padding = UDim.new(0, if phone then 4 else 6)
 		rowsList.Parent = rows
 		local rowsPad = Instance.new("UIPadding")
 		rowsPad.PaddingRight = UDim.new(0, 6) -- chỗ cho thanh cuộn
-		rowsPad.PaddingTop = UDim.new(0, 1)
-		rowsPad.PaddingBottom = UDim.new(0, 4) -- dòng chữ cuối không sát mép (chạy thử 23/12: bị cắt)
+		rowsPad.PaddingTop = UDim.new(0, ROWS_PAD_TOP)
+		rowsPad.PaddingBottom = UDim.new(0, ROWS_PAD_BOTTOM) -- dòng chữ cuối không sát mép (chạy thử 23/12: bị cắt)
 		rowsPad.Parent = rows
 		rows.Parent = made
+		-- Khung cuộn cao vừa nội dung, tối đa phần màn còn lại. Tự tính vì AutomaticSize của ScrollingFrame không theo
+		-- UISizeConstraint (chạy thử 23/12: 14 người thì khung cao 374, tràn đáy màn điện thoại).
+		local function fit()
+			local kit = gui:FindFirstChildOfClass("UIScale")
+			local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
+			local limit = math.max(120, gui.AbsoluteSize.Y / kitScale - (if phone then 190 else 260))
+			local scale = root.AbsoluteSize.X / width -- gồm cả phần fitToScreen thu nhỏ
+			if scale <= 0 then
+				return
+			end
+			local content = rowsList.AbsoluteContentSize.Y / scale + ROWS_PAD_TOP + ROWS_PAD_BOTTOM
+			rows.Size = UDim2.new(1, 0, 0, math.min(content, limit))
+		end
+		local restored = scrolled == Vector2.zero
+		rowsList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			fit()
+			if not restored then
+				restored = true
+				rows.CanvasPosition = scrolled -- lần đầu có chiều cao thật: về lại chỗ đang cuộn
+			end
+		end)
+		fitRows = fit
 		if #list.rows == 0 then
 			SquadBits.text({
 				name = "Empty",
@@ -354,6 +390,7 @@ function SquadInviteList.create(): InviteList
 		made.Parent = root
 		body = made
 		rowsFrame = rows
+		fit()
 		rows.CanvasPosition = scrolled -- dựng lại vì có người đổi trạng thái: giữ chỗ đang cuộn
 	end
 

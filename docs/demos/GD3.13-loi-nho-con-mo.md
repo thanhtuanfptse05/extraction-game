@@ -8,7 +8,8 @@
 ## Sẽ làm
 - Lính đang đuổi: người chơi rời chỗ quá 8 stud (TẠM, `Config/Enemies.chaseDrift`) thì tính lại đường, không chạy tới chỗ cũ rồi mới quay lại.
 - Sau khi rút hoặc chết, server bỏ lệnh bắn. Trước đây bắn trong nửa giây chờ màn tổng kết rồi thoát game thì số đạn đó được trả lại.
-- Danh sách mời thu nhỏ cho vừa màn điện thoại thấp, như bảng điều khiển.
+- Danh sách mời nằm gọn trong màn điện thoại thấp: mép phải không vượt vùng an toàn, nhiều người thì cuộn bên trong khung.
+- Bảng điều khiển thu theo cả chiều rộng (rộng 756, vùng an toàn của màn 780x360 chỉ 685).
 
 ## Không làm
 - Trạng thái xấu còn lại sau khi chết từ lúc gục: chỉ gặp khi chơi lại ngay trong Studio, game thật về căn cứ nên không có.
