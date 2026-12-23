@@ -20,6 +20,7 @@ local Keys = {}
 Keys.bindings = {
 	{ action = "sprint", input = "LeftShift" },
 	{ action = "roll", input = "Space", priority = "high", sink = "always" },
+	{ action = "crouch", input = "C" }, -- TẠM: bấm để ngồi, bấm lại để đứng (GĐ3.10, D-106)
 	{ action = "fire", input = "MouseButton1" },
 	{ action = "aim", input = "MouseButton2" },
 	{ action = "reload", input = "R" },
