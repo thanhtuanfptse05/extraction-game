@@ -34,7 +34,7 @@ Mỗi người chơi có một phòng riêng trong server căn cứ, lên bằng
 - Màn: bảng thang máy (bảng 3b), sắp xếp lưới (bảng 3a, phím B, R xoay, nhân vật đứng yên khi sắp xếp). Rương kho ở cột 3 túi đồ do luồng căn cứ vẽ trong `BagScreen` từ view của móc `ContainerService.registerSource` (kind `chest`, `mailbox`); luồng này gửi view và đặt thuộc tính `TitleKey`, `ContainerKind` trên vật.
 
 ### Đợt 3: giường, giá treo, hòm nhận đồ, vào phòng bạn
-- Giường (`BedRest`, thuộc tính `Resting`): nằm thì máu hồi `bedHealthPerSecond`; thể lực hồi như thường (đã tự hồi khi đứng yên). Không chữa trạng thái xấu, không hồi đói khát (bản vẽ 3b). Đầy máu tự đứng dậy; đứng dậy khi bấm F lại, khi di chuyển hay khi bị đưa ra khỏi phòng.
+- Giường (`BedRest`, thuộc tính `Resting`), sửa theo D-100 (Tuán 23/12: "nhân vật nằm nên giường và hồi máu + thể lực các thứ nhưng chậm và ko chữa các vết thương"): bấm F luôn nằm, kể cả khi đầy máu, và đầy máu vẫn nằm. Máu hồi `bedHealthPerSecond` (TẠM 2), thể lực hồi thêm `bedStaminaPerSecond` (TẠM 2) cộng vào mức tự hồi khi đứng yên. Không chữa trạng thái xấu. Cách hiểu TẠM của luồng điều phối GĐ2: "các chỉ số khác" là thể lực; đói và khát không hồi vì giường không phải đồ ăn uống. Đứng dậy khi bấm F lại, khi di chuyển hay khi bị đưa ra khỏi phòng.
 - Giá treo (`RackWear`, màn bảng 2a, 2b): một giao dịch gồm người và giá, ghi `racks[uid]` vào hồ sơ. Kéo từng món: `MoveItem`, `QuickMove` với chỗ "rack"; mở giá qua móc `ContainerService.registerSource` (kind "rack").
 - Hòm nhận đồ: nguồn vật chứa `takeOnly`, list là `data.mailbox`; gắn cố định trên tường, ngoài lưới (bản vẽ 3a).
 - Vào phòng bạn và mời (`RoomInvite`, `RoomUninvite`): thử với hai người.

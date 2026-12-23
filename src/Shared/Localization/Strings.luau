@@ -551,11 +551,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Khu thương nhân",
 		context = "Zone name sign in the base",
 	},
-	["bed.full_health"] = {
-		en = "Health is already full",
-		vi = "Máu đã đầy",
-		context = "Báo ngắn khi bấm nằm giường lúc máu đã đầy",
-	},
 	["bed.rate"] = {
 		en = "+{value} health per second",
 		vi = "+{value} máu mỗi giây",

@@ -10,7 +10,8 @@
 --     tính RoomOwner lên nhân vật, gửi RoomState. Người không còn quyền vào mà còn đứng trong phòng thì về sảnh.
 --   * Sắp xếp phòng (RoomMoveObject): chỉ chủ phòng đứng trong phòng mình; luật ở Util/RoomGrid.
 --   * Giường (BedRest, thuộc tính Resting): +Config/Room.bedHealthPerSecond máu mỗi giây; không chữa trạng thái xấu,
---     không hồi đói khát (bản vẽ 3b). Đầy máu tự đứng dậy; bấm F lại, đi khỏi giường hay ra khỏi phòng thì dậy.
+--     không hồi đói khát (bản vẽ 3b). Đầy máu vẫn nằm (D-100); bấm F lại, đi khỏi giường hay ra khỏi phòng thì dậy.
+--     Thể lực hồi thêm ở máy người chơi (RoomController, Config/Room.bedStaminaPerSecond).
 --   * Móc cho luồng khác: RoomService.spawnCFrame (điểm hiện trong phòng khi vào game lại, nối vào
 --     BaseSpawnService.setRoomSpawn nếu place có Service đó), RoomService.canUse (StashService).
 -- Server không tin client: mọi Remote kiểm kiểu, tần suất (Net), khoảng cách, quyền.
@@ -498,10 +499,8 @@ local function heal(dt: number)
 		if humanoid == nil or humanoid.Health <= 0 then
 			standUp(player)
 		else
+			-- D-100: đầy máu vẫn nằm tới khi người chơi dậy (F, di chuyển, ra khỏi phòng).
 			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + Config.bedHealthPerSecond * dt)
-			if humanoid.Health >= humanoid.MaxHealth then
-				standUp(player)
-			end
 		end
 	end
 end
@@ -746,9 +745,10 @@ function RoomService:Start()
 		end
 		local character = player.Character :: Model
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if humanoid == nil or humanoid.Health >= humanoid.MaxHealth then
+		if humanoid == nil or humanoid.Health <= 0 then
 			return
 		end
+		-- D-100 (Tuán 23/12): F luôn cho nằm, kể cả khi đầy máu.
 		for _, part in room.objects do
 			if part:GetAttribute("ContainerKind") == "bed" and near(player, part, Config.interactRange) then
 				local at = part.Position + Vector3.new(0, part.Size.Y / 2 + 3, 0)
