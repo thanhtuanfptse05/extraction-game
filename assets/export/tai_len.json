@@ -587,6 +587,105 @@
   "state": "xong",
   "type": "Image"
  },
+ "icons/ui_room_bed.png": {
+  "assetId": "130506997154913",
+  "duyet": "Approved",
+  "op": "operations/c76869ac-2796-42db-b7df-ac601fe7c865",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "6a16e878fd20eb563837f3a467549277d1969436",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_bench.png": {
+  "assetId": "83564404503704",
+  "duyet": "Approved",
+  "op": "operations/9ef10652-75fb-4b29-bcd4-bc82ac0130df",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "c49378520d8d1481852e930d6dd72eddee63b12f",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_chest.png": {
+  "assetId": "140446450931062",
+  "duyet": "Approved",
+  "op": "operations/c4d3d80f-045e-48c2-a229-aafc195208a9",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "14149de1279fea3bb750d2dcfc6840b10eec09a7",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_eye.png": {
+  "assetId": "70994676716676",
+  "duyet": "Approved",
+  "op": "operations/a651e787-3da4-4ac9-bc03-a1f02bdea64c",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "687a6459308c57531b9bc0662e497b2239778b7d",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_lift.png": {
+  "assetId": "116478636682419",
+  "duyet": "Approved",
+  "op": "operations/90d332fb-5fe5-4b4c-88e6-20b0054ce76a",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "eb1e8cc545cd4eef9f1cb210f143e27679da04f1",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_lock.png": {
+  "assetId": "130723357965674",
+  "duyet": "Approved",
+  "op": "operations/16815ae0-c7cb-4dc9-920c-0cb3a0971644",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "6a10cf92c6eb8c77245cd7bb13ed23800a3d54fb",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_mail.png": {
+  "assetId": "93690620114810",
+  "duyet": "Approved",
+  "op": "operations/8c98d0ca-671b-43bd-a715-7b8d9a64d257",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "14918b5adc58aab9fc388e5776bb8feac1f9c365",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_rack.png": {
+  "assetId": "136362526361196",
+  "duyet": "Approved",
+  "op": "operations/c0f6279b-19ca-4f05-a25f-827189aa93e6",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "81a5caff57ad8609537def847e8f13b72a8e599b",
+  "state": "xong",
+  "type": "Image"
+ },
+ "icons/ui_room_user.png": {
+  "assetId": "131156064369705",
+  "duyet": "Approved",
+  "op": "operations/aca4fe8d-bb67-425c-a409-a9215f6c8324",
+  "quyen": [
+   "10788644661"
+  ],
+  "sha": "a4aeffa82b879788e053f08d8ab9a650272b5d20",
+  "state": "xong",
+  "type": "Image"
+ },
  "icons/ui_touch_aim.png": {
   "assetId": "135991724531121",
   "duyet": "Approved",
