@@ -2,6 +2,7 @@
 -- Gục và cứu (phiếu GĐ3.5; D-101, D-102): luật Tuán chốt 23/12.
 local Config = require("../src/Shared/Config/Downed")
 local Downed = require("../src/Shared/Util/Downed")
+local Remotes = require("../src/Shared/Contracts/Remotes")
 
 local RULES: Downed.Rules = Config
 
@@ -236,4 +237,34 @@ return function(t)
 		t.eq(Downed.mateState("dead"), "dead")
 		t.eq(Downed.mateState("out"), "out")
 	end)
+
+	t.test(
+		"người gục không đụng túi đồ: server chặn mọi Remote của balo và vật chứa (Tuán 23/12, sửa G9)",
+		function()
+			local blocked: { [string]: boolean } = {}
+			for _, name in Config.blockedRemotes do
+				t.ok(Remotes[name] ~= nil, `{name} có trong Contracts/Remotes`)
+				t.eq(Remotes[name].direction, "toServer", name)
+				blocked[name] = true
+			end
+			for _, name in
+				{
+					"TakeItem",
+					"TakeAll",
+					"PutItem",
+					"DropItem",
+					"MoveItem",
+					"SplitStack",
+					"QuickMove",
+					"Interact",
+					"UseItem",
+				}
+			do
+				t.ok(blocked[name] == true, `chặn {name} khi gục`)
+			end
+			for _, name in { "GiveUpHold", "CloseContainer", "CancelAction", "WatchMate" } do
+				t.ok(blocked[name] == nil, `người gục vẫn gửi được {name}`)
+			end
+		end
+	)
 end

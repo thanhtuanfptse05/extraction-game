@@ -6,6 +6,7 @@
 --   * Hàng thẻ trên bảng phải: các thứ lục được ở gần; bấm thẻ khác để đổi mà không đóng màn. Đổi sang vật
 --     chưa lục thì vẫn chờ mở như thường (bảng phải ghi "Đang mở").
 --   * F khi màn mở: lấy món đang chọn trong vật chứa.
+--   * Đang gục (thuộc tính Downed, GĐ3.5): đóng màn và không mở được (Tuán 23/12: người gục chỉ chờ hoặc bỏ cuộc).
 --   * Căn cứ (GĐ2.1): Tab mở túi đồ ở đâu cũng được; cột 3 là thùng rác (Remote TrashItem sau khi người chơi đồng ý
 --     ở hộp hỏi lại); rương kho, hòm nhận đồ của phòng riêng mở qua cùng các Remote của vật chứa.
 --   * Vật chứa lưới ô cố định (rương kho, hợp đồng GĐ2.0): server gửi mảng liền `items` kèm `slots` (số ô của từng
@@ -16,6 +17,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
@@ -41,6 +43,7 @@ local switching: { target: Instance, since: number }? = nil
 local selection: BagScreen.Ref? = nil
 local screen: BagScreen.Screen? = nil
 local blocked = false -- hết trận (màn tổng kết đang mở): không mở balo
+local downed = false -- nhân vật đang gục: không mở balo
 local tabs: { BagScreen.Tab } = {}
 
 local function render()
@@ -138,13 +141,18 @@ local function openTarget(target: Instance)
 	render()
 end
 
+local function refreshBlocked()
+	local off = blocked or downed
+	InputActions.setAvailable("bag", not off)
+	if off then
+		setOpen(false)
+	end
+end
+
 -- Hết trận: đóng màn và không cho mở lại tới trận sau (RaidController gọi).
 function LootController.setBlocked(value: boolean)
 	blocked = value
-	InputActions.setAvailable("bag", not value)
-	if value then
-		setOpen(false)
-	end
+	refreshBlocked()
 end
 
 local function stackOf(ref: BagScreen.Ref): Types.Stack?
@@ -230,6 +238,9 @@ function LootController:Start()
 	InventoryController.onChanged(render)
 
 	Net.event("ContainerView").OnClientEvent:Connect(function(view: any)
+		if downed and type(view) == "table" then
+			return -- tin mở tới muộn sau lúc gục: server đã đóng vật chứa, không mở màn
+		end
 		if type(view) == "table" and type(view.titleKey) == "string" and type(view.items) == "table" then
 			local target = if typeof(view.target) == "Instance" then view.target else nil
 			if container == nil or container.target ~= target then
@@ -277,6 +288,9 @@ function LootController:Start()
 
 	-- Hành động bag (GĐ2.8): Tab trên PC, ô balo cuối thanh dùng nhanh, nút balo trên điện thoại. Hết trận thì tắt.
 	InputActions.bind("bag", function()
+		if blocked or downed then
+			return
+		end
 		local opening = not open
 		setOpen(opening)
 		if opening and container == nil then
@@ -286,7 +300,7 @@ function LootController:Start()
 			end
 		end
 	end)
-	InputActions.setAvailable("bag", not blocked)
+	refreshBlocked()
 
 	-- F khi màn đang mở: lấy món đang chọn trong vật chứa. Phím riêng của màn, ưu tiên cao hơn F tương tác.
 	ContextActionService:BindActionAtPriority(
@@ -335,9 +349,25 @@ function LootController:Start()
 		end
 	end)
 
-	player.CharacterAdded:Connect(function()
+	-- Gục (DownService đặt thuộc tính Downed trên nhân vật): đóng màn, tắt balo tới khi dậy hay nhân vật mới.
+	local function watchCharacter(character: Model)
+		downed = character:GetAttribute(Attributes.Downed) == true
+		refreshBlocked()
+		character:GetAttributeChangedSignal(Attributes.Downed):Connect(function()
+			if player.Character ~= character then
+				return
+			end
+			downed = character:GetAttribute(Attributes.Downed) == true
+			refreshBlocked()
+		end)
+	end
+	player.CharacterAdded:Connect(function(character: Model)
 		setOpen(false)
+		watchCharacter(character)
 	end)
+	if player.Character then
+		watchCharacter(player.Character)
+	end
 end
 
 return LootController

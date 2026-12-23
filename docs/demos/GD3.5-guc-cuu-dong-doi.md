@@ -65,7 +65,7 @@ Output `lune run tests/run`; từ bước 2: Output Studio và ảnh hai phía (
 - Một người chỉ cứu một người một lúc; một người gục chỉ có một người cứu.
 - Người gục bỏ cuộc được cả khi đang được cứu.
 - Người gục giữ 1 máu (Humanoid không chết) cho tới khi được cứu hay chết hẳn.
-- Người gục vẫn mở balo, xếp và vứt đồ được; chỉ không dùng, không mặc, không cầm món khác, không mở rương.
+- Người gục chỉ chờ hoặc giữ bỏ cuộc (Tuán chốt 23/12, sửa G9): không mở balo, không xếp, vứt, lấy, cất đồ, không dùng, không mặc, không cầm món khác, không mở rương, không bật đèn. Đang mở balo mà gục thì màn tự đóng.
 - Trận PvE: người chơi không gây sát thương cho nhau (cả server trận là một tổ đội).
 - Tư thế nằm tạm: nằm ngửa tại chỗ (PlatformStand), tới khi có hoạt ảnh nằm.
 - Người gục không hồi máu bằng đồ (chỉ dậy khi được cứu).
