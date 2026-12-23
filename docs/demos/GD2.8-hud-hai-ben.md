@@ -119,11 +119,14 @@ Nửa dưới hai bên trống thì trên PC vẫn đọc máu và đạn nhanh 
 - Ở khung nhìn Studio thấp (548), nhãn khu ở căn cứ luôn nằm dưới khung chat, khoảng y 199. Đây là giới hạn của Roblox: khung chat chỉ canh lề được, không dời được. Mục này đã vào danh sách chờ Tuán xem lại.
 
 ## Sửa 23/12/2026: HUD trên PC theo bản 3
-Tuán xem ảnh chụp PC và chọn lại bố cục PC theo bản vẽ `docs/design/GD1/GD1.6-3a-hud-pc.png` ("bản PC cần thiết kế lại, thì để như này cũng khá ổn"). Điện thoại giữ bản 9b. Vùng chừa hai bên (9a ô 6) từ nay chỉ áp cho điện thoại.
+Tuán xem ảnh chụp PC và chọn lại bố cục PC theo bản vẽ `docs/design/GD1/GD1.6-3a-hud-pc.png` ("bản PC cần thiết kế lại, thì để như này cũng khá ổn"). Ghi trong Nhật ký quyết định là **D-099**: HUD PC theo bố cục bản 3a, điện thoại giữ bản 9b, luật chừa hai bên của D-097 (9a ô 6) từ nay chỉ áp cho điện thoại.
 - Cụm trạng thái: góc dưới trái (3a mục 1 đến 4).
-- Thanh dùng nhanh và ô balo: giữa đáy. Bản 3 không vẽ ô balo; giữ ô này theo 9a, 9d vì đây là nút mở balo duy nhất trên màn.
+- Thanh dùng nhanh và ô balo: giữa đáy.
 - Cụm vũ khí: góc dưới phải, như bản 8. Thanh rộng 332; số đạn to nằm ngoài ô, cạnh cột cấp đạn và phím T. Tên súng và chip chế độ bắn nằm phía trên.
 - Chỉ báo đèn: ngay trên cụm vũ khí (3a mục 5).
 - Bản đồ nhỏ: góc trên phải.
 - Báo ngắn: góc trên trái (3a mục 7). Khung chat của Roblox vẫn giữa mép trên.
 - Bảng chọn cấp đạn: sát bên trái cụm vũ khí.
+
+Khác bản vẽ:
+- Ô balo (Tab) cạnh thanh dùng nhanh: bản 3 không vẽ ô này; giữ theo 9a, 9d vì đây là nút mở balo duy nhất trên màn.
