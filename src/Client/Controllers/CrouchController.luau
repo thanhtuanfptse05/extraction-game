@@ -81,10 +81,11 @@ local function build(character: Model): Rig?
 	}
 end
 
-local function rotate(rig: Rig, target: any, angle: number)
+-- `swing`: phần của hoạt ảnh đang chạy còn giữ lại ở khớp này.
+local function rotate(rig: Rig, target: any, angle: number, swing: number)
 	local current = target.Transform :: CFrame
 	local base = if rig.written[target] == current then rig.base[target] else current
-	local value = CFrame.Angles(angle, 0, 0) * base
+	local value = CFrame.Angles(angle, 0, 0) * CFrame.new():Lerp(base, swing)
 	target.Transform = value
 	rig.base[target] = base
 	rig.written[target] = target.Transform
@@ -127,11 +128,12 @@ local function update(player: Player, dt: number)
 	if mine then
 		active.humanoid.HipHeight = active.standHeight - drop
 	end
+	local swing = 1 + (Config.crouch.legSwing - 1) * active.blend
 	for _, leg in active.legs do
 		local bend = Crouch.bend(leg.upper, leg.lower, drop)
-		rotate(active, leg.hip, bend.hip)
-		rotate(active, leg.knee, bend.knee)
-		rotate(active, leg.ankle, bend.ankle)
+		rotate(active, leg.hip, bend.hip, swing)
+		rotate(active, leg.knee, bend.knee, swing)
+		rotate(active, leg.ankle, bend.ankle, swing)
 	end
 	if active.blend == 0 then
 		table.clear(active.written)
