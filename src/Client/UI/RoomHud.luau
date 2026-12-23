@@ -9,11 +9,13 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Room)
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
 local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
+local RoomChip = require(script.Parent.RoomChip)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
 
@@ -42,42 +44,10 @@ function RoomHud.create(actions: Actions): Hud
 	gui.DisplayOrder = 12
 	Scale.attach(gui)
 
-	local tag = Instance.new("Frame")
-	tag.Name = "RoomLabel"
-	tag.Position = UDim2.fromOffset(16, 16)
-	tag.AutomaticSize = Enum.AutomaticSize.XY
-	tag.BackgroundColor3 = Color3.fromHex(Tokens.color.frameTop)
+	-- Nhãn góc trên trái (bản vẽ 3b khung 3): kiểu `.toast`, khách có hình mắt và chữ phụ "chỉ xem".
+	local chip = RoomChip(gui)
+	local tag = chip.instance
 	tag.Visible = false
-	tag.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 18)
-	corner.Parent = tag
-	local outline = Instance.new("UIStroke")
-	outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	outline.Color = Color3.fromHex(Tokens.color.outline)
-	outline.Thickness = 3
-	outline.Parent = tag
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 14)
-	pad.PaddingRight = UDim.new(0, 14)
-	pad.PaddingTop = UDim.new(0, 6)
-	pad.PaddingBottom = UDim.new(0, 6)
-	pad.Parent = tag
-	local row = Instance.new("UIListLayout")
-	row.FillDirection = Enum.FillDirection.Horizontal
-	row.Padding = UDim.new(0, 10)
-	row.VerticalAlignment = Enum.VerticalAlignment.Center
-	row.SortOrder = Enum.SortOrder.LayoutOrder
-	row.Parent = tag
-	local title = Label.create({ name = "Title", style = "body", bold = true, parent = tag })
-	title.instance.LayoutOrder = 1
-	local sub = Label.create({
-		name = "Sub",
-		style = "small",
-		color = Color3.fromHex(Tokens.color.frameTextDim),
-		parent = tag,
-	})
-	sub.instance.LayoutOrder = 2
 
 	local arrangeButton = Button.create({
 		name = "Arrange",
@@ -96,7 +66,7 @@ function RoomHud.create(actions: Actions): Hud
 			arrangeButton.instance.AnchorPoint = Vector2.new(1, 0)
 			arrangeButton.instance.Position = UDim2.new(1, -100, 0, 8)
 		else
-			tag.Position = UDim2.fromOffset(16, 16)
+			tag.Position = UDim2.fromOffset(Hud.toast.left, 16)
 			arrangeButton.instance.AnchorPoint = Vector2.new(1, 1)
 			arrangeButton.instance.Position = UDim2.new(1, -24, 1, -140)
 		end
@@ -105,32 +75,82 @@ function RoomHud.create(actions: Actions): Hud
 	InputMode.onChanged(layout)
 	arrangeButton.activated:Connect(actions.arrange)
 
-	local rest = Panel.create({
-		name = "Rest",
-		size = UDim2.fromOffset(380, 150),
-		titleKey = "bed.title",
-		noteKey = "bed.rate",
-		noteArgs = { value = Config.bedHealthPerSecond },
-		parent = gui,
+	-- Bảng nằm nghỉ (bản vẽ 3b khung 4, kiểu `.prog`): rộng 330, đệm 10 x 12, bo 14, gờ 4; hàng chữ 14 đậm "Nằm nghỉ"
+	-- trái, "+2 máu mỗi giây" phải; thanh máu mảnh 12; nút nhỏ Dậy (F).
+	local rest = Instance.new("Frame")
+	rest.Name = "Rest"
+	rest.AnchorPoint = Vector2.new(0.5, 0)
+	rest.Position = UDim2.new(0.5, 0, 0, 120)
+	rest.Size = UDim2.fromOffset(330, 0)
+	rest.AutomaticSize = Enum.AutomaticSize.Y
+	rest.Visible = false
+	rest.Parent = gui
+	Panel.lip(rest, 14, Tokens.size.buttonLip)
+	local restFace = Instance.new("Frame")
+	restFace.Name = "Face"
+	restFace.Size = UDim2.fromScale(1, 0)
+	restFace.AutomaticSize = Enum.AutomaticSize.Y
+	Panel.decorate(restFace, 14)
+	restFace.Parent = rest
+	local restPad = Instance.new("UIPadding")
+	restPad.PaddingTop = UDim.new(0, Tokens.size.stroke + 10)
+	restPad.PaddingBottom = UDim.new(0, Tokens.size.stroke + 10)
+	restPad.PaddingLeft = UDim.new(0, Tokens.size.stroke + 12)
+	restPad.PaddingRight = UDim.new(0, Tokens.size.stroke + 12)
+	restPad.Parent = restFace
+	local restList = Instance.new("UIListLayout")
+	restList.SortOrder = Enum.SortOrder.LayoutOrder
+	restList.Padding = UDim.new(0, 7)
+	restList.Parent = restFace
+	local restRow = Instance.new("Frame")
+	restRow.Name = "Row"
+	restRow.LayoutOrder = 1
+	restRow.BackgroundTransparency = 1
+	restRow.Size = UDim2.fromScale(1, 0)
+	restRow.AutomaticSize = Enum.AutomaticSize.Y
+	restRow.Parent = restFace
+	Label.create({
+		name = "Title",
+		style = "note",
+		bold = true,
+		key = "bed.title",
+		color = Color3.fromHex(Tokens.color.frameText),
+		parent = restRow,
 	})
-	rest.instance.AnchorPoint = Vector2.new(0.5, 0)
-	rest.instance.Position = UDim2.new(0.5, 0, 0, 120)
-	rest.instance.Visible = false
-	rest.instance.Parent = gui
+	local restRate = Label.create({
+		name = "Rate",
+		style = "note",
+		bold = true,
+		key = "bed.rate",
+		args = { value = Config.bedHealthPerSecond },
+		color = Color3.fromHex(Tokens.color.frameText),
+		xAlign = Enum.TextXAlignment.Right,
+		parent = restRow,
+	})
+	restRate.instance.AnchorPoint = Vector2.new(1, 0)
+	restRate.instance.Position = UDim2.fromScale(1, 0)
 	local health = Bar.create({
 		name = "Health",
 		color = Color3.fromHex(Tokens.bar.health),
+		height = 12,
 		layoutOrder = 2,
-		parent = rest.body,
+		parent = restFace,
 	})
+	local restActs = Instance.new("Frame")
+	restActs.Name = "Acts"
+	restActs.LayoutOrder = 3
+	restActs.BackgroundTransparency = 1
+	restActs.Size = UDim2.new(1, 0, 0, 38 + Tokens.size.buttonLip + 1)
+	restActs.Parent = restFace
 	local standButton = Button.create({
 		name = "StandUp",
 		variant = "neutral",
 		key = "bed.stand",
 		keyHint = "F",
-		layoutOrder = 3,
-		parent = rest.body,
+		small = true,
+		parent = restActs,
 	})
+	standButton.instance.Position = UDim2.fromOffset(0, 1)
 	standButton.activated:Connect(actions.standUp)
 
 	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
@@ -144,15 +164,18 @@ function RoomHud.create(actions: Actions): Hud
 			end
 			if guest then
 				local other = Players:GetPlayerByUserId(owner)
-				title.setKey("room.label.guest", { name = if other then other.DisplayName else "" })
-				sub.setKey("room.label.look_only")
+				chip.set(
+					"room.label.guest",
+					{ name = if other then other.DisplayName else "" },
+					"room.label.look_only",
+					true
+				)
 			else
-				title.setKey("room.label.own")
-				sub.setKey(nil)
+				chip.set("room.label.own")
 			end
 		end,
 		setResting = function(fraction: number?)
-			rest.instance.Visible = fraction ~= nil
+			rest.Visible = fraction ~= nil
 			if fraction then
 				health.set(fraction)
 			end

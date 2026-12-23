@@ -69,7 +69,23 @@ local heights: { [string]: number } = {
 	rack = 6.5,
 }
 
+-- Hình nhỏ của màn phòng riêng, thang máy, gói khởi đầu (bản vẽ GĐ2.6, ký hiệu b-* trong docs/design/GD2/nguon/gd2.js
+-- và g-lock của GĐ1): ảnh assets/export/icons/ui_room_*.png 128 x 128, tải lên bằng tools/models/tai_len.py.
+-- Chưa tải lên thì để nil: chỗ của hình vẫn giữ nhưng để trống.
+local icons = {
+	chest = nil :: string?,
+	bench = nil :: string?,
+	bed = nil :: string?,
+	rack = nil :: string?,
+	lift = nil :: string?,
+	mail = nil :: string?,
+	eye = nil :: string?,
+	user = nil :: string?,
+	lock = nil :: string?,
+}
+
 return table.freeze({
+	icons = table.freeze(icons),
 	levels = table.freeze(levels),
 	doorCells = table.freeze(doorCells),
 	defaults = table.freeze(defaults),

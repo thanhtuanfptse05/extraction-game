@@ -20,6 +20,8 @@ export type Options = {
 	-- Tên phím tắt hiện trong ô nhỏ cạnh chữ (ví dụ "F"); chỉ hiện khi máy có bàn phím.
 	keyHint: string?,
 	minWidth: number?,
+	-- Nút nhỏ trong dòng danh sách (bản vẽ GĐ2.6 bảng 3b, `sbtn`): cao 38, đệm ngang 12, chữ 15, bo 10.
+	small: boolean?,
 	layoutOrder: number?,
 	parent: Instance?,
 }
@@ -57,8 +59,20 @@ local function textWidth(text: string, style: Tokens.TextStyleName): number
 	return (utf8.len(text) or #text) * params.Size * 0.62
 end
 
+-- Số của nút nhỏ (bản vẽ GĐ2.6 gd2.js `sbtn`: height 38, padding 0 12, font 15; bo như .btn.sm).
+local SMALL = { height = 38, paddingX = 12, corner = 10, text = "stat" :: Tokens.TextStyleName }
+
 function Button.create(options: Options): Button
 	local size = Tokens.size
+	local small = options.small == true
+	local height = if small then SMALL.height else size.buttonHeight
+	local corner = if small then SMALL.corner else size.buttonCorner
+	local textStyle: Tokens.TextStyleName = if small then SMALL.text else "button"
+	-- Bề rộng theo chữ: nút nhỏ đệm ngang 12 thay vì 18.
+	local function widthFor(measured: number, chipWidth: number?): number
+		local base = Style.buttonWidth(measured, chipWidth, options.minWidth)
+		return if small then math.max(base - (size.buttonPaddingX - SMALL.paddingX) * 2, size.touchMin) else base
+	end
 	local variant: Tokens.ButtonVariant = options.variant
 	local enabled = true
 	local forced: Style.ButtonState? = nil
@@ -72,16 +86,16 @@ function Button.create(options: Options): Button
 	root.BorderSizePixel = 0
 	root.Selectable = true
 	root.LayoutOrder = options.layoutOrder or 0
-	root.Size = UDim2.fromOffset(Style.buttonWidth(0, nil, options.minWidth), size.buttonHeight)
+	root.Size = UDim2.fromOffset(widthFor(0, nil), height)
 
-	local lip = Panel.lip(root, size.buttonCorner, size.buttonLip)
+	local lip = Panel.lip(root, corner, size.buttonLip)
 
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.fromScale(1, 1)
 	face.ZIndex = 1
 	local base = Style.buttonColors(variant)
-	local gradient = Panel.decorate(face, size.buttonCorner, base.top, base.bottom)
+	local gradient = Panel.decorate(face, corner, base.top, base.bottom)
 	face.Parent = root
 
 	local row = Instance.new("Frame")
@@ -99,7 +113,7 @@ function Button.create(options: Options): Button
 
 	local label = Label.create({
 		name = "Label",
-		style = "button",
+		style = textStyle,
 		key = options.key,
 		args = options.args,
 		outline = true,
@@ -139,13 +153,13 @@ function Button.create(options: Options): Button
 		task.defer(function()
 			local text = label.instance.Text
 			local chipText = if showChip() then hint :: string else ""
-			local width = textWidth(text, "button") + size.textOutline * 2
+			local width = textWidth(text, textStyle) + size.textOutline * 2
 			local chipWidth: number? = nil
 			if chipText ~= "" then
 				chipWidth = textWidth(chipText, "key") + size.keyChipPaddingX * 2
 			end
 			if mine == serial then
-				root.Size = UDim2.fromOffset(Style.buttonWidth(width, chipWidth, options.minWidth), size.buttonHeight)
+				root.Size = UDim2.fromOffset(widthFor(width, chipWidth), height)
 			end
 		end)
 	end

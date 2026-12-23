@@ -56,12 +56,12 @@ return function(t)
 		t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 90)
 		t.eq(Inventory.countOf(inv, "med_bandage"), 2)
 		t.eq(inv.equipment.gun1.mag, 30)
-		-- 90 viên = 1 ô (120 một ô), 2 băng, 2 nước tăng lực, 2 loot, 2 đồ hộp, 2 chai nước (A8) = 11 ô
+		-- Gói 7 món (GĐ2, bản vẽ 4a): 90 viên = 1 ô (120 một ô), 2 băng, 2 đồ hộp, 2 chai nước = 7 ô
 		local used = 0
 		for _ in inv.cells do
 			used += 1
 		end
-		t.eq(used, 11)
+		t.eq(used, 7)
 		t.eq(Inventory.countOf(inv, "item_canned_food"), 2)
 		t.eq(Inventory.countOf(inv, "item_water_bottle"), 2)
 	end)

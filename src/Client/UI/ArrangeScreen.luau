@@ -16,6 +16,10 @@ local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
 local Button = require(script.Parent.Kit.Button)
+local Dashed = require(script.Parent.Dashed)
+local KeyLabel = require(script.Parent.KeyLabel)
+local RoomChip = require(script.Parent.RoomChip)
+local RoomIcon = require(script.Parent.RoomIcon)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -37,16 +41,26 @@ export type Screen = {
 	rotate: () -> (),
 }
 
-local CELL = 72 -- điểm ảnh mỗi ô lưới ở cỡ bản vẽ
--- Màu ô của từng loại đồ theo bản vẽ 3a.
+-- Số của bản vẽ 3a (docs/design/GD2/nguon/gd2.js roomGrid, ban-3-phong.html): lưới vẽ ô 64 rồi phóng 1,32 lần, đặt
+-- ở (330, 150) của màn 1600 x 900; mọi số dưới đây đã nhân 1,32.
+local K = 1.32
+local CELL = math.floor(64 * K + 0.5) -- 84
+local PAD = math.floor(26 * K + 0.5) -- lề trong của khung lưới
+local BOARD_STROKE = math.floor(6 * K + 0.5)
+local BOARD_POS = Vector2.new(330, 150)
+local DOOR_BAND = math.floor(46 * K + 0.5) -- dải dưới khung cho cửa thang máy và hòm nhận đồ
+-- Màu ô của từng loại đồ (OBJ trong gd2.js).
 local TILE: { [string]: string } = {
-	chest = "#D9C7A7",
-	bench = "#D5DCE8",
-	bed = "#E8B9B9",
-	rack = "#BFDDA0",
+	chest = "#D9B98A",
+	bench = "#C8CFD9",
+	bed = "#E7B9B9",
+	rack = "#BCD3A6",
 }
+local ICON_OF: { [string]: RoomIcon.Name } = { chest = "chest", bench = "bench", bed = "bed", rack = "rack" }
 local OK_COLOR = Color3.fromHex("#3FC23F")
 local BAD_COLOR = Color3.fromHex("#EF4040")
+local OUTLINE = Color3.fromHex(Tokens.color.outline)
+local GRID_LINE: Dashed.Style = { color = Color3.fromHex("#8E95A1"), thickness = 2, dash = 7, gap = 7 }
 
 local ArrangeScreen = {}
 
@@ -75,126 +89,190 @@ function ArrangeScreen.create(actions: Actions): Screen
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 18
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Enabled = false
 	Scale.attach(gui)
 
-	-- Nhãn góc trên trái: "Sắp xếp phòng · Phòng của tôi".
-	local tag = Instance.new("Frame")
-	tag.Name = "Zone"
-	tag.Position = UDim2.fromOffset(16, 16)
-	tag.AutomaticSize = Enum.AutomaticSize.XY
-	tag.BackgroundColor3 = Color3.fromHex(Tokens.color.frameTop)
-	tag.Parent = gui
-	rounded(tag, 18)
-	stroke(tag, Color3.fromHex(Tokens.color.outline), 3)
-	local tagPad = Instance.new("UIPadding")
-	tagPad.PaddingLeft = UDim.new(0, 14)
-	tagPad.PaddingRight = UDim.new(0, 14)
-	tagPad.PaddingTop = UDim.new(0, 6)
-	tagPad.PaddingBottom = UDim.new(0, 6)
-	tagPad.Parent = tag
-	local tagRow = Instance.new("UIListLayout")
-	tagRow.FillDirection = Enum.FillDirection.Horizontal
-	tagRow.Padding = UDim.new(0, 10)
-	tagRow.VerticalAlignment = Enum.VerticalAlignment.Center
-	tagRow.SortOrder = Enum.SortOrder.LayoutOrder
-	tagRow.Parent = tag
-	local tagTitle = Label.create({ name = "Title", style = "body", bold = true, key = "arrange.title", parent = tag })
-	tagTitle.instance.LayoutOrder = 1
-	local tagSub = Label.create({
-		name = "Sub",
-		style = "small",
-		key = "room.label.own",
-		color = Color3.fromHex(Tokens.color.frameTextDim),
-		parent = tag,
-	})
-	tagSub.instance.LayoutOrder = 2
+	-- Nhãn góc trên trái: "Sắp xếp phòng · Phòng của tôi" (kiểu `.toast`).
+	local tag = RoomChip(gui)
+	tag.set("arrange.title", nil, "room.label.own")
 
-	-- Lưới.
+	-- Lưới: khung xám viền 6 bo 10, nền lưới, đường lưới nét đứt; cửa thang máy và hòm nhận đồ ở dải dưới khung.
 	local board = Instance.new("Frame")
 	board.Name = "Board"
-	board.AnchorPoint = Vector2.new(0.5, 0.5)
-	board.Position = UDim2.fromScale(0.4, 0.48)
-	board.BackgroundColor3 = Color3.fromHex("#A9AFBA")
+	board.Position = UDim2.fromOffset(BOARD_POS.X, BOARD_POS.Y)
+	board.BackgroundTransparency = 1
 	board.Parent = gui
-	rounded(board, 14)
-	stroke(board, Color3.fromHex(Tokens.color.outline), 4)
+	local frameBox = Instance.new("Frame")
+	frameBox.Name = "Frame"
+	frameBox.BackgroundColor3 = Color3.fromHex("#AEB4BD")
+	frameBox.ZIndex = 0 -- dưới lưới, cửa và hòm nhận đồ
+	frameBox.Parent = board
+	rounded(frameBox, math.floor(10 * K + 0.5))
+	stroke(frameBox, OUTLINE, BOARD_STROKE)
 	local grid = Instance.new("Frame")
 	grid.Name = "Grid"
-	grid.Position = UDim2.fromOffset(16, 16)
-	grid.BackgroundColor3 = Color3.fromHex("#CDD2DB")
+	grid.Position = UDim2.fromOffset(PAD, PAD)
+	grid.BackgroundColor3 = Color3.fromHex("#C9CED6")
+	grid.BorderSizePixel = 0
+	grid.ZIndex = 1
 	grid.Parent = board
+	local lines = Instance.new("Frame")
+	lines.Name = "Lines"
+	lines.BackgroundTransparency = 1
+	lines.Size = UDim2.fromScale(1, 1)
+	lines.ZIndex = 2
+	lines.Parent = grid
 	local doorMark = Instance.new("Frame")
 	doorMark.Name = "Door"
-	doorMark.BackgroundColor3 = Color3.fromHex(Tokens.color.frameTop)
+	doorMark.BackgroundColor3 = Color3.fromHex("#F6E3A6")
+	doorMark.ZIndex = 2
 	doorMark.Parent = board
-	stroke(doorMark, Color3.fromHex(Tokens.color.outline), 2)
+	stroke(doorMark, OUTLINE, 3)
+	local doorIcon = RoomIcon("lift", math.floor(26 * K + 0.5), board)
 	local mailMark = Instance.new("Frame")
 	mailMark.Name = "Mailbox"
-	mailMark.BackgroundColor3 = Color3.fromHex("#5C8FE0")
+	mailMark.Size = UDim2.fromOffset(math.floor(30 * K + 0.5), math.floor(24 * K + 0.5))
+	mailMark.BackgroundColor3 = Color3.fromHex("#5F8FD6")
+	mailMark.ZIndex = 2
 	mailMark.Parent = board
 	rounded(mailMark, 4)
-	stroke(mailMark, Color3.fromHex(Tokens.color.outline), 2)
+	stroke(mailMark, OUTLINE, 3)
+	local mailIcon = RoomIcon("mail", math.floor(24 * K + 0.5), board)
 
-	-- Gợi ý phím dưới lưới.
+	-- Gợi ý phím dưới lưới (bản vẽ: ô phím nhỏ + chữ 13 viền, cách 22; mép trái thẳng lưới, cách đáy 30).
 	local hints = Instance.new("Frame")
 	hints.Name = "Hints"
-	hints.AnchorPoint = Vector2.new(0.5, 0)
-	hints.Position = UDim2.new(0.4, 0, 1, -64)
+	hints.AnchorPoint = Vector2.new(0, 1)
+	hints.Position = UDim2.new(0, BOARD_POS.X, 1, -30)
 	hints.AutomaticSize = Enum.AutomaticSize.XY
 	hints.BackgroundTransparency = 1
 	hints.Parent = gui
 	local hintRow = Instance.new("UIListLayout")
 	hintRow.FillDirection = Enum.FillDirection.Horizontal
-	hintRow.Padding = UDim.new(0, 18)
+	hintRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	hintRow.Padding = UDim.new(0, 22)
 	hintRow.SortOrder = Enum.SortOrder.LayoutOrder
 	hintRow.Parent = hints
-	for index, key in { "arrange.hint_select", "arrange.hint_drag", "arrange.hint_rotate", "arrange.hint_done" } do
-		local hint = Label.create({
-			name = "Hint",
-			style = "small",
+	local function keyChip(parent: Instance, text: { key: string?, value: string? })
+		local chip = Instance.new("Frame")
+		chip.Name = "Key"
+		chip.LayoutOrder = 1
+		chip.Size = UDim2.fromOffset(22, 22)
+		chip.AutomaticSize = Enum.AutomaticSize.X
+		chip.BackgroundColor3 = Color3.new(1, 1, 1)
+		chip.Parent = parent
+		rounded(chip, 5)
+		stroke(chip, OUTLINE, 2)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 4)
+		pad.PaddingRight = UDim.new(0, 4)
+		pad.Parent = chip
+		local label = Label.create({
+			name = "Text",
+			style = "tiny",
 			bold = true,
-			key = key,
+			key = text.key,
+			color = Color3.fromHex("#111111"),
+			xAlign = Enum.TextXAlignment.Center,
+			parent = chip,
+		})
+		if text.value then
+			label.setValue(text.value)
+		end
+		label.instance.Size = UDim2.fromScale(0, 1)
+		label.instance.AutomaticSize = Enum.AutomaticSize.X
+	end
+	local HINTS: { { chip: { key: string?, value: string? }, text: string } } = {
+		{ chip = { key = "arrange.key_click" }, text = "arrange.hint_select" },
+		{ chip = { key = "arrange.key_drag" }, text = "arrange.hint_drag" },
+		{ chip = { value = KeyLabel(Enum.KeyCode.R) }, text = "arrange.hint_rotate" },
+		{ chip = { value = KeyLabel(Enum.KeyCode.B) }, text = "arrange.hint_done" },
+	}
+	for index, entry in HINTS do
+		local pair = Instance.new("Frame")
+		pair.Name = "Hint"
+		pair.LayoutOrder = index
+		pair.AutomaticSize = Enum.AutomaticSize.XY
+		pair.BackgroundTransparency = 1
+		pair.Parent = hints
+		local pairRow = Instance.new("UIListLayout")
+		pairRow.FillDirection = Enum.FillDirection.Horizontal
+		pairRow.VerticalAlignment = Enum.VerticalAlignment.Center
+		pairRow.Padding = UDim.new(0, 8)
+		pairRow.SortOrder = Enum.SortOrder.LayoutOrder
+		pairRow.Parent = pair
+		keyChip(pair, entry.chip)
+		local hint = Label.create({
+			name = "Text",
+			style = "small",
+			key = entry.text,
 			outline = true,
 			color = Color3.fromHex(Tokens.color.white),
-			parent = hints,
+			parent = pair,
 		})
-		hint.instance.LayoutOrder = index
+		hint.instance.LayoutOrder = 2
 	end
 
-	-- Bảng món đang chọn.
+	-- Bảng món đang chọn (bản vẽ editSide): rộng 300, cách phải 40, trên 150; hình 46 + tên 17 đậm + số ô; Xoay R,
+	-- Xong B; ghi chú lưới.
 	local side =
-		Panel.create({ name = "Side", size = UDim2.fromOffset(330, 250), titleKey = "arrange.title", parent = gui })
+		Panel.create({ name = "Side", size = UDim2.fromOffset(300, 0), titleKey = "arrange.title", parent = gui })
 	side.instance.AnchorPoint = Vector2.new(1, 0)
-	side.instance.Position = UDim2.new(1, -32, 0, 120)
+	side.instance.Position = UDim2.new(1, -40, 0, BOARD_POS.Y)
+	side.instance.AutomaticSize = Enum.AutomaticSize.Y
+	side.body.Size = UDim2.fromScale(1, 0)
+	side.body.AutomaticSize = Enum.AutomaticSize.Y
 	side.instance.Parent = gui
+	local selRow = Instance.new("Frame")
+	selRow.Name = "Selected"
+	selRow.LayoutOrder = 2
+	selRow.BackgroundTransparency = 1
+	selRow.Size = UDim2.new(1, 0, 0, 46)
+	selRow.Parent = side.body
+	local selIcons: { [string]: ImageLabel } = {}
+	for kind, name in ICON_OF do
+		local made = RoomIcon(name :: RoomIcon.Name, 46, selRow)
+		made.AnchorPoint = Vector2.new(0, 0.5)
+		made.Position = UDim2.fromScale(0, 0.5)
+		made.Visible = false
+		selIcons[kind] = made
+	end
+	local selTexts = Instance.new("Frame")
+	selTexts.Name = "Texts"
+	selTexts.BackgroundTransparency = 1
+	selTexts.Size = UDim2.fromScale(1, 1)
+	selTexts.Parent = selRow
+	local selList = Instance.new("UIListLayout")
+	selList.VerticalAlignment = Enum.VerticalAlignment.Center
+	selList.SortOrder = Enum.SortOrder.LayoutOrder
+	selList.Parent = selTexts
 	local selName = Label.create({
 		name = "Name",
-		style = "body",
-		bold = true,
+		style = "count",
 		color = Color3.fromHex(Tokens.color.frameText),
-		parent = side.body,
+		parent = selTexts,
 	})
-	selName.instance.LayoutOrder = 2
+	selName.instance.LayoutOrder = 1
 	local selInfo = Label.create({
 		name = "Info",
 		style = "small",
 		color = Color3.fromHex(Tokens.color.frameTextDim),
 		wrap = true,
-		parent = side.body,
+		parent = selTexts,
 	})
-	selInfo.instance.LayoutOrder = 3
+	selInfo.instance.LayoutOrder = 2
 	selInfo.instance.Size = UDim2.fromScale(1, 0)
 	selInfo.instance.AutomaticSize = Enum.AutomaticSize.Y
 	local buttons = Instance.new("Frame")
 	buttons.Name = "Buttons"
 	buttons.LayoutOrder = 4
 	buttons.BackgroundTransparency = 1
-	buttons.Size = UDim2.new(1, 0, 0, Tokens.size.buttonHeight + 6)
+	buttons.Size = UDim2.new(1, 0, 0, Tokens.size.buttonHeight + Tokens.size.buttonLip + 2)
 	buttons.Parent = side.body
 	local buttonRow = Instance.new("UIListLayout")
 	buttonRow.FillDirection = Enum.FillDirection.Horizontal
-	buttonRow.Padding = UDim.new(0, 10)
+	buttonRow.Padding = UDim.new(0, 8)
 	buttonRow.Parent = buttons
 	local rotateButton = Button.create({
 		name = "Rotate",
@@ -207,7 +285,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 		Button.create({ name = "Done", variant = "primary", key = "arrange.done", keyHint = "B", parent = buttons })
 	local gridNote = Label.create({
 		name = "GridNote",
-		style = "tiny",
+		style = "small",
 		color = Color3.fromHex(Tokens.color.frameTextDim),
 		wrap = true,
 		parent = side.body,
@@ -219,14 +297,24 @@ function ArrangeScreen.create(actions: Actions): Screen
 	local room: Room? = nil
 	local selected: string? = nil
 	local tiles: { [string]: TextButton } = {}
+	-- Chỗ định đặt: nền xanh hay đỏ 28%, viền nét đứt 4 (9 / 6), hình món ở giữa.
 	local ghost = Instance.new("Frame")
 	ghost.Name = "Target"
-	ghost.BackgroundTransparency = 0.6
+	ghost.BackgroundTransparency = 0.72
 	ghost.Visible = false
 	ghost.ZIndex = 5
 	ghost.Parent = grid
-	rounded(ghost, 8)
-	local ghostStroke = stroke(ghost, OK_COLOR, 4)
+	rounded(ghost, math.floor(8 * K + 0.5))
+	local ghostIcons: { [string]: ImageLabel } = {}
+	for kind, name in ICON_OF do
+		local made = RoomIcon(name :: RoomIcon.Name, math.floor(34 * K + 0.5), ghost)
+		made.AnchorPoint = Vector2.new(0.5, 0.5)
+		made.Position = UDim2.fromScale(0.5, 0.5)
+		made.ImageTransparency = 0.1
+		made.ZIndex = 7
+		made.Visible = false
+		ghostIcons[kind] = made
+	end
 	local dragging: { uid: string, grabX: number, grabY: number, x: number, y: number }? = nil
 
 	local function asProfileRoom(current: Room): Profile.Room
@@ -241,17 +329,27 @@ function ArrangeScreen.create(actions: Actions): Screen
 		return RoomGrid.find(asProfileRoom(current), uid)
 	end
 
-	-- Ô (x, y) sang vị trí trên màn (góc trên trái) cho một món rộng w, sâu d ô.
-	local function placeFrame(frame: GuiObject, x: number, y: number, w: number, d: number)
+	-- Ô (x, y) sang vị trí trên màn (góc trên trái) cho một món rộng w, sâu d ô, thụt vào `inset` mỗi bên.
+	local function placeFrame(frame: GuiObject, x: number, y: number, w: number, d: number, inset: number?): Vector2
 		local current = room :: Room
-		frame.Position = UDim2.fromOffset((x - 1) * CELL + 3, (current.depth - (y + d - 1)) * CELL + 3)
-		frame.Size = UDim2.fromOffset(w * CELL - 6, d * CELL - 6)
+		local i = inset or 0
+		frame.Position = UDim2.fromOffset((x - 1) * CELL + i, (current.depth - (y + d - 1)) * CELL + i)
+		local size = Vector2.new(w * CELL - i * 2, d * CELL - i * 2)
+		frame.Size = UDim2.fromOffset(size.X, size.Y)
+		return size
 	end
+	local TILE_INSET = math.floor(5 * K + 0.5)
+	local GHOST_INSET = math.floor(3 * K + 0.5)
 
 	local function refreshSide()
 		local current = room
 		local object = if selected then objectOf(selected) else nil
 		local def = if object then RoomObjects.byId[object.kind] else nil
+		for kind, icon in selIcons do
+			icon.Visible = def ~= nil and def.kind == kind
+		end
+		selTexts.Position = UDim2.fromOffset(if def then 56 else 0, 0)
+		selTexts.Size = UDim2.new(1, if def then -56 else 0, 1, 0)
 		if object and def then
 			local w, d = RoomGrid.footprint(def, object.turn)
 			selName.setKey(def.nameKey)
@@ -288,20 +386,12 @@ function ArrangeScreen.create(actions: Actions): Screen
 					made.AutoButtonColor = false
 					made.ZIndex = 3
 					made.Parent = grid
-					rounded(made, 10)
-					stroke(made, Color3.fromHex(Tokens.color.outline), 3)
-					local name = Label.create({
-						name = "Name",
-						style = "tiny",
-						bold = true,
-						key = def.nameKey,
-						color = Color3.fromHex(Tokens.color.frameText),
-						xAlign = Enum.TextXAlignment.Center,
-						wrap = true,
-						parent = made,
-					})
-					name.instance.Size = UDim2.fromScale(1, 1)
-					name.instance.ZIndex = 4
+					rounded(made, math.floor(8 * K + 0.5))
+					stroke(made, OUTLINE, math.floor(3 * K + 0.5))
+					local icon = RoomIcon(ICON_OF[def.kind] or "chest", math.floor(34 * K + 0.5), made)
+					icon.AnchorPoint = Vector2.new(0.5, 0.5)
+					icon.Position = UDim2.fromScale(0.5, 0.5)
+					icon.ZIndex = 4
 					local uid = object.uid
 					made.InputBegan:Connect(function(input: InputObject)
 						local kind = input.UserInputType
@@ -330,15 +420,27 @@ function ArrangeScreen.create(actions: Actions): Screen
 				end
 				local live = tile :: TextButton
 				local w, d = RoomGrid.footprint(def, object.turn)
-				placeFrame(live, object.x, object.y, w, d)
-				live.BackgroundColor3 = Color3.fromHex(TILE[def.kind] or "#D5DCE8")
-				live.BackgroundTransparency = if dragging and dragging.uid == object.uid then 0.6 else 0
+				local size = placeFrame(live, object.x, object.y, w, d, TILE_INSET)
+				live.BackgroundColor3 = Color3.fromHex(TILE[def.kind] or "#C8CFD9")
+				-- Chỗ cũ của món đang dời: nền 35%, viền nét đứt, hình mờ 40% (bản vẽ st "from").
+				local moving = dragging ~= nil and dragging.uid == object.uid
+				live.BackgroundTransparency = if moving then 0.65 else 0
+				local icon = live:FindFirstChildWhichIsA("ImageLabel")
+				if icon then
+					icon.ImageTransparency = if moving then 0.6 else 0
+				end
 				local outline = live:FindFirstChildOfClass("UIStroke")
 				if outline then
-					outline.Color = if selected == object.uid
-						then Color3.fromHex(Tokens.color.accent)
-						else Color3.fromHex(Tokens.color.outline)
+					outline.Enabled = not moving
+					outline.Color = if selected == object.uid then Color3.fromHex(Tokens.color.accent) else OUTLINE
+					outline.Thickness = math.floor((if selected == object.uid then 5 else 3) * K + 0.5)
 				end
+				Dashed.rect(
+					live,
+					size.X,
+					size.Y,
+					if moving then { color = OUTLINE, thickness = math.floor(3 * K + 0.5), dash = 8, gap = 8 } else nil
+				)
 			end
 		end
 		for uid, tile in tiles do
@@ -351,29 +453,27 @@ function ArrangeScreen.create(actions: Actions): Screen
 
 	local function layout()
 		local current = room :: Room
-		grid.Size = UDim2.fromOffset(current.width * CELL, current.depth * CELL)
-		board.Size = UDim2.fromOffset(current.width * CELL + 32, current.depth * CELL + 32)
-		for _, child in grid:GetChildren() do
-			if child.Name == "Cell" then
-				child:Destroy()
-			end
+		local gw, gd = current.width * CELL, current.depth * CELL
+		grid.Size = UDim2.fromOffset(gw, gd)
+		local boardW, boardH = gw + PAD * 2, gd + PAD * 2
+		board.Size = UDim2.fromOffset(boardW, boardH + DOOR_BAND)
+		frameBox.Size = UDim2.fromOffset(boardW, boardH)
+		lines:ClearAllChildren()
+		for i = 0, current.width do
+			Dashed.line(lines, i * CELL, 0, gd, true, GRID_LINE)
 		end
-		for y = 1, current.depth do
-			for x = 1, current.width do
-				local cell = Instance.new("Frame")
-				cell.Name = "Cell"
-				cell.BackgroundTransparency = 1
-				cell.ZIndex = 1
-				placeFrame(cell, x, y, 1, 1)
-				cell.Parent = grid
-				stroke(cell, Color3.fromHex("#8E95A3"), 1, 0.4)
-			end
+		for j = 0, current.depth do
+			Dashed.line(lines, 0, j * CELL, gw, false, GRID_LINE)
 		end
+		-- Cửa thang máy: thanh vàng rộng 1,5 ô ở mép dưới khung, hình thang máy dưới nó; hòm nhận đồ bên phải.
 		local door = Config.doorCells[1]
-		doorMark.Size = UDim2.fromOffset(CELL * 0.9, 10)
-		doorMark.Position = UDim2.fromOffset(16 + (door.x - 1) * CELL + CELL * 0.05, current.depth * CELL + 20)
-		mailMark.Size = UDim2.fromOffset(28, 22)
-		mailMark.Position = UDim2.fromOffset(16 + door.x * CELL + CELL * 0.5 - 14, current.depth * CELL + 18)
+		local doorX = PAD + (door.x - 1) * CELL
+		doorMark.Size = UDim2.fromOffset(math.floor(CELL * 1.5), math.floor(12 * K + 0.5))
+		doorMark.Position = UDim2.fromOffset(doorX, boardH - math.floor(6 * K + 0.5))
+		doorIcon.Position =
+			UDim2.fromOffset(doorX + CELL * 0.75 - doorIcon.Size.X.Offset / 2, boardH + math.floor(8 * K + 0.5))
+		mailMark.Position = UDim2.fromOffset(doorX + math.floor(CELL * 1.9), boardH - math.floor(16 * K + 0.5))
+		mailIcon.Position = UDim2.fromOffset(doorX + math.floor(CELL * 1.9) + 4, boardH + math.floor(10 * K + 0.5))
 	end
 
 	-- Ô dưới con trỏ khi kéo (trừ chỗ đã nắm trong món).
@@ -406,11 +506,16 @@ function ArrangeScreen.create(actions: Actions): Screen
 
 	local function showGhost(uid: string, x: number, y: number, turn: number)
 		local object = objectOf(uid) :: Profile.RoomObject
-		local w, d = RoomGrid.footprint(RoomObjects.byId[object.kind], turn)
-		placeFrame(ghost, x, y, w, d)
+		local def = RoomObjects.byId[object.kind]
+		local w, d = RoomGrid.footprint(def, turn)
+		local size = placeFrame(ghost, x, y, w, d, GHOST_INSET)
 		local ok = fits(uid, x, y, turn)
-		ghost.BackgroundColor3 = if ok then OK_COLOR else BAD_COLOR
-		ghostStroke.Color = if ok then OK_COLOR else BAD_COLOR
+		local color = if ok then OK_COLOR else BAD_COLOR
+		ghost.BackgroundColor3 = color
+		Dashed.rect(ghost, size.X, size.Y, { color = color, thickness = math.floor(4 * K + 0.5), dash = 12, gap = 8 })
+		for kind, icon in ghostIcons do
+			icon.Visible = def.kind == kind
+		end
 		ghost.Visible = true
 	end
 
