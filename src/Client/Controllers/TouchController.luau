@@ -314,19 +314,11 @@ function TouchController:Start()
 		end
 	end)
 
-	-- Nhắc bấm (ProximityPrompt) trên máy cảm ứng: ẩn giao diện mặc định, nút tương tác bấm thay.
-	local touched: { [ProximityPrompt]: boolean } = {}
+	-- Nhắc bấm (ProximityPrompt): giao diện mặc định của Roblox luôn ẩn (kiểu Custom). Trên máy cảm ứng nút tương tác
+	-- bấm thay; máy có bàn phím thì PromptController vẽ gợi ý theo bản vẽ.
 	local shown: { ProximityPrompt } = {}
 	local function styleOf(prompt: ProximityPrompt)
-		if InputMode.touchOnly() then
-			if prompt.Style ~= Enum.ProximityPromptStyle.Custom then
-				prompt.Style = Enum.ProximityPromptStyle.Custom
-				touched[prompt] = true
-			end
-		elseif touched[prompt] then
-			prompt.Style = Enum.ProximityPromptStyle.Default
-			touched[prompt] = nil
-		end
+		prompt.Style = Enum.ProximityPromptStyle.Custom
 	end
 	local function restyleAll()
 		for _, item in Workspace:GetDescendants() do

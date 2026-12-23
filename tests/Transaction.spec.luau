@@ -137,7 +137,7 @@ return function(t)
 			end,
 		})
 		t.eq(outcome, "invalid")
-		t.eq(Inventory.countOf(inv, "item_old_watch"), 1, "chỉ còn đồng hồ của bộ đồ mẫu")
+		t.eq(Inventory.countOf(inv, "item_old_watch"), 0, "không có đồng hồ nào sinh thêm")
 	end)
 
 	t.test("làm mất đồ không khai báo: bị chặn; khai báo mất đi thì được", function()
