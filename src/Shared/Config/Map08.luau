@@ -31,12 +31,12 @@ local Map08: RaidLayout.Layout = {
 	dummies = false,
 
 	-- 6 điểm vào (mỗi trận bốc 1). Mỗi điểm vào mở 2 trong 6 điểm rút: điểm xa nhất và điểm tầm trung trong các điểm
-	-- Tuán ghép với nó (bờ bên kia hồ). TẠM: ở PvE điều này khác D-004, D-006 (điểm rút luôn mở), chờ Tuán chốt.
+	-- Tuán ghép với nó (bờ bên kia hồ). Riêng map này; map khác theo D-004, D-006 (Tuán chốt 23/12, D-103).
 	playerSpawns = Map08Sites.spawns,
 	extractionPoints = Map08Sites.extracts,
 	extractionRadius = 6,
 
-	-- Điểm địch theo tọa độ: 17 điểm lớn (mỗi POI một điểm, 10 đến 15 lính giáp nặng), 6 điểm trung (trại 6 lính,
+	-- Điểm địch theo tọa độ: 17 điểm lớn (mỗi POI một điểm, 10 đến 15 lính), 6 điểm trung (trại 6 lính,
 	-- mỗi trận bốc 3), 15 điểm nhỏ (toán 3 đến 4 quái). Hòm đi theo điểm: 566 hòm cấp 1 đến 4.
 	sites = Map08Sites.sites,
 	sitePoolUsed = { medium = 3 }, -- số trại trung mỗi trận, theo ô "số trại bốc mỗi trận" trên trang
