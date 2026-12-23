@@ -422,12 +422,6 @@ function MapService.newRaid()
 	for _, callback in raidListeners do
 		task.spawn(callback, plan, folder)
 	end
-	Log.info(
-		`Trận mới: điểm vào {plan.spawn}, chỗ quái {table.concat(plan.monsterSpots, ",")}, trại nhỏ {table.concat(
-			plan.smallCamps,
-			","
-		)}`
-	)
 	if sites then
 		local names: { string } = {}
 		local present: { number } = plan.sites or {}
@@ -435,8 +429,15 @@ function MapService.newRaid()
 			table.insert(names, sites[index].name)
 		end
 		Log.info(
-			`Trận mới: {#names} điểm địch ({table.concat(names, ",")}), điểm rút mở {table.concat(
+			`Trận mới: điểm vào {plan.spawn}, {#names} điểm địch ({table.concat(names, ",")}), điểm rút mở {table.concat(
 				RaidLayout.openExtracts(Layout, plan.spawn),
+				","
+			)}`
+		)
+	else
+		Log.info(
+			`Trận mới: điểm vào {plan.spawn}, chỗ quái {table.concat(plan.monsterSpots, ",")}, trại nhỏ {table.concat(
+				plan.smallCamps,
 				","
 			)}`
 		)

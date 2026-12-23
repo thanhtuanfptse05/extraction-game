@@ -16,7 +16,7 @@ Trận trên MAP08 có đúng lớp game Tuán đặt trên trang "Đặt điể
   - 6 điểm trung (trại 6 lính thường), mỗi trận bốc 3, tránh điểm vào trong 150 stud.
   - 15 điểm nhỏ (toán 3 đến 4 quái, tổng 46), trận nào cũng có.
   - 566 hòm đi theo điểm: 17 cấp 4, 93 cấp 3, 143 cấp 2, 313 cấp 1. Hòm của trại trung chỉ có khi trại được bốc.
-  - Mỗi trận: 277 kẻ địch, 554 hòm.
+  - Mỗi trận: 277 kẻ địch, 554 đến 557 hòm (tùy trại trung nào được bốc).
 - Code: bảng map có thêm `sites` (điểm địch theo tọa độ), điểm vào có `extracts`; `RaidPlan.pickSites`; MapService dựng điểm địch, chỉ dựng điểm rút đang mở; bản đồ chỉ vẽ điểm rút đang mở (tên A đến F theo R1 đến R6).
 - Tải máy chủ (kỹ thuật, không đổi luật chơi): kẻ địch chỉ sinh ra khi có người chơi còn sống tới gần chỗ của nó trong 350 stud (xa hơn tầm máy người chơi tải map là 320 và tầm nghe tiếng súng to nhất là 180). Kẻ địch đang nhàn mà mọi người chơi ở xa hơn 450 stud thì đứng yên, không nghĩ.
 - Bỏ bảng thử `map08_p14` của phiếu DM2 (P14 đã nằm trong map đầy đủ). Giữ trường `tier` của hòm và tên "Hòm cấp N".
@@ -51,7 +51,7 @@ Output `lune run tests/run`, số đo Studio (số địch đang sống theo v�
 ## Tiêu chí đạt
 - [ ] Mỗi trận có 17 điểm lớn, 15 điểm nhỏ, 3 trại trung; hòm đúng chỗ như trên trang
 - [ ] Bản đồ và vòng rút chỉ có 2 điểm rút ghép với điểm vào; rút được ở cả hai
-- [ ] Không hòm nào lún vào tường, nằm trong vật hay chắn cửa (kiểm bằng số đo, cả 554 hòm của trận)
+- [ ] Không hòm nào lún vào tường, nằm trong vật hay chắn cửa (kiểm bằng số đo, mọi hòm của trận)
 - [ ] Máy chủ không khựng khi người chơi đi qua nhiều POI liền nhau
 - [ ] Hai trận liền trong một server: map dựng lại đúng, điểm rút đổi theo điểm vào mới
 - [ ] Output Studio không có dòng đỏ

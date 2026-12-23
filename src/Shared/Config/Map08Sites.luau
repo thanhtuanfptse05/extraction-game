@@ -68,9 +68,9 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2733, z = -94.5, turn = 15, loot = BASIC, tier = 2 }, -- H153
 			{ x = 2735.5, z = -116.5, turn = 70, loot = BASIC, tier = 2 }, -- H154
 			{ x = 2702, z = -107.5, turn = -60, loot = BASIC, tier = 2 }, -- H155
-			{ x = 2685.5, z = -168.5, turn = -60, loot = BASIC, tier = 1 }, -- H334
+			{ x = 2686, z = -168.5, turn = -60, loot = BASIC, tier = 1 }, -- H334
 			{ x = 2711, z = -162.5, turn = 70, loot = BASIC, tier = 1 }, -- H335
-			{ x = 2789, z = -157, turn = -15, loot = BASIC, tier = 1 }, -- H336
+			{ x = 2789, z = -156.5, turn = -15, loot = BASIC, tier = 1 }, -- H336
 			{ x = 2742.5, z = -149.5, turn = 90, loot = BASIC, tier = 1 }, -- H337
 			{ x = 2702, z = -58.5, turn = -60, loot = BASIC, tier = 1 }, -- H338
 			{ x = 2732, z = -44, turn = -80, loot = BASIC, tier = 1 }, -- H339
@@ -133,13 +133,13 @@ local sites: { RaidLayout.Site } = {
 			{ x = 3336.5, z = -784, turn = 0, loot = BASIC, tier = 1 }, -- H357
 			{ x = 3195.5, z = -774.5, turn = 85, loot = BASIC, tier = 1 }, -- H358
 			{ x = 3169.5, z = -766, turn = -80, loot = BASIC, tier = 1 }, -- H359
-			{ x = 3361.5, z = -765, turn = 20, loot = BASIC, tier = 1 }, -- H360
+			{ x = 3360.75, z = -765, turn = 20, loot = BASIC, tier = 1 }, -- H360
 			{ x = 3221.5, z = -716, turn = 0, loot = BASIC, tier = 1 }, -- H361
 			{ x = 3261, z = -677, turn = 0, loot = BASIC, tier = 1 }, -- H362
 			{ x = 3248, z = -654, turn = 85, loot = BASIC, tier = 1 }, -- H363
 			{ x = 3263, z = -724.5, turn = 0, loot = BASIC, tier = 1 }, -- H364
-			{ x = 3323.5, z = -696.5, turn = -35, loot = BASIC, tier = 1 }, -- H365
-			{ x = 3219.5, z = -769, turn = -30, loot = BASIC, tier = 1 }, -- H366
+			{ x = 3323, z = -697, turn = -35, loot = BASIC, tier = 1 }, -- H365
+			{ x = 3219.75, z = -769.25, turn = -30, loot = BASIC, tier = 1 }, -- H366
 			{ x = 3333.5, z = -719, turn = 90, loot = BASIC, tier = 1 }, -- H367
 			{ x = 3274.5, z = -698, turn = -85, loot = BASIC, tier = 1 }, -- H368
 			{ x = 3210.5, z = -738, turn = 5, loot = BASIC, tier = 1 }, -- H369
@@ -191,7 +191,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2863, z = -752, turn = -10, loot = BASIC, tier = 1 }, -- H376
 			{ x = 2744.5, z = -747.5, turn = -45, loot = BASIC, tier = 1 }, -- H377
 			{ x = 2776.5, z = -738, turn = 55, loot = BASIC, tier = 1 }, -- H378
-			{ x = 2730, z = -717, turn = 45, loot = BASIC, tier = 1 }, -- H379
+			{ x = 2730.25, z = -716.75, turn = 45, loot = BASIC, tier = 1 }, -- H379
 			{ x = 2821.5, z = -692, turn = 10, loot = BASIC, tier = 1 }, -- H380
 			{ x = 2890, z = -673.5, turn = 85, loot = BASIC, tier = 1 }, -- H381
 			{ x = 2717.5, z = -672, turn = -5, loot = BASIC, tier = 1 }, -- H382
@@ -200,10 +200,10 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2795.5, z = -615, turn = 0, loot = BASIC, tier = 1 }, -- H385
 			{ x = 2780.5, z = -670, turn = -85, loot = BASIC, tier = 1 }, -- H386
 			{ x = 2867.5, z = -709, turn = -55, loot = BASIC, tier = 1 }, -- H387
-			{ x = 2831, z = -627, turn = 85, loot = BASIC, tier = 1 }, -- H388
+			{ x = 2831, z = -627.5, turn = 85, loot = BASIC, tier = 1 }, -- H388
 			{ x = 2869, z = -687, turn = 55, loot = BASIC, tier = 1 }, -- H389
 			{ x = 2890.5, z = -651.5, turn = 5, loot = BASIC, tier = 1 }, -- H390
-			{ x = 2866, z = -776, turn = 30, loot = BASIC, tier = 1 }, -- H391
+			{ x = 2866, z = -776.75, turn = 30, loot = BASIC, tier = 1 }, -- H391
 		},
 	},
 	{
@@ -228,7 +228,7 @@ local sites: { RaidLayout.Site } = {
 		crates = {
 			{ x = 2335, z = -461.5, turn = -85, loot = GOOD, tier = 4 }, -- H328
 			{ x = 2323.5, z = -452, turn = 5, loot = GOOD, tier = 3 }, -- H17
-			{ x = 2346.5, z = -464.5, turn = 60, loot = GOOD, tier = 3 }, -- H18
+			{ x = 2344.75, z = -464.75, turn = 60, loot = GOOD, tier = 3 }, -- H18
 			{ x = 2346.5, z = -453, turn = 65, loot = GOOD, tier = 3 }, -- H19
 			{ x = 2305.5, z = -498.5, turn = -20, loot = GOOD, tier = 3 }, -- H20
 			{ x = 2307.5, z = -491.5, turn = -10, loot = GOOD, tier = 3 }, -- H21
@@ -243,7 +243,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2449, z = -474, turn = 10, loot = BASIC, tier = 1 }, -- H394
 			{ x = 2413.5, z = -443, turn = 90, loot = BASIC, tier = 1 }, -- H395
 			{ x = 2299.5, z = -442, turn = 55, loot = BASIC, tier = 1 }, -- H396
-			{ x = 2331, z = -427, turn = -55, loot = BASIC, tier = 1 }, -- H397
+			{ x = 2330.5, z = -426.75, turn = -55, loot = BASIC, tier = 1 }, -- H397
 			{ x = 2389.5, z = -420.5, turn = -55, loot = BASIC, tier = 1 }, -- H398
 			{ x = 2349.5, z = -408.5, turn = 85, loot = BASIC, tier = 1 }, -- H399
 			{ x = 2350, z = -508, turn = -10, loot = BASIC, tier = 1 }, -- H400
@@ -277,7 +277,7 @@ local sites: { RaidLayout.Site } = {
 		},
 		crates = {
 			{ x = 1955.5, z = -639, turn = 90, loot = GOOD, tier = 4 }, -- H325
-			{ x = 1986, z = -648, turn = -65, loot = GOOD, tier = 3 }, -- H14
+			{ x = 1985.5, z = -647.75, turn = -65, loot = GOOD, tier = 3 }, -- H14
 			{ x = 1955.5, z = -654.5, turn = 0, loot = GOOD, tier = 3 }, -- H15
 			{ x = 1991.5, z = -623, turn = 25, loot = GOOD, tier = 3 }, -- H16
 			{ x = 1954.5, z = -556, turn = 0, loot = BASIC, tier = 2 }, -- H11
@@ -420,7 +420,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 1530.5, z = -143, turn = -10, loot = BASIC, tier = 1 }, -- H435
 			{ x = 1598, z = -208.5, turn = 0, loot = BASIC, tier = 1 }, -- H436
 			{ x = 1632, z = -134.5, turn = 55, loot = BASIC, tier = 1 }, -- H437
-			{ x = 1583.5, z = -234.5, turn = -10, loot = BASIC, tier = 1 }, -- H438
+			{ x = 1580.25, z = -233.5, turn = -10, loot = BASIC, tier = 1 }, -- H438
 			{ x = 1553, z = -216.5, turn = 85, loot = BASIC, tier = 1 }, -- H439
 			{ x = 1583.5, z = -146.5, turn = 55, loot = BASIC, tier = 1 }, -- H440
 		},
@@ -474,7 +474,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2167, z = -44.5, turn = 65, loot = BASIC, tier = 1 }, -- H454
 			{ x = 2060, z = -150, turn = -40, loot = BASIC, tier = 1 }, -- H455
 			{ x = 2139, z = -98, turn = 45, loot = BASIC, tier = 1 }, -- H456
-			{ x = 2176.5, z = -121.5, turn = -35, loot = BASIC, tier = 1 }, -- H457
+			{ x = 2176.5, z = -122, turn = -35, loot = BASIC, tier = 1 }, -- H457
 		},
 	},
 	{
@@ -497,10 +497,10 @@ local sites: { RaidLayout.Site } = {
 		},
 		crates = {
 			{ x = 1964.5, z = 255, turn = 75, loot = GOOD, tier = 4 }, -- H323
-			{ x = 1979.5, z = 234.5, turn = 80, loot = GOOD, tier = 3 }, -- H43
+			{ x = 1976.75, z = 235.25, turn = 80, loot = GOOD, tier = 3 }, -- H43
 			{ x = 1976, z = 249, turn = 85, loot = GOOD, tier = 3 }, -- H44
 			{ x = 1976.5, z = 262, turn = -5, loot = GOOD, tier = 3 }, -- H45
-			{ x = 1937, z = 263, turn = -75, loot = GOOD, tier = 3 }, -- H46
+			{ x = 1937.5, z = 262.5, turn = -75, loot = GOOD, tier = 3 }, -- H46
 			{ x = 1937, z = 240, turn = 60, loot = GOOD, tier = 3 }, -- H47
 			{ x = 1919.5, z = 335.5, turn = -15, loot = GOOD, tier = 3 }, -- H48
 			{ x = 1963, z = 297.5, turn = 90, loot = BASIC, tier = 2 }, -- H49
@@ -512,7 +512,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 1911, z = 243.5, turn = -60, loot = BASIC, tier = 1 }, -- H461
 			{ x = 2002.5, z = 264, turn = 0, loot = BASIC, tier = 1 }, -- H462
 			{ x = 1911, z = 271, turn = 15, loot = BASIC, tier = 1 }, -- H463
-			{ x = 1986.5, z = 286, turn = 5, loot = BASIC, tier = 1 }, -- H464
+			{ x = 1987.5, z = 285.5, turn = 5, loot = BASIC, tier = 1 }, -- H464
 			{ x = 1934, z = 289, turn = 80, loot = BASIC, tier = 1 }, -- H465
 			{ x = 1909.5, z = 310, turn = 0, loot = BASIC, tier = 1 }, -- H466
 			{ x = 1935.5, z = 315, turn = 0, loot = BASIC, tier = 1 }, -- H467
@@ -545,7 +545,7 @@ local sites: { RaidLayout.Site } = {
 		crates = {
 			{ x = 2103, z = 581, turn = 5, loot = GOOD, tier = 4 }, -- H321
 			{ x = 2108.5, z = 566.5, turn = 80, loot = GOOD, tier = 3 }, -- H60
-			{ x = 2127, z = 625, turn = -40, loot = GOOD, tier = 3 }, -- H61
+			{ x = 2127.25, z = 626.25, turn = -40, loot = GOOD, tier = 3 }, -- H61
 			{ x = 2188.5, z = 626, turn = -80, loot = GOOD, tier = 3 }, -- H62
 			{ x = 2207.5, z = 665, turn = -65, loot = GOOD, tier = 3 }, -- H63
 			{ x = 2165, z = 685, turn = 25, loot = GOOD, tier = 3 }, -- H64
@@ -567,7 +567,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2245, z = 682.5, turn = -20, loot = BASIC, tier = 1 }, -- H479
 			{ x = 2191, z = 686, turn = 5, loot = BASIC, tier = 1 }, -- H480
 			{ x = 2181.5, z = 710.5, turn = -5, loot = BASIC, tier = 1 }, -- H481
-			{ x = 2073.5, z = 599.5, turn = 75, loot = BASIC, tier = 1 }, -- H482
+			{ x = 2073.5, z = 599, turn = 75, loot = BASIC, tier = 1 }, -- H482
 			{ x = 2095, z = 660.5, turn = 35, loot = BASIC, tier = 1 }, -- H483
 			{ x = 2147, z = 701, turn = -55, loot = BASIC, tier = 1 }, -- H484
 			{ x = 2217, z = 643, turn = -40, loot = BASIC, tier = 1 }, -- H485
@@ -735,7 +735,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2764, z = 620.5, turn = -65, loot = BASIC, tier = 1 }, -- H533
 			{ x = 2802.5, z = 529, turn = 25, loot = BASIC, tier = 1 }, -- H534
 			{ x = 2677.5, z = 552, turn = -25, loot = BASIC, tier = 1 }, -- H535
-			{ x = 2684.5, z = 596.5, turn = 30, loot = BASIC, tier = 1 }, -- H536
+			{ x = 2684.25, z = 596, turn = 30, loot = BASIC, tier = 1 }, -- H536
 			{ x = 2760.5, z = 600, turn = -25, loot = BASIC, tier = 1 }, -- H537
 			{ x = 2703.5, z = 593.5, turn = 15, loot = BASIC, tier = 1 }, -- H538
 			{ x = 2713.5, z = 520.5, turn = 90, loot = BASIC, tier = 1 }, -- H540
@@ -923,7 +923,7 @@ local sites: { RaidLayout.Site } = {
 			{ x = 2849, z = -374, turn = 5, loot = BASIC, tier = 2 }, -- H146
 			{ x = 2886, z = -349, turn = 0, loot = BASIC, tier = 2 }, -- H147
 			{ x = 2848, z = -323.5, turn = 5, loot = BASIC, tier = 2 }, -- H148
-			{ x = 2868, z = -415, turn = 50, loot = BASIC, tier = 1 }, -- H570
+			{ x = 2867.75, z = -414.25, turn = 50, loot = BASIC, tier = 1 }, -- H570
 			{ x = 2902.5, z = -400.5, turn = -25, loot = BASIC, tier = 1 }, -- H571
 			{ x = 2798.5, z = -383, turn = -50, loot = BASIC, tier = 1 }, -- H572
 			{ x = 2899, z = -374.5, turn = -80, loot = BASIC, tier = 1 }, -- H573
