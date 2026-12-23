@@ -596,10 +596,11 @@ function CombatHud.create(parent: Instance): Hud
 			panel.AnchorPoint = Vector2.new(0.5, 1)
 			panel.Position = UDim2.new(0.5, 0, 1, -(top + 12))
 		else
-			-- PC: sát bên trái cụm vũ khí góc dưới phải, đáy ngang đáy cụm (bản vẽ 8, bảng tierPop).
-			local _, left = Dock.edges(barSlot)
+			-- PC: bên trái dòng thông tin súng, đáy ngang mép trên thanh vũ khí (bản vẽ 4a khung 2). Không hạ xuống
+			-- đáy màn vì thanh dùng nhanh dài (túi ngực thêm ngăn) và ô balo sẽ đè lên bảng (chạy cuối GĐ2, 23/12).
+			local _, left, barTop = Dock.edges(barSlot)
 			panel.AnchorPoint = Vector2.new(1, 1)
-			panel.Position = UDim2.new(1, -(left + 16), 1, -Hud.dock.bottom)
+			panel.Position = UDim2.new(1, -(left + 16), 1, -(barTop + Hud.dock.gap))
 		end
 	end
 	barSlot:GetPropertyChangedSignal("AbsolutePosition"):Connect(placePanel)
