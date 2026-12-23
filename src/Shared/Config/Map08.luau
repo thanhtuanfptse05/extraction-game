@@ -16,7 +16,8 @@ local Map08: RaidLayout.Layout = {
 	-- Khung bản đồ toàn màn: X 1350 đến 3450, Z -950 đến 950, làm vuông.
 	bounds = { minX = 1350, minZ = -1050, size = 2100 },
 	floorY = -0.11,
-	subtitleKey = "map.place_raid_map08",
+	-- TẠM: map chưa có tên cho người chơi; có tên chính thức thì thành "<tên map> · trận".
+	subtitleKey = "map.place_raid_unnamed",
 	dummies = false,
 
 	-- 6 điểm vào (mỗi trận bốc 1). Mỗi điểm vào mở 2 trong 6 điểm rút: điểm xa nhất và điểm tầm trung trong các điểm
