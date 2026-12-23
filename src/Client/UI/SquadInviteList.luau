@@ -99,7 +99,7 @@ function SquadInviteList.create(): InviteList
 		-- đầu và nút Mời mất cú bấm.
 		local rowSigns: { any } = {}
 		for _, row in list.rows do
-			table.insert(rowSigns, { row.userId, row.name, row.where, row.state })
+			table.insert(rowSigns, { id = row.userId, name = row.name, where = row.where, state = row.state })
 		end
 		local sign = HttpService:JSONEncode(
 			{ rows = rowSigns, friends = list.friends, base = list.base, tab = tab, phone = phone } :: { [string]: any }

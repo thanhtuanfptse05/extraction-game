@@ -638,7 +638,9 @@ local function wakeSpots(points: { { x: number, z: number } })
 		if EnemySense.nearAny(spot.position.X, spot.position.Z, points, Config.wakeRadius) then
 			table.remove(pending, index)
 			-- Một con dựng lỗi không được làm dừng vòng nghĩ của mọi con khác.
-			local ok, err = pcall(spawnEnemy, spot.def, spot.position)
+			local ok, err = pcall(function()
+				spawnEnemy(spot.def, spot.position)
+			end)
 			if not ok then
 				Log.warn(`EnemyService: không dựng được {spot.def.id}: {err}`)
 			end
