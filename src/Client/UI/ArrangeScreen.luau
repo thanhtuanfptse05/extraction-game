@@ -241,7 +241,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 	local selTexts = Instance.new("Frame")
 	selTexts.Name = "Texts"
 	selTexts.BackgroundTransparency = 1
-	selTexts.Size = UDim2.new(1, 0, 1, 0)
+	selTexts.Size = UDim2.fromScale(1, 1)
 	selTexts.Parent = selRow
 	local selList = Instance.new("UIListLayout")
 	selList.VerticalAlignment = Enum.VerticalAlignment.Center
