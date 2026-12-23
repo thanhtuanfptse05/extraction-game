@@ -35,6 +35,21 @@ local Movement = {
 	staminaCostByPlace = { base = 0 } :: { [string]: number },
 	rollCooldown = 0.6,
 
+	-- Ngồi (D-106: núp thấp sau vật chắn, bắn chuẩn hơn, đi chậm; tầm phát hiện của địch không đổi). Mọi số TẠM.
+	crouch = {
+		drop = 1.1, -- người thấp xuống bao nhiêu stud (cả thân, đầu và mắt)
+		walkMul = 0.5, -- đi chậm còn một nửa; đang ngắm thì lấy số chậm hơn trong hai số
+		spreadMul = 0.7, -- độ lệch khi bắn còn 70%
+		seconds = 0.2, -- thời gian chuyển giữa đứng và ngồi
+	},
+
+	-- Súng trước camera khi ngắm góc nhìn thứ nhất (D-106, giống PUBG). Số TẠM, đơn vị stud (Util/AimView).
+	aimView = {
+		gap = 0.1, -- đỉnh súng thấp hơn tâm màn
+		rear = 0.7, -- đuôi súng cách camera
+		rise = 0.5, -- lúc mới đưa lên thấp hơn chỗ cuối
+	},
+
 	stamina = {
 		max = 100,
 		-- Hồi chậm dần khi thể lực thấp (Tuán chọn 16/12, thay cho hai nấc 20/8 ở ngưỡng 30%).

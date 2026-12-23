@@ -10,6 +10,10 @@ local Attributes = {
 	-- Đang lăn né tới thời điểm này (os.clock của server). Đặt: CombatService (Remote Roll).
 	RollUntil = "RollUntil",
 
+	-- true: đang ngồi (D-106). Thiếu là đứng. Đặt: StanceService (Remote Crouch). Đọc: CrouchController của mọi máy
+	-- (vẽ tư thế ngồi).
+	Crouching = "Crouching",
+
 	-- Món đang cầm trên tay (D-022, D-083): "gun1" | "gun2" | "melee" | "light" | "" (tay không).
 	-- Đặt: WeaponService (luồng giáp, đạn và súng). Đọc: LightService, GearVisualService, máy người chơi.
 	Held = "Held",

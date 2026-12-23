@@ -55,6 +55,7 @@ local GLYPHS: { [string]: string } = {
 	aim = "◉", -- i18n-ignore: ký tự icon tạm
 	reload = "🔄", -- i18n-ignore: ký tự icon tạm
 	roll = "💨", -- i18n-ignore: ký tự icon tạm
+	crouch = "🧎", -- i18n-ignore: ký tự icon tạm
 	run = "🏃", -- i18n-ignore: ký tự icon tạm
 	hand = "✋", -- i18n-ignore: ký tự icon tạm
 	bag = "🎒", -- i18n-ignore: ký tự icon tạm

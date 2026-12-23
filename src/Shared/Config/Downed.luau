@@ -29,6 +29,7 @@ return table.freeze({
 		"UseItem",
 		"Interact",
 		"Roll",
+		"Crouch",
 		"EquipItem",
 		"UnequipItem",
 		"TakeItem",

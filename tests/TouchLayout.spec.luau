@@ -155,8 +155,16 @@ return function(t)
 	end)
 
 	t.test("khoảng trống tính từ nút cao nhất nằm trong dải đáy", function()
-		local low = TouchLayout.freeBottom(0, 800, 1, 60, Config)
-		local high = TouchLayout.freeBottom(0, 800, 1, 140, Config)
-		t.ok(high.width < low.width, "dải cao gặp thêm nút dùng nhanh, ngắm")
+		-- Bảng nút riêng của test: nút thấp hẹp, nút cao rộng hơn. (Bảng thật từ GĐ3.10 có nút ngồi ở ngay đáy, thẳng
+		-- cột với nút dùng nhanh, nên dải thấp hay cao đều rộng như nhau.)
+		local config = table.clone(Config) :: any
+		config.spots = {
+			low = { size = 56, corner = "bottomRight", x = 103, y = 9 },
+			high = { size = 56, corner = "bottomRight", x = 164, y = 71 },
+		}
+		local low = TouchLayout.freeBottom(0, 800, 1, 60, config)
+		local high = TouchLayout.freeBottom(0, 800, 1, 140, config)
+		t.eq(low.width, 800 - (103 + 56 + Config.dockGap))
+		t.eq(high.width, 800 - (164 + 56 + Config.dockGap))
 	end)
 end

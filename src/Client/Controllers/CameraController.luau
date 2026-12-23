@@ -71,6 +71,11 @@ function CameraController.yaw(): number
 	return yaw
 end
 
+-- Đang ở góc nhìn thứ nhất tới đâu: 0 sau lưng, 1 đã về mắt (AimViewController đưa súng lên theo số này).
+function CameraController.firstPerson(): number
+	return if Combat.aimFirstPerson then aimBlend else 0
+end
+
 -- Ngắm (A4): camera gần lại, góc nhìn hẹp hơn.
 function CameraController.setAiming(value: boolean)
 	aiming = value
