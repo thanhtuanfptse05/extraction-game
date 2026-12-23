@@ -4,7 +4,7 @@
 - **Người làm:** Claude
 - **Nhánh:** `claude/gd3-hom-do-gia-tri`
 - **Bản thiết kế:** `docs/design/GD3-do-gia-tri/DGT-1-do-trong-hom.png`
-- **Trạng thái:** Luật đã duyệt (bản chốt 23/12/2026, D-105); danh sách món chờ duyệt
+- **Trạng thái:** Luật đã duyệt (bản chốt 23/12/2026, D-105); danh sách món duyệt trên thẻ 22:23 cùng ngày
 
 ## Mục tiêu
 Hòm là chỗ tìm đồ để bán. Cấp hòm cho biết đồ bên trong hiếm tới đâu, không liên quan cấp giáp hay cấp đạn.
