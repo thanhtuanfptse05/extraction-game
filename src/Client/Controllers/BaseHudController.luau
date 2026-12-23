@@ -3,14 +3,19 @@
 -- đứng (khối có tag BaseZone, Util/BaseSites.zoneAt; docs/base-map.md), trong khu tập bắn ghi "Khu tập bắn · Bắn bia không tốn đạn" (thuộc tính InShootingRange do
 -- server đặt, GĐ2.7). Ngoài các khu chỉ còn "Căn cứ". Trong phòng riêng (thuộc tính RoomOwner khác 0) nhãn ẩn: luồng
 -- phòng riêng vẽ nhãn phòng ở cùng góc (bản vẽ 3b). Báo ngắn (UI/Toast) dời xuống ngay dưới nhãn.
+-- GĐ3.2: thẻ tổ đội (UI/SquadChip) đứng dưới nhãn, báo ngắn dưới thẻ.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local BaseSites = require(ReplicatedStorage.Shared.Util.BaseSites)
+local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
 local BaseHud = require(script.Parent.Parent.UI.BaseHud)
+local SquadChip = require(script.Parent.Parent.UI.SquadChip)
 local Toast = require(script.Parent.Parent.UI.Toast)
+
+local SquadController = require(script.Parent.SquadController)
 
 local CHECK_EVERY = 0.25 -- giây giữa hai lần xét nhân vật đang ở khu nào
 local TOAST_GAP = 8 -- px giữa nhãn và báo ngắn
@@ -45,10 +50,27 @@ function BaseHudController:Start()
 	local player = Players.LocalPlayer :: Player
 	local hud = BaseHud.create()
 
+	-- Thẻ tổ đội (GĐ3.2, bản vẽ GĐ3.1-2 mục 4) ngay dưới nhãn khu; báo ngắn dưới thẻ khi có tổ đội.
+	local chip = SquadChip.create()
 	local function placeToasts()
-		Toast.setTop(hud.bottom() + TOAST_GAP)
+		chip.setTop(hud.bottom() + TOAST_GAP)
+		Toast.setTop((chip.bottom() or hud.bottom()) + TOAST_GAP)
 	end
 	hud.onResized(placeToasts)
+	chip.onResized(placeToasts)
+	local shownMates = ""
+	SquadController.onView(function(view)
+		local mates = SquadPanel.mates(view, player.UserId)
+		local parts = {}
+		for _, mate in mates do
+			table.insert(parts, `{mate.userId}:{mate.name}:{mate.leader}`)
+		end
+		local key = table.concat(parts, ",")
+		if key ~= shownMates then
+			shownMates = key
+			chip.set(mates)
+		end
+	end)
 
 	local shownTitle: string? = nil
 	local shownNote: string? = nil

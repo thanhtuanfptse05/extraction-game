@@ -223,6 +223,9 @@ function RaidPanel.create(): RaidPanel
 	gui.Name = "RaidPanel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Vùng an toàn: không nằm dưới thanh trên và các nút của Roblox (chạy thử 23/12: nút ✕ trên điện thoại nằm trong
+	-- dải thanh Roblox, không bấm được). Đặt sau IgnoreGuiInset vì IgnoreGuiInset đổi luôn ScreenInsets.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 20
 	gui.Enabled = false
@@ -236,6 +239,8 @@ function RaidPanel.create(): RaidPanel
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Active = true
 	root.Parent = gui
+	-- Bảng cao hơn màn (điện thoại, chữ dịch dài) thì thu nhỏ cho vừa, nút lớn luôn trong màn (chạy thử 23/12, P1).
+	SquadBits.fitToScreen(gui, root, 6)
 
 	local handlers: Handlers? = nil
 	local current: SquadPanel.Model? = nil
@@ -297,7 +302,7 @@ function RaidPanel.create(): RaidPanel
 		list.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
 		SquadBits.text({
 			name = "Title",
-			text = string.upper(title),
+			text = title, -- không viết hoa: string.upper làm hỏng chữ có dấu (chạy thử 23/12)
 			px = d.h3,
 			weight = 800,
 			color = if red then SquadBits.RED else SquadBits.DIM,
@@ -379,6 +384,14 @@ function RaidPanel.create(): RaidPanel
 			label.TextTransparency = 0.5
 		end
 		if soon then
+			local lock = SquadBits.lock(row, math.floor(d.segText * 0.9 + 0.5), SquadBits.DIM, 0)
+			for _, piece in lock:GetDescendants() do
+				if piece:IsA("Frame") and piece.Name == "Body" then
+					piece.BackgroundTransparency = 0.5
+				elseif piece:IsA("UIStroke") then
+					piece.Transparency = 0.5
+				end
+			end
 			local small = SquadBits.text({
 				name = "Soon",
 				text = soon,
@@ -663,13 +676,16 @@ function RaidPanel.create(): RaidPanel
 			})
 		end
 		if row.role then
+			-- "♛ Trưởng tổ đội" (.rl): vương miện và chữ.
+			local roleLine = SquadBits.box({ name = "RoleLine", parent = info, order = 2, list = "h", gap = 3 })
+			SquadBits.crown(roleLine, d.role + 2, 1)
 			SquadBits.text({
 				name = "Role",
 				text = row.role,
 				px = d.role,
 				color = SquadBits.DIM,
 				order = 2,
-				parent = info,
+				parent = roleLine,
 			})
 		end
 		if row.pill and row.pillText then
@@ -678,24 +694,30 @@ function RaidPanel.create(): RaidPanel
 	end
 
 	local function emptySlot(d: Dims, parent: Instance, order: number, text: string, invite: string?)
-		local slot = SquadBits.box({
+		-- Khung ngoài cao cố định mang viền nét đứt; hàng chữ và nút nằm trong khung con có bố cục. Viền nét đứt không
+		-- được nằm chung với UIListLayout: bố cục xếp nó như một phần tử (chạy thử 23/12: ô cao gần hết cột, chữ và nút
+		-- lòi ra mép phải bảng).
+		local outer = SquadBits.box({
 			name = "Empty",
 			parent = parent,
 			order = order,
 			color = SquadBits.WHITE,
 			transparency = 0.6,
 			radius = d.memberRadius,
+			height = math.max(d.memberMin, d.sbtnH + 2 * (d.memberPadY + d.memberStroke)),
+		})
+		SquadBits.dashed(outer, SquadBits.OUTLINE, d.memberStroke)
+		local slot = SquadBits.box({
+			name = "Row",
+			parent = outer,
 			padX = d.memberPadX + d.memberStroke,
-			padY = d.memberPadY + d.memberStroke,
 			list = "h",
 			gap = 8,
 		})
+		slot.Size = UDim2.fromScale(1, 1)
+		slot.AutomaticSize = Enum.AutomaticSize.None
 		local list = slot:FindFirstChildOfClass("UIListLayout") :: UIListLayout
 		list.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
-		local size = Instance.new("UISizeConstraint")
-		size.MinSize = Vector2.new(0, d.memberMin)
-		size.Parent = slot
-		SquadBits.dashed(slot, SquadBits.OUTLINE, d.memberStroke)
 		SquadBits.text({
 			name = "Text",
 			text = text,
@@ -791,6 +813,17 @@ function RaidPanel.create(): RaidPanel
 		local closeButton = RedButton.create("Close", d.close, nil, head)
 		closeButton.instance.LayoutOrder = 3
 		closeButton.onClick(close)
+		-- Vùng chạm 44 quanh nút ✕ (nút vẽ 32 trên điện thoại, nhỏ hơn nữa khi bảng thu nhỏ).
+		local hit = Instance.new("TextButton")
+		hit.Name = "CloseHit"
+		hit.Text = ""
+		hit.BackgroundTransparency = 1
+		hit.AnchorPoint = Vector2.new(0.5, 0.5)
+		hit.Position = UDim2.fromScale(0.5, 0.5)
+		hit.Size = UDim2.fromOffset(math.max(44, d.close + 12), math.max(44, d.close + 12))
+		hit.ZIndex = 5
+		hit.Activated:Connect(close)
+		hit.Parent = closeButton.instance
 
 		-- Lưới cột; các cột cao bằng nhau để nút lớn nằm ở đáy cột phải.
 		local grid = SquadBits.box({ name = "Grid", parent = made, order = 2, list = "h", gap = d.gridGap })

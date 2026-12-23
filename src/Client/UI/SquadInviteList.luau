@@ -38,6 +38,9 @@ function SquadInviteList.create(): InviteList
 	gui.Name = "SquadInviteList"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	-- Vùng an toàn: không nằm dưới thanh trên và các nút của Roblox (chạy thử 23/12: nút ✕ trên điện thoại nằm trong
+	-- dải thanh Roblox, không bấm được). Đặt sau IgnoreGuiInset vì IgnoreGuiInset đổi luôn ScreenInsets.
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 21 -- trên bảng điều khiển
 	gui.Enabled = false
@@ -52,6 +55,7 @@ function SquadInviteList.create(): InviteList
 
 	local handlers: Handlers? = nil
 	local tab: SquadPanel.InviteTab = "friends"
+	local tabChosen = false -- người chơi đã tự bấm thẻ; chưa thì không có bạn bè nào sẽ mở thẻ Cùng căn cứ
 	local lastTargets: { Types.InviteTarget }? = nil
 	local lastSent: { [number]: number } = {}
 	local lastNow = 0
@@ -80,6 +84,15 @@ function SquadInviteList.create(): InviteList
 		root.AnchorPoint = Vector2.new(1, 0.5)
 		root.Position = UDim2.new(0.5, if phone then 372 else 556, 0.5, 0)
 		root.Size = UDim2.fromOffset(width, 0)
+		if not tabChosen then
+			local friends, here = 0, 0
+			local known: { Types.InviteTarget } = lastTargets or {}
+			for _, target in known do
+				friends += if target.friend then 1 else 0
+				here += if target.where == "here" then 1 else 0
+			end
+			tab = if friends == 0 and here > 0 then "base" else "friends"
+		end
 		local list = SquadPanel.inviteList(lastTargets or {}, tab, lastNow, lastSent, Text.get)
 
 		local made = Instance.new("Frame")
@@ -154,6 +167,7 @@ function SquadInviteList.create(): InviteList
 			label.AutomaticSize = Enum.AutomaticSize.X
 			label.Size = UDim2.fromScale(0, 1)
 			button.Activated:Connect(function()
+				tabChosen = true
 				if tab ~= name then
 					tab = name
 					build()
@@ -162,8 +176,45 @@ function SquadInviteList.create(): InviteList
 			button.Parent = tabs
 		end
 
-		local rows =
-			SquadBits.box({ name = "Rows", parent = made, order = 3, list = "v", gap = if phone then 4 else 6 })
+		-- Dòng người trong khung cuộn: danh sách dài (nhiều bạn bè) không tràn màn điện thoại.
+		local rows = Instance.new("ScrollingFrame")
+		rows.Name = "Rows"
+		rows.LayoutOrder = 3
+		rows.BackgroundTransparency = 1
+		rows.BorderSizePixel = 0
+		rows.Size = UDim2.fromScale(1, 0)
+		rows.AutomaticSize = Enum.AutomaticSize.Y
+		rows.CanvasSize = UDim2.fromScale(0, 0)
+		rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		rows.ScrollingDirection = Enum.ScrollingDirection.Y
+		rows.ScrollBarThickness = 4
+		rows.ScrollBarImageColor3 = SquadBits.OUTLINE
+		local kit = gui:FindFirstChildOfClass("UIScale")
+		local kitScale = if kit then math.max(kit.Scale, 0.01) else 1
+		local screen = gui.AbsoluteSize.Y / kitScale
+		local maxRows = Instance.new("UISizeConstraint")
+		maxRows.MaxSize = Vector2.new(math.huge, math.max(120, screen - (if phone then 190 else 260)))
+		maxRows.Parent = rows
+		local rowsList = Instance.new("UIListLayout")
+		rowsList.SortOrder = Enum.SortOrder.LayoutOrder
+		rowsList.Padding = UDim.new(0, if phone then 4 else 6)
+		rowsList.Parent = rows
+		local rowsPad = Instance.new("UIPadding")
+		rowsPad.PaddingRight = UDim.new(0, 6) -- chỗ cho thanh cuộn
+		rowsPad.PaddingTop = UDim.new(0, 1)
+		rowsPad.PaddingBottom = UDim.new(0, 4) -- dòng chữ cuối không sát mép (chạy thử 23/12: bị cắt)
+		rowsPad.Parent = rows
+		rows.Parent = made
+		if #list.rows == 0 then
+			SquadBits.text({
+				name = "Empty",
+				text = Text.get("squad.list_empty"),
+				px = if phone then 11 else 13,
+				color = SquadBits.DIM,
+				wrap = true,
+				parent = rows,
+			})
+		end
 		for index, row in list.rows do
 			local off = row.state == "off"
 			local card = SquadBits.box({
@@ -266,6 +317,7 @@ function SquadInviteList.create(): InviteList
 			handlers = h
 			if not gui.Enabled then
 				tab = "friends"
+				tabChosen = false
 				gui.Enabled = true
 				build()
 			end

@@ -2336,6 +2336,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Map này chỉ có mức {level}",
 		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
 	},
+	["squad.list_empty"] = {
+		en = "No one to invite here yet",
+		vi = "Chưa có ai để mời ở đây",
+		context = "Danh sách mời vào tổ đội khi thẻ đang mở không có ai (bản vẽ GĐ3.1-2)",
+	},
 	["squad.map"] = {
 		en = "Map",
 		vi = "Bản đồ",
