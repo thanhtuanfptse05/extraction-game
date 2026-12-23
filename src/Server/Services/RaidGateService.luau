@@ -137,6 +137,27 @@ local function onNewRaid(player: Player)
 		end
 		return
 	end
+	-- Ghi thông tin trận có chờ mạng: trong lúc đó có người đổi đồ, bỏ sẵn sàng, rời đi hay thoát thì xét lại từ đầu.
+	local again = SquadService.get(player)
+	local still = if again and again.id == squad.id then present(again) else nil
+	if
+		again == nil
+		or still == nil
+		or #still ~= #members
+		or not Squad.canStart(again, player.UserId, RaidPick.maxSquad(catalog, again.pick))
+		or #SquadService.fails(again) > 0
+	then
+		starting[squad.id] = nil
+		Log.info(`{player.Name}: tổ đội đổi trong lúc chuẩn bị vào trận, dừng`)
+		if player.Parent == Players then
+			notify(player, if again and #SquadService.fails(again) > 0 then "squad.blocked" else "squad.not_all_here")
+		end
+		if again then
+			SquadService.refresh(again)
+		end
+		return
+	end
+	squad, members = again, still
 	-- Không chuyển được (Studio, thiếu PlaceId, Roblox từ chối sau mọi lần thử): báo ngắn, người đó ở lại căn cứ.
 	local sent = 0
 	for _, member in members do

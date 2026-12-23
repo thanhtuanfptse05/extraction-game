@@ -170,7 +170,8 @@ local function roll()
 	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 or looting() then
 		return
 	end
-	if statusFlag(Attributes.StatusNoRoll) then
+	-- Người gục không lăn (D-101): lực đẩy đặt ở máy này nên phải chặn ở đây, server chỉ chặn phần né đòn.
+	if statusFlag(Attributes.StatusNoRoll) or statusFlag(Attributes.Downed) then
 		return
 	end
 	if Stamina.rollReadyIn(os.clock(), lastRoll, Config.rollDuration, Config.rollCooldown) > 0 then
@@ -238,6 +239,7 @@ local function step(dt: number)
 		and not rolling
 		and not still
 		and not statusFlag(Attributes.StatusNoSprint)
+		and not statusFlag(Attributes.Downed)
 	local wasSprinting = sprinting
 	sprinting = wantsSprint and Stamina.canSprint(stamina)
 	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * costMul(), Config.stamina)

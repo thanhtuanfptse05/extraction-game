@@ -220,6 +220,19 @@ function Squad.back(squad: Squad, userId: number): boolean
 	return next(squad.away) == nil
 end
 
+-- Những người đang có mặt ở căn cứ (`present`) thì không còn trong trận. Dùng khi đọc lại bản ghi từ kho: bản đó có
+-- thể cũ hơn lúc họ về (hai người về cùng lúc, mỗi lần ghi là ghi cả bản). Trả về true khi có đổi.
+function Squad.arrived(squad: Squad, present: { number }): boolean
+	local changed = false
+	for _, userId in present do
+		if squad.away[userId] then
+			squad.away[userId] = nil
+			changed = true
+		end
+	end
+	return changed
+end
+
 -- Có ai còn trong trận không.
 function Squad.anyAway(squad: Squad): boolean
 	return next(squad.away) ~= nil

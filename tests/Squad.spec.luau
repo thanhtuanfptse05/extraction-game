@@ -157,4 +157,19 @@ return function(t)
 			t.eq(Squad.canStart(solo, A, 2), true, "rời tổ đội rồi đi một mình được ngay")
 		end
 	)
+
+	t.test(
+		"đọc lại bản ghi cũ: người đang đứng ở căn cứ không còn bị ghi là trong trận",
+		function()
+			local stale = pair()
+			Squad.start(stale) -- bản trong kho: cả hai còn trong trận
+			t.eq(Squad.arrived(stale, { A }), true, "A đang ở đây")
+			t.eq(stale.away[A], nil)
+			t.ok(stale.away[B], "B chưa về thì giữ nguyên")
+			t.eq(Squad.arrived(stale, { A }), false, "không đổi nữa thì không ghi lại")
+			t.eq(Squad.arrived(stale, { B }), true)
+			Squad.setReady(stale, B, true, true)
+			t.eq(Squad.canStart(stale, A, 2), true, "cả hai đã về thì vào trận mới được")
+		end
+	)
 end

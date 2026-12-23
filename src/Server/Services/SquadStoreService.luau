@@ -207,16 +207,9 @@ local function onMessage(packet: any)
 	end
 end
 
--- Server trận: id tổ đội của từng người (giữ lại vì bản thông tin trận mất khi người đó rời server).
-local raidSquad: { [Player]: string } = {}
-
-local function leftRaid(player: Player)
-	local id = raidSquad[player]
-	raidSquad[player] = nil
-	if id == nil or PlaceService.isSending(player) or DataService.isTraveling(player) then
-		return
-	end
-	local userId = player.UserId
+-- Người thoát game khi tổ đội của họ chỉ còn trong kho (server trận, hay căn cứ mà họ rời trước khi đọc xong bản ghi):
+-- rời tổ đội, báo mọi server. Có yield.
+function SquadStoreService.quit(userId: number, name: string, id: string)
 	local squad = SquadStoreService.update(id, function(stored: Types.Squad): boolean
 		if not Squad.has(stored, userId) then
 			return false
@@ -226,9 +219,21 @@ local function leftRaid(player: Player)
 	end)
 	SquadStoreService.forgetUser(userId, id)
 	if squad then
-		Log.info(`{player.Name}: thoát game giữa trận, rời tổ đội {id} (trưởng nay là {squad.leader})`)
+		Log.info(`{name}: thoát game, rời tổ đội {id} (trưởng nay là {squad.leader})`)
 		SquadStoreService.publish({ t = "changed", squad = id })
 	end
+end
+
+-- Server trận: id tổ đội của từng người (giữ lại vì bản thông tin trận mất khi người đó rời server).
+local raidSquad: { [Player]: string } = {}
+
+local function leftRaid(player: Player)
+	local id = raidSquad[player]
+	raidSquad[player] = nil
+	if id == nil or PlaceService.isSending(player) or DataService.isTraveling(player) then
+		return
+	end
+	SquadStoreService.quit(player.UserId, player.Name, id)
 end
 
 function SquadStoreService:Start()

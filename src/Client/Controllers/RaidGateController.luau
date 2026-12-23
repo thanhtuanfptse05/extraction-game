@@ -37,6 +37,8 @@ local STATE = "raid_panel" -- tên màn trong UIState (nhả chuột, ẩn HUD)
 local CHECK_EVERY = 0.25 -- giây giữa hai lần xét còn đứng gần xe không
 local LEAVE_SLACK = 2 -- stud thêm ngoài khoảng bấm của nhắc trước khi bảng tự đóng
 local SENT_WAIT = 8 -- giây không mở lại bảng sau khi đã bấm Vào trận (đang chuyển place)
+-- Báo ngắn server gửi khi từ chối "Vào trận": không chuyển place nữa, cho mở lại bảng ngay.
+local REFUSED = { ["base.raid_failed"] = true, ["squad.not_all_here"] = true, ["squad.blocked"] = true }
 local OPEN_WAIT = 3 -- giây chờ server mở bảng sau khi bấm F; quá thì bật lại nhắc
 
 local CATALOG: RaidPick.Catalog = { maps = RaidMaps.catalog, panel = RaidMaps.panel }
@@ -196,6 +198,11 @@ function RaidGateController:Start()
 			UIState.set(STATE, true)
 			panel.open(handlers)
 			render()
+		end
+	end)
+	Net.event("Notice").OnClientEvent:Connect(function(notice: any)
+		if type(notice) == "table" and REFUSED[notice.key] then
+			sentAt = -math.huge
 		end
 	end)
 	-- Danh sách mới từ server là gốc: người không còn được đánh dấu đã mời (bị từ chối, hết hạn, đã nhận lời) thì bỏ

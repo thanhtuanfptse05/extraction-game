@@ -262,10 +262,16 @@ local function bind(name: string, handler: (begin: boolean, arg: any?) -> ())
 	end)
 end
 
--- Ở căn cứ chỉ dùng súng, dao trong khu tập bắn (D-089). Không cầm súng thì không có ngắm, thay đạn, đổi chế độ.
+-- Ở căn cứ chỉ dùng súng, dao trong khu tập bắn (D-089). Người gục không bắn, không ngắm (D-101). Không cầm súng thì
+-- không có ngắm, thay đạn, đổi chế độ.
 local function refreshAvailable()
 	local model = (Players.LocalPlayer :: Player).Character
 	local allowed = Place.role() ~= "base" or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
+	if model and model:GetAttribute(Attributes.Downed) == true then
+		allowed = false
+		triggerHeld = false
+		shotsLeft = 0 -- loạt đang bắn dở cũng dừng
+	end
 	local gun = allowed and gunDef() ~= nil
 	InputActions.setAvailable("weapon", allowed)
 	InputActions.setAvailable("fire", allowed and (gun or meleeDef() ~= nil))
@@ -358,6 +364,7 @@ function CombatController:Start()
 
 	local function watchCharacter(model: Model)
 		model:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(refreshAvailable)
+		model:GetAttributeChangedSignal(Attributes.Downed):Connect(refreshAvailable)
 		refreshAvailable()
 	end
 	local player = Players.LocalPlayer :: Player
@@ -371,6 +378,8 @@ function CombatController:Start()
 		if UIState.anyOpen() then
 			triggerHeld = false
 			shotsLeft = 0
+			-- Trả cả trạng thái giữ của hành động: ngắm trên điện thoại là chạm bật, chạm tắt nên không có lần nhả.
+			InputActions.trigger("aim", "end")
 			setAiming(false)
 		end
 	end)

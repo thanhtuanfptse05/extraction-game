@@ -654,6 +654,10 @@ function ContainerService:Start()
 	Net.on("Interact", onInteract)
 
 	Net.on("CloseContainer", function(player: Player)
+		-- Đóng balo lúc vật còn đang mở (1,5 giây): hủy việc mở, không thì mở xong màn lại bật lên.
+		if ActionService.current(player) == "open" then
+			ActionService.cancel(player)
+		end
 		close(player)
 	end)
 

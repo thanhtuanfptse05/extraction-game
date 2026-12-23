@@ -26,6 +26,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
 local ItemUseService = require(script.Parent.ItemUseService)
+local PlaceService = require(script.Parent.PlaceService)
 local RaidService = require(script.Parent.RaidService)
 
 local StatusService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -192,6 +193,9 @@ end
 local function onKilled(model: Model)
 	local entry, player = entryOf(model)
 	if player then
+		if RaidService.status(player) == "extracted" then
+			return -- đã rút xong mới chết: trạng thái đã ghi vào hồ sơ theo về căn cứ (D-033), không xóa
+		end
 		if entry then
 			Status.clear(entry.state)
 			applyEffects(model, entry, false)
@@ -208,6 +212,9 @@ end
 local function onPlayer(player: Player)
 	if DataService.waitFor(player) == nil or player.Parent == nil then
 		return
+	end
+	if PlaceService.mustSendHome() then
+		return -- vào thẳng place trận, sắp bị đưa về căn cứ: không phải vào trận, giữ nguyên trạng thái trong hồ sơ
 	end
 	local list = DataService.getStatuses(player)
 	local entry = newEntry(nil)
@@ -251,7 +258,7 @@ local function tick(dt: number)
 		if model and CombatService.isAlive(model) then
 			local bleed = Status.step(entry.state, dt, active, Config)
 			if bleed > 0 then
-				CombatService.damage(model, bleed, nil)
+				CombatService.drain(model, bleed) -- không phải đòn đánh: lăn né không tránh được
 			end
 			if CombatService.isAlive(model) then
 				refresh(model, entry, player)
