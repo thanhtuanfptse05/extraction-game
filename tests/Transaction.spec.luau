@@ -76,6 +76,32 @@ return function(t)
 		t.eq(change and change.to, "body")
 	end)
 
+	-- Lỗi P3 cuối GĐ2: chuyển đồ trong cùng túi (ô balo sang ô trang bị...) ghi dòng nhật ký rỗng, vì nhật ký chỉ
+	-- so tên chỗ chứa ("body") mà món vẫn ở "body".
+	t.test("chuyển đồ trong cùng túi: nhật ký ghi ô đi và ô đến", function()
+		local inv = kitInventory()
+		local knife = inv.equipment.melee
+		local outcome, why, entry = Transaction.run({
+			reason = "move",
+			actor = "tester",
+			places = places(inv, {}),
+			validate = validate,
+			apply = function(): (boolean, string?)
+				return Inventory.unequip(inv, defs, BASE, "melee"), "hết chỗ"
+			end,
+		})
+		t.eq(outcome, "ok", why)
+		t.eq(entry and #entry.changes, 1)
+		local change = entry and entry.changes[1]
+		t.eq(change and change.uid, knife.uid)
+		t.eq(change and change.from, "body")
+		t.eq(change and change.to, "body")
+		t.eq(change and change.fromSlot, "equip melee")
+		t.eq(change and change.toSlot, "cell 8")
+		local line = if entry then Transaction.describe(entry) else ""
+		t.ok(string.find(line, "body[equip melee]->body[cell 8]", 1, true) ~= nil, line)
+	end)
+
 	t.test("apply trả về false: mọi thứ trở về như cũ", function()
 		local inv = kitInventory()
 		local crate = { make("item_meat", 1) }
