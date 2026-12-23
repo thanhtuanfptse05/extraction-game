@@ -15,6 +15,8 @@
 --   * Rời trận khi trận chưa xong (thoát, rớt mạng, server sập) là chết (GĐ2.5): mọi dấu của trận (chỗ hiện ở căn
 --     cứ, máu đói khát) ghi trước, rồi mới bật cờ trong trận (DataService.raidStarted lưu hồ sơ ngay), nên lần
 --     lưu đó đã có đủ. Hết trận ghi một dòng Output: số món lúc vào, lúc ra, số giao dịch trong trận (so nhật ký).
+--   * Tổ đội (GĐ3.5): gục và cứu ở DownService. Người gục không rút được; rút, chết, thoát game đều báo DownService
+--     (người gục còn lại có thể chết theo).
 -- Logic thuần ở Util/Raid (đã test bằng Lune).
 
 local Players = game:GetService("Players")
@@ -33,6 +35,7 @@ local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local DayNightService = require(script.Parent.DayNightService)
+local DownService = require(script.Parent.DownService)
 local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
@@ -87,6 +90,12 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		return
 	end
 	state.status = outcome
+	-- Tổ đội: đồng đội đang gục mà không còn ai đứng thì chết theo (D-102).
+	if outcome == "extracted" then
+		DownService.extracted(player)
+	else
+		DownService.died(player)
+	end
 	DataService.raidEnded(player, outcome)
 	if outcome == "extracted" then
 		-- Rút: máu, đói, khát giữ như lúc rút (D-043). Chết thì hồ sơ không có bản nào: lần sau đầy.
@@ -194,6 +203,8 @@ local function startRaid(player: Player)
 		end
 	end
 	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil, commits = 0 }
+	-- Đứng, chưa gục lần nào trong trận này (GĐ3.5).
+	DownService.join(player)
 	-- Về căn cứ lần tới thì hiện ở bãi xe, dù rút, chết hay thoát giữa trận (D-012, D-018, D-043; GĐ2.1).
 	DataService.setArrival(player, "carpark")
 	-- Máu, đói, khát mang vào trận; bản trong hồ sơ xóa ngay, nên thoát giữa trận thì lần sau đầy (D-010, D-043).
@@ -214,7 +225,8 @@ local function checkExtraction(dt: number)
 			continue
 		end
 		local root = rootOf(player)
-		local alive = player.Character ~= nil and CombatService.isAlive(player.Character)
+		-- Người gục không rút được (D-102).
+		local alive = player.Character ~= nil and CombatService.isTargetable(player.Character)
 		local inside = false
 		if root and alive then
 			inside = Raid.insideAny(
@@ -300,6 +312,7 @@ function RaidService:Start()
 			-- D-010: thoát giữa trận tính là chết. Cờ inRaid còn bật trong hồ sơ được lưu,
 			-- lần vào sau DataService tính là chết (Util/Profile.resolveQuitInRaid).
 			Log.info(`{player.Name} thoát giữa trận: tính là chết`)
+			DownService.left(player)
 		end
 		states[player] = nil
 	end)

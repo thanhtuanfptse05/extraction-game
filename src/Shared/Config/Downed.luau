@@ -12,4 +12,5 @@ return table.freeze({
 	reviveRange = 5, -- TẠM: stud tối đa từ người cứu tới người gục để bắt đầu và giữ việc cứu
 	reviveMove = 1, -- TẠM: stud người cứu được lệch khỏi chỗ đứng lúc bắt đầu; lệch hơn là "nhích đi", cứu lại từ đầu
 	downedHealth = 1, -- máu giữ ở người gục: Humanoid không chết, người gục không mất máu thêm (kỹ thuật)
+	metersPerStud = 0.28, -- TẠM: đổi stud ra mét cho dấu gục "42 s · 34 m" (cách quy đổi Roblox hay dùng)
 })

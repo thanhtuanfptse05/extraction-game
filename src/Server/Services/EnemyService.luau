@@ -260,7 +260,8 @@ local function playerTargets(): { Model }
 	local result: { Model } = {}
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
-		if character and CombatService.isAlive(character) then
+		-- Địch bỏ qua người gục (D-102).
+		if character and CombatService.isTargetable(character) then
 			table.insert(result, character)
 		end
 	end
@@ -336,7 +337,8 @@ local function think(brain: Brain, now: number)
 
 	if brain.mode == "combat" then
 		local target = brain.target
-		if target == nil or not CombatService.isAlive(target) then
+		-- Mục tiêu gục (D-102) hay chết: thôi đánh, về chỗ; thấy người khác thì đánh người đó.
+		if target == nil or not CombatService.isTargetable(target) then
 			goHome(brain)
 			return
 		end

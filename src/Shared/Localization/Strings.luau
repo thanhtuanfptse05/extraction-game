@@ -636,6 +636,76 @@ local Strings: { [string]: Entry } = {
 		vi = "Tài khoản của bạn vừa được mở ở một server khác, nên bị ngắt ở đây.",
 		context = "Kick message when the same account joins another server",
 	},
+	["down.being_saved"] = {
+		en = "{name} is reviving you",
+		vi = "{name} đang cứu bạn",
+		context = "Down panel title (green) while a teammate holds the revive key",
+	},
+	["down.extract_warn"] = {
+		en = "{name} is down. If you extract, {name} dies.",
+		vi = "{name} đang gục. Bạn rút thì {name} chết.",
+		context = "Toast when standing in the extraction circle while a teammate is down",
+	},
+	["down.give_up"] = {
+		en = "Hold to give up",
+		vi = "Giữ để bỏ cuộc",
+		context = "Down panel hint next to the key, and label under the phone give-up button",
+	},
+	["down.giving_up"] = {
+		en = "Giving up",
+		vi = "Đang bỏ cuộc",
+		context = "Red progress bar while the downed player holds the give-up key",
+	},
+	["down.hold"] = {
+		en = "Hold to revive {name}",
+		vi = "Giữ để cứu {name}",
+		context = "Prompt near the crosshair when standing next to a downed teammate",
+	},
+	["down.locked"] = {
+		en = "Down: no shooting, no items",
+		vi = "Đang gục: không bắn, không dùng đồ",
+		context = "Small label at the bottom centre while down",
+	},
+	["down.marker_far"] = {
+		en = "{seconds} s · {meters} m",
+		vi = "{seconds} s · {meters} m",
+		context = "Downed teammate marker at the screen edge: seconds left to revive, distance",
+	},
+	["down.marker_near"] = {
+		en = "{seconds} s",
+		vi = "{seconds} s",
+		context = "Downed teammate marker on screen: seconds left to revive",
+	},
+	["down.mate"] = {
+		en = "Down · {seconds} s",
+		vi = "Gục · {seconds} s",
+		context = "Teammate card while that teammate is down",
+	},
+	["down.release"] = {
+		en = "Release to stop",
+		vi = "Thả ra để dừng",
+		context = "Small line under the revive and give-up progress bars",
+	},
+	["down.saved"] = {
+		en = "{name} revived",
+		vi = "Đã cứu {name}",
+		context = "Toast after reviving a teammate",
+	},
+	["down.saving"] = {
+		en = "Reviving {name}",
+		vi = "Đang cứu {name}",
+		context = "Progress bar title while holding the revive key",
+	},
+	["down.wait"] = {
+		en = "{name} has {seconds} s to revive you",
+		vi = "{name} còn {seconds} s để cứu bạn",
+		context = "Down panel line under the title",
+	},
+	["down.you"] = {
+		en = "You are down",
+		vi = "Bạn đã gục",
+		context = "Down panel title (red)",
+	},
 	["elevator.enter"] = {
 		en = "Enter",
 		vi = "Vào",
@@ -1836,6 +1906,16 @@ local Strings: { [string]: Entry } = {
 		vi = "Bản đồ",
 		context = "Tiêu đề bảng bản đồ toàn màn",
 	},
+	["mate.dead"] = {
+		en = "Dead",
+		vi = "Đã chết",
+		context = "Teammate card: that teammate died",
+	},
+	["mate.out"] = {
+		en = "Extracted",
+		vi = "Đã rút",
+		context = "Teammate card: that teammate extracted",
+	},
 	["npc.event"] = {
 		en = "Event trader",
 		vi = "NPC sự kiện",
@@ -2210,6 +2290,41 @@ local Strings: { [string]: Entry } = {
 		en = "Drag to an item, then let go",
 		vi = "Kéo tới món cần dùng rồi thả tay",
 		context = "Hint above the phone quick-use panel opened by holding the button",
+	},
+	["watch.dead_title"] = {
+		en = "You died",
+		vi = "Bạn đã chết",
+		context = "Choice panel title after dying while a teammate is still in the raid",
+	},
+	["watch.leave"] = {
+		en = "Back to base",
+		vi = "Về căn cứ",
+		context = "Button: stop watching, show your summary, go back to base",
+	},
+	["watch.note"] = {
+		en = "Your summary shows when you go back to base.",
+		vi = "Tổng kết của bạn hiện khi bạn về căn cứ.",
+		context = "Line above the Back to base button while watching",
+	},
+	["watch.out_title"] = {
+		en = "You extracted",
+		vi = "Bạn đã rút",
+		context = "Choice panel title after extracting while a teammate is still in the raid",
+	},
+	["watch.still_in"] = {
+		en = "{name} is still in the raid.",
+		vi = "{name} vẫn đang trong trận.",
+		context = "Choice panel line under the title",
+	},
+	["watch.watch"] = {
+		en = "Watch {name}",
+		vi = "Xem {name}",
+		context = "Button: follow the teammate's view",
+	},
+	["watch.watching"] = {
+		en = "Watching {name}",
+		vi = "Đang xem {name}",
+		context = "Bar at the top centre while watching a teammate",
 	},
 }
 

@@ -258,6 +258,11 @@ function CombatMath.canDamage(place: string?, self: boolean, sourceSide: string?
 	if self or place == "base" then
 		return false
 	end
+	-- PvE (GĐ3.5, D-023, D-051): người chơi không gây sát thương cho nhau; mọi người trong một server trận PvE là một
+	-- tổ đội. PvP (GĐ7) sẽ thêm chế độ trận vào đây.
+	if sourceSide == "player" and targetSide == "player" then
+		return false
+	end
 	return not (sourceSide == "enemy" and targetSide == "enemy")
 end
 
