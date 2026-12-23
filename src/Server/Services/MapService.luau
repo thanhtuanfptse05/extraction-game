@@ -114,13 +114,16 @@ local function lamp(parent: Instance, name: string, x: number, z: number)
 	head.CastShadow = false
 end
 
--- Rương: khối xám có tag "Container" (A6). `turn`: độ quanh trục đứng.
-local function crate(parent: Instance, x: number, z: number, loot: string, turn: number?)
+-- Rương: khối xám có tag "Container" (A6). `turn`: độ quanh trục đứng. `tier`: cấp hòm, ghi vào tên và thuộc tính Tier.
+local function crate(parent: Instance, x: number, z: number, loot: string, turn: number?, tier: number?)
 	local size = Layout.crateSize
 	local cframe = CFrame.new(x, FLOOR + size * 0.35, z) * CFrame.Angles(0, math.rad(turn or 0), 0)
 	local box = part(parent, "Crate", Vector3.new(size, size * 0.7, size * 0.8), cframe, CRATE_GREY)
 	box:SetAttribute("LootTable", loot)
-	box:SetAttribute("TitleKey", "container.crate")
+	box:SetAttribute("TitleKey", RaidLayout.crateTitleKey(tier))
+	if tier then
+		box:SetAttribute("Tier", tier)
+	end
 	CollectionService:AddTag(box, "Container")
 	CollectionService:AddTag(box, "VisionTarget")
 end
@@ -260,7 +263,7 @@ local function build(plan: RaidPlan.Plan): Folder
 	end
 	local placed: { RaidLayout.Crate } = Layout.crates or {}
 	for _, c in placed do
-		crate(loose, c.x, c.z, c.loot, c.turn)
+		crate(loose, c.x, c.z, c.loot, c.turn, c.tier)
 	end
 
 	map.Parent = workspace

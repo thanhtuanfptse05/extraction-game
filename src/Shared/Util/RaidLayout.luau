@@ -13,8 +13,12 @@ export type Extract = { x: number, z: number, labelSide: ("left" | "right")? }
 export type Spawn = { x: number, z: number, lookX: number?, lookZ: number? }
 -- Trại: chỗ lính đứng và rương của trại theo tọa độ (map dựng sẵn); không có thì rải theo vòng (map xám).
 export type Camp = { x: number, z: number, spots: { Point }?, crate: Point? }
--- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot.
-export type Crate = { x: number, z: number, turn: number?, loot: string }
+-- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot. `tier`: cấp hòm (1 thấp nhất) khi map đặt hòm
+-- theo cấp; có thì tên hòm ghi cấp (container.crate_tier<cấp>) và hòm mang thuộc tính Tier.
+export type Crate = { x: number, z: number, turn: number?, loot: string, tier: number? }
+
+-- Cấp hòm cao nhất có tên riêng trong bảng chuỗi.
+local MAX_CRATE_TIER = 4
 export type Block = { x: number, z: number, w: number, h: number, d: number, turn: number? }
 -- Hình thêm cho bản đồ nhỏ (nhà, mặt nước, tên khu) tính sẵn từ map dựng sẵn.
 export type MinimapShape = {
@@ -110,6 +114,14 @@ function RaidLayout.lookAt(layout: Layout, index: number): Point
 		return { x = spawn.lookX, z = spawn.lookZ }
 	end
 	return RaidLayout.center(layout)
+end
+
+-- Khóa chuỗi tên hòm: hòm có cấp trong 1..MAX_CRATE_TIER ghi cấp, còn lại là tên chung.
+function RaidLayout.crateTitleKey(tier: number?): string
+	if tier and tier >= 1 and tier <= MAX_CRATE_TIER and tier % 1 == 0 then
+		return `container.crate_tier{tier}`
+	end
+	return "container.crate"
 end
 
 -- Chọn map cho trận. Thứ tự: thuộc tính ép (`forced`, ví dụ Workspace có RaidMap = "test" để thử map xám) nếu tên

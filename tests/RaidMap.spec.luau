@@ -4,6 +4,7 @@
 
 local LootTables = require("../src/Shared/Data/LootTables")
 local Map08 = require("../src/Shared/Config/Map08")
+local Map08P14 = require("../src/Shared/Config/Map08P14")
 local MinimapShapes = require("../src/Shared/Util/MinimapShapes")
 local RaidLayout = require("../src/Shared/Util/RaidLayout")
 local RaidMaps = require("../src/Shared/Config/RaidMaps")
@@ -215,4 +216,110 @@ return function(t)
 		t.eq(count.quest, 1)
 		t.ok((Strings :: any)[Map08.subtitleKey :: string] ~= nil, "thiếu chuỗi dòng phụ")
 	end)
+
+	t.test(
+		"tên hòm theo cấp: cấp 1 đến 4 có tên riêng, không cấp hoặc cấp lạ dùng tên chung",
+		function()
+			t.eq(RaidLayout.crateTitleKey(nil), "container.crate")
+			t.eq(RaidLayout.crateTitleKey(0), "container.crate")
+			t.eq(RaidLayout.crateTitleKey(5), "container.crate")
+			t.eq(RaidLayout.crateTitleKey(2.5), "container.crate")
+			for tier = 1, 4 do
+				local key = RaidLayout.crateTitleKey(tier)
+				t.eq(key, `container.crate_tier{tier}`)
+				t.ok((Strings :: any)[key] ~= nil, `thiếu chuỗi {key}`)
+			end
+		end
+	)
+
+	t.test("bản thử P14: chọn bằng RaidMap, không tự được chọn, không đổi bảng MAP08", function()
+		local id = RaidLayout.pick(RaidMaps.maps, RaidMaps.order, RaidMaps.fallback, "map08_p14", folders({ "Map08" }))
+		t.eq(id, "map08_p14")
+		t.eq(RaidMaps.maps.map08_p14, Map08P14)
+		for _, name in RaidMaps.order do
+			t.ok(name ~= "map08_p14", "bản thử không nằm trong thứ tự chọn tự động")
+		end
+		t.eq(Map08P14.worldFolder, "Map08")
+		t.eq(Map08.id, "map08")
+		t.eq(#Map08.playerSpawns, 6)
+		t.eq(#(Map08.crates :: { RaidLayout.Crate }), 52)
+	end)
+
+	t.test(
+		"bản thử P14: 15 lính, 33 hòm đúng luật điểm lớn (một hòm cấp 4), không trại nhỏ, không chỗ quái",
+		function()
+			local spots = Map08P14.bigCampSpots :: { Point }
+			t.eq(#spots, 15)
+			t.eq(Map08P14.bigCampSoldiers, 15)
+			t.eq(#Map08P14.smallCamps, 0)
+			t.eq(#Map08P14.monsterSpots, 0)
+			t.eq(#Map08P14.playerSpawns, 1)
+			t.eq(#Map08P14.extractionPoints, 1)
+			local crates = Map08P14.crates :: { RaidLayout.Crate }
+			local count = { 0, 0, 0, 0 }
+			for _, c in crates do
+				local tier = c.tier :: number
+				t.ok(tier >= 1 and tier <= 4, `cấp hòm {tier}`)
+				count[tier] += 1
+				t.ok(LootTables.byId[c.loot] ~= nil, `bảng loot {c.loot}`)
+			end
+			t.eq(#crates, 33)
+			t.eq(count[4], 1)
+			t.eq(count[3], 5)
+			t.eq(count[2], 9)
+			t.eq(count[1], 18)
+		end
+	)
+
+	t.test(
+		"bản thử P14: hòm và lính không chồng nhau, trong khung, lính xa điểm vào và điểm rút",
+		function()
+			local b = RaidLayout.bounds(Map08P14)
+			local crates = Map08P14.crates :: { RaidLayout.Crate }
+			local spots = Map08P14.bigCampSpots :: { Point }
+			for i = 1, #crates do
+				t.ok(inside(crates[i], b), `hòm {i} ngoài khung`)
+				for j = i + 1, #crates do
+					t.ok(dist(crates[i], crates[j]) >= 5, `hòm {i} và {j} sát nhau`)
+				end
+				for _, s in spots do
+					t.ok(dist(crates[i], s) >= 5, `lính đứng đè hòm {i}`)
+				end
+			end
+			for i = 1, #spots do
+				t.ok(inside(spots[i], b), `chỗ lính {i} ngoài khung`)
+				for j = i + 1, #spots do
+					t.ok(dist(spots[i], spots[j]) >= 10, `chỗ lính {i} và {j} sát nhau`)
+				end
+			end
+			for _, e in enemyPoints(Map08P14) do
+				t.ok(
+					dist(e, Map08P14.playerSpawns[1]) >= Map08P14.enemyMinDistanceFromSpawn,
+					"lính gần điểm vào"
+				)
+				t.ok(dist(e, Map08P14.extractionPoints[1]) >= 150, "lính gần điểm rút")
+			end
+			local plan = RaidPlan.make({
+				spawns = 1,
+				monsterSpots = 0,
+				monsterSpotsUsed = 0,
+				smallCamps = 0,
+				smallCampsUsed = 0,
+			}, function(min: number, _max: number): number
+				return min
+			end, {
+				spawns = Map08P14.playerSpawns :: any,
+				monsterSpots = Map08P14.monsterSpots,
+				smallCamps = Map08P14.smallCamps :: any,
+				minDistance = Map08P14.enemyMinDistanceFromSpawn,
+			})
+			t.eq(plan.spawn, 1)
+			t.eq(#plan.monsterSpots, 0)
+			t.eq(#plan.smallCamps, 0)
+			t.ok(
+				dist(RaidLayout.lookAt(Map08P14, 1), Map08P14.playerSpawns[1]) > 10,
+				"điểm vào phải quay mặt về khu"
+			)
+		end
+	)
 end
