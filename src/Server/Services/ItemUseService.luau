@@ -110,7 +110,8 @@ local function useItem(player: Player, id: string, source: Source?)
 			SurvivalService.restore(player, use.hunger or 0, use.thirst or 0)
 		end
 		if (use.stamina or 0) > 0 then
-			-- Thể lực tính ở máy người chơi (A2).
+			-- Thể lực tính ở máy người chơi (A2); server giữ số riêng cho lăn né.
+			CombatService.addStamina(player, use.stamina :: number)
 			Net.event("ItemEffect"):FireClient(player, { stamina = use.stamina })
 		end
 		if handler and handler.onDone then
