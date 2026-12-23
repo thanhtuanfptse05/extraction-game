@@ -9,9 +9,32 @@
 local Map08 = require("./Map08")
 local RaidLayout = require("../Util/RaidLayout")
 local TestMap = require("./TestMap")
+local Types = require("../Contracts/Types")
 
 return {
 	maps = { test = TestMap, map08 = Map08 } :: { [string]: RaidLayout.Layout },
+	-- Bảng điều khiển ở bãi xe (hợp đồng GĐ3.0, D-014, D-102): tên map, các mức có, luật vào của từng mức. Khóa như
+	-- `maps`. Thiếu mức là map không có mức đó (ô mờ, viền nét đứt, bản vẽ GĐ3.1-1a). Mọi số là TẠM.
+	-- Map dễ chỉ có trần (D-014). Trần và sàn tính riêng từng người, món mòn tính giá theo độ bền còn lại (D-102).
+	catalog = {
+		map08 = {
+			nameKey = "squad.map_first",
+			levels = {
+				easy = { maxSquad = 2, tierMax = 3, valueCap = 3000 },
+			},
+		},
+		-- Map thử xám xếp mức khó, chỉ hiện ở game Dev, để thử sàn giá trị và giới hạn dưới của giáp.
+		-- D-102: mức thường và khó tối đa 3 người, nhưng GĐ3 chỉ làm giao diện và thử cho 2 người.
+		test = {
+			nameKey = "squad.map_test",
+			devOnly = true,
+			levels = {
+				hard = { maxSquad = 2, tierMin = 2, tierMax = 7, valueCap = 20000, valueFloor = 500 },
+			},
+		},
+	} :: { [string]: Types.RaidMapInfo },
+	-- Lựa chọn khi chưa ai chọn gì (người mới, tổ đội mới).
+	defaultPick = { map = "map08", level = "easy", mode = "pve" } :: Types.RaidPick,
 	order = { "map08" },
 	fallback = "test",
 	attribute = "RaidMap", -- thuộc tính trên Workspace (ép map) và trên ReplicatedStorage (server báo client)

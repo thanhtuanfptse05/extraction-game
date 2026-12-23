@@ -68,3 +68,17 @@ Phiếu giai đoạn: docs/demos/GD2-can-cu-phong-kho.md. Ba luồng Claude; chi
 | GĐ2.8 | HUD chừa hai bên màn, phím qua bảng hành động, khung chat giữa mép trên (D-097, bản vẽ 9a đến 9d) | GĐ2 căn cứ và vòng trận | Xong | PR 103, 109, 111 (GD2.8-hud-hai-ben.md) |
 | GĐ2.9 | Điều khiển cảm ứng trên điện thoại (D-097, bản vẽ 9b, 9d) | GĐ2 phòng riêng và rương kho | Xong | PR 110 (GD2.9-dieu-khien-cam-ung.md) |
 | GĐ2.10 | Nút hủy khi đang dùng đồ, bản đồ toàn màn (D-098, bản vẽ 9e đến 9g) | GĐ2 căn cứ và vòng trận | Xong | PR 112, 116, 118, 120 đến 124 (GD2.10-huy-va-ban-do.md) |
+
+## GĐ3. Tổ chức trận PvE (Tuán duyệt và chốt bản yêu cầu 23/12)
+
+Phiếu giai đoạn: docs/demos/GD3-to-chuc-tran-pve.md. Ba luồng Claude mới; chia việc: `/mnt/project-files/trien-khai/GD3/GD3-chia-viec.md`.
+
+| Mã | Việc | Luồng | Trạng thái | Phiếu |
+|---|---|---|---|---|
+| GĐ3.0 | Hợp đồng GĐ3: tổ đội, lời mời, lựa chọn trận, luật vào, thông tin trận gửi sang server trận, gục và cứu | Điều phối GĐ3 | Đang làm | GD3.0-hop-dong.md |
+| GĐ3.1 | Bản vẽ UI tổ đội, bảng điều khiển, gục và cứu, xem đồng đội | Vẽ UI tổ đội và vào trận | Xong; còn vẽ thêm nút bỏ cuộc vào bảng 4 | PR 141 (GD3.1-ban-ve-ui.md) |
+| GĐ3.2 | Tổ đội 2 người, mời, rời, trao quyền trưởng, mời khác căn cứ | GĐ3 tổ đội và bảng điều khiển | Đang làm | |
+| GĐ3.3 | Bảng điều khiển ở bãi xe, sẵn sàng, cả tổ đội vào một trận | GĐ3 tổ đội và bảng điều khiển | Chưa làm | |
+| GĐ3.4 | Điều kiện vào trận | GĐ3 tổ đội và bảng điều khiển | Đang làm | |
+| GĐ3.5 | Gục và cứu | GĐ3 gục, cứu và đồng đội | Đang làm | PR 145 (GD3.5-guc-cuu-dong-doi.md) |
+| GĐ3.6 | Thông tin đồng đội, xem đồng đội | GĐ3 gục, cứu và đồng đội | Đang làm | PR 145 |

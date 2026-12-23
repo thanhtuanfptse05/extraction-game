@@ -1,5 +1,6 @@
 --!strict
--- Tên thuộc tính (Instance:SetAttribute) đặt trên model nhân vật mà nhiều luồng cùng dùng (GĐ1.0).
+-- Tên thuộc tính (Instance:SetAttribute) đặt trên model nhân vật (và từ GĐ3.0 vài tên trên Player) mà nhiều luồng
+-- cùng dùng (GĐ1.0).
 -- Mỗi tên có đúng một bên ĐẶT; các bên khác chỉ ĐỌC. Cần tên mới thì nhắn luồng điều phối.
 -- Thuộc tính đặt ở server nên tự sang máy người chơi; máy người chơi không bao giờ đặt các tên này.
 
@@ -42,6 +43,30 @@ local Attributes = {
 	-- Hướng nhìn (radian quanh trục đứng, cùng quy ước với CFrame.Angles(0, yaw, 0)) server muốn camera quay về sau khi
 	-- đặt nhân vật ở điểm vào trận. Đặt: MapService. Đọc: CameraController (đặt lại hướng camera mỗi lần đổi).
 	FaceYaw = "FaceYaw",
+
+	-- Gục và cứu (hợp đồng GĐ3.0, D-101, D-102). Đặt: DownService (luồng gục, cứu và đồng đội). Đọc: CombatService
+	-- (người gục không nhận sát thương, không bắn), EnemyService (địch bỏ qua người gục), RaidService (gục không rút
+	-- được), máy người chơi (màn gục, dấu gục, thẻ đồng đội).
+	-- true: đang gục. Thiếu là không gục.
+	Downed = "Downed",
+	-- Giờ server (workspace:GetServerTimeNow) khi hết 90 giây còn cứu được; 0 khi đồng hồ đang dừng (đang được cứu).
+	DownEndsAt = "DownEndsAt",
+	-- Giây còn lại của đồng hồ 90 giây, cập nhật mỗi lần đồng hồ dừng hay chạy lại.
+	DownLeft = "DownLeft",
+	-- Số lần đã gục trong trận này (tối đa 2; hết máu lần thứ ba là chết, D-101).
+	DownCount = "DownCount",
+	-- userId của người đang cứu; 0 hoặc thiếu là không ai cứu.
+	ReviveBy = "ReviveBy",
+	-- Giờ server khi cứu xong nếu không thả (7 giây, D-101).
+	ReviveEndsAt = "ReviveEndsAt",
+
+	-- Hai tên dưới đây đặt trên đối tượng Player, không phải nhân vật: nhân vật mất khi rút hay chết mà đồng đội vẫn
+	-- cần thấy trạng thái.
+	-- id tổ đội; "" hoặc thiếu là đi một mình. Đặt: SquadService ở căn cứ, RaidTicketService ở server trận.
+	Squad = "Squad",
+	-- Trạng thái trong trận như đồng đội thấy (Types.MateState): "alive" | "down" | "dead" | "out".
+	-- Đặt: DownService (luồng gục, cứu và đồng đội). Thiếu là chưa vào trận.
+	MateState = "MateState",
 }
 
 return table.freeze(Attributes)
