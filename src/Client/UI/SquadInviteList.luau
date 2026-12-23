@@ -53,6 +53,8 @@ function SquadInviteList.create(): InviteList
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Active = true
 	root.Parent = gui
+	-- Màn điện thoại thấp: cả khung thu lại cho vừa như bảng điều khiển. build() đặt chỗ đứng sau dòng này.
+	SquadBits.fitToScreen(gui, root, 6)
 
 	local handlers: Handlers? = nil
 	local tab: SquadPanel.InviteTab = "friends"

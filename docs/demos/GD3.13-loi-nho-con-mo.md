@@ -1,0 +1,24 @@
+# Phiếu demo GĐ3.13: các lỗi nhỏ còn mở sau lượt rà soát code
+
+- **Mã task:** GĐ3.13 (ba lỗi P3)
+- **Người làm:** Claude
+- **Nhánh:** `claude/gd3-khep-giai-doan`
+- **Trạng thái:** Đã duyệt (sửa lỗi, không đổi luật; Tuán giao 23/12: "check lại các luồng GĐ3 liên quan và giải quyết hết")
+
+## Sẽ làm
+- Lính đang đuổi: người chơi rời chỗ quá 8 stud (TẠM, `Config/Enemies.chaseDrift`) thì tính lại đường, không chạy tới chỗ cũ rồi mới quay lại.
+- Sau khi rút hoặc chết, server bỏ lệnh bắn. Trước đây bắn trong nửa giây chờ màn tổng kết rồi thoát game thì số đạn đó được trả lại.
+- Danh sách mời thu nhỏ cho vừa màn điện thoại thấp, như bảng điều khiển.
+
+## Không làm
+- Trạng thái xấu còn lại sau khi chết từ lúc gục: chỉ gặp khi chơi lại ngay trong Studio, game thật về căn cứ nên không có.
+
+## Cách xem (Tuán tự làm)
+1. Để lính thấy từ xa rồi chạy ngang: lính đổi hướng theo.
+2. Điện thoại nằm ngang, mở danh sách mời: thấy đủ khung, bấm được nút ✕.
+
+## Tiêu chí đạt
+- [ ] Lính đổi hướng theo người chơi, không khựng
+- [ ] Danh sách mời nằm gọn trong màn 780x360
+- [ ] Output Studio không có dòng đỏ
+- [ ] CI xanh

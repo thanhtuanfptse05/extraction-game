@@ -317,6 +317,13 @@ function RaidService:Start()
 		states[player] = nil
 	end)
 
+	-- Hết trận rồi thì không bắn nữa: đạn trong băng đổi ngoài giao dịch, hồ sơ đã ghi lúc hết trận (finish), nên bắn
+	-- thêm trong lúc chờ màn tổng kết rồi thoát game là được trả lại số đạn đó.
+	Net.gate({ "Fire" }, function(player: Player): boolean
+		local state = states[player]
+		return state ~= nil and state.status == "in_raid"
+	end)
+
 	Net.on("NewRaid", function(player: Player)
 		local state = states[player]
 		if state == nil or state.status == "in_raid" or PlaceService.canTravel() then
