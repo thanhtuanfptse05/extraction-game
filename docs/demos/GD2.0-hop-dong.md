@@ -4,7 +4,7 @@
 - **Người làm:** Claude (luồng "Điều phối và triển khai GĐ2")
 - **Nhánh:** `claude/gd2-hop-dong`
 - **Bản thiết kế đã duyệt:** không có UI hay model trong phiếu này
-- **Trạng thái:** Đã duyệt (Tuán xác nhận cả GĐ2 ngày 22/12, một lần cho cả giai đoạn; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`)
+- **Trạng thái:** Xong 22/12/2026 (đã merge vào main). Đã duyệt (Tuán xác nhận cả GĐ2 ngày 22/12, một lần cho cả giai đoạn; phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md`)
 
 ## Mục tiêu
 Chốt một lần mọi tên và kiểu mà hai luồng làm GĐ2 cùng dùng (căn cứ và vòng trận; phòng riêng và rương kho), và cho rương kho dùng lại đúng đường chuyển đồ đang có của vật chứa trong trận, để hai luồng làm song song mà không sửa cùng một file.
