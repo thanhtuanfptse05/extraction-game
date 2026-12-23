@@ -136,16 +136,17 @@ function Dock.width(): number
 	return if InputMode.touchOnly() then Hud.dock.phoneWidth else Hud.dock.width
 end
 
--- Mép trên và mép trái của cột chứa `slot`, tính từ đáy và mép phải vùng an toàn (px ở UIScale 1), để đặt bảng
--- chọn cấp đạn cạnh cụm vũ khí.
-function Dock.edges(slot: Frame): (number, number)
+-- Mép trên của cột chứa `slot`, mép trái của cột, và mép trên của chính `slot`; tính từ đáy và mép phải vùng an
+-- toàn (px ở UIScale 1), để đặt bảng chọn cấp đạn cạnh cụm vũ khí.
+function Dock.edges(slot: Frame): (number, number, number)
 	local frame = slot.Parent :: Frame
 	local gui = frame:FindFirstAncestorOfClass("ScreenGui") :: ScreenGui
 	local uiScale = gui:FindFirstChildOfClass("UIScale")
 	local scale = if uiScale then math.max(uiScale.Scale, 0.01) else 1
 	local top = (gui.AbsoluteSize.Y - (frame.AbsolutePosition.Y - gui.AbsolutePosition.Y)) / scale
 	local left = (gui.AbsoluteSize.X - (frame.AbsolutePosition.X - gui.AbsolutePosition.X)) / scale
-	return top, left
+	local slotTop = (gui.AbsoluteSize.Y - (slot.AbsolutePosition.Y - gui.AbsolutePosition.Y)) / scale
+	return top, left, slotTop
 end
 
 return Dock
