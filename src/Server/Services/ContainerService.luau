@@ -327,10 +327,12 @@ local function dropPosition(player: Player): Vector3?
 		return nil
 	end
 	local position = root.Position + root.CFrame.LookVector * Config.dropDistance
-	local character = player.Character
+	-- Chỉ tính vật của map: tia chạm người, địch, xác hay rương rơi khác thì rương nằm lơ lửng trên đó.
+	local solid = MapRay.folders()
+	table.insert(solid, workspace.Terrain)
 	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = if character then { character } else {}
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = solid
 	MapRay.apply(params)
 	local ground = workspace:Raycast(position, Vector3.new(0, -Config.reachHeight, 0), params)
 	return Vector3.new(position.X, (if ground then ground.Position.Y else 0) + 0.5, position.Z)
