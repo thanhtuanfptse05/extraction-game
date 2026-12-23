@@ -813,17 +813,8 @@ function RaidPanel.create(): RaidPanel
 		local closeButton = RedButton.create("Close", d.close, nil, head)
 		closeButton.instance.LayoutOrder = 3
 		closeButton.onClick(close)
-		-- Vùng chạm 44 quanh nút ✕ (nút vẽ 32 trên điện thoại, nhỏ hơn nữa khi bảng thu nhỏ).
-		local hit = Instance.new("TextButton")
-		hit.Name = "CloseHit"
-		hit.Text = ""
-		hit.BackgroundTransparency = 1
-		hit.AnchorPoint = Vector2.new(0.5, 0.5)
-		hit.Position = UDim2.fromScale(0.5, 0.5)
-		hit.Size = UDim2.fromOffset(math.max(44, d.close + 12), math.max(44, d.close + 12))
-		hit.ZIndex = 5
-		hit.Activated:Connect(close)
-		hit.Parent = closeButton.instance
+		-- Vùng chạm 44 px thật quanh nút ✕ (nút vẽ 32 trên điện thoại, nhỏ hơn nữa khi bảng thu nhỏ cho vừa màn).
+		SquadBits.hitArea(closeButton.instance, 44, close).Name = "CloseHit"
 
 		-- Lưới cột; các cột cao bằng nhau để nút lớn nằm ở đáy cột phải.
 		local grid = SquadBits.box({ name = "Grid", parent = made, order = 2, list = "h", gap = d.gridGap })

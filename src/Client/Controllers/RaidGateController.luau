@@ -112,6 +112,11 @@ function RaidGateController:Start()
 			number = Text.number,
 		})
 		panel.render(model, view.pick, CATALOG)
+		-- Tổ đội đủ người (bên kia vừa nhận lời) hay mình không còn là trưởng: không mời được nữa, đóng danh sách mời
+		-- (chạy thử hai người 23/12: danh sách vẫn mở, đếm "Đã mời" về 0).
+		if not model.canInvite and inviteList.isOpen() then
+			inviteList.close()
+		end
 	end
 
 	local function renderList()

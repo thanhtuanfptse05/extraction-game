@@ -166,6 +166,36 @@ function SquadBits.totalScale(object: Instance): number
 	return math.max(scale, 0.01)
 end
 
+-- Vùng chạm trong suốt quanh một nút nhỏ, luôn ít nhất `min` px THẬT trên màn (sau mọi UIScale): nút vẽ nhỏ và bảng
+-- thu nhỏ cho vừa màn thì vùng chạm vẫn đủ ngón tay (chạy thử hai người 23/12: ✕ trên điện thoại còn khoảng 28).
+function SquadBits.hitArea(parent: GuiObject, min: number, onClick: () -> ()): TextButton
+	local hit = Instance.new("TextButton")
+	hit.Name = "Hit"
+	hit.Text = ""
+	hit.BackgroundTransparency = 1
+	hit.AnchorPoint = Vector2.new(0.5, 0.5)
+	hit.Position = UDim2.fromScale(0.5, 0.5)
+	hit.Size = UDim2.fromOffset(min, min)
+	hit.ZIndex = 5
+	hit.Activated:Connect(onClick)
+	local function fit()
+		local offset = hit.Size.X.Offset
+		local real = hit.AbsoluteSize.X
+		if offset <= 0 or real <= 0 then
+			return
+		end
+		-- real / offset là tỉ lệ của mọi UIScale phía trên; cỡ mới không đổi tỉ lệ đó nên chỉ đặt lại một lần.
+		local want = math.ceil(math.max(min, parent.AbsoluteSize.X) / (real / offset))
+		if math.abs(want - offset) >= 1 then
+			hit.Size = UDim2.fromOffset(want, want)
+		end
+	end
+	hit:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	hit.Parent = parent
+	fit()
+	return hit
+end
+
 -- Viền nét đứt theo cỡ thật của khung (chia UIScale của màn), dựng lại khi khung đổi cỡ.
 function SquadBits.dashed(frame: GuiObject, color: Color3, thickness: number, transparency: number?)
 	local style: Dashed.Style = { color = color, thickness = thickness, dash = 7, gap = 5, transparency = transparency }
