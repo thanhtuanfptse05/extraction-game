@@ -8,9 +8,18 @@ Game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng 
 - Tài liệu gốc (Claude Docs trong dự án): Bản giao triển khai prototype chặng A https://claude.ai/artifact/4quJwjgtZAmSCxh5Fi3HV5, Cơ chế cốt lõi https://claude.ai/artifact/5HPuaZ3josAA5sgAkezB7q, Nhật ký quyết định thiết kế https://claude.ai/artifact/6E8DEDAHLu13q9YMvc68wi, Lộ trình triển khai game https://claude.ai/artifact/XJrcnPPbVr9R7viFQA2aez
 - **Không tự đặt luật thiết kế.** Điều tài liệu thiết kế không nói thì hoặc là thông số test (đặt trong Config, ghi rõ là tạm), hoặc hỏi Tuán.
 
+## Kho kinh nghiệm (skill dùng chung)
+
+Skill, kiến thức, công cụ và bài học về cách làm game Roblox nằm ở kho `lethebao-op/roblox-kb`, dùng chung cho Claude và Codex. Repo này không giữ bản chép skill nào; `.roblox-kb/project.toml` ghi bản của kho mà game dùng và chỉ cho skill biết phiếu, brief, lệnh kiểm của game nằm ở đâu.
+
+- Mọi việc vào qua skill `roblox-task-execution` (phiếu demo, cổng duyệt, sửa lỗi, bàn giao); nó gọi skill kỹ thuật theo miền: `roblox-game-systems` (code), `roblox-interface-design` (UI), `roblox-3d-modeling` (model, asset), `roblox-map-production` (map), `roblox-game-builder` (ghép các phần thành bản chơi được), `roblox-game-testing` (kiểm thử). Bảng đầy đủ: `INDEX.md` của kho.
+- Phiên cloud tự cài bộ skill lúc mở phiên (`.claude/hooks/session-start.sh`) khi kho được gắn cạnh repo này. Trên máy cài một lần bằng `python tools/kb.py install` trong kho. Skill chưa hiện trong phiên thì đọc thẳng tệp trong kho.
+- Luật trong tệp này là luật riêng của game và thắng mặc định của kho. Riêng luật an toàn thì bên chặt hơn thắng.
+- Gặp lỗi đáng nhớ: ghi bài học bằng `python tools/kb.py log` trong kho (không ghi tên người, tên máy, ID hay lỗi chưa sửa của game vào kho).
+
 ## Luật bắt buộc: 2 cổng duyệt
 
-1. **Trước khi làm:** viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `demo-ticket`), để "Chờ duyệt", **dừng lại**. Chỉ làm khi Tuán ghi "Đã duyệt".
+1. **Trước khi làm:** viết phiếu demo `docs/demos/<MÃ>.md` theo `docs/demos/_TEMPLATE.md` (skill `roblox-task-execution`), để "Chờ duyệt", **dừng lại**. Chỉ làm khi Tuán ghi "Đã duyệt".
 2. **Làm đúng phiếu.** Muốn làm khác phiếu thì dừng hỏi Tuán, không tự quyết.
 3. **Ngoại lệ chặng A (Tuán duyệt 2026-12-16):** kế hoạch [Kế hoạch dựng cả chặng A](https://claude.ai/artifact/V6a3WWNaUdYR6pK1CAPR3N) đã được duyệt một lần cho A2 đến A7 và mọi bản vẽ UI trong `docs/design/ui-chang-a.png`. Phiếu demo vẫn viết vào repo nhưng không dừng chờ. Dừng hỏi khi: bug P0, P1; phải làm khác kế hoạch; hết mỗi đợt (Tuán chơi thử). Dữ liệu mẫu trong `src/Shared/Data/` cho chặng A do Claude viết (Tuán đồng ý); Codex nhận lại vùng này từ giai đoạn sau.
 4. **Trước khi merge:** PR kèm bằng chứng demo (ảnh/GIF Studio, output test). Tuán xem theo mục "Cách xem" của phiếu và tự merge. Claude không bao giờ tự merge.
@@ -26,7 +35,7 @@ Trước khi làm **bất kỳ UI hay model nào**, Claude làm bản thiết k�
 
 ## Quy trình model theo nhóm (Tuán chốt 2026-12-18)
 
-Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-model-analysis` (kho kinh nghiệm).
+Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-3d-modeling` (kho kinh nghiệm).
 
 - Mỗi nhóm đồ (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật) có một **khung phong cách** riêng ở `docs/design/model/khung-<nhóm>.md`, lấy từ model đầu tiên của nhóm mà Tuán ưng. Khung giữ chất (kiểu khối, độ vát, mức chi tiết, chất liệu, nét cọ); màu tách riêng thành bảng màu để chọn. Số trong khung thắng số chung trong `AGENTS.md`.
 - **Model đầu của nhóm duyệt hai lần:** bản phân tích (`docs/design/model/<id>-phan-tich.png`) trước khi dựng, rồi ảnh render. **Model sau trong nhóm duyệt một lần** ở ảnh render.
@@ -61,7 +70,7 @@ Tuán yêu cầu game hỗ trợ được mọi ngôn ngữ mà Roblox hỗ tr�
 
 ## Vùng được sửa
 
-Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, file cấu hình, `.github/`, `.claude/`, `.agents/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
+Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, file cấu hình, `.github/`, `.claude/`, `.roblox-kb/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
 **Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`, và trừ dữ liệu mẫu GĐ1 đến GĐ4 trên nhánh `claude/gd1-*` đến `claude/gd4-*` (mỗi file một luồng giữ, xem `docs/OWNERSHIP.md`). Không bao giờ đụng `assets/maps/` (của Tuán).
 
 ## Cấu trúc
@@ -88,13 +97,13 @@ Game có hai place dùng chung một bộ code (`docs/places.md`): place căn c�
 
 - Mọi file Luau bắt đầu bằng `--!strict`. Không để cảnh báo kiểu.
 - API mới: `task.wait/spawn/delay`, không `wait/spawn/delay`. Không dùng `:connect` cũ.
-- Server không bao giờ tin client: mọi Remote client→server kiểm tra kiểu, giới hạn tần suất, quyền, khoảng cách, trạng thái (skill `remote-security` khi tới việc mạng).
+- Server không bao giờ tin client: mọi Remote client→server kiểm tra kiểu, giới hạn tần suất, quyền, khoảng cách, trạng thái (luật SYSTEMS-R02 của skill `roblox-game-systems`).
 - Đổi đồ hay tiền của người chơi (chuyển, nhặt, vứt, dùng, mua, bán, chế, trao đổi, chết) chỉ qua `TransactionService.run` (GĐ0.3, `docs/transactions.md`); không sửa túi đồ, rương, ví trực tiếp ngoài giao dịch.
 - Module dùng chung giữa Studio và Lune (Contracts, logic thuần) require bằng chuỗi tương đối `require("./Types")`, không dùng `game`/`script`.
 - Logic thuần (túi đồ, loot, sát thương, kinh tế) tách khỏi code cần engine để test được bằng Lune.
 - Log qua `Shared/Util/Log` (tiền tố `[Game]`).
 - Tên Remote, kiểu tham số chỉ khai báo trong `Contracts/Remotes.luau`.
-- Sửa bug: theo skill `bug-fix` (test đỏ, sửa, test xanh, ghi nguyên nhân gốc). Không xóa hay tắt test để CI xanh.
+- Sửa bug: theo nhánh sửa lỗi của skill `roblox-task-execution` (test đỏ, sửa, test xanh, ghi nguyên nhân gốc). Không xóa hay tắt test để CI xanh.
 
 ## Hợp đồng
 

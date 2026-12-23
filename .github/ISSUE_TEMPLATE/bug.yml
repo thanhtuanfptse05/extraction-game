@@ -1,5 +1,5 @@
 name: Báo bug
-description: Ghi một lỗi để sửa theo quy trình bug-fix
+description: Ghi một lỗi để sửa theo quy trình sửa lỗi
 labels: ["bug"]
 body:
   - type: dropdown

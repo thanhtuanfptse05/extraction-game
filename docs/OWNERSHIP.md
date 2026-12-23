@@ -24,7 +24,7 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `docs/contract-requests.md` | Codex thêm, Claude xử lý | |
 | `docs/DEVLOG.md` | Cả ba thêm dòng | Không sửa dòng cũ |
 | `docs/TASKS.md` | Tuán | |
-| `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `.github/`, file cấu hình ở gốc | Claude | Tuán duyệt qua PR |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.roblox-kb/`, `.github/`, file cấu hình ở gốc | Claude | Tuán duyệt qua PR. Skill không nằm trong repo này mà ở kho `roblox-kb` |
 
 ## Ngoại lệ
 
