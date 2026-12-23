@@ -10,6 +10,7 @@ return table.freeze({
 	maxDowns = 2, -- số lần gục tối đa một trận; hết máu lần thứ ba là chết ngay (Tuán chốt)
 	giveUpHold = 2, -- TẠM: giây người gục giữ phím để bỏ cuộc (Tuán: "khoảng 2 giây")
 	reviveRange = 5, -- TẠM: stud tối đa từ người cứu tới người gục để bắt đầu và giữ việc cứu
+	reviveHeight = 6, -- TẠM: stud chênh cao tối đa giữa người cứu và người gục (không cứu xuyên sàn)
 	reviveMove = 1, -- TẠM: stud người cứu được lệch khỏi chỗ đứng lúc bắt đầu; lệch hơn là "nhích đi", cứu lại từ đầu
 	downedHealth = 1, -- máu giữ ở người gục: Humanoid không chết, người gục không mất máu thêm (kỹ thuật)
 	metersPerStud = 0.28, -- TẠM: đổi stud ra mét cho dấu gục "42 s · 34 m" (cách quy đổi Roblox hay dùng)

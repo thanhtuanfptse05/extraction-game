@@ -76,6 +76,10 @@ function SquadInviteList.create(): InviteList
 		end
 	end
 
+	local countdowns: { [number]: SquadBits.SquadButton } = {} -- nút "Đã mời · 24 s" theo người, đổi chữ tại chỗ
+	local rowsFrame: ScrollingFrame? = nil
+	local shownTab: SquadPanel.InviteTab? = nil
+
 	local shown = "" -- nội dung đang vẽ; giống hệt thì không dựng lại (nút Mời, ✕ không bị thay giữa cú bấm)
 
 	local function build()
@@ -91,11 +95,28 @@ function SquadInviteList.create(): InviteList
 			tab = if friends == 0 and here > 0 then "base" else "friends"
 		end
 		local list = SquadPanel.inviteList(lastTargets or {}, tab, lastNow, lastSent, Text.get)
-		local sign = HttpService:JSONEncode({ list = list, tab = tab, phone = phone } :: { [string]: any })
+		-- Giây đếm "Đã mời" không tính vào nội dung: chỉ đổi chữ của nút đó. Dựng lại mỗi giây thì danh sách nhảy về
+		-- đầu và nút Mời mất cú bấm.
+		local rowSigns: { any } = {}
+		for _, row in list.rows do
+			table.insert(rowSigns, { row.userId, row.name, row.where, row.state })
+		end
+		local sign = HttpService:JSONEncode(
+			{ rows = rowSigns, friends = list.friends, base = list.base, tab = tab, phone = phone } :: { [string]: any }
+		)
 		if body and sign == shown then
+			for _, row in list.rows do
+				local button = countdowns[row.userId]
+				if button and row.invited then
+					button.setText(row.invited)
+				end
+			end
 			return
 		end
 		shown = sign
+		table.clear(countdowns)
+		local scrolled = if rowsFrame and shownTab == tab then rowsFrame.CanvasPosition else Vector2.zero
+		shownTab = tab
 		local old = body
 		if old then
 			local kept = keptHead
@@ -310,7 +331,7 @@ function SquadInviteList.create(): InviteList
 					end
 				end)
 			elseif row.state == "invited" and row.invited then
-				SquadBits.button({
+				countdowns[row.userId] = SquadBits.button({
 					name = "Invited",
 					text = row.invited,
 					variant = "disabled",
@@ -330,6 +351,8 @@ function SquadInviteList.create(): InviteList
 		Panel.lip(root, if phone then 14 else Tokens.size.panelCorner, Tokens.size.panelLip)
 		made.Parent = root
 		body = made
+		rowsFrame = rows
+		rows.CanvasPosition = scrolled -- dựng lại vì có người đổi trạng thái: giữ chỗ đang cuộn
 	end
 
 	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")

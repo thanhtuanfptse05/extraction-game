@@ -34,10 +34,13 @@ function Stash.limit(chest: Chest, objects: ObjectDefs): number
 end
 
 -- Dạng lúc mở: (bảng thưa khóa số 1..số ô, các món nằm ở ô hỏng hay ngoài giới hạn, số ô).
--- Bảng trả về giữ nguyên bản ghi của hồ sơ, không sao chép.
-function Stash.open(chest: Chest, objects: ObjectDefs): ({ [number]: Stack }, { Stack }, number)
+-- Bảng trả về là bản sao (Profile.unpackCells). Có `defs` thì món quá giới hạn hiện tại của Data được đưa về đúng.
+function Stash.open(chest: Chest, objects: ObjectDefs, defs: Defs?): ({ [number]: Stack }, { Stack }, number)
 	local limit = Stash.limit(chest, objects)
 	local list, orphans = Profile.unpackCells(chest.cells, limit)
+	if defs then
+		Profile.fitCells(list, limit, defs, orphans)
+	end
 	return list, orphans, limit
 end
 

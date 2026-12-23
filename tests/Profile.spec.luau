@@ -128,7 +128,7 @@ return function(t)
 			local b = Inventory.newStack(defs.item_bone, 1)
 			local c = Inventory.newStack(defs.med_bandage, 1)
 			local list, orphans = Profile.unpackCells({ ["3"] = a, ["31"] = b, x = c }, 30)
-			t.eq(list[3], a)
+			t.eq(list[3].uid, a.uid)
 			t.eq(#orphans, 2)
 			local total = 0
 			for _ in list do
@@ -246,6 +246,49 @@ return function(t)
 			t.eq(#orphans, 3)
 			t.eq(back.cells[7], nil)
 			t.eq(#Inventory.validate(back, defs, InventoryConfig.baseCells, InventoryConfig.safeCells), 0)
+		end
+	)
+
+	t.test(
+		"Data hạ số chồng, độ bền, số ô: túi cũ mở ra vẫn hợp lệ, không mất món nào",
+		function()
+			local inv = sampleInventory()
+			inv.equipment.armor = Inventory.newStack(defs.gear_armor_t4, 1)
+			inv.cells[15] = Inventory.newStack(defs.item_old_watch, 1)
+			local before = Inventory.totals(inv)
+			local packed = viaJson(Profile.packInventory(inv))
+			local small = table.clone(defs)
+			local function change(id: string, fields: { [string]: any })
+				local def: any = table.clone(defs[id])
+				for key, value in fields do
+					def[key] = value
+				end
+				small[id] = def
+			end
+			change("ammo_rifle_sample", { stack = 40 })
+			change("gear_armor_t4", { durability = 10 })
+			change("gear_backpack_sample", { cells = 4 })
+			local back, orphans = Profile.unpackInventory(packed, small)
+			local problems = Inventory.validate(back, small, InventoryConfig.baseCells, InventoryConfig.safeCells)
+			t.eq(#problems, 0, table.concat(problems, "; "))
+			t.eq(#orphans, 0)
+			t.eq(back.equipment.armor.maxDurability, 10)
+			local after = Inventory.totals(back)
+			for id, count in before do
+				t.eq(after[id], count, id)
+			end
+			-- Balo không còn ô nào: phần thừa ra danh sách riêng, tổng vẫn đủ.
+			change("gear_backpack_sample", { cells = 0 })
+			change("ammo_rifle_sample", { stack = 10 })
+			back, orphans = Profile.unpackInventory(packed, small)
+			t.eq(#Inventory.validate(back, small, InventoryConfig.baseCells, InventoryConfig.safeCells), 0)
+			after = Inventory.totals(back)
+			for _, stack in orphans do
+				after[stack.id] = (after[stack.id] or 0) + stack.count
+			end
+			for id, count in before do
+				t.eq(after[id], count, id)
+			end
 		end
 	)
 

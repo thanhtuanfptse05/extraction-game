@@ -255,7 +255,8 @@ function DownController:Start()
 			local flat = if root
 				then ((mateRoot.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
 				else math.huge
-			if flat <= Config.reviveRange and flat < nearestDistance then
+			local height = if root then math.abs(mateRoot.Position.Y - root.Position.Y) else math.huge
+			if flat <= Config.reviveRange and height <= Config.reviveHeight and flat < nearestDistance then
 				nearest = other
 				nearestDistance = flat
 			end

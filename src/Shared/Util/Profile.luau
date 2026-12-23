@@ -10,6 +10,7 @@
 --   3. Sửa template() cho đúng bản mới, thêm test cho bước nâng cấp.
 -- Không bao giờ xóa bước cũ: hồ sơ của người lâu không chơi vẫn phải lên được bản mới.
 
+local InventoryConfig = require("../Config/Inventory")
 local Types = require("../Contracts/Types")
 local Inventory = require("./Inventory")
 local Raid = require("./Raid")
@@ -248,8 +249,9 @@ local function slotIndex(key: any): number?
 end
 
 -- Các ô của một rương kho trong hồ sơ (khóa chuỗi) -> bảng thưa khóa số cho lúc mở rương
--- (ContainerService.registerSource, InventoryMove với `containerCells`). Giữ nguyên bản ghi từng món,
--- không sao chép. Ô có khóa sai hoặc ngoài `limit` không vào bảng mà trả về trong danh sách thứ hai,
+-- (ContainerService.registerSource, InventoryMove với `containerCells`). Bảng trả về là bản sao từng món: giao dịch
+-- bị hủy chỉ trả lại các bảng tham gia giao dịch, nên nếu dùng chung bản ghi thì hồ sơ giữ số đã đổi (nhân đôi đồ).
+-- Ô có khóa sai hoặc ngoài `limit` không vào bảng mà trả về trong danh sách thứ hai,
 -- để bên gọi cất vào `orphans` thay vì làm mất.
 function Profile.unpackCells(cells: { [string]: Stack }, limit: number?): ({ [number]: Stack }, { Stack })
 	local list: { [number]: Stack } = {}
@@ -257,7 +259,7 @@ function Profile.unpackCells(cells: { [string]: Stack }, limit: number?): ({ [nu
 	for key, stack in cells do
 		local index = slotIndex(key)
 		if index and (limit == nil or index <= limit) and list[index] == nil then
-			list[index] = stack
+			list[index] = Inventory.copyStack(stack)
 		else
 			table.insert(orphans, stack)
 		end
@@ -265,17 +267,140 @@ function Profile.unpackCells(cells: { [string]: Stack }, limit: number?): ({ [nu
 	return list, orphans
 end
 
--- Ngược lại: bảng thưa khóa số -> các ô khóa chuỗi để ghi vào hồ sơ (gọi sau mỗi giao dịch đụng rương).
+-- Ngược lại: bảng thưa khóa số -> các ô khóa chuỗi để ghi vào hồ sơ (gọi sau mỗi giao dịch đụng rương). Cũng là
+-- bản sao, cùng lý do.
 function Profile.packCells(list: { [number]: Stack }): { [string]: Stack }
 	local out: { [string]: Stack } = {}
 	for index, stack in list do
-		out[tostring(index)] = stack
+		out[tostring(index)] = Inventory.copyStack(stack)
 	end
 	return out
 end
 
--- Dạng lưu -> túi đồ. Món đọc lại không được (id lạ, ô sai, ô bị trùng) không vào túi đồ mà trả về
--- trong danh sách thứ hai, để server cất vào `orphans` thay vì làm mất.
+-- Đưa một món về đúng giới hạn hiện tại của Data (số liệu đổi sau khi món đã nằm trong hồ sơ): độ bền, điểm sửa
+-- không quá mức mới; chồng quá đầy thì tách. Sửa thẳng `stack`, trả về các chồng tách ra (uid mới, giữ mác khóa).
+local function fitStack(stack: Stack, def: Types.ItemDef): { Stack }
+	if def.durability then
+		local max = math.clamp(stack.maxDurability or def.durability, 0, def.durability)
+		stack.maxDurability = max
+		stack.durability = math.clamp(stack.durability or max, 0, max)
+	else
+		stack.durability = nil
+		stack.maxDurability = nil
+	end
+	if stack.points ~= nil then
+		stack.points = if def.repair then math.min(stack.points, def.repair.points) else nil
+	end
+	local extra: { Stack } = {}
+	local over = stack.count - def.stack
+	if over > 0 then
+		stack.count = def.stack
+		while over > 0 do
+			local part = Inventory.newStack(def, math.min(over, def.stack))
+			part.lock = stack.lock
+			part.quest = stack.quest
+			table.insert(extra, part)
+			over -= part.count
+		end
+	end
+	return extra
+end
+
+local function sortedKeys(list: { [number]: Stack }): { number }
+	local keys: { number } = {}
+	for index in list do
+		table.insert(keys, index)
+	end
+	table.sort(keys)
+	return keys
+end
+
+-- Đặt các món chưa có chỗ vào ô trống đầu tiên trong `limit` ô; hết ô thì vào `orphans`.
+local function settle(cells: { [number]: Stack }, limit: number, homeless: { Stack }, orphans: { Stack })
+	local index = 1
+	for _, stack in homeless do
+		while index <= limit and cells[index] ~= nil do
+			index += 1
+		end
+		if index <= limit then
+			cells[index] = stack
+		else
+			table.insert(orphans, stack)
+		end
+	end
+end
+
+-- Các ô của rương kho theo giới hạn hiện tại của Data (như Profile.fit). Món id lạ nằm yên.
+function Profile.fitCells(
+	list: { [number]: Stack },
+	limit: number,
+	defs: { [string]: Types.ItemDef },
+	orphans: { Stack }
+)
+	local homeless: { Stack } = {}
+	for _, index in sortedKeys(list) do
+		local stack = list[index]
+		local def = defs[stack.id]
+		if def then
+			for _, part in fitStack(stack, def) do
+				table.insert(homeless, part)
+			end
+		end
+	end
+	settle(list, limit, homeless, orphans)
+end
+
+-- Đưa túi đồ vừa đọc từ hồ sơ về đúng giới hạn hiện tại (Data, Config/Inventory). Số ô balo, số chồng, độ bền...
+-- đổi giữa hai bản game thì túi cũ thành "không hợp lệ" và mọi giao dịch của người đó bị hủy, kể cả lúc chết. Món
+-- thừa chỗ sang ô balo trống, hết ô thì vào `orphans`; không món nào mất.
+local function fit(inv: Types.Inventory, defs: { [string]: Types.ItemDef }, orphans: { Stack })
+	local homeless: { Stack } = {}
+	local function fitAll(list: { [any]: Stack }, keys: { any })
+		for _, key in keys do
+			local stack = list[key]
+			if stack then
+				for _, part in fitStack(stack, defs[stack.id]) do
+					table.insert(homeless, part)
+				end
+			end
+		end
+	end
+	for _, slot in Inventory.EQUIP_SLOTS do
+		local stack = (inv.equipment :: any)[slot]
+		if stack and table.find(Inventory.slotsFor(defs[stack.id].kind), slot) == nil then
+			(inv.equipment :: any)[slot] = nil
+			table.insert(homeless, stack)
+		end
+	end
+	local limit = Inventory.cellCount(inv, defs, InventoryConfig.baseCells)
+	for _, index in sortedKeys(inv.safe) do
+		local stack = inv.safe[index]
+		if index > InventoryConfig.safeCells or not Inventory.safeAllows(defs[stack.id]) then
+			inv.safe[index] = nil :: any
+			table.insert(homeless, stack)
+		end
+	end
+	for _, index in sortedKeys(inv.cells) do
+		if index > limit then
+			table.insert(homeless, inv.cells[index])
+			inv.cells[index] = nil :: any
+		end
+	end
+	-- Món rời chỗ cũng có thể quá chồng: xét cả chúng (danh sách dài thêm khi tách).
+	for _, stack in table.clone(homeless) do
+		for _, part in fitStack(stack, defs[stack.id]) do
+			table.insert(homeless, part)
+		end
+	end
+	fitAll(inv.equipment :: any, Inventory.EQUIP_SLOTS)
+	fitAll(inv.safe, sortedKeys(inv.safe))
+	fitAll(inv.cells, sortedKeys(inv.cells))
+	fitAll(inv.quick, sortedKeys(inv.quick))
+	settle(inv.cells, limit, homeless, orphans)
+end
+
+-- Dạng lưu -> túi đồ, đã đưa về giới hạn hiện tại (`fit`). Món đọc lại không được (id lạ, ô sai, ô bị trùng, hết
+-- chỗ) không vào túi đồ mà trả về trong danh sách thứ hai, để server cất vào `orphans` thay vì làm mất.
 function Profile.unpackInventory(
 	packed: PackedInventory?,
 	defs: { [string]: Types.ItemDef }
@@ -327,6 +452,7 @@ function Profile.unpackInventory(
 			table.insert(orphans, stack)
 		end
 	end
+	fit(inv, defs, orphans)
 	return inv, orphans
 end
 

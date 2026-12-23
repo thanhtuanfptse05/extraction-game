@@ -52,8 +52,8 @@ local SLOTS = { "gun1", "gun2", "melee" }
 
 type State = {
 	slot: string,
-	lastFire: number,
-	lastMelee: number,
+	fireDue: number, -- giờ phát tiếp theo đúng nhịp (CombatMath.shotDue)
+	meleeDue: number,
 	reloadToken: number,
 	reloadEnds: number?,
 	drawEnds: number?, -- còn đang cầm súng lên tới lúc này (os.clock); nil là đã cầm xong
@@ -96,8 +96,8 @@ local function stateOf(player: Player): State
 	end
 	local created: State = {
 		slot = "gun1",
-		lastFire = -math.huge,
-		lastMelee = -math.huge,
+		fireDue = 0,
+		meleeDue = 0,
 		reloadToken = 0,
 		reloadEnds = nil,
 		drawEnds = nil,
@@ -305,6 +305,27 @@ end
 
 -- Một phát súng: một viên, hay `pellets` viên chì tỏa trong nón `pelletSpread` độ quanh hướng bắn (súng săn).
 -- Dùng cho cả người chơi và lính. Tiếng súng báo một lần mỗi phát, kèm độ ồn của khẩu.
+-- Có vật của map chắn giữa hai điểm không (người, địch, xác không tính).
+function WeaponService.wallBetween(from: Vector3, to: Vector3): boolean
+	local ignore: { Instance } = {}
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	MapRay.apply(params)
+	for _ = 1, 8 do
+		params.FilterDescendantsInstances = ignore
+		local result = workspace:Raycast(from, to - from, params)
+		if result == nil then
+			return false
+		end
+		local model = CombatService.modelOf(result.Instance)
+		if model == nil then
+			return true
+		end
+		table.insert(ignore, model)
+	end
+	return false
+end
+
 function WeaponService.fireGun(
 	shooter: Model?,
 	player: Player?,
@@ -378,7 +399,17 @@ local function stepBullets(dt: number)
 			continue
 		end
 		local model = CombatService.modelOf(hitPart)
-		if model and CombatService.isAlive(model) then
+		if model and not CombatService.isTargetable(model) then
+			-- Người gục và xác không chắn đạn (D-102: người gục coi như vô hình với đòn đánh).
+			table.insert(bullet.ignore, model)
+			bullet.remaining -= (result.Position - bullet.position).Magnitude
+			bullet.position = result.Position
+			if bullet.remaining <= 0 then
+				table.remove(bullets, index)
+			end
+			continue
+		end
+		if model then
 			local zone: Types.HitZone = CombatService.zoneOf(result.Instance)
 			local headshot = zone == "head"
 			-- Quãng đã bay tới chỗ trúng: sát thương giảm theo cự ly, rồi theo số người đã xuyên qua.
@@ -454,7 +485,9 @@ local function onFire(player: Player, origin: any, direction: any)
 	if state.drawEnds and now < state.drawEnds - (gun.drawTime * (1 - Config.fireIntervalTolerance)) then
 		return
 	end
-	if now - state.lastFire < CombatMath.fireInterval(gun.rpm) * Config.fireIntervalTolerance then
+	local allowed, due =
+		CombatMath.shotDue(state.fireDue, now, CombatMath.fireInterval(gun.rpm), Config.fireIntervalTolerance)
+	if not allowed then
 		return
 	end
 	-- Khu tập bắn ở căn cứ: không tốn đạn, băng rỗng vẫn bắn (Util/Range).
@@ -462,11 +495,13 @@ local function onFire(player: Player, origin: any, direction: any)
 	if not Range.canFire(stack.mag, usesAmmo) then
 		return
 	end
-	state.lastFire = now
+	state.fireDue = due
 	local ammo = loadedAmmo(stack, gun) or pickOf(stack, gun)
 	stack.mag = Range.afterShot(stack.mag, usesAmmo)
 	ActionService.cancel(player)
-	WeaponService.fireGun(character, player, origin, dir, gun, ammo)
+	-- Có tường giữa đầu và điểm bắn (client sửa gửi điểm bắn bên kia tường): đạn bay từ đầu, trúng tường.
+	local from = if WeaponService.wallBetween(head.Position, origin) then head.Position else origin
+	WeaponService.fireGun(character, player, from, dir, gun, ammo)
 	sendState(player)
 end
 
@@ -648,10 +683,11 @@ local function onMelee(player: Player, direction: any)
 		return
 	end
 	local now = os.clock()
-	if now - state.lastMelee < melee.cooldown * Config.fireIntervalTolerance then
+	local allowed, due = CombatMath.shotDue(state.meleeDue, now, melee.cooldown, Config.fireIntervalTolerance)
+	if not allowed then
 		return
 	end
-	state.lastMelee = now
+	state.meleeDue = due
 	ActionService.cancel(player)
 
 	local dir = direction :: Vector3
@@ -679,7 +715,7 @@ local function onMelee(player: Player, direction: any)
 		local point = { x = p.X, y = p.Y, z = p.Z }
 		if VisionMath.inCone(origin, forward, point, melee.range, melee.arc) then
 			local d = VisionMath.flatDistance(origin, point)
-			if d < bestDistance then
+			if d < bestDistance and not WeaponService.wallBetween(root.Position, p) then
 				best, bestDistance = model, d
 			end
 		end

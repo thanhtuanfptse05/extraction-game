@@ -57,20 +57,25 @@ return function(t)
 		end
 	)
 
-	t.test("mở rồi ghi lại: giữ nguyên bản ghi, ô hỏng ra danh sách riêng thay vì mất", function()
-		local chest = Stash.new("chest_basic")
-		local watch = make("item_old_watch", 1)
-		chest.cells["4"] = watch
-		chest.cells["31"] = make("item_old_watch", 1) -- ngoài 30 ô
-		chest.cells["x"] = make("item_canned_food", 1)
-		local list, orphans, limit = Stash.open(chest, RoomObjects.byId)
-		t.eq(limit, 30)
-		t.eq(list[4], watch, "cùng bản ghi")
-		t.eq(#orphans, 2, "hai món ở ô hỏng")
-		Stash.save(chest, list)
-		t.eq(chest.cells["4"], watch)
-		t.eq(Stash.used(chest), 1)
-	end)
+	t.test(
+		"mở rồi ghi lại: giữ nguyên món, không dùng chung bản ghi với hồ sơ, ô hỏng ra danh sách riêng thay vì mất",
+		function()
+			local chest = Stash.new("chest_basic")
+			local watch = make("item_old_watch", 1)
+			chest.cells["4"] = watch
+			chest.cells["31"] = make("item_old_watch", 1) -- ngoài 30 ô
+			chest.cells["x"] = make("item_canned_food", 1)
+			local list, orphans, limit = Stash.open(chest, RoomObjects.byId)
+			t.eq(limit, 30)
+			t.eq(list[4].uid, watch.uid, "đúng món")
+			t.ok(list[4] ~= watch, "bản sao: sửa bảng đang mở không đụng hồ sơ")
+			t.eq(#orphans, 2, "hai món ở ô hỏng")
+			Stash.save(chest, list)
+			t.eq((chest.cells["4"] :: Types.Stack).uid, watch.uid)
+			t.ok(chest.cells["4"] ~= list[4], "ghi vào hồ sơ cũng là bản sao")
+			t.eq(Stash.used(chest), 1)
+		end
+	)
 
 	t.test(
 		"cất từ balo vào rương rồi lấy lại trong giao dịch: giữ uid, tổng đồ không đổi",
@@ -171,6 +176,57 @@ return function(t)
 			)
 			Stash.save(chest, list)
 			t.eq(Stash.used(chest), limit)
+		end
+	)
+
+	t.test(
+		"giao dịch cất đồ bị hủy giữa chừng: hồ sơ của rương không giữ số đã cộng (nhân đôi đồ)",
+		function()
+			-- Hai lượt: rương vừa mở từ hồ sơ, và rương đã ghi lại một lần sau giao dịch xong.
+			for _, savedOnce in { false, true } do
+				local chest = Stash.new("chest_basic")
+				chest.cells["1"] = make("ammo_rifle_sample", 20)
+				local inv = Inventory.new()
+				inv.cells[1] = make("ammo_rifle_sample", 30)
+				local before = totals(inv, chest)
+				local list, _, limit = Stash.open(chest, RoomObjects.byId, defs)
+				if savedOnce then
+					Stash.save(chest, list)
+				end
+				local outcome = Transaction.run({
+					reason = "stash.put",
+					places = {
+						{ name = "body", kind = "inventory", ref = inv },
+						{ name = "chest", kind = "stacks", ref = list },
+					},
+					apply = function(): (boolean, string?)
+						InventoryMove.put(context(inv, list, limit), "cell", 1)
+						error("lỗi giả sau khi đã chuyển đồ")
+					end,
+				})
+				t.eq(outcome, "error")
+				same(t, before, totals(inv, chest), `sau khi hủy ({savedOnce})`)
+			end
+		end
+	)
+
+	t.test(
+		"Data hạ số chồng: chồng cũ trong rương tách sang ô trống, hết ô thì trả về để cất riêng",
+		function()
+			local chest = Stash.new("chest_basic")
+			local max = defs.ammo_rifle_sample.stack
+			chest.cells["1"] = make("ammo_rifle_sample", max * 2 + 5)
+			local list, orphans, limit = Stash.open(chest, RoomObjects.byId, defs)
+			t.eq(#orphans, 0)
+			t.eq(list[1].count, max)
+			t.eq(list[2].count, max)
+			t.eq(list[3].count, 5)
+			for index = 1, limit do
+				chest.cells[tostring(index)] = make("ammo_rifle_sample", if index == 1 then max + 5 else max)
+			end
+			list, orphans = Stash.open(chest, RoomObjects.byId, defs)
+			t.eq(#orphans, 1)
+			t.eq(orphans[1].count, 5)
 		end
 	)
 

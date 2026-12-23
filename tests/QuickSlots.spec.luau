@@ -322,4 +322,15 @@ return function(t)
 			t.ok(found >= 1)
 		end
 	)
+
+	t.test("kéo túi đeo ngực vào ngăn của chính nó: không làm gì, đồ giữ nguyên chỗ", function()
+		local inv = Inventory.new()
+		inv.equipment.rig = make("gear_rig_heavy", 1)
+		local last = Inventory.quickCount(inv, defs)
+		inv.quick[last - 1] = make("med_bandage", 1)
+		t.eq(InventoryMove.move(ctxOf(inv), "equip", "rig", "quick", last), false)
+		t.eq(inv.equipment.rig.id, "gear_rig_heavy")
+		t.eq(inv.quick[last - 1].id, "med_bandage")
+		t.eq(next(inv.cells), nil)
+	end)
 end

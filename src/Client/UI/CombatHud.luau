@@ -828,13 +828,14 @@ function CombatHud.create(parent: Instance): Hud
 		placePanel()
 	end
 
-	Text.onLanguageChanged(render)
+	local stopLanguage = Text.onLanguageChanged(render)
 	gui.Parent = parent
 	render()
 	placePanel()
 
 	return {
 		destroy = function()
+			stopLanguage()
 			setReload(nil, nil)
 			infoSlot:Destroy()
 			barSlot:Destroy()

@@ -51,6 +51,13 @@ function ChatSpace.bottomIn(gui: GuiBase2d): number
 	return math.max(0, bottom - gui.AbsolutePosition.Y)
 end
 
+-- Đặt `item` (con của `gui`, neo giữa mép trên) cách mép trên `top`, hoặc ngay dưới khung chat khi khung che chỗ đó.
+function ChatSpace.below(gui: ScreenGui, item: GuiObject, top: number)
+	local scale = gui:FindFirstChildOfClass("UIScale")
+	local chat = ChatSpace.bottomIn(gui) / (if scale then math.max(scale.Scale, 0.01) else 1)
+	item.Position = UDim2.new(0.5, 0, 0, if chat > 0 then math.max(top, chat + 8) else top)
+end
+
 local function watch(name: string, callback: () -> ())
 	task.spawn(function()
 		local found = TextChatService:FindFirstChild(name) or TextChatService:WaitForChild(name, WAIT_SECONDS)

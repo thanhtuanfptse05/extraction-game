@@ -162,14 +162,50 @@ local function setAttribute(squad: Types.Squad)
 	end
 end
 
--- Lưu, báo server khác, gửi bảng.
+-- Tổ đội đang chờ ghi: bản mới nhất theo id. `storing`: đang trong nhịp ghi của tổ đội đó.
+local dirty: { [string]: Types.Squad } = {}
+local storing: { [string]: boolean } = {}
+
+local function save(squad: Types.Squad)
+	SquadStoreService.save(squad)
+	SquadStoreService.publish({ t = "changed", squad = squad.id, job = game.JobId })
+end
+
+-- Ghi vào kho và báo server khác: lần đầu ngay, các lần đổi trong Config.store.saveGap giây sau đó gộp thành một.
+local function storeSoon(squad: Types.Squad)
+	local id = squad.id
+	dirty[id] = squad
+	if storing[id] then
+		return
+	end
+	storing[id] = true
+	task.spawn(function()
+		while true do
+			local pending = dirty[id]
+			if pending == nil then
+				break
+			end
+			dirty[id] = nil
+			-- Server khác vừa đổi tổ đội thì bản trong bộ nhớ đã là bản mới của họ: ghi bản đó, không ghi đè bản cũ.
+			save(squads[id] or pending)
+			task.wait(Config.store.saveGap)
+		end
+		storing[id] = nil
+	end)
+end
+
+-- Người vào, rời tổ đội đổi: lưu và báo server khác ngay, gửi bảng.
 local function commit(squad: Types.Squad)
 	setAttribute(squad)
 	push(squad)
-	task.spawn(function()
-		SquadStoreService.save(squad)
-		SquadStoreService.publish({ t = "changed", squad = squad.id, job = game.JobId })
-	end)
+	dirty[squad.id] = nil -- lần ghi này đã gồm cả phần đang chờ
+	task.spawn(save, squad)
+end
+
+-- Chỉ đổi lựa chọn trong bảng (trận, sẵn sàng, trưởng), bấm được liên tục: gửi bảng ngay, ghi kho có nhịp.
+local function commitSoon(squad: Types.Squad)
+	push(squad)
+	storeSoon(squad)
 end
 
 local function attach(player: Player, squad: Types.Squad)
@@ -202,6 +238,7 @@ local function leaveCurrent(player: Player, quiet: boolean?): Types.Squad?
 	if Squad.size(squad) == 1 then
 		squadOf[player] = nil
 		release(squad.id)
+		dirty[squad.id] = nil -- không để lần ghi đang chờ dựng lại bản vừa xóa
 		task.spawn(SquadStoreService.remove, squad.id)
 		return nil
 	end
@@ -558,7 +595,7 @@ local function onGiveLead(player: Player, target: any)
 				notify(mate, "squad.new_leader", { name = nameOf(squad.leader) })
 			end
 		end
-		commit(squad)
+		commitSoon(squad)
 	end
 end
 
@@ -571,8 +608,9 @@ local function onPick(player: Player, value: any)
 	if not RaidPick.validate(CATALOG, pick, IS_DEV) then
 		return
 	end
-	if Squad.setPick(squad, player.UserId, pick) then
-		commit(squad)
+	local before = squad.pick
+	if Squad.setPick(squad, player.UserId, pick) and squad.pick ~= before then
+		commitSoon(squad)
 	end
 end
 
@@ -591,9 +629,12 @@ local function onReady(player: Player, on: any)
 	if squad == nil or type(on) ~= "boolean" then
 		return
 	end
+	local before = squad.ready[player.UserId] == true
 	local ok, reason = Squad.setReady(squad, player.UserId, on, atCarPark(player))
 	if ok then
-		commit(squad)
+		if (squad.ready[player.UserId] == true) ~= before then
+			commitSoon(squad)
+		end
 	elseif reason == "not_at_car" then
 		notify(player, "squad.go_car")
 	end
@@ -709,6 +750,12 @@ local function onMessage(message: SquadStoreService.Message)
 			return
 		end
 		local fromName = nameOf(from)
+		-- Trong lúc chờ trả lời, người này có thể đã vào tổ đội khác hay đang được chuyển đi: trả lại chỗ đã giữ.
+		local mine = squadFor(target)
+		if (mine and Squad.size(mine) > 1) or PlaceService.isSending(target) or DataService.isTraveling(target) then
+			SquadStoreService.publish({ t = "arrive_fail", to = from, from = to, squad = message.squad })
+			return
+		end
 		local inv = InventoryService.get(target)
 		if inv then
 			DataService.saveBody(target, inv)
@@ -771,6 +818,7 @@ end
 -- Cả tổ đội đã được đưa đi vào trận: lưu bản ghi (mọi người đang trong trận) để về căn cứ còn tổ đội.
 function SquadService.started(squad: Types.Squad)
 	Squad.start(squad)
+	dirty[squad.id] = nil -- bản đang chờ là chính tổ đội này, ghi ngay ở dòng dưới
 	SquadStoreService.save(squad)
 end
 

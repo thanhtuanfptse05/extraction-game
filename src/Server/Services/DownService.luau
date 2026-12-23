@@ -330,7 +330,7 @@ local function onReviveHold(player: Player, on: any, target: any)
 		return
 	end
 	local flat = (root.Position - mateRoot.Position) * Vector3.new(1, 0, 1)
-	if flat.Magnitude > Config.reviveRange then
+	if flat.Magnitude > Config.reviveRange or math.abs(root.Position.Y - mateRoot.Position.Y) > Config.reviveHeight then
 		return
 	end
 	if not Downed.startRevive(squad, idOf(player), idOf(mate)) then

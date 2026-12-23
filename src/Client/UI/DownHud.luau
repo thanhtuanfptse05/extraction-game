@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local ChatSpace = require(script.Parent.ChatSpace)
 local Bar = require(script.Parent.Kit.Bar)
 local InputMode = require(script.Parent.InputMode)
 local KeyChip = require(script.Parent.KeyChip)
@@ -307,7 +308,12 @@ function DownHud.create(parent: Instance): Hud
 	local column = Instance.new("Frame")
 	column.Name = "DownColumn"
 	column.AnchorPoint = Vector2.new(0.5, 0)
-	column.Position = UDim2.new(0.5, 0, 0, if touch then 40 else 56)
+	local function placeColumn()
+		local top = if touch then 40 else 56
+		ChatSpace.below(gui, column, top)
+	end
+	placeColumn()
+	ChatSpace.onChanged(placeColumn)
 	column.Size = UDim2.fromOffset(0, 0)
 	column.AutomaticSize = Enum.AutomaticSize.XY
 	column.BackgroundTransparency = 1

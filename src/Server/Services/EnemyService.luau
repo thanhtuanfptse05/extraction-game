@@ -392,9 +392,10 @@ local function think(brain: Brain, now: number)
 			if ready and now - brain.lastAttack >= (brain.def.fireInterval or 0.3) then
 				brain.lastAttack = now
 				local head = brain.model:FindFirstChild("Head")
-				local origin = if head and head:IsA("BasePart")
-					then head.Position + brain.root.CFrame.LookVector
-					else brain.root.Position
+				local eye = if head and head:IsA("BasePart") then head.Position else brain.root.Position
+				-- Đứng sát tường thì nòng nằm trong tường: bắn từ mắt để đạn không xuyên qua.
+				local muzzle = eye + brain.root.CFrame.LookVector
+				local origin = if WeaponService.wallBetween(eye, muzzle) then eye else muzzle
 				local aimPart = target:FindFirstChild("UpperTorso") or target:FindFirstChild("HumanoidRootPart")
 				local aimAt = if aimPart and aimPart:IsA("BasePart") then aimPart.Position else targetPos
 				WeaponService.enemyFire(
@@ -636,7 +637,11 @@ local function wakeSpots(points: { { x: number, z: number } })
 		local spot = pending[index]
 		if EnemySense.nearAny(spot.position.X, spot.position.Z, points, Config.wakeRadius) then
 			table.remove(pending, index)
-			spawnEnemy(spot.def, spot.position)
+			-- Một con dựng lỗi không được làm dừng vòng nghĩ của mọi con khác.
+			local ok, err = pcall(spawnEnemy, spot.def, spot.position)
+			if not ok then
+				Log.warn(`EnemyService: không dựng được {spot.def.id}: {err}`)
+			end
 			made += 1
 			if made >= Config.wakePerTick then
 				return

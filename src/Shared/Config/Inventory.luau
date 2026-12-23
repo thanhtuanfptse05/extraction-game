@@ -12,6 +12,7 @@ return table.freeze({
 	openTime = 1.5, -- giây chờ khi mở vật chứa
 	interactRange = 7, -- stud, phải đứng gần thế này mới lục, nhặt
 	closeRange = 10, -- đi xa hơn thì màn chuyển đồ tự đóng
+	reachHeight = 8, -- TẠM: stud chênh cao tối đa giữa người và thứ lục được (không lục xuyên sàn)
 	stillTolerance = 1.5, -- stud, nhúc nhích quá thì hủy mở
 	useWalkMul = 0.5, -- đi chậm lại khi đang dùng đồ
 	dropDistance = 3, -- vứt đồ ra trước mặt

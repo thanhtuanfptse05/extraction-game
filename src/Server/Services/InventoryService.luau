@@ -112,6 +112,8 @@ function InventoryService.load(player: Player): Types.Inventory?
 	local loaded, orphans = Profile.unpackInventory(data.body, Items.byId)
 	DataService.keepOrphans(player, orphans)
 	inventories[player] = loaded
+	-- Ghi lại ngay: món vừa cất vào orphans không được nằm ở hai chỗ nếu server sập trước giao dịch đầu tiên.
+	DataService.saveBody(player, loaded)
 	InventoryService.changed(player)
 	return loaded
 end
