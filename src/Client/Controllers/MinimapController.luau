@@ -23,6 +23,7 @@ local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local MapScreen = require(script.Parent.Parent.UI.MapScreen)
+local MateRoster = require(script.Parent.Parent.UI.MateRoster)
 local Minimap = require(script.Parent.Parent.UI.Minimap)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -161,6 +162,23 @@ function MinimapController:Start()
 	end
 	player.CharacterAdded:Connect(watchCharacter)
 
+	-- Đồng đội còn trong trận (sống hay gục, UI/MateRoster): chấm xanh lam (bản vẽ GĐ3.1-3 mục 3).
+	local matePoints: { Minimap.MatePoint } = {}
+	local function updateMates()
+		table.clear(matePoints)
+		for _, other in MateRoster.get() do
+			local model = if other.Parent then other.Character else nil
+			local mateRoot = model and model:FindFirstChild("HumanoidRootPart")
+			if mateRoot and mateRoot:IsA("BasePart") then
+				table.insert(matePoints, { x = mateRoot.Position.X, z = mateRoot.Position.Z })
+			end
+		end
+		map.setMates(matePoints)
+		if screen.isOpen() then
+			screen.setMates(matePoints)
+		end
+	end
+
 	local wasRoom = false
 	RunService.RenderStepped:Connect(function()
 		local character = player.Character
@@ -186,6 +204,7 @@ function MinimapController:Start()
 		if screen.isOpen() then
 			screen.setPlayer(root.Position.X, root.Position.Z, look.X, look.Z)
 		end
+		updateMates()
 	end)
 end
 

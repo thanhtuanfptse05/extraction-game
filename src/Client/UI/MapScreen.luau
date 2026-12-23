@@ -33,6 +33,8 @@ export type MapScreen = {
 	close: () -> (),
 	isOpen: () -> boolean,
 	setPlayer: (x: number?, z: number?, lookX: number?, lookZ: number?) -> (),
+	-- Đồng đội (x, z theo stud): chấm xanh lam (bản vẽ GĐ3.1-3 mục 3).
+	setMates: (points: { { x: number, z: number } }) -> (),
 	-- Người chơi bấm nút đóng hay bấm ra ngoài bảng.
 	onCloseRequest: (callback: () -> ()) -> (),
 }
@@ -51,6 +53,7 @@ local DARK = Color3.fromHex("#0B1A10")
 local INK = Color3.fromHex("#2F2A26")
 local ZONE_COLORS = { "#CFE0FF", "#FFE2B8", "#D6F0C8", "#F6D5D5", "#E6DAF6", "#FFF3B8", "#D2F1F0" }
 local DIM = Color3.fromRGB(8, 12, 18)
+local MATE = Color3.fromHex("#3B82F6")
 
 type Look = { size: number, legend: number, pad: number, gap: number, close: number, title: string, text: string }
 
@@ -271,6 +274,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	closeButton.instance.Position = UDim2.fromScale(1, 0)
 
 	local legendRows: { Frame } = {}
+	local mateDots: { Frame } = {}
 	local function legendRow(order: number, key: string, icon: (Frame) -> ())
 		local row = Instance.new("Frame")
 		row.Name = key
@@ -502,6 +506,11 @@ function MapScreen.create(parent: Instance): MapScreen
 				swatch(holder, Color3.fromHex(ZONE_COLORS[1]), LINE)
 			end)
 		end
+		if place == "raid" then
+			legendRow(6, "map.legend_mate", function(holder)
+				swatch(holder, MATE, DARK, true, 14, 14)
+			end)
+		end
 		legendRow(9, "map.legend_view", function(holder)
 			swatch(holder, Color3.new(1, 1, 1), LINE, true, 16, 16)
 		end)
@@ -559,6 +568,36 @@ function MapScreen.create(parent: Instance): MapScreen
 				label.TextTransparency = if under then 0.65 else 0
 				label.TextStrokeTransparency = if under then 0.8 else 0
 				label.BackgroundTransparency = if label.TextScaled then 1 elseif under then 0.85 else LABEL_BG
+			end
+		end,
+		setMates = function(points: { { x: number, z: number } })
+			-- Vẽ lại bản đồ (draw) xóa cả các chấm cũ: tạo lại chấm nào đã mất.
+			for index = 1, math.max(#points, #mateDots) do
+				local point = points[index]
+				local dot: Frame? = mateDots[index]
+				if point then
+					if dot == nil or dot.Parent ~= area then
+						if dot then
+							dot:Destroy()
+						end
+						local created = Instance.new("Frame")
+						created.Name = "Mate" .. index
+						created.AnchorPoint = Vector2.new(0.5, 0.5)
+						created.Size = UDim2.fromOffset(if touch then 12 else 16, if touch then 12 else 16)
+						created.BackgroundColor3 = MATE
+						created.ZIndex = 7
+						created.Parent = area
+						corner(created, UDim.new(0.5, 0))
+						line(created, DARK, 2)
+						mateDots[index] = created
+						dot = created
+					end
+					local shown = dot :: Frame
+					shown.Position = toMap(point.x, point.z)
+					shown.Visible = true
+				elseif dot then
+					dot.Visible = false
+				end
 			end
 		end,
 		onCloseRequest = function(callback: () -> ())
