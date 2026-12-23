@@ -34,6 +34,9 @@ function SquadChip.create(): SquadChip
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- như nhãn khu (UI/BaseHud)
 	gui.AutoLocalize = false -- chỉ có tên người, không dịch
 	gui.DisplayOrder = 10
+	-- Sibling: con vẽ trên khung cha. Global (mặc định của Instance.new) đưa nền trắng của thẻ (ZIndex 2) lên trên ảnh,
+	-- tên, vương miện (ZIndex 1): chạy thử hai người 23/12 thẻ chỉ còn ô trắng trống.
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local uiScale = Scale.attach(gui)
 
 	local row = Instance.new("Frame")
