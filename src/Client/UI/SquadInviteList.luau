@@ -5,6 +5,7 @@
 -- không có nút.
 --   * Rộng 380 (điện thoại 330), đệm 14 (8 10). Nội dung tính ở Util/SquadPanel.inviteList (có test).
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -60,6 +61,8 @@ function SquadInviteList.create(): InviteList
 	local lastSent: { [number]: number } = {}
 	local lastNow = 0
 	local body: Frame? = nil
+	local keptHead: Frame? = nil
+	local keptPhone = false
 
 	local function close()
 		if not gui.Enabled then
@@ -73,17 +76,11 @@ function SquadInviteList.create(): InviteList
 		end
 	end
 
+	local shown = "" -- nội dung đang vẽ; giống hệt thì không dựng lại (nút Mời, ✕ không bị thay giữa cú bấm)
+
 	local function build()
-		local old = body
-		if old then
-			old:Destroy()
-		end
 		local phone = InputMode.touchOnly()
 		local width = if phone then 330 else 380
-		-- Đè lên cột Tổ đội của bảng điều khiển: bên phải giữa màn (bảng PC rộng 1120, điện thoại 756).
-		root.AnchorPoint = Vector2.new(1, 0.5)
-		root.Position = UDim2.new(0.5, if phone then 372 else 556, 0.5, 0)
-		root.Size = UDim2.fromOffset(width, 0)
 		if not tabChosen then
 			local friends, here = 0, 0
 			local known: { Types.InviteTarget } = lastTargets or {}
@@ -94,6 +91,23 @@ function SquadInviteList.create(): InviteList
 			tab = if friends == 0 and here > 0 then "base" else "friends"
 		end
 		local list = SquadPanel.inviteList(lastTargets or {}, tab, lastNow, lastSent, Text.get)
+		local sign = HttpService:JSONEncode({ list = list, tab = tab, phone = phone } :: { [string]: any })
+		if body and sign == shown then
+			return
+		end
+		shown = sign
+		local old = body
+		if old then
+			local kept = keptHead
+			if kept then
+				kept.Parent = nil
+			end
+			old:Destroy()
+		end
+		-- Đè lên cột Tổ đội của bảng điều khiển: bên phải giữa màn (bảng PC rộng 1120, điện thoại 756).
+		root.AnchorPoint = Vector2.new(1, 0.5)
+		root.Position = UDim2.new(0.5, if phone then 372 else 556, 0.5, 0)
+		root.Size = UDim2.fromOffset(width, 0)
 
 		local made = Instance.new("Frame")
 		made.Name = "Body"
@@ -111,20 +125,33 @@ function SquadInviteList.create(): InviteList
 		layout.Padding = UDim.new(0, if phone then 6 else 8)
 		layout.Parent = made
 
-		local head = SquadBits.box({ name = "Head", parent = made, order = 1, list = "h", gap = 8 })
-		local headList = head:FindFirstChildOfClass("UIListLayout") :: UIListLayout
-		headList.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
-		SquadBits.text({
-			name = "Title",
-			text = Text.get("squad.invite_title"),
-			px = if phone then 15 else 19,
-			weight = 800,
-			order = 1,
-			parent = head,
-		})
-		local closeButton = RedButton.create("Close", if phone then 30 else 34, nil, head)
-		closeButton.instance.LayoutOrder = 2
-		closeButton.onClick(close)
+		-- Dòng đầu (tên, nút ✕) giữ nguyên qua các lần dựng lại mỗi giây: dựng lại nút giữa lúc bấm và lúc thả thì mất
+		-- cú bấm (chạy thử hai người 23/12: 3 lần bấm ✕ mới đóng được một). Chỉ dựng mới khi đổi máy hay ngôn ngữ.
+		local head = keptHead
+		if head == nil or keptPhone ~= phone then
+			if head then
+				head:Destroy()
+			end
+			local fresh = SquadBits.box({ name = "Head", parent = nil, order = 1, list = "h", gap = 8 })
+			local headList = fresh:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+			headList.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
+			SquadBits.text({
+				name = "Title",
+				text = Text.get("squad.invite_title"),
+				px = if phone then 15 else 19,
+				weight = 800,
+				order = 1,
+				parent = fresh,
+			})
+			local closeButton = RedButton.create("Close", if phone then 30 else 34, nil, fresh)
+			closeButton.instance.LayoutOrder = 2
+			closeButton.onClick(close)
+			SquadBits.hitArea(closeButton.instance, 44, close).Name = "CloseHit"
+			head = fresh
+			keptHead = fresh
+			keptPhone = phone
+		end
+		(head :: Frame).Parent = made
 
 		-- Hai thẻ (.tabs): thẻ đang mở nền trắng, thẻ kia nền tối 10%.
 		local tabs = SquadBits.box({ name = "Tabs", parent = made, order = 2, list = "h", gap = 6 })
@@ -307,6 +334,12 @@ function SquadInviteList.create(): InviteList
 
 	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	Text.onLanguageChanged(function()
+		local kept = keptHead
+		keptHead = nil
+		if kept then
+			kept:Destroy()
+		end
+		shown = ""
 		if gui.Enabled then
 			build()
 		end

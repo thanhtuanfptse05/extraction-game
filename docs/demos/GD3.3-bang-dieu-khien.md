@@ -25,6 +25,7 @@ Bảng điều khiển thay bảng "Vào trận" hiện tại ở xe: chọn map
 - PR 146 (logic thuần), PR 151 (server), PR UI: `UI/RaidPanel` (bảng), `UI/SquadInviteList`, `UI/SquadInviteCard`, `UI/SquadBits` (mảnh hình chung), `Util/SquadPanel` (nội dung bảng, có test), `Controllers/RaidGateController`, `Controllers/SquadInviteController`.
 - Khác bản vẽ (luật thắng bản vẽ, ghi ở `GD3-can-quyet-dinh.md` T13, T14): giáp thân tối thiểu là dòng điều kiện riêng; điện thoại vẫn có nút Trao quyền trưởng.
 - Thẻ tổ đội ở căn cứ (bản vẽ 2 mục 4): `UI/SquadChip`, dưới nhãn khu vực, báo ngắn dời xuống dưới thẻ (PR 155).
+- Thử hai người 23/12 trên TJOL (main ed6f6c3, kho giả): mời, từ chối, hết hạn, nhận lời, bảng 2/2 trên điện thoại và PC, Sẵn sàng, Trao quyền trưởng, Rời tổ đội, báo ngắn dưới thẻ đều đạt; không dòng đỏ nào của code game. Sửa sau lượt đó: thẻ tổ đội trống (P2), danh sách mời không tự đóng khi đủ người, ✕ khó bấm, vùng chạm ✕ nhỏ hơn 44 (P3). Ảnh: thư mục chạy thử `gd3-hai-nguoi-20261223-1932`.
 
 ## Không làm trong task này
 PvP (hàng chờ, đồng hồ): GĐ7. Map thứ hai. Đổi cách chọn điểm rút (luật tạm A23 thuộc luồng map).
