@@ -18,6 +18,7 @@ local Panel = require(script.Parent.Kit.Panel)
 local RoomChip = require(script.Parent.RoomChip)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
+local UIState = require(script.Parent.UIState)
 
 export type Actions = {
 	arrange: () -> (),
@@ -75,6 +76,14 @@ function RoomHud.create(actions: Actions): Hud
 	InputMode.onChanged(layout)
 	arrangeButton.activated:Connect(actions.arrange)
 
+	-- Nút chỉ hiện khi không có màn nào khác đang mở (chạy thử cuối GĐ2: mở rương, giá, hòm thì nút lòi nửa ra mép phải
+	-- màn túi đồ).
+	local canArrange = false
+	local function showArrange()
+		arrangeButton.instance.Visible = canArrange and not UIState.anyOpen()
+	end
+	UIState.onChanged(showArrange)
+
 	-- Bảng nằm nghỉ (bản vẽ 3b khung 4, kiểu `.prog`): rộng 330, đệm 10 x 12, bo 14, gờ 4; hàng chữ 14 đậm "Nằm nghỉ"
 	-- trái, "+2 máu mỗi giây" phải; thanh máu mảnh 12; nút nhỏ Dậy (F).
 	local rest = Instance.new("Frame")
@@ -83,6 +92,8 @@ function RoomHud.create(actions: Actions): Hud
 	rest.Position = UDim2.new(0.5, 0, 0, 120)
 	rest.Size = UDim2.fromOffset(330, 0)
 	rest.AutomaticSize = Enum.AutomaticSize.Y
+	rest.BackgroundTransparency = 1 -- khung ngoài chỉ giữ gờ và mặt bảng (chạy thử cuối GĐ2: thấy nền chữ nhật tối)
+	rest.BorderSizePixel = 0
 	rest.Visible = false
 	rest.Parent = gui
 	Panel.lip(rest, 14, Tokens.size.buttonLip)
@@ -158,7 +169,8 @@ function RoomHud.create(actions: Actions): Hud
 	return {
 		setRoom = function(owner: number, guest: boolean, arranging: boolean)
 			tag.Visible = owner ~= 0 and not arranging
-			arrangeButton.instance.Visible = owner ~= 0 and not guest and not arranging
+			canArrange = owner ~= 0 and not guest and not arranging
+			showArrange()
 			if owner == 0 then
 				return
 			end

@@ -25,6 +25,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local ArrangeScreen = require(script.Parent.Parent.UI.ArrangeScreen)
 local ElevatorPanel = require(script.Parent.Parent.UI.ElevatorPanel)
 local RoomHud = require(script.Parent.Parent.UI.RoomHud)
+local Toast = require(script.Parent.Parent.UI.Toast)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local RoomController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
@@ -215,6 +216,13 @@ local function onTriggered(prompt: ProximityPrompt)
 	elseif kind == "door" then
 		Net.event("ElevatorGo"):FireServer(nil)
 	elseif kind == "bed" and ownerOf(prompt) == player.UserId then
+		-- Đầy máu thì không nằm (server cũng từ chối), báo ngắn cho người chơi biết (TẠM, luồng điều phối GĐ2 quyết 23/12).
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health >= humanoid.MaxHealth then
+			Toast.show("bed.full_health")
+			return
+		end
 		Net.event("BedRest"):FireServer(true)
 	end
 end
