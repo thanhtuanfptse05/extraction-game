@@ -3,6 +3,7 @@
 -- Luật chọn chưa có trong thiết kế: thứ tự và ngưỡng là thông số TẠM trong Config/Touch.quickPick.
 --   1. Trạng thái xấu đang có (theo thứ tự server gửi) mà một ngăn có món chữa riêng trạng thái đó.
 --   2. Máu dưới lowHealth: món hồi máu.  3. Khát dưới lowThirst: món giải khát.  4. Đói dưới lowHunger: món ăn.
+--   Khát, đói: lấy món bù nhiều nhất (chạy thử 23/12: khát mà nút chọn đồ hộp ở ngăn trước, bỏ qua chai nước).
 --   Bốn trường hợp trên là "gấp": nút có viền đỏ và chữ việc sẽ làm.
 --   5. Không gấp: món hồi máu đầu tiên, không có thì món đầu tiên trong ngăn.
 -- Logic thuần, test bằng Lune (tests/QuickPick.spec.luau).
@@ -44,6 +45,25 @@ local function firstWith(
 	return nil
 end
 
+-- Ngăn có món bù nhiều nhất; bằng nhau thì ngăn đứng trước.
+local function mostWith(
+	quick: { [number]: Types.Stack },
+	count: number,
+	defs: { [string]: Types.ItemDef },
+	amount: (Types.ItemUse) -> number
+): number?
+	local best: number? = nil
+	local most = 0
+	for slot = 1, count do
+		local use = useOf(quick[slot], defs)
+		local value = if use then amount(use) else 0
+		if value > most then
+			best, most = slot, value
+		end
+	end
+	return best
+end
+
 -- `quick`: các ngăn (Inventory.quick), `count`: số ngăn đang có. Không có món nào thì nil.
 function QuickPick.pick(
 	quick: { [number]: Types.Stack },
@@ -70,16 +90,16 @@ function QuickPick.pick(
 		end
 	end
 	if needs.thirst < limits.lowThirst then
-		local slot = firstWith(quick, count, defs, function(use)
-			return (use.thirst or 0) > 0
+		local slot = mostWith(quick, count, defs, function(use)
+			return use.thirst or 0
 		end)
 		if slot then
 			return { slot = slot, urgent = true, reason = "drink" }
 		end
 	end
 	if needs.hunger < limits.lowHunger then
-		local slot = firstWith(quick, count, defs, function(use)
-			return (use.hunger or 0) > 0
+		local slot = mostWith(quick, count, defs, function(use)
+			return use.hunger or 0
 		end)
 		if slot then
 			return { slot = slot, urgent = true, reason = "eat" }

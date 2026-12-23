@@ -41,6 +41,7 @@ local Movement = {
 		walkMul = 0.5, -- đi chậm còn một nửa; đang ngắm thì lấy số chậm hơn trong hai số
 		spreadMul = 0.7, -- độ lệch khi bắn còn 70%
 		seconds = 0.2, -- thời gian chuyển giữa đứng và ngồi
+		legSwing = 0.4, -- chân đung đưa theo hoạt ảnh đi còn bấy nhiêu phần, để bàn chân không lún sâu dưới đất
 	},
 
 	-- Súng trước camera khi ngắm góc nhìn thứ nhất (D-106, giống PUBG). Số TẠM, đơn vị stud (Util/AimView).
