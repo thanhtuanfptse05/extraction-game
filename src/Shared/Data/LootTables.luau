@@ -80,13 +80,14 @@ local list: { Types.LootTable } = {
 		},
 	},
 	{
-		-- Câu hỏi 5: xác lính có súng mẫu và một ít đạn.
+		-- Balo của xác lính: đồ để bán (D-105). Súng, đạn, giáp, đồ y tế lính đang mang thì theo tỷ lệ trong
+		-- Config/Enemies.corpseKeep.
 		id = "loot_soldier_corpse",
-		rolls = { min = 1, max = 1 },
+		rolls = { min = 1, max = 2 },
 		entries = {
-			{ item = "ammo_rifle_sample", weight = 1, min = 10, max = 25 },
+			{ item = "item_parts", weight = 3, min = 1, max = 1 },
+			{ item = "item_old_watch", weight = 1, min = 1, max = 1 },
 		},
-		guaranteed = { { item = "wpn_rifle_sample", count = 1 } },
 	},
 	{
 		-- D-009: xác quái có thịt, da, xương, răng.

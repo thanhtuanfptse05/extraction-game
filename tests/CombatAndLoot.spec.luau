@@ -55,8 +55,24 @@ return function(t)
 		end
 	end)
 
-	t.test("bốc đồ: xác lính luôn có súng mẫu", function()
-		local stacks = LootRoll.roll(LootTables.byId.loot_soldier_corpse, function(a, _b)
+	t.test("bốc đồ: balo của xác chỉ ra đồ để bán (D-105)", function()
+		for _, id in { "loot_soldier_corpse", "loot_monster_corpse" } do
+			local loot = LootTables.byId[id]
+			t.ok(loot.rolls.min >= 1, id)
+			t.eq(loot.guaranteed, nil)
+			for _, entry in loot.entries do
+				t.eq(Items.byId[entry.item].kind, "loot", entry.item)
+			end
+		end
+	end)
+
+	t.test("bốc đồ: món luôn có ra trước", function()
+		local stacks = LootRoll.roll({
+			id = "loot_test",
+			rolls = { min = 1, max = 1 },
+			entries = { { item = "ammo_rifle_sample", weight = 1, min = 10, max = 25 } },
+			guaranteed = { { item = "wpn_rifle_sample", count = 1 } },
+		}, function(a, _b)
 			return a
 		end)
 		t.eq(stacks[1].id, "wpn_rifle_sample")

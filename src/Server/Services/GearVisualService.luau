@@ -2,7 +2,7 @@
 -- Đồ hiện trên người (phiếu docs/demos/GD1.5-phan-con-lai.md; D-019, D-026, D-068).
 --   * Người chơi: giáp thân, vật đội đầu, balo và súng không cầm trên tay (đeo sau lưng); dao không hiện khi cất.
 --     Dựng lại khi túi đồ đổi (InventoryService.onChanged) hoặc món đang cầm đổi (thuộc tính Held).
---   * Lính: giáp thân và giáp đầu theo dữ liệu kẻ địch (EnemyDef.armor, EnemyDef.helmet).
+--   * Lính: giáp thân và giáp đầu đang mặc thật (CombatService.wornStack), vì mỗi người lính mặc một bộ khác nhau (D-104).
 --   * Model lấy từ Models/Spawner (luồng đưa model vào game): model thật khi đã nạp, chưa có thì khối xám đúng cỡ;
 --     model thật nạp xong thì tự thay.
 --   * Hai điểm súng sau lưng (BackWeapon1Attachment, BackWeapon2Attachment, hợp đồng Contracts/Assets) do service
@@ -16,11 +16,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.GearVisual)
-local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local GearVisual = require(ReplicatedStorage.Shared.Util.GearVisual)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
+local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
 
 local GearVisualService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
@@ -229,19 +229,16 @@ local function onCharacter(player: Player, character: Model)
 	refreshPlayer(player)
 end
 
--- Lính: giáp theo dữ liệu kẻ địch. Lính cầm súng trên tay nên không có súng sau lưng.
+-- Lính: giáp đang mặc thật (mỗi người lính bốc một bộ lúc sinh ra, D-104). Lính cầm súng trên tay nên không có súng sau lưng.
 local function onEnemy(model: Model)
-	local id = model:GetAttribute("EnemyId")
-	local def = if type(id) == "string" then Enemies.byId[id] else nil
-	if def == nil then
-		return
-	end
 	local equipment: { [string]: string } = {}
-	if def.armor then
-		equipment.armor = def.armor
+	local armor = CombatService.wornStack(model, "body")
+	if armor then
+		equipment.armor = armor.id
 	end
-	if def.helmet then
-		equipment.head = def.helmet
+	local helmet = CombatService.wornStack(model, "head")
+	if helmet then
+		equipment.head = helmet.id
 	end
 	refresh(model, GearVisual.plan(equipment, nil))
 	model.AncestryChanged:Connect(function(_, parent)

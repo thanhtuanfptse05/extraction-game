@@ -28,4 +28,52 @@ return table.freeze({
 	wakePerTick = 6, -- mỗi nhịp nghĩ sinh nhiều nhất chừng này con, tránh khựng máy chủ
 	-- Kẻ địch đang nhàn mà mọi người chơi ở xa hơn sleepRadius thì đứng yên, không nghĩ, không tìm đường.
 	sleepRadius = 450,
+
+	-- Mỗi người lính bốc một bộ đồ lúc sinh ra, cấp càng cao càng hiếm; cấp 4 là lính tinh anh (D-104).
+	-- TẠM cả bảng: hệ thống đồ chưa làm thật, sau này thay ở đây.
+	soldierOutfits = {
+		{
+			weight = 40,
+			enemy = "enemy_soldier_basic",
+			armor = "gear_armor_t1",
+			helmet = "gear_helmet_t1",
+			ammo = "ammo_rifle_sample",
+		},
+		{
+			weight = 30,
+			enemy = "enemy_soldier_basic",
+			armor = "gear_armor_t2",
+			helmet = "gear_helmet_t2",
+			ammo = "ammo_rifle_t2",
+		},
+		{
+			weight = 20,
+			enemy = "enemy_soldier_basic",
+			armor = "gear_armor_t3",
+			helmet = "gear_helmet_t3",
+			ammo = "ammo_rifle_t3",
+		},
+		{
+			weight = 10,
+			enemy = "enemy_soldier_heavy",
+			armor = "gear_armor_t4",
+			helmet = "gear_helmet_t3",
+			ammo = "ammo_rifle_t4",
+		},
+	},
+	-- Món lính đang mang còn lại trong xác với tỷ lệ này, không phải lúc nào cũng đủ (D-105). TẠM cả bảng.
+	-- Đồ bán trong balo của xác bốc theo bảng loot_soldier_corpse (Data/LootTables), không theo bảng này.
+	corpseKeep = {
+		weapon = 0.35,
+		armor = 0.5,
+		helmet = 0.5,
+		ammo = 0.7,
+		ammoCount = { min = 10, max = 25 },
+		pocket = {
+			{ item = "med_bandage", chance = 0.3 },
+			{ item = "med_first_aid", chance = 0.1 },
+			{ item = "item_canned_food", chance = 0.15 },
+			{ item = "item_water_bottle", chance = 0.15 },
+		},
+	},
 })
