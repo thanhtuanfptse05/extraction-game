@@ -217,11 +217,11 @@ local function leftRaid(player: Player)
 		return
 	end
 	local userId = player.UserId
-	local squad = SquadStoreService.update(id, function(squad: Types.Squad): boolean
-		if not Squad.has(squad, userId) then
+	local squad = SquadStoreService.update(id, function(stored: Types.Squad): boolean
+		if not Squad.has(stored, userId) then
 			return false
 		end
-		Squad.remove(squad, userId)
+		Squad.remove(stored, userId)
 		return true
 	end)
 	SquadStoreService.forgetUser(userId, id)
