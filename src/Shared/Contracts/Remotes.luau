@@ -191,6 +191,50 @@ local Remotes: { [string]: RemoteSpec } = {
 	StarterOpen = { direction = "toServer", args = {}, rate = 2 },
 	StarterView = { direction = "toClient", args = { "view: StarterView?" } },
 	StarterClaim = { direction = "toServer", args = {}, rate = 1 },
+
+	-- Tổ chức trận PvE (hợp đồng GĐ3.0). Server kiểm mọi thứ: hồ sơ đã tải, còn sống, đúng place, quyền trưởng,
+	-- lời mời còn hạn, khoảng cách tới bãi xe. Báo ngắn (mời bị từ chối, căn cứ đầy...) đi qua Notice với khóa squad.*.
+	-- Ở căn cứ. Nhận: SquadService (luồng tổ đội và bảng điều khiển).
+	-- Mở bảng điều khiển ở xe (thay bảng "Vào trận" GĐ2): server kiểm đứng gần cổng rồi gửi SquadState.
+	RaidPanelOpen = { direction = "toServer", args = {}, rate = 2 },
+	-- Tổ đội và bảng của người này; server gửi lại mỗi khi có gì đổi. nil = đóng bảng (đi xa xe vẫn giữ tổ đội).
+	SquadState = { direction = "toClient", args = { "squad: SquadView?", "open: boolean (bảng đang mở)" } },
+	-- Trưởng (hay người đi một mình) chọn map, mức độ, chế độ. Đổi lựa chọn thì mọi người mất sẵn sàng.
+	SquadPick = {
+		direction = "toServer",
+		args = { 'pick: { map: string, level: "easy" | "normal" | "hard", mode: "pve" | "pvp" }' },
+		rate = 4,
+	},
+	-- Thành viên bấm Sẵn sàng hay Hủy sẵn sàng; chỉ nhận khi đứng ở bãi xe (D-102).
+	SquadReady = { direction = "toServer", args = { "on: boolean" }, rate = 4 },
+	-- Danh sách mời (hai thẻ Bạn bè, Cùng căn cứ). InviteListOpen xin, InviteList trả (nil = đóng).
+	InviteListOpen = { direction = "toServer", args = {}, rate = 1 },
+	InviteList = { direction = "toClient", args = { "targets: { InviteTarget }?" } },
+	-- Mời một người (bạn bè ở bất kỳ căn cứ nào, hay người cùng căn cứ); lời mời hết hạn sau Config (30 giây, D-101).
+	SquadInvite = { direction = "toServer", args = { "target: number (userId)" }, rate = 2 },
+	-- Lời mời người này đang nhận (nil = hết hạn, bị hủy hay đã trả lời).
+	SquadInviteShow = { direction = "toClient", args = { "invite: SquadInviteView?" } },
+	-- Trả lời lời mời của `from`. Nhận lời từ căn cứ khác thì server chuyển người đó sang căn cứ của người mời.
+	SquadAnswer = { direction = "toServer", args = { "from: number (userId)", "accept: boolean" }, rate = 4 },
+	SquadLeave = { direction = "toServer", args = {}, rate = 2 },
+	SquadGiveLead = { direction = "toServer", args = { "target: number (userId)" }, rate = 2 },
+	-- NewRaid (đã có) nay là nút "Vào trận" của trưởng: server kiểm cả tổ đội đủ điều kiện, có mặt, sẵn sàng, rồi
+	-- đưa cả tổ đội vào cùng một server trận riêng.
+
+	-- Trong trận. Nhận: DownService (luồng gục, cứu và đồng đội).
+	-- Đồng đội trong trận: tên, trạng thái, máu (thẻ đồng đội, bản vẽ GĐ3.1-3). Gửi khi vào trận và mỗi khi đổi.
+	MateList = {
+		direction = "toClient",
+		args = { "mates: { { userId: number, name: string, state: MateState } }" },
+	},
+	-- Giữ F (điện thoại: giữ nút tương tác) gần đồng đội gục: on = true bắt đầu, false thả. `target` là userId người
+	-- gục. Server đếm 7 giây (D-101), kiểm khoảng cách và đứng yên; thả, nhích đi hay ra xa là dừng.
+	ReviveHold = { direction = "toServer", args = { "on: boolean", "target: number? (userId)" }, rate = 6 },
+	-- Người gục giữ phím bỏ cuộc: on = true bắt đầu, false thả. Server đếm Config (2 giây, TẠM) rồi cho chết hẳn.
+	GiveUpHold = { direction = "toServer", args = { "on: boolean" }, rate = 6 },
+	-- Chết hay rút trước: xem đồng đội `target` (userId), nil = thôi xem. Server đặt ReplicationFocus. Về căn cứ thì
+	-- dùng ReturnToBase như cũ.
+	WatchMate = { direction = "toServer", args = { "target: number? (userId)" }, rate = 4 },
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

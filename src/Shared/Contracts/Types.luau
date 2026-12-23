@@ -9,6 +9,8 @@
 --     (bắt buộc); đồ sửa giáp, đèn, đồ y tế chữa trạng thái xấu; kẻ địch mặc giáp; kiểu trúng đòn HitInfo;
 --     trạng thái xấu StatusId; món trỏ tới model bằng `model`. Hợp đồng model ở Contracts/Assets, tên thuộc tính
 --     nhân vật ở Contracts/Attributes.
+-- GĐ3.0 (chỉ thêm): tổ đội, lời mời, lựa chọn trận, luật vào, thông tin trận gửi sang server trận, trạng thái
+--     đồng đội.
 -- Kiểu cho asset (bảng màu, luật model, file meta) thêm sau khi Tuán duyệt art bible.
 
 -- Kích thước theo stud, trục Roblox: x ngang, y cao, z sâu.
@@ -348,6 +350,133 @@ export type RaidSummary = {
 	duration: number, -- giây, từ lúc vào trận
 	xp: number?, -- chừa khung kinh nghiệm và cấp, chưa tính
 }
+
+-- Tổ chức trận PvE (hợp đồng GĐ3.0, D-013, D-014, D-020, D-023, D-101, D-102). Chỉ thêm, không tăng version.
+
+-- Mức độ của một map (D-014) và chế độ trận. PvP hiện trong bảng nhưng khóa tới GĐ7.
+export type RaidLevel = "easy" | "normal" | "hard"
+export type RaidMode = "pve" | "pvp"
+
+-- Lựa chọn trận ở bảng điều khiển bãi xe. `map` là khóa trong Config/RaidMaps.maps.
+export type RaidPick = {
+	map: string,
+	level: RaidLevel,
+	mode: RaidMode,
+}
+
+-- Luật vào của một mức trên một map (D-014, D-020, D-048, D-067, D-087, D-102). Thiếu trường là không có luật đó.
+--   tierMax: cấp cao nhất của mọi giáp, giáp đầu, đạn, đồ sửa giáp mang theo, cả ô an toàn.
+--   tierMin: cấp thấp nhất của giáp thân đang mặc; không mặc giáp thân là không đạt (D-102).
+--   valueCap: trần giá trị mọi món một người mang vào. valueFloor: sàn giá trị đồ đang mặc và cầm.
+--   Trần và sàn tính riêng từng người; món mòn tính giá theo độ bền còn lại (D-102).
+export type LevelRules = {
+	maxSquad: number, -- số người tối đa một tổ đội (dễ 2; thường, khó 3 làm sau GĐ3)
+	tierMax: number?,
+	tierMin: number?,
+	valueCap: number?,
+	valueFloor: number?,
+}
+
+-- Một map trong bảng điều khiển (Config/RaidMaps.catalog). Thiếu mức trong `levels` là map không có mức đó.
+export type RaidMapInfo = {
+	nameKey: string,
+	levels: { [string]: LevelRules }, -- khóa là RaidLevel
+	devOnly: boolean?, -- true: chỉ hiện ở game Dev (map thử)
+}
+
+-- Một tổ đội (D-013). Đi một mình là tổ đội một người, bảng dùng chung một đường. Bản ghi sống qua các lần đổi
+-- server (giữ ở MemoryStore, luồng tổ đội). `members` theo thứ tự vào; `away`: đang trong trận, chưa về căn cứ
+-- (D-102: phải chờ người đó về mới vào trận mới).
+export type Squad = {
+	id: string,
+	leader: number,
+	members: { number },
+	ready: { [number]: boolean },
+	away: { [number]: boolean },
+	pick: RaidPick,
+}
+
+-- Lời mời vào tổ đội (D-101: hết hạn sau 30 giây). `expires` theo os.time (giây UTC, so được giữa các server).
+-- `fromBase`: số căn cứ của người mời khi người được mời ở căn cứ khác ("Căn cứ" kèm số, game đặt); nil cùng căn cứ.
+export type SquadInvite = {
+	from: number,
+	to: number,
+	squad: string,
+	expires: number,
+	fromBase: number?,
+}
+
+-- Một dòng lỗi điều kiện vào trận (GĐ3.4; bảng nói rõ ai thiếu gì).
+--   "tier": món `item` cấp `tier` vượt `limit` (tierMax); `safe` = món nằm trong ô an toàn.
+--   "armor_min": giáp thân `item` cấp `tier` dưới `limit` (tierMin); `item` nil = không mặc giáp thân.
+--   "cap": giá trị `value` vượt trần `limit`. "floor": giá trị `value` dưới sàn `limit`.
+export type EntryFailKind = "tier" | "armor_min" | "cap" | "floor"
+export type EntryFail = {
+	userId: number,
+	kind: EntryFailKind,
+	limit: number,
+	item: string?,
+	tier: number?,
+	value: number?,
+	safe: boolean?,
+}
+
+-- Một người trong tổ đội, như máy người chơi thấy (Remote SquadState).
+--   where: "here" cùng căn cứ; "other" căn cứ khác; "raid" đang trong trận; "off" không mở game.
+export type SquadWhere = "here" | "other" | "raid" | "off"
+export type SquadMemberView = {
+	userId: number,
+	name: string, -- tên hiển thị, không dịch
+	ready: boolean,
+	where: SquadWhere,
+	value: number?, -- giá trị trang bị tính cho luật vào (số của chính người đó, bảng hiện "Bạn: {value}")
+}
+
+-- Tổ đội và bảng điều khiển như máy người chơi thấy. `fails` rỗng là đủ điều kiện.
+export type SquadView = {
+	id: string,
+	leader: number,
+	maxSquad: number,
+	pick: RaidPick,
+	members: { SquadMemberView },
+	fails: { EntryFail },
+	base: number?, -- số căn cứ đang đứng ("Căn cứ" kèm số)
+}
+
+-- Lời mời như người được mời thấy. `expiresAt` theo giờ server (workspace:GetServerTimeNow).
+export type SquadInviteView = {
+	from: number,
+	fromName: string,
+	expiresAt: number,
+	fromBase: number?, -- có: nhận lời thì được chuyển sang căn cứ này
+}
+
+-- Một dòng trong danh sách mời (bản vẽ GĐ3.1-2, hai thẻ Bạn bè và Cùng căn cứ).
+--   where như SquadWhere, thêm "squad" đã có tổ đội. Chỉ mời được khi where là "here" hoặc "other".
+export type InviteTargetWhere = SquadWhere | "squad"
+export type InviteTarget = {
+	userId: number,
+	name: string,
+	friend: boolean,
+	where: InviteTargetWhere,
+	base: number?,
+	invited: boolean?, -- đã mời, đang chờ trả lời
+}
+
+-- Thông tin trận server căn cứ gửi sang server trận (không đi qua máy người chơi). Mỗi người một bản, khóa theo
+-- userId (Util/RaidTicket, RaidTicketService). Mọi người cùng `raid` vào cùng một server riêng.
+export type RaidTicket = {
+	raid: string, -- ReservedServerId của trận
+	squad: string, -- id tổ đội; đi một mình cũng có
+	leader: number,
+	members: { number },
+	pick: RaidPick,
+	homeBase: number?, -- số căn cứ của trưởng lúc vào trận: hết trận cả tổ đội về đó (D-102)
+	issued: number, -- os.time lúc server căn cứ ghi
+}
+
+-- Trạng thái một người trong trận như đồng đội thấy (D-023, D-101, D-102): thẻ đồng đội, chọn người để xem.
+export type MateState = "alive" | "down" | "dead" | "out"
 
 -- Trạng thái xấu chuẩn của tầng game (D-021). "stun", "pain", "heavy_wound" là ba mức chấn thương.
 local STATUS_IDS: { StatusId } = { "bleeding", "fracture", "stun", "pain", "heavy_wound" }

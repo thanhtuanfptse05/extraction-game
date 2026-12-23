@@ -30,6 +30,14 @@ return {
 	travelInStudio = false,
 	-- Cổng vào trận ở căn cứ: mọi nhắc bấm phím (ProximityPrompt) mang tag này. GĐ2.1: nhắc nằm trên xe ở bãi xe
 	-- (vị trí, cỡ xe, khoảng bấm ở Config/Base.car); căn cứ thật chỉ cần đặt tag này lên nhắc của xe.
+	-- Thông tin trận server căn cứ gửi sang server trận (hợp đồng GĐ3.0, RaidTicketService). Số TẠM.
+	ticket = {
+		store = "RaidTicket", -- tên HashMap trong MemoryStore
+		lifetime = 600, -- giây MemoryStore giữ bản trước khi tự xóa
+		maxAge = 600, -- giây: bản cũ hơn thì server trận bỏ qua
+		wait = 20, -- giây server trận chờ bản của một người vừa vào trước khi coi là không có
+		retry = 1, -- giây giữa hai lần đọc khi chưa thấy bản
+	},
 	gate = {
 		tag = BaseMarkers.Tags.RaidGate, -- tag CollectionService của ProximityPrompt (Contracts/BaseMarkers)
 		serverSlack = 6, -- stud cộng thêm khi server kiểm khoảng cách (trễ mạng)
