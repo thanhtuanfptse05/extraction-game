@@ -201,4 +201,13 @@ return function(t)
 			t.eq(kinds(failures), "200:tier:vest5,200:cap:-")
 		end
 	)
+	t.test(
+		'cấp giáp thân đang mặc cho dòng "Bạn: cấp N": không mặc là 0, giáp trong balo không tính',
+		function()
+			local inv = kit()
+			t.eq(EntryRules.armorTier(inv, DEFS), 2)
+			inv.equipment.armor = nil
+			t.eq(EntryRules.armorTier(inv, DEFS), 0)
+		end
+	)
 end

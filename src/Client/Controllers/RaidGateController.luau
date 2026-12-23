@@ -1,24 +1,45 @@
 --!strict
--- Cổng vào trận ở place căn cứ (đợt 2 của phiếu GĐ0.5; GĐ2.1: cổng là xe ở bãi xe).
+-- Cổng vào trận ở place căn cứ: xe ở bãi xe (GĐ2.1) mở bảng điều khiển (GĐ3.3, bản vẽ GĐ3.1-1a, 1b, 2).
 -- Nhắc là ProximityPrompt mặc định của Roblox (khối xám tạm); server tạo nó với chữ trống và AutoLocalize tắt, client
 -- đặt chữ theo ngôn ngữ người chơi qua khóa chuỗi.
--- GĐ2.1 (bản vẽ GĐ2.6-4b ô 5): bấm F ở xe mở bảng "Vào trận" (UI/RaidPanel); nút Vào trận gửi Remote NewRaid,
--- RaidGateService kiểm rồi chuyển place. Đi xa khỏi xe, chết hay đang mở màn khác thì bảng đóng.
+--   * Bấm F ở xe: gửi RaidPanelOpen; server kiểm đứng gần xe rồi gửi SquadState(open = true), bảng mở.
+--   * Bảng vẽ theo bản tổ đội server gửi (SquadController) cộng số của chính mình tính từ túi đồ ở máy này
+--     (Util/EntryRules: cấp cao nhất, giáp thân, giá trị). Server vẫn xét lại điều kiện khi vào trận.
+--   * Nút trong bảng gửi Remote: SquadPick, SquadReady, NewRaid, InviteListOpen, SquadInvite, SquadGiveLead,
+--     SquadLeave. Danh sách mời mở đè lên cột Tổ đội.
+--   * Đi xa khỏi xe, chết, mở menu Roblox hay server báo đóng: bảng và danh sách mời đóng.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Places)
+local EntryRules = require(ReplicatedStorage.Shared.Util.EntryRules)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
+local RaidPick = require(ReplicatedStorage.Shared.Util.RaidPick)
+local SquadConfig = require(ReplicatedStorage.Shared.Config.Squad)
+local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
 local RaidPanel = require(script.Parent.Parent.UI.RaidPanel)
+local SquadInviteList = require(script.Parent.Parent.UI.SquadInviteList)
 local UIState = require(script.Parent.Parent.UI.UIState)
+
+local InventoryController = require(script.Parent.InventoryController)
+local SquadController = require(script.Parent.SquadController)
 
 local STATE = "raid_panel" -- tên màn trong UIState (nhả chuột, ẩn HUD)
 local CHECK_EVERY = 0.25 -- giây giữa hai lần xét còn đứng gần xe không
 local LEAVE_SLACK = 2 -- stud thêm ngoài khoảng bấm của nhắc trước khi bảng tự đóng
 local SENT_WAIT = 8 -- giây không mở lại bảng sau khi đã bấm Vào trận (đang chuyển place)
+local OPEN_WAIT = 3 -- giây chờ server mở bảng sau khi bấm F; quá thì bật lại nhắc
+
+local CATALOG: RaidPick.Catalog = { maps = RaidMaps.catalog, panel = RaidMaps.panel }
 
 local RaidGateController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
@@ -48,11 +69,54 @@ local function promptPosition(prompt: ProximityPrompt): Vector3?
 	return nil
 end
 
+-- Số của chính mình cho dòng "Bạn: ..." trong Điều kiện vào trận.
+local function mine(): SquadPanel.Mine
+	local inventory = InventoryController.get()
+	local worn, carried = EntryRules.gearValue(inventory, Items.byId, SquadConfig.entry)
+	return {
+		tier = EntryRules.maxTier(inventory, Items.byId),
+		armorTier = EntryRules.armorTier(inventory, Items.byId),
+		worn = worn,
+		carried = carried,
+	}
+end
+
+local function itemName(id: string): string
+	local def = Items.byId[id]
+	return if def then Text.get(def.nameKey) else id
+end
+
 function RaidGateController:Start()
 	local player = Players.LocalPlayer :: Player
 	local panel = RaidPanel.create()
+	local inviteList = SquadInviteList.create()
+	local isDev = Travel.isDev(Config, game.PlaceId, RunService:IsStudio())
 	local sentAt = -math.huge
-	local openedAt: ProximityPrompt? = nil
+	local openedAt: ProximityPrompt? = nil -- nhắc của xe đang mở bảng (tắt ở máy này lúc bảng mở)
+	local requestedAt = -math.huge
+	local sentUntil: { [number]: number } = {} -- giờ (os.clock) hết hạn lời mời mình đã gửi
+
+	local function render()
+		local view = SquadController.view()
+		if view == nil or not panel.isOpen() then
+			return
+		end
+		local model = SquadPanel.build({
+			view = view,
+			me = player.UserId,
+			catalog = CATALOG,
+			isDev = isDev,
+			mine = mine(),
+			t = Text.get,
+			itemName = itemName,
+			number = Text.number,
+		})
+		panel.render(model, view.pick, CATALOG)
+	end
+
+	local function renderList()
+		inviteList.render(SquadController.targets(), sentUntil, os.clock())
+	end
 
 	-- Lúc bảng mở, nhắc F của xe tắt ở máy này: nhắc bật thì Roblox nhận phím F cho nhắc, bảng không nhận được
 	-- (chạy thử GĐ2 ngày 22/12, bảng gói khởi đầu). Server không đổi gì; đóng bảng thì bật lại.
@@ -62,8 +126,42 @@ function RaidGateController:Start()
 		if prompt then
 			prompt.Enabled = true
 		end
+		inviteList.close()
 		UIState.set(STATE, false)
 	end
+
+	local handlers: RaidPanel.Handlers = {
+		pick = function(pick: Types.RaidPick)
+			Net.event("SquadPick"):FireServer(pick)
+		end,
+		ready = function(on: boolean)
+			Net.event("SquadReady"):FireServer(on)
+		end,
+		enter = function()
+			sentAt = os.clock()
+			Net.event("NewRaid"):FireServer()
+		end,
+		invite = function()
+			Net.event("InviteListOpen"):FireServer()
+			inviteList.open({
+				invite = function(userId: number)
+					sentUntil[userId] = os.clock() + SquadConfig.inviteSeconds
+					Net.event("SquadInvite"):FireServer(userId)
+					renderList()
+				end,
+				closed = function() end,
+			})
+			renderList()
+		end,
+		giveLead = function(userId: number)
+			Net.event("SquadGiveLead"):FireServer(userId)
+		end,
+		leave = function()
+			inviteList.close()
+			Net.event("SquadLeave"):FireServer()
+		end,
+		closed = onClosed,
+	}
 
 	local function openFor(prompt: ProximityPrompt)
 		if panel.isOpen() or os.clock() - sentAt < SENT_WAIT or UIState.anyOpen() then
@@ -71,12 +169,41 @@ function RaidGateController:Start()
 		end
 		openedAt = prompt
 		prompt.Enabled = false
-		UIState.set(STATE, true)
-		panel.open(function()
-			sentAt = os.clock()
-			Net.event("NewRaid"):FireServer()
-		end, onClosed)
+		requestedAt = os.clock()
+		Net.event("RaidPanelOpen"):FireServer()
+		-- Server không mở bảng (đứng xa, chưa tải xong hồ sơ...): bật lại nhắc.
+		task.delay(OPEN_WAIT, function()
+			if openedAt == prompt and not panel.isOpen() then
+				openedAt = nil
+				prompt.Enabled = true
+			end
+		end)
 	end
+
+	SquadController.onView(function(view: Types.SquadView?, open: boolean)
+		if panel.isOpen() then
+			if view == nil or not open then
+				panel.close()
+			else
+				render()
+			end
+		elseif view and open and openedAt and os.clock() - requestedAt < OPEN_WAIT then
+			UIState.set(STATE, true)
+			panel.open(handlers)
+			render()
+		end
+	end)
+	SquadController.onTargets(function()
+		renderList()
+	end)
+	InventoryController.onChanged(render)
+	Text.onLanguageChanged(function()
+		labelAll()
+		render()
+	end)
+	InputMode.onChanged(function()
+		render()
+	end)
 
 	local function watch(instance: Instance)
 		label(instance)
@@ -94,12 +221,16 @@ function RaidGateController:Start()
 		watch(instance)
 	end
 	CollectionService:GetInstanceAddedSignal(Config.gate.tag):Connect(watch)
-	Text.onLanguageChanged(labelAll)
 
-	-- Đóng bảng khi đi xa xe hay nhân vật chết.
+	-- Đóng bảng khi đi xa xe hay nhân vật chết; đếm giây "Đã mời" trong danh sách mời.
 	task.spawn(function()
+		local nextList = 0
 		while true do
 			task.wait(CHECK_EVERY)
+			if inviteList.isOpen() and os.clock() >= nextList then
+				nextList = os.clock() + 1
+				renderList()
+			end
 			local prompt = openedAt
 			if prompt == nil or not panel.isOpen() then
 				continue

@@ -127,6 +127,13 @@ function EntryRules.maxTier(inv: Inventory, defs: Defs): number
 	return best
 end
 
+-- Cấp giáp thân đang mặc (luật cấp tối thiểu chỉ xét món này); 0 khi không mặc. Bảng điều khiển hiện "Bạn: cấp N".
+function EntryRules.armorTier(inv: Inventory, defs: Defs): number
+	local armor = inv.equipment.armor
+	local def = armor and defs[armor.id]
+	return if def and def.kind == "armor" then def.rank or 0 else 0
+end
+
 -- Mọi điều không đạt của một người với luật `rules`. Rỗng là đạt.
 function EntryRules.check(
 	userId: number,
@@ -169,7 +176,7 @@ function EntryRules.check(
 	if tierMin then
 		local armor = inv.equipment.armor
 		local def = armor and defs[armor.id]
-		local tier = if def and def.kind == "armor" then def.rank or 0 else 0
+		local tier = EntryRules.armorTier(inv, defs)
 		if tier < tierMin then
 			table.insert(failures, {
 				userId = userId,

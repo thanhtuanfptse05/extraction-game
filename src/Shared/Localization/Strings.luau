@@ -2501,6 +2501,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Bạn",
 		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
 	},
+	["squad.you_tag"] = {
+		en = "(You)",
+		vi = "(Bạn)",
+		context = "Bảng điều khiển ở bãi xe: cạnh tên chính mình trong thẻ tổ đội (bản vẽ GĐ3.1-1a)",
+	},
 	["squad.you_have"] = {
 		en = "You: {value}",
 		vi = "Bạn: {value}",
