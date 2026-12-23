@@ -35,6 +35,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local LootTables = require(ReplicatedStorage.Shared.Data.LootTables)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Trash = require(ReplicatedStorage.Shared.Util.Trash)
@@ -110,6 +111,9 @@ local function within(player: Player, target: Instance, range: number): boolean
 	local position = positionOf(target)
 	if root == nil or position == nil or target.Parent == nil then
 		return false
+	end
+	if math.abs(position.Y - root.Position.Y) > Config.reachHeight then
+		return false -- tầng khác
 	end
 	return (Vector3.new(position.X, root.Position.Y, position.Z) - root.Position).Magnitude <= range
 end
@@ -323,7 +327,13 @@ local function dropPosition(player: Player): Vector3?
 		return nil
 	end
 	local position = root.Position + root.CFrame.LookVector * Config.dropDistance
-	return Vector3.new(position.X, 0.5, position.Z)
+	local character = player.Character
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = if character then { character } else {}
+	MapRay.apply(params)
+	local ground = workspace:Raycast(position, Vector3.new(0, -Config.reachHeight, 0), params)
+	return Vector3.new(position.X, (if ground then ground.Position.Y else 0) + 0.5, position.Z)
 end
 
 local function nearestDrop(position: Vector3): Drop?

@@ -40,9 +40,10 @@ return function(keyName: string, parent: Instance): Frame
 		label.setValue(KeyLabel((Enum.KeyCode :: any)[keyName]))
 	end
 	refresh()
-	InputMode.onChanged(function()
+	-- Bảng dựng lại nhiều lần: ô phím bị xóa thì thôi nghe.
+	chip.Destroying:Once(InputMode.onChanged(function()
 		refresh()
-	end)
+	end))
 	chip.Parent = parent
 	return chip
 end

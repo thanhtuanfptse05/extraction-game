@@ -6,6 +6,7 @@
 --     khi bạn về căn cứ." và nút "Về căn cứ".
 -- Mọi chữ qua khóa chuỗi; nút rộng theo chữ đã dịch.
 
+local ChatSpace = require(script.Parent.ChatSpace)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
 local Label = require(script.Parent.Kit.Label)
@@ -133,7 +134,11 @@ function WatchScreen.create(parent: Instance): Screen
 	-- Đang xem: thanh trên, nút dưới.
 	local top = card("Watching", gui)
 	top.AnchorPoint = Vector2.new(0.5, 0)
-	top.Position = UDim2.new(0.5, 0, 0, 16)
+	local function placeTop()
+		ChatSpace.below(gui, top, 16)
+	end
+	placeTop()
+	ChatSpace.onChanged(placeTop)
 	top.Visible = false
 	padded(top, 6, 14)
 	list(top, true, 10)

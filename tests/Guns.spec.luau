@@ -160,4 +160,27 @@ return function(t)
 		end
 		t.ok(string.match(Config.holdPose.animation, "^rbxassetid://%d+$") ~= nil, "hoạt ảnh cầm món")
 	end)
+
+	t.test(
+		"nhịp bắn ở server: cho sớm một chút, nhưng bắn sớm mãi vẫn đúng nhịp súng",
+		function()
+			local interval = 0.1
+			local due, shots, now = 0, 0, 100
+			local start = now
+			while now < start + 10 do
+				local ok, nextDue = CombatMath.shotDue(due, now, interval, 0.8)
+				if ok then
+					due = nextDue
+					shots += 1
+				end
+				now += 0.01 -- client sửa gửi liên tục
+			end
+			t.ok(shots <= 10 / interval + 2, `{shots} phát trong 10 giây`)
+			t.ok(shots >= 10 / interval - 2, `{shots} phát trong 10 giây`)
+			-- Một phát tới sớm 15% nhịp vì mạng vẫn được.
+			local _, after = CombatMath.shotDue(0, 5, interval, 0.8)
+			t.eq((CombatMath.shotDue(after, 5 + interval * 0.85, interval, 0.8)), true)
+			t.eq((CombatMath.shotDue(after, 5 + interval * 0.5, interval, 0.8)), false)
+		end
+	)
 end

@@ -65,7 +65,7 @@ local function openChest(player: Player, target: Instance): any
 	if chest == nil or def == nil then
 		return nil
 	end
-	local list, orphans, limit = Stash.open(chest, RoomObjects.byId)
+	local list, orphans, limit = Stash.open(chest, RoomObjects.byId, Items.byId)
 	if keep(player, orphans) then
 		Stash.save(chest, list)
 	end

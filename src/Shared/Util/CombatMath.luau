@@ -49,6 +49,15 @@ function CombatMath.fireInterval(rpm: number): number
 	return 60 / rpm
 end
 
+-- Nhịp bắn ở server. `due` là giờ phát tiếp theo đúng nhịp; cho sớm `tolerance` phần của một nhịp vì độ trễ mạng,
+-- nhưng phần sớm không cộng dồn: bắn sớm mãi vẫn chỉ được đúng nhịp súng. Trả về (được bắn, `due` mới).
+function CombatMath.shotDue(due: number, now: number, interval: number, tolerance: number): (boolean, number)
+	if now < due - interval * (1 - tolerance) then
+		return false, due
+	end
+	return true, math.max(due, now) + interval
+end
+
 -- Độ tản tăng sau một phát, có trần.
 function CombatMath.addBloom(gun: Types.GunDef, bloom: number): number
 	return math.min(gun.bloomMax, bloom + gun.bloomPerShot)

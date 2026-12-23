@@ -552,7 +552,7 @@ function StatusHud.create(parent: Instance): Hud
 		weight.setColor(tierColor(values.tierIndex))
 	end
 
-	Text.onLanguageChanged(function()
+	local stopLanguage = Text.onLanguageChanged(function()
 		if last then
 			render(last)
 		end
@@ -588,6 +588,7 @@ function StatusHud.create(parent: Instance): Hud
 			Toast.show(key, args)
 		end,
 		destroy = function()
+			stopLanguage()
 			if touch then
 				local holder = panel.Parent
 				if holder and holder ~= gui then

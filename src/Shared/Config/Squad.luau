@@ -10,6 +10,9 @@ return {
 	store = {
 		map = "Squads", -- tên HashMap
 		lifetime = 6 * 3600, -- giây giữ một bản ghi kể từ lần ghi cuối (trận PvE không có đồng hồ)
+		-- Giây ít nhất giữa hai lần ghi và báo của một tổ đội. Lần đầu ghi ngay, các lần đổi sau gộp lại: bấm liên tục
+		-- không làm cạn hạn mức MemoryStore, MessagingService của cả game.
+		saveGap = 2,
 		topic = "Squad", -- chủ đề MessagingService: lời mời sang căn cứ khác, tổ đội đổi
 	},
 	-- Số căn cứ ("Căn cứ" kèm số, D-013; BaseRegistryService). Số TẠM.

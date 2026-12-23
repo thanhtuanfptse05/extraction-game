@@ -303,7 +303,9 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	set(ctx, from, key, target)
 	local rigChanged = (to == "equip" and toKey == "rig") or (from == "equip" and key == "rig")
 	if
-		not cellsFit(ctx)
+		-- Túi đeo ngực kéo vào ngăn của chính nó: tháo ra thì ngăn đó không còn.
+		(rigChanged and to == "quick" and toKey > Inventory.quickCount(ctx.inv, ctx.defs))
+		or not cellsFit(ctx)
 		or not rackFits(ctx)
 		or (rigChanged and not Inventory.fitQuick(ctx.inv, ctx.defs, ctx.baseCells))
 	then

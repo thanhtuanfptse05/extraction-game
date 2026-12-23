@@ -5,6 +5,9 @@
 --   * Dấu tích, dấu nhân, gạch ngang, dấu cộng vẽ bằng thanh Frame (không phụ thuộc font).
 --   * Viền nét đứt (ô mức độ không có, chỗ trống) dựng lại khi khung đổi cỡ (UI/Dashed).
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local MateView = require(ReplicatedStorage.Shared.Util.MateView)
 local Dashed = require(script.Parent.Dashed)
 local KeyChip = require(script.Parent.KeyChip)
 local Panel = require(script.Parent.Kit.Panel)
@@ -285,7 +288,7 @@ function SquadBits.avatar(parent: Instance, userId: number, name: string, size: 
 	rim.Thickness = 2
 	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	rim.Parent = frame
-	local first = string.upper(utf8.char(utf8.codepoint(name, 1, 1)))
+	local first = MateView.initial(name) -- tên rỗng (server chưa tra được) thì "?"
 	local letter = SquadBits.text({
 		name = "Letter",
 		text = first,
@@ -323,6 +326,7 @@ export type ButtonOptions = {
 export type SquadButton = {
 	instance: TextButton,
 	activated: RBXScriptSignal,
+	setText: (text: string) -> (),
 }
 
 -- Nút có mặt chuyển màu, viền, bóng dưới như bộ khung (màu theo Kit/Style, trạng thái rê, nhấn).
@@ -438,7 +442,13 @@ function SquadBits.button(options: ButtonOptions): SquadButton
 	if options.parent then
 		root.Parent = options.parent
 	end
-	return { instance = root, activated = root.Activated }
+	return {
+		instance = root,
+		activated = root.Activated,
+		setText = function(text: string)
+			label.Text = text
+		end,
+	}
 end
 
 -- Vương miện nhỏ cạnh "Trưởng tổ đội" (gd3-js.js crown: vàng #FFD23C, viền màu viền), vẽ bằng khung: thân và ba răng.

@@ -79,8 +79,9 @@ function BaseRegistryService.numberOf(job: string): number?
 	return number
 end
 
--- Giữ số `n` cho server này. true khi giữ được (số trống, hết hạn, hay đã là của mình).
-local function hold(n: number): boolean
+-- Giữ số `n` cho server này. true khi giữ được (số trống, hết hạn, hay đã là của mình); false khi server khác giữ;
+-- nil khi gọi MemoryStore lỗi (chưa biết).
+local function hold(n: number): boolean?
 	local ok, result = pcall(function()
 		return store():UpdateAsync(baseKey(n), function(old: any): any
 			if old == nil or (type(old) == "table" and old.job == game.JobId) then
@@ -91,7 +92,7 @@ local function hold(n: number): boolean
 	end)
 	if not ok then
 		Log.warn(`không giữ được số căn cứ {n}: {result}`)
-		return false
+		return nil
 	end
 	if result == nil then
 		return false
@@ -103,9 +104,16 @@ local function hold(n: number): boolean
 end
 
 local function claim(): number?
+	local errors = 0
 	for n = 1, Config.registry.maxNumber do
-		if hold(n) then
+		local held = hold(n)
+		if held then
 			return n
+		elseif held == nil then
+			errors += 1
+			if errors >= 3 then
+				return nil -- MemoryStore đang lỗi: thử lại ở nhịp sau, không dò hết các số
+			end
 		end
 	end
 	return nil
@@ -125,7 +133,8 @@ function BaseRegistryService:Start()
 		while true do
 			task.wait(Config.registry.heartbeat)
 			local current = myNumber
-			if current == nil or not hold(current) then
+			-- Lỗi mạng (nil) thì giữ số cũ, nhịp sau làm mới lại; chỉ lấy số khác khi server khác đã giữ số này.
+			if current == nil or hold(current) == false then
 				myNumber = claim()
 				Log.warn(`mất số căn cứ {current or "?"}, nay là {myNumber or "?"}`)
 			end

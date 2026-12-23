@@ -154,6 +154,16 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 	local wallet = spec.wallet
 	local moneyBefore = if wallet then wallet.money else 0
 	local beforeUid, beforeTotals, beforeProblems = census(spec.places)
+	-- Chỗ chứa đã sai giới hạn từ trước (không phải do giao dịch này): không tính là lỗi của giao dịch, không thì
+	-- người đó kẹt đồ và chết cũng không mất đồ. Giao dịch chỉ bị hủy khi gây ra lỗi mới.
+	local known: { [string]: boolean } = {}
+	if spec.validate then
+		for _, place in spec.places do
+			for _, problem in spec.validate(place) do
+				known[`{place.name}: {problem}`] = true
+			end
+		end
+	end
 
 	local created: { [string]: number } = {}
 	local destroyed: { [string]: number } = {}
@@ -268,7 +278,12 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 	end
 	if spec.validate then
 		for _, place in spec.places do
-			local problems = spec.validate(place)
+			local problems: { string } = {}
+			for _, problem in spec.validate(place) do
+				if not known[`{place.name}: {problem}`] then
+					table.insert(problems, problem)
+				end
+			end
 			if #problems > 0 then
 				return rollback("invalid", `{place.name}: {table.concat(problems, "; ")}`)
 			end

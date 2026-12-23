@@ -361,4 +361,47 @@ return function(t)
 			t.ok(counts.ok > 0 and counts.error > 0, "có cả giao dịch xong và giao dịch lỗi")
 		end
 	)
+
+	t.test(
+		"chỗ chứa đã sai giới hạn từ trước không chặn giao dịch; lỗi mới vẫn bị hủy",
+		function()
+			local inv = Inventory.new()
+			inv.cells[1] = Inventory.newStack(defs.ammo_rifle_sample, defs.ammo_rifle_sample.stack + 5)
+			inv.cells[2] = Inventory.newStack(defs.med_bandage, 1)
+			local function run(apply: (tx: Transaction.Tx) -> (boolean, string?)): string
+				return (
+					Transaction.run({
+						reason = "test",
+						places = { { name = "body", kind = "inventory", ref = inv } },
+						validate = function(place: Transaction.Place): { string }
+							return Inventory.validate(place.ref, defs, BASE)
+						end,
+						apply = apply,
+					})
+				)
+			end
+			-- Lỗi mới: món ở ô ngoài giới hạn.
+			t.eq(
+				run(function()
+					inv.cells[99] = inv.cells[2]
+					inv.cells[2] = nil :: any
+					return true, nil
+				end),
+				"invalid"
+			)
+			t.eq(inv.cells[2].id, "med_bandage")
+			-- Chết: mất hết đồ, kể cả chồng sai.
+			t.eq(
+				run(function(tx)
+					for id, count in Inventory.totals(inv) do
+						tx:destroy(id, count, "chết")
+					end
+					table.clear(inv.cells)
+					return true, nil
+				end),
+				"ok"
+			)
+			t.eq(next(inv.cells), nil)
+		end
+	)
 end
