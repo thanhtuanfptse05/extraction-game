@@ -10,6 +10,8 @@
 -- Khối xám tạm: rig R15 một màu. Thông số: Data/Enemies (từng loại), Config/Enemies (hành vi).
 -- GĐ1.2 (D-019): lính mặc giáp thân, giáp đầu và bắn đạn có cấp ghi trong Data/Enemies; lính trại lớn
 -- (SoldierSpot có camp = "big") là loại lính giáp nặng. Chết thì xác có đúng món giáp đã mòn.
+-- Map lớn (phiếu DM3): chỗ địch chỉ sinh kẻ địch khi có người chơi còn sống tới gần (Config.wakeRadius), và kẻ
+-- địch đang nhàn mà mọi người chơi ở xa (Config.sleepRadius) thì đứng yên, không nghĩ. Kỹ thuật, không đổi luật.
 -- Quái cắn đi qua giáp như đạn, với cấp xuyên của loại quái. Trạng thái xấu (GĐ1.4) đặt hệ số tốc độ, độ lệch.
 
 local CollectionService = game:GetService("CollectionService")
@@ -65,6 +67,7 @@ type Brain = {
 	stuckFrom: Vector3?, -- chỗ đứng lúc bắt đầu đếm kẹt (đang có đích mà không nhích)
 	stuckSince: number,
 	sideStepUntil: number, -- đang bước né sang ngang tới lúc này (gỡ kẹt)
+	asleep: boolean, -- đang ngủ vì mọi người chơi ở xa (gốc bị neo, không nghĩ)
 }
 
 -- Gỡ kẹt (chạy thử MAP08 23/12: lính nặng ở P08 đứng ì hơn 20 giây trước tường nhà, đi thẳng vì không tính được
@@ -551,16 +554,22 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		stuckFrom = nil,
 		stuckSince = 0,
 		sideStepUntil = 0,
+		asleep = false,
 	}
 	model:SetAttribute("VisionRangeMul", brains[model].rangeMul)
 	model:SetAttribute("VisionAngleMul", brains[model].angleMul)
 end
+
+-- Chỗ địch chưa sinh kẻ địch (chờ người chơi tới gần).
+type Pending = { def: Types.EnemyDef, position: Vector3 }
+local pending: { Pending } = {}
 
 local function spawnAll(map: Folder)
 	local enemiesFolder = Rig.folder("Enemies")
 	enemiesFolder:ClearAllChildren()
 	folder = enemiesFolder
 	table.clear(brains)
+	table.clear(pending)
 	local soldierDef = Enemies.byId[Enemies.soldier]
 	local heavyDef = Enemies.byId[Enemies.heavySoldier]
 	local monsterDef = Enemies.byId[Enemies.monster]
@@ -571,17 +580,68 @@ local function spawnAll(map: Folder)
 		end
 		local position = Vector3.new(item.Position.X, 0, item.Position.Z)
 		if item.Name == "SoldierSpot" then
-			spawnEnemy(if item:GetAttribute("camp") == "big" then heavyDef else soldierDef, position)
+			local def = if item:GetAttribute("camp") == "big" then heavyDef else soldierDef
+			table.insert(pending, { def = def, position = position })
 			soldiers += 1
 		elseif item.Name == "MonsterSpot" then
 			for i = 1, Config.monstersPerSpot do
 				local angle = (i / Config.monstersPerSpot) * math.pi * 2
-				spawnEnemy(monsterDef, position + Vector3.new(math.cos(angle) * 3, 0, math.sin(angle) * 3))
+				local offset = Vector3.new(math.cos(angle) * 3, 0, math.sin(angle) * 3)
+				table.insert(pending, { def = monsterDef, position = position + offset })
 				monsters += 1
+			end
+		elseif item.Name == "MonsterAt" then
+			-- Điểm địch theo tọa độ: mỗi điểm đánh dấu một con quái.
+			table.insert(pending, { def = monsterDef, position = position })
+			monsters += 1
+		end
+	end
+	Log.info(
+		`Kẻ địch: {soldiers} lính, {monsters} quái (sinh khi người chơi tới gần {Config.wakeRadius} stud)`
+	)
+end
+
+-- Vị trí (x, z) của các người chơi còn sống.
+local function playerPoints(): { { x: number, z: number } }
+	local points: { { x: number, z: number } } = {}
+	for _, character in playerTargets() do
+		local position = character:GetPivot().Position
+		table.insert(points, { x = position.X, z = position.Z })
+	end
+	return points
+end
+
+-- Sinh kẻ địch ở các chỗ đang có người chơi tới gần, mỗi nhịp nhiều nhất Config.wakePerTick con.
+local function wakeSpots(points: { { x: number, z: number } })
+	if #pending == 0 or #points == 0 then
+		return
+	end
+	local made = 0
+	for index = #pending, 1, -1 do
+		local spot = pending[index]
+		if EnemySense.nearAny(spot.position.X, spot.position.Z, points, Config.wakeRadius) then
+			table.remove(pending, index)
+			spawnEnemy(spot.def, spot.position)
+			made += 1
+			if made >= Config.wakePerTick then
+				return
 			end
 		end
 	end
-	Log.info(`Kẻ địch: {soldiers} lính, {monsters} quái`)
+end
+
+-- Kẻ địch đang nhàn mà mọi người chơi ở xa thì ngủ: đứng yên (neo gốc), không nghĩ. Trả về true khi đang ngủ.
+local function sleeping(brain: Brain, points: { { x: number, z: number } }): boolean
+	local position = brain.root.Position
+	local far = brain.mode == "idle" and not EnemySense.nearAny(position.X, position.Z, points, Config.sleepRadius)
+	if far ~= brain.asleep then
+		brain.asleep = far
+		if far then
+			stop(brain)
+		end
+		brain.root.Anchored = far
+	end
+	return far
 end
 
 function EnemyService:Init()
@@ -601,8 +661,10 @@ function EnemyService:Start()
 	task.spawn(function()
 		while true do
 			local now = os.clock()
+			local points = playerPoints()
+			wakeSpots(points)
 			for _, brain in brains do
-				if brain.model.Parent and brain.humanoid.Health > 0 then
+				if brain.model.Parent and brain.humanoid.Health > 0 and not sleeping(brain, points) then
 					local ok, err = pcall(function()
 						think(brain, now)
 					end)

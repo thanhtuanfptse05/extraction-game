@@ -15,4 +15,7 @@ return {
 	order = { "map08" },
 	fallback = "test",
 	attribute = "RaidMap", -- thuộc tính trên Workspace (ép map) và trên ReplicatedStorage (server báo client)
+	-- Thuộc tính số trên ReplicatedStorage: điểm vào của trận đang chơi (server ghi mỗi trận). Client dùng để biết
+	-- điểm rút nào mở khi map ghép điểm rút theo điểm vào (RaidLayout.openExtracts).
+	spawnAttribute = "RaidSpawn",
 }

@@ -9,12 +9,33 @@
 export type Point = { x: number, z: number }
 -- Điểm rút: labelSide đặt tên bên trái hay phải vòng trên bản đồ toàn màn (thiếu thì theo nửa map).
 export type Extract = { x: number, z: number, labelSide: ("left" | "right")? }
--- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map.
-export type Spawn = { x: number, z: number, lookX: number?, lookZ: number? }
+-- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map. `extracts`: chỉ số các điểm rút mở
+-- cho trận vào ở điểm này (điểm rút ghép theo điểm vào); không có thì mọi điểm rút đều mở.
+export type Spawn = { x: number, z: number, lookX: number?, lookZ: number?, extracts: { number }? }
 -- Trại: chỗ lính đứng và rương của trại theo tọa độ (map dựng sẵn); không có thì rải theo vòng (map xám).
 export type Camp = { x: number, z: number, spots: { Point }?, crate: Point? }
--- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot.
-export type Crate = { x: number, z: number, turn: number?, loot: string }
+-- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot. `tier`: cấp hòm (1 thấp nhất) khi map đặt hòm
+-- theo cấp; có thì tên hòm ghi cấp (container.crate_tier<cấp>) và hòm mang thuộc tính Tier.
+export type Crate = { x: number, z: number, turn: number?, loot: string, tier: number? }
+
+-- Cấp hòm cao nhất có tên riêng trong bảng chuỗi.
+local MAX_CRATE_TIER = 4
+-- Điểm địch đặt theo tọa độ (map dựng sẵn; Tuán đặt trên trang đặt điểm). Ba cấp: lớn là một POI chính, trung là
+-- một trại lính hoặc ổ quái, nhỏ là một toán lính hoặc quái. Mỗi kẻ địch một chỗ đứng trong `spots`.
+-- `pool` = true: mỗi trận bốc `Layout.sitePoolUsed[level]` điểm trong các điểm pool cùng cấp; không thì trận nào
+-- cũng có. `crates`: hòm của điểm, chỉ có mặt khi điểm có mặt trong trận.
+export type SiteLevel = "large" | "medium" | "small"
+export type SiteEnemy = "soldier" | "heavy" | "monster"
+export type Site = {
+	name: string, -- tên trên trang đặt điểm (L15, T6, N18), chỉ để log và đối chiếu
+	level: SiteLevel,
+	enemy: SiteEnemy,
+	x: number,
+	z: number,
+	spots: { Point },
+	pool: boolean?,
+	crates: { Crate }?,
+}
 export type Block = { x: number, z: number, w: number, h: number, d: number, turn: number? }
 -- Hình thêm cho bản đồ nhỏ (nhà, mặt nước, tên khu) tính sẵn từ map dựng sẵn.
 export type MinimapShape = {
@@ -40,7 +61,7 @@ export type Layout = {
 
 	extractionPoints: { Extract },
 	extractionRadius: number,
-	bigCamp: Point,
+	bigCamp: Point?, -- không có: map không có trại lớn kiểu cũ (dùng `sites`)
 	bigCampSize: number,
 	bigCampSoldiers: number,
 	bigCampSpots: { Point }?,
@@ -50,8 +71,12 @@ export type Layout = {
 	smallCampSoldiers: number,
 	smallCampCrates: number,
 	campCrateLoot: { [string]: string },
-	questZone: Point,
+	questZone: Point?, -- không có: map chưa đặt khu nhiệm vụ
 	questZoneSize: number,
+	-- Điểm địch đặt theo tọa độ. Có bảng này thì MapService dựng địch và hòm theo đây (trại lớn, trại nhỏ, chỗ quái
+	-- kiểu cũ để trống).
+	sites: { Site }?,
+	sitePoolUsed: { [string]: number }?, -- cấp điểm -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
 
 	playerSpawns: { Spawn },
 	monsterSpots: { Point },
@@ -110,6 +135,34 @@ function RaidLayout.lookAt(layout: Layout, index: number): Point
 		return { x = spawn.lookX, z = spawn.lookZ }
 	end
 	return RaidLayout.center(layout)
+end
+
+-- Chỉ số các điểm rút mở cho trận vào ở điểm `spawnIndex`: danh sách ghép của điểm vào (bỏ chỉ số không có trong
+-- map), hoặc mọi điểm rút khi điểm vào không ghép hay không biết điểm vào.
+function RaidLayout.openExtracts(layout: Layout, spawnIndex: number?): { number }
+	local spawn = if spawnIndex then layout.playerSpawns[spawnIndex] else nil
+	local list: { number } = {}
+	if spawn and spawn.extracts then
+		for _, index in spawn.extracts do
+			if layout.extractionPoints[index] and table.find(list, index) == nil then
+				table.insert(list, index)
+			end
+		end
+	end
+	if #list == 0 then
+		for index in layout.extractionPoints do
+			table.insert(list, index)
+		end
+	end
+	return list
+end
+
+-- Khóa chuỗi tên hòm: hòm có cấp trong 1..MAX_CRATE_TIER ghi cấp, còn lại là tên chung.
+function RaidLayout.crateTitleKey(tier: number?): string
+	if tier and tier >= 1 and tier <= MAX_CRATE_TIER and tier % 1 == 0 then
+		return `container.crate_tier{tier}`
+	end
+	return "container.crate"
 end
 
 -- Chọn map cho trận. Thứ tự: thuộc tính ép (`forced`, ví dụ Workspace có RaidMap = "test" để thử map xám) nếu tên

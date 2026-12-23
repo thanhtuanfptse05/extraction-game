@@ -25,11 +25,15 @@ export type Block = { x: number, z: number, w: number, d: number, turn: number?,
 -- Vùng vuông bao các hình (bản đồ toàn màn thấy cả map): góc trên trái (minX, minZ) và cạnh, stud.
 export type Bounds = { minX: number, minZ: number, size: number }
 
+local RaidLayout = require("./RaidLayout")
+
 local MinimapShapes = {}
 
 -- Place trận: hình thêm của map (nước, nhà, tên khu), vật cản, chỗ nấp, trại lớn (khung), khu nhiệm vụ (khung cam),
 -- điểm rút (tròn xanh lá). Nước vẽ trước, nhà sau, nên điểm rút luôn nằm trên.
-function MinimapShapes.fromRaidMap(map: any): { Shape }
+-- `spawnIndex`: điểm vào của trận đang chơi; map ghép điểm rút theo điểm vào thì chỉ vẽ các điểm rút đang mở
+-- (RaidLayout.openExtracts). Tên điểm rút (A, B...) theo thứ tự trong bảng map nên không đổi giữa các trận.
+function MinimapShapes.fromRaidMap(map: any, spawnIndex: number?): { Shape }
 	local shapes: { Shape } = {}
 	local extra = map.minimap or {}
 	for _, kind in { "water", "building", "label" } do
@@ -51,23 +55,28 @@ function MinimapShapes.fromRaidMap(map: any): { Shape }
 	-- Map có tên khu thì khung trại và khu nhiệm vụ không ghi tên nữa (chạy thử MAP08: chữ đè nhau); chú thích bản
 	-- đồ vẫn giải nghĩa hai khung.
 	local campLabels = map.campLabels ~= false
-	table.insert(shapes, {
-		kind = "outline",
-		x = map.bigCamp.x,
-		z = map.bigCamp.z,
-		w = map.bigCampSize,
-		d = map.bigCampSize,
-		labelKey = if campLabels then "map.big_camp" else nil,
-	})
-	table.insert(shapes, {
-		kind = "quest",
-		x = map.questZone.x,
-		z = map.questZone.z,
-		w = map.questZoneSize,
-		d = map.questZoneSize,
-		labelKey = if campLabels then "map.quest_zone" else nil,
-	})
-	for index, p in map.extractionPoints do
+	if map.bigCamp then
+		table.insert(shapes, {
+			kind = "outline",
+			x = map.bigCamp.x,
+			z = map.bigCamp.z,
+			w = map.bigCampSize,
+			d = map.bigCampSize,
+			labelKey = if campLabels then "map.big_camp" else nil,
+		})
+	end
+	if map.questZone then
+		table.insert(shapes, {
+			kind = "quest",
+			x = map.questZone.x,
+			z = map.questZone.z,
+			w = map.questZoneSize,
+			d = map.questZoneSize,
+			labelKey = if campLabels then "map.quest_zone" else nil,
+		})
+	end
+	for _, index in RaidLayout.openExtracts(map, spawnIndex) do
+		local p = map.extractionPoints[index]
 		local size = map.extractionRadius * 2
 		table.insert(shapes, {
 			kind = "extract",

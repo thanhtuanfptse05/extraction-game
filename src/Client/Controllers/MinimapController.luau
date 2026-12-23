@@ -19,6 +19,7 @@ local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
+local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local MapScreen = require(script.Parent.Parent.UI.MapScreen)
@@ -90,11 +91,18 @@ function MinimapController:Start()
 		redraw()
 	else
 		local layout = RaidMap.get()
-		shapes = MinimapShapes.fromRaidMap(layout)
 		-- Trận: bản đồ toàn màn thấy cả khung map (map xám: vuông quanh gốc; MAP08: khung trong bảng map).
 		bounds = RaidLayout.bounds(layout)
 		subtitleKey = layout.subtitleKey
-		map.setShapes(shapes)
+		-- Map ghép điểm rút theo điểm vào: server ghi điểm vào của trận lên ReplicatedStorage, mỗi trận vẽ lại để
+		-- chỉ thấy các điểm rút đang mở.
+		local function redraw()
+			local spawn = ReplicatedStorage:GetAttribute(RaidMaps.spawnAttribute)
+			shapes = MinimapShapes.fromRaidMap(layout, if type(spawn) == "number" then spawn else nil)
+			map.setShapes(shapes)
+		end
+		ReplicatedStorage:GetAttributeChangedSignal(RaidMaps.spawnAttribute):Connect(redraw)
+		redraw()
 	end
 
 	local function close()
