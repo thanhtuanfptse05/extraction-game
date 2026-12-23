@@ -59,6 +59,7 @@ local GLYPHS: { [string]: string } = {
 	hand = "✋", -- i18n-ignore: ký tự icon tạm
 	bag = "🎒", -- i18n-ignore: ký tự icon tạm
 	bulb = "💡", -- i18n-ignore: ký tự icon tạm
+	cross = "✕", -- i18n-ignore: ký tự icon tạm (nút bỏ cuộc lúc gục)
 }
 
 local function round(frame: GuiObject)

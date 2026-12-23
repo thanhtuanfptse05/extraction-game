@@ -32,6 +32,8 @@ Ba bước, mỗi bước một PR nhỏ:
 ## File sẽ sửa
 - Bước 1: `src/Shared/Config/Downed.luau`, `src/Shared/Util/Downed.luau`, `src/Shared/Util/Watch.luau`, `tests/Downed.spec.luau`, `tests/Watch.spec.luau`, phiếu này.
 - Bước 2: `RaidService`, `CombatService`, `EnemyService` (phần chọn mục tiêu), một service mới cho gục và cứu.
+- Bước 3a (bảng 4, 5): `DownController` (danh sách đồng đội, giữ F cứu, giữ X bỏ cuộc, dấu đồng đội gục ở mép màn), `UI/DownHud` (khung gục, thanh đếm, khung đang được cứu, dòng giữ để cứu, khung đang cứu, viền đỏ), `UI/DownState` (dùng chung với cụm cảm ứng), `Util/EdgeMark` (dấu mép màn, có test), `TouchController` (đang gục: ẩn nút đánh, nút đỏ ✕ giữ để bỏ cuộc; gần đồng đội gục: nút tương tác giữ để cứu), `WatchController`, `UI/WatchScreen` (bảng chọn xem đồng đội hay về căn cứ, màn đang xem), `CameraController.watch`, `RaidController` (hỏi xem trước khi hiện tổng kết), 23 khóa chuỗi `down.*`, `mate.*`, `watch.*`.
+- Bước 3b (bảng 3): `MateController`, `UI/MateCards` (thẻ đồng đội: sống, gục đếm giây, chết, đã rút; PC góc trên trái và báo ngắn xuống dưới thẻ, điện thoại cạnh nút balo), `UI/MateTag` (tên xanh lam và máu trên đầu, vật cản che thì ẩn), `UI/MateRoster`, chấm xanh lam trên `UI/Minimap` (bám mép vòng) và `UI/MapScreen` (thêm dòng chú thích "Đồng đội"), `Util/MateView` (có test).
 - Bước 3: `MinimapController`, `UI/{RaidHud,Minimap,MapScreen,SummaryScreen}`, controller và màn UI mới, `Localization/Strings.luau` (chỉ thêm khóa).
 
 ## Cách xem (Tuán tự làm, một lần ở cuối GĐ3)
@@ -63,3 +65,12 @@ Output `lune run tests/run`; từ bước 2: Output Studio và ảnh hai phía (
 - Một người chỉ cứu một người một lúc; một người gục chỉ có một người cứu.
 - Người gục bỏ cuộc được cả khi đang được cứu.
 - Người gục giữ 1 máu (Humanoid không chết) cho tới khi được cứu hay chết hẳn.
+- Người gục vẫn mở balo, xếp và vứt đồ được; chỉ không dùng, không mặc, không cầm món khác, không mở rương.
+- Trận PvE: người chơi không gây sát thương cho nhau (cả server trận là một tổ đội).
+- Tư thế nằm tạm: nằm ngửa tại chỗ (PlatformStand), tới khi có hoạt ảnh nằm.
+- Người gục không hồi máu bằng đồ (chỉ dậy khi được cứu).
+- Địch đang đánh người vừa gục thì thôi, về chỗ, thấy người khác thì đánh người đó.
+
+## Tiến độ
+- Bước 1: PR 145.
+- Bước 2: `DownService` mới; `CombatService` (hỏi DownService trước đòn chí mạng, người gục không nhận sát thương, `drain` cho đói khát, `isTargetable`), `EnemyService` (bỏ qua người gục), `RaidService` (người gục không rút; báo DownService khi vào trận, rút, chết, thoát), `SurvivalService` (đói khát qua `drain`), `Util/CombatMath` (đồng đội không bắn trúng nhau), `Util/Net` (cổng chặn Remote khi gục), `MovementController` (người gục đứng yên).
