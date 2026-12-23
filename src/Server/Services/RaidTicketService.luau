@@ -115,8 +115,10 @@ local function settle(player: Player, ticket: Types.RaidTicket)
 	player:SetAttribute(Attributes.Squad, if #ticket.members > 1 then ticket.squad else "")
 	local list = waiting[player]
 	waiting[player] = nil
-	for _, thread in list or {} do
-		task.spawn(thread)
+	if list then
+		for _, thread in list do
+			task.spawn(thread)
+		end
 	end
 	for _, callback in listeners do
 		task.spawn(callback, player, ticket)
@@ -200,8 +202,10 @@ function RaidTicketService:Start()
 		tickets[player] = nil
 		local list = waiting[player]
 		waiting[player] = nil
-		for _, thread in list or {} do
-			task.spawn(thread)
+		if list then
+			for _, thread in list do
+				task.spawn(thread)
+			end
 		end
 	end)
 end
