@@ -75,10 +75,10 @@ Phiếu giai đoạn: docs/demos/GD3-to-chuc-tran-pve.md. Ba luồng Claude mớ
 
 | Mã | Việc | Luồng | Trạng thái | Phiếu |
 |---|---|---|---|---|
-| GĐ3.0 | Hợp đồng GĐ3: tổ đội, lời mời, lựa chọn trận, luật vào, thông tin trận gửi sang server trận, gục và cứu | Điều phối GĐ3 | Đang làm | GD3.0-hop-dong.md |
-| GĐ3.1 | Bản vẽ UI tổ đội, bảng điều khiển, gục và cứu, xem đồng đội | Vẽ UI tổ đội và vào trận | Xong; còn vẽ thêm nút bỏ cuộc vào bảng 4 | PR 141 (GD3.1-ban-ve-ui.md) |
-| GĐ3.2 | Tổ đội 2 người, mời, rời, trao quyền trưởng, mời khác căn cứ | GĐ3 tổ đội và bảng điều khiển | Đang làm | |
-| GĐ3.3 | Bảng điều khiển ở bãi xe, sẵn sàng, cả tổ đội vào một trận | GĐ3 tổ đội và bảng điều khiển | Chưa làm | |
-| GĐ3.4 | Điều kiện vào trận | GĐ3 tổ đội và bảng điều khiển | Đang làm | |
-| GĐ3.5 | Gục và cứu | GĐ3 gục, cứu và đồng đội | Đang làm | PR 145 (GD3.5-guc-cuu-dong-doi.md) |
-| GĐ3.6 | Thông tin đồng đội, xem đồng đội | GĐ3 gục, cứu và đồng đội | Đang làm | PR 145 |
+| GĐ3.0 | Hợp đồng GĐ3: tổ đội, lời mời, lựa chọn trận, luật vào, thông tin trận gửi sang server trận, gục và cứu | Điều phối GĐ3 | Xong | PR 147 (GD3.0-hop-dong.md) |
+| GĐ3.1 | Bản vẽ UI tổ đội, bảng điều khiển, gục và cứu, xem đồng đội | Vẽ UI tổ đội và vào trận; Điều phối GĐ3 | Xong | PR 141, 148 (GD3.1-ban-ve-ui.md) |
+| GĐ3.2 | Tổ đội 2 người, mời, rời, trao quyền trưởng, mời khác căn cứ | GĐ3 tổ đội và bảng điều khiển | Xong (Studio hai người); mời khác căn cứ chờ Tuán thử trên game Dev | PR 146, 151, 153, 155, 156 (GD3.2-to-doi.md) |
+| GĐ3.3 | Bảng điều khiển ở bãi xe, sẵn sàng, cả tổ đội vào một trận | GĐ3 tổ đội và bảng điều khiển | Xong (Studio); vào chung một server trận chờ Tuán thử trên game Dev | PR 151, 153, 155 (GD3.3-bang-dieu-khien.md) |
+| GĐ3.4 | Điều kiện vào trận | GĐ3 tổ đội và bảng điều khiển | Xong | PR 146, 151 (GD3.4-dieu-kien-vao-tran.md) |
+| GĐ3.5 | Gục và cứu | GĐ3 gục, cứu và đồng đội | Xong (Studio hai người); giữ cứu bằng chạm thật chờ Tuán thử | PR 145, 149, 154 (GD3.5-guc-cuu-dong-doi.md) |
+| GĐ3.6 | Thông tin đồng đội, xem đồng đội | GĐ3 gục, cứu và đồng đội | Xong | PR 149, 152, 154 (GD3.5-guc-cuu-dong-doi.md) |

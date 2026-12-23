@@ -53,6 +53,12 @@ Claude chạy thử trong Studio một lần ở cuối mỗi đợt, không ch�
 - Khoảng thời gian cứu có đủ căng mà vẫn cứu kịp không.
 - Khi không vào được vì thiếu điều kiện, người chơi có hiểu ngay phải đổi món gì không.
 
+## Kết quả chạy thử của Claude (23/12, Studio trên máy TJOL, kho giả)
+- Một người (main 5d704e6): cả hai place không có dòng đỏ của code game. Lỗi P1 bảng điều khiển tràn màn trên điện thoại 749x388 (không vào trận được) đã sửa ở PR 155, chụp lại đạt.
+- Hai người (main ed6f6c3): mời, từ chối, hết hạn 30 giây, nhận lời, Sẵn sàng, Trao quyền trưởng, Rời tổ đội, bảng 2/2 trên PC và điện thoại đạt; gục, cứu 7 giây dậy 25% máu, đồng đội rút thì người gục chết, màn "Bạn đã chết" có Xem đồng đội và Về căn cứ đạt. Bốn lỗi P2, P3 sửa ở PR 156.
+- Chưa thử được trong Studio (cần game Dev, hai tài khoản thật hoặc điện thoại thật): mời bạn ở căn cứ khác, cả tổ đội vào chung một server trận, về căn cứ của trưởng, giữ cứu bằng ngón chạm. Các mục này nằm trong buổi Tuán chơi thử.
+- Chi tiết nhỏ Claude tự quyết (T1 đến T15, G1 đến G19, Đ1 đến Đ4): `/mnt/project-files/trien-khai/GD3/GD3-can-quyet-dinh.md`.
+
 ## Tiêu chí đạt
 - [ ] Hai người lập, rời, trao quyền trưởng; trưởng thoát thì quyền tự chuyển
 - [ ] Bạn ở căn cứ khác nhận lời mời thì sang đúng căn cứ của người mời
