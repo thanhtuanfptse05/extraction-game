@@ -1,6 +1,10 @@
 --!strict
--- Báo ngắn giữa mép trên (bản vẽ GĐ1.6-9a ô 2; hình như 3a mục 7, 4a khung 3, 5, 6, 8): khung trắng vàng bo 18, viền 3, vạch nhấn
--- đỏ bên trái, chữ 14. Dùng chung cho mọi luồng: Toast.show("khóa.chuỗi", { tham số }).
+-- Báo ngắn (hình theo bản vẽ GĐ1.6-3a mục 7, 4a khung 3, 5, 6, 8): khung trắng vàng bo 18, viền 3, vạch nhấn đỏ
+-- bên trái, chữ 14. Dùng chung cho mọi luồng: Toast.show("khóa.chuỗi", { tham số }).
+--   * PC (bản vẽ 3a mục 7, Tuán chọn lại 23/12): góc trên trái, các báo căn trái. Khung chat của Roblox nằm giữa
+--     mép trên (UI/ChatSpace) nên không đè.
+--   * Máy chỉ có cảm ứng (bản vẽ 9b): giữa mép trên, dưới khung chat.
+--   * Cả hai đứng dưới mức đặt (Toast.setTop).
 --   * Hiện Config/Hud.toast.show giây rồi mờ dần; tối đa Config/Hud.toast.max báo, báo cũ nhất đi trước.
 --   * Cùng một chữ đang hiện thì chỉ hiện lại từ đầu, không chồng thêm báo.
 --   * Chữ đi qua khóa chuỗi nên tự đổi khi người chơi đổi ngôn ngữ.
@@ -12,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local ChatSpace = require(script.Parent.ChatSpace)
+local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -44,8 +49,23 @@ end
 
 local function placeStack()
 	local frame = holder
-	if frame then
+	if frame == nil then
+		return
+	end
+	local list = frame:FindFirstChildOfClass("UIListLayout")
+	if InputMode.touchOnly() then
+		frame.AnchorPoint = Vector2.new(0.5, 0)
 		frame.Position = UDim2.new(0.5, 0, 0, effectiveTop(frame))
+		if list then
+			list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		end
+	else
+		frame.AnchorPoint = Vector2.new(0, 0)
+		-- Ở căn cứ mức đặt (Toast.setTop) nằm dưới nhãn khu, nên báo cũng không đè nhãn phòng góc trên trái.
+		frame.Position = UDim2.fromOffset(Hud.toast.left, top)
+		if list then
+			list.HorizontalAlignment = Enum.HorizontalAlignment.Left
+		end
 	end
 end
 
@@ -81,6 +101,7 @@ local function ensureHolder(): Frame
 	holder = frame
 	placeStack()
 	ChatSpace.onChanged(placeStack)
+	InputMode.onChanged(placeStack)
 	scale:GetPropertyChangedSignal("Scale"):Connect(placeStack)
 	return frame
 end
@@ -163,7 +184,7 @@ local function build(parent: Frame, key: string, args: { [string]: any }?): Canv
 	return root
 end
 
--- Đặt đỉnh của chồng báo (px ở UIScale 1). Căn cứ (GĐ2.1): nhãn khu vực nằm ở góc trên trái, báo nằm ngay dưới.
+-- Đặt đỉnh của chồng báo (px ở UIScale 1). Căn cứ (GĐ2.1): báo nằm ngay dưới nhãn khu vực.
 function Toast.setTop(y: number)
 	top = y
 	placeStack()

@@ -1,13 +1,15 @@
 --!strict
--- Thanh vũ khí giữa đáy (bản vẽ GĐ1.6-9a, 9b; hình ô theo bản 8, nguồn số đo nguon/ban-9-hud-hai-ben.html `dock`,
--- `strip`): khung kem như thanh dùng nhanh, ba ô trắng: súng 1, súng 2, cận chiến.
---   * PC: rộng bằng thanh dùng nhanh (Config/Hud.dock.width), ô cao 54, viền khung 3, đệm 6; hai ô súng chia đều,
---     ô dao rộng 54; số phím ở góc trên phải.
---   * Điện thoại: rộng Config/Hud.dock.phoneWidth, ô cao 36, viền khung 2, đệm 4; ô súng đang cầm giãn hết chỗ còn
---     lại, ô súng kia 72, ô dao 44; không có số phím. Vùng chạm mỗi ô ít nhất 44.
---   * Ô súng đang cầm: viền màu nhấn, chứa luôn ô cấp đạn, số viên trong băng / số mang theo (băng dưới ngưỡng thì
---     đỏ nhạt), hình chế độ bắn (PC) hoặc nút chế độ bắn (điện thoại, chạm để đổi).
---   * Ô không cầm: hình xám mờ, số viên trong băng bên phải. Ô chưa có vũ khí: hình mờ của món hợp ô.
+-- Thanh vũ khí (hình ô theo bản vẽ GĐ1.6 bản 8): khung kem như thanh dùng nhanh, ba ô trắng: súng 1, súng 2, cận
+-- chiến.
+--   * PC (bản vẽ GĐ1.6-3a, 8; Tuán chọn lại 23/12): góc dưới phải, rộng Config/Hud.weaponBar.width, ô cao 54, viền
+--     khung 3, đệm 6; hai ô súng chia đều, ô dao rộng 54; số phím ở góc trên phải. Số đạn, cấp đạn, chế độ bắn nằm
+--     ở dòng thông tin phía trên thanh (UI/CombatHud), không nằm trong ô.
+--   * Điện thoại (bản vẽ 9b, nguồn nguon/ban-9-hud-hai-ben.html `strip`): rộng Config/Hud.dock.phoneWidth, ô cao 36,
+--     viền khung 2, đệm 4; ô súng đang cầm giãn hết chỗ còn lại, ô súng kia 72, ô dao 44; không có số phím. Vùng
+--     chạm mỗi ô ít nhất 44. Ô súng đang cầm chứa luôn ô cấp đạn, số viên trong băng / số mang theo (băng dưới
+--     ngưỡng thì đỏ nhạt) và nút chế độ bắn (chạm để đổi).
+--   * Món đang cầm: hình đủ màu, viền màu nhấn. Ô không cầm: hình xám mờ, số viên trong băng (PC góc dưới trái,
+--     điện thoại bên phải). Ô chưa có vũ khí: hình mờ của món hợp ô.
 -- Roblox không có bộ lọc xám cho ảnh, nên "xám mờ" là nhân màu tối và tăng độ trong (gần với bản vẽ, không y hệt).
 -- Chưa có ảnh món thì hiện tên món (tạm, như ô đồ). Thanh không đọc dữ liệu game: nơi gọi đưa SlotView vào `set`.
 
@@ -54,6 +56,7 @@ export type Look = {
 	knife: number, -- rộng ô dao
 	other: number?, -- điện thoại: rộng ô súng không cầm
 	keys: boolean,
+	ammoInSlot: boolean, -- số đạn, cấp đạn, chế độ bắn nằm trong ô súng đang cầm
 	icon: Vector2, -- khung hình súng
 	magSize: number, -- cỡ số trong băng của ô đang cầm
 	reserveSize: number,
@@ -79,6 +82,7 @@ WeaponBar.looks = {
 		ring = 4,
 		knife = 54,
 		keys = true,
+		ammoInSlot = false,
 		icon = Vector2.new(92, 40),
 		magSize = 26,
 		reserveSize = 15,
@@ -95,6 +99,7 @@ WeaponBar.looks = {
 		knife = 44,
 		other = 72,
 		keys = false,
+		ammoInSlot = true,
 		icon = Vector2.new(62, 26),
 		magSize = 21,
 		reserveSize = 13,
@@ -197,14 +202,18 @@ local function makeSlot(parent: Instance, index: number, look: Look, knife: bool
 		table.insert(taps, touchArea)
 	end
 
-	-- Hình món: dao ở giữa ô; súng sát mép trái, chừa bên phải cho số đạn.
+	-- Hình món: dao ở giữa ô; súng ở giữa ô (PC) hoặc sát mép trái, chừa bên phải cho số đạn (điện thoại).
 	local icon = Instance.new("ImageLabel")
 	icon.Name = "Icon"
 	icon.BackgroundTransparency = 1
 	icon.ScaleType = Enum.ScaleType.Fit
 	icon.ZIndex = 3
 	icon.Visible = false
-	if knife then
+	if not knife and not look.ammoInSlot then
+		icon.AnchorPoint = Vector2.new(0.5, 0.5)
+		icon.Position = UDim2.fromScale(0.5, 0.5)
+		icon.Size = UDim2.fromOffset(look.icon.X, look.icon.Y)
+	elseif knife then
 		local side = math.min(look.knife - 10, look.slotHeight - 10)
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
@@ -238,8 +247,13 @@ local function makeSlot(parent: Instance, index: number, look: Look, knife: bool
 	key.instance.ZIndex = 4
 
 	local idleMag = label("Mag", look.idleMagSize, MAG_COLOR, button)
-	idleMag.instance.AnchorPoint = Vector2.new(1, 0.5)
-	idleMag.instance.Position = UDim2.new(1, -(look.padding + 4), 0.5, 0)
+	if look.ammoInSlot then
+		idleMag.instance.AnchorPoint = Vector2.new(1, 0.5)
+		idleMag.instance.Position = UDim2.new(1, -(look.padding + 4), 0.5, 0)
+	else
+		idleMag.instance.AnchorPoint = Vector2.new(0, 1)
+		idleMag.instance.Position = UDim2.new(0, look.padding, 1, -2)
+	end
 	idleMag.instance.ZIndex = 4
 	idleMag.instance.Visible = false
 
@@ -371,7 +385,7 @@ end
 
 function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 	local look = if phone then WeaponBar.looks.phone else WeaponBar.looks.pc
-	local total = if phone then Hud.dock.phoneWidth else Hud.dock.width
+	local total = if phone then Hud.dock.phoneWidth else Hud.weaponBar.width
 	local inner = total - 2 * (look.stroke + look.padding)
 
 	local bar = Instance.new("Frame")
@@ -472,7 +486,7 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 				slot.key.setColor(if view.held then TEXT else KEY_IDLE)
 			end
 
-			local heldGun = has and view.held and view.mag ~= nil
+			local heldGun = has and view.held and view.mag ~= nil and look.ammoInSlot
 			slot.ammo.Visible = heldGun
 			local showIdle = has and not view.held and view.mag ~= nil
 			slot.idleMag.instance.Visible = showIdle
