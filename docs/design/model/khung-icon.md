@@ -38,5 +38,5 @@ Món phẳng nằm ngang (bộ đồ nghề, giấy tờ) ngả về phía máy 
 
 ## Đã có và chưa có
 
-- 200 icon đồ sưu tầm (Tuán duyệt 24/12/2026) nằm ở `assets/export/icons/do-suu-tam/`, danh mục ở `danh-muc.json` cùng chỗ; cách dựng 184 món chưa có model: `tools/icons/do_suu_tam/`. Chưa tải lên Roblox, chưa nối vào game.
+- 200 icon đồ sưu tầm (Tuán duyệt 24/12/2026) nằm ở `assets/export/icons/do-suu-tam/`, danh mục ở `danh-muc.json` cùng chỗ; cách dựng 184 món chưa có model: `tools/icons/do_suu_tam/`. Riêng 14 món bậc 7 đã thay bằng icon chụp từ model thật (Tuán duyệt 24/12/2026, `khung-do-bac-7.md`), công thức cũ của chúng ở đó không dùng nữa. Chưa tải lên Roblox, chưa nối vào game.
 - Icon súng, giáp, mũ, balo chưa thử với khung này. Món dài như súng có thể cần cỡ hoặc góc riêng.
