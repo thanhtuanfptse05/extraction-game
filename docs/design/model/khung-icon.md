@@ -36,6 +36,7 @@ Món phẳng nằm ngang (bộ đồ nghề, giấy tờ) ngả về phía máy 
 2. Thu về 62 px, cỡ ô túi đồ: vẫn nhận ra món.
 3. Đặt lên ô sáng và ô tối: viền không vỡ, món không chìm.
 
-## Chưa có
+## Đã có và chưa có
 
+- 200 icon đồ sưu tầm (Tuán duyệt 24/12/2026) nằm ở `assets/export/icons/do-suu-tam/`, danh mục ở `danh-muc.json` cùng chỗ; cách dựng 184 món chưa có model: `tools/icons/do_suu_tam/`. Chưa tải lên Roblox, chưa nối vào game.
 - Icon súng, giáp, mũ, balo chưa thử với khung này. Món dài như súng có thể cần cỡ hoặc góc riêng.
