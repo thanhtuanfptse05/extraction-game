@@ -1,0 +1,322 @@
+# Bộ phong cách ỨNG VIÊN "faceted-clay-daylight" của extraction-game. Chưa được duyệt, chưa thay style/style.toml của dự án.
+# Tên = hình khối (faceted: khối ít đa giác, cắt mặt) + chất liệu (clay: đất sét lì) + tông màu và ánh sáng (daylight: nắng ban ngày).
+# Phạm vi: CHỈ môi trường của map, sáu nhóm ở [geometry.groups]. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
+# File Blender nguồn của từng nhóm: templates/<tên nhóm>.blend.
+# Bản 0.1.0 mang tên "dat-set". Khung chép từ templates/project/style/ của kho roblox-kb bản 1.2.0. Số đo ngày 24/12/2026 trên place
+# "map test 4" và 248 model môi trường của nó. Chỗ để "" là chưa đo hoặc phong cách này không dùng, có ghi rõ ở từng dòng.
+# Mọi giá trị ở đây lấy từ tư liệu mẫu của chính dự án này và được chủ dự án duyệt. Chỗ "" là chưa điền:
+# công cụ của kho gặp chỗ chưa điền thì dừng, không tự chọn thay. Mục nào dự án không dùng thì xóa hoặc để nguyên.
+#
+# Bộ phong cách có bốn lớp (kb/core/style-pack.md). Xem lớp nào đã điền tới đâu: python tools/core/style.py style/style.toml --layers
+#   Lớp 1  Màu và ánh sáng            [palettes.*] [map.palette] [map.lighting] [map.atmosphere] [map.post] [map.lamp]
+#   Lớp 2  Chất liệu và bề mặt        [surface] [surface.roblox] [map.materials] [paint.*]
+#   Lớp 3  Đồ khối và tỉ lệ           [geometry] [geometry.classes.*] [geometry.groups.*]
+#   Lớp 4  Ảnh neo và hàng rào kiểm   [[anchors]] cùng hai phép kiểm đọc tệp này (tools/model/style_check.py, modules/core/StyleCheck.luau)
+
+[pack]
+name = "faceted-clay-daylight"
+version = "0.2.0"
+approved = ""  # để trống: chủ dự án ghi khi duyệt
+references = []            # ảnh mẫu đã duyệt làm gốc: ["references/<tệp> (duyệt <ngày>)", ...]
+
+# ---- Ảnh neo: ít ảnh, mỗi ảnh một vai, đứng yên cho tới khi chủ dự án duyệt bản mới của bộ.
+# Sinh hình, tô, soát bằng mắt đều so với đúng các ảnh này; không lấy ảnh vừa sinh làm mẫu cho ảnh sau.
+# Ba ảnh env-* chụp lúc Play ở place "map test 4", đã ẩn giao diện và nhân vật. Sáu ảnh kit-* là model của từng nhóm, chụp dưới cùng ánh sáng
+# trên nền sáng tạm; mỗi hàng một tỉ lệ. approved để trống cho tới khi chủ dự án duyệt bộ này.
+[[anchors]]
+role = "môi trường chung: rừng, đường đất, trời, mây, núi xa"
+file = "references/env-forest.jpg"
+approved = ""
+
+[[anchors]]
+role = "môi trường chung: thị trấn, nhà ghép từ bộ mô-đun, vỉa hè, cột điện"
+file = "references/env-town.jpg"
+approved = ""
+
+[[anchors]]
+role = "môi trường chung: sân nhà máy, nền xi măng, vật nấp"
+file = "references/env-factory.jpg"
+approved = ""
+
+[[anchors]]
+role = "terrain_ground: mảnh mặt đất, vách đá, thác, núi xa"
+file = "references/kit-terrain-ground.jpg"
+approved = ""
+
+[[anchors]]
+role = "modular_kit: tường, mái, cửa, cột, rào, cầu, ống"
+file = "references/kit-modular-architecture.jpg"
+approved = ""
+
+[[anchors]]
+role = "props_set_dressing: đồ đường phố, nội thất, tủ và hòm"
+file = "references/kit-props.jpg"
+approved = ""
+
+[[anchors]]
+role = "cover_obstacles: container, xe, máy lớn, bao cát, thùng"
+file = "references/kit-cover-obstacles.jpg"
+approved = ""
+
+[[anchors]]
+role = "foliage_nature: cây, bụi, cỏ, đá, gỗ mục"
+file = "references/kit-foliage-nature.jpg"
+approved = ""
+
+[[anchors]]
+role = "hero_landmarks: ống khói, tháp nước, chòi canh, silo, trạm cáp treo"
+file = "references/kit-landmarks.jpg"
+approved = ""
+
+# Bảng màu có tên. Công cụ gọi một màu bằng "<bảng>.<tên màu>". Thêm bảng mới bằng một mục [palettes.<bảng>].
+# main = màu SƠN, ghi vào màu đỉnh của lưới. Sơn tối hơn màu nhìn thấy, vì ánh sáng của bộ này làm màu sáng lên.
+[palettes.main]
+# Mặt đất
+duong_sang = "#BE966A"       # đường đất, mảng sáng
+duong_dam = "#AE8961"        # đường đất, mảng đậm
+co_dam = "#618E55"           # cỏ, mảng đậm
+co_sang = "#73A25F"          # cỏ, mảng sáng
+dat_nen = "#B29674"          # pha vào nền xi măng, nhựa đường
+# Cây và đá
+thong_dam = "#477252"        # thông, phía ngọn
+thong_sang = "#5B8D61"       # thông, mép dưới mỗi tầng
+cay_vang = "#D1A34E"         # cây lá vàng
+cay_oliu = "#809B59"         # cây lá tròn xanh
+da_dam = "#767C8E"           # vách và tảng đá, mặt đậm
+da_sang = "#8D92A8"          # vách và tảng đá, mặt sáng
+# Công trình, trầm hơn đạo cụ
+do_gach = "#9A5A52"          # mái, viền, container
+kem = "#E2D6BF"              # tường, bao cát
+lam_xam = "#6B839E"          # tôn, tường, xe
+nghe = "#C8A160"             # tường, bánh răng, băng chuyền
+co_vit = "#5C8A89"           # thùng rác lớn, vải, sofa
+trang_nga = "#E9E5DA"        # tường, viền
+be_tong = "#92909F"          # bệ, vỉa hè, cột
+thep = "#8993A3"             # kim loại sơn
+kinh = "#A8C3CC"             # kính
+go_dam = "#8E6552"           # khung gỗ, thân cây
+go_nhat = "#C98C5E"          # ván gỗ
+# Đạo cụ, tươi hơn nền một bậc
+do_dao_cu = "#A14A45"        # thùng, xe, cột bơm
+go_cam = "#996543"           # ghế, pallet, bàn
+bien_chi_dan = "#C07B48"     # biển chỉ đường
+# Báo hiệu và bóng
+cam_luc_do = "#EE9A3C"       # chỉ cho tay nắm, khóa, quai của tủ và hòm lục được
+bac_ha_rut_lui = "#5CD3AC"   # chỉ cho đường rút lui
+vang_nhat = "#EFDFB2"        # đèn, chi tiết sáng nhỏ
+muc_tim = "#55526A"          # chỗ tối, chân vật, bánh xe; thay cho đen
+
+# hien = màu NHÌN THẤY của đúng các mã sơn trên, đo ngoài nắng trên tấm phẳng nằm ngang lúc Play (chụp hai lần, lệch nhau tối đa 2/255).
+# Dùng để so với ảnh chụp trong game, không dùng để sơn. Đổi [map.lighting.props] hay [map.post] thì phải đo lại cả bảng.
+[palettes.hien]
+# Mặt đất
+duong_sang = "#DDB778"       # sơn #BE966A
+duong_dam = "#D2AA6C"        # sơn #AE8961
+co_dam = "#72B45A"           # sơn #618E55
+co_sang = "#8BC668"          # sơn #73A25F
+dat_nen = "#D4B888"          # sơn #B29674
+# Cây và đá
+thong_dam = "#479259"        # sơn #477252
+thong_sang = "#69B471"       # sơn #5B8D61
+cay_vang = "#E9C648"         # sơn #D1A34E
+cay_oliu = "#9EC05F"         # sơn #809B59
+da_dam = "#939BB0"           # sơn #767C8E
+da_sang = "#ADB4C7"          # sơn #8D92A8
+# Công trình, trầm hơn đạo cụ
+do_gach = "#C56857"          # sơn #9A5A52
+kem = "#ECE5D3"              # sơn #E2D6BF
+lam_xam = "#82A5C3"          # sơn #6B839E
+nghe = "#E3C167"             # sơn #C8A160
+co_vit = "#68AFAB"           # sơn #5C8A89
+trang_nga = "#EEEBE2"        # sơn #E9E5DA
+be_tong = "#B3B1BE"          # sơn #92909F
+thep = "#A9B7C4"             # sơn #8993A3
+kinh = "#C7DCDF"             # sơn #A8C3CC
+go_dam = "#B57957"           # sơn #8E6552
+go_nhat = "#E6AD66"          # sơn #C98C5E
+# Đạo cụ, tươi hơn nền một bậc
+do_dao_cu = "#CD4D42"        # sơn #A14A45
+go_cam = "#C37C3E"           # sơn #996543
+bien_chi_dan = "#E39942"     # sơn #C07B48
+# Báo hiệu và bóng
+cam_luc_do = "#F7BB29"       # sơn #EE9A3C
+bac_ha_rut_lui = "#63EACA"   # sơn #5CD3AC
+vang_nhat = "#F2E9CA"        # sơn #EFDFB2
+muc_tim = "#635E86"          # sơn #55526A
+
+# ---- Bề mặt chung của mọi món. tools/model/style_check.py và modules/core/StyleCheck.luau kiểm theo mục này.
+[surface]
+texture = "màu theo đỉnh, mỗi mặt một màu và tối dần về chân; không ảnh màu, không vân, không nét cọ"
+max_materials = 1
+roughness = [0.95, 0.95]  # vật liệu lúc render ngoài game; trong game xem surface.roblox.variant
+metallic = [0.0, 0.0]
+normal_map = false
+
+[surface.roblox]
+allowed = ["Plastic"]  # cả 1.704 part nhìn thấy trong map đều là Plastic kèm biến thể ở mục dưới
+forbidden = ""  # chủ dự án chưa chốt danh sách cấm; đã có danh sách được dùng
+cast_shadow = false  # cỏ, hoa, lau sậy, mặt đất và rừng quanh rìa tắt bóng cho nhẹ máy: 860 part bật, 844 tắt
+palettes = ""  # màu nằm ở đỉnh lưới, Color của mọi part là trắng nên phép kiểm này không so được
+color_tolerance = ""  # như trên
+
+# Biến thể vật liệu (MaterialVariant) gắn cho mọi part. Mục thêm riêng cho bộ này, phép kiểm của kho chưa đọc.
+[surface.roblox.variant]
+name = "DatSet"  # tên biến thể đang có trong place thử, giữ nguyên
+base = "Plastic"
+color_map = "ảnh trắng trơn #FFFFFF"
+roughness_map = "ảnh xám trơn #EBEBEB (0,92)"
+studs_per_tile = 16
+
+# ---- Model: tô kiểu nét cọ bằng số (tools/model/make_paint.py). Chỉ điền khi dự án chọn kiểu tô này.
+# Bộ này KHÔNG dùng nét cọ, để trống có chủ ý.
+[paint.strokes]
+count = ""
+angle = ""
+tone_step = ""
+length = ""
+width = ""
+shadow_tint = ""
+
+# ---- Model: tô theo tấm UV (tools/model/paint_uv.py). Bộ này KHÔNG tô theo UV, để trống có chủ ý.
+[paint.uv]
+stroke = ""
+bevel = ""
+shadow_tint = ""
+
+# ---- Đồ khối và tỉ lệ. Số lấy từ model đầu của từng nhóm mà chủ dự án đã ưng, không lấy từ dự án khác.
+[geometry]
+studs_per_unit = 1  # bộ kit dựng thẳng theo stud
+character_height = ""  # chưa chốt: mới có nhân vật thử của một tài khoản, chưa phải nhân vật chuẩn của game
+min_thickness = ""  # chưa đo
+grid = 4  # tường nhà 8 x 12, tường xưởng 12 x 20 stud (rộng x cao); bề dày tường không theo ô
+pivot_tolerance = ""  # chưa đo
+
+# Lớp khối: dự án tự đặt tên lớp (ví dụ một lớp cho đồ thiên nhiên, một lớp cho đồ nhân tạo). Mỗi lớp một mục.
+# Cả bộ chỉ có một lớp: đồ thiên nhiên và đồ nhân tạo cùng luật mặt phẳng, cạnh sắc.
+[geometry.classes.mat_phang]
+shading = "flat"
+bevel_segments = 0
+pivot = "bottom-center"        # gốc nằm trên mặt đất; mái, tranh, dây và mảnh gắn lên vật khác thì theo chỗ gắn
+
+# Nhóm đồ: sáu nhóm môi trường. Khung chi tiết của nhóm, khi có, ở frames/khung-<nhóm>.md.
+# Khoảng tam giác là số ít nhất và nhiều nhất ĐO ĐƯỢC, chưa nới.
+[geometry.groups.terrain_ground]           # 125 model: 118 mảnh mặt đất và suối (352 đến 432 tam giác), vách đá, thác, núi xa, bó vỉa, vạch đường
+class = "mat_phang"
+triangles = [12, 432]
+
+[geometry.groups.modular_kit]           # 39 model: tường, cột, sàn, mái, cửa, mái hiên, rào, cầu, ống, sàn trạm
+class = "mat_phang"
+triangles = [8, 648]
+
+[geometry.groups.props_set_dressing]           # 37 model: đèn, biển, ghế, nội thất, bàn máy, tủ và hòm lục được
+class = "mat_phang"
+triangles = [24, 384]
+
+[geometry.groups.cover_obstacles]           # 22 model: container, xe, máy lớn, giếng, tường đổ, bao cát, thùng
+class = "mat_phang"
+triangles = [72, 600]
+
+[geometry.groups.foliage_nature]           # 17 model: thông, cây tròn, bụi, cỏ, hoa, đá, khúc gỗ
+class = "mat_phang"
+triangles = [20, 208]
+
+[geometry.groups.hero_landmarks]           # 8 model: ống khói, silo, bồn, tháp nước, chòi canh, trạm cáp treo
+class = "mat_phang"
+triangles = [12, 420]
+
+# ---- Map (tools/map/factory.py init --style).
+[map.palette]
+floor = "#92909F"  # palettes.main.be_tong
+path = "#BE966A"  # palettes.main.duong_sang
+dark = "#55526A"  # palettes.main.muc_tim
+trim = "#E9E5DA"  # palettes.main.trang_nga
+signal = "#5CD3AC"  # palettes.main.bac_ha_rut_lui
+accent = "#EE9A3C"  # palettes.main.cam_luc_do
+ground = "#73A25F"  # palettes.main.co_sang
+
+[map.lighting]
+time = 14
+brightness = 2.1
+ambient = "#6E737E"
+sky = "#38A7ED"  # đo ở phần trời trên cao, lúc Play
+
+# Ánh sáng đầy đủ của game, viết bằng đúng tên thuộc tính Roblox. modules/core/StyleCheck.luau đặt và kiểm theo ba mục này.
+[map.lighting.props]
+ClockTime = 14
+GeographicLatitude = 52
+Brightness = 2.1
+Ambient = "#6E737E"
+OutdoorAmbient = "#949BA8"
+ColorShift_Top = "#FFF6E0"
+ColorShift_Bottom = "#000000"
+EnvironmentDiffuseScale = 0.25
+EnvironmentSpecularScale = 0.15
+ExposureCompensation = 0
+GlobalShadows = true
+ShadowSoftness = 0.3
+LightingStyle = "Soft"
+
+[map.atmosphere]
+Density = 0.16
+Offset = 0.35
+Color = "#C3E0F5"
+Decay = "#78AFE1"
+Haze = 0.6
+Glare = 0.15
+
+[map.post]                 # ColorCorrectionEffect
+Brightness = 0
+Contrast = 0.1
+Saturation = 0.15
+TintColor = "#FFFDF8"
+
+# Hai mục thêm riêng cho bộ này, phép kiểm của kho chưa đọc.
+[map.bloom]                # BloomEffect
+Intensity = 0.15
+Threshold = 1.6
+Size = 20
+
+[map.sky]                  # Sky, sáu ảnh trời tự vẽ, đang riêng tư ở tài khoản sở hữu place "map test 4"
+SkyboxFt = "rbxassetid://101831258397258"
+SkyboxBk = "rbxassetid://80559782148566"
+SkyboxRt = "rbxassetid://104924489329202"
+SkyboxLf = "rbxassetid://82546680558598"
+SkyboxUp = "rbxassetid://106597022568735"
+SkyboxDn = "rbxassetid://115805494835174"
+CelestialBodiesShown = false
+StarCount = 0
+
+[map.materials]            # tên vật liệu Roblox
+block = "Plastic"  # kèm biến thể ở surface.roblox.variant
+shelf = "Plastic"
+ground = "Plastic"
+
+[map.lamp]
+color = "#FFF6EA"
+brightness = 0.3
+range = 26  # trong nhà; trong xưởng 34
+
+# [map.kit]                # chỉ khi dựng với --kit: mã món trong bộ kit của chính dự án này
+# bay_a = "<mã món>"
+# bay_b = "<mã món>"
+# grove_tall = "<mã món>"
+# grove_low = "<mã món>"
+
+# ---- UI: ảnh icon và thumbnail (tools/ui/make_art.py).
+[ui.art]
+font = ""  # ngoài phạm vi của bộ này
+title_fill = ""
+title_stroke = ""
+
+# ---- Âm thanh tổng hợp (tools/audio/sfx_batch.py).
+[audio.synth]
+bright = ""  # ngoài phạm vi của bộ này
+snap = ""
+pitch = ""
+
+# ---- Thứ mượn từ dự án khác, mỗi lần một mục. Không có thì để trống.
+# [[borrowed]]
+# what = "<phần được chép>"
+# from = "<dự án và bản của bộ phong cách nguồn>"
+# date = "<ngày>"
+# approved_by = "<chủ dự án>"
