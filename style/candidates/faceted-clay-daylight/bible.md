@@ -26,6 +26,8 @@ Ba chữ trong tên là ba điều phải giữ. **Faceted:** khối to, ít đa
 
 Trong các ảnh `kit-*`, mỗi hàng một tỉ lệ, nên chỉ so cỡ giữa các món cùng hàng.
 
+File Blender nguồn của cả 248 model nằm ở `templates/`, mỗi nhóm một file. Muốn sửa hay làm món mới thì bắt đầu từ món gần nhất trong đó.
+
 ## 3. Luật riêng từng nhóm
 
 | Nhóm trong `geometry.groups` | Giữ | Tránh |

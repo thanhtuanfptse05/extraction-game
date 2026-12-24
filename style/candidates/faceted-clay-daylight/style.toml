@@ -1,6 +1,7 @@
 # Bộ phong cách ỨNG VIÊN "faceted-clay-daylight" của extraction-game. Chưa được duyệt, chưa thay style/style.toml của dự án.
 # Tên = hình khối (faceted: khối ít đa giác, cắt mặt) + chất liệu (clay: đất sét lì) + tông màu và ánh sáng (daylight: nắng ban ngày).
 # Phạm vi: CHỈ môi trường của map, sáu nhóm ở [geometry.groups]. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
+# File Blender nguồn của từng nhóm: templates/<tên nhóm>.blend.
 # Bản 0.1.0 mang tên "dat-set". Khung chép từ templates/project/style/ của kho roblox-kb bản 1.2.0. Số đo ngày 24/12/2026 trên place
 # "map test 4" và 248 model môi trường của nó. Chỗ để "" là chưa đo hoặc phong cách này không dùng, có ghi rõ ở từng dòng.
 # Mọi giá trị ở đây lấy từ tư liệu mẫu của chính dự án này và được chủ dự án duyệt. Chỗ "" là chưa điền:
