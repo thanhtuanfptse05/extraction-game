@@ -20,8 +20,8 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `docs/playtests/` | Claude ghi, Tuán sửa được | Ghi chú các vòng chơi thử |
 | `docs/demos/X*.md` | Codex | Phiếu demo của Codex |
 | `docs/tasks/` | Claude | Brief giao việc cho Codex |
-| `docs/design/` | Claude | Bản vẽ UI, bản phân tích model |
-| `style/` | Claude | Bộ phong cách của game và khung từng nhóm đồ. Đổi giá trị thì tăng `version`, Tuán duyệt |
+| `docs/design/` | Claude | Bản vẽ UI, bản phân tích model, khung phong cách của từng nhóm |
+| `style/` | Claude | Bộ phong cách môi trường của map. Đổi giá trị thì tăng `version`, Tuán duyệt |
 | `docs/contract-requests.md` | Codex thêm, Claude xử lý | |
 | `docs/DEVLOG.md` | Cả ba thêm dòng | Không sửa dòng cũ |
 | `docs/TASKS.md` | Tuán | |

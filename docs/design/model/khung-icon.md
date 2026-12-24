@@ -1,0 +1,41 @@
+# Khung icon đồ: kiểu B, "hoạt hình viền đậm"
+
+Chủ dự án chọn ngày 24/12/2026 trên bảng bốn kiểu và xác nhận lại cùng ngày: icon item theo kiểu này, không theo bộ phong cách môi trường ở `style/`. Áp cho **mọi** icon đồ trong game. Ảnh neo: `khung-icon-mau.png`.
+
+Công cụ: `tools/icons/icon.py` làm icon thẳng từ model `.blend`. Số trong bảng dưới trùng với hằng số ở đầu script; đổi số thì sửa cả hai và chủ dự án duyệt.
+
+## Chất
+
+- Viền tối liền quanh món, dày đều.
+- Bóng chia mảng, mép mảng rõ, không chuyển mờ. Mảng bóng ngả tím.
+- Màu tươi hơn model một bậc. Hoa văn và màu của model giữ nguyên.
+- Nét trong mảnh: đậm ở chỗ khối đè lên khối, nhạt ở nếp gãy.
+- Nền trong suốt. Không vẽ chữ, bậc hiếm, bóng đổ hay khung vào ảnh; ô đồ của giao diện lo phần đó.
+
+## Số
+
+| Thứ | Giá trị |
+|---|---|
+| Ảnh ra | 512 x 512, PNG nền trong suốt (dựng ở 640 rồi thu nhỏ) |
+| Cỡ món | cạnh dài nhất chiếm 86% khung, chưa tính viền |
+| Máy ảnh | song song (không phối cảnh), nhìn từ hướng (0,55; -0,86; 0,58) |
+| Màu viền | `#26293D` |
+| Độ dày viền | 13 px trên khung 640, tức khoảng 2% cạnh ảnh |
+| Mảng bóng | màu gốc nhân (0,60; 0,56; 0,78), mép ở 30 đến 36% độ sáng |
+| Mảng sáng | kéo về trắng tối đa 32%, mép ở 80 đến 86% độ sáng |
+| Độ tươi | nhân 1,28 |
+| Phần phát sáng | không chia bóng, sáng hơn màu gốc 10% |
+
+## Món nằm bẹp
+
+Món phẳng nằm ngang (bộ đồ nghề, giấy tờ) ngả về phía máy ảnh cho thấy mặt trên: `--nghieng 38`.
+
+## Kiểm trước khi giao
+
+1. Đặt cạnh ảnh neo: viền, mảng bóng, độ tươi cùng một chất.
+2. Thu về 62 px, cỡ ô túi đồ: vẫn nhận ra món.
+3. Đặt lên ô sáng và ô tối: viền không vỡ, món không chìm.
+
+## Chưa có
+
+- Icon súng, giáp, mũ, balo chưa thử với khung này. Món dài như súng có thể cần cỡ hoặc góc riêng.

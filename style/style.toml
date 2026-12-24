@@ -1,4 +1,4 @@
-# Bộ phong cách "faceted-clay-daylight" của extraction-game. Chủ dự án chọn cho cả game ngày 24/12/2026.
+# Bộ phong cách "faceted-clay-daylight" của extraction-game. Chủ dự án chọn ngày 24/12/2026 cho phần môi trường của map.
 # Tên = hình khối (faceted: khối ít đa giác, cắt mặt) + chất liệu (clay: đất sét lì) + tông màu và ánh sáng (daylight: nắng ban ngày).
 # Phạm vi: CHỈ môi trường của map, sáu nhóm ở [geometry.groups]. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
 # File Blender nguồn của từng nhóm: templates/<tên nhóm>.blend.
@@ -16,7 +16,7 @@
 [pack]
 name = "faceted-clay-daylight"
 version = "0.2.0"
-approved = "2026-12-24"  # chủ dự án chọn bộ này cho game
+approved = "2026-12-24"  # chủ dự án chọn bộ này cho môi trường
 references = []            # ảnh mẫu đã duyệt làm gốc: ["references/<tệp> (duyệt <ngày>)", ...]
 
 # ---- Ảnh neo: ít ảnh, mỗi ảnh một vai, đứng yên cho tới khi chủ dự án duyệt bản mới của bộ.
