@@ -1,5 +1,7 @@
 # Khung phong cách nhóm súng
 
+> **Khung cũ (24/12/2026).** Game đã chọn bộ phong cách `style/` (faceted-clay-daylight); súng được dựng lại theo bộ đó. Giữ tệp này để tra số đo của model đang chạy, không dùng cho món mới.
+
 Trạng thái (18/12/2026): khung lấy từ **khuôn súng trường mẫu** (`assets/source/templates/weapon/sung-truong-mau.blend`), bản chủ dự án đã chốt sau ba vòng dựng và so với ảnh mẫu (`assets/source/templates/weapon/sung-truong-mau-anh-mau.png`). Mọi số dưới đây đo từ khuôn. Bản khung viết trước đó từ một lần đọc ảnh có nhiều số sai (thân dày gấp rưỡi, trụ 10 cạnh, ngưỡng gờ nổi 0,06 stud); tệp này thay bản đó. Ghi ngày mỗi lần sửa. Cùng nội dung này nằm ở kho kinh nghiệm (`kb/model/groups/weapon-frame.md`); sửa thì sửa cả hai nơi. Bảng tô màu của nhóm: `docs/design/model/bang-to-mau-sung.md`.
 
 ## 1. Phong cách một câu

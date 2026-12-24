@@ -9,7 +9,7 @@ Hình ảnh: low-poly stylized, một bảng màu atlas chung, ánh sáng Future
 Mỗi model thuộc một nhóm (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật). Brief của Claude dẫn tới hai thứ, đọc cả hai trước khi làm:
 
 - **Bản phân tích** của model (`docs/design/model/<id>-phan-tich.png`): bộ phận, kích thước, cái gì giữ, cái gì lược, điểm gắn.
-- **Khung của nhóm** (`docs/design/model/khung-<nhóm>.md`): kiểu khối, độ vát, ngưỡng chi tiết, giới hạn tam giác. Số trong khung thắng số chung trong tệp này.
+- **Khung của nhóm** (`style/frames/khung-<nhóm>.md`): kiểu khối, độ vát, ngưỡng chi tiết, giới hạn tam giác. Số trong khung thắng số chung trong tệp này.
 
 Brief thiếu một trong hai: **dừng hỏi**, không tự thiết kế. Model đầu tiên của một nhóm chưa có khung thì brief ghi rõ điều đó. Làm sai khác bản phân tích thì hỏi trước.
 

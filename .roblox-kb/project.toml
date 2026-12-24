@@ -16,12 +16,15 @@ brief_template = "docs/tasks/_TEMPLATE.md"
 devlog = "docs/DEVLOG.md"
 ownership = "docs/OWNERSHIP.md"
 playtests = "docs/playtests"
-style_frames = "docs/design/model" # khung phong cách theo nhóm đồ: khung-<nhóm>.md
+style_frames = "style/frames"      # khung phong cách theo nhóm đồ: khung-<nhóm>.md
 model_source = "assets/source"
-model_templates = "assets/source/templates"   # khuôn đã duyệt theo nhóm đồ: templates/<nhóm>/
+model_templates = "style/templates"           # khuôn đã duyệt của bộ phong cách
 map_kit = "assets/source/map-kit"  # bộ kit GLB của map và manifest
 gear_tools = "tools/roblox-field"  # thư viện trang bị của riêng game này (đạn, đồ nhặt, bộ đồ)
 gear_generators = "tools/gear"     # bộ sinh súng, mũ, giáp: tools/gear/<nhóm>/
+
+[style]                            # bộ phong cách của game: nơi duy nhất giữ màu, chất liệu, khối, ánh sáng
+pack = "style/style.toml"          # công cụ của kho đọc tệp này qua --style
 
 [commands]                         # các lệnh ở mục "Trước khi mở PR" của CLAUDE.md
 format = "stylua src tests"
@@ -45,6 +48,7 @@ merge_by = "owner"                     # chủ dự án gộp; AI không tự g�
 "assets/maps" = "map"
 "tools/roblox-field" = "model"
 "docs/design" = "design"
+"style" = "design"
 
 [exceptions.studio_real_data]      # ngoại lệ của luật SYSTEMS-R06, chủ dự án duyệt (câu 38 A)
 experience = "Extraction Dev"      # chỉ game Dev, DataStore tên khác game chính

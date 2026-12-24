@@ -1,4 +1,4 @@
-# Bộ phong cách ỨNG VIÊN "faceted-clay-daylight" của extraction-game. Chưa được duyệt, chưa thay style/style.toml của dự án.
+# Bộ phong cách "faceted-clay-daylight" của extraction-game. Chủ dự án chọn cho cả game ngày 24/12/2026.
 # Tên = hình khối (faceted: khối ít đa giác, cắt mặt) + chất liệu (clay: đất sét lì) + tông màu và ánh sáng (daylight: nắng ban ngày).
 # Phạm vi: CHỈ môi trường của map, sáu nhóm ở [geometry.groups]. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
 # File Blender nguồn của từng nhóm: templates/<tên nhóm>.blend.
@@ -16,57 +16,57 @@
 [pack]
 name = "faceted-clay-daylight"
 version = "0.2.0"
-approved = ""  # để trống: chủ dự án ghi khi duyệt
+approved = "2026-12-24"  # chủ dự án chọn bộ này cho game
 references = []            # ảnh mẫu đã duyệt làm gốc: ["references/<tệp> (duyệt <ngày>)", ...]
 
 # ---- Ảnh neo: ít ảnh, mỗi ảnh một vai, đứng yên cho tới khi chủ dự án duyệt bản mới của bộ.
 # Sinh hình, tô, soát bằng mắt đều so với đúng các ảnh này; không lấy ảnh vừa sinh làm mẫu cho ảnh sau.
 # Ba ảnh env-* chụp lúc Play ở place "map test 4", đã ẩn giao diện và nhân vật. Sáu ảnh kit-* là model của từng nhóm, chụp dưới cùng ánh sáng
-# trên nền sáng tạm; mỗi hàng một tỉ lệ. approved để trống cho tới khi chủ dự án duyệt bộ này.
+# trên nền sáng tạm; mỗi hàng một tỉ lệ. Duyệt cùng lúc với bộ.
 [[anchors]]
 role = "môi trường chung: rừng, đường đất, trời, mây, núi xa"
 file = "references/env-forest.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "môi trường chung: thị trấn, nhà ghép từ bộ mô-đun, vỉa hè, cột điện"
 file = "references/env-town.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "môi trường chung: sân nhà máy, nền xi măng, vật nấp"
 file = "references/env-factory.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "terrain_ground: mảnh mặt đất, vách đá, thác, núi xa"
 file = "references/kit-terrain-ground.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "modular_kit: tường, mái, cửa, cột, rào, cầu, ống"
 file = "references/kit-modular-architecture.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "props_set_dressing: đồ đường phố, nội thất, tủ và hòm"
 file = "references/kit-props.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "cover_obstacles: container, xe, máy lớn, bao cát, thùng"
 file = "references/kit-cover-obstacles.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "foliage_nature: cây, bụi, cỏ, đá, gỗ mục"
 file = "references/kit-foliage-nature.jpg"
-approved = ""
+approved = "2026-12-24"
 
 [[anchors]]
 role = "hero_landmarks: ống khói, tháp nước, chòi canh, silo, trạm cáp treo"
 file = "references/kit-landmarks.jpg"
-approved = ""
+approved = "2026-12-24"
 
 # Bảng màu có tên. Công cụ gọi một màu bằng "<bảng>.<tên màu>". Thêm bảng mới bằng một mục [palettes.<bảng>].
 # main = màu SƠN, ghi vào màu đỉnh của lưới. Sơn tối hơn màu nhìn thấy, vì ánh sáng của bộ này làm màu sáng lên.

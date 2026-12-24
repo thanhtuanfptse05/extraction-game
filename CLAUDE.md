@@ -37,7 +37,7 @@ Trước khi làm **bất kỳ UI hay model nào**, Claude làm bản thiết k�
 
 Tuán gửi một ảnh mẫu và yêu cầu; Claude làm theo skill `roblox-3d-modeling` (kho kinh nghiệm).
 
-- Mỗi nhóm đồ (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật) có một **khung phong cách** riêng ở `docs/design/model/khung-<nhóm>.md`, lấy từ model đầu tiên của nhóm mà Tuán ưng. Khung giữ chất (kiểu khối, độ vát, mức chi tiết, chất liệu, nét cọ); màu tách riêng thành bảng màu để chọn. Số trong khung thắng số chung trong `AGENTS.md`.
+- Mỗi nhóm đồ (súng, mũ, giáp, balo, vật phẩm, đồ trong map, sinh vật) có một **khung phong cách** riêng ở `style/frames/khung-<nhóm>.md`, theo bộ phong cách của game (`style/style.toml`, đọc `style/bible.md` trước khi làm hình), lấy từ model đầu tiên của nhóm mà Tuán ưng. Khung giữ chất (kiểu khối, độ vát, mức chi tiết, chất liệu); màu tách riêng thành bảng màu để chọn. Số trong khung thắng số chung trong `AGENTS.md`.
 - **Model đầu của nhóm duyệt hai lần:** bản phân tích (`docs/design/model/<id>-phan-tich.png`) trước khi dựng, rồi ảnh render. **Model sau trong nhóm duyệt một lần** ở ảnh render.
 - Giữ dáng, tỉ lệ và chất của ảnh; lược chi tiết dưới ngưỡng của khung, và nói trước sẽ lược gì.
 - Codex **chỉ tạo model**: dựng hình khối theo bảng số của brief. **Kích thước theo stud, điểm cầm và điểm gắn, gốc, hướng và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18):** Claude quyết số, tự đặt và chịu trách nhiệm; Codex không quyết và không hỏi Tuán các số đó. Bảng số phải đo bằng lưới trên ảnh mẫu và dựng thử trước khi giao.
@@ -70,7 +70,7 @@ Tuán yêu cầu game hỗ trợ được mọi ngôn ngữ mà Roblox hỗ tr�
 
 ## Vùng được sửa
 
-Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, file cấu hình, `.github/`, `.claude/`, `.roblox-kb/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
+Xem `docs/OWNERSHIP.md`. Tóm tắt: Claude sửa `src/Server`, `src/Client`, `src/Shared/Contracts`, `src/Shared/Util`, `src/Shared/Localization`, `scripts/`, `tests/`, `docs/tasks/`, `docs/design/`, `style/`, file cấu hình, `.github/`, `.claude/`, `.roblox-kb/`, `CLAUDE.md`, `AGENTS.md`. Từ 2026-12-18 Claude cũng sửa `assets/` (trừ `assets/maps/`) và `tools/` cho việc kiểm, tô texture, render, hoạt ảnh; file nào đang nằm trong một brief mở của Codex thì chờ Codex xong.
 **Không sửa** `src/Shared/Data/` (của Codex), trừ PR đổi hợp đồng có tăng `Contracts/Version.luau`, và trừ dữ liệu mẫu GĐ1 đến GĐ4 trên nhánh `claude/gd1-*` đến `claude/gd4-*` (mỗi file một luồng giữ, xem `docs/OWNERSHIP.md`). Không bao giờ đụng `assets/maps/` (của Tuán).
 
 ## Cấu trúc

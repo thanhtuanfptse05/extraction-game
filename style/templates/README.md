@@ -1,6 +1,6 @@
 # File Blender nguồn của bộ faceted-clay-daylight
 
-Mở ra là sửa được ngay. Mỗi nhóm một file, lưu bằng Blender 5.3. **Ứng viên, chủ dự án chưa duyệt làm khuôn.**
+Mở ra là sửa được ngay. Mỗi nhóm một file, lưu bằng Blender 5.3. Chủ dự án duyệt cùng bộ ngày 24/12/2026.
 
 | File | Nhóm trong `style.toml` | Số model |
 |---|---|---|

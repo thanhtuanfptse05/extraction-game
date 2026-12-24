@@ -2,9 +2,9 @@
 
 Trang đọc trước khi làm bất kỳ hình nào theo bộ này. Nó nói bằng lời; mọi con số nằm ở `style.toml` cạnh nó và trang này chỉ trỏ tới.
 
-Bản: faceted-clay-daylight@0.2.0, **ứng viên, chủ dự án chưa duyệt**. Bộ này chưa thay `style/style.toml` của dự án. Bản trước mang tên dat-set.
+Bản: faceted-clay-daylight@0.2.0, chủ dự án chọn cho cả game ngày 24/12/2026. Bản trước mang tên dat-set.
 
-**Phạm vi: chỉ môi trường của map.** Gồm mặt đất, công trình mô-đun, đồ bày, vật nấp, cây đá và công trình mốc. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
+**Phạm vi của bản này: chỉ môi trường của map.** Gồm mặt đất, công trình mô-đun, đồ bày, vật nấp, cây đá và công trình mốc. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
 
 ## 1. Phong cách một đoạn
 
@@ -63,7 +63,8 @@ Tách vật khỏi nền bằng độ sáng và độ tươi, không dùng đư�
 
 ## 6. Điều còn mở
 
-- **Súng và trang bị nằm ngoài bộ này.** Khung súng đã duyệt (`docs/design/model/khung-sung.md`) có cạnh vát và nét cọ, khác chất với môi trường. Chưa quyết để hai chất cạnh nhau hay đổi một bên.
+- **Đồ nhặt, súng, trang bị và icon chưa có khung trong bộ này.** Chúng được dựng lại từ đầu theo bộ này trong GĐ4; khung từng nhóm đặt ở `frames/` khi chủ dự án duyệt bảng mẫu, cùng một bản mới của bộ. Khung súng cũ (`docs/design/model/khung-sung.md`: cạnh vát, nét cọ) không dùng cho món mới.
+- **Map đang chạy giữ model cũ** cho tới khi xong GĐ4, rồi mới dựng lại theo bộ này.
 - **Vật đỏ và vách đá ở phía khuất nắng còn khá đậm.** Chưa quyết có nâng sáng không.
 - **Chỉ có một giờ trong ngày,** chưa có thời tiết, và chưa có ảnh neo trong nhà.
 - **Khoảng tam giác là số đo nguyên trạng, chưa nới.** Món mới có thể nằm ngoài khoảng dù đúng chất.
