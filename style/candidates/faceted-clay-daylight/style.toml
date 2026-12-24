@@ -1,6 +1,9 @@
-# Bộ phong cách ỨNG VIÊN "dat-set" của extraction-game. Chưa được duyệt, chưa thay style/style.toml của dự án.
-# Chép từ templates/project/style/ của kho roblox-kb bản 1.2.0 rồi điền. Số đo ngày 24/12/2026 trên place "map test 4" và bộ kit của nó
-# (260 lưới). Chỗ để "" là chưa đo hoặc phong cách này không dùng, có ghi rõ ở từng dòng.
+# Bộ phong cách ỨNG VIÊN "faceted-clay-daylight" của extraction-game. Chưa được duyệt, chưa thay style/style.toml của dự án.
+# Tên = hình khối (faceted: khối ít đa giác, cắt mặt) + chất liệu (clay: đất sét lì) + tông màu và ánh sáng (daylight: nắng ban ngày).
+# Phạm vi: CHỈ môi trường của map, sáu nhóm ở [geometry.groups]. Không gồm đồ nhặt, trang bị, súng, nhân vật, sinh vật, icon, giao diện.
+# File Blender nguồn của từng nhóm: templates/<tên nhóm>.blend.
+# Bản 0.1.0 mang tên "dat-set". Khung chép từ templates/project/style/ của kho roblox-kb bản 1.2.0. Số đo ngày 24/12/2026 trên place
+# "map test 4" và 248 model môi trường của nó. Chỗ để "" là chưa đo hoặc phong cách này không dùng, có ghi rõ ở từng dòng.
 # Mọi giá trị ở đây lấy từ tư liệu mẫu của chính dự án này và được chủ dự án duyệt. Chỗ "" là chưa điền:
 # công cụ của kho gặp chỗ chưa điền thì dừng, không tự chọn thay. Mục nào dự án không dùng thì xóa hoặc để nguyên.
 #
@@ -11,37 +14,58 @@
 #   Lớp 4  Ảnh neo và hàng rào kiểm   [[anchors]] cùng hai phép kiểm đọc tệp này (tools/model/style_check.py, modules/core/StyleCheck.luau)
 
 [pack]
-name = "dat-set"
-version = "0.1.0"
+name = "faceted-clay-daylight"
+version = "0.2.0"
 approved = ""  # để trống: chủ dự án ghi khi duyệt
 references = []            # ảnh mẫu đã duyệt làm gốc: ["references/<tệp> (duyệt <ngày>)", ...]
 
 # ---- Ảnh neo: ít ảnh, mỗi ảnh một vai, đứng yên cho tới khi chủ dự án duyệt bản mới của bộ.
 # Sinh hình, tô, soát bằng mắt đều so với đúng các ảnh này; không lấy ảnh vừa sinh làm mẫu cho ảnh sau.
-# Năm ảnh đều chụp lúc Play ở place "map test 4", sau lần chỉnh màu cuối. approved để trống cho tới khi chủ dự án duyệt bộ này.
+# Ba ảnh env-* chụp lúc Play ở place "map test 4", đã ẩn giao diện và nhân vật. Sáu ảnh kit-* là model của từng nhóm, chụp dưới cùng ánh sáng
+# trên nền sáng tạm; mỗi hàng một tỉ lệ. approved để trống cho tới khi chủ dự án duyệt bộ này.
 [[anchors]]
-role = "cảnh thiên nhiên: cỏ, đường đất, cây, đá, trời"
-file = "references/canh-rung.jpg"
+role = "môi trường chung: rừng, đường đất, trời, mây, núi xa"
+file = "references/env-forest.jpg"
 approved = ""
 
 [[anchors]]
-role = "khu dân cư: nhà, mái, cửa sổ, vỉa hè, cột điện"
-file = "references/canh-thi-tran.jpg"
+role = "môi trường chung: thị trấn, nhà ghép từ bộ mô-đun, vỉa hè, cột điện"
+file = "references/env-town.jpg"
 approved = ""
 
 [[anchors]]
-role = "khu công nghiệp: tôn sóng, silo, xe, nền xi măng"
-file = "references/san-nha-may.jpg"
+role = "môi trường chung: sân nhà máy, nền xi măng, vật nấp"
+file = "references/env-factory.jpg"
 approved = ""
 
 [[anchors]]
-role = "trong nhà và đồ lục được: máy, tủ, hòm có màu báo hiệu cam"
-file = "references/trong-xuong-hom-do.jpg"
+role = "terrain_ground: mảnh mặt đất, vách đá, thác, núi xa"
+file = "references/kit-terrain-ground.jpg"
 approved = ""
 
 [[anchors]]
-role = "điểm rút lui: màu báo hiệu bạc hà"
-file = "references/diem-rut-lui.jpg"
+role = "modular_kit: tường, mái, cửa, cột, rào, cầu, ống"
+file = "references/kit-modular-architecture.jpg"
+approved = ""
+
+[[anchors]]
+role = "props_set_dressing: đồ đường phố, nội thất, tủ và hòm"
+file = "references/kit-props.jpg"
+approved = ""
+
+[[anchors]]
+role = "cover_obstacles: container, xe, máy lớn, bao cát, thùng"
+file = "references/kit-cover-obstacles.jpg"
+approved = ""
+
+[[anchors]]
+role = "foliage_nature: cây, bụi, cỏ, đá, gỗ mục"
+file = "references/kit-foliage-nature.jpg"
+approved = ""
+
+[[anchors]]
+role = "hero_landmarks: ống khói, tháp nước, chòi canh, silo, trạm cáp treo"
+file = "references/kit-landmarks.jpg"
 approved = ""
 
 # Bảng màu có tên. Công cụ gọi một màu bằng "<bảng>.<tên màu>". Thêm bảng mới bằng một mục [palettes.<bảng>].
@@ -77,7 +101,7 @@ do_dao_cu = "#A14A45"        # thùng, xe, cột bơm
 go_cam = "#996543"           # ghế, pallet, bàn
 bien_chi_dan = "#C07B48"     # biển chỉ đường
 # Báo hiệu và bóng
-cam_luc_do = "#EE9A3C"       # chỉ cho đồ lục được, nhặt được
+cam_luc_do = "#EE9A3C"       # chỉ cho tay nắm, khóa, quai của tủ và hòm lục được
 bac_ha_rut_lui = "#5CD3AC"   # chỉ cho đường rút lui
 vang_nhat = "#EFDFB2"        # đèn, chi tiết sáng nhỏ
 muc_tim = "#55526A"          # chỗ tối, chân vật, bánh xe; thay cho đen
@@ -120,22 +144,11 @@ bac_ha_rut_lui = "#63EACA"   # sơn #5CD3AC
 vang_nhat = "#F2E9CA"        # sơn #EFDFB2
 muc_tim = "#635E86"          # sơn #55526A
 
-# Màu các tấm giao diện đang có trong place, đọc từ mã dựng giao diện.
-[palettes.giao_dien]
-nen = "#45415C"
-nen_phu = "#625E7A"
-chan_tam = "#322F46"             # dải tối ở mép dưới mỗi tấm
-chu = "#E9E5DA"
-mau_mau = "#C96856"              # thanh máu
-the_luc = "#D8A852"              # thanh sức
-chon = "#EE9A3C"                 # ô đang chọn
-rut_lui = "#5CD3AC"              # chữ và mũi tên chỉ điểm rút lui
-
 # ---- Bề mặt chung của mọi món. tools/model/style_check.py và modules/core/StyleCheck.luau kiểm theo mục này.
 [surface]
 texture = "màu theo đỉnh, mỗi mặt một màu và tối dần về chân; không ảnh màu, không vân, không nét cọ"
 max_materials = 1
-roughness = [0.95, 0.95]  # vật liệu dùng để render icon; trong game xem surface.roblox.variant
+roughness = [0.95, 0.95]  # vật liệu lúc render ngoài game; trong game xem surface.roblox.variant
 metallic = [0.0, 0.0]
 normal_map = false
 
@@ -148,14 +161,14 @@ color_tolerance = ""  # như trên
 
 # Biến thể vật liệu (MaterialVariant) gắn cho mọi part. Mục thêm riêng cho bộ này, phép kiểm của kho chưa đọc.
 [surface.roblox.variant]
-name = "DatSet"
+name = "DatSet"  # tên biến thể đang có trong place thử, giữ nguyên
 base = "Plastic"
 color_map = "ảnh trắng trơn #FFFFFF"
 roughness_map = "ảnh xám trơn #EBEBEB (0,92)"
 studs_per_tile = 16
 
 # ---- Model: tô kiểu nét cọ bằng số (tools/model/make_paint.py). Chỉ điền khi dự án chọn kiểu tô này.
-# Bộ dat-set KHÔNG dùng nét cọ, để trống có chủ ý.
+# Bộ này KHÔNG dùng nét cọ, để trống có chủ ý.
 [paint.strokes]
 count = ""
 angle = ""
@@ -164,7 +177,7 @@ length = ""
 width = ""
 shadow_tint = ""
 
-# ---- Model: tô theo tấm UV (tools/model/paint_uv.py). Bộ dat-set KHÔNG tô theo UV, để trống có chủ ý.
+# ---- Model: tô theo tấm UV (tools/model/paint_uv.py). Bộ này KHÔNG tô theo UV, để trống có chủ ý.
 [paint.uv]
 stroke = ""
 bevel = ""
@@ -185,47 +198,31 @@ shading = "flat"
 bevel_segments = 0
 pivot = "bottom-center"        # gốc nằm trên mặt đất; mái, tranh, dây và mảnh gắn lên vật khác thì theo chỗ gắn
 
-# Nhóm đồ: mỗi nhóm thuộc một lớp và có khoảng tam giác riêng. Khung chi tiết của nhóm vẫn ở frames/khung-<nhóm>.md.
-# Khoảng dưới đây là số ít nhất và nhiều nhất ĐO ĐƯỢC trong bộ kit, chưa nới. Không có nhóm súng, mũ, giáp, sinh vật: map thử chưa có món nào.
-[geometry.groups.manh_dat]           # 118 mảnh mặt đất và suối
+# Nhóm đồ: sáu nhóm môi trường. Khung chi tiết của nhóm, khi có, ở frames/khung-<nhóm>.md.
+# Khoảng tam giác là số ít nhất và nhiều nhất ĐO ĐƯỢC, chưa nới.
+[geometry.groups.terrain_ground]           # 125 model: 118 mảnh mặt đất và suối (352 đến 432 tam giác), vách đá, thác, núi xa, bó vỉa, vạch đường
 class = "mat_phang"
-triangles = [352, 432]
+triangles = [12, 432]
 
-[geometry.groups.thien_nhien]           # 22 món: cây, bụi, đá, cỏ, thác
+[geometry.groups.modular_kit]           # 39 model: tường, cột, sàn, mái, cửa, mái hiên, rào, cầu, ống, sàn trạm
 class = "mat_phang"
-triangles = [20, 427]
+triangles = [8, 648]
 
-[geometry.groups.nha_o]           # 24 món: tường, mái, cửa, bậc
+[geometry.groups.props_set_dressing]           # 37 model: đèn, biển, ghế, nội thất, bàn máy, tủ và hòm lục được
 class = "mat_phang"
-triangles = [12, 272]
+triangles = [24, 384]
 
-[geometry.groups.pho]           # 24 món: xe, cột đèn, ghế, bồn nước, trạm xăng
+[geometry.groups.cover_obstacles]           # 22 model: container, xe, máy lớn, giếng, tường đổ, bao cát, thùng
 class = "mat_phang"
-triangles = [12, 600]
+triangles = [72, 600]
 
-[geometry.groups.nha_may]           # 30 món: tường tôn, máy, silo, container
+[geometry.groups.foliage_nature]           # 17 model: thông, cây tròn, bụi, cỏ, hoa, đá, khúc gỗ
 class = "mat_phang"
-triangles = [12, 648]
+triangles = [20, 208]
 
-[geometry.groups.noi_that]           # 12 món: bàn, giường, kệ, tủ lạnh
+[geometry.groups.hero_landmarks]           # 8 model: ống khói, silo, bồn, tháp nước, chòi canh, trạm cáp treo
 class = "mat_phang"
-triangles = [36, 384]
-
-[geometry.groups.do_rung]           # 5 món: lều, cầu, chòi canh
-class = "mat_phang"
-triangles = [48, 420]
-
-[geometry.groups.diem_rut_lui]           # 8 món: trạm cáp treo
-class = "mat_phang"
-triangles = [8, 180]
-
-[geometry.groups.hom_tu]           # 6 món lục được
-class = "mat_phang"
-triangles = [72, 108]
-
-[geometry.groups.do_nhat]           # 9 món nhặt được
-class = "mat_phang"
-triangles = [84, 288]
+triangles = [12, 420]
 
 # ---- Map (tools/map/factory.py init --style).
 [map.palette]
@@ -241,7 +238,7 @@ ground = "#73A25F"  # palettes.main.co_sang
 time = 14
 brightness = 2.1
 ambient = "#6E737E"
-sky = "#38A7ED"  # đo ở mép trên ảnh neo canh-rung
+sky = "#38A7ED"  # đo ở phần trời trên cao, lúc Play
 
 # Ánh sáng đầy đủ của game, viết bằng đúng tên thuộc tính Roblox. modules/core/StyleCheck.luau đặt và kiểm theo ba mục này.
 [map.lighting.props]
@@ -290,7 +287,7 @@ CelestialBodiesShown = false
 StarCount = 0
 
 [map.materials]            # tên vật liệu Roblox
-block = "Plastic"  # kèm biến thể DatSet
+block = "Plastic"  # kèm biến thể ở surface.roblox.variant
 shelf = "Plastic"
 ground = "Plastic"
 
@@ -307,13 +304,13 @@ range = 26  # trong nhà; trong xưởng 34
 
 # ---- UI: ảnh icon và thumbnail (tools/ui/make_art.py).
 [ui.art]
-font = ""  # chưa làm thumbnail
+font = ""  # ngoài phạm vi của bộ này
 title_fill = ""
 title_stroke = ""
 
 # ---- Âm thanh tổng hợp (tools/audio/sfx_batch.py).
 [audio.synth]
-bright = ""  # map thử chưa có âm thanh
+bright = ""  # ngoài phạm vi của bộ này
 snap = ""
 pitch = ""
 
