@@ -233,7 +233,7 @@ def vat_lieu_nuong(kieu, hinh=None, z0=0.0, z1=1.0):
     return m
 
 
-def nuong(ma, manh, ra, co, bo_nuong):
+def nuong(ma, manh, ra, co, bo_nuong, so_mau=10):
     """Gộp mọi vỏ có ảnh màu thành một lưới, trải UV, nướng. Trả về UV theo góc cho từng mảnh."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     d, m, mau, chat, uvh, vl, doan, hinh = [], [], [], [], [], [], [], [None]
@@ -298,7 +298,7 @@ def nuong(ma, manh, ra, co, bo_nuong):
                 im.colorspace_settings.name = "Non-Color"
                 s.cycles.samples = 1
             else:
-                s.cycles.samples = 10
+                s.cycles.samples = so_mau
             for h in hinh:
                 vm = vat_lieu_nuong(kieu, tranh7.ve(h, ra) if h else None, min(zz), max(zz))
                 nut = vm.node_tree.nodes.new("ShaderNodeTexImage")
