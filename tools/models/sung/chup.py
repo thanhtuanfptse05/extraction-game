@@ -21,15 +21,19 @@ G=importlib.import_module(A.khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR;che=
 MA=may_anh.cua(G) if che=='so' else None;BAY=getattr(G,'BAY',None) if che=='so' else None
 G.dung(list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
 def tra(bang,ten):
-    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>)."""
-    return bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>), rồi theo tiền tố ('nong*' áp cho mọi bộ phận tên bắt đầu bằng nong)."""
+    v=bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    return v if v is not None else next((x for k,x in bang.items() if k.endswith('*') and ten.startswith(k[:-1])),None)
 for ten,ds in kit.PARTS.items():
     M=Matrix()
     if BAY and ten[3:] in BAY:
         (x,y,z),p=BAY[ten[3:]];q=MA.sau(p);M=Matrix.Translation((q[0]-x,q[1]-y,q[2]-z))
     elif che=='thao' and tra(G.THAO,ten): M=Matrix.Translation(tra(G.THAO,ten))
     elif che=='mo' and tra(G.MO,ten):
-        v=tra(G.MO,ten);M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X') if isinstance(v,dict) else Matrix.Translation(v)
+        v=tra(G.MO,ten)
+        if not isinstance(v,dict): M=Matrix.Translation(v)
+        elif 'tam' in v: t0=Vector(v['tam']);M=Matrix.Translation(Vector(v.get('doi',(0,0,0)))+t0)@Matrix.Rotation(math.radians(v['xoay']),4,Vector(v['truc']))@Matrix.Translation(-t0)
+        else: M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X')
     for o in ds:
         t=o['chat'];o.data.materials.clear()
         if t not in CH: CH[t]=vat_lieu.chat(t)
@@ -60,13 +64,13 @@ den((-.2,-1.1,.2),2,.9,(.95,.96,1),False).visible_glossy=False         # đèn b
 den((0,-.7,-1.0),4,1.2,(1,.96,.92),False).visible_glossy=False         # sáng hắt từ sàn lên mặt vát dưới
 den((.9,.9,.45),18,.25,(.8,.9,1),False)                                # đèn viền: sau, lệch về đầu nòng
 # ---- máy ảnh ----
-c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
+c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.sensor_fit='HORIZONTAL';c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
 if che=='so':      # đúng máy ảnh của ảnh mẫu
     Wm,Hm=G.ANH_MAU['co'];cam.matrix_world=Matrix.Translation(MA.C)@Matrix((Vector(MA.r),Vector(MA.u),-Vector(MA.f))).transposed().to_4x4()
     c.lens=MA.s*36/Wm;c.shift_x=(Wm/2-MA.t[0])/Wm;c.shift_y=(MA.t[1]-Hm/2)/Wm;sc.render.resolution_y=round(px*Hm/Wm)
-else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách hai lần chiều dài, tự canh vừa khung
+else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách bốn lần chiều dài của vật được chụp (gần như chiếu song song, giống ảnh mẫu), tự canh vừa khung
     yaw,pit=math.radians(38),math.radians(11);huong=Vector((math.sin(yaw)*math.cos(pit),-math.cos(yaw)*math.cos(pit),math.sin(pit)));cam.rotation_euler=huong.to_track_quat('Z','Y').to_euler()
-    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=2*G.DAI
+    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=4*max(G.DAI,L)
     for _ in range(50):
         cam.location=tam+huong*d;bpy.context.view_layer.update()
         uv=[world_to_camera_view(sc,cam,p) for p in pts[::5]+goc8];a=min(min(u.x,u.y) for u in uv);b=max(max(u.x,u.y) for u in uv)
