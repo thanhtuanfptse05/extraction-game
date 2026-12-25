@@ -3,6 +3,7 @@
 Kết quả cố định theo hạt giống, chạy lại ra đúng như cũ. python3 nen.py in số liệu; tong() trả về dữ liệu cả map.
 """
 import math
+import os
 
 import numpy as np
 from scipy import ndimage as nd
@@ -76,7 +77,7 @@ BO = [  # cụm chỗ nấp ven đường: (món, dọc đường, ngang ra xa �
     [("hay_stack", 0, 0, 0), ("cart", 9, 4, 30), ("sack_pile", -6, 5, 0)],
     [("log_pile", 0, 0, 5), ("stump", 9, 1, 0), ("log", 3, 9, 20)],
     [("car_wreck", 0, 0, 25), ("tires", 9, 1, 0), ("barrels", -9, 5, 0)],
-    [("sandbags", 0, 0, 0), ("sandbags", 7, 7, 70), ("crates", -6, 6, 0)],
+    [("sandbags", 0, 0, 0), ("sandbags", 7, 7, 70), ("sack_pile", -6, 6, 0)],
 ]
 
 
@@ -208,6 +209,9 @@ def tong():
     polys = [z["poly"] for p in P for z in p.zones] + [lib.full_rect(it) for p in P for it in p.items if lib.rects(it)]
     cc = [(r[3], r[4]) for r in trai.CHO]
     cl, kl = khep(B, polys, cc)
+    chot = os.path.join(base.HERE, "khep-chot.npz")
+    if os.path.exists(chot):  # nền đã tải lên game theo hình khép này; đổi món trong bố cục không được làm nền lệch. Xóa tệp để tính lại.
+        cl = np.load(chot)["khep"]
     flat = B["flat"] & ~cl
     occ = base.poly_mask(flat.shape, [r for p in P + C for it in p.items for r in lib.rects(it)])
     mon = np.zeros(flat.shape, bool)

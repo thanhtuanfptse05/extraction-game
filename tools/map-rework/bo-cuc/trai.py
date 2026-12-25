@@ -33,8 +33,8 @@ CHO = [
     ("O7", "Hang cầu nam", "Nam", 2235, 794, "da"),
 ]
 CHAN = {  # vật chắn phía đường: tên món và bề ngang dọc theo cung
-    "go": [("log_pile", 13), ("crates", 8), ("log_pile", 13), ("hay_stack", 9), ("log_pile", 13)],
-    "leu": [("crates", 8), ("log_pile", 13), ("stone_block", 8.5), ("log_pile", 13), ("crates", 8)],
+    "go": [("log_pile", 13), ("stone_block", 8), ("log_pile", 13), ("hay_stack", 9), ("log_pile", 13)],
+    "leu": [("stone_block", 8), ("log_pile", 13), ("stone_block", 8.5), ("log_pile", 13), ("stone_block", 8)],
     "da": [("stone_block", 8.5), ("log_pile", 13), ("stone_block", 8.5), ("stone_block", 8.5), ("log_pile", 13), ("stone_block", 8.5)],
     "xe": [("car_wreck", 14), ("stone_block", 8.5), ("van", 16), ("car_wreck", 14)],
 }

@@ -11,8 +11,8 @@ import lib
 
 FIXED = ("wall_", "fwall", "post_", "fpost", "fence", "dock", "rail_", "dam_", "boat_small", "buoy", "gate", "water_wheel", "cliff", "stack", "silo", "water_tower",
          "crane", "radio_mast", "windmill", "watchtower", "sign_gas", "gas_can", "canopy", "excavator", "saw_roof", "truss")
-COVER = {"betong": ("crates", "barrels", "sandbags"), "dat": ("crates", "sandbags", "log"), "cat": ("crates", "boat_beached", "barrels"), "soi": ("crates", "barrels", "sandbags"),
-         "co": ("log", "hay_bale", "woodpile"), "go": ("crates", "barrels", "sandbags")}
+COVER = {"betong": ("cable_reel", "barrels", "sandbags"), "dat": ("woodpile", "sandbags", "log"), "cat": ("woodpile", "boat_beached", "barrels"), "soi": ("stone_block", "barrels", "sandbags"),
+         "co": ("log", "hay_bale", "woodpile"), "go": ("buoy", "buoy", "buoy")}
 R = 16
 
 

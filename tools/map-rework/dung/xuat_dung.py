@@ -81,7 +81,7 @@ def main(pkl, nen, ra):
     D = np.load(os.path.join(nen, "nen.npz"))
     flat = M["flat"]
     mon = lambda i, y=0.0: [i["name"], round(i["x"], 2), round(i["z"], 2), round(i["rot"] % 360, 1), round(i["y"] + y, 2)]  # noqa: E731
-    phan = {p.id: [mon(i) for i in p.items] for p in M["P"] + M["C"]}
+    phan = {p.id: [mon(i) for i in p.items if i["name"] not in lib.LOOT] for p in M["P"] + M["C"]}  # hòm thật do lớp game đặt (cho.hom)
     phan["V"] = [mon(i) for v in M["V"] for i in v["mon"]]
     gx, gz = base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2
     for i, h in zip(M["cay"] + M["da"], info["cay_y"]):
@@ -142,7 +142,7 @@ def main(pkl, nen, ra):
     cho = {p.id: dict(hom=[mon(i) for i in p.items if i["name"].startswith("loot_")], linh=p.squads)
            for p in M["P"] + M["C"]}
     kq = dict(mon=sum(len(v) for v in phan.values()), tuong=len(tuong), chan=len(chan), kin=bool(not trong[0, 0]), lech_mat_di=round(float((trong ^ f4).sum() / f4.sum()), 4),
-              chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, linh_nhich=nhich, thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
+              chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, linh_nhich=nhich, con_hinh_hom=sum(i[0] in lib.HINH_HOM or i[0].startswith("loot_") for v in phan.values() for i in v), thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
     san = [base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2, flat.shape[1] + 40, flat.shape[0] + 40]
     json.dump(dict(style=info["style"], phan=phan, tuong=tuong, chan=chan, san=san, cho=cho), open(ra, "w"), ensure_ascii=False, separators=(",", ":"), default=float)
     print(json.dumps(kq, ensure_ascii=False), {k: len(v) for k, v in phan.items()})

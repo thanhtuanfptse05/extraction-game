@@ -4,6 +4,9 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 
 local Rig = {}
 
@@ -35,6 +38,9 @@ function Rig.make(name: string, color: Color3, scale: number?, cframe: CFrame): 
 		humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 		humanoid.BreakJointsOnDeath = false
 		humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+		-- Như người chơi (GroundController): không leo gờ, không đi lên mặt đá dốc.
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+		humanoid.MaxSlopeAngle = Movement.ground.maxSlope
 	end
 	model:PivotTo(cframe)
 	CollectionService:AddTag(model, "VisionTarget")

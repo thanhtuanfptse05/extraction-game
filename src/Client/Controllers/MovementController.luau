@@ -220,6 +220,21 @@ local function toggleCrouch()
 	end
 end
 
+-- Quãng lăn được trước khi chạm vật chắn. Lực lăn rất lớn: cứ đẩy tiếp khi đã chạm thì người trườn lên vật (Tuán 25/12).
+-- Quét một khối bằng thân, từ mức bước qua được (Config.ground.step) tới đỉnh khối gốc.
+local function clearAhead(humanoid: Humanoid, root: BasePart, direction: Vector3): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root.Parent :: Instance }
+	params.RespectCanCollide = true
+	local bottom = -root.Size.Y / 2 - humanoid.HipHeight + Config.ground.step
+	local top = root.Size.Y / 2
+	local size = Vector3.new(1.6, math.max(0.5, top - bottom), 0.4)
+	local from = CFrame.lookAlong(root.Position + Vector3.new(0, (top + bottom) / 2, 0), direction)
+	local hit = workspace:Blockcast(from, size, direction * (Config.rollDistance + 0.8), params)
+	return if hit then math.clamp(hit.Distance - 0.8, 0, Config.rollDistance) else Config.rollDistance
+end
+
 local function roll()
 	local humanoid, root = parts()
 	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 or looting() then
@@ -261,7 +276,7 @@ local function roll()
 	push.RelativeTo = Enum.ActuatorRelativeTo.World
 	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
 	push.MaxAxesForce = Vector3.new(1e6, 0, 1e6)
-	push.VectorVelocity = direction * (Config.rollDistance / Config.rollDuration)
+	push.VectorVelocity = direction * (clearAhead(humanoid, root, direction) / Config.rollDuration)
 	push.Parent = root
 
 	task.delay(Config.rollDuration, function()

@@ -44,6 +44,14 @@ local Movement = {
 		legSwing = 0.4, -- chân đung đưa theo hoạt ảnh đi còn bấy nhiêu phần, để bàn chân không lún sâu dưới đất
 	},
 
+	-- Đứng dưới đất, không leo lên đồ vật (Util/Ground, GroundController). Mọi số TẠM, đơn vị stud.
+	ground = {
+		step = 1.2, -- vật cao hơn chừng này thì chặn như tường (sàn nhà cao 0,4 và tấm kê vẫn bước qua được)
+		limit = 1.9, -- chân cao hơn mặt sàn map quá chừng này thì đưa về chỗ đứng gần nhất
+		maxSlope = 45,
+		teleport = 8,
+	},
+
 	-- Súng trước camera khi ngắm góc nhìn thứ nhất (D-106, giống PUBG). Số TẠM, đơn vị stud (Util/AimView).
 	aimView = {
 		gap = 0.1, -- đỉnh súng thấp hơn tâm màn

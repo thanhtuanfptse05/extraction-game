@@ -40,6 +40,14 @@ PARTS = {
     "dam_wall": [(-12, 12, -5.2, 5.2)], "dam_gate": [(-12, 12, -5.2, 5.2)],
     "cont_open": [(-10.1, 10.1, -4.3, -3.6), (-10.1, 10.1, 3.6, 4.3), (-10.1, -9.4, -4.3, 4.3), (10.1, 14.9, -6.6, -3.6), (10.1, 14.9, 3.6, 6.6)],
 }
+# Món trông như hòm nhỏ không dùng làm đồ trang trí: người chơi sẽ tưởng là hòm mở được (Tuán 25/12). Tên cũ trong bố cục
+# được thay bằng món cùng cỡ theo mặt nền của khu; số thứ hai là góc xoay thêm cho vừa chỗ. Hòm thật (loot_*) do lớp game đặt.
+THAY_HOM = {
+    "betong": [("cable_reel", 0), ("barrels", 0), ("sack_pile", 90)], "soi": [("stone_block", 0), ("sack_pile", 90), ("cable_reel", 0)],
+    "dat": [("woodpile", 0), ("sack_pile", 90), ("hay_bale", 0)], "co": [("woodpile", 0), ("hay_bale", 0)],
+    "cat": [("woodpile", 0), ("sack_pile", 90)], "go": [("sack_pile", 90), ("woodpile", 0)],
+}
+HINH_HOM = ("crates", "fish_crate")
 DOOR_HALF = {8: 2.65, 12: 3.2}
 BAY_HALF = 4.2
 LOOT = {  # món chứa đồ: cấp hòm cao nhất chỗ đó chịu được (sức chứa, chưa phải lớp game)
@@ -96,6 +104,7 @@ class Poi:
         self.id, self.name, self.moc, self.mo_ta = id_, name, moc, mo_ta
         self.items, self.zones, self.houses, self.squads, self.notes, self.changes = [], [], [], [], [], []
         self.zone = ""
+        self.thay = 0  # số món hình hòm đã thay
 
     # ---- đặt món
     def P(self, name, x, z, rot=0, y=0.0, f=None, **kw):
@@ -103,6 +112,14 @@ class Poi:
         if f is not None:
             x, z = f.pt(x, z)
             rot = rot + f.rot
+        if name in HINH_HOM:
+            mat = next((q["mat"] for q in self.zones if q["code"] == self.zone), "dat")
+            self.thay += 1
+            if kw.get("trong"):  # trong nhà: món nhỏ kê sát tường
+                name, them = ("basket", 0) if name == "fish_crate" else ("woodpile", 0)
+            else:
+                name, them = ("buoy", 0) if name == "fish_crate" and mat == "go" else THAY_HOM[mat][self.thay % len(THAY_HOM[mat])]
+            rot += them
         it = dict(name=name, x=round(x, 2), z=round(z, 2), rot=round(rot % 360, 2), y=round(y, 2), zone=self.zone)
         it.update(kw)
         self.items.append(it)

@@ -68,6 +68,10 @@ return function(t)
 			t.eq(#walk.playerSpawns, #Map08.playerSpawns)
 			t.eq(walk.worldFolder, Map08.worldFolder)
 			t.eq(Map08.fixedClock, nil)
+			t.eq(#(walk.minimap :: { any }), 17)
+			for _, shape in walk.minimap :: { any } do
+				t.ok(inside(shape, walk.bounds :: RaidLayout.Bounds), shape.labelKey)
+			end
 			t.ok(#(Map08.sites :: { any }) > 0, "Map08 mất điểm địch")
 		end
 	)
