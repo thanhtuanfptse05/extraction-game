@@ -8,6 +8,8 @@
 --   * Khu ngẫu nhiên mỗi trận: 1 điểm vào trong 6, 3 chỗ quái trong 6, 2 trại nhỏ trong 4.
 --   * Map có bảng `sites` (điểm địch theo tọa độ, phiếu DM3): mỗi điểm có mặt trong trận thành một thư mục Site_<tên>
 --     với chỗ từng kẻ địch (SoldierSpot, MonsterAt), hòm của điểm và đèn treo; trại kiểu cũ không dựng.
+--     Điểm có `groups` thì mỗi trận các toán bốc chỗ đứng khác nhau; hòm có `top` là ứng viên hòm xịn nhất, mỗi trận
+--     bốc một phần. Hòm có `look` dùng model trong ServerStorage.KitMap, thiếu model thì là khối xám.
 --   * Điểm vào có ghép điểm rút (`extracts`): chỉ dựng vòng và điểm đánh dấu của các điểm rút đang mở; điểm vào
 --     của trận ghi lên ReplicatedStorage (Config/RaidMaps.spawnAttribute) để bản đồ ở máy người chơi vẽ theo.
 --   * Vật cản cao che tầm nhìn, vật nấp thấp, tường rìa, cột đèn ở trại.
@@ -20,6 +22,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -88,6 +91,9 @@ local function marker(parent: Instance, name: string, x: number, z: number, attr
 end
 
 local function lamp(parent: Instance, name: string, x: number, z: number)
+	if Layout.lampBrightness <= 0 then
+		return -- map luôn là ban ngày
+	end
 	if Layout.lampPole == false then
 		-- Map dựng sẵn: nguồn sáng treo trên một khối vô hình, không va chạm, tia không trúng.
 		local anchor = marker(parent, name, x, z)
@@ -121,11 +127,59 @@ local function lamp(parent: Instance, name: string, x: number, z: number)
 	head.CastShadow = false
 end
 
--- Rương: khối xám có tag "Container" (A6). `turn`: độ quanh trục đứng. `tier`: cấp hòm, ghi vào tên và thuộc tính Tier.
-local function crate(parent: Instance, x: number, z: number, loot: string, turn: number?, tier: number?)
+-- Model hòm theo tên trong ServerStorage.KitMap (kho model của map dựng sẵn, chia theo nhóm).
+local crateModels: { [string]: BasePart } = {}
+local missingModels: { [string]: boolean } = {}
+local function crateModel(look: string): BasePart?
+	if missingModels[look] then
+		return nil
+	end
+	local known: BasePart? = crateModels[look]
+	if known then
+		return known
+	end
+	local kit = ServerStorage:FindFirstChild("KitMap")
+	local found = if kit then kit:FindFirstChild(look, true) else nil
+	if found and found:IsA("BasePart") then
+		crateModels[look] = found
+		return found
+	end
+	missingModels[look] = true
+	Log.warn(`MapService: không có model hòm {look} trong ServerStorage.KitMap, dùng khối xám`)
+	return nil
+end
+
+-- Rương có tag "Container" (A6): model `look` hoặc khối xám. `turn`: độ quanh trục đứng, `y`: độ cao đáy so với sàn.
+-- `tier`: cấp hòm, ghi vào tên và thuộc tính Tier.
+local function crate(
+	parent: Instance,
+	x: number,
+	z: number,
+	loot: string,
+	turn: number?,
+	tier: number?,
+	look: string?,
+	y: number?
+)
 	local size = Layout.crateSize
-	local cframe = CFrame.new(x, FLOOR + size * 0.35, z) * CFrame.Angles(0, math.rad(turn or 0), 0)
-	local box = part(parent, "Crate", Vector3.new(size, size * 0.7, size * 0.8), cframe, CRATE_GREY)
+	local base = CFrame.new(x, FLOOR + (y or 0), z) * CFrame.Angles(0, math.rad(turn or 0), 0)
+	local model = if look then crateModel(look) else nil
+	local box: BasePart
+	if model then
+		box = model:Clone()
+		box.Name = "Crate"
+		box.Anchored = true
+		box:PivotTo(base) -- gốc model nằm giữa đáy
+		box.Parent = parent
+	else
+		box = part(
+			parent,
+			"Crate",
+			Vector3.new(size, size * 0.7, size * 0.8),
+			base * CFrame.new(0, size * 0.35, 0),
+			CRATE_GREY
+		)
+	end
 	box:SetAttribute("LootTable", RaidLayout.crateLoot(tier, loot))
 	box:SetAttribute("TitleKey", RaidLayout.crateTitleKey(tier))
 	if tier then
@@ -189,7 +243,8 @@ local function camp(
 end
 
 -- Một điểm địch theo tọa độ: chỗ từng kẻ địch (EnemyService đọc), hòm của điểm, đèn treo ở điểm có lính.
-local function site(parent: Instance, s: RaidLayout.Site)
+-- `squads`: chỗ đứng của các toán đã bốc cho trận này. `top`: các hòm trúng hòm xịn nhất.
+local function site(parent: Instance, s: RaidLayout.Site, squads: { RaidLayout.Point }?, top: { [any]: boolean }?)
 	local folder = Instance.new("Folder")
 	folder.Name = `Site_{s.name}`
 	folder.Parent = parent
@@ -197,16 +252,24 @@ local function site(parent: Instance, s: RaidLayout.Site)
 	if s.enemy ~= "monster" then
 		lamp(folder, "Lamp", s.x, s.z)
 	end
-	for _, spot in s.spots do
-		if s.enemy == "monster" then
-			marker(folder, "MonsterAt", spot.x, spot.z)
-		else
-			marker(folder, "SoldierSpot", spot.x, spot.z, { camp = if s.enemy == "heavy" then "big" else "small" })
+	for _, list in { s.spots, squads or {} } do
+		for _, spot in list do
+			if s.enemy == "monster" then
+				marker(folder, "MonsterAt", spot.x, spot.z)
+			else
+				marker(folder, "SoldierSpot", spot.x, spot.z, { camp = if s.enemy == "heavy" then "big" else "small" })
+			end
 		end
 	end
 	local crates: { RaidLayout.Crate } = s.crates or {}
+	local best = Layout.topCrates
 	for _, c in crates do
-		crate(folder, c.x, c.z, c.loot, c.turn, c.tier)
+		if best and top and top[c] then
+			local at = c.topAt or c
+			crate(folder, at.x, at.z, c.loot, c.turn, best.tier, best.look, c.y)
+		else
+			crate(folder, c.x, c.z, c.loot, c.turn, c.tier, c.look, c.y)
+		end
 	end
 end
 
@@ -295,7 +358,7 @@ local function build(plan: RaidPlan.Plan): Folder
 	if sites then
 		local present: { number } = plan.sites or {}
 		for _, index in present do
-			site(map, sites[index])
+			site(map, sites[index], if plan.spots then plan.spots[index] else nil, plan.topCrates)
 		end
 	end
 
@@ -381,21 +444,26 @@ function MapService.newRaid()
 	if mapFolder then
 		mapFolder:Destroy()
 	end
-	local plan = RaidPlan.make({
-		spawns = #Layout.playerSpawns,
-		monsterSpots = #Layout.monsterSpots,
-		monsterSpotsUsed = Layout.monsterSpotsUsed,
-		smallCamps = #Layout.smallCamps,
-		smallCampsUsed = Layout.smallCampsUsed,
-	}, function(min: number, max: number): number
+	local function randInt(min: number, max: number): number
 		return random:NextInteger(min, max)
-	end, {
-		-- Điểm vào và trại có thêm trường (hướng, chỗ đứng); RaidPlan chỉ đọc x, z.
-		spawns = Layout.playerSpawns :: any,
-		monsterSpots = Layout.monsterSpots,
-		smallCamps = Layout.smallCamps :: any,
-		minDistance = Layout.enemyMinDistanceFromSpawn,
-	})
+	end
+	local plan = RaidPlan.make(
+		{
+			spawns = #Layout.playerSpawns,
+			monsterSpots = #Layout.monsterSpots,
+			monsterSpotsUsed = Layout.monsterSpotsUsed,
+			smallCamps = #Layout.smallCamps,
+			smallCampsUsed = Layout.smallCampsUsed,
+		},
+		randInt,
+		{
+			-- Điểm vào và trại có thêm trường (hướng, chỗ đứng); RaidPlan chỉ đọc x, z.
+			spawns = Layout.playerSpawns :: any,
+			monsterSpots = Layout.monsterSpots,
+			smallCamps = Layout.smallCamps :: any,
+			minDistance = Layout.enemyMinDistanceFromSpawn,
+		}
+	)
 	local forced = workspace:GetAttribute(STUDIO_SPAWN_ATTRIBUTE)
 	if RunService:IsStudio() and type(forced) == "number" and Layout.playerSpawns[forced] then
 		plan.spawn = forced
@@ -409,11 +477,22 @@ function MapService.newRaid()
 			Layout.sitePoolUsed or {},
 			Layout.playerSpawns[plan.spawn],
 			Layout.enemyMinDistanceFromSpawn,
-			function(min: number, max: number): number
-				return random:NextInteger(min, max)
-			end,
+			randInt,
 			plan.near
 		)
+		local present: { number } = plan.sites or {}
+		local spots: { [number]: { RaidLayout.Point } } = {}
+		for _, index in present do
+			local groups = sites[index].groups
+			if groups then
+				spots[index] = RaidPlan.pickSquads(groups, randInt)
+			end
+		end
+		plan.spots = spots
+		local best = Layout.topCrates
+		if best then
+			plan.topCrates = RaidPlan.pickTopCrates(sites :: any, present, best.count, randInt)
+		end
 	end
 	MapService.plan = plan
 	local folder = build(plan)

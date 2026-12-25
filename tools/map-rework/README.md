@@ -92,3 +92,20 @@ Mây là khối thật, không vẽ trên ảnh trời. Bốn mẫu ở `model/m
 ## Va chạm của cây
 
 Thân cây là khối trụ nhóm Default. Tán thông xòe thấp hơn đầu người có thêm khối `VaChamTan` nhóm Default: chặn cả người, đạn, mắt địch và camera (Tuán chốt 25/12, câu 49 C). Bán kính ở `lib.TAN`; `xuat_kiem.py` tính luôn các khối này khi tìm đường. Bụi cây đặt nhỏ hơn model theo `lib.CO`.
+
+## Lính, quái và hòm
+
+Thư mục `lop-game` đặt lớp chơi lên mặt bằng đã duyệt, theo bản yêu cầu ngày 25/12/2026 (câu 51 đến 56). Chạy sau khi đã sinh mặt bằng (`tong.pkl`) và `dung/du-lieu/dung.json`:
+
+```
+python3 lop-game/dat_linh.py <tong.pkl> lop-game/lop_game.json      # chọn chỗ đứng và cấp hòm
+python3 lop-game/kiem.py <tong.pkl> lop-game/lop_game.json          # tự kiểm và bốc thử 500 trận, phải ra 0 lỗi
+python3 lop-game/xuat_luau.py lop-game/lop_game.json ../../src/Shared/Config/Map08NewSites.luau
+stylua ../../src/Shared/Config/Map08NewSites.luau
+python3 -I lop-game/anh_khu.py dung/du-lieu/nen.npz dung/du-lieu/dung.json lop-game/lop_game.json <thư mục ảnh> [P01 ...]
+python3 lop-game/ve_khu.py lop-game/lop_game.json <thư mục ảnh> <thư mục ra> [P01 ...]
+```
+
+- Mỗi toán có nhiều chỗ đứng hơn số toán, mỗi trận bốc một chỗ; việc bốc nằm trong `src/Shared/Util/RaidPlan.luau`.
+- Trong Studio đặt thuộc tính `RaidMap = "map08_new"` trên Workspace ở chế độ Edit để chơi lớp này; `map08_walk` là vỏ map trống.
+- Hòm dùng chín model `loot_*` trong `ServerStorage.KitMap`, MapService đặt lúc vào trận, không dựng sẵn trong map.

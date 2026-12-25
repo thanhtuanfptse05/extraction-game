@@ -15,7 +15,21 @@ export type Spawn = { x: number, z: number, lookX: number?, lookZ: number?, extr
 export type Camp = { x: number, z: number, spots: { Point }?, crate: Point? }
 -- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot. `tier`: cấp hòm (1 thấp nhất) khi map đặt hòm
 -- theo cấp; có thì tên hòm ghi cấp (container.crate_tier<cấp>) và hòm mang thuộc tính Tier.
-export type Crate = { x: number, z: number, turn: number?, loot: string, tier: number? }
+-- `look`: tên model hòm trong kho model của map (MapService); không có hoặc thiếu model thì là khối xám. `y`: độ cao
+-- đáy hòm so với mặt sàn (hòm trong nhà, trên bục).
+-- `top`: chỗ này là ứng viên của hòm xịn nhất; số là trọng số bốc. Mỗi trận bốc `Layout.topCrates.count` chỗ trong
+-- các ứng viên có mặt; chỗ trúng thành hòm xịn nhất (đặt ở `topAt` nếu có), chỗ không trúng giữ hòm ghi ở đây.
+export type Crate = {
+	x: number,
+	z: number,
+	turn: number?,
+	loot: string,
+	tier: number?,
+	look: string?,
+	y: number?,
+	top: number?,
+	topAt: Point?,
+}
 
 -- Cấp hòm cao nhất có tên riêng trong bảng chuỗi.
 local MAX_CRATE_TIER = 4
@@ -25,6 +39,9 @@ local MAX_CRATE_TIER = 4
 -- cũng có. `crates`: hòm của điểm, chỉ có mặt khi điểm có mặt trong trận.
 export type SiteLevel = "large" | "medium" | "small"
 export type SiteEnemy = "soldier" | "heavy" | "monster"
+-- Nhóm chỗ đứng thay phiên: mỗi số trong `squads` là một toán, mỗi trận mỗi toán bốc một chỗ khác nhau trong `posts`
+-- và đứng vào các điểm đầu của chỗ đó (RaidPlan.pickSquads).
+export type SquadGroup = { squads: { number }, posts: { { Point } } }
 export type Site = {
 	name: string, -- tên trên trang đặt điểm (L15, T6, N18), chỉ để log và đối chiếu
 	level: SiteLevel,
@@ -33,6 +50,8 @@ export type Site = {
 	z: number,
 	spots: { Point },
 	pool: boolean?,
+	poolKey: string?, -- khóa của `Layout.sitePoolUsed` thay cho `level` (trại, ổ quái, toán trên đường... bốc riêng)
+	groups: { SquadGroup }?, -- thêm vào `spots`
 	crates: { Crate }?,
 }
 export type Block = { x: number, z: number, w: number, h: number, d: number, turn: number? }
@@ -83,7 +102,8 @@ export type Layout = {
 	-- Điểm địch đặt theo tọa độ. Có bảng này thì MapService dựng địch và hòm theo đây (trại lớn, trại nhỏ, chỗ quái
 	-- kiểu cũ để trống).
 	sites: { Site }?,
-	sitePoolUsed: { [string]: number }?, -- cấp điểm -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
+	sitePoolUsed: { [string]: number }?, -- cấp điểm (hoặc poolKey) -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
+	topCrates: { count: number, tier: number, look: string? }?, -- hòm xịn nhất bốc trong các hòm có `top`
 
 	playerSpawns: { Spawn },
 	monsterSpots: { Point },

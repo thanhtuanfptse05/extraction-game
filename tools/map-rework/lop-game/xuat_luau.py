@@ -1,0 +1,86 @@
+"""Sinh src/Shared/Config/Map08NewSites.luau từ lop_game.json.
+
+    python3 lop-game/xuat_luau.py lop_game.json ../../src/Shared/Config/Map08NewSites.luau
+"""
+import json
+import sys
+
+LOAI = {  # loại nơi -> cấp điểm, loại địch, khóa bốc
+    "poi": ("large", "heavy", None),
+    "trai": ("medium", "soldier", "camp"),
+    "o": ("medium", "monster", "den"),
+    "duong": ("small", "soldier", "road"),
+    "rung": ("small", "monster", "forest"),
+}
+NONG, THUONG = 2, 1  # trọng số bốc hòm cấp 4
+
+
+def so(v):
+    return "%g" % round(v, 2)
+
+
+def diem(p):
+    return "{ x = %s, z = %s }" % (so(p[0]), so(p[1]))
+
+
+def main(vao, ra):
+    G = json.load(open(vao))
+    o = ["""--!strict
+-- Chỗ đứng của lính, quái và chỗ hòm trên map Hồ Marlow mới (bản yêu cầu Tuán chốt 25/12/2026, câu 51 đến 56).
+-- TỆP SINH TỪ tools/map-rework/lop-game (dat_linh.py rồi xuat_luau.py): đổi chỗ thì sửa ở đó và sinh lại, không sửa tay.
+--   * P<n>: POI, trận nào cũng có lính; các toán (`squads`) bốc chỗ đứng khác nhau trong `posts`.
+--   * T<n>: trại, O<n>: ổ quái, D<n>: toán lính trên đường, Q<n>: nhóm quái trong rừng; mỗi trận bốc một phần.
+--   * Hòm có `top` là ứng viên hòm cấp 4 (số là trọng số bốc, POI nóng cao hơn); không trúng thì là hòm cấp 3.
+
+local RaidLayout = require("../Util/RaidLayout")
+
+-- Hòm có `tier` lấy đồ theo cấp, bảng `loot` chỉ để đủ trường.
+local function crate(
+	x: number,
+	z: number,
+	tier: number,
+	look: string,
+	turn: number,
+	y: number,
+	top: number?,
+	topAt: RaidLayout.Point?
+): RaidLayout.Crate
+	return {
+		x = x, z = z, tier = tier, look = look, turn = turn, y = y, loot = "loot_crate_basic", top = top, topAt = topAt,
+	}
+end
+"""]
+    o.append("local sites: { RaidLayout.Site } = {")
+    for n in G["noi"]:
+        cap, dich, khoa = LOAI[n["loai"]]
+        o += ["\t{", '\t\tname = "%s", -- %s' % (n["ma"], n["ten"]), '\t\tlevel = "%s",' % cap, '\t\tenemy = "%s",' % dich,
+              "\t\tx = %s," % so(n["x"]), "\t\tz = %s," % so(n["z"])]
+        if khoa:
+            o += ["\t\tpool = true,", '\t\tpoolKey = "%s",' % khoa]
+        o += ["\t\tspots = {},", "\t\tgroups = {"]
+        for g in n["nhom"]:
+            o += ["\t\t\t{", "\t\t\t\tsquads = { %s }," % ", ".join(map(str, g["toan"])), "\t\t\t\tposts = {"]
+            for c in g["cho"]:
+                o += ["\t\t\t\t\t{ -- %s" % c["ten"]] + ["\t\t\t\t\t\t%s," % diem(p) for p in c["diem"]] + ["\t\t\t\t\t},"]
+            o += ["\t\t\t\t},", "\t\t\t},"]
+        o.append("\t\t},")
+        if n["hom"]:
+            o.append("\t\tcrates = {")
+            for h in n["hom"]:
+                t = [so(h["x"]), so(h["z"]), str(h["cap"]), '"%s"' % h["mon"], so(h["rot"] % 360), so(h["y"])]
+                if h.get("ung"):
+                    t.append(str(NONG if n.get("nong") else THUONG))
+                    if [round(v, 2) for v in h["ket"]] != [round(h["x"], 2), round(h["z"], 2)]:
+                        t.append(diem(h["ket"]))
+                o.append("\t\t\tcrate(%s)," % ", ".join(t))
+            o.append("\t\t},")
+        o.append("\t},")
+    m = G["mo"]
+    o += ["}", "", "return {", "\tsites = sites,",
+          "\tsitePoolUsed = { camp = %d, den = %d, road = %d, forest = %d }," % (m["trai"], m["o"], m["duong"], m["rung"]),
+          '\ttopCrates = { count = %d, tier = 4, look = "loot_safe" },' % G["hom4"], "}", ""]
+    open(ra, "w").write("\n".join(o))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

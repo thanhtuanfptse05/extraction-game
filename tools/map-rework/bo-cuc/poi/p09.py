@@ -13,7 +13,7 @@ p.Z("C", "Xưởng rửa xe", [(3012, -276), (3084, -276), (3084, -222), (3012, 
 p.house("Xưởng rửa xe", 3040, -248, 0, "lam", 4, 3, "E1 W1 N1 S2", None, "roof_32_lam", furn=[(0, "N", 6, "shelf_tall"), (0, "S", -6, "workbench"), (0, "S", 12, "loot_locker"), (0, "N", 12.5, "loot_chest"), (0, "N", -12, "tires")])
 p.many(("car_yellow", 3074, -240, 90), ("tires", 3064, -230, 0), ("tires", 3067, -234, 0), ("barrels", 3018, -230, 0), ("crates", 3064, -256, 0), ("loot_ammo", 3074, -228, 0))
 p.Z("D", "Sân bồn sau", [(2952, -332), (3006, -332), (3006, -262), (2952, -262)], "dat")
-p.many(("tank_h", 2976, -316, 0), ("tank_h", 2976, -304, 0), ("pipe_leg", 2988, -310, 0), ("fence_metal", 2958, -322, 90), ("fence_metal", 2958, -310, 90), ("fence_metal", 2958, -298, 90), ("gas_cylinder", 2994, -326, 0), ("car_wreck", 2974, -284, 30), ("car_wreck", 2994, -272, 0), ("tires", 2986, -288, 0), ("loot_crate_mil", 2976, -310, 0), ("barrels", 2998, -304, 0),
+p.many(("tank_h", 2976, -316, 0), ("tank_h", 2976, -304, 0), ("pipe_leg", 2988, -310, 0), ("fence_metal", 2958, -322, 90), ("fence_metal", 2958, -310, 90), ("fence_metal", 2958, -298, 90), ("gas_cylinder", 2994, -326, 0), ("car_wreck", 2974, -284, 30), ("car_wreck", 2994, -272, 0), ("tires", 2986, -288, 0), ("loot_crate_mil", 2970.5, -310, 90), ("barrels", 2998, -304, 0),
        ("crates", 2964, -270, 0), ("loot_chest", 2982, -270, 0), ("cont_red", 2992, -292, 0), ("loot_toolbox", 2966, -296, 0))
 p.squad("Trong cửa hàng", "trong", [(3029, -298), (3031, -310)])
 p.squad("Trong xưởng rửa xe", "trong", [(3034, -248), (3048, -247)])
