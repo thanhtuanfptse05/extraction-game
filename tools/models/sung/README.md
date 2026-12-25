@@ -55,6 +55,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | `LAP_DUOC`, `MAC_DINH` | mọi món từng chỗ gắn nhận được; món mặc định của chỗ gắn khi trống |
 | `than_sung(co)` | dựng thân; `co` cho biết chỗ gắn nào đang có món gì (gập thước ngắm khi có kính) |
 | `PK` | món riêng của khẩu: `dict(dan={'30': hàm}, ...)`, mỗi hàm dựng **quanh gốc tọa độ** |
+| `TRUC_MON` (tùy) | trục lúc dựng món của một chỗ gắn, khi khớp không theo hướng chuẩn (báng ôm thân máy); cách khai ở đầu `khop.py` |
 | `MOC` | mốc kiểm góc máy ảnh: `[((x,y,z), (px,py), 'tên'), ...]` từ số đo súng thật |
 | `THAO`, `MO` | hướng tách từng bộ phận; vị trí mở của chi tiết động |
 | `ANH_MAU` | máy ảnh của ảnh mẫu: `co`, `yaw`, `pitch`, `xa`, `nhin`, hai mốc `a`, `b` và điểm ảnh `pa`, `pb`, vùng lưới `luoi` |
