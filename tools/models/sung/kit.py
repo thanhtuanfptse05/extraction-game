@@ -90,6 +90,10 @@ def dai(duong,day,rong,m,y=0,kin=False,vat=0):
 def chot(x,z,y,r,m,dai_=.02,n=8):
     """Chốt ngang, lộ đầu hai bên thân."""
     for q in(-1,1): tru((x,q*(y-.03),z),(x,q*(y+dai_),z),r,m,n)
+def them(o,m):
+    """Đưa một khối dựng bằng khoi_nhe.py vào bộ phận đang mở."""
+    if o.name not in bpy.context.collection.objects: bpy.context.collection.objects.link(o)
+    o['chat']=m;o['vat']=0;o['bo']=CUR[0];PARTS[CUR[0]].append(o);return o
 DAO=[]
 def khoet(o,*dao):
     """Khoét thật vào khối o bằng các khối dao (vừa dựng bằng tam, hop, tru trong cùng bộ phận). Dao được bỏ khỏi bộ phận và xóa sau khi khoét."""
