@@ -144,8 +144,8 @@ def dung(ds):
         else:
             n,l=p.split('_',1);bo('pk_'+p);C.lap(l,GAN['kinh' if n=='kinh' else 'dau'])
     if 'dan_hop' in ds and not bay: xoa_bo('hop_dan');xoa_bo('nap_day')      # hộp đạn rời thay hộp liền và nắp đáy
-THAO={'pk_bang':(0,0,-1.6),'pk_op':(0,0,.65),'khoa_nong':(-1.3,0,.6),'dai_truoc':(1.0,0,0),'vong_co':(0,0,-.5),'co':(0,0,-.5),
-      'nap_day':(0,0,-.75),'hop_dan':(0,0,-.35),'pk_dan':(0,0,-1.0),'pk_kinh':(0,0,.8),'pk_dau':(1.0,0,0)}
+THAO={'bang':(0,0,-1.6),'op':(0,0,.65),'khoa_nong':(-1.3,0,.6),'dai_truoc':(.8,0,-.6),'vong_co':(0,0,-.5),'co':(0,0,-.5),
+      'nap_day':(0,0,-.75),'hop_dan':(0,0,-.35),'dan':(0,0,-1.0),'kinh':(0,0,.8),'dau':(1.0,0,0)}     # khóa theo tên bộ phận, hoặc theo chỗ gắn của phụ kiện
 MO={'khoa_nong':dict(lui=-.95,xoay=-85),'nap_day':(0,0,-.2)}      # tay khóa nòng xoay lên 85 độ rồi lùi 95 mm; nắp đáy hộp đạn hạ xuống
 # Máy ảnh của ảnh mẫu: lệch 38 độ, chúc 17 độ, gần như chiếu song song. Mốc a: tâm miệng nòng; b: tâm mặt sau núm kim hỏa (trên trục nòng).
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=100.0,nhin=(6.8,0,0),a=(10.85,0,0),b=(2.73,0,0),pa=(1138.7,485.6),pb=(532.4,343.0),luoi=(0,11.0,-2.0,.6),
