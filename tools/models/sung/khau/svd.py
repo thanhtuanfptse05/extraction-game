@@ -2,7 +2,8 @@
 Ảnh mẫu: thiet-ke-2/sung/20-khau/anh-mau/16-svd.png (1344 x 756). Bản 2, dựng lại từ đầu sau khi soi bản 1 cạnh ảnh mẫu.
 Bảng SO_DO: từng điểm đọc trên ảnh mẫu phóng 6 đến 10 lần, đổi sang (x, z) qua máy ảnh ANH_MAU. Điểm đọc ở má phải tính tại đúng
 mặt phẳng của má ấy (y khoảng -0,15), không tính ở giữa súng. Bề dày đọc từ mặt trước lộ ra của từng khối trong ảnh.
-Cỡ: tổng dài khi lắp báng gỗ và hãm giật lấy theo súng thật (khoảng 1.200 mm). x = 0 ở mặt sau thân máy.
+Cỡ: thước lấy theo súng thật (dài 1.225 mm); lắp báng gỗ và hãm giật dùng chung thì dài 1.176 mm. Hãm giật dùng chung
+ngắn hơn cái trong ảnh, nên nòng dài thêm 18 mm để đầu mút trùng ảnh mẫu. x = 0 ở mặt sau thân máy.
 Bộ phận gốc: than, chuoi (thanh cắm báng), nap (nắp thân), khoa_nong (bệ khóa và tay kéo), can_an_toan, co, lay_bang, thuoc_ngam, nong.
 Kính và đầu nòng lấy từ phu_kien_chung.py; kính PSO kẹp hông lấy hàm kinh_pso của ak_47.py (luồng AK-47).
 
@@ -23,7 +24,7 @@ DAI=11.8
 VAT_LIEU_RIENG={'R_thep':dict(ten='Warm Gunmetal',kieu='thep',mau='5F6265'),'R_sang':dict(ten='Worn Carrier Steel',kieu='thep',mau='AEADA6'),
  'R_go':dict(ten='Oiled Laminate Wood',kieu='go',mau='613A2A',mau2='724A36'),'R_dem':dict(ten='Brown Cheek Pad',kieu='nhua',mau='3A2921'),'R_nhua':dict(ten='Black Polymer',kieu='nhua',mau='34373A'),'R_bang':dict(ten='Phosphate Magazine Steel',kieu='nhua',mau='404346')}
 T,B,G_,DM,N_,BD='R_thep','R_sang','R_go','R_dem','R_nhua','R_bang'
-GAN={'kinh':(1.35,.2,-.02),'dau':(8.56,0,-.012,.09)}     # kinh: giữa mặt ngoài ray hông trái (kính kẹp hông); dau: tâm miệng nòng
+GAN={'kinh':(1.35,.2,-.02),'dau':(8.74,0,-.012,.09)}     # kinh: giữa mặt ngoài ray hông trái (kính kẹp hông); dau: tâm miệng nòng
 # điểm (x, z) đọc trên ảnh mẫu
 SO_DO={
  'than':[(0.131,0.049),(0.131,-0.185),(0.153,-0.327),(0.274,-0.346),(0.323,-0.383),(0.33,-0.452),(0.501,-0.455),(0.586,-0.509),(0.686,-0.496),(0.757,-0.372),(0.814,-0.308),(1.396,-0.304),(1.453,-0.364),(1.624,-0.367),(1.68,-0.309),(1.851,-0.306),(2.291,-0.294),(2.419,-0.27),(2.874,-0.26),(2.902,0.067),(2.448,0.005),(1.794,0.023)],
@@ -198,7 +199,7 @@ def than_sung(chuoi_ngan=False):
     o=moi(hop,2.68,.5,.07,.11,.22,T,0,.01);khoet(o,moi(hop,2.68,.55,.2,.05,.04,T,0,0))
     tru((2.9,-.105,.51),(2.9,.105,.51),.036,T,8)
     bo('nong')
-    tien([(2.86,.105),(3.18,.105),(3.2,.112),(3.36,.112),(3.38,.093),(5.5,.093),(5.51,.112),(5.8,.112),(5.81,.123),(5.85,.123),(5.86,.093),(8.56,.093)],T,10,-.012)
+    tien([(2.86,.105),(3.18,.105),(3.2,.112),(3.36,.112),(3.38,.093),(5.5,.093),(5.51,.112),(5.8,.112),(5.81,.123),(5.85,.123),(5.86,.093),(8.74,.093)],T,10,-.012)
     o=moi(tien,[(3.5,.084),(4.9,.084),(4.92,.104),(5.24,.104),(5.25,.112),(5.54,.112),(5.6,.09)],T,10,.249)
     for x,L in((4.8,.09),(5.05,.16)): hop(x,.249,L,.035,.2 if x<5 else .216,'D',0,0)
     tam([(5.28,.3),(5.29,.17),(5.43,.15),(5.5,.08),(5.51,-.05),(5.81,-.05),(5.83,.07),(5.75,.1),(5.67,.17),(5.61,.27),(5.55,.33)],.15,T,0,.02)
@@ -244,24 +245,28 @@ def bang_gap(bay=False):
     bo('pk_bang_gap_tay')                                                     # ảnh mẫu không có: tay cầm đi kèm để cầm bắn được
     khung([(.33,-.43),(.68,-.47),(.64,-.58),(.56,-.72),(.43,-1.09),(.36,-1.13),(.1,-1.08),(.09,-1.02),(.24,-.72),(.27,-.58)],.125,.045,m)
 # ---------------- ốp tay ----------------
-def _duoi(tr,w,wi,m): return moi(than,[(x,[(-w,zt),(-w,zm),(-w*.78,zb+(zm-zb)*.36),(-w*.36,zb),(w*.36,zb),(w*.78,zb+(zm-zb)*.36),(w,zm),(w,zt),(wi,zt),(wi,zm),(wi*.55,zb+.05),(-wi*.55,zb+.05),(-wi,zm),(-wi,zt)]) for x,zt,zm,zb in tr],m)
-def _tren(x1,x2,zs,zv,zd,w,wi,m): return moi(than,[(x,nua([(wi,zs),(w,zs),(w,zv),(w*.88,zv+(zd-zv)*.45),(w*.6,zv+(zd-zv)*.8),(w*.22,zd)])+[(-wi,zv),(-wi*.6,zd-.035),(wi*.6,zd-.035),(wi,zv)]) for x in(x1,x2)],m)
+def _duoi(tr,w,wi,m):
+    """Nửa máng dưới; tr = (x, mép trên, vai, đáy[, nửa rộng])."""
+    return moi(than,[(x,[(-w,zt),(-w,zm),(-w*.78,zb+(zm-zb)*.36),(-w*.36,zb),(w*.36,zb),(w*.78,zb+(zm-zb)*.36),(w,zm),(w,zt),(wi,zt),(wi,zm),(wi*.55,zb+.05),(-wi*.55,zb+.05),(-wi,zm),(-wi,zt)]) for x,zt,zm,zb,w in((*t,w)[:5] for t in tr)],m)
+def _tren(x1,x2,zs,zv,zd,w,wi,m,zd2=None,w2=None):
+    """Nửa vòm trên; zd2, w2: cao và nửa rộng ở đầu trước (ốp thon về phía nòng)."""
+    return moi(than,[(x,nua([(wi,zs),(w,zs),(w,zv),(w*.88,zv+(zd-zv)*.45),(w*.6,zv+(zd-zv)*.8),(w*.22,zd)])+[(-wi,zv),(-wi*.6,zd-.03),(wi*.6,zd-.03),(wi,zv)]) for x,zd,w in((x1,zd,w),(x2,zd2 or zd,w2 or w))],m)
 def _khe(o2,ds,L,h):
     for o in o2: khoet(o,*[moi(tam,vien_khe(x,z,L,h),.8,'D',0,0) for x,z in ds])
 def _long(x1,x2,zt,w): tam([(x1,-.1),(x2,-.1),(x2,zt),(x1,zt)],2*w,'D',0,0)    # lòng tối sau các khe
 def op_go():
     bo('pk_op_go');k=K['o1_khe'];zs=.146
-    a=_duoi([(2.9,.197,-.08,-.262),(2.97,.197,-.09,-.29),(3.12,.197,-.12,-.315),(3.3,.197,-.1,-.29),(3.52,.197,-.06,-.215),(3.521,zs-.004,-.06,-.215),(5.4,zs-.004,-.04,-.175)],.155,.118,G_)
-    _khe([a],k,.29,.075);_duoi([(2.86,.2,-.08,-.262),(2.905,.2,-.08,-.262)],.16,.118,N_);_long(3.6,5.36,.3,.116)
-    _duoi([(5.38,zs,-.04,-.182),(5.5,zs,-.04,-.182)],.163,.112,N_);_tren(5.38,5.5,zs,.262,.428,.163,.112,N_);hop(5.5,.02,.07,.1,.05,N_,.15,0)
-    bo('pk_op_go_tren');b=_tren(3.6,5.4,zs+.004,.262,.42,.155,.118,G_);_khe([b],k[:3],.29,.075);_tren(3.53,3.605,zs-.01,.262,.43,.163,.118,N_)
+    a=_duoi([(2.9,.197,-.08,-.262),(2.97,.197,-.09,-.29),(3.12,.197,-.12,-.315),(3.3,.197,-.1,-.29),(3.52,.197,-.06,-.215),(3.521,zs-.004,-.06,-.215),(5.4,zs-.004,-.02,-.145,.138)],.155,.11,G_)
+    _khe([a],k,.29,.075);_duoi([(2.86,.2,-.08,-.262),(2.905,.2,-.08,-.262)],.16,.118,N_);_long(3.6,5.36,.3,.108)
+    _duoi([(5.38,zs,-.02,-.152),(5.5,zs,-.02,-.152)],.146,.108,N_);_tren(5.38,5.5,zs,.25,.39,.146,.108,N_);hop(5.5,.02,.07,.1,.05,N_,.135,0)
+    bo('pk_op_go_tren');b=_tren(3.6,5.4,zs+.004,.255,.42,.155,.11,G_,.382,.138);_khe([b],k[:3],.29,.075);_tren(3.53,3.605,zs-.01,.262,.43,.163,.118,N_)
 def op_nhua():
     bo('pk_op_nhua');k=K['o2_khe'];zs=.25
-    a=_duoi([(2.9,.31,-.1,-.262),(2.98,.31,-.11,-.285),(3.1,.31,-.12,-.285),(3.3,.31,-.1,-.25),(3.53,.31,-.07,-.205),(3.531,zs,-.07,-.205),(5.38,zs,-.05,-.17)],.17,.12,N_)
-    _khe([a],k,.27,.075);_tren(3.53,5.38,zs-.001,zs+.012,.4,.17,.12,N_);_duoi([(2.86,.315,-.1,-.258),(2.905,.315,-.1,-.262)],.176,.12,N_);_long(3.6,5.36,.3,.118)
+    a=_duoi([(2.9,.31,-.1,-.262),(2.98,.31,-.11,-.285),(3.1,.31,-.12,-.285),(3.3,.31,-.1,-.25),(3.53,.31,-.07,-.205),(3.531,zs,-.07,-.205),(5.38,zs,-.03,-.145,.148)],.165,.115,N_)
+    _khe([a],k,.27,.075);_tren(3.53,5.38,zs-.001,zs+.012,.405,.165,.115,N_,.378,.148);_duoi([(2.86,.315,-.1,-.258),(2.905,.315,-.1,-.262)],.171,.115,N_);_long(3.6,5.36,.3,.112)
     g=K['o2_gan']
-    for i in range(1,7): nan((4.72,g[2*i][1]),(5.33,g[2*i][1]+.006),.018,.177,N_)
-    _duoi([(5.385,zs,-.05,-.18),(5.5,zs,-.05,-.18)],.18,.118,N_);_tren(5.385,5.5,zs,zs+.012,.412,.18,.118,N_)
+    for i in range(1,7): nan((4.72,g[2*i][1]),(5.33,g[2*i][1]+.006),.018,.162,N_)
+    _duoi([(5.385,zs,-.03,-.155),(5.5,zs,-.03,-.155)],.157,.112,N_);_tren(5.385,5.5,zs,zs+.012,.388,.157,.112,N_)
 def op_ray():
     bo('pk_op_ray');z0,z1=-.13,.37
     s=lambda tren:nua([(.1,z0),(.185,-.04),(.185,.2)]+([(.1,z1)] if tren else [(.155,.262)]))
@@ -312,6 +317,7 @@ def kinh_pso():
     try: import ak_47
     except ImportError: return
     bo('pk_kinh_pso');ak_47.kinh_pso(*GAN['kinh'])
+KIEM_LAP_CHO={'pk_kinh_pso':'kính kẹp hông: phép đo lấy mốc từ ngàm ở hông (z = 0,02) nên ra 82 mm; tính từ mặt nắp thân ngay dưới ống kính thì đỉnh kính cao 48 mm'}
 PK=dict(bang_go=bang_go,bang_nhua=bang_nhua,bang_gap=bang_gap,op_go=op_go,op_nhua=op_nhua,op_ray=op_ray,kinh_pso=kinh_pso)
 DAN=dict(dan_gan=dan_gan,dan_de=dan_de,dan_dai=dan_dai)
 LAP_BANG={'bang_go':.326,'bang_nhua':.369,'bang_gap':.3}                      # khối cắm ở đầu báng chui vào đuôi thân bao nhiêu khi lắp (vai báng áp mặt sau thân)
@@ -348,6 +354,6 @@ NEO={'bang_go':((332, 187),(0, -0.135)),
  'dan_de':((354.5, 554.8),(2.17, -0.02)),
  'dan_dai':((471.9, 555.9),(2.17, -0.02))}
 BAY={t:((p[1][0],0,p[1][1]),p[0]) for t,p in NEO.items()}
-BAY['dau_ham_giat']=((8.56,0,-.012),(1089.1,478.5))
+BAY['dau_ham_giat']=((8.74,0,-.012),(1101.8,481.4))
 # Máy ảnh của ảnh mẫu: lệch 38 độ, chúc 17 độ, gần như chiếu song song (góc xoay thừa 0,01 độ). a: tâm mặt trước hãm giật, b: trục nòng ở mặt sau thân.
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=1000.0,nhin=(4.5,0,0),a=(9.36,0,0),b=(0,0,0),pa=(1148.5,491),pb=(488,340),luoi=(-2,9.6,-1.4,.9),den=((4.5,0,0),12))
