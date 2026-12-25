@@ -48,7 +48,7 @@ def _gieng(no=0.,z0=-.27,z1=-1.40):
     t=math.tan(TRUC);xb=lambda z:.09+t*(z+1.2)
     return [(xb(z0)-no,z0),(xb(z0)+.38+no,z0),(xb(z1)+.38+no,z1),(xb(z1)-no,z1)]
 # ---------------- khóa trượt ----------------
-def khoa_truot():
+def khoa_truot(ngam=True):
     bo('khoa_truot')
     k=moi(than,[(0,S2(.115,-.22,WS)),(.88,S2(.155,-.22,WS))],'R_thep')
     for v in k.data.vertices:                      # đuôi khóa trượt vát: mép trên lùi về trước 7 mm
@@ -59,6 +59,7 @@ def khoa_truot():
         for q in(-1,1): dao.append(moi(hop,x,(zt-.215)/2,.026,zt+.215,.05,'R_thep',q*(WS+.012),0,-6))
     khoet(k,*dao)
     than([(.86,S2(-.06,-.225,WS,.7,.02,.02)),(1.74,S2(-.03,-.16,WS,.7,.02,.02)),(2.11,S2(-.025,-.145,WS,.7,.02,.02))],'R_thep')   # hai má ôm dưới nòng
+    if not ngam: return
     o=moi(tam,[(.09,.10),(.09,.16),(.16,.17),(.17,.22),(.33,.225),(.35,.13),(.33,.10)],.16,'R_thep',0,.012)                    # thước ngắm sau
     khoet(o,moi(hop,.27,.22,.2,.05,.04,'R_thep',0,0))
 def an_toan():
@@ -68,17 +69,18 @@ def an_toan():
         tam([(.30,.02),(.40,.07),(.44,.06),(.44,.0),(.38,-.03)],.03,'R_thep',q*(WS+.04),.008)
         tru((.205,q*(WS+.025),.02),(.205,q*(WS+.045),.02),.035,'R_thep',8);hop(.205,.02,.06,.01,.02,'D',q*(WS+.045),0,35)   # ốc xẻ rãnh
 # ---------------- nòng ----------------
-def nong(dai=0.):
-    """Nòng cố định có ray, đầu ruồi và khối đầu nòng. dai: phần nối dài thêm phía trước (nòng dài)."""
+def nong(dai=0.,ngam=True):
+    """Nòng cố định có ray, đầu ruồi và khối đầu nòng. dai: phần nối dài thêm phía trước (nòng dài). ngam=False: bỏ đầu ruồi khi lắp kính."""
     B=lambda zt,zb:S2(zt,zb,.115,.42,.085,.03,.7)        # vát trên rộng: mặt vát hắt sáng như ảnh mẫu
     than([(.45,B(.15,-.095)),(1.3,B(.13,-.08)),(2.12+dai,B(.115,-.05))],'R_thep')
     xd=1.27;xc=2.13+dai;tam([(xd,.10),(xd+.03,.135),(xc,.135),(xc,.10)],.15,'R_thep',0,.008)          # ray gắn kính trên nòng: đế và răng
     n=int((xc-xd-.04)/.1)
     for i in range(n): tam([(xd+.035+i*.1,.13),(xd+.045+i*.1,.165),(xd+.105+i*.1,.165),(xd+.115+i*.1,.13)],.17,'R_thep',0,.008)   # răng rộng, rãnh hẹp như ray thật
     tam([(.58,-.08),(.58,-.16),(.64,-.19),(.70,-.16),(.70,-.08)],.08,'R_thep',0,.01)                    # vấu khóa dưới đuôi nòng
-    F=lambda zt,zb,w=.13:S2(zt,zb,w,.55,.05,.06,.55)
-    x0=2.1+dai*.4;x1=2.40+dai;k=moi(than,[(x0,F(.115,-.29)),(x1,F(.115,-.29)),(x1+.04,F(.07,-.18,.11))],'R_thep')
+    F=lambda zt,zb,w=WS:S2(zt,zb,w,.55,.05,.06,.55)                      # cùng bề rộng hai má khóa trượt: mép hông chạy liền
+    x0=2.10;x1=2.40+dai;k=moi(than,[(x0,F(.115,-.29)),(x1,F(.115,-.29)),(x1+.04,F(.07,-.18,.12))],'R_thep')
     khoet(k,moi(tru,(x1-.25,0,0),(x1+.2,0,0),.062,'R_thep',10));tien([(x1-.18,.062),(x1-.17,.062)],'D',10)
+    if not ngam: return
     tam([(x1-.17,.12),(x1-.17,.15),(x1,.15),(x1,.12)],.09,'R_thep',0,.006);tam([(x1-.11,.14),(x1-.09,.21),(x1-.04,.255),(x1-.005,.25),(x1,.14)],.05,'R_thep',0,.008)   # đầu ruồi: đế và lưỡi
 def bua():
     bo('bua');tam([(-.03,-.14),(-.11,-.08),(-.175,.04),(-.165,.08),(-.05,.075),(.01,-.0),(.02,-.12)],.09,'R_thep',0,.01)
@@ -115,22 +117,26 @@ def dan(dai_them=0.,ten='7'):
 PK=dict(optay_tron=optay_tron,optay_go=optay_go,optay_cao_su=optay_cao_su,dan_7=dan,dan_dai=lambda:dan(.2,'dai'),nong_dai=lambda:None)
 def dung(ds):
     trinh_bay='dan_7' in ds and 'dan_dai' in ds       # kiểu so bày mọi phụ kiện cùng lúc: vẫn dựng nòng gốc
-    khung();khoa_truot();an_toan();bua();co();lay_khoa()
-    if 'nong_dai' not in ds or trinh_bay: bo('nong');nong()
-    if 'nong_dai' in ds: bo('pk_nong_dai');nong(.4)
+    ngam=not any(p.startswith('kinh_') for p in ds)   # có kính thì tháo thước ngắm sau và đầu ruồi (luật lắp phụ kiện, mục 7 của khung)
+    khung();khoa_truot(ngam);an_toan();bua();co();lay_khoa()
+    if 'nong_dai' not in ds or trinh_bay: bo('nong');nong(0,ngam)
+    if 'nong_dai' in ds: bo('pk_nong_dai');nong(.4,ngam)
     gan={**GAN,**(GAN_THEO_CAU_HINH['nong_dai'] if 'nong_dai' in ds and not trinh_bay else {})}
     for p in ds:
         if p.startswith(('kinh_','dau_')):          # kính, đầu nòng dùng chung: chỉ lắp vào chỗ gắn
             import phu_kien_chung as C
-            n,t=p.split('_',1);bo('pk_'+p);C.lap(t,gan[n],mau='R_thep')
+            n,t=p.split('_',1);bo('pk_'+p)
+            if n=='kinh': C.lap(t,gan[n])
+            else: C.lap(t,gan[n],mau='R_thep',**({'co':'luc'} if t=='giam_thanh' else {}))
         else: PK[p]()
 BAY={'optay_tron':((.30,0,-.78),(128,455)),'optay_go':((.30,0,-.78),(238,465)),'optay_cao_su':((.30,0,-.78),(345,505)),
      'dan_7':((.365,0,-.75),(680,585)),'dan_dai':((.345,0,-.85),(792,582)),'nong_dai':((2.84,0,0),(1262,333))}
 VAT_LIEU_RIENG={'R_thep':dict(ten='Pistol Satin Gunmetal',kieu='thep',mau='5F6267')}   # thép theo kiểu 'thep': đo màu mặt hông so với ảnh mẫu (70 đến 85 trên 255)
 TEN_KHAU='Súng lục hạng nặng (Desert Eagle)'
 DAI=2.73
-CAU_HINH={'mac_dinh':['optay_tron','dan_7'],'go':['optay_go','dan_7','kinh_cham_do_nho'],'nong_dai':['nong_dai','optay_cao_su','dan_dai','kinh_ong_ngan','dau_ham_giat'],
-          'giam_thanh':['optay_tron','dan_dai','kinh_holo','dau_giam_thanh'],'tran':[]}
+CAU_HINH={'mac_dinh':['optay_tron','dan_7'],'go':['optay_go','dan_7'],'nong_dai':['nong_dai','optay_cao_su','dan_dai','kinh_cham_do_hop','dau_ham_giat'],
+          'giam_thanh':['optay_tron','dan_dai','kinh_cham_do_nho','dau_giam_thanh'],'tran':[]}
+# Kính ống và kính toàn ảnh trong ảnh mẫu đứng cao hơn 50 mm trên súng ngắn (kiem_lap.py báo SAI): súng lục chỉ lắp hai kính chấm đỏ của súng lục.
 GAN={'kinh':(1.71,0,.17),'dau':(2.44,0,0,.062)}
 GAN_THEO_CAU_HINH={'nong_dai':{'dau':(2.84,0,0,.062)}}
 THAO=dict(khoa_truot=(-.25,0,.42),an_toan=(-.25,-.35,.62),nong=(.3,0,.8),bua=(-.35,0,.2),co=(.05,-.4,-.15),lay_khoa=(.3,-.45,-.05),optay=(-.75,0,-.1),dan=(.35,0,-.95))
