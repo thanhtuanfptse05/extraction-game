@@ -46,6 +46,31 @@ def lo(o, goc, huong, r):
         c.data.color_attributes.new("mau", "FLOAT_COLOR", "CORNER").data.foreach_set("color", mau * len(c.data.loops))
 
 
+def chup(xoay, dich):
+    """Chụp mọi lưới đang có trong cảnh (màu theo mặt) thành icon kiểu B ở tệp `dich`. xoay: (ngả quanh X, xoay quanh Z), độ."""
+    # vật liệu nướng chỉ phát màu; đổi sang loại icon.py đọc được
+    m = bpy.data.materials.new("mau")
+    m.use_nodes = True
+    t = m.node_tree
+    n = t.nodes.new("ShaderNodeVertexColor")
+    n.layer_name = "mau"
+    b = next(x for x in t.nodes if x.type == "BSDF_PRINCIPLED")
+    b.inputs["Emission Strength"].default_value = 0
+    t.links.new(n.outputs[0], b.inputs["Base Color"])
+    x, z = xoay
+    for o in icon.meshes():
+        o.data.materials.clear()
+        o.data.materials.append(m)
+        o.matrix_world = Matrix.Rotation(np.radians(x), 4, "X") @ Matrix.Rotation(np.radians(z), 4, "Z")
+    bpy.ops.preferences.addon_enable(module="cycles")
+    bpy.context.view_layer.update()
+    with tempfile.TemporaryDirectory() as tam:
+        r = icon.place_camera()
+        icon.place_light()
+        icon.render_layers(tam, r)
+        icon.compose(tam, dich)
+
+
 def lam(ma, ra):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     o = chay.ban_du(ma, khep_vai)
@@ -59,36 +84,17 @@ def lam(ma, ra):
         if not co_vai:
             for q in (-1, 1):
                 lo(o, (3 * q, 0, 0.52), (-q, 0, 0), (0.3, 0.36))
-    # vật liệu nướng chỉ phát màu; đổi sang loại icon.py đọc được
-    m = bpy.data.materials.new("mau")
-    m.use_nodes = True
-    t = m.node_tree
-    n = t.nodes.new("ShaderNodeVertexColor")
-    n.layer_name = "mau"
-    b = next(x for x in t.nodes if x.type == "BSDF_PRINCIPLED")
-    b.inputs["Emission Strength"].default_value = 0
-    t.links.new(n.outputs[0], b.inputs["Base Color"])
-    x, z = XOAY[ma[-1]]
-    for o in icon.meshes():
-        o.data.materials.clear()
-        o.data.materials.append(m)
-        o.matrix_world = Matrix.Rotation(np.radians(x), 4, "X") @ Matrix.Rotation(np.radians(z), 4, "Z")
-    bpy.ops.preferences.addon_enable(module="cycles")
-    bpy.context.view_layer.update()
     ten = ("giap-" if ma[-1] == "g" else "mu-") + ma[:-1] + ".png"
-    with tempfile.TemporaryDirectory() as tam:
-        r = icon.place_camera()
-        icon.place_light()
-        icon.render_layers(tam, r)
-        icon.compose(tam, os.path.join(ra, ten))
+    chup(XOAY[ma[-1]], os.path.join(ra, ten))
     print("xong", ma, flush=True)
 
 
-if __name__ == "__main__":
+def lenh(danh_sach, lam, thu_muc):
+    """Dòng lệnh chung: chạy lam(mã, thư mục ra) cho các mã được chọn."""
     p = argparse.ArgumentParser()
     p.add_argument("ma", nargs="*")
     p.add_argument("--thu", action="store_true", help="chụp nhỏ để xem nhanh")
-    p.add_argument("--ra", default=os.path.join(GOC_REPO, "assets", "export", "icons", "giap-mu"))
+    p.add_argument("--ra", default=os.path.join(GOC_REPO, "assets", "export", "icons", thu_muc))
     p.add_argument("--phan", default="0/1", help="chia việc cho nhiều tiến trình, ví dụ 0/3")
     a = p.parse_args()
     if a.thu:
@@ -96,5 +102,9 @@ if __name__ == "__main__":
         icon.RENDER_PX = 320
     os.makedirs(a.ra, exist_ok=True)
     i, n = map(int, a.phan.split("/"))
-    for ma in (a.ma or [b + c for b in quan_su.BO for c in "gm"])[i::n]:
+    for ma in (a.ma or danh_sach)[i::n]:
         lam(ma, a.ra)
+
+
+if __name__ == "__main__":
+    lenh([b + c for b in quan_su.BO for c in "gm"], lam, "giap-mu")

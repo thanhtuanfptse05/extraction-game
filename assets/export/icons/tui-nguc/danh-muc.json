@@ -1,0 +1,12 @@
+[
+  {"tep": "tn1a.png", "ma": "TN1A", "ten": "Dây đeo da", "anh": "Leather bandolier", "cap": 1, "so_ngan": 3},
+  {"tep": "tn1b.png", "ma": "TN1B", "ten": "Túi chạy bộ", "anh": "Runner pouch", "cap": 1, "so_ngan": 3},
+  {"tep": "tn2a.png", "ma": "TN2A", "ten": "Yếm thợ mộc", "anh": "Carpenter bib", "cap": 2, "so_ngan": 4},
+  {"tep": "tn2b.png", "ma": "TN2B", "ten": "Đai yếm vải bạt", "anh": "Canvas webbing", "cap": 2, "so_ngan": 4},
+  {"tep": "tn3a.png", "ma": "TN3A", "ten": "Áo câu cá", "anh": "Fishing vest", "cap": 3, "so_ngan": 5},
+  {"tep": "tn3b.png", "ma": "TN3B", "ten": "Túi ngực tách đôi", "anh": "Split chest rig", "cap": 3, "so_ngan": 5},
+  {"tep": "tn4a.png", "ma": "TN4A", "ten": "Túi ngực cứu hộ", "anh": "Rescue chest rig", "cap": 4, "so_ngan": 6},
+  {"tep": "tn4b.png", "ma": "TN4B", "ten": "Túi ngực thợ mỏ", "anh": "Miner chest rig", "cap": 4, "so_ngan": 6},
+  {"tep": "tn5a.png", "ma": "TN5A", "ten": "Trạm liên lạc", "anh": "Signal station rig", "cap": 5, "so_ngan": 7},
+  {"tep": "tn5b.png", "ma": "TN5B", "ten": "Túi ngực viễn chinh", "anh": "Expedition chest rig", "cap": 5, "so_ngan": 7}
+]

@@ -1,6 +1,6 @@
 # Khung model balo
 
-Hình 21 balo: Tuán duyệt ngày 25/12/2026 (D-121), bản xem https://claude.ai/artifact/LvJder9mQN7j9uJ3AxMTPw. **Model trong tệp này: chờ duyệt.**
+Hình 21 balo: Tuán duyệt ngày 25/12/2026 (D-121), bản xem https://claude.ai/artifact/LvJder9mQN7j9uJ3AxMTPw. **Model trong tệp này: Tuán duyệt 25/12/2026 (D-122).**
 
 Ảnh neo: `khung-balo-mau.png`. Bản xem model: https://claude.ai/artifact/6WCH8MWNwwYKPDZ69gD2M6
 
