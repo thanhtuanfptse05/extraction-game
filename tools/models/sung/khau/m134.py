@@ -21,9 +21,10 @@ from shapely.geometry import LineString
 
 TEN_KHAU='M134 dạng vác (tên làm việc)';DAI=7.7
 LOP='truong'
-VAT_LIEU_RIENG={'R_thep':dict(ten='Warm Gunmetal',kieu='thep',mau='63656A'),'R_nong':dict(ten='Barrel Steel',kieu='thep',mau='4C4F53'),
- 'R_khung':dict(ten='Painted Frame Steel',kieu='nhua',mau='45494D'),'R_hop':dict(ten='Ammo Can Paint',kieu='nhua',mau='434A4C'),
- 'R_moc':dict(ten='Belt Link Steel',kieu='thep',mau='85888C'),'R_dau':dict(ten='Copper Jacket',kieu='thep',mau='8A5A3C'),'R_dai':dict(ten='Webbing',kieu='nhua',mau='3A3B38'),
+VAT_LIEU_RIENG={'R_thep':dict(ten='Warm Gunmetal',kieu='thep',mau='6D6E6E'),'R_nong':dict(ten='Barrel Steel',kieu='thep',mau='5A5D60'),
+ 'R_vo':dict(ten='Shroud Steel',kieu='thep',mau='6A6B6A'),'R_sang':dict(ten='Worn Bright Steel',kieu='thep',mau='8E8F8C'),
+ 'R_khung':dict(ten='Painted Frame Steel',kieu='nhua',mau='4D5153'),'R_hop':dict(ten='Ammo Can Paint',kieu='nhua',mau='53595A'),
+ 'R_moc':dict(ten='Belt Link Steel',kieu='thep',mau='A9ACAE'),'R_dau':dict(ten='Copper Jacket',kieu='thep',mau='7E583F'),'R_dai':dict(ten='Webbing',kieu='nhua',mau='3A3B38'),
  'R_do':dict(ten='Muted Rust Trigger',kieu='nhua',mau='7E4538'),'R_den':dict(ten='Dim Red Lamp',kieu='nhua',mau='7A2C24'),'R_nham':dict(ten='Grip Texture',kieu='nhua',mau='202224')}
 S,NG,T,N,HP='R_thep','R_nong','R_khung','N','R_hop'
 
@@ -134,7 +135,7 @@ def than_may(B):
         B.ra('dau_chot','T' if B.net else S,B.tru(B.tien([(3.13,.075),(3.185,.075)],(0,y,z),n=8),B.tien([(3.165,.036),(3.3,.036)],(0,y,z),n=6)),.004,1500)
         a,b=cuc(g,.55),cuc(g,rc-.04);B.ra('gia_chot',S,B.dun(thanh([a,b],.15),2.20,2.34,'x',.012),.006,1500)
     g=math.degrees(math.atan2(MY,MZ));_tai(B,g,math.hypot(MY,MZ),.142,2.99,3.13,13)                                                                               # tai dưới: gối đỡ trục mô tơ
-    B.ra('goi',S,B.tru(B.tien([(2.88,.12),(2.9,.142),(3.16,.142),(3.18,.12)],(0,MY,MZ),n=10),B.tien([(3.12,.06),(3.3,.06)],(0,MY,MZ),n=8)),.005,4000)
+    B.ra('goi','R_sang',B.tru(B.tien([(2.88,.12),(2.9,.142),(3.16,.142),(3.18,.12)],(0,MY,MZ),n=10),B.tien([(3.12,.06),(3.3,.06)],(0,MY,MZ),n=8)),.005,4000)
     for q,x1,x2 in((-1,1.27,1.63),(1,1.02,2.2)):                                                                                                                    # tấm bắt ốc: phải theo ảnh, trái là tấm đỡ hộp đạn
         z1,z2=(-.19,.03) if q<0 else (-.2,.08);k=B.dun(H.cham([(x1,z1),(x2,z1),(x2,z2),(x1,z2)],.02),q*.55,q*.635,vat=.012);B.ra('tam',S,k,.005,2500)
         for x in((x1+.09,x2-.09) if q<0 else (x1+.1,x2-.1)): oc(B,x,q*.637,(z1+z2)/2,.038,q)
@@ -144,15 +145,15 @@ def than_may(B):
 def truc_quay(B):
     k=B.tru(B.tien([(3.34,.15),(3.94,.15),(3.985,.128)],n=12),B.tien([(3.86,.075),(4.1,.075)],n=8))
     if B.net: B.khe(k,X.hop(3.62,3.627,-1,1,-1,1,.001))
-    B.ra('truc','T' if B.net else S,k,.005,6000)
+    B.ra('truc','R_sang',k,.005,6000)
 def mo_to(B):
     Y,Z=MY,MZ;t=(0,Y,Z)
-    B.ra('num_duoi',S,B.tien([(.415,.075),(.43,.09),(.50,.09)],t,n=8),.005,900)
-    k=B.tien([(.49,.24),(.545,.345),(1.0,.345),(1.0,.32),(1.88,.32),(1.90,.425),(1.935,.455),(2.44,.455),(2.47,.44),(2.47,.30)],t,n=14)
+    B.ra('num_duoi',S,B.tien([(.365,.075),(.38,.09),(.45,.09)],t,n=8),.005,900)
+    k=B.tien([(.44,.24),(.495,.345),(1.0,.345),(1.0,.32),(1.90,.32)],t,n=14);d=B.tien([(1.88,.32),(1.90,.425),(1.935,.455),(2.44,.455),(2.47,.44),(2.47,.30)],t,n=14)
     if B.net:
-        B.khe(k,X.hop(.70,.707,-2,2,-2,2,.001));B.khe(k,X.hop(1.965,1.972,-2,2,-2,2,.001));B.khe(k,X.hop(1.74,1.746,-2,2,-2,2,.001))
-        for i in range(6): B.ra('vit',"T",X.tien([(.50,.03),(.535,.03)],(0,Y+cuc(i*60+15,.235)[0],Z+cuc(i*60+15,.235)[1]),'x',.004),.004,400)
-    B.ra('vo_mo_to',S,k,.0065,18000)
+        B.khe(k,X.hop(.70,.707,-2,2,-2,2,.001));B.khe(d,X.hop(1.965,1.972,-2,2,-2,2,.001));B.khe(k,X.hop(1.74,1.746,-2,2,-2,2,.001))
+        for i in range(6): B.ra('vit',"T",X.tien([(.45,.03),(.485,.03)],(0,Y+cuc(i*60+15,.235)[0],Z+cuc(i*60+15,.235)[1]),'x',.004),.004,400)
+    B.ra('vo_mo_to',S,k,.0065,10000);B.ra('bau_mo_to','R_sang',d,.0065,9000)
     B.ra('dai_kep',S,B.vanh(.99,1.13,.402,.30,t,14,.012),.0055,6000)                                                                                               # đai kẹp
     m=24;B.ra('rang','T' if B.net else S,B.dun([(Y+a,Z+b) for i in range(m) for a,b in((cuc(360*i/m-3.4,.435),cuc(360*i/m+3.4,.435),cuc(360*(i+.5)/m-3.4,.372),cuc(360*(i+.5)/m+3.4,.372)) if B.net else
         (cuc(360*i/m-2.6,.435),cuc(360*i/m+2.6,.435),cuc(360*(i+.5)/m,.372)))],2.45,2.535,'x'),.005,9000,.001)                                                      # vành răng
@@ -194,7 +195,7 @@ def dau_chum(B):
     x=X0+2.15;_vanh(B,x-.05,x+.23,.482);_vanh(B,x+.82,x+.92,.455,.012)
     for i in range(6):
         y,z=cuc(i*60,RN);B.ra('ong_ngoai',NG,B.tien([(x-.14,.095),(x+1.0,.095)],(0,y,z),n=8),.005,3000)
-        k=B.hop(x+.95,x+1.53,y-.078,y+.078,z-.10,z+.10,.028);k=B.tru(k,B.hop(x+1.10,x+1.44,y-.2,y+.2,z-.052,z+.052))
+        k=B.hop(x+.95,x+1.53,y-.058,y+.058,z-.112,z+.112,.024);k=B.tru(k,B.hop(x+1.09,x+1.45,y-.2,y+.2,z-.068,z+.068))
         B.ra('chau',NG,k,.0045,5000)
 def dau_lo(B):
     x=X0+2.15;_vanh(B,x+.14,x+.40,.482)
@@ -205,12 +206,12 @@ def dau_lo(B):
     k=B.tien([(x+1.93,.435),(x+1.945,.45),(x+2.86,.45),(x+2.885,.425)],n=16)
     k=B.tru(k,*[B.quanh(B.tien([(.36,.072),(.6,.072)],(x+2.13+j*.305,0,0),'z',6),14+45*i) for j in range(3) for i in range(8)])
     k=B.tru(k,*[B.tien([(x+2.80,.056),(x+3,.056)],(0,*cuc(22+45*i,.28)),n=6) for i in range(8)],B.tien([(x+2.70,.13),(x+3,.13)],n=8))
-    B.ra('vo_lo',NG,k,.0065,26000);B.ra('long','D',B.tien([(x+1.96,.372),(x+2.815,.372)],n=12),.008,800)
+    B.ra('vo_lo','R_vo',k,.0065,26000);B.ra('long','D',B.tien([(x+1.96,.372),(x+2.815,.372)],n=12),.008,800)
 def dau_khe(B):
     k=B.tru(B.tien([(.1,.51),(.13,.54),(.41,.54),(.45,.505),(1.58,.505),(1.62,.54),(2.84,.54),(2.86,.525)],n=18),B.tien([(1.66,.45),(3.0,.45)],n=12))
     k=B.tru(k,*[B.quanh(B.dun([(1.90,-.085),(2.68,-.085),(2.74,0),(2.68,.085),(1.90,.085),(1.84,0)],.3,.8,'z',bo=.06 if B.net else 0),-3-40*i) for i in range(9)])
     if B.net: B.khe(k,X.hop(1.74,1.747,-1,1,-1,1,.001));B.khe(k,X.hop(.24,.247,-1,1,-1,1,.001))
-    B.ra('ong_khe',NG,k,.008,30000);B.ra('long','D',B.tien([(1.655,.43),(1.68,.43)],n=12),.01,300)
+    B.ra('ong_khe','R_vo',k,.008,30000);B.ra('long','D',B.tien([(1.655,.43),(1.68,.43)],n=12),.01,300)
 
 # ---------------- tay nắm ----------------
 KH=(.25,0,.93)                                           # tay nắm khung: gốc ở lỗ chốt sau
@@ -348,7 +349,7 @@ def day_nap(B):
     for x in(XD-.2,XD+.2): B.ra('oc','T' if B.net else S,B.quanh(B.tien([(.83,.035),(.86,.035)],(x,0,0),'z',6),34),.004,500)
 
 # ---------------- nguồn điện ----------------
-PI=(.95,-.33,-1.78);XP=.46                               # góc dưới hộp pin (treo dưới thân máy, cạnh mô tơ); mặt phích cắm ở đuôi mô tơ
+PI=(.95,-.33,-1.78);XP=.41                               # góc dưới hộp pin (treo dưới thân máy, cạnh mô tơ); mặt phích cắm ở đuôi mô tơ
 def _phich(B,y,z): B.ra('phich',N,B.tien([(XP-.22,.05),(XP-.20,.075),(XP-.09,.085),(XP-.08,.105),(XP+.005,.105)],(0,y,z),n=8),.005,2000)
 def pin_hop(B):
     """Hộp pin: ruột vát, bốn cột góc, hai đai. Đầu cắm quay về sau, cáp chạy sang đuôi mô tơ."""
@@ -425,8 +426,8 @@ CAU_HINH={'mac_dinh':[],
           'tay_doi':['nong_dai','dau_khe','tay_doi','kinh_vong'],
           'ba_lo':['nong_ngan','dau_lo','tay_long','dan_trong','day_nap','pin_balo'],
           'nong_ngan':['nong_ngan','dau_chum']}
-THAO=dict(truc_quay=(.8,0,0),mo_to=(-.2,-1.6,-.9),de_ray=(0,0,.5),nong=(2.2,0,0),dau=(3.6,0,0),tay=(0,0,1.3),dan=(0,2.2,-.5),day=(-.2,1.2,1.0),pin=(0,-.4,-1.7),kinh=(0,0,1.2))
-MO={'truc_quay':dict(lui=0,xoay=30),'nong':dict(lui=0,xoay=30),'dau':dict(lui=0,xoay=30)}                             # cả cụm nòng quay quanh trục
+THAO=dict(truc_quay=(.8,0,0),mo_to=(-1.6,-1.6,-.5),de_ray=(0,0,.5),nong=(2.2,0,0),dau=(3.6,0,0),tay=(-.6,0,1.3),dan=(1.2,2.0,-2.6),day=(.9,2.0,1.1),pin=(-1.4,-.4,-2.3),kinh=(0,0,1.2))
+MO={'truc_quay':dict(lui=0,xoay=30),'nong':dict(lui=0,xoay=30),'dau':dict(lui=0,xoay=30),'dan':(.6,1.6,-1.7),'day':(.6,1.6,.6)}      # cả cụm nòng quay quanh trục, hộp đạn và dây đạn tháo ra
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=100.0,nhin=(2,0,0),a=(4.0,0,0),b=(0,0,0),pa=(696.4,390.7),pb=(511.8,349.2),luoi=(-.4,4.4,-1.6,1.4),den=((3.0,0,0),14.0))
 _M=X0+NONG['vua'][0]
 _P={'nong_vua':((_M,0,0),(1078.3,301)),'nong_ngan':((X0+NONG['ngan'][0],0,0),(981,368.7)),'nong_dai':((X0+NONG['dai'][0],0,0),(992,462.3)),
