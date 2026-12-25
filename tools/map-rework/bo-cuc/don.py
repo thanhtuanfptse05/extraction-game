@@ -105,6 +105,25 @@ def tach_da(T, D, flat):
     return ra, dict(cay_doi_cho=doi, cay_bo=bo)
 
 
+def thong_be(T, flat):
+    """Thông bé có tán chạm đất: trên dốc thì chôn bớt gốc cho mép dưới dốc không hở; dốc quá, hay mép tán chìa ra chỗ đi được,
+    thì thay bằng thông tán cao."""
+    cao, thay_, r = cao_dat(flat.shape), 0, 4.7
+    zz, xx = np.mgrid[-5:6, -5:6]
+    q = np.hypot(zz, xx) <= r
+    for i in T:
+        a, b = o(i["x"], i["z"])
+        if i["name"] != "pine_c" or flat[a, b]:
+            continue
+        s = np.s_[a - 5:a + 6, b - 5:b + 6]
+        if flat[s].shape != q.shape or flat[s][q].any() or cao[s][q].max() - cao[s][q].min() > 4.5:
+            i["name"] = "pine_b"
+            thay_ += 1
+        else:
+            i["y"] = -round(min(1.8, 0.7 * float(cao[a, b] - cao[s][q].min())), 2)
+    return thay_
+
+
 # ---------- túi đất
 def thong(flat, items, S=2):
     """Bản đồ khoảng cách tới vật chặn gần nhất (stud), lưới S ô mỗi stud, có tính tán thông."""
@@ -442,6 +461,7 @@ def don(M, polys):
     rng = np.random.default_rng(20261226)
     co = [i for p in M["P"] + M["C"] for i in p.items] + [i for v in M["V"] for i in v["mon"]]
     T, so = tach_da(M["cay"], M["da"], flat)
+    so["thong_be_thay"] = thong_be(T, flat)
     roi = T + M["da"]
     bo, _ = mo_tui(flat, co, roi)
     vien = vien_tran(flat, B["water"], co + roi, rng)

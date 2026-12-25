@@ -98,7 +98,7 @@ DAY_TAN = 8.0  # đáy tán thông, stud (Tuán 25/12, câu 62): cao hơn đầu
 
 
 def thong(K):
-    """Tán cây thông nằm ngang mặt người, chui vào được mà không ra được: nâng cả tán lên, kéo dài thân."""
+    """Tán cây thông lớn nằm ngang mặt người, chui vào được mà không ra được: nâng cả tán lên, kéo dài thân."""
     tan = [k for k in K if k.hi[0] - k.lo[0] > 4 and k.hi[2] > 2]
     nang = DAY_TAN - min(k.lo[2] for k in tan)
     for k in K:
@@ -106,6 +106,15 @@ def thong(K):
             k.doi((0, 0, nang))
         elif k.hi[2] > 2:
             k.V[k.V[:, 2] > 2, 2] += nang
+
+
+def thong_be(K):
+    """Cây thông bé: kéo mép tầng tán dưới cùng xuống sát đất cho tán đặc tới gốc, bỏ gờ rễ nằm kín bên trong (Tuán 25/12)."""
+    duoi = min((k for k in K if k.hi[0] - k.lo[0] > 4), key=lambda k: k.lo[2])
+    mep = np.hypot(duoi.V[:, 0], duoi.V[:, 1]) > 3
+    duoi.V[mep, 2] -= duoi.V[mep, 2].min() + 0.15
+    for k in [k for k in K if k.hi[2] < 1]:
+        K.remove(k)
 
 
 def mai(K):
@@ -160,7 +169,7 @@ def workbench(K):
     k.V[k.V[:, 2] < 4, 2] = 3.5
 
 
-SUA = dict(pine_a=("foliage_nature", thong), pine_b=("foliage_nature", thong), pine_c=("foliage_nature", thong),
+SUA = dict(pine_a=("foliage_nature", thong), pine_b=("foliage_nature", thong), pine_c=("foliage_nature", thong_be),
            tree_green=("foliage_nature", cay(11.0)), tree_gold=("foliage_nature", cay(12.8)),
            roof_24_san=("modular_kit", mai), roof_24_thong=("modular_kit", mai), roof_32_lam=("modular_kit", mai),
            bench=("props_set_dressing", bench), campfire=("props_set_dressing", campfire),

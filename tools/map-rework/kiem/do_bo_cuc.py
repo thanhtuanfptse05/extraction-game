@@ -75,7 +75,7 @@ def main(pkl):
     loi += ["đạn xuyên đồi"] * len(lot)
 
     n = [i for k in d["phan"].values() for i in k]
-    goc = sum(1 for i in n if i[4] < 0.5 and i[0].startswith(("tree_", "pine_", "bamboo")) and not d["tan"].get(i[0], {"duoi": 9})["duoi"] < 1)
+    goc = sum(1 for i in n if i[4] < 0.5 and i[0].startswith(("tree_", "pine_", "bamboo")) and i[0] not in d["tan"])
     tan = sum(1 for i in n if i[0] in d["tan"] and i[4] < d["tan"][i[0]]["cao"])
     an = len(d["tuong"]) + len(d["chan"]) + goc + tan + 4
     print("khối nhìn thấy %d (ngân sách %d), vô hình %d (ngân sách %d): biên %d, đồi %d, gốc cây %d, tán %d" % (len(n), HIEN, an, AN, len(d["tuong"]), len(d["chan"]), goc, tan))

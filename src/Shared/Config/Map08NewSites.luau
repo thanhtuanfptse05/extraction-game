@@ -2258,7 +2258,7 @@ local sites: { RaidLayout.Site } = {
 		level = "small",
 		enemy = "soldier",
 		x = 2580.2,
-		z = 511.2,
+		z = 505.2,
 		pool = true,
 		poolKey = "road",
 		spots = {},
@@ -2267,9 +2267,9 @@ local sites: { RaidLayout.Site } = {
 				squads = { 3 },
 				posts = {
 					{ -- Ven đường
-						{ x = 2581.25, z = 512.25 },
-						{ x = 2575.25, z = 508.25 },
-						{ x = 2581.25, z = 516.75 },
+						{ x = 2579.75, z = 504.75 },
+						{ x = 2584.75, z = 499.75 },
+						{ x = 2583.25, z = 492.75 },
 					},
 				},
 			},

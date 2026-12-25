@@ -16,7 +16,7 @@ local CAO_TUONG = 12.4
 local D = {}
 
 type Mon = { any }
-type Tan = { cao: number, r: number, duoi: number, tren: number }
+type Tan = { cao: number, r: number, tren: number }
 
 local function goc(): Folder
 	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
@@ -275,7 +275,7 @@ function D.phan(ten: string, ds: { Mon }, co: { [string]: number }, tan: { [stri
 		-- cây chỉ va chạm ở thân, và chỉ những cây đứng trên mặt phẳng nơi người chơi tới được
 		local dk, cao = mau:GetAttribute("TrunkD"), mau:GetAttribute("TrunkH")
 		local la = tan[m[1]]
-		if dk and cao and m[5] < 0.5 and not (la and la.duoi < 1) then
+		if dk and cao and m[5] < 0.5 and not la then
 			local v = khoi(
 				"VaCham",
 				Vector3.new(cao, dk, dk),
@@ -285,12 +285,13 @@ function D.phan(ten: string, ds: { Mon }, co: { [string]: number }, tan: { [stri
 			v.Shape = Enum.PartType.Cylinder
 			v.Parent = f
 		end
-		-- tán xòe thấp hơn đầu người: khối đặc, chặn người, đạn, mắt địch và camera (Tuán 25/12, câu 49 C)
+		-- tán xòe thấp hơn đầu người: khối đặc từ mặt sàn lên (hở bên dưới thì ngồi chui vào được rồi kẹt), chặn người, đạn, mắt địch và camera (Tuán 25/12, câu 49 C)
 		if la and m[5] < la.cao then
+			local day, dinh = math.min(m[5], 0), m[5] + la.tren
 			local v = khoi(
 				"VaChamTan",
-				Vector3.new(la.tren - la.duoi, la.r * 2, la.r * 2),
-				CFrame.new(m[2], SAN + m[5] + (la.duoi + la.tren) / 2, m[3]) * CFrame.Angles(0, 0, math.rad(90)),
+				Vector3.new(dinh - day, la.r * 2, la.r * 2),
+				CFrame.new(m[2], SAN + (day + dinh) / 2, m[3]) * CFrame.Angles(0, 0, math.rad(90)),
 				"Default"
 			)
 			v.Shape = Enum.PartType.Cylinder

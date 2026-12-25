@@ -175,7 +175,7 @@ def cay(B, flat, dong, camps, polys):
     ria = doi & (dedge > 5) & (dedge <= 34) & (dsan > 9)
     xa = doi & (dedge > 34) & (dedge <= 80)
     for i, j in poisson(rng, ria, 19):
-        add(str(rng.choice(["pine_a", "pine_b", "pine_c", "tree_green", "tree_gold"], p=(.3, .25, .15, .2, .1))), i, j)
+        add(str(rng.choice(["pine_a", "pine_b", "pine_c", "tree_green", "tree_gold"], p=(.25, .2, .25, .2, .1))), i, j)
     n_ria = len(items) - n_phang
     for i, j in poisson(rng, xa, 40):
         add(str(rng.choice(["pine_a", "pine_b"])), i, j)
