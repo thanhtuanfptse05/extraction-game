@@ -2,6 +2,9 @@
 -- Dấu dùng chung cho bản đồ nhỏ và bản đồ toàn màn (bản vẽ docs/design/GD3-ban-do): mũi tên trắng là mình, chấm
 -- tròn (đồng đội xanh lam, địch đỏ), điểm rút tròn xanh lá có mũi tên lên. Cỡ tính bằng px ở UIScale 1.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Label = require(script.Parent.Kit.Label)
 
 local MapMarks = {}
@@ -30,6 +33,8 @@ end
 
 -- Mũi tên người chơi (bản vẽ 9f: mũi tên trắng viền sẫm, đầu chỉ hướng nhìn). Vẽ bằng ký tự ▲ có viền chữ, vì
 -- Roblox không có hình đa giác; ▲ hiện đúng trên mọi máy đã thử (khác ⌖, ↻). `size`: chiều cao mũi tên.
+-- Có ảnh (Config/Hud.playerMark) thì dùng mũi tên kiểu dẫn đường kèm quạt sáng phía trước (Tuán 25/12). Ảnh to hơn
+-- khung vì có quạt sáng; khung giữ cỡ mũi tên để nơi khác tính chỗ che.
 function MapMarks.player(parent: Instance, size: number, zIndex: number): Frame
 	local holder = Instance.new("Frame")
 	holder.Name = "Player"
@@ -38,6 +43,19 @@ function MapMarks.player(parent: Instance, size: number, zIndex: number): Frame
 	holder.Size = UDim2.fromOffset(size, size)
 	holder.BackgroundTransparency = 1
 	holder.ZIndex = zIndex
+	if Hud.playerMark.image ~= "" then
+		local picture = Instance.new("ImageLabel")
+		picture.Name = "Arrow"
+		picture.BackgroundTransparency = 1
+		picture.AnchorPoint = Vector2.new(0.5, 0.5)
+		picture.Position = UDim2.fromScale(0.5, 0.5)
+		picture.Size = UDim2.fromScale(Hud.playerMark.scale, Hud.playerMark.scale)
+		picture.Image = Hud.playerMark.image
+		picture.ZIndex = zIndex + 1
+		picture.Parent = holder
+		holder.Parent = parent
+		return holder
+	end
 	-- Hai lớp ▲: lớp sẫm to làm viền dày, lớp trắng nhỏ hơn ở trên (viền chữ của Roblox chỉ dày 1 px, chạy thử 22/12
 	-- thấy mũi tên mảnh).
 	for index, layer in
