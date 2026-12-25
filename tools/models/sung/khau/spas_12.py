@@ -1,7 +1,7 @@
 """Khẩu 10: shotgun chiến thuật kiểu SPAS-12 (tên làm việc; tên trong game đặt sau). Ảnh mẫu: thiet-ke-2/sung/20-khau/anh-mau/10-spas-12.png.
 Dáng và mọi số đo đọc từ ẢNH MẪU CỦA RIÊNG KHẨU NÀY qua máy ảnh ANH_MAU (đổi điểm ảnh sang tọa độ súng bằng may_anh.nguoc).
 x = 0 gần mặt sau thân máy; z = 0 là trục nòng; miệng nòng ở x = 7,8 (đặt cỡ 780 mm). Bề dày ngang (trục Y) đọc từ mặt trên và mặt trước lộ ra trong ảnh.
-Bộ phận gốc: than_may, hop_co (hộp cò và đuôi thân), tay_cam, vong_co, co, khoa_nong, nong, ong_dan, op_tren (ốp che nòng có lỗ), op_bom (ốp bơm).
+Bộ phận gốc: than_may, hop_co (hộp cò và đuôi thân), chot_bang (lẫy và khoen của báng gập), tay_cam, vong_co, co, khoa_nong, nong, ong_dan, op_tren (ốp che nòng có lỗ), op_bom (ốp bơm).
 Phụ kiện riêng của khẩu (dựng sẵn ở vị trí lắp): pk_bang_gap (báng gập có móc, mặc định), pk_bang_co_dinh, pk_cam_ar (tay cầm thay),
 pk_op_gan (ốp bơm gân), pk_op_ray (ốp ray bốn mặt), pk_dau_mo_vit, pk_dau_rang_cua, pk_kinh_thuoc (thước ngắm sau gắn ray).
 Kính, giảm thanh, ống nối đầu nòng: dùng chung (phu_kien_chung.py), khẩu này chỉ khai GAN.
@@ -12,10 +12,10 @@ LỖI ĐÃ BIẾT:
 - Hai má kẹp của báng gập đặt rộng hơn ảnh mẫu (nửa bề ngang 0,25 so với 0,16) để ôm ngoài đuôi thân; kẹp hẹp như ảnh thì đâm vào thân.
 - Ốp gân dời ra trước 12 mm và ốp ray cao hơn ảnh khoảng một phần mười để không đâm vào thân máy và nòng.
 - Thân trần, báng gập, ốp gân, ốp ray xem số tam giác ở kiem.py: ba phụ kiện này quá trần TẠM 800.
-- Lỗ ốp là hốc có lòng tối, không thông sang bên kia như vài lỗ trên cùng của ảnh mẫu."""
+- Lỗ trên ốp là hốc có lòng tối, không thông sang bên kia như vài lỗ trên cùng của ảnh mẫu."""
 from kit import *
 from kit import _xong
-import math,bmesh
+import bpy,math,bmesh
 from mathutils import Matrix,Vector
 import phu_kien_chung as C
 
@@ -76,6 +76,8 @@ def than_sung():
     for q in(-1,1):
         chot_=lambda r1,r2,y1,y2,m,n=10:tru((.456,q*(y1-.01),-.124),(.456,q*y2,-.124),r1,m,n)
         chot_(.125,0,.185,.235,'H');chot_(.085,0,.23,.25,'A',8);chot_(.038,0,.245,.254,'D',6)                       # núm chốt báng
+    bo('chot_bang')                                                                                     # lẫy khóa, chốt và khoen của báng gập
+    for q in(-1,1):
         hop(.25,-.222,.36,.045,.03,'A',q*.196,0,27)                       # lẫy khóa báng
         tru((.096,q*.17,-.305),(.096,q*.25,-.305),.036,'S',6)
     khoen([(.21,-.19,-.12),(.21,-.17,-.02),(.21,-.09,.035),(.21,.09,.035),(.21,.17,-.02),(.21,.19,-.12)],.03,'S',4)     # khoen dây đeo sau
@@ -231,16 +233,27 @@ def kinh_thuoc():
 PK={'bang_gap':bang_gap,'bang_co_dinh':bang_co_dinh,'cam_ar':cam_ar,'op_gan':op_gan,'op_ray':op_ray,'dau_mo_vit':mo_vit,'dau_rang_cua':rang_cua,'kinh_thuoc':kinh_thuoc}
 GAN={'kinh':(1.99,0,.287),'dau':(7.8,0,0,.128)}
 DUNG_CHUNG={'kinh_holo':'holo','kinh_cham_do':'phan_xa','dau_giam_thanh':'giam_thanh'}
+# Phụ kiện rời trong ảnh mẫu vẽ to hơn tỉ lệ thân: dáng đo theo ảnh, khi lắp thu cả món đều ba chiều về cỡ đồ thật (luật lắp, mục 7 của khung).
+# (tỉ lệ, điểm giữ nguyên, dời). Kiểu chụp so giữ cỡ trong ảnh để chồng bóng dáng.
+CO_THAT={'cam_ar':(.82,(.47,0,-.62),(0,0,0)),'dau_mo_vit':(.80,(7.62,0,0),(0,0,0)),'dau_rang_cua':(.80,(7.62,0,0),(0,0,0)),
+         'kinh_thuoc':(.80,(1.75,0,.292),(0,0,0)),'bang_co_dinh':(1,(0,0,0),(.28,0,0))}
+def lap_co_that(p):
+    """Dựng một phụ kiện rồi thu về cỡ thật; dao khoét chưa áp dụng cũng thu theo."""
+    cu=set(bpy.data.objects);PK[p]();k,g,d=CO_THAT[p];g=Vector(g)
+    M=Matrix.Translation(g+Vector(d))@Matrix.Scale(k,4)@Matrix.Translation(-g)
+    for o in set(bpy.data.objects)-cu: o.data.transform(M);o['vat']=o.get('vat',0)*k
 def dung(ds):
     than_sung();op_mac_dinh()
     so=set(ds)==set(BAY)
     for p in ds:
-        if p in PK: PK[p]()
+        if p in CO_THAT and not so: lap_co_that(p)
+        elif p in PK: PK[p]()
         elif p in DUNG_CHUNG:
             bo('pk_'+p);C.lap(DUNG_CHUNG[p],GAN[p.split('_')[0]])
     if not so:
         if any(p.startswith('op_') for p in ds): xoa_bo('op_tren');xoa_bo('op_bom')
         if 'cam_ar' in ds: xoa_bo('tay_cam')
+        if 'bang_co_dinh' in ds: xoa_bo('chot_bang')
 TEN_KHAU='Khẩu 10: shotgun chiến thuật (kiểu SPAS-12)'
 DAI=7.8
 CAU_HINH={'mac_dinh':['bang_gap'],
@@ -251,7 +264,7 @@ CAU_HINH={'mac_dinh':['bang_gap'],
 BAY={'bang_gap':((.45,-.34,-.115),(318,209)),'bang_co_dinh':((.02,0,-.28),(294.5,386)),'cam_ar':((.2,-.19,-.62),(220,475.5)),
      'op_gan':((5.50,0,ZO),(1104,222)),'op_ray':((5.16,0,-.19),(1031,316)),
      'dau_mo_vit':((7.62,0,0),(1106.8,508.5)),'dau_rang_cua':((7.62,0,0),(1091.6,588.5)),'kinh_thuoc':((2.2,-.16,.30),(503,181.5))}
-THAO=dict(hop_co=(-.25,0,-.55),tay_cam=(-.35,0,-1.5),vong_co=(.1,0,-1.0),co=(.15,0,-1.75),khoa_nong=(0,0,1.2),nong=(1.6,0,.75),ong_dan=(1.0,0,-1.4),
+THAO=dict(hop_co=(-.25,0,-.55),chot_bang=(-.25,0,.75),tay_cam=(-.35,0,-1.5),vong_co=(.1,0,-1.0),co=(.15,0,-1.75),khoa_nong=(0,0,1.2),nong=(1.6,0,.75),ong_dan=(1.0,0,-1.4),
           op_tren=(.4,0,1.5),op_bom=(.5,0,-1.0),bang=(-1.5,0,0),cam=(-.25,0,-1.2),op=(.5,0,-1.0),dau=(1.6,0,0),kinh=(0,0,1.1))
 MO=dict(khoa_nong=(-.55,0,0),op_bom=(.55,0,0),op=(.55,0,0),bang=dict(tam=(.456,0,-.124),truc=(0,1,0),xoay=152))
 # Máy ảnh của ảnh mẫu (1344 x 756), chiếu song song. Góc giải từ độ dốc của 12 cạnh dọc nòng (0,225), cạnh ngang (0,55) và độ dẹt của miệng nòng (0,5): lệch 32,5, chúc 20,7.
