@@ -172,6 +172,18 @@ function RaidLayout.center(layout: Layout): Point
 	return { x = b.minX + b.size / 2, z = b.minZ + b.size / 2 }
 end
 
+-- Chỗ đứng của người thứ `index` trong tổ, lệch khỏi điểm vào (dx, dz stud): người đầu đứng đúng điểm vào, người sau
+-- đứng vòng quanh. Đặt cả tổ vào một chỗ thì thân đè lên nhau, có người bị đẩy đứng trên đầu người khác.
+local SEAT_RADIUS = 3 -- stud, TẠM
+local SEAT_TURNS = { 0, 180, 90, 270, 45, 225, 135, 315 } -- độ
+function RaidLayout.seat(index: number): (number, number)
+	if index <= 1 then
+		return 0, 0
+	end
+	local angle = math.rad(SEAT_TURNS[(index - 2) % #SEAT_TURNS + 1])
+	return math.cos(angle) * SEAT_RADIUS, math.sin(angle) * SEAT_RADIUS
+end
+
 -- Điểm điểm vào quay mặt về.
 function RaidLayout.lookAt(layout: Layout, index: number): Point
 	local spawn = layout.playerSpawns[index]

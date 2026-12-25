@@ -432,6 +432,28 @@ function MapService.onRaid(callback: (RaidPlan.Plan, Folder) -> ())
 	table.insert(raidListeners, callback)
 end
 
+-- Chỗ đứng của từng người quanh điểm vào (RaidLayout.seat), người tới trước giữ chỗ trước; trận mới thì xếp lại.
+local seats: { [Player]: number } = {}
+
+local function seatOf(player: Player): number
+	local known = seats[player]
+	if known then
+		return known
+	end
+	local used: { [number]: boolean } = {}
+	for other, seat in seats do
+		if other.Parent then
+			used[seat] = true
+		end
+	end
+	local seat = 1
+	while used[seat] do
+		seat += 1
+	end
+	seats[player] = seat
+	return seat
+end
+
 local function spawnPosition(): Vector3
 	local plan = MapService.plan
 	local index = if plan then plan.spawn else 1
@@ -464,13 +486,17 @@ local function placeCharacter(character: Model)
 	end
 	-- Đợi một nhịp để Roblox đặt nhân vật xong rồi mới dời tới điểm vào trận.
 	task.wait()
+	local player = Players:GetPlayerFromCharacter(character)
 	local target = MapService.spawnCFrame()
+	if player then
+		local dx, dz = RaidLayout.seat(seatOf(player))
+		target += Vector3.new(dx, 0, dz)
+	end
 	-- Camera ở máy người chơi tự quay nhân vật theo hướng camera: báo hướng của điểm vào để camera quay theo.
 	local _, yaw, _ = target:ToOrientation()
 	character:SetAttribute(Attributes.FaceYaw, yaw)
 	-- Map lớn bật streaming: máy người chơi chưa có sàn ở điểm vào thì nhân vật rơi. Xin tải vùng đó trước
 	-- (đứng yên chờ, tối đa STREAM_TIMEOUT giây); không được thì vẫn dời như cũ.
-	local player = Players:GetPlayerFromCharacter(character)
 	if player and workspace.StreamingEnabled then
 		local rootPart = root :: BasePart
 		rootPart.Anchored = true
@@ -545,6 +571,7 @@ function MapService.newRaid()
 		end
 	end
 	MapService.plan = plan
+	table.clear(seats)
 	local folder = build(plan)
 	mapFolder = folder
 	ReplicatedStorage:SetAttribute(RaidMaps.spawnAttribute, plan.spawn)
@@ -603,6 +630,9 @@ function MapService:Start()
 		onPlayer(player)
 	end
 	Players.PlayerAdded:Connect(onPlayer)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		seats[player] = nil
+	end)
 end
 
 return MapService

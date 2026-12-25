@@ -342,7 +342,7 @@ def main(pkl, ra_file):
         t = toan(q, -np.abs(q[:, 3] - 3), tam=(x, z))
         # hòm cấp 2 kề một vật, không đè gì, cách chỗ đứng ít nhất 5
         h = None
-        for i in np.argsort(np.where((xa(q, t) > 5) & (q[:, 2] > 2.1), np.hypot(q[:, 0] - x, q[:, 1] - z) + q[:, 3] * 3, 1e6))[:400:7]:
+        for i in np.argsort(np.where((xa(q, t) > 5) & (q[:, 2] > 2.4), np.hypot(q[:, 0] - x, q[:, 1] - z) + q[:, 3] * 3, 1e6))[:400:7]:
             for rot in (0, 45, 90, 135):
                 it = dict(name="loot_chest", x=round(float(q[i, 0]), 2), z=round(float(q[i, 1]), 2), rot=float(rot), y=0.0)
                 if vua(L, "loot_chest", it, None):

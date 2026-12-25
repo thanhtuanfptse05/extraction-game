@@ -2,6 +2,8 @@
 
     MAP_KIT_BLEND=<thư mục .blend> python3 -I do_xuyen.py ra.json
 
+Hòm lấy từ lớp game (lop-game/lop_game.json, kể cả két ở chỗ ứng viên hòm cấp 4) và có cả đồ của sáu trạm rút (tram.py).
+
 Hai món bị tính là đâm xuyên khi lưới của chúng cắt nhau và phần ăn vào nhau (theo hộp bao đã xoay) sâu từ 0,3 stud trở lên.
 Cây với đá chỉ xét gốc cây (tán chạm vách đá là bình thường), món đứng trên ruộng hay đặt trên mặt bàn không tính.
 Những cặp vốn phải ghép vào nhau (tường, sàn, mái, rào, cầu, ray, bến) và đá với đá thì bỏ qua.
@@ -20,6 +22,11 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+LG = os.path.join(HERE, "..", "lop-game")
+sys.path.insert(0, LG)
+import tram  # noqa: E402
+
+LOP = ("hòm ", "trạm ")
 SAU = 0.3
 GHEP = ("wall_", "fwall", "post_", "fpost", "floor", "ffloor", "roof", "saw_roof", "truss", "door_leaf", "boards", "fence", "dock_", "bridge", "rail_", "wagon_rail",
         "dam_", "gate", "stall_", "awning", "step", "field_rows", "crop", "gearbig", "lily", "pipe_")
@@ -42,6 +49,21 @@ def nap():
     return s
 
 
+def lop_game():
+    """Hòm (mỗi hòm một phần: hòm thường và két thay nhau ở một chỗ) và đồ hai mặt của từng trạm rút, theo mẫu [tên, x, z, quay, y]."""
+    ra = []
+    for noi in json.load(open(os.path.join(LG, "lop_game.json")))["noi"]:
+        for i, h in enumerate(noi["hom"]):
+            ds = [[h["mon"], h["x"], h["z"], h["rot"], h["y"]]]
+            if h.get("ket"):
+                ds.append(["loot_safe", *h["ket"], h["rot"], h["y"]])
+            ra.append(("hòm %s %d" % (noi["ma"], i), ds))
+    for t in json.load(open(os.path.join(LG, "tram.json"))):
+        ds = [[m[0], *tram.ra_map(t, m[1], m[2]), m[3] + t["quay"], 0.0] for m in tram.RIENG + tram.KHAC if m[0] not in ("san_dat", "vong_rut")]
+        ra.append(("trạm " + t["ma"], ds))
+    return ra
+
+
 def sau_hop(a, b):
     """Độ ăn vào nhau nhỏ nhất của hai hộp xoay quanh trục đứng, cả chiều cao."""
     d = min(a["hi"], b["hi"]) - max(a["lo"], b["lo"])
@@ -59,8 +81,8 @@ def main(ra):
     j = json.load(open(os.path.join(HERE, "..", "dung", "du-lieu", "dung.json")))
     co = j["co"]
     mon = []
-    for phan, ds in j["phan"].items():
-        for m in ds + [h for h in j["cho"].get(phan, {}).get("hom", [])]:
+    for phan, ds in list(j["phan"].items()) + lop_game():
+        for m in ds:
             n, x, z, rot, y = m[:5]
             v = s[n][0] * co.get(n, 1)
             r = math.radians(rot)
@@ -88,6 +110,8 @@ def main(ra):
         p, q = mon[a], mon[b]
         if np.hypot(*(p["c"] - q["c"])) > p["R"] + q["R"]:
             continue
+        if p["p"] == q["p"] and p["p"].startswith(LOP):
+            continue  # hai bản thay nhau ở cùng một chỗ, đồ trong một trạm
         gp, gq = p["n"].startswith(GHEP), q["n"].startswith(GHEP)
         if (gp and gq) or (p["n"].startswith(DA) and q["n"].startswith(DA)):
             continue

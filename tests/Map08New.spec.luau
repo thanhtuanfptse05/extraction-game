@@ -216,6 +216,22 @@ return function(t)
 		end
 	)
 
+	t.test(
+		"chỗ đứng của tổ quanh điểm vào: người đầu đứng đúng điểm, không hai người nào đè nhau",
+		function()
+			local seats: { Point } = {}
+			for index = 1, 8 do
+				local x, z = RaidLayout.seat(index)
+				for other, seat in seats do
+					t.ok(dist(seat, { x = x, z = z }) >= 2.2, `chỗ {index} sát chỗ {other}`)
+				end
+				table.insert(seats, { x = x, z = z })
+			end
+			t.eq(seats[1].x, 0)
+			t.eq(seats[1].z, 0)
+		end
+	)
+
 	t.test("trạm rút: điểm rút nào cũng có trạm, vòng rút trống, lùm che đúng chỗ xe", function()
 		local camp = Map08New.extractCamp :: RaidLayout.ExtractCamp
 		-- Điểm (x, z) theo hệ của trạm ra tọa độ map, giống CFrame.Angles(0, rad(turn), 0) trong game.

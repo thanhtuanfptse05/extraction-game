@@ -63,9 +63,9 @@ def main(pkl, vr, ra):
         return [ra_map(t, x + math.cos(a) * u - math.sin(a) * v, y + math.sin(a) * u + math.cos(a) * v)
                 for u, v in ((-dai / 2, -rong / 2), (dai / 2, -rong / 2), (dai / 2, rong / 2), (-dai / 2, rong / 2))]
 
-    def tan(i):  # hình tròn của tán cây hay tảng đá rời
+    def tan(i, muc=0.85):  # hình tròn của tán cây hay tảng đá rời
         k = lib.KIT[i["name"]]
-        r = min(k["x1"] - k["x0"], k["y1"] - k["y0"]) / 2 * lib.CO.get(i["name"], 1) * 0.85
+        r = min(k["x1"] - k["x0"], k["y1"] - k["y0"]) / 2 * lib.CO.get(i["name"], 1) * muc
         return [(i["x"] + r * math.cos(a), i["z"] + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
 
     tram = []
@@ -83,8 +83,10 @@ def main(pkl, vr, ra):
             xe = [hop(t, *k[:5]) for k in DAC]
             khac = [hop(t, -11.5, -2, 0, 9, 13), hop(t, -3, 3.5, 0, 11, 9), [ra_map(t, VONG[0] + 7 * math.cos(a), VONG[1] + 7 * math.sin(a)) for a in np.linspace(0, 6.28, 24)], hop(t, 11, -16, 7, 8, 14)]
             m = ve(cx, cz, xe + khac)
+            m_xe = ve(cx, cz, [hop(t, *k[:3], k[3] + 3.4, k[4] + 1.2) for k in DAC])  # xe dài hơn khối va chạm: cản trước, cần ăng-ten
             loi = int((m & (co_dinh | ~dat)).sum()) / S ** 2
-            vuong = [i for i in gan(roi) if math.dist((i["x"], i["z"]), (cx, cz)) >= DON and (ve(cx, cz, [tan(i)]) & m).sum() / S ** 2 > 2]
+            vuong = [i for i in gan(roi) if math.dist((i["x"], i["z"]), (cx, cz)) >= DON
+                     and ((ve(cx, cz, [tan(i)]) & m).sum() / S ** 2 > 2 or (i["name"] in lib.TAN and (ve(cx, cz, [tan(i, 1)]) & m_xe).any()))]  # tán thông thấp không được chạm xe
             diem = loi * 100 + len(vuong) * 8 + abs(lech) * 0.2
             if chon is None or diem < chon[0]:
                 chon = (diem, loi, lech, vuong, t)

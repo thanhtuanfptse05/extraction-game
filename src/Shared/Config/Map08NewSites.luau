@@ -2347,7 +2347,7 @@ local sites: { RaidLayout.Site } = {
 			},
 		},
 		crates = {
-			crate(3250.25, 558.25, 2, "loot_chest", 0, 0),
+			crate(3250.25, 558.75, 2, "loot_chest", 0, 0),
 		},
 	},
 	{
@@ -2372,7 +2372,7 @@ local sites: { RaidLayout.Site } = {
 			},
 		},
 		crates = {
-			crate(2149.75, 69.75, 2, "loot_chest", 0, 0),
+			crate(2149.25, 70.75, 2, "loot_chest", 0, 0),
 		},
 	},
 	{
@@ -2447,7 +2447,7 @@ local sites: { RaidLayout.Site } = {
 			},
 		},
 		crates = {
-			crate(2880.25, -562.75, 2, "loot_chest", 0, 0),
+			crate(2873.25, -556.75, 2, "loot_chest", 90, 0),
 		},
 	},
 	{
@@ -2497,7 +2497,7 @@ local sites: { RaidLayout.Site } = {
 			},
 		},
 		crates = {
-			crate(2101.25, 737.75, 2, "loot_chest", 45, 0),
+			crate(2101.75, 737.25, 2, "loot_chest", 45, 0),
 		},
 	},
 	{
