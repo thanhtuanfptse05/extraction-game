@@ -1,0 +1,38 @@
+# Làm lại map Hồ Marlow (phiếu DM4)
+
+| Thư mục | Việc |
+|---|---|
+| `bo-cuc/` | Mặt bằng tổng viết bằng script: 17 điểm, trại, ổ quái, rừng, chỗ nấp, và bộ tự kiểm |
+| `model/` | Sinh model của bộ kit và mặt đất cả map, xuất `.blend`, làm bảng ảnh |
+| `p14/` | Script dựng điểm mẫu P14 trong Studio |
+
+Tọa độ: x sang đông, z xuống nam, `rot` tính bằng độ, ngược chiều kim đồng hồ khi nhìn từ trên. Trong Roblox: `CFrame.new(x, nền + y, z) * CFrame.Angles(0, math.rad(rot), 0)`.
+
+Cần Python 3.11 trở lên với numpy, scipy, Pillow; phần dựng ảnh cần thêm `bpy` 5.3.
+
+## bo-cuc
+
+```
+cd tools/map-rework/bo-cuc
+python3 check.py P05            # tự kiểm một điểm (bỏ tên để kiểm cả 17)
+python3 trai.py                 # tự kiểm trại và ổ quái
+python3 ve.py P05 --luoi --ra <thư mục>
+python3 tomtat.py tong.pkl      # gom cả map
+python3 loi_di.py tong.pkl      # quãng đường đi bộ giữa các điểm
+python3 -I xem_truoc.py tong.pkl <thư mục .blend> <thư mục ra> P05 T1 --mau 16 --bpy <thư mục bpy>
+python3 xuat_trang.py tong.pkl <thư mục ra>   # dữ liệu cho trang mặt bằng tổng
+```
+
+Bố cục từng điểm nằm ở `poi/pXX.py`, khung map (đường, cầu, hồ, chỗ chỉnh) ở `khung.json`. Sửa ở hai chỗ đó rồi chạy lại, không sửa tệp sinh ra. Bề rộng đường 16, 12, 9 là số tạm cho tới khi đo trong Studio.
+
+## model
+
+```
+export BPY_DIR=<thư mục bpy> MAP_KIT_BLEND=<thư mục .blend của bộ phong cách>
+python3 -I model/export_blend.py models_b1 dot-1.blend dot-1.json
+python3 -I model/coplanar.py models_b1      # không in gì là đạt
+python3 -I model/sheet.py model/rows_b1.json dot-1.png 48 models_b1
+python3 model/ground.py model/ground_cfg.json <thư mục ra>
+```
+
+Màu lấy theo tên trong `style.toml` của bộ phong cách, không viết mã màu trong script.

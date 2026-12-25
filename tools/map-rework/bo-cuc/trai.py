@@ -221,7 +221,10 @@ if __name__ == "__main__":
         for e in err:
             print("   -", e)
     if "--ve" in sys.argv:
+        import os
         import ve
+        ra = sys.argv[sys.argv.index("--ve") + 1]
+        os.makedirs(ra, exist_ok=True)
         for p in C:
             im = ve.draw(p, B, 5, box=(p.items[0]["x"] - 75, p.items[0]["z"] - 75, p.items[0]["x"] + 75, p.items[0]["z"] + 75), luoi=True)
-            im.save("/tmp/ve/%s.png" % p.id, compress_level=1)
+            im.save(os.path.join(ra, p.id + ".png"), compress_level=1)

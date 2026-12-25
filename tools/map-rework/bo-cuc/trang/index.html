@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mặt bằng tổng Hồ Marlow</title>
+<meta name="claude:search" content="Bản đồ mặt bằng tổng của map game Hồ Marlow, phóng to được tới từng nhà, phòng và món đồ. Người xem bật tắt các lớp rừng, lính, hòm, chỗ khép, chọn một trong 17 điểm, 8 trại lính, 7 ổ quái để đọc mô tả và xem ảnh dựng thử 3D. Còn gọi là bản đồ thiết kế level, floor plan, master plan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4e4,#12262c);--ink:light-dark(#20323a,#f3ead6);--sub:light-dark(#53666b,#b5c3bf);--deep:#12404d;--sand:light-dark(#efdfbd,#1c3840);--acc:#e8702a;--line:light-dark(#d8c49a,#35545c);--card:light-dark(#fffaf0,#18323a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:22px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+header{background:var(--deep);color:#fdf3dc}header .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 48px;align-items:end}
+header p{margin:0;color:#dbe7e2}
+@media(max-width:760px){header .in{grid-template-columns:minmax(0,1fr)}}
+#khung{background:var(--deep);display:grid;grid-template-columns:minmax(0,1fr) 400px}
+#ban{position:relative;height:min(78vh,860px);background:#7d9f66;overflow:hidden;touch-action:none;cursor:grab}
+#ban:active{cursor:grabbing}canvas{display:block;width:100%;height:100%}
+#lop{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:0 max(4vw,16px) 12px}
+#lop label{background:#1d5666;color:#fdf3dc;border-radius:99px;padding:0 14px;min-height:36px;display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+#lop input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+#zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+#zoom button{width:44px;height:44px;border:0;border-radius:12px;background:#12404df0;color:#fdf3dc;font-size:22px;line-height:1}
+#mach{position:absolute;left:12px;bottom:12px;background:#12404df0;color:#fdf3dc;border-radius:10px;padding:6px 12px;font-size:14px;max-width:calc(100% - 24px);pointer-events:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#ct{background:var(--card);height:min(78vh,860px);overflow-y:auto;padding:18px 20px}
+#ct img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px;background:var(--sand);margin:12px 0 4px;cursor:zoom-in}
+#ct ul{margin:4px 0 14px;padding-left:20px}#ct small,.nho{color:var(--sub);font-size:14px}
+#ct dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}#ct dl div{background:var(--sand);border-radius:10px;padding:8px 10px}
+dt{font-size:13px;color:var(--sub)}dd{margin:0;font:700 22px/1.1 "Baloo 2",sans-serif}
+#ct h4{margin:14px 0 2px;font-size:16px}
+#chon{display:flex;gap:8px;margin-bottom:12px}#chon select{flex:1;font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;padding:0 10px}
+#chon button{border:0;border-radius:10px;background:var(--deep);color:#fdf3dc;width:44px;min-height:44px}
+@media(max-width:1000px){#khung{grid-template-columns:minmax(0,1fr)}#ban{height:66vh}#ct{height:auto}}
+.hai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}.hai h3{margin-bottom:6px}@media(max-width:760px){.hai{grid-template-columns:minmax(0,1fr)}}
+.sand{background:var(--sand)}
+.do{display:grid;gap:14px;margin-top:18px}.do div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:4px 24px;align-items:center}.do i{display:block;font-style:normal;background:#5c8f63;color:#fff;border-radius:0 8px 8px 0;padding:3px 10px;margin:3px 0;white-space:nowrap;font-size:14px;min-width:max-content}.do i.cu{background:#8a7f6d}
+@media(max-width:600px){.do div{grid-template-columns:minmax(0,1fr)}}
+#anh{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:20px}
+#anh button{align-self:start;border:0;background:none;padding:0;text-align:left}#anh img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px;display:block;background:var(--sand)}#anh b{display:block;margin-top:6px}
+#kh{columns:3 260px;padding:0;margin:16px 0 0;list-style:none}#kh button{border:0;background:none;padding:6px 0;min-height:36px;text-align:left}#kh b{color:light-dark(#a8420a,#ffa56b)}
+dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:94vh;border-radius:12px}dialog img{display:block;max-width:96vw;max-height:88vh}dialog::backdrop{background:#081a20e0}dialog button{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:12px;background:#12404d;color:#fff;font-size:20px}
+.stack{width:100%;border-collapse:collapse;margin-top:16px}.stack th{text-align:left;font-size:14px;color:var(--sub)}.stack td,.stack th{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub)}}
+</style></head><body>
+<header class="band"><div class="in"><h1>Mặt bằng tổng Hồ Marlow</h1><p>Toàn bộ map vẽ tới từng nhà, phòng và món đồ: 17 điểm, 8 trại lính, 7 ổ quái. Duyệt bản này rồi mới tải model và dựng trong Studio. Bấm vào một nơi trên bản đồ để đọc và xem ảnh dựng thử.</p></div></header>
+<section id="khung" aria-label="Bản đồ"><div id="lop"></div><div id="ban"><canvas id="cv" tabindex="0" aria-label="Bản đồ map, kéo để di chuyển, lăn chuột để phóng to"></canvas><div id="zoom"><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button><button id="zall" aria-label="Xem cả map">⤢</button></div><div id="mach">Đang tải bản đồ</div></div><aside id="ct"></aside></section>
+<section class="band"><div class="in"><h2>Bốn chỗ cần xem kỹ trước khi duyệt</h2><div class="hai" style="margin-top:20px">
+<div><h3>Bố cục từng điểm</h3><p>Cả 17 điểm có bố cục mới, chia 4 đến 5 khu, mỗi điểm một mốc nhìn thấy từ xa. Nông trại từng được ghi là chỉ thay vỏ, bản này cũng sửa bố cục cho đồng bộ.</p></div>
+<div><h3>Vị trí trại lính và ổ quái</h3><p>15 nơi chọn lại từ đầu, cách mép đường 44 đến 68 stud, cách điểm vào trận cũ ít nhất 150 stud. Cờ và miệng hang cao hơn vật chắn để thấy được từ đường, còn đường bắn thẳng bị gỗ, đá, xe che từ 86% trở lên.</p></div>
+<div><h3>Khép 18 vạt đất cụt thành đồi</h3><p>Các vạt xa đường trên 105 stud, không có gì để tới. Khép lại bỏ 8% mặt đi được mà quãng đường giữa mọi cặp điểm không dài thêm. Bật lớp "Chỗ khép" để xem.</p></div>
+<div><h3>Hai chỗ chỉnh nhỏ khác</h3><p>Hai cầu tàu ở Bến cá dài 72 stud, bản cũ khoảng 37, để có chỗ đánh nhau trên mặt nước. Bốn đầu cầu đều có cụm chỗ nấp hai bên, vì hai cầu là hai nút cổ chai của map.</p></div></div></div></section>
+<section class="band sand"><div class="in"><h2>Đường đi không còn trống trải</h2><div class="do" id="do"></div><p class="nho" style="margin-top:18px">Đo bằng máy trên lưới 1 stud của mặt bằng, chưa đo trong Studio.</p></div></section>
+<section class="band"><div class="in"><h2>Ảnh dựng thử</h2><p>Dựng bằng chính các model của bộ kit theo đúng tọa độ trên mặt bằng. Cây đứng giữa máy ảnh và điểm chụp được ẩn đi cho dễ nhìn. Bấm để phóng to.</p><div id="anh"></div></div></section>
+<section class="band sand"><div class="in"><h2>18 vạt đất khép thành đồi</h2><ul id="kh"></ul></div></section>
+<section class="band"><div class="in"><h2>Những gì đã kiểm và chưa kiểm</h2><table class="stack"><thead><tr><th>Mục</th><th>Kết quả trên mặt bằng</th><th>Còn lại</th></tr></thead><tbody id="kt"></tbody></table></div></section>
+<dialog id="dl"><button aria-label="Đóng">✕</button><img alt=""></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TEN={bamboo:'Bụi tre',barrels:'Thùng phuy',barrier:'Rào chắn',basket:'Rổ',bed:'Giường',bench:'Ghế dài',billboard:'Biển quảng cáo',boat_beached:'Thuyền kéo lên bờ',boat_small:'Thuyền',bones:'Đống xương',bunk_bed:'Giường tầng',buoy:'Phao',bus:'Xe buýt',cable_reel:'Cuộn cáp',campfire:'Bếp lửa',canopy:'Mái che',car_wreck:'Xác xe',car:'Ô tô',cart:'Xe kéo',cement_bags:'Bao xi măng',cliff:'Vách đá',concrete_pipe:'Ống bê tông',cont_open:'Container mở',cont:'Container',control_panel:'Tủ điều khiển',conveyor:'Băng chuyền',cot:'Giường xếp',counter:'Quầy',crane:'Cẩu trục',crates:'Thùng gỗ',crusher:'Máy nghiền',dam:'Đập',den_mouth:'Miệng hang',desk:'Bàn làm việc',dish:'Chảo thu sóng',dock:'Cầu tàu',drill_press:'Máy khoan',excavator:'Máy xúc',fence:'Hàng rào',field_rows:'Luống ruộng',fish_crate:'Thùng cá',flag_camp:'Cờ trại',forklift:'Xe nâng',fridge:'Tủ lạnh',gas_cylinder:'Bình gas',gate:'Cổng',generator:'Máy phát',gravel:'Đống sỏi',hay_bale:'Kiện rơm',hay_stack:'Đống rơm',hopper:'Phễu',lamp:'Đèn',lathe:'Máy tiện',log_pile:'Đống gỗ tròn',log:'Khúc gỗ',loot_ammo:'Hòm đạn',loot_bag:'Túi đồ',loot_cabinet:'Tủ đồ',loot_chest:'Rương',loot_crate_mil:'Hòm quân dụng',loot_drawer:'Tủ ngăn kéo',loot_locker:'Tủ cá nhân',loot_safe:'Két sắt',loot_toolbox:'Hộp đồ nghề',lumber:'Chồng ván',nest:'Tổ',net_rack:'Giàn phơi lưới',pallet:'Pallet',pine_dead:'Cây khô',pipe:'Ống',pole:'Cột điện',press:'Máy ép',pump:'Máy bơm',radio_mast:'Cột phát sóng',radio_rack:'Tủ máy phát sóng',rail:'Đường ray',rock:'Đá',rubble:'Gạch vụn',sack_pile:'Đống bao',sandbags:'Bao cát',saw_table:'Bàn cưa',shelf:'Kệ',sign:'Biển',silo:'Silo',sink:'Bồn rửa',stack:'Ống khói',stall:'Sạp chợ',stone_block:'Đá khối',stool:'Ghế đẩu',stove:'Bếp lò',stump:'Gốc cây',table:'Bàn',tank:'Bồn',tent:'Lều',tires:'Lốp xe',tractor:'Máy kéo',trailer:'Rơ moóc',trash:'Thùng rác',truck:'Xe tải',valve:'Van',van:'Xe thùng',wagon:'Toa tàu',wall_stone:'Tường đá thấp',watchtower:'Chòi canh',water_wheel:'Bánh xe nước',watertower:'Tháp nước',well:'Giếng',wheelbarrow:'Xe cút kít',windmill:'Cối xay gió',woodpile:'Đống củi',workbench:'Bàn thợ'};
+const ten=n=>{let k=n;while(k){if(TEN[k])return TEN[k];k=k.includes('_')?k.slice(0,k.lastIndexOf('_')):''}return ''};
+const NEN={betong:'#cfc9bf',dat:'#d3ae78',cat:'#efdba6',soi:'#c3bcb4',co:'#abc674',go:'#c59a68'},TUONG={kem:'#f1e2c0',lam:'#5f8ba8',son:'#bd5a45',go:'#8a5c38',tre:'#c3a04a'};
+const mau=n=>/^loot_/.test(n)?'#f08328':/^bamboo|^pine/.test(n)?'#4d8a4a':/^(cont|truck|van|bus|car_|tractor|trailer|excavator|wagon|forklift|boat)/.test(n)?'#5e719f':/^(stack|silo|watertower|radio_mast|windmill|crane|dish|billboard|sign_gas|tank|watchtower|conveyor|den_mouth|flag)/.test(n)?'#b04636':/^(rock|cliff|stone|gravel|wall_stone)/.test(n)?'#7c8296':/^(field|dock_deck|rail|pallet)/.test(n)?'#b78a56':'#8b6c50';
+const LOP=[['rung','Rừng',1],['mon','Đồ đạc',1],['linh','Lính, quái',0],['hom','Hòm đồ',0],['khep','Chỗ khép',0],['nap','Chỗ nấp ven đường',1],['vao','Điểm vào, rút cũ',0]];
+const on={};$('lop').innerHTML=LOP.map(([k,t,v])=>`<label><input type="checkbox" id="l-${k}" ${v?'checked':''}>${t}</label>`).join('');
+LOP.forEach(([k,,v])=>{on[k]=!!v;$('l-'+k).onchange=e=>{on[k]=e.target.checked;ve()}});
+const cv=$('cv'),g=cv.getContext('2d'),X0=1350,Z0=-950,W=2100,H=1900;let N=[],K=null,R=[],nen=new Image(),s=.5,ox=0,oz=0,sel=null,dpr=1,cw=0,ch=0,hen=0;
+const px=x=>(x-ox)*s,pz=z=>(z-oz)*s;
+function poly(a){g.beginPath();for(let i=0;i<a.length;i+=2)i?g.lineTo(px(a[i]),pz(a[i+1])):g.moveTo(px(a[i]),pz(a[i+1]));g.closePath()}
+const flatten=a=>a.flat(),thay=(x,z,r)=>x+r>ox&&z+r>oz&&x-r<ox+cw/s&&z-r<oz+ch/s;
+function chu(t,x,z,c,co,dam){g.font=`${dam||700} ${co}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=co/4;g.strokeStyle='#fffaf0e8';g.lineJoin='round';g.strokeText(t,px(x),pz(z));g.fillStyle=c;g.fillText(t,px(x),pz(z))}
+function mon(m,vien){const w=/^(f?wall_|f?post)/.test(m[0])&&!/^wall_stone/.test(m[0]);g.fillStyle=w?(m[0][0]=='f'?'#4d6f86':TUONG[m[0].split('_')[1]]):mau(m[0]);for(const p of m[3]){poly(p);g.fill();if(vien){g.strokeStyle='#33261c';g.lineWidth=w?1.2:.8;g.stroke()}}}
+function that(){hen=0;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#7d9f66';g.fillRect(0,0,cw,ch);if(nen.complete&&nen.width)g.drawImage(nen,px(X0),pz(Z0),W*s,H*s);if(!K)return;
+g.lineCap='round';g.lineJoin='round';
+for(const c of K.cau){g.fillStyle='#9a6b44';g.fillRect(px(c.x-c.dai/2),pz(c.z-8),c.dai*s,16*s);g.strokeStyle='#5b3c25';g.strokeRect(px(c.x-c.dai/2),pz(c.z-8),c.dai*s,16*s)}
+for(const n of N)if(n.mon_vao&&thay(n.tam[0],n.tam[1],90)){g.beginPath();n.mon_vao.forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));g.lineWidth=7*s;g.strokeStyle='#cfa671';g.stroke()}
+if(on.khep){g.strokeStyle='#c2410c';g.lineWidth=Math.max(1,1.6*s);for(const [z,a,b] of K.khep_ke){g.beginPath();g.moveTo(px(a),pz(z));g.lineTo(px(b),pz(z));g.stroke()}for(const k of K.khep)chu(k.ma,k.x,k.z,'#9a2f06',Math.max(13,16*s))}
+for(const n of N)if(thay(n.tam[0],n.tam[1],n.ban+30))for(const k of n.khu){poly(flatten(k.o));g.globalAlpha=.86;g.fillStyle=NEN[k.nen];g.fill();g.globalAlpha=1;g.strokeStyle=n==sel?'#e8702a':'#5c472f';g.lineWidth=n==sel?2.5:1;g.stroke()}
+for(const v of [1,0])for(const d of K.duong){g.beginPath();d.d.forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));g.lineWidth=(d.rong+(v?2:0))*s;g.strokeStyle=v?'#6b5a48':d.nen=='asphalt'?'#a5a7b3':'#d9b684';g.stroke()}
+const ro=s>1.3;
+for(const n of N){if(!thay(n.tam[0],n.tam[1],n.ban+30))continue;
+const san=n.mon.filter(m=>/^(field|dock_deck|rail_|pallet)/.test(m[0]));if(on.mon)san.forEach(m=>mon(m,ro));for(const h of n.nha){poly(flatten(h.o));g.fillStyle='#fdf6e6';g.fill()}
+for(const m of n.mon){const w=/^(f?wall_|f?post)/.test(m[0]);if((w||on.mon)&&!san.includes(m))mon(m,ro)}}
+if(on.nap)for(const v of K.nap)if(thay(v.x,v.z,20))v.mon.forEach(m=>mon(m,ro));
+if(on.rung){for(const [k,x,z] of R){if(!thay(x,z,8))continue;const r=k=='thong'?6:k=='cay'?6:k=='da'?3.4:2.4;g.beginPath();g.arc(px(x),pz(z),r*s,0,7);g.fillStyle=k=='thong'?'#3f7350e6':k=='cay'?'#7fa446e6':k=='da'?'#878da1':'#5e8f4a';g.fill();if(s>.8){g.strokeStyle='#27492f90';g.lineWidth=.8;g.stroke()}}}
+for(const n of N){if(!thay(n.tam[0],n.tam[1],n.ban+30))continue;
+if(on.linh)for(const l of n.linh){const c=n.loai=='o'?'#6b21a8':'#c81e1e';if(l.tuan&&s>.8){g.beginPath();l.tuan.forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));g.closePath();g.setLineDash([6,5]);g.strokeStyle=c;g.lineWidth=2;g.stroke();g.setLineDash([])}for(const q of l.diem){g.beginPath();g.arc(px(q[0]),pz(q[1]),Math.max(3,1.6*s),0,7);g.fillStyle=c;g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}}
+if(on.hom)for(const [x,z,t] of n.hom){const r=Math.max(4,2*s);g.fillStyle=['','#fff','#5bbf62','#4c9bf0','#a66bf0'][t];g.strokeStyle='#20323a';g.lineWidth=1.5;g.beginPath();g.rect(px(x)-r,pz(z)-r,2*r,2*r);g.fill();g.stroke();if(s>2.2){g.fillStyle='#20323a';g.font='700 13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,px(x),pz(z))}}
+if(s>1.5)for(const k of n.khu){const xs=k.o.map(q=>q[0]),zs=k.o.map(q=>q[1]),x=Math.min(...xs),z=Math.min(...zs);g.font='700 14px "Be Vietnam Pro",sans-serif';g.textAlign='left';g.textBaseline='middle';const t=k.ma.length>1?k.ten:k.ma+'. '+k.ten,w=g.measureText(t).width+14;g.fillStyle='#12404de8';g.fillRect(px(x),pz(z)-22,w,22);g.fillStyle='#fdf3dc';g.fillText(t,px(x)+7,pz(z)-10)}
+if(s>2.6)for(const h of n.nha)for(const p of h.phong){g.font='700 13px "Be Vietnam Pro",sans-serif';if(g.measureText(p.ten).width<p.rong*s+8)chu(p.ten,p.o[0],p.o[1],'#7a2e12',13)}
+if(s>4.2&&on.mon)for(const m of n.mon){const t=ten(m[0]);if(t&&!/^(f?wall_[^s]|f?post)/.test(m[0])&&m[3].length)chu(t,m[1],m[2],'#20323a',13,500)}
+if(s<=1.5){const c=n.loai=='poi'?'#12404d':n.loai=='trai'?'#c02626':'#6b21a8',co=n.loai=='poi'?Math.max(13,Math.min(18,cw/62)):13,z=n.loai=='poi'?n.tam[1]:n.tam[1]-30;if(n.loai=='poi'){chu(n.id,n.tam[0],z,c,co+3,700);if(s>.55)chu(n.ten,n.tam[0],z+(co+4)/s,c,co)}else chu(s>.8?n.id+' '+n.ten:n.id,n.tam[0],z,c,co)}}
+if(on.vao){for(const [a,c,t] of [[K.vao,'#1d4ed8','vào'],[K.rut,'#0f9f86','rút']])for(const q of a){g.beginPath();g.arc(px(q[0]),pz(q[1]),9,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();chu(t,q[0],q[1]+17/s,c,13)}}
+const L=[10,20,50,100,200,400].find(l=>l*s>60)||400;$('mach').textContent=`${L} stud = `+'—'.repeat(Math.max(2,Math.round(L*s/14)))+(s<1.5?'  Phóng to để thấy tên khu, phòng, món đồ':'')}
+function ve(){if(!hen)hen=requestAnimationFrame(that)}
+const kep=()=>{s=Math.min(12,Math.max(Math.min(cw/W,ch/H)*.9,s));ox=Math.max(X0-cw/s*.5,Math.min(X0+W-cw/s*.5,ox));oz=Math.max(Z0-ch/s*.5,Math.min(Z0+H-ch/s*.5,oz))};
+const quanh=(k,x,y)=>{const a=ox+x/s,b=oz+y/s;s*=k;s=Math.min(12,Math.max(Math.min(cw/W,ch/H)*.9,s));ox=a-x/s;oz=b-y/s;kep();ve()};
+const toi=(x,z,r)=>{s=Math.min(cw,ch)/(2*r);ox=x-cw/s/2;oz=z-ch/s/2;kep();ve()};
+const ca=()=>{s=Math.max(cw/W,Math.min(cw/W,ch/H));if(H*s>ch*1.02)s=Math.max(ch/H,cw<700?ch/H:0);ox=X0+W/2-cw/s/2;oz=Z0+H/2-ch/s/2;ve()};
+let dau=1;const roi=new ResizeObserver(()=>{const b=$('ban').getBoundingClientRect(),cx=ox+cw/s/2,cz=oz+ch/s/2;cw=b.width;ch=b.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=cw*dpr;cv.height=ch*dpr;if(dau){dau=0;ca()}else{ox=cx-cw/s/2;oz=cz-ch/s/2}ve()});roi.observe($('ban'));
+const P=new Map();let di=0,kc=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);di=0;kc=0};
+cv.onpointermove=e=>{const a=P.get(e.pointerId);if(!a)return;const b=[e.offsetX,e.offsetY];if(P.size==1){ox-=(b[0]-a[0])/s;oz-=(b[1]-a[1])/s;di+=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);kep();ve()}P.set(e.pointerId,b);if(P.size==2){const [u,v]=[...P.values()],d=Math.hypot(u[0]-v[0],u[1]-v[1]);di=99;if(kc)quanh(d/kc,(u[0]+v[0])/2,(u[1]+v[1])/2);kc=d}};
+const nha=e=>{if(P.has(e.pointerId)&&P.size==1&&di<6&&e.type=='pointerup'){const x=ox+e.offsetX/s,z=oz+e.offsetY/s,n=N.map(n=>[Math.hypot(n.tam[0]-x,n.tam[1]-z)-n.ban,n]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<12/s+6)chon(n[1],s<1.4)}P.delete(e.pointerId);kc=0};cv.onpointerup=nha;cv.onpointercancel=nha;
+cv.addEventListener('wheel',e=>{e.preventDefault();quanh(Math.exp(-e.deltaY*.0016),e.offsetX,e.offsetY)},{passive:false});
+cv.onkeydown=e=>{const b=60/s,k={ArrowLeft:[-b,0],ArrowRight:[b,0],ArrowUp:[0,-b],ArrowDown:[0,b]}[e.key];if(k){e.preventDefault();ox+=k[0];oz+=k[1];kep();ve()}else if(e.key=='+'||e.key=='=')quanh(1.4,cw/2,ch/2);else if(e.key=='-')quanh(1/1.4,cw/2,ch/2)};
+$('zin').onclick=()=>quanh(1.5,cw/2,ch/2);$('zout').onclick=()=>quanh(1/1.5,cw/2,ch/2);$('zall').onclick=ca;
+const TRONG=['P14','P05','P08','P10'],COANH=n=>n.loai=='poi'||['T1','T3','T4','T5','O1','O4'].includes(n.id);
+const dl=$('dl');dl.querySelector('button').onclick=()=>dl.close();dl.onclick=e=>e.target==dl&&dl.close();const to=(src,alt)=>{const i=dl.querySelector('img');i.src=src;i.alt=alt;dl.showModal()};
+function chitiet(){const n=sel,op=[['poi','17 điểm'],['trai','Trại lính trung'],['o','Ổ quái']].map(([l,t])=>`<optgroup label="${t}">${N.filter(q=>q.loai==l).map(q=>`<option value="${q.id}" ${q==n?'selected':''}>${q.id} ${esc(q.ten)}</option>`).join('')}</optgroup>`).join('');
+const o={trong:'trong nhà',san:'ngoài sân',tuan:'đi tuần'};
+$('ct').innerHTML=`<div id="chon"><button id="truoc" aria-label="Nơi trước">←</button><select id="noi" aria-label="Chọn nơi">${op}</select><button id="sau" aria-label="Nơi sau">→</button></div><h3>${n.id} ${esc(n.ten)}</h3><small>${esc(n.vung)}. Mốc: ${esc(n.moc)}</small>${COANH(n)?`<img src="${n.id}.jpg" alt="Ảnh dựng thử ${esc(n.ten)}">`:''}${TRONG.includes(n.id)?`<img src="${n.id}-trong.jpg" alt="${esc(n.ten)}, bỏ mái để xem phòng"><small>Cùng góc nhìn, bỏ mái để xem phòng.</small>`:''}<p style="margin-top:10px">${n.loai=='poi'?esc(n.mo_ta):`Cách mép đường ${n.cach_duong} stud, cách điểm vào trận cũ gần nhất ${n.vao} stud. Vật chắn che ${Math.round(n.che*100)}% đường bắn giữa nơi này và đường. Có hai lối vào, một lối nối đường bằng lối mòn.`}</p>
+<dl><div><dt>${n.loai=='o'?'Quái':'Lính'}</dt><dd>${n.so.linh}</dd></div><div><dt>Chỗ đặt hòm</dt><dd>${n.so.hom}</dd></div><div><dt>${n.so.phong?'Phòng vào được':'Món đồ'}</dt><dd>${n.so.phong||n.so.mon}</dd></div></dl>
+${n.loai=='poi'?`<h4>Các khu</h4><ul>${n.khu.map(k=>`<li>${k.ma}. ${esc(k.ten)}</li>`).join('')}</ul>`:''}${n.nha.length?`<h4>Nhà và phòng</h4><ul>${n.nha.map(h=>`<li>${esc(h.ten)}, ${h.rong} x ${h.sau}, ${h.cua.length} cửa ngoài${h.phong.length>1?': '+h.phong.map(p=>`${esc(p.ten)} ${p.rong} x ${p.sau}`).join(', '):''}</li>`).join('')}</ul>`:''}
+<h4>${n.loai=='o'?'Quái đứng ở đâu':'Các toán lính'}</h4><ul>${n.linh.map(l=>`<li>${esc(l.vai)}: ${l.diem.length} ${o[l.o]}</li>`).join('')}</ul>`;
+$('noi').onchange=e=>chon(N.find(q=>q.id==e.target.value),1);const i=N.indexOf(n);$('truoc').onclick=()=>chon(N[(i+N.length-1)%N.length],1);$('sau').onclick=()=>chon(N[(i+1)%N.length],1);$('ct').querySelectorAll('img').forEach(m=>m.onclick=()=>to(m.src,m.alt))}
+function chon(n,bay,im){sel=n;chitiet();if(bay)toi(n.tam[0],n.tam[1],n.ban+22);if(!im&&location.hash!='#'+n.id)history.replaceState(null,'','#'+n.id);ve()}
+const theo=()=>{const n=N.find(q=>'#'+q.id==location.hash);if(n)chon(n,1,1)};addEventListener('hashchange',theo);
+Promise.all(['noi.json','khung-ve.json'].map(f=>fetch(f).then(r=>r.json())).concat(fetch('rung.csv').then(r=>r.text()))).then(([a,k,c])=>{N=a;K=k;R=c.trim().split('\n').slice(1).map(l=>{const q=l.split(',');return[q[0],+q[1],+q[2]]});nen.onload=ve;nen.src='nen.jpg';sel=N[0];chitiet();theo();ve();
+$('anh').innerHTML=N.filter(COANH).map(n=>`<button data-i="${n.id}"><img loading="lazy" src="nho/${n.id}.jpg" alt=""><b>${n.id} ${esc(n.ten)}</b><span class="nho">${esc(n.moc)}</span></button>`).join('');$('anh').querySelectorAll('button').forEach(b=>b.onclick=()=>to(b.dataset.i+'.jpg',b.querySelector('b').textContent));
+$('kh').innerHTML=K.khep.map((k,i)=>`<li><button data-k="${i}"><b>${k.ma}</b> ${Math.round(k.dien_tich/100)/10} nghìn stud², điểm xa nhất cách đường ${k.xa_duong}</button></li>`).join('');$('kh').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=K.khep[b.dataset.k];on.khep=true;$('l-khep').checked=true;toi(k.x,k.z,160);$('khung').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}).catch(()=>{$('mach').textContent='Không tải được dữ liệu bản đồ, hãy tải lại trang'});
+$('do').innerHTML=[['Tầm nhìn trung vị từ mặt đường',[['Chỉ có đồi',120,'120 stud'],['Có nhà, trại, chỗ nấp',72,'72 stud'],['Có thêm cây',58,'58 stud']],120],['Số hướng nhìn từ đường thấy thông quá 200 stud',[['Chỉ có đồi',26.1,'26%'],['Có nhà, trại, chỗ nấp',10.7,'11%'],['Có thêm cây',6,'6%']],26.1],['Mặt đi được xa đường và xa mọi nơi trên 40 stud',[['Trước khi khép',22,'22%'],['Sau khi khép',16,'16%']],22]].map(([t,b,m])=>`<div><b>${t}</b><span>${b.map(([n,v,c],i)=>`<i class="${i?'':'cu'}" style="width:${v/m*100}%">${n}: ${c}</i>`).join('')}</span></div>`).join('');
+$('kt').innerHTML=[['Phòng','63 phòng, phòng nào cũng từ 16 x 16 và có khoảng trống giữa phòng từ 12 x 12','Đi thử trong Studio với camera thật'],['Cửa và lối đi','Mọi cửa có lối rộng 6 stud, mọi phòng và chỗ đặt hòm tới được','Quét lại bằng va chạm thật sau khi dựng'],['Chỗ nấp trong sân','Đứng đâu trong khu cũng có vật nấp trong 14 stud','Cảm giác khi bắn thật'],['Lính','17 điểm có 10 đến 15 lính, điểm nào cũng có toán trong nhà','Đây là chỗ chừa sẵn, đặt thật sau khi map xong'],['Độ nặng','Khoảng 8.750 món, trong khi trần tạm là 12.000 part. Chỗ dày nhất khoảng 300 nghìn tam giác trong bán kính 500 stud, chưa tính nền','Đo trên điện thoại sau mỗi vùng dựng'],['Số tạm','Bề rộng đường 16, 12, 9; khoảng cách trại 40 đến 70; các ngưỡng nêu trên','Chốt lại khi có số đo trong Studio']].map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Mục','Trên mặt bằng','Còn lại'][i]}">${i?c:'<b>'+c+'</b>'}</td>`).join('')}</tr>`).join('');
+}</script></body></html>
