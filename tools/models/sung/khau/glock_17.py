@@ -19,7 +19,7 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Băng đạn bày rời trong ảnh nhỏ hơn chỗ chứa trong tay cầm khoảng 35%; băng đạn ở đây dựng vừa tay cầm.
 - Hai kính chấm đỏ riêng của khẩu ở lượt 2 đã bỏ: khẩu dùng kính của bộ chung trên đế ray.
 - Hông khóa trượt trong ảnh có mảng loang tam giác lớn; bản dựng để phẳng sạch theo khung phong cách.
-Số đo kiểm (25/12/2026): góc máy ĐẠT (sai số mốc 3,4 px); thân trùng ảnh mẫu 94,8% (vùng thân, bỏ băng đạn bày rời); thân 3.308 tam giác, mặc định 4.304, lắp đủ 5.368 và 6.546; kiem_khop 14 món 81 cặp ĐẠT; kiem_lap ĐẠT."""
+Số đo kiểm (25/12/2026): góc máy ĐẠT (sai số mốc 3,4 px); thân trùng ảnh mẫu 94,7% (vùng thân, bỏ băng đạn bày rời); thân 3.308 tam giác, mặc định 4.304, lắp đủ 5.368 và 6.546; kiem_khop 14 món 81 cặp ĐẠT; kiem_lap ĐẠT."""
 from kit import *
 import math,sys
 from mathutils import Vector,Matrix
