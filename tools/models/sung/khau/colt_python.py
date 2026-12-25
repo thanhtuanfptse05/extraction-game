@@ -1,253 +1,356 @@
-"""Súng lục ổ quay 6 viên (tên làm việc: Colt Python). Khẩu số 3 của bộ 20 khẩu, ảnh mẫu 03-colt-python.png (Tuán đưa 25/12/2026).
-Dáng và mọi số đo đọc từ ẢNH MẪU CỦA KHẨU NÀY: tìm máy ảnh (ANH_MAU), lấy đường bao bóng dáng rồi đổi điểm ảnh về tọa độ súng
-ở mặt phẳng y = 0 (do/may_anh.py, hàm nguoc). Không lấy dáng hay số đo của khẩu nào khác.
-Cách đọc: ảnh ba phần tư nên mép trái, mép dưới là của MẶT GẦN (y = -nửa dày), mép phải, mép trên là của mặt xa. Mỗi bộ phận đọc ở đúng
-mặt phẳng của nó: thân y = -0,085, khung tay cầm -0,047, vòng cò -0,05, ốp -0,085 đến -0,095. Đọc hết ở y = 0 thì khối phình ra (lỗi của bản đầu).
-Bề dày đọc được ở chỗ thấy cả hai mép (miệng nòng, khối đầu nòng, hai tai thước ngắm, thành các lỗ khung); chỗ còn lại là số ước.
-Cỡ: 238 điểm ảnh một đơn vị (1 = 100 mm). x = 0 gần mặt sau ổ quay (mặt sau ổ ở x = 0,13); miệng nòng ngắn ở x = 1,09.
-z = 0 là trục nòng, trục ổ quay ở z = -0,12, bán kính 0,165.
-Bộ phận: khung, ngam_sau (thước ngắm sau), bua (búa), co (cò), o_quay (ổ quay 6 viên), canh_tay (cánh tay đỡ ổ, que đẩy vỏ),
-chot_o (chốt mở ổ, bên trái). Phụ kiện: pk_nong_<ngan|vua|dai> (nòng gồm khối đầu khung, vè thông hơi, đầu ruồi),
-pk_op_<go|cao_su|vat> (ốp tay cầm, có khe thật cho khung lọt vào), pk_ray_tren (thanh ray gắn trên sống, thay thước ngắm sau).
-Kính, đầu nòng dùng chung: không dựng ở đây, chỉ khai GAN.
-Chất: R_thep thép khung và nòng, S thép ổ quay, P thép sáng, D đen, G gỗ, R_go_dam mảng nhám ốp gỗ, R_cao_su cao su ốp, R_cam miếng sáng đầu ruồi.
+"""Khẩu 3: súng lục ổ quay 6 viên (tên làm việc: Colt Python; tên trong game đặt sau). Ổ quay lật sang trái, nòng dày có vè thông hơi.
+Lượt 3 (26/12/2026): dựng lại theo chuẩn khớp, kiểu mặt vát, chi tiết mảnh in từ bản nét. Mỗi bộ phận viết một lần với bộ dựng B:
+B=Nhe() ra bản vào game, B=Net() ra bản nét cùng số đo (cách làm của kar98k.py).
+Ảnh mẫu: thiet-ke-2/sung/20-khau/anh-mau/03-colt-python.png (1344 x 756).
 
-LỖI ĐÃ BIẾT:
-- Ốp rời trong ảnh mẫu hẹp hơn khung tay cầm khoảng 0,1 (10 mm) ở mép trước, đặt vào thì lòi khung. Bản dựng kéo mép trước ra cho trùm khung,
-  nên ốp dày hơn ảnh theo chiều trước sau; mép sau, chiều cao, dáng khe giữ theo ảnh.
-- Đầu ren của nòng rời ngắn hơn ảnh: dài đúng như ảnh thì đâm vào ổ quay khi lắp.
-- Khối đầu của nòng rời ở ảnh mẫu có khe hở dưới sống và ngắn hơn trên khẩu lắp sẵn; bản dựng theo khẩu lắp sẵn.
-- Ảnh mẫu không cùng một phép chiếu cho mọi vật (nòng dài nằm thấp nghiêng hơn nòng ngắn khoảng 2 độ); máy ảnh chọn theo thân.
-- Nòng lắp sẵn trên thân ở ảnh mẫu không có vè và đầu ruồi; bản dựng dùng đúng nòng ngắn có vè và đầu ruồi.
-- Vân khía nhám không dựng (dưới ngưỡng khung): ốp gỗ thay bằng mảng gỗ sẫm có viền, ốp cao su để trơn. Đĩa tròn trên ốp gỗ để trơn, không dấu hiệu.
-- Que đẩy vỏ chỉ có đoạn lộ trước ổ."""
+Góc máy: 31,5/21,9 độ, tìm từ độ dốc trục nòng (12,9 độ) và vành elip của lỗ nòng. Hai lượt đầu dùng 38/17: cùng độ dốc nhưng sai bề ngang và chiều cao.
+Cách đọc: mép trái và mép dưới trong ảnh là của MẶT GẦN (y = -nửa dày), mép phải và mép trên là của mặt xa; mỗi bộ phận đọc ở đúng mặt của nó.
+Cỡ (1 = 100 mm): đường kính ổ quay 38 mm và lỗ nòng ra gần đúng súng thật cùng loại. z = 0 là trục nòng; x = 0,105 là mặt sau cửa sổ ổ quay.
+
+Chuẩn khớp:
+- Mount_Barrel (chỗ gắn riêng 'nong'): mặt sau khối đầu nòng, món mọc ra +X. Nòng gồm khối đầu khung, vè, đầu ruồi, gờ dưới nòng.
+- Mount_Grip (chỗ gắn riêng 'op'): đáy khung tay cầm, ốp lồng từ dưới lên (TRUC_MON: dựng theo trục súng). Ốp có khe thật cho khung lọt vào.
+- Mount_Optic: súng thật không có ray, đế ray 'de_ray' chỉ dựng khi lắp kính, đặt thấp nhất: đế chìm vào sống, khi đó tháo thước ngắm sau.
+- Không có Mount_Muzzle: ba nòng dài ngắn khác nhau nên không có một miệng nòng cố định; hãm giật trong ảnh làm liền nòng dài (món 'dai_ham').
+
+LỖI ĐÃ BIẾT (không mang sang khẩu khác):
+- Ốp rời trong ảnh hẹp hơn khung tay cầm khoảng 6 đến 8 mm ở mép trước; bản dựng kéo mép trước ra cho trùm khung, mép sau và chiều cao theo ảnh.
+- Đầu ren sau khối nòng ngắn hơn ảnh: dài như ảnh thì đâm vào ổ quay.
+- Nòng lắp trên thân ở ảnh không có vè và đầu ruồi; bản dựng dùng đúng nòng ngắn bày rời.
+- Mặt trái theo súng thật cùng loại (chốt mở ổ, đường ghép nắp hông), ảnh không cho thấy.
+- Đĩa trên ốp gỗ để trơn, không dấu hiệu; không chữ khắc."""
 from kit import *
-import phu_kien_chung as C
 import math
-from mathutils import Matrix,Vector
+import numpy as np
+import khop,khoi_nhe as H,khoi_net as X,phu_kien_net as PN
 
-VAT_LIEU_RIENG={'R_thep':dict(ten='Blued Steel',kieu='thep',mau='6E7075'),   # thép sáng hơn mã S cho khớp mảng màu ảnh mẫu
-                'R_cam':dict(ten='Orange Sight Insert',kieu='nhua',mau='A9532C'),
-                'R_cao_su':dict(ten='Grip Rubber',kieu='nhua',mau='3E4042'),   # cao su ốp sáng hơn nhựa N cho khớp ảnh mẫu
-                'R_go_dam':dict(ten='Checkered Walnut',kieu='go',mau='5A3A28',mau2='4A2E1F')}   # mảng nhám trên ốp gỗ, chỉ khác màu
-W=.085          # nửa bề dày thân khung
-WC=.047         # nửa bề dày khung tay cầm
-ZC,RO=-.12,.165 # trục và bán kính ổ quay
-X0,X1=.13,.515  # mặt sau, mặt trước ổ quay
-KHE=.555        # mặt trước cửa sổ ổ quay = mặt sau khối đầu nòng
-TRUC_O=(.06,-.335)   # trục xoay mở ổ (y, z), bên trái dưới ổ
-TRUC_BUA=(-.10,-.15)
-TRUC_CO=(.13,-.40)
+TEN_KHAU='Súng lục ổ quay 6 viên (Colt Python)'
+DAI=2.0
+LOP='luc'
+VAT_LIEU_RIENG={'R_khung':dict(ten='Blued Frame',kieu='thep',mau='66686C'),'R_nong':dict(ten='Blued Barrel',kieu='thep',mau='66686B'),
+                'R_o':dict(ten='Cylinder Steel',kieu='thep',mau='74767A'),'R_toi':dict(ten='Dark Steel',kieu='thep',mau='4A4C50'),
+                'R_go':dict(ten='Walnut',kieu='go',mau='6B4230',mau2='7A4E39'),'R_go2':dict(ten='Walnut Dark',kieu='go',mau='55331F',mau2='5F3A26'),
+                'R_cao_su':dict(ten='Grip Rubber',kieu='nhua',mau='45484A'),'R_cam':dict(ten='Orange Sight Insert',kieu='nhua',mau='C4693A')}
+W,WC=.085,.053                  # nửa dày thân khung, nửa dày khung tay cầm
+ZC,RO=-.118,.188                # trục và bán kính ổ quay
+X0,X1=.118,.502                 # mặt sau, mặt trước ổ quay
+KHE=.527                        # mặt sau khối đầu nòng
+NHO=.03                         # khối đầu nòng chờm ra sau trên cửa sổ, nối với sống
+SONG=.131                       # đỉnh sống
+RAY=.166                        # mặt trên đế ray
+TRUC_O=(.055,-.365)             # trục mở ổ (y, z)
+TRUC_BUA=(-.10,-.16)
+TRUC_CO=(.13,-.44)
+DAY=-1.10                       # đáy khung tay cầm
+KHOP=dict(nong=dict(sau=NHO+.006),op=dict(sau=.93))
+CHO_THEM=dict(nong='Mount_Barrel',op='Mount_Grip')
+DIEM={'Mount_Optic':(.27,0,RAY),'Mount_Barrel':((KHE,0,0),(1,0,0)),'Mount_Grip':((-.55,0,DAY),(0,0,-1)),
+      'Grip':(-.52,0,-.68),'SupportHand':(-.45,0,-.85),'MuzzlePoint':(1.09,0,0),'EjectPoint':(.31,.25,ZC),'AimPoint':(-.05,0,.19)}
+TRUC_MON={'Mount_Grip':((0,0,-1),(1,0,0))}
+LAP_DUOC=dict(kinh=['cham_do_nho','cham_do_hop','phan_xa','ong_ngan','ong_dai'],nong=['ngan','vua','dai','dai_ham'],op=['go','cao_su','vat'])
+MAC_DINH=dict(nong='ngan',op='go')
 
-def _thu(p,d):
-    """Thu đường bao vào trong một khoảng d (d âm thì nới ra)."""
-    n=len(p);A=sum(p[i][0]*p[(i+1)%n][1]-p[(i+1)%n][0]*p[i][1] for i in range(n));sg=1 if A>0 else -1;r=[]
-    for i in range(n):
-        a,b,c=Vector(p[i-1]),Vector(p[i]),Vector(p[(i+1)%n])
-        n1=Vector((-(b-a).y,(b-a).x)).normalized()*sg;n2=Vector((-(c-b).y,(c-b).x)).normalized()*sg;m=(n1+n2).normalized()
-        k=d/max(m.dot(n1),.5);r.append((b.x+m.x*k,b.y+m.y*k))
-    return r
-def _doi(nua):
-    """Mặt cắt đối xứng từ nửa phải [(y, z)] kể từ trên xuống."""
-    return list(nua)+[(-y,z) for y,z in reversed(nua)]
-# ---------------- khung ----------------
-def _thuon(o,d1,d2,w1,w2):
-    """Vuốt bề dày khung từ w1 (thân) xuống w2 (tay cầm) theo hướng chéo xuống phía sau: mặt hông liền một mảng, không có bậc."""
-    d=lambda c:-.6*c.x-.8*c.z
-    bm=bmesh.new();bm.from_mesh(o.data)
-    for v in(d1,d2): bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(-.6*v,0,-.8*v),plane_no=(-.6,0,-.8))
-    for v in bm.verts:
-        t=min(1,max(0,(d(v.co)-d1)/(d2-d1)));v.co.y*=(w1+(w2-w1)*t)/w1
-    bm.to_mesh(o.data);bm.free()
-def khung():
-    bo('khung')
-    # một tấm liền từ tay cầm tới gầm cửa sổ ổ quay; mặt hông đọc ở mặt gần (y = -0,085), tay cầm ở y = -0,047
-    o=moi(tam,[(.10,.118),(.02,.112),(.018,.084),(-.014,-.005),(-.07,-.073),(-.137,-.117),(-.238,-.158),(-.353,-.184),(-.387,-.204),(-.405,-.257),(-.428,-.298),
-        (-.462,-.313),(-.503,-.366),(-.573,-.449),(-.621,-.519),(-.663,-.592),(-.70,-.67),(-.736,-.771),(-.761,-.871),(-.78,-.955),(-.781,-.998),(-.745,-1.018),(-.363,-1.008),
-        (-.369,-.878),(-.375,-.787),(-.369,-.716),(-.346,-.619),(-.317,-.544),(-.282,-.491),(-.253,-.467),(-.221,-.452),(-.181,-.435),(-.124,-.422),(-.075,-.445),(-.03,-.49),(.0,-.479),
-        (.022,-.439),(.061,-.408),(.117,-.392),(.303,-.383),(.352,-.389),(.396,-.415),(.424,-.45),(.455,-.425),(.482,-.402),(.519,-.39),(.62,-.386),(.62,-.27),(.539,-.288),(.116,-.295),(.116,.06),(.129,.062)],2*W,'R_thep',0,0)
-    _thuon(o,.25,.47,W,WC)
-    khoet(o,moi(tam,[(-.363,-.307),(-.444,-.332),(-.515,-.424),(-.58,-.529),(-.592,-.578),(-.562,-.599),(-.474,-.609),(-.416,-.643),(-.386,-.618),(-.346,-.504),(-.265,-.442),(-.259,-.396),(-.277,-.354),(-.311,-.32)],.3,'R_thep',0,0),
-            moi(tam,[(-.598,-.649),(-.652,-.73),(-.689,-.808),(-.701,-.867),(-.677,-.899),(-.623,-.93),(-.516,-.93),(-.463,-.909),(-.428,-.877),(-.422,-.75),(-.445,-.695),(-.48,-.67)],.3,'R_thep',0,0),
-            moi(tam,[(-.29,.16),(.0,.16),(-.005,-.03),(-.03,-.22),(-.17,-.24),(-.26,-.19)],.082,'R_thep',0,0))      # rãnh búa
-    tam([(-.34,-.31),(-.30,-.32),(-.486,-.625),(-.50,-.665),(-.53,-.65),(-.521,-.597)],.03,'R_thep',0,0)            # thanh lò xo búa
-    # mũi khung dưới, thu tròn về trước
-    s=lambda w,zt,zb,k:mc(zt,zb,w,k,.7,.10,.12)
-    than([(.60,mc(-.2705,-.3868,W+.0005,1,1,.02,.02)),(.648,mc(-.2705,-.380,W+.0005,.97,.97,.05,.05)),(.680,s(.052,-.272,-.345,.8))],'R_thep')
-    # sống trên cửa sổ, vai vát từ x = 0,34 trở đi
-    s=lambda zt,w1,z1:mc2(zt,w1,(W+.0005,z1),(W+.0005,.066),W-.004) if 0 else [(-w1,zt),(w1,zt),(W+.0005,z1),(W+.0005,.0625),(-W-.0005,.0625),(-W-.0005,z1)]
-    than([(.09,s(.119,.079,.112)),(.33,s(.123,.079,.116)),(.43,s(.122,.052,.098)),(KHE,s(.120,.050,.096))],'R_thep')
-    # vành chắn sau ổ quay, tròn, nhô khỏi hông khung như ảnh mẫu
-    tien([(.045,.125),(.085,.158),(.119,.163)],'R_thep',14,ZC)
-    # gù tròn sau búa, cao hơn hai vai
-    than([(-.402,mc(-.215,-.245,.040,.6,1,.3,.1)),(-.382,mc(-.180,-.235,.050,.5,1,.4,.1)),(-.33,mc(-.152,-.215,.060,.5,1,.4,.1)),(-.262,mc(-.137,-.20,.068,.6,1,.4,.1))],'R_thep')
+# ---------------- một bộ số đo, hai bản dựng ----------------
+def _truc_z(s):
+    """Khối nối mặt cắt dựng dọc x, đổi thành dọc z: (t,u,v) -> (z,x,y)."""
+    return X.S(lambda x,y,z:s.f(np.reshape(z,(-1,1,1)),np.reshape(x,(1,-1,1)),np.reshape(y,(1,1,-1))).transpose(1,2,0),[s.lo[1],s.lo[2],s.lo[0]],[s.hi[1],s.hi[2],s.hi[0]])
+class Nhe:
+    """Bản nhẹ vào game: ít cạnh, ghép bằng boolean thật (khoi_nhe.py)."""
+    net=False
+    def __init__(s,goc=(0,0,0)): s.goc=Vector(goc)
+    def dun(s,P,a,b,truc='y',vat=0,bo=0): return H.dun(P,a,b,truc,vat)
+    def hop(s,x1,x2,y1,y2,z1,z2,vat=0): return H.hop(x1,x2,y1,y2,z1,z2,vat)
+    def tien(s,bd,tam=(0,0,0),truc='x',n=12,pha=.5): return H.tien(bd,tam,truc,n,pha=pha)
+    def loft(s,T,truc='x',bo=0): return H.loft(T,truc)
+    gop=staticmethod(H.gop);tru=staticmethod(H.tru);giao=staticmethod(H.giao)
+    def thuon(s,o,f,moc):
+        """Đổi bề dày theo f(x,z); moc: các mặt phẳng (điểm, pháp tuyến) nơi f gãy."""
+        bm=bmesh.new();bm.from_mesh(o.data)
+        for p,n in moc: bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=p,plane_no=n)
+        for v in bm.verts: v.co.y*=float(f(v.co.x,v.co.z))
+        bm.to_mesh(o.data);bm.free();return o
+    def ra(s,ten,ch,o,co=.004,tg=0,gan=.0025,goc=1.5):
+        n,h=H.don(o,gan,goc);assert h==0,f'{ten}: {h} cạnh hở';o.data.transform(Matrix.Translation(-s.goc));them(o,ch)
+class Net:
+    """Bản nét để in chi tiết: cùng số đo, mép bo, mặt trụ tròn (khoi_net.py)."""
+    net=True
+    dang=(0,0,0)
+    def __init__(s,goc=(0,0,0)): s.goc=Net.dang=goc
+    def dun(s,P,a,b,truc='y',vat=0,bo=0): return X.dun(P,a,b,truc,max(vat*.8,.004),bo)
+    def hop(s,x1,x2,y1,y2,z1,z2,vat=0): return X.hop(min(x1,x2),max(x1,x2),min(y1,y2),max(y1,y2),z1,z2,max(vat,.004))
+    def tien(s,bd,tam=(0,0,0),truc='x',n=12,pha=.5): return X.tien(bd,tam,truc,.004)
+    def loft(s,T,truc='x',bo=.01):
+        k=X.noi_mat(sorted(T,key=lambda t:t[0]),bo,.006,False);return k if truc=='x' else _truc_z(k)
+    def gop(s,a,*L): return X.noi(a,*L)
+    def tru(s,a,*L):
+        for b in L: a=a-b
+        return a
+    def giao(s,a,b): return a&b
+    def thuon(s,o,f,moc): return X.S(lambda x,y,z:o.f(x,y/f(x,z).astype(X.F),z),o.lo,o.hi)
+    def ra(s,ten,ch,o,co=.004,tg=8000,gan=0,goc=0): X.M(ten,ch,o.doi(*[-q for q in s.goc]),co,tg)
+def _khe(k,vung,ch='D'):
+    """Khe mảnh trên mặt khối k: in thành nét tối, không khoét."""
+    X.M('khe',ch,PN.vet(k,vung).doi(*[-q for q in Net.dang]),.0022,4000)
+def _vit(B,x,z,y,r,rn='xe',cao=.010,n=8):
+    """Đầu vít trên hông tại (x,z), mặt y (âm: hông phải). rn: 'xe' rãnh thẳng, 'vom' chốt trơn, 'luc' lỗ lục giác."""
+    q=1 if y>0 else -1
+    if not B.net: B.ra('vit','S',B.tien([(-.02,r),(cao*.4,r),(cao,r*.72)],(x,y,z),'y',n) if q>0 else H.tien([(-.02,r),(cao*.4,r),(cao,r*.72)],(x,y,z),'y',n,dau=-1));return
+    s=X.tien([(-.02,r),(cao*.5,r),(cao,r*.75)] if q>0 else [(-cao,r*.75),(-cao*.5,r),(.02,r)],(x,y,z),'y',.002)
+    if rn=='xe': s=X.cat(s,X.dun(X.xoay2([(x-r*1.2,z-.005),(x+r*1.2,z-.005),(x+r*1.2,z+.005),(x-r*1.2,z+.005)],35,(x,z)),y+q*.002,y+q*.05,'y',.001),.002)
+    if rn=='luc': s=X.cat(s,X.dun(X.luc(x,z,r*.55,15),y-q*.004,y+q*.05,'y',.001),.002)
+    X.M('vit','T',s.doi(*[-v for v in Net.dang]),.0024,900)
+def _nham(k,P,buoc=.036,sau=.011,vien=.010,do_=(1.,1.25)):
+    """Nhám hạt trám NỔI trên hai hông trong vùng P (x,z): rãnh chữ V chéo hai chiều, viền rãnh quanh. Chỉ ở bản nét."""
+    E=X._canh(X.pg(P,.02));F=X.F;a,b=do_;L=math.hypot(a,b)
+    def f(x,y,z):
+        d=X._sdf2(E,x.ravel(),z.ravel())[:,None,:];r=0
+        for q in(-1,1): t=np.abs((((x*F(a)+q*z*F(b))/F(L))/F(buoc))%F(1)-F(.5))*F(2);r=np.maximum(r,1-t/F(.62))
+        g=np.where(d<-F(vien),np.clip(r,0,1),0);g=np.maximum(g,np.clip(1-np.abs(d+F(vien*.4))/F(vien*.7),0,1));return k.f(x,y,z)+F(sau)*g*np.clip((np.abs(y)-F(.03))/F(.01),0,1)
+    return X.S(f,k.lo,k.hi)
+def _hai(nua): return list(nua)+[(-y,z) for y,z in reversed(nua)]
+def _vanh(ngoai,trong): return list(ngoai)+list(trong)[::-1]
+
+# ---------------- thân ----------------
+_D=lambda x,z:-.6*x-.8*z                        # hướng chéo xuống phía sau: thân dày 17 mm vuốt xuống khung tay cầm 10,6 mm
+D1,D2=.27,.50
+def _day(x,z): return 1+(WC/W-1)*np.clip((_D(x,z)-D1)/(D2-D1),0,1)
+VIEN=[(.12,SONG),(.02,.129),(.004,.098),(-.028,-.001),(-.084,-.076),(-.149,-.124),(-.248,-.169),(-.359,-.197),(-.392,-.219),(-.409,-.277),(-.432,-.322),
+      (-.454,-.337),(-.494,-.395),(-.561,-.485),(-.607,-.561),(-.648,-.64),(-.684,-.725),(-.719,-.834),(-.743,-.942),(-.762,-1.033),(-.763,-1.08),(-.729,DAY),(-.365,DAY),
+      (-.37,-.958),(-.375,-.858),(-.368,-.78),(-.345,-.674),(-.317,-.592),(-.283,-.534),(-.234,-.493),(-.195,-.475),(-.14,-.466),(-.095,-.487),(-.05,-.54),(-.019,-.526),
+      (.003,-.482),(.041,-.448),(.096,-.431),(.279,-.424),(.328,-.432),(.371,-.459),(.399,-.497),(.43,-.471),(.457,-.445),(.494,-.432),(.615,-.427),(.642,-.40),(.660,-.300),(.50,-.312),(.100,-.322),(.105,.074),(.12,.074)]
+LO_TREN=[(-.359,-.332),(-.437,-.358),(-.506,-.458),(-.569,-.572),(-.58,-.626),(-.552,-.649),(-.468,-.661),(-.413,-.699),(-.384,-.672),(-.344,-.548),(-.266,-.481),(-.259,-.43),(-.276,-.384),(-.309,-.346)]
+LO_DUOI=[(-.587,-.703),(-.639,-.791),(-.674,-.875),(-.686,-.939),(-.664,-.974),(-.613,-1.009),(-.511,-1.011),(-.46,-.99),(-.426,-.955),(-.419,-.816),(-.441,-.756),(-.474,-.728)]
+VC=[(-.052,-.47),(-.045,-.565),(-.016,-.635),(.033,-.689),(.115,-.726),(.196,-.732),(.278,-.720),(.332,-.691),(.375,-.636),(.398,-.573),(.402,-.518),(.425,-.440)]
+def khung(B):
+    k=B.thuon(B.dun(VIEN,-W,W,vat=.010),_day,[((-.6*v,0,-.8*v),(-.6,0,-.8)) for v in(D1,D2)])
+    # sống trên cửa sổ: vai vát mở rộng dần từ x = 0,32 như ảnh
+    s=lambda zt,w1,z1:[(-w1,zt),(-W,z1),(-W,.076),(-W+.01,.070),(W-.01,.070),(W,.076),(W,z1),(w1,zt)]
+    k=B.gop(k,B.loft([(.10,s(SONG,.076,.122)),(.31,s(SONG+.002,.076,.124)),(.41,s(SONG,.050,.104)),(KHE-NHO,s(SONG,.050,.104))],bo=.004))
+    # vành chắn sau ổ quay
+    k=B.gop(k,B.tien([(.02,.120),(.068,.172),(.080,.182),(.107,.182)],(0,0,ZC),n=20))
+    # gù tròn sau búa
+    g=lambda zt,zb,w:[(-w*.45,zt),(-w,zt-.035),(-w,zb),(w,zb),(w,zt-.035),(w*.45,zt)]
+    k=B.gop(k,B.loft([(-.418,g(-.235,-.30,.044)),(-.392,g(-.186,-.28,.056)),(-.332,g(-.152,-.26,.064)),(-.250,g(-.134,-.24,.070)),(-.170,g(-.100,-.22,.074))],bo=.008))
     # vòng cò
-    dai(_thu([(.425,-.437),(.404,-.473),(.405,-.522),(.388,-.575),(.345,-.625),(.287,-.656),(.204,-.667),(.121,-.661),(.037,-.631),(-.014,-.583),(-.04,-.52),(-.045,-.46),(.1,-.40)],.012)[:-1],.024,.10,'R_thep')
-    for x,z,y,r in((-.33,-.234,.063,.016),(-.097,-.274,.081,.018),(.193,-.328,W,.014),(.346,-.332,W,.02)): chot(x,z,y,r,'R_thep',.005,6)
-    chot(.346,-.332,W,.009,'D',.006,4)
-    # lòng cửa sổ ổ quay tối như ảnh mẫu
-    for x,z,dx,dz in((.336,-.2865,.43,.004),(.336,.0605,.43,.004)): hop(x,z,dx,dz,.156,'D',0,0)
-    for x,z in((-.70,-.945),(-.45,-.965)): chot(x,z,WC,.012,'D',.002,4)
-
-def ngam_sau():
-    bo('ngam_sau')
-    # lá thước chạy trên sống, cuối lá là thước ngang có khe ngắm
-    than([(.03,[(-.045,.105),(-.045,.134),(.045,.134),(.045,.105)]),(.13,[(-.045,.105),(-.045,.134),(.045,.134),(.045,.105)]),(.19,[(-.045,.105),(-.045,.128),(.045,.128),(.045,.105)]),(.345,[(-.032,.105),(-.032,.126),(.032,.126),(.032,.105)])],'R_thep')
-    o=moi(tam,[(.008,.092),(.004,.152),(.03,.17),(.05,.17),(.066,.155),(.07,.092)],.17,'R_thep',0,.006)
-    khoet(o,moi(hop,.04,.17,.2,.06,.045,'R_thep',0,0))
-    for q in(-1,1): tru((.036,q*.082,.115),(.036,q*.089,.115),.010,'D',6)
-
-def bua():
-    bo('bua')
-    tam([(-.307,.026),(-.30,.038),(-.255,.054),(-.193,.056),(-.148,.026),(-.109,.022),(-.058,.049),(-.022,.05),(-.02,-.10),(-.06,-.19),(-.14,-.20),(-.145,-.11),(-.128,-.064),(-.156,-.02),(-.207,.01),(-.281,.018)],.072,'R_thep',0,.006)
-    P=[(-.262,.0525),(-.243,.0555),(-.224,.0565),(-.205,.0565),(-.188,.053),(-.173,.043),(-.16,.034)]
-    for i,(x,z) in enumerate(P): hop(x,z,.009,.010,.074,'R_thep',0,0,0 if i<4 else -42)      # khía trên móng búa
-
-def co():
-    bo('co')
-    tam([(.063,-.38),(.063,-.428),(.091,-.453),(.13,-.472),(.125,-.527),(.159,-.578),(.215,-.612),(.259,-.618),(.275,-.606),(.254,-.594),(.204,-.575),(.172,-.546),(.161,-.507),(.177,-.472),(.218,-.423),(.222,-.38)],.044,'R_thep',0,.006)
-
-def o_quay():
-    bo('o_quay')
-    o=moi(tien,[(X0,RO-.022),(X0+.02,RO),(X1-.012,RO),(X1,RO-.012)],'S',24,ZC)
-    dao=[];goc=lambda k,r:(math.sin(math.radians(k))*r,ZC+math.cos(math.radians(k))*r)
-    for k in range(6):             # sáu rãnh lõm giữa các buồng đạn: đầu sau thon nhọn, hở ra mặt trước
-        y,z=goc(30+60*k,RO+.026);dao.append(moi(tien,[(X0+.095,.008),(X0+.12,.036),(X0+.165,.054),(X1+.05,.054)],'S',8,z,y))
-    for k in range(6):             # sáu buồng đạn khoét ở mặt trước
-        y,z=goc(60*k,.112);dao.append(moi(tru,(X1-.025,y,z),(X1+.02,y,z),.034,'S',8))
-    khoet(o,*dao)
-    for k in range(6):
-        y,z=goc(60*k,.112);tru((X1-.03,y,z),(X1-.018,y,z),.0335,'D',8)          # đáy buồng tối
-        bm=bmesh.new();r=RO*math.cos(math.pi/24)+.0008;M=Matrix.Translation((0,0,ZC))@Matrix.Rotation(-math.radians(60*k),4,'X')
-        bm.verts.ensure_lookup_table();V=[[bm.verts.new((x,y,zz)) for x,y in((X0+.03,.0215),(X0+.082,.0215),(X0+.062,-.0215),(X0+.05,-.0215))] for zz in(r-.006,r)]
-        bm.faces.new(V[0]);bm.faces.new(V[1][::-1])
-        for i in range(4): bm.faces.new((V[0][i],V[0][(i+1)%4],V[1][(i+1)%4],V[1][i]))
-        bm.transform(M);_xong_mot(bm,'D')                                            # khấc chặn ổ
-    tien([(X0-.004,.07),(X0,.07)],'P',6,ZC)                                    # sao đẩy vỏ ở mặt sau
-def _xong_mot(bm,m):
-    from kit import _xong
-    return _xong(bm,m)
-
-def canh_tay():
-    bo('canh_tay')
+    k=B.gop(k,B.dun(_vanh(VC,H._thu(VC+[(.2,-.3)],.026)[:-1]),-.055,.055,vat=.008))
+    # thanh lò xo búa nằm chéo trong lỗ trên
+    k=B.tru(k,B.dun(LO_TREN,-.2,.2),B.dun(LO_DUOI,-.2,.2),B.dun([(-.27,.2),(.02,.2),(.02,-.03),(-.02,-.24),(-.16,-.26),(-.235,-.205)],-.041,.041),B.hop(-.03,.16,-.028,.028,-.5,-.33))      # rãnh búa, khe cò
+    k=B.gop(k,B.dun([(-.325,-.33),(-.292,-.35),(-.462,-.672),(-.478,-.722),(-.512,-.708),(-.500,-.655)],-.018,.018,vat=.004))
+    k=B.gop(k,B.tien([(.60,.040),(.668,.040),(.674,.034)],(0,0,-.365),n=10))                                   # đầu trục cánh tay đỡ ổ ở mũi khung
+    if B.net:
+        for x,z in((-.683,-1.022),(-.448,-1.045)): k=X.cat(k,X.tien([(-.2,.012),(.2,.012)],(x,0,z),'y',.001),.003)
+        k=X.cat(k,X.tien([(-.2,.007),(-.07,.007)],(.262,0,.098),'y',.001),.002)
+        k=X.cat(k,X.hop(-.40,-.33,-.05,.05,-.875,-.862,.001),.002)                                         # khấc trên mép trước tay cầm
+        _khe(k,X.hop(.560,.566,-.2,.2,-.45,-.25,.001));_khe(k,X.dun(X.pg([(.10,-.330),(.55,-.322),(.55,-.327),(.10,-.335)]),.05,.3,'y',.001))
+        # nắp hông bên trái
+        N=[(-.02,.02),(.075,-.10),(.075,-.36),(-.10,-.40),(-.27,-.42),(-.36,-.30),(-.27,-.20),(-.12,-.13)];_khe(k,X.dun(X.pg(N,.04).difference(X.pg(N,.04).buffer(-.005)),.02,.3,'y',.001))
+    B.ra('khung','R_khung',k,.0036,46000)
+    _vit(B,-.337,-.252,-W*_day(-.337,-.252),.017,'vom',n=6);_vit(B,-.112,-.298,-W*_day(-.112,-.298),.020,'vom',n=6);_vit(B,.171,-.362,-W,.016,'vom',n=6);_vit(B,.323,-.374,-W,.025,'xe')
+    _vit(B,-.300,-.300,W*_day(-.3,-.3),.018,'xe',n=6);_vit(B,.045,-.345,W,.018,'xe',n=6)
+    B.ra('mat_toi','R_toi',B.tien([(.104,.150),(.1085,.150)],(0,0,ZC),n=16),.003,1500)                                  # mặt tựa sau ổ quay
+def ngam_sau(B):
+    k=B.loft([(.045,[(-.046,.110),(-.046,SONG+.012),(.046,SONG+.012),(.046,.110)]),(.21,[(-.046,.110),(-.046,SONG+.012),(.046,SONG+.012),(.046,.110)]),(.34,[(-.032,.110),(-.032,SONG+.006),(.032,SONG+.006),(.032,.110)])],bo=.004)
+    if B.net: k=X.cat(k,X.tien([(.13,.014),(.2,.014)],(.175,0,0),'z',.001),.002)
+    B.ra('la_thuoc','R_toi',k,.003,4000)
+    k=B.dun([(-.004,.104),(-.004,.166),(.012,.190),(.044,.190),(.066,.170),(.066,.104)],-.082,.082,vat=.008)
+    k=B.tru(k,B.hop(-.1,.2,-.022,.022,.150,.3),B.dun([(-.1,.3),(-.1,.176),(-.004,.176),(.020,.3)],-.2,.2))
+    if B.net:
+        for i in range(4): _khe(k,X.hop(-.01,.0,-.075,-.025,.115+i*.012,.119+i*.012,.001))
+    B.ra('thuoc','R_toi',k,.003,6000)
+    _vit(B,.032,.128,-.082,.015,'xe',.008,6)
+def bua(B):
+    k=B.dun([(-.300,.026),(-.292,.042),(-.247,.060),(-.187,.062),(-.146,.030),(-.106,.026),(-.056,.056),(-.012,.058),(-.008,-.08),(-.05,-.20),(-.13,-.215),(-.142,-.13),(-.127,-.067),(-.154,-.018),(-.203,.015),(-.275,.020)],-.036,.036,vat=.007)
+    if B.net:
+        for i,(x,z) in enumerate([(-.272,.053),(-.256,.060),(-.240,.064),(-.224,.065),(-.208,.065),(-.192,.062),(-.178,.053),(-.166,.043)]): k=X.cat(k,X.tien([(-.1,.0048),(.1,.0048)],(x,0,z),'y',.001),.002)      # khía trên móng búa
+    B.ra('than_bua','R_khung',k,.0026,9000)
+    B.ra('chot_bua','S',B.tien([(-.045,.022),(.045,.022)],(TRUC_BUA[0],0,TRUC_BUA[1]),'y',8),.004,500)
+def co_(B):
+    k=B.dun([(.055,-.40),(.055,-.472),(.083,-.50),(.118,-.523),(.115,-.582),(.146,-.638),(.203,-.679),(.246,-.688),(.266,-.676),(.252,-.660),(.206,-.636),(.176,-.600),(.163,-.560),(.174,-.526),(.212,-.472),(.216,-.40)],-.024,.024,vat=.007)
+    if B.net:
+        for q in(-1,1): _khe(k,X.dun([(.150,-.62),(.170,-.50),(.30,-.50),(.30,-.62)],q*.007,q*.0105,'y',.001))
+    B.ra('la_co','R_khung',k,.0028,5000)
+def _goc_o(do,r): a=math.radians(do);return math.sin(a)*r,ZC+math.cos(a)*r
+def o_quay(B):
+    k=B.tien([(X0,RO-.020),(X0+.014,RO-.003),(X0+.02,RO),(X1-.010,RO),(X1,RO-.010)],(0,0,ZC),n=24)
+    D=[]
+    for i in range(6):
+        y,z=_goc_o(30+60*i,RO+.030);D.append(B.tien([(X0+.100,.004),(X0+.118,.036),(X0+.150,.056),(X0+.175,.062),(X1+.05,.062)],(0,y,z),n=10))        # rãnh lõm, đầu sau thon
+        y,z=_goc_o(60*i,.125);D.append(B.tien([(X0-.05,.0445),(X1+.05,.0445)],(0,y,z),n=10))                                                     # buồng đạn khoét suốt
+    for i in range(6):                                                                                                                       # khấc chặn ổ khoét thật
+        a=math.radians(60*i);c,s=math.cos(a),math.sin(a);r=RO
+        if B.net:
+            n_=X.dun([(X0+.034,-.024),(X0+.050,.024),(X0+.066,.024),(X0+.082,-.024)],r-.012,r+.05,'z',.001)
+            D.append(X.S(lambda x,y,z,c=c,s=s,n_=n_:_xoay_goi(n_,x,y,z,c,s),[X0,-.25,ZC-.25],[X0+.1,.25,ZC+.25]))
+        else:
+            o=H.dun([(X0+.034,-.024),(X0+.050,.024),(X0+.066,.024),(X0+.082,-.024)],r-.012,r+.05,'z');o.data.transform(Matrix.Translation((0,0,ZC))@Matrix.Rotation(-a,4,'X'));D.append(o)
+    k=B.tru(k,*D);B.ra('than_o','R_o',k,.0036,36000)
+    for i in range(6):                                                                                                                       # đáy vỏ đạn ở mặt sau, đầu đạn tối trong buồng
+        y,z=_goc_o(60*i,.125);B.ra('vo','C',B.tien([(X0-.006,.050),(X0+.004,.050),(X0+.006,.0435),(X0+.03,.0435)],(0,y,z),n=10),.003,900);B.ra('hat','S',B.tien([(X0-.008,.014),(X0,.014)],(0,y,z),n=6),.003,200)
+        B.ra('dau_dan','R_toi',B.tien([(X0+.10,.0455),(X0+.25,.0435),(X0+.30,.018)],(0,y,z),n=8),.003,600)
+    B.ra('sao','S',B.tien([(X0-.010,.052),(X0+.004,.060)],(0,0,ZC),n=6),.003,900)
+def _xoay_goi(n_,x,y,z,c,s):
+    """Gọi trường của khối đặt ở đỉnh ổ (trục z) sau khi xoay quanh trục ổ quay; tính theo từng lát x."""
+    Y,Z=np.broadcast_arrays(y,z-X.F(ZC));u=Y*X.F(c)-Z*X.F(s);v=Y*X.F(s)+Z*X.F(c);P=np.array([(X0+.034,-.024),(X0+.050,.024),(X0+.066,.024),(X0+.082,-.024)])
+    # khoảng cách tới hình thang (x,u) bằng các nửa mặt phẳng, rồi chặn theo v
+    d=None
+    for a,b in zip(P,np.roll(P,-1,0)):
+        e=b-a;L=math.hypot(*e);n=(e[1]/L,-e[0]/L);h=(x-X.F(a[0]))*X.F(n[0])+(u-X.F(a[1]))*X.F(n[1]);d=h if d is None else (d,h)[0]*0+np.maximum(d,h)
+    if float(((P.mean(0)-P[0])@np.array([(P[1]-P[0])[1],-(P[1]-P[0])[0]])))>0: pass
+    return np.maximum(-_min_canh(P,x,u),X.F(RO-.012)-v)
+def _min_canh(P,x,u):
+    """Khoảng cách tới cạnh gần nhất của đa giác lồi, dương khi ở trong."""
+    c=P.mean(0);r=None
+    for a,b in zip(P,np.roll(P,-1,0)):
+        e=b-a;L=math.hypot(*e);n=np.array([-e[1],e[0]])/L;n=n if (c-a)@n>0 else -n;h=(x-X.F(a[0]))*X.F(n[0])+(u-X.F(a[1]))*X.F(n[1]);r=h if r is None else np.minimum(r,h)
+    return r
+def canh_tay(B):
     y,z=TRUC_O
-    tam([(-.035,ZC+.03),(.035,ZC+.03),(.05,ZC-.03),(y+.024,z),(y+.018,z-.028),(y-.02,z-.028),(-.045,ZC-.05)],.026,'R_thep',0,.004)
-    o=bo_nay()[-1];o.data.transform(Matrix.Translation((.536,0,0))@Matrix(((0,0,1,0),(1,0,0,0),(0,1,0,0),(0,0,0,1))))   # tấm nằm trong mặt phẳng YZ
-    tru((X1-.01,0,ZC),(.553,0,ZC),.022,'P',8)                                 # que đẩy vỏ
+    k=B.dun([(-.040,ZC+.035),(.040,ZC+.035),(.052,ZC-.03),(y+.026,z),(y+.018,z-.026),(y-.018,z-.026),(-.045,ZC-.05)],X1+.003,KHE-.004,'x',vat=.004)
+    B.ra('tay','R_khung',k,.003,3000)
+    B.ra('que','P',B.tien([(X0+.02,.022),(X1+.01,.022)],(0,0,ZC),n=8),.003,900)
+def chot_o(B):
+    """Chốt mở ổ bên trái: miếng trượt có khía."""
+    k=B.dun([(-.075,-.105),(.030,-.105),(.045,-.075),(.030,-.040),(-.050,-.040),(-.075,-.065)],W-.006,W+.026,vat=.008)
+    if B.net:
+        for i in range(5): k=X.cat(k,X.hop(-.066+i*.016,-.060+i*.016,W+.018,W+.05,-.2,.0,.001),.002)
+    B.ra('chot','R_khung',k,.003,4000)
+def than_sung(co):
+    B=Nhe()
+    bo('khung');khung(B)
+    if 'kinh' in co or not co:
+        bo('de_ray');khop.ray(-.02,.56,RAY,'R_toi',chim=0)
+    else:
+        bo('ngam_sau');ngam_sau(B)
+    bo('bua');bua(B)
+    bo('co');co_(B)
+    bo('o_quay');o_quay(B)
+    bo('canh_tay');canh_tay(B)
+    bo('chot_o');chot_o(B)
 
-def chot_o():
-    bo('chot_o')
-    tam([(-.07,-.10),(.02,-.10),(.035,-.06),(.02,-.035),(-.07,-.05)],.028,'R_thep',W+.01,.008)
+# ---------------- nòng: số đo theo tọa độ súng, dời về quanh điểm gắn lúc ra khối ----------------
+def _goc(ten): p=DIEM[ten];return p[0] if isinstance(p[0],(tuple,list)) else p
+ONG=[(.032,.082),(.066,.053),(.0855,-.002),(.074,-.052),(.054,-.084),(.066,-.110),(.063,-.150),(.036,-.190)]           # ống nòng trên, gờ dưới liền một khối
+KHOI=[(.050,SONG),(W,.104),(W,.056),(.100,-.003),(.092,-.058),(.078,-.088),(.089,-.120),(.087,-.160),(.077,-.215),(.086,-.268),(.066,-.304)]
+KHOI2=[(.047,.121),(.069,.094),(.077,.054),(.095,-.005),(.086,-.056),(.066,-.087),(.080,-.118),(.076,-.158),(.064,-.205),(.066,-.240),(.044,-.268)]
+def nong(B,L,khe,ham=False):
+    # đầu ren
+    bd=[(X1+.006,.050),(X1+.010,.060),(X1+.016,.060),(X1+.020,.053),(X1+.026,.060),(KHE+.02,.060)]
+    B.ra('ren','S',B.tien(bd,n=12),.003,2500)
+    k=B.loft([(KHE,_hai(KHOI)),(.640,_hai(KHOI)),(.700,_hai(KHOI2))],bo=.006)
+    k=B.gop(k,B.loft([(KHE-NHO-.004,[(-.05,SONG),(-W,.104),(-W,.084),(W,.084),(W,.104),(.05,SONG)]),(KHE+.02,[(-.05,SONG),(-W,.104),(-W,.084),(W,.084),(W,.104),(.05,SONG)])],bo=.004))      # phần chờm nối với sống
+    B.ra('khoi','R_nong',k,.0036,14000)
+    k=B.loft([(.690,_hai(ONG)),(L-.030,_hai(ONG))],bo=.006)
+    k=B.gop(k,B.dun([(.690,.05),(L-.036,.05),(L-.024,.112),(.690,.112)],-.022,.022))
+    re=lambda d:[(-.026,.130),(-.033,.122),(-.033,.108),(.033,.108),(.033,.122),(.026,.130)]
+    k=B.gop(k,B.loft([(.690,re(0)),(L-.026,re(0))],bo=.003))
+    k=B.tru(k,*[B.dun([(x-.090,.080),(x+.090,.080),(x+.090,.103),(x-.090,.103)],-.2,.2) for x in khe])
+    k=B.gop(k,B.tien([(L-.06,.074),(L-.006,.074),(L,.067)],n=16))
+    k=B.tru(k,B.tien([(L-.13,.047),(L-.010,.047),(L+.01,.058)],n=12))
+    if B.net:
+        _khe(k,X.hop(L-.036,L-.0275,-.2,.2,-.09,.079,.001))
+        _khe(k,X.hop(.700,.7065,-.2,.2,-.3,.2,.001))
+        for x in(.90+(L-1.09),):
+            pass
+    B.ra('ong','R_nong',k,.004 if L<1.5 else .005,30000)
+    B.ra('day_nong','D',B.tien([(L-.131,.046),(L-.125,.046)],n=8),.004,200)
+    # đầu ruồi: chân dốc có miếng cam
+    k=B.dun([(L-.185,.124),(L-.112,.161),(L-.050,.183),(L-.028,.176),(L-.020,.124)],-.0205,.0205,vat=.005)
+    if B.net: k=X.cat(k,X.tien([(-.1,.007),(.1,.007)],(L-.085,0,.142),'y',.001),.002)
+    B.ra('dau_ruoi','R_toi',k,.0028,4000)
+    B.ra('mieng_cam','R_cam',B.dun([(L-.120,.150),(L-.120,.1615),(L-.070,.1795),(L-.070,.160)],-.0185,.0185,vat=.002),.0028,900)
+    if ham: ham_giat(B,L)
+def ham_giat(B,L):
+    """Hãm giật trong ảnh, liền đầu nòng dài: đai siết sau, thân trụ tám khe dài hai hàng, vành trước."""
+    r=.112
+    k=B.tien([(L-.030,.080),(L-.020,.100),(L+.045,.100),(L+.055,.092),(L+.075,.092),(L+.090,r),(L+.400,r),(L+.415,r-.012)],n=16)
+    k=B.tru(k,B.tien([(L+.10,.066),(L+.375,.066),(L+.38,.052),(L+.5,.052)],n=12))
+    D=[]
+    for i in range(6):
+        a=math.radians(30+60*i);c,s=math.cos(a),math.sin(a)
+        for x1,x2 in((L+.125,L+.235),(L+.265,L+.370)):
+            if B.net: D.append(_khe_tron(x1,x2,.024,.05,.2,c,s))
+            else:
+                o=H.dun(H.cham([(x1,-.024),(x2,-.024),(x2,.024),(x1,.024)],.012),.05,.2,'z');o.data.transform(Matrix.Rotation(-a,4,'X'));D.append(o)
+    k=B.tru(k,*D)
+    for q in(-1,1): k=B.tru(k,B.hop(L-.015,L+.040,q*.090,q*.2,-.05,.05))
+    B.ra('ham','R_toi',k,.0036,24000)
+def _khe_tron(x1,x2,w,v1,v2,c,s):
+    F=X.F
+    def f(x,y,z):
+        Y,Z=np.broadcast_arrays(y,z);u=Y*F(c)-Z*F(s);v=Y*F(s)+Z*F(c);d=np.sqrt(np.maximum(np.abs(x-F((x1+x2)/2))-F((x2-x1)/2-w),0)**2+u**2)-F(w);return np.maximum(d,F(v1)-v)
+    return X.S(f,[x1,-v2,-v2],[x2,v2,v2])
+DAI_NONG=dict(ngan=1.09,vua=1.66,dai=2.19)
+KHE_VE=dict(ngan=[.89],vua=[.905,1.193,1.480],dai=[.93,1.27,1.61,1.95])      # tâm các khe trên vè
 
-# ---------------- nòng (phụ kiện) ----------------
-_NONG=[(.03,.066),(.062,.040),(.078,-.004),(.068,-.047),(.048,-.074),(.060,-.098),(.057,-.13),(.03,-.165)]      # ống nòng trên, gờ dưới nòng liền một khối
-_KHOI=[(.050,.120),(.0855,.096),(.0855,.050),(.099,-.004),(.090,-.052),(.074,-.080),(.084,-.108),(.083,-.142),(.076,-.205),(.083,-.243),(.066,-.268)]
-_KHOI2=[(.046,.110),(.066,.084),(.074,.050),(.093,-.006),(.084,-.050),(.064,-.078),(.076,-.107),(.070,-.142),(.056,-.176),(.050,-.198),(.034,-.212)]
-def nong(ten,L,khe):
-    bo('pk_nong_'+ten)
-    tien([(.519,.054),(.523,.062),(.530,.062),(.534,.054),(.538,.062),(.545,.062),(.549,.054),(KHE+.01,.054)],'R_thep',8)       # đầu ren (ngắn hơn ảnh vì sát mặt ổ quay)
-    hop(KHE-.001,-.09,.004,.27,.11,'D',0,0)                                    # mặt sau khối tối trong cửa sổ
-    than([(KHE,_doi(_KHOI)),(.672,_doi(_KHOI)),(.735,_doi(_KHOI2))],'R_thep')
-    than([(.733,_doi([(y*1.05,z*1.02) for y,z in _NONG])),(.742,_doi([(y*1.05,z*1.02) for y,z in _NONG]))],'D')   # khe tối sau khối
-    than([(.738,_doi(_NONG)),(L-.03,_doi(_NONG))],'R_thep')
-    tien([(L-.032,.060),(L-.028,.060)],'D',12)
-    ong(L-.028,L,.064,.038,'R_thep',12);tien([(L-.016,.0385),(L-.012,.0385)],'D',12)
-    # vè thông hơi: vách đứng có khe, trên là gờ rộng hơn
-    o=moi(tam,[(.738,.05),(L-.03,.05),(L-.022,.104),(.738,.104)],.044,'R_thep',0,0)
-    than([(.738,[(-.021,.116),(.021,.116),(.030,.109),(.030,.097),(-.030,.097),(-.030,.109)]),(L-.028,[(-.021,.116),(.021,.116),(.030,.109),(.030,.097),(-.030,.097),(-.030,.109)])],'R_thep')
-    khoet(o,*[moi(hop,x,.082,.18,.026,.2,'R_thep',0,0) for x in khe])
-    # đầu ruồi
-    o=moi(tam,[(L-.18,.112),(L-.115,.144),(L-.045,.157),(L-.022,.150),(L-.016,.108)],.036,'R_thep',0,.004)
-    tam([(L-.116,.136),(L-.116,.1435),(L-.07,.1535),(L-.07,.142)],.037,'R_cam',0,0)
-
-# ---------------- ốp tay cầm (phụ kiện) ----------------
+# ---------------- ốp tay cầm: nối các lát ngang theo chiều đứng ----------------
 def _cat(p,z):
-    """Hai mép trước, sau của đường bao p tại độ cao z."""
+    """Mép sau, mép trước của đường bao p tại độ cao z."""
     xs=[]
     for (a,b),(c,d) in zip(p,p[1:]+p[:1]):
         if (b-z)*(d-z)<0 or b==z: xs.append(a+(c-a)*(z-b)/(d-b) if d!=b else a)
     return min(xs),max(xs)
-def _op(p,tram,m,phang=(.16,.64)):
-    """Ốp tay cầm bằng mặt cắt mười hai cạnh nối theo chiều đứng. p: đường bao nhìn ngang; tram: (z, nửa dày, phần dày còn lại ở mép sau, ở mép trước);
-    phang: đoạn hông phẳng tính theo bề rộng. Khe trên cho khung lọt vào được khoét thật."""
-    tr=[];f1,f2=phang
+def _op(B,P,tram,phang=(.14,.62)):
+    """tram: (z, nửa dày, phần dày còn lại ở mép sau, ở mép trước). phang: đoạn hông phẳng theo bề rộng. Khe cho khung lọt vào khoét sau."""
+    T=[];f1,f2=phang
     for z,w,s,t in tram:
-        a,b=_cat(p,z);X=lambda k:a+(b-a)*k
-        nua=[(X(0),w*s*.6),(X(f1*.4),w*(s+1)/2),(X(f1),w),(X(f2),w),(X((f2+1.1)/2),w*(t+1.15)/2),(X(1),w*t)]
-        nua=[(x,min(y,w)) for x,y in nua];tr.append((-z,[(y,x) for x,y in nua]+[(-y,x) for x,y in reversed(nua)]))
-    o=moi(than,tr,m)
-    o.data.transform(Matrix(((0,0,1,0),(0,1,0,0),(-1,0,0,0),(0,0,0,1))))
-    khoet(o,moi(tam,[(-.60,-.12),(-.52,-.285),(-.472,-.316),(-.512,-.369),(-.582,-.452),(-.65,-.56),(-.55,-.66),(-.36,-.62),(-.302,-.52),(-.262,-.478),(-.10,-.47),(-.10,-.12)],.104,m,0,0))
-    return o
-def op_go():
-    bo('pk_op_go')
-    P=[(-.504,-.226),(-.434,-.236),(-.37,-.26),(-.313,-.307),(-.267,-.371),(-.238,-.437),(-.216,-.488),(-.232,-.506),(-.285,-.514),(-.308,-.56),(-.33,-.64),(-.346,-.73),(-.342,-.86),(-.335,-.95),(-.33,-.99),(-.36,-1.022),(-.48,-1.04),(-.66,-1.042),(-.78,-1.032),(-.81,-1.01),
-       (-.812,-.96),(-.796,-.887),(-.774,-.765),(-.749,-.671),(-.724,-.591),(-.688,-.51),(-.652,-.438),(-.61,-.374),(-.574,-.331),(-.55,-.284),(-.538,-.25)]
-    _op(P,[(-.229,.078,1,1),(-.26,.086,1,1),(-.31,.088,.95,1),(-.375,.090,.9,1),(-.44,.092,.8,1),(-.487,.093,.75,1),(-.508,.094,.72,.8),(-.56,.095,.7,.45),(-.65,.096,.7,.4),(-.76,.098,.7,.4),(-.88,.100,.7,.4),(-.99,.102,.7,.42),(-1.021,.097,.7,.45),(-1.04,.080,.7,.5)],'G',(.10,.62))
-    # mảng nhám hai bên: tấm mỏng nghiêng theo hông ốp, viền tối bao ngoài
-    Q=[(-.632,-.50),(-.585,-.572),(-.485,-.622),(-.505,-.79),(-.485,-.975),(-.62,-.99),(-.752,-.965),(-.738,-.85),(-.70,-.68)]
+        a,b=_cat(P,z);x=lambda k:a+(b-a)*k
+        nua=[(x(0),w*s*.62),(x(f1*.4),w*(s+1)/2),(x(f1),w),(x(f2),w),(x((f2+1.12)/2),min(w,w*(t+1.15)/2)),(x(1),w*t)]
+        T.append((z,nua+[(u,-v) for u,v in reversed(nua)]))
+    return B.loft(T[::-1],'z',bo=.006)
+def _khe_khung(B,k):
+    return B.tru(k,B.dun([(-.62,-.08),(-.525,-.285),(-.462,-.337),(-.500,-.396),(-.567,-.486),(-.635,-.60),(-.54,-.74),(-.355,-.70),(-.312,-.584),(-.262,-.516),(-.10,-.505),(-.10,-.08)],-WC+khop.LAN,WC-khop.LAN))
+P_GO=[(-.457,-.200),(-.39,-.212),(-.33,-.240),(-.275,-.295),(-.231,-.365),(-.204,-.438),(-.184,-.495),(-.205,-.524),(-.262,-.540),(-.292,-.595),(-.318,-.680),(-.343,-.785),(-.347,-.90),(-.340,-1.0),(-.333,-1.065),(-.352,-1.108),(-.48,-1.130),(-.64,-1.132),(-.765,-1.118),(-.796,-1.09),
+      (-.790,-1.03),(-.768,-.92),(-.735,-.79),(-.704,-.686),(-.672,-.60),(-.634,-.512),(-.599,-.434),(-.559,-.366),(-.525,-.318),(-.500,-.268),(-.488,-.225)]
+def op_go(B):
+    k=_op(B,P_GO,[(-.203,.078,1,1),(-.232,.090,1,1),(-.265,.093,1,1),(-.31,.095,.95,1),(-.375,.097,.9,1),(-.44,.099,.85,1),(-.492,.101,.8,1),(-.522,.102,.75,.85),(-.565,.103,.72,.50),(-.65,.105,.7,.42),(-.78,.108,.7,.40),(-.92,.111,.7,.40),(-1.05,.114,.7,.42),(-1.105,.110,.7,.45),(-1.129,.092,.7,.5)],(.12,.60))
+    k=_khe_khung(B,k)
+    Q=[(-.602,-.488),(-.567,-.560),(-.505,-.612),(-.446,-.640),(-.452,-.76),(-.468,-.88),(-.462,-1.055),(-.60,-1.075),(-.745,-1.055),(-.725,-.93),(-.690,-.79),(-.655,-.66)]          # mảng nhám
+    if B.net:
+        m=X.S(lambda x,y,z:np.broadcast_to(X._sdf2(X._canh(X.pg(Q,.02)),x.ravel(),z.ravel())[:,None,:],(x.size,y.size,z.size)),k.lo,k.hi)
+        n=_nham(k,Q);_van_go(B,n,m)
+    else: B.ra('go','R_go',k)
     for q in(-1,1):
-        for pp,dy,m in((Q,.0015,'D'),(_thu(Q,.008),.003,'R_go_dam')):
-            o=moi(tam,pp,.02,m,0,0)
-            for v in o.data.vertices: v.co.y=q*(.0925+(-.44-v.co.z)*.0172+dy-(0 if v.co.y*q>0 else .012))
-        tru((-.62,q*.09,-.76),(-.62,q*.107,-.76),.020,'R_thep',6)
-        tru((-.455,q*.08,-.41),(-.455,q*.096,-.41),.036,'P',10)
-def _oc_op(x,z,w):
-    for q in(-1,1): tru((x,q*(w-.02),z),(x,q*(w+.004),z),.021,'R_thep',8);tru((x,q*(w-.02),z),(x,q*(w+.006),z),.011,'D',6)
-def op_cao_su():
-    bo('pk_op_cao_su')
-    P=[(-.563,-.243),(-.522,-.243),(-.43,-.255),(-.368,-.328),(-.322,-.379),(-.272,-.408),(-.236,-.428),(-.222,-.466),(-.215,-.51),(-.23,-.555),(-.268,-.592),(-.305,-.606),(-.338,-.64),(-.322,-.705),(-.357,-.765),(-.357,-.815),(-.33,-.862),(-.36,-.92),(-.355,-.97),(-.35,-1.0),(-.375,-1.03),(-.50,-1.052),(-.66,-1.055),(-.79,-1.04),(-.82,-1.01),
-       (-.812,-.96),(-.789,-.847),(-.763,-.729),(-.726,-.604),(-.665,-.476),(-.617,-.384),(-.581,-.294)]
-    _op(P,[(-.246,.074,1,1),(-.29,.086,.95,1),(-.38,.092,.85,1),(-.43,.096,.8,1),(-.47,.098,.75,.95),(-.51,.098,.7,.8),(-.555,.098,.7,.7),(-.603,.098,.7,.5),(-.64,.098,.7,.42),(-.705,.099,.7,.5),(-.765,.100,.7,.42),(-.815,.101,.7,.42),(-.862,.102,.7,.5),(-.92,.103,.7,.42),(-1.0,.104,.7,.45),(-1.028,.100,.7,.5),(-1.052,.082,.7,.5)],'R_cao_su',(.14,.62))
-    _oc_op(-.60,-.77,.1)
-def op_vat():
-    bo('pk_op_vat')
-    # ốp cao su mặt đẽo lớn: ít mặt cắt hơn nên mỗi mảng to hơn
-    P=[(-.53,-.29),(-.466,-.29),(-.380,-.295),(-.332,-.354),(-.284,-.404),(-.238,-.433),(-.195,-.462),(-.172,-.52),(-.178,-.585),(-.212,-.64),(-.262,-.668),(-.305,-.672),(-.325,-.70),(-.318,-.765),(-.355,-.825),(-.357,-.868),(-.33,-.926),(-.358,-.98),(-.352,-1.02),(-.385,-1.055),(-.50,-1.08),(-.67,-1.085),(-.78,-1.07),(-.82,-1.035),
-       (-.812,-.99),(-.785,-.88),(-.752,-.756),(-.718,-.655),(-.673,-.565),(-.601,-.455),(-.565,-.40),(-.54,-.339)]
-    _op(P,[(-.292,.074,1,1),(-.354,.088,.9,1),(-.404,.093,.8,1),(-.445,.096,.75,1),(-.52,.100,.6,.9),(-.60,.098,.65,.7),(-.67,.100,.5,.42),(-.765,.098,.62,.5),(-.845,.104,.5,.40),(-.926,.100,.62,.5),(-1.02,.106,.5,.42),(-1.055,.10,.55,.45),(-1.082,.08,.6,.5)],'R_cao_su',(.24,.55))
-    _oc_op(-.59,-.80,.1)
+        _vit(B,-.590,-.80,q*.1075,.023,'xe',.007,8)
+        if B.net: B.ra('dia','P',X.tien([(-.03,.037),(.0045,.037)] if q>0 else [(-.0045,.037),(.03,.037)],(-.452,q*.0965,-.400),'y',.002),.0026,900)
+        else: B.ra('dia','P',H.tien([(-.03,.037),(.0045,.037)],(-.452,q*.0965,-.400),'y',12,dau=q))
+def _van_go(B,k,m):
+    """Vân gỗ chạy dọc tay cầm: vài lớp màu chìm dần dưới nhau; mảng nhám (m âm) sẫm hơn."""
+    F=X.F
+    def dom(hat,tl,ng):
+        g=np.random.default_rng(hat);L=[(g.normal(size=3)*tl,g.uniform(0,6.28)) for _ in range(9)]
+        return lambda x,y,z:F(ng)-sum(np.sin(F(w[0])*x+F(w[1])*y+F(w[2])*z+F(p)) for w,p in L)
+    v1=dom(5,(26,9,2.6),1.6)
+    B.ra('go1','R_go',X.S(lambda x,y,z:k.f(x,y,z)+F(.0016),k.lo,k.hi),.0045,60000)
+    B.ra('go2','R_go2',X.S(lambda x,y,z:k.f(x,y,z)+np.minimum(np.clip(F(.02)*v1(x,y,z),0,F(.01)),np.clip(m.f(x,y,z)*F(.6),0,F(.01))),k.lo,k.hi),.0045,60000)
+P_CS=[(-.526,-.212),(-.487,-.212),(-.398,-.226),(-.352,-.309),(-.305,-.365),(-.258,-.398),(-.214,-.420),(-.196,-.470),(-.192,-.530),(-.212,-.580),(-.250,-.618),(-.300,-.640),(-.322,-.672),(-.308,-.739),(-.338,-.802),(-.340,-.858),(-.318,-.911),(-.345,-.976),(-.342,-1.030),(-.335,-1.070),(-.360,-1.112),(-.50,-1.136),(-.66,-1.138),(-.78,-1.122),(-.806,-1.085),
+      (-.795,-1.006),(-.770,-.869),(-.737,-.741),(-.694,-.606),(-.630,-.468),(-.580,-.368),(-.545,-.271)]
+def op_cao_su(B):
+    k=_op(B,P_CS,[(-.215,.080,1,1),(-.262,.094,.95,1),(-.36,.099,.85,1),(-.415,.102,.8,1),(-.47,.104,.75,.95),(-.53,.105,.7,.85),(-.58,.105,.7,.72),(-.625,.105,.7,.55),(-.672,.106,.7,.44),(-.739,.107,.7,.54),(-.802,.108,.7,.44),(-.858,.109,.7,.44),(-.911,.110,.7,.54),(-.976,.111,.7,.44),(-1.055,.112,.7,.48),(-1.108,.108,.7,.5),(-1.135,.088,.7,.5)],(.14,.60))
+    k=_khe_khung(B,k)
+    if B.net: k=_nham(k,[(-.600,-.47),(-.545,-.53),(-.475,-.60),(-.445,-.66),(-.455,-.80),(-.450,-.95),(-.475,-1.085),(-.62,-1.095),(-.752,-1.07),(-.735,-.95),(-.70,-.78),(-.655,-.62)],.030,.009,.004)
+    B.ra('cao_su','R_cao_su',k,.0045,90000)
+    for q in(-1,1): _vit(B,-.565,-.80,q*.108,.023,'luc',.006,8)
+P_VAT=[(-.501,-.236),(-.440,-.244),(-.356,-.246),(-.318,-.309),(-.268,-.364),(-.220,-.397),(-.172,-.430),(-.152,-.480),(-.152,-.550),(-.176,-.612),(-.220,-.655),(-.262,-.676),(-.300,-.690),(-.312,-.715),(-.296,-.776),(-.330,-.834),(-.338,-.888),(-.314,-.950),(-.342,-1.006),(-.338,-1.065),(-.365,-1.115),(-.50,-1.142),(-.66,-1.146),(-.78,-1.128),(-.812,-1.085),
+       (-.795,-1.0),(-.768,-.90),(-.732,-.78),(-.700,-.665),(-.648,-.555),(-.574,-.434),(-.528,-.360),(-.509,-.291)]
+def op_vat(B):
+    """Ốp cao su mặt đẽo to: ít lát hơn, nửa dày đổi luân phiên cho mảng sáng tối to như ảnh."""
+    k=_op(B,P_VAT,[(-.240,.080,1,1),(-.30,.094,.9,1),(-.40,.102,.75,1),(-.48,.104,.65,.95),(-.56,.106,.6,.85),(-.64,.102,.65,.66),(-.705,.106,.5,.42),(-.776,.102,.62,.52),(-.86,.110,.5,.40),(-.95,.105,.62,.52),(-1.035,.114,.5,.42),(-1.105,.108,.55,.45),(-1.142,.086,.6,.5)],(.26,.54))
+    k=_khe_khung(B,k)
+    B.ra('cao_su','R_cao_su',k,.0045,40000)
+    for q in(-1,1): _vit(B,-.565,-.84,q*.1085,.024,'xe',.006,8)
 
-# ---------------- thanh ray trên sống ----------------
-def ray_tren():
-    """Ray thấp ôm đỉnh sống: má kẹp hai bên sống, mặt ray chỉ cao hơn sống 3,5 mm. Lắp ray thì tháo thước ngắm sau."""
-    bo('pk_ray_tren')
-    for q in(-1,1): tam([(.10,.088),(.13,.076),(.41,.076),(.44,.088),(.44,.125),(.10,.125)],.022,'R_thep',q*(W+.0095),0)
-    s=mc2(RAY,.114,.062,(.092,RAY-.013),(.092,.126),.075)
-    than([(-.01,s),(.60,s)],'R_thep')
-    for i in range(7): hop(-.01+.0763*(i+1),RAY-.002,.03,.010,.17,'D',0,0)               # rãnh ray
-    for x in(.17,.37): chot(x,.099,W+.018,.015,'R_thep',.008,6)
-
-RAY=.158       # mặt trên của ray
-DAI_NONG=dict(ngan=1.09,vua=1.66,dai=2.19)
-KHE_VE=dict(ngan=[.89],vua=[.908,1.196,1.484],dai=[.93,1.27,1.61,1.95])      # tâm các khe trên vè
-PK=dict(nong_ngan=lambda:nong('ngan',1.09,KHE_VE['ngan']),nong_vua=lambda:nong('vua',1.66,KHE_VE['vua']),nong_dai=lambda:nong('dai',2.19,KHE_VE['dai']),
-        op_go=op_go,op_cao_su=op_cao_su,op_vat=op_vat,ray_tren=ray_tren)
-
-def dung(ds):
-    khung();bua();co();o_quay();canh_tay();chot_o()
-    if 'ray_tren' not in ds or (BAY and set(ds)==set(BAY)): ngam_sau()          # ray gắn thì thay thước ngắm sau
-    if BAY and set(ds)==set(BAY):          # kiểu "so": khẩu trong ảnh mẫu còn lắp sẵn một nòng ngắn
-        nong('ngan',1.09,KHE_VE['ngan']);PARTS['nong_goc']=PARTS.pop('pk_nong_ngan')
-        for o in PARTS['nong_goc']: o['bo']='nong_goc'
-    nong_=next((p[5:] for p in ds if p.startswith('nong_')),'ngan')
-    for p in ds:
-        if p in PK: PK[p]()
-        elif p.startswith('kinh_'): bo('pk_'+p);C.lap(p[5:],GAN['kinh'],tl=TL_KINH.get(p[5:],1))   # kính dùng chung, cần ray
-        elif p.startswith('dau_'): bo('pk_'+p);C.lap(p[4:],GAN_DAU[nong_])          # đầu nòng dùng chung, cỡ tự theo bán kính nòng
-
-TEN_KHAU='Súng lục ổ quay 6 viên (Colt Python)'
-DAI=2.0
-CAU_HINH={'mac_dinh':['nong_ngan','op_go'],'nong_vua':['nong_vua','op_cao_su','ray_tren','kinh_cham_do_nho'],
-          'nong_dai':['nong_dai','op_vat','ray_tren','kinh_ong_dai','dau_ham_giat']}
-TL_KINH={'ong_dai':.75}      # ống ngắm súng lục nhỏ hơn ống ngắm súng trường: dài khoảng 157 mm
-GAN={'kinh':(.295,0,RAY),'dau':(1.09,0,0,.064)}        # theo cấu hình mặc định
-GAN_DAU={k:(v,0,0,.064) for k,v in DAI_NONG.items()}   # tâm miệng nòng theo từng nòng
-THAO=dict(nong=(.9,0,0),op=(-.35,0,-.85),ray=(0,0,.5),kinh=(0,0,1.0),dau=(1.2,0,0),ngam_sau=(0,0,.35),bua=(-.35,0,.3),co=(.0,0,-.38),o_quay=(.15,0,-.9),canh_tay=(.8,0,-.6),chot_o=(0,.35,.3))
-MO=dict(bua=dict(tam=(TRUC_BUA[0],0,TRUC_BUA[1]),truc=(0,1,0),xoay=-38),co=dict(tam=(TRUC_CO[0],0,TRUC_CO[1]),truc=(0,1,0),xoay=12),
-       o_quay=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-85),canh_tay=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-85))   # búa lên, cò bóp, ổ quay mở sang trái
-BAY={'nong_ngan':((1.09,0,0),(1065,310)),'nong_vua':((1.66,0,0),(1113.3,432.7)),'nong_dai':((2.19,0,0),(1153.3,547.7)),
-     'op_go':((-.83,0,-1.021),(84,502)),'op_cao_su':((-.83,0,-1.021),(187,527)),'op_vat':((-.83,0,-1.021),(289,547)),
-     'ray_tren':((.60,0,.14),(879,233))}      # kiểu chụp "so": phụ kiện bày rời đúng chỗ trong ảnh mẫu (điểm trên phụ kiện, điểm ảnh)
-ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=13.0,nhin=(.5,0,-.3),a=(1.09,0,0),b=(0,0,0),pa=(781.5,367.5),pb=(575.4,320.4),luoi=(-1.4,1.3,-1.3,.6),
-             den=((.6,0,-.4),5.5))
+_NONG=lambda t,ham=False:lambda B=None:nong(B or Nhe(_goc('Mount_Barrel')),DAI_NONG[t],KHE_VE[t],ham)
+_OP=lambda f:lambda B=None:f(B or Nhe(_goc('Mount_Grip')))
+PK=dict(nong=dict(ngan=_NONG('ngan'),vua=_NONG('vua'),dai=_NONG('dai'),dai_ham=_NONG('dai',True)),op=dict(go=_OP(op_go),cao_su=_OP(op_cao_su),vat=_OP(op_vat)))
+NET={t:(lambda f:lambda:f(Net()))(f) for t,f in dict(khung=khung,ngam_sau=ngam_sau,bua=bua,co=co_,o_quay=o_quay,canh_tay=canh_tay,chot_o=chot_o).items()}
+for _c,_d in(('nong','Mount_Barrel'),('op','Mount_Grip')):
+    for _l,_f in PK[_c].items(): NET[f'{_c}_{_l}']=(lambda f,d:lambda:f(Net(_goc(d))))(_f,_d)
+CAU_HINH={'mac_dinh':[],'nong_vua':['nong_vua','op_cao_su','kinh_cham_do_nho'],'nong_dai':['nong_dai_ham','op_vat','kinh_ong_dai'],'san_ban':['nong_dai','op_go']}
+TEN_CAU_HINH={'mac_dinh':'Mặc định: nòng ngắn, ốp gỗ','nong_vua':'Nòng vừa, chấm đỏ nhỏ','nong_dai':'Nòng dài có hãm giật, kính ống','san_ban':'Nòng dài, ốp gỗ'}
+TEN_MON={'nong_ngan':'Nòng ngắn','nong_vua':'Nòng vừa','nong_dai':'Nòng dài','nong_dai_ham':'Nòng dài có hãm giật','op_go':'Ốp gỗ','op_cao_su':'Ốp cao su','op_vat':'Ốp cao su mặt đẽo'}
+THAO={'nong':(.55,0,0),'op':(-.25,0,-.75),'kinh':(0,0,.6),'de_ray':(0,0,.3),'ngam_sau':(0,0,.25),'bua':(-.3,0,.25),'co':(.05,0,-.42),'o_quay':(.10,-.55,-.35),'canh_tay':(.35,-.35,-.55),'chot_o':(0,.35,.0)}
+_MO_O=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-88)
+MO={'bua':dict(tam=(TRUC_BUA[0],0,TRUC_BUA[1]),truc=(0,1,0),xoay=-38),'co':dict(tam=(TRUC_CO[0],0,TRUC_CO[1]),truc=(0,1,0),xoay=12),'o_quay':_MO_O,'canh_tay':_MO_O}      # búa lên, cò bóp, ổ quay mở sang trái
+BAY={'nong_ngan':((1.09-KHE,0,0),(1065.5,310.5)),'nong_vua':((1.66-KHE,0,0),(1114.5,431.5)),'nong_dai_ham':((2.19-KHE,0,0),(1154.5,551.5)),
+     'op_go':((-.25,0,.01),(79,503)),'op_cao_su':((-.25,0,.01),(184,530)),'op_vat':((-.25,0,.01),(287,556))}      # điểm trên món (quanh gốc của nó), điểm ảnh
+ANH_MAU=dict(co=(1344,756),yaw=31.5,pitch=21.9,xa=20.0,nhin=(.5,0,-.3),a=(1.09,0,0),b=(0,0,0),pa=(781.5,367.5),pb=(575.4,320.4),luoi=(-1.0,1.3,-1.3,.4),den=((.2,0,-.4),4.5))
