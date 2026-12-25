@@ -72,6 +72,18 @@ return function(t)
 		t.eq(count(MapZoom.whole()), 16)
 	end)
 
+	t.test("bấm nút phóng khi đứng sát mép map: người chơi vẫn trong khung ở mọi mức", function()
+		local view = MapZoom.whole()
+		for _, level in { 2.5, 5, 8, 5, 2.5 } do
+			view = MapZoom.zoomTo(view, level, 0.93, 0.06)
+			t.eq(MapZoom.contains(view, 0.93, 0.06, 0.02), true)
+		end
+		-- Đã tự kéo đi chỗ khác thì giữ giữa khung.
+		local kept = MapZoom.zoomTo({ zoom = 2.5, x = 0.4, y = 0.6 }, 5)
+		near(kept.x, 0.4)
+		near(kept.y, 0.6)
+	end)
+
 	t.test("dấu ngoài khung thì ẩn", function()
 		local view = { zoom = 2.5, x = 0.5, y = 0.5 }
 		t.eq(MapZoom.contains(view, 0.6, 0.5, 0), true)

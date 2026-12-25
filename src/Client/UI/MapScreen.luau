@@ -417,6 +417,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	local hasPicture = false
 	local zoom = MapZoom.whole()
 	local playerAt: Vector2? = nil -- phần của cạnh map
+	local following = true -- nút + và − phóng quanh người chơi, tới khi họ tự kéo hay phóng chỗ khác
 	-- Các ô ảnh nét: chỉ có mặt khi phóng to và đang nằm trong khung, để không giữ cả bộ trong bộ nhớ.
 	local detail: { MinimapShapes.Shape } = {}
 	local detailTiles: { [number]: ImageLabel } = {}
@@ -543,17 +544,19 @@ function MapScreen.create(parent: Instance): MapScreen
 		zoomOut.BackgroundTransparency = if new.zoom > MapZoom.LEVELS[1] then 0 else 0.6
 		zoomIn.BackgroundTransparency = if new.zoom < MapZoom.LEVELS[#MapZoom.LEVELS] then 0 else 0.6
 	end
-	-- `at`: chỗ con trỏ trong khung (0 đến 1); không có thì đang thấy cả map phóng quanh người chơi, đang phóng rồi giữ giữa khung.
+	-- `at`: chỗ con trỏ trong khung (0 đến 1); không có (bấm nút) thì theo người chơi, họ đã tự kéo thì giữ giữa khung.
 	local function stepZoom(direction: number, at: Vector2?)
 		local level = MapZoom.step(zoom.zoom, direction)
 		if not hasPicture or level == zoom.zoom then
 			return
 		end
 		if at then
+			following = level == MapZoom.LEVELS[1]
 			setZoomView(MapZoom.zoomAt(zoom, level, at.X, at.Y))
 		else
-			local center = if zoom.zoom == MapZoom.LEVELS[1] and playerAt then playerAt else Vector2.new(zoom.x, zoom.y)
-			setZoomView(MapZoom.clamp({ zoom = level, x = center.X, y = center.Y }))
+			following = following or zoom.zoom == MapZoom.LEVELS[1]
+			local focus = if following then playerAt else nil
+			setZoomView(MapZoom.zoomTo(zoom, level, focus and focus.X, focus and focus.Y))
 		end
 	end
 	local function inBox(position: Vector3): Vector2
@@ -593,6 +596,7 @@ function MapScreen.create(parent: Instance): MapScreen
 			)
 		if moved then
 			local at = inBox(input.Position)
+			following = false
 			setZoomView(MapZoom.drag(zoom, at.X - dragFrom.X, at.Y - dragFrom.Y))
 			dragFrom = at
 		end
@@ -806,6 +810,7 @@ function MapScreen.create(parent: Instance): MapScreen
 			setLegend(place, kinds)
 			draw(place, shapes)
 			isOpen = true
+			following = true
 			setZoomView(MapZoom.whole())
 			arrangeIn = 2
 			gui.Enabled = true
