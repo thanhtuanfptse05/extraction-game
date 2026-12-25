@@ -41,6 +41,13 @@ def xuat(khau,ra,anh=None):
     goc=lap([]);chon={c:([] if c in md else [None])+list(ls) for c,ls in G.LAP_DUOC.items()}
     for c,ls in chon.items():
         for l in ls: co_bo[c,l]=goc if l is None else lap([f'{c}_{l}'])
+    # món gắn lên một món khác (đầu nòng trên nòng thay được): mỗi nòng một bản, vì chỗ lắp dời theo nòng
+    TH=khop.theo(G);cg=khop.cho_gan(G);chu={c:TH[cg[c]] for c in chon if TH.get(cg[c]) in chon};DATH={};goc_dat={k:v.copy() for k,v in dat.items()}
+    for c,h in chu.items():
+        for hl in chon[h]:
+            for l in chon[c]:
+                if l is not None and hl is not None: lap([f'{h}_{hl}',f'{c}_{l}']);DATH[c,l,hl]=dat[f'pk_{c}_{l}'].copy()
+    dat.clear();dat.update(goc_dat)
     het=set.union(*co_bo.values());than={t for t in het if all(t in s for s in co_bo.values())}
     def khoi(ten):
         if ten not in KHOI:
@@ -63,9 +70,13 @@ def xuat(khau,ra,anh=None):
             # bộ phận đổi theo chỗ gắn khác thì để chỗ gắn đó lo
             rieng={t for t in rieng if any(t not in co_bo[c,k] for k in ls)}
             if l is None and not rieng: continue
-            m=nhom('(không lắp)' if l is None else TEN.get(f'{c}_{l}',l.replace('_',' ')),cha);NH[c,l]=m
-            for t in sorted(rieng): bay(t,m)
-            if l is not None: bay(f'pk_{c}_{l}',m)
+            ten='(không lắp)' if l is None else TEN.get(f'{c}_{l}',l.replace('_',' '));h=chu.get(c) if l is not None else None
+            for hl in (chon[h] if h else [None]):
+                m=nhom(ten+(f' ({TEN.get(f"{h}_{hl}",hl.replace("_"," "))})' if h else ''),cha);NH[c,l,hl]=m
+                for t in sorted(rieng): bay(t,m)
+                if h: dat[f'pk_{c}_{l}']=DATH[c,l,hl]
+                if l is not None: bay(f'pk_{c}_{l}',m)
+            if h: dat[f'pk_{c}_{l}']=goc_dat[f'pk_{c}_{l}']
     def du(ds): co={p.split('_',1)[0]:p.split('_',1)[1] for p in ds};return {c:co.get(c,md.get(c)) for c in chon}
     def bo_phan(co):
         s=set(than)
@@ -101,7 +112,7 @@ def xuat(khau,ra,anh=None):
             if co is None: lc.exclude=n!=RI[ten];continue
             lc.exclude=n in RI.values() or n==G_
             for con in lc.children:
-                c,l=next(k for k,v in NH.items() if v==con.collection);con.exclude=co[c]!=l
+                c,l,hl=next(k for k,v in NH.items() if v==con.collection);con.exclude=co[c]!=l or (hl is not None and co[chu[c]]!=hl)
     w=bpy.data.worlds.new('Nền');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.62,.68,.75,1);sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
     q=Matrix.Rotation(math.radians(30),4,'Z')@Matrix.Rotation(math.radians(76),4,'X')
     for s in bpy.data.screens:
