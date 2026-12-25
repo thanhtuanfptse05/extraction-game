@@ -33,6 +33,7 @@ python3 -I model/export_blend.py models_b1 dot-1.blend dot-1.json
 python3 -I model/coplanar.py models_b1      # không in gì là đạt
 python3 -I model/sheet.py model/rows_b1.json dot-1.png 48 models_b1
 python3 model/ground.py model/ground_cfg.json <thư mục ra>
+python3 -I model/export_fbx.py <thư mục ra>   # 97 tệp .fbx và kit-moi.json để tải lên Roblox
 ```
 
 Màu lấy theo tên trong `style.toml` của bộ phong cách, không viết mã màu trong script.
