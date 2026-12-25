@@ -12,6 +12,7 @@ import pickle
 import sys
 
 import numpy as np
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,9 @@ import don  # noqa: E402
 import lib  # noqa: E402
 
 S = 2
-HO = 1.6  # khoảng trống tối thiểu quanh chỗ đứng (stud)
+HO = 1.6  # nửa bề ngang lối đi tới chỗ đứng (stud)
+HO_DUNG = 2.2  # khoảng trống quanh chính chỗ đứng
+DUNG = os.path.join(HERE, "..", "dung", "du-lieu", "dung.json")
 CACH = 4.5  # hai người trong toán cách nhau ít nhất
 NONG = ("P01", "P05", "P07", "P08", "P11", "P14", "P15")  # câu 55
 QUAN = {  # số người từng toán: (trong nhà, ngoài sân)
@@ -44,10 +47,21 @@ class Luoi:
         flat |= base.poly_mask(flat.shape, [lib.full_rect(i) for i in khu if i["name"] == "dock_deck"])
         self.flat = flat
         self.d = don.thong(flat, self.mon, S)
+        # tường giới hạn vô hình đã giản lược nên có chỗ lấn vào mặt đi tới 2 stud: tính đúng tường sẽ dựng
+        im = Image.new("L", self.d.shape[::-1], 0)
+        ve = ImageDraw.Draw(im)
+        for x0, z0, x1, z1 in json.load(open(DUNG))["tuong"]:
+            ve.line([((x0 - base.OX) * S, (z0 - base.OZ) * S), ((x1 - base.OX) * S, (z1 - base.OZ) * S)], fill=1, width=1)
+        self.d = np.minimum(self.d, nd.distance_transform_edt(np.array(im) == 0) / S)
         L, _ = nd.label(self.d > HO)
         n = np.bincount(L.ravel())
         n[0] = 0
-        self.di = L == n.argmax()
+        self.toi = L == n.argmax()  # mọi ô đi tới được
+        self.di = self.toi & (self.d > HO_DUNG)
+        for h in khu:  # không ai đứng đè lên hòm, kể cả túi đồ không va chạm
+            if h["name"] in lib.LOOT:
+                i, j = self.o(h["x"], h["z"])
+                self.di[max(i - 6, 0) : i + 7, max(j - 6, 0) : j + 7] = False
         for p in M["P"]:  # không ai đứng ngay trước hay trong cửa
             for h in p.houses:
                 if not h["closed"]:
@@ -194,7 +208,12 @@ def vua(L, name, h, bo, khe=0.05):
     sh = (int((w[0].stop - w[0].start) / S * 8), int((w[1].stop - w[1].start) / S * 8))
     m = nd.binary_erosion(base.poly_mask(sh, [lib.full_rect(it)], x0, z0, 8), iterations=2)
     kh = [r for i in L.mon if i is not bo and abs(i["x"] - h["x"]) < 40 and abs(i["z"] - h["z"]) < 40 for r in lib.rects(i)]
-    return not (m & base.poly_mask(sh, kh, x0, z0, 8)).any()
+    zz, xx = np.mgrid[:sh[0], :sh[1]] / 8 + 1 / 16
+    tan = np.zeros(sh, bool)  # khối va chạm của tán thông thấp
+    for i in L.mon:
+        if i["name"] in lib.TAN and abs(i["x"] - h["x"]) < 20 and abs(i["z"] - h["z"]) < 20:
+            tan |= np.hypot(xx + x0 - i["x"], zz + z0 - i["z"]) < lib.TAN[i["name"]][1] + 0.3
+    return not (m & (tan | base.poly_mask(sh, kh, x0, z0, 8))).any()
 
 
 def hom(L, p, nong):

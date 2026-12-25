@@ -38,13 +38,31 @@ def main(pkl, f):
     np.fill_diagonal(k, 99)
     for a, b in np.argwhere(np.triu(k < 4)):
         loi.append("%s và %s đứng cách nhau %.1f" % (moi[a][:3], moi[b][:3], k[a, b]))
+    # đo thẳng bằng hình học thật sẽ dựng, không qua lưới: tường giới hạn và tán thông thấp
+    D = json.load(open(dl.DUNG))
+    T = np.array(D["tuong"])
+    tan = np.array([(m[1], m[2], D["tan"][m[0]]["r"]) for v in D["phan"].values() for m in v if m[0] in D["tan"] and m[4] < D["tan"][m[0]]["cao"]])
+
+    def cach(x, z):
+        a, v = T[:, :2], T[:, 2:] - T[:, :2]
+        u = np.clip((((x, z) - a) * v).sum(1) / np.maximum((v * v).sum(1), 1e-9), 0, 1)[:, None]
+        return float(np.hypot(*(a + u * v - (x, z)).T).min()), float((np.hypot(tan[:, 0] - x, tan[:, 1] - z) - tan[:, 2]).min())
+
+    for ma, _, _, (x, z) in moi:
+        t, c = cach(x, z)
+        if t < 1.5 or c < 1.5:
+            loi.append("%s (%.1f, %.1f) cách tường giới hạn %.1f, cách tán cây %.1f" % (ma, x, z, t, c))
+    for n in G["noi"]:
+        for h in n["hom"]:
+            t, c = cach(h["x"], h["z"])
+            if t < 1.2 or c < 1.2:
+                loi.append("hòm %s (%.1f, %.1f) cách tường giới hạn %.1f, cách tán cây %.1f" % (n["ma"], h["x"], h["z"], t, c))
     H = [(n["ma"], h) for n in G["noi"] for h in n["hom"]]
-    ga = L.d > 1.0
     for ma, h in H:
         for x, z in {(h["x"], h["z"]), tuple(h.get("ket", (h["x"], h["z"])))}:
             a, b = L.o(x, z)
             w = (slice(max(a - 9, 0), a + 10), slice(max(b - 9, 0), b + 10))
-            if not (L.di[w]).any():
+            if not (L.toi[w]).any():
                 loi.append("hòm %s %s (%.1f, %.1f) không với tới" % (ma, h["mon"], x, z))
             if min(np.hypot(P[:, 0] - x, P[:, 1] - z)) < 2.4:
                 loi.append("hòm %s (%.1f, %.1f) đè chỗ đứng %.1f" % (ma, x, z, min(np.hypot(P[:, 0] - x, P[:, 1] - z))))

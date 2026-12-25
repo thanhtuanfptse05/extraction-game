@@ -96,6 +96,8 @@ def main(pkl, nen, ra):
     info = json.load(open(os.path.join(nen, "nen.json")))
     D = np.load(os.path.join(nen, "nen.npz"))
     flat = bo_mep_nuoc(M["flat"])
+    # mặt cầu tàu cũng là chỗ đi được: khung map cũ có cầu ngắn hơn, thiếu bước này thì tường giới hạn cắt ngang cầu
+    flat |= base.poly_mask(flat.shape, [lib.full_rect(i) for p in M["P"] for i in p.items if i["name"] == "dock_deck"])
     mon = lambda i, y=0.0: [i["name"], round(i["x"], 2), round(i["z"], 2), round(i["rot"] % 360, 1), round(i["y"] + y, 2)]  # noqa: E731
     phan = {p.id: [mon(i) for i in p.items if i["name"] not in lib.LOOT] for p in M["P"] + M["C"]}  # hòm thật do lớp game đặt (cho.hom)
     phan["V"] = [mon(i) for v in M["V"] for i in v["mon"]]
