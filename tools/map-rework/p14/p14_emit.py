@@ -15,6 +15,8 @@ L.append('-- Gia tri thuoc tinh Asset cua khoi va cham CU duoc giu lai (duong, d
 L.append('local KEEP_ASSET = { }')
 L.append('-- Ten nhom khoi va cham cay (thuoc tinh Asset) de trong lai cay kieu moi o ngoai cac san. Dien sau survey.')
 L.append('local TREE_ASSET = { }')
+L.append('-- O cay cu (luoi gop) phai go vi cay cua no dung trong san moi. Cay cua o do nam ngoai san duoc trong lai kieu moi.')
+L.append('local OLD_GROVES = { "GroveCell109" }')
 L.append('local STYLE = %s' % json.dumps(d['bo_phong_cach']))
 L.append('local PADS = {')
 for p in PADS: L.append('\t{ ' + ', '.join('{ %g, %g }' % q for q in p) + ' },')

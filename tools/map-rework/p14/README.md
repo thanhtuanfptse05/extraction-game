@@ -12,7 +12,7 @@ Script chỉ chạy ở place Map Test 1 (kiểm PlaceId) và cần `ServerStora
 
 1. `MODE = "survey"`: chỉ đọc. In món còn thiếu trong KitMap, độ cao nền, các hình cũ của P14, số khối va chạm cũ theo thuộc tính `Asset`.
 2. Điền `KEEP_ASSET` (khối va chạm cũ được giữ: đường, đất, nước, đá biên) và `TREE_ASSET` (khối va chạm của cây) theo kết quả bước 1.
-3. `MODE = "build"`: cất P14 cũ vào `ServerStorage.P14_Cu` (không xóa), đặt món mới vào `Workspace.Map08.Rework_P14`, trồng lại cây kiểu mới ở ngoài các sân.
+3. `MODE = "build"`: cất P14 cũ và ô cây cũ `OLD_GROVES` vào `ServerStorage.P14_Cu` (không xóa), đặt món mới vào `Workspace.Map08.Rework_P14`, trồng lại cây kiểu mới ở ngoài các sân.
 4. `MODE = "undo"`: xóa `Rework_P14` và trả các món cũ về chỗ cũ.
 
 ## Quy ước tọa độ

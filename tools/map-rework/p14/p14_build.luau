@@ -9,6 +9,8 @@ local OLD_VISUALS = { "MP14Room06X000", "MP14Upper06X000", "MP14Roof06X000", "MP
 local KEEP_ASSET = { }
 -- Ten nhom khoi va cham cay (thuoc tinh Asset) de trong lai cay kieu moi o ngoai cac san. Dien sau survey.
 local TREE_ASSET = { }
+-- O cay cu (luoi gop) phai go vi cay cua no dung trong san moi. Cay cua o do nam ngoai san duoc trong lai kieu moi.
+local OLD_GROVES = { "GroveCell109" }
 local STYLE = "faceted-clay-daylight@0.2.0"
 local PADS = {
 	{ { 3156, 124 }, { 3288, 124 }, { 3288, 178 }, { 3240, 180 }, { 3160, 181 } },
@@ -365,6 +367,45 @@ local function oldColliders(): { BasePart }
 	return out
 end
 
+-- o cay cu (mot luoi gop nhieu cay) can go: moi cay trong pham vi o do duoc trong lai bang cay kieu moi
+local function oldGroves(): { BasePart }
+	local want = {}
+	for _, n in OLD_GROVES do
+		want[n] = true
+	end
+	local out = {}
+	for _, d in workspace:GetDescendants() do
+		if want[d.Name] and d:IsA("BasePart") then
+			table.insert(out, d)
+		end
+	end
+	return out
+end
+
+local function inBoxXZ(part: BasePart, p: Vector3): boolean
+	local l = part.CFrame:PointToObjectSpace(p)
+	return math.abs(l.X) <= part.Size.X / 2 and math.abs(l.Z) <= part.Size.Z / 2
+end
+
+local function collidersInGroves(groves: { BasePart }): { BasePart }
+	local out = {}
+	local col = map:FindFirstChild("Collision")
+	if not col or #groves == 0 then
+		return out
+	end
+	for _, d in col:GetDescendants() do
+		if d:IsA("BasePart") then
+			for _, g in groves do
+				if inBoxXZ(g, d.Position) then
+					table.insert(out, d)
+					break
+				end
+			end
+		end
+	end
+	return out
+end
+
 local function survey()
 	print("[P14] place", game.PlaceId, "bo phong cach", STYLE, "KitMap", kit ~= nil)
 	local missing, need = {}, {}
@@ -413,8 +454,35 @@ local function survey()
 	local disc = map:FindFirstChild("Discovery") and map.Discovery:FindFirstChild("P14")
 	print("[P14] Discovery.P14:", disc and #disc:GetDescendants() or "khong co")
 	for _, d in workspace:GetDescendants() do
-		if d:IsA("MeshPart") and string.find(d.Name, "GroveCell") and inZone(d.Position) then
-			print("[P14] o cay cu:", d:GetFullName(), tostring(d.Size), tostring(d.Position))
+		if d:IsA("MeshPart") and string.find(d.Name, "GroveCell") then
+			local half = d.Size / 2
+			local p = d.Position
+			if
+				p.X + half.X >= ZONE.x0
+				and p.X - half.X <= ZONE.x1
+				and p.Z + half.Z >= ZONE.z0
+				and p.Z - half.Z <= ZONE.z1
+			then
+				local h2 = {}
+				local inside = collidersInGroves({ d })
+				for _, c in inside do
+					local a = tostring(c:GetAttribute("Asset")) .. "/" .. tostring(c:GetAttribute("POI"))
+					h2[a] = (h2[a] or 0) + 1
+				end
+				local r2 = {}
+				for a, n in h2 do
+					table.insert(r2, a .. "=" .. n)
+				end
+				table.sort(r2)
+				print(
+					"[P14] o cay cu cham vung:",
+					d:GetFullName(),
+					tostring(d.Size),
+					tostring(p),
+					"| khoi va cham trong o (Asset/POI):",
+					table.concat(r2, ", ")
+				)
+			end
 		end
 	end
 end
@@ -462,7 +530,23 @@ local function build()
 	local treeFolder = Instance.new("Folder")
 	treeFolder.Name = "Trees"
 	treeFolder.Parent = root
-	for _, c in oldColliders() do
+	local groves = oldGroves()
+	local seen = {}
+	local work = oldColliders()
+	for _, c in work do
+		seen[c] = true
+	end
+	for _, c in collidersInGroves(groves) do
+		-- ngoai vung P14 chi dung toi khoi va cham cua cay (de trong lai hinh cay), khong go gi khac
+		if not seen[c] and trees[tostring(c:GetAttribute("Asset"))] then
+			table.insert(work, c)
+		end
+	end
+	for _, g in groves do
+		stash(g, old)
+		nOld += 1
+	end
+	for _, c in work do
 		local a = tostring(c:GetAttribute("Asset"))
 		if trees[a] then
 			-- cay: trong san moi thi bo ca cay lan khoi va cham; ngoai san thi giu khoi va cham cu, trong hinh cay moi vao dung cho
