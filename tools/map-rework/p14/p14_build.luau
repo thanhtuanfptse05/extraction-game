@@ -2,9 +2,10 @@
 -- Chay trong Studio o che do Edit (thanh lenh hoac MCP). Khong publish. Moi thay doi nam trong mot ChangeHistory, hoan tac duoc.
 -- MODE: "survey" chi doc va in; "build" go P14 cu (cat vao ServerStorage.P14_Cu) roi dat mon moi; "undo" tra lai nhu truoc.
 local MODE = "survey"
-local PLACES = { [136080559577270] = true }   -- chi place Map Test 1
+local PLACES = { [136080559577270] = true } -- chi place Map Test 1
 local ZONE = { x0 = 3090, x1 = 3300, z0 = 115, z1 = 310 }
-local OLD_VISUALS = { "MP14Room06X000", "MP14Upper06X000", "MP14Roof06X000", "MP14YardX000", "MP14YardX001", "MP14YardX002" }
+local OLD_VISUALS =
+	{ "MP14Room06X000", "MP14Upper06X000", "MP14Roof06X000", "MP14YardX000", "MP14YardX001", "MP14YardX002" }
 -- Gia tri thuoc tinh Asset cua khoi va cham CU duoc giu lai (duong, dat, nuoc, da bien). Dien sau khi xem ket qua survey.
 local KEEP_ASSET = { "Bank", "Rock" }
 -- Ten nhom khoi va cham cay (thuoc tinh Asset) de trong lai cay kieu moi o ngoai cac san. Dien sau survey.
@@ -12,9 +13,20 @@ local TREE_ASSET = { "Trunk" }
 -- O cay cu (luoi gop) phai go vi cay cua no dung trong san moi. Cay cua o do nam ngoai san duoc trong lai kieu moi.
 local OLD_GROVES = { "GroveCell109" }
 -- Da bien cu duoc giu (KEEP_ASSET) nhung mat hinh vi hinh nam trong luoi gop da cat: dat da kieu moi vao dung cho, chi hinh.
-local ROCK_AT = { {3249.8,126.6}, {3140.2,143.3}, {3141.6,140.2}, {3237,115}, {3250,123}, {3264,278}, {3273,274}, {3277,270}, {3293,270}, {3297,259} }
+local ROCK_AT = {
+	{ 3249.8, 126.6 },
+	{ 3140.2, 143.3 },
+	{ 3141.6, 140.2 },
+	{ 3237, 115 },
+	{ 3250, 123 },
+	{ 3264, 278 },
+	{ 3273, 274 },
+	{ 3277, 270 },
+	{ 3293, 270 },
+	{ 3297, 259 },
+}
 -- Khoi than cay mang POI P14 nhung hinh thuoc o cay khac van con: khong trong lai o day.
-local SKIP_TREE_AT = { {3091,147}, {3122,147}, {3116,140}, {3092,223} }
+local SKIP_TREE_AT = { { 3091, 147 }, { 3122, 147 }, { 3116, 140 }, { 3092, 223 } }
 local STYLE = "faceted-clay-daylight@0.2.0"
 local PADS = {
 	{ { 3156, 124 }, { 3288, 124 }, { 3288, 178 }, { 3240, 180 }, { 3160, 181 } },

@@ -204,10 +204,12 @@ def main(pkl, ra):
                   (24, lambda o, w: o >= 90)):
         q = luoi_tam_giac(x0, x1, z0, z1, b, rng)
         q = q[dk(f_ngoai(q[:, 0], q[:, 1]), f_nuoc(q[:, 0], q[:, 1]))]
+        q = q[(q[:, 0] > x0 + 8) & (q[:, 0] < x1 - 8) & (q[:, 1] > z0 + 8) & (q[:, 1] < z1 - 8)]
         q = q[canh.query(q)[0] > 4.6]
         cu = cKDTree(dinh)
         dinh = np.concatenate([dinh, q[cu.query(q)[0] > b * 0.55]])
-    dinh = np.concatenate([dinh, [(x0, z0), (x0, z1), (x1, z0), (x1, z1)]])
+    vx, vz = np.linspace(x0, x1, round((x1 - x0) / 24) + 1), np.linspace(z0, z1, round((z1 - z0) / 24) + 1)[1:-1]
+    dinh = np.concatenate([dinh] + [np.stack([vx, np.full(len(vx), e)], 1) for e in (z0, z1)] + [np.stack([np.full(len(vz), e), vz], 1) for e in (x0, x1)])
     tri = Delaunay(dinh).simplices
     x, z = dinh.T
     a, b, c = tri.T
@@ -249,6 +251,7 @@ def main(pkl, ra):
     def o_luoi(kieu, V, T, K, cao):
         g = V[T].mean(1)
         ox, oz = np.floor((g[:, 0] - x0) / O_DAT).astype(int), np.floor((g[:, 2] - z0) / O_DAT).astype(int)
+        ox, oz = np.clip(ox, 0, round((x1 - x0) / O_DAT) - 1), np.clip(oz, 0, round((z1 - z0) / O_DAT) - 1)  # dải thừa ở rìa nhập vào ô bên cạnh
         for i, j in sorted(set(zip(oz.tolist(), ox.tolist()))):
             m = (oz == i) & (ox == j)
             u, inv = np.unique(T[m], return_inverse=True)
@@ -297,7 +300,7 @@ def main(pkl, ra):
     wt = np.where((ch > 0)[:, None], wt[:, [0, 2, 1]], wt)
     mang = f_mang(np.clip(g[:, 0], x0, x1), g[:, 1])
     wc = np.where((mang > 0.05)[:, None], C["nuoc_nong"], C["nuoc_sau"] * 0.5 + C["nuoc_nong"] * 0.5) * (1 + rng.uniform(-0.025, 0.025, (len(wt), 1)))
-    o_luoi("nuoc", np.stack([q[:, 0], np.full(len(q), MUC_NUOC), q[:, 1]], 1), wt, np.clip(wc, 0, 1), 0.0)
+    o_luoi("nuoc", np.stack([q[:, 0], MUC_NUOC + rng.uniform(-0.05, 0.05, len(q)), q[:, 1]], 1), wt, np.clip(wc, 0, 1), 0.0)
 
     # nước không được lộ ra trên mặt đi: tìm tam giác đất phẳng nào nằm dưới mực nước mà ngoài bờ
     cao = LinearNDInterpolator(Delaunay(dinh), y)
