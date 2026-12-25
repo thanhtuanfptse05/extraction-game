@@ -86,7 +86,7 @@ def tay_cam():
     tam([(.28,-.42),(.16,-.98),(.12,-1.15),(.17,-1.25),(.34,-1.25),(.44,-1.05),(.58,-.66),(.64,-.42)],.252,'N',0,.006)   # mảng nhám hai bên
 def nong():
     bo('nong');D=DN[0]
-    tien([(2.8,.095),(3.2,.09),(4.9,.085),(5.95+D,.075),(6.25+D,.072)],'R_thep',8)
+    tien([(2.8,.095),(3.2,.09),(4.9,.085),(5.95+D,.075),(6.25+D,.072),(6.26+D,.065),(6.42+D,.065)],'R_thep',8)   # đoạn cuối là ren đầu nòng
     tam([(2.43,.06),(2.43,.4),(2.5,.45),(2.85,.475),(3.0,.46),(3.13,.33),(3.13,.06)],.26,'R_thep',0,.02)     # bệ thước ngắm
     tam([(2.6,.2),(2.6,.34),(2.8,.36),(2.82,.22)],.272,'R_thep',0,.006)                                    # gờ hai bên bệ
     tam([(2.37,.45),(2.37,.525),(2.42,.555),(2.78,.55),(2.8,.45)],.1,'R_thep',0,.01)                        # lá thước ngắm
@@ -190,8 +190,8 @@ def dan_dai():
 def dan_cam():
     bo('pk_dan_cam');_bang([(2.22,-.2),(2.25,-.6),(2.37,-1.0),(2.57,-1.45),(2.82,-1.85)],[(1.6,-.2),(1.62,-.6),(1.73,-1.0),(1.93,-1.45),(2.2,-1.9)],'R_bakelit',gan=False)
 def dan_trong():
-    bo('pk_dan_trong');X,Z,R=1.98,-1.15,.62
-    tam([(1.6,-.2),(1.6,-.62),(2.22,-.62),(2.22,-.2)],.21,'N',0,.02);tam([(2.2,-.19),(2.32,-.2),(2.31,-.32),(2.22,-.33)],.12,'N',0,.01)
+    bo('pk_dan_trong');X,Z,R=1.98,-1.0,.62
+    tam([(1.6,-.2),(1.6,-.5),(2.22,-.5),(2.22,-.2)],.21,'N',0,.02);tam([(2.2,-.19),(2.32,-.2),(2.31,-.32),(2.22,-.33)],.12,'N',0,.01)
     tam([(1.6,-.27),(1.54,-.29),(1.54,-.36),(1.61,-.37)],.16,'N',0,.008);tru((1.72,0,-.17),(2.06,0,-.155),.036,'C',8)
     k=len(bo_nay())                                                                                   # trống dựng quanh trục X rồi xoay sang trục Y; mặt có vòng ở bên phải (-Y)
     tien([(-.26,R-.05),(-.25,R),(-.12,R),(-.11,R-.02),(-.09,R-.02),(-.08,R),(.08,R),(.09,R-.02),(.11,R-.02),(.12,R),(.25,R),(.26,R-.05)],'N',14)   # vành có hai rãnh
@@ -203,10 +203,9 @@ def dan_trong():
 def ray_nap():
     """Thanh ray đặt lên nắp thân máy để gắn kính dùng chung (đi cùng kính)."""
     tam([(.55,.42),(.55,.485),(1.95,.485),(1.95,.42)],.12,'R_thep',0,.01)
-    for q in(-1,1): tam([(.6,.18),(.6,.46),(1.9,.46),(1.9,.18)],.02,'R_thep',q*.155,.004)
     for i in range(13): hop(.63+i*.105,.5,.055,.03,.15,'R_thep',0,0)
 def gan():
-    D=DN[0];return {'kinh':(1.25,0,.515),'dau':(6.43+D,0,0,.072)}
+    D=DN[0];return {'kinh':(1.25,0,.515),'dau':(6.43+D,0,0,.065)}
 GAN=gan()
 # ---------------- lắp ráp ----------------
 PK=dict(bang=dict(go=bang_go,gap=bang_gap,nhua=bang_nhua),op=dict(go=op_go,nhua=op_nhua,ray=op_ray),dan=dict(dai=dan_dai,trong=dan_trong,cam=dan_cam))
@@ -227,10 +226,11 @@ TEN_KHAU='RPK: súng máy hạng nhẹ khung AK, chân chống gập liền thâ
 DAI=8.6
 CAU_HINH={'mac_dinh':['bang_go','op_go','dan_dai'],
  'hien_dai':['bang_nhua','op_ray','dan_trong','kinh_holo','dau_ham_giat','chan_mo'],
- 'gap':['bang_gap','op_nhua','dan_cam','kinh_cham_do_ong','dau_chup_lua'],
- 'giam_thanh':['bang_go','op_go','dan_dai','dau_giam_thanh'],
+ 'gap':['bang_gap','op_nhua','dan_dai','kinh_cham_do_ong','dau_chup_lua'],
+ 'giam_thanh':['bang_go','op_go','dan_cam','dau_giam_thanh'],
  'nong_dai':['bang_go','op_go','dan_dai','nong_dai'],
  'tran':[]}
+KIEM_LAP_CHO={'pk_kinh_pso':'kính kẹp hông: chân kính xuống tới ray hông nên tia đo xuất phát trong thân máy; ống kính thật nằm sát nắp, đỉnh núm chỉnh cao khoảng 45 mm trên nắp'}
 if AK: CAU_HINH['pso']=['bang_go','op_go','dan_dai','kinh_pso','chan_mo']
 THAO=dict(nap=(0,0,.8),khoa_nong=(-.2,0,.55),can_chon=(0,-.5,0),co=(0,0,-.45),lay_bang=(0,0,-.5),tay_cam=(-.3,0,-1.0),nong=(1.2,0,0),dau_nong=(2.2,0,0),
           ong_hoi=(.6,0,.7),chan_chong=(2.0,0,-.8),chan_trai=(2.0,.3,-1.1),chan_phai=(2.0,-.3,-1.1),bang=(-1.6,0,0),op=(.5,0,-.9),dan=(.3,0,-1.4),dau=(2.4,0,0),kinh=(0,0,1.0))
