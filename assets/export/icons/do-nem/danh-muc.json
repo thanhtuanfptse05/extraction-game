@@ -1,0 +1,13 @@
+[
+  {"tep": "nm1.png", "ma": "NM1", "ten": "Lựu đạn lon", "anh": "Can grenade"},
+  {"tep": "nm2.png", "ma": "NM2", "ten": "Lựu đạn nổ", "anh": "Frag grenade"},
+  {"tep": "nm3.png", "ma": "NM3", "ten": "Hộp khói sơn", "anh": "Paint can smoke"},
+  {"tep": "nm4.png", "ma": "NM4", "ten": "Lựu đạn khói", "anh": "Smoke grenade"},
+  {"tep": "nm5.png", "ma": "NM5", "ten": "Bó pháo choáng", "anh": "Firecracker bundle"},
+  {"tep": "nm6.png", "ma": "NM6", "ten": "Lựu đạn choáng", "anh": "Stun grenade"},
+  {"tep": "nm7.png", "ma": "NM7", "ten": "Chai lửa", "anh": "Firebomb bottle"},
+  {"tep": "nm8.png", "ma": "NM8", "ten": "Lựu đạn lửa", "anh": "Incendiary grenade"},
+  {"tep": "cc1.png", "ma": "CC1", "ten": "Dao găm", "anh": "Combat knife"},
+  {"tep": "cc2.png", "ma": "CC2", "ten": "Rìu nhỏ", "anh": "Hatchet"},
+  {"tep": "cc3.png", "ma": "CC3", "ten": "Xẻng gấp", "anh": "Folding shovel"}
+]

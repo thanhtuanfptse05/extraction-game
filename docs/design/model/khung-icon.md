@@ -46,4 +46,5 @@ Món phẳng nằm ngang (bộ đồ nghề, giấy tờ) ngả về phía máy 
 - 21 icon balo (Tuán duyệt 25/12/2026, D-123) nằm ở `assets/export/icons/balo/`, chụp từ công thức model bằng `tools/models/balo/icon_balo.py`, balo để riêng và quai cong ra sau.
 - 10 icon túi đeo ngực, 5 bậc mỗi bậc 2 kiểu (Tuán duyệt 25/12/2026, D-123), nằm ở `assets/export/icons/tui-nguc/`, dựng bằng `tools/icons/tui_nguc/`. Túi đeo ngực chỉ có icon, không có model game (Tuán chốt 25/12/2026). Số ngăn nhìn thấy trên hình bằng số ngăn dùng nhanh của bậc.
 - `assets/export/icons/bo-sua/`: 7 icon bộ sửa giáp và 7 icon bộ sửa mũ (Tuán duyệt 25/12/2026, D-124). Công thức `tools/icons/bo_sua/`. Cùng cấp dùng chung một hình, chỉ khác miếng dán: nền vàng hình áo là giáp, nền xanh hình mũ là mũ.
+- `assets/export/icons/do-nem/`: 8 icon đồ ném và 3 icon cận chiến (chờ Tuán duyệt). Công thức `tools/icons/do_nem/`. Model nhóm này đẽo góc, màu trầm nên icon dựng riêng, bo tròn; chụp thẳng từ model thì lạc khỏi kiểu B (Tuán trả lại bản đó 25/12/2026).
 - Icon súng chưa thử với khung này. Món dài như súng có thể cần cỡ hoặc góc riêng.
