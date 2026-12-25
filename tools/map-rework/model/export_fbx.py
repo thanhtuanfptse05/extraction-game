@@ -27,7 +27,7 @@ VA_CHAM = {
         fence_tre dock_rail rail_buffer pump_big excavator tank_h cart trailer tractor""".split(),
     "Box": """floor_16 wall_go_solid wall_tre_solid post_go post_tre dock_deck dock_post loot_safe loot_crate_mil radio_rack control_panel woodpile lumber_stack
         hay_bale stall_table sink desk""".split(),
-    "Khong": "fern lily crop field_rows rail_bed rail_track nest bones basket".split(),
+    "Khong": "cloud_a cloud_b cloud_c cloud_d fern lily crop field_rows rail_bed rail_track nest bones basket".split(),
     "Cay": "tree_red bamboo_a bamboo_b".split(),
 }
 KIEU = {n: k for k, v in VA_CHAM.items() for n in v}

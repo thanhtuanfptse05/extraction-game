@@ -5,6 +5,7 @@
 
 local AssetService = game:GetService("AssetService")
 local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local PLACE = 136080559577270 -- Map Test 1
@@ -58,6 +59,19 @@ local function kho(): { [string]: BasePart }
 		end
 	end
 	return t
+end
+
+-- Mẫu mây khối: chép nhóm `sky` của KitMap sang ReplicatedStorage.MapSky để máy người chơi tự đặt lên trời
+-- (Controllers/CloudController). Trả về số mẫu.
+function D.may(): number
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	local nguon = assert(ServerStorage.KitMap:FindFirstChild("sky"), "Chưa có nhóm sky trong KitMap")
+	local dich = muc(ReplicatedStorage, "MapSky")
+	for _, mau in nguon:GetChildren() do
+		mau:Clone().Parent = dich
+	end
+	dich.Parent = ReplicatedStorage
+	return #dich:GetChildren()
 end
 
 local function khoi(ten: string, size: Vector3, cf: CFrame, nhom: string): Part

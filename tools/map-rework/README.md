@@ -33,7 +33,7 @@ export BPY_DIR=<thư mục bpy> MAP_KIT_BLEND=<thư mục .blend của bộ phon
 python3 -I model/export_blend.py models_b1 dot-1.blend dot-1.json
 python3 -I model/coplanar.py models_b1      # không in gì là đạt
 python3 -I model/sheet.py model/rows_b1.json dot-1.png 48 models_b1
-python3 -I model/export_fbx.py <thư mục ra>   # 97 tệp .fbx và kit-moi.json để tải lên Roblox
+python3 -I model/export_fbx.py <thư mục ra>   # mặc định đợt 1 đến 4, 97 tệp .fbx và kit-moi.json; mây: thêm models_b5
 ```
 
 Màu lấy theo tên trong `style.toml` của bộ phong cách, không viết mã màu trong script.
@@ -71,3 +71,9 @@ python3 -I ban-do/anh_ban_do.py dung/du-lieu/nen.npz dung/du-lieu/dung.json <th�
 `MAP_KIT_BLEND` trỏ tới thư mục có cả các tệp `.blend` của kit và tệp do `model/export_blend.py` xuất. Ra bốn ô 1024 điểm, bản đang dùng ở `docs/design/map-moi/ban-do/`. Mỗi lần dựng lại map thì chụp lại, tải lên và thay bốn mã `TILES` trong `src/Shared/Config/Map08Walk.luau`. Chỗ sửa tay trong Studio không có trong ảnh.
 
 Bộ nét cho mức phóng to: thêm `--diem 4096 --o 4`, lưu JPEG 92 ở `docs/design/map-moi/ban-do/net/` (`map08_net_<hàng>_<cột>.jpg`), mười sáu mã theo hàng vào `DETAIL` trong cùng tệp.
+
+## Trời và mây
+
+Mây là khối thật, không vẽ trên ảnh trời. Bốn mẫu ở `model/models_b5.py` (nhóm `sky`), tải lên như món khác rồi chạy `D.may()` để chép vào `ReplicatedStorage.MapSky`. Máy người chơi tự nhân ra và cho trôi (`Controllers/CloudController`, số ở `Config/Clouds`); không có `MapSky` thì không có mây.
+
+Ảnh trời chỉ còn dải màu: `python3 -I troi/anh_troi.py <thư mục ra>`, bản đang dùng ở `docs/design/map-moi/troi/`. Sáu mã đưa vào `D.anh_sang`.
