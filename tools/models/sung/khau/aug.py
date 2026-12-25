@@ -15,7 +15,10 @@ Không làm: tay cầm gập dưới nòng (chủ dự án bỏ 25/12/2026), ch�
 LỖI ĐÃ BIẾT:
 - Bề dày ngang (trục Y) là số ước theo súng thật cùng loại; ảnh ba phần tư không cho đọc.
 - Phụ kiện bày rời trong ảnh mẫu được vẽ nhỏ hơn thân khoảng 0,72 lần, nên trong ảnh chụp kiểu "so" chúng to hơn ảnh mẫu; chỉ thân được chồng bóng dáng.
-- Rãnh trên vỏ, lỗ ốc nhỏ và nếp gấp của mặt nhựa trong ảnh mẫu chỉ dựng một phần."""
+- Rãnh trên vỏ, lỗ ốc nhỏ và nếp gấp của mặt nhựa trong ảnh mẫu chỉ dựng một phần; vỏ khối hơn ảnh mẫu (ảnh mẫu bo mềm hơn).
+- Băng đạn trong: đạn bên trong thấy mờ hơn ảnh mẫu.
+- Khóa nòng nằm trong báng nên ảnh "mo" chỉ thấy băng đạn rút; khóa nòng lùi chỉ thấy ở ảnh tháo rời.
+- Chỗ còn lệch bóng dáng: lòng móc dưới báng, mép trước tay cầm, đầu thân nhôm."""
 from kit import *
 import math
 import phu_kien_chung as C
