@@ -152,11 +152,18 @@ Súng không có băng đạn rời hoặc không nhả vỏ thì bỏ điểm t
 
 | Mục | Số | Mức chắc |
 |---|---|---|
-| Tam giác, thân trần | không quá 4.000 | TẠM, chưa thử trong Roblox |
-| Tam giác, lắp đủ phụ kiện | không quá 6.000 | TẠM. Mẫu gốc 2 đang 7.000 đến 7.900, phải giảm trước khi vào game |
-| Một phụ kiện | không quá 800 | TẠM |
+| Kính ngắm nhỏ (chấm đỏ, toàn ảnh) | tối đa 1.200 đến 1.800 tam giác | chủ dự án đặt 2026-12-25, chưa thử trong Roblox |
+| Ống ngắm dài, lăng kính 4x | tối đa 1.800 đến 2.500 tam giác | như trên |
+| Phụ kiện khác (báng, băng đạn, đầu nòng) | tối đa 1.000 đến 1.200 tam giác mỗi món | như trên |
+| Thân súng và nòng | tối đa 4.500 đến 7.000 tam giác | như trên |
+| Cả khẩu lắp đủ | tối đa 10.000 đến 14.000 tam giác | như trên |
+| Số khối (MeshPart) mỗi phụ kiện | 1, tối đa 2 khi tách mặt thấu kính trong suốt | như trên |
 | Vật liệu | chỉ mã trong `vat_lieu.py` | chốt |
 | Cỡ trong game, điểm cầm, gốc, hướng | do người làm phần Roblox quyết khi đưa vào game | chưa làm |
+
+Các mức trên thay trần cũ 4.000, 6.000 và 800. Cách đạt mức (chủ dự án đặt 2026-12-25): dựng bản nét trước, dùng nó làm bản gốc, rồi hạ xuống bản nhẹ và in chi tiết (khía, ốc, mép bo, bóng khe) sang; không ép dựng thẳng bản ít tam giác. Bỏ mặt khuất. Bản nhẹ tô phẳng giữ mặt vát hay tô mịn có in chi tiết: đang chờ chủ dự án chọn.
+
+Khi đưa vào Studio: `RenderFidelity` để `Automatic` hoặc `Performance`; `CollisionFidelity` để `Box`; tắt `CanCollide`, `CanTouch`, `CanQuery` trên mọi phụ kiện; tắt `CastShadow` trên phụ kiện nhỏ.
 
 ## 9. Quy trình một khẩu
 
@@ -227,7 +234,7 @@ Là **ví dụ đã duyệt của phong cách**, không phải khuôn để ché
 ## 13. Chưa làm, chưa thử
 
 - Chưa khẩu nào theo khung này vào Roblox: vật liệu mới đúng trong ảnh Blender. Cách đưa sang Roblox (màu, độ nhám, cạnh mòn) phải thử ở khẩu đầu tiên.
-- Trần tam giác ở mục 8 và các ngưỡng ghi TẠM ở mục 11 là số thử.
+- Mức tam giác ở mục 8 chưa đo trong Roblox; các ngưỡng ghi TẠM ở mục 11 là số thử.
 - Chuẩn khớp mới thử trên khối thử khớp với 13 món dùng chung (kiểm đạt, đã soi ba góc). Chưa khẩu thật nào dựng theo chuẩn này: bốn khẩu làm thử trước (súng lục, tiểu liên, súng trường có ray, súng khóa nòng báng gỗ), xong mới áp cho các khẩu còn lại. Hai mẫu gốc ở mục 12 dựng trước chuẩn khớp và không theo nó.
 - Súng không có ray (súng lục, súng báng gỗ cũ): kính của bộ dùng chung chỉ lắp khi khẩu có một đoạn ray chuẩn như đồ thật (đế ray); không thì khẩu tự dựng kính riêng của nó trong `PK`.
 - Bước xuất (FBX từng mảnh, bảng điểm gắn JSON theo trục Roblox, nhập lại để đo) và bước lắp trong Studio của hướng dẫn chưa làm; mã mẫu ở hai bước đó trong hướng dẫn chưa chạy thử.
