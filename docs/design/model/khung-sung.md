@@ -243,7 +243,7 @@ Là **ví dụ đã duyệt của phong cách**, không phải khuôn để ché
 
 ## 13. Chưa làm, chưa thử
 
-- **Kiểu mặt vát có in chi tiết:** chủ dự án đã duyệt bốn kính mẫu (`holo`, `cham_do_ong`, `ong_dai`, `lang_kinh`). Sáu kính kia và ba đầu nòng đã dựng lại cùng kiểu, chờ duyệt hình. Chưa thử đưa ảnh in và mặt kính vào Roblox.
+- **Kiểu mặt vát có in chi tiết:** chủ dự án đã duyệt bốn kính mẫu (`holo`, `cham_do_ong`, `ong_dai`, `lang_kinh`). Sáu kính kia và ba đầu nòng dựng lại cùng kiểu, duyệt hình ngày 25/12/2026, dùng cho mọi khẩu. Chưa thử đưa ảnh in và mặt kính vào Roblox.
 - Chưa khẩu nào theo khung này vào Roblox: vật liệu mới đúng trong ảnh Blender. Cách đưa sang Roblox (màu, độ nhám, cạnh mòn) phải thử ở khẩu đầu tiên.
 - Mức tam giác ở mục 8 chưa đo trong Roblox; các ngưỡng ghi TẠM ở mục 11 là số thử.
 - Chuẩn khớp mới thử trên khối thử khớp với 13 món dùng chung (kiểm đạt, đã soi ba góc). Chưa khẩu thật nào dựng theo chuẩn này: bốn khẩu làm thử trước (súng lục, tiểu liên, súng trường có ray, súng khóa nòng báng gỗ), xong mới áp cho các khẩu còn lại. Hai mẫu gốc ở mục 12 dựng trước chuẩn khớp và không theo nó.
