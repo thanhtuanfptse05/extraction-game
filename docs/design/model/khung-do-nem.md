@@ -69,3 +69,36 @@ Model cần `tools/models/sung/kit.py` và `vat_lieu.py` của PR 176. Chừng n
 | CC1 | Dao găm | `cc1-DaoGam` | 2,35 x 0,20 x 0,45 | 843 | Than |
 | CC2 | Rìu nhỏ | `cc2-RiuNho` | 2,60 x 0,21 x 1,09 | 762 | Than |
 | CC3 | Xẻng gấp | `cc3-XengGap` | 3,20 x 0,21 x 0,65 | 1157 | Luoi, Than |
+
+## Hoạt ảnh và hiệu ứng
+
+Tuán duyệt ngày 25/12/2026 (D-130). Bản xem đã duyệt: https://claude.ai/artifact/3FCbWsQQ1sdg6CviEuPPQw. Chưa có tiếng, chưa thử trong Roblox. Mọi số giây dưới đây là TẠM.
+
+| Mã | Hoạt ảnh | Món | Diễn | Rời tay | Hết |
+|---|---|---|---|---|---|
+| HA1 | Rút chốt rồi ném | NM2, 4, 6, 8 | tay trái giật chốt, tay phải đưa ra sau rồi vung qua vai; mỏ vịt bật ra khi rời tay | 0,91 | 1,58 |
+| HA2 | Châm lửa rồi ném | NM1, 3, 5, 7 | tay trái bật bật lửa châm dây, tay phải vung qua vai | 1,07 | 1,74 |
+| HA3 | Vung cận chiến | CC1 đến CC3 | chém chéo từ vai phải xuống hông trái; giơ hết cỡ ở 30%, trúng ở 44%, hết đà ở 57% của một nhát | | 0,60 / 0,75 / 0,68 mỗi nhát |
+
+- Giữ để ngắm: đứng ở tư thế tay ra sau, hiện đường bay và chỗ rơi, thả ra mới vung. Giữ không làm cháy ngắn thời gian nổ.
+- Thời gian nổ tính từ lúc rời tay: NM1 4, NM2 3, NM5 2,4, NM6 2,2. Hai số của loại choáng do Claude chọn, danh mục chưa ghi. Khói phun ngay khi nằm yên, lửa bùng ngay khi chạm đất.
+- Khuỷu và cổ tay trễ hơn vai 0,018 và 0,034 giây, như khung dùng đồ tiêu hao.
+
+| Mã | Hiệu ứng | Diễn | Hạt nhiều nhất cùng lúc |
+|---|---|---|---|
+| HU1 | Nổ | chớp, vòng sóng, cầu lửa nguội thành khói xám, bụi tỏa, đất đá văng, vết cháy; máy quay rung khi ở gần | 81 |
+| HU2 | Khói | phun từ lon, phồng thành mảng tròn, trôi nhẹ rồi tan; NM3 màu nâu, thưa dần từ giữa chừng | 74 (NM3), 106 (NM4) |
+| HU3 | Choáng | một chớp duy nhất, vòng sóng mỏng, khói mỏng; người trúng thấy màn trắng mờ dần và nhòe | 40 |
+| HU4 | Lửa | vỡ tung, lửa lan ra mép, thấp dần rồi tắt, để lại vết đen | 66 (NM7), 98 (NM8) |
+
+Hình hạt ở `assets/export/textures/do-nem/`: `hat.png` (8 x 4 ô 256: 4 cụm khói, 4 cụm lửa, 16 khung ngọn lửa, quầng, vệt, chớp), `vet.png` (vết cháy), `vong.png` (vòng sóng).
+
+Khi dựng trong Roblox:
+
+- Khói phải mềm, mép tan dần. Khói tô bậc cạnh cứng nhìn như đá, đã bỏ.
+- Choáng chỉ chớp một lần, không nhấp nháy. Có người chơi tắt rung màn hình thì tắt theo.
+- Hạt của Roblox có trần cỡ (nhớ là 10 stud, cần đối chiếu tài liệu). Cụm khói đã giữ dưới mức đó; quầng sáng lúc nổ và lúc choáng lớn hơn, phải làm bằng cách khác, ví dụ `BillboardGui`.
+- `hat.png` phải cắt lại theo cách chia khung của `ParticleEmitter`: khung lửa là một ảnh 4 x 4, mỗi cụm khói một ảnh.
+- Tầm nhìn bị khói che là luật của server, không dựa vào hạt trên máy người chơi.
+
+Dựng lại trang xem: `python tools/anim/nem/ghep.py --model THU_MUC --three three.min.js --ra THU_MUC`. `dang_nem.py` giải tư thế ra góc khớp vào `dang.json`, `xem/dien.js` là kịch bản, `xem/hat.js` là hiệu ứng, `kiem/` chụp ảnh để soát.

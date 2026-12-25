@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset=utf-8><canvas id=cv></canvas><script src=three.min.js></script><script src=dang.js></script><script src=may.js></script><script src=hat.js></script><script src=dien.js></script><script src=san.js></script><script src=may_quay.js></script><script>
+let R;const doi=ms=>new Promise(r=>setTimeout(r,ms));
+async function anh(ds,w,h,cot){if(!R){R=San.dung(document.getElementById('cv'));R.setPixelRatio(1);R.setSize(w,h,false);while(!Hat.sanSang())await doi(50)}else R.setSize(w,h,false);
+const hg=Math.ceil(ds.length/cot),c=document.createElement('canvas');c.width=w*cot;c.height=h*hg;const x=c.getContext('2d');let cu='';
+for(let i=0;i<ds.length;i++){const[ma,t,mq,giu,tam]=ds[i];const kh=ma+(giu?1:0);if(kh!==cu){San.chon(ma,await San.tai(ma),!!giu);cu=kh}const S=San.S,tt=typeof t==='string'?(t[0]==='n'?S.no:S.k.tha)+ +t.slice(1):t;San.tinh(tt,{tam});const cam=Quay[mq](S,tt,w/h,{goc:0});Hat.xep(cam);R.setViewport(0,0,w,h);R.render(San.C,cam);x.drawImage(R.domElement,i%cot*w,Math.floor(i/cot)*h);x.fillStyle='#000';x.font='13px sans-serif';x.fillText(ma+' '+t+' '+mq+' '+Hat.so(),i%cot*w+5,Math.floor(i/cot)*h+15)}return c.toDataURL('image/jpeg',.9)}
+</script>

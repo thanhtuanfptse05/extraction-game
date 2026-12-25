@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Hoạt ảnh và hiệu ứng đồ ném, cận chiến</title>
+<meta name="claude:search" content="Bản mẫu 3 hoạt ảnh (rút chốt ném, châm lửa ném, vung cận chiến) và 4 hiệu ứng (nổ, khói, choáng, lửa) cho 8 đồ ném, 3 vũ khí cận chiến của game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html{color-scheme:dark}
+body{margin:0;background:#10131f;color:#f5f1e6;font:500 16px/1.4 'Baloo 2',Nunito,sans-serif;overflow-x:clip}
+button{font:600 16px/1.1 'Baloo 2',Nunito,sans-serif;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:#343c54;color:#f5f1e6;cursor:pointer}
+button[aria-pressed=true]{background:#ffd35c;color:#10131f}
+button:focus-visible,input:focus-visible{outline:3px solid #ff6b57;outline-offset:2px}
+#loai{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 16px 8px}#loai button{font-size:clamp(14px,2.2vw,20px);font-weight:800;padding:0 4px;min-height:48px}
+#mon{display:flex;gap:8px;padding:0 16px 10px}
+#mon button{flex:0 1 250px;display:flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;text-align:left;font-size:16px;min-height:60px;background:#262d42;border:3px solid transparent;color:#f5f1e6}#mon button[aria-pressed=true]{border-color:#ffd35c}
+#mon img{width:46px;height:46px;flex:none;background:#f5f1e6;border-radius:8px}#mon small{display:block;color:#c9cede;font-weight:500;font-size:14px;margin-top:3px}
+#san{position:relative;height:min(60vh,680px);min-height:340px;background:#bcd3dd;overflow:hidden}
+#san canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.nh{position:absolute;top:12px;padding:2px 12px;border-radius:8px;background:#10131fcc;font-size:15px;font-weight:600;pointer-events:none;z-index:3}
+#n1{left:12px}#n2{left:calc(50% + 12px)}
+#cho{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:#10131f;text-align:center;padding:20px;pointer-events:none;z-index:4}
+#loa{position:absolute;left:50%;right:0;top:0;bottom:0;pointer-events:none;visibility:hidden;z-index:2}
+#thanh{position:relative;height:44px;margin:12px 16px 0;border-radius:10px;overflow:hidden;display:flex;background:#262d42}
+#thanh span{display:grid;place-items:center;font-size:14px;line-height:1;white-space:nowrap;overflow:hidden;border-right:2px solid #10131f;color:#10131f;font-weight:600}
+#thanh span:nth-of-type(1){background:#8fb7d9}#thanh span:nth-of-type(2){background:#aab0c0}#thanh span:nth-of-type(3){background:#ffd35c;border:0}
+#kim{position:absolute;top:0;bottom:0;width:3px;background:#ff6b57}
+#tua{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}#tua:focus-visible+#kim{width:7px}
+#ghi{margin:6px 16px 0;font-size:16px;color:#dfe2ec;max-width:75ch;min-height:2.8em}
+#dk{display:flex;gap:8px;padding:10px 16px 24px;flex-wrap:wrap}#phat{width:92px}
+@media(max-width:700px){#san{height:min(136vw,70vh)}#loai{gap:5px;padding:10px 12px 8px}#mon{padding:0 12px 10px}#mon button{flex:1 1 0;font-size:15px}#mon.ba button{flex-direction:column;align-items:flex-start;gap:4px;padding:5px 8px}#mon.ba small{font-size:13px}#dk button{flex:1 1 40%;padding:0 6px}.nh{font-size:14px;padding:2px 8px;top:8px}#n1{left:8px}#n2{left:8px;top:calc(50% + 8px)}#loa{left:0;top:50%}}
+</style></head><body>
+<div id="loai" role="group" aria-label="Loại"></div>
+<div id="mon" role="group" aria-label="Món"></div>
+<div id="san"><canvas id="cv" aria-label="Nhân vật ném hoặc chém, xem từ sau lưng và xem cận cảnh"></canvas><div id="loa"></div><div id="cho">Đang tải…</div><div class="nh" id="n1">Trong game</div><div class="nh" id="n2">Cận cảnh</div></div>
+<div id="thanh"><span></span><span></span><span></span><input id="tua" type="range" min="0" max="1" step="0.001" value="0" aria-label="Tua"><i id="kim"></i></div>
+<p id="ghi"></p>
+<div id="dk"><button id="phat">Dừng</button><button id="cham" aria-pressed="false">Chậm</button><button id="nham" aria-pressed="false">Giữ để ngắm</button><button id="tam" aria-pressed="false">Hiện tầm</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="dang.js"></script><script src="may.js"></script><script src="hat.js"></script><script src="dien.js"></script><script src="san.js"></script><script src="may_quay.js"></script>
+<script>
+(async () => {
+  const $ = i => document.getElementById(i), cho = t => { $('cho').textContent = t; };
+  if (!window.THREE) return cho('Trình duyệt chưa tải được thư viện 3D. Bạn tải lại trang nhé.');
+  const it = matchMedia('(prefers-reduced-motion:reduce)').matches, san = $('san'), so = x => String(Math.round(x * 100) / 100).replace('.', ','), R = San.dung($('cv')), nho = {};
+  let ma, t = 0, chay = !it, cham = 1, giu = false, tam = false, goc = 0, w = 1, h = 1, cu = 0, can = true, S = null;
+  const nut = (b, x) => b.setAttribute('aria-pressed', x), phat = x => { chay = x; $('phat').textContent = x ? 'Dừng' : 'Phát'; };
+  function co() { const r = san.getBoundingClientRect(); w = Math.round(r.width); h = Math.round(r.height); R.setPixelRatio(Math.min(w < 700 ? 1.6 : 2, devicePixelRatio)); R.setSize(w, h, false); can = true; }
+  new ResizeObserver(co).observe(san); co();
+  const CHU = {
+    no: M => `Nổ ${so(M.no)} giây sau khi ném, bán kính ${M.R} stud.`, khoi: M => `Khói dày trong ${M.dai} giây, bán kính ${M.R} stud${M.cham ? ', thưa dần từ giữa chừng' : ''}.`,
+    choang: M => `Choáng ${so(M.dai)} giây, bán kính ${M.R} stud. Bên phải là mắt người bị choáng. Có một chớp sáng.`, lua: M => `Vỡ là cháy, ${M.dai} giây, bán kính ${M.R} stud, lửa thấp dần rồi tắt.`, can: M => `Chém chéo từ vai phải xuống hông trái, ${so(M.nhat)} giây một nhát. Đang diễn 3 nhát liền.` };
+  async function mo(m) {
+    ma = m; const M = MON[m], l = M.loai; nho[l] = m; [...$('loai').children].forEach(b => nut(b, b.dataset.k === l));
+    const ds = Object.entries(MON).filter(x => x[1].loai === l); if ($('mon').dataset.l !== l) { $('mon').dataset.l = l; $('mon').className = ds.length > 2 ? 'ba' : ''; $('mon').textContent = ''; for (const [k, v] of ds) { const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span'), n = document.createElement('small'); b.dataset.k = k; i.src = 'icon/' + k + '.webp'; i.alt = ''; s.textContent = v.ten; n.textContent = v.phu; s.append(n); b.append(i, s); b.onclick = () => { mo(k); if (!it) phat(true); }; $('mon').append(b); } }
+    [...$('mon').children].forEach(b => nut(b, b.dataset.k === m)); $('nham').hidden = $('tam').hidden = l === 'can';
+    let q; try { q = await San.tai(m); } catch (e) { console.error(e); if (ma === m) cho('Không tải được model này. Bạn chọn lại nhé.'); return; } if (ma !== m) return;
+    S = San.chon(m, q, giu); const s = $('thanh').children, p = S.can ? [S.k.dau, 0, S.dai - S.k.dau] : [S.k.tha, S.no - S.k.tha, S.dai - S.no]; p.forEach((x, i) => { s[i].style.width = x / S.dai * 100 + '%'; s[i].style.display = x ? '' : 'none'; }); ['Rút', '', '3 nhát'].forEach((x, i) => { s[i].textContent = S.can ? x : [S.dai > 11 ? 'Ném' : M.cham ? 'Châm, ném' : 'Rút chốt, ném', 'Bay', LOAI[l]][i]; });
+    [...s].slice(0, 3).forEach(x => { x.style.color = ''; if (x.scrollWidth > x.clientWidth) x.style.color = 'transparent'; });
+    $('ghi').textContent = M.ten + ': ' + CHU[l](M); $('tua').max = S.dai; t = it ? (S.can ? S.k.dau + .44 * M.nhat : S.no + .4) : 0; can = true; cho('');
+  }
+  function ve() {
+    San.tinh(t, { tam }); const l = S.M.loai, doc = w < 700, a = doc ? w : w / 2, b = doc ? h / 2 : h, s = S.can ? -1 : t - S.no, bay = S.can ? -1 : t - S.k.tha, q = S.can || bay < .42 ? 'can' : l === 'choang' && s > -.55 ? 'mat' : 'roi';
+    $('n2').textContent = { can: 'Cận cảnh', roi: 'Chỗ rơi', mat: 'Mắt người bị choáng' }[q]; $('kim').style.left = Math.min(1, t / S.dai) * 100 + '%'; $('tua').value = t;
+    const L = $('loa').style; if (q === 'mat' && s > 0) { const x = s / S.M.dai, tr = Math.min(1, s / .05) * (1 - Hat.mem(.06, .55, x)), mo_ = 9 * (1 - Hat.mem(.35, 1, x)); L.visibility = 'visible'; L.background = `rgba(255,255,255,${(.96 * tr).toFixed(3)})`; L.backdropFilter = L.webkitBackdropFilter = `blur(${mo_.toFixed(1)}px) saturate(${(.35 + .65 * Hat.mem(.3, 1, x)).toFixed(2)})`; } else L.visibility = 'hidden';
+    R.setScissorTest(true); [['sau', 0, doc ? b : 0], [q, doc ? 0 : a, 0]].forEach(([k, x, y]) => { const c = Quay[k](S, t, a / b, { goc }), bv = San.bia().goc, v = bv.visible; if (k === 'mat') bv.visible = false; Hat.xep(c); R.setViewport(x, y, a, b); R.setScissor(x, y, a - (doc || x ? 0 : 2), b - (doc && !y ? 2 : 0)); R.render(San.C, c); bv.visible = v; });
+  }
+  const khung = n => { const d = Math.min(.05, (n - cu) / 1000 || 0) * cham; cu = n; if (S && S.ma === ma) { if (chay) { t += d; if (t > S.dai + .4) t = 0; can = true; } if (can) { can = false; const z = t; t = Math.min(t, S.dai); ve(); t = z; } } if (!window.DUNG) requestAnimationFrame(khung); };
+  for (const [k, v] of Object.entries(LOAI)) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = v; b.onclick = () => { mo(nho[k] || Object.keys(MON).filter(m => MON[m].loai === k).slice(k === 'can' ? 0 : 1)[0]); if (!it) phat(true); }; $('loai').append(b); }
+  $('phat').onclick = () => phat(!chay); $('tua').oninput = e => { t = +e.target.value; phat(false); can = true; };
+  $('cham').onclick = e => { cham = cham === 1 ? .3 : 1; nut(e.target, cham !== 1); }; $('nham').onclick = e => { giu = !giu; nut(e.target, giu); mo(ma); }; $('tam').onclick = e => { tam = !tam; nut(e.target, tam); can = true; };
+  let kx = null; $('cv').onpointerdown = e => { kx = e.clientX; $('cv').setPointerCapture(e.pointerId); }; $('cv').onpointermove = e => { if (kx === null) return; goc -= (e.clientX - kx) * .01; kx = e.clientX; can = true; }; $('cv').onpointerup = $('cv').onpointercancel = () => { kx = null; };
+  const doi = () => new Promise(r => { const f = () => Hat.sanSang() ? r() : setTimeout(f, 40); f(); }); await Promise.all([mo('nm2'), doi()]); phat(!it); window.THU = { mo, dat(x) { phat(false); t = x; can = true; }, khung, get S() { return S; } }; if (!window.DUNG) requestAnimationFrame(khung);
+})();
+</script></body></html>
