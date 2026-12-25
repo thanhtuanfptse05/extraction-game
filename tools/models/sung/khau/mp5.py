@@ -445,7 +445,7 @@ CAU_HINH={'mac_dinh':[],
           'gon':['bang_gap','op_gan','dan_thang','dau_ba_chau','kinh_cham_do_ong'],
           'dac_nhiem':['bang_co_dinh','op_ray','dan_doi','dau_ba_chau','kinh_holo'],
           'ho_tro':['op_ray','dan_trong','kinh_lang_kinh']}
-THAO=dict(cum_co=(0,0,-1.0),co=(0,0,-1.6),khoa_nong=(-.4,0,.9),tay_lay_dan=(0,0,.8),nong=(1.6,0,0),de_ray=(0,0,.75),
+THAO=dict(cum_co=(0,0,-1.0),co=(0,0,-1.6),khoa_nong=(-1.75,0,1.0),tay_lay_dan=(0,0,.8),nong=(1.6,0,0),de_ray=(0,0,.8),
           bang=(-1.2,0,0),op=(0,0,-1.4),dan=(.0,0,-2.1),dau=(1.5,0,0),kinh=(0,0,1.5))
 MO=dict(khoa_nong=(-.42,0,0),tay_lay_dan=(-.62,0,0),dan=(0,0,-1.1))   # kéo tay lên đạn về sau kéo khóa nòng mở cửa thoát vỏ; băng rút thẳng xuống
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 38 độ, chúc 17 độ, gần như chiếu song song; góc xoay thừa -0,18 độ.
