@@ -17,7 +17,8 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang (trục Y) là số ước. Ảnh mẫu không thật đúng hình học: mặt trên khóa trượt cao dần 4 mm về trước, mặt trên nòng hạ dần 3 mm; ở đây theo ảnh.
 - Chuẩn khớp cần cổ nòng ở miệng nòng, nên nòng có đoạn ren thò 12 mm trước khối đầu nòng, mặc định đậy vòng che ren; súng gốc trong ảnh không có.
 - Ray trên nòng theo chuẩn khớp rộng 21 mm, rộng hơn ray trong ảnh (khoảng 15 mm).
-- Ốp cao su là hai tấm và một dải bọc trước có gờ ngón tay; lưng tay cầm để trơn (ảnh bọc cả lưng).
+- Ốp cao su là một vỏ bọc quanh tay cầm, gờ ngón tay dựng thật; mặt nhám lấm tấm của ảnh mẫu chưa in.
+- Băng đạn và ốp bày rời trong ảnh mẫu nhỏ hơn chỗ lắp khoảng 15%; ở đây dựng vừa súng.
 - Súng lục chỉ lắp hai kính chấm đỏ nhỏ: kính ống và kính toàn ảnh trong ảnh mẫu quá cao trên súng ngắn (kiem_lap.py).
 """
 from kit import *
@@ -31,8 +32,9 @@ DAI=2.73
 LOP='luc'
 WS,WK,WT,WG=.14,.13,.05,.11      # nửa bề dày: khóa trượt, khung trên, vòng cò, tay cầm (số ước)
 TH='R_thep'
-VAT_LIEU_RIENG={TH:dict(ten='Pistol Satin Gunmetal',kieu='thep',mau='5F6267'),'R_go':dict(ten='Grip Walnut',kieu='go',mau='7A4A2E',mau2='5A321D'),
-                'R_dong':dict(ten='Pistol Brass',kieu='thep',mau='C6A15E'),'R_cao_su':dict(ten='Grip Rubber',kieu='nhua',mau='2A2B2D'),'R_op':dict(ten='Grip Polymer',kieu='nhua',mau='2F3033')}
+KH='R_khung'           # khung tối hơn khóa trượt và nòng một chút, đo theo ảnh mẫu
+VAT_LIEU_RIENG={TH:dict(ten='Pistol Satin Gunmetal',kieu='thep',mau='74787D'),KH:dict(ten='Pistol Frame Gunmetal',kieu='thep',mau='585C61'),'R_go':dict(ten='Grip Walnut',kieu='go',mau='7E5640',mau2='573826'),
+                'R_dong':dict(ten='Pistol Brass',kieu='thep',mau='C6A15E'),'R_cao_su':dict(ten='Grip Rubber',kieu='nhua',mau='35373A'),'R_op':dict(ten='Grip Polymer',kieu='nhua',mau='383B3E')}
 
 # ---------------- băng đạn: trục nghiêng 8 độ theo tay cầm ----------------
 TRUC=math.radians(8);_T=math.tan(TRUC)
@@ -104,8 +106,9 @@ def khung():
     dao=[H.dun(CUA_SO,-.5,.5),H.dun(VONG_T,-.5,.5),_o_bang()]+vat(CUA_SO,WG,.014)+vat(VONG_T,WT,.01)
     dao+=[H.tien([(-.03,.012),(.03,.012)],(x,q*WG,z),'y',8) for x,z in((.058,-1.008),(.24,-1.138),(.36,-.50)) for q in(-1,1)]          # lỗ vít ốp
     dao+=[H.dun([(.085,-.258),(.135,-.258),(.135,-.278),(.085,-.278)],-.3,.3)]          # khe chốt ngang sau
-    dat(H.tru(o,*dao),TH)
+    dat(H.tru(o,*dao),KH)
 # ---------------- khóa trượt ----------------
+def _thu_B(zt,zb): return [(y*1.07,z) for y,z in bat(zt,zb,.115,.6,.06,.03,.7)]       # mặt cắt nòng nới 8 mm bề ngang: khe quanh nòng ở mặt trước khối sau
 KHIA=[.12+i*.062 for i in range(12)]
 def _ben(x,zt):
     return hai(lambda q:H.hop(x-.013,x+.013,q*(WS-.013),q*.3,-.215,zt))
@@ -119,7 +122,7 @@ def khoa_truot():
     dao=[d for x in KHIA for d in _ben(x,.06 if x>.46 else -.03)]
     dao+=[H.hop(.245,.295,-.2,.2,.18,.3)]                                                       # khe ngắm
     dao+=[H.dun([(.93,-.10),(1.25,-.10),(1.25,.0),(.93,.0)],-.3,-WS+.05)]                        # cửa thoát vỏ bên phải
-    dao+=[H.tien([(.6,.122),(1.0,.122)],n=12)]                                                  # lòng ôm nòng
+    dao+=[H.loft([(.80,_thu_B(.155,-.10)),(.95,_thu_B(.155,-.10))],'x')]                            # cửa ôm nòng, theo mặt cắt nòng
     dao+=[H.tien([(-.1,.022),(.03,.022)],(0,0,-.03),n=8),H.hop(-.1,.035,-.09,.09,-.20,-.17)]          # lỗ kim hỏa, rãnh trượt dưới đuôi
     dao+=hai(lambda q:H.hop(.92,2.08,q*(WS-.006),q*.3,-.135,-.125))                                  # rãnh dọc má khóa trượt
     dat(H.tru(k,*dao),TH)
@@ -146,7 +149,7 @@ def than_sung(co):
     khung();khoa_truot();an_toan();bua();_co();lay()
 
 # ---------------- nòng (Mount_Barrel): dựng ở chỗ lắp rồi đưa về quanh gốc ----------------
-def _B(zt,zb): return bat(zt,zb,.115,.42,.085,.03,.7)
+def _B(zt,zb): return bat(zt,zb,.115,.6,.06,.03,.7)
 def _F(zt,zb,w=WS): return bat(zt,zb,w,.55,.05,.06,.55)
 def _nong(d):
     o=H.loft([(.50,bat(.10,-.08,.09,.6,.03,.02)),(X_NONG+.02,bat(.10,-.08,.09,.6,.03,.02))],'x')            # buồng đạn trong khóa trượt
@@ -163,17 +166,32 @@ def nong_thuong(): _ve_goc('Mount_Barrel',lambda:_nong(0.))
 def nong_dai(): _ve_goc('Mount_Barrel',lambda:_nong(NONG['dai']))
 
 # ---------------- ốp tay cầm (Mount_GripPanel) ----------------
-OP=[(.16,-.40),(.58,-.40),(.60,-.70),(.55,-.97),(.50,-1.13),(.03,-1.13),(.02,-1.0),(.06,-.80),(.12,-.58)]
+OP=[(.15,-.43),(.152,-.53),(.142,-.594),(.116,-.683),(.085,-.773),(.048,-.864),(.016,-.955),(-.003,-1.043),(-.01,-1.13),(.01,-1.165),(.46,-1.165),
+    (.482,-1.109),(.499,-1.021),(.518,-.933),(.536,-.844),(.549,-.80),(.575,-.72),(.59,-.62),(.594,-.45),(.585,-.36),(.47,-.36),(.45,-.42),(.20,-.42)]   # theo mép tay cầm thu vào 2,5 mm, vấu trên phía trước
 def _tam(q,day,vat): return H.dun(OP,q*(WG-khop.LAN),q*(WG+day),'y',vat)
 def _op_tron():
-    for q in(-1,1): dat(H.gop(_tam(q,.04,.012),H.tien([(0,.07),(.012,.07),(.016,.062)],(.30,q*(WG+.038),-.80),'y',12,dau=q)),'R_op')
+    for q in(-1,1): dat(H.gop(_tam(q,.04,.016),H.tien([(0,.07),(.012,.07),(.016,.062)],(.30,q*(WG+.038),-.80),'y',12,dau=q)),'R_op')
 def _op_go():
     for q in(-1,1):
-        o=_tam(q,.045,.015);dat(o,'R_go')
-        for x,z in((.32,-.58),(.25,-1.02)): dat(H.tru(H.tien([(0,.022),(.008,.022),(.012,.017)],(x,q*(WG+.043),z),'y',8,dau=q),H.hop(x-.005,x+.005,-.4,.4,z-.03,z+.03)),TH)
-TRUOC=[(.64,-.66),(.69,-.72),(.65,-.79),(.67,-.86),(.63,-.92),(.64,-.99),(.59,-1.06),(.56,-1.11),(.53,-1.11),(.56,-.70)]     # dải bọc trước, ba gờ ngón tay
+        o=_tam(q,.045,.018);dat(o,'R_go')
+        for x,z in((.36,-.55),(.24,-1.05)): dat(H.tru(H.tien([(0,.024),(.008,.024),(.012,.018)],(x,q*(WG+.043),z),'y',8,dau=q),H.hop(x-.005,x+.005,-.4,.4,z-.03,z+.03)),TH)
+def _tra(B,z):
+    """Tra bảng [(z, x)] từ trên xuống, nội suy thẳng."""
+    if z>=B[0][0]: return B[0][1]
+    for (a,p),(b,q) in zip(B,B[1:]):
+        if a>=z>=b: return p+(q-p)*(a-z)/(a-b)
+    return B[-1][1]
+_SAU=[(z,x) for x,z in TAY[2:17]];_TRUOC=[(z,x) for x,z in TAY[::-1][:12]]
+GO=[(-.70,0),(-.745,.035),(-.79,0),(-.84,.035),(-.89,0),(-.94,.03),(-.99,0)]          # gờ ngón tay trên dải trước
 def _op_cao_su():
-    o=H.gop(_tam(-1,.06,.02),_tam(1,.06,.02),H.dun(TRUOC,-(WG+.05),WG+.05,'y',.02))
+    """Ốp cao su bọc quanh tay cầm: một vỏ liền, gờ ngón tay phía trước, đế loe; lòng khoét theo thân băng để không đụng băng đạn."""
+    tram=[]
+    for z in(-.42,-.47,-.55,-.62,-.70,-.745,-.79,-.84,-.89,-.94,-.99,-1.05,-1.12,-1.17,-1.205):
+        r=_tra(_SAU,z)-.028;f=_tra(_TRUOC,z)+.03+_tra(GO,z) if z<-.62 else .63
+        w=WG+.045+(.012 if z<-1.15 else 0);c=.04
+        tram.append((z,[(r+c,-w),(f-c,-w),(f,-w+c),(f,w-c),(f-c,w),(r+c,w),(r,w-c),(r,-w+c)]))
+    o=H.loft(tram,'z')
+    o=H.tru(o,H.loft([(z,_mc_bang(z,-.006)) for z in(-1.5,-.30)],'z'),H.dun(VONG_T,-.5,.5),H.hop(.60,1.3,-.5,.5,-.70,-.2))
     dat(o,'R_cao_su')
 def optay_tron(): _ve_goc('Mount_GripPanel',_op_tron)
 def optay_go(): _ve_goc('Mount_GripPanel',_op_go)
@@ -188,7 +206,7 @@ def _bang(day,dai=False):
     if dai: dat(H.loft([(day+.21,_mc_bang(day+.21,-.008,None,.026)),(day+.005,_mc_bang(day+.005,-.016,None,.03))],'z'),TH)        # ống bọc nối dài
     e=.02+(.02 if dai else 0)
     dat(H.loft([(day-.05,_mc_bang(day-.05,-e+.01,None,.03)),(day-.035,_mc_bang(day-.035,-e)),(day-.008,_mc_bang(day-.008,-e)),(day+.004,_mc_bang(day+.004,-e+.008))],'z'),TH)   # đế băng
-    x=xb(-.28)+.05;dat(H.tien([(0,.028),(.12,.028),(.16,.022),(.19,.012),(.20,.004)],(x,0,-.275),n=10),'R_dong')     # viên trên cùng
+    x=xb(-.31)+.045;dat(H.tien([(0,.054),(.17,.054),(.215,.046),(.25,.032),(.272,.012)],(x,0,-.307),n=10),'R_dong')     # viên .50 trên cùng, nằm giữa hai môi băng
 def dan_7(): _ve_goc('Mount_Mag',lambda:_bang(-1.26))
 def dan_dai(): _ve_goc('Mount_Mag',lambda:_bang(-1.46,True))
 
@@ -219,7 +237,8 @@ def net_optay_tron():
 NET=dict(optay_tron=net_optay_tron)
 
 # kiểu chụp "so": phụ kiện bày rời đúng chỗ trong ảnh mẫu. Neo: điểm trên phụ kiện (ở vị trí lắp) và điểm ảnh tương ứng trên ảnh mẫu 1344x756
-BAY={'nong_dai':((X_MAT+NONG['dai'],0,0),(1262,333)),'nong_thuong':((2.44,0,0),(852.8,358.4)),
+# nòng gốc neo ở điểm nằm đúng khoảng cách nhìn của máy ảnh, để nó đứng yên tại chỗ lắp
+BAY={'nong_dai':((X_MAT+NONG['dai'],0,0),(1262,333)),'nong_thuong':((1.2,0,0),(645.802,321.195)),
      'optay_tron':((.30,0,-.78),(128,455)),'optay_go':((.30,0,-.78),(238,465)),'optay_cao_su':((.30,0,-.78),(345,505)),
      'dan_7':((.365,0,-.75),(680,585)),'dan_dai':((.345,0,-.85),(792,582)),
      'kinh_cham_do_nho':((1.66,0,.145),(483,176)),'dau_ham_giat':((_dau(0),0,0),(946,383)),'dau_giam_thanh':((_dau(0),0,0),(944,483))}
