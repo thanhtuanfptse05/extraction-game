@@ -7,7 +7,7 @@ local Map08 = require("./Map08")
 local RaidLayout = require("../Util/RaidLayout")
 
 local shapes: { RaidLayout.MinimapShape } = {}
-for _, shape in Map08.minimap or {} do
+for _, shape in Map08.minimap or ({} :: { RaidLayout.MinimapShape }) do
 	if shape.kind ~= "building" then -- nhà đã xếp lại, chỉ giữ hồ và tên khu
 		table.insert(shapes, shape)
 	end
