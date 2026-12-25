@@ -228,11 +228,11 @@ def gate_farm(m):
 @model('modular_kit', note='quay cho 12 x 8, mai bat soc')
 def stall_frame(m):
     for x in (-5.6, 5.6):
-        m.box(x - 0.25, x + 0.25, -3.75, -3.25, 0, 7.6, 'go_dam')
-        m.box(x - 0.25, x + 0.25, 3.25, 3.75, 0, 9.4, 'go_dam')
+        m.box(x - 0.25, x + 0.25, -3.75, -3.25, 0, 7.92, 'go_dam')
+        m.box(x - 0.25, x + 0.25, 3.25, 3.75, 0, 9.72, 'go_dam')
     m.box(-5.9, 5.9, -3.9, -2.5, 2.7, 3.1, 'go_nhat')
     m.box(-5.7, 5.7, -3.7, -3.4, 0.2, 2.7, 'go_cam')
-    m.box(-5.7, 5.7, 3.3, 3.6, 0.2, 9.0, 'go_cam', dv=-0.05)
+    m.box(-5.7, 5.7, 3.3, 3.6, 0.2, 9.66, 'go_cam', dv=-0.05)
     m.box(-5.5, 5.5, 2.0, 3.3, 4.6, 4.9, 'go_nhat', dv=-0.04)
     ang = math.degrees(math.atan2(9.4 - 7.6, 7.0))
     with m.push(at=(0, -4.6, 7.55), rot=(ang, 0, 0)):
@@ -241,7 +241,7 @@ def stall_frame(m):
             m.box(x, x + 2.1, 0, 9.4, 0, 0.22, 'do_dao_cu' if i % 2 == 0 else 'kem', j=0.03)
     for i in range(6):
         x = -6.3 + i * 2.1
-        m.box(x, x + 2.1, -4.72, -4.58, 6.55, 7.5, 'do_dao_cu' if i % 2 == 0 else 'kem', j=0.03)
+        m.box(x, x + 2.1, -4.72, -4.56, 6.55, 7.68, 'do_dao_cu' if i % 2 == 0 else 'kem', j=0.03)
     for x, c in ((-4.0, 'nghe'), (-1.6, 'do_dao_cu'), (0.9, 'co_dam')):
         m.boxc(x, -3.2, 3.1, 1.7, 1.1, 0.7, 'go_cam', rot=m.rng.uniform(-6, 6))
         m.boxc(x, -3.2, 3.8, 1.4, 0.8, 0.28, c, rot=m.rng.uniform(-6, 6))
@@ -288,7 +288,7 @@ def dam_gate(m):
         m.box(cx - 3.9, cx + 3.9, -5.2, -3.4, 9.5, 10.6, C('be_tong', 'muc_tim', 0.15))
         m.box(cx - 0.3, cx + 0.3, -4.6, -4.0, 0.32, 9.5, 'thep')
         m.cyl(cx, -3.4, 7.2, 1.3, 0.3, 'nghe', n=8, axis='y')
-        m.cyl(cx, -3.6, 7.2, 0.35, 0.6, 'thep', n=6, axis='y')
+        m.cyl(cx, -4.1, 7.2, 0.35, 1.15, 'thep', n=6, axis='y')
 
 
 # ---------------------------------------------------------------- duong ray

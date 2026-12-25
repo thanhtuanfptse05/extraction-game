@@ -101,6 +101,18 @@ def main(pkl, nen, ra):
     V = np.unique(V.round(2), axis=0)
     V = V[V[:, 1] != 0.04]
     H = LinearNDInterpolator(V[:, [0, 2]], V[:, 1])
+    ha_da = 0  # đá trên sườn dốc: hạ xuống để mép phía thấp không hở đất
+    for k in ("R1", "R2", "R3", "R4"):
+        for i in phan.get(k, []):
+            if not i[0].startswith(("rock_", "cliff_")):
+                continue
+            q = lib.KIT[i[0]]
+            a = math.radians(i[3])
+            chan_ = [(u, v) for u in (q["x0"] * 0.75, 0, q["x1"] * 0.75) for v in (q["y0"] * 0.75, 0, q["y1"] * 0.75)]
+            thap = H([(i[1] + u * math.cos(a) - v * math.sin(a), i[2] - u * math.sin(a) - v * math.cos(a)) for u, v in chan_])
+            y = min(i[4], round(float(np.nanmin(thap)) + 0.3, 2)) if np.isfinite(thap).any() else i[4]
+            ha_da += y < i[4]
+            i[4] = max(-0.2, y)
     zz, xx = np.mgrid[base.OZ - LE:base.OZ + flat.shape[0] + LE:2, base.OX - LE:base.OX + flat.shape[1] + LE:2] + 1.0
     cao = np.nan_to_num(H(xx, zz)).repeat(2, 0).repeat(2, 1)
     tuong, chan = bien(flat), tuong_doi(cao, flat)
@@ -141,7 +153,7 @@ def main(pkl, nen, ra):
     sat = [(p.id, x, z) for p in M["P"] + M["C"] for q in p.squads for x, z in q["pts"] if cach[int((z - base.OZ) * S + 20), int((x - base.OX) * S + 20)] < 1.2]
     cho = {p.id: dict(hom=[mon(i) for i in p.items if i["name"].startswith("loot_")], linh=p.squads)
            for p in M["P"] + M["C"]}
-    kq = dict(mon=sum(len(v) for v in phan.values()), tuong=len(tuong), chan=len(chan), kin=bool(not trong[0, 0]), lech_mat_di=round(float((trong ^ f4).sum() / f4.sum()), 4),
+    kq = dict(da_ha_xuong=ha_da, mon=sum(len(v) for v in phan.values()), tuong=len(tuong), chan=len(chan), kin=bool(not trong[0, 0]), lech_mat_di=round(float((trong ^ f4).sum() / f4.sum()), 4),
               chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, linh_nhich=nhich, con_hinh_hom=sum(i[0] in lib.HINH_HOM or i[0].startswith("loot_") for v in phan.values() for i in v), thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
     san = [base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2, flat.shape[1] + 40, flat.shape[0] + 40]
     json.dump(dict(style=info["style"], phan=phan, tuong=tuong, chan=chan, san=san, cho=cho), open(ra, "w"), ensure_ascii=False, separators=(",", ":"), default=float)

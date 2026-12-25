@@ -38,6 +38,15 @@ python3 -I model/export_fbx.py <thư mục ra>   # 97 tệp .fbx và kit-moi.jso
 
 Màu lấy theo tên trong `style.toml` của bộ phong cách, không viết mã màu trong script.
 
+Món gốc của bộ kit có lỗi hình thì sửa trong `model/sua_kit.py` (không đụng tệp `.blend` gốc), xuất bằng module `sua_kit`. Chỉ xuất vài món: thêm `--chi ten1,ten2`.
+
+Dò lỗi trước khi tải lên (BL là thư mục chứa mọi tệp `.blend`; tệp sửa đặt tên đứng đầu bảng chữ cái để được đọc trước):
+
+```
+for i in 0 1 2 3; do BL=<thư mục> python3 -I kiem/do_model.py $i 4 ro_$i.json & done; wait   # khối rời, mặt hở, mặt lộn trái
+for i in 0 1; do BL=<thư mục> python3 -I kiem/do_map.py $i 2 lo_$i.json & done; wait          # đồ lơ lửng, đá hở mép trên dốc
+```
+
 ## Nền và dựng trong Studio
 
 ```

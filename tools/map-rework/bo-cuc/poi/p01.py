@@ -6,7 +6,7 @@ p = Poi("P01", "Ga hàng", "Giàn cẩu bắc qua đường ray, cao 30",
 p.Z("A", "Sân ga", [(1452, -852), (1688, -852), (1688, -816), (1452, -816)], "soi")
 p.line("rail_bed", 1456, -838, 1672, -838)
 p.line("rail_track", 1456, -838, 1672, -838, y=0.25)
-p.many(("rail_buffer", 1454, -838, 0, 0.3), ("rail_buffer", 1674, -838, 180, 0.3))
+p.many(("rail_buffer", 1454, -838, 0, 0.05), ("rail_buffer", 1674, -838, 180, 0.05))
 p.many(("wagon_rail", 1482, -838, 0, 0.2), ("wagon_rail", 1506, -838, 0, 0.2), ("wagon_rail", 1560, -838, 0, 0.2), ("wagon_rail", 1648, -838, 180, 0.2))
 p.P("crane_gantry", 1604, -830, 90)
 p.many(("crates", 1530, -826, 0), ("pallet", 1538, -826, 10), ("barrels", 1580, -824, 0), ("cable_reel", 1618, -826, 20), ("cont_blue", 1590, -821.5, 0),

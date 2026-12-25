@@ -28,7 +28,7 @@ def lathe(m):
     m.box(2.4, 3.6, -0.7, 0.7, 3.2, 4.8, 'co_vit', dv=-0.05)
     m.cyl(2.0, 0, 4.3, 0.18, 0.5, 'thep', n=6, axis='x')
     m.box(-0.3, 1.1, -1.25, 0.9, 3.2, 3.9, STEEL(), dv=0.08)
-    m.cyl(0.4, -1.5, 3.2, 0.55, 0.16, 'nghe', n=8, axis='y')
+    m.cyl(0.4, -1.5, 3.2, 0.55, 0.32, 'nghe', n=8, axis='y')
     m.box(-3.4, -2.2, -1.18, -1.08, 3.6, 4.9, 'thep', j=0.02)
     m.box(-3.6, 3.6, 0.9, 1.3, 2.2, 2.5, STEEL(), dv=-0.05)
 
@@ -79,13 +79,13 @@ def net_rack(m):
     for x in (-4.0, 4.0):
         for s in (-1, 1):
             w = 0.15 if s > 0 else 0.12
-            m.box(x - w, x + w, -0.15, 0.15, 0, 5.6, 'go_dam', rot=(s * 17, 0, 0), about=(x, s * -1.6, 0))
+            m.box(x - w, x + w, s * 1.6 - 0.15, s * 1.6 + 0.15, 0, 5.65, 'go_dam', rot=(s * 17, 0, 0), about=(x, s * 1.6, 0))
     m.box(-4.6, 4.6, -0.16, 0.16, 5.1, 5.42, 'go_dam', dv=0.06)
     m.box(-3.6, 3.6, -0.06, 0.06, 1.4, 5.1, 'co_vit', rot=(9, 0, 0), about=(0, 0, 5.1))
     for z in (2.2, 3.4, 4.4):
         m.box(-3.62, 3.62, -0.09, 0.09, z, z + 0.14, C('co_vit', 'muc_tim', 0.4), rot=(9, 0, 0), about=(0, 0, 5.1), j=0.02)
     for x in (-2.4, 0.3, 2.6):
-        m.cyl(x, 0.0, 1.25, 0.3, 0.5, 'do_dao_cu', n=6, j=0.04)
+        m.cyl(x, 0.58, 1.2, 0.3, 0.5, 'do_dao_cu', n=6, j=0.04)
 
 
 @model('props_set_dressing', note='thung ca xep chong')
@@ -120,8 +120,8 @@ def saw_table(m):
     m.cyl(0.4, -0.05, 3.1, 1.35, 0.1, 'thep', n=12, axis='y')
     m.box(-0.6, 1.4, -0.5, 0.4, 1.9, 2.8, STEEL())
     m.box(-3.4, 3.4, 1.1, 1.4, 3.2, 3.7, 'go_cam')
-    m.cyl(-3.2, 0.55, 3.62, 0.42, 3.4, 'go_cam', n=6, axis='x')
-    m.cyl(-3.22, 0.55, 3.62, 0.3, 0.04, 'go_nhat', n=6, axis='x', j=0.02)
+    m.cyl(-3.2, 0.55, 3.54, 0.42, 3.4, 'go_cam', n=6, axis='x')
+    m.cyl(-3.22, 0.55, 3.54, 0.3, 0.04, 'go_nhat', n=6, axis='x', j=0.02)
 
 
 @model('props_set_dressing', note='dong cui xep giua hai coc')
@@ -133,7 +133,7 @@ def woodpile(m):
         n = 6; w = 6.2 / n
         for i in range(n):
             x = -3.1 + (i + 0.5) * w + r.uniform(-0.04, 0.04)
-            h = r.uniform(0.66, 0.8)
+            h = r.uniform(0.83, 0.9)
             m.box(x - w / 2 + 0.03, x + w / 2 - 0.03, -1.2 + r.uniform(-0.12, 0.12), 1.2 + r.uniform(-0.12, 0.12), row * 0.82, row * 0.82 + h,
                   r.choice(['go_nhat', 'go_cam', 'go_dam']), j=0.07)
 
@@ -164,8 +164,8 @@ def sign_gas(m):
     m.box(-2.6, 2.6, -0.4, 0.4, 10.0, 15.6, 'trang_nga')
     m.box(-2.66, 2.66, -0.46, 0.46, 9.94, 11.5, 'do_dao_cu', j=0.03)
     for s in (-1, 1):
-        y = s * 0.46
-        a, b = sorted((y, y + s * 0.06))
+        y = s * 0.38
+        a, b = sorted((y, y + s * 0.1))
         m.cyl(0, a, 13.4, 1.3, abs(b - a), 'nghe', n=8, axis='y', j=0.02)
     m.box(-2.8, 2.8, -0.5, 0.5, 15.6, 16.0, STEEL())
 
@@ -173,7 +173,7 @@ def sign_gas(m):
 @model('props_set_dressing', note='bang thong tin co mai, hinh ban do khong chu')
 def sign_board(m):
     for x in (-3.0, 3.0):
-        m.box(x - 0.25, x + 0.25, -0.25, 0.25, 0, 7.0, 'go_dam')
+        m.box(x - 0.25, x + 0.25, -0.25, 0.25, 0, 7.46, 'go_dam')
     m.box(-3.0, 3.0, -0.15, 0.15, 2.4, 6.2, 'go_nhat')
     m.box(-2.6, 2.6, -0.22, -0.15, 2.8, 5.8, 'kem', j=0.02)
     m.box(-2.3, -0.4, -0.26, -0.22, 3.2, 5.4, 'co_sang', j=0.03)
@@ -211,7 +211,7 @@ def hay_stack(m):
     lay = [[(-2.05, -1.6), (2.05, -1.6), (-2.05, 1.6), (2.05, 1.6)], [(-2.05, -1.6), (2.05, -1.6), (0.0, 1.6)], [(-0.3, -0.2)]]
     for li, cells in enumerate(lay):
         for x, y in cells:
-            m.boxc(x + r.uniform(-0.08, 0.08), y + r.uniform(-0.08, 0.08), li * 1.95, 4.0, 3.1, 1.9 + r.uniform(-0.04, 0.04), hay, rot=r.uniform(-3, 3) + (0 if li < 2 else 20), j=0.07)
+            m.boxc(x + r.uniform(-0.08, 0.08), y + r.uniform(-0.08, 0.08), li * 1.86, 4.0, 3.1, 1.9 + r.uniform(-0.04, 0.04), hay, rot=r.uniform(-3, 3) + (0 if li < 2 else 20), j=0.07)
 
 
 @model('cover_obstacles', note='chong go tron 3-2-1 giua bon coc')
@@ -219,7 +219,7 @@ def log_pile(m):
     R = 1.05; L = 12.0; h = R * math.cos(math.pi / 7)
     pos = [(-2.1, 0), (0, 0), (2.1, 0), (-1.05, 1), (1.05, 1), (0, 2)]
     for i, (y, row) in enumerate(pos):
-        z = h + row * 1.82; ln = L - m.rng.uniform(0, 0.8); x0 = -ln / 2 + m.rng.uniform(-0.3, 0.3)
+        z = h + row * 1.68; ln = L - m.rng.uniform(0, 0.8); x0 = -ln / 2 + m.rng.uniform(-0.3, 0.3)
         m.cyl(x0, y, z, R, ln, 'go_dam' if i % 2 else C('go_dam', 'go_cam', 0.5), n=7, axis='x')
         for xe in (x0 - 0.03, x0 + ln):
             m.cyl(xe, y, z, R * 0.78, 0.03, 'go_nhat', n=7, axis='x', j=0.04)
@@ -251,7 +251,7 @@ def stone_block(m):
     m.boxc(3.6, -0.6, 0, 2.6, 3.0, 2.2, 'da_dam', rot=-8)
     m.boxc(0.4, 0.2, 3.0, 3.2, 2.8, 2.2, 'da_sang', rot=15, dv=0.04)
     for x in (-1.5, 0, 1.5):
-        m.boxc(x, -1.72, 0.4, 0.22, 0.12, 2.3, 'da_dam', rot=4, dv=-0.1)
+        m.boxc(x, -1.7 + x * 0.07, 0.4, 0.22, 0.14, 2.3, 'da_dam', rot=4, dv=-0.1)
 
 
 @model('cover_obstacles', note='dong da dam')
@@ -420,7 +420,7 @@ def conveyor_tall(m):
             m.box(x - 0.3, x + 0.3, s * 1.9 - 0.3, s * 1.9 + 0.3, 0, h, STEEL())
         m.box(x - 0.2, x + 0.2, -1.9, 1.9, h * 0.45, h * 0.45 + 0.4, STEEL(), dv=0.06)
     m.box(-13.5, -10.5, -2.2, 2.2, 0, 0.9, 'be_tong')
-    m.taper(-11.5, 0, 2.4, 2.4, 2.4, 2.2, 4.4, 4.0, 'nghe', dv=-0.05)
+    m.taper(-11.5, 0, 2.1, 2.4, 2.4, 2.5, 4.4, 4.0, 'nghe', dv=-0.05)
 
 
 # ---------------------------------------------------------------- Cover: cho
@@ -481,7 +481,8 @@ def blade(m, x, y, ang, lean, L, w, col):
     z = -m.rng.uniform(0.03, 0.14)
     b = [(x - sa * w, y + ca * w, z), (x + sa * w, y - ca * w, z), (x - ca * w * 0.6, y - sa * w * 0.6, z)]
     vs = b + [tip]
-    m.part(vs, [(0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3)], col, j=0.09)
+    # mat quay ra ngoai (Roblox khong ve mat sau)
+    m.part(vs, [(0, 1, 2), (1, 0, 3), (2, 1, 3), (0, 2, 3)], col, j=0.09)
 
 
 # ---------------------------------------------------------------- Foliage
@@ -516,7 +517,7 @@ def bamboo_b(m):
 @model('foliage_nature', note='cay la do, cung dang tree_green')
 def tree_red(m):
     r = m.rng
-    m.cyl(0, 0, -0.2, 1.05, 7.9, 'go_dam', n=7, r2=0.8)
+    m.cyl(0, 0, -0.2, 1.05, 11.4, 'go_dam', n=7, r2=0.7)  # than cam sau vao tan
     m.cyl(0, 0, -0.1, 1.65, 1.0, C('go_dam', 'muc_tim', 0.2), n=7, r2=1.0)
     red = lambda t: C('do_dao_cu', 'cay_vang', t)
     m.blob(0, 0, 12.0, 5.3, red(0.25), squash=(1, 1, 0.84), rough=0.1)
@@ -596,7 +597,7 @@ def radio_mast(m):
 def dish(m):
     m.cyl(0, 0, 0, 5.2, 1.6, 'be_tong', n=8)
     m.cyl(0, 0, 1.6, 2.2, 7.4, 'trang_nga', n=8, r2=1.5)
-    m.box(-2.6, 2.6, -1.6, 1.6, 9.0, 10.6, STEEL())
+    m.box(-2.6, 2.6, -1.6, 1.6, 9.0, 11.4, STEEL())
     with m.push(at=(0, -0.6, 12.2), rot=(52, 0, 0)):
         m.cyl(0, 0, 0, 2.0, 1.0, STEEL(), n=10, r2=5.0)
         m.cyl(0, 0, 1.0, 5.0, 1.6, 'trang_nga', n=10, r2=9.5)
@@ -616,7 +617,7 @@ def windmill(m):
     m.cyl(0, 0, 27.0, 4.6, 5.0, 'do_gach', n=8, r2=1.2)
     m.box(-1.5, 1.5, -6.75, -6.4, 2.0, 8.5, 'go_dam', rot=(-6.2, 0, 0), about=(0, -6.6, 2.0))
     for z in (13.5, 20.0):
-        m.box(-1.0, 1.0, -5.8 + (z - 2) * 0.1, -5.3 + (z - 2) * 0.1, z, z + 2.4, 'lam_xam', j=0.03)
+        m.box(-1.0, 1.0, -6.2 + (z - 2) * 0.1, -4.9 + (z - 2) * 0.1, z, z + 2.4, 'lam_xam', j=0.03)
     m.cyl(0, -7.4, 25.0, 0.7, 3.6, 'go_dam', n=6, axis='y')
     with m.push(at=(0, -7.2, 25.0), rot=(0, 22, 0)):
         for k in range(4):
@@ -650,9 +651,9 @@ def water_wheel(m):
     for s in (-1, 1):
         a, b = sorted((s * 1.6, s * 1.9))
         m.box(-14.0, -3.0, a, b, 19.6, 20.8, 'go_cam')
-    for x in (-13.0, -8.0):
+    for x in (-13.0, -10.9):
         for s in (-1, 1):
-            m.box(x - 0.3, x + 0.3, s * 2.3 - 0.3, s * 2.3 + 0.3, 0, 19.6, 'go_dam', dv=-0.05)
+            m.box(x - 0.3, x + 0.3, s * 2.12 - 0.3, s * 2.12 + 0.3, 0, 20.4, 'go_dam', dv=-0.05)
 
 
 @model('hero_landmarks', ao=0.6, note='cau truc cong, khoang thong 30 x 22, ga va xuong cua')

@@ -53,12 +53,14 @@ def gable_roof(m, L, W, col, cap=None):
     rows = max(2, round((hw + 2.0) / 2.335))
     top = 1.25 + 1.5 * (rows - 1)
     rise = top - 0.45
-    m.prism([(-hw - 0.2, 0), (hw + 0.2, 0), (0, rise)], -hl + 0.2, hl - 0.2, C('kem', 'be_tong', 0.3), plane='yz', j=0.02)
+    # dau hoi cao sat mat duoi ngoi (thap hon thi ho mot khe den quanh mai)
+    doc = lambda y: 1.17 + 1.5 * (hw + 0.84 - abs(y)) / 2.335
+    m.prism([(-hw - 0.2, 0), (hw + 0.2, 0), (hw + 0.2, doc(hw + 0.2)), (0, doc(0)), (-hw - 0.2, doc(hw + 0.2))], -hl + 0.12, hl - 0.12, C("kem", "be_tong", 0.3), plane="yz", j=0.02)
     for s in (-1, 1):
         for k in range(rows):
             y = s * (hw + 0.84 - 2.335 * k); z = 1.25 + 1.5 * k
             ex = hl + (1.5 if k % 2 == 0 else 1.25) + 0.01 * s
-            m.box(-ex, ex, y - 1.95, y + 1.95, z - 0.175, z + 0.175, col, rot=(-s * 32.5, 0, 0), j=0.045)
+            m.box(-ex, ex, y - 1.95, y + 1.95, z - 0.175, z + 0.175, col, rot=(-s * 28.5, 0, 0), j=0.045)  # nga it hon do doc 4 do de mep hang tren noi len, hai hang khong trung mat
         m.box(s * (hl + 0.1) - 0.25, s * (hl + 0.1) + 0.25, -1.3, 1.3, rise * 0.25, rise * 0.25 + 2.2, 'go_dam')
         m.box(s * (hl + 0.25) - 0.25, s * (hl + 0.25) + 0.25, -0.85, 0.85, rise * 0.25 + 0.4, rise * 0.25 + 1.8, 'muc_tim', j=0.02)
     m.box(-hl - 1.8, hl + 1.8, -0.85, 0.85, top + 0.45, top + 1.55, C(cap, 'muc_tim', 0.2))
@@ -116,8 +118,8 @@ def roof_shed_24(m):
     fill = C('kem', 'be_tong', 0.3)
     for s in (-1, 1):
         a, b = sorted((s * 11.4, s * 11.8))
-        m.prism([(-11.95, 0), (11.95, 0), (11.95, rise)], a, b, fill, plane='yz', j=0.02)
-    m.box(-11.4, 11.4, 11.55, 11.95, 0, rise, fill, j=0.02, dv=-0.03)
+        m.prism([(-11.95, 0), (11.95, 0), (11.95, rise + 0.25), (-11.95, 0.25)], a, b, fill, plane='yz', j=0.02)
+    m.box(-11.4, 11.4, 11.55, 11.95, 0, rise + 0.2, fill, j=0.02, dv=-0.03)
     rows = 9
     for k in range(rows):
         y = -13.2 + k * 3.25; z = 0.35 + (y + 12) * rise / 24
@@ -156,9 +158,9 @@ def loot_safe(m):
     m.box(-1.35, 1.35, -1.46, -1.3, 0.6, 4.2, C('thep', 'lam_xam', 0.3))
     for z in (1.1, 3.5):
         m.box(-1.5, -1.3, -1.56, -1.42, z, z + 0.5, 'muc_tim', j=0.02)
-    m.cyl(0.45, -1.72, 2.4, 0.6, 0.16, 'cam_luc_do', n=8, axis='y', j=0.02)
-    m.box(0.33, 0.57, -1.84, -1.7, 1.55, 3.25, 'cam_luc_do', j=0.02)
-    m.box(-0.4, 1.3, -1.87, -1.73, 2.28, 2.52, 'cam_luc_do', j=0.02)
+    m.cyl(0.45, -1.62, 2.4, 0.6, 0.2, 'cam_luc_do', n=8, axis='y', j=0.02)
+    m.box(0.33, 0.57, -1.74, -1.58, 1.55, 3.25, 'cam_luc_do', j=0.02)
+    m.box(-0.4, 1.3, -1.77, -1.59, 2.28, 2.52, 'cam_luc_do', j=0.02)
     m.box(-0.95, -0.55, -1.6, -1.44, 2.2, 2.6, 'cam_luc_do', j=0.02)
     m.box(-0.82, -0.68, -1.66, -1.58, 2.3, 2.5, 'muc_tim', j=0.0)
 
@@ -244,8 +246,9 @@ def stool(m):
     for sx in (-1, 1):
         for sy in (-1, 1):
             m.boxc(sx * 0.6, sy * 0.6, 0, 0.3, 0.3, 1.7, 'go_dam')
-    m.box(-0.6, 0.6, -0.1, 0.1, 0.6, 0.8, 'go_dam', dv=-0.05)
-    m.box(-0.1, 0.1, -0.6, 0.6, 0.62, 0.78, 'go_dam', dv=-0.05)
+    for sx in (-1, 1):
+        m.box(sx * 0.6 - 0.1, sx * 0.6 + 0.1, -0.5, 0.5, 0.6, 0.8, 'go_dam', dv=-0.05)
+    m.box(-0.55, 0.55, -0.1, 0.1, 0.62, 0.78, 'go_dam', dv=-0.05)
     m.box(-0.9, 0.9, -0.9, 0.9, 1.7, 2.05, 'go_nhat')
 
 
@@ -346,11 +349,13 @@ def tractor(m):
         m.cyl(3.5, s * 2.55 - (0 if s > 0 else 0.14), 1.2, 0.55, 0.14, 'nghe', n=8, axis='y')
         a, b = sorted((s * 1.75, s * 3.6))
         m.box(-4.4, -0.5, a, b, 4.65, 4.95, red)
-        a, b = sorted((s * 1.55, s * 1.8))
-        m.box(-4.2, -0.7, a, b, 2.6, 4.7, red, dv=-0.05)
+        a, b = sorted((s * 1.55, s * 1.82))
+        m.box(-4.2, -0.7, a, b, 2.6, 4.75, red, dv=-0.05)
     chas = C('thep', 'muc_tim', 0.55)
     m.box(-4.0, 4.4, -1.0, 1.0, 1.3, 2.7, chas)
     m.box(3.1, 3.9, -2.0, 2.0, 0.95, 1.45, chas)
+    m.box(-2.75, -2.05, -2.2, 2.2, 1.85, 2.55, chas, dv=-0.04)
+    m.box(-3.7, -1.0, -1.65, 1.65, 2.65, 3.5, chas, dv=0.03)
     m.box(0.4, 4.7, -1.3, 1.3, 2.7, 4.9, red)
     m.box(4.7, 4.85, -1.05, 1.05, 2.9, 4.6, 'thep', j=0.02)
     for y in (-0.7, 0.7):
@@ -358,12 +363,12 @@ def tractor(m):
     m.cyl(2.3, 0.75, 4.9, 0.24, 2.3, 'muc_tim', n=6)
     m.box(-3.3, -1.7, -0.9, 0.9, 3.5, 3.95, 'muc_tim', j=0.03)
     m.box(-3.5, -3.1, -0.88, 0.88, 3.9, 5.4, 'muc_tim', j=0.03)
-    m.box(-0.3, 0.4, -1.3, 1.3, 2.7, 4.5, chas, dv=0.05)
+    m.box(-0.3, 0.45, -1.65, 1.65, 2.74, 4.55, chas, dv=0.05)
     m.box(-0.75, -0.45, -0.12, 0.12, 4.0, 5.6, 'thep', rot=(0, -28, 0))
     m.cyl(-1.25, 0, 5.45, 0.75, 0.16, 'muc_tim', n=8, axis='x')
     for y in (-1.45, 1.45):
-        m.box(-4.0, -3.7, y - 0.15, y + 0.15, 4.9, 8.4, 'thep')
-        m.box(-0.2, 0.1, y - 0.15, y + 0.15, 4.5, 8.4, 'thep')
+        m.box(-4.0, -3.7, y - 0.15, y + 0.15, 4.45, 8.4, 'thep')
+        m.box(-0.2, 0.1, y - 0.15, y + 0.15, 4.4, 8.4, 'thep')
     m.box(-4.4, 0.6, -1.85, 1.85, 8.4, 8.75, 'nghe')
 
 
@@ -510,7 +515,7 @@ def nest(m):
             with m.push(at=(R * math.cos(a), R * math.sin(a), z), rot=(r.uniform(-10, 10), r.uniform(-12, 12), math.degrees(a) + 90 + r.uniform(-14, 14))):
                 m.box(-L / 2, L / 2, -0.26, 0.26, 0, 0.5, r.choice(['go_dam', 'go_cam', 'go_dam']), j=0.07)
     for x, y, s in ((-0.7, 0.4, 1.0), (0.9, 0.7, 0.85), (0.2, -0.9, 0.92)):
-        m.blob(x, y, 0.3 + 0.95 * s, 0.85 * s, 'kem', squash=(0.82, 0.82, 1.15), rough=0.05, rot=(r.uniform(-12, 12), r.uniform(-12, 12), r.uniform(0, 90)))
+        m.blob(x, y, 0.12 + 0.93 * s, 0.85 * s, 'kem', squash=(0.82, 0.82, 1.15), rough=0.05, rot=(r.uniform(-12, 12), r.uniform(-12, 12), r.uniform(0, 90)))
 
 
 @model('props_set_dressing', note='bo xuong thu lon')
@@ -518,7 +523,7 @@ def bones(m):
     b = C('trang_nga', 'dat_nen', 0.22)
     m.box(-3.4, 2.6, -0.28, 0.28, 2.3, 2.85, b, rot=(0, 5, 0))
     for i in range(4):
-        x = -2.7 + i * 1.5; h = 2.2 - abs(i - 1.5) * 0.25
+        x = -2.7 + i * 1.5; h = 3.0 + abs(i - 1.5) * 0.02
         for s in (-1, 1):
             a, c = sorted((s * 0.15, s * 1.7))
             m.box(x - 0.2, x + 0.2, a, c, 2.35, 2.75, b, j=0.04, rot=(s * 14, 0, 0), about=(x, 0, 2.55))
