@@ -1,0 +1,84 @@
+"""Phòng chụp cố định của nhóm súng (khung: docs/design/model/khung-sung.md, Phần 2).
+  python tools/models/sung/chup.py <khẩu> <kiểu> [cấu hình] [--px 1700] [--mau 64] [--ra build/sung]
+<khẩu>: tên tệp trong khau/ (không đuôi). <kiểu>:
+  lap   lắp theo một cấu hình (mặc định: cấu hình đầu của khẩu)
+  thao  tháo rời theo THAO của khẩu
+  mo    chi tiết động ở vị trí mở theo MO của khẩu
+  so    chụp qua đúng máy ảnh của ảnh mẫu (ANH_MAU của khẩu) để chồng bóng dáng bằng do/chong.py;
+        khẩu có BAY thì mọi phụ kiện được bày rời đúng chỗ của nó trong ảnh mẫu
+Đèn, máy ảnh, nền và vật liệu giống nhau cho mọi khẩu; khẩu không tự đổi."""
+import sys,math,json,os,argparse,importlib
+D=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[D,D+'/khau',D+'/do']
+ap=argparse.ArgumentParser();ap.add_argument('khau');ap.add_argument('kieu',choices=['lap','thao','mo','so']);ap.add_argument('cau_hinh',nargs='?')
+ap.add_argument('--px',type=int,default=1700);ap.add_argument('--tl',type=float,default=.5,help='cao/rộng');ap.add_argument('--le',type=float,default=.05,help='lề quanh súng');ap.add_argument('--mau',type=int,default=64,help='số mẫu Cycles')
+ap.add_argument('--luong',type=int,default=4);ap.add_argument('--vung',help='chỉ chụp một vùng x1,x2,y1,y2 (0..1, y từ dưới lên)');ap.add_argument('--ra',default='build/sung');A=ap.parse_args()
+import bpy
+from mathutils import Vector,Matrix
+from bpy_extras.object_utils import world_to_camera_view
+bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.preferences.addon_enable(module='cycles')
+import kit,vat_lieu,may_anh
+G=importlib.import_module(A.khau);che=A.kieu;ch=A.cau_hinh or next(iter(G.CAU_HINH));px=A.px
+MA=may_anh.cua(G) if che=='so' else None;BAY=getattr(G,'BAY',None) if che=='so' else None
+G.dung(list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
+def tra(bang,ten):
+    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>)."""
+    return bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+for ten,ds in kit.PARTS.items():
+    M=Matrix()
+    if BAY and ten[3:] in BAY:
+        (x,y,z),p=BAY[ten[3:]];q=MA.sau(p);M=Matrix.Translation((q[0]-x,q[1]-y,q[2]-z))
+    elif che=='thao' and tra(G.THAO,ten): M=Matrix.Translation(tra(G.THAO,ten))
+    elif che=='mo' and tra(G.MO,ten):
+        v=tra(G.MO,ten);M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X') if isinstance(v,dict) else Matrix.Translation(v)
+    for o in ds:
+        t=o['chat'];o.data.materials.clear()
+        if t not in CH: CH[t]=vat_lieu.chat(t)
+        o.data.materials.append(CH[t]);o.matrix_world=M@o.matrix_world
+bpy.context.view_layer.update()
+pts=[o.matrix_world@v.co for o in bpy.data.objects if o.type=='MESH' for v in o.data.vertices]
+lo=Vector([min(p[i] for p in pts) for i in range(3)]);hi=Vector([max(p[i] for p in pts) for i in range(3)]);tam=(lo+hi)/2;L=hi.x-lo.x
+sc=bpy.context.scene
+bpy.ops.mesh.primitive_plane_add(size=400,location=(tam.x,tam.y,lo.z-(.25 if BAY else .06)));san=bpy.context.object;san.is_shadow_catcher=True;san.visible_glossy=False;san.visible_diffuse=False
+ms=bpy.data.materials.new('san');ms.use_nodes=True;ms.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.62,.66,.72,1);ms.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.6;san.data.materials.append(ms)
+sc.render.engine='CYCLES';sc.cycles.samples=A.mau;sc.cycles.use_denoising=True;sc.cycles.max_bounces=5;sc.render.threads_mode='FIXED';sc.render.threads=A.luong
+if A.vung: sc.render.use_border=True;sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,A.vung.split(','))
+sc.view_settings.view_transform='Filmic';sc.view_settings.look='Medium High Contrast';sc.render.film_transparent=True;sc.render.resolution_x=px;sc.render.resolution_y=int(px*A.tl)
+# ---- môi trường: tối ở chân trời, sáng gắt trên cao; yếu với ánh sáng khuếch tán, mạnh trong phản xạ (thép lấy sáng tối từ đây) ----
+w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;nt=w.node_tree;bg=nt.nodes['Background']
+tc=nt.nodes.new('ShaderNodeTexCoord');sx=nt.nodes.new('ShaderNodeSeparateXYZ');cr=nt.nodes.new('ShaderNodeValToRGB');mr=nt.nodes.new('ShaderNodeMapRange');lp=nt.nodes.new('ShaderNodeLightPath');mx=nt.nodes.new('ShaderNodeMix')
+mr.inputs[1].default_value=.42;mr.inputs[2].default_value=.95;nt.links.new(tc.outputs['Generated'],sx.inputs[0]);nt.links.new(sx.outputs['Z'],mr.inputs[0]);nt.links.new(mr.outputs[0],cr.inputs[0])
+cr.color_ramp.elements[0].color=(.022,.025,.031,1);cr.color_ramp.elements[1].color=(.9,.95,1,1);cr.color_ramp.interpolation='EASE';nt.links.new(cr.outputs[0],bg.inputs[0])
+mx.inputs[2].default_value=.34;mx.inputs[3].default_value=6;nt.links.new(lp.outputs['Is Glossy Ray'],mx.inputs[0]);nt.links.new(mx.outputs[0],bg.inputs[1])
+# ---- đèn: vị trí và cỡ tính theo chiều dài L của vật được chụp ----
+dt,dL=(Vector(G.ANH_MAU['den'][0]),G.ANH_MAU['den'][1]) if BAY and 'den' in G.ANH_MAU else (tam.copy(),L)
+def den(vt,cs,co,mau,bong=True):
+    d=bpy.data.lights.new('d','AREA');d.energy=cs*dL*dL;d.size=co*dL;d.color=mau;d.use_shadow=bong;o=bpy.data.objects.new('d',d);sc.collection.objects.link(o);o.location=dt+Vector(vt)*dL
+    o.rotation_euler=(o.location-dt).to_track_quat('Z','Y').to_euler();return o
+den((-.15,.15,1.2),14,.8,(1,.97,.93))                                   # đèn đổ bóng: gần như ngay trên đầu, bóng nằm ngay dưới súng
+den((-.25,-.6,1.1),32,.7,(1,.97,.93),False).visible_glossy=False       # đèn chính: không đổ bóng, không hiện trong phản chiếu của thép
+den((-.2,-1.1,.2),2,.9,(.95,.96,1),False).visible_glossy=False         # đèn bù phía trước, rất yếu
+den((0,-.7,-1.0),4,1.2,(1,.96,.92),False).visible_glossy=False         # sáng hắt từ sàn lên mặt vát dưới
+den((.9,.9,.45),18,.25,(.8,.9,1),False)                                # đèn viền: sau, lệch về đầu nòng
+# ---- máy ảnh ----
+c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
+if che=='so':      # đúng máy ảnh của ảnh mẫu
+    Wm,Hm=G.ANH_MAU['co'];cam.matrix_world=Matrix.Translation(MA.C)@Matrix((Vector(MA.r),Vector(MA.u),-Vector(MA.f))).transposed().to_4x4()
+    c.lens=MA.s*36/Wm;c.shift_x=(Wm/2-MA.t[0])/Wm;c.shift_y=(MA.t[1]-Hm/2)/Wm;sc.render.resolution_y=round(px*Hm/Wm)
+else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách hai lần chiều dài, tự canh vừa khung
+    yaw,pit=math.radians(38),math.radians(11);huong=Vector((math.sin(yaw)*math.cos(pit),-math.cos(yaw)*math.cos(pit),math.sin(pit)));cam.rotation_euler=huong.to_track_quat('Z','Y').to_euler()
+    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=2*G.DAI
+    for _ in range(50):
+        cam.location=tam+huong*d;bpy.context.view_layer.update()
+        uv=[world_to_camera_view(sc,cam,p) for p in pts[::5]+goc8];a=min(min(u.x,u.y) for u in uv);b=max(max(u.x,u.y) for u in uv)
+        cx=(min(u.x for u in uv)+max(u.x for u in uv))/2-.5;cy=(min(u.y for u in uv)+max(u.y for u in uv))/2-.5
+        R=cam.matrix_world.to_3x3();fw=2*d*math.tan(math.atan(18/c.lens));tam=tam+R@Vector((cx*fw,cy*fw*sc.render.resolution_y/px,0))*.8
+        m=min(a,1-b)
+        if abs(m-A.le)<.006 and abs(cx)<.004 and abs(cy)<.004: break
+        c.lens/=1+(A.le-m)*1.2
+bpy.context.view_layer.update();os.makedirs(A.ra,exist_ok=True)
+ten=f'{A.khau}_{che}'+(f'_{ch}' if A.cau_hinh else '');nh={t:dict(tg=tg[t]) for t in kit.PARTS}
+json.dump(nh,open(f'{A.ra}/{ten}.json','w'));print(ten,'tam giác',sum(tg.values()),tg,flush=True)
+if che=='so':
+    H=sc.render.resolution_y;f=lambda P:(lambda u:(u.x*px,(1-u.y)*H))(world_to_camera_view(sc,cam,Vector(P)))
+    json.dump(dict(a=f(G.ANH_MAU['a']),b=f(G.ANH_MAU['b']),mau_a=G.ANH_MAU['pa'],mau_b=G.ANH_MAU['pb']),open(f'{A.ra}/{ten}_moc.json','w'))
+sc.render.filepath=os.path.abspath(f'{A.ra}/{ten}.png');bpy.ops.render.render(write_still=True);print('xong',sc.render.filepath,flush=True)

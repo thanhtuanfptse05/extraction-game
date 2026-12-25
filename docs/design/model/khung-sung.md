@@ -1,59 +1,83 @@
 # Khung phong cách nhóm súng
 
-Trạng thái (18/12/2026): khung lấy từ **khuôn súng trường mẫu** (`assets/source/templates/weapon/sung-truong-mau.blend`), bản chủ dự án đã chốt sau ba vòng dựng và so với ảnh mẫu (`assets/source/templates/weapon/sung-truong-mau-anh-mau.png`). Mọi số dưới đây đo từ khuôn. Bản khung viết trước đó từ một lần đọc ảnh có nhiều số sai (thân dày gấp rưỡi, trụ 10 cạnh, ngưỡng gờ nổi 0,06 stud); tệp này thay bản đó. Ghi ngày mỗi lần sửa. Cùng nội dung này nằm ở kho kinh nghiệm (`kb/model/groups/weapon-frame.md`); sửa thì sửa cả hai nơi. Bảng tô màu của nhóm: `docs/design/model/bang-to-mau-sung.md`.
+Trạng thái (25/12/2026): **chủ dự án đã chốt.** Khung này thay khung ngày 18/12 (kiểu nét cọ), rút từ hai mẫu gốc chủ dự án duyệt ngày 25/12: súng trường khóa nòng báng gỗ và súng trường ốp nhựa có phụ kiện tháo lắp.
+
+**Khung chỉ là phong cách.** Chủ dự án chốt kèm điều kiện: các khẩu làm sau không được bị các khẩu trước chi phối quá nhiều, nhưng vẫn phải giữ đúng phong cách. Vì vậy khung giữ *cách làm* và *chất*, không giữ dáng hay số đo của khẩu nào. Súng độc lập với giáp, balo và mọi nhóm đồ khác.
+
+Mã dựng và công cụ đo: `tools/models/sung/` (đọc `README.md` ở đó).
 
 ## 1. Phong cách một câu
 
-Súng low-poly thân mập và ngắn, mặt phẳng lớn, mỗi cạnh một mặt vát phẳng, vài chi tiết nổi thật; gỗ cam và thép sơn xám tím, trên các mặt lớn có **nét cọ khô có hướng làm ánh phản chiếu giả**, nên cả gỗ cũng trông bóng mà vẫn là gỗ. Không gương, không bản đồ PBR, không bóng dài vẽ cứng.
+Súng low-poly đẽo mặt phẳng, tô phẳng từng mặt, cạnh cứng, không viền; tỉ lệ bám súng thật, thân thon, chỉ chi tiết nhỏ mới dày; thép súng xám đen bán lì có cạnh mòn sáng, gỗ nâu trầm vân nhạt, nhựa đen nhám; mỗi bộ phận là một mảnh rời như súng thật.
 
-## 2. Hình khối
+## 2. Khung giữ gì, không giữ gì
 
-- **Mỗi bộ phận một lưới rời**, dựng từ tiết diện của chính nó. Không gộp boolean. Khuôn có 31 lưới, 3.144 tam giác.
-- **Một mặt vát phẳng ở mỗi cạnh**, một đoạn, đã áp thẳng vào lưới (không để modifier). Ba kiểu, chọn theo bộ phận:
-  - vát mép ngoài: khối hộp lớn (thân, khối thước ngắm, đế tay cầm, đế băng đạn, guốc băng đạn, ốp trước, cầu nối, khối trước, đai bên);
-  - cắt thẳng trên biên dạng: khối có biên dạng riêng (đệm báng, tay cầm, đai ốp, đế đầu ruồi);
-  - chỉ cắt hai đầu: khối dài có dốc thiết kế (báng, nắp thân);
-  - không vát: ống, đầu nòng, lá ngắm, băng đạn cong, gân và chi tiết mảnh.
-- Bề rộng vát đi theo cỡ khối; không dùng một cỡ cho mọi khối, không đổi mọi lưới bằng một modifier.
-- **Phần trụ 12 cạnh, tô phẳng từng mặt** (không tô mịn).
-- **Dùng hình học** cho thứ làm đổi đường bao, phần nhô cao hoặc hõm sâu: gân băng đạn, nẹp và nút bên thân, đai, rãnh đầu nòng, hai hốc trên ốp trước, lỗ tam giác ở đầu ruồi. **Dùng màu** cho nét xước, khe tiếp xúc và ánh hắt nhỏ.
-- Mặt khuất vẫn phải có chi tiết: xoay vật để kiểm, không vẽ mảng sáng cứng theo một máy ảnh.
+| Thuộc khung, mọi khẩu theo | Không thuộc khung, mỗi khẩu tự có |
+|---|---|
+| Kiểu khối và cách đặt mặt vát (mục 3) | Đường bao, dáng báng, dáng thân |
+| Chỗ nào được dày, chỗ nào phải thon (mục 4) | Bảng số đo: dài, cao, dày từng đoạn |
+| Bộ vật liệu `vat_lieu.py` (mục 5) | Khẩu dùng chất nào ở bộ phận nào |
+| Đèn, máy ảnh, nền của `chup.py` (mục 6) | Máy ảnh của ảnh mẫu riêng từng khẩu |
+| Cách chia bộ phận, đặt tên, chỗ gắn (mục 7) | Khẩu có những bộ phận và phụ kiện nào |
+| Quy trình đo trên ảnh mẫu và cổng tự kiểm (mục 9, 11) | Ảnh mẫu, do chủ dự án đưa cho từng khẩu |
 
-## 3. Tỉ lệ của khuôn (phần trăm so với chiều dài cả khẩu)
+## 3. Hình khối
 
-Cả khẩu: cao 39,4; dày 9,1 tính cả chi tiết nổi (khối dày nhất không tính chi tiết nổi là 6,9).
+- **Tô phẳng từng mặt, không tô mịn, không viền.** Mặt tam giác và tứ giác phải thấy rõ nhờ đèn xiên, không nhờ nét vẽ.
+- **Mặt vát bám theo khối thật.** Không xê dịch đỉnh ngẫu nhiên, không bẻ nếp chéo lớn trên mặt dài: làm vậy súng nhìn như bị móp.
+- **Mặt dài để phẳng sạch** với một đường gờ chạy dọc. Mặt đẽo nhỏ chỉ đặt ở chỗ khối đổi hướng: cổ báng, chỗ thân thắt lại, đầu ốp.
+- **Thân dựng bằng mặt cắt nối nhau** (8 hoặc 10 điểm một mặt cắt), vuốt thuôn theo số đo; không ghép hộp với ống. Mặt cắt có vai vát rộng để tách ba mảng sáng: mặt trên, mặt vát, mặt hông.
+- **Ống và trụ:** nòng và ống lớn 8 cạnh, chốt và trụ nhỏ 6 cạnh.
+- **Khoét thật** những gì làm đổi đường bao hoặc hõm sâu: cửa thoát vỏ, khe dây đeo, rãnh đầu nòng, lỗ ốp. Gờ, đai, ốc nổi là hình học, không vẽ.
+- **Mỗi bộ phận là lưới kín, rời.** `kiem.py` phải báo cạnh hở bằng 0.
 
-| Bộ phận | Dài | Cao | Dày hoặc đường kính |
-|---|---|---|---|
-| Thân | 29,6 | 9,0 | 6,9 |
-| Nắp thân | 20,9 | 3,5 | 6,6 |
-| Báng | 17,5 | 16,5 | 6,0 |
-| Đệm báng | 3,0 | 17,5 | 6,6 |
-| Tay cầm | 10,7 | 13,3 | 5,2 |
-| Ốp trước | 23,9 | 9,2 | 6,3 |
-| Băng đạn cong | 15,5 | 22,9 | 4,6 (guốc 5,3) |
-| Nòng | 20,0 | | Ø 4,2 |
-| Đầu nòng | 7,7 | | Ø 6,0 |
-| Ống trên | 24,9 | | Ø 2,9 |
-| Vòng cò | 11,7 | 5,8 | 2,3 |
-| Cò | 2,4 | 3,7 | 1,7 |
-| Lá đầu ruồi | 8,7 | 8,3 | 3,1 |
-| Gân, nẹp, đai, nút | | | nhô 0,4 đến 1,1 |
+## 4. Tỉ lệ
 
-Giữ cho cả nhóm: thân dày khoảng 7% chiều dài súng trường; gỗ mỏng hơn thân một chút; băng đạn mỏng bằng hai phần ba thân; nòng dày bằng sáu phần mười thân; chi tiết nổi chỉ nhô chừng 1%. Loại súng khác đổi chiều dài và bố cục, **giữ bề dày tuyệt đối của các khối cùng vai** (tay cầm, thân, nòng), vì bàn tay nhân vật không đổi.
+- **Thân bám tỉ lệ súng thật**, đọc từ ảnh mẫu của chính khẩu đó. Không bóp lùn, không làm mập cả khẩu.
+- **Chỉ chi tiết nhỏ mới dày hơn thật** để còn đọc được ở cỡ nhỏ: đai thép, vòng chụp đầu ruồi, núm khóa nòng, vòng cò, tay kéo, chốt, ốc. Bài học: làm dày cả thân 25 đến 35% thì súng nặng nề và lệch hẳn ảnh mẫu (bảng mẫu 7).
+- Không có hệ số chung cho mọi khẩu. Số đo của hai mẫu gốc nằm trong tệp của chúng, chỉ là ví dụ.
+- Bề dày ngang không đọc được từ một ảnh ba phần tư: lấy theo súng thật cùng loại, và ghi rõ là số ước.
 
-## 4. Giới hạn
+## 5. Vật liệu
 
-| Mục | Khuôn | Ghi chú |
-|---|---|---|
-| Tam giác | 3.144 | súng nhỏ hơn thì ít hơn; dự án có trần riêng thì trần của dự án thắng |
-| Lưới | 31 lưới rời | ghép theo phần chuyển động lúc xuất nếu dự án giới hạn số mesh |
-| Ảnh màu | một atlas 2.048 × 2.048 sRGB | thu về 512 vẫn đọc được nét cọ (đã thử bằng render) |
-| Vật liệu | hai, dùng chung atlas: gỗ (nhám 0,84) và thép sơn (nhám 0,605), Metallic 0 | trong Roblox: một ảnh màu, không PBR |
-| Cỡ | khuôn dựng theo mét, 0,28 m một stud, dài 3,6 stud | cỡ trong game do dự án quyết |
-| Gốc, hướng | Empty tại tay cầm, +Y hướng trước, +Z lên | xuất FBX: -Z trước, Y lên |
+Mọi khẩu chỉ dùng mã chất có trong `tools/models/sung/vat_lieu.py`; `kiem.py` chặn mã lạ. Cần chất mới (màu gỗ khác, nhựa màu khác) thì thêm một dòng vào tệp đó trong pull request của khẩu ấy, kèm ảnh. Màu có thể đổi theo khẩu; độ nhám, độ kim loại và cách cạnh bắt sáng thì giữ.
 
-## 5. Điểm gắn chuẩn của nhóm
+| Mã | Chất | Màu gốc | Kim loại | Nhám | Ghi chú |
+|---|---|---|---|---|---|
+| S | Thép súng xám đen bán lì | `#66686C` | 0,78 | 0,42 | cạnh mòn sáng; không để kim loại 1,0 (vùng tối sẽ đen bệt) |
+| P | Thép sáng (khóa nòng, que thông nòng) | `#B9BCC2` | 0,78 | 0,36 | |
+| H | Nhôm thân máy | `#63676B` | 0,60 | 0,50 | |
+| A | Nhôm băng đạn | `#7A7F82` | 0,70 | 0,48 | |
+| C | Đồng (vỏ đạn) | `#9A8258` | 0,70 | 0,40 | |
+| G | Gỗ nâu trầm | `#5E3B2D`, vân `#6E4735` | 0 | 0,70 | vân chạy dọc, tương phản thấp; đậm dần ở khe |
+| G2 | Gỗ tối (lòng khe, đĩa má báng) | `#1A0E09` | 0 | 0,70 | |
+| N | Nhựa đen nhám | `#323436` | 0 | 0,62 | |
+| K, K2, K3, K4 | Kính ngắm | theo màu lớp phủ | 0 | 0,12 | |
+| D | Đen lòng nòng, lòng khe | đen | 0 | 1 | |
+
+Không dùng màu tươi. Không vẽ chữ vào bề mặt.
+
+## 6. Đèn, máy ảnh, nền
+
+Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
+
+- **Máy ảnh chuẩn:** lệch 38 độ, chúc 11 độ, cách hai lần chiều dài súng, ống 85 mm, tự canh vừa khung. Sàn nằm ngay dưới điểm thấp nhất của súng, bóng đổ thẳng xuống.
+- **Đèn:** một đèn đổ bóng gần như ngay trên đầu; đèn chính xiên từ phía máy ảnh, không đổ bóng; đèn bù yếu phía trước; sáng hắt từ sàn; đèn viền sau lệch về đầu nòng. Cường độ tính theo chiều dài súng nên khẩu ngắn và khẩu dài sáng như nhau.
+- **Môi trường:** tối ở chân trời, sáng gắt trên cao, mạnh trong phản xạ và yếu trong ánh khuếch tán. Thép lấy mặt sáng mặt tối từ đây.
+- **Nền:** xanh xám nhạt, sàn chỉ nhận bóng. Filmic, tương phản vừa cao.
+- **Kiểu chụp:** `lap` (lắp theo cấu hình), `thao` (tháo rời), `mo` (chi tiết động ở vị trí mở), `so` (qua đúng máy ảnh của ảnh mẫu, để chồng bóng dáng).
+
+## 7. Bộ phận, chi tiết động, chỗ gắn
+
+- **Chia như súng thật.** Thứ gì ngoài đời tháo ra hoặc chuyển động được thì là một bộ phận riêng: băng đạn, khóa nòng, báng gập, nắp, ốp, nòng tháo nhanh. Mỗi bộ phận sẽ thành một MeshPart.
+- **Tên:** chữ thường, không dấu, gạch dưới (`than_tren`, `khoa_nong`). Phụ kiện: `pk_<chỗ gắn>_<loại>` (`pk_kinh_4x`, `pk_dau_giam_thanh`).
+- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến, hoặc lùi kèm xoay quanh trục nòng. Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
+- **Chỗ gắn phụ kiện: kính, đầu nòng, băng đạn, báng.** Nhóm gắn dưới nòng (tay cầm đứng, phóng lựu, đèn, chân chống) chủ dự án bỏ ngày 25/12/2026. Súng nhỏ có ít chỗ hơn; chỗ nào súng thật cùng loại không lắp được thì không làm.
+- **Phụ kiện dựng sẵn ở vị trí lắp**, cùng gốc tọa độ với thân, nên đổi phụ kiện là đổi nhóm lưới, không phải căn lại.
+- **Cấu hình mặc định là súng trần dùng được**: có băng đạn, có báng; không kính, không giảm thanh.
+- Tọa độ dựng: 1 đơn vị = 100 mm, nòng hướng +X, z = 0 là trục nòng, bên phải súng là -Y.
+
+### Điểm gắn trong Roblox (giữ từ khung 18/12, mã game đang dùng)
 
 | Tên | Ở đâu | Dùng cho |
 |---|---|---|
@@ -66,36 +90,81 @@ Giữ cho cả nhóm: thân dày khoảng 7% chiều dài súng trường; gỗ 
 
 Súng không có băng đạn rời hoặc không nhả vỏ thì bỏ điểm tương ứng, không đặt điểm giả. Vị trí và số đo của điểm gắn do người làm phần Roblox quyết, không phải người dựng hình.
 
-## 6. Bề mặt
+## 8. Giới hạn
 
-Chi tiết từng vùng: `bang-to-mau.md` cùng thư mục. Tóm tắt:
+| Mục | Số | Mức chắc |
+|---|---|---|
+| Tam giác, thân trần | không quá 4.000 | TẠM, chưa thử trong Roblox |
+| Tam giác, lắp đủ phụ kiện | không quá 6.000 | TẠM. Mẫu gốc 2 đang 7.000 đến 7.900, phải giảm trước khi vào game |
+| Một phụ kiện | không quá 800 | TẠM |
+| Vật liệu | chỉ mã trong `vat_lieu.py` | chốt |
+| Cỡ trong game, điểm cầm, gốc, hướng | do người làm phần Roblox quyết khi đưa vào game | chưa làm |
 
-- Mỗi vùng có nền cục bộ, một mảng trung độ lớn, nét cọ có hướng, bóng có sắc, và AO mảnh sát khe.
-- **Gỗ** sáng theo thớ và theo mảng lớn; sáng giữ sắc vàng đào, tối dần qua đỏ gạch rồi nâu tím ở mối nối.
-- **Thép sơn** có dải sáng hẹp hơn, ít bão hòa, đi theo tiết diện và ngắt ở chân đỡ; tối dần từ tím xám sang tím than.
-- Nét cọ: đầu gãy hoặc xơ, xếp lớp, có khoảng nghỉ; không phủ nhiễu kín mặt. Bộ phận nhỏ để một nét hoặc để trống.
-- Không viền trắng nguyên. Một chút ấm trên thép sát gỗ, một chút tím xám trên gỗ sát thép, giảm nhanh theo khoảng cách.
-- Nét cọ bám UV. Cạnh bắt sáng thật là việc của mặt vát và đèn: đổi hướng đèn thì chỗ bắt sáng đổi, nét cọ đứng yên.
+## 9. Quy trình một khẩu
 
-## 7. Bảng màu gốc (đo trên ảnh mẫu, đã có ảnh hưởng của đèn)
+Mỗi khẩu bắt đầu từ **ảnh mẫu của chính nó**, do chủ dự án đưa. Không dựng từ bảng số tự đặt, không dựng từ khẩu trước.
 
-| Chất | Tối | Giữa | Sáng | Khe |
+1. **Tìm máy ảnh của ảnh mẫu:** góc lệch, góc chúc, khoảng cách và hai mốc trên súng (thường là tâm miệng nòng và một điểm ở đuôi). Khai vào `ANH_MAU` của khẩu. `do/luoi.py` in "góc xoay thừa": gần 0 mới là đúng.
+2. **Phủ lưới** lên ảnh mẫu (`do/luoi.py`) và đọc số đo từng đoạn. Số thật của súng cùng loại (dài nòng, dài băng đạn) dùng để kiểm chéo.
+3. **Dựng dáng** trong `khau/<tên>.py`, chưa có chi tiết nhỏ.
+4. **Chụp kiểu `so`** rồi chồng bóng dáng (`do/chong.py`). Sửa đến khi trùng, **trước khi** thêm chi tiết.
+5. **Chi tiết nhỏ**, rồi **vật liệu**; so màu từng ô với ảnh mẫu bằng số.
+6. `kiem.py`, rồi chụp `lap`, `thao`, `mo`; ghép bảng có ảnh mẫu đặt cạnh và ảnh chồng bóng dáng.
+7. Ghi **lỗi đã biết** vào đầu tệp của khẩu, rồi mới trình chủ dự án.
+
+Bài học dẫn tới quy trình này: ba bảng mẫu đầu (5, 6, 7) hỏng cùng một lý do, là dựng theo bảng số tự đặt rồi chỉ đặt cạnh ảnh mẫu ở bước cuối, bằng một góc máy khác.
+
+## 10. Dùng lại giữa các khẩu
+
+Luật của chủ dự án: khẩu sau **không được giống hoàn toàn khẩu trước và dính luôn lỗi của nó**; phần nào đã tốt thì dùng lại được.
+
+**Được:**
+
+- Dùng mọi thứ trong `kit.py`, `vat_lieu.py`, `chup.py`, `do/`.
+- Dùng lại một bộ phận hoặc phụ kiện của khẩu trước khi nó đã qua cổng tự kiểm, không nằm trong mục "lỗi đã biết" của khẩu đó, và súng thật của hai khẩu đúng là dùng chung thứ ấy (cùng loại băng đạn, cùng kiểu kính). Ghi nguồn một dòng trong tệp khẩu mới.
+
+**Không được:**
+
+- Chép cả tệp một khẩu rồi sửa số để ra khẩu mới.
+- Mang theo bất cứ thứ gì nằm trong "lỗi đã biết" của khẩu trước, kể cả miếng vá.
+- Lấy đường bao, mặt cắt thân, bảng số đo của khẩu trước làm điểm xuất phát. Thân, báng, ốp của mỗi khẩu đo từ ảnh mẫu của nó.
+- Dùng lại `ANH_MAU` của khẩu khác.
+
+Phát hiện lỗi ở một bộ phận đang được dùng lại thì sửa ở khẩu gốc và ghi vào "lỗi đã biết" cho tới khi sửa xong.
+
+## 11. Cổng tự kiểm trước khi trình
+
+Thiếu một mục thì chưa gửi.
+
+| Mục | Ngưỡng | Cách đo |
+|---|---|---|
+| Bóng dáng thân trùng ảnh mẫu | từ 80% (TẠM; hai mẫu gốc đạt 91% và 83%) | `chup.py <khẩu> so`, `do/chong.py` |
+| Lưới | cạnh hở 0; mã chất và tên bộ phận hợp lệ | `kiem.py` |
+| Tam giác | trong mục 8, hoặc nói rõ vượt bao nhiêu và vì sao | `kiem.py` |
+| Màu từng vùng so với ảnh mẫu | lệch không quá 15 mỗi kênh trên thang 255 ở mặt hông (TẠM) | đo ô trên ảnh chụp `so` và ảnh mẫu |
+| Mặt vát trên thép ở vùng tối còn đọc được | nhìn ảnh ở 100% | ảnh `lap` |
+| Khớp nối khít, không hở, không xuyên nhau | nhìn ảnh `lap` và `mo` | |
+| Tháo rời đủ mảnh, không mảnh nào dính nhau | nhìn ảnh `thao` | |
+| Không còn cảm giác đồ chơi | thân không mập, kính và đầu ruồi đúng cỡ, không màu tươi | so cạnh ảnh mẫu |
+| Lỗi đã biết | đã ghi ở đầu tệp khẩu và nói trong tin gửi duyệt | |
+
+## 12. Hai mẫu gốc
+
+Là **ví dụ đã duyệt của phong cách**, không phải khuôn để chép. Ảnh mẫu gốc do chủ dự án đưa, không nằm trong repo.
+
+| Mẫu | Tệp | Tam giác | Trùng ảnh mẫu | Ảnh |
 |---|---|---|---|---|
-| Gỗ (báng) | #D3581A | #E47123 | #EA8B3F | #8E3716 |
-| Gỗ (tay cầm, đậm hơn) | #BC4617 | #D75B1C | #EB8B3F | |
-| Thép sơn (thân) | #4D4B5B | #514F5E | #6A697B | #131215 |
-| Thép sơn (ống, nòng, sáng hơn) | #4D4B59 | #807F95 | #A1A0B5 | |
+| 1. Khóa nòng báng gỗ | `tools/models/sung/khau/mau_khoa_nong.py` | 3.192 trần, 3.880 đủ phụ kiện | 91% | `khung-sung-mau-1.png` |
+| 2. Súng trường ốp nhựa | `tools/models/sung/khau/mau_sung_truong.py` | 4.572 trần, 7.024 đến 7.876 đủ phụ kiện | thân 83%; phụ kiện 53 đến 94% | `khung-sung-mau-2.png` |
 
-Bảng màu mới thêm vào đây theo cùng cấu trúc, đặt tên ngắn. Đổi màu là tô lại atlas theo bảng mới, giữ nguyên nét và hình.
+![Mẫu gốc 1](khung-sung-mau-1.png)
 
-## 8. Bài kiểm riêng của nhóm
+![Mẫu gốc 2](khung-sung-mau-2.png)
 
-- Thu ảnh render về chiều dài khoảng 240 điểm ảnh: gỗ vẫn tách khỏi thân, băng đạn là một mảng, nòng không hòa vào nền.
-- Xem ảnh xám (bỏ màu) cạnh ảnh mẫu: dáng đã đúng trước khi tô.
-- Xoay sang mặt bên kia và nhìn từ trên: không lệch trục, không mặt khuất trống trơn.
-- Đặt khẩu mới cạnh khuôn trong một ảnh render: cùng độ vát, cùng mức chi tiết, cùng nét cọ.
+## 13. Chưa làm, chưa thử
 
-## 9. Chưa chắc
-
-- Chưa thử trong Roblox Studio: sắc độ dưới đèn của game, cỡ cầm trên nhân vật, số mesh sau khi ghép.
-- Bộ sinh nét cọ cho bộ phận mới chưa viết thành script dùng chung; hiện dùng lại ô atlas của bộ phận cùng vai.
+- Chưa khẩu nào theo khung này vào Roblox: vật liệu mới đúng trong ảnh Blender. Cách đưa sang Roblox (màu, độ nhám, cạnh mòn) phải thử ở khẩu đầu tiên.
+- Trần tam giác ở mục 8 và các ngưỡng ghi TẠM ở mục 11 là số thử.
+- Ốp lót tay là chỗ gắn đổi được hay là bộ phận cố định của từng khẩu: chủ dự án chưa quyết. Mẫu gốc 2 dựng ba loại ốp như phụ kiện.
+- Bỏ nhóm gắn dưới nòng đang được hiểu là bỏ chỗ gắn tay cầm ở mọi khẩu; chờ chủ dự án xác nhận.
+- Tệp của kiểu cũ còn trong repo, không dùng cho súng mới: `bang-to-mau-sung.md`, `tools/gear/weapon/`, `assets/source/templates/weapon/sung-truong-mau.blend`, brief `docs/tasks/X1-wpn-rifle-sample.md`.

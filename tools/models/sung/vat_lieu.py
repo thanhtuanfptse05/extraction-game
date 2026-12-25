@@ -1,0 +1,62 @@
+"""Preset vật liệu dùng chung của nhóm súng, khóa trong khung (docs/design/model/khung-sung.md, Phần 2).
+Mỗi khối chỉ ghi mã chất. Không khẩu nào tự đặt màu hay độ bóng; cần chất mới thì thêm preset ở đây và ghi vào khung."""
+import bpy
+VAT_LIEU={
+ 'S':dict(ten='Dark Satin Gunmetal',mau='66686C',metallic=.78,roughness=.42),
+ 'P':dict(ten='Bright Satin Steel',mau='B9BCC2',metallic=.78,roughness=.36),
+ 'H':dict(ten='Anodized Receiver',mau='63676B',metallic=.6,roughness=.5),
+ 'A':dict(ten='Worn Grey Aluminium',mau='7A7F82',metallic=.7,roughness=.48),
+ 'C':dict(ten='Cartridge Brass',mau='9A8258',metallic=.7,roughness=.4),
+ 'G':dict(ten='Matte Walnut Wood',mau='5E3B2D',mau2='6E4735',metallic=0,roughness=.7,specular=.4),
+ 'G2':dict(ten='Walnut Recess',mau='1A0E09',mau2='20120B',metallic=0,roughness=.8,specular=.2),
+ 'N':dict(ten='Tactical Dark Polymer',mau='323436',metallic=0,roughness=.62,specular=.5),
+ 'K':dict(ten='Lens Glass',mau='050D17',kinh=(.02,.05,.12)),
+ 'K2':dict(ten='Amber Lens',kinh=(.75,.33,.14)),
+ 'K3':dict(ten='Teal Lens',kinh=(.03,.2,.24)),
+ 'K4':dict(ten='Lamp Glass',kinh=(.5,.58,.62)),
+ 'D':dict(ten='Shadow Black',den=True),
+}
+def lin(h): return [x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in (int(h[i:i+2],16)/255 for i in(0,2,4))]
+def chat(t):
+    m=bpy.data.materials.new(t);m.use_nodes=True;nt=m.node_tree;l=nt.links;b=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+    def N(tp,**d):
+        n=nt.nodes.new(tp)
+        for a,v in d.items(): setattr(n,a,v)
+        return n
+    def mix(a,b_,f):
+        x=N('ShaderNodeMix',data_type='RGBA')
+        for i,v in((0,f),(6,a),(7,b_)):
+            if hasattr(v,'links') or hasattr(v,'is_linked'): l.new(v,x.inputs[i])
+            elif i==0: x.inputs[0].default_value=v
+            else: x.inputs[i].default_value=(*v,1)
+        return x.outputs[2]
+    def nhieu(tl,lo,hi,det=3,meo=0.):
+        g=N('ShaderNodeTexCoord');mp=N('ShaderNodeMapping');mp.inputs['Scale'].default_value=tl;n=N('ShaderNodeTexNoise');n.inputs['Scale'].default_value=1;n.inputs['Detail'].default_value=det;n.inputs['Distortion'].default_value=meo
+        r=N('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP');r.inputs[1].default_value=lo;r.inputs[2].default_value=hi
+        l.new(g.outputs['Object'],mp.inputs[0]);l.new(mp.outputs[0],n.inputs['Vector']);l.new(n.outputs[0],r.inputs[0]);return r.outputs[0]
+    def ao(kc,lo=.55,hi=.98):
+        a=N('ShaderNodeAmbientOcclusion',samples=8);a.inputs['Distance'].default_value=kc
+        r=N('ShaderNodeMapRange');r.inputs[1].default_value=lo;r.inputs[2].default_value=hi;r.inputs[3].default_value=1;r.inputs[4].default_value=0;l.new(a.outputs['AO'],r.inputs[0]);return r.outputs[0]
+    def mon(c,sang,kc=.02,toi_da=1.):
+        """Cạnh mòn sáng: chỗ pháp tuyến bo (Bevel) lệch khỏi pháp tuyến mặt là cạnh. Bo luôn pháp tuyến để cạnh bắt vệt sáng."""
+        bv=N('ShaderNodeBevel',samples=6);bv.inputs['Radius'].default_value=kc;ge=N('ShaderNodeNewGeometry');dt=N('ShaderNodeVectorMath',operation='DOT_PRODUCT')
+        l.new(bv.outputs[0],dt.inputs[0]);l.new(ge.outputs['True Normal'],dt.inputs[1]);r=N('ShaderNodeMapRange')
+        r.inputs[1].default_value=.985;r.inputs[2].default_value=.8;r.inputs[3].default_value=0;r.inputs[4].default_value=toi_da;l.new(dt.outputs['Value'],r.inputs[0]);l.new(bv.outputs[0],b.inputs['Normal'])
+        return mix(c,sang,r.outputs[0])
+    vl=VAT_LIEU[t]
+    if t in('G','G2'):      # Matte Walnut Wood: nâu trầm, vân mềm chạy dọc thân, khe lõm sẫm, cạnh hơi sáng, bề mặt lì
+        c=mix(lin(vl['mau']),lin(vl['mau2']),nhieu((.14,1.6,1.6),.3,.75,2,.5));c=mix(c,[v*.55 for v in lin(vl['mau'])],nhieu((.05,5,7),.38,.85,3,1.5));c=mix(c,[v*1.25 for v in lin(vl['mau2'])],nhieu((.25,.8,.8),.5,.9,1))
+        nn=N('ShaderNodeTexNoise');nn.inputs['Detail'].default_value=2;nn.inputs['Distortion'].default_value=.6;nn.inputs['Scale'].default_value=1;tg_=N('ShaderNodeTexCoord');mg=N('ShaderNodeMapping');mg.inputs['Scale'].default_value=(.22,2.4,2.4)
+        l.new(tg_.outputs['Object'],mg.inputs[0]);l.new(mg.outputs[0],nn.inputs['Vector']);pp=N('ShaderNodeMath',operation='PINGPONG');pp.inputs[1].default_value=.05;l.new(nn.outputs[0],pp.inputs[0])
+        rg=N('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP');rg.inputs[1].default_value=0;rg.inputs[2].default_value=.012;rg.inputs[3].default_value=.26;rg.inputs[4].default_value=0;l.new(pp.outputs[0],rg.inputs[0]);c=mix(c,lin('2E1A12'),rg.outputs[0])   # đường vân mảnh uốn dọc thân
+        c=mix(c,lin('2A1810'),ao(.4));c=mon(c,lin('A56A45'),.02,.35);l.new(c,b.inputs['Base Color'])
+    elif t in('S','P','A','C','H'):   # Dark Satin Gunmetal: thép xám đen trung tính, bán lì, cạnh mòn sáng
+        c0=lin(vl['mau']);c=mix(c0,[v*.75 for v in c0],nhieu((.1,4,4),.35,.75,3));c=mix(c,[v*.3 for v in c0],ao(.3,.6,.98));c=mon(c,lin('B8BABE'),.012,.35);l.new(c,b.inputs['Base Color'])
+    elif 'kinh' in vl:     # mặt kính
+        b.inputs['Base Color'].default_value=(*vl['kinh'],1);b.inputs['Roughness'].default_value=.12;return m
+    elif t=='N':    # Tactical Dark Polymer, da, cao su
+        c0=lin(vl['mau']);c=mix(c0,[v*.35 for v in c0],ao(.3));c=mon(c,lin('7A7A76'),.015,.4);l.new(c,b.inputs['Base Color'])
+    elif vl.get('den'):   # lòng lỗ, khe: đen không bóng
+        b.inputs['Base Color'].default_value=(.004,.004,.005,1);b.inputs['Roughness'].default_value=.9;b.inputs['Specular IOR Level'].default_value=0;return m
+    b.inputs['Roughness'].default_value=vl['roughness'];b.inputs['Metallic'].default_value=vl['metallic'];b.inputs['Specular IOR Level'].default_value=vl.get('specular',.5)
+    return m
