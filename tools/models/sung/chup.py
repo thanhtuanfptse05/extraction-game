@@ -33,6 +33,7 @@ for ten in list(kit.PARTS):                  # bộ phận nào đã in chi ti�
         kit.PARTS[ten]=[o for o in kit.PARTS[ten] if o not in cu]+moi
         for o in cu: bpy.data.objects.remove(o)
         for o in moi: o['chat']='da_in';o.matrix_world=K@o.matrix_basis
+if in_chi_tiet.THIEU and not A.tho: sys.exit('DỪNG: tệp LFS chưa tải, ảnh sẽ ra khối trơn bản cũ: '+', '.join(sorted(set(in_chi_tiet.THIEU)))+'\n  chạy: git lfs pull -I "assets/models/sung/**"')
 bpy.context.view_layer.update()
 for ten,ds in kit.PARTS.items():
     M=Matrix()

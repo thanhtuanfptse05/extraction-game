@@ -12,10 +12,13 @@ def dau_van(ob):
     """Dấu vân của lưới, để biết ảnh in còn khớp hình không."""
     v=np.empty(len(ob.data.vertices)*3,np.float32);ob.data.vertices.foreach_get('co',v);return f'{len(ob.data.polygons)}:'+hashlib.md5(np.sort(v.round(3)+0.).tobytes()).hexdigest()[:10]
 def duong(khau,bo): return f'{KHO}/{khau}/{bo}.blend'
+THIEU=[]                                   # khối đã in nhưng tệp LFS chưa tải: chup.py và xuat_blend.py dừng khi thấy
 def nap(khau,bo):
     """Nạp bộ phận đã in: danh sách khối (thân, và thấu kính nếu có), hoặc None."""
     p=duong(khau,bo)
-    if not os.path.exists(p) or os.path.getsize(p)<2000: return None       # tệp LFS chưa tải về chỉ là vài dòng chữ
+    if not os.path.exists(p) or os.path.getsize(p)<2000:                  # tệp LFS chưa tải về chỉ là vài dòng chữ
+        if os.path.exists(p): THIEU.append(f'{khau}/{bo}')
+        return None
     with bpy.data.libraries.load(p) as (a,b): b.objects=list(a.objects)
     for o in b.objects: bpy.context.collection.objects.link(o);o['da_in']=1
     return list(b.objects)
@@ -36,8 +39,10 @@ def _tu_than(ds):
     return R,CH
 def in_bo(khau,bo,ds,khoi=None,kinh=None,co=1024,thu=False,luong=4):
     """ds: khối bản nhẹ đã tam giác hóa (ngoài thấu kính); khoi: danh sách bản nét hoặc None; kinh: (lưới thấu kính, ảnh thấu kính)."""
-    t0=time.time();sc=bpy.context.scene;bpy.context.view_layer.update();co=512 if thu else co
+    t0=time.time();GIO=[];sc=bpy.context.scene;bpy.context.view_layer.update();co=512 if thu else co
     cao,CH=_net(khoi) if khoi else _tu_than(ds)
+    if len(cao)>1:                                                          # gộp bản nét thành một khối: Blender in lại cả ảnh một lần cho mỗi khối nguồn, 19 khối là chậm gấp nhiều lần
+        bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in cao];bpy.context.view_layer.objects.active=cao[0];bpy.ops.object.join();cao=[cao[0]]
     bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in ds];low=ds[0];bpy.context.view_layer.objects.active=low;van='|'.join(sorted(dau_van(o) for o in ds))
     if len(ds)>1: bpy.ops.object.join()
     bpy.ops.object.transform_apply();low.name=bo
@@ -52,7 +57,9 @@ def in_bo(khau,bo,ds,khoi=None,kinh=None,co=1024,thu=False,luong=4):
     for o,_ in an: o.hide_render=True
     bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in cao];low.select_set(True);bpy.context.view_layer.objects.active=low;A={}
     def nuong(ten,kieu,mau):
-        im=bpy.data.images.new(ten,co,co);im.colorspace_settings.name='sRGB' if ten=='mau' else 'Non-Color';ti.image=im;sc.cycles.samples=max(1,mau//2) if thu else mau;bpy.ops.object.bake(type=kieu);a=np.empty(co*co*4,np.float32);im.pixels.foreach_get(a);A[ten]=a.reshape(co,co,4).copy();bpy.data.images.remove(im)
+        t1=time.time();im=bpy.data.images.new(ten,co,co);im.colorspace_settings.name='sRGB' if ten=='mau' else 'Non-Color';ti.image=im;sc.cycles.samples=max(1,mau//2) if thu else mau;bpy.ops.object.bake(type=kieu);a=np.empty(co*co*4,np.float32);im.pixels.foreach_get(a);A[ten]=a.reshape(co,co,4).copy();bpy.data.images.remove(im);GIO.append(f'{ten} {time.time()-t1:.0f}')
+    for m in CH.values():                                                   # bóng khe chỉ cần hình: in với chất trơn, khỏi tính vân và mép mòn ở mỗi tia (nhanh gấp nhiều lần)
+        nt_=m.node_tree;ra=next(n for n in nt_.nodes if n.type=='OUTPUT_MATERIAL').inputs['Surface'];nt_.links.new(nt_.nodes.new('ShaderNodeBsdfDiffuse').outputs[0],ra)
     nuong('bong','AO',12)
     for m in CH.values():
         nt_=m.node_tree;e=nt_.nodes.new('ShaderNodeEmission');e.name='phat';nt_.links.new(e.outputs[0],next(n for n in nt_.nodes if n.type=='OUTPUT_MATERIAL').inputs['Surface'])
@@ -76,7 +83,7 @@ def in_bo(khau,bo,ds,khoi=None,kinh=None,co=1024,thu=False,luong=4):
     if kinh:
         ok,anh=kinh;mk=bpy.data.materials.new(f'{khau}_{bo}_kinh');vat_kinh(mk,anh);ok.data.materials.clear();ok.data.materials.append(mk);ok.name=bo+'_kinh';ok['chat']='K';ok.data.polygons.foreach_set('use_smooth',[False]*len(ok.data.polygons));R.add(ok)
     p=duong(khau,bo);os.makedirs(os.path.dirname(p),exist_ok=True);bpy.data.libraries.write(p,R,fake_user=False,compress=True)
-    print(f'IN {khau}/{bo}: {sum(len(o.data.polygons) for o in R)} tam giác, ảnh {co}, {os.path.getsize(p)//1024} KB, {time.time()-t0:.0f} s',flush=True)
+    print(f'IN {khau}/{bo}: {sum(len(o.data.polygons) for o in R)} tam giác, ảnh {co}, {os.path.getsize(p)//1024} KB, {time.time()-t0:.0f} s ('+', '.join(GIO)+')',flush=True)
 def vat_kinh(m,anh):
     """Vật liệu thấu kính một mặt: nhìn từ mặt sau thì trong hẳn, nên người bắn chỉ thấy tâm ngắm."""
     m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();L=nt.links.new;N=nt.nodes.new;out=N('ShaderNodeOutputMaterial');b=N('ShaderNodeBsdfPrincipled');h,w=anh.shape[:2];im=bpy.data.images.new(m.name,w,h,alpha=True);im.pixels.foreach_set((anh[::-1].astype(np.float32)/255).ravel());im.update();im.pack()
