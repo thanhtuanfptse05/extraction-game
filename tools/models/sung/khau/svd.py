@@ -28,7 +28,7 @@ import phu_kien_chung as C
 
 TEN_KHAU='SVD: bắn tỉa bán tự động báng gỗ khoét rỗng'
 DAI=12.2
-GAN={'kinh':(1.7,.2,-.04),'dau':(8.56,0,-.012,.09)}     # kinh: giữa mặt ngoài ray hông trái (kính kẹp hông); dau: tâm miệng nòng
+GAN={'kinh':(1.62,.19,-.06),'dau':(8.56,0,-.012,.09)}     # kinh: giữa mặt ngoài ray hông trái (kính kẹp hông); dau: tâm miệng nòng
 def dich(P,dx=0,dz=0,kx=1,x0=0): return [(x0+(x-x0)*kx+dx,z+dz) for x,z in P]
 
 # ---------------- thân máy ----------------
@@ -158,10 +158,19 @@ def dan_gan(): bo('pk_dan_gan');_bang_dan(1.25,.08,ngang=True)
 def dan_de(): bo('pk_dan_de');_bang_dan(1.25,.06,de=True)
 def dan_dai(): bo('pk_dan_dai');_bang_dan(1.75,.3,go=False,de=True,doc=True)
 
+def kinh_pso():
+    """Kính PSO kẹp hông: hàm kinh_pso của khẩu AK-47 (luồng AK-47 dựng; SVD dùng chung loại kính), gắn lên ray hông trái của khẩu này.
+    Chất thép của hàm là màu riêng của AK nên đổi về S. Chưa có tệp ak_47.py trên nhánh này thì bỏ qua."""
+    try: import ak_47
+    except ImportError: return
+    x,y,z=GAN['kinh'];ak_47.kinh_pso(x,y,z)
+    for o in bo_nay():
+        if o['chat']=='R_thep': o['chat']='S'
 PK=dict(bang_go=bang_go,bang_nhua=bang_nhua,bang_gap=bang_gap,op_go=op_go,op_nhua=op_nhua,op_ray=op_ray,dan_gan=dan_gan,dan_de=dan_de,dan_dai=dan_dai)
 def phu_kien(p):
     n,l=p.split('_',1)
-    if n in('kinh','dau'): bo('pk_'+p);C.lap(l,GAN[n])
+    if p=='kinh_pso': bo('pk_kinh_pso');kinh_pso()
+    elif n in('kinh','dau'): bo('pk_'+p);C.lap(l,GAN[n])
     elif p in PK: PK[p]()                      # phần đi kèm (đệm má, tay cầm báng gấp) do phụ kiện mẹ dựng
 def dung(ds):
     than_sung()
@@ -169,6 +178,7 @@ def dung(ds):
 CAU_HINH={'mac_dinh':['bang_go','op_go','dan_gan','dau_ham_giat'],
           'nhua':['bang_nhua','op_nhua','dan_de','dau_chup_lua'],
           'gap':['bang_gap','op_ray','dan_dai','dau_giam_thanh'],
+          'pso':['bang_go','op_go','dan_gan','dau_ham_giat','kinh_pso'],
           'tran':[]}
 THAO=dict(nap=(0,0,.75),khoa_nong=(-.2,-.55,.15),chot_an_toan=(0,-.45,0),co=(0,0,-.55),lay_bang=(0,0,-.7),thuoc_ngam=(0,0,.45),nong=(1.6,0,0),
           bang=(-1.5,0,0),pk_bang_go_dem=(-1.5,0,.55),pk_bang_nhua_dem=(-1.5,0,.55),pk_bang_gap_tay=(-.4,0,-.7),op=(.2,0,1.0),dan=(0,0,-1.6),dau=(1.0,0,0))
