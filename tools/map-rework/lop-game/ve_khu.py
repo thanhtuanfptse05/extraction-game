@@ -33,9 +33,9 @@ def ve(n, khung, anh, ra):
             ps = [P(*p) for p in q["diem"]]
             for a in range(len(ps)):
                 for b in range(a):
-                    d.line([ps[a], ps[b]], fill=mau + (130,), width=int(4.2 * k))
+                    d.line([ps[a], ps[b]], fill=mau + (130,), width=int(min(4.2 * k, 34)))
             for p in ps:
-                r = max(1.6 * k, 8)
+                r = min(max(1.6 * k, 8), 13)
                 d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=mau + (255,), outline=(255, 255, 255, 255), width=3)
             t = ("N%d" if g["ten"] == "trong" else "S%d" if g["ten"] == "ngoai" else "%d") % (i if len(g["cho"]) > 1 else g_i + 1)
             nhan.append((t, ps, mau))
@@ -50,7 +50,7 @@ def ve(n, khung, anh, ra):
     f = chu(24)
     ne = [P(*(h["ket"] if h.get("ung") else (h["x"], h["z"]))) for h in n["hom"]]
     ne += [p for _, ps, _ in nhan for p in ps]
-    r = max(1.6 * k, 8) + 19
+    r = min(max(1.6 * k, 8), 13) + 19
     for t, ps, mau in nhan:  # nhãn nằm sát một điểm của toán, tránh che hòm và điểm khác
         w = d.textlength(t, font=f) / 2 + 7
         cho = [(x + a, y + b) for x, y in sorted(ps, key=lambda p: p[1]) for a, b in ((0, -r), (0, r), (w + r - 19 + 4, 0), (-w - r + 19 - 4, 0))]
