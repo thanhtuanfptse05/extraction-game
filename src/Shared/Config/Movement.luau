@@ -46,7 +46,7 @@ local Movement = {
 
 	-- Đứng dưới đất, không leo lên đồ vật (Util/Ground, GroundController). Mọi số TẠM, đơn vị stud.
 	ground = {
-		step = 1.2, -- vật cao hơn chừng này thì chặn như tường (sàn nhà cao 0,4 và tấm kê vẫn bước qua được)
+		step = 0.7, -- vật cao hơn chừng này thì chặn như tường (sàn nhà cao 0,4 và tấm kê vẫn bước qua được)
 		limit = 0.6, -- chân cao hơn mặt sàn map quá chừng này thì đưa về chỗ đứng gần nhất (sàn nhà, sàn bến cao 0,4; để 1,9 thì kẹt trên sườn đá)
 		maxSlope = 45,
 		teleport = 8,

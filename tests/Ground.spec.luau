@@ -40,7 +40,12 @@ return function(t)
 		t.ok(math.abs((offset - h / 2) - (C.step - HIP - ROOT / 2)) < 1e-6, "đáy khối cao đúng mức bước")
 	end)
 
-	t.test("đang ngồi thì khối gốc đã thấp hơn mức bước, không cần khối chặn", function()
-		t.eq(Ground.skirt(ROOT, HIP - Movement.crouch.drop, C.step), nil)
-	end)
+	t.test(
+		"khối gốc đã thấp gần tới mức bước thì không cần khối chặn; đang ngồi với mức bước của Config thì vẫn cần",
+		function()
+			local crouched = HIP - Movement.crouch.drop
+			t.eq(Ground.skirt(ROOT, crouched, crouched - 0.05), nil)
+			t.ok(Ground.skirt(ROOT, crouched, C.step) ~= nil)
+		end
+	)
 end

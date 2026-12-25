@@ -77,3 +77,7 @@ Bộ nét cho mức phóng to: thêm `--diem 4096 --o 4`, lưu JPEG 92 ở `docs
 Mây là khối thật, không vẽ trên ảnh trời. Bốn mẫu ở `model/models_b5.py` (nhóm `sky`), tải lên như món khác rồi chạy `D.may()` để chép vào `ReplicatedStorage.MapSky`. Máy người chơi tự nhân ra và cho trôi (`Controllers/CloudController`, số ở `Config/Clouds`); không có `MapSky` thì không có mây.
 
 Ảnh trời chỉ còn dải màu: `python3 -I troi/anh_troi.py <thư mục ra>`, bản đang dùng ở `docs/design/map-moi/troi/`. Sáu mã đưa vào `D.anh_sang`.
+
+## Va chạm của cây
+
+Thân cây là khối trụ nhóm Default. Tán thông xòe thấp hơn đầu người có thêm khối `VaChamTan` nhóm MapLimits: người không đi xuyên lá, đạn và tia vẫn bay qua. Bán kính ở `lib.TAN`; `xuat_kiem.py` tính luôn các khối này khi tìm đường. Bụi cây đặt nhỏ hơn model theo `lib.CO`.

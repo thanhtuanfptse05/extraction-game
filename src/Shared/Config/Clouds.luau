@@ -6,13 +6,13 @@ local CloudField = require("../Util/CloudField")
 local Clouds: CloudField.Config = {
 	folder = "MapSky", -- thư mục mẫu mây trong ReplicatedStorage, do công cụ dựng map đặt; không có thì không có mây
 	rows = 6, -- số hàng và cột mây trên vùng trời
-	span = 6000, -- cạnh vùng trời, stud; map rộng 2100 nằm ở giữa
-	heightMin = 430, -- đáy mây so với mặt sàn của map
-	heightMax = 640,
-	scaleMin = 2, -- phóng to so với cỡ gốc của mẫu (rộng 80 đến 200 stud)
-	scaleMax = 3.6,
+	span = 9000, -- cạnh vùng trời, stud; map rộng 2100 nằm ở giữa
+	heightMin = 1100, -- đáy mây so với mặt sàn của map
+	heightMax = 1500,
+	scaleMin = 4, -- phóng to so với cỡ gốc của mẫu (rộng 96 đến 240 stud)
+	scaleMax = 7,
 	speed = 3, -- trôi về phía đông, stud mỗi giây
-	fade = 500, -- mờ dần trong khoảng này ở hai mép trước khi vòng lại
+	fade = 900, -- mờ dần trong khoảng này ở hai mép trước khi vòng lại
 	step = 0.1, -- giây giữa hai lần cập nhật vị trí
 }
 

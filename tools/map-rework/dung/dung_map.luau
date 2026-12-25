@@ -68,7 +68,12 @@ function D.may(): number
 	local nguon = assert(ServerStorage.KitMap:FindFirstChild("sky"), "Chưa có nhóm sky trong KitMap")
 	local dich = muc(ReplicatedStorage, "MapSky")
 	for _, mau in nguon:GetChildren() do
-		mau:Clone().Parent = dich
+		local p = mau:Clone()
+		if p:IsA("BasePart") then -- tự sáng: sáng tối đã tô sẵn trong màu đỉnh, đáy mây không bị xám
+			p.Material = Enum.Material.Neon
+			p.MaterialVariant = ""
+		end
+		p.Parent = dich
 	end
 	dich.Parent = ReplicatedStorage
 	return #dich:GetChildren()
@@ -142,7 +147,12 @@ function D.san(d: any): number
 	return 4 + #d.tuong + #d.chan
 end
 
-function D.phan(ten: string, ds: { Mon }): (number, { string })
+function D.phan(
+	ten: string,
+	ds: { Mon },
+	co: { [string]: number },
+	tan: { [string]: { cao: number, r: number } }
+): (number, { string })
 	local f, kit, thieu = muc(goc(), ten), kho(), {}
 	for i, m in ds do
 		local mau = kit[m[1]]
@@ -154,6 +164,11 @@ function D.phan(ten: string, ds: { Mon }): (number, { string })
 		if m[6] then
 			p.Size = Vector3.new(p.Size.X, p.Size.Y, p.Size.Z * m[6])
 		end
+		local ty = co[m[1]]
+		if ty then
+			p.Size *= ty
+			p.PivotOffset = CFrame.new(p.PivotOffset.Position * ty) * p.PivotOffset.Rotation
+		end
 		p:PivotTo(CFrame.new(m[2], SAN + m[5], m[3]) * CFrame.Angles(0, math.rad(m[4]), 0))
 		p.Parent = f
 		-- cây chỉ va chạm ở thân, và chỉ những cây đứng trên mặt phẳng nơi người chơi tới được
@@ -164,6 +179,18 @@ function D.phan(ten: string, ds: { Mon }): (number, { string })
 				Vector3.new(cao, dk, dk),
 				CFrame.new(m[2], SAN + cao / 2, m[3]) * CFrame.Angles(0, 0, math.rad(90)),
 				"Default"
+			)
+			v.Shape = Enum.PartType.Cylinder
+			v.Parent = f
+		end
+		-- tán xòe thấp hơn đầu người: khối chặn người, đạn và tia vẫn bay qua lá
+		local la = tan[m[1]]
+		if la and m[5] < la.cao then
+			local v = khoi(
+				"VaChamTan",
+				Vector3.new(7, la.r * 2, la.r * 2),
+				CFrame.new(m[2], SAN + m[5] + 3.5, m[3]) * CFrame.Angles(0, 0, math.rad(90)),
+				"MapLimits"
 			)
 			v.Shape = Enum.PartType.Cylinder
 			v.Parent = f
@@ -184,7 +211,7 @@ function D.chay(d: any, o: { any }, chon: { string }): { [string]: any }
 		elseif ten == "SAN" then
 			ra[ten] = D.san(d)
 		else
-			local n, thieu = D.phan(ten, assert(d.phan[ten], "Không có phần " .. ten))
+			local n, thieu = D.phan(ten, assert(d.phan[ten], "Không có phần " .. ten), d.co or {}, d.tan or {})
 			ra[ten] = if #thieu > 0 then { n = n, thieu = thieu } else n
 		end
 	end

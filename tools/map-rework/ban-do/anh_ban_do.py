@@ -60,7 +60,8 @@ def main():
             if ob is not None and ob.type == "MESH":
                 kho.setdefault(ob.name.split(".")[0], ob.data)
     thieu = set()
-    for phan in json.load(open(dung))["phan"].values():
+    dl = json.load(open(dung))
+    for phan in dl["phan"].values():
         for m in phan:
             if m[0] not in kho:
                 thieu.add(m[0])
@@ -68,6 +69,8 @@ def main():
             ob = bpy.data.objects.new(m[0], kho[m[0]])
             ob.location = (m[1], -m[2], m[4])
             ob.rotation_euler = (0, 0, math.radians(m[3]))
+            if m[0] in dl.get("co", {}):
+                ob.scale = (dl["co"][m[0]],) * 3
             if len(m) > 5:
                 ob.scale = (1, m[5], 1)
             sc.collection.objects.link(ob)

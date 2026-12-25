@@ -206,7 +206,7 @@ class Model:
                         occ += d[2] * (1 - hit[3] / D)
                 occ /= wsum
                 t = min(0.62, occ * 0.95 * self.ao_k)
-                if n.z < -0.7: t = max(t, 0.30)  # mat huong xuong luon tram
+                if n.z < -0.7 and self.ao_k > 0: t = max(t, 0.30)  # mat huong xuong luon tram
                 cols.append(mix(c, ink, t))
             self.loops.append(cols)
         return self

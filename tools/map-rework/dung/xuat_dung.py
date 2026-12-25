@@ -6,6 +6,8 @@ dung.json (tọa độ thế giới của map, stud; y tính từ mặt sàn):
   phan    {mã phần: [[tên món, x, z, rot, y, ty lệ ngang], ...]}  P01..P17, T1..T8, O1..O7, V (chỗ nấp ven đường), CAU, R1..R4 (rừng theo góc phần tư)
   tuong   [[x1, z1, x2, z2], ...]    tường giới hạn vô hình, nhóm va chạm MapLimits
   chan    [[x1, z1, x2, z2, cao], ...]   tường vô hình trong lòng đồi để đồi chặn đạn, tầm nhìn và camera
+  co      {tên món: tỷ lệ}   món đặt nhỏ hay to hơn model
+  tan     {tên cây: {cao, r}}   tán thấp chặn người: bán kính, và độ cao gốc lớn nhất mà tán còn thấp hơn đầu người
   san     [x, z, rộng x, rộng z]     sàn va chạm phẳng
   cho     {mã phần: {hom, linh, tuan}}  chỗ đặt hòm và lính, dùng ở chặng lớp game
 """
@@ -156,7 +158,7 @@ def main(pkl, nen, ra):
     kq = dict(da_ha_xuong=ha_da, mon=sum(len(v) for v in phan.values()), tuong=len(tuong), chan=len(chan), kin=bool(not trong[0, 0]), lech_mat_di=round(float((trong ^ f4).sum() / f4.sum()), 4),
               chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, linh_nhich=nhich, con_hinh_hom=sum(i[0] in lib.HINH_HOM or i[0].startswith("loot_") for v in phan.values() for i in v), thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
     san = [base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2, flat.shape[1] + 40, flat.shape[0] + 40]
-    json.dump(dict(style=info["style"], phan=phan, tuong=tuong, chan=chan, san=san, cho=cho), open(ra, "w"), ensure_ascii=False, separators=(",", ":"), default=float)
+    json.dump(dict(style=info["style"], co=lib.CO, tan={k: dict(cao=lib.CAO_DAU - c, r=r) for k, (c, r) in lib.TAN.items()}, phan=phan, tuong=tuong, chan=chan, san=san, cho=cho), open(ra, "w"), ensure_ascii=False, separators=(",", ":"), default=float)
     print(json.dumps(kq, ensure_ascii=False), {k: len(v) for k, v in phan.items()})
 
 

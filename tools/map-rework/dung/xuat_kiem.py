@@ -41,6 +41,13 @@ M = pickle.load(open(sys.argv[1], "rb"))
 vat = [i for v in M["V"] for i in v["mon"]] + M["cay"] + M["da"]
 cau = [dict(name="bridge_rail", x=c["x"] + s * 16.9, z=c["z"] + t * c["long"] / 2, rot=0, y=0.0) for c in M["B"]["frame"]["cau"] for s in (-1, 1) for t in (-1, 1)]
 di = M["flat"] & ~M["occ"] & ~base.poly_mask(M["flat"].shape, [r for i in vat + cau for r in lib.rects(i)])
+zz, xx = np.mgrid[:di.shape[0], :di.shape[1]] + 0.5
+for i in M["cay"]:  # tán thông thấp cũng chặn người
+    if i["name"] in lib.TAN:
+        r = lib.TAN[i["name"]][1]
+        a, b = int(i["z"] - base.OZ), int(i["x"] - base.OX)
+        o = (slice(max(0, a - 9), a + 10), slice(max(0, b - 9), b + 10))
+        di[o] &= np.hypot(xx[o] + base.OX - i["x"], zz[o] + base.OZ - i["z"]) > r
 thong = nd.distance_transform_edt(np.pad(di, 1))[1:-1, 1:-1] > 1.6
 thong &= nd.distance_transform_edt(M["flat"]) > 3.2  # tường giới hạn đi tắt qua các góc nhỏ của mép đồi
 G, idx = graph(np.repeat(np.repeat(thong, 2, 0), 2, 1), 2)
