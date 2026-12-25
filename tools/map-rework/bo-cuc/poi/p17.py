@@ -3,7 +3,7 @@ from lib import Poi
 p = Poi("P17", "Đài radio", "Cột phát sóng cao 70, cao nhất map",
         "Cột phát sóng có rào ở giữa, nhà phát sóng phía tây, nhà máy phát phía bắc, sân chảo thu phía đông sát đầu đường đất.")
 p.Z("A", "Chân cột sóng", [(2796, -386), (2844, -386), (2844, -340), (2796, -340)], "betong")
-p.many(("radio_mast", 2820, -364, 0), ("fence_metal", 2834, -384, 0), ("fence_metal", 2798, -372, 90), ("fence_metal", 2806, -344, 0), ("fence_metal", 2842, -372, 90), ("control_panel", 2830, -356, 270), ("loot_toolbox", 2830, -372, 270), ("crates", 2806, -354, 0), ("sandbags", 2836, -346, 0), ("cable_reel", 2806, -374, 0))
+p.many(("radio_mast", 2820, -364, 0), ("fence_metal", 2834, -384, 0), ("fence_metal", 2798, -372, 90), ("fence_metal", 2804, -344, 0), ("fence_metal", 2842, -372, 90), ("control_panel", 2830, -356, 270), ("loot_toolbox", 2830, -372, 270), ("crates", 2806, -354, 0), ("sandbags", 2836, -346, 0), ("cable_reel", 2806, -374, 0))
 p.Z("B", "Nhà phát sóng", [(2752, -364), (2794, -364), (2794, -314), (2752, -314)], "dat")
 p.house("Nhà phát sóng", 2774, -338, 90, "kem", 4, 3, "S1 N2 E1", None, "roof_32_lam", parts=[("x", 0, 1)],
         rooms=[("Phòng thu", -16, -12, 0, 12), ("Phòng máy phát sóng", 0, -12, 16, 12)],

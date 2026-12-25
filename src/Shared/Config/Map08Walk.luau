@@ -8,7 +8,12 @@ local RaidLayout = require("../Util/RaidLayout")
 
 -- Ảnh chụp thẳng từ trên xuống từ dữ liệu dựng map (tools/map-rework/ban-do/anh_ban_do.py), phủ đúng `bounds` của Map08.
 -- Bốn ô theo hàng, từ trái sang phải rồi từ trên xuống; đổi map thì chụp, tải lại và thay bốn mã này.
-local TILES: { string } = {}
+local TILES: { string } = {
+	"rbxassetid://122665513665697",
+	"rbxassetid://77104618014183",
+	"rbxassetid://123435542070771",
+	"rbxassetid://74133507027729",
+}
 
 -- Tên 17 khu, đặt ngay trên mép bắc của khu theo mặt bằng mới.
 local LABELS: { RaidLayout.MinimapShape } = {

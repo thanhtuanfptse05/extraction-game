@@ -19,6 +19,11 @@ return function(t)
 			t.eq(Ground.judge(at(0.4), 0.2, C), "ok")
 			t.eq(Ground.judge(at(3), 0.5, C), "back")
 			t.eq(Ground.judge(at(2), 0.5, C), "back")
+			t.eq(
+				Ground.judge(at(1), 0.5, C),
+				"back",
+				"chân đã lên sườn đá thì không nhớ làm chỗ đứng đúng"
+			)
 		end
 	)
 
