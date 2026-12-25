@@ -13,7 +13,8 @@ local Clouds: CloudField.Config = {
 	scaleMax = 7,
 	speed = 3, -- trôi về phía đông, stud mỗi giây
 	fade = 900, -- mờ dần trong khoảng này ở hai mép trước khi vòng lại
-	step = 0.1, -- giây giữa hai lần cập nhật vị trí
+	pull = 0.2, -- vẽ mây ở một phần năm quãng xa thật và nhỏ đi đúng bấy nhiêu: nhìn y hệt, mà máy đồ họa thấp không cắt mất
+	color = { 162, 152, 148 }, -- nhân với màu tô sẵn; vật liệu tự sáng nên để trắng thì cháy, mất hết mảng tối
 }
 
 return Clouds

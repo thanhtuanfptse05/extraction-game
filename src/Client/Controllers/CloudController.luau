@@ -35,7 +35,9 @@ local function spawnClouds(kinds: { MeshPart }, floorY: number): { Live }
 	local live: { Live } = {}
 	for _, cloud in CloudField.build(Config, #kinds) do
 		local part = kinds[cloud.kind]:Clone()
-		part.Size *= cloud.scale
+		local height = part.Size.Y * cloud.scale
+		part.Size *= cloud.scale * Config.pull
+		part.Color = Color3.fromRGB(Config.color[1], Config.color[2], Config.color[3])
 		part.Anchored = true
 		part.CanCollide = false
 		part.CanQuery = false
@@ -46,7 +48,7 @@ local function spawnClouds(kinds: { MeshPart }, floorY: number): { Live }
 			part = part,
 			cloud = cloud,
 			turn = CFrame.Angles(0, math.rad(cloud.yaw), 0),
-			y = floorY + cloud.y + part.Size.Y / 2,
+			y = floorY + cloud.y + height / 2,
 			transparency = 0,
 		})
 	end
@@ -71,17 +73,21 @@ function CloudController:Start()
 		for index, item in live do
 			parts[index] = item.part
 		end
-		local rest = 0
-		RunService.Heartbeat:Connect(function(dt: number)
-			rest -= dt
-			if rest > 0 then
+		-- Sau khi camera của khung hình này đã đặt xong, để mây không rung khi chạy.
+		RunService:BindToRenderStep("Clouds", Enum.RenderPriority.Last.Value, function()
+			local camera = Workspace.CurrentCamera
+			if camera == nil then
 				return
 			end
-			rest = Config.step
+			local eye = camera.CFrame.Position
 			local now = Workspace:GetServerTimeNow()
 			for index, item in live do
 				local x, z, transparency = CloudField.at(Config, item.cloud, now)
-				frames[index] = CFrame.new(centreX + x, item.y, centreZ + z) * item.turn
+				frames[index] = CFrame.new(
+					CloudField.pull(eye.X, centreX + x, Config.pull),
+					CloudField.pull(eye.Y, item.y, Config.pull),
+					CloudField.pull(eye.Z, centreZ + z, Config.pull)
+				) * item.turn
 				if transparency ~= item.transparency then
 					item.transparency = transparency
 					item.part.Transparency = transparency

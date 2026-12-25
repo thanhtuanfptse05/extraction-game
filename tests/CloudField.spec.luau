@@ -47,4 +47,19 @@ return function(t)
 		local _, _, half = CloudField.at(Config, cloud, Config.fade / 2 / Config.speed)
 		t.ok(math.abs(half - 0.5) < 1e-6)
 	end)
+
+	t.test(
+		"kéo mây về gần mắt: hướng nhìn giữ nguyên, mây thấp nhất vẫn cao hơn mọi vật trong map",
+		function()
+			local eye, at = { 2000, 8, -300 }, { 3500, 1100, 900 }
+			local near = {}
+			for axis = 1, 3 do
+				near[axis] = CloudField.pull(eye[axis], at[axis], Config.pull)
+			end
+			for axis = 1, 3 do
+				t.ok(math.abs((near[axis] - eye[axis]) / (at[axis] - eye[axis]) - Config.pull) < 1e-9)
+			end
+			t.ok(Config.heightMin * Config.pull > 170, "vật cao nhất map là núi 170 stud")
+		end
+	)
 end

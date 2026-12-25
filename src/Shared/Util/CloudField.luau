@@ -15,7 +15,8 @@ export type Config = {
 	scaleMax: number,
 	speed: number,
 	fade: number,
-	step: number,
+	pull: number,
+	color: { number }, -- đỏ, lục, lam 0 đến 255
 }
 
 export type Cloud = {
@@ -60,6 +61,12 @@ function CloudField.at(config: Config, cloud: Cloud, now: number): (number, numb
 	local edge = math.min(x, config.span - x)
 	local transparency = 1 - math.clamp(edge / config.fade, 0, 1)
 	return x - config.span / 2, cloud.z - config.span / 2, transparency
+end
+
+-- Kéo một điểm ở xa về gần mắt nhìn theo đúng hướng nhìn: khối thu nhỏ cùng tỷ lệ thì hình trên màn không đổi, kể cả khi
+-- mắt di chuyển. Mây thấp nhất vẫn cao hơn mọi vật trong map nên không hiện nhầm trước nhà hay cây.
+function CloudField.pull(eye: number, at: number, ratio: number): number
+	return eye + (at - eye) * ratio
 end
 
 return CloudField

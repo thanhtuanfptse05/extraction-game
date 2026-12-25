@@ -14,7 +14,7 @@ from PIL import Image
 ra = sys.argv[1]
 N = int(sys.argv[sys.argv.index("--diem") + 1]) if "--diem" in sys.argv else 1024
 os.makedirs(ra, exist_ok=True)
-MOC = [(-90, "#A8D5FF"), (0, "#A8D5FF"), (6.5, "#A0D0FF"), (10, "#92C6FF"), (14.5, "#7CB8FE"), (18, "#6AAAFE"), (23, "#5B9EFB"), (31, "#4F92FA"), (37, "#478AF5"), (43, "#4488F4"), (90, "#4488F4")]
+MOC = [(-90, "#B9E4FF"), (-4, "#B9E4FF"), (0, "#ACDBFF"), (6.5, "#A0D2FF"), (10, "#92C8FF"), (14.5, "#7CBAFE"), (18, "#6AACFE"), (23, "#5BA2FB"), (29, "#519DF9"), (33, "#4C9DF7"), (37, "#4798F5"), (43, "#4497F4"), (90, "#4497F4")]
 goc = np.array([m[0] for m in MOC], float)
 mau = np.array([[int(m[1][i:i + 2], 16) for i in (1, 3, 5)] for m in MOC], float)
 u = (np.arange(N) + 0.5) / N * 2 - 1

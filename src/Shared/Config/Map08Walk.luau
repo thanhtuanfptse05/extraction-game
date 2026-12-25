@@ -16,7 +16,24 @@ local TILES: { string } = {
 }
 
 -- Cùng ảnh đó nét gấp đôi (--diem 4096 --o 4), mười sáu ô theo hàng, chỉ nạp khi phóng to bản đồ toàn màn.
-local DETAIL: { string } = {}
+local DETAIL: { string } = {
+	"rbxassetid://78830888712038",
+	"rbxassetid://87630681270578",
+	"rbxassetid://117753582446664",
+	"rbxassetid://83762501714784",
+	"rbxassetid://91224577849330",
+	"rbxassetid://132194324181065",
+	"rbxassetid://80876788701699",
+	"rbxassetid://112826292025115",
+	"rbxassetid://93362307644728",
+	"rbxassetid://133201543090399",
+	"rbxassetid://92875223219038",
+	"rbxassetid://96685786132953",
+	"rbxassetid://136838054845113",
+	"rbxassetid://107849085876378",
+	"rbxassetid://128651174375830",
+	"rbxassetid://139390265975883",
+}
 
 -- Tên 17 khu, đặt ngay trên mép bắc của khu theo mặt bằng mới.
 local LABELS: { RaidLayout.MinimapShape } = {
