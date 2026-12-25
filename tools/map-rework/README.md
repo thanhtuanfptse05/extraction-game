@@ -92,7 +92,7 @@ Mây là khối thật, không vẽ trên ảnh trời. Bốn mẫu ở `model/m
 
 ## Va chạm của cây
 
-Thân cây là khối trụ nhóm Default. Tán thông xòe thấp hơn đầu người có thêm khối `VaChamTan` nhóm Default: chặn cả người, đạn, mắt địch và camera (Tuán chốt 25/12, câu 49 C). Bán kính ở `lib.TAN`; `xuat_kiem.py` tính luôn các khối này khi tìm đường. Bụi cây đặt nhỏ hơn model theo `lib.CO`.
+Thân cây là khối trụ nhóm Default. Đáy tán thông nâng lên 8 stud (Tuán chốt 25/12, câu 62; `DAY_TAN` trong `model/sua_kit.py`) nên người đi dưới tán, chỉ thân chặn. Cây nào về sau có tán thấp hơn đầu người thì khai trong `lib.TAN`: `dung_map.luau` thêm khối `VaChamTan` chặn cả người, đạn, mắt địch và camera. `xuat_kiem.py` tính luôn các khối này khi tìm đường. Bụi cây đặt nhỏ hơn model theo `lib.CO`.
 
 ## Lính, quái và hòm
 

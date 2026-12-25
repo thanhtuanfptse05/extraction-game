@@ -94,6 +94,20 @@ def cay(cao):
     return f
 
 
+DAY_TAN = 8.0  # đáy tán thông, stud (Tuán 25/12, câu 62): cao hơn đầu người 2,8
+
+
+def thong(K):
+    """Tán cây thông nằm ngang mặt người, chui vào được mà không ra được: nâng cả tán lên, kéo dài thân."""
+    tan = [k for k in K if k.hi[0] - k.lo[0] > 4 and k.hi[2] > 2]
+    nang = DAY_TAN - min(k.lo[2] for k in tan)
+    for k in K:
+        if k in tan:
+            k.doi((0, 0, nang))
+        elif k.hi[2] > 2:
+            k.V[k.V[:, 2] > 2, 2] += nang
+
+
 def mai(K):
     """Đầu hồi thấp hơn mái một khe, các hàng ngói gần như trùng mặt (nhấp nháy): nâng đầu hồi, bẻ nhẹ từng hàng ngói."""
     hoi = next(k for k in K if len(k.V) == 6)
@@ -146,7 +160,8 @@ def workbench(K):
     k.V[k.V[:, 2] < 4, 2] = 3.5
 
 
-SUA = dict(tree_green=("foliage_nature", cay(11.0)), tree_gold=("foliage_nature", cay(12.8)),
+SUA = dict(pine_a=("foliage_nature", thong), pine_b=("foliage_nature", thong), pine_c=("foliage_nature", thong),
+           tree_green=("foliage_nature", cay(11.0)), tree_gold=("foliage_nature", cay(12.8)),
            roof_24_san=("modular_kit", mai), roof_24_thong=("modular_kit", mai), roof_32_lam=("modular_kit", mai),
            bench=("props_set_dressing", bench), campfire=("props_set_dressing", campfire),
            workbench=("props_set_dressing", workbench), cont_open=("cover_obstacles", cont_open),

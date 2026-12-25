@@ -318,10 +318,27 @@ def main(pkl, ra_file):
         a, b = L.o(x, z)
         kn[min(max(a, 0), kn.shape[0] - 1), min(max(b, 0), kn.shape[1] - 1)] = False
     kn = nd.distance_transform_edt(kn) / S
+    # điểm vào, điểm rút đã duyệt (câu 57): cả toán đứng cách ít nhất 80
+    with open(os.path.join(HERE, "vao_rut.json")) as f:
+        vr = json.load(f)
+    zz, xx = np.ogrid[:kn.shape[0], :kn.shape[1]]
+    xa_vr = np.min([np.hypot(xx / S + base.OX - p["x"], zz / S + base.OZ - p["z"]) for p in vr["vao"] + vr["rut"]], 0) > 98
+    vat = [i for p in M["P"] + M["C"] for i in p.items] + [i for v in M["V"] for i in v["mon"]] + M["cay"] + M["da"]
+    vat = [i for i in vat if all(math.dist((i["x"], i["z"]), (r["x"], r["z"])) > 30 for r in vr["rut"])]
+    chan = don.chan_nhin(M["flat"], vat)
+    lo = np.zeros(chan.shape, bool)  # nơi nhìn thấy một điểm vào: không rải toán nào ở đó
+    t = np.arange(2, don.XA_NHIN, 0.5)
+    for v in vr["vao"]:
+        for g in np.arange(0, 2 * math.pi, 0.003):
+            i, j = (v["z"] - base.OZ + t * math.sin(g)).astype(int), (v["x"] - base.OX + t * math.cos(g)).astype(int)
+            o = (i >= 0) & (j >= 0) & (i < lo.shape[0]) & (j < lo.shape[1])
+            n = int(np.append(chan[i[o], j[o]], True).argmax())
+            lo[i[o][:n], j[o][:n]] = True
+    xa_vr &= (nd.distance_transform_edt(~lo) > 14).repeat(S, 0).repeat(S, 1)
     nuoc = nd.distance_transform_edt(~M["B"]["water"]).repeat(S, 0).repeat(S, 1)
     cau = [(c["x"], c["z"]) for c in M["B"]["frame"]["cau"]]
     vien = nd.distance_transform_edt(L.flat).repeat(S, 0).repeat(S, 1)
-    D = L.di & (L.duong > 1) & (L.duong < 9) & (kn > 85) & (L.nap > 1.6) & (L.nap < 9)
+    D = L.di & xa_vr & (L.duong > 1) & (L.duong < 9) & (kn > 85) & (L.nap > 1.6) & (L.nap < 9)
     duong = rai(L, M, [(n["x"], n["z"]) for n in noi] + cau, D, SO_DUONG, 150, -np.abs(L.nap - 3) / 3)
     for k, ((x, z), n) in enumerate(zip(duong, QUAN_DUONG), 1):
         q = L.diem([(x - 16, z - 16), (x + 16, z - 16), (x + 16, z + 16), (x - 16, z + 16)])
@@ -332,7 +349,7 @@ def main(pkl, ra_file):
         noi.append(dict(ma="D%d" % k, ten="Toán trên đường %d" % k, loai="duong", x=x, z=z, nhom=[dict(ten="duong", toan=[n], cho=[dict(ten="Ven đường", diem=t[:n])])], hom=[]))
     for n in noi[-len(duong):]:
         a, b = L.o(n["x"], n["z"])
-    R = L.di & (L.duong > 38) & (kn > 80) & (nuoc > 12) & (vien > 14)
+    R = L.di & xa_vr & (L.duong > 38) & (kn > 80) & (nuoc > 12) & (vien > 14)
     for x, z in duong:
         a, b = L.o(x, z)
         R[max(0, a - 80 * S):a + 80 * S, max(0, b - 80 * S):b + 80 * S] = False

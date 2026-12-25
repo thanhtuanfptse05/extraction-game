@@ -2,6 +2,8 @@
 
 Mọi phép ở đây chạy trên dữ liệu của nen.tong(), kết quả cố định, không đổi hình nền. Số nào cũng là số tạm.
 """
+import itertools
+import json
 import math
 import os
 
@@ -15,6 +17,7 @@ NGUOI = 1.6  # nửa bề ngang lối đi tối thiểu: người và địch đ
 TUI = 30  # túi đất từ cỡ này (stud vuông) thì phải thông ra vùng chính
 XA = 300  # đường nhìn thẳng dọc đường dài hơn mức này thì phải cắt (Tuán 25/12, câu 48 B)
 MAT = 4.5  # độ cao mắt
+XA_NHIN = 260  # địch xa hơn thì coi như không thấy điểm vào
 TRONG_CAY = ("tree_", "pine_", "bamboo")
 
 
@@ -238,7 +241,7 @@ def tia(B, chan, buoc=20, goc=72):
     return np.array(ra)
 
 
-NGOAI = [("pine_a", 9.2), ("rock_c", 7.0), ("pine_b", 8.0), ("hay_stack", 6.0)]  # món chắn đặt ngoài lề: (tên, cách mép đường)
+NGOAI = [("rock_c", 7.0), ("hay_stack", 6.0)]  # món chắn đặt ngoài lề: (tên, cách mép đường)
 TREN = ["van", "log_pile", "hay_stack", "log_pile"]  # món chắn đặt lấn nửa mặt đường, chừa làn bên kia
 
 
@@ -249,7 +252,7 @@ def _da_giac(it, bot=1):
     return lib.full_rect(it)
 
 
-def cat_nhin(B, flat, co_dinh, cam, toi_da=90):
+def cat_nhin(B, flat, co_dinh, cam, toi_da=115):
     """Đặt thêm vật chắn dọc đường tới khi không còn đường nhìn thẳng nào trên mặt đất dài quá XA.
 
     cam: mặt nạ nơi không được đặt (khu, trại, quanh điểm vào và điểm rút). Trả về các món thêm và số đường nhìn dài trước, sau.
@@ -338,6 +341,43 @@ def cat_nhin(B, flat, co_dinh, cam, toi_da=90):
     return them, dict(truoc=dau, sau=len(dai), them=len(them), dai_nhat=float(r[:, 3].max())), dai
 
 
+def thay(chan, a, b):
+    """Số chỗ địch b nhìn thấy điểm a trong XA_NHIN."""
+    n = 0
+    for x, z in b:
+        L = math.dist(a, (x, z))
+        if L < XA_NHIN:
+            t = np.linspace(0.02, 0.98, int(L))
+            p, q = (a[1] + (z - a[1]) * t - base.OZ).astype(int), (a[0] + (x - a[0]) * t - base.OX).astype(int)
+            n += not chan[p, q].any()
+    return n
+
+
+def che_vao(flat, vat, vao, rut, duong):
+    """Điểm vào đã duyệt phải khuất mọi chỗ địch đứng của POI, trại, ổ (lop_game.json): đặt thêm tảng đá giữa đường nhìn, tránh mặt đường."""
+    with open(os.path.join(base.HERE, "..", "lop-game", "lop_game.json")) as f:
+        noi = json.load(f)["noi"]
+    dich = [d for n in noi if n["loai"] not in ("duong", "rung") for g in n["nhom"] for c in g["cho"] for d in c["diem"]]
+    vat = [i for i in vat if all(math.dist((i["x"], i["z"]), (r["x"], r["z"])) > 30 for r in rut)]  # trạm rút còn dọn bớt cây quanh nó
+    them, chan = [], chan_nhin(flat, vat)
+    trong = nd.distance_transform_edt(flat & ~base.poly_mask(flat.shape, [r for i in vat for r in lib.rects(i)]))
+    for v in vao:
+        for x, z, *_ in dich:
+            dx, dz = x - v["x"], z - v["z"]
+            L = math.hypot(dx, dz)
+            if not thay(chan, (v["x"], v["z"]), [(x, z)]):
+                continue
+            for ten, d in itertools.product(("rock_c", "hay_stack"), sorted(np.arange(16, L - 20, 2), key=lambda q: abs(q - 30))):
+                it = dict(name=ten, x=round(v["x"] + dx * d / L, 1), z=round(v["z"] + dz * d / L, 1), rot=round(math.degrees(math.atan2(-dz, dx)) + 90) % 360, y=0.0, zone="R")
+                m = base.poly_mask(flat.shape, [lib.full_rect(it)])
+                if (trong[m] > 2 * NGUOI).all() and not (duong[m] > 0).any():
+                    them.append(it)
+                    chan |= chan_nhin(flat, [it])
+                    trong = np.minimum(trong, nd.distance_transform_edt(~m))
+                    break
+    return them
+
+
 # ---------- đường biên không có dốc che
 def vien_tran(flat, nuoc, items, rng):
     """Chỗ tường biên đứng trước bãi phẳng: rải đá, bụi sát phía ngoài để người chơi thấy là hết đường."""
@@ -398,7 +438,6 @@ def phu(flat, nuoc, items, trong, rng, duong):
 
 def don(M, polys):
     """Làm lần lượt mọi phép ở trên trên dữ liệu của nen.tong(). Trả về số liệu để in ra."""
-    import trai
     B, flat = M["B"], M["flat"]
     rng = np.random.default_rng(20261226)
     co = [i for p in M["P"] + M["C"] for i in p.items] + [i for v in M["V"] for i in v["mon"]]
@@ -408,13 +447,25 @@ def don(M, polys):
     vien = vien_tran(flat, B["water"], co + roi, rng)
     trong = nd.binary_dilation(base.poly_mask(flat.shape, polys), iterations=3)
     cam = trong | nd.binary_dilation(M["mon"], iterations=4)
-    for x, z in trai.VAO + trai.RUT:
-        tron(cam, x, z, 16)
+    with open(os.path.join(base.HERE, "..", "lop-game", "vao_rut.json")) as f:  # điểm vào, điểm rút Tuán đã duyệt (câu 57)
+        vr = json.load(f)
+    for v in vr["vao"]:
+        tron(cam, v["x"], v["z"], 18)
+    for v in vr["rut"]:  # cả đoàn xe đứng quanh vòng rút
+        tron(cam, v["x"], v["z"], 30)
     chan, sn, dai = cat_nhin(B, flat, co + roi + vien, cam)
+    che = che_vao(flat, co + roi + vien + chan, vr["vao"], vr["rut"], B["road"])
+    roi += che
+    het = roi + vien
+    bo += mo_tui(flat, co + chan, het)[0]  # đá rải thêm có thể lại bịt một góc
+    roi, vien = [i for i in roi if i in het], [i for i in vien if i in het]
+    for q in tui(thong(flat, co + roi + vien + chan))[2]:  # góc nhỏ do chính mép đồi thắt lại: lấp bằng một tảng đá
+        if q[2] < 60:
+            roi = [i for i in roi if math.dist((i["x"], i["z"]), q[3:5]) > 7] + [dict(name="rock_c", x=float(q[3]), z=float(q[4]), rot=0, y=0.0, zone="R")]
     _, _, con = tui(thong(flat, co + roi + vien + chan))
     la_da = lambda i: i["name"].startswith(("rock_", "cliff_"))  # noqa: E731
     M["cay"] = [i for i in roi + vien if not la_da(i)] + [i for i in chan if i["name"].startswith("pine")]
     M["da"] = [i for i in roi + vien if la_da(i)]
     M["V"] += [dict(ma="N%d" % n, x=round(i["x"]), z=round(i["z"]), duong="", cau=False, mon=[i]) for n, i in enumerate([i for i in chan if not i["name"].startswith("pine")], 1)]
     M["phu"] = phu(flat, B["water"], co + M["cay"] + M["da"] + chan, base.poly_mask(flat.shape, [r for p in M["P"] for i in p.items for r in lib.rects(i)]), rng, B["road"])
-    return dict(so, mo_tui=len(bo), tui_con=[(q[2], q[3], q[4]) for q in con], vien=len(vien), nhin=sn, nhin_con=dai[:, :4].round(1).tolist(), phu=len(M["phu"]))
+    return dict(so, che_vao=len(che), mo_tui=len(bo), tui_con=[(q[2], q[3], q[4]) for q in con], vien=len(vien), nhin=sn, nhin_con=dai[:, :4].round(1).tolist(), phu=len(M["phu"]))

@@ -48,9 +48,9 @@ THAY_HOM = {
     "cat": [("woodpile", 0), ("sack_pile", 90)], "go": [("sack_pile", 90), ("woodpile", 0)],
 }
 HINH_HOM = ("crates", "fish_crate")
-# Tán thông xòe thấp hơn đầu người nên người không đi xuyên qua được (Tuán 25/12): (độ cao mép dưới tán, bán kính chặn).
-# Cây lá tròn có tán cao từ 6,5 stud, người đi bên dưới không chạm.
-TAN = {"pine_a": (4.0, 7.6), "pine_b": (3.0, 6.4), "pine_c": (1.0, 4.3)}
+# Cây có tán xòe thấp hơn đầu người, cần khối chặn dưới tán: {tên: (độ cao mép dưới tán, bán kính chặn)}. Nay không còn cây nào:
+# thông đã nâng tán lên 8 stud (Tuán 25/12, câu 62), cây lá tròn từ 6,5 stud, người đi bên dưới không chạm, chỉ thân chặn.
+TAN: dict = {}
 CAO_DAU = 5.3  # đỉnh đầu người chơi
 CO = {"bush_a": 0.5, "bush_b": 0.5}  # cỡ đặt vào map so với model (Tuán 25/12: bụi nhỏ lại một nửa)
 # Mặt trên của các món nền: đồ đặt trong nhà, trên bến, trong công-ten-nơ phải kê lên mặt này, không kê ở mặt đất.

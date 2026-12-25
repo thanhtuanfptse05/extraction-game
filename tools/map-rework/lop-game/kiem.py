@@ -41,12 +41,12 @@ def main(pkl, f):
     # đo thẳng bằng hình học thật sẽ dựng, không qua lưới: tường giới hạn và tán thông thấp
     D = json.load(open(dl.DUNG))
     T = np.array(D["tuong"])
-    tan = np.array([(m[1], m[2], D["tan"][m[0]]["r"]) for v in D["phan"].values() for m in v if m[0] in D["tan"] and m[4] < D["tan"][m[0]]["cao"]])
+    tan = np.array([(m[1], m[2], D["tan"][m[0]]["r"]) for v in D["phan"].values() for m in v if m[0] in D["tan"] and m[4] < D["tan"][m[0]]["cao"]], float).reshape(-1, 3)
 
     def cach(x, z):
         a, v = T[:, :2], T[:, 2:] - T[:, :2]
         u = np.clip((((x, z) - a) * v).sum(1) / np.maximum((v * v).sum(1), 1e-9), 0, 1)[:, None]
-        return float(np.hypot(*(a + u * v - (x, z)).T).min()), float((np.hypot(tan[:, 0] - x, tan[:, 1] - z) - tan[:, 2]).min())
+        return float(np.hypot(*(a + u * v - (x, z)).T).min()), float((np.hypot(tan[:, 0] - x, tan[:, 1] - z) - tan[:, 2]).min(initial=99.0))
 
     for ma, _, _, (x, z) in moi:
         t, c = cach(x, z)

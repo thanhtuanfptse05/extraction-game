@@ -28,21 +28,8 @@ XA_VAO, XA_RUT = 150, 110  # cách chỗ lính của POI (trận nào cũng có)
 XA_BOC = 80  # cách trại, ổ, toán đường, nhóm rừng (mỗi trận một phần; lúc bốc còn tránh điểm vào 150 stud)
 XA_LO = 180  # điểm rút xa lính POI chừng này thì được phép lộ
 BE = 17  # bán kính trống cho bệ rút 26 x 22 và dốc lên
-XA_NHIN = 260  # địch xa hơn thì coi như không thấy
 NONG = ("P01", "P05", "P07", "P08", "P11", "P14", "P15")
 VONG = 45  # vòng quanh điểm rút để đo tới được từ mấy phía
-
-
-def thay(chan, a, b):
-    """Số chỗ địch b nhìn thấy điểm a trong XA_NHIN."""
-    n = 0
-    for x, z in b:
-        L = math.dist(a, (x, z))
-        if L < XA_NHIN:
-            t = np.linspace(0.02, 0.98, int(L))
-            p, q = (a[1] + (z - a[1]) * t - base.OZ).astype(int), (a[0] + (x - a[0]) * t - base.OX).astype(int)
-            n += not chan[p, q].any()
-    return n
 
 
 def tu(Gr, n):
@@ -73,7 +60,7 @@ def do(M, G):
         r = {}
         for i in np.nonzero(ok)[0][np.argsort(-diem[ok])]:
             k = tuple((q[i] // 60).astype(int))
-            if k not in r and (kd[i] >= lo or thay(chan, q[i], mat) == 0):
+            if k not in r and (kd[i] >= lo or don.thay(chan, q[i], mat) == 0):
                 r[k] = i
         return np.array(list(r.values()))
 
@@ -114,7 +101,7 @@ def do(M, G):
                      trong=dung[id_], cay=cay[id_], vong=vong, cau=np.array([[qua[k][0][n] for k in (0, 1)] for n in n_]) / S, poi=toi_poi[:, n_].T, di=di, ghe=[[ghe(p) for p in u] for u in di])
     ra["R"]["giua"] = kho
     # dọn cây và đá quanh bệ rút xong thì các điểm vào có còn khuất không
-    ra["khuat"] = lambda r, v: [thay(don.chan_nhin(L.flat, khu + [i for i, p in zip(roi, X) if min(math.dist(p, c) for c in r) >= BE + 2]), p, np.r_[E, F]) for p in v]
+    ra["khuat"] = lambda r, v: [don.thay(don.chan_nhin(L.flat, khu + [i for i, p in zip(roi, X) if min(math.dist(p, c) for c in r) >= BE + 2]), p, np.r_[E, F]) for p in v]
     ra["duong"] = np.argwhere(M["B"]["road"] > 0)[:, ::-1] + 0.5 + (base.OX, base.OZ)
     return ra
 

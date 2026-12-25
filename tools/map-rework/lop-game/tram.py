@@ -113,11 +113,10 @@ def main(pkl, vr, ra):
         print(t["ma"], "vòng", t["vong"], "đi tới được %.0f%%" % (100 * o.mean()))
         assert o.mean() > 0.97, t["ma"]
     # dọn cây xong thì điểm vào vẫn khuất mọi chỗ địch
-    from dat_vao_rut import thay
     G = json.load(open(os.path.join(HERE, "lop_game.json")))["noi"]
     dich = np.array([d for n in G for g in n["nhom"] for c in g["cho"] for d in c["diem"]])
     nhin = don.chan_nhin(L.flat, khu + con)
-    lo = {v["ma"]: thay(nhin, (v["x"], v["z"]), dich) for v in J["vao"]}
+    lo = {v["ma"]: don.thay(nhin, (v["x"], v["z"]), dich) for v in J["vao"]}
     print("dọn", len(cam), "cây, đá rời; điểm vào bị địch thấy:", lo)
     assert not any(lo.values())
     with open(ra, "w") as f:
