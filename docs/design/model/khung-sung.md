@@ -52,7 +52,8 @@ Mọi khẩu dùng mã chất trong bảng dưới. Khẩu có màu riêng (nh�
 | G | Gỗ nâu trầm | `#5E3B2D`, vân `#6E4735` | 0 | 0,70 | vân chạy dọc, tương phản thấp; đậm dần ở khe |
 | G2 | Gỗ tối (lòng khe, đĩa má báng) | `#1A0E09` | 0 | 0,70 | |
 | N | Nhựa đen nhám | `#323436` | 0 | 0,62 | |
-| K, K2, K3, K4 | Kính ngắm | theo màu lớp phủ | 0 | 0,12 | |
+| O | Nhôm đen vỏ kính ngắm | `#474B4E` | 0,45 | 0,56 | chỉ dùng cho kính; tối và lì hơn thép S |
+| K, K2 đến K8 | Mặt kính, sợi sáng | theo màu lớp phủ | 0 | 0,12 | |
 | D | Đen lòng nòng, lòng khe | đen | 0 | 1 | |
 
 Không dùng màu tươi. Không vẽ chữ vào bề mặt.
@@ -71,7 +72,7 @@ Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 
 - **Chia như súng thật.** Thứ gì ngoài đời tháo ra hoặc chuyển động được thì là một bộ phận riêng: băng đạn, khóa nòng, báng gập, nắp, ốp, nòng tháo nhanh. Mỗi bộ phận sẽ thành một MeshPart.
 - **Tên:** chữ thường, không dấu, gạch dưới (`than_tren`, `khoa_nong`). Phụ kiện: `pk_<chỗ gắn>_<loại>` (`pk_kinh_4x`, `pk_dau_giam_thanh`).
-- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến, hoặc lùi kèm xoay quanh trục nòng. Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
+- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến; lùi kèm xoay quanh trục nòng (`dict(lui=,xoay=)`); hoặc xoay quanh một trục bất kỳ (`dict(tam=(x,y,z),truc=(x,y,z),xoay=độ,doi=(x,y,z))`, dùng cho ổ quay, búa, cò, báng gập). Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
 - **Chỗ gắn phụ kiện: kính, đầu nòng, băng đạn, báng.** Nhóm gắn dưới nòng (tay cầm đứng, phóng lựu, đèn, chân chống) chủ dự án bỏ ngày 25/12/2026. Súng nhỏ có ít chỗ hơn; chỗ nào súng thật cùng loại không lắp được thì không làm.
 - **Phụ kiện dựng sẵn ở vị trí lắp**, cùng gốc tọa độ với thân, nên đổi phụ kiện là đổi nhóm lưới, không phải căn lại.
 - **Cấu hình mặc định là súng trần dùng được**: có băng đạn, có báng; không kính, không giảm thanh.
