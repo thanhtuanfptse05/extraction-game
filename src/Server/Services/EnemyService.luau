@@ -87,7 +87,10 @@ local STUCK_TIME = 2
 local STUCK_MOVE = 1
 local SIDE_STEP_TIME = 0.8
 local SIDE_STEP = 6
-local HIGH_TIME = 1 -- TẠM: đứng trên đồ vật quá chừng này giây thì đưa về chỗ đứng dưới sàn gần nhất
+local HIGH_TIME = 0.3 -- TẠM: đứng trên đồ vật quá chừng này giây thì đưa về chỗ đứng dưới sàn gần nhất (để 1 giây thì địch đã đi quá xa chỗ cũ, đứng luôn trên lều)
+local FALL_REACH = 5 -- xác ngã cần chừng này stud trống
+local FALL_SPIN = 3 -- TẠM: đẩy xác ngã, radian mỗi giây
+local FALL_TIME = 2 -- giây trước khi cố định xác
 local PATH_PROBE_UP, PATH_PROBE_DOWN = 2, 6 -- tia dò mặt đứng: từ trên điểm chừng này, xuống dưới điểm chừng này
 
 local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -123,13 +126,19 @@ local function speedOf(brain: Brain, run: boolean): number
 	return base * (if type(mul) == "number" and mul > 0 then mul else 1)
 end
 
--- Độ cao thật của mặt đứng dưới từng điểm của đường. Không dùng thẳng độ cao bộ tìm đường báo: trong nhà nó báo cao hơn sàn
--- 1 đến 2 stud, đường ra cửa bị coi là nằm trên đồ vật và bị bỏ (đo ở Map Test 1, 26/12).
-local function standHeights(waypoints: { PathWaypoint }): { number }
+-- Tia chỉ tính vật cứng của map.
+local function solidParams(): RaycastParams
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = MapRay.folders()
 	params.RespectCanCollide = true
+	return params
+end
+
+-- Độ cao thật của mặt đứng dưới từng điểm của đường. Không dùng thẳng độ cao bộ tìm đường báo: trong nhà nó báo cao hơn sàn
+-- 1 đến 2 stud, đường ra cửa bị coi là nằm trên đồ vật và bị bỏ (đo ở Map Test 1, 26/12).
+local function standHeights(waypoints: { PathWaypoint }): { number }
+	local params = solidParams()
 	local floorY = RaidMap.get().floorY
 	local heights: { number } = {}
 	for _, waypoint in waypoints do
@@ -561,6 +570,43 @@ local function onShot(position: Vector3, shooter: Model?, noise: number?)
 	end
 end
 
+-- Hướng trống nhất quanh xác để ngã (phẳng, dài 1), và khoảng trống theo hướng đó.
+local function fallWay(root: BasePart): (Vector3, number)
+	local params = solidParams()
+	local back = -flat(root.CFrame.LookVector)
+	back = if back.Magnitude > 0.1 then back.Unit else Vector3.zAxis
+	local side = back:Cross(Vector3.yAxis)
+	local best, room = back, -1
+	for _, way in { back, side, -side, -back } do
+		local hit = workspace:Raycast(root.Position, way * FALL_REACH, params)
+		local free = if hit then hit.Distance else FALL_REACH
+		if free > room then
+			best, room = way, free
+		end
+	end
+	return best, room
+end
+
+-- Xác vẫn đứng (chết lúc còn giữ thăng bằng, tựa tường): đặt nằm ngửa trên mặt đất, đầu về hướng `way`.
+local function layDown(model: Model, root: BasePart, way: Vector3, room: number)
+	if math.abs(root.CFrame.UpVector.Y) < 0.5 then
+		return -- đã ngã
+	end
+	local at = root.Position
+	local hit = workspace:Raycast(at, Vector3.new(0, -PATH_PROBE_DOWN, 0), solidParams())
+	local ground = if hit then hit.Position.Y else RaidMap.get().floorY
+	local center = at + way * math.clamp(room - 3, 0, 2)
+	local offset = root.CFrame:ToObjectSpace(model:GetPivot())
+	model:PivotTo(
+		CFrame.fromMatrix(
+			Vector3.new(center.X, ground + root.Size.Z / 2, center.Z),
+			Vector3.yAxis:Cross(way),
+			way,
+			-Vector3.yAxis
+		) * offset
+	)
+end
+
 -- Xác kẻ địch: nằm lại tới hết trận, lục được (A6 đọc tag Container và thuộc tính LootTable).
 local function makeCorpse(brain: Brain)
 	brains[brain.model] = nil
@@ -598,7 +644,14 @@ local function makeCorpse(brain: Brain)
 		if brain.def.kind == "soldier" then "container.soldier_body" else "container.monster_body"
 	)
 	CollectionService:AddTag(model, "Container")
-	task.delay(2, function()
+	local root = brain.root
+	local way, room = fallWay(root)
+	root.Anchored = false
+	root.AssemblyAngularVelocity = Vector3.yAxis:Cross(way) * FALL_SPIN
+	task.delay(FALL_TIME, function()
+		if model.Parent and root.Parent then
+			layDown(model, root, way, room)
+		end
 		for _, item in model:GetDescendants() do
 			if item:IsA("BasePart") then
 				item.Anchored = true
