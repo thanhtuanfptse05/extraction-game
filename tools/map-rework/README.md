@@ -51,7 +51,8 @@ Kiểm bố cục cả map, chạy sau mỗi lần xuất `dung.json` và trư�
 
 ```
 python3 kiem/do_bo_cuc.py tong.pkl          # túi đất kín, đồ lún sàn, đường nhìn dài, đồi chặn đạn, số khối; có lỗi thì mã thoát là 1
-python3 -I kiem/do_xuyen.py xuyen.json      # đồ đâm xuyên nhau theo hình thật
+python3 -I kiem/do_xuyen.py xuyen.json      # đồ đâm xuyên nhau theo hình thật, kể cả hòm của lớp game và đồ trạm rút (cần dot-6.blend xuất từ models_b6)
+python3 -I kiem/do_hom.py                   # hòm lơ lửng, chìm hay thò khỏi mặt bàn; có lỗi thì mã thoát là 1
 ```
 
 `bo-cuc/don.py` là bước dọn cuối của `nen.tong()`: tách cây khỏi đá, mở túi đất kín, đặt vật chắn cắt đường nhìn dài quá 300 stud dọc đường (câu 48 B), rải đá ở chỗ biên không có dốc, trồng cây thấp (phần `PHU`, không va chạm). `cao-chot.npz` là độ cao nền đã chốt mà bước này dùng.

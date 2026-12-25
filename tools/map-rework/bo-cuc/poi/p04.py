@@ -22,7 +22,7 @@ for i in range(3):
     for j in range(2):
         p.P("field_rows", 2880 + 25 * i, -737 + 25 * j, 0)
 p.line("fence_wood", 2880, -752, 2912, -752, skip=(1,))
-p.many(("hay_bale", 2868, -725, 0), ("hay_bale", 2894, -725, 90), ("hay_stack", 2918, -726, 0), ("wheelbarrow", 2906, -714, 0), ("hay_bale", 2940, -724, 0), ("loot_bag", 2890, -722, 0), ("hay_bale", 2882, -702, 0), ("hay_bale", 2930, -704, 0), ("hay_bale", 2904, -744, 0), ("hay_bale", 2880, -744, 0), ("hay_bale", 2930, -744, 0), ("hay_stack", 2906, -702, 0))
+p.many(("hay_bale", 2868, -725, 0), ("hay_bale", 2894, -725, 90), ("hay_stack", 2918, -726, 0), ("wheelbarrow", 2906, -714, 0), ("hay_bale", 2940, -724, 0), ("loot_bag", 2890, -722, 0, 0.5), ("hay_bale", 2882, -702, 0), ("hay_bale", 2930, -704, 0), ("hay_bale", 2904, -744, 0), ("hay_bale", 2880, -744, 0), ("hay_bale", 2930, -744, 0), ("hay_stack", 2906, -702, 0))
 p.Z("E", "Chòi bơm bên ao", [(2806, -652), (2842, -652), (2842, -620), (2806, -620)], "dat")
 p.house("Chòi bơm", 2828, -638, 0, "go", 2, 2, "W0 N1", None, "roof_16_lam", furn=[(0, "S", -3.5, "loot_toolbox"), (0, "S", 3, "loot_toolbox")])
 p.many(("pump_big", 2812, -626, 0), ("barrels", 2810, -646, 0), ("hay_bale", 2838, -624, 0))
