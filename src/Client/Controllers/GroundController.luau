@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Movement).ground
 local Ground = require(ReplicatedStorage.Shared.Util.Ground)
+local GroundSkirt = require(ReplicatedStorage.Shared.Util.GroundSkirt)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 
@@ -24,8 +25,7 @@ type Body = {
 	model: Model,
 	humanoid: Humanoid,
 	root: BasePart,
-	skirt: Part,
-	weld: Weld,
+	skirt: GroundSkirt.Skirt,
 	hip: number, -- HipHeight lúc tính khối chặn lần cuối
 	good: Vector3?, -- chỗ đứng hẳn trên sàn gần nhất
 	trail: Ground.Trail, -- dấu chân, để lùi ra khi chỗ gần nhất nằm sát mép vật
@@ -34,33 +34,9 @@ type Body = {
 local floorY: number? = nil
 local body: Body? = nil
 
-local function makeSkirt(model: Model, root: BasePart): (Part, Weld)
-	local skirt = Instance.new("Part")
-	skirt.Name = "GroundSkirt"
-	skirt.Transparency = 1
-	skirt.CanQuery = false
-	skirt.CanTouch = false
-	skirt.CanCollide = false
-	skirt.CastShadow = false
-	skirt.Massless = true
-	skirt.CustomPhysicalProperties = PhysicalProperties.new(0.01, 0, 0, 100, 1) -- không ma sát, trượt dọc theo vật
-	local weld = Instance.new("Weld")
-	weld.Part0 = root
-	weld.Part1 = skirt
-	weld.Parent = skirt
-	skirt.CFrame = root.CFrame
-	skirt.Parent = model
-	return skirt, weld
-end
-
 local function fit(b: Body)
 	b.hip = b.humanoid.HipHeight
-	local height, offset = Ground.skirt(b.root.Size.Y, b.hip, Config.step)
-	if height then
-		b.skirt.Size = Vector3.new(b.root.Size.X, height, b.root.Size.Z)
-		b.weld.C0 = CFrame.new(0, offset, 0)
-	end
-	b.skirt.CanCollide = height ~= nil
+	GroundSkirt.fit(b.skirt, b.root, b.hip, Config.step)
 end
 
 local function onCharacter(model: Model)
@@ -75,13 +51,11 @@ local function onCharacter(model: Model)
 	if floorY == nil then
 		return
 	end
-	local skirt, weld = makeSkirt(model, root)
 	local b: Body = {
 		model = model,
 		humanoid = humanoid,
 		root = root,
-		skirt = skirt,
-		weld = weld,
+		skirt = GroundSkirt.new(model, root),
 		hip = 0,
 		good = nil,
 		trail = Ground.trail(),
@@ -96,7 +70,7 @@ local function step(dt: number)
 		return
 	end
 	if b.humanoid.Health <= 0 or b.model:GetAttribute(Attributes.Downed) == true then
-		b.skirt.CanCollide = false
+		b.skirt.part.CanCollide = false
 		b.hip = -1 -- đứng dậy thì tính lại
 		b.good = nil
 		b.trail = Ground.trail()

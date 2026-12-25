@@ -27,6 +27,9 @@ local Config = require(ReplicatedStorage.Shared.Config.Enemies)
 local DayNight = require(ReplicatedStorage.Shared.Config.DayNight)
 local DayNightMath = require(ReplicatedStorage.Shared.Util.DayNightMath)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
+local Ground = require(ReplicatedStorage.Shared.Util.Ground)
+local GroundConfig = require(ReplicatedStorage.Shared.Config.Movement).ground
+local GroundSkirt = require(ReplicatedStorage.Shared.Util.GroundSkirt)
 local EnemySense = require(ReplicatedStorage.Shared.Util.EnemySense)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -36,6 +39,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local SoldierGear = require(ReplicatedStorage.Shared.Util.SoldierGear)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -71,6 +75,9 @@ type Brain = {
 	stuckFrom: Vector3?, -- chỗ đứng lúc bắt đầu đếm kẹt (đang có đích mà không nhích)
 	stuckSince: number,
 	sideStepUntil: number, -- đang bước né sang ngang tới lúc này (gỡ kẹt)
+	skirt: GroundSkirt.Skirt, -- khối chặn quanh chân: không leo lên đồ vật, như người chơi
+	ground: Vector3?, -- chỗ đứng hẳn trên sàn gần nhất
+	highSince: number?, -- đang ở trên đồ vật từ lúc này
 	asleep: boolean, -- đang ngủ vì mọi người chơi ở xa (gốc bị neo, không nghĩ)
 }
 
@@ -80,6 +87,8 @@ local STUCK_TIME = 2
 local STUCK_MOVE = 1
 local SIDE_STEP_TIME = 0.8
 local SIDE_STEP = 6
+local HIGH_TIME = 1 -- TẠM: đứng trên đồ vật quá chừng này giây thì đưa về chỗ đứng dưới sàn gần nhất
+local PATH_HIGH = 1 -- TẠM: điểm của đường đi cao hơn sàn quá chừng này stud là nằm trên đồ vật
 
 local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -142,9 +151,19 @@ local function setGoal(brain: Brain, position: Vector3, run: boolean)
 		if path == nil then
 			return
 		end
+		local heights: { number } = {}
+		local waypoints = path:GetWaypoints()
+		for _, waypoint in waypoints do
+			table.insert(heights, waypoint.Position.Y)
+		end
+		local kept, ends = Ground.lowPath(heights, RaidMap.get().floorY, PATH_HIGH)
 		local points: { Vector3 } = {}
-		for _, waypoint in path:GetWaypoints() do
-			table.insert(points, waypoint.Position)
+		for _, index in kept do
+			table.insert(points, waypoints[index].Position)
+		end
+		if not ends then
+			-- Đích nằm trên một đồ vật (điểm đi tuần bốc ngẫu nhiên): dừng ở cạnh nó.
+			brain.goal = if #points > 0 then points[#points] else brain.root.Position
 		end
 		if #points > 1 then
 			table.remove(points, 1) -- điểm đầu là chỗ đang đứng
@@ -207,6 +226,12 @@ end
 
 -- Đuổi theo: đặt đích khi chưa có, hoặc khi đích cũ đã lệch xa chỗ cần tới.
 local function chase(brain: Brain, position: Vector3)
+	if (flat(brain.root.Position) - flat(position)).Magnitude < 3 then
+		if brain.goal then
+			stop(brain)
+		end
+		return -- đã tới nơi: đứng chờ, không tính đường lại mỗi lượt nghĩ
+	end
 	local goal = brain.goal
 	if goal == nil or EnemySense.goalStale(goal.X, goal.Z, position.X, position.Z, Config.chaseDrift) then
 		setGoal(brain, position, true)
@@ -331,7 +356,30 @@ local function wanderPoint(brain: Brain): Vector3
 	return Vector3.new(x, brain.home.Y, z)
 end
 
+-- Bị đẩy lên trên đồ vật (đồng bọn chen, mép dốc): quá HIGH_TIME giây thì về chỗ đứng dưới sàn gần nhất.
+local function keepLow(brain: Brain, now: number)
+	local root = brain.root
+	local at = root.Position
+	local feet = Ground.feet(at.Y, root.Size.Y, brain.humanoid.HipHeight, RaidMap.get().floorY)
+	if feet <= GroundConfig.limit then
+		brain.highSince = nil
+		if feet <= GroundConfig.step then
+			brain.ground = at
+		end
+		return
+	end
+	local since = brain.highSince or now
+	brain.highSince = since
+	local ground = brain.ground
+	if ground and now - since > HIGH_TIME and (flat(at) - flat(ground)).Magnitude <= GroundConfig.teleport then
+		root.CFrame = root.CFrame.Rotation + ground
+		root.AssemblyLinearVelocity = Vector3.zero
+		brain.highSince = nil
+	end
+end
+
 local function think(brain: Brain, now: number)
+	keepLow(brain, now)
 	-- Server giữ quyền điều khiển kẻ địch (chạy thử MAP08: lính kẹt tường đang do máy người chơi điều khiển; gắn
 	-- giáp hay đổi khớp có thể trả quyền về tự động).
 	if brain.root:CanSetNetworkOwnership() and brain.root:GetNetworkOwner() ~= nil then
@@ -374,10 +422,15 @@ local function think(brain: Brain, now: number)
 		if brain.def.kind == "monster" then
 			-- Quái: lao vào, cắn khi đủ gần.
 			local chasePoint = if seen then targetPos else brain.lastSeenPos or targetPos
-			brain.humanoid.WalkSpeed = speedOf(brain, true)
-			brain.goal = nil
-			brain.humanoid:MoveTo(chasePoint)
 			local distance = (flat(targetPos) - flat(brain.root.Position)).Magnitude
+			if seen and distance <= brain.def.attackRange * 2 then
+				brain.humanoid.WalkSpeed = speedOf(brain, true)
+				brain.goal = nil
+				brain.pathToken += 1 -- bỏ đường đang tính dở
+				brain.humanoid:MoveTo(chasePoint)
+			else
+				chase(brain, chasePoint) -- không leo qua đồ vật được nữa nên phải tìm đường vòng
+			end
 			if seen and distance <= brain.def.attackRange then
 				if now - brain.lastAttack >= (brain.def.attackCooldown or 1) then
 					brain.lastAttack = now
@@ -498,6 +551,7 @@ end
 -- Xác kẻ địch: nằm lại tới hết trận, lục được (A6 đọc tag Container và thuộc tính LootTable).
 local function makeCorpse(brain: Brain)
 	brains[brain.model] = nil
+	brain.skirt.part:Destroy()
 	local model = brain.model
 	-- Món lính đang mang còn lại theo tỷ lệ (D-105). Giáp còn lại giữ đúng độ bền đã mòn trong trận (GĐ1.2 mục 6).
 	local gear: { Types.Stack } = {}
@@ -572,6 +626,8 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		CombatService.wearHide(model, def.hide, def.id)
 	end
 	model.Parent = folder
+	local skirt = GroundSkirt.new(model, root)
+	GroundSkirt.fit(skirt, root, humanoid.HipHeight, GroundConfig.step)
 	root:SetNetworkOwner(nil)
 	brains[model] = {
 		model = model,
@@ -596,6 +652,9 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		stuckFrom = nil,
 		stuckSince = 0,
 		sideStepUntil = 0,
+		skirt = skirt,
+		ground = nil,
+		highSince = nil,
 		asleep = false,
 	}
 	model:SetAttribute("VisionRangeMul", brains[model].rangeMul)

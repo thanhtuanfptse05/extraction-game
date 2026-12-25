@@ -79,4 +79,16 @@ function Ground.pulled(trail: Trail, dt: number, patience: number): Spot?
 	return table.remove(trail.spots)
 end
 
+-- Bỏ các điểm của đường đi nằm trên đồ vật (cao hơn sàn quá `limit`): bộ tìm đường coi mặt giường, đống gỗ là đi được.
+-- `ends`: điểm cuối còn giữ được hay không (đích nằm trên đồ vật thì phải dừng ở điểm thấp cuối cùng).
+function Ground.lowPath(heights: { number }, floorY: number, limit: number): ({ number }, boolean)
+	local kept: { number } = {}
+	for index, y in heights do
+		if y - floorY <= limit then
+			table.insert(kept, index)
+		end
+	end
+	return kept, #heights == 0 or kept[#kept] == #heights
+end
+
 return Ground

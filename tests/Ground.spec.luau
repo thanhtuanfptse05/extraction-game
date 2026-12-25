@@ -88,4 +88,20 @@ return function(t)
 			t.ok(C.step > 0.4 and C.step < C.limit)
 		end
 	)
+
+	t.test(
+		"đường đi của địch bỏ các điểm nằm trên đồ vật, đích trên đồ vật thì dừng ở cạnh",
+		function()
+			local kept, ends = Ground.lowPath({ 0, 0.3, 2.4, 2.4, 0 }, FLOOR, 1)
+			t.eq(#kept, 3)
+			t.eq(kept[3], 5)
+			t.ok(ends)
+			kept, ends = Ground.lowPath({ 0, 0, 3 }, FLOOR, 1)
+			t.eq(#kept, 2)
+			t.ok(not ends)
+			kept, ends = Ground.lowPath({}, FLOOR, 1)
+			t.eq(#kept, 0)
+			t.ok(ends)
+		end
+	)
 end
