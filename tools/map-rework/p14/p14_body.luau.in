@@ -207,6 +207,15 @@ local function survey()
 	end
 end
 
+local function skipTree(p: Vector3): boolean
+	for _, q in SKIP_TREE_AT do
+		if math.abs(p.X - q[1]) < 3 and math.abs(p.Z - q[2]) < 3 then
+			return true
+		end
+	end
+	return false
+end
+
 local function stash(inst: Instance, folder: Folder)
 	inst:SetAttribute("P14OldParent", inst.Parent and inst.Parent:GetFullName() or "")
 	inst.Parent = folder
@@ -273,6 +282,8 @@ local function build()
 			if inPads(c.Position.X, c.Position.Z, 6) then
 				stash(c, old)
 				nOld += 1
+			elseif skipTree(c.Position) then
+				continue
 			else
 				local h = math.floor(c.Position.X * 7 + c.Position.Z * 13) % #treeNames + 1
 				local t = kitByName[treeNames[h]]
@@ -297,6 +308,23 @@ local function build()
 		elseif not keep[a] and c.CollisionGroup ~= "MapLimits" then
 			stash(c, old)
 			nOld += 1
+		end
+	end
+
+	local rockNames = { "rock_a", "rock_b", "rock_c" }
+	local rockFolder = Instance.new("Folder")
+	rockFolder.Name = "Rocks"
+	rockFolder.Parent = root
+	for i, q in ROCK_AT do
+		local r = kitByName[rockNames[i % #rockNames + 1]]
+		if r then
+			local cl = r:Clone()
+			if cl:IsA("BasePart") then
+				cl.Anchored = true
+				cl.CanCollide = false
+			end
+			cl:PivotTo(CFrame.new(q[1], gy, q[2]) * CFrame.Angles(0, math.rad((i * 97) % 360), 0))
+			cl.Parent = rockFolder
 		end
 	end
 

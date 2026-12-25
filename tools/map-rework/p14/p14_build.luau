@@ -6,11 +6,15 @@ local PLACES = { [136080559577270] = true }   -- chi place Map Test 1
 local ZONE = { x0 = 3090, x1 = 3300, z0 = 115, z1 = 310 }
 local OLD_VISUALS = { "MP14Room06X000", "MP14Upper06X000", "MP14Roof06X000", "MP14YardX000", "MP14YardX001", "MP14YardX002" }
 -- Gia tri thuoc tinh Asset cua khoi va cham CU duoc giu lai (duong, dat, nuoc, da bien). Dien sau khi xem ket qua survey.
-local KEEP_ASSET = { }
+local KEEP_ASSET = { "Bank", "Rock" }
 -- Ten nhom khoi va cham cay (thuoc tinh Asset) de trong lai cay kieu moi o ngoai cac san. Dien sau survey.
-local TREE_ASSET = { }
+local TREE_ASSET = { "Trunk" }
 -- O cay cu (luoi gop) phai go vi cay cua no dung trong san moi. Cay cua o do nam ngoai san duoc trong lai kieu moi.
 local OLD_GROVES = { "GroveCell109" }
+-- Da bien cu duoc giu (KEEP_ASSET) nhung mat hinh vi hinh nam trong luoi gop da cat: dat da kieu moi vao dung cho, chi hinh.
+local ROCK_AT = { {3249.8,126.6}, {3140.2,143.3}, {3141.6,140.2}, {3237,115}, {3250,123}, {3264,278}, {3273,274}, {3277,270}, {3293,270}, {3297,259} }
+-- Khoi than cay mang POI P14 nhung hinh thuoc o cay khac van con: khong trong lai o day.
+local SKIP_TREE_AT = { {3091,147}, {3122,147}, {3116,140}, {3092,223} }
 local STYLE = "faceted-clay-daylight@0.2.0"
 local PADS = {
 	{ { 3156, 124 }, { 3288, 124 }, { 3288, 178 }, { 3240, 180 }, { 3160, 181 } },
@@ -94,7 +98,7 @@ local ITEMS = {
 	{ "crates", 3192, 148, 0, 0, "A" },
 	{ "loot_locker", 3166.4, 170, 90, 0, "A" },
 	{ "shelf_goods", 3233.7, 170, 270, 0, "A" },
-	{ "pallet", 3223, 148.5, 0, 0, "A" },
+	{ "pallet", 3218, 149, 0, 0, "A" },
 	{ "barrels", 3229.4, 147.4, 0, 0, "A" },
 	{ "loot_toolbox", 3206, 173, 180, 3.3, "A" },
 	{ "awning", 3182, 178.6, 180, 12.2, "A" },
@@ -108,18 +112,17 @@ local ITEMS = {
 	{ "truck", 3268, 156.5, 90, 0, "B" },
 	{ "cont_red", 3271, 139.5, 0, 0, "B" },
 	{ "sandbags", 3264, 173.5, 0, 0, "B" },
-	{ "barrier", 3280, 166, 80, 0, "B" },
 	{ "lamp", 3259, 177, 0, 0, "B" },
 	{ "barrels", 3243, 138.5, 0, 0, "B" },
 	{ "stack", 3152, 172, 0, 0, "C" },
-	{ "tank", 3153, 144, 0, 0, "C" },
-	{ "pipe_str", 3162, 141, 0, 9, "C" },
-	{ "pipe_leg", 3161.2, 141, 0, 0, "C" },
+	{ "tank", 3153, 152, 0, 0, "C" },
+	{ "pipe_str", 3162, 149, 0, 9, "C" },
+	{ "pipe_leg", 3161.2, 149, 0, 0, "C" },
 	{ "sandbags", 3133, 158, 90, 0, "C" },
 	{ "barrels", 3128, 173, 0, 0, "C" },
-	{ "lamp", 3160.5, 152.6, 180, 0, "C" },
+	{ "lamp", 3161.5, 163, 180, 0, "C" },
 	{ "log", 3118, 160, 70, 0, "C" },
-	{ "barrier", 3126, 146, 100, 0, "C" },
+	{ "barrier", 3128, 150, 100, 0, "C" },
 	{ "tires", 3176, 124.6, 0, 0, "C" },
 	{ "crates", 3222, 123.6, 0, 0, "C" },
 	{ "post_kem", 3236, 226, 0, 0, "D" },
@@ -145,8 +148,8 @@ local ITEMS = {
 	{ "wall_kem_solid", 3252, 246, 90, 0, "D" },
 	{ "floor_32", 3252, 238, 0, 0, "D" },
 	{ "roof_32_lam", 3252, 238, 0, 12, "D" },
-	{ "table", 3244.5, 239, 90, 0, "D" },
-	{ "chair", 3241, 239, 90, 0, "D" },
+	{ "table", 3241.5, 241.5, 0, 0, "D" },
+	{ "chair", 3241.5, 244.5, 0, 0, "D" },
 	{ "shelf_books", 3246.5, 248, 180, 0, "D" },
 	{ "loot_drawer", 3238.5, 245, 90, 0, "D" },
 	{ "bed", 3264.2, 231.8, 0, 0, "D" },
@@ -233,7 +236,7 @@ local SLOTS = {
 	{ "hom", 3273.6, 158, "B" },
 	{ "hom", 3264, 171.4, "B" },
 	{ "hom", 3239.6, 138.5, "B" },
-	{ "hom", 3143.6, 144, "C" },
+	{ "hom", 3141, 160, "C" },
 	{ "hom", 3152, 164.4, "C" },
 	{ "hom", 3129.4, 169.4, "C" },
 	{ "hom", 3176, 122.4, "C" },
@@ -487,6 +490,15 @@ local function survey()
 	end
 end
 
+local function skipTree(p: Vector3): boolean
+	for _, q in SKIP_TREE_AT do
+		if math.abs(p.X - q[1]) < 3 and math.abs(p.Z - q[2]) < 3 then
+			return true
+		end
+	end
+	return false
+end
+
 local function stash(inst: Instance, folder: Folder)
 	inst:SetAttribute("P14OldParent", inst.Parent and inst.Parent:GetFullName() or "")
 	inst.Parent = folder
@@ -553,6 +565,8 @@ local function build()
 			if inPads(c.Position.X, c.Position.Z, 6) then
 				stash(c, old)
 				nOld += 1
+			elseif skipTree(c.Position) then
+				continue
 			else
 				local h = math.floor(c.Position.X * 7 + c.Position.Z * 13) % #treeNames + 1
 				local t = kitByName[treeNames[h]]
@@ -577,6 +591,23 @@ local function build()
 		elseif not keep[a] and c.CollisionGroup ~= "MapLimits" then
 			stash(c, old)
 			nOld += 1
+		end
+	end
+
+	local rockNames = { "rock_a", "rock_b", "rock_c" }
+	local rockFolder = Instance.new("Folder")
+	rockFolder.Name = "Rocks"
+	rockFolder.Parent = root
+	for i, q in ROCK_AT do
+		local r = kitByName[rockNames[i % #rockNames + 1]]
+		if r then
+			local cl = r:Clone()
+			if cl:IsA("BasePart") then
+				cl.Anchored = true
+				cl.CanCollide = false
+			end
+			cl:PivotTo(CFrame.new(q[1], gy, q[2]) * CFrame.Angles(0, math.rad((i * 97) % 360), 0))
+			cl.Parent = rockFolder
 		end
 	end
 

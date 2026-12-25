@@ -3,7 +3,7 @@
  "ten": "Xưởng máy",
  "bo_phong_cach": "faceted-clay-daylight@0.2.0",
  "trang_thai": "đã duyệt 25/12/2026 (câu 22 A): dựng thử trong place Map Test 1, chưa publish",
- "ghi_chu": "x, z theo stud trong game (X sang đông, Z xuống nam). rot: độ, ngược chiều kim đồng hồ nhìn từ trên xuống, bắc ở trên. y: độ cao đặt gốc món. Chỗ đặt hòm và lính chỉ là sức chứa, lớp game đặt lại sau khi cả map sửa xong.",
+ "ghi_chu": "x, z theo stud trong game (X sang đông, Z xuống nam). rot: độ, ngược chiều kim đồng hồ nhìn từ trên xuống, bắc ở trên. y: độ cao đặt gốc món. Chỗ đặt hòm và lính chỉ là sức chứa, lớp game đặt lại sau khi cả map sửa xong. Sửa sau lần dựng đầu 25/12: dời bồn và đồ sân bồn vào trong biên map, dời bàn và pallet khỏi hai cửa, bỏ rào chắn đứng trên mặt đường.",
  "mon": [
   {
    "name": "fpost",
@@ -607,8 +607,8 @@
   },
   {
    "name": "pallet",
-   "x": 3223,
-   "z": 148.5,
+   "x": 3218,
+   "z": 149,
    "rot": 0,
    "y": 0.0,
    "zone": "A"
@@ -718,14 +718,6 @@
    "zone": "B"
   },
   {
-   "name": "barrier",
-   "x": 3280,
-   "z": 166,
-   "rot": 80,
-   "y": 0.0,
-   "zone": "B"
-  },
-  {
    "name": "lamp",
    "x": 3259,
    "z": 177,
@@ -752,7 +744,7 @@
   {
    "name": "tank",
    "x": 3153,
-   "z": 144,
+   "z": 152,
    "rot": 0,
    "y": 0.0,
    "zone": "C"
@@ -760,7 +752,7 @@
   {
    "name": "pipe_str",
    "x": 3162,
-   "z": 141,
+   "z": 149,
    "rot": 0,
    "y": 9.0,
    "zone": "C"
@@ -768,7 +760,7 @@
   {
    "name": "pipe_leg",
    "x": 3161.2,
-   "z": 141,
+   "z": 149,
    "rot": 0,
    "y": 0.0,
    "zone": "C"
@@ -791,8 +783,8 @@
   },
   {
    "name": "lamp",
-   "x": 3160.5,
-   "z": 152.6,
+   "x": 3161.5,
+   "z": 163,
    "rot": 180,
    "y": 0.0,
    "zone": "C"
@@ -807,8 +799,8 @@
   },
   {
    "name": "barrier",
-   "x": 3126,
-   "z": 146,
+   "x": 3128,
+   "z": 150,
    "rot": 100,
    "y": 0.0,
    "zone": "C"
@@ -1015,17 +1007,17 @@
   },
   {
    "name": "table",
-   "x": 3244.5,
-   "z": 239,
-   "rot": 90,
+   "x": 3241.5,
+   "z": 241.5,
+   "rot": 0,
    "y": 0.0,
    "zone": "D"
   },
   {
    "name": "chair",
-   "x": 3241,
-   "z": 239,
-   "rot": 90,
+   "x": 3241.5,
+   "z": 244.5,
+   "rot": 0,
    "y": 0.0,
    "zone": "D"
   },
@@ -1661,8 +1653,8 @@
   },
   {
    "kind": "hom",
-   "x": 3143.6,
-   "z": 144,
+   "x": 3141,
+   "z": 160,
    "zone": "C"
   },
   {
@@ -1924,6 +1916,6 @@
    "zone": "E"
   }
  ],
- "so_mon": 190,
+ "so_mon": 189,
  "tam_giac": 33500
 }
