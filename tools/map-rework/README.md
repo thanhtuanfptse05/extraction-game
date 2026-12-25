@@ -44,6 +44,7 @@ Màu lấy theo tên trong `style.toml` của bộ phong cách, không viết m�
 python3 model/nen_dat.py tong.pkl <thư mục nền>              # nen.npz, nen.json: mặt đất, đường, sân, nước, đồi
 python3 -I model/nen_fbx.py <thư mục nền>/nen.npz <thư mục ra>   # tệp .fbx từng ô và nen-moi.json
 python3 dung/xuat_dung.py tong.pkl <thư mục nền> dung/du-lieu/dung.json
+python3 dung/xuat_kiem.py tong.pkl dung/du-lieu/kiem.json      # cửa và tuyến đi để đo lại trong Studio (D.kiem)
 ```
 
 `dung/du-lieu/` giữ bản nền và dữ liệu dựng đang dùng. `dung/dung_map.luau` là module chạy trong Studio ở chế độ Edit: đặt mọi thứ vào `Workspace.Map08_Moi`, mỗi phần một thư mục con, chạy lại phần nào thì chỉ phần đó dựng lại. Map08 cũ không bị đụng tới.

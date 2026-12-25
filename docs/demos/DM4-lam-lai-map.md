@@ -3,7 +3,7 @@
 - **Mã task:** DM4
 - **Người làm:** Claude
 - **Nhánh:** `claude/project-thread-zztglf`
-- **Bản thiết kế đã duyệt:** kế hoạch [Plan làm lại toàn bộ map Hồ Marlow](https://claude.ai/artifact/8dvrnqomudvz9qUAZWn7ac) (Tuán duyệt 25/12/2026). Mặt bằng tổng là cổng duyệt tiếp theo, chưa duyệt.
+- **Bản thiết kế đã duyệt:** kế hoạch [Plan làm lại toàn bộ map Hồ Marlow](https://claude.ai/artifact/8dvrnqomudvz9qUAZWn7ac) (Tuán duyệt 25/12/2026). Mặt bằng tổng [Mặt bằng tổng Hồ Marlow](https://claude.ai/artifact/3CizFsX8jh64MrWBkN9zmf) (Tuán duyệt 25/12/2026).
 - **Trạng thái:** Đã duyệt (25/12/2026, theo kế hoạch). Chưa dựng gì trong Studio trước khi Tuán duyệt mặt bằng tổng.
 
 ## Mục tiêu

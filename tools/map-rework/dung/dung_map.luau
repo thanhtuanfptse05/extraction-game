@@ -177,4 +177,50 @@ function D.chay(d: any, o: { any }, chon: { string }): { [string]: any }
 	return ra
 end
 
+-- Cho một hộp cỡ thân người (rộng 2, từ 1,2 tới 5,2 stud) đi hết các cửa và tuyến trong kiem.json, trả về chỗ bị vật cản.
+function D.kiem(k: any): { [string]: any }
+	local map = goc()
+	local than = Instance.new("Part")
+	than.Size = Vector3.new(2, 4, 1)
+	than.Anchored = true
+	than.CanCollide = true
+	than.Transparency = 1
+	than.Parent = workspace
+	local op = OverlapParams.new()
+	op.FilterType = Enum.RaycastFilterType.Include
+	op.FilterDescendantsInstances = { map }
+	op.RespectCanCollide = true
+	local vuong: { any } = {}
+	local so = 0
+	local function di(ten: string, a: Vector3, b: Vector3)
+		local dai = (b - a).Magnitude
+		local n = math.max(1, math.ceil(dai))
+		for i = 0, n do
+			than.CFrame = CFrame.lookAt(a:Lerp(b, i / n), b + (b - a).Unit)
+			so += 1
+			if so % 2000 == 0 then
+				task.wait()
+			end
+			local cham = workspace:GetPartsInPart(than, op)
+			if #cham > 0 then
+				local p = than.Position
+				table.insert(vuong, { ten, math.round(p.X), math.round(p.Z), cham[1]:GetFullName() })
+				return
+			end
+		end
+	end
+	local y = SAN + 3.2
+	for _, c in k.cua do
+		di("cửa " .. c[1], Vector3.new(c[2], y, c[3]), Vector3.new(c[4], y, c[5]))
+	end
+	for _, t in k.tuyen do
+		for i = 1, #t[2] - 1 do
+			local a, b = t[2][i], t[2][i + 1]
+			di(t[1], Vector3.new(a[1], y, a[2]), Vector3.new(b[1], y, b[2]))
+		end
+	end
+	than:Destroy()
+	return { diem = so, vuong = vuong }
+end
+
 return D
