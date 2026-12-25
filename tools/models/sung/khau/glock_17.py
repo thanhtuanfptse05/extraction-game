@@ -20,7 +20,7 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Kính chấm đỏ là kính riêng của khẩu (súng lục không có ray), dáng theo hai kính trong ảnh, cỡ theo kính thật cùng loại (45 đến 48 mm).
 - Mặt trên khóa trượt và đáy vòng cò sáng hơn ảnh mẫu (đèn trên đầu của phòng chụp chung); mặt hông lệch màu trong 16/255.
 - Hai thước ngắm cao và trống đạn: dáng theo ảnh, cỡ theo súng (ảnh bày chúng không cùng tỉ lệ với thân).
-Số đo kiểm: xem bảng trình duyệt."""
+Số đo kiểm (25/12/2026): góc máy ĐẠT (sai số mốc 3,4 px); thân trùng ảnh mẫu 93,5% (vùng thân, bỏ băng đạn bày rời); 3.598 tam giác trần, 4.198 mặc định, tối đa 5.622; kiem_khop 13 món 70 cặp ĐẠT; kiem_lap ĐẠT."""
 from kit import *
 from kit import _xong as kit_xong
 import math,sys,bmesh
