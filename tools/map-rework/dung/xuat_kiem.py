@@ -44,7 +44,7 @@ di = M["flat"] & ~M["occ"] & ~base.poly_mask(M["flat"].shape, [r for i in vat + 
 zz, xx = np.mgrid[:di.shape[0], :di.shape[1]] + 0.5
 for i in M["cay"]:  # tán thông thấp cũng chặn người
     if i["name"] in lib.TAN:
-        r = lib.TAN[i["name"]][1]
+        r = lib.TAN[i["name"]][1] + 0.6  # lưới 1 stud và góc người hộp 2 x 1
         a, b = int(i["z"] - base.OZ), int(i["x"] - base.OX)
         o = (slice(max(0, a - 9), a + 10), slice(max(0, b - 9), b + 10))
         di[o] &= np.hypot(xx[o] + base.OX - i["x"], zz[o] + base.OZ - i["z"]) > r
