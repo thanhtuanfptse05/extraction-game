@@ -30,7 +30,7 @@ Súng low-poly đẽo mặt phẳng, tô phẳng từng mặt, cạnh cứng, kh
 - **Mặt dài để phẳng sạch** với một đường gờ chạy dọc. Mặt đẽo nhỏ chỉ đặt ở chỗ khối đổi hướng: cổ báng, chỗ thân thắt lại, đầu ốp.
 - **Thân dựng bằng mặt cắt nối nhau** (8 hoặc 10 điểm một mặt cắt), vuốt thuôn theo số đo; không ghép hộp với ống. Mặt cắt có vai vát rộng để tách ba mảng sáng: mặt trên, mặt vát, mặt hông.
 - **Ống và trụ:** ống lớn (thân kính, giảm thanh, nòng to) 12 cạnh, nòng nhỏ và núm 8 cạnh, chốt và ốc 6 đến 8 cạnh.
-- **Cái gì dựng thật, cái gì in:** thứ có bề sâu nhìn thấy được từ khoảng 1,5 mm trở lên, hoặc đổi đường bao (vai vát, hốc phay, cửa thoát vỏ, vòng cò, tay kéo, khấc ốp, gân băng đạn, ốc nổi to), thì dựng thật trong bản nhẹ. Thứ mảnh hơn (khía núm, rãnh hẹp, lỗ lục giác, đường ghép, vạch chia, mép mòn) thì chỉ có ở bản nét và in sang. In một hốc sâu lên mặt phẳng nhìn như vết bẩn.
+- **Cái gì dựng thật, cái gì in:** thứ có bề sâu nhìn thấy được từ khoảng 1,5 mm trở lên, hoặc đổi đường bao (vai vát, hốc phay, cửa thoát vỏ, vòng cò, tay kéo, khấc ốp, gân băng đạn, ốc nổi to), thì dựng thật trong bản nhẹ. Thứ mảnh hơn (khía núm, rãnh hẹp, lỗ lục giác, đường ghép, vạch chia, mép mòn) thì chỉ có ở bản nét và in sang. In một hốc sâu lên mặt phẳng nhìn như vết bẩn. Khe ghép mảnh dưới 0,6 mm: đừng khoét ở bản nét, vì mép mòn hai bên lấp mất khe và in ra nét trắng; đặt lớp tối bằng `vet()` (`phu_kien_net.py`).
 - **Không để mặt khuất:** các khối của một bộ phận ghép bằng phép cộng khối thật (`khoi_nhe.gop`), không cắm chồng vào nhau.
 - **Khoét thật** những gì làm đổi đường bao hoặc hõm sâu: cửa thoát vỏ, khe dây đeo, rãnh đầu nòng, lỗ ốp. Gờ, đai, ốc nổi là hình học, không vẽ.
 - **Mỗi bộ phận là lưới kín, rời.** `kiem.py` phải báo cạnh hở bằng 0.
@@ -243,7 +243,7 @@ Là **ví dụ đã duyệt của phong cách**, không phải khuôn để ché
 
 ## 13. Chưa làm, chưa thử
 
-- **Kiểu mặt vát có in chi tiết** mới có bốn kính mẫu được duyệt (`holo`, `cham_do_ong`, `ong_dai`, `lang_kinh`). Sáu kính kia và ba đầu nòng trong `phu_kien_chung.py` còn là bản cũ, đang làm lại. Chưa thử đưa ảnh in và mặt kính vào Roblox.
+- **Kiểu mặt vát có in chi tiết:** chủ dự án đã duyệt bốn kính mẫu (`holo`, `cham_do_ong`, `ong_dai`, `lang_kinh`). Sáu kính kia và ba đầu nòng dựng lại cùng kiểu, duyệt hình ngày 25/12/2026, dùng cho mọi khẩu. Chưa thử đưa ảnh in và mặt kính vào Roblox.
 - Chưa khẩu nào theo khung này vào Roblox: vật liệu mới đúng trong ảnh Blender. Cách đưa sang Roblox (màu, độ nhám, cạnh mòn) phải thử ở khẩu đầu tiên.
 - Mức tam giác ở mục 8 chưa đo trong Roblox; các ngưỡng ghi TẠM ở mục 11 là số thử.
 - Chuẩn khớp mới thử trên khối thử khớp với 13 món dùng chung (kiểm đạt, đã soi ba góc). Chưa khẩu thật nào dựng theo chuẩn này: bốn khẩu làm thử trước (súng lục, tiểu liên, súng trường có ray, súng khóa nòng báng gỗ), xong mới áp cho các khẩu còn lại. Hai mẫu gốc ở mục 12 dựng trước chuẩn khớp và không theo nó.
