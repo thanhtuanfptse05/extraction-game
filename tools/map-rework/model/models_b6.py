@@ -12,9 +12,44 @@ from models_b1 import C, OLIVE
 REG = []
 
 
-def model(group, **kw):
+def tach(m, buoc=0.025):
+    """Hai khối có mặt trùng mặt phẳng và chồng nhau thì nhấp nháy khi vẽ: nới khối sau ra một chút cho tới khi hết trùng."""
+    def mat():
+        ra = []
+        for f, k in zip(m.faces, m.fpart):
+            P = [Vector(m.verts[i]) for i in f]
+            c, n = sum(P, Vector()) / len(P), Vector()
+            for i in range(len(P)):
+                n += (P[i] - c).cross(P[(i + 1) % len(P)] - c)
+            if n.length > 1e-9:
+                n.normalize()
+                ra.append((k, n, n.dot(c), [min(p[a] for p in P) for a in range(3)], [max(p[a] for p in P) for a in range(3)]))
+        return ra
+    for _ in range(12):
+        F, noi = mat(), set()
+        for i, a in enumerate(F):
+            for b in F[i + 1:]:
+                if a[0] != b[0] and a[0] not in noi and b[0] not in noi and a[1].dot(b[1]) > 0.998 and abs(a[2] - b[2]) < 0.012 \
+                        and all(a[3][k] < b[4][k] + 1e-4 and b[3][k] < a[4][k] + 1e-4 for k in range(3)):
+                    noi.add(max(a[0], b[0]))
+        if not noi:
+            return
+        for k in noi:
+            v = sorted({i for f, q in zip(m.faces, m.fpart) if q == k for i in f})
+            lo, hi = ([g(m.verts[i][a] for i in v) for a in range(3)] for g in (min, max))
+            for i in v:
+                m.verts[i] = tuple((lo[a] + hi[a]) / 2 + (m.verts[i][a] - (lo[a] + hi[a]) / 2) * (1 + 2 * buoc / max(hi[a] - lo[a], 0.1)) for a in range(3))
+
+
+def model(group, phang=False, **kw):
+    """phang: món nằm sát đất, các mảnh cùng mặt phẳng là cố ý (ghép cạnh, không chồng nhau)."""
     def deco(fn):
-        REG.append((fn.__name__, group, fn, kw)); return fn
+        def lam(m):
+            fn(m)
+            if not phang:
+                tach(m)
+        lam.__name__ = fn.__name__
+        REG.append((fn.__name__, group, lam, kw)); return fn
     return deco
 
 
@@ -247,28 +282,14 @@ def cong(m, diem, col, n=6, **k):
     return m.part(vs, fs, col, **k)
 
 
-@model('hero_landmarks', ground=False, note='vong rut: sau nga thu cam quanh, da ria va la ban tren dat, ban kinh 6')
-def vong_san(m):
-    for i in range(6):
-        with m.push(rot=(0, 0, 60 * i)):  # ngà cong ra ngoài rồi khum vào trong
-            cong(m, [(6.1, 0, -0.1, 0.52), (6.9, 0, 1.6, 0.48), (7.1, 0, 3.3, 0.38), (6.6, 0, 4.9, 0.25), (5.7, 0, 6.0, 0.06)], C('trang_nga', 'vang_nhat', 0.5), j=0.03)
-            cong(m, [(6.62, 0, 1.0, 0.6), (6.9, 0, 1.6, 0.58), (6.98, 0, 2.05, 0.55)], 'go_dam', j=0.03)
-            m.prism([(-0.25, -1.5), (0.25, -1.5), (0.28, 0), (-0.28, 0)], 0, 0.08, MINT, plane='yz', j=0.02, local=T((6.32, 0, 1.75), (0, 14, 0)))
-            m.blob(6.2, 0.75, 0.2, 0.7, 'da_dam', squash=(1, 1, 0.75), flat=-0.4, j=0.05)
-            m.blob(6.1, -0.7, 0.15, 0.6, 'da_sang', squash=(1, 1, 0.7), flat=-0.4, j=0.05)
-        for k in range(1, 4):
-            a = math.radians(60 * i + 15 * k)
-            m.blob(6.05 * math.cos(a), 6.05 * math.sin(a), 0.05, 0.62, 'da_sang' if k % 2 else 'da_dam', squash=(1.1, 0.9, 0.5), flat=-0.3, rot=(0, 0, math.degrees(a)), j=0.05)
-    # la bàn ghép bằng gỗ và đá trên mặt đất
-    m.cyl(0, 0, 0.05, 4.5, 0.08, C('dat_nen', 'go_dam', 0.35), n=16, j=0.0)
-    m.cyl(0, 0, 0.05, 4.1, 0.11, 'dat_nen', n=16, j=0.0)
-    for i in range(8):
-        L, w, z = (3.9, 0.62, 0.23) if i % 2 == 0 else (2.4, 0.5, 0.19)
-        sang, toi = (MINT, C(MINT, 'muc_tim', 0.55)) if i % 2 == 0 else ('vang_nhat', 'go_dam')
-        with m.push(rot=(0, 0, 45 * i)):
-            m.prism([(0, 0), (L, 0), (w, w)], 0.05, z, sang, j=0.0)
-            m.prism([(0, 0), (w, -w), (L, 0)], 0.05, z, toi, j=0.0)
-    m.cyl(0, 0, 0.05, 0.5, 0.26, 'nghe', n=8, j=0.0)
+@model('hero_landmarks', ground=False, ao=0.0, note='vong rut: vien tron bac ha nam sat dat, ban kinh 6')
+def vong_rut(m):
+    n = 40; a, b = 5.62, 6.0
+    goc = [2 * math.pi * i / n for i in range(n)]
+    vs = [(r * math.cos(g), r * math.sin(g), z) for r, z in ((a, 0.1), (b, 0.1), (b, 0.0), (a, 0.0)) for g in goc]
+    fs = [(k * n + i, (k + 1) % 4 * n + i, (k + 1) % 4 * n + (i + 1) % n, k * n + (i + 1) % n) for k in range(3) for i in range(n)]
+    fs += [(3 * n + i, i, (i + 1) % n, 3 * n + (i + 1) % n) for i in range(n)]
+    m.part(vs, fs, MINT, j=0.0)
 
 
 @model('hero_landmarks', note='den hieu: chan go ba canh, long den co tinh the bac ha; cot sang la hieu ung trong game')
@@ -283,16 +304,16 @@ def den_hieu(m):
     m.tube(0, 0, 6.45, 0.95, 0.72, 0.25, 'nghe', n=8)
 
 
-@model('terrain_ground', ground=False, ao=0.0, note='nen dat dam phang va vet banh xe, chi ben co diem rut thay')
+@model('terrain_ground', phang=True, ground=False, ao=0.0, note='nen dat dam phang va vet banh xe, chi ben co diem rut thay')
 def san_dat(m):
     n = 14; g = []
     for i in range(n):
         a = 2 * math.pi * i / n; r = 13.5 * (1 + m.rng.uniform(-.1, .1)); g.append((r * math.cos(a), r * math.sin(a) * 0.95))
     for i in range(n):
-        m.prism([(0, 0), g[i], g[(i + 1) % n]], 0.0, 0.07, 'dat_nen', j=0.05)
+        m.prism([(0, 0), g[i], g[(i + 1) % n]], -0.15, 0.1, 'dat_nen', j=0.05)
     for x in (8.6, 14.2):  # vết hai bánh jeep ra đường
-        for k in range(4):
-            m.box(x - 0.55 - k * 0.5, x + 0.55 - k * 0.5, -13.5 - k * 4.0, -9.7 - k * 4.0, 0, 0.1, 'duong_dam', j=0.05, rot=(0, 0, -7))
+        for k in range(3):
+            m.box(x - 0.55 - k * 0.5, x + 0.55 - k * 0.5, -13.5 - k * 4.0, -9.7 - k * 4.0, -0.15, 0.14, 'duong_dam', j=0.05, rot=(0, 0, -7))
 
 
 def lum(m, dai, rong, cao, da, bui):

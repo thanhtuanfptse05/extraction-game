@@ -27,6 +27,9 @@ sys.path[:0] = [os.path.join(HERE, "..", "bo-cuc"), os.path.join(HERE, "..", "mo
 import base  # noqa: E402
 import lib  # noqa: E402
 
+sys.path.append(os.path.join(HERE, "..", "lop-game"))
+import tram  # noqa: E402
+
 LE = 90
 TUONG_SAI = 2.0  # sai số khi giản lược đường biên
 
@@ -96,14 +99,17 @@ def main(pkl, nen, ra):
     info = json.load(open(os.path.join(nen, "nen.json")))
     D = np.load(os.path.join(nen, "nen.npz"))
     flat = bo_mep_nuoc(M["flat"])
+    cho_tram = json.load(open(os.path.join(HERE, "..", "lop-game", "tram.json")))  # trạm rút: cây, đá rời ở đó dọn đi
     # mặt cầu tàu cũng là chỗ đi được: khung map cũ có cầu ngắn hơn, thiếu bước này thì tường giới hạn cắt ngang cầu
     flat |= base.poly_mask(flat.shape, [lib.full_rect(i) for p in M["P"] for i in p.items if i["name"] == "dock_deck"])
     mon = lambda i, y=0.0: [i["name"], round(i["x"], 2), round(i["z"], 2), round(i["rot"] % 360, 1), round(i["y"] + y, 2)]  # noqa: E731
     phan = {p.id: [mon(i) for i in p.items if i["name"] not in lib.LOOT] for p in M["P"] + M["C"]}  # hòm thật do lớp game đặt (cho.hom)
     phan["V"] = [mon(i) for v in M["V"] for i in v["mon"]]
-    phan["PHU"] = [mon(i) for i in M["phu"]]  # cây thấp không va chạm: dương xỉ, luống cây, lá súng
+    phan["PHU"] = [mon(i) for i in M["phu"] if not tram.bi_don(cho_tram, i["x"], i["z"])]  # cây thấp không va chạm: dương xỉ, luống cây, lá súng
     gx, gz = base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2
     for i, h in zip(M["cay"] + M["da"], info["cay_y"]):
+        if tram.bi_don(cho_tram, i["x"], i["z"]):
+            continue
         k = "R%d" % (1 + (i["x"] > gx) + 2 * (i["z"] > gz))
         phan.setdefault(k, []).append(mon(i, max(0.0, (h if math.isfinite(h) else 0.0) - (0.4 if h > 0.5 else 0))))
     cau = []

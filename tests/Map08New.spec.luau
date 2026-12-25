@@ -216,6 +216,42 @@ return function(t)
 		end
 	)
 
+	t.test("trạm rút: điểm rút nào cũng có trạm, vòng rút trống, lùm che đúng chỗ xe", function()
+		local camp = Map08New.extractCamp :: RaidLayout.ExtractCamp
+		-- Điểm (x, z) theo hệ của trạm ra tọa độ map, giống CFrame.Angles(0, rad(turn), 0) trong game.
+		local function world(spot: RaidLayout.CampSpot, x: number, z: number): Point
+			local a = math.rad(spot.turn)
+			return { x = spot.x + math.cos(a) * x + math.sin(a) * z, z = spot.z - math.sin(a) * x + math.cos(a) * z }
+		end
+		local ring: RaidLayout.CampPiece? = nil
+		for _, piece in camp.own do
+			if piece.model == "vong_rut" then
+				ring = piece
+			end
+		end
+		assert(ring, "thiếu vòng rút")
+		for index, extract in Map08New.extractionPoints do
+			local spot = extract.camp
+			assert(spot, `điểm rút {index} thiếu trạm`)
+			-- Vòng vẽ ra phải trùng vòng server tính giờ rút.
+			t.ok(dist(world(spot, ring.x, ring.z), extract) < 0.05, `điểm rút {index}: vòng lệch chỗ`)
+			for _, block in camp.blocks do
+				local far = dist(world(spot, block.x, block.z), extract)
+				local reach = math.sqrt(block.w ^ 2 + block.d ^ 2) / 2
+				t.ok(
+					far > block.d / 2 + Map08New.extractionRadius or far > reach,
+					`điểm rút {index}: xe lấn vòng`
+				)
+			end
+		end
+		t.eq(#camp.others, #camp.blocks)
+		for i, piece in camp.others do
+			t.eq(piece.x, camp.blocks[i].x)
+			t.eq(piece.z, camp.blocks[i].z)
+			t.eq(piece.turn, camp.blocks[i].turn)
+		end
+	end)
+
 	t.test(
 		"map mới: 100 trận thử đều đủ nơi, đủ địch, đúng 10 hòm cấp 4, và khác nhau",
 		function()

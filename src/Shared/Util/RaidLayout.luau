@@ -7,7 +7,20 @@
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
 export type Point = { x: number, z: number }
-export type Extract = Point
+-- Trạm rút (Tuán 25/12): đoàn xe thợ săn dừng quanh vòng rút, chỉ đội có điểm rút đó thấy; người khác thấy đá và bụi rậm
+-- đúng chỗ hai chiếc xe. `camp`: gốc và góc quay (độ) của trạm; món đặt theo hệ của trạm, x sang phải, z về phía vòng rút.
+export type CampSpot = { x: number, z: number, turn: number }
+export type CampPiece = { model: string, x: number, z: number, turn: number, y: number, solid: boolean? }
+export type CampBlock = { x: number, z: number, turn: number, w: number, d: number, h: number }
+export type ExtractCamp = {
+	folder: string, -- thư mục model trong ReplicatedStorage (công cụ dựng map đặt); thiếu thì vẽ vòng xám như map thử
+	own: { CampPiece }, -- đội có điểm rút thấy; `solid`: chắn người của chính họ
+	others: { CampPiece }, -- mọi người còn lại thấy
+	blocks: { CampBlock }, -- khối va chạm chung của hai bên, server dựng
+	beam: { x: number, z: number, y: number }, -- gốc cột sáng
+}
+-- Điểm rút: (x, z) là tâm vòng rút.
+export type Extract = { x: number, z: number, camp: CampSpot? }
 -- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map. `extracts`: chỉ số các điểm rút mở
 -- cho trận vào ở điểm này (điểm rút ghép theo điểm vào); không có thì mọi điểm rút đều mở.
 export type Spawn = { x: number, z: number, lookX: number?, lookZ: number?, extracts: { number }? }
@@ -87,6 +100,7 @@ export type Layout = {
 
 	extractionPoints: { Extract },
 	extractionRadius: number,
+	extractCamp: ExtractCamp?, -- không có: điểm rút là vòng xám
 	bigCamp: Point?, -- không có: map không có trại lớn kiểu cũ (dùng `sites`)
 	bigCampSize: number,
 	bigCampSoldiers: number,

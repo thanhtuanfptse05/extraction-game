@@ -1,8 +1,8 @@
 """Dựng cảnh trạm rút trên nền map thật để duyệt hình (chạy bằng python3 -I).
 
-    python3 -I lop-game/canh_rut.py nen.npz dung.json vao_rut.json R1 <thư mục ra> [số mẫu]
+    python3 -I lop-game/canh_rut.py nen.npz dung.json vao_rut.json R1 <thư mục ra> [số mẫu] [góc chụp, ví dụ nguoi,xa]
 
-Ra bốn ảnh: người có điểm rút nhìn bao quát và sát vòng rút, đối thủ đứng cùng chỗ đó, và nhìn từ xa thấy cột sáng.
+Chỗ đặt và hướng lấy từ tram.json (sinh bằng tram.py). Ra bốn ảnh: người có điểm rút nhìn bao quát và sát vòng rút, đối thủ đứng cùng chỗ đó, và nhìn từ xa thấy cột sáng.
 """
 import glob
 import json
@@ -11,19 +11,14 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "model"))
+sys.path[:0] = [os.path.join(HERE, "..", "model"), HERE]
 import duong_dan  # noqa: E402
 import bpy  # noqa: E402
 import kitlib  # noqa: E402
 import models_b6  # noqa: E402
 import numpy as np  # noqa: E402
+import tram  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
-
-# (tên, x, y, góc quay) quanh tâm khoảng trống; phía -y là phía đường, vòng rút ở (0, -7)
-RIENG = [("san_dat", 0, 0, 0), ("xe_san", -1, 11.2, 0), ("mai_bat", -3, 7.4, 0), ("ban_do_san", -3.4, 3.6, 4), ("jeep", 11.6, -0.6, -98), ("gia_da", -14.2, 2.6, 38), ("campfire", -11, -5, 0), ("noi_treo", -11, -5, 0),
-         ("stool", -14.3, -6.5, 20), ("stool", -8.4, -1.6, 70), ("vong_san", 0, -7, 0), ("den_hieu", 5.6, 0.2, 0)]
-KHAC = [("lum_xe", -1, 11.2, 0), ("lum_jeep", 11.6, -0.6, -98)]
-DEN = (5.6, 0.2, 5.6)  # gốc cột sáng
 
 
 def cot_sang(sc, F, r, cao, dam):
@@ -47,7 +42,7 @@ def cot_sang(sc, F, r, cao, dam):
     me.from_pydata(p, [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
     me.materials.append(mt)
     ob = bpy.data.objects.new("sang", me)
-    ob.matrix_world = F @ Matrix.Translation(DEN)
+    ob.matrix_world = F @ Matrix.Translation(tram.DEN)
     ob.visible_shadow = False
     sc.collection.objects.link(ob)
     return ob
@@ -56,6 +51,7 @@ def cot_sang(sc, F, r, cao, dam):
 def main():
     nen, dung, vr, ma, ra = sys.argv[1:6]
     mau = int(sys.argv[6]) if len(sys.argv) > 6 else 24
+    chi = sys.argv[7].split(",") if len(sys.argv) > 7 else None
     os.makedirs(ra, exist_ok=True)
     kitlib.load_style(duong_dan.style())
     J = json.load(open(vr))
@@ -97,13 +93,8 @@ def main():
         fn(k)
         kho[ten] = kitlib.to_blender(k.bake(), bpy, m).data
     dl = json.load(open(dung))
-    n = 0
     for q in (q for v in dl["phan"].values() for q in v):
-        d = math.dist((q[1], q[2]), (X, Z))
-        if q[0] not in kho or d > 520:
-            continue
-        if d < 19:  # khoảng trống của trạm
-            n += 1
+        if q[0] not in kho or math.dist((q[1], q[2]), (X, Z)) > 520:
             continue
         ob = bpy.data.objects.new(q[0], kho[q[0]])
         ob.location, ob.rotation_euler = (q[1], -q[2], q[4]), (0, 0, math.radians(q[3]))
@@ -112,17 +103,14 @@ def main():
         if len(q) > 5:
             ob.scale = (1, q[5], 1)
         sc.collection.objects.link(ob)
-    print("dọn", n, "món")
-    # quay trạm cho phía mở nhìn ra đường gần nhất
-    vao = min((p for v in J["vao"] for d in v["duong"] for p in d), key=lambda p: abs(math.dist(p, (X, Z)) - 60))
-    goc = math.atan2(-(vao[1] - Z), vao[0] - X) + math.pi / 2
-    F = Matrix.Translation((X, -Z, 0)) @ Matrix.Rotation(goc, 4, "Z")
+    t = next(k for k in json.load(open(os.path.join(HERE, "tram.json"))) if k["ma"] == ma)
+    F = Matrix.Translation((X, -Z, 0)) @ Matrix.Rotation(math.radians(t["quay"]), 4, "Z")
     nhom = {}
-    for ten, ds in (("rieng", RIENG), ("khac", KHAC), ("sang", [])):
+    for ten, ds in (("rieng", tram.RIENG), ("khac", tram.KHAC), ("sang", [])):
         nhom[ten] = []
-        for k, x, y, g in ds:
+        for k, x, y, g, cao, _ in ds:
             ob = bpy.data.objects.new(k, kho[k])
-            ob.matrix_world = F @ Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(g), 4, "Z")
+            ob.matrix_world = F @ Matrix.Translation((x, y, cao)) @ Matrix.Rotation(math.radians(g), 4, "Z")
             sc.collection.objects.link(ob)
             nhom[ten].append(ob)
     for r1, cao, dam in ((0.35, 420, 0.85), (0.8, 420, 0.4), (1.7, 300, 0.13)):  # cột sáng: lõi và hai lớp quầng, nhạt dần theo cao
@@ -157,6 +145,8 @@ def main():
     sc.render.use_persistent_data = True
 
     def chup(ten, tu, toi, f, hien):
+        if chi and ten not in chi:
+            return
         a, b = F @ Vector(tu), F @ Vector(toi)
         cam.location, cam.rotation_euler, cam.data.lens = a, (b - a).to_track_quat("-Z", "Y").to_euler(), f
         for k, obs in nhom.items():

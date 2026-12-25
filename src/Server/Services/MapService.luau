@@ -12,6 +12,8 @@
 --     bốc một phần. Hòm có `look` dùng model trong ServerStorage.KitMap, thiếu model thì là khối xám.
 --   * Điểm vào có ghép điểm rút (`extracts`): chỉ dựng vòng và điểm đánh dấu của các điểm rút đang mở; điểm vào
 --     của trận ghi lên ReplicatedStorage (Config/RaidMaps.spawnAttribute) để bản đồ ở máy người chơi vẽ theo.
+--   * Map có trạm rút (`extractCamp`): không vẽ vòng xám. Trận nào cả sáu chỗ cũng có lùm đá và bụi rậm với cùng khối va
+--     chạm, nên nhìn vào không biết điểm rút nào mở; máy của đội có điểm rút tự đổi lùm thành trạm (ExtractCampController).
 --   * Vật cản cao che tầm nhìn, vật nấp thấp, tường rìa, cột đèn ở trại.
 -- Khối xám tạm: Part trơn, không màu, không chi tiết.
 -- Điểm đánh dấu cho A5 (lính, quái) và A7 (điểm rút) nằm trong Map/Markers.
@@ -25,6 +27,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local ExtractCamp = require(ReplicatedStorage.Shared.Util.ExtractCamp)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
@@ -44,6 +47,7 @@ local MapService = { Places = { "raid" } } -- chỉ chạy ở place trận (doc
 
 MapService.plan = nil :: RaidPlan.Plan?
 local mapFolder: Folder? = nil
+local warnedCamp = false
 local random = Random.new()
 local raidListeners: { (RaidPlan.Plan, Folder) -> () } = {}
 -- Điểm rút đang mở của trận (RaidLayout.openExtracts theo điểm vào đã bốc).
@@ -125,6 +129,48 @@ local function lamp(parent: Instance, name: string, x: number, z: number)
 	)
 	head.Material = Enum.Material.Neon
 	head.CastShadow = false
+end
+
+-- Lùm đá và bụi rậm cùng khối va chạm ở mọi điểm rút của map có trạm rút. Trả về false khi map không có trạm hoặc
+-- place thiếu model (khi đó vẽ vòng xám).
+local function extractCamps(parent: Instance): boolean
+	local camp = Layout.extractCamp
+	if camp == nil then
+		return false
+	end
+	local folder = ReplicatedStorage:FindFirstChild(camp.folder)
+	if folder == nil then
+		if not warnedCamp then
+			warnedCamp = true
+			Log.warn(`MapService: thiếu ReplicatedStorage.{camp.folder}, điểm rút dùng vòng xám`)
+		end
+		return false
+	end
+	local holder = Instance.new("Folder")
+	holder.Name = "ExtractCovers"
+	for index, extract in Layout.extractionPoints do
+		local spot = extract.camp
+		if spot == nil then
+			continue
+		end
+		local origin = ExtractCamp.origin(spot, FLOOR)
+		for _, piece in camp.others do
+			local look = ExtractCamp.clone(folder, piece, origin)
+			if look then
+				look:SetAttribute(ExtractCamp.INDEX_ATTRIBUTE, index)
+				CollectionService:AddTag(look, ExtractCamp.COVER_TAG)
+				look.Parent = holder
+			end
+		end
+		for _, b in camp.blocks do
+			local cframe = origin * CFrame.new(b.x, b.h / 2, b.z) * CFrame.Angles(0, math.rad(b.turn), 0)
+			local solid = part(holder, "ExtractBlock", Vector3.new(b.w, b.h, b.d), cframe, WALL_GREY)
+			solid.Transparency = 1
+			solid.CastShadow = false
+		end
+	end
+	holder.Parent = parent
+	return true
 end
 
 -- Model hòm theo tên trong ServerStorage.KitMap (kho model của map dựng sẵn, chia theo nhóm).
@@ -312,9 +358,13 @@ local function build(plan: RaidPlan.Plan): Folder
 
 	-- Khu cố định.
 	table.clear(openExtracts)
+	local camps = extractCamps(map)
 	for _, i in RaidLayout.openExtracts(Layout, plan.spawn) do
 		local p = Layout.extractionPoints[i]
 		table.insert(openExtracts, p)
+		if camps then
+			continue -- không để lại dấu gì cho người khác biết điểm rút nào đang mở
+		end
 		local pad = part(
 			map,
 			`Extract{i}`,

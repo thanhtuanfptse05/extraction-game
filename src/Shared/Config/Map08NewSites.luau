@@ -42,12 +42,40 @@ local spawns: { RaidLayout.Spawn } = {
 }
 
 local extracts: { RaidLayout.Extract } = {
-	{ x = 2376.25, z = -697.75 }, -- R1
-	{ x = 1839.25, z = -196.75 }, -- R2
-	{ x = 2334.25, z = 781.25 }, -- R3
-	{ x = 3030.25, z = -640.75 }, -- R4
-	{ x = 3081.25, z = -103.75 }, -- R5
-	{ x = 3057.25, z = 694.25 }, -- R6
+	{ x = 2374.79, z = -690.9, camp = { x = 2376.25, z = -697.75, turn = 348 } }, -- R1
+	{ x = 1832.62, z = -194.51, camp = { x = 1839.25, z = -196.75, turn = 288.7 } }, -- R2
+	{ x = 2340.34, z = 777.8, camp = { x = 2334.25, z = 781.25, turn = 119.5 } }, -- R3
+	{ x = 3030.13, z = -647.75, camp = { x = 3030.25, z = -640.75, turn = 181 } }, -- R4
+	{ x = 3085.52, z = -98.2, camp = { x = 3081.25, z = -103.75, turn = 37.6 } }, -- R5
+	{ x = 3050.58, z = 692.12, camp = { x = 3057.25, z = 694.25, turn = 252.3 } }, -- R6
+}
+
+-- Trạm rút (tram.py): bố cục chung cho mọi điểm rút, theo hệ của trạm.
+local extractCamp: RaidLayout.ExtractCamp = {
+	folder = "MapCamp",
+	own = {
+		{ model = "san_dat", x = 0, z = 0, turn = 0, y = 0 },
+		{ model = "xe_san", x = -1, z = -11.2, turn = 0, y = 0 },
+		{ model = "mai_bat", x = -3, z = -7.4, turn = 0, y = 0 },
+		{ model = "ban_do_san", x = -3.4, z = -3.6, turn = 4, y = 0, solid = true },
+		{ model = "jeep", x = 11.6, z = 0.6, turn = -98, y = 0 },
+		{ model = "gia_da", x = -14.2, z = -2.6, turn = 38, y = 0, solid = true },
+		{ model = "campfire", x = -11, z = 5, turn = 0, y = 0, solid = true },
+		{ model = "noi_treo", x = -11, z = 5, turn = 0, y = 0 },
+		{ model = "stool", x = -14.3, z = 6.5, turn = 20, y = 0, solid = true },
+		{ model = "stool", x = -8.4, z = 1.6, turn = 70, y = 0, solid = true },
+		{ model = "vong_rut", x = 0, z = 7, turn = 0, y = 0.1 },
+		{ model = "den_hieu", x = 5.6, z = -0.2, turn = 0, y = 0, solid = true },
+	},
+	others = {
+		{ model = "lum_xe", x = -1, z = -11.2, turn = 0, y = 0 },
+		{ model = "lum_jeep", x = 11.6, z = 0.6, turn = -98, y = 0 },
+	},
+	blocks = {
+		{ x = -1, z = -11.2, turn = 0, w = 16.4, d = 6.6, h = 7.6 },
+		{ x = 11.6, z = 0.6, turn = -98, w = 11.4, d = 5.8, h = 4.8 },
+	},
+	beam = { x = 5.6, z = -0.2, y = 5.6 },
 }
 
 local sites: { RaidLayout.Site } = {
@@ -2502,6 +2530,7 @@ local sites: { RaidLayout.Site } = {
 return {
 	spawns = spawns,
 	extracts = extracts,
+	extractCamp = extractCamp,
 	sites = sites,
 	sitePoolUsed = { camp = 5, den = 4, road = 4, forest = 5 },
 	topCrates = { count = 10, tier = 4, look = "loot_safe" },

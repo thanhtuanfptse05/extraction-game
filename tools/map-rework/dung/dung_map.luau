@@ -80,6 +80,43 @@ function D.may(): number
 	return #dich:GetChildren()
 end
 
+-- Trạm rút (lop-game/tram.py): chép mẫu xe, trại và lùm che sang ReplicatedStorage.MapCamp để máy người chơi tự đặt
+-- (Controllers/ExtractCampController) và MapService đặt lùm. Trả về số mẫu.
+function D.tram(): number
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	local kit = kho()
+	local dich = muc(ReplicatedStorage, "MapCamp")
+	for _, ten in
+		{
+			"san_dat",
+			"xe_san",
+			"mai_bat",
+			"ban_do_san",
+			"jeep",
+			"gia_da",
+			"campfire",
+			"noi_treo",
+			"stool",
+			"vong_rut",
+			"den_hieu",
+			"lum_xe",
+			"lum_jeep",
+		}
+	do
+		local p = assert(kit[ten], "KitMap thiếu " .. ten):Clone()
+		if ten == "vong_rut" then -- vòng rút tự sáng để nhìn rõ cả trong bóng cây
+			p.Material = Enum.Material.Neon
+			p.MaterialVariant = ""
+		end
+		if ten == "vong_rut" or ten == "san_dat" then
+			p.CastShadow = false
+		end
+		p.Parent = dich
+	end
+	dich.Parent = ReplicatedStorage
+	return #dich:GetChildren()
+end
+
 local function khoi(ten: string, size: Vector3, cf: CFrame, nhom: string): Part
 	local p = Instance.new("Part")
 	p.Name = ten

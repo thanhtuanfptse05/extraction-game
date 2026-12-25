@@ -1,9 +1,11 @@
 """Sinh src/Shared/Config/Map08NewSites.luau từ lop_game.json.
 
-    python3 lop-game/xuat_luau.py lop_game.json vao_rut.json ../../src/Shared/Config/Map08NewSites.luau
+    python3 lop-game/xuat_luau.py lop_game.json vao_rut.json tram.json ../../src/Shared/Config/Map08NewSites.luau
 """
 import json
 import sys
+
+import tram
 
 LOAI = {  # loại nơi -> cấp điểm, loại địch, khóa bốc
     "poi": ("large", "heavy", None),
@@ -23,8 +25,8 @@ def diem(p):
     return "{ x = %s, z = %s }" % (so(p[0]), so(p[1]))
 
 
-def main(vao, cong, ra):
-    G, C = json.load(open(vao)), json.load(open(cong))
+def main(vao, cong, tr, ra):
+    G, C, R = (json.load(open(p)) for p in (vao, cong, tr))
     o = ["""--!strict
 -- Chỗ đứng của lính, quái và chỗ hòm trên map Hồ Marlow mới (bản yêu cầu Tuán chốt 25/12/2026, câu 51 đến 56).
 -- TỆP SINH TỪ tools/map-rework/lop-game (dat_linh.py rồi xuat_luau.py): đổi chỗ thì sửa ở đó và sinh lại, không sửa tay.
@@ -56,7 +58,13 @@ end
         o.append("\t{ x = %s, z = %s, lookX = %s, lookZ = %s, extracts = { %d, %d } }, -- %s: đi bộ %d và %d stud"
                  % (so(v["x"]), so(v["z"]), so(v["nhin"][0]), so(v["nhin"][1]), *v["mo"], v["ma"], v["di"][0], v["di"][1]))
     o += ["}", "", "local extracts: { RaidLayout.Extract } = {"]
-    o += ["\t%s, -- %s" % (diem((r["x"], r["z"])), r["ma"]) for r in C["rut"]]
+    o += ["\t{ x = %s, z = %s, camp = { x = %s, z = %s, turn = %s } }, -- %s" % (*map(so, (*t["vong"], t["x"], t["z"], t["quay"])), t["ma"]) for t in R]
+    o += ["}", "", "-- Trạm rút (tram.py): bố cục chung cho mọi điểm rút, theo hệ của trạm.", "local extractCamp: RaidLayout.ExtractCamp = {", '\tfolder = "MapCamp",']
+    for khoa, ds in (("own", tram.RIENG), ("others", tram.KHAC)):
+        o += ["\t%s = {" % khoa] + ['\t\t{ model = "%s", x = %s, z = %s, turn = %s, y = %s%s },' % (n, so(x), so(-y + 0), so(g), so(c), ", solid = true" if s else "")
+                                    for n, x, y, g, c, s in ds] + ["\t},"]
+    o += ["\tblocks = {"] + ["\t\t{ x = %s, z = %s, turn = %s, w = %s, d = %s, h = %s }," % tuple(map(so, (x, -y, g, w, d, h))) for x, y, g, w, d, h in tram.DAC]
+    o += ["\t},", "\tbeam = { x = %s, z = %s, y = %s }," % tuple(map(so, (tram.DEN[0], -tram.DEN[1], tram.DEN[2])))]
     o += ["}", "", "local sites: { RaidLayout.Site } = {"]
     for n in G["noi"]:
         cap, dich, khoa = LOAI[n["loai"]]
@@ -83,11 +91,11 @@ end
             o.append("\t\t},")
         o.append("\t},")
     m = G["mo"]
-    o += ["}", "", "return {", "\tspawns = spawns,", "\textracts = extracts,", "\tsites = sites,",
+    o += ["}", "", "return {", "\tspawns = spawns,", "\textracts = extracts,", "\textractCamp = extractCamp,", "\tsites = sites,",
           "\tsitePoolUsed = { camp = %d, den = %d, road = %d, forest = %d }," % (m["trai"], m["o"], m["duong"], m["rung"]),
           '\ttopCrates = { count = %d, tier = 4, look = "loot_safe" },' % G["hom4"], "}", ""]
     open(ra, "w").write("\n".join(o))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

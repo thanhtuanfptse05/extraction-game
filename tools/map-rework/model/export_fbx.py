@@ -29,7 +29,7 @@ VA_CHAM = {
         roof_shed_24 stack sign_gas roof_16_lam roof_24_la roof_24_san roof_24_thong roof_32_lam roof_32_san roof_32_thong lamp campfire""".split(),
     "Box": """floor_16 wall_go_solid wall_tre_solid post_go post_tre dock_deck dock_post loot_safe loot_crate_mil radio_rack control_panel woodpile lumber_stack
         hay_bale sink""".split(),
-    "Khong": "cloud_a cloud_b cloud_c cloud_d fern lily crop field_rows rail_bed rail_track nest bones basket".split(),
+    "Khong": "cloud_a cloud_b cloud_c cloud_d fern lily crop field_rows jeep xe_san mai_bat noi_treo vong_rut san_dat lum_jeep lum_xe rail_bed rail_track nest bones basket".split(),
     "Cay": "tree_red bamboo_a bamboo_b".split(),
 }
 KIEU = {n: k for k, v in VA_CHAM.items() for n in v}

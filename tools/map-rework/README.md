@@ -101,7 +101,8 @@ Thư mục `lop-game` đặt lớp chơi lên mặt bằng đã duyệt, theo b�
 python3 lop-game/dat_linh.py <tong.pkl> lop-game/lop_game.json      # chọn chỗ đứng và cấp hòm
 python3 lop-game/kiem.py <tong.pkl> lop-game/lop_game.json          # tự kiểm và bốc thử 500 trận, phải ra 0 lỗi
 python3 lop-game/dat_vao_rut.py <tong.pkl> lop-game/lop_game.json lop-game/vao_rut.json   # điểm vào và điểm rút, sau khi địch đã yên chỗ
-python3 lop-game/xuat_luau.py lop-game/lop_game.json lop-game/vao_rut.json ../../src/Shared/Config/Map08NewSites.luau
+python3 lop-game/tram.py <tong.pkl> lop-game/vao_rut.json lop-game/tram.json   # trạm rút: hướng quay, cây phải dọn, tự kiểm; rồi chạy lại dung/xuat_dung.py
+python3 lop-game/xuat_luau.py lop-game/lop_game.json lop-game/vao_rut.json lop-game/tram.json ../../src/Shared/Config/Map08NewSites.luau
 stylua ../../src/Shared/Config/Map08NewSites.luau
 python3 -I lop-game/anh_khu.py dung/du-lieu/nen.npz dung/du-lieu/dung.json lop-game/lop_game.json <thư mục ảnh> [P01 ...]
 python3 lop-game/ve_khu.py lop-game/lop_game.json <thư mục ảnh> <thư mục ra> [P01 ...]
@@ -109,4 +110,5 @@ python3 lop-game/ve_khu.py lop-game/lop_game.json <thư mục ảnh> <thư mục
 
 - Mỗi toán có nhiều chỗ đứng hơn số toán, mỗi trận bốc một chỗ; việc bốc nằm trong `src/Shared/Util/RaidPlan.luau`.
 - Trong Studio đặt thuộc tính `RaidMap = "map08_new"` trên Workspace ở chế độ Edit để chơi lớp này; `map08_walk` là vỏ map trống.
+- Trạm rút (đoàn thợ săn, Tuán duyệt 25/12, câu 58 và 59): model ở `model/models_b6.py`, bố cục ở đầu `lop-game/tram.py`, ảnh thử bằng `lop-game/canh_rut.py`. Tải model lên như món khác (`export_fbx.py <thư mục ra> models_b6`), rồi chạy `D.tram()` để chép vào `ReplicatedStorage.MapCamp`. Server dựng lùm đá và khối va chạm giống nhau ở cả sáu chỗ; chỉ máy của đội có điểm rút đổi lùm thành xe, trại và cột sáng (`Controllers/ExtractCampController`). Thiếu `MapCamp` thì điểm rút là vòng xám.
 - Hòm dùng chín model `loot_*` trong `ServerStorage.KitMap`, MapService đặt lúc vào trận, không dựng sẵn trong map.
