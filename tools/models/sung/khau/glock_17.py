@@ -20,6 +20,10 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Kính chấm đỏ là kính riêng của khẩu (súng lục không có ray), dáng theo hai kính trong ảnh, cỡ theo kính thật cùng loại (45 đến 48 mm).
 - Mặt trên khóa trượt và đáy vòng cò sáng hơn ảnh mẫu (đèn trên đầu của phòng chụp chung); mặt hông lệch màu trong 16/255.
 - Hai thước ngắm cao và trống đạn: dáng theo ảnh, cỡ theo súng (ảnh bày chúng không cùng tỉ lệ với thân).
+- CHƯA SỬA, thấy khi soi bảng lượt 2 (chưa gửi duyệt): mảng tam giác đen lấp nửa lòng vòng cò và mảng tối dưới đuôi khóa trượt (nghi do mặt trùng khít giữa
+  hai tấm khung và tay cầm); ổ băng đạn thủng sống trước tay cầm ở gần đáy; móc đẩy vỏ thò vào cửa thoát vỏ; hõm ngón cái thành hình thoi.
+  Khóa trượt vát quá nhiều: đo lại trên ảnh thì mặt trên rộng nửa bề 0,105 (đang 0,06), vát chỉ cao 0,035; cửa thoát vỏ x 0,73 đến 1,02 (đang 0,66 đến 1,07);
+  phần khung rộng kéo tới x 1,29 (đang 1,13). Số trùng bóng dáng dưới đây tính cả mảng đen trong vòng cò, phải đo lại sau khi sửa.
 Số đo kiểm (25/12/2026): góc máy ĐẠT (sai số mốc 3,4 px); thân trùng ảnh mẫu 93,5% (vùng thân, bỏ băng đạn bày rời); 3.598 tam giác trần, 4.198 mặc định, tối đa 5.622; kiem_khop 13 món 70 cặp ĐẠT; kiem_lap ĐẠT."""
 from kit import *
 from kit import _xong as kit_xong
@@ -54,11 +58,11 @@ CAU_HINH={'mac_dinh':[],
  'bang_gap':['bang_gap','dan_trong','dau_giam_thanh','ngam_cao','kinh_cham_do_kin']}
 
 def _kh(p,o,u):
-    y,z=Vector(o).normalized(),Vector(u).normalized();x=y.cross(z);z=x.cross(y);M=Matrix((x,y,z)).transposed().to_4x4();M.translation=Vector(p);return M
+    y,z=Vector(o).normalized(),Vector(u).normalized();x=y.cross(z).normalized();z=x.cross(y).normalized();M=Matrix((x,y,z)).transposed().to_4x4();M.translation=Vector(p);return M
 def _ve_goc(ten,f):
     """Gọi f() (dựng món ở chỗ lắp, tọa độ súng) rồi đưa các khối vừa dựng về quanh gốc = điểm gắn `ten`, theo trục chuẩn của chỗ gắn."""
     ds=PARTS[CUR[0]];n=len(ds);f()
-    p,o,u=khop.diem(sys.modules[__name__])[ten];M=_kh((0,0,0),*khop.HUONG.get(ten,(o,u)))@_kh(p,o,u).inverted()
+    p,o,u=khop.diem(sys.modules[__name__])[ten];M=_kh((0,0,0),*getattr(sys.modules[__name__],'TRUC_MON',{}).get(ten,khop.HUONG.get(ten,(o,u))))@_kh(p,o,u).inverted()
     for ob in ds[n:]:
         for q in [ob]+[m.object for m in ob.modifiers if m.type=='BOOLEAN']: q.matrix_basis=M@q.matrix_basis
 
