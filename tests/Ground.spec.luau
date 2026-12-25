@@ -48,4 +48,11 @@ return function(t)
 			t.ok(Ground.skirt(ROOT, crouched, C.step) ~= nil)
 		end
 	)
+
+	t.test(
+		"mức bước nằm giữa sàn cao 0,4 và mức kéo về, để không rung khi ép vào vật",
+		function()
+			t.ok(C.step > 0.4 and C.step < C.limit)
+		end
+	)
 end

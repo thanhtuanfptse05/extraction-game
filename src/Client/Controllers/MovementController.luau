@@ -229,7 +229,7 @@ local function clearAhead(humanoid: Humanoid, root: BasePart, direction: Vector3
 	params.RespectCanCollide = true
 	local bottom = -root.Size.Y / 2 - humanoid.HipHeight + Config.ground.step
 	local top = root.Size.Y / 2
-	local size = Vector3.new(1.6, math.max(0.5, top - bottom), 0.4)
+	local size = Vector3.new(1.9, math.max(0.5, top - bottom), 0.4)
 	local from = CFrame.lookAlong(root.Position + Vector3.new(0, (top + bottom) / 2, 0), direction)
 	local hit = workspace:Blockcast(from, size, direction * (Config.rollDistance + 0.8), params)
 	return if hit then math.clamp(hit.Distance - 0.8, 0, Config.rollDistance) else Config.rollDistance
