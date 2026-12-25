@@ -1241,7 +1241,7 @@ local sites: { RaidLayout.Site } = {
 			crate(3233.6, 136, 3, "loot_cabinet", 270, 0.35, 2),
 			crate(3232, 149.6, 1, "loot_drawer", 180, 0.35),
 			crate(3230, 173.45, 3, "loot_cabinet", 180, 0.35),
-			crate(3205, 173, 1, "loot_toolbox", 180, 3.95),
+			crate(3208.5, 173, 1, "loot_toolbox", 180, 3.95),
 			crate(3258, 148, 3, "loot_crate_mil", 0, 0),
 			crate(3262, 160, 2, "loot_chest", 90, 0),
 			crate(3150, 164, 1, "loot_toolbox", 0, 0),

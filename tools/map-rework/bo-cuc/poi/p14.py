@@ -11,7 +11,7 @@ f = p.house("Nhà xưởng", 3200, 152, 0, "f", 6, 4, "N3 S1 S4 W2 E2", "N0 N2 N
                   (2, "N", 18, "shelf_books"), (2, "N", 26, "shelf_books"), (2, "E", -8, "desk"), (2, "E", -16, "loot_safe"), (2, "S", 32, "loot_drawer"),
                   (3, "N", -17.4, "lathe"), (3, "N", -11.5, "drill_press"), (3, "N", -7, "drill_press"), (3, "N", 8, "press"), (3, "S", -4, "workbench"), (3, "S", 7, "workbench"),
                   (3, "S", -30, "shelf_goods"), (3, "S", 30, "loot_cabinet"), (3, "N", 16.8, "generator")])
-p.many(("awning", 3182, 178.6, 180, 12.2), ("awning", 3218, 178.6, 180, 12.2), ("gearbig", 3200, 177.2, 0, 14.5), ("loot_toolbox", 3205, 173, 180, 3.6))
+p.many(("awning", 3182, 178.6, 180, 12.2), ("awning", 3218, 178.6, 180, 12.2), ("gearbig", 3200, 177.2, 0, 14.5), ("loot_toolbox", 3208.5, 173, 180, 3.6))
 p.Z("B", "Bãi bốc hàng", [(3240, 124), (3288, 124), (3288, 178), (3240, 180)], "betong")
 p.many(("canopy", 3249, 158, 90), ("crates", 3245, 146, 0), ("forklift", 3254, 172, 0), ("pallet", 3252, 158.5, 0), ("truck", 3270, 158, 90), ("cont_red", 3271, 137, 0), ("sandbags", 3270, 175, 0), ("lamp", 3259, 177, 0), ("barrels", 3246, 132, 0),
        ("loot_crate_mil", 3258, 148, 0), ("loot_chest", 3262, 160, 90))

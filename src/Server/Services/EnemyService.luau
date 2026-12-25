@@ -203,6 +203,23 @@ local function stop(brain: Brain)
 	brain.humanoid:MoveTo(brain.root.Position)
 end
 
+-- Kẹt: bước ngang (bên trái hay phải ngẫu nhiên) so với hướng tới đích, rồi tính lại đường.
+local function unstick(brain: Brain, goal: Vector3, now: number)
+	local gap = flat(goal) - flat(brain.root.Position)
+	local toward = if gap.Magnitude > 0.1 then gap.Unit else Vector3.zAxis
+	local side = toward:Cross(Vector3.yAxis)
+	local sign = if random:NextNumber() < 0.5 then -1 else 1
+	brain.humanoid:MoveTo(brain.root.Position + side * sign * SIDE_STEP - toward * 2)
+	brain.sideStepUntil = now + SIDE_STEP_TIME
+	brain.stuckFrom = nil
+	local run = brain.humanoid.WalkSpeed > speedOf(brain, false) + 0.01
+	task.delay(SIDE_STEP_TIME, function()
+		if brain.goal == goal then
+			setGoal(brain, goal, run)
+		end
+	end)
+end
+
 -- Đi tiếp theo đường đã tính. Trả về true khi đã tới đích.
 local function follow(brain: Brain): boolean
 	local goal = brain.goal
@@ -223,19 +240,7 @@ local function follow(brain: Brain): boolean
 		brain.stuckFrom = here
 		brain.stuckSince = now
 	elseif now - brain.stuckSince > STUCK_TIME then
-		-- Kẹt: bước ngang (bên trái hay phải ngẫu nhiên) so với hướng tới đích, rồi tính lại đường.
-		local toward = flat(goal) - here
-		local side = if toward.Magnitude > 0.1 then toward.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
-		local sign = if random:NextNumber() < 0.5 then -1 else 1
-		brain.humanoid:MoveTo(brain.root.Position + side * sign * SIDE_STEP - toward.Unit * 2)
-		brain.sideStepUntil = now + SIDE_STEP_TIME
-		brain.stuckFrom = nil
-		local run = brain.humanoid.WalkSpeed > speedOf(brain, false) + 0.01
-		task.delay(SIDE_STEP_TIME, function()
-			if brain.goal == goal then
-				setGoal(brain, goal, run)
-			end
-		end)
+		unstick(brain, goal, now)
 		return false
 	end
 	local point = brain.waypoints[brain.waypointIndex]
@@ -398,6 +403,15 @@ local function keepLow(brain: Brain, now: number)
 		root.CFrame = root.CFrame.Rotation + ground
 		root.AssemblyLinearVelocity = Vector3.zero
 		brain.highSince = nil
+		-- Đừng đi tiếp vào đúng chỗ vừa trèo lên, nếu không cứ lên rồi bị kéo về (thấy như giật): đang đi tuần thì nghỉ rồi
+		-- chọn điểm khác, đang có việc thì bước né rồi tính lại đường.
+		local goal = brain.goal
+		if goal and brain.mode == "idle" then
+			stop(brain)
+			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
+		elseif goal then
+			unstick(brain, goal, now)
+		end
 	end
 end
 
