@@ -9,30 +9,30 @@ local RaidLayout = require("../Util/RaidLayout")
 -- Ảnh chụp thẳng từ trên xuống từ dữ liệu dựng map (tools/map-rework/ban-do/anh_ban_do.py), phủ đúng `bounds` của Map08.
 -- Bốn ô theo hàng, từ trái sang phải rồi từ trên xuống; đổi map thì chụp, tải lại và thay bốn mã này.
 local TILES: { string } = {
-	"rbxassetid://122665513665697",
-	"rbxassetid://77104618014183",
-	"rbxassetid://123435542070771",
-	"rbxassetid://74133507027729",
+	"rbxassetid://110830315636651",
+	"rbxassetid://139358339149325",
+	"rbxassetid://77155102006378",
+	"rbxassetid://77100114071576",
 }
 
 -- Cùng ảnh đó nét gấp đôi (--diem 4096 --o 4), mười sáu ô theo hàng, chỉ nạp khi phóng to bản đồ toàn màn.
 local DETAIL: { string } = {
-	"rbxassetid://78830888712038",
-	"rbxassetid://87630681270578",
-	"rbxassetid://117753582446664",
-	"rbxassetid://83762501714784",
-	"rbxassetid://91224577849330",
-	"rbxassetid://132194324181065",
-	"rbxassetid://80876788701699",
-	"rbxassetid://112826292025115",
-	"rbxassetid://93362307644728",
-	"rbxassetid://133201543090399",
-	"rbxassetid://92875223219038",
-	"rbxassetid://96685786132953",
-	"rbxassetid://136838054845113",
-	"rbxassetid://107849085876378",
-	"rbxassetid://128651174375830",
-	"rbxassetid://139390265975883",
+	"rbxassetid://96901687004501",
+	"rbxassetid://132428811766478",
+	"rbxassetid://93451566975874",
+	"rbxassetid://99486477893714",
+	"rbxassetid://72970975577254",
+	"rbxassetid://75217812873102",
+	"rbxassetid://88234470064108",
+	"rbxassetid://117416555040623",
+	"rbxassetid://75200757256728",
+	"rbxassetid://129708941166132",
+	"rbxassetid://71801524715980",
+	"rbxassetid://88494949357760",
+	"rbxassetid://78275415772259",
+	"rbxassetid://134181621428129",
+	"rbxassetid://133098178335281",
+	"rbxassetid://138865240294155",
 }
 
 -- Tên 17 khu, đặt ngay trên mép bắc của khu theo mặt bằng mới.

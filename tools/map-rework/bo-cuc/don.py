@@ -392,7 +392,7 @@ def phu(flat, nuoc, items, trong, rng, duong):
         if i["y"] < 0 or i["name"].startswith("dock"):
             tron(bo, i["x"], i["z"], 14, False)
     for i, j in poisson(rng, bo, 42)[:40]:
-        m("lily", j + base.OX, i + base.OZ, rng.integers(0, 360), -1.1)
+        m("lily", j + base.OX, i + base.OZ, rng.integers(0, 360), -0.64)  # lá nằm ngay trên mặt nước (-0,7)
     return ra
 
 

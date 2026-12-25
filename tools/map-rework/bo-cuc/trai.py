@@ -76,7 +76,8 @@ def ring(p, f, items, r):
     lech = (dau + cuoi) / 2
     for (n, _), a in zip(items, goc):
         a -= lech
-        p.P(n, r * math.sin(a), r * math.cos(a), math.degrees(a), 0, f, chan=True)
+        q = r + {"hay_stack": 1.2, "van": 0.8}.get(n, 0)  # nhích ra ngoài cung một chút để không tựa sát vào món bên cạnh
+        p.P(n, q * math.sin(a), q * math.cos(a), math.degrees(a), 0, f, chan=True)
     return (cuoi - dau) / 2
 
 
