@@ -1,6 +1,7 @@
 --!strict
 -- Chỗ đặt mây trên trời theo thời gian. Logic thuần, test bằng Lune; phần tạo khối ở Controllers/CloudController.
--- Mây nằm cố định so với map (không bám theo camera) nên người chơi chạy thì thấy mây lùi lại như vật ở xa thật.
+-- Mây nằm cố định so với map (không bám theo camera) nên người chơi chạy thì thấy mây lùi lại như vật thật. Vùng trời là
+-- một ô lặp lại khắp nơi: quanh mắt nhìn lúc nào cũng đủ mây, đi tới rìa map cũng không hết.
 -- Cùng một giờ thì máy nào cũng tính ra cùng một bầu trời.
 
 local CloudField = {}
@@ -21,7 +22,7 @@ export type Config = {
 
 export type Cloud = {
 	kind: number, -- mẫu mây thứ mấy, từ 1
-	x: number, -- chỗ lúc giờ 0, tính từ góc tây bắc của vùng trời
+	x: number, -- chỗ lúc giờ 0 trong ô trời
 	z: number,
 	y: number, -- cao độ đáy mây so với sàn map
 	yaw: number, -- độ
@@ -55,16 +56,18 @@ function CloudField.build(config: Config, kinds: number): { Cloud }
 	return clouds
 end
 
--- Chỗ của mây ở giây `now`, tính từ tâm vùng trời, và độ trong suốt (1 là mất hẳn, ngay lúc vòng từ mép đông về mép tây).
-function CloudField.at(config: Config, cloud: Cloud, now: number): (number, number, number)
-	local x = (cloud.x + config.speed * now) % config.span
-	local edge = math.min(x, config.span - x)
-	local transparency = 1 - math.clamp(edge / config.fade, 0, 1)
-	return x - config.span / 2, cloud.z - config.span / 2, transparency
+-- Tọa độ thế giới của mây ở giây `now`: bản lặp gần mắt nhìn nhất. Kèm độ trong suốt: mờ dần khi ra xa, mất hẳn trước
+-- khi đổi sang bản lặp khác nên không thấy mây nhảy chỗ.
+function CloudField.at(config: Config, cloud: Cloud, now: number, eyeX: number, eyeZ: number): (number, number, number)
+	local half = config.span / 2
+	local dx = (cloud.x + config.speed * now - eyeX + half) % config.span - half
+	local dz = (cloud.z - eyeZ + half) % config.span - half
+	local transparency = 1 - math.clamp((half - math.sqrt(dx * dx + dz * dz)) / config.fade, 0, 1)
+	return eyeX + dx, eyeZ + dz, transparency
 end
 
 -- Kéo một điểm ở xa về gần mắt nhìn theo đúng hướng nhìn: khối thu nhỏ cùng tỷ lệ thì hình trên màn không đổi, kể cả khi
--- mắt di chuyển. Mây thấp nhất vẫn cao hơn mọi vật trong map nên không hiện nhầm trước nhà hay cây.
+-- mắt di chuyển. Chỉ dùng khi máy đồ họa thấp không vẽ được mây ở xa; `ratio` = 1 là để mây đúng chỗ thật.
 function CloudField.pull(eye: number, at: number, ratio: number): number
 	return eye + (at - eye) * ratio
 end

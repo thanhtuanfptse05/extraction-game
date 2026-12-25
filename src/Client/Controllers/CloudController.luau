@@ -9,7 +9,6 @@ local Workspace = game:GetService("Workspace")
 
 local CloudField = require(ReplicatedStorage.Shared.Util.CloudField)
 local Config = require(ReplicatedStorage.Shared.Config.Clouds)
-local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 
 local CloudController = { Places = { "raid" } }
@@ -64,8 +63,6 @@ function CloudController:Start()
 			return -- map không có mẫu mây (map cũ, map thử): giữ trời như cũ
 		end
 		local layout = RaidMap.get()
-		local bounds = RaidLayout.bounds(layout)
-		local centreX, centreZ = bounds.minX + bounds.size / 2, bounds.minZ + bounds.size / 2
 		local live = spawnClouds(kinds, layout.floorY)
 
 		local parts: { BasePart } = {}
@@ -82,11 +79,11 @@ function CloudController:Start()
 			local eye = camera.CFrame.Position
 			local now = Workspace:GetServerTimeNow()
 			for index, item in live do
-				local x, z, transparency = CloudField.at(Config, item.cloud, now)
+				local x, z, transparency = CloudField.at(Config, item.cloud, now, eye.X, eye.Z)
 				frames[index] = CFrame.new(
-					CloudField.pull(eye.X, centreX + x, Config.pull),
+					CloudField.pull(eye.X, x, Config.pull),
 					CloudField.pull(eye.Y, item.y, Config.pull),
-					CloudField.pull(eye.Z, centreZ + z, Config.pull)
+					CloudField.pull(eye.Z, z, Config.pull)
 				) * item.turn
 				if transparency ~= item.transparency then
 					item.transparency = transparency
