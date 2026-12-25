@@ -13,12 +13,11 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Ống siết chùm và hãm giật trong ảnh to hơn nòng; hai nòng sát nhau nên làm bằng cỡ nòng để không xuyên nhau.
 - Mặt ca rô trên báng và ốp gỗ không dựng (không vẽ hoa văn lên bề mặt).
 - Nòng ngắn chỉ dài 200 mm theo ảnh mẫu, ngắn hơn ốp tay, nên cấu hình nòng ngắn không có ốp.
-- Kính chung không lắp thẳng lên súng hai nòng: cần thanh ngắm (kinh_thanh_ngam) làm đế. Đầu nòng chung (giảm thanh) không lắp được hai nòng, nên GAN không có 'dau'.
-- Bản lề nòng xoay quanh trục Y: chup.py chưa có kiểu MO này, tạm làm bằng _mo_ban_le() trong tệp này."""
+- Kính chung không lắp thẳng lên súng hai nòng: cần thanh ngắm (kinh_thanh_ngam) làm đế. Đầu nòng chung (giảm thanh) không lắp được hai nòng, nên GAN không có 'dau'."""
 from kit import *
 import kit,math,sys,bmesh
 import phu_kien_chung as C
-from mathutils import Matrix,Vector
+from mathutils import Vector
 
 T='R_thep'                 # thép của khẩu này: sáng hơn S một chút, theo ảnh mẫu
 RB,RM=.142,.133            # bán kính nòng: đoạn buồng đạn, đầu nòng (đọc theo bóng dáng)
@@ -44,12 +43,6 @@ def than_duong(duong,m):
     for a,b in zip(R,R[1:]):
         for j in range(8): bm.faces.new((a[j],a[(j+1)%8],b[(j+1)%8],b[j]))
     return kit._xong(bm,m)
-def xoay_bo(ten,M):
-    """Biến đổi mọi khối của một bộ phận (cả dao khoét đi kèm) bằng ma trận M."""
-    for o in PARTS.get(ten,[]):
-        for q in [o]+[md.object for md in o.modifiers if md.type=='BOOLEAN']:
-            q.data.transform(M@Matrix.Translation(q.location));q.location=(0,0,0)
-
 # ---------------- khung ----------------
 def khung():
     bo('khung')
@@ -172,15 +165,6 @@ DAI=9.7
 CAU_HINH={'mac_dinh':['bang_go','op_go'],'nong_ngan':['bang_ngan','nong_ngan','dau_ham_giat'],'chien_thuat':['bang_nhua','op_nhua','dau_ong_siet','kinh_thanh_ngam','kinh_phan_xa'],'tran':[]}
 VAT_LIEU_RIENG={'R_go':dict(ten='Warm Walnut',kieu='go',mau='6A4232',mau2='7C523F'),'R_thep':dict(ten='Light Satin Gunmetal',kieu='thep',mau='74777B'),'R_nhua':dict(ten='Charcoal Polymer',kieu='nhua',mau='3A3C40')}
 
-# Bẻ gập: nòng và mọi thứ gắn trên nòng xoay quanh chốt bản lề (trục Y); cần mở gạt sang phải quanh trục đứng.
-MO_BAN_LE=dict(nong=dict(truc='Y',tam=(HINGE[0],0,HINGE[1]),xoay=32),can_mo=dict(truc='Z',tam=(-.12,0,0),xoay=32))
-THEO_NONG=('nong','pk_nong_ngan','pk_op_','pk_dau_','pk_kinh_')
-def _mo_ban_le():
-    """TẠM, chờ chup.py có kiểu MO xoay quanh một trục: chỉ chạy khi chup.py chụp kiểu 'mo'."""
-    for ten in list(PARTS):
-        v=MO_BAN_LE['nong'] if ten.startswith(THEO_NONG) else MO_BAN_LE.get(ten)
-        if v:
-            c=Vector(v['tam']);xoay_bo(ten,Matrix.Translation(c)@Matrix.Rotation(math.radians(v['xoay']),4,v['truc'])@Matrix.Translation(-c))
 def dung(ds):
     ngan='nong_ngan' in ds;LAP['xn']=XN_NGAN if ngan and not BAY_DANG() else XN
     khung()
@@ -188,12 +172,13 @@ def dung(ds):
     for p in ds:
         if ngan and p.startswith('op_') and not BAY_DANG(): continue           # nòng ngắn hơn ốp: không lắp ốp
         PK[p]()
-    if len(sys.argv)>2 and sys.argv[0].endswith('chup.py') and sys.argv[2]=='mo': _mo_ban_le()
 def BAY_DANG():
     """Đang chụp kiểu 'so' (bày rời mọi phụ kiện như ảnh mẫu)."""
     return len(sys.argv)>2 and sys.argv[0].endswith('chup.py') and sys.argv[2]=='so'
 THAO=dict(nong=(1.3,0,1.0),op=(.2,0,-1.2),dau=(2.6,0,1.0),kinh=(1.3,0,2.0),bang=(-1.7,0,0),can_mo=(0,0,.75),co=(0,0,-1.3))
-MO={}           # bản lề khai ở MO_BAN_LE (chup.py chưa đọc được kiểu xoay quanh chốt)
+# Bẻ gập: nòng và mọi thứ gắn trên nòng (ốp, đầu nòng, thanh ngắm, kính) xoay 32 độ quanh chốt bản lề (trục Y); cần mở gạt sang phải quanh trục đứng.
+BAN_LE=dict(tam=(HINGE[0],0,HINGE[1]),truc=(0,1,0),xoay=32)
+MO=dict(nong=BAN_LE,op=BAN_LE,dau=BAN_LE,kinh=BAN_LE,can_mo=dict(tam=(-.12,0,0),truc=(0,0,1),xoay=32))
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 38 độ, chúc 17 độ, gần như chiếu song song; góc xoay thừa 1,06 độ.
 # Mốc a: tâm giữa hai miệng nòng; b: tâm đuôi nòng trên trục (đọc theo mép vách chắn và độ dốc nòng).
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=100.0,nhin=(2.5,0,0),a=(5.1,0,0),b=(0,0,0),pa=(980,448.5),pb=(580,349.3),luoi=(-2.4,5.2,-1.2,.6),
