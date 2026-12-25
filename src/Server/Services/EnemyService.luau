@@ -88,6 +88,7 @@ local STUCK_MOVE = 1
 local SIDE_STEP_TIME = 0.8
 local SIDE_STEP = 6
 local HIGH_TIME = 0.3 -- TẠM: đứng trên đồ vật quá chừng này giây thì đưa về chỗ đứng dưới sàn gần nhất (để 1 giây thì địch đã đi quá xa chỗ cũ, đứng luôn trên lều)
+local UP = Vector3.new(0, 1, 0)
 local FALL_REACH = 5 -- xác ngã cần chừng này stud trống
 local FALL_SPIN = 3 -- TẠM: đẩy xác ngã, radian mỗi giây
 local FALL_TIME = 2 -- giây trước khi cố định xác
@@ -600,7 +601,7 @@ local function layDown(model: Model, root: BasePart, way: Vector3, room: number)
 	model:PivotTo(
 		CFrame.fromMatrix(
 			Vector3.new(center.X, ground + root.Size.Z / 2, center.Z),
-			Vector3.yAxis:Cross(way),
+			UP:Cross(way),
 			way,
 			-Vector3.yAxis
 		) * offset
@@ -647,7 +648,7 @@ local function makeCorpse(brain: Brain)
 	local root = brain.root
 	local way, room = fallWay(root)
 	root.Anchored = false
-	root.AssemblyAngularVelocity = Vector3.yAxis:Cross(way) * FALL_SPIN
+	root.AssemblyAngularVelocity = UP:Cross(way) * FALL_SPIN
 	task.delay(FALL_TIME, function()
 		if model.Parent and root.Parent then
 			layDown(model, root, way, room)
