@@ -29,7 +29,10 @@ for ten,ds in kit.PARTS.items():
         (x,y,z),p=BAY[ten[3:]];q=MA.sau(p);M=Matrix.Translation((q[0]-x,q[1]-y,q[2]-z))
     elif che=='thao' and tra(G.THAO,ten): M=Matrix.Translation(tra(G.THAO,ten))
     elif che=='mo' and tra(G.MO,ten):
-        v=tra(G.MO,ten);M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X') if isinstance(v,dict) else Matrix.Translation(v)
+        v=tra(G.MO,ten)
+        if not isinstance(v,dict): M=Matrix.Translation(v)
+        elif 'tam' in v: t0=Vector(v['tam']);M=Matrix.Translation(Vector(v.get('doi',(0,0,0)))+t0)@Matrix.Rotation(math.radians(v['xoay']),4,Vector(v['truc']))@Matrix.Translation(-t0)
+        else: M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X')
     for o in ds:
         t=o['chat'];o.data.materials.clear()
         if t not in CH: CH[t]=vat_lieu.chat(t)
@@ -60,7 +63,7 @@ den((-.2,-1.1,.2),2,.9,(.95,.96,1),False).visible_glossy=False         # đèn b
 den((0,-.7,-1.0),4,1.2,(1,.96,.92),False).visible_glossy=False         # sáng hắt từ sàn lên mặt vát dưới
 den((.9,.9,.45),18,.25,(.8,.9,1),False)                                # đèn viền: sau, lệch về đầu nòng
 # ---- máy ảnh ----
-c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
+c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.sensor_fit='HORIZONTAL';c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
 if che=='so':      # đúng máy ảnh của ảnh mẫu
     Wm,Hm=G.ANH_MAU['co'];cam.matrix_world=Matrix.Translation(MA.C)@Matrix((Vector(MA.r),Vector(MA.u),-Vector(MA.f))).transposed().to_4x4()
     c.lens=MA.s*36/Wm;c.shift_x=(Wm/2-MA.t[0])/Wm;c.shift_y=(MA.t[1]-Hm/2)/Wm;sc.render.resolution_y=round(px*Hm/Wm)
