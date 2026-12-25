@@ -4,11 +4,12 @@
 |---|---|
 | `bo-cuc/` | Mặt bằng tổng viết bằng script: 17 điểm, trại, ổ quái, rừng, chỗ nấp, và bộ tự kiểm |
 | `model/` | Sinh model của bộ kit và mặt đất cả map, xuất `.blend`, làm bảng ảnh |
-| `p14/` | Script dựng điểm mẫu P14 trong Studio |
+| `dung/` | Gom dữ liệu và script dựng cả map trong Studio (Map Test 1) |
+| `p14/` | Script dựng điểm mẫu P14 trong Studio, chạy trên map cũ |
 
 Tọa độ: x sang đông, z xuống nam, `rot` tính bằng độ, ngược chiều kim đồng hồ khi nhìn từ trên. Trong Roblox: `CFrame.new(x, nền + y, z) * CFrame.Angles(0, math.rad(rot), 0)`.
 
-Cần Python 3.11 trở lên với numpy, scipy, Pillow; phần dựng ảnh cần thêm `bpy` 5.3.
+Cần Python 3.11 trở lên với numpy, scipy, Pillow, contourpy; phần dựng ảnh cần thêm `bpy` 5.3.
 
 ## bo-cuc
 
@@ -32,8 +33,17 @@ export BPY_DIR=<thư mục bpy> MAP_KIT_BLEND=<thư mục .blend của bộ phon
 python3 -I model/export_blend.py models_b1 dot-1.blend dot-1.json
 python3 -I model/coplanar.py models_b1      # không in gì là đạt
 python3 -I model/sheet.py model/rows_b1.json dot-1.png 48 models_b1
-python3 model/ground.py model/ground_cfg.json <thư mục ra>
 python3 -I model/export_fbx.py <thư mục ra>   # 97 tệp .fbx và kit-moi.json để tải lên Roblox
 ```
 
 Màu lấy theo tên trong `style.toml` của bộ phong cách, không viết mã màu trong script.
+
+## Nền và dựng trong Studio
+
+```
+python3 model/nen_dat.py tong.pkl <thư mục nền>              # nen.npz, nen.json: mặt đất, đường, sân, nước, đồi
+python3 -I model/nen_fbx.py <thư mục nền>/nen.npz <thư mục ra>   # tệp .fbx từng ô và nen-moi.json
+python3 dung/xuat_dung.py tong.pkl <thư mục nền> dung/du-lieu/dung.json
+```
+
+`dung/du-lieu/` giữ bản nền và dữ liệu dựng đang dùng. `dung/dung_map.luau` là module chạy trong Studio ở chế độ Edit: đặt mọi thứ vào `Workspace.Map08_Moi`, mỗi phần một thư mục con, chạy lại phần nào thì chỉ phần đó dựng lại. Map08 cũ không bị đụng tới.

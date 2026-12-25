@@ -1,0 +1,139 @@
+"""Gom mọi thứ cần đặt trong Studio thành dung.json, từ mặt bằng tổng và mặt đất đã sinh.
+
+    python3 xuat_dung.py TONG.pkl <thư mục có nen.npz, nen.json> dung.json
+
+dung.json (tọa độ thế giới của map, stud; y tính từ mặt sàn):
+  phan    {mã phần: [[tên món, x, z, rot, y, ty lệ ngang], ...]}  P01..P17, T1..T8, O1..O7, V (chỗ nấp ven đường), CAU, R1..R4 (rừng theo góc phần tư)
+  tuong   [[x1, z1, x2, z2], ...]    tường giới hạn vô hình, nhóm va chạm MapLimits
+  chan    [[x1, z1, x2, z2, cao], ...]   tường vô hình trong lòng đồi để đồi chặn đạn, tầm nhìn và camera
+  san     [x, z, rộng x, rộng z]     sàn va chạm phẳng
+  cho     {mã phần: {hom, linh, tuan}}  chỗ đặt hòm và lính, dùng ở chặng lớp game
+"""
+import json
+import math
+import os
+import pickle
+import sys
+
+import contourpy
+import numpy as np
+from scipy import ndimage as nd
+from scipy.interpolate import LinearNDInterpolator
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, "..", "bo-cuc"), os.path.join(HERE, "..", "model")]
+import base  # noqa: E402
+import lib  # noqa: E402
+
+LE = 90
+TUONG_SAI = 1.2  # sai số khi giản lược đường biên
+
+
+def gian(p, eps):
+    """Douglas-Peucker."""
+    if len(p) < 3:
+        return p
+    a, b = p[0], p[-1]
+    d = b - a
+    n = np.hypot(*d)
+    k = np.abs(d[0] * (p[:, 1] - a[1]) - d[1] * (p[:, 0] - a[0])) / n if n > 1e-6 else np.hypot(*(p - a).T)
+    i = int(k.argmax())
+    if k[i] <= eps:
+        return np.array([a, b])
+    return np.concatenate([gian(p[:i + 1], eps)[:-1], gian(p[i:], eps)])
+
+
+def bien(flat):
+    f = np.pad(flat, 3)
+    s = nd.gaussian_filter(nd.distance_transform_edt(~f) - nd.distance_transform_edt(f), 2.0)
+    g = contourpy.contour_generator(np.arange(f.shape[1]) + base.OX - 2.5, np.arange(f.shape[0]) + base.OZ - 2.5, s)
+    ra = []
+    for q in g.lines(0.0):
+        if len(q) > 10:
+            m = len(q) // 2
+            r = np.concatenate([gian(q[:m + 1], TUONG_SAI)[:-1], gian(q[m:], TUONG_SAI)])
+            ra += [[round(float(v), 2) for v in (*a, *b)] for a, b in zip(r[:-1], r[1:]) if np.hypot(*(b - a)) > 0.05]
+    return ra
+
+
+def tuong_doi(cao, flat):
+    """Tường vô hình nằm trong lòng đồi, chạy theo đường đồng mức, để đồi chặn đạn và tầm nhìn; chỉ dải sát vùng chơi."""
+    gan = nd.distance_transform_edt(~np.pad(flat, LE))
+    s = nd.gaussian_filter(cao, 2.0)
+    g = contourpy.contour_generator(np.arange(s.shape[1]) + base.OX - LE + 0.5, np.arange(s.shape[0]) + base.OZ - LE + 0.5, s)
+    ra = []
+    for muc, h in ((8, 5), (17, 13)):
+        for q in g.lines(muc):
+            if len(q) < 25:
+                continue
+            m = len(q) // 2
+            r = np.concatenate([gian(q[:m + 1], 3.6)[:-1], gian(q[m:], 3.6)])
+            for a, b in zip(r[:-1], r[1:]):
+                c = (a + b) / 2
+                if gan[int(c[1] - base.OZ + LE), int(c[0] - base.OX + LE)] < 60 and np.hypot(*(b - a)) > 0.5:
+                    ra.append([round(float(v), 1) for v in (*a, *b)] + [h])
+    return ra
+
+
+def main(pkl, nen, ra):
+    M = pickle.load(open(pkl, "rb"))
+    info = json.load(open(os.path.join(nen, "nen.json")))
+    D = np.load(os.path.join(nen, "nen.npz"))
+    flat = M["flat"]
+    mon = lambda i, y=0.0: [i["name"], round(i["x"], 2), round(i["z"], 2), round(i["rot"] % 360, 1), round(i["y"] + y, 2)]  # noqa: E731
+    phan = {p.id: [mon(i) for i in p.items] for p in M["P"] + M["C"]}
+    phan["V"] = [mon(i) for v in M["V"] for i in v["mon"]]
+    gx, gz = base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2
+    for i, h in zip(M["cay"] + M["da"], info["cay_y"]):
+        k = "R%d" % (1 + (i["x"] > gx) + 2 * (i["z"] > gz))
+        phan.setdefault(k, []).append(mon(i, max(0.0, (h if math.isfinite(h) else 0.0) - (0.4 if h > 0.5 else 0))))
+    cau = []
+    for c in M["B"]["frame"]["cau"]:
+        rong = c["long"]
+        k = lib.KIT["bridge"]
+        for s in (-1, 1):
+            cau.append(["bridge", c["x"] + s * 17.75, c["z"], 0, round(0.1 - k["h"], 2), round(rong / (k["y1"] - k["y0"]), 3)])
+            for t in (-1, 1):
+                cau.append(["bridge_rail", c["x"] + s * 16.9, c["z"] + t * rong / 2, 0, 0.1])
+    phan["CAU"] = cau
+
+    V = np.concatenate([D[k[:-2] + "|v"] + D[k[:-2] + "|o"] for k in D.files if k.startswith("dat_") and k.endswith("|v")])
+    V = np.unique(V.round(2), axis=0)
+    V = V[V[:, 1] != 0.04]
+    H = LinearNDInterpolator(V[:, [0, 2]], V[:, 1])
+    zz, xx = np.mgrid[base.OZ - LE:base.OZ + flat.shape[0] + LE:2, base.OX - LE:base.OX + flat.shape[1] + LE:2] + 1.0
+    cao = np.nan_to_num(H(xx, zz)).repeat(2, 0).repeat(2, 1)
+    tuong, chan = bien(flat), tuong_doi(cao, flat)
+
+    # tự kiểm: tường kín, vùng trong tường trùng mặt đi được, khối đồi không thò ra khỏi mặt đồi hay lấn mặt đi
+    from PIL import Image, ImageDraw
+    S = 4
+    im = Image.new("L", (flat.shape[1] * S + 40, flat.shape[0] * S + 40), 0)
+    d = ImageDraw.Draw(im)
+    for a, b, c, e in tuong:
+        d.line([((a - base.OX) * S + 20, (b - base.OZ) * S + 20), ((c - base.OX) * S + 20, (e - base.OZ) * S + 20)], fill=1, width=2)
+    L, _ = nd.label(np.array(im) == 0)
+    trong = L == L[int((-755 - base.OZ) * S + 20), int((1560 - base.OX) * S + 20)]
+    f4 = np.pad(flat.repeat(S, 0).repeat(S, 1), 20)
+    kc = np.zeros(flat.shape, bool)
+    ho = 0
+    for a, b, c, e, h in chan:
+        t = np.linspace(0, 1, max(2, int(math.dist((a, b), (c, e)))))
+        x, z = a + (c - a) * t, b + (e - b) * t
+        i, j = (z - base.OZ).astype(int), (x - base.OX).astype(int)
+        m = (i >= 0) & (j >= 0) & (i < flat.shape[0]) & (j < flat.shape[1])
+        kc[i[m], j[m]] = True
+        ho += int((cao[np.clip(i + LE, 0, cao.shape[0] - 1), np.clip(j + LE, 0, cao.shape[1] - 1)] < h - 0.5).sum())
+    cach = nd.distance_transform_edt(trong) / S
+    sat = [(p.id, x, z) for p in M["P"] + M["C"] for q in p.squads for x, z in q["pts"] if cach[int((z - base.OZ) * S + 20), int((x - base.OX) * S + 20)] < 1.2]
+    cho = {p.id: dict(hom=[mon(i) for i in p.items if i["name"].startswith("loot_")], linh=p.squads)
+           for p in M["P"] + M["C"]}
+    kq = dict(mon=sum(len(v) for v in phan.values()), tuong=len(tuong), chan=len(chan), kin=bool(not trong[0, 0]), lech_mat_di=round(float((trong ^ f4).sum() / f4.sum()), 4),
+              chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
+    san = [base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2, flat.shape[1] + 40, flat.shape[0] + 40]
+    json.dump(dict(style=info["style"], phan=phan, tuong=tuong, chan=chan, san=san, cho=cho), open(ra, "w"), ensure_ascii=False, separators=(",", ":"), default=float)
+    print(json.dumps(kq, ensure_ascii=False), {k: len(v) for k, v in phan.items()})
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
