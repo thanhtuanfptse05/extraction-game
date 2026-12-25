@@ -14,6 +14,8 @@ Cần Blender dạng module và vài thư viện: `pip install bpy==5.3.1 scikit
 | `in_chi_tiet.py` | In chi tiết bản nét sang bản nhẹ, ghi `assets/models/sung/<khẩu>/<bộ phận>.blend`. |
 | `phu_kien_nhe.py`, `phu_kien_net.py` | Bản nhẹ và bản nét của kính, đầu nòng dùng chung: ví dụ đầy đủ nhất của cách làm này. |
 | `chup.py` | Phòng chụp cố định: đèn, máy ảnh, nền. Kiểu `lap`, `thao`, `mo`, `so`. |
+| `xuat_blend.py` | Xuất cả khẩu ra một tệp `.blend`: mọi phụ kiện đặt sẵn đúng chỗ lắp, bật tắt bằng ô tích; mỗi cấu hình một lớp xem. Đây là bản gửi duyệt. |
+| `xem_blend.py` | Chụp tệp đó thành một tờ ảnh nhỏ (mọi cấu hình, bên trái, từ trên, so ảnh mẫu), khoảng 20 giây. |
 | `bang.py` | Ghép bảng trình duyệt cùng một kiểu cho mọi khẩu: ảnh mẫu, bản dựng cùng máy ảnh, chồng bóng dáng, các ảnh khác. |
 | `phu_kien_chung.py` | 10 kính và 3 đầu nòng dùng chung cho mọi khẩu, gọi bằng `lap(tên, điểm gắn)`. `khau/bo_phu_kien_chung.py` bày cả bộ để kiểm và chụp. |
 | `kiem.py` | Kiểm không cần chụp: tam giác từng bộ phận, cạnh hở, mã chất, tên bộ phận. |
@@ -34,6 +36,8 @@ python tools/models/sung/kiem_khop.py khoi_thu_khop             # chuẩn khớp
 python tools/models/sung/kiem_lap.py mau_khoa_nong              # phụ kiện lắp có đúng cỡ không
 python tools/models/sung/in_chi_tiet.py khoi_thu_khop --thu     # in nhanh ảnh 512; bỏ --thu khi gửi duyệt
 python tools/models/sung/chup.py khoi_thu_khop lap kinh_dai --goc ngang   # và --goc tren
+python tools/models/sung/xuat_blend.py khoi_thu_khop build/sung/khoi_thu.blend
+python tools/models/sung/xem_blend.py build/sung/khoi_thu.blend build/sung/khoi_thu.png
 python tools/models/sung/do/goc_may.py giai --doc 12.7 --elip 0.48
 python tools/models/sung/do/goc_may.py kiem <khẩu>
 python tools/models/sung/chup.py mau_khoa_nong lap              # ảnh vào build/sung/
@@ -45,7 +49,16 @@ python tools/models/sung/do/chong.py build/sung/mau_khoa_nong_so.png <ảnh mẫ
 ```
 
 Ảnh mẫu do chủ dự án đưa cho từng khẩu và không nằm trong repo; truyền đường dẫn khi chạy.
-Một ảnh 1.700 điểm ảnh, 64 mẫu mất khoảng hai phút trên máy bốn nhân. Xem thử thì `--px 700 --mau 16`.
+Để kiểm thì chụp `--px 800 --mau 8 --luong 1`, chạy bốn lệnh song song: tám ảnh khoảng 20 giây trên máy bốn nhân. Ảnh 1.700 điểm ảnh, 64 mẫu mất vài phút một tấm và không giúp thấy thêm lỗi.
+Khối đã in nằm trong Git LFS: `git lfs pull -I "assets/models/sung/**"` sau khi lấy nhánh, nếu không `chup.py` và `xuat_blend.py` sẽ dừng và báo.
+
+## Xem tệp .blend
+
+Mở bằng Blender 5.3. Tệp mở sẵn ở chế độ Material Preview.
+
+1. Đổi cấu hình: danh sách View Layer ở góc trên bên phải. Đổi xong bấm phím Home để thấy cả súng.
+2. Đổi một món: trong danh sách nhóm bên phải (Outliner), mở nhóm chỗ gắn, bỏ tích món cũ, tích món mới.
+3. Lớp "So với ảnh mẫu": bấm phím 0 ở cụm phím số để nhìn đúng góc của ảnh mẫu; ảnh mẫu nằm ngay trên bản dựng.
 
 ## Một khẩu mới phải khai gì
 
@@ -64,6 +77,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | `NET` | bản nét: `dict(than=hàm, dan_30=hàm, ...)`, hàm khai bằng `khoi_net.M(...)`; bộ phận không có thì tự lấy bản nhẹ làm bản nét |
 | `TRUC_MON` (tùy) | trục lúc dựng món của một chỗ gắn, khi khớp không theo hướng chuẩn (báng ôm thân máy); cách khai ở đầu `khop.py` |
 | `MOC` | mốc kiểm góc máy ảnh: `[((x,y,z), (px,py), 'tên'), ...]` từ số đo súng thật |
+| `TEN_MON`, `TEN_CAU_HINH` (tùy) | tên tiếng Việt để hiện trong tệp `.blend`: `{'bang_go':'Báng gỗ'}`, `{'tam_xa':'Tầm xa'}` |
 | `THAO`, `MO` | hướng tách từng bộ phận; vị trí mở của chi tiết động |
 | `ANH_MAU` | máy ảnh của ảnh mẫu: `co`, `yaw`, `pitch`, `xa`, `nhin`, hai mốc `a`, `b` và điểm ảnh `pa`, `pb`, vùng lưới `luoi` |
 | `VAT_LIEU_RIENG` (tùy) | màu riêng của khẩu, mã `R_...`; cách khai ở đầu `vat_lieu.py` |
