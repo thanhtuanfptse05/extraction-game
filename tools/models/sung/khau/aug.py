@@ -4,7 +4,7 @@ tọa độ súng (do/may_anh.py) trên đúng mặt phẳng y của mép đó. 
 Bề dày đọc được từ các mặt nhìn về phía trước (đầu báng rời, mặt trước móc báng, lỗ tay cầm): gờ hông 0,26; thân dưới 0,155; tay cầm 0,13.
 x = 0 gần đuôi báng, z = 0 là trục nòng. Dài cả khẩu với nòng đang lắp trong ảnh: 7,9 (790 mm).
 Mặt cắt thân là "mái nhà": đỉnh hẹp, hai mái dốc rộng, gờ hông, rồi thân dưới thụt vào. Vỏ ô-liu và khối nhôm trước dùng chung mặt cắt này.
-Chất: R_oliu nhựa ô-liu, R_than nhôm thân máy, R_nong thép nòng, P thép sáng, N nhựa đen, C đồng, R_trong nhựa trong, D đen.
+Chất: R_oliu nhựa ô-liu, R_than nhôm thân máy, R_nong thép nòng, P thép sáng, N nhựa đen, R_vo và R_dau đạn, R_trong và R_gan nhựa trong, R_ray dải ray, D đen.
 Bộ phận gốc: vo, than_may, khoa_nong, tay_keo, co, chot_an, nut_bang.
 Phụ kiện: pk_nong_chuan (nòng đang lắp trong ảnh), pk_nong_dai, pk_nong_vua, pk_nong_ngan; pk_bang_oliu, pk_bang_luoi, pk_bang_ma;
   pk_dan_trong, pk_dan_trong_day, pk_dan_den; pk_kinh_lien. Kính và đầu nòng khác lấy ở phu_kien_chung.py; lắp đầu nòng thì bỏ chụp lửa.
