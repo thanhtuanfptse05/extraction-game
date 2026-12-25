@@ -9,7 +9,7 @@ import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import numpy as np
 from mathutils.bvhtree import BVHTree
-import kit,vat_lieu
+import kit,vat_lieu,khop
 HO=.015            # khe tối đa giữa phụ kiện và phần còn lại của súng (1,5 mm)
 CAO_KINH=.75       # đỉnh kính cao hơn mặt súng ngay dưới nó
 CAO_KINH_LUC=.5    # như trên, cho súng ngắn hơn 300 mm
@@ -35,7 +35,7 @@ for ten in sys.argv[1:]:
     G=importlib.import_module(ten);assert not vat_lieu.nap_rieng(G);da=set()
     print(f'\n== {ten}')
     for ch,pk in G.CAU_HINH.items():
-        kit.lam_lai();G.dung(pk);kit.hoan_thien();bpy.context.view_layer.update()
+        kit.lam_lai();khop.dung_khau(G,pk);kit.hoan_thien();bpy.context.view_layer.update()
         P={b:luoi(k) for b,k in kit.PARTS.items() if k}
         than=np.concatenate([v[0] for k,v in P.items() if not k.startswith('pk_')]);cho=getattr(G,'KIEM_LAP_CHO',{})
         def bao(muc,mon,loi):
@@ -49,14 +49,14 @@ for ten in sys.argv[1:]:
             if h>HO: bao('SAI',b,f'hở {h*100:.0f} mm, không chạm phần nào của súng')
             loai=b.split('_')[1];dai=np.ptp(con[0][:,0]);luc=np.ptp(than[:,0])<3
             if loai=='kinh':
-                V=con[0];T=BVHTree.FromPolygons(V.tolist(),con[1]);m_=[T.ray_cast((x,y,lo[2]+.12),(0,0,-1)) for x in np.linspace(lo[0]+.05,hi[0]-.05,7) for y in(-.05,0,.05)]
+                V=con[0];T=BVHTree.FromPolygons(V.tolist(),con[1]);m_=[T.ray_cast((x,y,hi[2]+.01),(0,0,-1)) for x in np.linspace(lo[0]+.05,hi[0]-.05,7) for y in(-.05,0,.05)]
                 z=[r[0].z for r in m_ if r[0]];nen=max(z) if z else lo[2];cao=hi[2]-nen
                 if cao>(CAO_KINH_LUC if luc else CAO_KINH): bao('SAI',b,f'đỉnh kính cao {cao*100:.0f} mm trên mặt súng (tối đa {(CAO_KINH_LUC if luc else CAO_KINH)*100:.0f})')
                 if hi[0]-lo[0]>.55*dai: bao('XEM',b,f'dài {(hi[0]-lo[0])*100:.0f} mm trên súng dài {dai*100:.0f} mm')
                 truc=lo[2]+.62*(hi[2]-lo[2]);c=V[(abs(V[:,1])<.2)&((V[:,0]<lo[0]-.02)|(V[:,0]>hi[0]+.02))&(V[:,2]>truc)]
                 if len(c): bao('XEM',b,f'thước ngắm hay chi tiết ở x {c[:,0].min()*100:.0f}..{c[:,0].max()*100:.0f} mm cao hơn tâm kính, gập hoặc bỏ khi lắp kính')
             if loai=='dau':
-                rn=next((v[3] for k,v in getattr(G,'GAN',{}).items() if k.startswith('dau') and len(v)>3),None);to=max(hi[1]-lo[1],0)/2
+                rn=khop.CO_NONG[G.LOP][0] if hasattr(G,'DIEM') else next((v[3] for k,v in getattr(G,'GAN',{}).items() if k.startswith('dau') and len(v)>3),None);to=max(hi[1]-lo[1],0)/2
                 if rn and to/rn>TO_NONG: bao('SAI',b,f'đường kính {to*200:.0f} mm trên nòng {rn*200:.0f} mm (gấp {to/rn:.1f} lần, tối đa {TO_NONG})')
                 nho=(hi[0]-con[0][:,0].max())/dai
                 if nho>(DAI_DAU_LUC if luc else DAI_DAU): bao('SAI',b,f'nhô thêm {nho*100:.0f}% chiều dài súng')
