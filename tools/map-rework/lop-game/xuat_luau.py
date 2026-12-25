@@ -1,6 +1,6 @@
 """Sinh src/Shared/Config/Map08NewSites.luau từ lop_game.json.
 
-    python3 lop-game/xuat_luau.py lop_game.json ../../src/Shared/Config/Map08NewSites.luau
+    python3 lop-game/xuat_luau.py lop_game.json vao_rut.json ../../src/Shared/Config/Map08NewSites.luau
 """
 import json
 import sys
@@ -23,8 +23,8 @@ def diem(p):
     return "{ x = %s, z = %s }" % (so(p[0]), so(p[1]))
 
 
-def main(vao, ra):
-    G = json.load(open(vao))
+def main(vao, cong, ra):
+    G, C = json.load(open(vao)), json.load(open(cong))
     o = ["""--!strict
 -- Chỗ đứng của lính, quái và chỗ hòm trên map Hồ Marlow mới (bản yêu cầu Tuán chốt 25/12/2026, câu 51 đến 56).
 -- TỆP SINH TỪ tools/map-rework/lop-game (dat_linh.py rồi xuat_luau.py): đổi chỗ thì sửa ở đó và sinh lại, không sửa tay.
@@ -50,7 +50,14 @@ local function crate(
 	}
 end
 """]
-    o.append("local sites: { RaidLayout.Site } = {")
+    o += ["-- Điểm vào: khuất mắt và xa mọi chỗ địch. `extracts`: điểm rút xa nhất và tầm trung ở bờ bên kia theo đường đi bộ (D-103).",
+          "local spawns: { RaidLayout.Spawn } = {"]
+    for v in C["vao"]:
+        o.append("\t{ x = %s, z = %s, lookX = %s, lookZ = %s, extracts = { %d, %d } }, -- %s: đi bộ %d và %d stud"
+                 % (so(v["x"]), so(v["z"]), so(v["nhin"][0]), so(v["nhin"][1]), *v["mo"], v["ma"], v["di"][0], v["di"][1]))
+    o += ["}", "", "local extracts: { RaidLayout.Extract } = {"]
+    o += ["\t%s, -- %s" % (diem((r["x"], r["z"])), r["ma"]) for r in C["rut"]]
+    o += ["}", "", "local sites: { RaidLayout.Site } = {"]
     for n in G["noi"]:
         cap, dich, khoa = LOAI[n["loai"]]
         o += ["\t{", '\t\tname = "%s", -- %s' % (n["ma"], n["ten"]), '\t\tlevel = "%s",' % cap, '\t\tenemy = "%s",' % dich,
@@ -76,11 +83,11 @@ end
             o.append("\t\t},")
         o.append("\t},")
     m = G["mo"]
-    o += ["}", "", "return {", "\tsites = sites,",
+    o += ["}", "", "return {", "\tspawns = spawns,", "\textracts = extracts,", "\tsites = sites,",
           "\tsitePoolUsed = { camp = %d, den = %d, road = %d, forest = %d }," % (m["trai"], m["o"], m["duong"], m["rung"]),
           '\ttopCrates = { count = %d, tier = 4, look = "loot_safe" },' % G["hom4"], "}", ""]
     open(ra, "w").write("\n".join(o))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

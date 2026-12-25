@@ -1,7 +1,7 @@
 --!strict
 -- Dựng map Hồ Marlow mới trong Studio từ dung.json và bảng ô nền. Chạy ở chế độ Edit, place Map Test 1. Không publish.
 -- Dùng: local D = require(module này); D.chay(HttpService:JSONDecode(dung), JSONDecode(ô nền kèm id), { "NEN", "SAN", "P01", ... })
--- Mỗi phần là một thư mục con riêng, chạy lại phần nào thì phần đó được dựng lại từ đầu; không đụng tới Workspace.Map08 cũ.
+-- Mỗi phần là một thư mục con riêng, chạy lại phần nào thì phần đó được dựng lại từ đầu. Map cũ đã cất trong ServerStorage.
 
 local AssetService = game:GetService("AssetService")
 local PhysicsService = game:GetService("PhysicsService")
@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local PLACE = 136080559577270 -- Map Test 1
-local TEN = "Map08_Moi"
+local TEN = "Map08" -- bản cũ đã cất vào ServerStorage, bản đang chơi mang tên này
 local SAN = -0.11 -- mặt sàn đi được, trùng Config/Map08.floorY
 local CAO_TUONG = 12.4
 
@@ -358,6 +358,7 @@ end
 -- Cho một hộp cỡ thân người (rộng 2, từ 1,2 tới 5,2 stud) đi hết các cửa và tuyến trong kiem.json, trả về chỗ bị vật cản.
 function D.kiem(k: any): { [string]: any }
 	local map = goc()
+	assert(#map:GetChildren() > 10, "Thư mục map trống: đang đo nhầm chỗ")
 	local than = Instance.new("Part")
 	than.Size = Vector3.new(2, 4, 1)
 	than.Anchored = true

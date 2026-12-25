@@ -174,6 +174,49 @@ return function(t)
 	end)
 
 	t.test(
+		"map mới: mỗi điểm vào mở hai điểm rút ở xa, điểm rút nào cũng có lúc mở, địch đứng xa",
+		function()
+			t.eq(#Map08New.playerSpawns, 6)
+			t.eq(#Map08New.extractionPoints, 6)
+			local used: { [number]: boolean } = {}
+			for index, spawn in Map08New.playerSpawns do
+				local open = RaidLayout.openExtracts(Map08New, index)
+				t.eq(#open, 2)
+				for _, e in open do
+					used[e] = true
+					t.ok(
+						dist(spawn, Map08New.extractionPoints[e]) >= 500,
+						`điểm vào {index}: điểm rút {e} quá gần`
+					)
+				end
+			end
+			for e = 1, #Map08New.extractionPoints do
+				t.ok(used[e], `điểm rút {e} không bao giờ mở`)
+			end
+			for _, site in SITES do
+				for _, group in site.groups :: { RaidLayout.SquadGroup } do
+					for _, post in group.posts do
+						for _, p in post do
+							for index, spawn in Map08New.playerSpawns do
+								t.ok(
+									dist(p, spawn) >= (if site.pool then 79 else 149),
+									`{site.name} gần điểm vào {index}`
+								)
+							end
+							for e, extract in Map08New.extractionPoints do
+								t.ok(
+									dist(p, extract) >= (if site.pool then 79 else 109),
+									`{site.name} gần điểm rút {e}`
+								)
+							end
+						end
+					end
+				end
+			end
+		end
+	)
+
+	t.test(
 		"map mới: 100 trận thử đều đủ nơi, đủ địch, đúng 10 hòm cấp 4, và khác nhau",
 		function()
 			local roll = dice(2026)

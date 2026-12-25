@@ -65,7 +65,7 @@ python3 dung/xuat_dung.py tong.pkl <thư mục nền> dung/du-lieu/dung.json
 python3 dung/xuat_kiem.py tong.pkl dung/du-lieu/kiem.json      # cửa và tuyến đi để đo lại trong Studio (D.kiem)
 ```
 
-`dung/du-lieu/` giữ bản nền và dữ liệu dựng đang dùng. `dung/dung_map.luau` là module chạy trong Studio ở chế độ Edit: đặt mọi thứ vào `Workspace.Map08_Moi`, mỗi phần một thư mục con, chạy lại phần nào thì chỉ phần đó dựng lại. Map08 cũ không bị đụng tới.
+`dung/du-lieu/` giữ bản nền và dữ liệu dựng đang dùng. `dung/dung_map.luau` là module chạy trong Studio ở chế độ Edit: đặt mọi thứ vào `Workspace.Map08`, mỗi phần một thư mục con, chạy lại phần nào thì chỉ phần đó dựng lại. Map cũ nằm trong ServerStorage.
 
 Hòm: mọi món `loot_*` trong bố cục là chỗ đặt hòm thật, chỉ nằm ở `cho.hom` của dung.json, không dựng vào vỏ map. Món trang trí trông như hòm (`lib.HINH_HOM`) tự được thay bằng món khác.
 
@@ -100,7 +100,8 @@ Thư mục `lop-game` đặt lớp chơi lên mặt bằng đã duyệt, theo b�
 ```
 python3 lop-game/dat_linh.py <tong.pkl> lop-game/lop_game.json      # chọn chỗ đứng và cấp hòm
 python3 lop-game/kiem.py <tong.pkl> lop-game/lop_game.json          # tự kiểm và bốc thử 500 trận, phải ra 0 lỗi
-python3 lop-game/xuat_luau.py lop-game/lop_game.json ../../src/Shared/Config/Map08NewSites.luau
+python3 lop-game/dat_vao_rut.py <tong.pkl> lop-game/lop_game.json lop-game/vao_rut.json   # điểm vào và điểm rút, sau khi địch đã yên chỗ
+python3 lop-game/xuat_luau.py lop-game/lop_game.json lop-game/vao_rut.json ../../src/Shared/Config/Map08NewSites.luau
 stylua ../../src/Shared/Config/Map08NewSites.luau
 python3 -I lop-game/anh_khu.py dung/du-lieu/nen.npz dung/du-lieu/dung.json lop-game/lop_game.json <thư mục ảnh> [P01 ...]
 python3 lop-game/ve_khu.py lop-game/lop_game.json <thư mục ảnh> <thư mục ra> [P01 ...]

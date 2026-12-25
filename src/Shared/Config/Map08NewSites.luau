@@ -31,6 +31,25 @@ local function crate(
 	}
 end
 
+-- Điểm vào: khuất mắt và xa mọi chỗ địch. `extracts`: điểm rút xa nhất và tầm trung ở bờ bên kia theo đường đi bộ (D-103).
+local spawns: { RaidLayout.Spawn } = {
+	{ x = 1755.25, z = -619.75, lookX = 1768.5, lookZ = -654.5, extracts = { 6, 5 } }, -- V1: đi bộ 2897 và 2362 stud
+	{ x = 1830.25, z = -67.75, lookX = 1816.5, lookZ = -94.5, extracts = { 5, 6 } }, -- V2: đi bộ 3045 và 2397 stud
+	{ x = 2469.25, z = 790.25, lookX = 2470.5, lookZ = 758.5, extracts = { 4, 5 } }, -- V3: đi bộ 2527 và 1646 stud
+	{ x = 2625.25, z = -619.75, lookX = 2631.5, lookZ = -587.5, extracts = { 3, 2 } }, -- V4: đi bộ 3085 và 1390 stud
+	{ x = 2865.25, z = 64.25, lookX = 2873.5, lookZ = 41.5, extracts = { 2, 3 } }, -- V5: đi bộ 2964 và 2222 stud
+	{ x = 2739.25, z = 733.25, lookX = 2705.5, lookZ = 689.5, extracts = { 1, 2 } }, -- V6: đi bộ 2951 và 2138 stud
+}
+
+local extracts: { RaidLayout.Extract } = {
+	{ x = 2421.25, z = -703.75 }, -- R1
+	{ x = 1563.25, z = -418.75 }, -- R2
+	{ x = 1854.25, z = 760.25 }, -- R3
+	{ x = 3030.25, z = -640.75 }, -- R4
+	{ x = 3225.25, z = -106.75 }, -- R5
+	{ x = 3216.25, z = 469.25 }, -- R6
+}
+
 local sites: { RaidLayout.Site } = {
 	{
 		name = "P01", -- Ga hàng
@@ -2481,6 +2500,8 @@ local sites: { RaidLayout.Site } = {
 }
 
 return {
+	spawns = spawns,
+	extracts = extracts,
 	sites = sites,
 	sitePoolUsed = { camp = 5, den = 4, road = 4, forest = 5 },
 	topCrates = { count = 10, tier = 4, look = "loot_safe" },
