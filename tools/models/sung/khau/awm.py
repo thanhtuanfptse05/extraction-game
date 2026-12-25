@@ -3,14 +3,22 @@
 và bóng dáng (do/luoi.py, do/chong.py). Cỡ đặt theo súng thật: dài 1.230 mm (bản .338). Bề dày ngang (trục Y) là số ước.
 x = 0 ở đế báng, nòng +X, z = 0 trục nòng, bên phải súng là -Y. Thân trần (BASE) là nòng và hộp khóa nòng; ba khung báng là phụ kiện chỗ "bang".
 Không dựng: kính và đầu nòng dùng chung (phu_kien_chung.py), chân chống và tay cầm đứng (Tuán bỏ 25/12), chữ, logo.
-Chất: S thép, P thép sáng, N nhựa đen, D đen lòng, K kính, R_oliu nhựa ô-liu, R_cat nhựa cát.
+Chất: S thép, P thép sáng, N nhựa đen, D đen lòng, K kính, R_oliu nhựa ô-liu, R_cat nhựa cát, R_bang thép băng đạn.
+
+Cấu hình: mac_dinh (báng ô-liu, băng 5 viên), khung_den (khung nhôm đen, báng khung gập, băng 10 viên, hãm giật, kính ống dài),
+cat (báng cát, băng 10 viên, hãm giật, kính lăng trụ), tran (thân trần, có vòng cò riêng). Khung báng có vòng cò riêng nên vòng cò thân trần ẩn khi lắp báng.
 
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang là số ước theo súng thật; ảnh ba phần tư không cho số đó.
+- Tam giác: khung báng ô-liu, cát 1.660; khung đen 1.544 cộng báng gập 988. Vượt trần 800 một phụ kiện (TẠM) vì khung báng gồm cả báng lẫn ốp.
+- Băng đạn trong ảnh dài hơn hộp băng đạn của thân trần trong ảnh; hộp làm dài ra cho băng đạn lọt vừa.
+- Báng ô-liu và cát: hông là một tấm phẳng vát mép, ít mặt đẽo hơn ảnh mẫu (hõm quanh lỗ ngón cái, gờ nổi trên hông).
+- Báng khung gập là một tấm khoét lỗ; mới khai tháo rời, chưa khai xoay gập (MO chỉ có tịnh tiến và xoay quanh trục nòng).
+- Cò, vòng cò, tay khóa nòng đơn giản hơn ảnh mẫu. Răng ray dựng nổi, không khoét.
 """
 from kit import *
 import phu_kien_chung as C
-VAT_LIEU_RIENG={'R_oliu':dict(ten='Olive Polymer',kieu='nhua',mau='495542'),'R_cat':dict(ten='Tan Polymer',kieu='nhua',mau='AD9A7C')}
+VAT_LIEU_RIENG={'R_oliu':dict(ten='Olive Polymer',kieu='nhua',mau='495542'),'R_cat':dict(ten='Tan Polymer',kieu='nhua',mau='AD9A7C'),'R_bang':dict(ten='Magazine Steel',kieu='thep',mau='747A7E')}
 
 # ---------------- thân trần: hộp khóa nòng, ray, nòng ----------------
 TM=lambda zt=.2,zb=-.27:mc2(zt,zb,.1,(.16,zt-.07),(.16,zb+.06),.12)        # mặt cắt hộp khóa nòng: nóc hẹp dưới ray, hông phẳng
@@ -55,10 +63,10 @@ def vong_co():
 # ---------------- băng đạn ----------------
 def _bang_dan(H,ten):
     bo('pk_dan_'+ten);x0,x1,zt=3.14,4.04,-.37;zb=zt-H
-    o=moi(tam,[(x0,zt),(x0,zb),(x1,zb),(x1,zt-.05),(x1-.06,zt)],.28,'S',0,.02)
-    khoet(o,*[moi(hop,x,zt-H*.5,.04,H*.8,.04,'S',-.14,0) for x in(x0+.16,x0+.56)])
-    hop((x0+x1)/2,zb-.022,x1-x0+.05,.045,.31,'S',0,.012)                    # đế băng
-    hop(x0+.38,zt+.03,.62,.06,.18,'S',0,.008)                                # môi tiếp đạn
+    o=moi(tam,[(x0,zt),(x0,zb),(x1,zb),(x1,zt-.05),(x1-.06,zt)],.28,'R_bang',0,.02)
+    khoet(o,*[moi(hop,x,zt-H*.5,.04,H*.8,.04,'R_bang',-.14,0) for x in(x0+.16,x0+.56)])
+    hop((x0+x1)/2,zb-.022,x1-x0+.05,.045,.31,'R_bang',0,.012)                    # đế băng
+    hop(x0+.38,zt+.03,.62,.06,.18,'R_bang',0,.008)                                # môi tiếp đạn
 def dan_5(): _bang_dan(1.02,'5')
 def dan_10(): _bang_dan(1.42,'10')
 
@@ -96,7 +104,7 @@ def bang_khung():
     bo('pk_bang_khung')
     o=moi(tam,KHUNG_NGOAI,.4,'N',0,.04)
     khoet(o,moi(tam,LO_CO,.6,'N',0,0),moi(hop,4.95,-.06,3.6,.4,.32,'N',0,0),moi(hop,3.4,-.43,.75,.26,.06,'N',-.2,0),
-          *[moi(hop,x,-.17,.26,.06,.6,'N',0,0) for x in(4.98,5.33,5.68,6.03)],*[moi(hop,x,-.33,.22,.07,.06,'N',-.2,0) for x in(4.98,5.33,5.68,6.03)])
+          *[moi(hop,x,-.23,.26,.06,.6,'N',0,0) for x in(4.98,5.33,5.68,6.03)],*[moi(hop,x,-.37,.22,.07,.06,'N',-.2,0) for x in(4.98,5.33,5.68,6.03)])
     tam(TAY_CAM,.28,'N',0,.04)
     for x,z in((2.1,-.4),(3.1,-.45),(4.5,-.36),(6.2,-.36)): oc(x,z,.2,.03,'N')
     tru((5.99,0,-.53),(5.99,0,-.62),.035,'S',6);tam([(5.94,-.62),(6.04,-.62),(6.04,-.66),(5.94,-.66)],.1,'S',0,.01)
