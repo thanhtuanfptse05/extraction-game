@@ -4,6 +4,7 @@
   lap   lắp theo một cấu hình (mặc định: cấu hình đầu của khẩu)
   thao  tháo rời theo THAO của khẩu
   mo    chi tiết động ở vị trí mở theo MO của khẩu
+  --goc ngang | tren: chụp thẳng ngang hoặc thẳng từ trên (kiểm khớp phải soi cả ba góc)
   so    chụp qua đúng máy ảnh của ảnh mẫu (ANH_MAU của khẩu) để chồng bóng dáng bằng do/chong.py;
         khẩu có BAY thì mọi phụ kiện được bày rời đúng chỗ của nó trong ảnh mẫu
 Đèn, máy ảnh, nền và vật liệu giống nhau cho mọi khẩu; khẩu không tự đổi."""
@@ -11,25 +12,29 @@ import sys,math,json,os,argparse,importlib
 D=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[D,D+'/khau',D+'/do']
 ap=argparse.ArgumentParser();ap.add_argument('khau');ap.add_argument('kieu',choices=['lap','thao','mo','so']);ap.add_argument('cau_hinh',nargs='?')
 ap.add_argument('--px',type=int,default=1700);ap.add_argument('--tl',type=float,default=.5,help='cao/rộng');ap.add_argument('--le',type=float,default=.05,help='lề quanh súng');ap.add_argument('--mau',type=int,default=64,help='số mẫu Cycles')
-ap.add_argument('--luong',type=int,default=4);ap.add_argument('--vung',help='chỉ chụp một vùng x1,x2,y1,y2 (0..1, y từ dưới lên)');ap.add_argument('--ra',default='build/sung');A=ap.parse_args()
+ap.add_argument('--goc',choices=['34','ngang','tren'],default='34',help='góc chụp của kiểu lap, thao, mo: 3/4 (mặc định), nhìn ngang, nhìn từ trên');ap.add_argument('--luong',type=int,default=4);ap.add_argument('--vung',help='chỉ chụp một vùng x1,x2,y1,y2 (0..1, y từ dưới lên)');ap.add_argument('--ra',default='build/sung');A=ap.parse_args()
 import bpy
 from mathutils import Vector,Matrix
 from bpy_extras.object_utils import world_to_camera_view
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.preferences.addon_enable(module='cycles')
-import kit,vat_lieu,may_anh
+import kit,vat_lieu,khop,may_anh
 G=importlib.import_module(A.khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR;che=A.kieu;ch=A.cau_hinh or next(iter(G.CAU_HINH));px=A.px
 MA=may_anh.cua(G) if che=='so' else None;BAY=getattr(G,'BAY',None) if che=='so' else None
-G.dung(list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
+khop.dung_khau(G,list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
 def tra(bang,ten):
-    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>)."""
-    return bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>), rồi theo tiền tố ('nong*' áp cho mọi bộ phận tên bắt đầu bằng nong)."""
+    v=bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    return v if v is not None else next((x for k,x in bang.items() if k.endswith('*') and ten.startswith(k[:-1])),None)
 for ten,ds in kit.PARTS.items():
     M=Matrix()
     if BAY and ten[3:] in BAY:
         (x,y,z),p=BAY[ten[3:]];q=MA.sau(p);M=Matrix.Translation((q[0]-x,q[1]-y,q[2]-z))
     elif che=='thao' and tra(G.THAO,ten): M=Matrix.Translation(tra(G.THAO,ten))
     elif che=='mo' and tra(G.MO,ten):
-        v=tra(G.MO,ten);M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X') if isinstance(v,dict) else Matrix.Translation(v)
+        v=tra(G.MO,ten)
+        if not isinstance(v,dict): M=Matrix.Translation(v)
+        elif 'tam' in v: t0=Vector(v['tam']);M=Matrix.Translation(Vector(v.get('doi',(0,0,0)))+t0)@Matrix.Rotation(math.radians(v['xoay']),4,Vector(v['truc']))@Matrix.Translation(-t0)
+        else: M=Matrix.Translation((v['lui'],0,0))@Matrix.Rotation(math.radians(v['xoay']),4,'X')
     for o in ds:
         t=o['chat'];o.data.materials.clear()
         if t not in CH: CH[t]=vat_lieu.chat(t)
@@ -60,13 +65,13 @@ den((-.2,-1.1,.2),2,.9,(.95,.96,1),False).visible_glossy=False         # đèn b
 den((0,-.7,-1.0),4,1.2,(1,.96,.92),False).visible_glossy=False         # sáng hắt từ sàn lên mặt vát dưới
 den((.9,.9,.45),18,.25,(.8,.9,1),False)                                # đèn viền: sau, lệch về đầu nòng
 # ---- máy ảnh ----
-c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
+c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.sensor_fit='HORIZONTAL';c.clip_end=5000;cam=bpy.data.objects.new('c',c);sc.collection.objects.link(cam);sc.camera=cam
 if che=='so':      # đúng máy ảnh của ảnh mẫu
     Wm,Hm=G.ANH_MAU['co'];cam.matrix_world=Matrix.Translation(MA.C)@Matrix((Vector(MA.r),Vector(MA.u),-Vector(MA.f))).transposed().to_4x4()
     c.lens=MA.s*36/Wm;c.shift_x=(Wm/2-MA.t[0])/Wm;c.shift_y=(MA.t[1]-Hm/2)/Wm;sc.render.resolution_y=round(px*Hm/Wm)
-else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách hai lần chiều dài, tự canh vừa khung
-    yaw,pit=math.radians(38),math.radians(11);huong=Vector((math.sin(yaw)*math.cos(pit),-math.cos(yaw)*math.cos(pit),math.sin(pit)));cam.rotation_euler=huong.to_track_quat('Z','Y').to_euler()
-    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=2*G.DAI
+else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách bốn lần chiều dài của vật được chụp (gần như chiếu song song, giống ảnh mẫu), tự canh vừa khung
+    yaw,pit=[math.radians(v) for v in {'34':(38,11),'ngang':(0,0),'tren':(0,89.9)}[A.goc]];huong=Vector((math.sin(yaw)*math.cos(pit),-math.cos(yaw)*math.cos(pit),math.sin(pit)));cam.rotation_euler=huong.to_track_quat('Z','Y').to_euler()
+    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=4*max(G.DAI,L)
     for _ in range(50):
         cam.location=tam+huong*d;bpy.context.view_layer.update()
         uv=[world_to_camera_view(sc,cam,p) for p in pts[::5]+goc8];a=min(min(u.x,u.y) for u in uv);b=max(max(u.x,u.y) for u in uv)
@@ -76,7 +81,7 @@ else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 �
         if abs(m-A.le)<.006 and abs(cx)<.004 and abs(cy)<.004: break
         c.lens/=1+(A.le-m)*1.2
 bpy.context.view_layer.update();os.makedirs(A.ra,exist_ok=True)
-ten=f'{A.khau}_{che}'+(f'_{ch}' if A.cau_hinh else '');nh={t:dict(tg=tg[t]) for t in kit.PARTS}
+ten=f'{A.khau}_{che}'+(f'_{ch}' if A.cau_hinh else '')+('' if A.goc=='34' else '_'+A.goc);nh={t:dict(tg=tg[t]) for t in kit.PARTS}
 json.dump(nh,open(f'{A.ra}/{ten}.json','w'));print(ten,'tam giác',sum(tg.values()),tg,flush=True)
 if che=='so':
     H=sc.render.resolution_y;f=lambda P:(lambda u:(u.x*px,(1-u.y)*H))(world_to_camera_view(sc,cam,Vector(P)))

@@ -52,7 +52,8 @@ Mọi khẩu dùng mã chất trong bảng dưới. Khẩu có màu riêng (nh�
 | G | Gỗ nâu trầm | `#5E3B2D`, vân `#6E4735` | 0 | 0,70 | vân chạy dọc, tương phản thấp; đậm dần ở khe |
 | G2 | Gỗ tối (lòng khe, đĩa má báng) | `#1A0E09` | 0 | 0,70 | |
 | N | Nhựa đen nhám | `#323436` | 0 | 0,62 | |
-| K, K2, K3, K4 | Kính ngắm | theo màu lớp phủ | 0 | 0,12 | |
+| O | Nhôm đen vỏ kính ngắm | `#474B4E` | 0,45 | 0,56 | chỉ dùng cho kính; tối và lì hơn thép S |
+| K, K2 đến K8 | Mặt kính, sợi sáng | theo màu lớp phủ | 0 | 0,12 | |
 | D | Đen lòng nòng, lòng khe | đen | 0 | 1 | |
 
 Không dùng màu tươi. Không vẽ chữ vào bề mặt.
@@ -61,7 +62,7 @@ Không dùng màu tươi. Không vẽ chữ vào bề mặt.
 
 Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 
-- **Máy ảnh chuẩn:** lệch 38 độ, chúc 11 độ, cách hai lần chiều dài súng, ống 85 mm, tự canh vừa khung. Sàn nằm ngay dưới điểm thấp nhất của súng, bóng đổ thẳng xuống.
+- **Máy ảnh chuẩn:** lệch 38 độ, chúc 11 độ, cách bốn lần chiều dài của cả khẩu đang lắp, ống kính tự chỉnh cho vừa khung. Đứng gần hơn thì phần đầu nòng phình to ở súng ngắn lắp đồ dài (bài học 25/12). Sàn nằm ngay dưới điểm thấp nhất của súng, bóng đổ thẳng xuống.
 - **Đèn:** một đèn đổ bóng gần như ngay trên đầu; đèn chính xiên từ phía máy ảnh, không đổ bóng; đèn bù yếu phía trước; sáng hắt từ sàn; đèn viền sau lệch về đầu nòng. Cường độ tính theo chiều dài súng nên khẩu ngắn và khẩu dài sáng như nhau.
 - **Môi trường:** tối ở chân trời, sáng gắt trên cao, mạnh trong phản xạ và yếu trong ánh khuếch tán. Thép lấy mặt sáng mặt tối từ đây.
 - **Nền:** xanh xám nhạt, sàn chỉ nhận bóng. Filmic, tương phản vừa cao.
@@ -71,13 +72,70 @@ Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 
 - **Chia như súng thật.** Thứ gì ngoài đời tháo ra hoặc chuyển động được thì là một bộ phận riêng: băng đạn, khóa nòng, báng gập, nắp, ốp, nòng tháo nhanh. Mỗi bộ phận sẽ thành một MeshPart.
 - **Tên:** chữ thường, không dấu, gạch dưới (`than_tren`, `khoa_nong`). Phụ kiện: `pk_<chỗ gắn>_<loại>` (`pk_kinh_4x`, `pk_dau_giam_thanh`).
-- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến, hoặc lùi kèm xoay quanh trục nòng. Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
+- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến; lùi kèm xoay quanh trục nòng (`dict(lui=,xoay=)`); hoặc xoay quanh một trục bất kỳ (`dict(tam=(x,y,z),truc=(x,y,z),xoay=độ,doi=(x,y,z))`, dùng cho ổ quay, búa, cò, báng gập). Khóa có đuôi `*` (`'nong*'`) áp cho mọi bộ phận có tên bắt đầu như vậy, để cả cụm quay cùng nhau. Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
 - **Chỗ gắn phụ kiện: kính, đầu nòng, băng đạn, báng.** Nhóm gắn dưới nòng (tay cầm đứng, phóng lựu, đèn, chân chống) chủ dự án bỏ ngày 25/12/2026. Súng nhỏ có ít chỗ hơn; chỗ nào súng thật cùng loại không lắp được thì không làm.
-- **Phụ kiện dựng sẵn ở vị trí lắp**, cùng gốc tọa độ với thân, nên đổi phụ kiện là đổi nhóm lưới, không phải căn lại.
+- **Phụ kiện dựng quanh gốc tọa độ, gốc là điểm gắn của nó**; `khop.py` đặt nó vào điểm gắn cùng tên trên thân (mục "Chuẩn khớp" dưới đây). Tệp của một khẩu không tự dời phụ kiện về chỗ lắp.
+- **Mỗi chỗ gắn có một món mặc định** (`MAC_DINH`) để súng không cụt khi chỗ đó trống: thước ngắm cơ, vòng che ren đầu nòng, băng đạn và báng gốc.
+- **Chỗ bị phụ kiện che vẫn kín và có hình**, vì tháo ra là nhìn thấy. Khoét (boolean) chỉ dùng trong một bộ phận, không dùng để gộp hai bộ phận.
 - **Cấu hình mặc định là súng trần dùng được**: có băng đạn, có báng; không kính, không giảm thanh.
 - Tọa độ dựng: 1 đơn vị = 100 mm, nòng hướng +X, z = 0 là trục nòng, bên phải súng là -Y.
 
+### Chuẩn khớp (25/12/2026, theo hướng dẫn súng tháo lắp của chủ dự án)
+
+Thứ quyết định phụ kiện có thay được cho nhau hay không. Mã: `tools/models/sung/khop.py`; đo: `kiem_khop.py`; ví dụ cách khai: `khau/khoi_thu_khop.py` (một khối hộp, không phải súng).
+
+**Điểm gắn để lắp phụ kiện** (khai trong `DIEM` của khẩu):
+
+| Tên | Trên thân | Hướng ra ngoài thân | Gốc của món lắp vào |
+|---|---|---|---|
+| `Mount_Optic` | giữa mặt trên của ray | lên | giữa mặt trên ray, dưới giữa chân kẹp |
+| `Mount_Muzzle` | tâm mặt miệng nòng | ra trước | tâm miệng nòng; phần trùm lùi về sau không quá cổ nòng |
+| `Mount_Mag` | tâm miệng ổ băng đạn | xuống | tâm miệng ổ; phần cắm nằm phía trên gốc |
+| `Mount_Stock` | tâm mặt sau thân | ra sau | tâm mặt nối; phần cắm nằm phía trước gốc |
+
+`Mount_Under` không làm (nhóm gắn dưới nòng đã bỏ). Khẩu có chỗ gắn riêng (ốp lót tay thay được) khai thêm trong `CHO_THEM`.
+
+**Điểm để game dùng:** `Grip`, `SupportHand`, `MuzzlePoint`, `EjectPoint`, `AimPoint`. `MuzzlePoint` có trên thân và trên từng món đầu nòng (mã tự đặt ở đầu mút của món); lắp đầu nòng thì game dùng điểm của đầu nòng.
+
+**Năm luật:**
+
+1. Mỗi điểm là một Empty. Trên thân và trên phụ kiện dùng **cùng một tên**.
+2. Trục Y của Empty chỉ **ra ngoài thân**, trục Z chỉ **lên**; khi Y đã chỉ lên hay xuống thì Z chỉ **về đầu nòng**.
+3. **Gốc của phụ kiện nằm đúng điểm gắn**, không ở giữa hay ở đáy món.
+4. **Mỗi loại khớp một bộ kích thước, khai một lần:**
+   - Ray: rộng 21,2 mm, răng cách 10 mm, dựng bằng `khop.ray()`. Mọi kính của bộ dùng chung kẹp đúng cỡ này, nên kính nào cũng vừa khẩu nào.
+   - Cổ nòng theo lớp súng (`LOP`): súng lục bán kính 7 mm, tiểu liên 8 mm, súng trường và bắn tỉa 9,5 mm, dựng bằng `khop.co_nong()`. Món đầu nòng của một lớp vừa mọi khẩu cùng lớp. Số TẠM.
+   - Ổ băng đạn và mặt nối báng là của riêng từng khẩu: khai `KHOP` ở đầu tệp (độ sâu ổ `sau`, nửa cỡ lòng ổ `rong`); thân khoét theo số đó và mọi băng đạn, mọi báng của khẩu dựng theo số đó.
+5. **Phụ kiện lấn nhẹ vào thân** (từ 0,4 mm), không để hai mặt trùng khít (mặt trùng khít sẽ nhấp nháy), không ăn sâu quá ổ khớp.
+
+**Kiểm khớp** (`kiem_khop.py`, rồi ảnh `lap` ở ba góc `--goc 34`, `ngang`, `tren`): lắp **mọi** món khẩu nhận được (`LAP_DUOC`), không chỉ vài cấu hình đẹp.
+
+- Không hở ở mép khớp; không xuyên sang mặt bên kia.
+- Không đụng món ở chỗ gắn khác (kính dài và báng, băng đạn và báng): đo mọi cặp.
+- Trục kính không bị thân, báng hay món đầu nòng che.
+- Tháo ra thì mặt khớp vẫn kín.
+- Cặp đúng là không lắp cùng được thì khai `KIEM_KHOP_CHO` kèm lý do; game phải cấm đúng cặp đó.
+
+Bảng điểm gắn xuất kèm model bằng `khop.bang_diem()`. Đổi trục sang Roblox, ghi JSON và nhập thử là bước xuất, chưa làm (mục 13).
+
+### Luật lắp phụ kiện (25/12/2026, sau khi chủ dự án trả lại ảnh lắp của nhiều khẩu)
+
+Ảnh mẫu bày phụ kiện rời **không cùng tỉ lệ** với thân: món nhỏ thường vẽ to lên cho dễ thấy. Vì vậy:
+
+1. **Ảnh mẫu cho dáng, súng thật cho cỡ.** Dáng, tỉ lệ trong món và chi tiết đọc từ ảnh; chiều dài và đường kính của món lấy theo đồ thật cùng loại, rồi thu phóng **cả món đều ba chiều**. Không kéo dài hay bóp một chiều cho vừa chỗ. Chồng bóng dáng của phụ kiện rời so theo dáng, không so theo cỡ.
+2. **Kính nằm sát ray.** Đỉnh kính cao không quá 75 mm trên mặt súng ngay dưới nó (súng ngắn 50 mm). Không chồng đế lên đế. Chân nâng (`cao=True`) chỉ cho súng báng thẳng hàng nòng, ray thấp.
+3. **Có kính thì thước ngắm gập xuống hoặc tháo ra**, trừ thước đúc liền thân mà súng thật không gập được.
+4. **Đầu nòng theo lớp súng.** Khẩu khai `LOP`; bộ dùng chung lấy cỡ cổ nòng và cỡ giảm thanh theo lớp. Món tự dựng: đường kính không quá 3 lần nòng, đuôi thuôn từ nòng ra, không hở cổ.
+5. **Báng nối liền mạch.** Mép trên và mép dưới của báng ở chỗ nối phải gặp đúng mép của đuôi thân; không nối một khối to vào một que nhỏ khi súng thật không như vậy.
+6. **Băng đạn cắm hẳn vào thân.** Trống đạn áp sát miệng hộp băng hoặc đáy tay cầm, không treo dưới một cổ dài. Dài băng theo số viên thật.
+7. **Một cấu hình là một bộ hợp nhau:** cùng thời, cùng màu. Không để tay cầm gỗ hay bakelit cam đi với báng, ốp nhựa đen; đồ của báng gỗ (đai thép, que thông nòng) đi theo báng gỗ.
+8. **Lắp được ngoài đời mới lắp.** Món nào ảnh mẫu của khẩu không bày và súng thật cùng loại cũng không lắp thì bỏ; không ghép hai món chiếm cùng một chỗ.
+
+Đo bằng `kiem_lap.py`; các ngưỡng là số TẠM.
+
 ### Điểm gắn trong Roblox (giữ từ khung 18/12, mã game đang dùng)
+
+Mã game hiện dùng các tên dưới đây. Tên mới ở mục "Chuẩn khớp" (`SupportHand`, `MuzzlePoint`, `EjectPoint`, `AimPoint`, bốn `Mount_`) là tên của model; khớp tên giữa model và mã game là việc của bước đưa vào Roblox, chưa làm.
 
 | Tên | Ở đâu | Dùng cho |
 |---|---|---|
@@ -105,12 +163,14 @@ Súng không có băng đạn rời hoặc không nhả vỏ thì bỏ điểm t
 Mỗi khẩu bắt đầu từ **ảnh mẫu của chính nó**, do chủ dự án đưa. Không dựng từ bảng số tự đặt, không dựng từ khẩu trước.
 
 1. **Tìm máy ảnh của ảnh mẫu:** góc lệch, góc chúc, khoảng cách và hai mốc trên súng (thường là tâm miệng nòng và một điểm ở đuôi). Khai vào `ANH_MAU` của khẩu. `do/luoi.py` in "góc xoay thừa": gần 0 mới là đúng.
+   **Kiểm góc máy bằng mốc trước khi đọc số** (`do/goc_may.py`): đo độ dốc trục nòng và một vòng tròn vuông góc với nòng để ra góc, rồi khai ít nhất 5 mốc `MOC` lấy từ số đo súng thật (2 mốc lệch mặt giữa, 2 mốc lệch trục nòng) và chạy `goc_may.py kiem`. Bóng dáng trùng 85 đến 90% vẫn có thể là sai góc máy: lượt đầu của 20 khẩu, nhiều khẩu lấy 38/17 độ trong khi ảnh là 31/22 hay 33/16,5.
 2. **Phủ lưới** lên ảnh mẫu (`do/luoi.py`) và đọc số đo từng đoạn. Số thật của súng cùng loại (dài nòng, dài băng đạn) dùng để kiểm chéo.
-3. **Dựng dáng** trong `khau/<tên>.py`, chưa có chi tiết nhỏ.
-4. **Chụp kiểu `so`** rồi chồng bóng dáng (`do/chong.py`). Sửa đến khi trùng, **trước khi** thêm chi tiết.
-5. **Chi tiết nhỏ**, rồi **vật liệu**; so màu từng ô với ảnh mẫu bằng số.
-6. `kiem.py`, rồi chụp `lap`, `thao`, `mo`; ghép bảng có ảnh mẫu đặt cạnh và ảnh chồng bóng dáng.
-7. Ghi **lỗi đã biết** vào đầu tệp của khẩu, rồi mới trình chủ dự án.
+3. **Chia mảnh và chốt chuẩn khớp trước khi dựng:** bảng bộ phận, `LOP`, `DIEM`, `KHOP`, `LAP_DUOC`, `MAC_DINH`. Mọi kích thước khai ở đầu tệp.
+4. **Dựng dáng thân** trong `khau/<tên>.py` (`than_sung(co)`), chưa có chi tiết nhỏ. Thứ tự trong một khối: khoét trước, vát sau. Rồi dựng từng phụ kiện **quanh gốc tọa độ**, dùng lại đúng hằng số khớp.
+5. **Chụp kiểu `so`** rồi chồng bóng dáng (`do/chong.py`). Sửa đến khi trùng, **trước khi** thêm chi tiết.
+6. **Chi tiết nhỏ**, rồi **vật liệu**; so màu từng ô với ảnh mẫu bằng số.
+7. `kiem.py`, `kiem_khop.py`, `kiem_lap.py`, rồi chụp `lap` (ba góc), `thao`, `mo`; ghép bảng có ảnh mẫu đặt cạnh và ảnh chồng bóng dáng.
+8. Ghi **lỗi đã biết** vào đầu tệp của khẩu, rồi mới trình chủ dự án.
 
 Bài học dẫn tới quy trình này: ba bảng mẫu đầu (5, 6, 7) hỏng cùng một lý do, là dựng theo bảng số tự đặt rồi chỉ đặt cạnh ảnh mẫu ở bước cuối, bằng một góc máy khác.
 
@@ -138,12 +198,15 @@ Thiếu một mục thì chưa gửi.
 
 | Mục | Ngưỡng | Cách đo |
 |---|---|---|
-| Bóng dáng thân trùng ảnh mẫu | từ 80% (TẠM; hai mẫu gốc đạt 91% và 83%) | `chup.py <khẩu> so`, `do/chong.py` |
+| Góc máy ảnh của ảnh mẫu | góc khai lệch góc khớp nhất không quá 2 độ; sai số mốc trung bình không quá 1% bề rộng ảnh | `do/goc_may.py kiem <khẩu>` |
+| Bóng dáng thân trùng ảnh mẫu | từ 93% (mốc của hướng dẫn và của kho kinh nghiệm; trước 25/12 là 80%). Chưa tới thì báo đúng con số, kèm ảnh chồng và nói phần lệch nằm ở đâu | `chup.py <khẩu> so`, `do/chong.py` |
 | Lưới | cạnh hở 0; mã chất và tên bộ phận hợp lệ | `kiem.py` |
 | Tam giác | trong mục 8, hoặc nói rõ vượt bao nhiêu và vì sao | `kiem.py` |
 | Màu từng vùng so với ảnh mẫu | lệch không quá 15 mỗi kênh trên thang 255 ở mặt hông (TẠM) | đo ô trên ảnh chụp `so` và ảnh mẫu |
 | Mặt vát trên thép ở vùng tối còn đọc được | nhìn ảnh ở 100% | ảnh `lap` |
+| Chuẩn khớp | không còn dòng SAI với **mọi** món trong `LAP_DUOC`; dòng XEM đã soi | `kiem_khop.py`, ảnh `lap` ba góc (`--goc 34`, `ngang`, `tren`) |
 | Khớp nối khít, không hở, không xuyên nhau | nhìn ảnh `lap` và `mo` | |
+| Lắp phụ kiện đúng luật ở mục 7 | không còn dòng SAI; dòng XEM đã soi trên ảnh | `kiem_lap.py` và ảnh `lap` của **từng** cấu hình |
 | Tháo rời đủ mảnh, không mảnh nào dính nhau | nhìn ảnh `thao` | |
 | Không còn cảm giác đồ chơi | thân không mập, kính và đầu ruồi đúng cỡ, không màu tươi | so cạnh ảnh mẫu |
 | Lỗi đã biết | đã ghi ở đầu tệp khẩu và nói trong tin gửi duyệt | |
@@ -165,6 +228,9 @@ Là **ví dụ đã duyệt của phong cách**, không phải khuôn để ché
 
 - Chưa khẩu nào theo khung này vào Roblox: vật liệu mới đúng trong ảnh Blender. Cách đưa sang Roblox (màu, độ nhám, cạnh mòn) phải thử ở khẩu đầu tiên.
 - Trần tam giác ở mục 8 và các ngưỡng ghi TẠM ở mục 11 là số thử.
+- Chuẩn khớp mới thử trên khối thử khớp với 13 món dùng chung (kiểm đạt, đã soi ba góc). Chưa khẩu thật nào dựng theo chuẩn này: bốn khẩu làm thử trước (súng lục, tiểu liên, súng trường có ray, súng khóa nòng báng gỗ), xong mới áp cho các khẩu còn lại. Hai mẫu gốc ở mục 12 dựng trước chuẩn khớp và không theo nó.
+- Súng không có ray (súng lục, súng báng gỗ cũ): kính của bộ dùng chung chỉ lắp khi khẩu có một đoạn ray chuẩn như đồ thật (đế ray); không thì khẩu tự dựng kính riêng của nó trong `PK`.
+- Bước xuất (FBX từng mảnh, bảng điểm gắn JSON theo trục Roblox, nhập lại để đo) và bước lắp trong Studio của hướng dẫn chưa làm; mã mẫu ở hai bước đó trong hướng dẫn chưa chạy thử.
 - Ốp lót tay là chỗ gắn đổi được hay là bộ phận cố định của từng khẩu: chủ dự án chưa quyết. Mẫu gốc 2 dựng ba loại ốp như phụ kiện.
 - Bỏ nhóm gắn dưới nòng đang được hiểu là bỏ chỗ gắn tay cầm ở mọi khẩu; chờ chủ dự án xác nhận.
 - Tệp của kiểu cũ còn trong repo, không dùng cho súng mới: `bang-to-mau-sung.md`, `tools/gear/weapon/`, `assets/source/templates/weapon/sung-truong-mau.blend`, brief `docs/tasks/X1-wpn-rifle-sample.md`.
