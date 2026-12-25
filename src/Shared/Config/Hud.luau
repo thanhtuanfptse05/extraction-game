@@ -76,6 +76,7 @@ return table.freeze({
 	playerMark = table.freeze({
 		image = "rbxassetid://90328731815004",
 		scale = 2.8,
+		pixels = 256, -- cạnh ảnh
 	}),
 	-- Bản đồ nhỏ trên điện thoại (bản vẽ 9b ô 12): cạnh 84, cách mép phải và mép trên vùng an toàn.
 	phoneMinimap = table.freeze({

@@ -34,8 +34,9 @@ end
 -- Mũi tên người chơi (bản vẽ 9f: mũi tên trắng viền sẫm, đầu chỉ hướng nhìn). Vẽ bằng ký tự ▲ có viền chữ, vì
 -- Roblox không có hình đa giác; ▲ hiện đúng trên mọi máy đã thử (khác ⌖, ↻). `size`: chiều cao mũi tên.
 -- Có ảnh (Config/Hud.playerMark) thì dùng mũi tên kiểu dẫn đường kèm quạt sáng phía trước (Tuán 25/12). Ảnh to hơn
--- khung vì có quạt sáng; khung giữ cỡ mũi tên để nơi khác tính chỗ che.
-function MapMarks.player(parent: Instance, size: number, zIndex: number): Frame
+-- khung vì có quạt sáng; khung giữ cỡ mũi tên để nơi khác tính chỗ che. `plain`: bỏ quạt sáng (hàng chú thích), chỉ lấy
+-- nửa giữa của ảnh.
+function MapMarks.player(parent: Instance, size: number, zIndex: number, plain: boolean?): Frame
 	local holder = Instance.new("Frame")
 	holder.Name = "Player"
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -51,6 +52,12 @@ function MapMarks.player(parent: Instance, size: number, zIndex: number): Frame
 		picture.Position = UDim2.fromScale(0.5, 0.5)
 		picture.Size = UDim2.fromScale(Hud.playerMark.scale, Hud.playerMark.scale)
 		picture.Image = Hud.playerMark.image
+		if plain then
+			local side = Hud.playerMark.pixels
+			picture.ImageRectOffset = Vector2.new(side / 4, side / 4)
+			picture.ImageRectSize = Vector2.new(side / 2, side / 2)
+			picture.Size = UDim2.fromScale(Hud.playerMark.scale / 2, Hud.playerMark.scale / 2)
+		end
 		picture.ZIndex = zIndex + 1
 		picture.Parent = holder
 		holder.Parent = parent

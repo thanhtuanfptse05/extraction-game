@@ -743,7 +743,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		end
 		table.clear(legendRows)
 		legendRow(1, "map.legend_you", function(holder)
-			MapMarks.player(holder, 22, 2)
+			MapMarks.player(holder, 22, 2, true)
 		end)
 		if place == "raid" then
 			legendRow(2, "map.legend_mate", function(holder)
