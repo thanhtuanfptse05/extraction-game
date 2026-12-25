@@ -21,8 +21,9 @@ G=importlib.import_module(A.khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR;che=
 MA=may_anh.cua(G) if che=='so' else None;BAY=getattr(G,'BAY',None) if che=='so' else None
 G.dung(list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
 def tra(bang,ten):
-    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>)."""
-    return bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>), rồi theo tiền tố ('nong*' áp cho mọi bộ phận tên bắt đầu bằng nong)."""
+    v=bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    return v if v is not None else next((x for k,x in bang.items() if k.endswith('*') and ten.startswith(k[:-1])),None)
 for ten,ds in kit.PARTS.items():
     M=Matrix()
     if BAY and ten[3:] in BAY:

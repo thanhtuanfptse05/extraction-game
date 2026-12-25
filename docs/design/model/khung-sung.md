@@ -72,7 +72,7 @@ Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 
 - **Chia như súng thật.** Thứ gì ngoài đời tháo ra hoặc chuyển động được thì là một bộ phận riêng: băng đạn, khóa nòng, báng gập, nắp, ốp, nòng tháo nhanh. Mỗi bộ phận sẽ thành một MeshPart.
 - **Tên:** chữ thường, không dấu, gạch dưới (`than_tren`, `khoa_nong`). Phụ kiện: `pk_<chỗ gắn>_<loại>` (`pk_kinh_4x`, `pk_dau_giam_thanh`).
-- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến; lùi kèm xoay quanh trục nòng (`dict(lui=,xoay=)`); hoặc xoay quanh một trục bất kỳ (`dict(tam=(x,y,z),truc=(x,y,z),xoay=độ,doi=(x,y,z))`, dùng cho ổ quay, búa, cò, báng gập). Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
+- **Chi tiết động** khai trong bảng `MO` của khẩu: tịnh tiến; lùi kèm xoay quanh trục nòng (`dict(lui=,xoay=)`); hoặc xoay quanh một trục bất kỳ (`dict(tam=(x,y,z),truc=(x,y,z),xoay=độ,doi=(x,y,z))`, dùng cho ổ quay, búa, cò, báng gập). Khóa có đuôi `*` (`'nong*'`) áp cho mọi bộ phận có tên bắt đầu như vậy, để cả cụm quay cùng nhau. Bảng `THAO` khai hướng tách từng bộ phận cho ảnh tháo rời.
 - **Chỗ gắn phụ kiện: kính, đầu nòng, băng đạn, báng.** Nhóm gắn dưới nòng (tay cầm đứng, phóng lựu, đèn, chân chống) chủ dự án bỏ ngày 25/12/2026. Súng nhỏ có ít chỗ hơn; chỗ nào súng thật cùng loại không lắp được thì không làm.
 - **Phụ kiện dựng sẵn ở vị trí lắp**, cùng gốc tọa độ với thân, nên đổi phụ kiện là đổi nhóm lưới, không phải căn lại.
 - **Cấu hình mặc định là súng trần dùng được**: có băng đạn, có báng; không kính, không giảm thanh.
