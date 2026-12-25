@@ -1,7 +1,19 @@
 """M134 dạng vác (tên làm việc; tên trong game đặt sau). Luồng "Dựng súng M134 Minigun", 25/12/2026.
 Dáng và số đo đọc từ ảnh mẫu của riêng khẩu này (thiet-ke-2/sung/20-khau/anh-mau/20-m134.png) bằng lưới và chồng bóng dáng.
 x = 0 ở mặt sau nắp đuôi thân máy; z = 0 là trục quay của cụm nòng (trùng trục trục quay của thân máy); 1 = 100 mm.
-Chất: S thép, P thép sáng, N nhựa, C đồng, D đen."""
+Chất: S thép, P thép sáng, N nhựa, C đồng, D đen; R_do cò và nút (nâu gỉ trầm), R_den đèn báo.
+Bộ phận gốc: than_may, truc_quay. Phụ kiện pk_<chỗ>_<loại>, dựng sẵn ở vị trí lắp:
+  nong (cụm sáu nòng: vua, ngan, dai), dau (đầu nòng riêng: chum, lo, khe), tay (khung, doi, long), dan (hop, trong), day (dây đạn),
+  pin (hop, balo), kinh (vong: kính vòng nhện, chỉ khẩu này có). Kính chấm đỏ và thước gập là đồ dùng chung, khai chỗ gắn ở GAN.
+Không theo bốn chỗ gắn thường (giao việc 25/12): không có chỗ gắn đầu nòng dùng chung vì sáu nòng.
+Bề dày ngang (trục Y) mọi bộ phận là số ước theo súng thật cùng loại.
+
+LỖI ĐÃ BIẾT (không mang sang khẩu khác):
+- Ray ngắn trên thân máy không có trong ảnh mẫu; thêm để có chỗ gắn kính dùng chung.
+- Bộ tay nắm "lồng" (tay_long) chỉ vẽ trong ảnh mẫu khi đã lắp lên một thân máy vẽ nhỏ hơn, nên không chồng bóng dáng được; dáng theo ảnh, cỡ theo thân máy thật.
+- Kính vòng trong ảnh mẫu quay mặt sang hông; ở đây quay về phía người bắn như kính vòng thật, nên trùng ảnh thấp.
+- Dây đạn, kính vòng, tay nắm là nét mảnh nên phần trăm trùng thấp (22 đến 59%) dù dáng gần đúng.
+- Lắp đủ vượt trần tam giác TẠM: 5.500 đến 6.600 (thân máy 1.836, mỗi cụm nòng 1.360 đến 1.580, đầu nòng lỗ 1.256, dây đạn 800 đến 830)."""
 from kit import *
 import math,bmesh,bpy
 from mathutils import Vector,Matrix
@@ -93,7 +105,7 @@ def dau_chum(xf):
 def dau_lo(xf):
     bo('pk_dau_lo');x=xf-.05;_vanh_dau(x)
     o=moi(tien,[(x+.85,.38),(x+.9,.48),(x+2.75,.48),(x+2.8,.42),(x+2.8,.2),(x+2.77,.2)],'S',12)
-    dao=[moi(tru,(x+1.15+j*.32,0,0),(x+1.15+j*.32+.001,0,0),.01,'S',4) for j in range(0)]
+    dao=[]
     for j in range(4):
         for i in range(6):
             a=2*math.pi*(i+.5*(j%2))/6+math.pi/12;c=Vector((0,math.sin(a),math.cos(a)))
@@ -105,7 +117,6 @@ def dau_khe(xf):
     bo('pk_dau_khe');x=xf-1.0
     o=moi(tien,[(x,.5),(x+.05,.56),(x+1.0,.56),(x+1.02,.6),(x+1.12,.6),(x+1.14,.56),(x+2.9,.56),(x+2.9,.47),(x+1.2,.47),(x+1.2,.2),(x+1.0,.2)],'S',12)
     dao=[moi(hop3,Vector((x+2.15,0,0))+Vector((0,math.sin(a),math.cos(a)))*.52,(1.1,.13,.13),'S',0) for a in (2*math.pi*(i+.5)/6 for i in range(6))]
-    for d in dao: d.rotation_euler=(0,0,0)
     khoet(o,*dao)
 
 # ---------------- tay nắm (GRIPS & HANDLES) ----------------
@@ -120,7 +131,7 @@ def tay_khung():
     tam(f([(.7,1.3),(.92,1.3),(.9,1.37),(.74,1.37)]),.1,'R_do',0,.006)                         # nút an toàn
     px,pz=O.x+1.78*k,O.z+.72*k
     for q in(-1,1): tru((px,q*.2,pz),(px,q*.3,pz),.1,'S',8)
-    w=.62;ong_cong([(px,-w,pz),(px+.5,-w,pz+1.45),(px+.56,0,pz+1.5),(px+.5,w,pz+1.45),(px,w,pz)],.1,'N',8)
+    w=.62;ong_cong([(px,-w,pz),(px+.75,-w,pz+1.4),(px+.82,0,pz+1.45),(px+.75,w,pz+1.4),(px,w,pz)],.1,'N',8)
     for q in(-1,1): tru((px,q*.3,pz),(px,q*w,pz),.07,'S',6)
 TAY_DOI=Vector((-1.45,0,-.3))     # chân tay cầm gần (bên phải), đôi tay cầm lệch y = -0,72 và +0,72
 def _tay_cam(x,y,z,m='N',k=1.3):
@@ -179,7 +190,7 @@ def _day(P,buoc=.122):
     for i in range(k+1):
         t=i*buoc;j=max(n for n in range(len(d)) if d[n]<=t) if t<d[-1] else len(d)-2;j=min(j,len(P)-2);u=(t-d[j])/max(d[j+1]-d[j],1e-6);p=P[j]+(P[j+1]-P[j])*u
         o=moi(tien,[(0,.058),(.62,.058),(.8,.024)],'C',6);_quay_y(o,p)
-        h=moi(hop,0,0,.1,.13,.15,'S',0,0);_dat(h,p,.12);h2=moi(hop,0,0,.1,.13,.15,'S',0,0);_dat(h2,p,-.24)
+        h=moi(hop,0,0,.1,.13,.2,'S',0,0);_dat(h,p,.1)
 def _quay_y(o,p):
     """Đặt vỏ đạn (dựng dọc trục x) nằm theo trục y, tâm tại p, đầu đạn về -y."""
     for v in o.data.vertices: x,y,z=v.co;v.co=(p.x+y,-(x-.4),p.y+z)
@@ -188,7 +199,7 @@ def _dat(o,p,yy):
 DAY_ANH=None    # đường dây đạn theo ảnh mẫu (x,z), tính khi bày theo ảnh mẫu
 def day_dan(theo_anh=False):
     bo('pk_day_dan')
-    P=DAY_ANH if theo_anh else [(2.3,-1.3),(2.45,-1.0),(2.5,-.6),(2.35,-.35),(2.0,-.3)]
+    P=DAY_ANH if theo_anh else [(2.45,-1.42),(2.75,-1.15),(2.85,-.75),(2.6,-.45),(2.15,-.32),(1.75,-.3)]
     _day(P)
     for p in(P[0],P[-1]): hop3((p[0],-.02,p[1]),(.16,.62,.12),'S')
     if not theo_anh:
@@ -205,14 +216,14 @@ def pin_hop(c=PIN,cap=True):
     tru((c.x+L/2,c.y+.3,c.z+.35),(c.x+L/2+.03,c.y+.3,c.z+.35),.04,'R_den',6)
     if cap: ong_cong([(c.x+L/2+.06,c.y-.25,c.z+.3),(c.x+L/2+.3,c.y-.4,c.z+.2),(c.x+1.4,-.4,-.75),(.05,-.33,-.86)],.04,'N',6)   # cáp vào mô tơ
     else: ong_cong([(c.x+L/2+.06,c.y-.25,c.z+.3),(c.x+L/2+.35,c.y-.25,c.z+.35),(c.x+L/2+.4,c.y-.25,c.z+.75),(c.x+L/2-.1,c.y-.25,c.z+.85),(c.x+L/2-.35,c.y-.25,c.z+.66)],.04,'N',6)
-BALO=Vector((-2.6,.4,-1.0))
+BALO=Vector((-3.7,.6,-1.5))     # ba lô đeo lưng: chụp lắp thì đặt đứng sau lưng súng, cách ra cho dễ nhìn
 def pin_balo(c=BALO):
     bo('pk_pin_balo')
     for dx,dy,h in((-.5,0,2.4),(.5,-.35,2.2)):
         x,y,z=c.x+dx,c.y+dy,c.z-(2.4-h)/2;W,D=.9,.75
         than([(x-W/2+a,mc(z+h/2-b,z-h/2,D/2-b*.5,.8,.8,.1,.06,y)) for a,b in((0,.06),(.05,0),(W-.05,0),(W,.06))],'N')
         than([(x-W/2-.03+a,mc(z-h/2+.45,z-h/2-.02,D/2+.03,.8,.8,.1,.1,y)) for a in(0,W+.06)],'N')       # đế cao su
-        for q in(-.2,.2): tien([(z+h/2-.04,.1),(z+h/2+.08,.1),(z+h/2+.1,.07)],'S',8,0,0) if False else tru((x+q,y,z+h/2),(x+q,y,z+h/2+.1),.09,'S',8)
+        for q in(-.2,.2): tru((x+q,y,z+h/2),(x+q,y,z+h/2+.1),.09,'S',8)                          # cọc nối
         tru((x-W/2-.0,y-.1,z+h/2-.4),(x-W/2-.03,y-.1,z+h/2-.4),.04,'R_den',6)
     hop3((c.x,c.y+.5,c.z),(2.0,.12,1.8),'S')                                                     # khung lưng
     for q in(-.6,.6): ong_cong([(c.x+q,c.y+.56,c.z+1.1),(c.x+q,c.y+.9,c.z+1.22),(c.x+q,c.y+1.25,c.z+.85),(c.x+q,c.y+1.3,c.z-.4),(c.x+q,c.y+.62,c.z-1.0)],.06,'N',4)   # quai đeo
@@ -249,7 +260,7 @@ def _dien_day():
     return [tuple(M.nguoc(p,0)[[0,2]]) for p in px],px[0]
 NEO={'nong_vua':((X0,0,0),(871.7,258)),'nong_ngan':((X0,0,0),(826.7,336.7)),'nong_dai':((X0,0,0),(778.3,416.7)),
      'dau_chum':((X0+NONG['vua'][0]-.05,0,0),(1169,329)),'dau_lo':((X0+NONG['vua'][0]-.05,0,0),(1120,406)),'dau_khe':((X0+NONG['vua'][0]-1.0,0,0),(1075,488)),
-     'tay_khung':((TAY_KHUNG.x,0,TAY_KHUNG.z),(245,225)),'tay_doi':((TAY_DOI.x,-.72,TAY_DOI.z),(195,330)),'kinh_vong':((1.5,0,1.77),(754,155)),
+     'tay_khung':((TAY_KHUNG.x,0,TAY_KHUNG.z),(250,217)),'tay_doi':((TAY_DOI.x,-.72,TAY_DOI.z),(195,330)),'kinh_vong':((1.5,0,1.77),(754,155)),
      'dan_hop':(tuple(HOP),(370,597)),'dan_trong':(tuple(TRONG),(524,646)),'pin_hop':(tuple(PIN),(800,606)),'pin_balo':(tuple(BALO),(972,622))}
 try:
     DAY_ANH,_p0=_dien_day();NEO['day_dan']=((DAY_ANH[0][0],-.02,DAY_ANH[0][1]),_p0)
