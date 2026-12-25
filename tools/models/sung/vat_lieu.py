@@ -17,6 +17,11 @@ VAT_LIEU={
  'K2':dict(ten='Amber Lens',kinh=(.75,.33,.14)),
  'K3':dict(ten='Teal Lens',kinh=(.03,.2,.24)),
  'K4':dict(ten='Lamp Glass',kinh=(.5,.58,.62)),
+ 'O':dict(ten='Optic Black Aluminium',mau='474B4E',metallic=.45,roughness=.56),
+ 'K7':dict(ten='Deep Amber Lens',kinh=(.2,.05,.025)),
+ 'K5':dict(ten='Fiber Optic Red',kinh=(.5,.24,.22)),
+ 'K8':dict(ten='Deep Teal Lens',kinh=(.012,.085,.1)),
+ 'K6':dict(ten='Blue Lens',kinh=(.025,.075,.115)),
  'D':dict(ten='Shadow Black',den=True),
 }
 KIEU={'thep':dict(metallic=.6,roughness=.5),'go':dict(metallic=0,roughness=.7,specular=.4),'nhua':dict(metallic=0,roughness=.62,specular=.5),'trong':dict(metallic=0,roughness=.3,specular=.5)}
@@ -64,7 +69,7 @@ def chat(t):
         l.new(tg_.outputs['Object'],mg.inputs[0]);l.new(mg.outputs[0],nn.inputs['Vector']);pp=N('ShaderNodeMath',operation='PINGPONG');pp.inputs[1].default_value=.05;l.new(nn.outputs[0],pp.inputs[0])
         rg=N('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP');rg.inputs[1].default_value=0;rg.inputs[2].default_value=.012;rg.inputs[3].default_value=.26;rg.inputs[4].default_value=0;l.new(pp.outputs[0],rg.inputs[0]);c=mix(c,lin('2E1A12'),rg.outputs[0])   # đường vân mảnh uốn dọc thân
         c=mix(c,lin('2A1810'),ao(.4));c=mon(c,lin('A56A45'),.02,.35);l.new(c,b.inputs['Base Color'])
-    elif t in('S','P','A','C','H') or kieu=='thep':   # Dark Satin Gunmetal: thép xám đen trung tính, bán lì, cạnh mòn sáng
+    elif t in('S','P','A','C','H','O') or kieu=='thep':   # Dark Satin Gunmetal: thép xám đen trung tính, bán lì, cạnh mòn sáng
         c0=lin(vl['mau']);c=mix(c0,[v*.75 for v in c0],nhieu((.1,4,4),.35,.75,3));c=mix(c,[v*.3 for v in c0],ao(.3,.6,.98));c=mon(c,lin('B8BABE'),.012,.35);l.new(c,b.inputs['Base Color'])
     elif 'kinh' in vl:     # mặt kính
         b.inputs['Base Color'].default_value=(*vl['kinh'],1);b.inputs['Roughness'].default_value=.12;return m
