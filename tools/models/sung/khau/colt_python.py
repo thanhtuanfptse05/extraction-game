@@ -20,7 +20,7 @@ LỖI ĐÃ BIẾT:
 - Ảnh mẫu không cùng một phép chiếu cho mọi vật (nòng dài nằm thấp nghiêng hơn nòng ngắn khoảng 2 độ); máy ảnh chọn theo thân.
 - Nòng lắp sẵn trên thân ở ảnh mẫu không có vè và đầu ruồi; bản dựng dùng đúng nòng ngắn có vè và đầu ruồi.
 - Vân khía nhám không dựng (dưới ngưỡng khung): ốp gỗ thay bằng mảng gỗ sẫm có viền, ốp cao su để trơn. Đĩa tròn trên ốp gỗ để trơn, không dấu hiệu.
-- Hãm giật dùng chung thu còn 0,65 lần cho vừa ống nòng. Que đẩy vỏ chỉ có đoạn lộ trước ổ."""
+- Que đẩy vỏ chỉ có đoạn lộ trước ổ."""
 from kit import *
 import phu_kien_chung as C
 import math
@@ -210,13 +210,15 @@ def op_vat():
 
 # ---------------- thanh ray trên sống ----------------
 def ray_tren():
+    """Ray thấp ôm đỉnh sống: má kẹp hai bên sống, mặt ray chỉ cao hơn sống 3,5 mm. Lắp ray thì tháo thước ngắm sau."""
     bo('pk_ray_tren')
-    tam([(.08,.103),(.50,.103),(.50,.142),(.08,.142)],.11,'R_thep',0,.01)                         # đế kẹp trên sống
-    s=mc2(.185,.14,.055,(.085,.172),(.085,.15),.06)
-    than([(-.06,s),(.61,s)],'R_thep')
-    for i in range(8): hop(-.06+.0745*(i+1),.18,.03,.012,.172,'D',0,0)               # rãnh ray
-    oc(.17,.122,.055,.014);oc(.41,.122,.055,.014)
+    for q in(-1,1): tam([(.10,.088),(.13,.076),(.41,.076),(.44,.088),(.44,.125),(.10,.125)],.022,'R_thep',q*(W+.0095),0)
+    s=mc2(RAY,.114,.062,(.092,RAY-.013),(.092,.126),.075)
+    than([(-.01,s),(.60,s)],'R_thep')
+    for i in range(7): hop(-.01+.0763*(i+1),RAY-.002,.03,.010,.17,'D',0,0)               # rãnh ray
+    for x in(.17,.37): chot(x,.099,W+.018,.015,'R_thep',.008,6)
 
+RAY=.158       # mặt trên của ray
 DAI_NONG=dict(ngan=1.09,vua=1.66,dai=2.19)
 KHE_VE=dict(ngan=[.89],vua=[.908,1.196,1.484],dai=[.93,1.27,1.61,1.95])      # tâm các khe trên vè
 PK=dict(nong_ngan=lambda:nong('ngan',1.09,KHE_VE['ngan']),nong_vua=lambda:nong('vua',1.66,KHE_VE['vua']),nong_dai=lambda:nong('dai',2.19,KHE_VE['dai']),
@@ -231,20 +233,21 @@ def dung(ds):
     nong_=next((p[5:] for p in ds if p.startswith('nong_')),'ngan')
     for p in ds:
         if p in PK: PK[p]()
-        elif p.startswith('kinh_'): bo('pk_'+p);C.lap(p[5:],GAN['kinh'])                   # kính dùng chung, cần ray
-        elif p.startswith('dau_'): bo('pk_'+p);C.lap(p[4:],GAN_DAU[nong_],tl=.65)          # đầu nòng dùng chung, thu cho vừa nòng nhỏ
+        elif p.startswith('kinh_'): bo('pk_'+p);C.lap(p[5:],GAN['kinh'],tl=TL_KINH.get(p[5:],1))   # kính dùng chung, cần ray
+        elif p.startswith('dau_'): bo('pk_'+p);C.lap(p[4:],GAN_DAU[nong_])          # đầu nòng dùng chung, cỡ tự theo bán kính nòng
 
 TEN_KHAU='Súng lục ổ quay 6 viên (Colt Python)'
 DAI=2.0
-CAU_HINH={'mac_dinh':['nong_ngan','op_go'],'nong_vua':['nong_vua','op_cao_su','ray_tren','kinh_cham_do_hop'],
-          'nong_dai':['nong_dai','op_vat','ray_tren','kinh_ong_ngan','dau_ham_giat']}
-GAN={'kinh':(.275,0,.185),'dau':(1.09,0,0,.075)}        # theo cấu hình mặc định
-GAN_DAU={k:(v,0,0,.075) for k,v in DAI_NONG.items()}   # tâm miệng nòng theo từng nòng
+CAU_HINH={'mac_dinh':['nong_ngan','op_go'],'nong_vua':['nong_vua','op_cao_su','ray_tren','kinh_cham_do_nho'],
+          'nong_dai':['nong_dai','op_vat','ray_tren','kinh_ong_dai','dau_ham_giat']}
+TL_KINH={'ong_dai':.75}      # ống ngắm súng lục nhỏ hơn ống ngắm súng trường: dài khoảng 157 mm
+GAN={'kinh':(.295,0,RAY),'dau':(1.09,0,0,.064)}        # theo cấu hình mặc định
+GAN_DAU={k:(v,0,0,.064) for k,v in DAI_NONG.items()}   # tâm miệng nòng theo từng nòng
 THAO=dict(nong=(.9,0,0),op=(-.35,0,-.85),ray=(0,0,.5),kinh=(0,0,1.0),dau=(1.2,0,0),ngam_sau=(0,0,.35),bua=(-.35,0,.3),co=(.0,0,-.38),o_quay=(.15,0,-.9),canh_tay=(.8,0,-.6),chot_o=(0,.35,.3))
 MO=dict(bua=dict(tam=(TRUC_BUA[0],0,TRUC_BUA[1]),truc=(0,1,0),xoay=-38),co=dict(tam=(TRUC_CO[0],0,TRUC_CO[1]),truc=(0,1,0),xoay=12),
        o_quay=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-85),canh_tay=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-85))   # búa lên, cò bóp, ổ quay mở sang trái
 BAY={'nong_ngan':((1.09,0,0),(1065,310)),'nong_vua':((1.66,0,0),(1113.3,432.7)),'nong_dai':((2.19,0,0),(1153.3,547.7)),
      'op_go':((-.83,0,-1.021),(84,502)),'op_cao_su':((-.83,0,-1.021),(187,527)),'op_vat':((-.83,0,-1.021),(289,547)),
-     'ray_tren':((.61,0,.16),(879,233))}      # kiểu chụp "so": phụ kiện bày rời đúng chỗ trong ảnh mẫu (điểm trên phụ kiện, điểm ảnh)
+     'ray_tren':((.60,0,.14),(879,233))}      # kiểu chụp "so": phụ kiện bày rời đúng chỗ trong ảnh mẫu (điểm trên phụ kiện, điểm ảnh)
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=13.0,nhin=(.5,0,-.3),a=(1.09,0,0),b=(0,0,0),pa=(781.5,367.5),pb=(575.4,320.4),luoi=(-1.4,1.3,-1.3,.6),
              den=((.6,0,-.4),5.5))
