@@ -599,12 +599,8 @@ local function layDown(model: Model, root: BasePart, way: Vector3, room: number)
 	local center = at + way * math.clamp(room - 3, 0, 2)
 	local offset = root.CFrame:ToObjectSpace(model:GetPivot())
 	model:PivotTo(
-		CFrame.fromMatrix(
-			Vector3.new(center.X, ground + root.Size.Z / 2, center.Z),
-			UP:Cross(way),
-			way,
-			-Vector3.yAxis
-		) * offset
+		CFrame.fromMatrix(Vector3.new(center.X, ground + root.Size.Z / 2, center.Z), UP:Cross(way), way, -Vector3.yAxis)
+			* offset
 	)
 end
 
