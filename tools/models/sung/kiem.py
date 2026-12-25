@@ -11,6 +11,7 @@ for ten in ds:
     G=importlib.import_module(ten)
     for k in('TEN_KHAU','DAI','CAU_HINH','dung','THAO','MO'):
         if not hasattr(G,k): loi.append(f'{ten}: thiếu {k}')
+    loi+=[f'{ten}: {x}' for x in vat_lieu.nap_rieng(G)]
     print(f'\n== {ten}: {getattr(G,"TEN_KHAU","?")}')
     for ch,pk in G.CAU_HINH.items():
         kit.lam_lai();G.dung(pk);tg=kit.hoan_thien();ho=0

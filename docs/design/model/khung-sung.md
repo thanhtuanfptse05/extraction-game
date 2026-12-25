@@ -40,7 +40,7 @@ Súng low-poly đẽo mặt phẳng, tô phẳng từng mặt, cạnh cứng, kh
 
 ## 5. Vật liệu
 
-Mọi khẩu chỉ dùng mã chất có trong `tools/models/sung/vat_lieu.py`; `kiem.py` chặn mã lạ. Cần chất mới (màu gỗ khác, nhựa màu khác) thì thêm một dòng vào tệp đó trong pull request của khẩu ấy, kèm ảnh. Màu có thể đổi theo khẩu; độ nhám, độ kim loại và cách cạnh bắt sáng thì giữ.
+Mọi khẩu dùng mã chất trong bảng dưới. Khẩu có màu riêng (nhựa cát, nhựa ô-liu, băng đạn trong, rằn ri) khai `VAT_LIEU_RIENG` trong tệp của chính nó: chỉ đổi được **màu**, còn độ kim loại và độ nhám lấy theo loại chất (`thep`, `go`, `nhua`, `trong`) để mọi khẩu cùng một chất. `kiem.py` chặn mã lạ và chặn khẩu tự đặt độ nhám.
 
 | Mã | Chất | Màu gốc | Kim loại | Nhám | Ghi chú |
 |---|---|---|---|---|---|

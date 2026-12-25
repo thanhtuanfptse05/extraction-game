@@ -9,6 +9,7 @@ Cần Python 3.11 và Blender dạng module: `pip install bpy==5.3.1`. Chạy t�
 | `kit.py` | Khối dựng dùng chung: mặt cắt, nối mặt cắt, ống, tấm, khoét. Không chứa dáng hay số đo của khẩu nào. |
 | `vat_lieu.py` | Bộ vật liệu cố định của nhóm. Khẩu chỉ ghi mã chất. |
 | `chup.py` | Phòng chụp cố định: đèn, máy ảnh, nền. Kiểu `lap`, `thao`, `mo`, `so`. |
+| `bang.py` | Ghép bảng trình duyệt cùng một kiểu cho mọi khẩu: ảnh mẫu, bản dựng cùng máy ảnh, chồng bóng dáng, các ảnh khác. |
 | `kiem.py` | Kiểm không cần chụp: tam giác từng bộ phận, cạnh hở, mã chất, tên bộ phận. |
 | `do/may_anh.py` | Máy ảnh của một ảnh mẫu: chiếu điểm súng lên ảnh và ngược lại. |
 | `do/luoi.py` | Phủ lưới tọa độ lên ảnh mẫu để đọc số đo. |
@@ -41,6 +42,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | `dung(ds)` | dựng thân và các phụ kiện trong `ds` bằng `kit.py` |
 | `THAO`, `MO` | hướng tách từng bộ phận; vị trí mở của chi tiết động |
 | `ANH_MAU` | máy ảnh của ảnh mẫu: `co`, `yaw`, `pitch`, `xa`, `nhin`, hai mốc `a`, `b` và điểm ảnh `pa`, `pb`, vùng lưới `luoi` |
+| `VAT_LIEU_RIENG` (tùy) | màu riêng của khẩu, mã `R_...`; cách khai ở đầu `vat_lieu.py` |
 | `BAY` (tùy) | chỗ của từng phụ kiện trong ảnh mẫu, khi ảnh mẫu bày phụ kiện rời |
 | đầu tệp | nguồn số đo và mục **LỖI ĐÃ BIẾT** |
 

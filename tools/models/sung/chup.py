@@ -17,7 +17,7 @@ from mathutils import Vector,Matrix
 from bpy_extras.object_utils import world_to_camera_view
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.preferences.addon_enable(module='cycles')
 import kit,vat_lieu,may_anh
-G=importlib.import_module(A.khau);che=A.kieu;ch=A.cau_hinh or next(iter(G.CAU_HINH));px=A.px
+G=importlib.import_module(A.khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR;che=A.kieu;ch=A.cau_hinh or next(iter(G.CAU_HINH));px=A.px
 MA=may_anh.cua(G) if che=='so' else None;BAY=getattr(G,'BAY',None) if che=='so' else None
 G.dung(list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
 def tra(bang,ten):
