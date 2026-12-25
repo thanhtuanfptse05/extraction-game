@@ -111,6 +111,8 @@ def them(bm, mau, loc=(0, 0, 0), rot=(0, 0, 0), s=1, goc_min=38, vien=True):
     bmesh.ops.triangulate(bm, faces=bm.faces)
     if not (mau if isinstance(mau, str) else mau[0]).startswith("#"):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if bm.calc_volume(signed=True) < 0:  # khối mép gập có khi bị lật cả vỏ vào trong
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.verts.ensure_lookup_table()
     mau = [mau] if isinstance(mau, str) else mau
     VO.append(

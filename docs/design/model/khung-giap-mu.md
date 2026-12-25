@@ -18,6 +18,7 @@ Tuán duyệt ngày 25/12/2026 (D-119): 12 giáp thân và 12 mũ dòng quân s�
 |---|---|---|
 | `Than` của giáp | UpperTorso | giữa thân, z = 3 |
 | `VaiT`, `VaiP` (bản nặng) | LeftUpperArm, RightUpperArm | x = 1,5 và -1,5, z = 3 |
+| `Lung` của giáp (tấm và đồ gài sau lưng) | UpperTorso, ẩn khi đeo balo | giữa thân, z = 3 |
 | `Than` của mũ | Head | giữa đầu, z = 4,62 |
 
 Trong Blender người nhìn về -Y nên tay trái nằm ở +X. Đầu mặc định của Roblox là chuẩn để đo mũ. Chưa kiểm với người chơi thân cao, thân gầy hay đầu cỡ khác: kiểm khi đưa vào Studio.
@@ -46,18 +47,18 @@ Icon chụp từ bản đủ chi tiết của cùng công thức, theo `khung-ic
 
 | Mã | Tên | Tệp | Cỡ (stud) | Tam giác | Viền | Số mảnh |
 |---|---|---|---|---|---|---|
-| GT1 | Giáp Tân binh | `q1g` | 2,29 x 1,66 x 2,19 | 1387 | 1205 | 2 |
-| GT2 | Giáp Trinh sát rừng | `q2g` | 2,16 x 1,63 x 2,45 | 1827 | 1637 | 2 |
-| GT3 | Giáp Bộ binh sa mạc, nhẹ | `q3ag` | 2,29 x 1,62 x 2,51 | 1660 | 1543 | 2 |
-| GT4 | Giáp Bộ binh sa mạc, nặng | `q3bg` | 4,46 x 1,81 x 2,51 | 3169 | 3181 | 6 |
-| GT5 | Giáp Lính thủy đánh bộ, nhẹ | `q4ag` | 2,29 x 1,61 x 2,23 | 1339 | 1257 | 2 |
-| GT6 | Giáp Lính thủy đánh bộ, nặng | `q4bg` | 4,43 x 1,66 x 2,25 | 2836 | 2794 | 6 |
-| GT7 | Giáp Người nhái, nhẹ | `q5ag` | 2,20 x 1,58 x 2,30 | 1708 | 1464 | 2 |
-| GT8 | Giáp Người nhái, nặng | `q5bg` | 4,50 x 2,02 x 2,26 | 3238 | 3079 | 6 |
-| GT9 | Giáp Chống khủng bố, nhẹ | `q6ag` | 2,28 x 1,81 x 2,17 | 1489 | 1207 | 2 |
-| GT10 | Giáp Chống khủng bố, nặng | `q6bg` | 4,61 x 1,91 x 2,36 | 2854 | 2600 | 6 |
-| GT11 | Giáp Đặc chủng, nhẹ | `q7ag` | 2,24 x 1,85 x 2,31 | 1989 | 1851 | 2 |
-| GT12 | Giáp Đặc chủng, nặng | `q7bg` | 4,61 x 2,24 x 2,50 | 3433 | 3323 | 6 |
+| GT1 | Giáp Tân binh | `q1g` | 2,29 x 1,66 x 2,19 | 1387 | 1207 | 4 |
+| GT2 | Giáp Trinh sát rừng | `q2g` | 2,16 x 1,63 x 2,45 | 1837 | 1648 | 4 |
+| GT3 | Giáp Bộ binh sa mạc, nhẹ | `q3ag` | 2,29 x 1,62 x 2,51 | 1670 | 1559 | 4 |
+| GT4 | Giáp Bộ binh sa mạc, nặng | `q3bg` | 4,46 x 1,81 x 2,51 | 3189 | 3206 | 8 |
+| GT5 | Giáp Lính thủy đánh bộ, nhẹ | `q4ag` | 2,29 x 1,61 x 2,23 | 1341 | 1267 | 4 |
+| GT6 | Giáp Lính thủy đánh bộ, nặng | `q4bg` | 4,43 x 1,66 x 2,25 | 2887 | 2859 | 8 |
+| GT7 | Giáp Người nhái, nhẹ | `q5ag` | 2,20 x 1,58 x 2,30 | 1722 | 1472 | 4 |
+| GT8 | Giáp Người nhái, nặng | `q5bg` | 4,50 x 2,02 x 2,26 | 3267 | 3090 | 8 |
+| GT9 | Giáp Chống khủng bố, nhẹ | `q6ag` | 2,28 x 1,81 x 2,17 | 1490 | 1207 | 4 |
+| GT10 | Giáp Chống khủng bố, nặng | `q6bg` | 4,61 x 1,91 x 2,36 | 2858 | 2606 | 8 |
+| GT11 | Giáp Đặc chủng, nhẹ | `q7ag` | 2,24 x 1,85 x 2,31 | 1998 | 1857 | 4 |
+| GT12 | Giáp Đặc chủng, nặng | `q7bg` | 4,61 x 2,24 x 2,50 | 3448 | 3345 | 8 |
 | MU1 | Mũ Tân binh | `q1m` | 1,92 x 1,82 x 1,62 | 1648 | 1438 | 2 |
 | MU2 | Mũ Trinh sát rừng | `q2m` | 1,90 x 1,73 x 1,60 | 1795 | 1590 | 2 |
 | MU3 | Mũ Bộ binh sa mạc, nhẹ | `q3am` | 1,90 x 1,72 x 1,58 | 1612 | 1453 | 2 |

@@ -4,7 +4,7 @@
 
 Mã: <bộ>g là giáp thân, <bộ>m là mũ, ví dụ q4ag, q4am. Ra: <mã>.json, <mã>-mau.png, <mã>-chat.png, <mã>.so.json.
 Toạ độ theo người R15 dạng khối (chân z = 0, trước -Y): giáp lấy gốc giữa thân, mũ lấy gốc giữa đầu.
-Phần: Than (gắn UpperTorso), VaiT và VaiP (giáp vai, gắn hai UpperArm), Mu là phần Than của món mũ (gắn Head).
+Phần: Than (gắn UpperTorso), VaiT và VaiP (giáp vai, gắn hai UpperArm), Lung (tấm và đồ gài sau lưng, ẩn khi đeo balo), Mu là phần Than của món mũ (gắn Head).
 """
 
 import argparse
@@ -46,11 +46,33 @@ def loc(bo, loai):
             continue
         if loai == "g" and abs(cx) > 1.12:
             v["phan"] = "VaiT" if cx > 0 else "VaiP"  # người nhìn về -Y nên tay trái ở +X
+        elif loai == "g" and lo[1] > 0.5:
+            v["phan"] = "Lung"
         giu.append(v)
+    tra_dan(giu)
     for p, x in (("VaiT", 1.5), ("VaiP", -1.5)):
         if any(v["phan"] == p for v in giu):
             khoi7.PHAN[p] = {"cha": "Than", "goc": (x, 0, 3)}
+    if any(v["phan"] == "Lung" for v in giu):
+        khoi7.PHAN["Lung"] = {"cha": "Than", "goc": GOC["g"]}
     khoi7.VO[:] = giu
+
+
+def tra_dan(vo):
+    """Đường gân, vạch in thẳng trên lưng áo (không nằm trên tấm nào) thuộc về Than, để còn đó khi Lung ẩn."""
+    hop = [([min(p[i] for p in v["dinh"]) for i in range(3)], [max(p[i] for p in v["dinh"]) for i in range(3)]) for v in vo]
+    ao = [h for v, h in zip(vo, hop) if v["phan"] == "Than" and not v.get("dan")]
+    tam = [h for v, h in zip(vo, hop) if v["phan"] == "Lung" and not v.get("dan")]
+    for v, (lo, hi) in zip(vo, hop):
+        if v["phan"] != "Lung" or not v.get("dan"):
+            continue
+        x, z = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
+
+        def nam_tren(ds):
+            return any(a[0] <= x <= b[0] and a[2] <= z <= b[2] and lo[1] - 0.06 < b[1] <= hi[1] + 0.02 for a, b in ds)
+
+        if nam_tren(ao) and not nam_tren(tam):
+            v["phan"] = "Than"
 
 
 def khong_dau(ten):
@@ -58,6 +80,16 @@ def khong_dau(ten):
     t = unicodedata.normalize("NFD", ten.replace("đ", "d").replace("Đ", "D"))
     t = "".join(c for c in t if c.isascii() and (c.isalnum() or c == " "))
     return "".join(x[0].upper() + x[1:] for x in t.split())
+
+
+def dich_lung(vo, dau=1):
+    """Đưa phần Lung ra xa lúc nướng, để bóng và hình của nó không in lên lưng giáp (chỗ lộ ra khi đeo balo)."""
+    for v in vo:
+        v["dinh"] = [p + Vector((0, 3 * dau, 0)) for p in v["dinh"]]
+
+
+def ban_du_roi(ma):
+    return ban_du(ma, lambda vo: dich_lung([v for v in vo if v["phan"] == "Lung"]))
 
 
 def dang_ky():
@@ -71,14 +103,9 @@ def dang_ky():
             khoi7.MON[bo + loai] = (f, {"ten": ("Giap" if loai == "g" else "Mu") + khong_dau(tt["ten"]), "rong": 1.0, "giua": GOC[loai], "sai": 0.014})
 
 
-def ban_du(ma, sua=None):
-    """Bản đủ chi tiết, cùng gốc với bản nhẹ, một lưới có màu theo mặt. sua(danh sách vỏ) chỉnh trước khi gộp."""
-    khoi7.NHE[0] = False
-    loc(ma[:-1], ma[-1])
-    khoi7.NHE[0] = True
-    if sua:
-        sua(khoi7.VO)
-    g = Vector(GOC[ma[-1]])
+def gop_du(goc):
+    """Gộp mọi vỏ đang có trong khoi7.VO thành một lưới, màu theo mặt, dời gốc về `goc`."""
+    g = Vector(goc)
     d, m, mau = [], [], []
     for v in khoi7.VO:
         n = len(d)
@@ -97,10 +124,20 @@ def ban_du(ma, sua=None):
     return o
 
 
-def nuong_chi_tiet(ma, ra, co):
-    """Bắn từ bản nhẹ (đã trải UV trong cảnh) vào bản đủ, chỗ trúng thì thay màu của bản nhẹ."""
+def ban_du(ma, sua=None):
+    """Bản đủ chi tiết, cùng gốc với bản nhẹ, một lưới có màu theo mặt. sua(danh sách vỏ) chỉnh trước khi gộp."""
+    khoi7.NHE[0] = False
+    loc(ma[:-1], ma[-1])
+    khoi7.NHE[0] = True
+    if sua:
+        sua(khoi7.VO)
+    return gop_du(GOC[ma[-1]])
+
+
+def nuong_chi_tiet(ma, ra, co, lam_du=ban_du):
+    """Bắn từ bản nhẹ (đã trải UV trong cảnh) vào bản đủ (lam_du(ma)), chỗ trúng thì thay màu của bản nhẹ."""
     thap = bpy.data.objects["gop"]
-    cao = ban_du(ma)
+    cao = lam_du(ma)
     im = bpy.data.images.new("cao", co, co, alpha=True)
     im.generated_color = (0, 0, 0, 0)
     for vm in thap.data.materials:
@@ -152,9 +189,12 @@ if __name__ == "__main__":
         qua = so["tam_giac"] > TRAN[k][0] or so["tam_giac_vien"] > TRAN[k][1]
         hong |= bool(so["vo_hong"]) or qua
         print("@@", ma, so["ten"], so["co_stud"], so["tam_giac"], "+", so["tam_giac_vien"], "mảnh", so["so_manh"], "QUÁ TRẦN" if qua else "", "HỎNG " + str(so["vo_hong"])[:300] if so["vo_hong"] else "", flush=True)
+        lung = [v for t, q in manh.items() if t.split("_")[0] == "Lung" for v in q["vo"]]
+        dich_lung(lung)
         uv = dung.nuong(ma, manh, a.ra, CO[k], a.khong_nuong, 4)
         if not a.khong_nuong:
-            print("   trúng", round(nuong_chi_tiet(ma, a.ra, CO[k]), 3), flush=True)
+            print("   trúng", round(nuong_chi_tiet(ma, a.ra, CO[k], ban_du_roi), 3), flush=True)
+        dich_lung(lung, -1)
         dl = {"ma": ma, "co": so["co_stud"], "khop": khop, "manh": {t: dung.gop(q, uv.get(t), khop[t.split("_")[0]]["goc"]) for t, q in manh.items()}}
         for duoi, x in ((".json", dl), (".so.json", {**so, "khop": khop})):
             with open(os.path.join(a.ra, ma + duoi), "w", encoding="utf-8") as f:
