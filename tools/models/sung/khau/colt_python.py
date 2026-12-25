@@ -12,19 +12,17 @@ Chất: S thép, P thép sáng, C đồng, D đen, G gỗ, R_cao_su cao su ốp,
 
 LỖI ĐÃ BIẾT:
 - Bề dày ngang (trục Y) là số ước theo súng thật, không đọc được từ một ảnh ba phần tư.
-- Mở ổ quay và lên búa xoay quanh trục riêng (không phải trục nòng), mà chup.py chỉ xoay quanh trục nòng. Tạm thời dung()
-  tự dựng tư thế mở khi chup.py chạy kiểu `mo` (hàm _mo bên dưới); bảng MO để trống. Chờ luồng giữ khung thêm trục xoay riêng.
 - Ảnh mẫu bày khối đầu của nòng rời dài hơn trên khẩu lắp sẵn khoảng 0,05 đến 0,1; bản dựng theo khẩu lắp sẵn.
 - Ảnh mẫu không cùng một phép chiếu cho mọi vật (nòng dài nằm thấp nghiêng hơn nòng ngắn khoảng 2 độ); máy ảnh chọn theo thân.
 - Không dựng huy hiệu tròn trên ốp gỗ và vân khía nhám trên ốp: huy hiệu là dấu hãng, vân khía nhỏ dưới ngưỡng khung.
 - Ốp tay cầm bày rời trong ảnh mẫu vẽ nhỏ hơn khung tay cầm khoảng 15%; bản dựng giữ cỡ vừa khung, nên chồng bóng ốp rời thấp.
 - Nòng lắp sẵn trên thân ở ảnh mẫu không có đầu ruồi; bản dựng dùng đúng nòng ngắn có đầu ruồi.
 - Máy ảnh: góc xoay thừa 0,91 độ (lệch 38, chúc 17, cách 13); chúc 18,2 cho góc xoay thừa 0 nhưng bóng dáng trùng kém hơn.
-- Hãm giật dùng chung quá to so với ống nòng 15 mm, chưa lắp vào cấu hình nào; đã báo luồng giữ khung.
+- Hãm giật dùng chung thu còn 0,65 lần cho vừa ống nòng 15 mm.
 - Vỏ đạn trong buồng là đĩa đồng mỏng, ổ quay mở thì thấy. Que đẩy vỏ chỉ có đoạn lộ trước ổ, phần trong ống dưới nòng không dựng."""
 from kit import *
 import phu_kien_chung as C
-import math,sys
+import math
 from mathutils import Matrix,Vector
 
 VAT_LIEU_RIENG={'R_cam':dict(ten='Orange Sight Insert',kieu='nhua',mau='A9532C'),
@@ -193,11 +191,6 @@ DAI_NONG=dict(ngan=1.09,vua=1.66,dai=2.19)
 PK=dict(nong_ngan=lambda:nong('ngan',1.09,1),nong_vua=lambda:nong('vua',1.66,3),nong_dai=lambda:nong('dai',2.19,4),
         op_go=op_go,op_cao_su=op_cao_su,op_vat=op_vat,ray_tren=ray_tren)
 
-def _mo():
-    """Tư thế mở (tạm, xem LỖI ĐÃ BIẾT): búa lên, cò bóp, ổ quay cùng cánh tay mở sang trái 85 độ."""
-    _xoay(PARTS['bua'],-38,TRUC_BUA);_xoay(PARTS['co'],12,TRUC_CO)
-    _xoay(PARTS['o_quay']+PARTS['canh_tay'],-85,TRUC_O,'X')
-
 def dung(ds):
     khung();bua();co();o_quay();canh_tay();chot_o()
     if 'ray_tren' not in ds or (BAY and set(ds)==set(BAY)): ngam_sau()          # ray gắn thì thay thước ngắm sau
@@ -208,17 +201,17 @@ def dung(ds):
     for p in ds:
         if p in PK: PK[p]()
         elif p.startswith('kinh_'): bo('pk_'+p);C.lap(p[5:],GAN['kinh'])                   # kính dùng chung, cần ray
-        elif p.startswith('dau_'): bo('pk_'+p);C.lap(p[4:],GAN_DAU[nong_])                 # đầu nòng dùng chung
-    if len(sys.argv)>2 and sys.argv[2]=='mo': _mo()
+        elif p.startswith('dau_'): bo('pk_'+p);C.lap(p[4:],GAN_DAU[nong_],tl=.65)          # đầu nòng dùng chung, thu cho vừa nòng nhỏ
 
 TEN_KHAU='Súng lục ổ quay 6 viên (Colt Python)'
 DAI=2.0
 CAU_HINH={'mac_dinh':['nong_ngan','op_go'],'nong_vua':['nong_vua','op_cao_su','ray_tren','kinh_cham_do_hop'],
-          'nong_dai':['nong_dai','op_vat','ray_tren','kinh_ong_ngan']}
+          'nong_dai':['nong_dai','op_vat','ray_tren','kinh_ong_ngan','dau_ham_giat']}
 GAN={'kinh':(.275,0,.185),'dau':(1.09,0,0,.075)}        # theo cấu hình mặc định
 GAN_DAU={k:(v,0,0,.075) for k,v in DAI_NONG.items()}   # tâm miệng nòng theo từng nòng
 THAO=dict(nong=(.9,0,0),op=(-.35,0,-.85),ray=(0,0,.5),kinh=(0,0,1.0),dau=(1.2,0,0),ngam_sau=(0,0,.35),bua=(-.35,0,.3),co=(.0,0,-.38),o_quay=(.15,0,-.9),canh_tay=(.8,0,-.6),chot_o=(0,.35,.3))
-MO={}
+MO=dict(bua=dict(tam=(TRUC_BUA[0],0,TRUC_BUA[1]),truc=(0,1,0),xoay=-38),co=dict(tam=(TRUC_CO[0],0,TRUC_CO[1]),truc=(0,1,0),xoay=12),
+       o_quay=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-85),canh_tay=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-85))   # búa lên, cò bóp, ổ quay mở sang trái
 BAY={'nong_ngan':((1.09,0,0),(1065,310)),'nong_vua':((1.66,0,0),(1113.3,432.7)),'nong_dai':((2.19,0,0),(1153.3,547.7)),
      'op_go':((-.83,0,-1.021),(84,502)),'op_cao_su':((-.83,0,-1.021),(187,527)),'op_vat':((-.83,0,-1.021),(289,547)),
      'ray_tren':((.61,0,.16),(879,233))}      # kiểu chụp "so": phụ kiện bày rời đúng chỗ trong ảnh mẫu (điểm trên phụ kiện, điểm ảnh)
