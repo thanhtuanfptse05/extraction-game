@@ -83,14 +83,14 @@ def xuat(khau,ra,anh=None):
             doi=[c for c in chon if any((t in co_bo[c,a])!=(t in co_bo[c,b]) for a in chon[c] for b in chon[c])]
             if all(t in co_bo[c,co[c]] for c in doi): s.add(t)
         return s|{f'pk_{c}_{l}' for c,l in co.items() if l}
-    MD=du([]);RI={}
+    MD=du(next(iter(getattr(G,'CAU_HINH',{}).values()),[]));RI={}      # hai lớp này dùng cấu hình đầu tiên; lớp so ảnh mẫu chỉ cần thân
     for ten,bang in(('Tháo rời',G.THAO),(getattr(G,'TEN_MO','Kéo khóa nòng, tháo băng'),G.MO)):
         RI[ten]=nhom(ten,sc.collection)
         for t in sorted(bo_phan(MD)): v=tra(bang,t);bay(t,RI[ten],chuyen(v) if v is not None else Matrix())
     B=getattr(G,'BAY',{})                                                   # khẩu chưa khai BAY thì lớp này chỉ có thân súng
     if hasattr(G,'ANH_MAU'):
         ten='So với ảnh mẫu';RI[ten]=nhom(ten,sc.collection);MA=may_anh.cua(G)
-        for t in sorted(bo_phan(MD)):
+        for t in sorted(bo_phan(du([]))):
             if not t.startswith('pk_'): bay(t,RI[ten])
         for p,((x,y,z),px) in B.items():
             q=MA.sau(px);t='pk_'+p

@@ -67,7 +67,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | Tên | Là gì |
 |---|---|
 | `TEN_KHAU`, `DAI` | tên mô tả và chiều dài (1 = 100 mm) |
-| `CAU_HINH` | các bộ phụ kiện có tên; cấu hình đầu là mặc định |
+| `CAU_HINH` | các bộ phụ kiện có tên; cấu hình đầu là mặc định, lớp xem tháo rời và lớp mở (`MO`) cũng dùng nó |
 | `LOP` | lớp súng: `luc`, `lien`, `truong` (cỡ cổ nòng, cỡ giảm thanh) |
 | `DIEM` | điểm gắn và điểm game: tên -> `(x,y,z)` hoặc `((x,y,z), hướng ra)` |
 | `DIEM_THEO` (tùy) | điểm gắn dời theo món đang lắp, cho khẩu có nòng thay được: `{'nong':{'dai':{'Mount_Muzzle':(x,y,z),'MuzzlePoint':(x,y,z)},...}}`. Cổ nòng chuẩn nằm trên món nòng; ví dụ `khau/khoi_thu_nong.py` |
