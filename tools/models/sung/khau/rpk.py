@@ -35,7 +35,7 @@ VAT_LIEU_RIENG={'R_thep':dict(ten='Stamped Steel',kieu='thep',mau='676A6F'),'R_n
                 'R_bakelit':dict(ten='Orange Bakelite',kieu='nhua',mau='925030'),'R_den':dict(ten='Grip Polymer',kieu='nhua',mau='2E2F31'),
                 'R_nham':dict(ten='Grip Texture',kieu='nhua',mau='1E1F20'),'R_ranh':dict(ten='Groove Shadow',kieu='nhua',mau='141516'),
                 'R_khoa':dict(ten='Bolt Carrier',kieu='thep',mau='77797D'),'R_cao_su':dict(ten='Eyecup Rubber',kieu='nhua',mau='1E1F20'),
-                'R_kinh':dict(ten='Scope Glass (opaque)',kieu='nhua',mau='1A2430')}   # khẩu không có lưới thấu kính riêng: mặt kính PSO in như mặt đục tối
+                'R_kinh':dict(ten='Scope Glass',kieu='trong',mau='0C2430',mo=.95)}   # mặt kính PSO in cùng vỏ (công cụ in bỏ qua chất K của món riêng)
 # Ổ khớp riêng. dan: miệng giếng đạn ở đáy thân máy (z = -0,28), lòng giếng 62 x 21 mm, sâu 20 mm tới chỗ môi băng.
 # bang: chuôi báng hai bậc cắm vào lòng đuôi thân máy, sâu 47 mm, lòng 32 x 21 mm quanh gốc.
 KHOP=dict(dan=dict(sau=.2,rong=(.31,.105)),bang=dict(sau=.47,rong=(.16,.105)),hong=dict(sau=.03,rong=(.12,.5)))
@@ -297,7 +297,7 @@ def kinh_pso(B,truc=(0,-.17,.67)):
     B.ra('cao_su','R_cao_su',B.tru(B.tien([(dx-2.0,.2),(dx-1.97,.225),(dx-1.86,.225),(dx-1.84,.21)],c,n=12),B.tien([(dx-2.05,.16),(dx-1.8,.16)],c,n=12)),.003,1500)
     # chân kẹp: tấm ngàm đuôi én ôm ray, vách đứng, thanh ngang dưới ống kính, hai vòng ôm ống, cần khóa và núm siết
     m=B.dun([(-.5,-.13),(.5,-.13),(.5,.13),(-.5,.13)],-.004,.07,vat=.012)
-    m=B.gop(m,B.dun([(-.45,.13),(.45,.13),(.38,dz-.22),(-.38,dz-.22)],0,.07,vat=.012))                                 # vách đứng
+    m=B.gop(m,B.tru(B.dun([(-.45,.13),(.45,.13),(.3,dz-.22),(-.3,dz-.22)],0,.07,vat=.012),B.dun(H.cham([(-.2,.2),(.2,.2),(.14,dz-.3),(-.14,dz-.3)],.03),-.1,.2)))   # vách đứng có ô khoét nhẹ
     m=B.gop(m,B.hop(-.42,.42,dy-.1,.07,dz-.26,dz-.16,.012))                                                           # thanh ngang
     for a in(-.3,.3):
         m=B.gop(m,B.tru(B.tien([(dx+a-.07,.19),(dx+a+.07,.19)],c,n=12),B.tien([(dx+a-.1,.149),(dx+a+.1,.149)],c,n=12)))
