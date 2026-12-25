@@ -8,8 +8,20 @@ Bộ phận gốc: khung, khoa_truot, an_toan, nong, bua, co, lay_khoa. Nòng v�
 khóa trượt ôm dưới nòng và lùi khi bắn. Phụ kiện pk_<chỗ gắn>_<loại>: optay (ốp tay cầm), dan (băng đạn), nong (nòng thay).
 Kính ngắm, hãm giật, giảm thanh: dùng chung (phu_kien_chung.py, luồng Thiết kế súng); ở đây chỉ khai chỗ gắn GAN.
 
+Máy ảnh của ảnh mẫu: lệch 33 độ, chúc 16,5 độ, chiếu gần song song; góc xoay thừa -0,25 độ. Góc gợi ý 38/17 không khớp ảnh này
+(cạnh dài của thân dốc 0,16 đến 0,20 trên ảnh, góc 38/17 cho 0,23). Thân trùng bóng dáng ảnh mẫu 89,5% khi bỏ phụ kiện bày rời
+(do/chong.py với --vung 395,240,880,552 cho 85%, vì khung đó lấn vào hai băng đạn bày rời).
+
 LỖI ĐÃ BIẾT:
-- (đang dựng)"""
+- Bề dày ngang (trục Y) là số ước. Ảnh mẫu không thật đúng hình học: mặt đầu nòng trông hẹp hơn bề dày ước, mép trên khóa trượt nhô dần về trước
+  và mặt trên nòng hạ dần về trước. Ở đây theo ảnh: mặt trên khóa trượt cao dần 4 mm, mặt trên nòng hạ 3,5 mm.
+- Đầu ruồi thấp hơn ảnh mẫu khoảng 3 mm (ảnh mẫu vẽ đầu ruồi cao vượt hẳn khe ngắm sau).
+- Giếng băng đạn sâu 38 mm, kém đạn thật 2 mm, để thành trước và sau tay cầm còn đủ dày.
+- Ảnh mẫu cho thấy lòng tay cầm tối khi chưa lắp ốp; bản dựng sáng hơn vì đèn phòng chụp chiếu vào lòng giếng.
+- Ốp đen trơn: mặt nhám lấm tấm của ảnh mẫu là vân bề mặt, không dựng. Ốp cao su là hai tấm và một dải bọc trước có gờ ngón tay, không liền một khối.
+- Búa chỉ có một vị trí: kiểu mo không xoay được quanh trục ngang, nên khi khóa trượt lùi, búa nằm trong khóa trượt.
+- Khối đầu nòng rộng 26 mm, cao 38 mm, không tròn: chân trùm của đầu nòng dùng chung lộ một chút trên mặt khối.
+- Trong dung(), kiểu so được nhận ra bằng việc có cả hai băng đạn (BAY bày mọi phụ kiện): khi đó vẫn dựng nòng gốc cạnh nòng dài."""
 from kit import *
 import math
 WS,WK,WT,WG=.14,.13,.05,.11      # nửa bề dày: khóa trượt, khung trên, vòng cò, khung tay cầm (số ước)
@@ -121,8 +133,8 @@ CAU_HINH={'mac_dinh':['optay_tron','dan_7'],'go':['optay_go','dan_7','kinh_cham_
           'giam_thanh':['optay_tron','dan_dai','kinh_holo','dau_giam_thanh'],'tran':[]}
 GAN={'kinh':(1.71,0,.17),'dau':(2.44,0,0,.062)}
 GAN_THEO_CAU_HINH={'nong_dai':{'dau':(2.84,0,0,.062)}}
-THAO=dict(khoa_truot=(-.6,0,.55),an_toan=(-.6,-.45,.85),nong=(.45,0,1.0),bua=(-.45,0,.25),co=(.1,-.5,-.25),lay_khoa=(.35,-.6,-.1),optay=(-1.0,0,-.15),dan=(.5,0,-1.35))
-MO=dict(khoa_truot=(-.4,0,0),an_toan=(-.4,0,0),dan=(0,0,-.9))
+THAO=dict(khoa_truot=(-.25,0,.42),an_toan=(-.25,-.35,.62),nong=(.3,0,.8),bua=(-.35,0,.2),co=(.05,-.4,-.15),lay_khoa=(.3,-.45,-.05),optay=(-.75,0,-.1),dan=(.35,0,-.95))
+MO=dict(khoa_truot=(-.3,0,0),an_toan=(-.3,0,0),dan=(0,0,-.9))      # khóa trượt lùi 30 mm, băng đạn rút xuống
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 33 độ, chúc 16,5 độ, gần như chiếu song song. Mốc a: tâm miệng nòng (lỗ nòng trong ảnh),
 # b: trục nòng ở đuôi khóa trượt (lấy theo hướng các cạnh dài của thân, dốc 0,18).
 ANH_MAU=dict(co=(1344,756),yaw=33,pitch=16.5,xa=100.0,nhin=(1.2,0,0),a=(2.45,0,0),b=(0,0,0),pa=(854.5,358.75),pb=(448,285.6),luoi=(-.4,2.6,-1.4,.5),
