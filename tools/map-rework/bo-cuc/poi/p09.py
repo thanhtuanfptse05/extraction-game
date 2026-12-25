@@ -8,7 +8,6 @@ p.many(("pump", 3070, -304, 90), ("pump", 3070, -296, 90), ("sign_gas", 3073, -3
 p.Z("B", "Cửa hàng", [(3010, -326), (3048, -326), (3048, -282), (3010, -282)], "betong")
 p.house("Cửa hàng", 3030, -304, 90, "kem", 4, 3, "S1 S2 N0", None, "roof_32_san", parts=[],
         furn=[(0, "N", -4, "shelf_goods"), (0, "N", 4, "fridge"), (0, "N", 8, "fridge"), (0, "W", 1, "counter"), (0, "E", 7, "loot_cabinet"), (0, "E", -1, "shelf_goods"), (0, "N", 13, "loot_safe"), (0, "S", -12, "loot_drawer")])
-p.P("sign_shop", 3043.4, -304, 90, 12.4)
 p.many(("trash", 3046, -284, 0), ("gas_cylinder", 3046, -322, 90))
 p.Z("C", "Xưởng rửa xe", [(3012, -276), (3084, -276), (3084, -222), (3012, -222)], "betong")
 p.house("Xưởng rửa xe", 3040, -248, 0, "lam", 4, 3, "E1 W1 N1 S2", None, "roof_32_lam", furn=[(0, "N", 6, "shelf_tall"), (0, "S", -6, "workbench"), (0, "S", 12, "loot_locker"), (0, "N", 12.5, "loot_chest"), (0, "N", -12, "tires")])

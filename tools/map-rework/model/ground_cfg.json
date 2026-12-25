@@ -17,7 +17,7 @@
    "name": "north",
    "label": "Trục bắc",
    "surface": "asphalt",
-   "width": 16,
+   "width": 14,
    "points": [
     [
      1546.2,
@@ -2260,8 +2260,8 @@
   {
    "name": "south",
    "label": "Trục nam",
-   "surface": "asphalt",
-   "width": 16,
+   "surface": "dirt",
+   "width": 12,
    "points": [
     [
      1546.2,
@@ -4393,7 +4393,7 @@
    "name": "ben",
    "label": "Bến cá",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      1964.1,
@@ -4505,7 +4505,7 @@
    "name": "camp",
    "label": "Trại ven hồ",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      3103.0,
@@ -4765,7 +4765,7 @@
    "name": "tower",
    "label": "Tháp nước",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      2422.8,
@@ -4845,7 +4845,7 @@
    "name": "village",
    "label": "Làng tre",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      1765.3,
@@ -4997,7 +4997,7 @@
    "name": "weir",
    "label": "Đập cũ",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      2621.3,
@@ -5257,7 +5257,7 @@
    "name": "radio",
    "label": "Đài radio",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      3092.4,
@@ -5405,7 +5405,7 @@
    "name": "orchard",
    "label": "Đường rừng",
    "surface": "dirt",
-   "width": 9,
+   "width": 10,
    "points": [
     [
      1640.3,
@@ -5796,8 +5796,8 @@
   {
    "name": "pass",
    "label": "Đường đèo",
-   "surface": "asphalt",
-   "width": 12,
+   "surface": "dirt",
+   "width": 10,
    "points": [
     [
      2817.7,
@@ -6094,6 +6094,6 @@
    ]
   }
  ],
- "_note": "Be rong duong la so TAM (truc chinh 16, duong deo 12, nhanh dat 9); do lai RoadTile trong Studio truoc khi dung that.",
+ "_note": "Bề rộng đường lấy từ số đo map cũ ngày 25/12/2026 (trục bắc nhựa 13,25 đến 13,75; trục nam đất 11,75 đến 12,5; nhánh đất 7,5 đến 10,75), làm tròn lên.",
  "sand_width": 6.5
 }

@@ -22,7 +22,7 @@ CHO = [
     ("T4", "Trại sườn đồi hồ", "Quanh hồ", 2098, 250, "da"),
     ("T5", "Trại đông bắc", "Đông", 3091, -799, "xe"),
     ("T6", "Trại dốc xưởng", "Đông", 3253, 365, "xe"),
-    ("T7", "Trại đầu mỏ", "Nam", 3072, 800, "da"),
+    ("T7", "Trại đầu mỏ", "Nam", 3074, 802, "da"),
     ("T8", "Trại đông cầu bắc", "Đông", 2648, -531, "go"),
     ("O1", "Hang sau đồi gỗ", "Tây bắc", 1840, -715, "da"),
     ("O2", "Hang bãi xe", "Tây bắc", 1596, -48, "go"),

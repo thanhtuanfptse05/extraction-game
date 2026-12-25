@@ -8,7 +8,7 @@ p.Z("B", "Xóm bắc", [(1498, 684), (1652, 684), (1652, 738), (1498, 738)], "da
 p.house("Nhà trưởng làng", 1569, 706, 0, "tre", 3, 3, "S1 E1", None, "roof_24_la", furn=[(0, "N", -7, "bed"), (0, "N", 0.5, "loot_cabinet"), (0, "N", 7.5, "shelf_books"), (0, "S", 8, "loot_safe"), (0, "W", 5, "table")])
 p.house("Nhà bắc", 1532, 712, 12, "tre", 3, 3, "S1 W1", None, "roof_24_la", furn=[(0, "N", -7, "bed"), (0, "N", 0, "stove"), (0, "N", 7, "loot_drawer"), (0, "E", 6, "sack_pile")])
 p.house("Nhà đông bắc", 1606, 698, 0, "tre", 3, 3, "S1 N1", None, "roof_24_la", furn=[(0, "W", 5, "bed"), (0, "N", -7.5, "loot_locker"), (0, "E", 0, "shelf_tall"), (0, "E", 7, "stool")])
-p.many(("fence_tre", 1552, 716, 0), ("fence_tre", 1552, 696, 0), ("basket", 1600, 712, 0), ("hay_stack", 1588, 730, 0), ("barrels", 1554, 706, 0), ("loot_bag", 1548, 700, 0), ("woodpile", 1510, 734, 0), ("fence_tre", 1508, 698, 90), ("cart", 1644, 726, 0))
+p.many(("fence_tre", 1552, 716, 0), ("fence_tre", 1552, 696, 0), ("basket", 1600, 712, 0), ("hay_stack", 1588, 730, 0), ("barrels", 1554, 706, 0), ("loot_bag", 1548, 700, 0), ("woodpile", 1510, 734, 0), ("fence_tre", 1508, 698, 90), ("cart", 1644, 726, 0), ("crates", 1634, 700, 0))
 p.Z("C", "Xóm tây", [(1478, 742), (1540, 742), (1540, 838), (1478, 838)], "dat")
 p.house("Nhà tây", 1506, 764, 90, "tre", 3, 3, "S1 E1", None, "roof_24_la", furn=[(0, "N", -7, "bed"), (0, "N", 0, "loot_chest"), (0, "W", 4, "table"), (0, "N", 7, "sack_pile")])
 p.house("Nhà tây nam", 1514, 814, 80, "tre", 3, 3, "S1 N1", None, "roof_24_la", furn=[(0, "W", -4, "bed"), (0, "W", 5, "stove"), (0, "E", 4, "loot_locker")])
