@@ -1,11 +1,12 @@
 """Đợt 6: điểm rút là trạm dừng của một đoàn thợ săn đi xe địa hình (Tuán yêu cầu 25/12).
 
-Bên có điểm rút thấy xe, lều, khói hiệu. Người khác thấy `lum_*` đúng chỗ, đúng cỡ hai chiếc xe: đá và bụi rậm. Hai bên
+Bên có điểm rút thấy xe, trại, cột sáng. Người khác thấy `lum_*` đúng chỗ, đúng cỡ hai chiếc xe: đá và bụi rậm. Hai bên
 dùng chung một khối va chạm nên chỗ nấp công bằng. Màu bạc hà chỉ dùng cho dấu hiệu rút. Đầu xe quay về +X.
 Không có hòm hay thùng nhỏ nào trên xe: người chơi dễ nhầm là đồ lục được.
 """
 import math
-from kitlib import PAL, mix
+from kitlib import T
+from mathutils import Vector
 from models_b1 import C, OLIVE
 
 REG = []
@@ -179,8 +180,8 @@ def mai_bat(m):
     n = 5
     for i in range(n):
         x = -5 + i * 2.0
-        m.prism([(0, 7.9), (0, 7.65), (-6.5, 6.15), (-6.5, 6.4)], x, x + 2.0, BAT() if i % 2 else 'do_gach', plane='yz', j=0.03)
-        m.prism([(-6.5, 6.4), (-6.5, 5.55), (-6.62, 5.55), (-6.62, 6.4)], x, x + 2.0, BAT() if i % 2 else 'do_gach', plane='yz', j=0.03, dv=-0.05)
+        m.prism([(0, 7.9), (0, 7.65), (-6.5, 6.15), (-6.5, 6.4)], x, x + 2.0, C('cay_oliu', 'nghe', 0.5 + 0.12 * (i % 2)), plane='yz', j=0.05)
+        m.prism([(-6.5, 6.4), (-6.5, 5.55), (-6.62, 5.55), (-6.62, 6.4)], x, x + 2.0, C('cay_oliu', 'nghe', 0.5 + 0.12 * (i % 2)), plane='yz', j=0.05, dv=-0.05)
     for x in (-4.8, 4.8):
         m.box(x - 0.14, x + 0.14, -6.35, -6.07, 0, 6.2, 'go_dam')
         L = math.hypot(2.0, 5.5) / 2
@@ -231,28 +232,55 @@ def noi_treo(m):
     m.cyl(0, 0, 2.2, 0.75, 1.0, DARK(0.7), n=8, r2=0.95); m.cyl(0, 0, 3.2, 1.05, 0.16, 'thep', n=8)
 
 
-@model('hero_landmarks', ground=False, note='vong rut: coc nho treo co, ban kinh 6')
-def vong_rut(m):
-    n = 12; R = 6.0
-    for i in range(n):
-        a = 2 * math.pi * i / n; b = 2 * math.pi * (i + 1) / n
-        x, y = R * math.cos(a), R * math.sin(a); x2, y2 = R * math.cos(b), R * math.sin(b)
-        m.boxc(x, y, 0, 0.3, 0.3, 1.5, 'go_dam', rot=math.degrees(a))
-        L = math.hypot(x2 - x, y2 - y); g = math.degrees(math.atan2(y2 - y, x2 - x))
-        with m.push(at=(x, y, 1.3), rot=(0, 0, g)):
-            m.box(0, L, -0.05, 0.05, -0.05, 0.05, 'vang_nhat', j=0.0)
-            for t in (0.3, 0.7):
-                m.prism([(L * t - 0.4, 0), (L * t, -0.8), (L * t + 0.4, 0)], -0.04, 0.04, MINT if (i + (t > .5)) % 2 == 0 else 'trang_nga', plane='xz', j=0.0)
+def cong(m, diem, col, n=6, **k):
+    """Khối cong thon dần (ngà, sừng): diem = [(x, y, z, bán kính)] từ gốc tới ngọn."""
+    P = [Vector(d[:3]) for d in diem]
+    vs = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        a = t.cross(Vector((0, 0, 1)) if abs(t.z) < 0.95 else Vector((0, 1, 0))).normalized()
+        b = t.cross(a)
+        vs += [tuple(p + (a * math.cos(2 * math.pi * q / n) + b * math.sin(2 * math.pi * q / n)) * diem[i][3]) for q in range(n)]
+    fs = [tuple(range(n))[::-1], tuple(range(len(vs) - n, len(vs)))]
+    for i in range(len(P) - 1):
+        fs += [(i * n + q, i * n + (q + 1) % n, (i + 1) * n + (q + 1) % n, (i + 1) * n + q) for q in range(n)]
+    return m.part(vs, fs, col, **k)
 
 
-@model('hero_landmarks', ground=False, ao=0.0, note='khoi hieu bac ha: trong game la hieu ung, ban nay de xem dang')
-def khoi_hieu(m):
-    m.cyl(0, 0, 0, 0.4, 1.3, 'do_dao_cu', n=8); m.cyl(0, 0, 1.3, 0.3, 0.2, 'vang_nhat', n=8)
-    z, r, x, y = 2.0, 0.7, 0.0, 0.0
-    k = 0
-    while z < 120:
-        m.blob(x, y, z, r, mix(PAL[MINT], PAL['trang_nga'], min(0.35, z / 300)), squash=(1, 1, 0.92), rough=0.14, rot=(k * 40, k * 25, k * 70), j=0.03)
-        z += r * 1.15; r = min(5.0, r * 1.1); x += 0.012 * z + m.rng.uniform(-.3, .3); y += 0.004 * z + m.rng.uniform(-.3, .3); k += 1
+@model('hero_landmarks', ground=False, note='vong rut: sau nga thu cam quanh, da ria va la ban tren dat, ban kinh 6')
+def vong_san(m):
+    for i in range(6):
+        with m.push(rot=(0, 0, 60 * i)):  # ngà cong ra ngoài rồi khum vào trong
+            cong(m, [(6.1, 0, -0.1, 0.52), (6.9, 0, 1.6, 0.48), (7.1, 0, 3.3, 0.38), (6.6, 0, 4.9, 0.25), (5.7, 0, 6.0, 0.06)], C('trang_nga', 'vang_nhat', 0.5), j=0.03)
+            cong(m, [(6.62, 0, 1.0, 0.6), (6.9, 0, 1.6, 0.58), (6.98, 0, 2.05, 0.55)], 'go_dam', j=0.03)
+            m.prism([(-0.25, -1.5), (0.25, -1.5), (0.28, 0), (-0.28, 0)], 0, 0.08, MINT, plane='yz', j=0.02, local=T((6.32, 0, 1.75), (0, 14, 0)))
+            m.blob(6.2, 0.75, 0.2, 0.7, 'da_dam', squash=(1, 1, 0.75), flat=-0.4, j=0.05)
+            m.blob(6.1, -0.7, 0.15, 0.6, 'da_sang', squash=(1, 1, 0.7), flat=-0.4, j=0.05)
+        for k in range(1, 4):
+            a = math.radians(60 * i + 15 * k)
+            m.blob(6.05 * math.cos(a), 6.05 * math.sin(a), 0.05, 0.62, 'da_sang' if k % 2 else 'da_dam', squash=(1.1, 0.9, 0.5), flat=-0.3, rot=(0, 0, math.degrees(a)), j=0.05)
+    # la bàn ghép bằng gỗ và đá trên mặt đất
+    m.cyl(0, 0, 0.05, 4.5, 0.08, C('dat_nen', 'go_dam', 0.35), n=16, j=0.0)
+    m.cyl(0, 0, 0.05, 4.1, 0.11, 'dat_nen', n=16, j=0.0)
+    for i in range(8):
+        L, w, z = (3.9, 0.62, 0.23) if i % 2 == 0 else (2.4, 0.5, 0.19)
+        sang, toi = (MINT, C(MINT, 'muc_tim', 0.55)) if i % 2 == 0 else ('vang_nhat', 'go_dam')
+        with m.push(rot=(0, 0, 45 * i)):
+            m.prism([(0, 0), (L, 0), (w, w)], 0.05, z, sang, j=0.0)
+            m.prism([(0, 0), (w, -w), (L, 0)], 0.05, z, toi, j=0.0)
+    m.cyl(0, 0, 0.05, 0.5, 0.26, 'nghe', n=8, j=0.0)
+
+
+@model('hero_landmarks', note='den hieu: chan go ba canh, long den co tinh the bac ha; cot sang la hieu ung trong game')
+def den_hieu(m):
+    for a in (90, 210, 330):
+        with m.push(rot=(0, 0, a)):
+            cong(m, [(2.0, 0, -0.1, 0.2), (0.55, 0, 4.2, 0.17), (0.62, 0, 6.6, 0.13)], 'go_dam', n=5, j=0.04)
+            m.box(0.4, 0.75, -0.26, 0.26, 3.95, 4.5, 'go_nhat', j=0.03)
+    m.cyl(0, 0, 4.2, 0.95, 0.35, 'nghe', n=8, r2=1.15); m.cyl(0, 0, 4.55, 1.0, 0.12, DARK(), n=8, j=0.0)
+    with m.push(at=(0, 0, 4.6)):
+        cong(m, [(0, 0, 0, 0.35), (0, 0, 0.75, 0.62), (0, 0, 1.5, 0.45), (0, 0, 2.1, 0.05)], MINT, j=0.0)
+    m.tube(0, 0, 6.45, 0.95, 0.72, 0.25, 'nghe', n=8)
 
 
 @model('terrain_ground', ground=False, ao=0.0, note='nen dat dam phang va vet banh xe, chi ben co diem rut thay')
