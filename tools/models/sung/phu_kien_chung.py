@@ -3,7 +3,7 @@ Cách dùng trong tệp của một khẩu:
     import phu_kien_chung as C
     bo('pk_kinh_holo'); C.lap('holo',GAN['kinh'])
     bo('pk_dau_giam_thanh'); C.lap('giam_thanh',GAN['dau'])
-Gốc của kính: giữa mặt trên của ray. Gốc của đầu nòng: tâm miệng nòng (món trùm lùi về sau 0,15). Đơn vị: 1 = 100 mm. Nòng nhỏ: C.lap('ham_giat',GAN['dau'],tl=.6).
+Gốc của kính: giữa mặt trên của ray. Gốc của đầu nòng: tâm miệng nòng (món trùm lùi về sau 0,1 đến 0,15). Đơn vị: 1 = 100 mm. GAN['dau'] có số thứ tư là bán kính nòng, cỡ đầu nòng tự theo nòng.
 Mọi số đo trong hàm tính từ đáy chân kẹp và mép sau chân kẹp; hàm lap() dời về gốc.
 LỖI ĐÃ BIẾT: bề dày ngang là số ước từ mặt trước lộ trong ảnh; vạch chia, chữ, hoa văn nhỏ trong ảnh không dựng."""
 from kit import *
@@ -181,10 +181,12 @@ def hai_nac():
     for x,h in((.425,.262),(.74,.258)): tru((x,-.23,h),(x,-.241,h),.013,'P',4)
     _cung(-.21,-.09,.19,.232,z,50,'S',3);_cung(.755,.865,.19,.228,z+.006,50,'S',3)          # hai thước ngắm phụ trên lưng ống
     tam([(-.205,.64),(-.18,.73),(-.145,.73),(-.095,.64)],.05,'S',0,0);tru((.81,0,.64),(.81,0,.735),.032,'S',6,.02)
-def giam_thanh(r=.2,L=1.95):
-    """Ống giảm thanh tròn (ảnh mẫu AK-47)."""
-    o=moi(tien,[(-.15,.13),(-.02,.13),(0,r*1.12),(.03,r*1.2),(.36,r*1.2),(.4,r*.97),(L*.57,r*.97),(L*.575,r),(L-.02,r),(L,r*.93)],'S',12);khoet(o,moi(tien,[(L-.25,.05),(L+.1,.05)],'D',8),moi(tien,[(-.3,.095),(-.02,.095)],'D',8))
-    tien([(L-.26,.05),(L-.25,.05)],'D',8);ong(.24,.27,r*1.23,r*.9,'S',12)
+CO_GIAM_THANH=dict(truong=(.195,1.6),lien=(.175,1.45),luc=(.155,1.2))      # bán kính, chiều dài theo cỡ súng: trường và bắn tỉa, tiểu liên, súng lục (số TẠM theo ống thật)
+def giam_thanh(co='truong',rn=.09):
+    """Ống giảm thanh tròn (ảnh mẫu AK-47): đuôi thuôn từ nòng ra, không có cổ chuông. rn: bán kính nòng."""
+    r,L=CO_GIAM_THANH[co];c=max(rn*1.12,.08);r=max(r,rn*1.5)
+    o=moi(tien,[(-.1,c),(0,c),(.09,r*.9),(.12,r*1.04),(.34,r*1.04),(.37,r*.97),(L*.57,r*.97),(L*.575,r),(L-.03,r),(L,r*.9)],'S',12);khoet(o,moi(tien,[(L-.25,.05),(L+.1,.05)],'D',8),moi(tien,[(-.3,rn*.95),(-.03,rn*.95)],'D',8))
+    tien([(L-.26,.05),(L-.25,.05)],'D',8)
 def chup_lua():
     """Chụp lửa lồng chim (ảnh mẫu M4A1)."""
     o=moi(tien,[(-.15,.115),(-.02,.115),(0,.135),(.05,.135),(.06,.115),(.09,.115),(.1,.138),(.14,.138),(.15,.115),(.18,.115),(.2,.14),(.56,.145),(.6,.135)],'S',10)
@@ -195,15 +197,27 @@ def ham_giat():
     khoet(o,*[moi(hop,x,.0,.1,.2,.6,'D',0,0) for x in(.35,.5,.65)],moi(tien,[(.6,.055),(.9,.055)],'D',8),*[moi(tru,(x,0,.1),(x,0,.3),.028,'D',6) for x in(.425,.575)])
 KINH=dict(holo=.35,cham_do_ong=.275,ong_ngan=.42,ong_dai=.48,lang_kinh=.5,phan_xa=.285,cham_do_nho=.275,cham_do_hop=.29,lang_tru=.295,hai_nac=.37)   # x giữa chân kẹp
 DAU=('giam_thanh','chup_lua','ham_giat')
-def lap(ten,goc,mau=None,tl=1.,**kw):
+# Khoảng nén chân nâng (z dưới, z trên, hạ bao nhiêu), tính từ đáy chân kẹp. Mặc định kính nằm sát ray; cao=True giữ chân nâng.
+HA=dict(holo=(.16,.745,.09),cham_do_ong=(.13,.34,.17),phan_xa=(.145,.3,.13),ong_dai=(.23,.38,.12),lang_kinh=(.165,.285,.06),cham_do_nho=(.12,.435,.06),cham_do_hop=(.123,.459,.06))
+CO_DAU=dict(ham_giat=(.74,.125),chup_lua=(.8,.115))                     # cỡ nhỏ nhất, bán kính cổ của món gốc
+def lap(ten,goc,mau=None,tl=1.,cao=False,**kw):
     """Dựng món `ten` vào bộ phận đang mở, dời về chỗ gắn `goc` của khẩu.
+    goc của đầu nòng có số thứ tư là bán kính nòng: cỡ món tự theo nòng, không cần tl.
     mau: đổi vỏ sang mã chất khác (giảm thanh màu cát). Mặc định vỏ kính là 'O' (nhôm đen của kính), đầu nòng là 'S'.
-    tl: phóng hay thu cả món quanh chỗ gắn (đầu nòng cho nòng súng nhỏ)."""
-    ds=PARTS[CUR[0]];n=len(ds);globals()[ten](**kw);x,y,z=goc[:3];mau=mau or ('O' if ten in KINH else None);dich=Vector((x,y,z))
+    cao: kính có chân nâng; chỉ dùng cho súng báng thẳng hàng nòng, ray thấp (kiểu M4). Súng khác để mặc định.
+    co: cỡ giảm thanh, 'truong' (mặc định), 'lien' (tiểu liên), 'luc' (súng lục).
+    tl: phóng hay thu cả món quanh chỗ gắn; đặt tl thì bỏ phần tự theo nòng."""
+    ds=PARTS[CUR[0]];n=len(ds);x,y,z=goc[:3];rn=goc[3] if len(goc)>3 else .09
+    if ten=='giam_thanh': kw.setdefault('rn',rn/tl)
+    elif ten in CO_DAU and tl==1: k,c=CO_DAU[ten];tl=max(k,rn*1.08/c)
+    globals()[ten](**kw);mau=mau or ('O' if ten in KINH else None);dich=Vector((x,y,z))
     if ten in KINH: dich-=Vector((KINH[ten],0,RAY))*tl
+    ha=None if cao else HA.get(ten)
     for o in ds[n:]:
         if mau and o['chat']=='S': o['chat']=mau
         o['vat']*=tl
         for q in [o]+[m.object for m in o.modifiers if m.type=='BOOLEAN']:
+            if ha:
+                for v in q.data.vertices: v.co.z-=ha[2]*min(1,max(0,(v.co.z-ha[0])/(ha[1]-ha[0])))
             if tl!=1: q.data.transform(Matrix.Scale(tl,4))
             q.location=dich
