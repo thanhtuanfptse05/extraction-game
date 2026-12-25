@@ -13,7 +13,10 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Ảnh mẫu tự mâu thuẫn ở vài chỗ (mặt trên thân hơi dốc về sau, ống lên đạn nhỏ dần về trước): thân ở đây giữ mặt trên phẳng, ống hai bậc.
 - Ốp ray: bỏ hàng ray trên cùng vì đụng ống lên đạn (ảnh mẫu vẽ ray trên ở chỗ ống lên đạn nằm).
 - Dấu đỏ và chữ trên cụm cò không dựng (giao việc). Tay lên đạn đặt chếch lên trên như ảnh, không gập ở hông trái như súng thật.
-- Bề dày ngang (trục Y) mọi bộ phận là số ước theo súng thật cùng loại."""
+- Đơn giản hơn ảnh mẫu: đế báng rút là tấm vát (ảnh mẫu cong và có khối ôm phức tạp hơn), ô lõm trên giếng đạn, rãnh dọc ống lên đạn,
+  mặt đẽo trên tay cầm. Màu: mặt trên ống lên đạn sáng hơn ảnh mẫu khoảng 40 trên thang 255 (vệt sáng của đèn), các mặt hông lệch dưới 18.
+- Bề dày ngang (trục Y) mọi bộ phận là số ước theo súng thật cùng loại.
+Tự kiểm 25/12/2026: thân trùng ảnh mẫu 89,9% (che nhãn chữ và ốp ray nằm sát); tam giác thân trần 2.324, lắp đủ tối đa 5.316; cạnh hở 0."""
 from kit import *
 import math
 import phu_kien_chung as C
