@@ -10,10 +10,19 @@ Phụ kiện pk_<chỗ gắn>_<loại>, dựng sẵn ở vị trí lắp. Chỗ 
 Kính ngắm, giảm thanh tròn, hãm giật trong ảnh mẫu do luồng "Thiết kế súng" dựng chung; ở đây chỉ khai GAN.
 Không dựng chữ V và tam giác logo trên thân. Tay cầm dưới nòng (UNDERBARREL) không làm.
 
+Máy ảnh: lệch 38 độ, chúc 15 độ (dò lưới lệch 26 đến 42, chúc 13 đến 24 bằng phần trùng bóng dáng; 38/15 và 34/15 ngang nhau, giữ lệch 38
+của loạt ảnh; độ dốc ray trong ảnh 11,9 độ cũng ra chúc khoảng 15,5). Mép bóng dáng phía trước đọc ở mặt hông xa (y dương), mép sau
+và mép dưới đọc ở mặt hông gần, nên mỗi điểm đổi về tọa độ súng trên đúng mặt phẳng của nó (do/may_anh.py, nguoc).
+Băng đạn ngả 15 độ, đáy lùi về sau: đọc từ độ nghiêng của dải gân trước giếng đạn.
+
 LỖI ĐÃ BIẾT:
-- Bề dày ngang (trục Y) là số ước theo súng thật: thân trên 48 mm, thân dưới 54 mm, tay cầm 32 mm, ray 21 mm.
+- Bề dày ngang (trục Y) là số ước theo súng thật: thân trên 48 mm, hộp giảm giật 54 mm, ray 21 mm. Tay cầm 24 mm và dải gân trước
+  giếng đạn 24 mm mỏng hơn súng thật (khoảng 30 mm) vì ảnh mẫu cho thấy mặt trước của chúng rất hẹp; mặt trước thân trên vát
+  thu vào 72% cũng vì lý do đó.
 - Báng gập và thước ngắm gập xoay quanh trục đứng hoặc trục ngang; chup.py chỉ có trượt và xoay quanh trục nòng, nên vị trí gập
-  được dựng thành cấu hình riêng `gap_gon` thay vì nằm trong MO.
+  được dựng thành cấu hình riêng `gap_gon` thay vì nằm trong MO. Cò chỉ trượt lùi, chưa xoay quanh chốt.
+- Ốp ray dài 220 mm theo ảnh mẫu, nòng dài thêm 205 mm khi lắp ốp: số theo ảnh, súng thật bản nòng dài còn dài hơn.
+- Ốp ray đúng trần 800 tam giác của một phụ kiện (khoét 12 lỗ thật, ray 20 răng).
 """
 from kit import *
 import math
