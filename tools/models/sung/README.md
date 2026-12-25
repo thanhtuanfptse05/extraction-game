@@ -2,12 +2,17 @@
 
 Khung phong cách: [`docs/design/model/khung-sung.md`](../../../docs/design/model/khung-sung.md). Đọc khung trước; thư mục này chỉ là công cụ của khung.
 
-Cần Python 3.11 và Blender dạng module: `pip install bpy==5.3.1`. Chạy từ gốc repo.
+Cần Blender dạng module và vài thư viện: `pip install bpy==5.3.1 scikit-image shapely scipy pillow`. Chạy từ gốc repo.
 
 | Tệp | Việc |
 |---|---|
 | `kit.py` | Khối dựng dùng chung: mặt cắt, nối mặt cắt, ống, tấm, khoét. Không chứa dáng hay số đo của khẩu nào. |
 | `vat_lieu.py` | Bộ vật liệu cố định của nhóm. Khẩu chỉ ghi mã chất. |
+| `khoi_nhe.py` | Khối cho bản nhẹ (lưới vào game): ép, tiện, nối vòng, vát góc, cộng trừ khối thật, `don()` dọn mặt thừa. Đưa vào bộ phận bằng `kit.them`. |
+| `khoi_net.py` | Khối cho bản nét (bản gốc nhiều tam giác): mép bo thật, khía, ốc lục giác. |
+| `vat_net.py` | Công thức vật liệu của bản nét, cùng mã chất với `vat_lieu.py`. |
+| `in_chi_tiet.py` | In chi tiết bản nét sang bản nhẹ, ghi `assets/models/sung/<khẩu>/<bộ phận>.blend`. |
+| `phu_kien_nhe.py`, `phu_kien_net.py` | Bản nhẹ và bản nét của kính, đầu nòng dùng chung: ví dụ đầy đủ nhất của cách làm này. |
 | `chup.py` | Phòng chụp cố định: đèn, máy ảnh, nền. Kiểu `lap`, `thao`, `mo`, `so`. |
 | `bang.py` | Ghép bảng trình duyệt cùng một kiểu cho mọi khẩu: ảnh mẫu, bản dựng cùng máy ảnh, chồng bóng dáng, các ảnh khác. |
 | `phu_kien_chung.py` | 10 kính và 3 đầu nòng dùng chung cho mọi khẩu, gọi bằng `lap(tên, điểm gắn)`. `khau/bo_phu_kien_chung.py` bày cả bộ để kiểm và chụp. |
@@ -27,6 +32,7 @@ Cần Python 3.11 và Blender dạng module: `pip install bpy==5.3.1`. Chạy t�
 python tools/models/sung/kiem.py                                # mọi khẩu, mọi cấu hình
 python tools/models/sung/kiem_khop.py khoi_thu_khop             # chuẩn khớp, mọi món, mọi cặp
 python tools/models/sung/kiem_lap.py mau_khoa_nong              # phụ kiện lắp có đúng cỡ không
+python tools/models/sung/in_chi_tiet.py khoi_thu_khop --thu     # in nhanh ảnh 512; bỏ --thu khi gửi duyệt
 python tools/models/sung/chup.py khoi_thu_khop lap kinh_dai --goc ngang   # và --goc tren
 python tools/models/sung/do/goc_may.py giai --doc 12.7 --elip 0.48
 python tools/models/sung/do/goc_may.py kiem <khẩu>
@@ -55,6 +61,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | `LAP_DUOC`, `MAC_DINH` | mọi món từng chỗ gắn nhận được; món mặc định của chỗ gắn khi trống |
 | `than_sung(co)` | dựng thân; `co` cho biết chỗ gắn nào đang có món gì (gập thước ngắm khi có kính) |
 | `PK` | món riêng của khẩu: `dict(dan={'30': hàm}, ...)`, mỗi hàm dựng **quanh gốc tọa độ** |
+| `NET` | bản nét: `dict(than=hàm, dan_30=hàm, ...)`, hàm khai bằng `khoi_net.M(...)`; bộ phận không có thì tự lấy bản nhẹ làm bản nét |
 | `TRUC_MON` (tùy) | trục lúc dựng món của một chỗ gắn, khi khớp không theo hướng chuẩn (báng ôm thân máy); cách khai ở đầu `khop.py` |
 | `MOC` | mốc kiểm góc máy ảnh: `[((x,y,z), (px,py), 'tên'), ...]` từ số đo súng thật |
 | `THAO`, `MO` | hướng tách từng bộ phận; vị trí mở của chi tiết động |

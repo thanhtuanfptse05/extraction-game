@@ -5,10 +5,12 @@ Cách dùng trong tệp của một khẩu:
     bo('pk_dau_giam_thanh'); C.lap('giam_thanh',GAN['dau'])
 Gốc của kính: giữa mặt trên của ray. Gốc của đầu nòng: tâm miệng nòng (món trùm lùi về sau 0,1 đến 0,15). Đơn vị: 1 = 100 mm. GAN['dau'] có số thứ tư là bán kính nòng, cỡ đầu nòng tự theo nòng.
 Mọi số đo trong hàm tính từ đáy chân kẹp và mép sau chân kẹp; hàm lap() dời về gốc.
+Món có tên trong phu_kien_nhe.MON là bản mặt vát đã chốt (bản nét ở phu_kien_net.py, in bằng in_chi_tiet.py); món còn lại là bản tạm, sẽ dựng lại.
 LỖI ĐÃ BIẾT: bề dày ngang là số ước từ mặt trước lộ trong ảnh; vạch chia, chữ, hoa văn nhỏ trong ảnh không dựng."""
 from kit import *
 from kit import CUR,_xong
 import khop as K
+import phu_kien_nhe as H,in_chi_tiet as I
 RAY=K.RAY_KEP                              # chân kẹp ăn xuống dưới mặt ray bấy nhiêu (chuẩn khớp)
 def _chan(x1,x2,w,h,m='S',vit=(),kep=None):
     """Chân kẹp ray: khối có rãnh dọc ở đáy, vát mép trên, vít hai bên. kep: các đoạn (x1,x2) có má kẹp xuống tới đáy; ngoài đoạn đó đáy cao hơn."""
@@ -61,28 +63,6 @@ def _vong_diem(R,m):
     for a,b in zip(V,V[1:]):
         for j in range(n): bm.faces.new((a[j],a[(j+1)%n],b[(j+1)%n],b[j]))
     return _xong(bm,m)
-def holo():
-    """Kính toàn ảnh khung vuông (ảnh mẫu MP5)."""
-    _chan(0,.7,.145,.135,kep=((0,.23),(.5,.7)));_vit(.1,.075,.145,.04);_vit(.6,.075,.145,.04)
-    o=moi(tam,[(-.13,.16),(-.09,.42),(-.02,.56),(0,.64),(.02,.735),(.35,.745),(.39,.66),(.43,.5),(.6,.3),(.6,.16)],.41,'N',0,.035)
-    khoet(o,moi(tam,[(-.3,.43),(-.3,.685),(1,.685),(1,.43)],.3,'D',0,.03),moi(hop,.45,.62,.12,.42,.3,'D',0,0))
-    hop(.3,.557,.015,.26,.305,'K3',0,0);hop(.03,.557,.015,.26,.305,'K',0,0)
-    than([(.42,mc(.44,.165,.17,.62,.8,.28,.12)),(.79,mc(.44,.165,.175,.62,.8,.28,.12)),(.85,mc(.4,.2,.14,.62,.8,.28,.12))],'N')
-    hop(.6,.445,.42,.014,.05,'D',0,0)
-    for x,z in((.05,.4),(.335,.34)):
-        _nut(x,-.195,-.212,z,.082,'S',10);_nut(x,-.205,-.216,z,.055,'D',10);_nut(x,-.21,-.23,z,.034,'S',8,.022)
-    for x,z in((.04,.2),(.52,.215)): _nut(x,-.2,-.212,z,.024,'S',6)
-def cham_do_ong():
-    """Kính chấm đỏ ống ngắn, chân cao (ảnh mẫu MP5)."""
-    _chan(0,.525,.115,.118,kep=((0,.17),(.375,.525)));_vit(.07,.062,.115,.03,lo=1);_vit(.445,.062,.115,.03,lo=1);z=.505
-    o=moi(hop,.275,.23,.49,.26,.17,'S',0,0);khoet(o,moi(hop,.5,.225,.5,.185,.122,'D',0,0))
-    B=lambda k:mc2(z+.15*k,z-.165*k,.062*k,(.142*k,z+.065*k),(.142*k,z-.075*k),.088*k)
-    than([(-.005,B(.93)),(.03,B(1)),(.55,B(1))],'S')                                       # thân: lưng phẳng, vai vát rộng, hông đứng
-    tien([(-.035,.14),(.03,.15)],'S',14,z);_kinh(-.034,z,.105,'K7',12)
-    tien([(.54,.158),(.615,.16),(.635,.15),(.635,.124),(.585,.124)],'S',12,z);_kinh(.6,z,.102,'K7',12)
-    _xoay((.137,0,.64),'z',[(0,.082),(.016,.074),(.078,.074)],'S',10);_xoay((.137,0,.718),'z',[(-.01,.04),(.002,.04)],'D',6)
-    _xoay((.38,-.1,z),'y',[(0,.15),(.058,.15),(.068,.12),(.12,.112)],'S',14);hop(.375,z,.016,.15,.01,'D',-.218,0,-35)
-    _xoay((.112,-.12,.495),'y',[(0,.062),(.052,.046)],'S',8);hop(.112,.495,.012,.04,.008,'D',-.17,0,-35)
 def _cum_num(x,z,rt,z_dinh,r_nut,y_nut,ru=.16):
     """Cụm núm chỉnh giữa ống: khối phình, núm trên, núm phải."""
     tien([(x-ru*.95,ru*.72),(x-ru*.5,ru),(x+ru*.5,ru),(x+ru*.95,ru*.72)],'S',8,z)
@@ -96,39 +76,6 @@ def ong_ngan():
         tien([(a,.152),(b,.152)],'S',10,z);hop((a+b)/2,.24,b-a,.24,.16,'S',0,0)
         tru(((a+b)/2,-.12,z+.055),((a+b)/2,-.15,z+.062),.022,'D',4)
     _cum_num(.61,z,.103,.735,.107,.215)
-def ong_dai():
-    """Kính ống dài hai đầu loe (ảnh mẫu Kar98k)."""
-    w=.15;z=.59
-    for a in(0,.7):
-        _chan(a,a+.26,w,.24);_vit(a+.09,.11,w,.045,lo=0)
-        for q in(-1,1): tam([(a+.05,.2),(a+.2,.2),(a+.17,.52),(a+.05,.52),(a+.03,.33)],.05,'S',q*.105,0)
-    hop(.48,.145,.48,.11,.2,'S',0,0)
-    for x in(.03,.76): tien([(x,.145),(x+.17,.145)],'S',12,z);tru((x+.085,-.12,z+.055),(x+.085,-.15,z+.06),.022,'D',4)
-    tien([(-.53,.2),(-.25,.2),(.0,.11),(1.05,.11),(1.32,.195),(1.57,.198),(1.57,.165),(1.49,.165)],'S',12,z);_kinh(-.528,z,.15,'K',10);_kinh(1.505,z,.152,'K6',12)
-    _cum_num(.5,z,.1,.865,.115,.215)
-def lang_kinh():
-    """Kính lăng kính 4x thân đúc, sợi sáng trên lưng, miệng cắt chéo (ảnh mẫu M4A1)."""
-    _chan(0,1.015,.15,.165);z=.487
-    for x in(.16,.82): tru((x,-.149,.095),(x,-.156,.095),.038,'H',8)
-    _xoay((.925,.25,.13),'y',[(0,.088),(.11,.07)],'S',8)
-    tam([(.035,.15),(.035,.38),(.68,.38),(.72,.275),(.84,.27),(.9,.21),(1.0,.195),(1.0,.15)],.17,'S',0,0)
-    tien([(-.675,.168),(-.66,.186),(-.6,.186),(-.592,.17),(-.4,.16)],'S',10,z-.012);_kinh(-.674,z-.012,.135,'K',8)          # vành mắt sau
-    hop(-.59,.445,.075,.062,.05,'S',-.18,0)
-    V=lambda zt,zb,w,wt,wb,a,b:mc2(zt,zb,wt,(w,a),(w,b),wb)                                # hộp lăng kính nhiều mặt
-    than([(-.47,V(.63,.32,.155,.075,.075,.55,.41)),(.04,V(.675,.285,.175,.075,.1,.575,.4)),(.14,V(.655,.32,.16,.06,.09,.565,.41))],'S')
-    than([(-.38,V(.688,.257,.197,.11,.11,.6,.37)),(-.29,V(.688,.257,.197,.11,.11,.6,.37))],'S')
-    hop(-.25,.71,.3,.045,.2,'S',0,0);tam([(-.225,.575),(-.215,.592),(-.13,.565),(-.13,.548)],.008,'C',-.181,0)
-    _xoay((.008,0,.66),'z',[(0,.108),(.03,.096),(.05,.096),(.055,.106),(.142,.1)],'S',8)
-    _xoay((.03,-.14,.497),'y',[(0,.122),(.036,.122),(.044,.108),(.062,.115),(.12,.107)],'S',8)
-    tien([(.08,.15),(.5,.18)],'S',12,z)
-    n=12;G=[2*math.pi*(i+.5)/n for i in range(n)];X=lambda h:.775+(h-.2)*.467             # mặt cắt chéo của miệng
-    def v(r,c,x=None): return [(X(c+r*math.cos(a)) if x is None else x,r*math.sin(a),c+r*math.cos(a)) for a in G]
-    _vong_diem([v(.18,z,.46),v(.21,z+.004,.52),v(.226,z+.02),v(.19,z+.016),v(.18,z+.012,.735)],'S');_kinh(.76,z+.012,.163,'K8',12)
-    S=lambda zt,zb,a,b:[(-a,zt),(a,zt),(b,zb),(-b,zb)]                                     # sống lưng và sợi sáng
-    than([(.05,S(.68,.56,.055,.1)),(.55,S(.765,.6,.045,.1)),(1.03,S(.8,.69,.04,.075))],'S')
-    F=lambda zt,zb,a:S(zt,zb,a*.55-.0,a)
-    than([(.07,F(.728,.67,.036)),(.72,F(.818,.772,.024))],'K5');than([(.7,F(.82,.765,.028)),(.92,F(.824,.775,.026))],'S')
-    tam([(.885,.78),(.91,.868),(.985,.87),(1.01,.78)],.105,'S',0,0)
 def phan_xa():
     """Kính phản xạ hở, chân nâng (ảnh mẫu M4A1)."""
     _chan(0,.57,.135,.15,vit=((.23,.075,.055),));_tron(.255,.14,.12,.02,.55,'S',.015)
@@ -201,6 +148,11 @@ DAU=('giam_thanh','chup_lua','ham_giat')
 # Khoảng nén chân nâng (z dưới, z trên, hạ bao nhiêu), tính từ đáy chân kẹp. Mặc định kính nằm sát ray; cao=True giữ chân nâng.
 HA=dict(holo=(.16,.745,.09),cham_do_ong=(.13,.34,.17),phan_xa=(.145,.3,.13),ong_dai=(.23,.38,.12),lang_kinh=(.165,.285,.06),cham_do_nho=(.12,.435,.06),cham_do_hop=(.123,.459,.06))
 CO_DAU=dict(ham_giat=(.74,.125),chup_lua=(.8,.115))                     # cỡ nhỏ nhất, bán kính cổ của món gốc
+def dung_moi(ten):
+    """Món dựng theo kiểu mặt vát: lấy khối đã in chi tiết trong assets/models/sung/chung, chưa có thì dựng lưới trơn."""
+    ds=I.nap('chung',ten)
+    if not ds: o,k,_=H.dung(ten);ds=[o]+([k] if k else [])
+    for o in ds: them(o,'K' if o.name.split('.')[0].endswith('_kinh') and o.name.split('.')[0]!='lang_kinh' else 'O')
 def lap(ten,goc,mau=None,tl=1.,cao=False,**kw):
     """Dựng món `ten` vào bộ phận đang mở, dời về chỗ gắn `goc` của khẩu.
     goc của đầu nòng có số thứ tư là bán kính nòng: cỡ món tự theo nòng, không cần tl.
@@ -211,7 +163,10 @@ def lap(ten,goc,mau=None,tl=1.,cao=False,**kw):
     ds=PARTS[CUR[0]];n=len(ds);x,y,z=goc[:3];rn=goc[3] if len(goc)>3 else .09
     if ten=='giam_thanh': kw.setdefault('rn',rn/tl)
     elif ten in CO_DAU and tl==1: k,c=CO_DAU[ten];tl=max(k,rn*1.08/c)
-    globals()[ten](**kw);mau=mau or ('O' if ten in KINH else None);dich=Vector((x,y,z))
+    moi_=ten in H.MON
+    if moi_: dung_moi(ten)
+    else: globals()[ten](**kw)
+    mau=mau or ('O' if ten in KINH else None);dich=Vector((x,y,z))
     if ten in KINH: dich-=Vector((KINH[ten],0,RAY))*tl+Vector((0,0,K.LAN))     # trần lòng kẹp lấn xuống mặt ray
     ha=None if cao else HA.get(ten)
     for o in ds[n:]:
