@@ -1,6 +1,6 @@
 # Khung model đồ ném và cận chiến
 
-Hình 11 món: Tuán duyệt ngày 25/12/2026. **Model trong tệp này: chờ Tuán duyệt.** Bản xem: https://claude.ai/artifact/XmNMzzNJs5nDtg34bE4Pfs
+Hình 11 món: Tuán duyệt ngày 25/12/2026. Model trong tệp này: Tuán duyệt ngày 25/12/2026. Bản xem: https://claude.ai/artifact/XmNMzzNJs5nDtg34bE4Pfs
 
 **Chưa đưa vào Roblox.** Số có chữ TẠM chưa đo trong game. Không theo bộ phong cách môi trường ở `style/`.
 
