@@ -70,6 +70,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | `CAU_HINH` | các bộ phụ kiện có tên; cấu hình đầu là mặc định |
 | `LOP` | lớp súng: `luc`, `lien`, `truong` (cỡ cổ nòng, cỡ giảm thanh) |
 | `DIEM` | điểm gắn và điểm game: tên -> `(x,y,z)` hoặc `((x,y,z), hướng ra)` |
+| `DIEM_THEO` (tùy) | điểm gắn dời theo món đang lắp, cho khẩu có nòng thay được: `{'nong':{'dai':{'Mount_Muzzle':(x,y,z),'MuzzlePoint':(x,y,z)},...}}`. Cổ nòng chuẩn nằm trên món nòng; ví dụ `khau/khoi_thu_nong.py` |
 | `KHOP` | ổ khớp riêng của khẩu: `dict(dan=dict(sau=, rong=(,)), bang=dict(sau=, rong=(,)))` |
 | `LAP_DUOC`, `MAC_DINH` | mọi món từng chỗ gắn nhận được; món mặc định của chỗ gắn khi trống |
 | `than_sung(co)` | dựng thân; `co` cho biết chỗ gắn nào đang có món gì (gập thước ngắm khi có kính) |
