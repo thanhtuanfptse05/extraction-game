@@ -1,14 +1,18 @@
-"""Đợt 5: mây khối. Bốn đám mây trắng, dáng dài và mềm: vài bướu thấp nối liền nhau, đáy gần phẳng (Tuán 25/12: trắng đẹp như
-mây trên ảnh trời cũ). Máy người chơi tự đặt và cho trôi (src/Client/Controllers/CloudController.luau), nên không nằm trong
-dung.json. Kích thước ở đây là cỡ gốc, vào game phóng to thêm (Config/Clouds).
+"""Đợt 5: mây khối. Bốn đám mây trắng kiểu mây tích hay thấy trong tranh: nhiều múi tròn chồng lên nhau, giữa cao, hai đầu
+thấp dần, đáy gần phẳng (Tuán 25/12: trắng như mây ảnh cũ, hình phải giống mây thường). Máy người chơi tự đặt và cho trôi
+(src/Client/Controllers/CloudController.luau), nên không nằm trong dung.json. Kích thước ở đây là cỡ gốc, vào game phóng to thêm.
 
-Sáng tối đã tô sẵn vào màu đỉnh, rất nhẹ, đo trên ảnh cũ; trong game mây dùng vật liệu tự sáng nên không bị xám ở đáy.
+Các múi được hàn thành một vỏ liền rồi giảm mặt, nên không có mặt nằm trong lòng mây và cạnh vẫn phẳng, sắc như cây và đá.
+Sáng tối tô sẵn vào màu đỉnh, đo trên ảnh cũ; trong game mây dùng vật liệu tự sáng nên đáy không bị xám.
 """
 import math
 
+import bmesh
+import bpy
+
 REG = []
 NANG = (-0.45, 0.35, 0.82)  # hướng nắng dùng để tô sẵn (Blender)
-SANG, TOI = (0.985, 0.988, 0.985), (0.850, 0.895, 0.925)
+SANG, TOI = (0.995, 0.997, 0.995), (0.790, 0.860, 0.915)
 
 
 def model(group, **kw):
@@ -18,70 +22,70 @@ def model(group, **kw):
     return deco
 
 
-def dam(m, dai, rong, cao, buou, n=16, vong=(0.98, 0.80, 0.52, 0.22)):
-    """Một đám mây liền khối. dai, rong: nửa trục. buou: (vị trí theo chiều dài -1..1, độ cao 0..1, bề rộng)."""
+def dam(m, mui, mat):
+    """mui: (x, y, độ cao tâm, bán kính). Nửa dưới mỗi múi ép dẹt để đáy phẳng mà vẫn còn viền múi. mat: số mặt sau khi giảm."""
     r = m.rng
-
-    def vien(a):  # mép ngoài nhìn từ trên: bầu dục, lượn theo bướu
-        return 1 + 0.07 * math.cos(3 * a + 0.8) + 0.05 * math.sin(5 * a)
-
-    def dinh(x):  # độ cao của lưng mây theo chiều dài
-        return max(h * math.exp(-((x - p) / w) ** 2) for p, h, w in buou)
     vs, fs = [], []
-    lech = [r.uniform(-0.09, 0.09) for _ in range(n)]
-    for i, k in enumerate(vong):
-        for j in range(n):
-            a = 2 * math.pi * (j + (0.5 if i % 2 else 0) + lech[j]) / n
-            x, y = math.cos(a) * vien(a) * k, math.sin(a) * vien(a) * k
-            z = cao * dinh(x) * math.sqrt(max(0.0, 1 - (k / 1.03) ** 2.6)) * r.uniform(0.93, 1.07)
-            vs.append((x * dai, y * rong, z))
-    vs.append((0, 0, cao * dinh(0)))
-    day = len(vs)
-    for k, sau in ((0.80, 0.22), (0.42, 0.40)):  # đáy phồng nhẹ, hai vòng, để nhìn từ dưới lên vẫn thấy mảng
-        for j in range(n):
-            a = 2 * math.pi * (j + (0.5 if k > 0.5 else 0)) / n
-            x = math.cos(a) * vien(a) * k
-            vs.append((x * dai, math.sin(a) * vien(a) * k * rong, -cao * sau * (0.55 + 0.45 * dinh(x)) * r.uniform(0.72, 1.28)))
-    vs.append((0, 0, -cao * 0.42))
-    for i in range(len(vong) - 1):
-        A, B = i * n, (i + 1) * n
-        for j in range(n):
-            q = (j + 1) % n
-            if i % 2 == 0:  # vòng trong lệch nửa ô về phía sau
-                fs += [(A + j, A + q, B + j), (A + q, B + q, B + j)]
-            else:
-                fs += [(A + j, A + q, B + q), (A + j, B + q, B + j)]
-    c = (len(vong) - 1) * n
-    for j in range(n):
-        q = (j + 1) % n
-        fs += [(c + j, c + q, n * len(vong)), (q, j, day + j), (q, day + j, day + q),
-               (day + q, day + j, day + n + q), (day + j, day + n + j, day + n + q), (day + n + q, day + n + j, day + 2 * n)]
+    for x, y, z, R in mui:
+        me = bpy.data.meshes.new("mui")
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=R)
+        bm.to_mesh(me)
+        bm.free()
+        b = len(vs)
+        for v in me.vertices:
+            h = z + v.co.z
+            vs.append((x + v.co.x, y + v.co.y, h if h > 0 else h * 0.30))
+        fs += [tuple(b + i for i in p.vertices) for p in me.polygons]
+        bpy.data.meshes.remove(me)
+    me = bpy.data.meshes.new("dam")
+    me.from_pydata(vs, [], fs)
+    ob = bpy.data.objects.new("dam", me)
+    bpy.context.scene.collection.objects.link(ob)
+    han = ob.modifiers.new("han", "REMESH")
+    han.mode, han.voxel_size, han.adaptivity = "VOXEL", max(q[3] for q in mui) / 14, 0.0
+    giam = ob.modifiers.new("giam", "DECIMATE")
+    dg = bpy.context.evaluated_depsgraph_get()
+    n = len(ob.evaluated_get(dg).data.polygons)  # lần đầu ratio = 1
+    giam.ratio = mat / max(1, n)
+    for _ in range(2):  # tỷ lệ tính theo tam giác, chỉnh lại một lần cho đúng số mặt
+        dg = bpy.context.evaluated_depsgraph_get()
+        dg.update()
+        ev = ob.evaluated_get(dg).data
+        ev.calc_loop_triangles()
+        giam.ratio *= mat / max(1, len(ev.loop_triangles))
+    dg.update()
+    ev = ob.evaluated_get(dg).data
+    ev.calc_loop_triangles()
+    P = [tuple(v.co) for v in ev.vertices]
+    cao = max(p[2] for p in P)
     L = math.sqrt(sum(v * v for v in NANG))
-    for f in fs:  # mỗi mặt một màu theo hướng mặt
-        p = [vs[i] for i in f]
-        u, v = ([p[k][i] - p[0][i] for i in range(3)] for k in (1, 2))
-        N = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
-        d = math.sqrt(sum(q * q for q in N)) or 1
-        t = 0.5 + 0.5 * sum(a * b for a, b in zip(N, NANG)) / d / L
-        t = min(1, max(0, (t - 0.02) / 0.85))
-        m.part(p, [(0, 1, 2)], tuple(b + (a - b) * t for a, b in zip(SANG, TOI)), j=0)
+    for t3 in ev.loop_triangles:
+        p = [P[i] for i in t3.vertices]
+        N = t3.normal
+        s = 0.5 + 0.5 * sum(a * b for a, b in zip(N, NANG)) / L
+        s = 0.80 * s + 0.20 * max(0, sum(q[2] for q in p) / 3 / cao)  # đỉnh mây sáng hơn chân mây
+        s = min(1, max(0, (s - 0.12) / 0.62))
+        m.part(p, [(0, 1, 2)], tuple(b + (a - b) * s for a, b in zip(SANG, TOI)), j=0)
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
 
 
-@model('sky', ground=False, ao=0, note='mây dài, ba bướu')
+@model('sky', ground=False, ao=0, note='mây ba múi lớn, hai đuôi')
 def cloud_a(m):
-    dam(m, 95, 38, 40, [(-0.5, 0.72, 0.42), (0.05, 0.92, 0.36), (0.55, 0.80, 0.36)])
+    dam(m, [(-8, 0, 20, 34), (28, 4, 14, 27), (-40, 3, 11, 25), (56, 0, 6, 18), (-66, -2, 5, 16), (8, -22, 8, 22), (-26, 20, 8, 20), (76, 2, 3, 10), (38, -18, 6, 16), (-50, -17, 5, 14)], 300)
 
 
-@model('sky', ground=False, ao=0, note='mây cao, bướu lớn lệch một bên')
+@model('sky', ground=False, ao=0, note='mây cao, chồng hai tầng')
 def cloud_b(m):
-    dam(m, 78, 42, 48, [(-0.25, 1.0, 0.48), (0.45, 0.62, 0.40)])
+    dam(m, [(0, 0, 26, 34), (-14, 4, 48, 22), (12, -2, 44, 20), (34, 3, 13, 26), (-36, -3, 13, 27), (58, 0, 6, 16), (-60, 2, 5, 16), (4, -24, 9, 22), (-10, 24, 9, 22)], 300)
 
 
 @model('sky', ground=False, ao=0, note='mây nhỏ')
 def cloud_c(m):
-    dam(m, 48, 25, 26, [(-0.2, 0.8, 0.45), (0.4, 0.95, 0.42)], n=12, vong=(0.98, 0.76, 0.38))
+    dam(m, [(0, 0, 13, 20), (-20, 2, 7, 15), (20, -2, 8, 16), (35, 0, 3, 9), (-34, 0, 3, 8), (4, -13, 5, 13)], 180)
 
 
-@model('sky', ground=False, ao=0, note='mây dẹt, trải rộng')
+@model('sky', ground=False, ao=0, note='mây dài, nhiều múi thấp')
 def cloud_d(m):
-    dam(m, 120, 40, 34, [(-0.66, 0.6, 0.3), (-0.2, 0.95, 0.36), (0.3, 0.75, 0.3), (0.7, 0.55, 0.3)], n=18)
+    dam(m, [(-20, 0, 14, 27), (16, 3, 17, 29), (50, -2, 11, 23), (-54, 2, 10, 22), (78, 1, 5, 15), (-80, 0, 4, 14), (34, -18, 6, 17), (-36, -17, 6, 17), (0, 20, 7, 19), (96, 0, 2, 9)], 320)
