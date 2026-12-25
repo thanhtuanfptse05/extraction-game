@@ -99,9 +99,11 @@ class Model:
         return self.part(vs, fs, col, local=T((cx, cy, z0), (0, 0, rot)), **k)
 
     def prism(self, pts, d0, d1, col, plane='xy', **k):
-        """Da giac loi `pts` (nguoc chieu kim dong ho) keo dai theo truc thu ba tu d0 den d1.
+        """Da giac loi `pts` keo dai theo truc thu ba tu d0 den d1. Diem viet theo chieu nao cung duoc: tu xoay lai cho mat quay ra ngoai.
         plane 'xy': pts=(x,y) keo theo z. 'xz': pts=(x,z) keo theo y. 'yz': pts=(y,z) keo theo x."""
         n = len(pts)
+        if sum(pts[i - 1][0] * pts[i][1] - pts[i][0] * pts[i - 1][1] for i in range(n)) * (d1 - d0) < 0:
+            pts = pts[::-1]
         def P(p, d):
             if plane == 'xy': return (p[0], p[1], d)
             if plane == 'xz': return (p[0], d, p[1])
