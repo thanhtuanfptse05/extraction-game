@@ -22,7 +22,9 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang là số ước.
 - Báng nhựa: ảnh có vòng cò nhựa liền báng; bản dựng dùng vòng cò thép của thân máy nên báng nhựa không có vòng cò riêng.
 - Báng rằn ri: vật liệu loang hai màu, ảnh mẫu có ba bốn màu.
-- Mặt nhám trên báng nhựa và vân khắc nhỏ không dựng."""
+- Mặt nhám trên báng nhựa và vân khắc nhỏ không dựng.
+- Khớp ôm: KHOP['bang'] khai cả lòng máng, nên kiem_khop không bắt được chỗ báng xuyên thân máy; phải soi ảnh ngang và ảnh trên
+  ở lòng máng, cổ báng và mũi báng."""
 from kit import *
 import math
 import khop
@@ -108,12 +110,12 @@ def than_sung(co):
     cau((3.22,-.325,-.4),.088,'S',8,5)                                                                                     # tay khóa nòng cong xuống, núm tròn
 
 # ---------------- món riêng: dựng theo tọa độ súng rồi dời lưới về quanh điểm gắn (gốc món = điểm gắn) ----------------
-XOAY_BANG=Matrix(((0,0,1),(0,-1,0),(1,0,0)))      # trục dựng chuẩn của món báng (mọc về -X) ứng với điểm gắn hướng xuống của khẩu này
-def _ve_goc(n0,ten,R=None):
-    """Dời các khối vừa dựng của món (kể cả dao khoét) để gốc tọa độ là điểm gắn `ten`; R đổi trục súng sang trục dựng chuẩn của món."""
+TRUC_MON={'Mount_Stock':((0,0,-1),(1,0,0))}       # báng dựng theo trục súng, cùng hướng với điểm gắn: khop.dung() chỉ dời, không xoay
+def _ve_goc(n0,ten):
+    """Số đo của món ghi theo tọa độ súng (đọc thẳng từ ảnh); hàm này trừ điểm gắn `ten` vào lưới các khối vừa dựng (kể cả dao khoét),
+    nên món nằm quanh gốc (0,0,0) = điểm gắn như chuẩn khớp đòi. Không đặt vị trí object, không xoay."""
     p=DIEM[ten];p=p[0] if isinstance(p[0],(tuple,list)) else p
     T=Matrix.Translation(-Vector(p))
-    if R is not None: T=R.to_4x4()@T
     xong=set()
     for o in bo_nay()[n0:]:
         for q in [o]+[m.object for m in o.modifiers if m.type=='BOOLEAN' and m.object]:
@@ -152,13 +154,13 @@ def bang_go(m):
     oc(4.66,-.3,.21,.035)                                                                        # chốt ngang
     s=T[0][1];than([(0,no(s,-.012)),(.02,no(s,.012)),(.1,no(s,.012))],'S')                       # đế báng thép
     _op_tren(m);_dai_truoc(m)
-    _ve_goc(n0,'Mount_Stock',XOAY_BANG)
+    _ve_goc(n0,'Mount_Stock')
 def bang_nhua():
     n0=len(bo_nay());T=tram(NHUA,ct=.06,cb=.08,ft=.65,fb=.6);go=moi(than,T,'N');_long(go,.14,7.3)
     s=T[0][1];than([(0,no(s,.0)),(.02,no(s,.01)),(.1,no(s,.01))],'N')                             # đệm vai cao su
     tru((.95,0,-1.29),(.95,0,-1.34),.025,'S',6);dai([(.88,-1.34),(1.02,-1.34),(1.02,-1.44),(.88,-1.44)],.02,.03,'S',kin=True)
     tru((6.9,0,-.43),(6.9,0,-.48),.025,'S',6)                                                    # chân khoen dây đeo ở ốp trước
-    _ve_goc(n0,'Mount_Stock',XOAY_BANG)
+    _ve_goc(n0,'Mount_Stock')
 def vien(x,z,y=0,n=6):
     tien([(x,.06),(x+.012,.06),(x+.016,.05),(x+.03,.06),(x+.5,.058),(x+.54,.044),(x+.57,.042)],'C',n,z,y)
     tien([(x+.57,.041),(x+.66,.039),(x+.74,.03),(x+.8,.013),(x+.82,.004)],'R_dau',n,z,y)
