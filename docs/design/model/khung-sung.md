@@ -4,6 +4,8 @@ Trạng thái (25/12/2026): **chủ dự án đã chốt.** Khung này thay khun
 
 **Khung chỉ là phong cách.** Chủ dự án chốt kèm điều kiện: các khẩu làm sau không được bị các khẩu trước chi phối quá nhiều, nhưng vẫn phải giữ đúng phong cách. Vì vậy khung giữ *cách làm* và *chất*, không giữ dáng hay số đo của khẩu nào. Súng độc lập với giáp, balo và mọi nhóm đồ khác.
 
+**Bổ sung tối 25/12/2026:** chủ dự án chê các bản dựng đầu xấu, giống mô hình, rồi chọn kiểu **mặt vát có in chi tiết** qua bốn kính mẫu ([ảnh](khung-sung-kinh-mat-vat.png)), áp cho kính và cả bộ súng. Vẫn là tô phẳng, cạnh cứng như mục 3; cái mới là: dựng bản nét trước, hạ xuống bản nhẹ, in chi tiết sang (mục 8, 9).
+
 Mã dựng và công cụ đo: `tools/models/sung/` (đọc `README.md` ở đó).
 
 ## 1. Phong cách một câu
@@ -27,7 +29,9 @@ Súng low-poly đẽo mặt phẳng, tô phẳng từng mặt, cạnh cứng, kh
 - **Mặt vát bám theo khối thật.** Không xê dịch đỉnh ngẫu nhiên, không bẻ nếp chéo lớn trên mặt dài: làm vậy súng nhìn như bị móp.
 - **Mặt dài để phẳng sạch** với một đường gờ chạy dọc. Mặt đẽo nhỏ chỉ đặt ở chỗ khối đổi hướng: cổ báng, chỗ thân thắt lại, đầu ốp.
 - **Thân dựng bằng mặt cắt nối nhau** (8 hoặc 10 điểm một mặt cắt), vuốt thuôn theo số đo; không ghép hộp với ống. Mặt cắt có vai vát rộng để tách ba mảng sáng: mặt trên, mặt vát, mặt hông.
-- **Ống và trụ:** nòng và ống lớn 8 cạnh, chốt và trụ nhỏ 6 cạnh.
+- **Ống và trụ:** ống lớn (thân kính, giảm thanh, nòng to) 12 cạnh, nòng nhỏ và núm 8 cạnh, chốt và ốc 6 đến 8 cạnh.
+- **Cái gì dựng thật, cái gì in:** thứ có bề sâu nhìn thấy được từ khoảng 1,5 mm trở lên, hoặc đổi đường bao (vai vát, hốc phay, cửa thoát vỏ, vòng cò, tay kéo, khấc ốp, gân băng đạn, ốc nổi to), thì dựng thật trong bản nhẹ. Thứ mảnh hơn (khía núm, rãnh hẹp, lỗ lục giác, đường ghép, vạch chia, mép mòn) thì chỉ có ở bản nét và in sang. In một hốc sâu lên mặt phẳng nhìn như vết bẩn.
+- **Không để mặt khuất:** các khối của một bộ phận ghép bằng phép cộng khối thật (`khoi_nhe.gop`), không cắm chồng vào nhau.
 - **Khoét thật** những gì làm đổi đường bao hoặc hõm sâu: cửa thoát vỏ, khe dây đeo, rãnh đầu nòng, lỗ ốp. Gờ, đai, ốc nổi là hình học, không vẽ.
 - **Mỗi bộ phận là lưới kín, rời.** `kiem.py` phải báo cạnh hở bằng 0.
 
@@ -42,19 +46,21 @@ Súng low-poly đẽo mặt phẳng, tô phẳng từng mặt, cạnh cứng, kh
 
 Mọi khẩu dùng mã chất trong bảng dưới. Khẩu có màu riêng (nhựa cát, nhựa ô-liu, băng đạn trong, rằn ri) khai `VAT_LIEU_RIENG` trong tệp của chính nó: chỉ đổi được **màu**, còn độ kim loại và độ nhám lấy theo loại chất (`thep`, `go`, `nhua`, `trong`) để mọi khẩu cùng một chất. `kiem.py` chặn mã lạ và chặn khẩu tự đặt độ nhám.
 
-| Mã | Chất | Màu gốc | Kim loại | Nhám | Ghi chú |
-|---|---|---|---|---|---|
-| S | Thép súng xám đen bán lì | `#66686C` | 0,78 | 0,42 | cạnh mòn sáng; không để kim loại 1,0 (vùng tối sẽ đen bệt) |
-| P | Thép sáng (khóa nòng, que thông nòng) | `#B9BCC2` | 0,78 | 0,36 | |
-| H | Nhôm thân máy | `#63676B` | 0,60 | 0,50 | |
-| A | Nhôm băng đạn | `#7A7F82` | 0,70 | 0,48 | |
-| C | Đồng (vỏ đạn) | `#9A8258` | 0,70 | 0,40 | |
-| G | Gỗ nâu trầm | `#5E3B2D`, vân `#6E4735` | 0 | 0,70 | vân chạy dọc, tương phản thấp; đậm dần ở khe |
-| G2 | Gỗ tối (lòng khe, đĩa má báng) | `#1A0E09` | 0 | 0,70 | |
-| N | Nhựa đen nhám | `#323436` | 0 | 0,62 | |
-| O | Nhôm đen vỏ kính ngắm | `#474B4E` | 0,45 | 0,56 | chỉ dùng cho kính; tối và lì hơn thép S |
-| K, K2 đến K8 | Mặt kính, sợi sáng | theo màu lớp phủ | 0 | 0,12 | |
-| D | Đen lòng nòng, lòng khe | đen | 0 | 1 | |
+| Mã | Chất | Dùng cho |
+|---|---|---|
+| S | Thép súng xám đen bán lì | nòng, thân thép, chi tiết thép |
+| P | Thép sáng | khóa nòng, que thông nòng |
+| H | Nhôm thân máy | thân máy nhôm, ray |
+| A | Nhôm băng đạn | băng đạn kim loại |
+| C | Đồng | vỏ đạn |
+| G, G2 | Gỗ nâu trầm; gỗ tối ở lòng khe | báng, ốp gỗ |
+| N | Nhựa đen nhám | báng, ốp, tay cầm nhựa |
+| O | Nhôm đen vỏ kính | chỉ dùng cho kính |
+| K, K2 đến K8 | Mặt kính | thấu kính |
+| D | Đen lòng nòng, lòng khe | |
+| T, R, V, E, E2 | ốc thép, cao su, vạch trắng, tâm ngắm, sợi quang đỏ | chỉ có ở bản nét, in sang ảnh |
+
+Công thức từng chất (màu nền, loang, khe tối, mép mòn đứt quãng, nhám không đều) nằm ở `vat_net.py`; màu riêng của khẩu khai như cũ. Kim loại không để 1,0: vùng tối sẽ đen bệt.
 
 Không dùng màu tươi. Không vẽ chữ vào bề mặt.
 
@@ -63,9 +69,9 @@ Không dùng màu tươi. Không vẽ chữ vào bề mặt.
 Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 
 - **Máy ảnh chuẩn:** lệch 38 độ, chúc 11 độ, cách bốn lần chiều dài của cả khẩu đang lắp, ống kính tự chỉnh cho vừa khung. Đứng gần hơn thì phần đầu nòng phình to ở súng ngắn lắp đồ dài (bài học 25/12). Sàn nằm ngay dưới điểm thấp nhất của súng, bóng đổ thẳng xuống.
-- **Đèn:** một đèn đổ bóng gần như ngay trên đầu; đèn chính xiên từ phía máy ảnh, không đổ bóng; đèn bù yếu phía trước; sáng hắt từ sàn; đèn viền sau lệch về đầu nòng. Cường độ tính theo chiều dài súng nên khẩu ngắn và khẩu dài sáng như nhau.
-- **Môi trường:** tối ở chân trời, sáng gắt trên cao, mạnh trong phản xạ và yếu trong ánh khuếch tán. Thép lấy mặt sáng mặt tối từ đây.
-- **Nền:** xanh xám nhạt, sàn chỉ nhận bóng. Filmic, tương phản vừa cao.
+- **Đèn:** đèn chính trên cao, hai dải sáng dọc hai đầu súng, đèn viền phía sau. Cường độ tính theo chiều dài súng nên khẩu ngắn và khẩu dài sáng như nhau. Đây là đèn của bảng kính đã chốt.
+- **Môi trường:** trời xám xanh, chân trời tối, để thép và nhôm có mảng sáng mảng tối.
+- **Nền:** xanh xám nhạt, sàn chỉ nhận bóng. AgX, tương phản vừa cao.
 - **Kiểu chụp:** `lap` (lắp theo cấu hình), `thao` (tháo rời), `mo` (chi tiết động ở vị trí mở), `so` (qua đúng máy ảnh của ảnh mẫu, để chồng bóng dáng).
 
 ## 7. Bộ phận, chi tiết động, chỗ gắn
@@ -161,7 +167,7 @@ Súng không có băng đạn rời hoặc không nhả vỏ thì bỏ điểm t
 | Vật liệu | chỉ mã trong `vat_lieu.py` | chốt |
 | Cỡ trong game, điểm cầm, gốc, hướng | do người làm phần Roblox quyết khi đưa vào game | chưa làm |
 
-Các mức trên thay trần cũ 4.000, 6.000 và 800. Cách đạt mức (chủ dự án đặt 2026-12-25): dựng bản nét trước, dùng nó làm bản gốc, rồi hạ xuống bản nhẹ và in chi tiết (khía, ốc, mép bo, bóng khe) sang; không ép dựng thẳng bản ít tam giác. Bỏ mặt khuất. Bản nhẹ tô phẳng giữ mặt vát hay tô mịn có in chi tiết: đang chờ chủ dự án chọn.
+Các mức trên thay trần cũ 4.000, 6.000 và 800. Cách đạt mức (chủ dự án đặt 2026-12-25): dựng bản nét trước, dùng nó làm bản gốc, rồi hạ xuống bản nhẹ và in chi tiết (khía, ốc, mép bo, bóng khe) sang; không ép dựng thẳng bản ít tam giác. Bỏ mặt khuất. Bản nhẹ **tô phẳng, giữ mặt vát** (chủ dự án chọn 2026-12-25, bốn kính mẫu 738 đến 1.882 tam giác). Mức là trần, không phải đích: đủ đẹp thì dừng, nhưng thân súng dưới khoảng 3.000 tam giác thường là còn thiếu chi tiết thật.
 
 Khi đưa vào Studio: `RenderFidelity` để `Automatic` hoặc `Performance`; `CollisionFidelity` để `Box`; tắt `CanCollide`, `CanTouch`, `CanQuery` trên mọi phụ kiện; tắt `CastShadow` trên phụ kiện nhỏ.
 
@@ -175,7 +181,9 @@ Mỗi khẩu bắt đầu từ **ảnh mẫu của chính nó**, do chủ dự �
 3. **Chia mảnh và chốt chuẩn khớp trước khi dựng:** bảng bộ phận, `LOP`, `DIEM`, `KHOP`, `LAP_DUOC`, `MAC_DINH`. Mọi kích thước khai ở đầu tệp.
 4. **Dựng dáng thân** trong `khau/<tên>.py` (`than_sung(co)`), chưa có chi tiết nhỏ. Thứ tự trong một khối: khoét trước, vát sau. Rồi dựng từng phụ kiện **quanh gốc tọa độ**, dùng lại đúng hằng số khớp.
 5. **Chụp kiểu `so`** rồi chồng bóng dáng (`do/chong.py`). Sửa đến khi trùng, **trước khi** thêm chi tiết.
-6. **Chi tiết nhỏ**, rồi **vật liệu**; so màu từng ô với ảnh mẫu bằng số.
+6. **Chi tiết thật** trong bản nhẹ, soi cận ảnh mẫu từng cụm (báng, thân, ốp, đầu nòng) ở mức phóng to: mỗi hốc, gân, khấc, ốc nhìn thấy trên ảnh hoặc dựng, hoặc in, hoặc ghi là lược.
+   **Bản nét** (`NET` của khẩu, dựng bằng `khoi_net.py`): cùng số đo với bản nhẹ, mép bo thật, thêm chi tiết mảnh. Dùng chung hằng số để hai bản trùng nhau.
+   **In** bằng `in_chi_tiet.py <khẩu>`. Rồi so màu từng ô với ảnh mẫu bằng số.
 7. `kiem.py`, `kiem_khop.py`, `kiem_lap.py`, rồi chụp `lap` (ba góc), `thao`, `mo`; ghép bảng có ảnh mẫu đặt cạnh và ảnh chồng bóng dáng.
 8. Ghi **lỗi đã biết** vào đầu tệp của khẩu, rồi mới trình chủ dự án.
 
@@ -209,6 +217,8 @@ Thiếu một mục thì chưa gửi.
 | Bóng dáng thân trùng ảnh mẫu | từ 93% (mốc của hướng dẫn và của kho kinh nghiệm; trước 25/12 là 80%). Chưa tới thì báo đúng con số, kèm ảnh chồng và nói phần lệch nằm ở đâu | `chup.py <khẩu> so`, `do/chong.py` |
 | Lưới | cạnh hở 0; mã chất và tên bộ phận hợp lệ | `kiem.py` |
 | Tam giác | trong mục 8, hoặc nói rõ vượt bao nhiêu và vì sao | `kiem.py` |
+| Đã in chi tiết | mọi bộ phận nhìn thấy đều in từ bản nét hoặc từ chính nó; `chup.py` không báo CŨ | `in_chi_tiet.py`, ảnh `lap` cỡ 1.700 |
+| So cận cảnh | ít nhất ba cụm, ảnh mẫu và bản dựng cạnh nhau, cùng cỡ | cắt từ ảnh `so` |
 | Màu từng vùng so với ảnh mẫu | lệch không quá 15 mỗi kênh trên thang 255 ở mặt hông (TẠM) | đo ô trên ảnh chụp `so` và ảnh mẫu |
 | Mặt vát trên thép ở vùng tối còn đọc được | nhìn ảnh ở 100% | ảnh `lap` |
 | Chuẩn khớp | không còn dòng SAI với **mọi** món trong `LAP_DUOC`; dòng XEM đã soi | `kiem_khop.py`, ảnh `lap` ba góc (`--goc 34`, `ngang`, `tren`) |
@@ -233,6 +243,7 @@ Là **ví dụ đã duyệt của phong cách**, không phải khuôn để ché
 
 ## 13. Chưa làm, chưa thử
 
+- **Kiểu mặt vát có in chi tiết** mới có bốn kính mẫu được duyệt (`holo`, `cham_do_ong`, `ong_dai`, `lang_kinh`). Sáu kính kia và ba đầu nòng trong `phu_kien_chung.py` còn là bản cũ, đang làm lại. Chưa thử đưa ảnh in và mặt kính vào Roblox.
 - Chưa khẩu nào theo khung này vào Roblox: vật liệu mới đúng trong ảnh Blender. Cách đưa sang Roblox (màu, độ nhám, cạnh mòn) phải thử ở khẩu đầu tiên.
 - Mức tam giác ở mục 8 chưa đo trong Roblox; các ngưỡng ghi TẠM ở mục 11 là số thử.
 - Chuẩn khớp mới thử trên khối thử khớp với 13 món dùng chung (kiểm đạt, đã soi ba góc). Chưa khẩu thật nào dựng theo chuẩn này: bốn khẩu làm thử trước (súng lục, tiểu liên, súng trường có ray, súng khóa nòng báng gỗ), xong mới áp cho các khẩu còn lại. Hai mẫu gốc ở mục 12 dựng trước chuẩn khớp và không theo nó.
