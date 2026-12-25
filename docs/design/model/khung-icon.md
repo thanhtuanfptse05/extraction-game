@@ -11,6 +11,7 @@ Công cụ: `tools/icons/icon.py` làm icon thẳng từ model `.blend`. Số tr
 - Màu tươi hơn model một bậc. Hoa văn và màu của model giữ nguyên.
 - Nét trong mảnh: đậm ở chỗ khối đè lên khối, nhạt ở nếp gãy.
 - Nền trong suốt. Không vẽ chữ, bậc hiếm, bóng đổ hay khung vào ảnh; ô đồ của giao diện lo phần đó.
+- **Màu 7 cấp** (Tuán chốt 19/12, nhắc lại 25/12/2026): 1 trắng, 2 lục, 3 lam, 4 tím, 5 vàng, 6 đỏ, 7 cầu vồng. Dùng đúng `Tokens.tier` và `Tokens.tierRainbow` trong `src/Client/UI/Kit/Tokens.luau`, kể cả ở bảng và trang gửi duyệt. Màu này nằm ở vạch cấp của ô đồ, không nhuộm vào món.
 
 ## Số
 
