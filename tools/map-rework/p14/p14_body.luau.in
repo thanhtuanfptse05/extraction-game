@@ -1,0 +1,316 @@
+local ServerStorage = game:GetService("ServerStorage")
+local ChangeHistoryService = game:GetService("ChangeHistoryService")
+
+assert(PLACES[game.PlaceId], "Sai place: script nay chi chay trong Map Test 1, khong chay trong Map1 hay map goc")
+local map = workspace:FindFirstChild("Map08")
+assert(map, "Khong thay Workspace.Map08")
+local kit = ServerStorage:FindFirstChild("KitMap")
+
+local function inZone(p: Vector3): boolean
+	return p.X >= ZONE.x0 and p.X <= ZONE.x1 and p.Z >= ZONE.z0 and p.Z <= ZONE.z1
+end
+
+local function inPads(x: number, z: number, grow: number): boolean
+	for _, poly in PADS do
+		local inside = false
+		local j = #poly
+		local cx, cz = 0, 0
+		for _, q in poly do
+			cx += q[1] / #poly
+			cz += q[2] / #poly
+		end
+		for i = 1, #poly do
+			-- noi rong da giac ra `grow` stud tinh tu tam
+			local function g(q)
+				local dx, dz = q[1] - cx, q[2] - cz
+				local len = math.max(1, math.sqrt(dx * dx + dz * dz))
+				return q[1] + dx / len * grow, q[2] + dz / len * grow
+			end
+			local xi, zi = g(poly[i])
+			local xj, zj = g(poly[j])
+			if (zi > z) ~= (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi then
+				inside = not inside
+			end
+			j = i
+		end
+		if inside then
+			return true
+		end
+	end
+	return false
+end
+
+local kitByName = {}
+if kit then
+	for _, d in kit:GetDescendants() do
+		if d:IsA("MeshPart") or d:IsA("Model") then
+			kitByName[d.Name] = kitByName[d.Name] or d
+		end
+	end
+end
+
+-- do cao mat dat: ban tia xuong tu tren cao, chi nhan khoi va cham nen (khong nhan mon cu)
+local function groundY(x: number, z: number): number?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	local ground = map:FindFirstChild("Collision") and map.Collision:FindFirstChild("Ground")
+	params.FilterDescendantsInstances = { ground or map }
+	local hit = workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -400, 0), params)
+	return hit and hit.Position.Y or nil
+end
+
+local function oldVisuals(): { Instance }
+	local want = {}
+	for _, n in OLD_VISUALS do
+		want[n] = true
+	end
+	local out = {}
+	for _, d in workspace:GetDescendants() do
+		if want[d.Name] and d:IsA("BasePart") then
+			table.insert(out, d)
+		end
+	end
+	return out
+end
+
+local function oldColliders(): { BasePart }
+	local out = {}
+	local col = map:FindFirstChild("Collision")
+	if not col then
+		return out
+	end
+	for _, d in col:GetDescendants() do
+		if d:IsA("BasePart") and d:GetAttribute("POI") == "P14" and inZone(d.Position) then
+			table.insert(out, d)
+		end
+	end
+	return out
+end
+
+local function survey()
+	print("[P14] place", game.PlaceId, "bo phong cach", STYLE, "KitMap", kit ~= nil)
+	local missing, need = {}, {}
+	for _, it in ITEMS do
+		need[it[1]] = (need[it[1]] or 0) + 1
+	end
+	for n, c in need do
+		if not kitByName[n] then
+			table.insert(missing, n .. " x" .. c)
+		end
+	end
+	table.sort(missing)
+	print(
+		"[P14] mon can:",
+		#ITEMS,
+		"thieu trong KitMap:",
+		#missing > 0 and table.concat(missing, ", ") or "khong thieu"
+	)
+	local ys = {}
+	for _, q in { { 3200, 150 }, { 3250, 230 }, { 3130, 240 }, { 3140, 160 }, { 3200, 190 } } do
+		local y = groundY(q[1], q[2])
+		table.insert(ys, y and string.format("%.3f", y) or "nil")
+	end
+	print("[P14] do cao nen tai 5 diem:", table.concat(ys, " "))
+	for _, v in oldVisuals() do
+		print("[P14] hinh cu:", v:GetFullName(), v.ClassName, tostring(v.Size))
+	end
+	local hist, groups = {}, {}
+	local cols = oldColliders()
+	for _, c in cols do
+		local a = tostring(c:GetAttribute("Asset"))
+		hist[a] = (hist[a] or 0) + 1
+		groups[c.CollisionGroup] = (groups[c.CollisionGroup] or 0) + 1
+	end
+	local rows = {}
+	for a, n in hist do
+		table.insert(rows, a .. "=" .. n)
+	end
+	table.sort(rows)
+	print("[P14] khoi va cham cu trong vung:", #cols, "| theo Asset:", table.concat(rows, ", "))
+	rows = {}
+	for g, n in groups do
+		table.insert(rows, g .. "=" .. n)
+	end
+	print("[P14] theo nhom va cham:", table.concat(rows, ", "))
+	local disc = map:FindFirstChild("Discovery") and map.Discovery:FindFirstChild("P14")
+	print("[P14] Discovery.P14:", disc and #disc:GetDescendants() or "khong co")
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("MeshPart") and string.find(d.Name, "GroveCell") and inZone(d.Position) then
+			print("[P14] o cay cu:", d:GetFullName(), tostring(d.Size), tostring(d.Position))
+		end
+	end
+end
+
+local function stash(inst: Instance, folder: Folder)
+	inst:SetAttribute("P14OldParent", inst.Parent and inst.Parent:GetFullName() or "")
+	inst.Parent = folder
+end
+
+local function build()
+	assert(kit, "Chua co ServerStorage.KitMap")
+	for _, it in ITEMS do
+		assert(kitByName[it[1]], "KitMap thieu mon " .. it[1])
+	end
+	assert(not map:FindFirstChild("Rework_P14"), "Da co Map08.Rework_P14: chay MODE = undo truoc")
+	local gy = groundY(3200, 190)
+	assert(gy, "Khong do duoc do cao nen")
+	local rec = ChangeHistoryService:TryBeginRecording("Dung P14 kieu moi")
+
+	local keep, trees = {}, {}
+	for _, a in KEEP_ASSET do
+		keep[a] = true
+	end
+	for _, a in TREE_ASSET do
+		trees[a] = true
+	end
+	local old = ServerStorage:FindFirstChild("P14_Cu") or Instance.new("Folder")
+	old.Name = "P14_Cu"
+	old.Parent = ServerStorage
+	local root = Instance.new("Folder")
+	root.Name = "Rework_P14"
+	root:SetAttribute("Style", STYLE)
+	root:SetAttribute("Source", "p14-bo-cuc-moi.json")
+
+	local nOld, nTree = 0, 0
+	for _, v in oldVisuals() do
+		stash(v, old)
+		nOld += 1
+	end
+	local disc = map:FindFirstChild("Discovery") and map.Discovery:FindFirstChild("P14")
+	if disc then
+		stash(disc, old)
+	end
+	local treeNames = { "pine_a", "pine_b", "pine_c", "tree_green", "tree_gold" }
+	local treeFolder = Instance.new("Folder")
+	treeFolder.Name = "Trees"
+	treeFolder.Parent = root
+	for _, c in oldColliders() do
+		local a = tostring(c:GetAttribute("Asset"))
+		if trees[a] then
+			-- cay: trong san moi thi bo ca cay lan khoi va cham; ngoai san thi giu khoi va cham cu, trong hinh cay moi vao dung cho
+			if inPads(c.Position.X, c.Position.Z, 6) then
+				stash(c, old)
+				nOld += 1
+			else
+				local h = math.floor(c.Position.X * 7 + c.Position.Z * 13) % #treeNames + 1
+				local t = kitByName[treeNames[h]]
+				if t then
+					local cl = t:Clone()
+					for _, p in cl:GetDescendants() do
+						if p:IsA("BasePart") then
+							p.CanCollide = false
+						end
+					end
+					if cl:IsA("BasePart") then
+						cl.CanCollide = false
+						cl.Anchored = true
+					end
+					cl:PivotTo(
+						CFrame.new(c.Position.X, gy, c.Position.Z) * CFrame.Angles(0, math.rad((h * 67) % 360), 0)
+					)
+					cl.Parent = treeFolder
+					nTree += 1
+				end
+			end
+		elseif not keep[a] and c.CollisionGroup ~= "MapLimits" then
+			stash(c, old)
+			nOld += 1
+		end
+	end
+
+	local zones = {}
+	for _, it in ITEMS do
+		local name, x, z, rot, y, zone = it[1], it[2], it[3], it[4], it[5], it[6]
+		local f = zones[zone]
+		if not f then
+			f = Instance.new("Folder")
+			f.Name = "Zone_" .. (zone ~= "" and zone or "X")
+			f.Parent = root
+			zones[zone] = f
+		end
+		local cl = kitByName[name]:Clone()
+		if cl:IsA("BasePart") then
+			cl.Anchored = true
+		end
+		-- bo cuc: x dong, z nam, rot nguoc chieu kim dong ho nhin tu tren, y la do cao goc mon so voi nen
+		cl:PivotTo(CFrame.new(x, gy + y, z) * CFrame.Angles(0, math.rad(rot), 0))
+		cl:SetAttribute("Zone", zone)
+		cl.Parent = f
+	end
+	local slots = Instance.new("Folder")
+	slots.Name = "Slots"
+	slots.Parent = root
+	for i, s in SLOTS do
+		local p = Instance.new("Part")
+		p.Name = s[1] .. "_" .. i
+		p.Size = Vector3.new(1, 1, 1)
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Transparency = 1
+		p.Position = Vector3.new(s[2], gy + 0.5, s[3])
+		p:SetAttribute("Kind", s[1])
+		p:SetAttribute("Zone", s[4])
+		p.Parent = slots
+	end
+	root.Parent = map
+	if rec then
+		ChangeHistoryService:FinishRecording(rec, Enum.FinishRecordingOperation.Commit)
+	end
+	print(
+		"[P14] da dat",
+		#ITEMS,
+		"mon,",
+		nTree,
+		"cay trong lai,",
+		#SLOTS,
+		"cho dat; da cat",
+		nOld,
+		"mon cu vao ServerStorage.P14_Cu; nen y =",
+		gy
+	)
+end
+
+local function undo()
+	local rec = ChangeHistoryService:TryBeginRecording("Hoan tac P14 kieu moi")
+	local root = map:FindFirstChild("Rework_P14")
+	if root then
+		root:Destroy()
+	end
+	local old = ServerStorage:FindFirstChild("P14_Cu")
+	local n, lost = 0, 0
+	if old then
+		for _, inst in old:GetChildren() do
+			local path = inst:GetAttribute("P14OldParent")
+			local parent: Instance? = game
+			for seg in string.gmatch(path or "", "[^%.]+") do
+				parent = parent and parent:FindFirstChild(seg)
+			end
+			if parent and parent ~= game then
+				inst:SetAttribute("P14OldParent", nil)
+				inst.Parent = parent
+				n += 1
+			else
+				lost += 1
+			end
+		end
+		if lost == 0 then
+			old:Destroy()
+		end
+	end
+	if rec then
+		ChangeHistoryService:FinishRecording(rec, Enum.FinishRecordingOperation.Commit)
+	end
+	print("[P14] hoan tac: tra lai", n, "mon cu, khong tim thay cha cua", lost)
+end
+
+if MODE == "survey" then
+	survey()
+elseif MODE == "build" then
+	build()
+elseif MODE == "undo" then
+	undo()
+else
+	error("MODE khong hop le")
+end
