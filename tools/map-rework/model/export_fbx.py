@@ -61,8 +61,9 @@ for ten in mods:
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
+        o.data.color_attributes.active_color_index = o.data.color_attributes.find("Col")
         bpy.ops.export_scene.fbx(filepath=os.path.join(ra, "models", name + ".fbx"), use_selection=True, object_types={"MESH"}, apply_unit_scale=True,
-                                 apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", colors_type="SRGB", bake_anim=False, add_leaf_bones=False, path_mode="STRIP")
+                                 apply_scale_options="FBX_SCALE_UNITS", axis_forward="Z", axis_up="Y", use_triangles=True, mesh_smooth_type="FACE", colors_type="SRGB", prioritize_active_color=True, bake_anim=False, add_leaf_bones=False, path_mode="STRIP")
         bpy.data.objects.remove(o)
 with open(os.path.join(ra, "kit-moi.json"), "w", encoding="utf-8") as f:
     json.dump(dict(style=kitlib.PACK, models=bang), f, ensure_ascii=False, indent=1)

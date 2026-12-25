@@ -58,8 +58,9 @@ if anh is None:
         bpy.ops.object.select_all(action="DESELECT")
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
+        ob.data.color_attributes.active_color_index = ob.data.color_attributes.find("Col")
         bpy.ops.export_scene.fbx(filepath=os.path.join(ra, "models", ten + ".fbx"), use_selection=True, object_types={"MESH"}, apply_unit_scale=True,
-                                 apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", colors_type="SRGB", bake_anim=False, add_leaf_bones=False, path_mode="STRIP")
+                                 apply_scale_options="FBX_SCALE_UNITS", axis_forward="Z", axis_up="Y", use_triangles=True, mesh_smooth_type="FACE", colors_type="SRGB", prioritize_active_color=True, bake_anim=False, add_leaf_bones=False, path_mode="STRIP")
         bpy.data.objects.remove(ob)
     json.dump(bang, open(os.path.join(ra, "nen-moi.json"), "w"), indent=1)
     print("đã xuất", len(bang), "ô,", sum(b["tris"] for b in bang), "tam giác, ô nặng nhất", max(b["tris"] for b in bang))
