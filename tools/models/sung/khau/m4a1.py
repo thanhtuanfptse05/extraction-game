@@ -1,10 +1,11 @@
 """Khẩu 12: M4A1 (tên làm việc; tên trong game đặt sau). Súng trường thân nhôm, ray trên phẳng, nòng 368 mm.
-Lượt 2 (25/12/2026): dựng lại theo chuẩn khớp (khung mục 7, khop.py). Dáng và số đo đọc từ ảnh mẫu của riêng khẩu này
+Lượt 3 (25/12/2026): dựng lại hình kiểu mặt vát theo từng cụm phóng to của ảnh mẫu, chi tiết mảnh in từ bản nét (NET).
+Giữ chuẩn khớp của lượt 2 (khung mục 7, khop.py). Dáng và số đo đọc từ ảnh mẫu của riêng khẩu này
 (thiet-ke-2/sung/20-khau/anh-mau/12-m4a1.png): góc máy 31/22 độ kiểm bằng sáu mốc (goc_may.py kiem: khớp nhất đúng 31/22,
-sai số trung bình 1,3 px), đọc số trên từng mặt phẳng bề dày, chồng bóng dáng thân trùng 93,2%.
+sai số trung bình 1,3 px), đọc số trên từng mặt phẳng bề dày, chồng bóng dáng thân trùng 93,5%.
 x = 0 ở đuôi ống đệm; miệng nòng ở x = 7,0 (700 mm, đặt cỡ theo nòng thật 368 mm). Nòng kết thúc bằng cổ nòng chuẩn lớp súng trường.
-Chất: H nhôm thân máy, S thép, P thép sáng, A nhôm băng đạn, C đồng, N nhựa, D đen; màu riêng ở VAT_LIEU_RIENG.
-Bộ phận gốc: ong_dem, than_tren, tay_keo, khoa_nong, nap_bui, nong, than_duoi, co, tay_cam.
+Chất: màu riêng ở VAT_LIEU_RIENG, chỉnh theo màu đo từng vùng trên ảnh mẫu; P thép sáng, D đen dùng chung.
+Bộ phận gốc: ong_dem, than_tren, tay_keo, khoa_nong, nap_bui, nong, tai_trich_khi (bỏ khi lắp ốp ray, ốp khe), than_duoi, co, tay_cam.
 Chỗ gắn: Mount_Optic (giữa ray chuẩn trên thân), Mount_Muzzle, Mount_Mag (miệng giếng đạn), Mount_Stock (đuôi ống đệm),
 Mount_Handguard (mặt trước đai ốc nòng, chỗ gắn riêng của khẩu ở CHO_THEM). Mọi phụ kiện dựng quanh gốc = điểm gắn.
 Kính, đầu nòng: bộ dùng chung, chỉ ghi tên ở LAP_DUOC; vòng che ren là món đầu nòng mặc định của khẩu. Không có thước ngắm cơ
@@ -15,18 +16,14 @@ Phụ kiện trong ảnh mẫu, theo thứ tự ảnh: báng hộp, báng khung,
 
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang (trục y) là số ước theo súng thật cùng loại; ảnh ba phần tư không đo được.
-- Tam giác: thân trần 3.544. Ốp bốn ray 1.296 và báng ngắn 1.076 quá trần TẠM 800 một phụ kiện (răng ray bốn mặt, 18 lỗ,
-  hộp đệm có gân). Cấu hình "chien_thuat" 6.468 và "trong" 7.558 quá trần TẠM 6.000 (kính dùng chung 780 đến 790).
-- Ảnh vẽ trống đạn to và báng ngắn nhỏ so với thân (luật lắp: ảnh cho dáng, súng thật cho cỡ): trống thu đều 0,83
-  (đường kính 96 mm, trống 50 viên), báng ngắn phóng đều 1,2. Bóng dáng hai món so ở cỡ ảnh, trước khi thu phóng (85%, 90%).
-- Ốp dài như ảnh (khoảng 17 đến 19 cm): lắp giảm thanh thì lộ khoảng 13 cm nòng trơ giữa ốp và ống giảm thanh, như súng thật
-  có ốp ngắn. Vì vậy các cấu hình bày ảnh dùng chụp lửa và hãm giật; giảm thanh vẫn lắp được, kiem_khop đã thử.
-- Kính không dùng chân nâng (KINH_CAO=False): lăng kính có chân nâng cao 78 mm, quá trần 75 mm.
-- Băng nhôm: phần nằm trong giếng thẳng cho vừa lòng giếng, chỉ cong từ miệng giếng xuống (ảnh cong từ trên); trùng 83%.
-- Băng trống là trụ 12 cạnh nằm dọc nòng như ảnh mẫu, chưa có các gân nhỏ của ảnh.
-- Phần lưới dưới báng hộp và khung báng khung phẳng hơn ảnh (ảnh có hốc lõm, gờ viền).
-- Thân: trục nòng giữa đai ốc nòng và khối trích khí thấp hơn ảnh chừng 1 px (mép trên đỏ, mép dưới xanh trên ảnh chồng).
-- Lược bỏ: chữ khắc trên khóa nòng, vân nhám chi tiết trên tay cầm và băng nhựa, ốc nhỏ trên ốp khe."""
+- Ba ốp lót tay vượt mức 1.200 tam giác một phụ kiện: ốp gân 1.284, ốp bốn ray 1.588 (60 răng, 18 lỗ), ốp khe 1.376. Cả khẩu
+  vẫn 7.866 đến 10.128, dưới trần 14.000.
+- Ảnh vẽ trống đạn to và báng ngắn nhỏ so với thân (luật lắp: ảnh cho dáng, súng thật cho cỡ): trống thu đều 0,83, báng ngắn phóng đều 1,2.
+- Băng nhôm và băng nhựa: phần trong giếng thẳng cho vừa lòng giếng, chỉ cong từ miệng giếng xuống (ảnh cong từ trên).
+- Ray của ốp bốn ray thưa hơn ảnh (15 răng một mặt).
+- Rãnh, đường ghép, vân nhám là màu in lên mặt, không có bề sâu; soi sát thì phẳng.
+- Màu lệch ảnh nhiều nhất ở má báng hộp (tối hơn khoảng 24/255) và mặt trên nòng (sáng hơn khoảng 20).
+- Lược bỏ: chữ khắc trên khóa nòng, hốc lõm và gờ viền của phần lưới dưới báng hộp, ren ở miệng nòng (vòng che ren che mất)."""
 from kit import *
 import math
 import khop,kit as kit_
@@ -156,7 +153,7 @@ def _vien_de(zt,zb,w):
     """Đường viền đế báng nhìn từ sau: đỉnh thu tròn, hông thẳng, đáy vát."""
     return H.dun([(-.055,zt),(.055,zt),(.112,zt-.045),(w,zt-.13),(w,zb+.06),(w-.05,zb),(-w+.05,zb),(-w,zb+.06),(-w,zt-.13),(-.112,zt-.045)],-1,0,'x')
 def bang_hop():
-    o=_ong_bang(-.56,1.035,.185,-.262,.160,1.385,-.16,.68,cheo=_Y([(1.3,-.4),(.80,-.4),(.80,-.235),(1.0,.10),(1.3,.10)],-.4,.4))
+    o=_ong_bang(-.56,1.035,.185,-.262,.160,1.385,-.16,.76,cheo=_Y([(1.3,-.4),(.80,-.4),(.80,-.235),(1.0,.10),(1.3,.10)],-.4,.4))
     o=H.tru(o,*[_Y([(-.60,.10),(-.53,.06),(-.40,-.12),(-.49,-.30),(-.60,-.30)],q*.118,q*.4) for q in(-1,1)])      # vát chéo ở đuôi ống báng
     de_=H.gop(_Y([(-.625,.183),(-.52,.183),(-.52,-.88),(-.45,-.88),(-.44,-.905),(-.47,-.945),(-.60,-.945),(-.625,-.92)],-.142,.142,.022),_Y([(-.70,-.02),(-.665,.13),(-.62,.165),(-.62,-.92),(-.665,-.90),(-.70,-.80)],-.132,.132,.018));de_=H.giao(de_,_vien_de(.186,-.95,.143))      # tấm đế và đệm cao su
     loi=H.tru(_Y([(-.54,-.18),(.80,-.18),(.80,-.33),(.70,-.43),(.34,-.43),(.05,-.55),(-.40,-.875),(-.54,-.92)],-.032,.032,.006),_Y(_hcn(-.31,.12,-.365,-.300,.018),-.3,.3))
