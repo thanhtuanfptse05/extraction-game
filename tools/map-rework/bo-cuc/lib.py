@@ -14,7 +14,7 @@ KIT = json.load(open(os.path.join(HERE, "kit.json"), encoding="utf-8"))
 NOBLOCK = {
     "ffloor", "floor_24", "floor_32", "floor_16", "saw_roof", "truss", "roof_24_san", "roof_24_thong", "roof_24_la",
     "roof_32_lam", "roof_32_san", "roof_32_thong", "roof_16_lam", "roof_shed_24", "awning", "gearbig", "picture", "rug",
-    "pallet", "gate_sign", "pipe_str", "chair", "rail_track", "rail_bed", "field_rows", "crop", "dock_deck", "dash",
+    "gate_sign", "pipe_str", "chair", "rail_track", "rail_bed", "field_rows", "crop", "dock_deck", "dash",
     "rock_flat", "grass_a", "grass_b", "flower_a", "fern", "lily", "reed", "bridge", "cable", "wire", "step", "curb",
     "loot_bag", "bones", "nest", "boards", "door_leaf", "lantern", "gate_farm_open",
 }
@@ -53,6 +53,10 @@ HINH_HOM = ("crates", "fish_crate")
 TAN = {"pine_a": (4.0, 7.6), "pine_b": (3.0, 6.4), "pine_c": (1.0, 4.3)}
 CAO_DAU = 5.3  # đỉnh đầu người chơi
 CO = {"bush_a": 0.5, "bush_b": 0.5}  # cỡ đặt vào map so với model (Tuán 25/12: bụi nhỏ lại một nửa)
+# Mặt trên của các món nền: đồ đặt trong nhà, trên bến, trong công-ten-nơ phải kê lên mặt này, không kê ở mặt đất.
+MAT_SAN = {"floor_16": 0.4, "floor_24": 0.4, "floor_32": 0.4, "ffloor": 0.35, "dock_deck": 0.4, "cont_open": 0.82, "rail_bed": 0.45}
+KHONG_NANG = ("wall_", "fwall", "post_", "fpost", "floor", "ffloor", "roof", "saw_roof", "truss", "door_leaf", "boards", "awning", "gearbig", "gate", "fence", "dock_",
+              "cont_", "rail_", "wagon", "canopy", "stall_", "bridge", "sign_", "dam_", "boat_small", "water_wheel", "crane", "conveyor")
 DOOR_HALF = {8: 2.65, 12: 3.2}
 BAY_HALF = 4.2
 LOOT = {  # món chứa đồ: cấp hòm cao nhất chỗ đó chịu được (sức chứa, chưa phải lớp game)
@@ -99,6 +103,25 @@ def rects(it):
 def full_rect(it):
     k = KIT[it["name"]]
     return corners(it, k["x0"], k["x1"], k["y0"], k["y1"])
+
+
+def trong_hop(it, x, z):
+    """Điểm (x, z) có nằm trong chân đế của món không."""
+    k = KIT[it["name"]]
+    f = Frame(it["x"], it["z"], it["rot"])
+    dx, dz = x - f.x, z - f.z
+    return k["x0"] <= dx * f.c - dz * f.s <= k["x1"] and k["y0"] <= -(dx * f.s + dz * f.c) <= k["y1"]
+
+
+def nang_san(p):
+    """Kê đồ lên mặt sàn nhà, mặt bến, sàn công-ten-nơ mà nó đứng trên (gọi một lần, sau khi mọi món đã yên vị)."""
+    nen = [it for it in p.items if it["name"] in MAT_SAN]
+    for it in p.items:
+        if it["name"].startswith(KHONG_NANG) or it["y"] > 4 or it["y"] < 0:
+            continue
+        cao = max((n["y"] + MAT_SAN[n["name"]] for n in nen if trong_hop(n, it["x"], it["z"])), default=0.0)
+        if cao > 0:
+            it["y"] = round(it["y"] + cao - (0.3 if it["name"] == "bed" else 0), 2)  # chân giường trong model đã cao hơn gốc 0,3
 
 
 SIDE_ROT = {"N": 0, "S": 180, "W": 90, "E": 270}

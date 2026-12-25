@@ -10,7 +10,7 @@ for j, z in enumerate((-222, -202, -176)):
             continue
         p.P(R[(i * 2 + j) % 6], 1576 + 20 * i, z, 90 if j == 2 else (0 if (i + j) % 2 else 180))
 p.many(("bus", 1650, -190, 0), ("bus", 1610, -188.5, 180), ("loot_chest", 1616, -202, 0), ("tires", 1656, -222, 0), ("loot_toolbox", 1597, -176, 0), ("barrier", 1580, -188, 90), ("loot_ammo", 1634, -210, 0), ("crates", 1682, -188, 0), ("loot_crate_mil", 1666, -178, 0),
-       ("trash", 1594, -212, 0), ("lamp", 1626, -230, 0), ("lamp", 1590, -165, 0), ("barrels", 1682, -210, 0), ("tires", 1668, -164, 0), ("barrier", 1648, -166, 0))
+       ("trash", 1594, -212, 0), ("lamp", 1626, -230, 0), ("lamp", 1590, -165, 0), ("barrels", 1682, -210, 0), ("tires", 1668, -164, 0), ("barrier", 1644, -160, 0))
 p.Z("B", "Xưởng sửa xe", [(1596, -292), (1672, -292), (1672, -240), (1596, -240)], "betong")
 p.house("Xưởng sửa xe", 1634, -266, 0, "f", 4, 2, "N1 E0", "N0 N2 N3", "shed", bays="S0 S2",
         furn=[(0, "N", -18, "workbench"), (0, "N", 0, "shelf_tall"), (0, "N", 10, "loot_cabinet"), (0, "S", 18, "loot_locker"), (0, "W", 6, "tires"), (0, "N", 18, "drill_press")])

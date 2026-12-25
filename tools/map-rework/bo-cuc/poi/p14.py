@@ -22,7 +22,7 @@ p.house("Nhà điều hành", 3252, 238, 0, "kem", 4, 3, "N1 W1 E2", None, "roof
         rooms=[("Phòng khách", -16, -12, 0, 12), ("Phòng nghỉ", 0, -12, 16, 12)],
         furn=[(0, "S", -11, "table"), (0, "S", -3.8, "loot_drawer"), (0, "N", -11.2, "shelf_books"), (1, "N", 4, "bed"), (1, "N", 11.5, "loot_cabinet")])
 p.many(("cont_blue", 3220, 204.5, 0), ("cont_open", 3248, 205, 0), ("cont_red", 3284, 214, 90), ("cont_green", 3216, 233, 90), ("tank", 3222, 266, 0), ("rubble", 3262.5, 262, 0), ("crates", 3276, 238, 0), ("barrels", 3240, 260, 0), ("tires", 3272, 256, 0), ("barrier", 3206, 218, 80),
-       ("pallet", 3266, 205, 0), ("lamp", 3232, 222, 0), ("sandbags", 3206, 199, 10), ("loot_crate_mil", 3242, 205, 90), ("loot_chest", 3216, 220, 0), ("loot_ammo", 3234, 266, 90), ("loot_toolbox", 3276, 244, 0), ("crates", 3264, 216, 0))
+       ("pallet", 3272, 214, 0), ("lamp", 3232, 222, 0), ("sandbags", 3206, 199, 10), ("loot_crate_mil", 3242, 205, 90), ("loot_chest", 3216, 220, 0), ("loot_ammo", 3234, 266, 90), ("loot_toolbox", 3276, 244, 0), ("crates", 3264, 216, 0))
 p.Z("E", "Bãi xe và cổng", [(3104, 200), (3174, 198), (3174, 290), (3104, 290)], "betong")
 p.house("Nhà bảo vệ", 3152, 262, 0, "son", 3, 3, "N1 E1", None, "roof_24_san", furn=[(0, "S", -6, "table"), (0, "W", -4, "loot_locker"), (0, "S", 6, "counter"), (0, "W", 4, "stool")])
 p.many(("gate_post", 3172, 226, 0), ("gate_post", 3172, 246, 0), ("gate_sign", 3172, 236, 90, 11.5), ("barrier", 3172, 214, 90), ("barrier", 3172, 203, 90), ("barrier", 3172, 280, 90), ("bus", 3126, 210, 0), ("truck", 3154, 210, 0), ("car_blue", 3114, 230, 0), ("car_red", 3114, 244, 0),

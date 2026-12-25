@@ -16,7 +16,7 @@ p.house("Chuồng", 2856, -766, 0, "go", 4, 3, "S0 S3 W1 E1", "N1 N2", "roof_32_
 p.many(("hay_stack", 2780, -752, 0), ("hay_bale", 2782, -766, 0), ("tractor", 2834, -752, 90), ("trailer", 2788, -748, 0), ("loot_chest", 2826, -748, 0))
 p.zone = "C"
 p.P("silo", 2816, -751, 0)
-p.many(("sack_pile", 2796, -758, 0), ("loot_crate_mil", 2796, -752, 90), ("barrels", 2812, -748, 0), ("loot_ammo", 2814, -646, 0))
+p.many(("loot_crate_mil", 2799, -750, 90), ("barrels", 2812, -748, 0), ("loot_ammo", 2814, -646, 0))
 p.Z("D", "Ruộng đông", [(2864, -752), (2944, -752), (2944, -696), (2864, -696)], "dat")
 for i in range(3):
     for j in range(2):

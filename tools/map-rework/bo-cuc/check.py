@@ -30,6 +30,7 @@ def load_fixed(id_, B):
     import sua
     p = load(id_)
     sua.fix(p, B)
+    lib.nang_san(p)
     return p
 
 

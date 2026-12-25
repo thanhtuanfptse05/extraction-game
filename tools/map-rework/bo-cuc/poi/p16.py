@@ -3,7 +3,7 @@ from lib import Poi
 p = Poi("P16", "Đập cũ", "Giàn nâng cửa xả của đập cao 11 trên mặt đường và bánh xe nước",
         "Thân đập chắn ngang sông phía tây, nhà vận hành ở đầu đập, trạm biến thế phía bắc, xưởng nước cũ có bánh xe nước phía nam. Mặt đập có rào, không qua sông được.")
 p.Z("A", "Đầu đập", [(2374, 424), (2404, 424), (2404, 462), (2374, 462)], "betong")
-p.many(("dam_wall", 2360, 442, 0), ("dam_gate", 2336, 442, 0), ("dam_gate", 2312, 442, 0), ("dam_wall", 2288, 442, 0))
+p.many(("dam_wall", 2360, 442, 0), ("dam_gate", 2336, 442, 0), ("dam_gate", 2312, 442, 0))
 p.many(("fence_metal", 2371, 442, 90), ("valve", 2380, 432, 0), ("valve", 2380, 452, 0), ("control_panel", 2386, 430, 0), ("sandbags", 2390, 444, 90), ("loot_toolbox", 2384, 456, 0), ("lamp", 2400, 430, 180), ("crates", 2396, 456, 0))
 p.Z("B", "Nhà vận hành", [(2408, 440), (2462, 440), (2462, 494), (2408, 494)], "betong")
 p.house("Nhà vận hành", 2436, 470, 0, "lam", 4, 3, "N1 W1 S2", None, "roof_32_lam", parts=[("x", 0, 1)],

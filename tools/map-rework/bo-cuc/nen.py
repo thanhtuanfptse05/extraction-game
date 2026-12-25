@@ -73,10 +73,10 @@ def road_points(B, step):
 
 
 BO = [  # cụm chỗ nấp ven đường: (món, dọc đường, ngang ra xa đường, xoay)
-    [("rock_c", 0, 0, 10), ("log", 9, 6, 60), ("bush_a", -8, 3, 0)],
-    [("hay_stack", 0, 0, 0), ("cart", 9, 4, 30), ("sack_pile", -6, 5, 0)],
+    [("rock_c", 0, 0, 10), ("log", 9, 6, 60), ("bush_a", -11, 3, 0)],
+    [("hay_stack", 0, 0, 0), ("cart", 10, 5, 30), ("sack_pile", -7.5, 6, 0)],
     [("log_pile", 0, 0, 5), ("stump", 9, 1, 0), ("log", 3, 9, 20)],
-    [("car_wreck", 0, 0, 25), ("tires", 9, 1, 0), ("barrels", -9, 5, 0)],
+    [("car_wreck", 0, 0, 25), ("tires", 14, 1, 0), ("barrels", -12, 6, 0)],
     [("sandbags", 0, 0, 0), ("sandbags", 7, 7, 70), ("sack_pile", -6, 6, 0)],
 ]
 
@@ -223,7 +223,10 @@ def tong():
     V = ven_duong(B, flat, nd.binary_dilation(dong, iterations=5), cc, polys)
     dong |= base.poly_mask(flat.shape, [r for v in V for it in v["mon"] for r in lib.rects(it)])
     T, D, so = cay(B, flat, dong, cc, polys + [z["poly"] for c in C for z in c.zones])
-    return dict(B=B, P=P, C=C, khep=cl, khep_ds=kl, flat=flat, V=V, cay=T, da=D, so=so, occ=occ, mon=mon)
+    M = dict(B=B, P=P, C=C, khep=cl, khep_ds=kl, flat=flat, V=V, cay=T, da=D, so=so, occ=occ, mon=mon)
+    import don
+    so.update(don.don(M, polys + [z["poly"] for c in C for z in c.zones]))
+    return M
 
 
 if __name__ == "__main__":

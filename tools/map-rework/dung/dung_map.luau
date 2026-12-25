@@ -16,6 +16,7 @@ local CAO_TUONG = 12.4
 local D = {}
 
 type Mon = { any }
+type Tan = { cao: number, r: number, duoi: number, tren: number }
 
 local function goc(): Folder
 	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
@@ -147,12 +148,74 @@ function D.san(d: any): number
 	return 4 + #d.tuong + #d.chan
 end
 
-function D.phan(
-	ten: string,
-	ds: { Mon },
-	co: { [string]: number },
-	tan: { [string]: { cao: number, r: number } }
-): (number, { string })
+-- Món mà khối bao lồi (Hull) hay hộp (Box) lúc tải lên lấp cả chỗ mắt thấy trống: đổi sang khối tách nhỏ bám hình.
+-- Danh sách đo bằng tia trong Studio ngày 25/12. Tệp nguồn model/export_fbx.py ghi cùng danh sách cho lần tải sau.
+local BAM_HINH = {
+	"flag_camp",
+	"car_wreck",
+	"boat_beached",
+	"log_pile",
+	"hay_stack",
+	"saw_table",
+	"wheelbarrow",
+	"stall_table",
+	"cot",
+	"concrete_pipe",
+	"drill_press",
+	"stool",
+	"bench",
+	"bed",
+	"desk",
+	"well",
+	"roof_shed_24",
+	"stack",
+	"sign_gas",
+	"roof_16_lam",
+	"roof_24_la",
+	"roof_24_san",
+	"roof_24_thong",
+	"roof_32_lam",
+	"roof_32_san",
+	"roof_32_thong",
+	"lamp",
+	"campfire",
+}
+
+-- Đổi kiểu va chạm ngay trong ServerStorage.KitMap, không tải lại model. Chạy lại không sao. Trả về tên đã đổi và tên thiếu.
+function D.va_cham(chon: { string }?): ({ string }, { string })
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	local kit, xong, thieu = kho(), {}, {}
+	for _, ten in chon or BAM_HINH do
+		local p = kit[ten]
+		if not p or not p:IsA("MeshPart") then
+			table.insert(thieu, ten)
+			continue
+		end
+		local moi = AssetService:CreateMeshPartAsync(p.MeshContent, {
+			CollisionFidelity = Enum.CollisionFidelity.PreciseConvexDecomposition,
+			RenderFidelity = p.RenderFidelity,
+		})
+		if p:GetAttribute("VaChamCu") == nil then
+			p:SetAttribute("VaChamCu", p.CollisionFidelity.Name)
+		end
+		p:ApplyMesh(moi)
+		p.CanCollide = true
+		p.CanQuery = true
+		moi:Destroy()
+		table.insert(xong, ten)
+	end
+	return xong, thieu
+end
+
+-- Đồ nhỏ, cây thấp và đồ trong nhà không cần đổ bóng: mắt không nhận ra, máy yếu đỡ phải vẽ.
+local function do_bong(p: BasePart, phan: string, y: number): boolean
+	if phan == "PHU" or p.Size.Y < 2.5 or string.find(p.Name, "^bush_") then
+		return false
+	end
+	return not (string.find(phan, "^P%d") and y > 0.2 and y < 1 and p.Size.Y < 9)
+end
+
+function D.phan(ten: string, ds: { Mon }, co: { [string]: number }, tan: { [string]: Tan }): (number, { string })
 	local f, kit, thieu = muc(goc(), ten), kho(), {}
 	for i, m in ds do
 		local mau = kit[m[1]]
@@ -170,10 +233,12 @@ function D.phan(
 			p.PivotOffset = CFrame.new(p.PivotOffset.Position * ty) * p.PivotOffset.Rotation
 		end
 		p:PivotTo(CFrame.new(m[2], SAN + m[5], m[3]) * CFrame.Angles(0, math.rad(m[4]), 0))
+		p.CastShadow = p.CastShadow and do_bong(p, ten, m[5])
 		p.Parent = f
 		-- cây chỉ va chạm ở thân, và chỉ những cây đứng trên mặt phẳng nơi người chơi tới được
 		local dk, cao = mau:GetAttribute("TrunkD"), mau:GetAttribute("TrunkH")
-		if dk and cao and m[5] < 0.5 then
+		local la = tan[m[1]]
+		if dk and cao and m[5] < 0.5 and not (la and la.duoi < 1) then
 			local v = khoi(
 				"VaCham",
 				Vector3.new(cao, dk, dk),
@@ -183,14 +248,13 @@ function D.phan(
 			v.Shape = Enum.PartType.Cylinder
 			v.Parent = f
 		end
-		-- tán xòe thấp hơn đầu người: khối chặn người, đạn và tia vẫn bay qua lá
-		local la = tan[m[1]]
+		-- tán xòe thấp hơn đầu người: khối đặc, chặn người, đạn, mắt địch và camera (Tuán 25/12, câu 49 C)
 		if la and m[5] < la.cao then
 			local v = khoi(
 				"VaChamTan",
-				Vector3.new(7, la.r * 2, la.r * 2),
-				CFrame.new(m[2], SAN + m[5] + 3.5, m[3]) * CFrame.Angles(0, 0, math.rad(90)),
-				"MapLimits"
+				Vector3.new(la.tren - la.duoi, la.r * 2, la.r * 2),
+				CFrame.new(m[2], SAN + m[5] + (la.duoi + la.tren) / 2, m[3]) * CFrame.Angles(0, 0, math.rad(90)),
+				"Default"
 			)
 			v.Shape = Enum.PartType.Cylinder
 			v.Parent = f

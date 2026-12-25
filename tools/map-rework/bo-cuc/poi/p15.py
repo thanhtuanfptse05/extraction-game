@@ -16,7 +16,7 @@ p.house("Nhà điều hành", 3224, 804, 0, "son", 4, 3, "N1 E1 S2", None, "roof
         furn=[(0, "S", -11.5, "table"), (0, "S", -3.5, "stool"), (0, "N", -12.4, "loot_locker"), (1, "N", 4, "desk"), (1, "N", 12, "loot_safe"), (1, "S", 12, "loot_cabinet")])
 p.many(("van", 3198, 786, 90), ("barrels", 3246, 786, 0), ("crates", 3212, 784, 0), ("trash", 3240, 820, 0), ("loot_toolbox", 3232, 783, 0), ("lamp", 3186, 778, 0), ("sandbags", 3190, 806, 90))
 p.Z("D", "Kho mìn và kho máy", [(3268, 804), (3330, 804), (3330, 838), (3268, 838)], "betong")
-p.house("Kho máy", 3296, 822, 0, "lam", 4, 3, "N1 W1 E1", None, "roof_32_lam", furn=[(0, "S", -11, "workbench"), (0, "S", 0, "shelf_tall"), (0, "S", 9, "loot_crate_mil"), (0, "N", 6, "shelf_tall"), (0, "N", 12, "loot_locker")])
+p.house("Kho máy", 3296, 822, 0, "lam", 4, 3, "N1 W1 E1", None, "roof_32_lam", furn=[(0, "S", -10.2, "workbench"), (0, "S", 0, "shelf_tall"), (0, "S", 9, "loot_crate_mil"), (0, "N", 6, "shelf_tall"), (0, "N", 12, "loot_locker")])
 p.many(("barrels", 3322, 812, 0), ("cable_reel", 3322, 828, 0), ("crates", 3318, 834, 0))
 p.Z("E", "Bãi đá khối", [(3184, 712), (3240, 712), (3262, 766), (3184, 766)], "soi")
 p.many(("stone_block", 3196, 720, 0), ("stone_block", 3208, 722, 90), ("stone_block", 3222, 720, 0), ("stone_block", 3200, 736, 0), ("truck", 3218, 740, 0), ("stone_block", 3194, 752, 90), ("gravel_pile", 3212, 758, 0), ("loot_chest", 3208, 732, 0), ("stone_block", 3230, 756, 0), ("rock_c", 3236, 730, 30), ("loot_bag", 3202, 748, 0), ("forklift", 3226, 768, 0), ("tires", 3248, 764, 0))

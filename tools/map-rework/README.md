@@ -47,6 +47,15 @@ for i in 0 1 2 3; do BL=<thư mục> python3 -I kiem/do_model.py $i 4 ro_$i.json
 for i in 0 1; do BL=<thư mục> python3 -I kiem/do_map.py $i 2 lo_$i.json & done; wait          # đồ lơ lửng, đá hở mép trên dốc
 ```
 
+Kiểm bố cục cả map, chạy sau mỗi lần xuất `dung.json` và trước khi dựng trong Studio:
+
+```
+python3 kiem/do_bo_cuc.py tong.pkl          # túi đất kín, đồ lún sàn, đường nhìn dài, đồi chặn đạn, số khối; có lỗi thì mã thoát là 1
+python3 -I kiem/do_xuyen.py xuyen.json      # đồ đâm xuyên nhau theo hình thật
+```
+
+`bo-cuc/don.py` là bước dọn cuối của `nen.tong()`: tách cây khỏi đá, mở túi đất kín, đặt vật chắn cắt đường nhìn dài quá 300 stud dọc đường (câu 48 B), rải đá ở chỗ biên không có dốc, trồng cây thấp (phần `PHU`, không va chạm). `cao-chot.npz` là độ cao nền đã chốt mà bước này dùng.
+
 ## Nền và dựng trong Studio
 
 ```
@@ -61,6 +70,8 @@ python3 dung/xuat_kiem.py tong.pkl dung/du-lieu/kiem.json      # cửa và tuy�
 Hòm: mọi món `loot_*` trong bố cục là chỗ đặt hòm thật, chỉ nằm ở `cho.hom` của dung.json, không dựng vào vỏ map. Món trang trí trông như hòm (`lib.HINH_HOM`) tự được thay bằng món khác.
 
 Đi thử vỏ map: đổi tên thư mục vừa dựng thành `Workspace.Map08` (map cũ cất ở ServerStorage), đặt thuộc tính `RaidMap = "map08_walk"` trên Workspace ở chế độ Edit rồi bấm Play. Bản này không có địch, không có hòm, luôn là 14 giờ (`src/Shared/Config/Map08Walk.luau`).
+
+Va chạm bám hình: `D.va_cham()` đổi kiểu va chạm của các món trong bảng `BAM_HINH` ngay trong `ServerStorage.KitMap`, không tải lại model; chạy một lần trước khi dựng. Bóng đổ của đồ nhỏ, cây thấp và đồ trong nhà bị tắt trong `D.phan`.
 
 ## Ảnh bản đồ
 
@@ -80,4 +91,4 @@ Mây là khối thật, không vẽ trên ảnh trời. Bốn mẫu ở `model/m
 
 ## Va chạm của cây
 
-Thân cây là khối trụ nhóm Default. Tán thông xòe thấp hơn đầu người có thêm khối `VaChamTan` nhóm MapLimits: người không đi xuyên lá, đạn và tia vẫn bay qua. Bán kính ở `lib.TAN`; `xuat_kiem.py` tính luôn các khối này khi tìm đường. Bụi cây đặt nhỏ hơn model theo `lib.CO`.
+Thân cây là khối trụ nhóm Default. Tán thông xòe thấp hơn đầu người có thêm khối `VaChamTan` nhóm Default: chặn cả người, đạn, mắt địch và camera (Tuán chốt 25/12, câu 49 C). Bán kính ở `lib.TAN`; `xuat_kiem.py` tính luôn các khối này khi tìm đường. Bụi cây đặt nhỏ hơn model theo `lib.CO`.

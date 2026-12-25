@@ -24,9 +24,11 @@ from mathutils import Matrix  # noqa: E402
 VA_CHAM = {
     "PreciseConvexDecomposition": """fwall_bay wall_go_door wall_go_window wall_tre_door wall_tre_window den_mouth gate_farm stall_frame dam_wall dam_gate
         crane_gantry billboard water_wheel windmill radio_mast dish conveyor_tall tent_big bunk_bed cliff_low cliff_quarry net_rack crusher shelf_tall sign_board
-        fence_tre dock_rail rail_buffer pump_big excavator tank_h cart trailer tractor""".split(),
+        fence_tre dock_rail rail_buffer pump_big excavator tank_h cart trailer tractor
+        flag_camp car_wreck boat_beached log_pile hay_stack saw_table wheelbarrow stall_table cot concrete_pipe drill_press stool bench bed desk well
+        roof_shed_24 stack sign_gas roof_16_lam roof_24_la roof_24_san roof_24_thong roof_32_lam roof_32_san roof_32_thong lamp campfire""".split(),
     "Box": """floor_16 wall_go_solid wall_tre_solid post_go post_tre dock_deck dock_post loot_safe loot_crate_mil radio_rack control_panel woodpile lumber_stack
-        hay_bale stall_table sink desk""".split(),
+        hay_bale sink""".split(),
     "Khong": "cloud_a cloud_b cloud_c cloud_d fern lily crop field_rows rail_bed rail_track nest bones basket".split(),
     "Cay": "tree_red bamboo_a bamboo_b".split(),
 }

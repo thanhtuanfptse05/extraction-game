@@ -16,13 +16,13 @@ VAO = [(2087, 66), (2310.5, -689), (1777.5, 614), (2621, 731.5), (2996, -677.5),
 RUT = [(2030, -161), (1796, 441.5), (1817.5, -646.5), (3177.5, -486), (3099, -22), (3163.5, 492.5)]
 # mã, tên, vùng, x, z, kiểu
 CHO = [
-    ("T1", "Trại đèo gỗ", "Tây bắc", 2109, -513, "go"),
+    ("T1", "Trại đèo gỗ", "Tây bắc", 2093, -501, "go"),
     ("T2", "Trại ao tây", "Tây bắc", 1740, -165, "leu"),
     ("T3", "Trại rừng đông hồ", "Quanh hồ", 2940, -195, "leu"),
     ("T4", "Trại sườn đồi hồ", "Quanh hồ", 2098, 250, "da"),
     ("T5", "Trại đông bắc", "Đông", 3091, -799, "xe"),
-    ("T6", "Trại dốc xưởng", "Đông", 3253, 365, "xe"),
-    ("T7", "Trại đầu mỏ", "Nam", 3074, 802, "da"),
+    ("T6", "Trại dốc xưởng", "Đông", 3249, 369, "xe"),
+    ("T7", "Trại đầu mỏ", "Nam", 3066, 790, "da"),
     ("T8", "Trại đông cầu bắc", "Đông", 2648, -531, "go"),
     ("O1", "Hang sau đồi gỗ", "Tây bắc", 1840, -715, "da"),
     ("O2", "Hang bãi xe", "Tây bắc", 1596, -48, "go"),
@@ -47,15 +47,37 @@ def nearest_road(B, x, z):
     return float(p[k, 1] + base.OX), float(p[k, 0] + base.OZ), float(d[k])
 
 
+def de(a, b):
+    """Hai chân đế (đa giác lồi) có đè nhau không."""
+    for p in (a, b):
+        for i in range(len(p)):
+            ux, uz = p[(i + 1) % len(p)][0] - p[i][0], p[(i + 1) % len(p)][1] - p[i][1]
+            n = math.hypot(ux, uz)
+            t = [[(x * -uz + z * ux) / n for x, z in q] for q in (a, b)]
+            if min(t[0]) >= max(t[1]) - 1e-9 or min(t[1]) >= max(t[0]) - 1e-9:
+                return False
+    return True
+
+
 def ring(p, f, items, r):
     """Xếp vật chắn khít nhau thành cung tròn bán kính r quanh hướng ra đường (+z)."""
-    total = sum(w for _, w in items)
-    a = -total / 2 / r
-    for n, w in items:
-        a += w / 2 / r
+    goc, truoc = [], None
+    a = 0.0
+    for n, _ in items:  # góc của từng món: vừa đủ để chân đế không đè lên món trước
+        while True:
+            it = dict(name=n, x=r * math.sin(a), z=r * math.cos(a), rot=math.degrees(a))
+            if truoc is None or not de(lib.full_rect(truoc), lib.full_rect(it)):
+                break
+            a += 0.01
+        goc.append(a)
+        truoc = it
+    k0, k1 = lib.KIT[items[0][0]], lib.KIT[items[-1][0]]
+    dau, cuoi = goc[0] + k0["x0"] / r, goc[-1] + k1["x1"] / r
+    lech = (dau + cuoi) / 2
+    for (n, _), a in zip(items, goc):
+        a -= lech
         p.P(n, r * math.sin(a), r * math.cos(a), math.degrees(a), 0, f, chan=True)
-        a += w / 2 / r
-    return total / 2 / r
+    return (cuoi - dau) / 2
 
 
 def make(row, B):
@@ -81,15 +103,15 @@ def make(row, B):
         L("tent", 23 * flip, -13, 270 if flip > 0 else 90)
         L("flag_camp", 0, -20)
         L("campfire", 0, -1)
-        L("log", -9 * flip, 0, 90)
+        L("log", -4 * flip, 8)
         L("stump", 6 * flip, 3)
         L("crates", -21 * flip, -9, 90)
-        L("barrels", 3 * flip, 14)
-        L("sandbags", -11 * flip, 11, 20 * flip)
+        L("barrels", 9 * flip, 16)
+        L("sandbags", -18.5 * flip, 6, 80 * flip)
         L("loot_crate_mil", 0, -9)
-        L("loot_chest", -16 * flip, -6, 90)
-        L("loot_ammo", 12 * flip, 8, 0)
-        L("loot_toolbox", 7 * flip, 13, 0)
+        L("loot_chest", -15 * flip, -8, 90)
+        L("loot_ammo", 13 * flip, 3, 0)
+        L("loot_toolbox", 1 * flip, 17, 0)
         pt = lambda a: [f.pt(*q) for q in a]  # noqa: E731
         p.squad("Quanh lửa trại", "san", pt([(4, -5), (-4, 5)]))
         p.squad("Gác hai lối", "san", pt([(21, 0), (-21, 2)]))
@@ -97,8 +119,8 @@ def make(row, B):
     else:
         L("den_mouth", 0, -21)
         L("nest", -9, -3)
-        L("bones", 8, 0, 40)
-        L("nest", 11, -11, 30)
+        L("bones", 3.5, -1, 40)
+        L("nest", 12, -8.5, 30)
         L("rock_a", -17, -10, 60)
         L("rock_a", 18, 4, 20)
         L("log", -14, 9, 40)
@@ -106,7 +128,7 @@ def make(row, B):
         L("pine_dead", 17, -14)
         L("stump", 3, 11)
         L("loot_crate_mil", -3, -11)
-        L("loot_bag", 8, 3)
+        L("loot_bag", 6, 6)
         L("loot_chest", -16, -3, 90)
         pt = lambda a: [f.pt(*q) for q in a]  # noqa: E731
         p.squad("Trước miệng hang", "san", pt([(2, -9), (-4, -6), (5, -4)]))
