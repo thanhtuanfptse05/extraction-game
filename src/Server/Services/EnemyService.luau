@@ -88,7 +88,7 @@ local STUCK_MOVE = 1
 local SIDE_STEP_TIME = 0.8
 local SIDE_STEP = 6
 local HIGH_TIME = 1 -- TẠM: đứng trên đồ vật quá chừng này giây thì đưa về chỗ đứng dưới sàn gần nhất
-local PATH_HIGH = 1 -- TẠM: điểm của đường đi cao hơn sàn quá chừng này stud là nằm trên đồ vật
+local PATH_PROBE_UP, PATH_PROBE_DOWN = 2, 6 -- tia dò mặt đứng: từ trên điểm chừng này, xuống dưới điểm chừng này
 
 local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
@@ -123,6 +123,23 @@ local function speedOf(brain: Brain, run: boolean): number
 	return base * (if type(mul) == "number" and mul > 0 then mul else 1)
 end
 
+-- Độ cao thật của mặt đứng dưới từng điểm của đường. Không dùng thẳng độ cao bộ tìm đường báo: trong nhà nó báo cao hơn sàn
+-- 1 đến 2 stud, đường ra cửa bị coi là nằm trên đồ vật và bị bỏ (đo ở Map Test 1, 26/12).
+local function standHeights(waypoints: { PathWaypoint }): { number }
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = MapRay.folders()
+	params.RespectCanCollide = true
+	local floorY = RaidMap.get().floorY
+	local heights: { number } = {}
+	for _, waypoint in waypoints do
+		local from = waypoint.Position + Vector3.new(0, PATH_PROBE_UP, 0)
+		local hit = workspace:Raycast(from, Vector3.new(0, -PATH_PROBE_UP - PATH_PROBE_DOWN, 0), params)
+		table.insert(heights, if hit then hit.Position.Y else floorY)
+	end
+	return heights
+end
+
 -- Tìm đường bằng bộ tìm đường của Roblox (map phẳng một tầng). Chạy nền, không chặn vòng nghĩ.
 local function setGoal(brain: Brain, position: Vector3, run: boolean)
 	brain.goal = position
@@ -151,12 +168,8 @@ local function setGoal(brain: Brain, position: Vector3, run: boolean)
 		if path == nil then
 			return
 		end
-		local heights: { number } = {}
 		local waypoints = path:GetWaypoints()
-		for _, waypoint in waypoints do
-			table.insert(heights, waypoint.Position.Y)
-		end
-		local kept, ends = Ground.lowPath(heights, RaidMap.get().floorY, PATH_HIGH)
+		local kept, ends = Ground.lowPath(standHeights(waypoints), RaidMap.get().floorY, GroundConfig.limit)
 		local points: { Vector3 } = {}
 		for _, index in kept do
 			table.insert(points, waypoints[index].Position)

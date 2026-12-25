@@ -80,6 +80,7 @@ function Ground.pulled(trail: Trail, dt: number, patience: number): Spot?
 end
 
 -- Bỏ các điểm của đường đi nằm trên đồ vật (cao hơn sàn quá `limit`): bộ tìm đường coi mặt giường, đống gỗ là đi được.
+-- `heights` là độ cao mặt đứng đo bằng tia, không phải độ cao bộ tìm đường báo.
 -- `ends`: điểm cuối còn giữ được hay không (đích nằm trên đồ vật thì phải dừng ở điểm thấp cuối cùng).
 function Ground.lowPath(heights: { number }, floorY: number, limit: number): ({ number }, boolean)
 	local kept: { number } = {}
