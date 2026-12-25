@@ -8,6 +8,7 @@ export type Config = {
 	step: number, -- vật cao hơn mặt chân chừng này thì chặn như tường
 	limit: number, -- chân cao hơn mặt sàn của map quá chừng này là đang ở trên đồ vật
 	maxSlope: number, -- độ dốc lớn nhất còn đi lên được, độ
+	patience: number, -- bị kéo về liên tục chừng này giây mà không thoát thì lùi về dấu chân cũ hơn
 	teleport: number, -- xa chỗ đứng đúng gần nhất hơn chừng này là do dịch chuyển, không kéo về
 }
 
@@ -38,6 +39,44 @@ function Ground.judge(feet: number, distance: number?, config: Config): Verdict
 		return "wait"
 	end
 	return "back"
+end
+
+-- Dấu chân: các chỗ đã đứng hẳn trên sàn (chân không cao quá `step`), cách nhau ít nhất TRAIL_GAP. Chỗ đứng đúng gần nhất
+-- có thể nằm ngay mép vật, kéo về đó thì lại bị vật đẩy lên, kẹt mãi (bếp lửa ở trạm rút, 25/12); khi đó lùi dần theo dấu.
+export type Spot = { x: number, y: number, z: number }
+export type Trail = { spots: { Spot }, stuck: number }
+
+local TRAIL_GAP = 1
+local TRAIL_KEEP = 12
+
+function Ground.trail(): Trail
+	return { spots = {}, stuck = 0 }
+end
+
+-- Đang đứng hẳn trên sàn ở `spot`. Gọi mỗi khung hình; chỉ ghi khi đã đi đủ xa dấu trước.
+function Ground.stood(trail: Trail, spot: Spot)
+	local last = trail.spots[#trail.spots]
+	if last then
+		local dx, dz = spot.x - last.x, spot.z - last.z
+		if dx * dx + dz * dz < TRAIL_GAP * TRAIL_GAP then
+			return
+		end
+	end
+	trail.stuck = 0
+	table.insert(trail.spots, spot)
+	if #trail.spots > TRAIL_KEEP then
+		table.remove(trail.spots, 1)
+	end
+end
+
+-- Vừa bị kéo về trong khung hình dài `dt` giây. Trả về dấu chân phải lùi tới khi đã kẹt quá `patience`; nil: chưa cần.
+function Ground.pulled(trail: Trail, dt: number, patience: number): Spot?
+	trail.stuck += dt
+	if trail.stuck <= patience then
+		return nil
+	end
+	trail.stuck = 0
+	return table.remove(trail.spots)
 end
 
 return Ground

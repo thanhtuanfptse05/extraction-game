@@ -27,7 +27,8 @@ type Body = {
 	skirt: Part,
 	weld: Weld,
 	hip: number, -- HipHeight lúc tính khối chặn lần cuối
-	good: Vector3?, -- chỗ đứng đúng gần nhất
+	good: Vector3?, -- chỗ đứng hẳn trên sàn gần nhất
+	trail: Ground.Trail, -- dấu chân, để lùi ra khi chỗ gần nhất nằm sát mép vật
 }
 
 local floorY: number? = nil
@@ -75,12 +76,21 @@ local function onCharacter(model: Model)
 		return
 	end
 	local skirt, weld = makeSkirt(model, root)
-	local b: Body = { model = model, humanoid = humanoid, root = root, skirt = skirt, weld = weld, hip = 0, good = nil }
+	local b: Body = {
+		model = model,
+		humanoid = humanoid,
+		root = root,
+		skirt = skirt,
+		weld = weld,
+		hip = 0,
+		good = nil,
+		trail = Ground.trail(),
+	}
 	fit(b)
 	body = b
 end
 
-local function step()
+local function step(dt: number)
 	local b, floor = body, floorY
 	if b == nil or floor == nil or b.root.Parent == nil then
 		return
@@ -89,6 +99,7 @@ local function step()
 		b.skirt.CanCollide = false
 		b.hip = -1 -- đứng dậy thì tính lại
 		b.good = nil
+		b.trail = Ground.trail()
 		return
 	end
 	if b.humanoid.HipHeight ~= b.hip then
@@ -106,12 +117,20 @@ local function step()
 		root.AssemblyLinearVelocity = Vector3.new(velocity.X, 0, velocity.Z)
 	end
 	if verdict == "ok" then
-		b.good = at
+		-- Chân ở giữa `step` và `limit` là đang tì lên mép vật: chưa bị kéo về nhưng cũng không nhớ làm chỗ đứng đúng.
+		if feet <= Config.step then
+			b.good = at
+			Ground.stood(b.trail, { x = at.X, y = at.Y, z = at.Z })
+		end
 	elseif verdict == "back" and good then
-		root.CFrame = root.CFrame.Rotation + good
+		local out = Ground.pulled(b.trail, dt, Config.patience)
+		local target = if out then Vector3.new(out.x, out.y, out.z) else good
+		b.good = target
+		root.CFrame = root.CFrame.Rotation + target
 		root.AssemblyLinearVelocity = Vector3.zero
 	else
 		b.good = nil
+		b.trail = Ground.trail()
 	end
 end
 

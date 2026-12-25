@@ -32,6 +32,39 @@ return function(t)
 		t.eq(Ground.judge(6, 400, C), "wait")
 	end)
 
+	t.test("kẹt ở mép vật: bị kéo về mãi một chỗ thì lùi dần theo dấu chân cũ", function()
+		local trail = Ground.trail()
+		for i = 0, 40 do
+			Ground.stood(trail, { x = i * 0.25, y = 0, z = 0 }) -- đi thẳng 10 stud
+		end
+		t.eq(#trail.spots, 11)
+		local out: Ground.Spot? = nil
+		local frames = 0
+		while out == nil and frames < 200 do
+			out = Ground.pulled(trail, 1 / 60, C.patience)
+			frames += 1
+		end
+		t.ok(frames / 60 <= C.patience + 0.05, "phải thoát ngay sau thời gian chờ")
+		t.eq((out :: Ground.Spot).x, 10)
+		frames = 0
+		out = nil
+		while out == nil and frames < 200 do
+			out = Ground.pulled(trail, 1 / 60, C.patience)
+			frames += 1
+		end
+		t.eq((out :: Ground.Spot).x, 9, "vẫn kẹt thì lùi thêm một dấu")
+	end)
+
+	t.test("dấu chân chỉ giữ một đoạn ngắn, hết dấu thì thôi", function()
+		local trail = Ground.trail()
+		for i = 1, 100 do
+			Ground.stood(trail, { x = i, y = 0, z = 0 })
+		end
+		t.ok(#trail.spots <= 12)
+		t.eq(trail.spots[#trail.spots].x, 100)
+		t.eq(Ground.pulled(Ground.trail(), 10, C.patience), nil)
+	end)
+
 	t.test("khối chặn phủ từ mức bước tới đáy khối gốc", function()
 		local height, offset = Ground.skirt(ROOT, HIP, C.step)
 		t.ok(height ~= nil)
