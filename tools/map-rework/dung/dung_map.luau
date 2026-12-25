@@ -177,6 +177,79 @@ function D.chay(d: any, o: { any }, chon: { string }): { [string]: any }
 	return ra
 end
 
+-- Ánh sáng, không khí, bầu trời của bộ phong cách faceted-clay-daylight (style.toml: map.lighting.props, map.atmosphere, map.post, map.bloom, map.sky).
+-- troi: { Ft = "rbxassetid://...", Bk, Rt, Lf, Up, Dn }, bản đã tải dưới tài khoản chủ game Dev. Giá trị cũ được cất vào ServerStorage.AnhSang_Cu.
+function D.anh_sang(troi: { [string]: string })
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	local L = game:GetService("Lighting")
+	if not ServerStorage:FindFirstChild("AnhSang_Cu") then
+		local cu = Instance.new("Folder")
+		cu.Name = "AnhSang_Cu"
+		for _, k in
+			{
+				"ClockTime",
+				"GeographicLatitude",
+				"Brightness",
+				"Ambient",
+				"OutdoorAmbient",
+				"ColorShift_Top",
+				"ColorShift_Bottom",
+				"EnvironmentDiffuseScale",
+				"EnvironmentSpecularScale",
+				"ExposureCompensation",
+				"GlobalShadows",
+				"ShadowSoftness",
+			}
+		do
+			cu:SetAttribute(k, (L :: any)[k])
+		end
+		for _, c in L:GetChildren() do
+			c.Parent = cu
+		end
+		cu.Parent = ServerStorage
+	end
+	for _, c in L:GetChildren() do
+		c:Destroy()
+	end
+	L.ClockTime = 14
+	L.GeographicLatitude = 52
+	L.Brightness = 2.1
+	L.Ambient = Color3.fromHex("#6E737E")
+	L.OutdoorAmbient = Color3.fromHex("#949BA8")
+	L.ColorShift_Top = Color3.fromHex("#FFF6E0")
+	L.ColorShift_Bottom = Color3.new()
+	L.EnvironmentDiffuseScale = 0.25
+	L.EnvironmentSpecularScale = 0.15
+	L.ExposureCompensation = 0
+	L.GlobalShadows = true
+	L.ShadowSoftness = 0.3
+	local function them(lop: string, p: { [string]: any })
+		local o = Instance.new(lop)
+		for k, v in p do
+			(o :: any)[k] = v
+		end
+		o.Parent = L
+	end
+	them("Atmosphere", {
+		Density = 0.16,
+		Offset = 0.35,
+		Color = Color3.fromHex("#C3E0F5"),
+		Decay = Color3.fromHex("#78AFE1"),
+		Haze = 0.6,
+		Glare = 0.15,
+	})
+	them(
+		"ColorCorrectionEffect",
+		{ Brightness = 0, Contrast = 0.1, Saturation = 0.15, TintColor = Color3.fromHex("#FFFDF8") }
+	)
+	them("BloomEffect", { Intensity = 0.15, Threshold = 1.6, Size = 20 })
+	local anh: { [string]: any } = { CelestialBodiesShown = false, StarCount = 0 }
+	for _, mat in { "Ft", "Bk", "Rt", "Lf", "Up", "Dn" } do
+		anh["Skybox" .. mat] = assert(troi[mat], "thiếu ảnh trời " .. mat)
+	end
+	them("Sky", anh)
+end
+
 -- Cho một hộp cỡ thân người (rộng 2, từ 1,2 tới 5,2 stud) đi hết các cửa và tuyến trong kiem.json, trả về chỗ bị vật cản.
 function D.kiem(k: any): { [string]: any }
 	local map = goc()

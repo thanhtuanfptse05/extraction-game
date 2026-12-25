@@ -48,3 +48,5 @@ python3 dung/xuat_kiem.py tong.pkl dung/du-lieu/kiem.json      # cửa và tuy�
 ```
 
 `dung/du-lieu/` giữ bản nền và dữ liệu dựng đang dùng. `dung/dung_map.luau` là module chạy trong Studio ở chế độ Edit: đặt mọi thứ vào `Workspace.Map08_Moi`, mỗi phần một thư mục con, chạy lại phần nào thì chỉ phần đó dựng lại. Map08 cũ không bị đụng tới.
+
+Đi thử vỏ map: đổi tên thư mục vừa dựng thành `Workspace.Map08` (map cũ cất ở ServerStorage), đặt thuộc tính `RaidMap = "map08_walk"` trên Workspace ở chế độ Edit rồi bấm Play. Bản này không có địch, không có hòm, luôn là 14 giờ (`src/Shared/Config/Map08Walk.luau`).

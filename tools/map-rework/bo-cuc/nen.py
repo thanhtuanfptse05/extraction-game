@@ -152,7 +152,7 @@ def cay(B, flat, dong, camps, polys):
     def add(n, i, j, rot=None):
         items.append(dict(name=n, x=round(j + base.OX + .5, 1), z=round(i + base.OZ + .5, 1), rot=int(rng.integers(0, 360) if rot is None else rot), y=0.0, zone="R"))
 
-    ok = flat & (droad > 13) & (dpoi > 6) & (dt > 44) & (docc > 9) & (dv > 14)
+    ok = flat & (droad > 13) & (dpoi > 10) & (dt > 44) & (docc > 9) & (dv > 14)
     lum = poisson(rng, ok & (droad > 20), 38)
     kieu = [("tree_green", "tree_green", "tree_gold", "bush_a"), ("pine_a", "pine_b", "pine_c", "rock_b"), ("tree_green", "tree_gold", "bush_a", "rock_a"), ("tree_red", "tree_green", "bush_b", "log")]
     taken = np.zeros(flat.shape, bool)
@@ -168,16 +168,18 @@ def cay(B, flat, dong, camps, polys):
                     taken[p, q] = True
                     break
     n_phang = len(items)
+    # sân, nhà và lối của các nơi chừa trống: tán thông rộng 8 nên gốc cây cách ít nhất 9, đá vách cách 14
+    dsan = nd.distance_transform_edt(~(dong | base.poly_mask(flat.shape, polys)))
     doi = ~flat & ~B["water"] & (dwat > 6)
-    ria = doi & (dedge > 5) & (dedge <= 34)
+    ria = doi & (dedge > 5) & (dedge <= 34) & (dsan > 9)
     xa = doi & (dedge > 34) & (dedge <= 80)
-    for i, j in poisson(rng, ria, 17):
+    for i, j in poisson(rng, ria, 19):
         add(str(rng.choice(["pine_a", "pine_b", "pine_c", "tree_green", "tree_gold"], p=(.3, .25, .15, .2, .1))), i, j)
     n_ria = len(items) - n_phang
-    for i, j in poisson(rng, xa, 29):
+    for i, j in poisson(rng, xa, 40):
         add(str(rng.choice(["pine_a", "pine_b"])), i, j)
     da = []
-    for i, j in poisson(rng, doi & (dedge > 1) & (dedge <= 4), 30):
+    for i, j in poisson(rng, doi & (dedge > 1) & (dedge <= 4) & (dsan > 14), 30):
         da.append(dict(name=str(rng.choice(["rock_c", "rock_a", "cliff_low"], p=(.5, .3, .2))), x=j + base.OX, z=i + base.OZ, rot=int(rng.integers(0, 360)), y=0.0, zone="R"))
     return items, da, dict(lum=len(lum), cay_phang=n_phang, cay_ria=n_ria, cay_xa=len(items) - n_phang - n_ria, da=len(da))
 
@@ -216,7 +218,7 @@ def tong():
     dong = occ | nd.binary_dilation(mon, iterations=4)
     V = ven_duong(B, flat, nd.binary_dilation(dong, iterations=5), cc, polys)
     dong |= base.poly_mask(flat.shape, [r for v in V for it in v["mon"] for r in lib.rects(it)])
-    T, D, so = cay(B, flat, dong, cc, polys)
+    T, D, so = cay(B, flat, dong, cc, polys + [z["poly"] for c in C for z in c.zones])
     return dict(B=B, P=P, C=C, khep=cl, khep_ds=kl, flat=flat, V=V, cay=T, da=D, so=so, occ=occ, mon=mon)
 
 

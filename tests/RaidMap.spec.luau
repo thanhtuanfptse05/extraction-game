@@ -54,6 +54,24 @@ end
 local BRIDGES: { Point } = { { x = 2527, z = -551 }, { x = 2509, z = 752 } }
 
 return function(t)
+	t.test(
+		"bản đi thử vỏ map: chỉ có khi ép bằng thuộc tính, không địch, giờ cố định, không đụng Map08",
+		function()
+			local walk = RaidMaps.maps.map08_walk
+			t.eq(
+				RaidLayout.pick(RaidMaps.maps, RaidMaps.order, RaidMaps.fallback, "map08_walk", folders({ "Map08" })),
+				"map08_walk"
+			)
+			t.eq(RaidMaps.catalog.map08_walk, nil)
+			t.eq(#(walk.sites :: { any }), 0)
+			t.eq(walk.fixedClock, 14)
+			t.eq(#walk.playerSpawns, #Map08.playerSpawns)
+			t.eq(walk.worldFolder, Map08.worldFolder)
+			t.eq(Map08.fixedClock, nil)
+			t.ok(#(Map08.sites :: { any }) > 0, "Map08 mất điểm địch")
+		end
+	)
+
 	t.test("chọn map: place có thư mục Map08 thì chơi MAP08, không có thì map xám", function()
 		local id, note = RaidLayout.pick(RaidMaps.maps, RaidMaps.order, RaidMaps.fallback, nil, folders({ "Map08" }))
 		t.eq(id, "map08")

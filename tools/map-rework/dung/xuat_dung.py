@@ -26,7 +26,7 @@ import base  # noqa: E402
 import lib  # noqa: E402
 
 LE = 90
-TUONG_SAI = 1.2  # sai số khi giản lược đường biên
+TUONG_SAI = 1.6  # sai số khi giản lược đường biên
 
 
 def gian(p, eps):
@@ -67,10 +67,10 @@ def tuong_doi(cao, flat):
             if len(q) < 25:
                 continue
             m = len(q) // 2
-            r = np.concatenate([gian(q[:m + 1], 3.6)[:-1], gian(q[m:], 3.6)])
+            r = np.concatenate([gian(q[:m + 1], 4)[:-1], gian(q[m:], 4)])
             for a, b in zip(r[:-1], r[1:]):
                 c = (a + b) / 2
-                if gan[int(c[1] - base.OZ + LE), int(c[0] - base.OX + LE)] < 60 and np.hypot(*(b - a)) > 0.5:
+                if gan[int(c[1] - base.OZ + LE), int(c[0] - base.OX + LE)] < 45 and np.hypot(*(b - a)) > 0.5:
                     ra.append([round(float(v), 1) for v in (*a, *b)] + [h])
     return ra
 
@@ -125,11 +125,24 @@ def main(pkl, nen, ra):
         kc[i[m], j[m]] = True
         ho += int((cao[np.clip(i + LE, 0, cao.shape[0] - 1), np.clip(j + LE, 0, cao.shape[1] - 1)] < h - 0.5).sum())
     cach = nd.distance_transform_edt(trong) / S
+    # lính đứng hay tuần quá sát tường giới hạn: nhích vào chỗ trống gần nhất
+    xa = cach[20 + S // 2:-20:S, 20 + S // 2:-20:S][:flat.shape[0], :flat.shape[1]]
+    ho_ = np.argwhere((xa > 2.4) & (nd.distance_transform_edt(~M["occ"])[:xa.shape[0], :xa.shape[1]] > 1.8))
+    nhich = 0
+    for p in M["P"] + M["C"]:
+        for q in p.squads:
+            for khoa in ("pts", "route"):
+                for n, (x, z) in enumerate(q[khoa] or []):
+                    i, j = int(z - base.OZ), int(x - base.OX)
+                    if xa[i, j] < 2.2:
+                        a, b = ho_[((ho_ - (i, j)) ** 2).sum(1).argmin()]
+                        q[khoa][n] = (float(b + base.OX + 0.5), float(a + base.OZ + 0.5))
+                        nhich += 1
     sat = [(p.id, x, z) for p in M["P"] + M["C"] for q in p.squads for x, z in q["pts"] if cach[int((z - base.OZ) * S + 20), int((x - base.OX) * S + 20)] < 1.2]
     cho = {p.id: dict(hom=[mon(i) for i in p.items if i["name"].startswith("loot_")], linh=p.squads)
            for p in M["P"] + M["C"]}
     kq = dict(mon=sum(len(v) for v in phan.values()), tuong=len(tuong), chan=len(chan), kin=bool(not trong[0, 0]), lech_mat_di=round(float((trong ^ f4).sum() / f4.sum()), 4),
-              chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
+              chan_lan_mat_di=int((kc & flat).sum()), chan_tho_khoi_doi=ho, cho_dat_sat_tuong=sat, linh_nhich=nhich, thieu_kit=sorted({i[0] for v in phan.values() for i in v} - set(lib.KIT)))
     san = [base.OX + flat.shape[1] / 2, base.OZ + flat.shape[0] / 2, flat.shape[1] + 40, flat.shape[0] + 40]
     json.dump(dict(style=info["style"], phan=phan, tuong=tuong, chan=chan, san=san, cho=cho), open(ra, "w"), ensure_ascii=False, separators=(",", ":"), default=float)
     print(json.dumps(kq, ensure_ascii=False), {k: len(v) for k, v in phan.items()})

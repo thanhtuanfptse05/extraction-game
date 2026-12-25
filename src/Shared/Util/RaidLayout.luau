@@ -101,6 +101,7 @@ export type Layout = {
 	lampPole: boolean?,
 
 	dayCycleMinutes: number?, -- thay Config/DayNight.cycleMinutes khi chơi map này
+	fixedClock: number?, -- có số này thì cả trận giữ nguyên một giờ, không chạy ngày đêm
 	survivalTimeMul: number?, -- nhân thời gian thanh đói, khát từ đầy tới cạn (Config/Survival)
 	campLabels: boolean?, -- false: khung trại lớn và khu nhiệm vụ không có tên trên bản đồ (tên khu đã có)
 	dummies: boolean?, -- false: không dựng hàng hình nộm thử bắn trước điểm vào (DummyService)

@@ -1,7 +1,7 @@
 """Danh sách đường đi để đo lại trong Studio bằng thân người thật. python3 xuat_kiem.py TONG.pkl kiem.json
 
 kiem.json: {cua: [[nhà, x1, z1, x2, z2]], tuyen: [[tên, [[x, z], ...]]], tia: [[x1, z1, x2, z2]]}
-  cua    đi thẳng qua từng cửa, 6 stud mỗi bên
+  cua    đi thẳng qua từng cửa, 5 stud mỗi bên
   tuyen  từ ngã đường giữa map tới từng phòng, từng nhóm lính, từng trại và ổ quái
 """
 import json
@@ -38,8 +38,11 @@ def rut(q, thong):
 
 
 M = pickle.load(open(sys.argv[1], "rb"))
-di = M["flat"] & ~M["occ"]
+vat = [i for v in M["V"] for i in v["mon"]] + M["cay"] + M["da"]
+cau = [dict(name="bridge_rail", x=c["x"] + s * 16.9, z=c["z"] + t * c["long"] / 2, rot=0, y=0.0) for c in M["B"]["frame"]["cau"] for s in (-1, 1) for t in (-1, 1)]
+di = M["flat"] & ~M["occ"] & ~base.poly_mask(M["flat"].shape, [r for i in vat + cau for r in lib.rects(i)])
 thong = nd.distance_transform_edt(np.pad(di, 1))[1:-1, 1:-1] > 1.6
+thong &= nd.distance_transform_edt(M["flat"]) > 3.2  # tường giới hạn đi tắt qua các góc nhỏ của mép đồi
 G, idx = graph(np.repeat(np.repeat(thong, 2, 0), 2, 1), 2)
 G.data = G.data / 2
 ij = np.argwhere(idx >= 0)
@@ -51,7 +54,7 @@ for p in M["P"]:
         f = lib.Frame(h["x"], h["z"], h["rot"])
         for dx, dz, side, _ in h["doors"]:
             n = HUONG[side]
-            cua.append([p.id + " " + h["name"]] + [round(float(v), 1) for s in (6, -6) for v in f.pt(dx + n[0] * s, dz + n[1] * s)])
+            cua.append([p.id + " " + h["name"]] + [round(float(v), 1) for s in (5, -5) for v in f.pt(dx + n[0] * s, dz + n[1] * s)])
         for ten, a, b, c, d in h["rooms"]:
             dich.append((p.id + " " + h["name"] + " / " + ten, f.pt((a + c) / 2, (b + d) / 2)))
 for p in M["P"] + M["C"]:
