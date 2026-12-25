@@ -59,7 +59,10 @@ return function(t)
 			for axis = 1, 3 do
 				t.ok(math.abs((near[axis] - eye[axis]) / (at[axis] - eye[axis]) - Config.pull) < 1e-9)
 			end
-			t.ok(Config.heightMin * Config.pull > 170, "vật cao nhất map là núi 170 stud")
+			t.ok(
+				Config.heightMin * Config.pull + 8 > 126,
+				"đồi cao nhất trong map 126 stud, mắt camera cao khoảng 8"
+			)
 		end
 	)
 end
