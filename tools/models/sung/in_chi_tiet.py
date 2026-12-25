@@ -89,6 +89,20 @@ def vat_kinh(m,anh):
     m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();L=nt.links.new;N=nt.nodes.new;out=N('ShaderNodeOutputMaterial');b=N('ShaderNodeBsdfPrincipled');h,w=anh.shape[:2];im=bpy.data.images.new(m.name,w,h,alpha=True);im.pixels.foreach_set((anh[::-1].astype(np.float32)/255).ravel());im.update();im.pack()
     t=N('ShaderNodeTexImage');t.image=im;L(t.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.04;b.inputs['Coat Weight'].default_value=1;L(t.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.35
     g=N('ShaderNodeNewGeometry');a=N('ShaderNodeMath');a.operation='SUBTRACT';a.inputs[0].default_value=1;L(g.outputs['Backfacing'],a.inputs[1]);k=N('ShaderNodeMath');k.operation='MULTIPLY';L(t.outputs[1],k.inputs[0]);L(a.outputs[0],k.inputs[1]);L(k.outputs[0],b.inputs['Alpha']);L(b.outputs[0],out.inputs[0])
+def kinh_rieng(b,tk):
+    """Mặt kính (chất K, K2...) của món riêng: gộp thành một lưới thấu kính, mỗi chất một cột màu trơn trong ảnh."""
+    import vat_lieu
+    ch=sorted({o['chat'] for o in tk});anh=np.zeros((8,8*len(ch),4),np.uint8)
+    for i,c in enumerate(ch):
+        v=np.array(vat_lieu.VAT_LIEU[c]['kinh'],float);v=np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-6)**(1/2.4)-.055)
+        anh[:,8*i:8*i+8]=[*(v*255).round().astype(int),242]
+    for o in tk:
+        o.data=o.data.copy()
+        while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
+        u=o.data.uv_layers.new(name='UV');u.data.foreach_set('uv',[(ch.index(o['chat'])+.5)/len(ch),.5]*len(o.data.loops))
+    bpy.context.view_layer.update();bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in tk];bpy.context.view_layer.objects.active=tk[0]
+    if len(tk)>1: bpy.ops.object.join()
+    bpy.ops.object.transform_apply();return tk[0],anh
 def cua_khau(ten,chon,**kw):
     import kit,khop,vat_lieu
     G=importlib.import_module(ten);assert not vat_lieu.nap_rieng(G);NET=getattr(G,'NET',{});import khoi_net
@@ -103,8 +117,8 @@ def cua_khau(ten,chon,**kw):
         kit.lam_lai()
         if isinstance(v,tuple): kit.bo(b);G.PK[v[0]][v[1]]()
         else: G.than_sung(v)
-        kit.hoan_thien();ds=[o for o in kit.PARTS[b] if not str(o['chat']).startswith('K')]
-        f=NET.get(b) or NET.get(b[3:]);in_bo(ten,b,ds,khoi_net.lay(f) if f else None,**kw)
+        kit.hoan_thien();ds=[o for o in kit.PARTS[b] if o['chat'] not in vat_lieu.VAT_LIEU or 'kinh' not in vat_lieu.VAT_LIEU[o['chat']]];tk=[o for o in kit.PARTS[b] if o not in ds]
+        f=NET.get(b) or NET.get(b[3:]);in_bo(ten,b,ds,khoi_net.lay(f) if f else None,kinh_rieng(b,tk) if tk else None,**kw)
         kit.PARTS.clear()
         for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 def cua_chung(chon,**kw):
