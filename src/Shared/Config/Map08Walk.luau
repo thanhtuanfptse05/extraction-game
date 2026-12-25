@@ -15,6 +15,9 @@ local TILES: { string } = {
 	"rbxassetid://74133507027729",
 }
 
+-- Cùng ảnh đó nét gấp đôi (--diem 4096 --o 4), mười sáu ô theo hàng, chỉ nạp khi phóng to bản đồ toàn màn.
+local DETAIL: { string } = {}
+
 -- Tên 17 khu, đặt ngay trên mép bắc của khu theo mặt bằng mới.
 local LABELS: { RaidLayout.MinimapShape } = {
 	{ kind = "label", x = 1570, z = -866, w = 1, d = 1, labelKey = "map.poi.p01" },
@@ -41,7 +44,9 @@ Map08Walk.id = "map08_walk"
 Map08Walk.sites = {}
 Map08Walk.sitePoolUsed = nil
 Map08Walk.fixedClock = 14
-Map08Walk.picture = if #TILES == 4 then { perSide = 2, tiles = TILES } else nil
+Map08Walk.picture = if #TILES == 4
+	then { perSide = 2, tiles = TILES, detail = if #DETAIL == 16 then { perSide = 4, tiles = DETAIL } else nil }
+	else nil
 Map08Walk.minimap = LABELS
 
 return Map08Walk

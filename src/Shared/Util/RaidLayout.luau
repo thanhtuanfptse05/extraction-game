@@ -48,7 +48,12 @@ export type MinimapShape = {
 }
 -- Ảnh tổng thể nhìn từ trên xuống của map dựng sẵn, phủ đúng `bounds`: cắt thành perSide x perSide ô vuông vì
 -- Roblox thu ảnh to về cạnh 1024. `tiles`: mã ảnh theo hàng, từ trái sang phải rồi từ trên xuống.
-export type MapPicture = { perSide: number, tiles: { string } }
+-- `detail`: cùng ảnh đó nét hơn, bản đồ toàn màn chỉ nạp ô đang thấy khi phóng to (Util/MapZoom.DETAIL).
+export type MapPicture = {
+	perSide: number,
+	tiles: { string },
+	detail: { perSide: number, tiles: { string } }?,
+}
 -- Vùng vuông bản đồ toàn màn thấy: góc trên trái (minX, minZ) và cạnh, stud.
 export type Bounds = { minX: number, minZ: number, size: number }
 

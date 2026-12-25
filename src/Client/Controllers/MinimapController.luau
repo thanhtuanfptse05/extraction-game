@@ -118,6 +118,7 @@ function MinimapController:Start()
 	local isBase = Place.role() == "base"
 
 	local shapes: { MinimapShapes.Shape } = {}
+	local detail: { MinimapShapes.Shape } = {}
 	local bounds: MinimapShapes.Bounds
 	local subtitleKey: string? = nil
 	if isBase then
@@ -144,6 +145,7 @@ function MinimapController:Start()
 		-- Trận: bản đồ toàn màn thấy cả khung map (map xám: vuông quanh gốc; MAP08: khung trong bảng map).
 		bounds = RaidLayout.bounds(layout)
 		subtitleKey = layout.subtitleKey
+		detail = MinimapShapes.detail(layout)
 		-- Map ghép điểm rút theo điểm vào: server ghi điểm vào của trận lên ReplicatedStorage, mỗi trận vẽ lại để
 		-- chỉ thấy các điểm rút đang mở.
 		local function redraw()
@@ -170,7 +172,7 @@ function MinimapController:Start()
 		if screen.isOpen() then
 			close()
 		elseif allowed() and not UIState.anyOpenExcept({ SCREEN }) then
-			screen.open(if isBase then "base" else "raid", shapes, bounds, subtitleKey)
+			screen.open(if isBase then "base" else "raid", shapes, bounds, subtitleKey, detail)
 			UIState.set(SCREEN, true)
 		end
 	end

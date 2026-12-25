@@ -1,6 +1,6 @@
 --!strict
--- Phóng to và kéo bản đồ toàn màn (UI/MapScreen; bản vẽ docs/design/GD3-ban-do, Tuán duyệt 23/12): hai mức, cả map
--- và gấp 2,5 lần. Bản đồ là hình vuông; mọi tọa độ là phần của cạnh map (0 mép trái hay trên, 1 mép phải hay dưới).
+-- Phóng to và kéo bản đồ toàn màn (UI/MapScreen; bản vẽ docs/design/GD3-ban-do, Tuán duyệt 23/12): cả map, gấp
+-- 2,5, 5 và 8 lần (Tuán 25/12: zoom to hơn, nhìn kỹ hơn; 5 và 8 là số TẠM). Bản đồ là hình vuông; mọi tọa độ là phần của cạnh map (0 mép trái hay trên, 1 mép phải hay dưới).
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
 export type View = {
@@ -11,7 +11,8 @@ export type View = {
 
 local MapZoom = {}
 
-MapZoom.LEVELS = table.freeze({ 1, 2.5 })
+MapZoom.LEVELS = table.freeze({ 1, 2.5, 5, 8 })
+MapZoom.DETAIL = 5 -- từ mức này thì nạp thêm các ô ảnh nét (RaidLayout.MapPicture.detail) đang nằm trong khung
 
 function MapZoom.whole(): View
 	return { zoom = 1, x = 0.5, y = 0.5 }
@@ -54,6 +55,12 @@ end
 function MapZoom.contains(view: View, x: number, y: number, margin: number): boolean
 	local half = 0.5 - margin
 	return math.abs(x - view.x) * view.zoom <= half and math.abs(y - view.y) * view.zoom <= half
+end
+
+-- Ô vuông của map (tâm x, y và cạnh, phần của cạnh map) có chạm khung không.
+function MapZoom.overlaps(view: View, x: number, y: number, size: number): boolean
+	local half = 0.5 / view.zoom + size / 2
+	return math.abs(x - view.x) < half and math.abs(y - view.y) < half
 end
 
 return MapZoom

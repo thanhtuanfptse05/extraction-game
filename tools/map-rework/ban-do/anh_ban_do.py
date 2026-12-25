@@ -1,10 +1,11 @@
 """Ảnh bản đồ nhìn thẳng từ trên xuống, chụp từ chính dữ liệu dựng map (nen.npz, dung.json và các tệp .blend của kit;
 MAP_KIT_BLEND trỏ tới thư mục có cả bộ kit và tệp của export_blend.py).
 
-    python3 -I anh_ban_do.py nen.npz dung.json <thư mục ra> [--mau 24]
+    python3 -I anh_ban_do.py nen.npz dung.json <thư mục ra> [--mau 24] [--diem 2048] [--o 2]
 
 Ra ban-do.png vuông 2048 điểm phủ đúng `bounds` của Config/Map08 (X 1350 đến 3450, Z -1050 đến 1050) và bốn ô 1024 điểm
 map08_<hàng>_<cột>.png để tải lên. Đường biên MapLimits không vẽ.
+Bộ ảnh chi tiết cho mức phóng to của bản đồ toàn màn: --diem 4096 --o 4 (mười sáu ô 1024 điểm).
 """
 import glob
 import json
@@ -18,7 +19,7 @@ import duong_dan  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
-CANH, TAM, DIEM = 2100, (2400, 0), 2048
+CANH, TAM = 2100, (2400, 0)
 
 
 def vat_lieu(ten="Col"):
@@ -35,7 +36,8 @@ def vat_lieu(ten="Col"):
 
 def main():
     nen, dung, ra = sys.argv[1:4]
-    mau = int(sys.argv[sys.argv.index("--mau") + 1]) if "--mau" in sys.argv else 24
+    so = lambda ten, md: int(sys.argv[sys.argv.index(ten) + 1]) if ten in sys.argv else md  # noqa: E731
+    mau, diem, o_canh = so("--mau", 24), so("--diem", 2048), so("--o", 2)
     os.makedirs(ra, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -86,7 +88,7 @@ def main():
     cam.location = (TAM[0], -TAM[1], 1000)
     sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = "CYCLES", mau, True, 3
     sc.view_settings.view_transform = "Standard"
-    sc.render.resolution_x = sc.render.resolution_y = DIEM
+    sc.render.resolution_x = sc.render.resolution_y = diem
     sc.render.image_settings.file_format = "PNG"
     sc.render.film_transparent = True
     sc.render.filepath = os.path.join(ra, "ban-do.png")
@@ -99,9 +101,9 @@ def main():
     p = p[np.clip(np.arange(len(p)), hang[0], hang[-1])]  # nền thiếu vài stud ở hai mép bắc, nam: kéo dài hàng điểm cuối
     im = Image.fromarray(p).convert("RGB")
     im.save(sc.render.filepath)
-    n = DIEM // 2
-    for i in range(2):
-        for j in range(2):
+    n = diem // o_canh
+    for i in range(o_canh):
+        for j in range(o_canh):
             im.crop((j * n, i * n, (j + 1) * n, (i + 1) * n)).save(os.path.join(ra, "map08_%d_%d.png" % (i + 1, j + 1)))
 
 

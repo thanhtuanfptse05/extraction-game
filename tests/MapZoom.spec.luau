@@ -8,9 +8,12 @@ return function(t)
 		t.ok(math.abs(a - b) < 1e-9, `{what or "số"}: {a} khác {b}`)
 	end
 
-	t.test("hai mức phóng, hết mức thì giữ nguyên", function()
+	t.test("bốn mức phóng, hết mức thì giữ nguyên", function()
 		t.eq(MapZoom.step(1, 1), 2.5)
-		t.eq(MapZoom.step(2.5, 1), 2.5)
+		t.eq(MapZoom.step(2.5, 1), 5)
+		t.eq(MapZoom.step(5, 1), 8)
+		t.eq(MapZoom.step(8, 1), 8)
+		t.eq(MapZoom.step(8, -1), 5)
 		t.eq(MapZoom.step(2.5, -1), 1)
 		t.eq(MapZoom.step(1, -1), 1)
 	end)
@@ -49,6 +52,24 @@ return function(t)
 		local view = MapZoom.drag({ zoom = 2.5, x = 0.5, y = 0.5 }, 0.25, 0)
 		near(view.x, 0.4)
 		near(view.y, 0.5)
+	end)
+
+	t.test("phóng to thì chỉ vài ô ảnh nét nằm trong khung", function()
+		local function count(view: MapZoom.View): number
+			local n = 0
+			for row = 0, 3 do
+				for column = 0, 3 do
+					if MapZoom.overlaps(view, (column + 0.5) / 4, (row + 0.5) / 4, 0.25) then
+						n += 1
+					end
+				end
+			end
+			return n
+		end
+		t.eq(count({ zoom = 8, x = 0.375, y = 0.375 }), 1)
+		t.eq(count({ zoom = 8, x = 0.5, y = 0.5 }), 4)
+		t.eq(count({ zoom = MapZoom.DETAIL, x = 0.5, y = 0.375 }), 2)
+		t.eq(count(MapZoom.whole()), 16)
 	end)
 
 	t.test("dấu ngoài khung thì ẩn", function()

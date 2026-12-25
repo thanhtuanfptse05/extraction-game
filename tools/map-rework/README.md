@@ -69,3 +69,5 @@ python3 -I ban-do/anh_ban_do.py dung/du-lieu/nen.npz dung/du-lieu/dung.json <th�
 ```
 
 `MAP_KIT_BLEND` trỏ tới thư mục có cả các tệp `.blend` của kit và tệp do `model/export_blend.py` xuất. Ra bốn ô 1024 điểm, bản đang dùng ở `docs/design/map-moi/ban-do/`. Mỗi lần dựng lại map thì chụp lại, tải lên và thay bốn mã `TILES` trong `src/Shared/Config/Map08Walk.luau`. Chỗ sửa tay trong Studio không có trong ảnh.
+
+Bộ nét cho mức phóng to: thêm `--diem 4096 --o 4`, lưu JPEG 92 ở `docs/design/map-moi/ban-do/net/` (`map08_net_<hàng>_<cột>.jpg`), mười sáu mã theo hàng vào `DETAIL` trong cùng tệp.
