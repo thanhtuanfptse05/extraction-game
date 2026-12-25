@@ -8,9 +8,22 @@ Bộ phận gốc: de_bang, than, lay_bang, khung_ngam, nong, dau_loe, can_len_d
 Phụ kiện riêng của khẩu (dựng sẵn ở vị trí lắp): pk_bang_dem (đế báng dày), pk_dan_trong, pk_dan_den, pk_khung_ray (khung ray trên),
 pk_nong_dai (nòng dài có chụp lửa riêng). Kính, giảm thanh, chụp lửa, hãm giật dùng chung: không dựng ở đây, chỉ khai GAN.
 
-LỖI ĐÃ BIẾT: (điền sau khi tự kiểm)"""
+Tự kiểm 25/12/2026: thân trùng ảnh mẫu 88,3% (do/chong.py, vùng 380,290,870,525); tam giác trần 2.692, mặc định 3.512, đủ kính và giảm thanh
+4.610; phụ kiện lớn nhất pk_khung_ray 780; cạnh hở 0.
+
+LỖI ĐÃ BIẾT (không mang sang khẩu khác):
+- Ảnh mẫu thấp hơn súng thật (cao 171 mm thay vì 210 mm); dựng theo ảnh.
+- Cửa sổ khung ngắm, lỗ ngón cái và lỗ cò khoét xuyên thẳng như súng thật; ảnh mẫu thấy xuyên qua rộng hơn (vẽ không đúng phối cảnh), nên phần
+  trùng hụt chủ yếu nằm ở ba lỗ này và ở mép đuôi khung ngắm.
+- Phụ kiện bày rời trong ảnh mẫu nhỏ hơn tỉ lệ thân (băng đạn trong ảnh dài khoảng 220 mm). Băng đạn dựng dài 293 mm cho vừa rãnh;
+  khung ray trên dựng theo chiều dài khung ngắm. Ảnh không cho thấy khung ray bắt vào thân thế nào: tạm cho tai bắt xuống mặt thân.
+- Đạn trong băng là lăng trụ 6 cạnh, 2 hàng so le, 33 viên thấy được (súng thật 50): giữ dưới trần 800 tam giác của một phụ kiện.
+- Màu: mặt hông khối báng tối hơn ảnh mẫu 14 đến 17 trên 255 (ngưỡng 15); lưng báng và ray sáng hơn khoảng 32 do đèn phòng chụp chung.
+- Lược so với ảnh: chữ, các ốc nhỏ dày đặc (giữ 7 ốc), đĩa chọn chế độ bắn dưới cò, rãnh trượt và thanh dẫn chi tiết trong rãnh băng đạn.
+- Vị trí mở của băng đạn vẽ ở chỗ đã rút lùi; đường nhấc đuôi rồi rút chưa khai (MO chỉ có tịnh tiến hoặc xoay quanh trục nòng)."""
 from kit import *
 import math
+import phu_kien_chung as C
 VAT_LIEU_RIENG={'R_trong':dict(ten='Smoked Clear Polymer',kieu='trong',mau='4A4036',mo=.5)}
 W_BANG,W_THAN,W_KHUNG,W_DAN=.25,.2,.24,.22     # nửa bề dày (số ước)
 Z_RANH=.12                                       # mặt trên thân dưới = đáy rãnh nằm của băng đạn
@@ -95,14 +108,12 @@ def khung_ray():
     """Khung ray trên: ray dài, hai tấm hông khoét rãnh dài, tai bắt vít hai đầu. Thay khung ngắm liền thân."""
     bo('pk_khung_ray')
     tam([(2.62,.585),(4.5,.585),(4.5,.635),(2.62,.635)],.22,'N',0,.008)
-    for i in range(15): hop(2.7+i*.12,.655,.07,.04,.24,'N',0,0)
+    for i in range(12): hop(2.73+i*.148,.655,.08,.04,.24,'N',0,0)
     for q in(-1,1):
         o=moi(tam,[(2.6,.6),(4.5,.6),(4.55,.5),(4.55,.32),(2.6,.32)],.04,'N',q*(W_KHUNG-.02),.01)
         khoet(o,*[moi(tam,[(a,.42),(b,.42),(b,.5),(a,.5)],.2,'N',q*(W_KHUNG-.02),0) for a,b in((2.78,3.15),(3.3,3.75),(3.9,4.35))])
         tam([(2.62,.34),(2.75,.34),(2.75,Z_RANH-.02),(2.62,Z_RANH-.02)],.04,'N',q*(W_KHUNG-.02),.01)          # tai sau
         tam([(4.38,.34),(4.52,.34),(4.52,Z_RANH-.02),(4.38,Z_RANH-.02)],.04,'N',q*(W_KHUNG-.02),.01)          # tai trước
-        tru((2.685,q*(W_KHUNG+.0),.2),(2.685,q*(W_KHUNG+.01),.2),.028,'D',6);tru((4.45,q*(W_KHUNG+.0),.2),(4.45,q*(W_KHUNG+.01),.2),.028,'D',6)
-    hop(3.0,.35,.5,.06,2*W_KHUNG+.02,'N',0,.006)          # đoạn ray hông ngắn phía sau
 def nong_dai():
     """Nòng dài: đoạn sau to, vai thắt, đoạn trước thon, chụp lửa riêng."""
     bo('pk_nong_dai');tien([(4.3,.07),(4.95,.07),(4.98,.085),(5.06,.085),(5.09,.06),(6.15,.06)],'S',8);tien([(4.5,.1),(4.56,.1),(4.58,.085)],'S',8)
@@ -115,21 +126,25 @@ def dung(ds):
     than_sung();khung_ngam();nong_ngan()
     bay=set(ds)==set(BAY)           # kiểu "so": ảnh mẫu bày thân trần và mọi phụ kiện rời, không bỏ bộ phận gốc
     for p in ds:
-        PK[p]()
+        n,l=p.split('_',1)
+        if p in PK: PK[p]()
+        elif n in('kinh','dau'): bo('pk_'+p);C.lap(l,GAN[n])          # kính, đầu nòng dùng chung (phu_kien_chung.py)
+        if n=='dau': xoa_bo('dau_loe')
         if not bay:
             for t in THAY.get(p,[]): xoa_bo(t)
 
 TEN_KHAU='P90 (tên làm việc): tiểu liên bullpup băng đạn trên lưng'
 DAI=5.0
-CAU_HINH={'mac_dinh':['bang_dem','dan_trong'],'nong_dai':['bang_dem','dan_den','khung_ray','nong_dai'],'tran':[]}
+CAU_HINH={'mac_dinh':['bang_dem','dan_trong'],'nong_dai':['bang_dem','dan_den','khung_ray','nong_dai'],
+          'giam_thanh':['bang_dem','dan_trong','kinh_holo','dau_giam_thanh'],'tran':[]}
 # Chỗ gắn đồ dùng chung: kinh = giữa mặt trên ray; dau = tâm miệng nòng ở đầu ren (đầu nòng dùng chung lắp thay dau_loe), bán kính nòng.
 GAN={'kinh':(3.6,0,.74),'dau':(4.74,0,0,.06)}
 # neo từng phụ kiện: điểm trên súng và điểm ảnh tương ứng trên ảnh mẫu 1344x756 (ảnh mẫu bày rời)
-BAY={'bang_dem':((-.3,0,-.2),(92,250)),'khung_ray':((3.55,0,.6),(235,232)),'dan_trong':((2.9,0,.3),(246,600)),'dan_den':((2.9,0,.3),(500,655)),
+BAY={'bang_dem':((-.3,0,-.2),(92,250)),'khung_ray':((3.55,0,.6),(235,232)),'dan_trong':((1.47,0,.47),(140,560)),'dan_den':((1.47,0,.47),(445,640)),
      'nong_dai':((5.35,0,0),(1160,357))}
 THAO=dict(de_bang=(-.5,0,0),bang=(-.7,0,0),lay_bang=(0,0,.9),khung_ngam=(0,0,1.0),khung=(0,0,1.0),dan=(0,0,.55),nong=(1.2,0,0),dau_loe=(1.9,0,0),
           can_len_dan=(0,0,-1.2),co=(0,0,-1.3))
-MO=dict(dan=(0,0,.45),can_len_dan=(-.75,0,0))    # băng đạn nhấc lên khỏi rãnh; tay kéo lùi hết hành trình
+MO=dict(dan=(-1.7,0,.3),can_len_dan=(-.75,0,0))  # băng đạn nhấc đuôi lên rồi rút lùi ra khỏi rãnh (vẽ ở vị trí đã rút); tay kéo lùi hết hành trình
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 38 độ, chúc 17 độ, gần như chiếu song song.
 # Mốc a: tâm mặt chụp lửa (855, 439); mốc b: trục nòng ở đuôi súng, suy từ mép đuôi bên phải và hướng trục nòng.
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17,xa=100.0,nhin=(2.5,0,0),a=(5.0,0,0),b=(0,0,0),pa=(855,439),pb=(407.5,336.5),luoi=(-.2,5.4,-1.6,1.4),
