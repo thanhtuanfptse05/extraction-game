@@ -17,7 +17,11 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Báng nhựa trong ảnh mẫu có thêm một vòng cò ở đầu báng, trùng với vòng cò của thân: không dựng vòng cò thứ hai.
 - Báng gấp khung trong ảnh mẫu không có tay cầm; thêm một tay cầm nhựa rời đi kèm báng gấp để súng cầm bắn được.
 - Ba băng đạn trong ảnh mẫu bày gần như nhìn thẳng (góc khác thân), nên bóng dáng băng đạn chỉ so được tương đối.
-- Bề dày ngang (trục Y) là số ước theo súng thật."""
+- Bề dày ngang (trục Y) là số ước theo súng thật.
+- Màu theo bộ vật liệu chung: gỗ trong ảnh mẫu cam hơn gỗ G một chút; nắp che bụi sáng hơn ảnh mẫu, mặt hông thân tối hơn.
+- Trùng bóng dáng thân 89% đo trong vùng đa giác bám thân (bỏ nhãn chữ nằm ngay dưới nòng và ốp ray bày sát thân);
+  --vung chữ nhật của do/chong.py không tách được nhãn chữ nên cho số thấp hơn (khoảng 70%).
+Tam giác: thân trần 2.036; lắp đủ khoảng 3.900 đến 4.300; ốp ray là phụ kiện nặng nhất."""
 from kit import *
 import math
 import phu_kien_chung as C
@@ -92,7 +96,7 @@ LO_NHUA=[dich(l,.554,-.195) for l in([(-2.132,-.202),(-1.89,-.075),(-1.805,-.059
     (-1.35,-.629),(-1.449,-.648),(-2.004,-.658),(-2.117,-.562)],[(-2.444,-.027),(-2.359,-.093),(-2.331,-.345),(-2.359,-.385),(-2.501,-.459),(-2.672,-.515),(-2.743,-.481),(-2.771,-.17),(-2.53,-.043)])]
 def bang_nhua():
     bo('pk_bang_nhua');_bang_lo(BANG_NHUA,LO_NHUA,'N',.32)
-    tam([(-2.6,.1),(-2.53,-.88),(-2.46,-.9),(-2.5,.12)],.34,'N',0,.012)                                      # gờ đế báng
+    tam([(-2.47,-.13),(-2.44,-1.0),(-2.37,-1.0),(-2.4,-.13)],.34,'N',0,.012)                                      # gờ đế báng
     hop(-.08,-.165,.18,.22,.24,'S',0,.012)
     bo('pk_bang_nhua_dem')
     d=lambda zt,w:mc2(zt,-.1,w*.55,(w,zt-.05),(w,-.07),w)
@@ -125,8 +129,8 @@ def _op(m,khe=True,ray=False):
         khoet(o,*k)
     if ray:
         for a,(dy,dz,rx) in enumerate(((0,.31,0),(-.29,0,90),(.29,0,90),(0,-.31,0))):
-            for i in range(11):
-                x=OP_SAU+.3+i*(L-.45)/10
+            for i in range(9):
+                x=OP_SAU+.3+i*(L-.45)/8
                 if rx: hop(x,zc,.08,.16,.07,'N',dy*1.04,0)
                 else: hop(x,zc+dz*1.04,.08,.07,.17,'N',0,0)
     tien([(OP_TRUOC-.12,.31),(OP_TRUOC,.31),(OP_TRUOC+.02,.28)],'S',12,zc)                                    # vành trước
@@ -135,20 +139,24 @@ def op_nhua(): bo('pk_op_nhua');_op('N')
 def op_ray(): bo('pk_op_ray');_op('N',True,True)
 
 # ---------------- băng đạn ----------------
-def _bang_dan(cao,cong,m='N',de=False,go=True,ngang=False):
-    x0,x1=1.8,2.64;z0=-.2;zb=z0-cao
-    p=[(x0,z0),(x1,z0),(x1+cong,zb+.05),(x1+cong-.05,zb),(x0+cong*.7+.03,zb),(x0+cong*.7,zb+.05)]
-    o=moi(tam,p,.3,m,0,.03)
-    if de: tam([(x0+cong*.7-.03,zb+.08),(x1+cong+.03,zb+.08),(x1+cong+.02,zb-.02),(x0+cong*.7-.02,zb-.02)],.33,m,0,.02)
+def _bang_dan(cao,cong,m='N',de=False,go=True,ngang=False,doc=False):
+    """Băng đạn: mặt hông đọc từ ảnh mẫu, cong về trước theo cong (độ dời của đáy), gân nổi chữ Ш, gờ ngang hoặc rãnh dọc."""
+    x0,x1=1.8,2.64;z0=-.2;zb=z0-cao;n=6
+    f=lambda t:cong*t*t                                   # dời về trước theo độ sâu (t = 0 ở miệng, 1 ở đáy)
+    sau=[(x0+f(i/n)*.8,z0-cao*i/n) for i in range(n+1)];truoc=[(x1+f(i/n),z0-cao*i/n) for i in range(n+1)]
+    tam(truoc[:-1]+[(truoc[-1][0],zb+.05),(truoc[-1][0]-.05,zb),(sau[-1][0]+.05,zb),(sau[-1][0],zb+.05)]+sau[-2::-1],.3,m,0,.03)
+    if de: tam([(sau[-1][0]-.03,zb+.08),(truoc[-1][0]+.03,zb+.08),(truoc[-1][0]+.02,zb-.02),(sau[-1][0]-.02,zb-.02)],.33,m,0,.02)
     if go:
-        for x in(x0+.18,x0+.38,x1-.14): tam([(x,z0-.25),(x+.035,z0-.25),(x+.035+cong*.5,zb+.3),(x+cong*.5,zb+.3)],.32,m,0,.006)
-        tam([(x0+.1,z0-.55),(x1-.06,z0-.55),(x1-.06,z0-.59),(x0+.1,z0-.59)],.32,m,0,.006)
+        for u in(.2,.43,.83): tam([(x0+u*(x1-x0),z0-.25),(x0+u*(x1-x0)+.035,z0-.25),(x0+u*(x1-x0)+.035+f(.8),zb+.3),(x0+u*(x1-x0)+f(.8),zb+.3)],.32,m,0,.006)
+        tam([(x0+.1,z0-.55),(x1-.06,z0-.55),(x1-.06+f(.3),z0-.59),(x0+.1+f(.3),z0-.59)],.32,m,0,.006)
+    if doc:
+        for u in(.3,.55,.8): tam([(x0+u*(x1-x0),z0-.15)]+[(x0+u*(x1-x0)+f(i/n)*.9,z0-cao*i/n) for i in range(2,n)][::1]+[(x0+u*(x1-x0)+f((n-1)/n)*.9+.035,z0-cao*(n-1)/n)]+[(x0+u*(x1-x0)+f(i/n)*.9+.035,z0-cao*i/n) for i in range(n-2,1,-1)]+[(x0+u*(x1-x0)+.035,z0-.15)],.32,m,0,.004)
     if ngang:
-        for i in range(3): tam([(x0+cong*.6,zb+.08+i*.06),(x1+cong-.02,zb+.08+i*.06),(x1+cong-.02,zb+.11+i*.06),(x0+cong*.6,zb+.11+i*.06)],.32,m,0,.006)
+        for i in range(3): tam([(sau[-1][0],zb+.08+i*.06),(truoc[-1][0]-.02,zb+.08+i*.06),(truoc[-1][0]-.02,zb+.11+i*.06),(sau[-1][0],zb+.11+i*.06)],.32,m,0,.006)
     tam([(x0+.05,z0+.02),(x1-.05,z0+.02),(x1-.05,z0-.03),(x0+.05,z0-.03)],.22,'C',0,.01)
 def dan_gan(): bo('pk_dan_gan');_bang_dan(1.25,.08,ngang=True)
 def dan_de(): bo('pk_dan_de');_bang_dan(1.25,.06,de=True)
-def dan_dai(): bo('pk_dan_dai');_bang_dan(1.75,.22,go=False)
+def dan_dai(): bo('pk_dan_dai');_bang_dan(1.75,.3,go=False,de=True,doc=True)
 
 PK=dict(bang_go=bang_go,bang_nhua=bang_nhua,bang_gap=bang_gap,op_go=op_go,op_nhua=op_nhua,op_ray=op_ray,dan_gan=dan_gan,dan_de=dan_de,dan_dai=dan_dai)
 def phu_kien(p):
