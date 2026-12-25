@@ -8,10 +8,11 @@ Mọi số đo trong hàm tính từ đáy chân kẹp và mép sau chân kẹp;
 LỖI ĐÃ BIẾT: bề dày ngang là số ước từ mặt trước lộ trong ảnh; vạch chia, chữ, hoa văn nhỏ trong ảnh không dựng."""
 from kit import *
 from kit import CUR,_xong
-RAY=.08                                    # chân kẹp ăn xuống dưới mặt ray bấy nhiêu
+import khop as K
+RAY=K.RAY_KEP                              # chân kẹp ăn xuống dưới mặt ray bấy nhiêu (chuẩn khớp)
 def _chan(x1,x2,w,h,m='S',vit=(),kep=None):
     """Chân kẹp ray: khối có rãnh dọc ở đáy, vát mép trên, vít hai bên. kep: các đoạn (x1,x2) có má kẹp xuống tới đáy; ngoài đoạn đó đáy cao hơn."""
-    r=w-.045
+    r=K.RAY_R-K.LAN;w=max(w,r+.035)          # lòng kẹp theo ray chuẩn, lấn vào hông ray; má kẹp dày ít nhất 3,5 mm
     def s(d): return [(-w,d),(-w,h-.025),(-w+.025,h),(w-.025,h),(w,h-.025),(w,d),(r,d),(r,RAY),(-r,RAY),(-r,d)]
     if kep:
         t=[]
@@ -150,7 +151,7 @@ def cham_do_hop():
 def lang_tru():
     """Kính lăng trụ ngắn, vành trước to nhiều mặt (ảnh mẫu AWM)."""
     _chan(0,.565,.11,.122);z=.395
-    _xoay((.245,-.1,.035),'y',[(0,.08),(.03,.08),(.08,.063)],'S',10);_xoay((.245,-.178,.035),'y',[(0,.034),(.006,.034)],'D',5)
+    _xoay((.245,-.1,.08),'y',[(0,.08),(.03,.08),(.08,.063)],'S',10);_xoay((.245,-.178,.08),'y',[(0,.034),(.006,.034)],'D',5)
     than([(.03,mc2(.235,.12,.13,(.125,.21),(.085,.15),.085)),(.6,mc2(.235,.12,.13,(.125,.21),(.085,.15),.085))],'S')
     tien([(-.305,.176),(-.212,.183),(-.206,.166),(-.192,.166),(-.186,.183),(-.1,.183),(.02,.163)],'S',12,z-.012);_kinh(-.304,z-.012,.135,'K6',10)
     B=lambda zt,d,k=1.:mc2(zt,.205+d,.098*k,(.188*k,zt-.09),(.188*k,.285+d),.13*k)
@@ -168,7 +169,7 @@ def hai_nac():
     tam([(.86,.085),(.86,.23),(1.08,.23),(1.105,.21),(1.105,.085)],.25,'S',0,0)
     for d in(.0,.465):                                                                      # cần kẹp
         tam([(d+.0,.02),(d+.0,.092),(d+.17,.1),(d+.21,.125),(d+.465,.115),(d+.465,.05)],.07,'S',-.165,0)
-        tam([(d+.235,-.02),(d+.225,.045),(d+.26,.07),(d+.455,.06),(d+.45,-.02)],.085,'S',-.185,0)
+        tam([(d+.235,.0),(d+.225,.045),(d+.26,.07),(d+.455,.06),(d+.45,.0)],.085,'S',-.185,0)
     hop(.465,.05,.9,.075,.06,'S',.15,0);tien([(.012,.046),(.2,.04)],'S',6,.185,-.105)
     tam([(-.07,.32),(-.06,.232),(.2,.205),(.33,.165),(.4,.32)],.25,'S',0,0)
     tien([(-.33,.222),(-.298,.222),(-.29,.211),(-.16,.207),(.0,.187),(.82,.187)],'S',12,z);_kinh(-.329,z,.17,'K6',10)      # ống
@@ -211,7 +212,7 @@ def lap(ten,goc,mau=None,tl=1.,cao=False,**kw):
     if ten=='giam_thanh': kw.setdefault('rn',rn/tl)
     elif ten in CO_DAU and tl==1: k,c=CO_DAU[ten];tl=max(k,rn*1.08/c)
     globals()[ten](**kw);mau=mau or ('O' if ten in KINH else None);dich=Vector((x,y,z))
-    if ten in KINH: dich-=Vector((KINH[ten],0,RAY))*tl
+    if ten in KINH: dich-=Vector((KINH[ten],0,RAY))*tl+Vector((0,0,K.LAN))     # trần lòng kẹp lấn xuống mặt ray
     ha=None if cao else HA.get(ten)
     for o in ds[n:]:
         if mau and o['chat']=='S': o['chat']=mau
