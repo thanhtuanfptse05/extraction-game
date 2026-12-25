@@ -20,6 +20,7 @@ for ten in ds:
             if not re.fullmatch(r'[a-z0-9]+(_[a-z0-9]+)*',bo): loi.append(f'{ten}/{ch}: tên bộ phận "{bo}" sai quy ước')
             for o in khoi:
                 if o['chat'] not in vat_lieu.VAT_LIEU: loi.append(f'{ten}/{ch}/{bo}: mã chất "{o["chat"]}" không có trong vat_lieu.py')
+                if o['chat'][0]=='K': continue                          # mặt kính là lá mỏng một mặt, hở là đúng
                 bm=bmesh.new();bm.from_mesh(o.data);ho+=sum(1 for e in bm.edges if not e.is_manifold);bm.free()
         goc=sum(v for b,v in tg.items() if not b.startswith('pk_'))
         print(f'  {ch:10s} {sum(tg.values()):6d} tam giác (thân {goc}, phụ kiện {sum(tg.values())-goc}), {len(tg)} bộ phận, {sum(len(k) for k in kit.PARTS.values())} khối, cạnh hở {ho}')
