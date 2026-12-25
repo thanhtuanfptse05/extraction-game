@@ -18,7 +18,7 @@ from kit import *
 from kit import _xong
 import math
 import phu_kien_chung as C
-VAT_LIEU_RIENG={'R_than':dict(ten='P90 Body Polymer',kieu='nhua',mau='3A3D40'),'R_trong':dict(ten='Smoked Clear Polymer',kieu='trong',mau='3E3B38',mo=.36),
+VAT_LIEU_RIENG={'R_than':dict(ten='P90 Body Polymer',kieu='nhua',mau='3A3D40'),'R_trong':dict(ten='Smoked Clear Polymer',kieu='trong',mau='3E3B38',mo=.5),
                 'R_gan':dict(ten='Clear Polymer Edge',kieu='trong',mau='A89880',mo=.7),'R_dan':dict(ten='Brass Behind Smoke',kieu='nhua',mau='B4925C')}
 # ---------------- phép dựng riêng của tệp này ----------------
 def khoi_y(tram,m):
@@ -176,16 +176,17 @@ def dung(ds):
     for p in ds:
         n,l=p.split('_',1)
         if p in PK: PK[p]()
-        else: bo('pk_'+p);C.lap(l,GAN[n])          # kính, đầu nòng dùng chung (phu_kien_chung.py)
+        else: bo('pk_'+p);C.lap(l,GAN[n],**({'co':'lien'} if l=='giam_thanh' else {}))          # kính, đầu nòng dùng chung (phu_kien_chung.py)
         if n=='dau': xoa_bo('dau_loe')
         if not bay:
             for t in THAY.get(p,[]): xoa_bo(t)
 TEN_KHAU='P90 (tên làm việc): tiểu liên bullpup băng đạn trên lưng'
 DAI=5.0
 CAU_HINH={'mac_dinh':['bang_dem','dan_trong'],'nong_dai':['bang_dem','dan_den','khung_ray','nong_dai'],
-          'giam_thanh':['bang_dem','dan_trong','kinh_holo','dau_giam_thanh'],'tran':[]}
-# Chỗ gắn đồ dùng chung: kinh = giữa mặt trên ray; dau = đầu cổ nòng (đầu nòng dùng chung lắp thay dau_loe), bán kính nòng.
-GAN={'kinh':(3.78,0,.81),'dau':(4.80,0,0,.082)}
+          'giam_thanh':['bang_dem','dan_trong','kinh_cham_do_ong','dau_giam_thanh'],
+          'kinh_holo':['bang_dem','dan_den','kinh_holo'],'tran':[]}
+# Chỗ gắn đồ dùng chung: kinh = giữa mặt trên ray; dau = trên cổ nòng, lùi sát mặt trước thân để giảm thanh không hở cổ (lắp thay dau_loe), bán kính nòng.
+GAN={'kinh':(3.78,0,.81),'dau':(4.71,0,0,.085)}
 # neo từng phụ kiện: điểm trên súng và điểm ảnh tương ứng trên ảnh mẫu (ảnh mẫu bày rời)
 BAY={'bang_dem':((.135,-.25,.14),(98,216)),'khung_ray':((3.05,-.11,.785),(162,210.5)),'dan_trong':((1.36,-.232,.445),(138,563)),'dan_den':((1.36,-.232,.445),(405,632)),
      'nong_dai':((6.66,0,0),(1285,388))}
