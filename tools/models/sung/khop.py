@@ -32,6 +32,7 @@ CO_NONG=dict(luc=(.07,.12),lien=(.08,.12),truong=(.095,.15))
 CHO=dict(kinh='Mount_Optic',dau='Mount_Muzzle',dan='Mount_Mag',bang='Mount_Stock')
 HUONG={'Mount_Optic':((0,0,1),(1,0,0)),'Mount_Muzzle':((1,0,0),(0,0,1)),'Mount_Mag':((0,0,-1),(1,0,0)),'Mount_Stock':((-1,0,0),(0,0,1))}   # hướng ra, hướng lên chuẩn
 DIEM_GAME=('Grip','SupportHand','MuzzlePoint','EjectPoint','AimPoint')
+DAT={}                                     # bộ phận pk_... -> ma trận đặt món đó lên thân (để thay bằng khối đã in chi tiết)
 EMPTY=[]                                   # mọi Empty đã tạo: thân và phụ kiện
 def ray(x1,x2,z,m='S',y=0,chim=.02):
     """Thanh ray chuẩn từ x1 tới x2, mặt trên ở cao z. Thanh chìm thêm `chim` dưới đáy chuẩn để lấn vào thân. Dựng trong bộ phận đang mở."""
@@ -57,7 +58,7 @@ def _empty(ten,mount,M,cua):
 def xoa():
     for e in EMPTY:
         if e.name in bpy.data.objects: bpy.data.objects.remove(e)
-    EMPTY.clear()
+    EMPTY.clear();DAT.clear()
 def cho_gan(G): return dict(CHO,**getattr(G,'CHO_THEM',{}))
 def lap_mon(G,p,D=None):
     """Dựng món `p` (<chỗ>_<loại>) quanh gốc rồi đặt gốc của nó trùng điểm gắn cùng tên trên thân."""
@@ -69,6 +70,7 @@ def lap_mon(G,p,D=None):
     elif c=='dau' and l in C.DAU: C.lap(l,(0,0,0,CO_NONG[G.LOP][0]),**(dict(co=G.LOP) if l=='giam_thanh' else {}))
     else: raise KeyError(f'{G.__name__}: không có món {p} (không ở PK của khẩu, không ở bộ dùng chung)')
     pos,out,up=D[ten];K=_khung(pos,out,up);M=K@_khung((0,0,0),*getattr(G,'TRUC_MON',{}).get(ten,HUONG.get(ten,(out,up)))).inverted()
+    DAT['pk_'+p]=M
     for o in ds[n:]:
         for q in [o]+[m.object for m in o.modifiers if m.type=='BOOLEAN']: q.matrix_world=M@q.matrix_basis      # món chưa có cha: matrix_basis là vị trí nó vừa được dựng
     _empty(f'pk_{p}.{ten}',ten,K,'pk_'+p)
