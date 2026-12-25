@@ -62,7 +62,7 @@ Không dùng màu tươi. Không vẽ chữ vào bề mặt.
 
 Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 
-- **Máy ảnh chuẩn:** lệch 38 độ, chúc 11 độ, cách hai lần chiều dài súng, ống 85 mm, tự canh vừa khung. Sàn nằm ngay dưới điểm thấp nhất của súng, bóng đổ thẳng xuống.
+- **Máy ảnh chuẩn:** lệch 38 độ, chúc 11 độ, cách bốn lần chiều dài của cả khẩu đang lắp, ống kính tự chỉnh cho vừa khung. Đứng gần hơn thì phần đầu nòng phình to ở súng ngắn lắp đồ dài (bài học 25/12). Sàn nằm ngay dưới điểm thấp nhất của súng, bóng đổ thẳng xuống.
 - **Đèn:** một đèn đổ bóng gần như ngay trên đầu; đèn chính xiên từ phía máy ảnh, không đổ bóng; đèn bù yếu phía trước; sáng hắt từ sàn; đèn viền sau lệch về đầu nòng. Cường độ tính theo chiều dài súng nên khẩu ngắn và khẩu dài sáng như nhau.
 - **Môi trường:** tối ở chân trời, sáng gắt trên cao, mạnh trong phản xạ và yếu trong ánh khuếch tán. Thép lấy mặt sáng mặt tối từ đây.
 - **Nền:** xanh xám nhạt, sàn chỉ nhận bóng. Filmic, tương phản vừa cao.
@@ -77,6 +77,21 @@ Cố định trong `tools/models/sung/chup.py`; khẩu không tự đổi.
 - **Phụ kiện dựng sẵn ở vị trí lắp**, cùng gốc tọa độ với thân, nên đổi phụ kiện là đổi nhóm lưới, không phải căn lại.
 - **Cấu hình mặc định là súng trần dùng được**: có băng đạn, có báng; không kính, không giảm thanh.
 - Tọa độ dựng: 1 đơn vị = 100 mm, nòng hướng +X, z = 0 là trục nòng, bên phải súng là -Y.
+
+### Luật lắp phụ kiện (25/12/2026, sau khi chủ dự án trả lại ảnh lắp của nhiều khẩu)
+
+Ảnh mẫu bày phụ kiện rời **không cùng tỉ lệ** với thân: món nhỏ thường vẽ to lên cho dễ thấy. Vì vậy:
+
+1. **Ảnh mẫu cho dáng, súng thật cho cỡ.** Dáng, tỉ lệ trong món và chi tiết đọc từ ảnh; chiều dài và đường kính của món lấy theo đồ thật cùng loại, rồi thu phóng **cả món đều ba chiều**. Không kéo dài hay bóp một chiều cho vừa chỗ. Chồng bóng dáng của phụ kiện rời so theo dáng, không so theo cỡ.
+2. **Kính nằm sát ray.** Đỉnh kính cao không quá 75 mm trên mặt súng ngay dưới nó (súng ngắn 50 mm). Không chồng đế lên đế. Chân nâng (`cao=True`) chỉ cho súng báng thẳng hàng nòng, ray thấp.
+3. **Có kính thì thước ngắm gập xuống hoặc tháo ra**, trừ thước đúc liền thân mà súng thật không gập được.
+4. **Đầu nòng theo nòng.** `GAN['dau']` ghi đúng bán kính nòng, bộ dùng chung tự lấy cỡ; giảm thanh chọn `co` theo loại súng. Món tự dựng: đường kính không quá 3 lần nòng, đuôi thuôn từ nòng ra, không hở cổ.
+5. **Báng nối liền mạch.** Mép trên và mép dưới của báng ở chỗ nối phải gặp đúng mép của đuôi thân; không nối một khối to vào một que nhỏ khi súng thật không như vậy.
+6. **Băng đạn cắm hẳn vào thân.** Trống đạn áp sát miệng hộp băng hoặc đáy tay cầm, không treo dưới một cổ dài. Dài băng theo số viên thật.
+7. **Một cấu hình là một bộ hợp nhau:** cùng thời, cùng màu. Không để tay cầm gỗ hay bakelit cam đi với báng, ốp nhựa đen; đồ của báng gỗ (đai thép, que thông nòng) đi theo báng gỗ.
+8. **Lắp được ngoài đời mới lắp.** Món nào ảnh mẫu của khẩu không bày và súng thật cùng loại cũng không lắp thì bỏ; không ghép hai món chiếm cùng một chỗ.
+
+Đo bằng `kiem_lap.py`; các ngưỡng là số TẠM.
 
 ### Điểm gắn trong Roblox (giữ từ khung 18/12, mã game đang dùng)
 
@@ -145,6 +160,7 @@ Thiếu một mục thì chưa gửi.
 | Màu từng vùng so với ảnh mẫu | lệch không quá 15 mỗi kênh trên thang 255 ở mặt hông (TẠM) | đo ô trên ảnh chụp `so` và ảnh mẫu |
 | Mặt vát trên thép ở vùng tối còn đọc được | nhìn ảnh ở 100% | ảnh `lap` |
 | Khớp nối khít, không hở, không xuyên nhau | nhìn ảnh `lap` và `mo` | |
+| Lắp phụ kiện đúng luật ở mục 7 | không còn dòng SAI; dòng XEM đã soi trên ảnh | `kiem_lap.py` và ảnh `lap` của **từng** cấu hình |
 | Tháo rời đủ mảnh, không mảnh nào dính nhau | nhìn ảnh `thao` | |
 | Không còn cảm giác đồ chơi | thân không mập, kính và đầu ruồi đúng cỡ, không màu tươi | so cạnh ảnh mẫu |
 | Lỗi đã biết | đã ghi ở đầu tệp khẩu và nói trong tin gửi duyệt | |
