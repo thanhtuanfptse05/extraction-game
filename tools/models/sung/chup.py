@@ -21,8 +21,9 @@ G=importlib.import_module(A.khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR;che=
 MA=may_anh.cua(G) if che=='so' else None;BAY=getattr(G,'BAY',None) if che=='so' else None
 G.dung(list(BAY) if BAY else G.CAU_HINH[ch]);tg=kit.hoan_thien();CH={}
 def tra(bang,ten):
-    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>)."""
-    return bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    """Tra theo tên bộ phận, rồi theo chỗ gắn của phụ kiện (pk_<chỗ>_<loại>), rồi theo tiền tố ('nong*' áp cho mọi bộ phận tên bắt đầu bằng nong)."""
+    v=bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
+    return v if v is not None else next((x for k,x in bang.items() if k.endswith('*') and ten.startswith(k[:-1])),None)
 for ten,ds in kit.PARTS.items():
     M=Matrix()
     if BAY and ten[3:] in BAY:
@@ -67,9 +68,9 @@ c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;c.sensor_fit='HORIZONTAL
 if che=='so':      # đúng máy ảnh của ảnh mẫu
     Wm,Hm=G.ANH_MAU['co'];cam.matrix_world=Matrix.Translation(MA.C)@Matrix((Vector(MA.r),Vector(MA.u),-Vector(MA.f))).transposed().to_4x4()
     c.lens=MA.s*36/Wm;c.shift_x=(Wm/2-MA.t[0])/Wm;c.shift_y=(MA.t[1]-Hm/2)/Wm;sc.render.resolution_y=round(px*Hm/Wm)
-else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách hai lần chiều dài, tự canh vừa khung
+else:              # máy ảnh chuẩn của khung: lệch 38 độ, chúc 11 độ, cách bốn lần chiều dài của vật được chụp (gần như chiếu song song, giống ảnh mẫu), tự canh vừa khung
     yaw,pit=math.radians(38),math.radians(11);huong=Vector((math.sin(yaw)*math.cos(pit),-math.cos(yaw)*math.cos(pit),math.sin(pit)));cam.rotation_euler=huong.to_track_quat('Z','Y').to_euler()
-    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=2*G.DAI
+    goc8=[Vector((x,y,z)) for x in(lo.x,hi.x) for y in(lo.y,hi.y) for z in(lo.z,hi.z)];d=4*max(G.DAI,L)
     for _ in range(50):
         cam.location=tam+huong*d;bpy.context.view_layer.update()
         uv=[world_to_camera_view(sc,cam,p) for p in pts[::5]+goc8];a=min(min(u.x,u.y) for u in uv);b=max(max(u.x,u.y) for u in uv)

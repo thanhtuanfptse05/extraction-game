@@ -12,6 +12,7 @@ Cần Python 3.11 và Blender dạng module: `pip install bpy==5.3.1`. Chạy t�
 | `bang.py` | Ghép bảng trình duyệt cùng một kiểu cho mọi khẩu: ảnh mẫu, bản dựng cùng máy ảnh, chồng bóng dáng, các ảnh khác. |
 | `phu_kien_chung.py` | 10 kính và 3 đầu nòng dùng chung cho mọi khẩu, gọi bằng `lap(tên, điểm gắn)`. `khau/bo_phu_kien_chung.py` bày cả bộ để kiểm và chụp. |
 | `kiem.py` | Kiểm không cần chụp: tam giác từng bộ phận, cạnh hở, mã chất, tên bộ phận. |
+| `kiem_lap.py` | Kiểm lắp ráp từng cấu hình: phụ kiện hở, quá cỡ, đứng quá cao, che đường ngắm (luật ở mục 7 của khung). |
 | `do/may_anh.py` | Máy ảnh của một ảnh mẫu: chiếu điểm súng lên ảnh và ngược lại. |
 | `do/luoi.py` | Phủ lưới tọa độ lên ảnh mẫu để đọc số đo. |
 | `do/chong.py` | Chồng bóng dáng ảnh chụp lên ảnh mẫu, in phần trăm trùng. |
@@ -21,6 +22,7 @@ Cần Python 3.11 và Blender dạng module: `pip install bpy==5.3.1`. Chạy t�
 
 ```
 python tools/models/sung/kiem.py                                # mọi khẩu, mọi cấu hình
+python tools/models/sung/kiem_lap.py mau_khoa_nong              # phụ kiện lắp có đúng không
 python tools/models/sung/chup.py mau_khoa_nong lap              # ảnh vào build/sung/
 python tools/models/sung/chup.py mau_sung_truong lap tam_xa
 python tools/models/sung/chup.py mau_sung_truong thao mac_dinh
@@ -45,6 +47,7 @@ Tệp `khau/<tên>.py`, theo quy trình ở mục 9 của khung:
 | `ANH_MAU` | máy ảnh của ảnh mẫu: `co`, `yaw`, `pitch`, `xa`, `nhin`, hai mốc `a`, `b` và điểm ảnh `pa`, `pb`, vùng lưới `luoi` |
 | `VAT_LIEU_RIENG` (tùy) | màu riêng của khẩu, mã `R_...`; cách khai ở đầu `vat_lieu.py` |
 | `BAY` (tùy) | chỗ của từng phụ kiện trong ảnh mẫu, khi ảnh mẫu bày phụ kiện rời |
+| `KIEM_LAP_CHO` (tùy) | món được phép vượt ngưỡng của `kiem_lap.py`, kèm lý do |
 | đầu tệp | nguồn số đo và mục **LỖI ĐÃ BIẾT** |
 
 Luật dùng lại giữa các khẩu: mục 10 của khung.
