@@ -14,7 +14,9 @@ Trục dựng của một phụ kiện (súng: nòng +X, lên +Z, bên phải -Y
   dau   gốc ở tâm mặt miệng nòng; món mọc ra +X, phần trùm lùi về -X không quá chiều dài cổ nòng
   dan   gốc ở tâm miệng ổ băng đạn; băng mọc xuống -Z, phần cắm vào ổ nằm ở +Z
   bang  gốc ở tâm mặt sau thân; báng mọc về -X, phần cắm vào thân nằm ở +X
-Điểm gắn của khẩu nghiêng (ổ băng đạn chếch) thì khai hướng ra trong DIEM; món vẫn dựng thẳng theo trục trên."""
+Điểm gắn của khẩu nghiêng (ổ băng đạn chếch) thì khai hướng ra trong DIEM; món vẫn dựng thẳng theo trục trên.
+Khớp kiểu ôm (báng gỗ ôm cả thân máy, bắt vít từ dưới lên): hướng ra của điểm gắn khác hẳn hướng chuẩn nhưng món nên dựng theo trục súng.
+Khẩu khai TRUC_MON={'Mount_Stock':((0,0,-1),(1,0,0))} (hướng ra, hướng lên lúc dựng món); trùng với hướng trong DIEM thì món chỉ được dời, không bị xoay."""
 import bpy
 from mathutils import Vector,Matrix
 import kit
@@ -41,7 +43,7 @@ def co_nong(x,lop,m='S',z=0,y=0):
     """Cổ nòng chuẩn của lớp súng `lop`, mặt miệng nòng ở x. Nòng của khẩu nối vào sau đoạn này (dày hay mỏng hơn đều được)."""
     r,L=CO_NONG[lop];ong(x-L,x,r,r*.5,m,10,z,y);tien([(x-L,r*.5+.004),(x-.035,r*.5+.004)],'D',10,z,y)
 def _khung(p,out,up):
-    y,z=Vector(out).normalized(),Vector(up).normalized();x=y.cross(z);z=x.cross(y);M=Matrix((x,y,z)).transposed().to_4x4();M.translation=Vector(p);return M
+    y,z=Vector(out).normalized(),Vector(up).normalized();x=y.cross(z).normalized();z=x.cross(y).normalized();M=Matrix((x,y,z)).transposed().to_4x4();M.translation=Vector(p);return M
 def diem(G):
     """Bảng điểm của khẩu: tên -> (vị trí, hướng ra, hướng lên). DIEM của khẩu ghi (x,y,z), hoặc ((x,y,z), hướng ra), hoặc ((x,y,z), hướng ra, hướng lên)."""
     D={}
@@ -66,7 +68,7 @@ def lap_mon(G,p,D=None):
     elif c=='kinh' and l in C.KINH: C.lap(l,(0,0,0),cao=getattr(G,'KINH_CAO',False))
     elif c=='dau' and l in C.DAU: C.lap(l,(0,0,0,CO_NONG[G.LOP][0]),**(dict(co=G.LOP) if l=='giam_thanh' else {}))
     else: raise KeyError(f'{G.__name__}: không có món {p} (không ở PK của khẩu, không ở bộ dùng chung)')
-    pos,out,up=D[ten];K=_khung(pos,out,up);M=K@_khung((0,0,0),*HUONG.get(ten,(out,up))).inverted()
+    pos,out,up=D[ten];K=_khung(pos,out,up);M=K@_khung((0,0,0),*getattr(G,'TRUC_MON',{}).get(ten,HUONG.get(ten,(out,up)))).inverted()
     for o in ds[n:]:
         for q in [o]+[m.object for m in o.modifiers if m.type=='BOOLEAN']: q.matrix_world=M@q.matrix_basis      # món chưa có cha: matrix_basis là vị trí nó vừa được dựng
     _empty(f'pk_{p}.{ten}',ten,K,'pk_'+p)
