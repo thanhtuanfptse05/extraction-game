@@ -71,10 +71,10 @@ return table.freeze({
 	minimap = table.freeze({
 		viewStuds = 192,
 	}),
-	-- Dấu người chơi trên hai bản đồ (docs/design/map-moi/mui-ten): ảnh vuông, tâm là chỗ đứng, mũi chỉ lên. `scale`: cạnh
-	-- ảnh so với cỡ mũi tên. Chưa có mã ảnh thì vẽ mũi tên bằng ký tự như cũ.
+	-- Dấu người chơi trên hai bản đồ (docs/design/map-moi/mui-ten): ảnh vuông, tâm là chỗ đứng, mũi chỉ lên. Bản B (xanh dương viền trắng), Tuán chọn 25/12. `scale`: cạnh
+	-- ảnh so với cỡ mũi tên. Để trống mã ảnh thì vẽ mũi tên bằng ký tự như cũ.
 	playerMark = table.freeze({
-		image = "",
+		image = "rbxassetid://90328731815004",
 		scale = 2.8,
 	}),
 	-- Bản đồ nhỏ trên điện thoại (bản vẽ 9b ô 12): cạnh 84, cách mép phải và mép trên vùng an toàn.

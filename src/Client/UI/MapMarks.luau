@@ -1,5 +1,5 @@
 --!strict
--- Dấu dùng chung cho bản đồ nhỏ và bản đồ toàn màn (bản vẽ docs/design/GD3-ban-do): mũi tên trắng là mình, chấm
+-- Dấu dùng chung cho bản đồ nhỏ và bản đồ toàn màn (bản vẽ docs/design/GD3-ban-do): mũi tên xanh viền trắng là mình, chấm
 -- tròn (đồng đội xanh lam, địch đỏ), điểm rút tròn xanh lá có mũi tên lên. Cỡ tính bằng px ở UIScale 1.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
