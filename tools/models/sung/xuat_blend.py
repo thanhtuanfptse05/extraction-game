@@ -84,7 +84,7 @@ def xuat(khau,ra,anh=None):
             if all(t in co_bo[c,co[c]] for c in doi): s.add(t)
         return s|{f'pk_{c}_{l}' for c,l in co.items() if l}
     MD=du([]);RI={}
-    for ten,bang in(('Tháo rời',G.THAO),('Kéo khóa nòng, tháo băng',G.MO)):
+    for ten,bang in(('Tháo rời',G.THAO),(getattr(G,'TEN_MO','Kéo khóa nòng, tháo băng'),G.MO)):
         RI[ten]=nhom(ten,sc.collection)
         for t in sorted(bo_phan(MD)): v=tra(bang,t);bay(t,RI[ten],chuyen(v) if v is not None else Matrix())
     B=getattr(G,'BAY',{})                                                   # khẩu chưa khai BAY thì lớp này chỉ có thân súng
