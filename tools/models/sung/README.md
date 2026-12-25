@@ -10,6 +10,7 @@ Cần Python 3.11 và Blender dạng module: `pip install bpy==5.3.1`. Chạy t�
 | `vat_lieu.py` | Bộ vật liệu cố định của nhóm. Khẩu chỉ ghi mã chất. |
 | `chup.py` | Phòng chụp cố định: đèn, máy ảnh, nền. Kiểu `lap`, `thao`, `mo`, `so`. |
 | `bang.py` | Ghép bảng trình duyệt cùng một kiểu cho mọi khẩu: ảnh mẫu, bản dựng cùng máy ảnh, chồng bóng dáng, các ảnh khác. |
+| `phu_kien_chung.py` | 10 kính và 3 đầu nòng dùng chung cho mọi khẩu, gọi bằng `lap(tên, điểm gắn)`. `khau/bo_phu_kien_chung.py` bày cả bộ để kiểm và chụp. |
 | `kiem.py` | Kiểm không cần chụp: tam giác từng bộ phận, cạnh hở, mã chất, tên bộ phận. |
 | `do/may_anh.py` | Máy ảnh của một ảnh mẫu: chiếu điểm súng lên ảnh và ngược lại. |
 | `do/luoi.py` | Phủ lưới tọa độ lên ảnh mẫu để đọc số đo. |
