@@ -15,7 +15,8 @@ In từ bản nét: hạt nhám nổi của ốp đen, vân gỗ, khe ghép, mé
 
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang (trục Y) là số ước. Ảnh mẫu không thật đúng hình học: mặt trên khóa trượt cao dần 4 mm về trước, mặt trên nòng hạ dần 3 mm; ở đây theo ảnh.
-- Chuẩn khớp cần cổ nòng ở miệng nòng, nên nòng có đoạn ren thò 12 mm trước khối đầu nòng, mặc định đậy vòng che ren; súng gốc trong ảnh không có.
+- Chuẩn khớp cần cổ nòng ở miệng nòng: 12 mm cuối của khối đầu nòng là một nắp rời (món dau_nap, mặc định) trùm lên cổ nòng, nên lắp hãm giật hay giảm thanh thì khối ngắn lại 12 mm.
+  Đầu ruồi lùi 8 mm để nằm trọn trên phần khối liền nòng.
 - Ray trên nòng theo chuẩn khớp rộng 21 mm, rộng hơn ray trong ảnh (khoảng 15 mm).
 - Ốp cao su là một vỏ bọc quanh tay cầm, gờ ngón tay dựng thật; mặt nhám lấm tấm của ảnh mẫu chưa in.
 - Băng đạn và ốp bày rời trong ảnh mẫu nhỏ hơn chỗ lắp khoảng 15%; ở đây dựng vừa súng.
@@ -46,20 +47,20 @@ _O_DAN=(round(xb(Z_MIENG)+BANG['dai']/2,4),0,Z_MIENG)     # tâm miệng ổ tr�
 Z_O=-.245                                                 # nóc ổ băng
 KHOP=dict(dan=dict(sau=1.0,rong=(.20,.09)))
 CHO_THEM=dict(nong='Mount_Barrel',optay='Mount_GripPanel')
-X_NONG=.88;X_MAT=2.443;REN=.117                      # điểm gắn nòng, mặt khối đầu nòng (nòng 6 inch), đoạn ren thò ra
+X_NONG=.88;X_MAT=2.443;REN=.117                      # điểm gắn nòng, mặt khối đầu nòng (nòng 6 inch), bề dài nắp đầu nòng trùm cổ nòng
 NONG=dict(thuong=0.,dai=.40)                         # phần nòng dài thêm
-def _dau(d): return X_MAT+d+REN
+def _dau(d): return X_MAT+d
 DIEM={'Mount_Optic':(1.66,0,.145),'Mount_Muzzle':(_dau(0),0,0),
       'Mount_Mag':(_O_DAN,tuple(-_TR),(_TR.z,0,-_TR.x)),
       'Mount_Barrel':((X_NONG,0,0),(1,0,0),(0,0,1)),'Mount_GripPanel':((.30,-WG,-.78),(0,-1,0),(0,0,1)),
       'Grip':(.30,0,-.75),'SupportHand':(.32,.22,-.85),'MuzzlePoint':(_dau(0),0,0),'EjectPoint':(1.05,-.14,-.03),'AimPoint':(.27,0,.225)}
 DIEM_THEO={'nong':{l:{'Mount_Muzzle':(_dau(d),0,0),'MuzzlePoint':(_dau(d),0,0),'Mount_Optic':(1.66,0,.145)} for l,d in NONG.items()}}
-LAP_DUOC=dict(kinh=['cham_do_nho','cham_do_hop'],dau=['che_ren','ham_giat','giam_thanh'],dan=['7','dai'],nong=['thuong','dai'],optay=['tron','go','cao_su'])
-MAC_DINH=dict(dau='che_ren',dan='7',nong='thuong',optay='tron')
+LAP_DUOC=dict(kinh=['cham_do_nho','cham_do_hop'],dau=['nap','ham_giat','giam_thanh'],dan=['7','dai'],nong=['thuong','dai'],optay=['tron','go','cao_su'])
+MAC_DINH=dict(dau='nap',dan='7',nong='thuong',optay='tron')
 CAU_HINH={'mac_dinh':[],'op_go':['optay_go'],
  'nong_dai':['nong_dai','optay_cao_su','dan_dai','kinh_cham_do_hop','dau_ham_giat'],
  'giam_thanh':['dan_dai','kinh_cham_do_nho','dau_giam_thanh']}
-TEN_MON=dict(dau_che_ren='Vòng che ren',dan_7='Băng 7 viên',dan_dai='Băng dài',nong_thuong='Nòng 6 inch',nong_dai='Nòng 10 inch',
+TEN_MON=dict(dau_nap='Nắp đầu nòng',dan_7='Băng 7 viên',dan_dai='Băng dài',nong_thuong='Nòng 6 inch',nong_dai='Nòng 10 inch',
              optay_tron='Ốp đen nhám',optay_go='Ốp gỗ',optay_cao_su='Ốp cao su bọc')
 TEN_CAU_HINH=dict(mac_dinh='Mặc định',op_go='Ốp gỗ',nong_dai='Nòng dài, hãm giật',giam_thanh='Giảm thanh')
 
@@ -155,11 +156,11 @@ def _nong(d):
     o=H.loft([(.50,bat(.10,-.08,.09,.6,.03,.02)),(X_NONG+.02,bat(.10,-.08,.09,.6,.03,.02))],'x')            # buồng đạn trong khóa trượt
     o=H.gop(o,H.dun([(.58,-.07),(.58,-.16),(.64,-.19),(.70,-.16),(.70,-.07)],-.04,.04,'y',.006))             # vấu khóa
     o=H.gop(o,H.loft([(X_NONG-.02,_B(.147,-.09)),(1.30,_B(.13,-.08)),(2.12+d,_B(.115,-.05))],'x'))
-    x1=X_MAT+d-.04
-    o=H.gop(o,H.loft([(2.10+d,_F(.115,-.29)),(x1-.03,_F(.115,-.29)),(X_MAT+d,_F(.075,-.22,.12))],'x'))           # khối đầu nòng
+    x1=X_MAT+d-REN
+    o=H.gop(o,H.loft([(2.10+d,_F(.115,-.29)),(x1,_F(.115,-.29))],'x'))           # khối đầu nòng; 12 mm cuối là nắp rời (dau_nap)
     o=H.gop(o,H.dun([(x1-.17,.10),(x1-.17,.15),(x1,.15),(x1,.10)],-.045,.045,'y',.006),
             H.dun([(x1-.11,.14),(x1-.09,.21),(x1-.04,.255),(x1-.005,.25),(x1,.14)],-.025,.025,'y',.006))      # đầu ruồi
-    dat(H.tru(o,H.tien([(1.6+d,.062),(X_MAT+d+.1,.062)],n=12),H.tien([(X_MAT+d-.014,.088),(X_MAT+d+.1,.088)],n=12)),TH)     # lỗ nòng, vòng lõm miệng
+    dat(H.tru(o,H.tien([(1.6+d,.062),(X_MAT+d+.1,.062)],n=12)),TH)     # lỗ nòng
     khop.ray(1.25,2.08+d,DIEM['Mount_Optic'][2],TH)
     khop.co_nong(_dau(d),LOP,TH)
 def nong_thuong(): _ve_goc('Mount_Barrel',lambda:_nong(0.))
@@ -211,14 +212,15 @@ def dan_7(): _ve_goc('Mount_Mag',lambda:_bang(-1.26))
 def dan_dai(): _ve_goc('Mount_Mag',lambda:_bang(-1.46,True))
 
 # ---------------- đầu nòng riêng (Mount_Muzzle): mọc ra +X quanh gốc ----------------
-def dau_che_ren():
-    """Vòng che ren: trùm cổ nòng, khía thật quanh vòng."""
-    r=khop.CO_NONG[LOP][0]-khop.LAN;o=H.tien([(-.112,.078),(-.106,.083),(-.012,.083),(.004,.074)],n=12)
-    o=H.tru(o,*[H.dun([(.0785*math.cos(a)-.007*math.sin(a),.0785*math.sin(a)+.007*math.cos(a)),(.0785*math.cos(a)+.007*math.sin(a),.0785*math.sin(a)-.007*math.cos(a)),(.1*math.cos(a)+.009*math.sin(a),.1*math.sin(a)-.009*math.cos(a)),(.1*math.cos(a)-.009*math.sin(a),.1*math.sin(a)+.009*math.cos(a))],-.092,.1,'x') for a in (math.radians(30*i) for i in range(12))])
-    dat(H.tru(o,H.tien([(-.2,r),(-.004,r)],n=10),H.tien([(-.1,.05),(.1,.05)],n=10)),TH)
+def dau_nap():
+    """Nắp đầu nòng: 12 mm cuối của khối đầu nòng, cùng mặt cắt, vát mặt trước như ảnh mẫu; lòng trùm cổ nòng, lỗ nòng và vòng lõm miệng."""
+    r=khop.CO_NONG[LOP][0]-khop.LAN
+    o=H.loft([(-REN,_F(.115,-.29)),(-.036,_F(.115,-.29)),(.004,_F(.075,-.22,.12))],'x')                  # mặt trước nhô 0,4 mm trước mặt cổ nòng
+    dat(H.tru(o,H.tien([(-.2,r),(-.004,r)],n=12),H.tien([(-.1,.062),(.1,.062)],n=12)),TH)
+    dat(H.tru(H.tien([(.0005,.061),(.003,.061)],n=12),H.tien([(-.1,.03),(.1,.03)],n=12)),'D')             # vòng tối che mặt cổ nòng: lỗ nòng nhìn sâu và tối như ảnh
 
 PK=dict(nong=dict(thuong=nong_thuong,dai=nong_dai),optay=dict(tron=optay_tron,go=optay_go,cao_su=optay_cao_su),
-        dan={'7':dan_7,'dai':dan_dai},dau=dict(che_ren=dau_che_ren))
+        dan={'7':dan_7,'dai':dan_dai},dau=dict(nap=dau_nap))
 
 # ---------------- bản nét: hạt nhám nổi của ốp đen ----------------
 def net_optay_tron():
@@ -241,7 +243,8 @@ NET=dict(optay_tron=net_optay_tron)
 BAY={'nong_dai':((X_MAT+NONG['dai'],0,0),(1262,333)),'nong_thuong':((1.2,0,0),(645.802,321.195)),
      'optay_tron':((.30,0,-.78),(128,455)),'optay_go':((.30,0,-.78),(238,465)),'optay_cao_su':((.30,0,-.78),(345,505)),
      'dan_7':((.365,0,-.75),(680,585)),'dan_dai':((.345,0,-.85),(792,582)),
-     'kinh_cham_do_nho':((1.66,0,.145),(483,176)),'dau_ham_giat':((_dau(0),0,0),(946,383)),'dau_giam_thanh':((_dau(0),0,0),(944,483))}
+     'kinh_cham_do_nho':((1.66,0,.145),(483,176)),'dau_ham_giat':((_dau(0),0,0),(946,383)),'dau_giam_thanh':((_dau(0),0,0),(944,483)),
+     'dau_nap':((1.2,0,0),(645.802,321.195))}      # nắp mặc định giữ tại chỗ lắp (neo như nòng gốc), đặt cuối để đầu nòng của thân là nắp
 THAO={'khoa_truot':(-.25,0,.42),'an_toan':(-.25,0,.62),'nong':(.35,0,.85),'kinh':(.35,0,1.25),'dau':(.75,0,.85),'bua':(-.35,0,.2),'co':(.05,-.4,-.15),
       'lay_thao':(.3,-.45,-.05),'lay_khoa':(.3,.45,-.05),'optay':(-.75,0,-.1),'dan':(.35,0,-.95)}
 MO={'khoa_truot':(-.3,0,0),'an_toan':(-.3,0,0),'dan':(-.12,0,-.85)}      # khóa trượt lùi 30 mm (nòng đứng yên như súng thật), băng đạn rút
