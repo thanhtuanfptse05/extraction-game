@@ -45,10 +45,10 @@ local farStage = false -- nấc xa của kính hai nấc
 local shot, shotAt, kick = 0, 0, 0
 local casePending: number? = nil
 
-local function hide(source: Model)
+local function hide(source: Model, amount: number?)
 	for _, item in source:GetDescendants() do
 		if item:IsA("BasePart") or item:IsA("Decal") then
-			(item :: any).LocalTransparencyModifier = 1
+			(item :: any).LocalTransparencyModifier = amount or 1
 		end
 	end
 end
@@ -94,12 +94,15 @@ local function updateGun(source: Model, camera: Camera, blend: number, dt: numbe
 	end
 	CameraController.setAimView(shown.fov, true)
 	if blend <= SHOW_FROM then
-		shown.model.Parent = nil
+		if shown.model.Parent then
+			shown.model.Parent = nil
+			hide(source, 0) -- trả khẩu trên tay lại cho góc nhìn sau lưng
+		end
 		Reticle.hide()
 		return
 	end
-	hide(source)
 	if shown.model.Parent == nil then
+		hide(source)
 		shown.model.Parent = camera
 	end
 	local raised = (blend - SHOW_FROM) / (1 - SHOW_FROM)
