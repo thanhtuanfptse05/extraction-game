@@ -23,5 +23,5 @@ Muốn đổi giá cả nhóm thì sửa `GOC`. Muốn đổi riêng một món 
 - Mọi số là TẠM, chưa thử trong Roblox. Mốc và luật: D-136, D-137, D-138 trong Nhật ký quyết định.
 - **Tỷ lệ đồ trong hòm (`hom`, `lan`, `phanST`, `phanVL`, `phanTien`) là bản demo**, chưa thiết kế. Phép thử tiền lời mỗi trận dựa trên nó, và trên giả định một người mở 4 hòm ở map dễ, 2 hòm ở map khó.
 - Đồ cấp 7 (giáp, mũ, bộ sửa, đạn) chưa có nguồn, để quyết sau.
-- Các loại rương kho chưa có danh mục nên chưa có giá.
+- Hai loại rương kho và mốc chi phí đã chốt trong [bản yêu cầu](../../docs/design/GD4/kinh-te/ruong-kho.md). Công thức và giá cụ thể sẽ bổ sung khi chọn vật liệu.
 - "Hở giá" là mua, chế hoặc tháo rồi bán lại có lãi. Bộ số còn món hở giá thì không đưa vào game chính.

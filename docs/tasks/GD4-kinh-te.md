@@ -35,15 +35,14 @@ Luật cũ của kinh tế ở bản thiết kế hợp nhất, mục 10. Ba quy
 
 Claude tạm đặt, Tuán chưa nói riêng: xương dùng cho Nẹp xương và Rìu nhỏ.
 
-## 4. Còn phải thiết kế
+## 4. Thiết kế tiếp
 
-Tuán chưa chọn làm phần nào trước. Hỏi Tuán, mỗi lượt một câu kèm vài phương án.
+Tuán đã chốt [rương kho](../design/GD4/kinh-te/ruong-kho.md) ngày 26/12. Mốc chi phí đã có, còn vật liệu và công thức cụ thể để điều chỉnh sau. Việc kinh tế tiếp theo là tỷ lệ đồ trong hòm. Hỏi Tuán mỗi lượt một câu kèm vài phương án.
 
-1. **Các loại rương kho:** chưa có danh mục nên chưa có giá và công thức. Ngắn nhất.
-2. **Tỷ lệ đồ trong hòm, 7 cấp:** thay số demo. Đổi xong phải chạy lại phép thử, vì mọi mốc tiền dựa trên giả định một người mở 4 hòm ở map dễ và 2 hòm ở map khó.
-3. **Nguồn đồ cấp 7:** 12 món (giáp, mũ, bộ sửa, đạn) chưa có chỗ lấy. Tuán dặn cứ để đấy.
-4. **Nhiệm vụ và nâng cấp bàn chế:** **Tuán tự chọn món**, không đề xuất món thay.
-5. **Kinh nghiệm, cây kỹ năng, khu y tế, quán rượu:** mới có khung luật.
+1. **Tỷ lệ đồ trong hòm, 7 cấp:** thay số demo. Đổi xong phải chạy lại phép thử, vì mọi mốc tiền dựa trên giả định một người mở 4 hòm ở map dễ và 2 hòm ở map khó.
+2. **Nguồn đồ cấp 7:** 12 món (giáp, mũ, bộ sửa, đạn) chưa có chỗ lấy. Tuán dặn cứ để đấy.
+3. **Nhiệm vụ và nâng cấp bàn chế:** **Tuán tự chọn món**, không đề xuất món thay.
+4. **Kinh nghiệm, cây kỹ năng, khu y tế, quán rượu:** mới có khung luật.
 
 ## 5. Khi nào code
 
