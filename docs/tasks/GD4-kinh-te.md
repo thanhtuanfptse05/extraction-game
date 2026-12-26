@@ -23,7 +23,7 @@ Cập nhật: 26/12/2026, 21:30 (giờ Việt Nam). Dành cho phiên làm tiếp
 | `docs/demos/GD4-menu-dev.md` | Phiếu code hai phần Đồ vật và Kinh tế của menu dev |
 | `docs/tasks/GD4-chinh-sung.md` | Bàn giao phần súng, việc khác |
 
-Bản trên trang web và bản trong repo không tự đồng bộ. Tuán chỉnh số trên trang thì bấm xuất số, đưa đoạn chữ cho phiên đang làm để chép vào `GOC` trong `may.js`, rồi chạy `xuat.js`. Kiểm ngày 26/12, 21:22: trên trang chưa có số nào Tuán chỉnh.
+Bản trên trang web và bản trong repo không tự đồng bộ. Tuán chỉnh số trên trang thì vào phần Chỉnh số, ô "Chép bảng số", bấm **Chép**, rồi đưa đoạn chữ (chỉ gồm số khác bộ gốc) cho phiên đang làm để chép vào `GOC` trong `may.js`, rồi chạy `xuat.js`. Kiểm ngày 26/12, 21:22: trên trang chưa có số nào Tuán chỉnh.
 
 ## 3. Luật đã chốt
 
