@@ -15,7 +15,7 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Băng đạn dài 256 mm cho vừa máng giữa nắp sau và trụ trước (súng thật khoảng 276); băng trong thấy 29 viên, súng thật 50.
 - Nòng dài: ảnh vẽ cổ sau dài 23 mm, phần đó khuất trong thân nên không dựng; phần còn lại thu đều 0,8 theo cỡ nòng thật, chụp lửa sáu khe tách thành món đầu nòng.
 - Tai của khung ray dài hơn ảnh khoảng 25 mm để với tới thân: ảnh không cho thấy khung bắt vào đâu.
-- Vỏ băng đạn trong là một lớp riêng (pk_dan_trong_kinh): in bằng `python tools/models/sung/khau/p90.py`, không bằng in_chi_tiet.py.
+- Băng đạn trong là ba lưới: nắp và gân, 29 viên đạn (pk_dan_trong_vien, ẩn khi băng cạn), vỏ khói (pk_dan_trong_kinh). In bằng `python tools/models/sung/khau/p90.py`, không bằng in_chi_tiet.py.
   chup.py báo "CŨ" cho món này vì đếm cả lớp vỏ; bỏ qua. Mặt trên băng đạn sáng hơn ảnh mẫu khoảng 40 tới 70 trên 255 vì vỏ bóng bắt đèn phòng chụp.
 - Đường ghép dọc giữa nắp sau và máng (x = 1,555) không có trong ảnh mẫu: hai bộ phận rời gặp nhau ở đó."""
 import os,sys;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__)),os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
@@ -33,7 +33,7 @@ X_BANG,X_NONG=.14,4.64                            # mặt sau vỏ báng, miện
 MUI=dict(ngan=4.80,dai=6.28)                      # miệng nòng (mặt cổ nòng) của từng nòng
 DIEM={'Mount_Optic':(3.78,0,.81),'Mount_Muzzle':(4.80,0,0),'Mount_Mag':((X_MAG,0,Z_MAG),(0,0,1),(1,0,0)),'Mount_Stock':(X_BANG,0,-.25),
       'Mount_Top':((3.25,0,.62),(0,0,1),(1,0,0)),'Mount_Barrel':((X_NONG,0,0),(1,0,0),(0,0,1)),
-      'Grip':(3.55,0,-.80),'SupportHand':(2.40,0,-.85),'MuzzlePoint':(4.80,0,0),'EjectPoint':((1.64,0,-.86),(0,0,-1),(1,0,0)),'AimPoint':(2.6,0,1.05)}
+      'Grip':(2.40,0,-.85),'SupportHand':(3.55,0,-.80),'MuzzlePoint':(4.80,0,0),'EjectPoint':((1.64,0,-.86),(0,0,-1),(1,0,0)),'AimPoint':(2.6,0,1.05)}
 TRUC_MON={'Mount_Mag':((0,0,1),(1,0,0)),'Mount_Top':((0,0,1),(1,0,0))}     # món dựng theo trục súng, chỉ dời
 CHO_THEM={'khung':'Mount_Top','nong':'Mount_Barrel'}
 DIEM_THEO={'nong':{l:{'Mount_Muzzle':(x,0,0),'MuzzlePoint':(x,0,0)} for l,x in MUI.items()},'khung':{l:{'Mount_Optic':(3.78,0,.81)} for l in('ngam','ray')}}
@@ -298,7 +298,32 @@ def in_bang_trong():
     import bpy,numpy as np,in_chi_tiet,vat_lieu
     bpy.ops.wm.read_factory_settings(use_empty=True);G=sys.modules['p90'];assert not vat_lieu.nap_rieng(G)
     kit_.lam_lai();kit_.bo('pk_dan_trong');G.PK['dan']['trong']();kit_.hoan_thien();ds=kit_.PARTS['pk_dan_trong'];vo=[o for o in ds if o['chat']=='R_trong'][0];vo.data.uv_layers.new(name='UV')
-    anh=np.zeros((8,8,4),np.uint8);anh[:]=(70,60,50,VO_DUC);in_chi_tiet.in_bo('p90','pk_dan_trong',[o for o in ds if o is not vo],None,(vo,anh),luong=1,thu='--thu' in sys.argv)
+    anh=np.zeros((8,8,4),np.uint8);anh[:]=(70,60,50,VO_DUC);in_chi_tiet.in_bo('p90','pk_dan_trong',[o for o in ds if o is not vo],None,(vo,anh),luong=1,thu='--thu' in sys.argv);tach_vien()
+def tach_vien():
+    """Tách 29 viên đạn ra lưới riêng trong tệp đã in (chat='V', cùng ảnh, cùng UV): hoạt ảnh và game ẩn đạn khi băng cạn, vỏ trong nên nhìn thấy."""
+    import bpy,bmesh,in_chi_tiet
+    bpy.ops.wm.read_factory_settings(use_empty=True);ds=in_chi_tiet.nap('p90','pk_dan_trong')
+    if any(o['chat']=='V' for o in ds): return
+    o=next(o for o in ds if o['chat']!='K');v=o.copy();v.data=o.data.copy();v.name='pk_dan_trong_vien';v['chat']='V';bpy.context.collection.objects.link(v)
+    for ob,giu in((o,False),(v,True)):
+        bm=bmesh.new();bm.from_mesh(ob.data);con=set(bm.verts);bo_=[];n=0
+        while con:
+            k={con.pop()};q=list(k)
+            while q:
+                for e in q.pop().link_edges:
+                    for w in e.verts:
+                        if w not in k: k.add(w);con.discard(w);q.append(w)
+            z=[w.co.z for w in k];x=[w.co.x for w in k];la=len(k)==16 and max(z)-min(z)<.12 and max(x)-min(x)<.12;n+=la       # viên đạn: trụ tám cạnh bán kính 0,056
+            if la!=giu: bo_+=k
+        assert n==29,n
+        bmesh.ops.delete(bm,geom=bo_,context='VERTS');bm.to_mesh(ob.data);bm.free()
+    bpy.data.libraries.write(in_chi_tiet.duong('p90','pk_dan_trong'),{*ds,v},compress=True)
+def dat_ten(tep):
+    """xuat_blend.py đặt lưới đạn trùng tên với băng; đổi thành dan_trong_vien để ẩn hiện riêng được."""
+    import bpy
+    bpy.ops.wm.open_mainfile(filepath=tep)
+    for i,o in enumerate([o for o in bpy.data.objects if o.get('chat')=='V']): o.name='dan_trong_vien'+(f'.{i:03d}' if i else '')
+    bpy.ops.wm.save_mainfile(compress=True)
 VO_DUC=172                                        # độ đục của vỏ khói, 0..255
 CAU_HINH={'mac_dinh':[],'nong_dai':['bang_day','dan_den','khung_ray','nong_dai','dau_khe'],'giam_thanh':['kinh_cham_do_ong','dau_giam_thanh'],'can_chien':['bang_day','dan_den','kinh_holo','dau_chup_lua']}
 # neo từng phụ kiện: điểm trên súng và điểm ảnh tương ứng trên ảnh mẫu (ảnh mẫu bày rời)
@@ -308,5 +333,8 @@ THAO=dict(bang=(-.7,0,0),lay_bang=(0,-.6,.0),mang=(0,0,.55),khung=(0,0,1.75),dan
 MO=dict(dan=(-1.7,0,.3),can_len_dan=(-.75,0,0))      # băng đạn vẽ lúc đã nhấc đuôi và rút lùi khỏi máng; tay lên đạn lùi hết hành trình
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 32 độ, chúc 22 độ. Suy từ độ dốc của cạnh dọc và cạnh ngang, rồi kiểm bằng ê-líp miệng nòng (tỉ lệ 0,49) và ray lưng (rộng 22 mm).
 ANH_MAU=dict(co=(1344,756),yaw=32,pitch=22,xa=34.0,nhin=(2.5,0,0),a=(5.0,0,0),b=(0,0,0),pa=(854.4,438.8),pb=(400.5,331.5),luoi=(-.2,5.4,-1.6,1.4),vung_than=(380,290,870,525))
-if __name__=='__main__':
-    import p90;p90.in_bang_trong()
+if __name__=='__main__':                         # không tham số: in băng trong; tach: chỉ tách viên đạn; ten <tệp>: đổi tên lưới đạn sau xuat_blend.py
+    import p90
+    if 'tach' in sys.argv: p90.tach_vien()
+    elif 'ten' in sys.argv: p90.dat_ten(sys.argv[-1])
+    else: p90.in_bang_trong()
