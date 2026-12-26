@@ -2,6 +2,7 @@
 -- Lớp địch và hòm của map Hồ Marlow mới (Config/Map08New) và phần bốc của nó trong Util/RaidPlan: toán đổi chỗ đứng
 -- mỗi trận, trại, ổ, toán trên đường, nhóm trong rừng mở một phần, hòm cấp 4 bốc trong các chỗ ứng viên.
 
+local CrateLooks = require("../src/Shared/Config/CrateLooks")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Map08New = require("../src/Shared/Config/Map08New")
 local RaidLayout = require("../src/Shared/Util/RaidLayout")
@@ -12,7 +13,7 @@ type Point = RaidLayout.Point
 
 local SITES = Map08New.sites :: { RaidLayout.Site }
 local USED = Map08New.sitePoolUsed :: { [string]: number }
-local TOP = Map08New.topCrates :: { count: number, tier: number, look: string? }
+local TOP = Map08New.topCrates :: { count: number, tier: number }
 local HOT = { P01 = true, P05 = true, P07 = true, P08 = true, P11 = true, P14 = true, P15 = true }
 
 local function dist(a: Point, b: Point): number
@@ -105,9 +106,18 @@ return function(t)
 			local top = 0
 			for _, c in site.crates or {} do
 				t.ok(LootTables.byId[RaidLayout.crateLoot(c.tier, c.loot)] ~= nil, `{site.name}: bảng loot`)
-				t.ok(c.look ~= nil, `{site.name}: hòm thiếu model`)
+				local look = CrateLooks[c.look or ""]
+				t.ok(
+					look ~= nil and look.tier == c.tier,
+					`{site.name}: mẫu hòm {c.look} không đúng cấp {c.tier}`
+				)
 				if c.top then
 					top += 1
+					local best = CrateLooks[c.topLook or ""]
+					t.ok(
+						best ~= nil and best.tier == TOP.tier,
+						`{site.name}: mẫu {c.topLook} không phải cấp {TOP.tier}`
+					)
 					t.eq(c.tier, 3)
 				else
 					t.ok((c.tier :: number) < TOP.tier, `{site.name}: hòm cấp 4 cố định`)

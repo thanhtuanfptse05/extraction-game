@@ -3,7 +3,7 @@
     python3 lop-game/dat_linh.py TONG.pkl lop-game/lop_game.json
 
 Mỗi nơi có các nhóm toán; mỗi nhóm có nhiều chỗ đứng hơn số toán, mỗi trận các toán bốc chỗ khác nhau trong nhóm
-(câu 51 A). Mỗi chỗ đứng có ba điểm, toán ít người dùng các điểm đầu. Chỗ đặt hòm lấy từ mặt bằng (lib.LOOT).
+(câu 51 A). Mỗi chỗ đứng có ba điểm, toán ít người dùng các điểm đầu. Chỗ đặt hòm lấy từ mặt bằng (lib.LOOT), mẫu hòm do hom_mau.py chọn.
 """
 import json
 import math

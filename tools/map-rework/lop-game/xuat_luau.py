@@ -29,10 +29,11 @@ def main(vao, cong, tr, ra):
     G, C, R = (json.load(open(p)) for p in (vao, cong, tr))
     o = ["""--!strict
 -- Chỗ đứng của lính, quái và chỗ hòm trên map Hồ Marlow mới (bản yêu cầu Tuán chốt 25/12/2026, câu 51 đến 56).
--- TỆP SINH TỪ tools/map-rework/lop-game (dat_linh.py rồi xuat_luau.py): đổi chỗ thì sửa ở đó và sinh lại, không sửa tay.
+-- TỆP SINH TỪ tools/map-rework/lop-game (dat_linh.py, hom_mau.py rồi xuat_luau.py): đổi chỗ thì sửa ở đó và sinh lại, không sửa tay.
 --   * P<n>: POI, trận nào cũng có lính; các toán (`squads`) bốc chỗ đứng khác nhau trong `posts`.
 --   * T<n>: trại, O<n>: ổ quái, D<n>: toán lính trên đường, Q<n>: nhóm quái trong rừng; mỗi trận bốc một phần.
---   * Hòm có `top` là ứng viên hòm cấp 4 (số là trọng số bốc, POI nóng cao hơn); không trúng thì là hòm cấp 3.
+--   * Hòm có `top` là ứng viên hòm cấp 4 (số là trọng số bốc, POI nóng cao hơn), `topLook` là mẫu khi trúng;
+--     không trúng thì là hòm cấp 3.
 
 local RaidLayout = require("../Util/RaidLayout")
 
@@ -45,10 +46,11 @@ local function crate(
 	turn: number,
 	y: number,
 	top: number?,
+	topLook: string?,
 	topAt: RaidLayout.Point?
 ): RaidLayout.Crate
 	return {
-		x = x, z = z, tier = tier, look = look, turn = turn, y = y, loot = "loot_crate_basic", top = top, topAt = topAt,
+		x = x, z = z, tier = tier, look = look, turn = turn, y = y, loot = "loot_crate_basic", top = top, topLook = topLook, topAt = topAt,
 	}
 end
 """]
@@ -85,6 +87,7 @@ end
                 t = [so(h["x"]), so(h["z"]), str(h["cap"]), '"%s"' % h["mon"], so(h["rot"] % 360), so(h["y"])]
                 if h.get("ung"):
                     t.append(str(NONG if n.get("nong") else THUONG))
+                    t.append('"%s"' % h["ketmon"])
                     if [round(v, 2) for v in h["ket"]] != [round(h["x"], 2), round(h["z"], 2)]:
                         t.append(diem(h["ket"]))
                 o.append("\t\t\tcrate(%s)," % ", ".join(t))
@@ -93,7 +96,7 @@ end
     m = G["mo"]
     o += ["}", "", "return {", "\tspawns = spawns,", "\textracts = extracts,", "\textractCamp = extractCamp,", "\tsites = sites,",
           "\tsitePoolUsed = { camp = %d, den = %d, road = %d, forest = %d }," % (m["trai"], m["o"], m["duong"], m["rung"]),
-          '\ttopCrates = { count = %d, tier = 4, look = "loot_safe" },' % G["hom4"], "}", ""]
+          '\ttopCrates = { count = %d, tier = 4 },' % G["hom4"], "}", ""]
     open(ra, "w").write("\n".join(o))
 
 

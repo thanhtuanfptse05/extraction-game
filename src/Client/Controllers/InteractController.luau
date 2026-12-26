@@ -16,6 +16,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
 local LootPick = require(ReplicatedStorage.Shared.Util.LootPick)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
@@ -155,10 +156,14 @@ local function update()
 		local offset = Vector3.new(position.X - root.Position.X, 0, position.Z - root.Position.Z)
 		local distance = offset.Magnitude
 		local seen = distance <= HIGHLIGHT_RANGE and visible(target, position)
-		local highlight = highlightFor(target)
-		highlight.Enabled = seen
-		highlight.OutlineColor = if target:GetAttribute("Looted") == true then Theme.textDim else Theme.orange
-		highlight.OutlineTransparency = 0.2
+		if target:GetAttribute(CrateLook.LOOK) == nil then
+			local highlight = highlightFor(target)
+			highlight.Enabled = seen
+			highlight.OutlineColor = if target:GetAttribute("Looted") == true then Theme.textDim else Theme.orange
+			highlight.OutlineTransparency = 0.2
+		elseif highlights[target] then
+			highlights[target].Enabled = false -- hòm có mẫu đã mang viền màu cấp, chỉ hòm đang chọn mới thêm viền sáng
+		end
 		local level = math.abs(position.Y - root.Position.Y) <= Config.reachHeight -- server cũng kiểm (khác tầng)
 		if seen and level and distance <= Config.interactRange then
 			local id = idOf(target)
@@ -185,10 +190,13 @@ local function update()
 	end
 	selectedIndex = LootPick.keep(ordered, previous)
 	focused = if selectedIndex > 0 then facingList[selectedIndex] else nil
-	if focused and highlights[focused] then
+	if focused then
 		-- Thứ đang chọn sáng đậm hơn (bản vẽ 2b khung 1).
-		highlights[focused].OutlineTransparency = 0
-		highlights[focused].OutlineColor = Color3.new(1, 1, 1)
+		local highlight = highlightFor(focused)
+		highlight.Adornee = focused:FindFirstChild(CrateLook.MODEL) or focused
+		highlight.Enabled = true
+		highlight.OutlineTransparency = 0
+		highlight.OutlineColor = Color3.new(1, 1, 1)
 	end
 
 	inRange = {}

@@ -2,7 +2,7 @@
 
     MAP_KIT_BLEND=<thư mục .blend> python3 -I do_hom.py
 
-Mỗi hòm (và két ở chỗ ứng viên hòm cấp 4) bắn tia thẳng xuống từ 5 điểm của đáy; mặt đỡ là đất phẳng y = 0 hoặc món đồ ngay dưới.
+Mỗi hòm (và mẫu cấp 4 ở chỗ ứng viên hòm cấp 4) bắn tia thẳng xuống từ 5 điểm của đáy; mặt đỡ là đất phẳng y = 0 hoặc món đồ ngay dưới.
 """
 import json
 import math

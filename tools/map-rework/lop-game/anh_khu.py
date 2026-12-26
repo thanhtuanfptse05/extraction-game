@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "model"))
 import duong_dan  # noqa: E402,F401
+import hom_mau  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -62,7 +63,12 @@ def main():
                 kho.setdefault(ob.name.split(".")[0], ob.data)
     dl = json.load(open(dung))
     mon = [q for v in dl["phan"].values() for q in v if not q[0].startswith(MAI)]
-    mon += [["loot_safe" if h.get("ung") else h["mon"], *(h["ket"] if h.get("ung") else (h["x"], h["z"])), h["rot"], h["y"]] for n in lg["noi"] for h in n["hom"]]
+    for m in hom_mau.MAU:  # hòm vẽ bằng khối bao
+        me = bpy.data.meshes.new(m)
+        v, t = hom_mau.khoi(m)
+        me.from_pydata(v, [], t)
+        kho[m] = me
+    mon += [[h["ketmon"] if h.get("ung") else h["mon"], *(h["ket"] if h.get("ung") else (h["x"], h["z"])), h["rot"], h["y"]] for n in lg["noi"] for h in n["hom"]]
     for q in mon:
         if q[0] in kho and gan(q[1], q[2], 20):
             ob = bpy.data.objects.new(q[0], kho[q[0]])

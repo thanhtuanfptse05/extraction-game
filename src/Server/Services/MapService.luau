@@ -9,7 +9,7 @@
 --   * Map có bảng `sites` (điểm địch theo tọa độ, phiếu DM3): mỗi điểm có mặt trong trận thành một thư mục Site_<tên>
 --     với chỗ từng kẻ địch (SoldierSpot, MonsterAt), hòm của điểm và đèn treo; trại kiểu cũ không dựng.
 --     Điểm có `groups` thì mỗi trận các toán bốc chỗ đứng khác nhau; hòm có `top` là ứng viên hòm xịn nhất, mỗi trận
---     bốc một phần. Hòm có `look` dùng model trong ServerStorage.KitMap, thiếu model thì là khối xám.
+--     bốc một phần. Hòm có `look` là khối vô hình, máy người chơi đặt hình (CrateController); thiếu mẫu thì là khối xám.
 --   * Điểm vào có ghép điểm rút (`extracts`): chỉ dựng vòng và điểm đánh dấu của các điểm rút đang mở; điểm vào
 --     của trận ghi lên ReplicatedStorage (Config/RaidMaps.spawnAttribute) để bản đồ ở máy người chơi vẽ theo.
 --   * Map có trạm rút (`extractCamp`): không vẽ vòng xám. Trận nào cả sáu chỗ cũng có lùm đá và bụi rậm với cùng khối va
@@ -24,9 +24,10 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local ServerStorage = game:GetService("ServerStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
+local CrateLooks = require(ReplicatedStorage.Shared.Config.CrateLooks)
 local ExtractCamp = require(ReplicatedStorage.Shared.Util.ExtractCamp)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
@@ -173,30 +174,9 @@ local function extractCamps(parent: Instance): boolean
 	return true
 end
 
--- Model hòm theo tên trong ServerStorage.KitMap (kho model của map dựng sẵn, chia theo nhóm).
-local crateModels: { [string]: BasePart } = {}
-local missingModels: { [string]: boolean } = {}
-local function crateModel(look: string): BasePart?
-	if missingModels[look] then
-		return nil
-	end
-	local known: BasePart? = crateModels[look]
-	if known then
-		return known
-	end
-	local kit = ServerStorage:FindFirstChild("KitMap")
-	local found = if kit then kit:FindFirstChild(look, true) else nil
-	if found and found:IsA("BasePart") then
-		crateModels[look] = found
-		return found
-	end
-	missingModels[look] = true
-	Log.warn(`MapService: không có model hòm {look} trong ServerStorage.KitMap, dùng khối xám`)
-	return nil
-end
-
--- Rương có tag "Container" (A6): model `look` hoặc khối xám. `turn`: độ quanh trục đứng, `y`: độ cao đáy so với sàn.
--- `tier`: cấp hòm, ghi vào tên và thuộc tính Tier.
+-- Rương có tag "Container" (A6). `look`: mẫu trong Config/CrateLooks; server chỉ đặt khối va chạm vô hình cỡ của mẫu, hình do
+-- máy người chơi dựng (CrateController). Không có mẫu, hay place thiếu thư mục mẫu, thì là khối xám.
+-- `turn`: độ quanh trục đứng, `y`: độ cao đáy so với sàn. `tier`: cấp hòm, ghi vào tên và thuộc tính Tier.
 local function crate(
 	parent: Instance,
 	x: number,
@@ -207,24 +187,21 @@ local function crate(
 	look: string?,
 	y: number?
 )
-	local size = Layout.crateSize
 	local base = CFrame.new(x, FLOOR + (y or 0), z) * CFrame.Angles(0, math.rad(turn or 0), 0)
-	local model = if look then crateModel(look) else nil
-	local box: BasePart
-	if model then
-		box = model:Clone()
-		box.Name = "Crate"
-		box.Anchored = true
-		box:PivotTo(base) -- gốc model nằm giữa đáy
-		box.Parent = parent
+	local shape = if look then CrateLooks[look] else nil
+	local size, center
+	if shape then
+		size = Vector3.new(shape.size[1], shape.size[2], shape.size[3])
+		center = Vector3.new(shape.center[1], shape.center[2], shape.center[3])
 	else
-		box = part(
-			parent,
-			"Crate",
-			Vector3.new(size, size * 0.7, size * 0.8),
-			base * CFrame.new(0, size * 0.35, 0),
-			CRATE_GREY
-		)
+		size = Vector3.new(1, 0.7, 0.8) * Layout.crateSize
+		center = Vector3.new(0, size.Y / 2, 0)
+	end
+	local box = part(parent, "Crate", size, base * CFrame.new(center), CRATE_GREY)
+	if shape and CrateLook.folder() then
+		box.Transparency = 1
+		box.CastShadow = false
+		box:SetAttribute(CrateLook.LOOK, look)
 	end
 	box:SetAttribute("LootTable", RaidLayout.crateLoot(tier, loot))
 	box:SetAttribute("TitleKey", RaidLayout.crateTitleKey(tier))
@@ -312,7 +289,7 @@ local function site(parent: Instance, s: RaidLayout.Site, squads: { RaidLayout.P
 	for _, c in crates do
 		if best and top and top[c] then
 			local at = c.topAt or c
-			crate(folder, at.x, at.z, c.loot, c.turn, best.tier, best.look, c.y)
+			crate(folder, at.x, at.z, c.loot, c.turn, best.tier, c.topLook, c.y)
 		else
 			crate(folder, c.x, c.z, c.loot, c.turn, c.tier, c.look, c.y)
 		end

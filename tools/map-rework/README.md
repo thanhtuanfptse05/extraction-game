@@ -100,6 +100,7 @@ Thư mục `lop-game` đặt lớp chơi lên mặt bằng đã duyệt, theo b�
 
 ```
 python3 lop-game/dat_linh.py <tong.pkl> lop-game/lop_game.json      # chọn chỗ đứng và cấp hòm
+python3 lop-game/hom_mau.py <tong.pkl> lop-game/lop_game.json      # chọn mẫu hòm thật vừa từng chỗ, luôn chạy ngay sau dat_linh
 python3 lop-game/kiem.py <tong.pkl> lop-game/lop_game.json          # tự kiểm và bốc thử 500 trận, phải ra 0 lỗi
 python3 lop-game/dat_vao_rut.py <tong.pkl> lop-game/lop_game.json lop-game/vao_rut.json   # điểm vào và điểm rút, sau khi địch đã yên chỗ
 python3 lop-game/tram.py <tong.pkl> lop-game/vao_rut.json lop-game/tram.json   # trạm rút: hướng quay, cây phải dọn, tự kiểm; rồi chạy lại dung/xuat_dung.py

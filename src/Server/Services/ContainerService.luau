@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
@@ -529,6 +530,9 @@ local function onInteract(player: Player, target: any)
 				and within(player, instance, Config.interactRange)
 		end,
 		onDone = function()
+			if instance:GetAttribute(CrateLook.LOOK) ~= nil then
+				instance:SetAttribute(CrateLook.OPENED, true) -- nắp mở để tới hết trận, ai cũng thấy (Tuán 26/12)
+			end
 			setViewing(player, instance)
 			sendView(player)
 		end,

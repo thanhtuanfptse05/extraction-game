@@ -31,7 +31,7 @@ export type Camp = { x: number, z: number, spots: { Point }?, crate: Point? }
 -- `look`: tên model hòm trong kho model của map (MapService); không có hoặc thiếu model thì là khối xám. `y`: độ cao
 -- đáy hòm so với mặt sàn (hòm trong nhà, trên bục).
 -- `top`: chỗ này là ứng viên của hòm xịn nhất; số là trọng số bốc. Mỗi trận bốc `Layout.topCrates.count` chỗ trong
--- các ứng viên có mặt; chỗ trúng thành hòm xịn nhất (đặt ở `topAt` nếu có), chỗ không trúng giữ hòm ghi ở đây.
+-- các ứng viên có mặt; chỗ trúng thành hòm xịn nhất (mẫu `topLook`, đặt ở `topAt` nếu có), chỗ không trúng giữ hòm ghi ở đây.
 export type Crate = {
 	x: number,
 	z: number,
@@ -41,6 +41,7 @@ export type Crate = {
 	look: string?,
 	y: number?,
 	top: number?,
+	topLook: string?,
 	topAt: Point?,
 }
 
@@ -117,7 +118,7 @@ export type Layout = {
 	-- kiểu cũ để trống).
 	sites: { Site }?,
 	sitePoolUsed: { [string]: number }?, -- cấp điểm (hoặc poolKey) -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
-	topCrates: { count: number, tier: number, look: string? }?, -- hòm xịn nhất bốc trong các hòm có `top`
+	topCrates: { count: number, tier: number }?, -- hòm xịn nhất bốc trong các hòm có `top`
 
 	playerSpawns: { Spawn },
 	monsterSpots: { Point },
