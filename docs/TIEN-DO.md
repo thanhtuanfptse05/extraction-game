@@ -78,6 +78,8 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 **Tiến độ bước 2:** Tuán đã chốt rương kho và luật hòm đồ. Bảng tỷ lệ thử bảy cấp đã được mô phỏng. Công thức rương kho và tỷ lệ hòm trên tuyến chơi thật còn chờ.
 
+**GĐ4.0 làm sớm:** Nhánh `codex/tiep-quan-gd4-item-dot-1` có 228 món, hòm Dev và menu F4 với hai phần Đồ vật, Kinh tế. Đã kiểm vòng nhặt, rút và cất kho bằng Lune. Còn đồng bộ vào Studio và nghiệm thu Dev hai place. [Phiếu đợt 1](demos/GD4.0-do-suu-tam.md)
+
 **Phiên mới bắt đầu từ đâu:** Tuán chưa giao việc cụ thể thì đề nghị làm bước 1. Phiên không điều khiển được Studio thì nhờ Tuán bấm Play và gửi Output, hoặc đề nghị bước 2.
 
 ## 7. Đang chờ Tuán

@@ -34,3 +34,10 @@ Người chơi trên Dev tìm được đồ thật trong hòm, nhặt vào balo
 6. Bấm F4 và mở từng tab. Tìm và lấy một món thuộc mỗi nhóm, thử lấy lúc đầy balo, chỉnh một số item và một số kinh tế, đối chiếu kết quả với trang web, rồi nạp bản gốc. Kiểm quyền từ tài khoản ngoài danh sách và từ game chính.
 
 Bằng chứng gồm kết quả Lune và validator có sẵn, Output Studio, cùng ảnh hoặc video của lượt nhặt, rút và cất trong Dev.
+
+## Kết quả trên nhánh
+
+- **Đạt trong Lune:** 802/802. Ca mới bốc đồ từ hòm, chuyển vào balo, lưu và tải lại hồ sơ sau khi rút, rồi cất vào rương qua giao dịch. Ca kiểm cùng ID, UID và số lượng. Các ca riêng kiểm lượt đúng thẻ, bộ số nhập và báo hở giá.
+- **Đạt kiểm tĩnh:** StyLua, Selene, kiểu Luau với cây Rojo của cả hai place, bảng sinh 228 món và bộ số kinh tế.
+- **Chưa đo trong Studio:** Cửa sổ ExtractionDemo vẫn ở Edit và chưa nhận mã mới qua Rojo. Còn thử F4, giao diện cảm ứng, lưu bộ số trên Dev và lượt chuyển place thật.
+- Icon đã có mã Roblox được dùng lại theo ID cũ. Các món có ảnh gốc trong repo nhưng chưa có mã ảnh game dùng nhãn tên. Nguồn đồ cấp 7 vẫn theo phạm vi riêng.

@@ -18,12 +18,13 @@ local Tokens = require(script.Parent.Kit.Tokens)
 local UIState = require(script.Parent.UIState)
 
 local SCREEN = "dev_menu"
-local PC = { width = 790, height = 850, right = 24, margin = 22 }
+local PC = { width = 640, height = 850, right = 24, margin = 22 }
 local PHONE = { width = 500, height = 342, right = 8, margin = 6 }
 -- Nút mở và nhãn nhỏ (TẠM): dưới nút balo của cụm cảm ứng; trên PC nhãn nằm trên cụm trạng thái góc dưới trái.
 local GEAR = { x = 5, y = 78, size = 44 }
 local TAG_PHONE = { x = 55, y = 88 }
 local TAG_PC = { x = 14, bottom = 190 }
+local WIDE_PC = 790
 
 export type Host = {
 	content: Frame, -- khung của phần này: rộng hết bảng, cao hết phần còn lại
@@ -129,7 +130,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		local look = if compact then PHONE else PC
 		local panel = Panel.create({
 			name = "Panel",
-			size = UDim2.fromOffset(look.width, look.height),
+			size = UDim2.fromOffset(if not compact and #sections > 1 then WIDE_PC else look.width, look.height),
 			titleKey = if compact then nil else "dev.title",
 			parent = gui,
 		})
