@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GĐ6.4 · Cài đặt</title>
+<style>
+:root{font-family:"Segoe UI",sans-serif;color:#edf1ee;background:#151b1b;color-scheme:dark;--paper:#f4e8bc;--text:#283227;--edge:#d0c391;--green:#50694a}
+*{box-sizing:border-box}body{max-width:1150px;margin:auto;padding:32px 20px 48px}h1,h2,h3,p{margin:0}h1{font-size:32px}h2{font-size:18px;margin:30px 0 12px}.intro{margin-top:8px;color:#aebdb7}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start}
+label.lang select{font:inherit;margin-left:5px;padding:6px}.scene{background:#253e32;position:relative;border:1px solid #51655e;border-radius:14px;overflow:hidden;display:grid;place-items:center;padding:20px;background-image:radial-gradient(ellipse at 60% 42%,#667654 0%,#263d31 53%,#162521 93%)}
+.desktop{min-height:510px}.phone{max-width:844px;min-height:390px;margin:auto;background-color:#314739;padding:16px max(16px,4%)}.plate{background:var(--paper);color:var(--text);border:1px solid #a9925c;border-radius:12px;box-shadow:0 10px 35px #0f1916a8;width:min(100%,745px);overflow:hidden}
+.plate head{display:none}.bar{min-height:58px;display:flex;justify-content:space-between;align-items:center;padding:7px 14px 7px 19px;border-bottom:1px solid var(--edge);background:#fbf2d2;font-size:22px;font-weight:730}.close{min-width:44px;min-height:44px;border:1px solid #a55e43;background:#b86246;color:#fff;border-radius:9px;font-size:24px;line-height:1;display:grid;place-items:center}
+.shell{display:grid;grid-template-columns:minmax(170px,30%) 1fr;min-height:276px}.tabs{padding:12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--edge);background:#ebdeb1}.tab{border-radius:7px;padding:10px 11px;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}.tab.active{background:#fff3cd;font-weight:700;box-shadow:inset 0 0 0 1px #b6a56e}
+.rows{margin:0;padding:8px 17px 9px;list-style:none}.rows li{min-height:54px;display:grid;grid-template-columns:minmax(105px,1fr) minmax(120px,1.3fr) minmax(34px,auto);gap:10px;align-items:center;border-bottom:1px solid var(--edge);font-weight:620}.rows li:last-child{border-bottom:0}.meter{height:7px;position:relative;background:#d1c393;border-radius:9px}.meter i{display:block;background:var(--green);height:100%;border-radius:9px;width:var(--pct)}.meter b{position:absolute;height:17px;width:17px;border-radius:50%;top:50%;left:var(--pct);transform:translate(-50%,-50%);background:#fff6d6;border:2px solid var(--green)}.value{text-align:end;font-variant-numeric:tabular-nums}
+.phone .plate{width:min(100%,655px)}.phone .shell{display:block;min-height:0}.phone .tabs{display:flex;flex-direction:row;flex-wrap:wrap;border:0;border-bottom:1px solid var(--edge);padding:4px 10px;gap:4px}.phone .tab{flex:1;justify-content:center}.pill{border:1px solid #b7a773;border-radius:8px;background:#fff2c6;padding:8px 10px;min-height:44px;display:flex;align-items:center;justify-content:space-between;overflow-wrap:anywhere;gap:10px}.phone .rows li{grid-template-columns:minmax(105px,1fr) minmax(130px,1.2fr);padding:3px 0}.switch{width:43px;height:24px;display:inline-block;background:#ad9c72;border-radius:14px;padding:3px;flex:none}.switch.on{background:var(--green)}.switch i{display:block;background:#fff5cb;border-radius:50%;width:18px;height:18px}.switch.on i{margin-left:auto}.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.state{border:1px solid #ad9a61;border-radius:10px;background:var(--paper);color:var(--text);padding:13px 15px;min-height:108px}.state h3{margin-bottom:6px;font-size:16px}.state p{font-size:14px}.state .pill{margin-top:10px;justify-content:center}.danger{color:#883b2b}.note{margin-top:14px;color:#aebdb7;line-height:1.5}
+@media(max-width:560px){body{padding:18px 8px}.scene{padding:8px}.desktop .shell{display:block}.desktop .tabs{flex-direction:row;flex-wrap:wrap;border:0}.rows{padding-inline:10px}.rows li{gap:6px}.scene,.desktop,.phone{min-height:0}}
+</style>
+</head>
+<body>
+<header class="top"><div><h1>GĐ6.4 · Cài đặt</h1><p class="intro">Bản vẽ xin duyệt cho căn cứ và trong trận.</p></div>
+<label class="lang">Chữ trong bản vẽ <select id="locale"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="de">Deutsch</option></select></label></header>
+<h2>PC · 1280 × 720 · Âm thanh</h2>
+<section class="scene desktop"><div class="plate">
+<div class="bar"><span data-copy="settings">Cài đặt</span><span class="close" aria-label="Đóng">×</span></div>
+<div class="shell"><div class="tabs"><span class="tab" data-copy="controls">Điều khiển</span><span class="tab active" data-copy="sound">Âm thanh</span><span class="tab" data-copy="display">Giao diện</span></div>
+<ul class="rows">
+<li><span data-copy="effects">Hiệu ứng</span><span class="meter" style="--pct:80%"><i></i><b></b></span><span class="value">80%</span></li>
+<li><span data-copy="ambience">Môi trường</span><span class="meter" style="--pct:55%"><i></i><b></b></span><span class="value">55%</span></li>
+<li><span data-copy="ui">Giao diện</span><span class="meter" style="--pct:70%"><i></i><b></b></span><span class="value">70%</span></li>
+<li><span data-copy="music">Nhạc</span><span class="meter" style="--pct:35%"><i></i><b></b></span><span class="value">35%</span></li>
+</ul></div></div></section>
+<h2>Điện thoại ngang · 844 × 390 · Giao diện</h2>
+<section class="scene phone"><div class="plate">
+<div class="bar"><span data-copy="settings">Cài đặt</span><span class="close" aria-label="Đóng">×</span></div>
+<div class="shell"><div class="tabs"><span class="tab" data-copy="controls">Điều khiển</span><span class="tab" data-copy="sound">Âm thanh</span><span class="tab active" data-copy="display">Giao diện</span></div>
+<ul class="rows">
+<li><span data-copy="language">Ngôn ngữ</span><span class="pill"><span data-copy="automatic">Theo Roblox</span><span aria-hidden="true">⌄</span></span></li>
+<li><span data-copy="damage">Số sát thương</span><span class="pill"><span data-copy="on">Bật</span><span class="switch on"><i></i></span></span></li>
+<li><span data-copy="directions">Dấu chỉ hướng</span><span class="pill"><span data-copy="off">Tắt</span><span class="switch"><i></i></span></span></li>
+</ul></div></div></section>
+<h2>Các trạng thái cần duyệt</h2>
+<div class="states">
+<section class="state"><h3 data-copy="controls">Điều khiển</h3><p data-copy="sensitivity">Độ nhạy khi ngắm</p><p class="pill">1.00×</p><p class="pill"><span data-copy="interact">Tương tác</span><kbd>F</kbd></p></section>
+<section class="state"><h3 data-copy="rebind">Đổi phím</h3><p data-copy="press">Bấm phím mới hoặc nhấn Esc để hủy.</p><p class="pill danger" data-copy="conflict">Phím này đang dùng để tương tác.</p></section>
+<section class="state"><h3 data-copy="language">Ngôn ngữ</h3><p data-copy="automatic">Theo Roblox</p><p class="pill">English · Tiếng Việt · Deutsch</p></section>
+<section class="state"><h3 class="danger" data-copy="save_error">Chưa lưu được cài đặt</h3><p class="pill" data-copy="retry">Thử lại</p></section>
+</div>
+<p class="note">Đề xuất để duyệt: đóng bằng × hoặc Esc trên PC, khu vực nút tối thiểu 44 × 44 px. Nhãn dài xuống dòng và phần nội dung cuộn khi màn thấp. Quy tắc phím trùng, nơi lưu và điểm mở màn còn chờ chốt. Các số thể hiện trên hình là ví dụ.</p>
+<script>
+const translations={
+settings:["Cài đặt","Settings","Einstellungen"],controls:["Điều khiển","Controls","Steuerung"],sound:["Âm thanh","Audio","Audio"],display:["Giao diện","Interface","Benutzeroberfläche"],effects:["Hiệu ứng","Sound effects","Soundeffekte"],ambience:["Môi trường","Ambience","Umgebungsgeräusche"],ui:["Giao diện","Interface","Benutzeroberfläche"],music:["Nhạc","Music","Musik"],language:["Ngôn ngữ","Language","Sprache"],automatic:["Theo Roblox","Use Roblox language","Roblox-Sprache verwenden"],damage:["Số sát thương","Damage numbers","Schadenszahlen anzeigen"],directions:["Dấu chỉ hướng","Direction indicators","Richtungsanzeigen"],on:["Bật","On","Ein"],off:["Tắt","Off","Aus"],sensitivity:["Độ nhạy khi ngắm","Aim sensitivity","Zielempfindlichkeit"],interact:["Tương tác","Interact","Interagieren"],rebind:["Đổi phím","Rebind a key","Tastenbelegung ändern"],press:["Bấm phím mới hoặc nhấn Esc để hủy.","Press a new key or Esc to cancel.","Neue Taste drücken oder mit Esc abbrechen."],conflict:["Phím này đang dùng để tương tác.","This key is already bound to Interact.","Diese Taste ist bereits für Interagieren belegt."],save_error:["Chưa lưu được cài đặt","Could not save settings","Einstellungen konnten nicht gespeichert werden"],retry:["Thử lại","Retry","Erneut versuchen"]
+};
+document.querySelector("#locale").addEventListener("change",event=>{
+  const index=["vi","en","de"].indexOf(event.target.value);
+  for(const element of document.querySelectorAll("[data-copy]")){
+    element.textContent=translations[element.dataset.copy][index];
+    element.lang=event.target.value;
+  }
+});
+</script>
+</body></html>
