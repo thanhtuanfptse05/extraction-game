@@ -1,5 +1,7 @@
 """MP5 (tên làm việc), khẩu số 5 trong danh sách 20 khẩu. Ảnh mẫu: thiet-ke-2/sung/20-khau/anh-mau/05-mp5.png. Lượt 3: kiểu mặt vát, chi tiết mảnh in từ bản nét.
 Góc máy ảnh: 33/20 (ANH_MAU). Miệng ống giảm thanh trong ảnh cho 33,9/18,1; cạnh dọc và cạnh ngang ở đáy băng thẳng cho 35/21; mười ảnh mẫu khác cùng ra 33/20.
+Đo thêm ngay trên thân (góc lệch): môi giếng đạn 33,8; đế thước ngắm 29,1; hai vấu trên lưng khoảng 35,5; miệng nòng 37,2 và nắp ống 36,9 (mép bo làm hai vòng tròn đọc dư 1 đến 2 độ).
+Trung bình 34,5, cách góc khai 1,5 độ, nên giữ 33/20.
 Các số trong tệp đọc khi còn khai 38/17. Hai góc cho cùng độ dốc trục nòng nên bóng dáng thân trùng như nhau, chỉ khác tỉ lệ cao/dài: TI_LE nhân y và z lúc ra khối,
 x giữ nguyên. Kính, ray và món đầu nòng theo cỡ chuẩn dùng chung nên không nhân.
 Dáng và số đo thân đọc từ ảnh mẫu qua ANH_MAU: cạnh trái và cạnh dưới đọc ở mặt hông gần (y = -nửa dày), cạnh phải và cạnh trên ở mặt xa.
