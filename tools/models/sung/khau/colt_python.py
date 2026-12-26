@@ -192,10 +192,15 @@ def o_quay(B):
         else:
             o=H.dun(KHAC,r-.014,r+.05,'z');o.data.transform(Matrix.Translation((0,0,ZC))@Matrix.Rotation(-a,4,'X'));D.append(o)
     k=B.tru(k,*D);B.ra('than_o','R_o',k,.0036,36000)
-    for i in range(6):                                                                                                                       # đáy vỏ đạn ở mặt sau, đầu đạn tối trong buồng
-        y,z=_goc_o(60*i,.125);B.ra('vo','C',B.tien([(X0+.002,.050),(X0+.004,.050),(X0+.006,.0435),(X0+.03,.0435)],(0,y,z),n=10),.003,900);B.ra('hat','S',B.tien([(X0,.014),(X0+.004,.014)],(0,y,z),n=6),.003,200)
-        B.ra('dau_dan','R_toi',B.tien([(X0+.10,.0455),(X0+.25,.0435),(X0+.30,.018)],(0,y,z),n=8),.003,600)
+def dan_6(B):
+    """Sáu viên đạn trong ổ, một món: ẩn khi ổ rỗng, đi cùng ổ quay khi xoay và khi mở."""
+    for i in range(6):
+        y,z=_goc_o(60*i,.125);B.ra('vo','C',B.tien([(X0+.002,.050),(X0+.006,.050),(X0+.008,.0435),(X0+.255,.0435)],(0,y,z),n=10),.003,1200);B.ra('hat','S',B.tien([(X0,.014),(X0+.004,.014)],(0,y,z),n=6),.003,200)
+        B.ra('dau_dan','R_toi',B.tien([(X0+.250,.0415),(X0+.305,.034),(X0+.325,.016)],(0,y,z),n=8),.003,600)
+def can_day(B):
+    """Cần đẩy vỏ: sao sau ổ quay, thanh xuyên tâm ổ, núm nằm trong gờ dưới nòng khi ổ đóng. Lùi ra sau tối đa 27 mm."""
     B.ra('sao','S',B.tien([(X0-.010,.052),(X0+.004,.060)],(0,0,ZC),n=6),.003,900)
+    B.ra('thanh','P',B.tien([(X0,.020),(X1+.215,.020),(X1+.220,.031),(X1+.300,.031),(X1+.310,.024)],(0,0,ZC),n=8),.003,1500)
 def _xoay_goi(n_,x,y,z,c,s):
     """Gọi trường của khối đặt ở đỉnh ổ (trục z) sau khi xoay quanh trục ổ quay; tính theo từng lát x."""
     Y,Z=np.broadcast_arrays(y,z-X.F(ZC));u=Y*X.F(c)-Z*X.F(s);v=Y*X.F(s)+Z*X.F(c);P=np.array(KHAC)
@@ -210,7 +215,6 @@ def canh_tay(B):
     y,z=TRUC_O
     k=B.dun([(-.040,ZC+.035),(.040,ZC+.035),(.052,ZC-.03),(y+.026,z),(y+.018,z-.026),(y-.018,z-.026),(-.045,ZC-.05)],X1+.003,KHE-.004,'x',vat=.004)
     B.ra('tay','R_khung',k,.003,3000)
-    B.ra('que','P',B.tien([(X0+.02,.022),(X1+.01,.022)],(0,0,ZC),n=8),.003,900)
 def chot_o(B):
     """Chốt mở ổ bên trái: miếng trượt có khía."""
     k=B.dun([(-.075,-.105),(.030,-.105),(.045,-.075),(.030,-.040),(-.050,-.040),(-.075,-.065)],W-.006,W+.026,vat=.008)
@@ -227,6 +231,8 @@ def than_sung(co):
     bo('bua');bua(B)
     bo('co');co_(B)
     bo('o_quay');o_quay(B)
+    bo('dan_6');dan_6(B)
+    bo('can_day');can_day(B)
     bo('canh_tay');canh_tay(B)
     bo('chot_o');chot_o(B)
 
@@ -375,15 +381,15 @@ def op_vat(B):
 _NONG=lambda t:lambda B=None:nong(B or Nhe(_goc('Mount_Barrel')),DAI_NONG[t],KHE_VE[t])
 _OP=lambda f:lambda B=None:f(B or Nhe(_goc('Mount_Grip')))
 PK=dict(kinh=dict(ong_luc=lambda B=None:ong_luc(B or Nhe())),nong=dict(ngan=_NONG('ngan'),vua=_NONG('vua'),dai=_NONG('dai')),ham=dict(ham_giat=lambda B=None:ham_giat(B or Nhe(_goc('Mount_Brake')))),op=dict(go=_OP(op_go),cao_su=_OP(op_cao_su),vat=_OP(op_vat)))
-NET={t:(lambda f:lambda:f(Net()))(f) for t,f in dict(khung=khung,ngam_sau=ngam_sau,bua=bua,co=co_,o_quay=o_quay,canh_tay=canh_tay,chot_o=chot_o).items()}
+NET={t:(lambda f:lambda:f(Net()))(f) for t,f in dict(khung=khung,ngam_sau=ngam_sau,bua=bua,co=co_,o_quay=o_quay,dan_6=dan_6,can_day=can_day,canh_tay=canh_tay,chot_o=chot_o).items()}
 for _c,_d in(('kinh','Mount_Optic'),('nong','Mount_Barrel'),('op','Mount_Grip'),('ham','Mount_Brake')):
     for _l,_f in PK[_c].items(): NET[f'{_c}_{_l}']=(lambda f,d:lambda:f(Net((0,0,0) if d=='Mount_Optic' else _goc(d))))(_f,_d)
 CAU_HINH={'mac_dinh':[],'nong_vua':['nong_vua','op_cao_su','kinh_cham_do_nho'],'nong_dai':['nong_dai','ham_ham_giat','op_vat','kinh_ong_luc'],'san_ban':['nong_dai','op_go']}
 TEN_CAU_HINH={'mac_dinh':'Mặc định: nòng ngắn, ốp gỗ','nong_vua':'Nòng vừa, chấm đỏ nhỏ','nong_dai':'Nòng dài có hãm giật, kính ống','san_ban':'Nòng dài, ốp gỗ'}
 TEN_MON={'kinh_ong_luc':'Ống ngắm súng lục','nong_ngan':'Nòng ngắn','nong_vua':'Nòng vừa','nong_dai':'Nòng dài','ham_ham_giat':'Hãm giật','op_go':'Ốp gỗ','op_cao_su':'Ốp cao su','op_vat':'Ốp cao su mặt đẽo'}
-THAO={'nong':(.55,0,0),'ham':(1.0,0,0),'op':(-.80,0,-.20),'kinh':(0,0,.6),'de_ray':(0,0,.3),'ngam_sau':(0,0,.25),'bua':(-.3,0,.25),'co':(.05,0,-.42),'o_quay':(.10,-.55,-.35),'canh_tay':(.35,-.35,-.55),'chot_o':(0,.35,.0)}
+THAO={'nong':(.55,0,0),'ham':(1.0,0,0),'op':(-.80,0,-.20),'kinh':(0,0,.6),'de_ray':(0,0,.3),'ngam_sau':(0,0,.25),'bua':(-.3,0,.25),'co':(.05,0,-.42),'o_quay':(.10,-.55,-.35),'dan_6':(-.42,-.55,-.35),'can_day':(.62,-.55,-.35),'canh_tay':(.35,-.35,-.55),'chot_o':(0,.35,.0)}
 _MO_O=dict(tam=(0,)+TRUC_O,truc=(1,0,0),xoay=-88)
-MO={'bua':dict(tam=(TRUC_BUA[0],0,TRUC_BUA[1]),truc=(0,1,0),xoay=-38),'co':dict(tam=(TRUC_CO[0],0,TRUC_CO[1]),truc=(0,1,0),xoay=12),'o_quay':_MO_O,'canh_tay':_MO_O}      # búa lên, cò bóp, ổ quay mở sang trái
+MO={'bua':dict(tam=(TRUC_BUA[0],0,TRUC_BUA[1]),truc=(0,1,0),xoay=-38),'co':dict(tam=(TRUC_CO[0],0,TRUC_CO[1]),truc=(0,1,0),xoay=12),'o_quay':_MO_O,'dan_6':_MO_O,'can_day':_MO_O,'canh_tay':_MO_O}      # búa lên, cò bóp, ổ quay mở sang trái
 BAY={'nong_ngan':((.5,0,-.3),(668.2814,404.3256)),'nong_vua':((1.66,0,0),(1116.5,427.5)),'nong_dai':((2.19,0,0),(1157,547.5)),'ham_ham_giat':((2.19+.415,0,0),(1266,581)),
      'op_go':((-.80,0,-1.09),(79,507)),'op_cao_su':((-.80,0,-1.09),(181,534)),'op_vat':((-.80,0,-1.09),(284,560))}      # điểm trên món (tọa độ súng), điểm ảnh
 # Nòng ngắn để nguyên chỗ lắp (điểm nhìn của máy ảnh): ảnh mẫu vẽ thân đã lắp nòng. Kính không bày: có kính thì thân đổi thước ngắm lấy đế ray, khác ảnh.
