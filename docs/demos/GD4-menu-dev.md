@@ -1,9 +1,15 @@
 # Phiếu demo GĐ4-MENU-DEV: phần Đồ vật và phần Kinh tế của menu dev
 
 - **Mã task:** GĐ4-MENU-DEV
-- **Người làm:** chưa giao
+- **Người làm:** Codex cho [GĐ4.0 đợt 1](GD4.0-do-suu-tam.md).
 - **Bản thiết kế đã duyệt:** `docs/design/GD4/GD4-menu-dev-1-do-vat.png`, `GD4-menu-dev-2-kinh-te.png`, `GD4-menu-dev-3-dien-thoai.png` (Tuán duyệt 26/12/2026). Phần Súng theo `docs/demos/GD4-chinh-sung.md`.
-- **Trạng thái:** Bản vẽ đã duyệt. Phiếu chờ duyệt, chưa code: cần PR 179 đã merge, bảng giá trị được duyệt và đồ GĐ4 đã có trong dữ liệu game.
+- **Trạng thái:** Bản vẽ đã duyệt. Tuán bổ sung menu Dev vào phạm vi GĐ4.0 đợt 1 ngày 26/12/2026. Hai tab dùng danh mục của đợt này sau khi PR #184 và #185 vào `main`.
+
+## Nghiệm thu đợt 1
+
+- Tab Đồ vật cho tìm và lấy đồ sưu tầm, vật liệu và tiền. Tab Kinh tế dùng chung bộ số thử với trang web, cho chỉnh, kiểm tra hở giá, khôi phục và xuất nhập số.
+- Kiểm ngay trên khung menu F4 hiện có, với một trường số item và một trường số kinh tế. Điều kiện mua bán NPC, bàn chế và trạm tách đồ được kiểm ở đợt có các hệ tương ứng.
+- Mục Cách xem bên dưới mô tả lượt nghiệm thu đầy đủ khi đã có NPC và thêm nhóm trang bị. Dùng [phiếu GĐ4.0](GD4.0-do-suu-tam.md#nghiệm-thu) để kiểm đợt đầu.
 
 ## Mục tiêu
 Trong game Dev, Tuán mở một menu duy nhất để lấy bất kỳ món nào, sửa số của nó và chỉnh các số kinh tế chung, thử được ngay lúc đang chơi.

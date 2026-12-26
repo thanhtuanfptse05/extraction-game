@@ -1,4 +1,4 @@
-# Phiếu demo GĐ4.0 đợt 1 · Đồ sưu tầm, vật liệu và tiền
+# Phiếu demo GĐ4.0 đợt 1 · Đồ sưu tầm, vật liệu, tiền và menu Dev
 
 - **Mã task** GĐ4.0 đợt 1.
 - **Người làm** Codex.
@@ -8,14 +8,15 @@
 
 ## Mục tiêu
 
-Người chơi trên Dev tìm được đồ thật trong hòm, nhặt vào balo, rút về căn cứ rồi cất vào rương kho. Khép lượt thử bằng việc đối chiếu ID, số lượng và ô chứa trên hai đầu của vòng chơi.
+Người chơi trên Dev tìm được đồ thật trong hòm, nhặt vào balo, rút về căn cứ rồi cất vào rương kho. Tài khoản thử được phép dùng menu Dev để lấy trực tiếp một món và chỉnh bộ số thử.
 
 ## Phạm vi
 
 - Nhập 200 món sưu tầm, 25 vật liệu và 3 món tiền từ bộ số đã duyệt. Đối chiếu mã thiết kế với ID trong game, dùng lại ID cũ khi là cùng món. Bảo toàn item đã lưu trong balo và rương, kể cả món mẫu chưa có ánh xạ tương đương.
 - Dùng dữ liệu của bảy cấp hòm từ bảng thử. Giữ quy tắc hòm có thẻ, khả năng ra đồ sưu tầm bậc 7 ở map dễ và mốc khoảng 2–3 lượt mỗi hòm. Nhà thiết kế có thể tiếp tục chỉnh số từ bộ nguồn kinh tế.
 - Dùng biểu tượng đã có và khóa chuỗi EN/VI. Tái sử dụng luồng lục hòm, chuyển đồ, rút và kho hiện có. Mọi thay đổi đồ trong lượt thử phải đi qua giao dịch hiện tại.
-- Đợt này gồm ba nhóm trên. Nguồn 12 món trang bị và đạn cấp 7 cùng các nhóm ngoài phạm vi được giữ cho đợt riêng. Mục Đồ vật và Kinh tế của menu Dev có phiếu duyệt riêng.
+- Thêm tab **Đồ vật** và **Kinh tế** vào menu F4 hiện có theo [phiếu menu Dev](GD4-menu-dev.md). Kiểm tra quyền ở server, lấy đồ qua giao dịch, chỉnh số, khôi phục bản gốc và chép bộ số qua lại với trang Mạng lưới đồ vật.
+- Nguồn 12 món trang bị và đạn cấp 7 cùng các nhóm item ngoài phạm vi được giữ cho đợt riêng.
 
 ## Phần cần đối chiếu khi bắt đầu
 
@@ -30,5 +31,6 @@ Người chơi trên Dev tìm được đồ thật trong hòm, nhặt vào balo
 3. Qua căn cứ, mở rương kho và cất các món vừa rút. Xác nhận số lượng chuyển khỏi balo đúng bằng số tăng trong rương. Mở lại rương và so dữ liệu sau khi vào lại.
 4. Kiểm thêm balo đầy, rương đầy, item cũ trong hồ sơ và mở lại hòm đã lục. Mỗi trường hợp phải giữ đúng số lượng, không nhân đôi hoặc mất đồ.
 5. Kiểm riêng trong Studio bằng kho giả. Thử chuyển thật giữa hai place dùng bản Dev chung do Tuán publish và tài khoản thử. Ghi riêng kết quả mô phỏng, Studio và chuyển place thật trong PR.
+6. Bấm F4 và mở từng tab. Tìm và lấy một món thuộc mỗi nhóm, thử lấy lúc đầy balo, chỉnh một số item và một số kinh tế, đối chiếu kết quả với trang web, rồi nạp bản gốc. Kiểm quyền từ tài khoản ngoài danh sách và từ game chính.
 
 Bằng chứng gồm kết quả Lune và validator có sẵn, Output Studio, cùng ảnh hoặc video của lượt nhặt, rút và cất trong Dev.
