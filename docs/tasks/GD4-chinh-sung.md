@@ -5,47 +5,28 @@
 - **Giao cho:** Codex hoặc Claude, tùy Tuán mở phiên nào. Mỗi lúc chỉ một bên làm.
 - **Nhánh:** Codex dùng `codex/gd4-sung-<phần>`, Claude dùng `claude/gd4-sung-<phần>`
 - **Phiếu demo:** `docs/demos/GD4-chinh-sung.md`
-- **Phụ thuộc:** model 20 khẩu và phụ kiện đã vào `main` (xem "Tiến độ")
+- **Phụ thuộc:** không còn, model 20 khẩu và phụ kiện đã vào `main`
 
-## Tiến độ (cập nhật 26/12/2026, 19:45)
+## Tiến độ (cập nhật 26/12/2026, 20:55)
 
 | Việc | Trạng thái |
 |---|---|
 | Khung chỉ số: sáu thanh điểm, năm tab | Tuán duyệt 26/12 |
 | Số lần 2 của 20 khẩu | Tuán duyệt làm bản thử 26/12. Vẫn là số TẠM |
 | Số phụ kiện lần 2 | Đã đặt và mô phỏng. Tuán chưa duyệt riêng, dùng làm số khởi đầu |
-| Bản vẽ menu và phiếu demo | Đã sửa theo lời Tuán 26/12, **chờ Tuán ghi "Đã duyệt"** |
-| Model 20 khẩu, phụ kiện, hoạt ảnh | Đang làm ở các nhánh riêng, **chưa vào `main`** |
-| Code | **Chưa viết dòng nào** |
+| Bản vẽ menu và phiếu demo | **Tuán duyệt 26/12, 20:48** |
+| Model 20 khẩu, phụ kiện, hoạt ảnh | **Đã vào `main`** (PR 176), đã tải lên Roblox. Chưa chạy trong Studio |
+| Code phần 1 `so` | Claude đang làm ở nhánh `claude/project-thread-8v3r2w` |
+| Code phần 2 `co-che` | Chưa |
+| Code phần 3 `menu` | Chưa |
 
 Ai làm xong một phần thì sửa bảng này trong cùng PR.
 
-**Được bắt đầu code khi đủ cả hai:**
-
-1. Model đã vào `main`, hoặc Tuán nói rõ là làm trước. Lời Tuán 26/12: "hiện tại thì chưa code vội, đợi nào luồng thiết kế súng làm xong hết rồi đẩy model các thứ nên thì báo luồng này thì làm phần code".
-2. Phiếu demo ghi "Đã duyệt".
-
-Thiếu một trong hai thì dừng và báo Tuán đang thiếu gì. Trước khi làm, xem có nhánh `*/gd4-sung-*` hay PR nào của bên kia đang mở không: `git fetch origin && git branch -r | grep gd4-sung`.
+**Nối tiếp giữa chừng:** hai điều kiện để code đã đủ. Việc đang nằm ở nhánh `claude/project-thread-8v3r2w`: mỗi phần xong là một commit đã đẩy lên. Phiên mới lấy nhánh đó (hoặc `main` nếu PR đã merge) rồi làm phần còn ghi "Chưa" trong bảng. Trước khi làm, xem bên kia có đang mở nhánh `*/gd4-sung-*` hay PR nào không: `git fetch origin && git branch -r | grep gd4-sung`.
 
 ### Model đang nằm ở đâu
 
-Mọi nhánh tên `claude/project-thread-<mã>`. Script dựng ở `tools/models/sung/khau/`, khối đã in ở `assets/models/sung/` (Git LFS, chạy `git lfs pull`). Bảng ghi lúc 26/12, kiểm lại trước khi dùng.
-
-| Khẩu | Mã nhánh | Khẩu | Mã nhánh |
-|---|---|---|---|
-| Khung, kính và đầu nòng dùng chung (PR 176) | `g2ptgj` | AK-47 | `cwk9ch` |
-| Glock 17 | `rnbmiw` | M4A1 | `kqk7or` |
-| Colt Python | `nleakw` | AUG | `fm7etk` |
-| Desert Eagle | `l8ddnr` | SCAR-L | `am2nxm` |
-| Uzi | `qlt2gb` | Kar98k | `wttk5d` |
-| MP5 | `dryten` | SVD | `ju1u6f` |
-| P90 | `jdwdfq` | AWM | `okm6cm` |
-| Vector | `5qx3p0` | RPK | `aiana7` |
-| Súng săn hai nòng | `20ynws` | M249 | `xekohh` |
-| Remington 870 | `4e6vys` | M134 | `axs4jc` |
-| SPAS-12 | `ahip8p` | | |
-
-Hoạt ảnh (thay đạn, lên đạn, Inspect, dáng cầm) đang ở kho tệp của dự án, chưa có trong repo. Hoạt ảnh phải co giãn theo số giây trong `Data/`, vì các số đó còn chỉnh.
+Trong `main`: bảng mảnh `src/Shared/Models/GunParts/<khẩu>.luau`, hoạt ảnh `GunClips/<khẩu>.luau`, mã Roblox `GunIds.luau`, số hình ảnh `src/Shared/Config/Guns.luau`. Dựng khẩu bằng `Models/GunModels.build(<khẩu>, <phụ kiện>)`, phụ kiện là bảng khe và lựa chọn theo `GunParts` (`kinh`, `dau`, `nong`, `bang`, `dan`...). Hoạt ảnh đã co giãn theo số giây của súng. Phiếu: `docs/demos/GD4-dua-sung-vao-game.md`.
 
 ## Mục tiêu
 
@@ -150,7 +131,6 @@ Trên Windows dùng `python` thay `python3`.
 
 ## Dừng lại hỏi Tuán khi
 
-- Thiếu một trong hai điều kiện bắt đầu ở mục "Tiến độ".
 - Muốn đổi một điều trong mục "Luật Tuán đã chốt".
 - Gặp một điều trong danh sách chưa quyết dưới đây mà phần đang làm cần tới.
 
