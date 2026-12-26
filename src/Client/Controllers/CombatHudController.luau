@@ -247,9 +247,13 @@ function CombatHudController:Start()
 
 	local atBase = Place.role() == "base"
 	RunService.RenderStepped:Connect(function()
-		-- Căn cứ: chỉ trong khu tập bắn mới có cụm súng và tâm ngắm.
+		-- Căn cứ: chỉ trong khu tập bắn, hay đang cầm súng thử của menu dev, mới có cụm súng và tâm ngắm.
 		local character = Players.LocalPlayer.Character
-		hud.setPresent(not atBase or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true))
+		hud.setPresent(
+			not atBase
+				or CombatController.state().trial == true
+				or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true)
+		)
 		local visible = CameraController.mouseLocked() and not UIState.anyOpen()
 		hud.setSpread(CombatController.currentSpread(), visible and not AimViewController.isShown())
 		if panelOpen and (os.clock() > panelUntil or UIState.anyOpen()) then

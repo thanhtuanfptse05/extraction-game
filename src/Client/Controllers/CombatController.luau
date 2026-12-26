@@ -406,7 +406,9 @@ end
 -- không có ngắm, thay đạn, đổi chế độ.
 local function refreshAvailable()
 	local model = (Players.LocalPlayer :: Player).Character
-	local allowed = Place.role() ~= "base" or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
+	local allowed = Place.role() ~= "base"
+		or state.trial == true -- súng thử của menu dev ra tay ở mọi chỗ
+		or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
 	if model and model:GetAttribute(Attributes.Downed) == true then
 		allowed = false
 		triggerHeld = false

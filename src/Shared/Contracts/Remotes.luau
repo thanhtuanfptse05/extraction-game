@@ -239,6 +239,21 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Chết hay rút trước: xem đồng đội `target` (userId), nil = thôi xem. Server đặt ReplicationFocus. Về căn cứ thì
 	-- dùng ReturnToBase như cũ.
 	WatchMate = { direction = "toServer", args = { "target: number? (userId)" }, rate = 4 },
+
+	-- GĐ4-SÚNG: menu chỉnh súng, chỉ ở game Dev và Studio (GunTuningService; game chính không nhận lệnh này).
+	--   "hello": xin trạng thái; "enable": id = bật hay tắt số đã chỉnh; "take": đưa khẩu vào tay.
+	--   "nudge": id = mã chỉ số, value = số bước; "set": value = số mới; "reset": về gốc một chỉ số.
+	--   "item": lắp hay tháo phụ kiện id; "select": id = bản (0 là bản gốc); "new", "save": lưu bản.
+	TuneGun = {
+		direction = "toServer",
+		args = { "action: string", "gun: string?", "id: (string | number | boolean)?", "value: number?" },
+		rate = 25,
+	},
+	-- `guns` chỉ có khẩu vừa đổi (lần đầu: mọi khẩu khác bản gốc). Người không được phép chỉ nhận số đang dùng.
+	TuneState = {
+		direction = "toClient",
+		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
+	},
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

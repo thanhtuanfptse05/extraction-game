@@ -27,7 +27,7 @@
 --     đo thời gian chờ đó. Remington 870, SPAS-12 nạp từng viên, bắn là ngắt nạp. Đổi súng: cất khẩu cũ (holsterTime)
 --     rồi mới cầm khẩu mới lên.
 --   * Súng thử của menu chỉnh súng (WeaponService.setTrial): cầm trên tay mà không nằm trong túi đồ, thay đạn không tốn
---     đạn, không lưu vào hồ sơ.
+--     đạn, không lưu vào hồ sơ. Ở căn cứ súng thử ra tay ở mọi chỗ, không cần vào khu tập bắn (phiếu GD4-chinh-sung).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -163,7 +163,7 @@ end
 -- nào trên tay (không bắn, không thay đạn, không đánh dao).
 -- Ở căn cứ: chỉ trong khu tập bắn mới cầm vũ khí lên tay (D-089).
 local function armed(player: Player): boolean
-	if Place.role() ~= "base" then
+	if Place.role() ~= "base" or stateOf(player).trial ~= nil then
 		return true
 	end
 	local character = player.Character

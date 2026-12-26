@@ -7,6 +7,8 @@
 --     từ đó (CombatController).
 --   * Model tên "HeldItem", thuộc tính ItemId; các mảnh không va chạm, không nhận tia nên không chặn đạn và tầm nhìn.
 --   * Tư thế giơ tay cầm do máy người chơi chạy (Client/Controllers/HoldPoseController; súng tháo lắp: GunAnimController).
+--   * Bản Dev: súng thử của menu chỉnh súng (WeaponService.trialOf) thay cho món ở ô trang bị; phụ kiện đang lắp trong
+--     menu (LiveGuns.look) hiện luôn trên súng, đổi là dựng lại.
 -- Đèn pin cầm tay (Held = "light") do luồng đèn dựng riêng; ở đây ô "light" không phải ô trang bị nên bỏ qua.
 
 local Players = game:GetService("Players")
@@ -14,9 +16,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 
 local InventoryService = require(script.Parent.InventoryService)
+local WeaponService = require(script.Parent.WeaponService)
 
 local HELD_NAME = "HeldItem"
 
@@ -41,6 +45,20 @@ local function clear(character: Model)
 	end
 end
 
+-- Phụ kiện đang lắp trên một món, và chuỗi để biết khi nào phải dựng lại ("" là như model gốc).
+local function lookOf(weapon: string?): ({ [string]: string }?, string)
+	local look = if weapon then LiveGuns.look(weapon) else nil
+	if look == nil then
+		return nil, ""
+	end
+	local parts: { string } = {}
+	for slot, option in look do
+		table.insert(parts, `{slot}={option}`)
+	end
+	table.sort(parts)
+	return look, table.concat(parts, ";")
+end
+
 local refresh: (player: Player, character: Model) -> ()
 
 function refresh(player: Player, character: Model)
@@ -49,21 +67,27 @@ function refresh(player: Player, character: Model)
 	local current = character:FindFirstChild(HELD_NAME)
 	local inv = InventoryService.get(player)
 	local stack = if inv and type(slot) == "string" and slot ~= "" then inv.equipment[slot] else nil
+	local trial = WeaponService.trialOf(player)
+	if trial and trial.uid == uid then
+		stack = trial
+	end
 	if stack == nil or stack.uid ~= uid then
 		clear(character)
 		return
 	end
-	if current and current:GetAttribute("ItemId") == stack.id then
+	local def = Items.byId[stack.id]
+	local look, lookKey = lookOf(if def then def.weapon else nil)
+	if current and current:GetAttribute("ItemId") == stack.id and (current:GetAttribute("Look") or "") == lookKey then
 		return
 	end
 	clear(character)
-	local def = Items.byId[stack.id]
-	local model = if def then Spawner.spawnForItem(def) else nil
+	local model = if def then Spawner.spawnForItem(def, nil, look) else nil
 	if model == nil then
 		return
 	end
 	model.Name = HELD_NAME
 	model:SetAttribute("ItemId", stack.id)
+	model:SetAttribute("Look", lookKey)
 	if not Spawner.attach(model, character) then
 		model:Destroy()
 		return
@@ -113,6 +137,14 @@ function HeldVisualService:Start()
 		local character = player.Character
 		if character then
 			refresh(player, character)
+		end
+	end)
+	LiveGuns.onChanged(function()
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			if character then
+				refresh(player, character)
+			end
 		end
 	end)
 end

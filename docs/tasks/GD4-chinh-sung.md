@@ -7,7 +7,7 @@
 - **Phiếu demo:** `docs/demos/GD4-chinh-sung.md`
 - **Phụ thuộc:** không còn, model 20 khẩu và phụ kiện đã vào `main`
 
-## Tiến độ (cập nhật 26/12/2026, 20:55)
+## Tiến độ (cập nhật 26/12/2026, 22:00)
 
 | Việc | Trạng thái |
 |---|---|
@@ -18,7 +18,8 @@
 | Model 20 khẩu, phụ kiện, hoạt ảnh | **Đã vào `main`** (PR 176), đã tải lên Roblox. Chưa chạy trong Studio |
 | Code phần 1 `so` | Xong ở nhánh `claude/project-thread-8v3r2w`, test Lune xanh, chưa thử trong Studio |
 | Code phần 2 `co-che` | Xong ở cùng nhánh, chưa thử trong Studio |
-| Code phần 3 `menu` | Claude đang làm ở cùng nhánh |
+| Code phần 3 `menu` | Xong ở cùng nhánh, test Lune xanh, chưa thử trong Studio |
+| Chạy thử trong Studio, so ảnh menu với bản vẽ, sửa lỗi | **Chưa. Việc tiếp theo** |
 
 Ai làm xong một phần thì sửa bảng này trong cùng PR.
 
@@ -34,6 +35,17 @@ Trong `main`: bảng mảnh `src/Shared/Models/GunParts/<khẩu>.luau`, hoạt �
 - Phép tính lắp phụ kiện và sáu thanh điểm: `src/Shared/Util/GunStats.luau`. Test `tests/GunStats.spec.luau` so với `mau-kiem-lap.json`.
 - Lúc chơi, mọi chỗ đọc số súng qua `src/Shared/Util/LiveGuns.luau`. Đổi số giữa trận là gọi `LiveGuns.set` ở server và ở từng máy người chơi.
 - Cơ chế mới: `WeaponService` (Remote `Trigger`, nạp từng viên, hai nòng, súng thử), `CombatController`, `CameraController` (thời gian nâng ngắm), `MovementController` (tốc độ theo súng). Số chung TẠM ở `Config/Combat`.
+
+### Code phần 3 nằm ở đâu
+
+- Logic thuần: `Util/GunTuning.luau` (danh sách số sửa được, giới hạn, ghép số, xuất số, ai được mở) và `Util/TuningSets.luau` (bản lưu, không biết gì về súng). Test `tests/GunTuning.spec.luau`. Thêm một chỉ số vào menu: thêm một dòng trong `FIELDS` và chuỗi `tune.field.<mã>`.
+- Server: `GunTuningService` (Remote `TuneGun`, `TuneState`). Kho `GunTuning_Dev_v1` riêng của game Dev, Studio cũng ghi vào đó.
+- Máy người chơi: `UI/DevMenu.luau` là khung chung (thêm phần khác bằng `addSection`), `UI/GunTuningPanel.luau` là phần Súng, `UI/DevBits.luau` là khối dựng, `GunTuningController` nối lại.
+- Người được mở: chủ experience, ai có UserId trong `Config/GunTuning.allowUserIds`, và mọi người trong Studio.
+
+Khi thử trong Studio, xem kỹ những chỗ chưa chạy lần nào: bố cục menu ở 1600 x 900 và 780 x 360, giữ nút trừ và cộng, chữ dài khi đổi ngôn ngữ, lưu rồi Stop và Play lại (cần bật quyền API Services cho Studio), model đổi theo phụ kiện, bắn liên thanh sau khi đổi tốc độ bắn.
+
+Chỗ khác bản vẽ, đều là TẠM: ô số là số của súng khi chưa tính phụ kiện, số sau khi lắp hiện ở dòng "lắp ..." bên trái; nút mở trên điện thoại là emoji cờ lê vì chưa có ảnh bánh răng; nhãn nhỏ trên PC nằm trên cụm máu để không đè nhau. Ở căn cứ, súng thử ra tay ở mọi chỗ theo phiếu, còn vũ khí thật vẫn theo D-089; ở căn cứ không ai mất máu.
 
 ## Mục tiêu
 
