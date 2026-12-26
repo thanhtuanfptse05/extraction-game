@@ -5,7 +5,7 @@ Lượt 3: kiểu mặt vát, chi tiết in từ bản nét, theo chuẩn khớp
 Mỗi bộ phận viết một lần với bộ dựng B: Nhe() ra lưới vào game, Net() ra bản nét cùng số đo để in.
 Bề dày ngang suy từ độ lệch giữa mép gần và mép xa của cùng một chi tiết trong ảnh.
 
-Bộ phận gốc: than, thuoc_sau, thuoc_truoc, nap, khoa_nong, num_len_dan, khung_co, op_tay_cam, co, an_toan, oc_nong;
+Bộ phận gốc: than, thuoc_sau, thuoc_truoc, nap, khoa_nong, num_len_dan, khung_co, nut_chon, op_tay_cam, co, an_toan, oc_nong;
 de_ray và num_ben chỉ có khi lắp kính.
 Chỗ gắn: kính trên đế ray bắt lên nắp; nòng trong ốc nòng (ngắn, dài); đầu nòng dời theo nòng; băng đạn trong tay cầm;
 báng ở mặt sau thân; ốp trước tựa vào ốc nòng.
@@ -211,7 +211,9 @@ def khung(B):
     B.ra('khung',S,k,.0042,24000)
     dau_vit(B,1.83,-.18,.19,.026);dau_vit(B,2.15,-.182,.21,.028)
     for q in(-1,1): B.ra('lo','D',B.tien([(-.028,.031),(-.012,.031)],(1.07,q*.21,-.185),'y',8,dau=q),.003,300)
-    k=B.hop(1.36,1.50,.2,.236,-.225,-.155,.008)                                                       # nút chọn chế độ bắn bên trái
+def nut_chon(B):
+    """Nút chọn chế độ bắn bên trái, trượt dọc trong hốc dập: sau là an toàn, giữa là từng phát (chỗ dựng), trước là liên thanh."""
+    k=B.hop(1.36,1.50,.186,.236,-.225,-.155,.008)
     if B.net: k=ran(k,[(1.37,-.22),(1.49,-.22),(1.49,-.16),(1.37,-.16)],.02,.008,0)
     B.ra('nut_chon',S,k,.003,2500)
 TAY=[(1.03,-.27),(1.115,-.39),(1.155,-.5),(1.152,-.65),(1.1,-.79),(1.068,-.95),(1.085,-1.12),(1.14,-1.225),(1.225,-1.268),(1.585,-1.278),(1.595,-.27)]
@@ -241,7 +243,7 @@ def oc(B):
     k=B.tien([(3.535,.128),(3.543,.152),(3.570,.152),(3.575,.141),(3.584,.141),(3.589,.157),(3.614,.157),(3.619,.143),(3.632,.143),(3.64,.166),(3.832,.166),(3.856,.158),(3.866,.140)],n=16)
     if B.net: k=tram(k,(0,0,0),0,3.65,3.826,28,.05,.010);net_toi(B,k,X.hop(3.652,3.824,-.2,.2,-.2,.2,.001),tram_toi((0,0,0),0,28,.05,.006))
     B.ra('oc',S,k,.0028,30000)
-GOC=dict(than=than,thuoc_sau=thuoc_sau,thuoc_truoc=thuoc_truoc,nap=nap,khoa_nong=khoa,khung_co=khung,op_tay_cam=op_tay,co=co_,an_toan=an_toan,oc_nong=oc)
+GOC=dict(than=than,thuoc_sau=thuoc_sau,thuoc_truoc=thuoc_truoc,nap=nap,khoa_nong=khoa,khung_co=khung,nut_chon=nut_chon,op_tay_cam=op_tay,co=co_,an_toan=an_toan,oc_nong=oc)
 def than_sung(co):
     B=Nhe()
     for t,f in GOC.items(): bo(t);f(B)
@@ -417,9 +419,9 @@ TEN_CAU_HINH=dict(mac_dinh='Mặc định',bang_go='Báng gỗ',giam_thanh='Gi�
 _op='ốp trước dài hơn nòng ngắn: chỉ lắp cùng nòng dài, game cấm cặp này với nòng ngắn'
 KIEM_KHOP_CHO={(f'dau_{d}',f'op_{o}'):_op for d in('giam_thanh','chup_lua','ham_giat') for o in('gan','ray')}
 KIEM_KHOP_CHO['bang_gap_lai']='báng gập lại nằm ngoài hông phải nên đi qua mặt sau thân; chỉ dùng lúc cất súng vì chắn trước cửa thoát vỏ'
-THAO=dict(nap=(0,0,.45),khoa_nong=(0,0,1.0),num_len_dan=(0,0,1.0),num_ben=(0,.5,.6),de_ray=(0,0,.75),khung_co=(0,0,-.5),op_tay_cam=(-.7,0,-.5),co=(.4,0,-.7),an_toan=(-1.1,0,-.35),oc_nong=(.35,0,0),
+THAO=dict(nap=(0,0,.45),khoa_nong=(0,0,1.0),num_len_dan=(0,0,1.0),num_ben=(0,.5,.6),de_ray=(0,0,.75),khung_co=(0,0,-.5),nut_chon=(0,.35,-.5),op_tay_cam=(-.7,0,-.5),co=(.4,0,-.7),an_toan=(-1.1,0,-.35),oc_nong=(.35,0,0),
           nong=(.75,0,0),bang=(-.6,0,0),dan=(0,0,-1.7),op=(.9,0,0),kinh=(0,0,1.3),dau=(1.1,0,0))
-MO=dict(khoa_nong=(-.75,0,0),num_len_dan=(-.75,0,0),num_ben=(-.75,0,0),dan=(0,0,-.6),an_toan=(.05,0,0),co=dict(tam=(1.81,0,-.25),truc=(0,1,0),xoay=12))
+MO=dict(khoa_nong=(-.75,0,0),num_len_dan=(-.75,0,0),num_ben=(-.75,0,0),dan=(0,0,-.6),an_toan=(.05,0,0),nut_chon=(.09,0,0),co=dict(tam=(1.81,0,-.25),truc=(0,1,0),xoay=12))
 # Máy ảnh của ảnh mẫu (1344 x 756). Mốc a: tâm miệng nòng; b: trục nòng ở mặt sau thân máy (suy từ tâm ốc nòng và mép sau mặt hông).
 ANH_MAU=dict(co=(1344,756),yaw=34.6,pitch=18,xa=100.0,nhin=(2.2,0,0),a=(4.4,0,0),b=(0,0,0),pa=(913,435),pb=(460.6,337.6),luoi=(-.2,4.6,-1.9,.8),
              den=((2.0,0,-.3),11.0),vung_than=(420,260,930,545))
