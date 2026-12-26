@@ -35,7 +35,7 @@ Kinh tế GĐ4, rương kho, menu Dev, nội dung map, tạo place và publish. 
 
 [Xem ảnh bản vẽ](../design/GD6/cai-dat.png). Bản HTML đã được kiểm trên Chrome ở chiều rộng 1280, 844 và 390 px.
 
-Bản vẽ duyệt, ảnh hoặc video Studio so cùng kích thước, thiết bị đã thử, Output và kết quả kiểm mã. Ở lượt xin duyệt, Studio chưa có kết nối trong phiên này.
+Bản vẽ duyệt, ảnh hoặc video Studio so cùng kích thước, thiết bị đã thử, Output và kết quả kiểm mã. Đã nhận diện place căn cứ 132677191436065 ở chế độ Edit. Map1 chưa xuất hiện trong danh sách kết nối.
 
 ## Tiêu chí đạt
 
@@ -52,7 +52,7 @@ Bản vẽ duyệt, ảnh hoặc video Studio so cùng kích thước, thiết b
 | P1 — Nhánh và quyền sở hữu | ĐÃ KIỂM. Gốc `main` 3d4cbff, PR đang mở #183 và #184 thuộc GĐ4. |
 | G0 — Duyệt phiếu | CHỜ DUYỆT |
 | G1 — Duyệt bản vẽ | CHỜ DUYỆT |
-| G2 — Kiểm mã và Studio | CHƯA ĐO cho thay đổi trong game. Studio chưa kết nối. |
+| G2 — Kiểm mã và Studio | CHƯA ĐO trong Play. Đã xác minh place căn cứ ở Edit. |
 | G3 — Nghiệm thu | CHƯA ĐO |
 
 Điểm dừng là phiếu và bản vẽ để duyệt. Bước tiếp theo là kiểm đường chơi hiện tại trong Studio sau khi qua cổng duyệt. Các tài liệu này có thể hoàn tác bằng revert commit tài liệu trên nhánh của cụm.
