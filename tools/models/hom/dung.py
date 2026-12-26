@@ -7,6 +7,7 @@ Mỗi hòm ra <mã>.json (lưới theo stud, cho anh.py) và số đo. Mảnh tr
   <Phần>_Toi     viền tối mảnh (vỏ lật, trong game tắt đổ bóng để không che nắng của thân)
   <Phần>_Sang    phần phát sáng (Neon)          <Phần>_Kinh   kính trong
   VienDong       viền màu cấp khi hòm đóng       <Phần>_Vien   viền màu cấp của từng phần khi hòm mở
+  Dong, Dong_Toi, Dong_Sang   cả hòm lúc đóng gộp lại, bỏ hết mặt trong lòng: hòm chưa mở chỉ vẽ mấy mảnh này
 """
 import colorsys
 import json
@@ -226,6 +227,24 @@ def dung(ma):
                 else:
                     hang.append(rgb(CAP[tt["cap"]]))
             q["c"].append(hang)
+    if tt["cap"]:  # bản đóng gộp
+        dac, mat = [], []
+        for v in vo:
+            if "~" not in v["mau"][0]:
+                mat += [[len(dac) + i for i in t] for t in v["mat"]]
+                dac += v["dinh"]
+        cay = BVHTree.FromPolygons(dac, mat)
+        for loai, ten in (("than", "Dong"), ("toi", "Dong_Toi"), ("sang", "Dong_Sang")):
+            gop = dict(loai=loai, p=[], f=[], c=[], sac=[])
+            for q in [q for q in manh.values() if q["loai"] == loai]:
+                n0 = len(gop["p"])
+                gop["p"] += q["p"]
+                gop["sac"] += [(n0 + a, b, g) for a, b, g in q["sac"]]
+                for t, c, g in zip(q["f"], q["c"], thay_duoc(q["p"], q["f"], cay, loai == "toi")):
+                    if g:
+                        gop["f"].append([n0 + i for i in t])
+                        gop["c"].append(c)
+            manh[ten] = gop
     # gọn đỉnh thừa
     for q in manh.values():
         dung_ = sorted({i for t in q["f"] for i in t})
@@ -237,12 +256,12 @@ def dung(ma):
         q["f"] = [[moi[i] for i in t] for t in q["f"]]
         del q["sac"]
     manh = {t: q for t, q in manh.items() if q["f"]}
-    dem = lambda loai: sum(len(q["f"]) for q in manh.values() if q["loai"] in loai)
+    dong_that = sum(len(q["f"]) for t, q in manh.items() if t.startswith("Dong") or t == "VienDong")
     P = [p for t, q in manh.items() if q["loai"] not in ("vien", "toi") for p in q["p"]]
-    so = dict(ma=ma, ten=tt["ten"], cap=tt["cap"], than=dem(("than", "sang", "kinh")), vien_toi=toi, vien_dong=len(manh["VienDong"]["f"]) if tt["cap"] else 0,
+    so = dict(ma=ma, ten=tt["ten"], cap=tt["cap"], than=sum(len(q["f"]) for t, q in manh.items() if q["loai"] in ("than", "sang", "kinh") and not t.startswith("Dong")), vien_toi=toi, vien_dong=len(manh["VienDong"]["f"]) if tt["cap"] else 0,
               vien_mo=sum(len(q["f"]) for t, q in manh.items() if t.endswith("_Vien")), manh=len(manh), hong=hong, lun=max(LUN, default=0),
               co=[round(max(p[k] for p in P) - min(p[k] for p in P), 2) for k in (0, 1, 2)], day=round(min(p[2] for p in P), 3))
-    so["dong"] = so["than"] + toi + so["vien_dong"]
+    so["dong"], so["mo"] = dong_that, so["than"] + toi + so["vien_mo"]
     khop = {t: dict(goc=[x * STUD for x in p["goc"]], truc=p["truc"], mo=p["mo"], truot=[x * STUD for x in p["truot"]] if p["truot"] else None,
                     ma_tran=[list(r) for r in ma_tran_mo(p)]) for t, p in khoi.PHAN.items()}
     cho = None

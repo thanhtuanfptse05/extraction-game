@@ -80,7 +80,7 @@ def mo_ra(k):
 def dat(d, mo, col):
     chats = {k: bpy.data.materials.get(k) or chat(k) for k in ("than", "sang", "kinh", "vien", "toi")}
     for ten, q in d["manh"].items():
-        if ten == ("VienDong" if mo else None) or (ten.endswith("_Vien") and not mo):
+        if d["cap"] and mo == (ten.split("_")[0] in ("Dong", "VienDong")):  # đóng: bản gộp; mở: từng phần
             continue
         me = luoi(ten, q)
         me.materials.append(chats[q["loai"]])
