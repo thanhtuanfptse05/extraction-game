@@ -19,7 +19,7 @@ local MATERIAL: { [string]: Enum.Material } = {
 -- Neon trong game sáng và lệch sắc hơn màu gốc, nên viền mỗi cấp dùng màu đã bù để ra đúng màu cấp trên màn hình
 -- (đo bằng ảnh chụp trong Map Test 1).
 local OUTLINE: { [string]: string } = {
-	["5BBF62"] = "557058", -- cấp 2
+	["5BBF62"] = "6BA050", -- cấp 2: riêng viền hòm ra lục vàng chanh A6FF3D cho nổi trên cỏ (Tuán chọn 26/12)
 	["4C9BF0"] = "5266EB", -- cấp 3
 	["A66BF0"] = "685AF0", -- cấp 4
 	["F5C518"] = "967440", -- cấp 5
