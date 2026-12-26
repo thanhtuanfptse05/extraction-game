@@ -7,7 +7,7 @@
 - **Phiếu demo:** `docs/demos/GD4-chinh-sung.md`
 - **Phụ thuộc:** không còn, model 20 khẩu và phụ kiện đã vào `main`
 
-## Tiến độ (cập nhật 26/12/2026, 22:00)
+## Tiến độ (cập nhật 26/12/2026, 22:27)
 
 | Việc | Trạng thái |
 |---|---|
@@ -19,7 +19,7 @@
 | Code phần 1 `so` | Đã vào `main` (PR 179), chưa thử bắn trong Studio |
 | Code phần 2 `co-che` | Đã vào `main` (PR 179), chưa thử bắn trong Studio |
 | Code phần 3 `menu` | Đã vào `main` (PR 179, 181). Mở, đóng được bằng F4 ở căn cứ và map trong Studio (26/12); chưa thử sửa số, lưu |
-| Chạy thử trong Studio, so ảnh menu với bản vẽ, sửa lỗi | **Chưa. Việc tiếp theo** |
+| Chạy thử trong Studio, so ảnh menu với bản vẽ, sửa lỗi | Đã chạy 20 khẩu ở căn cứ, thử chỉnh số trong phiên và so bố cục PC/điện thoại. Còn lưu bền, kiểm bản sửa nút cảm ứng và đối chiếu asset, xem [phiếu demo](../demos/GD4-chinh-sung.md#kết-quả-lượt-studio-26122026). |
 
 Ai làm xong một phần thì sửa bảng này trong cùng PR.
 

@@ -1,7 +1,7 @@
 # Tiến độ và việc tiếp theo
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **26/12/2026, 22:15** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **26/12/2026, 22:20** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
 
@@ -9,7 +9,7 @@ Cập nhật: **26/12/2026, 22:15** (giờ Việt Nam). Làm xong một bước 
 - **GĐ0 đến GĐ3 đã code xong** và ở trong `main`. GĐ3 còn thiếu buổi chơi thử bằng hai tài khoản của Tuán.
 - **Đang ở GĐ4** (hệ item thật, kinh tế, tiến trình), phần thiết kế. Các nhóm item đã duyệt xong hình và luật; giá, hàng NPC và công thức chế có bản thử; phần tiến trình (nhiệm vụ, kỹ năng...) chưa bắt đầu.
 - **20 khẩu súng, map Hồ Marlow mới, model và icon của GĐ4 đã vào `main`** (PR 174 đến 177). Code chỉ số súng và menu chỉnh súng cũng đã vào (PR 179, 181).
-- **Menu F4 đã mở được trong Studio ở cả căn cứ và map** (26/12), nhưng chưa thử bắn, sửa số, lưu số. Đây là việc gần nhất phải làm.
+- **Đã kiểm bắn 20/20 khẩu và chỉnh số trong phiên Play của căn cứ.** Còn kiểm lưu qua lần Play mới, test thao tác qua menu và xử lý lỗi tải asset. Xem kết quả trong [phiếu demo](demos/GD4-chinh-sung.md).
 
 ## 2. Đọc gì
 
@@ -51,8 +51,8 @@ Hai nguồn vênh nhau thì bên mới hơn đúng: `quyet-dinh-moi.md`, rồi n
 | Đồ tiêu hao (52 món) | Đã duyệt: danh mục, icon, ống tiêm, hoạt ảnh | Chưa |
 | Trang bị: giáp, mũ, balo, túi đeo ngực, đồ sửa | Đã duyệt: danh mục, icon, model | Chưa |
 | Đồ ném (8), cận chiến (3) | Đã duyệt: luật, icon, model, hoạt ảnh, hiệu ứng | Chưa |
-| Súng (20 khẩu), kính, đầu nòng | Đã duyệt model và hoạt ảnh; hình ngắm qua kính chưa duyệt | Đã vào `main`, đã tải lên Roblox, **chưa thử cầm, bắn** |
-| Chỉ số súng, menu chỉnh súng | Duyệt làm bản thử; số phụ kiện chưa duyệt riêng | Đã vào `main`; menu mở được, **chưa thử bắn, sửa, lưu** |
+| Súng (20 khẩu), kính, đầu nòng | Đã duyệt model và hoạt ảnh; hình ngắm qua kính chưa duyệt | Đã vào `main`; Studio căn cứ đã kiểm cả 20 khẩu theo số viên server xác nhận. Còn đối chiếu model, hiệu ứng và cảm giác bắn |
+| Chỉ số súng, menu chỉnh súng | Duyệt làm bản thử; số phụ kiện chưa duyệt riêng | Đã vào `main`; đã chạy chỉnh số, bản số và gắn/tháo mẫu trong một phiên. Còn kiểm lưu bền và đối chiếu giao diện |
 | Hòm loot: 21 mẫu, 7 cấp | Đã duyệt | Có trong map mới (`main`) |
 | Giá trị, hàng NPC, công thức chế, đồ tháo ra (535 món) | Duyệt làm bản thử (D-136 đến D-138), mọi số là TẠM | Chưa |
 | Menu dev chung: lấy và chỉnh mọi món | Bản vẽ đã duyệt; phiếu chờ duyệt | Chưa; khung có sẵn: `src/Client/UI/DevMenu.luau` |
@@ -69,7 +69,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 ## 6. Làm gì tiếp, theo thứ tự
 
-1. **Thử bắn 20 khẩu và menu chỉnh súng trong Studio**, so menu với bản vẽ, sửa lỗi. Ở căn cứ thử được luôn, không cần vào trận. Theo `docs/tasks/GD4-chinh-sung.md`: phần "Tiến độ" ghi những chỗ chưa chạy lần nào, phiếu `docs/demos/GD4-chinh-sung.md` có cách xem và tiêu chí đạt. Tuán bắn thử rồi chốt số.
+1. **Tiếp tục nghiệm thu 20 khẩu và menu chỉnh súng trong Studio.** Đã kiểm bắn tự động trên căn cứ và so bố cục PC/điện thoại với bản vẽ. Các ca còn mở nằm trong [phiếu demo](demos/GD4-chinh-sung.md). Tuán bắn thử rồi chốt số.
 2. **Thiết kế nốt GĐ4:** rương kho; tỷ lệ đồ trong 7 cấp hòm và nguồn đồ cấp 7; nhiệm vụ và nâng cấp bàn; kinh nghiệm và cây kỹ năng; khu y tế; quán rượu. Tuán chưa chọn phần nào trước; đề xuất là rương kho vì ngắn nhất. Hỏi Tuán từng câu một; màn UI mới phải có bản vẽ được duyệt.
 3. **Code GĐ4.0 đến GĐ4.6** (`docs/ke-hoach-trien-khai.md`, phần GĐ4). Đầu tiên là GĐ4.0: thay đồ mẫu bằng danh mục thật với bộ số kinh tế, rồi thêm phần Đồ vật và Kinh tế vào menu dev (`docs/demos/GD4-menu-dev.md`). Tuán đã chốt là thiết kế hết GĐ4 rồi mới code, và mới cho làm sớm phần súng; muốn code GĐ4.0 sớm hơn thì hỏi Tuán.
 4. **Đặt hòm có mác loại lên map**, sau khi có item thật.

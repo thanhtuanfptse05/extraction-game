@@ -1,10 +1,10 @@
 # Phiếu demo GĐ4-SÚNG: 20 khẩu, phụ kiện và menu chỉnh súng trong lúc chơi
 
 - **Mã task:** GĐ4-SÚNG
-- **Người làm:** Codex hoặc Claude, tùy Tuán mở phiên nào. Bàn giao và tiến độ: `docs/tasks/GD4-chinh-sung.md`
+- **Người làm:** Codex. Bàn giao và tiến độ: `docs/tasks/GD4-chinh-sung.md`
 - **Nhánh:** `codex/gd4-sung-<phần>` hoặc `claude/gd4-sung-<phần>`
 - **Bản thiết kế:** số liệu ở `docs/design/GD4/sung/` (bản để đọc: https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK, khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ menu `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (Tuán duyệt 26/12/2026)
-- **Trạng thái:** Đã duyệt (Tuán, 26/12/2026 20:48: "duyệt menu"). Model 20 khẩu đã vào `main` ở PR 176. Code xong cả ba phần, chưa thử trong Studio, xem tiến độ trong `docs/tasks/GD4-chinh-sung.md`.
+- **Trạng thái:** Đã duyệt (Tuán, 26/12/2026 20:48: "duyệt menu"). Model 20 khẩu đã vào `main` ở PR 176. Lượt thử đầu đã chạy trên căn cứ, xem kết quả bên dưới.
 
 ## Mục tiêu
 Tuán đang chơi demo thì bật menu, sửa số của khẩu đang cầm ngay tại chỗ, lưu thành bản riêng cho khẩu đó, và nạp lại bản gốc lúc nào cũng được.
@@ -81,3 +81,16 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 
 ## Câu hỏi cho Tuán
 Không có. Phím F4 và nút bánh răng là tạm, đổi được trong Config.
+
+## Kết quả lượt Studio 26/12/2026
+
+Codex thử từ `main` ở `3d4cbff` bằng bản Rojo của căn cứ, mở cục bộ với `PlaceId = 0`, `GameId = 0` và hồ sơ giả. Đã dừng lượt Play. Kết nối Studio sau đó chuyển sang place căn cứ `ExtractionDemo` có sẵn và xác nhận mã nút đã sửa trong Edit.
+
+| Phép kiểm | Kết quả | Bằng chứng hoặc việc còn mở |
+|---|---|---|
+| Lấy và bắn qua luồng client–server | ĐẠT | 20/20 khẩu, 34/34 tổ hợp khẩu và chế độ. Bài kiểm đếm số viên giảm ở trạng thái server trả về. Hai nòng đầy bắn một lần giảm 2 → 0. Remington 870 nạp 3 → 4 → 5, SPAS-12 nạp 6 → 7 → 8. |
+| Chỉnh số, chọn bản, phụ kiện và xuất số | ĐẠT trong phiên | M4A1 đổi nâng ngắm từ 0,28 s lên 0,60 s. Tạo hai bản, cập nhật bản 1 lên 0,70 s; chọn Gốc vẫn giữ hai bản. Lắp chấm đỏ nhỏ được 0,708 s, tháo trả lại 0,70 s. Xuất số chứa cả phụ kiện lẫn số đã sửa. Công tắc đổi trạng thái hai chiều. |
+| So menu PC và điện thoại | TRƯỢT | PC có đủ cụm điều khiển chính nhưng thẻ súng thiếu ảnh. Giả lập điện thoại 780 × 360 có dãy điều hướng, tab cuộn ngang và bốn nút cuối bảng. Nút mở mất khi bảng hiện. Đã sửa nút thành công tắc hai chiều, cần chạy lại bằng thao tác cảm ứng. |
+| Output Studio | TRƯỢT | Studio báo thiếu biểu diễn asset và HTTP 429 khi xử lý texture. Cần đối chiếu model/texture trên place căn cứ Dev. |
+| Lưu bền, đối chiếu toàn bộ phụ kiện và thao tác người chơi | CHƯA ĐO | Place cục bộ trả `canSave = false`. Còn thử Stop → Play ở kho chỉnh số cách ly, cảm giác bắn, thao tác chuột/cảm ứng, so hồ sơ trước và sau, đổi ngôn ngữ, và kiểm trên điện thoại thật. |
+| Kiểm tự động và hai place | ĐẠT | Lune 798/798, StyLua và Selene đạt, Rojo build hai place và `scripts/check-places` đạt. `tools/validate` chưa có trong repo. |

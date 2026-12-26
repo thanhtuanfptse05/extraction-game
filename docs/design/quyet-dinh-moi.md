@@ -8,3 +8,4 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 
 | Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D (Claude điền) |
 |---|---|---|---|---|---|
+| CX-001 | 26/12/2026 | Codex phụ trách toàn bộ dự án. Mỗi bước cập nhật tiến độ và mở PR để Tuán duyệt. | “Từ giờ bạn làm chính toàn bộ dự án, không còn Claude.” và “Xong mỗi bước thì cập nhật TIEN-DO.md và mở PR, không tự merge, không publish.” | Phân công và bàn giao trong `AGENTS.md`, `docs/TIEN-DO.md` | |
