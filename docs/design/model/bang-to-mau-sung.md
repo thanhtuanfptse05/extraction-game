@@ -1,5 +1,7 @@
 # Tô màu súng: việc của hình học, của ảnh màu và của đèn
 
+> **Kiểu cũ, không dùng cho súng mới.** Tệp này thuộc khung súng ngày 18/12/2026 (nét cọ trên ảnh màu). Từ 25/12/2026 nhóm súng theo [`khung-sung.md`](khung-sung.md): tô phẳng từng mặt, vật liệu cố định, không vẽ nét cọ. Giữ lại để tra cách đọc ảnh mẫu và đo màu.
+
 Rút từ quá trình tô khẩu súng trường mẫu (ba vòng, so với ảnh mẫu ở cùng máy ảnh và cùng cỡ ảnh). Đây là các **quyết định tái hiện đã kiểm**, không phải khẳng định về cách ảnh mẫu được vẽ: một ảnh đơn không cho biết chắc cường độ đèn, loại cọ hay độ nhám.
 
 ## Cách đọc ảnh mẫu

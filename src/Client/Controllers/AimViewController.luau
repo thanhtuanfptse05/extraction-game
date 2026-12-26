@@ -2,7 +2,7 @@
 -- Khẩu súng đang cầm hiện trước camera khi ngắm góc nhìn thứ nhất (GĐ3.11, D-106: "có hiện súng, giống PUBG").
 -- Lúc ngắm, CameraController ẩn cả thân mình, nên ở đây chép khẩu đang cầm (model HeldItem của HeldVisualService)
 -- thành một bản chỉ máy này thấy, đặt theo camera: đỉnh súng ngay dưới tâm ngắm, nòng chỉ đúng hướng nhìn.
--- Chỉ là hình: đạn và tia ngắm không đổi. Số ở Config/Movement.aimView, phép tính ở Util/AimView.
+-- Chỉ là hình: đạn thật và tia ngắm không đổi; vệt đạn vẽ từ đầu nòng của bản này. Số ở Config/Movement.aimView, phép tính ở Util/AimView.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +22,7 @@ local SHOW_FROM = 0.5 -- cùng ngưỡng CameraController ẩn thân mình
 type View = {
 	source: Model,
 	model: Model,
+	muzzle: Attachment,
 	pivot: CFrame, -- điểm xoay của model so với đầu nòng
 	top: number,
 	back: number,
@@ -77,7 +78,14 @@ local function build(source: Model): View?
 		end
 	end
 	model.Name = "AimView"
-	return { source = source, model = model, pivot = frame:ToObjectSpace(model:GetPivot()), top = top, back = back }
+	return {
+		source = source,
+		model = model,
+		muzzle = muzzle,
+		pivot = frame:ToObjectSpace(model:GetPivot()),
+		top = top,
+		back = back,
+	}
 end
 
 local function update()
@@ -104,6 +112,11 @@ local function update()
 	local raised = (blend - SHOW_FROM) / (1 - SHOW_FROM)
 	local x, y, z = AimView.muzzle(shown.top, shown.back, raised, Config.aimView)
 	shown.model:PivotTo(camera.CFrame * CFrame.new(x, y, z) * shown.pivot)
+end
+
+-- Đầu nòng của khẩu đang hiện trước camera; nil khi không ở góc nhìn thứ nhất. CombatController vẽ vệt đạn từ đây.
+function AimViewController.muzzlePosition(): Vector3?
+	return if view then view.muzzle.WorldPosition else nil
 end
 
 function AimViewController:Start()
