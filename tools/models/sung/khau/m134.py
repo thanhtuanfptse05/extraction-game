@@ -12,6 +12,8 @@ Chuẩn khớp của khẩu này (không dùng bốn chỗ gắn thường, tr�
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang là số ước. Ảnh vẽ tay nắm 'long' kèm một thân máy nhỏ hơn: ở đây dựng lại khung cho vừa thân máy, nên không chồng bóng dáng được.
 - Dây đạn và cáp pin dựng theo đường lắp trên súng, không uốn như món rời trong ảnh. Kính vòng, đầu nòng khe, trống đạn thu đều ba chiều so với cỡ vẽ trong ảnh.
+- Góc máy: đo miệng tròn và tám lỗ của mặt bích, nắp đuôi, trống đạn ngay trên ảnh ra lệch 35 đến 38, chúc 16 đến 22; thân giữ 38/17 (dùng 33/20 thì thân trùng ít hơn).
+  Hai đầu nòng lỗ và khe ở mép phải ảnh được vẽ nghiêng ít hơn (lệch khoảng 29): đừng lấy miệng của chúng làm góc máy cho cả ảnh. Hộp đạn cao thêm 8%, đôi tay cầm ngắn 8%, trống đạn mỏng 5% so với bản dựng đầu (tỉ lệ ở MON).
 - Kiểm khớp báo cặp nong và dau đụng nhau là đúng thiết kế (đầu nòng kẹp quanh cụm nòng), khai ở KIEM_KHOP_CHO."""
 from kit import *
 import math,kit
@@ -30,9 +32,9 @@ S,NG,T,N,HP='R_thep','R_nong','R_khung','N','R_hop'
 
 # ---------------- hai bộ dựng cùng số đo ----------------
 class Nhe:
-    """Bản nhẹ vào game (khoi_nhe.py). goc: điểm gắn trên súng; dat: chỗ đặt của món khi dựng theo tọa độ riêng; tl: thu đều ba chiều."""
+    """Bản nhẹ vào game (khoi_nhe.py). goc: điểm gắn trên súng; dat: chỗ đặt của món khi dựng theo tọa độ riêng; tl: tỉ lệ, một số hay ba số (x, y, z)."""
     net=False
-    def __init__(s,goc=(0,0,0),dat=(0,0,0),tl=1.): s.goc,s.dat,s.tl=Vector(goc),Vector(dat),tl
+    def __init__(s,goc=(0,0,0),dat=(0,0,0),tl=1.): s.goc,s.dat,s.tl=Vector(goc),Vector(dat),tuple(tl) if isinstance(tl,(tuple,list)) else (tl,)*3
     def dun(s,P,a,b,truc='y',vat=0,bo=0): return H.dun(P,a,b,truc,vat)
     def hop(s,x1,x2,y1,y2,z1,z2,vat=0): return H.hop(x1,x2,y1,y2,z1,z2,vat)
     def tien(s,bd,tam=(0,0,0),truc='x',n=12): return H.tien(bd,tam,truc,n)
@@ -43,7 +45,7 @@ class Nhe:
         o.data.transform(Matrix.Translation((0,*c))@Matrix.Rotation(-math.radians(g),4,'X')@Matrix.Translation((0,-c[0],-c[1])));return o
     gop=staticmethod(H.gop);tru=staticmethod(H.tru);giao=staticmethod(H.giao)
     def ra(s,ten,ch,o,co=.005,tg=0,gan=.0025):
-        n,h=H.don(o,gan);assert h==0,f'{ten}: {h} cạnh hở';o.data.transform(Matrix.Translation(s.dat-s.goc)@Matrix.Scale(s.tl,4));them(o,ch)
+        n,h=H.don(o,gan);assert h==0,f'{ten}: {h} cạnh hở';o.data.transform(Matrix.Translation(s.dat-s.goc)@Matrix.Diagonal((*s.tl,1)));them(o,ch)
 class Net(Nhe):
     """Bản nét để in chi tiết (khoi_net.py): cùng số đo, mép bo, mặt trụ tròn."""
     net=True
@@ -59,7 +61,7 @@ class Net(Nhe):
         return a
     def giao(s,a,b): return a&b
     def ra(s,ten,ch,o,co=.006,tg=6000,gan=0):
-        t=s.tl;q=o if t==1 else X.S(lambda x,y,z:o.f(x/X.F(t),y/X.F(t),z/X.F(t))*X.F(t),o.lo*t,o.hi*t)
+        a,b,c=t=s.tl;q=o if t==(1,1,1) else X.S(lambda x,y,z:o.f(x/X.F(a),y/X.F(b),z/X.F(c))*X.F(min(t)),o.lo*t,o.hi*t)
         X.M(ten,ch,q.doi(*(s.dat-s.goc)),co,tg)
     def khe(s,k,vung,ch='D'): s.ra('khe',ch,PN.vet(k,vung),.0035,3000)
 def quet(P,r,n=6,len_=(0,.01,1),w=None):
@@ -240,7 +242,7 @@ def tay_khung(B):
     P=[(px,-w,pz),(px+.2,-w,pz+.78),(px+.225,-w+.045,pz+.87),(px+.25,-w+.14,pz+.92),(px+.25,w-.14,pz+.92),(px+.225,w-.045,pz+.87),(px+.2,w,pz+.78),(px,w,pz)]
     B.ra('quai_xach',N,B.ong(P,.112,8),.007,9000)
     B.ra('chan_truoc',T,B.hop(1.53,1.89,-.18,.18,-.36,-.22,.02),.006,2500);B.ra('chan_sau',T,B.dun([(.22,-.36),(.62,-.36),(.56,-.08),(.28,-.08)],-.18,.18,vat=.02),.006,2500)   # đế đỡ trên lưng thân máy
-DO=(-1.24,0,-.27)                                        # tay cầm đôi: gốc ở chân sau tay cầm
+DO=(-1.146,0,-.27)                                       # tay cầm đôi: gốc ở chân sau tay cầm
 def _tay_cam(B,x,y,z,do=True):
     """Tay cầm đứng: lưng cong, khía ngón phía trước, mũ chụp trên đầu."""
     d=lambda P:[(x+a,z+b) for a,b in P]
@@ -288,7 +290,7 @@ def kinh_vong(B):
     for d in(-.55,.32): B.ra('num_siet',N,B.tru(B.tien([(-.38,.10),(-.365,.115),(-.24,.115)],(d,0,0),'y',10),B.tien([(-.5,.055),(-.35,.055)],(d,0,0),'y',6)))
 
 # ---------------- tiếp đạn ----------------
-HO=(1.02,.70,-1.42)                                      # góc sau, gần thân, dưới của hộp đạn (treo bên trái thân máy)
+HO=(1.02,.70,-1.56)                                      # góc sau, gần thân, dưới của hộp đạn (treo bên trái thân máy)
 def dan_hop(B):
     L,W,H_=2.04,1.03,1.56
     k=B.hop(0,L,0,W,0,H_,.03);rib=[]
@@ -409,8 +411,8 @@ KIEM_LAP_CHO={f'pk_dau_{b}':'trùm cả cụm sáu nòng rộng 94 mm chứ khô
 XKH=X0+4.95-2.86*.9
 MON={'nong_vua':(lambda B:cum_nong(B,'vua'),'Mount_Barrel'),'nong_ngan':(lambda B:cum_nong(B,'ngan'),'Mount_Barrel'),'nong_dai':(lambda B:cum_nong(B,'dai'),'Mount_Barrel'),
      'dau_chum':(dau_chum,'Mount_Muzzle'),'dau_lo':(dau_lo,'Mount_Muzzle'),'dau_khe':(dau_khe,'Mount_Muzzle',(XKH,0,0),.9),
-     'tay_khung':(tay_khung,'Mount_Handle',KH),'tay_doi':(tay_doi,'Mount_Handle',DO),'tay_long':(tay_long,'Mount_Handle'),
-     'dan_hop':(dan_hop,'Mount_Ammo',HO),'dan_trong':(dan_trong,'Mount_Ammo',TR,.9),'day_hop':(day_hop,'Mount_Feed'),'day_nap':(day_nap,'Mount_Feed'),
+     'tay_khung':(tay_khung,'Mount_Handle',KH),'tay_doi':(tay_doi,'Mount_Handle',DO,(.92,1,1)),'tay_long':(tay_long,'Mount_Handle'),
+     'dan_hop':(dan_hop,'Mount_Ammo',HO,(1,1,1.08)),'dan_trong':(dan_trong,'Mount_Ammo',TR,(.855,.9,.9)),'day_hop':(day_hop,'Mount_Feed'),'day_nap':(day_nap,'Mount_Feed'),
      'pin_hop':(pin_hop,'Mount_Power',PI),'pin_balo':(pin_balo,'Mount_Power',BL),'kinh_vong':(kinh_vong,'Mount_Optic',(1.3,0,Z_RAY+.02),.33)}
 def _b(loai,m):
     """Bộ dựng của một món: gốc ở điểm gắn của nó."""
