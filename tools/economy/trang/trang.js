@@ -1,5 +1,5 @@
 {
-  const { GOC, tinh, thu } = window.MAY, MON = window.MON, ICON = window.ICON;
+  const { GOC, MOC_HOM, tinh, thu } = window.MAY, MON = window.MON, ICON = window.ICON;
   const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const so = (x, l = 0) => Number(x).toLocaleString('vi-VN', { maximumFractionDigits: l });
@@ -247,12 +247,14 @@
       ['pGiap', 'Giáp', '', 2, 60, .5, '%'], ['pMu', 'Mũ', '', 2, 60, .5, '%'], ['pBalo', 'Balo', '', 2, 60, .5, '%'], ['pTui', 'Túi đeo ngực', '', 1, 60, .5, '%'], ['pSung', 'Súng tầm giá giữa', '', 2, 80, .5, '%'], ['pDan', 'Đạn, 120 viên', '', 1, 60, .5, '%'], ['pYte', 'Thuốc, đồ ăn một trận', '', 1, 60, .5, '%']]],
     ['Khẩu đắt nhất gấp mấy lần khẩu rẻ nhất', 'Bạn chốt khoảng 4 đến 6 lần.', [
       ['cachSung.pistol', 'Súng lục', '', 1.5, 10, .5, 'lần'], ['cachSung.smg', 'Tiểu liên', '', 1.5, 10, .5, 'lần'], ['cachSung.shotgun', 'Súng săn', '', 1.5, 10, .5, 'lần'], ['cachSung.rifle', 'Súng trường', '', 1.5, 10, .5, 'lần'], ['cachSung.sniper', 'Bắn tỉa', '', 1.5, 10, .5, 'lần'], ['cachSung.mg', 'Súng máy', '', 1.5, 10, .5, 'lần']]],
-    ['Đồ trong hòm', 'Mỗi lần hòm ra một món thì chọn loại trước, rồi chọn bậc theo bảng bên dưới. Phần còn lại là bản vẽ và sách.', [
+    ['Đồ trong hòm', 'Hòm có ít nhất một lượt ra đồ. Hòm có thẻ dành lượt đầu cho món sưu tầm đúng thẻ. Bảng phần trăm bên dưới áp dụng cho bậc đồ.', [
       ['phanST', 'Ra đồ sưu tầm', '', 0, 100, 5, '%'], ['phanVL', 'Trong phần còn lại, vật liệu', '', 0, 100, 5, '%'], ['phanTien', 'Trong phần còn lại, tiền', '', 0, 100, 5, '%'],
+      ['phanTheoThe', 'Ưu tiên loại trên thẻ', 'Số thử cho các lượt sưu tầm sau món bảo đảm', 0, 100, 5, '%'],
       ['stNang', 'Mỗi kg thêm giá cho món nặng', '', 0, 20, 1, '%'], ['stMN', 'Mỹ nghệ so với loại khác', 'Loại này chỉ bán được, không tháo được', 80, 200, 5, '%'], ['stTB', 'Tình báo so với loại khác', '', 80, 200, 5, '%']]],
     ['Giả định của phép thử', 'Không đi vào game, chỉ để tính thử một trận kiếm được bao nhiêu.', [
       ['tranRe.hom.0', 'Trận rẻ: số hòm cấp 1 mở được', '', 0, 15, 1, 'hòm'], ['tranRe.hom.1', 'Trận rẻ: số hòm cấp 2', '', 0, 15, 1, 'hòm'], ['tranRe.linh', 'Trận rẻ: số xác lính lục được', '', 0, 15, 1, 'xác'],
-      ['tranKho.hom.2', 'Trận khó: số hòm cấp 3', '', 0, 15, 1, 'hòm'], ['tranKho.hom.3', 'Trận khó: số hòm cấp 4', '', 0, 15, 1, 'hòm'], ['tranKho.linh', 'Trận khó: số xác lính lục được', '', 0, 15, 1, 'xác'],
+      ['tranKho.hom.2', 'Trận khó: số hòm cấp 3', '', 0, 15, 1, 'hòm'], ['tranKho.hom.3', 'Trận khó: số hòm cấp 4', '', 0, 15, 1, 'hòm'],
+      ['tranKho.hom.4', 'Trận khó: số hòm cấp 5', '', 0, 15, 1, 'hòm'], ['tranKho.linh', 'Trận khó: số xác lính lục được', '', 0, 15, 1, 'xác'],
       ['song', 'Tỷ lệ sống ở map khó', '', 5, 100, 5, '%'], ['cu', 'Đồ nhặt từ xác bán được', 'So với đồ mới, vì đã hỏng một phần', 10, 100, 5, '%']]],
   ];
   const TENSO = Object.fromEntries(NUM.flatMap((n) => n[2].map((x) => [x[0], x[1]])));
@@ -268,9 +270,14 @@
     <section class="khung"><p class="phu" style="margin-bottom:10px">${n + r ? `Đang khác bộ gốc: ${n} số chung, ${r} món riêng.` : 'Đang dùng bộ số gốc.'}</p>${nut}</section>
     <section class="khung"><h3>Các mốc lúc này</h3>${mocNho()}</section>`;
   }
+  const mocGap7 = (ten, xs, donVi, dich) => [ten, 1 / xs, donVi, dich, `khoảng ${dich}`, dich * .9, dich * 1.1];
   const MOC = () => [
-    ['Chết mất bộ đồ cấp 4', T.go, 'trận rẻ mới gỡ lại', 4, 'khoảng 4', 3.4, 4.6], ['Món sưu tầm bậc 7', T.mon7Tran, 'trận rẻ', 10, 'khoảng 10', 8.5, 11.5],
-    ['Sống sót map khó', T.khoTran, 'trận rẻ', 4.5, '4 đến 5', 3.9, 5.1], ['Hòm cấp 7 có món bậc 7', T.hom[6].co7 * 100, '% số hòm', 10, 'khoảng 1 trong 10', 8, 12]];
+    ['Chết mất bộ đồ cấp 4', T.go, 'trận rẻ mới gỡ lại', 4, 'khoảng 4', 3.4, 4.6], ['Giá món sưu tầm bậc 7', T.mon7Tran, 'trận rẻ', 10, 'khoảng 10', 8.5, 11.5],
+    ['Sống sót map khó', T.khoTran, 'trận rẻ', 4.5, '4 đến 5', 4, 5],
+    mocGap7('Gặp bậc 7 ở map dễ', T.re.co7, 'trận rút thành công', MOC_HOM.tranRe),
+    mocGap7('Gặp bậc 7 ở map khó', T.kho.co7, 'trận rút thành công', MOC_HOM.tranKho),
+    mocGap7('Gặp bậc 7 trong hòm cấp 7', T.hom[6].co7, 'hòm cấp 7 thường', MOC_HOM.hom7),
+  ];
   const mocNho = () => `<div class="kv" style="margin-top:8px">${MOC().map((m) => { const d = m[1] >= m[5] && m[1] <= m[6]; return `<span class="co ${d ? 'tot' : 'do'}">${d ? '✓' : '!'}</span><span>${m[0]}</span><b>${so(m[1], 1)}</b>`; }).join('')}</div>`;
   const PHAN = [['st', 'Đồ sưu tầm trong hòm', 'nhat'], ['chung', 'Vật liệu, tiền, bản vẽ trong hòm', 'mua'], ['xac', 'Đồ từ xác lính', 'che']];
   const veTran = (t, x, p) => `<section class="khung"><h2>${t}</h2><p class="phu">${p}</p><div class="thanh" role="img" aria-label="${PHAN.map(([k, n]) => `${n} ${so(x[k] / x.thu * 100)}%`).join(', ')}">${PHAN.map(([k, n, c]) => `<i title="${n}: ${so(x[k])}" style="width:${x[k] / x.thu * 100}%;background:var(--${c})"></i>`).join('')}</div><div class="kv">${PHAN.map(([k, n, c]) => `<i class="cham" style="background:var(--${c})"></i><span>${n}</span><b>${so(x[k])} (${so(x[k] / x.thu * 100)}%)</b>`).join('')}<span></span><span>Tiền đạn, thuốc, sửa đồ</span><b>−${so(x.chi)}</b><span></span><b>Còn lời</b><b>${so(x.lai)}</b></div></section>`;
@@ -297,11 +304,11 @@
       ['Đồ cấp 6 và bậc 7 chế từ gì', 'Giáp, mũ, đạn, bộ sửa cấp 6 và balo bậc 6, 7 đều cần sợi carbon hoặc hợp kim đặc chủng. NPC không bán hai thứ này, chỉ nhặt hoặc tháo mới có.'],
 ['Đồ ném tự chế', `Tuán chốt: NPC có bán, nhưng đắt để tự chế mới lợi. ${['NM1', 'NM3', 'NM5', 'NM7'].map((id) => `${t(id)} mua ${so(R[id].mua)}, chế ${so(R[id].phi)}`).join('; ')}.`],
       ['Bếp nấu sáu món', `${MON.filter((m) => m.che?.ban === 'bep').map((m) => t(m.id)).join(', ')}. Đồ ăn khác mua hoặc nhặt.`],
-      ['Tỷ lệ đồ trong hòm', `Bản demo, chưa thiết kế. Tuán dặn cứ để vậy trước. Đang tạm để khoảng 1 trong ${so(1 / T.hom[6].co7)} hòm cấp 7 có món bậc 7.`],
-      ['Một người mở được mấy hòm', 'Bản demo. Các mốc ở phần Phép thử chỉ đúng khi một người mở khoảng 4 hòm ở map dễ và 2 hòm ở map khó. Làm xong tỷ lệ hòm và chơi thử thì tính lại.'],
+      ['Tỷ lệ đồ trong hòm', `Bảng demo cho bảy cấp. Hòm cấp 7 thường có khoảng 1 trong ${so(1 / T.hom[6].co7)} cơ hội gặp món bậc 7. Với hòm cấp 7 có thẻ, tỷ lệ là ${so(T.hom[6].co7CoThe * 100, 2)}% vì có một món sưu tầm bảo đảm.`],
+      ['Một người mở được mấy hòm', 'Bộ số gốc mô phỏng 4 hòm thường trên map dễ, một hòm cấp 4 và một hòm cấp 5 trên map khó. Tỷ lệ thay đổi theo số hòm, cấp hòm và thẻ mà người chơi gặp trong trận.'],
       ['Xương', `Tuán chốt: chỉ bán hoặc dùng chế đồ, không tháo. Mình tạm cho xương vào công thức ${MON.filter((m) => m.che?.can.some(([x]) => x === 'Q2')).map((m) => t(m.id)).join(' và ')}.`],
     ];
-const TR = [['Đồ cấp 7 lấy ở đâu', `${trong.length} món: ${trong.map((m) => t(m.id)).join(', ')}. Tuán dặn cứ để đấy.`], ['Rương kho đồ', 'Chưa làm danh mục các loại rương nên chưa có giá và công thức.']];
+const TR = [['Đồ cấp 7 lấy ở đâu', `${trong.length} món: ${trong.map((m) => t(m.id)).join(', ')}. Tuán dặn cứ để đấy.`], ['Công thức rương kho', 'Đã chốt rương 15 và 30 ô. Vật liệu và giá cụ thể để sau.']];
     return `<section class="khung" style="max-width:1000px"><div class="duyet"><h2>Đã chốt làm bản thử, 26/12/2026</h2><p class="phu" style="margin:4px 0 14px">Mọi số đều là số tạm, kéo được ở phần Chỉnh số, và số ở đây đổi theo.</p>${B.map((b, i) => `<article><b>E${i + 1}</b><div><h3>${b[0]}</h3>${b[1].startsWith('<') ? b[1] : `<p>${b[1]}</p>`}</div></article>`).join('')}<h2 style="margin-top:28px">Để sau</h2>${TR.map((b, i) => `<article><b>${['T1', 'T3'][i]}</b><div><h3>${b[0]}</h3><p>${b[1]}</p></div></article>`).join('')}</div></section>`;
   };
 

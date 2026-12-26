@@ -50,6 +50,8 @@ const tep = {
 const f = (x) => x.toFixed(2);
 console.log(`${MON.length} món. Món hở giá: ${K.loi.length}${K.loi.map((x) => ' ' + x.id).join('')}`);
 console.log(`Mất bộ đồ cấp 4: ${f(T.go)} trận rẻ. Món sưu tầm bậc 7: ${f(T.mon7Tran)} trận. Sống sót map khó: ${f(T.khoTran)} trận.`);
+console.log(`Gặp món sưu tầm bậc 7: ${f(1 / T.re.co7)} trận dễ, ${f(1 / T.kho.co7)} trận khó, ${f(1 / T.hom[6].co7)} hòm cấp 7 thường.`);
+console.log(`Hòm cấp 7 có thẻ: ${f(100 * T.hom[6].co7CoThe)}% có món sưu tầm bậc 7.`);
 console.log(`Chưa có nguồn: ${K.nhac.filter((x) => x.kieu === 'nguon').map((x) => x.id).join(', ')}`);
 let hong = K.loi.length > 0;
 for (const p in tep) {

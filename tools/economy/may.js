@@ -8,14 +8,22 @@
     bacGiap: 1.9, bacBalo: 1.7, bacDan: 1.5, bacYte: 1.9, bacAn: 1.8,
     cachSung: { pistol: 4, smg: 5, shotgun: 4, rifle: 5, sniper: 5, mg: 5.5 },
     banVe: 20, reChe: 25, reNhieu: 45, thao: 70, thaoNen: 125, cu: 60,
-    phanST: 50, phanVL: 80, phanTien: 15,
-    hom: [[55, 28, 11, 4, 1.5, 0.49, 0.01], [35, 32, 19, 9, 3.9, 1.08, 0.02], [12, 24, 30, 20, 10, 3.9, 0.1], [4, 10, 24, 28, 22, 11.5, 0.5],
-      [2, 6, 16, 28, 28, 19, 1], [1, 3, 9, 24, 33, 28, 2], [0.5, 1.5, 5, 17, 33, 39.5, 3.5]],
-    lan: [1.5, 2.5, 3, 4, 4, 5, 6],
+    phanST: 50, phanVL: 80, phanTien: 15, phanTheoThe: 20,
+    hom: [
+      [56.26, 28, 11, 4, 0.6, 0.1, 0.04],
+      [34.92, 32.4, 19, 9, 4, 0.6, 0.08],
+      [11.8, 24, 30, 20, 10, 4, 0.2],
+      [4, 10, 24, 28, 22, 11.52, 0.48],
+      [2, 6, 16, 28, 28, 18.87, 1.13],
+      [1, 3, 9, 24, 33, 27.75, 2.25],
+      [0.5, 1.5, 5, 17, 33, 39.61, 3.39],
+    ],
+    lan: [2, 2, 2.25, 2.5, 2.5, 2.75, 3],
     tranRe: { hom: [3, 1, 0, 0, 0, 0, 0], linh: 2, capLinh: 1, dan: 60, capDan: 1, bo: 1 },
-    tranKho: { hom: [0, 0, 1, 1, 0, 0, 0], linh: 2, capLinh: 4, dan: 90, capDan: 4, bo: 4 },
+    tranKho: { hom: [0, 0, 0, 1, 1, 0, 0], linh: 2, capLinh: 4, dan: 90, capDan: 4, bo: 4 },
     song: 60, rieng: {},
   };
+  const MOC_HOM = { tranRe: 500, tranKho: 50, hom7: 20 };
   const NHOMSUNG = { pistol: .36, smg: .75, shotgun: .72, rifle: 1, sniper: 1.05, mg: 1.6 };
   const lamTron = (x) => { const d = x < 50 ? 1 : x < 200 ? 5 : x < 1000 ? 10 : x < 5000 ? 50 : 100; return Math.max(1, Math.round(x / d) * d); };
   // Chọn số lượng nguyên cho từng vật liệu để tổng gần đích nhất mà vẫn giữ tỷ lệ mong muốn.
@@ -114,12 +122,24 @@
     for (let b = 1; b <= 7; b++) { stB.push(tb(MON, (m) => m.nhom === 'suutam' && m.bac === b, v)); vlB.push(b < 7 ? n[b - 1] * tb(MON, (m) => m.nhom === 'vatlieu' && m.bac === b, v) : 0); }
     const tien = [v({ id: 'N1' }), v({ id: 'N2' }), v({ id: 'N2' }), v({ id: 'N3' }), v({ id: 'N3' }), v({ id: 'N3' }), v({ id: 'N3' })];
     const dbiet = tb(MON, (m) => m.nhom === 'banve' || m.nhom === 'sach', v);
-    const hom = S.hom.map((h, i) => {
-      const tg = h.reduce((a, x) => a + x, 0), lan = S.lan[i], ps = S.phanST / 100, pv = S.phanVL / 100, pt = S.phanTien / 100;
+    const phan = (x) => Math.min(100, Math.max(0, x)) / 100;
+    const ps = phan(S.phanST), pv = phan(S.phanVL), pt = Math.min(1 - pv, phan(S.phanTien));
+    const hom = S.hom.map((tyLe, i) => {
+      const h = tyLe.some((x) => x > 0) ? tyLe : GOC.hom[i];
+      const tg = h.reduce((a, x) => a + x, 0), lan = Math.max(1, S.lan[i]);
       let s = 0, c = 0;
       h.forEach((x, b) => { s += x / tg * stB[b]; c += x / tg * (pv * (b < 6 ? vlB[b] : vlB[5]) + pt * tien[b]); });
       c += Math.max(0, 1 - pv - pt) * dbiet;
-      return { st: lan * ps * s, chung: lan * (1 - ps) * c, co7: 1 - Math.pow(1 - ps * h[6] / tg, lan) };
+      // Hòm luôn ra phần nguyên của số món, rồi bốc thêm một món theo phần lẻ.
+      const soNguyen = Math.floor(lan), bu = lan - soNguyen;
+      const bac7 = h[6] / tg, truot = 1 - ps * bac7;
+      const truotLuotThem = 1 - bu * ps * bac7;
+      return {
+        lan, st: lan * ps * s, chung: lan * (1 - ps) * c,
+        co7: 1 - truot ** soNguyen * truotLuotThem,
+        // Lượt bảo đảm đúng thẻ có cùng bảng bậc. Thẻ chỉ đổi loại sưu tầm.
+        co7CoThe: 1 - (1 - bac7) * truot ** (soNguyen - 1) * truotLuotThem,
+      };
     });
     const linh = (cap) => {
       const g = cap <= 2 ? ['Rẻ'] : cap <= 3 ? ['Rẻ', 'Vừa'] : ['Vừa', 'Vừa đến đắt'];
@@ -134,7 +154,8 @@
       const boY = T.bo >= 4 ? mua('CT6') + mua('CT1') + mua('DA6') + mua('NU2') : mua('CT1') + mua('CT4') + mua('DA2') + mua('NU1');
       const sua = T.bo >= 4 ? mua('SG4') * .5 + mua('SM4') * .5 : mua('SG1') * .5;
       const chi = dan + boY + sua, thuV = h.st + h.chung + xac;
-      return { st: h.st, chung: h.chung, xac, thu: thuV, chi, lai: thuV - chi };
+      const truot = T.hom.reduce((p, n, i) => p * (1 - hom[i].co7) ** n, 1);
+      return { st: h.st, chung: h.chung, xac, thu: thuV, chi, lai: thuV - chi, co7: 1 - truot };
     };
     const bo4 = { giap: (mua('GT5') + mua('GT6')) / 2, mu: (mua('MU5') + mua('MU6')) / 2, balo: mua('BL11'), tui: mua('TN4A'), sung: mua('S12'), dan: 12 * mua('D4-4'), yte: mua('CT6') + mua('CT1') + mua('DA6') + mua('NU2') };
     bo4.tong = Object.values(bo4).reduce((a, x) => a + x, 0);
@@ -142,6 +163,6 @@
     return { hom, re, kho, bo4, mon7: stB[6], stB, vlB, go: bo4.tong / re.lai, mon7Tran: stB[6] / re.lai, khoTran: kho.lai / re.lai, khoTB: (p * kho.lai - (1 - p) * bo4.tong) / re.lai,
       cach: Object.fromEntries(Object.keys(NHOMSUNG).map((k) => { const a = MON.filter((m) => m.kg0 === k && m.nhom === 'sung').map(v); return [k, Math.max(...a) / Math.min(...a)]; })) };
   }
-  g.MAY = { GOC, tinh, thu, lamTron };
+  g.MAY = { GOC, MOC_HOM, tinh, thu, lamTron };
   if (typeof module !== 'undefined') module.exports = g.MAY;
 })(typeof window !== 'undefined' ? window : globalThis);

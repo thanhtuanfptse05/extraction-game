@@ -57,7 +57,7 @@ Hai nguồn vênh nhau thì bên mới hơn đúng: `quyet-dinh-moi.md`, rồi n
 | Giá trị, hàng NPC, công thức chế, đồ tháo ra (535 món) | Duyệt làm bản thử (D-136 đến D-138), mọi số là TẠM | Chưa |
 | Menu dev chung: lấy và chỉnh mọi món | Bản vẽ đã duyệt; phiếu chờ duyệt | Chưa; khung có sẵn: `src/Client/UI/DevMenu.luau` |
 | Rương kho | Đã chốt loại 15 và 30 ô, cách nâng cấp và mốc chi phí. Vật liệu và công thức cụ thể để sau. [Bản yêu cầu](design/GD4/kinh-te/ruong-kho.md) | GĐ2 đang dùng sức chứa thử |
-| Tỷ lệ đồ trong hòm và nguồn đồ cấp 7 | Tỷ lệ đang dùng số demo. Thiết kế tỷ lệ là việc kinh tế tiếp theo. Nguồn 12 món cấp 7 để sau | Chưa |
+| Tỷ lệ đồ trong hòm và nguồn đồ cấp 7 | Đã chốt luật và chạy [bảng thử 7 cấp](design/GD4/kinh-te/ty-le-hom.md). Nguồn 12 món cấp 7 để sau | Chưa |
 | Nhiệm vụ, nâng cấp bàn, kinh nghiệm và kỹ năng, khu y tế, quán rượu | **Mới có khung luật** (bản hợp nhất mục 10, `docs/design/GD4/can-cu-ban-npc.md`) | Chưa |
 
 Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và gói khởi đầu mới dùng sáu khẩu: Glock 17, MP5, Remington 870, M4A1, AWM, M249; 14 khẩu kia lấy bằng nút "Lấy khẩu này" trong menu F4.
@@ -76,7 +76,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 4. **Đặt hòm có mác loại lên map**, sau khi có item thật.
 5. **GĐ5:** thiết kế và làm lính, quái, nhiệm vụ gắn với map.
 
-**Tiến độ bước 2:** Tuán đã chốt rương kho và để công thức cụ thể lại sau. Việc kinh tế đang làm tiếp là thiết kế tỷ lệ đồ trong 7 cấp hòm.
+**Tiến độ bước 2:** Tuán đã chốt rương kho và luật hòm đồ. Bảng tỷ lệ thử bảy cấp đã được mô phỏng. Công thức rương kho và tỷ lệ hòm trên tuyến chơi thật còn chờ.
 
 **Phiên mới bắt đầu từ đâu:** Tuán chưa giao việc cụ thể thì đề nghị làm bước 1. Phiên không điều khiển được Studio thì nhờ Tuán bấm Play và gửi Output, hoặc đề nghị bước 2.
 

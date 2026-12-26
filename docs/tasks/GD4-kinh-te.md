@@ -37,9 +37,9 @@ Claude tạm đặt, Tuán chưa nói riêng: xương dùng cho Nẹp xương v�
 
 ## 4. Thiết kế tiếp
 
-Tuán đã chốt [rương kho](../design/GD4/kinh-te/ruong-kho.md) ngày 26/12. Mốc chi phí đã có, còn vật liệu và công thức cụ thể để điều chỉnh sau. Việc kinh tế tiếp theo là tỷ lệ đồ trong hòm. Hỏi Tuán mỗi lượt một câu kèm vài phương án.
+Tuán đã chốt [rương kho](../design/GD4/kinh-te/ruong-kho.md) và [luật tỷ lệ đồ trong hòm](../design/GD4/kinh-te/ty-le-hom.md) ngày 26/12. Bảng tỷ lệ thử bảy cấp đã chạy mô phỏng. Vật liệu và công thức rương kho để điều chỉnh sau. Hỏi Tuán mỗi lượt một câu kèm vài phương án.
 
-1. **Tỷ lệ đồ trong hòm, 7 cấp:** thay số demo. Đổi xong phải chạy lại phép thử, vì mọi mốc tiền dựa trên giả định một người mở 4 hòm ở map dễ và 2 hòm ở map khó.
+1. **Kiểm tỷ lệ đồ trong hòm khi chơi thử:** đo số hòm mở theo cấp và tỷ lệ hòm có thẻ trên các tuyến, rồi chạy lại phép thử thu nhập.
 2. **Nguồn đồ cấp 7:** 12 món (giáp, mũ, bộ sửa, đạn) chưa có chỗ lấy. Tuán dặn cứ để đấy.
 3. **Nhiệm vụ và nâng cấp bàn chế:** **Tuán tự chọn món**, không đề xuất món thay.
 4. **Kinh nghiệm, cây kỹ năng, khu y tế, quán rượu:** mới có khung luật.
@@ -60,4 +60,4 @@ node tools/economy/xuat.js
 node tools/economy/xuat.js --kiem
 ```
 
-Đạt khi: 0 món hở giá, chỉ 12 món cấp 7 chưa có nguồn, và ba mốc gần 4, 10, 4 đến 5 trận. Bản hiện tại ra 3,90, 9,65 và 4,42.
+Đạt khi có 0 món hở giá, chỉ 12 món cấp 7 chưa có nguồn, và các mốc tiền gần 4, 10, 4 đến 5 trận. Bản hiện tại ra 4,03, 9,97 và 4,77. Mốc gặp đồ sưu tầm bậc 7 tính được lần lượt khoảng 500 trận dễ, 50 trận khó và 20 hòm cấp 7 thường.
