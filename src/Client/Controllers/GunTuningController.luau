@@ -72,7 +72,7 @@ local function createMenu()
 	local made: DevMenu.Menu
 	made = DevMenuController.authorize({
 		key = "guns",
-		titleKey = "tune.title",
+		titleKey = "dev.guns",
 		build = function(host: DevMenu.Host): DevMenu.Built
 			return GunTuningPanel.build(host, {
 				selectGun = function(id: string)

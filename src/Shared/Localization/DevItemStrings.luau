@@ -4,6 +4,11 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["dev.title"] = { en = "Dev menu", vi = "Menu dev" },
 	["dev.items"] = { en = "Items", vi = "Đồ vật" },
 	["dev.economy"] = { en = "Economy", vi = "Kinh tế" },
+	["dev.guns"] = { en = "Guns", vi = "Súng" },
+	["dev.attachment_stats_only"] = {
+		en = "{name} · Stats only",
+		vi = "{name} · Chỉ đổi chỉ số",
+	},
 	["dev.search"] = { en = "Search by name or ID", vi = "Tìm tên hoặc mã" },
 	["dev.group.all"] = { en = "All", vi = "Tất cả" },
 	["dev.group.loot"] = { en = "Collectibles", vi = "Sưu tầm" },

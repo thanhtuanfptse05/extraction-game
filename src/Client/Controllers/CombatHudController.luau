@@ -147,6 +147,7 @@ function CombatHudController:Start()
 		for _, option in options(state, gun) do
 			table.insert(rows, {
 				tier = option.tier,
+				image = Spawner.icon(option.id),
 				count = InventoryController.countOf(option.id),
 				loaded = option.id == loaded,
 				selected = option.id == state.ammo,

@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
+local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Tuning = require(ReplicatedStorage.Shared.Config.GunTuning)
 local TuningSets = require(ReplicatedStorage.Shared.Util.TuningSets)
@@ -18,6 +18,7 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local Button = require(script.Parent.Kit.Button)
 local DevBits = require(script.Parent.DevBits)
 local DevMenu = require(script.Parent.DevMenu)
+local GunPreview = require(script.Parent.GunPreview)
 local Label = require(script.Parent.Kit.Label)
 local Tokens = require(script.Parent.Kit.Tokens)
 
@@ -124,9 +125,22 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 			parent = top,
 		})
 		close.activated:Connect(host.close)
+		local preview = Instance.new("Frame")
+		preview.Name = "SelectedGun"
+		preview.BackgroundTransparency = 1
+		preview.LayoutOrder = 2
+		preview.Size = UDim2.new(1, 0, 0, 32)
+		preview.Parent = content
+		local previewGun: string? = nil
 		onUpdate(function()
 			local view = getView()
 			local sets = setsOf(view)
+			local gun = Guns.byItem[view.gun]
+			if gun and gun ~= previewGun then
+				preview:ClearAllChildren()
+				GunPreview.mount(preview, gun, UDim2.fromOffset(120, 32), UDim2.new(0.5, -60, 0, 0))
+				previewGun = gun
+			end
 			gunLabel.setKey(gunName(view.gun))
 			setLabel.setKey(if sets.current == 0 then "tune.set_original" else "tune.set", { index = sets.current })
 			setLabel.setColor(if TuningSets.dirty(sets) then TUNED else Color3.fromHex(Tokens.color.cellText))
@@ -189,29 +203,22 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 			local stroke = Instance.new("UIStroke")
 			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			stroke.Parent = cell
-			local image = Spawner.icon(id)
-			if image then
-				local picture = Instance.new("ImageLabel")
-				picture.BackgroundTransparency = 1
-				picture.Size = UDim2.new(1, -14, 0, 36)
-				picture.Position = UDim2.fromOffset(7, 4)
-				picture.ScaleType = Enum.ScaleType.Fit
-				picture.Image = image
-				picture.Parent = cell
+			local gun = Guns.byItem[id]
+			if gun then
+				GunPreview.mount(cell, gun, UDim2.new(1, -14, 0, 36), UDim2.fromOffset(7, 4))
 			end
 			local label = Label.create({
 				name = "Name",
-				style = if image then "tiny" else "small",
+				style = "tiny",
 				key = gunName(id),
 				color = Color3.fromHex(Tokens.color.cellText),
 				xAlign = Enum.TextXAlignment.Center,
-				wrap = image == nil,
-				truncate = image ~= nil,
+				wrap = true,
 				parent = cell,
 			})
 			label.instance.AutomaticSize = Enum.AutomaticSize.None
-			label.instance.Position = if image then UDim2.new(0, 3, 1, -20) else UDim2.fromOffset(4, 4)
-			label.instance.Size = if image then UDim2.new(1, -6, 0, 18) else UDim2.new(1, -8, 1, -8)
+			label.instance.Position = UDim2.new(0, 3, 1, -20)
+			label.instance.Size = UDim2.new(1, -6, 0, 18)
 			local dot = Instance.new("Frame")
 			dot.Name = "Tuned"
 			dot.AnchorPoint = Vector2.new(1, 0)
@@ -489,15 +496,25 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 		label.instance.LayoutOrder = order
 	end
 
-	local function itemRow(item: Types.AttachmentDef, order: number, fittedNow: boolean)
+	local function itemRow(gunId: string, item: Types.AttachmentDef, order: number, fittedNow: boolean)
 		local frame = DevBits.row(item.id, order, 8, false, scroll)
 		frame.AutomaticSize = Enum.AutomaticSize.None
 		frame.Size = UDim2.new(1, 0, 0, 48)
+		local gun = Guns.byItem[gunId]
+		if gun and item.look then
+			local art = Instance.new("Frame")
+			art.Name = "AttachmentArt"
+			art.BackgroundTransparency = 1
+			art.Size = UDim2.fromOffset(52, 44)
+			art.Parent = frame
+			GunPreview.mount(art, gun, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), item.look)
+		end
 		local name = Label.create({
 			name = "Name",
 			style = "body",
 			bold = fittedNow,
-			key = item.nameKey,
+			key = if item.look then item.nameKey else "dev.attachment_stats_only",
+			args = if item.look then nil else { name = Text.get(item.nameKey) },
 			wrap = true,
 			parent = frame,
 		})
@@ -559,7 +576,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 					heading(`tune.slot.{slot}`, nextOrder())
 				end
 				local fittedNow = parts[slot] == item.id
-				itemRow(item, nextOrder(), fittedNow)
+				itemRow(view.gun, item, nextOrder(), fittedNow)
 				if fittedNow then
 					for _, def in sheet.itemFields[item.id] do
 						fieldRow(def, nextOrder())

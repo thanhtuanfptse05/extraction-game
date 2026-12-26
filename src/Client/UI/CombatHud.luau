@@ -24,9 +24,11 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local ProgressState = require(script.Parent.ProgressState)
 local Bar = require(script.Parent.Kit.Bar)
+local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
+local Style = require(script.Parent.Kit.Style)
 local Tokens = require(script.Parent.Kit.Tokens)
 local Dock = require(script.Parent.Dock)
 local InputMode = require(script.Parent.InputMode)
@@ -58,6 +60,7 @@ export type WeaponView = {
 
 export type AmmoRow = {
 	tier: number,
+	image: string?,
 	count: number, -- số viên trong balo
 	loaded: boolean, -- cấp đang nằm trong băng
 	selected: boolean, -- cấp lần thay tới sẽ nạp
@@ -782,6 +785,28 @@ function CombatHud.create(parent: Instance): Hud
 			local rowBadge = badge("Badge", 26, left)
 			rowBadge.instance.LayoutOrder = 1
 			rowBadge.set(rowView.tier)
+			if rowView.image then
+				local art = frame("AmmoArt", left)
+				art.LayoutOrder = 2
+				art.Size = UDim2.fromOffset(36, 32)
+				art.BackgroundTransparency = 0
+				art.BackgroundColor3 = row.BackgroundColor3
+				corner(art, 7)
+				local border = stroke(art, OUTLINE, 2, Enum.BorderStrokePosition.Inner)
+				local colors: { Color3 } = {}
+				for colorIndex, hex in Style.tierColors(math.clamp(rowView.tier, 1, Tokens.tierCount)) do
+					colors[colorIndex] = Color3.fromHex(hex)
+				end
+				Cell.paintAmmo(art, border, colors)
+				local image = Instance.new("ImageLabel")
+				image.Name = "Icon"
+				image.Position = UDim2.fromOffset(2, 2)
+				image.Size = UDim2.new(1, -4, 1, -4)
+				image.BackgroundTransparency = 1
+				image.ScaleType = Enum.ScaleType.Fit
+				image.Image = rowView.image
+				image.Parent = art
+			end
 			local tierLabel = Label.create({
 				name = "Tier",
 				style = "body",
@@ -790,10 +815,10 @@ function CombatHud.create(parent: Instance): Hud
 				args = { tier = Text.number(rowView.tier) },
 				parent = left,
 			})
-			tierLabel.instance.LayoutOrder = 2
+			tierLabel.instance.LayoutOrder = 3
 			if rowView.loaded then
 				local tag = autoFrame("Loaded", left)
-				tag.LayoutOrder = 3
+				tag.LayoutOrder = 4
 				tag.BackgroundTransparency = 0
 				tag.BackgroundColor3 = OUTLINE
 				corner(tag, 5)

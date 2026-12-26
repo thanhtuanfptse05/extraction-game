@@ -77,14 +77,6 @@ local function tierColor(tier: number): Color3
 	return Color3.fromHex(colors[1])
 end
 
-local function tierColors(tier: number): { Color3 }
-	local list: { Color3 } = {}
-	for _, hex in Style.tierColors(math.clamp(math.floor(tier), 1, Tokens.tierCount)) do
-		table.insert(list, Color3.fromHex(hex))
-	end
-	return list
-end
-
 local function rankOf(ammoId: string?): number?
 	local def = if ammoId then Items.byId[ammoId] else nil
 	return if def then def.rank or 1 else nil
@@ -634,13 +626,11 @@ function TouchController:Start()
 		local f = Config.reloadFan
 		local views: { Cell.View? } = {}
 		for index, option in ammoChoices do
-			local def = Items.byId[option.id]
-			views[index] = {
-				nameKey = if def then def.nameKey else nil,
-				chip = option.tier,
-				chipColors = tierColors(option.tier),
+			views[index] = BagScreen.viewOf({
+				id = option.id,
+				uid = option.id,
 				count = InventoryController.countOf(option.id),
-			}
+			})
 		end
 		fan.show(views, { points = TouchMath.fan(#ammoChoices, f.radius, f.fromDeg, f.toDeg), origin = "center" })
 	end

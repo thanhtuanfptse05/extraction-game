@@ -181,6 +181,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 				row.AutomaticSize = Enum.AutomaticSize.None
 				local layout = row:FindFirstChildOfClass("UIListLayout") :: UIListLayout
 				layout.FillDirection = Enum.FillDirection.Vertical
+				layout.VerticalAlignment = Enum.VerticalAlignment.Top
 				area.Position = UDim2.fromOffset(navWidth, 0)
 				area.Size = UDim2.new(1, -navWidth, 1, 0)
 			end
