@@ -5,6 +5,7 @@
 #   claude/* : được sửa assets/ (trừ maps) và tools/; src/Shared/Data chỉ trong PR đổi hợp đồng (có sửa Contracts/Version.luau)
 #              Ngoại lệ GĐ1 đến GĐ4 (kế hoạch triển khai mục 9 điểm 6): nhánh claude/gd1-* đến claude/gd4-* được sửa
 #              src/Shared/Data (dữ liệu mẫu do Claude viết tới hết GĐ4)
+#   codex/gd4-sung-*: thêm vùng code của việc GĐ4-SÚNG (docs/tasks/GD4-chinh-sung.md)
 #   nhánh khác (của Tuán): chỉ cảnh báo
 set -euo pipefail
 
@@ -22,6 +23,15 @@ is_codex_zone() {
 	case "$1" in
 	assets/maps/*) return 1 ;;
 	assets/* | src/Shared/Data/* | tools/* | docs/demos/X*) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+# Vùng thêm cho Codex khi làm việc GĐ4-SÚNG (docs/OWNERSHIP.md, mục Ngoại lệ)
+is_gd4_gun_zone() {
+	case "$1" in
+	src/* | tests/* | docs/CHANGELOG-contracts.md) return 0 ;;
+	docs/tasks/GD4-chinh-sung.md | docs/demos/GD4-chinh-sung.md) return 0 ;;
+	docs/demos/bang-chung/GD4-SUNG/* | docs/design/GD4/*) return 0 ;;
 	*) return 1 ;;
 	esac
 }
@@ -65,6 +75,11 @@ while IFS= read -r file; do
 		continue
 	fi
 	case "$BRANCH" in
+	codex/gd4-sung-*)
+		if ! is_codex_zone "$file" && ! is_gd4_gun_zone "$file"; then
+			violations+=("$file (ngoài vùng của việc GĐ4-SÚNG)")
+		fi
+		;;
 	codex/*)
 		if ! is_codex_zone "$file"; then
 			violations+=("$file (ngoài vùng Codex)")

@@ -17,6 +17,10 @@ Bạn dựng **hình khối**. Không tô màu, không vẽ texture: mỗi mặt
 
 **Bạn chỉ tạo model; kích thước, cầm nắm và vị trí trong Roblox là việc của Claude (Tuán chốt 2026-12-18).** Model dài rộng bao nhiêu stud, cầm ở đâu, đỡ ở đâu, điểm gắn nào, gốc đặt ở đâu, quay hướng nào trong Roblox: Claude quyết, ghi số vào brief, rồi tự đặt gốc, điểm gắn, meta và đưa vào game sau khi hình khối qua kiểm. Bạn dựng đúng hình theo bảng số của brief và không quyết các số đó. Gặp số chọi nhau hoặc không dựng được: **không hỏi Tuán chốt số**. Chọn cách giữ đúng đường bao trong bảng, ghi vào mô tả PR dưới mục "Câu hỏi cho Claude", rồi làm tiếp.
 
+## Ngoại lệ: việc GĐ4-SÚNG (20 khẩu, phụ kiện, menu chỉnh súng)
+
+Tuán có thể mở một phiên Codex để làm tiếp việc này, **gồm cả phần code**. Đọc `docs/tasks/GD4-chinh-sung.md` trước: tệp đó ghi tiến độ, số liệu, luật đã chốt, các bước và khi nào mới được bắt đầu. Chỉ trên nhánh `codex/gd4-sung-*` và chỉ các tệp brief đó cho phép, Codex được sửa `src/`, `tests/` và tài liệu của việc này. Viết code theo mục "Luật code" và "Luật bắt buộc: hỗ trợ mọi ngôn ngữ" trong `CLAUDE.md`. Hai cổng duyệt vẫn giữ nguyên. Việc khác vẫn theo vùng ở mục "Bạn được sửa gì".
+
 ## Kho kinh nghiệm (skill dùng chung)
 
 Skill, kiến thức, công cụ và bài học về cách làm game Roblox nằm ở kho `lethebao-op/roblox-kb`, dùng chung cho Claude và Codex. Repo này không giữ bản chép skill nào; `.roblox-kb/project.toml` ghi bản của kho mà game dùng. Trên máy, bộ skill được cài một lần bằng `python tools/kb.py install` trong kho. Mọi việc vào qua skill `roblox-task-execution`; dựng model theo `roblox-3d-modeling`, map theo `roblox-map-production`. Luật trong tệp này là luật riêng của game và thắng mặc định của kho; riêng luật an toàn thì bên chặt hơn thắng.
