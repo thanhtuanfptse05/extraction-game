@@ -468,8 +468,10 @@ NET.update({f'{c}_{l}':_net(f,k) for c,ms in HINH.items() for l,(f,k) in ms.item
 CAU_HINH={'mac_dinh':[],
  'cac_bin':['bang_rut','op_ray','dan_33','kinh_phan_xa','thuocsau_gap','thuoctruoc_gap'],
  'giam_thanh':['bang_co_dinh','dan_trong','dau_vuong','kinh_holo','thuocsau_gap','thuoctruoc_gap'],
+ 'giam_thanh_tron':['dan_33','dau_giam_thanh','kinh_phan_xa','thuocsau_gap','thuoctruoc_gap'],
+ 'ham_giat':['bang_rut','dau_ham_giat'],
  'tam_xa':['bang_co_dinh','op_ray','dan_33','kinh_lang_kinh','thuocsau_gap','thuoctruoc_gap']}
-TEN_CAU_HINH=dict(cac_bin='Các-bin: ốp ray, nòng dài',giam_thanh='Giảm thanh, trống đạn',tam_xa='Tầm xa: kính 4x')
+TEN_CAU_HINH=dict(cac_bin='Các-bin: ốp ray, nòng dài',giam_thanh='Giảm thanh vuông, trống đạn',giam_thanh_tron='Giảm thanh tròn, băng 33',ham_giat='Hãm giật, báng rút',tam_xa='Tầm xa: kính 4x')
 TEN_MON=dict(bang_gap='Báng gập',bang_rut='Báng rút',bang_co_dinh='Báng cố định',dan_17='Băng 17 viên',dan_33='Băng 33 viên',dan_trong='Trống đạn',op_ray='Ốp ray, nòng dài',dau_tron='Vòng che ren',dau_vuong='Giảm thanh vuông',
  thuocsau_dung='Thước sau, dựng',thuocsau_gap='Thước sau, gập',thuoctruoc_dung='Thước trước, dựng',thuoctruoc_gap='Thước trước, gập')
 THAO=dict(de_bang=(-.35,0,0),than_duoi=(.1,0,-.7),tay_cam=(-.3,0,-.3),co=(.1,0,-.35),lay_an_toan=(0,-.35,-.1),khoa_nong=(0,0,.62),can_len_dan=(0,.5,.3),ray=(0,0,.25),
@@ -483,4 +485,6 @@ MOC=[((4.0,0,0),(864.2,421.7),'tâm miệng nòng'),((1.595,-.15,.225),(605.2,34
 def _neo(mount,lx,lz,k,px): p=DIEM[mount];p=p[0] if isinstance(p[0],tuple) else p;return ((p[0]+lx*k,0,p[2]+lz*k),px)
 BAY={'bang_gap':_neo('Mount_Stock',.15,-.04,.9,(373,188)),'bang_rut':_neo('Mount_Stock',.07,.06,.95,(300,308)),'bang_co_dinh':_neo('Mount_Stock',.08,.095,.95,(255,445)),
  'dan_17':((2.42-.05*SN,0,-.05*CN),(345,518)),'dan_33':((2.42-.05*SN,0,-.05*CN),(440,537)),'dan_trong':((2.42-.05*SN,0,-.05*CN),(545,512)),'op_ray':_neo('Mount_Handguard',2.2,ZR/1.1-.312,1.1,(1280,285)),
- 'dau_vuong':((5.715,0,0),(1207,360)),'thuocsau_dung':_neo('Mount_SightRear',-.15,-.09,.8,(770,240)),'thuoctruoc_dung':_neo('Mount_SightFront',-.15,-.09,.8,(855,257))}
+ 'dau_vuong':((5.715,0,0),(1207,360)),
+ 'dau_giam_thanh':((3.88,0,0),(985,408)),'dau_ham_giat':((3.88,0,0),(944,481)),'kinh_holo':((2.21,0,ZR),(505,189)),'kinh_phan_xa':((2.21,0,ZR),(664,217)),      # đồ dùng chung, bày cho đủ như ảnh
+ 'thuocsau_dung':_neo('Mount_SightRear',-.15,-.09,.8,(770,240)),'thuoctruoc_dung':_neo('Mount_SightFront',-.15,-.09,.8,(855,257))}
