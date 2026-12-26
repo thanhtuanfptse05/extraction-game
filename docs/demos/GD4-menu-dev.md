@@ -3,13 +3,17 @@
 - **Mã task:** GĐ4-MENU-DEV
 - **Người làm:** chưa giao
 - **Bản thiết kế đã duyệt:** `docs/design/GD4/GD4-menu-dev-1-do-vat.png`, `GD4-menu-dev-2-kinh-te.png`, `GD4-menu-dev-3-dien-thoai.png` (Tuán duyệt 26/12/2026). Phần Súng theo `docs/demos/GD4-chinh-sung.md`.
-- **Trạng thái:** Bản vẽ đã duyệt. Phiếu chờ duyệt, chưa code: cần bảng giá trị được duyệt và đồ GĐ4 đã có trong dữ liệu game.
+- **Trạng thái:** Bản vẽ đã duyệt. Phiếu chờ duyệt, chưa code: cần PR 179 đã merge, bảng giá trị được duyệt và đồ GĐ4 đã có trong dữ liệu game.
 
 ## Mục tiêu
 Trong game Dev, Tuán mở một menu duy nhất để lấy bất kỳ món nào, sửa số của nó và chỉnh các số kinh tế chung, thử được ngay lúc đang chơi.
 
 ## Sẽ làm
 - Thêm hai phần vào khung menu có sẵn (`src/Client/UI/DevMenu.luau`, làm ở phiếu GĐ4-SÚNG): **Đồ vật** và **Kinh tế**. Phần Súng không đổi. F4 hoặc nút trên điện thoại để bật, tắt.
+- **Sửa khung cho khớp bản vẽ** (PR 179 để lại cho phiếu này):
+  - Menu đang tạo trong `GunTuningController`; tách ra một controller riêng, chỉ giữ một menu, ba phần gắn vào bằng `addSection`.
+  - PC: rộng 790 thay vì 640, tiêu đề luôn là "Menu dev", nút chọn phần nằm ở cột trái. Điện thoại đã có hàng nút ở trên cùng.
+  - Quyền mở menu đang theo phần súng (`Util/GunTuning.allowed`); dùng lại hàm đó, và server tự kiểm quyền cho từng lệnh của hai phần mới.
 - **Đồ vật:** tìm theo tên, mã hoặc nhóm; chấm cam là món khác số gốc. Lấy vào balo hoặc thả ra đất theo số lượng, đi qua `TransactionService.run`; balo đầy thì báo, không mất đồ đang có. Ba mục chỉnh: Giá, Chỉ số (cân nặng, số ô, độ bền, máu hồi, tùy loại), Chế và tháo.
 - **Kinh tế:** cùng các số chung với trang [Mạng lưới đồ vật](https://claude.ai/artifact/JK1X9DUUdjCrsW61mZiyR6). Đổi xong áp cho cả server đang chơi. Báo số món đổi giá, món bị hở giá, và lệch bao nhiêu so với các mốc Tuán chốt.
 - **Bản số:** bản Gốc không sửa được, các bản lưu còn nguyên ở lần chơi sau. Món bị hở giá vẫn lưu được, hiện đỏ, và chưa đưa vào game chính khi còn đỏ.
