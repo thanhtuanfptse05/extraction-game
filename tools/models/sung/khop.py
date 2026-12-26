@@ -17,6 +17,7 @@ Trục dựng của một phụ kiện (súng: nòng +X, lên +Z, bên phải -Y
 Điểm gắn của khẩu nghiêng (ổ băng đạn chếch) thì khai hướng ra trong DIEM; món vẫn dựng thẳng theo trục trên.
 Khớp kiểu ôm (báng gỗ ôm cả thân máy, bắt vít từ dưới lên): hướng ra của điểm gắn khác hẳn hướng chuẩn nhưng món nên dựng theo trục súng.
 Khẩu khai TRUC_MON={'Mount_Stock':((0,0,-1),(1,0,0))} (hướng ra, hướng lên lúc dựng món); trùng với hướng trong DIEM thì món chỉ được dời, không bị xoay."""
+import itertools
 import bpy
 from mathutils import Vector,Matrix
 import kit
@@ -45,14 +46,23 @@ def co_nong(x,lop,m='S',z=0,y=0):
     r,L=CO_NONG[lop];ong(x-L,x,r,r*.5,m,10,z,y);tien([(x-L,r*.5+.004),(x-.035,r*.5+.004)],'D',10,z,y)
 def _khung(p,out,up):
     y,z=Vector(out).normalized(),Vector(up).normalized();x=y.cross(z).normalized();z=x.cross(y).normalized();M=Matrix((x,y,z)).transposed().to_4x4();M.translation=Vector(p);return M
-def diem(G):
-    """Bảng điểm của khẩu: tên -> (vị trí, hướng ra, hướng lên). DIEM của khẩu ghi (x,y,z), hoặc ((x,y,z), hướng ra), hoặc ((x,y,z), hướng ra, hướng lên)."""
-    D={}
-    for ten,v in G.DIEM.items():
+def diem(G,co=None):
+    """Bảng điểm của khẩu: tên -> (vị trí, hướng ra, hướng lên). DIEM của khẩu ghi (x,y,z), hoặc ((x,y,z), hướng ra), hoặc ((x,y,z), hướng ra, hướng lên).
+    Điểm dời theo món đang lắp (nòng thay được, dài ngắn khác nhau): khẩu khai DIEM_THEO={'nong':{'dai':{'Mount_Muzzle':(x,y,z)},...}}.
+    co: chỗ gắn -> món đang lắp; chỗ không ghi thì lấy món mặc định."""
+    D={};co={**getattr(G,'MAC_DINH',{}),**(co or {})};B=dict(G.DIEM)
+    for c,bang in getattr(G,'DIEM_THEO',{}).items(): B.update(bang.get(co.get(c),{}))
+    for ten,v in B.items():
         v=v if isinstance(v[0],(tuple,list)) else (v,);o,u=HUONG.get(ten,((0,0,1),(1,0,0)))
         if len(v)>1: o=v[1];u=v[2] if len(v)>2 else ((1,0,0) if abs(Vector(o).normalized().z)>.7 else (0,0,1))
         D[ten]=(Vector(v[0]),Vector(o).normalized(),Vector(u).normalized())
     return D
+def theo(G):
+    """Điểm gắn -> chỗ gắn mà nó dời theo (Mount_Muzzle -> nong)."""
+    return {t:c for c,bang in getattr(G,'DIEM_THEO',{}).items() for d in bang.values() for t in d}
+def bien_the(G):
+    """Mọi cách lắp các món làm dời điểm gắn: [{}] khi khẩu không có DIEM_THEO, ngược lại [{'nong':'dai'},{'nong':'ngan'},...]."""
+    H=[c for c in getattr(G,'DIEM_THEO',{}) if G.LAP_DUOC.get(c)];return [dict(zip(H,b)) for b in itertools.product(*(G.LAP_DUOC[c] for c in H))]
 def _empty(ten,mount,M,cua):
     e=bpy.data.objects.new(ten,None);e.empty_display_size=.1;e['mount']=mount;e['cua']=cua;bpy.context.collection.objects.link(e);e.matrix_world=M;EMPTY.append(e);return e
 def xoa():
@@ -79,17 +89,18 @@ def lap_mon(G,p,D=None):
         _empty(f'pk_{p}.MuzzlePoint','MuzzlePoint',_khung(pos+out*xa,out,up),'pk_'+p)
 def dung(G,ds):
     """Dựng thân theo các chỗ gắn đang có món, đặt Empty của thân, rồi lắp từng món. Chỗ trống lấy món mặc định (MAC_DINH của khẩu)."""
-    xoa();D=diem(G);ds=list(ds);co={p.split('_',1)[0]:p.split('_',1)[1] for p in ds}
+    xoa();ds=list(ds);co={p.split('_',1)[0]:p.split('_',1)[1] for p in ds}
     for c,l in getattr(G,'MAC_DINH',{}).items():
         if c not in co: ds.append(f'{c}_{l}');co[c]=l
-    G.than_sung(co)
+    D=diem(G,co);G.than_sung(co)
     for ten,(p,o,u) in D.items(): _empty(f'{G.__name__}.{ten}',ten,_khung(p,o,u),'than')
     for p in ds: lap_mon(G,p,D)
     return ds
-def tran(G):
-    """Thân trần: không món nào, kể cả món mặc định (để kiểm mặt khớp)."""
-    xoa();G.than_sung({})
-    for ten,(p,o,u) in diem(G).items(): _empty(f'{G.__name__}.{ten}',ten,_khung(p,o,u),'than')
+def tran(G,co=None):
+    """Thân trần: không món nào, kể cả món mặc định (để kiểm mặt khớp). co: món làm dời điểm gắn (nòng thay được) thì lắp sẵn, vì cổ nòng nằm trên nó."""
+    xoa();D=diem(G,co);G.than_sung({})
+    for ten,(p,o,u) in D.items(): _empty(f'{G.__name__}.{ten}',ten,_khung(p,o,u),'than')
+    for c,l in (co or {}).items(): lap_mon(G,f'{c}_{l}',D)
 def dung_khau(G,ds):
     """Điểm vào chung của mọi công cụ: khẩu theo chuẩn khớp (có DIEM) đi qua dung(); tệp cũ tự dựng bằng G.dung."""
     return dung(G,ds) if hasattr(G,'DIEM') else G.dung(ds)
