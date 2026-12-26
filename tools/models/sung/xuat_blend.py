@@ -24,14 +24,14 @@ def tra(bang,ten):
     return v if v is not None else next((x for k,x in bang.items() if k.endswith('*') and ten.startswith(k[:-1])),None)
 def xuat(khau,ra,anh=None):
     bpy.ops.wm.read_factory_settings(use_empty=True);G=importlib.import_module(khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR
-    sc=bpy.context.scene;md=getattr(G,'MAC_DINH',{});TEN={**TEN_CHUNG,**getattr(G,'TEN_MON',{})};co_bo={};dat={};so_tg={};empty=[];KHOI={}
+    sc=bpy.context.scene;md=getattr(G,'MAC_DINH',{});TEN={**TEN_CHUNG,**getattr(G,'TEN_MON',{})};co_bo={};dat={};so_tg={};empty=[];KHOI={};MOI={}      # dat: chỗ lắp của từng món khi mọi chỗ khác để mặc định; MOI: của lần lắp vừa rồi
     def lap(ds):
         """Lắp thử một cấu hình bằng khối thô, chỉ để biết thân có những bộ phận nào và món nằm ở đâu."""
-        kit.lam_lai();khop.dung_khau(G,ds);bpy.context.view_layer.update();dat.update({k:v.copy() for k,v in khop.DAT.items()});T=kit.hoan_thien();so_tg.update(T);ts={t for t in kit.PARTS if not t.startswith('pk_')}
+        kit.lam_lai();khop.dung_khau(G,ds);bpy.context.view_layer.update();MOI.clear();MOI.update({k:v.copy() for k,v in khop.DAT.items()});[dat.setdefault(k,v) for k,v in MOI.items()];T=kit.hoan_thien();so_tg.update(T);ts={t for t in kit.PARTS if not t.startswith('pk_')}
         if not ds: empty[:]=[(e.name.split('.')[-1],e.matrix_world.copy()) for e in khop.EMPTY if e['cua']=='than']
         for t,obs in kit.PARTS.items():                                     # món dùng chung: khop đã nạp sẵn khối in chi tiết
             if t.startswith('pk_') and t not in KHOI and any(o.get('da_in') for o in obs):
-                KHOI[t]=[(o,dat[t].inverted()@o.matrix_world) for o in obs]
+                KHOI[t]=[(o,MOI[t].inverted()@o.matrix_world) for o in obs]
                 for o,_ in KHOI[t]:
                     for q in list(o.users_collection): q.objects.unlink(o)
         khop.xoa();giu={o for v in KHOI.values() for o,_ in v}
@@ -41,6 +41,12 @@ def xuat(khau,ra,anh=None):
     goc=lap([]);chon={c:([] if c in md else [None])+list(ls) for c,ls in G.LAP_DUOC.items()}
     for c,ls in chon.items():
         for l in ls: co_bo[c,l]=goc if l is None else lap([f'{c}_{l}'])
+    # món gắn lên một món khác (đầu nòng trên nòng thay được): mỗi nòng một bản, vì chỗ lắp dời theo nòng
+    TH=khop.theo(G);cg=khop.cho_gan(G);chu={c:TH[cg[c]] for c in chon if TH.get(cg[c]) in chon};DATH={};goc_dat={k:v.copy() for k,v in dat.items()}
+    for c,h in chu.items():
+        for hl in chon[h]:
+            for l in chon[c]:
+                if l is not None and hl is not None: lap([f'{h}_{hl}',f'{c}_{l}']);DATH[c,l,hl]=MOI[f'pk_{c}_{l}']
     het=set.union(*co_bo.values());than={t for t in het if all(t in s for s in co_bo.values())}
     def khoi(ten):
         if ten not in KHOI:
@@ -56,31 +62,40 @@ def xuat(khau,ra,anh=None):
             q=ob.copy();q.name=ten.replace('pk_','')+('_kinh' if q.get('chat')=='K' else '');cot.objects.link(q);q.matrix_world=M@dat.get(ten,Matrix())@B
     C0=nhom('Thân súng',sc.collection);NH={}
     for t in sorted(than): bay(t,C0)
+    theo_cho={t:[c for c in chon if any((t in co_bo[c,a])!=(t in co_bo[c,b]) for a in chon[c] for b in chon[c])] for t in het-than}
+    NHIEU={}                                                                # bộ phận của thân đổi theo từ hai chỗ gắn trở lên (thước ngắm gập khi lắp kính trên hoặc kính hông): để riêng, không thì bị đặt hai bản chồng nhau
+    if any(len(v)>1 for v in theo_cho.values()):
+        CN=nhom('Bộ phận đổi theo món lắp',sc.collection)
+        for t in sorted(theo_cho):
+            if len(theo_cho[t])>1: NHIEU[t]=nhom(getattr(G,'TEN',{}).get(t,t.replace('_',' ')),CN);bay(t,NHIEU[t])
     for c,ls in chon.items():
         cha=nhom(getattr(G,'TEN_CHO',{}).get(c) or TEN_CHO.get(c,c),sc.collection)
         for l in ls:
-            rieng=co_bo[c,l]-than                                          # bộ phận của thân chỉ có mặt khi lắp món này (đế ray, thước ngắm gập...)
+            rieng=co_bo[c,l]-than-set(NHIEU)                                          # bộ phận của thân chỉ có mặt khi lắp món này (đế ray, thước ngắm gập...)
             # bộ phận đổi theo chỗ gắn khác thì để chỗ gắn đó lo
             rieng={t for t in rieng if any(t not in co_bo[c,k] for k in ls)}
             if l is None and not rieng: continue
-            m=nhom('(không lắp)' if l is None else TEN.get(f'{c}_{l}',l.replace('_',' ')),cha);NH[c,l]=m
-            for t in sorted(rieng): bay(t,m)
-            if l is not None: bay(f'pk_{c}_{l}',m)
+            ten='(không lắp)' if l is None else TEN.get(f'{c}_{l}',l.replace('_',' '));h=chu.get(c) if l is not None else None
+            for hl in (chon[h] if h else [None]):
+                m=nhom(ten+(f' ({TEN.get(f"{h}_{hl}",hl.replace("_"," "))})' if h else ''),cha);NH[c,l,hl]=m
+                for t in sorted(rieng): bay(t,m)
+                if h: dat[f'pk_{c}_{l}']=DATH[c,l,hl]
+                if l is not None: bay(f'pk_{c}_{l}',m)
+            if h: dat[f'pk_{c}_{l}']=goc_dat[f'pk_{c}_{l}']
     def du(ds): co={p.split('_',1)[0]:p.split('_',1)[1] for p in ds};return {c:co.get(c,md.get(c)) for c in chon}
     def bo_phan(co):
         s=set(than)
-        for t in het-than:
-            doi=[c for c in chon if any((t in co_bo[c,a])!=(t in co_bo[c,b]) for a in chon[c] for b in chon[c])]
-            if all(t in co_bo[c,co[c]] for c in doi): s.add(t)
+        for t,doi in theo_cho.items():                                      # có sẵn trên thân trống thì mất khi một món bỏ nó; vốn không có thì hiện khi một món cần nó
+            if (all if t in goc else any)(t in co_bo[c,co[c]] for c in doi): s.add(t)
         return s|{f'pk_{c}_{l}' for c,l in co.items() if l}
-    MD=du([]);RI={}
-    for ten,bang in(('Tháo rời',G.THAO),('Kéo khóa nòng, tháo băng',G.MO)):
+    MD=du(next(iter(getattr(G,'CAU_HINH',{}).values()),[]));RI={}      # hai lớp này dùng cấu hình đầu tiên; lớp so ảnh mẫu chỉ cần thân
+    for ten,bang in(('Tháo rời',G.THAO),(getattr(G,'TEN_MO','Kéo khóa nòng, tháo băng'),G.MO)):
         RI[ten]=nhom(ten,sc.collection)
         for t in sorted(bo_phan(MD)): v=tra(bang,t);bay(t,RI[ten],chuyen(v) if v is not None else Matrix())
     B=getattr(G,'BAY',{})                                                   # khẩu chưa khai BAY thì lớp này chỉ có thân súng
     if hasattr(G,'ANH_MAU'):
         ten='So với ảnh mẫu';RI[ten]=nhom(ten,sc.collection);MA=may_anh.cua(G)
-        for t in sorted(bo_phan(MD)):
+        for t in sorted(bo_phan(du([]))):
             if not t.startswith('pk_'): bay(t,RI[ten])
         for p,((x,y,z),px) in B.items():
             q=MA.sau(px);t='pk_'+p
@@ -101,7 +116,8 @@ def xuat(khau,ra,anh=None):
             if co is None: lc.exclude=n!=RI[ten];continue
             lc.exclude=n in RI.values() or n==G_
             for con in lc.children:
-                c,l=next(k for k,v in NH.items() if v==con.collection);con.exclude=co[c]!=l
+                if con.collection in NHIEU.values(): con.exclude=next(t for t,v in NHIEU.items() if v==con.collection) not in bo_phan(co);continue
+                c,l,hl=next(k for k,v in NH.items() if v==con.collection);con.exclude=co[c]!=l or (hl is not None and co[chu[c]]!=hl)
     w=bpy.data.worlds.new('Nền');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.62,.68,.75,1);sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
     q=Matrix.Rotation(math.radians(30),4,'Z')@Matrix.Rotation(math.radians(76),4,'X')
     for s in bpy.data.screens:
