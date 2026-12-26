@@ -6,7 +6,7 @@
 --     RightGripAttachment trong RightHand; Muzzle là đầu nòng (-Z là hướng bắn), vệt đạn của người khác xuất phát
 --     từ đó (CombatController).
 --   * Model tên "HeldItem", thuộc tính ItemId; các mảnh không va chạm, không nhận tia nên không chặn đạn và tầm nhìn.
---   * Tư thế giơ tay cầm do máy người chơi chạy (Client/Controllers/HoldPoseController).
+--   * Tư thế giơ tay cầm do máy người chơi chạy (Client/Controllers/HoldPoseController; súng tháo lắp: GunAnimController).
 -- Đèn pin cầm tay (Held = "light") do luồng đèn dựng riêng; ở đây ô "light" không phải ô trang bị nên bỏ qua.
 
 local Players = game:GetService("Players")
@@ -70,7 +70,7 @@ function refresh(player: Player, character: Model)
 	end
 	-- Đang là khối xám mà danh mục có model thật: nạp xong thì dựng lại.
 	local modelId = model:GetAttribute("ModelId")
-	if not Spawner.isReal(model) and type(modelId) == "string" and Spawner.entry(modelId) then
+	if not Spawner.isReal(model) and type(modelId) == "string" and (model:GetAttribute("ModelReal") == false) then
 		waiting[character] = Spawner.onReady(modelId, function()
 			waiting[character] = nil
 			if model.Parent == character then

@@ -1,0 +1,27 @@
+--!strict
+-- Mã asset Roblox của model súng (sổ: assets/export/sung/tai_len.json).
+-- SINH BỞI tools/models/sung/ghi_sung.py, không sửa tay.
+return {
+	ak_47 = 72091335212574,
+	aug = 72145052522362,
+	awm = 106373080233710,
+	chung = 86068114948692,
+	colt_python = 137084394214093,
+	desert_eagle = 81208832897301,
+	glock_17 = 79281729143987,
+	hai_nong = 131231992732672,
+	kar98k = 103824868511485,
+	kinh_ngam = 114556739770428,
+	m134 = 114770532129223,
+	m249 = 125495841724049,
+	m4a1 = 82956044442052,
+	mp5 = 91043284416060,
+	p90 = 130728328148233,
+	remington_870 = 74186192728243,
+	rpk = 121778348206418,
+	scar_l = 112271286077532,
+	spas_12 = 90080760375362,
+	svd = 116857654553972,
+	uzi = 133387843639049,
+	vector = 87774375034396,
+} :: { [string]: number }

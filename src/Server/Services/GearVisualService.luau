@@ -172,7 +172,7 @@ local function build(character: Model, pieces: { GearVisual.Piece })
 	-- Model thật nạp xong sau khi đã hiện khối xám: dựng lại một lần.
 	for _, piece in pieces do
 		local def = Items.byId[piece.item]
-		local modelId = def and def.model
+		local modelId = def and Spawner.modelIdFor(def)
 		if modelId and not Spawner.isReady(modelId) then
 			table.insert(
 				entry.stopReady,

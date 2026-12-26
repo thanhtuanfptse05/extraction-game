@@ -29,6 +29,7 @@ type Rig = {
 }
 
 local rigs: { [Player]: Rig } = {}
+local driven: { [Player]: boolean? } = {} -- GunAnimController đang tự đặt chân: ở đây chỉ hạ người
 
 local function between(part: Instance?, from: string, to: string): number?
 	local a = part and part:FindFirstChild(from)
@@ -128,6 +129,11 @@ local function update(player: Player, dt: number)
 	if mine then
 		active.humanoid.HipHeight = active.standHeight - drop
 	end
+	if driven[player] then
+		table.clear(active.written)
+		table.clear(active.base)
+		return
+	end
 	local swing = 1 + (Config.crouch.legSwing - 1) * active.blend
 	for _, leg in active.legs do
 		local bend = Crouch.bend(leg.upper, leg.lower, drop)
@@ -141,9 +147,21 @@ local function update(player: Player, dt: number)
 	end
 end
 
+-- Hoạt ảnh cầm súng tự đặt cả chân (GunAnimController): phần gập chân ở đây nghỉ.
+function CrouchController.setDriven(player: Player, value: boolean)
+	driven[player] = if value then true else nil
+end
+
+-- Người chơi này đang bị hạ thấp bao nhiêu stud so với lúc đứng.
+function CrouchController.lowered(player: Player): number
+	local rig = rigs[player]
+	return if rig then Config.crouch.drop * rig.blend else 0
+end
+
 function CrouchController:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		rigs[player] = nil
+		driven[player] = nil
 	end)
 	-- Sau khi hoạt ảnh của khung này đã tính xong, trước khi vật lý chạy.
 	RunService.PreSimulation:Connect(function(dt: number)

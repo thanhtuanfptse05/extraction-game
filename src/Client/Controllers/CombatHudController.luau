@@ -32,6 +32,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
+local AimViewController = require(script.Parent.AimViewController)
 local CameraController = require(script.Parent.CameraController)
 local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
@@ -250,7 +251,7 @@ function CombatHudController:Start()
 		local character = Players.LocalPlayer.Character
 		hud.setPresent(not atBase or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true))
 		local visible = CameraController.mouseLocked() and not UIState.anyOpen()
-		hud.setSpread(CombatController.currentSpread(), visible)
+		hud.setSpread(CombatController.currentSpread(), visible and not AimViewController.isShown())
 		if panelOpen and (os.clock() > panelUntil or UIState.anyOpen()) then
 			closePanel()
 		end

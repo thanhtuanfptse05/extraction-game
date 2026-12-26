@@ -35,6 +35,9 @@ local character: Model? = nil
 local lastFade = 0
 local aiming = false
 local aimBlend = 0
+local aimFov: number? = nil -- góc nhìn của kính đang lắp; nil là số chung trong Config/Combat
+local aimAtEye = true -- false: khẩu đang cầm không có ngắm góc nhìn thứ nhất (bắn từ hông)
+local override: ((CFrame, number) -> (CFrame, number))? = nil -- đoạn diễn đang giữ camera (Inspect súng)
 local recoilDebt = 0 -- độ giật còn chưa hạ về (radian)
 local shakeAmount = 0 -- độ, biên độ rung (choáng, GĐ1.4)
 local shakeSpeed = 1 -- vòng mỗi giây
@@ -80,7 +83,19 @@ end
 
 -- Đang ở góc nhìn thứ nhất tới đâu: 0 sau lưng, 1 đã về mắt (AimViewController đưa súng lên theo số này).
 function CameraController.firstPerson(): number
-	return if Combat.aimFirstPerson then aimBlend else 0
+	return if Combat.aimFirstPerson and aimAtEye then aimBlend else 0
+end
+
+-- Góc ngắm của khẩu đang cầm (AimViewController): góc nhìn theo kính (nil là số chung), có về mắt nhân vật hay không.
+function CameraController.setAimView(fov: number?, atEye: boolean)
+	aimFov = fov
+	aimAtEye = atEye
+end
+
+-- Giao camera cho một đoạn diễn: hàm nhận CFrame và góc nhìn thường, trả về thứ thật sự dùng. nil là trả lại. Trong lúc
+-- đó chuột không xoay camera.
+function CameraController.setOverride(fn: ((CFrame, number) -> (CFrame, number))?)
+	override = fn
 end
 
 -- Ngắm (A4): camera gần lại, góc nhìn hẹp hơn.
@@ -129,7 +144,7 @@ local function update(dt: number)
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 		-- Chuột khóa thì ẩn mũi tên; tâm ngắm có ở A4.
 		UserInputService.MouseIconEnabled = false
-		local delta = UserInputService:GetMouseDelta()
+		local delta = if override then Vector2.zero else UserInputService:GetMouseDelta()
 		yaw -= math.rad(delta.X * CAM.sensitivity)
 		pitch = math.clamp(pitch - math.rad(delta.Y * CAM.sensitivity), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	end
@@ -169,9 +184,10 @@ local function update(dt: number)
 		+ Vector3.new(0, CAM.height, 0)
 		+ rotation:VectorToWorldSpace(Vector3.new(CAM.shoulder, 0, 0))
 	aimBlend = math.clamp(aimBlend + (if aiming then dt else -dt) * AIM_SPEED, 0, 1)
-	local firstPerson = Combat.aimFirstPerson
+	local firstPerson = Combat.aimFirstPerson and aimAtEye
 	local currentDistance = if firstPerson then distance else distance * (1 - aimBlend * (1 - Combat.aimDistanceMul))
-	camera.FieldOfView = Combat.normalFov + (Combat.aimFov - Combat.normalFov) * aimBlend
+	local fov = Combat.normalFov + ((aimFov or Combat.aimFov) - Combat.normalFov) * aimBlend
+	camera.FieldOfView = fov
 	local wanted = focus + rotation:VectorToWorldSpace(Vector3.new(0, 0, currentDistance))
 
 	-- Tường chặn camera: đặt camera ngay trước vật cản. Chỉ tính vật của map, không tính người,
@@ -212,6 +228,10 @@ local function update(dt: number)
 			CFrame.Angles(math.rad(shakeAmount * 0.6 * math.sin(t * 1.3 + 1)), math.rad(shakeAmount * math.sin(t)), 0)
 	end
 	camera.CFrame = CFrame.new(position) * rotation * shake
+	local staged = override
+	if staged then
+		camera.CFrame, camera.FieldOfView = staged(camera.CFrame, fov)
+	end
 	camera.Focus = CFrame.new(focus)
 
 	-- Camera bị tường đẩy sát vào người: làm nhân vật mờ đi để không che màn hình.

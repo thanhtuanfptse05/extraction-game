@@ -1,5 +1,5 @@
 --!strict
--- Tư thế ngồi của người chơi (GĐ3.10, D-106): nhận Remote Crouch, ghi thuộc tính Crouching để máy khác vẽ tư thế.
+-- Tư thế ngồi và ngắm của người chơi (GĐ3.10, D-106): nhận Remote Crouch, ghi thuộc tính Crouching để máy khác vẽ tư thế.
 -- Hạ người là do máy người chơi (nó giữ vị trí nhân vật), nên server thấy thân và đầu thấp xuống như nó báo; đạn và
 -- tia nhìn của địch vẫn tính theo vị trí thật đó. Tầm phát hiện của địch không đổi.
 
@@ -17,6 +17,7 @@ local function watch(character: Model)
 		character:GetAttributeChangedSignal(name):Connect(function()
 			if character:GetAttribute(name) == true then
 				character:SetAttribute(Attributes.Crouching, nil)
+				character:SetAttribute(Attributes.Aiming, nil)
 			end
 		end)
 	end
@@ -46,6 +47,15 @@ function StanceService:Start()
 			return
 		end
 		character:SetAttribute(Attributes.Crouching, if value then true else nil)
+	end)
+
+	-- Ngắm: chỉ để máy khác vẽ dáng giơ súng; độ chính xác và tốc độ đi không tính theo thuộc tính này.
+	Net.on("Aim", function(player: Player, value: any)
+		local character = player.Character
+		if type(value) ~= "boolean" or character == nil then
+			return
+		end
+		character:SetAttribute(Attributes.Aiming, if value then true else nil)
 	end)
 end
 

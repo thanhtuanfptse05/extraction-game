@@ -1,0 +1,639 @@
+--!strict
+-- Hoạt ảnh cầm súng cho mọi người chơi trên máy này (20 khẩu tháo lắp, Models/GunClips).
+--   * Mỗi khung chọn một đoạn cho phần dưới (đứng, đi, chạy, ngồi, lăn) và một đoạn cho phần trên (cầm, ngắm, bắn,
+--     thay đạn, cầm súng lên, Inspect), trộn dần khi đổi đoạn, rồi Client/Gun/GunRig ghi vào khớp nhân vật.
+--   * Trạng thái của người khác đọc từ thuộc tính nhân vật (Contracts/Attributes) và Remote ShotFired, nên không cần
+--     tải hoạt ảnh lên Roblox hay gửi thêm dữ liệu.
+--   * Thời gian thay đạn và cầm súng lên theo chỉ số súng: đoạn hoạt ảnh tự co giãn cho khớp.
+--   * Inspect (phím I): chỉ người bấm thấy, camera về góc nhìn thứ nhất, tay thật của nhân vật.
+-- Người gục, nằm giường, chết, hay cầm món không phải súng thì trả khớp về cho hoạt ảnh mặc định.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local GunClip = require(ReplicatedStorage.Shared.Models.GunClip)
+local Guns = require(ReplicatedStorage.Shared.Config.Guns)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
+
+local CameraController = require(script.Parent.CameraController)
+local CombatController = require(script.Parent.CombatController)
+local CrouchController = require(script.Parent.CrouchController)
+local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
+local GunMotion = require(script.Parent.Parent.Gun.GunMotion)
+local GunRig = require(script.Parent.Parent.Gun.GunRig)
+local MovementController = require(script.Parent.MovementController)
+local Tracers = require(script.Parent.Parent.UI.Tracers)
+local UIState = require(script.Parent.Parent.UI.UIState)
+
+local GunAnimController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
+
+local HELD_NAME = "HeldItem" -- tên model do HeldVisualService đặt
+local FADE = Guns.fade
+
+type Layer = {
+	key: string,
+	from: GunRig.Poses?,
+	left: number,
+	total: number,
+	last: GunRig.Poses?,
+}
+type Action = {
+	kind: string, -- "reload" | "draw" | "roll" | "mode" | "dry" | "inspect"
+	name: string,
+	clip: GunClip.Clip,
+	started: number,
+	rate: number,
+	spin: number, -- lăn sang ngang: cả người xoay về hướng lăn
+}
+type Fire = { shot: number, at: number, rate: number, cased: boolean, pitch: number, stopped: number? }
+type State = {
+	player: Player,
+	character: Model,
+	humanoid: Humanoid,
+	rig: GunRig.Rig,
+	gun: GunMotion.Gun,
+	model: Model,
+	grip: Motor6D?,
+	muzzle: Attachment?,
+	eject: Attachment?,
+	weapon: Types.GunDef?,
+	lower: Layer,
+	upper: Layer,
+	phase: number,
+	idle: number,
+	turn: number,
+	pitch: number,
+	action: Action?,
+	fire: Fire?,
+	rollMark: any,
+	reloadMark: any,
+}
+
+local states: { [Player]: State } = {}
+local inspecting = false
+local hiddenParts: { BasePart } = {}
+
+local bodies: { [GunClip.Clip]: { [string]: GunClip.Track } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function trackOf(clip: GunClip.Clip, name: string): GunClip.Track
+	local map = bodies[clip]
+	if map == nil then
+		map = {}
+		for _, track in clip.body do
+			map[track[1]] = track
+		end
+		bodies[clip] = map
+	end
+	return map[name]
+end
+
+local function sample(state: State, clip: GunClip.Clip, frame: number, names: { string }): GunRig.Poses
+	local out: GunRig.Poses = {}
+	for _, name in names do
+		out[name] = GunClip.sample(state.gun.library, trackOf(clip, name), frame)
+	end
+	return out
+end
+
+local function newLayer(): Layer
+	return { key = "", from = nil, left = 0, total = 0, last = nil }
+end
+
+-- Trộn từ tư thế đang hiện sang đoạn mới trong `fade` giây.
+local function blend(layer: Layer, key: string, target: GunRig.Poses, fade: number, dt: number): GunRig.Poses
+	if layer.key ~= key then
+		layer.key = key
+		layer.from = layer.last
+		layer.total = fade
+		layer.left = fade
+	end
+	local from = layer.from
+	local out = target
+	if from and layer.left > 0 and layer.total > 0 then
+		layer.left -= dt
+		local t = math.clamp(1 - layer.left / layer.total, 0, 1)
+		t = t * t * (3 - 2 * t)
+		out = {}
+		for name, pose in target do
+			out[name] = GunClip.blend(from[name] or pose, pose, t)
+		end
+	else
+		layer.from = nil
+	end
+	layer.last = out
+	return out
+end
+
+local function gripOf(model: Model): Motor6D?
+	local found = model:FindFirstChild("GunGrip", true)
+	return if found and found:IsA("Motor6D") then found else nil
+end
+
+local function attachmentOf(model: Model, name: string): Attachment?
+	local found = model:FindFirstChild(name, true)
+	return if found and found:IsA("Attachment") then found else nil
+end
+
+local function restoreHidden()
+	for _, part in hiddenParts do
+		part.LocalTransparencyModifier = 0
+	end
+	table.clear(hiddenParts)
+end
+
+local function stopInspect()
+	if inspecting then
+		inspecting = false
+		CameraController.setOverride(nil)
+		restoreHidden()
+		local mine = states[Players.LocalPlayer :: Player]
+		if mine and mine.action and mine.action.kind == "inspect" then
+			mine.action = nil
+		end
+	end
+end
+
+local function drop(player: Player)
+	local state = states[player]
+	if state == nil then
+		return
+	end
+	states[player] = nil
+	if player == Players.LocalPlayer then
+		stopInspect()
+	end
+	CrouchController.setDriven(player, false)
+	GunMotion.destroy(state.gun)
+	if state.character.Parent then
+		GunRig.release(state.rig, state.grip)
+	end
+end
+
+local function play(state: State, kind: string, name: string, seconds: number?, spin: number?): boolean
+	local clip = state.gun.library.clips[name]
+	if clip == nil then
+		return false
+	end
+	local length = GunClip.seconds(clip)
+	state.action = {
+		kind = kind,
+		name = name,
+		clip = clip,
+		started = os.clock(),
+		rate = if seconds and seconds > 0.05 then length / seconds else 1,
+		spin = spin or 0,
+	}
+	return true
+end
+
+local function reloadClip(state: State, empty: boolean): string
+	local clips = state.gun.library.clips
+	if empty then
+		return if clips.reloadEmpty then "reloadEmpty" else "reload"
+	end
+	return if clips.reload then "reload" else "reloadEmpty"
+end
+
+local function weaponOf(model: Model): Types.GunDef?
+	local id = model:GetAttribute("ItemId")
+	local def = if type(id) == "string" then Items.byId[id] else nil
+	return if def and def.weapon then Weapons.guns[def.weapon] else nil
+end
+
+local function start(player: Player, character: Model, humanoid: Humanoid, model: Model): State?
+	local rig = GunRig.new(character)
+	local grip = gripOf(model)
+	if rig == nil or grip == nil then
+		return nil
+	end
+	local gun = GunMotion.new(model)
+	if gun == nil then
+		return nil
+	end
+	local weapon = weaponOf(model)
+	local state: State = {
+		player = player,
+		character = character,
+		humanoid = humanoid,
+		rig = rig,
+		gun = gun,
+		model = model,
+		grip = grip,
+		muzzle = attachmentOf(model, "Muzzle"),
+		eject = attachmentOf(model, "Eject"),
+		weapon = weapon,
+		lower = newLayer(),
+		upper = newLayer(),
+		phase = 0,
+		idle = 0,
+		turn = 0,
+		pitch = 0,
+		action = nil,
+		fire = nil,
+		rollMark = if player == Players.LocalPlayer then false else character:GetAttribute(Attributes.RollUntil),
+		reloadMark = character:GetAttribute(Attributes.ReloadFor),
+	}
+	states[player] = state
+	CrouchController.setDriven(player, true)
+	play(state, "draw", "draw", if weapon then weapon.drawTime else nil)
+	return state
+end
+
+-- Nhân vật có đang cầm súng tháo lắp và còn cử động bình thường không.
+local function find(player: Player): (Model?, Humanoid?, Model?)
+	local character = player.Character
+	if character == nil or character.Parent == nil then
+		return nil, nil, nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local model = character:FindFirstChild(HELD_NAME)
+	if humanoid == nil or humanoid.Health <= 0 or humanoid.Sit or model == nil or not model:IsA("Model") then
+		return nil, nil, nil
+	end
+	if model:GetAttribute("Gun") == nil then
+		return nil, nil, nil
+	end
+	if character:GetAttribute(Attributes.Downed) == true or character:GetAttribute(Attributes.Resting) == true then
+		return nil, nil, nil
+	end
+	return character, humanoid, model
+end
+
+-- Một phát vừa nổ. `direction` để người khác thấy súng chỉ đúng hướng ngẩng, cúi.
+local function onShot(player: Player, direction: Vector3?)
+	local state = states[player]
+	if state == nil then
+		return
+	end
+	if player == Players.LocalPlayer then
+		stopInspect()
+	end
+	local clip = state.gun.library.clips.fire
+	local now = os.clock()
+	local fire = state.fire
+	local shot = 1
+	if fire and fire.stopped == nil and now - fire.at < 1.6 then
+		shot = fire.shot + 1
+	end
+	-- Khẩu phải kéo khóa mỗi phát: súng bắn nhanh hơn đoạn dựng thì chạy nhanh lên cho kịp.
+	local rate = 1
+	local at, following = GunClip.shotFrame(clip, shot)
+	if Guns.cycle[state.gun.id] and following and state.weapon then
+		rate = math.max(1, (following - at) / GunClip.FPS / CombatMath.fireInterval(state.weapon.rpm))
+	end
+	local pitch = if direction then math.asin(math.clamp(direction.Unit.Y, -1, 1)) else 0
+	state.fire = { shot = shot, at = now, rate = rate, cased = false, pitch = pitch, stopped = nil }
+	if state.action and state.action.kind ~= "roll" then
+		state.action = nil
+	end
+	-- Lửa và vỏ đạn của người đang ngắm góc nhìn thứ nhất do AimViewController vẽ.
+	local muzzle = state.muzzle
+	if muzzle and not (player == Players.LocalPlayer and CameraController.firstPerson() > 0.5) then
+		GunEffects.flash(muzzle.WorldCFrame, Tracers.folder())
+	end
+end
+
+local function fireSpin(state: State, clip: GunClip.Clip, fire: Fire, now: number): number?
+	-- M134: đang bắn thì chạy vòng đoạn quay đều, ngừng bắn thì chạy đoạn hãm.
+	local ready, down = 0, clip.n - 1
+	for _, mark in clip.marks do
+		if mark[2] == "SpinReady" then
+			ready = mark[1]
+		elseif mark[2] == "SpinDown" then
+			down = mark[1]
+		end
+	end
+	local interval = if state.weapon then CombatMath.fireInterval(state.weapon.rpm) else 0.1
+	if fire.stopped == nil and now - fire.at > interval * 2.5 then
+		fire.stopped = now
+	end
+	if fire.stopped then
+		local frame = down + (now - fire.stopped) * GunClip.FPS
+		return if frame < clip.n - 1 then frame else nil
+	end
+	return ready + (now * GunClip.FPS) % math.max(1, down - ready)
+end
+
+-- Camera Inspect: trượt từ chỗ đang đứng vào mắt nhân vật.
+local function inspectCamera(state: State): (CFrame, number) -> (CFrame, number)
+	local config = Guns.inspect
+	local begun = os.clock()
+	local offset = CFrame.lookAt(
+		Vector3.new(config.eye[1], config.eye[2], config.eye[3]),
+		Vector3.new(config.look[1], config.look[2], config.look[3])
+	)
+	local fov = config.fovOf[state.gun.id] or config.fov
+	return function(normal: CFrame, normalFov: number): (CFrame, number)
+		local action = state.action
+		local left = math.huge
+		if action and action.kind == "inspect" then
+			left = GunClip.seconds(action.clip) / action.rate - (os.clock() - action.started)
+		end
+		local t = math.clamp(math.min(os.clock() - begun, left) / config.ease, 0, 1)
+		t = t * t * (3 - 2 * t)
+		return normal:Lerp(state.rig.root.CFrame * offset, t), normalFov + (fov - normalFov) * t
+	end
+end
+
+local function hideForInspect(state: State)
+	restoreHidden()
+	for _, item in state.character:GetDescendants() do
+		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) then
+			continue
+		end
+		local limb = item:FindFirstAncestorOfClass("Accessory") ~= nil or item:FindFirstAncestor("Gear") ~= nil
+		if limb or item.Name == "Head" or item.Name == "UpperTorso" or item.Name == "LowerTorso" then
+			item.LocalTransparencyModifier = 1
+			table.insert(hiddenParts, item)
+		end
+	end
+end
+
+local function startInspect()
+	local state = states[Players.LocalPlayer :: Player]
+	if inspecting then
+		stopInspect()
+		return
+	end
+	if state == nil or state.action or CombatController.isAiming() or UIState.anyOpen() then
+		return
+	end
+	if MovementController.isRolling() or MovementController.isSprinting() then
+		return
+	end
+	state.fire = nil
+	if play(state, "inspect", "inspect") then
+		inspecting = true
+		hideForInspect(state)
+		CameraController.setOverride(inspectCamera(state))
+	end
+end
+
+local function shellAt(state: State, fire: Fire, now: number)
+	if fire.cased or Guns.keepsCase[state.gun.id] then
+		return
+	end
+	local delay = (Guns.cycle[state.gun.id] or 0) / fire.rate
+	if now - fire.at < delay then
+		return
+	end
+	fire.cased = true
+	local eject = state.eject
+	if eject and not (state.player == Players.LocalPlayer and CameraController.firstPerson() > 0.5) then
+		GunEffects.case(
+			eject.WorldCFrame,
+			state.rig.root.AssemblyLinearVelocity,
+			0.45 * state.gun.library.scale,
+			Tracers.folder()
+		)
+	end
+end
+
+local function update(player: Player, dt: number)
+	local character, humanoid, model = find(player)
+	local state: State? = states[player]
+	if state and (state.model ~= model or state.character ~= character) then
+		drop(player)
+		state = nil
+	end
+	if character == nil or humanoid == nil or model == nil then
+		return
+	end
+	local active = state or start(player, character, humanoid, model)
+	if active == nil then
+		return
+	end
+	local now = os.clock()
+	local mine = player == Players.LocalPlayer
+	local clips = active.gun.library.clips
+	local root = active.rig.root
+
+	-- Đang làm gì.
+	local crouching = if mine
+		then MovementController.isCrouching()
+		else character:GetAttribute(Attributes.Crouching) == true
+	local aiming = if mine then CombatController.isAiming() else character:GetAttribute(Attributes.Aiming) == true
+	local velocity = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
+	local speed = math.sqrt(velocity.X ^ 2 + velocity.Z ^ 2)
+	local moving = speed > Guns.walkFrom
+	local running = speed > Guns.runFrom and not crouching and not aiming
+
+	-- Lăn: của mình đọc thẳng, người khác báo bằng thuộc tính RollUntil đổi giá trị.
+	local rollMark: any = if mine then MovementController.isRolling() else character:GetAttribute(Attributes.RollUntil)
+	if rollMark ~= active.rollMark then
+		active.rollMark = rollMark
+		if rollMark then
+			local heading = if moving then math.atan2(-velocity.X, -velocity.Z) else 0
+			local back = math.abs(heading) > math.rad(100)
+			if back then
+				heading -= math.sign(heading) * math.pi
+			end
+			if mine then
+				stopInspect()
+			end
+			active.fire = nil
+			play(active, "roll", if back then "rollBack" else "roll", Movement.rollDuration + 0.12, heading)
+		end
+	end
+	-- Thay đạn: cả lần thay dài ReloadFor giây.
+	local reloadFor = character:GetAttribute(Attributes.ReloadFor)
+	if reloadFor ~= active.reloadMark then
+		active.reloadMark = reloadFor
+		local action = active.action
+		if type(reloadFor) == "number" then
+			if mine then
+				stopInspect()
+			end
+			active.fire = nil
+			play(
+				active,
+				"reload",
+				reloadClip(active, character:GetAttribute(Attributes.ReloadEmpty) == true),
+				reloadFor
+			)
+		elseif
+			action
+			and action.kind == "reload"
+			and now - action.started < GunClip.seconds(action.clip) * 0.95 / action.rate
+		then
+			active.action = nil -- bị hủy giữa chừng
+		end
+	end
+	if inspecting and mine and (aiming or running or UIState.anyOpen()) then
+		stopInspect()
+	end
+
+	local action = active.action
+	local actionFrame = 0
+	if action then
+		actionFrame = (now - action.started) * action.rate * GunClip.FPS
+		if actionFrame >= action.clip.n - 1 then
+			if action.kind == "inspect" and mine then
+				stopInspect()
+			end
+			active.action = nil
+			action = nil
+		end
+	end
+
+	-- Phần dưới: hông và chân.
+	local name = "stand"
+	if crouching then
+		name = if moving then "crouchWalk" else "crouch"
+	elseif running then
+		name = "run"
+	elseif moving then
+		name = if aiming and clips.aimWalk then "aimWalk" else "walk"
+	end
+	local heading = if moving then math.atan2(-velocity.X, -velocity.Z) else 0
+	local direction = 1
+	if math.abs(heading) > math.rad(95) then
+		heading -= math.sign(heading) * math.pi
+		direction = -1
+	end
+	local limit = math.rad(Guns.hipTurn)
+	active.turn += (math.clamp(heading, -limit, limit) - active.turn) * math.min(1, dt * 10)
+	local moveClip = clips[name]
+	active.idle += dt
+	local moveFrame
+	if moving and moveClip.speed then
+		active.phase += dt * GunClip.FPS * direction * math.clamp(speed / moveClip.speed, 0.4, 1.6) / math.max(
+			1,
+			moveClip.n - 1
+		)
+		active.phase %= 1
+		moveFrame = active.phase * (moveClip.n - 1)
+	else
+		moveFrame = GunClip.frameAt(moveClip, active.idle)
+	end
+
+	-- Phần trên.
+	local upperKey, upperClip, upperFrame = name, moveClip, moveFrame
+	local fade = FADE.move
+	local partClip: GunClip.Clip?, partFrame = nil, 0
+	if aiming and clips.aim then
+		upperKey, upperClip = "aim", if moving and not crouching then clips.aimWalk or clips.aim else clips.aim
+		upperFrame = if upperClip == moveClip then moveFrame else 0
+	end
+	local fire = active.fire
+	if fire then
+		local elapsed = (now - fire.at) * fire.rate
+		local clip = clips.fire
+		if Guns.spin[active.gun.id] then
+			local frame = fireSpin(active, clip, fire, now)
+			if frame then
+				upperKey, upperClip, upperFrame, fade = "fire", clip, frame, FADE.action
+				partClip, partFrame = clip, frame
+			else
+				active.fire = nil
+			end
+		else
+			local aimed = aiming and clips.fireAim ~= nil
+			local body = if aimed then clips.fireAim else clip
+			local frame = GunClip.fireFrame(body, fire.shot, elapsed)
+			partClip, partFrame = clip, GunClip.actionFrame(clip, fire.shot, elapsed)
+			local over = frame >= body.n - 1 or (running and now - fire.at > Guns.fireHoldRunning)
+			if over then
+				active.fire = nil
+				partClip = nil
+			else
+				upperKey, upperClip, upperFrame, fade = if aimed then "fireAim" else "fire", body, frame, FADE.fire
+			end
+		end
+		shellAt(active, fire, now)
+	end
+	local lowerKey, lowerClip, lowerFrame, spin = name, moveClip, moveFrame, 0
+	if action then
+		upperKey, upperClip, upperFrame, fade = action.name, action.clip, actionFrame, FADE.action
+		partClip, partFrame = action.clip, actionFrame
+		if action.kind == "roll" then
+			lowerKey, lowerClip, lowerFrame, spin = action.name, action.clip, actionFrame, action.spin
+		end
+	end
+
+	-- Ngẩng, cúi theo hướng nhìn khi súng đang giơ lên bắn hay ngắm.
+	local wanted = 0
+	if fire or (aiming and action == nil) then
+		if mine then
+			local camera = workspace.CurrentCamera
+			wanted = if camera then math.asin(math.clamp(camera.CFrame.LookVector.Y, -1, 1)) else 0
+		elseif fire then
+			wanted = fire.pitch
+		end
+	end
+	local most = math.rad(Guns.pitchMax)
+	active.pitch += (math.clamp(wanted, -most, most) - active.pitch) * math.min(1, dt * 16)
+
+	local lift = CrouchController.lowered(player)
+	local lower = blend(active.lower, lowerKey, sample(active, lowerClip, lowerFrame, GunRig.LOWER), FADE.move, dt)
+	local upper = blend(active.upper, upperKey, sample(active, upperClip, upperFrame, GunRig.UPPER), fade, dt)
+	GunRig.apply(active.rig, lower, upper, {
+		pitch = active.pitch,
+		lift = lift,
+		turn = if spin ~= 0 or lowerKey == "roll" or lowerKey == "rollBack" then 0 else active.turn,
+		spin = spin,
+	}, active.grip)
+	GunMotion.apply(active.gun, partClip, partFrame, root.CFrame * CFrame.new(0, lift, 0), Tracers.folder())
+end
+
+function GunAnimController:Start()
+	Players.PlayerRemoving:Connect(drop)
+	CombatController.onShoot(function(direction: Vector3)
+		onShot(Players.LocalPlayer :: Player, direction)
+	end)
+	CombatController.onDry(function()
+		local state = states[Players.LocalPlayer :: Player]
+		if state and state.action == nil then
+			play(state, "dry", "dry")
+		end
+	end)
+	Net.event("ShotFired").OnClientEvent:Connect(function(shooter: any, _: any, direction: any)
+		local player = if typeof(shooter) == "Instance" and shooter:IsA("Model")
+			then Players:GetPlayerFromCharacter(shooter)
+			else nil
+		if player and player ~= Players.LocalPlayer then
+			onShot(player, if typeof(direction) == "Vector3" then direction else nil)
+		end
+	end)
+	local mode: string? = nil
+	CombatController.onState(function(incoming)
+		local state = states[Players.LocalPlayer :: Player]
+		if state and mode and incoming.fireMode and incoming.fireMode ~= mode and state.action == nil then
+			play(state, "mode", "mode")
+		end
+		mode = incoming.fireMode
+	end)
+	InputActions.bind("inspect", function(actionState: InputActions.State)
+		if actionState == "begin" then
+			startInspect()
+		end
+	end)
+
+	local failed: { [Player]: number } = {}
+	-- Sau khi hoạt ảnh mặc định của khung này đã tính xong, trước khi vật lý chạy (như CrouchController).
+	RunService.PreSimulation:Connect(function(dt: number)
+		for _, player in Players:GetPlayers() do
+			local ok, err = pcall(function()
+				update(player, dt)
+			end)
+			if not ok then
+				-- Một người lỗi không làm hỏng hoạt ảnh của người khác; ghi tối đa vài dòng.
+				failed[player] = (failed[player] or 0) + 1
+				if failed[player] <= 3 then
+					Log.error(`hoạt ảnh súng của {player.Name}: {err}`)
+				end
+			end
+		end
+	end)
+end
+
+return GunAnimController

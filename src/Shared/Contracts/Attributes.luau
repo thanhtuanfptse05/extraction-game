@@ -13,6 +13,8 @@ local Attributes = {
 	-- true: đang ngồi (D-106). Thiếu là đứng. Đặt: StanceService (Remote Crouch). Đọc: CrouchController của mọi máy
 	-- (vẽ tư thế ngồi).
 	Crouching = "Crouching",
+	-- true: đang ngắm. Đặt: StanceService (Remote Aim). Đọc: GunAnimController của mọi máy (giơ súng lên mặt).
+	Aiming = "Aiming",
 
 	-- Món đang cầm trên tay (D-022, D-083): "gun1" | "gun2" | "melee" | "light" | "" (tay không).
 	-- Đặt: WeaponService (luồng giáp, đạn và súng). Đọc: LightService, GearVisualService, máy người chơi.
@@ -22,6 +24,10 @@ local Attributes = {
 	-- Còn đang cầm súng lên tới thời điểm này (os.clock của server); trước đó chưa bắn được (D-022).
 	-- Đặt: WeaponService.
 	DrawUntil = "DrawUntil",
+	-- Đang thay đạn: cả lần thay dài bấy nhiêu giây; thiếu là không thay. ReloadEmpty: băng đã rỗng lúc bắt đầu thay.
+	-- Đặt: WeaponService. Đọc: GunAnimController của mọi máy (hoạt ảnh thay đạn co giãn theo số giây này).
+	ReloadFor = "ReloadFor",
+	ReloadEmpty = "ReloadEmpty",
 
 	-- Hệ số do trạng thái xấu đặt (D-021, D-033). Thiếu nghĩa là 1 hoặc false.
 	-- Đặt: StatusService (luồng trạng thái xấu). Đọc: MovementController, CombatController, WeaponService.

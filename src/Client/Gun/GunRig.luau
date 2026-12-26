@@ -1,0 +1,237 @@
+--!strict
+-- Đặt tư thế nhân vật R15 đang cầm súng tháo lắp: thân, đầu, chân theo rãnh của Models/GunClip, hai tay tự giải theo
+-- chỗ bàn tay nắm trên súng. Mỗi khung chỉ ghi Transform của khớp, nên không cần tải hoạt ảnh lên Roblox và áp được
+-- cho mọi vóc người. Cách giải tay chép đúng cách lúc dựng hoạt ảnh (khuỷu là bản lề, hướng khuỷu theo rãnh ER, EL).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local GunClip = require(ReplicatedStorage.Shared.Models.GunClip)
+local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
+
+export type Poses = { [string]: GunClip.Pose }
+type Joint = { object: any, c0: CFrame, c1: CFrame }
+type Arm = {
+	shoulder: Joint,
+	elbow: Joint,
+	wrist: Joint,
+	upper: Vector3, -- vai tới khuỷu, trong hệ cánh tay trên
+	lower: Vector3, -- khuỷu tới cổ tay, trong hệ cẳng tay
+}
+type Leg = { hip: Joint, knee: Joint, ankle: Joint }
+export type Rig = {
+	character: Model,
+	root: BasePart,
+	base: Joint,
+	waist: Joint,
+	neck: Joint,
+	right: Arm,
+	left: Arm,
+	legs: { R: Leg, L: Leg },
+	reach: number, -- tay dài gấp bao nhiêu lần khung chuẩn lúc dựng
+	height: number, -- chân dài gấp bao nhiêu lần khung chuẩn
+}
+export type Options = {
+	pitch: number, -- ngẩng (dương), radian: thân trên chịu một nửa, súng và đầu chịu nửa còn lại
+	lift: number, -- HumanoidRootPart đang bị hạ bấy nhiêu stud (ngồi)
+	turn: number, -- hông và chân xoay về hướng đi, radian
+	spin: number, -- cả người xoay (lăn sang ngang), radian
+}
+
+local GunRig = {}
+
+local ARM = 1.488 -- vai tới cổ tay của khung chuẩn
+
+GunRig.UPPER = { "UT", "HD", "GN", "HR", "HL", "ER", "EL" }
+GunRig.LOWER = { "LT", "1R", "1L", "2R", "2L", "3R", "3L" }
+
+local function joint(character: Model, partName: string, name: string): Joint?
+	local part = character:FindFirstChild(partName)
+	local found: any = part and part:FindFirstChild(name)
+	if found == nil then
+		return nil
+	end
+	if found:IsA("Motor6D") then
+		return { object = found, c0 = found.C0, c1 = found.C1 }
+	end
+	-- Avatar mới: AnimationConstraint nối hai Attachment, cũng có Transform.
+	if found:IsA("AnimationConstraint") and found.Attachment0 and found.Attachment1 then
+		return { object = found, c0 = found.Attachment0.CFrame, c1 = found.Attachment1.CFrame }
+	end
+	return nil
+end
+
+local function arm(character: Model, side: string): Arm?
+	local shoulder = joint(character, side .. "UpperArm", side .. "Shoulder")
+	local elbow = joint(character, side .. "LowerArm", side .. "Elbow")
+	local wrist = joint(character, side .. "Hand", side .. "Wrist")
+	if shoulder == nil or elbow == nil or wrist == nil then
+		return nil
+	end
+	return {
+		shoulder = shoulder,
+		elbow = elbow,
+		wrist = wrist,
+		upper = elbow.c0.Position - shoulder.c1.Position,
+		lower = wrist.c0.Position - elbow.c1.Position,
+	}
+end
+
+local function leg(character: Model, side: string): Leg?
+	local hip = joint(character, side .. "UpperLeg", side .. "Hip")
+	local knee = joint(character, side .. "LowerLeg", side .. "Knee")
+	local ankle = joint(character, side .. "Foot", side .. "Ankle")
+	if hip == nil or knee == nil or ankle == nil then
+		return nil
+	end
+	return { hip = hip, knee = knee, ankle = ankle }
+end
+
+-- nil khi nhân vật chưa nạp đủ khớp (thử lại khung sau).
+function GunRig.new(character: Model): Rig?
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local base = joint(character, "LowerTorso", "Root")
+	local waist = joint(character, "UpperTorso", "Waist")
+	local neck = joint(character, "Head", "Neck")
+	local right, left = arm(character, "Right"), arm(character, "Left")
+	local rightLeg, leftLeg = leg(character, "Right"), leg(character, "Left")
+	if root == nil or not root:IsA("BasePart") or base == nil or waist == nil or neck == nil then
+		return nil
+	end
+	if right == nil or left == nil or rightLeg == nil or leftLeg == nil then
+		return nil
+	end
+	local shin = rightLeg.ankle.c0.Position - rightLeg.knee.c1.Position
+	local thigh = rightLeg.knee.c0.Position - rightLeg.hip.c1.Position
+	return {
+		character = character,
+		root = root,
+		base = base,
+		waist = waist,
+		neck = neck,
+		right = right,
+		left = left,
+		legs = { R = rightLeg, L = leftLeg },
+		reach = math.clamp((math.abs(right.upper.Y) + math.abs(right.lower.Y)) / ARM, 0.6, 1.6),
+		height = math.clamp((math.abs(shin.Y) + math.abs(thigh.Y)) / 1.748, 0.6, 1.6),
+	}
+end
+
+local function rotation(pose: GunClip.Pose): CFrame
+	return CFrame.new(0, 0, 0, pose.qx, pose.qy, pose.qz, pose.qw)
+end
+
+-- Ghi Transform để phần con có hướng `child` khi phần cha có hướng `parent` (cùng hệ).
+local function turnTo(target: Joint, parent: CFrame, child: CFrame)
+	target.object.Transform = target.c0.Rotation:Inverse()
+		* parent.Rotation:Inverse()
+		* child.Rotation
+		* target.c1.Rotation
+end
+
+-- CFrame phần con khi khớp nối đúng chỗ và phần con có hướng `child`.
+local function follow(target: Joint, parent: CFrame, child: CFrame): CFrame
+	local pivot = parent * target.c0.Position
+	local turned = child.Rotation
+	return turned + (pivot - turned * target.c1.Position)
+end
+
+local function basis(first: Vector3, second: Vector3): CFrame
+	return CFrame.fromMatrix(Vector3.zero, first, second, first:Cross(second))
+end
+
+-- Tay hai đoạn: đưa cổ tay tới `target`, khuỷu nhô về phía `pole` (pole ngắn hơn STRAIGHT: khuỷu duỗi quá thẳng).
+local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3, hand: CFrame)
+	local shoulder = torso * limb.shoulder.c0.Position
+	local toward = target - shoulder
+	local distance = toward.Magnitude
+	if distance < 1e-3 then
+		return
+	end
+	local upper, lower = limb.upper, limb.lower
+	local side = upper.X + lower.X
+	local a = math.abs(upper.Y)
+	local b = math.sqrt(lower.Y ^ 2 + lower.Z ^ 2)
+	local lean = math.atan2(lower.Z, -lower.Y)
+	local longest = math.sqrt(side * side + (a + b) ^ 2) - 0.003
+	local shortest = math.sqrt(side * side + (a - b) ^ 2) + 0.02
+	local reach = math.clamp(distance, shortest, longest)
+	local open = math.acos(math.clamp((reach * reach - side * side - a * a - b * b) / (2 * a * b), -1, 1))
+	local bend = (if pole.Magnitude < GunClip.STRAIGHT then -open else open) + lean
+	local hinge = CFrame.Angles(bend, 0, 0)
+	local whole = (upper + hinge * lower).Unit
+	local elbow = Vector3.new(0, upper.Y, 0)
+	local across = (elbow - whole * elbow:Dot(whole)).Unit
+	local direction = toward / distance
+	local out = pole - direction * pole:Dot(direction)
+	if out.Magnitude < 1e-3 then
+		out = torso:VectorToWorldSpace(Vector3.new(0, -1, 0.3))
+		out -= direction * out:Dot(direction)
+	end
+	local upperTurn = basis(direction, out.Unit) * basis(whole, across):Inverse()
+	local lowerTurn = upperTurn * hinge
+	turnTo(limb.shoulder, torso, upperTurn)
+	turnTo(limb.elbow, upperTurn, lowerTurn)
+	turnTo(limb.wrist, lowerTurn, hand)
+end
+
+-- Đặt cả người theo hai lớp rãnh. `grip` là Motor6D nối bàn tay phải với súng (nil thì bỏ qua).
+function GunRig.apply(rig: Rig, lower: Poses, upper: Poses, options: Options, grip: Motor6D?)
+	-- Mọi CFrame dưới đây tính trong hệ của HumanoidRootPart.
+	local spin = CFrame.Angles(0, options.spin, 0)
+	local rest = rig.base.c0 * rig.base.c1:Inverse()
+	local hipTurn = CFrame.Angles(0, options.turn, 0)
+	local lt = lower.LT
+	local offset = Vector3.new(lt.x, lt.y, lt.z) * rig.height
+	local hips = spin * (hipTurn * rotation(lt)).Rotation
+	hips = hips + (rest.Position + spin * hipTurn * offset + Vector3.new(0, options.lift, 0))
+	rig.base.object.Transform = rig.base.c0:Inverse() * hips * rig.base.c1
+
+	local half = CFrame.Angles(options.pitch / 2, 0, 0)
+	local torsoTurn = spin * half * rotation(upper.UT)
+	turnTo(rig.waist, hips, torsoTurn)
+	local torso = follow(rig.waist, hips, torsoTurn)
+	turnTo(rig.neck, torso, half * torsoTurn * rotation(upper.HD))
+
+	for side, limb in rig.legs :: { [string]: Leg } do
+		for index, target in { limb.hip, limb.knee, limb.ankle } do
+			turnTo(target, CFrame.identity, rotation(lower[index .. side]))
+		end
+	end
+
+	local gunTurn = half * torsoTurn
+	local gn = upper.GN
+	local shoulder = torso * rig.right.shoulder.c0.Position
+	local gun = (gunTurn * rotation(gn)).Rotation + (shoulder + gunTurn * (Vector3.new(gn.x, gn.y, gn.z) * rig.reach))
+	local rightHand = GunModels.poseCFrame(upper.HR, 1)
+	local right = gun * rightHand
+	local left = gun * GunModels.poseCFrame(upper.HL, 1)
+	local er, el = upper.ER, upper.EL
+	solveArm(rig.right, torso, right * rig.right.wrist.c1.Position, gunTurn * Vector3.new(er.x, er.y, er.z), right)
+	solveArm(rig.left, torso, left * rig.left.wrist.c1.Position, gunTurn * Vector3.new(el.x, el.y, el.z), left)
+	if grip then
+		grip.Transform = grip.C0:Inverse() * rightHand:Inverse() * grip.C1
+	end
+end
+
+-- Trả nhân vật về cho hoạt ảnh mặc định.
+function GunRig.release(rig: Rig, grip: Motor6D?)
+	local list = { rig.base, rig.waist, rig.neck }
+	for _, limb in { rig.right, rig.left } do
+		table.insert(list, limb.shoulder)
+		table.insert(list, limb.elbow)
+		table.insert(list, limb.wrist)
+	end
+	for _, limb in rig.legs :: { [string]: Leg } do
+		table.insert(list, limb.hip)
+		table.insert(list, limb.knee)
+		table.insert(list, limb.ankle)
+	end
+	for _, item in list do
+		item.object.Transform = CFrame.identity
+	end
+	if grip and grip.Parent then
+		grip.Transform = CFrame.identity
+	end
+end
+
+return GunRig

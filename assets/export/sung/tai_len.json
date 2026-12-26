@@ -1,0 +1,288 @@
+{
+ "ak_47.glb": {
+  "assetId": "72091335212574",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "ac86a4156f65e089e1b3be33f23d5ab15782e25c",
+  "state": "xong",
+  "type": "Model"
+ },
+ "aug.glb": {
+  "assetId": "72145052522362",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "2fc73df949785ce2721e1f0e996bda74602a008b",
+  "state": "xong",
+  "type": "Model"
+ },
+ "awm.glb": {
+  "assetId": "106373080233710",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "e10439104a5420d5918290e018bca94533c7c53a",
+  "state": "xong",
+  "type": "Model"
+ },
+ "chung.glb": {
+  "assetId": "86068114948692",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "52b03b13fa0da3ad4d0cc21ef35075e6f19a1787",
+  "state": "xong",
+  "type": "Model"
+ },
+ "colt_python.glb": {
+  "assetId": "137084394214093",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "33aed2bd4879132e027e48c26e8dde7fbf894fc6",
+  "state": "xong",
+  "type": "Model"
+ },
+ "desert_eagle.glb": {
+  "assetId": "81208832897301",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "67999ebd8931da8ea75d819b0deababb89107560",
+  "state": "xong",
+  "type": "Model"
+ },
+ "glock_17.glb": {
+  "assetId": "79281729143987",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4ddb47ee30851793c080c9770398165c00eb2af1",
+  "state": "xong",
+  "type": "Model"
+ },
+ "hai_nong.glb": {
+  "assetId": "131231992732672",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "06224eb4ef8759231cbeac710384d4fc49900ad8",
+  "state": "xong",
+  "type": "Model"
+ },
+ "kar98k.glb": {
+  "assetId": "103824868511485",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8fbdc72cc1502a85b00829f242f6ec808388b011",
+  "state": "xong",
+  "type": "Model"
+ },
+ "kinh_ngam.glb": {
+  "assetId": "114556739770428",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "b0477f3a57d540b8cd3484903f9c1e1ca8077a34",
+  "state": "xong",
+  "type": "Model"
+ },
+ "m134.glb": {
+  "assetId": "114770532129223",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8709dd8b3c889718605426e4848d3a4cd534c931",
+  "state": "xong",
+  "type": "Model"
+ },
+ "m249.glb": {
+  "assetId": "125495841724049",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "6d991b81a93fe753850544e22a2ba59ed479ff8e",
+  "state": "xong",
+  "type": "Model"
+ },
+ "m4a1.glb": {
+  "assetId": "82956044442052",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "489a65dd4164551eb4b010c01802a14422b6fe49",
+  "state": "xong",
+  "type": "Model"
+ },
+ "mp5.glb": {
+  "assetId": "91043284416060",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "43f26ac775a079449af95ad1567a41b761b78d16",
+  "state": "xong",
+  "type": "Model"
+ },
+ "p90.glb": {
+  "assetId": "130728328148233",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "92bd08af19617f6ba42c363056e96b709d5f1b30",
+  "state": "xong",
+  "type": "Model"
+ },
+ "remington_870.glb": {
+  "assetId": "74186192728243",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "25d056939bcecc7fd0c57c3fbf6a84d5ab9f414e",
+  "state": "xong",
+  "type": "Model"
+ },
+ "rpk.glb": {
+  "assetId": "121778348206418",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "1224bdceee29e8d608e918f3a609338c2a74c0ab",
+  "state": "xong",
+  "type": "Model"
+ },
+ "scar_l.glb": {
+  "assetId": "112271286077532",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4df29cf882aef78fa50b04828caa0c8dccce11a1",
+  "state": "xong",
+  "type": "Model"
+ },
+ "spas_12.glb": {
+  "assetId": "90080760375362",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "65f69ddf1708324231a5907ded11502bdb8bb220",
+  "state": "xong",
+  "type": "Model"
+ },
+ "svd.glb": {
+  "assetId": "116857654553972",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "640896cc829d59140e5d492347295a2bcd2c0d67",
+  "state": "xong",
+  "type": "Model"
+ },
+ "uzi.glb": {
+  "assetId": "133387843639049",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "1b90a4110c61d8d4c125239594cdde89675b4519",
+  "state": "xong",
+  "type": "Model"
+ },
+ "vector.glb": {
+  "assetId": "87774375034396",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8cbba0ab783dd6488dd81ef4d2a535ba01e57c77",
+  "state": "xong",
+  "type": "Model"
+ }
+}
