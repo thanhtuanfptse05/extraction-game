@@ -1,5 +1,5 @@
 --!strict
--- Bộ ảnh xem trước trong Studio dùng chung một EditableImage cho cả danh mục F4.
+-- Mỗi nhóm ảnh xem trước trong Studio dùng chung một EditableImage cho tab Đồ vật.
 
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
@@ -7,20 +7,25 @@ local RunService = game:GetService("RunService")
 
 local DevCollectibleIcons = {}
 local PALETTE_BYTES = 256 * 4
-local atlas: Content? = nil
-local attempted = false
+type State = { content: Content?, attempted: boolean }
+local collectibles: State = { attempted = false }
+local materials: State = { attempted = false }
 
 function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
 	if not RunService:IsStudio() then
 		return false
 	end
-	local data = require(script.Parent.DevCollectibleIconData)
+	local isMaterialOrCash = string.match(code, "^[MN]%d+$") ~= nil
+	local data = if isMaterialOrCash
+		then require(script.Parent.DevMaterialIconData)
+		else require(script.Parent.DevCollectibleIconData)
+	local state = if isMaterialOrCash then materials else collectibles
 	local tileIndex = (data.byCode :: { [string]: number })[code]
 	if tileIndex == nil then
 		return false
 	end
-	if not attempted then
-		attempted = true
+	if not state.attempted then
+		state.attempted = true
 		local ok, content = pcall(function(): Content?
 			local size = Vector2.new(data.columns * data.tile, data.rows * data.tile)
 			local image = AssetService:CreateEditableImage({ Size = size })
@@ -39,10 +44,10 @@ function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
 			return Content.fromObject(image)
 		end)
 		if ok then
-			atlas = content
+			state.content = content
 		end
 	end
-	local content = atlas
+	local content = state.content
 	if not content then
 		return false
 	end

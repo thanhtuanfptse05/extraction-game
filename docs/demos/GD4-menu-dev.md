@@ -14,7 +14,8 @@
 ## Bản đồng bộ ExtractionDemo
 
 - Ba tab giữ nội dung, vị trí cuộn và mục đang chọn khi đổi qua lại trong cùng bố cục. Tab Súng cập nhật nhãn phụ kiện chỉ đổi chỉ số khi đổi ngôn ngữ.
-- Tab Đồ vật xem 200 ảnh sưu tầm đã duyệt qua một atlas cục bộ trong Studio. Dùng `python tools/economy/xuat-icon-studio.py` để tạo lại từ ảnh gốc với Pillow và Node có Zstandard. Tab vẫn dùng mã Roblox sẵn có nếu atlas không nạp được. Hiện có mã ảnh cho 6 vật liệu và 1 món tiền. 21 món vật liệu và tiền còn lại dùng nhãn tên.
+- Tab Đồ vật dùng hai atlas cục bộ cho Studio, gồm 200 ảnh sưu tầm đã duyệt và 21 ảnh vật liệu, tiền mới. Bảy ảnh vật liệu và tiền đã có mã Roblox được dùng trực tiếp. Đủ nguồn ảnh cho cả 228 món trong Studio. Ngoài Studio, thẻ dùng mã ảnh Roblox đã có.
+- 21 ảnh mới nằm ở `assets/export/icons/vat-lieu-tien/`. Tám ảnh chụp từ model của dự án, 13 ảnh chụp từ hình dựng riêng cho icon bằng `tools/icons/chup_vat_lieu_tien.py`. Chạy `python tools/economy/xuat-icon-studio.py` với Pillow và Node có Zstandard để đóng lại atlas từ ảnh gốc.
 - Tab Kinh tế hiển thị tên và mã món bị hở theo phép tính giá thử hiện tại.
 - Lượt đồng bộ này bỏ qua Play và kiểm thử theo yêu cầu của Tuán.
 
