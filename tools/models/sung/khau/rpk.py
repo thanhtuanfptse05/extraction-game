@@ -30,7 +30,7 @@ LOP='truong'
 VAT_LIEU_RIENG={'R_thep':dict(ten='Stamped Steel',kieu='thep',mau='5A5D62'),'R_toi':dict(ten='Dark Phosphate Steel',kieu='thep',mau='5A5D62'),'R_nong':dict(ten='Barrel Steel',kieu='thep',mau='55575C'),
                 'R_go':dict(ten='RPK Orange Walnut',kieu='go',mau='72432A',mau2='84502F'),'R_go2':dict(ten='Walnut Dark Grain',kieu='go',mau='5A3222',mau2='623826'),
                 'R_go3':dict(ten='Walnut Light Grain',kieu='go',mau='84502F',mau2='8E5833'),
-                'R_bakelit':dict(ten='Orange Bakelite',kieu='nhua',mau='A05A38'),'R_den':dict(ten='Grip Polymer',kieu='nhua',mau='36383A'),
+                'R_bakelit':dict(ten='Orange Bakelite',kieu='nhua',mau='8C4E32'),'R_den':dict(ten='Grip Polymer',kieu='nhua',mau='36383A'),
                 'R_nham':dict(ten='Grip Texture',kieu='nhua',mau='1E1F20'),'R_ranh':dict(ten='Groove Shadow',kieu='nhua',mau='141516'),
                 'R_khoa':dict(ten='Bolt Carrier',kieu='thep',mau='6E7075'),'R_cao_su':dict(ten='Eyecup Rubber',kieu='nhua',mau='1E1F20'),
                 'R_vo_kinh':dict(ten='Scope Body',kieu='thep',mau='595C5E'),'R_kinh':dict(ten='Scope Glass',kieu='trong',mau='0C2430',mo=.95)}   # mặt kính PSO in cùng vỏ (công cụ in bỏ qua chất K của món riêng)
@@ -548,14 +548,14 @@ TEN_MON={'than_may':'Thân máy','nap':'Nắp thân máy','khoa_nong':'Khóa nò
  'dan_dai':'Băng thép 40 viên','dan_cam':'Băng nhựa cam','dan_trong':'Trống đạn','dau_tron':'Vòng che ren','hong_pso':'Kính PSO kẹp hông'}
 TEN_CAU_HINH={'mac_dinh':'Mặc định','pso':'Kính PSO','hien_dai':'Hiện đại','gap':'Báng gập','giam_thanh':'Giảm thanh'}
 THAO=dict(nap=(0,0,.8),khoa_nong=(-.2,0,.55),can_chon=(0,-.5,0),co=(0,0,-.45),lay_bang=(0,0,-.5),tay_cam=(-.3,0,-1.0),nong=(1.2,0,0),ong_hoi=(.6,0,.7),
-          vong_op=(.6,0,-.5),de_ray=(0,0,.7),bang=(-1.6,0,0),op=(.5,0,-.9),dan=(.3,0,-1.4),dau=(1.2,0,0),kinh=(0,0,1.2),hong=(0,.9,.6))
+          vong_op=(1.2,0,0),de_ray=(0,0,.7),bang=(-1.6,0,0),op=(.5,0,-.9),dan=(.3,0,-1.4),dau=(1.2,0,0),kinh=(0,0,1.2),hong=(0,.9,.6))
 MO={'khoa_nong':(-.55,0,0),'nap':(-.35,0,.55),'dan':(.15,0,-1.0)}
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 35,5 độ, chúc 16,5 độ, gần như chiếu song song. Mốc a: tâm miệng nòng, b: trục nòng ở x = 0.
 ANH_MAU=dict(co=(1344,756),yaw=32.5,pitch=19.3,xa=100.0,nhin=(3.2,0,0),a=(6.4,0,0),b=(0,0,0),pa=(986.8,453.4),pb=(486.8,349.4),luoi=(0,6.6,-1.6,.8),den=((3.2,0,0),9.5),
              vung_than=(478,300,1000,486))
 # Mốc kiểm góc máy: điểm ảnh đo trên ảnh mẫu phóng to 5 lần.
 MOC=[((6.42,0,0),(987,454),'tâm miệng nòng'),((.12,-.16,.12),(489,345),'góc trên, sau, hông phải thân máy'),((.12,-.16,-.28),(489,381),'góc dưới, sau, hông phải thân máy'),
-     ((.43,-.12,-1.3),(516,479),'góc dưới, trước, mặt phải tay cầm'),((6.16,.05,.545),(973,399),'đỉnh tai đầu ruồi'),
+     ((.43,-.1,-1.4),(516,479),'góc dưới, trước, mặt phải tay cầm'),((6.16,.05,.545),(973,399),'đỉnh tai đầu ruồi'),
      ((2.66,-.16,-.255),(683.3,416.3),'góc dưới, trước, hông phải thân máy'),((2.66,.16,-.255),(699.3,408.3),'góc dưới, trước, hông trái thân máy')]
 # kiểu chụp "so": mỗi phụ kiện bày rời đúng chỗ của nó trong ảnh mẫu: điểm trên súng và điểm ảnh tương ứng
 BAY={'bang_go':((.12,0,-.09),(300,165.6)),'bang_gap':((.12,0,-.09),(262,297)),'bang_nhua':((.12,0,-.09),(221.7,418)),
