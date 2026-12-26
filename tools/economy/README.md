@@ -1,12 +1,15 @@
 # Bộ số kinh tế
 
-Nguồn của giá trị, hàng NPC bán, công thức chế và đồ tháo ra của mọi món. Trang xem và chỉnh: https://claude.ai/artifact/JK1X9DUUdjCrsW61mZiyR6 (dùng đúng hai tệp `may.js` và `mon.json` này).
+Bàn giao và việc còn lại: `docs/tasks/GD4-kinh-te.md`.
+
+Nguồn của giá trị, hàng NPC bán, công thức chế và đồ tháo ra của mọi món. Trang xem và chỉnh: https://claude.ai/artifact/JK1X9DUUdjCrsW61mZiyR6 (bản trong repo: mở `trang/index.html`).
 
 | Tệp | Việc |
 |---|---|
 | `may.js` | Số chung (`GOC`) và công thức tính giá, phép thử hở giá, phép thử tiền lời mỗi trận |
 | `mon.json` | Từng món: bậc, hệ số, nguồn, NPC bán ở mức quan hệ nào, chế từ gì, tháo ra gì |
-| `xuat.js` | Ghi `docs/design/GD4/kinh-te/so-kinh-te.json` và `bang-gia.md`. Thêm `--kiem` thì chỉ so, lệch hoặc có món hở giá thì báo |
+| `trang/` | Trang web xem mạng lưới và chỉnh số; `trang/mon.js` là tệp sinh. Trong repo, số chỉnh chỉ lưu ở trình duyệt đang mở. Khi cập nhật trang trên claude.ai, `index.html` ở đó gọi `may.js` thay vì `../may.js` |
+| `xuat.js` | Ghi `docs/design/GD4/kinh-te/so-kinh-te.json`, `bang-gia.md` và `trang/mon.js`. Thêm `--kiem` thì chỉ so, lệch hoặc có món hở giá thì báo |
 
 ```
 node tools/economy/xuat.js
