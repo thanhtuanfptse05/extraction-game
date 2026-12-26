@@ -27,10 +27,11 @@ from mathutils import Matrix,Vector
 TEN_KHAU='AK-47: súng trường thân thép dập'
 DAI=8.2
 LOP='truong'
-VAT_LIEU_RIENG={'R_thep':dict(ten='Stamped Steel',kieu='thep',mau='5F6166'),'R_sang':dict(ten='Bolt Steel',kieu='thep',mau='747579'),
-                'R_bakelit':dict(ten='Red Bakelite',kieu='nhua',mau='9C5230'),
-                'R_go':dict(ten='AK Birch',kieu='go',mau='8A4E2C',mau2='965A34'),'R_go2':dict(ten='AK Birch Dark',kieu='go',mau='70391F',mau2='7A4226'),
-                'R_go3':dict(ten='AK Birch Light',kieu='go',mau='9E6338',mau2='A66C42'),
+VAT_LIEU_RIENG={'R_thep':dict(ten='Stamped Steel',kieu='thep',mau='636566'),'R_sang':dict(ten='Bolt Steel',kieu='thep',mau='747579'),
+                'R_bakelit':dict(ten='Red Bakelite',kieu='nhua',mau='995738'),
+                'R_go':dict(ten='AK Birch',kieu='go',mau='7E4D33',mau2='885639'),'R_go2':dict(ten='AK Birch Dark',kieu='go',mau='693D27',mau2='72452D'),
+                'R_go3':dict(ten='AK Birch Light',kieu='go',mau='8D5C3C',mau2='956544'),
+                'R_vo_kinh':dict(ten='Scope Body',kieu='thep',mau='595C5E'),
                 'R_nhua':dict(ten='AK Polymer',kieu='nhua',mau='3E4246'),
                 'R_kinh':dict(ten='PSO Lens',kieu='trong',mau='1B4A6E',mo=.95),   # mặt kính in cùng vỏ (công cụ in bỏ qua chất K của món riêng)
                 'R_cao_su':dict(ten='Scope Rubber',kieu='nhua',mau='1E1F20'),
@@ -315,7 +316,7 @@ def kinh_pso(B,truc=(.2,-.17,.8)):
         _khe(k,X.tien([(dz+.285,.118),(dz+.292,.118)],(x(-.99),dy,0),'z',.001))
         for i in range(6):
             a=math.pi*2*i/6;_khe(k,X.tien([(dy-.35,.011),(dy-.32,.011)],(x(-1.04)+.085*math.cos(a),0,dz-.01+.085*math.sin(a)),'y',.001))
-    B.ra('vo_kinh','O',k,.004,18000)
+    B.ra('vo_kinh','R_vo_kinh',k,.004,18000)
     B.ra('mat_kinh','R_kinh',B.tien([(x(-.06),.138),(x(-.04),.138)],c,n=12),.003,600)
     B.ra('thi_kinh','R_kinh',B.tien([(x(-2.08),.145),(x(-2.06),.145)],c,n=12),.003,600)
     # chân: trụ kẹp dưới ống, chân đứng nghiêng ra trái, khung đế
@@ -504,8 +505,7 @@ def op_ray(B):
 def _nghieng(B,o,goc,y,z):
     """Xoay khối dựng quanh gốc theo trục X rồi dời tới (y,z)."""
     a=math.radians(goc)
-    if not B.net: o.data.transform(Matrix.Translation((0,y,z))@Matrix.Rotation(-a,4,'X'));return o
-    q=PN.quanh(o,-goc);return q.doi(0,y,z)
+    o.data.transform(Matrix.Translation((0,y,z))@Matrix.Rotation(-a,4,"X"));return o                                # ốp ray in từ chính nó nên chỉ có bản nhẹ
 
 # ---------------- băng đạn: số đo trong ảnh nhân 1,15 cho vừa hốc băng của thân ----------------
 BX,BZ,BW=X_BANG-.29,Z_DAY+.165,.097       # góc trên sau của băng, nửa bề dày
@@ -570,7 +570,11 @@ def dan_trong(B):
 def _nghieng2(B,o,goc,x,z):
     a=math.radians(goc)
     if not B.net: o.data.transform(Matrix.Translation((x,0,z))@Matrix.Rotation(a,4,'X'));return o
-    return PN.quanh(o,goc).doi(x,0,z)
+    f=X.F;C,Sn=math.cos(a),math.sin(a);P=[(v*C-w*Sn,v*Sn+w*C) for v in(o.lo[1],o.hi[1]) for w in(o.lo[2],o.hi[2])]
+    def g(u,v,w):
+        import numpy as np
+        u,v,w=np.broadcast_arrays(u-f(x),v,w-f(z));return _diem(o,u,v*f(C)+w*f(Sn),-v*f(Sn)+w*f(C))
+    return X.S(g,[x+o.lo[0],min(p[0] for p in P),z+min(p[1] for p in P)],[x+o.hi[0],max(p[0] for p in P),z+max(p[1] for p in P)])
 def dau_tron():
     r=khop.CO_NONG[LOP][0];ong(-.1,0,r+.004,r-khop.LAN,'R_thep',10)                                  # ốc che ren, trùm cổ nòng
 def dau_ruoi_bu(B):
