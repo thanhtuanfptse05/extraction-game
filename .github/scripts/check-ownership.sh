@@ -2,6 +2,7 @@
 # Kiểm tra PR chỉ sửa file trong vùng của người làm (xem docs/OWNERSHIP.md).
 # Claude và Codex cùng dùng một tài khoản GitHub, nên phân biệt theo tên nhánh:
 #   codex/*  : chỉ được sửa vùng của Codex
+#   codex/tiep-quan-*: việc Tuán giao Codex tiếp quản, sửa được mọi nơi trừ map, file luật, CI và cấu hình
 #   claude/* : được sửa assets/ (trừ maps) và tools/; src/Shared/Data chỉ trong PR đổi hợp đồng (có sửa Contracts/Version.luau)
 #              Ngoại lệ GĐ1 đến GĐ4 (kế hoạch triển khai mục 9 điểm 6): nhánh claude/gd1-* đến claude/gd4-* được sửa
 #              src/Shared/Data (dữ liệu mẫu do Claude viết tới hết GĐ4)
@@ -28,7 +29,7 @@ is_codex_zone() {
 # File cả hai bên được thêm dòng
 is_shared_file() {
 	case "$1" in
-	docs/contract-requests.md | docs/DEVLOG.md) return 0 ;;
+	docs/contract-requests.md | docs/DEVLOG.md | docs/TIEN-DO.md | docs/design/quyet-dinh-moi.md) return 0 ;;
 	*) return 1 ;;
 	esac
 }
@@ -36,6 +37,14 @@ is_shared_file() {
 is_codex_only_zone() {
 	case "$1" in
 	src/Shared/Data/* | docs/demos/X*) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+# Vùng Codex được sửa khi tiếp quản một việc (docs/OWNERSHIP.md, mục Ngoại lệ)
+is_takeover_zone() {
+	case "$1" in
+	assets/maps/* | docs/OWNERSHIP.md) return 1 ;;
+	src/* | tests/* | scripts/* | docs/* | assets/* | tools/*) return 0 ;;
 	*) return 1 ;;
 	esac
 }
@@ -61,6 +70,10 @@ while IFS= read -r file; do
 	[ -z "$file" ] && continue
 	# File giữ thư mục trống (.gitkeep, init.meta.json của Folder), ai thêm cũng được.
 	case "$file" in */.gitkeep | */init.meta.json) continue ;; esac
+	if [[ "$BRANCH" == codex/tiep-quan-* ]]; then
+		is_takeover_zone "$file" || violations+=("$file (Codex tiếp quản cũng không được sửa)")
+		continue
+	fi
 	if is_shared_file "$file"; then
 		continue
 	fi

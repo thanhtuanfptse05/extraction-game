@@ -1,7 +1,8 @@
 # Danh sách task
 
 Tuán giữ file này. Mã: S = khung, A = bản chơi thử map xám (chặng A), G = lộ trình cũ, GĐ = giai đoạn của
-[Kế hoạch triển khai cả game](https://claude.ai/artifact/B8rdkmC7S5w87NKb5Lgm5j), X = Codex, T = Tuán.
+[Kế hoạch triển khai cả game](ke-hoach-trien-khai.md), X = Codex, T = Tuán.
+Hôm nay đang ở đâu và làm gì tiếp: [TIEN-DO.md](TIEN-DO.md).
 Trạng thái: Chờ phiếu → Phiếu chờ duyệt → Đang làm → Chờ demo → Xong.
 
 ## Đã xong
@@ -19,7 +20,7 @@ Trạng thái: Chờ phiếu → Phiếu chờ duyệt → Đang làm → Chờ 
 | A8 | Đói và khát | Claude | Xong (PR 10) | docs/demos/A8-doi-khat.md |
 | A9 | Sửa theo bảng đối chiếu thông số | Claude | Xong (PR 14, 15, 16) | docs/demos/A9-sua-theo-doi-chieu.md |
 | G2.1 | Nền lưu dữ liệu (ProfileStore, khóa phiên, kho Dev riêng) | Claude | Xong (PR 12); lưu thật đã thử trong GĐ0 | docs/demos/G2.1-nen-luu-du-lieu.md |
-| X1 | Dựng hình khối súng trường mẫu | Codex | Đang làm (PR 18) | docs/tasks/X1-wpn-rifle-sample.md |
+| X1 | Dựng hình khối súng trường mẫu | Codex | Dừng (PR 18 đóng, không merge; súng dựng lại hết ở GĐ4) | docs/tasks/X1-wpn-rifle-sample.md |
 
 ## GĐ0. Dọn nền (Tuán bảo bắt đầu 19/12, xong 19/12)
 
@@ -91,3 +92,19 @@ Phiếu giai đoạn: docs/demos/GD3-to-chuc-tran-pve.md. Ba luồng Claude mớ
 | GĐ3.13 | Sửa các lỗi nhỏ còn mở từ lượt rà soát code | Điều phối GĐ3 | Xong (Studio) | PR 169 (GD3.13-loi-nho-con-mo.md) |
 
 Game Dev riêng tư chạy main 0da55b7 (GĐ3.0 đến GĐ3.13) từ 00:15 ngày 24/12/2026. Còn lại của GĐ3: Tuán chơi thử hai tài khoản.
+
+## GĐ4. Hệ item thật, kinh tế và tiến trình (Tuán xác nhận phạm vi 24/12)
+
+Bản yêu cầu: docs/design/GD4/ban-yeu-cau.md. Thiết kế và duyệt hết rồi mới code; chưa dòng code nào của GĐ4 vào main.
+
+| Mã | Việc | Ai | Trạng thái | Phiếu / brief |
+|---|---|---|---|---|
+| GĐ4-TK1 | Đồ sưu tầm, vật liệu, tiền: danh mục, icon, model | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/do-suu-tam.md |
+| GĐ4-TK2 | Đồ tiêu hao: danh mục, icon, model, hoạt ảnh | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/do-tieu-hao.md |
+| GĐ4-TK3 | Trang bị: giáp, mũ, balo, túi đeo ngực, đồ sửa | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/trang-bi.md |
+| GĐ4-TK4 | Đồ ném và cận chiến | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/do-nem-can-chien.md |
+| GĐ4-TK5 | 20 khẩu súng, phụ kiện: model, hoạt ảnh, đưa vào Roblox | Claude | Đang làm (PR 176) | docs/demos/GD4-dua-sung-vao-game.md (trong PR 176) |
+| GĐ4-SÚNG | Chỉ số súng, phụ kiện, menu chỉnh súng | Codex hoặc Claude | Phiếu chờ duyệt (PR 177) | docs/tasks/GD4-chinh-sung.md (trong PR 177) |
+| GĐ4-TK6 | Kinh tế: thương nhân, bàn chế, công thức, giá, nhiệm vụ, kỹ năng, khu y tế, quán rượu | Chưa giao | Chờ xong súng | docs/design/GD4/can-cu-ban-npc.md |
+| GĐ4.0 đến GĐ4.6 | Code GĐ4 | Chưa giao | Chờ thiết kế GĐ4 duyệt hết | docs/ke-hoach-trien-khai.md |
+| MAP | Làm lại map Hồ Marlow và hòm loot (làm sớm cho GĐ5) | Claude | Xong ở Map Test 1, chờ merge (PR 175) | |

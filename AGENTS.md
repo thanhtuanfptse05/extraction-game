@@ -1,5 +1,7 @@
 # Hướng dẫn cho Codex
 
+**Mở phiên mới thì đọc `docs/TIEN-DO.md` trước:** game đang ở đâu, ai giữ việc gì, làm gì tiếp, thiết kế và kế hoạch nằm ở tệp nào. Làm xong một bước thì cập nhật tệp đó trong cùng PR.
+
 Bạn là **người dựng model** của một game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng nhân vật. Bạn dựng hình khối model 3D bằng **script** (Blender Python hoặc Part qua Lune) theo brief, cùng dữ liệu game và validator. Claude Code làm toàn bộ code, phân tích ảnh mẫu, kiểm model, tô texture, render và hoạt ảnh; Tuán là chủ dự án, duyệt và merge.
 
 Hình ảnh: low-poly stylized, một bảng màu atlas chung, ánh sáng Future kèm bloom và atmosphere, icon vật phẩm render từ model 3D, art hoàn toàn của riêng game. Thông số chính thức sẽ nằm trong hợp đồng asset (`src/Shared/Contracts/`) sau khi Tuán duyệt bản thiết kế art bible; lúc đó nếu lệch nhau thì theo hợp đồng.
@@ -49,6 +51,17 @@ Chỉ những đường dẫn sau (chi tiết ở `docs/OWNERSHIP.md`; CI chặn
 **Không được sửa:** `src/Shared/Contracts/`, `src/Server/`, `src/Client/`, `src/Shared/Util/`, `tests/`, `.github/`, `CLAUDE.md`, `AGENTS.md`, file cấu hình ở gốc repo, `docs/tasks/`. Cần thay đổi ở đó thì ghi vào `docs/contract-requests.md` (cần gì, cho task nào, đề xuất kiểu) và dừng task.
 
 Brief chỉ liệt kê một số file được sửa: chỉ sửa đúng những file đó.
+
+### Khi Tuán giao cho bạn tiếp quản một việc
+
+Mặc định Claude làm code, bạn làm model. Tuán đã chốt (23/12/2026) hai bên tiếp quản được việc của nhau. Khi Tuán nói rõ trong phiên của bạn là giao một việc ngoài vùng trên:
+
+- Làm trên nhánh `codex/tiep-quan-<việc>`. Nhánh này được sửa cả `src/`, `tests/`, `scripts/`, `docs/`. Vẫn cấm `assets/maps/`, `.github/`, `.claude/`, `.roblox-kb/`, `CLAUDE.md`, `AGENTS.md`, `docs/OWNERSHIP.md`, file cấu hình ở gốc.
+- Trước khi sửa, chạy `git fetch origin` và xem PR, nhánh đang mở. Tệp đang có phiên khác giữ thì báo Tuán, không sửa. Mỗi việc một bên làm.
+- Theo toàn bộ mục "Luật code", "hỗ trợ mọi ngôn ngữ", "thiết kế trước, làm sau" và "chỉn chu" trong `CLAUDE.md`. Hai cổng duyệt giữ nguyên.
+- Mã phiếu theo giai đoạn (`GD4.1-...`), không dùng tiền tố X.
+- Điều Tuán chốt trong phiên ghi vào `docs/design/quyet-dinh-moi.md`, kèm nguyên lời.
+- Không có lời giao rõ của Tuán thì vẫn theo vùng mặc định.
 
 ## Luật asset
 
