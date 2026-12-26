@@ -6,7 +6,9 @@
 --   * B đổi chế độ bắn (D-022; phím đề xuất của phiếu GĐ1.3). Một phát: mỗi lần bấm một viên; loạt: mỗi lần
 --     bấm đủ số viên của loạt; liên thanh: giữ là bắn. Đổi sang ô súng thì chờ cầm súng lên rồi mới bắn.
 --   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
---   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), ngắm giảm một nửa, bắn liên tục tản thêm, có giật.
+--   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), nâng ngắm dần thì chụm dần về spread.aim, bắn liên tục tản thêm, có giật.
+--   * GĐ4-SÚNG: đang chạy nhanh mà bóp cò thì chờ giơ súng (sprintFireDelay); M134 chờ quay nòng (spinUpTime). Server đo
+--     cùng thời gian đó từ Remote Trigger. Số súng đọc qua Util/LiveGuns.
 --   * Máy người chơi vẽ vệt đạn ngay, từ đầu nòng tới chỗ viên đạn chạm; server cho viên đạn bay thật và quyết định trúng hay trượt.
 --   * Căn cứ (GĐ2.7): súng chỉ lên tay trong khu tập bắn (server quyết); ở đó bắn không tốn đạn, băng rỗng vẫn bắn
 --     (Util/Range).
@@ -22,7 +24,9 @@ local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
@@ -43,6 +47,7 @@ export type WeaponState = {
 	magazine: number?,
 	reserve: number?,
 	reloadLeft: number?,
+	reloadTotal: number?, -- cả lần thay đạn đang chạy dài bấy nhiêu giây
 	reloadEnds: number?, -- giờ máy người chơi (os.clock) khi thay đạn xong
 	ammo: string?, -- id món đạn sẽ nạp ở lần thay tới (đã chọn bằng nút đổi cấp đạn)
 	magAmmo: string?, -- id món đạn đang nằm trong băng
@@ -52,6 +57,7 @@ export type WeaponState = {
 	-- Chỉ có trong lần gửi ngay sau lần thay đạn đã trả đạn cũ khỏi băng (đổi cấp đạn); `dropped` viên không vừa
 	-- balo đã vào rương đồ rơi (Contracts/Remotes, WeaponState).
 	unloaded: { ammo: string, count: number, dropped: number }?,
+	trial: boolean?, -- đang cầm súng thử của menu chỉnh súng: thay đạn không tốn đạn
 }
 
 local CombatController = { Places = { "base", "raid" } } -- căn cứ: chỉ trong khu tập bắn (docs/places.md)
@@ -63,6 +69,9 @@ local aiming = false -- đang thật sự nhìn qua kính
 local aimHeld = false -- đang giữ nút ngắm: lúc thay đạn, kéo khóa thì tạm rời góc ngắm rồi tự trở lại
 local bloom = 0
 local lastShot = -math.huge
+local fireDue = 0 -- giờ phát kế tiếp theo đúng nhịp
+local readyAt = 0 -- giơ súng lúc đang chạy, quay nòng: từ lúc này mới bắn được
+local triggerSent = false
 local lastMelee = -math.huge
 local drawEnds: number? = nil -- giờ máy người chơi khi cầm súng lên xong
 local random = Random.new()
@@ -126,7 +135,7 @@ end
 local function gunDef(): Types.GunDef?
 	local id = state.item
 	local def = if id then Items.byId[id] else nil
-	return if def and def.weapon then Weapons.guns[def.weapon] else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
 end
 
 local function meleeDef(): Types.MeleeDef?
@@ -170,7 +179,7 @@ function CombatController.currentSpread(): number
 	if MovementController.isCrouching() then
 		mul *= Movement.crouch.spreadMul -- ngồi bắn chuẩn hơn (D-106)
 	end
-	return CombatMath.spread(gun, posture, aiming, bloom) * mul
+	return CombatMath.spread(gun, posture, CameraController.aimProgress(), bloom, Config.aimBloomMul) * mul
 end
 
 function CombatController.isAiming(): boolean
@@ -200,7 +209,43 @@ local function heldMuzzle(model: Instance): Vector3?
 	return if muzzle and muzzle:IsA("Attachment") then muzzle.WorldPosition else nil
 end
 
+-- Chế độ bắn đang chọn của khẩu đang cầm.
+local function modeOf(gun: Types.GunDef): Types.FireMode
+	local modes: { Types.FireMode } = gun.fireModes
+	for index = 1, #modes do
+		if modes[index] == state.fireMode then
+			return modes[index]
+		end
+	end
+	return modes[1]
+end
+
+-- Báo server bóp cò, nhả cò, và tính lúc bắn được: đang chạy nhanh mà súng chưa giơ thì chờ, M134 chờ quay nòng.
+local function sendTrigger(value: boolean)
+	local gun = gunDef()
+	value = value and gun ~= nil
+	if value == triggerSent then
+		return
+	end
+	triggerSent = value
+	Net.event("Trigger"):FireServer(value)
+	MovementController.setSpinning(value and gun ~= nil and gun.spinUpTime ~= nil)
+	if not value or gun == nil then
+		return
+	end
+	local now = os.clock()
+	local wait = 0
+	if MovementController.isSprinting() and now - lastShot > Config.raisedFor then
+		wait = gun.sprintFireDelay
+	end
+	readyAt = now + math.max(wait, gun.spinUpTime or 0)
+end
+
 local function shoot(gun: Types.GunDef)
+	local mode: Types.FireMode = modeOf(gun)
+	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true
+	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then state.mag else nil)
+	gun = CombatMath.volley(gun, rounds, Config.bothBarrelsMul)
 	local model, _, head = character()
 	if model == nil or head == nil then
 		return
@@ -229,15 +274,19 @@ local function shoot(gun: Types.GunDef)
 	else
 		-- Súng săn: vẽ từng viên chì; server tự tỏa viên chì và quyết định trúng.
 		local finalLook = CFrame.lookAt(Vector3.zero, final)
+		local wide, tall = CombatMath.pelletCone(gun)
 		for _ = 1, pellets do
-			local py, pp = CombatMath.coneOffset(gun.pelletSpread or 0, random:NextNumber(), random:NextNumber())
+			local py, pp = CombatMath.ovalOffset(wide, tall, random:NextNumber(), random:NextNumber())
 			local pellet = (finalLook * CFrame.Angles(pp, py, 0)).LookVector
 			Tracers.fire(model, origin, pellet, gun.bulletSpeed, gun.range, muzzle)
 		end
 	end
-	state.mag = Range.afterShot(state.mag, Range.usesAmmo(Place.role()))
+	for _ = 1, rounds do
+		state.mag = Range.afterShot(state.mag, usesAmmo)
+	end
 	bloom = CombatMath.addBloom(gun, bloom)
-	CameraController.kick(gun.recoilPitch, (random:NextNumber() * 2 - 1) * gun.recoilYaw)
+	local up, side = CombatMath.recoil(gun, mode)
+	CameraController.kick(up, (random:NextNumber() * 2 - 1) * side, gun.recoilRecover)
 	notify()
 end
 
@@ -250,13 +299,13 @@ local function cycling(gun: Types.GunDef, now: number): boolean
 		return false
 	end
 	local since = now - lastShot
-	return since > Guns.cycleDelay and since < CombatMath.fireInterval(gun.rpm) - 0.15
+	return since > Guns.cycleDelay and since < CombatMath.fireInterval(CombatMath.rpmOf(gun, modeOf(gun))) - 0.15
 end
 
 local function refreshAim()
 	local gun = gunDef()
 	local now = os.clock()
-	local wanted = aimHeld and gun ~= nil
+	local wanted = aimHeld and gun ~= nil and gun.aimTime ~= nil
 	if wanted and gun then
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
 		wanted = not reloading and not cycling(gun, now)
@@ -284,7 +333,11 @@ local function step(dt: number)
 			return
 		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		if not Range.canFire(state.mag, Range.usesAmmo(Place.role())) then
+		local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true
+		if reloading and gun.reloadPerShell and (state.mag or 0) > 0 then
+			reloading = false -- nạp từng viên: bắn là ngắt nạp
+		end
+		if not Range.canFire(state.mag, usesAmmo) then
 			shotsLeft = 0
 			if not reloading and now - lastDry > 0.4 then
 				lastDry = now
@@ -294,7 +347,16 @@ local function step(dt: number)
 			end
 			return
 		end
-		if not reloading and CombatMath.drawn(now, drawEnds) and now - lastShot >= CombatMath.fireInterval(gun.rpm) then
+		if reloading or not CombatMath.drawn(now, drawEnds) or now < readyAt then
+			return
+		end
+		local interval = CombatMath.fireInterval(CombatMath.rpmOf(gun, modeOf(gun)))
+		-- Súng bắn dày hơn khung hình thì một khung có thể nổ hai phát; tới muộn không quá một nhịp thì giữ đúng nhịp.
+		for _ = 1, 2 do
+			if now < fireDue or shotsLeft <= 0 or not Range.canFire(state.mag, usesAmmo) then
+				break
+			end
+			fireDue = math.max(fireDue, now - interval) + interval
 			lastShot = now
 			shotsLeft -= 1
 			shoot(gun)
@@ -311,8 +373,16 @@ local function step(dt: number)
 	end
 end
 
+-- Tốc độ đi và thời gian nâng ngắm theo khẩu đang cầm; gọi lại khi đổi món hay khi số súng đổi.
+local function refreshGun()
+	local gun = gunDef()
+	MovementController.setGun(if gun then gun.moveMul else 1, if gun then gun.aimWalkMul else nil)
+	CameraController.setAimTime(if gun and gun.aimTime then gun.aimTime else 0.1)
+end
+
 local function setAiming(value: boolean)
-	local held = value and gunDef() ~= nil
+	local gun = gunDef()
+	local held = value and gun ~= nil and gun.aimTime ~= nil
 	if held ~= aimHeld then
 		Net.event("Aim"):FireServer(held)
 	end
@@ -336,16 +406,20 @@ end
 -- không có ngắm, thay đạn, đổi chế độ.
 local function refreshAvailable()
 	local model = (Players.LocalPlayer :: Player).Character
-	local allowed = Place.role() ~= "base" or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
+	local allowed = Place.role() ~= "base"
+		or state.trial == true -- súng thử của menu dev ra tay ở mọi chỗ
+		or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
 	if model and model:GetAttribute(Attributes.Downed) == true then
 		allowed = false
 		triggerHeld = false
 		shotsLeft = 0 -- loạt đang bắn dở cũng dừng
+		sendTrigger(false)
 	end
-	local gun = allowed and gunDef() ~= nil
+	local def = gunDef()
+	local gun = allowed and def ~= nil
 	InputActions.setAvailable("weapon", allowed)
 	InputActions.setAvailable("fire", allowed and (gun or meleeDef() ~= nil))
-	InputActions.setAvailable("aim", gun)
+	InputActions.setAvailable("aim", gun and def ~= nil and def.aimTime ~= nil)
 	InputActions.setAvailable("reload", gun)
 	InputActions.setAvailable("fire_mode", gun)
 	InputActions.setAvailable("ammo_tier", gun)
@@ -361,8 +435,13 @@ function CombatController:Start()
 		state.reloadEnds = if type(incoming.reloadLeft) == "number" then os.clock() + incoming.reloadLeft else nil
 		drawEnds = if type(incoming.drawLeft) == "number" then os.clock() + incoming.drawLeft else nil
 		state.drawEnds = drawEnds
+		refreshGun()
 		if slotChanged then
+			-- Đổi món thì phải bóp cò lại (server cũng coi như đã nhả).
 			bloom = 0
+			shotsLeft = 0
+			fireDue = 0
+			sendTrigger(false)
 			setAiming(aimHeld)
 		end
 		refreshAvailable()
@@ -388,9 +467,8 @@ function CombatController:Start()
 	bind("fire", function(begin: boolean)
 		triggerHeld = begin and canAct()
 		local gun = gunDef()
-		local mode: Types.FireMode = if gun
-			then (if table.find(gun.fireModes, state.fireMode :: any) then state.fireMode :: any else gun.fireModes[1])
-			else "semi"
+		local mode: Types.FireMode = if gun then modeOf(gun) else "semi"
+		sendTrigger(triggerHeld)
 		if triggerHeld then
 			shotsLeft = CombatMath.shotsPerPull(mode, if gun then gun.burstCount else nil)
 		elseif mode == "auto" then
@@ -445,12 +523,18 @@ function CombatController:Start()
 		if UIState.anyOpen() then
 			triggerHeld = false
 			shotsLeft = 0
+			sendTrigger(false)
 			-- Trả cả trạng thái giữ của hành động: ngắm trên điện thoại là chạm bật, chạm tắt nên không có lần nhả.
 			InputActions.trigger("aim", "end")
 			setAiming(false)
 		end
 	end)
 
+	LiveGuns.onChanged(function()
+		refreshGun()
+		refreshAvailable()
+		notify()
+	end)
 	RunService.Heartbeat:Connect(step)
 end
 

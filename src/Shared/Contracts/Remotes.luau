@@ -15,7 +15,9 @@ export type RemoteSpec = {
 
 local Remotes: { [string]: RemoteSpec } = {
 	-- Chiến đấu (A4)
-	Fire = { direction = "toServer", args = { "origin: Vector3", "direction: Vector3 (đơn vị)" }, rate = 15 },
+	Fire = { direction = "toServer", args = { "origin: Vector3", "direction: Vector3 (đơn vị)" }, rate = 30 },
+	-- GĐ4-SÚNG: bóp cò, nhả cò. Server đo thời gian giơ súng lúc đang chạy và quay nòng M134 từ lúc bóp cò.
+	Trigger = { direction = "toServer", args = { "held: boolean" }, rate = 40 },
 	Reload = { direction = "toServer", args = {}, rate = 4 },
 	Melee = { direction = "toServer", args = { "direction: Vector3 (đơn vị)" }, rate = 4 },
 	Equip = { direction = "toServer", args = { 'slot: "gun1" | "gun2" | "melee"' }, rate = 8 },
@@ -40,7 +42,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	WeaponState = {
 		direction = "toClient",
 		args = {
-			"state: { slot, item, mag, magazine, reserve, reloadLeft, ammo, magAmmo, fireMode, drawLeft, unloaded? }",
+			"state: { slot, item, mag, magazine, reserve, reloadLeft, reloadTotal, ammo, magAmmo, fireMode, drawLeft, unloaded?, trial? }",
 		},
 	},
 
@@ -237,6 +239,21 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Chết hay rút trước: xem đồng đội `target` (userId), nil = thôi xem. Server đặt ReplicationFocus. Về căn cứ thì
 	-- dùng ReturnToBase như cũ.
 	WatchMate = { direction = "toServer", args = { "target: number? (userId)" }, rate = 4 },
+
+	-- GĐ4-SÚNG: menu chỉnh súng, chỉ ở game Dev và Studio (GunTuningService; game chính không nhận lệnh này).
+	--   "hello": xin trạng thái; "enable": id = bật hay tắt số đã chỉnh; "take": đưa khẩu vào tay.
+	--   "nudge": id = mã chỉ số, value = số bước; "set": value = số mới; "reset": về gốc một chỉ số.
+	--   "item": lắp hay tháo phụ kiện id; "select": id = bản (0 là bản gốc); "new", "save": lưu bản.
+	TuneGun = {
+		direction = "toServer",
+		args = { "action: string", "gun: string?", "id: (string | number | boolean)?", "value: number?" },
+		rate = 25,
+	},
+	-- `guns` chỉ có khẩu vừa đổi (lần đầu: mọi khẩu khác bản gốc). Người không được phép chỉ nhận số đang dùng.
+	TuneState = {
+		direction = "toClient",
+		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
+	},
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

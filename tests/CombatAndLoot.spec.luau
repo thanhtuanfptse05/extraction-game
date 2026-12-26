@@ -28,13 +28,21 @@ return function(t)
 		t.eq(h, 50)
 	end)
 
-	t.test("độ lệch: đứng < đi < chạy, ngắm giảm một nửa", function()
-		t.eq(CombatMath.spread(rifle, "stand", false, 0), 0.5)
-		t.eq(CombatMath.spread(rifle, "walk", false, 0), 1.5)
-		t.eq(CombatMath.spread(rifle, "sprint", false, 0), 4)
-		t.eq(CombatMath.spread(rifle, "walk", true, 0), 0.75)
-		t.eq(CombatMath.spread(rifle, "stand", false, 1), 1.5)
-	end)
+	t.test(
+		"độ lệch: đứng < đi < chạy; ngắm xong thì theo spread.aim, đang nâng thì ở giữa",
+		function()
+			local gun = table.clone(rifle)
+			gun.spread = { stand = 2, walk = 3, sprint = 6, aim = 0.2 }
+			t.eq(CombatMath.spread(gun, "stand", 0, 0, 0.4), 2)
+			t.eq(CombatMath.spread(gun, "walk", 0, 0, 0.4), 3)
+			t.eq(CombatMath.spread(gun, "sprint", 0, 0, 0.4), 6)
+			t.eq(CombatMath.spread(gun, "stand", 0, 1, 0.4), 3)
+			t.ok(math.abs(CombatMath.spread(gun, "walk", 1, 1, 0.4) - 0.6) < 1e-9, "ngắm: 0,2 cộng 40% độ nở")
+			t.ok(math.abs(CombatMath.spread(gun, "stand", 0.5, 0, 0.4) - 1.1) < 1e-9)
+			gun.spread = { stand = 2, walk = 3, sprint = 6 }
+			t.eq(CombatMath.spread(gun, "stand", 1, 0, 0.4), 2, "khẩu không ngắm được thì như bắn hông")
+		end
+	)
 
 	t.test("tản tăng có trần, hồi về 0", function()
 		local b = 0

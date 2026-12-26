@@ -57,6 +57,9 @@ local rolling = false
 local crouching = false
 local sprintHeld = false -- đang giữ hành động "sprint" (Shift, khóa chạy)
 local lastRoll = -math.huge
+local gunMoveMul = 1 -- khẩu đang cầm nặng thì đi, chạy chậm (GunDef.moveMul); 1 khi không cầm súng
+local gunAimMul = Combat.aimWalkMul -- nhân tốc độ đi khi ngắm, có thể riêng từng khẩu
+local spinning = false -- nòng M134 đang quay hay đang bắn: đi chậm, không chạy, không lăn
 local character: Model? = nil
 local listeners: { (Status) -> () } = {}
 
@@ -86,7 +89,7 @@ function MovementController.status(): Status
 		rolling = rolling,
 		rollWait = Stamina.rollReadyIn(now, lastRoll, Config.rollDuration, Config.rollCooldown),
 		rollReady = Stamina.rollReadyFraction(now, lastRoll, Config.rollDuration, Config.rollCooldown),
-		rollBlocked = statusFlag(Attributes.StatusNoRoll),
+		rollBlocked = statusFlag(Attributes.StatusNoRoll) or spinning,
 	}
 end
 
@@ -106,6 +109,16 @@ end
 -- A4: đang ngắm thì đi chậm lại.
 function MovementController.setAiming(value: boolean)
 	aiming = value
+end
+
+-- GĐ4-SÚNG: tốc độ theo khẩu đang cầm. `aimMul` nil thì theo số chung.
+function MovementController.setGun(moveMul: number, aimMul: number?)
+	gunMoveMul = moveMul
+	gunAimMul = aimMul or Combat.aimWalkMul
+end
+
+function MovementController.setSpinning(value: boolean)
+	spinning = value
 end
 
 -- A4: đang chạy nhanh (độ lệch súng lớn nhất).
@@ -241,7 +254,7 @@ local function roll()
 		return
 	end
 	-- Người gục không lăn (D-101): lực đẩy đặt ở máy này nên phải chặn ở đây, server chỉ chặn phần né đòn.
-	if statusFlag(Attributes.StatusNoRoll) or statusFlag(Attributes.Downed) then
+	if statusFlag(Attributes.StatusNoRoll) or statusFlag(Attributes.Downed) or spinning then
 		return
 	end
 	if Stamina.rollReadyIn(os.clock(), lastRoll, Config.rollDuration, Config.rollCooldown) > 0 then
@@ -317,6 +330,7 @@ local function step(dt: number)
 		and moving
 		and not rolling
 		and not still
+		and not spinning
 		and not statusFlag(Attributes.StatusNoSprint)
 		and not statusFlag(Attributes.Downed)
 	local wasSprinting = sprinting
@@ -330,9 +344,12 @@ local function step(dt: number)
 	end
 
 	local base = if sprinting then Config.sprintSpeed else Config.walkSpeed
-	local mul = tier.speed * statusNumber(Attributes.StatusSpeedMul)
+	local mul = tier.speed * statusNumber(Attributes.StatusSpeedMul) * gunMoveMul
+	if spinning then
+		mul *= Combat.spinWalkMul
+	end
 	if not sprinting then
-		mul *= Crouch.walkMul(crouching, Config.crouch.walkMul, aiming, Combat.aimWalkMul)
+		mul *= Crouch.walkMul(crouching, Config.crouch.walkMul, aiming, gunAimMul)
 	end
 	if job == "use" and not sprinting then
 		mul *= InventoryConfig.useWalkMul

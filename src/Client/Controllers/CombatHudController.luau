@@ -27,10 +27,10 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
-local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local AimViewController = require(script.Parent.AimViewController)
 local CameraController = require(script.Parent.CameraController)
@@ -47,7 +47,7 @@ local CombatHudController = { Places = { "base", "raid" } } -- căn cứ: chỉ 
 
 local function gunOf(state: CombatController.WeaponState): Types.GunDef?
 	local def = if state.item then Items.byId[state.item] else nil
-	return if def and def.weapon then Weapons.guns[def.weapon] else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
 end
 
 local function tierOf(ammoId: string?): number?
@@ -201,7 +201,7 @@ function CombatHudController:Start()
 			fireMode = if gun then (state.fireMode :: any) or gun.fireModes[1] else nil,
 			modeCount = if gun then #gun.fireModes else 0,
 			reloadEnds = state.reloadEnds,
-			reloadTotal = if gun then gun.reloadTime else nil,
+			reloadTotal = state.reloadTotal,
 			drawEnds = state.drawEnds,
 			drawTotal = if gun then gun.drawTime else nil,
 			modeKey = keyName(keyOf("fire_mode")),
@@ -247,9 +247,13 @@ function CombatHudController:Start()
 
 	local atBase = Place.role() == "base"
 	RunService.RenderStepped:Connect(function()
-		-- Căn cứ: chỉ trong khu tập bắn mới có cụm súng và tâm ngắm.
+		-- Căn cứ: chỉ trong khu tập bắn, hay đang cầm súng thử của menu dev, mới có cụm súng và tâm ngắm.
 		local character = Players.LocalPlayer.Character
-		hud.setPresent(not atBase or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true))
+		hud.setPresent(
+			not atBase
+				or CombatController.state().trial == true
+				or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true)
+		)
 		local visible = CameraController.mouseLocked() and not UIState.anyOpen()
 		hud.setSpread(CombatController.currentSpread(), visible and not AimViewController.isShown())
 		if panelOpen and (os.clock() > panelUntil or UIState.anyOpen()) then

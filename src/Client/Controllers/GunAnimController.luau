@@ -18,11 +18,11 @@ local GunClip = require(ReplicatedStorage.Shared.Models.GunClip)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
-local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local CameraController = require(script.Parent.CameraController)
 local CombatController = require(script.Parent.CombatController)
@@ -76,6 +76,7 @@ type State = {
 	fire: Fire?,
 	rollMark: any,
 	reloadMark: any,
+	spinSince: number?, -- nòng quay (M134) bắt đầu lấy đà lúc nào
 }
 
 local states: { [Player]: State } = {}
@@ -206,7 +207,7 @@ end
 local function weaponOf(model: Model): Types.GunDef?
 	local id = model:GetAttribute("ItemId")
 	local def = if type(id) == "string" then Items.byId[id] else nil
-	return if def and def.weapon then Weapons.guns[def.weapon] else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
 end
 
 local function start(player: Player, character: Model, humanoid: Humanoid, model: Model): State?
@@ -241,10 +242,13 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		fire = nil,
 		rollMark = if player == Players.LocalPlayer then false else character:GetAttribute(Attributes.RollUntil),
 		reloadMark = character:GetAttribute(Attributes.ReloadFor),
+		spinSince = nil,
 	}
 	states[player] = state
 	CrouchController.setDriven(player, true)
-	play(state, "draw", "draw", if weapon then weapon.drawTime else nil)
+	-- Cả lần cất món cũ và cầm súng lên (WeaponService), để tay giơ xong đúng lúc bắn được.
+	local wait = character:GetAttribute(Attributes.DrawFor)
+	play(state, "draw", "draw", if type(wait) == "number" then wait elseif weapon then weapon.drawTime else nil)
 	return state
 end
 
@@ -398,6 +402,13 @@ local function shellAt(state: State, fire: Fire, now: number)
 	end
 end
 
+-- Số súng vừa đổi trong menu chỉnh súng: hoạt ảnh theo số mới.
+local function refreshWeapons()
+	for _, state in states do
+		state.weapon = weaponOf(state.model)
+	end
+end
+
 local function update(player: Player, dt: number)
 	local character, humanoid, model = find(player)
 	local state: State? = states[player]
@@ -525,6 +536,25 @@ local function update(player: Player, dt: number)
 		upperFrame = if upperClip == moveClip then moveFrame else 0
 	end
 	local fire = active.fire
+	-- Nòng quay lấy đà trước viên đầu (GunDef.spinUpTime): chạy phần đầu đoạn bắn cho vừa số giây đó.
+	if character:GetAttribute(Attributes.Spinning) == true then
+		local since = active.spinSince or now
+		active.spinSince = since
+		if fire == nil and Guns.spin[active.gun.id] then
+			local ready = clips.fire.n - 1
+			for _, mark in clips.fire.marks do
+				if mark[2] == "SpinReady" then
+					ready = mark[1]
+				end
+			end
+			local seconds = math.max(0.05, if active.weapon then active.weapon.spinUpTime or 1 else 1)
+			upperKey, upperClip, fade = "fire", clips.fire, FADE.action
+			upperFrame = ready * math.min(1, (now - since) / seconds)
+			partClip, partFrame = upperClip, upperFrame
+		end
+	else
+		active.spinSince = nil
+	end
 	if fire then
 		local elapsed = (now - fire.at) * fire.rate
 		local clip = clips.fire
@@ -587,6 +617,7 @@ end
 
 function GunAnimController:Start()
 	Players.PlayerRemoving:Connect(drop)
+	LiveGuns.onChanged(refreshWeapons)
 	CombatController.onShoot(function(direction: Vector3)
 		onShot(Players.LocalPlayer :: Player, direction)
 	end)

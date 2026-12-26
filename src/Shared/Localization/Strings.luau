@@ -96,6 +96,246 @@ local Strings: { [string]: Entry } = {
 		vi = "Sắp xếp phòng",
 		context = "Tiêu đề chế độ sắp xếp phòng riêng; cũng là nút mở chế độ này (phím B)",
 	},
+	["attach.barrel.long"] = {
+		en = "Long barrel",
+		vi = "Nòng dài",
+		context = "Tên loại nòng súng",
+	},
+	["attach.barrel.medium"] = {
+		en = "Medium barrel",
+		vi = "Nòng vừa",
+		context = "Tên loại nòng súng",
+	},
+	["attach.barrel.short"] = {
+		en = "Short barrel",
+		vi = "Nòng ngắn",
+		context = "Tên loại nòng súng",
+	},
+	["attach.magazine.coupled"] = {
+		en = "Coupled mags, {count} rounds",
+		vi = "Hai băng kẹp đôi, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.drum"] = {
+		en = "Drum, {count} rounds",
+		vi = "Băng trống, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.long"] = {
+		en = "Extended mag, {count} rounds",
+		vi = "Băng dài, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.short"] = {
+		en = "Short mag, {count} rounds",
+		vi = "Băng ngắn, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.small"] = {
+		en = "Small mag, {count} rounds",
+		vi = "Băng rời nhỏ, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.tube"] = {
+		en = "Extended tube, {count} rounds",
+		vi = "Ống đạn nối dài, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.muzzle.brake"] = {
+		en = "Muzzle brake",
+		vi = "Hãm giật",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.breacher"] = {
+		en = "Breacher",
+		vi = "Răng cưa",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.choke"] = {
+		en = "Choke",
+		vi = "Ống siết",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.compensator"] = {
+		en = "Compensator",
+		vi = "Bù giật",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.duckbill"] = {
+		en = "Duckbill",
+		vi = "Mỏ vịt",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.extension"] = {
+		en = "Barrel extension",
+		vi = "Nòng nối dài",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.flash_hider"] = {
+		en = "Flash hider",
+		vi = "Chụp lửa",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.perforated"] = {
+		en = "Perforated tube",
+		vi = "Ống đục lỗ",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.slotted"] = {
+		en = "Slotted tube",
+		vi = "Ống xẻ khe",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.suppressor"] = {
+		en = "Suppressor",
+		vi = "Giảm thanh",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.sight.box_dot"] = {
+		en = "Box red dot",
+		vi = "Chấm đỏ hộp",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.holographic"] = {
+		en = "Holographic",
+		vi = "Holographic",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.long_scope"] = {
+		en = "Long scope",
+		vi = "Ống dài",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.open_reflex"] = {
+		en = "Open reflex",
+		vi = "Kính phản xạ hở",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.prism"] = {
+		en = "Prism sight",
+		vi = "Lăng kính",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.prism_4x"] = {
+		en = "4x prism scope",
+		vi = "Lăng kính 4x",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.pso"] = {
+		en = "PSO",
+		vi = "PSO",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.short_scope"] = {
+		en = "Short scope",
+		vi = "Ống ngắn",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.small_dot"] = {
+		en = "Small red dot",
+		vi = "Chấm đỏ nhỏ",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.tube_dot"] = {
+		en = "Tube red dot",
+		vi = "Chấm đỏ ống ngắn",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.two_stage"] = {
+		en = "Two-stage scope",
+		vi = "Kính hai nấc",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.stock.aluminium"] = {
+		en = "Folding aluminium stock",
+		vi = "Báng nhôm gập",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.boot"] = {
+		en = "Boot stock",
+		vi = "Báng ủng",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.cheek_rest"] = {
+		en = "Cheek rest stock",
+		vi = "Báng yên áp má",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.compact"] = {
+		en = "Compact stock",
+		vi = "Báng ngắn",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.end_cap"] = {
+		en = "End cap",
+		vi = "Nắp đuôi",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.fixed"] = {
+		en = "Fixed stock",
+		vi = "Báng cố định",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.folding"] = {
+		en = "Folding stock",
+		vi = "Báng gập",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.grip_only"] = {
+		en = "Grip only",
+		vi = "Tay cầm ngắn",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.light_tube"] = {
+		en = "Light tube stock",
+		vi = "Báng ống nhẹ",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.mesh_pad"] = {
+		en = "Mesh pad stock",
+		vi = "Báng đệm lưới",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.none"] = {
+		en = "No stock",
+		vi = "Không báng",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.pistol_folding"] = {
+		en = "Folding pistol stock",
+		vi = "Báng gập súng lục",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.polymer"] = {
+		en = "Polymer stock",
+		vi = "Báng nhựa",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.skeleton"] = {
+		en = "Skeleton stock",
+		vi = "Báng khung",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.sliding"] = {
+		en = "Sliding stock",
+		vi = "Báng rút",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.thick_pad"] = {
+		en = "Thick butt pad",
+		vi = "Đế dày",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.twin_rod"] = {
+		en = "Twin-rod stock",
+		vi = "Báng hai thanh",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.wood"] = {
+		en = "Wooden stock",
+		vi = "Báng gỗ",
+		context = "Tên loại báng súng",
+	},
 	["bag.action.drop"] = {
 		en = "Drop",
 		vi = "Vứt",
@@ -881,10 +1121,20 @@ local Strings: { [string]: Entry } = {
 		vi = "Liên thanh",
 		context = "Chế độ bắn: giữ cò là bắn liên tục",
 	},
+	["hud.fire_mode.both"] = {
+		en = "Both barrels",
+		vi = "Cả hai nòng",
+		context = "Chế độ bắn: một lần bóp cò nổ cả hai nòng súng săn",
+	},
 	["hud.fire_mode.burst"] = {
 		en = "Burst",
 		vi = "Loạt",
 		context = "Chế độ bắn: mỗi lần bóp cò bắn một loạt vài viên",
+	},
+	["hud.fire_mode.pump"] = {
+		en = "Pump",
+		vi = "Bơm tay",
+		context = "Chế độ bắn: bơm tay sau mỗi phát, chậm hơn",
 	},
 	["hud.fire_mode.semi"] = {
 		en = "Single",
@@ -1526,25 +1776,105 @@ local Strings: { [string]: Entry } = {
 		vi = "Bộ chữa vết thương",
 		context = "Chữa vết thương nặng, chấn thương mức 3 (D-021)",
 	},
+	["item.wpn_ak_47.name"] = {
+		en = "AK-47",
+		vi = "AK-47",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_aug.name"] = {
+		en = "AUG",
+		vi = "AUG",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_awm.name"] = {
+		en = "AWM",
+		vi = "AWM",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_colt_python.name"] = {
+		en = "Colt Python",
+		vi = "Colt Python",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_desert_eagle.name"] = {
+		en = "Desert Eagle",
+		vi = "Desert Eagle",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_glock_17.name"] = {
+		en = "Glock 17",
+		vi = "Glock 17",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_hai_nong.name"] = {
+		en = "Double-barrel shotgun",
+		vi = "Súng săn hai nòng",
+		context = "Tên súng trên ô đồ và màn lục đồ",
+	},
+	["item.wpn_kar98k.name"] = {
+		en = "Kar98k",
+		vi = "Kar98k",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
 	["item.wpn_knife.name"] = {
 		en = "Knife",
 		vi = "Dao",
 		context = "Tên vũ khí cận chiến",
+	},
+	["item.wpn_m134.name"] = {
+		en = "M134",
+		vi = "M134",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_m249.name"] = {
+		en = "M249",
+		vi = "M249",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_m4a1.name"] = {
+		en = "M4A1",
+		vi = "M4A1",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
 	["item.wpn_mg_sample.name"] = {
 		en = "Sample machine gun",
 		vi = "Súng máy mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
+	["item.wpn_mp5.name"] = {
+		en = "MP5",
+		vi = "MP5",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_p90.name"] = {
+		en = "P90",
+		vi = "P90",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
 	["item.wpn_pistol_sample.name"] = {
 		en = "Sample pistol",
 		vi = "Súng lục mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
+	["item.wpn_remington_870.name"] = {
+		en = "Remington 870",
+		vi = "Remington 870",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
 	["item.wpn_rifle_sample.name"] = {
 		en = "Sample assault rifle",
 		vi = "Súng trường mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_rpk.name"] = {
+		en = "RPK",
+		vi = "RPK",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_scar_l.name"] = {
+		en = "SCAR-L",
+		vi = "SCAR-L",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
 	["item.wpn_shotgun_sample.name"] = {
 		en = "Sample shotgun",
@@ -1560,6 +1890,26 @@ local Strings: { [string]: Entry } = {
 		en = "Sample sniper rifle",
 		vi = "Súng bắn tỉa mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_spas_12.name"] = {
+		en = "SPAS-12",
+		vi = "SPAS-12",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_svd.name"] = {
+		en = "SVD",
+		vi = "SVD",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_uzi.name"] = {
+		en = "Uzi",
+		vi = "Uzi",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_vector.name"] = {
+		en = "Vector",
+		vi = "Vector",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
 	["item_kind.ammo"] = {
 		en = "Ammo",
@@ -2785,6 +3135,526 @@ local Strings: { [string]: Entry } = {
 		en = "Drag to an item, then let go",
 		vi = "Kéo tới món cần dùng rồi thả tay",
 		context = "Hint above the phone quick-use panel opened by holding the button",
+	},
+	["tune.att.aim_time"] = {
+		en = "Aim time (ms)",
+		vi = "Nâng ngắm (ms)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.cd"] = {
+		en = "Pellet cone height (%)",
+		vi = "Chùm chì, bề dọc (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.chum"] = {
+		en = "Pellet cone (%)",
+		vi = "Độ tỏa chùm chì (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.cng"] = {
+		en = "Pellet cone width (%)",
+		vi = "Chùm chì, bề ngang (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.di"] = {
+		en = "Extra spread while moving (%)",
+		vi = "Độ lệch khi di chuyển (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.draw"] = {
+		en = "Draw (s)",
+		vi = "Rút súng (giây)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.f0"] = {
+		en = "Range (%)",
+		vi = "Tầm bắn (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.gd"] = {
+		en = "Vertical recoil (%)",
+		vi = "Giật lên (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.gn"] = {
+		en = "Side recoil (%)",
+		vi = "Giật ngang (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.magazine"] = {
+		en = "Magazine (rounds)",
+		vi = "Băng đạn (viên)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.move"] = {
+		en = "Move speed (%)",
+		vi = "Tốc độ đi (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.nap"] = {
+		en = "Reload time (%)",
+		vi = "Thời gian thay đạn (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.ngam"] = {
+		en = "Spread, aiming (%)",
+		vi = "Độ lệch khi ngắm (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.no"] = {
+		en = "Bloom (%)",
+		vi = "Nở tâm (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.on"] = {
+		en = "Gunshot radius (%)",
+		vi = "Tiếng súng (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.v"] = {
+		en = "Bullet speed (%)",
+		vi = "Tốc độ đạn (%)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.weight"] = {
+		en = "Weight (kg)",
+		vi = "Trọng lượng (kg)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.zoom1"] = {
+		en = "Zoom (×)",
+		vi = "Độ phóng (×)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.att.zoom2"] = {
+		en = "Zoom, second step (×)",
+		vi = "Độ phóng, nấc hai (×)",
+		context = "Dev gun tuning menu: how much an attachment changes this stat",
+	},
+	["tune.back"] = {
+		en = "‹",
+		vi = "‹",
+		context = "Dev gun tuning menu: previous",
+	},
+	["tune.base"] = {
+		en = "was {value}",
+		vi = "gốc {value}",
+		context = "Dev gun tuning menu",
+	},
+	["tune.close"] = {
+		en = "Close",
+		vi = "Đóng",
+		context = "Dev gun tuning menu",
+	},
+	["tune.export"] = {
+		en = "Export numbers",
+		vi = "Xuất số",
+		context = "Dev gun tuning menu",
+	},
+	["tune.export_back"] = {
+		en = "Back to stats",
+		vi = "Về bảng số",
+		context = "Dev gun tuning menu",
+	},
+	["tune.export_hint"] = {
+		en = "Click the text, press Ctrl+A then Ctrl+C. All changed guns are included.",
+		vi = "Bấm vào chữ, nhấn Ctrl+A rồi Ctrl+C. Có đủ mọi khẩu đã sửa.",
+		context = "Dev gun tuning menu",
+	},
+	["tune.export_none"] = {
+		en = "No gun differs from the original.",
+		vi = "Chưa có khẩu nào khác bản gốc.",
+		context = "Dev gun tuning menu",
+	},
+	["tune.field.aim_time"] = {
+		en = "Aim time (ms)",
+		vi = "Nâng ngắm (ms)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.aim_walk"] = {
+		en = "Move speed while aiming (%)",
+		vi = "Tốc độ đi khi ngắm (%)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.bleeding"] = {
+		en = "Bleeding chance (%)",
+		vi = "Tỉ lệ chảy máu (%)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.bloom"] = {
+		en = "Bloom per shot (deg)",
+		vi = "Nở tâm mỗi phát (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.bloom_max"] = {
+		en = "Max bloom (deg)",
+		vi = "Nở tâm tối đa (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.bloom_recover"] = {
+		en = "Bloom recovery (deg/s)",
+		vi = "Tâm thu lại (độ/giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.bullet_speed"] = {
+		en = "Bullet speed (studs/s)",
+		vi = "Tốc độ đạn (stud/giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.burst"] = {
+		en = "Burst size (rounds)",
+		vi = "Số viên một loạt",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.damage"] = {
+		en = "Damage per bullet",
+		vi = "Sát thương mỗi viên",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.draw"] = {
+		en = "Draw (s)",
+		vi = "Rút súng (giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.falloff_min"] = {
+		en = "Lowest damage (%)",
+		vi = "Sát thương thấp nhất (%)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.falloff_start"] = {
+		en = "Full damage up to (studs)",
+		vi = "Đủ sát thương tới (stud)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.falloff_stop"] = {
+		en = "Lowest damage from (studs)",
+		vi = "Giảm hết mức từ (stud)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.fracture"] = {
+		en = "Fracture chance (%)",
+		vi = "Tỉ lệ gãy xương (%)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.holster"] = {
+		en = "Holster (s)",
+		vi = "Cất súng (giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.magazine"] = {
+		en = "Magazine (rounds)",
+		vi = "Băng đạn (viên)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.move"] = {
+		en = "Move speed (%)",
+		vi = "Tốc độ đi (%)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.noise"] = {
+		en = "Gunshot radius (studs)",
+		vi = "Tiếng súng (stud)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.pellet_spread"] = {
+		en = "Pellet cone (deg)",
+		vi = "Độ tỏa chùm chì (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.pellets"] = {
+		en = "Pellets per shot",
+		vi = "Số viên chì mỗi phát",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.pierce"] = {
+		en = "Targets pierced",
+		vi = "Số mục tiêu xuyên thêm",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.range"] = {
+		en = "Max range (studs)",
+		vi = "Tầm xa nhất (stud)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.recoil_recover"] = {
+		en = "Recoil recovery (deg/s)",
+		vi = "Hồi tâm (độ/giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.recoil_side"] = {
+		en = "Side recoil (deg)",
+		vi = "Giật ngang (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.recoil_side_semi"] = {
+		en = "Side recoil, single (deg)",
+		vi = "Giật ngang, từng phát (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.recoil_up"] = {
+		en = "Vertical recoil (deg)",
+		vi = "Giật lên (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.recoil_up_semi"] = {
+		en = "Vertical recoil, single (deg)",
+		vi = "Giật lên, từng phát (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.reload"] = {
+		en = "Reload (s)",
+		vi = "Thay đạn (giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.rpm"] = {
+		en = "Fire rate (rounds/min)",
+		vi = "Tốc độ bắn (phát/phút)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.rpm_pump"] = {
+		en = "Pump fire rate (rounds/min)",
+		vi = "Tốc độ bơm tay (phát/phút)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.spin_up"] = {
+		en = "Spin-up (s)",
+		vi = "Quay nòng (giây)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.spread_aim"] = {
+		en = "Spread, aiming (deg)",
+		vi = "Độ lệch khi ngắm (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.spread_sprint"] = {
+		en = "Spread, sprinting (deg)",
+		vi = "Độ lệch khi chạy (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.spread_stand"] = {
+		en = "Spread, hip fire (deg)",
+		vi = "Độ lệch không ngắm (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.spread_walk"] = {
+		en = "Spread, walking (deg)",
+		vi = "Độ lệch khi đi (độ)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.sprint_fire"] = {
+		en = "Fire delay after sprint (ms)",
+		vi = "Trễ bắn sau khi chạy (ms)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.trauma"] = {
+		en = "Trauma chance (%)",
+		vi = "Tỉ lệ chấn thương (%)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.field.weight"] = {
+		en = "Weight (kg)",
+		vi = "Trọng lượng (kg)",
+		context = "Dev gun tuning menu: stat row name",
+	},
+	["tune.fit"] = {
+		en = "Fit",
+		vi = "Lắp",
+		context = "Dev gun tuning menu",
+	},
+	["tune.fitted"] = {
+		en = "fitted {value}",
+		vi = "lắp {value}",
+		context = "Dev gun tuning menu",
+	},
+	["tune.forward"] = {
+		en = "›",
+		vi = "›",
+		context = "Dev gun tuning menu: next",
+	},
+	["tune.group.mg"] = {
+		en = "Machine guns",
+		vi = "Súng máy",
+		context = "Dev gun tuning menu: gun class tab",
+	},
+	["tune.group.pistol"] = {
+		en = "Pistols",
+		vi = "Súng lục",
+		context = "Dev gun tuning menu: gun class tab",
+	},
+	["tune.group.rifle"] = {
+		en = "Rifles",
+		vi = "Súng trường",
+		context = "Dev gun tuning menu: gun class tab",
+	},
+	["tune.group.shotgun"] = {
+		en = "Shotguns",
+		vi = "Shotgun",
+		context = "Dev gun tuning menu: gun class tab",
+	},
+	["tune.group.smg"] = {
+		en = "SMGs",
+		vi = "Tiểu liên",
+		context = "Dev gun tuning menu: gun class tab",
+	},
+	["tune.group.sniper"] = {
+		en = "Snipers",
+		vi = "Bắn tỉa",
+		context = "Dev gun tuning menu: gun class tab",
+	},
+	["tune.load_original"] = {
+		en = "Load original",
+		vi = "Nạp bản gốc",
+		context = "Dev gun tuning menu",
+	},
+	["tune.loading"] = {
+		en = "Loading saved sets…",
+		vi = "Đang nạp các bản đã lưu…",
+		context = "Dev gun tuning menu",
+	},
+	["tune.new_set"] = {
+		en = "+ New set",
+		vi = "+ Bản mới",
+		context = "Dev gun tuning menu",
+	},
+	["tune.no_attachments"] = {
+		en = "This gun takes no attachments.",
+		vi = "Khẩu này không lắp được phụ kiện.",
+		context = "Dev gun tuning menu",
+	},
+	["tune.remove"] = {
+		en = "Remove",
+		vi = "Tháo",
+		context = "Dev gun tuning menu",
+	},
+	["tune.save"] = {
+		en = "Save",
+		vi = "Lưu",
+		context = "Dev gun tuning menu",
+	},
+	["tune.save_set"] = {
+		en = "Save set {index}",
+		vi = "Lưu Bản {index}",
+		context = "Dev gun tuning menu",
+	},
+	["tune.set"] = {
+		en = "Set {index}",
+		vi = "Bản {index}",
+		context = "Dev gun tuning menu",
+	},
+	["tune.set_original"] = {
+		en = "Original",
+		vi = "Gốc",
+		context = "Dev gun tuning menu",
+	},
+	["tune.sets"] = {
+		en = "Sets",
+		vi = "Bản số",
+		context = "Dev gun tuning menu",
+	},
+	["tune.slot.barrel"] = {
+		en = "Barrel",
+		vi = "Nòng",
+		context = "Dev gun tuning menu: attachment slot heading",
+	},
+	["tune.slot.magazine"] = {
+		en = "Magazine",
+		vi = "Băng đạn",
+		context = "Dev gun tuning menu: attachment slot heading",
+	},
+	["tune.slot.muzzle"] = {
+		en = "Muzzle",
+		vi = "Đầu nòng",
+		context = "Dev gun tuning menu: attachment slot heading",
+	},
+	["tune.slot.sight"] = {
+		en = "Sight",
+		vi = "Kính",
+		context = "Dev gun tuning menu: attachment slot heading",
+	},
+	["tune.slot.stock"] = {
+		en = "Stock",
+		vi = "Báng",
+		context = "Dev gun tuning menu: attachment slot heading",
+	},
+	["tune.store_failed"] = {
+		en = "Sets cannot be saved this time. Turn on Studio access to API services.",
+		vi = "Lần này không lưu lại được. Hãy bật quyền dùng API Services cho Studio.",
+		context = "Dev gun tuning menu",
+	},
+	["tune.tab.accuracy"] = {
+		en = "Accuracy",
+		vi = "Chính xác",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tab.attachments"] = {
+		en = "Attachments",
+		vi = "Phụ kiện",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tab.control"] = {
+		en = "Control",
+		vi = "Kiểm soát",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tab.damage"] = {
+		en = "Damage",
+		vi = "Sát thương",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tab.general"] = {
+		en = "General",
+		vi = "Chung",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tab.handling"] = {
+		en = "Handling",
+		vi = "Thao tác",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tab.stability"] = {
+		en = "Stability",
+		vi = "Ổn định",
+		context = "Dev gun tuning menu: stat tab",
+	},
+	["tune.tag"] = {
+		en = "{gun} · {set}",
+		vi = "{gun} · {set}",
+		context = "Dev gun tuning menu",
+	},
+	["tune.tag_off"] = {
+		en = "tuning off",
+		vi = "đang tắt số đã chỉnh",
+		context = "Dev gun tuning menu",
+	},
+	["tune.tag_state"] = {
+		en = "{gun} · {set} · {state}",
+		vi = "{gun} · {set} · {state}",
+		context = "Dev gun tuning menu: small label while closed",
+	},
+	["tune.tag_tuned"] = {
+		en = "tuned",
+		vi = "đã chỉnh",
+		context = "Dev gun tuning menu",
+	},
+	["tune.tag_unsaved"] = {
+		en = "tuned, not saved",
+		vi = "đã chỉnh, chưa lưu",
+		context = "Dev gun tuning menu",
+	},
+	["tune.take"] = {
+		en = "Take this gun",
+		vi = "Lấy khẩu này",
+		context = "Dev gun tuning menu",
+	},
+	["tune.title"] = {
+		en = "Gun tuning",
+		vi = "Menu chỉnh súng",
+		context = "Dev gun tuning menu",
+	},
+	["tune.use_tuned"] = {
+		en = "Use tuned numbers",
+		vi = "Dùng số đã chỉnh",
+		context = "Dev gun tuning menu",
 	},
 	["watch.dead_title"] = {
 		en = "You died",

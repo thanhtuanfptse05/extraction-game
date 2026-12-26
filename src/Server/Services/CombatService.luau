@@ -483,6 +483,10 @@ function CombatService:Start()
 		if character:GetAttribute(Attributes.StatusNoRoll) == true then
 			return
 		end
+		-- Nòng M134 đang quay: không lăn (Tuán 26/12).
+		if character:GetAttribute(Attributes.Spinning) == true then
+			return
+		end
 		local now = os.clock()
 		local last = rollStarted[player]
 		if last and now - last < Config.rollCooldown then

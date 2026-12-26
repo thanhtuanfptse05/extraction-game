@@ -1,0 +1,273 @@
+--!strict
+-- Menu chỉnh súng của bản Dev, phía server (GĐ4-SÚNG phần 3, phiếu docs/demos/GD4-chinh-sung.md).
+--   * Chỉ chạy ở game Dev và Studio (Travel.isDev). Ở game chính service không nghe lệnh nào.
+--   * Mỗi lệnh kiểm người (GunTuning.allowed), khẩu, chỉ số và giới hạn từng số (Util/GunTuning).
+--   * Số áp cho cả server: LiveGuns ở đây, rồi gửi cho mọi máy để máy nào cũng tính như nhau. Lính theo cùng số đó.
+--   * Bản đã lưu nằm ở một DataStore riêng của game Dev, dùng chung cho căn cứ và trận, không đụng hồ sơ người chơi.
+--     Studio cũng ghi vào đó. Đọc kho lỗi thì phiên này chỉ sửa được, không lưu, để không ghi đè bản cũ.
+--   * Súng thử ("Lấy khẩu này") chỉ nằm trong WeaponService, không vào balo.
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config.GunTuning)
+local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
+local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local TuningSets = require(ReplicatedStorage.Shared.Util.TuningSets)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
+
+local CombatService = require(script.Parent.CombatService)
+local WeaponService = require(script.Parent.WeaponService)
+
+local GunTuningService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
+
+local all: { [string]: TuningSets.Sets } = {}
+local enabled = true
+local loaded = false
+local canSave = false
+local trialCount = 0
+
+local function setsOf(gunId: string): TuningSets.Sets
+	local sets = all[gunId]
+	if sets == nil then
+		sets = TuningSets.new()
+		all[gunId] = sets
+	end
+	return sets
+end
+
+local function allowed(player: Player): boolean
+	local owner = if game.CreatorType == Enum.CreatorType.User then game.CreatorId else 0
+	return GunTuning.allowed(PlacesConfig, Config, game.PlaceId, RunService:IsStudio(), owner, player.UserId)
+end
+
+local function apply(gunId: string)
+	local gun, look = nil, nil
+	if enabled then
+		gun, look = GunTuning.build(gunId, setsOf(gunId).draft)
+	end
+	LiveGuns.set(gunId, gun, look)
+end
+
+-- Gửi trạng thái của các khẩu trong `ids`; người không được phép chỉ cần số đang dùng.
+local function send(player: Player, ids: { string })
+	local may = allowed(player)
+	local guns: { [string]: TuningSets.Sets } = {}
+	for _, id in ids do
+		local sets = setsOf(id)
+		guns[id] = if may then sets else { current = 0, saved = {}, draft = sets.draft }
+	end
+	Net.event("TuneState"):FireClient(player, {
+		allowed = may,
+		enabled = enabled,
+		loaded = loaded,
+		canSave = canSave,
+		guns = guns,
+	})
+end
+
+local function known(): { string }
+	local ids: { string } = {}
+	for id in all do
+		table.insert(ids, id)
+	end
+	return ids
+end
+
+local function broadcast(ids: { string })
+	for _, id in ids do
+		apply(id)
+	end
+	for _, player in Players:GetPlayers() do
+		send(player, ids)
+		WeaponService.refresh(player)
+	end
+end
+
+-- Kho lưu.
+local store: DataStore? = nil
+local dirty: { [string]: boolean } = {}
+local saving = false
+
+local function flush()
+	local target = store
+	if target == nil or not canSave or next(dirty) == nil then
+		return
+	end
+	local ids = dirty
+	dirty = {}
+	local ok, problem = pcall(function()
+		target:UpdateAsync(Config.storeKey, function(old: any)
+			-- Chỉ thay khẩu vừa lưu: server khác có thể đang lưu khẩu khác.
+			local data = if type(old) == "table" then old else {}
+			local guns = if type(data.guns) == "table" then data.guns else {}
+			for id in ids do
+				guns[id] = TuningSets.encode(setsOf(id))
+			end
+			return { guns = guns, enabled = enabled }
+		end)
+	end)
+	if not ok then
+		Log.warn(`menu chỉnh súng: chưa lưu được, sẽ thử lại ở lần lưu sau: {problem}`)
+		for id in ids do
+			dirty[id] = true
+		end
+	end
+end
+
+local function saveSoon(gunId: string)
+	dirty[gunId] = true
+	if saving then
+		return
+	end
+	saving = true
+	task.delay(Config.saveDelay, function()
+		saving = false
+		flush()
+	end)
+end
+
+local function load()
+	local data: any = nil
+	local ok, problem = false, nil :: any
+	for try = 1, Config.loadTries do
+		ok, problem = pcall(function()
+			local target = DataStoreService:GetDataStore(Config.storeName)
+			data = target:GetAsync(Config.storeKey)
+			store = target
+		end)
+		if ok then
+			break
+		end
+		task.wait(try)
+	end
+	if not ok then
+		Log.warn(
+			`menu chỉnh súng: không đọc được bản đã lưu, lần này chỉ sửa chứ không lưu: {problem}`
+		)
+	end
+	canSave = ok
+	loaded = true
+	if type(data) == "table" then
+		enabled = data.enabled ~= false
+		local guns = if type(data.guns) == "table" then data.guns else {}
+		for _, id in Weapons.order do
+			if guns[id] ~= nil then
+				all[id] = TuningSets.decode(guns[id], Config.maxSets, function(raw: any): TuningSets.Preset
+					return GunTuning.cleanPreset(id, raw)
+				end)
+			end
+		end
+	end
+	broadcast(known())
+end
+
+-- Món đạn nạp sẵn trong súng thử: cấp Config.trialAmmoTier, không có thì cấp gần nhất thấp hơn.
+local function trialAmmo(ammoType: string): string?
+	local best: Types.ItemDef? = nil
+	for _, def in Items.byId do
+		local rank = def.rank or 0
+		if def.kind == "ammo" and def.ammoType == ammoType and rank <= Config.trialAmmoTier then
+			if best == nil or rank > (best.rank or 0) or (rank == (best.rank or 0) and def.id < best.id) then
+				best = def
+			end
+		end
+	end
+	return if best then best.id else nil
+end
+
+local function take(player: Player, gunId: string)
+	local character = player.Character
+	local gun = LiveGuns.get(gunId)
+	if character == nil or gun == nil or Items.byId[gunId] == nil or not CombatService.isAlive(character) then
+		return
+	end
+	trialCount += 1
+	WeaponService.setTrial(player, {
+		uid = `trial_{trialCount}`,
+		id = gunId,
+		count = 1,
+		mag = gun.magazine,
+		magAmmo = trialAmmo(gun.ammoType),
+	})
+end
+
+local function onTune(player: Player, action: any, gunId: any, id: any, value: any)
+	if type(action) ~= "string" then
+		return
+	end
+	if action == "hello" then
+		send(player, known())
+		return
+	end
+	if not allowed(player) or not loaded then
+		return
+	end
+	if action == "enable" then
+		if type(id) == "boolean" and id ~= enabled then
+			enabled = id
+			broadcast(known())
+			for _, gun in known() do
+				saveSoon(gun)
+			end
+		end
+		return
+	end
+	local sheet = if type(gunId) == "string" then GunTuning.sheet(gunId) else nil
+	if sheet == nil then
+		return
+	end
+	if action == "take" then
+		take(player, gunId)
+		return
+	end
+	local sets = setsOf(gunId)
+	local changed, keep = false, false
+	if action == "nudge" then
+		changed = GunTuning.nudge(sheet, sets.draft, id, value)
+	elseif action == "set" then
+		changed = GunTuning.set(sheet, sets.draft, id, value)
+	elseif action == "reset" then
+		changed = GunTuning.reset(sets.draft, id)
+	elseif action == "item" then
+		changed = GunTuning.toggleItem(sheet, sets.draft, id)
+	elseif action == "select" then
+		changed = type(id) == "number" and TuningSets.select(sets, id)
+		keep = changed
+	elseif action == "new" then
+		changed = TuningSets.add(sets, Config.maxSets)
+		keep = changed
+	elseif action == "save" then
+		changed = TuningSets.save(sets, Config.maxSets)
+		keep = changed
+	end
+	if changed then
+		broadcast({ gunId })
+	end
+	if keep then
+		saveSoon(gunId)
+	end
+end
+
+function GunTuningService:Init()
+	Net.event("TuneState")
+end
+
+function GunTuningService:Start()
+	if not Travel.isDev(PlacesConfig, game.PlaceId, RunService:IsStudio()) then
+		return
+	end
+	Net.on("TuneGun", onTune)
+	task.spawn(load)
+	game:BindToClose(flush)
+end
+
+return GunTuningService

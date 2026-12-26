@@ -26,8 +26,8 @@ return function(t)
 					t.ok(near(hit.damage, 20 * tuning.equalPass), where)
 					t.ok(hit.penetrated, where)
 				else
-					t.ok(hit.damage > 0, `{where}: vẫn lọt một ít`)
-					t.ok(hit.damage < 10, `{where}: giáp chặn phần lớn`)
+					t.ok(near(hit.damage, 20 * tuning.belowPass[armorTier - ammoTier]), where)
+					t.ok(hit.damage < 20 * tuning.equalPass, `{where}: chặn nhiều hơn cùng cấp`)
 					t.ok(not hit.penetrated, `{where}: bị chặn`)
 				end
 				t.ok(hit.wear > 0, `{where}: giáp mòn ở cả ba trường hợp`)
@@ -192,7 +192,8 @@ return function(t)
 			t.ok(tuning.belowPass[i] < tuning.belowPass[i - 1], "lọt qua giảm dần theo số cấp chênh")
 		end
 		t.ok(tuning.belowPass[#tuning.belowPass] > 0, "giáp chặn phần lớn nhưng vẫn lọt một ít")
-		t.ok(tuning.belowPass[1] < 0.5, "thấp cấp hơn thì giáp chặn phần lớn")
+		t.ok(tuning.belowPass[1] > 0.5, "kém một cấp thì bắn giỏi vẫn thắng (Tuán 26/12)")
+		t.ok(tuning.belowPass[2] < 0.5, "kém từ hai cấp thì giáp chặn phần lớn")
 		t.eq(#tuning.wearPerDamage, 7)
 		t.eq(tuning.brokenRepairMul, 2)
 		t.eq(tuning.kitMaxGap, 3)
@@ -209,7 +210,7 @@ return function(t)
 			piece.durability = hit.durability or 0
 			hits += 1
 		end
-		-- 6 viên làm giáp hết độ bền (mỗi viên mòn 10), mỗi viên lọt 2,5; rồi 4 viên nữa (25 mỗi viên).
-		t.eq(hits, 10)
+		-- 6 viên làm giáp hết độ bền (mỗi viên mòn 10), mỗi viên lọt 8,75; rồi 2 viên nữa (25 mỗi viên).
+		t.eq(hits, 8)
 	end)
 end

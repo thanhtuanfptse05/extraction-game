@@ -3,8 +3,8 @@
 - **Mã task:** GĐ4-SÚNG
 - **Người làm:** Codex hoặc Claude, tùy Tuán mở phiên nào. Bàn giao và tiến độ: `docs/tasks/GD4-chinh-sung.md`
 - **Nhánh:** `codex/gd4-sung-<phần>` hoặc `claude/gd4-sung-<phần>`
-- **Bản thiết kế:** số liệu ở `docs/design/GD4/sung/` (bản để đọc: https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK, khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ menu `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (chờ duyệt)
-- **Trạng thái:** Chờ duyệt. Tuán dặn 26/12/2026: chưa code; chờ luồng Thiết kế súng xong hết và đẩy model vào game, luồng đó báo thì mới làm phần này.
+- **Bản thiết kế:** số liệu ở `docs/design/GD4/sung/` (bản để đọc: https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK, khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ menu `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (Tuán duyệt 26/12/2026)
+- **Trạng thái:** Đã duyệt (Tuán, 26/12/2026 20:48: "duyệt menu"). Model 20 khẩu đã vào `main` ở PR 176. Code xong cả ba phần, chưa thử trong Studio, xem tiến độ trong `docs/tasks/GD4-chinh-sung.md`.
 
 ## Mục tiêu
 Tuán đang chơi demo thì bật menu, sửa số của khẩu đang cầm ngay tại chỗ, lưu thành bản riêng cho khẩu đó, và nạp lại bản gốc lúc nào cũng được.
@@ -57,7 +57,7 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 3. Mục Thao tác, đổi Nâng ngắm từ 280 lên 600. Đóng menu, ngắm: thấy chậm hẳn.
 4. Mở lại, bấm "+ Bản mới" rồi "Lưu". Bấm "Nạp bản gốc": ngắm nhanh như cũ. Bấm lại bản vừa lưu: chậm lại.
 5. Gạt công tắc "Dùng số đã chỉnh" để so hai bên.
-6. Mục Phụ kiện: lắp Giảm thanh, số Tiếng súng giảm từ 120 xuống 42.
+6. Mục Phụ kiện: lắp Giảm thanh. Sang mục Chung, dòng Tiếng súng có thêm chữ "lắp 42" cạnh "gốc 120".
 7. Stop, Play lại: bản đã lưu vẫn còn. Bấm "Xuất số", chép đoạn chữ gửi vào luồng.
 
 ## Bằng chứng đính trong PR

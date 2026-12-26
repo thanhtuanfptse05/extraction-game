@@ -37,9 +37,9 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Icons = require(ReplicatedStorage.Shared.Models.Icons)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
-local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local BagDrag = require(script.Parent.BagDrag)
 local InputMode = require(script.Parent.InputMode)
 local KeyLabel = require(script.Parent.KeyLabel)
@@ -196,7 +196,7 @@ local function tierColors(rank: number?): { Color3 }?
 end
 
 local function magazineOf(def: Types.ItemDef): number?
-	local gun = if def.weapon then Weapons.guns[def.weapon] else nil
+	local gun = if def.weapon then LiveGuns.get(def.weapon) else nil
 	return if gun then gun.magazine else nil
 end
 

@@ -5,47 +5,47 @@
 - **Giao cho:** Codex hoặc Claude, tùy Tuán mở phiên nào. Mỗi lúc chỉ một bên làm.
 - **Nhánh:** Codex dùng `codex/gd4-sung-<phần>`, Claude dùng `claude/gd4-sung-<phần>`
 - **Phiếu demo:** `docs/demos/GD4-chinh-sung.md`
-- **Phụ thuộc:** model 20 khẩu và phụ kiện đã vào `main` (xem "Tiến độ")
+- **Phụ thuộc:** không còn, model 20 khẩu và phụ kiện đã vào `main`
 
-## Tiến độ (cập nhật 26/12/2026, 19:45)
+## Tiến độ (cập nhật 26/12/2026, 22:00)
 
 | Việc | Trạng thái |
 |---|---|
 | Khung chỉ số: sáu thanh điểm, năm tab | Tuán duyệt 26/12 |
 | Số lần 2 của 20 khẩu | Tuán duyệt làm bản thử 26/12. Vẫn là số TẠM |
 | Số phụ kiện lần 2 | Đã đặt và mô phỏng. Tuán chưa duyệt riêng, dùng làm số khởi đầu |
-| Bản vẽ menu và phiếu demo | Đã sửa theo lời Tuán 26/12, **chờ Tuán ghi "Đã duyệt"** |
-| Model 20 khẩu, phụ kiện, hoạt ảnh | Đang làm ở các nhánh riêng, **chưa vào `main`** |
-| Code | **Chưa viết dòng nào** |
+| Bản vẽ menu và phiếu demo | **Tuán duyệt 26/12, 20:48** |
+| Model 20 khẩu, phụ kiện, hoạt ảnh | **Đã vào `main`** (PR 176), đã tải lên Roblox. Chưa chạy trong Studio |
+| Code phần 1 `so` | Xong ở nhánh `claude/project-thread-8v3r2w`, test Lune xanh, chưa thử trong Studio |
+| Code phần 2 `co-che` | Xong ở cùng nhánh, chưa thử trong Studio |
+| Code phần 3 `menu` | Xong ở cùng nhánh, test Lune xanh, chưa thử trong Studio |
+| Chạy thử trong Studio, so ảnh menu với bản vẽ, sửa lỗi | **Chưa. Việc tiếp theo** |
 
 Ai làm xong một phần thì sửa bảng này trong cùng PR.
 
-**Được bắt đầu code khi đủ cả hai:**
-
-1. Model đã vào `main`, hoặc Tuán nói rõ là làm trước. Lời Tuán 26/12: "hiện tại thì chưa code vội, đợi nào luồng thiết kế súng làm xong hết rồi đẩy model các thứ nên thì báo luồng này thì làm phần code".
-2. Phiếu demo ghi "Đã duyệt".
-
-Thiếu một trong hai thì dừng và báo Tuán đang thiếu gì. Trước khi làm, xem có nhánh `*/gd4-sung-*` hay PR nào của bên kia đang mở không: `git fetch origin && git branch -r | grep gd4-sung`.
+**Nối tiếp giữa chừng:** hai điều kiện để code đã đủ. Việc đang nằm ở nhánh `claude/project-thread-8v3r2w`: mỗi phần xong là một commit đã đẩy lên. Phiên mới lấy nhánh đó (hoặc `main` nếu PR đã merge) rồi làm phần còn ghi "Chưa" trong bảng. Trước khi làm, xem bên kia có đang mở nhánh `*/gd4-sung-*` hay PR nào không: `git fetch origin && git branch -r | grep gd4-sung`.
 
 ### Model đang nằm ở đâu
 
-Mọi nhánh tên `claude/project-thread-<mã>`. Script dựng ở `tools/models/sung/khau/`, khối đã in ở `assets/models/sung/` (Git LFS, chạy `git lfs pull`). Bảng ghi lúc 26/12, kiểm lại trước khi dùng.
+Trong `main`: bảng mảnh `src/Shared/Models/GunParts/<khẩu>.luau`, hoạt ảnh `GunClips/<khẩu>.luau`, mã Roblox `GunIds.luau`, số hình ảnh `src/Shared/Config/Guns.luau`. Dựng khẩu bằng `Models/GunModels.build(<khẩu>, <phụ kiện>)`, phụ kiện là bảng khe và lựa chọn theo `GunParts` (`kinh`, `dau`, `nong`, `bang`, `dan`...). Hoạt ảnh đã co giãn theo số giây của súng. Phiếu: `docs/demos/GD4-dua-sung-vao-game.md`.
 
-| Khẩu | Mã nhánh | Khẩu | Mã nhánh |
-|---|---|---|---|
-| Khung, kính và đầu nòng dùng chung (PR 176) | `g2ptgj` | AK-47 | `cwk9ch` |
-| Glock 17 | `rnbmiw` | M4A1 | `kqk7or` |
-| Colt Python | `nleakw` | AUG | `fm7etk` |
-| Desert Eagle | `l8ddnr` | SCAR-L | `am2nxm` |
-| Uzi | `qlt2gb` | Kar98k | `wttk5d` |
-| MP5 | `dryten` | SVD | `ju1u6f` |
-| P90 | `jdwdfq` | AWM | `okm6cm` |
-| Vector | `5qx3p0` | RPK | `aiana7` |
-| Súng săn hai nòng | `20ynws` | M249 | `xekohh` |
-| Remington 870 | `4e6vys` | M134 | `axs4jc` |
-| SPAS-12 | `ahip8p` | | |
+### Code phần 1 và 2 nằm ở đâu
 
-Hoạt ảnh (thay đạn, lên đạn, Inspect, dáng cầm) đang ở kho tệp của dự án, chưa có trong repo. Hoạt ảnh phải co giãn theo số giây trong `Data/`, vì các số đó còn chỉnh.
+- Số: `src/Shared/Data/GunDefs.luau`, `Data/Attachments.luau`, sinh từ `tools/gun-balance/xuat.py`, không sửa tay. Sáu mã `wpn_*_sample` cũ vẫn còn vì nằm trong hồ sơ, đồ rơi và lính, nhưng lấy số của khẩu thật mang cùng model (`Data/Weapons.alias`).
+- Phép tính lắp phụ kiện và sáu thanh điểm: `src/Shared/Util/GunStats.luau`. Test `tests/GunStats.spec.luau` so với `mau-kiem-lap.json`.
+- Lúc chơi, mọi chỗ đọc số súng qua `src/Shared/Util/LiveGuns.luau`. Đổi số giữa trận là gọi `LiveGuns.set` ở server và ở từng máy người chơi.
+- Cơ chế mới: `WeaponService` (Remote `Trigger`, nạp từng viên, hai nòng, súng thử), `CombatController`, `CameraController` (thời gian nâng ngắm), `MovementController` (tốc độ theo súng). Số chung TẠM ở `Config/Combat`.
+
+### Code phần 3 nằm ở đâu
+
+- Logic thuần: `Util/GunTuning.luau` (danh sách số sửa được, giới hạn, ghép số, xuất số, ai được mở) và `Util/TuningSets.luau` (bản lưu, không biết gì về súng). Test `tests/GunTuning.spec.luau`. Thêm một chỉ số vào menu: thêm một dòng trong `FIELDS` và chuỗi `tune.field.<mã>`.
+- Server: `GunTuningService` (Remote `TuneGun`, `TuneState`). Kho `GunTuning_Dev_v1` riêng của game Dev, Studio cũng ghi vào đó.
+- Máy người chơi: `UI/DevMenu.luau` là khung chung (thêm phần khác bằng `addSection`), `UI/GunTuningPanel.luau` là phần Súng, `UI/DevBits.luau` là khối dựng, `GunTuningController` nối lại.
+- Người được mở: chủ experience, ai có UserId trong `Config/GunTuning.allowUserIds`, và mọi người trong Studio.
+
+Khi thử trong Studio, xem kỹ những chỗ chưa chạy lần nào: bố cục menu ở 1600 x 900 và 780 x 360, giữ nút trừ và cộng, chữ dài khi đổi ngôn ngữ, lưu rồi Stop và Play lại (cần bật quyền API Services cho Studio), model đổi theo phụ kiện, bắn liên thanh sau khi đổi tốc độ bắn.
+
+Chỗ khác bản vẽ, đều là TẠM: ô số là số của súng khi chưa tính phụ kiện, số sau khi lắp hiện ở dòng "lắp ..." bên trái; nút mở trên điện thoại là emoji cờ lê vì chưa có ảnh bánh răng; nhãn nhỏ trên PC nằm trên cụm máu để không đè nhau. Ở căn cứ, súng thử ra tay ở mọi chỗ theo phiếu, còn vũ khí thật vẫn theo D-089; ở căn cứ không ai mất máu.
 
 ## Mục tiêu
 
@@ -150,7 +150,6 @@ Trên Windows dùng `python` thay `python3`.
 
 ## Dừng lại hỏi Tuán khi
 
-- Thiếu một trong hai điều kiện bắt đầu ở mục "Tiến độ".
 - Muốn đổi một điều trong mục "Luật Tuán đã chốt".
 - Gặp một điều trong danh sách chưa quyết dưới đây mà phần đang làm cần tới.
 

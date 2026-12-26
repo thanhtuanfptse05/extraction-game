@@ -111,13 +111,15 @@ export type Spread = {
 	stand: number,
 	walk: number,
 	sprint: number,
+	aim: number?, -- độ lệch khi ngắm (GĐ4-SÚNG); thiếu là khẩu không ngắm được (M134)
 }
 
 -- Sáu nhóm súng (D-022), mỗi nhóm một loại đạn riêng (D-020).
 export type GunGroup = "pistol" | "smg" | "shotgun" | "rifle" | "sniper" | "mg"
 
--- Chế độ bắn (D-022): phát một, loạt ngắn, liên thanh. Khẩu có nhiều chế độ thì đổi bằng một nút.
-export type FireMode = "semi" | "burst" | "auto"
+-- Chế độ bắn (D-022): phát một, loạt ngắn, liên thanh. Khẩu có nhiều chế độ thì đổi bằng một nút. GĐ4-SÚNG thêm
+-- "both" (súng hai nòng bắn cả hai nòng một lần, mỗi viên nửa sát thương) và "pump" (SPAS-12 bơm tay).
+export type FireMode = "semi" | "burst" | "auto" | "both" | "pump"
 
 -- Giảm sát thương theo khoảng cách (D-022): đủ sát thương tới `start` stud, giảm đều tới `stop` stud,
 -- xa hơn thì nhân `minMul`. Khoảng cách không đổi việc xuyên hay bị chặn (D-051 G6).
@@ -142,26 +144,53 @@ export type GunDef = {
 	damage: number,
 	rpm: number,
 	magazine: number,
-	reloadTime: number,
+	reloadTime: number, -- giây một lần thay; nạp từng viên thì là giây mỗi viên
+	reloadPerShell: boolean?, -- nạp từng viên (Remington 870, SPAS-12), cộng Config/Combat.shellReloadOpen lúc mở đầu
 	bulletSpeed: number, -- stud/giây
 	range: number, -- stud, đạn bay quá thì mất
 	ammoType: string, -- loại đạn của nhóm súng (D-020); mọi món đạn cùng loại đều nạp được
 	spread: Spread,
-	aimSpreadMul: number, -- ngắm: nhân độ lệch
 	bloomPerShot: number, -- độ, tản thêm mỗi phát
 	bloomMax: number,
 	bloomRecover: number, -- độ/giây
-	recoilPitch: number, -- độ, giật camera lên mỗi phát
-	recoilYaw: number, -- độ, giật ngang ngẫu nhiên tối đa
+	recoilPitch: number, -- độ, giật camera lên mỗi phát khi bắn liên thanh
+	recoilYaw: number, -- độ, giật ngang ngẫu nhiên tối đa khi bắn liên thanh
+	recoilPitchSemi: number?, -- như trên, khi bắn từng phát hay từng loạt; thiếu thì lấy số liên thanh
+	recoilYawSemi: number?,
+	recoilRecover: number, -- độ/giây, camera tự hạ về sau loạt bắn
+	aimTime: number?, -- giây, nâng súng lên ngắm; thiếu là khẩu không ngắm được
+	aimWalkMul: number?, -- nhân tốc độ đi khi ngắm; thiếu thì lấy Config/Combat.aimWalkMul
+	sprintFireDelay: number, -- giây, đang chạy nhanh mà bấm bắn thì chờ bấy nhiêu
+	moveMul: number, -- nhân tốc độ đi và chạy khi cầm khẩu này
+	holsterTime: number, -- giây, cất khẩu này đi khi đổi sang món khác
+	spinUpTime: number?, -- giây quay nòng trước viên đầu (M134)
+	weight: number, -- kg
 	falloff: Falloff,
 	noise: number, -- stud, kẻ địch trong bán kính này nghe tiếng súng (D-008, D-022)
 	drawTime: number, -- giây, cầm súng lên khi đang cầm món khác (D-022)
 	fireModes: { FireMode }, -- phần tử đầu là chế độ mặc định
 	burstCount: number?, -- số viên một loạt ngắn (có "burst" trong fireModes)
+	modeRpm: { [string]: number }?, -- nhịp bắn riêng của một chế độ (SPAS-12 bơm tay); thiếu thì lấy rpm
 	pellets: number?, -- súng săn bắn chùm: số viên mỗi phát (thiếu là 1)
 	pelletSpread: number?, -- độ, độ tỏa của chùm viên quanh hướng bắn
+	pelletSpreadX: number?, -- độ tỏa ngang và dọc khi khác nhau (Mỏ vịt); thiếu thì lấy pelletSpread
+	pelletSpreadY: number?,
+	zoom: { number }?, -- độ phóng của kính đang lắp (một hay hai nấc)
 	pierce: number?, -- số mục tiêu viên đạn bắn xuyên qua thêm (thiếu là 0)
 	statusTraits: { StatusTrait }?,
+}
+
+-- Phụ kiện (GĐ4-SÚNG): năm chỗ gắn. Món nào cũng được một mặt, mất một mặt. Phép tính ở Util/GunStats.
+export type AttachmentSlot = "sight" | "muzzle" | "barrel" | "stock" | "magazine"
+export type AttachmentDef = {
+	id: string, -- "muzzle_suppressor"; duy nhất trong một khẩu, một mã ở hai khẩu có thể khác số
+	slot: AttachmentSlot,
+	nameKey: string,
+	percent: { [string]: number }, -- phần trăm, khóa ở GunStats.PERCENT
+	add: { [string]: number }, -- cộng thẳng vào trường cùng tên của GunDef
+	magazine: number?, -- thay số viên của băng
+	zoom: { number }?,
+	look: { [string]: string }?, -- khe = lựa chọn trong Models/GunParts; thiếu là chưa có hình
 }
 
 export type MeleeDef = {
@@ -482,10 +511,14 @@ export type MateState = "alive" | "down" | "dead" | "out"
 local STATUS_IDS: { StatusId } = { "bleeding", "fracture", "stun", "pain", "heavy_wound" }
 table.freeze(STATUS_IDS)
 
+local ATTACHMENT_SLOTS: { AttachmentSlot } = { "sight", "muzzle", "barrel", "stock", "magazine" }
+table.freeze(ATTACHMENT_SLOTS)
+
 local GUN_GROUPS: { GunGroup } = { "pistol", "smg", "shotgun", "rifle", "sniper", "mg" }
 table.freeze(GUN_GROUPS)
 
 return table.freeze({
 	STATUS_IDS = STATUS_IDS,
 	GUN_GROUPS = GUN_GROUPS,
+	ATTACHMENT_SLOTS = ATTACHMENT_SLOTS,
 })

@@ -192,7 +192,7 @@ return function(t)
 			t.ok(f.start >= 0 and f.stop > f.start and f.minMul > 0 and f.minMul <= 1, `{id}: falloff sai`)
 			t.ok(#gun.fireModes >= 1, `{id}: thiếu chế độ bắn`)
 			for _, mode in gun.fireModes do
-				t.ok(mode == "semi" or mode == "burst" or mode == "auto", `{id}: chế độ {mode}`)
+				t.ok(table.find({ "semi", "burst", "auto", "both", "pump" }, mode) ~= nil, `{id}: chế độ {mode}`)
 			end
 			if table.find(gun.fireModes, "burst") then
 				t.ok(gun.burstCount ~= nil and gun.burstCount >= 2, `{id}: bắn loạt cần burstCount`)

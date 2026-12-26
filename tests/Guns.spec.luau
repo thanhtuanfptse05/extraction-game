@@ -62,6 +62,30 @@ return function(t)
 		t.eq(CombatMath.shotsPerPull("burst", nil), 3)
 		t.eq(CombatMath.shotsPerPull("burst", 0), 1)
 		t.eq(CombatMath.shotsPerPull("auto", nil), math.huge)
+		t.eq(CombatMath.shotsPerPull("both", nil), 1)
+		t.eq(CombatMath.shotsPerPull("pump", nil), 1)
+	end)
+
+	t.test("bắn cả hai nòng tốn hai viên, còn một viên thì bắn một", function()
+		t.eq(CombatMath.roundsPerShot("both", 2), 2)
+		t.eq(CombatMath.roundsPerShot("both", 1), 1)
+		t.eq(CombatMath.roundsPerShot("both", nil), 2)
+		t.eq(CombatMath.roundsPerShot("semi", 2), 1)
+	end)
+
+	t.test("nhịp bắn và độ giật theo chế độ", function()
+		local spas = Weapons.guns.wpn_spas_12
+		t.ok(CombatMath.rpmOf(spas, "pump") < CombatMath.rpmOf(spas, "semi"))
+		local m4 = Weapons.guns.wpn_m4a1
+		t.eq(CombatMath.recoil(m4, "auto"), m4.recoilPitch)
+		t.eq(CombatMath.recoil(m4, "semi"), m4.recoilPitchSemi)
+	end)
+
+	t.test("nạp từng viên: thời gian theo số viên thiếu", function()
+		local pump = Weapons.guns.wpn_remington_870
+		t.ok(near(CombatMath.reloadSeconds(pump, 3, 0.9), 0.9 + 3 * pump.reloadTime))
+		local m4 = Weapons.guns.wpn_m4a1
+		t.eq(CombatMath.reloadSeconds(m4, 3, 0.9), m4.reloadTime)
 	end)
 
 	t.test("cầm súng lên: chưa xong thì chưa bắn được", function()
