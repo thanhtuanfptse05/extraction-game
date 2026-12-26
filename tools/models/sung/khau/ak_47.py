@@ -7,7 +7,7 @@ Nguồn số:
 - Góc máy và dáng thân giữ từ lượt 1 (đã so bóng dáng); thân máy, nòng, khối trích khí, đầu ruồi dựng lại hình.
 - Ảnh vẽ thân máy hơi xoay so với nòng (ảnh tạo bằng máy, không nhất quán): góc máy chọn ở giữa, thân giữ song song nòng như súng thật.
 - Bề dày ngang (trục Y) ước theo súng thật; một ảnh ba phần tư không cho số đó.
-- Ảnh mẫu không có tay cầm: tay cầm dựng theo súng thật (bakelit; nhựa đen khi lắp ốp nhựa hay ốp ray, để cả bộ cùng màu).
+- Ảnh mẫu không có tay cầm: tay cầm dựng theo súng thật (gỗ có vân như báng; nhựa đen khi lắp ốp nhựa hay ốp ray, để cả bộ cùng màu).
 - Kính PSO: ảnh vẽ ngắn mập; cỡ theo kính thật (dài 375 mm, ống 30 mm), dáng theo ảnh.
 - Mặt trái theo súng thật: ray kẹp hông, không cửa thoát vỏ, không tay kéo.
 
@@ -27,7 +27,7 @@ LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Ốp ray ngắn hơn ảnh: ốp nằm giữa hai đai giữ ốp như súng thật (ảnh vẽ phóng to món rời).
 - Kính PSO dài theo kính thật nên to hơn ảnh nhiều; trong ảnh so, nó đè lên hai kính bên cạnh.
 - Trống đạn quay trục dọc súng như ảnh vẽ (trống thật quay trục ngang).
-- Thân súng (thân và nòng) 4.200 đến 4.400 tam giác, dưới mức 4.500; chi tiết mảnh in từ bản nét.
+- Thân súng (thân và nòng) 4.186 (cấu hình PSO, bỏ đầu ruồi) đến 4.774 tam giác; mặc định 4.542; chi tiết mảnh in từ bản nét.
 - Ảnh so bày đủ món nên thân có cả đế ray (có kính ray trên trong bộ bày).
 """
 from kit import *
@@ -179,7 +179,7 @@ def lay_bang(B):
         for i in range(4): _khe(k,X.hop(1.36,1.48,-.07,.07,-.56+i*.03,-.556+i*.03,.001))
     B.ra('lay_bang','R_thep',k,.003,3000)
 def tay_cam(B,m):
-    """Tay cầm (ảnh mẫu không vẽ; dáng theo súng thật): khối nghiêng, gân dọc hai má, vít đáy."""
+    """Tay cầm (ảnh mẫu không vẽ; dáng theo súng thật): khối nghiêng, vít đáy; bản gỗ má trơn có ốc ngang, bản nhựa có gân dọc hai má."""
     P=[(.66,-.24),(.63,-.4),(.5,-.75),(.39,-1.05),(.32,-1.12),(.04,-1.12),(-.03,-1.06),(.05,-.82),(.17,-.5),(.27,-.24)]
     k=B.dun(H.cham(P,.03),-.135,.135,vat=.03)
     for q in((-1,1) if m!='R_go' else ()):
