@@ -61,7 +61,6 @@ local triggerHeld = false
 local shotsLeft = 0 -- số viên còn được bắn trong lần bấm cò này (theo chế độ bắn)
 local aiming = false -- đang thật sự nhìn qua kính
 local aimHeld = false -- đang giữ nút ngắm: lúc thay đạn, kéo khóa thì tạm rời góc ngắm rồi tự trở lại
-local aimBlock: (() -> boolean)? = nil
 local bloom = 0
 local lastShot = -math.huge
 local lastMelee = -math.huge
@@ -95,11 +94,6 @@ end
 -- Gọi khi bóp cò mà băng rỗng.
 function CombatController.onDry(callback: () -> ())
 	table.insert(dryListeners, callback)
-end
-
--- Hàm trả true khi có việc khác buộc rời góc ngắm.
-function CombatController.setAimBlock(check: () -> boolean)
-	aimBlock = check
 end
 
 -- Gọi khi người chơi nhấn phím đổi cấp đạn (HUD mở bảng chọn cấp).
@@ -265,7 +259,7 @@ local function refreshAim()
 	local wanted = aimHeld and gun ~= nil
 	if wanted and gun then
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		wanted = not reloading and not cycling(gun, now) and not (aimBlock ~= nil and aimBlock())
+		wanted = not reloading and not cycling(gun, now)
 	end
 	if wanted ~= aiming then
 		aiming = wanted

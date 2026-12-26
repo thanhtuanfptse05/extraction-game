@@ -82,22 +82,6 @@ function GunLoadout.decode(parts: Parts, text: any): Loadout
 	return GunLoadout.clean(parts, wanted)
 end
 
--- Lựa chọn kế tiếp của một khe (khe trống được thì có thêm lượt trống).
-function GunLoadout.cycle(parts: Parts, loadout: Loadout, name: string): Loadout
-	local out = table.clone(loadout)
-	local slot = parts.slots[name]
-	if slot == nil then
-		return out
-	end
-	local index = if loadout[name] then (table.find(slot.options, loadout[name]) or 0) else 0
-	local following = slot.options[index + 1]
-	if following == nil and not slot.optional then
-		following = slot.options[1]
-	end
-	(out :: any)[name] = following
-	return out
-end
-
 local function visible(shown: Shown, loadout: Loadout): boolean
 	local any, all = false, true
 	for name, options in shown.when do

@@ -40,7 +40,7 @@ local view: View? = nil
 -- Súng tháo lắp.
 local gunView: GunAimView.View? = nil
 local gunSource: Model? = nil
-local gunBuild: any = nil -- BuildKey của khẩu đã dựng: đổi phụ kiện thì dựng lại
+local gunFar = false -- khẩu đang dựng ở nấc nào
 local farStage = false -- nấc xa của kính hai nấc
 local shot, shotAt, kick = 0, 0, 0
 local casePending: number? = nil
@@ -80,11 +80,10 @@ local function updateGun(source: Model, camera: Camera, blend: number, dt: numbe
 		clearGun()
 		return
 	end
-	local build = `{tostring(source:GetAttribute("BuildKey"))}|{farStage}`
-	if gunSource ~= source or gunBuild ~= build then
+	if gunSource ~= source or gunFar ~= farStage then
 		clearGun()
 		gunSource = source
-		gunBuild = build
+		gunFar = farStage
 		gunView = GunAimView.new(source, farStage)
 	end
 	local shown = gunView

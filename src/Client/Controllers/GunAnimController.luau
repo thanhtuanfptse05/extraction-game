@@ -81,7 +81,6 @@ type State = {
 local states: { [Player]: State } = {}
 local inspecting = false
 local hiddenParts: { BasePart } = {}
-local tryReloadEmpty = false
 
 local bodies: { [GunClip.Clip]: { [string]: GunClip.Track } } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -586,30 +585,6 @@ local function update(player: Player, dt: number)
 	GunMotion.apply(active.gun, partClip, partFrame, root.CFrame * CFrame.new(0, lift, 0), Tracers.folder())
 end
 
--- Khẩu đang cầm trên tay người chơi máy này (nil khi không cầm súng tháo lắp).
-function GunAnimController.current(): string?
-	local state = states[Players.LocalPlayer :: Player]
-	return if state then state.gun.id else nil
-end
-
--- Chạy thử thay đạn mà không cần đạn (GunTryController, chỉ trong Studio): lần lượt còn đạn rồi hết đạn.
-function GunAnimController.previewReload()
-	local state = states[Players.LocalPlayer :: Player]
-	if state == nil or state.action then
-		return
-	end
-	stopInspect()
-	state.fire = nil
-	local seconds = if state.weapon then state.weapon.reloadTime else nil
-	play(state, "reload", reloadClip(state, tryReloadEmpty), seconds)
-	tryReloadEmpty = not tryReloadEmpty
-end
-
-function GunAnimController.previewing(): boolean
-	local state = states[Players.LocalPlayer :: Player]
-	return state ~= nil and state.action ~= nil and state.action.kind == "reload"
-end
-
 function GunAnimController:Start()
 	Players.PlayerRemoving:Connect(drop)
 	CombatController.onShoot(function(direction: Vector3)
@@ -629,7 +604,6 @@ function GunAnimController:Start()
 			onShot(player, if typeof(direction) == "Vector3" then direction else nil)
 		end
 	end)
-	CombatController.setAimBlock(GunAnimController.previewing)
 	local mode: string? = nil
 	CombatController.onState(function(incoming)
 		local state = states[Players.LocalPlayer :: Player]

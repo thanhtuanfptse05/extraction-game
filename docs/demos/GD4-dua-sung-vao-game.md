@@ -16,30 +16,16 @@ Cầm, đi, chạy, ngồi, lăn, ngắm, bắn, thay đạn và Inspect đượ
 4. Ngắm ra góc nhìn thứ nhất, mắt đặt sau kính đang lắp, mỗi kính một tâm ngắm và một góc nhìn (`GunAimView`, `Reticle`). Thay đạn hoặc kéo khóa nòng thì tạm về góc nhìn thứ ba.
 5. Inspect từng khẩu ở góc nhìn thứ nhất, thấy tay thật.
 6. Sáu món súng mẫu đang có dùng model mới: súng lục là Glock 17, tiểu liên là MP5, shotgun là Remington 870, súng trường là M4A1, bắn tỉa là AWM, súng máy là M249 (`Config/Guns.byItem`).
-7. Phím thử trong Studio để cầm đủ 20 khẩu và đổi phụ kiện (`GunTryController`, chỉ chạy trong Studio).
 
 ## Không làm trong task này
-- Số sát thương, độ giật, giá và menu chỉnh súng: phiếu `GD4-chinh-sung.md`. Món mới cho 14 khẩu còn lại cũng thuộc phiếu đó.
+- Lấy thử món bất kỳ, đổi phụ kiện, chỉnh số: menu dev làm riêng (Tuán chốt 26/12/2026: một menu cho dev để lấy và chỉnh mọi món trong game). PR này không có phím hay lệnh thử nào.
+- Số sát thương, độ giật, giá: phiếu `GD4-chinh-sung.md`. Món mới cho 14 khẩu còn lại cũng thuộc phiếu đó.
 - Màn hình lắp phụ kiện trong túi đồ, nút Inspect trên điện thoại, âm thanh.
 
 ## Cách xem (Tuán tự làm)
 1. Lấy nhánh của PR 176 (hoặc `main` sau khi merge), mở place trận, bật `rojo serve`, nối Rojo rồi bấm Play. Chờ Output báo đã nạp súng.
-2. Cầm một khẩu súng bất kỳ, rồi dùng các phím:
-
-| Phím | Việc |
-|---|---|
-| `.` và `,` | khẩu sau, khẩu trước trong 20 khẩu |
-| `K` | đổi kính |
-| `N` | đổi đầu nòng |
-| `H` rồi `J` | chọn chỗ gắn khác (báng, băng đạn...), rồi đổi món ở chỗ đó |
-| `R` | xem thay đạn, lần lượt còn đạn và hết đạn |
-| `I` | Inspect, bấm lại để thôi |
-| `V` | đổi nấc của kính hai nấc |
-| `P` | thôi thử, về súng thật |
-
-3. Đứng, đi, chạy, ngồi, lăn; bắn không ngắm; giữ chuột phải để ngắm rồi bắn.
-
-Đổi khẩu bằng phím thử chỉ đổi hình và hoạt ảnh, chỉ số bắn vẫn của món đang cầm.
+2. Cầm sáu súng mẫu đang có (Glock 17, MP5, Remington 870, M4A1, AWM, M249): đứng, đi, chạy, ngồi, lăn; bắn không ngắm; giữ chuột phải để ngắm rồi bắn; thay đạn; bấm `I` để Inspect. Kính hai nấc đổi nấc bằng `V`.
+3. 14 khẩu còn lại và phụ kiện khác: xem khi có menu dev và món tương ứng trong dữ liệu.
 
 ## Đã kiểm, chưa kiểm
 - Đã kiểm ngoài Roblox: dáng người do code trong game tính ra so với bản dựng video trên cả 20 khẩu (lệch nhiều nhất 0,11 stud ở khuỷu tay lúc tay duỗi gần thẳng), test Lune, kiểm kiểu, build hai place.

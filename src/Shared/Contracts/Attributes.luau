@@ -28,9 +28,6 @@ local Attributes = {
 	-- Đặt: WeaponService. Đọc: GunAnimController của mọi máy (hoạt ảnh thay đạn co giãn theo số giây này).
 	ReloadFor = "ReloadFor",
 	ReloadEmpty = "ReloadEmpty",
-	-- Chỉ trong Studio: khẩu và bộ phụ kiện đang xem thử thay cho model của súng đang cầm. Đặt: GunTryService.
-	TryGun = "TryGun",
-	TryLoadout = "TryLoadout",
 
 	-- Hệ số do trạng thái xấu đặt (D-021, D-033). Thiếu nghĩa là 1 hoặc false.
 	-- Đặt: StatusService (luồng trạng thái xấu). Đọc: MovementController, CombatController, WeaponService.

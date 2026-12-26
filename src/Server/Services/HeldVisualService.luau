@@ -14,8 +14,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local GunLoadout = require(ReplicatedStorage.Shared.Models.GunLoadout)
-local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 
 local InventoryService = require(script.Parent.InventoryService)
@@ -55,25 +53,17 @@ function refresh(player: Player, character: Model)
 		clear(character)
 		return
 	end
-	-- Chế độ thử trong Studio (GunTryService): khẩu và bộ phụ kiện do người thử chọn.
-	local def = Items.byId[stack.id]
-	local tryGun = character:GetAttribute(Attributes.TryGun)
-	local isGun = def ~= nil and def.kind == "gun"
-	local gun = if isGun and GunModels.known(tryGun) then tryGun :: string else nil
-	local loadoutText = if gun then character:GetAttribute(Attributes.TryLoadout) or "" else ""
-	local key = `{stack.id}|{gun or ""}|{loadoutText}`
-	if current and current:GetAttribute("BuildKey") == key then
+	if current and current:GetAttribute("ItemId") == stack.id then
 		return
 	end
 	clear(character)
-	local loadout = if gun then GunLoadout.decode(GunModels.parts(gun), loadoutText) else nil
-	local model = if def then Spawner.spawnForItem(def, gun, loadout) else nil
+	local def = Items.byId[stack.id]
+	local model = if def then Spawner.spawnForItem(def) else nil
 	if model == nil then
 		return
 	end
 	model.Name = HELD_NAME
 	model:SetAttribute("ItemId", stack.id)
-	model:SetAttribute("BuildKey", key)
 	if not Spawner.attach(model, character) then
 		model:Destroy()
 		return
@@ -97,8 +87,6 @@ local function watch(player: Player, character: Model)
 	end
 	character:GetAttributeChangedSignal(Attributes.Held):Connect(update)
 	character:GetAttributeChangedSignal(Attributes.HeldItem):Connect(update)
-	character:GetAttributeChangedSignal(Attributes.TryGun):Connect(update)
-	character:GetAttributeChangedSignal(Attributes.TryLoadout):Connect(update)
 	character.AncestryChanged:Connect(function()
 		if character.Parent == nil then
 			stopWaiting(character)
