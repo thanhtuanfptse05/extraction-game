@@ -1,13 +1,13 @@
-# Phiếu demo GĐ4-SÚNG: 20 khẩu, phụ kiện và bảng chỉnh chỉ số
+# Phiếu demo GĐ4-SÚNG: 20 khẩu, phụ kiện và menu chỉnh súng trong lúc chơi
 
 - **Mã task:** GĐ4-SÚNG
 - **Người làm:** Claude
 - **Nhánh:** `claude/project-thread-8v3r2w`
-- **Bản thiết kế:** số liệu ở https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK (khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ bảng chỉnh `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (chờ duyệt)
-- **Trạng thái:** Chờ duyệt
+- **Bản thiết kế:** số liệu ở https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK (khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ menu `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (chờ duyệt)
+- **Trạng thái:** Chờ duyệt. Tuán dặn 26/12/2026: chưa code; chờ luồng Thiết kế súng xong hết và đẩy model vào game, luồng đó báo thì mới làm phần này.
 
 ## Mục tiêu
-Tuán chọn từng khẩu trong game Dev, bắn thử, sửa số ngay lúc đang chơi rồi lưu lại. Hết phiếu này thì bộ số súng và phụ kiện tạm chốt.
+Tuán đang chơi demo thì bật menu, sửa số của khẩu đang cầm ngay tại chỗ, lưu thành bản riêng cho khẩu đó, và nạp lại bản gốc lúc nào cũng được.
 
 ## Sẽ làm
 
@@ -24,17 +24,19 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 - Năm chỗ gắn: kính, đầu nòng, nòng, báng, băng đạn. Món nào lắp vào khẩu nào theo bảng trong tài liệu.
 - Phụ kiện đổi số thật của súng, server tính. Mỗi món một khối số trong `Data/`, đổi số không phải sửa code.
 
-### Phần 3: bảng chỉnh súng và bãi thử (chỉ bản Dev và Studio)
-- Chọn nhóm, chọn khẩu, bấm "Cầm thử" là có súng trên tay. Súng thử không nằm trong balo, không lưu vào hồ sơ, không tốn đạn.
-- Sửa mọi chỉ số bằng nút trừ, cộng hoặc gõ số; có tác dụng từ viên kế tiếp. Có số gốc bên cạnh, trả về gốc từng dòng hoặc cả khẩu.
+### Phần 3: menu chỉnh súng, bật tắt trong lúc chơi (chỉ bản Dev và Studio)
+- F4 hoặc nút bánh răng để bật, tắt. Dùng được cả ở căn cứ lẫn trong trận, không phải vào khu riêng nào. Trận vẫn chạy khi menu mở.
+- Mở menu thì chọn sẵn khẩu đang cầm; đổi sang khẩu khác được. "Lấy khẩu này" đưa khẩu đang chọn vào tay để thử, không vào balo, không lưu vào hồ sơ.
+- Sửa mọi chỉ số bằng nút trừ, cộng hoặc gõ số, có tác dụng từ viên kế tiếp. Số áp cho cả server đang chơi, nên lính cầm khẩu đó cũng theo.
+- Mỗi khẩu có Bản gốc (số trong `Data/`, không sửa được từ menu) và tối đa 5 bản lưu riêng. Chọn bản nào thì dùng bản đó. Bản đã lưu còn nguyên ở lần chơi sau, dùng chung cho căn cứ và trận.
+- "Nạp bản gốc" đưa khẩu về số gốc, các bản đã lưu không mất. Công tắc "Dùng số đã chỉnh" tắt là mọi khẩu về gốc để so sánh.
 - Mục Phụ kiện: lắp, tháo từng món và sửa số của món.
-- "Lưu": lần sau vào game Dev vẫn còn. "Xuất số": hiện đoạn chữ để chép gửi Claude ghi thành số chính thức.
-- Bãi thử nối với khu tập bắn: bia 100 máu ở 15, 40, 90, 160, 220 stud, chọn cấp giáp của bia (không giáp, cấp 1 đến 7) và cấp đạn. Hiện giây hạ bia, số viên trúng, sát thương mỗi giây.
-- Chỉ người trong danh sách ở Config mở được. Server kiểm place, người và giới hạn từng số. Bản chính không dựng bảng, không nhận lệnh sửa.
+- "Xuất số": hiện đoạn chữ để chép gửi Claude ghi thành số gốc mới.
+- Chỉ người trong danh sách ở Config mở được. Server kiểm place, người và giới hạn từng số. Bản chính không dựng menu, không nhận lệnh sửa.
 
 ## Không làm trong task này
-- Model, hoạt ảnh, tiếng riêng của 20 khẩu: đang ở các luồng dựng súng. Trong lúc chờ, mỗi khẩu dùng model mẫu cùng nhóm, phụ kiện chưa hiện hình.
-- Đưa 20 khẩu vào đồ rơi, cửa hàng, lính, hồ sơ người chơi: làm cùng lúc với model thật. Sáu khẩu mẫu vẫn giữ nguyên trong trận.
+- Model, hoạt ảnh, tiếng riêng của 20 khẩu: các luồng dựng súng làm và đưa vào game trước; phiếu này bắt đầu sau đó.
+- Đưa 20 khẩu vào đồ rơi, cửa hàng, lính, hồ sơ người chơi: bàn riêng khi bắt đầu, tùy model lúc đó đã vào game tới đâu.
 - Giá tiền, màn lắp phụ kiện của người chơi ở căn cứ.
 - Bốn đề xuất cảm giác bắn (độ trễ súng, tiếng, vệt đạn, thử giấu tên).
 
@@ -42,33 +44,33 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 - `src/Shared/Contracts/Types.luau`, `Remotes.luau`, `Version.luau`, `docs/CHANGELOG-contracts.md` (hợp đồng lên 6)
 - `src/Shared/Data/Weapons.luau`, `src/Shared/Data/Attachments.luau` (mới)
 - `src/Shared/Util/CombatMath.luau`, `src/Shared/Util/GunStats.luau` (mới, súng cộng phụ kiện cộng số đang chỉnh), `src/Shared/Config/GunTuning.luau` (mới)
-- `src/Server/Services/WeaponService.luau`, `StanceService.luau`, `GunTuningService.luau` (mới), `TestLaneService.luau` (mới)
+- `src/Server/Services/WeaponService.luau`, `StanceService.luau`, `GunTuningService.luau` (mới)
 - `src/Client/Controllers/CombatController.luau`, `CameraController.luau`, `MovementController.luau`, `GunTuningController.luau` (mới), `src/Client/UI/GunTuningPanel.luau` (mới)
 - `src/Shared/Localization/Strings.luau`, `tests/`
 
 ## Cách xem (Tuán tự làm)
-1. Mở place căn cứ của game Dev trong Studio, bấm Play (hoặc vào bản Dev sau khi publish).
-2. Bấm F4 (điện thoại: nút bánh răng). Bảng chỉnh hiện bên phải, nhân vật được đưa tới bãi thử.
-3. Chọn Súng trường, M4A1, bấm "Cầm thử", đóng bảng, bắn bia 40 stud. Góc trái dưới hiện giây hạ bia.
-4. Mở bảng, mục Thao tác, đổi Nâng ngắm từ 280 lên 600. Ngắm lại: thấy chậm hẳn.
-5. Mục Phụ kiện: lắp Giảm thanh, xem số Tiếng súng giảm từ 120 xuống 42.
-6. Cầm thử lần lượt mỗi nhóm một khẩu, so với bảng "Bản sắc sáu nhóm".
-7. Bấm "Lưu", Stop, Play lại: số vẫn còn. Bấm "Xuất số", chép đoạn chữ gửi vào luồng.
+1. Mở game Dev trong Studio, bấm Play, vào trận như bình thường.
+2. Cầm M4A1, bấm F4 (điện thoại: nút bánh răng). Menu hiện bên phải, chọn sẵn M4A1.
+3. Mục Thao tác, đổi Nâng ngắm từ 280 lên 600. Đóng menu, ngắm: thấy chậm hẳn.
+4. Mở lại, bấm "+ Bản mới" rồi "Lưu". Bấm "Nạp bản gốc": ngắm nhanh như cũ. Bấm lại bản vừa lưu: chậm lại.
+5. Gạt công tắc "Dùng số đã chỉnh" để so hai bên.
+6. Mục Phụ kiện: lắp Giảm thanh, số Tiếng súng giảm từ 120 xuống 42.
+7. Stop, Play lại: bản đã lưu vẫn còn. Bấm "Xuất số", chép đoạn chữ gửi vào luồng.
 
 ## Bằng chứng đính trong PR
-Ảnh bảng chỉnh trên PC và cỡ điện thoại so với bản vẽ, GIF bắn thử mỗi nhóm một khẩu, output test Lune.
+Ảnh menu trên PC và cỡ điện thoại so với bản vẽ, GIF bắn thử mỗi nhóm một khẩu, output test Lune.
 
 ## Giả thuyết cần thử
 - Không nhìn tên, bắn vài phát có đoán được khẩu thuộc nhóm nào không?
-- Giây hạ bia đo trong game có gần số mô phỏng không? Lệch nhiều thì sửa số theo game.
 - Kính phóng to có làm súng liên thanh khó ghìm như mô phỏng giả định không?
 
 ## Tiêu chí đạt
-- [ ] Cầm thử được đủ 20 khẩu, mỗi khẩu bắn đúng chế độ và số viên trong tài liệu
+- [ ] Lấy được đủ 20 khẩu từ menu, mỗi khẩu bắn đúng chế độ và số viên trong tài liệu
 - [ ] Đổi một chỉ số thì viên bắn kế tiếp theo số mới, cả ở server
 - [ ] Lắp và tháo từng phụ kiện, số trên bảng khớp tài liệu
-- [ ] Lưu rồi vào lại vẫn còn; Xuất số ra đủ mọi chỗ đã sửa
-- [ ] Người ngoài danh sách không mở được bảng; bản chính không có bảng (có test)
+- [ ] Mỗi khẩu lưu được nhiều bản, vào lại vẫn còn, nạp bản gốc không làm mất bản đã lưu; Xuất số ra đủ mọi chỗ đã sửa
+- [ ] Bật, tắt menu giữa trận không kẹt chuột, không kẹt cò
+- [ ] Người ngoài danh sách không mở được menu; bản chính không có menu (có test)
 - [ ] Balo và hồ sơ trước, sau khi thử y như nhau
 - [ ] Output Studio không có dòng đỏ
 - [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
