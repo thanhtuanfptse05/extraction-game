@@ -1,0 +1,3 @@
+// node chup.js ra.jpg rong cao cot "ma,giay|nX|rX,may[,giu,tam] ..."   n = tính từ lúc nổ, r = tính từ lúc rời tay
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('console',m=>/GL Driver/.test(m.text())||console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8124/thu.html');const[,,ra,w,h,c,s]=process.argv;const ds=s.split(' ').map(x=>{const[a,t,m,g,k]=x.split(',');return[a,isNaN(+t)?t:+t,m,+(g||0),+(k||0)]});const u=await p.evaluate(([d,w,h,c])=>anh(d,w,h,c),[ds,+w,+h,+c]);fs.writeFileSync(ra,Buffer.from(u.split(',')[1],'base64'));await b.close()})()

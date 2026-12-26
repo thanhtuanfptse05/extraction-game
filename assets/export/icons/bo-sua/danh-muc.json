@@ -1,0 +1,16 @@
+[
+  {"tep": "sg1.png", "ma": "SG1", "ten": "Bộ vá vải", "anh": "Cloth patch kit", "cap": 1},
+  {"tep": "sg2.png", "ma": "SG2", "ten": "Bộ vá da", "anh": "Leather patch kit", "cap": 2},
+  {"tep": "sg3.png", "ma": "SG3", "ten": "Bộ sửa tấm chắn", "anh": "Plate repair kit", "cap": 3},
+  {"tep": "sg4.png", "ma": "SG4", "ten": "Bộ sửa gốm", "anh": "Ceramic repair kit", "cap": 4},
+  {"tep": "sg5.png", "ma": "SG5", "ten": "Bộ sửa thép", "anh": "Steel repair kit", "cap": 5},
+  {"tep": "sg6.png", "ma": "SG6", "ten": "Bộ sửa composite", "anh": "Composite repair kit", "cap": 6},
+  {"tep": "sg7.png", "ma": "SG7", "ten": "Bộ sửa hợp kim", "anh": "Alloy repair kit", "cap": 7},
+  {"tep": "sm1.png", "ma": "SM1", "ten": "Bộ vá vải cho mũ", "anh": "Cloth helmet kit", "cap": 1},
+  {"tep": "sm2.png", "ma": "SM2", "ten": "Bộ vá da cho mũ", "anh": "Leather helmet kit", "cap": 2},
+  {"tep": "sm3.png", "ma": "SM3", "ten": "Bộ sửa tấm chắn cho mũ", "anh": "Plate helmet kit", "cap": 3},
+  {"tep": "sm4.png", "ma": "SM4", "ten": "Bộ sửa gốm cho mũ", "anh": "Ceramic helmet kit", "cap": 4},
+  {"tep": "sm5.png", "ma": "SM5", "ten": "Bộ sửa thép cho mũ", "anh": "Steel helmet kit", "cap": 5},
+  {"tep": "sm6.png", "ma": "SM6", "ten": "Bộ sửa composite cho mũ", "anh": "Composite helmet kit", "cap": 6},
+  {"tep": "sm7.png", "ma": "SM7", "ten": "Bộ sửa hợp kim cho mũ", "anh": "Alloy helmet kit", "cap": 7}
+]

@@ -1,0 +1,23 @@
+[
+  {"tep": "bl01.png", "ma": "BL1", "ten": "Túi rút vải bố", "cap": 1, "model": "assets/source/balo/bl01-*.glb"},
+  {"tep": "bl02.png", "ma": "BL2", "ten": "Balo đi học", "cap": 1, "model": "assets/source/balo/bl02-*.glb"},
+  {"tep": "bl03.png", "ma": "BL3", "ten": "Gùi mây", "cap": 1, "model": "assets/source/balo/bl03-*.glb"},
+  {"tep": "bl04.png", "ma": "BL4", "ten": "Túi đeo chéo", "cap": 2, "model": "assets/source/balo/bl04-*.glb"},
+  {"tep": "bl05.png", "ma": "BL5", "ten": "Balo con cóc", "cap": 2, "model": "assets/source/balo/bl05-*.glb"},
+  {"tep": "bl06.png", "ma": "BL6", "ten": "Túi trống", "cap": 2, "model": "assets/source/balo/bl06-*.glb"},
+  {"tep": "bl07.png", "ma": "BL7", "ten": "Túi khô cuộn miệng", "cap": 3, "model": "assets/source/balo/bl07-*.glb"},
+  {"tep": "bl08.png", "ma": "BL8", "ten": "Balo dây chun", "cap": 3, "model": "assets/source/balo/bl08-*.glb"},
+  {"tep": "bl09.png", "ma": "BL9", "ten": "Balo khung nhôm", "cap": 3, "model": "assets/source/balo/bl09-*.glb"},
+  {"tep": "bl10.png", "ma": "BL10", "ten": "Túi nước chạy bộ", "cap": 4, "model": "assets/source/balo/bl10-*.glb"},
+  {"tep": "bl11.png", "ma": "BL11", "ten": "Balo hai ngăn", "cap": 4, "model": "assets/source/balo/bl11-*.glb"},
+  {"tep": "bl12.png", "ma": "BL12", "ten": "Balo leo núi tuyết", "cap": 4, "model": "assets/source/balo/bl12-*.glb"},
+  {"tep": "bl13.png", "ma": "BL13", "ten": "Mai rùa", "cap": 5, "model": "assets/source/balo/bl13-*.glb"},
+  {"tep": "bl14.png", "ma": "BL14", "ten": "Balo cứu hộ", "cap": 5, "model": "assets/source/balo/bl14-*.glb"},
+  {"tep": "bl15.png", "ma": "BL15", "ten": "Balo vùng cực", "cap": 5, "model": "assets/source/balo/bl15-*.glb"},
+  {"tep": "bl16.png", "ma": "BL16", "ten": "Lưỡi vát", "cap": 6, "model": "assets/source/balo/bl16-*.glb"},
+  {"tep": "bl17.png", "ma": "BL17", "ten": "Balo điện đài", "cap": 6, "model": "assets/source/balo/bl17-*.glb"},
+  {"tep": "bl18.png", "ma": "BL18", "ten": "Giá thồ hàng", "cap": 6, "model": "assets/source/balo/bl18-*.glb"},
+  {"tep": "bl19.png", "ma": "BL19", "ten": "Cánh ưng", "cap": 7, "model": "assets/source/balo/bl19-*.glb"},
+  {"tep": "bl20.png", "ma": "BL20", "ten": "Vảy tê tê", "cap": 7, "model": "assets/source/balo/bl20-*.glb"},
+  {"tep": "bl21.png", "ma": "BL21", "ten": "Nhà di động", "cap": 7, "model": "assets/source/balo/bl21-*.glb"}
+]

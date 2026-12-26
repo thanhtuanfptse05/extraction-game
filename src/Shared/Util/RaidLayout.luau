@@ -7,7 +7,20 @@
 -- Logic thuần: dùng chung Studio và Lune, không dùng game/script.
 
 export type Point = { x: number, z: number }
-export type Extract = Point
+-- Trạm rút (Tuán 25/12): đoàn xe thợ săn dừng quanh vòng rút, chỉ đội có điểm rút đó thấy; người khác thấy đá và bụi rậm
+-- đúng chỗ hai chiếc xe. `camp`: gốc và góc quay (độ) của trạm; món đặt theo hệ của trạm, x sang phải, z về phía vòng rút.
+export type CampSpot = { x: number, z: number, turn: number }
+export type CampPiece = { model: string, x: number, z: number, turn: number, y: number, solid: boolean? }
+export type CampBlock = { x: number, z: number, turn: number, w: number, d: number, h: number }
+export type ExtractCamp = {
+	folder: string, -- thư mục model trong ReplicatedStorage (công cụ dựng map đặt); thiếu thì vẽ vòng xám như map thử
+	own: { CampPiece }, -- đội có điểm rút thấy; `solid`: chắn người của chính họ
+	others: { CampPiece }, -- mọi người còn lại thấy
+	blocks: { CampBlock }, -- khối va chạm chung của hai bên, server dựng
+	beam: { x: number, z: number, y: number }, -- gốc cột sáng
+}
+-- Điểm rút: (x, z) là tâm vòng rút.
+export type Extract = { x: number, z: number, camp: CampSpot? }
 -- Điểm vào: quay mặt về (lookX, lookZ); không có thì quay về tâm khung map. `extracts`: chỉ số các điểm rút mở
 -- cho trận vào ở điểm này (điểm rút ghép theo điểm vào); không có thì mọi điểm rút đều mở.
 export type Spawn = { x: number, z: number, lookX: number?, lookZ: number?, extracts: { number }? }
@@ -15,7 +28,22 @@ export type Spawn = { x: number, z: number, lookX: number?, lookZ: number?, extr
 export type Camp = { x: number, z: number, spots: { Point }?, crate: Point? }
 -- Rương đặt theo tọa độ: góc quay quanh trục đứng (độ), bảng loot. `tier`: cấp hòm (1 thấp nhất) khi map đặt hòm
 -- theo cấp; có thì tên hòm ghi cấp (container.crate_tier<cấp>) và hòm mang thuộc tính Tier.
-export type Crate = { x: number, z: number, turn: number?, loot: string, tier: number? }
+-- `look`: tên model hòm trong kho model của map (MapService); không có hoặc thiếu model thì là khối xám. `y`: độ cao
+-- đáy hòm so với mặt sàn (hòm trong nhà, trên bục).
+-- `top`: chỗ này là ứng viên của hòm xịn nhất; số là trọng số bốc. Mỗi trận bốc `Layout.topCrates.count` chỗ trong
+-- các ứng viên có mặt; chỗ trúng thành hòm xịn nhất (mẫu `topLook`, đặt ở `topAt` nếu có), chỗ không trúng giữ hòm ghi ở đây.
+export type Crate = {
+	x: number,
+	z: number,
+	turn: number?,
+	loot: string,
+	tier: number?,
+	look: string?,
+	y: number?,
+	top: number?,
+	topLook: string?,
+	topAt: Point?,
+}
 
 -- Cấp hòm cao nhất có tên riêng trong bảng chuỗi.
 local MAX_CRATE_TIER = 4
@@ -25,6 +53,9 @@ local MAX_CRATE_TIER = 4
 -- cũng có. `crates`: hòm của điểm, chỉ có mặt khi điểm có mặt trong trận.
 export type SiteLevel = "large" | "medium" | "small"
 export type SiteEnemy = "soldier" | "heavy" | "monster"
+-- Nhóm chỗ đứng thay phiên: mỗi số trong `squads` là một toán, mỗi trận mỗi toán bốc một chỗ khác nhau trong `posts`
+-- và đứng vào các điểm đầu của chỗ đó (RaidPlan.pickSquads).
+export type SquadGroup = { squads: { number }, posts: { { Point } } }
 export type Site = {
 	name: string, -- tên trên trang đặt điểm (L15, T6, N18), chỉ để log và đối chiếu
 	level: SiteLevel,
@@ -33,6 +64,8 @@ export type Site = {
 	z: number,
 	spots: { Point },
 	pool: boolean?,
+	poolKey: string?, -- khóa của `Layout.sitePoolUsed` thay cho `level` (trại, ổ quái, toán trên đường... bốc riêng)
+	groups: { SquadGroup }?, -- thêm vào `spots`
 	crates: { Crate }?,
 }
 export type Block = { x: number, z: number, w: number, h: number, d: number, turn: number? }
@@ -48,7 +81,12 @@ export type MinimapShape = {
 }
 -- Ảnh tổng thể nhìn từ trên xuống của map dựng sẵn, phủ đúng `bounds`: cắt thành perSide x perSide ô vuông vì
 -- Roblox thu ảnh to về cạnh 1024. `tiles`: mã ảnh theo hàng, từ trái sang phải rồi từ trên xuống.
-export type MapPicture = { perSide: number, tiles: { string } }
+-- `detail`: cùng ảnh đó nét hơn, bản đồ toàn màn chỉ nạp ô đang thấy khi phóng to (Util/MapZoom.DETAIL).
+export type MapPicture = {
+	perSide: number,
+	tiles: { string },
+	detail: { perSide: number, tiles: { string } }?,
+}
 -- Vùng vuông bản đồ toàn màn thấy: góc trên trái (minX, minZ) và cạnh, stud.
 export type Bounds = { minX: number, minZ: number, size: number }
 
@@ -63,6 +101,7 @@ export type Layout = {
 
 	extractionPoints: { Extract },
 	extractionRadius: number,
+	extractCamp: ExtractCamp?, -- không có: điểm rút là vòng xám
 	bigCamp: Point?, -- không có: map không có trại lớn kiểu cũ (dùng `sites`)
 	bigCampSize: number,
 	bigCampSoldiers: number,
@@ -78,7 +117,8 @@ export type Layout = {
 	-- Điểm địch đặt theo tọa độ. Có bảng này thì MapService dựng địch và hòm theo đây (trại lớn, trại nhỏ, chỗ quái
 	-- kiểu cũ để trống).
 	sites: { Site }?,
-	sitePoolUsed: { [string]: number }?, -- cấp điểm -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
+	sitePoolUsed: { [string]: number }?, -- cấp điểm (hoặc poolKey) -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
+	topCrates: { count: number, tier: number }?, -- hòm xịn nhất bốc trong các hòm có `top`
 
 	playerSpawns: { Spawn },
 	monsterSpots: { Point },
@@ -101,6 +141,7 @@ export type Layout = {
 	lampPole: boolean?,
 
 	dayCycleMinutes: number?, -- thay Config/DayNight.cycleMinutes khi chơi map này
+	fixedClock: number?, -- có số này thì cả trận giữ nguyên một giờ, không chạy ngày đêm
 	survivalTimeMul: number?, -- nhân thời gian thanh đói, khát từ đầy tới cạn (Config/Survival)
 	campLabels: boolean?, -- false: khung trại lớn và khu nhiệm vụ không có tên trên bản đồ (tên khu đã có)
 	dummies: boolean?, -- false: không dựng hàng hình nộm thử bắn trước điểm vào (DummyService)
@@ -130,6 +171,18 @@ end
 function RaidLayout.center(layout: Layout): Point
 	local b = RaidLayout.bounds(layout)
 	return { x = b.minX + b.size / 2, z = b.minZ + b.size / 2 }
+end
+
+-- Chỗ đứng của người thứ `index` trong tổ, lệch khỏi điểm vào (dx, dz stud): người đầu đứng đúng điểm vào, người sau
+-- đứng vòng quanh. Đặt cả tổ vào một chỗ thì thân đè lên nhau, có người bị đẩy đứng trên đầu người khác.
+local SEAT_RADIUS = 3 -- stud, TẠM
+local SEAT_TURNS = { 0, 180, 90, 270, 45, 225, 135, 315 } -- độ
+function RaidLayout.seat(index: number): (number, number)
+	if index <= 1 then
+		return 0, 0
+	end
+	local angle = math.rad(SEAT_TURNS[(index - 2) % #SEAT_TURNS + 1])
+	return math.cos(angle) * SEAT_RADIUS, math.sin(angle) * SEAT_RADIUS
 end
 
 -- Điểm điểm vào quay mặt về.

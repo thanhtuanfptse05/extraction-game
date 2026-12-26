@@ -21,6 +21,7 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `docs/demos/X*.md` | Codex | Phiếu demo của Codex |
 | `docs/tasks/` | Claude | Brief giao việc cho Codex |
 | `docs/design/` | Claude | Bản vẽ UI, bản phân tích model, khung phong cách của từng nhóm |
+| `style/` | Claude | Bộ phong cách môi trường của map. Đổi giá trị thì tăng `version`, Tuán duyệt |
 | `docs/contract-requests.md` | Codex thêm, Claude xử lý | |
 | `docs/DEVLOG.md` | Cả ba thêm dòng | Không sửa dòng cũ |
 | `docs/TIEN-DO.md`, `docs/design/quyet-dinh-moi.md` | Cả ba cập nhật | Tiến độ chung và quyết định mới. Kéo `main` về trước khi sửa |
@@ -51,6 +52,10 @@ Theo kế hoạch triển khai (mục 9, điểm 6), Claude viết dữ liệu m
 Thêm món vào kit hay bảng loot thì nhắn luồng điều phối.
 
 Trong GĐ2: `Data/RoomObjects.luau` do luồng Điều phối và triển khai GĐ2 giữ; `Data/Kit.luau` (gói khởi đầu) do luồng GĐ2 phòng riêng và rương kho giữ. Các file khác giữ như bảng trên, cần sửa thì nhắn luồng điều phối GĐ2.
+
+### Việc GĐ4-SÚNG giao được cho Codex
+
+Trên nhánh `codex/gd4-sung-*`, Codex được sửa thêm `src/`, `tests/`, `docs/CHANGELOG-contracts.md`, `docs/tasks/GD4-chinh-sung.md`, `docs/demos/GD4-chinh-sung.md`, `docs/demos/bang-chung/GD4-SUNG/` và `docs/design/GD4/`, theo brief `docs/tasks/GD4-chinh-sung.md`. Mỗi lúc chỉ một bên làm việc này.
 
 ### File giữ thư mục trống
 

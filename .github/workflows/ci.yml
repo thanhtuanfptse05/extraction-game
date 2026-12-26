@@ -37,7 +37,7 @@ jobs:
       - name: Tạo sourcemap và tải định nghĩa kiểu Roblox
         run: |
           rojo sourcemap default.project.json --output sourcemap.json
-          curl -fsSL -o globalTypes.d.luau \
+          curl -fsSL --retry 5 --retry-all-errors -o globalTypes.d.luau \
             https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.None.d.luau
       - name: luau-lsp analyze
         run: |

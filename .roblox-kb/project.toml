@@ -23,6 +23,9 @@ map_kit = "assets/source/map-kit"  # bộ kit GLB của map và manifest
 gear_tools = "tools/roblox-field"  # thư viện trang bị của riêng game này (đạn, đồ nhặt, bộ đồ)
 gear_generators = "tools/gear"     # bộ sinh súng, mũ, giáp: tools/gear/<nhóm>/
 
+[style]                            # bộ phong cách MÔI TRƯỜNG của map; súng, trang bị, đồ nhặt, icon có khung riêng ở paths.style_frames
+pack = "style/style.toml"          # công cụ của kho đọc tệp này qua --style
+
 [commands]                         # các lệnh ở mục "Trước khi mở PR" của CLAUDE.md
 format = "stylua src tests"
 lint = "selene src tests tools"
@@ -45,6 +48,7 @@ merge_by = "owner"                     # chủ dự án gộp; AI không tự g�
 "assets/maps" = "map"
 "tools/roblox-field" = "model"
 "docs/design" = "design"
+"style" = "design"
 
 [exceptions.studio_real_data]      # ngoại lệ của luật SYSTEMS-R06, chủ dự án duyệt (câu 38 A)
 experience = "Extraction Dev"      # chỉ game Dev, DataStore tên khác game chính

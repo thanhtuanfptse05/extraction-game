@@ -104,5 +104,15 @@ return function(t)
 		t.eq(kinds.water, nil)
 		t.eq(kinds.building, nil)
 		t.eq(kinds.quest, nil)
+
+		-- Bộ ô nét chỉ cho mức phóng to, không nằm trong hình chung của hai bản đồ.
+		t.eq(#MinimapShapes.detail(map), 0)
+		map.picture.detail = { perSide = 4, tiles = table.create(16, "n") }
+		local detail = MinimapShapes.detail(map)
+		t.eq(#detail, 16)
+		t.eq(detail[6].x, 175)
+		t.eq(detail[6].z, 25)
+		t.eq(detail[6].w, 50)
+		t.eq(#MinimapShapes.fromRaidMap(map, 1), 6)
 	end)
 end

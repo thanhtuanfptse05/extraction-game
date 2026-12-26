@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>4 hoạt ảnh dùng đồ tiêu hao</title>
+<meta name="claude:search" content="Bản mẫu 4 hoạt ảnh dùng chung cho đồ tiêu hao trong game: cứu thương, tăng sức, ăn, uống; xem từ sau lưng như trong game và từ phía trước.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html{color-scheme:dark}
+body{margin:0;background:#10131f;color:#f5f1e6;font:500 16px/1.4 'Baloo 2',Nunito,sans-serif;overflow-x:clip}
+button{font:600 16px/1.1 'Baloo 2',Nunito,sans-serif;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:#343c54;color:#f5f1e6;cursor:pointer}
+button[aria-pressed=true]{background:#ffd35c;color:#10131f}
+button:focus-visible,input:focus-visible{outline:3px solid #ff6b57;outline-offset:2px}
+#loai{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px}#loai button{font-size:clamp(15px,2.2vw,20px);font-weight:800;padding:0 6px;min-height:52px}
+#san{position:relative;height:min(62vh,680px);min-height:340px;background:#a9c7d6;overflow:hidden}
+#san canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.nh{position:absolute;top:12px;padding:2px 12px;border-radius:8px;background:#10131fcc;font-size:15px;font-weight:600;pointer-events:none}
+#n1{left:12px}#n2{left:calc(50% + 12px)}
+#cho{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:#10131f;text-align:center;padding:20px;pointer-events:none}
+#thanh{position:relative;height:44px;margin:12px 16px 0;border-radius:10px;overflow:hidden;display:flex;background:#262d42}
+#thanh span{display:grid;place-items:center;font-size:14px;line-height:1;white-space:nowrap;overflow:hidden;border-right:2px solid #10131f;color:#10131f;font-weight:600}
+#thanh .v{background:#8fb7d9}#thanh .l{background:#ffd35c}#thanh .r{background:#aab0c0;border:0}
+#kim{position:absolute;top:0;bottom:0;width:3px;background:#ff6b57}
+#tua{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}#tua:focus-visible+#kim{width:7px}
+#ghi{margin:6px 16px 0;font-size:15px;color:#c9cede;min-height:1.4em}
+#dk{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}#phat{width:92px}
+#mon{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0 16px 24px}
+#mon button{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;text-align:left;font-size:15px;min-height:64px;background:#262d42;border:3px solid transparent;color:#f5f1e6}#mon button[aria-pressed=true]{border-color:#ffd35c}
+#mon img{width:52px;height:52px;flex:none;background:#f5f1e6;border-radius:8px}#mon small{display:block;color:#c9cede;font-weight:500;font-size:14px;margin-top:3px}
+@media(max-width:700px){#san{height:min(136vw,76vh)}#loai{grid-template-columns:repeat(2,1fr)}#dk button{flex:1 1 40%;padding:0 6px}.nh{font-size:14px;padding:2px 8px;top:8px}#n1{left:8px}#n2{left:8px;top:calc(50% + 8px)}#mon{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div id="loai" role="group" aria-label="Loại hoạt ảnh"></div>
+<div id="san"><canvas id="cv" aria-label="Nhân vật dùng đồ, xem từ sau lưng và từ phía trước"></canvas><div id="cho">Đang tải…</div><div class="nh" id="n1">Trong game</div><div class="nh" id="n2">Phía trước</div></div>
+<div id="thanh"><span class="v">Lấy ra</span><span class="l"></span><span class="r">Xong</span><input id="tua" type="range" min="0" max="1" step="0.001" value="0" aria-label="Tua hoạt ảnh"><i id="kim"></i></div>
+<p id="ghi"></p>
+<div id="dk"><button id="phat">Dừng</button><button id="cham" aria-pressed="false">Chậm</button><button id="di" aria-pressed="false">Vừa đi vừa dùng</button><button id="balo" aria-pressed="true">Đeo balo</button></div>
+<div id="mon" role="group" aria-label="Món đồ"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="dang.js"></script><script src="dien.js"></script><script src="may.js"></script>
+<script>
+(async () => {
+  const $ = i => document.getElementById(i), cho = t => { $('cho').textContent = t; };
+  if (!window.THREE) return cho('Trình duyệt chưa tải được thư viện 3D. Bạn tải lại trang nhé.');
+  const T = THREE, san = $('san'), it = matchMedia('(prefers-reduced-motion:reduce)').matches, so = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const S = May.canh($('cv')), nv = May.nhanVat(), Q = May.chuanDang(DANG), kho = {}; S.C.add(nv.goc, nv.bay); nv.di = 0;
+  const sau = new T.PerspectiveCamera(65, 1, .1, 120), truoc = new T.PerspectiveCamera(34, 1, .1, 120), G = { cuu: .35, tang: .18, an: .22, uong: .2 };
+  let M, O, loai = 'cuu', ma, t = 0, chay = !it, cham = 1, di = 0, buoc = 0, goc = .36, w = 1, h = 1, cu = 0, can = true; const nho = {};
+  const nut = (b, x) => b.setAttribute('aria-pressed', x), phat = x => { chay = x; $('phat').textContent = x ? 'Dừng' : 'Phát'; };
+  function co() { const r = san.getBoundingClientRect(), n = Math.min(2, devicePixelRatio); w = Math.round(r.width); h = Math.round(r.height); S.R.setPixelRatio(n); S.R.setSize(w, h, false); can = true; }
+  new ResizeObserver(co).observe(san); co();
+  async function mo(m) {
+    ma = m; const [ten, l, dung, goc_] = MON[m], g = goc_ || m, H = HOAT[l], c = May.nhip(H, dung); nho[l] = m;
+    [...$('loai').children].forEach(b => nut(b, b.dataset.k === l)); if (loai !== l || !$('mon').children.length) { loai = l; goc = { tang: 1, cuu: -.32, an: .2, uong: .2 }[l]; veMon(); } [...$('mon').children].forEach(b => nut(b, b.dataset.k === m));
+    if (!kho[g]) kho[g] = O[g] ? await May.dungOng(O[g]) : await May.dungMon(M[g]); if (ma !== m) return;
+    for (const k of ['camP', 'camT']) nv.J[k].clear(); nv.bay.clear(); const o = nv.mon = kho[g]; nv.ma = m; o.scale.set(1, 1, 1); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); May.datMon(o, m, (O[g] || M[g]).co, Q); const cam = nv.J['cam' + H.tay]; cam.position.set(0, -.275 - G[l], 0); cam.add(o);
+    const s = $('thanh').children; s[0].style.width = c.vao / c.dai * 100 + '%'; s[1].style.width = (dung - c.vao) / c.dai * 100 + '%'; s[2].style.width = (c.dai - dung) / c.dai * 100 + '%'; s[1].textContent = H.mot || c.n < 2 ? 'Dùng' : `Dùng, lặp ${c.n} lần`;
+    $('ghi').textContent = `${ten}: ${so(dung)} giây thì có tác dụng, lúc đoạn vàng chạy hết.`; $('tua').max = c.dai; t = it ? c.vao + c.lap * .5 : 0; can = true; cho('');
+  }
+  function veMon() { $('mon').textContent = ''; for (const [k, v] of Object.entries(MON)) if (v[1] === loai) { const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span'), n = document.createElement('small'); b.dataset.k = k; i.src = 'icon/' + (v[3] || k) + '.webp'; i.alt = ''; s.textContent = v[0]; n.textContent = v[3] ? 'thử hoạt ảnh này' : so(v[2]) + ' giây'; s.append(n); b.append(i, s); b.onclick = () => { mo(k); if (!it) phat(true); }; $('mon').append(b); } }
+  function ve() {
+    const [, l, dung] = MON[ma], H = HOAT[l], q = May.dat(nv, Q, H, dung, t, di || nv.di > .01 ? buoc : t * .5), doc = w < 700, a = doc ? w : w / 2, b = doc ? h / 2 : h;
+    $('kim').style.left = Math.min(1, t / q.c.dai) * 100 + '%'; $('tua').value = t; S.vach.position.z = (buoc * 2.6 * nv.di) % 4;
+    sau.aspect = truoc.aspect = a / b; sau.fov = 65; sau.position.set(1.25, 6.2, 5.2); sau.lookAt(1.25, 5.0, -6); truoc.fov = a / b < .75 ? 42 : 32; const xa = 10.6; truoc.position.set(-Math.sin(goc) * xa, 4.9, -Math.cos(goc) * xa); truoc.lookAt(0, 3.3, 0); sau.updateProjectionMatrix(); truoc.updateProjectionMatrix();
+    S.R.setScissorTest(true); [[0, doc ? b : 0, sau], [doc ? 0 : a, 0, truoc]].forEach(([x, y, c]) => { S.R.setViewport(x, y, a, b); S.R.setScissor(x, y, a - (doc || x ? 0 : 2), b - (y ? 0 : doc ? 2 : 0)); S.R.render(S.C, c); });
+  }
+  const khung = n => { const d = Math.min(.05, (n - cu) / 1000 || 0) * cham; cu = n; if (chay && ma) { t += d; const D = May.nhip(HOAT[MON[ma][1]], MON[ma][2]).dai; if (t > D + .75) t = 0; can = true; } if (di || nv.di > .01) { nv.di += (di - nv.di) * Math.min(1, d * 9); if (chay) buoc += d * 1.25; can = true; } if (can && ma) { can = false; const D = May.nhip(HOAT[MON[ma][1]], MON[ma][2]).dai, z = t; if (!HOAT[MON[ma][1]].nem) t = Math.min(t, D); ve(); t = z; } if (!window.DUNG) requestAnimationFrame(khung); };
+  for (const [k, v] of Object.entries(HOAT)) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = v.ten; b.onclick = () => { mo(nho[k] || Object.keys(MON).find(m => MON[m][1] === k)); if (!it) phat(true); }; $('loai').append(b); }
+  $('phat').onclick = () => phat(!chay); $('tua').oninput = e => { t = +e.target.value; phat(false); can = true; };
+  $('cham').onclick = e => { cham = cham === 1 ? .35 : 1; nut(e.target, cham !== 1); };
+  $('di').onclick = e => { di = di ? 0 : 1; nut(e.target, !!di); can = true; }; $('balo').onclick = e => { nv.J.balo.visible = !nv.J.balo.visible; nut(e.target, nv.J.balo.visible); can = true; };
+  let kx = null; $('cv').onpointerdown = e => { kx = e.clientX; $('cv').setPointerCapture(e.pointerId); }; $('cv').onpointermove = e => { if (kx === null) return; goc -= (e.clientX - kx) * .01; kx = e.clientX; can = true; }; $('cv').onpointerup = $('cv').onpointercancel = () => { kx = null; };
+  try { [M, O] = await Promise.all(['mon.json', 'ong.json'].map(async f => { const r = await fetch(f); if (!r.ok) throw Error(f); return r.json(); })); await mo('ct7'); phat(!it); requestAnimationFrame(khung); window.THU = { mo, dat(x) { phat(false); t = x; can = true; }, khung }; } catch (e) { console.error(e); cho('Không tải được model của các món. Bạn tải lại trang nhé.'); }
+})();
+</script></body></html>

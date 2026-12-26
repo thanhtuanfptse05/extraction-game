@@ -7,12 +7,14 @@
 -- Thêm map mới: thêm bảng trong Config, thêm vào `maps` và `order`. Không phải sửa Service hay Controller.
 
 local Map08 = require("./Map08")
+local Map08New = require("./Map08New")
+local Map08Walk = require("./Map08Walk")
 local RaidLayout = require("../Util/RaidLayout")
 local TestMap = require("./TestMap")
 local Types = require("../Contracts/Types")
 
 return {
-	maps = { test = TestMap, map08 = Map08 } :: { [string]: RaidLayout.Layout },
+	maps = { test = TestMap, map08 = Map08, map08_walk = Map08Walk, map08_new = Map08New } :: { [string]: RaidLayout.Layout },
 	-- Bảng điều khiển ở bãi xe (hợp đồng GĐ3.0, D-014, D-102): tên map, các mức có, luật vào của từng mức. Khóa như
 	-- `maps`. Thiếu mức là map không có mức đó (ô mờ, viền nét đứt, bản vẽ GĐ3.1-1a). Mọi số là TẠM.
 	-- Map dễ chỉ có trần (D-014). Trần và sàn tính riêng từng người, món mòn tính giá theo độ bền còn lại (D-102).

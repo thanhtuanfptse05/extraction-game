@@ -174,7 +174,7 @@ function Minimap.create(parent: Instance): Minimap
 		end
 	end
 
-	-- Người chơi: mũi tên trắng chỉ hướng nhìn, luôn ở giữa khung.
+	-- Người chơi: mũi tên chỉ hướng nhìn, luôn ở giữa khung.
 	local arrow = MapMarks.player(panel, if touch then 22 else 28, 6)
 	arrow.Visible = false
 
