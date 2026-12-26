@@ -18,7 +18,7 @@ local Tokens = require(script.Parent.Kit.Tokens)
 local UIState = require(script.Parent.UIState)
 
 local SCREEN = "dev_menu"
-local PC = { width = 640, height = 850, right = 24, margin = 22 }
+local PC = { width = 790, height = 850, right = 24, margin = 22 }
 local PHONE = { width = 500, height = 342, right = 8, margin = 6 }
 -- Nút mở và nhãn nhỏ (TẠM): dưới nút balo của cụm cảm ứng; trên PC nhãn nằm trên cụm trạng thái góc dưới trái.
 local GEAR = { x = 5, y = 78, size = 44 }
@@ -130,7 +130,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		local panel = Panel.create({
 			name = "Panel",
 			size = UDim2.fromOffset(look.width, look.height),
-			titleKey = if compact then nil else section.titleKey,
+			titleKey = if compact then nil else "dev.title",
 			parent = gui,
 		})
 		panel.instance.AnchorPoint = Vector2.new(1, 0)
@@ -150,10 +150,41 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			headerSlot = slot
 		end
 
+		local content = panel.content
+		content.AutomaticSize = Enum.AutomaticSize.None
+		content.Size = UDim2.fromScale(1, 0)
+		local fill = Instance.new("UIFlexItem")
+		fill.FlexMode = Enum.UIFlexMode.Fill
+		fill.Parent = content
+
+		local area = content
 		if #sections > 1 then
-			local row = DevBits.row("Sections", 1, 5, true, panel.body)
+			local row = DevBits.row("Sections", 1, 5, compact, content)
+			area = Instance.new("Frame")
+			area.Name = "SectionContent"
+			area.BackgroundTransparency = 1
+			area.Parent = content
+			if compact then
+				local list = Instance.new("UIListLayout")
+				list.SortOrder = Enum.SortOrder.LayoutOrder
+				list.Padding = UDim.new(0, 6)
+				list.Parent = content
+				area.LayoutOrder = 2
+				area.Size = UDim2.fromScale(1, 0)
+				local fit = Instance.new("UIFlexItem")
+				fit.FlexMode = Enum.UIFlexMode.Fill
+				fit.Parent = area
+			else
+				local navWidth = 118
+				row.Size = UDim2.new(0, navWidth - 6, 1, 0)
+				row.AutomaticSize = Enum.AutomaticSize.None
+				local layout = row:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+				layout.FillDirection = Enum.FillDirection.Vertical
+				area.Position = UDim2.fromOffset(navWidth, 0)
+				area.Size = UDim2.new(1, -navWidth, 1, 0)
+			end
 			for index, item in sections do
-				DevBits.chip({
+				local chip = DevBits.chip({
 					name = item.key,
 					key = item.titleKey,
 					order = index,
@@ -163,19 +194,17 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 						active = index
 						rebuild()
 					end,
-				}).setOn(index == active)
+				})
+				if not compact then
+					chip.instance.AutomaticSize = Enum.AutomaticSize.None
+					chip.instance.Size = UDim2.new(1, 0, 0, 48)
+				end
+				chip.setOn(index == active)
 			end
 		end
 
-		local content = panel.content
-		content.AutomaticSize = Enum.AutomaticSize.None
-		content.Size = UDim2.fromScale(1, 0)
-		local fill = Instance.new("UIFlexItem")
-		fill.FlexMode = Enum.UIFlexMode.Fill
-		fill.Parent = content
-
 		local made = section.build({
-			content = content,
+			content = area,
 			header = headerSlot,
 			compact = compact,
 			close = function()

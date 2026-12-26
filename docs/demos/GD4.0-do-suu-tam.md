@@ -3,7 +3,7 @@
 - **Mã task** GĐ4.0 đợt 1.
 - **Người làm** Codex.
 - **Nhánh** `codex/tiep-quan-gd4-item-dot-1`.
-- **Trạng thái** Đã duyệt phạm vi ngày 26/12/2026. Tuán yêu cầu bắt đầu đưa vào Dev sau khi cả PR #184 và #185 nằm trong `main`.
+- **Trạng thái** Đã duyệt phạm vi ngày 26/12/2026. Tuán giao triển khai và commit trên nhánh riêng trong khi PR #184 và #185 chờ merge.
 - **Nguồn đã duyệt** [Danh mục đồ sưu tầm](../design/GD4/danh-muc/do-suu-tam.md), [tỷ lệ hòm](../design/GD4/kinh-te/ty-le-hom.md) và [bộ số kinh tế](../design/GD4/kinh-te/so-kinh-te.json).
 
 ## Mục tiêu
@@ -21,7 +21,7 @@ Người chơi trên Dev tìm được đồ thật trong hòm, nhặt vào balo
 ## Phần cần đối chiếu khi bắt đầu
 
 - `src/Shared/Data/ItemGroups/Loot.luau` hiện chứa cả mẫu trong hòm lẫn các mã xác địch. `src/Shared/Data/LootTables.luau` hiện có bốn cấp hòm và hai bảng xác. Tách phần thay dữ liệu hòm khỏi đường rơi của xác để giữ các tham chiếu hiện có.
-- Bộ mô phỏng có 2,5% lượt ra sách hoặc bản vẽ. Đợt này chỉ đưa ba nhóm vào Dev. Cần ghi rõ cách xử lý lượt ngoài danh mục đợt 1 trong PR triển khai, rồi đo tỷ lệ theo cấu hình Dev thực tế.
+- Bộ mô phỏng có 2,5% lượt ra sách hoặc bản vẽ. Trong cấu hình Dev đợt 1, các lượt này cho vật liệu. Tỷ lệ đồ sưu tầm và tiền giữ theo bảng demo.
 - Tiền nhặt trong hòm dùng dưới dạng item để kiểm được việc nhặt, rút và cất. Cơ chế bán hoặc đổi ra ví thuộc GĐ4.1.
 
 ## Nghiệm thu

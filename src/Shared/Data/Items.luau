@@ -6,6 +6,7 @@
 -- Mọi con số là thông số TẠM, chỉnh khi chơi thử.
 
 local Types = require("../Contracts/Types")
+local DevLoot = require("./DevLoot")
 
 local groups: { { Types.ItemDef } } = {
 	require("./ItemGroups/Weapons"),
@@ -29,7 +30,49 @@ for _, group in groups do
 	end
 end
 
+local applied = false
+local positions: { [string]: number } = {}
+local originals: { [string]: Types.ItemDef } = {}
+local function enableDevLoot()
+	if applied then
+		return
+	end
+	applied = true
+	for index, def in list do
+		positions[def.id] = index
+	end
+	for _, entry in DevLoot.list do
+		local def = entry.def
+		local index = positions[def.id]
+		if index then
+			list[index] = def
+		else
+			table.insert(list, def)
+			positions[def.id] = #list
+		end
+		byId[def.id] = def
+		originals[def.id] = def
+	end
+end
+
+local function setDevStats(id: string, value: number?, weight: number?)
+	local original = originals[id]
+	local index = positions[id]
+	if original and index then
+		local def = original
+		if value ~= nil or weight ~= nil then
+			def = table.clone(original)
+			def.value = value or original.value
+			def.weight = weight or original.weight
+		end
+		byId[id] = def
+		list[index] = def
+	end
+end
+
 return {
 	list = list,
 	byId = byId,
+	enableDevLoot = enableDevLoot,
+	setDevStats = setDevStats,
 }

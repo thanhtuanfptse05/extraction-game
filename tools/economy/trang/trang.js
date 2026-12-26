@@ -38,7 +38,7 @@
       if (p === 'rieng' && v && typeof v === 'object') {
         for (const [id, e] of Object.entries(v)) {
           const m = K.M[id]; if (!m || !e || typeof e !== 'object') continue; const x = {};
-          for (const k of ['v', 'mua', 'npc']) if (Number.isFinite(e[k]) && e[k] >= 0) x[k] = k === 'npc' ? Math.min(3, Math.round(e[k])) : e[k];
+          for (const k of ['v', 'mua', 'npc', 'kg']) if (Number.isFinite(e[k]) && e[k] >= 0) x[k] = k === 'npc' ? Math.min(3, Math.round(e[k])) : e[k];
           for (const [k, n] of [['che', m.che?.can.length], ['thao', m.thao?.length]]) if (n && Array.isArray(e[k]) && e[k].length === n && e[k].every((q) => Number.isFinite(q) && q >= 0)) x[k] = e[k].map(Math.round);
           if (Object.keys(x).length) (r.rieng ||= {})[id] = x;
         }

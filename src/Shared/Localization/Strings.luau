@@ -15,6 +15,9 @@ export type Entry = {
 	context: string?,
 }
 
+local DevLoot = require("../Data/DevLoot")
+local DevItemStrings = require("./DevItemStrings")
+
 local Strings: { [string]: Entry } = {
 	["action.cancelled"] = {
 		en = "Cancelled",
@@ -3692,5 +3695,12 @@ local Strings: { [string]: Entry } = {
 		context = "Bar at the top centre while watching a teammate",
 	},
 }
+
+for _, item in DevLoot.list do
+	Strings[item.def.nameKey] = { en = item.en, vi = item.vi }
+end
+for key, entry in DevItemStrings do
+	Strings[key] = entry
+end
 
 return table.freeze(Strings)

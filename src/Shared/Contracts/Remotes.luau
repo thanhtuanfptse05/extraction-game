@@ -254,6 +254,20 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
 	},
+
+	DevItems = { direction = "toServer", args = { "action: string", "payload: string?", "count: number?" }, rate = 8 },
+	DevEconomyState = {
+		direction = "toClient",
+		args = {
+			"draft: table",
+			"ready: boolean",
+			"canSave: boolean",
+			"slots: {number}",
+			"selected: number",
+			"enabled: boolean",
+		},
+	},
+	DevItemResult = { direction = "toClient", args = { "result: string" } },
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

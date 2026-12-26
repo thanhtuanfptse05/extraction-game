@@ -29,6 +29,8 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
+local DevCrates = require(ReplicatedStorage.Shared.Util.DevCrates)
+local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
@@ -39,6 +41,8 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
+local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local Trash = require(ReplicatedStorage.Shared.Util.Trash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
@@ -52,6 +56,7 @@ local DROP_TAG = "DropChest"
 local GROUND_FOLDER = "GroundItems"
 
 local ContainerService = { Places = { "base", "raid" } } -- căn cứ: thùng rác thay chỗ vứt (docs/places.md)
+local useDevLoot = Travel.isDev(PlacesConfig, game.PlaceId, RunService:IsStudio())
 
 local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
@@ -142,11 +147,12 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	end
 	local lootId = target:GetAttribute("LootTable")
 	local loot = if type(lootId) == "string" then LootTables.byId[lootId] else nil
+	local tier = if useDevLoot and type(lootId) == "string" then DevCrates.tier(lootId) else nil
 	local extra = pending[target]
 	pending[target] = nil
 	local rolled: { Types.Stack } = {}
-	if loot or extra then
-		local reason = if loot then `loot:{lootId}` else "loot:on_open"
+	if loot or tier or extra then
+		local reason = if loot or tier then `loot:{lootId}` else "loot:on_open"
 		TransactionService.run(player, reason, { placeOf(target, rolled) }, function(tx)
 			if extra then
 				for _, stack in extra.stacks do
@@ -154,13 +160,21 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 					tx:create(stack.id, stack.count, extra.reason)
 				end
 			end
-			if loot then
-				local stacks = LootRoll.split(
-					LootRoll.roll(loot, function(a: number, b: number): number
-						return random:NextInteger(a, b)
-					end),
-					Items.byId
+			local function rollInt(a: number, b: number): number
+				return random:NextInteger(a, b)
+			end
+			local rolledDrops = if tier
+				then DevCrates.roll(
+					tier,
+					target:GetAttribute("LootCategory"),
+					target:GetAttribute("LootAreaCategory"),
+					rollInt,
+					DevEconomy.lootSettings()
 				)
+				elseif loot then LootRoll.roll(loot, rollInt)
+				else {}
+			if #rolledDrops > 0 then
+				local stacks = LootRoll.split(rolledDrops, Items.byId)
 				for _, stack in stacks do
 					-- Súng trên xác: băng rỗng (đạn rời nằm cạnh).
 					local def = Items.byId[stack.id]
@@ -663,6 +677,9 @@ local function validFrom(from: any, key: any): boolean
 end
 
 function ContainerService:Init()
+	if useDevLoot then
+		Items.enableDevLoot()
+	end
 	Net.event("ContainerView")
 end
 
