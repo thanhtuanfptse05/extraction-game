@@ -1,8 +1,10 @@
-"""Xuất bộ số ra docs/design/GD4/sung/ cho code và cho người đọc.
-python3 tools/gun-balance/xuat.py          ghi lại ba tệp
+"""Xuất bộ số ra docs/design/GD4/sung/ cho người đọc và src/Shared/Data/ cho game.
+python3 tools/gun-balance/xuat.py          ghi lại năm tệp
 python3 tools/gun-balance/xuat.py --kiem   chỉ so, lệch thì báo và thoát mã 1"""
 import json,os,sys
 from phu_kien import *
+from ma_mon import ma_mon,hinh,TRANG_THAI
+DATA=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','src','Shared','Data')
 RA=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','docs','design','GD4','sung')
 NHOM={L:'pistol',T:'smg',S_:'shotgun',R:'rifle',B:'sniper',M:'mg'}
 CHO={'Kính':'sight','Đầu nòng':'muzzle','Nòng':'barrel','Báng':'stock','Băng đạn':'magazine'}
@@ -86,10 +88,52 @@ def bang():
             d.append(f"| {({v:k for k,v in CHO.items()})[x['slot']]} | {x['name']} | {'; '.join(t).replace('.',',')} |")
         d.append('')
     return '\n'.join(d)
+def lua(v,t):
+    """Giá trị Luau, bảng con có khóa thì mỗi trường một dòng, bảng số và danh sách chữ thì một dòng."""
+    if isinstance(v,bool): return 'true' if v else 'false'
+    if isinstance(v,(int,float)): return repr(v)
+    if isinstance(v,str): return json.dumps(v,ensure_ascii=False)
+    if isinstance(v,list):
+        if v and isinstance(v[0],dict): return '{\n'+''.join('\t'*(t+1)+lua(x,t+1)+',\n' for x in v)+'\t'*t+'}'
+        return '{ '+', '.join(lua(x,t) for x in v)+' }'
+    if not v: return '{}'
+    if all(isinstance(x,(int,float,str)) for x in v.values()) and len(v)<=5: return '{ '+', '.join(f'{k} = {lua(x,t)}' for k,x in v.items())+' }'
+    return '{\n'+''.join('\t'*(t+1)+f'{k} = {lua(x,t+1)},\n' for k,x in v.items())+'\t'*t+'}'
+DAU_TEP='--!strict\n-- SINH BỞI tools/gun-balance/xuat.py, không sửa tay. Sửa số ở tools/gun-balance/ rồi chạy lại.\n'
+def data_sung():
+    d=DAU_TEP+'-- Chỉ số 20 khẩu (GĐ4-SÚNG, số lần 2). Mọi số là TẠM, chỉnh khi bắn thử. Góc là bán kính nón, tính bằng độ.\n\nlocal Types = require("../Contracts/Types")\n\nlocal list: { Types.GunDef } = {\n'
+    for s in S:
+        g=sung(s)
+        for k in('name','priceBand','scores'): g.pop(k)
+        if g['pellets']==1: g.pop('pellets')
+        if not g['reloadPerShell']: g.pop('reloadPerShell')
+        g={'id':g.pop('id'),'kind':'gun',**g}
+        # Chưa quyết, số TẠM (docs/tasks/GD4-chinh-sung.md): SPAS-12 bơm tay 105 phát mỗi phút, bắn tỉa xuyên thêm một người, tỉ lệ trạng thái xấu theo sát thương.
+        if 'pump' in g['fireModes']: g['modeRpm']={'pump':105}
+        if g['group']=='sniper': g['pierce']=1
+        goc,tl_=TRANG_THAI[g['group']]
+        g['statusTraits']=[dict(status=a,chance=round(b*g['damage']/goc,3)) for a,b in tl_.items()]
+        d+='\t'+lua(g,1)+',\n'
+    return d+'}\n\nreturn list\n'
+def data_mon():
+    d=DAU_TEP+"-- Phụ kiện của từng khẩu (GĐ4-SÚNG). Số là phần đổi so với đồ gốc trên súng: percent nhân dồn, add cộng thẳng\n-- (Util/GunStats). `look`: khe và lựa chọn trong Models/GunParts; thiếu là món chưa có hình.\n\n"
+    d+='local Types = require("../Contracts/Types")\n\nlocal byGun: { [string]: { Types.AttachmentDef } } = {\n'
+    for s in S:
+        ds=[]
+        for x in mon(s):
+            i,khoa=ma_mon(x);y=dict(id=i,slot=x['slot'],nameKey=khoa,percent=x['percent'],add=x['add'])
+            for k in('magazine','zoom'):
+                if k in x: y[k]=x[k]
+            h=hinh(s['ma'],i)
+            if h: y['look']=h
+            ds.append(y)
+        d+=f"\t{'wpn_'+s['ma']} = {lua(ds,1)},\n"
+    return d+'}\n\nreturn byGun\n'
 def tep():
     j=lambda x: json.dumps(x,ensure_ascii=False,indent='\t')+'\n'
     return {'so-sung.json':j(dict(version=2,note='Sinh bằng tools/gun-balance/xuat.py. Số TẠM. percent: phần trăm nhân vào các trường ghi ở percentFields; add: cộng thẳng.',percentFields=PT_TRUONG,guns=[dict(sung(s),attachments=mon(s)) for s in S])),
-     'mau-kiem-lap.json':j(dict(note='Súng sau khi lắp phụ kiện, dùng làm test cho GunStats. Sinh bằng tools/gun-balance/xuat.py.',cases=thu())),'bang-so.md':bang()}
+     'mau-kiem-lap.json':j(dict(note='Súng sau khi lắp phụ kiện, dùng làm test cho GunStats. Sinh bằng tools/gun-balance/xuat.py.',cases=thu())),'bang-so.md':bang(),
+     os.path.join(DATA,'GunDefs.luau'):data_sung(),os.path.join(DATA,'Attachments.luau'):data_mon()}
 if __name__=='__main__':
     lech=[]
     for t,n in tep().items():
@@ -97,5 +141,5 @@ if __name__=='__main__':
         if '--kiem' in sys.argv:
             if not os.path.exists(p) or open(p,encoding='utf8').read()!=n: lech.append(t)
         else: open(p,'w',encoding='utf8',newline='\n').write(n)
-    if lech: sys.exit('Lệch với bộ số trong tools/gun-balance: '+', '.join(lech)+'. Chạy lại xuat.py.')
-    print('Khớp.' if '--kiem' in sys.argv else 'Đã ghi '+', '.join(tep()))
+    if lech: sys.exit('Lệch với bộ số trong tools/gun-balance: '+', '.join(map(os.path.basename,lech))+'. Chạy lại xuat.py.')
+    print('Khớp.' if '--kiem' in sys.argv else 'Đã ghi '+', '.join(map(os.path.basename,tep())))

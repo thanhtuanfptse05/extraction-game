@@ -15,7 +15,9 @@ export type RemoteSpec = {
 
 local Remotes: { [string]: RemoteSpec } = {
 	-- Chiến đấu (A4)
-	Fire = { direction = "toServer", args = { "origin: Vector3", "direction: Vector3 (đơn vị)" }, rate = 15 },
+	Fire = { direction = "toServer", args = { "origin: Vector3", "direction: Vector3 (đơn vị)" }, rate = 30 },
+	-- GĐ4-SÚNG: bóp cò, nhả cò. Server đo thời gian giơ súng lúc đang chạy và quay nòng M134 từ lúc bóp cò.
+	Trigger = { direction = "toServer", args = { "held: boolean" }, rate = 40 },
 	Reload = { direction = "toServer", args = {}, rate = 4 },
 	Melee = { direction = "toServer", args = { "direction: Vector3 (đơn vị)" }, rate = 4 },
 	Equip = { direction = "toServer", args = { 'slot: "gun1" | "gun2" | "melee"' }, rate = 8 },
@@ -40,7 +42,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	WeaponState = {
 		direction = "toClient",
 		args = {
-			"state: { slot, item, mag, magazine, reserve, reloadLeft, ammo, magAmmo, fireMode, drawLeft, unloaded? }",
+			"state: { slot, item, mag, magazine, reserve, reloadLeft, reloadTotal, ammo, magAmmo, fireMode, drawLeft, unloaded?, trial? }",
 		},
 	},
 

@@ -21,17 +21,19 @@ function CombatMath.applyDamage(health: number, amount: number): (number, boolea
 	return after, after <= 0
 end
 
--- Độ lệch hiện tại (độ): theo tư thế, ngắm giảm, cộng độ tản do bắn liên tục.
-function CombatMath.spread(gun: Types.GunDef, posture: string, aiming: boolean, bloom: number): number
+-- Độ lệch hiện tại (độ): theo tư thế, cộng độ tản do bắn liên tục. `aim` từ 0 (bắn hông) tới 1 (đã nâng ngắm xong):
+-- ngắm xong thì lấy spread.aim và chỉ tính `aimBloomMul` phần độ tản; đang nâng thì ở giữa hai số.
+function CombatMath.spread(gun: Types.GunDef, posture: string, aim: number, bloom: number, aimBloomMul: number): number
 	local base = if posture == "sprint"
 		then gun.spread.sprint
 		elseif posture == "walk" then gun.spread.walk
 		else gun.spread.stand
-	local value = base + bloom
-	if aiming then
-		value *= gun.aimSpreadMul
+	local hip = base + bloom
+	local aimed = gun.spread.aim
+	if aimed == nil or aim <= 0 then
+		return hip
 	end
-	return value
+	return hip + (aimed + bloom * aimBloomMul - hip) * math.min(1, aim)
 end
 
 -- Tư thế theo tốc độ đang đi.
@@ -51,11 +53,14 @@ end
 
 -- Nhịp bắn ở server. `due` là giờ phát tiếp theo đúng nhịp; cho sớm `tolerance` phần của một nhịp vì độ trễ mạng,
 -- nhưng phần sớm không cộng dồn: bắn sớm mãi vẫn chỉ được đúng nhịp súng. Trả về (được bắn, `due` mới).
+-- Súng bắn dày hơn 10 phát mỗi giây: máy 30 khung hình một giây gửi lúc thưa lúc dày, nên cho bù phần tới muộn, tối đa
+-- FRAME_SLACK trừ một nhịp; tính trung bình vẫn không quá nhịp súng.
+local FRAME_SLACK = 0.1
 function CombatMath.shotDue(due: number, now: number, interval: number, tolerance: number): (boolean, number)
 	if now < due - interval * (1 - tolerance) then
 		return false, due
 	end
-	return true, math.max(due, now) + interval
+	return true, math.max(due, now - math.max(0, FRAME_SLACK - interval)) + interval
 end
 
 -- Độ tản tăng sau một phát, có trần.
@@ -74,6 +79,12 @@ function CombatMath.coneOffset(angle: number, u: number, v: number): (number, nu
 	local radius = math.rad(angle) * math.sqrt(u)
 	local theta = v * 2 * math.pi
 	return radius * math.cos(theta), radius * math.sin(theta)
+end
+
+-- Như coneOffset nhưng nón bầu dục: `angleX` độ ngang, `angleY` độ dọc.
+function CombatMath.ovalOffset(angleX: number, angleY: number, u: number, v: number): (number, number)
+	local yaw, pitch = CombatMath.coneOffset(1, u, v)
+	return yaw * angleX, pitch * angleY
 end
 
 -- Sáu nhóm súng (D-022, phiếu GĐ1.3) -----------------------------------------------------------------
@@ -118,6 +129,48 @@ function CombatMath.shotsPerPull(mode: FireMode, burstCount: number?): number
 		return math.max(1, burstCount or 3)
 	end
 	return 1
+end
+
+-- Phát mỗi phút của khẩu súng ở một chế độ bắn (SPAS-12 bơm tay chậm hơn).
+function CombatMath.rpmOf(gun: Types.GunDef, mode: FireMode): number
+	local own = if gun.modeRpm then gun.modeRpm[mode] else nil
+	return own or gun.rpm
+end
+
+-- Độ giật dọc và ngang (độ) của một phát: liên thanh một cỡ, từng phát và từng loạt một cỡ.
+function CombatMath.recoil(gun: Types.GunDef, mode: FireMode): (number, number)
+	if mode == "auto" then
+		return gun.recoilPitch, gun.recoilYaw
+	end
+	return gun.recoilPitchSemi or gun.recoilPitch, gun.recoilYawSemi or gun.recoilYaw
+end
+
+-- Một lần bóp cò tốn mấy viên trong băng: bắn cả hai nòng thì hai viên, còn một viên thì bắn như từng phát.
+-- `mag` nil (khu tập bắn, không tính đạn) thì coi như đủ đạn.
+function CombatMath.roundsPerShot(mode: FireMode, mag: number?): number
+	return if mode == "both" and (mag or 2) >= 2 then 2 else 1
+end
+
+-- Khẩu súng cho một phát nổ `rounds` viên cùng lúc (cả hai nòng): gấp bấy nhiêu viên chì, mỗi viên chì nhân `mul`.
+function CombatMath.volley(gun: Types.GunDef, rounds: number, mul: number): Types.GunDef
+	if rounds <= 1 then
+		return gun
+	end
+	local out = table.clone(gun)
+	out.pellets = (gun.pellets or 1) * rounds
+	out.damage = gun.damage * mul
+	return out
+end
+
+-- Bao nhiêu giây một lần thay đạn: nạp từng viên thì theo số viên sẽ nạp, cộng phần mở đầu.
+function CombatMath.reloadSeconds(gun: Types.GunDef, load: number, open: number): number
+	return if gun.reloadPerShell then open + gun.reloadTime * math.max(1, load) else gun.reloadTime
+end
+
+-- Độ tỏa ngang và dọc của chùm chì (độ).
+function CombatMath.pelletCone(gun: Types.GunDef): (number, number)
+	local base = gun.pelletSpread or 0
+	return gun.pelletSpreadX or base, gun.pelletSpreadY or base
 end
 
 -- Thời gian cầm súng lên (D-022): đổi từ món khác sang súng thì chờ `drawTime` giây mới bắn được.

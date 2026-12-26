@@ -8,7 +8,8 @@ Cần Python 3; hai tệp mô phỏng cần thêm `numpy`. Chạy từ gốc rep
 |---|---|
 | `sung.py` | Số thật của 20 khẩu và công thức tính sáu thanh điểm 0 đến 100 |
 | `phu_kien.py` | Số của từng món, khẩu nào lắp được món nào, hàm `lap()` ra súng sau khi lắp |
-| `xuat.py` | Ghi `so-sung.json`, `mau-kiem-lap.json`, `bang-so.md`. Thêm `--kiem` thì chỉ so, lệch thì báo |
+| `ma_mon.py` | Mã, khóa chuỗi, hình của từng phụ kiện; tỉ lệ trạng thái xấu TẠM theo nhóm súng |
+| `xuat.py` | Ghi `so-sung.json`, `mau-kiem-lap.json`, `bang-so.md` và hai tệp cho game: `src/Shared/Data/GunDefs.luau`, `Data/Attachments.luau`. Thêm `--kiem` thì chỉ so, lệch thì báo |
 | `mo_phong.py` | Mô phỏng đấu súng 20 khẩu theo khoảng cách, khoảng 10 giây |
 | `thu_phu_kien.py` | Thử từng món và mọi cách lắp, khoảng 30 giây trên máy bốn nhân |
 

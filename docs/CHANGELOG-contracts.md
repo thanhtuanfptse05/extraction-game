@@ -104,3 +104,9 @@ Chỉ thêm, không tăng version. Theo D-097 (cảm ứng đầy đủ ngay ở
 - `Util/RaidTicket` mới (logic thuần, `tests/RaidTicket.spec.luau`): `key`, `make`, `validate` (kiểm hình dạng, người có trong tổ đội, hạn), `accepts`, `sameSquad`, `offline` (Studio).
 - `Server/Services/RaidTicketService` mới, chạy ở cả hai place: căn cứ gọi `issue(squad, raid, homeBase)` ngay trước khi chuyển place (cùng `raid` là `ReservedServerId` đưa cho `PlaceService`); server trận đọc bản của từng người khi vào, kiểm lại, xóa khỏi MemoryStore, đặt `Squad` trên Player. Đọc bằng `get`, `await`, `mates`, `pick`, `onTicket`. Studio: không đọc MemoryStore; thuộc tính Workspace `StudioSquad = true` (đặt ở Edit) cho mọi người trong server Studio là một tổ đội.
 - Thêm sau (PR 151, chỉ thêm): `Config/RaidMaps.panel` (thứ tự map trong bảng điều khiển), `Util/Travel.isDev` (đang chạy ở game Dev, để hiện map chỉ có ở Dev). `PlaceService.send` nhận thêm `reservedId` (cả tổ đội chung một server trận) và `instanceId` (sang một server căn cứ cụ thể).
+
+## v6 - 2026-12-26 (GĐ4-SÚNG, 20 khẩu và phụ kiện)
+- `Types.GunDef` bỏ `aimSpreadMul`, thay bằng `spread.aim` (độ lệch khi ngắm ghi thẳng bằng độ). Bỏ trường nên tăng version.
+- `Types.GunDef` thêm trường bắt buộc `recoilRecover` (trước là một số chung ở `Config/Combat`), `sprintFireDelay`, `moveMul`, `holsterTime`, `weight`; tùy chọn `aimTime`, `aimWalkMul`, `recoilPitchSemi`, `recoilYawSemi`, `reloadPerShell`, `spinUpTime`, `modeRpm`, `pelletSpreadX`, `pelletSpreadY`, `zoom`.
+- `Types.FireMode` thêm `both`, `pump`. `Types.AttachmentSlot`, `Types.AttachmentDef` mới.
+- `Data/GunDefs.luau`, `Data/Attachments.luau` sinh từ `tools/gun-balance/xuat.py`. Sáu khẩu mẫu `wpn_*_sample` giữ mã cũ nhưng lấy số của khẩu mang cùng model (Config/Guns.byItem).

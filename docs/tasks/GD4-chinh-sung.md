@@ -16,9 +16,9 @@
 | Số phụ kiện lần 2 | Đã đặt và mô phỏng. Tuán chưa duyệt riêng, dùng làm số khởi đầu |
 | Bản vẽ menu và phiếu demo | **Tuán duyệt 26/12, 20:48** |
 | Model 20 khẩu, phụ kiện, hoạt ảnh | **Đã vào `main`** (PR 176), đã tải lên Roblox. Chưa chạy trong Studio |
-| Code phần 1 `so` | Claude đang làm ở nhánh `claude/project-thread-8v3r2w` |
-| Code phần 2 `co-che` | Chưa |
-| Code phần 3 `menu` | Chưa |
+| Code phần 1 `so` | Xong ở nhánh `claude/project-thread-8v3r2w`, test Lune xanh, chưa thử trong Studio |
+| Code phần 2 `co-che` | Xong ở cùng nhánh, chưa thử trong Studio |
+| Code phần 3 `menu` | Claude đang làm ở cùng nhánh |
 
 Ai làm xong một phần thì sửa bảng này trong cùng PR.
 
@@ -27,6 +27,13 @@ Ai làm xong một phần thì sửa bảng này trong cùng PR.
 ### Model đang nằm ở đâu
 
 Trong `main`: bảng mảnh `src/Shared/Models/GunParts/<khẩu>.luau`, hoạt ảnh `GunClips/<khẩu>.luau`, mã Roblox `GunIds.luau`, số hình ảnh `src/Shared/Config/Guns.luau`. Dựng khẩu bằng `Models/GunModels.build(<khẩu>, <phụ kiện>)`, phụ kiện là bảng khe và lựa chọn theo `GunParts` (`kinh`, `dau`, `nong`, `bang`, `dan`...). Hoạt ảnh đã co giãn theo số giây của súng. Phiếu: `docs/demos/GD4-dua-sung-vao-game.md`.
+
+### Code phần 1 và 2 nằm ở đâu
+
+- Số: `src/Shared/Data/GunDefs.luau`, `Data/Attachments.luau`, sinh từ `tools/gun-balance/xuat.py`, không sửa tay. Sáu mã `wpn_*_sample` cũ vẫn còn vì nằm trong hồ sơ, đồ rơi và lính, nhưng lấy số của khẩu thật mang cùng model (`Data/Weapons.alias`).
+- Phép tính lắp phụ kiện và sáu thanh điểm: `src/Shared/Util/GunStats.luau`. Test `tests/GunStats.spec.luau` so với `mau-kiem-lap.json`.
+- Lúc chơi, mọi chỗ đọc số súng qua `src/Shared/Util/LiveGuns.luau`. Đổi số giữa trận là gọi `LiveGuns.set` ở server và ở từng máy người chơi.
+- Cơ chế mới: `WeaponService` (Remote `Trigger`, nạp từng viên, hai nòng, súng thử), `CombatController`, `CameraController` (thời gian nâng ngắm), `MovementController` (tốc độ theo súng). Số chung TẠM ở `Config/Combat`.
 
 ## Mục tiêu
 

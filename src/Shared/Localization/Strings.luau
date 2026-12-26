@@ -96,6 +96,246 @@ local Strings: { [string]: Entry } = {
 		vi = "Sắp xếp phòng",
 		context = "Tiêu đề chế độ sắp xếp phòng riêng; cũng là nút mở chế độ này (phím B)",
 	},
+	["attach.barrel.long"] = {
+		en = "Long barrel",
+		vi = "Nòng dài",
+		context = "Tên loại nòng súng",
+	},
+	["attach.barrel.medium"] = {
+		en = "Medium barrel",
+		vi = "Nòng vừa",
+		context = "Tên loại nòng súng",
+	},
+	["attach.barrel.short"] = {
+		en = "Short barrel",
+		vi = "Nòng ngắn",
+		context = "Tên loại nòng súng",
+	},
+	["attach.magazine.coupled"] = {
+		en = "Coupled mags, {count} rounds",
+		vi = "Hai băng kẹp đôi, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.drum"] = {
+		en = "Drum, {count} rounds",
+		vi = "Băng trống, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.long"] = {
+		en = "Extended mag, {count} rounds",
+		vi = "Băng dài, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.short"] = {
+		en = "Short mag, {count} rounds",
+		vi = "Băng ngắn, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.small"] = {
+		en = "Small mag, {count} rounds",
+		vi = "Băng rời nhỏ, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.magazine.tube"] = {
+		en = "Extended tube, {count} rounds",
+		vi = "Ống đạn nối dài, {count} viên",
+		context = "Tên loại băng đạn, {count} là số viên",
+	},
+	["attach.muzzle.brake"] = {
+		en = "Muzzle brake",
+		vi = "Hãm giật",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.breacher"] = {
+		en = "Breacher",
+		vi = "Răng cưa",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.choke"] = {
+		en = "Choke",
+		vi = "Ống siết",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.compensator"] = {
+		en = "Compensator",
+		vi = "Bù giật",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.duckbill"] = {
+		en = "Duckbill",
+		vi = "Mỏ vịt",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.extension"] = {
+		en = "Barrel extension",
+		vi = "Nòng nối dài",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.flash_hider"] = {
+		en = "Flash hider",
+		vi = "Chụp lửa",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.perforated"] = {
+		en = "Perforated tube",
+		vi = "Ống đục lỗ",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.slotted"] = {
+		en = "Slotted tube",
+		vi = "Ống xẻ khe",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.muzzle.suppressor"] = {
+		en = "Suppressor",
+		vi = "Giảm thanh",
+		context = "Tên món gắn đầu nòng súng",
+	},
+	["attach.sight.box_dot"] = {
+		en = "Box red dot",
+		vi = "Chấm đỏ hộp",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.holographic"] = {
+		en = "Holographic",
+		vi = "Holographic",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.long_scope"] = {
+		en = "Long scope",
+		vi = "Ống dài",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.open_reflex"] = {
+		en = "Open reflex",
+		vi = "Kính phản xạ hở",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.prism"] = {
+		en = "Prism sight",
+		vi = "Lăng kính",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.prism_4x"] = {
+		en = "4x prism scope",
+		vi = "Lăng kính 4x",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.pso"] = {
+		en = "PSO",
+		vi = "PSO",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.short_scope"] = {
+		en = "Short scope",
+		vi = "Ống ngắn",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.small_dot"] = {
+		en = "Small red dot",
+		vi = "Chấm đỏ nhỏ",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.tube_dot"] = {
+		en = "Tube red dot",
+		vi = "Chấm đỏ ống ngắn",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.sight.two_stage"] = {
+		en = "Two-stage scope",
+		vi = "Kính hai nấc",
+		context = "Tên kính ngắm lắp trên súng",
+	},
+	["attach.stock.aluminium"] = {
+		en = "Folding aluminium stock",
+		vi = "Báng nhôm gập",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.boot"] = {
+		en = "Boot stock",
+		vi = "Báng ủng",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.cheek_rest"] = {
+		en = "Cheek rest stock",
+		vi = "Báng yên áp má",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.compact"] = {
+		en = "Compact stock",
+		vi = "Báng ngắn",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.end_cap"] = {
+		en = "End cap",
+		vi = "Nắp đuôi",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.fixed"] = {
+		en = "Fixed stock",
+		vi = "Báng cố định",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.folding"] = {
+		en = "Folding stock",
+		vi = "Báng gập",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.grip_only"] = {
+		en = "Grip only",
+		vi = "Tay cầm ngắn",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.light_tube"] = {
+		en = "Light tube stock",
+		vi = "Báng ống nhẹ",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.mesh_pad"] = {
+		en = "Mesh pad stock",
+		vi = "Báng đệm lưới",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.none"] = {
+		en = "No stock",
+		vi = "Không báng",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.pistol_folding"] = {
+		en = "Folding pistol stock",
+		vi = "Báng gập súng lục",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.polymer"] = {
+		en = "Polymer stock",
+		vi = "Báng nhựa",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.skeleton"] = {
+		en = "Skeleton stock",
+		vi = "Báng khung",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.sliding"] = {
+		en = "Sliding stock",
+		vi = "Báng rút",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.thick_pad"] = {
+		en = "Thick butt pad",
+		vi = "Đế dày",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.twin_rod"] = {
+		en = "Twin-rod stock",
+		vi = "Báng hai thanh",
+		context = "Tên loại báng súng",
+	},
+	["attach.stock.wood"] = {
+		en = "Wooden stock",
+		vi = "Báng gỗ",
+		context = "Tên loại báng súng",
+	},
 	["bag.action.drop"] = {
 		en = "Drop",
 		vi = "Vứt",
@@ -881,10 +1121,20 @@ local Strings: { [string]: Entry } = {
 		vi = "Liên thanh",
 		context = "Chế độ bắn: giữ cò là bắn liên tục",
 	},
+	["hud.fire_mode.both"] = {
+		en = "Both barrels",
+		vi = "Cả hai nòng",
+		context = "Chế độ bắn: một lần bóp cò nổ cả hai nòng súng săn",
+	},
 	["hud.fire_mode.burst"] = {
 		en = "Burst",
 		vi = "Loạt",
 		context = "Chế độ bắn: mỗi lần bóp cò bắn một loạt vài viên",
+	},
+	["hud.fire_mode.pump"] = {
+		en = "Pump",
+		vi = "Bơm tay",
+		context = "Chế độ bắn: bơm tay sau mỗi phát, chậm hơn",
 	},
 	["hud.fire_mode.semi"] = {
 		en = "Single",
@@ -1526,25 +1776,105 @@ local Strings: { [string]: Entry } = {
 		vi = "Bộ chữa vết thương",
 		context = "Chữa vết thương nặng, chấn thương mức 3 (D-021)",
 	},
+	["item.wpn_ak_47.name"] = {
+		en = "AK-47",
+		vi = "AK-47",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_aug.name"] = {
+		en = "AUG",
+		vi = "AUG",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_awm.name"] = {
+		en = "AWM",
+		vi = "AWM",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_colt_python.name"] = {
+		en = "Colt Python",
+		vi = "Colt Python",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_desert_eagle.name"] = {
+		en = "Desert Eagle",
+		vi = "Desert Eagle",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_glock_17.name"] = {
+		en = "Glock 17",
+		vi = "Glock 17",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_hai_nong.name"] = {
+		en = "Double-barrel shotgun",
+		vi = "Súng săn hai nòng",
+		context = "Tên súng trên ô đồ và màn lục đồ",
+	},
+	["item.wpn_kar98k.name"] = {
+		en = "Kar98k",
+		vi = "Kar98k",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
 	["item.wpn_knife.name"] = {
 		en = "Knife",
 		vi = "Dao",
 		context = "Tên vũ khí cận chiến",
+	},
+	["item.wpn_m134.name"] = {
+		en = "M134",
+		vi = "M134",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_m249.name"] = {
+		en = "M249",
+		vi = "M249",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_m4a1.name"] = {
+		en = "M4A1",
+		vi = "M4A1",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
 	["item.wpn_mg_sample.name"] = {
 		en = "Sample machine gun",
 		vi = "Súng máy mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
+	["item.wpn_mp5.name"] = {
+		en = "MP5",
+		vi = "MP5",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_p90.name"] = {
+		en = "P90",
+		vi = "P90",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
 	["item.wpn_pistol_sample.name"] = {
 		en = "Sample pistol",
 		vi = "Súng lục mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
+	["item.wpn_remington_870.name"] = {
+		en = "Remington 870",
+		vi = "Remington 870",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
 	["item.wpn_rifle_sample.name"] = {
 		en = "Sample assault rifle",
 		vi = "Súng trường mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_rpk.name"] = {
+		en = "RPK",
+		vi = "RPK",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_scar_l.name"] = {
+		en = "SCAR-L",
+		vi = "SCAR-L",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
 	["item.wpn_shotgun_sample.name"] = {
 		en = "Sample shotgun",
@@ -1560,6 +1890,26 @@ local Strings: { [string]: Entry } = {
 		en = "Sample sniper rifle",
 		vi = "Súng bắn tỉa mẫu",
 		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
+	},
+	["item.wpn_spas_12.name"] = {
+		en = "SPAS-12",
+		vi = "SPAS-12",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_svd.name"] = {
+		en = "SVD",
+		vi = "SVD",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_uzi.name"] = {
+		en = "Uzi",
+		vi = "Uzi",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
+	},
+	["item.wpn_vector.name"] = {
+		en = "Vector",
+		vi = "Vector",
+		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
 	["item_kind.ammo"] = {
 		en = "Ammo",

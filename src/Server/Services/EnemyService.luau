@@ -35,6 +35,7 @@ local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
@@ -42,7 +43,6 @@ local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local SoldierGear = require(ReplicatedStorage.Shared.Util.SoldierGear)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
-local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
@@ -486,7 +486,7 @@ local function think(brain: Brain, now: number)
 			return
 		end
 		-- Lính: đứng giữ chỗ và bắn; xa quá tầm bắn thì tiến lại gần.
-		local gun = if brain.def.weapon then Weapons.guns[brain.def.weapon] else nil
+		local gun = if brain.def.weapon then LiveGuns.get(brain.def.weapon) else nil
 		if seen and gun then
 			local distance = (targetPos - brain.root.Position).Magnitude
 			if distance > brain.def.attackRange then

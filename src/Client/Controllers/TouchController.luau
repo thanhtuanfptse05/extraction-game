@@ -32,6 +32,7 @@ local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Light = require(ReplicatedStorage.Shared.Util.Light)
+local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local QuickPick = require(ReplicatedStorage.Shared.Util.QuickPick)
@@ -41,7 +42,6 @@ local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
-local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local CameraController = require(script.Parent.CameraController)
 local CombatController = require(script.Parent.CombatController)
@@ -92,7 +92,7 @@ end
 
 local function gunDef(state: CombatController.WeaponState): Types.GunDef?
 	local def = if state.item then Items.byId[state.item] else nil
-	return if def and def.weapon then Weapons.guns[def.weapon] else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
 end
 
 local function attribute(model: Model?, name: string, default: number): number

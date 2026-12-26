@@ -41,7 +41,8 @@ local override: ((CFrame, number) -> (CFrame, number))? = nil -- đoạn diễn 
 local recoilDebt = 0 -- độ giật còn chưa hạ về (radian)
 local shakeAmount = 0 -- độ, biên độ rung (choáng, GĐ1.4)
 local shakeSpeed = 1 -- vòng mỗi giây
-local AIM_SPEED = 10 -- tốc độ chuyển sang ngắm (lần/giây)
+local aimTime = 0.1 -- giây nâng súng lên ngắm, theo khẩu đang cầm (GunDef.aimTime)
+local recoilRecover = 8 -- độ mỗi giây camera tự hạ về, theo khẩu vừa bắn (GunDef.recoilRecover)
 local COVER_TAG = "Cover"
 local MAX_COVER_SKIPS = 4
 
@@ -103,8 +104,19 @@ function CameraController.setAiming(value: boolean)
 	aiming = value
 end
 
--- Giật súng (A4): đẩy camera lên `pitchDeg` độ, lệch ngang `yawDeg` độ.
-function CameraController.kick(pitchDeg: number, yawDeg: number)
+-- Nâng súng lên ngắm mất bấy nhiêu giây (GunDef.aimTime); hạ xuống cũng vậy.
+function CameraController.setAimTime(seconds: number)
+	aimTime = math.max(0.02, seconds)
+end
+
+-- Đã nâng súng lên tới đâu: 0 chưa ngắm, 1 ngắm xong (độ lệch đạn đi theo số này).
+function CameraController.aimProgress(): number
+	return aimBlend
+end
+
+-- Giật súng (A4): đẩy camera lên `pitchDeg` độ, lệch ngang `yawDeg` độ, rồi tự hạ về `recover` độ mỗi giây.
+function CameraController.kick(pitchDeg: number, yawDeg: number, recover: number)
+	recoilRecover = recover
 	local before = pitch
 	pitch = math.clamp(pitch + math.rad(pitchDeg), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	recoilDebt += pitch - before
@@ -151,7 +163,7 @@ local function update(dt: number)
 
 	-- Sau loạt bắn camera hạ dần về chỗ cũ.
 	if recoilDebt > 0 then
-		local back = math.min(recoilDebt, math.rad(Combat.recoilRecover) * dt)
+		local back = math.min(recoilDebt, math.rad(recoilRecover) * dt)
 		recoilDebt -= back
 		pitch = math.clamp(pitch - back, math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 	end
@@ -183,7 +195,7 @@ local function update(dt: number)
 	local focus = root.Position
 		+ Vector3.new(0, CAM.height, 0)
 		+ rotation:VectorToWorldSpace(Vector3.new(CAM.shoulder, 0, 0))
-	aimBlend = math.clamp(aimBlend + (if aiming then dt else -dt) * AIM_SPEED, 0, 1)
+	aimBlend = math.clamp(aimBlend + (if aiming then dt else -dt) / aimTime, 0, 1)
 	local firstPerson = Combat.aimFirstPerson and aimAtEye
 	local currentDistance = if firstPerson then distance else distance * (1 - aimBlend * (1 - Combat.aimDistanceMul))
 	local fov = Combat.normalFov + ((aimFov or Combat.aimFov) - Combat.normalFov) * aimBlend

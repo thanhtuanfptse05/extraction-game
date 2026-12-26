@@ -27,7 +27,7 @@ local Guns = {
 		"m134",
 	},
 
-	-- Món súng mẫu đang có trong game dùng model nào.
+	-- Món súng nào dùng model nào. 20 khẩu thật (`wpn_<khẩu>`) thêm ở cuối tệp.
 	byItem = {
 		wpn_pistol_sample = "glock_17",
 		wpn_smg_sample = "mp5",
@@ -82,5 +82,9 @@ local Guns = {
 		fovOf = { colt_python = 44 } :: { [string]: number },
 	},
 }
+
+for _, gun in Guns.order do
+	Guns.byItem[`wpn_{gun}`] = gun
+end
 
 return Guns

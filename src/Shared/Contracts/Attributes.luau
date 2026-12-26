@@ -24,6 +24,11 @@ local Attributes = {
 	-- Còn đang cầm súng lên tới thời điểm này (os.clock của server); trước đó chưa bắn được (D-022).
 	-- Đặt: WeaponService.
 	DrawUntil = "DrawUntil",
+	-- Cả lần cất món cũ và cầm súng lên dài bấy nhiêu giây (GĐ4-SÚNG). Đặt: WeaponService. Đọc: GunAnimController.
+	DrawFor = "DrawFor",
+	-- true: nòng M134 đang quay hay đang bắn (đi chậm, không chạy, không lăn). Đặt: WeaponService. Đọc: CombatService
+	-- (không cho lăn né), GunAnimController của mọi máy.
+	Spinning = "Spinning",
 	-- Đang thay đạn: cả lần thay dài bấy nhiêu giây; thiếu là không thay. ReloadEmpty: băng đã rỗng lúc bắt đầu thay.
 	-- Đặt: WeaponService. Đọc: GunAnimController của mọi máy (hoạt ảnh thay đạn co giãn theo số giây này).
 	ReloadFor = "ReloadFor",
