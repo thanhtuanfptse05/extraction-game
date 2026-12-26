@@ -147,13 +147,15 @@ def nong(B):
     k=B.gop(k,B.tien([(5.48,.176),(5.56,.176),(5.95,.154),(X_M-.32,.13)],n=8))                                               # thân tám mặt
     k=B.gop(k,B.tien([(X_M-.34,.124),(X_M-.31,.132),(X_M-.17,.132),(X_M-.14,.118)],n=12))                                      # bậc tròn trước ren
     B.ra('nong','R_thep',k,.005,16000)
-def khoa(B):
-    """Khóa nòng: chụp đuôi tròn ba bậc có vòng, chốt báo lên đạn, thân trụ có rãnh lộ qua cửa thoát vỏ, tay khóa cong, núm to mặt vát."""
+def chup_khoa(B):
+    """Chụp đuôi khóa nòng: tròn ba bậc có vòng, chốt báo lên đạn. Món riêng vì chỉ lùi, tới cùng khóa nòng, không xoay theo tay khóa."""
     k=B.tien([(2.49,.06),(2.5,.11),(2.53,.15),(2.57,.163),(2.76,.163),(2.78,.152),(2.8,.152),(2.82,.163),(2.84,.163)],n=12)
     k=B.gop(k,B.tien([(2.83,.172),(2.85,.18),(2.92,.18),(2.94,.17)],n=12))
     k=B.gop(k,B.dun(H.cham([(2.6,.13),(2.7,.13),(2.7,.2),(2.62,.2)],{2:.015,3:.015}),-.032,.032,vat=.006))                 # chốt báo lên đạn
     if B.net: _khe(k,X.hop(2.6,2.608,-.3,.3,-.3,.3,.001))
     B.ra('chup','R_thep',k,.004,9000)
+def khoa(B):
+    """Khóa nòng: thân trụ có rãnh lộ qua cửa thoát vỏ, tay khóa cong, núm to mặt vát. Xoay quanh trục nòng rồi lùi."""
     k=B.tien([(2.93,.104),(4.6,.104),(4.62,.098),(4.76,.098)],n=12)
     for z in(.045,-.045): k=B.tru(k,B.dun(H.cham([(3.4,z-.016),(4.5,z-.016),(4.5,z+.016),(3.4,z+.016)],.014),-.3,-.088))   # rãnh dọc thân khóa nòng
     k=B.gop(k,B.hop(4.64,4.76,-.03,.03,-.13,.13,.006),B.hop(4.64,4.76,-.13,.13,-.03,.03,.006))                                    # vấu khóa ở đầu khóa nòng
@@ -203,6 +205,7 @@ def than_sung(co):
     bo('than_may');than_may(B);khop.ray(3.24,5.34,DIEM['Mount_Optic'][2],'R_thep')
     bo('nong');nong(B);khop.co_nong(X_M,LOP,'R_thep')
     bo('khoa_nong');khoa(B)
+    bo('chup_khoa');chup_khoa(B)
     bo('day');day(B)
     bo('vong_co');vong_co(B)
     bo('co');co_(B)
@@ -401,7 +404,7 @@ def dau_ham_hai_buong(B=None):
 
 PK=dict(bang=dict(oliu=bang_oliu,cat=bang_cat,khung=bang_khung),dan={'5':dan_5,'10':dan_10},dau=dict(ren=dau_ren,ham_hai_buong=dau_ham_hai_buong))
 def _n(f,ten=None): return lambda:f(Net(_goc(ten) if ten else (0,0,0)))
-NET={'than_may':_n(than_may),'nong':_n(nong),'khoa_nong':_n(khoa),'day':_n(day),'vong_co':_n(vong_co),'co':_n(co_),
+NET={'than_may':_n(than_may),'nong':_n(nong),'khoa_nong':_n(khoa),'chup_khoa':_n(chup_khoa),'day':_n(day),'vong_co':_n(vong_co),'co':_n(co_),
      'bang_oliu':_n(bang_oliu,'Mount_Stock'),'bang_cat':_n(bang_cat,'Mount_Stock'),'bang_khung':_n(bang_khung,'Mount_Stock'),
      'dan_5':_n(dan_5,'Mount_Mag'),'dan_10':_n(dan_10,'Mount_Mag'),'dau_ren':_n(dau_ren,'Mount_Muzzle'),'dau_ham_hai_buong':_n(dau_ham_hai_buong,'Mount_Muzzle')}
 CAU_HINH={'mac_dinh':[],
@@ -410,9 +413,9 @@ CAU_HINH={'mac_dinh':[],
 TEN_CAU_HINH={'mac_dinh':'Mặc định (khung ô-liu)','khung_den':'Khung nhôm đen, ống dài','cat':'Khung cát, giảm thanh'}
 TEN_MON={'bang_oliu':'Khung báng ô-liu','bang_cat':'Khung báng cát','bang_khung':'Khung nhôm đen, báng gập','dan_5':'Băng 5 viên','dan_10':'Băng 10 viên',
          'dau_ren':'Ren đầu nòng','dau_ham_hai_buong':'Hãm giật hai buồng'}
-TEN={'than_may':'Thân máy và ray','nong':'Nòng','khoa_nong':'Khóa nòng','day':'Đáy, hộp băng đạn','vong_co':'Vòng cò','co':'Cò'}
-THAO={'khoa_nong':(-1.7,-.6,.3),'nong':(1.5,0,0),'day':(0,0,-.9),'co':(-.9,0,-.45),'vong_co':(0,0,-1.0),'bang':(0,0,-2.3),'dan':(3.2,0,-.7),'dau':(1.2,0,0),'kinh':(0,0,.9)}
-MO={'khoa_nong':dict(lui=-1.0,xoay=-62),'dan':(0,0,-1.2)}
+TEN={'than_may':'Thân máy và ray','nong':'Nòng','khoa_nong':'Khóa nòng','chup_khoa':'Chụp đuôi khóa nòng','day':'Đáy, hộp băng đạn','vong_co':'Vòng cò','co':'Cò'}
+THAO={'khoa_nong':(-1.7,-.6,.3),'chup_khoa':(-1.7,-.6,.3),'nong':(1.5,0,0),'day':(0,0,-.9),'co':(-.9,0,-.45),'vong_co':(0,0,-1.0),'bang':(0,0,-2.3),'dan':(3.2,0,-.7),'dau':(1.2,0,0),'kinh':(0,0,.9)}
+MO={'khoa_nong':dict(lui=-1.0,xoay=-62),'chup_khoa':dict(lui=-1.0,xoay=0),'dan':(0,0,-1.2)}
 # Máy ảnh của ảnh mẫu (1344 x 756): lệch 38 độ, chúc 17,4 độ, gần như chiếu song song. Mốc a: tâm miệng nòng, b: đuôi chụp khóa nòng.
 ANH_MAU=dict(co=(1344,756),yaw=38,pitch=17.4,xa=100.0,nhin=(6.0,0,0),a=(12.3,0,0),b=(2.49,0,0),pa=(1137.5,487.0),pb=(538.0,347.0),luoi=(0,12.4,-1.6,.6),
              vung_than=(515,325,1150,505))
