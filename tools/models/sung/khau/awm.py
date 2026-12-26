@@ -22,6 +22,10 @@ Chuẩn khớp của khẩu này:
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang là số ước theo độ sáng từng mặt trong ảnh.
 - Vì theo tỉ lệ của ảnh cả khẩu nên thân, băng đạn, hãm giật không còn trùng cỡ với ảnh tháo rời (nòng ngắn hơn 17%, băng 5 viên thấp hơn 22%).
+- Góc máy khai 38 / 17,4 không phải góc thật của ảnh tháo rời: hướng cạnh ngang trên năm món (hai băng đạn, hai mũi báng, ray) cho khoảng 34 / 20,5,
+  miệng giảm thanh cho 33,5 / 19,2. Lệnh goc_may.py kiem vẫn đạt ở góc cũ vì vài mốc dùng số đo ước. Đã thử 34 / 20,5: thân, băng đạn, hãm giật trùng kém hơn,
+  báng ngang hoặc hơn 1 đến 2%, nên giữ góc cũ và không nâng chiều cao. So với ba ảnh ngang của cả khẩu (đơn vị: đệm vai tới mũi báng), súng đang CAO hơn ảnh chứ không thấp:
+  đệm vai 0,193 (ảnh 0,157 đến 0,186), mũi báng 0,074 (0,058 đến 0,066), trục nòng tới đáy tay cầm 0,206 (0,173 đến 0,194), tới đáy băng 5 viên 0,183 (0,123 đến 0,141).
 - Báng gập của khung đen chỉ tháo rời được (THAO), chưa có động tác gập.
 - Mặt trái thân máy theo súng thật (không cửa thoát vỏ, có nút hãm khóa nòng); ảnh tháo rời không cho mặt trái.
 - Khung đen 1.600 tam giác, vượt mức 1.200 một phụ kiện: món này gồm thân khung, tay cầm, bản lề, báng gập, má tì, đệm.
