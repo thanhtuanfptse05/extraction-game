@@ -46,7 +46,6 @@ local function decode(text: string): buffer
 	value[44] = 62 -- "+"
 	value[48] = 63 -- "/"
 	local length = #text
-	local pad = if string.sub(text, -2) == "==" then 2 elseif string.sub(text, -1) == "=" then 1 else 0
 	local size = length // 4 * 3
 	local out = buffer.create(size)
 	local at = 0
@@ -58,7 +57,6 @@ local function decode(text: string): buffer
 		buffer.writeu8(out, at + 2, word % 256)
 		at += 3
 	end
-	assert(pad < 3)
 	return out
 end
 

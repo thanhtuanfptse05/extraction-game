@@ -2,54 +2,58 @@
 
 - **Mã task:** GĐ4-SÚNG-VÀO
 - **Người làm:** Claude
-- **Nhánh:** đặt sau khi PR 176 vào `main`
+- **Nhánh:** `claude/project-thread-g2ptgj` (PR 176)
 - **Bản thiết kế đã duyệt:** model và hoạt ảnh 20 khẩu, Tuán duyệt 26/12/2026 trong từng luồng súng; ảnh gộp `docs/design/model/khung-sung-20-khau.jpg`; khung `docs/design/model/khung-sung.md`
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Tuán chốt lại phạm vi ngày 26/12/2026: đưa cả 20 khẩu vào repo và Roblox một lượt, không chia đợt. Claude không chạy thử trong Studio, Tuán tự thử rồi báo chỗ cần sửa.
 
 ## Mục tiêu
-Cầm, đi, chạy, ngắm, bắn, thay đạn và Inspect được bằng súng mới ngay trong game, thay cho súng mẫu hiện có.
+Cầm, đi, chạy, ngồi, lăn, ngắm, bắn, thay đạn và Inspect được bằng súng mới ngay trong game, thay cho súng mẫu.
 
-## Sẽ làm
-**Đợt 1: ba khẩu, rồi dừng để Tuán cầm thử.** M4A1 (súng trường), Glock 17 (một tay khi không ngắm), Kar98k (kéo khóa nòng). Ba khẩu này phủ ba kiểu thao tác khác nhau.
-1. Xuất từng bộ phận động và từng phụ kiện thành MeshPart riêng, tâm xoay đặt đúng bản lề; tách viên đạn trên đỉnh băng để ẩn được khi băng rỗng.
-2. Tải model lên Roblox, ghi mã vào danh mục.
-3. Server ghép súng theo bốn chỗ gắn (kính, đầu nòng, báng, băng đạn) và các bộ phận riêng; người chơi khác cũng thấy đúng súng đang lắp.
-4. Hoạt ảnh thân người và bộ phận súng chạy từ dữ liệu khớp trong repo, cùng cách đang làm với dáng ngồi, nên không phải tải hoạt ảnh lên. Thời gian thay đạn co giãn theo số trong dữ liệu.
-5. Ngắm ra góc nhìn thứ nhất với kính bản ngắm riêng; kính 4x thu góc nhìn cả màn hình. Inspect đổi sang góc nhìn thứ nhất, thấy tay thật của nhân vật.
-
-**Đợt 2:** 17 khẩu còn lại, sau khi Tuán nói đợt 1 được.
+## Đã làm
+1. 22 tệp model (20 khẩu, phụ kiện dùng chung, kính bản ngắm) tải lên Roblox; mã ở `src/Shared/Models/GunIds.luau`, sổ ở `assets/export/sung/tai_len.json`. Server nạp lúc mở (`GunModelService`).
+2. Ghép súng theo phụ kiện đang lắp, từng bộ phận động là một MeshPart riêng (`GunLoadout`, `GunModels`, bảng mảnh `GunParts/`).
+3. Hoạt ảnh thân người và bộ phận súng nằm trong repo (`GunClips/`), máy người chơi tự ghi vào khớp cho mọi nhân vật (`GunAnimController`, `Client/Gun/`). Không tải hoạt ảnh lên Roblox. Thay đạn và cầm súng lên co giãn theo chỉ số súng.
+4. Ngắm ra góc nhìn thứ nhất, mắt đặt sau kính đang lắp, mỗi kính một tâm ngắm và một góc nhìn (`GunAimView`, `Reticle`). Thay đạn hoặc kéo khóa nòng thì tạm về góc nhìn thứ ba.
+5. Inspect từng khẩu ở góc nhìn thứ nhất, thấy tay thật.
+6. Sáu món súng mẫu đang có dùng model mới: súng lục là Glock 17, tiểu liên là MP5, shotgun là Remington 870, súng trường là M4A1, bắn tỉa là AWM, súng máy là M249 (`Config/Guns.byItem`).
+7. Phím thử trong Studio để cầm đủ 20 khẩu và đổi phụ kiện (`GunTryController`, chỉ chạy trong Studio).
 
 ## Không làm trong task này
-- Số sát thương, độ giật, giá và menu chỉnh súng: thuộc phiếu `GD4-chinh-sung.md`, làm sau khi phiếu này xong.
-- Màn hình lắp phụ kiện trong túi đồ. Đợt 1 dùng lệnh thử để đổi phụ kiện.
-- Âm thanh, khói, tia lửa đầu nòng.
-
-## File sẽ sửa
-- `tools/models/sung/` (bước xuất), `assets/export/`, `src/Shared/Models/` (danh mục, ghép súng)
-- `src/Server/Services/ModelService.luau`, `HeldVisualService.luau`
-- `src/Client/Controllers/`: `HoldPoseController`, `AimViewController`, `CombatController`, và tệp mới cho hoạt ảnh súng
-- `tests/`
+- Số sát thương, độ giật, giá và menu chỉnh súng: phiếu `GD4-chinh-sung.md`. Món mới cho 14 khẩu còn lại cũng thuộc phiếu đó.
+- Màn hình lắp phụ kiện trong túi đồ, nút Inspect trên điện thoại, âm thanh.
 
 ## Cách xem (Tuán tự làm)
-1. `git checkout` nhánh của phiếu, bật `rojo serve`, mở place trận, bấm Play.
-2. Cầm lần lượt ba khẩu: đứng, đi, chạy, ngồi. Súng không xuyên người, mỗi khẩu một dáng.
-3. Bắn không ngắm: súng giơ lên vai rồi mới bắn. Vệt đạn bay từ đầu nòng tới chỗ trúng.
-4. Giữ chuột phải ngắm với kính 1,25x và kính 4x: nhìn ra lòng ống, tâm ngắm trùng chỗ đạn trúng.
-5. Bắn hết băng rồi thay đạn: tay cầm băng ra vào, đỉnh băng rỗng không còn đạn.
-6. Bấm phím Inspect: xem đủ động tác rồi về góc nhìn thứ ba.
+1. Lấy nhánh của PR 176 (hoặc `main` sau khi merge), mở place trận, bật `rojo serve`, nối Rojo rồi bấm Play. Chờ Output báo đã nạp súng.
+2. Cầm một khẩu súng bất kỳ, rồi dùng các phím:
 
-## Bằng chứng đính trong PR
-Video từng khẩu quay trong Studio, ảnh so với video đã duyệt, kết quả test Lune, số tam giác và số MeshPart mỗi khẩu.
+| Phím | Việc |
+|---|---|
+| `.` và `,` | khẩu sau, khẩu trước trong 20 khẩu |
+| `K` | đổi kính |
+| `N` | đổi đầu nòng |
+| `H` rồi `J` | chọn chỗ gắn khác (báng, băng đạn...), rồi đổi món ở chỗ đó |
+| `R` | xem thay đạn, lần lượt còn đạn và hết đạn |
+| `I` | Inspect, bấm lại để thôi |
+| `V` | đổi nấc của kính hai nấc |
+| `P` | thôi thử, về súng thật |
+
+3. Đứng, đi, chạy, ngồi, lăn; bắn không ngắm; giữ chuột phải để ngắm rồi bắn.
+
+Đổi khẩu bằng phím thử chỉ đổi hình và hoạt ảnh, chỉ số bắn vẫn của món đang cầm.
+
+## Đã kiểm, chưa kiểm
+- Đã kiểm ngoài Roblox: dáng người do code trong game tính ra so với bản dựng video trên cả 20 khẩu (lệch nhiều nhất 0,11 stud ở khuỷu tay lúc tay duỗi gần thẳng), test Lune, kiểm kiểu, build hai place.
+- **Chưa chạy trong Studio lần nào**: hướng lưới lúc nạp, độ mượt khi đổi động tác, góc ngắm thật, dáng của người chơi thứ hai, sức nặng trên điện thoại.
 
 ## Giả thuyết cần thử
 Cỡ súng, độ nặng tay và góc ngắm có còn thấy đúng khi tự điều khiển, hay chỉ đẹp trong video?
 
 ## Tiêu chí đạt
-- [ ] Ba khẩu cầm, bắn, thay đạn và Inspect đúng như video đã duyệt
+- [ ] 20 khẩu cầm, bắn, thay đạn và Inspect đúng như video đã duyệt
 - [ ] Người chơi thứ hai thấy đúng súng, đúng phụ kiện, đúng dáng
 - [ ] Đổi súng hoặc lăn né giữa lúc thay đạn không kẹt dáng, không mất đạn
 - [ ] Output Studio không có dòng đỏ
 - [ ] CI xanh
 
-## Câu hỏi cho Tuán
-Phím Inspect trên PC và nút trên điện thoại chưa chốt. Đợt 1 tạm dùng phím I nếu phím đó còn trống.
+## Số TẠM
+Phím Inspect (I) và nấc kính (V), góc nhìn của từng kính, độ giật hình, lửa đầu nòng, vỏ đạn, nhịp kéo khóa: `Config/Guns.luau`, `Config/Keys.luau`, `Models/GunSights.luau`.

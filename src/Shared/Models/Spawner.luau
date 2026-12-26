@@ -300,7 +300,7 @@ function Spawner.onReady(id: string, fn: (string) -> ()): () -> ()
 	local function watch(models: Instance)
 		table.insert(
 			connections,
-			models.ChildAdded:Connect(function(child)
+			models.ChildAdded:Connect(function()
 				if not done and Spawner.isReady(id) then
 					stop()
 					fn(id)
