@@ -141,14 +141,6 @@ def vo_ngoai(khoi_, day, dich):
     return ra
 
 
-def ma_tran_mo(p):
-    g = Vector(p["goc"])
-    m = Matrix.Identity(4)
-    if p["truc"]:
-        m = Matrix.Translation(g) @ Matrix.Rotation(math.radians(p["mo"]), 4, Vector(p["truc"])) @ Matrix.Translation(-g)
-    return Matrix.Translation(p["truot"]) @ m if p["truot"] else m
-
-
 def dung(ma):
     tt = khoi.HOM[ma]
     khoi.lam_lai()
@@ -262,8 +254,7 @@ def dung(ma):
               vien_mo=sum(len(q["f"]) for t, q in manh.items() if t.endswith("_Vien")), manh=len(manh), hong=hong, lun=max(LUN, default=0),
               co=[round(max(p[k] for p in P) - min(p[k] for p in P), 2) for k in (0, 1, 2)], day=round(min(p[2] for p in P), 3))
     so["dong"], so["mo"] = dong_that, so["than"] + toi + so["vien_mo"]
-    khop = {t: dict(goc=[x * STUD for x in p["goc"]], truc=p["truc"], mo=p["mo"], truot=[x * STUD for x in p["truot"]] if p["truot"] else None,
-                    ma_tran=[list(r) for r in ma_tran_mo(p)]) for t, p in khoi.PHAN.items()}
+    khop = {t: dict(goc=[x * STUD for x in p["goc"]], truc=p["truc"], mo=p["mo"], truot=[x * STUD for x in p["truot"]] if p["truot"] else None) for t, p in khoi.PHAN.items()}
     cho = None
     if ma in hom21.CHO_THE:
         ten, loc, xoay, s = hom21.CHO_THE[ma]

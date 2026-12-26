@@ -40,7 +40,7 @@ def main():
             continue
         for n, x, z, rot, y in ds:
             so += 1
-            v = s[n][0]
+            v = s[n][0][:8]  # thân hòm, bỏ nắp lúc mở (hom_mau.khoi)
             day = v[:, 2].min()
             p = v[v[:, 2] < day + 0.15]
             (x0, y0), (x1, y1) = p[:, :2].min(0) + 0.15, p[:, :2].max(0) - 0.15

@@ -2,7 +2,7 @@
 
     MAP_KIT_BLEND=<thư mục .blend> python3 -I do_xuyen.py ra.json
 
-Hòm lấy từ lớp game (lop-game/lop_game.json, theo khối bao, kể cả mẫu cấp 4 ở chỗ ứng viên) và có cả đồ của sáu trạm rút (tram.py).
+Hòm lấy từ lớp game (lop-game/lop_game.json, theo khối bao kể cả nắp lúc mở, và cả mẫu cấp 4 ở chỗ ứng viên) và có cả đồ của sáu trạm rút (tram.py).
 
 Hai món bị tính là đâm xuyên khi lưới của chúng cắt nhau và phần ăn vào nhau (theo hộp bao đã xoay) sâu từ 0,3 stud trở lên.
 Cây với đá chỉ xét gốc cây (tán chạm vách đá là bình thường), món đứng trên ruộng hay đặt trên mặt bàn không tính.

@@ -3,7 +3,7 @@
     python3 lop-game/hom_mau.py tong.pkl lop_game.json      (chạy ngay sau dat_linh.py, ghi đè lop_game.json)
 
 dat_linh.py đặt hòm theo món giữ chỗ trên mặt bằng (loot_*); tệp này đổi `mon` sang mẫu thật và giữ nguyên chỗ, chỉ đẩy
-theo chiều sâu để lưng hòm trong nhà vẫn sát tường. Chỗ ứng viên hòm cấp 4 có thêm `ketmon`: mẫu cấp 4 khi trúng.
+theo chiều sâu để hòm trong nhà vẫn gần tường mà nắp mở ra không đâm vào tường. Chỗ ứng viên hòm cấp 4 có thêm `ketmon`: mẫu cấp 4 khi trúng.
 """
 import collections
 import json
@@ -34,14 +34,24 @@ def doc():
 
 
 def khoi(m):
-    """Khối bao của mẫu làm lưới (đỉnh, tam giác) theo trục của tệp .blend, cho các phép dò va chạm."""
+    """Khối bao của mẫu và của nắp lúc mở, làm lưới (đỉnh, tam giác) theo trục của tệp .blend, cho các phép dò va chạm. Tám đỉnh đầu là thân hòm."""
     q = MAU[m]
-    v = [(q["x%d" % (i & 1)], q["y%d" % (i >> 1 & 1)], q["h"] * (i >> 2)) for i in range(8)]
-    return v, [(0, 2, 3), (0, 3, 1), (4, 5, 7), (4, 7, 6), (0, 1, 5), (0, 5, 4), (2, 6, 7), (2, 7, 3), (0, 4, 6), (0, 6, 2), (1, 3, 7), (1, 7, 5)]
+    v, t = [], []
+    for h in [(q["x0"], q["x1"], q["y0"], q["y1"], 0, q["h"])] + NAP[m]:
+        t += [[len(v) + i for i in f] for f in HOP]
+        v += [(h[i & 1], h[2 + (i >> 1 & 1)], max(h[4 + (i >> 2)], 0)) for i in range(8)]  # chốt buông thõng chạm sàn thì thôi
+    return v, t
+
+
+HOP = [(0, 2, 3), (0, 3, 1), (4, 5, 7), (4, 7, 6), (0, 1, 5), (0, 5, 4), (2, 6, 7), (2, 7, 3), (0, 4, 6), (0, 6, 2), (1, 3, 7), (1, 7, 5)]
 
 
 MAU = doc()
+NAP = json.load(open(os.path.join(HERE, "hom_mo.json")))  # tools/models/hom/xuat.py
 lib.KIT.update(MAU)
+# chân đế kể cả chỗ nắp ngả ra khi mở
+MO = {m: dict(q, **{k: f([q[k]] + [h[i] for h in NAP[m]]) for i, (k, f) in enumerate(zip(("x0", "x1", "y0", "y1"), (min, max, min, max)))}) for m, q in MAU.items()}
+lib.KIT.update({m + "+mo": q for m, q in MO.items()})
 
 
 def main(pkl, tep):
@@ -61,11 +71,11 @@ def main(pkl, tep):
         if h["y"] > 2.4:  # hòm nằm trên mặt bàn: mẫu hẹp nhất, để nguyên chỗ (kiem/do_hom.py dò chuyện thò mép bàn)
             m = min(ds, key=lambda m: MAU[m]["y1"] - MAU[m]["y0"])
             return m, x, z
-        for le in (0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5):
+        for le, ra_truoc in sorted(((a, b) for a in (0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5) for b in (0, 0.3, 0.6, 0.9, 1.2, 1.6)), key=lambda q: abs(q[0]) + q[1]):
             for m in ds:
-                # lưng (y1 của kit, -z của Roblox) giữ đúng chỗ lưng món cũ khi hòm ở trong nhà
-                ra = f.pt(le, MAU[m]["y1"] - cu["y1"] if h["trong"] else 0)
-                if dat_linh.vua(L, m, dict(h, x=ra[0], z=ra[1]), bo):
+                # trong nhà: lưng (y1 của kit, -z của Roblox) lúc mở nắp ở đúng chỗ lưng món cũ
+                ra = f.pt(le, ra_truoc + (MO[m]["y1"] - cu["y1"] if h["trong"] else 0))
+                if dat_linh.vua(L, m + "+mo", dict(h, x=ra[0], z=ra[1]), bo):
                     rieng[m] += 1
                     chung[m] += 1
                     return m, round(ra[0], 2), round(ra[1], 2)

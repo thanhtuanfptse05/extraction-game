@@ -20,7 +20,7 @@ local looks: { [string]: Look } = {
 		size = { 3.815, 3.084, 2.558 },
 		center = { 0.002, 1.542, -0.004 },
 		lids = {
-			Nap = { pivot = { 0, 1.54, -1.1 }, axis = { 1, 0, 0 }, angle = -100 },
+			Nap = { pivot = { 0, 1.54, -1.1 }, axis = { 1, 0, 0 }, angle = -96 },
 			Quai = { pivot = { 0, 1.44, 0 }, axis = { 1, 0, 0 }, angle = 78 },
 		},
 		tag = { part = "Than", at = { 0, 0.64, 1.2 }, turn = { 90, 0, 0 }, scale = 0.44 },
@@ -42,7 +42,7 @@ local looks: { [string]: Look } = {
 		size = { 3.1, 2.09, 2.48 },
 		center = { 0, 1.045, 0 },
 		lids = {
-			Nap = { pivot = { 0, 1.56, -1.1 }, axis = { 1, 0, 0 }, angle = -106 },
+			Nap = { pivot = { 0, 1.56, -1.1 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { -0.68, 0.76, 1.13 }, turn = { 90, 0, 0 }, scale = 0.42 },
 	},
@@ -51,7 +51,7 @@ local looks: { [string]: Look } = {
 		size = { 3.78, 2.43, 3.07 },
 		center = { 0, 1.215, 0.065 },
 		lids = {
-			Nap = { pivot = { 0, 2.04, -1.35 }, axis = { 1, 0, 0 }, angle = -112 },
+			Nap = { pivot = { 0, 2.04, -1.35 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { 0.72, 1, 1.52 }, turn = { 90, 0, 0 }, scale = 0.46 },
 	},
@@ -70,7 +70,7 @@ local looks: { [string]: Look } = {
 		size = { 4.32, 2.08, 2.6 },
 		center = { 0, 1.04, 0 },
 		lids = {
-			Nap = { pivot = { 0, 1.64, -1.2 }, axis = { 1, 0, 0 }, angle = -106 },
+			Nap = { pivot = { 0, 1.64, -1.2 }, axis = { 1, 0, 0 }, angle = -96 },
 			Kep1 = { pivot = { -1.91, 1.16, 0 }, axis = { 0, 0, -1 }, angle = -75 },
 			Kep2 = { pivot = { 1.91, 1.16, 0 }, axis = { 0, 0, -1 }, angle = 75 },
 		},
@@ -81,7 +81,7 @@ local looks: { [string]: Look } = {
 		size = { 4.171, 2.589, 2.57 },
 		center = { 0, 1.294, 0.095 },
 		lids = {
-			Nap = { pivot = { 0, 1.44, -1.1 }, axis = { 1, 0, 0 }, angle = -110 },
+			Nap = { pivot = { 0, 1.44, -1.1 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { 0, 0.72, 1.2 }, turn = { 90, 0, 0 }, scale = 0.44 },
 	},
@@ -90,7 +90,7 @@ local looks: { [string]: Look } = {
 		size = { 5.47, 1.63, 2.32 },
 		center = { 0, 0.815, 0.04 },
 		lids = {
-			Nap = { pivot = { 0, 1.24, -1 }, axis = { 1, 0, 0 }, angle = -112 },
+			Nap = { pivot = { 0, 1.24, -1 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { 0, 0.62, 1.08 }, turn = { 90, 0, 0 }, scale = 0.42 },
 	},
@@ -99,7 +99,7 @@ local looks: { [string]: Look } = {
 		size = { 4.771, 2.02, 2.61 },
 		center = { 0, 1.01, 0.115 },
 		lids = {
-			Nap = { pivot = { 0, 1.44, -1.1 }, axis = { 1, 0, 0 }, angle = -108 },
+			Nap = { pivot = { 0, 1.44, -1.1 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { -0.64, 0.66, 1.17 }, turn = { 90, 0, 0 }, scale = 0.36 },
 	},
@@ -108,7 +108,7 @@ local looks: { [string]: Look } = {
 		size = { 5.071, 2.24, 2.84 },
 		center = { 0, 1.12, 0.1 },
 		lids = {
-			Nap = { pivot = { 0, 1.48, -1.2 }, axis = { 1, 0, 0 }, angle = -108 },
+			Nap = { pivot = { 0, 1.48, -1.2 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { 0, 0.72, 1.34 }, turn = { 90, 0, 0 }, scale = 0.46 },
 	},
@@ -128,7 +128,7 @@ local looks: { [string]: Look } = {
 		size = { 4.14, 1.95, 3.212 },
 		center = { 0, 0.975, 0.236 },
 		lids = {
-			Nap = { pivot = { 0, 1.24, -1.25 }, axis = { 1, 0, 0 }, angle = -104 },
+			Nap = { pivot = { 0, 1.24, -1.25 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { -1.06, 0.5, 1.44 }, turn = { 90, 0, 0 }, scale = 0.34 },
 	},
@@ -146,7 +146,7 @@ local looks: { [string]: Look } = {
 		size = { 5.68, 1.46, 2.424 },
 		center = { 0, 0.73, 0.172 },
 		lids = {
-			Nap = { pivot = { 0, 0.84, -0.95 }, axis = { 1, 0, 0 }, angle = -104 },
+			Nap = { pivot = { 0, 0.84, -0.95 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { -0.84, 0.44, 1.06 }, turn = { 90, 0, 0 }, scale = 0.32 },
 	},
@@ -155,7 +155,7 @@ local looks: { [string]: Look } = {
 		size = { 4.23, 2.56, 2.84 },
 		center = { 0, 1.28, 0.11 },
 		lids = {
-			Nap = { pivot = { 0, 1.96, -1.25 }, axis = { 1, 0, 0 }, angle = -105 },
+			Nap = { pivot = { 0, 1.96, -1.25 }, axis = { 1, 0, 0 }, angle = -96 },
 		},
 		tag = { part = "Than", at = { 0.72, 1.36, 1.32 }, turn = { 90, 0, 0 }, scale = 0.32 },
 	},

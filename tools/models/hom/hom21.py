@@ -44,7 +44,7 @@ def _():
     chau(w, d, h, X, day=0.12, r=0.12, duoi=0.92, trong="CFC9BB")
     f = 0.92 + 0.08 * 0.42 / h
     dai_vong(bo_goc(w * f + 0.012, d * f + 0.012, 0.115), bo_goc(w * (f + 0.013) + 0.012, d * (f + 0.013) + 0.012, 0.115), 0.36, 0.48, "4C9BD0", vien=False)
-    with nap(d, h, 106):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             q = lambda a: bo_goc(w + 0.05 - a, d + 0.05 - a, 0.13)
             loft([(q(0), 0), (q(0), 0.19), (q(0.1), 0.25)], X, mep=(1,))
@@ -73,7 +73,7 @@ def _():
         for x in (-1, 1):
             quet([(x * w / 2 * 0.88, y * 0.86, 0.02), (x * (w / 2 + 0.035), y, h)], 0.045, M2, m=4, vien=False)
     quet([(x, y, h) for x, y in q(1.03)], 0.075, M, True, 6)
-    with nap(d, h + 0.05, 100):
+    with nap(d, h + 0.05, 96):
         with nhom((0, -d / 2, 0)):
             loft([(q(1.02), 0), (q(1.04), 0.06), (q(0.88), 0.17)], "C9483F", mep=(1,))
             lot(w - 0.12, d - 0.12, "F0E4CC")
@@ -103,7 +103,7 @@ def _():
         hop((1.5, 0.08, 0.17), (0, q * (d / 2 + 0.005), h / 2), D, 0.02, rot=(0, q * 28, 0))
         hop((0.08, 1.12, 0.16), (q * (w / 2 + 0.005), 0, h / 2), D, 0.02, rot=(35, 0, 0))
     dinh([(x * (w / 2 - 0.1), -(d / 2 + 0.07), z) for x in (-1, 1) for z in (0.12, h - 0.12)])
-    with nap(d, h, 112):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             for i in range(5):
                 hop((w + 0.14, d / 5 - 0.008, 0.09), (0, -d / 2 + d / 5 * (i + 0.5), 0.06), GO[i % 3], 0.02, vien=i in (0, 4))
@@ -133,7 +133,7 @@ def _():
         tam(0.42, 0.3, 0.03, KEM, (0, 0, 0), r=0.03, vien=False)
         hop((0.28, 0.04, 0.02), (0, 0.05, 0.012), K, 0, vien=False)
         hop((0.2, 0.04, 0.02), (-0.04, -0.05, 0.012), K, 0, vien=False)
-    with nap(d, h, 106):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             q = lambda a: bo_goc(w + 0.1 - a, d + 0.1 - a, 0.15)
             loft([(q(0), -0.05), (q(0), 0.08), (q(0.08), 0.13)], O, mep=(1,))
@@ -186,7 +186,7 @@ def _():
     tay_hong(w, 0.46, "C9D2DE")
     for x in (-0.5, 0.5):
         de_chot(x, -d / 2, h, 0.18, 0.28)
-    with nap(d, h, 110):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             r, r2 = bo_goc(w + 0.06, d + 0.06, 0.08), bo_goc(w - 0.35, d - 0.35, 0.08)
             loft([(r, 0), (r, 0.13), (r2, 0.34)], X)
@@ -214,7 +214,7 @@ def _():
         hop((0.1, 0.9, 0.14), (q * (w / 2 + 0.03), 0, h * 0.7), G[1], 0.02)
         quet(cong([(q * (w / 2 + 0.06), -0.3, h * 0.72), (q * (w / 2 + 0.2), -0.2, h * 0.42), (q * (w / 2 + 0.2), 0.2, h * 0.42), (q * (w / 2 + 0.06), 0.3, h * 0.72)], 2), 0.05, "D9C48A")
     dun(sao(0.17, 0.07), 0.04, "F2ECD8", (0, -d / 2 - 0.005, h / 2), (90, 0, 0), vien=False)
-    with nap(d, h, 112):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             for i in range(3):
                 hop((w + 0.08, d / 3 + 0.01, 0.1), (0, -d / 2 + d / 3 * (i + 0.5), 0.06), G[i], 0.02, vien=i != 1)
@@ -242,7 +242,7 @@ def _():
         de_chot(x, -d / 2 - 0.04, h, 0.13, 0.24)
     de_chot(0, -d / 2, h, 0.3, 0.36)
     tay_hong(w, 0.46, V, 0.44, cs="5A3A2A")
-    with nap(d, h, 108):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             hop((w + 0.05, d + 0.05, 0.26), (0, 0, 0.13), X, 0.04)
             lot(w, d, "B9A98A")
@@ -272,7 +272,7 @@ def _():
     tay_hong(w, 0.48, "3C4450", 0.5)
     for x in (-0.52, 0.52):
         de_chot(x, -d / 2 - 0.02, h, 0.24, 0.34, G)
-    with nap(d, h, 108):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             q = lambda a: bo_goc(w + 0.05 - a, d + 0.05 - a, 0.17)
             loft([(q(0), 0), (q(0), 0.24), (q(0.14), 0.33)], O, mep=(1,))
@@ -306,7 +306,7 @@ def _():
     tam(w - 0.2, d - 0.2, 0.06, "3A3F4C", (0, 0, h - 0.18), r=0.1, vien=False)
     for x, a, b in ((-0.5, 0.42, 0.6), (0.08, 0.5, 0.36), (0.62, 0.3, 0.7)):  # khoang mút trống
         tam(a, b, 0.02, "23262F", (x, 0, h - 0.145), r=0.05, vien=False)
-    with nap(d, h, 104):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             p = lambda a: bo_goc(w - a, d - a, 0.16)
             loft([(q(0), 0), (q(0), 0.08)], C2)
@@ -412,7 +412,7 @@ def _():
         hop((0.08, 0.5, 0.1), (s * (w / 2 + 0.03), 0, 0.52), K, 0, vien=False)
         quet([(s * (w / 2 + 0.05), -0.2, 0.5), (s * (w / 2 + 0.16), -0.16, 0.48), (s * (w / 2 + 0.16), 0.16, 0.48), (s * (w / 2 + 0.05), 0.2, 0.5)], 0.05, CS)
     de_chot(0.36, y - 0.02, h, 0.22, 0.24, K)
-    with nap(d, h, 105):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             loft([(q(0.04), 0), (q(0.04), 0.13), (q(-0.1), 0.24)], X, mep=(1,))
             loft([(q(0.06), 0), (q(0.06), 0.05)], K, vien=False)
@@ -447,7 +447,7 @@ def _():
         0.02, "1F222B", (0, 0, h - 0.1), vien=False)
     for x in (-0.84, 0.84):
         de_chot(x, -d / 2 - 0.02, h, 0.2, 0.28)
-    with nap(d, h, 104):
+    with nap(d, h, 96):
         with nhom((0, -d / 2, 0)):
             q = lambda a: bo_goc(w + 0.04 - a, d + 0.04 - a, 0.15)
             loft([(q(0), 0), (q(0), 0.2), (q(0.14), 0.28)], C, mep=(1,))

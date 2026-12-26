@@ -16,6 +16,14 @@ local MATERIAL: { [string]: Enum.Material } = {
 	vien = Enum.Material.Neon,
 }
 
+-- Neon trong game sáng và lệch sắc hơn màu gốc, nên viền mỗi cấp dùng màu đã bù để ra đúng màu cấp trên màn hình
+-- (đo bằng ảnh chụp trong Map Test 1).
+local OUTLINE: { [string]: string } = {
+	["5BBF62"] = "507552", -- cấp 2
+	["4C9BF0"] = "4966F0", -- cấp 3
+	["A66BF0"] = "6855F0", -- cấp 4
+}
+
 local function vector(v: { number }): Vector3
 	return Vector3.new(v[1], v[2], v[3])
 end
@@ -44,7 +52,11 @@ return function(table_: { [string]: { Piece } }, ids: { [string]: number }): num
 			part.Size = size
 			part.PivotOffset = CFrame.identity
 			part.CFrame = CFrame.new(vector(piece.tam))
-			part.Color = Color3.fromHex(piece.mau or "FFFFFF")
+			part.Color = Color3.fromHex(
+				if piece.loai == "vien"
+					then OUTLINE[piece.mau or ""] or piece.mau or "FFFFFF"
+					else piece.mau or "FFFFFF"
+			)
 			part.Material = MATERIAL[piece.loai]
 			part.Anchored = true
 			part.CanCollide = false

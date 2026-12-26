@@ -2,7 +2,8 @@
 
   python3 xuat.py <thư mục json của dung.py> <thư mục ra>       (cần gói bpy; đặt BPY_DIR nếu cài riêng)
 
-Ra: models/hom_<mã>.fbx (thẻ: models/the_<mã>.fbx), hom.json (cỡ, tâm, chất liệu từng mảnh) và CrateLooks.luau.
+Ra: models/hom_<mã>.fbx (thẻ: models/the_<mã>.fbx), hom.json (cỡ, tâm, chất liệu từng mảnh), CrateLooks.luau
+(chép vào src/Shared/Config) và hom_mo.json (chép vào tools/map-rework/lop-game: chỗ nắp chiếm khi mở, để đặt hòm không vướng tường).
 Tọa độ Roblox (x, y, z) = Blender (x, z, -y); mặt trước hòm quay về +Z. Lưới xoay sẵn 180 độ như model của map.
 """
 import glob
@@ -16,7 +17,7 @@ if os.environ.get("BPY_DIR"):
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anh  # noqa: E402
 import bpy  # noqa: E402
-from mathutils import Euler, Matrix  # noqa: E402
+from mathutils import Euler, Matrix, Vector  # noqa: E402
 
 MAU_CAP = {1: "FFFFFF", 2: "5BBF62", 3: "4C9BF0", 4: "A66BF0", 5: "F5C518", 6: "FF3B3B"}
 rb = lambda p: [round(p[0], 4) + 0.0, round(p[2], 4) + 0.0, round(-p[1], 4) + 0.0]
@@ -76,6 +77,19 @@ def fbx(d, tep):
     return ra
 
 
+def nap_mo(d):
+    """Hộp bao từng phần nắp lúc mở hết, trục của Blender: x0, x1, y0, y1, z0, z1."""
+    ra = []
+    for ten, k in d["khop"].items():
+        p = [p for t, q in d["manh"].items() if t.split("_")[0] == ten and q["loai"] in ("than", "sang") for p in q["p"]]
+        if p and (k["mo"] or k["truot"]):
+            goc = Vector(k["goc"])
+            xoay = Matrix.Rotation(math.radians(k["mo"]), 3, Vector(k["truc"])) if k["truc"] else Matrix.Identity(3)
+            v = [xoay @ (Vector(q) - goc) + goc + Vector(k["truot"] or (0, 0, 0)) for q in p]
+            ra.append([round(f(q[i] for q in v), 2) for i in range(3) for f in (min, max)])
+    return ra
+
+
 def so(v):
     return "%g" % (round(v, 3) + 0.0)
 
@@ -121,6 +135,7 @@ def main(vao, ra):
         o += ["\t\t},", '\t\ttag = { part = "%s", at = %s, turn = %s, scale = %s },' % (c["phan"], v3(rb(c["goc"])), v3([math.degrees(a) for a in e]), so(c["s"])), "\t},"]
     o += ["}", "", "return looks", ""]
     open(os.path.join(ra, "CrateLooks.luau"), "w", encoding="utf-8", newline="\n").write("\n".join(o))
+    json.dump({"hom_" + d["ma"]: nap_mo(d) for d in hom}, open(os.path.join(ra, "hom_mo.json"), "w"))
     print("đã xuất", len(hom), "hòm,", len(the), "thẻ,", sum(len(v) for v in bang.values()), "mảnh")
 
 
