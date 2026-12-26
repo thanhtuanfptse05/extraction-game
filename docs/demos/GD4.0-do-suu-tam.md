@@ -1,0 +1,34 @@
+# Phiếu demo GĐ4.0 đợt 1 · Đồ sưu tầm, vật liệu và tiền
+
+- **Mã task** GĐ4.0 đợt 1.
+- **Người làm** Codex.
+- **Nhánh** `codex/tiep-quan-gd4-item-dot-1`.
+- **Trạng thái** Đã duyệt phạm vi ngày 26/12/2026. Tuán yêu cầu bắt đầu đưa vào Dev sau khi cả PR #184 và #185 nằm trong `main`.
+- **Nguồn đã duyệt** [Danh mục đồ sưu tầm](../design/GD4/danh-muc/do-suu-tam.md), [tỷ lệ hòm](../design/GD4/kinh-te/ty-le-hom.md) và [bộ số kinh tế](../design/GD4/kinh-te/so-kinh-te.json).
+
+## Mục tiêu
+
+Người chơi trên Dev tìm được đồ thật trong hòm, nhặt vào balo, rút về căn cứ rồi cất vào rương kho. Khép lượt thử bằng việc đối chiếu ID, số lượng và ô chứa trên hai đầu của vòng chơi.
+
+## Phạm vi
+
+- Nhập 200 món sưu tầm, 25 vật liệu và 3 món tiền từ bộ số đã duyệt. Đối chiếu mã thiết kế với ID trong game, dùng lại ID cũ khi là cùng món. Bảo toàn item đã lưu trong balo và rương, kể cả món mẫu chưa có ánh xạ tương đương.
+- Dùng dữ liệu của bảy cấp hòm từ bảng thử. Giữ quy tắc hòm có thẻ, khả năng ra đồ sưu tầm bậc 7 ở map dễ và mốc khoảng 2–3 lượt mỗi hòm. Nhà thiết kế có thể tiếp tục chỉnh số từ bộ nguồn kinh tế.
+- Dùng biểu tượng đã có và khóa chuỗi EN/VI. Tái sử dụng luồng lục hòm, chuyển đồ, rút và kho hiện có. Mọi thay đổi đồ trong lượt thử phải đi qua giao dịch hiện tại.
+- Đợt này gồm ba nhóm trên. Nguồn 12 món trang bị và đạn cấp 7 cùng các nhóm ngoài phạm vi được giữ cho đợt riêng. Mục Đồ vật và Kinh tế của menu Dev có phiếu duyệt riêng.
+
+## Phần cần đối chiếu khi bắt đầu
+
+- `src/Shared/Data/ItemGroups/Loot.luau` hiện chứa cả mẫu trong hòm lẫn các mã xác địch. `src/Shared/Data/LootTables.luau` hiện có bốn cấp hòm và hai bảng xác. Tách phần thay dữ liệu hòm khỏi đường rơi của xác để giữ các tham chiếu hiện có.
+- Bộ mô phỏng có 2,5% lượt ra sách hoặc bản vẽ. Đợt này chỉ đưa ba nhóm vào Dev. Cần ghi rõ cách xử lý lượt ngoài danh mục đợt 1 trong PR triển khai, rồi đo tỷ lệ theo cấu hình Dev thực tế.
+- Tiền nhặt trong hòm dùng dưới dạng item để kiểm được việc nhặt, rút và cất. Cơ chế bán hoặc đổi ra ví thuộc GĐ4.1.
+
+## Nghiệm thu
+
+1. Đồng bộ bằng Rojo vào các place Dev hiện có, đúng vai trận và căn cứ. Kiểm kê 228 món thuộc ba nhóm và xác nhận ID cũ cần giữ vẫn tải được.
+2. Trên place trận, mở hòm, nhặt đồ vào balo và rút. Đối chiếu tên, icon, bậc, số lượng và các món có thể xếp chồng.
+3. Qua căn cứ, mở rương kho và cất các món vừa rút. Xác nhận số lượng chuyển khỏi balo đúng bằng số tăng trong rương. Mở lại rương và so dữ liệu sau khi vào lại.
+4. Kiểm thêm balo đầy, rương đầy, item cũ trong hồ sơ và mở lại hòm đã lục. Mỗi trường hợp phải giữ đúng số lượng, không nhân đôi hoặc mất đồ.
+5. Kiểm riêng trong Studio bằng kho giả. Thử chuyển thật giữa hai place dùng bản Dev chung do Tuán publish và tài khoản thử. Ghi riêng kết quả mô phỏng, Studio và chuyển place thật trong PR.
+
+Bằng chứng gồm kết quả Lune và validator có sẵn, Output Studio, cùng ảnh hoặc video của lượt nhặt, rút và cất trong Dev.
