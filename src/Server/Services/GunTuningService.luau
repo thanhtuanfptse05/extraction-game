@@ -5,7 +5,7 @@
 --   * Số áp cho cả server: LiveGuns ở đây, rồi gửi cho mọi máy để máy nào cũng tính như nhau. Lính theo cùng số đó.
 --   * Bản đã lưu nằm ở một DataStore riêng của game Dev, dùng chung cho căn cứ và trận, không đụng hồ sơ người chơi.
 --     Studio cũng ghi vào đó. Đọc kho lỗi thì phiên này chỉ sửa được, không lưu, để không ghi đè bản cũ.
---   * Súng thử ("Lấy khẩu này") chỉ nằm trong WeaponService, không vào balo.
+--   * Nút lấy khẩu đưa vật phẩm súng vào balo qua cùng giao dịch với tab Đồ vật.
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.GunTuning)
+local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
@@ -21,10 +22,9 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local TuningSets = require(ReplicatedStorage.Shared.Util.TuningSets)
-local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
-local CombatService = require(script.Parent.CombatService)
+local DevEconomyService = require(script.Parent.DevEconomyService)
 local WeaponService = require(script.Parent.WeaponService)
 
 local GunTuningService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
@@ -33,7 +33,6 @@ local all: { [string]: TuningSets.Sets } = {}
 local enabled = true
 local loaded = false
 local canSave = false
-local trialCount = 0
 
 local function setsOf(gunId: string): TuningSets.Sets
 	local sets = all[gunId]
@@ -50,15 +49,11 @@ local function allowed(player: Player): boolean
 end
 
 local function apply(gunId: string)
-	local gun, look = nil, nil
-	if enabled then
-		gun, look = GunTuning.build(gunId, setsOf(gunId).draft)
-	end
-	LiveGuns.set(gunId, gun, look)
+	LiveGuns.setPreset(gunId, if enabled then setsOf(gunId).draft else nil)
 end
 
 -- Gửi trạng thái của các khẩu trong `ids`; người không được phép chỉ cần số đang dùng.
-local function send(player: Player, ids: { string })
+local function send(player: Player, ids: { string }, takeResult: string?)
 	local may = allowed(player)
 	local guns: { [string]: TuningSets.Sets } = {}
 	for _, id in ids do
@@ -71,6 +66,7 @@ local function send(player: Player, ids: { string })
 		loaded = loaded,
 		canSave = canSave,
 		guns = guns,
+		takeResult = takeResult,
 	})
 end
 
@@ -170,36 +166,6 @@ local function load()
 	broadcast(known())
 end
 
--- Món đạn nạp sẵn trong súng thử: cấp Config.trialAmmoTier, không có thì cấp gần nhất thấp hơn.
-local function trialAmmo(ammoType: string): string?
-	local best: Types.ItemDef? = nil
-	for _, def in Items.byId do
-		local rank = def.rank or 0
-		if def.kind == "ammo" and def.ammoType == ammoType and rank <= Config.trialAmmoTier then
-			if best == nil or rank > (best.rank or 0) or (rank == (best.rank or 0) and def.id < best.id) then
-				best = def
-			end
-		end
-	end
-	return if best then best.id else nil
-end
-
-local function take(player: Player, gunId: string)
-	local character = player.Character
-	local gun = LiveGuns.get(gunId)
-	if character == nil or gun == nil or Items.byId[gunId] == nil or not CombatService.isAlive(character) then
-		return
-	end
-	trialCount += 1
-	WeaponService.setTrial(player, {
-		uid = `trial_{trialCount}`,
-		id = gunId,
-		count = 1,
-		mag = gun.magazine,
-		magAmmo = trialAmmo(gun.ammoType),
-	})
-end
-
 local function onTune(player: Player, action: any, gunId: any, id: any, value: any)
 	if type(action) ~= "string" then
 		return
@@ -226,7 +192,15 @@ local function onTune(player: Player, action: any, gunId: any, id: any, value: a
 		return
 	end
 	if action == "take" then
-		take(player, gunId)
+		local def = Items.byId[gunId]
+		local taken = def ~= nil and def.kind == "gun" and DevEconomyService.giveItem(player, def.id, 1, false)
+		send(player, {}, if taken then "ok" else "unavailable")
+		return
+	end
+	if action == "take_attachment" then
+		local item = if type(id) == "string" then AttachmentItems.definition(gunId, id) else nil
+		local taken = item ~= nil and DevEconomyService.giveItem(player, id, 1, false)
+		send(player, {}, if taken then "attachment" else "unavailable")
 		return
 	end
 	local sets = setsOf(gunId)
@@ -237,8 +211,6 @@ local function onTune(player: Player, action: any, gunId: any, id: any, value: a
 		changed = GunTuning.set(sheet, sets.draft, id, value)
 	elseif action == "reset" then
 		changed = GunTuning.reset(sets.draft, id)
-	elseif action == "item" then
-		changed = GunTuning.toggleItem(sheet, sets.draft, id)
 	elseif action == "select" then
 		changed = type(id) == "number" and TuningSets.select(sets, id)
 		keep = changed

@@ -7,7 +7,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -29,31 +28,26 @@ type State = {
 	enabled: boolean,
 	loaded: boolean,
 	canSave: boolean,
+	takeResult: string?,
 	guns: { [string]: TuningSets.Sets },
 }
 
 local view: GunTuningPanel.View = {
 	enabled = true,
 	loaded = false,
-	canSave = true,
 	gun = Weapons.order[1],
-	tab = "general",
 	all = {},
 }
 local heldGun: string? = nil -- khẩu thật đang cầm (mã mẫu cũ đã đổi sang khẩu mang model của nó)
 local menu: DevMenu.Menu? = nil
 
-local function send(action: string, id: any?, value: number?)
-	Net.event("TuneGun"):FireServer(action, view.gun, id, value)
+local function send(action: string, id: string?)
+	Net.event("TuneGun"):FireServer(action, view.gun, id)
 end
 
 local function apply(gunId: string)
 	local sets = view.all[gunId]
-	local gun, look = nil, nil
-	if view.enabled and sets then
-		gun, look = GunTuning.build(gunId, sets.draft)
-	end
-	LiveGuns.set(gunId, gun, look)
+	LiveGuns.setPreset(gunId, if view.enabled and sets then sets.draft else nil)
 end
 
 local function refreshTag()
@@ -77,16 +71,10 @@ local function createMenu()
 			return GunTuningPanel.build(host, {
 				selectGun = function(id: string)
 					view.gun = id
-					made.refresh()
-				end,
-				setTab = function(tab: string)
-					view.tab = tab
+					view.takeResult = nil
 					made.refresh()
 				end,
 				send = send,
-				enable = function(on: boolean)
-					send("enable", on)
-				end,
 			}, function(): GunTuningPanel.View
 				return view
 			end)
@@ -107,7 +95,7 @@ local function onState(state: State)
 	local toggled = view.enabled ~= state.enabled
 	view.enabled = state.enabled
 	view.loaded = state.loaded
-	view.canSave = state.canSave
+	view.takeResult = state.takeResult
 	for id, sets in state.guns do
 		view.all[id] = sets
 		apply(id)

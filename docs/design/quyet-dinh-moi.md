@@ -18,4 +18,5 @@ Nhật ký quyết định gốc nằm ngoài repo. Ghi điều Tuán chốt và
 
 | Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D (Claude điền) |
 |---|---|---|---|---|---|
+| CX-006 | 26/12/2026 | Súng và phụ kiện lấy từ menu Dev phải là vật phẩm thường. Người chơi lấy hai món riêng rồi tự lắp hoặc tháo ở phần chi tiết khẩu súng trong balo. | “mà sao đồ lấy từ menu dev lại ko phải như là 1 item bình thường ? sửa lại, cũng như là cái menu đồ súng đang bị nhiều vấn đề, tái tổ chức lại, đồ thì phải kiểu như là lấy được phụ kiện và súng ra thôi rồi mới tự lắp phụ kiện vào súng”. Vị trí lắp: “A. Trong balo, chọn khẩu súng → Phụ kiện (đề xuất)”. | [Phiếu tổ chức lại tab Súng](../demos/GD4.0-f4-sung-phu-kien.md). | |
 | CX-005 | 26/12/2026 | Mỗi nhóm súng dùng một hình hộp đạn chung cho các cấp. Phân biệt cấp bằng màu. Bản triển khai áp màu lên nền và viền ô. | “tạo lại full icon cho đạn nữa, mỗi loại súng 1 hình đạn thay màu cấp độ là đc. thì 1 là thay màu của icon, 2 là thay viền các thứ.” | [Kiểm ảnh đạn trên Dev](../demos/GD4.0-do-suu-tam.md#kết-quả-trên-nhánh). | |

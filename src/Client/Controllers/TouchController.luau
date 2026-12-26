@@ -84,7 +84,7 @@ end
 
 local function gunDef(state: CombatController.WeaponState): Types.GunDef?
 	local def = if state.item then Items.byId[state.item] else nil
-	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon, state.parts) else nil
 end
 
 local function attribute(model: Model?, name: string, default: number): number

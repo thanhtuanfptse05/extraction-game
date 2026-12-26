@@ -45,6 +45,7 @@ export type WeaponState = {
 	item: string?,
 	mag: number?,
 	magazine: number?,
+	parts: { [string]: string }?,
 	reserve: number?,
 	reloadLeft: number?,
 	reloadTotal: number?, -- cả lần thay đạn đang chạy dài bấy nhiêu giây
@@ -135,7 +136,7 @@ end
 local function gunDef(): Types.GunDef?
 	local id = state.item
 	local def = if id then Items.byId[id] else nil
-	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon, state.parts) else nil
 end
 
 local function meleeDef(): Types.MeleeDef?

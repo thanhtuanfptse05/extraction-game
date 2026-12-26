@@ -28,7 +28,7 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 ### Phần 3: menu chỉnh súng, bật tắt trong lúc chơi (chỉ bản Dev và Studio)
 - Menu này là phần "Súng" của một menu dev chung: về sau menu đó còn cho lấy và chỉnh mọi món trong game. Vì vậy phần khung (nút bật, danh sách phần, lưu và nạp bản số) viết tách khỏi phần súng.
 - F4 hoặc nút bánh răng để bật, tắt. Dùng được cả ở căn cứ lẫn trong trận, không phải vào khu riêng nào. Trận vẫn chạy khi menu mở.
-- Mở menu thì chọn sẵn khẩu đang cầm; đổi sang khẩu khác được. "Lấy khẩu này" đưa khẩu đang chọn vào tay để thử, không vào balo, không lưu vào hồ sơ.
+- Mở menu thì chọn sẵn khẩu đang cầm; đổi sang khẩu khác được. Theo CX-006, tab Súng cấp súng và phụ kiện rời vào balo. Súng mới có băng rỗng. [Luồng phụ kiện rời](GD4.0-f4-sung-phu-kien.md) thay thao tác lắp trong bản thử cũ bên dưới.
 - Sửa mọi chỉ số bằng nút trừ, cộng hoặc gõ số, có tác dụng từ viên kế tiếp. Số áp cho cả server đang chơi, nên lính cầm khẩu đó cũng theo.
 - Mỗi khẩu có Bản gốc (số trong `Data/`, không sửa được từ menu) và tối đa 5 bản lưu riêng. Chọn bản nào thì dùng bản đó. Bản đã lưu còn nguyên ở lần chơi sau, dùng chung cho căn cứ và trận. Các bản này nằm ở một kho riêng của game Dev, không nằm trong hồ sơ người chơi; Play trong Studio cũng ghi vào kho đó, nếu không thì bấm Stop là mất.
 - "Nạp bản gốc" đưa khẩu về số gốc, các bản đã lưu không mất. Công tắc "Dùng số đã chỉnh" tắt là mọi khẩu về gốc để so sánh.

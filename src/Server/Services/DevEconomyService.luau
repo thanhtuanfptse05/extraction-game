@@ -119,18 +119,17 @@ local function savePreset(player: Player, new: boolean)
 	reply(player, "saved")
 end
 
-local function give(player: Player, code: string, count: number, ground: boolean): boolean
-	local entry = DevEconomy.byCode[code]
+function Service.giveItem(player: Player, id: string, count: number, ground: boolean): boolean
 	local character = player.Character
 	if
-		not entry
+		not inDev
 		or not character
 		or not CombatService.isAlive(character)
 		or character:GetAttribute(Attributes.Downed)
 	then
 		return false
 	end
-	local def = Items.byId[entry.def.id]
+	local def = Items.byId[id]
 	local inv = InventoryService.get(player)
 	if not def or not inv then
 		return false
@@ -180,7 +179,9 @@ local function onCommand(player: Player, action: any, payload: any, count: any)
 	end
 	if action == "take" or action == "drop" then
 		if type(payload) == "string" and #payload <= 16 and Net.isInt(count, 1, 30) then
-			reply(player, if give(player, payload, count, action == "drop") then "ok" else "unavailable")
+			local entry = DevEconomy.byCode[payload]
+			local taken = entry ~= nil and Service.giveItem(player, entry.def.id, count, action == "drop")
+			reply(player, if taken then "ok" else "unavailable")
 		end
 	elseif action == "apply" then
 		if type(payload) ~= "string" or #payload > DevEconomy.maxJson then

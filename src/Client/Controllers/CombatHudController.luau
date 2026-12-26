@@ -47,7 +47,7 @@ local CombatHudController = { Places = { "base", "raid" } } -- căn cứ: chỉ 
 
 local function gunOf(state: CombatController.WeaponState): Types.GunDef?
 	local def = if state.item then Items.byId[state.item] else nil
-	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon, state.parts) else nil
 end
 
 local function tierOf(ammoId: string?): number?

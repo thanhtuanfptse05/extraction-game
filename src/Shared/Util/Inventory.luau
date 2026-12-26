@@ -17,6 +17,7 @@
 --     mới từ `Inventory.newUid` (server đặt nguồn uid lúc khởi động, test dùng bộ đếm).
 
 local Config = require("../Config/Inventory")
+local AttachmentItems = require("../Data/ItemGroups/AttachmentItems")
 local Types = require("../Contracts/Types")
 
 type Inventory = Types.Inventory
@@ -25,6 +26,7 @@ type ItemDef = Types.ItemDef
 type Defs = { [string]: ItemDef }
 
 local Inventory = {}
+local EMPTY_ATTACHMENTS: { [string]: Types.MountedAttachment } = {}
 
 Inventory.EQUIP_SLOTS = table.freeze({ "backpack", "gun1", "gun2", "melee", "armor", "head", "rig" })
 
@@ -78,6 +80,20 @@ function Inventory.safeAllows(def: ItemDef): boolean
 	return not NOT_IN_SAFE[def.kind]
 end
 
+function Inventory.gunCandidate(inv: Inventory, uid: string): Stack?
+	for _, stack in inv.equipment do
+		if stack.uid == uid then
+			return stack
+		end
+	end
+	for _, stack in inv.cells do
+		if stack.uid == uid then
+			return stack
+		end
+	end
+	return nil
+end
+
 -- Hai món có gộp chung một chồng được không (chưa xét giới hạn chồng).
 function Inventory.canMerge(a: Stack, b: Stack): boolean
 	return a.id == b.id and a.lock == b.lock and a.quest == b.quest
@@ -96,6 +112,21 @@ function Inventory.newStack(def: ItemDef, count: number, mag: number?): Stack
 end
 
 function Inventory.copyStack(stack: Stack): Stack
+	local attachments: { [string]: Types.MountedAttachment }? = nil
+	if type(stack.attachments) == "table" then
+		local copied: { [string]: Types.MountedAttachment } = {}
+		for slot, part in stack.attachments do
+			if
+				type(slot) == "string"
+				and type(part) == "table"
+				and type(part.id) == "string"
+				and type(part.uid) == "string"
+			then
+				copied[slot] = { uid = part.uid, id = part.id }
+			end
+		end
+		attachments = copied
+	end
 	return {
 		uid = stack.uid,
 		id = stack.id,
@@ -108,6 +139,7 @@ function Inventory.copyStack(stack: Stack): Stack
 		quest = stack.quest,
 		ammoPick = stack.ammoPick,
 		fireMode = stack.fireMode,
+		attachments = attachments,
 		points = stack.points,
 	}
 end
@@ -192,6 +224,10 @@ function Inventory.weight(inv: Inventory, defs: Defs): number
 		local def = defs[stack.id]
 		if def then
 			total += def.weight * stack.count
+		end
+		for _, attached in stack.attachments or EMPTY_ATTACHMENTS do
+			local part = defs[attached.id]
+			total += if part then part.weight else 0
 		end
 	end
 	for _, stack in inv.equipment do
@@ -308,6 +344,9 @@ function Inventory.totals(inv: Inventory): { [string]: number }
 	local result: { [string]: number } = {}
 	Inventory.each(inv, function(stack: Stack)
 		result[stack.id] = (result[stack.id] or 0) + stack.count
+		for _, attached in stack.attachments or EMPTY_ATTACHMENTS do
+			result[attached.id] = (result[attached.id] or 0) + 1
+		end
 	end)
 	return result
 end
@@ -789,6 +828,16 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 		end
 		if stack.lock == "quest" and stack.quest == nil then
 			table.insert(problems, `{where}: đồ nhiệm vụ thiếu id nhiệm vụ`)
+		end
+		for slot, attached in stack.attachments or EMPTY_ATTACHMENTS do
+			local part = if def.weapon then AttachmentItems.definition(def.weapon, attached.id) else nil
+			if def.kind ~= "gun" or not part or part.slot ~= slot then
+				table.insert(problems, `{where}: phụ kiện không tương thích {attached.id}`)
+			end
+			if attached.uid == "" or seen[attached.uid] then
+				table.insert(problems, `{where}: uid phụ kiện không hợp lệ {attached.uid}`)
+			end
+			seen[attached.uid] = true
 		end
 	end
 

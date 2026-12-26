@@ -813,6 +813,9 @@ function ContainerService:Start()
 				return false
 			end
 			tx:destroy(stack.id, stack.count, "thùng rác")
+			for _, part in stack.attachments or ({} :: { [string]: Types.MountedAttachment }) do
+				tx:destroy(part.id, 1, "phụ kiện trên súng bỏ vào thùng rác")
+			end
 			trashed = stack
 			return true
 		end)

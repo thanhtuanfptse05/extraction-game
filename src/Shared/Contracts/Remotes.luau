@@ -58,6 +58,12 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 20,
 	},
 	EquipItem = { direction = "toServer", args = { "cell: number" }, rate = 10 },
+	GunAttachment = {
+		direction = "toServer",
+		args = { "gunUid: string", "slot: string", "partUid: string?", "mountedUid: string?" },
+		rate = 6,
+	},
+	GunAttachmentResult = { direction = "toClient", args = { "gunUid: string", "ok: boolean" } },
 	UnequipItem = { direction = "toServer", args = { "slot: string" }, rate = 10 },
 	DropItem = {
 		direction = "toServer",
@@ -241,9 +247,9 @@ local Remotes: { [string]: RemoteSpec } = {
 	WatchMate = { direction = "toServer", args = { "target: number? (userId)" }, rate = 4 },
 
 	-- GĐ4-SÚNG: menu chỉnh súng, chỉ ở game Dev và Studio (GunTuningService; game chính không nhận lệnh này).
-	--   "hello": xin trạng thái; "enable": id = bật hay tắt số đã chỉnh; "take": đưa khẩu vào tay.
+	--   "hello": xin trạng thái; "enable": id = bật hay tắt số đã chỉnh; "take": cấp súng vào balo.
 	--   "nudge": id = mã chỉ số, value = số bước; "set": value = số mới; "reset": về gốc một chỉ số.
-	--   "item": lắp hay tháo phụ kiện id; "select": id = bản (0 là bản gốc); "new", "save": lưu bản.
+	--   "take_attachment": cấp phụ kiện rời; "select": id = bản (0 là bản gốc); "new", "save": lưu bản.
 	TuneGun = {
 		direction = "toServer",
 		args = { "action: string", "gun: string?", "id: (string | number | boolean)?", "value: number?" },

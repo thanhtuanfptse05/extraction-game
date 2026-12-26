@@ -8,10 +8,18 @@ local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 
 local GunPreview = {}
 
-function GunPreview.mount(parent: GuiObject, gun: string, size: UDim2, position: UDim2, attachment: GunLoadout.Loadout?)
+function GunPreview.mount(
+	parent: GuiObject,
+	gun: string,
+	size: UDim2,
+	position: UDim2,
+	attachment: GunLoadout.Loadout?,
+	mounted: GunLoadout.Loadout?
+)
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "GunPreview"
 	viewport.BackgroundTransparency = 1
+	viewport.ZIndex = parent.ZIndex
 	viewport.Ambient = Color3.fromRGB(190, 190, 190)
 	viewport.LightDirection = Vector3.new(-1, -1, -0.5)
 	viewport.Size = size
@@ -56,7 +64,7 @@ function GunPreview.mount(parent: GuiObject, gun: string, size: UDim2, position:
 			end
 			model = preview
 		else
-			model = GunModels.build(gun, nil)
+			model = GunModels.build(gun, mounted)
 		end
 		if not model then
 			return false

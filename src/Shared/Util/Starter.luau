@@ -58,7 +58,16 @@ local function count(into: Counts, stack: Stack)
 end
 
 -- Bỏ mọi món khởi đầu khỏi một bảng ô (khóa số hay chuỗi).
-local function sweep(list: { [any]: Stack }, removed: Counts)
+local function keepAttachments(stack: Stack, recovered: { Stack })
+	local parts = stack.attachments
+	if parts then
+		for _, part in parts do
+			table.insert(recovered, { uid = part.uid, id = part.id, count = 1 })
+		end
+	end
+end
+
+local function sweep(list: { [any]: Stack }, removed: Counts, recovered: { Stack })
 	local keys: { any } = {}
 	for key, stack in list do
 		if Starter.isStarter(stack) then
@@ -67,15 +76,16 @@ local function sweep(list: { [any]: Stack }, removed: Counts)
 	end
 	for _, key in keys do
 		count(removed, list[key])
+		keepAttachments(list[key], recovered)
 		list[key] = nil
 	end
 end
 
-local function sweepInventory(inv: Inv, removed: Counts)
-	sweep(inv.equipment, removed)
-	sweep(inv.cells, removed)
-	sweep(inv.safe, removed)
-	sweep(inv.quick, removed)
+local function sweepInventory(inv: Inv, removed: Counts, recovered: { Stack })
+	sweep(inv.equipment, removed, recovered)
+	sweep(inv.cells, removed, recovered)
+	sweep(inv.safe, removed, recovered)
+	sweep(inv.quick, removed, recovered)
 end
 
 -- Số món khởi đầu cũ đang có ở mọi chỗ (mỗi ô một món), để bảng nhận gói báo trước sẽ thu lại bao nhiêu món
@@ -106,19 +116,24 @@ end
 -- Chỉ bỏ món đi; đồ của người chơi nằm trong balo hay túi đeo ngực vừa bị thu do `Starter.claim` dồn lại.
 function Starter.recall(stores: Stores): Counts
 	local removed: Counts = {}
-	sweepInventory(stores.body, removed)
+	local recovered: { Stack } = {}
+	sweepInventory(stores.body, removed, recovered)
 	for _, rack in stores.racks do
-		sweepInventory(rack, removed)
+		sweepInventory(rack, removed, recovered)
 	end
 	for _, chest in stores.chests do
-		sweep(chest.cells, removed)
+		sweep(chest.cells, removed, recovered)
 	end
 	for index = #stores.mailbox, 1, -1 do
 		local stack = stores.mailbox[index]
 		if Starter.isStarter(stack) then
 			count(removed, stack)
+			keepAttachments(stack, recovered)
 			table.remove(stores.mailbox, index)
 		end
+	end
+	for _, part in recovered do
+		table.insert(stores.mailbox, part)
 	end
 	return removed
 end

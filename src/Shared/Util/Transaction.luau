@@ -78,6 +78,7 @@ export type Spec = {
 }
 
 local nextId = 0
+local EMPTY_ATTACHMENTS: { [string]: Types.MountedAttachment } = {}
 
 local function copyStacks(list: { [any]: Stack }): { [any]: Stack }
 	local result: { [any]: Stack } = {}
@@ -118,8 +119,7 @@ local function census(places: { Place }): (Seen, { [string]: number }, { string 
 	local byUid: Seen = {}
 	local totals: { [string]: number } = {}
 	local duplicates: { string } = {}
-	local function visit(stack: Stack, where: string, slot: string?)
-		local uid = stack.uid
+	local function record(uid: string, id: string, count: number, where: string, slot: string?)
 		if type(uid) ~= "string" or uid == "" then
 			table.insert(duplicates, `món không có uid ở {where}`)
 			return
@@ -128,8 +128,14 @@ local function census(places: { Place }): (Seen, { [string]: number }, { string 
 			table.insert(duplicates, `uid {uid} nằm ở {byUid[uid].place} và {where}`)
 			return
 		end
-		byUid[uid] = { id = stack.id, count = stack.count, place = where, slot = slot }
-		totals[stack.id] = (totals[stack.id] or 0) + stack.count
+		byUid[uid] = { id = id, count = count, place = where, slot = slot }
+		totals[id] = (totals[id] or 0) + count
+	end
+	local function visit(stack: Stack, where: string, slot: string?)
+		record(stack.uid, stack.id, stack.count, where, slot)
+		for mount, part in stack.attachments or EMPTY_ATTACHMENTS do
+			record(part.uid, part.id, 1, where, `gun {stack.uid}/{mount}`)
+		end
 	end
 	for _, place in places do
 		if place.kind == "inventory" then
