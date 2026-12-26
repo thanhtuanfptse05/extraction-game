@@ -23,7 +23,7 @@ import bmesh  # noqa: E402
 import khoi  # noqa: E402
 import hom21  # noqa: E402
 import the  # noqa: E402, F401
-from mathutils import Matrix, Vector  # noqa: E402
+from mathutils import Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 STUD = 2.0
