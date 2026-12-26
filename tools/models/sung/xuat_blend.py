@@ -22,7 +22,8 @@ def chuyen(v):
 def tra(bang,ten):
     v=bang.get(ten,bang.get(ten.split('_')[1]) if ten.startswith('pk_') else None)
     return v if v is not None else next((x for k,x in bang.items() if k.endswith('*') and ten.startswith(k[:-1])),None)
-def xuat(khau,ra,anh=None):
+def xuat(khau,ra,anh=None,lay=None):
+    """lay: hàm nhận bảng tính sẵn (bộ phận, chỗ lắp, quy tắc hiện) thay cho việc ghi tệp .blend; xuat_roblox.py dùng."""
     bpy.ops.wm.read_factory_settings(use_empty=True);G=importlib.import_module(khau);LR=vat_lieu.nap_rieng(G);assert not LR,LR
     sc=bpy.context.scene;md=getattr(G,'MAC_DINH',{});TEN={**TEN_CHUNG,**getattr(G,'TEN_MON',{})};co_bo={};dat={};so_tg={};empty=[];KHOI={};MOI={}      # dat: chỗ lắp của từng món khi mọi chỗ khác để mặc định; MOI: của lần lắp vừa rồi
     def lap(ds):
@@ -88,6 +89,7 @@ def xuat(khau,ra,anh=None):
         for t,doi in theo_cho.items():                                      # có sẵn trên thân trống thì mất khi một món bỏ nó; vốn không có thì hiện khi một món cần nó
             if (all if t in goc else any)(t in co_bo[c,co[c]] for c in doi): s.add(t)
         return s|{f'pk_{c}_{l}' for c,l in co.items() if l}
+    if lay: return lay(G=G,chon=chon,md=md,than=than,het=het,co_bo=co_bo,goc=goc,theo_cho=theo_cho,dat=dat,DATH=DATH,chu=chu,empty=empty,khoi=khoi,TEN=TEN)
     MD=du(next(iter(getattr(G,'CAU_HINH',{}).values()),[]));RI={}      # hai lớp này dùng cấu hình đầu tiên; lớp so ảnh mẫu chỉ cần thân
     for ten,bang in(('Tháo rời',G.THAO),(getattr(G,'TEN_MO','Kéo khóa nòng, tháo băng'),G.MO)):
         RI[ten]=nhom(ten,sc.collection)
