@@ -58,8 +58,14 @@ def tru(a,*L):
     return a
 def giao(a,b): return _bool(a,b,'INTERSECT')
 def don(o,gan=.0025,goc=1.5):
-    """Dọn: gộp đỉnh sát nhau, bỏ cạnh thừa trên mặt phẳng, chia tam giác. Trả về (tam giác, cạnh hở)."""
-    bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=gan)
-    bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=.0005)
-    bmesh.ops.dissolve_limit(bm,angle_limit=math.radians(goc),verts=bm.verts,edges=bm.edges);bmesh.ops.triangulate(bm,faces=bm.faces,quad_method='BEAUTY',ngon_method='BEAUTY')
-    bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=.0005);bmesh.ops.triangulate(bm,faces=bm.faces);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);h=sum(len(e.link_faces)!=2 for e in bm.edges);n=len(bm.faces);bm.to_mesh(o.data);bm.free();return n,h
+    """Dọn: gộp đỉnh sát nhau, bỏ cạnh thừa trên mặt phẳng, chia tam giác. Trả về (tam giác, cạnh hở).
+    Mặt phẳng nhiều lỗ có lúc bị chia tam giác chồng lên nhau: lưới vẫn kín nhưng diện tích tăng và ảnh in ra vệt bẩn. Diện tích đổi thì thử cách chia khác, cuối cùng thì giữ nguyên cạnh thừa."""
+    for bo_canh,chia in((1,'BEAUTY'),(1,'EAR_CLIP'),(0,'EAR_CLIP')):
+        bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=gan)
+        bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=.0005)
+        if bo_canh: bmesh.ops.dissolve_limit(bm,angle_limit=math.radians(goc),verts=bm.verts,edges=bm.edges)
+        dt=sum(f.calc_area() for f in bm.faces);bmesh.ops.triangulate(bm,faces=bm.faces,quad_method='BEAUTY',ngon_method=chia)
+        bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=.0005);bmesh.ops.triangulate(bm,faces=bm.faces);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);h=sum(len(e.link_faces)!=2 for e in bm.edges);n=len(bm.faces);lech=sum(f.calc_area() for f in bm.faces)/max(dt,1e-9)-1
+        if lech<.004 or not bo_canh: break
+        bm.free()
+    bm.to_mesh(o.data);bm.free();return n,h
