@@ -1,6 +1,5 @@
 --!strict
--- Đứng dưới tán cây mà cúi camera nhìn xuống thì camera chui lên giữa lá: làm mờ đúng cây đó trên máy mình để không che
--- màn hình. Chỉ là hình: đạn, địch và người khác không đổi. Logic ở Util/LeafFade, thông số ở Config/LeafFade.
+-- Lại gần cây thì tán che màn hình (camera chui lên giữa lá khi cúi nhìn): làm mờ đúng cây đó trên máy mình. Chỉ là hình: đạn, địch và người khác không đổi. Logic ở Util/LeafFade, thông số ở Config/LeafFade.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
