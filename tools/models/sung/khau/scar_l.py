@@ -1,18 +1,17 @@
 """Khẩu 14: SCAR-L (tên làm việc; tên trong game đặt sau). Súng trường dạng khối, thân trên nhôm màu cát, thân dưới nhựa cát, nòng 14 inch.
-Lượt 16 khẩu (25/12/2026): dựng lại theo chuẩn khớp (khop.py) và kiểu mặt vát; chi tiết mảnh in từ bản nhẹ (in_chi_tiet.py).
-Giữ góc máy và số đo của lượt 1 (ảnh thiet-ke-2/sung/20-khau/anh-mau/14-scar-l.png, góc 33/22,3 độ, bóng dáng thân trùng 90%).
+Lượt soát bốn khẩu (26/12/2026): dựng lại phụ kiện, thân dưới, tay cầm theo ảnh phóng 4 lần; ảnh mẫu thắng số đo súng thật về hình, chi tiết, tỉ lệ.
+Lưới nhẹ dựng bằng khoi_nhe, chi tiết mảnh in từ bản nét (NET, in_chi_tiet.py). Ảnh mẫu: thiet-ke-2/sung/20-khau/anh-mau/14-scar-l.png, góc máy 33/22,3 độ.
 Đơn vị 1 = 100 mm, nòng +X, z = 0 trục nòng, bên phải súng là -Y. x = 0 ở mặt sau đế báng khi báng kéo dài; miệng chụp lửa ở x = 8,9 (889 mm).
 
 Chia bộ phận (súng thật liền thân trên tới khối trích khí; ảnh mẫu bày ba ốp thay riêng nên ốp là chỗ gắn riêng của khẩu):
-- Thân trên từ mặt sau thân (x = 2,0) tới 5,15 gồm tay kéo; ốp lót tay gắn ở Mount_Handguard (5,15) mọc ra +X, mọi ốp dừng trước bệ đầu ruồi (6,62).
-- Đầu ruồi đứng trên khối trích khí, thước ngắm sau đứng trên đuôi thân trên; lắp kính thì cả hai gập xuống (bộ phận *_gap).
+- Thân trên từ mặt sau thân (x = 2,0) tới 5,15 gồm tay kéo; ốp lót tay là vỏ mỏng rỗng gắn ở Mount_Handguard (5,15), mọc ra +X, dài theo ảnh.
+- Tháp đầu ruồi chỉ có khi lắp ốp liền thân; ba ốp dài trùm qua chỗ đó nên đầu ruồi gập nằm trên ray của ốp. Lắp kính thì thước ngắm sau cũng gập (bộ phận *_gap).
 - Báng nối ở mặt sau thân (Mount_Stock); khối bản lề là của từng báng (ảnh vẽ mỗi báng một khối nối riêng). Báng gập đen: thế gập không là món riêng (kiem_khop coi là xuyên thân), game làm bằng hoạt ảnh xoay 180 độ quanh bản lề đứng ở x = 1,70, y = -0,245.
 
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Bề dày ngang (trục y) là số ước theo súng thật cùng loại; ảnh ba phần tư không đo được.
-- Ảnh vẽ ba ốp thay dài gần bằng phần trước liền thân; bản dựng cho ốp bốn ray và ốp ngắn ngắn hơn theo tỉ lệ đo trên ảnh.
-- Ốp bốn ray trong ảnh có tấm che màu cát; bản dựng để đen cả (tấm cát trông như ô cửa sổ khi lắp, góp ý vòng trước).
-- Trống đạn đẩy lên sát giếng đạn (ảnh vẽ cổ dài 73 mm); trống vẫn to như ảnh.
+- Băng thép và trống trong ảnh vẽ nghiêng và cổ dài hơn giếng đạn của thân, nên bóng dáng hai món này chỉ trùng khoảng 80%.
+- Ba ốp thay vượt mức 1.200 tam giác một món (vỏ rỗng, lỗ thủng thật); cả khẩu vẫn dưới 14.000.
 - Tay kéo ở bên phải như ảnh (súng thật mặc định bên trái, đổi bên được).
 - Lược bỏ: chữ khắc, số sê ri, ốc nhỏ dưới 3 mm, lò xo trong giếng đạn, ren ở cổ nòng (món đầu nòng che)."""
 from kit import *
@@ -84,8 +83,8 @@ def _than_tren():
     c=DIEM['Mount_Mag'];r=KHOP['dan']['rong'];return H.tru(o,H.hop(c[0]-r[0],c[0]+r[0],-r[1],r[1],-1.3,c[2]+KHOP['dan']['sau']))       # đáy thân trên hở đúng chỗ đầu băng
 def _ray_day(x1,x2,zt):
     """Dải đen dưới thân trước: tấm rộng trên, ray hẹp có răng dưới (răng cắt hết bề ngang nên thấy ở đường viền)."""
-    o=H.gop(H.hop(x1,x2,-.25,.25,zt-.075,zt,.012),H.hop(x1,x2,-.15,.15,zt-.16,zt-.06,.01));n=int((x2-x1-.06)/.1)
-    return H.tru(o,*[H.hop(x1+.05+i*.1,x1+.098+i*.1,-.4,.4,zt-.3,zt-.125) for i in range(n)])
+    o=H.gop(H.hop(x1,x2,-.25,.25,zt-.075,zt,.012),H.hop(x1,x2,-.15,.15,zt-.19,zt-.06,.01));n=int((x2-x1-.06)/.1)
+    return H.tru(o,*[H.hop(x1+.05+i*.1,x1+.098+i*.1,-.4,.4,zt-.3,zt-.15) for i in range(n)])
 def _ray_duoi(): return _ray_day(4.40,X_OP+.004,-.17)
 def _chot():
     """Đầu chốt thép đen trên hai hông: hai chốt sau thân trên, chốt bản lề và chốt nhỏ thân dưới."""
@@ -117,10 +116,10 @@ CAM=[(2.34,-.62),(2.76,-.62),(2.76,-.82),(2.70,-.88),(2.70,-1.03),(2.735,-1.07),
      (2.245,-1.765),(2.275,-1.815),(2.255,-1.85),(2.12,-1.825),(1.99,-1.805),(1.86,-1.765),(1.79,-1.72),(1.79,-1.65),(1.935,-1.405),(2.0,-1.31),(2.30,-.87),(2.335,-.80)]
 TAM_CAM=[(2.30,-1.0),(2.58,-1.06),(2.45,-1.36),(2.30,-1.56),(2.21,-1.74),(1.94,-1.70),(1.90,-1.63),(2.03,-1.40)]          # tấm nổi trên hai hông
 def _tay_cam():
-    o=_Y(CAM,-.15,.15,.04)
+    o=_Y([(x+(.02 if x>2.2 else -.005),z-.03) if z<-1.3 else (x,z) for x,z in CAM],-.15,.15,.04)
     return H.gop(o,*[_Y(H.cham(TAM_CAM,.03),*sorted((q*.13,q*.163)),.01) for q in(-1,1)])
 def _nong():
-    o=H.tien([(4.40,.10),(7.08,.10),(7.10,.088),(7.60,.088),(7.64,.078),(8.10,.078),(8.104,.06)],n=12)
+    o=H.tien([(4.40,.10),(7.08,.10),(7.10,.096),(7.60,.096),(7.64,.080),(8.10,.080),(8.104,.06)],n=12)
     o=H.gop(o,H.tien([(6.70,.115),(6.72,.128),(6.98,.128),(7.0,.118),(7.12,.118),(7.14,.115)],n=12))
     return o
 def _khoi_khi():
@@ -147,7 +146,7 @@ def _ruoi(gap):
     return H.gop(de,*tai,chot,nut,tay)
 def _thuoc(gap):
     """Bệ thước ngắm sau trên đuôi thân trên, núm chỉnh bên phải; lá ngắm có lỗ, gập về trước khi lắp kính."""
-    o=_Y([(2.04,.36),(2.04,.48),(2.08,.52),(2.50,.54),(2.60,.50),(2.60,.36)],-.14,.14,.014)
+    o=_Y([(2.05,.36),(2.05,.43),(2.14,.50),(2.50,.54),(2.60,.50),(2.60,.36)],-.14,.14,.014)
     o=H.gop(o,H.tien([(-.02,.075),(.06,.075),(.07,.045),(.09,.045)],(2.14,-.14,.44),'y',10,dau=-1),H.tien([(-.15,.03),(.15,.03)],(2.29,0,.57),'y',8),
           _Y([(2.20,.50),(2.20,.60),(2.38,.60),(2.38,.50)],-.11,-.07,.008),_Y([(2.20,.50),(2.20,.60),(2.38,.60),(2.38,.50)],.07,.11,.008))      # hai tai che lá ngắm
     la=H.tien([(.50,.062),(.70,.062),(.71,.05),(.735,.05),(.745,.042),(.87,.042),(.89,.032)],(2.30,0,0),'z',10)            # trụ ngắm có vành và núm xoay
@@ -191,11 +190,11 @@ def _dem(x2,zt,zb,w):
     return _Y([(0,zt-.02),(.02,zt),(x2,zt),(x2,zb),(.02,zb),(0,zb+.04)],-w,w,.012)
 def _bang_gap(gap=False):
     k=_Y([(1.72,.02),(1.78,.30),(1.86,.44),(X_SAU+.004,.44),(X_SAU+.004,-.5),(1.95,-.48),(1.74,-.32)],-.24,.24,.02)
-    k=H.gop(k,*[H.tien([(z1,.062),(z0,.062)],(1.70,-.245,0),'z',8) for z0,z1 in((.30,.14),(.02,-.14),(-.26,-.42))])     # bản lề đứng bên phải
+    k=H.gop(k,*[H.tien([(z1,.062),(z0,.062)],(1.70,-.245,0),'z',8) for z0,z1 in((.24,.10),(.01,-.13),(-.22,-.36))])     # bản lề đứng bên phải
     k=H.tru(k,*[_Y(_hcn(1.76,1.96,z-.04,z+.04,.01),q*.22,q*.3) for q in(-1,1) for z in(.18,-.06,-.30)])
     can=H.loft([(.26,[(-.084,-.02),(.084,-.02),(.12,-.062),(.12,-.328),(.084,-.37),(-.084,-.37),(-.12,-.328),(-.12,-.062)]),(1.67,[(-.084,-.02),(.084,-.02),(.12,-.062),(.12,-.328),(.084,-.37),(-.084,-.37),(-.12,-.328),(-.12,-.062)])])
     can=H.tru(can,*[_Y(_hcn(a,b,z-.025,z+.025,.02),-.3,.3) for a,b in((.38,1.06),(1.14,1.54)) for z in(-.12,-.25)])        # khe dọc cánh báng
-    de=_Y([(.02,.04),(.05,.07),(.26,.07),(.31,.02),(.31,-.54),(.26,-.60),(.06,-.60),(.02,-.55)],-.13,.13,.025)
+    de=_Y([(.02,.04),(.05,.07),(.23,.07),(.28,.02),(.28,-.54),(.23,-.60),(.06,-.60),(.02,-.55)],-.13,.13,.025)
     de=H.tru(de,H.tien([(-.3,.05),(.3,.05)],(.17,0,-.44),'y',8),_Y(_hcn(.08,.24,-.30,-.08,.02),-.3,.3))
     dem=_Y([(0,.0),(.03,.03),(.03,-.57),(0,-.54)],-.12,.12,.008)
     _dua(k,'R_den');_dua(H.gop(can,de),'R_den');_dua(dem,'R_den')
@@ -463,7 +462,7 @@ NET=dict(
  than_duoi=_net('than_duoi',_hai([(2.30,-.52),(2.44,-.62),(2.80,-.64),(3.18,-.64)],.23,.010)+_hai([(3.40,-.88),(4.14,-.755)],.23,.010)+_hai([(3.98,-.20),(3.98,-.42),(4.10,-.50)],.23,.010)
    +_hai([(2.86,-.33),(2.90,-.30)],.23,.014)+_hai([(2.62,-.36),(2.58,-.33)],.23,.014)+[_vien(4.10,-.27,.055,.235,q=q) for q in(-1,1)],o=.006),
  tay_cam=_net('tay_cam',[_nham([(2.32,-1.04),(2.53,-1.09),(2.41,-1.35),(2.26,-1.56),(2.19,-1.70),(1.97,-1.67),(1.95,-1.62),(2.07,-1.40)],.155,.030)]+_hai([(2.33,-.73),(2.76,-.73)],.13,.010)),
- nong=_net('nong',[_khac(x,r) for x,r in((6.76,.126),(6.94,.126),(7.58,.088),(8.06,.078))]),
+ nong=_net('nong',[_khac(x,r) for x,r in((6.76,.126),(6.94,.126),(7.58,.096),(8.06,.080))]),
  khoi_khi=_net('khoi_khi'),tay_keo=_net('tay_keo',[_vach([(x,.2),(x,.4)],-.6,-.2,.009) for x in(4.93,4.96,4.99)],o=.003),
  tam_che=_net('tam_che',[_vien(x,z,.03,.33,.010) for x,z in((4.45,.02),(4.70,.03))]+[_vien(3.14,-.01,.034,.345,.010)],o=.003),
  khoa_nong=_net('khoa_nong',[_khac(x,.114) for x in(3.52,3.98,4.05,4.12,4.19)]),
@@ -472,7 +471,7 @@ NET=dict(
  thuoc_ngam=_net('thuoc_ngam',[_vach([(2.14+.066*math.cos(a),.44+.066*math.sin(a)),(2.14+.09*math.cos(a),.44+.09*math.sin(a))],-.3,-.14,.009) for a in np.arange(0,6.28,.52)],o=.004),
  thuoc_ngam_gap=_net('thuoc_ngam_gap',o=.004),
  ray_duoi=_net('ray_duoi',o=.004),
- bang_gap=_net('pk_bang_gap',_hai([(.40,-.185),(1.52,-.185)],.11,.009),o=.005,P=S0),
+ bang_gap=_net('pk_bang_gap',o=.005,P=S0),
  bang_ung=_net('pk_bang_ung',_hai(_cb([(-.33,.03),(-.33,-1.15)],1.01,.92),.13,.010)+_hai(_cb([(.02,.12),(.05,-.05),(.12,-.36),(-.20,-1.05)],1.01,.92),.13,.012)+_hai(_cb([(.70,-.36),(1.55,-.33)],1.01,.92),.17,.010)+_hai(_cb([(1.0,.29),(1.0,.36)],1.01,.92),.12,.009),o=.006,P=S0),
  bang_rut=_net('pk_bang_rut',_hai(_cb([(-.36,.12),(-.36,-.20)],.94,.94),.16,.010)+_hai(_cb([(.15,-.19),(.70,-.19)],.94,.94),.16,.026)+[_khac(x,.157) for x in(1.64,1.79)],o=.006,P=S0),
  bang_pdw=_net('pk_bang_pdw',[_khac(1.63,.197)]+_hai(_cb([(1.28,-.20),(1.82,-.20)],.92,.90),.22,.009),o=.006,P=S0),
