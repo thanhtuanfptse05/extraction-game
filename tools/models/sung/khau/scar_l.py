@@ -157,12 +157,14 @@ def _thuoc(gap):
 def _co():
     return _Y([(2.97,-.64),(3.02,-.64),(3.03,-.76),(3.08,-.86),(3.12,-.92),(3.08,-.935),(3.02,-.88),(2.995,-.77)],-.03,.03,.008)
 def _an_toan():
-    """Khóa an toàn thân tròn, cần chỉ xuống sau; nút nhả băng; lẫy khóa nòng."""
+    """Lẫy chọn chế độ hai bên: đĩa tròn và cần chỉ xuống sau. Xoay quanh trục y tại (2,74, -0,42), mỗi nấc 45 độ."""
     o=H.gop(*[H.tien([(-.012,.07),(.028,.07),(.038,.055)],(2.74,q*.24,-.42),'y',10,dau=q) for q in(-1,1)])
     can=[_Y(H.cham([(2.725,-.395),(2.775,-.44),(2.62,-.578),(2.575,-.565),(2.57,-.53)],.012),*sorted((q*.27,q*.292)),.005) for q in(-1,1)]
-    nut=H.tien([(-.30,.045),(-.285,.055),(.285,.055),(.30,.045)],(3.445,0,-.47),'y',8)  # nút nhả băng xuyên hai bên, vòng dấu
-    lay2=_Y([(3.50,-.40),(3.66,-.37),(3.66,-.44),(3.50,-.47)],.24,.27,.006)                                       # lẫy nhả khóa nòng bên trái
-    return H.gop(o,*can,nut,lay2)
+    return H.gop(o,*can)
+def _nut_bang():
+    return H.tien([(-.30,.045),(-.285,.055),(.285,.055),(.30,.045)],(3.445,0,-.47),'y',8)  # nút nhả băng xuyên hai bên, vòng dấu
+def _lay_khoa():
+    return _Y([(3.50,-.40),(3.66,-.37),(3.66,-.44),(3.50,-.47)],.24,.27,.006)                                       # lẫy nhả khóa nòng bên trái
 def than_sung(co):
     """co: chỗ gắn nào đang có món. Có kính thì thước ngắm sau và đầu ruồi gập."""
     gap='kinh' in co;ruoi=co.get('op','lien')=='lien'                                                           # ốp dài trùm chỗ đầu ruồi
@@ -175,7 +177,7 @@ def than_sung(co):
     bo('tay_cam');_dua(_tay_cam(),'R_cat')
     bo('chot');_dua(_chot(),'R_den')
     bo('co');_dua(_co(),'R_den')
-    bo('khoa_an_toan');_dua(_an_toan(),'R_den')
+    bo('khoa_an_toan');_dua(_an_toan(),'R_den');bo('nut_bang');_dua(_nut_bang(),'R_den');bo('lay_khoa');_dua(_lay_khoa(),'R_den')
     bo('nong');_dua(_nong(),'R_thep');khop.co_nong(8.25,LOP)
     bo('khoi_khi');_dua(_khoi_khi(),'R_thep');_dua(_num_khi(),'R_den')
     if ruoi: bo('dau_ruoi_gap' if gap else 'dau_ruoi');_dua(_ruoi(gap),'R_den')
@@ -466,7 +468,7 @@ NET=dict(
  khoi_khi=_net('khoi_khi'),tay_keo=_net('tay_keo',[_vach([(x,.2),(x,.4)],-.6,-.2,.009) for x in(4.93,4.96,4.99)],o=.003),
  tam_che=_net('tam_che',[_vien(x,z,.03,.33,.010) for x,z in((4.45,.02),(4.70,.03))]+[_vien(3.14,-.01,.034,.345,.010)],o=.003),
  khoa_nong=_net('khoa_nong',[_khac(x,.114) for x in(3.52,3.98,4.05,4.12,4.19)]),
- khoa_an_toan=_net('khoa_an_toan'),co=_net('co',o=.003),chot=_net('chot',[_vach([(x-.02,z-.02),(x+.02,z+.02)],-.6,.6,.009) for x,z in((2.16,-.05),(2.29,-.05),(4.10,-.27))],o=.005),
+ khoa_an_toan=_net('khoa_an_toan'),nut_bang=_net('nut_bang',o=.004),lay_khoa=_net('lay_khoa',o=.003),co=_net('co',o=.003),chot=_net('chot',[_vach([(x-.02,z-.02),(x+.02,z+.02)],-.6,.6,.009) for x,z in((2.16,-.05),(2.29,-.05),(4.10,-.27))],o=.005),
  dau_ruoi=_net('dau_ruoi',o=.0035),dau_ruoi_gap=_net('dau_ruoi_gap',o=.0035),
  thuoc_ngam=_net('thuoc_ngam',[_vach([(2.14+.066*math.cos(a),.44+.066*math.sin(a)),(2.14+.09*math.cos(a),.44+.09*math.sin(a))],-.3,-.14,.009) for a in np.arange(0,6.28,.52)],o=.004),
  thuoc_ngam_gap=_net('thuoc_ngam_gap',o=.004),
@@ -492,7 +494,7 @@ BAY={'bang_ung':((1.925,0,0),(326.5,172)),'bang_rut':((1.80,0,-.02),(255,296.5))
      'op_mlok':((X_OP,0,0),(916.5,174)),'op_ray':((X_OP,0,0),(874,242)),'op_ngan':((X_OP,0,0),(832,312)),
      'dan_30':((3.83,0,-.19),(270.5,495)),'dan_thep':((3.83,0,-.19),(387.5,526)),'dan_trong':((3.83,0,-.19),(512.5,554.5)),
      'dau_loe':((4.45,0,0),(670.14,377.68)),'bang_gap':((4.45,0,0),(670.14,377.68)),'op_lien':((4.45,0,0),(670.14,377.68))}   # điểm nhìn của máy ảnh: món đi theo thân không bị dời
-THAO=dict(than_tren=(0,0,1.1),ray_duoi=(0,0,.5),khoa_nong=(-.2,0,2.0),tay_keo=(.4,-.6,1.4),tam_che=(0,-.6,.6),than_duoi=(0,0,-.2),chot=(0,-.9,0),tay_cam=(-.4,0,-1.2),co=(0,-.9,-.7),khoa_an_toan=(0,-.9,-.4),
+THAO=dict(than_tren=(0,0,1.1),ray_duoi=(0,0,.5),khoa_nong=(-.2,0,2.0),tay_keo=(.4,-.6,1.4),tam_che=(0,-.6,.6),than_duoi=(0,0,-.2),chot=(0,-.9,0),tay_cam=(-.4,0,-1.2),co=(0,-.9,-.7),khoa_an_toan=(0,-.9,-.4),nut_bang=(0,-.9,-.4),lay_khoa=(0,.9,-.4),
           nong=(1.9,0,0),khoi_khi=(1.9,0,.6),dau_ruoi=(1.9,0,1.3),dau_ruoi_gap=(1.9,0,1.3),thuoc_ngam=(0,0,2.0),thuoc_ngam_gap=(0,0,2.0),
           bang=(-.9,0,0),op=(1.0,0,.6),dan=(0,0,-1.8),kinh=(0,0,1.3),dau=(2.6,0,0))
 MO=dict(tay_keo=(-1.0,0,0),khoa_nong=(-1.0,0,0),dan=(0,0,-1.3))
