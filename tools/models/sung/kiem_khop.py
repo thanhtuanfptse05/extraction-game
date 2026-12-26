@@ -70,8 +70,11 @@ def kiem_mot(ten,G,co):
             if abs(r-khop.RAY_R)>DUNG or abs(c_)>DUNG: bao('SAI','Mount_Optic',f'ray không đúng chuẩn: rộng {r*200:.1f} mm (chuẩn {khop.RAY_R*200:.1f}), mặt ray lệch điểm gắn {c_*100:.1f} mm; dựng bằng khop.ray()')
     if 'Mount_Muzzle' in Dm and chung('dau',C.DAU):
         p,o,u=Dm['Mount_Muzzle'];r0,L=khop.CO_NONG[G.LOP];q=V-np.array(p);a=q@np.array(o);rr=np.linalg.norm(q-np.outer(a,np.array(o)),axis=1);m=(a>-L+.005)&(a<.05)&(rr<.4)
-        if not m.any(): bao('SAI','Mount_Muzzle','không có cổ nòng ở điểm gắn; dựng bằng khop.co_nong()')
-        elif abs(rr[m].max()-r0)>DUNG or abs(a[m].max())>DUNG: bao('SAI','Mount_Muzzle',f'cổ nòng không đúng chuẩn lớp {G.LOP}: bán kính {rr[m].max()*100:.1f} mm (chuẩn {r0*100:.1f}), miệng nòng lệch điểm gắn {a[m].max()*100:.1f} mm; dựng bằng khop.co_nong()')
+        # cổ nòng: vòng đỉnh đúng bán kính chuẩn, đủ quanh trục. Hình khác ở gần (ống đạn dưới nòng) chỉ nhắc xem
+        co_=m&(abs(rr-r0)<DUNG);ng=np.cross(np.array(o),np.array(u));gc=np.sort(np.arctan2(q[co_]@np.array(u),q[co_]@ng));ho_=np.diff(np.append(gc,gc[0]+2*np.pi)).max() if len(gc) else 9
+        if ho_>1.1: bao('SAI','Mount_Muzzle',f'không có cổ nòng đúng chuẩn lớp {G.LOP} (bán kính {r0*100:.1f} mm) ở điểm gắn; dựng bằng khop.co_nong()')
+        elif abs(a[m&(rr<r0+DUNG)].max())>DUNG: bao('SAI','Mount_Muzzle',f'miệng nòng lệch điểm gắn {a[m&(rr<r0+DUNG)].max()*100:.1f} mm; dựng bằng khop.co_nong()')
+        elif rr[m].max()>r0+DUNG: bao('XEM','Mount_Muzzle','có hình khác sát quanh cổ nòng; soi xem món đầu nòng có trùm lên nó không')
     if 'Mount_Stock' in Dm and G.LAP_DUOC.get('bang'):
         p,o,u=Dm['Mount_Stock'];r=B0.ray_cast(p+o*.05,-o,.2)
         if r[0] is None or abs(r[3]-.05)>.02: bao('SAI','Mount_Stock','điểm gắn không nằm trên mặt sau của thân'+('' if r[0] is None else f' (lệch {abs(r[3]-.05)*100:.0f} mm)'))
