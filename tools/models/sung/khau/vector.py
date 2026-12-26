@@ -15,7 +15,8 @@ Chuẩn khớp của khẩu này:
 - Ốp trước là món riêng ở chỗ gắn thêm Mount_Handguard, mang theo nòng dài trong lòng ốp như ảnh vẽ. Nòng ngắn và vòng che ren nằm trong lòng ốp,
   nên lắp ốp thì không lắp thêm món đầu nòng (KIEM_KHOP_CHO); game phải cấm đúng cặp đó.
 - Hai thước ngắm gập là hai chỗ gắn thêm (Mount_SightRear, Mount_SightFront), mỗi chỗ có bản dựng và bản gập; lắp kính thì dùng bản gập.
-- Mặt trái theo súng thật: không có cửa thoát vỏ, có rãnh và tay kéo khóa nòng gập ở phía trước; cần an toàn và chốt chặn khóa nòng có ở hai bên.
+- Mặt trái theo súng thật: không có cửa thoát vỏ, có rãnh và tay kéo khóa nòng gập ở phía trước; cần an toàn có ở hai bên. Nút nhả băng,
+  lẫy thả khóa nòng và nút chọn chế độ bên trái là món riêng để hoạt ảnh ấn, gạt được; hình tương ứng bên phải là khối liền, theo ảnh mẫu.
 
 CÒN KÉM ẢNH MẪU (chưa được duyệt):
 - Băng 33 và trống đạn có cổ dài hơn ảnh vì ổ băng trên thân sâu hơn cổ băng vẽ trong ảnh.
@@ -235,9 +236,21 @@ def than_duoi(B):
     B.ra('chan_ray','R_toi',B.hop(2.745,XT-.02,-.075,.075,-.175,-.13),.004,1500)
     ray_rang(B,'R_tren',2.81,XT-.005,-.165,-.235)
     B.ra('chot_bang','R_oc',B.dun([(2.425,-.337),(2.515,-.37),(2.50,-.41),(2.40,-.395)],-W+.012,-W+.05),.003,800)
-    B.ra('chot_bang2','R_oc',B.dun([(2.425,-.337),(2.515,-.37),(2.50,-.41),(2.40,-.395)],W-.05,W-.012),.003,800)
-    for q in(-1,1): B.ra('chan_khoa','R_oc',B.dun([(2.222,-.088),(2.30,-.088),(2.30,-.125),(2.285,-.142),(2.222,-.142)],q*(W-.01),q*(W+.045),vat=.008),.003,2500)
+    B.ra('chan_khoa','R_oc',B.dun(LAY_KHOA,-W+.01,-W-.045,vat=.008),.003,2500)
     for x,z,r in((2.95,-.045,.055),(3.425,-.045,.055),(1.755,-.855,.05),(2.745,-.09,.04),(2.095,-.35,.04),(1.925,-.74,.04)): oc(B,x,z,r)
+LAY_KHOA=[(2.222,-.088),(2.30,-.088),(2.30,-.125),(2.285,-.142),(2.222,-.142)]
+def nut_nha_bang(B):
+    """Nút nhả băng bên trái, nằm trong cửa sổ trước ổ băng; bấm thì lún .03 vào trong (+Y về -Y)."""
+    B.ra('nut','R_oc',B.dun([(2.425,-.337),(2.515,-.37),(2.50,-.41),(2.40,-.395)],W-.06,W+.016,vat=.006),.003,1200)
+def lay_tha_khoa(B):
+    """Lẫy thả khóa nòng bên trái; ấn thì lún .03 vào thân."""
+    B.ra('lay','R_oc',B.dun(LAY_KHOA,W-.01,W+.045,vat=.008),.003,2500)
+def nut_che_do(B):
+    """Nút chọn chế độ bắn, riêng với lẫy an toàn. Chỉ có ở bên trái vì mặt phải trên ảnh mẫu không có; vị trí (trên cò) là chọn tạm. Trục quay: (1.26, .225)."""
+    k=B.tien([(W-.02,.038),(W+.024,.038),(W+.031,.03)],(1.26,0,.225),'y',10);l=B.dun([(1.232,.243),(1.262,.262),(1.385,.238),(1.385,.214),(1.25,.19)],W-.006,W+.02,vat=.005)
+    if B.net: k=B.gop(k,l);B.khe(k,X.dun(X.luc(1.26,.225,.015,30).difference(X.luc(1.26,.225,.010,30)),W+.018,W+.05,'y',.0005),co=.0018)
+    else: B.ra('can','R_tren',l)
+    B.ra('nut','R_tren',k,.003,3000)
 def tay_cam(B):
     T=[(.10,.60,.965),(.05,.615,.95),(-.05,.60,.915),(-.14,.54,.875),(-.29,.46,.81),(-.45,.39,.757),(-.60,.34,.706),(-.80,.30,.634)]
     k=B.loft([(z,[(b,-.07),(b+.05,-.122),(f,-.122),(f+.03,-.085),(f+.03,.085),(f,.122),(b+.05,.122),(b,.07)]) for z,b,f in T],'z',.012)
@@ -284,7 +297,7 @@ def _dz(ten): return 0. if ten in('de_bang','nong') else DZ
 def than_sung(co):
     for ten,f in THAN.items(): B=Nhe(dz=_dz(ten));bo(ten);[g(B) for g in f]
     bo('ray');khop.ray(.62,3.57,ZR,'R_tren')
-THAN=dict(de_bang=[de_bang],than_tren=[than_tren,vien_cua],khoa_nong=[khoa_nong],can_len_dan=[can_len_dan],than_duoi=[than_duoi],tay_cam=[tay_cam],co=[co_],lay_an_toan=[lay_an_toan],nong=[nong])
+THAN=dict(de_bang=[de_bang],than_tren=[than_tren,vien_cua],khoa_nong=[khoa_nong],can_len_dan=[can_len_dan],than_duoi=[than_duoi],tay_cam=[tay_cam],co=[co_],lay_an_toan=[lay_an_toan],nut_che_do=[nut_che_do],nut_nha_bang=[nut_nha_bang],lay_tha_khoa=[lay_tha_khoa],nong=[nong])
 
 # ---------------- báng: gốc ở tâm mặt sau đế báng, báng mọc về -X, chốt cắm ở +X ----------------
 def gan(w,L,dx=0.,dz=0.):
@@ -500,7 +513,7 @@ CAU_HINH={'mac_dinh':[],
 TEN_CAU_HINH=dict(cac_bin='Các-bin: ốp ray, nòng dài',giam_thanh='Giảm thanh vuông, trống đạn',giam_thanh_tron='Giảm thanh tròn, băng 33',ham_giat='Hãm giật, báng rút',tam_xa='Tầm xa: kính 4x')
 TEN_MON=dict(bang_gap='Báng gập',bang_rut='Báng rút',bang_co_dinh='Báng cố định',dan_17='Băng 17 viên',dan_33='Băng 33 viên',dan_trong='Trống đạn',op_ray='Ốp ray, nòng dài',dau_tron='Vòng che ren',dau_vuong='Giảm thanh vuông',
  thuocsau_dung='Thước sau, dựng',thuocsau_gap='Thước sau, gập',thuoctruoc_dung='Thước trước, dựng',thuoctruoc_gap='Thước trước, gập')
-THAO=dict(de_bang=(-.35,0,0),than_duoi=(.1,0,-.7),tay_cam=(-.3,0,-.3),co=(.1,0,-.35),lay_an_toan=(0,-.35,-.1),khoa_nong=(0,0,.62),can_len_dan=(0,.5,.3),ray=(0,0,.25),
+THAO=dict(de_bang=(-.35,0,0),than_duoi=(.1,0,-.7),tay_cam=(-.3,0,-.3),co=(.1,0,-.35),lay_an_toan=(0,-.35,-.1),nut_che_do=(0,.4,.05),nut_nha_bang=(.1,.4,-.7),lay_tha_khoa=(.1,.4,-.7),khoa_nong=(0,0,.62),can_len_dan=(0,.5,.3),ray=(0,0,.25),
           nong=(.4,0,0),bang=(-.7,0,0),dan=(-.35,0,-1.35),op=(1.0,0,0),dau=(.8,0,0),thuocsau=(0,0,.5),thuoctruoc=(0,0,.5),kinh=(0,0,.6))
 MO=dict(khoa_nong=(-.42,0,0),can_len_dan=(-.42,0,0),dan=(-.37,0,-1.02))
 # Máy ảnh của ảnh mẫu (1344 x 756), gần như chiếu song song. Mốc a: tâm miệng nòng, b: tâm đuôi đế báng.
