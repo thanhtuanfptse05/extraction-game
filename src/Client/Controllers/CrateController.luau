@@ -13,7 +13,7 @@ local CrateLooks = require(ReplicatedStorage.Shared.Config.CrateLooks)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 
 local CONTAINER_TAG = "Container"
-local OPEN_TIME = 0.45 -- giây nắp mở ra. TẠM
+local OPEN_TIME = 0.45 -- giây nắp mở ra, không bật quá đà: hòm trong nhà chỉ chừa vừa chỗ cho nắp mở hết. TẠM
 
 local CrateController = { Places = { "raid" } }
 
@@ -55,7 +55,7 @@ local function show(box: BasePart, look: CrateLooks.Look, template: Instance, an
 		moving[box] = function(dt: number): boolean
 			passed += dt
 			local ratio = math.min(passed / OPEN_TIME, 1)
-			pose(box, look, pieces, TweenService:GetValue(ratio, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+			pose(box, look, pieces, TweenService:GetValue(ratio, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out))
 			return ratio < 1
 		end
 	end
