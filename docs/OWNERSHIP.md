@@ -23,10 +23,16 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 | `docs/design/` | Claude | Bản vẽ UI, bản phân tích model, khung phong cách của từng nhóm |
 | `docs/contract-requests.md` | Codex thêm, Claude xử lý | |
 | `docs/DEVLOG.md` | Cả ba thêm dòng | Không sửa dòng cũ |
+| `docs/TIEN-DO.md`, `docs/design/quyet-dinh-moi.md` | Cả ba cập nhật | Tiến độ chung và quyết định mới. Kéo `main` về trước khi sửa |
+| `docs/ke-hoach-trien-khai.md` | Claude | Kế hoạch cả game |
 | `docs/TASKS.md` | Tuán | |
 | `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.roblox-kb/`, `.github/`, file cấu hình ở gốc | Claude | Tuán duyệt qua PR. Skill không nằm trong repo này mà ở kho `roblox-kb` |
 
 ## Ngoại lệ
+
+### Codex tiếp quản một việc theo lời Tuán
+
+Tuán chốt 23/12/2026: hai bên tiếp quản được việc của nhau. Khi Tuán giao rõ một việc, Codex làm trên nhánh `codex/tiep-quan-<việc>` và được sửa mọi nơi, trừ `assets/maps/`, `.github/`, `.claude/`, `.roblox-kb/`, `CLAUDE.md`, `AGENTS.md`, `docs/OWNERSHIP.md` và file cấu hình ở gốc. Mỗi việc một bên làm. CI kiểm được vùng file, không kiểm được lời giao: PR phải dẫn lời Tuán.
 
 ### Hợp đồng đổi kiểu
 

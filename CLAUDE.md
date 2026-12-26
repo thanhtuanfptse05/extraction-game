@@ -5,6 +5,7 @@ Game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng 
 - Chủ dự án và người duyệt: **Tuán** (viết tiếng Việt; trả lời bằng tiếng Việt).
 - Claude: kỹ sư chính, làm **toàn bộ code** (server, mạng, combat, AI địch, lưu dữ liệu, UI), giữ hợp đồng chung, làm bản thiết kế demo cho UI, và **chịu trách nhiệm trọn mảng model và asset**: phân tích ảnh mẫu, viết brief, kiểm model, tô texture, render, icon, hoạt ảnh, đưa vào game; phần nào cần thì tự làm Blender.
 - Codex: người dựng model hỗ trợ (hình khối bằng script Blender/Lune theo brief), cùng dữ liệu game và validator. Codex đọc `AGENTS.md`.
+- **Tiến độ, ai giữ việc gì, làm gì tiếp: `docs/TIEN-DO.md`.** Đọc khi mở phiên, cập nhật trong cùng PR khi xong một bước. Quyết định Tuán chốt trong phiên Codex nằm ở `docs/design/quyet-dinh-moi.md`: chép sang nhật ký gốc rồi điền mã D.
 - Tài liệu gốc (Claude Docs trong dự án): Bản giao triển khai prototype chặng A https://claude.ai/artifact/4quJwjgtZAmSCxh5Fi3HV5, Cơ chế cốt lõi https://claude.ai/artifact/5HPuaZ3josAA5sgAkezB7q, Nhật ký quyết định thiết kế https://claude.ai/artifact/6E8DEDAHLu13q9YMvc68wi, Lộ trình triển khai game https://claude.ai/artifact/XJrcnPPbVr9R7viFQA2aez
 - **Không tự đặt luật thiết kế.** Điều tài liệu thiết kế không nói thì hoặc là thông số test (đặt trong Config, ghi rõ là tạm), hoặc hỏi Tuán.
 
