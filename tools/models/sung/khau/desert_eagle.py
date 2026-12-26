@@ -32,10 +32,12 @@ TEN_KHAU='Súng lục hạng nặng (Desert Eagle)'
 DAI=2.73
 LOP='luc'
 WS,WK,WT,WG=.14,.13,.05,.11      # nửa bề dày: khóa trượt, khung trên, vòng cò, tay cầm (số ước)
+WB=.13;ZN=.13                    # nửa bề rộng nòng (hẹp hơn khối sau khóa trượt như ảnh), mặt trên nòng
+MA=[(-.112,-.205),(.112,-.205),(WB-.001,-.05),(.09,-.035),(-.09,-.035),(-(WB-.001),-.05)]   # mặt cắt má khóa trượt: hông vát vào, mép trên nằm dưới mép nòng
 TH='R_thep'
 KH='R_khung'           # khung tối hơn khóa trượt và nòng một chút, đo theo ảnh mẫu
 VAT_LIEU_RIENG={TH:dict(ten='Pistol Satin Gunmetal',kieu='thep',mau='74787D'),KH:dict(ten='Pistol Frame Gunmetal',kieu='thep',mau='585C61'),'R_go':dict(ten='Grip Walnut',kieu='go',mau='7E5640',mau2='573826'),
-                'R_dong':dict(ten='Pistol Brass',kieu='thep',mau='C6A15E'),'R_cao_su':dict(ten='Grip Rubber',kieu='nhua',mau='35373A'),'R_op':dict(ten='Grip Polymer',kieu='nhua',mau='383B3E')}
+                'R_dong':dict(ten='Pistol Brass',kieu='thep',mau='C6A15E'),'R_cao_su':dict(ten='Grip Rubber',kieu='nhua',mau='35373A'),'R_do':dict(ten='Safety Dot Red',kieu='nhua',mau='B3322B'),'R_op':dict(ten='Grip Polymer',kieu='nhua',mau='383B3E')}
 
 # ---------------- băng đạn: trục nghiêng 8 độ theo tay cầm ----------------
 TRUC=math.radians(8);_T=math.tan(TRUC)
@@ -84,14 +86,14 @@ def bat(zt,zb,w,top=.55,vt=.045,vd=.025,bot=.8):
     return [(-w*bot,zb),(w*bot,zb),(w,zb+vd),(w,zt-vt),(w*top,zt),(-w*top,zt),(-w,zt-vt),(-w,zb+vd)]
 
 # ---------------- khung ----------------
-TREN=[(-.22,-.292),(-.215,-.27),(-.14,-.243),(-.04,-.19),(-.06,-.06),(.0,-.05),(.03,-.222),(.05,-.225),(1.0,-.232),(1.73,-.165),(2.11,-.145),
+TREN=[(-.22,-.292),(-.215,-.27),(-.14,-.243),(-.04,-.19),(-.06,-.06),(.0,-.05),(.03,-.222),(.05,-.225),(.86,-.228),(.88,-.205),(2.11,-.205),
       (2.11,-.28),(1.6,-.275),(1.37,-.285),(1.25,-.31),(.60,-.33),(.10,-.36),(.028,-.302),(-.087,-.286)]
 TAY=[(.03,-.30),(.07,-.346),(.094,-.385),(.118,-.423),(.126,-.47),(.127,-.53),(.117,-.594),(.091,-.683),(.06,-.773),(.023,-.864),(-.009,-.955),(-.028,-1.043),
      (-.035,-1.129),(-.041,-1.173),(-.035,-1.215),(-.011,-1.257),(.013,-1.268),(.38,-1.277),(.50,-1.283),(.52,-1.276),(.528,-1.25),(.51,-1.194),(.498,-1.153),
      (.505,-1.109),(.524,-1.021),(.543,-.933),(.561,-.844),(.574,-.80),(.60,-.72),(.62,-.62),(.62,-.31)]
-CUA_SO=[(.30,-.43),(.55,-.43),(.525,-.60),(.468,-.88),(.413,-1.09),(.145,-1.09),(.152,-.89),(.21,-.62),(.26,-.47)]
+CUA_SO=H.cham([(.30,-.43),(.55,-.43),(.525,-.60),(.468,-.88),(.413,-1.09),(.145,-1.09),(.152,-.89),(.21,-.62),(.26,-.47)],{0:.03,1:.04,4:.035,5:.035})   # cửa sổ tay cầm, góc bo như ảnh
 VONG=[(.60,-.30),(1.25,-.32),(1.21,-.37),(1.18,-.46),(1.15,-.56),(1.155,-.62),(1.11,-.665),(1.05,-.685),(.89,-.675),(.71,-.665),(.62,-.68),(.60,-.55)]
-VONG_T=[(.71,-.37),(.98,-.34),(1.07,-.355),(1.09,-.47),(1.07,-.575),(.93,-.595),(.77,-.578),(.70,-.484)]
+VONG_T=H.cham(H.cham([(.71,-.37),(.98,-.34),(1.07,-.355),(1.09,-.47),(1.07,-.575),(.93,-.595),(.77,-.578),(.70,-.484)],.035),.012)   # lòng vòng cò bo tròn như ảnh
 def _mc_bang(z,d=0.,w=None,c=None):
     """Mặt cắt (x,y) của thân băng ở cao z, thu vào d."""
     x1,x2=xb(z)+d,xb(z)+BANG['dai']-d;w=(w or BANG['w'])-d;c=c or BANG['vat']
@@ -103,42 +105,50 @@ def khung():
     bo('khung')
     o=H.gop(H.dun(TREN,-WK,WK,'y',.016),H.dun(TAY,-WG,WG,'y',.016),H.dun(VONG,-WT,WT,'y',.012))
     o=H.gop(o,*[H.tien([(0,.022),(.006,.022),(.010,.016)],(x,q*w,z),'y',8,dau=q) for x,z,w in((.436,-.368,WG),(.764,-.305,WK),(1.12,-.27,WK)) for q in(-1,1)])   # đầu chốt ngang
+    o=H.gop(o,H.giao(H.dun(TAY,-WG-.008,WG+.008,'y',.012),H.hop(-.3,.8,-.3,.3,-1.4,-1.18)))                          # gờ loe đáy tay cầm
     vat=lambda P,w,c:hai(lambda q:H.loft([(q*(w+.01),H._thu(P,-c-.01)),(q*(w-c),P)],'y'))                         # mép vát của lỗ thông
     dao=[H.dun(CUA_SO,-.5,.5),H.dun(VONG_T,-.5,.5),_o_bang()]+vat(CUA_SO,WG,.014)+vat(VONG_T,WT,.01)
+    vt=lambda q,dy:[(q*(y+dy),z) for y,z in [(.1125,-.199),(.4,-.199),(.4,-.5),(.0356,-.5)]]                       # mặt hông khung phía trước vát vào, liền mặt má khóa trượt
+    dao+=hai(lambda q:H.loft([(1.17,vt(q,.03)),(1.30,vt(q,0)),(2.3,vt(q,0))],'x'))
     dao+=[H.tien([(-.03,.012),(.03,.012)],(x,q*WG,z),'y',8) for x,z in((.058,-1.008),(.24,-1.138),(.36,-.50)) for q in(-1,1)]          # lỗ vít ốp
     dao+=[H.dun([(.085,-.258),(.135,-.258),(.135,-.278),(.085,-.278)],-.3,.3)]          # khe chốt ngang sau
     dat(H.tru(o,*dao),KH)
 # ---------------- khóa trượt ----------------
-def _thu_B(zt,zb): return [(y*1.07,z) for y,z in bat(zt,zb,.115,.6,.06,.03,.7)]       # mặt cắt nòng nới 8 mm bề ngang: khe quanh nòng ở mặt trước khối sau
-KHIA=[.12+i*.062 for i in range(12)]
+def _thu_B(): return [(y*1.06,z+(.008 if z>0 else -.008)) for y,z in _B(ZN)]       # mặt cắt nòng nới ra: khe quanh nòng ở mặt trước khối sau
+KHIA=[.14+i*.07 for i in range(10)]
 def _ben(x,zt):
-    return hai(lambda q:H.hop(x-.013,x+.013,q*(WS-.013),q*.3,-.215,zt))
+    return hai(lambda q:H.hop(x-.017,x+.017,q*(WS-.02),q*.3,-.215,zt))          # khía rộng 3,4 mm, sâu 2 mm như ảnh
 def khoa_truot():
     bo('khoa_truot')
     k=H.loft([(-.02,bat(.13,-.222,WS)),(.40,bat(.163,-.222,WS)),(.90,bat(.168,-.222,WS))],'x')
     k=H.giao(k,H.dun([(.025,-.3),(.90,-.3),(.90,.3),(.025+.06*.52/.38,.3)],-.5,.5))          # đuôi khóa trượt vát
-    m=H.loft([(.86,bat(-.045,-.225,WS,.7,.02,.02)),(1.74,bat(-.045,-.16,WS,.7,.02,.02)),(2.11,bat(-.045,-.145,WS,.7,.02,.02))],'x')   # hai má ôm dưới nòng
+    m=H.loft([(.86,MA),(2.11,MA)],'x')                                                          # hai má ôm dưới nòng, mặt hông vát vào trong như ảnh
     s=H.dun([(.11,.12),(.11,.17),(.16,.18),(.17,.22),(.31,.222),(.34,.15),(.33,.12)],-.08,.08,'y',.012)                         # thước ngắm sau
     k=H.gop(k,m,s)
-    dao=[d for x in KHIA for d in _ben(x,.06 if x>.46 else -.03)]
+    dao=[d for x in KHIA for d in _ben(x,.06 if x>.46 else -.075)]
     dao+=[H.hop(.245,.295,-.2,.2,.18,.3)]                                                       # khe ngắm
-    dao+=[H.loft([(.80,_thu_B(.155,-.10)),(.95,_thu_B(.155,-.10))],'x')]                            # cửa ôm nòng, theo mặt cắt nòng
+    dao+=[H.loft([(.80,_thu_B()),(.95,_thu_B())],'x')]                            # cửa ôm nòng, theo mặt cắt nòng
     dao+=[H.tien([(-.1,.022),(.03,.022)],(0,0,-.03),n=8),H.hop(-.1,.035,-.09,.09,-.20,-.17)]          # lỗ kim hỏa, rãnh trượt dưới đuôi
     dat(H.tru(k,*dao),TH)
+    for x,m in((.33,'R_do'),(.40,'D')): dat(H.tien([(0,.012),(.006,.012),(.008,.009)],(x,-(WS-.003),-.045),'y',8,dau=-1),m)   # hai chấm báo an toàn bên phải như ảnh
 def an_toan():
+    """Lẫy an toàn hai bên: tấm hình giọt nước, đầu tròn có ốc xẻ rãnh, đuôi vểnh lên phía trước thành tai gạt như ảnh."""
     bo('an_toan')
+    TAM=[(.19+.075*math.cos(math.radians(a)),.01+.075*math.sin(math.radians(a))) for a in range(90,271,30)]+[(.30,-.045),(.39,.02),(.41,.06),(.38,.08),(.28,.08)]
+    TAI=[(.27,.035),(.38,.078),(.415,.058),(.39,.022),(.29,-.008)]
     for q in(-1,1):
-        o=H.dun([(.14,.02),(.17,.08),(.25,.11),(.40,.12),(.45,.09),(.45,-.0),(.40,-.05),(.22,-.06),(.15,-.03)],q*(WS-khop.LAN),q*(WS+.03),'y',.01)
-        o=H.gop(o,H.dun([(.30,.02),(.40,.07),(.44,.06),(.44,.0),(.38,-.03)],q*(WS+.02),q*(WS+.048),'y',.008))
-        o=H.gop(o,H.tien([(0,.035),(.012,.035),(.018,.028)],(.205,q*(WS+.025),.02),'y',10,dau=q))
-        dat(H.tru(o,H.hop(.198,.212,q*(WS+.035),q*(WS+.1),-.02,.06)),TH)
+        o=H.gop(H.dun(TAM,q*(WS-khop.LAN),q*(WS+.025),'y',.008),H.dun(TAI,q*(WS+.015),q*(WS+.045),'y',.008))
+        o=H.gop(o,H.tien([(0,.034),(.010,.034),(.016,.027)],(.19,q*(WS+.024),.01),'y',10,dau=q))
+        dat(H.tru(o,H.hop(.183,.197,q*(WS+.033),q*(WS+.1),-.03,.05)),TH)
 def bua():
     bo('bua');o=H.dun([(-.03,-.14),(-.09,-.08),(-.145,.04),(-.135,.08),(-.05,.075),(.03,-.0),(.04,-.12)],-.045,.045,'y',.01)
     dat(H.tru(o,*[H.hop(-.135+i*.028,-.123+i*.028,-.1,.1,.06,.2) for i in range(4)]),TH)
 def _co():
     bo('co');P=[(.70,-.32),(.79,-.32),(.785,-.374),(.825,-.446),(.85,-.522),(.86,-.60),(.835,-.618),(.79,-.534),(.735,-.464),(.705,-.39)]
-    dat(H.tru(H.dun(P,-.03,.03,'y',.008),*[H.dun([(x-.004,z),(x+.03,z),(x+.03,z-.008),(x-.004,z-.008)],-.04,.04) for x,z in((.788,-.40),(.81,-.45),(.83,-.50),(.842,-.55))]),TH)
+    dat(H.dun(P,-.03,.03,'y',.008),TH)                                                     # cò trơn như ảnh
 def lay():
+    bo('nut_bang');P=[(.537,-.565),(.638,-.572),(.66,-.59),(.638,-.617),(.547,-.59)]                                # lẫy nhả băng bên phải, trên sống trước tay cầm như ảnh
+    dat(H.gop(H.dun(P,-(WG-khop.LAN),-(WG+.018),'y',.005),H.tien([(0,.02),(.01,.02),(.015,.015)],(.64,-(WG+.016),-.592),'y',8,dau=-1)),TH)
     bo('lay_thao');P=[(.97,-.24),(1.14,-.235),(1.16,-.30),(1.15,-.37),(1.10,-.37),(1.08,-.28),(.97,-.27)]
     dat(H.gop(H.dun(P,-(WK-khop.LAN),-(WK+.022),'y',.006),H.tien([(0,.026),(.012,.026),(.018,.02)],(1.12,-(WK+.02),-.33),'y',10,dau=-1)),TH)
     bo('lay_khoa');P=[(.42,-.238),(1.0,-.240),(1.03,-.27),(1.01,-.33),(.96,-.335),(.92,-.275),(.42,-.268)]
@@ -148,17 +158,20 @@ def than_sung(co):
     khung();khoa_truot();an_toan();bua();_co();lay()
 
 # ---------------- nòng (Mount_Barrel): dựng ở chỗ lắp rồi đưa về quanh gốc ----------------
-def _B(zt,zb): return bat(zt,zb,.115,.6,.06,.03,.7)
-def _F(zt,zb,w=WS): return bat(zt,zb,w,.55,.05,.06,.55)
+def _B(zt): return [(-WB,-.055),(WB,-.055),(WB,zt-.07),(.6*WB,zt),(-.6*WB,zt),(-WB,zt-.07)]    # nòng: mặt trên, vát trên lớn, hông đứng
+def _F(zt=.128,k=1.,zc=-.08):
+    """Khối đầu nòng: cùng dáng nòng ở trên, dưới vát vào như má khóa trượt và khung (liền một mặt như ảnh). k: thu về tâm (vát mặt trước)."""
+    P=[(.07,-.29),(.092,-.27),(.112,-.205),(WB,-.05),(WB,zt-.065),(.6*WB,zt)]
+    P=P+[(-y,z) for y,z in P[::-1]];return [(y*k,zc+(z-zc)*k) for y,z in P]
 def _nong(d):
     o=H.loft([(.50,bat(.10,-.08,.09,.6,.03,.02)),(X_NONG+.02,bat(.10,-.08,.09,.6,.03,.02))],'x')            # buồng đạn trong khóa trượt
     o=H.gop(o,H.dun([(.58,-.07),(.58,-.16),(.64,-.19),(.70,-.16),(.70,-.07)],-.04,.04,'y',.006))             # vấu khóa
-    o=H.gop(o,H.loft([(X_NONG-.02,_B(.145,-.07)),(2.12+d,_B(.125,-.07))],'x'))          # đáy nòng thẳng, song song mép má khóa trượt
+    o=H.gop(o,H.loft([(X_NONG-.02,_B(ZN)),(2.105+d,_B(ZN))],'x'))          # nòng thẳng, mép dưới song song mép má khóa trượt
     x1=X_MAT+d-REN
-    o=H.gop(o,H.loft([(2.10+d,_F(.115,-.29)),(x1,_F(.115,-.29))],'x'))           # khối đầu nòng; 12 mm cuối là nắp rời (dau_nap)
+    o=H.gop(o,H.loft([(2.10+d,_F()),(x1,_F())],'x'))           # khối đầu nòng; 12 mm cuối là nắp rời (dau_nap)
     o=H.gop(o,H.dun([(x1-.17,.10),(x1-.17,.15),(x1,.15),(x1,.10)],-.045,.045,'y',.006),
             H.dun([(x1-.11,.14),(x1-.09,.21),(x1-.04,.255),(x1-.005,.25),(x1,.14)],-.025,.025,'y',.006))      # đầu ruồi
-    dat(H.tru(o,H.tien([(1.6+d,.062),(X_MAT+d+.1,.062)],n=12)),TH)     # lỗ nòng
+    dat(H.tru(o,H.tien([(1.6+d,.062),(X_MAT+d+.1,.062)],n=12),*hai(lambda q:H.hop(.95,2.06+d,q*(WB-.006),q*.3,ZN-.077,ZN-.067))),TH)     # lỗ nòng, rãnh dọc dưới vát trên
     khop.ray(1.25,2.08+d,DIEM['Mount_Optic'][2],TH)
     khop.co_nong(_dau(d),LOP,TH)
 def nong_thuong(): _ve_goc('Mount_Barrel',lambda:_nong(0.))
@@ -200,7 +213,8 @@ def optay_cao_su(): _ve_goc('Mount_GripPanel',_op_cao_su)
 def _bang(day,dai=False):
     o=H.loft([(z,_mc_bang(z)) for z in(day,-.40)]+[(-.335,_mc_bang(-.335,.006,.07,.016)),(-.295,_mc_bang(-.295,.012,.05,.012))],'z')
     dao=[H.loft([(z,_mc_bang(z,.05,.035,.008)) for z in(-.32,-.2)],'z')]                                   # lòng môi băng
-    dao+=[H.tien([(0,.012),(.05,.012)],(xb(z)+.08,-(BANG['w']-.01),z),'y',6,dau=-1) for z in (-.47-.11*i for i in range(6+2*dai))]   # lỗ đếm đạn bên phải
+    dao+=[H.tien([(0,.019),(.05,.019)],(xb(z)+.075,-(BANG['w']-.012),z),'y',8,dau=-1) for z in (-.46-.1*i for i in range(7+2*dai))]   # lỗ đếm đạn bên phải, to như ảnh
+    zk=day+.14;dao+=[H.dun([(xb(zk)+.25,zk),(xb(zk)+.31,zk),(xb(zk-.022)+.31,zk-.022),(xb(zk-.022)+.25,zk-.022)],-(BANG['w']+.1),-(BANG['w']-.01))]   # khe chữ nhật gần đáy
     dat(H.tru(o,*dao),TH)
     if dai: dat(H.loft([(day+.21,_mc_bang(day+.21,-.008,None,.026)),(day+.005,_mc_bang(day+.005,-.016,None,.03))],'z'),TH)        # ống bọc nối dài
     e=.02+(.02 if dai else 0)
@@ -213,7 +227,7 @@ def dan_dai(): _ve_goc('Mount_Mag',lambda:_bang(-1.46,True))
 def dau_nap():
     """Nắp đầu nòng: 12 mm cuối của khối đầu nòng, cùng mặt cắt, vát mặt trước như ảnh mẫu; lòng trùm cổ nòng, lỗ nòng và vòng lõm miệng."""
     r=khop.CO_NONG[LOP][0]-khop.LAN
-    o=H.loft([(-REN,_F(.115,-.29)),(-.036,_F(.115,-.29)),(.004,_F(.075,-.22,.12))],'x')                  # mặt trước nhô 0,4 mm trước mặt cổ nòng
+    o=H.loft([(-REN,_F()),(-.036,_F()),(.004,_F(k=.8))],'x')                  # mặt trước nhô 0,4 mm trước mặt cổ nòng
     dat(H.tru(o,H.tien([(-.2,r),(-.004,r)],n=12),H.tien([(-.1,.062),(.1,.062)],n=12)),TH)
     dat(H.tru(H.tien([(.0005,.061),(.003,.061)],n=12),H.tien([(-.1,.03),(.1,.03)],n=12)),'D')             # vòng tối che mặt cổ nòng: lỗ nòng nhìn sâu và tối như ảnh
 
