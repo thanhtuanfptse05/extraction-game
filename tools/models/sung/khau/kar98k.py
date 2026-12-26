@@ -215,12 +215,17 @@ def co_(B):
         for i in range(4): _khe(k,X.hop(2.94,2.99,-.018+i*.012-.002,-.018+i*.012+.002,-.82,-.62,.001))
     B.ra('la_co','S',k,.003,4000)
 def khoa(B):
-    """Khóa nòng: thân trụ có móc kéo vỏ, vỏ chốt hai tầng, cần an toàn, tay khóa cong, núm mặt vát."""
+    """Phần khóa nòng xoay theo tay: thân trụ, tay khóa cong, núm mặt vát."""
     k=B.tien([(3.16,.115),(4.6,.115)],n=16)
     for x in(3.98,4.12): k=B.tru(k,B.tien([(-.2,.016),(-.095,.016)],(x,0,-.005),'y',6))
     if B.net:
         _khe(k,X.hop(3.3,4.62,-.2,-.09,.046,.053,.001));_khe(k,X.hop(4.46,4.466,-.2,-.05,.05,.2,.001))
     B.ra('than_khoa','S',k,.004,9000)
+    k=B.ong([(3.30,-.02,.01),(3.30,-.15,.0),(3.285,-.215,-.035),(3.262,-.262,-.115),(3.24,-.297,-.23),(3.222,-.322,-.34)],[.06,.058,.055,.052,.047,.045],10)
+    B.ra('tay_khoa','S',k,.003,6000)
+    r=.106;B.ra('num','S',B.tien([(r*math.cos(t),max(.02,r*math.sin(t))) for t in(math.pi*q/8 for q in range(9))][::-1],(3.22,-.325,-.405),'z',14),.003,5000)
+def duoi_khoa(B):
+    """Phần khóa nòng chỉ trượt, không xoay (như súng thật): móc kéo vỏ, vỏ chốt hai tầng, đuôi kim hỏa, cần an toàn."""
     B.ra('moc_keo','S',B.dun([(-.108,.044),(-.128,.036),(-.133,-.03),(-.12,-.072),(-.1,-.072)],3.88,4.44,'x',vat=.006),.003,2000)                 # móc kéo vỏ nổi trên hông
     k=B.gop(B.tien([(3.08,.12),(3.095,.17),(3.2,.17),(3.22,.155)],(0,0,.022),n=16),B.tien([(2.88,.094),(2.895,.108),(3.1,.116)],(0,0,.005),n=8))       # vành và vỏ dưới
     k=B.gop(k,B.tien([(2.94,.066),(2.955,.08),(3.1,.084)],(0,0,.115),n=10))                                                              # ống trên giữ cần an toàn
@@ -235,9 +240,6 @@ def khoa(B):
     if B.net:
         for i in range(5): _khe(k,X.hop(2.8,2.99,.004+i*.014,.009+i*.014,.21,.24,.001))
     B.ra('an_toan','S',k,.003,5000)
-    k=B.ong([(3.30,-.02,.01),(3.30,-.15,.0),(3.285,-.215,-.035),(3.262,-.262,-.115),(3.24,-.297,-.23),(3.222,-.322,-.34)],[.06,.058,.055,.052,.047,.045],10)
-    B.ra('tay_khoa','S',k,.003,6000)
-    r=.106;B.ra('num','S',B.tien([(r*math.cos(t),max(.02,r*math.sin(t))) for t in(math.pi*q/8 for q in range(9))][::-1],(3.22,-.325,-.405),'z',14),.003,5000)
 
 def than_sung(co):
     B=Nhe()
@@ -249,6 +251,7 @@ def than_sung(co):
     bo('vong_co');vong_co(B)
     bo('co');co_(B)
     bo('khoa_nong');khoa(B)
+    bo('duoi_khoa');duoi_khoa(B)
 def de_ray(B):
     k=B.dun([(4.605,.12),(4.605,Z_RAY-.045),(5.045,Z_RAY-.045),(5.045,.12)],-.088,.088,vat=.006)
     B.ra('chan_ray','S',k)
@@ -403,7 +406,7 @@ PK=dict(bang=dict(go=lambda:bang_go('R_go'),ran_ri=lambda:bang_go('R_ran'),nhua=
         dan=dict(lien=dan_lien,hop10=dan_hop10),kep=dict(nam_vien=kep_nam_vien),dau=dict(tron=dau_tron))
 def _n(f,ten=None): return lambda:f(Net(_goc(ten) if ten else (0,0,0)))
 def _net_nong(): B=Net();than_may(B);nong(B);X.M('co','S',X.tien([(10.70,.095),(10.85,.095)],bo=.004,trong=[(10.815,.0475),(10.86,.0475)]),.003,3000);X.M('long','D',X.tien([(10.7,.045),(10.816,.045)],bo=.001),.004,200)
-NET={'nong_hop':_net_nong,'thuoc_ngam':_n(thuoc),'hop_dan':_n(hop_dan),'vong_co':_n(vong_co),'co':_n(co_),'khoa_nong':_n(khoa),
+NET={'nong_hop':_net_nong,'thuoc_ngam':_n(thuoc),'hop_dan':_n(hop_dan),'vong_co':_n(vong_co),'co':_n(co_),'khoa_nong':_n(khoa),'duoi_khoa':_n(duoi_khoa),
      'bang_nhua':_n(bang_nhua,'Mount_Stock'),'bang_go':lambda:bang_go('R_go',Net(_goc('Mount_Stock'))),'bang_ran_ri':lambda:bang_go('R_ran',Net(_goc('Mount_Stock'))),
      'dan_lien':_n(dan_lien,'Mount_Mag'),'dan_hop10':_n(dan_hop10,'Mount_Mag'),'kep_nam_vien':_n(kep_nam_vien,'Mount_Clip')}     # đế ray, vòng che ren: công cụ tự in từ bản nhẹ
 CAU_HINH={'mac_dinh':[],
@@ -418,9 +421,9 @@ TEN_CAU_HINH={'mac_dinh':'Mặc định','tam_xa':'Tầm xa, kính ống dài','
 TEN_CHO=dict(kep='Kẹp đạn')
 KIEM_KHOP_CHO={(f'kinh_{k}','kep_nam_vien'):'kính dài che rãnh dẫn kẹp, ngoài đời cũng không nạp kẹp được dưới kính thấp; game cấm cặp này (nạp từng viên)'
                for k in('ong_ngan','ong_dai','lang_kinh','lang_tru','hai_nac')}
-THAO={'bang':(0,0,-1.4),'khoa_nong':(-1.3,0,.6),'vong_co':(0,0,-.5),'co':(0,0,-.5),'hop_dan':(0,0,-.35),
+THAO={'bang':(0,0,-1.4),'khoa_nong':(-1.3,0,.6),'duoi_khoa':(-1.3,0,.6),'vong_co':(0,0,-.5),'co':(0,0,-.5),'hop_dan':(0,0,-.35),
       'dan':(0,0,-1.0),'kep':(0,0,.9),'kinh':(0,0,.8),'dau':(1.0,0,0)}       # khóa theo tên bộ phận, hoặc theo chỗ gắn của món
-MO={'khoa_nong':dict(lui=-.95,xoay=-85),'dan':(0,0,-.2)}      # tay khóa nòng xoay lên 85 độ rồi lùi 95 mm; nắp đáy hạ xuống
+MO={'khoa_nong':dict(lui=-.95,xoay=-85),'duoi_khoa':(-.95,0,0),'dan':(0,0,-.2)}      # tay khóa nòng xoay lên 85 độ rồi lùi 95 mm; nắp đáy hạ xuống
 # Máy ảnh của ảnh mẫu (do/goc_may.py kiem kar98k: ĐẠT). Mốc a: tâm miệng nòng; b: tâm mặt sau núm kim hỏa (trên trục nòng).
 ANH_MAU=dict(co=(1344,756),yaw=36,pitch=20.5,xa=100.0,nhin=(6.8,0,0),a=(10.85,0,0),b=(2.73,0,0),pa=(1138.4,486.6),pb=(532.4,343.0),luoi=(0,11.0,-2.0,.6),
              den=((5.4,0,-.5),11.0))
@@ -428,6 +431,6 @@ ANH_MAU=dict(co=(1344,756),yaw=36,pitch=20.5,xa=100.0,nhin=(6.8,0,0),a=(10.85,0,
 MOC=[((10.85,0,0),(1138.4,486.6),'tâm miệng nòng'),((2.73,0,0),(532.4,343.0),'tâm mặt sau núm kim hỏa'),
      ((3.22,-.325,-.40),(550,393.75),'tâm núm tay khóa nòng'),((9.26,-.16,-.06),(1009,469),'đầu vít ngang đai trước'),
      ((3.17,0,-.99),(567.5,432.5),'điểm thấp nhất vòng cò'),((10.64,0,.262),(1124,459.5),'đỉnh lá đầu ruồi')]
-TEN={'nong_hop':'Nòng và thân máy','thuoc_ngam':'Thước ngắm','hop_dan':'Vỏ ổ hộp đạn','vong_co':'Vòng cò và tấm đáy','co':'Cò','khoa_nong':'Khóa nòng',
+TEN={'nong_hop':'Nòng và thân máy','thuoc_ngam':'Thước ngắm','hop_dan':'Vỏ ổ hộp đạn','vong_co':'Vòng cò và tấm đáy','co':'Cò','khoa_nong':'Thân khóa nòng và tay kéo','duoi_khoa':'Đuôi khóa nòng và cần an toàn',
      'pk_bang_go':'Báng gỗ (kèm ốp trên, đai, que thông)','pk_bang_nhua':'Báng nhựa','pk_bang_ran_ri':'Báng rằn ri (kèm ốp trên, đai, que thông)',
      'pk_dan_lien':'Nắp đáy hộp đạn liền 5 viên','pk_dan_hop10':'Hộp đạn rời 10 viên','pk_kep_nam_vien':'Kẹp đạn 5 viên','pk_dau_tron':'Vòng che ren'}
