@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local TracerPath = require(ReplicatedStorage.Shared.Util.TracerPath)
 
 local COLOR = Color3.fromRGB(255, 226, 150)
 
@@ -48,8 +49,20 @@ local function step(dt: number)
 	end
 end
 
--- Vẽ một vệt đạn từ `origin` theo `direction`, dừng ở vật đầu tiên chắn đường.
-function Tracers.fire(ignore: Instance?, origin: Vector3, direction: Vector3, speed: number, range: number)
+local function point(v: Vector3): TracerPath.Point
+	return { x = v.X, y = v.Y, z = v.Z }
+end
+
+-- Vẽ một vệt đạn. Viên đạn thật đi từ `origin` theo `direction` và dừng ở vật đầu tiên chắn đường; vệt đạn bay từ
+-- đầu nòng `muzzle` tới đúng chỗ đó (Util/TracerPath). Không có `muzzle` thì vẽ từ `origin`.
+function Tracers.fire(
+	ignore: Instance?,
+	origin: Vector3,
+	direction: Vector3,
+	speed: number,
+	range: number,
+	muzzle: Vector3?
+)
 	if not started then
 		started = true
 		RunService.RenderStepped:Connect(step)
@@ -61,7 +74,13 @@ function Tracers.fire(ignore: Instance?, origin: Vector3, direction: Vector3, sp
 	MapRay.apply(params)
 	local unit = direction.Unit
 	local result = workspace:Raycast(origin, unit * range, params)
-	local length = if result then (result.Position - origin).Magnitude else range
+	local hit = if result then result.Position else origin + unit * range
+	local path = TracerPath.between(point(origin), point(hit), if muzzle then point(muzzle) else nil)
+	if path == nil then
+		return
+	end
+	local start = Vector3.new(path.start.x, path.start.y, path.start.z)
+	local along = Vector3.new(path.direction.x, path.direction.y, path.direction.z)
 
 	local part: BasePart = Instance.new("Part")
 	part.Name = "Tracer"
@@ -73,11 +92,11 @@ function Tracers.fire(ignore: Instance?, origin: Vector3, direction: Vector3, sp
 	part.Material = Enum.Material.Neon
 	part.Color = COLOR
 	part.Size = Vector3.new(Config.tracerWidth, Config.tracerWidth, 0.05)
-	part.CFrame = CFrame.lookAt(origin, origin + unit)
+	part.CFrame = CFrame.lookAt(start, start + along)
 	part.Parent = folder
 	table.insert(
 		active,
-		{ part = part, origin = origin, direction = unit, speed = speed, length = length, travelled = 0 }
+		{ part = part, origin = start, direction = along, speed = speed, length = path.length, travelled = 0 }
 	)
 end
 

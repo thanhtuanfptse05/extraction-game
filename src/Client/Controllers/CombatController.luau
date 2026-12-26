@@ -7,7 +7,7 @@
 --     bấm đủ số viên của loạt; liên thanh: giữ là bắn. Đổi sang ô súng thì chờ cầm súng lên rồi mới bắn.
 --   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
 --   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), ngắm giảm một nửa, bắn liên tục tản thêm, có giật.
---   * Máy người chơi vẽ vệt đạn ngay; server cho viên đạn bay thật và quyết định trúng hay trượt.
+--   * Máy người chơi vẽ vệt đạn ngay, từ đầu nòng tới chỗ viên đạn chạm; server cho viên đạn bay thật và quyết định trúng hay trượt.
 --   * Căn cứ (GĐ2.7): súng chỉ lên tay trong khu tập bắn (server quyết); ở đó bắn không tốn đạn, băng rỗng vẫn bắn
 --     (Util/Range).
 -- Thông số: Data/Weapons (từng súng), Config/Combat (chung).
@@ -29,6 +29,7 @@ local Range = require(ReplicatedStorage.Shared.Util.Range)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
+local AimViewController = require(script.Parent.AimViewController)
 local CameraController = require(script.Parent.CameraController)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
@@ -177,6 +178,13 @@ local function aimPoint(model: Model, range: number): Vector3
 	return if result then result.Position else ray.Origin + ray.Direction * range
 end
 
+-- Đầu nòng của khẩu đang cầm trên nhân vật (HeldVisualService, phiếu GĐ1.3 mục 8); nil khi chưa có model súng.
+local function heldMuzzle(model: Instance): Vector3?
+	local held = model:FindFirstChild("HeldItem")
+	local muzzle = if held then held:FindFirstChild(Assets.HELD_POINTS.muzzle, true) else nil
+	return if muzzle and muzzle:IsA("Attachment") then muzzle.WorldPosition else nil
+end
+
 local function shoot(gun: Types.GunDef)
 	local model, _, head = character()
 	if model == nil or head == nil then
@@ -194,15 +202,18 @@ local function shoot(gun: Types.GunDef)
 	local final = (look * CFrame.Angles(pitch, yaw, 0)).LookVector
 
 	Net.event("Fire"):FireServer(origin, final)
+	-- Góc nhìn thứ nhất thấy bản súng trước camera, góc sau lưng thấy súng trên tay nhân vật.
+	local muzzle = AimViewController.muzzlePosition() or heldMuzzle(model)
 	local pellets = math.max(1, gun.pellets or 1)
 	if pellets == 1 then
-		Tracers.fire(model, origin, final, gun.bulletSpeed, gun.range)
+		Tracers.fire(model, origin, final, gun.bulletSpeed, gun.range, muzzle)
 	else
 		-- Súng săn: vẽ từng viên chì; server tự tỏa viên chì và quyết định trúng.
 		local finalLook = CFrame.lookAt(Vector3.zero, final)
 		for _ = 1, pellets do
 			local py, pp = CombatMath.coneOffset(gun.pelletSpread or 0, random:NextNumber(), random:NextNumber())
-			Tracers.fire(model, origin, (finalLook * CFrame.Angles(pp, py, 0)).LookVector, gun.bulletSpeed, gun.range)
+			local pellet = (finalLook * CFrame.Angles(pp, py, 0)).LookVector
+			Tracers.fire(model, origin, pellet, gun.bulletSpeed, gun.range, muzzle)
 		end
 	end
 	state.mag = Range.afterShot(state.mag, Range.usesAmmo(Place.role()))
@@ -314,11 +325,8 @@ function CombatController:Start()
 				return
 			end
 			local ignore = if typeof(shooter) == "Instance" then shooter else nil
-			-- Vệt đạn của người khác xuất phát từ đầu nòng món đang cầm (HeldVisualService, phiếu GĐ1.3 mục 8).
-			local held = if ignore then ignore:FindFirstChild("HeldItem") else nil
-			local muzzle = if held then held:FindFirstChild(Assets.HELD_POINTS.muzzle, true) else nil
-			local start = if muzzle and muzzle:IsA("Attachment") then muzzle.WorldPosition else origin
-			Tracers.fire(ignore, start, direction, tonumber(speed) or 600, tonumber(range) or 400)
+			local muzzle = if ignore then heldMuzzle(ignore) else nil
+			Tracers.fire(ignore, origin, direction, tonumber(speed) or 600, tonumber(range) or 400, muzzle)
 		end)
 
 	bind("fire", function(begin: boolean)
