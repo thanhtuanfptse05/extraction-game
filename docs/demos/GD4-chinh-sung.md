@@ -26,6 +26,7 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 - Phụ kiện đổi số thật của súng, server tính. Mỗi món một khối số trong `Data/`, đổi số không phải sửa code.
 
 ### Phần 3: menu chỉnh súng, bật tắt trong lúc chơi (chỉ bản Dev và Studio)
+- Menu này là phần "Súng" của một menu dev chung: về sau menu đó còn cho lấy và chỉnh mọi món trong game. Vì vậy phần khung (nút bật, danh sách phần, lưu và nạp bản số) viết tách khỏi phần súng.
 - F4 hoặc nút bánh răng để bật, tắt. Dùng được cả ở căn cứ lẫn trong trận, không phải vào khu riêng nào. Trận vẫn chạy khi menu mở.
 - Mở menu thì chọn sẵn khẩu đang cầm; đổi sang khẩu khác được. "Lấy khẩu này" đưa khẩu đang chọn vào tay để thử, không vào balo, không lưu vào hồ sơ.
 - Sửa mọi chỉ số bằng nút trừ, cộng hoặc gõ số, có tác dụng từ viên kế tiếp. Số áp cho cả server đang chơi, nên lính cầm khẩu đó cũng theo.

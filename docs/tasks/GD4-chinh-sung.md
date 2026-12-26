@@ -123,7 +123,7 @@ Làm theo thứ tự, mỗi bước một nhánh và một PR. Bước sau chờ
 
 1. **`so`**: hợp đồng lên 6, `Data/Weapons.luau`, `Data/Attachments.luau`, `Util/GunStats`, `belowPass`, chuỗi en và vi, test. Chưa đổi cách bắn ngoài số.
 2. **`co-che`**: các cơ chế còn thiếu ở server và client. Server kiểm mọi thời gian chờ.
-3. **`menu`**: `GunTuningService`, `GunTuningController`, `GunTuningPanel` theo bản vẽ.
+3. **`menu`**: `GunTuningService`, `GunTuningController`, `GunTuningPanel` theo bản vẽ. Menu này sẽ là phần "Súng" của menu dev chung (lấy, chỉnh mọi món; luồng "Thiết kế giá trị và mạng lưới đồ vật" đang thiết kế khung). Viết phần khung (nút bật, danh sách phần, lưu và nạp bản số) thành module riêng, không lẫn code súng, để phần khác gắn vào được. Không phải chờ khung chung xong mới làm; nhưng nếu khung đó đã có trong repo thì gắn vào, không dựng menu thứ hai.
 4. Tuán bắn thử, sửa số trong menu, bấm "Xuất số". Người làm ghi số đó vào `tools/gun-balance/sung.py` hoặc `phu_kien.py`, chạy lại `xuat.py`, rồi chép sang `Data/`.
 
 Sáu khẩu mẫu `wpn_*_sample` giữ lại tới khi đồ rơi, gói khởi đầu và lính đã chuyển sang khẩu mới. Xóa sớm thì hồ sơ cũ có món không đọc được.
