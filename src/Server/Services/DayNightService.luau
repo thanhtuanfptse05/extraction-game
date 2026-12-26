@@ -22,6 +22,11 @@ function DayNightService.restart()
 end
 
 function DayNightService:Start()
+	local fixed = MapService.layout().fixedClock
+	if fixed then
+		Lighting.ClockTime = fixed
+		return
+	end
 	-- Map to có thể kéo dài một vòng ngày đêm (bảng map, dayCycleMinutes); không có thì theo Config/DayNight.
 	local cycleMinutes = MapService.layout().dayCycleMinutes or DayNight.cycleMinutes
 	Lighting.ClockTime = DayNight.startClock

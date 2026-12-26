@@ -27,7 +27,8 @@ export type Layout = {
 export type Near = { kind: "monster" | "camp" | "site", index: number, distance: number }
 
 -- Điểm địch đặt theo tọa độ (Util/RaidLayout.Site; ở đây chỉ đọc vị trí, cấp và có phải pool không).
-export type SiteRef = { x: number, z: number, level: string, pool: boolean? }
+export type SiteRef = { x: number, z: number, level: string, pool: boolean?, poolKey: string? }
+export type SquadGroup = { squads: { number }, posts: { { Point } } }
 
 export type Plan = {
 	spawn: number,
@@ -35,6 +36,8 @@ export type Plan = {
 	smallCamps: { number },
 	near: { Near }, -- rỗng khi mọi chỗ địch đều đủ xa (hoặc không có Layout)
 	sites: { number }?, -- map có điểm địch theo tọa độ: chỉ số các điểm có mặt trận này (pickSites)
+	spots: { [number]: { Point } }?, -- chỉ số điểm địch -> chỗ đứng của các toán đã bốc (pickSquads)
+	topCrates: { [any]: boolean }?, -- các hòm (bảng Crate) trúng hòm xịn nhất trận này (pickTopCrates)
 }
 
 local RaidPlan = {}
@@ -96,7 +99,7 @@ function RaidPlan.pickAway(
 end
 
 -- Các điểm địch có mặt trong trận (chỉ số, đã sắp xếp): mọi điểm cố định, cộng với mỗi cấp `used[cấp]` điểm bốc
--- trong các điểm pool của cấp đó (thiếu số thì bốc hết), tránh điểm vào `from` như pickAway.
+-- trong các điểm pool của cấp đó (điểm có `poolKey` thì gom theo khóa đó thay cho cấp) (thiếu số thì bốc hết), tránh điểm vào `from` như pickAway.
 function RaidPlan.pickSites(
 	sites: { SiteRef },
 	used: { [string]: number },
@@ -110,11 +113,12 @@ function RaidPlan.pickSites(
 	local levels: { string } = {}
 	for index, site in sites do
 		if site.pool then
-			if byLevel[site.level] == nil then
-				byLevel[site.level] = {}
-				table.insert(levels, site.level)
+			local key = site.poolKey or site.level
+			if byLevel[key] == nil then
+				byLevel[key] = {}
+				table.insert(levels, key)
 			end
-			table.insert(byLevel[site.level], index)
+			table.insert(byLevel[key], index)
 		else
 			table.insert(picked, index)
 		end
@@ -136,6 +140,75 @@ function RaidPlan.pickSites(
 		end
 	end
 	table.sort(picked)
+	return picked
+end
+
+-- Chỗ đứng của các toán trong một điểm địch: mỗi toán một chỗ khác nhau trong nhóm của nó, toán n người đứng vào n
+-- điểm đầu của chỗ. Nhiều toán hơn chỗ thì toán thừa không có mặt.
+function RaidPlan.pickSquads(groups: { SquadGroup }, randInt: RandInt): { Point }
+	local points: { Point } = {}
+	for _, group in groups do
+		local free = table.clone(group.posts)
+		for _, size in group.squads do
+			if #free == 0 then
+				break
+			end
+			local post = table.remove(free, randInt(1, #free)) :: { Point }
+			for i = 1, math.min(size, #post) do
+				table.insert(points, post[i])
+			end
+		end
+	end
+	return points
+end
+
+-- Bốc `count` chỉ số khác nhau theo trọng số nguyên dương (trọng số 2 dễ trúng gấp đôi ở mỗi lượt bốc), đã sắp xếp.
+function RaidPlan.pickWeighted(weights: { number }, count: number, randInt: RandInt): { number }
+	local free = {}
+	local total = 0
+	for i, weight in weights do
+		free[i] = i
+		total += weight
+	end
+	local picked: { number } = {}
+	while #picked < count and #free > 0 do
+		local roll = randInt(1, total)
+		for at, index in free do
+			roll -= weights[index]
+			if roll <= 0 then
+				table.insert(picked, index)
+				total -= weights[index]
+				table.remove(free, at)
+				break
+			end
+		end
+	end
+	table.sort(picked)
+	return picked
+end
+
+-- Các hòm trúng hòm xịn nhất, bốc trong các hòm có `top` của những điểm địch có mặt trận này.
+function RaidPlan.pickTopCrates<T>(
+	sites: { { crates: { T & { top: number? } }? } },
+	present: { number },
+	count: number,
+	randInt: RandInt
+): { [T]: boolean }
+	local candidates: { any } = {}
+	local weights: { number } = {}
+	for _, index in present do
+		local crates: { any } = sites[index].crates or {}
+		for _, crate in crates do
+			if crate.top then
+				table.insert(candidates, crate)
+				table.insert(weights, crate.top)
+			end
+		end
+	end
+	local picked: { [any]: boolean } = {}
+	for _, i in RaidPlan.pickWeighted(weights, count, randInt) do
+		picked[candidates[i]] = true
+	end
 	return picked
 end
 

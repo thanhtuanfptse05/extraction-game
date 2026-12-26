@@ -2158,7 +2158,7 @@ local Strings: { [string]: Entry } = {
 	},
 	["raid.xp_reserved"] = {
 		en = "(coming later)",
-		vi = "(chừa khung)",
+		vi = "(sắp có)",
 		context = "Summary row value: experience is not in the game yet",
 	},
 	["room.blocked.bad_turn"] = {

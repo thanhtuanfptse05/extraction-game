@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>14 model bậc 7</title>
+<meta name="claude:search" content="Trang xem động tác ngắm, model 3D và icon của 14 món đồ sưu tầm bậc 7 trong game: phát, tua, xoay tự do và đánh dấu phần cần sửa.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html{color-scheme:dark}
+body{margin:0;background:#10131f;color:#f5f1e6;font:500 16px/1.4 'Baloo 2',Nunito,sans-serif;overflow-x:clip}
+#san{position:relative;height:min(66vh,720px);min-height:360px;background:#2a3448;overflow:hidden}
+#san canvas{display:block;width:100%;height:100%}#san.x{cursor:grab;touch-action:none}
+#cho{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;text-align:center;padding:20px;pointer-events:none}
+#ten{position:absolute;left:20px;top:14px;right:120px;pointer-events:none;text-shadow:0 1px 6px #10131f}
+#ten h1{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.05;font-weight:800;text-wrap:balance}#ten p{margin:6px 0 0;max-width:34em;font-size:15px;line-height:1.3}
+#bt{position:absolute;right:14px;top:14px;width:88px;height:88px;background:url(icon.webp) 0 0/1232px 88px}
+#dk{display:flex;gap:10px;align-items:center;padding:10px 16px;background:#1b2031;flex-wrap:wrap}
+#tua{flex:1 1 180px;accent-color:#ffd35c;height:44px;margin:0}
+button{font:600 16px/1 'Baloo 2',Nunito,sans-serif;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:#343c54;color:#f5f1e6;cursor:pointer}
+button[aria-pressed=true]{background:#ffd35c;color:#10131f}#sua button[aria-pressed=true]{background:#ff6b57;color:#10131f}
+button:focus-visible,input:focus-visible{outline:3px solid #ff6b57;outline-offset:2px}
+#phat{width:96px}#sua{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:16px;max-width:1240px;margin:auto}
+#ds button{background:#262d42;padding:8px;display:grid;justify-items:center;align-content:start;gap:4px;font-size:14px;line-height:1.15;border:3px solid transparent;color:#f5f1e6}
+#ds button[aria-pressed=true]{border-color:#ffd35c}#ds button.s{border-color:#ff6b57}
+#ds i{width:88px;height:88px;background:url(icon.webp) 0 0/1232px 88px}
+#duoi{position:sticky;bottom:0;background:#f5f1e6;color:#10131f;padding:8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#duoi button{flex:none;color:#f5f1e6}
+@media(max-width:600px){#sua{flex:1 1 100%}#sua button{flex:1 1 auto;padding:0 8px;font-size:15px}#san{height:56vh}#ten{right:96px}#ten p{font-size:14px}#bt{width:72px;height:72px;background-size:1008px 72px}}
+</style></head><body>
+<div id="san"><canvas id="cv"></canvas><div id="cho">Đang tải…</div><div id="ten"><h1></h1><p></p></div><div id="bt" role="img" aria-label="Icon của món"></div></div>
+<div id="dk"><button id="phat">Dừng</button><input id="tua" type="range" min="0" max="1" step="0.001" value="0" aria-label="Tua động tác"><button id="cham" aria-pressed="false">Chậm</button><button id="xoay" aria-pressed="false">Xoay tự do</button>
+<div id="sua"><button data-k="model" aria-pressed="false">Sửa model</button><button data-k="động tác" aria-pressed="false">Sửa động tác</button><button data-k="icon" aria-pressed="false">Sửa icon</button></div></div>
+<div id="ds"></div>
+<div id="duoi"><span id="kq">Bấm từng món để xem động tác ngắm.</span><button id="chep">Chép danh sách</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*THU_VIEN*/</script>
+<script>/*MAY*/</script>
+<script>
+(async () => {
+  const $ = i => document.getElementById(i), MA = Object.keys(THU_TU), cho = t => { $('cho').textContent = t; };
+  if (!window.THREE) return cho('Trình duyệt chưa tải được thư viện 3D. Bạn tải lại trang nhé.');
+  const san = $('san'), cv = $('cv'), sua = {}, it = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const XA = m => ({ tb24: 1.45, nl26: 1.25, dt30: 1.3, dt31: 1.3 }[m] || 1.05); let S, ma, t = 0, chay = !it, cham = 1, tuDo = null, moi = 0, truoc = 0, can = true, tb = 16, dem2 = 0; const nhe = matchMedia('(pointer:coarse)').matches || innerWidth < 700; let net = Math.min(nhe ? 1.75 : 2, devicePixelRatio);
+  const kh = () => { const r = san.getBoundingClientRect(); S.co(Math.round(r.width), Math.round(r.height), net); can = true; };
+  const nut = (b, x) => b.setAttribute('aria-pressed', x);
+  const phat = x => { chay = x; $('phat').textContent = x ? 'Dừng' : 'Phát'; };
+  function dem() { const n = Object.entries(sua).filter(e => e[1].size); $('kq').textContent = n.length ? `${n.length} món cần sửa: ${n.map(e => THU_TU[e[0]]).join(', ')}` : 'Bấm từng món để xem động tác ngắm.'; return n; }
+  async function mo(m) {
+    ma = m; const i = MA.indexOf(m), D = DIEN[m], luot = ++moi; $('ten').children[0].textContent = D.ten; $('ten').children[1].textContent = D.viec + '.';
+    $('bt').style.backgroundPosition = `${i / 13 * 100}% 0`; [...$('ds').children].forEach((b, j) => nut(b, j === i)); [...$('sua').children].forEach(b => nut(b, !!(sua[m] && sua[m].has(b.dataset.k))));
+    cho('Đang tải model…');
+    try { await S.tai(m); if (luot !== moi) return; await S.mo(m); t = tuDo || it ? D.xem : 0; if (tuDo) tuDo.xa = XA(m); $('tua').max = D.dai; phat(!it && !tuDo); cho(''); can = true; S.tai(MA[(i + 1) % 14]).catch(() => {}); } catch (e) { console.error(e); cho('Không mở được model này: ' + e.message); }
+  }
+  MA.forEach((m, i) => { const b = document.createElement('button'), h = document.createElement('i'), s = document.createElement('span'); h.style.backgroundPosition = `${i / 13 * 100}% 0`; s.textContent = DIEN[m].ten; b.append(h, s); b.onclick = () => { mo(m); san.scrollIntoView({ block: 'start', behavior: it ? 'auto' : 'smooth' }); }; $('ds').append(b); });
+  $('phat').onclick = () => { if (!chay && t >= DIEN[ma].dai) t = 0; phat(!chay); };
+  $('tua').oninput = e => { t = +e.target.value; phat(false); can = true; };
+  $('cham').onclick = e => { cham = cham === 1 ? .4 : 1; nut(e.target, cham !== 1); };
+  $('xoay').onclick = e => { tuDo = tuDo ? null : { z: .5, x: .35, xa: XA(ma) }; $('ten').children[1].hidden = !!tuDo; nut(e.target, !!tuDo); san.classList.toggle('x', !!tuDo); if (tuDo) { t = DIEN[ma].xem; phat(false); } else phat(true); can = true; };
+  [...$('sua').children].forEach(b => b.onclick = () => { const s = sua[ma] = sua[ma] || new Set(), k = b.dataset.k; s.has(k) ? s.delete(k) : s.add(k); nut(b, s.has(k)); $('ds').children[MA.indexOf(ma)].classList.toggle('s', s.size > 0); dem(); });
+  $('chep').onclick = async () => { const n = dem(), x = n.length ? n.map(([m, s]) => `${THU_TU[m]} ${DIEN[m].ten}: sửa ${[...s].join(', ')}`).join('\n') : 'Duyệt cả 14 món bậc 7'; try { await navigator.clipboard.writeText(x); $('kq').textContent = 'Đã chép, bạn dán vào chat nhé.'; } catch (e) { $('kq').textContent = x; } };
+  const tay = new Map(); let kc = 0;
+  san.onpointerdown = e => { if (!tuDo) return; tay.set(e.pointerId, [e.clientX, e.clientY]); san.setPointerCapture(e.pointerId); kc = 0; };
+  san.onpointermove = e => { const a = tay.get(e.pointerId); if (!a || !tuDo) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; tay.set(e.pointerId, [e.clientX, e.clientY]); if (tay.size > 1) { const [p, q] = [...tay.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (kc) tuDo.xa = Math.min(2, Math.max(.45, tuDo.xa * kc / d)); kc = d; } else { tuDo.z -= dx * .009; tuDo.x = Math.min(1.45, Math.max(-1.3, tuDo.x + dy * .008)); } can = true; };
+  san.onpointerup = san.onpointercancel = e => { tay.delete(e.pointerId); kc = 0; };
+  san.addEventListener('wheel', e => { if (!tuDo) return; e.preventDefault(); tuDo.xa = Math.min(2, Math.max(.45, tuDo.xa * Math.exp(e.deltaY * .001))); can = true; }, { passive: false });
+  try { const r = san.getBoundingClientRect(); S = await taoSan(cv, Math.round(r.width), Math.round(r.height), nhe); } catch (e) { console.error(e); return cho('Máy này chưa mở được cảnh 3D: ' + e.message); }
+  kh(); new ResizeObserver(kh).observe(san); window.trang = { mo, get S() { return S; }, dat(x) { t = x; phat(false); can = true; }, get t() { return t; } };
+  await mo('dt30');
+  requestAnimationFrame(function vong(g) {
+    const d = Math.min(.05, (g - truoc) / 1000 || 0); if (chay && g - truoc < 400) { tb += (g - truoc - tb) * .05; if (++dem2 > 60 && tb > 26 && net > .8) { net = Math.max(.8, net * .8); dem2 = 0; tb = 16; kh(); } } truoc = g; requestAnimationFrame(vong); if (!ma || $('cho').textContent) return;
+    if (chay) { t += d * cham; if (t > DIEN[ma].dai + .5) t = 0; can = true; }
+    if (!can) return; can = false; S.ve(Math.min(t, DIEN[ma].dai), tuDo); $('tua').value = t;
+  });
+})();
+</script></body></html>
