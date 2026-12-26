@@ -33,7 +33,8 @@ export type MapScreen = {
 		place: PlaceKind,
 		shapes: { MinimapShapes.Shape },
 		bounds: MinimapShapes.Bounds,
-		subtitleKey: string?
+		subtitleKey: string?,
+		detail: { MinimapShapes.Shape }? -- ô ảnh nét cho mức phóng to (MinimapShapes.detail)
 	) -> (),
 	close: () -> (),
 	isOpen: () -> boolean,
@@ -416,6 +417,10 @@ function MapScreen.create(parent: Instance): MapScreen
 	local hasPicture = false
 	local zoom = MapZoom.whole()
 	local playerAt: Vector2? = nil -- phần của cạnh map
+	local following = true -- nút + và − phóng quanh người chơi, tới khi họ tự kéo hay phóng chỗ khác
+	-- Các ô ảnh nét: chỉ có mặt khi phóng to và đang nằm trong khung, để không giữ cả bộ trong bộ nhớ.
+	local detail: { MinimapShapes.Shape } = {}
+	local detailTiles: { [number]: ImageLabel } = {}
 	-- Hình xoay không bị khung cắt (ClipsDescendants bỏ qua hình có Rotation), nên dấu ra ngoài khung thì ẩn.
 	type Placed = { gui: Frame, at: Vector2 }
 	local extractMarks: { Placed } = {}
@@ -464,6 +469,36 @@ function MapScreen.create(parent: Instance): MapScreen
 		return MapZoom.contains(zoom, at.X, at.Y, 0.02)
 	end
 
+	-- Ảnh nét (lớp 0) nằm trên ảnh tổng thể (lớp -1): nạp chưa xong thì vẫn thấy ảnh tổng thể bên dưới.
+	local function pictureTile(shape: MinimapShapes.Shape, layer: number): ImageLabel
+		local picture = Instance.new("ImageLabel")
+		picture.Name = "Picture"
+		picture.BackgroundTransparency = 1
+		picture.Image = shape.image or ""
+		picture.AnchorPoint = Vector2.new(0.5, 0.5)
+		picture.Position = toMap(shape.x, shape.z)
+		-- Rộng hơn 1 px để hai ô cạnh nhau không hở vạch.
+		picture.Size = UDim2.new(shape.w / bounds.size, 1, shape.d / bounds.size, 1)
+		picture.ZIndex = layer
+		picture.Parent = area
+		return picture
+	end
+	local function updateDetail()
+		for index, shape in detail do
+			local at = fraction(shape.x, shape.z)
+			local wanted = isOpen
+				and zoom.zoom >= MapZoom.DETAIL
+				and MapZoom.overlaps(zoom, at.X, at.Y, shape.w / bounds.size)
+			local tile: ImageLabel? = detailTiles[index]
+			if wanted and tile == nil then
+				detailTiles[index] = pictureTile(shape, 0)
+			elseif not wanted and tile then
+				tile:Destroy()
+				detailTiles[index] = nil
+			end
+		end
+	end
+
 	-- Tên điểm rút nằm trên dấu; đè lên một tên khu đang hiện mà bên dưới trống thì chuyển xuống dưới dấu.
 	local function arrangeExtractNames()
 		local others: { LabelDeclutter.Rect } = {}
@@ -496,6 +531,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		local x, y = MapZoom.offset(new)
 		area.Position = UDim2.fromScale(x, y)
 		area.Size = UDim2.fromScale(new.zoom, new.zoom)
+		updateDetail()
 		for _, mark in extractMarks do
 			mark.gui.Visible = inView(mark.at)
 		end
@@ -508,17 +544,19 @@ function MapScreen.create(parent: Instance): MapScreen
 		zoomOut.BackgroundTransparency = if new.zoom > MapZoom.LEVELS[1] then 0 else 0.6
 		zoomIn.BackgroundTransparency = if new.zoom < MapZoom.LEVELS[#MapZoom.LEVELS] then 0 else 0.6
 	end
-	-- `at`: chỗ con trỏ trong khung (0 đến 1); không có thì phóng quanh người chơi.
+	-- `at`: chỗ con trỏ trong khung (0 đến 1); không có (bấm nút) thì theo người chơi, họ đã tự kéo thì giữ giữa khung.
 	local function stepZoom(direction: number, at: Vector2?)
 		local level = MapZoom.step(zoom.zoom, direction)
 		if not hasPicture or level == zoom.zoom then
 			return
 		end
 		if at then
+			following = level == MapZoom.LEVELS[1]
 			setZoomView(MapZoom.zoomAt(zoom, level, at.X, at.Y))
 		else
-			local center = playerAt or Vector2.new(zoom.x, zoom.y)
-			setZoomView(MapZoom.clamp({ zoom = level, x = center.X, y = center.Y }))
+			following = following or zoom.zoom == MapZoom.LEVELS[1]
+			local focus = if following then playerAt else nil
+			setZoomView(MapZoom.zoomTo(zoom, level, focus and focus.X, focus and focus.Y))
 		end
 	end
 	local function inBox(position: Vector3): Vector2
@@ -558,6 +596,7 @@ function MapScreen.create(parent: Instance): MapScreen
 			)
 		if moved then
 			local at = inBox(input.Position)
+			following = false
 			setZoomView(MapZoom.drag(zoom, at.X - dragFrom.X, at.Y - dragFrom.Y))
 			dragFrom = at
 		end
@@ -571,10 +610,17 @@ function MapScreen.create(parent: Instance): MapScreen
 			end
 		end)
 	)
-	box.TouchPinch:Connect(function(positions: { Vector2 }, scale: number)
+	-- `scale` cộng dồn từ lúc đặt hai ngón: mỗi lần đổi mức thì tính lại từ chỗ đó, một lần chụm không nhảy hết các mức.
+	local pinchFrom = 1
+	box.TouchPinch:Connect(function(positions: { Vector2 }, total: number, _: number, state: Enum.UserInputState)
+		if state == Enum.UserInputState.Begin then
+			pinchFrom = 1
+		end
+		local scale = total / pinchFrom
 		if #positions < 2 or (scale < PINCH and scale > 1 / PINCH) then
 			return
 		end
+		pinchFrom = total
 		dragInput = nil -- hai ngón là chụm, không phải kéo
 		local middle = (positions[1] + positions[2]) / 2
 		stepZoom(if scale > 1 then 1 else -1, inBox(Vector3.new(middle.X, middle.Y, 0)))
@@ -589,6 +635,7 @@ function MapScreen.create(parent: Instance): MapScreen
 
 	local function draw(place: PlaceKind, shapes: { MinimapShapes.Shape })
 		area:ClearAllChildren()
+		table.clear(detailTiles)
 		local textSize = if hasPicture then look.names else look.zoneNames
 		table.clear(labels)
 		table.clear(extractMarks)
@@ -597,16 +644,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		table.clear(texts)
 		for index, shape in shapes do
 			if shape.kind == "picture" then
-				local picture = Instance.new("ImageLabel")
-				picture.Name = "Picture"
-				picture.BackgroundTransparency = 1
-				picture.Image = shape.image or ""
-				picture.AnchorPoint = Vector2.new(0.5, 0.5)
-				picture.Position = toMap(shape.x, shape.z)
-				-- Rộng hơn 1 px để hai ô cạnh nhau không hở vạch.
-				picture.Size = UDim2.new(shape.w / bounds.size, 1, shape.d / bounds.size, 1)
-				picture.ZIndex = 0
-				picture.Parent = area
+				pictureTile(shape, -1)
 				continue
 			elseif shape.kind == "extract" then
 				local mark = MapMarks.extract(area, look.extract, 4)
@@ -705,7 +743,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		end
 		table.clear(legendRows)
 		legendRow(1, "map.legend_you", function(holder)
-			MapMarks.player(holder, 22, 2)
+			MapMarks.player(holder, 22, 2, true)
 		end)
 		if place == "raid" then
 			legendRow(2, "map.legend_mate", function(holder)
@@ -757,9 +795,11 @@ function MapScreen.create(parent: Instance): MapScreen
 			place: PlaceKind,
 			shapes: { MinimapShapes.Shape },
 			newBounds: MinimapShapes.Bounds,
-			subtitleKey: string?
+			subtitleKey: string?,
+			newDetail: { MinimapShapes.Shape }?
 		)
 			bounds = newBounds
+			detail = newDetail or {}
 			perPx = look.size / math.max(newBounds.size, 1)
 			box.BackgroundColor3 = if place == "raid" then RAID_FILL else BASE_FILL
 			sub.setKey(subtitleKey or (if place == "raid" then "map.place_raid" else "map.place_base"))
@@ -769,13 +809,15 @@ function MapScreen.create(parent: Instance): MapScreen
 			playerAt = nil
 			setLegend(place, kinds)
 			draw(place, shapes)
+			isOpen = true
+			following = true
 			setZoomView(MapZoom.whole())
 			arrangeIn = 2
-			isOpen = true
 			gui.Enabled = true
 		end,
 		close = function()
 			isOpen = false
+			updateDetail()
 			gui.Enabled = false
 		end,
 		isOpen = function(): boolean

@@ -42,22 +42,29 @@ local AIM_SPEED = 10 -- tốc độ chuyển sang ngắm (lần/giây)
 local COVER_TAG = "Cover"
 local MAX_COVER_SKIPS = 4
 
--- Tia từ tâm nhìn ra chỗ camera muốn đặt; bỏ qua vật nấp (đi xuyên qua) để camera không bị kéo lại gần.
-local function cameraHit(origin: Vector3, offset: Vector3, params: RaycastParams): RaycastResult?
-	local start = origin
-	local remaining = offset
+local CAMERA_RADIUS = 0.4 -- TẠM: camera chiếm chỗ như quả cầu này, để không ép sát mép cửa hay chui dưới sườn đồi
+
+-- Từ tâm nhìn đi được bao xa (stud) thì chạm vật cản, nil nếu thoáng; bỏ qua vật nấp (đi xuyên qua) để camera không bị
+-- kéo lại gần. `radius` bằng 0 là tia mảnh.
+local function cameraHit(origin: Vector3, offset: Vector3, radius: number, params: RaycastParams): number?
+	local direction = offset.Unit
+	local travelled = 0
 	for _ = 1, MAX_COVER_SKIPS do
-		local hit = workspace:Raycast(start, remaining, params)
-		if hit == nil or not CollectionService:HasTag(hit.Instance, COVER_TAG) then
-			return hit
-		end
-		local travelled = (hit.Position - start).Magnitude + 0.05
-		local left = remaining.Magnitude - travelled
-		if left <= 0 then
+		local start = origin + direction * travelled
+		local remaining = direction * (offset.Magnitude - travelled)
+		local hit = if radius > 0
+			then workspace:Spherecast(start, radius, remaining, params)
+			else workspace:Raycast(start, remaining, params)
+		if hit == nil then
 			return nil
 		end
-		start = hit.Position + remaining.Unit * 0.05
-		remaining = remaining.Unit * left
+		if not CollectionService:HasTag(hit.Instance, COVER_TAG) then
+			return travelled + hit.Distance
+		end
+		travelled += hit.Distance + 0.05
+		if travelled >= offset.Magnitude then
+			return nil
+		end
 	end
 	return nil
 end
@@ -181,10 +188,13 @@ local function update(dt: number)
 	end
 	MapRay.apply(params)
 	local offset = wanted - focus
-	local hit = cameraHit(focus, offset, params)
+	-- Tia dày giữ camera cách tường; tia mảnh vẫn cần vì quả cầu bỏ qua vật nó chạm sẵn ngay ở điểm xuất phát.
+	local thin = cameraHit(focus, offset, 0, params)
+	local thick = cameraHit(focus, offset, CAMERA_RADIUS, params)
 	local position = wanted
-	if hit then
-		position = hit.Position - offset.Unit * 0.5
+	if thin or thick then
+		local reach = math.min(if thin then thin - 0.5 else math.huge, if thick then thick - 0.1 else math.huge)
+		position = focus + offset.Unit * math.max(reach, 0)
 	end
 	local wallDistance = (position - focus).Magnitude
 	-- Góc nhìn thứ nhất: trượt từ chỗ sau lưng về mắt nhân vật theo độ ngắm. Mắt luôn nằm trong thân nên không cần

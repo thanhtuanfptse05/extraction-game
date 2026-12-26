@@ -5,6 +5,7 @@
 --   * Tổng kết: số địch đã hạ, giá trị đồ kiếm thêm so với lúc vào trận (chết thì 0), thời gian trận.
 --     Đồ mang vào trận không tính (Tuán chọn 16/12).
 
+local RaidLayout = require("./RaidLayout")
 local Types = require("../Contracts/Types")
 
 export type Point = { x: number, z: number }
@@ -15,7 +16,7 @@ local Raid = {}
 Raid.KEEP_ON_DEATH = { "melee" }
 
 -- Vị trí (x, z) có nằm trong vòng rút nào không. Trả về số thứ tự vòng, hoặc nil.
-function Raid.insideAny(x: number, z: number, points: { Point }, radius: number): number?
+function Raid.insideAny(x: number, z: number, points: { RaidLayout.Extract }, radius: number): number?
 	for index, p in points do
 		local dx, dz = x - p.x, z - p.z
 		if dx * dx + dz * dz <= radius * radius then

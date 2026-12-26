@@ -1,0 +1,1913 @@
+{
+ "poi": "P14",
+ "ten": "Xưởng máy",
+ "bo_phong_cach": "faceted-clay-daylight@0.2.0",
+ "trang_thai": "đã duyệt 25/12/2026 (câu 22 A): dựng thử trong place Map Test 1, chưa publish",
+ "ghi_chu": "x, z theo stud trong game (X sang đông, Z xuống nam). rot: độ, ngược chiều kim đồng hồ nhìn từ trên xuống, bắc ở trên. y: độ cao đặt gốc món. Chỗ đặt hòm và lính chỉ là sức chứa, lớp game đặt lại sau khi cả map sửa xong. Sửa sau lần dựng đầu 25/12: dời bồn và đồ sân bồn vào trong biên map, dời bàn và pallet khỏi hai cửa, bỏ rào chắn đứng trên mặt đường.",
+ "mon": [
+  {
+   "name": "fpost",
+   "x": 3164,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fpost",
+   "x": 3164,
+   "z": 176,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fpost",
+   "x": 3236,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fpost",
+   "x": 3236,
+   "z": 176,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3170,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3170,
+   "z": 176,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3182,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_door",
+   "x": 3182,
+   "z": 176,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_window",
+   "x": 3194,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_window",
+   "x": 3194,
+   "z": 176,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_door",
+   "x": 3206,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_window",
+   "x": 3206,
+   "z": 176,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3218,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_door",
+   "x": 3218,
+   "z": 176,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3230,
+   "z": 128,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3230,
+   "z": 176,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3164,
+   "z": 134,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3236,
+   "z": 134,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_window",
+   "x": 3164,
+   "z": 146,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_window",
+   "x": 3236,
+   "z": 146,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_door",
+   "x": 3164,
+   "z": 158,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_door",
+   "x": 3236,
+   "z": 158,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3164,
+   "z": 170,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "fwall_solid",
+   "x": 3236,
+   "z": 170,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "ffloor",
+   "x": 3176,
+   "z": 140,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "ffloor",
+   "x": 3176,
+   "z": 164,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "ffloor",
+   "x": 3200,
+   "z": 140,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "ffloor",
+   "x": 3200,
+   "z": 164,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "ffloor",
+   "x": 3224,
+   "z": 140,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "ffloor",
+   "x": 3224,
+   "z": 164,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "saw_roof",
+   "x": 3200,
+   "z": 176,
+   "rot": 0,
+   "y": 20.2,
+   "zone": "A"
+  },
+  {
+   "name": "saw_roof",
+   "x": 3200,
+   "z": 164,
+   "rot": 0,
+   "y": 20.2,
+   "zone": "A"
+  },
+  {
+   "name": "saw_roof",
+   "x": 3200,
+   "z": 152,
+   "rot": 0,
+   "y": 20.2,
+   "zone": "A"
+  },
+  {
+   "name": "saw_roof",
+   "x": 3200,
+   "z": 140,
+   "rot": 0,
+   "y": 20.2,
+   "zone": "A"
+  },
+  {
+   "name": "truss",
+   "x": 3176,
+   "z": 152,
+   "rot": 0,
+   "y": 20.0,
+   "zone": "A"
+  },
+  {
+   "name": "truss",
+   "x": 3188,
+   "z": 152,
+   "rot": 0,
+   "y": 20.0,
+   "zone": "A"
+  },
+  {
+   "name": "truss",
+   "x": 3200,
+   "z": 152,
+   "rot": 0,
+   "y": 20.0,
+   "zone": "A"
+  },
+  {
+   "name": "truss",
+   "x": 3212,
+   "z": 152,
+   "rot": 0,
+   "y": 20.0,
+   "zone": "A"
+  },
+  {
+   "name": "truss",
+   "x": 3224,
+   "z": 152,
+   "rot": 0,
+   "y": 20.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_lam_solid",
+   "x": 3168,
+   "z": 144,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_lam_solid",
+   "x": 3176,
+   "z": 144,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_lam_door",
+   "x": 3184,
+   "z": 144,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_lam_door",
+   "x": 3188,
+   "z": 132,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_lam_solid",
+   "x": 3188,
+   "z": 140,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "post_lam",
+   "x": 3188,
+   "z": 144,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3216,
+   "z": 144,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_kem_door",
+   "x": 3224,
+   "z": 144,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3232,
+   "z": 144,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3212,
+   "z": 132,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "wall_kem_door",
+   "x": 3212,
+   "z": 140,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "post_kem",
+   "x": 3212,
+   "z": 144,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "shelf_goods",
+   "x": 3171,
+   "z": 130.1,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "shelf_goods",
+   "x": 3179,
+   "z": 130.1,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "loot_cabinet",
+   "x": 3166.7,
+   "z": 134.2,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "crates",
+   "x": 3168,
+   "z": 140.6,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "loot_chest",
+   "x": 3178,
+   "z": 141.6,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "shelf_books",
+   "x": 3219,
+   "z": 130.1,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "shelf_books",
+   "x": 3227,
+   "z": 130.1,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "table",
+   "x": 3229,
+   "z": 135.6,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "chair",
+   "x": 3229,
+   "z": 132.4,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "chair",
+   "x": 3224.2,
+   "z": 135.6,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "loot_drawer",
+   "x": 3233.6,
+   "z": 139,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "rug",
+   "x": 3227,
+   "z": 136.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "picture",
+   "x": 3234.9,
+   "z": 133,
+   "rot": 270,
+   "y": 6.5,
+   "zone": "A"
+  },
+  {
+   "name": "loot_locker",
+   "x": 3191.8,
+   "z": 130.4,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "loot_locker",
+   "x": 3197.6,
+   "z": 130.4,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "press",
+   "x": 3179,
+   "z": 158,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "generator",
+   "x": 3185,
+   "z": 158,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "conveyor",
+   "x": 3204.2,
+   "z": 158,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "hopper",
+   "x": 3218,
+   "z": 158,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "workbench",
+   "x": 3194,
+   "z": 173.1,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "workbench",
+   "x": 3206,
+   "z": 173.1,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "crates",
+   "x": 3192,
+   "z": 148,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "loot_locker",
+   "x": 3166.4,
+   "z": 170,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "shelf_goods",
+   "x": 3233.7,
+   "z": 170,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "pallet",
+   "x": 3218,
+   "z": 149,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "barrels",
+   "x": 3229.4,
+   "z": 147.4,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "A"
+  },
+  {
+   "name": "loot_toolbox",
+   "x": 3206,
+   "z": 173.0,
+   "rot": 180,
+   "y": 3.3,
+   "zone": "A"
+  },
+  {
+   "name": "awning",
+   "x": 3182,
+   "z": 178.6,
+   "rot": 180,
+   "y": 12.2,
+   "zone": "A"
+  },
+  {
+   "name": "awning",
+   "x": 3218,
+   "z": 178.6,
+   "rot": 180,
+   "y": 12.2,
+   "zone": "A"
+  },
+  {
+   "name": "gearbig",
+   "x": 3200,
+   "z": 177.2,
+   "rot": 0,
+   "y": 14.5,
+   "zone": "A"
+  },
+  {
+   "name": "canopy",
+   "x": 3247,
+   "z": 158,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "crates",
+   "x": 3245,
+   "z": 148.4,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "forklift",
+   "x": 3248,
+   "z": 168,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "pallet",
+   "x": 3242,
+   "z": 150,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "pallet",
+   "x": 3252,
+   "z": 158.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "truck",
+   "x": 3268,
+   "z": 156.5,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "cont_red",
+   "x": 3271,
+   "z": 139.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "sandbags",
+   "x": 3264,
+   "z": 173.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "lamp",
+   "x": 3259,
+   "z": 177,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "barrels",
+   "x": 3243,
+   "z": 138.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "B"
+  },
+  {
+   "name": "stack",
+   "x": 3152,
+   "z": 172,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "tank",
+   "x": 3151,
+   "z": 141,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "pipe_str",
+   "x": 3157.6,
+   "z": 141,
+   "rot": 0,
+   "y": 9.0,
+   "zone": "C"
+  },
+  {
+   "name": "sandbags",
+   "x": 3133,
+   "z": 158,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "barrels",
+   "x": 3128,
+   "z": 173,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "lamp",
+   "x": 3161.5,
+   "z": 163,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "log",
+   "x": 3118,
+   "z": 160,
+   "rot": 70,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "barrier",
+   "x": 3128,
+   "z": 150,
+   "rot": 100,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "tires",
+   "x": 3176,
+   "z": 124.6,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "crates",
+   "x": 3222,
+   "z": 123.6,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "C"
+  },
+  {
+   "name": "post_kem",
+   "x": 3236,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "post_kem",
+   "x": 3236,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "post_kem",
+   "x": 3268,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "post_kem",
+   "x": 3268,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_door",
+   "x": 3240,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3240,
+   "z": 250,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3248,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3248,
+   "z": 250,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3256,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3256,
+   "z": 250,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3264,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_door",
+   "x": 3264,
+   "z": 250,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3236,
+   "z": 230,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3268,
+   "z": 230,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3236,
+   "z": 238,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_window",
+   "x": 3268,
+   "z": 238,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3236,
+   "z": 246,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3268,
+   "z": 246,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3252,
+   "z": 230,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_door",
+   "x": 3252,
+   "z": 238,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "wall_kem_solid",
+   "x": 3252,
+   "z": 246,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "floor_32",
+   "x": 3252,
+   "z": 238,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "roof_32_lam",
+   "x": 3252,
+   "z": 238,
+   "rot": 0,
+   "y": 12.0,
+   "zone": "D"
+  },
+  {
+   "name": "table",
+   "x": 3241.5,
+   "z": 241.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "chair",
+   "x": 3241.5,
+   "z": 244.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "shelf_books",
+   "x": 3246.5,
+   "z": 248.0,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "loot_drawer",
+   "x": 3238.5,
+   "z": 245,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "bed",
+   "x": 3264.2,
+   "z": 231.8,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "fridge",
+   "x": 3254.7,
+   "z": 228.7,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "stove",
+   "x": 3258.2,
+   "z": 228.7,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "loot_cabinet",
+   "x": 3254.7,
+   "z": 245.6,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "cont_blue",
+   "x": 3220,
+   "z": 204.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "cont_open",
+   "x": 3248,
+   "z": 205,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "cont_red",
+   "x": 3284,
+   "z": 214,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "cont_green",
+   "x": 3216,
+   "z": 233,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "tank",
+   "x": 3224,
+   "z": 270,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "ruin_wall",
+   "x": 3252,
+   "z": 268,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "rubble",
+   "x": 3262.5,
+   "z": 270,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "crates",
+   "x": 3276,
+   "z": 238,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "barrels",
+   "x": 3240,
+   "z": 262,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "tires",
+   "x": 3272,
+   "z": 256,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "barrier",
+   "x": 3205,
+   "z": 222,
+   "rot": 80,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "pallet",
+   "x": 3266,
+   "z": 205,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "lamp",
+   "x": 3232,
+   "z": 222,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "sandbags",
+   "x": 3203,
+   "z": 199.5,
+   "rot": 20,
+   "y": 0.0,
+   "zone": "D"
+  },
+  {
+   "name": "gate_post",
+   "x": 3172,
+   "z": 226,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "gate_post",
+   "x": 3172,
+   "z": 246,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "gate_sign",
+   "x": 3172,
+   "z": 236,
+   "rot": 90,
+   "y": 11.5,
+   "zone": "E"
+  },
+  {
+   "name": "barrier",
+   "x": 3172,
+   "z": 214,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "barrier",
+   "x": 3172,
+   "z": 203,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "barrier",
+   "x": 3172,
+   "z": 280,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "post_son",
+   "x": 3140,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "post_son",
+   "x": 3140,
+   "z": 274,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "post_son",
+   "x": 3164,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "post_son",
+   "x": 3164,
+   "z": 274,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_window",
+   "x": 3144,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_solid",
+   "x": 3144,
+   "z": 274,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_door",
+   "x": 3152,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_window",
+   "x": 3152,
+   "z": 274,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_solid",
+   "x": 3160,
+   "z": 250,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_solid",
+   "x": 3160,
+   "z": 274,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_solid",
+   "x": 3140,
+   "z": 254,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_window",
+   "x": 3164,
+   "z": 254,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_window",
+   "x": 3140,
+   "z": 262,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_door",
+   "x": 3164,
+   "z": 262,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_solid",
+   "x": 3140,
+   "z": 270,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "wall_son_solid",
+   "x": 3164,
+   "z": 270,
+   "rot": 270,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "floor_24",
+   "x": 3152,
+   "z": 262,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "roof_24_san",
+   "x": 3152,
+   "z": 262,
+   "rot": 0,
+   "y": 12.0,
+   "zone": "E"
+  },
+  {
+   "name": "table",
+   "x": 3146,
+   "z": 268,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "chair",
+   "x": 3146,
+   "z": 264.8,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "loot_locker",
+   "x": 3142.3,
+   "z": 256,
+   "rot": 90,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "counter",
+   "x": 3158,
+   "z": 271.6,
+   "rot": 180,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "loot_ammo",
+   "x": 3158,
+   "z": 271.4,
+   "rot": 180,
+   "y": 3.9,
+   "zone": "E"
+  },
+  {
+   "name": "bus",
+   "x": 3120,
+   "z": 210,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "truck",
+   "x": 3150,
+   "z": 210,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "car_blue",
+   "x": 3112,
+   "z": 230,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "car_red",
+   "x": 3112,
+   "z": 244,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "car_yellow",
+   "x": 3112,
+   "z": 258,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "cont_green",
+   "x": 3140,
+   "z": 233,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "pump",
+   "x": 3162,
+   "z": 222,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "tires",
+   "x": 3128,
+   "z": 247,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "tires",
+   "x": 3124,
+   "z": 222,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "barrels",
+   "x": 3134,
+   "z": 284,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "crates",
+   "x": 3158,
+   "z": 284,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "lamp",
+   "x": 3168,
+   "z": 250.5,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  },
+  {
+   "name": "sandbags",
+   "x": 3158,
+   "z": 196,
+   "rot": 0,
+   "y": 0.0,
+   "zone": "E"
+  }
+ ],
+ "cho_dat": [
+  {
+   "kind": "hom+",
+   "x": 3169.6,
+   "z": 134.2,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3184.6,
+   "z": 141.4,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3178,
+   "z": 139.2,
+   "zone": "A"
+  },
+  {
+   "kind": "hom+",
+   "x": 3230.8,
+   "z": 139,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3214.2,
+   "z": 130.6,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3191.8,
+   "z": 132.6,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3197.6,
+   "z": 132.6,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3168.2,
+   "z": 170,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3206,
+   "z": 170.4,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3232.2,
+   "z": 170,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3166.4,
+   "z": 147,
+   "zone": "A"
+  },
+  {
+   "kind": "hom",
+   "x": 3240.9,
+   "z": 245,
+   "zone": "D"
+  },
+  {
+   "kind": "hom+",
+   "x": 3257.4,
+   "z": 245.6,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3264.2,
+   "z": 237.4,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3144.2,
+   "z": 256,
+   "zone": "E"
+  },
+  {
+   "kind": "hom+",
+   "x": 3158,
+   "z": 269.4,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3248.6,
+   "z": 151.6,
+   "zone": "B"
+  },
+  {
+   "kind": "hom",
+   "x": 3247,
+   "z": 163.6,
+   "zone": "B"
+  },
+  {
+   "kind": "hom",
+   "x": 3262.4,
+   "z": 152,
+   "zone": "B"
+  },
+  {
+   "kind": "hom",
+   "x": 3273.6,
+   "z": 158,
+   "zone": "B"
+  },
+  {
+   "kind": "hom",
+   "x": 3264,
+   "z": 171.4,
+   "zone": "B"
+  },
+  {
+   "kind": "hom",
+   "x": 3239.6,
+   "z": 138.5,
+   "zone": "B"
+  },
+  {
+   "kind": "hom",
+   "x": 3141,
+   "z": 160,
+   "zone": "C"
+  },
+  {
+   "kind": "hom",
+   "x": 3152,
+   "z": 164.4,
+   "zone": "C"
+  },
+  {
+   "kind": "hom",
+   "x": 3129.4,
+   "z": 169.4,
+   "zone": "C"
+  },
+  {
+   "kind": "hom",
+   "x": 3176,
+   "z": 122.4,
+   "zone": "C"
+  },
+  {
+   "kind": "hom",
+   "x": 3222,
+   "z": 121,
+   "zone": "C"
+  },
+  {
+   "kind": "hom",
+   "x": 3120.4,
+   "z": 160.6,
+   "zone": "C"
+  },
+  {
+   "kind": "hom",
+   "x": 3264.6,
+   "z": 207.6,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3220,
+   "z": 210.4,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3221.8,
+   "z": 240,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3289.8,
+   "z": 214,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3224,
+   "z": 260.8,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3252,
+   "z": 270.4,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3276,
+   "z": 241.6,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3272,
+   "z": 258.4,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3246.2,
+   "z": 264,
+   "zone": "D"
+  },
+  {
+   "kind": "hom",
+   "x": 3140,
+   "z": 238.8,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3120,
+   "z": 216,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3150,
+   "z": 215.4,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3112,
+   "z": 235.2,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3128,
+   "z": 249.4,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3134,
+   "z": 281.2,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3158,
+   "z": 287.6,
+   "zone": "E"
+  },
+  {
+   "kind": "hom",
+   "x": 3165.4,
+   "z": 222,
+   "zone": "E"
+  },
+  {
+   "kind": "linh",
+   "x": 3176,
+   "z": 137,
+   "zone": "A"
+  },
+  {
+   "kind": "linh",
+   "x": 3222,
+   "z": 140.6,
+   "zone": "A"
+  },
+  {
+   "kind": "linh",
+   "x": 3200,
+   "z": 138,
+   "zone": "A"
+  },
+  {
+   "kind": "linh",
+   "x": 3170,
+   "z": 152,
+   "zone": "A"
+  },
+  {
+   "kind": "linh",
+   "x": 3192,
+   "z": 166,
+   "zone": "A"
+  },
+  {
+   "kind": "linh",
+   "x": 3228,
+   "z": 164,
+   "zone": "A"
+  },
+  {
+   "kind": "linh",
+   "x": 3247.5,
+   "z": 232,
+   "zone": "D"
+  },
+  {
+   "kind": "linh",
+   "x": 3259,
+   "z": 240,
+   "zone": "D"
+  },
+  {
+   "kind": "linh",
+   "x": 3152,
+   "z": 258,
+   "zone": "E"
+  },
+  {
+   "kind": "linh",
+   "x": 3246,
+   "z": 154,
+   "zone": "B"
+  },
+  {
+   "kind": "linh",
+   "x": 3276,
+   "z": 158,
+   "zone": "B"
+  },
+  {
+   "kind": "linh",
+   "x": 3279,
+   "z": 150,
+   "zone": "B"
+  },
+  {
+   "kind": "linh",
+   "x": 3138,
+   "z": 156,
+   "zone": "C"
+  },
+  {
+   "kind": "linh",
+   "x": 3200,
+   "z": 121,
+   "zone": "C"
+  },
+  {
+   "kind": "linh",
+   "x": 3232,
+   "z": 214,
+   "zone": "D"
+  },
+  {
+   "kind": "linh",
+   "x": 3270,
+   "z": 222,
+   "zone": "D"
+  },
+  {
+   "kind": "linh",
+   "x": 3240,
+   "z": 272,
+   "zone": "D"
+  },
+  {
+   "kind": "linh",
+   "x": 3166,
+   "z": 236,
+   "zone": "E"
+  },
+  {
+   "kind": "linh",
+   "x": 3132,
+   "z": 222,
+   "zone": "E"
+  },
+  {
+   "kind": "linh",
+   "x": 3124,
+   "z": 266,
+   "zone": "E"
+  },
+  {
+   "kind": "linh",
+   "x": 3176,
+   "z": 190,
+   "zone": "E"
+  }
+ ],
+ "so_mon": 188,
+ "tam_giac": 33500
+}
