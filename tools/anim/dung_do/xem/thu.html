@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0"><canvas id=cv></canvas><script src="three.min.js"></script><script src=dang.js></script><script src=dien.js></script><script src=may.js></script><script>
+window.anh=async(ds,w,h,g0)=>{const M=await (await fetch('mon.json')).json(),O=await (await fetch('ong.json')).json();window.S=window.S||May.canh(document.getElementById('cv'));const{R,C}=S,T=THREE;if(!window.nv){window.nv=May.nhanVat();C.add(nv.goc,nv.bay);window.Q=May.chuanDang(DANG);window.kho={}}
+const n=ds.length;R.setSize(w*n,h*2,false);R.setScissorTest(true);const cam=new T.PerspectiveCamera(65,w/h,.1,100),c2=new T.PerspectiveCamera(34,w/h,.1,100);
+for(let i=0;i<n;i++){const[ma,t,di]=ds[i],H=HOAT[MON[ma][1]];nv.di=di||0;const c0=nv.J['cam'+H.tay];
+if(!kho[ma])kho[ma]=O[ma]?await May.dungOng(O[ma]):await May.dungMon(M[ma]);
+if(nv.mon!==kho[ma]){nv.J.camP.clear();nv.J.camT.clear();nv.bay.clear();const m=nv.mon=kho[ma];nv.ma=ma;m.position.set(0,0,0);m.rotation.set(0,0,0);May.datMon(m,ma,(O[ma]||M[ma]).co,Q);const g={cuu:.35,tang:.18,an:.22,uong:.2}[MON[ma][1]];c0.position.set(0,-.275-g,0);c0.add(m)}
+May.dat(nv,Q,H,MON[ma][2],t,t*1.1+.12);
+cam.position.set(1.25,6.2,5.2);cam.lookAt(1.25,5,-6);const a=g0===undefined?.36:g0;c2.position.set(-Math.sin(a)*10,4.6,-Math.cos(a)*10);c2.lookAt(0,3.6,0);
+for(const[k,c]of[[1,cam],[0,c2]]){R.setViewport(i*w,k*h,w,h);R.setScissor(i*w,k*h,w,h);R.render(C,c)}}return document.getElementById('cv').toDataURL('image/jpeg',.9)}</script>
