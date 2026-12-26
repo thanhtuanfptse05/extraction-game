@@ -117,7 +117,7 @@ def _mc(zt,zb,w=W,c=.035,ct=.0):
     return [(-w+c,zb),(w-c,zb),(w,zb+c),(w,zt-ct),(w-ct,zt),(-w+ct,zt),(-w,zt-ct),(-w,zb+c)]
 def than_may(B,co):
     """Thân máy thép dập: vỏ rỗng, giếng băng và cửa thoát vỏ khoét thật, khối đuôi có ổ báng, khối trước, ray hông trái, vòng cò."""
-    k=B.loft([(0,_mc(.2,-.25,c=.03)),(2.6,_mc(.2,-.25,c=.03)),(2.74,_mc(.2,-.12,c=.03)),(2.97,_mc(.2,-.12,c=.03))])
+    k=B.loft([(0,_mc(.2,-.25,c=.03,ct=.012)),(2.6,_mc(.2,-.25,c=.03,ct=.012)),(2.74,_mc(.2,-.12,c=.03,ct=.012)),(2.97,_mc(.2,-.12,c=.03,ct=.012))])
     k=B.tru(k,B.hop(.2,2.58,-W+.014,W-.014,-.205,.3))                                                              # lòng thân (vỏ dập dày 1,4 mm)
     k=B.gop(k,B.hop(.2,.62,-W+.01,W-.01,-.25,-.15))                                                                 # chân bộ cò
     rg=KHOP['dan']['rong'];k=B.gop(k,B.hop(X_BANG-rg[0]-.03,X_BANG+rg[0]+.03,-W+.01,W-.01,-.08,-.04))                 # trần giếng băng (gờ dẫn đạn)
@@ -141,15 +141,18 @@ def than_may(B,co):
             _khe(k,X.hop(.2,.208,q*(W-.006),q*.3,-.24,.19,.001))                                                    # mép khối đuôi
             _khe(k,X.hop(2.6,2.608,q*(W-.006),q*.3,-.24,.19,.001))                                                  # mép khối trước
             _khe(k,X.hop(.3,1.45,q*(W-.006),q*.3,.135,.141,.001))                                                   # gân dập dọc trên
+    kh=B.tru(B.dun(H.cham([(.04,-.13),(.3,-.13),(.3,-.03),(.04,-.03)],.03),W-.01,W+.05,vat=.006),B.dun([(.1,-.11),(.24,-.11),(.24,-.065),(.1,-.065)],0,.3))
+    k=B.gop(k,kh)                                                                                                   # khoen dây đeo sau, hông trái
+    for x,z in((1.42,.13),(1.47,-.01)): k=B.tru(k,B.dun(H.cham([(x-.03,z-.025),(x+.03,z-.025),(x+.03,z+.025),(x-.03,z+.025)],.01),-W-.03,-W+.006))   # nấc chặn cần an toàn
     B.ra('than_may','R_thep',k,.004,26000)
     d=None                                                                                                         # đinh tán: ba trên đuôi, bốn quanh khối trước, ba dưới
-    for x,z in((.1,-.05),(.1,.12),(.42,.05),(2.66,.06),(2.66,-.07),(2.84,.02),(2.84,-.06),(.95,-.18),(1.42,.05),(2.3,-.18)):
+    for x,z in((.1,-.05),(.1,.12),(.42,.05),(2.66,.06),(2.66,-.07),(2.84,.02),(2.84,-.06),(.95,-.18),(1.42,.05),(2.3,-.18),(.74,-.22),(1.36,-.22)):
         for q in(-1,1):
             o=_dinh(B,x,z,q*W);d=o if d is None else B.gop(d,o)
     B.ra('dinh','R_thep',d,.003,6000)
 def nap(B):
     """Nắp che bụi: hai vách đứng, đỉnh tròn, gân dập ngang, mép sau tì vào nút lò xo."""
-    def mc(zt,w,zb=.17,n=6): zs=zt-w;return [(-w,zb)]+[(-w*math.cos(math.pi*i/n),zs+w*math.sin(math.pi*i/n)) for i in range(1,n)]+[(w,zb)]
+    def mc(zt,w,zb=.17,n=8): zs=zt-w;return [(-w,zb)]+[(-w*math.cos(math.pi*i/n),zs+w*math.sin(math.pi*i/n)) for i in range(1,n)]+[(w,zb)]
     k=B.loft([(.21,mc(.36,.12)),(.24,mc(.41,.158)),(2.18,mc(.43,.161)),(2.26,mc(.42,.156))])
     k=B.tru(k,B.loft([(.24,mc(.39,.146,.16)),(2.25,mc(.412,.149,.16))]))
     for x in(.78,1.56): k=B.gop(k,B.loft([(x,mc(.438,.167,.2)),(x+.05,mc(.438,.167,.2))]))                        # gân dập ngang
@@ -179,9 +182,12 @@ def tay_cam(B,m):
     """Tay cầm (ảnh mẫu không vẽ; dáng theo súng thật): khối nghiêng, gân dọc hai má, vít đáy."""
     P=[(.66,-.24),(.63,-.4),(.5,-.75),(.39,-1.05),(.32,-1.12),(.04,-1.12),(-.03,-1.06),(.05,-.82),(.17,-.5),(.27,-.24)]
     k=B.dun(H.cham(P,.03),-.135,.135,vat=.03)
-    for q in(-1,1):
+    for q in((-1,1) if m!='R_go' else ()):
         for i in range(4): k=B.tru(k,B.dun([(.5+i*.035-.012,-.43),(.5+i*.035+.012,-.43),(.33+i*.035+.012,-.9),(.33+i*.035-.012,-.9)],*((.127,.3) if q>0 else (-.3,-.127))))
     k=B.tru(k,B.tien([(-1.2,.045),(-1.08,.045)],(.18,0,0),'z',8))
+    if m=='R_go':                                                                                                  # tay cầm gỗ: ốc xuyên ngang hai má, có vân gỗ
+        k=B.gop(k,B.tien([(-.15,.03),(.15,.03)],(.3,0,-.62),'y',8))
+        _go(B,'tay_cam',k,hat=7);return
     B.ra('tay_cam',m,k,.004,9000)
 def thuoc(B):
     """Khối thước ngắm trên khối trước: thân thấp phía sau, gò giữ đuôi ống trích khí, lá thước nằm, con trượt, cần khóa ống."""
@@ -213,6 +219,7 @@ def nong(B,co):
     k=B.gop(k,B.dun([(4.75,0),(4.75,ZK-.02),(4.9,ZK+.05),(5.0,ZK+.03),(5.27,.07),(5.27,0)],-.085,.085,vat=.02))
     k=B.gop(k,B.tien([(4.74,.1),(4.76,.115),(5.22,.115),(5.24,.125),(5.31,.125),(5.32,.1)],n=12))
     k=B.gop(k,B.dun([(4.88,-.06),(4.88,-.17),(5.03,-.17),(5.05,-.06)],-.04,.04,vat=.01))
+    k=B.gop(k,B.tru(B.dun(H.cham([(4.97,.02),(5.17,.02),(5.17,.16),(4.97,.16)],.03),.06,.15,vat=.006),B.dun([(5.01,.05),(5.13,.05),(5.13,.12),(5.01,.12)],.1,.2)))   # khoen dây đeo trước, bên trái
     k=B.tru(k,B.tien([(4.5,.075),(5.4,.075)],n=12))
     B.ra('khoi_khi','R_thep',k,.004,8000)
     B.ra('que_thong','R_thep',B.gop(B.tien([(X_DAI+.12,.022),(5.98,.022)],(0,0,-.14),n=6),B.tien([(5.98,.03),(6.04,.03)],(0,0,-.14),n=6)),.003,1500)
@@ -241,7 +248,7 @@ def than_sung(co):
     bo('co');co_(B)
     bo('lay_bang');lay_bang(B)
     if co.get('op') in('nhua','ray'): bo('tay_cam_nhua');tay_cam(B,'R_nhua')                                   # ốp nhựa, ốp ray đi với tay cầm nhựa đen
-    else: bo('tay_cam');tay_cam(B,'R_bakelit')
+    else: bo('tay_cam');tay_cam(B,'R_go')
     bo('thuoc_ngam');thuoc(B)
     bo('nong');nong(B,co)
     if co.get('dau')!='ruoi_bu': bo('dau_ruoi');B.ra('dau_ruoi','R_thep',dau_ruoi(B),.004,6000)
@@ -437,7 +444,7 @@ PK=dict(bang=dict(go=_quanh(bang_go,'Mount_Stock'),gap=_quanh(bang_gap,'Mount_St
 def _net_than():
     B=Net();than_may(B,{})
 NET={'than_may':_net_than,'nap':_n(nap),'khoa_nong':_n(khoa),'can_an_toan':_n(an_toan),'co':_n(co_),'lay_bang':_n(lay_bang),
-     'tay_cam':lambda:tay_cam(Net(),'R_bakelit'),'tay_cam_nhua':lambda:tay_cam(Net(),'R_nhua'),'thuoc_ngam':_n(thuoc),'nong':lambda:nong(Net(),{}),
+     'tay_cam':lambda:tay_cam(Net(),'R_go'),'tay_cam_nhua':lambda:tay_cam(Net(),'R_nhua'),'thuoc_ngam':_n(thuoc),'nong':lambda:nong(Net(),{}),
      'dau_ruoi':lambda:Net().ra('dau_ruoi','R_thep',dau_ruoi(Net()),.004,6000),
      'bang_go':_n(bang_go,'Mount_Stock'),'bang_gap':_n(bang_gap,'Mount_Stock'),'bang_ong':_n(bang_ong,'Mount_Stock'),
      'op_go':_n(op_go,'Mount_Handguard'),'op_nhua':_n(op_nhua,'Mount_Handguard'),
