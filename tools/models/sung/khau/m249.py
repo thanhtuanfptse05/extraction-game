@@ -5,7 +5,7 @@ ba báng, băng đạn và tay cầm sau đó đổi sang dáng riêng, không t
 bỏ chân chống khỏi thân; ba ốp là vỏ mỏng rỗng khoét thủng; ba báng, hộp, túi, băng dựng lại theo ảnh phóng to.
 Dáng và số đo đọc từ ảnh mẫu của riêng khẩu này (thiet-ke-2/sung/20-khau/anh-mau/19-m249.png): ảnh được nắn thẳng về mặt phẳng hông
 súng (y = 0 và y = -0,35) rồi đọc bằng lưới 10 mm. Số trong tệp đọc khi còn khai góc máy 38/17 nên thấp hơn ảnh; góc đúng là 33/20
-(đo từ vòng tròn trên 11 ảnh cùng loạt). K_CAO nhân chiều cao lúc ra khối (_cao, _dua); ray, cổ nòng, ổ băng đạn, băng đạn rời giữ cỡ chuẩn.
+(đo từ vòng tròn trên 11 ảnh cùng loạt; đo lại sáu nhóm cạnh ngang ngay trên thân: dốc 25 đến 29 độ, trung bình ra khoảng 34/20; góc 38/17 thì phải là 20 độ). K_CAO nhân chiều cao lúc ra khối (_cao, _dua); ray, cổ nòng, ổ băng đạn, băng đạn rời giữ cỡ chuẩn.
 Mặt sau thân hai bậc (XU nửa trên, XL nửa dưới, bậc ở z = -0,18); z = 0 là trục nòng; miệng nòng ở x = 7,25, chụp lửa gốc tới 7,83.
 1 = 100 mm. Súng thật cùng loại: dài cả báng cố định khoảng 1.040 mm. Bề dày ngang (trục y) là số ước theo súng thật.
 Bộ phận gốc: than_may, nap_nap (nắp nạp, mở lên quanh bản lề trước), thuoc_sau (thước ngắm sau), tay_keo, tay_cam, co,
