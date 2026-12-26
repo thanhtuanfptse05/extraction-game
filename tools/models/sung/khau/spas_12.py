@@ -30,7 +30,6 @@ import khop,khoi_nhe as H,khoi_net as X,phu_kien_net as PN
 
 TEN_KHAU='Khẩu 10: shotgun chiến thuật (kiểu SPAS-12)'
 DAI=7.8
-KIEM_KHOP_CHO={'Mount_Muzzle':'ống đạn chạy song song ngay dưới nòng, đầu ống cách trục nòng 22 mm nên lọt vào vùng dò cổ nòng; cổ nòng vẫn dựng bằng khop.co_nong()'}
 KIEM_LAP_CHO={'pk_dau_mo_vit':'đầu mỏ vịt xòe ngang để tản đạn ghém, đúng kiểu súng thật'}
 LOP='truong'
 VAT_LIEU_RIENG={'R_than':dict(ten='Receiver Steel',kieu='thep',mau='6F7172'),        # thân máy, ốp bơm
@@ -112,18 +111,30 @@ def than_may(B):
     k=B.tru(k,B.dun(H.cham([(1.84,.092),(1.84,-.155),(2.68,-.155),(2.68,.092)],{0:.055,1:.05}),-.4,.115))                      # cửa thoát vỏ
     k=B.tru(k,B.dun(B.lo(1.25,2.0,-.12,.084),-.4,-.09))                                                                          # khe chạy của tay kéo
     k=B.tru(k,B.dun([(2.46,-.17),(2.46,-.12),(2.70,-.12),(2.70,-.17)],-.4,-.2))                                                  # khấc trước cửa
-    k=B.tru(k,B.dun(H.cham([(1.93,-.085),(2.50,-.085),(2.50,.085),(1.93,.085)],.03),-.8,-.50,'z'))                              # cửa nạp đạn
+    k=B.tru(k,B.dun(H.cham([(1.90,-.118),(2.585,-.118),(2.585,.118),(1.90,.118)],.03),-.8,-.24,'z'))                              # cửa nạp đạn, sâu đủ một viên
     if B.net:
         B.khe(k,*[X.hop(1.02,2.86,*sorted((q*.2,q*.3)),-.474,-.468,.001) for q in HAI],*[X.hop(2.49,2.497,*sorted((q*.2,q*.3)),-.7,-.468,.001) for q in HAI])
         for x,z in((1.27,-.50),(1.78,-.52),(2.18,-.42)):
             for q in HAI: k=X.cat(k,X.tien([(-.02,.02),(.02,.02)],(x,q*(W+.012),z),'y',.002),.003)
     B.ra('than','R_than',k,.004,30000)
     B.ra('long','D',B.hop(1.30,2.66,.085,.112,-.15,.085),.006,200)
-    B.ra('nap','R_pk',B.hop(1.96,2.47,-.07,.07,-.53,-.49,.008),.004,1500)
+    B.ra('tran_nap','D',B.hop(1.88,2.60,-.13,.13,-.262,-.236),.006,200)
     for q in HAI: B.oc(.926,q*W,-.389,.036);B.oc(1.481,q*W,-.388,.036)
-    B.ra('nut_phai','R_pk',B.hop(2.637,2.72,-W-.022,-W+.03,-.453,-.36,.010),.003,1500)
     k=B.gop(B.dun(H.cham([(2.30,-.40),(2.30,-.30),(2.52,-.30),(2.52,-.40)],.03),W-.03,W+.016),B.dun(H.cham([(2.33,-.375),(2.33,-.325),(2.42,-.325),(2.42,-.375)],.012),W,W+.036))       # nút nhả khóa nòng, mặt trái
     B.ra('nut_trai','R_pk',k,.003,2500)
+def nap_tiep_dan(B):
+    """Nắp tiếp đạn che cửa nạp dưới bụng: bản lề ngang ở mép sau, đuôi trước gập lên khi ấn viên đạn."""
+    k=B.gop(B.dun(H.cham([(1.915,-.105),(2.57,-.105),(2.57,.105),(1.915,.105)],.025),-.552,-.528,'z',vat=.005),B.tien([(-.112,.022),(.112,.022)],(1.925,0,-.535),'y',8))
+    if B.net: k=X.cat(k,X.dun([(2.10,-.045),(2.46,-.045),(2.50,0),(2.46,.045),(2.10,.045)],-.6,-.546,'z',.003),.003)             # rãnh dẫn viên đạn
+    B.ra('nap','R_pk',k,.0035,4000)
+def nut_khoa(B):
+    """Nút nhả khóa nòng bên phải, trước cửa thoát vỏ: ấn vào trong."""
+    B.ra('nut_phai','R_pk',B.hop(2.637,2.72,-W-.022,-W+.03,-.453,-.36,.010),.003,1500)
+def nut_che_do(B):
+    """Nút đổi chế độ dưới ốp bơm gốc: ấn rồi trượt ốp một nấc."""
+    k=B.hop(3.50,3.70,-.055,.055,-.652,-.60,.012)
+    if B.net: B.khe(k,*[X.hop(3.53+i*.035,3.538+i*.035,-.1,.1,-.7,-.64,.001) for i in range(5)])
+    B.ra('nut','R_pk',k,.003,1500)
 def chan_ray(B): B.ra('chan','R_pk',B.dun([(-.115,.1),(-.115,.15),(-.082,.17),(-.082,.215),(.082,.215),(.082,.17),(.115,.15),(.115,.1)],1.15,2.83,'x'),.005,2000)
 def hop_co(B):
     """Hộp cò và đuôi thân, núm chốt báng hai bên."""
@@ -201,6 +212,8 @@ def op_tren(B):
 def than_sung(co):
     B=Nhe()
     bo('than_may');than_may(B)
+    bo('nap_tiep_dan');nap_tiep_dan(B)
+    bo('nut_khoa');nut_khoa(B)
     bo('ray');chan_ray(B);khop.ray(1.14,2.84,ZR,'R_pk')
     bo('hop_co');hop_co(B)
     if co.get('bang','gap')=='gap': bo('chot_bang');chot_bang(B)
@@ -209,7 +222,7 @@ def than_sung(co):
     bo('khoa_nong');khoa_nong(B)
     bo('nong');nong(B)
     bo('ong_dan');ong_dan(B)
-    if co.get('op','goc')=='goc': bo('op_tren');op_tren(B)
+    if co.get('op','goc')=='goc': bo('op_tren');op_tren(B);bo('nut_che_do');nut_che_do(B)
 
 # ---------------- món riêng: số đo theo tọa độ súng, dời về quanh điểm gắn lúc ra khối ----------------
 def _goc(ten): p=DIEM[ten];return p[0] if isinstance(p[0],(tuple,list)) else p
@@ -396,10 +409,11 @@ def _mon(lop_,c,l):
     def f(): k=TL.get(f'{c}_{l}',(1,(0,0,0),(0,0,0)));MON[c][l](lop_(_goc(khop.CHO.get(c) or CHO_THEM[c]),*k))
     return f
 PK={c:{l:_mon(Nhe,c,l) for l in d} for c,d in MON.items()}
-NET={**{f'{c}_{l}':_mon(Net,c,l) for c,d in MON.items() for l in d},**{f.__name__.rstrip('_'):(lambda f=f:f(Net())) for f in(than_may,hop_co,chot_bang,vong_co,co_,khoa_nong,nong,ong_dan,op_tren)}}
+NET={**{f'{c}_{l}':_mon(Net,c,l) for c,d in MON.items() for l in d},**{f.__name__.rstrip('_'):(lambda f=f:f(Net())) for f in(than_may,nap_tiep_dan,nut_khoa,nut_che_do,hop_co,chot_bang,vong_co,co_,khoa_nong,nong,ong_dan,op_tren)}}
 CAU_HINH={'mac_dinh':[],'bom_gan':['bang_co_dinh','op_gan','cam_ar','kinh_thuoc','dau_rang_cua'],'ray':['op_ray','kinh_holo','dau_mo_vit'],'giam_thanh':['bang_co_dinh','kinh_phan_xa','dau_giam_thanh']}
-THAO=dict(hop_co=(-.35,0,-.5),chot_bang=(-.35,0,.75),cam=(-.5,0,-1.4),vong_co=(.1,0,-1.0),co=(.15,0,-1.8),khoa_nong=(0,0,1.2),ray=(0,0,.6),nong=(1.6,0,.75),ong_dan=(1.0,0,-1.4),op_tren=(.4,0,1.5),op=(.5,0,-1.0),bang=(-1.5,0,0),dau=(2.1,0,.75),kinh=(0,0,1.1))
-MO=dict(khoa_nong=(-.55,0,0),op=(.55,0,0),bang=dict(tam=(.456,0,-.124),truc=(0,1,0),xoay=152))
+TEN_MO='Khóa nòng lùi, ốp đẩy tới, gập báng'
+THAO=dict(nap_tiep_dan=(0,0,-.55),nut_khoa=(0,-.4,0),nut_che_do=(.5,0,-1.45),hop_co=(-.35,0,-.5),chot_bang=(-.35,0,.75),cam=(-.5,0,-1.4),vong_co=(.1,0,-1.0),co=(.15,0,-1.8),khoa_nong=(0,0,1.2),ray=(0,0,.6),nong=(1.6,0,.75),ong_dan=(1.0,0,-1.4),op_tren=(.4,0,1.5),op=(.5,0,-1.0),bang=(-1.5,0,0),dau=(2.1,0,.75),kinh=(0,0,1.1))
+MO=dict(khoa_nong=(-.62,0,0),op=(.62,0,0),nut_che_do=(.62,0,0),nap_tiep_dan=dict(tam=(1.925,0,-.535),truc=(0,1,0),xoay=-20),bang=dict(tam=(.456,0,-.124),truc=(0,1,0),xoay=152))
 # chỗ của từng món trong ảnh mẫu: điểm trên món (tọa độ súng khi đã lắp) và điểm ảnh
 BAY={'bang_co_dinh':((.30,0,-.28),(294.5,386)),'bang_gap':((.45,-.33,-.115),(318,209)),'cam_ar':((.36,0,-1.2),(233,528)),'kinh_thuoc':((1.99,0,.42),(482,165)),'kinh_holo':((1.99,0,.6),(618,168)),'kinh_phan_xa':((1.99,0,.5),(742,212)),
      'op_gan':((5.465,0,ZO),(1104,222)),'op_ray':((5.16,0,-.19),(1031,316)),'dau_noi_dai':((8.32,0,0),(1207,355)),'dau_giam_thanh':((8.5,0,0),(1196,437)),'dau_mo_vit':((8.15,0,0),(1160,522)),'dau_rang_cua':((8.05,0,0),(1131,599)),
