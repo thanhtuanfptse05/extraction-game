@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch này dựng cả game theo [Bản thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) (D-001 đến D-135), đi thẳng từ code đang có tới bản ra mắt, không còn chặng prototype (D-031). Game chia thành 10 giai đoạn, từ GĐ0 đến GĐ9; mỗi giai đoạn kết thúc bằng một bản chơi được để Tuán thử.
+Kế hoạch này dựng cả game theo [Bản thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) (D-001 đến D-138), đi thẳng từ code đang có tới bản ra mắt, không còn chặng prototype (D-031). Game chia thành 10 giai đoạn, từ GĐ0 đến GĐ9; mỗi giai đoạn kết thúc bằng một bản chơi được để Tuán thử.
 
 Trong phạm vi: mọi luật của 14 mục thiết kế, trên PC và điện thoại, tiếng Anh và tiếng Việt viết tay, PvE trước rồi PvP, phần kiếm tiền, test kín rồi mở công khai.
 
@@ -137,7 +137,7 @@ Hai luật Tuán chọn cho phần này: kinh tế khắt khe, chết là lùi m
 - GĐ5.1 Khung kẻ địch đầy đủ: dấu nghi ngờ và phát hiện, lính giữ vị trí và gọi đồng bọn, mất dấu quay về, giáp và đạn của lính, cấp xuyên và lớp vỏ của quái, trạng thái xấu, thanh máu sau khi trúng (D-008, D-019, D-021, D-025).
 - GĐ5.2 (bỏ) Ban đêm: Tuán bỏ hẳn ngày 25/12/2026, trời luôn sáng (D-117). Code ngày đêm và đèn của GĐ1.5 còn trong repo, gỡ khi làm GĐ4 hoặc GĐ5.
 - GĐ5.3 Khung map: điểm vào ngẫu nhiên, trại lớn cố định, trại nhỏ ngẫu nhiên, khu nhiệm vụ, điểm rút, rìa map, bảng tỉ lệ đồ theo vật chứa (D-006, D-009). Địa hình và cách đặt vật cản phải lo phần che khuất tầm nhìn, vì người chơi không còn vùng nhìn giới hạn (Tuán quyết ngày 22/12).
-- GĐ5.4 Map đầu tiên: map Hồ Marlow đã làm sớm và làm lại xong ngày 26/12/2026 (PR 175). Còn lại cho GĐ5: thiết kế từng kiểu lính, quái và hành vi của chúng, nhiệm vụ gắn với map, trần và sàn thật.
+- GĐ5.4 Map đầu tiên: map Hồ Marlow đã làm sớm và làm lại xong ngày 26/12/2026 (PR 175, đã vào `main`). Còn lại cho GĐ5: thiết kế từng kiểu lính, quái và hành vi của chúng, nhiệm vụ gắn với map, trần và sàn thật.
 
 Điều kiện xong: vòng chơi thử với 3 đến 5 người trên map thật; đo thời gian trung bình một trận (D-008 cần số này).
 
@@ -196,7 +196,7 @@ Phân vai giữ như `CLAUDE.md`: Codex chỉ dựng hình khối theo brief; k�
 
 | Loại | Phong cách | Nằm ở |
 | --- | --- | --- |
-| Môi trường của map | Bộ `faceted-clay-daylight` 0.2.0: khối đẽo mặt phẳng, đất sét lì, không viền | `style/` (sau PR 174) |
+| Môi trường của map | Bộ `faceted-clay-daylight` 0.2.0: khối đẽo mặt phẳng, đất sét lì, không viền | `style/` |
 | Icon mọi món | Kiểu B: hoạt hình, viền đậm (D-110) | `docs/design/model/khung-icon.md` |
 | Giáp, mũ, balo, ống tiêm, đồ bậc 7 | Màu phẳng, viền đậm (D-111, D-119) | `docs/design/model/khung-*.md` |
 | Súng, đồ ném, cận chiến | Khối vát cạnh sắc, không viền (D-125, D-129) | `khung-sung.md`, `khung-do-nem.md` |

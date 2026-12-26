@@ -361,7 +361,7 @@ Quái riêng của từng map sẽ có món riêng khi thiết kế quái ở G�
 | Mã | Tên | Tên tiếng Anh | Bậc | Dùng để | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | Q1 | Thịt sống | Raw meat | 1 | Nấu ở bếp, hoặc bán | Có sẵn |
-| Q2 | Xương | Bone | 1 | Bán, hoặc tháo ở trạm tách đồ | Có sẵn |
+| Q2 | Xương | Bone | 1 | Bán, hoặc dùng để chế đồ | Có sẵn |
 | Q3 | Da thú | Hide | 1 | Làm da thuộc, hoặc bán | Có sẵn |
 | Q4 | Răng thú | Teeth | 2 | Bán | Có sẵn |
 

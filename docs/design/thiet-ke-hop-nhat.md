@@ -1,6 +1,6 @@
 # Bản thiết kế hợp nhất
 
-> **Bản chép ngày 26/12/2026** từ tài liệu gốc https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo (chỉ mở được bằng tài khoản của Tuán). Đọc ở đây là đủ, không cần mở bản gốc. Không sửa luật trong tệp này: quyết định mới ghi vào `docs/design/quyet-dinh-moi.md`. Nội dung tới D-130. Từ D-131 đến D-135 (hoạt ảnh và trọng lượng súng, hòm loot) chỉ có trong `nhat-ky-quyet-dinh.md`; số và luật chỉnh súng ngày 26/12 ở `docs/tasks/GD4-chinh-sung.md` (PR 177). Vênh nhau thì bản mới hơn đúng.
+> **Bản chép ngày 26/12/2026** từ tài liệu gốc https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo (chỉ mở được bằng tài khoản của Tuán). Đọc ở đây là đủ, không cần mở bản gốc. Không sửa luật trong tệp này: quyết định mới ghi vào `docs/design/quyet-dinh-moi.md`. Cập nhật tới D-138, trừ D-131 đến D-135 (hoạt ảnh và trọng lượng súng, hòm loot) chỉ có trong `nhat-ky-quyet-dinh.md`; số và luật chỉnh súng ở `docs/tasks/GD4-chinh-sung.md`. Vênh nhau thì bản mới hơn đúng.
 
 19 thg 12, 2026
 
@@ -315,11 +315,14 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 ### Mua bán với NPC
 
 - NPC linh tinh là NPC duy nhất mua đồ; năm NPC còn lại chỉ bán (D-015, D-037).
-- Giá cố định. Món NPC bán ra có giá gấp đôi giá NPC mua lại món đó. Mua bán với NPC không mất phí (D-015).
+- Món NPC bán ra có giá gấp đôi giá NPC mua lại món đó; mức gấp đôi là số mặc định, chỉnh được trong menu dev (D-015, D-136, D-137). Người chơi mua bán với NPC theo giá cố định, không mất phí (D-015).
 - Hàng có sẵn, không giới hạn số lượng; riêng một vài món là hàng giới hạn kiểu kỷ niệm hoặc theo mùa (D-015).
 - Hàng mở dần theo nhiệm vụ. Người chơi vẫn thấy gần như đầy đủ danh mục, món chưa mở ghi là khóa. Có ba mức quan hệ: xa lạ, quen thuộc, tin tưởng, tính riêng cho từng NPC; lên mỗi mức chỉ cần làm 1 hoặc 2 nhiệm vụ ngắn (D-015).
 - Đồ có cấp (giáp, đạn, đồ sửa giáp): NPC bán tới cấp 5. Cấp 6 có qua nhiệm vụ chuyên biệt hoặc tự chế. Cấp 7 cực hiếm; các trường hợp có đồ cấp 7 để khi làm map và nhiệm vụ. NPC không bán ra cấp 6 và cấp 7 nhưng vẫn mua lại (D-015, D-020, D-054). Luật bán tới cấp 5 chỉ áp cho ba loại có cấp này; balo, đồ y tế và các món chỉ có bậc thì NPC có thể bán cả bậc 6 và 7 (D-075).
 - NPC vũ khí bán đủ mọi khẩu súng, mở dần theo mức quan hệ. Súng tốt chỉ bị chặn bởi giá và trần giá trị của map (D-047).
+- NPC bán đủ cấp 1 đến 5 của nhóm hàng mình, mở dần theo mức quan hệ. NPC vũ khí bán cả đồ ném tự chế, giá đắt để tự chế mới lợi (D-138).
+- Tự chế thường rẻ hơn mua 1/4, có món tới 2/4. Giá từng món, hàng của từng NPC và công thức chế nằm ở [Mạng lưới đồ vật](GD4/kinh-te/bang-gia.md), đang là bản thử (D-137, D-138).
+- Thẻ món ghi giá bán và danh sách vật liệu tháo ra, không quy vật liệu ra tiền (D-137).
 - Mọi món đều bán được cho NPC, trừ đồ mang mác khóa. Đồ mác khóa, ví dụ đồ khởi đầu, không bán được và không trao đổi được giữa người chơi (D-015).
 - Món đã mòn bán cho NPC thì giá giảm theo độ bền còn lại và độ bền tối đa còn lại; mức giảm là thông số tạm (D-020, D-053).
 

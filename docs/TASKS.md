@@ -95,16 +95,18 @@ Game Dev riêng tư chạy main 0da55b7 (GĐ3.0 đến GĐ3.13) từ 00:15 ngày
 
 ## GĐ4. Hệ item thật, kinh tế và tiến trình (Tuán xác nhận phạm vi 24/12)
 
-Bản yêu cầu: docs/design/GD4/ban-yeu-cau.md. Thiết kế và duyệt hết rồi mới code; chưa dòng code nào của GĐ4 vào main.
+Bản yêu cầu: docs/design/GD4/ban-yeu-cau.md. Thiết kế và duyệt hết rồi mới code; riêng phần súng Tuán cho làm trước.
 
 | Mã | Việc | Ai | Trạng thái | Phiếu / brief |
 |---|---|---|---|---|
-| GĐ4-TK1 | Đồ sưu tầm, vật liệu, tiền: danh mục, icon, model | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/do-suu-tam.md |
-| GĐ4-TK2 | Đồ tiêu hao: danh mục, icon, model, hoạt ảnh | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/do-tieu-hao.md |
-| GĐ4-TK3 | Trang bị: giáp, mũ, balo, túi đeo ngực, đồ sửa | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/trang-bi.md |
-| GĐ4-TK4 | Đồ ném và cận chiến | Claude | Đã duyệt, chờ merge (PR 174) | docs/design/GD4/danh-muc/do-nem-can-chien.md |
-| GĐ4-TK5 | 20 khẩu súng, phụ kiện: model, hoạt ảnh, đưa vào Roblox | Claude | Đang làm (PR 176) | docs/demos/GD4-dua-sung-vao-game.md (trong PR 176) |
-| GĐ4-SÚNG | Chỉ số súng, phụ kiện, menu chỉnh súng | Codex hoặc Claude | Phiếu chờ duyệt (PR 177) | docs/tasks/GD4-chinh-sung.md (trong PR 177) |
-| GĐ4-TK6 | Kinh tế: thương nhân, bàn chế, công thức, giá, nhiệm vụ, kỹ năng, khu y tế, quán rượu | Chưa giao | Chờ xong súng | docs/design/GD4/can-cu-ban-npc.md |
+| GĐ4-TK1 | Đồ sưu tầm, vật liệu, tiền: danh mục, icon, model | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/do-suu-tam.md |
+| GĐ4-TK2 | Đồ tiêu hao: danh mục, icon, model, hoạt ảnh | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/do-tieu-hao.md |
+| GĐ4-TK3 | Trang bị: giáp, mũ, balo, túi đeo ngực, đồ sửa | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/trang-bi.md |
+| GĐ4-TK4 | Đồ ném và cận chiến | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/do-nem-can-chien.md |
+| GĐ4-SÚNG-VÀO | 20 khẩu súng, phụ kiện: model, hoạt ảnh, đưa vào Roblox | Claude | Vào main (PR 176), chờ chạy thử | docs/demos/GD4-dua-sung-vao-game.md |
+| GĐ4-SÚNG | Chỉ số súng, phụ kiện, menu chỉnh súng | Codex hoặc Claude | Code xong (PR 179), chờ merge và chạy thử | docs/tasks/GD4-chinh-sung.md |
+| GĐ4-KINH TẾ | Giá trị, hàng NPC, công thức chế, đồ tháo ra | Claude | Bản thử đã duyệt (PR 180), chờ merge | docs/tasks/GD4-kinh-te.md |
+| GĐ4-MENU-DEV | Menu dev chung: phần Đồ vật và Kinh tế | Chưa giao | Bản vẽ đã duyệt, phiếu chờ duyệt (PR 180) | docs/demos/GD4-menu-dev.md |
+| GĐ4-TK6 | Rương kho, tỷ lệ hòm, nguồn đồ cấp 7, nhiệm vụ, nâng cấp bàn, kỹ năng, khu y tế, quán rượu | Chưa giao | Chưa thiết kế | docs/design/GD4/can-cu-ban-npc.md |
 | GĐ4.0 đến GĐ4.6 | Code GĐ4 | Chưa giao | Chờ thiết kế GĐ4 duyệt hết | docs/ke-hoach-trien-khai.md |
-| MAP | Làm lại map Hồ Marlow và hòm loot (làm sớm cho GĐ5) | Claude | Xong ở Map Test 1, chờ merge (PR 175) | |
+| MAP | Làm lại map Hồ Marlow và hòm loot (làm sớm cho GĐ5) | Claude | Vào main (PR 175); chưa bật ở game Dev | |
