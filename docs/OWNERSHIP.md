@@ -46,6 +46,10 @@ Thêm món vào kit hay bảng loot thì nhắn luồng điều phối.
 
 Trong GĐ2: `Data/RoomObjects.luau` do luồng Điều phối và triển khai GĐ2 giữ; `Data/Kit.luau` (gói khởi đầu) do luồng GĐ2 phòng riêng và rương kho giữ. Các file khác giữ như bảng trên, cần sửa thì nhắn luồng điều phối GĐ2.
 
+### Việc GĐ4-SÚNG giao được cho Codex
+
+Trên nhánh `codex/gd4-sung-*`, Codex được sửa thêm `src/`, `tests/`, `docs/CHANGELOG-contracts.md`, `docs/tasks/GD4-chinh-sung.md`, `docs/demos/GD4-chinh-sung.md`, `docs/demos/bang-chung/GD4-SUNG/` và `docs/design/GD4/`, theo brief `docs/tasks/GD4-chinh-sung.md`. Mỗi lúc chỉ một bên làm việc này.
+
 ### File giữ thư mục trống
 
 File `.gitkeep` và `init.meta.json` (giữ thư mục trống) ai thêm cũng được.
