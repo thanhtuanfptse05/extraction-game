@@ -12,6 +12,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Button = require(script.Parent.Kit.Button)
 local DevBits = require(script.Parent.DevBits)
+local DevCollectibleIcons = require(script.Parent.DevCollectibleIcons)
 local DevMenu = require(script.Parent.DevMenu)
 local Label = require(script.Parent.Kit.Label)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -254,14 +255,20 @@ local function card(entry: Data.Entry, parent: Instance, choose: () -> ()): (boo
 		rainbow.Parent = bar
 	end
 	local icon = Spawner.icon(entry.def.id)
-	if icon then
-		local picture = Instance.new("ImageLabel")
+	local picture = Instance.new("ImageLabel")
+	local hasPicture = DevCollectibleIcons.apply(picture, entry.code)
+	if not hasPicture and icon then
 		picture.Image = icon
+		hasPicture = true
+	end
+	if hasPicture then
 		picture.BackgroundTransparency = 1
 		picture.Size = UDim2.new(1, -8, 1, -18)
 		picture.Position = UDim2.fromOffset(4, 2)
 		picture.ScaleType = Enum.ScaleType.Fit
 		picture.Parent = cell
+	else
+		picture:Destroy()
 	end
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
@@ -269,12 +276,12 @@ local function card(entry: Data.Entry, parent: Instance, choose: () -> ()): (boo
 	label.FontFace = Label.font("tiny")
 	label.TextSize = Label.textSize("tiny")
 	label.TextWrapped = true
-	label.Size = if icon then UDim2.new(1, -6, 0, 13) else UDim2.new(1, -6, 1, -12)
-	label.Position = if icon then UDim2.new(0, 3, 1, -20) else UDim2.fromOffset(3, 2)
+	label.Size = if hasPicture then UDim2.new(1, -6, 0, 13) else UDim2.new(1, -6, 1, -12)
+	label.Position = if hasPicture then UDim2.new(0, 3, 1, -20) else UDim2.fromOffset(3, 2)
 	label.Parent = cell
 	cell.Activated:Connect(choose)
 	return function(selected: boolean, edited: boolean, name: string)
-		label.Text = if icon then entry.code else name
+		label.Text = if hasPicture then entry.code else name
 		outline.Color = if selected then Color3.fromHex(Tokens.color.accent) else OUTLINE
 		outline.Thickness = if selected then 4 else 2
 		cell.BackgroundColor3 = if edited then DevBits.CHANGED else PAPER
@@ -295,6 +302,8 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
 	local name = message(content, 4)
+	local noMatches = message(content, 4)
+	noMatches.setKey("dev.no_items")
 	local info = message(content, 5)
 	local actions = DevBits.row("Actions", 6, 6, true, content)
 	local setQuantity: (number) -> ()
@@ -524,6 +533,7 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 		end
 		hasSelection = first ~= nil
 		name.instance.Visible = first ~= nil
+		noMatches.instance.Visible = first == nil
 		info.instance.Visible = first ~= nil
 		actions.Visible = first ~= nil
 		grid.CanvasPosition = Vector2.zero
@@ -543,6 +553,8 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 		})
 	end
 	query:GetPropertyChangedSignal("Text"):Connect(filter)
+	local unsubscribe = Text.onLanguageChanged(filter)
+	content.Destroying:Connect(unsubscribe)
 	filter()
 	return { refresh = refresh }
 end
@@ -599,11 +611,12 @@ function Panels.economy(host: DevMenu.Host, send: Send, view: View): DevMenu.Bui
 	)
 	local summary = message(content, 5)
 	local leaks = message(content, 6)
-	local exchange = field(content, "Exchange", 92, 7, "dev.json")
+	local leakItems = message(content, 7)
+	local exchange = field(content, "Exchange", 92, 8, "dev.json")
 	exchange.MultiLine = true
 	exchange.TextWrapped = true
 	exchange.TextYAlignment = Enum.TextYAlignment.Top
-	local row = DevBits.row("ExchangeActions", 8, 6, true, content)
+	local row = DevBits.row("ExchangeActions", 9, 6, true, content)
 	button(row, "Export", "tune.export", 1, function()
 		exchange.Text = HttpService:JSONEncode(DevEconomy.get())
 		exchange:CaptureFocus()
@@ -625,9 +638,16 @@ function Panels.economy(host: DevMenu.Host, send: Send, view: View): DevMenu.Bui
 				count += 1
 			end
 			summary.setKey("dev.current", { count = count })
-			local leakCount = DevEconomy.priceLeaks(DevEconomy.get())
+			local leakCount, codes = DevEconomy.priceLeaks(DevEconomy.get())
 			leaks.setKey("dev.leaks", { count = leakCount })
 			leaks.setColor(if leakCount > 0 then Color3.fromHex("#B83232") else INK)
+			local names: { string } = {}
+			for _, code in codes do
+				local entry = DevEconomy.byCode[code]
+				table.insert(names, if entry then `{Text.get(entry.def.nameKey)} ({code})` else code)
+			end
+			leakItems.instance.Visible = leakCount > 0
+			leakItems.setValue(table.concat(names, ", "))
 			refreshFooter()
 			refreshToggle(view.enabled)
 		end,

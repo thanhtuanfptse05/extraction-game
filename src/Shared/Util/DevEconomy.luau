@@ -157,7 +157,7 @@ local function cost(parts: { Data.Part }, prices: { [string]: number }, counts: 
 end
 
 -- Ước tính trên công thức demo đã xuất hiện tại, trước khi hệ mua và chế được nối vào game.
-function DevEconomy.priceLeaks(draft: Draft): number
+function DevEconomy.priceLeaks(draft: Draft): (number, { string })
 	local prices: { [string]: number } = {}
 	local cheapest: { [string]: number } = {}
 	for code, rule in trade do
@@ -182,7 +182,7 @@ function DevEconomy.priceLeaks(draft: Draft): number
 			break
 		end
 	end
-	local leaks = 0
+	local leaks: { string } = {}
 	for code, rule in trade do
 		local edit = draft.rieng[code]
 		local value = if edit and edit.v ~= nil then edit.v else rule.value
@@ -196,10 +196,11 @@ function DevEconomy.priceLeaks(draft: Draft): number
 				)
 			)
 		then
-			leaks += 1
+			table.insert(leaks, code)
 		end
 	end
-	return leaks
+	table.sort(leaks)
+	return #leaks, leaks
 end
 
 function DevEconomy.lootSettings(): DevCrates.Settings

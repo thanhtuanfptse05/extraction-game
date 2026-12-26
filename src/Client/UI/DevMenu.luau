@@ -159,6 +159,8 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		fill.Parent = content
 
 		local area = content
+		local selectSection: (number) -> ()
+		local chips: { DevBits.Chip } = {}
 		if #sections > 1 then
 			local row = DevBits.row("Sections", 1, 5, compact, content)
 			area = Instance.new("Frame")
@@ -193,28 +195,69 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 					height = if compact then 44 else 36,
 					parent = row,
 					onPress = function()
-						active = index
-						rebuild()
+						selectSection(index)
 					end,
 				})
 				if not compact then
 					chip.instance.AutomaticSize = Enum.AutomaticSize.None
 					chip.instance.Size = UDim2.new(1, 0, 0, 48)
 				end
-				chip.setOn(index == active)
+				chips[index] = chip
 			end
 		end
 
-		local made = section.build({
-			content = area,
-			header = headerSlot,
-			compact = compact,
-			close = function()
-				menu.setOpen(false)
-			end,
-		})
-		built = made
-		made.refresh()
+		local pages: { [number]: { content: Frame, header: Frame?, built: Built } } = {}
+		selectSection = function(index: number)
+			local oldPage = pages[active]
+			if oldPage and active ~= index then
+				oldPage.content.Visible = false
+				if oldPage.header then
+					oldPage.header.Visible = false
+				end
+			end
+			active = index
+			local page = pages[index]
+			if page == nil then
+				local item = sections[index]
+				local body = Instance.new("Frame")
+				body.Name = item.key
+				body.BackgroundTransparency = 1
+				body.Size = UDim2.fromScale(1, 1)
+				body.Parent = area
+				local pageHeader: Frame? = nil
+				if headerSlot then
+					local slot = Instance.new("Frame")
+					slot.Name = item.key
+					slot.BackgroundTransparency = 1
+					slot.AutomaticSize = Enum.AutomaticSize.XY
+					slot.Parent = headerSlot
+					pageHeader = slot
+				end
+				page = {
+					content = body,
+					header = pageHeader,
+					built = item.build({
+						content = body,
+						header = pageHeader,
+						compact = compact,
+						close = function()
+							menu.setOpen(false)
+						end,
+					}),
+				}
+				pages[index] = page
+			end
+			page.content.Visible = true
+			if page.header then
+				page.header.Visible = true
+			end
+			for order, chip in chips do
+				chip.setOn(order == active)
+			end
+			built = page.built
+			page.built.refresh()
+		end
+		selectSection(active)
 	end
 
 	menu = {

@@ -11,6 +11,13 @@
 - Kiểm ngay trên khung menu F4 hiện có, với một trường số item và một trường số kinh tế. Điều kiện mua bán NPC, bàn chế và trạm tách đồ được kiểm ở đợt có các hệ tương ứng.
 - Mục Cách xem bên dưới mô tả lượt nghiệm thu đầy đủ khi đã có NPC và thêm nhóm trang bị. Dùng [phiếu GĐ4.0](GD4.0-do-suu-tam.md#nghiệm-thu) để kiểm đợt đầu.
 
+## Bản đồng bộ ExtractionDemo
+
+- Ba tab giữ nội dung, vị trí cuộn và mục đang chọn khi đổi qua lại trong cùng bố cục. Tab Súng cập nhật nhãn phụ kiện chỉ đổi chỉ số khi đổi ngôn ngữ.
+- Tab Đồ vật xem 200 ảnh sưu tầm đã duyệt qua một atlas cục bộ trong Studio. Dùng `python tools/economy/xuat-icon-studio.py` để tạo lại từ ảnh gốc với Pillow và Node có Zstandard. Tab vẫn dùng mã Roblox sẵn có nếu atlas không nạp được. Hiện có mã ảnh cho 6 vật liệu và 1 món tiền. 21 món vật liệu và tiền còn lại dùng nhãn tên.
+- Tab Kinh tế hiển thị tên và mã món bị hở theo phép tính giá thử hiện tại.
+- Lượt đồng bộ này bỏ qua Play và kiểm thử theo yêu cầu của Tuán.
+
 ## Mục tiêu
 Trong game Dev, Tuán mở một menu duy nhất để lấy bất kỳ món nào, sửa số của nó và chỉnh các số kinh tế chung, thử được ngay lúc đang chơi.
 

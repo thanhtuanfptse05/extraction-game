@@ -421,6 +421,12 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 		local grow = Instance.new("UIFlexItem")
 		grow.FlexMode = Enum.UIFlexMode.Fill
 		grow.Parent = name.instance
+		if not item.look then
+			local unsubscribe = Text.onLanguageChanged(function()
+				name.setKey("dev.attachment_stats_only", { name = Text.get(item.nameKey) })
+			end)
+			frame.Destroying:Connect(unsubscribe)
+		end
 
 		local side = Instance.new("Frame")
 		side.Name = "Side"
