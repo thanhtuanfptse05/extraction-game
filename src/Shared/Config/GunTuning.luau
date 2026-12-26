@@ -4,7 +4,9 @@
 return table.freeze({
 	-- Ai mở được menu ở game Dev: chủ experience, và các UserId ghi thêm ở đây. Trong Studio ai cũng mở được.
 	allowOwner = true,
-	allowUserIds = {} :: { number },
+	allowUserIds = {
+		12146229636, -- MCG_LTB, tài khoản Studio (Tuán đồng ý 26/12/2026)
+	} :: { number },
 
 	maxSets = 5, -- số bản lưu của mỗi khẩu
 	-- Kho riêng của game Dev, không nằm trong hồ sơ người chơi. Play trong Studio cũng ghi vào đây.
