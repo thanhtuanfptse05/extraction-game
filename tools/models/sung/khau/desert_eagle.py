@@ -10,7 +10,7 @@ Chia mảnh: khung, khoa_truot (có thước sau), an_toan (lẫy an toàn hai b
 Nòng là một món (Mount_Barrel) như súng thật: nòng mang ray, đầu ruồi và khối đầu nòng; hai cỡ 6 inch và 10 inch, đầu nòng và kính dời theo (DIEM_THEO).
 Chỗ gắn: kinh (Mount_Optic, trên ray của nòng), dau (Mount_Muzzle), dan (Mount_Mag, nghiêng theo tay cầm),
 và chỗ riêng (CHO_THEM): nong (Mount_Barrel), optay (ốp tay cầm, Mount_GripPanel ở mặt phải tay cầm).
-Dựng thật: vát mặt khóa trượt và nòng, khía kéo, cửa thoát vỏ, cửa sổ tay cầm, ổ băng đạn, khe ngắm, đầu ruồi, ray, lỗ nòng, lỗ đếm đạn, gờ ngón tay của ốp cao su.
+Dựng thật: vát mặt khóa trượt và nòng, khía kéo, cửa sổ tay cầm, ổ băng đạn, khe ngắm, đầu ruồi, ray, lỗ nòng, lỗ đếm đạn, gờ ngón tay của ốp cao su.
 In từ bản nét: hạt nhám nổi của ốp đen, vân gỗ, khe ghép, mép mòn. Không dựng: chữ, logo.
 
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
@@ -117,15 +117,13 @@ def khoa_truot():
     bo('khoa_truot')
     k=H.loft([(-.02,bat(.13,-.222,WS)),(.40,bat(.163,-.222,WS)),(.90,bat(.168,-.222,WS))],'x')
     k=H.giao(k,H.dun([(.025,-.3),(.90,-.3),(.90,.3),(.025+.06*.52/.38,.3)],-.5,.5))          # đuôi khóa trượt vát
-    m=H.loft([(.86,bat(-.06,-.225,WS,.7,.02,.02)),(1.74,bat(-.03,-.16,WS,.7,.02,.02)),(2.11,bat(-.025,-.145,WS,.7,.02,.02))],'x')   # hai má ôm dưới nòng
+    m=H.loft([(.86,bat(-.045,-.225,WS,.7,.02,.02)),(1.74,bat(-.045,-.16,WS,.7,.02,.02)),(2.11,bat(-.045,-.145,WS,.7,.02,.02))],'x')   # hai má ôm dưới nòng
     s=H.dun([(.11,.12),(.11,.17),(.16,.18),(.17,.22),(.31,.222),(.34,.15),(.33,.12)],-.08,.08,'y',.012)                         # thước ngắm sau
     k=H.gop(k,m,s)
     dao=[d for x in KHIA for d in _ben(x,.06 if x>.46 else -.03)]
     dao+=[H.hop(.245,.295,-.2,.2,.18,.3)]                                                       # khe ngắm
-    dao+=[H.dun([(.93,-.10),(1.25,-.10),(1.25,.0),(.93,.0)],-.3,-WS+.05)]                        # cửa thoát vỏ bên phải
     dao+=[H.loft([(.80,_thu_B(.155,-.10)),(.95,_thu_B(.155,-.10))],'x')]                            # cửa ôm nòng, theo mặt cắt nòng
     dao+=[H.tien([(-.1,.022),(.03,.022)],(0,0,-.03),n=8),H.hop(-.1,.035,-.09,.09,-.20,-.17)]          # lỗ kim hỏa, rãnh trượt dưới đuôi
-    dao+=hai(lambda q:H.hop(.92,2.08,q*(WS-.006),q*.3,-.135,-.125))                                  # rãnh dọc má khóa trượt
     dat(H.tru(k,*dao),TH)
 def an_toan():
     bo('an_toan')
@@ -155,7 +153,7 @@ def _F(zt,zb,w=WS): return bat(zt,zb,w,.55,.05,.06,.55)
 def _nong(d):
     o=H.loft([(.50,bat(.10,-.08,.09,.6,.03,.02)),(X_NONG+.02,bat(.10,-.08,.09,.6,.03,.02))],'x')            # buồng đạn trong khóa trượt
     o=H.gop(o,H.dun([(.58,-.07),(.58,-.16),(.64,-.19),(.70,-.16),(.70,-.07)],-.04,.04,'y',.006))             # vấu khóa
-    o=H.gop(o,H.loft([(X_NONG-.02,_B(.147,-.09)),(1.30,_B(.13,-.08)),(2.12+d,_B(.115,-.05))],'x'))
+    o=H.gop(o,H.loft([(X_NONG-.02,_B(.145,-.07)),(2.12+d,_B(.125,-.07))],'x'))          # đáy nòng thẳng, song song mép má khóa trượt
     x1=X_MAT+d-REN
     o=H.gop(o,H.loft([(2.10+d,_F(.115,-.29)),(x1,_F(.115,-.29))],'x'))           # khối đầu nòng; 12 mm cuối là nắp rời (dau_nap)
     o=H.gop(o,H.dun([(x1-.17,.10),(x1-.17,.15),(x1,.15),(x1,.10)],-.045,.045,'y',.006),
