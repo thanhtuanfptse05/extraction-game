@@ -101,7 +101,7 @@ PC += leg([
     ("Bản số", "mỗi khẩu lưu được nhiều bản riêng. Bấm bản nào thì dùng bản đó. Bản Gốc không sửa được."),
     ("Mục chỉ số", "mục Chung, năm tab của khung đã duyệt và mục Phụ kiện."),
     ("Dòng chỉ số", "bấm − + hoặc gõ số, có tác dụng từ viên kế tiếp. Dòng cam là khác gốc, ↺ trả riêng dòng đó."),
-    ("Lưu, Nạp, Xuất", "bản đã lưu còn nguyên ở lần chơi sau. Xuất số ra đoạn chữ để gửi Claude ghi thành số gốc mới."),
+    ("Lưu, Nạp, Xuất", "bản đã lưu còn nguyên ở lần chơi sau. Xuất số ra đoạn chữ để gửi Claude hoặc Codex ghi thành số gốc mới."),
     ("Nhãn nhỏ", "khi đóng menu vẫn thấy đang cầm khẩu nào, dùng bản số nào."),
 ])
 DT = f"""<h1>Menu chỉnh súng · điện thoại (780 × 360)</h1><p>Mở bằng nút bánh răng, đóng lại là chơi tiếp. Cùng chức năng với PC.</p>

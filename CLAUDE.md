@@ -115,6 +115,8 @@ Game có hai place dùng chung một bộ code (`docs/places.md`): place căn c�
 
 Viết `docs/tasks/<MÃ>.md` theo `docs/tasks/_TEMPLATE.md`: mục tiêu, file được sửa, thông số bằng số đo, lệnh tự kiểm tra, khi nào dừng hỏi. Mỗi brief 1-2 giờ việc.
 
+Việc GĐ4-SÚNG (20 khẩu, phụ kiện, menu chỉnh súng) có bàn giao đầy đủ ở `docs/tasks/GD4-chinh-sung.md`; Codex hoặc Claude đều làm tiếp được, mỗi lúc một bên.
+
 ## Trước khi mở PR
 
 ```

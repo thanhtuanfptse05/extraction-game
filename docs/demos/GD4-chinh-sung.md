@@ -1,9 +1,9 @@
 # Phiếu demo GĐ4-SÚNG: 20 khẩu, phụ kiện và menu chỉnh súng trong lúc chơi
 
 - **Mã task:** GĐ4-SÚNG
-- **Người làm:** Claude
-- **Nhánh:** `claude/project-thread-8v3r2w`
-- **Bản thiết kế:** số liệu ở https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK (khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ menu `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (chờ duyệt)
+- **Người làm:** Codex hoặc Claude, tùy Tuán mở phiên nào. Bàn giao và tiến độ: `docs/tasks/GD4-chinh-sung.md`
+- **Nhánh:** `codex/gd4-sung-<phần>` hoặc `claude/gd4-sung-<phần>`
+- **Bản thiết kế:** số liệu ở `docs/design/GD4/sung/` (bản để đọc: https://claude.ai/artifact/YNr3se6VYBxLZnKpxAukpK, khung và số 20 khẩu Tuán duyệt 26/12/2026); bản vẽ menu `docs/design/GD4/GD4-chinh-sung-1-pc.png`, `GD4-chinh-sung-2-dien-thoai.png` (chờ duyệt)
 - **Trạng thái:** Chờ duyệt. Tuán dặn 26/12/2026: chưa code; chờ luồng Thiết kế súng xong hết và đẩy model vào game, luồng đó báo thì mới làm phần này.
 
 ## Mục tiêu
@@ -18,6 +18,7 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 - Tốc độ đi riêng từng khẩu; tốc độ hồi tâm sau khi giật; giật riêng cho liên thanh và từng phát.
 - Remington 870 và SPAS-12 nạp từng viên. Súng hai nòng bắn được cả hai nòng một lần, mỗi viên nửa sát thương.
 - M134: quay nòng 1 giây rồi mới bắn; lúc quay hoặc bắn thì đi chậm, không chạy nhanh, không lăn.
+- Đạn kém cấp giáp lọt qua 55%, 35%, 20%, 12%, 7%, 4% (kém 1 tới 6 cấp) thay cho 20%, 10%, 5%, 3%, 2%, 1%, theo lựa chọn "nhẹ lúc đầu, càng kém càng nặng" ngày 26/12.
 - Server kiểm các thời gian chờ này, không tin máy người chơi.
 
 ### Phần 2: phụ kiện
@@ -28,10 +29,10 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 - F4 hoặc nút bánh răng để bật, tắt. Dùng được cả ở căn cứ lẫn trong trận, không phải vào khu riêng nào. Trận vẫn chạy khi menu mở.
 - Mở menu thì chọn sẵn khẩu đang cầm; đổi sang khẩu khác được. "Lấy khẩu này" đưa khẩu đang chọn vào tay để thử, không vào balo, không lưu vào hồ sơ.
 - Sửa mọi chỉ số bằng nút trừ, cộng hoặc gõ số, có tác dụng từ viên kế tiếp. Số áp cho cả server đang chơi, nên lính cầm khẩu đó cũng theo.
-- Mỗi khẩu có Bản gốc (số trong `Data/`, không sửa được từ menu) và tối đa 5 bản lưu riêng. Chọn bản nào thì dùng bản đó. Bản đã lưu còn nguyên ở lần chơi sau, dùng chung cho căn cứ và trận.
+- Mỗi khẩu có Bản gốc (số trong `Data/`, không sửa được từ menu) và tối đa 5 bản lưu riêng. Chọn bản nào thì dùng bản đó. Bản đã lưu còn nguyên ở lần chơi sau, dùng chung cho căn cứ và trận. Các bản này nằm ở một kho riêng của game Dev, không nằm trong hồ sơ người chơi; Play trong Studio cũng ghi vào kho đó, nếu không thì bấm Stop là mất.
 - "Nạp bản gốc" đưa khẩu về số gốc, các bản đã lưu không mất. Công tắc "Dùng số đã chỉnh" tắt là mọi khẩu về gốc để so sánh.
 - Mục Phụ kiện: lắp, tháo từng món và sửa số của món.
-- "Xuất số": hiện đoạn chữ để chép gửi Claude ghi thành số gốc mới.
+- "Xuất số": hiện đoạn chữ để chép gửi Claude hoặc Codex ghi thành số gốc mới.
 - Chỉ người trong danh sách ở Config mở được. Server kiểm place, người và giới hạn từng số. Bản chính không dựng menu, không nhận lệnh sửa.
 
 ## Không làm trong task này
@@ -46,6 +47,7 @@ Game hiện có 6 khẩu mẫu. Thêm 20 khẩu theo số lần 2 và các cơ c
 - `src/Shared/Util/CombatMath.luau`, `src/Shared/Util/GunStats.luau` (mới, súng cộng phụ kiện cộng số đang chỉnh), `src/Shared/Config/GunTuning.luau` (mới)
 - `src/Server/Services/WeaponService.luau`, `StanceService.luau`, `GunTuningService.luau` (mới)
 - `src/Client/Controllers/CombatController.luau`, `CameraController.luau`, `MovementController.luau`, `GunTuningController.luau` (mới), `src/Client/UI/GunTuningPanel.luau` (mới)
+- `src/Shared/Config/Combat.luau`, `src/Shared/Data/ItemGroups/Weapons.luau`
 - `src/Shared/Localization/Strings.luau`, `tests/`
 
 ## Cách xem (Tuán tự làm)

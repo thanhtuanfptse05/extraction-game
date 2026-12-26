@@ -1,0 +1,604 @@
+{
+	"note": "Súng sau khi lắp phụ kiện, dùng làm test cho GunStats. Sinh bằng tools/gun-balance/xuat.py.",
+	"cases": [
+		{
+			"gun": "wpn_glock_17",
+			"attachments": [
+				"Giảm thanh",
+				"Báng gập súng lục"
+			],
+			"result": {
+				"id": "wpn_glock_17",
+				"name": "Glock 17",
+				"group": "pistol",
+				"ammoType": "pistol",
+				"priceBand": "Rẻ",
+				"damage": 14,
+				"pellets": 1,
+				"rpm": 380,
+				"magazine": 17,
+				"reloadTime": 1.3,
+				"reloadPerShell": false,
+				"bulletSpeed": 472.5,
+				"falloff": {
+					"start": 23.76,
+					"stop": 70.2,
+					"minMul": 0.4
+				},
+				"range": 270,
+				"recoilPitch": 0.4464,
+				"recoilYaw": 0.25,
+				"recoilPitchSemi": 0.4464,
+				"recoilYawSemi": 0.25,
+				"recoilRecover": 10,
+				"spread": {
+					"stand": 1.9,
+					"walk": 2.4,
+					"sprint": 3.3,
+					"aim": 0.35
+				},
+				"bloomPerShot": 0.24,
+				"bloomMax": 1.76,
+				"bloomRecover": 8,
+				"aimTime": 0.23,
+				"sprintFireDelay": 0.09,
+				"moveMul": 1,
+				"drawTime": 0.48,
+				"holsterTime": 0.22,
+				"noise": 21,
+				"weight": 1.7,
+				"fireModes": [
+					"semi"
+				],
+				"scores": {
+					"damage": 14,
+					"range": 8,
+					"control": 62,
+					"handling": 92,
+					"stability": 70,
+					"accuracy": 48
+				}
+			}
+		},
+		{
+			"gun": "wpn_m4a1",
+			"attachments": [
+				"Giảm thanh"
+			],
+			"result": {
+				"id": "wpn_m4a1",
+				"name": "M4A1",
+				"group": "rifle",
+				"ammoType": "rifle",
+				"priceBand": "Vừa",
+				"damage": 20,
+				"pellets": 1,
+				"rpm": 600,
+				"magazine": 30,
+				"reloadTime": 1.9,
+				"reloadPerShell": false,
+				"bulletSpeed": 714,
+				"falloff": {
+					"start": 86.4,
+					"stop": 189,
+					"minMul": 0.55
+				},
+				"range": 486,
+				"recoilPitch": 0.55,
+				"recoilYaw": 0.26,
+				"recoilPitchSemi": 0.47,
+				"recoilYawSemi": 0.22,
+				"recoilRecover": 8,
+				"spread": {
+					"stand": 3,
+					"walk": 4,
+					"sprint": 5.2,
+					"aim": 0.22
+				},
+				"bloomPerShot": 0.17,
+				"bloomMax": 2.4,
+				"bloomRecover": 7,
+				"aimTime": 0.315,
+				"sprintFireDelay": 0.2,
+				"moveMul": 0.94,
+				"drawTime": 0.66,
+				"holsterTime": 0.46,
+				"noise": 42,
+				"weight": 3.7,
+				"fireModes": [
+					"auto",
+					"burst",
+					"semi"
+				],
+				"burstCount": 3,
+				"scores": {
+					"damage": 20,
+					"range": 29,
+					"control": 57,
+					"handling": 72,
+					"stability": 70,
+					"accuracy": 66
+				}
+			}
+		},
+		{
+			"gun": "wpn_m4a1",
+			"attachments": [
+				"Lăng kính 4x",
+				"Hãm giật",
+				"Băng trống, hộp lớn, 60 viên"
+			],
+			"result": {
+				"id": "wpn_m4a1",
+				"name": "M4A1",
+				"group": "rifle",
+				"ammoType": "rifle",
+				"priceBand": "Vừa",
+				"damage": 20,
+				"pellets": 1,
+				"rpm": 600,
+				"magazine": 60,
+				"reloadTime": 2.565,
+				"reloadPerShell": false,
+				"bulletSpeed": 680,
+				"falloff": {
+					"start": 80,
+					"stop": 175,
+					"minMul": 0.55
+				},
+				"range": 450,
+				"recoilPitch": 0.429,
+				"recoilYaw": 0.234,
+				"recoilPitchSemi": 0.3666,
+				"recoilYawSemi": 0.198,
+				"recoilRecover": 8,
+				"spread": {
+					"stand": 3,
+					"walk": 4,
+					"sprint": 5.2,
+					"aim": 0.1628
+				},
+				"bloomPerShot": 0.17,
+				"bloomMax": 2.4,
+				"bloomRecover": 7,
+				"aimTime": 0.399,
+				"sprintFireDelay": 0.2,
+				"moveMul": 0.92,
+				"drawTime": 0.58,
+				"holsterTime": 0.46,
+				"noise": 138,
+				"weight": 4.75,
+				"fireModes": [
+					"auto",
+					"burst",
+					"semi"
+				],
+				"burstCount": 3,
+				"scores": {
+					"damage": 20,
+					"range": 27,
+					"control": 64,
+					"handling": 63,
+					"stability": 70,
+					"accuracy": 75
+				}
+			}
+		},
+		{
+			"gun": "wpn_ak_47",
+			"attachments": [
+				"Chấm đỏ hộp",
+				"Gập"
+			],
+			"result": {
+				"id": "wpn_ak_47",
+				"name": "AK-47",
+				"group": "rifle",
+				"ammoType": "rifle",
+				"priceBand": "Rẻ",
+				"damage": 25,
+				"pellets": 1,
+				"rpm": 420,
+				"magazine": 30,
+				"reloadTime": 2.2,
+				"reloadPerShell": false,
+				"bulletSpeed": 640,
+				"falloff": {
+					"start": 80,
+					"stop": 180,
+					"minMul": 0.55
+				},
+				"range": 450,
+				"recoilPitch": 1.2,
+				"recoilYaw": 0.42,
+				"recoilPitchSemi": 1.02,
+				"recoilYawSemi": 0.36,
+				"recoilRecover": 7,
+				"spread": {
+					"stand": 3.5,
+					"walk": 4.6,
+					"sprint": 5.9,
+					"aim": 0.2392
+				},
+				"bloomPerShot": 0.2464,
+				"bloomMax": 2.912,
+				"bloomRecover": 7,
+				"aimTime": 0.296,
+				"sprintFireDelay": 0.22,
+				"moveMul": 0.93,
+				"drawTime": 0.58,
+				"holsterTime": 0.5,
+				"noise": 130,
+				"weight": 3.3,
+				"fireModes": [
+					"auto",
+					"semi"
+				],
+				"scores": {
+					"damage": 25,
+					"range": 27,
+					"control": 35,
+					"handling": 71,
+					"stability": 58,
+					"accuracy": 63
+				}
+			}
+		},
+		{
+			"gun": "wpn_aug",
+			"attachments": [
+				"Nòng ngắn",
+				"Yên áp má"
+			],
+			"result": {
+				"id": "wpn_aug",
+				"name": "AUG",
+				"group": "rifle",
+				"ammoType": "rifle",
+				"priceBand": "Vừa đến đắt",
+				"damage": 20,
+				"pellets": 1,
+				"rpm": 570,
+				"magazine": 30,
+				"reloadTime": 2.3,
+				"reloadPerShell": false,
+				"bulletSpeed": 666,
+				"falloff": {
+					"start": 89.25,
+					"stop": 182.75,
+					"minMul": 0.6
+				},
+				"range": 425,
+				"recoilPitch": 0.5512,
+				"recoilYaw": 0.24,
+				"recoilPitchSemi": 0.4664,
+				"recoilYawSemi": 0.2,
+				"recoilRecover": 8,
+				"spread": {
+					"stand": 2.9,
+					"walk": 3.8,
+					"sprint": 4.9,
+					"aim": 0.141
+				},
+				"bloomPerShot": 0.1376,
+				"bloomMax": 1.978,
+				"bloomRecover": 7,
+				"aimTime": 0.292,
+				"sprintFireDelay": 0.21,
+				"moveMul": 0.93,
+				"drawTime": 0.55,
+				"holsterTime": 0.47,
+				"noise": 118,
+				"weight": 3.45,
+				"fireModes": [
+					"auto",
+					"semi"
+				],
+				"scores": {
+					"damage": 20,
+					"range": 30,
+					"control": 57,
+					"handling": 72,
+					"stability": 78,
+					"accuracy": 79
+				}
+			}
+		},
+		{
+			"gun": "wpn_spas_12",
+			"attachments": [
+				"Mỏ vịt",
+				"Cố định"
+			],
+			"result": {
+				"id": "wpn_spas_12",
+				"name": "SPAS-12",
+				"group": "shotgun",
+				"ammoType": "shotgun",
+				"priceBand": "Đắt",
+				"damage": 6.6,
+				"pellets": 10,
+				"rpm": 140,
+				"magazine": 8,
+				"reloadTime": 0.5,
+				"reloadPerShell": true,
+				"bulletSpeed": 440,
+				"falloff": {
+					"start": 16,
+					"stop": 46,
+					"minMul": 0.22
+				},
+				"range": 150,
+				"recoilPitch": 2.4,
+				"recoilYaw": 0.6,
+				"recoilPitchSemi": 2.4,
+				"recoilYawSemi": 0.6,
+				"recoilRecover": 6,
+				"spread": {
+					"stand": 0.5,
+					"walk": 1,
+					"sprint": 1.7,
+					"aim": 0.3
+				},
+				"bloomPerShot": 0.396,
+				"bloomMax": 1.76,
+				"bloomRecover": 5,
+				"aimTime": 0.326,
+				"sprintFireDelay": 0.13,
+				"moveMul": 0.92,
+				"drawTime": 0.7,
+				"holsterTime": 0.48,
+				"noise": 112,
+				"weight": 5,
+				"pelletSpread": 4.5,
+				"fireModes": [
+					"semi",
+					"pump"
+				],
+				"pelletSpreadX": 6.075,
+				"pelletSpreadY": 2.925,
+				"scores": {
+					"damage": 66,
+					"range": 5,
+					"control": 15,
+					"handling": 63,
+					"stability": 56,
+					"accuracy": 8
+				}
+			}
+		},
+		{
+			"gun": "wpn_spas_12",
+			"attachments": [
+				"Nòng nối dài (SPAS-12)"
+			],
+			"result": {
+				"id": "wpn_spas_12",
+				"name": "SPAS-12",
+				"group": "shotgun",
+				"ammoType": "shotgun",
+				"priceBand": "Đắt",
+				"damage": 6.6,
+				"pellets": 10,
+				"rpm": 140,
+				"magazine": 8,
+				"reloadTime": 0.5,
+				"reloadPerShell": true,
+				"bulletSpeed": 440,
+				"falloff": {
+					"start": 18.4,
+					"stop": 52.9,
+					"minMul": 0.22
+				},
+				"range": 172.5,
+				"recoilPitch": 3,
+				"recoilYaw": 0.6,
+				"recoilPitchSemi": 3,
+				"recoilYawSemi": 0.6,
+				"recoilRecover": 6,
+				"spread": {
+					"stand": 0.5,
+					"walk": 1,
+					"sprint": 1.7,
+					"aim": 0.3
+				},
+				"bloomPerShot": 0.45,
+				"bloomMax": 2,
+				"bloomRecover": 5,
+				"aimTime": 0.312,
+				"sprintFireDelay": 0.13,
+				"moveMul": 0.93,
+				"drawTime": 0.69,
+				"holsterTime": 0.48,
+				"noise": 112,
+				"weight": 4.5,
+				"pelletSpread": 4.05,
+				"fireModes": [
+					"semi",
+					"pump"
+				],
+				"scores": {
+					"damage": 66,
+					"range": 6,
+					"control": 9,
+					"handling": 65,
+					"stability": 53,
+					"accuracy": 9
+				}
+			}
+		},
+		{
+			"gun": "wpn_awm",
+			"attachments": [
+				"Ống dài",
+				"Nhôm gập",
+				"Băng dài, 10 viên"
+			],
+			"result": {
+				"id": "wpn_awm",
+				"name": "AWM",
+				"group": "sniper",
+				"ammoType": "sniper",
+				"priceBand": "Đắt",
+				"damage": 82,
+				"pellets": 1,
+				"rpm": 42,
+				"magazine": 10,
+				"reloadTime": 2.86,
+				"reloadPerShell": false,
+				"bulletSpeed": 1100,
+				"falloff": {
+					"start": 300,
+					"stop": 700,
+					"minMul": 0.92
+				},
+				"range": 1000,
+				"recoilPitch": 4.08,
+				"recoilYaw": 0.4,
+				"recoilPitchSemi": 4.08,
+				"recoilYawSemi": 0.4,
+				"recoilRecover": 5,
+				"spread": {
+					"stand": 12,
+					"walk": 14.6,
+					"sprint": 17,
+					"aim": 0.021
+				},
+				"bloomPerShot": 0.672,
+				"bloomMax": 3.92,
+				"bloomRecover": 4,
+				"aimTime": 0.609,
+				"sprintFireDelay": 0.37,
+				"moveMul": 0.86,
+				"drawTime": 0.94,
+				"holsterTime": 0.76,
+				"noise": 190,
+				"weight": 6.4,
+				"fireModes": [
+					"semi"
+				],
+				"scores": {
+					"damage": 82,
+					"range": 100,
+					"control": 1,
+					"handling": 32,
+					"stability": 5,
+					"accuracy": 85
+				}
+			}
+		},
+		{
+			"gun": "wpn_m249",
+			"attachments": [
+				"Băng rời nhỏ, 30 viên",
+				"Ống nhẹ"
+			],
+			"result": {
+				"id": "wpn_m249",
+				"name": "M249",
+				"group": "mg",
+				"ammoType": "mg",
+				"priceBand": "Vừa đến đắt",
+				"damage": 19,
+				"pellets": 1,
+				"rpm": 640,
+				"magazine": 30,
+				"reloadTime": 2.88,
+				"reloadPerShell": false,
+				"bulletSpeed": 660,
+				"falloff": {
+					"start": 65,
+					"stop": 150,
+					"minMul": 0.5
+				},
+				"range": 400,
+				"recoilPitch": 0.7316,
+				"recoilYaw": 0.34,
+				"recoilRecover": 6,
+				"spread": {
+					"stand": 4.4,
+					"walk": 5.8,
+					"sprint": 7.4,
+					"aim": 0.3
+				},
+				"bloomPerShot": 0.0636,
+				"bloomMax": 1.272,
+				"bloomRecover": 6,
+				"aimTime": 0.446,
+				"sprintFireDelay": 0.35,
+				"moveMul": 0.845,
+				"drawTime": 1.05,
+				"holsterTime": 0.82,
+				"noise": 145,
+				"weight": 5.4,
+				"fireModes": [
+					"auto"
+				],
+				"scores": {
+					"damage": 19,
+					"range": 22,
+					"control": 48,
+					"handling": 40,
+					"stability": 81,
+					"accuracy": 52
+				}
+			}
+		},
+		{
+			"gun": "wpn_m134",
+			"attachments": [
+				"Chấm đỏ ống ngắn",
+				"Ống đục lỗ (M134)"
+			],
+			"result": {
+				"id": "wpn_m134",
+				"name": "M134",
+				"group": "mg",
+				"ammoType": "mg",
+				"priceBand": "Đắt",
+				"damage": 12,
+				"pellets": 1,
+				"rpm": 1300,
+				"magazine": 200,
+				"reloadTime": 5,
+				"reloadPerShell": false,
+				"bulletSpeed": 640,
+				"falloff": {
+					"start": 55,
+					"stop": 150,
+					"minMul": 0.5
+				},
+				"range": 350,
+				"recoilPitch": 0.136,
+				"recoilYaw": 0.17,
+				"recoilRecover": 6,
+				"spread": {
+					"stand": 1.105,
+					"walk": 1.605,
+					"sprint": 4.605
+				},
+				"bloomPerShot": 0.01,
+				"bloomMax": 0.4,
+				"bloomRecover": 6,
+				"sprintFireDelay": 0.476,
+				"moveMul": 0.7,
+				"drawTime": 1.4,
+				"holsterTime": 1.1,
+				"spinUpTime": 1,
+				"noise": 205.2,
+				"weight": 14.6,
+				"fireModes": [
+					"auto"
+				],
+				"scores": {
+					"damage": 12,
+					"range": 18,
+					"control": 91,
+					"handling": 0,
+					"stability": 97,
+					"accuracy": 15
+				}
+			}
+		}
+	]
+}

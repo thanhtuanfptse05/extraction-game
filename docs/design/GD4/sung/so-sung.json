@@ -1,0 +1,5351 @@
+{
+	"version": 2,
+	"note": "Sinh bằng tools/gun-balance/xuat.py. Số TẠM. percent: phần trăm nhân vào các trường ghi ở percentFields; add: cộng thẳng.",
+	"percentFields": {
+		"gd": [
+			"recoilPitch",
+			"recoilPitchSemi"
+		],
+		"gn": [
+			"recoilYaw",
+			"recoilYawSemi"
+		],
+		"no": [
+			"bloomPerShot",
+			"bloomMax"
+		],
+		"di": [
+			"spread.walk - spread.stand",
+			"spread.sprint - spread.stand"
+		],
+		"ngam": [
+			"spread.aim"
+		],
+		"f0": [
+			"falloff.start",
+			"falloff.stop",
+			"range"
+		],
+		"v": [
+			"bulletSpeed"
+		],
+		"on": [
+			"noise"
+		],
+		"chum": [
+			"pelletSpread"
+		],
+		"cng": [
+			"pelletSpreadX"
+		],
+		"cd": [
+			"pelletSpreadY"
+		],
+		"nap": [
+			"reloadTime"
+		]
+	},
+	"guns": [
+		{
+			"id": "wpn_glock_17",
+			"name": "Glock 17",
+			"group": "pistol",
+			"ammoType": "pistol",
+			"priceBand": "Rẻ",
+			"damage": 14,
+			"pellets": 1,
+			"rpm": 380,
+			"magazine": 17,
+			"reloadTime": 1.3,
+			"reloadPerShell": false,
+			"bulletSpeed": 450,
+			"falloff": {
+				"start": 22,
+				"stop": 65,
+				"minMul": 0.4
+			},
+			"range": 250,
+			"recoilPitch": 0.62,
+			"recoilYaw": 0.25,
+			"recoilPitchSemi": 0.62,
+			"recoilYawSemi": 0.25,
+			"recoilRecover": 10,
+			"spread": {
+				"stand": 1.9,
+				"walk": 2.4,
+				"sprint": 3.3,
+				"aim": 0.35
+			},
+			"bloomPerShot": 0.3,
+			"bloomMax": 2.2,
+			"bloomRecover": 8,
+			"aimTime": 0.15,
+			"sprintFireDelay": 0.09,
+			"moveMul": 1,
+			"drawTime": 0.28,
+			"holsterTime": 0.22,
+			"noise": 60,
+			"weight": 0.9,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 14,
+				"range": 7,
+				"control": 54,
+				"handling": 100,
+				"stability": 64,
+				"accuracy": 48
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Bù giật",
+					"percent": {
+						"gd": -8,
+						"gn": -25,
+						"on": 8
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.1
+					},
+					"key": "bu_giat"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_luc"
+				},
+				{
+					"slot": "stock",
+					"name": "Báng gập súng lục",
+					"percent": {
+						"gd": -28,
+						"no": -20
+					},
+					"add": {
+						"aimTime": 0.045,
+						"drawTime": 0.12,
+						"weight": 0.4
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 33 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 33
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 50 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 50
+				}
+			]
+		},
+		{
+			"id": "wpn_colt_python",
+			"name": "Colt Python",
+			"group": "pistol",
+			"ammoType": "pistol",
+			"priceBand": "Vừa",
+			"damage": 42,
+			"pellets": 1,
+			"rpm": 130,
+			"magazine": 6,
+			"reloadTime": 2.6,
+			"reloadPerShell": false,
+			"bulletSpeed": 520,
+			"falloff": {
+				"start": 38,
+				"stop": 105,
+				"minMul": 0.45
+			},
+			"range": 300,
+			"recoilPitch": 2.7,
+			"recoilYaw": 0.5,
+			"recoilPitchSemi": 2.7,
+			"recoilYawSemi": 0.5,
+			"recoilRecover": 8,
+			"spread": {
+				"stand": 2.4,
+				"walk": 3.2,
+				"sprint": 4.3,
+				"aim": 0.16
+			},
+			"bloomPerShot": 0.7,
+			"bloomMax": 3,
+			"bloomRecover": 6,
+			"aimTime": 0.21,
+			"sprintFireDelay": 0.13,
+			"moveMul": 1,
+			"drawTime": 0.36,
+			"holsterTime": 0.28,
+			"noise": 85,
+			"weight": 1.3,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 42,
+				"range": 13,
+				"control": 12,
+				"handling": 88,
+				"stability": 36,
+				"accuracy": 76
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng vừa",
+					"percent": {
+						"gd": -3.6,
+						"f0": 9,
+						"v": 6
+					},
+					"add": {
+						"aimTime": 0.0132,
+						"drawTime": 0.03,
+						"weight": 0.21
+					}
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng dài",
+					"percent": {
+						"gd": -7.2,
+						"f0": 18,
+						"v": 12
+					},
+					"add": {
+						"aimTime": 0.0264,
+						"drawTime": 0.06,
+						"weight": 0.42
+					}
+				}
+			]
+		},
+		{
+			"id": "wpn_desert_eagle",
+			"name": "Desert Eagle",
+			"group": "pistol",
+			"ammoType": "pistol",
+			"priceBand": "Đắt",
+			"damage": 42,
+			"pellets": 1,
+			"rpm": 150,
+			"magazine": 7,
+			"reloadTime": 1.6,
+			"reloadPerShell": false,
+			"bulletSpeed": 560,
+			"falloff": {
+				"start": 34,
+				"stop": 95,
+				"minMul": 0.45
+			},
+			"range": 300,
+			"recoilPitch": 2.9,
+			"recoilYaw": 0.6,
+			"recoilPitchSemi": 2.9,
+			"recoilYawSemi": 0.6,
+			"recoilRecover": 8,
+			"spread": {
+				"stand": 2.6,
+				"walk": 3.4,
+				"sprint": 4.5,
+				"aim": 0.2
+			},
+			"bloomPerShot": 0.75,
+			"bloomMax": 3.2,
+			"bloomRecover": 6,
+			"aimTime": 0.2,
+			"sprintFireDelay": 0.13,
+			"moveMul": 0.99,
+			"drawTime": 0.36,
+			"holsterTime": 0.28,
+			"noise": 95,
+			"weight": 2,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 42,
+				"range": 11,
+				"control": 10,
+				"handling": 92,
+				"stability": 34,
+				"accuracy": 70
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_luc"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng dài",
+					"percent": {
+						"gd": -6,
+						"f0": 15,
+						"v": 10
+					},
+					"add": {
+						"aimTime": 0.022,
+						"drawTime": 0.05,
+						"weight": 0.35
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 10 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 10
+				}
+			]
+		},
+		{
+			"id": "wpn_uzi",
+			"name": "Uzi",
+			"group": "smg",
+			"ammoType": "smg",
+			"priceBand": "Rẻ",
+			"damage": 12,
+			"pellets": 1,
+			"rpm": 920,
+			"magazine": 20,
+			"reloadTime": 1.6,
+			"reloadPerShell": false,
+			"bulletSpeed": 480,
+			"falloff": {
+				"start": 20,
+				"stop": 55,
+				"minMul": 0.35
+			},
+			"range": 250,
+			"recoilPitch": 0.62,
+			"recoilYaw": 0.45,
+			"recoilPitchSemi": 0.53,
+			"recoilYawSemi": 0.38,
+			"recoilRecover": 10,
+			"spread": {
+				"stand": 1.6,
+				"walk": 2,
+				"sprint": 2.6,
+				"aim": 0.5
+			},
+			"bloomPerShot": 0.12,
+			"bloomMax": 1.8,
+			"bloomRecover": 9,
+			"aimTime": 0.19,
+			"sprintFireDelay": 0.09,
+			"moveMul": 1,
+			"drawTime": 0.42,
+			"holsterTime": 0.32,
+			"noise": 75,
+			"weight": 2.8,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"scores": {
+				"damage": 12,
+				"range": 7,
+				"control": 50,
+				"handling": 94,
+				"stability": 90,
+				"accuracy": 25
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_lien"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng dài",
+					"percent": {
+						"gd": -6,
+						"f0": 15,
+						"v": 10
+					},
+					"add": {
+						"aimTime": 0.022,
+						"drawTime": 0.05,
+						"weight": 0.35
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Gỗ",
+					"percent": {
+						"gd": -20,
+						"no": -12
+					},
+					"add": {
+						"aimTime": 0.026,
+						"drawTime": 0.06,
+						"moveMul": -0.01,
+						"weight": 0.7
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Rút",
+					"percent": {
+						"gd": -12,
+						"no": -14,
+						"di": -8
+					},
+					"add": {
+						"aimTime": 0.024,
+						"drawTime": 0.06,
+						"weight": 0.5
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Không báng",
+					"percent": {
+						"gd": 23,
+						"no": 14,
+						"di": 20
+					},
+					"add": {
+						"aimTime": -0.019,
+						"drawTime": -0.06,
+						"moveMul": 0.03,
+						"weight": -0.4
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 25 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 25
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 32 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 32
+				}
+			]
+		},
+		{
+			"id": "wpn_mp5",
+			"name": "MP5",
+			"group": "smg",
+			"ammoType": "smg",
+			"priceBand": "Vừa",
+			"damage": 14,
+			"pellets": 1,
+			"rpm": 760,
+			"magazine": 30,
+			"reloadTime": 1.8,
+			"reloadPerShell": false,
+			"bulletSpeed": 520,
+			"falloff": {
+				"start": 30,
+				"stop": 85,
+				"minMul": 0.42
+			},
+			"range": 300,
+			"recoilPitch": 0.38,
+			"recoilYaw": 0.2,
+			"recoilPitchSemi": 0.32,
+			"recoilYawSemi": 0.17,
+			"recoilRecover": 10,
+			"spread": {
+				"stand": 1.2,
+				"walk": 1.6,
+				"sprint": 2.2,
+				"aim": 0.28
+			},
+			"bloomPerShot": 0.11,
+			"bloomMax": 1.6,
+			"bloomRecover": 9,
+			"aimTime": 0.2,
+			"sprintFireDelay": 0.1,
+			"moveMul": 0.99,
+			"drawTime": 0.45,
+			"holsterTime": 0.34,
+			"noise": 70,
+			"weight": 2.9,
+			"fireModes": [
+				"auto",
+				"burst",
+				"semi"
+			],
+			"burstCount": 3,
+			"scores": {
+				"damage": 14,
+				"range": 10,
+				"control": 67,
+				"handling": 91,
+				"stability": 92,
+				"accuracy": 60
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_lien"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Cố định",
+					"percent": {
+						"gd": -8,
+						"no": 2,
+						"di": 8
+					},
+					"add": {
+						"aimTime": 0.002,
+						"moveMul": -0.01,
+						"weight": 0.2
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Gập",
+					"percent": {
+						"gd": 12,
+						"no": 14,
+						"di": 8
+					},
+					"add": {
+						"aimTime": -0.024,
+						"drawTime": -0.06,
+						"weight": -0.5
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Nắp đuôi",
+					"percent": {
+						"gd": 35,
+						"no": 28,
+						"di": 28
+					},
+					"add": {
+						"aimTime": -0.043,
+						"drawTime": -0.12,
+						"moveMul": 0.03,
+						"weight": -0.9
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng ngắn, 20 viên",
+					"percent": {
+						"nap": -15
+					},
+					"add": {
+						"aimTime": -0.012,
+						"weight": -0.1
+					},
+					"magazine": 20
+				},
+				{
+					"slot": "magazine",
+					"name": "Hai băng kẹp đôi, 30 viên",
+					"percent": {
+						"nap": -25
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.4
+					},
+					"magazine": 30
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 60 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 60
+				}
+			]
+		},
+		{
+			"id": "wpn_p90",
+			"name": "P90",
+			"group": "smg",
+			"ammoType": "smg",
+			"priceBand": "Vừa đến đắt",
+			"damage": 12,
+			"pellets": 1,
+			"rpm": 900,
+			"magazine": 50,
+			"reloadTime": 2.3,
+			"reloadPerShell": false,
+			"bulletSpeed": 560,
+			"falloff": {
+				"start": 32,
+				"stop": 88,
+				"minMul": 0.42
+			},
+			"range": 300,
+			"recoilPitch": 0.38,
+			"recoilYaw": 0.24,
+			"recoilPitchSemi": 0.32,
+			"recoilYawSemi": 0.2,
+			"recoilRecover": 10,
+			"spread": {
+				"stand": 1.3,
+				"walk": 1.65,
+				"sprint": 2.2,
+				"aim": 0.32
+			},
+			"bloomPerShot": 0.1,
+			"bloomMax": 1.6,
+			"bloomRecover": 9,
+			"aimTime": 0.21,
+			"sprintFireDelay": 0.11,
+			"moveMul": 0.98,
+			"drawTime": 0.48,
+			"holsterTime": 0.36,
+			"noise": 72,
+			"weight": 3,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"scores": {
+				"damage": 12,
+				"range": 11,
+				"control": 66,
+				"handling": 87,
+				"stability": 96,
+				"accuracy": 53
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_lien"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng dài",
+					"percent": {
+						"gd": -6,
+						"f0": 15,
+						"v": 10
+					},
+					"add": {
+						"aimTime": 0.022,
+						"drawTime": 0.05,
+						"weight": 0.35
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Đế dày",
+					"percent": {
+						"gd": -12
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					}
+				}
+			]
+		},
+		{
+			"id": "wpn_vector",
+			"name": "Vector",
+			"group": "smg",
+			"ammoType": "smg",
+			"priceBand": "Đắt",
+			"damage": 12,
+			"pellets": 1,
+			"rpm": 1000,
+			"magazine": 33,
+			"reloadTime": 1.6,
+			"reloadPerShell": false,
+			"bulletSpeed": 500,
+			"falloff": {
+				"start": 22,
+				"stop": 58,
+				"minMul": 0.35
+			},
+			"range": 250,
+			"recoilPitch": 0.3,
+			"recoilYaw": 0.18,
+			"recoilPitchSemi": 0.26,
+			"recoilYawSemi": 0.15,
+			"recoilRecover": 10,
+			"spread": {
+				"stand": 1.1,
+				"walk": 1.45,
+				"sprint": 2,
+				"aim": 0.32
+			},
+			"bloomPerShot": 0.09,
+			"bloomMax": 1.5,
+			"bloomRecover": 9,
+			"aimTime": 0.19,
+			"sprintFireDelay": 0.09,
+			"moveMul": 1,
+			"drawTime": 0.42,
+			"holsterTime": 0.32,
+			"noise": 72,
+			"weight": 3.1,
+			"fireModes": [
+				"auto",
+				"burst",
+				"semi"
+			],
+			"burstCount": 2,
+			"scores": {
+				"damage": 12,
+				"range": 7,
+				"control": 74,
+				"handling": 94,
+				"stability": 99,
+				"accuracy": 54
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_lien"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Rút",
+					"percent": {
+						"gd": -12,
+						"no": -14,
+						"di": -8
+					},
+					"add": {
+						"aimTime": 0.024,
+						"drawTime": 0.06,
+						"weight": 0.5
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Cố định",
+					"percent": {
+						"gd": -20,
+						"no": -12
+					},
+					"add": {
+						"aimTime": 0.026,
+						"drawTime": 0.06,
+						"moveMul": -0.01,
+						"weight": 0.7
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng ngắn, 17 viên",
+					"percent": {
+						"nap": -15
+					},
+					"add": {
+						"aimTime": -0.012,
+						"weight": -0.1
+					},
+					"magazine": 17
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 50 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 50
+				}
+			]
+		},
+		{
+			"id": "wpn_hai_nong",
+			"name": "Súng săn hai nòng",
+			"group": "shotgun",
+			"ammoType": "shotgun",
+			"priceBand": "Rẻ",
+			"damage": 6.6,
+			"pellets": 10,
+			"rpm": 200,
+			"magazine": 2,
+			"reloadTime": 2.4,
+			"reloadPerShell": false,
+			"bulletSpeed": 420,
+			"falloff": {
+				"start": 14,
+				"stop": 40,
+				"minMul": 0.2
+			},
+			"range": 120,
+			"recoilPitch": 4.2,
+			"recoilYaw": 0.8,
+			"recoilPitchSemi": 4.2,
+			"recoilYawSemi": 0.8,
+			"recoilRecover": 6,
+			"spread": {
+				"stand": 0.5,
+				"walk": 1,
+				"sprint": 1.7,
+				"aim": 0.3
+			},
+			"bloomPerShot": 0.6,
+			"bloomMax": 2,
+			"bloomRecover": 5,
+			"aimTime": 0.24,
+			"sprintFireDelay": 0.11,
+			"moveMul": 0.97,
+			"drawTime": 0.52,
+			"holsterTime": 0.4,
+			"noise": 120,
+			"weight": 3.2,
+			"pelletSpread": 4.8,
+			"fireModes": [
+				"semi",
+				"both"
+			],
+			"scores": {
+				"damage": 66,
+				"range": 5,
+				"control": 0,
+				"handling": 83,
+				"stability": 45,
+				"accuracy": 8
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Ống siết chùm",
+					"percent": {
+						"chum": -20
+					},
+					"add": {
+						"aimTime": 0.015,
+						"weight": 0.1
+					},
+					"key": "siet"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng ngắn",
+					"percent": {
+						"gd": 6,
+						"f0": -15,
+						"v": -10
+					},
+					"add": {
+						"aimTime": -0.022,
+						"drawTime": -0.05,
+						"weight": -0.35
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Nhựa",
+					"percent": {
+						"gd": 13,
+						"no": 6
+					},
+					"add": {
+						"aimTime": -0.016,
+						"moveMul": 0.02,
+						"weight": -0.6
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Tay cầm ngắn",
+					"percent": {
+						"gd": 43,
+						"no": 26,
+						"di": 20
+					},
+					"add": {
+						"aimTime": -0.045,
+						"drawTime": -0.12,
+						"moveMul": 0.04,
+						"weight": -1.1
+					}
+				}
+			]
+		},
+		{
+			"id": "wpn_remington_870",
+			"name": "Remington 870",
+			"group": "shotgun",
+			"ammoType": "shotgun",
+			"priceBand": "Vừa",
+			"damage": 6.6,
+			"pellets": 10,
+			"rpm": 105,
+			"magazine": 5,
+			"reloadTime": 0.5,
+			"reloadPerShell": true,
+			"bulletSpeed": 440,
+			"falloff": {
+				"start": 18,
+				"stop": 50,
+				"minMul": 0.25
+			},
+			"range": 150,
+			"recoilPitch": 3.4,
+			"recoilYaw": 0.6,
+			"recoilPitchSemi": 3.4,
+			"recoilYawSemi": 0.6,
+			"recoilRecover": 6,
+			"spread": {
+				"stand": 0.5,
+				"walk": 1,
+				"sprint": 1.7,
+				"aim": 0.3
+			},
+			"bloomPerShot": 0.5,
+			"bloomMax": 2,
+			"bloomRecover": 5,
+			"aimTime": 0.26,
+			"sprintFireDelay": 0.11,
+			"moveMul": 0.95,
+			"drawTime": 0.58,
+			"holsterTime": 0.44,
+			"noise": 110,
+			"weight": 3.4,
+			"pelletSpread": 4.2,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 66,
+				"range": 6,
+				"control": 5,
+				"handling": 79,
+				"stability": 50,
+				"accuracy": 9
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Răng cưa",
+					"percent": {
+						"gd": -15,
+						"f0": -8
+					},
+					"add": {
+						"weight": 0.1
+					},
+					"key": "rang_cua"
+				},
+				{
+					"slot": "stock",
+					"name": "Nhựa",
+					"percent": {
+						"gd": 13,
+						"no": 6
+					},
+					"add": {
+						"aimTime": -0.016,
+						"moveMul": 0.02,
+						"weight": -0.6
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Gập",
+					"percent": {
+						"gd": 20,
+						"no": 12
+					},
+					"add": {
+						"aimTime": -0.026,
+						"drawTime": -0.06,
+						"moveMul": 0.01,
+						"weight": -0.7
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Tay cầm ngắn",
+					"percent": {
+						"gd": 43,
+						"no": 26,
+						"di": 20
+					},
+					"add": {
+						"aimTime": -0.045,
+						"drawTime": -0.12,
+						"moveMul": 0.04,
+						"weight": -1.1
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Ống đạn nối dài, 7 viên",
+					"percent": {},
+					"add": {
+						"aimTime": 0.015,
+						"moveMul": -0.01,
+						"weight": 0.3
+					},
+					"magazine": 7
+				}
+			]
+		},
+		{
+			"id": "wpn_spas_12",
+			"name": "SPAS-12",
+			"group": "shotgun",
+			"ammoType": "shotgun",
+			"priceBand": "Đắt",
+			"damage": 6.6,
+			"pellets": 10,
+			"rpm": 140,
+			"magazine": 8,
+			"reloadTime": 0.5,
+			"reloadPerShell": true,
+			"bulletSpeed": 440,
+			"falloff": {
+				"start": 16,
+				"stop": 46,
+				"minMul": 0.22
+			},
+			"range": 150,
+			"recoilPitch": 3,
+			"recoilYaw": 0.6,
+			"recoilPitchSemi": 3,
+			"recoilYawSemi": 0.6,
+			"recoilRecover": 6,
+			"spread": {
+				"stand": 0.5,
+				"walk": 1,
+				"sprint": 1.7,
+				"aim": 0.3
+			},
+			"bloomPerShot": 0.45,
+			"bloomMax": 2,
+			"bloomRecover": 5,
+			"aimTime": 0.29,
+			"sprintFireDelay": 0.13,
+			"moveMul": 0.93,
+			"drawTime": 0.64,
+			"holsterTime": 0.48,
+			"noise": 112,
+			"weight": 4.2,
+			"pelletSpread": 4.5,
+			"fireModes": [
+				"semi",
+				"pump"
+			],
+			"scores": {
+				"damage": 66,
+				"range": 5,
+				"control": 9,
+				"handling": 67,
+				"stability": 53,
+				"accuracy": 8
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Nòng nối dài (SPAS-12)",
+					"percent": {
+						"f0": 15,
+						"chum": -10
+					},
+					"add": {
+						"aimTime": 0.022,
+						"drawTime": 0.05,
+						"weight": 0.3
+					},
+					"key": "noi"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Mỏ vịt",
+					"percent": {
+						"cng": 35,
+						"cd": -35
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "mo_vit"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Răng cưa",
+					"percent": {
+						"gd": -15,
+						"f0": -8
+					},
+					"add": {
+						"weight": 0.1
+					},
+					"key": "rang_cua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Cố định",
+					"percent": {
+						"gd": -20,
+						"no": -12
+					},
+					"add": {
+						"aimTime": 0.026,
+						"drawTime": 0.06,
+						"moveMul": -0.01,
+						"weight": 0.7
+					}
+				}
+			]
+		},
+		{
+			"id": "wpn_ak_47",
+			"name": "AK-47",
+			"group": "rifle",
+			"ammoType": "rifle",
+			"priceBand": "Rẻ",
+			"damage": 25,
+			"pellets": 1,
+			"rpm": 420,
+			"magazine": 30,
+			"reloadTime": 2.2,
+			"reloadPerShell": false,
+			"bulletSpeed": 640,
+			"falloff": {
+				"start": 80,
+				"stop": 180,
+				"minMul": 0.55
+			},
+			"range": 450,
+			"recoilPitch": 1,
+			"recoilYaw": 0.42,
+			"recoilPitchSemi": 0.85,
+			"recoilYawSemi": 0.36,
+			"recoilRecover": 7,
+			"spread": {
+				"stand": 3.5,
+				"walk": 4.6,
+				"sprint": 5.9,
+				"aim": 0.26
+			},
+			"bloomPerShot": 0.22,
+			"bloomMax": 2.6,
+			"bloomRecover": 7,
+			"aimTime": 0.31,
+			"sprintFireDelay": 0.22,
+			"moveMul": 0.92,
+			"drawTime": 0.64,
+			"holsterTime": 0.5,
+			"noise": 130,
+			"weight": 3.9,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"scores": {
+				"damage": 25,
+				"range": 27,
+				"control": 39,
+				"handling": 69,
+				"stability": 61,
+				"accuracy": 60
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "PSO",
+					"percent": {
+						"ngam": -24
+					},
+					"add": {
+						"aimTime": 0.064,
+						"weight": 0.6
+					},
+					"key": "pso",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Bù giật",
+					"percent": {
+						"gd": -8,
+						"gn": -25,
+						"on": 8
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.1
+					},
+					"key": "bu_giat"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Gập",
+					"percent": {
+						"gd": 20,
+						"no": 12
+					},
+					"add": {
+						"aimTime": -0.026,
+						"drawTime": -0.06,
+						"moveMul": 0.01,
+						"weight": -0.7
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Rút",
+					"percent": {
+						"gd": 8,
+						"no": -2,
+						"di": -8
+					},
+					"add": {
+						"aimTime": -0.002,
+						"moveMul": 0.01,
+						"weight": -0.2
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 60 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 60
+				}
+			]
+		},
+		{
+			"id": "wpn_m4a1",
+			"name": "M4A1",
+			"group": "rifle",
+			"ammoType": "rifle",
+			"priceBand": "Vừa",
+			"damage": 20,
+			"pellets": 1,
+			"rpm": 600,
+			"magazine": 30,
+			"reloadTime": 1.9,
+			"reloadPerShell": false,
+			"bulletSpeed": 680,
+			"falloff": {
+				"start": 80,
+				"stop": 175,
+				"minMul": 0.55
+			},
+			"range": 450,
+			"recoilPitch": 0.55,
+			"recoilYaw": 0.26,
+			"recoilPitchSemi": 0.47,
+			"recoilYawSemi": 0.22,
+			"recoilRecover": 8,
+			"spread": {
+				"stand": 3,
+				"walk": 4,
+				"sprint": 5.2,
+				"aim": 0.22
+			},
+			"bloomPerShot": 0.17,
+			"bloomMax": 2.4,
+			"bloomRecover": 7,
+			"aimTime": 0.28,
+			"sprintFireDelay": 0.2,
+			"moveMul": 0.94,
+			"drawTime": 0.58,
+			"holsterTime": 0.46,
+			"noise": 120,
+			"weight": 3.3,
+			"fireModes": [
+				"auto",
+				"burst",
+				"semi"
+			],
+			"burstCount": 3,
+			"scores": {
+				"damage": 20,
+				"range": 27,
+				"control": 57,
+				"handling": 75,
+				"stability": 70,
+				"accuracy": 66
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Khung",
+					"percent": {
+						"gd": 10,
+						"no": 8,
+						"di": 8
+					},
+					"add": {
+						"aimTime": -0.022,
+						"moveMul": 0.015,
+						"weight": -0.4
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Ngắn",
+					"percent": {
+						"gd": 12,
+						"no": 14,
+						"di": 8
+					},
+					"add": {
+						"aimTime": -0.024,
+						"drawTime": -0.06,
+						"weight": -0.5
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 60 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 60
+				}
+			]
+		},
+		{
+			"id": "wpn_aug",
+			"name": "AUG",
+			"group": "rifle",
+			"ammoType": "rifle",
+			"priceBand": "Vừa đến đắt",
+			"damage": 20,
+			"pellets": 1,
+			"rpm": 570,
+			"magazine": 30,
+			"reloadTime": 2.3,
+			"reloadPerShell": false,
+			"bulletSpeed": 740,
+			"falloff": {
+				"start": 105,
+				"stop": 215,
+				"minMul": 0.6
+			},
+			"range": 500,
+			"recoilPitch": 0.52,
+			"recoilYaw": 0.24,
+			"recoilPitchSemi": 0.44,
+			"recoilYawSemi": 0.2,
+			"recoilRecover": 8,
+			"spread": {
+				"stand": 2.9,
+				"walk": 3.8,
+				"sprint": 4.9,
+				"aim": 0.15
+			},
+			"bloomPerShot": 0.16,
+			"bloomMax": 2.3,
+			"bloomRecover": 7,
+			"aimTime": 0.3,
+			"sprintFireDelay": 0.21,
+			"moveMul": 0.93,
+			"drawTime": 0.6,
+			"holsterTime": 0.47,
+			"noise": 118,
+			"weight": 3.6,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"scores": {
+				"damage": 20,
+				"range": 35,
+				"control": 59,
+				"handling": 71,
+				"stability": 73,
+				"accuracy": 77
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng dài",
+					"percent": {
+						"gd": -6,
+						"f0": 15,
+						"v": 10
+					},
+					"add": {
+						"aimTime": 0.022,
+						"drawTime": 0.05,
+						"weight": 0.35
+					}
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng vừa",
+					"percent": {
+						"gd": 3,
+						"f0": -7.5,
+						"v": -5
+					},
+					"add": {
+						"aimTime": -0.011,
+						"drawTime": -0.025,
+						"weight": -0.175
+					}
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng ngắn",
+					"percent": {
+						"gd": 6,
+						"f0": -15,
+						"v": -10
+					},
+					"add": {
+						"aimTime": -0.022,
+						"drawTime": -0.05,
+						"weight": -0.35
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Đệm lưới",
+					"percent": {
+						"gd": -12
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Yên áp má",
+					"percent": {
+						"no": -14,
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.2
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 42 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 42
+				}
+			]
+		},
+		{
+			"id": "wpn_scar_l",
+			"name": "SCAR-L",
+			"group": "rifle",
+			"ammoType": "rifle",
+			"priceBand": "Đắt",
+			"damage": 21,
+			"pellets": 1,
+			"rpm": 550,
+			"magazine": 30,
+			"reloadTime": 2,
+			"reloadPerShell": false,
+			"bulletSpeed": 690,
+			"falloff": {
+				"start": 90,
+				"stop": 190,
+				"minMul": 0.58
+			},
+			"range": 450,
+			"recoilPitch": 0.4,
+			"recoilYaw": 0.18,
+			"recoilPitchSemi": 0.34,
+			"recoilYawSemi": 0.15,
+			"recoilRecover": 8,
+			"spread": {
+				"stand": 3,
+				"walk": 3.9,
+				"sprint": 5,
+				"aim": 0.17
+			},
+			"bloomPerShot": 0.14,
+			"bloomMax": 2.2,
+			"bloomRecover": 7,
+			"aimTime": 0.29,
+			"sprintFireDelay": 0.205,
+			"moveMul": 0.93,
+			"drawTime": 0.6,
+			"holsterTime": 0.47,
+			"noise": 122,
+			"weight": 3.6,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"scores": {
+				"damage": 21,
+				"range": 30,
+				"control": 67,
+				"handling": 73,
+				"stability": 77,
+				"accuracy": 74
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Ủng",
+					"percent": {
+						"gd": -20,
+						"no": -12
+					},
+					"add": {
+						"aimTime": 0.026,
+						"drawTime": 0.06,
+						"moveMul": -0.01,
+						"weight": 0.7
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Rút",
+					"percent": {
+						"gd": -12,
+						"no": -14,
+						"di": -8
+					},
+					"add": {
+						"aimTime": 0.024,
+						"drawTime": 0.06,
+						"weight": 0.5
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Hai thanh",
+					"percent": {
+						"gd": -2,
+						"no": -6
+					},
+					"add": {
+						"aimTime": 0.002,
+						"drawTime": 0.06,
+						"moveMul": 0.015,
+						"weight": 0.1
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 60 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 60
+				}
+			]
+		},
+		{
+			"id": "wpn_kar98k",
+			"name": "Kar98k",
+			"group": "sniper",
+			"ammoType": "sniper",
+			"priceBand": "Rẻ",
+			"damage": 78,
+			"pellets": 1,
+			"rpm": 40,
+			"magazine": 5,
+			"reloadTime": 2.6,
+			"reloadPerShell": false,
+			"bulletSpeed": 900,
+			"falloff": {
+				"start": 220,
+				"stop": 500,
+				"minMul": 0.88
+			},
+			"range": 900,
+			"recoilPitch": 3.6,
+			"recoilYaw": 0.5,
+			"recoilPitchSemi": 3.6,
+			"recoilYawSemi": 0.5,
+			"recoilRecover": 5,
+			"spread": {
+				"stand": 10,
+				"walk": 12.4,
+				"sprint": 14.5,
+				"aim": 0.06
+			},
+			"bloomPerShot": 0.6,
+			"bloomMax": 3.5,
+			"bloomRecover": 4,
+			"aimTime": 0.44,
+			"sprintFireDelay": 0.31,
+			"moveMul": 0.88,
+			"drawTime": 0.84,
+			"holsterTime": 0.64,
+			"noise": 170,
+			"weight": 4,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 78,
+				"range": 73,
+				"control": 4,
+				"handling": 49,
+				"stability": 11,
+				"accuracy": 82
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Nhựa",
+					"percent": {
+						"gd": 13,
+						"no": 6
+					},
+					"add": {
+						"aimTime": -0.016,
+						"moveMul": 0.02,
+						"weight": -0.6
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 10 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 10
+				}
+			]
+		},
+		{
+			"id": "wpn_svd",
+			"name": "SVD",
+			"group": "sniper",
+			"ammoType": "sniper",
+			"priceBand": "Vừa",
+			"damage": 68,
+			"pellets": 1,
+			"rpm": 60,
+			"magazine": 10,
+			"reloadTime": 2.4,
+			"reloadPerShell": false,
+			"bulletSpeed": 880,
+			"falloff": {
+				"start": 160,
+				"stop": 420,
+				"minMul": 0.8
+			},
+			"range": 900,
+			"recoilPitch": 2.9,
+			"recoilYaw": 0.6,
+			"recoilPitchSemi": 2.9,
+			"recoilYawSemi": 0.6,
+			"recoilRecover": 5,
+			"spread": {
+				"stand": 9,
+				"walk": 11.2,
+				"sprint": 13.2,
+				"aim": 0.1
+			},
+			"bloomPerShot": 0.55,
+			"bloomMax": 3.5,
+			"bloomRecover": 4,
+			"aimTime": 0.42,
+			"sprintFireDelay": 0.3,
+			"moveMul": 0.88,
+			"drawTime": 0.82,
+			"holsterTime": 0.62,
+			"noise": 165,
+			"weight": 4.5,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 68,
+				"range": 53,
+				"control": 10,
+				"handling": 52,
+				"stability": 17,
+				"accuracy": 77
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "PSO",
+					"percent": {
+						"ngam": -24
+					},
+					"add": {
+						"aimTime": 0.064,
+						"weight": 0.6
+					},
+					"key": "pso",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Nhựa",
+					"percent": {
+						"gd": 13,
+						"no": 6
+					},
+					"add": {
+						"aimTime": -0.016,
+						"moveMul": 0.02,
+						"weight": -0.6
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Gập",
+					"percent": {
+						"gd": 20,
+						"no": 12
+					},
+					"add": {
+						"aimTime": -0.026,
+						"drawTime": -0.06,
+						"moveMul": 0.01,
+						"weight": -0.7
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 20 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 20
+				}
+			]
+		},
+		{
+			"id": "wpn_awm",
+			"name": "AWM",
+			"group": "sniper",
+			"ammoType": "sniper",
+			"priceBand": "Đắt",
+			"damage": 82,
+			"pellets": 1,
+			"rpm": 42,
+			"magazine": 5,
+			"reloadTime": 2.6,
+			"reloadPerShell": false,
+			"bulletSpeed": 1100,
+			"falloff": {
+				"start": 300,
+				"stop": 700,
+				"minMul": 0.92
+			},
+			"range": 1000,
+			"recoilPitch": 3.4,
+			"recoilYaw": 0.4,
+			"recoilPitchSemi": 3.4,
+			"recoilYawSemi": 0.4,
+			"recoilRecover": 5,
+			"spread": {
+				"stand": 12,
+				"walk": 14.6,
+				"sprint": 17,
+				"aim": 0.03
+			},
+			"bloomPerShot": 0.6,
+			"bloomMax": 3.5,
+			"bloomRecover": 4,
+			"aimTime": 0.52,
+			"sprintFireDelay": 0.37,
+			"moveMul": 0.85,
+			"drawTime": 1,
+			"holsterTime": 0.76,
+			"noise": 190,
+			"weight": 6.2,
+			"fireModes": [
+				"semi"
+			],
+			"scores": {
+				"damage": 82,
+				"range": 100,
+				"control": 6,
+				"handling": 36,
+				"stability": 8,
+				"accuracy": 83
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Nhôm gập",
+					"percent": {
+						"gd": 20,
+						"no": 12
+					},
+					"add": {
+						"aimTime": -0.026,
+						"drawTime": -0.06,
+						"moveMul": 0.01,
+						"weight": -0.7
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng dài, 10 viên",
+					"percent": {
+						"nap": 10
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.2
+					},
+					"magazine": 10
+				}
+			]
+		},
+		{
+			"id": "wpn_rpk",
+			"name": "RPK",
+			"group": "mg",
+			"ammoType": "mg",
+			"priceBand": "Rẻ",
+			"damage": 23,
+			"pellets": 1,
+			"rpm": 520,
+			"magazine": 40,
+			"reloadTime": 2.9,
+			"reloadPerShell": false,
+			"bulletSpeed": 650,
+			"falloff": {
+				"start": 70,
+				"stop": 160,
+				"minMul": 0.55
+			},
+			"range": 400,
+			"recoilPitch": 0.78,
+			"recoilYaw": 0.36,
+			"recoilPitchSemi": 0.66,
+			"recoilYawSemi": 0.31,
+			"recoilRecover": 6,
+			"spread": {
+				"stand": 4,
+				"walk": 5.4,
+				"sprint": 7,
+				"aim": 0.27
+			},
+			"bloomPerShot": 0.09,
+			"bloomMax": 1.6,
+			"bloomRecover": 6,
+			"aimTime": 0.43,
+			"sprintFireDelay": 0.3,
+			"moveMul": 0.85,
+			"drawTime": 0.88,
+			"holsterTime": 0.68,
+			"noise": 135,
+			"weight": 5,
+			"fireModes": [
+				"auto",
+				"semi"
+			],
+			"scores": {
+				"damage": 23,
+				"range": 23,
+				"control": 46,
+				"handling": 46,
+				"stability": 80,
+				"accuracy": 57
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "PSO",
+					"percent": {
+						"ngam": -24
+					},
+					"add": {
+						"aimTime": 0.064,
+						"weight": 0.6
+					},
+					"key": "pso",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Nhựa",
+					"percent": {
+						"gd": 13,
+						"no": 6
+					},
+					"add": {
+						"aimTime": -0.016,
+						"moveMul": 0.02,
+						"weight": -0.6
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Gập",
+					"percent": {
+						"gd": 20,
+						"no": 12
+					},
+					"add": {
+						"aimTime": -0.026,
+						"drawTime": -0.06,
+						"moveMul": 0.01,
+						"weight": -0.7
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 75 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 75
+				}
+			]
+		},
+		{
+			"id": "wpn_m249",
+			"name": "M249",
+			"group": "mg",
+			"ammoType": "mg",
+			"priceBand": "Vừa đến đắt",
+			"damage": 19,
+			"pellets": 1,
+			"rpm": 640,
+			"magazine": 100,
+			"reloadTime": 4.8,
+			"reloadPerShell": false,
+			"bulletSpeed": 660,
+			"falloff": {
+				"start": 65,
+				"stop": 150,
+				"minMul": 0.5
+			},
+			"range": 400,
+			"recoilPitch": 0.62,
+			"recoilYaw": 0.34,
+			"recoilRecover": 6,
+			"spread": {
+				"stand": 4.4,
+				"walk": 5.8,
+				"sprint": 7.4,
+				"aim": 0.3
+			},
+			"bloomPerShot": 0.06,
+			"bloomMax": 1.2,
+			"bloomRecover": 6,
+			"aimTime": 0.5,
+			"sprintFireDelay": 0.35,
+			"moveMul": 0.8,
+			"drawTime": 1.05,
+			"holsterTime": 0.82,
+			"noise": 145,
+			"weight": 7.5,
+			"fireModes": [
+				"auto"
+			],
+			"scores": {
+				"damage": 19,
+				"range": 22,
+				"control": 52,
+				"handling": 25,
+				"stability": 81,
+				"accuracy": 52
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ nhỏ",
+					"percent": {
+						"ngam": -6
+					},
+					"add": {
+						"aimTime": 0.008,
+						"weight": 0.05
+					},
+					"key": "nho",
+					"model": "cham_do_nho",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ hộp",
+					"percent": {
+						"ngam": -8
+					},
+					"add": {
+						"aimTime": 0.012,
+						"weight": 0.1
+					},
+					"key": "hop",
+					"model": "cham_do_hop",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Toàn ảnh",
+					"percent": {
+						"ngam": -12
+					},
+					"add": {
+						"aimTime": 0.02,
+						"weight": 0.3
+					},
+					"key": "holo",
+					"model": "holo",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng trụ ngắn",
+					"percent": {
+						"ngam": -18
+					},
+					"add": {
+						"aimTime": 0.038,
+						"weight": 0.3
+					},
+					"key": "lang_tru",
+					"model": "lang_tru",
+					"zoom": [
+						2.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống ngắn",
+					"percent": {
+						"ngam": -22
+					},
+					"add": {
+						"aimTime": 0.052,
+						"weight": 0.4
+					},
+					"key": "ong_ngan",
+					"model": "ong_ngan",
+					"zoom": [
+						3.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Lăng kính 4x",
+					"percent": {
+						"ngam": -26
+					},
+					"add": {
+						"aimTime": 0.07,
+						"weight": 0.5
+					},
+					"key": "lk4",
+					"model": "lang_kinh",
+					"zoom": [
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Hai nấc phóng",
+					"percent": {
+						"ngam": -20
+					},
+					"add": {
+						"aimTime": 0.082,
+						"weight": 0.7
+					},
+					"key": "hai_nac",
+					"model": "hai_nac",
+					"zoom": [
+						1.25,
+						4.0
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Ống dài",
+					"percent": {
+						"ngam": -30
+					},
+					"add": {
+						"aimTime": 0.105,
+						"weight": 0.7
+					},
+					"key": "ong_dai",
+					"model": "ong_dai",
+					"zoom": [
+						6.0
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Giảm thanh",
+					"percent": {
+						"f0": 8,
+						"v": 5,
+						"on": -65
+					},
+					"add": {
+						"aimTime": 0.035,
+						"drawTime": 0.08,
+						"weight": 0.4
+					},
+					"key": "giam_thanh",
+					"model": "giam_thanh_truong"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Chụp lửa",
+					"percent": {
+						"no": -25
+					},
+					"add": {
+						"aimTime": 0.01,
+						"weight": 0.1
+					},
+					"key": "chup_lua",
+					"model": "chup_lua"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Hãm giật",
+					"percent": {
+						"gd": -22,
+						"gn": -10,
+						"on": 15
+					},
+					"add": {
+						"aimTime": 0.014,
+						"weight": 0.15
+					},
+					"key": "ham_giat",
+					"model": "ham_giat"
+				},
+				{
+					"slot": "stock",
+					"name": "Rút",
+					"percent": {
+						"gd": 8,
+						"no": -2,
+						"di": -8
+					},
+					"add": {
+						"aimTime": -0.002,
+						"moveMul": 0.01,
+						"weight": -0.2
+					}
+				},
+				{
+					"slot": "stock",
+					"name": "Ống nhẹ",
+					"percent": {
+						"gd": 18,
+						"no": 6
+					},
+					"add": {
+						"aimTime": -0.024,
+						"moveMul": 0.025,
+						"weight": -0.6
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng ngắn, 75 viên",
+					"percent": {
+						"nap": -15
+					},
+					"add": {
+						"aimTime": -0.012,
+						"weight": -0.1
+					},
+					"magazine": 75
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng rời nhỏ, 30 viên",
+					"percent": {
+						"nap": -40
+					},
+					"add": {
+						"aimTime": -0.03,
+						"moveMul": 0.02,
+						"weight": -1.5
+					},
+					"magazine": 30
+				}
+			]
+		},
+		{
+			"id": "wpn_m134",
+			"name": "M134",
+			"group": "mg",
+			"ammoType": "mg",
+			"priceBand": "Đắt",
+			"damage": 12,
+			"pellets": 1,
+			"rpm": 1300,
+			"magazine": 200,
+			"reloadTime": 5,
+			"reloadPerShell": false,
+			"bulletSpeed": 640,
+			"falloff": {
+				"start": 55,
+				"stop": 150,
+				"minMul": 0.5
+			},
+			"range": 350,
+			"recoilPitch": 0.16,
+			"recoilYaw": 0.2,
+			"recoilRecover": 6,
+			"spread": {
+				"stand": 1.3,
+				"walk": 1.8,
+				"sprint": 4.8
+			},
+			"bloomPerShot": 0.01,
+			"bloomMax": 0.4,
+			"bloomRecover": 6,
+			"sprintFireDelay": 0.45,
+			"moveMul": 0.7,
+			"drawTime": 1.4,
+			"holsterTime": 1.1,
+			"spinUpTime": 1,
+			"noise": 190,
+			"weight": 14,
+			"fireModes": [
+				"auto"
+			],
+			"scores": {
+				"damage": 12,
+				"range": 18,
+				"control": 86,
+				"handling": 0,
+				"stability": 97,
+				"accuracy": 15
+			},
+			"attachments": [
+				{
+					"slot": "sight",
+					"name": "Phản xạ hở",
+					"percent": {
+						"ngam": -10
+					},
+					"add": {
+						"aimTime": 0.016,
+						"weight": 0.15
+					},
+					"key": "phan_xa",
+					"model": "phan_xa",
+					"zoom": [
+						1.25
+					]
+				},
+				{
+					"slot": "sight",
+					"name": "Chấm đỏ ống ngắn",
+					"percent": {
+						"ngam": -15
+					},
+					"add": {
+						"aimTime": 0.026,
+						"weight": 0.2
+					},
+					"key": "ong_do",
+					"model": "cham_do_ong",
+					"zoom": [
+						1.5
+					]
+				},
+				{
+					"slot": "muzzle",
+					"name": "Ống đục lỗ (M134)",
+					"percent": {
+						"gd": -15,
+						"gn": -15,
+						"on": 8
+					},
+					"add": {
+						"weight": 0.4
+					},
+					"key": "duc_lo"
+				},
+				{
+					"slot": "muzzle",
+					"name": "Ống xẻ khe (M134)",
+					"percent": {
+						"f0": -5,
+						"on": -10
+					},
+					"add": {
+						"weight": 0.3
+					},
+					"key": "xe_khe"
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng dài",
+					"percent": {
+						"gd": -6,
+						"f0": 15,
+						"v": 10
+					},
+					"add": {
+						"aimTime": 0.022,
+						"drawTime": 0.05,
+						"weight": 0.35
+					}
+				},
+				{
+					"slot": "barrel",
+					"name": "Nòng ngắn",
+					"percent": {
+						"gd": 6,
+						"f0": -15,
+						"v": -10
+					},
+					"add": {
+						"aimTime": -0.022,
+						"drawTime": -0.05,
+						"weight": -0.35
+					}
+				},
+				{
+					"slot": "magazine",
+					"name": "Băng trống, hộp lớn, 400 viên",
+					"percent": {
+						"nap": 35
+					},
+					"add": {
+						"aimTime": 0.035,
+						"moveMul": -0.02,
+						"weight": 0.8
+					},
+					"magazine": 400
+				}
+			]
+		}
+	]
+}
