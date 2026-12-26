@@ -1,0 +1,39 @@
+# Phiếu demo GĐ4-MENU-DEV: phần Đồ vật và phần Kinh tế của menu dev
+
+- **Mã task:** GĐ4-MENU-DEV
+- **Người làm:** chưa giao
+- **Bản thiết kế đã duyệt:** `docs/design/GD4/GD4-menu-dev-1-do-vat.png`, `GD4-menu-dev-2-kinh-te.png`, `GD4-menu-dev-3-dien-thoai.png` (Tuán duyệt 26/12/2026). Phần Súng theo `docs/demos/GD4-chinh-sung.md`.
+- **Trạng thái:** Bản vẽ đã duyệt. Phiếu chờ duyệt, chưa code: cần bảng giá trị được duyệt và đồ GĐ4 đã có trong dữ liệu game.
+
+## Mục tiêu
+Trong game Dev, Tuán mở một menu duy nhất để lấy bất kỳ món nào, sửa số của nó và chỉnh các số kinh tế chung, thử được ngay lúc đang chơi.
+
+## Sẽ làm
+- Thêm hai phần vào khung menu có sẵn (`src/Client/UI/DevMenu.luau`, làm ở phiếu GĐ4-SÚNG): **Đồ vật** và **Kinh tế**. Phần Súng không đổi. F4 hoặc nút trên điện thoại để bật, tắt.
+- **Đồ vật:** tìm theo tên, mã hoặc nhóm; chấm cam là món khác số gốc. Lấy vào balo hoặc thả ra đất theo số lượng, đi qua `TransactionService.run`; balo đầy thì báo, không mất đồ đang có. Ba mục chỉnh: Giá, Chỉ số (cân nặng, số ô, độ bền, máu hồi, tùy loại), Chế và tháo.
+- **Kinh tế:** cùng các số chung với trang [Mạng lưới đồ vật](https://claude.ai/artifact/JK1X9DUUdjCrsW61mZiyR6). Đổi xong áp cho cả server đang chơi. Báo số món đổi giá, món bị hở giá, và lệch bao nhiêu so với các mốc Tuán chốt.
+- **Bản số:** bản Gốc không sửa được, các bản lưu còn nguyên ở lần chơi sau. Món bị hở giá vẫn lưu được, hiện đỏ, và chưa đưa vào game chính khi còn đỏ.
+- **Xuất, nhập số:** cùng một đoạn chữ với trang Mạng lưới đồ vật, chép qua lại được hai chiều.
+- Server kiểm place, người trong danh sách và giới hạn từng số. Game chính không dựng menu, không nhận lệnh.
+
+## Không làm trong task này
+- Số của súng và phụ kiện (phiếu GĐ4-SÚNG).
+- Nhiệm vụ, nâng cấp bàn, cây kỹ năng.
+
+## Cách xem (Tuán tự làm)
+1. Mở game Dev, bấm Play, bấm F4, chọn Đồ vật, nhóm Giáp.
+2. Chọn một áo giáp, bấm Lấy vào balo: món nằm trong balo.
+3. Đổi Giá trị, tới NPC linh tinh bán món đó: nhận đúng số tiền mới.
+4. Sang Kinh tế, đổi "NPC bán gấp mấy lần" từ 2 xuống 1,6: giá ở NPC đổi ngay, menu báo món bị hở.
+5. Bấm Nạp bản gốc: mọi giá về như cũ.
+
+## Giả thuyết cần thử
+- Chơi thật một người mở được mấy hòm mỗi trận? Mọi mốc giá đang giả định 4 hòm ở map dễ và 2 hòm ở map khó.
+
+## Tiêu chí đạt
+- [ ] Lấy được mọi món trong dữ liệu; balo đầy không làm mất đồ
+- [ ] Đổi số thì NPC, bàn chế và trạm tách đồ dùng số mới ngay
+- [ ] Bảng số xuất từ trang web nhập được vào menu, và ngược lại
+- [ ] Người ngoài danh sách không mở được; game chính không có menu (có test)
+- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
+- [ ] Output Studio không có dòng đỏ, CI xanh
