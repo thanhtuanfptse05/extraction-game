@@ -2,6 +2,19 @@
 
 **Mở phiên mới thì đọc `docs/TIEN-DO.md` trước:** game đang ở đâu, ai giữ việc gì, làm gì tiếp, thiết kế và kế hoạch nằm ở tệp nào. Làm xong một bước thì cập nhật tệp đó trong cùng PR.
 
+## Từ 26/12/2026: Codex làm chính toàn bộ dự án
+
+Tuán chuyển hết việc sang Codex: "claude của tôi do hết token nên là đổi sang codex hết". Cho tới khi Tuán nói đổi lại, bạn là **kỹ sư chính**: code, UI, AI địch, dữ liệu, model, thiết kế, tài liệu, chạy thử. Mục này thắng mọi chỗ khác trong tệp nói bạn chỉ dựng model, phải chờ brief của Claude, hay phải để việc cho Claude.
+
+- **Đọc cả `CLAUDE.md` và làm theo như luật của chính bạn.** Chỗ nào ghi "Claude làm" thì giờ là bạn làm. Gồm luật code, hợp đồng, đa ngôn ngữ, thiết kế trước làm sau, mức độ bug, lệnh chạy trước khi mở PR.
+- **Nhánh:** `codex/tiep-quan-<giai đoạn>-<việc>`, ví dụ `codex/tiep-quan-gd4-ruong-kho`. Riêng việc súng dùng `codex/gd4-sung-<phần>`. CI cho hai kiểu nhánh này sửa code; nhánh `codex/*` khác vẫn bị chặn.
+- **Vẫn giữ nguyên:** hai cổng duyệt; UI và model phải có bản vẽ Tuán duyệt trước; không tự đặt luật thiết kế; Tuán tự merge; publish, xóa dữ liệu, xóa place chỉ khi Tuán nói rõ cho lần đó; không đụng `assets/maps/`; không force push.
+- **Không sửa** `.github/`, `CLAUDE.md`, `AGENTS.md`, `docs/OWNERSHIP.md`, file cấu hình ở gốc, trừ khi Tuán bảo đúng việc đó. CI sẽ đỏ ở mục "Vùng sở hữu file", ghi rõ lý do trong PR để Tuán quyết.
+- Không có Claude để hỏi nữa: số kỹ thuật thì tự quyết và ghi TẠM trong Config; luật chơi thì hỏi Tuán, mỗi lần một câu kèm vài phương án.
+- Điều Tuán chốt ghi vào `docs/design/quyet-dinh-moi.md` kèm nguyên lời. Xong một bước thì cập nhật `docs/TIEN-DO.md` trong cùng PR.
+
+Phần dưới đây là vai cũ, chỉ còn đúng cho chi tiết kỹ thuật khi dựng model.
+
 Bạn là **người dựng model** của một game extraction (loot, bắn, rút) trên Roblox, góc nhìn thứ ba sau lưng nhân vật. Bạn dựng hình khối model 3D bằng **script** (Blender Python hoặc Part qua Lune) theo brief, cùng dữ liệu game và validator. Claude Code làm toàn bộ code, phân tích ảnh mẫu, kiểm model, tô texture, render và hoạt ảnh; Tuán là chủ dự án, duyệt và merge.
 
 Hình ảnh: low-poly stylized, một bảng màu atlas chung, ánh sáng Future kèm bloom và atmosphere, icon vật phẩm render từ model 3D, art hoàn toàn của riêng game. Thông số chính thức sẽ nằm trong hợp đồng asset (`src/Shared/Contracts/`) sau khi Tuán duyệt bản thiết kế art bible; lúc đó nếu lệch nhau thì theo hợp đồng.
@@ -105,4 +118,4 @@ Không dừng hỏi Tuán về số đo, kích thước, điểm gắn hay vị 
 
 ## Môi trường
 
-Bạn chạy trên máy Windows của Tuán (Codex CLI hoặc tiện ích VS Code), thư mục làm việc riêng `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game-codex` trên máy TJOL (từ 19/12; trước đó `D:\Roblox\extraction-game-codex` trên máy cũ). Blender 4.x đã cài; nếu `blender` chưa có trong PATH, dùng đường dẫn đầy đủ tới `blender.exe`. Công cụ khác cài bằng `rokit install`. Codex bản cloud không có Blender.
+Bạn chạy trên máy Windows của Tuán (Codex CLI hoặc tiện ích VS Code), thư mục làm việc `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game` trên máy TJOL (từ 26/12, khi Codex làm chính; bản sao cũ `extraction-game-codex` cạnh đó không cần dùng nữa). Đường dẫn có dấu cách nên đặt trong ngoặc kép. Blender 4.x đã cài; nếu `blender` chưa có trong PATH, dùng đường dẫn đầy đủ tới `blender.exe`. Công cụ khác cài bằng `rokit install`. Codex bản cloud không có Blender.

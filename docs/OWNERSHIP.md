@@ -33,6 +33,8 @@ CI (job "Vùng sở hữu file", script `.github/scripts/check-ownership.sh`) ch
 
 ### Codex tiếp quản một việc theo lời Tuán
 
+**Từ 26/12/2026 Tuán giao toàn bộ dự án cho Codex**, nên mọi việc của Codex dùng nhánh dưới đây, cho tới khi Tuán nói đổi lại.
+
 Tuán chốt 23/12/2026: hai bên tiếp quản được việc của nhau. Khi Tuán giao rõ một việc, Codex làm trên nhánh `codex/tiep-quan-<việc>` và được sửa mọi nơi, trừ `assets/maps/`, `.github/`, `.claude/`, `.roblox-kb/`, `CLAUDE.md`, `AGENTS.md`, `docs/OWNERSHIP.md` và file cấu hình ở gốc. Mỗi việc một bên làm. CI kiểm được vùng file, không kiểm được lời giao: PR phải dẫn lời Tuán.
 
 ### Hợp đồng đổi kiểu

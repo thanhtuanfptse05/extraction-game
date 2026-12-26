@@ -15,15 +15,15 @@
 | Số lần 2 của 20 khẩu | Tuán duyệt làm bản thử 26/12. Vẫn là số TẠM |
 | Số phụ kiện lần 2 | Đã đặt và mô phỏng. Tuán chưa duyệt riêng, dùng làm số khởi đầu |
 | Bản vẽ menu và phiếu demo | **Tuán duyệt 26/12, 20:48** |
-| Model 20 khẩu, phụ kiện, hoạt ảnh | **Đã vào `main`** (PR 176), đã tải lên Roblox. Chưa chạy trong Studio |
-| Code phần 1 `so` | Xong ở nhánh `claude/project-thread-8v3r2w`, test Lune xanh, chưa thử trong Studio |
-| Code phần 2 `co-che` | Xong ở cùng nhánh, chưa thử trong Studio |
-| Code phần 3 `menu` | Xong ở cùng nhánh, test Lune xanh, chưa thử trong Studio |
+| Model 20 khẩu, phụ kiện, hoạt ảnh | **Đã vào `main`** (PR 176), đã tải lên Roblox. Chưa thử cầm, bắn trong Studio |
+| Code phần 1 `so` | Đã vào `main` (PR 179), chưa thử bắn trong Studio |
+| Code phần 2 `co-che` | Đã vào `main` (PR 179), chưa thử bắn trong Studio |
+| Code phần 3 `menu` | Đã vào `main` (PR 179, 181). Mở, đóng được bằng F4 ở căn cứ và map trong Studio (26/12); chưa thử sửa số, lưu |
 | Chạy thử trong Studio, so ảnh menu với bản vẽ, sửa lỗi | **Chưa. Việc tiếp theo** |
 
 Ai làm xong một phần thì sửa bảng này trong cùng PR.
 
-**Nối tiếp giữa chừng:** hai điều kiện để code đã đủ. Việc đang nằm ở nhánh `claude/project-thread-8v3r2w`: mỗi phần xong là một commit đã đẩy lên. Phiên mới lấy nhánh đó (hoặc `main` nếu PR đã merge) rồi làm phần còn ghi "Chưa" trong bảng. Trước khi làm, xem bên kia có đang mở nhánh `*/gd4-sung-*` hay PR nào không: `git fetch origin && git branch -r | grep gd4-sung`.
+**Nối tiếp giữa chừng:** hai điều kiện để code đã đủ. Mọi phần đã ở `main`: tạo nhánh mới từ `main` rồi làm phần còn ghi "Chưa" trong bảng. Trước khi làm, xem bên kia có đang mở nhánh `*/gd4-sung-*` hay PR nào không: `git fetch origin && git branch -r | grep gd4-sung`.
 
 ### Model đang nằm ở đâu
 
