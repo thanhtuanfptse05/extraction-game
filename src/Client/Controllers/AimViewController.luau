@@ -2,6 +2,7 @@
 -- Khẩu súng đang cầm hiện trước camera khi ngắm góc nhìn thứ nhất (GĐ3.11, D-106: "có hiện súng, giống PUBG").
 -- Lúc ngắm, CameraController ẩn cả thân mình, nên ở đây chép khẩu đang cầm (model HeldItem của HeldVisualService)
 -- thành một bản chỉ máy này thấy, đặt theo camera: đỉnh súng ngay dưới tâm ngắm, nòng chỉ đúng hướng nhìn.
+-- Súng tháo lắp (thuộc tính Gun): Client/Gun/GunAimView đặt mắt đúng sau kính đang lắp, có tâm ngắm theo kính.
 -- Chỉ là hình: đạn thật và tia ngắm không đổi; vệt đạn vẽ từ đầu nòng của bản này. Số ở Config/Movement.aimView, phép tính ở Util/AimView.
 
 local Players = game:GetService("Players")
@@ -11,7 +12,13 @@ local RunService = game:GetService("RunService")
 local AimView = require(ReplicatedStorage.Shared.Util.AimView)
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local Guns = require(ReplicatedStorage.Shared.Config.Guns)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local CameraController = require(script.Parent.CameraController)
+local GunAimView = require(script.Parent.Parent.Gun.GunAimView)
+local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
+local Reticle = require(script.Parent.Parent.UI.Reticle)
+local Tracers = require(script.Parent.Parent.UI.Tracers)
 
 local AimViewController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
@@ -30,6 +37,14 @@ type View = {
 
 local view: View? = nil
 
+-- Súng tháo lắp.
+local gunView: GunAimView.View? = nil
+local gunSource: Model? = nil
+local gunBuild: any = nil -- BuildKey của khẩu đã dựng: đổi phụ kiện thì dựng lại
+local farStage = false -- nấc xa của kính hai nấc
+local shot, shotAt, kick = 0, 0, 0
+local casePending: number? = nil
+
 local function hide(source: Model)
 	for _, item in source:GetDescendants() do
 		if item:IsA("BasePart") or item:IsA("Decal") then
@@ -43,6 +58,68 @@ local function clear()
 	if current then
 		view = nil
 		current.model:Destroy()
+	end
+end
+
+local function clearGun()
+	if gunView then
+		gunView.model:Destroy()
+		gunView = nil
+		Reticle.hide()
+	end
+	gunSource = nil
+	shot = 0
+	casePending = nil
+end
+
+-- Góc nhìn khi ngắm theo khẩu đang cầm; gọi mỗi khung, kể cả lúc chưa ngắm, để camera biết trước.
+local function updateGun(source: Model, camera: Camera, blend: number, dt: number)
+	local id = source:GetAttribute("Gun") :: string
+	if Guns.hipOnly[id] then
+		CameraController.setAimView(nil, false)
+		clearGun()
+		return
+	end
+	local build = `{tostring(source:GetAttribute("BuildKey"))}|{farStage}`
+	if gunSource ~= source or gunBuild ~= build then
+		clearGun()
+		gunSource = source
+		gunBuild = build
+		gunView = GunAimView.new(source, farStage)
+	end
+	local shown = gunView
+	if shown == nil then
+		CameraController.setAimView(nil, true)
+		return
+	end
+	CameraController.setAimView(shown.fov, true)
+	if blend <= SHOW_FROM then
+		shown.model.Parent = nil
+		Reticle.hide()
+		return
+	end
+	hide(source)
+	if shown.model.Parent == nil then
+		shown.model.Parent = camera
+	end
+	local raised = (blend - SHOW_FROM) / (1 - SHOW_FROM)
+	kick *= math.exp(-Guns.aimKick.recover * dt)
+	GunAimView.place(shown, camera.CFrame, raised, Config.aimView.rise, kick, shot, os.clock() - shotAt)
+	if casePending and os.clock() >= casePending then
+		casePending = nil
+		GunEffects.case(
+			shown.at * CFrame.new(shown.eject),
+			Vector3.zero,
+			0.45 * shown.gun.library.scale,
+			Tracers.folder()
+		)
+	end
+	local reticle = shown.reticle
+	local gui = (Players.LocalPlayer :: Player):FindFirstChildOfClass("PlayerGui")
+	if reticle and gui and raised >= 0.95 then
+		Reticle.show(gui, reticle, shown.lens, camera.ViewportSize.Y)
+	else
+		Reticle.hide()
 	end
 end
 
@@ -88,11 +165,18 @@ local function build(source: Model): View?
 	}
 end
 
-local function update()
+local function update(dt: number)
 	local camera = workspace.CurrentCamera
 	local character = (Players.LocalPlayer :: Player).Character
 	local blend = CameraController.firstPerson()
 	local source = character and character:FindFirstChild(HELD_NAME)
+	if camera and source and source:IsA("Model") and source:GetAttribute("Gun") ~= nil then
+		clear()
+		updateGun(source, camera, blend, dt)
+		return
+	end
+	clearGun()
+	CameraController.setAimView(nil, true)
 	if camera == nil or source == nil or not source:IsA("Model") or blend <= SHOW_FROM then
 		clear()
 		return
@@ -116,12 +200,42 @@ end
 
 -- Đầu nòng của khẩu đang hiện trước camera; nil khi không ở góc nhìn thứ nhất. CombatController vẽ vệt đạn từ đây.
 function AimViewController.muzzlePosition(): Vector3?
+	if gunView and gunView.model.Parent then
+		return gunView.at * gunView.muzzle
+	end
 	return if view then view.muzzle.WorldPosition else nil
+end
+
+-- Đang nhìn qua kính hay thước ngắm của khẩu trước camera: tâm ngắm của HUD ẩn đi.
+function AimViewController.isShown(): boolean
+	return gunView ~= nil and gunView.model.Parent ~= nil
+end
+
+-- Vừa bắn một phát (CombatController gọi): súng giật, khóa nòng chạy, lửa đầu nòng, vỏ đạn.
+function AimViewController.shot()
+	local now = os.clock()
+	shot = if now - shotAt < 1.6 then shot + 1 else 1
+	shotAt = now
+	kick = 1
+	local shown = gunView
+	if shown and shown.model.Parent then
+		GunEffects.flash(shown.at * CFrame.new(shown.muzzle), Tracers.folder())
+		-- Súng kéo khóa từng phát thì vỏ văng lúc đã hạ súng, GunAnimController vẽ.
+		if not Guns.keepsCase[shown.gun.id] and not Guns.cycle[shown.gun.id] then
+			casePending = now
+		end
+	end
 end
 
 function AimViewController:Start()
 	-- Ngay sau CameraController (Camera + 1) để súng không trễ một khung.
 	RunService:BindToRenderStep(BIND_NAME, Enum.RenderPriority.Camera.Value + 2, update)
+	-- Kính hai nấc: đổi giữa nấc gần và nấc xa (phím TẠM, Config/Keys).
+	InputActions.bind("sight_mode", function(actionState: InputActions.State)
+		if actionState == "begin" and gunView and GunAimView.hasTwoStages(gunView.gun.loadout) then
+			farStage = not farStage
+		end
+	end)
 end
 
 return AimViewController

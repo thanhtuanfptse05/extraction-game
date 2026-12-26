@@ -6,7 +6,7 @@
 --     RightGripAttachment trong RightHand; Muzzle là đầu nòng (-Z là hướng bắn), vệt đạn của người khác xuất phát
 --     từ đó (CombatController).
 --   * Model tên "HeldItem", thuộc tính ItemId; các mảnh không va chạm, không nhận tia nên không chặn đạn và tầm nhìn.
---   * Tư thế giơ tay cầm do máy người chơi chạy (Client/Controllers/HoldPoseController).
+--   * Tư thế giơ tay cầm do máy người chơi chạy (Client/Controllers/HoldPoseController; súng tháo lắp: GunAnimController).
 -- Đèn pin cầm tay (Held = "light") do luồng đèn dựng riêng; ở đây ô "light" không phải ô trang bị nên bỏ qua.
 
 local Players = game:GetService("Players")
@@ -14,6 +14,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local GunLoadout = require(ReplicatedStorage.Shared.Models.GunLoadout)
+local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 
 local InventoryService = require(script.Parent.InventoryService)
@@ -53,24 +55,32 @@ function refresh(player: Player, character: Model)
 		clear(character)
 		return
 	end
-	if current and current:GetAttribute("ItemId") == stack.id then
+	-- Chế độ thử trong Studio (GunTryService): khẩu và bộ phụ kiện do người thử chọn.
+	local def = Items.byId[stack.id]
+	local tryGun = character:GetAttribute(Attributes.TryGun)
+	local isGun = def ~= nil and def.kind == "gun"
+	local gun = if isGun and GunModels.known(tryGun) then tryGun :: string else nil
+	local loadoutText = if gun then character:GetAttribute(Attributes.TryLoadout) or "" else ""
+	local key = `{stack.id}|{gun or ""}|{loadoutText}`
+	if current and current:GetAttribute("BuildKey") == key then
 		return
 	end
 	clear(character)
-	local def = Items.byId[stack.id]
-	local model = if def then Spawner.spawnForItem(def) else nil
+	local loadout = if gun then GunLoadout.decode(GunModels.parts(gun), loadoutText) else nil
+	local model = if def then Spawner.spawnForItem(def, gun, loadout) else nil
 	if model == nil then
 		return
 	end
 	model.Name = HELD_NAME
 	model:SetAttribute("ItemId", stack.id)
+	model:SetAttribute("BuildKey", key)
 	if not Spawner.attach(model, character) then
 		model:Destroy()
 		return
 	end
 	-- Đang là khối xám mà danh mục có model thật: nạp xong thì dựng lại.
 	local modelId = model:GetAttribute("ModelId")
-	if not Spawner.isReal(model) and type(modelId) == "string" and Spawner.entry(modelId) then
+	if not Spawner.isReal(model) and type(modelId) == "string" and (model:GetAttribute("ModelReal") == false) then
 		waiting[character] = Spawner.onReady(modelId, function()
 			waiting[character] = nil
 			if model.Parent == character then
@@ -87,6 +97,8 @@ local function watch(player: Player, character: Model)
 	end
 	character:GetAttributeChangedSignal(Attributes.Held):Connect(update)
 	character:GetAttributeChangedSignal(Attributes.HeldItem):Connect(update)
+	character:GetAttributeChangedSignal(Attributes.TryGun):Connect(update)
+	character:GetAttributeChangedSignal(Attributes.TryLoadout):Connect(update)
 	character.AncestryChanged:Connect(function()
 		if character.Parent == nil then
 			stopWaiting(character)

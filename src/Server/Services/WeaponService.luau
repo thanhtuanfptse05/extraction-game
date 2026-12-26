@@ -234,6 +234,14 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		character:SetAttribute(Attributes.Held, heldName)
 		character:SetAttribute(Attributes.HeldItem, heldItem)
 	end
+	if character then
+		-- Đang thay đạn: máy nào cũng vẽ được động tác (Contracts/Attributes).
+		character:SetAttribute(Attributes.ReloadFor, if state.reloadEnds and gun then gun.reloadTime else nil)
+		character:SetAttribute(
+			Attributes.ReloadEmpty,
+			if state.reloadEnds and stack and (stack.mag or 0) <= 0 then true else nil
+		)
+	end
 	if heldName ~= state.lastHeld or heldItem ~= state.lastHeldItem then
 		state.lastHeld = heldName
 		state.lastHeldItem = heldItem

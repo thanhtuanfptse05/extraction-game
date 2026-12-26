@@ -42,6 +42,8 @@ Keys.bindings = {
 	-- Bản vẽ GĐ1.6-9e, 9f, 9g (Tuán duyệt 22/12): X hủy việc đang có thanh tiến độ, M mở hay đóng bản đồ toàn màn.
 	{ action = "cancel", input = "X" },
 	{ action = "map", input = "M" },
+	{ action = "inspect", input = "I" }, -- TẠM: Tuán chưa chốt phím và nút trên điện thoại
+	{ action = "sight_mode", input = "V" }, -- TẠM: nấc gần, nấc xa của kính hai nấc
 } :: { Binding }
 
 -- Phím (tên trong Enum.KeyCode) của một hành động, để vẽ chữ phím trên HUD. arg nil = dòng đầu tiên của hành động.

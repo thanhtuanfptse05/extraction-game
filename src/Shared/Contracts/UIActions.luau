@@ -30,6 +30,8 @@ UIActions.list = {
 	{ name = "light", kind = "press" }, -- bật tắt đèn
 	{ name = "cancel", kind = "press" }, -- hủy việc đang làm có thanh tiến độ (dùng đồ, thay đạn, lục đồ...)
 	{ name = "map", kind = "press" }, -- mở hoặc đóng bản đồ toàn màn
+	{ name = "inspect", kind = "press" }, -- ngắm nghía khẩu súng đang cầm; bấm lại để thôi
+	{ name = "sight_mode", kind = "press" }, -- đổi nấc của kính hai nấc
 } :: { ActionDef }
 
 UIActions.byName = {} :: { [string]: ActionDef }

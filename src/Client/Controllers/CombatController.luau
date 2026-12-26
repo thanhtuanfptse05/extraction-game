@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -58,7 +59,9 @@ local CombatController = { Places = { "base", "raid" } } -- căn cứ: chỉ tro
 local state: WeaponState = { slot = "gun1" }
 local triggerHeld = false
 local shotsLeft = 0 -- số viên còn được bắn trong lần bấm cò này (theo chế độ bắn)
-local aiming = false
+local aiming = false -- đang thật sự nhìn qua kính
+local aimHeld = false -- đang giữ nút ngắm: lúc thay đạn, kéo khóa thì tạm rời góc ngắm rồi tự trở lại
+local aimBlock: (() -> boolean)? = nil
 local bloom = 0
 local lastShot = -math.huge
 local lastMelee = -math.huge
@@ -67,6 +70,9 @@ local random = Random.new()
 local stateListeners: { (WeaponState) -> () } = {}
 local hitListeners: { (boolean, boolean, boolean) -> () } = {}
 local ammoKeyListeners: { () -> () } = {}
+local shootListeners: { (Vector3) -> () } = {}
+local dryListeners: { () -> () } = {}
+local lastDry = 0
 
 function CombatController.state(): WeaponState
 	return state
@@ -79,6 +85,21 @@ end
 -- Gọi khi đạn của mình trúng: (trúng đầu, hạ gục, xuyên giáp hay không có giáp; false là giáp chặn).
 function CombatController.onHit(callback: (boolean, boolean, boolean) -> ())
 	table.insert(hitListeners, callback)
+end
+
+-- Gọi mỗi khi máy này bắn một phát, kèm hướng đạn (hoạt ảnh súng).
+function CombatController.onShoot(callback: (Vector3) -> ())
+	table.insert(shootListeners, callback)
+end
+
+-- Gọi khi bóp cò mà băng rỗng.
+function CombatController.onDry(callback: () -> ())
+	table.insert(dryListeners, callback)
+end
+
+-- Hàm trả true khi có việc khác buộc rời góc ngắm.
+function CombatController.setAimBlock(check: () -> boolean)
+	aimBlock = check
 end
 
 -- Gọi khi người chơi nhấn phím đổi cấp đạn (HUD mở bảng chọn cấp).
@@ -204,6 +225,10 @@ local function shoot(gun: Types.GunDef)
 	Net.event("Fire"):FireServer(origin, final)
 	-- Góc nhìn thứ nhất thấy bản súng trước camera, góc sau lưng thấy súng trên tay nhân vật.
 	local muzzle = AimViewController.muzzlePosition() or heldMuzzle(model)
+	AimViewController.shot()
+	for _, callback in shootListeners do
+		callback(final)
+	end
 	local pellets = math.max(1, gun.pellets or 1)
 	if pellets == 1 then
 		Tracers.fire(model, origin, final, gun.bulletSpeed, gun.range, muzzle)
@@ -222,7 +247,34 @@ local function shoot(gun: Types.GunDef)
 	notify()
 end
 
+-- Khẩu phải kéo khóa hay lên đạn từng phát: rời góc ngắm trong lúc kéo.
+local function cycling(gun: Types.GunDef, now: number): boolean
+	local model = (Players.LocalPlayer :: Player).Character
+	local held = if model then model:FindFirstChild("HeldItem") else nil
+	local id = if held then held:GetAttribute("Gun") else nil
+	if type(id) ~= "string" or Guns.cycle[id] == nil then
+		return false
+	end
+	local since = now - lastShot
+	return since > Guns.cycleDelay and since < CombatMath.fireInterval(gun.rpm) - 0.15
+end
+
+local function refreshAim()
+	local gun = gunDef()
+	local now = os.clock()
+	local wanted = aimHeld and gun ~= nil
+	if wanted and gun then
+		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
+		wanted = not reloading and not cycling(gun, now) and not (aimBlock ~= nil and aimBlock())
+	end
+	if wanted ~= aiming then
+		aiming = wanted
+		CameraController.setAiming(aiming)
+	end
+end
+
 local function step(dt: number)
+	refreshAim()
 	local gun = gunDef()
 	if gun then
 		bloom = CombatMath.recoverBloom(gun, bloom, dt)
@@ -240,6 +292,12 @@ local function step(dt: number)
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
 		if not Range.canFire(state.mag, Range.usesAmmo(Place.role())) then
 			shotsLeft = 0
+			if not reloading and now - lastDry > 0.4 then
+				lastDry = now
+				for _, callback in dryListeners do
+					callback()
+				end
+			end
 			return
 		end
 		if not reloading and CombatMath.drawn(now, drawEnds) and now - lastShot >= CombatMath.fireInterval(gun.rpm) then
@@ -260,9 +318,13 @@ local function step(dt: number)
 end
 
 local function setAiming(value: boolean)
-	aiming = value and gunDef() ~= nil
-	CameraController.setAiming(aiming)
-	MovementController.setAiming(aiming)
+	local held = value and gunDef() ~= nil
+	if held ~= aimHeld then
+		Net.event("Aim"):FireServer(held)
+	end
+	aimHeld = held
+	MovementController.setAiming(held)
+	refreshAim()
 end
 
 -- Hành động bắn, ngắm, thay đạn, đổi chế độ, cầm món đi qua bảng hành động (GĐ2.8): phím trong Config/Keys, nút
@@ -307,7 +369,7 @@ function CombatController:Start()
 		state.drawEnds = drawEnds
 		if slotChanged then
 			bloom = 0
-			setAiming(aiming)
+			setAiming(aimHeld)
 		end
 		refreshAvailable()
 		notify()

@@ -4,8 +4,9 @@
 Đầu ra: mỗi đoạn có các rãnh khóa hình đã lược (nội suy lại lệch dưới DUNG_SAI), gói nhị phân little-endian rồi base64:
   rãnh P: [khung u16][x y z i16 /2048 stud][qx qy qz i16 /32767, qw >= 0] ; rãnh Q: [khung][q] ; rãnh V: [khung][x y z /32767].
 Thân người lưu theo khớp, súng theo vai phải của thân trên, hai bàn tay theo súng: máy chơi tự giải lại tay cho mọi vóc người."""
-import sys,os,pickle,base64,struct,numpy as np
+import sys,os,json,pickle,base64,struct,numpy as np
 from scipy.spatial.transform import Rotation as R,Slerp
+CO=set()                                                                # tên mọi mảnh có trong model của khẩu đang ghi
 FPS=30;VAI=np.array((1,.563,0));CHAN=('RightUpperLeg','LeftUpperLeg','RightLowerLeg','LeftLowerLeg','RightFoot','LeftFoot')
 CHA=dict(RightUpperLeg='LowerTorso',LeftUpperLeg='LowerTorso',RightLowerLeg='RightUpperLeg',LeftLowerLeg='LeftUpperLeg',RightFoot='RightLowerLeg',LeftFoot='LeftLowerLeg')
 X=np.array([[0,-1.,0,0],[0,0,1,0],[-1,0,0,0],[0,0,0,1]]);XI=X.T           # hệ súng (nòng +X, trên +Z) -> hệ Roblox (nòng -Z, trên +Y)
@@ -39,9 +40,11 @@ def than(G,W,chan=True):
     p,q=tach(S);r.append(G.ranh('GN','P',p-VAI,q,tp=.006,tq=.005))
     for c,n,d in(('R','Right',1),('L','Left',-1)):
         p,q=tach(inv(A['sung'])@A[n+'Hand']);r.append(G.ranh('H'+c,'P',p,q,tp=.012,tq=.012))
-        vai=(A['UpperTorso']@np.array((d,.563,0,1)))[:,:3];kh=(A[n+'UpperArm']@np.array((0,-.334,0,1)))[:,:3];co=(A[n+'Hand']@np.array((0,.125,0,1)))[:,:3]
-        u=co-vai;u/=np.linalg.norm(u,axis=1)[:,None];v=kh-vai;v-=(v*u).sum(1)[:,None]*u;l=np.linalg.norm(v,axis=1)[:,None];v=np.where(l>.02,v/np.maximum(l,1e-6),np.array((d*.5,-.8,.3)))
-        v=np.einsum('nji,nj->ni',A['UpperTorso'][:,:3,:3],v);v/=np.linalg.norm(v,axis=1)[:,None];r.append(G.ranh('E'+c,'V',v,tp=.05))
+        vai=(A['UpperTorso']@np.array((d,.563,0,1)))[:,:3];co=(A[n+'Hand']@np.array((0,.125,0,1)))[:,:3]
+        u=co-vai;u/=np.linalg.norm(u,axis=1)[:,None];v=-A[n+'UpperArm'][:,:3,1];v-=(v*u).sum(1)[:,None]*u;l=np.linalg.norm(v,axis=1)[:,None];v=np.where(l>.02,v/np.maximum(l,1e-6),np.array((d*.5,-.8,.3)))
+        v=np.einsum('nji,nj->ni',A['UpperTorso'][:,:3,:3],v);v/=np.linalg.norm(v,axis=1)[:,None]
+        g=np.einsum('nji,njk->nik',A[n+'UpperArm'][:,:3,:3],A[n+'LowerArm'][:,:3,:3]);g=np.arctan2(g[:,2,1],g[:,1,1]);v=v*(.6+.4*np.clip(g,-1,1))[:,None]   # độ dài: dưới .6 là khuỷu duỗi quá thẳng
+        r.append(G.ranh('E'+c,'V',v,tp=.02))
     if chan:
         for k in CHAN: _,q=tach(inv(A[CHA[k]])@A[k]);r.append(G.ranh({'Upper':'1','Lower':'2','Foot':'3'}[k.replace('Right','').replace('Left','').replace('Leg','')]+k[0],'Q',q=q,tq=.012))
     return r
@@ -55,7 +58,7 @@ def doan(f):
 def dong_co(G,x,s,bo_tru):
     """Bộ phận động, bộ phận ẩn và vật rời (băng cũ, viên đạn trên tay) của một đoạn."""
     n=len(x);r=[];an=[];vat=[]
-    for t in sorted({k for f in x for k in f.get('mon',{})}):
+    for t in sorted({k for f in x for k in f.get('mon',{})}&CO):   # tên không có trong model là điểm tay bám lúc dựng (dây đạn, viên trên tay)
         M=np.array([X@f.get('mon',{}).get(t,np.eye(4))@XI for f in x]);p,q=tach(M);g=G.ranh(t,'P',p,q,tp=.006/s,tq=.008)
         if not(np.abs(p).max()<1e-4 and np.abs(q[:,:3]).max()<1e-4): r.append(g)
     for t in sorted({k for f in x for k in f.get('an_mon',())}): an.append(f'{{ "{t}", '+', '.join(f'{a}, {b}' for a,b in doan([i for i,f in enumerate(x) if t in f.get('an_mon',())]))+' }')
@@ -71,9 +74,10 @@ def dong_co(G,x,s,bo_tru):
         M=H@np.array(M);ph=float(np.cbrt(abs(np.linalg.det(M[0,:3,:3]))))
         if isinstance(k,str): M=M@XI;ten=f'"{k}"'
         else: d=dict(k);ten=f'{{ r = {d["r"]*ph:.4g}, l = {d["l"]*ph:.4g}, color = 0x{d.get("mau",0xb8903c):06X}, metal = {"false" if d.get("nhua") else "true"} }}'
-        p,q=tach(M);vat.append(f'{{ {ten}, {f0}, {f0+len(M)-1}, {G.ranh("","P",p,q,f0,tp=.012,tq=.02)} }}')
+        p,q=tach(M);vat.append(f'{{ {ten}, {f0}, {f0+len(M)-1}, {G.ranh("","P",p,q,f0,tp=.012,tq=.02)[6:-2]} }}')
     return r,an,vat
 def viet(khau,ma,phong,C,T,ra):
+    L=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f'roblox/{khau}.json')))['luoi'];CO.clear();CO.update(l.get('ten',k) for k,l in L.items())
     G=Goi();D=[];s=.345*phong
     def them(ten,W,x=None,vong=0,di=None,moc=None,ban=None,bo_tru=False,chan=True):
         r=than(G,W,chan);d=[f'n = {len(W)}'];
@@ -91,6 +95,7 @@ def viet(khau,ma,phong,C,T,ra):
             if r: d.append('parts = { '+', '.join(r)+' }')
             if an: d.append('hidden = { '+', '.join(an)+' }')
             if vat: d.append('props = { '+', '.join(vat)+' }')
+        d+=[f'{k} = {{}}' for k in('marks','shots','parts','hidden','props') if not any(y.startswith(k+' =') for y in d)]
         D.append(f'\t\t{ten} = {{ '+', '.join(d)+' },')
     for ten,k in(('stand','dung'),('walk','di'),('run','chay'),('crouchWalk','di_ngoi'),('aimWalk','di_ngam'),('roll','lan'),('rollBack','lan_lui'),('draw','rut')):
         if k in C: them(ten,C[k]['W'],vong=C[k].get('vong'),di=C[k].get('di'))
@@ -105,13 +110,17 @@ def viet(khau,ma,phong,C,T,ra):
     b=base64.b64encode(bytes(G.b)).decode()
     o=f'''--!strict
 -- Hoạt ảnh của {khau}. SINH BỞI tools/models/sung/nen_hoat_anh.py, không sửa tay. Cách đọc: Models/GunClip.luau.
-return {{
+local GunClip = require("../GunClip")
+
+local library: GunClip.Library = {{
 	scale = {s:.5g}, -- stud cho một đơn vị của model
 	clips = {{
 '''+'\n'.join(D)+f'''
 	}},
 	data = "{b}",
 }}
+
+return library
 ''';open(f'{ra}/{khau}.luau','w').write(o);print(khau,len(D),'đoạn',len(G.b)//1024,'KB nhị phân',len(o)//1024,'KB module')
 if __name__=='__main__':
     k,m,ph,c,t=sys.argv[1:6];ra=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../src/Shared/Models/GunClips');os.makedirs(ra,exist_ok=True)

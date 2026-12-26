@@ -15,6 +15,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Assets = require(script.Parent.Parent.Contracts.Assets)
 local Types = require(script.Parent.Parent.Contracts.Types)
 local Catalog = require(script.Parent.Catalog)
+local Guns = require(script.Parent.Parent.Config.Guns)
+local GunLoadout = require(script.Parent.GunLoadout)
+local GunModels = require(script.Parent.GunModels)
 local Icons = require(script.Parent.Icons)
 local Shape = require(script.Parent.Shape)
 
@@ -26,6 +29,7 @@ local Spawner = {}
 local GREY = Color3.fromRGB(163, 162, 165)
 local INNER_WELD = "ModelInnerWeld"
 local ATTACH_WELD = "ModelAttachWeld"
+local GUN_GRIP = "GunGrip"
 
 local function vector(v: Vec3): Vector3
 	return Vector3.new(v[1], v[2], v[3])
@@ -111,6 +115,9 @@ end
 
 -- Model thật của mã đó đã nạp xong chưa.
 function Spawner.isReady(id: string): boolean
+	if string.sub(id, 1, #GunModels.PREFIX) == GunModels.PREFIX then
+		return GunModels.ready(string.sub(id, #GunModels.PREFIX + 1))
+	end
 	local models = folder()
 	local template = models and models:FindFirstChild(id)
 	return template ~= nil and template:IsA("Model") and template:GetAttribute("ModelReal") == true
@@ -138,9 +145,30 @@ function Spawner.spawn(id: string): Model?
 	return build(entry)
 end
 
--- Model của một món: theo `def.model`, hoặc khối xám dự phòng theo nhóm món. nil khi nhóm món không có model
+-- Mã model thật của một món: súng có model tháo lắp thì là mã đó (Models/GunModels), không thì `def.model`.
+function Spawner.modelIdFor(def: Types.ItemDef): string?
+	local gun = Guns.byItem[def.id]
+	return if gun then GunModels.modelId(gun) else def.model
+end
+
+-- Model của một món: súng tháo lắp (Config/Guns.byItem, hay `gun` khi bên gọi chỉ định khẩu khác), theo `def.model`, hoặc khối xám dự phòng theo nhóm món. nil khi nhóm món không có model
 -- (đạn, đồ vặt).
-function Spawner.spawnForItem(def: Types.ItemDef): Model?
+function Spawner.spawnForItem(def: Types.ItemDef, gun: string?, loadout: GunLoadout.Loadout?): Model?
+	local chosen = gun or Guns.byItem[def.id]
+	if chosen then
+		local built = GunModels.build(chosen, loadout)
+		if built then
+			return built
+		end
+		-- Mẫu súng chưa nạp xong: tạm dùng model cũ, mang mã của khẩu mới để bên gọi chờ bằng onReady.
+		local entry, fallback = Shape.entryFor(def, Catalog.byId)
+		local stand = if entry then (if fallback then Spawner.grey(entry) else build(entry)) else nil
+		if stand then
+			stand:SetAttribute("ModelId", GunModels.modelId(chosen))
+			stand:SetAttribute("ModelReal", false)
+		end
+		return stand
+	end
 	local entry, fallback = Shape.entryFor(def, Catalog.byId)
 	if entry == nil then
 		return nil
@@ -199,7 +227,7 @@ function Spawner.attach(model: Model, character: Model, target: string?): boolea
 		then entry.kind
 		else (if model:FindFirstChild(Assets.HELD_POINTS.grip, true) then "held" else "worn")
 	for _, item in model:GetDescendants() do
-		if item.Name == INNER_WELD or item.Name == ATTACH_WELD then
+		if item.Name == INNER_WELD or item.Name == ATTACH_WELD or item.Name == GUN_GRIP then
 			item:Destroy()
 		end
 	end
@@ -209,7 +237,22 @@ function Spawner.attach(model: Model, character: Model, target: string?): boolea
 		local point = model:FindFirstChild(Assets.HELD_POINTS.grip, true)
 		local partName = if name == "RightGripAttachment" then "RightHand" else "UpperTorso"
 		local anchor = findAttachment(character, partName, name)
-		if point and point:IsA("Attachment") and anchor then
+		if
+			point
+			and point:IsA("Attachment")
+			and anchor
+			and model:GetAttribute("Gun")
+			and name == "RightGripAttachment"
+		then
+			-- Súng trên tay: khớp Motor6D để hoạt ảnh trên máy người chơi xoay súng theo tay (GunAnimController).
+			local motor = Instance.new("Motor6D")
+			motor.Name = GUN_GRIP
+			motor.Part0 = anchor.Parent :: BasePart
+			motor.Part1 = point.Parent :: BasePart
+			motor.C0 = anchor.CFrame
+			motor.C1 = point.CFrame
+			motor.Parent = point.Parent
+		elseif point and point:IsA("Attachment") and anchor then
 			weld(anchor, point)
 		else
 			ok = false
@@ -258,7 +301,7 @@ function Spawner.onReady(id: string, fn: (string) -> ()): () -> ()
 		table.insert(
 			connections,
 			models.ChildAdded:Connect(function(child)
-				if not done and child.Name == id and Spawner.isReady(id) then
+				if not done and Spawner.isReady(id) then
 					stop()
 					fn(id)
 				end
