@@ -9,7 +9,8 @@ Chuẩn khớp của khẩu này:
 - Báng trượt vào hai đuôi thép của khung từ phía sau; đuôi trên nằm chìm trong rãnh trên cổ báng.
 - Ốp tay ôm dưới hai nòng, móc vào mấu dưới nòng. Nòng ngắn ngắn hơn ốp nên không lắp ốp.
 - Súng không có ray: đế ray chuẩn là bộ phận riêng 'de_ray', chỉ có khi lắp kính dùng chung. Thanh ngắm của ảnh mẫu là một món riêng của chỗ gắn kính.
-- Hai viên đạn nằm sẵn trong đuôi nòng (bộ phận 'dan_nap'), thấy khi bẻ nòng.
+- Hai viên đạn nằm sẵn trong đuôi nòng (bộ phận 'dan_phai', 'dan_trai'), thấy khi bẻ nòng. Tấm rút vỏ 'rut_vo' là bộ phận riêng: trượt ra sau đẩy hai viên khi nòng mở.
+- Hai cò 'co_truoc' (bắn nòng phải), 'co_sau' (bắn nòng trái) là hai bộ phận riêng để hoạt ảnh xoay từng cò.
 
 LỖI ĐÃ BIẾT (không mang sang khẩu khác):
 - Ảnh mẫu không có búa ngoài: đây là súng búa trong, cần mở nằm trên khung. Giao việc ghi "hai búa": không dựng, theo ảnh.
@@ -195,9 +196,11 @@ def duoi(B):
     B.ra('an_toan',T,k,.003,4000)
     P=muot([(-1.08,-.735),(-.955,-.722),(-.87,-.745),(-.812,-.79),(-.755,-.87),(-.68,-.96),(-.545,-1.018),(-.37,-1.03),(-.25,-1.005),(-.16,-.965),(-.085,-.9),(-.035,-.82),(-.018,-.72),(-.03,-.62),(-.05,-.52)],2,False)
     B.ra('vong_co',T,B.dun(nep(P,.036),-.07,.07,vat=.01),.0035,14000)
-def co_(B):
-    """Hai cò cong: trước bắn nòng phải, sau bắn nòng trái."""
+def co_sau(B):
+    """Cò sau, bắn nòng trái."""
     B.ra('co_sau',T,B.dun([(-.435,-.56),(-.6,-.56),(-.615,-.65),(-.645,-.73),(-.655,-.79),(-.645,-.85),(-.625,-.905),(-.596,-.942),(-.566,-.944),(-.585,-.9),(-.6,-.84),(-.6,-.79),(-.58,-.74),(-.54,-.7),(-.47,-.67)],-.03,.03,vat=.01),.003,4000)
+def co_truoc(B):
+    """Cò trước, bắn nòng phải."""
     B.ra('co_truoc',T,B.dun([(-.32,-.56),(-.4,-.56),(-.412,-.68),(-.425,-.78),(-.42,-.845),(-.4,-.9),(-.362,-.955),(-.328,-.93),(-.352,-.885),(-.37,-.83),(-.372,-.765),(-.35,-.69)],-.03,.03,vat=.01),.003,4000)
 def can_mo(B):
     """Cần mở nằm trên khung, gạt sang phải để bẻ nòng: vấu ngón cái tròn, thân dẹt chạy lên vai khung."""
@@ -214,7 +217,7 @@ def can_mo(B):
 def nong(B,xn=XN,xb=1.085,ngan=False):
     for q in(-1,1):
         k=B.loft([(XD-.0045,vong8(RD-.006,YD,q)),(XD+.012,vong8(RD,YD,q)),(xb-.012,vong8(RD,YD,q)),(xb,vong8(RN,YN,q)),(xn-.012,vong8(RN,YN,q)),(xn,vong8(RN-.009,YN,q))],.006)
-        k=B.tru(k,B.tien([(xn-.5,LONG),(xn-.014,LONG),(xn+.05,LONG+.03)],(0,q*YN,0),n=24),B.tien([(XD-.1,LONG+.012),(XD+.3,LONG+.012)],(0,q*YD,0),n=20))      # lòng nòng ở miệng, buồng đạn ở đuôi
+        k=B.tru(k,B.tien([(xn-.5,LONG),(xn-.014,LONG),(xn+.05,LONG+.03)],(0,q*YN,0),n=24),B.tien([(XD-.1,LONG+.012),(XD+.66,LONG+.012)],(0,q*YD,0),n=20))      # lòng nòng ở miệng, buồng đạn ở đuôi
         B.ra('ong'+'pt'[q>0],T,k,.004,20000)
         B.ra('day',"D",B.tien([(xn-.52,LONG+.012),(xn-.4,LONG+.012)],(0,q*YN,0),n=8),.004,300)
     # gân ngắm nổi, thon dần về đầu nòng; hai bên là rãnh sâu với nòng; chân gân đầy để rãnh không thành khe hở
@@ -224,24 +227,30 @@ def nong(B,xn=XN,xb=1.085,ngan=False):
     if not ngan: B.ra('thanh_duoi',T,B.gop(B.dun([(1.135,-.09),(1.135,-.225),(2.2,-.222),(2.2,-.09)],-.11,.11,vat=.012),B.dun([(2.15,-.09),(2.15,-.205),(2.44,-.2),(2.47,-.09)],-.1,.1,vat=.012)),.004,3000)      # thanh đỡ ốp dưới nòng
     B.ra('dau_ruoi','P',B.tien([(.15,.013),(.17,.013),(.176,.02),(.19,.021),(.202,.013)],(xn-.09,0,0),'z',8),.002,1500)
     # hai mấu có móc dưới đuôi nòng, lọt vào rãnh máng; mấu sau ôm chốt bản lề
-    B.ra('rut_vo',TD,B.gop(B.dun([(-.062,-.02),(.062,-.02),(.05,-.15),(-.05,-.15)],XD-.004,XD+.05,'x'),B.tien([(XD+.03,.028),(XD+.3,.028)],(0,0,-.115),n=8)),.003,2000)       # tấm rút vỏ đạn giữa hai buồng
     B.ra('mau_1',T,B.dun([(.31,-.08),(.31,-.2),(.36,-.2),(.36,-.27),(.33,-.29),(.33,-.38),(.5,-.392),(.57,-.35),(.57,-.29),(.53,-.27),(.53,-.08)],-.065,.065,vat=.009),.004,3000)
     B.ra('mau_2',T,B.dun([(.66,-.08),(.68,-.19),(.73,-.25),(.71,-.38),(.86,-.396),(.99,-.375),(1.0,-.3),(.9,-.3),(.88,-.27),(.92,-.235),(.98,-.235),(1.0,-.08)],-.065,.065,vat=.009),.004,3000)
     if ngan: B.ra('mau_op',T,B.dun([(1.5,-.09),(1.5,-.27),(1.66,-.285),(1.67,-.09)],-.06,.06,vat=.01),.004,1500)
     else: B.ra('mau_op',T,B.dun([(2.12,-.08),(2.145,-.263),(2.158,-.342),(2.234,-.354),(2.298,-.31),(2.438,-.232),(2.46,-.08)],-.05,.05,vat=.01),.004,2500)
-def dan_nap(B):
-    """Hai viên đạn ghém nằm trong đuôi nòng: đáy đồng có vành, hạt nổ, vỏ nhựa đỏ."""
-    for q in(-1,1):
-        c=(0,q*YD,0);B.ra('day_dan','C',B.tien([(XD-.003,.122),(XD+.008,.122),(XD+.012,.112),(XD+.12,.112)],c,n=12),.003,2500);B.ra('vo_dan','R_vo',B.tien([(XD+.1,.108),(XD+.28,.108)],c,n=12),.004,800)
-        if B.net: X.M('hat_no','P',X.tien([(XD-.006,.03),(XD+.01,.03)],c,bo=.002),.002,600);X.M('khe_no','D',X.tien([(XD-.0045,.036),(XD+.01,.036)],c,bo=0),.002,400)
+def rut_vo(B):
+    """Tấm rút vỏ đạn giữa hai buồng, cần dẫn hướng nằm trong thân nòng."""
+    B.ra('rut_vo',TD,B.gop(B.dun([(-.062,-.02),(.062,-.02),(.05,-.15),(-.05,-.15)],XD-.004,XD+.05,'x'),B.tien([(XD+.03,.028),(XD+.3,.028)],(0,0,-.115),n=8)),.003,2000)       # tấm rút vỏ đạn giữa hai buồng
+def dan(B,q):
+    """Một viên đạn ghém nằm trong đuôi nòng (q=-1 nòng phải, 1 nòng trái): đáy đồng có vành, hạt nổ, vỏ nhựa đỏ, đầu gấp vát."""
+    c=(0,q*YD,0);B.ra('day_dan','C',B.tien([(XD-.003,.122),(XD+.008,.122),(XD+.012,.112),(XD+.12,.112)],c,n=12),.003,2500);B.ra('vo_dan','R_vo',B.tien([(XD+.1,.108),(XD+.62,.108),(XD+.645,.09)],c,n=12),.004,1500)
+    if B.net: X.M('hat_no','P',X.tien([(XD-.006,.03),(XD+.01,.03)],c,bo=.002),.002,600);X.M('khe_no','D',X.tien([(XD-.0045,.036),(XD+.01,.036)],c,bo=0),.002,400)
+def dan_phai(B): dan(B,-1)
+def dan_trai(B): dan(B,1)
 
 def than_sung(co):
     B=Nhe()
     bo('khung');khung(B)
     bo('duoi');duoi(B)
-    bo('co');co_(B)
+    bo('co_truoc');co_truoc(B)
+    bo('co_sau');co_sau(B)
     bo('can_mo');can_mo(B)
-    bo('dan_nap');dan_nap(B)
+    bo('rut_vo');rut_vo(B)
+    bo('dan_phai');dan_phai(B)
+    bo('dan_trai');dan_trai(B)
     if not co or co.get('kinh','thanh_ngam')!='thanh_ngam': bo('de_ray');de_ray(B);khop.ray(.85,1.85,ZR,'O')     # ở thân trần dựng để kiem_khop.py có mặt khớp mà kiểm
 def chan_om(B,x1,x2,z):
     """Chân nhỏ ôm lưng hai nòng, vít kẹp hai bên."""
@@ -406,7 +415,7 @@ def thanh_ngam(B=None):
 PK=dict(bang=dict(go=bang_go,nhua=bang_nhua,ngan=bang_ngan),op=dict(go=op_go,nhua=op_nhua),nong=dict(dai=nong_dai,ngan=nong_ngan),kinh=dict(thanh_ngam=thanh_ngam),
         dau=dict(ong_siet=_dau(ong_siet),ham_giat=_dau(ham_giat)))
 def _n(f,ten=None): return lambda:f(Net(_goc(ten) if ten else (0,0,0)))
-NET={'khung':_n(khung),'duoi':_n(duoi),'co':_n(co_),'can_mo':_n(can_mo),'dan_nap':_n(dan_nap)}       # đế ray: công cụ tự in từ bản nhẹ
+NET={'khung':_n(khung),'duoi':_n(duoi),'co_truoc':_n(co_truoc),'co_sau':_n(co_sau),'can_mo':_n(can_mo),'rut_vo':_n(rut_vo),'dan_phai':_n(dan_phai),'dan_trai':_n(dan_trai)}       # đế ray: công cụ tự in từ bản nhẹ
 NET.update({f'{c}_{l}':_n(f,CHO_THEM.get(c) or khop.CHO[c]) for c,ms in PK.items() for l,f in ms.items()})
 CAU_HINH={'mac_dinh':['op_go'],'nong_ngan':['nong_ngan','bang_ngan','dau_ham_giat'],'chien_thuat':['bang_nhua','op_nhua','dau_ong_siet','kinh_phan_xa'],'thanh_ngam':['op_go','kinh_thanh_ngam','dau_ham_giat']}
 TEN_CAU_HINH={'mac_dinh':'Mặc định: báng gỗ, ốp gỗ, nòng dài','nong_ngan':'Nòng ngắn, tay cầm, hãm giật','chien_thuat':'Báng nhựa, ốp nhựa, ống siết, chấm đỏ','thanh_ngam':'Thanh ngắm, hãm giật'}
@@ -415,10 +424,10 @@ TEN_MON={'bang_go':'Báng gỗ','bang_nhua':'Báng nhựa','bang_ngan':'Tay cầ
 KIEM_KHOP_CHO={**{(f'kinh_{k}',f'nong_{n}'):'chân đế kính ôm lưng nòng' for k in LAP_DUOC['kinh'] for n in('dai','ngan')},**{(f'op_{o}',f'dau_{d}'):'ốp dài hơn nòng ngắn; game cấm lắp ốp với nòng ngắn' for o in('go','nhua') for d in('ong_siet','ham_giat')},
                **{('kinh_thanh_ngam',f'dau_{d}'):'thanh ngắm dài hơn nòng ngắn; game cấm cặp này' for d in('ong_siet','ham_giat')}}
 KIEM_LAP_CHO={f'pk_dau_{m}':'một món gồm hai chiếc cho hai nòng, công cụ đo cả cặp trên một nòng' for m in('ong_siet','ham_giat')}
-THAO=dict(nong=(1.3,0,1.0),dan_nap=(.5,0,1.0),op=(.2,0,-1.2),dau=(2.6,0,1.0),kinh=(1.3,0,2.0),de_ray=(1.3,0,1.6),bang=(-1.7,0,0),can_mo=(0,0,.75),co=(0,0,-1.3))
-# Bẻ gập: nòng và mọi thứ gắn trên nòng xoay 32 độ quanh chốt bản lề (trục Y); cần mở gạt sang phải quanh trục đứng.
-BAN_LE=dict(tam=(HINGE[0],0,HINGE[1]),truc=(0,1,0),xoay=32)
-MO=dict(nong=BAN_LE,dan_nap=BAN_LE,op=BAN_LE,dau=BAN_LE,kinh=BAN_LE,de_ray=BAN_LE,can_mo=dict(tam=(.05,0,0),truc=(0,0,1),xoay=32))
+THAO=dict(nong=(1.3,0,1.0),dan_phai=(.3,0,1.0),dan_trai=(.3,0,1.0),rut_vo=(.9,0,1.0),op=(.2,0,-1.2),dau=(2.6,0,1.0),kinh=(1.3,0,2.0),de_ray=(1.3,0,1.6),bang=(-1.7,0,0),can_mo=(0,0,.75),co_truoc=(0,0,-1.3),co_sau=(0,0,-1.3))
+# Bẻ gập: nòng và mọi thứ gắn trên nòng xoay 50 độ quanh chốt bản lề (trục Y); cần mở gạt sang phải quanh trục đứng.
+BAN_LE=dict(tam=(HINGE[0],0,HINGE[1]),truc=(0,1,0),xoay=50)
+MO=dict(nong=BAN_LE,dan_phai=BAN_LE,dan_trai=BAN_LE,rut_vo=BAN_LE,op=BAN_LE,dau=BAN_LE,kinh=BAN_LE,de_ray=BAN_LE,can_mo=dict(tam=(.05,0,0),truc=(0,0,1),xoay=32))
 # Máy ảnh của ảnh mẫu (1344 x 756). Mốc a: tâm giữa hai miệng nòng; b: điểm trên trục nòng cách a 5,1 đơn vị về sau.
 ANH_MAU=dict(co=(1344,756),yaw=32.7,pitch=22.7,xa=400.0,nhin=(2.5,0,0),a=(XN,0,0),b=(0,0,0),pa=(979.8,448.5),pb=(580,349.3),luoi=(-2.4,5.2,-1.2,.6),den=((1.5,0,0),10),vung_than=(430,320,1000,480))
 # Mốc kiểm góc máy: vị trí theo súng cỡ 12 thật (hai nòng cách tâm 31 mm, nòng 482 mm, vòng cò), điểm ảnh đo trên ảnh mẫu.
