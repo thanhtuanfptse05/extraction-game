@@ -2402,7 +2402,7 @@ local Strings: { [string]: Entry } = {
 	["npc.misc"] = {
 		en = "Junk trader",
 		vi = "Thương nhân đồ linh tinh",
-		context = "Name over a base NPC: the only NPC that buys items",
+		context = "Name over the miscellaneous goods stall",
 	},
 	["npc.starter"] = {
 		en = "Starter quests",
@@ -3698,6 +3698,14 @@ local Strings: { [string]: Entry } = {
 
 for _, item in DevLoot.list do
 	Strings[item.def.nameKey] = { en = item.en, vi = item.vi }
+end
+local ShopItems = require("../Data/ShopItems")
+for _, row in require("../Data/ShopStock") do
+	local id = ShopItems.itemId(row.code)
+	Strings["item." .. id .. ".name"] = Strings["item." .. id .. ".name"] or { en = row.en or row.vi, vi = row.vi }
+end
+for key, entry in require("./ShopStrings") do
+	Strings[key] = entry
 end
 for key, entry in DevItemStrings do
 	Strings[key] = entry

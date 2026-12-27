@@ -60,6 +60,14 @@ def main():
         16,
         output / "DevCollectibleIconData.luau",
     )
+    items = json.loads((root / "tools/economy/mon.json").read_text(encoding="utf-8"))
+    shop_icons = [
+        (entry["id"], assets / (entry["icon"] + ".png"))
+        for entry in items
+        if entry.get("npc") and entry.get("icon") and entry["bac"] <= 5
+        and (assets / (entry["icon"] + ".png")).is_file()
+    ]
+    write_atlas(shop_icons, 12, output / "DevShopIconData.luau", tile=64)
     materials = [f"M{number}" for number in range(1, 26) if number not in {1, 2, 3, 4, 7, 8}]
     materials.extend(("N1", "N3"))
     write_atlas(

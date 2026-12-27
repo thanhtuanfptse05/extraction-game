@@ -7,6 +7,7 @@
 
 local Types = require("../Contracts/Types")
 local DevLoot = require("./DevLoot")
+local ShopItems = require("./ShopItems")
 
 local groups: { { Types.ItemDef } } = {
 	require("./ItemGroups/Weapons"),
@@ -31,6 +32,7 @@ for _, group in groups do
 	end
 end
 
+local shopEntries = ShopItems.build(byId)
 local applied = false
 local positions: { [string]: number } = {}
 local originals: { [string]: Types.ItemDef } = {}
@@ -54,6 +56,13 @@ local function enableDevLoot()
 		byId[def.id] = def
 		originals[def.id] = def
 	end
+	for _, row in shopEntries do
+		if row.def then
+			assert(byId[row.id] == nil, row.id)
+			byId[row.id] = row.def
+			table.insert(list, row.def)
+		end
+	end
 end
 
 local function setDevStats(id: string, value: number?, weight: number?)
@@ -73,6 +82,7 @@ end
 
 return {
 	list = list,
+	shopEntries = shopEntries,
 	byId = byId,
 	enableDevLoot = enableDevLoot,
 	setDevStats = setDevStats,
