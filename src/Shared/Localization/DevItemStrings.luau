@@ -18,6 +18,8 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["dev.item_info"] = { en = "{code} · Rank {rank} · {weight} kg", vi = "{code} · Bậc {rank} · {weight} kg" },
 	["dev.take"] = { en = "Add to backpack", vi = "Lấy vào balo" },
 	["dev.gun_taken"] = { en = "Gun added to backpack", vi = "Đã thêm súng vào balo" },
+	["dev.take_ammo"] = { en = "Add matching ammo", vi = "Lấy đạn phù hợp" },
+	["dev.ammo_taken"] = { en = "Ammo added to backpack", vi = "Đã thêm đạn vào balo" },
 	["dev.attachment_taken"] = { en = "Attachment added to backpack", vi = "Đã thêm phụ kiện vào balo" },
 	["dev.parts_for"] = { en = "Fits {gun}", vi = "Tương thích với {gun}" },
 	["item_kind.attachment"] = { en = "Attachment", vi = "Phụ kiện súng" },

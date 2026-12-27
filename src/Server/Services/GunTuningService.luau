@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.GunTuning)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
@@ -195,6 +196,12 @@ local function onTune(player: Player, action: any, gunId: any, id: any, value: a
 		local def = Items.byId[gunId]
 		local taken = def ~= nil and def.kind == "gun" and DevEconomyService.giveItem(player, def.id, 1, false)
 		send(player, {}, if taken then "ok" else "unavailable")
+		return
+	end
+	if action == "take_ammo" then
+		local ammo = Inventory.lowestAmmo(Items.byId, sheet.base.ammoType)
+		local taken = ammo ~= nil and DevEconomyService.giveItem(player, ammo, sheet.base.magazine, false)
+		send(player, {}, if taken then "ammo" else "unavailable")
 		return
 	end
 	if action == "take_attachment" then

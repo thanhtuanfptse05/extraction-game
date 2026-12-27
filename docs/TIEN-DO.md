@@ -84,6 +84,8 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 **Lấy súng từ F4:** Tab Súng cấp súng và phụ kiện rời như item thường. Súng mới vào balo với băng rỗng. Tuán chọn tự lắp và tháo ở Balo → chọn khẩu súng → Phụ kiện. Mỗi khẩu giữ bộ phụ kiện theo UID khi chuyển chỗ và lưu hồ sơ. [Phiếu tổ chức lại tab Súng](demos/GD4.0-f4-sung-phu-kien.md)
 
+**Sửa điều khiển sau khi lấy súng:** Tài khoản có quyền F4 cầm, Inspect và dùng đạn thật trong balo ở căn cứ Dev. F4 có nút lấy đạn của khẩu đang chọn. Khi lăn giữ góc ngắm nếu vẫn giữ nút ngắm. Tay không và cầm dao dùng lại clip lăn R15 của dự án. [Phiếu súng](demos/GD4-dua-sung-vao-game.md)
+
 **Phiên mới bắt đầu từ đâu:** Tuán chưa giao việc cụ thể thì đề nghị làm bước 1. Phiên không điều khiển được Studio thì nhờ Tuán bấm Play và gửi Output, hoặc đề nghị bước 2.
 
 ## 7. Đang chờ Tuán

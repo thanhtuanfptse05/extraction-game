@@ -58,6 +58,7 @@ export type WeaponState = {
 	-- Chỉ có trong lần gửi ngay sau lần thay đạn đã trả đạn cũ khỏi băng (đổi cấp đạn); `dropped` viên không vừa
 	-- balo đã vào rương đồ rơi (Contracts/Remotes, WeaponState).
 	unloaded: { ammo: string, count: number, dropped: number }?,
+	devPractice: boolean?,
 	trial: boolean?, -- đang cầm súng thử của menu chỉnh súng: thay đạn không tốn đạn
 }
 
@@ -244,7 +245,7 @@ end
 
 local function shoot(gun: Types.GunDef)
 	local mode: Types.FireMode = modeOf(gun)
-	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true
+	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then state.mag else nil)
 	gun = CombatMath.volley(gun, rounds, Config.bothBarrelsMul)
 	local model, _, head = character()
@@ -309,7 +310,7 @@ local function refreshAim()
 	local wanted = aimHeld and gun ~= nil and gun.aimTime ~= nil
 	if wanted and gun then
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		wanted = not reloading and not cycling(gun, now)
+		wanted = (aiming and MovementController.isRolling()) or (not reloading and not cycling(gun, now))
 	end
 	if wanted ~= aiming then
 		aiming = wanted
@@ -334,7 +335,7 @@ local function step(dt: number)
 			return
 		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true
+		local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true
 		if reloading and gun.reloadPerShell and (state.mag or 0) > 0 then
 			reloading = false -- nạp từng viên: bắn là ngắt nạp
 		end
@@ -408,7 +409,8 @@ end
 local function refreshAvailable()
 	local model = (Players.LocalPlayer :: Player).Character
 	local allowed = Place.role() ~= "base"
-		or state.trial == true -- súng thử của menu dev ra tay ở mọi chỗ
+		or state.trial == true
+		or state.devPractice == true -- súng thử của menu dev ra tay ở mọi chỗ
 		or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
 	if model and model:GetAttribute(Attributes.Downed) == true then
 		allowed = false
@@ -421,6 +423,7 @@ local function refreshAvailable()
 	InputActions.setAvailable("weapon", allowed)
 	InputActions.setAvailable("fire", allowed and (gun or meleeDef() ~= nil))
 	InputActions.setAvailable("aim", gun and def ~= nil and def.aimTime ~= nil)
+	InputActions.setAvailable("inspect", gun)
 	InputActions.setAvailable("reload", gun)
 	InputActions.setAvailable("fire_mode", gun)
 	InputActions.setAvailable("ammo_tier", gun)

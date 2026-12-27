@@ -249,7 +249,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- GĐ4-SÚNG: menu chỉnh súng, chỉ ở game Dev và Studio (GunTuningService; game chính không nhận lệnh này).
 	--   "hello": xin trạng thái; "enable": id = bật hay tắt số đã chỉnh; "take": cấp súng vào balo.
 	--   "nudge": id = mã chỉ số, value = số bước; "set": value = số mới; "reset": về gốc một chỉ số.
-	--   "take_attachment": cấp phụ kiện rời; "select": id = bản (0 là bản gốc); "new", "save": lưu bản.
+	--   "take_attachment": cấp phụ kiện rời; "take_ammo": cấp đạn của khẩu; "select": id = bản (0 là bản gốc).
 	TuneGun = {
 		direction = "toServer",
 		args = { "action: string", "gun: string?", "id: (string | number | boolean)?", "value: number?" },

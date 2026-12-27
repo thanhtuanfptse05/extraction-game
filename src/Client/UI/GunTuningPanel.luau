@@ -91,9 +91,19 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 	selected.instance.LayoutOrder = 1
 	local take =
 		Button.create({ name = "Take", key = "dev.take", variant = "secondary", layoutOrder = 2, parent = bottom })
+	local ammo = Button.create({
+		name = "TakeAmmo",
+		key = "dev.take_ammo",
+		variant = "neutral",
+		layoutOrder = 3,
+		parent = bottom,
+	})
 	local close =
-		Button.create({ name = "Close", key = "tune.close", variant = "neutral", layoutOrder = 3, parent = bottom })
+		Button.create({ name = "Close", key = "tune.close", variant = "neutral", layoutOrder = 4, parent = bottom })
 	close.activated:Connect(host.close)
+	ammo.activated:Connect(function()
+		actions.send("take_ammo")
+	end)
 	local status = Label.create({ name = "Status", style = "small", wrap = true, parent = content })
 	status.instance.LayoutOrder = 6
 	status.instance.Size = UDim2.fromScale(1, 0)
@@ -159,6 +169,8 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 		local entry = selectedEntry
 		selected.setKey(if entry then entry.key else "dev.no_items")
 		take.setEnabled(view.loaded and entry ~= nil)
+		ammo.instance.Visible = not showParts
+		ammo.setEnabled(view.loaded and entry ~= nil)
 		for id, chip in rowChips do
 			chip.setOn(entry ~= nil and entry.id == id)
 		end
@@ -169,6 +181,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 				then "tune.loading"
 				elseif result == "ok" then "dev.gun_taken"
 				elseif result == "attachment" then "dev.attachment_taken"
+				elseif result == "ammo" then "dev.ammo_taken"
 				else "dev.result.unavailable"
 		)
 	end
