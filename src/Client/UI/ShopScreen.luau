@@ -49,6 +49,14 @@ local function label(
 	obj.FontFace = Font.new(Tokens.font.family, if bold then Enum.FontWeight.ExtraBold else Enum.FontWeight.Bold)
 	obj.TextColor3 = if bold then Color3.new(1, 1, 1) else Color3.fromHex("393438")
 	obj.TextScaled = true
+	if string.find(value, "●", 1, true) then
+		obj.RichText = true
+		value = string.gsub(
+			value,
+			"●",
+			'<stroke color="#8D5118" thickness="1.5"><font color="#FFCB37">●</font></stroke>'
+		)
+	end
 	obj.Text = value
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = math.floor(size * Tokens.font.lineRatio)
@@ -89,7 +97,15 @@ local function icon(parent: Instance, x: number, y: number, size: number, stack:
 	local cell = Cell.create({ name = "Item", width = size, parent = parent })
 	cell.instance.Position = UDim2.fromOffset(x, y)
 	if stack then
-		cell.set(Bag.viewOf(stack))
+		local view = Bag.viewOf(stack)
+		if view and size == 116 then
+			view.count = nil
+			view.countText = nil
+			if stack.count > 1 then
+				cell.setCornerValue("×" .. Text.number(stack.count))
+			end
+		end
+		cell.set(view)
 		if selected then
 			cell.forceHover(true)
 		end
@@ -99,11 +115,13 @@ end
 function Screen.create(request: (string, any?, number?) -> ())
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MerchantShop"
+	gui.AutoLocalize = false
 	gui.DisplayOrder = 65
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
 	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 	local shade = Instance.new("TextButton")
+	shade.Name = "Backdrop"
 	shade.Size = UDim2.fromScale(1, 1)
 	shade.BackgroundColor3 = Color3.fromHex("172637")
 	shade.BackgroundTransparency = 0.35
@@ -194,6 +212,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			end
 		end
 		local details = Instance.new("Frame")
+		details.Name = "Details"
 		place(details, content, 834, 107, 345, 442)
 		style(details, "FFFAE6", "FFF4D1", 18)
 		if row then
@@ -256,6 +275,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 		label(content, 345, 580, 450, 50, tr(if selling then "undo" else "remove"), 17).TextXAlignment =
 			Enum.TextXAlignment.Right
 		local tray = Instance.new("ScrollingFrame")
+		tray.Name = "Tray"
 		place(tray, content, 24, 631, 787, 124)
 		tray.BackgroundTransparency = 1
 		tray.ScrollingDirection = Enum.ScrollingDirection.X

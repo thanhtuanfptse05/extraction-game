@@ -25,13 +25,21 @@ local vendors: { [string]: string } = {
 	light = "misc",
 	material = "materials",
 }
-local codes: { [string]: string } = { item_water_bottle = "NU2", item_energy_drink = "NU6", med_gauze = "CT1" }
+local codes: { [string]: string } = {
+	item_water_bottle = "NU2",
+	item_energy_drink = "NU6",
+	med_gauze = "CT1",
+	med_splint = "CT2",
+	med_painkillers = "CT3",
+	med_first_aid = "CT7",
+}
 for _, entry in Loot.list do
 	codes[entry.def.id] = entry.code
 end
 for i, gun in Guns do
 	codes[gun.id] = "S" .. i
 end
+local armorCodes = { 1, 2, 3, 5, 7, 9, 11 }
 local ammo = { pistol = 1, smg = 2, shotgun = 3, rifle = 4, sniper = 5, mg = 6 }
 -- TẠM: representative price per mount for prototype attachments without a design ID.
 local mount = { sight = "KN1", muzzle = "DN1", stock = "BA1", barrel = "NO1", magazine = "BD1" }
@@ -40,6 +48,8 @@ for _, def in Items.list do
 		codes[def.id] = "D" .. ammo[def.ammoType] .. "-" .. def.rank
 	elseif def.kind == "attachment" then
 		codes[def.id] = mount[string.match(def.id, "^item_att_(%a+)_")]
+	elseif (def.kind == "armor" or def.kind == "helmet") and def.rank and armorCodes[def.rank] then
+		codes[def.id] = (if def.kind == "armor" then "GT" else "MU") .. armorCodes[def.rank]
 	elseif def.kind == "repair" then
 		codes[def.id] = (if string.find(def.id, "helmet") then "SM" else "SG") .. def.rank
 	end
@@ -49,7 +59,7 @@ function Shop.vendor(def: Types.ItemDef): string?
 	if (def.rank or 1) > 5 then
 		return nil
 	end
-	if string.match(def.id, "_sample$") and def.id ~= "wpn_pistol_sample" then
+	if def.kind == "gun" and string.match(def.id, "_sample$") and def.id ~= "wpn_pistol_sample" then
 		return nil
 	end
 	local rule = Loot.trade[codes[def.id]]

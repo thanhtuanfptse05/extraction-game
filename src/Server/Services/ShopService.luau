@@ -49,7 +49,7 @@ local function send(player: Player, s: Session, message: string?)
 		for index = 1, capacity do
 			local stack = inv.cells[index]
 			if stack then
-				table.insert(rows, { stack = stack, price = Shop.offer(stack), index = index })
+				table.insert(rows, { stack = stack, price = Shop.offer(stack) })
 			end
 		end
 		for _, stack in data.pendingSale or {} do
@@ -166,6 +166,10 @@ local function action(player: Player, token: any, op: any, arg: any, count: any)
 			Transactions.stacks("mailbox", data.mailbox),
 		}, function(tx)
 			if op == "add" then
+				if #pending >= Config.shopLines then
+					message = "full"
+					return false, "full"
+				end
 				for index, stack in inv.cells do
 					if stack.uid == arg and Shop.offer(stack) > 0 then
 						inv.cells[index] = nil
