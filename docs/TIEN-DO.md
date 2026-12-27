@@ -76,6 +76,8 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 4. **Đặt hòm có mác loại lên map**, sau khi có item thật.
 5. **GĐ5:** thiết kế và làm lính, quái, nhiệm vụ gắn với map.
 
+**Ưu tiên GĐ4 hiện tại:** Làm quầy NPC bán và một NPC thu mua riêng ở GĐ4.1 trước, sau đó quay lại bàn chế GĐ4.4. [Phiếu NPC bán và thu mua](demos/GD4.1-npc-ban.md)
+
 **Tiến độ bước 2:** Tuán đã chốt rương kho và luật hòm đồ. Bảng tỷ lệ thử bảy cấp đã được mô phỏng. Công thức rương kho và tỷ lệ hòm trên tuyến chơi thật còn chờ.
 
 **GĐ4.0 làm sớm:** Nhánh `codex/tiep-quan-gd4-item-dot-1` có 228 món, hòm Dev và menu F4 với hai phần Đồ vật, Kinh tế. Đã kiểm vòng nhặt, rút và cất kho bằng Lune. Trên ExtractionDemo đã thử menu Súng, hình phụ kiện và đủ 22 item đạn với 6 hình hộp. Phần Đồ vật còn thiếu mã ảnh Roblox cho 210/228 món. Còn nghiệm thu cả vòng chơi trên hai place Dev và giao diện cảm ứng. [Phiếu đợt 1](demos/GD4.0-do-suu-tam.md)
