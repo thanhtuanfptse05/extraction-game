@@ -175,6 +175,8 @@ local function placeObject(room: Built, object: Profile.RoomObject)
 		elseif def.kind == "rack" then
 			CollectionService:AddTag(made, CONTAINER_TAG)
 			CollectionService:AddTag(made, Config.tags.rack)
+		elseif def.kind == "bench" then
+			prompt(made, "craft")
 		elseif def.kind == "bed" then
 			CollectionService:AddTag(made, Config.tags.bed)
 			prompt(made, "bed")
@@ -622,6 +624,19 @@ function RoomService.canUse(player: Player): boolean
 end
 
 -- Chủ phòng mà người chơi đang đứng trong (0: không ở phòng nào).
+function RoomService.stationPart(player: Player, uid: string): BasePart?
+	local room = built[player.UserId]
+	return if room then room.objects[uid] else nil
+end
+
+function RoomService.stationAdded(player: Player, object: Profile.RoomObject)
+	local room = built[player.UserId]
+	if room then
+		placeObject(room, object)
+		sendStateToRoom(player.UserId)
+	end
+end
+
 function RoomService.standingIn(player: Player): number
 	return standingIn[player] or 0
 end

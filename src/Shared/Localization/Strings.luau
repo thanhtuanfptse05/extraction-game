@@ -3704,6 +3704,9 @@ for _, row in require("../Data/ShopStock") do
 	local id = ShopItems.itemId(row.code)
 	Strings["item." .. id .. ".name"] = Strings["item." .. id .. ".name"] or { en = row.en or row.vi, vi = row.vi }
 end
+for key, entry in require("./CraftStrings") do
+	Strings[key] = entry
+end
 for key, entry in require("./ShopStrings") do
 	Strings[key] = entry
 end

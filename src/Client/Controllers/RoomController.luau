@@ -114,6 +114,9 @@ local function label(prompt: ProximityPrompt)
 	elseif kind == "door" then
 		prompt.ActionText = Text.get(if mine then "room.prompt.elevator" else "room.prompt.to_lobby")
 		prompt.Enabled = not elevator.isOpen()
+	elseif kind == "craft" then
+		prompt.ActionText = Text.get("craft.interact")
+		prompt.Enabled = mine and not resting and not arrange.isOpen()
 	elseif kind == "bed" then
 		prompt.ActionText = Text.get("room.prompt.rest")
 		prompt.Enabled = mine and not resting and not arrange.isOpen()
@@ -267,6 +270,12 @@ function RoomController:Start()
 		close = closeElevator,
 	})
 	arrange = ArrangeScreen.create({
+		upgrade = function(uid)
+			Net.event("CraftAction"):FireServer("upgrade", uid, "view")
+		end,
+		build = function()
+			Net.event("CraftAction"):FireServer("build", "bench_weapon", "view")
+		end,
 		move = function(uid: string, x: number, y: number, turn: number)
 			Net.event("RoomMoveObject"):FireServer(uid, x, y, turn)
 		end,
