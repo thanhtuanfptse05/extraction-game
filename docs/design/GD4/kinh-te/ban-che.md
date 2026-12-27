@@ -2,7 +2,7 @@
 
 **Trạng thái** Đã chốt luật thiết kế. Quyết định CX-009 và CX-010. Bảng vật liệu nâng và luật nhiệm vụ đã duyệt thử. Chi tiết từng công thức, bản vẽ giao diện và phần triển khai theo đợt riêng.
 
-## Bản vẽ PC chờ duyệt
+## Bản vẽ PC đã duyệt
 
 | Màn hình | Trạng thái minh họa |
 |---|---|

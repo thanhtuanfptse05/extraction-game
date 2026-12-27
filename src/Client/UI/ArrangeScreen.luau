@@ -11,6 +11,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
+local craftingEnabled = Travel.isDev(Places, game.PlaceId, game:GetService("RunService"):IsStudio())
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
@@ -290,6 +293,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 	craftRow.BackgroundTransparency = 1
 	craftRow.Size = UDim2.new(1, 0, 0, 50)
 	craftRow.Parent = side.body
+	craftRow.Visible = craftingEnabled
 	local craftLayout = Instance.new("UIListLayout")
 	craftLayout.FillDirection = Enum.FillDirection.Horizontal
 	craftLayout.Padding = UDim.new(0, 8)

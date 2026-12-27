@@ -104,8 +104,8 @@ end
 local function name(id: string): string
 	return Text.get(Items.byId[id].nameKey)
 end
-local function rows(parent: Instance, cost: any, owned: any, batches: number, w: number, h: number)
-	text(parent, tr("ingredients"), 16, 5, w - 32, 39, 29, true)
+local function rows(parent: Instance, cost: any, owned: any, batches: number, w: number, h: number, heading: string?)
+	text(parent, heading or tr("ingredients"), 16, 5, w - 32, 39, 29, true)
 	for i, key in { "bag", "chest", "needed" } do
 		text(parent, tr(key), w - 230 + (i - 1) * 75, 47, 72, 33, 20).TextXAlignment = Enum.TextXAlignment.Center
 	end
@@ -200,6 +200,8 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 			for i, key in { "all", "available", "locked" } do
 				button(list, tr(key), 15 + (i - 1) * 164, 57, 155, 42, function()
 					filter = i
+					selected = nil
+					batches = 1
 					render(view)
 				end, if i == filter then "green" else nil)
 			end
@@ -370,10 +372,21 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 					end
 				end
 			end
-			rows(right, view.cost, view.owned, 1, 676, 520)
+			rows(
+				right,
+				view.cost,
+				view.owned,
+				1,
+				676,
+				520,
+				tr(if building then "place_materials" else "upgrade_materials")
+			)
 			button(
 				content,
-				tr(if building then "build" else "upgrade_to", { n = view.level + 1 }),
+				tr(
+					if building then "build" elseif view.level >= 3 then "max_level" else "upgrade_to",
+					{ n = view.level + 1 }
+				),
 				890,
 				689,
 				272,
