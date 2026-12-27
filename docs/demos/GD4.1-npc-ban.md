@@ -9,11 +9,11 @@
 
 ## Mục tiêu
 
-Làm NPC bán ở căn cứ trước GĐ4.4. Người chơi mua đồ từ các quầy bán và đem đồ tới một NPC thu mua riêng.
+Làm NPC bán ở căn cứ trước GĐ4.4. Người chơi mua đồ từ các quầy bán, trong đó có quầy Linh Tinh, và đem đồ tới đúng một NPC thu mua riêng.
 
 ## Sẽ làm
 
-- Rà lại sáu nhóm quầy hiện có gồm vũ khí, nhu yếu phẩm, y tế, trang bị, vật liệu và linh tinh. Chốt danh sách quầy bán trước khi gắn hàng. Quầy linh tinh trước đây kiêm thu mua.
+- Giữ quầy Linh Tinh bán hàng riêng. Rà tiếp năm nhóm quầy còn lại trong thiết kế hiện có gồm vũ khí, nhu yếu phẩm, y tế, trang bị và vật liệu. Chốt danh sách quầy bán trước khi gắn hàng.
 - Giữ ba mức quan hệ của quầy bán và bảng hàng demo cấp 1–5 làm dữ liệu tham chiếu. Dùng danh mục item GĐ4.0 của PR #190. Đối chiếu mã món với item trong game trước khi mở bán.
 - Tách đúng một NPC thu mua. Rà danh sách món nhận và giá mua lại theo bảng demo, gồm ảnh hưởng độ mòn theo luật GĐ4.1.
 - Lên bản vẽ cho hai luồng mua và bán lại. Khi triển khai, server xác thực món, giá và điều kiện giao dịch, rồi đổi đồ và tiền qua `TransactionService.run`.
@@ -34,7 +34,7 @@ Phiếu này, `docs/TIEN-DO.md` và sổ quyết định cho bước chuẩn b�
 
 ## Tiêu chí đạt
 
-- [ ] Tại căn cứ có đúng một NPC nhận đồ người chơi bán lại. Luồng mua và thu mua mở đúng ở từng NPC.
+- [ ] Quầy Linh Tinh có danh mục hàng bán riêng. Tại căn cứ có đúng một NPC nhận đồ người chơi bán lại. Luồng mua và thu mua mở đúng ở từng NPC.
 - [ ] Mỗi quầy hiển thị đúng món và khóa hàng theo ba mức quan hệ đã chốt. Hàng hiển thị có ID item hợp lệ.
 - [ ] Mua, bán thành công đổi đúng số tiền và món. Hết chỗ, thiếu tiền, hàng khóa hoặc giao dịch lặp sai trạng thái giữ nguyên đồ và tiền.
 - [ ] Giao diện có chuỗi en/vi, chạy thử với dữ liệu giả. PR có kết quả kiểm repo và ảnh luồng trong Studio.
