@@ -7,6 +7,13 @@
 - **Thiết kế tham chiếu:** [Luật GĐ4.1 đã chốt](../design/GD4/kinh-te/npc-ban-va-thu-mua.md), [giá demo](../design/GD4/kinh-te/bang-gia.md). Bản vẽ quầy và giao diện giao dịch chờ duyệt.
 - **Trạng thái:** Chờ duyệt
 
+## Bản vẽ PC chờ duyệt
+
+- [Mua ở quầy Vật Liệu](../design/GD4/GD4.1-mua.png) · 4 gỗ × 20 + 2 dây đồng × 44 + 1 bo mạch × 96 = 264. Bánh răng đang được xem.
+- [Bán cho NPC thu mua](../design/GD4/GD4.1-ban.png) · Nhẫn vàng 1.700 + ổ cứng 100 + máy tính bảng 580 = 2.380. Máy ảnh vẫn trong balo.
+
+Thanh dưới minh họa tám ô đang hiển thị. Dấu × trên mỗi ô bỏ món khỏi giỏ mua hoặc trả món từ ngăn bán về balo. Nút xanh dương thao tác với món đang chọn. Nút xanh lá xác nhận toàn bộ giao dịch. Số ô và số dư ví trong hình là ví dụ.
+
 ## Mục tiêu
 
 Làm NPC bán ở căn cứ trước GĐ4.4. Người chơi mua đồ từ các quầy bán, trong đó có quầy Linh Tinh, và đem đồ tới đúng một NPC thu mua riêng.
