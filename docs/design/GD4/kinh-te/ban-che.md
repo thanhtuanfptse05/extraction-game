@@ -2,6 +2,15 @@
 
 **Trạng thái** Đã chốt luật thiết kế. Quyết định CX-009 và CX-010. Bảng vật liệu nâng và luật nhiệm vụ đã duyệt thử. Chi tiết từng công thức, bản vẽ giao diện và phần triển khai theo đợt riêng.
 
+## Bản vẽ PC chờ duyệt
+
+| Màn hình | Trạng thái minh họa |
+|---|---|
+| [Chế đồ](../GD4.4-che-do.png) | Bàn Y Tế cấp 1 chọn 3 lượt chế thuốc giảm đau, cần 6 dung dịch sát trùng và 3 nhựa, nhận 9 món. Ô công thức khóa ghi cấp bàn cần đạt. |
+| [Nâng bàn trong menu xây dựng](../GD4.4-nang-ban.png) | Bàn Y Tế chuẩn bị lên cấp 3, thiếu 2 thép tấm và hoàn thành 2/3 món nhiệm vụ. Nút nâng chỉ bật khi đạt mọi điều kiện. |
+
+Số vật liệu đang có, cấp phòng ở trạng thái đạt và tiến độ nhiệm vụ trong ảnh là ví dụ. Mốc cấp phòng cụ thể và tên ba món của Bàn Chế Tạo vẫn để sau.
+
 ## Dựng và nâng bàn
 
 - Bàn Chế Tạo có sẵn trong phòng riêng ban đầu. Các bàn chuyên dụng cấp 1 có sẵn trong menu xây dựng và dựng được khi đủ vật liệu. Mỗi phòng riêng đặt tối đa một bàn mỗi loại.
