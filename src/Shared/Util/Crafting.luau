@@ -64,7 +64,7 @@ function Crafting.catalog(kind: string): { Recipe }
 		local id = idFor(row.code)
 		local rule = Trade[row.code]
 		local def = Items.byId[id]
-		if def and rule and row.rank <= 6 then
+		if def and rule and row.rank <= 6 and row.group ~= "canchien" then
 			local needed, output
 			if kind == "bench_salvage" and rule.salvage then
 				needed = { [id] = 1 }

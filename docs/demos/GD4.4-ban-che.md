@@ -28,6 +28,12 @@
 - [Màn chế trong Play](bang-chung/GD4.4/che-do.jpg) · [Màn nâng trong Play](bang-chung/GD4.4/nang-ban.jpg)
 - Lune có ca kiểm thiếu vật liệu, trả đồ dư và trừ nguyên liệu từ hai nguồn. Kiểm trên PC trong Studio. Thử cảm ứng và nhiều ngôn ngữ trong Play còn chờ.
 
+## Đối chiếu công thức và giá trên bản Dev
+
+- Đã bổ sung 24 công thức từng bị ẩn do thiếu mã bản vẽ hoặc vật phẩm bậc 6. Toàn bộ 245 công thức chế và 134 lượt tách bậc 1–6 có đầu vào và đầu ra trong danh mục, sau khi áp dụng quyết định đưa cận chiến vào Kho Skin.
+- Các bản vẽ thiếu trước đây đã có định nghĩa vật phẩm để làm nguyên liệu. Nguồn rơi bản vẽ chưa được gắn vào hòm trận. Hàng thường của NPC vẫn chỉ đến bậc 5.
+- Chạy `lune run tools/economy/kiem-ban-che` với giá mua và bán của bản Dev. Kiểm chi phí mua trực tiếp hoặc chế qua nhiều cấp trung gian, rồi so với tiền thu mua từ chế hoặc tách ở bước cuối. Kết quả có 0 công thức sinh lời theo phép kiểm này. Chạy lại khi thay bảng giá hoặc công thức.
+
 ## Tệp chính
 
 `CraftingService`, `CraftingController`, `CraftScreen`, `Crafting`, `CraftRecipes`, cấu hình Crafting, menu Xây dựng, trạng thái phòng, chuỗi CraftStrings và kiểm thử Crafting.
