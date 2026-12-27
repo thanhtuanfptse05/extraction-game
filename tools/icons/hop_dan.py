@@ -3,6 +3,7 @@ blender -b --python-exit-code 1 --python tools/icons/hop_dan.py
 """
 import json
 import os
+import random
 from pathlib import Path
 
 import bpy
@@ -14,12 +15,12 @@ EXPORT = ROOT / "assets/export"
 SOURCE = ROOT / "tools/models/sung/roblox"
 OUTPUT = EXPORT / "icons/hop-dan"
 SPECS = (
-    ("pistol", "desert_eagle", "Desert Eagle", "#D6AB67"),
-    ("rifle", "ak_47", "AK-47", "#528EA8"),
-    ("smg", "mp5", "MP5", "#80A45E"),
-    ("shotgun", "hai_nong", "Săn hai nòng", "#CB6755"),
-    ("sniper", "awm", "AWM", "#8B78AC"),
-    ("mg", "m134", "M134", "#7397A0"),
+    ("pistol", "desert_eagle", "Desert Eagle", "#C9B488"),
+    ("smg", "mp5", "MP5", "#8DAEC7"),
+    ("rifle", "ak_47", "AK-47", "#9DA77C"),
+    ("shotgun", "hai_nong", "Săn hai nòng", "#CD8778"),
+    ("sniper", "awm", "AWM", "#87A69E"),
+    ("mg", "m134", "M134", "#DDB45F"),
 )
 
 
@@ -80,33 +81,85 @@ def silhouette(gun):
     return mask.filter(ImageFilter.MaxFilter(3))
 
 
-def box_art(mask, color):
+def print_face(target, face, corners):
+    """Chiếu tấm in chữ nhật lên một mặt hộp nghiêng."""
+    a, b, d = corners
+    w, h = face.size
+    affine = Matrix((((b[0] - a[0]) / w, (d[0] - a[0]) / h, a[0]),
+                     ((b[1] - a[1]) / w, (d[1] - a[1]) / h, a[1]), (0, 0, 1))).inverted()
+    target.alpha_composite(face.transform(target.size, Image.Transform.AFFINE,
+                                        tuple(affine[0]) + tuple(affine[1]), Image.Resampling.BICUBIC))
+
+
+def box_art(mask, color, family):
     from PIL.ImageColor import getrgb
 
     rgb = getrgb(color)
-    ink = "#26293D"
-    a, b, c, d = (162, 105), (466, 189), (352, 329), (48, 245)
-    drop = 65
+    ink = tuple(round(channel * .36) for channel in rgb)
+    paper = lambda factor: tuple(round(min(255, channel * factor)) for channel in rgb)
+    a, b, c, d = (155, 105), (475, 219), (370, 348), (50, 234)
+    drop = 61
     down = lambda point: (point[0], point[1] + drop)
     image = Image.new("RGBA", (512, 512))
     draw = ImageDraw.Draw(image)
-    shade = lambda factor: tuple(round(channel * factor) for channel in rgb)
-    draw.polygon((d, c, down(c), down(d)), fill=shade(.72), outline=ink, width=9)
-    draw.polygon((b, c, down(c), down(b)), fill=shade(.50), outline=ink, width=9)
-    draw.polygon((a, b, c, d), fill=rgb, outline=ink, width=9)
+    draw.polygon((d, c, down(c), down(d)), fill=paper(.69), outline=ink, width=5)
+    draw.polygon((b, c, down(c), down(b)), fill=paper(.48), outline=ink, width=5)
+    draw.polygon((a, b, c, d), fill=paper(1.05), outline=ink, width=5)
 
-    label = Image.new("RGBA", (320, 165))
-    print_draw = ImageDraw.Draw(label)
-    print_draw.rounded_rectangle((20, 16, 300, 147), radius=11, fill=ink)
-    print_draw.rounded_rectangle((25, 21, 295, 142), radius=8, outline=shade(.76), width=3)
-    label.paste((247, 238, 213, 255), (28, 22, 292, 142), mask)
-    affine = Matrix(((304 / 320, -114 / 165, 162), (84 / 320, 140 / 165, 105), (0, 0, 1))).inverted()
-    image.alpha_composite(label.transform(image.size, Image.Transform.AFFINE, tuple(affine[0]) + tuple(affine[1]),
-                                        resample=Image.Resampling.BICUBIC))
-    for index in range(1, 4):
-        x, y = 73 + 13 * index, 266 + round(13 * index * 84 / 304)
-        draw.line((x, y, x, y + 26), fill=shade(.43), width=6)
-    draw.line((57, 253, 346, 333), fill=shade(.94), width=4)
+    top = Image.new("RGBA", (360, 190))
+    face = ImageDraw.Draw(top)
+    face.rectangle((6, 6, 354, 184), fill=paper(1.06), outline=paper(.56), width=2)
+    face.rectangle((8, 8, 84, 182), fill=paper(.63))
+    face.rectangle((17, 17, 75, 173), outline=paper(1.25), width=3)
+    # Dấu nhận diện riêng của game: ba nét xiên và vòng tròn, không có chữ.
+    for y in (55, 72, 89):
+        face.polygon(((27, y + 12), (59, y), (66, y + 6), (34, y + 18)), fill=paper(1.31))
+    face.ellipse((36, 119, 57, 140), outline=paper(1.31), width=3)
+    face.line((94, 119, 344, 119), fill=paper(.61), width=2)
+    face.rounded_rectangle((250, 126, 345, 175), radius=3, fill=paper(.60))
+    count = {"pistol": 4, "smg": 5, "rifle": 6, "shotgun": 4, "sniper": 3, "mg": 7}[family]
+    step = 78 / count
+    for index in range(count):
+        x = 259 + index * step
+        face.polygon(((x, 163), (x, 146), (x + 3, 138), (x + 6, 146), (x + 6, 163)), fill=paper(1.24))
+    face.rectangle((97, 132, 235, 138), fill=paper(.59))
+    face.rectangle((97, 145, 199, 149), fill=paper(.70))
+    for index, width in enumerate((21, 13, 18, 9, 24)):
+        x = 97 + 26 * index
+        face.rectangle((x, 157, x + width, 162), fill=paper(.68))
+    gun = mask.resize((248, 112), Image.Resampling.LANCZOS)
+    top.paste(paper(.42), (94, 7, 342, 119), gun)
+    print_face(image, top, (a, b, d))
+
+    front = Image.new("RGBA", (360, 62))
+    face = ImageDraw.Draw(front)
+    face.rectangle((88, 7, 352, 55), fill=paper(.80), outline=paper(.55))
+    face.rectangle((90, 9, 350, 21), fill=paper(.48))
+    for index in range(15):
+        x = 98 + 7 * index
+        face.rectangle((x, 12, x + (index % 4 + 1), 17), fill=paper(1.09))
+    for index in range(30):
+        x = 202 + 4 * index
+        face.rectangle((x, 28, x + (index % 3), 48), fill=paper(.48))
+    face.line((98, 31, 184, 31), fill=paper(.58), width=3)
+    face.line((98, 40, 161, 40), fill=paper(.58), width=2)
+    print_face(image, front, (d, c, down(d)))
+
+    side = Image.new("RGBA", (130, 62))
+    face = ImageDraw.Draw(side)
+    face.rectangle((13, 9, 113, 53), outline=paper(.71), width=2)
+    for y in (18, 25, 35, 41):
+        face.line((24, y, 99 if y != 41 else 72, y), fill=paper(.68), width=2)
+    print_face(image, side, (c, b, down(c)))
+
+    rng = random.Random(20261227)
+    pixels = image.load()
+    for y in range(105, 410):
+        for x in range(50, 476):
+            r, g, b, alpha = pixels[x, y]
+            if alpha:
+                grain = rng.choice((-4, -2, 0, 0, 0, 1, 3))
+                pixels[x, y] = tuple(max(0, min(255, channel + grain)) for channel in (r, g, b)) + (alpha,)
     return image
 
 
@@ -119,7 +172,7 @@ def main():
     draw.text((48, 68), "Nền trắng · Màu hộp theo loại · Vạch đáy theo cấp", font=font(19), fill="#4A5060")
     tiers = ("#FFFFFF", "#5BBF62", "#4C9BF0", "#A66BF0", "#F5C518", "#FF3B3B")
     for index, (family, gun, name, color) in enumerate(SPECS):
-        icon = box_art(silhouette(gun), color)
+        icon = box_art(silhouette(gun), color, family)
         icon.save(OUTPUT / f"ammo_{family}.png")
         x, y = 48 + index % 3 * 339, 114 + index // 3 * 246
         draw.rounded_rectangle((x, y, x + 299, y + 212), radius=17, fill="white", outline="#4A5060", width=3)

@@ -82,7 +82,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 **Cập nhật ba tab F4:** Đã đồng bộ menu Đồ vật, Súng và Kinh tế vào ExtractionDemo qua Rojo. Chuyển tab giữ tìm kiếm, vị trí cuộn và nội dung dán. Tab Đồ vật có nguồn ảnh cho 228 món trong Studio, gồm 200 ảnh sưu tầm, 21 ảnh vật liệu và tiền mới trong atlas và 7 ảnh có mã Roblox. Tab Kinh tế liệt kê mã và tên món hở giá. Lượt đồng bộ này bỏ qua Play và kiểm thử theo yêu cầu của Tuán. [Chi tiết](demos/GD4-menu-dev.md)
 
-**Ảnh GĐ4.0 trong kho đồ:** Dùng chung atlas Studio của F4 cho ô balo, loot, rương kho và thẻ chi tiết. Hộp đạn có sáu màu theo nhóm, in bóng súng đại diện. Ô đạn nền trắng, cấp nằm ở vạch đáy. Ngoài Studio, ảnh hộp mới cần mã Roblox.
+**Ảnh GĐ4.0 trong kho đồ:** Dùng chung atlas Studio của F4 cho ô balo, loot, rương kho và thẻ chi tiết. Hộp đạn đã đổi sang dáng hộp giấy thấp, nhãn in phủ mặt trên và mép hộp theo ảnh tham khảo. Sáu màu theo nhóm, ô nền trắng, cấp nằm ở vạch đáy. Ngoài Studio, ảnh hộp mới cần mã Roblox.
 
 **Lấy súng từ F4:** Tab Súng cấp súng và phụ kiện rời như item thường. Súng mới vào balo với băng rỗng. Tuán chọn tự lắp và tháo ở Balo → chọn khẩu súng → Phụ kiện. Mỗi khẩu giữ bộ phụ kiện theo UID khi chuyển chỗ và lưu hồ sơ. [Phiếu tổ chức lại tab Súng](demos/GD4.0-f4-sung-phu-kien.md)
 
