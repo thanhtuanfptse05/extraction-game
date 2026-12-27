@@ -4,10 +4,10 @@
 - **Người làm:** Codex
 - **Nhánh:** `codex/tiep-quan-gd4-npc-ban`
 - **Brief:** [GĐ4 kinh tế](../tasks/GD4-kinh-te.md)
-- **Thiết kế tham chiếu:** [Luật GĐ4.1 đã chốt](../design/GD4/kinh-te/npc-ban-va-thu-mua.md), [giá demo](../design/GD4/kinh-te/bang-gia.md). Bản vẽ quầy và giao diện giao dịch chờ duyệt.
+- **Thiết kế tham chiếu:** [Luật GĐ4.1 đã chốt](../design/GD4/kinh-te/npc-ban-va-thu-mua.md), [giá demo](../design/GD4/kinh-te/bang-gia.md). Hai bản vẽ PC đã duyệt.
 - **Trạng thái:** Đã duyệt cả hai bản vẽ và triển khai ngày 27/12/2026.
 
-## Bản vẽ PC chờ duyệt
+## Bản vẽ PC đã duyệt
 
 - [Mua ở quầy Vật Liệu](../design/GD4/GD4.1-mua.png) · 4 gỗ × 20 + 2 dây đồng × 44 + 1 bo mạch × 96 = 264. Bánh răng đang được xem.
 - [Bán cho NPC thu mua](../design/GD4/GD4.1-ban.png) · Nhẫn vàng 1.700 + ổ cứng 100 + máy tính bảng 580 = 2.380. Máy ảnh vẫn trong balo.
@@ -22,7 +22,7 @@ Làm NPC bán ở căn cứ trước GĐ4.4. Người chơi mua đồ từ các 
 
 - Gắn đầy đủ danh mục hàng thường bậc 1–5 vào sáu quầy bán, mỗi món một quầy. Đối chiếu mã món với danh mục item của GĐ4.0 trong PR #190.
 - Giữ ba mức quan hệ và thử một món đặc biệt. Món khóa hiện tên, hình và yêu cầu, hàng thường mở ngay.
-- Dựng luồng mua nhiều món qua một giỏ và luồng bán qua ngăn tạm của đúng một NPC thu mua. Lên bản vẽ hai luồng để duyệt.
+- Dựng luồng mua nhiều món qua một giỏ và luồng bán qua ngăn tạm của đúng một NPC thu mua.
 - Khi triển khai, server xác thực điều kiện giao dịch và đổi đồ, tiền qua `TransactionService.run`. Ngăn tạm phải trả đồ về balo rồi tới hòm nhận đồ nếu giao dịch bị hủy hoặc mất kết nối.
 
 ## Phạm vi để sau
@@ -31,7 +31,7 @@ Nhiệm vụ mở quan hệ thuộc GĐ4.2. Kho Skin theo phiếu riêng. Bàn c
 
 ## File sẽ sửa
 
-Phiếu này, tài liệu thiết kế GĐ4.1, brief kinh tế, `docs/TIEN-DO.md` và sổ quyết định cho bước chuẩn bị. Danh sách file code bổ sung vào phiếu khi phạm vi quầy được duyệt.
+Phiếu này, tài liệu thiết kế GĐ4.1, brief kinh tế, `docs/TIEN-DO.md` và sổ quyết định cho bước chuẩn bị. Code gồm ShopService, InventoryService, ShopController, ShopScreen, Shop, Profile, ShopStrings, Strings, cấu hình Base và Inventory, hợp đồng Remotes và tests/Shop.spec.luau.
 
 ## Cách xem bản thử sau khi triển khai
 
@@ -50,4 +50,13 @@ Phiếu này, tài liệu thiết kế GĐ4.1, brief kinh tế, `docs/TIEN-DO.md
 
 ## Bằng chứng hiện tại
 
-Thiết kế đã chốt theo CX-012. Cổng duyệt triển khai phiếu và bản vẽ đang chờ. Bước này mới cập nhật tài liệu. Bài học quy trình đã rà: L-20261223-workflow-474f, L-20261223-workflow-7d0c, L-20261223-workflow-0d39, L-20261223-workflow-d114, L-20261223-workflow-870b, L-20261223-workflow-fb9a, L-20261223-workflow-4fc1.
+Đã đồng bộ qua Rojo 34873 vào ExtractionDemo và thử bằng hồ sơ giả.
+
+- Mở được sáu quầy và NPC thu mua bằng F. Bán máy ảnh và nhẫn vàng được 1.950, mua hai sắt vụn hết 40 còn 1.910. Khi thiếu tiền, giỏ vẫn giữ món. Rời quầy trước khi bán trả nhẫn về balo.
+- Vũ Khí 99 dòng, Trang Bị 28, Y Tế 7, Nhu Yếu Phẩm 3, Vật Liệu 23, Linh Tinh 1. Còn thiếu đồ ném, đồ phòng riêng và biến thể chưa có định nghĩa trong game.
+- TẠM dùng giá đại diện theo khe phụ kiện, mẫu giáp theo bậc và giá item cho món chưa khớp mã kinh tế. Súng lục mẫu mở ở mức 2 qua thuộc tính server ShopLevel_weapons. Súng cần tháo đạn và phụ kiện trước khi bán.
+- Lune kiểm trường hợp thiếu ô, bán lặp và trả phần dư vào hòm nhận đồ. Còn thử mất kết nối thật, cảm ứng và ngôn ngữ khác. Studio có cảnh báo quyền TexturePack và tải asset. Icon vật liệu và chiến lợi phẩm đã hiện trên hai màn hình thử.
+
+[Ảnh mua](bang-chung/GD4.1/ShopBuy.jpg) · [Ảnh bán](bang-chung/GD4.1/ShopSell.jpg)
+
+ Bài học quy trình đã rà: L-20261223-workflow-474f, L-20261223-workflow-7d0c, L-20261223-workflow-0d39, L-20261223-workflow-d114, L-20261223-workflow-870b, L-20261223-workflow-fb9a, L-20261223-workflow-4fc1.

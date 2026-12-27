@@ -116,6 +116,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MerchantShop"
 	gui.AutoLocalize = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = 65
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
@@ -272,7 +273,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 		end
 		label(content, 30, 580, 310, 50, tr(if selling then "tray" else "cart"), 26, true).TextXAlignment =
 			Enum.TextXAlignment.Left
-		label(content, 345, 580, 450, 50, tr(if selling then "undo" else "remove"), 17).TextXAlignment =
+		label(content, 305, 580, 490, 50, tr(if selling then "undo" else "remove"), 17).TextXAlignment =
 			Enum.TextXAlignment.Right
 		local tray = Instance.new("ScrollingFrame")
 		tray.Name = "Tray"
