@@ -2,6 +2,7 @@
 -- Thông số túi đồ và lục đồ (kế hoạch A6). Thông số tạm, chỉnh khi chơi thử.
 
 return table.freeze({
+	shopLines = 100, -- TAM: server limit, tray scrolls horizontally
 	baseCells = 6, -- không balo
 	safeCells = 2, -- ô an toàn mặc định 2 ô (D-012, số của thiết kế, không phải số tạm)
 	-- Ngăn dùng nhanh cố định khi không đeo túi đeo ngực (D-086). TẠM: thiết kế chỉ nói "vài ô"; 4 để giữ

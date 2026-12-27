@@ -85,6 +85,7 @@ export type Data = {
 	money: number, -- một loại tiền, là một con số trong tài khoản (D-015)
 	chests: { [string]: Chest }, -- rương kho theo uid của rương
 	room: Room,
+	pendingSale: { Stack }?, -- GĐ4.1: trả lại khi nạp hồ sơ sau gián đoạn
 	mailbox: { Stack }, -- hòm nhận đồ: nơi game gửi đồ cho người chơi (D-018, D-064)
 	progress: Progress,
 	quests: Quests,

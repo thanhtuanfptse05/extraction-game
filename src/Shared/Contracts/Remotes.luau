@@ -198,6 +198,12 @@ local Remotes: { [string]: RemoteSpec } = {
 	RackWear = { direction = "toServer", args = { "uid: string" }, rate = 2 },
 	-- Gói khởi đầu ở NPC khởi đầu (D-012, D-066, bản vẽ GĐ2.6-4a, 4b). StarterOpen: bấm F ở NPC, server kiểm
 	-- đứng gần rồi gửi StarterView (nil = đóng bảng). StarterClaim: nhận, server kiểm đứng gần và quyền nhận.
+	ShopAction = {
+		direction = "toServer",
+		args = { "token: string", "action: string", "arg: any", "count: number?" },
+		rate = 15,
+	},
+	ShopView = { direction = "toClient", args = { "view: table?" } },
 	StarterOpen = { direction = "toServer", args = {}, rate = 2 },
 	StarterView = { direction = "toClient", args = { "view: StarterView?" } },
 	StarterClaim = { direction = "toServer", args = {}, rate = 1 },

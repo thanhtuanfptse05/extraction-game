@@ -5,7 +5,7 @@
 - **Nhánh:** `codex/tiep-quan-gd4-npc-ban`
 - **Brief:** [GĐ4 kinh tế](../tasks/GD4-kinh-te.md)
 - **Thiết kế tham chiếu:** [Luật GĐ4.1 đã chốt](../design/GD4/kinh-te/npc-ban-va-thu-mua.md), [giá demo](../design/GD4/kinh-te/bang-gia.md). Bản vẽ quầy và giao diện giao dịch chờ duyệt.
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt cả hai bản vẽ và triển khai ngày 27/12/2026.
 
 ## Bản vẽ PC chờ duyệt
 
