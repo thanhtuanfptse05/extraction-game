@@ -11,9 +11,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Travel = require(ReplicatedStorage.Shared.Util.Travel)
-local Places = require(ReplicatedStorage.Shared.Config.Places)
-local craftingEnabled = Travel.isDev(Places, game.PlaceId, game:GetService("RunService"):IsStudio())
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
@@ -34,8 +31,6 @@ export type Room = { level: number, width: number, depth: number, objects: { Pro
 export type Actions = {
 	move: (uid: string, x: number, y: number, turn: number) -> (),
 	done: () -> (),
-	upgrade: (string) -> (),
-	build: () -> (),
 }
 
 export type Screen = {
@@ -288,26 +283,6 @@ function ArrangeScreen.create(actions: Actions): Screen
 	})
 	local doneButton =
 		Button.create({ name = "Done", variant = "primary", key = "arrange.done", keyHint = "B", parent = buttons })
-	local craftRow = Instance.new("Frame")
-	craftRow.LayoutOrder = 5
-	craftRow.BackgroundTransparency = 1
-	craftRow.Size = UDim2.new(1, 0, 0, 50)
-	craftRow.Parent = side.body
-	craftRow.Visible = craftingEnabled
-	local craftLayout = Instance.new("UIListLayout")
-	craftLayout.FillDirection = Enum.FillDirection.Horizontal
-	craftLayout.Padding = UDim.new(0, 8)
-	craftLayout.Parent = craftRow
-	local upgradeButton = Button.create({
-		name = "Upgrade",
-		variant = "secondary",
-		key = "craft.upgrade",
-		small = true,
-		parent = craftRow,
-	})
-	local buildButton =
-		Button.create({ name = "Build", variant = "primary", key = "craft.build", small = true, parent = craftRow })
-	buildButton.activated:Connect(actions.build)
 	local gridNote = Label.create({
 		name = "GridNote",
 		style = "small",
@@ -315,17 +290,12 @@ function ArrangeScreen.create(actions: Actions): Screen
 		wrap = true,
 		parent = side.body,
 	})
-	gridNote.instance.LayoutOrder = 6
+	gridNote.instance.LayoutOrder = 5
 	gridNote.instance.Size = UDim2.fromScale(1, 0)
 	gridNote.instance.AutomaticSize = Enum.AutomaticSize.Y
 
 	local room: Room? = nil
 	local selected: string? = nil
-	upgradeButton.activated:Connect(function()
-		if selected then
-			actions.upgrade(selected)
-		end
-	end)
 	local tiles: { [string]: TextButton } = {}
 	-- Chỗ định đặt: nền xanh hay đỏ 28%, viền nét đứt 4 (9 / 6), hình món ở giữa.
 	local ghost = Instance.new("Frame")
@@ -393,7 +363,6 @@ function ArrangeScreen.create(actions: Actions): Screen
 			selInfo.setKey(nil)
 		end
 		rotateButton.setEnabled(object ~= nil)
-		upgradeButton.setEnabled(def ~= nil and def.kind == "bench")
 		if current then
 			gridNote.setKey("arrange.grid_note", { w = current.width, d = current.depth, level = current.level })
 		end

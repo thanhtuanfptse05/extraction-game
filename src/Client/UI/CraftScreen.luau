@@ -143,7 +143,7 @@ local function maxBatches(recipe: any, view: any): number
 	return maximum
 end
 
-function Screen.create(send: (string, string?, number?) -> (), close: () -> (), chooseBuild: (string) -> ())
+function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CraftingScreen"
 	gui.AutoLocalize = false
@@ -186,7 +186,6 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 			else Vector2.zero
 		content:ClearAllChildren()
 		local crafting = view.mode == "craft"
-		local building = view.mode == "build"
 		local title = Text.get(Objects.byId[view.kind].nameKey)
 		text(content, if crafting then title else tr("construction") .. "  ·  " .. title, 28, 16, 1035, 62, 44, true)
 		button(content, "×", 1111, 26, 52, 48, close, "danger")
@@ -317,76 +316,54 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 		else
 			local left = box(content, 28, 93, 437, 568)
 			local right = box(content, 486, 93, 676, 568)
-			if building then
-				text(left, tr("build"), 16, 10, 403, 48, 32, true)
-				for i, kind in Config.stationOrder do
-					if i > 1 then
-						button(left, Text.get(Objects.byId[kind].nameKey), 16, 68 + (i - 2) * 67, 403, 50, function()
-							chooseBuild(kind)
-						end, if kind == view.kind then "green" else nil)
-					end
-				end
-			else
-				local levelText = tr("level", { n = view.level })
+			local levelText = tr("level", { n = view.level })
+			text(
+				left,
+				if view.level < 3 then levelText .. " → " .. tr("level", { n = view.level + 1 }) else levelText,
+				17,
+				12,
+				402,
+				55,
+				34,
+				true
+			)
+			text(left, tr(if view.level < 3 then "unlock" else "max_level"), 17, 72, 401, 64, 24)
+			text(left, tr("conditions"), 17, 152, 401, 46, 30, true)
+			if view.level < 3 then
+				text(left, "✓  " .. levelText, 17, 205, 401, 45, 24)
 				text(
 					left,
-					if view.level < 3 then levelText .. " → " .. tr("level", { n = view.level + 1 }) else levelText,
+					(if view.roomReady then "✓  " else "×  ")
+						.. tr(if view.roomReady then "room_ready" else "room_locked"),
 					17,
-					12,
-					402,
+					260,
+					401,
 					55,
-					34,
-					true
+					24
 				)
-				text(left, tr(if view.level < 3 then "unlock" else "max_level"), 17, 72, 401, 64, 24)
-				text(left, tr("conditions"), 17, 152, 401, 46, 30, true)
-				if view.level < 3 then
-					text(left, "✓  " .. levelText, 17, 205, 401, 45, 24)
-					text(
-						left,
-						(if view.roomReady then "✓  " else "×  ")
-							.. tr(if view.roomReady then "room_ready" else "room_locked"),
-						17,
-						260,
-						401,
-						55,
-						24
-					)
-				end
-				if view.level == 2 then
-					text(left, tr("mission"), 17, 330, 401, 42, 26)
-					text(left, tr("mission_progress", { n = view.progress }), 17, 375, 401, 34, 24)
-					text(
-						left,
-						tr(if view.kind == "bench_basic" then "mission_pending" else "mission_note"),
-						17,
-						411,
-						401,
-						66,
-						21
-					)
-					if not view.accepted and view.kind ~= "bench_basic" then
-						button(left, tr("accept"), 17, 490, 295, 49, function()
-							send("mission", nil, nil)
-						end, "green")
-					end
+			end
+			if view.level == 2 then
+				text(left, tr("mission"), 17, 330, 401, 42, 26)
+				text(left, tr("mission_progress", { n = view.progress }), 17, 375, 401, 34, 24)
+				text(
+					left,
+					tr(if view.kind == "bench_basic" then "mission_pending" else "mission_note"),
+					17,
+					411,
+					401,
+					66,
+					21
+				)
+				if not view.accepted and view.kind ~= "bench_basic" then
+					button(left, tr("accept"), 17, 490, 295, 49, function()
+						send("mission", nil, nil)
+					end, "green")
 				end
 			end
-			rows(
-				right,
-				view.cost,
-				view.owned,
-				1,
-				676,
-				520,
-				tr(if building then "place_materials" else "upgrade_materials")
-			)
+			rows(right, view.cost, view.owned, 1, 676, 520, tr("upgrade_materials"))
 			button(
 				content,
-				tr(
-					if building then "build" elseif view.level >= 3 then "max_level" else "upgrade_to",
-					{ n = view.level + 1 }
-				),
+				tr(if view.level >= 3 then "max_level" else "upgrade_to", { n = view.level + 1 }),
 				890,
 				689,
 				272,

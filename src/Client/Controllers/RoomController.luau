@@ -24,6 +24,9 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
+local BuildRoomScreen = require(script.Parent.Parent.UI.BuildRoomScreen)
 local ArrangeScreen = require(script.Parent.Parent.UI.ArrangeScreen)
 local ElevatorPanel = require(script.Parent.Parent.UI.ElevatorPanel)
 local RoomHud = require(script.Parent.Parent.UI.RoomHud)
@@ -191,6 +194,9 @@ local function setArranging(on: boolean)
 		end
 		closeElevator()
 		arrange.show(roomState)
+		if not arrange.isOpen() then
+			return
+		end
 		if ctl then
 			ctl:Disable()
 		end
@@ -241,6 +247,9 @@ local function watchCharacter(character: Model)
 		labelAll()
 	end
 	character:GetAttributeChangedSignal(Attributes.Resting):Connect(refresh)
+	humanoid.Died:Connect(function()
+		setArranging(false)
+	end)
 	humanoid.HealthChanged:Connect(function()
 		if resting then
 			refresh()
@@ -269,20 +278,28 @@ function RoomController:Start()
 		end,
 		close = closeElevator,
 	})
-	arrange = ArrangeScreen.create({
-		upgrade = function(uid)
-			Net.event("CraftAction"):FireServer("upgrade", uid, "view")
-		end,
-		build = function()
-			Net.event("CraftAction"):FireServer("build", "bench_weapon", "view")
-		end,
+	local arrangeActions = {
 		move = function(uid: string, x: number, y: number, turn: number)
 			Net.event("RoomMoveObject"):FireServer(uid, x, y, turn)
 		end,
 		done = function()
 			setArranging(false)
 		end,
-	})
+	}
+	if Travel.isDev(Places, game.PlaceId, RunService:IsStudio()) then
+		arrange = BuildRoomScreen.create({
+			move = arrangeActions.move,
+			done = arrangeActions.done,
+			upgrade = function(uid)
+				Net.event("CraftAction"):FireServer("upgrade", uid, "view")
+			end,
+			build = function(kind, x, y, turn)
+				Net.event("RoomBuildStation"):FireServer(kind, x, y, turn)
+			end,
+		})
+	else
+		arrange = ArrangeScreen.create(arrangeActions)
+	end
 	hud = RoomHud.create({
 		arrange = function()
 			setArranging(true)
@@ -346,7 +363,7 @@ function RoomController:Start()
 			return
 		end
 		local key = input.KeyCode
-		if key == Enum.KeyCode.B then
+		if key == Enum.KeyCode.B and not UIState.anyOpenExcept({ "arrange", "elevator" }) then
 			setArranging(not arrange.isOpen())
 		elseif key == Enum.KeyCode.R and arrange.isOpen() then
 			arrange.rotate()
@@ -354,6 +371,7 @@ function RoomController:Start()
 	end)
 	-- Esc mở menu Roblox, game không nhận được phím: đóng bảng thang máy khi menu mở.
 	GuiService.MenuOpened:Connect(function()
+		setArranging(false)
 		if elevator.isOpen() then
 			closeElevator()
 		end

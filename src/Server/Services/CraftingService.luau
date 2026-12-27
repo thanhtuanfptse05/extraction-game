@@ -17,7 +17,16 @@ local Container = require(script.Parent.ContainerService)
 local Tx = require(script.Parent.TransactionService)
 local Service = { Places = { "base" } }
 
-local function action(player: Player, mode: any, target: any, command: any, selection: any, count: any)
+type Placement = { x: number, y: number, turn: number }
+local function action(
+	player: Player,
+	mode: any,
+	target: any,
+	command: any,
+	selection: any,
+	count: any,
+	placement: Placement?
+)
 	local data = Data.get(player)
 	local bag = Bags.get(player)
 	local char = player.Character
@@ -35,6 +44,9 @@ local function action(player: Player, mode: any, target: any, command: any, sele
 		return
 	end
 	local building = mode == "build"
+	if building and not placement then
+		return
+	end
 	local object = if building then nil else Grid.find(data.room, target)
 	local kind = if object then object.kind elseif building then target else ""
 	if not Config.extras[kind] or (building and kind == "bench_basic") then
@@ -58,7 +70,8 @@ local function action(player: Player, mode: any, target: any, command: any, sele
 	local level = state.level
 	local recipes = if mode == "craft" then Craft.catalog(kind) else {}
 	local size = Grid.size(rooms.level)
-	local x, y, turn = Grid.firstFree(rooms, Objects.byId, size, kind)
+	local validPlacement = placement ~= nil
+		and Grid.fits(rooms, Objects.byId, size, kind, placement.x, placement.y, placement.turn)
 	local installed = false
 	for _, other in rooms.objects do
 		if other.kind == kind then
@@ -95,7 +108,7 @@ local function action(player: Player, mode: any, target: any, command: any, sele
 		if building and installed then
 			return needed, false, "installed"
 		end
-		if building and not (x and y and turn) then
+		if building and not validPlacement then
 			return needed, false, "no_space"
 		end
 		if not building and rooms.level < Config.roomLevel[nextLevel] then
@@ -111,6 +124,10 @@ local function action(player: Player, mode: any, target: any, command: any, sele
 	end
 	local function send(message: string?)
 		local cost, enabled, reason = status()
+		if building then
+			Net.event("RoomBuildResult"):FireClient(player, message or reason or "changed")
+			return
+		end
 		local owned = {}
 		local function include(items: Craft.Cost)
 			for id in items do
@@ -179,7 +196,7 @@ local function action(player: Player, mode: any, target: any, command: any, sele
 	elseif mode ~= "craft" and command == "submit" and count == level then
 		local needed, enabled = status()
 		if not enabled then
-			send("changed")
+			send(nil)
 			return
 		end
 		cost = needed
@@ -202,8 +219,9 @@ local function action(player: Player, mode: any, target: any, command: any, sele
 			if state.mission and progress() < 3 and chosen.level == 2 then
 				state.mission[chosen.code] = true
 			end
-		elseif building and x and y and turn then
-			local placed = { uid = Http:GenerateGUID(false), kind = kind, x = x, y = y, turn = turn }
+		elseif building and placement then
+			local placed =
+				{ uid = Http:GenerateGUID(false), kind = kind, x = placement.x, y = placement.y, turn = placement.turn }
 			assert(Grid.place(rooms, Objects.byId, size, placed))
 			Room.stationAdded(player, placed)
 			installed = true
@@ -218,10 +236,18 @@ end
 
 function Service:Init()
 	Net.event("CraftView")
+	Net.event("RoomBuildResult")
 end
 function Service:Start()
 	if Travel.isDev(Places, game.PlaceId, Studio:IsStudio()) then
-		Net.on("CraftAction", action)
+		Net.on("CraftAction", function(player, mode, target, command, selection, count)
+			action(player, mode, target, command, selection, count)
+		end)
+		Net.on("RoomBuildStation", function(player, kind, x, y, turn)
+			if Net.isInt(x, 1, 100) and Net.isInt(y, 1, 100) and Net.isInt(turn, 0, 3) then
+				action(player, "build", kind, "submit", nil, 1, { x = x, y = y, turn = turn })
+			end
+		end)
 	end
 end
 return Service

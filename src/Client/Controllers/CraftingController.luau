@@ -38,9 +38,7 @@ function Controller:Start()
 			end
 		end)
 	end
-	screen = Screen.create(request, close, function(kind)
-		Net.event("CraftAction"):FireServer("build", kind, "view")
-	end)
+	screen = Screen.create(request, close)
 	Gui.MenuOpened:Connect(close)
 	local function permitted()
 		return not UIState.anyOpenExcept({ "craft", "arrange" })

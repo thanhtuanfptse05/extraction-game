@@ -193,6 +193,12 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 8,
 	},
 	CraftView = { direction = "toClient", args = { "view: table?" } },
+	RoomBuildStation = {
+		direction = "toServer",
+		args = { "kind: string", "x: number", "y: number", "turn: number" },
+		rate = 5,
+	},
+	RoomBuildResult = { direction = "toClient", args = { "message: string" } },
 	RoomMoveObject = {
 		direction = "toServer",
 		args = { "uid: string", "x: number", "y: number", "turn: number (0..3)" },
