@@ -4,7 +4,7 @@
 - **Người làm:** Codex
 - **Nhánh:** `codex/tiep-quan-gd4-npc-ban`
 - **Brief:** [GĐ4 kinh tế](../tasks/GD4-kinh-te.md)
-- **Thiết kế tham chiếu:** [Khu thương nhân](../design/GD4/can-cu-ban-npc.md), [giá demo](../design/GD4/kinh-te/bang-gia.md). Bản vẽ quầy và giao diện giao dịch chờ duyệt.
+- **Thiết kế tham chiếu:** [Luật GĐ4.1 đã chốt](../design/GD4/kinh-te/npc-ban-va-thu-mua.md), [giá demo](../design/GD4/kinh-te/bang-gia.md). Bản vẽ quầy và giao diện giao dịch chờ duyệt.
 - **Trạng thái:** Chờ duyệt
 
 ## Mục tiêu
@@ -13,18 +13,18 @@ Làm NPC bán ở căn cứ trước GĐ4.4. Người chơi mua đồ từ các 
 
 ## Sẽ làm
 
-- Giữ quầy Linh Tinh bán hàng riêng. Rà tiếp năm nhóm quầy còn lại trong thiết kế hiện có gồm vũ khí, nhu yếu phẩm, y tế, trang bị và vật liệu. Chốt danh sách quầy bán trước khi gắn hàng.
-- Giữ ba mức quan hệ của quầy bán và bảng hàng demo cấp 1–5 làm dữ liệu tham chiếu. Dùng danh mục item GĐ4.0 của PR #190. Đối chiếu mã món với item trong game trước khi mở bán.
-- Tách đúng một NPC thu mua. Rà danh sách món nhận và giá mua lại theo bảng demo, gồm ảnh hưởng độ mòn theo luật GĐ4.1.
-- Lên bản vẽ cho hai luồng mua và bán lại. Khi triển khai, server xác thực món, giá và điều kiện giao dịch, rồi đổi đồ và tiền qua `TransactionService.run`.
+- Gắn đầy đủ danh mục hàng thường bậc 1–5 vào sáu quầy bán, mỗi món một quầy. Đối chiếu mã món với danh mục item của GĐ4.0 trong PR #190.
+- Giữ ba mức quan hệ và thử một món đặc biệt. Món khóa hiện tên, hình và yêu cầu, hàng thường mở ngay.
+- Dựng luồng mua nhiều món qua một giỏ và luồng bán qua ngăn tạm của đúng một NPC thu mua. Lên bản vẽ hai luồng để duyệt.
+- Khi triển khai, server xác thực điều kiện giao dịch và đổi đồ, tiền qua `TransactionService.run`. Ngăn tạm phải trả đồ về balo rồi tới hòm nhận đồ nếu giao dịch bị hủy hoặc mất kết nối.
 
 ## Phạm vi để sau
 
-Nhiệm vụ mở quan hệ thuộc GĐ4.2. Bàn chế, nguồn đồ cấp 7 và công thức rương kho tiếp tục theo hồ sơ riêng.
+Nhiệm vụ mở quan hệ thuộc GĐ4.2. Kho Skin theo phiếu riêng. Bàn chế, nguồn đồ cấp 7 và công thức rương kho tiếp tục theo hồ sơ riêng.
 
 ## File sẽ sửa
 
-Phiếu này, `docs/TIEN-DO.md` và sổ quyết định cho bước chuẩn bị. Danh sách file code bổ sung vào phiếu khi phạm vi quầy được duyệt.
+Phiếu này, tài liệu thiết kế GĐ4.1, brief kinh tế, `docs/TIEN-DO.md` và sổ quyết định cho bước chuẩn bị. Danh sách file code bổ sung vào phiếu khi phạm vi quầy được duyệt.
 
 ## Cách xem bản thử sau khi triển khai
 
@@ -35,10 +35,12 @@ Phiếu này, `docs/TIEN-DO.md` và sổ quyết định cho bước chuẩn b�
 ## Tiêu chí đạt
 
 - [ ] Quầy Linh Tinh có danh mục hàng bán riêng. Tại căn cứ có đúng một NPC nhận đồ người chơi bán lại. Luồng mua và thu mua mở đúng ở từng NPC.
-- [ ] Mỗi quầy hiển thị đúng món và khóa hàng theo ba mức quan hệ đã chốt. Hàng hiển thị có ID item hợp lệ.
-- [ ] Mua, bán thành công đổi đúng số tiền và món. Hết chỗ, thiếu tiền, hàng khóa hoặc giao dịch lặp sai trạng thái giữ nguyên đồ và tiền.
+- [ ] Sáu quầy hiển thị đầy đủ hàng thường theo danh mục demo, mỗi món thuộc một quầy và có ID hợp lệ. Món đặc biệt mẫu hiện đúng tên, hình và mức quan hệ yêu cầu.
+- [ ] Giỏ mua xác nhận toàn bộ một lần. Thiếu tiền, thiếu chỗ hoặc có hàng khóa thì đồ và tiền giữ nguyên.
+- [ ] Chuyển nhiều món từ balo vào ngăn bán giải phóng ô thật. Xác nhận một lần nhận đúng tổng giá mua lại. Gửi lại xác nhận không trả tiền lần hai.
+- [ ] Hủy, đóng quầy hoặc mất kết nối trước khi xác nhận trả đủ đồ về balo hoặc hòm nhận đồ.
 - [ ] Giao diện có chuỗi en/vi, chạy thử với dữ liệu giả. PR có kết quả kiểm repo và ảnh luồng trong Studio.
 
 ## Bằng chứng hiện tại
 
-Cổng duyệt phiếu và bản vẽ đang chờ. Bước này mới cập nhật tài liệu. Bài học quy trình đã rà: L-20261223-workflow-474f, L-20261223-workflow-7d0c, L-20261223-workflow-0d39, L-20261223-workflow-d114, L-20261223-workflow-870b, L-20261223-workflow-fb9a, L-20261223-workflow-4fc1.
+Thiết kế đã chốt theo CX-012. Cổng duyệt triển khai phiếu và bản vẽ đang chờ. Bước này mới cập nhật tài liệu. Bài học quy trình đã rà: L-20261223-workflow-474f, L-20261223-workflow-7d0c, L-20261223-workflow-0d39, L-20261223-workflow-d114, L-20261223-workflow-870b, L-20261223-workflow-fb9a, L-20261223-workflow-4fc1.

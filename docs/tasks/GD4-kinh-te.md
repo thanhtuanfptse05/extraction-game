@@ -31,7 +31,7 @@ Luật cũ của kinh tế ở bản thiết kế hợp nhất, mục 10. Ba quy
 
 - **D-136:** game Dev có **một** menu dev để lấy và chỉnh mọi món, ba phần: Đồ vật, Súng, Kinh tế. Menu và trang web dùng chung một bảng số. Số làm hở giá vẫn lưu được nhưng báo đỏ, còn đỏ thì chưa vào game chính. Game chính không có menu.
 - **D-137:** mốc tính bằng tiền lời của một trận đồ rẻ sống sót. Mất bộ đồ cấp 4: khoảng 4 trận. Một món sưu tầm bậc 7: khoảng 10 trận. Sống sót map khó với đồ cấp 4: lời 4 đến 5 trận. Tự chế thường rẻ hơn mua 1/4, có món tới 2/4. Khẩu đắt nhất gấp 4 đến 6 lần khẩu rẻ nhất cùng nhóm. Tiền đến nhiều nhất từ đồ sưu tầm trong hòm. Có món nên tháo hơn bán. Thẻ món ghi giá bán và **danh sách vật liệu** tháo ra, không quy vật liệu ra tiền. NPC bán gấp 2 giá mua lại là số mặc định, chỉnh được.
-- **D-138:** NPC bán đủ cấp 1 đến 5 của nhóm hàng mình, mở dần theo ba mức quan hệ. NPC bán cả đồ ném tự chế, giá đắt để tự chế mới lợi. Xương chỉ bán hoặc dùng chế đồ, không tháo. Tỷ lệ đồ trong hòm chưa thiết kế, số đang dùng chỉ là demo.
+- **D-138, cập nhật bởi CX-012:** Hàng thường bậc 1–5 trong danh mục demo của mỗi quầy mở ngay. Ba mức quan hệ chỉ dùng để mở hàng đặc biệt. Xem [luật quầy bán và NPC thu mua](../design/GD4/kinh-te/npc-ban-va-thu-mua.md). NPC bán cả đồ ném tự chế, giá đắt để tự chế mới lợi. Xương chỉ bán hoặc dùng chế đồ, không tháo. Tỷ lệ đồ trong hòm chưa thiết kế, số đang dùng chỉ là demo.
 
 Claude tạm đặt, Tuán chưa nói riêng: xương dùng cho Nẹp xương và Rìu nhỏ.
 
