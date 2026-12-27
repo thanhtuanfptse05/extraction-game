@@ -78,6 +78,8 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 **Tiến độ bước 2:** Tuán đã chốt rương kho và luật hòm đồ. Bảng tỷ lệ thử bảy cấp đã được mô phỏng. Công thức rương kho và tỷ lệ hòm trên tuyến chơi thật còn chờ.
 
+**Bàn chế GĐ4.4:** Đã chốt ba cấp bàn, mốc mở công thức và tháo đồ, điều kiện nâng, nguồn vật liệu và nơi nhận thành phẩm. Còn gắn mốc cấp phòng, vật liệu và nhiệm vụ riêng từng bàn. [Thiết kế bàn chế](design/GD4/kinh-te/ban-che.md)
+
 **GĐ4.0 làm sớm:** Nhánh `codex/tiep-quan-gd4-item-dot-1` có 228 món, hòm Dev và menu F4 với hai phần Đồ vật, Kinh tế. Đã kiểm vòng nhặt, rút và cất kho bằng Lune. Trên ExtractionDemo đã thử menu Súng, hình phụ kiện và đủ 22 item đạn với 6 hình hộp. Phần Đồ vật còn thiếu mã ảnh Roblox cho 210/228 món. Còn nghiệm thu cả vòng chơi trên hai place Dev và giao diện cảm ứng. [Phiếu đợt 1](demos/GD4.0-do-suu-tam.md)
 
 **Cập nhật ba tab F4:** Đã đồng bộ menu Đồ vật, Súng và Kinh tế vào ExtractionDemo qua Rojo. Chuyển tab giữ tìm kiếm, vị trí cuộn và nội dung dán. Tab Đồ vật có nguồn ảnh cho 228 món trong Studio, gồm 200 ảnh sưu tầm, 21 ảnh vật liệu và tiền mới trong atlas và 7 ảnh có mã Roblox. Tab Kinh tế liệt kê mã và tên món hở giá. Lượt đồng bộ này bỏ qua Play và kiểm thử theo yêu cầu của Tuán. [Chi tiết](demos/GD4-menu-dev.md)

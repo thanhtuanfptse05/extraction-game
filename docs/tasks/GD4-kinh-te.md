@@ -41,7 +41,7 @@ Tuán đã chốt [rương kho](../design/GD4/kinh-te/ruong-kho.md) và [luật 
 
 1. **Kiểm tỷ lệ đồ trong hòm khi chơi thử:** đo số hòm mở theo cấp và tỷ lệ hòm có thẻ trên các tuyến, rồi chạy lại phép thử thu nhập.
 2. **Nguồn đồ cấp 7:** 12 món (giáp, mũ, bộ sửa, đạn) chưa có chỗ lấy. Tuán dặn cứ để đấy.
-3. **Nhiệm vụ và nâng cấp bàn chế:** **Tuán tự chọn món**, không đề xuất món thay.
+3. **Bàn chế và nâng cấp bàn:** [Đã chốt luật GĐ4.4](../design/GD4/kinh-te/ban-che.md). Mốc cấp phòng để đến phần nâng phòng. Tuán tự chọn vật liệu và nhiệm vụ riêng từng bàn.
 4. **Kinh nghiệm, cây kỹ năng, khu y tế, quán rượu:** mới có khung luật.
 
 ## 5. Khi nào code
