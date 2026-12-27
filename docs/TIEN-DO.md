@@ -80,7 +80,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 **Tiến độ bước 2:** Tuán đã chốt rương kho và luật hòm đồ. Bảng tỷ lệ thử bảy cấp đã được mô phỏng. Công thức rương kho và tỷ lệ hòm trên tuyến chơi thật còn chờ.
 
-**Bàn chế GĐ4.4:** Đã chốt ba cấp bàn, mốc mở công thức và tháo đồ, điều kiện nâng, nguồn vật liệu và nơi nhận thành phẩm. Đã duyệt bảng vật liệu thử lên cấp 2 và 3 cho sáu bàn và trạm. Nhiệm vụ cấp 3 tính ba món khác nhau kể từ lúc nhận. Mốc cấp phòng và tên ba món của Bàn Chế Tạo để sau. Đã duyệt và triển khai bản thử theo bản vẽ [chế đồ](design/GD4/GD4.4-che-do.png) và [nâng bàn](design/GD4/GD4.4-nang-ban.png). [Thiết kế bàn chế](design/GD4/kinh-te/ban-che.md) · [Phiếu và kết quả Play](demos/GD4.4-ban-che.md)
+**Bàn chế GĐ4.4:** Đã chốt ba cấp bàn, mốc mở công thức và tháo đồ, điều kiện nâng, nguồn vật liệu và nơi nhận thành phẩm. Đã duyệt bảng vật liệu thử lên cấp 2 và 3 cho sáu bàn và trạm. Nhiệm vụ cấp 3 tính ba món khác nhau kể từ lúc nhận. Mốc cấp phòng và tên ba món của Bàn Chế Tạo để sau. Đã duyệt và triển khai bản thử theo bản vẽ [chế đồ](design/GD4/GD4.4-che-do.png) và [nâng bàn](design/GD4/GD4.4-nang-ban.png). [Thiết kế bàn chế](design/GD4/kinh-te/ban-che.md) · [Phiếu và kết quả Play](demos/GD4.4-ban-che.md) · Chờ duyệt bản vẽ [xây dựng trực tiếp trong phòng](design/GD4/GD4.4-xay-dung-chon.png).
 
 **GĐ4.0 làm sớm:** Nhánh `codex/tiep-quan-gd4-item-dot-1` có 228 món, hòm Dev và menu F4 với hai phần Đồ vật, Kinh tế. Đã kiểm vòng nhặt, rút và cất kho bằng Lune. Trên ExtractionDemo đã thử menu Súng, hình phụ kiện và đủ 22 item đạn với 6 hình hộp. Phần Đồ vật còn thiếu mã ảnh Roblox cho 210/228 món. Còn nghiệm thu cả vòng chơi trên hai place Dev và giao diện cảm ứng. [Phiếu đợt 1](demos/GD4.0-do-suu-tam.md)
 
