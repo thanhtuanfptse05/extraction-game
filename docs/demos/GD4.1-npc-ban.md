@@ -53,8 +53,9 @@ Phiếu này, tài liệu thiết kế GĐ4.1, brief kinh tế, `docs/TIEN-DO.md
 Đã đồng bộ qua Rojo 34873 vào ExtractionDemo và thử bằng hồ sơ giả.
 
 - Mở được sáu quầy và NPC thu mua bằng F. Bán máy ảnh và nhẫn vàng được 1.950, mua hai sắt vụn hết 40 còn 1.910. Khi thiếu tiền, giỏ vẫn giữ món. Rời quầy trước khi bán trả nhẫn về balo.
-- Vũ Khí 99 dòng, Trang Bị 28, Y Tế 7, Nhu Yếu Phẩm 3, Vật Liệu 23, Linh Tinh 1. Còn thiếu đồ ném, đồ phòng riêng và biến thể chưa có định nghĩa trong game.
-- TẠM dùng giá đại diện theo khe phụ kiện, mẫu giáp theo bậc và giá item cho món chưa khớp mã kinh tế. Súng lục mẫu mở ở mức 2 qua thuộc tính server ShopLevel_weapons. Súng cần tháo đạn và phụ kiện trước khi bán.
+- Danh mục lấy 281 mã có giá bán từ bảng demo đến bậc 5, sau khi áp dụng quyết định đưa cận chiến vào Kho Skin. Thêm kiện giường và kiện giá treo với giá tạm. Kiểm riêng từng mã bằng 283 giao dịch mua trên dữ liệu giả.
+- Play trên ExtractionDemo nhận Vũ Khí 202 dòng, Trang Bị 52, Y Tế 28, Nhu Yếu Phẩm 24, Vật Liệu 23 và Linh Tinh 3, gồm cả các món mẫu còn giữ. Vũ Khí có đủ 8 món đồ ném.
+- Đồ ném, kiện đồ phòng, bản vẽ và phụ kiện chưa ghép mẫu hiện giao dịch như vật phẩm. Cơ chế ném, đặt kiện đồ phòng, chế theo bản vẽ và lắp các phụ kiện chưa ghép mẫu còn chờ triển khai. Hiệu ứng đồ tiêu hao và chỉ số trang bị mới dùng số TẠM.
 - Lune kiểm trường hợp thiếu ô, bán lặp và trả phần dư vào hòm nhận đồ. Còn thử mất kết nối thật, cảm ứng và ngôn ngữ khác. Studio có cảnh báo quyền TexturePack và tải asset. Icon vật liệu và chiến lợi phẩm đã hiện trên hai màn hình thử.
 
 [Ảnh mua](bang-chung/GD4.1/ShopBuy.jpg) · [Ảnh bán](bang-chung/GD4.1/ShopSell.jpg)

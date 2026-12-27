@@ -6,6 +6,8 @@ local EncodingService = game:GetService("EncodingService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Data = require(ReplicatedStorage.Shared.Data.DevLoot)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local ShopData = require(script.Parent.DevShopIconData)
 local Icons = require(ReplicatedStorage.Shared.Models.Icons)
 
 local DevCollectibleIcons = {}
@@ -19,6 +21,13 @@ for _, entry in Data.list do
 	byItem[entry.def.id] = entry.code
 end
 
+local shop: State = { attempted = false }
+for _, entry in Items.shopEntries do
+	if ShopData.byCode[entry.code] ~= nil then
+		byItem[entry.id] = entry.code
+	end
+end
+
 export type Art = { content: Content, offset: Vector2, size: Vector2 }
 
 local function artFor(code: string): Art?
@@ -30,8 +39,13 @@ local function artFor(code: string): Art?
 	local data = if isAmmo
 		then require(script.Parent.DevAmmoIconData)
 		elseif isMaterialOrCash then require(script.Parent.DevMaterialIconData)
+		elseif ShopData.byCode[code] ~= nil then ShopData
 		else require(script.Parent.DevCollectibleIconData)
-	local state = if isAmmo then ammunition elseif isMaterialOrCash then materials else collectibles
+	local state = if isAmmo
+		then ammunition
+		elseif isMaterialOrCash then materials
+		elseif ShopData.byCode[code] ~= nil then shop
+		else collectibles
 	local tileIndex = (data.byCode :: { [string]: number })[code]
 	if tileIndex == nil then
 		return nil

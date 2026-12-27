@@ -76,7 +76,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 4. **Đặt hòm có mác loại lên map**, sau khi có item thật.
 5. **GĐ5:** thiết kế và làm lính, quái, nhiệm vụ gắn với map.
 
-**Ưu tiên GĐ4 hiện tại:** Làm quầy NPC bán ở GĐ4.1 trước, sau đó quay lại bàn chế GĐ4.4. Đã chốt sáu quầy bán, một NPC thu mua riêng, hàng thường bậc 1–5 mở ngay và luật giỏ mua, ngăn bán tạm. Đã duyệt và đồng bộ qua Rojo vào ExtractionDemo. Đã mở cả sáu quầy và NPC thu mua trong Play, kiểm giỏ mua, ngăn bán và trả đồ khi đi xa. Xem bản vẽ PC [mua tại quầy](design/GD4/GD4.1-mua.png) và [bán cho NPC](design/GD4/GD4.1-ban.png). [Thiết kế GĐ4.1](design/GD4/kinh-te/npc-ban-va-thu-mua.md) · [Phiếu demo](demos/GD4.1-npc-ban.md)
+**Ưu tiên GĐ4 hiện tại:** Làm quầy NPC bán ở GĐ4.1 trước, sau đó quay lại bàn chế GĐ4.4. Đã chốt sáu quầy bán, một NPC thu mua riêng, hàng thường bậc 1–5 mở ngay và luật giỏ mua, ngăn bán tạm. Đã duyệt và đồng bộ qua Rojo vào ExtractionDemo. Đã mở cả sáu quầy và NPC thu mua trong Play, kiểm giỏ mua, ngăn bán và trả đồ khi đi xa. Xem bản vẽ PC [mua tại quầy](design/GD4/GD4.1-mua.png) và [bán cho NPC](design/GD4/GD4.1-ban.png). [Thiết kế GĐ4.1](design/GD4/kinh-te/npc-ban-va-thu-mua.md) · [Phiếu demo](demos/GD4.1-npc-ban.md) Đã nhập 281 mã hàng demo và hai kiện đồ phòng vào danh mục mua bán. Kiểm lại cả sáu quầy trên ExtractionDemo.
 
 **Tiến độ bước 2:** Tuán đã chốt rương kho và luật hòm đồ. Bảng tỷ lệ thử bảy cấp đã được mô phỏng. Công thức rương kho và tỷ lệ hòm trên tuyến chơi thật còn chờ.
 

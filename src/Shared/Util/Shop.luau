@@ -55,6 +55,12 @@ for _, def in Items.list do
 	end
 end
 
+local stockVendors: { [string]: string } = {}
+for _, entry in Items.shopEntries do
+	codes[entry.id] = entry.code
+	stockVendors[entry.id] = entry.vendor
+end
+
 function Shop.vendor(def: Types.ItemDef): string?
 	if (def.rank or 1) > 5 then
 		return nil
@@ -66,7 +72,7 @@ function Shop.vendor(def: Types.ItemDef): string?
 	if rule and not rule.market then
 		return nil
 	end
-	return vendors[def.kind]
+	return stockVendors[def.id] or vendors[def.kind]
 end
 
 function Shop.required(id: string): number

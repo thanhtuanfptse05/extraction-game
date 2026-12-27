@@ -3699,6 +3699,11 @@ local Strings: { [string]: Entry } = {
 for _, item in DevLoot.list do
 	Strings[item.def.nameKey] = { en = item.en, vi = item.vi }
 end
+local ShopItems = require("../Data/ShopItems")
+for _, row in require("../Data/ShopStock") do
+	local id = ShopItems.itemId(row.code)
+	Strings["item." .. id .. ".name"] = Strings["item." .. id .. ".name"] or { en = row.en or row.vi, vi = row.vi }
+end
 for key, entry in require("./ShopStrings") do
 	Strings[key] = entry
 end
