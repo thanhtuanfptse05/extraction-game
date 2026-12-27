@@ -14,6 +14,7 @@ local Tokens = require(script.Parent.Tokens)
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
 	image: string?, -- ảnh món (rbxassetid://...), khi đã có icon
+	atlasArt: { content: Content, offset: Vector2, size: Vector2 }?,
 	modelIcon: ((GuiObject) -> ())?, -- xem trước từ model đồ khi chưa có ảnh tĩnh
 	count: number?, -- số chồng; nil thì không hiện
 	-- Chữ góc dưới phải đã định dạng (độ bền "55/60", số viên trong băng); có thì thay cho count.
@@ -538,6 +539,7 @@ function Cell.create(options: Options): Cell
 		strip.BackgroundTransparency = look.transparency
 
 		local image = if current then current.image else nil
+		local atlasArt = if current then current.atlasArt else nil
 		local modelIcon = if current then current.modelIcon else nil
 		if modelIcon ~= mountedIcon then
 			icon:ClearAllChildren()
@@ -548,8 +550,15 @@ function Cell.create(options: Options): Cell
 		end
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
-		icon.Image = image or (if ghostShown then ghost else nil) or ""
-		icon.Visible = image ~= nil or modelIcon ~= nil or ghostShown
+		icon.ImageRectSize = if atlasArt then atlasArt.size else Vector2.zero
+		icon.ImageRectOffset = if atlasArt then atlasArt.offset else Vector2.zero
+		if atlasArt then
+			icon.ImageContent = atlasArt.content
+		else
+			icon.Image = image or (if ghostShown then ghost else nil) or ""
+		end
+		local hasArt = atlasArt ~= nil or image ~= nil or modelIcon ~= nil
+		icon.Visible = hasArt or ghostShown
 		icon.ImageColor3 = if ghostShown then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
 		if ghostShown then
 			icon.ImageTransparency = Style.fade(GHOST_TRANSPARENCY, look.transparency)
@@ -583,8 +592,8 @@ function Cell.create(options: Options): Cell
 		nameLabel.instance.Position = UDim2.fromOffset(box.side, top)
 		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + box.bottom))
 		nameLabel.instance.TextSize = box.textSize
-		nameLabel.instance.Visible = current ~= nil and image == nil and modelIcon == nil and fits
-		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
+		nameLabel.instance.Visible = current ~= nil and not hasArt and fits
+		nameLabel.setKey(if current and not hasArt then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil or countText ~= nil
 		local wear = if current then current.wear else nil
 		countLabel.setColor(

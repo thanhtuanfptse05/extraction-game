@@ -1,19 +1,27 @@
 --!strict
--- Mỗi nhóm ảnh xem trước trong Studio dùng chung một EditableImage cho tab Đồ vật.
+-- Atlas ảnh Đồ vật chia sẻ giữa menu F4 và ô vật phẩm trong Studio.
 
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Data = require(ReplicatedStorage.Shared.Data.DevLoot)
 
 local DevCollectibleIcons = {}
 local PALETTE_BYTES = 256 * 4
 type State = { content: Content?, attempted: boolean }
 local collectibles: State = { attempted = false }
 local materials: State = { attempted = false }
+local byItem: { [string]: string } = {}
+for _, entry in Data.list do
+	byItem[entry.def.id] = entry.code
+end
 
-function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
+export type Art = { content: Content, offset: Vector2, size: Vector2 }
+
+local function artFor(code: string): Art?
 	if not RunService:IsStudio() then
-		return false
+		return nil
 	end
 	local isMaterialOrCash = string.match(code, "^[MN]%d+$") ~= nil
 	local data = if isMaterialOrCash
@@ -22,7 +30,7 @@ function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
 	local state = if isMaterialOrCash then materials else collectibles
 	local tileIndex = (data.byCode :: { [string]: number })[code]
 	if tileIndex == nil then
-		return false
+		return nil
 	end
 	if not state.attempted then
 		state.attempted = true
@@ -49,11 +57,28 @@ function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
 	end
 	local content = state.content
 	if not content then
+		return nil
+	end
+	return {
+		content = content,
+		size = Vector2.new(data.tile, data.tile),
+		offset = Vector2.new(tileIndex % data.columns, math.floor(tileIndex / data.columns)) * data.tile,
+	}
+end
+
+function DevCollectibleIcons.forItem(id: string): Art?
+	local code = byItem[id]
+	return if code then artFor(code) else nil
+end
+
+function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
+	local art = artFor(code)
+	if not art then
 		return false
 	end
-	label.ImageRectSize = Vector2.new(data.tile, data.tile)
-	label.ImageRectOffset = Vector2.new(tileIndex % data.columns, math.floor(tileIndex / data.columns)) * data.tile
-	label.ImageContent = content
+	label.ImageRectSize = art.size
+	label.ImageRectOffset = art.offset
+	label.ImageContent = art.content
 	return true
 end
 

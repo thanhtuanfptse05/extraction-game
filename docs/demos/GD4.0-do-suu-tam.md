@@ -41,5 +41,5 @@ Bằng chứng gồm kết quả Lune và validator có sẵn, Output Studio, c�
 - **Đạt kiểm tĩnh:** StyLua, Selene, kiểu Luau với cây Rojo của cả hai place, bảng sinh 228 món và bộ số kinh tế.
 - **Đạt kiểm trong ExtractionDemo qua Rojo:** F4 → Súng → Phụ kiện. Hình được dựng từ model game. Đã thử lắp và tháo kính chấm đỏ nhỏ trên M4A1. Dữ liệu có 276 cặp súng và phụ kiện có model phù hợp trong 279 cặp tương thích. Hai kính chấm đỏ nhỏ và chấm đỏ hộp của AK-47 cùng kính xa của AUG được ghi rõ là chỉ đổi chỉ số.
 - **Đạt kiểm ảnh đạn trong Studio:** 22 item đều nạp được hình, dùng 6 hình hộp có sẵn theo nhóm súng. Nền và viền đổi theo cấp, có dải cầu vồng cho cấp 7. Kiểm trực quan ô đồ dùng chung và bảng chọn đạn PC với đủ 7 cấp súng trường. Nguồn đồ cấp 7 vẫn theo phạm vi riêng.
-- **Ảnh Đồ vật:** 11/200 đồ sưu tầm, 6/25 vật liệu và 1/3 món tiền đã có mã ảnh Roblox. Các món còn thiếu mã dùng nhãn tên. Việc cấp mã ảnh cho 210 món còn mở.
+- **Ảnh Đồ vật:** Trong Studio, F4 và ô dùng chung của balo, hòm loot, rương kho và thẻ chi tiết đọc cùng atlas. Ngoài Studio, 11/200 đồ sưu tầm, 6/25 vật liệu và 1/3 món tiền đã có mã ảnh Roblox. Việc cấp mã ảnh cho 210 món còn mở.
 - **Còn nghiệm thu:** kiểm trực tiếp giao diện cảm ứng, lưu bộ số trên Dev và lượt chuyển place thật.
