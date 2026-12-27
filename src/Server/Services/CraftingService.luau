@@ -227,6 +227,7 @@ local function action(
 			installed = true
 		else
 			state.level += 1
+			Room.stationChanged(player)
 		end
 		Data.saveBody(player, bag)
 		Bags.changed(player)

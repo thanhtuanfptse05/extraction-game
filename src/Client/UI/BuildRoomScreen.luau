@@ -15,9 +15,11 @@ local UIState = require(script.Parent.UIState)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local RoomIcon = require(script.Parent.RoomIcon)
+local Art = require(script.Parent.DevCollectibleIcons)
+local Spawner = require(Shared.Models.Spawner)
 local Toast = require(script.Parent.Toast)
 
-type Room = Arrange.Room
+type Room = Arrange.Room & { stationLevels: { [string]: number }? }
 type Actions = {
 	done: () -> (),
 	move: (string, number, number, number) -> (),
@@ -28,6 +30,13 @@ type Draft = { kind: string, uid: string?, x: number?, y: number?, turn: number,
 local BuildRoomScreen = {}
 local STEP = "RoomBuildCamera"
 local CELL = RoomConfig.cellSize
+local ART = {
+	bench_weapon = "wpn_rifle_sample",
+	bench_med = "med_bandage",
+	bench_gear = "gear_armor_t1",
+	bench_food = "item_canned_food",
+	bench_salvage = "item_gd4_m23",
+}
 local ICE = Color3.fromRGB(104, 190, 226)
 local GREEN = Color3.fromRGB(77, 222, 147)
 local RED = Color3.fromRGB(255, 105, 92)
@@ -88,13 +97,13 @@ local function button(
 	press: () -> (),
 	color: string?
 )
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Text = ""
-	button.AutoButtonColor = color ~= "disabled"
-	button.Position = UDim2.fromOffset(x, y)
-	button.Size = UDim2.fromOffset(w, h)
-	button.Parent = parent
+	local control = Instance.new("TextButton")
+	control.Name = name
+	control.Text = ""
+	control.AutoButtonColor = color ~= "disabled"
+	control.Position = UDim2.fromOffset(x, y)
+	control.Size = UDim2.fromOffset(w, h)
+	control.Parent = parent
 	local top = if color == "green"
 		then "A7F093"
 		elseif color == "blue" then "ACE4FF"
@@ -105,14 +114,14 @@ local function button(
 		elseif color == "blue" then "57B3EF"
 		elseif color == "disabled" then "DACCB0"
 		else "D8E0EE"
-	Panel.decorate(button, 10, top, bottom)
+	Panel.decorate(control, 10, top, bottom)
 	if value ~= "" then
-		caption(button, value, 5, 2, w - 10, h - 4).TextXAlignment = Enum.TextXAlignment.Center
+		caption(control, value, 5, 2, w - 10, h - 4).TextXAlignment = Enum.TextXAlignment.Center
 	end
 	if color ~= "disabled" then
-		button.Activated:Connect(press)
+		control.Activated:Connect(press)
 	end
-	return button
+	return control
 end
 local function previewPart(parent: Instance, name: string): Part
 	local p = Instance.new("Part")
@@ -143,8 +152,10 @@ function BuildRoomScreen.create(actions: Actions)
 	local right = frame(gui, "Selection", 0, 0, 300, 151)
 	right.AnchorPoint = Vector2.new(1, 1)
 	right.Position = UDim2.new(1, -24, 1, -26)
-	local ls = Instance.new("UIScale", left)
-	local rs = Instance.new("UIScale", right)
+	local ls = Instance.new("UIScale")
+	ls.Parent = left
+	local rs = Instance.new("UIScale")
+	rs.Parent = right
 	local sizeConnection: RBXScriptConnection? = nil
 	local room: Room? = nil
 	local model: Model? = nil
@@ -329,6 +340,18 @@ function BuildRoomScreen.create(actions: Actions)
 				color
 			)
 			local icon = RoomIcon("bench", 40, card)
+			local itemId = ART[kind]
+			if itemId then
+				local atlas = Art.forItem(itemId)
+				local image = Spawner.icon(itemId)
+				if atlas then
+					icon.ImageContent = atlas.content
+					icon.ImageRectOffset = atlas.offset
+					icon.ImageRectSize = atlas.size
+				elseif image then
+					icon.Image = image
+				end
+			end
 			icon.Position = UDim2.fromOffset(55, 5)
 			icon.ImageTransparency = if isBuilt then 0.35 else 0
 			caption(card, Text.get(Objects.byId[kind].nameKey), 5, 46, 141, 29).TextXAlignment =
@@ -353,22 +376,27 @@ function BuildRoomScreen.create(actions: Actions)
 			end
 		end
 		right.Visible = draft ~= nil or object ~= nil
+		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 176 else 151)
 		if draft then
 			caption(right, Text.get(Objects.byId[draft.kind].nameKey), 13, 8, 273, 34)
 			hint = caption(right, key("pick_tile"), 13, 42, 273, 35)
+			local extra = if draft.uid then 0 else 25
+			if not draft.uid then
+				caption(right, key("build_materials"), 13, 74, 273, 24)
+			end
 			confirm = button(
 				right,
 				"Confirm",
 				key(if draft.uid then "confirm_move" else "confirm_build"),
 				12,
-				88,
+				88 + extra,
 				167,
 				46,
 				submit,
 				"green"
 			)
-			button(right, "Rotate", key("rotate"), 187, 86, 101, 32, rotate)
-			button(right, "Cancel", key("cancel"), 187, 121, 101, 24, function()
+			button(right, "Rotate", key("rotate"), 187, 86 + extra, 101, 32, rotate)
+			button(right, "Cancel", key("cancel"), 187, 121 + extra, 101, 24, function()
 				if not pending then
 					draft = nil
 					render()
@@ -376,7 +404,14 @@ function BuildRoomScreen.create(actions: Actions)
 			end)
 		elseif object then
 			local def = Objects.byId[object.kind]
-			caption(right, Text.get(def.nameKey), 13, 8, 273, 46)
+			local name = Text.get(def.nameKey)
+			if def.kind == "bench" then
+				name ..= " · " .. Text.get(
+					"craft.level",
+					{ n = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1 }
+				)
+			end
+			caption(right, name, 13, 8, 273, 46)
 			if def.kind == "bench" then
 				button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
 					actions.upgrade(object.uid)
@@ -518,11 +553,8 @@ function BuildRoomScreen.create(actions: Actions)
 				for x = 1, state.width do
 					local tile = previewPart(folder, `Tile_{x}_{y}`)
 					tile.Size = Vector3.new(CELL - 0.095, 0.025, CELL - 0.095)
-					tile.Position = origin + Vector3.new(
-						(x - 0.5 - state.width / 2) * CELL,
-						0.028,
-						(state.depth / 2 - y + 0.5) * CELL
-					)
+					tile.Position = origin
+						+ Vector3.new((x - 0.5 - state.width / 2) * CELL, 0.028, (state.depth / 2 - y + 0.5) * CELL)
 					tile.Color = if Grid.isDoor(x, y) then Color3.fromRGB(240, 169, 98) else ICE
 					tile.Transparency = if (x + y) % 2 == 0 then 0.40 else 0.55
 				end

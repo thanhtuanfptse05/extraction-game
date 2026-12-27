@@ -379,6 +379,10 @@ local function stateFor(viewer: Player, owner: number): any
 		return nil
 	end
 	local size = RoomGrid.size(data.room.level)
+	local stationLevels = {}
+	for kind, state in data.room.stations or {} do
+		stationLevels[kind] = state.level
+	end
 	return {
 		owner = owner,
 		access = access,
@@ -386,6 +390,7 @@ local function stateFor(viewer: Player, owner: number): any
 		width = size.width,
 		depth = size.depth,
 		objects = data.room.objects,
+		stationLevels = stationLevels,
 	}
 end
 
@@ -633,6 +638,10 @@ function RoomService.stationPart(player: Player, uid: string): BasePart?
 	return if room then room.objects[uid] else nil
 end
 
+function RoomService.stationChanged(player: Player)
+	sendStateToRoom(player.UserId)
+end
+
 function RoomService.stationAdded(player: Player, object: Profile.RoomObject)
 	local room = built[player.UserId]
 	if room then
@@ -744,7 +753,8 @@ function RoomService:Start()
 		end
 		local data = DataService.get(player)
 		local room = built[player.UserId]
-		if data == nil or room == nil then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if data == nil or room == nil or not humanoid or humanoid.Health <= 0 or DataService.isTraveling(player) then
 			return
 		end
 		local size = RoomGrid.size(data.room.level)
