@@ -7,8 +7,7 @@ import subprocess
 from PIL import Image
 
 
-def write_atlas(entries, columns, output):
-    tile = 40
+def write_atlas(entries, columns, output, tile=40):
     rows = (len(entries) + columns - 1) // columns
     atlas = Image.new("RGBA", (columns * tile, rows * tile))
     indices = []
@@ -67,6 +66,12 @@ def main():
         [(code, assets / "vat-lieu-tien" / f"{code.lower()}.png") for code in materials],
         7,
         output / "DevMaterialIconData.luau",
+    )
+    write_atlas(
+        [(path.stem, path) for path in sorted((assets / "hop-dan").glob("ammo_*.png"))],
+        6,
+        output / "DevAmmoIconData.luau",
+        tile=80,
     )
 
 

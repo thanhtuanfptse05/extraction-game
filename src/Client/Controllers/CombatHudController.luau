@@ -37,6 +37,7 @@ local CameraController = require(script.Parent.CameraController)
 local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
 local CombatHud = require(script.Parent.Parent.UI.CombatHud)
+local DevCollectibleIcons = require(script.Parent.Parent.UI.DevCollectibleIcons)
 local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local Toast = require(script.Parent.Parent.UI.Toast)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
@@ -148,6 +149,7 @@ function CombatHudController:Start()
 			table.insert(rows, {
 				tier = option.tier,
 				image = Spawner.icon(option.id),
+				atlasArt = DevCollectibleIcons.forItem(option.id),
 				count = InventoryController.countOf(option.id),
 				loaded = option.id == loaded,
 				selected = option.id == state.ammo,

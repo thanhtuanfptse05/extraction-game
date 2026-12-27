@@ -22,7 +22,7 @@ export type View = {
 	tierColor: Color3?, -- màu vạch cấp; nil thì không có vạch
 	-- Vạch bậc nhiều màu (bậc 7 cầu vồng, Style.tierColors): có thì thay cho tierColor (GĐ1.6).
 	tierColors: { Color3 }?,
-	ammoArt: boolean?, -- nền và viền theo cấp, giữ màu gốc của hình hộp đạn
+	ammoArt: boolean?, -- nền trắng như ô đồ, cấp nằm ở vạch đáy
 	chip: number?, -- số cấp trong ô màu góc trên trái (giáp, đạn, đồ sửa giáp; bản vẽ GĐ1.6 1a chú thích 2)
 	chipColors: { Color3 }?, -- màu ô số cấp (một màu, hoặc các mốc cầu vồng)
 	tagged: boolean?, -- mác khóa vàng góc trên phải (đồ khởi đầu, đồ nhiệm vụ; bản vẽ 1b khung 1)
@@ -130,15 +130,6 @@ function Cell.paint(frame: GuiObject, colors: { Color3 })
 		table.insert(keys, ColorSequenceKeypoint.new((index - 1) / (#colors - 1), color))
 	end
 	(gradient :: UIGradient).Color = ColorSequence.new(keys)
-end
-
-function Cell.paintAmmo(frame: GuiObject, stroke: UIStroke, colors: { Color3 }, hovered: boolean?)
-	local background: { Color3 } = {}
-	for index, color in colors do
-		background[index] = frame.BackgroundColor3:Lerp(color, if hovered then 0.50 else 0.37)
-	end
-	Cell.paint(frame, background)
-	stroke.Color = colors[1]:Lerp(stroke.Color, 0.30)
 end
 
 local LOCK_BOX = 42 -- ổ khóa vẽ trong hộp 42 px như icon của bản vẽ
@@ -523,7 +514,9 @@ function Cell.create(options: Options): Cell
 		if dropState == "reject" or (current ~= nil and current.dimmed == true) then
 			look.transparency = math.max(look.transparency, Tokens.motion.lockedTransparency)
 		end
-		face.BackgroundColor3 = Color3.fromHex(look.background)
+		face.BackgroundColor3 = if current and current.ammoArt
+			then Color3.new(1, 1, 1)
+			else Color3.fromHex(look.background)
 		face.BackgroundTransparency = Style.fade(look.backgroundTransparency, look.transparency)
 		stroke.Color = Color3.fromHex(look.stroke)
 		stroke.Transparency = look.transparency
@@ -577,7 +570,7 @@ function Cell.create(options: Options): Cell
 		end
 		local count = if current then current.count else nil
 		local countText = if current then current.countText else nil
-		local chipNumber = if current then current.chip else nil
+		local chipNumber = if current and not current.ammoArt then current.chip else nil
 		-- Tên món nằm giữa chữ góc (hoặc ô số cấp) và số góc dưới, không bị chúng đè (chơi thử 20/12).
 		local box = Style.cellNameBox(
 			height,
@@ -605,12 +598,6 @@ function Cell.create(options: Options): Cell
 		countLabel.setValue(countText or (if count then Text.number(count) else ""))
 		local tiers = if current then current.tierColors else nil
 		local tier = if current then current.tierColor else nil
-		local ammoColors = if current and current.ammoArt and image then tiers or current.chipColors else nil
-		if ammoColors and #ammoColors > 0 then
-			Cell.paintAmmo(face, stroke, ammoColors, hovered())
-		else
-			Cell.paint(face, { Color3.fromHex(look.background) })
-		end
 		strip.Visible = tiers ~= nil or tier ~= nil
 		if tiers then
 			Cell.paint(strip, tiers)

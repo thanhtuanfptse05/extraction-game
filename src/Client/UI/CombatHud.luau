@@ -59,6 +59,7 @@ export type WeaponView = {
 }
 
 export type AmmoRow = {
+	atlasArt: { content: Content, offset: Vector2, size: Vector2 }?,
 	tier: number,
 	image: string?,
 	count: number, -- số viên trong balo
@@ -782,30 +783,19 @@ function CombatHud.create(parent: Instance): Hud
 			left.AnchorPoint = Vector2.new(0, 0.5)
 			left.Position = UDim2.new(0, 6, 0.5, 0)
 			list(left, Enum.FillDirection.Horizontal, 10, nil, Enum.VerticalAlignment.Center)
-			local rowBadge = badge("Badge", 26, left)
-			rowBadge.instance.LayoutOrder = 1
-			rowBadge.set(rowView.tier)
-			if rowView.image then
-				local art = frame("AmmoArt", left)
-				art.LayoutOrder = 2
-				art.Size = UDim2.fromOffset(36, 32)
-				art.BackgroundTransparency = 0
-				art.BackgroundColor3 = row.BackgroundColor3
-				corner(art, 7)
-				local border = stroke(art, OUTLINE, 2, Enum.BorderStrokePosition.Inner)
+			local function pickTier()
+				if onPick then
+					onPick(rowView.tier)
+				end
+			end
+			if rowView.image or rowView.atlasArt then
 				local colors: { Color3 } = {}
 				for colorIndex, hex in Style.tierColors(math.clamp(rowView.tier, 1, Tokens.tierCount)) do
 					colors[colorIndex] = Color3.fromHex(hex)
 				end
-				Cell.paintAmmo(art, border, colors)
-				local image = Instance.new("ImageLabel")
-				image.Name = "Icon"
-				image.Position = UDim2.fromOffset(2, 2)
-				image.Size = UDim2.new(1, -4, 1, -4)
-				image.BackgroundTransparency = 1
-				image.ScaleType = Enum.ScaleType.Fit
-				image.Image = rowView.image
-				image.Parent = art
+				local art = Cell.create({ name = "AmmoArt", width = 40, height = 36, layoutOrder = 2, parent = left })
+				art.set({ image = rowView.image, atlasArt = rowView.atlasArt, ammoArt = true, tierColors = colors })
+				art.activated:Connect(pickTier)
 			end
 			local tierLabel = Label.create({
 				name = "Tier",
@@ -838,11 +828,7 @@ function CombatHud.create(parent: Instance): Hud
 			})
 			count.instance.AnchorPoint = Vector2.new(1, 0.5)
 			count.instance.Position = UDim2.new(1, -10, 0.5, 0)
-			row.Activated:Connect(function()
-				if onPick then
-					onPick(rowView.tier)
-				end
-			end)
+			row.Activated:Connect(pickTier)
 			row.Parent = panelBody
 			table.insert(panelRows, row)
 			table.insert(measured, { row = row, left = left, count = count.instance })
