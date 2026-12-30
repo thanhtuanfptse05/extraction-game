@@ -1,0 +1,137 @@
+{
+  "base": {
+    "client": {},
+    "aim": 0.28,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "plus": {
+    "client": {
+      "enabled": true,
+      "current": 0,
+      "saved": 0,
+      "save": true,
+      "aim": 0.29
+    },
+    "aim": 0.29,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "minus": {
+    "client": {
+      "enabled": true,
+      "current": 0,
+      "saved": 0,
+      "save": true
+    },
+    "aim": 0.28,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "change": {
+    "client": {
+      "enabled": true,
+      "current": 0,
+      "saved": 0,
+      "save": true,
+      "aim": 0.6
+    },
+    "aim": 0.6,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "new": {
+    "client": {
+      "enabled": true,
+      "current": 1,
+      "saved": 1,
+      "save": true,
+      "aim": 0.6
+    },
+    "aim": 0.6,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "saved": {
+    "client": {
+      "enabled": true,
+      "current": 1,
+      "saved": 1,
+      "save": true,
+      "aim": 0.61
+    },
+    "aim": 0.61,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "original": {
+    "client": {
+      "enabled": true,
+      "current": 0,
+      "saved": 1,
+      "save": true
+    },
+    "aim": 0.28,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "chosen": {
+    "client": {
+      "enabled": true,
+      "current": 1,
+      "saved": 1,
+      "save": true,
+      "aim": 0.61
+    },
+    "aim": 0.61,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "retake": {
+    "client": {
+      "enabled": true,
+      "current": 1,
+      "saved": 1,
+      "save": true,
+      "aim": 0.61
+    },
+    "aim": 0.61,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "off": {
+    "client": {
+      "enabled": false,
+      "current": 1,
+      "saved": 1,
+      "save": true,
+      "aim": 0.61
+    },
+    "aim": 0.28,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  },
+  "on": {
+    "client": {
+      "enabled": true,
+      "current": 1,
+      "saved": 1,
+      "save": true,
+      "aim": 0.61
+    },
+    "aim": 0.61,
+    "real": true,
+    "model": "wpn_m4a1",
+    "bodyMatch": true
+  }
+}

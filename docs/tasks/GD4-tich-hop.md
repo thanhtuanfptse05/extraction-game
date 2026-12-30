@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 9/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 3 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 10/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 4 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -30,7 +30,7 @@ main · codex/gd4-sung-studio · PR 183
 |---|---|---|---|---|---|---|---|---|
 | 02.01 | **20 khẩu súng** · Cấp lần lượt từng khẩu ở khu tập bắn. Ghi tên khẩu thiếu hình, sai vị trí cầm, ngắm hoặc hoạt ảnh. | 79d4d50 | 20 mẫu thật, 19 ngắm và M134 bắn hông | DevMenu.luau | TexturePack theo dõi 02.08 | [Phiếu](../demos/GD4-tich-hop-02.01.md) | 6455f93 | Codex đạt · CX-043 | |
 | 02.02 | **Phụ kiện** · Lắp, tháo, đổi phụ kiện tương thích trong balo. Kiểm tra hình, thông số và đồ trả về. | Thiếu phụ kiện rời | M4A1 đổi kính và băng, giữ đủ UID | BagScreen, BagAttachments, Inventory, LiveGuns và dịch vụ liên quan | 02.02-A sửa mất lần bấm đầu | [Phiếu](../demos/GD4-tich-hop-02.02.md) | 3ca996e | Codex đạt · CX-043 |
-| 02.03 | **Chỉnh súng** · Mở menu chỉnh, thay cấu hình, cầm lại và đối chiếu với bản đã chọn. | Chưa đo | — | — | — | — | — | — |
+| 02.03 | **Chỉnh súng** · Mở menu chỉnh, thay cấu hình, cầm lại và đối chiếu với bản đã chọn. | 280 ms | Bản 1 giữ 610 ms khi cầm lại | Phiếu và bằng chứng | Lưu bền chờ Dev | [Phiếu](../demos/GD4-tich-hop-02.03.md) | dcc037a | Codex đạt · CX-043 |
 | 02.04 | **Thao tác súng** · Inspect, ngắm, bắn và nạp đạn. So số đạn và hướng vệt đạn từ đầu nòng. | Chưa đo | — | — | — | — | — | — |
 | 02.05 | **Giáp và đạn** · So sát thương đầu, thân, xuyên giáp và giáp chặn. Kiểm tra hao độ bền. | Chưa đo | — | — | — | — | — | — |
 | 02.06 | **Di chuyển** · Chạy, ngồi, lăn né, ngắm và thử khi cạn thể lực. Kiểm tra cả nút cảm ứng. | Chưa đo | — | — | — | — | — | — |
