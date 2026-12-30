@@ -39,12 +39,15 @@ local DownService = require(script.Parent.DownService)
 local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
+local ProgressionConfig = require(ReplicatedStorage.Shared.Config.Progression)
+local ProgressionService = require(script.Parent.ProgressionService)
 local QuestService = require(script.Parent.QuestService)
 local TransactionService = require(script.Parent.TransactionService)
 local VitalsService = require(script.Parent.VitalsService)
 
 local Relief = require(ReplicatedStorage.Shared.Util.Relief)
 type State = {
+	resultId: string?,
 	baseline: typeof(Relief.snapshot(Inventory.new()))?,
 	status: Types.RaidStatus,
 	startedAt: number,
@@ -167,7 +170,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		then
 			Relief.finish(
 				profile,
-				Inventory.newUid(),
+				assert(state.resultId, "raid id"),
 				outcome,
 				os.clock() - state.startedAt,
 				state.baseline,
@@ -177,7 +180,11 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		end
 		DataService.saveBody(player, inv)
 	end
+	if outcome == "extracted" then
+		ProgressionService.awardXp(player, ProgressionConfig.raidXp.extract, true)
+	end
 	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)
+	summary.xp = ProgressionService.getRaidXp(player)
 	state.summary = summary
 	-- So tay với nhật ký giao dịch (GĐ2.5): món lúc vào, lúc ra, số giao dịch của trận này.
 	local carriedIn = countAll(InventoryService.startTotals(player))
@@ -237,6 +244,7 @@ local function startRaid(player: Player)
 	end
 	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil, commits = 0 }
 	-- Đứng, chưa gục lần nào trong trận này (GĐ3.5).
+	ProgressionService.resetRaidXp(player)
 	DownService.join(player)
 	-- Về căn cứ lần tới thì hiện ở bãi xe, dù rút, chết hay thoát giữa trận (D-012, D-018, D-043; GĐ2.1).
 	DataService.setArrival(player, "carpark")
@@ -244,6 +252,12 @@ local function startRaid(player: Player)
 	VitalsService.beginRaid(player)
 	-- Bật cờ trong trận sau cùng: raidStarted lưu hồ sơ ngay, lần lưu đó có cả hai dấu trên (server sập giữa trận
 	-- thì lần tải sau vẫn tính là chết, về bãi xe, đầy máu; GĐ2.5).
+	-- Chơi tiếp ngay trong Studio bỏ qua lần xét ở căn cứ, vẫn giữ lịch sử.
+	local data = DataService.get(player)
+	if data and data.relief then
+		data.relief.pending = nil
+	end
+	states[player].resultId = Inventory.newUid()
 	ContainerService.takeTransfers(player)
 	local body = InventoryService.get(player)
 	if body then

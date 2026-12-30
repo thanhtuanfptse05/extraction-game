@@ -223,6 +223,17 @@ local Remotes: { [string]: RemoteSpec } = {
 	QuestOpen = { direction = "toServer", args = {}, rate = 3 },
 	-- QuestAction: thao tác "accept" | "claim" | "reclaim" | "abandon" | "pin" | "sync".
 	-- Ở trận chỉ nhận "pin" và "sync"; thao tác nhận/trả/nhận lại/hủy chỉ ở căn cứ gần Bảng Nhiệm Vụ.
+
+	-- GĐ4.3: Kinh nghiệm, Cấp độ, Sách XP & Khung Cây kỹ năng tỏa tròn.
+	ProgressAction = {
+		direction = "toServer",
+		args = { 'action: "sync" | "allocate" | "respec" | "use_book"', "arg: string?" },
+		rate = 8,
+	},
+	ProgressState = {
+		direction = "toClient",
+		args = { "state: { xp, level, maxLevel, needXp, skillPoints, skills, money, isBase, respecCost, books }" },
+	},
 	QuestAction = {
 		direction = "toServer",
 		args = { "action: string", "questId: string?" },

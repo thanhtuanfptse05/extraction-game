@@ -94,6 +94,9 @@ function Icons.keyOf(id: string): string?
 	if table.find(Icons.keys, id) then
 		return id
 	end
+	if string.sub(id, 1, 13) == "item_xp_book_" then
+		return "item_tablet"
+	end
 	if string.sub(id, 1, 9) == "gear_rig_" then
 		return "gear_rig_standard"
 	end

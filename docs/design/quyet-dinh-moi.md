@@ -45,3 +45,11 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 > oke duyệt toàn bộ bản thiết kế và thông số TẠM nhé, bắt đầu triển khai, test lại các mục bị ảnh hưởng và 06.01 trong Studio, cập nhật tiến độ rồi tiếp tục chạy liên tục đi. nhớ xóa các file rbxl dư thừa sau khi test xong nhé.
 
 Áp dụng docs/design/GD4/vien-tro-khoi-dau.md. Thay quyền nhận sau khi chết bằng quà nhiệm vụ một lần và Viện Trợ Chỉ Huy. Kiểm lại 01.01, 01.03, 01.05, 01.07 và 06.01. Không reset dữ liệu.
+
+## CX-050 · 31/12/2026, 01:31 · Đối chiếu CX-023, 06.05
+
+> Giữ 3 nhánh đã duyệt trong CX-023, sửa checklist
+
+> Giữ CX-023, phí TẠM 200 tiền mỗi điểm tại căn cứ
+
+Giữ nguyên thiết kế [GĐ4.3](GD4/kinh-nghiem-ky-nang.md) và thông số từ 44f7e3f. Hai mô tả khác ở phần 3.3 bản bàn giao đã được thay thế.

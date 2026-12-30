@@ -137,7 +137,20 @@ local function runQuestTx(
 	for uid, chest in data.chests do
 		table.insert(places, TransactionService.stacks(`chest:{player.UserId}:{uid}`, chest.cells))
 	end
+	-- Giao dịch đã hoàn đồ và ví. Khôi phục cả tiến độ nhiệm vụ và cấp khi bị hủy.
+	local oldProgress = table.clone(data.progress)
+	local q = data.quests
+	local oldQuests = table.clone(q)
+	for key, field in q do
+		if type(field) == "table" then
+			(oldQuests :: any)[key] = table.clone(field)
+		end
+	end
 	local ok = TransactionService.run(player, reason, places, apply, data)
+	if not ok then
+		data.progress = oldProgress
+		data.quests = oldQuests
+	end
 	if ok then
 		InventoryService.changed(player)
 	end
@@ -269,6 +282,7 @@ local function handleAction(player: Player, action: any, questId: any)
 			return Quests.claim(tx, data, inv, def, now, Items.byId, InventoryConfig.baseCells)
 		end)
 		if ok then
+			require(script.Parent.ProgressionService).sync(player)
 			sendState(player, true, { kind = "claimed", questId = def.id })
 		end
 	elseif action == "reclaim" then

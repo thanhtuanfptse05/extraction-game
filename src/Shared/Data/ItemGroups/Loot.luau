@@ -220,6 +220,34 @@ local list: { Types.ItemDef } = {
 		stack = 10,
 		rank = 2,
 	},
+	-- Sách kinh nghiệm (GĐ4.3, CX-023): chỉ dùng ở căn cứ, cất được vào ô an toàn.
+	{
+		id = "item_xp_book_small",
+		kind = "loot",
+		nameKey = "item.item_xp_book_small.name",
+		weight = 0.3,
+		value = 100,
+		stack = 1,
+		rank = 1,
+	},
+	{
+		id = "item_xp_book_medium",
+		kind = "loot",
+		nameKey = "item.item_xp_book_medium.name",
+		weight = 0.4,
+		value = 350,
+		stack = 1,
+		rank = 2,
+	},
+	{
+		id = "item_xp_book_large",
+		kind = "loot",
+		nameKey = "item.item_xp_book_large.name",
+		weight = 0.5,
+		value = 900,
+		stack = 1,
+		rank = 3,
+	},
 }
 
 return list

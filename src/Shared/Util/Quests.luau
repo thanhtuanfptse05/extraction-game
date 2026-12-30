@@ -7,6 +7,7 @@ local QuestsData = require("../Data/Quests")
 local Types = require("../Contracts/Types")
 local Inventory = require("./Inventory")
 local Profile = require("./Profile")
+local Progression = require("./Progression")
 local Transaction = require("./Transaction")
 
 type Stack = Types.Stack
@@ -509,7 +510,7 @@ function Quests.claim(
 		tx:money(rewards.money, "quest_reward")
 	end
 	if rewards.xp and rewards.xp > 0 then
-		data.progress.xp += rewards.xp
+		Progression.addXp(data.progress, rewards.xp)
 	end
 	if rewards.items then
 		for _, item in rewards.items do

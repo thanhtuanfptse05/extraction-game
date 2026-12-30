@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GĐ4.3 · Tactical Node-Graph Skill Tree Framework</title>
+<style>
+  :root {
+    --chassis: #2C323D;
+    --notch: #1B202A;
+    --edge-dark: #151E29;
+    --edge-hi: #596370;
+    --wallet: #1C222C;
+    --body: #F2EFE7;
+    --dot: rgba(138, 132, 117, 0.28);
+    --tray: #DFDCD2;
+    --tray-border: #BDB8AA;
+    --empty: #CCC8BC;
+    --empty-border: #A8A396;
+    --card: #FFFFFF;
+    --ink: #161A22;
+    --card-lip: #C5C2B7;
+    --text-dark: #161920;
+    --text-sub: #5C6270;
+    --text-light: #F5F5F0;
+    --text-sub-light: #A4ACB9;
+    --yel-hi: #FFD466; --yel: #F4B92A; --yel-base: #C98F14;
+    --grn-hi: #4EB378; --grn: #2F8A56; --grn-base: #1E603A;
+    --red-hi: #E45C5C; --red: #C93737; --red-base: #8E2020;
+    --neu-hi: #FFFFFF; --neu: #FAF9F6; --neu-base: #C9C7BE;
+    --sel: #F05D23;
+    --blue-bg: #E5EFFD; --blue: #1E5096;
+    --grn-bg: #E4F5EB;
+    --yel-bg: #FFF6DC;
+    --red-bg: #FDEAEA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    color: var(--text-dark);
+  }
+  .view { display: none; position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .view.active { display: block; }
+  .bg-base {
+    background: linear-gradient(180deg, #6BC0EC 0%, #9BD6F2 40%, #CFEBF7 56%, #B4B8B0 56.5%, #9B9E96 72%, #7D817A 100%);
+  }
+  .backdrop-dim { position: absolute; inset: 0; background: rgba(20, 26, 36, 0.34); }
+  .win-outline { position: absolute; filter: drop-shadow(0 12px 24px rgba(10, 14, 22, 0.48)); }
+  .win-shell {
+    background: var(--edge-dark); padding: 3px;
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+  }
+  .win-inner {
+    background: var(--chassis); border: 2px solid var(--edge-hi);
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    display: flex; flex-direction: column; width: 100%; height: 100%; position: relative;
+  }
+  .win-header {
+    position: relative; height: 54px; padding: 10px 16px 8px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .notch {
+    position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+    width: 240px; height: 15px; background: var(--notch); border-bottom: 2px solid var(--edge-hi);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 13px 100%);
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 24px; overflow: hidden;
+  }
+  .stripes { display: flex; gap: 5px; height: 100%; align-items: center; }
+  .stripes span { display: block; width: 6px; height: 22px; background: var(--yel); transform: skewX(-28deg); }
+  .win-title { font-size: 20px; font-weight: 800; color: var(--text-light); white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .wallet-pill {
+    display: flex; align-items: center; gap: 7px; background: var(--wallet);
+    border: 2px solid var(--edge-dark); border-radius: 7px; padding: 4px 11px;
+    color: var(--text-light); font-weight: 800; font-size: 13px;
+  }
+  .wallet-pill small { color: var(--text-sub-light); font-weight: 700; font-size: 11px; }
+  .coin-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--yel);
+    border: 2px solid var(--ink); display: inline-block; flex-shrink: 0;
+  }
+  .header-seam { display: flex; flex-direction: column; width: 100%; flex-shrink: 0; }
+  .header-seam .hi { height: 2px; background: var(--edge-hi); }
+  .header-seam .lo { height: 2px; background: var(--edge-dark); }
+
+  .win-body {
+    flex: 1; margin: 8px 10px 10px; background-color: var(--body);
+    background-image: radial-gradient(var(--dot) 1.55px, transparent 1.65px);
+    background-size: 12px 12px; border: 2px solid var(--ink); border-radius: 8px;
+    padding: 9px; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  .btn {
+    display: inline-flex; align-items: stretch; border: 2px solid var(--ink);
+    border-radius: 7px; padding: 0 0 3px 0; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 rgba(15, 20, 28, 0.25); white-space: nowrap; flex-shrink: 0;
+  }
+  .btn .face {
+    width: 100%; border-radius: 5px; padding: 0 12px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-weight: 800; font-size: 13px; border-top: 2px solid transparent;
+  }
+  .btn-yel { background: var(--yel-base); } .btn-yel .face { background: var(--yel); border-top-color: var(--yel-hi); color: var(--text-dark); }
+  .btn-grn { background: var(--grn-base); } .btn-grn .face { background: var(--grn); border-top-color: var(--grn-hi); color: var(--text-light); }
+  .btn-red { background: var(--red-base); } .btn-red .face { background: var(--red); border-top-color: var(--red-hi); color: var(--text-light); }
+  .btn-neu { background: var(--neu-base); } .btn-neu .face { background: var(--neu); border-top-color: var(--neu-hi); color: var(--text-dark); }
+  .btn-close { width: 32px; height: 32px; } .btn-close .face { padding: 0; font-size: 16px; font-weight: 900; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 4px; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  }
+  .pill-blue { background: var(--blue-bg); color: var(--blue); border: 1.5px solid var(--blue); }
+  .pill-yel { background: var(--yel-bg); color: #7C5500; border: 1.5px solid var(--yel-base); }
+  .pill-red { background: var(--red-bg); color: var(--red-base); border: 1.5px solid var(--red); }
+  .pill-grn { background: var(--grn-bg); color: var(--grn-base); border: 1.5px solid var(--grn); }
+
+  .card {
+    background: var(--card); border: 2px solid var(--ink);
+    border-radius: 7px; box-shadow: 0 3px 0 var(--card-lip); padding: 10px 12px;
+  }
+  .tray {
+    background: var(--tray); border: 2px solid var(--tray-border);
+    border-radius: 7px; padding: 8px;
+    box-shadow: inset 0 3px 0 rgba(22, 26, 34, 0.08);
+  }
+  .xp-bar {
+    height: 10px; background: var(--wallet); border: 1.5px solid var(--ink);
+    border-radius: 5px; overflow: hidden;
+  }
+  .xp-fill { height: 100%; background: #3A7BD5; }
+
+  /* Tactical Blueprint Node Canvas */
+  .canvas-box {
+    position: relative;
+    background-color: #212731;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.42);
+  }
+  .canvas-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .branch-tag {
+    position: absolute;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border: 2px solid var(--ink);
+  }
+  .gnode {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 52px;
+    height: 52px;
+    background: var(--card);
+    border: 2.5px solid var(--ink);
+    border-radius: 9px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .gnode.core {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--chassis); border: 3px solid var(--yel);
+    color: var(--text-light); font-size: 11px; font-weight: 900;
+  }
+  .gnode.lit-combat { border-color: #E45C5C; background: #FFF5F5; }
+  .gnode.lit-survival { border-color: #4EB378; background: #F1FBF5; }
+  .gnode.lit-scav { border-color: #F4B92A; background: #FFFBF0; }
+  .gnode.locked {
+    background: #363E4B; border-color: #556070; color: #8D96A6;
+    box-shadow: none;
+  }
+  .gnode.selected {
+    border-color: var(--sel); border-width: 3px;
+    box-shadow: 0 0 0 3px rgba(240, 93, 35, 0.35);
+  }
+  .gnode-rank {
+    position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    background: var(--chassis); color: var(--text-light);
+    border: 1.5px solid var(--ink); border-radius: 4px;
+    padding: 0 5px; font-size: 9.5px; font-weight: 800; white-space: nowrap;
+  }
+  .gnode.lit-combat .gnode-rank { background: #C93737; }
+  .gnode.lit-survival .gnode-rank { background: #2F8A56; }
+  .gnode.lit-scav .gnode-rank { background: #C98F14; color: #161920; }
+  .gnode-sym { font-size: 17px; font-weight: 900; line-height: 1; }
+  .gnode.locked .gnode-sym { opacity: 0.45; }
+
+  .bracket {
+    position: absolute; width: 10px; height: 10px; border: 3px solid var(--sel);
+  }
+  .bracket.tl { top: -7px; left: -7px; border-right: 0; border-bottom: 0; }
+  .bracket.tr { top: -7px; right: -7px; border-left: 0; border-bottom: 0; }
+  .bracket.bl { bottom: -7px; left: -7px; border-right: 0; border-top: 0; }
+  .bracket.br { bottom: -7px; right: -7px; border-left: 0; border-top: 0; }
+
+  .canvas-hint {
+    position: absolute; left: 10px; bottom: 8px;
+    background: rgba(21, 30, 41, 0.85); color: var(--text-sub-light);
+    border: 1.5px solid var(--edge-hi); border-radius: 5px;
+    padding: 3px 8px; font-size: 10.5px; font-weight: 700;
+  }
+  .zoom-controls {
+    position: absolute; right: 10px; bottom: 8px; display: flex; gap: 5px;
+  }
+  .zbtn {
+    width: 28px; height: 28px; border-radius: 5px; background: var(--chassis);
+    border: 1.5px solid var(--edge-hi); color: var(--text-light);
+    font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== VIEW 1: RADIAL NODE-GRAPH SKILL TREE PC (1280x720) ==================== -->
+<section id="skills-pc" class="view bg-base">
+  <div class="backdrop-dim"></div>
+  <div class="win-outline" style="left:64px;top:30px;width:1152px;height:660px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header">
+          <div class="notch"><div class="stripes"><span></span><span></span><span></span><span></span><span></span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="win-title">Skill Tree</div>
+            <span class="pill pill-yel">Radial Framework · Key: K</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill"><small>Lv. 8 / 30</small><span style="color:#6FA8FF;">1,420 / 2,000 XP</span></div>
+            <div class="wallet-pill"><small>Points</small><span style="color:var(--yel);">4</span></div>
+            <div class="wallet-pill"><i class="coin-dot"></i><span>2,400</span></div>
+            <button class="btn btn-red btn-close"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body">
+          <div style="flex:1;display:grid;grid-template-columns:1.78fr 0.72fr;gap:10px;min-height:0;">
+            <!-- Left: Interactive Radial Node-Graph Canvas -->
+            <div class="canvas-box">
+              <!-- Concentric rings + Circuit connections -->
+              <svg class="canvas-svg" viewBox="0 0 760 564">
+                <circle cx="380" cy="264" r="92" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                <circle cx="380" cy="264" r="184" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                <circle cx="380" cy="264" r="264" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1.5"/>
+
+                <!-- BRANCH 1: COMBAT (Top-Left, Red) -->
+                <line x1="380" y1="264" x2="290" y2="200" stroke="#E45C5C" stroke-width="5" stroke-linecap="round"/>
+                <line x1="290" y1="200" x2="210" y2="142" stroke="#E45C5C" stroke-width="4" stroke-linecap="round"/>
+                <line x1="290" y1="200" x2="185" y2="226" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="210" y1="142" x2="120" y2="100" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="210" y1="142" x2="240" y2="66" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="185" y1="226" x2="95" y2="212" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- BRANCH 2: SURVIVAL (Top-Right, Green) -->
+                <line x1="380" y1="264" x2="470" y2="200" stroke="#4EB378" stroke-width="5" stroke-linecap="round"/>
+                <line x1="470" y1="200" x2="550" y2="142" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="470" y1="200" x2="575" y2="226" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="550" y1="142" x2="640" y2="100" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="550" y1="142" x2="520" y2="66" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="575" y1="226" x2="665" y2="212" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- BRANCH 3: SCAVENGING (Bottom, Amber/Yellow) -->
+                <line x1="380" y1="264" x2="380" y2="358" stroke="#F4B92A" stroke-width="5" stroke-linecap="round"/>
+                <line x1="380" y1="358" x2="285" y2="420" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="380" y1="358" x2="475" y2="420" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="285" y1="420" x2="195" y2="462" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="475" y1="420" x2="565" y2="462" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="380" y1="358" x2="380" y2="462" stroke="#4D5768" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+
+              <!-- Branch Headers -->
+              <div class="branch-tag" style="left:14px;top:14px;background:#C93737;color:#F5F5F0;">Combat · 2 / 18</div>
+              <div class="branch-tag" style="right:14px;top:14px;background:#2F8A56;color:#F5F5F0;">Survival · 1 / 18</div>
+              <div class="branch-tag" style="left:50%;bottom:10px;transform:translateX(-50%);background:#F4B92A;color:#161920;">Scavenging & Economy · 1 / 18</div>
+
+              <!-- CENTER CORE NODE -->
+              <div class="gnode core" style="left:50%;top:46.8%;">
+                <span style="color:var(--yel);font-size:15px;">★</span>
+                <span>CORE</span>
+              </div>
+
+              <!-- COMBAT NODES (Top-Left) -->
+              <div class="gnode lit-combat" style="left:38.2%;top:35.5%;">
+                <span class="gnode-sym" style="color:#C93737;">⌖</span>
+                <span class="gnode-rank">2 / 3</span>
+              </div>
+              <div class="gnode lit-combat selected" style="left:27.6%;top:25.2%;">
+                <span class="bracket tl"></span><span class="bracket tr"></span>
+                <span class="bracket bl"></span><span class="bracket br"></span>
+                <span class="gnode-sym" style="color:#C93737;">»</span>
+                <span class="gnode-rank">0 / 3</span>
+              </div>
+              <div class="gnode" style="left:24.3%;top:40.1%;">
+                <span class="gnode-sym" style="color:#5C6270;">◎</span>
+                <span class="gnode-rank">0 / 3</span>
+              </div>
+              <div class="gnode locked" style="left:15.8%;top:17.7%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:31.6%;top:11.7%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:12.5%;top:37.6%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+
+              <!-- SURVIVAL NODES (Top-Right) -->
+              <div class="gnode lit-survival" style="left:61.8%;top:35.5%;">
+                <span class="gnode-sym" style="color:#2F8A56;">✚</span>
+                <span class="gnode-rank">1 / 3</span>
+              </div>
+              <div class="gnode" style="left:72.4%;top:25.2%;"><span class="gnode-sym" style="color:#5C6270;">⚡</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode" style="left:75.7%;top:40.1%;"><span class="gnode-sym" style="color:#5C6270;">🛡</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:84.2%;top:17.7%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:68.4%;top:11.7%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:87.5%;top:37.6%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+
+              <!-- SCAVENGING NODES (Bottom) -->
+              <div class="gnode lit-scav" style="left:50%;top:63.5%;">
+                <span class="gnode-sym" style="color:#A67408;">⬡</span>
+                <span class="gnode-rank">1 / 3</span>
+              </div>
+              <div class="gnode" style="left:37.5%;top:74.5%;"><span class="gnode-sym" style="color:#5C6270;">$</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode" style="left:62.5%;top:74.5%;"><span class="gnode-sym" style="color:#5C6270;">▣</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:25.7%;top:81.9%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode locked" style="left:74.3%;top:81.9%;"><span class="gnode-sym">?</span><span class="gnode-rank">0 / 3</span></div>
+              <div class="gnode" style="left:50%;top:81.9%;"><span class="gnode-sym" style="color:#5C6270;">?</span><span class="gnode-rank">0 / 3</span></div>
+
+              <div class="canvas-hint">Drag to pan · Scroll / +/- to zoom · Click any node</div>
+              <div class="zoom-controls">
+                <div class="zbtn">−</div>
+                <div class="zbtn">+</div>
+                <div class="zbtn" style="width:46px;font-size:10px;">Reset</div>
+              </div>
+            </div>
+
+            <!-- Right: Selected Node Inspector + XP Books + Respec -->
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;padding:12px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                  <span class="pill pill-red">Combat · Tier 2</span>
+                  <span style="font-size:12px;font-weight:800;">0 / 3</span>
+                </div>
+                <div style="font-size:18px;font-weight:800;">Combat Node C2</div>
+              </div>
+
+              <div class="tray" style="font-size:12px;font-weight:600;color:var(--text-dark);line-height:1.45;">
+                Framework node connected to <strong>C1</strong>. Actual combat stat bonuses will be filled once all gameplay systems are finalized (CX-023).
+              </div>
+
+              <div style="font-size:11.5px;font-weight:700;color:var(--grn-base);">
+                ✓ Prerequisite met (C1 ≥ 1) · Ready to allocate
+              </div>
+
+              <button class="btn btn-yel" style="height:42px;width:100%;"><span class="face" style="font-size:14px;">Allocate Point (+1)</span></button>
+
+              <!-- XP bar & XP Books -->
+              <div class="tray" style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
+                  <span>XP BOOKS (BASE ONLY)</span>
+                  <span style="color:var(--blue);">Lv.8 · 71%</span>
+                </div>
+                <div class="xp-bar"><div class="xp-fill" style="width:71%;"></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;padding-top:2px;">
+                  <span>Medium Book (+500) ×1</span>
+                  <button class="btn btn-grn" style="height:26px;"><span class="face" style="font-size:11px;padding:0 9px;">Use</span></button>
+                </div>
+              </div>
+
+              <!-- Respec -->
+              <div style="margin-top:auto;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-sub);">Spent: 4 / 29 pts · Respec at Base (200 / pt)</div>
+                <button class="btn btn-red" style="height:38px;width:100%;"><span class="face">Respec All (Cost: 800)</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 2: RADIAL NODE-GRAPH MOBILE (844x390) ==================== -->
+<section id="skills-mobile" class="view bg-base">
+  <div class="backdrop-dim"></div>
+  <div class="win-outline" style="left:14px;top:10px;width:816px;height:370px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header" style="height:42px;padding:6px 10px 6px 14px;">
+          <div class="notch" style="width:170px;height:10px;padding-right:16px;">
+            <div class="stripes" style="gap:4px;"><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="win-title" style="font-size:16px;">Skill Tree</div>
+            <span class="pill pill-blue" style="font-size:9.5px;">Lv. 8 · 4 Pts</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill" style="padding:2px 9px;font-size:11.5px;"><i class="coin-dot"></i><span>2,400</span></div>
+            <button class="btn btn-red btn-close" style="width:28px;height:28px;"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body" style="margin:6px 8px 8px;padding:7px;gap:6px;">
+          <div style="flex:1;display:grid;grid-template-columns:1.45fr 0.95fr;gap:8px;min-height:0;">
+            <!-- Mobile pan/zoom radial canvas -->
+            <div class="canvas-box">
+              <svg class="canvas-svg" viewBox="0 0 460 296">
+                <circle cx="230" cy="148" r="64" fill="none" stroke="rgba(255,255,255,0.07)" stroke-dasharray="4 4"/>
+                <circle cx="230" cy="148" r="122" fill="none" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4"/>
+                <line x1="230" y1="148" x2="160" y2="100" stroke="#E45C5C" stroke-width="4"/>
+                <line x1="160" y1="100" x2="96" y2="68" stroke="#E45C5C" stroke-width="3.5"/>
+                <line x1="160" y1="100" x2="90" y2="136" stroke="#4D5768" stroke-width="3"/>
+                <line x1="230" y1="148" x2="300" y2="100" stroke="#4EB378" stroke-width="4"/>
+                <line x1="300" y1="100" x2="364" y2="68" stroke="#4D5768" stroke-width="3"/>
+                <line x1="300" y1="100" x2="370" y2="136" stroke="#4D5768" stroke-width="3"/>
+                <line x1="230" y1="148" x2="230" y2="220" stroke="#F4B92A" stroke-width="4"/>
+                <line x1="230" y1="220" x2="150" y2="255" stroke="#4D5768" stroke-width="3"/>
+                <line x1="230" y1="220" x2="310" y2="255" stroke="#4D5768" stroke-width="3"/>
+              </svg>
+
+              <div class="branch-tag" style="left:8px;top:6px;font-size:9px;padding:2px 6px;background:#C93737;color:#F5F5F0;">Combat</div>
+              <div class="branch-tag" style="right:8px;top:6px;font-size:9px;padding:2px 6px;background:#2F8A56;color:#F5F5F0;">Survival</div>
+              <div class="branch-tag" style="left:8px;bottom:6px;font-size:9px;padding:2px 6px;background:#F4B92A;color:#161920;">Scavenging</div>
+
+              <div class="gnode core" style="left:50%;top:50%;width:48px;height:48px;font-size:9px;">★<br>CORE</div>
+              <div class="gnode lit-combat" style="left:34.8%;top:33.8%;width:40px;height:40px;"><span class="gnode-sym" style="font-size:14px;color:#C93737;">⌖</span><span class="gnode-rank" style="font-size:8.5px;">2/3</span></div>
+              <div class="gnode lit-combat selected" style="left:20.9%;top:23%;width:40px;height:40px;">
+                <span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span>
+                <span class="gnode-sym" style="font-size:14px;color:#C93737;">»</span><span class="gnode-rank" style="font-size:8.5px;">0/3</span>
+              </div>
+              <div class="gnode" style="left:19.6%;top:45.9%;width:38px;height:38px;"><span class="gnode-sym" style="font-size:13px;">◎</span></div>
+              <div class="gnode lit-survival" style="left:65.2%;top:33.8%;width:40px;height:40px;"><span class="gnode-sym" style="font-size:14px;color:#2F8A56;">✚</span><span class="gnode-rank" style="font-size:8.5px;">1/3</span></div>
+              <div class="gnode" style="left:79.1%;top:23%;width:38px;height:38px;"><span class="gnode-sym" style="font-size:13px;">⚡</span></div>
+              <div class="gnode" style="left:80.4%;top:45.9%;width:38px;height:38px;"><span class="gnode-sym" style="font-size:13px;">🛡</span></div>
+              <div class="gnode lit-scav" style="left:50%;top:74.3%;width:40px;height:40px;"><span class="gnode-sym" style="font-size:14px;color:#A67408;">⬡</span><span class="gnode-rank" style="font-size:8.5px;">1/3</span></div>
+              <div class="gnode" style="left:32.6%;top:86.1%;width:38px;height:38px;"><span class="gnode-sym" style="font-size:13px;">$</span></div>
+              <div class="gnode" style="left:67.4%;top:86.1%;width:38px;height:38px;"><span class="gnode-sym" style="font-size:13px;">▣</span></div>
+
+              <div class="zoom-controls" style="right:6px;bottom:6px;">
+                <div class="zbtn" style="width:26px;height:26px;">−</div>
+                <div class="zbtn" style="width:26px;height:26px;">+</div>
+              </div>
+            </div>
+
+            <!-- Right compact mobile inspector -->
+            <div class="card" style="padding:9px 10px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="pill pill-red" style="font-size:9.5px;">Combat · C2</span>
+                <span style="font-size:11px;font-weight:800;">0 / 3</span>
+              </div>
+              <div style="font-size:14px;font-weight:800;">Combat Node C2</div>
+              <div style="font-size:11px;color:var(--text-sub);font-weight:600;line-height:1.35;">
+                Connected to C1. Drag canvas to pan. Detailed bonuses filled later (CX-023).
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:var(--tray);padding:4px 7px;border-radius:5px;font-size:10.5px;font-weight:700;">
+                <span>XP Book (+500) ×1</span>
+                <button class="btn btn-grn" style="height:26px;"><span class="face" style="font-size:10.5px;padding:0 8px;">Use</span></button>
+              </div>
+              <div style="margin-top:auto;display:flex;gap:6px;">
+                <button class="btn btn-yel" style="height:44px;flex:1.2;"><span class="face" style="font-size:12.5px;">Allocate (+1)</span></button>
+                <button class="btn btn-red" style="height:44px;flex:0.85;"><span class="face" style="font-size:12px;">Respec</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hash = (location.hash || "#skills-pc").slice(1);
+  (document.getElementById(hash) || document.getElementById("skills-pc")).classList.add("active");
+</script>
+</body>
+</html>

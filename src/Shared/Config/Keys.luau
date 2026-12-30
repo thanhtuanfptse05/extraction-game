@@ -44,6 +44,7 @@ Keys.bindings = {
 	{ action = "map", input = "M" },
 	{ action = "inspect", input = "I" }, -- TẠM: Tuán chưa chốt phím và nút trên điện thoại
 	{ action = "sight_mode", input = "V" }, -- TẠM: nấc gần, nấc xa của kính hai nấc
+	{ action = "skills", input = "K" }, -- TẠM: mở hoặc đóng Cây kỹ năng (GĐ4.3)
 	{ action = "quests", input = "J" }, -- TẠM: mở hoặc đóng bảng nhiệm vụ đang nhận (GĐ4.2)
 	{ action = "dev_menu", input = "F4" }, -- TẠM: menu dev, chỉ có ở bản Dev
 } :: { Binding }

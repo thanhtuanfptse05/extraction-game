@@ -131,6 +131,7 @@ return function(t)
 			)
 			Quests.onRaidExtract(data, {}, {}, "map08", Items.byId)
 			t.eq(Quests.status(data, q2, NOW_DAY1, inv), "ready")
+			data.progress.xp = 150
 			t.eq(
 				runTx(data, inv, "claim_q2", function(tx)
 					return Quests.claim(tx, data, inv, q2, NOW_DAY1, Items.byId, InventoryConfig.baseCells)
@@ -139,6 +140,9 @@ return function(t)
 			)
 			t.eq(#data.mailbox, 1)
 			t.eq(data.mailbox[1].id, "med_bandage")
+			t.eq(data.progress.level, 2)
+			t.eq(data.progress.skillPoints, 1)
+			t.eq(data.progress.xp, 50)
 		end
 	)
 

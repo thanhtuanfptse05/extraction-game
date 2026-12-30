@@ -1,0 +1,224 @@
+{
+  "fresh": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 0
+    },
+    "money": 0,
+    "books": []
+  },
+  "xpStart": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 50
+    },
+    "money": 150,
+    "books": []
+  },
+  "xpClaim": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 150
+    },
+    "money": 450,
+    "books": []
+  },
+  "allBooks": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 150
+    },
+    "money": 450,
+    "books": [
+      "item_xp_book_small",
+      "item_xp_book_medium",
+      "item_xp_book_large"
+    ]
+  },
+  "firstSmall": {
+    "p": {
+      "level": 2,
+      "skills": [],
+      "skillPoints": 1,
+      "xp": 100
+    },
+    "money": 450,
+    "books": [
+      "item_xp_book_medium",
+      "item_xp_book_large"
+    ]
+  },
+  "bookmedium3": {
+    "p": {
+      "level": 3,
+      "skills": [],
+      "skillPoints": 2,
+      "xp": 250
+    },
+    "money": 450,
+    "books": [
+      "item_xp_book_large"
+    ]
+  },
+  "booklarge3": {
+    "p": {
+      "level": 5,
+      "skills": [],
+      "skillPoints": 4,
+      "xp": 600
+    },
+    "money": 450,
+    "books": []
+  },
+  "booksmall3": {
+    "p": {
+      "level": 5,
+      "skills": [],
+      "skillPoints": 4,
+      "xp": 600
+    },
+    "money": 450,
+    "books": []
+  },
+  "book": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 0
+    },
+    "first": "item_xp_book_small",
+    "status": "in_raid",
+    "raid": 0,
+    "kills": 0
+  },
+  "kill": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 40
+    },
+    "first": "item_xp_book_small",
+    "status": "in_raid",
+    "raid": 40,
+    "kills": 1
+  },
+  "die": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 40
+    },
+    "summary": {
+      "kills": 1,
+      "outcome": "dead",
+      "value": 0,
+      "duration": 7,
+      "xp": 40
+    },
+    "status": "dead",
+    "raid": 40,
+    "history": {
+      "recent": [
+        {
+          "id": "0b9c61fd121c483d9e7a3d45f4bf063e",
+          "score": 3,
+          "profit": -603
+        }
+      ],
+      "raids": 1,
+      "pending": "0b9c61fd121c483d9e7a3d45f4bf063e",
+      "wins": 0
+    },
+    "kills": 1
+  },
+  "second": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 40
+    },
+    "status": "in_raid",
+    "raid": 0,
+    "history": {
+      "recent": [
+        {
+          "id": "0b9c61fd121c483d9e7a3d45f4bf063e",
+          "score": 3,
+          "profit": -603
+        }
+      ],
+      "raids": 1,
+      "wins": 0
+    },
+    "kills": 0
+  },
+  "secondKill": {
+    "p": {
+      "level": 1,
+      "skills": [],
+      "skillPoints": 0,
+      "xp": 80
+    },
+    "status": "in_raid",
+    "raid": 40,
+    "history": {
+      "recent": [
+        {
+          "id": "0b9c61fd121c483d9e7a3d45f4bf063e",
+          "score": 3,
+          "profit": -603
+        }
+      ],
+      "raids": 1,
+      "wins": 0
+    },
+    "kills": 1
+  },
+  "extract": {
+    "p": {
+      "level": 2,
+      "skills": [],
+      "skillPoints": 1,
+      "xp": 30
+    },
+    "summary": {
+      "kills": 1,
+      "outcome": "extracted",
+      "value": 0,
+      "duration": 1,
+      "xp": 190
+    },
+    "status": "extracted",
+    "raid": 190,
+    "history": {
+      "recent": [
+        {
+          "id": "0b9c61fd121c483d9e7a3d45f4bf063e",
+          "score": 3,
+          "profit": -603
+        },
+        {
+          "id": "b92552946d5d498490ca59a5562f470a",
+          "score": -1,
+          "profit": 0
+        }
+      ],
+      "raids": 2,
+      "pending": "b92552946d5d498490ca59a5562f470a",
+      "wins": 0
+    },
+    "kills": 1
+  }
+}

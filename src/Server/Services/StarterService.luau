@@ -126,7 +126,7 @@ local function claim(player: Player)
 	if q.pinned == "q_start_01" then
 		q.pinned = nil
 	end
-	data.progress.xp += Rewards.xp or 0
+	require(script.Parent.ProgressionService).awardXp(player, Rewards.xp or 0)
 	InventoryService.changed(player)
 	QuestService.sync(player)
 	if mailed > 0 then
