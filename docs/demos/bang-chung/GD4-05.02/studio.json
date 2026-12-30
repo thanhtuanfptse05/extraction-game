@@ -1,0 +1,296 @@
+{
+  "craft": [
+    {
+      "k": "bench_basic",
+      "v": {
+        "recipe": {
+          "code": "NM1",
+          "id": "item_nm1_can_grenade",
+          "level": 1,
+          "cost": {
+            "item_gd4_m11": 1,
+            "item_duct_tape": 1,
+            "item_scrap_metal": 2
+          },
+          "output": {
+            "item_nm1_can_grenade": 3
+          }
+        },
+        "uid": "00d164e9-04db-466c-8887-aa0acbab0148"
+      },
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 5,
+          "uid": "00d164e9-04db-466c-8887-aa0acbab0148",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        "cells": {
+          "item_nm1_can_grenade": 3
+        },
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      },
+      "view": "{\"msg\":\"complete\",\"count\":4,\"level\":1}"
+    },
+    {
+      "k": "bench_weapon",
+      "v": {
+        "recipe": {
+          "code": "S1",
+          "id": "wpn_glock_17",
+          "level": 1,
+          "cost": {
+            "item_bp_bv1": 1,
+            "item_gd4_m13": 1,
+            "item_bolts": 2
+          },
+          "output": {
+            "wpn_glock_17": 1
+          }
+        },
+        "uid": "dad98497-f237-4211-9eb5-edbb63ba4521"
+      },
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": {
+          "wpn_glock_17": 1
+        },
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      },
+      "view": "{\"msg\":\"complete\",\"count\":146,\"level\":1}"
+    },
+    {
+      "k": "bench_med",
+      "v": {
+        "recipe": {
+          "code": "CT1",
+          "id": "med_gauze",
+          "level": 1,
+          "cost": {
+            "item_fabric": 1
+          },
+          "output": {
+            "med_gauze": 1
+          }
+        },
+        "uid": "31eb4874-7c81-4a86-b6d5-2cf67d852220"
+      },
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "31eb4874-7c81-4a86-b6d5-2cf67d852220",
+          "kind": "bench_med",
+          "x": 1,
+          "turn": 0
+        },
+        "cells": {
+          "med_gauze": 1
+        },
+        "level": 1,
+        "free": [
+          5,
+          1,
+          0
+        ]
+      },
+      "view": "{\"msg\":\"complete\",\"count\":28,\"level\":1}"
+    },
+    {
+      "k": "bench_food",
+      "v": {
+        "recipe": {
+          "code": "NU5",
+          "id": "item_nu5",
+          "level": 1,
+          "cost": {
+            "item_nu1": 1,
+            "item_da1": 1
+          },
+          "output": {
+            "item_nu5": 1
+          }
+        },
+        "uid": "9fb564bd-7b03-4c59-be0b-63eb48c0406f"
+      },
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "9fb564bd-7b03-4c59-be0b-63eb48c0406f",
+          "kind": "bench_food",
+          "x": 5,
+          "turn": 0
+        },
+        "cells": {
+          "item_nu5": 1
+        },
+        "level": 1,
+        "free": [
+          2,
+          2,
+          0
+        ]
+      },
+      "view": "{\"msg\":\"complete\",\"count\":6,\"level\":1}"
+    },
+    {
+      "k": "bench_gear",
+      "v": {
+        "recipe": {
+          "code": "M9",
+          "id": "item_gd4_m9",
+          "level": 1,
+          "cost": {
+            "item_hide": 1
+          },
+          "output": {
+            "item_gd4_m9": 1
+          }
+        },
+        "uid": "aad18670-9107-4460-9af5-24b3cc8bed22"
+      },
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 2,
+          "uid": "aad18670-9107-4460-9af5-24b3cc8bed22",
+          "kind": "bench_gear",
+          "x": 2,
+          "turn": 0
+        },
+        "cells": {
+          "item_gd4_m9": 1
+        },
+        "level": 1,
+        "free": [
+          5,
+          2,
+          0
+        ]
+      },
+      "view": "{\"msg\":\"complete\",\"count\":61,\"level\":1}"
+    },
+    {
+      "k": "bench_salvage",
+      "v": {
+        "recipe": {
+          "code": "ĐT1",
+          "id": "item_usb_drive",
+          "level": 1,
+          "cost": {
+            "item_usb_drive": 1
+          },
+          "output": {
+            "item_gd4_m6": 3
+          }
+        },
+        "uid": "d537f159-ec9e-44d0-8690-2febdcbeac1b"
+      },
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 2,
+          "uid": "d537f159-ec9e-44d0-8690-2febdcbeac1b",
+          "kind": "bench_salvage",
+          "x": 5,
+          "turn": 0
+        },
+        "cells": {
+          "item_gd4_m6": 3
+        },
+        "level": 1,
+        "free": [
+          1,
+          3,
+          0
+        ]
+      },
+      "view": "{\"msg\":\"complete\",\"count\":134,\"level\":1}"
+    }
+  ],
+  "icons": [
+    true,
+    [
+      [
+        "rbxassetid://83564404503704",
+        false,
+        "0, 0",
+        "Content{SourceType=Uri, Uri=rbxassetid://83564404503704}"
+      ],
+      [
+        "rbxassetid://79538731656036",
+        true,
+        "0, 0",
+        "Content{SourceType=Uri, Uri=rbxassetid://79538731656036}"
+      ],
+      [
+        "",
+        true,
+        "52, 52",
+        "Content{SourceType=Object, Object=EditableImage}"
+      ],
+      [
+        "",
+        true,
+        "208, 208",
+        "Content{SourceType=Object, Object=EditableImage}"
+      ],
+      [
+        "",
+        true,
+        "364, 104",
+        "Content{SourceType=Object, Object=EditableImage}"
+      ],
+      [
+        "",
+        true,
+        "40, 120",
+        "Content{SourceType=Object, Object=EditableImage}"
+      ]
+    ]
+  ]
+}

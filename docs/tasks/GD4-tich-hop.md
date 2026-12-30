@@ -69,7 +69,7 @@ gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Nền 0be645f | B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu. | CraftingService và phần ghép 0be645f | Đã sửa ghi cấp bàn khi đặt lỗi. Chưa thử lưu bền Dev. | [Phiếu](../demos/GD4-tich-hop-05.01.md) | 0be645f | Codex đạt · CX-043 |
-| 05.02 | **Sáu bàn chế** · So icon, cấp, vật liệu và công thức bậc 1–6. Chế một món ở mỗi bàn. | Chưa đo | — | — | — | — | — | — |
+| 05.02 | **Sáu bàn chế** · So icon, cấp, vật liệu và công thức bậc 1–6. Chế một món ở mỗi bàn. | Nền 58c82d2 | Tạm dừng sau 6/6 giao dịch | Bằng chứng Studio | Icon Bàn Chế Tạo chưa tải | [Phiếu](../demos/GD4-tich-hop-05.02.md) | 58c82d2 | CX-043 |
 | 05.03 | **Nâng bàn** · Thử đủ ba cấp, kiểm tra điều kiện, vật liệu bị trừ và công thức mở thêm. | Chưa đo | — | — | — | — | — | — |
 | 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Chưa đo | — | — | — | — | — | — |
 | 05.05 | **Bản vẽ** · Học từ balo hoặc kho, vào lại và thử học trùng. Kiểm tra quyền chế trước và sau học. | Chưa đo | — | — | — | — | — | — |

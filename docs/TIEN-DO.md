@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+Tạm dừng 05.02 theo yêu cầu Tuán. Studio PC đã chế hoặc tháo thành công 6/6 mẫu, 5/6 icon tải được. Tiếp tục từ icon Bàn Chế Tạo rồi thử lại, chưa sang 05.03. [Phiếu](demos/GD4-tich-hop-05.02.md) · 05.01 đã lưu tại `58c82d2`.
+
 [05.01](demos/GD4-tich-hop-05.01.md) đạt theo CX-043. B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu.
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
