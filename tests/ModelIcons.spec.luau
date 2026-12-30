@@ -10,7 +10,48 @@ local AttachmentItems = require("../src/Shared/Data/ItemGroups/AttachmentItems")
 -- Món còn chưa có model nên chưa có icon (bản vẽ 5a mục 4): ô hiện tên ngắn.
 local WITHOUT = { item_bone = true, item_meat = true, item_teeth = true, gear_flashlight = true, gear_headlamp = true }
 
+local Uploaded = require("../src/Shared/Models/UploadedIcons")
+local Loot = require("../src/Shared/Data/DevLoot")
+local ShopItems = require("../src/Shared/Data/ShopItems")
 return function(t)
+	t.test("03.06: 359 ảnh GĐ4 có mã Roblox và được tra đúng theo từng món", function()
+		local used = {}
+		local function check(id)
+			local key = Icons.itemKey(id)
+			if key then
+				t.ok(Uploaded[key] ~= nil, key)
+				t.eq(Icons.itemImage(id), `rbxassetid://{Uploaded[key]}`)
+				used[key] = true
+			end
+		end
+		for _, entry in Loot.list do
+			check(entry.def.id)
+		end
+		for _, item in Items.list do
+			check(item.id)
+		end
+		local count = 0
+		for _ in used do
+			count += 1
+		end
+		t.eq(count, 359)
+		for code, key in
+			{
+				GT3 = "giap-q3a",
+				GT4 = "giap-q3b",
+				MU12 = "mu-q7b",
+				BL1 = "bl01",
+				CT1 = "ct1",
+				CC1 = "cc1",
+				NM8 = "nm8",
+				SG7 = "sg7",
+				TN1A = "tn1a",
+				["ĐT1"] = "dt1",
+			}
+		do
+			t.eq(Icons.itemKey(ShopItems.itemId(code)), key, code)
+		end
+	end)
 	t.test("icon món: mỗi khóa có ảnh trong assets/export/icons", function()
 		for _, key in Icons.keys do
 			t.ok(fs.isFile(`assets/export/icons/{key}.png`), `{key}: thiếu ảnh`)

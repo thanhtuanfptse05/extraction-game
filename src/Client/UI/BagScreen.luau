@@ -239,7 +239,7 @@ function BagScreen.viewOf(stack: Types.Stack?): Cell.View?
 	return {
 		nameKey = info.nameKey,
 		-- Ảnh món khi luồng model đã tải icon lên Roblox (Contracts/Assets iconId); chưa có thì ô hiện tên ngắn.
-		image = Spawner.icon(def.model or def.id),
+		image = Icons.itemImage(def.id) or Spawner.icon(def.model or def.id),
 		atlasArt = DevCollectibleIcons.forItem(def.id),
 		modelIcon = if def.kind == "attachment" then attachmentIcon(def.id) else nil,
 		ammoArt = def.kind == "ammo",

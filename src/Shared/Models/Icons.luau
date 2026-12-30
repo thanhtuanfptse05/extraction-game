@@ -6,6 +6,8 @@
 -- Đạn dùng chung một hình cho mỗi loại (cấp xem ở vạch màu): khóa là mã món bỏ đuôi `_t<cấp>` hay `_sample`.
 -- Món có model thì lấy icon trong Catalog (Spawner.icon), bảng này chỉ dùng khi Catalog không có.
 
+local ShopItems = require("../Data/ShopItems")
+local Loot = require("../Data/DevLoot")
 local UploadedIcons = require("./UploadedIcons")
 
 local Icons = {}
@@ -111,40 +113,44 @@ function Icons.keyOf(id: string): string?
 	return nil
 end
 
-local function uploadedIdFor(id: string): number?
-	local direct = UploadedIcons[id]
-	if direct then
-		return direct
+-- Mã model dùng chung không phân biệt được bản nhẹ và nặng. Lấy ảnh theo món trước.
+local itemKeys: { [string]: string } = {}
+for _, entry in Loot.list do
+	local key = string.lower((string.gsub(entry.code, "Đ", "D")))
+	if UploadedIcons[key] then
+		itemKeys[entry.def.id] = key
 	end
-	local ammoBase = string.gsub(string.gsub(id, "_t%d+$", ""), "_sample$", "")
-	if string.sub(ammoBase, 1, 5) == "ammo_" and UploadedIcons[ammoBase] then
-		return UploadedIcons[ammoBase]
+end
+local groups = { "CT", "CN", "TS", "DA", "NU", "SG", "SM", "NM", "CC", "TN", "BL" }
+for key in UploadedIcons do
+	local prefix = string.upper(string.sub(key, 1, 2))
+	if table.find(groups, prefix) and string.match(key, "^%a%a%d+%a?$") then
+		local code = string.gsub(string.upper(key), "^BL0", "BL")
+		itemKeys[ShopItems.itemId(code)] = key
 	end
-	local code = string.match(id, "^med_(%w+)$")
-		or string.match(id, "^item_(da%d+)$")
-		or string.match(id, "^item_(nu%d+)$")
-		or string.match(id, "^item_(nm%d+)_")
-		or string.match(id, "^gear_rig_(tn%d+%a)$")
-	if code and UploadedIcons[code] then
-		return UploadedIcons[code]
+end
+for prefix, stem in { GT = "giap-", MU = "mu-" } do
+	for index, variant in { "q1", "q2", "q3a", "q3b", "q4a", "q4b", "q5a", "q5b", "q6a", "q6b", "q7a", "q7b" } do
+		itemKeys[ShopItems.itemId(prefix .. index)] = stem .. variant
 	end
-	local blNum = string.match(id, "^gear_backpack_bl(%d+)$")
-	if blNum then
-		local padded = string.format("bl%02d", tonumber(blNum) or 0)
-		if UploadedIcons[padded] then
-			return UploadedIcons[padded]
-		end
+end
+
+function Icons.itemKey(id: string): string?
+	if string.sub(id, 1, 5) == "ammo_" then
+		return Icons.keyOf(id)
 	end
-	local devCode = string.match(id, "^item_dev_(%w+)$")
-	if devCode and UploadedIcons[devCode] then
-		return UploadedIcons[devCode]
-	end
-	return nil
+	return itemKeys[id]
+end
+
+function Icons.itemImage(id: string): string?
+	local key = Icons.itemKey(id)
+	local asset = if key then UploadedIcons[key] else nil
+	return if asset then `rbxassetid://{asset}` else nil
 end
 
 -- Mã ảnh "rbxassetid://..." của một mã món, nil khi chưa có.
 function Icons.image(id: string): string?
-	local uploaded = uploadedIdFor(id)
+	local uploaded = UploadedIcons[Icons.itemKey(id) or id]
 	if uploaded then
 		return `rbxassetid://{uploaded}`
 	end

@@ -14,6 +14,7 @@ type State = { content: Content?, attempted: boolean }
 local collectibles: State = { attempted = false }
 local materials: State = { attempted = false }
 local ammunition: State = { attempted = false }
+local equipment: State = { attempted = false }
 local byItem: { [string]: string } = {}
 for _, entry in Data.list do
 	byItem[entry.def.id] = entry.code
@@ -27,11 +28,17 @@ local function artFor(code: string): Art?
 	end
 	local isMaterialOrCash = string.match(code, "^[MN]%d+$") ~= nil
 	local isAmmo = string.sub(code, 1, 5) == "ammo_"
-	local data = if isAmmo
-		then require(script.Parent.DevAmmoIconData)
+	local gear = string.match(code, "^[a-z]") ~= nil and not isAmmo
+	local data = if gear
+		then require(script.Parent.DevEquipmentIconData)
+		elseif isAmmo then require(script.Parent.DevAmmoIconData)
 		elseif isMaterialOrCash then require(script.Parent.DevMaterialIconData)
 		else require(script.Parent.DevCollectibleIconData)
-	local state = if isAmmo then ammunition elseif isMaterialOrCash then materials else collectibles
+	local state = if gear
+		then equipment
+		elseif isAmmo then ammunition
+		elseif isMaterialOrCash then materials
+		else collectibles
 	local tileIndex = (data.byCode :: { [string]: number })[code]
 	if tileIndex == nil then
 		return nil
@@ -71,7 +78,7 @@ local function artFor(code: string): Art?
 end
 
 function DevCollectibleIcons.forItem(id: string): Art?
-	local code = if string.sub(id, 1, 5) == "ammo_" then Icons.keyOf(id) else byItem[id]
+	local code = byItem[id] or Icons.itemKey(id)
 	return if code then artFor(code) else nil
 end
 

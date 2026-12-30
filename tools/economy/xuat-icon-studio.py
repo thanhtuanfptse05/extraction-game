@@ -46,7 +46,10 @@ def write_atlas(entries, columns, output, tile=40):
         "\t},",
         "}",
     ]
-    output.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    source = "\n".join(lines) + "\n"
+    if len(source.encode("utf-8")) >= 200000:
+        raise ValueError(f"{output.name} exceeds Studio script size")
+    output.write_text(source, encoding="utf-8", newline="\n")
 
 
 def main():
@@ -73,6 +76,10 @@ def main():
         7,
         output / "DevMaterialIconData.luau",
     )
+    groups = ("do-tieu-hao", "giap-mu", "balo", "tui-nguc", "bo-sua", "do-nem")
+    equipment = [(p.stem, p) for group in groups for p in sorted((assets / group).glob("*.png"))]
+    assert len(equipment) == len(dict(equipment)) == 132
+    write_atlas(equipment, 12, output / "DevEquipmentIconData.luau", tile=52)
     write_atlas(
         [(path.stem, path) for path in sorted((assets / "hop-dan").glob("ammo_*.png"))],
         6,

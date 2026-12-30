@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**20/97 mục đạt (Tuán duyệt 6, Codex kiểm 14 theo CX-043) · 20,6%**　|　0 đang thử · 77 chưa bắt đầu · 0 hoãn
+**21/97 mục đạt (Tuán duyệt 6, Codex kiểm 15 theo CX-043) · 21,6%**　|　0 đang thử · 76 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 22:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 22:54 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -45,13 +45,15 @@ Cập nhật 30/12/2026, 22:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [03.05 · Đợt 2](demos/GD4-tich-hop-03.05.md) Studio dựng dữ liệu cho 126/126 món mới.
 
+- [03.06 · 359 icon](demos/GD4-tich-hop-03.06.md) 359/359 ánh xạ đúng. Đã xem 18 mẫu ở túi, kho và quầy.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 03.05 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 03.06 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01 và 02, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -64,7 +66,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 |---|---|---:|---:|---|
 | 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
-| 03 | Vật phẩm và kinh tế | 5/8 | 62,5% | Đã kiểm 03.05 |
+| 03 | Vật phẩm và kinh tế | 6/8 | 75% | Đã kiểm 03.06 |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
 | 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
@@ -79,12 +81,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **20/97** | **20,6%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **21/97** | **21,6%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 22:54 | 03.06 | 359/359 ánh xạ đúng. Đã xem 18 mẫu ở túi, kho và quầy. |
 | 30/12/2026, 22:00 | 03.05 | Studio dựng dữ liệu cho 126/126 món mới. |
 | 30/12/2026, 21:55 | 03.04 | Đạt 228 ảnh cục bộ và sáu kiểu hộp đạn. |
 | 30/12/2026, 21:50 | 03.03 | Đã sửa 03.03-A. D1-1 mua 23 viên hết 11, bán lại nhận 4. |
@@ -135,6 +138,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `68faaa0` | 03.05 | 5/8 nhóm 03 | `../BACKUP-EXTRACTION/03.05-68faaa0.bundle` (cần 16130cd) |
 | 30/12/2026 | `16130cd` | 03.04 | 4/8 nhóm 03 | `../BACKUP-EXTRACTION/03.04-16130cd.bundle` (cần 55862ac) |
 | 30/12/2026 | `55862ac` | 03.03 | 3/8 nhóm 03 | `../BACKUP-EXTRACTION/03.03-55862ac.bundle` (cần c5e6afe) |
 | 30/12/2026 | `c5e6afe` | 03.02 | 2/8 nhóm 03 | `../BACKUP-EXTRACTION/03.02-c5e6afe.bundle` (cần 06f2455) |
