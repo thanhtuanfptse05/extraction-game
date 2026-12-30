@@ -3,7 +3,7 @@
 -- assets/models/Model Game bằng cùng hàm icon của tools/models/chuan_hoa.py, nằm ở assets/export/icons/<khóa>.png,
 -- tải lên bằng tools/models/tai_len.py (23/12: Approved, quyền Use cho game Dev; mã ghi trong assets/export/tai_len.json).
 -- Mã nil: chưa tải lên, ô hiện tên ngắn như cũ.
--- Đạn dùng chung một hình cho mỗi loại (cấp xem ở vạch màu): khóa là mã món bỏ đuôi `_t<cấp>` hay `_sample`.
+-- Đạn dùng chung một hình cho mỗi loại (cấp xem ở vạch màu): khóa là mã món bỏ đuôi `_t<cấp>`.
 -- Món có model thì lấy icon trong Catalog (Spawner.icon), bảng này chỉ dùng khi Catalog không có.
 
 local ShopItems = require("../Data/ShopItems")
@@ -86,7 +86,7 @@ Icons.keys = table.freeze({
 -- Hình mờ cho ô trang bị trống khi bản vẽ chọn một món riêng (5a: ô túi ngực trống lấy túi ngực vừa).
 Icons.ghosts = table.freeze({ rig = "gear_rig_standard" } :: { [string]: string })
 
--- Khóa icon của một mã món: chính mã đó, hay mã bỏ đuôi cấp `_t<n>` hoặc `_sample` (đạn).
+-- Khóa icon của một mã món: chính mã đó, hay mã bỏ đuôi cấp `_t<n>` (đạn).
 function Icons.keyOf(id: string): string?
 	if id == "item_quest_beacon" then
 		return "item_usb_drive" -- TẠM: dùng chung icon tới khi có ảnh thiết bị tín hiệu riêng
@@ -112,7 +112,7 @@ function Icons.keyOf(id: string): string?
 	if string.sub(id, 1, 7) == "item_nm" then
 		return "item_parts"
 	end
-	local base = string.gsub(string.gsub(id, "_t%d+$", ""), "_sample$", "")
+	local base = string.gsub(id, "_t%d+$", "")
 	if table.find(Icons.keys, base) then
 		return base
 	end
@@ -120,7 +120,14 @@ function Icons.keyOf(id: string): string?
 end
 
 -- Mã model dùng chung không phân biệt được bản nhẹ và nặng. Lấy ảnh theo món trước.
-local itemKeys: { [string]: string } = {}
+local itemKeys: { [string]: string } = {
+	gear_rig_tn1a = "gear_rig_light",
+	gear_rig_tn3a = "gear_rig_standard",
+	gear_rig_tn5a = "gear_rig_heavy",
+	item_gd4_mn25 = "item_gold_watch",
+	item_gd4_mn29 = "item_gemstone",
+	item_gd4_mn28 = "item_gold_bar",
+}
 for _, entry in Loot.list do
 	local key = string.lower((string.gsub(entry.code, "Đ", "D")))
 	if UploadedIcons[key] then

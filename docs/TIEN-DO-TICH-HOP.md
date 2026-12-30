@@ -1,12 +1,14 @@
 # Tiến độ tích hợp Extraction Game
 
-**41/97 mục đạt (Tuán duyệt 6, Codex kiểm 35 theo CX-043) · 42,3%**　|　1 tạm dừng · 55 chưa bắt đầu · 0 hoãn
+**45/97 mục đạt (Tuán duyệt 6, Codex kiểm 39 theo CX-043) · 46,4%**　|　0 đang triển khai · 52 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 01:42 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 02:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**31/12/2026, 01:42 · Tạm dừng theo Tuán tại 08.03 · 41/97 đạt.** Mốc xanh 9532ddf. Đang ghép 9c2cb03, CX-052 cho CT4 và quà dùng chung med_bandage (50 HP). Lune 849/851. Khi tiếp tục, đối chiếu tests/Data.spec.luau dòng 89 (độ bền thuốc) và 302 (chữa hết) với D-112, kiểm tra tương thích hồ sơ cũ, ngưỡng thể lực, chạy lại các cổng và thử Studio. Chưa nghiệm thu 08.03–08.06. Đã dọn QA06.rbxl, còn hai build chuẩn của 08.02.
+**45/97 · Đã kiểm nhóm 08 theo CX-043. Tiếp theo 09.01 · Bày sạp.**
+
+CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 
 - [08.02](demos/GD4-tich-hop-08.02.md) đạt theo CX-043. Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương.
 
@@ -16,9 +18,9 @@ Cập nhật 31/12/2026, 01:42 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [06.04](demos/GD4-tich-hop-06.04.md) đạt theo CX-043. Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP.
 
-- [06.03](demos/GD4-tich-hop-06.03.md) đạt theo CX-043. Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP.
+- [06.03](demos/GD4-tich-hop-06.03.md) đạt theo CX-043. Túi 32/32, nhận thưởng hai lần chỉ tăng một CT4 trong hòm, 300 tiền và 100 XP.
 
-- [06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3.
+- [06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. CX-053 thay luật mẫu. Hàng cơ bản không khóa quan hệ.
 
 - [06.01](demos/GD4-tich-hop-06.01.md) đạt theo CX-043. Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07.
 
@@ -97,7 +99,7 @@ Cập nhật 31/12/2026, 01:42 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Tạm dừng 08.03 |
+| C | Tích hợp và nghiệm thu từng mục | Kế tiếp 09.01 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -114,7 +116,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
-| 08 | Y tế và tiêu hao | 2/6 | 33% | Tạm dừng 08.03 |
+| 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
@@ -125,18 +127,22 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **41/97** | **42,3%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **45/97** | **46,4%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 02:00 | 08.06 | NU6, NU7, CT5 và CT9 giảm hệ số tiêu hao còn 0,7. Dùng lại làm mới, không cộng dồn hay gây Mệt. |
+| 31/12/2026, 02:00 | 08.05 | TS1–TS9 đạt. TS5 và TS6 xóa và chặn đau, chảy máu. Hết hiệu lực, hệ số hồi thể lực còn 0,75. Dùng lại TS3 xóa Mệt. |
+| 31/12/2026, 02:00 | 08.04 | CT4 hồi dần 45 → 50,17 → 71,16 → 95 HP. Đã giới hạn nhịp cuối theo lượng hồi còn lại. |
+| 31/12/2026, 02:00 | 08.03 | CN4 còn 30 cầm máu và hồi đúng 5 HP. Đổi UID khi dùng không trừ túi mới. |
 | 31/12/2026, 01:39 | 08.02 | Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương. |
 | 31/12/2026, 01:39 | 08.01 | Chữa 52 HP và 5 trạng thái hết 376 tiền. Chặn thiếu tiền, ngoài tầm và chữa lặp. |
 | 31/12/2026, 01:34 | 06.05 | K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp. |
 | 31/12/2026, 01:34 | 06.04 | Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP. |
-| 31/12/2026, 01:30 | 06.03 | Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP. |
-| 31/12/2026, 01:30 | 06.02 | Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3. |
+| 31/12/2026, 01:30 | 06.03 | Túi 32/32, nhận thưởng hai lần chỉ tăng một CT4 trong hòm, 300 tiền và 100 XP. |
+| 31/12/2026, 01:30 | 06.02 | Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. CX-053 thay luật mẫu. Hàng cơ bản không khóa quan hệ. |
 | 31/12/2026, 01:29 | 06.01 | Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07. |
 | 31/12/2026, 00:02 | 05.08 | Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ. |
 | 31/12/2026, 00:00 | 05.07 | Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp. |

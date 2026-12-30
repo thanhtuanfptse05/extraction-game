@@ -96,7 +96,7 @@ export type ThrowableSpec = {
 export type ItemDef = {
 	id: string, -- đúng quy ước Contracts/Ids
 	kind: ItemKind,
-	nameKey: string, -- khóa chuỗi, ví dụ "item.ammo_rifle_sample.name"
+	nameKey: string, -- khóa chuỗi, ví dụ "item.ammo_rifle_t1.name"
 	shortKey: string?, -- tên ngắn trên ô đồ (khi chưa có icon); thiếu thì dùng nameKey
 	weight: number, -- kg mỗi đơn vị
 	value: number, -- giá NPC mua lại mỗi đơn vị (D-015); NPC bán ra gấp đôi

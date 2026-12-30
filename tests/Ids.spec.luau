@@ -3,7 +3,7 @@ local Ids = require("../src/Shared/Contracts/Ids")
 
 return function(t)
 	t.test("ID đúng quy ước được chấp nhận", function()
-		for _, id in { "char_player", "wpn_rifle_sample", "enemy_soldier_basic", "prop_loot_crate", "ammo_rifle" } do
+		for _, id in { "char_player", "wpn_m4a1", "enemy_soldier_basic", "prop_loot_crate", "ammo_rifle" } do
 			t.ok(Ids.isValid(id), `{id} phải hợp lệ`)
 		end
 	end)

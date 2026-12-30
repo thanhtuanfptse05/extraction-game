@@ -23,7 +23,7 @@ return function(t)
 			t.eq(B.canCraft(gun, learned), true)
 			t.eq(B.learn(learned, bp), false)
 		end
-		t.eq(B.canCraft("med_bandage", nil), true)
-		t.eq(B.learn(learned, "med_bandage"), false)
+		t.eq(B.canCraft("med_ct4", nil), true)
+		t.eq(B.learn(learned, "med_ct4"), false)
 	end)
 end

@@ -40,9 +40,9 @@ end
 -- Bộ đi trận khó: súng, giáp, mũ, balo có đồ, túi đeo ngực có đồ trong ngăn thêm.
 local function fullSet(): Types.Inventory
 	local inv = Inventory.new()
-	inv.equipment.gun1 = make("wpn_rifle_sample", 1)
-	inv.equipment.backpack = make("gear_backpack_large", 1)
-	inv.equipment.rig = make("gear_rig_standard", 1)
+	inv.equipment.gun1 = make("wpn_m4a1", 1)
+	inv.equipment.backpack = make("gear_backpack_bl8", 1)
+	inv.equipment.rig = make("gear_rig_tn3a", 1)
 	inv.equipment.melee = make("wpn_knife", 1)
 	for id, def in defs do
 		if def.kind == "armor" and inv.equipment.armor == nil then
@@ -51,11 +51,11 @@ local function fullSet(): Types.Inventory
 			inv.equipment.head = make(id, 1)
 		end
 	end
-	inv.cells[1] = make("item_canned_food", 1) -- ô gốc
+	inv.cells[1] = make("item_da9", 1) -- ô gốc
 	inv.cells[BASE + 2] = make("item_old_watch", 1) -- ô của balo
-	inv.quick[1] = make("med_bandage", 1) -- ngăn cố định
-	inv.quick[FIXED + 1] = make("item_water_bottle", 1) -- ngăn của túi đeo ngực
-	inv.safe[1] = make("ammo_rifle_sample", 30)
+	inv.quick[1] = make("med_ct4", 1) -- ngăn cố định
+	inv.quick[FIXED + 1] = make("item_nu2", 1) -- ngăn của túi đeo ngực
+	inv.safe[1] = make("ammo_rifle_t1", 30)
 	return inv
 end
 
@@ -87,12 +87,12 @@ return function(t)
 	t.test("đổi hai bộ rồi đổi lại: mọi món về đúng chỗ cũ", function()
 		local body = fullSet()
 		local rack = GearRack.new()
-		rack.equipment.gun1 = make("wpn_rifle_sample", 1)
-		rack.equipment.backpack = make("gear_backpack_small", 1)
+		rack.equipment.gun1 = make("wpn_m4a1", 1)
+		rack.equipment.backpack = make("gear_backpack_bl1", 1)
 		rack.cells[BASE + 1] = make("item_parts", 1)
 		local before = where(body, rack)
 		t.ok(GearRack.wear(body, rack, BASE))
-		t.eq(body.equipment.backpack.id, "gear_backpack_small", "đeo balo trên giá")
+		t.eq(body.equipment.backpack.id, "gear_backpack_bl1", "đeo balo trên giá")
 		t.eq(body.cells[BASE + 1].id, "item_parts", "đồ trong balo trên giá về người")
 		t.eq(body.cells[BASE + 2], nil, "đồ trong balo cũ không còn trên người")
 		t.eq(body.equipment.rig, nil, "giá không có túi đeo ngực thì người tháo túi")
@@ -157,7 +157,7 @@ return function(t)
 		rack.equipment.melee = make("wpn_knife", 1)
 		rack.safe[1] = make("item_old_watch", 1)
 		rack.cells[1] = make("item_old_watch", 1)
-		rack.quick[1] = make("med_bandage", 1)
+		rack.quick[1] = make("med_ct4", 1)
 		local problems = GearRack.validate(rack, defs, BASE)
 		t.ok(#problems >= 4, `cần ít nhất 4 lỗi, có {#problems}: {table.concat(problems, "; ")}`)
 	end)

@@ -717,9 +717,6 @@ local function validFrom(from: any, key: any): boolean
 end
 
 function ContainerService:Init()
-	if useDevLoot then
-		Items.enableDevLoot()
-	end
 	Net.event("ContainerView")
 end
 

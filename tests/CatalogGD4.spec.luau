@@ -12,17 +12,91 @@ local Shop = require("../src/Shared/Util/Shop")
 local Loot = require("../src/Shared/Data/DevLoot")
 
 return function(t)
-	t.test("03.05: đủ 126 mã mới và tổng số từng nhóm, không trùng món", function()
+	t.test(
+		"CX-053: phụ kiện GĐ4 lắp đúng súng, không bán đồ mẫu hoặc khóa theo quan hệ",
+		function()
+			local parts = require("../src/Shared/Data/ItemGroups/AttachmentItems")
+			local count = 0
+			local seen = {}
+			for _, row in require("../src/Shared/Data/ShopStock") do
+				local id = ShopItems.itemId(row.code)
+				t.ok(not string.find(id, "item_demo_", 1, true), id)
+				t.eq(Shop.required(id), 1)
+				if row.group == "phukien" then
+					count += 1
+					t.ok(not seen[id], id)
+					seen[id] = true
+					t.eq(Items.byId[id].kind, "attachment")
+					local found = 0
+					for _, gun in Weapons.order do
+						if parts.definition(gun, id) then
+							found += 1
+						end
+					end
+					t.ok(found > 0, id)
+					if string.find(id, "_wpn_") then
+						t.eq(found, 1, id)
+					end
+				end
+			end
+			t.eq(count, 86)
+			for id in Items.byId do
+				t.ok(not string.match(id, "_sample$") and not string.match(id, "^item_demo_"), id)
+			end
+			t.eq(Items.byId.med_bandage, nil)
+			t.eq(Items.byId.med_ct4.use.health, 50)
+		end
+	)
+	t.test("CX-053: chuyển hồ sơ v3 một lần, giữ mã cá thể, khóa và phụ kiện", function()
+		local Profile = require("../src/Shared/Util/Profile")
+		local gun = {
+			uid = "a",
+			id = "wpn_rifle_sample",
+			count = 1,
+			magAmmo = "ammo_rifle_sample",
+			ammoPick = "ammo_rifle_sample",
+			attachments = { magazine = { uid = "m", id = "item_att_magazine_drum_60", count = 1 } },
+		}
+		local med = { uid = "b", id = "med_bandage", count = 1, lock = "starter" }
+		local data = {
+			version = 3,
+			body = { equipment = { gun1 = gun } },
+			mailbox = { med },
+			pendingSale = {
+				{ uid = "p", id = "item_demo_bd18", count = 1 },
+			},
+		}
+		t.ok(Profile.migrate(data))
+		t.eq(gun.id, "wpn_m4a1")
+		t.eq(gun.magAmmo, "ammo_rifle_t1")
+		t.eq(gun.ammoPick, gun.magAmmo)
+		t.eq(gun.attachments.magazine.id, ShopItems.itemId("BD18"))
+		t.eq(data.pendingSale[1].id, gun.attachments.magazine.id)
+		t.eq(med.uid, "b")
+		t.eq(med.lock, "starter")
+		t.eq(med.id, "med_ct4")
+		t.eq(med.durability, 50)
+		local bag, orphans = Profile.unpackInventory({ quick = { ["4"] = med } } :: any, Items.byId)
+		t.eq(#orphans, 0)
+		t.eq(bag.cells[1].uid, "b")
+		t.eq(bag.cells[1].lock, "starter")
+		local ok, changed = Profile.migrate(data)
+		t.ok(ok)
+		t.eq(changed, false)
+	end)
+
+	t.test("03.05: đủ 193 mã mới và tổng số từng nhóm, không trùng món", function()
 		local seen = {}
 		local count = 0
 		for code, id in Catalog.codeToId do
 			t.ok(not seen[id] and Items.byId[id] ~= nil, id)
 			t.eq(ShopItems.itemId(code), id)
+			t.eq(ShopItems.codeById[id], code)
 			seen[id] = true
 			count += 1
 		end
-		t.eq(count, 126)
-		t.eq(#Catalog.list, 126)
+		t.eq(count, 193)
+		t.eq(#Catalog.list, 193)
 		local counts = {}
 		for _, item in Items.list do
 			counts[item.kind] = (counts[item.kind] or 0) + 1

@@ -1,4 +1,4 @@
-// Generate GĐ4.1 stock from the economy source. The relationship sample lives in Shop.
+// Generate GĐ4.1 stock from the economy source.
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -47,26 +47,103 @@ if (process.argv.includes('--kiem')) {
 }
 console.log(`${stock.length} mã cho quầy và công thức.`);
 
-// Reuse actual equippable attachment IDs where the catalog name identifies one prototype.
-const attachmentSource = fs.readFileSync(path.join(__dirname, '../../src/Shared/Data/Attachments.luau'), 'utf8');
-const strings = fs.readFileSync(path.join(__dirname, '../../src/Shared/Localization/Strings.luau'), 'utf8');
-const names = new Map([...strings.matchAll(/\["(attach\.[^"]+)"\] = \{\s*en = "[^"]*",\s*vi = "([^"]+)"/g)].map(m => [m[1], m[2]]));
-const idsByName = new Map();
-for (const [,id,key] of attachmentSource.matchAll(/id = "([^"]+)",\s*slot = "[^"]+",\s*nameKey = "([^"]+)"/g)) {
-  const name = names.get(key);
-  if (!name) continue;
-  if (!idsByName.has(name)) idsByName.set(name, new Set());
-  idsByName.get(name).add(id);
-}
-const used = new Set();
+// GĐ4. A stock, barrel or magazine belongs to a specific weapon.
+const parts = {
+  KN1: ['sight_box_dot', ''],
+  KN2: ['sight_small_dot', ''],
+  KN3: ['sight_tube_dot', ''],
+  KN4: ['sight_two_stage', ''],
+  KN5: ['sight_prism_4x', ''],
+  KN6: ['sight_prism', ''],
+  KN7: ['sight_pso', ''],
+  KN8: ['sight_open_reflex', ''],
+  KN9: ['sight_holographic', ''],
+  KN10: ['sight_long_scope', ''],
+  KN11: ['sight_short_scope', ''],
+  DN1: ['muzzle_compensator', ''],
+  DN2: ['muzzle_flash_hider', ''],
+  DN3: ['muzzle_suppressor', ''],
+  DN4: ['muzzle_brake', ''],
+  DN5: ['muzzle_duckbill', ''],
+  DN6: ['muzzle_extension', ''],
+  DN7: ['muzzle_breacher', ''],
+  DN8: ['muzzle_choke', ''],
+  DN9: ['muzzle_slotted', ''],
+  DN10: ['muzzle_perforated', ''],
+  NO1: ['barrel_long', 'wpn_colt_python'],
+  NO2: ['barrel_long', 'wpn_desert_eagle'],
+  NO3: ['barrel_long', 'wpn_uzi'],
+  NO4: ['barrel_long', 'wpn_p90'],
+  NO5: ['barrel_long', 'wpn_aug'],
+  NO6: ['barrel_long', 'wpn_m134'],
+  NO7: ['barrel_short', 'wpn_hai_nong'],
+  NO8: ['barrel_short', 'wpn_aug'],
+  NO9: ['barrel_short', 'wpn_m134'],
+  NO10: ['barrel_medium', 'wpn_colt_python'],
+  NO11: ['barrel_medium', 'wpn_aug'],
+  BA1: ['stock_pistol_folding', 'wpn_glock_17'],
+  BA2: ['stock_fixed', 'wpn_mp5'],
+  BA3: ['stock_fixed', 'wpn_vector'],
+  BA4: ['stock_fixed', 'wpn_spas_12'],
+  BA5: ['stock_folding', 'wpn_mp5'],
+  BA6: ['stock_folding', 'wpn_remington_870'],
+  BA7: ['stock_folding', 'wpn_ak_47'],
+  BA8: ['stock_folding', 'wpn_svd'],
+  BA9: ['stock_folding', 'wpn_rpk'],
+  BA10: ['stock_wood', 'wpn_uzi'],
+  BA11: ['stock_twin_rod', 'wpn_scar_l'],
+  BA12: ['stock_skeleton', 'wpn_m4a1'],
+  BA13: ['stock_compact', 'wpn_m4a1'],
+  BA14: ['stock_aluminium', 'wpn_awm'],
+  BA15: ['stock_polymer', 'wpn_hai_nong'],
+  BA16: ['stock_polymer', 'wpn_remington_870'],
+  BA17: ['stock_polymer', 'wpn_kar98k'],
+  BA18: ['stock_polymer', 'wpn_svd'],
+  BA19: ['stock_polymer', 'wpn_rpk'],
+  BA20: ['stock_end_cap', 'wpn_mp5'],
+  BA21: ['stock_sliding', 'wpn_uzi'],
+  BA22: ['stock_sliding', 'wpn_vector'],
+  BA23: ['stock_sliding', 'wpn_ak_47'],
+  BA24: ['stock_sliding', 'wpn_scar_l'],
+  BA25: ['stock_sliding', 'wpn_m249'],
+  BA26: ['stock_grip_only', 'wpn_hai_nong'],
+  BA27: ['stock_grip_only', 'wpn_remington_870'],
+  BA28: ['stock_cheek_rest', 'wpn_aug'],
+  BA29: ['stock_thick_pad', 'wpn_p90'],
+  BA30: ['stock_mesh_pad', 'wpn_aug'],
+  BA31: ['stock_light_tube', 'wpn_m249'],
+  BA32: ['stock_boot', 'wpn_scar_l'],
+  BD1: ['magazine_long_10', 'wpn_desert_eagle'],
+  BD2: ['magazine_long_10', 'wpn_kar98k'],
+  BD3: ['magazine_long_10', 'wpn_awm'],
+  BD4: ['magazine_long_20', 'wpn_svd'],
+  BD5: ['magazine_long_25', 'wpn_uzi'],
+  BD6: ['magazine_long_32', 'wpn_uzi'],
+  BD7: ['magazine_long_33', 'wpn_glock_17'],
+  BD8: ['magazine_long_42', 'wpn_aug'],
+  BD9: ['magazine_short_17', 'wpn_vector'],
+  BD10: ['magazine_short_20', 'wpn_mp5'],
+  BD11: ['magazine_short_75', 'wpn_m249'],
+  BD12: ['magazine_small_30', 'wpn_m249'],
+  BD13: ['magazine_drum_400', 'wpn_m134'],
+  BD14: ['magazine_drum_50', 'wpn_glock_17'],
+  BD15: ['magazine_drum_50', 'wpn_vector'],
+  BD16: ['magazine_drum_60', 'wpn_mp5'],
+  BD17: ['magazine_drum_60', 'wpn_ak_47'],
+  BD18: ['magazine_drum_60', 'wpn_m4a1'],
+  BD19: ['magazine_drum_60', 'wpn_scar_l'],
+  BD20: ['magazine_drum_75', 'wpn_rpk'],
+  BD21: ['magazine_coupled_30', 'wpn_mp5'],
+  BD22: ['magazine_tube_7', 'wpn_remington_870'],
+};
 const aliases = [];
+const used = new Set();
 for (const item of stock.filter(row => row.nhom === 'phukien')) {
-  const ids = idsByName.get(item.ten);
-  if (!ids || ids.size !== 1) continue;
-  const [id] = ids;
-  if (used.has(id)) continue;
+  const [part, gun] = parts[item.id];
+  const id = 'item_att_' + part + (gun ? '_' + gun : '');
+  if (used.has(id)) throw new Error(id);
   used.add(id);
-  aliases.push(`\t[${q(item.id)}] = ${q('item_att_' + id)},`);
+  aliases.push(`\t[${q(item.id)}] = ${q(id)},`);
 }
 const aliasTarget = path.join(__dirname, '../../src/Shared/Data/ShopAttachmentCodes.luau');
 const aliasSource = ['--!strict', '-- Generated by tools/economy/xuat-hang-demo.js.', 'return {', ...aliases, '}', ''].join('\n');

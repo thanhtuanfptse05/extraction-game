@@ -18,13 +18,13 @@ end
 -- Túi đồ mẫu: súng, dao, balo, ô thưa (1 và 5), ô an toàn, ô dùng nhanh.
 local function sampleInventory()
 	local inv = Inventory.new()
-	inv.equipment.gun1 = Inventory.newStack(defs.wpn_rifle_sample, 1, 20)
+	inv.equipment.gun1 = Inventory.newStack(defs.wpn_m4a1, 1, 20)
 	inv.equipment.melee = Inventory.newStack(defs.wpn_knife, 1)
-	inv.equipment.backpack = Inventory.newStack(defs.gear_backpack_sample, 1)
-	inv.cells[1] = Inventory.newStack(defs.ammo_rifle_sample, 90)
-	inv.cells[5] = Inventory.newStack(defs.med_bandage, 1)
+	inv.equipment.backpack = Inventory.newStack(defs.gear_backpack_bl5, 1)
+	inv.cells[1] = Inventory.newStack(defs.ammo_rifle_t1, 90)
+	inv.cells[5] = Inventory.newStack(defs.med_ct4, 1)
 	inv.safe[2] = Inventory.newStack(defs.item_old_watch, 1)
-	inv.quick[2] = Inventory.newStack(defs.med_bandage, 1)
+	inv.quick[2] = Inventory.newStack(defs.med_ct4, 1)
 	return inv
 end
 
@@ -102,8 +102,8 @@ return function(t)
 	t.test(
 		"ô rương kho: mở ra bảng khóa số, ghi lại khóa chuỗi, qua JSON giữ nguyên ô thưa và uid",
 		function()
-			local a = Inventory.newStack(defs.ammo_rifle_sample, 90)
-			local b = Inventory.newStack(defs.med_bandage, 1)
+			local a = Inventory.newStack(defs.ammo_rifle_t1, 90)
+			local b = Inventory.newStack(defs.med_ct4, 1)
 			local list, orphans = Profile.unpackCells(viaJson({ ["2"] = a, ["17"] = b }), 30)
 			t.eq(#orphans, 0)
 			t.eq(list[2].uid, a.uid)
@@ -126,7 +126,7 @@ return function(t)
 		function()
 			local a = Inventory.newStack(defs.item_parts, 1)
 			local b = Inventory.newStack(defs.item_bone, 1)
-			local c = Inventory.newStack(defs.med_bandage, 1)
+			local c = Inventory.newStack(defs.med_ct4, 1)
 			local list, orphans = Profile.unpackCells({ ["3"] = a, ["31"] = b, x = c }, 30)
 			t.eq(list[3].uid, a.uid)
 			t.eq(#orphans, 2)
@@ -151,7 +151,7 @@ return function(t)
 
 	t.test("hồ sơ mới bản 3: chưa có đồ, tiền 0, còn một lần nhận gói khởi đầu", function()
 		local data = Profile.template()
-		t.eq(Profile.VERSION, 3)
+		t.eq(Profile.VERSION, 4)
 		t.eq(data.body, nil)
 		t.eq(data.money, 0)
 		t.eq(data.starter.claim, true)
@@ -217,7 +217,7 @@ return function(t)
 			t.eq(back.safe[2].uid, inv.safe[2].uid)
 			t.eq(back.safe[1], nil)
 			t.eq(back.quick[2].uid, inv.quick[2].uid)
-			t.eq(back.quick[2].id, "med_bandage")
+			t.eq(back.quick[2].id, "med_ct4")
 			local before, after = Inventory.totals(inv), Inventory.totals(back)
 			for id, count in before do
 				t.eq(after[id], count, id)
@@ -240,7 +240,7 @@ return function(t)
 			local inv = sampleInventory()
 			local packed = viaJson(Profile.packInventory(inv))
 			packed.cells["7"] = { uid = "x1", id = "item_da_bi_xoa", count = 1 }
-			packed.cells["0"] = { uid = "x2", id = "med_bandage", count = 1 }
+			packed.cells["0"] = { uid = "x2", id = "med_ct4", count = 1 }
 			packed.equipment.wings = { uid = "x3", id = "wpn_knife", count = 1 }
 			local back, orphans = Profile.unpackInventory(packed, defs)
 			t.eq(#orphans, 3)
@@ -265,9 +265,9 @@ return function(t)
 				end
 				small[id] = def
 			end
-			change("ammo_rifle_sample", { stack = 40 })
+			change("ammo_rifle_t1", { stack = 40 })
 			change("gear_armor_t4", { durability = 10 })
-			change("gear_backpack_sample", { cells = 4 })
+			change("gear_backpack_bl5", { cells = 4 })
 			local back, orphans = Profile.unpackInventory(packed, small)
 			local problems = Inventory.validate(back, small, InventoryConfig.baseCells, InventoryConfig.safeCells)
 			t.eq(#problems, 0, table.concat(problems, "; "))
@@ -278,8 +278,8 @@ return function(t)
 				t.eq(after[id], count, id)
 			end
 			-- Balo không còn ô nào: phần thừa ra danh sách riêng, tổng vẫn đủ.
-			change("gear_backpack_sample", { cells = 0 })
-			change("ammo_rifle_sample", { stack = 10 })
+			change("gear_backpack_bl5", { cells = 0 })
+			change("ammo_rifle_t1", { stack = 10 })
 			back, orphans = Profile.unpackInventory(packed, small)
 			t.eq(#Inventory.validate(back, small, InventoryConfig.baseCells, InventoryConfig.safeCells), 0)
 			after = Inventory.totals(back)
@@ -342,18 +342,18 @@ return function(t)
 
 	t.test("nâng hồ sơ bản 2 lên bản 3: bỏ phím tắt dùng nhanh cũ, không mất món nào", function()
 		local body = Profile.packInventory(sampleInventory()) :: any
-		body.quick = { ["1"] = "med_bandage", ["3"] = "item_energy_drink" }
+		body.quick = { ["1"] = "med_ct4", ["3"] = "item_nu6" }
 		local old = Profile.template() :: any
 		old.version = 2
 		old.body = viaJson(body)
 		local ok, changed = Profile.migrate(old)
 		t.eq(ok, true)
 		t.eq(changed, true)
-		t.eq(old.version, 3)
+		t.eq(old.version, 4)
 		t.eq(next(old.body.quick), nil)
 		local back, orphans = Profile.unpackInventory(old.body, defs)
 		t.eq(#orphans, 0)
-		t.eq(back.cells[5].id, "med_bandage")
+		t.eq(back.cells[5].id, "med_ct4")
 		t.eq(next(back.quick), nil)
 	end)
 
@@ -361,13 +361,13 @@ return function(t)
 		"mở túi đồ: id phím tắt cũ trong ngăn dùng nhanh bị bỏ qua, ngăn ngoài giới hạn vào orphans",
 		function()
 			local packed = viaJson(Profile.packInventory(sampleInventory())) :: any
-			packed.quick["1"] = "med_bandage"
+			packed.quick["1"] = "med_ct4"
 			packed.quick["9"] = packed.quick["2"]
 			packed.quick["2"] = nil
 			local back, orphans = Profile.unpackInventory(packed, defs)
 			t.eq(next(back.quick), nil)
 			t.eq(#orphans, 1)
-			t.eq(orphans[1].id, "med_bandage")
+			t.eq(orphans[1].id, "med_ct4")
 		end
 	)
 
@@ -520,13 +520,13 @@ return function(t)
 		local data = Profile.template()
 		local inv = sampleInventory()
 		for index = 1, 40 do
-			inv.cells[index] = Inventory.newStack(defs.ammo_rifle_sample, 120)
+			inv.cells[index] = Inventory.newStack(defs.ammo_rifle_t1, 120)
 		end
 		data.body = Profile.packInventory(inv)
 		for chest = 1, 20 do
 			local cells = {}
 			for index = 1, 60 do
-				cells[tostring(index)] = Inventory.newStack(defs.ammo_rifle_sample, 120)
+				cells[tostring(index)] = Inventory.newStack(defs.ammo_rifle_t1, 120)
 			end
 			data.chests[`c{chest}`] = { kind = "chest_sample", cells = cells }
 		end

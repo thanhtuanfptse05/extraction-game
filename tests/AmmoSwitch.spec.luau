@@ -22,7 +22,7 @@ return function(t)
 			[2] = stack("ammo_pistol_t1", 30),
 			[3] = stack("ammo_rifle_t2", 10),
 			[4] = stack("ammo_rifle_t4", 5),
-			[5] = stack("med_bandage", 1),
+			[5] = stack("med_ct4", 1),
 		}
 		local options = CombatMath.ammoOptions(cells, Items.byId, "rifle", nil, 0)
 		t.eq(#options, 2)
@@ -44,7 +44,7 @@ return function(t)
 		local inv = Inventory.new()
 		inv.cells[1] = stack("ammo_rifle_t2", 30)
 		inv.quick[1] = stack("ammo_rifle_t5", 20)
-		inv.quick[2] = stack("med_bandage", 1)
+		inv.quick[2] = stack("med_ct4", 1)
 		local options = CombatMath.ammoOptions(Inventory.carried(inv), Items.byId, "rifle", nil, 0)
 		t.eq(#options, 2)
 		t.eq(options[2].id, "ammo_rifle_t5")

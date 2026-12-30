@@ -39,10 +39,10 @@ return function(t)
 		t.eq(g.magLock, "starter")
 		t.eq(g.mag, 17)
 		t.eq(I.countOf(body, ammo), 43)
-		t.eq(I.countOf(body, "med_bandage"), 2)
+		t.eq(I.countOf(body, "med_ct4"), 2)
 		t.eq(body.equipment.armor.id, "gear_armor_t1")
 		t.eq(body.equipment.head.id, "gear_helmet_t1")
-		t.eq(body.equipment.backpack.id, "gear_backpack_small")
+		t.eq(body.equipment.backpack.id, "gear_backpack_bl1")
 	end)
 	t.test("Thiếu trận, rời trận, phát lại kết quả và chờ cả hai mốc", function()
 		local d = ready(1)
@@ -94,7 +94,7 @@ return function(t)
 		d.mailbox = kit
 		t.eq(R.eligible(d, inv, 0), false)
 		d.mailbox = {}
-		d.pendingSale = { I.newStack(Items.med_bandage, 1) }
+		d.pendingSale = { I.newStack(Items.med_ct4, 1) }
 		d.money = 411 - Shop.offer(assert(d.pendingSale)[1])
 		t.ok(R.eligible(d, inv, 0))
 		d.money += 1
@@ -124,7 +124,7 @@ return function(t)
 		inv.cells[2] = I.newStack(Items[ammo], 4)
 		local before = R.snapshot(inv)
 		inv = I.new()
-		inv.safe[1] = I.newStack(Items.med_bandage, 1)
+		inv.safe[1] = I.newStack(Items.med_ct4, 1)
 		R.finish(d, "a", "dead", 50, before, inv)
 		t.eq(
 			assert(d.relief, "history").recent[1].profit,

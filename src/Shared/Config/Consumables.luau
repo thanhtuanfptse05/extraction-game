@@ -68,10 +68,10 @@ local NONE = table.freeze({} :: { string })
 -- Bảng thông số D-112 cho 15 đồ cứu thương (CT1–CT15), 4 đồ nhanh (CN1–CN4).
 Consumables.meds = table.freeze({
 	-- 15 đồ cứu thương CT1–CT15 (mã khớp danh mục GĐ4, TẠM)
-	med_gauze = { durability = 50, duration = 3, healMax = 0, healRate = 0, cures = BLEED, stamina = 0 },
-	med_splint = { durability = 70, duration = 5, healMax = 0, healRate = 0, cures = FRAC, stamina = 0 },
-	med_painkillers = { durability = 60, duration = 2.5, healMax = 0, healRate = 0, cures = TRAUMA, stamina = 0 },
-	med_bandage = { durability = 50, duration = 4, healMax = 50, healRate = 10, cures = NONE, stamina = 0 },
+	med_ct1 = { durability = 50, duration = 3, healMax = 0, healRate = 0, cures = BLEED, stamina = 0 },
+	med_ct2 = { durability = 70, duration = 5, healMax = 0, healRate = 0, cures = FRAC, stamina = 0 },
+	med_ct3 = { durability = 60, duration = 2.5, healMax = 0, healRate = 0, cures = TRAUMA, stamina = 0 },
+	med_ct4 = { durability = 50, duration = 4, healMax = 50, healRate = 10, cures = NONE, stamina = 0 },
 	med_ct5 = {
 		durability = 30,
 		duration = 2,
@@ -90,7 +90,7 @@ Consumables.meds = table.freeze({
 		cures = BLEED,
 		stamina = 0,
 	},
-	med_first_aid = {
+	med_ct7 = {
 		durability = 130,
 		duration = 4,
 		healMax = 0,
@@ -124,7 +124,7 @@ Consumables.meds = table.freeze({
 		cures = BLEED_TRAUMA,
 		stamina = 0,
 	},
-	med_trauma_kit = {
+	med_ct11 = {
 		durability = 240,
 		duration = 5,
 		healMax = 0,
@@ -156,7 +156,7 @@ Consumables.meds = table.freeze({
 		cures = BLEED_TRAUMA,
 		stamina = 100,
 	},
-	med_surgical_kit = {
+	med_ct15 = {
 		durability = 340,
 		duration = 7,
 		healMax = 100,
@@ -263,11 +263,10 @@ Consumables.stims = table.freeze({
 	},
 } :: { [string]: StimSpec })
 
--- Đồ uống có kèm buff giảm 30% thể lực chạy/lăn trong 30s (NU6, NU7, bản mẫu cũ item_energy_drink).
+-- Đồ uống có kèm buff giảm 30% thể lực chạy/lăn trong 30s (NU6, NU7).
 Consumables.energyDrinks = table.freeze({
-
 	item_nu7 = true,
-	item_energy_drink = true,
+	item_nu6 = true,
 })
 
 return table.freeze(Consumables)

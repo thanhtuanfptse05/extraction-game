@@ -157,9 +157,9 @@ return function(t)
 	)
 
 	t.test("súng lục cầm lên nhanh hơn súng máy, súng tỉa ồn và xa hơn súng lục", function()
-		local pistol = Weapons.guns.wpn_pistol_sample
-		local mg = Weapons.guns.wpn_mg_sample
-		local sniper = Weapons.guns.wpn_sniper_sample
+		local pistol = Weapons.guns.wpn_glock_17
+		local mg = Weapons.guns.wpn_m249
+		local sniper = Weapons.guns.wpn_awm
 		t.ok(pistol.drawTime < mg.drawTime)
 		t.ok(sniper.noise > pistol.noise)
 		t.ok(sniper.falloff.start > pistol.falloff.start)

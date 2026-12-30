@@ -7,7 +7,7 @@ local LootTables = require("../src/Shared/Data/LootTables")
 local Items = require("../src/Shared/Data/Items")
 local RaidLayout = require("../src/Shared/Util/RaidLayout")
 
-local rifle = Weapons.guns.wpn_rifle_sample
+local rifle = Weapons.guns.wpn_m4a1
 
 return function(t)
 	t.test("trúng đầu tăng 50%", function()
@@ -113,13 +113,13 @@ return function(t)
 		local stacks = LootRoll.roll({
 			id = "loot_test",
 			rolls = { min = 1, max = 1 },
-			entries = { { item = "ammo_rifle_sample", weight = 1, min = 10, max = 25 } },
-			guaranteed = { { item = "wpn_rifle_sample", count = 1 } },
+			entries = { { item = "ammo_rifle_t1", weight = 1, min = 10, max = 25 } },
+			guaranteed = { { item = "wpn_m4a1", count = 1 } },
 		}, function(a, _b)
 			return a
 		end)
-		t.eq(stacks[1].id, "wpn_rifle_sample")
-		t.eq(stacks[2].id, "ammo_rifle_sample")
+		t.eq(stacks[1].id, "wpn_m4a1")
+		t.eq(stacks[2].id, "ammo_rifle_t1")
 		t.eq(stacks[2].count, 10)
 	end)
 

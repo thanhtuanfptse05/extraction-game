@@ -43,18 +43,18 @@ return function(t)
 			t.eq((info.ratio :: any).max, 60)
 			t.eq(info.count, nil)
 
-			local gun = make("wpn_rifle_sample")
+			local gun = make("wpn_m4a1")
 			gun.mag = 24
-			local gunInfo = BagView.cell(defs.wpn_rifle_sample, gun, 30)
+			local gunInfo = BagView.cell(defs.wpn_m4a1, gun, 30)
 			t.eq(gunInfo.chip, nil)
 			t.eq(gunInfo.rank, nil, "súng không có vạch bậc (D-020)")
 			t.eq((gunInfo.ratio :: any).value, 24)
 
-			local ammo = BagView.cell(defs.ammo_rifle_sample, make("ammo_rifle_sample", 120))
+			local ammo = BagView.cell(defs.ammo_rifle_t1, make("ammo_rifle_t1", 120))
 			t.eq(ammo.count, 120)
 			t.eq(ammo.chip, 1)
 
-			local bandage = BagView.cell(defs.med_bandage, make("med_bandage"))
+			local bandage = BagView.cell(defs.med_ct4, make("med_ct4"))
 			t.eq(bandage.chip, nil, "đồ y tế chỉ có vạch bậc, không có số cấp trên ô")
 			t.ok(bandage.rank ~= nil)
 			t.eq(bandage.count, nil)
@@ -81,7 +81,7 @@ return function(t)
 			t.eq(kinds.value.value, defs.gear_armor_t4.value)
 			t.eq(kinds.rank, nil)
 
-			local med = BagView.rows(defs.med_bandage, make("med_bandage"))
+			local med = BagView.rows(defs.med_ct4, make("med_ct4"))
 			local medKinds = {}
 			for _, row in med do
 				medKinds[row.kind] = row
@@ -106,7 +106,7 @@ return function(t)
 	t.test("đoán kéo thả không đổi túi thật", function()
 		local inv = Inventory.new()
 		inv.cells[1] = make("gear_armor_t2")
-		inv.cells[2] = make("ammo_rifle_sample", 50)
+		inv.cells[2] = make("ammo_rifle_t1", 50)
 		local before = Inventory.totals(inv)
 		local ctx = ctxOf(inv)
 		t.ok(BagView.canMove(ctx, "cell", 1, "equip", "armor"))
@@ -126,8 +126,8 @@ return function(t)
 
 	t.test("nút bảng giữa: ô balo, ô trang bị, vật chứa", function()
 		local inv = Inventory.new()
-		inv.cells[1] = make("ammo_rifle_sample", 50)
-		inv.cells[2] = make("med_bandage")
+		inv.cells[1] = make("ammo_rifle_t1", 50)
+		inv.cells[2] = make("med_ct4")
 		inv.cells[3] = make("gear_armor_t3")
 		inv.equipment.armor = make("gear_armor_t1")
 		local crate = { make("gear_helmet_t2"), make("item_bone") }
@@ -163,10 +163,10 @@ return function(t)
 	t.test("balo hết ô: Lấy bị khóa có lý do, Tách bị khóa; đếm món chưa lấy được", function()
 		local inv = Inventory.new()
 		for index = 1, BASE do
-			inv.cells[index] = make("med_bandage")
+			inv.cells[index] = make("med_ct4")
 		end
-		inv.cells[1] = make("ammo_rifle_sample", 50)
-		local crate = { make("item_bone"), make("ammo_rifle_sample", 10), make("item_teeth") }
+		inv.cells[1] = make("ammo_rifle_t1", 50)
+		local crate = { make("item_bone"), make("ammo_rifle_t1", 10), make("item_teeth") }
 		local ctx = ctxOf(inv, crate)
 		local bone = names(BagView.actions(ctx, "container", 1))
 		t.ok(not bone.take.enabled)
@@ -181,7 +181,7 @@ return function(t)
 
 	t.test("cởi balo khi đồ không vừa số ô mới thì bị khóa, có lý do", function()
 		local inv = Inventory.new()
-		inv.equipment.backpack = make("gear_backpack_large")
+		inv.equipment.backpack = make("gear_backpack_bl8")
 		local cells = Inventory.cellCount(inv, defs, BASE)
 		t.ok(cells > BASE + 1)
 		for index = 1, BASE + 1 do
@@ -194,13 +194,13 @@ return function(t)
 
 	t.test("xác lính: món trang bị vào hàng ô trang bị, còn lại là balo của xác", function()
 		local items = {
-			make("ammo_rifle_sample", 38),
+			make("ammo_rifle_t1", 38),
 			make("gear_helmet_t3"),
 			make("gear_armor_t5"),
-			make("wpn_rifle_sample"),
-			make("wpn_pistol_sample"),
+			make("wpn_m4a1"),
+			make("wpn_glock_17"),
 			make("gear_armor_t2"),
-			make("med_bandage"),
+			make("med_ct4"),
 		}
 		local layout = BagView.bodyLayout(items, defs)
 		t.eq(layout.equipment.head, 2)
@@ -319,11 +319,11 @@ return function(t)
 			t.eq(BagView.quickKey(6), 9)
 			t.eq(BagView.quickKey(7), 0)
 			local inv = Inventory.new()
-			inv.quick[1] = make("med_bandage")
+			inv.quick[1] = make("med_ct4")
 			local inQuick = names(BagView.actions(ctxOf(inv), "quick", 1))
 			t.ok(inQuick.use ~= nil and inQuick.drop ~= nil)
-			inv.equipment.rig = make("gear_rig_standard")
-			inv.quick[6] = make("med_gauze")
+			inv.equipment.rig = make("gear_rig_tn3a")
+			inv.quick[6] = make("med_ct1")
 			for index = 1, BASE do
 				inv.cells[index] = make("item_parts")
 			end
@@ -337,7 +337,7 @@ return function(t)
 		end
 	)
 	t.test("túi đeo ngực: chip +N số ngăn, dòng số ngăn trong thẻ món", function()
-		local def = Items.byId.gear_rig_heavy
+		local def = Items.byId.gear_rig_tn5a
 		local stack = Inventory.newStack(def, 1)
 		local info = BagView.cell(def, stack, nil)
 		t.eq(info.plus, def.pouches)
@@ -346,7 +346,7 @@ return function(t)
 			kinds[row.kind] = row.value
 		end
 		t.eq(kinds.pouches, def.pouches)
-		t.eq(BagView.cell(Items.byId.med_bandage, Inventory.newStack(Items.byId.med_bandage, 1), nil).plus, nil)
+		t.eq(BagView.cell(Items.byId.med_ct4, Inventory.newStack(Items.byId.med_ct4, 1), nil).plus, nil)
 	end)
 
 	t.test(
@@ -354,14 +354,14 @@ return function(t)
 		function()
 			local inv = Inventory.new()
 			for slot = 1, Config.quickSlots do
-				inv.quick[slot] = Inventory.newStack(Items.byId.med_gauze, 1)
+				inv.quick[slot] = Inventory.newStack(Items.byId.med_ct1, 1)
 			end
-			inv.cells[1] = Inventory.newStack(Items.byId.med_bandage, 1)
+			inv.cells[1] = Inventory.newStack(Items.byId.med_ct4, 1)
 			inv.cells[2] = Inventory.newStack(Items.byId.item_old_watch, 1)
 			local ctx = { inv = inv, defs = Items.byId, baseCells = 6, safeCells = 2 }
 			t.eq(BagView.quickMoveNotice(ctx, "cell", 1), "bag.quick_full")
 			t.eq(BagView.quickMoveNotice(ctx, "cell", 2), nil)
-			t.eq(inv.cells[1].id, "med_bandage", "chỉ xem, không đổi túi đồ")
+			t.eq(inv.cells[1].id, "med_ct4", "chỉ xem, không đổi túi đồ")
 		end
 	)
 
@@ -372,7 +372,7 @@ return function(t)
 			inv.cells[1] = make("gear_armor_t4")
 			inv.cells[2] = make("wpn_knife")
 			local rack = Inventory.new()
-			rack.equipment.backpack = make("gear_backpack_small")
+			rack.equipment.backpack = make("gear_backpack_bl1")
 			local ctx: any = ctxOf(inv)
 			ctx.rack = rack
 			t.ok(BagView.canMove(ctx, "cell", 1, "rack", "armor"), "giáp lên ô giáp của giá")
@@ -390,9 +390,9 @@ return function(t)
 		"món ở mọi loại chỗ tìm đúng bảng, kể cả giá treo (chọn món trên giá thì hiện thông tin)",
 		function()
 			local inv = Inventory.new()
-			inv.cells[1] = make("med_bandage", 2)
-			local worn = make("med_bandage", 1)
-			local chest = { items = { make("med_bandage", 3) } }
+			inv.cells[1] = make("med_ct4", 2)
+			local worn = make("med_ct4", 1)
+			local chest = { items = { make("med_ct4", 3) } }
 			local rack = { items = {}, rack = { equipment = { armor = worn } } } :: any
 			t.eq(BagView.stackIn(inv, nil, "cell", 1), inv.cells[1])
 			t.eq(BagView.stackIn(inv, chest, "container", 1), chest.items[1])

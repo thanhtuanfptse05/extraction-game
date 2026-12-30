@@ -18,13 +18,7 @@ local presets: { [string]: TuningSets.Preset? } = {}
 local mountedCache: { [string]: { [string]: Entry } } = {}
 local listeners: { (string) -> () } = {}
 
--- Mã khẩu thật của một mã súng (mã mẫu cũ trỏ về khẩu mang cùng model).
-function LiveGuns.real(id: string): string
-	return Weapons.alias[id] or id
-end
-
 local function mounted(id: string, parts: { [string]: string }): Entry?
-	local real = LiveGuns.real(id)
 	local keys: { string } = {}
 	for _, slot in Types.ATTACHMENT_SLOTS do
 		local choice = parts[slot]
@@ -33,17 +27,17 @@ local function mounted(id: string, parts: { [string]: string }): Entry?
 		end
 	end
 	local key = table.concat(keys, ";")
-	local cache = mountedCache[real]
+	local cache = mountedCache[id]
 	if not cache then
 		cache = {}
-		mountedCache[real] = cache
+		mountedCache[id] = cache
 	end
 	local entry = cache[key]
 	if entry then
 		return entry
 	end
-	local preset = presets[real]
-	local gun, look = GunTuning.build(real, { parts = parts, edits = if preset then preset.edits else {} })
+	local preset = presets[id]
+	local gun, look = GunTuning.build(id, { parts = parts, edits = if preset then preset.edits else {} })
 	if gun then
 		entry = { gun = gun, look = look }
 		cache[key] = entry
@@ -56,13 +50,13 @@ function LiveGuns.get(id: string?, parts: { [string]: string }?): Types.GunDef?
 	if id == nil then
 		return nil
 	end
-	local entry = if parts then mounted(id, parts) else entries[LiveGuns.real(id)]
+	local entry = if parts then mounted(id, parts) else entries[id]
 	return if entry then entry.gun else Weapons.guns[id]
 end
 
 -- Phụ kiện đang lắp (khe và lựa chọn của Models/GunParts); nil là như model gốc.
 function LiveGuns.look(id: string, parts: { [string]: string }?): { [string]: string }?
-	local entry = if parts then mounted(id, parts) else entries[LiveGuns.real(id)]
+	local entry = if parts then mounted(id, parts) else entries[id]
 	return if entry then entry.look else nil
 end
 

@@ -1306,171 +1306,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Lục {name}",
 		context = "Gợi ý phím dưới tâm ngắm; {name} là tên vật chứa",
 	},
-	["item.ammo_mg_t1.name"] = {
-		en = "Machine gun ammo, tier 1",
-		vi = "Đạn súng máy cấp 1",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_mg_t3.name"] = {
-		en = "Machine gun ammo, tier 3",
-		vi = "Đạn súng máy cấp 3",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_mg_t5.name"] = {
-		en = "Machine gun ammo, tier 5",
-		vi = "Đạn súng máy cấp 5",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_pistol_t1.name"] = {
-		en = "Pistol ammo, tier 1",
-		vi = "Đạn súng lục cấp 1",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_pistol_t3.name"] = {
-		en = "Pistol ammo, tier 3",
-		vi = "Đạn súng lục cấp 3",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_pistol_t5.name"] = {
-		en = "Pistol ammo, tier 5",
-		vi = "Đạn súng lục cấp 5",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_sample.name"] = {
-		en = "Rifle ammo, tier 1",
-		vi = "Đạn súng trường cấp 1",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_t2.name"] = {
-		en = "Rifle ammo, tier 2",
-		vi = "Đạn súng trường cấp 2",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_t3.name"] = {
-		en = "Rifle ammo, tier 3",
-		vi = "Đạn súng trường cấp 3",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_t4.name"] = {
-		en = "Rifle ammo, tier 4",
-		vi = "Đạn súng trường cấp 4",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_t5.name"] = {
-		en = "Rifle ammo, tier 5",
-		vi = "Đạn súng trường cấp 5",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_t6.name"] = {
-		en = "Rifle ammo, tier 6",
-		vi = "Đạn súng trường cấp 6",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_rifle_t7.name"] = {
-		en = "Rifle ammo, tier 7",
-		vi = "Đạn súng trường cấp 7",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_shotgun_t1.name"] = {
-		en = "Shotgun shells, tier 1",
-		vi = "Đạn súng săn cấp 1",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_shotgun_t3.name"] = {
-		en = "Shotgun shells, tier 3",
-		vi = "Đạn súng săn cấp 3",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_shotgun_t5.name"] = {
-		en = "Shotgun shells, tier 5",
-		vi = "Đạn súng săn cấp 5",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_smg_t1.name"] = {
-		en = "SMG ammo, tier 1",
-		vi = "Đạn tiểu liên cấp 1",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_smg_t3.name"] = {
-		en = "SMG ammo, tier 3",
-		vi = "Đạn tiểu liên cấp 3",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_smg_t5.name"] = {
-		en = "SMG ammo, tier 5",
-		vi = "Đạn tiểu liên cấp 5",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_sniper_t1.name"] = {
-		en = "Sniper ammo, tier 1",
-		vi = "Đạn bắn tỉa cấp 1",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_sniper_t3.name"] = {
-		en = "Sniper ammo, tier 3",
-		vi = "Đạn bắn tỉa cấp 3",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.ammo_sniper_t5.name"] = {
-		en = "Sniper ammo, tier 5",
-		vi = "Đạn bắn tỉa cấp 5",
-		context = "Tên đạn: loại đạn và cấp xuyên giáp (D-020)",
-	},
-	["item.gear_armor_t1.name"] = {
-		en = "Body armor, tier 1",
-		vi = "Giáp thân cấp 1",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_armor_t2.name"] = {
-		en = "Body armor, tier 2",
-		vi = "Giáp thân cấp 2",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_armor_t3.name"] = {
-		en = "Body armor, tier 3",
-		vi = "Giáp thân cấp 3",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_armor_t4.name"] = {
-		en = "Body armor, tier 4",
-		vi = "Giáp thân cấp 4",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_armor_t5.name"] = {
-		en = "Body armor, tier 5",
-		vi = "Giáp thân cấp 5",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_armor_t6.name"] = {
-		en = "Body armor, tier 6",
-		vi = "Giáp thân cấp 6",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_armor_t7.name"] = {
-		en = "Body armor, tier 7",
-		vi = "Giáp thân cấp 7",
-		context = "Tên giáp thân và cấp giáp (D-019)",
-	},
-	["item.gear_backpack_large.name"] = {
-		en = "Large backpack",
-		vi = "Balo lớn",
-		context = "Tên balo",
-	},
-	["item.gear_backpack_sample.name"] = {
-		en = "Medium backpack",
-		vi = "Balo vừa",
-		context = "Tên balo",
-	},
-	["item.gear_backpack_small.name"] = {
-		en = "Small backpack",
-		vi = "Balo nhỏ",
-		context = "Tên balo",
-	},
-	["item.gear_backpack_xl.name"] = {
-		en = "Expedition backpack",
-		vi = "Balo rất lớn",
-		context = "Tên balo",
-	},
 	["item.gear_flashlight.name"] = {
 		en = "Flashlight",
 		vi = "Đèn pin",
@@ -1480,126 +1315,6 @@ local Strings: { [string]: Entry } = {
 		en = "Headlamp cap",
 		vi = "Mũ có đèn",
 		context = "Mũ đặc biệt có đèn, đội ở ô đội đầu (D-014)",
-	},
-	["item.gear_helmet_t1.name"] = {
-		en = "Helmet, tier 1",
-		vi = "Giáp đầu cấp 1",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_helmet_t2.name"] = {
-		en = "Helmet, tier 2",
-		vi = "Giáp đầu cấp 2",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_helmet_t3.name"] = {
-		en = "Helmet, tier 3",
-		vi = "Giáp đầu cấp 3",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_helmet_t4.name"] = {
-		en = "Helmet, tier 4",
-		vi = "Giáp đầu cấp 4",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_helmet_t5.name"] = {
-		en = "Helmet, tier 5",
-		vi = "Giáp đầu cấp 5",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_helmet_t6.name"] = {
-		en = "Helmet, tier 6",
-		vi = "Giáp đầu cấp 6",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_helmet_t7.name"] = {
-		en = "Helmet, tier 7",
-		vi = "Giáp đầu cấp 7",
-		context = "Tên giáp đầu và cấp giáp (D-019)",
-	},
-	["item.gear_repair_armor_t1.name"] = {
-		en = "Armor repair kit, tier 1",
-		vi = "Đồ sửa giáp thân cấp 1",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_armor_t2.name"] = {
-		en = "Armor repair kit, tier 2",
-		vi = "Đồ sửa giáp thân cấp 2",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_armor_t3.name"] = {
-		en = "Armor repair kit, tier 3",
-		vi = "Đồ sửa giáp thân cấp 3",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_armor_t4.name"] = {
-		en = "Armor repair kit, tier 4",
-		vi = "Đồ sửa giáp thân cấp 4",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_armor_t5.name"] = {
-		en = "Armor repair kit, tier 5",
-		vi = "Đồ sửa giáp thân cấp 5",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_armor_t6.name"] = {
-		en = "Armor repair kit, tier 6",
-		vi = "Đồ sửa giáp thân cấp 6",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_armor_t7.name"] = {
-		en = "Armor repair kit, tier 7",
-		vi = "Đồ sửa giáp thân cấp 7",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t1.name"] = {
-		en = "Helmet repair kit, tier 1",
-		vi = "Đồ sửa giáp đầu cấp 1",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t2.name"] = {
-		en = "Helmet repair kit, tier 2",
-		vi = "Đồ sửa giáp đầu cấp 2",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t3.name"] = {
-		en = "Helmet repair kit, tier 3",
-		vi = "Đồ sửa giáp đầu cấp 3",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t4.name"] = {
-		en = "Helmet repair kit, tier 4",
-		vi = "Đồ sửa giáp đầu cấp 4",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t5.name"] = {
-		en = "Helmet repair kit, tier 5",
-		vi = "Đồ sửa giáp đầu cấp 5",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t6.name"] = {
-		en = "Helmet repair kit, tier 6",
-		vi = "Đồ sửa giáp đầu cấp 6",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_repair_helmet_t7.name"] = {
-		en = "Helmet repair kit, tier 7",
-		vi = "Đồ sửa giáp đầu cấp 7",
-		context = "Tên đồ sửa giáp (D-019, D-055)",
-	},
-	["item.gear_rig_heavy.name"] = {
-		en = "Heavy chest rig",
-		vi = "Túi đeo ngực lớn",
-		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
-	},
-	["item.gear_rig_light.name"] = {
-		en = "Light chest rig",
-		vi = "Túi đeo ngực nhỏ",
-		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
-	},
-	["item.gear_rig_standard.name"] = {
-		en = "Standard chest rig",
-		vi = "Túi đeo ngực vừa",
-		context = "Tên túi đeo ngực (thêm ngăn dùng nhanh)",
 	},
 	["item.item_antique_vase.name"] = {
 		en = "Antique vase",
@@ -1626,11 +1341,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Máy ảnh",
 		context = "Đồ loot bán được",
 	},
-	["item.item_canned_food.name"] = {
-		en = "Canned food",
-		vi = "Đồ hộp",
-		context = "Food item: restores hunger and some thirst",
-	},
 	["item.item_cash_bundle.name"] = {
 		en = "Cash bundle",
 		vi = "Bó tiền",
@@ -1646,25 +1356,10 @@ local Strings: { [string]: Entry } = {
 		vi = "Băng keo",
 		context = "Vật liệu chế tạo",
 	},
-	["item.item_energy_drink.name"] = {
-		en = "Energy drink",
-		vi = "Nước tăng lực",
-		context = "Đồ hồi thể lực",
-	},
 	["item.item_fabric.name"] = {
 		en = "Fabric",
 		vi = "Vải",
 		context = "Vật liệu chế tạo",
-	},
-	["item.item_gemstone.name"] = {
-		en = "Gemstone",
-		vi = "Đá quý",
-		context = "Đồ loot bán được",
-	},
-	["item.item_gold_bar.name"] = {
-		en = "Gold bar",
-		vi = "Vàng thỏi",
-		context = "Đồ loot bán được",
 	},
 	["item.item_gold_necklace.name"] = {
 		en = "Gold necklace",
@@ -1674,11 +1369,6 @@ local Strings: { [string]: Entry } = {
 	["item.item_gold_ring.name"] = {
 		en = "Gold ring",
 		vi = "Nhẫn vàng",
-		context = "Đồ loot bán được",
-	},
-	["item.item_gold_watch.name"] = {
-		en = "Gold watch",
-		vi = "Đồng hồ vàng",
 		context = "Đồ loot bán được",
 	},
 	["item.item_hard_drive.name"] = {
@@ -1735,46 +1425,6 @@ local Strings: { [string]: Entry } = {
 		en = "USB drive",
 		vi = "USB",
 		context = "Đồ loot bán được",
-	},
-	["item.item_water_bottle.name"] = {
-		en = "Water bottle",
-		vi = "Chai nước",
-		context = "Food item: restores thirst and some stamina",
-	},
-	["item.med_bandage.name"] = {
-		en = "First aid pouch",
-		vi = "Túi cứu thương",
-		context = "Đồ hồi máu",
-	},
-	["item.med_first_aid.name"] = {
-		en = "First aid kit",
-		vi = "Hộp cứu thương",
-		context = "Đồ hồi máu đắt",
-	},
-	["item.med_gauze.name"] = {
-		en = "Gauze",
-		vi = "Gạc cầm máu",
-		context = "Chữa chảy máu (D-021)",
-	},
-	["item.med_painkillers.name"] = {
-		en = "Painkillers",
-		vi = "Thuốc giảm đau",
-		context = "Chữa đau, chấn thương mức 2 (D-021)",
-	},
-	["item.med_splint.name"] = {
-		en = "Splint",
-		vi = "Nẹp xương",
-		context = "Chữa gãy xương (D-021)",
-	},
-	["item.med_surgical_kit.name"] = {
-		en = "Surgical kit",
-		vi = "Bộ phẫu thuật",
-		context = "Chữa mọi trạng thái xấu trong một lần dùng (D-021)",
-	},
-	["item.med_trauma_kit.name"] = {
-		en = "Trauma kit",
-		vi = "Bộ chữa vết thương",
-		context = "Chữa vết thương nặng, chấn thương mức 3 (D-021)",
 	},
 	["item.wpn_ak_47.name"] = {
 		en = "AK-47",
@@ -1836,11 +1486,6 @@ local Strings: { [string]: Entry } = {
 		vi = "M4A1",
 		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
-	["item.wpn_mg_sample.name"] = {
-		en = "Sample machine gun",
-		vi = "Súng máy mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
-	},
 	["item.wpn_mp5.name"] = {
 		en = "MP5",
 		vi = "MP5",
@@ -1851,20 +1496,10 @@ local Strings: { [string]: Entry } = {
 		vi = "P90",
 		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
 	},
-	["item.wpn_pistol_sample.name"] = {
-		en = "Sample pistol",
-		vi = "Súng lục mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
-	},
 	["item.wpn_remington_870.name"] = {
 		en = "Remington 870",
 		vi = "Remington 870",
 		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
-	},
-	["item.wpn_rifle_sample.name"] = {
-		en = "Sample assault rifle",
-		vi = "Súng trường mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
 	["item.wpn_rpk.name"] = {
 		en = "RPK",
@@ -1875,21 +1510,6 @@ local Strings: { [string]: Entry } = {
 		en = "SCAR-L",
 		vi = "SCAR-L",
 		context = "Tên súng, giữ nguyên ở mọi ngôn ngữ",
-	},
-	["item.wpn_shotgun_sample.name"] = {
-		en = "Sample shotgun",
-		vi = "Súng săn mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
-	},
-	["item.wpn_smg_sample.name"] = {
-		en = "Sample SMG",
-		vi = "Tiểu liên mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
-	},
-	["item.wpn_sniper_sample.name"] = {
-		en = "Sample sniper rifle",
-		vi = "Súng bắn tỉa mẫu",
-		context = "Tên súng trên ô đồ và màn lục đồ (tên tạm, tên thật đặt ở vòng thiết kế map)",
 	},
 	["item.wpn_spas_12.name"] = {
 		en = "SPAS-12",

@@ -82,8 +82,8 @@ return function(t)
 		end
 	end)
 
-	t.test("độ bền chỉ có ở giáp, giáp đầu, mũ đặc biệt, đèn", function()
-		local allowed = { armor = true, helmet = true, headgear = true, light = true }
+	t.test("độ bền chỉ có ở giáp, giáp đầu, mũ đặc biệt, đèn và thuốc", function()
+		local allowed = { armor = true, helmet = true, headgear = true, light = true, med = true }
 		for id, def in Items.byId do
 			if def.durability ~= nil then
 				t.ok(allowed[def.kind] == true and def.durability > 0, `{id}: không được có độ bền`)
@@ -289,7 +289,8 @@ return function(t)
 					cured[status] = true
 				end
 			end
-			if use and use.cureAll then
+			if use and use.cures and #use.cures == 4 then
+				t.ok(not table.find(use.cures, "stun"))
 				cureAll += 1
 			end
 			if def.kind == "med" and use and (use.health or 0) > 0 and not use.cureAll then

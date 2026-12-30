@@ -119,9 +119,9 @@ return function(t)
 			t.eq(outDup, "aborted")
 			t.eq(data.money, 150)
 
-			-- Lấp đầy balo rồi trả q2 (thưởng med_bandage) -> tràn sang mailbox
+			-- Lấp đầy balo rồi trả q2 (thưởng med_ct4) -> tràn sang mailbox
 			for i = 1, InventoryConfig.baseCells do
-				inv.cells[i] = Inventory.newStack(Items.byId.med_bandage, 1)
+				inv.cells[i] = Inventory.newStack(Items.byId.med_ct4, 1)
 			end
 			t.eq(
 				runTx(data, inv, "accept_q2", function(tx)
@@ -139,7 +139,7 @@ return function(t)
 				"ok"
 			)
 			t.eq(#data.mailbox, 1)
-			t.eq(data.mailbox[1].id, "med_bandage")
+			t.eq(data.mailbox[1].id, "med_ct4")
 			t.eq(data.progress.level, 2)
 			t.eq(data.progress.skillPoints, 1)
 			t.eq(data.progress.xp, 50)

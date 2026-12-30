@@ -57,22 +57,22 @@ return function(t)
 	end)
 
 	t.test("sửa thừa: điểm thừa ở lại trong đồ sửa", function()
-		local inv = wearing(4, 60) -- giáp cấp 4 tối đa 70, thiếu 10
-		inv.cells[1] = kit(4, nil) -- còn nguyên 30 điểm
+		local inv = wearing(4, 55) -- giáp cấp 4 tối đa 65, thiếu 10
+		inv.cells[1] = kit(4, 30) -- còn 30 điểm
 		local plan, reason = RepairKit.plan(inv, defs.gear_repair_armor_t4, defs, tuning)
 		t.ok(plan ~= nil, reason)
 		assert(plan, "có kế hoạch")
 		t.eq(plan.slot, "armor")
-		-- Dùng 10 điểm cho chỗ thiếu 10; độ bền tối đa giảm 1 nên giáp về 69/69.
+		-- Dùng 10 điểm cho chỗ thiếu 10; độ bền tối đa giảm 1 nên giáp về 64/64.
 		t.ok(
-			near(plan.repair.durability, 69) and near(plan.repair.maxDurability, 69),
+			near(plan.repair.durability, 64) and near(plan.repair.maxDurability, 64),
 			"đầy tới mức tối đa mới"
 		)
 		t.ok(near(plan.pointsLeft, 20), `còn {plan.pointsLeft}`)
 		local usedUp = RepairKit.apply(inv, plan)
 		t.eq(usedUp, false)
 		t.ok(near(inv.equipment.armor.durability, plan.repair.durability), "giáp nhận độ bền mới")
-		t.ok(near(inv.equipment.armor.maxDurability, 70 - 10 * tuning.repairMaxLoss), "độ bền tối đa giảm")
+		t.ok(near(inv.equipment.armor.maxDurability, 65 - 10 * tuning.repairMaxLoss), "độ bền tối đa giảm")
 		t.ok(near(inv.cells[1].points, 20), "đồ sửa còn 20 điểm")
 		t.eq(#problems(inv), 0, table.concat(problems(inv), "; "))
 
@@ -89,22 +89,22 @@ return function(t)
 	t.test(
 		"đồ sửa thấp hơn giáp 1 cấp: hồi ít hơn 1/3 cho mỗi điểm, điểm còn lại tính theo điểm đã dùng",
 		function()
-			local inv = wearing(5, 70) -- giáp cấp 5 tối đa 80, thiếu 10
+			local inv = wearing(5, 65) -- giáp cấp 5 tối đa 75, thiếu 10
 			inv.cells[1] = kit(4, nil)
 			local plan = RepairKit.plan(inv, defs.gear_repair_armor_t4, defs, tuning)
 			assert(plan, "sửa được")
 			-- Chỗ thiếu 10 cần 15 điểm (mỗi điểm hồi 2/3); phần mất tối đa nhân 4/3.
 			t.ok(
-				near(plan.repair.maxDurability, 80 - 10 * tuning.repairMaxLoss * 4 / 3),
+				near(plan.repair.maxDurability, 75 - 10 * tuning.repairMaxLoss * 4 / 3),
 				"mất tối đa nhiều hơn 1/3"
 			)
 			t.ok(near(plan.repair.durability, plan.repair.maxDurability), "đầy tới mức tối đa mới")
-			t.ok(near(plan.pointsLeft, 15), `còn {plan.pointsLeft}`)
+			t.ok(near(plan.pointsLeft, 55), `còn {plan.pointsLeft}`)
 		end
 	)
 
 	t.test("không dùng được thì báo lý do và không đổi gì", function()
-		local inv = wearing(4, 70) -- còn nguyên
+		local inv = wearing(4, 65) -- còn nguyên
 		inv.cells[1] = kit(4, nil)
 		local plan, reason = RepairKit.plan(inv, defs.gear_repair_armor_t4, defs, tuning)
 		t.eq(plan, nil)
@@ -203,11 +203,11 @@ return function(t)
 
 	t.test("điểm sửa sai bị validate bắt", function()
 		local inv = wearing(3, 10)
-		inv.cells[1] = kit(3, 31)
+		inv.cells[1] = kit(3, defs.gear_repair_armor_t3.repair.points + 1)
 		t.ok(#problems(inv) > 0, "quá số điểm của đồ sửa")
 		inv.cells[1] = kit(3, 0)
 		t.ok(#problems(inv) > 0, "0 điểm thì đồ sửa phải mất")
-		inv.cells[1] = Inventory.newStack(defs.ammo_rifle_sample, 10)
+		inv.cells[1] = Inventory.newStack(defs.ammo_rifle_t1, 10)
 		inv.cells[1].points = 3
 		t.ok(#problems(inv) > 0, "món không phải đồ sửa không có điểm")
 	end)
@@ -236,7 +236,7 @@ return function(t)
 		})
 		t.eq(outcome, "aborted")
 		t.eq(inv.equipment.armor.durability, 20)
-		t.eq(inv.equipment.armor.maxDurability, 70)
+		t.eq(inv.equipment.armor.maxDurability, 65)
 		t.eq(inv.cells[1].points, 25)
 	end)
 

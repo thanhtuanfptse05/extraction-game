@@ -64,7 +64,7 @@ return function(t)
 			local watch = make("item_old_watch", 1)
 			chest.cells["4"] = watch
 			chest.cells["31"] = make("item_old_watch", 1) -- ngoài 30 ô
-			chest.cells["x"] = make("item_canned_food", 1)
+			chest.cells["x"] = make("item_da9", 1)
 			local list, orphans, limit = Stash.open(chest, RoomObjects.byId)
 			t.eq(limit, 30)
 			t.eq(list[4].uid, watch.uid, "đúng món")
@@ -117,10 +117,10 @@ return function(t)
 		"đạn xếp chồng như balo: gộp vào chồng cùng loại trước, phần thừa sang ô trống",
 		function()
 			local chest = Stash.new("chest_basic")
-			local stackMax = defs.ammo_rifle_sample.stack
-			chest.cells["3"] = make("ammo_rifle_sample", stackMax - 10)
+			local stackMax = defs.ammo_rifle_t1.stack
+			chest.cells["3"] = make("ammo_rifle_t1", stackMax - 10)
 			local inv = Inventory.new()
-			inv.cells[2] = make("ammo_rifle_sample", 30)
+			inv.cells[2] = make("ammo_rifle_t1", 30)
 			local list, _, limit = Stash.open(chest, RoomObjects.byId)
 			t.ok(InventoryMove.put(context(inv, list, limit), "cell", 2))
 			Stash.save(chest, list)
@@ -132,9 +132,9 @@ return function(t)
 
 	t.test("đồ mác khóa không gộp với đồ thường trong rương", function()
 		local chest = Stash.new("chest_basic")
-		chest.cells["1"] = make("ammo_rifle_sample", 10)
+		chest.cells["1"] = make("ammo_rifle_t1", 10)
 		local inv = Inventory.new()
-		local locked = make("ammo_rifle_sample", 10)
+		local locked = make("ammo_rifle_t1", 10)
 		locked.lock = "starter"
 		inv.cells[1] = locked
 		local list, _, limit = Stash.open(chest, RoomObjects.byId)
@@ -185,9 +185,9 @@ return function(t)
 			-- Hai lượt: rương vừa mở từ hồ sơ, và rương đã ghi lại một lần sau giao dịch xong.
 			for _, savedOnce in { false, true } do
 				local chest = Stash.new("chest_basic")
-				chest.cells["1"] = make("ammo_rifle_sample", 20)
+				chest.cells["1"] = make("ammo_rifle_t1", 20)
 				local inv = Inventory.new()
-				inv.cells[1] = make("ammo_rifle_sample", 30)
+				inv.cells[1] = make("ammo_rifle_t1", 30)
 				local before = totals(inv, chest)
 				local list, _, limit = Stash.open(chest, RoomObjects.byId, defs)
 				if savedOnce then
@@ -214,15 +214,15 @@ return function(t)
 		"Data hạ số chồng: chồng cũ trong rương tách sang ô trống, hết ô thì trả về để cất riêng",
 		function()
 			local chest = Stash.new("chest_basic")
-			local max = defs.ammo_rifle_sample.stack
-			chest.cells["1"] = make("ammo_rifle_sample", max * 2 + 5)
+			local max = defs.ammo_rifle_t1.stack
+			chest.cells["1"] = make("ammo_rifle_t1", max * 2 + 5)
 			local list, orphans, limit = Stash.open(chest, RoomObjects.byId, defs)
 			t.eq(#orphans, 0)
 			t.eq(list[1].count, max)
 			t.eq(list[2].count, max)
 			t.eq(list[3].count, 5)
 			for index = 1, limit do
-				chest.cells[tostring(index)] = make("ammo_rifle_sample", if index == 1 then max + 5 else max)
+				chest.cells[tostring(index)] = make("ammo_rifle_t1", if index == 1 then max + 5 else max)
 			end
 			list, orphans = Stash.open(chest, RoomObjects.byId, defs)
 			t.eq(#orphans, 1)

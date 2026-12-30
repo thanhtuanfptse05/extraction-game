@@ -6,7 +6,6 @@ local RunService = game:GetService("RunService")
 
 local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
-local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -54,11 +53,7 @@ function Controller.authorize(guns: DevMenu.Section, onOpen: () -> ()): DevMenu.
 	return made
 end
 
-function Controller:Init()
-	if inDev then
-		Items.enableDevLoot()
-	end
-end
+function Controller:Init() end
 
 function Controller:Start()
 	if not inDev then

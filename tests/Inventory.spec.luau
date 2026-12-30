@@ -43,27 +43,27 @@ end
 
 local function kitInventory()
 	return Inventory.fromKit(Kit, defs, BASE, function(id: string): number?
-		return if id == "wpn_rifle_sample" then 30 else nil
+		return if id == "wpn_m4a1" then 30 else nil
 	end)
 end
 
 return function(t)
-	t.test("bộ đồ mẫu: đủ món, 20 ô, sức mang thêm 15 kg", function()
+	t.test("bộ đồ mẫu: đủ món, 19 ô, sức mang thêm 13 kg", function()
 		local inv = kitInventory()
 		t.eq(#Inventory.validate(inv, defs, BASE), 0)
-		t.eq(Inventory.cellCount(inv, defs, BASE), 20)
-		t.eq(Inventory.capacity(inv, defs, 30), 45)
-		t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 90)
-		t.eq(Inventory.countOf(inv, "med_bandage"), 2)
+		t.eq(Inventory.cellCount(inv, defs, BASE), 19)
+		t.eq(Inventory.capacity(inv, defs, 30), 43)
+		t.eq(Inventory.countOf(inv, "ammo_rifle_t1"), 90)
+		t.eq(Inventory.countOf(inv, "med_ct4"), 2)
 		t.eq(inv.equipment.gun1.mag, 30)
-		-- Gói 7 món (GĐ2, bản vẽ 4a): 90 viên = 1 ô (120 một ô), 2 băng, 2 đồ hộp, 2 chai nước = 7 ô
+		-- Gói 7 món (GĐ2, bản vẽ 4a): 90 viên = 1 ô (120 một ô), 2 CT4, 1 chồng đồ hộp, 1 chồng nước = 5 ô
 		local used = 0
 		for _ in inv.cells do
 			used += 1
 		end
-		t.eq(used, 7)
-		t.eq(Inventory.countOf(inv, "item_canned_food"), 2)
-		t.eq(Inventory.countOf(inv, "item_water_bottle"), 2)
+		t.eq(used, 5)
+		t.eq(Inventory.countOf(inv, "item_da9"), 2)
+		t.eq(Inventory.countOf(inv, "item_nu2"), 2)
 	end)
 
 	t.test("không balo chỉ có 6 ô, đầy thì không nhặt thêm", function()
@@ -74,7 +74,7 @@ return function(t)
 
 	t.test("đạn xếp chồng tối đa 120 một ô", function()
 		local inv = Inventory.new()
-		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 250), 250)
+		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 250), 250)
 		t.eq(inv.cells[1].count, 120)
 		t.eq(inv.cells[2].count, 120)
 		t.eq(inv.cells[3].count, 10)
@@ -82,18 +82,18 @@ return function(t)
 
 	t.test("số lượng sai bị từ chối", function()
 		local inv = Inventory.new()
-		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 0), 0)
-		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_sample", -5), 0)
-		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 1.5), 0)
+		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 0), 0)
+		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_t1", -5), 0)
+		t.eq(Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 1.5), 0)
 		t.eq(Inventory.add(inv, defs, BASE, "khong_co", 1), 0)
 	end)
 
 	t.test("thay đạn lấy đúng số viên, ô trống thì xóa", function()
 		local inv = Inventory.new()
-		Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 70)
-		t.eq(Inventory.consume(inv, "ammo_rifle_sample", 25), 25)
-		t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 45)
-		t.eq(Inventory.consume(inv, "ammo_rifle_sample", 100), 45)
+		Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 70)
+		t.eq(Inventory.consume(inv, "ammo_rifle_t1", 25), 25)
+		t.eq(Inventory.countOf(inv, "ammo_rifle_t1"), 45)
+		t.eq(Inventory.consume(inv, "ammo_rifle_t1", 100), 45)
 		t.eq(next(inv.cells), nil)
 	end)
 
@@ -107,8 +107,8 @@ return function(t)
 	t.test("lấy từ vật chứa: không vừa hết thì phần dư ở lại, giữ uid", function()
 		local inv = Inventory.new()
 		Inventory.add(inv, defs, BASE, "item_parts", 5)
-		Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 100) -- ô thứ 6, còn chỗ cho 20 viên
-		local container = { make("ammo_rifle_sample", 60) }
+		Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 100) -- ô thứ 6, còn chỗ cho 20 viên
+		local container = { make("ammo_rifle_t1", 60) }
 		local uid = container[1].uid
 		local before = sum(Inventory.totals(inv), containerTotals(container))
 		local moved = Inventory.takeFrom(container, 1, inv, defs, BASE)
@@ -120,7 +120,7 @@ return function(t)
 
 	t.test("súng lấy từ xác vào ô súng trống, giữ số đạn trong băng", function()
 		local inv = Inventory.new()
-		local container = { make("wpn_rifle_sample", 1, 12) }
+		local container = { make("wpn_m4a1", 1, 12) }
 		t.eq(Inventory.takeFrom(container, 1, inv, defs, BASE), 1)
 		t.eq(inv.equipment.gun1.mag, 12)
 		t.eq(#container, 0)
@@ -141,11 +141,11 @@ return function(t)
 
 	t.test("trang bị và tháo: đổi chỗ, không mất món nào", function()
 		local inv = kitInventory()
-		Inventory.add(inv, defs, BASE, "wpn_rifle_sample", 1)
+		Inventory.add(inv, defs, BASE, "wpn_m4a1", 1)
 		local before = Inventory.totals(inv)
 		local cell = 0
 		for index, stack in inv.cells do
-			if stack.id == "wpn_rifle_sample" then
+			if stack.id == "wpn_m4a1" then
 				cell = index
 			end
 		end
@@ -164,9 +164,9 @@ return function(t)
 		end
 		local inv = kitInventory()
 		local container = {
-			make("ammo_rifle_sample", 45),
-			make("wpn_rifle_sample", 1, 5),
-			make("gear_backpack_sample", 1),
+			make("ammo_rifle_t1", 45),
+			make("wpn_m4a1", 1, 5),
+			make("gear_backpack_bl5", 1),
 			make("item_meat", 1),
 		}
 		local before = sum(Inventory.totals(inv), containerTotals(container))
@@ -233,7 +233,7 @@ return function(t)
 				end
 			end)
 			t.ok(found, "đồng hồ giữ uid khi vào túi")
-			local ammo = make("ammo_rifle_sample", 10)
+			local ammo = make("ammo_rifle_t1", 10)
 			Inventory.takeFrom({ ammo }, 1, inv, defs, BASE)
 			local ammoUids = 0
 			Inventory.each(inv, function(stack)
@@ -242,30 +242,26 @@ return function(t)
 				end
 			end)
 			t.eq(ammoUids, 0, "10 viên gộp vào chồng 90 viên, uid của 10 viên mất")
-			t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 100)
+			t.eq(Inventory.countOf(inv, "ammo_rifle_t1"), 100)
 		end
 	)
 
 	t.test("mác khóa: đồ khóa không gộp chồng với đồ thường", function()
 		local inv = Inventory.new()
-		Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 50)
-		local locked = make("ammo_rifle_sample", 30)
+		Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 50)
+		local locked = make("ammo_rifle_t1", 30)
 		locked.lock = "starter"
 		local moved, placed = Inventory.insert(inv, defs, BASE, locked)
 		t.eq(moved, 30)
 		t.ok(placed, "nằm riêng một ô")
 		local stacks = 0
 		for _, stack in inv.cells do
-			if stack.id == "ammo_rifle_sample" then
+			if stack.id == "ammo_rifle_t1" then
 				stacks += 1
 			end
 		end
 		t.eq(stacks, 2)
-		t.eq(
-			Inventory.room(inv, defs, BASE, "ammo_rifle_sample"),
-			70 + 4 * 120,
-			"chồng khóa không tính chỗ trống"
-		)
+		t.eq(Inventory.room(inv, defs, BASE, "ammo_rifle_t1"), 70 + 4 * 120, "chồng khóa không tính chỗ trống")
 	end)
 
 	-- Món mẫu cho nhóm chưa có trong Data (giáp, mũ, đèn): chỉ dùng trong test.
@@ -334,17 +330,17 @@ return function(t)
 
 	t.test("ô an toàn: không chứa món trang bị và đèn; chứa đạn; chết vẫn giữ", function()
 		local inv = Inventory.new()
-		inv.safe[1] = make("ammo_rifle_sample", 120)
+		inv.safe[1] = make("ammo_rifle_t1", 120)
 		t.eq(#Inventory.validate(inv, defs, BASE, 2), 0)
 		inv.safe[2] = Inventory.newStack(extra.item_light_test, 1)
 		t.ok(#Inventory.validate(inv, extra, BASE, 2) > 0, "đèn không được vào ô an toàn")
 		inv.safe[2] = make("wpn_knife", 1)
 		t.ok(#Inventory.validate(inv, defs, BASE, 2) > 0, "dao không được vào ô an toàn")
 		inv.safe[2] = nil
-		inv.safe[3] = make("med_bandage", 1)
+		inv.safe[3] = make("med_ct4", 1)
 		t.ok(#Inventory.validate(inv, defs, BASE, 2) > 0, "chỉ có 2 ô an toàn")
-		t.ok(not Inventory.safeAllows(defs.gear_backpack_sample))
-		t.ok(Inventory.safeAllows(defs.med_bandage))
+		t.ok(not Inventory.safeAllows(defs.gear_backpack_bl5))
+		t.ok(Inventory.safeAllows(defs.med_ct4))
 	end)
 
 	t.test("kiểm túi đồ bắt được uid trùng và độ bền sai", function()
@@ -364,7 +360,7 @@ return function(t)
 		local inv = kitInventory()
 		t.eq(Inventory.ammoCount(inv, defs, "rifle"), 90)
 		t.eq(Inventory.ammoCount(inv, defs, "pistol"), 0)
-		t.eq(Inventory.pickAmmo(inv, defs, "rifle", nil), "ammo_rifle_sample")
+		t.eq(Inventory.pickAmmo(inv, defs, "rifle", nil), "ammo_rifle_t1")
 		t.eq(Inventory.pickAmmo(inv, defs, "pistol", nil), nil)
 	end)
 
@@ -372,7 +368,7 @@ return function(t)
 	t.test("copyStack giữ mọi trường của một món", function()
 		local full = {
 			uid = "u1",
-			id = "wpn_rifle_sample",
+			id = "wpn_m4a1",
 			count = 1,
 			mag = 12,
 			magAmmo = "ammo_rifle_t3",
@@ -395,18 +391,18 @@ return function(t)
 	-- nên không biết băng đang chứa đạn cấp nào.
 	t.test("bộ đồ mẫu nạp sẵn băng thì ghi đạn trong băng", function()
 		local inv = Inventory.fromKit(Kit, defs, BASE, function(id: string): (number?, string?)
-			if id == "wpn_rifle_sample" then
-				return 30, "ammo_rifle_sample"
+			if id == "wpn_m4a1" then
+				return 30, "ammo_rifle_t1"
 			end
 			return nil, nil
 		end)
 		t.eq(inv.equipment.gun1.mag, 30)
-		t.eq(inv.equipment.gun1.magAmmo, "ammo_rifle_sample")
+		t.eq(inv.equipment.gun1.magAmmo, "ammo_rifle_t1")
 		t.eq(inv.equipment.melee.magAmmo, nil)
 	end)
 
 	t.test("đạn cấp thấp nhất của một loại đạn", function()
-		t.eq(Inventory.lowestAmmo(defs, "rifle"), "ammo_rifle_sample")
+		t.eq(Inventory.lowestAmmo(defs, "rifle"), "ammo_rifle_t1")
 		t.eq(Inventory.lowestAmmo(defs, "pistol"), "ammo_pistol_t1")
 		t.eq(Inventory.lowestAmmo(defs, "laser"), nil)
 	end)

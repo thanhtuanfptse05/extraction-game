@@ -1,6 +1,8 @@
 # Tiến độ và việc tiếp theo
 
-**31/12/2026, 01:42 · Tạm dừng theo Tuán tại 08.03 · 41/97 đạt.** Mốc xanh 9532ddf. Đang ghép 9c2cb03, CX-052 cho CT4 và quà dùng chung med_bandage (50 HP). Lune 849/851. Khi tiếp tục, đối chiếu tests/Data.spec.luau dòng 89 (độ bền thuốc) và 302 (chữa hết) với D-112, kiểm tra tương thích hồ sơ cũ, ngưỡng thể lực, chạy lại các cổng và thử Studio. Chưa nghiệm thu 08.03–08.06. Đã dọn QA06.rbxl, còn hai build chuẩn của 08.02.
+**45/97 · Đã kiểm nhóm 08 theo CX-043. Tiếp theo 09.01 · Bày sạp.**
+
+CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 
 [08.02](demos/GD4-tich-hop-08.02.md) đạt theo CX-043. Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương.
 
@@ -10,9 +12,9 @@
 
 [06.04](demos/GD4-tich-hop-06.04.md) đạt theo CX-043. Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP.
 
-[06.03](demos/GD4-tich-hop-06.03.md) đạt theo CX-043. Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP.
+[06.03](demos/GD4-tich-hop-06.03.md) đạt theo CX-043. Túi 32/32, nhận thưởng hai lần chỉ tăng một CT4 trong hòm, 300 tiền và 100 XP.
 
-[06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3.
+[06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. CX-053 thay luật mẫu. Hàng cơ bản không khóa quan hệ.
 
 [06.01](demos/GD4-tich-hop-06.01.md) đạt theo CX-043. Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07.
 

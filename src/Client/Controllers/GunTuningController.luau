@@ -127,7 +127,7 @@ function GunTuningController:Start()
 	CombatController.onState(function(incoming)
 		local def = if incoming.item then Items.byId[incoming.item] else nil
 		local weapon = def and def.weapon
-		heldGun = if weapon and Weapons.guns[weapon] then LiveGuns.real(weapon) else nil
+		heldGun = if weapon and Weapons.guns[weapon] then weapon else nil
 		refreshTag()
 	end)
 	Net.event("TuneState").OnClientEvent:Connect(onState)

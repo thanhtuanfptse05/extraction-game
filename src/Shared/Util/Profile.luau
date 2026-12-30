@@ -19,7 +19,7 @@ type Stack = Types.Stack
 
 local Profile = {}
 
-Profile.VERSION = 3
+Profile.VERSION = 4
 
 export type Stats = {
 	extracted: number, -- TẠM (phiếu G2.1): số trận đã rút, để kiểm phần lưu
@@ -206,6 +206,7 @@ local STEPS: { [number]: (data: { [string]: any }) -> () } = {
 	[1] = addV2,
 	-- Bản 2 lên 3: bỏ phím tắt dùng nhanh cũ (id món), ngăn dùng nhanh giờ chứa đồ thật.
 	[2] = addV3,
+	[3] = require("./LegacyItems"),
 }
 
 -- Đưa hồ sơ vừa tải về đúng bản hiện tại.
@@ -467,14 +468,18 @@ function Profile.unpackInventory(
 	end
 	-- Ngăn dùng nhanh chứa đồ thật từ hợp đồng v5. Hồ sơ cũ ghi id món (phím tắt, không phải đồ): bỏ qua.
 	local quickLimit = Inventory.quickCount(inv, defs)
+	local excess: { Stack } = {}
 	for key, stack in quick do
 		local index = slotIndex(key)
 		if usable(stack) and index and index <= quickLimit and inv.quick[index] == nil then
 			inv.quick[index] = Inventory.copyStack(stack)
+		elseif usable(stack) and index and index > quickLimit and index <= InventoryConfig.quickMax then
+			table.insert(excess, Inventory.copyStack(stack))
 		elseif type(stack) == "table" then
 			table.insert(orphans, stack)
 		end
 	end
+	settle(inv.cells, Inventory.cellCount(inv, defs, InventoryConfig.baseCells), excess, orphans)
 	fit(inv, defs, orphans)
 	return inv, orphans
 end

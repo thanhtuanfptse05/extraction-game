@@ -1,7 +1,7 @@
 --!strict
 -- Quy ước ID cho mọi thứ trong game: snake_case, bắt đầu bằng tiền tố theo loại.
 -- Tên model trong Roblox và tên file asset trùng với ID.
--- Ví dụ: wpn_rifle_sample, enemy_soldier_basic, prop_loot_crate, char_player
+-- Ví dụ: wpn_m4a1, enemy_soldier_basic, prop_loot_crate, char_player
 
 local Ids = {}
 

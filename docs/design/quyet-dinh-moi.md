@@ -73,3 +73,13 @@ Lấy giá băng gạc, nẹp, giảm đau và bộ phẫu thuật. Hồi máu T
 > Dùng chung med_bandage cho CT4 và quà, đều hồi 50 HP theo D-112
 
 Dùng thông số D-112 cho CT1–CT15 và CN1–CN4 trên mã vật phẩm thật. Giữ mác khóa từng món.
+
+## CX-053 · 08.03 · Danh mục GĐ4 thay vật phẩm demo
+
+> tiếp tục, và bối cảnh là mấy cái mã cũ là ban đầu tạo ra đồ demo thôi, nên là lẽ ra phải xóa hết chúng đi, và ta sẽ chỉ lấy đồ chuẩn gốc là đợt cập nhật hàng loạt GĐ4 thiết kế item ý.
+
+> tôi nhớ là đâu có khóa bất kỳ đồ cơ bản nào đâu, chỉ có các đồ kiểu đặc biệt, sự kiện các thứ mới bị khóa hay yêu cầu quan hệ thôi mà ? ( và hiện tại thì là chưa có trong bể item )
+
+Lấy danh mục và thông số GĐ4 làm chuẩn. CT4 của CX-052 dùng cùng một mã cho quầy, chế tạo và quà. Không khóa đồ cơ bản theo quan hệ. Bỏ thưởng mở khẩu mẫu ở 06.02, giữ tăng quan hệ. Giữ giới hạn giao dịch của quà CX-049. Không xóa hồ sơ.
+
+> xóa item demo hết đi, đổi chúng sang đúng đợt mới.

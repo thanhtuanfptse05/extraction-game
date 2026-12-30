@@ -13,7 +13,7 @@ return function(t)
 		local mail = {}
 		bag.cells[1] = Inventory.newStack(fabric, 1)
 		for i = 2, Config.baseCells do
-			bag.cells[i] = Inventory.newStack(Items.byId.med_gauze, 1)
+			bag.cells[i] = Inventory.newStack(Items.byId.med_ct1, 1)
 		end
 		local places = {
 			{ kind = "inventory", name = "body", ref = bag },
@@ -28,7 +28,7 @@ return function(t)
 					if not Craft.consume(tx, { [fabric.id] = 2 }, { bag.cells, chest }, batches) then
 						return false, "materials"
 					end
-					Craft.deliver(tx, { med_painkillers = 3 }, bag, mail, batches)
+					Craft.deliver(tx, { med_ct3 = 3 }, bag, mail, batches)
 					return true, nil
 				end,
 			})
@@ -42,7 +42,7 @@ return function(t)
 		for _, stack in mail do
 			received += stack.count
 		end
-		t.eq(received + Inventory.countOf(bag, "med_painkillers"), 6)
+		t.eq(received + Inventory.countOf(bag, "med_ct3"), 6)
 		t.ok(received > 0)
 	end)
 end

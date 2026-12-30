@@ -1,0 +1,2085 @@
+{
+  "baseBeforeAndAfter": [
+    {
+      "label": "hp",
+      "mode": "Server",
+      "value": {
+        "active": [],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ct4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 50,
+          "uid": "fee5a63f0b54480e80dda2cc93725d37",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ct4 1s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 50,
+          "uid": "fee5a63f0b54480e80dda2cc93725d37",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "base catalog",
+      "mode": "Server",
+      "value": {
+        "items": 540,
+        "stock": 305,
+        "old": false,
+        "ct4": 66,
+        "glock": "weapons",
+        "parts": 86
+      }
+    },
+    {
+      "label": "base catalog",
+      "mode": "Client",
+      "value": {
+        "items": 540,
+        "stock": 305,
+        "old": false,
+        "ct4": 66,
+        "glock": "weapons",
+        "parts": 86
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [],
+        "pending": 44.67406800002209,
+        "hp": 45.325931549072266,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [],
+        "pending": 21.172064999991562,
+        "hp": 68.82793426513672,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "injury",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 18.51336400002765,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_cn4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "0162c342b00847178fac540ca9b0cd61",
+          "count": 1,
+          "id": "med_cn4",
+          "maxDurability": 120
+        },
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 18.51336400002765,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_cn4 1.65s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 2.6752740000665653,
+        "hp": 68.3622055053711,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "injury",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_cn4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "4c9d9197a9634c1686cb0af3e42952f6",
+          "count": 1,
+          "id": "med_cn4",
+          "maxDurability": 120
+        },
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_cn4 2.2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 53.28091049194336,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "hp",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ct4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 50,
+          "uid": "2ce5daf2440d4b3da7195edd3a202a54",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ct4 4.3s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "2ce5daf2440d4b3da7195edd3a202a54",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 17.338324000011198,
+        "hp": 82.66167449951172,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "2ce5daf2440d4b3da7195edd3a202a54",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 100,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "test",
+      "mode": "Server",
+      "value": {
+        "1": 100,
+        "2": 100
+      }
+    },
+    {
+      "label": "Use med_ct4 4.4s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "2ce5daf2440d4b3da7195edd3a202a54",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 100,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "injury",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_cn4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "960fd231f9074dbca42f2ede115e13cc",
+          "count": 1,
+          "id": "med_cn4",
+          "maxDurability": 120
+        },
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_cn4 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 45,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ct4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 50,
+          "uid": "63e6691ae49c42f0890ec443683b7065",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 45,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ct4 4.4s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 44.83036600002379,
+        "hp": 50.16963195800781,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 23.839039000013145,
+        "hp": 71.16095733642578,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 94.99999237060547,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ct4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 50,
+          "uid": "2813ea375e5444debe15790251c8945c",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 94.99999237060547,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ct4 1s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "med_ct4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 16,
+          "uid": "f74c17fb7b334066af0ba395f16c26ff",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 94.99999237060547,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 16,
+          "uid": "f74c17fb7b334066af0ba395f16c26ff",
+          "count": 1,
+          "id": "med_ct4",
+          "maxDurability": 50
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 94.99999237060547,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts5",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "09bafd52e72646939588b48c7633e5de",
+          "count": 1,
+          "id": "med_ts5"
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 94.99999237060547,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts5 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "09bafd52e72646939588b48c7633e5de",
+          "count": 1,
+          "id": "med_ts5"
+        },
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 94.99999237060547,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "base final",
+      "mode": "Server",
+      "value": {
+        "items": 540,
+        "stock": 305,
+        "old": false,
+        "ct4": 66,
+        "glock": "weapons",
+        "parts": 86
+      }
+    }
+  ],
+  "raid": [
+    {
+      "label": "raid catalog",
+      "mode": "Server",
+      "value": {
+        "items": 540,
+        "stock": 305,
+        "old": false,
+        "ct4": 66,
+        "glock": "weapons",
+        "parts": 86
+      }
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "e255ad7f33ac4652bd7752a22cc918aa",
+          "count": 90,
+          "id": "ammo_rifle_t1"
+        },
+        "active": [],
+        "pending": 0,
+        "hp": 100,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "injury",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "e255ad7f33ac4652bd7752a22cc918aa",
+          "count": 90,
+          "id": "ammo_rifle_t1"
+        },
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts5",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "bd23cde8d76b4f3a9e25573e3e5309bc",
+          "count": 1,
+          "id": "med_ts5"
+        },
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts5 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "bleeding",
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 77.96638488769531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts6",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "1f4d2a8e31aa4c3393d644ccc55730b0",
+          "count": 1,
+          "id": "med_ts6"
+        },
+        "active": [
+          "bleeding",
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 77.96638488769531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts6 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 75.93286895751953,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "injury",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts1",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "e4bd8848b3e0494da4defb694fb056af",
+          "count": 1,
+          "id": "med_ts1"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts1 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1.2,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts2",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "7901fc5773d5487f8739ce56d0f88b8c",
+          "count": 1,
+          "id": "med_ts2"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1.2,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts2 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts3",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "a79afac8aca04267a137b290196a363d",
+          "count": 1,
+          "id": "med_ts3"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts3 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.25,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "92ca102469aa4423b251b4b0e8900fc5",
+          "count": 1,
+          "id": "med_ts4"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.25,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts4 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts7",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "ed9f11489d834524915f09f779ebb8c0",
+          "count": 1,
+          "id": "med_ts7"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts7 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 0.85,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts8",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "cc7a3ead4b0a46bd8a6e84cd24dc6ced",
+          "count": 1,
+          "id": "med_ts8"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 0.85,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts8 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 0.85,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 0.85,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts9",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "9ca9be3db21d4b9cba85b1c19897d914",
+          "count": 1,
+          "id": "med_ts9"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 80,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 0.85,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 0.85,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts9 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.03315734863281,
+        "effects": {
+          "staminaMaxMul": 1.2,
+          "capacityMul": 1.35,
+          "reloadMul": 0.85,
+          "staminaRegenMul": 1.4,
+          "spreadMul": 0.85,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": true,
+          "painGuard": true,
+          "regenPerSec": 2
+        }
+      }
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 0.75,
+          "spreadMul": 1,
+          "fatigued": true,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ts3",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "5baeb737afb4444fae0bee987ce6b0ed",
+          "count": 1,
+          "id": "med_ts3"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 0.75,
+          "spreadMul": 1,
+          "fatigued": true,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ts3 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1.25,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 0.75,
+          "spreadMul": 1,
+          "fatigued": true,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "item_nu6",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "ef71a36540cc428dbc2c0bdd3897f3a3",
+          "count": 1,
+          "id": "item_nu6"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use item_nu6 1.4s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "item_nu7",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "uid": "28fbe56b45d94d6fb250336d9c35885f",
+          "count": 1,
+          "id": "item_nu7"
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use item_nu7 1.5s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 81.56648254394531,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "hp",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 60,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ct5",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "2664069145b344ec8d60feb4d9e41711",
+          "count": 1,
+          "id": "med_ct5",
+          "maxDurability": 30
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 60,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ct5 3.2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 15,
+          "uid": "2664069145b344ec8d60feb4d9e41711",
+          "count": 1,
+          "id": "med_ct5",
+          "maxDurability": 30
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 60,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_ct9",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 55,
+          "uid": "92e0dd1434bf49f7aa0e9947115c4b75",
+          "count": 1,
+          "id": "med_ct9",
+          "maxDurability": 55
+        },
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 60,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_ct9 3s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 33.796820799965644,
+        "hp": 66.20317840576172,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 0.7,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "advance",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture"
+        ],
+        "pending": 0,
+        "hp": 100,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "raid catalog",
+      "mode": "Client",
+      "value": {
+        "items": 540,
+        "stock": 305,
+        "old": false,
+        "ct4": 66,
+        "glock": "weapons",
+        "parts": 86
+      }
+    },
+    {
+      "label": "raid migration",
+      "mode": "Server",
+      "value": {
+        "bag": {
+          "durability": 50,
+          "id": "med_ct4",
+          "maxDurability": 50,
+          "uid": "old",
+          "count": 1,
+          "lock": "starter"
+        },
+        "version": 4,
+        "errors": [],
+        "orphans": 0,
+        "gun": {
+          "id": "wpn_m4a1",
+          "uid": "g",
+          "count": 1,
+          "magAmmo": "ammo_rifle_t1",
+          "mag": 4
+        }
+      }
+    },
+    {
+      "label": "Level 1 NPC checkout",
+      "mode": "Server",
+      "value": {
+        "blocked": [],
+        "purchased": 281
+      }
+    }
+  ],
+  "baseFinal": [
+    {
+      "label": "final catalog",
+      "mode": "Client",
+      "value": {
+        "items": 540,
+        "stock": 305,
+        "old": false,
+        "ct4": 66,
+        "glock": "weapons",
+        "parts": 86
+      }
+    },
+    {
+      "label": "injury",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "med_cn4",
+      "mode": "Server",
+      "value": {
+        "item": {
+          "durability": 30,
+          "uid": "1d6235a177e74daabf9c78796f289b54",
+          "count": 1,
+          "id": "med_cn4",
+          "maxDurability": 120
+        },
+        "active": [
+          "bleeding",
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 40,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "Use med_cn4 2s",
+      "mode": "Client",
+      "value": true
+    },
+    {
+      "label": "read",
+      "mode": "Server",
+      "value": {
+        "active": [
+          "fracture",
+          "pain",
+          "heavy_wound"
+        ],
+        "pending": 0,
+        "hp": 45,
+        "effects": {
+          "staminaMaxMul": 1,
+          "capacityMul": 1,
+          "reloadMul": 1,
+          "staminaRegenMul": 1,
+          "spreadMul": 1,
+          "fatigued": false,
+          "staminaCostMul": 1,
+          "clotting": false,
+          "painGuard": false,
+          "regenPerSec": 0
+        }
+      }
+    },
+    {
+      "label": "NPC offer vs economy",
+      "mode": "Server",
+      "value": 483
+    }
+  ]
+}

@@ -42,7 +42,7 @@ return function(t)
 			inv.equipment.gun2 = make("wpn_m4a1")
 			local gun = inv.equipment.gun1
 			local other = inv.equipment.gun2
-			local part = make("item_att_magazine_drum_60")
+			local part = make("item_att_magazine_drum_60_wpn_m4a1")
 			inv.cells[1] = part
 			t.eq((change(inv, gun, "magazine", part)), "ok")
 			t.eq(inv.cells[1], nil)
@@ -62,11 +62,11 @@ return function(t)
 		local inv = Inventory.new()
 		inv.equipment.gun1 = make("wpn_m4a1")
 		local gun = inv.equipment.gun1
-		local part = make("item_att_magazine_drum_60")
+		local part = make("item_att_magazine_drum_60_wpn_m4a1")
 		inv.cells[1] = part
 		t.eq((change(inv, gun, "magazine", part)), "ok")
 		gun.mag = 60
-		gun.magAmmo = "ammo_rifle_sample"
+		gun.magAmmo = "ammo_rifle_t1"
 		for index = 1, base - 1 do
 			inv.cells[index] = make("item_old_watch")
 		end

@@ -133,9 +133,9 @@ return function(t)
 	t.test("CX-049 · Nhận quà giữ đồ cũ trong kho, giá, hòm và ô an toàn", function()
 		local a = stores()
 		a.body.safe[1] = make("item_parts", 1, "starter")
-		a.chests.c1.cells["1"] = make("med_bandage", 1, "starter")
-		a.racks.r1.equipment.gun1 = make("wpn_rifle_sample", 1, "starter")
-		a.mailbox[1] = make("item_water_bottle", 1, "starter")
+		a.chests.c1.cells["1"] = make("med_ct4", 1, "starter")
+		a.racks.r1.equipment.gun1 = make("wpn_m4a1", 1, "starter")
+		a.mailbox[1] = make("item_nu2", 1, "starter")
 		local before = everything(a)
 		t.eq(claimTx(a), "ok")
 		local after = everything(a)
@@ -148,14 +148,14 @@ return function(t)
 		function()
 			local s = stores()
 			-- Balo lớn của người chơi đầy đồ thường, chiếm ô balo; gói không còn chỗ trên người.
-			s.body.equipment.backpack = make("gear_backpack_xl", 1)
+			s.body.equipment.backpack = make("gear_backpack_bl13", 1)
 			local cells = Inventory.cellCount(s.body, defs, BASE)
 			for index = 1, cells do
 				s.body.cells[index] = make("item_old_watch", 1)
 			end
-			s.body.equipment.rig = make("gear_rig_heavy", 1)
+			s.body.equipment.rig = make("gear_rig_tn5a", 1)
 			for index = 1, Inventory.quickCount(s.body, defs) do
-				s.body.quick[index] = make("item_canned_food", 1)
+				s.body.quick[index] = make("item_da9", 1)
 			end
 			s.body.safe[1] = make("item_parts", 1, "starter")
 			local before: { [string]: string } = {}

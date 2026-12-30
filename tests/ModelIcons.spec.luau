@@ -8,7 +8,16 @@ local Items = require("../src/Shared/Data/Items")
 local AttachmentItems = require("../src/Shared/Data/ItemGroups/AttachmentItems")
 
 -- Món còn chưa có model nên chưa có icon (bản vẽ 5a mục 4): ô hiện tên ngắn.
-local WITHOUT = { item_bone = true, item_meat = true, item_teeth = true, gear_flashlight = true, gear_headlamp = true }
+-- Hai kiện nội thất dùng tên từ RoomObjects, chưa có ảnh riêng.
+local WITHOUT = {
+	item_room_bed_basic = true,
+	item_room_rack_basic = true,
+	item_bone = true,
+	item_meat = true,
+	item_teeth = true,
+	gear_flashlight = true,
+	gear_headlamp = true,
+}
 
 local Uploaded = require("../src/Shared/Models/UploadedIcons")
 local Loot = require("../src/Shared/Data/DevLoot")
@@ -59,7 +68,7 @@ return function(t)
 	end)
 
 	t.test("icon món: mọi loại đạn, mọi cấp dùng hình của loại", function()
-		t.eq(Icons.keyOf("ammo_rifle_sample"), "ammo_rifle")
+		t.eq(Icons.keyOf("ammo_rifle_t1"), "ammo_rifle")
 		t.eq(Icons.keyOf("ammo_pistol_t3"), "ammo_pistol")
 		t.eq(Icons.keyOf("ammo_mg_t5"), "ammo_mg")
 		t.eq(Icons.keyOf("gear_rig_standard"), "gear_rig_standard")
@@ -74,7 +83,7 @@ return function(t)
 	t.test("icon món: mọi món có icon (Catalog hay Icons) trừ các món chưa có model", function()
 		for id, def in Items.byId do
 			local model = def.model or id
-			local has = (Catalog.byId[model] ~= nil and Catalog.byId[model].iconId ~= nil) or Icons.keyOf(id) ~= nil
+			local has = (Catalog.byId[model] ~= nil and Catalog.byId[model].iconId ~= nil) or Icons.image(id) ~= nil
 			if def.kind == "attachment" then
 				-- Phụ kiện được xem từ mesh; các lựa chọn chỉ có số hiện bằng tên.
 				local visual = AttachmentItems.visual(id)

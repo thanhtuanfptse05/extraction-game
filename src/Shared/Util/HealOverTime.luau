@@ -75,6 +75,7 @@ function HealOverTime.step(state: State, dt: number, health: number, maxHealth: 
 	-- Nếu nguồn nhanh nhất là đồ cứu thương, trừ phần đã hồi khỏi pool nhanh nhất đó.
 	if fastestIdx and fastestMedRate >= tsRate then
 		local pool = state.pools[fastestIdx]
+		gain = math.min(gain, pool.remaining)
 		pool.remaining -= gain
 		if pool.remaining <= 1e-4 then
 			table.remove(state.pools, fastestIdx)

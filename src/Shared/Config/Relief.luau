@@ -4,11 +4,11 @@ local Types = require("../Contracts/Types")
 local kit: Types.Kit = {
 	equipment = {
 		gun1 = "wpn_glock_17",
-		backpack = "gear_backpack_small",
+		backpack = "gear_backpack_bl1",
 		armor = "gear_armor_t1",
 		head = "gear_helmet_t1",
 	},
-	items = { { item = "ammo_pistol_t1", count = 43 }, { item = "med_bandage", count = 2 } },
+	items = { { item = "ammo_pistol_t1", count = 43 }, { item = "med_ct4", count = 2 } },
 }
 return {
 	kit = kit,
@@ -27,7 +27,7 @@ return {
 		{ item = "wpn_glock_17", count = 1 },
 		{ item = "ammo_pistol_t1", count = 23 },
 		{
-			item = "med_bandage",
+			item = "med_ct4",
 			count = 1,
 		},
 	},

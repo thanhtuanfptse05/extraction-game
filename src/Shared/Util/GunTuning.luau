@@ -152,7 +152,7 @@ end
 -- để menu có dòng đó.
 local function baseOf(gunId: string): Types.GunDef?
 	local source = Weapons.guns[gunId]
-	if source == nil or Weapons.alias[gunId] then
+	if source == nil then
 		return nil
 	end
 	local gun = GunStats.copy(source)

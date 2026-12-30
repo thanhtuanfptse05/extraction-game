@@ -108,7 +108,7 @@ local list: { QuestDef } = {
 		rewards = {
 			money = 300,
 			xp = 100,
-			items = { { id = "med_bandage", count = 1 } },
+			items = { { id = "med_ct4", count = 1 } },
 		},
 	},
 	{
@@ -197,9 +197,8 @@ local list: { QuestDef } = {
 		rewards = {
 			money = 600,
 			xp = 180,
-			items = { { id = "med_bandage", count = 1 } },
+			items = { { id = "med_ct4", count = 1 } },
 			standing = { npc = "weapons", level = 2 },
-			unlocks = { "wpn_pistol_sample" },
 		},
 	},
 	{
@@ -311,7 +310,7 @@ local list: { QuestDef } = {
 		rewards = {
 			money = 1200,
 			xp = 400,
-			items = { { id = "med_bandage", count = 2 } },
+			items = { { id = "med_ct4", count = 2 } },
 		},
 	},
 }

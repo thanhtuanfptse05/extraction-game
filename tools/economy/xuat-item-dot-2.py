@@ -9,56 +9,28 @@ ROOT = Path(__file__).resolve().parents[2]
 ECON = json.loads((ROOT / "docs/design/GD4/kinh-te/so-kinh-te.json").read_text(encoding="utf-8"))
 BY_CODE = {m["id"]: m for m in ECON["mon"]}
 
-# Các mã đã có sẵn trong ItemGroups cũ (giữ ID cũ để không hỏng hồ sơ đã lưu)
-EXISTING_CODES = {
-    "CT1": "med_gauze",
-    "CT2": "med_splint",
-    "CT3": "med_painkillers",
-    "CT4": "med_bandage",
-    "CT7": "med_first_aid",
-    "CT11": "med_trauma_kit",
-    "CT15": "med_surgical_kit",
-    "DA9": "item_canned_food",
-    "NU2": "item_water_bottle",
-    "NU6": "item_energy_drink",
-    "BL1": "gear_backpack_small",
-    "BL5": "gear_backpack_sample",
-    "BL8": "gear_backpack_large",
-    "BL13": "gear_backpack_xl",
-    "TN1A": "gear_rig_light",
-    "TN3A": "gear_rig_standard",
-    "TN5A": "gear_rig_heavy",
-    "GT1": "gear_armor_t1",
-    "GT2": "gear_armor_t2",
-    "GT3": "gear_armor_t3",
-    "GT5": "gear_armor_t4",
-    "GT7": "gear_armor_t5",
-    "GT9": "gear_armor_t6",
-    "GT11": "gear_armor_t7",
-    "MU1": "gear_helmet_t1",
-    "MU2": "gear_helmet_t2",
-    "MU3": "gear_helmet_t3",
-    "MU5": "gear_helmet_t4",
-    "MU7": "gear_helmet_t5",
-    "MU9": "gear_helmet_t6",
-    "MU11": "gear_helmet_t7",
-    "CC1": "wpn_knife",
-}
-
 # Chỉ số đã duyệt trong docs/design/GD4/danh-muc/do-tieu-hao.md
+MODEL_KEYS = {'med_ct1': 'med_gauze', 'med_ct2': 'med_splint', 'med_ct3': 'med_painkillers', 'med_ct4': 'med_bandage', 'med_ct7': 'med_first_aid', 'med_ct11': 'med_trauma_kit', 'med_ct15': 'med_surgical_kit', 'item_nu6': 'item_energy_drink', 'item_nu2': 'item_water_bottle', 'item_da9': 'item_canned_food'}
 MED_SPECS = {
+    "CT1": (0.1, 1, {"duration":3, "cures":["bleeding"]}),
+    "CT2": (0.3, 1, {"duration":5, "cures":["fracture"]}),
+    "CT3": (0.1, 1, {"duration":2.5, "cures":["heavy_wound","pain"]}),
+    "CT4": (0.4, 1, {"duration":4, "health":50}),
+    "CT7": (0.7, 2, {"duration":4, "cures":["bleeding","heavy_wound","pain"]}),
+    "CT11": (1.2, 3, {"duration":5, "cures":["bleeding","fracture","heavy_wound","pain"]}),
+    "CT15": (2.5, 5, {"duration":7, "health":100, "stamina":100, "cures":["bleeding","fracture","heavy_wound","pain"]}),
     "CT5":  (0.2, 1, {"stamina": 50, "duration": 2}),
     "CT6":  (0.9, 2, {"health": 75, "duration": 5, "cures": ["bleeding"]}),
     "CT8":  (1.0, 2, {"duration": 5, "cures": ["fracture", "pain", "heavy_wound"]}),
     "CT9":  (0.2, 2, {"health": 40, "stamina": 50, "duration": 2.5}),
     "CT10": (1.2, 3, {"health": 100, "duration": 6, "cures": ["bleeding", "pain", "heavy_wound"]}),
     "CT12": (0.3, 3, {"health": 80, "stamina": 70, "duration": 3, "cures": ["pain", "heavy_wound"]}),
-    "CT13": (1.8, 4, {"health": 100, "duration": 7, "cureAll": True}),
+    "CT13": (1.8, 4, {"health": 100, "duration": 7, "cures":["bleeding","fracture","heavy_wound","pain"]}),
     "CT14": (1.6, 4, {"health": 100, "stamina": 100, "duration": 6, "cures": ["bleeding", "pain", "heavy_wound"]}),
     "CN1":  (0.1, 3, {"health": 25, "duration": 1, "cures": ["bleeding"]}),
     "CN2":  (0.1, 3, {"health": 60, "duration": 1}),
     "CN3":  (0.1, 4, {"health": 60, "duration": 1, "cures": ["bleeding", "pain", "heavy_wound"]}),
-    "CN4":  (0.15, 5, {"health": 80, "duration": 1.2, "cureAll": True}),
+    "CN4":  (0.15, 5, {"health": 80, "duration": 1.2, "cures":["bleeding","fracture","heavy_wound","pain"]}),
     "TS1":  (0.1, 3, {"stamina": 25, "duration": 1.5}),
     "TS2":  (0.1, 4, {"stamina": 40, "duration": 1.5}),
     "TS3":  (0.1, 3, {"stamina": 35, "duration": 1.5}),
@@ -72,11 +44,14 @@ MED_SPECS = {
 
 # (weight, rank, stack, duration, hunger, thirst, stamina)
 FOOD_SPECS = {
+    "DA9": (0.5,3,2,1.5,65,0,0),
+    "NU2": (0.6,1,2,1.0,0,45,0),
+    "NU6": (0.35,2,2,1.0,0,20,60),
     "DA1":  (0.2, 1, 3, 1.0, 15, 10, 0),
     "DA2":  (0.3, 1, 3, 1.5, 20, 0, 0),
-    "DA3":  (0.2, 1, 3, 1.0, 25, 0, 0),
-    "DA4":  (0.4, 1, 2, 1.5, 35, 0, 0),
-    "DA5":  (0.1, 1, 2, 1.5, 35, 0, 0),
+    "DA3":  (0.2, 1, 3, 1.0, 25, -5, 0),
+    "DA4":  (0.4, 1, 2, 1.5, 35, -10, 0),
+    "DA5":  (0.1, 1, 2, 1.5, 35, -10, 0),
     "DA6":  (0.1, 2, 3, 1.0, 20, 0, 30),
     "DA7":  (0.1, 2, 3, 1.0, 30, 0, 0),
     "DA8":  (0.3, 2, 2, 1.5, 50, 0, 0),
@@ -96,21 +71,19 @@ FOOD_SPECS = {
 }
 
 # Bản nặng giáp & mũ (trang-bi.md)
-ARMOR_HEAVY = {
-    "GT4":  ("armor", 3, 7.5, 105, "gear_armor_t3"),
-    "GT6":  ("armor", 4, 9.8, 125, "gear_armor_t4"),
-    "GT8":  ("armor", 5, 12.0, 145, "gear_armor_t5"),
-    "GT10": ("armor", 6, 14.3, 170, "gear_armor_t6"),
-    "GT12": ("armor", 7, 16.5, 195, "gear_armor_t7"),
-    "MU4":  ("helmet", 3, 2.1, 50, "gear_helmet_t3"),
-    "MU6":  ("helmet", 4, 2.6, 55, "gear_helmet_t4"),
-    "MU8":  ("helmet", 5, 3.0, 70, "gear_helmet_t5"),
-    "MU10": ("helmet", 6, 3.6, 80, "gear_helmet_t6"),
-    "MU12": ("helmet", 7, 4.2, 90, "gear_helmet_t7"),
-}
+EQUIPMENT = {}
+for line in (ROOT / "docs/design/GD4/danh-muc/trang-bi.md").read_text(encoding="utf-8").splitlines():
+    if line.startswith(("| GT", "| MU", "| SG", "| SM")):
+        code, _, _, rank, *fields = [x.strip() for x in line.strip("|").split("|")]
+        EQUIPMENT[code] = (int(rank), fields)
+assert len(EQUIPMENT) == 38
 
-# Balo còn lại (trang-bi.md): (rank, cells, capacity, weight, model)
+# Balo (trang-bi.md): (rank, cells, capacity, weight, model)
 BACKPACK_SPECS = {
+    "BL1": (1,7,5,0.5,"gear_backpack_small"),
+    "BL5": (2,13,13,1.1,"gear_backpack_sample"),
+    "BL8": (3,16,17,1.4,"gear_backpack_large"),
+    "BL13": (5,15,15,0.9,"gear_backpack_xl"),
     "BL2":  (1, 10, 9, 0.9, "gear_backpack_small"),
     "BL3":  (1, 13, 14, 1.8, "gear_backpack_sample"),
     "BL4":  (2, 9, 7, 0.6, "gear_backpack_small"),
@@ -130,18 +103,13 @@ BACKPACK_SPECS = {
     "BL21": (7, 36, 50, 5.2, "gear_backpack_xl"),
 }
 
-# Túi ngực còn lại (trang-bi.md): (rank, pouches, weight) — giới hạn <= quickMax - quickSlots (3) cho Config/Inventory hiện tại
+# Trang bị GĐ4: số ngăn thêm bằng bậc túi.
 RIG_SPECS = {
-    "TN1B": (1, 1, 0.3),
-    "TN2A": (2, 1, 0.5),
-    "TN2B": (2, 1, 0.5),
-    "TN3B": (3, 2, 0.8),
-    "TN4A": (4, 2, 1.1),
-    "TN4B": (4, 2, 1.1),
-    "TN5B": (5, 3, 1.4),
+    f"TN{rank}{variant}": (rank, rank, weight)
+    for rank, weight in enumerate([0.3, 0.5, 0.8, 1.1, 1.4], 1)
+    for variant in "AB"
 }
 
-# 8 Đồ ném (do-nem-can-chien.md): (id, kindType, rank, stack, weight, fuse, radius, damage, duration, stunSec, dps)
 THROWABLE_SPECS = {
     "NM1": ("item_nm1_can_grenade", "frag", 1, 3, 0.5, 4.0, 12, 85, 0, 0, 0),
     "NM2": ("item_nm2_frag_grenade", "frag", 3, 2, 0.4, 3.0, 16, 110, 0, 0, 0),
@@ -161,16 +129,6 @@ AMMO_FAMILIES = [
     (5, "sniper", 0.05, 40),
     (6, "mg", 0.02, 120),
 ]
-
-EXISTING_AMMO = {
-    "ammo_pistol_t1", "ammo_pistol_t3", "ammo_pistol_t5",
-    "ammo_smg_t1", "ammo_smg_t3", "ammo_smg_t5",
-    "ammo_shotgun_t1", "ammo_shotgun_t3", "ammo_shotgun_t5",
-    "ammo_rifle_sample", "ammo_rifle_t2", "ammo_rifle_t3", "ammo_rifle_t4", "ammo_rifle_t5", "ammo_rifle_t6", "ammo_rifle_t7",
-    "ammo_sniper_t1", "ammo_sniper_t3", "ammo_sniper_t5",
-    "ammo_mg_t1", "ammo_mg_t3", "ammo_mg_t5",
-}
-
 
 def q(s: str) -> str:
     return json.dumps(s, ensure_ascii=False)
@@ -198,24 +156,26 @@ def main():
         row = BY_CODE[code]
         strings_out[f"item.{item_id}.name"] = (row["en"], row["ten"])
 
-    # 1. Medical (21)
+    # 1. Medical (28)
     for code, (weight, rank, use) in MED_SPECS.items():
         row = BY_CODE[code]
         item_id = f"med_{code.lower()}"
         code_map[code] = item_id
         add_str(item_id, code)
+        model_field = f"\t\tmodel = {q(MODEL_KEYS[item_id])},\n" if item_id in MODEL_KEYS else ""
         items_out.append(
             f'\t{{\n\t\tid = {q(item_id)},\n\t\tkind = "med",\n\t\tnameKey = {q("item." + item_id + ".name")},\n'
-            f'\t\tweight = {weight},\n\t\tvalue = {row["giaTri"]},\n\t\tstack = 1,\n\t\trank = {rank},\n'
+            f'{model_field}\t\tweight = {weight},\n\t\tvalue = {row["giaTri"]},\n\t\tstack = 1,\n\t\trank = {rank},\n'
             f'\t\tuse = {fmt_use(use)},\n\t}},'
         )
 
-    # 2. Food & Drink (21)
+    # 2. Food & Drink (24)
     for code, (weight, rank, stack, dur, hunger, thirst, stamina) in FOOD_SPECS.items():
         row = BY_CODE[code]
         item_id = f"item_{code.lower()}"
         code_map[code] = item_id
         add_str(item_id, code)
+        model_field = f"\t\tmodel = {q(MODEL_KEYS[item_id])},\n" if item_id in MODEL_KEYS else ""
         use = {"duration": dur}
         if hunger:
             use["hunger"] = hunger
@@ -225,23 +185,34 @@ def main():
             use["stamina"] = stamina
         items_out.append(
             f'\t{{\n\t\tid = {q(item_id)},\n\t\tkind = "food",\n\t\tnameKey = {q("item." + item_id + ".name")},\n'
-            f'\t\tweight = {weight},\n\t\tvalue = {row["giaTri"]},\n\t\tstack = {stack},\n\t\trank = {rank},\n'
+            f'{model_field}\t\tweight = {weight},\n\t\tvalue = {row["giaTri"]},\n\t\tstack = {stack},\n\t\trank = {rank},\n'
             f'\t\tuse = {fmt_use(use)},\n\t}},'
         )
 
-    # 3. Heavy Armor & Helmets (10)
-    for code, (kind, rank, weight, dur, model) in ARMOR_HEAVY.items():
-        row = BY_CODE[code]
-        item_id = f"gear_{kind}_{code.lower()}"
+    # 3. Armor, helmets and repair kits (38)
+    for code, (rank, fields) in EQUIPMENT.items():
+        prefix = code[:2]
+        target = "armor" if prefix in ("GT", "SG") else "helmet"
+        if prefix in ("SG", "SM"):
+            kind = "repair"
+            item_id = model = f"gear_repair_{target}_t{rank}"
+            points, duration, weight = fields
+            extra = f'repair = {{ target = {q(target)}, points = {points} }},\n\t\tuse = {{ duration = {duration} }}'
+        else:
+            kind = target
+            variant, weight, durability = fields[:3]
+            model = f"gear_{kind}_t{rank}"
+            item_id = f"gear_{kind}_{code.lower()}" if variant == "Nặng" else model
+            extra = f"durability = {durability}"
+        weight = weight.replace(",", ".")
         code_map[code] = item_id
         add_str(item_id, code)
         items_out.append(
             f'\t{{\n\t\tid = {q(item_id)},\n\t\tkind = {q(kind)},\n\t\tnameKey = {q("item." + item_id + ".name")},\n'
-            f'\t\tmodel = {q(model)},\n\t\tweight = {weight},\n\t\tvalue = {row["giaTri"]},\n'
-            f'\t\tstack = 1,\n\t\trank = {rank},\n\t\tdurability = {dur},\n\t}},'
+            f'\t\tmodel = {q(model)},\n\t\tweight = {weight},\n\t\tvalue = {BY_CODE[code]["giaTri"]},\n'
+            f'\t\tstack = 1,\n\t\trank = {rank},\n\t\t{extra},\n\t}},'
         )
 
-    # 4. Backpacks (17)
     for code, (rank, cells, cap, weight, model) in BACKPACK_SPECS.items():
         row = BY_CODE[code]
         item_id = f"gear_backpack_{code.lower()}"
@@ -253,7 +224,7 @@ def main():
             f'\t\tstack = 1,\n\t\trank = {rank},\n\t\tcells = {cells},\n\t\tcapacity = {cap},\n\t}},'
         )
 
-    # 5. Chest Rigs (7)
+    # 5. Chest Rigs (10)
     for code, (rank, pouches, weight) in RIG_SPECS.items():
         row = BY_CODE[code]
         item_id = f"gear_rig_{code.lower()}"
@@ -265,13 +236,11 @@ def main():
             f'\t\tpouches = {pouches},\n\t}},'
         )
 
-    # 6. Missing Ammo (20)
+    # 6. Ammo (42)
     for fam_idx, fam, weight, stack in AMMO_FAMILIES:
         for tier in range(1, 8):
-            item_id = "ammo_rifle_sample" if (fam == "rifle" and tier == 1) else f"ammo_{fam}_t{tier}"
+            item_id = f"ammo_{fam}_t{tier}"
             code = f"D{fam_idx}-{tier}"
-            if item_id in EXISTING_AMMO:
-                continue
             row = BY_CODE[code]
             code_map[code] = item_id
             add_str(item_id, code)
@@ -326,7 +295,6 @@ def main():
     catalog_lines = [
         "--!strict",
         "-- Danh mục vật phẩm thật GĐ4.0 đợt 2 (sinh bởi tools/economy/xuat-item-dot-2.py).",
-        "-- Gồm: 21 y tế, 21 ăn uống, 10 giáp/mũ nặng, 17 balo, 7 túi ngực, 20 đạn, 20 bản vẽ, 2 cận chiến, 8 đồ ném.",
         "",
         'local Types = require("../../Contracts/Types")',
         "",

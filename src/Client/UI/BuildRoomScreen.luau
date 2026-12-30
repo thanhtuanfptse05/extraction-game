@@ -33,10 +33,10 @@ local BuildRoomScreen = {}
 local STEP = "RoomBuildCamera"
 local CELL = RoomConfig.cellSize
 local ART = {
-	bench_weapon = "wpn_rifle_sample",
-	bench_med = "med_bandage",
+	bench_weapon = "wpn_m4a1",
+	bench_med = "med_ct4",
 	bench_gear = "gear_armor_t1",
-	bench_food = "item_canned_food",
+	bench_food = "item_da9",
 	bench_salvage = "item_gd4_m23",
 }
 local ICE = Color3.fromRGB(104, 190, 226)

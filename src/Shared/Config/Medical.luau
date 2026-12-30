@@ -28,11 +28,11 @@ local MedicalConfig = {
 	hpCostPerPoint = 1.5,
 	-- CX-051 · Món dùng làm căn cứ báo giá.
 	statusItems = {
-		bleeding = "med_gauze",
-		fracture = "med_splint",
-		stun = "med_painkillers",
-		pain = "med_painkillers",
-		heavy_wound = "med_trauma_kit",
+		bleeding = "med_ct1",
+		fracture = "med_ct2",
+		stun = "med_ct3",
+		pain = "med_ct3",
+		heavy_wound = "med_ct11",
 	} :: { [string]: string },
 	statusOrder = { "bleeding", "fracture", "heavy_wound", "pain", "stun" },
 

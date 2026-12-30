@@ -8,6 +8,13 @@ local MedDurability = require("../src/Shared/Util/MedDurability")
 local Status = require("../src/Shared/Util/Status")
 
 return function(t)
+	t.test("08.03 CN4: 5 điểm hồi còn lại không được làm tròn thành một nhịp 50 HP/s", function()
+		local hot = HealOverTime.new()
+		HealOverTime.add(hot, 5, 50)
+		t.eq(HealOverTime.step(hot, 0.27, 40, 100), 5)
+		t.eq(HealOverTime.pending(hot), 0)
+		t.eq(HealOverTime.step(hot, 1, 45, 100), 0)
+	end)
 	t.test("Danh mục thật có đủ 19 thuốc, 9 ống, hai đồ uống và đúng độ bền", function()
 		local Items = require("../src/Shared/Data/Items")
 		local I = require("../src/Shared/Util/Inventory")
@@ -28,7 +35,7 @@ return function(t)
 		for id in Consumables.energyDrinks do
 			t.ok(Items.byId[id] ~= nil)
 		end
-		t.eq(Consumables.meds.med_bandage.healMax, 50)
+		t.eq(Consumables.meds.med_ct4.healMax, 50)
 	end)
 	t.test(
 		"MedDurability T3 & T6: đủ độ bền thì chữa gãy xương -> vết thương nặng -> đau -> chảy máu -> máu -> thể lực",
@@ -39,7 +46,7 @@ return function(t)
 			st.pain = true
 			st.heavyWound = true
 
-			local plan = MedDurability.planUse(Consumables.meds.med_surgical_kit, 340, 50, 100, 0, 30, 100, st)
+			local plan = MedDurability.planUse(Consumables.meds.med_ct15, 340, 50, 100, 0, 30, 100, st)
 			t.eq(#plan.cured, 4)
 			t.eq(plan.cured[1], "fracture")
 			t.eq(plan.cured[2], "heavy_wound")
@@ -78,7 +85,7 @@ return function(t)
 			t.eq(p2.destroyed, true)
 
 			-- Bộ y tế chấn thương (không hồi máu) còn 10 -> vẫn cầm được máu rồi hết
-			local p3 = MedDurability.planUse(Consumables.meds.med_trauma_kit, 10, 60, 100, 0, 100, 100, st)
+			local p3 = MedDurability.planUse(Consumables.meds.med_ct11, 10, 60, 100, 0, 100, 100, st)
 			t.eq(#p3.cured, 1)
 			t.eq(p3.cured[1], "bleeding")
 			t.eq(p3.spent, 10)
@@ -92,13 +99,13 @@ return function(t)
 		function()
 			local empty = Status.new()
 			-- Đã đầy máu, không vết thương -> T14 không tốn độ bền
-			local noop = MedDurability.planUse(Consumables.meds.med_bandage, 50, 100, 100, 0, 100, 100, empty)
+			local noop = MedDurability.planUse(Consumables.meds.med_ct4, 50, 100, 100, 0, 100, 100, empty)
 			t.eq(noop.spent, 0)
 			t.eq(noop.remaining, 50)
 			t.eq(noop.destroyed, false)
 
 			-- Máu 60/100 nhưng đang có 25 máu HoT chờ hồi -> chỉ tính 15 máu còn thiếu (T4)
-			local partial = MedDurability.planUse(Consumables.meds.med_bandage, 50, 60, 100, 25, 100, 100, empty)
+			local partial = MedDurability.planUse(Consumables.meds.med_ct4, 50, 60, 100, 25, 100, 100, empty)
 			t.eq(partial.healAmount, 15)
 			t.eq(partial.spent, 15)
 
@@ -118,9 +125,9 @@ return function(t)
 					durability = 260,
 					spec = Consumables.meds.med_ct13,
 				},
-				{ id = "med_gauze", value = 30, durability = 50, spec = Consumables.meds.med_gauze },
+				{ id = "med_ct1", value = 30, durability = 50, spec = Consumables.meds.med_ct1 },
 			}, 100, 100, 0, 100, 100, st)
-			t.eq(pick and pick.id, "med_gauze")
+			t.eq(pick and pick.id, "med_ct1")
 		end
 	)
 

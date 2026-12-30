@@ -11,7 +11,7 @@ local GROUPS: { [string]: { string } } = {
 	rank1 = { "item_usb_drive", "item_parts", "item_hard_drive" },
 	rank2 = { "item_old_watch", "item_smartphone", "item_camera" },
 	rank3 = { "item_tablet", "item_gold_ring", "item_laptop", "item_antique_vase" },
-	rank4 = { "item_gold_watch", "item_gold_necklace", "item_gemstone", "item_gold_bar" },
+	rank4 = { "item_gd4_mn25", "item_gold_necklace", "item_gd4_mn29", "item_gd4_mn28" },
 	material = {
 		"item_scrap_metal",
 		"item_fabric",

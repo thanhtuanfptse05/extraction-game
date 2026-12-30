@@ -14,9 +14,9 @@ end
 local FULL = {
 	armor = "gear_armor_c3",
 	head = "gear_helmet_c2",
-	backpack = "gear_backpack_sample",
-	gun1 = "wpn_rifle_sample",
-	gun2 = "wpn_pistol_sample",
+	backpack = "gear_backpack_bl5",
+	gun1 = "wpn_m4a1",
+	gun2 = "wpn_glock_17",
 	melee = "wpn_knife",
 }
 
@@ -40,7 +40,7 @@ return function(t)
 	t.test("ô trống thì không hiện gì; chỉ có dao thì không hiện gì", function()
 		t.eq(#GearVisual.plan({}, nil), 0)
 		t.eq(#GearVisual.plan({ melee = "wpn_knife" }, nil), 0)
-		t.eq(anchors(GearVisual.plan({ gun2 = "wpn_rifle_sample" }, "melee")), "gun2>back_gun_2")
+		t.eq(anchors(GearVisual.plan({ gun2 = "wpn_m4a1" }, "melee")), "gun2>back_gun_2")
 	end)
 
 	t.test("túi đeo ngực không hiện trên người (D-087)", function()
