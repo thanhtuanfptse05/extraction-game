@@ -94,11 +94,18 @@ local function value(def: Types.ItemDef): number
 	return rule.value
 end
 
-function Shop.price(def: Types.ItemDef): number
-	return math.round(value(def) * Loot.npcMultiplier)
+-- CX-046: giá trong sổ kinh tế tính theo 10 viên, trong túi tính theo viên.
+local PACK = 10
+function Shop.price(def: Types.ItemDef, count: number?): number
+	local n = count or 1
+	local price = math.round(value(def) * Loot.npcMultiplier)
+	if def.kind == "ammo" then
+		return math.floor(n / PACK) * price + (n % PACK) * math.ceil(price / PACK)
+	end
+	return price * n
 end
 
-function Shop.offer(stack: Types.Stack): number
+local function offerUnits(stack: Types.Stack): number
 	local def = Items.byId[stack.id]
 	if
 		not def
@@ -110,6 +117,9 @@ function Shop.offer(stack: Types.Stack): number
 	then
 		return 0
 	end
+	if def.kind == "ammo" then
+		return value(def) * stack.count
+	end
 	local fraction = 1
 	if def.durability and stack.durability then
 		fraction = math.clamp(stack.durability / def.durability, 0, 1)
@@ -118,6 +128,41 @@ function Shop.offer(stack: Types.Stack): number
 		fraction = math.clamp(stack.points / def.repair.points, 0, 1)
 	end
 	return math.floor(value(def) * stack.count * fraction)
+end
+
+function Shop.offer(stack: Types.Stack): number
+	local def = Items.byId[stack.id]
+	local units = offerUnits(stack)
+	return if def and def.kind == "ammo" then math.floor(units / PACK) else units
+end
+
+function Shop.canStage(stack: Types.Stack): boolean
+	return offerUnits(stack) > 0
+end
+
+-- Cho phép gom nhiều chồng nhỏ. Không bán mất một loại đạn có tổng giá bằng 0.
+function Shop.saleTotal(pending: { Types.Stack }): number
+	local total = 0
+	local ammoUnits: { [string]: number } = {}
+	for _, stack in pending do
+		local units = offerUnits(stack)
+		if units <= 0 then
+			return 0
+		end
+		if Items.byId[stack.id].kind == "ammo" then
+			ammoUnits[stack.id] = (ammoUnits[stack.id] or 0) + units
+		else
+			total += units
+		end
+	end
+	for _, units in ammoUnits do
+		local price = math.floor(units / PACK)
+		if price == 0 then
+			return 0
+		end
+		total += price
+	end
+	return total
 end
 
 function Shop.restore(inv: Types.Inventory, pending: { Types.Stack }, mailbox: { Types.Stack }, index: number?)
@@ -131,6 +176,18 @@ function Shop.restore(inv: Types.Inventory, pending: { Types.Stack }, mailbox: {
 end
 
 export type Line = { id: string, count: number, price: number }
+function Shop.cartTotal(cart: { Line }): number
+	local counts: { [string]: number } = {}
+	for _, line in cart do
+		counts[line.id] = (counts[line.id] or 0) + line.count
+	end
+	local total = 0
+	for id, count in counts do
+		total += Shop.price(Items.byId[id], count)
+	end
+	return total
+end
+
 function Shop.checkout(
 	tx: Transaction.Tx,
 	inv: Types.Inventory,
@@ -142,11 +199,13 @@ function Shop.checkout(
 	if #cart == 0 then
 		return false, "empty"
 	end
-	local total = 0
 	for _, line in cart do
 		local def = Items.byId[line.id]
 		if
 			not def
+			or line.count < 1
+			or line.count > def.stack
+			or line.count % 1 ~= 0
 			or Shop.vendor(def) ~= vendor
 			or Shop.required(line.id) > level
 			or line.price <= 0
@@ -154,8 +213,8 @@ function Shop.checkout(
 		then
 			return false, "changed"
 		end
-		total += line.price * line.count
 	end
+	local total = Shop.cartTotal(cart)
 	if wallet.money < total then
 		return false, "funds"
 	end
@@ -177,14 +236,7 @@ function Shop.sell(
 	pending: { Types.Stack },
 	quoted: number
 ): (boolean, string?)
-	local total = 0
-	for _, stack in pending do
-		local price = Shop.offer(stack)
-		if price <= 0 then
-			return false, "changed"
-		end
-		total += price
-	end
+	local total = Shop.saleTotal(pending)
 	if total <= 0 or total ~= quoted then
 		return false, "changed"
 	end

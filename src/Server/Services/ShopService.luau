@@ -49,13 +49,13 @@ local function send(player: Player, s: Session, message: string?)
 		for index = 1, capacity do
 			local stack = inv.cells[index]
 			if stack then
-				table.insert(rows, { stack = stack, price = Shop.offer(stack) })
+				table.insert(rows, { stack = stack, price = Shop.offer(stack), canStage = Shop.canStage(stack) })
 			end
 		end
 		for _, stack in data.pendingSale or {} do
 			table.insert(tray, stack)
-			total += Shop.offer(stack)
 		end
+		total = Shop.saleTotal(tray)
 	else
 		for _, def in Items.list do
 			if Shop.vendor(def) == s.id and Shop.price(def) > 0 then
@@ -66,8 +66,8 @@ local function send(player: Player, s: Session, message: string?)
 				})
 			end
 		end
+		total = Shop.cartTotal(s.cart)
 		for _, line in s.cart do
-			total += line.price * line.count
 			table.insert(tray, { id = line.id, count = line.count })
 		end
 	end
@@ -171,7 +171,7 @@ local function action(player: Player, token: any, op: any, arg: any, count: any)
 					return false, "full"
 				end
 				for index, stack in inv.cells do
-					if stack.uid == arg and Shop.offer(stack) > 0 then
+					if stack.uid == arg and Shop.canStage(stack) then
 						inv.cells[index] = nil
 						table.insert(pending, stack)
 						return true, nil

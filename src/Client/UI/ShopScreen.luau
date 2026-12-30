@@ -2,6 +2,7 @@
 -- PC layout from GD4.1-mua.png and GD4.1-ban.png. One scaled surface, two transaction modes.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Items = require(Shared.Data.Items)
+local Shop = require(Shared.Util.Shop)
 local Text = require(Shared.Util.Text)
 local Bag = require(script.Parent.BagScreen)
 local Cell = require(script.Parent.Kit.Cell)
@@ -226,15 +227,13 @@ function Screen.create(request: (string, any?, number?) -> ())
 				elseif def.rank then tr("tier") .. " " .. Text.number(def.rank)
 				else ""
 			label(details, 10, 212, 325, 31, info, 18)
-			label(
-				details,
-				10,
-				249,
-				325,
-				43,
-				tr(if selling then "offer" else "price") .. "    ● " .. Text.number(row.price),
-				20
-			)
+			local shown = row.price
+			local key = if selling then "offer" else "price"
+			if not selling and def.kind == "ammo" then
+				shown = Shop.price(def, amount)
+				key = "pay"
+			end
+			label(details, 10, 249, 325, 43, tr(key) .. "    ● " .. Text.number(shown), 20)
 			if selling then
 				label(details, 10, 301, 325, 48, tr("amount") .. "    " .. Text.number(stack.count), 20)
 			else
@@ -248,7 +247,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 					render(view)
 				end)
 			end
-			if row.price > 0 and not row.locked then
+			if (row.price > 0 or (selling and row.canStage)) and not row.locked then
 				button(details, 20, 370, 305, 54, tr(if selling then "stage" else "add"), "blue", function()
 					request("add", if selling then stack.uid else stack.id, amount)
 				end)
@@ -310,9 +309,9 @@ function Screen.create(request: (string, any?, number?) -> ())
 			338,
 			62,
 			tr(if selling then "sell" else "buy"),
-			if #view.tray == 0 then "gray" else "green",
+			if view.total <= 0 then "gray" else "green",
 			function()
-				if #view.tray > 0 then
+				if view.total > 0 then
 					request("confirm", nil, nil)
 				end
 			end

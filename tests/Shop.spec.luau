@@ -114,4 +114,58 @@ return function(t)
 		stack.lock = "quest"
 		t.eq(Shop.offer(stack), 0)
 	end)
+	t.test("CX-046: gói 10 và viên lẻ, báo giá chung khi tách dòng", function()
+		local bullet = Items.byId.ammo_pistol_t1
+		for _, row in { { 1, 1, 0 }, { 9, 9, 1 }, { 10, 4, 2 }, { 11, 5, 2 }, { 23, 11, 4 } } do
+			local n = row[1]
+			t.eq(Shop.price(bullet, n), row[2])
+			t.eq(Shop.offer(Inventory.newStack(bullet, n)), row[3])
+		end
+		local lines = {}
+		for _, n in { 9, 9, 5 } do
+			table.insert(lines, { id = bullet.id, count = n, price = 1 })
+		end
+		t.eq(Shop.cartTotal(lines), 11)
+		local bag = Inventory.new()
+		local wallet = { money = 11 }
+		local function buy()
+			return Transaction.run({
+				reason = "purchase",
+				wallet = wallet,
+				places = { { name = "bag", kind = "inventory", ref = bag } },
+				apply = function(tx)
+					return Shop.checkout(tx, bag, wallet, "weapons", 1, lines)
+				end,
+			})
+		end
+		lines[1].price = 4
+		t.eq(buy(), "aborted")
+		lines[1].price = 1
+		t.eq(buy(), "ok")
+		t.eq(wallet.money, 0)
+		t.eq(bag.cells[1].count, 23)
+	end)
+	t.test("CX-046: thu mua gộp theo mã, chặn chồng khóa, hoàn đủ khi hủy", function()
+		local bullet = Items.byId.ammo_pistol_t1
+		local a, b = Inventory.newStack(bullet, 3), Inventory.newStack(bullet, 2)
+		t.ok(Shop.canStage(a))
+		t.eq(Shop.saleTotal({ a }), 0)
+		t.eq(Shop.saleTotal({ a, b }), 1)
+		t.eq(Shop.saleTotal({ a, Inventory.newStack(Items.byId.ammo_smg_t1, 2) }), 0)
+		a.lock = "starter"
+		t.eq(Shop.saleTotal({ a, b }), 0)
+		a.lock = nil
+		local bag = Inventory.new()
+		Shop.restore(bag, { a, b }, {})
+		t.eq(bag.cells[1].count, 5)
+	end)
+	t.test("CX-046: không có lời khi bán lại từng cỡ chồng đạn", function()
+		for _, item in Items.list do
+			if item.kind == "ammo" then
+				for n = 1, item.stack do
+					t.ok(Shop.price(item, n) >= Shop.offer(Inventory.newStack(item, n)))
+				end
+			end
+		end
+	end)
 end
