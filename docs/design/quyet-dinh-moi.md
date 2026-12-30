@@ -63,3 +63,13 @@ Giữ nguyên thiết kế [GĐ4.3](GD4/kinh-nghiem-ky-nang.md) và thông số 
 > Lấy 70% giá quầy hiện tại, làm tròn lên. Chảy máu 28, gãy xương 34, đau và choáng 34, vết thương nặng 168
 
 Lấy giá băng gạc, nẹp, giảm đau và bộ phẫu thuật. Hồi máu TẠM 1,5 tiền/HP.
+
+## CX-027 · Nhánh tiêu hao 9c2cb03 · D-112
+
+| CX-027 | 28/12/2026 | Chốt các chi tiết cơ chế Đồ cứu thương có độ bền, Hồi máu dần (HoT) và Ống tiêm tăng sức (`D-112`, mọi thông số là **TẠM**, không làm mỹ thuật): (1) Ở căn cứ vẫn hồi máu dần như trong trận; bấm Vào trận giữa chừng thì hủy phần máu chưa kịp hồi (đúng T13); (2) Ống Tái tạo (`TS9`) chạy cùng HoT cứu thương thì lấy tốc độ cao nhất (không cộng dồn tốc độ), khi máu đầy hoặc hết HoT cứu thương chỉ tắt HoT cứu thương còn `TS9` vẫn chạy tiếp hết 120s; (3) Bị gục trong trận vẫn giữ các buff ống tăng sức (`TS1–TS9`) đang chạy, chỉ mất sạch khi chết hoặc rời trận (riêng HoT cứu thương vẫn mất khi gục theo T13); (4) Ống Chịu đau (`TS5`) xóa hẳn trạng thái Đau đang có rồi miễn nhiễm Đau 120s (cùng kiểu với `TS6` với chảy máu), đồng thời cho phép chạy nhanh khi đang gãy xương nhưng chưa lăn được; (5) Hết `TS1`/`TS2` tự chuyển sang Quá tải đúng luật trọng lượng, buff `-30%` thể lực của `CT5/CT9/NU6/NU7` chỉ làm mới 30s và không gây Mệt, bấm ống TS mới khi đang Mệt thì xóa Mệt ngay. | “Ở căn cứ vẫn hồi máu dần như trong trận; nếu bấm Vào trận giữa chừng thì hủy phần máu chưa kịp hồi”; “Lấy tốc độ cao nhất trong lúc HoT cứu thương chạy... còn TS9 vẫn giữ đồng hồ chạy tiếp 120s”; “Gục vẫn giữ các buff ống tăng sức đang chạy”; “TS5 xóa hẳn luôn trạng thái Đau đang có, rồi miễn nhiễm Đau trong 120s (giống kiểu TS6 với chảy máu)”; “Chốt hết 3 ý”. | Cụ thể hóa D-112 (T1–T15, TS1–TS9). [Thiết kế cơ chế tiêu hao](GD4/co-che-tieu-hao.md). | |
+
+## CX-052 · 31/12/2026, 01:42 · CT4 và quà CX-049
+
+> Dùng chung med_bandage cho CT4 và quà, đều hồi 50 HP theo D-112
+
+Dùng thông số D-112 cho CT1–CT15 và CN1–CN4 trên mã vật phẩm thật. Giữ mác khóa từng món.

@@ -6,6 +6,7 @@
 -- Mọi con số là thông số TẠM, chỉnh khi chơi thử.
 
 local Types = require("../Contracts/Types")
+local Consumables = require("../Config/Consumables")
 local DevLoot = require("./DevLoot")
 local ShopItems = require("./ShopItems")
 
@@ -26,7 +27,19 @@ local groups: { { Types.ItemDef } } = {
 local list: { Types.ItemDef } = {}
 local byId: { [string]: Types.ItemDef } = {}
 for _, group in groups do
-	for _, def in group do
+	for _, original in group do
+		local def = original
+		local med = Consumables.meds[def.id]
+		if med then
+			def = table.clone(original)
+			def.durability = med.durability
+			def.use = {
+				duration = med.duration,
+				health = if med.healMax > 0 then med.healMax else nil,
+				stamina = if med.stamina > 0 then med.stamina else nil,
+				cures = if #med.cures > 0 then med.cures else nil,
+			}
+		end
 		assert(byId[def.id] == nil, `trùng mã món {def.id}`)
 		table.insert(list, def)
 		byId[def.id] = def

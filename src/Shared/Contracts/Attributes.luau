@@ -82,6 +82,18 @@ local Attributes = {
 	-- Trạng thái trong trận như đồng đội thấy (Types.MateState): "alive" | "down" | "dead" | "out".
 	-- Đặt: DownService (luồng gục, cứu và đồng đội). Thiếu là chưa vào trận.
 	MateState = "MateState",
+
+	-- D-112 / CX-027: Thuộc tính buff từ Ống tiêm tăng sức (TS1–TS9), đồ tăng lực và Mệt (ConsumableBuffService đặt).
+	-- Thiếu nghĩa là 1 (hệ số) hoặc false (cờ).
+	BuffCapacityMul = "BuffCapacityMul", -- TS1 (1.20), TS2 (1.35)
+	BuffStaminaMaxMul = "BuffStaminaMaxMul", -- TS4 (1.20)
+	BuffStaminaRegenMul = "BuffStaminaRegenMul", -- TS3 (1.25), TS4 (1.40), Mệt (0.75)
+	BuffStaminaCostMul = "BuffStaminaCostMul", -- CT5/CT9/NU6/NU7 (0.70 trong 30s)
+	BuffSpreadMul = "BuffSpreadMul", -- TS7/TS8 (0.85)
+	BuffReloadMul = "BuffReloadMul", -- TS8 (0.85)
+	BuffPainGuard = "BuffPainGuard", -- TS5: miễn nhiễm đau + gãy xương vẫn chạy nhanh được (vẫn không lăn)
+	BuffClotting = "BuffClotting", -- TS6: miễn nhiễm chảy máu
+	BuffFatigued = "BuffFatigued", -- true trong 60s Mệt sau khi hết sạch ống TS
 }
 
 return table.freeze(Attributes)

@@ -71,6 +71,7 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 10,
 	},
 	-- Phím 4, 5, 6...: dùng món nằm trong ngăn dùng nhanh `slot` (hợp đồng v5: ngăn chứa đồ thật, D-084).
+	StaminaLow = { direction = "toServer", args = { "low: boolean" }, rate = 6 },
 	UseQuick = { direction = "toServer", args = { "slot: number (1..Config.Inventory.quickMax)" }, rate = 6 },
 	-- Nút Dùng trong màn túi đồ (GĐ1.1, bản vẽ GĐ1.6 bản 1): dùng một món theo id, như ô dùng nhanh.
 	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },

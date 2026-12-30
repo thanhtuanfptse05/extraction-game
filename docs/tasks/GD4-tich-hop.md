@@ -97,7 +97,7 @@ gd4-khu-y-te d296dfa · co-che-tieu-hao 9c2cb03
 |---|---|---|---|---|---|---|---|---|
 | 08.01 | **NPC y tế** · Chữa từng thương tích rồi chữa hết. So giá, tiền bị trừ và trạng thái còn lại. | Nền 8fba8a5 | Chữa 52 HP và 5 trạng thái hết 376 tiền. Chặn thiếu tiền, ngoài tầm và chữa lặp. | Xem phiếu | CX-051. Tính theo 70% giá quầy làm tròn lên. Đã ghép phụ thuộc giường từ d296dfa. | [Phiếu](../demos/GD4-tich-hop-08.01.md) | 8fba8a5 | Codex đạt · CX-043 |
 | 08.02 | **Giường** · So thời gian hồi miễn phí ở ba cấp giường với thông tin tại NPC. | Nền 25be06e | Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương. | Xem phiếu | NPC báo 18 giây cấp 1, 5 giây cấp 3 khi thiếu 52 HP. Kiểm nâng qua Remote, chưa bấm trực tiếp nút xây phòng. | [Phiếu](../demos/GD4-tich-hop-08.02.md) | 25be06e | Codex đạt · CX-043 |
-| 08.03 | **Độ bền thuốc** · Dùng thuốc còn ít độ bền khi bị nhiều thương tích. So thứ tự chữa và độ bền còn lại. | Chưa đo | — | — | — | — | — | — |
+| 08.03 | **Độ bền thuốc** · Dùng thuốc còn ít độ bền khi bị nhiều thương tích. So thứ tự chữa và độ bền còn lại. | 9532ddf | Tạm dừng · 849/851 | Xem phiếu | Data.spec 89, 302 | [Phiếu](../demos/GD4-tich-hop-08.03.md) | 9532ddf | Chưa đạt |
 | 08.04 | **Hồi dần** · Theo dõi máu qua nhiều nhịp sau khi dùng món hồi dần. | Chưa đo | — | — | — | — | — | — |
 | 08.05 | **Ống tăng sức** · Thử TS1–TS9, kiểm tra hiệu lực, hết tác dụng, mệt và dùng lại. Chú ý TS5 giảm đau, TS6 cầm máu. | Chưa đo | — | — | — | — | — | — |
 | 08.06 | **Thể lực** · Dùng lặp món tăng lực, kiểm tra làm mới thời gian và phân biệt với mệt do ống tiêm. | Chưa đo | — | — | — | — | — | — |

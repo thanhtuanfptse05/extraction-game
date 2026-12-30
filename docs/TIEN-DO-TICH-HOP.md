@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**41/97 mục đạt (Tuán duyệt 6, Codex kiểm 35 theo CX-043) · 42,3%**　|　1 đang triển khai · 55 chưa bắt đầu · 0 hoãn
+**41/97 mục đạt (Tuán duyệt 6, Codex kiểm 35 theo CX-043) · 42,3%**　|　1 tạm dừng · 55 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 01:39 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 01:42 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+**31/12/2026, 01:42 · Tạm dừng theo Tuán tại 08.03 · 41/97 đạt.** Mốc xanh 9532ddf. Đang ghép 9c2cb03, CX-052 cho CT4 và quà dùng chung med_bandage (50 HP). Lune 849/851. Khi tiếp tục, đối chiếu tests/Data.spec.luau dòng 89 (độ bền thuốc) và 302 (chữa hết) với D-112, kiểm tra tương thích hồ sơ cũ, ngưỡng thể lực, chạy lại các cổng và thử Studio. Chưa nghiệm thu 08.03–08.06. Đã dọn QA06.rbxl, còn hai build chuẩn của 08.02.
 
 - [08.02](demos/GD4-tich-hop-08.02.md) đạt theo CX-043. Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương.
 
@@ -95,7 +97,7 @@ Cập nhật 31/12/2026, 01:39 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 08.03 |
+| C | Tích hợp và nghiệm thu từng mục | Tạm dừng 08.03 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -112,7 +114,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
-| 08 | Y tế và tiêu hao | 2/6 | 33% | Đang kiểm 08.03 |
+| 08 | Y tế và tiêu hao | 2/6 | 33% | Tạm dừng 08.03 |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |

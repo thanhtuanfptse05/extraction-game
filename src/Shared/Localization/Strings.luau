@@ -1742,8 +1742,8 @@ local Strings: { [string]: Entry } = {
 		context = "Food item: restores thirst and some stamina",
 	},
 	["item.med_bandage.name"] = {
-		en = "Field bandage",
-		vi = "Băng cá nhân",
+		en = "First aid pouch",
+		vi = "Túi cứu thương",
 		context = "Đồ hồi máu",
 	},
 	["item.med_first_aid.name"] = {
@@ -3747,4 +3747,7 @@ for key, entry in require("./QuestStrings") do
 	Strings[key] = entry
 end
 
+for key, entry in require("./ConsumableStrings") do
+	Strings[key] = entry
+end
 return table.freeze(Strings)

@@ -90,6 +90,22 @@ end
 
 function StatusBaseService:Init()
 	Net.event("StatusState")
+	ItemUseService.setStatusProvider({
+		getState = function(player: Player): Status.State?
+			return states[player]
+		end,
+		cure = function(player: Player, ids: { string })
+			local state = states[player]
+			if state == nil then
+				return
+			end
+			local cured = Status.applyMed(state, { duration = 0, cures = ids })
+			if #cured > 0 then
+				DataService.setStatuses(player, Status.pack(state))
+				send(player, state)
+			end
+		end,
+	})
 	ItemUseService.registerUse("med", { canUse = canUseMed, onDone = onMedDone })
 end
 

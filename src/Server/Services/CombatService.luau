@@ -513,7 +513,13 @@ function CombatService:Start()
 		local guard = rollGuards[player] or RollGuard.new(now, Movement.stamina)
 		rollGuards[player] = guard
 		local cost = Movement.rollCost * Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace)
-		if not RollGuard.try(guard, now, cost, Config.rollSlack, Movement.stamina) then
+		local cfg = table.clone(Movement.stamina)
+		cfg.max *= character:GetAttribute(Attributes.BuffStaminaMaxMul) or 1
+		local regen = character:GetAttribute(Attributes.BuffStaminaRegenMul) or 1
+		cfg.regenFull *= regen
+		cfg.regenEmpty *= regen
+		cost *= character:GetAttribute(Attributes.BuffStaminaCostMul) or 1
+		if not RollGuard.try(guard, now, cost, Config.rollSlack, cfg) then
 			return
 		end
 		rollStarted[player] = now

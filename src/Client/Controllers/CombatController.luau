@@ -177,7 +177,9 @@ function CombatController.currentSpread(): number
 	local posture = CombatMath.posture(speed, Movement.walkSpeed, MovementController.isSprinting())
 	local model = Players.LocalPlayer.Character
 	local statusMul = if model then model:GetAttribute(Attributes.StatusSpreadMul) else nil
-	local mul = if type(statusMul) == "number" and statusMul > 0 then statusMul else 1
+	local buffMul = if model then model:GetAttribute(Attributes.BuffSpreadMul) else nil
+	local mul = (if type(statusMul) == "number" and statusMul > 0 then statusMul else 1)
+		* (if type(buffMul) == "number" and buffMul > 0 then buffMul else 1)
 	if MovementController.isCrouching() then
 		mul *= Movement.crouch.spreadMul -- ngồi bắn chuẩn hơn (D-106)
 	end

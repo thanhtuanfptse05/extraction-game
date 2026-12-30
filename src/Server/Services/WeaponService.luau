@@ -732,7 +732,10 @@ local function onReload(player: Player)
 	ActionService.cancel(player)
 	state.reloadToken += 1
 	local token = state.reloadToken
-	local total = CombatMath.reloadSeconds(gun, count, Config.shellReloadOpen)
+	local reloadChar = player.Character
+	local reloadMulAttr = if reloadChar then reloadChar:GetAttribute(Attributes.BuffReloadMul) else nil
+	local reloadMul = if type(reloadMulAttr) == "number" and reloadMulAttr > 0 then reloadMulAttr else 1
+	local total = CombatMath.reloadSeconds(gun, count, Config.shellReloadOpen) * reloadMul
 	state.reloadTotal = total
 	state.reloadEnds = os.clock() + total
 	sendState(player)
@@ -790,9 +793,9 @@ local function onReload(player: Player)
 		return
 	end
 	task.spawn(function()
-		task.wait(Config.shellReloadOpen)
+		task.wait(Config.shellReloadOpen * reloadMul)
 		for index = 1, count do
-			task.wait(gun.reloadTime)
+			task.wait(gun.reloadTime * reloadMul)
 			if state.reloadToken ~= token or not finish(index == count) then
 				return
 			end
