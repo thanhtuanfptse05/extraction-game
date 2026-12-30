@@ -25,6 +25,7 @@ local PHONE = { width = 500, height = 342, right = 8, margin = 6 }
 local GEAR = { x = 5, y = 78, size = 44 }
 local TAG_PHONE = { x = 55, y = 88 }
 local TAG_PC = { x = 14, bottom = 190 }
+local WIDE_PC = 790
 
 export type Host = {
 	content: Frame, -- khung của phần này: rộng hết bảng, cao hết phần còn lại
@@ -130,8 +131,8 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		local look = if compact then PHONE else PC
 		local panel = Panel.create({
 			name = "Panel",
-			size = UDim2.fromOffset(look.width, look.height),
-			titleKey = if compact then nil else section.titleKey,
+			size = UDim2.fromOffset(if not compact and #sections > 1 then WIDE_PC else look.width, look.height),
+			titleKey = if compact then nil else "dev.title",
 			parent = gui,
 		})
 		panel.instance.AnchorPoint = Vector2.new(1, 0)
@@ -151,23 +152,6 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			headerSlot = slot
 		end
 
-		if #sections > 1 then
-			local row = DevBits.row("Sections", 1, 5, true, panel.body)
-			for index, item in sections do
-				DevBits.chip({
-					name = item.key,
-					key = item.titleKey,
-					order = index,
-					height = if compact then 44 else 36,
-					parent = row,
-					onPress = function()
-						active = index
-						rebuild()
-					end,
-				}).setOn(index == active)
-			end
-		end
-
 		local content = panel.content
 		content.AutomaticSize = Enum.AutomaticSize.None
 		content.Size = UDim2.fromScale(1, 0)
@@ -175,16 +159,106 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		fill.FlexMode = Enum.UIFlexMode.Fill
 		fill.Parent = content
 
-		local made = section.build({
-			content = content,
-			header = headerSlot,
-			compact = compact,
-			close = function()
-				menu.setOpen(false)
-			end,
-		})
-		built = made
-		made.refresh()
+		local area = content
+		local selectSection: (number) -> ()
+		local chips: { DevBits.Chip } = {}
+		if #sections > 1 then
+			local row = DevBits.row("Sections", 1, 5, compact, content)
+			area = Instance.new("Frame")
+			area.Name = "SectionContent"
+			area.BackgroundTransparency = 1
+			area.Parent = content
+			if compact then
+				local list = Instance.new("UIListLayout")
+				list.SortOrder = Enum.SortOrder.LayoutOrder
+				list.Padding = UDim.new(0, 6)
+				list.Parent = content
+				area.LayoutOrder = 2
+				area.Size = UDim2.fromScale(1, 0)
+				local fit = Instance.new("UIFlexItem")
+				fit.FlexMode = Enum.UIFlexMode.Fill
+				fit.Parent = area
+			else
+				local navWidth = 118
+				row.Size = UDim2.new(0, navWidth - 6, 1, 0)
+				row.AutomaticSize = Enum.AutomaticSize.None
+				local layout = row:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+				layout.FillDirection = Enum.FillDirection.Vertical
+				layout.VerticalAlignment = Enum.VerticalAlignment.Top
+				area.Position = UDim2.fromOffset(navWidth, 0)
+				area.Size = UDim2.new(1, -navWidth, 1, 0)
+			end
+			for index, item in sections do
+				local chip = DevBits.chip({
+					name = item.key,
+					key = item.titleKey,
+					order = index,
+					height = if compact then 44 else 36,
+					parent = row,
+					onPress = function()
+						selectSection(index)
+					end,
+				})
+				if not compact then
+					chip.instance.AutomaticSize = Enum.AutomaticSize.None
+					chip.instance.Size = UDim2.new(1, 0, 0, 48)
+				end
+				chips[index] = chip
+			end
+		end
+
+		local pages: { [number]: { content: Frame, header: Frame?, built: Built } } = {}
+		selectSection = function(index: number)
+			local oldPage = pages[active]
+			if oldPage and active ~= index then
+				oldPage.content.Visible = false
+				if oldPage.header then
+					oldPage.header.Visible = false
+				end
+			end
+			active = index
+			local page = pages[index]
+			if page == nil then
+				local item = sections[index]
+				local body = Instance.new("Frame")
+				body.Name = item.key
+				body.BackgroundTransparency = 1
+				body.Size = UDim2.fromScale(1, 1)
+				body.Parent = area
+				local pageHeader: Frame? = nil
+				if headerSlot then
+					local slot = Instance.new("Frame")
+					slot.Name = item.key
+					slot.BackgroundTransparency = 1
+					slot.AutomaticSize = Enum.AutomaticSize.XY
+					slot.Parent = headerSlot
+					pageHeader = slot
+				end
+				page = {
+					content = body,
+					header = pageHeader,
+					built = item.build({
+						content = body,
+						header = pageHeader,
+						compact = compact,
+						close = function()
+							menu.setOpen(false)
+						end,
+					}),
+				}
+				pages[index] = page
+			end
+			page.content.Visible = true
+			if page.header then
+				page.header.Visible = true
+			end
+			for order, chip in chips do
+				chip.setOn(order == active)
+			end
+			built = page.built
+			page.built.refresh()
+		end
+		selectSection(active)
 	end
 
 	menu = {
@@ -229,7 +303,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	}
 
 	gear.Activated:Connect(function()
-		menu.setOpen(not menu.isOpen())
+		menu.setOpen(true)
 	end)
 	InputMode.onChanged(function()
 		refreshHud()

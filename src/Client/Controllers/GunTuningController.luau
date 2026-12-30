@@ -7,7 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local DevMenuController = require(script.Parent.DevMenuController)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -64,15 +64,10 @@ local function refreshTag()
 end
 
 local function createMenu()
-	local made = DevMenu.create(function()
-		if heldGun then
-			view.gun = heldGun
-		end
-	end)
-	menu = made
-	made.addSection({
+	local made: DevMenu.Menu
+	made = DevMenuController.authorize({
 		key = "guns",
-		titleKey = "tune.title",
+		titleKey = "dev.guns",
 		build = function(host: DevMenu.Host): DevMenu.Built
 			return GunTuningPanel.build(host, {
 				selectGun = function(id: string)
@@ -91,16 +86,13 @@ local function createMenu()
 				return view
 			end)
 		end,
-	})
-	InputActions.bind("dev_menu", function(state)
-		if state == "begin" then
-			made.setOpen(not made.isOpen())
+	}, function()
+		if heldGun then
+			view.gun = heldGun
 		end
 	end)
-	Text.onLanguageChanged(function()
-		made.refresh()
-		refreshTag()
-	end)
+	menu = made
+	Text.onLanguageChanged(refreshTag)
 	refreshTag()
 end
 

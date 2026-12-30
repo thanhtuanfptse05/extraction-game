@@ -86,7 +86,14 @@ def place_camera():
 def place_light():
     world = bpy.data.worlds.new("icon")
     world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]
+    nodes = world.node_tree.nodes
+    bg = next((node for node in nodes if node.type == "BACKGROUND"), None)
+    if bg is None:
+        bg = nodes.new("ShaderNodeBackground")
+        output = next((node for node in nodes if node.type == "OUTPUT_WORLD"), None)
+        if output is None:
+            output = nodes.new("ShaderNodeOutputWorld")
+        world.node_tree.links.new(bg.outputs["Background"], output.inputs["Surface"])
     bg.inputs[0].default_value = (1, 1, 1, 1)
     bg.inputs[1].default_value = 0.25
     bpy.context.scene.world = world

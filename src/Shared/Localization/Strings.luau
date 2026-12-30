@@ -3709,6 +3709,10 @@ for _, item in require("../Data/DevLoot").list do
 	assert(Strings[item.def.nameKey] == nil, item.def.nameKey)
 	Strings[item.def.nameKey] = { en = item.en, vi = item.vi }
 end
+for key, entry in require("./DevItemStrings") do
+	assert(Strings[key] == nil, key)
+	Strings[key] = entry
+end
 for key, entry in require("./ShopStrings") do
 	assert(Strings[key] == nil, key)
 	Strings[key] = entry

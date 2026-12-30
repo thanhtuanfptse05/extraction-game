@@ -166,6 +166,19 @@ local Remotes: { [string]: RemoteSpec } = {
 		args = { "token: string", "action: string", "arg: any", "count: number?" },
 		rate = 15,
 	},
+	DevItems = { direction = "toServer", args = { "action: string", "payload: string?", "count: number?" }, rate = 8 },
+	DevEconomyState = {
+		direction = "toClient",
+		args = {
+			"draft: table",
+			"ready: boolean",
+			"canSave: boolean",
+			"slots: {number}",
+			"selected: number",
+			"enabled: boolean",
+		},
+	},
+	DevItemResult = { direction = "toClient", args = { "result: string" } },
 	ShopView = { direction = "toClient", args = { "view: table?" } },
 	TrashItem = {
 		direction = "toServer",

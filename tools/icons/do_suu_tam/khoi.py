@@ -37,7 +37,14 @@ def mat(c):
     """'RRGGBB' màu thường, thêm '*' là phát sáng, thêm '=' là phẳng không vân."""
     if c in MATS: return MATS[c]
     m = bpy.data.materials.new(c); m.use_nodes = True
-    t = m.node_tree; b = next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED')
+    t = m.node_tree
+    b = next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        b = t.nodes.new('ShaderNodeBsdfPrincipled')
+        output = next((n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+        if output is None:
+            output = t.nodes.new('ShaderNodeOutputMaterial')
+        t.links.new(b.outputs['BSDF'], output.inputs['Surface'])
     r = lin(c[:6]); b.inputs['Base Color'].default_value = (*r,1)
     if '*' in c:
         b.inputs['Emission Color'].default_value=(*r,1); b.inputs['Emission Strength'].default_value=1

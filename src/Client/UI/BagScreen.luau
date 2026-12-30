@@ -47,6 +47,7 @@ local InputMode = require(script.Parent.InputMode)
 local KeyLabel = require(script.Parent.KeyLabel)
 local BagInfo = require(script.Parent.BagInfo)
 local BagAttachments = require(script.Parent.BagAttachments)
+local DevCollectibleIcons = require(script.Parent.DevCollectibleIcons)
 local GunPreview = require(script.Parent.GunPreview)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
@@ -239,7 +240,9 @@ function BagScreen.viewOf(stack: Types.Stack?): Cell.View?
 		nameKey = info.nameKey,
 		-- Ảnh món khi luồng model đã tải icon lên Roblox (Contracts/Assets iconId); chưa có thì ô hiện tên ngắn.
 		image = Spawner.icon(def.model or def.id),
+		atlasArt = DevCollectibleIcons.forItem(def.id),
 		modelIcon = if def.kind == "attachment" then attachmentIcon(def.id) else nil,
+		ammoArt = def.kind == "ammo",
 		count = info.count,
 		countText = if ratio
 			then Text.get("bag.ratio_short", { value = Text.number(ratio.value), max = Text.number(ratio.max) })

@@ -13,6 +13,8 @@ local Tokens = require(script.Parent.Tokens)
 
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
+	atlasArt: { content: Content, offset: Vector2, size: Vector2 }?,
+	ammoArt: boolean?,
 	modelIcon: ((GuiObject) -> ())?,
 	image: string?, -- ảnh món (rbxassetid://...), khi đã có icon
 	count: number?, -- số chồng; nil thì không hiện
@@ -543,7 +545,9 @@ function Cell.create(options: Options): Cell
 		if dropState == "reject" or (current ~= nil and current.dimmed == true) then
 			look.transparency = math.max(look.transparency, Tokens.motion.lockedTransparency)
 		end
-		face.BackgroundColor3 = Color3.fromHex(look.background)
+		face.BackgroundColor3 = if current and current.ammoArt
+			then Color3.new(1, 1, 1)
+			else Color3.fromHex(look.background)
 		face.BackgroundTransparency = Style.fade(look.backgroundTransparency, look.transparency)
 		stroke.Color = Color3.fromHex(look.stroke)
 		stroke.Transparency = look.transparency
@@ -569,11 +573,18 @@ function Cell.create(options: Options): Cell
 		end
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
-		local source = image or (if ghostShown then ghost else nil) or ""
-		if icon.Image ~= source then
-			icon.Image = source
+		local atlasArt = if current then current.atlasArt else nil
+		icon.ImageRectSize = if atlasArt then atlasArt.size else Vector2.zero
+		icon.ImageRectOffset = if atlasArt then atlasArt.offset else Vector2.zero
+		if atlasArt then
+			icon.ImageContent = atlasArt.content
+		else
+			local source = image or (if ghostShown then ghost else nil) or ""
+			if icon.Image ~= source or icon.ImageContent.SourceType == Enum.ContentSourceType.Object then
+				icon.Image = source
+			end
 		end
-		icon.Visible = modelIcon ~= nil or image ~= nil or ghostShown
+		icon.Visible = atlasArt ~= nil or modelIcon ~= nil or image ~= nil or ghostShown
 		icon.ImageColor3 = if ghostShown then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
 		if ghostShown then
 			icon.ImageTransparency = Style.fade(GHOST_TRANSPARENCY, look.transparency)
@@ -592,7 +603,7 @@ function Cell.create(options: Options): Cell
 		end
 		local count = if current then current.count else nil
 		local countText = if current then current.countText else nil
-		local chipNumber = if current then current.chip else nil
+		local chipNumber = if current and not current.ammoArt then current.chip else nil
 		-- Tên món nằm giữa chữ góc (hoặc ô số cấp) và số góc dưới, không bị chúng đè (chơi thử 20/12).
 		local box = Style.cellNameBox(
 			height,
@@ -613,8 +624,8 @@ function Cell.create(options: Options): Cell
 		nameLabel.instance.Position = UDim2.fromOffset(box.side, top)
 		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + bottom))
 		nameLabel.instance.TextSize = box.textSize
-		loaded = modelIcon ~= nil or (image ~= nil and icon.IsLoaded)
-		if fits and current and current.nameKey and image and not modelIcon then
+		loaded = atlasArt ~= nil or modelIcon ~= nil or (image ~= nil and icon.IsLoaded)
+		if fits and current and current.nameKey and image and not atlasArt and not modelIcon then
 			watch(icon, syncName)
 		else
 			watched[icon] = nil
