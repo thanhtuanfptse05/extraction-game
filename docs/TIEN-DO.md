@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+[08.02](demos/GD4-tich-hop-08.02.md) đạt theo CX-043. Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương.
+
 [08.01](demos/GD4-tich-hop-08.01.md) đạt theo CX-043. Chữa 52 HP và 5 trạng thái hết 376 tiền. Chặn thiếu tiền, ngoài tầm và chữa lặp.
 
 [06.05](demos/GD4-tich-hop-06.05.md) đạt theo CX-043. K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp.

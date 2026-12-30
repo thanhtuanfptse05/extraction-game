@@ -1,0 +1,128 @@
+{
+  "missing": {
+    "inventory": [],
+    "room": true,
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 61.392948150634766,
+    "money": 1000
+  },
+  "rate1": {
+    "inventory": [],
+    "room": true,
+    "rate": 2.978561701549346,
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 45.9973030090332,
+    "money": 1000
+  },
+  "mat2": {
+    "inventory": {
+      "item_fabric": 12,
+      "item_scrap_metal": 8,
+      "item_bolts": 8
+    },
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "hp": 50.244503021240234,
+    "room": true,
+    "stored": 0,
+    "level": 1,
+    "money": 1000
+  },
+  "rate2": {
+    "inventory": [],
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "hp": 51.89746856689453,
+    "room": true,
+    "stored": 0,
+    "level": 2,
+    "rate": 5.948147201327483,
+    "money": 1000
+  },
+  "bedHud2": [
+    "Đang nằm · Giường êm ái (Cấp 2) · +6 máu/giây · ~9s đầy"
+  ],
+  "mat3": {
+    "inventory": {
+      "item_hide": 6
+    },
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "hp": 53.099082946777344,
+    "room": true,
+    "stored": 30,
+    "level": 2,
+    "money": 1000
+  },
+  "rate3": {
+    "inventory": [],
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "hp": 63.98768615722656,
+    "room": true,
+    "stored": 0,
+    "level": 3,
+    "rate": 11.900223425902903,
+    "money": 1000
+  },
+  "bedHud3": [
+    "Đang nằm · Giường quân y (Cấp 3) · +12 máu/giây · ~3s đầy"
+  ],
+  "max": {
+    "inventory": [],
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "hp": 100,
+    "room": true,
+    "stored": 0,
+    "level": 3,
+    "money": 1000
+  },
+  "clinic3": "34|☑ Chữa vết thương nặng|168|☑ Giảm đau|34|☑ Hết choáng|34|Tổng kết chữa trị|Tổng chi phí: 376|Giường cấp 3 miễn phí · 12 máu/giây · ~5s|Xác nhận (376)|Bỏ chọn"
+}
