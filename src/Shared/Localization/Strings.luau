@@ -3713,6 +3713,10 @@ for key, entry in require("./DevItemStrings") do
 	assert(Strings[key] == nil, key)
 	Strings[key] = entry
 end
+for key, entry in require("./CatalogGD4Strings") do
+	assert(Strings[key] == nil, key)
+	Strings[key] = entry
+end
 for key, entry in require("./ShopStrings") do
 	assert(Strings[key] == nil, key)
 	Strings[key] = entry

@@ -91,14 +91,17 @@ return function(t)
 		end
 	end)
 
-	t.test("xếp chồng: chỉ đạn, tiền nhặt, vật liệu chồng lên được", function()
-		local stackable = { ammo = true, cash = true, material = true }
-		for id, def in Items.byId do
-			if not stackable[def.kind] then
-				t.eq(def.stack, 1, `{id}: nhóm {def.kind} mỗi món một ô`)
+	t.test(
+		"xếp chồng: chỉ đạn, tiền nhặt, vật liệu, đồ ăn uống (T11) và đồ ném (K1) chồng lên được",
+		function()
+			local stackable = { ammo = true, cash = true, material = true, food = true, throwable = true }
+			for id, def in Items.byId do
+				if not stackable[def.kind] then
+					t.eq(def.stack, 1, `{id}: nhóm {def.kind} mỗi món một ô`)
+				end
 			end
 		end
-	end)
+	)
 
 	t.test("đạn có loại đạn, món khác thì không", function()
 		for id, def in Items.byId do

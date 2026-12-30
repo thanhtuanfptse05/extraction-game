@@ -28,6 +28,28 @@ local knife: Types.MeleeDef = {
 	statusTraits = { { status = "bleeding", chance = 0.4 } },
 }
 
+local hatchet: Types.MeleeDef = {
+	id = "wpn_hatchet",
+	kind = "melee",
+	damage = 42,
+	range = 5.5,
+	cooldown = 0.75,
+	arc = 95,
+	penTier = 1,
+	statusTraits = { { status = "bleeding", chance = 0.25 } },
+}
+
+local shovel: Types.MeleeDef = {
+	id = "wpn_shovel",
+	kind = "melee",
+	damage = 38,
+	range = 6.5,
+	cooldown = 0.68,
+	arc = 100,
+	penTier = 1,
+	statusTraits = { { status = "trauma", chance = 0.3 } },
+}
+
 local guns: { [string]: Types.GunDef } = {}
 local order: { string } = {}
 for _, gun in GunDefs do
@@ -39,7 +61,11 @@ for sample, real in alias do
 	copy.id = sample
 	guns[sample] = copy
 end
-local melee: { [string]: Types.MeleeDef } = { [knife.id] = knife }
+local melee: { [string]: Types.MeleeDef } = {
+	[knife.id] = knife,
+	[hatchet.id] = hatchet,
+	[shovel.id] = shovel,
+}
 
 return {
 	guns = guns,

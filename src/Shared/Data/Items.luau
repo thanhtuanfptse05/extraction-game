@@ -19,6 +19,7 @@ local groups: { { Types.ItemDef } } = {
 	require("./ItemGroups/Backpacks"),
 	require("./ItemGroups/Food"),
 	require("./ItemGroups/Loot"),
+	require("./ItemGroups/CatalogGD4").list,
 }
 
 local list: { Types.ItemDef } = {}

@@ -1,0 +1,25 @@
+{
+  "ok": 126,
+  "named": 126,
+  "kinds": {
+    "repair": 14,
+    "helmet": 12,
+    "ammo": 42,
+    "med": 28,
+    "loot": 38,
+    "armor": 12,
+    "attachment": 58,
+    "light": 1,
+    "headgear": 1,
+    "melee": 3,
+    "food": 24,
+    "throwable": 8,
+    "rig": 10,
+    "gun": 26,
+    "material": 6,
+    "backpack": 21,
+    "cash": 1
+  },
+  "views": 126,
+  "new": 126
+}

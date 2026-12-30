@@ -4,6 +4,7 @@ local Types = require("../Contracts/Types")
 local Stock = require("./ShopStock")
 local Guns = require("./GunDefs")
 local Loot = require("./DevLoot")
+local CatalogGD4 = require("./ItemGroups/CatalogGD4")
 local Room = require("./RoomObjects")
 
 local ShopItems = {}
@@ -25,7 +26,19 @@ local codes: { [string]: string } = {
 	TN1A = "gear_rig_light",
 	TN3A = "gear_rig_standard",
 	TN5A = "gear_rig_heavy",
+	CC1 = "wpn_knife",
+	GT9 = "gear_armor_t6",
+	GT11 = "gear_armor_t7",
+	MU9 = "gear_helmet_t6",
+	MU11 = "gear_helmet_t7",
+	SG6 = "gear_repair_armor_t6",
+	SG7 = "gear_repair_armor_t7",
+	SM6 = "gear_repair_helmet_t6",
+	SM7 = "gear_repair_helmet_t7",
 }
+for code, id in CatalogGD4.codeToId do
+	codes[code] = id
+end
 for _, entry in Loot.list do
 	codes[entry.code] = entry.def.id
 end
@@ -49,6 +62,8 @@ end
 codes["D4-1"] = "ammo_rifle_sample"
 codes["D4-2"] = "ammo_rifle_t2"
 codes["D4-4"] = "ammo_rifle_t4"
+codes["D4-6"] = "ammo_rifle_t6"
+codes["D4-7"] = "ammo_rifle_t7"
 
 local accessoryCodes = require("./ShopAttachmentCodes")
 for code, id in accessoryCodes do

@@ -6,6 +6,8 @@
 -- Đạn dùng chung một hình cho mỗi loại (cấp xem ở vạch màu): khóa là mã món bỏ đuôi `_t<cấp>` hay `_sample`.
 -- Món có model thì lấy icon trong Catalog (Spawner.icon), bảng này chỉ dùng khi Catalog không có.
 
+local UploadedIcons = require("./UploadedIcons")
+
 local Icons = {}
 
 -- Khóa icon -> mã ảnh Roblox (số). Nguồn model ghi bên cạnh để lần lại.
@@ -87,6 +89,21 @@ function Icons.keyOf(id: string): string?
 	if table.find(Icons.keys, id) then
 		return id
 	end
+	if string.sub(id, 1, 9) == "gear_rig_" then
+		return "gear_rig_standard"
+	end
+	if string.sub(id, 1, 4) == "med_" then
+		return "item_parts"
+	end
+	if string.sub(id, 1, 7) == "item_da" or string.sub(id, 1, 7) == "item_nu" then
+		return "item_parts"
+	end
+	if string.sub(id, 1, 8) == "item_bp_" then
+		return "item_tablet"
+	end
+	if string.sub(id, 1, 7) == "item_nm" then
+		return "item_parts"
+	end
 	local base = string.gsub(string.gsub(id, "_t%d+$", ""), "_sample$", "")
 	if table.find(Icons.keys, base) then
 		return base
@@ -94,8 +111,43 @@ function Icons.keyOf(id: string): string?
 	return nil
 end
 
+local function uploadedIdFor(id: string): number?
+	local direct = UploadedIcons[id]
+	if direct then
+		return direct
+	end
+	local ammoBase = string.gsub(string.gsub(id, "_t%d+$", ""), "_sample$", "")
+	if string.sub(ammoBase, 1, 5) == "ammo_" and UploadedIcons[ammoBase] then
+		return UploadedIcons[ammoBase]
+	end
+	local code = string.match(id, "^med_(%w+)$")
+		or string.match(id, "^item_(da%d+)$")
+		or string.match(id, "^item_(nu%d+)$")
+		or string.match(id, "^item_(nm%d+)_")
+		or string.match(id, "^gear_rig_(tn%d+%a)$")
+	if code and UploadedIcons[code] then
+		return UploadedIcons[code]
+	end
+	local blNum = string.match(id, "^gear_backpack_bl(%d+)$")
+	if blNum then
+		local padded = string.format("bl%02d", tonumber(blNum) or 0)
+		if UploadedIcons[padded] then
+			return UploadedIcons[padded]
+		end
+	end
+	local devCode = string.match(id, "^item_dev_(%w+)$")
+	if devCode and UploadedIcons[devCode] then
+		return UploadedIcons[devCode]
+	end
+	return nil
+end
+
 -- Mã ảnh "rbxassetid://..." của một mã món, nil khi chưa có.
 function Icons.image(id: string): string?
+	local uploaded = uploadedIdFor(id)
+	if uploaded then
+		return `rbxassetid://{uploaded}`
+	end
 	local key = Icons.keyOf(id)
 	local asset = if key then (Icons.byKey :: { [string]: number? })[key] else nil
 	return if asset then `rbxassetid://{asset}` else nil

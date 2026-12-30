@@ -39,6 +39,7 @@ export type ItemKind =
 	| "material"
 	| "cash"
 	| "quest"
+	| "throwable"
 
 -- Trạng thái xấu của tầng game (D-021, D-033): chảy máu, gãy xương, và chấn thương ba mức nặng dần
 -- (choáng, đau, vết thương nặng). Map có thể thêm trạng thái riêng nên kiểu là chuỗi; danh sách chuẩn ở
@@ -80,6 +81,18 @@ export type LightSpec = {
 	drain: number, -- độ bền mỗi giây khi bật
 }
 
+export type ThrowableEffect = "frag" | "smoke" | "stun" | "fire"
+
+export type ThrowableSpec = {
+	effect: ThrowableEffect,
+	fuse: number, -- giây chờ nổ sau khi ném (0 = vỡ ngay khi chạm đất như chai lửa)
+	radius: number, -- bán kính tác dụng (stud)
+	damage: number, -- sát thương tối đa ở tâm (lựu đạn nổ)
+	duration: number, -- giây kéo dài (khói, vùng lửa)
+	stun: number, -- giây choáng (lựu đạn choáng)
+	dps: number, -- sát thương mỗi giây trong vùng lửa
+}
+
 export type ItemDef = {
 	id: string, -- đúng quy ước Contracts/Ids
 	kind: ItemKind,
@@ -102,6 +115,7 @@ export type ItemDef = {
 	pouches: number?,
 	repair: RepairSpec?, -- kind repair
 	light: LightSpec?, -- kind light, và headgear có đèn
+	throwable: ThrowableSpec?, -- kind throwable (GĐ4.0, D-127)
 	-- Mã model (Contracts/Assets, danh mục src/Shared/Models). nil: khối xám theo nhóm món. Nhiều món dùng chung
 	-- được một model; đổi model của món thì chỉ đổi trường này.
 	model: string?,
