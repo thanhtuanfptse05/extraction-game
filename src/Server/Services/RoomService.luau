@@ -38,6 +38,10 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
 
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
+local craftingEnabled = Travel.isDev(Places, game.PlaceId, RunService:IsStudio())
+
 local RoomService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
 local FOLDER = "Rooms"
@@ -175,6 +179,8 @@ local function placeObject(room: Built, object: Profile.RoomObject)
 		elseif def.kind == "rack" then
 			CollectionService:AddTag(made, CONTAINER_TAG)
 			CollectionService:AddTag(made, Config.tags.rack)
+		elseif def.kind == "bench" and craftingEnabled then
+			prompt(made, "craft")
 		elseif def.kind == "bed" then
 			CollectionService:AddTag(made, Config.tags.bed)
 			prompt(made, "bed")
@@ -373,6 +379,10 @@ local function stateFor(viewer: Player, owner: number): any
 		return nil
 	end
 	local size = RoomGrid.size(data.room.level)
+	local stationLevels = {}
+	for kind, state in data.room.stations or {} do
+		stationLevels[kind] = state.level
+	end
 	return {
 		owner = owner,
 		access = access,
@@ -380,6 +390,7 @@ local function stateFor(viewer: Player, owner: number): any
 		width = size.width,
 		depth = size.depth,
 		objects = data.room.objects,
+		stationLevels = stationLevels,
 	}
 end
 
@@ -622,6 +633,23 @@ function RoomService.canUse(player: Player): boolean
 end
 
 -- Chủ phòng mà người chơi đang đứng trong (0: không ở phòng nào).
+function RoomService.stationPart(player: Player, uid: string): BasePart?
+	local room = built[player.UserId]
+	return if room then room.objects[uid] else nil
+end
+
+function RoomService.stationChanged(player: Player)
+	sendStateToRoom(player.UserId)
+end
+
+function RoomService.stationAdded(player: Player, object: Profile.RoomObject)
+	local room = built[player.UserId]
+	if room then
+		placeObject(room, object)
+		sendStateToRoom(player.UserId)
+	end
+end
+
 function RoomService.standingIn(player: Player): number
 	return standingIn[player] or 0
 end
@@ -725,7 +753,8 @@ function RoomService:Start()
 		end
 		local data = DataService.get(player)
 		local room = built[player.UserId]
-		if data == nil or room == nil then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if data == nil or room == nil or not humanoid or humanoid.Health <= 0 or DataService.isTraveling(player) then
 			return
 		end
 		local size = RoomGrid.size(data.room.level)

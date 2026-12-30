@@ -68,7 +68,7 @@ gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Chưa đo | — | — | — | — | — | — |
+| 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Nền 22950b1 | Tạm dừng sau Lune | Xem phiếu | Thiếu bộ nhớ khi chuẩn bị Studio | [Phiếu](../demos/GD4-tich-hop-05.01.md) | 22950b1 | CX-043 |
 | 05.02 | **Sáu bàn chế** · So icon, cấp, vật liệu và công thức bậc 1–6. Chế một món ở mỗi bàn. | Chưa đo | — | — | — | — | — | — |
 | 05.03 | **Nâng bàn** · Thử đủ ba cấp, kiểm tra điều kiện, vật liệu bị trừ và công thức mở thêm. | Chưa đo | — | — | — | — | — | — |
 | 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Chưa đo | — | — | — | — | — | — |

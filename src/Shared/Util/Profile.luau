@@ -53,6 +53,7 @@ export type RoomObject = {
 export type Room = {
 	level: number, -- bậc nâng cấp phòng (D-018); số ô của từng bậc là việc của GĐ2.2
 	objects: { RoomObject },
+	stations: { [string]: { level: number, mission: { [string]: boolean }? } }?,
 }
 
 -- Kinh nghiệm và cấp độ (D-017). Nội dung cây kỹ năng để sau; `skills` là điểm đã cộng theo nút.

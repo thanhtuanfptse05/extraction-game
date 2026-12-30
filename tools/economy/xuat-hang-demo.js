@@ -9,16 +9,23 @@ const vendors = {
   vukhi: 'weapons', trangbi: 'gear', yte: 'medic_trader',
   nhuyeupham: 'supplies', vatlieu: 'materials',
 };
-const stock = items.filter(item => item.npc && R[item.id].npc > 0 && item.bac <= 5 && item.nhom !== 'canchien');
+const stock = items.filter(item =>
+  item.nhom !== 'canchien' && (
+    (item.npc && R[item.id].npc > 0 && item.bac <= 5) ||
+    item.nhom === 'banve' ||
+    (item.bac === 6 && R[item.id].che)
+  )
+);
 const duplicate = new Set();
 const q = JSON.stringify;
 const rows = stock.map(item => {
-  if (!vendors[item.npc[0]] || duplicate.has(item.id)) throw new Error(item.id);
+  const vendor = item.npc && item.bac <= 5 && R[item.id].npc > 0 ? vendors[item.npc[0]] : undefined;
+  if (duplicate.has(item.id) || (item.npc && item.bac <= 5 && R[item.id].npc > 0 && !vendor)) throw new Error(item.id);
   duplicate.add(item.id);
   return [
     '{',
     `code = ${q(item.id)},`,
-    `vendor = ${q(vendors[item.npc[0]])},`,
+    vendor ? `vendor = ${q(vendor)},` : '',
     `group = ${q(item.nhom)},`,
     `rank = ${item.bac},`,
     `weight = ${item.kg ?? 0},`,
@@ -38,7 +45,7 @@ if (process.argv.includes('--kiem')) {
 } else {
   fs.writeFileSync(target, output);
 }
-console.log(`${stock.length} mã hàng từ bảng giá.`);
+console.log(`${stock.length} mã cho quầy và công thức.`);
 
 // Reuse actual equippable attachment IDs where the catalog name identifies one prototype.
 const attachmentSource = fs.readFileSync(path.join(__dirname, '../../src/Shared/Data/Attachments.luau'), 'utf8');

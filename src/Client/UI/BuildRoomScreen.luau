@@ -1,0 +1,660 @@
+--!strict
+-- Direct editing in the owned room. Preview instances are local and never collide.
+local Players = game:GetService("Players")
+local Run = game:GetService("RunService")
+local Input = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Grid = require(Shared.Util.RoomGrid)
+local Objects = require(Shared.Data.RoomObjects)
+local RoomConfig = require(Shared.Config.Room)
+local Build = require(Shared.Config.Crafting)
+local Text = require(Shared.Util.Text)
+local Net = require(Shared.Util.Net)
+local Arrange = require(script.Parent.ArrangeScreen)
+local UIState = require(script.Parent.UIState)
+local Label = require(script.Parent.Kit.Label)
+local Panel = require(script.Parent.Kit.Panel)
+local RoomIcon = require(script.Parent.RoomIcon)
+local Art = require(script.Parent.DevCollectibleIcons)
+local Spawner = require(Shared.Models.Spawner)
+local Toast = require(script.Parent.Toast)
+
+type Room = Arrange.Room & { stationLevels: { [string]: number }? }
+type Actions = {
+	done: () -> (),
+	move: (string, number, number, number) -> (),
+	build: (string, number, number, number) -> (),
+	upgrade: (string) -> (),
+}
+type Draft = { kind: string, uid: string?, x: number?, y: number?, turn: number, pinned: boolean }
+local BuildRoomScreen = {}
+local STEP = "RoomBuildCamera"
+local CELL = RoomConfig.cellSize
+local ART = {
+	bench_weapon = "wpn_rifle_sample",
+	bench_med = "med_bandage",
+	bench_gear = "gear_armor_t1",
+	bench_food = "item_canned_food",
+	bench_salvage = "item_gd4_m23",
+}
+local ICE = Color3.fromRGB(104, 190, 226)
+local GREEN = Color3.fromRGB(77, 222, 147)
+local RED = Color3.fromRGB(255, 105, 92)
+local CUTAWAY = { WallFrontLeft = true, WallFrontRight = true, WallRight = true, ElevatorDoor = true, Mailbox = true }
+
+local function key(s: string): string
+	return Text.get(`buildroom.{s}`)
+end
+local function frame(parent: Instance, name: string, x: number, y: number, w: number, h: number): Frame
+	local root = Instance.new("Frame")
+	root.Name = name
+	root.BackgroundTransparency = 1
+	root.Size = UDim2.fromOffset(w, h)
+	root.Position = UDim2.fromOffset(x, y)
+	root.Parent = parent
+	return root
+end
+local function caption(
+	parent: Instance,
+	value: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	title: boolean?
+): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Text = value
+	label.AutoLocalize = false
+	label.Position = UDim2.fromOffset(x, y)
+	label.Size = UDim2.fromOffset(w, h)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = if title then Color3.new(1, 1, 1) else Color3.fromHex("382F27")
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextWrapped = true
+	label.TextScaled = true
+	label.FontFace = Label.font(if title then "title" else "stat")
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = if title then 30 else 24
+	limit.Parent = label
+	if title then
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Color3.fromHex("454D60")
+		stroke.Thickness = 2.5
+		stroke.Parent = label
+	end
+	label.Parent = parent
+	return label
+end
+local function button(
+	parent: Instance,
+	name: string,
+	value: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	press: () -> (),
+	color: string?
+)
+	local control = Instance.new("TextButton")
+	control.Name = name
+	control.Text = ""
+	control.AutoButtonColor = color ~= "disabled"
+	control.Position = UDim2.fromOffset(x, y)
+	control.Size = UDim2.fromOffset(w, h)
+	control.Parent = parent
+	local top = if color == "green"
+		then "A7F093"
+		elseif color == "blue" then "ACE4FF"
+		elseif color == "disabled" then "E9DEC6"
+		else "FFFFFF"
+	local bottom = if color == "green"
+		then "57C85F"
+		elseif color == "blue" then "57B3EF"
+		elseif color == "disabled" then "DACCB0"
+		else "D8E0EE"
+	Panel.decorate(control, 10, top, bottom)
+	if value ~= "" then
+		caption(control, value, 5, 2, w - 10, h - 4).TextXAlignment = Enum.TextXAlignment.Center
+	end
+	if color ~= "disabled" then
+		control.Activated:Connect(press)
+	end
+	return control
+end
+local function previewPart(parent: Instance, name: string): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+function BuildRoomScreen.create(actions: Actions)
+	local player = Players.LocalPlayer
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "BuildRoomScreen"
+	gui.AutoLocalize = false
+	gui.IgnoreGuiInset = true
+	gui.Enabled = false
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 64
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local left = frame(gui, "Catalog", 24, 25, 345, 465)
+	local right = frame(gui, "Selection", 0, 0, 300, 151)
+	right.AnchorPoint = Vector2.new(1, 1)
+	right.Position = UDim2.new(1, -24, 1, -26)
+	local ls = Instance.new("UIScale")
+	ls.Parent = left
+	local rs = Instance.new("UIScale")
+	rs.Parent = right
+	local sizeConnection: RBXScriptConnection? = nil
+	local room: Room? = nil
+	local model: Model? = nil
+	local layer: Folder? = nil
+	local origin = Vector3.zero
+	local selected: string? = nil
+	local draft: Draft? = nil
+	local ghost: Part? = nil
+	local border: SelectionBox? = nil
+	local hint: TextLabel? = nil
+	local confirm: TextButton? = nil
+	local highlight: Highlight? = nil
+	local tag: BillboardGui? = nil
+	local savedCamera: { camera: Camera, kind: Enum.CameraType, fov: number, pose: CFrame, focus: CFrame }? = nil
+	local walls: { [BasePart]: number } = {}
+	local pending = false
+	local pendingMove: Draft? = nil
+	local operation = 0
+
+	local function objectOf(uid: string?)
+		if not room or not uid then
+			return nil
+		end
+		for _, object in room.objects do
+			if object.uid == uid then
+				return object
+			end
+		end
+		return nil
+	end
+	local function partOf(uid: string?): BasePart?
+		local p = if model and uid then model:FindFirstChild("Object_" .. uid) else nil
+		return if p and p:IsA("BasePart") then p else nil
+	end
+	local function canPlace(d: Draft): boolean
+		if not room or not d.x or not d.y then
+			return false
+		end
+		return Grid.fits(room, Objects.byId, room, d.kind, d.x, d.y, d.turn, d.uid)
+	end
+	local function resize()
+		local camera = workspace.CurrentCamera
+		if not camera then
+			return
+		end
+		local extent = camera.ViewportSize
+		local scale = math.min(1, extent.Y / 630, extent.X / 1170)
+		ls.Scale = scale
+		rs.Scale = scale
+	end
+	local function positionGhost()
+		local d = draft
+		if not (ghost and border and d and d.x and d.y and room) then
+			if ghost then
+				ghost.Transparency = 1
+			end
+			if border then
+				border.Visible = false
+			end
+			if hint then
+				hint.Text = key("pick_tile")
+			end
+			if confirm then
+				confirm.Active = false
+			end
+			return
+		end
+		local def = Objects.byId[d.kind]
+		local h = RoomConfig.heights[def.kind] or 3
+		local cx, cz, yaw =
+			Grid.center({ uid = d.uid or "", kind = d.kind, x = d.x, y = d.y, turn = d.turn }, def, CELL)
+		ghost.Size = Vector3.new(def.size.x * CELL - 0.4, h, def.size.y * CELL - 0.4)
+		ghost.CFrame = CFrame.new(origin + Vector3.new(cx - room.width * CELL / 2, h / 2, room.depth * CELL / 2 - cz))
+			* CFrame.Angles(0, math.rad(yaw), 0)
+		local valid = canPlace(d)
+		local tint = if valid then GREEN else RED
+		ghost.Color = tint
+		ghost.Transparency = 0.32
+		border.Color3 = tint
+		border.Visible = true
+		if hint then
+			hint.Text = key(if valid then "allowed" else "blocked")
+			hint.TextColor3 = Color3.fromHex(if valid then "27643B" else "A33123")
+		end
+		if confirm then
+			confirm.Active = valid and d.pinned and not pending
+			confirm.AutoButtonColor = confirm.Active
+			local label = confirm:FindFirstChildOfClass("TextLabel")
+			if label then
+				label.TextTransparency = if confirm.Active then 0 else 0.43
+			end
+		end
+	end
+	local render: () -> ()
+	local function chooseDraft(kind: string, uid: string?)
+		local object = objectOf(uid)
+		draft = {
+			kind = kind,
+			uid = uid,
+			x = if object then object.x else nil,
+			y = if object then object.y else nil,
+			turn = if object then object.turn else 0,
+			pinned = false,
+		}
+		render()
+	end
+	local function rotate()
+		if pending or UIState.anyOpenExcept({ "arrange" }) then
+			return
+		end
+		if not draft then
+			local object = objectOf(selected)
+			if not object then
+				return
+			end
+			chooseDraft(object.kind, object.uid)
+		end
+		if draft then
+			draft.turn = (draft.turn + 1) % 4
+			positionGhost()
+		end
+	end
+	local function submit()
+		local d = draft
+		if not d or pending or not d.pinned or not canPlace(d) or not d.x or not d.y then
+			return
+		end
+		pending = true
+		operation += 1
+		local sent = operation
+		if d.uid then
+			pendingMove = table.clone(d)
+			actions.move(d.uid, d.x, d.y, d.turn)
+		else
+			actions.build(d.kind, d.x, d.y, d.turn)
+		end
+		positionGhost()
+		task.delay(2, function()
+			if operation == sent and pending then
+				pending = false
+				pendingMove = nil
+				positionGhost()
+			end
+		end)
+	end
+	render = function()
+		left:ClearAllChildren()
+		right:ClearAllChildren()
+		hint = nil
+		confirm = nil
+		Panel.decorate(left, 16)
+		Panel.decorate(right, 16)
+		caption(left, key("title"), 15, 9, 214, 44, true)
+		button(left, "Done", key("done"), 244, 14, 85, 35, actions.done)
+		caption(left, key("catalog"), 15, 60, 295, 37, true)
+		local installed = {}
+		if room then
+			for _, object in room.objects do
+				installed[object.kind] = true
+			end
+		end
+		for i, kind in Build.stationOrder do
+			local isBuilt = installed[kind] or kind == "bench_basic"
+			local color = if isBuilt
+				then "disabled"
+				elseif draft and draft.kind == kind and not draft.uid then "blue"
+				else nil
+			local card = button(
+				left,
+				kind,
+				"",
+				15 + ((i - 1) % 2) * 160,
+				105 + math.floor((i - 1) / 2) * 102,
+				151,
+				93,
+				function()
+					if not pending then
+						selected = nil
+						chooseDraft(kind, nil)
+					end
+				end,
+				color
+			)
+			local icon = RoomIcon("bench", 40, card)
+			local itemId = ART[kind]
+			if itemId then
+				local atlas = Art.forItem(itemId)
+				local image = Spawner.icon(itemId)
+				if atlas then
+					icon.ImageContent = atlas.content
+					icon.ImageRectOffset = atlas.offset
+					icon.ImageRectSize = atlas.size
+				elseif image then
+					icon.Image = image
+				end
+			end
+			icon.Position = UDim2.fromOffset(55, 5)
+			icon.ImageTransparency = if isBuilt then 0.35 else 0
+			caption(card, Text.get(Objects.byId[kind].nameKey), 5, 46, 141, 29).TextXAlignment =
+				Enum.TextXAlignment.Center
+			if isBuilt then
+				caption(card, key("built"), 5, 74, 141, 16).TextXAlignment = Enum.TextXAlignment.Center
+			end
+		end
+		caption(left, key(if draft then "pick_tile" else "pick_object"), 15, 414, 316, 37)
+		local object = objectOf(selected)
+		local chosen = partOf(selected)
+		if highlight then
+			highlight.Adornee = chosen
+			highlight.Enabled = chosen ~= nil
+		end
+		if tag then
+			tag.Adornee = chosen
+			tag.Enabled = chosen ~= nil and not draft
+			local name = tag:FindFirstChildOfClass("TextLabel")
+			if name and object then
+				name.Text = Text.get(Objects.byId[object.kind].nameKey)
+			end
+		end
+		right.Visible = draft ~= nil or object ~= nil
+		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 176 else 151)
+		if draft then
+			caption(right, Text.get(Objects.byId[draft.kind].nameKey), 13, 8, 273, 34)
+			hint = caption(right, key("pick_tile"), 13, 42, 273, 35)
+			local extra = if draft.uid then 0 else 25
+			if not draft.uid then
+				caption(right, key("build_materials"), 13, 74, 273, 24)
+			end
+			confirm = button(
+				right,
+				"Confirm",
+				key(if draft.uid then "confirm_move" else "confirm_build"),
+				12,
+				88 + extra,
+				167,
+				46,
+				submit,
+				"green"
+			)
+			button(right, "Rotate", key("rotate"), 187, 86 + extra, 101, 32, rotate)
+			button(right, "Cancel", key("cancel"), 187, 121 + extra, 101, 24, function()
+				if not pending then
+					draft = nil
+					render()
+				end
+			end)
+		elseif object then
+			local def = Objects.byId[object.kind]
+			local name = Text.get(def.nameKey)
+			if def.kind == "bench" then
+				name ..= " · " .. Text.get(
+					"craft.level",
+					{ n = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1 }
+				)
+			end
+			caption(right, name, 13, 8, 273, 46)
+			if def.kind == "bench" then
+				button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
+					actions.upgrade(object.uid)
+				end, "blue")
+			end
+			button(right, "Move", key("move"), 153, 70, 135, 45, function()
+				chooseDraft(object.kind, object.uid)
+			end)
+		end
+		positionGhost()
+	end
+
+	local function rayAt(point: Vector2): Ray?
+		local camera = workspace.CurrentCamera
+		return if camera then camera:ViewportPointToRay(point.X, point.Y) else nil
+	end
+	local function floorAt(ray: Ray): (number?, number?)
+		if not room or math.abs(ray.Direction.Y) < 1e-5 then
+			return nil, nil
+		end
+		local t = (origin.Y - ray.Origin.Y) / ray.Direction.Y
+		if t < 0 then
+			return nil, nil
+		end
+		local p = ray.Origin + ray.Direction * t - origin
+		local x = math.floor((p.X + room.width * CELL / 2) / CELL) + 1
+		local y = math.floor((room.depth * CELL / 2 - p.Z) / CELL) + 1
+		if x < 1 or x > room.width or y < 1 or y > room.depth then
+			return nil, nil
+		end
+		return x, y
+	end
+	local function handlePoint(point: Vector2, click: boolean)
+		if not gui.Enabled or pending or UIState.anyOpenExcept({ "arrange" }) then
+			return
+		end
+		local function over(panel: GuiObject): boolean
+			local p, s = panel.AbsolutePosition, panel.AbsoluteSize
+			return panel.Visible and point.X >= p.X and point.X < p.X + s.X and point.Y >= p.Y and point.Y < p.Y + s.Y
+		end
+		if over(left) or over(right) then
+			return
+		end
+		local ray = rayAt(point)
+		if not ray then
+			return
+		end
+		if draft then
+			if not click and draft.pinned then
+				return
+			end
+			local x, y = floorAt(ray)
+			if click and not x then
+				return
+			end
+			if draft.x ~= x or draft.y ~= y or click then
+				draft.x, draft.y = x, y
+				draft.pinned = click
+				positionGhost()
+			end
+		elseif click and model then
+			local parts = {}
+			for _, part in model:GetChildren() do
+				if part:IsA("BasePart") and part:GetAttribute("ObjectUid") then
+					table.insert(parts, part)
+				end
+			end
+			local parameters = RaycastParams.new()
+			parameters.FilterType = Enum.RaycastFilterType.Include
+			parameters.FilterDescendantsInstances = parts
+			local hit = workspace:Raycast(ray.Origin, ray.Direction * 500, parameters)
+			selected = if hit then hit.Instance:GetAttribute("ObjectUid") else nil
+			render()
+		end
+	end
+	Input.InputChanged:Connect(function(input, processed)
+		if not processed and input.UserInputType == Enum.UserInputType.MouseMovement then
+			handlePoint(Input:GetMouseLocation(), false)
+		end
+	end)
+	Input.InputEnded:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			handlePoint(Input:GetMouseLocation(), true)
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			handlePoint(Vector2.new(input.Position.X, input.Position.Y), true)
+		end
+	end)
+	Net.event("RoomBuildResult").OnClientEvent:Connect(function(message)
+		if not gui.Enabled or not pending or pendingMove then
+			return
+		end
+		pending = false
+		if message == "complete" then
+			draft = nil
+			render()
+		else
+			positionGhost()
+		end
+		Toast.show(`craft.{message}`)
+	end)
+	Text.onLanguageChanged(function()
+		if gui.Enabled then
+			render()
+		end
+	end)
+	return {
+		show = function(state: Room)
+			local rooms = workspace:FindFirstChild("Rooms")
+			local instance = rooms and rooms:FindFirstChild(`Room_{player.UserId}`)
+			local floor = instance and instance:FindFirstChild("Floor")
+			local camera = workspace.CurrentCamera
+			if not instance or not instance:IsA("Model") or not floor or not floor:IsA("BasePart") or not camera then
+				return
+			end
+			model = instance
+			room = state
+			origin = floor.Position + Vector3.new(0, floor.Size.Y / 2, 0)
+			savedCamera = {
+				camera = camera,
+				kind = camera.CameraType,
+				fov = camera.FieldOfView,
+				pose = camera.CFrame,
+				focus = camera.Focus,
+			}
+			for _, p in instance:GetChildren() do
+				if p:IsA("BasePart") and CUTAWAY[p.Name] then
+					walls[p] = p.LocalTransparencyModifier
+					p.LocalTransparencyModifier = 1
+				end
+			end
+			local folder = Instance.new("Folder")
+			folder.Name = "RoomBuildPreview"
+			folder.Parent = workspace
+			layer = folder
+			for y = 1, state.depth do
+				for x = 1, state.width do
+					local tile = previewPart(folder, `Tile_{x}_{y}`)
+					tile.Size = Vector3.new(CELL - 0.095, 0.025, CELL - 0.095)
+					tile.Position = origin
+						+ Vector3.new((x - 0.5 - state.width / 2) * CELL, 0.028, (state.depth / 2 - y + 0.5) * CELL)
+					tile.Color = if Grid.isDoor(x, y) then Color3.fromRGB(240, 169, 98) else ICE
+					tile.Transparency = if (x + y) % 2 == 0 then 0.40 else 0.55
+				end
+			end
+			ghost = previewPart(folder, "Ghost")
+			border = Instance.new("SelectionBox")
+			border.Adornee = ghost
+			border.LineThickness = 0.055
+			border.Parent = folder
+			highlight = Instance.new("Highlight")
+			highlight.FillColor = ICE
+			highlight.FillTransparency = 0.45
+			highlight.OutlineColor = ICE
+			highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+			highlight.Parent = folder
+			tag = Instance.new("BillboardGui")
+			tag.Size = UDim2.fromOffset(178, 34)
+			tag.StudsOffset = Vector3.new(0, 2.7, 0)
+			tag.Parent = folder
+			caption(tag, "", 0, 0, 178, 34, true).TextXAlignment = Enum.TextXAlignment.Center
+			sizeConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
+			resize()
+			Run:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 20, function()
+				local extent = camera.ViewportSize
+				local aspect = extent.X / math.max(1, extent.Y)
+				local size = math.max(state.width, state.depth) * CELL
+				local distance = size * math.max(1, 1.5 / aspect)
+				local pose = CFrame.lookAt(origin + Vector3.new(0.80, 1.38, 1.12) * distance, origin)
+				camera.CameraType = Enum.CameraType.Scriptable
+				camera.FieldOfView = 41
+				camera.CFrame = pose - pose.RightVector * size * (if aspect >= 1.5 then 0.24 else 0.08)
+				camera.Focus = CFrame.new(origin)
+			end)
+			gui.Enabled = true
+			render()
+		end,
+		update = function(state: Room)
+			room = state
+			if pendingMove then
+				local actual = objectOf(pendingMove.uid)
+				if
+					actual
+					and actual.x == pendingMove.x
+					and actual.y == pendingMove.y
+					and actual.turn == pendingMove.turn
+				then
+					pending = false
+					pendingMove = nil
+					draft = nil
+				end
+			end
+			if selected and not objectOf(selected) then
+				selected = nil
+				draft = nil
+			end
+			render()
+		end,
+		hide = function()
+			gui.Enabled = false
+			Run:UnbindFromRenderStep(STEP)
+			if sizeConnection then
+				sizeConnection:Disconnect()
+				sizeConnection = nil
+			end
+			if savedCamera then
+				local camera = savedCamera.camera
+				camera.CameraType = savedCamera.kind
+				camera.FieldOfView = savedCamera.fov
+				camera.CFrame = savedCamera.pose
+				camera.Focus = savedCamera.focus
+				savedCamera = nil
+			end
+			for p, value in walls do
+				if p.Parent then
+					p.LocalTransparencyModifier = value
+				end
+			end
+			table.clear(walls)
+			if layer then
+				layer:Destroy()
+			end
+			layer = nil
+			model = nil
+			room = nil
+			selected = nil
+			draft = nil
+			pending = false
+			pendingMove = nil
+			ghost = nil
+			border = nil
+			highlight = nil
+			tag = nil
+			hint = nil
+			confirm = nil
+			operation += 1
+		end,
+		isOpen = function()
+			return gui.Enabled
+		end,
+		rotate = rotate,
+	}
+end
+return BuildRoomScreen

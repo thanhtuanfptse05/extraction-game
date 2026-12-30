@@ -45,7 +45,7 @@ end
 for i, gun in Guns do
 	codes["S" .. i] = gun.id
 end
-local armor = { 1, 2, 3, 5, 7 }
+local armor = { 1, 2, 3, 5, 7, 9 }
 for rank, code in armor do
 	codes["GT" .. code] = "gear_armor_t" .. rank
 	codes["MU" .. code] = "gear_helmet_t" .. rank
@@ -70,13 +70,13 @@ for code, id in accessoryCodes do
 	codes[code] = id
 end
 
-export type Entry = { code: string, vendor: string, id: string, def: Types.ItemDef? }
+export type Entry = { code: string, vendor: string?, id: string, def: Types.ItemDef? }
 function ShopItems.itemId(code: string): string
 	local id = codes[code]
 	if id then
 		return id
 	end
-	local family, rank = code:match("^D([1-6])%-([1-5])$")
+	local family, rank = code:match("^D([1-6])%-([1-6])$")
 	if family and rank then
 		return "ammo_" .. ammo[tonumber(family) :: number] .. "_t" .. rank
 	end
@@ -105,7 +105,7 @@ local function buildEntry(row: typeof(Stock[1]), defs: { [string]: Types.ItemDef
 		def.durability = template.durability
 		def.model = template.model
 	elseif row.group == "balo" then
-		local sizes = { "small", "sample", "large", "xl", "xl" }
+		local sizes = { "small", "sample", "large", "xl", "xl", "xl" }
 		local template = defs["gear_backpack_" .. sizes[row.rank]]
 		def.kind = "backpack"
 		def.cells = template.cells
