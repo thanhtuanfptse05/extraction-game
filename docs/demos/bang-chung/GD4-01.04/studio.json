@@ -1,0 +1,1256 @@
+{
+  "start": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "9db63e6e-0937-4be5-972b-6469082476d3",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "7b2fcd8d-0199-41ff-bba7-ed023599ec36",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "eb7c5a01-8905-42c2-b82b-d18472aa18a0",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "812bab11-a74e-4992-8ba0-2e01d4ed74c1",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": [],
+      "cells": [],
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "room": false,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-8, 2.998046875, -60",
+    "liveEqualsBody": true
+  },
+  "seed": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+          "count": 23
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "room": false,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-8, 2.998046875, -60",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "spawn": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+          "count": 23
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "room": false,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-2, 403, 8",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "near": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+          "count": 23
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "room": true,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-6.700843334197998, 403, -4.535582065582275",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "stored": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "room": true,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-6.701171875, 402.998046875, -4.53515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "taken": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+          "count": 23
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "room": true,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-6.701171875, 402.998046875, -4.53515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "storedAgain": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "room": true,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-6.701171875, 402.998046875, -4.53515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "nearRack": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "room": true,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-6.690619468688965, 403, 5.654690265655518",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "hung": {
+    "claims": [],
+    "inRaid": false,
+    "mailbox": [],
+    "money": 0,
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "7": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "room": true,
+    "sameUser": false,
+    "blocked": 3,
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "newProfile": true,
+    "pos": "-6.6904296875, 402.998046875, 5.654296875",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "watchMoved": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": [],
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": false,
+    "pos": "-6.6904296875, 402.998046875, 5.654296875",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "rack": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "cells": [],
+        "quick": [],
+        "safe": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": false,
+    "pos": "-6.6904296875, 402.998046875, 5.654296875",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "door": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "cells": [],
+        "quick": [],
+        "safe": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": false,
+    "pos": "-2, 403, 6.800000190734863",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "lobby": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": false,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "cells": [],
+        "quick": [],
+        "safe": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": false,
+    "pos": "-66, 2.998046875, -45",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "back": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "cells": [],
+        "quick": [],
+        "safe": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": false,
+    "pos": "-2, 402.998046875, 8",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "release": {
+    "released": true
+  },
+  "reload": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": false,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "cells": [],
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "safe": [],
+        "quick": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-8, 3.1999998092651367, -60",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "reopened": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": false,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "cells": [],
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "safe": [],
+        "quick": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-7.7335205078125, 2.998046875, -60.0006103515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "roomAgain": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": false,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "cells": [],
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "safe": [],
+        "quick": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-2, 403, 8",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "rack2": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": {
+      "812bab11-a74e-4992-8ba0-2e01d4ed74c1": {
+        "cells": [],
+        "equipment": {
+          "backpack": {
+            "id": "gear_backpack_sample",
+            "uid": "c933479bf94e4b57a1cc8e6062e24439",
+            "count": 1
+          }
+        },
+        "safe": [],
+        "quick": []
+      }
+    },
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-6.690619468688965, 403, 5.654690265655518",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "worn": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": [],
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-6.6904296875, 402.998046875, 5.654296875",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "chest2": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": [],
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-6.700843334197998, 403, -4.535582065582275",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "checkChest": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": [],
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": {
+          "9": {
+            "id": "ammo_rifle_sample",
+            "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+            "count": 23
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-6.701171875, 402.998046875, -4.53515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "returned": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+          "count": 23
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": [],
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-6.701171875, 402.998046875, -4.53515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  },
+  "repeat": {
+    "stats": {
+      "extracted": 0,
+      "died": 0
+    },
+    "newProfile": true,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "c933479bf94e4b57a1cc8e6062e24439",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "742f6fdb4d0a4f728cad3b7eb56cb2e6",
+          "count": 23
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "c5174cabf5534a2e9bfcbcbfb5685a88",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "newInventory": true,
+    "starter": {
+      "claim": true
+    },
+    "claims": [],
+    "inRaid": false,
+    "money": 0,
+    "room": true,
+    "mailbox": [],
+    "blocked": 3,
+    "racks": [],
+    "chests": {
+      "9db63e6e-0937-4be5-972b-6469082476d3": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "sameUser": true,
+    "pos": "-6.701171875, 402.998046875, -4.53515625",
+    "liveEqualsBody": true,
+    "sameLayout": true
+  }
+}

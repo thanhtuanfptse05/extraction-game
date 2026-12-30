@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**3/97 mục đã được Tuán nghiệm thu · 3,1%**　|　0 chờ duyệt · 94 chưa bắt đầu · 0 hoãn
+**4/97 mục đã được Tuán nghiệm thu · 4,1%**　|　0 chờ duyệt · 93 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 20:08 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 20:14 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -11,13 +11,15 @@ Cập nhật 30/12/2026, 20:08 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [01.03 · Gói khởi đầu](demos/GD4-tich-hop-01.03.md) đạt 9/9 ca Starter và thử Studio PC. Tuán duyệt theo CX-038.
 
+- [01.04 · Kho và phòng](demos/GD4-tich-hop-01.04.md) giữ đúng 23 viên đạn, balo và đồng hồ. Tuán duyệt theo CX-039.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Chuẩn bị 01.04 |
+| C | Tích hợp và nghiệm thu từng mục | Chuẩn bị 01.05 |
 | D | Xử lý xung đột và thống nhất | Chưa bắt đầu |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử 01.01 và 01.02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -28,7 +30,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Nhóm | Hạng mục | Tuán đã duyệt | Tiến độ | Trạng thái |
 |---|---|---:|---:|---|
-| 01 | Nền game và dữ liệu | 3/7 | 42,9% | Chuẩn bị 01.04 |
+| 01 | Nền game và dữ liệu | 4/7 | 57,1% | Chuẩn bị 01.05 |
 | 02 | Chiến đấu và súng | 0/8 | 0% | Chưa bắt đầu |
 | 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
@@ -45,12 +47,14 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **3/97** | **3,1%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **4/97** | **4,1%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 20:14 | 01.04 | Tuán duyệt, chuyển sang 01.05. |
+| 30/12/2026, 20:12 | 01.04 | 48/48 bài liên quan đạt. Đã thử rương, giá, thang máy và nạp lại hồ sơ giả trong Studio. Chờ Tuán duyệt. |
 | 30/12/2026, 20:08 | 01.03 | Tuán duyệt, chuyển sang 01.04. |
 | 30/12/2026, 20:04 | 01.03 | Thu đúng 3 món, khi đầy chuyển 8 chồng vào hòm, giữ 42 mã đồ riêng. Chờ Tuán duyệt. |
 | 30/12/2026, 20:00 | 01.02 | Tuán duyệt, chuyển sang 01.03. |
@@ -74,6 +78,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `1e75d58` | 01.03 đã duyệt | 3/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.03-1e75d58.bundle` (cần abddeaf) |
 | 30/12/2026 | `abddeaf` | 01.02 đã duyệt | 2/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.02-abddeaf.bundle` (cần b86a518) |
 | 30/12/2026 | `b86a518` | 01.01 đã duyệt | 1/7 mục nhóm 01 | Git cục bộ và `../BACKUP-EXTRACTION/01.01-b86a518.bundle` (cần nền 3d4cbff) |
 | 30/12/2026 | `3d4cbff` | Nền trước tích hợp và bản sao các worktree | Chưa có | `../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/` tính từ gốc worktree |
