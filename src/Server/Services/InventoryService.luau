@@ -16,8 +16,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local InventoryAttachments = require(ReplicatedStorage.Shared.Util.InventoryAttachments)
 local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
@@ -251,6 +253,47 @@ function InventoryService:Start()
 		if done then
 			InventoryService.changed(player)
 		end
+	end)
+
+	Net.on("GunAttachment", function(player: Player, gunUid: any, slot: any, partUid: any, mountedUid: any)
+		if
+			type(gunUid) ~= "string"
+			or #gunUid > 64
+			or type(slot) ~= "string"
+			or not table.find(Types.ATTACHMENT_SLOTS, slot)
+			or (partUid ~= nil and (type(partUid) ~= "string" or #partUid > 64))
+			or (mountedUid ~= nil and (type(mountedUid) ~= "string" or #mountedUid > 64))
+		then
+			return
+		end
+		local inv = inventories[player]
+		local character = player.Character
+		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		local done = false
+		if inv and character and humanoid and humanoid.Health > 0 and not character:GetAttribute(Attributes.Downed) then
+			done = TransactionService.run(
+				player,
+				"gun_attachment",
+				{ TransactionService.body(player, inv) },
+				function(tx)
+					local stack = Inventory.gunCandidate(inv, gunUid)
+					local mounted = if stack and stack.attachments then stack.attachments[slot] else nil
+					if (if mounted then mounted.uid else nil) ~= mountedUid then
+						return false
+					end
+					local ok, ammo, count =
+						InventoryAttachments.change(inv, Items.byId, Config.baseCells, gunUid, slot, partUid)
+					if ok and ammo and count then
+						tx:create(ammo, count, "trả đạn dư từ băng")
+					end
+					return ok
+				end
+			)
+		end
+		if done then
+			InventoryService.changed(player)
+		end
+		Net.event("GunAttachmentResult"):FireClient(player, gunUid, done)
 	end)
 end
 

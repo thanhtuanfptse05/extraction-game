@@ -30,8 +30,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -44,6 +46,8 @@ local BagDrag = require(script.Parent.BagDrag)
 local InputMode = require(script.Parent.InputMode)
 local KeyLabel = require(script.Parent.KeyLabel)
 local BagInfo = require(script.Parent.BagInfo)
+local BagAttachments = require(script.Parent.BagAttachments)
+local GunPreview = require(script.Parent.GunPreview)
 local Bar = require(script.Parent.Kit.Bar)
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
@@ -195,8 +199,28 @@ local function tierColors(rank: number?): { Color3 }?
 	return colors
 end
 
-local function magazineOf(def: Types.ItemDef): number?
-	local gun = if def.weapon then LiveGuns.get(def.weapon) else nil
+local attachmentIcons: { [string]: (GuiObject) -> () } = {}
+
+local function attachmentIcon(id: string): ((GuiObject) -> ())?
+	local cached = attachmentIcons[id]
+	if cached then
+		return cached
+	end
+	local visual = AttachmentItems.visual(id)
+	local model = if visual then Guns.byItem[visual.gun] else nil
+	if visual and model then
+		local look = visual.look
+		local function mount(parent: GuiObject)
+			GunPreview.mount(parent, model, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), look)
+		end
+		attachmentIcons[id] = mount
+		return mount
+	end
+	return nil
+end
+
+local function magazineOf(def: Types.ItemDef, stack: Types.Stack): number?
+	local gun = if def.weapon then LiveGuns.forStack(def.weapon, stack) else nil
 	return if gun then gun.magazine else nil
 end
 
@@ -209,12 +233,13 @@ function BagScreen.viewOf(stack: Types.Stack?): Cell.View?
 	if def == nil then
 		return nil
 	end
-	local info = BagView.cell(def, stack, magazineOf(def))
+	local info = BagView.cell(def, stack, magazineOf(def, stack))
 	local ratio = info.ratio
 	return {
 		nameKey = info.nameKey,
 		-- Ảnh món khi luồng model đã tải icon lên Roblox (Contracts/Assets iconId); chưa có thì ô hiện tên ngắn.
 		image = Spawner.icon(def.model or def.id),
+		modelIcon = if def.kind == "attachment" then attachmentIcon(def.id) else nil,
 		count = info.count,
 		countText = if ratio
 			then Text.get("bag.ratio_short", { value = Text.number(ratio.value), max = Text.number(ratio.max) })
@@ -895,6 +920,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	-- Thẻ món cạnh ô vừa chọn (bản vẽ 1a chú thích 4), mũi nhọn chỉ vào ô. Máy tính có các dòng số; điện thoại
 	-- chỉ tên, trọng lượng và nút dùng được (bản 1c).
 	local openSplit: (Ref) -> ()
+	local attachments = BagAttachments.create(layer)
 	local function onAction(name: BagView.ActionName)
 		local current = model
 		local selection = if current then current.selection else nil
@@ -906,6 +932,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return
 		elseif name == "trash" then
 			openTrash(selection)
+			return
+		elseif name == "attachments" and current then
+			local stack = stackAt(selection.area, selection.key)
+			if stack then
+				-- Đóng thẻ trước khi mở bảng để lần nhấn đầu không dựng lại danh sách giữa cú bấm.
+				callbacks.select(nil)
+				attachments.open(stack.uid, current.inventory)
+			end
 			return
 		end
 		callbacks.action(name, selection)
@@ -1346,6 +1380,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 		local container = current.container
 		local actions = BagView.actions(context(), selection.area, selection.key, current.atBase)
+		if def.kind == "gun" and (selection.area == "cell" or selection.area == "equip") then
+			table.insert(actions, { name = "attachments", enabled = true })
+		end
 		local inBag = selection.area == "cell"
 		local repair = BagView.repairPreview(current.inventory, stack, def, Items.byId, Combat.armor, inBag)
 		if repair then
@@ -1385,7 +1422,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			kindKey = kindKey,
 			kindArgs = kindArgs,
 			placeKey = if selection.area == "container" and container then container.titleKey else nil,
-			rows = BagView.rows(def, stack, magazineOf(def)),
+			rows = BagView.rows(def, stack, magazineOf(def, stack)),
 			repair = repair,
 			actions = actions,
 			wear = WEAR_KINDS[def.kind] == true,
@@ -1396,6 +1433,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 
 	local function render(current: Model)
 		model = current
+		attachments.refresh(current.inventory)
 		local inventory = current.inventory
 		local selection = current.selection
 
@@ -1767,6 +1805,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		setOpen = function(value: boolean)
 			gui.Enabled = value
 			if not value then
+				attachments.close()
 				drag.cancel()
 				splitDialog.close()
 				cardOpen = false

@@ -41,6 +41,7 @@ local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -184,7 +185,7 @@ local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDe
 	if weaponId == nil then
 		return stack, nil, nil
 	end
-	return stack, LiveGuns.get(weaponId), Weapons.melee[weaponId]
+	return stack, LiveGuns.forStack(weaponId, stack), Weapons.melee[weaponId]
 end
 
 -- Cấp xuyên của một món đạn (cấp của món, D-019). Không rõ thì cấp 1.
@@ -275,6 +276,7 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		item = if lamp then lamp.id elseif stack then stack.id else nil,
 		mag = if stack and gun then stack.mag or 0 else nil,
 		magazine = if gun then gun.magazine else nil,
+		parts = if gun and stack then AttachmentItems.selection(stack) else nil,
 		reserve = if gun and inv then (if upcoming then Inventory.countOf(inv, upcoming) else 0) else nil,
 		reloadLeft = if state.reloadEnds then math.max(0, state.reloadEnds - os.clock()) else nil,
 		reloadTotal = if state.reloadEnds then state.reloadTotal else nil,

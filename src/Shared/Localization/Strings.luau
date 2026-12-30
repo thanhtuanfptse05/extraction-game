@@ -3691,6 +3691,18 @@ local Strings: { [string]: Entry } = {
 		vi = "Đang xem {name}",
 		context = "Bar at the top centre while watching a teammate",
 	},
+	["item_kind.attachment"] = { en = "Attachment", vi = "Phụ kiện súng" },
+	["bag.action.attachments"] = { en = "Attachments", vi = "Phụ kiện" },
+	["bag.attachments.title"] = { en = "Attachments · {gun}", vi = "Phụ kiện · {gun}" },
+	["bag.attachments.empty"] = { en = "Empty", vi = "Trống" },
+	["bag.attachments.no_parts"] = {
+		en = "No compatible attachments in your backpack",
+		vi = "Balo chưa có phụ kiện tương thích",
+	},
+	["bag.attachments.failed"] = {
+		en = "Could not change attachment. Check backpack space and item availability.",
+		vi = "Chưa đổi được phụ kiện. Kiểm tra chỗ trống và các món trong balo.",
+	},
 }
 
 for _, item in require("../Data/DevLoot").list do

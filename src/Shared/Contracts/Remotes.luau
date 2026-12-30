@@ -58,6 +58,12 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 20,
 	},
 	EquipItem = { direction = "toServer", args = { "cell: number" }, rate = 10 },
+	GunAttachment = {
+		direction = "toServer",
+		args = { "gunUid: string", "slot: string", "partUid: string?", "mountedUid: string?" },
+		rate = 6,
+	},
+	GunAttachmentResult = { direction = "toClient", args = { "gunUid: string", "ok: boolean" } },
 	UnequipItem = { direction = "toServer", args = { "slot: string" }, rate = 10 },
 	DropItem = {
 		direction = "toServer",

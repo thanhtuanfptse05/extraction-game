@@ -46,12 +46,14 @@ local REASON_TEXT = "#B8322A" -- chữ lý do trên nền đỏ nhạt (bản v�
 local BAR_WIDTH = 84
 
 -- "trash": nút Xóa ở căn cứ thay cho Vứt (bản vẽ GĐ2.6 bảng 1a chú thích 6).
-local ACTION_ORDER: { BagView.ActionName } = { "take", "wear", "equip", "unequip", "use", "split", "drop", "trash" }
+local ACTION_ORDER: { BagView.ActionName } =
+	{ "take", "wear", "equip", "unequip", "attachments", "use", "split", "drop", "trash" }
 local VARIANTS: { [string]: Tokens.ButtonVariant } = {
 	take = "primary",
 	wear = "secondary",
 	equip = "secondary",
 	unequip = "secondary",
+	attachments = "secondary",
 	use = "primary",
 	split = "secondary",
 	drop = "danger",

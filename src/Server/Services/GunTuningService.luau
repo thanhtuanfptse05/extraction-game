@@ -50,11 +50,7 @@ local function allowed(player: Player): boolean
 end
 
 local function apply(gunId: string)
-	local gun, look = nil, nil
-	if enabled then
-		gun, look = GunTuning.build(gunId, setsOf(gunId).draft)
-	end
-	LiveGuns.set(gunId, gun, look)
+	LiveGuns.setPreset(gunId, if enabled then setsOf(gunId).draft else nil)
 end
 
 -- Gửi trạng thái của các khẩu trong `ids`; người không được phép chỉ cần số đang dùng.

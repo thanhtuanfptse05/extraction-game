@@ -13,6 +13,7 @@ local Tokens = require(script.Parent.Tokens)
 
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
+	modelIcon: ((GuiObject) -> ())?,
 	image: string?, -- ảnh món (rbxassetid://...), khi đã có icon
 	count: number?, -- số chồng; nil thì không hiện
 	-- Chữ góc dưới phải đã định dạng (độ bền "55/60", số viên trong băng); có thì thay cho count.
@@ -521,6 +522,7 @@ function Cell.create(options: Options): Cell
 		return state == Enum.GuiState.Hover or state == Enum.GuiState.Press
 	end
 
+	local mountedIcon: ((GuiObject) -> ())? = nil
 	local loaded = false
 	local function syncName(ready: boolean)
 		if loaded ~= ready then
@@ -557,13 +559,21 @@ function Cell.create(options: Options): Cell
 		strip.BackgroundTransparency = look.transparency
 
 		local image = if current then current.image else nil
+		local modelIcon = if current then current.modelIcon else nil
+		if modelIcon ~= mountedIcon then
+			icon:ClearAllChildren()
+			mountedIcon = modelIcon
+			if modelIcon then
+				modelIcon(icon)
+			end
+		end
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
 		local source = image or (if ghostShown then ghost else nil) or ""
 		if icon.Image ~= source then
 			icon.Image = source
 		end
-		icon.Visible = image ~= nil or ghostShown
+		icon.Visible = modelIcon ~= nil or image ~= nil or ghostShown
 		icon.ImageColor3 = if ghostShown then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
 		if ghostShown then
 			icon.ImageTransparency = Style.fade(GHOST_TRANSPARENCY, look.transparency)
@@ -603,8 +613,8 @@ function Cell.create(options: Options): Cell
 		nameLabel.instance.Position = UDim2.fromOffset(box.side, top)
 		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + bottom))
 		nameLabel.instance.TextSize = box.textSize
-		loaded = image ~= nil and icon.IsLoaded
-		if fits and current and current.nameKey and image then
+		loaded = modelIcon ~= nil or (image ~= nil and icon.IsLoaded)
+		if fits and current and current.nameKey and image and not modelIcon then
 			watch(icon, syncName)
 		else
 			watched[icon] = nil

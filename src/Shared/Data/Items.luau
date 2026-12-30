@@ -9,6 +9,7 @@ local Types = require("../Contracts/Types")
 
 local groups: { { Types.ItemDef } } = {
 	require("./ItemGroups/Weapons"),
+	require("./ItemGroups/AttachmentItems").list,
 	require("./ItemGroups/Ammo"),
 	require("./ItemGroups/Armor"),
 	require("./ItemGroups/Repair"),

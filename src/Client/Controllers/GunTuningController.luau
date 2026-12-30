@@ -7,7 +7,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
@@ -49,11 +48,7 @@ end
 
 local function apply(gunId: string)
 	local sets = view.all[gunId]
-	local gun, look = nil, nil
-	if view.enabled and sets then
-		gun, look = GunTuning.build(gunId, sets.draft)
-	end
-	LiveGuns.set(gunId, gun, look)
+	LiveGuns.setPreset(gunId, if view.enabled and sets then sets.draft else nil)
 end
 
 local function refreshTag()
