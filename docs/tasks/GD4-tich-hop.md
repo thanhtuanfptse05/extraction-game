@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 32/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 26 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 33/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 27 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -74,7 +74,7 @@ gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
 | 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Nền da68169 | Nâng phòng 1–5 hết 130.000 tiền TẠM, giữ nguyên bốn đồ khi vào lại. Chặn thiếu tiền, ngoài phòng và nâng quá cấp. | Xem phiếu | Đã sửa ví trong RoomService, ghép RoomUpgrade, cấu hình, Remotes, chuỗi và test. 825/825 Lune, hai build và các cổng đạt. Thử qua remote theo phạm vi cơ chế CX-028, chưa có UI. | [Phiếu](../demos/GD4-tich-hop-05.04.md) | da68169 | Codex đạt · CX-043 |
 | 05.05 | **Bản vẽ** · Học từ balo hoặc kho, vào lại và thử học trùng. Kiểm tra quyền chế trước và sau học. | Nền 49b97d0 | Bấm Dùng từ rương và balo học đúng một lần. Chế S1 hai lần không trừ thêm bản vẽ. 20/20 mã khớp. | Xem phiếu | CX-048. Profile, Blueprints, Crafting, giao diện túi và bàn, Remotes, ContainerService. 826/826 Lune và các cổng đạt. Thử ra vào phòng và mô phỏng đọc lại JSON, lưu bền chờ Dev. | [Phiếu](../demos/GD4-tich-hop-05.05.md) | 49b97d0 | Codex đạt · CX-043 |
 | 05.06 | **Sửa đồ** · So chi phí sửa tại bàn và tự sửa cùng mức hỏng. Đối chiếu mức giảm trong cấu hình. | Nền 9eb8ac7 | Giáp 20/40 sửa thành 39/39 hết 76. Mũ hỏng 0/20 thành 18/18 hết 72. Chặn thiếu tiền, sửa lặp và ngoài phòng. | Xem phiếu | BenchRepair, Remotes và test. Mức giảm tối đa bằng nửa tự sửa cùng cấp. 827/827 Lune và các cổng đạt. Thử qua remote, chưa có nút mới. | [Phiếu](../demos/GD4-tich-hop-05.06.md) | 9eb8ac7 | Codex đạt · CX-043 |
-| 05.07 | **Bàn nâng cấp** · Chỉ kiểm tra đặt được khung bàn. Công dụng chi tiết để sau. | Chưa đo | — | — | — | — | — | — |
+| 05.07 | **Bàn nâng cấp** · Chỉ kiểm tra đặt được khung bàn. Công dụng chi tiết để sau. | Nền abf6cc3 | Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp. | Xem phiếu | RoomObjects, BuildRoomScreen, CraftingService và RoomService. 828/828 Lune và các cổng đạt. Chưa mở chức năng mới. | [Phiếu](../demos/GD4-tich-hop-05.07.md) | abf6cc3 | Codex đạt · CX-043 |
 | 05.08 | **Hòm nhận đồ** · Gửi đồ thử, xem thông báo, chấm đỏ và số món. Nhận lại rồi kiểm tra không nhận trùng. | Chưa đo | — | — | — | — | — | — |
 
 ## 06 · Nhiệm vụ và tiến trình

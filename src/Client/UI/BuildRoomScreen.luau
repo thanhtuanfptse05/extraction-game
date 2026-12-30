@@ -148,7 +148,8 @@ function BuildRoomScreen.create(actions: Actions)
 	gui.DisplayOrder = 64
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
-	local left = frame(gui, "Catalog", 24, 25, 345, 465)
+	local catalogBottom = 108 + math.ceil(#Build.stationOrder / 2) * 102
+	local left = frame(gui, "Catalog", 24, 25, 345, catalogBottom + 51)
 	local right = frame(gui, "Selection", 0, 0, 300, 151)
 	right.AnchorPoint = Vector2.new(1, 1)
 	right.Position = UDim2.new(1, -24, 1, -26)
@@ -362,7 +363,7 @@ function BuildRoomScreen.create(actions: Actions)
 				caption(card, key("built"), 5, 74, 141, 16).TextXAlignment = Enum.TextXAlignment.Center
 			end
 		end
-		caption(left, key(if draft then "pick_tile" else "pick_object"), 15, 414, 316, 37)
+		caption(left, key(if draft then "pick_tile" else "pick_object"), 15, catalogBottom, 316, 37)
 		local object = objectOf(selected)
 		local chosen = partOf(selected)
 		if highlight then
@@ -407,14 +408,14 @@ function BuildRoomScreen.create(actions: Actions)
 		elseif object then
 			local def = Objects.byId[object.kind]
 			local name = Text.get(def.nameKey)
-			if def.kind == "bench" then
+			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
 				name ..= " · " .. Text.get(
 					"craft.level",
 					{ n = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1 }
 				)
 			end
 			caption(right, name, 13, 8, 273, 46)
-			if def.kind == "bench" then
+			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
 				button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
 					actions.upgrade(object.uid)
 				end, "blue")

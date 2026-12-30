@@ -50,7 +50,11 @@ local function action(
 	end
 	local object = if building then nil else Grid.find(data.room, target)
 	local kind = if object then object.kind elseif building then target else ""
-	if not Config.extras[kind] or (building and kind == "bench_basic") then
+	if
+		not Config.extras[kind]
+		or (building and kind == "bench_basic")
+		or (not building and kind == "bench_upgrade")
+	then
 		return
 	end
 	if mode == "craft" then

@@ -34,7 +34,8 @@ local list: { Types.RoomObjectDef } = {
 	},
 }
 
-for _, id in { "bench_weapon", "bench_med", "bench_gear", "bench_food", "bench_salvage" } do
+-- Giữ khung bench_upgrade (Bàn Nâng Cấp) theo CX-028 để mở rộng nâng cấp riêng về sau.
+for _, id in { "bench_weapon", "bench_med", "bench_gear", "bench_food", "bench_salvage", "bench_upgrade" } do
 	table.insert(list, { id = id, kind = "bench", nameKey = "craft." .. id, size = { x = 2, y = 1 } })
 end
 

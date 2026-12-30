@@ -182,7 +182,7 @@ local function placeObject(room: Built, object: Profile.RoomObject)
 		elseif def.kind == "rack" then
 			CollectionService:AddTag(made, CONTAINER_TAG)
 			CollectionService:AddTag(made, Config.tags.rack)
-		elseif def.kind == "bench" and craftingEnabled then
+		elseif def.kind == "bench" and object.kind ~= "bench_upgrade" and craftingEnabled then
 			prompt(made, "craft")
 		elseif def.kind == "bed" then
 			CollectionService:AddTag(made, Config.tags.bed)
