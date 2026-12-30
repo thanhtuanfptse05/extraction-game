@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**5/97 mục đã được Tuán nghiệm thu · 5,2%**　|　0 chờ duyệt · 92 chưa bắt đầu · 0 hoãn
+**6/97 mục đã được Tuán nghiệm thu · 6,2%**　|　0 chờ duyệt · 91 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 20:23 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 20:28 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -15,13 +15,15 @@ Cập nhật 30/12/2026, 20:23 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [01.05 · Túi đồ](demos/GD4-tich-hop-01.05.md) thao tác đạt. Đã sửa 01.05-A theo CX-040. 20/20 ô hiện tên khi ảnh bị từ chối. Tuán duyệt theo CX-041.
 
+- [01.06 · Lục đồ](demos/GD4-tich-hop-01.06.md) 28 mốc khớp. Tuán duyệt theo CX-042.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Chuẩn bị 01.06 |
+| C | Tích hợp và nghiệm thu từng mục | Chuẩn bị 01.07 |
 | D | Xử lý xung đột và thống nhất | Chưa bắt đầu |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử 01.01 và 01.02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -32,7 +34,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Nhóm | Hạng mục | Tuán đã duyệt | Tiến độ | Trạng thái |
 |---|---|---:|---:|---|
-| 01 | Nền game và dữ liệu | 5/7 | 71,4% | Chuẩn bị 01.06 |
+| 01 | Nền game và dữ liệu | 6/7 | 85,7% | Chuẩn bị 01.07 |
 | 02 | Chiến đấu và súng | 0/8 | 0% | Chưa bắt đầu |
 | 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
@@ -49,12 +51,14 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **5/97** | **5,2%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **6/97** | **6,2%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 20:28 | 01.06 | Tuán duyệt, chuyển sang 01.07. |
+| 30/12/2026, 20:28 | 01.06 | Kiểm tra hòm và xác. Mở lại giữ đúng phần còn lại, 798/798 Lune đạt. Chờ Tuán duyệt. |
 | 30/12/2026, 20:23 | 01.05 | Tuán duyệt, chuyển sang 01.06. |
 | 30/12/2026, 20:21 | 01.05-A | CX-040. Đã sửa nhãn và thử lại 19 mốc, 798/798 Lune đạt. Chờ Tuán nghiệm thu. |
 | 30/12/2026, 20:17 | 01.05 | 798/798 đạt. Studio PC tái hiện lỗi ảnh sau khi mở lại túi. Chờ duyệt sửa 01.05-A. |
@@ -84,6 +88,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `e1a3e46` | 01.05 đã duyệt | 5/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.05-e1a3e46.bundle` (cần a81dd6e) |
 | 30/12/2026 | `a81dd6e` | 01.04 đã duyệt | 4/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.04-a81dd6e.bundle` (cần 1e75d58) |
 | 30/12/2026 | `1e75d58` | 01.03 đã duyệt | 3/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.03-1e75d58.bundle` (cần abddeaf) |
 | 30/12/2026 | `abddeaf` | 01.02 đã duyệt | 2/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.02-abddeaf.bundle` (cần b86a518) |
