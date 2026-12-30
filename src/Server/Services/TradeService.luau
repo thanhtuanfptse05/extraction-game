@@ -128,7 +128,7 @@ local function sendTo(session: Session, viewer: Player)
 		partnerReady = otherSide.ready,
 		myValue = eval.valueA,
 		partnerValue = eval.valueB,
-		diffPct = math.floor(eval.diffRatio * 1000 + 0.5) / 10,
+		diffPct = eval.diffRatio * 100,
 		feeEach = eval.feeEach,
 		canAccept = eval.ok and otherPlayer ~= nil,
 		reason = eval.reason,

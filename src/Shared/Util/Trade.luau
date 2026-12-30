@@ -89,7 +89,7 @@ function Trade.evaluate(a: Side, b: Side, walletA: number, walletB: number): Eva
 			reason = "empty",
 		}
 	end
-	if diffRatio > TradeConfig.maxDiffRatio + 1e-9 then
+	if diffRatio > TradeConfig.maxDiffRatio then
 		return {
 			valueA = valueA,
 			valueB = valueB,

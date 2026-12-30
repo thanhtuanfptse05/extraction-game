@@ -482,14 +482,19 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		-- Thanh báo % chênh lệch (tối đa 30%)
 		local bannerText: string
 		local isOk = view.canAccept == true
+		local pct = Text.fixed(view.diffPct or 0, 2)
+		-- Không báo đúng 30% khi tỷ lệ chỉ vượt ngưỡng dưới 0,005 điểm phần trăm.
+		if view.reason == "diff" and (view.diffPct or 0) < 30.005 then
+			pct = ">30"
+		end
 		if view.waiting then
 			bannerText = Text.get("trade.waiting")
 		elseif isOk then
-			bannerText = Text.get("trade.diff_ok", { pct = view.diffPct or 0 })
+			bannerText = Text.get("trade.diff_ok", { pct = pct })
 		elseif view.reason == "empty" then
 			bannerText = Text.get("trade.need_both")
 		elseif view.reason == "diff" then
-			bannerText = Text.get("trade.diff_bad", { pct = view.diffPct or 0 })
+			bannerText = Text.get("trade.diff_bad", { pct = pct })
 		else
 			bannerText = Text.get("trade.funds_low")
 		end

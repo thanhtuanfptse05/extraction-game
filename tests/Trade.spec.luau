@@ -16,6 +16,22 @@ local function makePlayer(money: number)
 end
 
 return function(t)
+	t.test("09.02: chênh lệch sát 30% theo cả hai chiều, không nới ngưỡng với ví lớn", function()
+		for _, total in { 10000, 2000000000 } do
+			for offset = -1, 1 do
+				local other = total / 10 * 7 + offset
+				for _, swap in { false, true } do
+					local a, b = Trade.newSide(), Trade.newSide()
+					a.cash = if swap then other else total
+					b.cash = if swap then total else other
+					local e = Trade.evaluate(a, b, total * 2, total * 2)
+					t.eq(e.ok, offset >= 0)
+					t.eq(e.reason, if offset < 0 then "diff" else nil)
+				end
+			end
+		end
+	end)
+
 	t.test("09.01: thay tiền hoặc rút món xóa cả hai xác nhận, hoàn đúng UID và độ bền", function()
 		local data, inv = makePlayer(2000)
 		local a, b = Trade.newSide(), Trade.newSide()

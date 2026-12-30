@@ -1,0 +1,26 @@
+[
+  {
+    "a": 10000,
+    "b": 7001,
+    "r": "{\"ok\":true,\"valueA\":10000,\"totalValue\":17001,\"feeEach\":426,\"diffRatio\":0.2999,\"valueB\":7001}",
+    "ui": "Chênh lệch giá trị: 29,99% (Tối đa 30%) · Hợp lệ"
+  },
+  {
+    "a": 7000,
+    "b": 10000,
+    "r": "{\"ok\":true,\"valueA\":7000,\"totalValue\":17000,\"feeEach\":425,\"diffRatio\":0.3,\"valueB\":10000}",
+    "ui": "Chênh lệch giá trị: 30,00% (Tối đa 30%) · Hợp lệ"
+  },
+  {
+    "a": 10000,
+    "b": 6999,
+    "r": "{\"ok\":false,\"valueA\":10000,\"totalValue\":16999,\"feeEach\":425,\"reason\":\"diff\",\"diffRatio\":0.3001,\"valueB\":6999}",
+    "ui": "Chênh lệch giá trị: 30,01% (Tối đa 30%) · Vượt mức cho phép"
+  },
+  {
+    "a": 1399999999,
+    "b": 2000000000,
+    "r": "{\"ok\":false,\"valueA\":1399999999,\"totalValue\":3399999999,\"feeEach\":85000000,\"reason\":\"diff\",\"diffRatio\":0.3000000005,\"valueB\":2000000000}",
+    "ui": "Chênh lệch giá trị: >30% (Tối đa 30%) · Vượt mức cho phép"
+  }
+]
