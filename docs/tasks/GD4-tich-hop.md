@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 13/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 7 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 14/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 8 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -34,7 +34,7 @@ main · codex/gd4-sung-studio · PR 183
 | 02.04 | **Thao tác súng** · Inspect, ngắm, bắn và nạp đạn. So số đạn và hướng vệt đạn từ đầu nòng. | 3 viên, 6 vệt | 12 viên, 12 vệt | CombatController, CombatHudController, GunAnimController, WeaponService, CombatMath, Guns.spec | 02.04-A sửa nhịp dự đoán | [Phiếu](../demos/GD4-tich-hop-02.04.md) | b679a07 | Codex đạt · CX-043 |
 | 02.05 | **Giáp và đạn** · So sát thương đầu, thân, xuyên giáp và giáp chặn. Kiểm tra hao độ bền. | Giáp cấp 3 | 12 ca đúng cấu hình | Phiếu và dữ liệu Studio | Không thấy lỗi | [Phiếu](../demos/GD4-tich-hop-02.05.md) | 559c872 | Codex đạt · CX-043 |
 | 02.06 | **Di chuyển** · Chạy, ngồi, lăn né, ngắm và thử khi cạn thể lực. Kiểm tra cả nút cảm ứng. | Nền b15abc1 | PC và chạm giả lập đạt | Touch/Widgets.luau | 02.06-A đạt lần 3 theo CX-044, chờ kiểm quyền Dev | [Phiếu](../demos/GD4-tich-hop-02.06.md) | b15abc1 | Codex đạt · CX-043 |
-| 02.07 | **Thương tích** · Gây chảy máu, đau, gãy xương và vết nặng trên hồ sơ thử. Kiểm tra biểu tượng và tác động. | Chưa đo | — | — | — | — | — | — |
+| 02.07 | **Thương tích** · Gây chảy máu, đau, gãy xương và vết nặng trên hồ sơ thử. Kiểm tra biểu tượng và tác động. | Nền 8cfadba | 4 thương tích, choáng và chữa đạt | Chỉ hồ sơ kiểm thử | Không phát hiện lỗi trong phạm vi thử | [Phiếu](../demos/GD4-tich-hop-02.07.md) | 8cfadba | Codex đạt · CX-043 |
 | 02.08 | **Tài nguyên** · Xem Glock 17, M4A1 và các khẩu còn lại trên cả hai place. Ghi lỗi texture hoặc quyền trong Output. | Chưa đo | — | — | — | — | — | — |
 
 ## 03 · Vật phẩm và kinh tế

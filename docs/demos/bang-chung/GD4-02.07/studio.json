@@ -1,0 +1,222 @@
+{
+  "read": {
+    "server": {
+      "max": 100,
+      "hp": 100,
+      "ids": []
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": []
+    }
+  },
+  "bleeding": {
+    "server": {
+      "max": 100,
+      "hp": 99.48442077636719,
+      "ids": [
+        "bleeding"
+      ]
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": [
+        "bleeding"
+      ]
+    }
+  },
+  "pain": {
+    "server": {
+      "max": 100,
+      "StatusStaminaMul": 1.5,
+      "hp": 98.98356628417969,
+      "ids": [
+        "bleeding",
+        "pain"
+      ]
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": [
+        "bleeding",
+        "pain"
+      ]
+    }
+  },
+  "fracture": {
+    "server": {
+      "StatusNoRoll": true,
+      "StatusStaminaMul": 1.5,
+      "ids": [
+        "bleeding",
+        "fracture",
+        "pain"
+      ],
+      "max": 100,
+      "StatusSpeedMul": 0.7,
+      "hp": 98.46649169921875,
+      "StatusNoSprint": true
+    },
+    "client": {
+      "speed": 7.895999908447266,
+      "icons": [
+        "bleeding",
+        "pain",
+        "fracture"
+      ]
+    }
+  },
+  "heavy_wound": {
+    "server": {
+      "StatusNoRoll": true,
+      "StatusStaminaMul": 1.5,
+      "ids": [
+        "bleeding",
+        "fracture",
+        "pain",
+        "heavy_wound"
+      ],
+      "max": 70,
+      "StatusSpeedMul": 0.7,
+      "hp": 70,
+      "StatusNoSprint": true
+    },
+    "client": {
+      "speed": 7.895999908447266,
+      "icons": [
+        "bleeding",
+        "pain",
+        "fracture",
+        "heavy_wound"
+      ]
+    }
+  },
+  "combined": {
+    "server": {
+      "StatusNoRoll": true,
+      "StatusStaminaMul": 1.5,
+      "ids": [
+        "bleeding",
+        "fracture",
+        "pain",
+        "heavy_wound"
+      ],
+      "max": 70,
+      "StatusSpeedMul": 0.7,
+      "hp": 65.93334197998047,
+      "StatusNoSprint": true
+    },
+    "client": {
+      "speed": 7.895999908447266,
+      "icons": [
+        "bleeding",
+        "pain",
+        "fracture",
+        "heavy_wound"
+      ]
+    }
+  },
+  "clear": {
+    "server": {
+      "max": 100,
+      "hp": 65.93334197998047,
+      "ids": []
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": []
+    }
+  },
+  "stun": {
+    "server": {
+      "max": 100,
+      "StatusSpreadMul": 2,
+      "hp": 65.93334197998047,
+      "ids": [
+        "stun"
+      ]
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": [
+        "stun"
+      ]
+    }
+  },
+  "afterStun": {
+    "server": {
+      "max": 100,
+      "hp": 65.93334197998047,
+      "ids": []
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": []
+    }
+  },
+  "onlyFracture": {
+    "server": {
+      "StatusNoRoll": true,
+      "ids": [
+        "fracture"
+      ],
+      "max": 100,
+      "StatusSpeedMul": 0.7,
+      "hp": 65.93334197998047,
+      "StatusNoSprint": true
+    },
+    "client": {
+      "speed": 7.895999908447266,
+      "icons": [
+        "fracture"
+      ]
+    }
+  },
+  "reset": {
+    "server": {
+      "max": 100,
+      "hp": 65.93334197998047,
+      "ids": []
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": []
+    }
+  },
+  "onlyPain": {
+    "server": {
+      "max": 100,
+      "StatusStaminaMul": 1.5,
+      "hp": 65.93334197998047,
+      "ids": [
+        "pain"
+      ]
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": [
+        "pain"
+      ]
+    }
+  },
+  "resetPain": {
+    "server": {
+      "max": 100,
+      "hp": 65.93334197998047,
+      "ids": []
+    },
+    "client": {
+      "speed": 11.279999732971191,
+      "icons": []
+    }
+  },
+  "minimumBar": {
+    "pain": 0.5524773001670837,
+    "normal": 0.7029653787612915
+  },
+  "fractureInput": {
+    "walking": 1,
+    "speed": 7.896,
+    "roll": false
+  }
+}

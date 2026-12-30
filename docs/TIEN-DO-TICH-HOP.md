@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**13/97 mục đạt (Tuán duyệt 6, Codex kiểm 7 theo CX-043) · 13,4%**　|　0 đang thử · 84 chưa bắt đầu · 0 hoãn
+**14/97 mục đạt (Tuán duyệt 6, Codex kiểm 8 theo CX-043) · 14,4%**　|　0 đang thử · 83 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 21:35 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 21:36 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -31,13 +31,15 @@ Cập nhật 30/12/2026, 21:35 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [02.06 · Di chuyển](demos/GD4-tich-hop-02.06.md) Di chuyển đạt, ảnh dự phòng đổi đúng 9/9 nút.
 
+- [02.07 · Thương tích](demos/GD4-tich-hop-02.07.md) Đạt 4 thương tích, kiểm thêm choáng và chữa.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 02.06 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 02.07 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -49,7 +51,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | Nhóm | Hạng mục | Đã đạt | Tiến độ | Trạng thái |
 |---|---|---:|---:|---|
 | 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
-| 02 | Chiến đấu và súng | 6/8 | 75% | Đã kiểm 02.06 |
+| 02 | Chiến đấu và súng | 7/8 | 87,5% | Đã kiểm 02.07 |
 | 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
 | 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
@@ -65,12 +67,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **13/97** | **13,4%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **14/97** | **14,4%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 21:36 | 02.07 | Đạt 4 thương tích, kiểm thêm choáng và chữa. |
 | 30/12/2026, 21:35 | 02.06 | Di chuyển đạt, ảnh dự phòng đổi đúng 9/9 nút. |
 | 30/12/2026, 21:31 | 02.06 | PC và thao tác chạm đạt. Ký hiệu chưa ẩn khi tải ảnh. Dừng sau 2 lần sửa. |
 | 30/12/2026, 21:25 | 02.05 | 12/12 ca đầu, thân, xuyên và hao giáp đạt. |
@@ -113,6 +116,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `8cfadba` | 02.06 | 6/8 nhóm 02 | `../BACKUP-EXTRACTION/02.06-8cfadba.bundle` (cần b15abc1) |
 | 30/12/2026 | `b15abc1` | 02.05 | 5/8 nhóm 02 | `../BACKUP-EXTRACTION/02.05-b15abc1.bundle` (cần 559c872) |
 | 30/12/2026 | `559c872` | 02.04 | 4/8 nhóm 02 | `../BACKUP-EXTRACTION/02.04-559c872.bundle` (cần b679a07) |
 | 30/12/2026 | `b679a07` | 02.03 | 3/8 nhóm 02 | `../BACKUP-EXTRACTION/02.03-b679a07.bundle` (cần dcc037a) |
