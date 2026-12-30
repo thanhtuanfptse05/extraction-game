@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**28/97 mục đạt (Tuán duyệt 6, Codex kiểm 22 theo CX-043) · 28,9%**　|　0 đang thử · 69 chưa bắt đầu · 0 hoãn
+**29/97 mục đạt (Tuán duyệt 6, Codex kiểm 23 theo CX-043) · 29,9%**　|　0 đang thử · 68 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 23:47 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 23:48 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- [05.03](demos/GD4-tich-hop-05.03.md) Sáu bàn lên cấp 2, năm bàn lên cấp 3. Chặn thiếu vật liệu, phòng chưa đủ cấp, công thức khóa, nhiệm vụ lặp và nâng quá mức.
 
 - [05.02](demos/GD4-tich-hop-05.02.md) Studio tải 6/6 icon và trả đúng kết quả 6/6 mẫu chế hoặc tháo. Kiểm đủ công thức bậc 1–6.
 
@@ -69,7 +71,7 @@ Cập nhật 30/12/2026, 23:47 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.02 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.03 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -84,7 +86,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
-| 05 | Phòng và chế tạo | 2/8 | 25% | Đã kiểm 05.02 |
+| 05 | Phòng và chế tạo | 3/8 | 37,5% | Đã kiểm 05.03 |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
 | 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
@@ -97,12 +99,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **28/97** | **28,9%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **29/97** | **29,9%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 23:48 | 05.03 | Sáu bàn lên cấp 2, năm bàn lên cấp 3. Chặn thiếu vật liệu, phòng chưa đủ cấp, công thức khóa, nhiệm vụ lặp và nâng quá mức. |
 | 30/12/2026, 23:47 | 05.02 | Studio tải 6/6 icon và trả đúng kết quả 6/6 mẫu chế hoặc tháo. Kiểm đủ công thức bậc 1–6. |
 | 30/12/2026, 23:23 | 05.01 | B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu. |
 | 30/12/2026, 23:12 | 04.03 | Lấy lại hoặc đóng quầy trả đủ 23 viên. Xác nhận hai lần cùng mã chỉ cộng 4 tiền một lần, từ 2.000 lên 2.004. |
