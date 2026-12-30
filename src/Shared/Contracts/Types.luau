@@ -280,6 +280,7 @@ export type Stack = {
 	id: string,
 	count: number,
 	mag: number?, -- súng: số viên đang nằm trong băng
+	magLock: ItemLock?, -- CX-049: nguồn đạn độc lập với súng
 	magAmmo: string?, -- súng: id món đạn đang nằm trong băng
 	durability: number?, -- độ bền còn lại (món có ItemDef.durability). Mòn giáp và hao đèn sửa thẳng trường này
 	-- ngoài giao dịch (như băng đạn khi bắn); DataService.saveBody lúc hết trận lưu lại.
@@ -342,8 +343,7 @@ export type RoomPerson = {
 	status: RoomPersonStatus,
 }
 
--- Bảng gói khởi đầu ở NPC (bản vẽ GĐ2.6-4a, 4b). `claimable`: quyền nhận đang bật; `recall`: số món khởi
--- đầu cũ ở mọi chỗ sẽ bị thu lại khi nhận (D-066).
+-- CX-049 · Giữ recall = 0 để tương thích client cũ.
 export type StarterView = {
 	claimable: boolean,
 	recall: number,

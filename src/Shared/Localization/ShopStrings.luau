@@ -37,5 +37,6 @@ return {
 	["shop.level3"] = { en = "Trusted", vi = "Tin tưởng" },
 	["shop.tier"] = { en = "Tier", vi = "Bậc" },
 	["shop.full"] = { en = "Cart full", vi = "Giỏ đã đầy" },
+	["shop.empty_gun"] = { en = "Unload magazine", vi = "Tháo đạn" },
 	["shop.unload"] = { en = "Unload and detach parts first", vi = "Tháo đạn và phụ kiện trước" },
 }

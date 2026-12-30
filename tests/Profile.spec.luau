@@ -444,25 +444,22 @@ return function(t)
 		t.eq(data.stats.died, 1)
 	end)
 
-	t.test(
-		"quyền nhận gói khởi đầu: người mới một lần, chết thì bật, không cộng dồn",
-		function()
-			local data = Profile.template()
-			t.eq(Profile.takeStarterClaim(data), true)
-			t.eq(Profile.takeStarterClaim(data), false)
-			-- Rút thì không bật.
-			Profile.raidStarted(data)
-			Profile.raidEnded(data, "extracted")
-			t.eq(Profile.takeStarterClaim(data), false)
-			-- Chết hai lần chỉ được một lần nhận.
-			Profile.raidStarted(data)
-			Profile.raidEnded(data, "dead")
-			Profile.raidStarted(data)
-			Profile.raidEnded(data, "dead")
-			t.eq(Profile.takeStarterClaim(data), true)
-			t.eq(Profile.takeStarterClaim(data), false)
-		end
-	)
+	t.test("quyền nhận gói khởi đầu: người mới một lần, chết không cấp lại", function()
+		local data = Profile.template()
+		t.eq(Profile.takeStarterClaim(data), true)
+		t.eq(Profile.takeStarterClaim(data), false)
+		-- Rút thì không bật.
+		Profile.raidStarted(data)
+		Profile.raidEnded(data, "extracted")
+		t.eq(Profile.takeStarterClaim(data), false)
+		-- CX-049 · Không cấp lại.
+		Profile.raidStarted(data)
+		Profile.raidEnded(data, "dead")
+		Profile.raidStarted(data)
+		Profile.raidEnded(data, "dead")
+		t.eq(Profile.takeStarterClaim(data), false)
+		t.eq(Profile.takeStarterClaim(data), false)
+	end)
 
 	t.test("hết trận hai lần chỉ đếm một lần", function()
 		local data = Profile.template()
@@ -486,7 +483,7 @@ return function(t)
 	end)
 
 	t.test(
-		"thoát giữa trận: mất đồ như chết, giữ cận chiến và ô an toàn, quyền nhận bật lại",
+		"thoát giữa trận: mất đồ như chết, giữ cận chiến và ô an toàn, quyền nhận vẫn tắt",
 		function()
 			local data = Profile.template()
 			Profile.takeStarterClaim(data)
@@ -499,7 +496,7 @@ return function(t)
 			local quit, lost = Profile.resolveQuitInRaid(saved, defs)
 			t.eq(quit, true)
 			t.eq(lost, 5) -- súng, balo, đạn, băng trong balo, băng trong ngăn dùng nhanh
-			t.eq(saved.starter.claim, true)
+			t.eq(saved.starter.claim, false)
 			local back = Profile.unpackInventory(saved.body, defs)
 			t.eq(back.equipment.melee and back.equipment.melee.uid, knife)
 			t.eq(back.equipment.gun1, nil)

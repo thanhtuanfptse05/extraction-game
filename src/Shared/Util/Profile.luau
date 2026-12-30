@@ -82,11 +82,19 @@ export type Quests = {
 	unlocks: { [string]: boolean }?,
 }
 
--- Quyền nhận gói khởi đầu (D-012, D-051): người mới có sẵn một lần; mỗi lần chết thì bật,
--- nhận rồi thì tắt, chết nhiều lần không cộng dồn.
+-- CX-049 · Quyền nhận quà một lần.
 export type Starter = { claim: boolean }
 
+export type ReliefHistory = {
+	raids: number,
+	wins: number,
+	recent: { { id: string, score: number, profit: number } },
+	pending: string?,
+	sentAt: number?,
+	sentRaid: number?,
+}
 export type Data = {
+	relief: ReliefHistory?,
 	version: number,
 	-- D-010: thoát giữa trận tính là chết. Bật khi vào trận, tắt khi rút hoặc chết.
 	-- Còn bật lúc vào game nghĩa là lần trước đã thoát giữa trận.
@@ -472,7 +480,7 @@ end
 
 -- Gọi một lần sau khi tải hồ sơ. Trả về true nếu lần trước người chơi thoát giữa trận (hay server
 -- sập giữa trận): tính là chết (D-010, D-035, D-063). Đồ trên người mất theo luật chết (giữ cận chiến
--- và ô an toàn), quyền nhận gói khởi đầu bật lại. Trả thêm số món đã mất.
+-- và ô an toàn), không cấp lại quà. Trả thêm số món đã mất.
 function Profile.resolveQuitInRaid(data: Data, defs: { [string]: Types.ItemDef }): (boolean, number)
 	if not data.inRaid then
 		return false, 0
@@ -504,7 +512,6 @@ function Profile.raidEnded(data: Data, outcome: "extracted" | "dead")
 		data.stats.extracted += 1
 	else
 		data.stats.died += 1
-		data.starter.claim = true -- D-012: mỗi lần chết thì quyền nhận bật lại
 	end
 end
 

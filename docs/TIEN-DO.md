@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-06.01 chờ Tuán chốt cách tính khi đã nhận gói trước nhiệm vụ. HUD còn 0/1, NPC không cấp lại. Chưa sửa luật và chưa tính đạt. [Phiếu](demos/GD4-tich-hop-06.01.md).
+[06.01](demos/GD4-tich-hop-06.01.md) đạt theo CX-043. Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07.
 
 [05.08](demos/GD4-tich-hop-05.08.md) đạt theo CX-043. Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ.
 
@@ -21,7 +21,7 @@
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **31/12/2026, 00:09** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **31/12/2026, 01:17** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
 

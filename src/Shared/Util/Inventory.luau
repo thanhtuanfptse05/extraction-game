@@ -133,6 +133,7 @@ function Inventory.copyStack(stack: Stack): Stack
 		count = stack.count,
 		mag = stack.mag,
 		magAmmo = stack.magAmmo,
+		magLock = stack.magLock,
 		durability = stack.durability,
 		maxDurability = stack.maxDurability,
 		lock = stack.lock,
@@ -482,12 +483,59 @@ end
 
 -- Lấy bớt `count` đơn vị `id`: ô balo trước (ô cuối trước), rồi ngăn dùng nhanh (ngăn cuối trước).
 -- Trả về số đã lấy. Thứ tự balo trước ngăn là TẠM: thiết kế chỉ nói thay đạn lấy được từ cả hai.
-function Inventory.consume(inv: Inventory, id: string, count: number): number
+-- CX-049 · Mỗi lần nạp chỉ lấy một nguồn. Khi còn đạn phải giữ nguyên mác.
+function Inventory.loadRounds(
+	inv: Inventory,
+	gun: Stack,
+	id: string,
+	count: number,
+	unload: number
+): (number, Types.ItemLock?)
+	local lock = gun.magLock
+	if (gun.mag or 0) == unload then
+		lock = nil
+		for _, list in { inv.cells, inv.quick } do
+			for _, s in list do
+				if s.id == id and s.lock == "starter" then
+					lock = "starter"
+				end
+			end
+		end
+	end
+	return Inventory.consume(inv, id, count, true, lock), lock
+end
+
+function Inventory.returnRounds(
+	inv: Inventory,
+	defs: Defs,
+	baseCells: number,
+	id: string,
+	count: number,
+	lock: Types.ItemLock?
+): number
+	local def = defs[id]
+	if not def then
+		return 0
+	end
+	local total = 0
+	while total < count do
+		local part = Inventory.newStack(def, math.min(count - total, def.stack))
+		part.lock = lock
+		local n = Inventory.insert(inv, defs, baseCells, part)
+		if n <= 0 then
+			break
+		end
+		total += n
+	end
+	return total
+end
+
+function Inventory.consume(inv: Inventory, id: string, count: number, filter: boolean?, lock: Types.ItemLock?): number
 	local taken = 0
 	for _, list in { inv.cells, inv.quick } do
 		local indices: { number } = {}
 		for index, stack in list do
-			if stack.id == id then
+			if stack.id == id and (not filter or (stack.lock == lock and not stack.quest)) then
 				table.insert(indices, index)
 			end
 		end

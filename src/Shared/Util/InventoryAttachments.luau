@@ -71,7 +71,7 @@ function InventoryAttachments.change(
 		return true
 	end
 	local ammo = gun.magAmmo or Inventory.lowestAmmo(defs, live.ammoType)
-	if not ammo or Inventory.add(inv, defs, baseCells, ammo, extra) ~= extra then
+	if not ammo or Inventory.returnRounds(inv, defs, baseCells, ammo, extra, gun.magLock) ~= extra then
 		return false -- giao dịch hoàn tác cả súng, phụ kiện và đạn
 	end
 	gun.mag = live.magazine

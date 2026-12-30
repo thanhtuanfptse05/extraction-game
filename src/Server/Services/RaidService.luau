@@ -43,7 +43,9 @@ local QuestService = require(script.Parent.QuestService)
 local TransactionService = require(script.Parent.TransactionService)
 local VitalsService = require(script.Parent.VitalsService)
 
+local Relief = require(ReplicatedStorage.Shared.Util.Relief)
 type State = {
+	baseline: typeof(Relief.snapshot(Inventory.new()))?,
 	status: Types.RaidStatus,
 	startedAt: number,
 	kills: number,
@@ -157,6 +159,22 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		end
 		-- Đạn trong băng đổi mỗi phát bắn mà không qua giao dịch: ghi lại túi đồ khi hết trận,
 		-- để hồ sơ không giữ số đạn cũ (nhân đôi đạn khi rút rồi thoát game).
+		local profile = DataService.get(player)
+		if
+			profile
+			and state.baseline
+			and (outcome == "extracted" or (player.Character and player.Character:GetAttribute("CombatDefeat")))
+		then
+			Relief.finish(
+				profile,
+				Inventory.newUid(),
+				outcome,
+				os.clock() - state.startedAt,
+				state.baseline,
+				inv,
+				ContainerService.takeTransfers(player)
+			)
+		end
 		DataService.saveBody(player, inv)
 	end
 	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)
@@ -226,6 +244,11 @@ local function startRaid(player: Player)
 	VitalsService.beginRaid(player)
 	-- Bật cờ trong trận sau cùng: raidStarted lưu hồ sơ ngay, lần lưu đó có cả hai dấu trên (server sập giữa trận
 	-- thì lần tải sau vẫn tính là chết, về bãi xe, đầy máu; GĐ2.5).
+	ContainerService.takeTransfers(player)
+	local body = InventoryService.get(player)
+	if body then
+		states[player].baseline = Relief.snapshot(body)
+	end
 	DataService.raidStarted(player)
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: MapService đặt ở điểm vào trận.

@@ -166,13 +166,30 @@ local function action(player: Player, token: any, op: any, arg: any, count: any)
 		table.remove(s.cart, arg)
 		send(player, s, nil)
 		return
-	elseif op == "confirm" or (selling and (op == "add" or op == "remove")) then
+	elseif op == "confirm" or (selling and (op == "add" or op == "remove" or op == "unload")) then
 		local done = Transactions.run(player, "shop_" .. op, {
 			Transactions.body(player, inv),
 			Transactions.stacks("pendingSale", pending),
 			Transactions.stacks("mailbox", data.mailbox),
 		}, function(tx)
-			if op == "add" then
+			if op == "unload" then
+				for _, gun in inv.cells do
+					if gun.uid == arg and gun.magAmmo and gun.mag and gun.mag > 0 then
+						local rounds =
+							Inventory.returnRounds(inv, Items.byId, Config.baseCells, gun.magAmmo, gun.mag, gun.magLock)
+						if rounds ~= gun.mag then
+							message = "full"
+							return false, "full"
+						end
+						tx:create(gun.magAmmo, rounds, "unload")
+						gun.mag = 0
+						gun.magAmmo = nil
+						gun.magLock = nil
+						return true, nil
+					end
+				end
+				return false, "changed"
+			elseif op == "add" then
 				if #pending >= Config.shopLines then
 					message = "full"
 					return false, "full"

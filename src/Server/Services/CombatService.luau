@@ -188,6 +188,9 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 		return false -- người gục không mất máu thêm (D-102)
 	end
 	local after, killed = CombatMath.applyDamage(humanoid.Health, amount)
+	if killed then
+		target:SetAttribute("CombatDefeat", source ~= nil and source ~= target)
+	end
 	local guard = lethalGuard
 	if killed and guard and Players:GetPlayerFromCharacter(target) and guard(target) then
 		-- Gục thay vì chết: giữ máu ở sàn để Humanoid không chết (D-101).

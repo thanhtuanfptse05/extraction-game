@@ -184,6 +184,11 @@ local function load(player: Player)
 
 	sessions[player] = session
 	local data = session.Data
+	local q = data.quests
+	if data.starter.claim and not q.done.q_start_01 and not q.active.q_start_01 then
+		q.active.q_start_01 = { counts = {}, acceptedAt = os.time() }
+		q.pinned = q.pinned or "q_start_01"
+	end
 	local quit, lost = Profile.resolveQuitInRaid(data, Items.byId)
 	if quit then
 		Log.info(`{player.Name}: lần trước thoát giữa trận: tính là chết, mất {lost} ô đồ`)

@@ -576,6 +576,9 @@ local function onFire(player: Player, origin: any, direction: any)
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then stack.mag else nil)
 	for _ = 1, rounds do
 		stack.mag = Range.afterShot(stack.mag, usesAmmo)
+		if stack.mag == 0 then
+			stack.magLock = nil
+		end
 	end
 	ActionService.cancel(player)
 	-- Có tường giữa đầu và điểm bắn (client sửa gửi điểm bắn bên kia tường): đạn bay từ đầu, trúng tường.
@@ -660,19 +663,20 @@ local function load(
 	end
 	-- Đạn rời túi vào băng: tính là mất khỏi kho đồ (băng súng không phải chỗ chứa đồ); đạn từ băng ra là sinh ra.
 	local loaded = TransactionService.run(player, "reload", places, function(tx)
-		local taken = Inventory.consume(inv, plan.ammo, plan.load)
+		local taken, sourceLock = Inventory.loadRounds(inv, stack, plan.ammo, plan.load, plan.unload)
 		if taken <= 0 then
 			return false
 		end
 		tx:destroy(plan.ammo, taken, "nạp vào băng")
 		if plan.unload > 0 and old then
 			tx:create(old, plan.unload, "trả từ băng khi đổi cấp đạn")
-			local added = Inventory.add(inv, Items.byId, InventoryService.baseCells, old, plan.unload)
+			local added =
+				Inventory.returnRounds(inv, Items.byId, InventoryService.baseCells, old, plan.unload, stack.magLock)
 			local left = plan.unload - added
 			dropped = math.max(0, left)
 			if left > 0 then
 				local def = Items.byId[old]
-				if drop == nil or def == nil then
+				if stack.magLock or drop == nil or def == nil then
 					return false
 				end
 				while left > 0 do
@@ -684,6 +688,7 @@ local function load(
 		end
 		stack.mag = (stack.mag or 0) - plan.unload + taken
 		stack.magAmmo = plan.ammo
+		stack.magLock = sourceLock
 		return true
 	end)
 	if drop then

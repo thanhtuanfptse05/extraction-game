@@ -1,22 +1,17 @@
 --!strict
--- Bảng gói khởi đầu ở NPC khởi đầu (bản vẽ GĐ2.6 bảng 4a, 4b, Tuán duyệt 22/12; D-012, D-066).
---   * Tiêu đề "Gói khởi đầu", số món bên phải; dòng giải thích; lưới ô các món của gói, món nào cũng có mác khóa.
---   * Quyền nhận đang bật: nút Nhận (F) và Đóng (Esc); còn món khởi đầu cũ thì có khung báo sẽ thu lại bao nhiêu món.
---   * Đã nhận: dòng "Bạn đã nhận gói rồi...", ô mờ, nút "Đã nhận" bị khóa.
---   * Dòng cuối: đồ vào balo, không vừa thì vào hòm nhận đồ trong phòng.
-
+-- CX-049 · Nhận quà một lần tại NPC.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Kit = require(ReplicatedStorage.Shared.Data.Kit)
+local Kit = require(ReplicatedStorage.Shared.Config.Relief).kit
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
-local RoomIcon = require(script.Parent.RoomIcon)
+
 local FitScreen = require(script.Parent.FitScreen)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
@@ -59,7 +54,11 @@ local function entries(): { Entry }
 		table.insert(list, { id = Kit.equipment[slot], count = 1 })
 	end
 	for _, item in Kit.items do
-		table.insert(list, { id = item.item, count = item.count })
+		table.insert(list, {
+			id = item.item,
+			count = item.count
+				+ (if item.item == "ammo_pistol_t1" then require(ReplicatedStorage.Shared.Config.Relief).loaded else 0),
+		})
 	end
 	return list
 end
@@ -161,37 +160,6 @@ function StarterPanel.create(actions: Actions): Screen
 		cell.set(nil)
 	end
 
-	-- Khung báo thu lại đồ cũ (bản vẽ 4b khung 1, kiểu `.why` nền vàng 22%): mác khóa 18, chữ 14 đỏ, đệm 8 x 10, bo 10.
-	local warning = Instance.new("Frame")
-	warning.Name = "Recall"
-	warning.LayoutOrder = 4
-	warning.Size = UDim2.fromScale(1, 0)
-	warning.AutomaticSize = Enum.AutomaticSize.Y
-	warning.BackgroundColor3 = Color3.fromHex("#FFD23C")
-	warning.BackgroundTransparency = 0.78
-	warning.Parent = panel.body
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 10)
-	corner.Parent = warning
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 10)
-	pad.PaddingRight = UDim.new(0, 10)
-	pad.PaddingTop = UDim.new(0, 8)
-	pad.PaddingBottom = UDim.new(0, 8)
-	pad.Parent = warning
-	local lockIcon = RoomIcon("lock", 18, warning)
-	lockIcon.Position = UDim2.fromOffset(0, 2)
-	local warningText = Label.create({
-		name = "Text",
-		style = "note",
-		color = Color3.fromHex("#B8322A"),
-		wrap = true,
-		parent = warning,
-	})
-	warningText.instance.Position = UDim2.fromOffset(26, 0)
-	warningText.instance.Size = UDim2.new(1, -26, 0, 0)
-	warningText.instance.AutomaticSize = Enum.AutomaticSize.Y
-
 	local buttons = Instance.new("Frame")
 	buttons.Name = "Buttons"
 	buttons.LayoutOrder = 5
@@ -232,9 +200,7 @@ function StarterPanel.create(actions: Actions): Screen
 	return {
 		show = function(view: Types.StarterView)
 			about.setKey(if view.claimable then "starter.about" else "starter.claimed_about")
-			warning.Visible = view.claimable and view.recall > 0
-			warningText.setKey("starter.recall", { count = view.recall })
-			footer.instance.Visible = view.claimable and view.recall == 0
+			footer.instance.Visible = view.claimable
 			claimButton.setKey(if view.claimable then "starter.claim" else "starter.claimed")
 			claimButton.setEnabled(view.claimable)
 			for index, cell in cells do

@@ -126,6 +126,32 @@ function InventoryService.load(player: Player): Types.Inventory?
 			return true, nil
 		end)
 	end
+	local history = data.relief
+	if history and history.pending and Place.role() == "base" then
+		local Relief = require(ReplicatedStorage.Shared.Util.Relief)
+		local now = os.time()
+		if not Relief.eligible(data, loaded, now) then
+			history.pending = nil
+		elseif
+			TransactionService.run(
+				player,
+				"relief",
+				{ TransactionService.stacks("mailbox", data.mailbox) },
+				function(tx)
+					for _, stack in Relief.package() do
+						table.insert(data.mailbox, stack)
+						tx:create(stack.id, stack.count, "relief")
+					end
+					return true, nil
+				end
+			)
+		then
+			history.pending = nil
+			history.sentAt = now
+			history.sentRaid = history.raids
+			Net.event("Notice"):FireClient(player, { key = "starter.aid" })
+		end
+	end
 	-- Ghi lại ngay: món vừa cất vào orphans không được nằm ở hai chỗ nếu server sập trước giao dịch đầu tiên.
 	DataService.saveBody(player, loaded)
 	InventoryService.changed(player)

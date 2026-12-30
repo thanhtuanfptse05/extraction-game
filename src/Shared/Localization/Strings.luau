@@ -2976,10 +2976,15 @@ local Strings: { [string]: Entry } = {
 		vi = "Bạn đã rời tổ đội",
 		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
 	},
+	["starter.aid"] = {
+		en = "Command Aid • A supply kit is waiting in your room mailbox. Good luck next raid!",
+		vi = "Viện Trợ Chỉ Huy • Một bộ tiếp tế đang chờ trong hòm nhận đồ tại phòng riêng. Chúc bạn may mắn ở trận tới!",
+		context = "Thông báo khi cấp viện trợ",
+	},
 	["starter.about"] = {
-		en = "Basic gear, locked: can't be sold or traded. Everyone has only one starter set.",
-		vi = "Đồ kém, có khóa: không bán, không trao đổi. Mỗi người chỉ có một bộ khởi đầu.",
-		context = "Bảng gói khởi đầu: giải thích đồ khởi đầu",
+		en = "One-time gift • 150 coins and 50 XP. Locked items cannot be sold or traded.",
+		vi = "Quà một lần • 150 tiền và 50 XP. Đồ khóa không bán hoặc trao đổi được.",
+		context = "Quà nhiệm vụ đầu",
 	},
 	["starter.claim"] = {
 		en = "Claim",
@@ -2992,8 +2997,8 @@ local Strings: { [string]: Entry } = {
 		context = "Nút bị khóa khi đã nhận gói khởi đầu",
 	},
 	["starter.claimed_about"] = {
-		en = "You already have your pack. Die in a raid to get a new one.",
-		vi = "Bạn đã nhận gói rồi. Chết trong trận thì nhận được gói mới.",
+		en = "Gift claimed. Visit the Quest Board for your next mission.",
+		vi = "Bạn đã nhận quà. Đến Bảng Nhiệm Vụ để nhận nhiệm vụ tiếp theo.",
 		context = "Bảng gói khởi đầu khi đã nhận",
 	},
 	["starter.close"] = {
@@ -3015,11 +3020,6 @@ local Strings: { [string]: Entry } = {
 		en = "Starter guide",
 		vi = "NPC khởi đầu",
 		context = "Tên NPC phát gói khởi đầu, trên nhắc bấm F",
-	},
-	["starter.recall"] = {
-		en = "Claiming a new pack takes back {count} old starter items you still have (on you, in chests, on the rack, in the delivery box).",
-		vi = "Nhận gói mới thì game thu lại {count} món khởi đầu cũ bạn đang có (trên người, trong rương kho, trên giá, trong hòm nhận đồ).",
-		context = "Khung báo trong bảng gói khởi đầu",
 	},
 	["starter.talk"] = {
 		en = "Talk",

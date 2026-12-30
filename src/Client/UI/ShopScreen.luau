@@ -247,7 +247,11 @@ function Screen.create(request: (string, any?, number?) -> ())
 					render(view)
 				end)
 			end
-			if (row.price > 0 or (selling and row.canStage)) and not row.locked then
+			if selling and stack.magAmmo and (stack.mag or 0) > 0 then
+				button(details, 20, 370, 305, 54, tr("empty_gun"), "blue", function()
+					request("unload", stack.uid)
+				end)
+			elseif (row.price > 0 or (selling and row.canStage)) and not row.locked then
 				button(details, 20, 370, 305, 54, tr(if selling then "stage" else "add"), "blue", function()
 					request("add", if selling then stack.uid else stack.id, amount)
 				end)

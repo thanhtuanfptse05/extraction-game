@@ -247,6 +247,9 @@ local function handleAction(player: Player, action: any, questId: any)
 	if type(questId) ~= "string" then
 		return
 	end
+	if questId == "q_start_01" then
+		return
+	end
 	local def = QuestsData.byId[questId]
 	local inv = InventoryService.get(player)
 	if def == nil or inv == nil then
