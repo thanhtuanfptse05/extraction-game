@@ -8,6 +8,7 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 
 | Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D (Claude điền) |
 |---|---|---|---|---|---|
+| CX-038 | 30/12/2026 | Nghiệm thu 01.03, triển khai và thử 01.04 | “oke duyệt 01.03, cập nhật tiến độ rồi tiếp tục triển khai và test 01.04 kho và phòng đi.” | Tích hợp | |
 | CX-037 | 30/12/2026 | Nghiệm thu 01.02, triển khai và thử 01.03 | “oke duyệt 01.02, cập nhật tiến độ rồi tiếp tục triển khai và test 01.03 gói khởi đầu đi.” | Tích hợp | |
 | CX-036 | 30/12/2026 | Nghiệm thu 01.01, tách ca lưu bền trên Dev, triển khai và thử 01.02 | “oke duyệt 01.01, ghi riêng phần test lưu bền để kiểm tra sau trên Dev, cập nhật tiến độ rồi tiếp tục triển khai và test 01.02 đi.” | Tích hợp | |
 | CX-035 | 30/12/2026 | Sửa thời điểm đặt nhân vật trong BaseSpawnService, kiểm tra điểm người mới, phòng và bãi xe | “Duyệt sửa và test lại cả ba điểm” | 01.01 | |
