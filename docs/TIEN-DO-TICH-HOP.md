@@ -1,12 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**45/97 mục đạt (Tuán duyệt 6, Codex kiểm 39 theo CX-043) · 46,4%**　|　0 đang triển khai · 52 chưa bắt đầu · 0 hoãn
+**45/97 mục đạt (Tuán duyệt 6, Codex kiểm 39 theo CX-043) · 46,4%**　|　1 chờ hai người · 51 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 02:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 02:03 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**45/97 · Đã kiểm nhóm 08 theo CX-043. Tiếp theo 09.01 · Bày sạp.**
+**45/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) chờ hai người.**
 
 CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 
@@ -99,9 +99,9 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Kế tiếp 09.01 |
+| C | Tích hợp và nghiệm thu từng mục | 09.01 chờ hai người |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
-| E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
+| E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
@@ -117,7 +117,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
-| 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
+| 09 | Quán rượu | 0/3 | 0% | 09.01 chờ hai người |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
@@ -133,6 +133,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 02:03 | 09.01 | Thử một người, hai túi mô phỏng. Chờ phiên hai người. |
 | 31/12/2026, 02:00 | 08.06 | NU6, NU7, CT5 và CT9 giảm hệ số tiêu hao còn 0,7. Dùng lại làm mới, không cộng dồn hay gây Mệt. |
 | 31/12/2026, 02:00 | 08.05 | TS1–TS9 đạt. TS5 và TS6 xóa và chặn đau, chảy máu. Hết hiệu lực, hệ số hồi thể lực còn 0,75. Dùng lại TS3 xóa Mệt. |
 | 31/12/2026, 02:00 | 08.04 | CT4 hồi dần 45 → 50,17 → 71,16 → 95 HP. Đã giới hạn nhịp cuối theo lượng hồi còn lại. |
@@ -208,6 +209,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 31/12/2026 | be4f366 | 08.03–08.06, CX-053 | 6/6 nhóm 08 | ../BACKUP-EXTRACTION/08.03-06-be4f366.bundle (cần da54f37) |
 | 30/12/2026 | `7e72773` | 03.08 | 8/8 nhóm 03 | `../BACKUP-EXTRACTION/03.08-7e72773.bundle` (cần 287c881) |
 | 30/12/2026 | `287c881` | 03.07 | 7/8 nhóm 03 | `../BACKUP-EXTRACTION/03.07-287c881.bundle` (cần 5d06a04) |
 | 30/12/2026 | `5d06a04` | 03.06 | 6/8 nhóm 03 | `../BACKUP-EXTRACTION/03.06-5d06a04.bundle` (cần 68faaa0) |

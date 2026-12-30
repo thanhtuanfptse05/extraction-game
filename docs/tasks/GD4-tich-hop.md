@@ -108,7 +108,7 @@ gd4-quan-ruou 38a063e · 2 người
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | Chưa đo | — | — | — | — | — | — |
+| 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | 38a063e | Studio một người và mô phỏng hai túi đạt | Trade, Profile, InventoryService, UI, Remotes | Thiếu phiên hai người | [Phiếu](../demos/GD4-tich-hop-09.01.md) | be4f366 | Chờ hai người |
 | 09.02 | **Chênh lệch** · Thử sát mức 30% và vượt mức. Kiểm tra trường hợp bị chặn. | Chưa đo | — | — | — | — | — | — |
 | 09.03 | **Chốt giao dịch** · Kiểm tra khóa 5 giây, phí 5% chia đôi và đồ hai bên. Thử hủy trước khi chốt. | Chưa đo | — | — | — | — | — | — |
 

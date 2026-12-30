@@ -114,6 +114,18 @@ function InventoryService.load(player: Player): Types.Inventory?
 	local loaded, orphans = Profile.unpackInventory(data.body, Items.byId)
 	DataService.keepOrphans(player, orphans)
 	inventories[player] = loaded
+	local tray = data.pendingTrade
+	if tray and #tray > 0 then
+		local Trade = require(ReplicatedStorage.Shared.Util.Trade)
+		TransactionService.run(player, "trade_recover", {
+			TransactionService.body(player, loaded),
+			TransactionService.stacks("pendingTrade", tray),
+			TransactionService.stacks("mailbox", data.mailbox),
+		}, function()
+			Trade.restore(loaded, tray, data.mailbox)
+			return true, nil
+		end)
+	end
 	local pending = data.pendingSale
 	if pending and #pending > 0 then
 		local Shop = require(ReplicatedStorage.Shared.Util.Shop)

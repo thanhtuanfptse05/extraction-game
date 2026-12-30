@@ -1,0 +1,297 @@
+[
+  {
+    "label": "table",
+    "r": {
+      "bag": {
+        "durability": 50,
+        "uid": "35d7ac848810412f9ce3a6950131dce3",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      "active": [],
+      "item": {
+        "durability": 50,
+        "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      "pending": 0,
+      "hp": 100,
+      "effects": {
+        "staminaMaxMul": 1,
+        "capacityMul": 1,
+        "reloadMul": 1,
+        "staminaRegenMul": 1,
+        "spreadMul": 1,
+        "fatigued": false,
+        "staminaCostMul": 1,
+        "clotting": false,
+        "painGuard": false,
+        "regenPerSec": 0
+      }
+    }
+  },
+  {
+    "label": "join",
+    "mode": "Client",
+    "r": {
+      "notice": "",
+      "enabled": false,
+      "label": "Giao dịch"
+    }
+  },
+  {
+    "label": "read",
+    "r": {
+      "bag": {
+        "durability": 50,
+        "uid": "35d7ac848810412f9ce3a6950131dce3",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      "active": [],
+      "item": {
+        "durability": 50,
+        "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      "pending": 0,
+      "hp": 100,
+      "effects": {
+        "staminaMaxMul": 1,
+        "capacityMul": 1,
+        "reloadMul": 1,
+        "staminaRegenMul": 1,
+        "spreadMul": 1,
+        "fatigued": false,
+        "staminaCostMul": 1,
+        "clotting": false,
+        "painGuard": false,
+        "regenPerSec": 0
+      }
+    }
+  },
+  {
+    "label": "retry",
+    "mode": "Client",
+    "r": {
+      "1": "Workspace.BaseMap.Zones.tavern.Npc_trade_table",
+      "2": false
+    }
+  },
+  {
+    "label": "read",
+    "r": {
+      "bag": {
+        "durability": 50,
+        "uid": "35d7ac848810412f9ce3a6950131dce3",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      "tray": [],
+      "active": [],
+      "item": {
+        "durability": 50,
+        "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      "pending": 0,
+      "hp": 100,
+      "effects": {
+        "staminaMaxMul": 1,
+        "capacityMul": 1,
+        "reloadMul": 1,
+        "staminaRegenMul": 1,
+        "spreadMul": 1,
+        "fatigued": false,
+        "staminaCostMul": 1,
+        "clotting": false,
+        "painGuard": false,
+        "regenPerSec": 0
+      }
+    }
+  },
+  {
+    "label": "cash",
+    "mode": "Client",
+    "r": {
+      "items": [],
+      "bag": [
+        {
+          "id": "med_ct4",
+          "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+          "count": 1,
+          "value": 33
+        }
+      ],
+      "waiting": true,
+      "screen": true,
+      "cash": 75
+    }
+  },
+  {
+    "label": "add",
+    "mode": "Client",
+    "r": {
+      "screen": true
+    }
+  },
+  {
+    "label": "add",
+    "mode": "Client",
+    "r": {
+      "items": [
+        {
+          "id": "med_ct4",
+          "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+          "count": 1,
+          "value": 33
+        }
+      ],
+      "bag": [],
+      "waiting": true,
+      "screen": true,
+      "cash": 75
+    }
+  },
+  {
+    "label": "read",
+    "r": {
+      "bag": {
+        "durability": 50,
+        "id": "med_ct4",
+        "maxDurability": 50,
+        "uid": "35d7ac848810412f9ce3a6950131dce3",
+        "count": 1,
+        "lock": "starter"
+      },
+      "tray": [
+        {
+          "durability": 50,
+          "id": "med_ct4",
+          "maxDurability": 50,
+          "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+          "count": 1
+        }
+      ],
+      "active": [],
+      "pending": 0,
+      "hp": 100,
+      "effects": {
+        "staminaMaxMul": 1,
+        "capacityMul": 1,
+        "reloadMul": 1,
+        "staminaRegenMul": 1,
+        "spreadMul": 1,
+        "fatigued": false,
+        "staminaCostMul": 1,
+        "clotting": false,
+        "painGuard": false,
+        "regenPerSec": 0
+      }
+    }
+  },
+  {
+    "label": "remove",
+    "mode": "Client",
+    "r": {
+      "items": [],
+      "bag": [
+        {
+          "id": "med_ct4",
+          "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+          "count": 1,
+          "value": 33
+        }
+      ],
+      "waiting": true,
+      "screen": true,
+      "cash": 75
+    }
+  },
+  {
+    "label": "add",
+    "mode": "Client",
+    "r": {
+      "items": [
+        {
+          "id": "med_ct4",
+          "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+          "count": 1,
+          "value": 33
+        }
+      ],
+      "bag": [],
+      "waiting": true,
+      "screen": true,
+      "cash": 75
+    }
+  },
+  {
+    "label": "cancel",
+    "mode": "Client",
+    "r": {
+      "screen": false
+    }
+  },
+  {
+    "label": "read",
+    "r": {
+      "bag": {
+        "durability": 50,
+        "id": "med_ct4",
+        "maxDurability": 50,
+        "uid": "35d7ac848810412f9ce3a6950131dce3",
+        "count": 1,
+        "lock": "starter"
+      },
+      "tray": [],
+      "active": [],
+      "item": {
+        "durability": 50,
+        "id": "med_ct4",
+        "maxDurability": 50,
+        "uid": "f66bef52d4504d2ba5532d57fdedab9b",
+        "count": 1
+      },
+      "pending": 0,
+      "hp": 100,
+      "effects": {
+        "staminaMaxMul": 1,
+        "capacityMul": 1,
+        "reloadMul": 1,
+        "staminaRegenMul": 1,
+        "spreadMul": 1,
+        "fatigued": false,
+        "staminaCostMul": 1,
+        "clotting": false,
+        "painGuard": false,
+        "regenPerSec": 0
+      }
+    }
+  },
+  {
+    "label": "2 simulated inventories",
+    "mode": "Server",
+    "r": {
+      "a": 108,
+      "back": "med_ct4",
+      "ready": [
+        false,
+        false
+      ],
+      "b": 108
+    }
+  }
+]

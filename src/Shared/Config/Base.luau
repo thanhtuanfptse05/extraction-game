@@ -137,6 +137,7 @@ local Base = {
 			-- Chủ quán rượu giải thích cách giao dịch và phí, không bán hàng (D-018). Bàn trao đổi là GĐ4.6.
 			npcs = {
 				{ id = "tavern_keeper", nameKey = "npc.tavern_keeper", at = { x = -50, z = -111 } },
+				{ id = "trade_table", nameKey = "npc.trade_table", at = { x = -50, z = -98 } },
 			},
 		},
 		{

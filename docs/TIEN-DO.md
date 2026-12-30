@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**45/97 · Đã kiểm nhóm 08 theo CX-043. Tiếp theo 09.01 · Bày sạp.**
+**45/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) chờ hai người.**
 
 CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GĐ4.6 · Tavern Trade UI Mockups</title>
+<style>
+  :root {
+    --chassis: #2C323D;
+    --notch: #1B202A;
+    --edge-dark: #151E29;
+    --edge-hi: #596370;
+    --wallet: #1C222C;
+    --body: #F2EFE7;
+    --dot: rgba(138, 132, 117, 0.28);
+    --tray: #DFDCD2;
+    --tray-border: #BDB8AA;
+    --empty: #CCC8BC;
+    --empty-border: #B0ABA0;
+    --card: #FFFFFF;
+    --ink: #161A22;
+    --card-lip: #C5C2B7;
+    --text-dark: #161920;
+    --text-sub: #5C6270;
+    --text-light: #F5F5F0;
+    --text-sub-light: #A4ACB9;
+    --yel-hi: #FFD466; --yel: #F4B92A; --yel-base: #C98F14;
+    --grn-hi: #4EB378; --grn: #2F8A56; --grn-base: #1E603A;
+    --red-hi: #E45C5C; --red: #C93737; --red-base: #8E2020;
+    --neu-hi: #FFFFFF; --neu: #FAF9F6; --neu-base: #C9C7BE;
+    --sel: #F05D23;
+    --grn-bg: #E4F5EB;
+    --red-bg: #FDEAEA;
+    --yel-bg: #FFF6DC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    color: var(--text-dark);
+  }
+  .view { display: none; position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .view.active { display: block; }
+  .bg-base {
+    background: linear-gradient(180deg, #6BC0EC 0%, #9BD6F2 40%, #CFEBF7 56%, #B4B8B0 56.5%, #9B9E96 72%, #7D817A 100%);
+  }
+  .backdrop-dim { position: absolute; inset: 0; background: rgba(20, 26, 36, 0.32); }
+
+  .win-outline { position: absolute; filter: drop-shadow(0 12px 24px rgba(10, 14, 22, 0.45)); }
+  .win-shell {
+    background: var(--edge-dark); padding: 3px;
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+  }
+  .win-inner {
+    background: var(--chassis); border: 2px solid var(--edge-hi);
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    display: flex; flex-direction: column; width: 100%; height: 100%; position: relative;
+  }
+  .win-header {
+    position: relative; height: 54px; padding: 10px 16px 8px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .notch {
+    position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+    width: 240px; height: 15px; background: var(--notch); border-bottom: 2px solid var(--edge-hi);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 13px 100%);
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 24px; overflow: hidden;
+  }
+  .stripes { display: flex; gap: 5px; height: 100%; align-items: center; }
+  .stripes span { display: block; width: 6px; height: 22px; background: var(--yel); transform: skewX(-28deg); }
+  .win-title { font-size: 20px; font-weight: 800; color: var(--text-light); white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .wallet-pill {
+    display: flex; align-items: center; gap: 7px; background: var(--wallet);
+    border: 2px solid var(--edge-dark); border-radius: 7px; padding: 4px 12px;
+    color: var(--text-light); font-weight: 800; font-size: 13.5px;
+  }
+  .wallet-pill small { color: var(--text-sub-light); font-weight: 700; font-size: 11.5px; }
+  .coin-dot {
+    width: 13px; height: 13px; border-radius: 50%; background: var(--yel);
+    border: 2px solid var(--ink); display: inline-block; flex-shrink: 0;
+  }
+  .header-seam { display: flex; flex-direction: column; width: 100%; flex-shrink: 0; }
+  .header-seam .hi { height: 2px; background: var(--edge-hi); }
+  .header-seam .lo { height: 2px; background: var(--edge-dark); }
+
+  .win-body {
+    flex: 1; margin: 8px 10px 10px; background-color: var(--body);
+    background-image: radial-gradient(var(--dot) 1.55px, transparent 1.65px);
+    background-size: 12px 12px; border: 2px solid var(--ink); border-radius: 8px;
+    padding: 10px; display: flex; flex-direction: column; gap: 9px; min-height: 0;
+  }
+  .btn {
+    display: inline-flex; align-items: stretch; border: 2px solid var(--ink);
+    border-radius: 7px; padding: 0 0 3px 0; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 rgba(15, 20, 28, 0.25); white-space: nowrap; flex-shrink: 0;
+  }
+  .btn .face {
+    width: 100%; border-radius: 5px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-weight: 800; font-size: 13.5px; border-top: 2px solid transparent;
+  }
+  .btn-yel { background: var(--yel-base); } .btn-yel .face { background: var(--yel); border-top-color: var(--yel-hi); color: var(--text-dark); }
+  .btn-grn { background: var(--grn-base); } .btn-grn .face { background: var(--grn); border-top-color: var(--grn-hi); color: var(--text-light); }
+  .btn-red { background: var(--red-base); } .btn-red .face { background: var(--red); border-top-color: var(--red-hi); color: var(--text-light); }
+  .btn-neu { background: var(--neu-base); } .btn-neu .face { background: var(--neu); border-top-color: var(--neu-hi); color: var(--text-dark); }
+  .btn-close { width: 32px; height: 32px; } .btn-close .face { padding: 0; font-size: 16px; font-weight: 900; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 4px; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  }
+  .pill-grn { background: var(--grn-bg); color: var(--grn-base); border: 1.5px solid var(--grn); }
+  .pill-red { background: var(--red-bg); color: var(--red-base); border: 1.5px solid var(--red); }
+  .pill-yel { background: var(--yel-bg); color: #7C5500; border: 1.5px solid var(--yel-base); }
+
+  .trade-col {
+    background: var(--tray); border: 2px solid var(--tray-border); border-radius: 7px;
+    padding: 9px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: inset 0 3px 0 rgba(22, 26, 34, 0.08);
+  }
+  .col-head {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--chassis); color: var(--text-light);
+    border: 2px solid var(--edge-dark); border-radius: 6px; padding: 6px 10px;
+  }
+  .col-name { font-size: 14px; font-weight: 800; }
+  .slots {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+  }
+  .slot {
+    position: relative; background: var(--card); border: 2px solid var(--ink);
+    border-radius: 7px; box-shadow: 0 3px 0 var(--card-lip);
+    height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px; gap: 2px;
+  }
+  .slot img { width: 44px; height: 44px; object-fit: contain; }
+  .slot .val { font-size: 11px; font-weight: 800; color: var(--text-dark); }
+  .slot .rm {
+    position: absolute; top: 3px; right: 3px; width: 17px; height: 17px;
+    border-radius: 50%; background: var(--card); border: 1.5px solid var(--ink);
+    font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .slot.add {
+    background: #FFFDF6; border-style: dashed; border-color: var(--yel-base);
+    font-size: 30px; font-weight: 900; color: var(--yel-base); box-shadow: none;
+  }
+  .slot.empty {
+    background: var(--empty); border-color: var(--empty-border); box-shadow: none;
+  }
+  .tier-bar {
+    position: absolute; left: 5px; right: 5px; bottom: 3px; height: 3px; border-radius: 2px;
+  }
+  .cash-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card); border: 2px solid var(--ink); border-radius: 6px;
+    padding: 6px 10px; font-size: 13px; font-weight: 800;
+  }
+  .diff-banner {
+    border-radius: 6px; padding: 7px 12px; font-size: 12.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .diff-ok { background: var(--grn-bg); border: 2px solid var(--grn); color: var(--grn-base); }
+  .diff-bad { background: var(--red-bg); border: 2px solid var(--red); color: var(--red-base); }
+</style>
+</head>
+<body>
+
+<!-- ==================== VIEW 1: TAVERN TRADE PC (1280x720) ==================== -->
+<section id="trade-pc" class="view bg-base">
+  <div class="backdrop-dim"></div>
+  <div class="win-outline" style="left:115px;top:36px;width:1050px;height:648px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header">
+          <div class="notch"><div class="stripes"><span></span><span></span><span></span><span></span><span></span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="win-title">Tavern Trade</div>
+            <span class="pill pill-yel">5% Fee Split · Max 30% Diff</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill"><small>Your Wallet</small><i class="coin-dot"></i><span>3,200</span></div>
+            <button class="btn btn-red btn-close"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body">
+          <!-- Two symmetrical trade columns -->
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0;">
+            <!-- Left: You -->
+            <div class="trade-col">
+              <div class="col-head">
+                <span class="col-name">You (Player1)</span>
+                <span class="pill pill-grn">Ready</span>
+              </div>
+              <div class="slots">
+                <div class="slot">
+                  <span class="rm">×</span>
+                  <img src="../../../assets/export/icons/item_gold_watch.png" alt="Watch">
+                  <span class="val">950</span>
+                  <span class="tier-bar" style="background:#D99B26;"></span>
+                </div>
+                <div class="slot">
+                  <span class="rm">×</span>
+                  <img src="../../../assets/export/icons/item_camera.png" alt="Camera">
+                  <span class="val">300</span>
+                  <span class="tier-bar" style="background:#3A7BD5;"></span>
+                </div>
+                <div class="slot add">+</div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+              </div>
+              <div class="cash-row">
+                <span style="color:var(--text-sub);">Cash Offer (from wallet)</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i class="coin-dot"></i>200</span>
+              </div>
+              <div style="margin-top:auto;display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:2px 4px;">
+                <span>Your Value: <strong>1,450</strong></span>
+                <span style="color:var(--text-sub);">Your Fee (2.5%): <strong>75</strong></span>
+              </div>
+            </div>
+
+            <!-- Right: Partner -->
+            <div class="trade-col">
+              <div class="col-head">
+                <span class="col-name">Partner (Hima)</span>
+                <span class="pill pill-grn">Ready</span>
+              </div>
+              <div class="slots">
+                <div class="slot">
+                  <img src="../../../assets/export/icons/item_gold_bar.png" alt="Gold Bar">
+                  <span class="val">1,200</span>
+                  <span class="tier-bar" style="background:#9B59B6;"></span>
+                </div>
+                <div class="slot">
+                  <img src="../../../assets/export/icons/item_tablet.png" alt="Tablet">
+                  <span class="val">350</span>
+                  <span class="tier-bar" style="background:#3A7BD5;"></span>
+                </div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+                <div class="slot empty"></div>
+              </div>
+              <div class="cash-row">
+                <span style="color:var(--text-sub);">Cash Offer</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i class="coin-dot"></i>0</span>
+              </div>
+              <div style="margin-top:auto;display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:2px 4px;">
+                <span>Partner Value: <strong>1,550</strong></span>
+                <span style="color:var(--text-sub);">Partner Fee (2.5%): <strong>75</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value difference + Countdown + Actions -->
+          <div class="diff-banner diff-ok">
+            <span>Value difference: 6.5% (Max 30%) · Trade Balanced</span>
+            <span>Overflow items go to Mailbox</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--text-sub);">
+              Any change clears both Ready states · Both players confirm → 5s countdown
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-red" style="height:44px;width:150px;"><span class="face" style="font-size:14.5px;">Cancel</span></button>
+              <button class="btn btn-grn" style="height:44px;width:240px;"><span class="face" style="font-size:15px;">Confirming in 5s…</span></button>
+            </div>
+          </div>
+
+          <!-- Compact preview of blocked state (>30%) -->
+          <div class="diff-banner diff-bad" style="padding:5px 12px;font-size:11.5px;">
+            <span>Blocked state preview — Value difference: 48.0% (Max 30%) · Values must be within 30% to accept</span>
+            <span>Accept disabled</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 2: TAVERN TRADE MOBILE (844x390) ==================== -->
+<section id="trade-mobile" class="view bg-base">
+  <div class="backdrop-dim"></div>
+  <div class="win-outline" style="left:14px;top:10px;width:816px;height:370px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header" style="height:42px;padding:6px 10px 6px 14px;">
+          <div class="notch" style="width:170px;height:10px;padding-right:16px;">
+            <div class="stripes" style="gap:4px;"><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="win-title" style="font-size:16px;">Tavern Trade</div>
+            <span class="pill pill-yel" style="font-size:9.5px;">Fee 5% · Max 30%</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill" style="padding:2px 9px;font-size:12px;"><i class="coin-dot"></i><span>3,200</span></div>
+            <button class="btn btn-red btn-close" style="width:28px;height:28px;"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body" style="margin:6px 8px 8px;padding:7px;gap:6px;">
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0;">
+            <!-- Left mobile -->
+            <div class="trade-col" style="padding:6px;gap:5px;">
+              <div class="col-head" style="padding:4px 8px;">
+                <span style="font-size:12px;font-weight:800;">You · 1,450</span>
+                <span class="pill pill-grn" style="font-size:9px;padding:1px 6px;">Ready</span>
+              </div>
+              <div class="slots" style="gap:5px;">
+                <div class="slot" style="height:56px;"><img src="../../../assets/export/icons/item_gold_watch.png" style="width:32px;height:32px;"><span class="val" style="font-size:10px;">950</span></div>
+                <div class="slot" style="height:56px;"><img src="../../../assets/export/icons/item_camera.png" style="width:32px;height:32px;"><span class="val" style="font-size:10px;">300</span></div>
+                <div class="slot add" style="height:56px;font-size:22px;">+</div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
+                <span>Cash: 200</span>
+                <span style="color:var(--text-sub);">Fee: 75</span>
+              </div>
+            </div>
+
+            <!-- Right mobile -->
+            <div class="trade-col" style="padding:6px;gap:5px;">
+              <div class="col-head" style="padding:4px 8px;">
+                <span style="font-size:12px;font-weight:800;">Hima · 1,550</span>
+                <span class="pill pill-grn" style="font-size:9px;padding:1px 6px;">Ready</span>
+              </div>
+              <div class="slots" style="gap:5px;">
+                <div class="slot" style="height:56px;"><img src="../../../assets/export/icons/item_gold_bar.png" style="width:32px;height:32px;"><span class="val" style="font-size:10px;">1,200</span></div>
+                <div class="slot" style="height:56px;"><img src="../../../assets/export/icons/item_tablet.png" style="width:32px;height:32px;"><span class="val" style="font-size:10px;">350</span></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+                <div class="slot empty" style="height:56px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
+                <span>Cash: 0</span>
+                <span style="color:var(--text-sub);">Fee: 75</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="diff-banner diff-ok" style="flex:1;padding:6px 10px;font-size:11.5px;">
+              <span>Diff: 6.5% (Max 30%)</span>
+              <span>Valid</span>
+            </div>
+            <button class="btn btn-red" style="height:44px;width:110px;"><span class="face" style="font-size:13px;">Cancel</span></button>
+            <button class="btn btn-grn" style="height:44px;width:170px;"><span class="face" style="font-size:13.5px;">Confirm (5s)</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hash = (location.hash || "#trade-pc").slice(1);
+  (document.getElementById(hash) || document.getElementById("trade-pc")).classList.add("active");
+</script>
+</body>
+</html>

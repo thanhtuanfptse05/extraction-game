@@ -180,6 +180,15 @@ local Remotes: { [string]: RemoteSpec } = {
 		},
 	},
 	DevItemResult = { direction = "toClient", args = { "result: string" } },
+
+	-- Giao dịch ở Quán rượu (GĐ4.6, CX-022): chỉ chạy ở place căn cứ.
+	TradeJoin = { direction = "toServer", args = { "table: Instance" }, rate = 3 },
+	TradeAction = {
+		direction = "toServer",
+		args = { "op: string", "arg: any?" },
+		rate = 12,
+	},
+	TradeState = { direction = "toClient", args = { "view: table?" } },
 	-- GĐ4.0: 8 món đồ ném (D-127, N1..N8).
 	ThrowItem = {
 		direction = "toServer",

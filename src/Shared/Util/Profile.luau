@@ -106,6 +106,7 @@ export type Data = {
 	money: number, -- một loại tiền, là một con số trong tài khoản (D-015)
 	chests: { [string]: Chest }, -- rương kho theo uid của rương
 	room: Room,
+	pendingTrade: { Stack }?, -- CX-022: khay chưa chốt, hoàn khi mở lại hồ sơ
 	pendingSale: { Stack }?, -- GĐ4.1: trả lại khi nạp hồ sơ sau gián đoạn
 	blueprints: { [string]: boolean }?, -- D-018, CX-028: công thức đã học vĩnh viễn từ Bản vẽ
 	mailbox: { Stack }, -- hòm nhận đồ: nơi game gửi đồ cho người chơi (D-018, D-064)
