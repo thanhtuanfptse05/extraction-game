@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**16/97 mục đạt (Tuán duyệt 6, Codex kiểm 10 theo CX-043) · 16,5%**　|　0 đang thử · 81 chưa bắt đầu · 0 hoãn
+**17/97 mục đạt (Tuán duyệt 6, Codex kiểm 11 theo CX-043) · 17,5%**　|　0 đang thử · 80 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 21:40 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 21:42 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -37,13 +37,15 @@ Cập nhật 30/12/2026, 21:40 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [03.01 · Thiết kế kho](demos/GD4-tich-hop-03.01.md) Đã đối chiếu. Rương 15/30 ô mới là thiết kế.
 
+- [03.02 · Bảng hòm](demos/GD4-tich-hop-03.02.md) Đạt mô phỏng 14 triệu hòm. Trận còn dùng bảng GĐ3.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 03.01 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 03.02 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01 và 02, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -56,7 +58,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 |---|---|---:|---:|---|
 | 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
-| 03 | Vật phẩm và kinh tế | 1/8 | 12,5% | Đã kiểm 03.01 |
+| 03 | Vật phẩm và kinh tế | 2/8 | 25% | Đã kiểm 03.02 |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
 | 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
@@ -71,12 +73,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **16/97** | **16,5%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **17/97** | **17,5%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 21:42 | 03.02 | Đạt mô phỏng 14 triệu hòm. Trận còn dùng bảng GĐ3. |
 | 30/12/2026, 21:40 | 03.01 | Đã đối chiếu. Rương 15/30 ô mới là thiết kế. |
 | 30/12/2026, 21:39 | 02.08 | Đã đối chiếu 40/40 model. DEV-02 chờ xác minh PBR. |
 | 30/12/2026, 21:36 | 02.07 | Đạt 4 thương tích, kiểm thêm choáng và chữa. |
@@ -122,6 +125,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `06f2455` | 03.01 | 1/8 nhóm 03 | `../BACKUP-EXTRACTION/03.01-06f2455.bundle` (cần 44d16d7) |
 | 30/12/2026 | `44d16d7` | 02.08 | 8/8 nhóm 02 | `../BACKUP-EXTRACTION/02.08-44d16d7.bundle` (cần b76be2a) |
 | 30/12/2026 | `b76be2a` | 02.07 | 7/8 nhóm 02 | `../BACKUP-EXTRACTION/02.07-b76be2a.bundle` (cần 8cfadba) |
 | 30/12/2026 | `8cfadba` | 02.06 | 6/8 nhóm 02 | `../BACKUP-EXTRACTION/02.06-8cfadba.bundle` (cần b15abc1) |

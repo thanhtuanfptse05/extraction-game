@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 16/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 10 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 17/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 11 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -44,7 +44,7 @@ gd4-ruong-kho · gd4-ty-le-hom · gd4-item-dot-1 · gd4-item-dot-2 ce07144
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 03.01 | **Thiết kế kho** · Đối chiếu bản vẽ rương với sức chứa, cách xếp và thao tác đang có. Ghi riêng phần chỉ mới thiết kế. | 30 ô TẠM | Đã phân biệt thiết kế 15/30 với bản chạy | ruong-kho.md, CX-002 | Chưa chuyển dữ liệu hoặc dựng nâng cấp | [Phiếu](../demos/GD4-tich-hop-03.01.md) | 44d16d7 | Codex đạt · CX-043 |
-| 03.02 | **Bảng hòm** · So loại hòm, nhóm vật phẩm và kết quả mô phỏng với bảng tỷ lệ đã duyệt. Ghi chênh lệch để cân bằng. | Chưa đo | — | — | — | — | — | — |
+| 03.02 | **Bảng hòm** · So loại hòm, nhóm vật phẩm và kết quả mô phỏng với bảng tỷ lệ đã duyệt. Ghi chênh lệch để cân bằng. | Bảng thử cũ | 14 triệu hòm thiết kế đạt | CX-003, bảng và công cụ kinh tế | Runtime còn bảng GĐ3 | [Phiếu](../demos/GD4-tich-hop-03.02.md) | 06f2455 | Codex đạt · CX-043 |
 | 03.03 | **Giá thử** · So giá mua, bán, chế và tháo theo bộ số 535 món. Ghi món thiếu giá hoặc sai đơn vị. | Chưa đo | — | — | — | — | — | — |
 | 03.04 | **Đợt 1** · Mở danh mục loot, kiểm tra icon vật liệu, tiền và sáu hộp đạn có vạch màu cấp. | Chưa đo | — | — | — | — | — | — |
 | 03.05 | **Đợt 2** · Đối chiếu 126 món gồm 52 tiêu hao, 12 giáp, 12 mũ, 21 balo, 10 túi ngực, 14 bộ sửa, 8 đồ ném và 3 cận chiến. | Chưa đo | — | — | — | — | — | — |
