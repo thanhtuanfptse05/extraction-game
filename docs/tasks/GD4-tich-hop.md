@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 25/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 19 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 26/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 20 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -60,7 +60,7 @@ gd4-npc-ban · PR 192
 |---|---|---|---|---|---|---|---|---|
 | 04.01 | **Sáu quầy bán** · Mở từng quầy, kiểm tra đúng danh mục, giá và số lượng có thể mua. | Nền 7e72773 | Mở đủ 6 quầy bằng F, 202/23/51/24/28/2 dòng theo thứ tự vũ khí, vật liệu, trang bị, tiếp tế, y tế, linh tinh. Mẫu súng khóa cấp 1, thêm được ở cấp 2. | ShopService, Strings, DevCollectibleIcons, DevShopIconData, xuat-hang-demo | Đã bổ sung 74 tên thiếu. Giữ 283 mã và 46 phụ kiện thật ngoài bảng cùng súng mẫu. 74 phụ kiện chưa ghép mẫu chỉ giao dịch theo phiếu GĐ4.1. | [Phiếu](../demos/GD4-tich-hop-04.01.md) | 7e72773 | Codex đạt · CX-043 |
 | 04.02 | **Giỏ mua** · Thêm, bớt, thanh toán rồi thử thiếu tiền hoặc đầy túi. Đối chiếu tiền và đồ. | Nền 28c4dc1 | Thêm, bỏ rồi mua 23 viên hết 11, còn 4.989 và nhận đúng 23 viên. Thiếu tiền và thiếu một ô đều giữ nguyên tiền, đồ và giỏ. | Bằng chứng Studio, sổ tiến độ | Không phát hiện lỗi. | [Phiếu](../demos/GD4-tich-hop-04.02.md) | 28c4dc1 | Codex đạt · CX-043 |
-| 04.03 | **NPC thu mua** · Đặt đồ vào ngăn chờ, lấy lại, đóng mở rồi bán. Kiểm tra khôi phục và số tiền nhận. | Chưa đo | — | — | — | — | — | — |
+| 04.03 | **NPC thu mua** · Đặt đồ vào ngăn chờ, lấy lại, đóng mở rồi bán. Kiểm tra khôi phục và số tiền nhận. | Nền 2c0e4f1 | Lấy lại hoặc đóng quầy trả đủ 23 viên. Xác nhận hai lần cùng mã chỉ cộng 4 tiền một lần, từ 2.000 lên 2.004. | Bằng chứng Studio, sổ tiến độ | Khôi phục qua Lune, chưa thử mất kết nối thật và lưu bền trên Dev. | [Phiếu](../demos/GD4-tich-hop-04.03.md) | 2c0e4f1 | Codex đạt · CX-043 |
 
 ## 05 · Phòng và chế tạo
 
