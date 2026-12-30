@@ -179,6 +179,16 @@ local Remotes: { [string]: RemoteSpec } = {
 		},
 	},
 	DevItemResult = { direction = "toClient", args = { "result: string" } },
+	-- GĐ4.0: 8 món đồ ném (D-127, N1..N8).
+	ThrowItem = {
+		direction = "toServer",
+		args = { 'from: "quick" | "cell"', "key: number", "direction: Vector3" },
+		rate = 4,
+	},
+	ThrowEffect = {
+		direction = "toClient",
+		args = { "kind: string", "pos: Vector3", "radius: number", "duration: number", "stun: number?" },
+	},
 	ShopView = { direction = "toClient", args = { "view: table?" } },
 	TrashItem = {
 		direction = "toServer",

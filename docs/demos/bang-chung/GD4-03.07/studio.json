@@ -1,0 +1,67 @@
+{
+  "dummy": {
+    "fire2": 12,
+    "wall": 0,
+    "stun": 2,
+    "sight": [
+      true,
+      false,
+      true
+    ],
+    "fire": 6,
+    "armor": 20,
+    "bare": 110
+  },
+  "effects": [
+    [
+      "frag",
+      12,
+      0
+    ],
+    [
+      "smoke",
+      9,
+      8
+    ],
+    [
+      "frag",
+      16,
+      0
+    ],
+    [
+      "smoke",
+      14,
+      15
+    ],
+    [
+      "stun_flash",
+      10,
+      0.5
+    ],
+    [
+      "stun_flash",
+      14,
+      0.5
+    ],
+    [
+      "fire",
+      6,
+      6
+    ],
+    [
+      "fire",
+      8,
+      10
+    ]
+  ],
+  "remainingByCode": {
+    "NM1": 0,
+    "NM2": 0,
+    "NM3": 0,
+    "NM4": 0,
+    "NM5": 0,
+    "NM6": 0,
+    "NM7": 0,
+    "NM8": 0
+  }
+}

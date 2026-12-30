@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 21/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 15 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 22/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 16 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -49,7 +49,7 @@ gd4-ruong-kho · gd4-ty-le-hom · gd4-item-dot-1 · gd4-item-dot-2 ce07144
 | 03.04 | **Đợt 1** · Mở danh mục loot, kiểm tra icon vật liệu, tiền và sáu hộp đạn có vạch màu cấp. | Thiếu danh mục Dev | 228 ảnh Studio và 22 ô đạn đạt | Menu Dev, hòm, ô đồ, atlas, sự kiện và test | Đã khắc phục 7 ảnh trắng cục bộ, kiểm ID ở 03.06 | [Phiếu](../demos/GD4-tich-hop-03.04.md) | 55862ac | Codex đạt · CX-043 |
 | 03.05 | **Đợt 2** · Đối chiếu 126 món gồm 52 tiêu hao, 12 giáp, 12 mũ, 21 balo, 10 túi ngực, 14 bộ sửa, 8 đồ ném và 3 cận chiến. | Thiếu 126 mã | 126/126 mã mới và 42 mã đạn đạt | CatalogGD4, Items, ánh xạ, loại, chuỗi và test | Sửa D4-6, D4-7. Kiểm hình ở 03.06 | [Phiếu](../demos/GD4-tich-hop-03.05.md) | 16130cd | Codex đạt · CX-043 |
 | 03.06 | **359 icon** · Duyệt danh mục và kiểm tra hiển thị ở kho, balo và quầy. Ghi ID ảnh trắng hoặc sai món. | 63/359 ID trùng ảnh riêng | 359/359 ID và atlas Studio | Icons, BagScreen, atlas, test | DEV-02 còn xác nhận tải từ Roblox | [Phiếu](../demos/GD4-tich-hop-03.06.md) | 68faaa0 | Codex đạt · CX-043 |
-| 03.07 | **Đồ ném** · Thử đủ 8 món với nổ, khói, choáng và lửa. Vật cản chắn nổ, lửa bỏ qua giáp và không cộng dồn. | Chưa đo | — | — | — | — | — | — |
+| 03.07 | **Đồ ném** · Thử đủ 8 món với nổ, khói, choáng và lửa. Vật cản chắn nổ, lửa bỏ qua giáp và không cộng dồn. | ce07144 | 8/8 phím ô nhanh và hiệu ứng đạt | Điều khiển và dịch vụ ném, địch, trạng thái, chiến đấu, sự kiện | Sửa cộng dồn lửa, đường vào ô nhanh, nhận diện địch | [Phiếu](../demos/GD4-tich-hop-03.07.md) | 5d06a04 | Codex đạt · CX-043 |
 | 03.08 | **Ban ngày** · Kiểm tra map không chuyển đêm và không còn thao tác đèn cũ. | Chưa đo | — | — | — | — | — | — |
 
 ## 04 · Quầy NPC

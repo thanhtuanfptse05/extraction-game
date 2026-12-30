@@ -276,10 +276,24 @@ local function faceTowards(brain: Brain, position: Vector3)
 end
 
 -- Kẻ địch có thấy nhân vật này không: trong tầm, trong nón, không bị vật cản che.
+local smoke: { [{ pos: Vector3 }]: number } = {}
+function EnemyService.smoke(pos: Vector3, radius: number, duration: number)
+	local zone = { pos = pos }
+	smoke[zone] = radius
+	task.delay(duration, function()
+		smoke[zone] = nil
+	end)
+end
+
 local function canSee(brain: Brain, target: Model): boolean
 	local targetRoot = target:FindFirstChild("HumanoidRootPart")
 	if targetRoot == nil or not targetRoot:IsA("BasePart") then
 		return false
+	end
+	for zone, radius in smoke do
+		if (targetRoot.Position - zone.pos).Magnitude <= radius then
+			return false
+		end
 	end
 	local dark = darkness()
 	local base = EnemySense.visionRange(brain.def, dark, DayNight.soldierVisionNight) * brain.rangeMul
@@ -416,6 +430,10 @@ local function keepLow(brain: Brain, now: number)
 end
 
 local function think(brain: Brain, now: number)
+	if (brain.model:GetAttribute("StunUntil") or 0) > now then
+		brain.humanoid:MoveTo(brain.root.Position)
+		return
+	end
 	keepLow(brain, now)
 	-- Server giữ quyền điều khiển kẻ địch (chạy thử MAP08: lính kẹt tường đang do máy người chơi điều khiển; gắn
 	-- giáp hay đổi khớp có thể trả quyền về tự động).
@@ -833,6 +851,10 @@ local function sleeping(brain: Brain, points: { { x: number, z: number } }): boo
 		brain.root.Anchored = far
 	end
 	return far
+end
+
+function EnemyService.explosion(pos: Vector3, source: Model?, radius: number)
+	onShot(pos, source, radius)
 end
 
 function EnemyService:Init()

@@ -130,7 +130,7 @@ local function refresh(model: Model, entry: Entry, player: Player?, force: boole
 end
 
 -- Thêm trạng thái lên một model (đòn trúng). Trả về các trạng thái vừa thêm.
-function StatusService.inflict(model: Model, ids: { string }): { string }
+function StatusService.inflict(model: Model, ids: { string }, stunSeconds: number?): { string }
 	if #ids == 0 or not CombatService.isAlive(model) then
 		return {}
 	end
@@ -147,8 +147,12 @@ function StatusService.inflict(model: Model, ids: { string }): { string }
 	end
 	local added: { string } = {}
 	for _, id in ids do
+		local previous = entry.state.stunLeft
 		if Status.apply(entry.state, id, Config) then
 			table.insert(added, id)
+		end
+		if id == "stun" and stunSeconds then
+			entry.state.stunLeft = math.max(previous, stunSeconds)
 		end
 	end
 	local stunned = table.find(ids, "stun") ~= nil

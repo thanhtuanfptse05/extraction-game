@@ -257,6 +257,21 @@ local function coverOf(target: Model, zone: Types.HitZone): (Cover?, Player?)
 	return if covers then covers[zone] else nil, nil
 end
 
+-- D-127: vùng nổ và lửa có thể gây sát thương lên chính người ném.
+function CombatService.throwDamage(target: Model, amount: number, source: Model?)
+	if amount <= 0 or Place.role() ~= "raid" or not CombatService.isTargetable(target) then
+		return
+	end
+	if source == target or CombatService.canDamage(source, target) then
+		apply(target, amount, source)
+	end
+end
+
+function CombatService.bodyTier(target: Model): number
+	local cover = coverOf(target, "body")
+	return if cover and durabilityOf(cover) > 0 then cover.tier else 0
+end
+
 -- Mặc món giáp cho lính hay hình nộm (vùng thân: giáp thân; vùng đầu: giáp đầu). `stack` nil là cởi.
 -- Bản ghi được giữ nguyên: giáp mòn sửa thẳng `stack.durability`, xác lính chứa đúng bản ghi này.
 function CombatService.wear(model: Model, zone: Types.HitZone, stack: Types.Stack?)

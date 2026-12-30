@@ -21,6 +21,9 @@ ThrowMath.EDGE_FALLOFF = 0.2 -- mép bán kính còn 20%
 ThrowMath.FIRE_LINGER_SECONDS = 2 -- cháy thêm 2 giây sau khi rời vùng lửa
 ThrowMath.FIRE_LINGER_MULT = 0.5 -- nửa sát thương khi cháy thêm
 ThrowMath.EXPLOSION_NOISE_RANGE = 200 -- K5: tiếng nổ kéo địch từ 200 stud
+ThrowMath.STEP_DT = 0.05
+ThrowMath.MAX_FLIGHT = 3.5
+ThrowMath.LIFT = 12
 ThrowMath.DEFAULT_SPEED = 58 -- stud/giây (TẠM)
 ThrowMath.GRAVITY = 65 -- stud/giây^2 (TẠM)
 
