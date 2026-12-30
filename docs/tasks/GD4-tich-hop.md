@@ -119,7 +119,7 @@ main · gd5-map-test-1 06d0070 · co-che-tai-nghe-3nguoi 899ebd0
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 10.01 | **Tổ đội** · Mời, rời, lập lại nhóm. Thử ba người ở mức Thường và Khó, kiểm tra đủ vị trí xuất hiện. | 899ebd0 | Đạt mô phỏng và ba điểm sàn | RaidMaps, Squad.spec | Thiếu ba máy khách | [Phiếu](../demos/GD4-tich-hop-10.01.md) | f0e022a | Chưa đo ba người |
-| 10.02 | **Vào trận** · Tại bãi xe thử thiếu và đủ điều kiện. Xác nhận chuyển từ ExtractionDemo sang Map Test 1 với map08_new. | Chưa đo | — | — | — | — | — | — |
+| 10.02 | **Vào trận** · Tại bãi xe thử thiếu và đủ điều kiện. Xác nhận chuyển từ ExtractionDemo sang Map Test 1 với map08_new. | 06d0070 | Đạt bảng bãi xe, điều kiện và vé mô phỏng | Places, RaidMaps, dịch vụ và test | Chưa chuyển place thật | [Phiếu](../demos/GD4-tich-hop-10.02.md) | 1c4650a | Chờ Dev |
 | 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | Chưa đo | — | — | — | — | — | — |
 | 10.04 | **Gục và cứu** · Hai người cùng thử cứu một người. Chỉ một người cứu được tại một thời điểm. | Chưa đo | — | — | — | — | — | — |
 | 10.05 | **Ba người** · Hai người gục vẫn còn cơ hội khi người thứ ba đứng. Thử người cuối gục, chết hoặc rút. | Chưa đo | — | — | — | — | — | — |

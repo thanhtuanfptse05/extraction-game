@@ -24,6 +24,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Data)
 local Format = require(ReplicatedStorage.Shared.Localization.Format)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
@@ -105,6 +106,13 @@ local function useMock(): boolean
 	local noSave = workspace:GetAttribute("StudioTestNoSave")
 	local useReal = workspace:GetAttribute("StudioUseRealData")
 	local studio = RunService:IsStudio()
+	if studio and Place.travel() and noSave ~= true then
+		if not warnedStore then
+			warnedStore = true
+			Log.info("Studio: dùng kho riêng để thử chuyển place")
+		end
+		return false
+	end
 	local mock = Profile.useMockStore(studio, useReal, noSave)
 	if not warnedStore then
 		warnedStore = true
@@ -369,6 +377,9 @@ end
 
 function DataService:Init()
 	local name = Profile.storeName(Config, game.GameId)
+	if RunService:IsStudio() and Place.travel() then
+		name = Place.travelStoreName(name)
+	end
 	store = ProfileStore.New(name, Profile.template() :: any) :: any
 	Log.info(`kho dữ liệu: {name}`)
 end

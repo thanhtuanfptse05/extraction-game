@@ -67,9 +67,13 @@ return function(t)
 		t.ok(hits[1] > hits[2] * 1.3 and hits[4] > hits[3] * 1.3, table.concat(hits, ","))
 	end)
 
-	t.test("map mới: chỉ có khi ép bằng thuộc tính, không có trong bảng điều khiển", function()
+	t.test("Hồ Marlow mặc định gửi layout mới, Map1 cũ vẫn tự chọn layout cũ", function()
 		t.eq(RaidMaps.maps.map08_new.id, "map08_new")
-		t.eq(RaidMaps.catalog.map08_new, nil)
+		t.eq(RaidMaps.panel[1], "map08_new")
+		t.eq(RaidMaps.defaultPick.map, "map08_new")
+		t.eq(RaidMaps.catalog.map08_new.nameKey, "squad.map_first")
+		t.eq(RaidMaps.catalog.map08_new.levels.easy.maxSquad, 2)
+		t.eq(RaidMaps.catalog.map08, nil)
 		t.eq(#(RaidMaps.maps.map08_walk.sites :: { any }), 0)
 		local id = RaidLayout.pick(
 			RaidMaps.maps,

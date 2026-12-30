@@ -1,6 +1,6 @@
 --!strict
 -- Các map trận và cách chọn map cho một trận (Util/RaidLayout.pick, Util/RaidMap).
---   1. Workspace của place có thuộc tính chuỗi RaidMap (đặt trong Edit, trước Play) trùng một tên dưới đây: dùng map đó.
+--   1. Server riêng nhận layout từ vé trận. Nếu thiếu vé, Workspace của place có thuộc tính chuỗi RaidMap (đặt trong Edit, trước Play) trùng một tên dưới đây: dùng map đó.
 --      Ví dụ RaidMap = "test" để thử map xám ở place đã có MAP08.
 --   2. Không thì map dựng sẵn đầu tiên trong `order` mà Workspace có thư mục hình học của nó (Map08...).
 --   3. Không có map dựng sẵn nào: `fallback` (map thử xám, như chặng A).
@@ -19,7 +19,7 @@ return {
 	-- `maps`. Thiếu mức là map không có mức đó (ô mờ, viền nét đứt, bản vẽ GĐ3.1-1a). Mọi số là TẠM.
 	-- Map dễ chỉ có trần (D-014). Trần và sàn tính riêng từng người, món mòn tính giá theo độ bền còn lại (D-102).
 	catalog = {
-		map08 = {
+		map08_new = {
 			nameKey = "squad.map_first",
 			levels = {
 				easy = { maxSquad = 2, tierMax = 3, valueCap = 3000 },
@@ -38,9 +38,9 @@ return {
 		},
 	} :: { [string]: Types.RaidMapInfo },
 	-- Thứ tự map trong bảng điều khiển (Util/RaidPick.visible). Map chỉ có ở game Dev tự ẩn ở game chính.
-	panel = { "map08", "test" },
+	panel = { "map08_new", "test" },
 	-- Lựa chọn khi chưa ai chọn gì (người mới, tổ đội mới).
-	defaultPick = { map = "map08", level = "easy", mode = "pve" } :: Types.RaidPick,
+	defaultPick = { map = "map08_new", level = "easy", mode = "pve" } :: Types.RaidPick,
 	order = { "map08" },
 	fallback = "test",
 	attribute = "RaidMap", -- thuộc tính trên Workspace (ép map) và trên ReplicatedStorage (server báo client)

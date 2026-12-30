@@ -58,7 +58,8 @@ function Place.role(): PlaceRole.Role
 	local role: PlaceRole.Role
 	if RunService:IsServer() then
 		role = decide()
-		travel = Travel.enabled(Config, game.PlaceId, RunService:IsStudio())
+		local studioOptIn = workspace:GetAttribute("StudioRaidTravel") == true
+		travel = Travel.enabled(Config, game.PlaceId, RunService:IsStudio(), studioOptIn)
 		ReplicatedStorage:SetAttribute(TRAVEL_ATTRIBUTE, travel)
 		ReplicatedStorage:SetAttribute(ATTRIBUTE, role)
 	else
@@ -87,6 +88,11 @@ function Place.travel(): boolean
 		travel = ReplicatedStorage:GetAttribute(TRAVEL_ATTRIBUTE) == true
 	end
 	return travel == true
+end
+
+-- Kho mạng của lượt thử Studio tách khỏi tên dùng trên server publish.
+function Place.travelStoreName(name: string): string
+	return if RunService:IsStudio() then name .. "_StudioRaid" else name
 end
 
 return Place

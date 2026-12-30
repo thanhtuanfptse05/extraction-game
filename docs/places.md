@@ -5,11 +5,13 @@ Phiếu: `docs/demos/GD0.5-tach-hai-place.md`. Game có hai place dùng chung m�
 | Place | Vai | File project Rojo | Cổng `rojo serve` | Game Dev |
 |---|---|---|---|---|
 | Căn cứ | `base`: server chung, người chơi vào game là tới đây | `base.project.json` | 34873 | place bắt đầu "thanhtuanse05's Place: 12162026_1", 132677191436065 |
-| Trận | `raid`: mỗi trận một server riêng | `default.project.json` | 34872 | place "map", 109272780454802 |
+| Trận | `raid`: mỗi trận một server riêng | `default.project.json` | 34872 | Map Test 1, 136080559577270 |
 
 Game Dev là experience "Extraction Dev" (Tuán tạo 19/12/2026). Hai place phải nằm trong **cùng một experience**: teleport vào server riêng và DataStore dùng chung chỉ chạy trong một experience. Căn cứ phải là place bắt đầu, vì người chơi vào game là tới căn cứ (D-027) và Roblox không cho đổi place bắt đầu của experience. Place tên "base" (109547990432000) trong experience đang để thừa. Lần đầu Tuán gửi 10790495525, 10790496116: đó là ID của hai experience riêng (EG-Base, EG-Map1), không phải PlaceId, nên không dùng.
 
 Place trận cũng là place chạy chặng A trong Studio: mở một place bất kỳ, `rojo serve`, bấm Play là chơi một trận như trước.
+
+DM4 chặng 8 chuyển đích raid của Game Dev sang Map Test 1. Lựa chọn Hồ Marlow ở bãi xe gửi layout `map08_new`; server riêng ưu tiên layout trên vé trận. `Workspace.RaidMap = "map08_new"` cho phép Play thẳng trong Studio và làm mặc định của place khi thiếu vé. Map1 cũ (`109272780454802`) được giữ để có thể quay lại.
 
 ## Vai của place được quyết thế nào
 
@@ -47,7 +49,7 @@ Vai hiện tại (GĐ2):
 
 ## Chạy hai place trong Studio
 
-1. Place trận: mở place "map" của Extraction Dev (hoặc file thử), `rojo serve`, plugin Rojo kết nối cổng 34872.
+1. Place trận: mở Map Test 1 của Extraction Dev (hoặc file thử), `rojo serve`, plugin Rojo kết nối cổng 34872.
 2. Place căn cứ: mở place bắt đầu của Extraction Dev, `rojo serve base.project.json`, plugin Rojo kết nối cổng 34873.
 3. Hai cổng khác nhau nên hai Rojo chạy cùng lúc được, mỗi cửa sổ Studio một place. Đừng kết nối plugin ở place này vào cổng của place kia.
 4. Đưa lên game Dev: sau khi đồng bộ, File > Publish to Roblox trong từng place (Tuán bấm).
@@ -69,7 +71,7 @@ Sửa cây Rojo (thêm thư mục, đổi Lighting...) thì sửa cả hai file 
 
 Cách làm:
 
-- **Khi nào chuyển:** chỉ khi place đang chạy có trong `Config/Places` và game đó đủ hai PlaceId. Studio không chuyển (trừ khi bật `travelInStudio`), nên Studio vẫn chơi chặng A trong một place, nút sau trận vẫn là "Vào trận mới".
+- **Khi nào chuyển:** chỉ khi place đang chạy có trong `Config/Places` và game đó đủ hai PlaceId. Studio mặc định chơi chặng A trong một place. Bật `StudioRaidTravel` trên Workspace để thử cả hai chiều.
 - **Khóa phiên:** `PlaceService.send` gọi `DataService.beginTravel` ngay trước teleport (lưu hồ sơ, từ đây không đổi đồ được, server đích mở hồ sơ mà không đuổi người chơi). Hết lần thử mà không chuyển được thì `DataService.cancelTravel`: người chơi ở lại, chơi tiếp. Trước khi về căn cứ, RaidService ghi túi đồ vào hồ sơ rồi mới chuyển. Căn cứ GĐ0 chưa có túi đồ trong bộ nhớ (chỉ có trong hồ sơ), nên chiều vào trận không có gì phải ghi thêm.
 - **Teleport:** `TeleportService:TeleportAsync` trong `pcall`; lỗi (kể cả `TeleportInitFailed` báo sau) thì thử lại sau `teleportRetryDelay` giây, `Flooded` thì chờ `teleportFloodedDelay`; tối đa `1 + teleportRetries` lần. `Unauthorized`, `GameNotFound` thì thôi ngay. `IsTeleporting` thì chờ lần đang chạy.
 - **Mỗi trận một server riêng:** `TeleportOptions.ReservedServerId` = GUID do server tạo (`HttpService:GenerateGUID(false)`). `ShouldReserveServer`, `ReserveServerAsync`, mã truy cập là cách cũ. Về căn cứ: server chung bất kỳ của place căn cứ.
@@ -78,7 +80,7 @@ Cách làm:
 - **Không về được căn cứ:** server gửi lại màn tổng kết, nút bấm được lại. **Không vào được trận:** người chơi đứng lại ở căn cứ, bấm cổng lại được.
 - **Rời giữa trận, rớt mạng:** như cũ, cờ `inRaid` còn bật thì lần vào sau tính là chết (ở bất kỳ place nào, DataService).
 - Màn chờ khi chuyển: màn tải mặc định của Roblox.
-- `TeleportAsync` thử được trong chế độ Test của Studio (place đích mở thành một server thử mới), nhưng cần game đã publish đủ hai place, `travelInStudio = true` và bật `StudioUseRealData` (kho giả không sang được server khác).
+- Để thử `TeleportAsync` trong Studio, đồng bộ và lưu cả hai place với thuộc tính bool `Workspace.StudioRaidTravel = true`, rồi Play ở ExtractionDemo. Studio tải bản đã lưu của place đích. Hồ sơ, vé, căn cứ và tổ đội dùng kho có hậu tố `_StudioRaid`. Tắt thuộc tính để trở về kiểu Play một place.
 
 ## Cài đặt game Dev cần cho đợt 2
 

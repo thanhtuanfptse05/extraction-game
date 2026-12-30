@@ -17,6 +17,7 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Places)
@@ -76,7 +77,9 @@ end
 
 -- Place trận mà người chơi vào thẳng (không qua căn cứ): phải đưa về căn cứ.
 function PlaceService.mustSendHome(): boolean
-	return Place.role() == "raid" and not Travel.raidAccepts(Place.travel(), PlaceService.isReserved())
+	-- Studio mở server thử cho teleport nhưng không điền PrivateServerId.
+	return Place.role() == "raid"
+		and not Travel.raidAccepts(Place.travel(), RunService:IsStudio() or PlaceService.isReserved())
 end
 
 -- Người chơi đang chờ teleport từ server này.

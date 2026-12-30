@@ -20,7 +20,7 @@ return function(t)
 		local Pick = require("../src/Shared/Util/RaidPick")
 		local Layout = require("../src/Shared/Util/RaidLayout")
 		for _, level in { "normal", "hard" } do
-			local pick = { map = "map08", level = level, mode = "pve" }
+			local pick = { map = Maps.defaultPick.map, level = level, mode = "pve" }
 			local max = Pick.maxSquad({ maps = Maps.catalog, panel = Maps.panel }, pick)
 			t.eq(max, 3)
 			local s = Squad.new("three", A, pick)
@@ -41,7 +41,7 @@ return function(t)
 				t.ok(Squad.setReady(s, id, true, true))
 			end
 			t.ok(Squad.canStart(s, A, max))
-			t.eq(select(2, Squad.canStart(s, A, Maps.catalog.map08.levels.easy.maxSquad)), "too_many")
+			t.eq(select(2, Squad.canStart(s, A, Maps.catalog[Maps.defaultPick.map].levels.easy.maxSquad)), "too_many")
 			t.eq(Squad.remove(s, A), B)
 		end
 		for i = 1, 3 do

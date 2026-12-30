@@ -39,7 +39,7 @@ local function store(): MemoryStoreHashMap
 	if existing then
 		return existing
 	end
-	local created = MemoryStoreService:GetHashMap(Config.store.map)
+	local created = MemoryStoreService:GetHashMap(Place.travelStoreName(Config.store.map))
 	map = created
 	return created
 end
@@ -186,7 +186,7 @@ function SquadStoreService.publish(message: Message)
 		return
 	end
 	local ok, err = pcall(function()
-		MessagingService:PublishAsync(Config.store.topic, message)
+		MessagingService:PublishAsync(Place.travelStoreName(Config.store.topic), message)
 	end)
 	if not ok then
 		Log.warn(`không gửi được tin tổ đội ({message.t}): {err}`)
@@ -240,7 +240,7 @@ function SquadStoreService:Start()
 	if online() then
 		task.spawn(function()
 			local ok, err = pcall(function()
-				MessagingService:SubscribeAsync(Config.store.topic, onMessage)
+				MessagingService:SubscribeAsync(Place.travelStoreName(Config.store.topic), onMessage)
 			end)
 			if not ok then
 				Log.warn(`không nghe được tin tổ đội: {err}`)

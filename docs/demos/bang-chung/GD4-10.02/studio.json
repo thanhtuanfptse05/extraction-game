@@ -1,0 +1,97 @@
+{
+  "squad": {
+    "hard": {
+      "map": "map08_new",
+      "rejoined": true,
+      "leader": 2,
+      "size": 3
+    },
+    "seats": [
+      [
+        0,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        -3,
+        3.6739403974420594e-16
+      ]
+    ],
+    "normal": {
+      "map": "map08_new",
+      "rejoined": true,
+      "leader": 2,
+      "size": 3
+    }
+  },
+  "panel": [
+    {
+      "map": "map08_new",
+      "max": 2,
+      "level": "easy",
+      "open": true
+    },
+    {
+      "map": "map08_new",
+      "max": 3,
+      "level": "normal",
+      "open": true
+    },
+    {
+      "map": "map08_new",
+      "max": 3,
+      "level": "hard",
+      "open": true
+    },
+    {
+      "map": "map08_new",
+      "max": 2,
+      "level": "easy",
+      "open": true
+    }
+  ],
+  "entry": {
+    "normal": {
+      "carried": 1840,
+      "empty": [
+        {
+          "kind": "armor_min",
+          "userId": 1,
+          "limit": 2
+        },
+        {
+          "value": 0,
+          "kind": "floor",
+          "userId": 1,
+          "limit": 800
+        }
+      ],
+      "full": [],
+      "worn": 1840
+    },
+    "localTravel": false,
+    "to": 136080559577270,
+    "hard": {
+      "carried": 6000,
+      "empty": [
+        {
+          "kind": "armor_min",
+          "userId": 1,
+          "limit": 3
+        },
+        {
+          "value": 0,
+          "kind": "floor",
+          "userId": 1,
+          "limit": 2500
+        }
+      ],
+      "full": [],
+      "worn": 6000
+    },
+    "back": 132677191436065
+  }
+}
