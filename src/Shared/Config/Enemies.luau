@@ -90,7 +90,6 @@ return table.freeze({
 			{ item = "gear_rig_tn5b", chance = 0.01 },
 			{ item = "gear_backpack_small", chance = 0.05 },
 			{ item = "gear_backpack_large", chance = 0.02 },
-			{ item = "gear_flashlight", chance = 0.05 },
 		},
 	},
 })

@@ -5,7 +5,11 @@ local Shop = require("../src/Shared/Util/Shop")
 local Transaction = require("../src/Shared/Util/Transaction")
 local Config = require("../src/Shared/Config/Inventory")
 return function(t)
-	local def = Items.byId.gear_flashlight
+	t.test("D-118: đèn cũ vẫn đọc được nhưng không còn bán", function()
+		t.eq(Shop.vendor(Items.byId.gear_flashlight), nil)
+		t.eq(Shop.vendor(Items.byId.gear_headlamp), nil)
+	end)
+	local def = Items.byId.gear_armor_t1
 	local price = Shop.price(def)
 	local cart = { { id = def.id, count = 1, price = price }, { id = def.id, count = 1, price = price } }
 	t.test("buy all or roll back on the last item", function()
@@ -20,7 +24,7 @@ return function(t)
 				wallet = wallet,
 				places = { { name = "bag", kind = "inventory", ref = inv } },
 				apply = function(tx)
-					return Shop.checkout(tx, inv, wallet, "misc", 1, cart)
+					return Shop.checkout(tx, inv, wallet, "gear", 1, cart)
 				end,
 			})
 		end
@@ -38,7 +42,7 @@ return function(t)
 		local pending = { stack }
 		local wallet = { money = 0 }
 		local quote = Shop.offer(stack)
-		t.eq(quote, math.floor(def.value / 2))
+		t.eq(quote, math.floor(Shop.price(def) / 4))
 		local function sell()
 			return Transaction.run({
 				reason = "sell",
@@ -73,6 +77,12 @@ return function(t)
 			if id then
 				t.ok((item.rank or 1) <= 5 and item.kind ~= "melee")
 				vendors[id] = true
+			end
+		end
+		for _, entry in Items.shopEntries do
+			if entry.def and entry.vendor == "misc" then
+				t.eq(Shop.vendor(entry.def), "misc")
+				vendors.misc = true
 			end
 		end
 		for _, id in { "weapons", "gear", "misc", "medic_trader", "supplies" } do

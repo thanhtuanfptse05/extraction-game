@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**22/97 mục đạt (Tuán duyệt 6, Codex kiểm 16 theo CX-043) · 22,7%**　|　0 đang thử · 75 chưa bắt đầu · 0 hoãn
+**23/97 mục đạt (Tuán duyệt 6, Codex kiểm 17 theo CX-043) · 23,7%**　|　0 đang thử · 74 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 22:59 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 23:02 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -49,15 +49,17 @@ Cập nhật 30/12/2026, 22:59 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [03.07 · Đồ ném](demos/GD4-tich-hop-03.07.md) 8/8 món đạt. Vật cản chắn nổ, lửa không cộng dồn.
 
+- [03.08 · Ban ngày](demos/GD4-tich-hop-03.08.md) Trận giữ 8 giờ, L và nút cảm ứng không bật đèn.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 03.07 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 03.08 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
-| E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01 và 02, còn DEV-01 và DEV-02 |
+| E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
@@ -68,7 +70,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 |---|---|---:|---:|---|
 | 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
-| 03 | Vật phẩm và kinh tế | 7/8 | 87,5% | Đã kiểm 03.07 |
+| 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
 | 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
@@ -83,12 +85,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **22/97** | **22,7%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **23/97** | **23,7%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 23:02 | 03.08 | Trận giữ 8 giờ, L và nút cảm ứng không bật đèn. |
 | 30/12/2026, 22:59 | 03.07 | 8/8 món đạt. Vật cản chắn nổ, lửa không cộng dồn. |
 | 30/12/2026, 22:54 | 03.06 | 359/359 ánh xạ đúng. Đã xem 18 mẫu ở túi, kho và quầy. |
 | 30/12/2026, 22:00 | 03.05 | Studio dựng dữ liệu cho 126/126 món mới. |
@@ -141,6 +144,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `287c881` | 03.07 | 7/8 nhóm 03 | `../BACKUP-EXTRACTION/03.07-287c881.bundle` (cần 5d06a04) |
 | 30/12/2026 | `5d06a04` | 03.06 | 6/8 nhóm 03 | `../BACKUP-EXTRACTION/03.06-5d06a04.bundle` (cần 68faaa0) |
 | 30/12/2026 | `68faaa0` | 03.05 | 5/8 nhóm 03 | `../BACKUP-EXTRACTION/03.05-68faaa0.bundle` (cần 16130cd) |
 | 30/12/2026 | `16130cd` | 03.04 | 4/8 nhóm 03 | `../BACKUP-EXTRACTION/03.04-16130cd.bundle` (cần 55862ac) |

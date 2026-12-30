@@ -7,8 +7,6 @@ local Inventory = require("./Inventory")
 local Config = require("../Config/Inventory")
 local Types = require("../Contracts/Types")
 local Transaction = require("./Transaction")
-local ShopItems = require("../Data/ShopItems")
-local Stock = require("../Data/ShopStock")
 
 local Shop = {}
 local vendors: { [string]: string } = {
@@ -17,13 +15,13 @@ local vendors: { [string]: string } = {
 	ammo = "weapons",
 	armor = "gear",
 	helmet = "gear",
-	headgear = "gear",
+
 	backpack = "gear",
 	rig = "gear",
 	repair = "gear",
 	food = "supplies",
 	med = "medic_trader",
-	light = "misc",
+
 	material = "materials",
 }
 local codes: { [string]: string } = {
@@ -57,14 +55,14 @@ for _, def in Items.list do
 end
 
 local stockVendors: { [string]: string } = {}
-for _, entry in Stock do
-	local id = ShopItems.itemId(entry.code)
+for _, entry in Items.shopEntries do
+	local id = entry.id
 	codes[id] = entry.code
 	stockVendors[id] = entry.vendor
 end
 
 function Shop.vendor(def: Types.ItemDef): string?
-	if (def.rank or 1) > 5 then
+	if def.light or (def.rank or 1) > 5 then
 		return nil
 	end
 	if def.kind == "gun" and string.match(def.id, "_sample$") and def.id ~= "wpn_pistol_sample" then

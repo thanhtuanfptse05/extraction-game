@@ -61,7 +61,7 @@ InventoryMove.RACK_SLOTS = RACK_SLOTS
 -- Món dùng được (có nút Dùng): đồ y tế, ăn uống (def.use), đồ sửa giáp (def.repair), đèn pin cầm tay (kind "light",
 -- Dùng là cầm lên tay; mũ có đèn là đồ đội đầu nên không tính). Đạn không tính: thay đạn lấy cả đạn trong balo.
 local function usable(def: ItemDef): boolean
-	return def.use ~= nil or def.repair ~= nil or def.kind == "light"
+	return def.use ~= nil or def.repair ~= nil or def.kind == "throwable"
 end
 InventoryMove.usable = usable
 
