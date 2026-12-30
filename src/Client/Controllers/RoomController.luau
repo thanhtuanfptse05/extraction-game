@@ -22,7 +22,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
-local Config = require(ReplicatedStorage.Shared.Config.Room)
+local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
@@ -234,7 +234,7 @@ end
 
 local function watchCharacter(character: Model)
 	resting = false
-	hud.setResting(nil)
+
 	labelAll()
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if humanoid == nil or not humanoid:IsA("Humanoid") then
@@ -242,18 +242,11 @@ local function watchCharacter(character: Model)
 	end
 	local function refresh()
 		resting = character:GetAttribute(Attributes.Resting) == true
-		local max = math.max(humanoid.MaxHealth, 1)
-		hud.setResting(if resting then humanoid.Health / max else nil)
 		labelAll()
 	end
 	character:GetAttributeChangedSignal(Attributes.Resting):Connect(refresh)
 	humanoid.Died:Connect(function()
 		setArranging(false)
-	end)
-	humanoid.HealthChanged:Connect(function()
-		if resting then
-			refresh()
-		end
 	end)
 	refresh()
 end
@@ -262,7 +255,10 @@ function RoomController:Start()
 	-- D-100: nằm giường thì thể lực hồi thêm (máu hồi ở server, RoomService).
 	RunService.Heartbeat:Connect(function(dt: number)
 		if resting then
-			MovementController.addStamina(Config.bedStaminaPerSecond * dt)
+			local c = player.Character
+			MovementController.addStamina(
+				Medical.bedStats(if c then c:GetAttribute("BedLevel") or 1 else 1).staminaPerSecond * dt
+			)
 		end
 	end)
 	elevator = ElevatorPanel.create({
@@ -303,9 +299,6 @@ function RoomController:Start()
 	hud = RoomHud.create({
 		arrange = function()
 			setArranging(true)
-		end,
-		standUp = function()
-			Net.event("BedRest"):FireServer(false)
 		end,
 	})
 

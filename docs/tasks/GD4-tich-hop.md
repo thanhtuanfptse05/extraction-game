@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 39/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 33 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 40/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 34 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -95,7 +95,7 @@ gd4-khu-y-te d296dfa · co-che-tieu-hao 9c2cb03
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 08.01 | **NPC y tế** · Chữa từng thương tích rồi chữa hết. So giá, tiền bị trừ và trạng thái còn lại. | Chưa đo | — | — | — | — | — | — |
+| 08.01 | **NPC y tế** · Chữa từng thương tích rồi chữa hết. So giá, tiền bị trừ và trạng thái còn lại. | Nền 8fba8a5 | Chữa 52 HP và 5 trạng thái hết 376 tiền. Chặn thiếu tiền, ngoài tầm và chữa lặp. | Xem phiếu | CX-051. Tính theo 70% giá quầy làm tròn lên. Đã ghép phụ thuộc giường từ d296dfa. | [Phiếu](../demos/GD4-tich-hop-08.01.md) | 8fba8a5 | Codex đạt · CX-043 |
 | 08.02 | **Giường** · So thời gian hồi miễn phí ở ba cấp giường với thông tin tại NPC. | Chưa đo | — | — | — | — | — | — |
 | 08.03 | **Độ bền thuốc** · Dùng thuốc còn ít độ bền khi bị nhiều thương tích. So thứ tự chữa và độ bền còn lại. | Chưa đo | — | — | — | — | — | — |
 | 08.04 | **Hồi dần** · Theo dõi máu qua nhiều nhịp sau khi dùng món hồi dần. | Chưa đo | — | — | — | — | — | — |

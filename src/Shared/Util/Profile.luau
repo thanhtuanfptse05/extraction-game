@@ -54,6 +54,7 @@ export type Room = {
 	level: number, -- bậc nâng cấp phòng (D-018); số ô của từng bậc là việc của GĐ2.2
 	objects: { RoomObject },
 	stations: { [string]: { level: number, mission: { [string]: boolean }? } }?,
+	bedLevel: number?, -- GĐ4.5 (CX-021): cấp giường hồi máu (1..3, mặc định 1)
 }
 
 -- Kinh nghiệm và cấp độ (D-017). Nội dung cây kỹ năng để sau; `skills` là điểm đã cộng theo nút.

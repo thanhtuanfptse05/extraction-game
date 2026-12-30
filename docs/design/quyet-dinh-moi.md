@@ -53,3 +53,13 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 > Giữ CX-023, phí TẠM 200 tiền mỗi điểm tại căn cứ
 
 Giữ nguyên thiết kế [GĐ4.3](GD4/kinh-nghiem-ky-nang.md) và thông số từ 44f7e3f. Hai mô tả khác ở phần 3.3 bản bàn giao đã được thay thế.
+
+## Đối chiếu nguồn d296dfa
+
+| CX-021 | 28/12/2026 | Chốt GĐ4.5 (Khu y tế): NPC Chữa trị chỉ chữa Máu và Trạng thái xấu (Đói/Khát giữ cho đồ ăn/nước); cho tick chọn lẻ từng mục kèm nút “Chữa tất cả”, chữa tức thì, giá rẻ hơn 30% (bằng 70%) giá mua đồ y tế tương ứng ở quầy. Giường hồi máu trong phòng riêng có 3 cấp (Cơ bản → Êm ái → Quân y), nâng trực tiếp trong menu xây dựng chỉ bằng vật liệu, cấp cao hồi máu nhanh hơn (số TẠM: 3/6/12 máu/giây), vẫn không chữa trạng thái xấu. | “(Recommended) Chỉ chữa Máu và mọi Trạng thái xấu...”; “(Recommended) Cho tick chọn lẻ từng mục... kèm nút ‘Chữa tất cả’...”; “rẻ hơn 30%”; “Làm luôn nâng cấp giường (2–3 cấp trong menu xây dựng như rương/bàn, cấp cao hồi máu nhanh hơn, vẫn không chữa trạng thái xấu) ngay trong GĐ4.5”; “(Recommended) 3 cấp (Cơ bản → Êm ái → Quân y), nâng trực tiếp trong menu xây dựng chỉ bằng vật liệu...”. | Bổ sung D-018, D-021, D-033, D-053. [Thiết kế GĐ4.5](GD4/khu-y-te.md) · [Phiếu GĐ4.5](../demos/GD4.5-khu-y-te.md). | |
+
+## CX-051 · 31/12/2026, 01:36 · Giá chữa trị 08.01
+
+> Lấy 70% giá quầy hiện tại, làm tròn lên. Chảy máu 28, gãy xương 34, đau và choáng 34, vết thương nặng 168
+
+Lấy giá băng gạc, nẹp, giảm đau và bộ phẫu thuật. Hồi máu TẠM 1,5 tiền/HP.

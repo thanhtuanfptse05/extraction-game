@@ -225,6 +225,12 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Ở trận chỉ nhận "pin" và "sync"; thao tác nhận/trả/nhận lại/hủy chỉ ở căn cứ gần Bảng Nhiệm Vụ.
 
 	-- GĐ4.3: Kinh nghiệm, Cấp độ, Sách XP & Khung Cây kỹ năng tỏa tròn.
+
+	-- Khu y tế (GĐ4.5, CX-021): chỉ chạy ở place căn cứ.
+	ClinicOpen = { direction = "toServer", args = {}, rate = 3 },
+	ClinicTreat = { direction = "toServer", args = { "selected: { string }" }, rate = 4 },
+	ClinicState = { direction = "toClient", args = { "view: table?" } },
+	BedUpgrade = { direction = "toServer", args = {}, rate = 2 },
 	ProgressAction = {
 		direction = "toServer",
 		args = { 'action: "sync" | "allocate" | "respec" | "use_book"', "arg: string?" },

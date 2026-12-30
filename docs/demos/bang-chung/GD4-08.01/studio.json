@@ -1,0 +1,119 @@
+{
+  "injury": {
+    "inventory": [],
+    "room": false,
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 48,
+    "money": 5
+  },
+  "at": {
+    "inventory": [],
+    "room": false,
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 48,
+    "money": 5
+  },
+  "clinic": "ClinicScreen|Khu Y Tế · Rẻ hơn quầy 30%|1.000|×|Máu: 48 / 100 HP|Đói và Khát chỉ hồi bằng đồ ăn và nước uống.|Chọn mục chữa trị|Chọn tất cả|☑ Hồi đầy máu (+52 HP)|78|☑ Cầm máu|28|☑ Chữa gãy xương|34|☑ Chữa vết thương nặng|168|☑ Giảm đau|34|☑ Hết choáng|34|Tổng kết chữa trị|Tổng chi phí: 376|Giường cấp 1 miễn phí · 3 máu/giây · ~18s|Xác nhận (376)|Bỏ chọn",
+  "funds": {
+    "inventory": [],
+    "room": false,
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 48,
+    "money": 5
+  },
+  "one": {
+    "inventory": [],
+    "room": false,
+    "active": [
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 48,
+    "money": 972
+  },
+  "heal": {
+    "inventory": [],
+    "room": false,
+    "active": [
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 100,
+    "money": 894
+  },
+  "all": {
+    "inventory": [],
+    "room": false,
+    "active": [],
+    "max": 100,
+    "level": 1,
+    "hp": 100,
+    "money": 624
+  },
+  "again": {
+    "inventory": [],
+    "room": false,
+    "active": [],
+    "max": 100,
+    "level": 1,
+    "hp": 100,
+    "money": 624
+  },
+  "far": {
+    "inventory": [],
+    "room": true,
+    "active": [
+      "bleeding",
+      "fracture",
+      "stun",
+      "pain",
+      "heavy_wound"
+    ],
+    "max": 100,
+    "level": 1,
+    "hp": 48,
+    "money": 1000
+  },
+  "allSingle": {
+    "inventory": [],
+    "active": [],
+    "max": 100,
+    "hp": 100,
+    "room": false,
+    "stored": 0,
+    "level": 1,
+    "money": 624
+  }
+}

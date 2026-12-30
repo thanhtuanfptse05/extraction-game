@@ -7,6 +7,8 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Grid = require(Shared.Util.RoomGrid)
 local Objects = require(Shared.Data.RoomObjects)
 local RoomConfig = require(Shared.Config.Room)
+local Medical = require(Shared.Config.Medical)
+local Items = require(Shared.Data.Items)
 local Build = require(Shared.Config.Crafting)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Util.Net)
@@ -378,6 +380,7 @@ function BuildRoomScreen.create(actions: Actions)
 				name.Text = Text.get(Objects.byId[object.kind].nameKey)
 			end
 		end
+		right.Size = UDim2.fromOffset(300, 151)
 		right.Visible = draft ~= nil or object ~= nil
 		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 176 else 151)
 		if draft then
@@ -408,6 +411,22 @@ function BuildRoomScreen.create(actions: Actions)
 		elseif object then
 			local def = Objects.byId[object.kind]
 			local name = Text.get(def.nameKey)
+			if def.kind == "bed" then
+				local level = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1
+				name = Text.get(Medical.beds[level].nameKey)
+				local nextTier = Medical.beds[level + 1]
+				if nextTier and nextTier.upgradeCost then
+					right.Size = UDim2.fromOffset(300, 224)
+					local costs = {}
+					for _, entry in nextTier.upgradeCost do
+						table.insert(costs, Text.get(Items.byId[entry.id].nameKey) .. " ×" .. entry.count)
+					end
+					caption(right, table.concat(costs, " · "), 12, 120, 275, 90)
+					button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
+						Net.event("BedUpgrade"):FireServer()
+					end, "blue")
+				end
+			end
 			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
 				name ..= " · " .. Text.get(
 					"craft.level",

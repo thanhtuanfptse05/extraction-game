@@ -9,9 +9,9 @@
 --   * Ai đứng trong phòng nào xét theo vị trí nhân vật (mọi đường vào: thang máy, điểm hiện, hồi sinh): đặt thuộc
 --     tính RoomOwner lên nhân vật, gửi RoomState. Người không còn quyền vào mà còn đứng trong phòng thì về sảnh.
 --   * Sắp xếp phòng (RoomMoveObject): chỉ chủ phòng đứng trong phòng mình; luật ở Util/RoomGrid.
---   * Giường (BedRest, thuộc tính Resting): +Config/Room.bedHealthPerSecond máu mỗi giây; không chữa trạng thái xấu,
+--   * Giường (BedRest, thuộc tính Resting): +Config/Medical máu mỗi giây; không chữa trạng thái xấu,
 --     không hồi đói khát (bản vẽ 3b). Đầy máu vẫn nằm (D-100); bấm F lại, đi khỏi giường hay ra khỏi phòng thì dậy.
---     Thể lực hồi thêm ở máy người chơi (RoomController, Config/Room.bedStaminaPerSecond).
+--     Thể lực hồi thêm ở máy người chơi (RoomController, Config/Medical).
 --   * Móc cho luồng khác: RoomService.spawnCFrame (điểm hiện trong phòng khi vào game lại, nối vào
 --     BaseSpawnService.setRoomSpawn nếu place có Service đó), RoomService.canUse (StashService).
 -- Server không tin client: mọi Remote kiểm kiểu, tần suất (Net), khoảng cách, quyền.
@@ -27,6 +27,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
@@ -383,7 +384,7 @@ local function stateFor(viewer: Player, owner: number): any
 		return nil
 	end
 	local size = RoomGrid.size(data.room.level)
-	local stationLevels = {}
+	local stationLevels = { bed_basic = Medical.bedLevel(data) }
 	for kind, state in data.room.stations or {} do
 		stationLevels[kind] = state.level
 	end
@@ -514,8 +515,11 @@ local function heal(dt: number)
 		if humanoid == nil or humanoid.Health <= 0 then
 			standUp(player)
 		else
+			local data = DataService.get(player)
+			local level = if data then Medical.bedLevel(data) else 1
+			local rate = Medical.bedStats(level).healthPerSecond
 			-- D-100: đầy máu vẫn nằm tới khi người chơi dậy (F, di chuyển, ra khỏi phòng).
-			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + Config.bedHealthPerSecond * dt)
+			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + rate * dt)
 		end
 	end
 end
@@ -848,11 +852,14 @@ function RoomService:Start()
 			return
 		end
 		-- D-100 (Tuán 23/12): F luôn cho nằm, kể cả khi đầy máu.
+		local data = DataService.get(player)
+		local level = if data then Medical.bedLevel(data) else 1
 		for _, part in room.objects do
 			if part:GetAttribute("ContainerKind") == "bed" and near(player, part, Config.interactRange) then
 				local at = part.Position + Vector3.new(0, part.Size.Y / 2 + 3, 0)
 				teleport(player, CFrame.new(at) * root.CFrame.Rotation)
 				resting[player] = { at = at }
+				character:SetAttribute("BedLevel", level)
 				character:SetAttribute(Attributes.Resting, true)
 				return
 			end

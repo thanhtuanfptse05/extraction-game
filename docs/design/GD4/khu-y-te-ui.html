@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GĐ4.5 · Medical Clinic & Bed Upgrade UI Mockups</title>
+<style>
+  :root {
+    --chassis: #2C323D;
+    --notch: #1B202A;
+    --edge-dark: #151E29;
+    --edge-hi: #596370;
+    --wallet: #1C222C;
+    --body: #F2EFE7;
+    --dot: rgba(138, 132, 117, 0.28);
+    --tray: #DFDCD2;
+    --tray-border: #BDB8AA;
+    --empty: #CCC8BC;
+    --card: #FFFFFF;
+    --ink: #161A22;
+    --card-lip: #C5C2B7;
+    --text-dark: #161920;
+    --text-sub: #5C6270;
+    --text-light: #F5F5F0;
+    --text-sub-light: #A4ACB9;
+    --yel-hi: #FFD466; --yel: #F4B92A; --yel-base: #C98F14;
+    --grn-hi: #4EB378; --grn: #2F8A56; --grn-base: #1E603A;
+    --red-hi: #E45C5C; --red: #C93737; --red-base: #8E2020;
+    --neu-hi: #FFFFFF; --neu: #FAF9F6; --neu-base: #C9C7BE;
+    --sel: #F05D23;
+    --grn-bg: #E4F5EB;
+    --red-bg: #FDEAEA;
+    --yel-bg: #FFF6DC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    color: var(--text-dark);
+  }
+  .view { display: none; position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .view.active { display: block; }
+  .bg-base {
+    background: linear-gradient(180deg, #6BC0EC 0%, #9BD6F2 40%, #CFEBF7 56%, #B4B8B0 56.5%, #9B9E96 72%, #7D817A 100%);
+  }
+  .backdrop-dim { position: absolute; inset: 0; background: rgba(20, 26, 36, 0.30); }
+
+  .win-outline { position: absolute; filter: drop-shadow(0 12px 24px rgba(10, 14, 22, 0.45)); }
+  .win-shell {
+    background: var(--edge-dark); padding: 3px;
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+  }
+  .win-inner {
+    background: var(--chassis); border: 2px solid var(--edge-hi);
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    display: flex; flex-direction: column; width: 100%; height: 100%; position: relative;
+  }
+  .win-header {
+    position: relative; height: 56px; padding: 10px 16px 8px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .notch {
+    position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+    width: 240px; height: 15px; background: var(--notch); border-bottom: 2px solid var(--edge-hi);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 13px 100%);
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 24px; overflow: hidden;
+  }
+  .stripes { display: flex; gap: 5px; height: 100%; align-items: center; }
+  .stripes span { display: block; width: 6px; height: 22px; background: var(--yel); transform: skewX(-28deg); }
+  .win-title { font-size: 20px; font-weight: 800; color: var(--text-light); white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .wallet-pill {
+    display: flex; align-items: center; gap: 7px; background: var(--wallet);
+    border: 2px solid var(--edge-dark); border-radius: 7px; padding: 4px 12px;
+    color: var(--text-light); font-weight: 800; font-size: 14px;
+  }
+  .wallet-pill small { color: var(--text-sub-light); font-weight: 700; font-size: 12px; }
+  .coin-dot {
+    width: 13px; height: 13px; border-radius: 50%; background: var(--yel);
+    border: 2px solid var(--ink); display: inline-block; flex-shrink: 0;
+  }
+  .header-seam { display: flex; flex-direction: column; width: 100%; flex-shrink: 0; }
+  .header-seam .hi { height: 2px; background: var(--edge-hi); }
+  .header-seam .lo { height: 2px; background: var(--edge-dark); }
+
+  .win-body {
+    flex: 1; margin: 8px 10px 10px; background-color: var(--body);
+    background-image: radial-gradient(var(--dot) 1.55px, transparent 1.65px);
+    background-size: 12px 12px; border: 2px solid var(--ink); border-radius: 8px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0;
+  }
+  .btn {
+    display: inline-flex; align-items: stretch; border: 2px solid var(--ink);
+    border-radius: 7px; padding: 0 0 3px 0; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 rgba(15, 20, 28, 0.25); white-space: nowrap; flex-shrink: 0;
+  }
+  .btn .face {
+    width: 100%; border-radius: 5px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-weight: 800; font-size: 13.5px; border-top: 2px solid transparent;
+  }
+  .btn-yel { background: var(--yel-base); } .btn-yel .face { background: var(--yel); border-top-color: var(--yel-hi); color: var(--text-dark); }
+  .btn-grn { background: var(--grn-base); } .btn-grn .face { background: var(--grn); border-top-color: var(--grn-hi); color: var(--text-light); }
+  .btn-red { background: var(--red-base); } .btn-red .face { background: var(--red); border-top-color: var(--red-hi); color: var(--text-light); }
+  .btn-neu { background: var(--neu-base); } .btn-neu .face { background: var(--neu); border-top-color: var(--neu-hi); color: var(--text-dark); }
+  .btn-close { width: 34px; height: 34px; } .btn-close .face { padding: 0; font-size: 16px; font-weight: 900; }
+
+  .tray {
+    background: var(--tray); border: 2px solid var(--tray-border);
+    border-radius: 7px; padding: 9px;
+    box-shadow: inset 0 3px 0 rgba(22, 26, 34, 0.08);
+  }
+  .card {
+    background: var(--card); border: 2px solid var(--ink);
+    border-radius: 7px; box-shadow: 0 3px 0 var(--card-lip); padding: 10px 12px;
+  }
+  .card.sel { border-color: var(--sel); border-width: 2.5px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 4px; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  }
+  .pill-grn { background: var(--grn-bg); color: var(--grn-base); border: 1.5px solid var(--grn); }
+  .pill-red { background: var(--red-bg); color: var(--red-base); border: 1.5px solid var(--red); }
+  .pill-yel { background: var(--yel-bg); color: #7C5500; border: 1.5px solid var(--yel-base); }
+
+  .hp-bar {
+    height: 16px; background: #1C222C; border: 2px solid var(--ink);
+    border-radius: 6px; overflow: hidden; position: relative;
+  }
+  .hp-fill { height: 100%; background: #D94848; }
+  .hp-preview { position: absolute; top: 0; bottom: 0; background: rgba(78, 179, 120, 0.55); border-left: 2px dashed #FFFFFF; }
+
+  .svc-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 2px solid var(--ink); border-radius: 7px;
+    padding: 9px 12px; box-shadow: 0 2px 0 var(--card-lip);
+  }
+  .svc-row.checked { border-color: var(--sel); border-width: 2.5px; }
+  .chk {
+    width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; flex-shrink: 0;
+  }
+  .chk.on { background: var(--grn); color: var(--text-light); }
+  .chk.off { background: var(--card); color: transparent; }
+
+  .price-tag {
+    display: flex; align-items: center; gap: 5px; font-weight: 900; font-size: 14px;
+  }
+  .bed-pill {
+    position: absolute; background: rgba(34, 40, 50, 0.94); border: 2px solid var(--edge-dark);
+    border-radius: 8px; padding: 9px 14px; color: var(--text-light);
+    display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== VIEW 1: MEDICAL CLINIC + BED REST PC (1280x720) ==================== -->
+<section id="clinic-pc" class="view bg-base">
+  <div class="backdrop-dim"></div>
+
+  <!-- Main Medical Clinic Window -->
+  <div class="win-outline" style="left:165px;top:44px;width:950px;height:558px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header">
+          <div class="notch"><div class="stripes"><span></span><span></span><span></span><span></span><span></span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="win-title">Medical Clinic</div>
+            <span class="pill pill-grn">30% Off Shop Meds</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill"><small>Balance</small><i class="coin-dot"></i><span>2,480</span></div>
+            <button class="btn btn-red btn-close"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body">
+          <!-- Health Summary Strip -->
+          <div class="card" style="display:flex;align-items:center;gap:14px;padding:10px 14px;">
+            <img src="../../../assets/export/icons/med_first_aid.png" alt="Clinic" style="width:42px;height:42px;object-fit:contain;">
+            <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:14px;font-weight:800;">Current Health: 48 / 100 HP <span style="color:var(--grn-base);">(→ 100 HP)</span></span>
+                <span style="font-size:11.5px;font-weight:700;color:var(--text-sub);">Hunger & Thirst are restored with food & water only</span>
+              </div>
+              <div class="hp-bar">
+                <div class="hp-fill" style="width:48%;"></div>
+                <div class="hp-preview" style="left:48%;width:52%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1;display:grid;grid-template-columns:1.25fr 0.85fr;gap:12px;min-height:0;">
+            <!-- Left: Selectable treatments -->
+            <div class="tray" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12.5px;font-weight:800;text-transform:uppercase;">Select Treatments</span>
+                <button class="btn btn-yel" style="height:28px;"><span class="face" style="font-size:11.5px;padding:0 10px;">Select All (4)</span></button>
+              </div>
+
+              <div class="svc-row checked">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="chk on">✓</span>
+                  <div>
+                    <div style="font-size:14px;font-weight:800;">Restore Health (+52 HP)</div>
+                    <div style="font-size:11.5px;color:var(--text-sub);font-weight:600;">Instant heal to 100 / 100 HP · Tip: Room bed heals free over time</div>
+                  </div>
+                </div>
+                <div class="price-tag"><i class="coin-dot"></i><span>78</span></div>
+              </div>
+
+              <div class="svc-row checked">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="chk on">✓</span>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="font-size:14px;font-weight:800;">Stop Bleeding</span>
+                      <span class="pill pill-red">Active</span>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-sub);font-weight:600;">Paused in Base · Resumes if you enter next raid</div>
+                  </div>
+                </div>
+                <div class="price-tag"><i class="coin-dot"></i><span>28</span></div>
+              </div>
+
+              <div class="svc-row checked">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="chk on">✓</span>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="font-size:14px;font-weight:800;">Mend Fracture</span>
+                      <span class="pill pill-red">Active</span>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-sub);font-weight:600;">Blocks sprint & roll in raid until treated</div>
+                  </div>
+                </div>
+                <div class="price-tag"><i class="coin-dot"></i><span>42</span></div>
+              </div>
+
+              <div class="svc-row">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="chk off">✓</span>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="font-size:14px;font-weight:800;">Treat Heavy Wound</span>
+                      <span class="pill pill-yel">Unselected</span>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-sub);font-weight:600;">Reduces max health in raid until treated</div>
+                  </div>
+                </div>
+                <div class="price-tag"><i class="coin-dot"></i><span>84</span></div>
+              </div>
+            </div>
+
+            <!-- Right: Checkout Summary -->
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;padding:14px;">
+              <div style="font-size:15px;font-weight:800;text-transform:uppercase;">Treatment Summary</div>
+              <div class="tray" style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;font-weight:700;">
+                <div style="display:flex;justify-content:space-between;"><span>Restore Health (+52 HP)</span><span>78</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>Stop Bleeding</span><span>28</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>Mend Fracture</span><span>42</span></div>
+                <div style="border-top:1.5px solid var(--tray-border);padding-top:6px;display:flex;justify-content:space-between;font-size:15px;font-weight:900;">
+                  <span>Total Cost</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;"><i class="coin-dot"></i>148</span>
+                </div>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-sub);font-weight:600;line-height:1.4;">
+                Clinic fees are 30% cheaper than buying single-use meds at the Medical Stall. Applied instantly via atomic transaction.
+              </div>
+              <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-grn" style="height:44px;width:100%;"><span class="face" style="font-size:15px;">Confirm Treatment (148)</span></button>
+                <button class="btn btn-neu" style="height:36px;width:100%;"><span class="face" style="font-size:12.5px;">Clear Selection</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom HUD preview: Upgraded Room Bed Resting Bar -->
+  <div class="bed-pill" style="left:50%;bottom:24px;transform:translateX(-50%);width:540px;">
+    <img src="../../../assets/export/icons/ui_room_bed.png" alt="Bed" style="width:28px;height:28px;object-fit:contain;">
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+        <span>Resting · Cozy Bed (Lv.2)</span>
+        <span style="color:#7EE0A5;">+6 HP/s · ~9s to full</span>
+      </div>
+      <div class="hp-bar" style="height:10px;border-color:#596370;">
+        <div class="hp-fill" style="width:48%;background:#4EB378;"></div>
+      </div>
+    </div>
+    <button class="btn btn-neu" style="height:32px;"><span class="face" style="font-size:11.5px;padding:0 10px;">Stand Up [F]</span></button>
+  </div>
+</section>
+
+<!-- ==================== VIEW 2: MOBILE MEDICAL CLINIC (844x390) ==================== -->
+<section id="clinic-mobile" class="view bg-base">
+  <div class="backdrop-dim"></div>
+  <div class="win-outline" style="left:16px;top:12px;width:812px;height:366px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header" style="height:44px;padding:6px 10px 6px 14px;">
+          <div class="notch" style="width:180px;height:11px;padding-right:16px;">
+            <div class="stripes" style="gap:4px;"><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="win-title" style="font-size:17px;">Medical Clinic</div>
+            <span class="pill pill-grn" style="font-size:9.5px;">-30% Fee</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill" style="padding:2px 9px;font-size:12px;"><i class="coin-dot"></i><span>2,480</span></div>
+            <button class="btn btn-red btn-close" style="width:30px;height:30px;"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body" style="margin:6px 8px 8px;padding:8px;gap:7px;">
+          <div style="flex:1;display:grid;grid-template-columns:1.25fr 0.85fr;gap:8px;min-height:0;">
+            <!-- Left compact touch list -->
+            <div class="tray" style="padding:6px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:11px;font-weight:800;">HP 48/100 · 3 Statuses</span>
+                <button class="btn btn-yel" style="height:26px;"><span class="face" style="font-size:10.5px;padding:0 8px;">Select All</span></button>
+              </div>
+              <div class="svc-row checked" style="padding:7px 9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span class="chk on" style="width:20px;height:20px;">✓</span><span style="font-size:12.5px;font-weight:800;">Restore Health (+52 HP)</span></div>
+                <div class="price-tag" style="font-size:12.5px;"><i class="coin-dot"></i><span>78</span></div>
+              </div>
+              <div class="svc-row checked" style="padding:7px 9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span class="chk on" style="width:20px;height:20px;">✓</span><span style="font-size:12.5px;font-weight:800;">Stop Bleeding</span></div>
+                <div class="price-tag" style="font-size:12.5px;"><i class="coin-dot"></i><span>28</span></div>
+              </div>
+              <div class="svc-row checked" style="padding:7px 9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span class="chk on" style="width:20px;height:20px;">✓</span><span style="font-size:12.5px;font-weight:800;">Mend Fracture</span></div>
+                <div class="price-tag" style="font-size:12.5px;"><i class="coin-dot"></i><span>42</span></div>
+              </div>
+              <div class="svc-row" style="padding:7px 9px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span class="chk off" style="width:20px;height:20px;">✓</span><span style="font-size:12.5px;font-weight:800;">Heavy Wound</span></div>
+                <div class="price-tag" style="font-size:12.5px;"><i class="coin-dot"></i><span>84</span></div>
+              </div>
+            </div>
+
+            <!-- Right touch checkout -->
+            <div class="card" style="padding:9px 10px;display:flex;flex-direction:column;gap:7px;">
+              <div style="font-size:13px;font-weight:800;">Summary (3 selected)</div>
+              <div class="hp-bar" style="height:12px;">
+                <div class="hp-fill" style="width:48%;"></div>
+                <div class="hp-preview" style="left:48%;width:52%;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;padding-top:4px;">
+                <span>Total</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;"><i class="coin-dot"></i>148</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-sub);font-weight:600;">Instant heal · Does not restore hunger/thirst.</div>
+              <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;">
+                <button class="btn btn-grn" style="height:44px;width:100%;"><span class="face" style="font-size:13.5px;">Confirm (148)</span></button>
+                <button class="btn btn-neu" style="height:36px;width:100%;"><span class="face" style="font-size:12px;">Clear</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hash = (location.hash || "#clinic-pc").slice(1);
+  (document.getElementById(hash) || document.getElementById("clinic-pc")).classList.add("active");
+</script>
+</body>
+</html>

@@ -3737,6 +3737,9 @@ for key, entry in require("./RoomMechanicsStrings") do
 	Strings[key] = entry
 end
 
+for key, entry in require("./MedicalStrings") do
+	Strings[key] = entry
+end
 for key, entry in require("./ProgressionStrings") do
 	Strings[key] = entry
 end
