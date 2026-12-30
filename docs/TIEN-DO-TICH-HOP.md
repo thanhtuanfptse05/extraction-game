@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**24/97 mục đạt (Tuán duyệt 6, Codex kiểm 18 theo CX-043) · 24,7%**　|　0 đang thử · 73 chưa bắt đầu · 0 hoãn
+**25/97 mục đạt (Tuán duyệt 6, Codex kiểm 19 theo CX-043) · 25,8%**　|　0 đang thử · 72 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 23:10 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 23:11 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- [04.02 · Giỏ mua](demos/GD4-tich-hop-04.02.md) Thêm, bỏ rồi mua 23 viên hết 11, còn 4.989 và nhận đúng 23 viên. Thiếu tiền và thiếu một ô đều giữ nguyên tiền, đồ và giỏ.
 
 - **01.01 đã được Tuán nghiệm thu** theo CX-036. [Phiếu hồ sơ](demos/GD4-tich-hop-01.01.md) · 798/798 Lune, ba điểm xuất hiện đạt trong Studio.
 - [01.02 · Giao dịch](demos/GD4-tich-hop-01.02.md) đã được Tuán duyệt theo CX-037. [DEV-01](tasks/GD4-luu-ben-Dev.md) chờ kiểm tra riêng trên Dev.
@@ -59,7 +61,7 @@ Cập nhật 30/12/2026, 23:10 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 04.01 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 04.02 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -73,7 +75,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
-| 04 | Quầy NPC | 1/3 | 33,3% | Đã kiểm 04.01 |
+| 04 | Quầy NPC | 2/3 | 66,7% | Đã kiểm 04.02 |
 | 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
 | 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
@@ -87,12 +89,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **24/97** | **24,7%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **25/97** | **25,8%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 23:11 | 04.02 | Thêm, bỏ rồi mua 23 viên hết 11, còn 4.989 và nhận đúng 23 viên. Thiếu tiền và thiếu một ô đều giữ nguyên tiền, đồ và giỏ. |
 | 30/12/2026, 23:10 | 04.01 | Mở đủ 6 quầy bằng F, 202/23/51/24/28/2 dòng theo thứ tự vũ khí, vật liệu, trang bị, tiếp tế, y tế, linh tinh. Mẫu súng khóa cấp 1, thêm được ở cấp 2. |
 | 30/12/2026, 23:02 | 03.08 | Trận giữ 8 giờ, L và nút cảm ứng không bật đèn. |
 | 30/12/2026, 22:59 | 03.07 | 8/8 món đạt. Vật cản chắn nổ, lửa không cộng dồn. |
