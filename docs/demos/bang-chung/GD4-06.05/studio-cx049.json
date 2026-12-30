@@ -1,0 +1,71 @@
+{
+  "kScreen": "SkillTreeScreen|Cây kỹ năng|KHUNG TỎA TRÒN · PHÍM: K|×|0|Điểm: 0|Cấp 1 / 30  0 / 200 XP|LÕI|⊕|0 / 3|»|0 / 3|◎|0 / 3|?|0 / 3|?|0 / 3|?|0 / 3|✚|0 / 3|⚡|0 / 3|🛡|0 / 3|?|0 / 3|?|0 / 3|?|0 / 3|◆|0 / 3|$|0 / 3|▣|0 / 3|?|0 / 3|?|0 / 3|?|0 / 3|Chiến đấu · 0 / 18|Sinh tồn · 0 / 18|Lục đồ & Kinh tế · 0 / 18|Kéo để di chuyển · +/- thu phóng · Bấm chọn nút|Về giữa|+|−|Chiến đấu · Bậc 1|0 / 3|Nút Chiến đấu C1|Ô khung kỹ năng. Hiệu ứng chỉ số chi tiết sẽ được điền sau khi hoàn thiện toàn bộ gameplay.|Không đủ điểm kỹ năng.|Cộng điểm (+1)|SÁCH XP (CHỈ Ở CĂN CỨ)|Sách kinh nghiệm nhỏ (+150) ×1|Dùng|Sách kinh nghiệm vừa (+500) ×1|Dùng|Sách kinh nghiệm lớn (+1.500) ×1|Dùng|Đã cộng: 0 điểm · Rút tại căn cứ (200 / điểm)|Rút hết điểm (Phí: 0)",
+  "combat_2": {
+    "p": {
+      "level": 5,
+      "skills": [],
+      "skillPoints": 4,
+      "xp": 600
+    },
+    "money": 450,
+    "books": []
+  },
+  "combat_1": {
+    "p": {
+      "level": 5,
+      "skills": {
+        "combat_1": 1
+      },
+      "skillPoints": 3,
+      "xp": 600
+    },
+    "money": 450,
+    "books": []
+  },
+  "survival_1": {
+    "p": {
+      "level": 5,
+      "skills": {
+        "survival_1": 1,
+        "combat_1": 1
+      },
+      "skillPoints": 2,
+      "xp": 600
+    },
+    "money": 450,
+    "books": []
+  },
+  "tooPoor": {
+    "p": {
+      "level": 5,
+      "skills": {
+        "survival_1": 1,
+        "combat_1": 1
+      },
+      "skillPoints": 2,
+      "xp": 600
+    },
+    "money": 199,
+    "books": []
+  },
+  "paid": {
+    "p": {
+      "level": 5,
+      "skills": [],
+      "skillPoints": 4,
+      "xp": 600
+    },
+    "money": 0,
+    "books": []
+  },
+  "paidAgain": {
+    "p": {
+      "level": 5,
+      "skills": [],
+      "skillPoints": 4,
+      "xp": 600
+    },
+    "money": 0,
+    "books": []
+  }
+}

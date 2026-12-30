@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**38/97 mục đạt (Tuán duyệt 6, Codex kiểm 32 theo CX-043) · 39,2%**　|　1 đang triển khai · 58 chưa bắt đầu · 0 hoãn
+**39/97 mục đạt (Tuán duyệt 6, Codex kiểm 33 theo CX-043) · 40,2%**　|　1 đang triển khai · 57 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 01:34 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- [06.05](demos/GD4-tich-hop-06.05.md) đạt theo CX-043. K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp.
 
 - [06.04](demos/GD4-tich-hop-06.04.md) đạt theo CX-043. Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP.
 
@@ -89,7 +91,7 @@ Cập nhật 31/12/2026, 01:34 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 06.05 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 08.01 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -105,8 +107,8 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
-| 06 | Nhiệm vụ và tiến trình | 4/5 | 80% | Đang kiểm 06.05 |
-| 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
+| 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
+| 08 | Y tế và tiêu hao | 0/6 | 0% | Đang kiểm 08.01 |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
@@ -117,12 +119,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **38/97** | **39,2%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **39/97** | **40,2%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 01:34 | 06.05 | K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp. |
 | 31/12/2026, 01:34 | 06.04 | Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP. |
 | 31/12/2026, 01:30 | 06.03 | Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP. |
 | 31/12/2026, 01:30 | 06.02 | Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3. |

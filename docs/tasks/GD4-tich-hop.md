@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 38/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 32 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 39/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 33 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -87,7 +87,7 @@ gd4-nhiem-vu b72c146 · gd4-ky-nang 44f7e3f
 | 06.02 | **Quan hệ NPC** · Thử nhiệm vụ lặp, mua bán và các mốc Xa lạ → Quen thuộc → Tin tưởng. | Nền 78e66ef | Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3. | Xem phiếu | Mô phỏng điều kiện mở chuỗi, sự kiện hạ địch và rút. Cấp 2 nhận từ nhiệm vụ. Cấp 3 dùng hồ sơ giả vì chưa có nhiệm vụ tương ứng. Đối chiếu mua đạn và bán ở 06.01. | [Phiếu](../demos/GD4-tich-hop-06.02.md) | 78e66ef | Codex đạt · CX-043 |
 | 06.03 | **Trả thưởng** · Hoàn thành khi túi đầy. Kiểm tra đồ về hòm nhận và không nhận hai lần. | Nền 187120f | Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP. | Xem phiếu | Sự kiện rút mô phỏng. Kiểm 2.350 → 2.650 tiền, 730 → 830 XP trước khi ghép lên cấp. | [Phiếu](../demos/GD4-tich-hop-06.03.md) | 187120f | Codex đạt · CX-043 |
 | 06.04 | **Nguồn XP** · So XP khi hạ địch, rút, trả nhiệm vụ và dùng sách. Chết không mất XP đã có. | Nền a088a56 | Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP. | Xem phiếu | Mục tiêu giả qua CombatService, gọi kết thúc rút ở máy chủ. Hai trận có mã độc lập. Không dùng sách trong trận. Tính cấp chung cả quà và nhiệm vụ. Ghép kèm UI K để dùng sách. | [Phiếu](../demos/GD4-tich-hop-06.04.md) | a088a56 | Codex đạt · CX-043 |
-| 06.05 | **Kỹ năng K** · Kiểm tra lên cấp, điểm được cấp và khung ba nhánh tỏa tròn. Thử hoàn điểm tại căn cứ với phí TẠM 200 tiền mỗi điểm. | Chưa đo | — | — | — | — | — | — |
+| 06.05 | **Kỹ năng K** · Kiểm tra lên cấp, điểm được cấp và khung ba nhánh tỏa tròn. Thử hoàn điểm tại căn cứ với phí TẠM 200 tiền mỗi điểm. | Nền 4197eac | K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp. | Xem phiếu | CX-050. Đã sửa hai ký hiệu thiếu glyph. Khung chưa có hiệu ứng kỹ năng. Chưa kiểm thiết bị thật. | [Phiếu](../demos/GD4-tich-hop-06.05.md) | 4197eac | Codex đạt · CX-043 |
 
 ## 08 · Y tế và tiêu hao
 
