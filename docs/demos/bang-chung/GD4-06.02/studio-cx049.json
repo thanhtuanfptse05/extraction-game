@@ -1,0 +1,183 @@
+{
+  "accepted": {
+    "done": {
+      "q_start_04": true,
+      "q_start_01": true
+    },
+    "pinned": "q_start_02",
+    "active": {
+      "q_start_02": {
+        "counts": [],
+        "acceptedAt": 1798655327
+      },
+      "q_daily_loot": {
+        "period": "2026-12-30",
+        "counts": [],
+        "acceptedAt": 1798655328
+      },
+      "q_weekly_combat": {
+        "period": "W:2026-12-28",
+        "counts": [],
+        "acceptedAt": 1798655329
+      },
+      "q_sample_weapons_rep": {
+        "counts": [],
+        "acceptedAt": 1798655329
+      }
+    }
+  },
+  "events": {
+    "done": {
+      "q_start_04": true,
+      "q_start_01": true
+    },
+    "pinned": "q_start_02",
+    "active": {
+      "q_start_02": {
+        "counts": {
+          "extract_once": 1
+        },
+        "acceptedAt": 1798655327
+      },
+      "q_daily_loot": {
+        "period": "2026-12-30",
+        "counts": {
+          "daily_loot_mat": 3
+        },
+        "acceptedAt": 1798655328
+      },
+      "q_weekly_combat": {
+        "period": "W:2026-12-28",
+        "counts": {
+          "weekly_kills": 10,
+          "weekly_extracts": 2
+        },
+        "acceptedAt": 1798655329
+      },
+      "q_sample_weapons_rep": {
+        "counts": {
+          "kill_any": 3
+        },
+        "acceptedAt": 1798655329
+      }
+    }
+  },
+  "rank1": "{\"id\":\"weapons\",\"level\":1,\"total\":0,\"locked\":true}",
+  "rank2": "{\"id\":\"weapons\",\"level\":2,\"total\":0,\"locked\":false}",
+  "rank3": "{\"id\":\"weapons\",\"level\":3,\"total\":0,\"locked\":false}",
+  "afterClaims": {
+    "q": {
+      "unlocks": {
+        "wpn_pistol_sample": true
+      },
+      "active": {
+        "q_start_02": {
+          "counts": {
+            "extract_once": 1
+          },
+          "acceptedAt": 1798655327
+        }
+      },
+      "repeatables": {
+        "q_weekly_combat": {
+          "lastPeriod": "W:2026-12-28"
+        },
+        "q_daily_loot": {
+          "lastPeriod": "2026-12-30"
+        }
+      },
+      "pinned": "q_start_02",
+      "standing": {
+        "weapons": 2
+      },
+      "done": {
+        "q_start_01": true,
+        "q_start_04": true,
+        "q_sample_weapons_rep": true
+      }
+    },
+    "mail": [],
+    "money": 2350,
+    "kit": false,
+    "xp": 730,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "5c09360c258b4241a408470e6b9a948e",
+          "count": 1,
+          "lock": "starter"
+        },
+        "gun1": {
+          "magLock": "starter",
+          "id": "wpn_glock_17",
+          "uid": "32997c763e864187a0383d5f8deb7de0",
+          "count": 1,
+          "lock": "starter",
+          "magAmmo": "ammo_pistol_t1",
+          "mag": 17
+        },
+        "armor": {
+          "durability": 40,
+          "id": "gear_armor_t1",
+          "maxDurability": 40,
+          "uid": "79a6615f2a2c4f46b7e2af5bb8fc0a81",
+          "count": 1,
+          "lock": "starter"
+        },
+        "head": {
+          "durability": 20,
+          "id": "gear_helmet_t1",
+          "maxDurability": 20,
+          "uid": "890d5dd3fcb3429fa3275f55a5edb291",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_small",
+          "uid": "ec50868eea544b3298f25a56cdfbc37e",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "2cae3a726c634a77a6f584a087c980f6",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": [],
+      "cells": {
+        "1": {
+          "id": "ammo_pistol_t1",
+          "uid": "08770b68257848f4a0cc220572f4f3a8",
+          "count": 43,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "med_bandage",
+          "uid": "6ae7df70dfce467f8942526f7237169c",
+          "count": 1
+        },
+        "3": {
+          "id": "med_bandage",
+          "uid": "f72a73f74cbd479092b63d1fce25f6ee",
+          "count": 1,
+          "lock": "starter"
+        },
+        "4": {
+          "id": "med_bandage",
+          "uid": "662c047a6b9f44c6bc737ea209e3ed1d",
+          "count": 1
+        },
+        "5": {
+          "id": "med_bandage",
+          "uid": "8bb11b0b91ee4d74bf93120d3d424a75",
+          "count": 1
+        }
+      }
+    }
+  }
+}

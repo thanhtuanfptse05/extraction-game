@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+[06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3.
+
 [06.01](demos/GD4-tich-hop-06.01.md) đạt theo CX-043. Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07.
 
 [05.08](demos/GD4-tich-hop-05.08.md) đạt theo CX-043. Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ.

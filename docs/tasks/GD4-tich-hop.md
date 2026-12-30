@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 35/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 29 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 36/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 30 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -84,7 +84,7 @@ gd4-nhiem-vu b72c146 · gd4-ky-nang 44f7e3f
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 06.01 | **Nhật ký J** · Nhận chuỗi hướng dẫn, chọn theo dõi, so tiến độ trên bảng và HUD. | Nền d77684e | Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07. | Xem phiếu | F nhận 17+43 viên, 150 tiền và 50 XP. Mô phỏng hai lần chết sớm và nạp lại hồ sơ cho đúng một bộ 17+23 viên và một băng cá nhân. Tháo 10 viên khóa tách 20 thường, chặn bán đạn khóa, bán súng rỗng được 115. Túi đầy giữ 32 ô. Còn cảnh báo TexturePack 429 thuộc DEV-02. Chưa thử chuyển place thật, trao đổi và hòm xác kiểm tiếp ở nhóm 09 và 11. | [Phiếu](../demos/GD4-tich-hop-06.01.md) | d77684e | Codex đạt · CX-043 |
-| 06.02 | **Quan hệ NPC** · Thử nhiệm vụ lặp, mua bán và các mốc Xa lạ → Quen thuộc → Tin tưởng. | Chưa đo | — | — | — | — | — | — |
+| 06.02 | **Quan hệ NPC** · Thử nhiệm vụ lặp, mua bán và các mốc Xa lạ → Quen thuộc → Tin tưởng. | Nền 78e66ef | Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3. | Xem phiếu | Mô phỏng điều kiện mở chuỗi, sự kiện hạ địch và rút. Cấp 2 nhận từ nhiệm vụ. Cấp 3 dùng hồ sơ giả vì chưa có nhiệm vụ tương ứng. Đối chiếu mua đạn và bán ở 06.01. | [Phiếu](../demos/GD4-tich-hop-06.02.md) | 78e66ef | Codex đạt · CX-043 |
 | 06.03 | **Trả thưởng** · Hoàn thành khi túi đầy. Kiểm tra đồ về hòm nhận và không nhận hai lần. | Chưa đo | — | — | — | — | — | — |
 | 06.04 | **Nguồn XP** · So XP khi hạ địch, rút, trả nhiệm vụ và dùng sách. Chết không mất XP đã có. | Chưa đo | — | — | — | — | — | — |
 | 06.05 | **Kỹ năng K** · Kiểm tra lên cấp, điểm được cấp và khung bốn nhánh tỏa tròn. Thử hoàn điểm khi có nút dùng được. | Chưa đo | — | — | — | — | — | — |
