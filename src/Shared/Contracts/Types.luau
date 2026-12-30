@@ -27,6 +27,7 @@ export type ItemKind =
 	| "food"
 	| "loot"
 	| "gun"
+	| "attachment"
 	| "melee"
 	| "backpack"
 	| "armor"
@@ -255,6 +256,8 @@ export type EnemyDef = {
 --   starter: đồ trong gói khởi đầu. quest: đồ nhiệm vụ do NPC giao để mang vào trận.
 export type ItemLock = "starter" | "quest"
 
+export type MountedAttachment = { uid: string, id: string }
+
 -- Một món đồ (một ô). Mỗi món là một bản ghi có mã riêng `uid` để lần được khi mất hay nhân đôi:
 -- chuyển chỗ thì giữ uid; gộp chồng thì uid của phần gộp vào mất đi; tách chồng hay sinh đồ mới
 -- thì có uid mới. Mọi thay đổi đi qua lớp giao dịch ở server (GĐ0.3).
@@ -271,6 +274,7 @@ export type Stack = {
 	quest: string?, -- lock = "quest": id nhiệm vụ đã giao món này
 	ammoPick: string?, -- súng: id món đạn người chơi chọn cho lần thay đạn tới (nút đổi cấp đạn, D-020, D-054)
 	fireMode: string?, -- súng: chế độ bắn đang chọn (FireMode)
+	attachments: { [string]: MountedAttachment }?, -- khe → vật phẩm rời đang nằm trên chính khẩu này
 	-- Đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`. Sửa thừa thì phần thừa ở lại để dùng tiếp
 	-- (Tuán chọn 2026-12-19, phiếu GĐ1.2 câu 1).
 	points: number?,

@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**6/97 mục đã được Tuán nghiệm thu · 6,2%**　|　0 chờ duyệt · 91 chưa bắt đầu · 0 hoãn
+**7/97 mục đạt (Tuán duyệt 6, Codex kiểm 1 theo CX-043) · 7,2%**　|　0 đang ghép · 90 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 20:28 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 20:33 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -17,24 +17,26 @@ Cập nhật 30/12/2026, 20:28 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [01.06 · Lục đồ](demos/GD4-tich-hop-01.06.md) 28 mốc khớp. Tuán duyệt theo CX-042.
 
+- [01.07 · Hủy và bán](demos/GD4-tich-hop-01.07.md) đạt, bán đúng 2.380. CX-043 cho phép tiếp tục sau mỗi mốc đạt. Khi Tuán nhắn “chờ”, lưu mốc kế tiếp rồi dừng.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Chuẩn bị 01.07 |
-| D | Xử lý xung đột và thống nhất | Chưa bắt đầu |
-| E | Kiểm thử và bảo vệ phiên bản | Đã thử 01.01 và 01.02 |
+| C | Tích hợp và nghiệm thu từng mục | Chuẩn bị 02.01 |
+| D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
+| E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
 
 ## Tiến độ theo thứ tự tích hợp
 
-| Nhóm | Hạng mục | Tuán đã duyệt | Tiến độ | Trạng thái |
+| Nhóm | Hạng mục | Đã đạt | Tiến độ | Trạng thái |
 |---|---|---:|---:|---|
-| 01 | Nền game và dữ liệu | 6/7 | 85,7% | Chuẩn bị 01.07 |
+| 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
 | 02 | Chiến đấu và súng | 0/8 | 0% | Chưa bắt đầu |
 | 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
@@ -51,13 +53,15 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **6/97** | **6,2%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **7/97** | **7,2%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 20:33 | 01.07 | Codex kiểm đạt theo CX-043. Nhóm 01 đạt 7/7. |
 | 30/12/2026, 20:28 | 01.06 | Tuán duyệt, chuyển sang 01.07. |
+| 30/12/2026, 20:33 | 01.07 | Codex kiểm đạt theo CX-043. Nhóm 01 đạt 7/7. |
 | 30/12/2026, 20:28 | 01.06 | Kiểm tra hòm và xác. Mở lại giữ đúng phần còn lại, 798/798 Lune đạt. Chờ Tuán duyệt. |
 | 30/12/2026, 20:23 | 01.05 | Tuán duyệt, chuyển sang 01.06. |
 | 30/12/2026, 20:21 | 01.05-A | CX-040. Đã sửa nhãn và thử lại 19 mốc, 798/798 Lune đạt. Chờ Tuán nghiệm thu. |
@@ -88,6 +92,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `7f385ca` | 01.06 đã duyệt | 6/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.06-7f385ca.bundle` (cần e1a3e46) |
 | 30/12/2026 | `e1a3e46` | 01.05 đã duyệt | 5/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.05-e1a3e46.bundle` (cần a81dd6e) |
 | 30/12/2026 | `a81dd6e` | 01.04 đã duyệt | 4/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.04-a81dd6e.bundle` (cần 1e75d58) |
 | 30/12/2026 | `1e75d58` | 01.03 đã duyệt | 3/7 mục nhóm 01 | `../BACKUP-EXTRACTION/01.03-1e75d58.bundle` (cần abddeaf) |
@@ -107,5 +112,5 @@ Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cù
 ## Cách duy trì qua các phiên
 
 1. Khi mở phiên, đọc điểm dừng và phiếu hiện tại. Lấy [sổ 97 mục](tasks/GD4-tich-hop.md) làm nguồn chi tiết. Mỗi lần bắt đầu mục, ghép, phát hiện hoặc sửa lỗi, thử lại, chuyển cổng hay nhận phản hồi, Codex cập nhật phiếu và sổ trước rồi cập nhật bảng này trong cùng bước.
-2. Chỉ tính mục Tuán xác nhận ở cổng 2. Chia số đã duyệt cho tổng số mục của nhóm hoặc 97, làm tròn đến một chữ số thập phân. Giữ mục hoãn trong mẫu số, ghi riêng số hoãn và lý do. Khi có lỗi hồi quy, mở lại mục, trừ khỏi số đạt và lưu lịch sử duyệt cũ.
+2. Theo CX-043, tính cả mục Codex kiểm đạt theo ủy quyền, ghi riêng số Tuán trực tiếp duyệt. Chia số đã duyệt cho tổng số mục của nhóm hoặc 97, làm tròn đến một chữ số thập phân. Giữ mục hoãn trong mẫu số, ghi riêng số hoãn và lý do. Khi có lỗi hồi quy, mở lại mục, trừ khỏi số đạt và lưu lịch sử duyệt cũ.
 3. Khi tạo commit hoặc sao lưu, thêm mốc phục hồi. Khi kết thúc phiên, ghi thời gian, việc đã làm, việc tiếp theo và điều đang chờ. Đối chiếu 17 nhóm, 97 mã duy nhất, thứ tự nhóm, số đã duyệt, số hoãn và trạng thái phiếu với sổ. Cập nhật tóm tắt dự án cùng lần.

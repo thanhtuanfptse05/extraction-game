@@ -112,6 +112,18 @@ function InventoryService.load(player: Player): Types.Inventory?
 	local loaded, orphans = Profile.unpackInventory(data.body, Items.byId)
 	DataService.keepOrphans(player, orphans)
 	inventories[player] = loaded
+	local pending = data.pendingSale
+	if pending and #pending > 0 then
+		local Shop = require(ReplicatedStorage.Shared.Util.Shop)
+		TransactionService.run(player, "shop_recover", {
+			TransactionService.body(player, loaded),
+			TransactionService.stacks("pendingSale", pending),
+			TransactionService.stacks("mailbox", data.mailbox),
+		}, function()
+			Shop.restore(loaded, pending, data.mailbox)
+			return true, nil
+		end)
+	end
 	-- Ghi lại ngay: món vừa cất vào orphans không được nằm ở hai chỗ nếu server sập trước giao dịch đầu tiên.
 	DataService.saveBody(player, loaded)
 	InventoryService.changed(player)

@@ -1,0 +1,618 @@
+{
+  "start": {
+    "history": [],
+    "body": {
+      "equipment": [],
+      "cells": [],
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "seed": {
+    "history": [],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "5": {
+          "id": "med_bandage",
+          "uid": "a57b30533935491daded38ca9a8f1480",
+          "count": 2
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "trashCancel": {
+    "history": [],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "5": {
+          "id": "med_bandage",
+          "uid": "a57b30533935491daded38ca9a8f1480",
+          "count": 2
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "trashConfirm": {
+    "history": [
+      "trash"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "near": {
+    "history": [
+      "trash"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "trashRepeat": {
+    "history": [
+      "trash"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "stage": {
+    "history": [
+      "trash",
+      "shop_add"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [
+      {
+        "id": "item_gold_ring",
+        "uid": "1c5f7996dbcb4279bf16696b349e160f",
+        "count": 1
+      }
+    ],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "saleCancel": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "lock": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "item_gold_ring",
+          "uid": "1c5f7996dbcb4279bf16696b349e160f",
+          "count": 1
+        },
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "tray1": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel",
+      "shop_add"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "item_hard_drive",
+          "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+          "count": 1
+        },
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [
+      {
+        "id": "item_gold_ring",
+        "uid": "1c5f7996dbcb4279bf16696b349e160f",
+        "count": 1
+      }
+    ],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "tray2": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel",
+      "shop_add",
+      "shop_add"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "3": {
+          "id": "item_tablet",
+          "uid": "507b2d4357f14653961f22c8daa98a8a",
+          "count": 1
+        },
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [
+      {
+        "id": "item_gold_ring",
+        "uid": "1c5f7996dbcb4279bf16696b349e160f",
+        "count": 1
+      },
+      {
+        "id": "item_hard_drive",
+        "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+        "count": 1
+      }
+    ],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "tray3": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel",
+      "shop_add",
+      "shop_add",
+      "shop_add"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 0,
+    "pending": [
+      {
+        "id": "item_gold_ring",
+        "uid": "1c5f7996dbcb4279bf16696b349e160f",
+        "count": 1
+      },
+      {
+        "id": "item_hard_drive",
+        "uid": "2b22f9e8e27d4d5e9c17a86660428860",
+        "count": 1
+      },
+      {
+        "id": "item_tablet",
+        "uid": "507b2d4357f14653961f22c8daa98a8a",
+        "count": 1
+      }
+    ],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "sold": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel",
+      "shop_add",
+      "shop_add",
+      "shop_add",
+      "shop_confirm"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 2380,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "replayed": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel",
+      "shop_add",
+      "shop_add",
+      "shop_add",
+      "shop_confirm"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 2380,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  },
+  "empty": {
+    "history": [
+      "trash",
+      "shop_add",
+      "shop_cancel",
+      "shop_add",
+      "shop_add",
+      "shop_add",
+      "shop_confirm"
+    ],
+    "body": {
+      "equipment": [],
+      "cells": {
+        "4": {
+          "id": "item_camera",
+          "uid": "67d6ee3a3360487a961efc0e7b4bb8fc",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "ad50382cce9c474c8bd369f19266c513",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "blocked": 3,
+    "money": 2380,
+    "pending": [],
+    "mailbox": [],
+    "liveMatches": true
+  }
+}

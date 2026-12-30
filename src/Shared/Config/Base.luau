@@ -82,6 +82,7 @@ local Base = {
 				{ id = "gear", nameKey = "npc.gear", at = { x = 70, z = 0 } },
 				{ id = "supplies", nameKey = "npc.supplies", at = { x = 70, z = 14 } },
 				{ id = "materials", nameKey = "npc.materials", at = { x = 40, z = -14 } },
+				{ id = "buyer", nameKey = "npc.buyer", at = { x = 40, z = 0 } },
 				{ id = "event", nameKey = "npc.event", at = { x = 40, z = 14 } },
 			},
 		},

@@ -3,11 +3,11 @@
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **30/12/2026, 20:28** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **30/12/2026, 20:33** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
 
-- **30/12 · Tích hợp** · Tuán đã duyệt [01.01](demos/GD4-tich-hop-01.01.md) theo CX-036. Đã sửa vị trí xuất hiện, 798/798 test đạt. Tách [DEV-01](tasks/GD4-luu-ben-Dev.md) để kiểm tra lưu bền sau. Mốc `b86a518`. [01.02](demos/GD4-tich-hop-01.02.md) đạt 9/9 ca và kiểm tra lặp trong Studio. Tuán duyệt theo CX-037. Mốc `abddeaf`. [01.03](demos/GD4-tich-hop-01.03.md) đạt 9/9 ca Starter và thử Studio PC. Tuán duyệt theo CX-038. Mốc `1e75d58`. [01.04](demos/GD4-tich-hop-01.04.md) đạt kiểm tra kho và phòng trên Studio PC. Tuán duyệt theo CX-039. Mốc `a81dd6e`. [01.05](demos/GD4-tich-hop-01.05.md) đạt thao tác túi. Đã sửa 01.05-A theo CX-040. 20/20 ô hiện tên khi ảnh bị từ chối. Tuán duyệt theo CX-041. Mốc `e1a3e46`. [01.06](demos/GD4-tich-hop-01.06.md) đạt kiểm tra hòm và xác qua 28 mốc Studio PC. Tuán duyệt theo CX-042.
+- **30/12 · Tích hợp** · Tuán đã duyệt [01.01](demos/GD4-tich-hop-01.01.md) theo CX-036. Đã sửa vị trí xuất hiện, 798/798 test đạt. Tách [DEV-01](tasks/GD4-luu-ben-Dev.md) để kiểm tra lưu bền sau. Mốc `b86a518`. [01.02](demos/GD4-tich-hop-01.02.md) đạt 9/9 ca và kiểm tra lặp trong Studio. Tuán duyệt theo CX-037. Mốc `abddeaf`. [01.03](demos/GD4-tich-hop-01.03.md) đạt 9/9 ca Starter và thử Studio PC. Tuán duyệt theo CX-038. Mốc `1e75d58`. [01.04](demos/GD4-tich-hop-01.04.md) đạt kiểm tra kho và phòng trên Studio PC. Tuán duyệt theo CX-039. Mốc `a81dd6e`. [01.05](demos/GD4-tich-hop-01.05.md) đạt thao tác túi. Đã sửa 01.05-A theo CX-040. 20/20 ô hiện tên khi ảnh bị từ chối. Tuán duyệt theo CX-041. Mốc `e1a3e46`. [01.06](demos/GD4-tich-hop-01.06.md) đạt kiểm tra hòm và xác qua 28 mốc Studio PC. Tuán duyệt theo CX-042. Mốc `7f385ca`. [01.07](demos/GD4-tich-hop-01.07.md) đạt theo CX-043, bán đúng 2.380. Nhóm 01 đạt 7/7.
 - Đã sao lưu 35 worktree trước tích hợp, repo cũ, dữ liệu chạy thử, tài liệu và bốn place. Xem BAO-CAO.md và RESTORE.md tại BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813 bên cạnh các worktree. Bản lưu dành riêng cho máy dự án. Các mục cũ bên dưới mô tả nền trước tích hợp.
 
 - Game extraction trên Roblox, góc nhìn thứ ba, làm PvE trước. Kế hoạch có 10 giai đoạn, GĐ0 đến GĐ9.

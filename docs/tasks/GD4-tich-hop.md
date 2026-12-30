@@ -2,9 +2,9 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Tuán đã duyệt 6/97 mục. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 7/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 1 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
-Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Chỉ chuyển mục khi Tuán duyệt. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
+Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
 Nguồn chính gồm main 3d4cbff, súng 79d4d50, đợt một e3e3c7c, NPC 7d92c52, bàn chế d4d43b9, nền cơ chế d0cb29b và DM4 06d0070. Các bản cục bộ dùng manifest PRE-INTEGRATION-20261230-1813. Không ghép khu-chi-huy cũ. Xử lý trùng CX-027 giữa hòm xác và tiêu hao trước khi gộp nhật ký.
 
@@ -20,7 +20,7 @@ main · GĐ0–3
 | 01.04 | **Kho và phòng** · Cất, lấy, treo đồ lên giá rồi vào lại phòng. Kiểm tra đúng món và số lượng. | 48/48 ca liên quan, giữ đủ ba mã vật phẩm trong Studio | Chưa ghép nhánh khác | Tài liệu và bằng chứng | Không thấy lỗi kho và giá | [Phiếu](../demos/GD4-tich-hop-01.04.md) | 1e75d58 | Tuán duyệt 30/12 · CX-039 |
 | 01.05 | **Túi đồ** · Di chuyển, tách, gộp, trang bị và tháo đồ. Thử khi đầy túi. | Thao tác đạt, lỗi ảnh 20 ô | 19 mốc khớp, 20/20 ô hiện tên khi ảnh lỗi | Cell.luau | 01.05-A, đã thử lại theo CX-040 | [Phiếu](../demos/GD4-tich-hop-01.05.md) | a81dd6e | Tuán duyệt 30/12 · CX-041 |
 | 01.06 | **Lục đồ** · Mở hòm và xác địch, lấy từng phần rồi mở lại. Đồ đã lấy không xuất hiện lần nữa. | 28 mốc khớp, hòm và xác không sinh lại đồ | Chưa ghép nhánh khác | Tài liệu và bằng chứng | Không phát hiện lỗi lục đồ | [Phiếu](../demos/GD4-tich-hop-01.06.md) | e1a3e46 | Tuán duyệt 30/12 · CX-042 |
-| 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Chưa đo | — | — | — | — | — | — |
+| 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Thiếu NPC | Trả đúng 2.380 một lần | Shop, khôi phục, dữ liệu và UI | Bổ sung 228 khóa dịch | [Phiếu](../demos/GD4-tich-hop-01.07.md) | 7f385ca | Codex đạt · CX-043 | |
 
 ## 02 · Chiến đấu và súng
 
