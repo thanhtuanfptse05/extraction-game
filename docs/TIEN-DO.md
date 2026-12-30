@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**48/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. Đang kiểm 10.01.**
+**48/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. 10.01 chờ ba người, đang đối chiếu 10.02.**
 
 [09.02](demos/GD4-tich-hop-09.02.md) · 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ.
 

@@ -14,6 +14,45 @@ local function pair(): Squad.Squad
 end
 
 return function(t)
+	t.test("10.01 CX-029: mời ba người, rời, lập lại, giới hạn cấp và chỗ xuất hiện", function()
+		local Invites = require("../src/Shared/Util/SquadInvites")
+		local Maps = require("../src/Shared/Config/RaidMaps")
+		local Pick = require("../src/Shared/Util/RaidPick")
+		local Layout = require("../src/Shared/Util/RaidLayout")
+		for _, level in { "normal", "hard" } do
+			local pick = { map = "map08", level = level, mode = "pve" }
+			local max = Pick.maxSquad({ maps = Maps.catalog, panel = Maps.panel }, pick)
+			t.eq(max, 3)
+			local s = Squad.new("three", A, pick)
+			local state = Invites.new()
+			local function invite(id)
+				t.eq(Invites.check(state, s, A, id, max, "here", 1, 0), "ok")
+				Invites.add(state, A, id, s.id, 0, 30, nil)
+				t.ok(Invites.accept(state, id, A, 1))
+				t.ok(Squad.add(s, id, max))
+			end
+			invite(B)
+			invite(C)
+			t.eq(Invites.check(state, s, A, 400, max, "here", 1, 2), "full")
+			t.eq(Squad.canStart(s, A, max), false)
+			Squad.remove(s, C)
+			invite(C)
+			for _, id in { B, C } do
+				t.ok(Squad.setReady(s, id, true, true))
+			end
+			t.ok(Squad.canStart(s, A, max))
+			t.eq(select(2, Squad.canStart(s, A, Maps.catalog.map08.levels.easy.maxSquad)), "too_many")
+			t.eq(Squad.remove(s, A), B)
+		end
+		for i = 1, 3 do
+			local x, z = Layout.seat(i)
+			for j = 1, i - 1 do
+				local a, b = Layout.seat(j)
+				t.ok((x - a) ^ 2 + (z - b) ^ 2 >= 4, "chỗ đứng không chồng nhau")
+			end
+		end
+	end)
+
 	t.test("đi một mình là tổ đội 1 người, trưởng vào trận ngay không cần sẵn sàng", function()
 		local squad = Squad.new("s1", A, EASY)
 		t.eq(Squad.size(squad), 1)

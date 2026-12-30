@@ -23,15 +23,17 @@ return {
 			nameKey = "squad.map_first",
 			levels = {
 				easy = { maxSquad = 2, tierMax = 3, valueCap = 3000 },
+				-- CX-029 (D-013, D-102): mở sẵn mức Thường và Khó hỗ trợ tổ đội tối đa 3 người (sàn/trần là TẠM).
+				normal = { maxSquad = 3, tierMin = 2, tierMax = 5, valueFloor = 800, valueCap = 12000 },
+				hard = { maxSquad = 3, tierMin = 3, tierMax = 7, valueFloor = 2500, valueCap = 35000 },
 			},
 		},
-		-- Map thử xám xếp mức khó, chỉ hiện ở game Dev, để thử sàn giá trị và giới hạn dưới của giáp.
-		-- D-102: mức thường và khó tối đa 3 người, nhưng GĐ3 chỉ làm giao diện và thử cho 2 người.
+		-- Map thử xám xếp mức khó, chỉ hiện ở game Dev, để thử sàn giá trị, giới hạn dưới của giáp và tổ đội 3 người.
 		test = {
 			nameKey = "squad.map_test",
 			devOnly = true,
 			levels = {
-				hard = { maxSquad = 2, tierMin = 2, tierMax = 7, valueCap = 20000, valueFloor = 500 },
+				hard = { maxSquad = 3, tierMin = 2, tierMax = 7, valueCap = 20000, valueFloor = 500 },
 			},
 		},
 	} :: { [string]: Types.RaidMapInfo },
