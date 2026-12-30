@@ -100,3 +100,17 @@ end
 print(`Profitable craft/salvage sales starting with NPC purchases: {#leaks}`)
 assert(#leaks == 0, "Profitable NPC crafting loop")
 assert(#missingCraft == 0 and #missingSalvage == 0, "A demo recipe is missing an item definition")
+
+-- CX-048: giá mỗi lượt chế không còn chứa bản vẽ.
+local Blueprints = require("../../src/Shared/Util/Blueprints")
+local totalGuns = 0
+for _, recipe in byStation.bench_weapon do
+	if Blueprints.requiresBlueprint(recipe.id) then
+		totalGuns += 1
+		assert(next(recipe.cost) ~= nil, "Missing gun materials")
+		for material in recipe.cost do
+			assert(not Blueprints.isBlueprint(material), "Blueprint still consumed")
+		end
+	end
+end
+assert(totalGuns == 20, "Expected twenty blueprint recipes")

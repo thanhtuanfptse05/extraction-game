@@ -29,6 +29,7 @@ local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Blueprints = require(ReplicatedStorage.Shared.Util.Blueprints)
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
@@ -1387,6 +1388,17 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			table.insert(actions, { name = "attachments", enabled = true })
 		end
 		local inBag = selection.area == "cell"
+		if
+			current.atBase
+			and Blueprints.isBlueprint(stack.id)
+			and (
+				inBag
+				or selection.area == "quick"
+				or (selection.area == "container" and current.container and current.container.kind == "chest")
+			)
+		then
+			table.insert(actions, { name = "use", enabled = true })
+		end
 		local repair = BagView.repairPreview(current.inventory, stack, def, Items.byId, Combat.armor, inBag)
 		if repair then
 			-- Nút Dùng của đồ sửa giáp: server dùng đồ sửa trong balo hay trong ngăn dùng nhanh, và không dùng khi

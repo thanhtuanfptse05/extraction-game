@@ -612,6 +612,20 @@ local function sourceChanged(player: Player, target: Instance?)
 	end
 end
 
+-- Học trực tiếp trên danh sách đang mở để không ghi đè thay đổi khi đóng rương.
+function ContainerService.openChestCells(player: Player): { [number]: Types.Stack }?
+	local target = viewed(player)
+	local own = sourceViews[player]
+	if target and own and own.target == target and own.view.kind == "chest" then
+		return own.view.list
+	end
+	return nil
+end
+function ContainerService.saveOpenChest(player: Player)
+	sourceChanged(player, viewing[player])
+	sendView(player)
+end
+
 local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true, rack = true }
 
 local function validPlace(place: any): boolean

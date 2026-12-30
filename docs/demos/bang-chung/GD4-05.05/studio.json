@@ -1,0 +1,258 @@
+{
+ "events": [
+  [
+   "RoomBuildStation",
+   [
+    "bench_weapon",
+    1,
+    1,
+    0
+   ],
+   [],
+   [],
+   null
+  ],
+  [
+   "CraftAction",
+   [
+    "craft",
+    "f853204e-cecf-4c68-b592-94be51fe9f67",
+    "submit",
+    "S1",
+    1
+   ],
+   {
+    "1": [
+     "item_gd4_m13",
+     1,
+     "bc0256f3a6ba48889c5abde21b4885c2"
+    ],
+    "2": [
+     "item_bolts",
+     2,
+     "ef8dfd3a48d447b2aa6e7320c2f35003"
+    ]
+   },
+   [],
+   null
+  ],
+  [
+   "LearnBlueprint",
+   [
+    "cell",
+    1,
+    "4381104672144222a596443de4950f94"
+   ],
+   [],
+   {
+    "wpn_glock_17": true
+   },
+   null
+  ],
+  [
+   "LearnBlueprint",
+   [
+    "cell",
+    1,
+    "aba20214899e49e382cc7afd88d8fe80"
+   ],
+   {
+    "1": [
+     "item_bp_bv1",
+     1,
+     "aba20214899e49e382cc7afd88d8fe80"
+    ]
+   },
+   {
+    "wpn_glock_17": true
+   },
+   null
+  ],
+  [
+   "CraftAction",
+   [
+    "craft",
+    "f853204e-cecf-4c68-b592-94be51fe9f67",
+    "submit",
+    "S1",
+    1
+   ],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "6398aa059a6647b6bfd691ea4f89f69e"
+    ]
+   },
+   {
+    "wpn_glock_17": true
+   },
+   null
+  ],
+  [
+   "CraftAction",
+   [
+    "craft",
+    "f853204e-cecf-4c68-b592-94be51fe9f67",
+    "submit",
+    "S1",
+    1
+   ],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true
+   },
+   null
+  ],
+  [
+   "open",
+   [],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true
+   },
+   "99fd2a39af6f41e8ad05b863244856f3"
+  ],
+  [
+   "LearnBlueprint",
+   [
+    "container",
+    1,
+    "99fd2a39af6f41e8ad05b863244856f3"
+   ],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true,
+    "wpn_colt_python": true
+   },
+   null
+  ],
+  [
+   "CloseContainer",
+   [],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true,
+    "wpn_colt_python": true
+   },
+   null
+  ],
+  [
+   "open",
+   [],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true,
+    "wpn_colt_python": true
+   },
+   "b75dcde497a14c26b6e9e84a3c20b240"
+  ],
+  [
+   "LearnBlueprint",
+   [
+    "container",
+    1,
+    "b75dcde497a14c26b6e9e84a3c20b240"
+   ],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true,
+    "wpn_colt_python": true
+   },
+   "b75dcde497a14c26b6e9e84a3c20b240"
+  ],
+  [
+   "CloseContainer",
+   [],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true,
+    "wpn_colt_python": true
+   },
+   "b75dcde497a14c26b6e9e84a3c20b240"
+  ],
+  [
+   "open",
+   [],
+   {
+    "1": [
+     "wpn_glock_17",
+     1,
+     "c894c1664bcd4ab392c13298c58bc507"
+    ]
+   },
+   {
+    "wpn_glock_17": true,
+    "wpn_colt_python": true
+   },
+   "bbe01944bc5f4113a3a9f20344e593b1"
+  ],
+  [
+   "CloseContainer",
+   [],
+   [],
+   {
+    "wpn_colt_python": true,
+    "wpn_uzi": true,
+    "wpn_glock_17": true,
+    "wpn_desert_eagle": true
+   },
+   null
+  ]
+ ],
+ "after": {
+  "can": true,
+  "opened": false,
+  "cells": [],
+  "chest": "0990d299-6de0-4af2-8cd9-9e9d7d069441",
+  "learned": {
+   "wpn_colt_python": true,
+   "wpn_desert_eagle": true,
+   "wpn_uzi": true,
+   "wpn_glock_17": true
+  },
+  "weapon": "f853204e-cecf-4c68-b592-94be51fe9f67"
+ }
+}

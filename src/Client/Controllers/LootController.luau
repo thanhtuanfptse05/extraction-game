@@ -18,6 +18,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local Blueprints = require(ReplicatedStorage.Shared.Util.Blueprints)
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
@@ -168,7 +169,9 @@ local function onAction(name: string, ref: BagScreen.Ref)
 		Net.event("MoveItem"):FireServer("equip", ref.key, "cell", nil)
 	elseif name == "use" then
 		local stack = stackOf(ref)
-		if stack and ref.area == "quick" then
+		if stack and Blueprints.isBlueprint(stack.id) then
+			Net.event("LearnBlueprint"):FireServer(ref.area, ref.key, stack.uid)
+		elseif stack and ref.area == "quick" then
 			-- Món trong ngăn dùng nhanh: dùng đúng món ở ngăn đó, như bấm phím của ngăn.
 			Net.event("UseQuick"):FireServer(ref.key)
 		elseif stack then

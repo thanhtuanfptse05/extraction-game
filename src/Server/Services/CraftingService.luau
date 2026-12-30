@@ -3,6 +3,7 @@
 local RS = game:GetService("ReplicatedStorage").Shared
 local Http = game:GetService("HttpService")
 local Studio = game:GetService("RunService")
+local Blueprints = require(RS.Util.Blueprints)
 local Craft = require(RS.Util.Crafting)
 local Config = require(RS.Config.Crafting)
 local Net = require(RS.Util.Net)
@@ -71,6 +72,11 @@ local function action(
 	end
 	local level = state.level
 	local recipes = if mode == "craft" then Craft.catalog(kind) else {}
+	if kind ~= "bench_salvage" then
+		for _, recipe in recipes do
+			recipe.blueprintLocked = not Blueprints.canCraft(recipe.id, data.blueprints)
+		end
+	end
 	local size = Grid.size(rooms.level)
 	local validPlacement = placement ~= nil
 		and Grid.fits(rooms, Objects.byId, size, kind, placement.x, placement.y, placement.turn)
@@ -191,6 +197,11 @@ local function action(
 		end
 		if not chosen then
 			send("changed")
+			return
+		end
+		if chosen.blueprintLocked then
+			Net.event("Notice"):FireClient(player, { key = "blueprint.locked" })
+			send(nil)
 			return
 		end
 		cost = chosen.cost

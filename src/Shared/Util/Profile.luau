@@ -87,6 +87,7 @@ export type Data = {
 	chests: { [string]: Chest }, -- rương kho theo uid của rương
 	room: Room,
 	pendingSale: { Stack }?, -- GĐ4.1: trả lại khi nạp hồ sơ sau gián đoạn
+	blueprints: { [string]: boolean }?, -- D-018, CX-028: công thức đã học vĩnh viễn từ Bản vẽ
 	mailbox: { Stack }, -- hòm nhận đồ: nơi game gửi đồ cho người chơi (D-018, D-064)
 	progress: Progress,
 	quests: Quests,

@@ -207,7 +207,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 			local recipe: any = nil
 			local shown = 0
 			for _, entry in view.recipes do
-				local locked = entry.level > view.level
+				local locked = entry.level > view.level or entry.blueprintLocked
 				local matches = filter == 1
 					or (filter == 2 and not locked and maxBatches(entry, view) > 0)
 					or (filter == 3 and locked)
@@ -228,7 +228,17 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 					local caption = text(card, name(entry.id), 6, 70, 142, if locked then 27 else 43, 20)
 					caption.TextXAlignment = Enum.TextXAlignment.Center
 					if locked then
-						text(card, tr("requires", { n = entry.level }), 5, 96, 144, 23, 17).TextXAlignment =
+						text(
+							card,
+							if entry.level > view.level
+								then tr("requires", { n = entry.level })
+								else Text.get("blueprint.short"),
+							5,
+							96,
+							144,
+							23,
+							17
+						).TextXAlignment =
 							Enum.TextXAlignment.Center
 					end
 					local click = Instance.new("TextButton")
@@ -247,14 +257,18 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 			scroller.CanvasSize = UDim2.fromOffset(0, math.ceil(shown / 3) * 131)
 			scroller.CanvasPosition = position
 			if recipe then
-				local maximum = if recipe.level <= view.level then maxBatches(recipe, view) else 0
+				local maximum = if not recipe.blueprintLocked and recipe.level <= view.level
+					then maxBatches(recipe, view)
+					else 0
 				batches = math.clamp(batches, 1, math.max(1, maximum))
 				item(detail, recipe.id, 18, 13, 76)
 				text(detail, name(recipe.id), 110, 11, 456, 59, 34)
-				if recipe.level > view.level then
+				if recipe.level > view.level or recipe.blueprintLocked then
 					text(
 						detail,
-						tr("requires", { n = recipe.level }),
+						if recipe.level > view.level
+							then tr("requires", { n = recipe.level })
+							else Text.get("blueprint.locked"),
 						110,
 						68,
 						454,
@@ -308,7 +322,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 					if can then "green" else "disabled"
 				)
 				if notice == "" and maximum == 0 and recipe.level <= view.level then
-					notice = tr("materials")
+					notice = if recipe.blueprintLocked then Text.get("blueprint.locked") else tr("materials")
 				end
 			else
 				text(detail, tr("choose"), 21, 210, 545, 62, 27)

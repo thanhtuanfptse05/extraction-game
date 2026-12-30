@@ -2,6 +2,7 @@
 -- Chuỗi dịch cho cơ chế Phòng riêng, Nâng cấp phòng, Bàn Nâng Cấp, Sửa tại bàn, Bản vẽ & Hòm nhận đồ (CX-028).
 
 local RoomMechanicsStrings = {
+	["blueprint.short"] = { en = "Blueprint", vi = "Bản vẽ", context = "Locked recipe card" },
 	["blueprint.already_learned"] = {
 		en = "You already learned this blueprint — sell or trade it instead.",
 		vi = "Bạn đã học bản vẽ này rồi — hãy bán NPC hoặc trao đổi ở quán rượu.",

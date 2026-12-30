@@ -1,5 +1,6 @@
 --!strict
 -- Pure crafting: costs draw from backpack cells and the owner's packed chest cells.
+local Blueprints = require("./Blueprints")
 local Config = require("../Config/Crafting")
 local BagConfig = require("../Config/Inventory")
 local Inventory = require("./Inventory")
@@ -12,7 +13,7 @@ local Transaction = require("./Transaction")
 local Crafting = {}
 export type Cost = { [string]: number }
 export type Cells = { [any]: Types.Stack }
-export type Recipe = { id: string, code: string, level: number, cost: Cost, output: Cost }
+export type Recipe = { id: string, code: string, level: number, blueprintLocked: boolean?, cost: Cost, output: Cost }
 local stations =
 	{ chetao = "bench_basic", vukhi = "bench_weapon", trangbi = "bench_gear", yte = "bench_med", bep = "bench_food" }
 
@@ -71,6 +72,13 @@ function Crafting.catalog(kind: string): { Recipe }
 				output = costs(rule.salvage)
 			elseif stations[row.bench] == kind and rule.recipe then
 				needed = costs(rule.recipe)
+				if needed then
+					for material in needed do
+						if Blueprints.recipeOf(material) == id then
+							needed[material] = nil
+						end
+					end
+				end
 				output = { [id] = rule.yield or 1 }
 			end
 			if needed and output then
