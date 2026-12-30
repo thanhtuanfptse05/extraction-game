@@ -2399,7 +2399,7 @@ local Strings: { [string]: Entry } = {
 	["npc.misc"] = {
 		en = "Junk trader",
 		vi = "Thương nhân đồ linh tinh",
-		context = "Name over a base NPC: the only NPC that buys items",
+		context = "Name over the miscellaneous goods stall",
 	},
 	["npc.starter"] = {
 		en = "Starter quests",
@@ -3716,6 +3716,11 @@ end
 for key, entry in require("./CatalogGD4Strings") do
 	assert(Strings[key] == nil, key)
 	Strings[key] = entry
+end
+local ShopItems = require("../Data/ShopItems")
+for _, row in require("../Data/ShopStock") do
+	local id = ShopItems.itemId(row.code)
+	Strings["item." .. id .. ".name"] = Strings["item." .. id .. ".name"] or { en = row.en or row.vi, vi = row.vi }
 end
 for key, entry in require("./ShopStrings") do
 	assert(Strings[key] == nil, key)

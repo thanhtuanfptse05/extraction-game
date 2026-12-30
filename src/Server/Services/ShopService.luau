@@ -14,8 +14,8 @@ local Data = require(script.Parent.DataService)
 local Bags = require(script.Parent.InventoryService)
 local Transactions = require(script.Parent.TransactionService)
 local Service = { Places = { "base" } }
--- 01.07 chỉ bật thu mua. Các quầy mua hàng thuộc nhóm 04.
-local stalls = { buyer = true }
+local stalls =
+	{ buyer = true, weapons = true, materials = true, medic_trader = true, supplies = true, gear = true, misc = true }
 type Session = { part: BasePart, id: string, token: string, cart: { Shop.Line }, quoted: number }
 local sessions: { [Player]: Session } = {}
 local function near(player: Player, part: BasePart): boolean

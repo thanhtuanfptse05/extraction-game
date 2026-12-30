@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 23/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 17 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 24/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 18 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -58,7 +58,7 @@ gd4-npc-ban · PR 192
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 04.01 | **Sáu quầy bán** · Mở từng quầy, kiểm tra đúng danh mục, giá và số lượng có thể mua. | Chưa đo | — | — | — | — | — | — |
+| 04.01 | **Sáu quầy bán** · Mở từng quầy, kiểm tra đúng danh mục, giá và số lượng có thể mua. | Nền 7e72773 | Mở đủ 6 quầy bằng F, 202/23/51/24/28/2 dòng theo thứ tự vũ khí, vật liệu, trang bị, tiếp tế, y tế, linh tinh. Mẫu súng khóa cấp 1, thêm được ở cấp 2. | ShopService, Strings, DevCollectibleIcons, DevShopIconData, xuat-hang-demo | Đã bổ sung 74 tên thiếu. Giữ 283 mã và 46 phụ kiện thật ngoài bảng cùng súng mẫu. 74 phụ kiện chưa ghép mẫu chỉ giao dịch theo phiếu GĐ4.1. | [Phiếu](../demos/GD4-tich-hop-04.01.md) | 7e72773 | Codex đạt · CX-043 |
 | 04.02 | **Giỏ mua** · Thêm, bớt, thanh toán rồi thử thiếu tiền hoặc đầy túi. Đối chiếu tiền và đồ. | Chưa đo | — | — | — | — | — | — |
 | 04.03 | **NPC thu mua** · Đặt đồ vào ngăn chờ, lấy lại, đóng mở rồi bán. Kiểm tra khôi phục và số tiền nhận. | Chưa đo | — | — | — | — | — | — |
 

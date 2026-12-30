@@ -15,9 +15,18 @@ local collectibles: State = { attempted = false }
 local materials: State = { attempted = false }
 local ammunition: State = { attempted = false }
 local equipment: State = { attempted = false }
+local shop: State = { attempted = false }
+local ShopData = require(script.Parent.DevShopIconData)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local byItem: { [string]: string } = {}
 for _, entry in Data.list do
 	byItem[entry.def.id] = entry.code
+end
+
+for _, entry in Items.shopEntries do
+	if not byItem[entry.id] and not Icons.itemKey(entry.id) and ShopData.byCode[entry.code] ~= nil then
+		byItem[entry.id] = entry.code
+	end
 end
 
 export type Art = { content: Content, offset: Vector2, size: Vector2 }
@@ -33,11 +42,13 @@ local function artFor(code: string): Art?
 		then require(script.Parent.DevEquipmentIconData)
 		elseif isAmmo then require(script.Parent.DevAmmoIconData)
 		elseif isMaterialOrCash then require(script.Parent.DevMaterialIconData)
+		elseif ShopData.byCode[code] ~= nil then ShopData
 		else require(script.Parent.DevCollectibleIconData)
 	local state = if gear
 		then equipment
 		elseif isAmmo then ammunition
 		elseif isMaterialOrCash then materials
+		elseif ShopData.byCode[code] ~= nil then shop
 		else collectibles
 	local tileIndex = (data.byCode :: { [string]: number })[code]
 	if tileIndex == nil then
