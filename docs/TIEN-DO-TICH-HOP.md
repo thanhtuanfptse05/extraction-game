@@ -1,13 +1,13 @@
 # Tiến độ tích hợp Extraction Game
 
-**1/97 mục đã được Tuán nghiệm thu · 1,0%**　|　96 chưa bắt đầu · 0 hoãn
+**2/97 mục đã được Tuán nghiệm thu · 2,1%**　|　95 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 19:57 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 20:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
 - **01.01 đã được Tuán nghiệm thu** theo CX-036. [Phiếu hồ sơ](demos/GD4-tich-hop-01.01.md) · 798/798 Lune, ba điểm xuất hiện đạt trong Studio.
-- Tiếp theo 01.02 · Giao dịch. [DEV-01](tasks/GD4-luu-ben-Dev.md) chờ kiểm tra riêng trên Dev.
+- [01.02 · Giao dịch](demos/GD4-tich-hop-01.02.md) đã được Tuán duyệt theo CX-037. [DEV-01](tasks/GD4-luu-ben-Dev.md) chờ kiểm tra riêng trên Dev.
 
 ## Kế hoạch tổng thể
 
@@ -15,9 +15,9 @@ Cập nhật 30/12/2026, 19:57 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Tiếp theo 01.02 |
+| C | Tích hợp và nghiệm thu từng mục | Tiếp theo 01.03 |
 | D | Xử lý xung đột và thống nhất | Chưa bắt đầu |
-| E | Kiểm thử và bảo vệ phiên bản | Đã thử 01.01 |
+| E | Kiểm thử và bảo vệ phiên bản | Đã thử 01.01 và 01.02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
@@ -26,7 +26,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Nhóm | Hạng mục | Tuán đã duyệt | Tiến độ | Trạng thái |
 |---|---|---:|---:|---|
-| 01 | Nền game và dữ liệu | 1/7 | 14,3% | Tiếp theo 01.02 |
+| 01 | Nền game và dữ liệu | 2/7 | 28,6% | Tiếp theo 01.03 |
 | 02 | Chiến đấu và súng | 0/8 | 0% | Chưa bắt đầu |
 | 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
@@ -43,12 +43,14 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **1/97** | **1,0%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **2/97** | **2,1%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 20:00 | 01.02 | Tuán duyệt, chuyển sang 01.03. |
+| 30/12/2026, 19:59 | 01.02 | Play đạt 9/9 ca và 5 lệnh chuyển đồ. Chờ Tuán nghiệm thu. |
 | 30/12/2026, 19:57 | 01.01 | Tuán duyệt. Tách DEV-01 và chuyển 01.02. |
 | 30/12/2026, 19:55 | 01.01 | Đã sửa 01.01-A. Ba điểm đúng, giữ 137 tiền và 10 UID. Chờ chốt phạm vi kết nối mới. |
 | 30/12/2026, 19:52 | 01.01 | Tái hiện lỗi vị trí hai lần. Tuán duyệt sửa và thử lại ba điểm. |
@@ -68,6 +70,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `b86a518` | 01.01 đã duyệt | 1/7 mục nhóm 01 | Git cục bộ và `../BACKUP-EXTRACTION/01.01-b86a518.bundle` (cần nền 3d4cbff) |
 | 30/12/2026 | `3d4cbff` | Nền trước tích hợp và bản sao các worktree | Chưa có | `../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/` tính từ gốc worktree |
 
 Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cùng ổ C vẫn có rủi ro khi hỏng ổ.
