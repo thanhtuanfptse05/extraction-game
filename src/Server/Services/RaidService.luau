@@ -39,6 +39,7 @@ local DownService = require(script.Parent.DownService)
 local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
+local QuestService = require(script.Parent.QuestService)
 local TransactionService = require(script.Parent.TransactionService)
 local VitalsService = require(script.Parent.VitalsService)
 
@@ -95,6 +96,20 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		DownService.extracted(player)
 	else
 		DownService.died(player)
+	end
+	if outcome == "extracted" then
+		local invNow = InventoryService.get(player)
+		if invNow then
+			local layout = MapService.layout()
+			QuestService.onRaidExtract(
+				player,
+				InventoryService.startTotals(player),
+				Inventory.totals(invNow),
+				if layout then layout.id else nil
+			)
+		end
+	else
+		QuestService.onRaidDeath(player)
 	end
 	DataService.raidEnded(player, outcome)
 	if outcome == "extracted" then

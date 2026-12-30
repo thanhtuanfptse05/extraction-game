@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**34/97 mục đạt (Tuán duyệt 6, Codex kiểm 28 theo CX-043) · 35,1%**　|　0 đang thử · 63 chưa bắt đầu · 0 hoãn
+**34/97 mục đạt (Tuán duyệt 6, Codex kiểm 28 theo CX-043) · 35,1%**　|　1 chờ quyết định · 62 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 00:02 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 00:09 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- 31/12/2026, 00:09 · 06.01 chờ Tuán chốt cách tính khi đã nhận gói trước nhiệm vụ. HUD còn 0/1, NPC không cấp lại. Chưa sửa luật và chưa tính đạt. [Phiếu](demos/GD4-tich-hop-06.01.md)
 
 - [05.08](demos/GD4-tich-hop-05.08.md) Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ.
 
@@ -81,7 +83,7 @@ Cập nhật 31/12/2026, 00:02 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.08 |
+| C | Tích hợp và nghiệm thu từng mục | Chờ quyết định 06.01 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -97,7 +99,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
-| 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
+| 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chờ quyết định 06.01 |
 | 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |

@@ -1,0 +1,334 @@
+{
+ "shops": [
+  {
+   "op": "",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"locked\":true,\"level\":1,\"id\":\"weapons\",\"money\":450}"
+  },
+  {
+   "op": "add",
+   "arg": "wpn_pistol_sample",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"msg\":\"changed\",\"locked\":true,\"level\":1,\"id\":\"weapons\",\"money\":450}"
+  },
+  {
+   "op": "add",
+   "arg": "ammo_pistol_t1",
+   "count": 23,
+   "r": "{\"total\":11,\"cap\":20,\"locked\":true,\"level\":1,\"id\":\"weapons\",\"money\":450}"
+  },
+  {
+   "op": "confirm",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"msg\":\"success\",\"locked\":true,\"level\":1,\"id\":\"weapons\",\"money\":439}"
+  },
+  {
+   "op": "close",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"msg\":\"success\",\"locked\":true,\"level\":1,\"id\":\"weapons\",\"money\":439}"
+  },
+  {
+   "op": "",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"locked\":false,\"level\":2,\"id\":\"weapons\",\"money\":1939}"
+  },
+  {
+   "op": "add",
+   "arg": "wpn_pistol_sample",
+   "count": 1,
+   "r": "{\"total\":300,\"cap\":20,\"locked\":false,\"level\":2,\"id\":\"weapons\",\"money\":1939}"
+  },
+  {
+   "op": "close",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":300,\"cap\":20,\"locked\":false,\"level\":2,\"id\":\"weapons\",\"money\":1939}"
+  },
+  {
+   "op": "",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"locked\":false,\"level\":3,\"id\":\"weapons\",\"money\":1939}"
+  },
+  {
+   "op": "add",
+   "arg": "wpn_pistol_sample",
+   "count": 1,
+   "r": "{\"total\":300,\"cap\":20,\"locked\":false,\"level\":3,\"id\":\"weapons\",\"money\":1939}"
+  },
+  {
+   "op": "close",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":300,\"cap\":20,\"locked\":false,\"level\":3,\"id\":\"weapons\",\"money\":1939}"
+  },
+  {
+   "op": "",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"level\":1,\"id\":\"buyer\",\"money\":1939}"
+  },
+  {
+   "op": "add",
+   "arg": "ad6b95ad9752436e9b3dc57f6d6897c8",
+   "count": 1,
+   "r": "{\"total\":80,\"cap\":20,\"level\":1,\"id\":\"buyer\",\"money\":1939}"
+  },
+  {
+   "op": "confirm",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"msg\":\"success\",\"level\":1,\"id\":\"buyer\",\"money\":2019}"
+  },
+  {
+   "op": "close",
+   "arg": "",
+   "count": 1,
+   "r": "{\"total\":0,\"cap\":20,\"msg\":\"success\",\"level\":1,\"id\":\"buyer\",\"money\":2019}"
+  }
+ ],
+ "daily": [
+  {
+   "op": "accept",
+   "id": "q_daily_loot",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     },
+     "pinned": "q_daily_loot",
+     "active": {
+      "q_daily_loot": {
+       "period": "2026-12-30",
+       "counts": [],
+       "acceptedAt": 1798650285
+      }
+     }
+    },
+    "money": 1350,
+    "kit": false,
+    "xp": 420,
+    "mail": 1
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_daily_loot",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "active": [],
+     "repeatables": {
+      "q_daily_loot": {
+       "lastPeriod": "2026-12-30"
+      }
+     },
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     }
+    },
+    "money": 1750,
+    "kit": false,
+    "xp": 520,
+    "mail": 1
+   }
+  },
+  {
+   "op": "accept",
+   "id": "q_daily_loot",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "active": [],
+     "repeatables": {
+      "q_daily_loot": {
+       "lastPeriod": "2026-12-30"
+      }
+     },
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     }
+    },
+    "money": 1750,
+    "kit": false,
+    "xp": 520,
+    "mail": 1
+   }
+  },
+  {
+   "op": "accept",
+   "id": "q_weekly_combat",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "active": {
+      "q_weekly_combat": {
+       "period": "W:2026-12-28",
+       "counts": [],
+       "acceptedAt": 1798650288
+      }
+     },
+     "repeatables": {
+      "q_daily_loot": {
+       "lastPeriod": "2026-12-30"
+      }
+     },
+     "pinned": "q_weekly_combat",
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     }
+    },
+    "money": 1750,
+    "kit": false,
+    "xp": 520,
+    "mail": 1
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_weekly_combat",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "active": [],
+     "repeatables": {
+      "q_weekly_combat": {
+       "lastPeriod": "W:2026-12-28"
+      },
+      "q_daily_loot": {
+       "lastPeriod": "2026-12-30"
+      }
+     },
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     }
+    },
+    "money": 2950,
+    "kit": false,
+    "xp": 920,
+    "mail": 1
+   }
+  },
+  {
+   "op": "accept",
+   "id": "q_weekly_combat",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "active": [],
+     "repeatables": {
+      "q_weekly_combat": {
+       "lastPeriod": "W:2026-12-28"
+      },
+      "q_daily_loot": {
+       "lastPeriod": "2026-12-30"
+      }
+     },
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     }
+    },
+    "money": 2950,
+    "kit": false,
+    "xp": 920,
+    "mail": 1
+   }
+  }
+ ],
+ "npc": [
+  {
+   "op": "accept",
+   "id": "q_sample_weapons_rep",
+   "s": {
+    "q": {
+     "unlocks": {
+      "traders_and_repeatables": true
+     },
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true,
+      "q_start_03": true,
+      "q_start_04": true
+     },
+     "pinned": "q_sample_weapons_rep",
+     "active": {
+      "q_sample_weapons_rep": {
+       "counts": [],
+       "acceptedAt": 1798650450
+      }
+     }
+    },
+    "kit": false,
+    "mail": 2,
+    "capacity": 20,
+    "xp": 420,
+    "occupied": 1,
+    "money": 1339
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_sample_weapons_rep",
+   "s": {
+    "q": {
+     "unlocks": {
+      "wpn_pistol_sample": true,
+      "traders_and_repeatables": true
+     },
+     "active": [],
+     "standing": {
+      "weapons": 2
+     },
+     "done": {
+      "q_start_02": true,
+      "q_sample_weapons_rep": true,
+      "q_start_04": true,
+      "q_start_01": true,
+      "q_start_03": true
+     }
+    },
+    "kit": false,
+    "mail": 2,
+    "capacity": 20,
+    "xp": 600,
+    "occupied": 2,
+    "money": 1939
+   }
+  }
+ ]
+}

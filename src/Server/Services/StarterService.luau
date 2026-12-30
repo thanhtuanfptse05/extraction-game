@@ -27,6 +27,7 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local QuestService = require(script.Parent.QuestService)
 local TransactionService = require(script.Parent.TransactionService)
 
 local StarterService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
@@ -146,6 +147,7 @@ local function claim(player: Player)
 	end
 	data.racks = racks
 	InventoryService.changed(player)
+	QuestService.recordBaseAction(player, "claim_starter")
 	if mailed > 0 then
 		Log.info(`{player.Name}: gói khởi đầu, {mailed} chồng không vừa balo vào hòm nhận đồ`)
 	end

@@ -10,8 +10,10 @@ local Config = require(Shared.Config.Inventory)
 local Items = require(Shared.Data.Items)
 local Travel = require(Shared.Util.Travel)
 local Places = require(Shared.Config.Places)
+local Quests = require(Shared.Util.Quests)
 local Data = require(script.Parent.DataService)
 local Bags = require(script.Parent.InventoryService)
+local QuestService = require(script.Parent.QuestService)
 local Transactions = require(script.Parent.TransactionService)
 local Service = { Places = { "base" } }
 local stalls =
@@ -30,9 +32,14 @@ local function near(player: Player, part: BasePart): boolean
 		and not Data.isTraveling(player)
 end
 local function level(player: Player, id: string): number
-	-- TẠM: set on the server to try the locked item before GĐ4.2.
-	local rank = player:GetAttribute("ShopLevel_" .. id)
-	return if rank == 2 or rank == 3 then rank else 1
+	local data = Data.get(player)
+	local standing = if data then Quests.standing(data, id) else 1
+	-- Cho phép thuộc tính Dev ghi đè cao hơn khi test trong Studio.
+	local attr = player:GetAttribute("ShopLevel_" .. id)
+	if game:GetService("RunService"):IsStudio() and (attr == 2 or attr == 3) and attr > standing then
+		return attr
+	end
+	return standing
 end
 local function send(player: Player, s: Session, message: string?)
 	local data = Data.get(player)
@@ -197,6 +204,7 @@ local function action(player: Player, token: any, op: any, arg: any, count: any)
 		if done then
 			if op == "confirm" then
 				table.clear(s.cart)
+				QuestService.recordBaseAction(player, if selling then "sell_item" else "buy_item")
 			end
 			Bags.changed(player)
 			send(player, s, if op == "confirm" then "success" else nil)

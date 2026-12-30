@@ -201,6 +201,16 @@ local list: { Types.ItemDef } = {
 		stack = 10,
 		rank = 1,
 	},
+	-- Đồ nhiệm vụ mẫu GĐ4.2 (D-074): mang tới khu nhiệm vụ trên map, không bán/xóa được.
+	{
+		id = "item_quest_beacon",
+		kind = "quest",
+		nameKey = "item.item_quest_beacon.name",
+		weight = 0.4,
+		value = 0,
+		stack = 1,
+		rank = 1,
+	},
 	{
 		id = "item_cash_bundle",
 		kind = "cash",

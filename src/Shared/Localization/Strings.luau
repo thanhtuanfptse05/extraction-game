@@ -3737,4 +3737,8 @@ for key, entry in require("./RoomMechanicsStrings") do
 	Strings[key] = entry
 end
 
+for key, entry in require("./QuestStrings") do
+	Strings[key] = entry
+end
+
 return table.freeze(Strings)

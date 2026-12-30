@@ -100,6 +100,11 @@ local Base = {
 					at = { x = -8, z = -68 },
 					tag = BaseMarkers.Tags.StarterNpc,
 				},
+				{
+					id = "quest_board",
+					nameKey = "npc.quest_board",
+					at = { x = 8, z = -68 },
+				},
 			},
 		},
 		{

@@ -1,0 +1,146 @@
+{
+ "quest": [
+  {
+   "op": "accept",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": [],
+     "pinned": "q_start_01",
+     "active": {
+      "q_start_01": {
+       "counts": [],
+       "acceptedAt": 1798650418
+      }
+     }
+    },
+    "kit": true,
+    "mail": 1,
+    "capacity": 6,
+    "xp": 0,
+    "occupied": 0,
+    "money": 0
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": {
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "kit": false,
+    "mail": 1,
+    "capacity": 20,
+    "xp": 50,
+    "occupied": 7,
+    "money": 150
+   }
+  },
+  {
+   "op": "accept",
+   "id": "q_start_02",
+   "s": {
+    "q": {
+     "done": {
+      "q_start_01": true
+     },
+     "pinned": "q_start_02",
+     "active": {
+      "q_start_02": {
+       "counts": [],
+       "acceptedAt": 1798650428
+      }
+     }
+    },
+    "kit": false,
+    "mail": 1,
+    "capacity": 20,
+    "xp": 50,
+    "occupied": 7,
+    "money": 150
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_start_02",
+   "s": {
+    "q": {
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "kit": false,
+    "mail": 2,
+    "capacity": 20,
+    "xp": 150,
+    "occupied": 20,
+    "money": 450
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_start_02",
+   "s": {
+    "q": {
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "kit": false,
+    "mail": 2,
+    "capacity": 20,
+    "xp": 150,
+    "occupied": 20,
+    "money": 450
+   }
+  }
+ ],
+ "badge": [
+  {
+   "label": "full-20",
+   "v": {
+    "q": {
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "kit": false,
+    "mail": 2,
+    "capacity": 20,
+    "xp": 150,
+    "occupied": 20,
+    "money": 450
+   },
+   "r": "{\"visible\":true,\"toast\":\"Có 1 món mới gửi vào Hòm nhận đồ trong phòng riêng.\",\"count\":\"Hòm nhận đồ (2)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+  },
+  {
+   "label": "repeat-20",
+   "v": {
+    "q": {
+     "done": {
+      "q_start_02": true,
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "kit": false,
+    "mail": 2,
+    "capacity": 20,
+    "xp": 150,
+    "occupied": 20,
+    "money": 450
+   },
+   "r": "{\"visible\":true,\"toast\":\"Có 1 món mới gửi vào Hòm nhận đồ trong phòng riêng.\",\"count\":\"Hòm nhận đồ (2)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+  }
+ ]
+}

@@ -218,6 +218,18 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Chủ phòng dời hoặc xoay một món trên lưới phòng (D-018). turn: số lần xoay 90 độ.
 	LearnBlueprint = { direction = "toServer", args = { "from: string", "key: number", "uid: string" }, rate = 4 },
 	BenchRepair = { direction = "toServer", args = { "from: string", "key: string | number" }, rate = 4 },
+	-- Hệ thống nhiệm vụ (GĐ4.2, CX-020).
+	-- QuestOpen: xin mở Bảng Nhiệm Vụ (chỉ căn cứ, server kiểm khoảng cách).
+	QuestOpen = { direction = "toServer", args = {}, rate = 3 },
+	-- QuestAction: thao tác "accept" | "claim" | "reclaim" | "abandon" | "pin" | "sync".
+	-- Ở trận chỉ nhận "pin" và "sync"; thao tác nhận/trả/nhận lại/hủy chỉ ở căn cứ gần Bảng Nhiệm Vụ.
+	QuestAction = {
+		direction = "toServer",
+		args = { "action: string", "questId: string?" },
+		rate = 8,
+	},
+	-- Trạng thái nhiệm vụ gửi cho client (đang làm, đã xong, quan hệ, ghim, nhiệm vụ bàn cấp 3, openBoard).
+	QuestState = { direction = "toClient", args = { "state: table" } },
 	MailboxCount = { direction = "toClient", args = { "count: number", "justAdded: number" } },
 	RoomUpgrade = { direction = "toServer", args = {}, rate = 2 },
 	CraftAction = {

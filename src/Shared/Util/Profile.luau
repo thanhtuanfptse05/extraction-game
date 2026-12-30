@@ -64,11 +64,22 @@ export type Progress = {
 	skills: { [string]: number },
 }
 
--- Nhiệm vụ (D-016): đang làm (đếm theo từng mục tiêu) và đã xong.
-export type QuestState = { counts: { [string]: number } }
+-- Nhiệm vụ (D-016, GĐ4.2): đang làm (đếm theo từng mục tiêu), đã xong, quan hệ NPC, chu kỳ lặp và ghim HUD.
+export type QuestState = {
+	counts: { [string]: number },
+	acceptedAt: number?,
+	period: string?,
+}
+export type RepeatableRecord = {
+	lastPeriod: string,
+}
 export type Quests = {
 	active: { [string]: QuestState },
 	done: { [string]: boolean },
+	standing: { [string]: number }?,
+	repeatables: { [string]: RepeatableRecord }?,
+	pinned: string?,
+	unlocks: { [string]: boolean }?,
 }
 
 -- Quyền nhận gói khởi đầu (D-012, D-051): người mới có sẵn một lần; mỗi lần chết thì bật,

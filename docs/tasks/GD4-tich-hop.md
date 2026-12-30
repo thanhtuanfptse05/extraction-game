@@ -83,7 +83,7 @@ gd4-nhiem-vu b72c146 · gd4-ky-nang 44f7e3f
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 06.01 | **Nhật ký J** · Nhận chuỗi hướng dẫn, chọn theo dõi, so tiến độ trên bảng và HUD. | Chưa đo | — | — | — | — | — | — |
+| 06.01 | **Nhật ký J** · Nhận chuỗi hướng dẫn, chọn theo dõi, so tiến độ trên bảng và HUD. | Nền 3c7e160 | Chờ quyết định | Xem phiếu | Đã lấy gói trước thì nhiệm vụ đầu còn 0/1 | [Phiếu](../demos/GD4-tich-hop-06.01.md) | 3c7e160 | CX-043 |
 | 06.02 | **Quan hệ NPC** · Thử nhiệm vụ lặp, mua bán và các mốc Xa lạ → Quen thuộc → Tin tưởng. | Chưa đo | — | — | — | — | — | — |
 | 06.03 | **Trả thưởng** · Hoàn thành khi túi đầy. Kiểm tra đồ về hòm nhận và không nhận hai lần. | Chưa đo | — | — | — | — | — | — |
 | 06.04 | **Nguồn XP** · So XP khi hạ địch, rút, trả nhiệm vụ và dùng sách. Chết không mất XP đã có. | Chưa đo | — | — | — | — | — | — |

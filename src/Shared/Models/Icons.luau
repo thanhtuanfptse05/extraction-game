@@ -88,6 +88,9 @@ Icons.ghosts = table.freeze({ rig = "gear_rig_standard" } :: { [string]: string 
 
 -- Khóa icon của một mã món: chính mã đó, hay mã bỏ đuôi cấp `_t<n>` hoặc `_sample` (đạn).
 function Icons.keyOf(id: string): string?
+	if id == "item_quest_beacon" then
+		return "item_usb_drive" -- TẠM: dùng chung icon tới khi có ảnh thiết bị tín hiệu riêng
+	end
 	if table.find(Icons.keys, id) then
 		return id
 	end

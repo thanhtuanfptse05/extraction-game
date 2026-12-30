@@ -28,6 +28,7 @@ local Stash = require(ReplicatedStorage.Shared.Util.Stash)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local QuestService = require(script.Parent.QuestService)
 local RoomService = require(script.Parent.RoomService)
 local TransactionService = require(script.Parent.TransactionService)
 
@@ -84,6 +85,9 @@ local function chestChanged(player: Player, target: Instance, view: any)
 	local chest = if uid and data then data.chests[uid] else nil
 	if chest then
 		Stash.save(chest, view.list)
+		if next(view.list) ~= nil then
+			QuestService.recordBaseAction(player, "stash_item")
+		end
 	end
 end
 
