@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 14/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 8 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 15/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 9 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -35,7 +35,7 @@ main · codex/gd4-sung-studio · PR 183
 | 02.05 | **Giáp và đạn** · So sát thương đầu, thân, xuyên giáp và giáp chặn. Kiểm tra hao độ bền. | Giáp cấp 3 | 12 ca đúng cấu hình | Phiếu và dữ liệu Studio | Không thấy lỗi | [Phiếu](../demos/GD4-tich-hop-02.05.md) | 559c872 | Codex đạt · CX-043 |
 | 02.06 | **Di chuyển** · Chạy, ngồi, lăn né, ngắm và thử khi cạn thể lực. Kiểm tra cả nút cảm ứng. | Nền b15abc1 | PC và chạm giả lập đạt | Touch/Widgets.luau | 02.06-A đạt lần 3 theo CX-044, chờ kiểm quyền Dev | [Phiếu](../demos/GD4-tich-hop-02.06.md) | b15abc1 | Codex đạt · CX-043 |
 | 02.07 | **Thương tích** · Gây chảy máu, đau, gãy xương và vết nặng trên hồ sơ thử. Kiểm tra biểu tượng và tác động. | Nền 8cfadba | 4 thương tích, choáng và chữa đạt | Chỉ hồ sơ kiểm thử | Không phát hiện lỗi trong phạm vi thử | [Phiếu](../demos/GD4-tich-hop-02.07.md) | 8cfadba | Codex đạt · CX-043 |
-| 02.08 | **Tài nguyên** · Xem Glock 17, M4A1 và các khẩu còn lại trên cả hai place. Ghi lỗi texture hoặc quyền trong Output. | Chưa đo | — | — | — | — | — | — |
+| 02.08 | **Tài nguyên** · Xem Glock 17, M4A1 và các khẩu còn lại trên cả hai place. Ghi lỗi texture hoặc quyền trong Output. | Nền b76be2a | 20/20 ở mỗi place, đã ghi lỗi | Hồ sơ đối chiếu | DEV-02 còn PBR và quyền trên Dev | [Phiếu](../demos/GD4-tich-hop-02.08.md) | b76be2a | Codex đạt · CX-043 |
 
 ## 03 · Vật phẩm và kinh tế
 
