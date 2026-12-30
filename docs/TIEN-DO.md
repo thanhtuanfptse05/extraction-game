@@ -1,13 +1,13 @@
 # Tiến độ và việc tiếp theo
 
-Tạm dừng 05.02 theo yêu cầu Tuán. Studio PC đã chế hoặc tháo thành công 6/6 mẫu, 5/6 icon tải được. Tiếp tục từ icon Bàn Chế Tạo rồi thử lại, chưa sang 05.03. [Phiếu](demos/GD4-tich-hop-05.02.md) · 05.01 đã lưu tại `58c82d2`.
+[05.02](demos/GD4-tich-hop-05.02.md) đạt theo CX-043. Studio tải 6/6 icon và trả đúng kết quả 6/6 mẫu chế hoặc tháo. Kiểm đủ công thức bậc 1–6.
 
 [05.01](demos/GD4-tich-hop-05.01.md) đạt theo CX-043. B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu.
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **30/12/2026, 23:23** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **30/12/2026, 23:47** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
 

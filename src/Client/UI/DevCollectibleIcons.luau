@@ -14,6 +14,7 @@ type State = { content: Content?, attempted: boolean }
 local collectibles: State = { attempted = false }
 local materials: State = { attempted = false }
 local ammunition: State = { attempted = false }
+local room: State = { attempted = false }
 local equipment: State = { attempted = false }
 local shop: State = { attempted = false }
 local ShopData = require(script.Parent.DevShopIconData)
@@ -38,14 +39,16 @@ local function artFor(code: string): Art?
 	local isMaterialOrCash = string.match(code, "^[MN]%d+$") ~= nil
 	local isAmmo = string.sub(code, 1, 5) == "ammo_"
 	local gear = string.match(code, "^[a-z]") ~= nil and not isAmmo
-	local data = if gear
-		then require(script.Parent.DevEquipmentIconData)
+	local data = if code == "ui_room_bench"
+		then require(script.Parent.DevRoomIconData)
+		elseif gear then require(script.Parent.DevEquipmentIconData)
 		elseif isAmmo then require(script.Parent.DevAmmoIconData)
 		elseif isMaterialOrCash then require(script.Parent.DevMaterialIconData)
 		elseif ShopData.byCode[code] ~= nil then ShopData
 		else require(script.Parent.DevCollectibleIconData)
-	local state = if gear
-		then equipment
+	local state = if code == "ui_room_bench"
+		then room
+		elseif gear then equipment
 		elseif isAmmo then ammunition
 		elseif isMaterialOrCash then materials
 		elseif ShopData.byCode[code] ~= nil then shop

@@ -76,6 +76,7 @@ def main():
         7,
         output / "DevMaterialIconData.luau",
     )
+    write_atlas([("ui_room_bench", assets / "ui_room_bench.png")], 1, output / "DevRoomIconData.luau", tile=64)
     groups = ("do-tieu-hao", "giap-mu", "balo", "tui-nguc", "bo-sua", "do-nem")
     equipment = [(p.stem, p) for group in groups for p in sorted((assets / group).glob("*.png"))]
     assert len(equipment) == len(dict(equipment)) == 132

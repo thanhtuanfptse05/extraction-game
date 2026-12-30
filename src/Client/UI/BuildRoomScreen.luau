@@ -349,6 +349,8 @@ function BuildRoomScreen.create(actions: Actions)
 					icon.ImageRectOffset = atlas.offset
 					icon.ImageRectSize = atlas.size
 				elseif image then
+					icon.ImageRectSize = Vector2.zero
+					icon.ImageRectOffset = Vector2.zero
 					icon.Image = image
 				end
 			end
