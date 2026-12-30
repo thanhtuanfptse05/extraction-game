@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Tuán đã duyệt 4/97 mục. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Tuán đã duyệt 5/97 mục. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Chỉ chuyển mục khi Tuán duyệt. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -18,7 +18,7 @@ main · GĐ0–3
 | 01.02 | **Giao dịch** · Thử thao tác hai lần liên tiếp và khi thiếu tiền. Không trừ hai lần, không nhân đồ. | 5 lệnh, 2 lần chuyển. 9/9 ca đạt | Chưa ghép nhánh khác | Chỉ tài liệu và bằng chứng | Không thấy lỗi giao dịch | [Phiếu](../demos/GD4-tich-hop-01.02.md) | b86a518 | Tuán duyệt 30/12 · CX-037 |
 | 01.03 | **Gói khởi đầu** · Dùng hồ sơ thử mới, nhận gói rồi vào lại. Đối chiếu điều kiện nhận lại. | Đạt 9/9 ca Starter và Studio PC, giữ 42 mã đồ riêng | Chưa ghép nhánh khác | Chỉ tài liệu và bằng chứng | Không thấy lỗi cấp gói | [Phiếu](../demos/GD4-tich-hop-01.03.md) | abddeaf | Tuán duyệt 30/12 · CX-038 |
 | 01.04 | **Kho và phòng** · Cất, lấy, treo đồ lên giá rồi vào lại phòng. Kiểm tra đúng món và số lượng. | 48/48 ca liên quan, giữ đủ ba mã vật phẩm trong Studio | Chưa ghép nhánh khác | Tài liệu và bằng chứng | Không thấy lỗi kho và giá | [Phiếu](../demos/GD4-tich-hop-01.04.md) | 1e75d58 | Tuán duyệt 30/12 · CX-039 |
-| 01.05 | **Túi đồ** · Di chuyển, tách, gộp, trang bị và tháo đồ. Thử khi đầy túi. | Chưa đo | — | — | — | — | — | — |
+| 01.05 | **Túi đồ** · Di chuyển, tách, gộp, trang bị và tháo đồ. Thử khi đầy túi. | Thao tác đạt, lỗi ảnh 20 ô | 19 mốc khớp, 20/20 ô hiện tên khi ảnh lỗi | Cell.luau | 01.05-A, đã thử lại theo CX-040 | [Phiếu](../demos/GD4-tich-hop-01.05.md) | a81dd6e | Tuán duyệt 30/12 · CX-041 |
 | 01.06 | **Lục đồ** · Mở hòm và xác địch, lấy từng phần rồi mở lại. Đồ đã lấy không xuất hiện lần nữa. | Chưa đo | — | — | — | — | — | — |
 | 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Chưa đo | — | — | — | — | — | — |
 

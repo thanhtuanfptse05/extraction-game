@@ -65,6 +65,28 @@ export type Cell = {
 
 local Cell = {}
 
+-- Studio có thể đổi IsLoaded mà không phát tín hiệu. Dùng chung một lượt kiểm tra
+-- cho các ô có cả ảnh lẫn tên, chỉ cập nhật nhãn khi trạng thái ảnh thay đổi.
+local watched: { [ImageLabel]: (boolean) -> () } = {}
+local checking = false
+
+local function watch(icon: ImageLabel, update: (boolean) -> ())
+	watched[icon] = update
+	if checking then
+		return
+	end
+	checking = true
+	task.defer(function()
+		while next(watched) do
+			task.wait(0.2)
+			for image, sync in watched do
+				sync(image.IsLoaded)
+			end
+		end
+		checking = false
+	end)
+end
+
 local CHIP = 18 -- ô số cấp (bản vẽ: 18 px, bo 5, viền 2)
 -- Mác khóa vàng góc trên phải (bản vẽ GĐ2.6-1b ô 4): thẻ chữ nhật nhỏ có đầu nhọn bên phải và lỗ tròn, không
 -- phải hình thoi to (lượt chụp PC 23/12).
@@ -238,7 +260,7 @@ function Cell.create(options: Options): Cell
 	icon.Visible = false
 	icon.Parent = face
 
-	-- Chưa có icon thì hiện tên món (TẠM, tới khi có icon) trong chỗ trống giữa chữ góc và số chồng,
+	-- Khi ảnh chưa tải xong hoặc bị từ chối, hiện tên món trong chỗ trống giữa chữ góc và số chồng,
 	-- tối đa hai dòng, dài hơn thì cắt bằng dấu ba chấm; chỗ trống quá thấp thì ẩn (Style.cellNameBox).
 	local nameLabel = Label.create({
 		name = "ItemName",
@@ -499,6 +521,15 @@ function Cell.create(options: Options): Cell
 		return state == Enum.GuiState.Hover or state == Enum.GuiState.Press
 	end
 
+	local loaded = false
+	local function syncName(ready: boolean)
+		if loaded ~= ready then
+			loaded = ready
+			nameLabel.instance.Visible = not ready
+			nameLabel.setKey(if view and not ready then view.nameKey else nil)
+		end
+	end
+
 	local function refresh()
 		local current = view
 		local look = Style.cell({
@@ -528,7 +559,10 @@ function Cell.create(options: Options): Cell
 		local image = if current then current.image else nil
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
-		icon.Image = image or (if ghostShown then ghost else nil) or ""
+		local source = image or (if ghostShown then ghost else nil) or ""
+		if icon.Image ~= source then
+			icon.Image = source
+		end
 		icon.Visible = image ~= nil or ghostShown
 		icon.ImageColor3 = if ghostShown then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
 		if ghostShown then
@@ -559,12 +593,25 @@ function Cell.create(options: Options): Cell
 		if chipNumber ~= nil then
 			top = math.max(top, size.stroke + 2 + CHIP + size.cellNameGap)
 		end
-		local fits = height - top - box.bottom >= box.textSize
+		-- Ô đạn có cả cấp lẫn số lượng. Tận dụng khoảng đệm giữa hai nhãn.
+		local bottom = box.bottom
+		if chipNumber ~= nil and height - top - bottom < box.textSize then
+			top -= size.cellNameGap
+			bottom -= size.cellNameGap
+		end
+		local fits = height - top - bottom >= box.textSize
 		nameLabel.instance.Position = UDim2.fromOffset(box.side, top)
-		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + box.bottom))
+		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + bottom))
 		nameLabel.instance.TextSize = box.textSize
-		nameLabel.instance.Visible = current ~= nil and image == nil and fits
-		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
+		loaded = image ~= nil and icon.IsLoaded
+		if fits and current and current.nameKey and image then
+			watch(icon, syncName)
+		else
+			watched[icon] = nil
+		end
+		local showName = fits and not loaded
+		nameLabel.instance.Visible = current ~= nil and showName
+		nameLabel.setKey(if current and showName then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil or countText ~= nil
 		local wear = if current then current.wear else nil
 		countLabel.setColor(
@@ -592,6 +639,9 @@ function Cell.create(options: Options): Cell
 		tag.Visible = current ~= nil and current.tagged == true
 	end
 
+	root.Destroying:Connect(function()
+		watched[icon] = nil
+	end)
 	root:GetPropertyChangedSignal("GuiState"):Connect(refresh)
 	local unsubscribe = Text.onLanguageChanged(refresh) -- số chồng định dạng theo ngôn ngữ
 	root.Destroying:Connect(unsubscribe)

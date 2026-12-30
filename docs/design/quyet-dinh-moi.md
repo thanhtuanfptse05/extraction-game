@@ -8,6 +8,8 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 
 | Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D (Claude điền) |
 |---|---|---|---|---|---|
+| CX-041 | 30/12/2026 | Nghiệm thu 01.05, triển khai và thử 01.06 | “oke duyệt 01.05, cập nhật tiến độ rồi tiếp tục triển khai và test 01.06 lục đồ đi.” | Tích hợp | |
+| CX-040 | 30/12/2026 | Duyệt sửa hiển thị 01.05-A và thử lại | “oke duyệt sửa lỗi 01.05-A, kiểm tra nguyên nhân không tải được icon rồi sửa và test lại 01.05 trong Studio đi.” | Tích hợp | |
 | CX-039 | 30/12/2026 | Nghiệm thu 01.04, triển khai và thử 01.05 | “oke duyệt 01.04, cập nhật tiến độ rồi tiếp tục triển khai và test 01.05 túi đồ đi.” | Tích hợp | |
 | CX-038 | 30/12/2026 | Nghiệm thu 01.03, triển khai và thử 01.04 | “oke duyệt 01.03, cập nhật tiến độ rồi tiếp tục triển khai và test 01.04 kho và phòng đi.” | Tích hợp | |
 | CX-037 | 30/12/2026 | Nghiệm thu 01.02, triển khai và thử 01.03 | “oke duyệt 01.02, cập nhật tiến độ rồi tiếp tục triển khai và test 01.03 gói khởi đầu đi.” | Tích hợp | |
