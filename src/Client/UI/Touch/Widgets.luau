@@ -107,12 +107,39 @@ local function icon(parent: GuiObject, sizeFraction: number): (ImageLabel, TextL
 	return image, glyph
 end
 
-local function setIconContent(image: ImageLabel, glyph: TextLabel, name: string)
-	local asset = (Config.icons :: any)[name] :: string?
-	image.Image = asset or ""
-	image.Visible = asset ~= nil
-	glyph.Text = if asset then "" else (GLYPHS[name] or "")
-	glyph.Visible = asset == nil
+-- Studio có thể đổi IsLoaded mà không phát tín hiệu. Theo dõi chung như Kit/Cell.
+local watched: { [ImageLabel]: TextLabel } = {}
+local checking = false
+
+local function refreshIcon(image: ImageLabel, glyph: TextLabel)
+	local fallback = image.Image == "" or not image.IsLoaded
+	if glyph.Visible ~= fallback then
+		glyph.Visible = fallback
+	end
+end
+
+local function bindIcon(image: ImageLabel, glyph: TextLabel): (string) -> ()
+	watched[image] = glyph
+	image.Destroying:Once(function()
+		watched[image] = nil
+	end)
+	if not checking then
+		checking = true
+		task.defer(function()
+			while next(watched) do
+				task.wait(0.2)
+				for iconImage, label in watched do
+					refreshIcon(iconImage, label)
+				end
+			end
+			checking = false
+		end)
+	end
+	return function(name: string)
+		glyph.Text = GLYPHS[name] or ""
+		image.Image = (Config.icons :: any)[name] or ""
+		refreshIcon(image, glyph)
+	end
 end
 
 -- Vành tiến độ đi theo chiều kim đồng hồ từ đỉnh (vành trọng lượng của balo, pin của đèn, kim quét lúc chờ).
@@ -211,7 +238,8 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	stroke.Parent = hit
 
 	local image, glyph = icon(hit, 0.55)
-	setIconContent(image, glyph, iconName)
+	local setIcon = bindIcon(image, glyph)
+	setIcon(iconName)
 
 	local sweep = Widgets.ring(hit, "Sweep", 3, 4)
 	sweep.frame.Visible = false
@@ -288,7 +316,7 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 			badge.TextStrokeTransparency = if light then 1 else 0
 		end,
 		setIcon = function(iconName2: string)
-			setIconContent(image, glyph, iconName2)
+			setIcon(iconName2)
 		end,
 	}
 end

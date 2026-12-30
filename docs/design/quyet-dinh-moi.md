@@ -8,6 +8,7 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 
 | Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D (Claude điền) |
 |---|---|---|---|---|---|
+| CX-044 | 30/12/2026 | Duyệt lần sửa thứ ba 02.06-A theo cách của túi đồ. | “oke duyệt sửa tiếp 02.06-A theo phương án của túi đồ, test lại trong Studio rồi cập nhật tiến độ và tiếp tục chạy liên tục đi.” | Theo CX-043 | |
 | CX-043 | 30/12/2026 | Chạy liên tục, lưu mốc từng lượt, báo lỗi hoặc việc cần Tuán. Khi nhận “chờ” thì dừng tại mốc kế tiếp. | “giờ cứ duyệt hết đi, đến đoạn nào lỗi hoặc là cần tôi thì báo lại. và sẽ có vài lúc kiểu vì sau khi tôi gửi tin này thì sẽ thành 1 phiên liên tục thì nếu tôi gửi kiểu tin nhắn chờ thì phải dừng ở mốc lượt tiếp để ko bị bỏ dở tiến độ hiện tại và sẵn sàng để làm tiếp” | Thay nhịp duyệt CX-032 | |
 | CX-042 | 30/12/2026 | Nghiệm thu 01.06, triển khai và thử 01.07 | “oke duyệt 01.06, cập nhật tiến độ rồi tiếp tục triển khai và test 01.07 hủy và bán đi.” | Tích hợp | |
 | CX-041 | 30/12/2026 | Nghiệm thu 01.05, triển khai và thử 01.06 | “oke duyệt 01.05, cập nhật tiến độ rồi tiếp tục triển khai và test 01.06 lục đồ đi.” | Tích hợp | |
