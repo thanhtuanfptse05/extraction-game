@@ -1,0 +1,122 @@
+[
+  {
+    "case": "bare",
+    "zone": "body",
+    "after": 60,
+    "hit": true,
+    "wear": 0,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": true,
+    "damage": 20
+  },
+  {
+    "case": "lower",
+    "zone": "body",
+    "after": 52,
+    "hit": true,
+    "wear": 8,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": false,
+    "damage": 11
+  },
+  {
+    "case": "equal",
+    "zone": "body",
+    "after": 50,
+    "hit": true,
+    "wear": 10,
+    "ammo": "ammo_rifle_t3",
+    "penetrated": true,
+    "damage": 16
+  },
+  {
+    "case": "higher",
+    "zone": "body",
+    "after": 48,
+    "hit": true,
+    "wear": 12,
+    "ammo": "ammo_rifle_t4",
+    "penetrated": true,
+    "damage": 20
+  },
+  {
+    "case": "last",
+    "zone": "body",
+    "after": 0,
+    "hit": true,
+    "wear": 1,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": false,
+    "damage": 11
+  },
+  {
+    "case": "broken",
+    "zone": "body",
+    "after": 0,
+    "hit": true,
+    "wear": 0,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": true,
+    "damage": 20
+  },
+  {
+    "case": "bare",
+    "zone": "head",
+    "after": 30,
+    "hit": true,
+    "wear": 0,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": true,
+    "damage": 30
+  },
+  {
+    "case": "lower",
+    "zone": "head",
+    "after": 22,
+    "hit": true,
+    "wear": 8,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": false,
+    "damage": 16.5
+  },
+  {
+    "case": "equal",
+    "zone": "head",
+    "after": 20,
+    "hit": true,
+    "wear": 10,
+    "ammo": "ammo_rifle_t3",
+    "penetrated": true,
+    "damage": 24
+  },
+  {
+    "case": "higher",
+    "zone": "head",
+    "after": 18,
+    "hit": true,
+    "wear": 12,
+    "ammo": "ammo_rifle_t4",
+    "penetrated": true,
+    "damage": 30
+  },
+  {
+    "case": "last",
+    "zone": "head",
+    "after": 0,
+    "hit": true,
+    "wear": 1,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": false,
+    "damage": 16.5
+  },
+  {
+    "case": "broken",
+    "zone": "head",
+    "after": 0,
+    "hit": true,
+    "wear": 0,
+    "ammo": "ammo_rifle_t2",
+    "penetrated": true,
+    "damage": 30
+  }
+]
