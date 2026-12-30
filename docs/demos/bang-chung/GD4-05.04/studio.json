@@ -1,0 +1,425 @@
+[
+ {
+  "money": 4999,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 1,
+  "size": {
+   "depth": 5,
+   "width": 6
+  },
+  "hist": 0
+ },
+ {
+  "money": 4999,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 1,
+  "size": {
+   "depth": 5,
+   "width": 6
+  },
+  "hist": 0
+ },
+ {
+  "money": 130000,
+  "errors": [],
+  "can": false,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 1,
+  "size": {
+   "depth": 5,
+   "width": 6
+  },
+  "hist": 0
+ },
+ {
+  "money": 125000,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 2,
+  "size": {
+   "depth": 6,
+   "width": 7
+  },
+  "hist": 1
+ },
+ {
+  "money": 110000,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 3,
+  "size": {
+   "depth": 7,
+   "width": 8
+  },
+  "hist": 2
+ },
+ {
+  "money": 75000,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 4,
+  "size": {
+   "depth": 8,
+   "width": 9
+  },
+  "hist": 3
+ },
+ {
+  "money": 0,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 5,
+  "size": {
+   "depth": 9,
+   "width": 10
+  },
+  "hist": 4
+ },
+ {
+  "money": 0,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 5,
+  "size": {
+   "depth": 9,
+   "width": 10
+  },
+  "hist": 4
+ },
+ {
+  "money": 0,
+  "errors": [],
+  "can": true,
+  "objects": [
+   {
+    "y": 5,
+    "uid": "ce01fc93-866e-4904-95ea-0365615af6c4",
+    "kind": "chest_basic",
+    "x": 1,
+    "turn": 0
+   },
+   {
+    "y": 5,
+    "uid": "66ddd3a4-9356-4fd0-a39c-8af50fbdebb5",
+    "kind": "bench_basic",
+    "x": 4,
+    "turn": 0
+   },
+   {
+    "y": 3,
+    "uid": "75511f00-40ac-43eb-9e92-47838584fb2d",
+    "kind": "bed_basic",
+    "x": 6,
+    "turn": 0
+   },
+   {
+    "y": 2,
+    "uid": "3f2cc44f-e7c6-4876-af57-0622ec1801d2",
+    "kind": "rack_basic",
+    "x": 1,
+    "turn": 0
+   }
+  ],
+  "free": [
+   1,
+   1,
+   0
+  ],
+  "cells": [],
+  "level": 5,
+  "size": {
+   "depth": 9,
+   "width": 10
+  },
+  "hist": 4
+ }
+]

@@ -216,6 +216,7 @@ local Remotes: { [string]: RemoteSpec } = {
 		},
 	},
 	-- Chủ phòng dời hoặc xoay một món trên lưới phòng (D-018). turn: số lần xoay 90 độ.
+	RoomUpgrade = { direction = "toServer", args = {}, rate = 2 },
 	CraftAction = {
 		direction = "toServer",
 		args = { "mode: string", "target: string", "action: string", "selection: string?", "count: number?" },

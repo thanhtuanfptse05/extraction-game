@@ -33,10 +33,12 @@ local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
 local RoomPlace = require(ReplicatedStorage.Shared.Util.RoomPlace)
 local RoomSession = require(ReplicatedStorage.Shared.Util.RoomSession)
+local RoomUpgrade = require(ReplicatedStorage.Shared.Util.RoomUpgrade)
 local Stash = require(ReplicatedStorage.Shared.Util.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
+local TransactionService = require(script.Parent.TransactionService)
 
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
@@ -56,6 +58,7 @@ local OBJECT = Color3.fromRGB(140, 144, 152)
 
 type Built = {
 	owner: number,
+	slot: number,
 	origin: Vector3,
 	width: number, -- stud
 	depth: number, -- stud
@@ -238,6 +241,7 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 	model:SetAttribute(Attributes.RoomOwner, owner)
 	local room: Built = {
 		owner = owner,
+		slot = slot,
 		origin = origin,
 		width = width,
 		depth = depth,
@@ -770,6 +774,56 @@ function RoomService:Start()
 		end
 		-- Gửi lại cho mọi người trong phòng (không hợp lệ thì máy chủ phòng đưa món về chỗ cũ theo bản này).
 		sendStateToRoom(player.UserId)
+	end)
+
+	-- Mảng 2 (D-018, CX-028 A1): nâng cấp Phòng riêng 5 bậc bằng Tiền, giữ nguyên đồ đã đặt.
+	Net.on("RoomUpgrade", function(player: Player)
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if
+			not humanoid
+			or humanoid.Health <= 0
+			or not RoomService.canUse(player)
+			or DataService.isTraveling(player)
+		then
+			return
+		end
+		local data = DataService.get(player)
+		local oldRoom = built[player.UserId]
+		if data == nil or oldRoom == nil then
+			return
+		end
+		local ok, reason, nextLv, price = RoomUpgrade.canUpgrade(data.room.level, data.money)
+		if not ok or nextLv == nil or price == nil then
+			if reason == "max_level" then
+				Net.event("Notice"):FireClient(player, { key = "room.upgrade_max" })
+			elseif reason == "no_money" and price then
+				Net.event("Notice"):FireClient(player, { key = "room.upgrade_no_money", args = { cost = price } })
+			end
+			return
+		end
+		local committed = TransactionService.run(player, "room_upgrade", {}, function(tx)
+			if data.money < price then
+				return false, "funds"
+			end
+			data.money -= price
+			tx:money(-price, `nâng cấp phòng riêng lên bậc {nextLv}`)
+			return true, nil
+		end, data)
+		if not committed then
+			return
+		end
+		data.room.level = nextLv
+		oldRoom.model:Destroy()
+		built[player.UserId] = build(player.UserId, oldRoom.slot, data)
+		local newSize = RoomGrid.size(nextLv)
+		sendStateToRoom(player.UserId)
+		Net.event("Notice"):FireClient(player, {
+			key = "room.upgraded",
+			args = { level = nextLv, w = newSize.width, d = newSize.depth },
+		})
+		Log.info(
+			`{player.Name}: nâng cấp phòng lên bậc {nextLv} ({newSize.width}x{newSize.depth}), phí {price}`
+		)
 	end)
 
 	Net.on("BedRest", function(player: Player, on: any)

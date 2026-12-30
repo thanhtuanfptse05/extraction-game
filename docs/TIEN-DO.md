@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+[05.04](demos/GD4-tich-hop-05.04.md) đạt theo CX-043. Nâng phòng 1–5 hết 130.000 tiền TẠM, giữ nguyên bốn đồ khi vào lại. Chặn thiếu tiền, ngoài phòng và nâng quá cấp.
+
 [05.03](demos/GD4-tich-hop-05.03.md) đạt theo CX-043. Sáu bàn lên cấp 2, năm bàn lên cấp 3. Chặn thiếu vật liệu, phòng chưa đủ cấp, công thức khóa, nhiệm vụ lặp và nâng quá mức.
 
 [05.02](demos/GD4-tich-hop-05.02.md) đạt theo CX-043. Studio tải 6/6 icon và trả đúng kết quả 6/6 mẫu chế hoặc tháo. Kiểm đủ công thức bậc 1–6.
@@ -9,7 +11,7 @@
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **30/12/2026, 23:48** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **30/12/2026, 23:53** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
 

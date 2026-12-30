@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 29/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 23 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 30/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 24 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -71,7 +71,7 @@ gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
 | 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Nền 0be645f | B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu. | CraftingService và phần ghép 0be645f | Đã sửa ghi cấp bàn khi đặt lỗi. Chưa thử lưu bền Dev. | [Phiếu](../demos/GD4-tich-hop-05.01.md) | 0be645f | Codex đạt · CX-043 |
 | 05.02 | **Sáu bàn chế** · So icon, cấp, vật liệu và công thức bậc 1–6. Chế một món ở mỗi bàn. | Nền 7ef09f5 | Studio tải 6/6 icon và trả đúng kết quả 6/6 mẫu chế hoặc tháo. Kiểm đủ công thức bậc 1–6. | RoomIcon, BuildRoomScreen, DevCollectibleIcons, DevRoomIconData, xuat-icon-studio.py | Studio thiếu quyền tải ảnh bàn. Dùng atlas từ PNG gốc. Quyền trên Dev chưa xác minh. | [Phiếu](../demos/GD4-tich-hop-05.02.md) | 7ef09f5 | Codex đạt · CX-043 |
 | 05.03 | **Nâng bàn** · Thử đủ ba cấp, kiểm tra điều kiện, vật liệu bị trừ và công thức mở thêm. | Nền 5338c92 | Sáu bàn lên cấp 2, năm bàn lên cấp 3. Chặn thiếu vật liệu, phòng chưa đủ cấp, công thức khóa, nhiệm vụ lặp và nâng quá mức. | Bằng chứng Studio và sổ theo dõi | CX-047 hoãn riêng cấp 3 Bàn Chế Tạo. Dùng hồ sơ giả đặt phòng cấp 2 để thử điều kiện. | [Phiếu](../demos/GD4-tich-hop-05.03.md) | 5338c92 | Codex đạt · CX-043 |
-| 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Chưa đo | — | — | — | — | — | — |
+| 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Nền da68169 | Nâng phòng 1–5 hết 130.000 tiền TẠM, giữ nguyên bốn đồ khi vào lại. Chặn thiếu tiền, ngoài phòng và nâng quá cấp. | Xem phiếu | Đã sửa ví trong RoomService, ghép RoomUpgrade, cấu hình, Remotes, chuỗi và test. 825/825 Lune, hai build và các cổng đạt. Thử qua remote theo phạm vi cơ chế CX-028, chưa có UI. | [Phiếu](../demos/GD4-tich-hop-05.04.md) | da68169 | Codex đạt · CX-043 |
 | 05.05 | **Bản vẽ** · Học từ balo hoặc kho, vào lại và thử học trùng. Kiểm tra quyền chế trước và sau học. | Chưa đo | — | — | — | — | — | — |
 | 05.06 | **Sửa đồ** · So chi phí sửa tại bàn và tự sửa cùng mức hỏng. Đối chiếu mức giảm trong cấu hình. | Chưa đo | — | — | — | — | — | — |
 | 05.07 | **Bàn nâng cấp** · Chỉ kiểm tra đặt được khung bàn. Công dụng chi tiết để sau. | Chưa đo | — | — | — | — | — | — |

@@ -186,7 +186,8 @@ return function(t)
 
 	t.test("bậc phòng chưa có số thì dùng bậc thấp hơn gần nhất", function()
 		local one = RoomGrid.size(1)
-		t.eq(RoomGrid.size(5).width, one.width)
+		local five = RoomGrid.size(5)
+		t.eq(RoomGrid.size(99).width, five.width)
 		t.eq(RoomGrid.size(0).width, one.width)
 	end)
 end

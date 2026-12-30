@@ -10,9 +10,21 @@
 export type Placement = { kind: string, x: number, y: number, turn: number }
 export type Cell = { x: number, y: number }
 
--- Cỡ lưới theo bậc phòng (D-018: nâng cấp cho rộng hơn, làm ở GĐ4). TẠM: bậc 1 rộng 6, sâu 5 ô (bản vẽ 3a).
+-- Cỡ lưới theo bậc phòng (D-018, CX-028: 5 bậc cơ bản, mọi số là TẠM).
 local levels: { [number]: { width: number, depth: number } } = {
 	[1] = { width = 6, depth = 5 },
+	[2] = { width = 7, depth = 6 },
+	[3] = { width = 8, depth = 7 },
+	[4] = { width = 9, depth = 8 },
+	[5] = { width = 10, depth = 9 },
+}
+
+-- Phí nâng cấp phòng (CX-028: chỉ tốn Tiền, khóa là bậc đích 2..5, mọi số là TẠM).
+local upgradeCosts: { [number]: number } = {
+	[2] = 5000,
+	[3] = 15000,
+	[4] = 35000,
+	[5] = 75000,
 }
 
 -- Ô trước cửa thang máy: không đặt món nào lên, để không chặn lối ra cửa (bản vẽ 3a, chú thích 2). Cửa và hòm nhận
@@ -88,6 +100,8 @@ local icons = {
 return table.freeze({
 	icons = table.freeze(icons),
 	levels = table.freeze(levels),
+	upgradeCosts = table.freeze(upgradeCosts),
+	maxLevel = 5, -- TẠM (CX-028)
 	doorCells = table.freeze(doorCells),
 	defaults = table.freeze(defaults),
 	cellSize = 4, -- TẠM: stud mỗi ô lưới
