@@ -1,0 +1,220 @@
+[
+ {
+  "op": "RoomBuildStation",
+  "args": [
+   "bench_gear",
+   1,
+   1,
+   0
+  ],
+  "v": {
+   "can": true,
+   "hist": 0,
+   "money": 0,
+   "helmet": [
+    "item_scrap_metal"
+   ]
+  },
+  "out": {
+   "can": true,
+   "hist": 1,
+   "money": 0,
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  }
+ },
+ {
+  "op": "BenchRepair",
+  "args": [
+   "equip",
+   "armor"
+  ],
+  "v": {
+   "can": true,
+   "hist": 1,
+   "money": 0,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    20,
+    40
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  },
+  "out": {
+   "can": true,
+   "hist": 1,
+   "money": 0,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    20,
+    40
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  }
+ },
+ {
+  "op": "BenchRepair",
+  "args": [
+   "equip",
+   "armor"
+  ],
+  "v": {
+   "can": true,
+   "hist": 1,
+   "money": 500,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    20,
+    40
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  },
+  "out": {
+   "can": true,
+   "hist": 2,
+   "money": 424,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  }
+ },
+ {
+  "op": "BenchRepair",
+  "args": [
+   "equip",
+   "armor"
+  ],
+  "v": {
+   "can": true,
+   "hist": 2,
+   "money": 424,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  },
+  "out": {
+   "can": true,
+   "hist": 2,
+   "money": 424,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  }
+ },
+ {
+  "op": "BenchRepair",
+  "args": [
+   "cell",
+   1
+  ],
+  "v": {
+   "can": false,
+   "hist": 2,
+   "money": 424,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  },
+  "out": {
+   "can": false,
+   "hist": 2,
+   "money": 424,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  }
+ },
+ {
+  "op": "BenchRepair",
+  "args": [
+   "cell",
+   1
+  ],
+  "v": {
+   "can": true,
+   "hist": 2,
+   "money": 424,
+   "helmet": [
+    "gear_helmet_t1",
+    0,
+    20
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  },
+  "out": {
+   "can": true,
+   "hist": 3,
+   "money": 352,
+   "helmet": [
+    "gear_helmet_t1",
+    18,
+    18
+   ],
+   "armor": [
+    "gear_armor_t1",
+    39,
+    39
+   ],
+   "bench": "b23e7bb4-0434-44f3-af24-70a8f7bfe073"
+  }
+ }
+]

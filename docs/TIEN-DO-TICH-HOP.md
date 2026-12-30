@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**31/97 mục đạt (Tuán duyệt 6, Codex kiểm 25 theo CX-043) · 32%**　|　0 đang thử · 66 chưa bắt đầu · 0 hoãn
+**32/97 mục đạt (Tuán duyệt 6, Codex kiểm 26 theo CX-043) · 33%**　|　0 đang thử · 65 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 23:57 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 23:59 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- [05.06](demos/GD4-tich-hop-05.06.md) Giáp 20/40 sửa thành 39/39 hết 76. Mũ hỏng 0/20 thành 18/18 hết 72. Chặn thiếu tiền, sửa lặp và ngoài phòng.
 
 - [05.05](demos/GD4-tich-hop-05.05.md) Bấm Dùng từ rương và balo học đúng một lần. Chế S1 hai lần không trừ thêm bản vẽ. 20/20 mã khớp.
 
@@ -75,7 +77,7 @@ Cập nhật 30/12/2026, 23:57 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.05 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.06 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -90,7 +92,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
-| 05 | Phòng và chế tạo | 5/8 | 62,5% | Đã kiểm 05.05 |
+| 05 | Phòng và chế tạo | 6/8 | 75% | Đã kiểm 05.06 |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
 | 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
@@ -103,12 +105,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **31/97** | **32%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **32/97** | **33%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 23:59 | 05.06 | Giáp 20/40 sửa thành 39/39 hết 76. Mũ hỏng 0/20 thành 18/18 hết 72. Chặn thiếu tiền, sửa lặp và ngoài phòng. |
 | 30/12/2026, 23:57 | 05.05 | Bấm Dùng từ rương và balo học đúng một lần. Chế S1 hai lần không trừ thêm bản vẽ. 20/20 mã khớp. |
 | 30/12/2026, 23:53 | 05.04 | Nâng phòng 1–5 hết 130.000 tiền TẠM, giữ nguyên bốn đồ khi vào lại. Chặn thiếu tiền, ngoài phòng và nâng quá cấp. |
 | 30/12/2026, 23:48 | 05.03 | Sáu bàn lên cấp 2, năm bàn lên cấp 3. Chặn thiếu vật liệu, phòng chưa đủ cấp, công thức khóa, nhiệm vụ lặp và nâng quá mức. |
