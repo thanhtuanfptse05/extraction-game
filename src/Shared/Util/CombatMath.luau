@@ -63,6 +63,12 @@ function CombatMath.shotDue(due: number, now: number, interval: number, toleranc
 	return true, math.max(due, now - math.max(0, FRAME_SLACK - interval)) + interval
 end
 
+-- Máy người chơi không bù thời gian trước lần bóp cò mới hoặc trong lúc giơ súng.
+-- Khi giữ cò, dùng giới hạn bù của máy chủ nhưng không bắn sớm vì độ trễ mạng.
+function CombatMath.clientShotDue(due: number, now: number, interval: number, first: boolean): (boolean, number)
+	return CombatMath.shotDue(if first then math.max(due, now) else due, now, interval, 1)
+end
+
 -- Độ tản tăng sau một phát, có trần.
 function CombatMath.addBloom(gun: Types.GunDef, bloom: number): number
 	return math.min(gun.bloomMax, bloom + gun.bloomPerShot)

@@ -1,0 +1,583 @@
+{
+  "before": {
+    "seed": {
+      "mag": 30,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [],
+      "pose": "draw",
+      "aim": false
+    },
+    "idle": {
+      "mag": 30,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [],
+      "pose": "stand",
+      "aim": false
+    },
+    "inspect": {
+      "mag": 30,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [],
+      "pose": "inspect",
+      "aim": false
+    },
+    "hip": {
+      "mag": 29,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.9574571251869202,
+          "aim": false,
+          "distance": 10.085065841674805,
+          "toward": 1,
+          "dt": 34.5279984000008
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9577706456184387,
+          "dt": 34.52857180000137,
+          "distance": 10.130752563476562,
+          "toward": 1,
+          "aim": false
+        }
+      ],
+      "pose": "fire",
+      "aim": false
+    },
+    "aim": {
+      "mag": 29,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.9574571251869202,
+          "aim": false,
+          "distance": 10.085065841674805,
+          "toward": 1,
+          "dt": 34.5279984000008
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9577706456184387,
+          "dt": 34.52857180000137,
+          "distance": 10.130752563476562,
+          "toward": 1,
+          "aim": false
+        }
+      ],
+      "pose": "aim",
+      "aim": true
+    },
+    "aimFire": {
+      "mag": 28,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.9574571251869202,
+          "aim": false,
+          "distance": 10.085065841674805,
+          "toward": 1,
+          "dt": 34.5279984000008
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9577706456184387,
+          "dt": 34.52857180000137,
+          "distance": 10.130752563476562,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9984140396118164,
+          "aim": true,
+          "distance": 6.108049392700195,
+          "toward": 0.9999999403953552,
+          "dt": 36.64496730000246
+        },
+        {
+          "originGap": 0,
+          "dir": 0.998209536075592,
+          "dt": 36.64570609999646,
+          "distance": 6.096611976623535,
+          "toward": 1.0000001192092896,
+          "aim": true
+        }
+      ],
+      "pose": "fireAim",
+      "aim": true
+    },
+    "loading": {
+      "mag": 28,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.9574571251869202,
+          "aim": false,
+          "distance": 10.085065841674805,
+          "toward": 1,
+          "dt": 34.5279984000008
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9577706456184387,
+          "dt": 34.52857180000137,
+          "distance": 10.130752563476562,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9984140396118164,
+          "aim": true,
+          "distance": 6.108049392700195,
+          "toward": 0.9999999403953552,
+          "dt": 36.64496730000246
+        },
+        {
+          "originGap": 0,
+          "dir": 0.998209536075592,
+          "dt": 36.64570609999646,
+          "distance": 6.096611976623535,
+          "toward": 1.0000001192092896,
+          "aim": true
+        }
+      ],
+      "pose": "reload",
+      "aim": false
+    },
+    "loaded": {
+      "mag": 30,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 58,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.9574571251869202,
+          "aim": false,
+          "distance": 10.085065841674805,
+          "toward": 1,
+          "dt": 34.5279984000008
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9577706456184387,
+          "dt": 34.52857180000137,
+          "distance": 10.130752563476562,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9984140396118164,
+          "aim": true,
+          "distance": 6.108049392700195,
+          "toward": 0.9999999403953552,
+          "dt": 36.64496730000246
+        },
+        {
+          "originGap": 0,
+          "dir": 0.998209536075592,
+          "dt": 36.64570609999646,
+          "distance": 6.096611976623535,
+          "toward": 1.0000001192092896,
+          "aim": true
+        }
+      ],
+      "pose": "stand",
+      "aim": false
+    },
+    "repeat": {
+      "mag": 29,
+      "uid": "960845e657b24f3dbf1e1b89b5fe02d2",
+      "range": true,
+      "reserve": 58,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.9574571251869202,
+          "aim": false,
+          "distance": 10.085065841674805,
+          "toward": 1,
+          "dt": 34.5279984000008
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9577706456184387,
+          "dt": 34.52857180000137,
+          "distance": 10.130752563476562,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9984140396118164,
+          "aim": true,
+          "distance": 6.108049392700195,
+          "toward": 0.9999999403953552,
+          "dt": 36.64496730000246
+        },
+        {
+          "originGap": 0,
+          "dir": 0.998209536075592,
+          "dt": 36.64570609999646,
+          "distance": 6.096611976623535,
+          "toward": 1.0000001192092896,
+          "aim": true
+        },
+        {
+          "originGap": 0,
+          "dir": 0.897887110710144,
+          "aim": false,
+          "distance": 8.351113319396973,
+          "toward": 1,
+          "dt": 54.243757399999595
+        },
+        {
+          "originGap": 0,
+          "dir": 0.8969079256057739,
+          "dt": 54.244236500002444,
+          "distance": 8.313228607177734,
+          "toward": 1,
+          "aim": false
+        }
+      ],
+      "pose": "fire",
+      "aim": false
+    }
+  },
+  "after": {
+    "seed": {
+      "mag": 30,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [],
+      "pose": "draw",
+      "aim": false
+    },
+    "idle": {
+      "mag": 30,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [],
+      "pose": "stand",
+      "aim": false
+    },
+    "inspect": {
+      "mag": 30,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [],
+      "pose": "inspect",
+      "aim": false
+    },
+    "hip": {
+      "mag": 29,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "dt": 113.19108029999916,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "aim": false
+        }
+      ],
+      "pose": "fire",
+      "aim": false
+    },
+    "aim": {
+      "mag": 29,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "dt": 113.19108029999916,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "aim": false
+        }
+      ],
+      "pose": "aim",
+      "aim": true
+    },
+    "aimFire": {
+      "mag": 28,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "aim": false,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "dt": 113.19108029999916
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9983077049255371,
+          "dt": 115.34116630000062,
+          "distance": 6.104136943817139,
+          "toward": 1,
+          "aim": true
+        }
+      ],
+      "pose": "fireAim",
+      "aim": true
+    },
+    "repeat": {
+      "mag": 27,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "dt": 113.19108029999916,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9983077049255371,
+          "aim": true,
+          "distance": 6.104136943817139,
+          "toward": 1,
+          "dt": 115.34116630000062
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9775944948196411,
+          "dt": 116.62495379999746,
+          "distance": 18.248600006103516,
+          "toward": 0.9999999403953552,
+          "aim": false
+        }
+      ],
+      "pose": "fire",
+      "aim": false
+    },
+    "loading": {
+      "mag": 27,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 60,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "dt": 113.19108029999916,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9983077049255371,
+          "aim": true,
+          "distance": 6.104136943817139,
+          "toward": 1,
+          "dt": 115.34116630000062
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9775944948196411,
+          "dt": 116.62495379999746,
+          "distance": 18.248600006103516,
+          "toward": 0.9999999403953552,
+          "aim": false
+        }
+      ],
+      "pose": "reload",
+      "aim": false
+    },
+    "loaded": {
+      "mag": 30,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 57,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "dt": 113.19108029999916,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9983077049255371,
+          "aim": true,
+          "distance": 6.104136943817139,
+          "toward": 1,
+          "dt": 115.34116630000062
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9775944948196411,
+          "dt": 116.62495379999746,
+          "distance": 18.248600006103516,
+          "toward": 0.9999999403953552,
+          "aim": false
+        }
+      ],
+      "pose": "stand",
+      "aim": false
+    },
+    "auto": {
+      "mag": 21,
+      "uid": "dd18936b8ac84a32baf977f87052bbdc",
+      "range": true,
+      "reserve": 57,
+      "id": "wpn_m4a1",
+      "traces": [
+        {
+          "originGap": 0,
+          "dir": 0.952725887298584,
+          "aim": false,
+          "distance": 9.816370964050293,
+          "toward": 1,
+          "dt": 113.19108029999916
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9983077049255371,
+          "dt": 115.34116630000062,
+          "distance": 6.104136943817139,
+          "toward": 1,
+          "aim": true
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9775944948196411,
+          "aim": false,
+          "distance": 18.248600006103516,
+          "toward": 0.9999999403953552,
+          "dt": 116.62495379999746
+        },
+        {
+          "originGap": 0,
+          "dir": 0.976608157157898,
+          "dt": 126.64123329999711,
+          "distance": 18.0437068939209,
+          "toward": 0.9999999403953552,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9931069016456604,
+          "aim": false,
+          "distance": 5.755603313446045,
+          "toward": 0.9999999403953552,
+          "dt": 126.75716519999696
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9960722327232361,
+          "dt": 126.8742201999994,
+          "distance": 5.775261402130127,
+          "toward": 1,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9993112683296204,
+          "aim": false,
+          "distance": 5.878800392150879,
+          "toward": 1,
+          "dt": 126.98984300000302
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9985027313232422,
+          "dt": 127.10736560000078,
+          "distance": 5.832451820373535,
+          "toward": 0.9999999403953552,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9976398944854736,
+          "aim": false,
+          "distance": 5.823885440826416,
+          "toward": 1,
+          "dt": 127.20778289999726
+        },
+        {
+          "originGap": 0,
+          "dir": 0.996873676776886,
+          "dt": 127.32386160000169,
+          "distance": 5.778850555419922,
+          "toward": 1.0000001192092896,
+          "aim": false
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9997035264968872,
+          "aim": false,
+          "distance": 16.36590576171875,
+          "toward": 1,
+          "dt": 127.44077890000335
+        },
+        {
+          "originGap": 0,
+          "dir": 0.9986851811408997,
+          "dt": 127.55686119999882,
+          "distance": 5.840758800506592,
+          "toward": 1.0000001192092896,
+          "aim": false
+        }
+      ],
+      "pose": "fire",
+      "aim": false
+    }
+  }
+}

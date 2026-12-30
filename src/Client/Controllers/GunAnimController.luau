@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local GunClip = require(ReplicatedStorage.Shared.Models.GunClip)
+local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -97,10 +98,10 @@ local function trackOf(clip: GunClip.Clip, name: string): GunClip.Track
 	return map[name]
 end
 
-local function sample(state: State, clip: GunClip.Clip, frame: number, names: { string }): GunRig.Poses
+local function sample(library: GunClip.Library, clip: GunClip.Clip, frame: number, names: { string }): GunRig.Poses
 	local out: GunRig.Poses = {}
 	for _, name in names do
-		out[name] = GunClip.sample(state.gun.library, trackOf(clip, name), frame)
+		out[name] = GunClip.sample(library, trackOf(clip, name), frame)
 	end
 	return out
 end
@@ -241,7 +242,7 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		action = nil,
 		fire = nil,
 		rollMark = if player == Players.LocalPlayer then false else character:GetAttribute(Attributes.RollUntil),
-		reloadMark = character:GetAttribute(Attributes.ReloadFor),
+		reloadMark = nil,
 		spinSince = nil,
 	}
 	states[player] = state
@@ -368,7 +369,18 @@ local function startInspect()
 		stopInspect()
 		return
 	end
-	if state == nil or state.action or CombatController.isAiming() or UIState.anyOpen() then
+	if state == nil or CombatController.isAiming() or UIState.anyOpen() then
+		return
+	end
+	local action = state.action
+	if
+		action
+		and (
+			action.kind == "reload"
+			or action.kind == "roll"
+			or (action.kind == "draw" and os.clock() - action.started < GunClip.seconds(action.clip) / action.rate)
+		)
+	then
 		return
 	end
 	if MovementController.isRolling() or MovementController.isSprinting() then
@@ -379,6 +391,103 @@ local function startInspect()
 		inspecting = true
 		hideForInspect(state)
 		CameraController.setOverride(inspectCamera(state))
+	end
+end
+
+local function rollHeading(rig: GunRig.Rig): (number, boolean)
+	local velocity = rig.root.CFrame:VectorToObjectSpace(rig.root.AssemblyLinearVelocity)
+	local heading = if Vector2.new(velocity.X, velocity.Z).Magnitude > Guns.walkFrom
+		then math.atan2(-velocity.X, -velocity.Z)
+		else 0
+	local back = math.abs(heading) > math.rad(100)
+	return if back then heading - math.sign(heading) * math.pi else heading, back
+end
+
+-- Cùng clip lăn R15 đã có trong game, dùng riêng phần cơ thể khi không có súng.
+local bodyRolls: {
+	[Player]: {
+		character: Model,
+		mark: boolean | number,
+		rig: GunRig.Rig?,
+		started: number?,
+		heading: number,
+		back: boolean,
+	},
+} =
+	{}
+local rollLibrary = GunModels.library("m4a1")
+local rollDuration = Movement.rollDuration + 0.12
+
+local function clearBodyRoll(player: Player)
+	local roll = bodyRolls[player]
+	if roll and roll.rig then
+		GunRig.release(roll.rig, nil)
+		CrouchController.setDriven(player, false)
+	end
+	bodyRolls[player] = nil
+end
+
+local function updateBodyRoll(player: Player)
+	local character = player.Character
+	local human = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if
+		not character
+		or not human
+		or human.Health <= 0
+		or human.Sit
+		or character:GetAttribute(Attributes.Downed)
+		or character:GetAttribute(Attributes.Resting)
+	then
+		clearBodyRoll(player)
+		return
+	end
+	local mine = player == Players.LocalPlayer
+	local replicated = character:GetAttribute(Attributes.RollUntil)
+	local mark = if mine
+		then MovementController.isRolling()
+		else if type(replicated) == "number" then replicated else false
+	local roll = bodyRolls[player]
+	if not roll or roll.character ~= character then
+		clearBodyRoll(player)
+		local created = { character = character, mark = if mine then false else mark, heading = 0, back = false }
+		bodyRolls[player] = created
+		roll = created
+	end
+	if mark ~= roll.mark then
+		roll.mark = mark
+		if mark then
+			local rig = GunRig.new(character)
+			if rig then
+				roll.rig = rig
+				roll.started = os.clock()
+				roll.heading, roll.back = rollHeading(rig)
+				CrouchController.setDriven(player, true)
+			end
+		end
+	end
+	local rig, started = roll.rig, roll.started
+	if rig and started then
+		local progress = (os.clock() - started) / rollDuration
+		if progress >= 1 then
+			GunRig.release(rig, nil)
+			roll.rig, roll.started = nil, nil
+			CrouchController.setDriven(player, false)
+			return
+		end
+		local clip = if roll.back then rollLibrary.clips.rollBack else rollLibrary.clips.roll
+		local frame = progress * (clip.n - 1)
+		GunRig.apply(
+			rig,
+			sample(rollLibrary, clip, frame, GunRig.LOWER),
+			sample(rollLibrary, clip, frame, GunRig.UPPER),
+			{
+				pitch = 0,
+				lift = CrouchController.lowered(player),
+				turn = 0,
+				spin = roll.heading,
+			},
+			nil
+		)
 	end
 end
 
@@ -417,8 +526,10 @@ local function update(player: Player, dt: number)
 		state = nil
 	end
 	if character == nil or humanoid == nil or model == nil then
+		updateBodyRoll(player)
 		return
 	end
+	clearBodyRoll(player)
 	local active = state or start(player, character, humanoid, model)
 	if active == nil then
 		return
@@ -443,16 +554,12 @@ local function update(player: Player, dt: number)
 	if rollMark ~= active.rollMark then
 		active.rollMark = rollMark
 		if rollMark then
-			local heading = if moving then math.atan2(-velocity.X, -velocity.Z) else 0
-			local back = math.abs(heading) > math.rad(100)
-			if back then
-				heading -= math.sign(heading) * math.pi
-			end
+			local heading, back = rollHeading(active.rig)
 			if mine then
 				stopInspect()
 			end
 			active.fire = nil
-			play(active, "roll", if back then "rollBack" else "roll", Movement.rollDuration + 0.12, heading)
+			play(active, "roll", if back then "rollBack" else "roll", rollDuration, heading)
 		end
 	end
 	-- Thay đạn: cả lần thay dài ReloadFor giây.
@@ -604,8 +711,10 @@ local function update(player: Player, dt: number)
 	active.pitch += (math.clamp(wanted, -most, most) - active.pitch) * math.min(1, dt * 16)
 
 	local lift = CrouchController.lowered(player)
-	local lower = blend(active.lower, lowerKey, sample(active, lowerClip, lowerFrame, GunRig.LOWER), FADE.move, dt)
-	local upper = blend(active.upper, upperKey, sample(active, upperClip, upperFrame, GunRig.UPPER), fade, dt)
+	local lower =
+		blend(active.lower, lowerKey, sample(active.gun.library, lowerClip, lowerFrame, GunRig.LOWER), FADE.move, dt)
+	local upper =
+		blend(active.upper, upperKey, sample(active.gun.library, upperClip, upperFrame, GunRig.UPPER), fade, dt)
 	GunRig.apply(active.rig, lower, upper, {
 		pitch = active.pitch,
 		lift = lift,
@@ -616,7 +725,10 @@ local function update(player: Player, dt: number)
 end
 
 function GunAnimController:Start()
-	Players.PlayerRemoving:Connect(drop)
+	Players.PlayerRemoving:Connect(function(player)
+		drop(player)
+		clearBodyRoll(player)
+	end)
 	LiveGuns.onChanged(refreshWeapons)
 	CombatController.onShoot(function(direction: Vector3)
 		onShot(Players.LocalPlayer :: Player, direction)

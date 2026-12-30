@@ -195,7 +195,7 @@ function CombatHudController:Start()
 			item = state.item,
 			mag = if gun then state.mag else nil,
 			reserve = state.reserve,
-			infinite = Place.role() == "base",
+			infinite = Place.role() == "base" and state.devPractice ~= true,
 			inMag = if (state.mag or 0) > 0 then tierOf(state.magAmmo) else nil,
 			nextTier = tierOf(state.ammo),
 			fireMode = if gun then (state.fireMode :: any) or gun.fireModes[1] else nil,
@@ -252,6 +252,7 @@ function CombatHudController:Start()
 		hud.setPresent(
 			not atBase
 				or CombatController.state().trial == true
+				or CombatController.state().devPractice == true
 				or (character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true)
 		)
 		local visible = CameraController.mouseLocked() and not UIState.anyOpen()

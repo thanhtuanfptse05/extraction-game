@@ -1,8 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**10/97 mục đạt (Tuán duyệt 6, Codex kiểm 4 theo CX-043) · 10,3%**　|　0 đang thử · 87 chưa bắt đầu · 0 hoãn
+**11/97 mục đạt (Tuán duyệt 6, Codex kiểm 5 theo CX-043) · 11,3%**　|　0 đang thử · 86 chưa bắt đầu · 0 hoãn
 
-Cập nhật 30/12/2026, 20:43 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 30/12/2026, 21:24 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -25,13 +25,15 @@ Cập nhật 30/12/2026, 20:43 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 - [02.03 · Chỉnh súng](demos/GD4-tich-hop-02.03.md) M4A1 chọn lại đúng 610 ms.
 
+- [02.04 · Thao tác súng](demos/GD4-tich-hop-02.04.md) đạt sau sửa 02.04-A, 12 viên tạo 12 vệt.
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 02.03 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 02.04 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -43,7 +45,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | Nhóm | Hạng mục | Đã đạt | Tiến độ | Trạng thái |
 |---|---|---:|---:|---|
 | 01 | Nền game và dữ liệu | 7/7 | 100% | Đã kiểm |
-| 02 | Chiến đấu và súng | 3/8 | 37,5% | Đã kiểm 02.03 |
+| 02 | Chiến đấu và súng | 4/8 | 50% | Đã kiểm 02.04 |
 | 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
 | 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
 | 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
@@ -59,12 +61,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **10/97** | **10,3%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **11/97** | **11,3%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 30/12/2026, 21:24 | 02.04 | M4A1 đạt 12 viên tương ứng 12 vệt. |
 | 30/12/2026, 20:43 | 02.03 | M4A1 chọn lại đúng 610 ms. |
 | 30/12/2026, 20:41 | 02.02 | Lắp, đổi và tháo đạt 11 mốc. |
 | 30/12/2026, 20:37 | 02.01 | 20/20 khẩu đúng tư thế theo cấu hình. |
@@ -73,7 +76,8 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 30/12/2026, 20:33 | 01.07 | Codex kiểm đạt theo CX-043. Nhóm 01 đạt 7/7. |
 | 30/12/2026, 20:28 | 01.06 | Kiểm tra hòm và xác. Mở lại giữ đúng phần còn lại, 798/798 Lune đạt. Chờ Tuán duyệt. |
 | 30/12/2026, 20:23 | 01.05 | Tuán duyệt, chuyển sang 01.06. |
-| 30/12/2026, 20:21 | 02.02-A | 02.02 | P2 | Thẻ cũ làm mới bảng giữa lần bấm | Bỏ chọn trước khi mở | Đạt hai lần mở |
+| 30/12/2026, 20:21 | 02.04-A | 02.04 | P2 | Bù thời gian trước phát đầu | Đặt lại mốc phát đầu | 12 viên, 12 vệt |
+| 02.02-A | 02.02 | P2 | Thẻ cũ làm mới bảng giữa lần bấm | Bỏ chọn trước khi mở | Đạt hai lần mở |
 | 01.05-A | CX-040. Đã sửa nhãn và thử lại 19 mốc, 798/798 Lune đạt. Chờ Tuán nghiệm thu. |
 | 30/12/2026, 20:17 | 01.05 | 798/798 đạt. Studio PC tái hiện lỗi ảnh sau khi mở lại túi. Chờ duyệt sửa 01.05-A. |
 | 30/12/2026, 20:14 | 01.04 | Tuán duyệt, chuyển sang 01.05. |
@@ -102,6 +106,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 30/12/2026 | `b679a07` | 02.03 | 3/8 nhóm 02 | `../BACKUP-EXTRACTION/02.03-b679a07.bundle` (cần dcc037a) |
 | 30/12/2026 | `dcc037a` | 02.02 | 2/8 nhóm 02 | `../BACKUP-EXTRACTION/02.02-dcc037a.bundle` (cần 3ca996e) |
 | 30/12/2026 | `3ca996e` | 02.01 | 1/8 nhóm 02 | `../BACKUP-EXTRACTION/02.01-3ca996e.bundle` (cần 6455f93) |
 | 30/12/2026 | `6455f93` | 01.07, mốc nhóm 01 | 7/7 | `../BACKUP-EXTRACTION/01.07-6455f93.bundle` (cần 7f385ca) |

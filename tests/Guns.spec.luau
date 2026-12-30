@@ -207,4 +207,15 @@ return function(t)
 			t.eq((CombatMath.shotDue(after, 5 + interval * 0.5, interval, 0.8)), false)
 		end
 	)
+	t.test("02.04: phát đầu sau khi nghỉ không tạo hai vệt cùng khung", function()
+		for _, rpm in { 600, 900, 1300 } do
+			local interval = CombatMath.fireInterval(rpm)
+			local ok, due = CombatMath.clientShotDue(0, 12, interval, true)
+			t.ok(ok)
+			t.ok(near(due, 12 + interval))
+			t.ok(not CombatMath.clientShotDue(due, 12, interval, false))
+			t.ok(not CombatMath.clientShotDue(due, 12 + interval / 2, interval, true))
+			t.ok(CombatMath.clientShotDue(due, 12 + interval, interval, false))
+		end
+	end)
 end
