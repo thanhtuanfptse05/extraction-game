@@ -1,9 +1,14 @@
 # Tiến độ và việc tiếp theo
 
+**[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
+
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **26/12/2026, 22:15** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **30/12/2026, 19:57** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
+
+- **30/12 · Tích hợp** · Tuán đã duyệt [01.01](demos/GD4-tich-hop-01.01.md) theo CX-036. Đã sửa vị trí xuất hiện, 798/798 test đạt. Tách [DEV-01](tasks/GD4-luu-ben-Dev.md) để kiểm tra lưu bền sau. Tiếp theo 01.02.
+- Đã sao lưu 35 worktree trước tích hợp, repo cũ, dữ liệu chạy thử, tài liệu và bốn place. Xem BAO-CAO.md và RESTORE.md tại BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813 bên cạnh các worktree. Bản lưu dành riêng cho máy dự án. Các mục cũ bên dưới mô tả nền trước tích hợp.
 
 - Game extraction trên Roblox, góc nhìn thứ ba, làm PvE trước. Kế hoạch có 10 giai đoạn, GĐ0 đến GĐ9.
 - **GĐ0 đến GĐ3 đã code xong** và ở trong `main`. GĐ3 còn thiếu buổi chơi thử bằng hai tài khoản của Tuán.

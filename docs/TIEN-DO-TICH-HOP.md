@@ -1,0 +1,86 @@
+# Tiến độ tích hợp Extraction Game
+
+**1/97 mục đã được Tuán nghiệm thu · 1,0%**　|　96 chưa bắt đầu · 0 hoãn
+
+Cập nhật 30/12/2026, 19:57 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+
+## Điểm dừng và việc tiếp theo
+
+- **01.01 đã được Tuán nghiệm thu** theo CX-036. [Phiếu hồ sơ](demos/GD4-tich-hop-01.01.md) · 798/798 Lune, ba điểm xuất hiện đạt trong Studio.
+- Tiếp theo 01.02 · Giao dịch. [DEV-01](tasks/GD4-luu-ben-Dev.md) chờ kiểm tra riêng trên Dev.
+
+## Kế hoạch tổng thể
+
+| Pha | Công việc | Trạng thái |
+|---|---|---|
+| A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
+| B | Chuẩn bị môi trường tích hợp | Hoàn thành |
+| C | Tích hợp và nghiệm thu từng mục | Tiếp theo 01.02 |
+| D | Xử lý xung đột và thống nhất | Chưa bắt đầu |
+| E | Kiểm thử và bảo vệ phiên bản | Đã thử 01.01 |
+| F | Nghiệm thu toàn game | Chưa bắt đầu |
+
+Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
+
+## Tiến độ theo thứ tự tích hợp
+
+| Nhóm | Hạng mục | Tuán đã duyệt | Tiến độ | Trạng thái |
+|---|---|---:|---:|---|
+| 01 | Nền game và dữ liệu | 1/7 | 14,3% | Tiếp theo 01.02 |
+| 02 | Chiến đấu và súng | 0/8 | 0% | Chưa bắt đầu |
+| 03 | Vật phẩm và kinh tế | 0/8 | 0% | Chưa bắt đầu |
+| 04 | Quầy NPC | 0/3 | 0% | Chưa bắt đầu |
+| 05 | Phòng và chế tạo | 0/8 | 0% | Chưa bắt đầu |
+| 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
+| 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
+| 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
+| 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
+| 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
+| 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
+| 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
+| 13 | PvP | 0/8 | 0% | Chưa bắt đầu |
+| 14 | Menu DEV V2 | 0/4 | 0% | Chưa bắt đầu |
+| 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
+| 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
+| 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
+| **Tổng** | **17 nhóm** | **1/97** | **1,0%** | **0 hoãn** |
+
+## Nhật ký công việc
+
+| Thời điểm (VN) | Mục | Công việc và kết quả |
+|---|---|---|
+| 30/12/2026, 19:57 | 01.01 | Tuán duyệt. Tách DEV-01 và chuyển 01.02. |
+| 30/12/2026, 19:55 | 01.01 | Đã sửa 01.01-A. Ba điểm đúng, giữ 137 tiền và 10 UID. Chờ chốt phạm vi kết nối mới. |
+| 30/12/2026, 19:52 | 01.01 | Tái hiện lỗi vị trí hai lần. Tuán duyệt sửa và thử lại ba điểm. |
+| 30/12/2026, 19:47 | 01.01 | Tuán duyệt phiếu. Bắt đầu thử Studio cục bộ. |
+| 30/12/2026, 19:45 | Theo dõi | Mở bảng tiến độ, đối chiếu sổ 97 mục và phiếu 01.01. GitHub main vẫn ở `3d4cbff`. |
+| 30/12/2026 | 01.01 | Lập phiếu, chờ duyệt. Chưa có kết quả sau ghép. |
+| 30/12/2026 | B, E | Tạo worktree độc lập. StyLua, Selene, Lune, hai bản build và check-places đạt. Xuất 735 khóa dịch. Log tại `build/baseline.txt` và `build/*.log`. |
+| 30/12/2026 | A | Kiểm tra 35 worktree, phục hồi thử, mở lại 4 tệp place trong Studio ở chế độ Edit. |
+
+## Lỗi và kiểm tra lại
+
+| Mã lỗi | Mục | Mức P0–P3 | Nguyên nhân | Cách sửa | Kết quả thử lại |
+|---|---|---|---|---|---|
+| 01.01-A | 01.01 | P1 | Vị trí ở CharacterAdded bị ghi đè khi tải nhân vật | Đặt sau LoadCharacterAsync | Đạt 3 điểm, xem phiếu 01.01 |
+
+## Mốc phục hồi
+
+| Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
+|---|---|---|---|---|
+| 30/12/2026 | `3d4cbff` | Nền trước tích hợp và bản sao các worktree | Chưa có | `../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/` tính từ gốc worktree |
+
+Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cùng ổ C vẫn có rủi ro khi hỏng ổ.
+
+## Việc tồn đọng
+
+| Phạm vi | Việc cần xử lý | Khi nào xử lý |
+|---|---|---|
+| [DEV-01](tasks/GD4-luu-ben-Dev.md) | Chưa đo lưu bền khi đăng nhập từ kết nối mới | Sau này trên Dev với kho thử riêng |
+| Nhật ký quyết định | Đối chiếu CX-027 của hòm xác và đồ tiêu hao, giữ cả hai nội dung | Trước khi hợp nhất sổ quyết định |
+
+## Cách duy trì qua các phiên
+
+1. Khi mở phiên, đọc điểm dừng và phiếu hiện tại. Lấy [sổ 97 mục](tasks/GD4-tich-hop.md) làm nguồn chi tiết. Mỗi lần bắt đầu mục, ghép, phát hiện hoặc sửa lỗi, thử lại, chuyển cổng hay nhận phản hồi, Codex cập nhật phiếu và sổ trước rồi cập nhật bảng này trong cùng bước.
+2. Chỉ tính mục Tuán xác nhận ở cổng 2. Chia số đã duyệt cho tổng số mục của nhóm hoặc 97, làm tròn đến một chữ số thập phân. Giữ mục hoãn trong mẫu số, ghi riêng số hoãn và lý do. Khi có lỗi hồi quy, mở lại mục, trừ khỏi số đạt và lưu lịch sử duyệt cũ.
+3. Khi tạo commit hoặc sao lưu, thêm mốc phục hồi. Khi kết thúc phiên, ghi thời gian, việc đã làm, việc tiếp theo và điều đang chờ. Đối chiếu 17 nhóm, 97 mã duy nhất, thứ tự nhóm, số đã duyệt, số hoãn và trạng thái phiếu với sổ. Cập nhật tóm tắt dự án cùng lần.

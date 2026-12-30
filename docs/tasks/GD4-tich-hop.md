@@ -1,0 +1,225 @@
+# Sổ tích hợp · 97 mục
+
+**[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
+
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Tuán đã duyệt 1/97 mục. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+
+Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Chỉ chuyển mục khi Tuán duyệt. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
+
+Nguồn chính gồm main 3d4cbff, súng 79d4d50, đợt một e3e3c7c, NPC 7d92c52, bàn chế d4d43b9, nền cơ chế d0cb29b và DM4 06d0070. Các bản cục bộ dùng manifest PRE-INTEGRATION-20261230-1813. Không ghép khu-chi-huy cũ. Xử lý trùng CX-027 giữa hòm xác và tiêu hao trước khi gộp nhật ký.
+
+## 01 · Nền game và dữ liệu
+
+main · GĐ0–3
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 01.01 | **Hồ sơ** · Vào căn cứ, chuyển đồ rồi đăng nhập lại. Kiểm tra tiền, đồ và vị trí đã lưu. | P1, sai vị trí | 3 điểm đạt, giữ 137 tiền và 10 UID. Chưa đo kết nối mới | BaseSpawnService.luau | 01.01-A, đặt sau tải nhân vật | [Phiếu](../demos/GD4-tich-hop-01.01.md) | 3d4cbff | Tuán duyệt 30/12 · CX-036 |
+| 01.02 | **Giao dịch** · Thử thao tác hai lần liên tiếp và khi thiếu tiền. Không trừ hai lần, không nhân đồ. | Chưa đo | — | — | — | — | — | — |
+| 01.03 | **Gói khởi đầu** · Dùng hồ sơ thử mới, nhận gói rồi vào lại. Đối chiếu điều kiện nhận lại. | Chưa đo | — | — | — | — | — | — |
+| 01.04 | **Kho và phòng** · Cất, lấy, treo đồ lên giá rồi vào lại phòng. Kiểm tra đúng món và số lượng. | Chưa đo | — | — | — | — | — | — |
+| 01.05 | **Túi đồ** · Di chuyển, tách, gộp, trang bị và tháo đồ. Thử khi đầy túi. | Chưa đo | — | — | — | — | — | — |
+| 01.06 | **Lục đồ** · Mở hòm và xác địch, lấy từng phần rồi mở lại. Đồ đã lấy không xuất hiện lần nữa. | Chưa đo | — | — | — | — | — | — |
+| 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Chưa đo | — | — | — | — | — | — |
+
+## 02 · Chiến đấu và súng
+
+main · codex/gd4-sung-studio · PR 183
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 02.01 | **20 khẩu súng** · Cấp lần lượt từng khẩu ở khu tập bắn. Ghi tên khẩu thiếu hình, sai vị trí cầm, ngắm hoặc hoạt ảnh. | Chưa đo | — | — | — | — | — | — |
+| 02.02 | **Phụ kiện** · Lắp, tháo, đổi phụ kiện tương thích trong balo. Kiểm tra hình, thông số và đồ trả về. | Chưa đo | — | — | — | — | — | — |
+| 02.03 | **Chỉnh súng** · Mở menu chỉnh, thay cấu hình, cầm lại và đối chiếu với bản đã chọn. | Chưa đo | — | — | — | — | — | — |
+| 02.04 | **Thao tác súng** · Inspect, ngắm, bắn và nạp đạn. So số đạn và hướng vệt đạn từ đầu nòng. | Chưa đo | — | — | — | — | — | — |
+| 02.05 | **Giáp và đạn** · So sát thương đầu, thân, xuyên giáp và giáp chặn. Kiểm tra hao độ bền. | Chưa đo | — | — | — | — | — | — |
+| 02.06 | **Di chuyển** · Chạy, ngồi, lăn né, ngắm và thử khi cạn thể lực. Kiểm tra cả nút cảm ứng. | Chưa đo | — | — | — | — | — | — |
+| 02.07 | **Thương tích** · Gây chảy máu, đau, gãy xương và vết nặng trên hồ sơ thử. Kiểm tra biểu tượng và tác động. | Chưa đo | — | — | — | — | — | — |
+| 02.08 | **Tài nguyên** · Xem Glock 17, M4A1 và các khẩu còn lại trên cả hai place. Ghi lỗi texture hoặc quyền trong Output. | Chưa đo | — | — | — | — | — | — |
+
+## 03 · Vật phẩm và kinh tế
+
+gd4-ruong-kho · gd4-ty-le-hom · gd4-item-dot-1 · gd4-item-dot-2 ce07144
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 03.01 | **Thiết kế kho** · Đối chiếu bản vẽ rương với sức chứa, cách xếp và thao tác đang có. Ghi riêng phần chỉ mới thiết kế. | Chưa đo | — | — | — | — | — | — |
+| 03.02 | **Bảng hòm** · So loại hòm, nhóm vật phẩm và kết quả mô phỏng với bảng tỷ lệ đã duyệt. Ghi chênh lệch để cân bằng. | Chưa đo | — | — | — | — | — | — |
+| 03.03 | **Giá thử** · So giá mua, bán, chế và tháo theo bộ số 535 món. Ghi món thiếu giá hoặc sai đơn vị. | Chưa đo | — | — | — | — | — | — |
+| 03.04 | **Đợt 1** · Mở danh mục loot, kiểm tra icon vật liệu, tiền và sáu hộp đạn có vạch màu cấp. | Chưa đo | — | — | — | — | — | — |
+| 03.05 | **Đợt 2** · Đối chiếu 126 món gồm 52 tiêu hao, 12 giáp, 12 mũ, 21 balo, 10 túi ngực, 14 bộ sửa, 8 đồ ném và 3 cận chiến. | Chưa đo | — | — | — | — | — | — |
+| 03.06 | **359 icon** · Duyệt danh mục và kiểm tra hiển thị ở kho, balo và quầy. Ghi ID ảnh trắng hoặc sai món. | Chưa đo | — | — | — | — | — | — |
+| 03.07 | **Đồ ném** · Thử đủ 8 món với nổ, khói, choáng và lửa. Vật cản chắn nổ, lửa bỏ qua giáp và không cộng dồn. | Chưa đo | — | — | — | — | — | — |
+| 03.08 | **Ban ngày** · Kiểm tra map không chuyển đêm và không còn thao tác đèn cũ. | Chưa đo | — | — | — | — | — | — |
+
+## 04 · Quầy NPC
+
+gd4-npc-ban · PR 192
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 04.01 | **Sáu quầy bán** · Mở từng quầy, kiểm tra đúng danh mục, giá và số lượng có thể mua. | Chưa đo | — | — | — | — | — | — |
+| 04.02 | **Giỏ mua** · Thêm, bớt, thanh toán rồi thử thiếu tiền hoặc đầy túi. Đối chiếu tiền và đồ. | Chưa đo | — | — | — | — | — | — |
+| 04.03 | **NPC thu mua** · Đặt đồ vào ngăn chờ, lấy lại, đóng mở rồi bán. Kiểm tra khôi phục và số tiền nhận. | Chưa đo | — | — | — | — | — | — |
+
+## 05 · Phòng và chế tạo
+
+gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Chưa đo | — | — | — | — | — | — |
+| 05.02 | **Sáu bàn chế** · So icon, cấp, vật liệu và công thức bậc 1–6. Chế một món ở mỗi bàn. | Chưa đo | — | — | — | — | — | — |
+| 05.03 | **Nâng bàn** · Thử đủ ba cấp, kiểm tra điều kiện, vật liệu bị trừ và công thức mở thêm. | Chưa đo | — | — | — | — | — | — |
+| 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Chưa đo | — | — | — | — | — | — |
+| 05.05 | **Bản vẽ** · Học từ balo hoặc kho, vào lại và thử học trùng. Kiểm tra quyền chế trước và sau học. | Chưa đo | — | — | — | — | — | — |
+| 05.06 | **Sửa đồ** · So chi phí sửa tại bàn và tự sửa cùng mức hỏng. Đối chiếu mức giảm trong cấu hình. | Chưa đo | — | — | — | — | — | — |
+| 05.07 | **Bàn nâng cấp** · Chỉ kiểm tra đặt được khung bàn. Công dụng chi tiết để sau. | Chưa đo | — | — | — | — | — | — |
+| 05.08 | **Hòm nhận đồ** · Gửi đồ thử, xem thông báo, chấm đỏ và số món. Nhận lại rồi kiểm tra không nhận trùng. | Chưa đo | — | — | — | — | — | — |
+
+## 06 · Nhiệm vụ và tiến trình
+
+gd4-nhiem-vu b72c146 · gd4-ky-nang 44f7e3f
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 06.01 | **Nhật ký J** · Nhận chuỗi hướng dẫn, chọn theo dõi, so tiến độ trên bảng và HUD. | Chưa đo | — | — | — | — | — | — |
+| 06.02 | **Quan hệ NPC** · Thử nhiệm vụ lặp, mua bán và các mốc Xa lạ → Quen thuộc → Tin tưởng. | Chưa đo | — | — | — | — | — | — |
+| 06.03 | **Trả thưởng** · Hoàn thành khi túi đầy. Kiểm tra đồ về hòm nhận và không nhận hai lần. | Chưa đo | — | — | — | — | — | — |
+| 06.04 | **Nguồn XP** · So XP khi hạ địch, rút, trả nhiệm vụ và dùng sách. Chết không mất XP đã có. | Chưa đo | — | — | — | — | — | — |
+| 06.05 | **Kỹ năng K** · Kiểm tra lên cấp, điểm được cấp và khung bốn nhánh tỏa tròn. Thử hoàn điểm khi có nút dùng được. | Chưa đo | — | — | — | — | — | — |
+
+## 08 · Y tế và tiêu hao
+
+gd4-khu-y-te d296dfa · co-che-tieu-hao 9c2cb03
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 08.01 | **NPC y tế** · Chữa từng thương tích rồi chữa hết. So giá, tiền bị trừ và trạng thái còn lại. | Chưa đo | — | — | — | — | — | — |
+| 08.02 | **Giường** · So thời gian hồi miễn phí ở ba cấp giường với thông tin tại NPC. | Chưa đo | — | — | — | — | — | — |
+| 08.03 | **Độ bền thuốc** · Dùng thuốc còn ít độ bền khi bị nhiều thương tích. So thứ tự chữa và độ bền còn lại. | Chưa đo | — | — | — | — | — | — |
+| 08.04 | **Hồi dần** · Theo dõi máu qua nhiều nhịp sau khi dùng món hồi dần. | Chưa đo | — | — | — | — | — | — |
+| 08.05 | **Ống tăng sức** · Thử TS1–TS9, kiểm tra hiệu lực, hết tác dụng, mệt và dùng lại. Chú ý TS5 giảm đau, TS6 cầm máu. | Chưa đo | — | — | — | — | — | — |
+| 08.06 | **Thể lực** · Dùng lặp món tăng lực, kiểm tra làm mới thời gian và phân biệt với mệt do ống tiêm. | Chưa đo | — | — | — | — | — | — |
+
+## 09 · Quán rượu
+
+gd4-quan-ruou 38a063e · 2 người
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | Chưa đo | — | — | — | — | — | — |
+| 09.02 | **Chênh lệch** · Thử sát mức 30% và vượt mức. Kiểm tra trường hợp bị chặn. | Chưa đo | — | — | — | — | — | — |
+| 09.03 | **Chốt giao dịch** · Kiểm tra khóa 5 giây, phí 5% chia đôi và đồ hai bên. Thử hủy trước khi chốt. | Chưa đo | — | — | — | — | — | — |
+
+## 10 · PvE và Hồ Marlow
+
+main · gd5-map-test-1 06d0070 · co-che-tai-nghe-3nguoi 899ebd0
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 10.01 | **Tổ đội** · Mời, rời, lập lại nhóm. Thử ba người ở mức Thường và Khó, kiểm tra đủ vị trí xuất hiện. | Chưa đo | — | — | — | — | — | — |
+| 10.02 | **Vào trận** · Tại bãi xe thử thiếu và đủ điều kiện. Xác nhận chuyển từ ExtractionDemo sang Map Test 1 với map08_new. | Chưa đo | — | — | — | — | — | — |
+| 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | Chưa đo | — | — | — | — | — | — |
+| 10.04 | **Gục và cứu** · Hai người cùng thử cứu một người. Chỉ một người cứu được tại một thời điểm. | Chưa đo | — | — | — | — | — | — |
+| 10.05 | **Ba người** · Hai người gục vẫn còn cơ hội khi người thứ ba đứng. Thử người cuối gục, chết hoặc rút. | Chưa đo | — | — | — | — | — | — |
+| 10.06 | **Theo dõi** · Sau khi chết chuyển góc nhìn giữa những đồng đội còn sống. | Chưa đo | — | — | — | — | — | — |
+| 10.07 | **Rút thành công** · Mang loot ra, xem tổng kết và về căn cứ. So đồ trước và sau khi đăng nhập lại. | Chưa đo | — | — | — | — | — | — |
+| 10.08 | **Chết hoặc thoát** · Thử riêng chết và rời trận giữa chừng. Đối chiếu đồ mất, ô an toàn và tổng kết. | Chưa đo | — | — | — | — | — | — |
+
+## 07 · Nhiệm vụ trên bản đồ
+
+co-che-nhiem-vu-map 85d0f9a
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 07.01 | **Thăm dò** · Đứng trong vùng khoảng 3 giây. Hai người kiểm tra dấu và tiến độ riêng. | Chưa đo | — | — | — | — | — | — |
+| 07.02 | **Đặt đồ** · Giữ tương tác 3–5 giây. Hủy giữa chừng phải giữ món, hoàn tất ghi đúng tiến độ. | Chưa đo | — | — | — | — | — | — |
+| 07.03 | **Đồ nhiệm vụ** · Thử đưa vào ô an toàn bằng các cách chuyển đồ. Sau khi chết thử xin lại miễn phí món NPC giao. | Chưa đo | — | — | — | — | — | — |
+
+## 11 · Kẻ địch và hòm xác
+
+gd5-ke-dich 280d8ed · gd5-hom-xac đang làm
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 11.01 | **Ba loại lính** · Thử trinh sát, lính trường và hạng nặng. Quan sát phát hiện, đuổi, nấp và bọc sườn. | Chưa đo | — | — | — | — | — | — |
+| 11.02 | **Ba loại quái** · Thử chó hoang, lợn bọc giáp húc và thủ lĩnh hú gọi bầy. | Chưa đo | — | — | — | — | — | — |
+| 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | Chưa đo | — | — | — | — | — | — |
+| 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | Chưa đo | — | — | — | — | — | — |
+| 11.05 | **Hòm xác PvE** · Thử gục, cứu rồi chết và lục đồ. Phân biệt hòm Part đang thử với GLB bản 4 chờ xác minh trong place. | Chưa đo | — | — | — | — | — | — |
+
+## 12 · HUD, điều khiển và âm thanh
+
+gd6-co-che 34fe1ce · đối chiếu thiết kế PR 186–189
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 12.01 | **Hướng trúng đạn** · Bị bắn từ nhiều phía, quay camera và so cung đỏ với vị trí nguồn bắn. | Chưa đo | — | — | — | — | — | — |
+| 12.02 | **Số sát thương** · So màu khi bắn đầu, xuyên giáp và bị giáp chặn. | Chưa đo | — | — | — | — | — | — |
+| 12.03 | **Ping Z** · Bấm đơn, đúp và chỉ vào địch. Chỉ đồng đội thấy, mỗi người một dấu và tự hết hạn. | Chưa đo | — | — | — | — | — | — |
+| 12.04 | **La bàn âm thanh** · Thử nguồn âm trước, sau, trái và phải trên điện thoại. PC không hiện. | Chưa đo | — | — | — | — | — | — |
+| 12.05 | **Hỗ trợ ngắm** · Trên điện thoại thử giảm tốc và kéo nhẹ về thân, kiểm tra cách tường. PC không tự kéo. | Chưa đo | — | — | — | — | — | — |
+| 12.06 | **Cài đặt O** · Đổi độ nhạy, HUD, ngôn ngữ, phím và thử phím trùng. Vào lại kiểm tra lưu. | Chưa đo | — | — | — | — | — | — |
+| 12.07 | **Bốn kênh âm** · Kiểm tra thanh hiệu ứng, môi trường, UI và nhạc. Ghi thiếu asset nếu chưa có tiếng thật. | Chưa đo | — | — | — | — | — | — |
+| 12.08 | **Tai nghe** · So mũ cấp 1–7, không mũ và mũ độ bền 0. Mũ mòn vẫn tăng tầm nghe. | Chưa đo | — | — | — | — | — | — |
+
+## 13 · PvP
+
+gd7-pvp 3bd5927 · cần nhiều đội
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 13.01 | **Hàng chờ** · Thử solo, nhóm cùng thiết bị và nhóm trộn PC với điện thoại. So map và độ khó. | Chưa đo | — | — | — | — | — | — |
+| 13.02 | **Sẵn sàng** · Vào hàng ở bãi xe, đi mua bán, hủy rồi xếp lại. Thay đồ làm mất điều kiện và kiểm tra loại cả đội khi mở trận. | Chưa đo | — | — | — | — | — | — |
+| 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | Chưa đo | — | — | — | — | — | — |
+| 13.04 | **Đồng hồ** · Thử hết giờ chưa rút. Kiểm tra xử lý như chết. | Chưa đo | — | — | — | — | — | — |
+| 13.05 | **Chiến đấu** · Bắn đồng đội và người đang gục. Không gây sát thương đồng đội hoặc kết liễu người gục. | Chưa đo | — | — | — | — | — | — |
+| 13.06 | **Ẩn thông tin** · Không lộ tên và máu đối thủ. Kiểm tra chấm đỏ theo tầm nhìn và tiếng bước chân khi chạy. | Chưa đo | — | — | — | — | — | — |
+| 13.07 | **Xác và thống kê** · Đội khác lục được xác, đồng đội không lục được. So số hạ người chơi trên tổng kết. | Chưa đo | — | — | — | — | — | — |
+| 13.08 | **Hoàn đồ** · Mô phỏng bằng dữ liệu giả trong và ngoài hạn 7 ngày. Kiểm tra nhật ký, hòm nhận và chống hoàn trùng. | Chưa đo | — | — | — | — | — | — |
+
+## 14 · Menu DEV V2
+
+gd4-menu-dev-v2 · bản cục bộ
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 14.01 | **F2 và H** · Mở bốn tab và mini HUD trên cả hai place. Kiểm tra nút cảm ứng và phím F4 cũ không mở trùng. | Chưa đo | — | — | — | — | — | — |
+| 14.02 | **Cấp đồ** · Cấp, xóa balo thử, chọn bộ đồ mẫu, thả hòm và thử rút tức thì trong Dev. | Chưa đo | — | — | — | — | — | — |
+| 14.03 | **Cấu hình** · Hai người chỉnh cùng lúc, kiểm tra cảnh báo ghi đè, so sánh Luau và tắt Override. | Chưa đo | — | — | — | — | — | — |
+| 14.04 | **Mô phỏng** · Chạy 100 hòm, đối chiếu thống kê và thử chỉnh thông số chiến đấu. | Chưa đo | — | — | — | — | — | — |
+
+## 15 · Giao diện chung
+
+gd4-ui-quay · bản cục bộ
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | Chưa đo | — | — | — | — | — | — |
+| 15.02 | **Nút và khung** · Kiểm tra viền nút Kit, tổ đội, nút đóng, ảnh thiếu và khung hẹp. Không che nút thao tác. | Chưa đo | — | — | — | — | — | — |
+| 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | Chưa đo | — | — | — | — | — | — |
+
+## 16 · Căn cứ Cửa Hầm
+
+gd4-sanh-can-cu · gd4-command11 · gd4-quy-hoach · gd4-vien-can-cu
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 16.01 | **Quy hoạch** · Mở bản ngoại tuyến, nhập bố cục cũ. So đường, 32 quầy, 9 luống và bãi xe là điểm trở về duy nhất. | Chưa đo | — | — | — | — | — | — |
+| 16.02 | **Cụm công trình** · So sảnh, chỉ huy, quán rượu, bảo dưỡng và quầy sự kiện với bản duyệt. Ghi cụm còn ở Blender. | Chưa đo | — | — | — | — | — | — |
+| 16.03 | **Vành căn cứ** · Đối chiếu 9 mô-đun GLB và 2 cảnh ghép với V3. Kiểm tra cổng, chòi gác và đường đi khi vào Studio. | Chưa đo | — | — | — | — | — | — |
+| 16.04 | **Màu và mesh** · So với mốc 04W, Team Create v142. Kiểm tra màu sảnh, rau, hoa, mesh thiếu và va chạm khi đi bộ. | Chưa đo | — | — | — | — | — | — |
+
+## 17 · Kiểm tra sau khi nối các nhánh
+
+Chỉ thử sau ghép · dùng hồ sơ giả
+
+| Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
+|---|---|---|---|---|---|---|---|---|
+| 17.01 | **Tai nghe và HUD** · Đổi mũ, so tầm nghe súng, quái, bước chân PvP và la bàn điện thoại. | Không áp dụng | — | — | — | — | — | — |
+| 17.02 | **PvP và tiến trình** · Hạ một người chơi, so tổng kết, XP và nhiệm vụ phù hợp. Không tính thiếu hoặc hai lần. | Không áp dụng | — | — | — | — | — | — |
+| 17.03 | **Danh mục và tiêu hao** · Dùng đồ thật từ CatalogGD4. Đối chiếu hiệu ứng, độ bền, icon và mô tả với Consumables. | Không áp dụng | — | — | — | — | — | — |
+| 17.04 | **Bản đồ chung** · Kiểm tra dấu nhiệm vụ, ping, địch và điểm rút riêng cùng hoạt động, không lộ thông tin đội khác. | Không áp dụng | — | — | — | — | — | — |
+| 17.05 | **Hồ sơ cũ** · Nạp bản sao hồ sơ thử cũ. Kiểm tra kho, tiền, kỹ năng, cài đặt và bản vẽ sau khi lưu lại. | Không áp dụng | — | — | — | — | — | — |
+| 17.06 | **Vòng chơi đầy đủ** · Mua đồ → trang bị → nhận nhiệm vụ → vào trận → loot → rút → trả nhiệm vụ → bán → chế → nâng cấp. Vào lại và đối chiếu. | Không áp dụng | — | — | — | — | — | — |
