@@ -1,0 +1,150 @@
+{
+  "pack": {
+    "q": {
+      "unlocks": {
+        "wpn_pistol_sample": true
+      },
+      "active": {
+        "q_start_02": {
+          "counts": {
+            "extract_once": 1
+          },
+          "acceptedAt": 1798655327
+        }
+      },
+      "repeatables": {
+        "q_weekly_combat": {
+          "lastPeriod": "W:2026-12-28"
+        },
+        "q_daily_loot": {
+          "lastPeriod": "2026-12-30"
+        }
+      },
+      "pinned": "q_start_02",
+      "standing": {
+        "weapons": 3
+      },
+      "done": {
+        "q_start_01": true,
+        "q_start_04": true,
+        "q_sample_weapons_rep": true
+      }
+    },
+    "mail": [],
+    "money": 2350,
+    "kit": false,
+    "xp": 730,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_xl",
+          "uid": "e7a00e82648b4df29b7673cdeb37d2db",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "count": 32
+      }
+    }
+  },
+  "claim1": {
+    "q": {
+      "unlocks": {
+        "wpn_pistol_sample": true
+      },
+      "active": [],
+      "repeatables": {
+        "q_weekly_combat": {
+          "lastPeriod": "W:2026-12-28"
+        },
+        "q_daily_loot": {
+          "lastPeriod": "2026-12-30"
+        }
+      },
+      "standing": {
+        "weapons": 3
+      },
+      "done": {
+        "q_start_02": true,
+        "q_start_01": true,
+        "q_start_04": true,
+        "q_sample_weapons_rep": true
+      }
+    },
+    "mail": [
+      {
+        "uid": "c98b777ee52549c3a3cdd44d400f94f6",
+        "count": 1,
+        "id": "med_bandage"
+      }
+    ],
+    "money": 2650,
+    "kit": false,
+    "xp": 830,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_xl",
+          "uid": "e7a00e82648b4df29b7673cdeb37d2db",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "count": 32
+      }
+    }
+  },
+  "claim2": {
+    "q": {
+      "unlocks": {
+        "wpn_pistol_sample": true
+      },
+      "active": [],
+      "repeatables": {
+        "q_weekly_combat": {
+          "lastPeriod": "W:2026-12-28"
+        },
+        "q_daily_loot": {
+          "lastPeriod": "2026-12-30"
+        }
+      },
+      "standing": {
+        "weapons": 3
+      },
+      "done": {
+        "q_start_02": true,
+        "q_start_01": true,
+        "q_start_04": true,
+        "q_sample_weapons_rep": true
+      }
+    },
+    "mail": [
+      {
+        "id": "med_bandage",
+        "uid": "c98b777ee52549c3a3cdd44d400f94f6",
+        "count": 1
+      }
+    ],
+    "money": 2650,
+    "kit": false,
+    "xp": 830,
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_xl",
+          "uid": "e7a00e82648b4df29b7673cdeb37d2db",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "count": 32
+      }
+    }
+  }
+}

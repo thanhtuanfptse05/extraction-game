@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**36/97 mục đạt (Tuán duyệt 6, Codex kiểm 30 theo CX-043) · 37,1%**　|　1 đang triển khai · 60 chưa bắt đầu · 0 hoãn
+**37/97 mục đạt (Tuán duyệt 6, Codex kiểm 31 theo CX-043) · 38,1%**　|　1 đang triển khai · 59 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 01:30 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- [06.03](demos/GD4-tich-hop-06.03.md) đạt theo CX-043. Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP.
 
 - [06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3.
 
@@ -85,7 +87,7 @@ Cập nhật 31/12/2026, 01:30 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 06.03 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 06.04 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -101,7 +103,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
-| 06 | Nhiệm vụ và tiến trình | 2/5 | 40% | Đang kiểm 06.03 |
+| 06 | Nhiệm vụ và tiến trình | 3/5 | 60% | Đang kiểm 06.04 |
 | 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
@@ -113,12 +115,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **36/97** | **37,1%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **37/97** | **38,1%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 01:30 | 06.03 | Túi 32/32, nhận thưởng hai lần chỉ tăng một băng cá nhân trong hòm, 300 tiền và 100 XP. |
 | 31/12/2026, 01:30 | 06.02 | Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. Quầy súng khóa ở cấp 1, mở ở cấp 2 và 3. |
 | 31/12/2026, 01:29 | 06.01 | Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07. |
 | 31/12/2026, 00:02 | 05.08 | Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ. |
