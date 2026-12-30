@@ -85,3 +85,7 @@ Lấy danh mục và thông số GĐ4 làm chuẩn. CT4 của CX-052 dùng cùng
 > xóa item demo hết đi, đổi chúng sang đúng đợt mới.
 
 | CX-022 | 28/12/2026 | Chốt GĐ4.6 (Giao dịch ở Quán rượu): bố cục đối xứng 2 bên lấy ý tưởng từ ảnh tham khảo, dựng theo chuẩn UI game, tối đa 8 ô mỗi bên. Chỉ đặt đồ từ Balo; đồ nhận vào Balo trước, phần dư sang Hòm nhận đồ. Chênh lệch giá trị 2 bên không quá 30% (`Value = giá NPC mua lại của đồ + tiền mặt đặt lên`, `|A - B| / max(A, B) <= 30%`), bỏ tặng không 1 chiều. Giữ phí 5% tổng giá trị 2 bên chia đôi trừ ví mỗi bên (tối thiểu 1 tiền). Đếm ngược 5 giây sau khi cả hai cùng Accept; đổi gì trên bàn là xóa xác nhận & hủy đếm ngược. | “(Recommended) Chỉ đặt đồ từ Balo trên người... phần không vừa tự chuyển về Hòm nhận đồ (mailbox)”; “giống kiểu ảnh ( chỉ lấy ý tưởng, và chênh lệch ko quá 30% giá trị 2 bên, và đếm ngược 5s )”; “(Recommended) Giữ đúng công thức trên... VÀ vẫn giữ phí 5% chia đôi từ ví hai bên (làm tròn lên tối thiểu 1 tiền mỗi bên) như D-015”. | Sửa phần cho không 1 chiều của D-015; bổ sung D-062, D-065, D-070 K2. [Thiết kế GĐ4.6](GD4/giao-dich-quan-ruou.md) · [Phiếu GĐ4.6](../demos/GD4.6-quan-ruou.md). | |
+
+## CX-054 · Duyệt 09.01, kiểm hai người trên Dev sau
+
+> oke duyệt 09.01, ghi riêng phần test 2 người để kiểm tra sau trên Dev, cập nhật tiến độ rồi tiếp tục triển khai 09.02 và chạy liên tục đi. nhớ xóa các file rbxl dư thừa sau khi test xong nhé.

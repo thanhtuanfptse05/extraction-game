@@ -16,3 +16,7 @@ Mô phỏng hai túi trên server cho 108 mỗi bên. Rút CT4 xóa cả hai xá
 2. Mỗi bên đặt một CT4 không khóa, đủ độ bền và 75 tiền. Cần đủ tiền cho phí. Cả hai màn hình phải hiện giá trị 108 mỗi bên.
 3. Cùng xác nhận rồi một bên rút CT4 trước khi hết 5 giây. Cả hai màn hình phải bỏ xác nhận, dừng đếm ngược. Thử lại bằng thay đổi tiền.
 4. Hủy và kiểm tra ví, túi cùng hòm nhận đồ hai bên. Không trừ phí, không mất hoặc nhân đồ.
+
+## 31/12/2026, 02:25 · Tuán duyệt theo CX-054
+
+[DEV-03](../tasks/GD4-giao-dich-Dev.md) theo dõi riêng phần hai người.

@@ -1,12 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**45/97 mục đạt (Tuán duyệt 6, Codex kiểm 39 theo CX-043) · 46,4%**　|　1 chờ hai người · 51 chưa bắt đầu · 0 hoãn
+**46/97 mục đạt (Tuán duyệt 7, Codex kiểm 39 theo CX-043) · 47,4%**　|　1 đang triển khai · 50 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 02:03 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 02:25 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**45/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) chờ hai người.**
+**46/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. Đang kiểm 09.02.**
 
 CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 
@@ -99,7 +99,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | 09.01 chờ hai người |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 09.02 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -117,7 +117,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
-| 09 | Quán rượu | 0/3 | 0% | 09.01 chờ hai người |
+| 09 | Quán rượu | 1/3 | 33% | Đang kiểm 09.02 |
 | 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
@@ -127,12 +127,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **45/97** | **46,4%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **46/97** | **47,4%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 02:25 | 09.01 | Tuán duyệt CX-054, chuyển thử hai người sang DEV-03. |
 | 31/12/2026, 02:03 | 09.01 | Thử một người, hai túi mô phỏng. Chờ phiên hai người. |
 | 31/12/2026, 02:00 | 08.06 | NU6, NU7, CT5 và CT9 giảm hệ số tiêu hao còn 0,7. Dùng lại làm mới, không cộng dồn hay gây Mệt. |
 | 31/12/2026, 02:00 | 08.05 | TS1–TS9 đạt. TS5 và TS6 xóa và chặn đau, chảy máu. Hết hiệu lực, hệ số hồi thể lực còn 0,75. Dùng lại TS3 xóa Mệt. |
@@ -241,6 +242,7 @@ Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cù
 
 | Phạm vi | Việc cần xử lý | Khi nào xử lý |
 |---|---|---|
+| [DEV-03](tasks/GD4-giao-dich-Dev.md) | Quán rượu hai người | Dev riêng |
 | [DEV-01](tasks/GD4-luu-ben-Dev.md) | Chưa đo lưu bền khi đăng nhập từ kết nối mới | Sau này trên Dev với kho thử riêng |
 | Nhật ký quyết định | Đối chiếu CX-027 của hòm xác và đồ tiêu hao, giữ cả hai nội dung | Trước khi hợp nhất sổ quyết định |
 

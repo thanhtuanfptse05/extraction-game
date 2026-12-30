@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 45/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 39 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 46/97 mục, Tuán trực tiếp duyệt 7, Codex kiểm 39 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -108,7 +108,7 @@ gd4-quan-ruou 38a063e · 2 người
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | 38a063e | Studio một người và mô phỏng hai túi đạt | Trade, Profile, InventoryService, UI, Remotes | Thiếu phiên hai người | [Phiếu](../demos/GD4-tich-hop-09.01.md) | be4f366 | Chờ hai người |
+| 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | 38a063e | Studio một người và mô phỏng hai túi đạt | Trade, Profile, InventoryService, UI, Remotes | Thử hai người sau trên Dev | [Phiếu](../demos/GD4-tich-hop-09.01.md) | 8b9f316 | Tuán duyệt CX-054 · [DEV-03](GD4-giao-dich-Dev.md) |
 | 09.02 | **Chênh lệch** · Thử sát mức 30% và vượt mức. Kiểm tra trường hợp bị chặn. | Chưa đo | — | — | — | — | — | — |
 | 09.03 | **Chốt giao dịch** · Kiểm tra khóa 5 giây, phí 5% chia đôi và đồ hai bên. Thử hủy trước khi chốt. | Chưa đo | — | — | — | — | — | — |
 
