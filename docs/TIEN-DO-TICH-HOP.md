@@ -1,10 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**33/97 mục đạt (Tuán duyệt 6, Codex kiểm 27 theo CX-043) · 34%**　|　0 đang thử · 64 chưa bắt đầu · 0 hoãn
+**34/97 mục đạt (Tuán duyệt 6, Codex kiểm 28 theo CX-043) · 35,1%**　|　0 đang thử · 63 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 00:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 00:02 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
+
+- [05.08](demos/GD4-tich-hop-05.08.md) Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ.
 
 - [05.07](demos/GD4-tich-hop-05.07.md) Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp.
 
@@ -79,7 +81,7 @@ Cập nhật 31/12/2026, 00:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.07 |
+| C | Tích hợp và nghiệm thu từng mục | Đã kiểm 05.08 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–03, còn DEV-01 và DEV-02 |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -94,7 +96,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 02 | Chiến đấu và súng | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 03 | Vật phẩm và kinh tế | 8/8 | 100% | Đã kiểm, còn DEV-02 |
 | 04 | Quầy NPC | 3/3 | 100% | Đã kiểm 04.03 |
-| 05 | Phòng và chế tạo | 7/8 | 87,5% | Đã kiểm 05.07 |
+| 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
 | 06 | Nhiệm vụ và tiến trình | 0/5 | 0% | Chưa bắt đầu |
 | 08 | Y tế và tiêu hao | 0/6 | 0% | Chưa bắt đầu |
 | 09 | Quán rượu | 0/3 | 0% | Chưa bắt đầu |
@@ -107,12 +109,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **33/97** | **34%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **34/97** | **35,1%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 00:02 | 05.08 | Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ. |
 | 31/12/2026, 00:00 | 05.07 | Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp. |
 | 30/12/2026, 23:59 | 05.06 | Giáp 20/40 sửa thành 39/39 hết 76. Mũ hỏng 0/20 thành 18/18 hết 72. Chặn thiếu tiền, sửa lặp và ngoài phòng. |
 | 30/12/2026, 23:57 | 05.05 | Bấm Dùng từ rương và balo học đúng một lần. Chế S1 hai lần không trừ thêm bản vẽ. 20/20 mã khớp. |

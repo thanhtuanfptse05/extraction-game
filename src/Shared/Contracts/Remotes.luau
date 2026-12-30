@@ -218,6 +218,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Chủ phòng dời hoặc xoay một món trên lưới phòng (D-018). turn: số lần xoay 90 độ.
 	LearnBlueprint = { direction = "toServer", args = { "from: string", "key: number", "uid: string" }, rate = 4 },
 	BenchRepair = { direction = "toServer", args = { "from: string", "key: string | number" }, rate = 4 },
+	MailboxCount = { direction = "toClient", args = { "count: number", "justAdded: number" } },
 	RoomUpgrade = { direction = "toServer", args = {}, rate = 2 },
 	CraftAction = {
 		direction = "toServer",

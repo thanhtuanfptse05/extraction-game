@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+[05.08](demos/GD4-tich-hop-05.08.md) đạt theo CX-043. Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ.
+
 [05.07](demos/GD4-tich-hop-05.07.md) đạt theo CX-043. Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp.
 
 [05.06](demos/GD4-tich-hop-05.06.md) đạt theo CX-043. Giáp 20/40 sửa thành 39/39 hết 76. Mũ hỏng 0/20 thành 18/18 hết 72. Chặn thiếu tiền, sửa lặp và ngoài phòng.
@@ -17,7 +19,7 @@
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **31/12/2026, 00:00** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **31/12/2026, 00:02** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
 
