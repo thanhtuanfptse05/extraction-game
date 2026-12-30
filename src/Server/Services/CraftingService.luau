@@ -61,10 +61,12 @@ local function action(
 
 	local rooms = data.room
 	local stations = rooms.stations or {}
-	rooms.stations = stations
 	local state = stations[kind]
 	if not state then
 		state = { level = 1, mission = nil }
+	end
+	if not building then
+		rooms.stations = stations
 		stations[kind] = state
 	end
 	local level = state.level
@@ -223,6 +225,8 @@ local function action(
 			local placed =
 				{ uid = Http:GenerateGUID(false), kind = kind, x = placement.x, y = placement.y, turn = placement.turn }
 			assert(Grid.place(rooms, Objects.byId, size, placed))
+			rooms.stations = stations
+			stations[kind] = state
 			Room.stationAdded(player, placed)
 			installed = true
 		else

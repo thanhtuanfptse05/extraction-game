@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 26/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 20 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 27/97 mục, Tuán trực tiếp duyệt 6, Codex kiểm 21 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -68,7 +68,7 @@ gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Nền 22950b1 | Tạm dừng sau Lune | Xem phiếu | Thiếu bộ nhớ khi chuẩn bị Studio | [Phiếu](../demos/GD4-tich-hop-05.01.md) | 22950b1 | CX-043 |
+| 05.01 | **Xây dựng 3D** · Đặt, xoay và di chuyển công trình trên lưới. Thử chồng ô và vượt biên rồi vào lại. | Nền 0be645f | B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu. | CraftingService và phần ghép 0be645f | Đã sửa ghi cấp bàn khi đặt lỗi. Chưa thử lưu bền Dev. | [Phiếu](../demos/GD4-tich-hop-05.01.md) | 0be645f | Codex đạt · CX-043 |
 | 05.02 | **Sáu bàn chế** · So icon, cấp, vật liệu và công thức bậc 1–6. Chế một món ở mỗi bàn. | Chưa đo | — | — | — | — | — | — |
 | 05.03 | **Nâng bàn** · Thử đủ ba cấp, kiểm tra điều kiện, vật liệu bị trừ và công thức mở thêm. | Chưa đo | — | — | — | — | — | — |
 | 05.04 | **Nâng phòng** · Thử năm bậc bằng tiền. Đồ đã đặt vẫn ở đúng vị trí sau nâng. | Chưa đo | — | — | — | — | — | — |

@@ -8,6 +8,7 @@ Nhật ký quyết định gốc nằm ngoài repo, Codex không sửa được.
 
 | Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D (Claude điền) |
 |---|---|---|---|---|---|
+| CX-047 | 30/12/2026 | 05.03 hoãn cấp 3 riêng Bàn Chế Tạo vì không có công thức cấp 2. | “Giữ khóa cấp 3 riêng bàn này, ghi hoãn và tiếp tục các mục khác” | CX-010. | |
 | CX-046 | 30/12/2026 | Mua tính gói 10 và làm tròn lên từng viên dư. Thu mua làm tròn xuống trên tổng số viên cùng mã trong khay. | “ý là mua đủ 10 viên thì vẫn tính giá gói, mua lẻ từng viên thì làm tròn lên, còn bán lại cho NPC thì làm tròn xuống trên tổng số viên. sửa rồi test lại và tiếp tục chạy liên tục đi.” | Làm rõ CX-045 | |
 | CX-045 | 30/12/2026 | Cho giao dịch đạn từng viên, giá mua lẻ làm tròn lên. | “bán cả từng viên, giá mỗi viên làm tròn lên, hàm trần nếu mua lẻ” | 03.03-A | |
 | CX-044 | 30/12/2026 | Duyệt lần sửa thứ ba 02.06-A theo cách của túi đồ. | “oke duyệt sửa tiếp 02.06-A theo phương án của túi đồ, test lại trong Studio rồi cập nhật tiến độ và tiếp tục chạy liên tục đi.” | Theo CX-043 | |

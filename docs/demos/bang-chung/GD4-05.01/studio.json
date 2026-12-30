@@ -1,0 +1,459 @@
+{
+  "before": [
+    {
+      "name": "build",
+      "args": [
+        1,
+        5,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "cells": {
+          "item_bolts": 4,
+          "item_gd4_m5": 4,
+          "item_duct_tape": 2,
+          "item_scrap_metal": 4
+        },
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "args": [
+        99,
+        99,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "cells": {
+          "item_bolts": 4,
+          "item_gd4_m5": 4,
+          "item_duct_tape": 2,
+          "item_scrap_metal": 4
+        },
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "args": [
+        1,
+        1,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "35f4d77b-4097-492c-9e5d-9c6b06cad42e",
+          "kind": "bench_weapon",
+          "x": 1,
+          "turn": 0
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          4,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "move",
+      "args": [
+        4,
+        1,
+        1
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "35f4d77b-4097-492c-9e5d-9c6b06cad42e",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "move",
+      "args": [
+        1,
+        5,
+        1
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "35f4d77b-4097-492c-9e5d-9c6b06cad42e",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "move",
+      "args": [
+        99,
+        99,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "35f4d77b-4097-492c-9e5d-9c6b06cad42e",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "out",
+      "args": [],
+      "b": {
+        "can": false,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "35f4d77b-4097-492c-9e5d-9c6b06cad42e",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "in",
+      "args": [],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "35f4d77b-4097-492c-9e5d-9c6b06cad42e",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    }
+  ],
+  "after": [
+    {
+      "name": "build",
+      "args": [
+        1,
+        1,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "args": [
+        1,
+        5,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "cells": {
+          "item_bolts": 4,
+          "item_gd4_m5": 4,
+          "item_duct_tape": 2,
+          "item_scrap_metal": 4
+        },
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "args": [
+        99,
+        99,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "cells": {
+          "item_bolts": 4,
+          "item_gd4_m5": 4,
+          "item_duct_tape": 2,
+          "item_scrap_metal": 4
+        },
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "args": [
+        1,
+        1,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 1,
+          "turn": 0
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          4,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "move",
+      "args": [
+        4,
+        1,
+        1
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "move",
+      "args": [
+        1,
+        5,
+        1
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "move",
+      "args": [
+        99,
+        99,
+        0
+      ],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "out",
+      "args": [],
+      "b": {
+        "can": false,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "in",
+      "args": [],
+      "b": {
+        "can": true,
+        "errors": [],
+        "state": {
+          "level": 1
+        },
+        "obj": {
+          "y": 1,
+          "uid": "dad98497-f237-4211-9eb5-edbb63ba4521",
+          "kind": "bench_weapon",
+          "x": 4,
+          "turn": 1
+        },
+        "cells": [],
+        "level": 1,
+        "free": [
+          1,
+          1,
+          0
+        ]
+      }
+    }
+  ]
+}
