@@ -18,6 +18,7 @@ local Tokens = require(script.Parent.Kit.Tokens)
 local UIState = require(script.Parent.UIState)
 
 local SCREEN = "dev_menu"
+local MENU_SCREEN = { SCREEN }
 local PC = { width = 640, height = 850, right = 24, margin = 22 }
 local PHONE = { width = 500, height = 342, right = 8, margin = 6 }
 -- Nút mở và nhãn nhỏ (TẠM): dưới nút balo của cụm cảm ứng; trên PC nhãn nằm trên cụm trạng thái góc dưới trái.
@@ -101,7 +102,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 
 	local function refreshHud()
 		local touch = InputMode.touchOnly()
-		hud.Enabled = not UIState.anyOpen()
+		hud.Enabled = not UIState.anyOpenExcept(MENU_SCREEN)
 		gear.Visible = touch
 		if touch then
 			tag.AnchorPoint = Vector2.zero
@@ -228,7 +229,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	}
 
 	gear.Activated:Connect(function()
-		menu.setOpen(true)
+		menu.setOpen(not menu.isOpen())
 	end)
 	InputMode.onChanged(function()
 		refreshHud()
