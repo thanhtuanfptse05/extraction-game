@@ -53,6 +53,7 @@ export type Entry = {
 	created: { [string]: number }, -- id loại đồ -> số
 	destroyed: { [string]: number },
 	money: number,
+	partnerMoney: number?,
 	notes: { string }, -- lý do của từng khai báo sinh ra, mất đi, đổi tiền
 }
 
@@ -63,7 +64,7 @@ export type Outcome = "ok" | "aborted" | "error" | "invalid"
 export type Tx = {
 	create: (self: Tx, id: string, count: number, why: string) -> (),
 	destroy: (self: Tx, id: string, count: number, why: string) -> (),
-	money: (self: Tx, delta: number, why: string) -> (),
+	money: (self: Tx, delta: number, why: string, partnerDelta: number?) -> (),
 }
 
 export type Spec = {
@@ -71,6 +72,7 @@ export type Spec = {
 	actor: string?,
 	places: { Place },
 	wallet: Wallet?,
+	partnerWallet: Wallet?,
 	apply: (tx: Tx) -> (boolean, string?),
 	-- Kiểm thêm từng chỗ chứa sau khi apply (ví dụ Inventory.validate). Trả về danh sách lỗi.
 	validate: ((place: Place) -> { string })?,
@@ -158,6 +160,12 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 		saved[index] = snapshot(place)
 	end
 	local wallet = spec.wallet
+	local partner = spec.partnerWallet
+	if partner and (partner == wallet or not wallet) then
+		return "invalid", "cần hai ví riêng", nil
+	end
+	local partnerBefore = if partner then partner.money else 0
+	local partnerDelta = 0
 	local moneyBefore = if wallet then wallet.money else 0
 	local beforeUid, beforeTotals, beforeProblems = census(spec.places)
 	-- Chỗ chứa đã sai giới hạn từ trước (không phải do giao dịch này): không tính là lỗi của giao dịch, không thì
@@ -198,10 +206,18 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 			table.insert(notes, `-{count} {id}: {why}`)
 		end
 	end
-	function tx.money(_self: Tx, delta: number, why: string)
+	function tx.money(_self: Tx, delta: number, why: string, other: number?)
 		if wallet == nil then
 			declareError = "giao dịch không có ví mà vẫn đổi tiền"
 			return
+		end
+		if other ~= nil then
+			if not partner then
+				declareError = "thiếu ví đối tác"
+				return
+			end
+			partnerDelta += other
+			table.insert(notes, "đối tác " .. tostring(other))
 		end
 		moneyDelta += delta
 		table.insert(notes, `tiền {delta}: {why}`)
@@ -213,6 +229,9 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 		end
 		if wallet then
 			wallet.money = moneyBefore
+		end
+		if partner then
+			partner.money = partnerBefore
 		end
 		return outcome, why, nil
 	end
@@ -273,6 +292,9 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 		if actual ~= expected then
 			return rollback("invalid", `{id}: còn {actual}, đúng ra phải {expected}`)
 		end
+	end
+	if partner and (partner.money ~= partnerBefore + partnerDelta or partner.money < 0) then
+		return rollback("invalid", "sai số dư đối tác")
 	end
 	if wallet then
 		if wallet.money ~= moneyBefore + moneyDelta then
@@ -344,6 +366,7 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 		created = created,
 		destroyed = destroyed,
 		money = moneyDelta,
+		partnerMoney = if partner then partnerDelta else nil,
 		notes = notes,
 	}
 	return "ok", nil, entry

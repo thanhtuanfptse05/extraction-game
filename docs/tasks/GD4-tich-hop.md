@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 47/97 mục, Tuán trực tiếp duyệt 7, Codex kiểm 40 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 48/97 mục, Tuán trực tiếp duyệt 7, Codex kiểm 41 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -110,7 +110,7 @@ gd4-quan-ruou 38a063e · 2 người
 |---|---|---|---|---|---|---|---|---|
 | 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | 38a063e | Studio một người và mô phỏng hai túi đạt | Trade, Profile, InventoryService, UI, Remotes | Thử hai người sau trên Dev | [Phiếu](../demos/GD4-tich-hop-09.01.md) | 8b9f316 | Tuán duyệt CX-054 · [DEV-03](GD4-giao-dich-Dev.md) |
 | 09.02 | **Chênh lệch** · Thử sát mức 30% và vượt mức. Kiểm tra trường hợp bị chặn. | 38a063e | 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ. | Trade, dịch vụ và test | DEV-03 | [Phiếu](../demos/GD4-tich-hop-09.02.md) | cfc1225 | Codex đạt CX-043 |
-| 09.03 | **Chốt giao dịch** · Kiểm tra khóa 5 giây, phí 5% chia đôi và đồ hai bên. Thử hủy trước khi chốt. | Chưa đo | — | — | — | — | — | — |
+| 09.03 | **Chốt giao dịch** · Kiểm tra khóa 5 giây, phí 5% chia đôi và đồ hai bên. Thử hủy trước khi chốt. | 38a063e | Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID. | Trade, dịch vụ và test | DEV-03 | [Phiếu](../demos/GD4-tich-hop-09.03.md) | 7b2eef9 | Codex đạt CX-043 |
 
 ## 10 · PvE và Hồ Marlow
 

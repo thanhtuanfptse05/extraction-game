@@ -1,14 +1,16 @@
 # Tiến độ tích hợp Extraction Game
 
-**47/97 mục đạt (Tuán duyệt 7, Codex kiểm 40 theo CX-043) · 48,5%**　|　1 đang triển khai · 49 chưa bắt đầu · 0 hoãn
+**48/97 mục đạt (Tuán duyệt 7, Codex kiểm 41 theo CX-043) · 49,5%**　|　1 đang triển khai · 48 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 02:28 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 02:30 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**47/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. Đang kiểm 09.03.**
+**48/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. Đang kiểm 10.01.**
 
 [09.02](demos/GD4-tich-hop-09.02.md) · 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ.
+
+[09.03](demos/GD4-tich-hop-09.03.md) · Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID.
 
 CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 
@@ -101,7 +103,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 09.03 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 10.01 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -119,8 +121,8 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 05 | Phòng và chế tạo | 8/8 | 100% | Đã kiểm 05.08 |
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
-| 09 | Quán rượu | 2/3 | 67% | Đang kiểm 09.03 |
-| 10 | PvE và Hồ Marlow | 0/8 | 0% | Chưa bắt đầu |
+| 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
+| 10 | PvE và Hồ Marlow | 0/8 | 0% | Đang kiểm 10.01 |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
@@ -129,12 +131,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **47/97** | **48,5%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **48/97** | **49,5%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 02:30 | 09.03 | Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID. |
 | 31/12/2026, 02:28 | 09.02 | 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ. |
 | 31/12/2026, 02:25 | 09.01 | Tuán duyệt CX-054, chuyển thử hai người sang DEV-03. |
 | 31/12/2026, 02:03 | 09.01 | Thử một người, hai túi mô phỏng. Chờ phiên hai người. |

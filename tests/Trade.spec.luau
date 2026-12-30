@@ -16,6 +16,40 @@ local function makePlayer(money: number)
 end
 
 return function(t)
+	t.test("09.03: hủy sau khi đã chuyển đồ phải trả lại hai ví và hai khay", function()
+		local da, ia = makePlayer(1000)
+		local db, ib = makePlayer(1000)
+		local a, b = Trade.newSide(), Trade.newSide()
+		a.cash, b.cash = 75, 70
+		local sa = Inventory.newStack(Items.byId.med_ct4, 1)
+		local sb = Inventory.newStack(Items.byId.med_ct4, 1)
+		table.insert(a.items, sa)
+		table.insert(b.items, sb)
+		local result = Transaction.run({
+			reason = "abort trade",
+			wallet = da,
+			partnerWallet = db,
+			places = {
+				{ name = "A", kind = "inventory", ref = ia },
+				{ name = "B", kind = "inventory", ref = ib },
+				{ name = "a", kind = "stacks", ref = a.items },
+				{ name = "b", kind = "stacks", ref = b.items },
+			},
+			apply = function(tx)
+				assert(Trade.transferItems(tx, ia, da.mailbox, da, a, ib, db.mailbox, db, b))
+				assert(da.money ~= 1000 and db.money ~= 1000, "cả hai ví phải đổi trong giao dịch")
+				return false, "cancel"
+			end,
+		})
+		t.eq(result, "aborted")
+		t.eq(da.money, 1000)
+		t.eq(db.money, 1000)
+		t.eq(a.items[1].uid, sa.uid)
+		t.eq(b.items[1].uid, sb.uid)
+		t.eq(next(ia.cells), nil)
+		t.eq(next(ib.cells), nil)
+	end)
+
 	t.test("09.02: chênh lệch sát 30% theo cả hai chiều, không nới ngưỡng với ví lớn", function()
 		for _, total in { 10000, 2000000000 } do
 			for offset = -1, 1 do
@@ -149,7 +183,7 @@ return function(t)
 
 			local eval = Trade.evaluate(sideA, sideB, dataA.money, dataB.money)
 			t.eq(eval.ok, true)
-			local deltaB: number? = nil
+
 			local outcome = Transaction.run({
 				reason = "tavern_trade",
 				places = {
@@ -161,17 +195,12 @@ return function(t)
 					{ name = "mailB", kind = "stacks", ref = dataB.mailbox },
 				},
 				wallet = dataA,
+				partnerWallet = dataB,
 				apply = function(tx)
-					local ok, why, dB =
-						Trade.transferItems(tx, invA, dataA.mailbox, dataA, sideA, invB, dataB.mailbox, dataB, sideB)
-					deltaB = dB
-					return ok, why
+					return Trade.transferItems(tx, invA, dataA.mailbox, dataA, sideA, invB, dataB.mailbox, dataB, sideB)
 				end,
 			})
 			t.eq(outcome, "ok")
-			t.ok(deltaB ~= nil)
-			dataB.money += deltaB :: number
-
 			-- Đồ bên B tràn sang mailboxA; đồ bên A vào balo B
 			t.eq(#dataA.mailbox, 1)
 			t.eq(dataA.mailbox[1].uid, barB.uid)

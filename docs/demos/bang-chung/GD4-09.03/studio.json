@@ -1,0 +1,73 @@
+{
+  "ok": [
+    "ok",
+    {
+      "a": 1000,
+      "b": 1000,
+      "elapsed": 0.0000011000010999850929,
+      "clock": 5
+    },
+    {
+      "a": 1000,
+      "b": 1000,
+      "elapsed": 4.665795599998091,
+      "clock": 1
+    },
+    {
+      "a": 989,
+      "notice": "trade.notice.done",
+      "b": 999,
+      "elapsed": 5.81703109999944,
+      "first": "id2",
+      "second": "id1"
+    }
+  ],
+  "cancel": [
+    "cancel",
+    {
+      "a": 1000,
+      "b": 1000,
+      "elapsed": 3.9999576983973384e-7,
+      "clock": 5
+    },
+    {
+      "a": 1000,
+      "notice": "trade.notice.cancelled",
+      "b": 1000,
+      "elapsed": 4.665537099994253,
+      "first": "id1",
+      "second": "id2"
+    },
+    {
+      "a": 1000,
+      "notice": "trade.notice.cancelled",
+      "b": 1000,
+      "elapsed": 5.816854099997727,
+      "first": "id1",
+      "second": "id2"
+    }
+  ],
+  "deny": [
+    "deny",
+    {
+      "a": 1000,
+      "b": 1000,
+      "elapsed": 0.000007400005415547639,
+      "clock": 5
+    },
+    {
+      "a": 1000,
+      "b": 1000,
+      "elapsed": 4.6653225000045495,
+      "clock": 1
+    },
+    {
+      "a": 1000,
+      "notice": "trade.notice.cancelled",
+      "b": 1000,
+      "elapsed": 5.816655800001172,
+      "first": "id1",
+      "second": "id2"
+    }
+  ]
+}

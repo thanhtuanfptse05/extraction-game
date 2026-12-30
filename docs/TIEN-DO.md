@@ -1,8 +1,10 @@
 # Tiến độ và việc tiếp theo
 
-**47/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. Đang kiểm 09.03.**
+**48/97 · Đã kiểm nhóm 08 theo CX-043. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. Đang kiểm 10.01.**
 
 [09.02](demos/GD4-tich-hop-09.02.md) · 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ.
+
+[09.03](demos/GD4-tich-hop-09.03.md) · Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID.
 
 CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
 

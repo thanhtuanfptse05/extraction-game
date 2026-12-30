@@ -31,7 +31,6 @@ local TradeService = { Places = { "base" } }
 local tableParts: { [BasePart]: boolean } = {}
 local byTable: { [BasePart]: Session } = {}
 local byPlayer: { [Player]: Session } = {}
-local policyCache: { [Player]: boolean } = {}
 
 local function partOf(instance: Instance): BasePart?
 	if instance:IsA("BasePart") then
@@ -55,15 +54,10 @@ end
 
 -- Kiểm cờ Roblox IsPaidItemTradingAllowed (D-065). Mặc định từ chối nếu PolicyService báo chặn.
 local function isAllowedToTrade(player: Player): boolean
-	local cached = policyCache[player]
-	if cached ~= nil then
-		return cached
-	end
 	local ok, info = pcall(function()
 		return PolicyService:GetPolicyInfoForPlayerAsync(player)
 	end)
 	local allowed = if ok and type(info) == "table" then info.IsPaidItemTradingAllowed == true else false
-	policyCache[player] = allowed
 	return allowed
 end
 
@@ -190,14 +184,27 @@ local function cancelSession(session: Session, notifyKey: string?)
 	end
 end
 
-local function completeSession(session: Session)
+local function completeSession(session: Session, token: number)
 	local pA = session.a
 	local pB = session.b
 	if pB == nil or pA.Parent ~= Players or pB.Parent ~= Players then
 		cancelSession(session, "trade.notice.cancelled")
 		return
 	end
-	if not near(pA, session.tablePart) or not near(pB, session.tablePart) then
+	-- Kiểm quyền có thể nhường luồng. Không chốt phiên đã bị sửa hoặc hủy trong lúc chờ.
+	local allowed = isAllowedToTrade(pA) and isAllowedToTrade(pB)
+	if session.token ~= token or byTable[session.tablePart] ~= session then
+		return
+	end
+	if
+		not allowed
+		or not session.sideA.ready
+		or not session.sideB.ready
+		or pA.Parent ~= Players
+		or pB.Parent ~= Players
+		or not near(pA, session.tablePart)
+		or not near(pB, session.tablePart)
+	then
 		cancelSession(session, "trade.notice.cancelled")
 		return
 	end
@@ -210,7 +217,6 @@ local function completeSession(session: Session)
 	ContainerService.close(pA)
 	ContainerService.close(pB)
 
-	local deltaB: number? = nil
 	local ok = TransactionService.run(pA, "tavern_trade", {
 		TransactionService.body(pA, invA),
 		TransactionService.stacks(`trade_tray:{pA.UserId}`, session.sideA.items),
@@ -219,7 +225,7 @@ local function completeSession(session: Session)
 		TransactionService.stacks(`trade_tray:{pB.UserId}`, session.sideB.items),
 		TransactionService.stacks(`mailbox:{pB.UserId}`, dataB.mailbox),
 	}, function(tx)
-		local done, why, dB = Trade.transferItems(
+		return Trade.transferItems(
 			tx,
 			invA,
 			dataA.mailbox,
@@ -230,16 +236,11 @@ local function completeSession(session: Session)
 			dataB,
 			session.sideB
 		)
-		deltaB = dB
-		return done, why
-	end, dataA)
-
-	if not ok or deltaB == nil then
+	end, dataA, dataB)
+	if not ok then
 		cancelSession(session, "trade.notice.cancelled")
 		return
 	end
-
-	dataB.money += deltaB
 	InventoryService.changed(pA)
 	InventoryService.changed(pB)
 
@@ -258,13 +259,13 @@ local function startCountdown(session: Session)
 	session.countdownEnds = os.clock() + Config.countdownSeconds
 	broadcast(session)
 	task.spawn(function()
-		for _ = 1, Config.countdownSeconds do
+		while true do
 			task.wait(1)
 			if session.token ~= token or byTable[session.tablePart] ~= session then
 				return
 			end
-			if session.countdownEnds and os.clock() >= session.countdownEnds - 0.05 then
-				completeSession(session)
+			if session.countdownEnds and os.clock() >= session.countdownEnds then
+				completeSession(session, token)
 				return
 			end
 			broadcast(session)
@@ -490,7 +491,6 @@ function TradeService:Start()
 	Net.on("TradeAction", handleAction)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
-		policyCache[player] = nil
 		local session = byPlayer[player]
 		if session then
 			cancelSession(session, "trade.notice.cancelled")

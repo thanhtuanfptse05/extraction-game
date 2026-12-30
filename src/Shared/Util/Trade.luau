@@ -201,7 +201,7 @@ function Trade.setCash(side: Side, partner: Side, walletMoney: number, amount: n
 	return true
 end
 
--- Chuyển toàn bộ đồ giữa hai bên trong một Transaction.run (chỉ sửa ví A qua tx; ví B trả về delta để server áp nguyên tử).
+-- Chuyển toàn bộ đồ giữa hai bên trong một Transaction.run cùng cả hai ví.
 function Trade.transferItems(
 	tx: Transaction.Tx,
 	invA: Types.Inventory,
@@ -212,10 +212,10 @@ function Trade.transferItems(
 	mailboxB: { Stack },
 	walletB: Transaction.Wallet,
 	sideB: Side
-): (boolean, string?, number?)
+): (boolean, string?)
 	local eval = Trade.evaluate(sideA, sideB, walletA.money, walletB.money)
 	if not eval.ok then
-		return false, eval.reason or "invalid", nil
+		return false, eval.reason or "invalid"
 	end
 	-- Giao đồ bên A cho bên B, bên B cho bên A (balo trước, dư sang mailbox).
 	local fromA = table.clone(sideA.items)
@@ -238,15 +238,16 @@ function Trade.transferItems(
 	local deltaA = sideB.cash - sideA.cash - eval.feeEach
 	local deltaB = sideA.cash - sideB.cash - eval.feeEach
 	if walletA.money + deltaA < 0 or walletB.money + deltaB < 0 then
-		return false, "funds", nil
+		return false, "funds"
 	end
 	walletA.money += deltaA
-	tx:money(deltaA, "tavern_trade")
+	walletB.money += deltaB
+	tx:money(deltaA, "tavern_trade", deltaB)
 	sideA.cash = 0
 	sideB.cash = 0
 	sideA.ready = false
 	sideB.ready = false
-	return true, nil, deltaB
+	return true, nil
 end
 
 return Trade
