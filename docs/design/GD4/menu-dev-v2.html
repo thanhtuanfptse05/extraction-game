@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GĐ4 • Menu Dev — Bản vẽ F2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 0,#344541,transparent 65%),#101618;color:#f5f4eb;font:16px/1.4 "Segoe UI",sans-serif;min-height:100vh;padding:4vh 2vw}main,footer{max-width:1100px;margin:auto}main{border:1px solid #56615f;border-radius:16px;overflow:hidden;background:#192123;box-shadow:0 24px 58px #0006}
+header,nav,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:18px 24px;border-bottom:1px solid #424c4c;background:#20292b}strong{font-size:21px}small,em{font:700 12px/1.4 "Segoe UI";letter-spacing:1.3px;color:#b6c4c3}em{color:#f7bc6e}i{font-style:normal;color:#83dbc0}span{flex:1}a,b{display:inline-block;padding:11px 16px;border-radius:8px;text-decoration:none;color:inherit;font-weight:600;background:#364144}a:hover,a:focus{outline:2px solid white}nav{padding:14px 22px;border-bottom:1px solid #394547}nav a{background:transparent;color:#bfcbcb}section{display:none;padding:24px;grid-template-columns:1.28fr 1fr;gap:24px}section:target,main:not(:has(:target)) #items{display:grid}
+main:not(:has(:target)) nav a:first-child,main:has(#items:target) [href="#items"],main:has(#tune:target) nav [href="#tune"],main:has(#quick:target) nav [href="#quick"],main:has(#save:target) nav [href="#save"],.on{background:#455154;color:white;box-shadow:inset 0 0 0 1px #879492}
+article{min-width:0}aside,div.box{border-radius:12px;background:#263032;border:1px solid #3c494b;padding:20px}h2,h3,p{margin:0 0 12px}h2{font-size:26px}p,footer{color:#bdccca}hr{border:0;border-top:1px solid #455152;margin:17px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}figure{margin:0;padding:10px;border-radius:10px;text-align:center;background:linear-gradient(#344143,#283234);font-weight:600}img{display:block;width:100%;height:100px;object-fit:contain}.hero{width:92px;height:92px}.field{padding:13px;background:#11191b;border-radius:8px;color:#acbcbb;margin-bottom:14px}.cta{background:#ffc176;color:#251c10;text-align:center;flex:1}.ok{padding:12px;background:#1c3c35;color:#9bedd5;border-radius:8px;margin-top:16px}.bar{height:6px;background:linear-gradient(90deg,#ede9df 40%,#536063 40%);margin:24px 0;border-radius:5px}.bar:after{content:'';display:block;width:18px;height:18px;background:white;border-radius:50%;position:relative;top:-6px;left:39%}footer{padding:18px 4px;font-size:14px}footer a{padding:6px 10px}summary{cursor:pointer}
+@media(max-width:900px){body{padding:0;font-size:14px}main{border-radius:0}header,nav,section,aside,div.box{padding:10px}section{gap:12px}img{height:58px}.grid{gap:5px}figure{padding:5px}a,b{padding:12px 10px}h2{font-size:20px}.hero{height:52px;width:52px}hr{margin:10px 0}header small{display:none}}
+@media(max-width:650px){section{grid-template-columns:1fr}nav{gap:2px}}
+ @media(min-width:651px) and (max-height:550px){section{height:calc(100dvh - 112px)}article,aside{overflow:auto}#tune aside .row:last-child,#items aside .row:has(.cta){position:sticky;bottom:0;background:#263032;padding:4px 0}nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap}aside{padding-bottom:0}} section{scroll-margin-top:300px}
+u{text-decoration:none}label{display:inline-block;font-weight:600;padding:10px 14px;cursor:pointer;background:#513d2a;color:#ffce91;border-radius:8px}
+.warn{border-radius:8px;background:#312b23;padding-left:14px}header{padding:12px 20px;position:sticky;top:0;z-index:5}
+main{overflow:clip}nav{padding:9px 20px}pre{background:#121a1b;border-radius:8px;white-space:pre-wrap;padding:16px;user-select:all;overflow-wrap:anywhere}
+.danger{color:#ffb3ad;background:#493234}.bar:after{left:59%}
+.reset,.p2,#clean:checked~main :is(.warn,.override),main:has(.later:target) .p1{display:none}
+#clean:checked~main .reset,main:has(.later:target) .p2{display:inline-block}
+main:has(#hud:target) nav,main:has(#hud:target) header>:not(.warn,.reset){display:none}
+main:has(#hud:target) header{background:transparent}
+#hud{background:radial-gradient(circle at center,#fff 2px,transparent 3px),linear-gradient(150deg,#62746e,#2a3b3b 50%,#49524a 50%,#242c29);min-height:430px;align-items:start;grid-template-columns:1fr min(40%,320px)}
+#hud aside,#hud article{background:#10181ccc;border:0;border-radius:10px;padding:16px}
+#hud article{max-width:280px}input[type=range]{display:block;accent-color:#ffc176;width:100%;height:36px}
+@media(max-width:900px){header,nav{padding:5px 8px;gap:5px}header strong{font-size:16px}.warn em{letter-spacing:0}.warn{padding-left:7px}nav a{padding:11px 7px}nav small{display:none}#hud{min-height:0;height:calc(100dvh - 60px)}}
+@media(max-width:650px){header strong,header b,header span{display:none}nav{flex-wrap:wrap}.warn{margin:auto}.warn label{padding:9px}#hud{grid-template-columns:1fr;height:auto}}
+</style>
+<input id="clean" type="checkbox" hidden>
+<main>
+<header><b>F2</b><strong>Menu DEV</strong><small>HỒ SƠ THỬ</small><span></span>
+<div class="warn row"><em>DEV OVERRIDE · 1 thông số khác gốc</em><label for="clean">Tắt tất cả</label></div>
+<div class="reset"><i>✓ Đã về gốc</i>　<label for="clean">Nạp lại bản mẫu</label></div></header>
+<nav><a href="#items">Lấy đồ</a><a href="#tune">Chỉnh số</a><a href="#quick">Thử nhanh</a><a href="#save">Bản lưu</a><span></span><small class="p1">PHA 1　/　LÕI</small><a class="p1" href="#advanced">Xem Pha 2 →</a><em class="p2">PHA 2　/　NÂNG CẤP</em><a class="p2" href="#items">← Pha 1</a></nav>
+<section id="items"><article>
+<div class="field">⌕　Tìm tên vật phẩm, súng hoặc phụ kiện…</div>
+<div class="row"><b class="on">Vật liệu</b><b>Súng</b><b>Đạn</b><b>Nhóm khác ⌄</b></div>
+<div class="grid">
+<figure class="on"><img src="../../../assets/export/icons/vat-lieu-tien/m5.png">✓ Gỗ</figure>
+<figure><img src="../../../assets/export/icons/vat-lieu-tien/m6.png">Nhựa</figure>
+<figure><img src="../../../assets/export/icons/vat-lieu-tien/m9.png">Da thuộc</figure>
+<figure><img src="../../../assets/export/icons/vat-lieu-tien/m11.png">Thuốc súng</figure>
+<figure><img src="../../../assets/export/icons/vat-lieu-tien/m12.png">Lò xo</figure>
+<figure><img src="../../../assets/export/icons/vat-lieu-tien/m13.png">Thép tấm</figure>
+</div>
+</article><aside><div class="row"><img class="hero" src="../../../assets/export/icons/vat-lieu-tien/m5.png"><span><small>VẬT LIỆU　/　M5</small><h2>Gỗ</h2></span></div>
+<hr><div class="row"><span>Số lượng</span><b>−</b><strong>5</strong><b>＋</b><b>10</b></div>
+<p style="margin:15px 0">Thêm 1 kg vào balo của bạn. Mỗi chồng chứa tối đa 10 gỗ.</p>
+<div class="row"><a class="cta" href="#taken">Lấy vào balo</a><b>Thả xuống đất</b></div>
+<hr><a href="#tune">Chỉnh thông số của Gỗ　→</a>
+<hr><a class="danger" href="#clear">Xóa sạch balo</a></aside></section>
+<section id="taken"><article><h2>Đã lấy 5 gỗ</h2><div class="ok">✓ Balo của bạn　·　2 → 7 gỗ　·　+1 kg</div><hr><a href="#items">← Tiếp tục lấy đồ</a></article><aside><small>KHI BALO ĐẦY</small><h2>Không đủ chỗ cho 5 gỗ</h2><p>Chưa thêm món nào. Giảm số lượng hoặc thả xuống đất để người khác cũng có thể nhặt.</p><a href="#items">Sửa số lượng</a></aside></section>
+
+<section id="clear"><article><small>CHỈ BALO THỬ CỦA BẠN</small><h2>Xóa 7 gỗ trong 1 ô?</h2><p>Không thể hoàn tác bằng Bản lưu. Kho, tiền, đồ đang mặc và súng đang cầm được giữ nguyên.</p><div class="row"><a href="#items">Hủy</a><a class="danger" href="#empty">Xác nhận xóa 7 gỗ</a></div></article><aside><h3>Khi nào không thể xóa?</h3>Hồ sơ thật, đồ khóa hoặc món nhiệm vụ sẽ chặn thao tác. Hãy cất món được bảo vệ trước.</aside></section>
+<section id="empty"><article><h2>Balo thử đã trống</h2><a href="#items">← Lấy đồ</a></article><aside>Minh họa sau xác nhận. Không có dữ liệu nào bị xóa.</aside></section>
+<section id="tune"><article><p>Đồ vật　 /　 Vật liệu　 /　 Gỗ</p>
+<div class="row"><h2>Giá trị mỗi món</h2><span></span><i>● Live · Ngay</i></div>
+<p>Tăng giá trị của gỗ trong giao dịch. Quầy đang mở phải báo giá lại trước khi mua.</p>
+<div class="box"><small>GỐC　→　HIỆN TẠI</small><h2>10 → <u class="override">12</u><u class="reset">10</u></h2><hr>
+<div class="row"><b>−</b><strong>14</strong><b>＋</b><span></span><em>NHÁP　+40% SO VỚI GỐC</em></div>
+<div class="bar" style="background:linear-gradient(90deg,#ede9df 60%,#536063 60%)"></div><p>Kéo từ 8 đến 18　·　Bước 1</p><small>NHẬP SỐ　0 – 1.000.000</small></div></article>
+<aside><small>MÁY CHỦ DEV NÀY</small><h2>Gỗ　10 → 14　(+40%)</h2><p>Thay đổi áp dụng cho mọi người sau khi máy chủ xác nhận. Bản nháp chưa được xuất.</p>
+<div class="row"><a class="cta" href="#applied">Áp dụng 14</a><a href="#items">Bỏ sửa</a></div>
+<hr><em>Next Spawn · Lần sinh sau</em><h3>Hòm và vũ khí</h3><p>Một số thông số cần tạo lại đối tượng. Hãy xem thời điểm áp dụng trước khi thử.</p><a href="#spawn">Xem cách làm mới →</a></aside></section>
+<section id="applied"><article><small>VÍ DỤ SAU KHI ÁP DỤNG</small><h2><u class="override">Gỗ　10 → 14</u><u class="reset">Gỗ　10 → 10</u></h2><p class="override">Máy chủ báo đã cập nhật. Xuất Diff lúc này chỉ có một dòng giá trị.</p><p class="reset">Đã tắt ghi đè. Không có Diff.</p><a href="#tune">← Quay lại ví dụ ban đầu</a></article><aside><pre class="override">return {
+    ["items.M5.value"] = 14,
+}</pre></aside></section>
+<section id="spawn"><article><em>Next Spawn · Lần sinh sau</em><h2>Độ phóng đại khi cầm lại súng</h2><p>Ví dụ thông số được đọc khi trang bị. Không cấp thêm đạn hay đổi phụ kiện.</p><div class="box">Gốc → Đang chỉnh　1,0 → 0,8　(−20%)<hr><b>Nạp lại vũ khí đang cầm</b></div></article><aside><em>Next Spawn · Lần tạo đồ sau</em><h2>Hòm thử gần nhất</h2><p>Đồ đã xuất hiện giữ nguyên. Chỉ tạo lại hòm thử chưa ai lấy đồ.</p><b>Sinh lại hòm gần đây</b><hr><a href="#advanced">Pha 2 · Mô phỏng 100 hòm →</a></aside></section>
+<section id="quick"><article><small>NHÂN VẬT　/　CHỈ MÌNH TÔI</small><h2>Thử chiến đấu</h2><div class="box"><div class="row"><span>Hồi đầy máu</span><b>Đã đầy</b></div><hr>
+<div class="row"><span>Bất tử</span><b>○　Tắt</b></div>Chặn sát thương đến khi tắt hoặc rời máy chủ.<hr>
+<div class="row"><span>Không hao đạn</span><b>○　Tắt</b></div>Giữ nguyên số đạn khi bắn thử.</div><hr><a href="#spawn">Làm mới vũ khí hoặc hòm</a></article>
+<aside><small>TRONG TRẬN　/　HỒ SƠ THỬ</small><h2>Thử đường rút</h2><b>Đến điểm rút　⌄</b><hr><b>Thả hòm loot trước mặt</b><hr><b>Rút lui tức thì</b><p>Bỏ đếm ngược tại điểm rút hợp lệ.</p><hr><b>Sáng　/　Tối</b><p>Chỉ đổi ánh sáng trên máy bạn.</p><a href="#hud">Pha 2 · Combat Telemetry →</a></aside></section>
+<section id="save"><article><small>DATASTORE DEV　/　BẢN MẪU</small><h2>Bản ghi đè tạm</h2><p>Chỉ áp dụng cho máy chủ này. Tắt tất cả để thử số trong code, bản lưu vẫn còn.</p><div class="box"><div class="override"><strong>Gỗ　·　10 → 12</strong><p>1 thông số khác gốc</p><label for="clean">Tắt tất cả</label></div><div class="reset">Đang dùng số gốc. <label for="clean">Nạp bản mẫu</label></div></div><hr><a href="#advanced">Pha 2 · So sánh và hoàn tác →</a></article>
+<aside><small>XUẤT CẤU HÌNH MẶC ĐỊNH</small><h2>Diff Luau</h2><p>Chỉ lấy số đã áp dụng khác gốc. Chọn và sao chép phần dưới.</p><pre class="override">return {
+    ["items.M5.value"] = 12,
+}</pre><div class="reset">Không có thay đổi để xuất.</div><hr>Không tự sửa tệp dự án.</aside></section>
+<section class="later" id="advanced"><article><small>CHỈNH SỐ　/　HÒM</small><h2>Mô phỏng mở 100 hòm</h2><p>Hòm cấp 1　·　Bản nháp　·　Hạt giống 42</p><a href="#roll" class="cta">Mô phỏng mở 100 hòm</a><hr><h3>Gỗ　·　Xem tác động</h3><p>Chỉ hiện khi quầy và menu dùng cùng hàm tính. Nếu chưa có hàm, chỉ hiện 10 → 14 (+40%).</p><a href="#hud">Ghim thanh trượt ra Mini-HUD →</a></article>
+<aside><small>LẤY ĐỒ　/　COMBO TRANG BỊ</small><h2>Bộ cơ bản</h2><p>Súng, đạn và phụ kiện rời. Thiếu chỗ sẽ không thêm món nào.</p><b>Nhận cả bộ</b>　<b>☆ Ghim món</b><hr><small>BẢN LƯU　/　DIFF VIEW</small><p>Gỗ　·　10 → 12</p><b>↶ Hoàn tác</b>　<b>↷ Làm lại</b></aside></section>
+<section class="later" id="roll"><article><small>KẾT QUẢ MINH HỌA　/　100 HÒM</small><h2>Hòm cấp 1</h2><p>Vật phẩm　·　Số hòm có món　·　Tổng đơn vị</p><div class="box">Gỗ　　　28 / 100　　　45<hr>Nhựa　　19 / 100　　　26</div></article><aside><h3>Đọc kết quả</h3><p>28 hòm có ít nhất 1 gỗ. Một hòm có thể có nhiều món. Không cộng các tỷ lệ để ra 100%.</p><p>Đây là số mẫu, không phải tỷ lệ cam kết.</p><a href="#advanced">← Đổi thiết lập</a></aside></section>
+<section class="later" id="hud"><article><small>COMBAT TELEMETRY</small><h3>36 sát thương　·　24 stud</h3><p>Độ giật đo được　1,2°</p></article><aside><small>GHIM MINI-HUD　·　2 / 3</small><hr>Độ giật　　0,8　 <i>Live</i><input type="range" aria-label="Độ giật" value="40">Tốc độ　　16 stud/s　 <i>Live</i><input type="range" aria-label="Tốc độ" value="55"><p>Giữ H để chỉnh trên PC.</p><a href="#advanced">F2　Mở menu</a></aside></section>
+<section class="later" id="en" lang="en"><article><small>ITEMS　/　MATERIALS　/　WOOD</small><h2>Value per item</h2><p>Increase this value to make wood worth more in trades. The vendor's selling price also depends on the price multiplier.</p><div class="box">Current 12　 →　 Draft 14<div class="bar"></div>Original value 10</div></article><aside><small>EVERYONE ON THIS DEV SERVER</small><h2>Review changes</h2><p>Vendor price for 5 wood at ×2　 120 → 140</p><p>New quotes use the updated value. Completed trades stay unchanged.</p><b class="cta">Apply to this server</b></aside></section>
+<section class="later" id="de" lang="de"><article><small>GEGENSTÄNDE　/　MATERIALIEN　/　HOLZ</small><h2>Wert pro Gegenstand</h2><p>Erhöhe diesen Wert, damit Holz beim Handel mehr wert ist. Der Verkaufspreis hängt auch vom Preismultiplikator ab.</p><div class="box">Aktuell 12　 →　 Entwurf 14<div class="bar"></div>Ursprünglicher Wert 10</div></article><aside><small>ALLE AUF DIESEM TESTSERVER</small><h2>Änderungen überprüfen</h2><p>Verkaufspreis für 5 Holz bei ×2　 120 → 140</p><p>Der neue Wert gilt für künftige Angebote. Abgeschlossene Geschäfte bleiben unverändert.</p><b class="cta">Auf diesem Server übernehmen</b></aside></section>
+
+</main><footer>GĐ4　·　Cổng 1　·　Các cảnh độc lập, số minh họa. Bấm tab và các liên kết để xem.<span></span><a href="#en">EN</a><a href="#de">DE</a></footer>
+</html>

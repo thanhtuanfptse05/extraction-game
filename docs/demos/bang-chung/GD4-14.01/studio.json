@@ -1,0 +1,71 @@
+{
+  "raidkeys": {
+    "F4": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":false}",
+      "false"
+    ],
+    "H": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":false}",
+      "false"
+    ],
+    "H2": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":false}",
+      "false"
+    ],
+    "F2": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":true}",
+      "false"
+    ]
+  },
+  "basekeys": {
+    "F4": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":false}",
+      "false"
+    ],
+    "H": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":false}",
+      "false"
+    ],
+    "H2": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":false}",
+      "false"
+    ],
+    "F2": [
+      "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevOverride\":true,\"DevMenu\":true}",
+      "false"
+    ]
+  },
+  "basepages": [
+    "[\"quick\"]",
+    "[\"saves\"]",
+    "[\"tune\"]"
+  ],
+  "basepin": [
+    "[\"Hold H to adjust · Touch to drag\",\"Item value · 10.000 · Live\",true,true,\"Unpin\",\"Label\"]",
+    "[\"Hold H to adjust · Touch to drag\",\"Item value · 10.000 · Live\",false,true,\"Unpin\",\"Label\"]"
+  ],
+  "raidpin": [
+    "[\"Hold H to adjust · Touch to drag\",\"Item value · 10.000 · Live\",true,true,\"Unpin\",\"Label\"]",
+    "[\"Hold H to adjust · Touch to drag\",\"Item value · 10.000 · Live\",false,true,\"Unpin\",\"Label\"]"
+  ],
+  "basetouch2": {
+    "visible": true,
+    "x": 21,
+    "y": 80,
+    "state": "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevMenu\":true,\"DevOverride\":true}"
+  },
+  "raidtouch": {
+    "visible": true,
+    "x": 21,
+    "y": 80,
+    "state": "{\"DevMiniHud\":true,\"DevMenuHud\":true,\"DevMenu\":true,\"DevOverride\":true}"
+  },
+  "tabs": [
+    "Items",
+    "Tuning",
+    "Quick tests",
+    "Presets"
+  ],
+  "pin": "H down/up → slider AutoButtonColor true/false",
+  "merged": "CameraController, DevMenu, Keys, Remotes, GunTuningService, Shop. Giữ K/J, giá đạn theo 10 viên và quyền kho giả. Mã cũ chuyển sang med_ct4, ammo_rifle_t1 và gear_backpack_bl5."
+}

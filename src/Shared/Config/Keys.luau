@@ -48,7 +48,7 @@ Keys.bindings = {
 	{ action = "sight_mode", input = "V" }, -- TẠM: nấc gần, nấc xa của kính hai nấc
 	{ action = "skills", input = "K" }, -- TẠM: mở hoặc đóng Cây kỹ năng (GĐ4.3)
 	{ action = "quests", input = "J" }, -- TẠM: mở hoặc đóng bảng nhiệm vụ đang nhận (GĐ4.2)
-	{ action = "dev_menu", input = "F4" }, -- TẠM: menu dev, chỉ có ở bản Dev
+	{ action = "dev_menu", input = "F2" }, -- TẠM: menu dev, chỉ có ở bản Dev
 } :: { Binding }
 
 -- Phím (tên trong Enum.KeyCode) của một hành động, để vẽ chữ phím trên HUD. arg nil = dòng đầu tiên của hành động.

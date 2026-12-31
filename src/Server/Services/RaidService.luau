@@ -43,6 +43,7 @@ local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local DayNightService = require(script.Parent.DayNightService)
 local DownService = require(script.Parent.DownService)
+local LiveConfig = require(script.Parent.LiveConfig)
 local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
@@ -398,6 +399,40 @@ local function checkExtraction(dt: number)
 	end
 end
 
+function RaidService.devExtract(player: Player, move: boolean): boolean
+	local state = states[player]
+	local root = rootOf(player)
+	local character = player.Character
+	if
+		not state
+		or state.status ~= "in_raid"
+		or not root
+		or not character
+		or not CombatService.isTargetable(character)
+	then
+		return false
+	end
+	local points = MapService.extractsFor(player)
+	if move then
+		local point = points[1]
+		if not point then
+			return false
+		end
+		local ray = RaycastParams.new()
+		ray.FilterDescendantsInstances = { character }
+		local hit = workspace:Raycast(Vector3.new(point.x, 512, point.z), Vector3.new(0, -1024, 0), ray)
+		if not hit then
+			return false
+		end
+		character:PivotTo(CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
+	elseif Raid.insideAny(root.Position.X, root.Position.Z, points, MapService.layout().extractionRadius) then
+		finish(player, "extracted")
+	else
+		return false
+	end
+	return true
+end
+
 function RaidService:Init()
 	-- Server tự sinh nhân vật: chết thì nằm đó tới khi người chơi bấm vào trận mới.
 	Players.CharacterAutoLoads = false
@@ -407,6 +442,7 @@ function RaidService:Init()
 end
 
 function RaidService:Start()
+	LiveConfig.registerRaid(RaidService.devExtract)
 	TransactionService.onCommit(function(player: Player)
 		local state = states[player]
 		if state and state.status == "in_raid" then

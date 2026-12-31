@@ -6,6 +6,10 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Loadouts = require(ReplicatedStorage.Shared.Config.DevLoadouts)
+local BagSnapshot = require(ReplicatedStorage.Shared.Util.DevBagSnapshot)
+local LiveConfig = require(script.Parent.LiveConfig)
+local Schema = require(ReplicatedStorage.Shared.Config.DevSchema)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
@@ -18,6 +22,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 
+local DataService = require(script.Parent.DataService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -28,9 +33,10 @@ local studio = RunService:IsStudio()
 local inDev = Travel.isDev(Places, game.PlaceId, studio)
 local store: DataStore? = nil
 local ready = false
+local baseline = Schema.baseline("economy")
 local saving = false
 local STORE = "ItemEconomy_Dev_v1"
-local KEY = "presets"
+local KEY = "presets_schema1"
 local MAX_PRESETS = 5
 local presets: { [string]: DevEconomy.Draft } = {}
 local selected = 0
@@ -51,6 +57,35 @@ local function slots(): { number }
 end
 
 local function broadcast()
+	local diff: { [string]: number | string | boolean } = {}
+	if enabled then
+		local draft = DevEconomy.get()
+		for _, key in Schema.economyKeys do
+			local value = (draft :: any)[key]
+			local field = Schema.economy(key)
+			if field and value ~= nil and value ~= field.base then
+				diff[field.key] = value
+			end
+		end
+		for code, edit in draft.rieng do
+			diff[`items.{code}.value`] = edit.v
+			diff[`items.{code}.weight`] = edit.kg
+			local rule = DevEconomy.tradeFor(code)
+			local recipe = if rule then rule.recipe else nil
+			local salvage = if rule then rule.salvage else nil
+			for index, value in edit.che or {} do
+				if recipe and recipe[index] and value ~= recipe[index].count then
+					diff[`items.{code}.recipe.{index}`] = value
+				end
+			end
+			for index, value in edit.thao or {} do
+				if salvage and salvage[index] and value ~= salvage[index].count then
+					diff[`items.{code}.salvage.{index}`] = value
+				end
+			end
+		end
+	end
+	LiveConfig.publish("economy", diff)
 	Net.event("DevEconomyState"):FireAllClients(DevEconomy.get(), ready, store ~= nil, slots(), selected, enabled)
 end
 
@@ -97,7 +132,13 @@ local function savePreset(player: Player, new: boolean)
 	if target then
 		saving = true
 		local ok, response = pcall(function()
-			return target:UpdateAsync(KEY, update)
+			return target:UpdateAsync(KEY, function(old)
+				if old ~= nil and (type(old) ~= "table" or old.baseline ~= baseline) then
+					return nil
+				end
+				local savedSlots = update(if old then old.presets else nil)
+				return if savedSlots then { baseline = baseline, presets = savedSlots } else nil
+			end)
 		end)
 		saving = false
 		if not ok then
@@ -105,7 +146,7 @@ local function savePreset(player: Player, new: boolean)
 			reply(player, "unavailable")
 			return
 		end
-		result = response
+		result = if type(response) == "table" then response.presets else nil
 	else
 		result = update(presets)
 	end
@@ -123,6 +164,7 @@ function Service.giveItem(player: Player, id: string, count: number, ground: boo
 	local character = player.Character
 	if
 		not inDev
+		or not DataService.isTestSession(player)
 		or not character
 		or not CombatService.isAlive(character)
 		or character:GetAttribute(Attributes.Downed)
@@ -167,6 +209,73 @@ function Service.giveItem(player: Player, id: string, count: number, ground: boo
 	return ok
 end
 
+function Service.giveLoadout(player: Player, key: string): boolean
+	local preset = Loadouts[key]
+	local inv = InventoryService.get(player)
+	local character = player.Character
+	if
+		not DataService.isTestSession(player)
+		or not preset
+		or not inv
+		or not character
+		or not CombatService.isTargetable(character)
+	then
+		return false
+	end
+	local ok = TransactionService.run(player, "dev_loadout", { TransactionService.body(player, inv) }, function(tx)
+		for _, item in preset.items do
+			if Inventory.add(inv, Items.byId, Config.baseCells, item.id, item.count) ~= item.count then
+				return false
+			end
+			tx:create(item.id, item.count, "dev loadout")
+		end
+		return true
+	end)
+	if ok then
+		InventoryService.changed(player)
+	end
+	return ok
+end
+
+function Service.clearTestBag(player: Player, expected: string): boolean
+	if not DataService.isTestSession(player) then
+		return false
+	end
+	local inv = InventoryService.get(player)
+	if not inv then
+		return false
+	end
+	local ok = TransactionService.run(player, "dev_clear_bag", { TransactionService.body(player, inv) }, function(tx)
+		if BagSnapshot.key(inv.cells) ~= expected then
+			return false
+		end
+		for _, stack in inv.cells do
+			if stack.lock or stack.quest then
+				return false
+			end
+		end
+		for _, stack in inv.cells do
+			tx:destroy(stack.id, stack.count, "dev clear bag")
+			for _, part in stack.attachments or {} do
+				tx:destroy(part.id, 1, "dev clear bag")
+			end
+		end
+		table.clear(inv.cells)
+		return true
+	end)
+	if ok then
+		InventoryService.changed(player)
+	end
+	return ok
+end
+
+function Service.disableOverrides()
+	enabled = false
+	selected = 0
+	DevEconomy.apply({ rieng = {} }, false)
+	broadcast()
+end
+
 local function onCommand(player: Player, action: any, payload: any, count: any)
 	if action == "hello" then
 		Net.event("DevEconomyState")
@@ -181,7 +290,10 @@ local function onCommand(player: Player, action: any, payload: any, count: any)
 		if type(payload) == "string" and #payload <= 16 and Net.isInt(count, 1, 30) then
 			local entry = DevEconomy.byCode[payload]
 			local taken = entry ~= nil and Service.giveItem(player, entry.def.id, count, action == "drop")
-			reply(player, if taken then "ok" else "unavailable")
+			reply(
+				player,
+				if taken then "ok" elseif not DataService.isTestSession(player) then "test_only" else "unavailable"
+			)
 		end
 	elseif action == "apply" then
 		if type(payload) ~= "string" or #payload > DevEconomy.maxJson then
@@ -219,7 +331,8 @@ local function onCommand(player: Player, action: any, payload: any, count: any)
 		end
 		local clean = DevEconomy.clean(nextDraft)
 		if clean then
-			DevEconomy.apply(clean)
+			enabled = true
+			DevEconomy.apply(clean, true)
 			broadcast()
 		else
 			reply(player, "invalid")
@@ -276,6 +389,10 @@ local function onCommand(player: Player, action: any, payload: any, count: any)
 	end
 end
 
+function Service.setField(player: Player, field: Schema.Field, value: number)
+	onCommand(player, field.action, field.target, value)
+end
+
 function Service:Start()
 	if not inDev then
 		return
@@ -284,8 +401,13 @@ function Service:Start()
 	if not studio then
 		local ok, problem = pcall(function()
 			local target = DataStoreService:GetDataStore(STORE)
-			presets = cleanPresets(target:GetAsync(KEY))
-			store = target
+			local saved = target:GetAsync(KEY)
+			if saved == nil or (type(saved) == "table" and saved.baseline == baseline) then
+				presets = cleanPresets(if saved then saved.presets else nil)
+				store = target
+			else
+				Log.warn("Menu DEV: bản lưu kinh tế khác cấu hình gốc, phiên này chỉ xuất Diff.")
+			end
 		end)
 		if not ok then
 			Log.warn(`Không tải được bộ số vật phẩm Dev: {problem}`)

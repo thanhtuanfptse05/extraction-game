@@ -345,6 +345,16 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
 	},
+
+	DevConfigCommand = {
+		direction = "toServer",
+		args = { "action: string", "key: string?", "value: number?", "revision: number?" },
+		rate = 6,
+	},
+	DevCombatTelemetry = { direction = "toClient", args = { "damage: number", "distance: number" } },
+	DevConfigState = { direction = "toClient", args = { "diff: table", "revision: number" } },
+	DevQuick = { direction = "toServer", args = { "action: string", "token: string?" }, rate = 4 },
+	DevQuickState = { direction = "toClient", args = { "result: string", "token: string?", "count: number?" } },
 	SettingsSave = { direction = "toServer", args = { "settings: PlayerSettings" }, rate = 4 },
 	SettingsState = { direction = "toClient", args = { "settings: PlayerSettings" } },
 	PingCreate = {

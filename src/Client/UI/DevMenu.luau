@@ -6,6 +6,8 @@
 --   * Trận vẫn chạy khi menu mở. UIState "dev_menu" nhả chuột và chặn bắn như mọi màn khác.
 -- Bản vẽ: docs/design/GD4/GD4-chinh-sung-1-pc.png, GD4-chinh-sung-2-dien-thoai.png (Tuán duyệt 26/12).
 
+local UserInputService = game:GetService("UserInputService")
+local Theme = require(script.Parent.Theme)
 local Players = game:GetService("Players")
 
 local DevBits = require(script.Parent.DevBits)
@@ -39,6 +41,7 @@ export type Section = { key: string, titleKey: string, build: (Host) -> Built }
 export type Menu = {
 	addSection: (Section) -> (),
 	refresh: () -> (),
+	select: (string) -> (),
 	setOpen: (boolean) -> (),
 	isOpen: () -> boolean,
 	setTag: (key: string?, args: { [string]: any }?, tuned: boolean?) -> (),
@@ -63,6 +66,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	gui.DisplayOrder = 25
 	gui.Enabled = false
 	local kitScale = Scale.attach(gui)
+	Theme.freeMouse(gui)
 	gui.Parent = playerGui
 
 	-- Nút mở và nhãn nhỏ: màn riêng, vì đứng trong vùng an toàn của các nút Roblox và ẩn khi có màn khác mở.
@@ -116,6 +120,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 
 	local menu: Menu
 	local rebuild: () -> ()
+	local selectPage: ((number) -> ())? = nil
 
 	function rebuild()
 		local old = gui:FindFirstChild("Panel")
@@ -164,6 +169,19 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		local chips: { DevBits.Chip } = {}
 		if #sections > 1 then
 			local row = DevBits.row("Sections", 1, 5, compact, content)
+			if compact then
+				local close = DevBits.chip({
+					name = "CloseMenu",
+					key = "dev.close_menu",
+					order = #sections + 1,
+					height = 48,
+					parent = row,
+					onPress = function()
+						menu.setOpen(false)
+					end,
+				})
+				close.instance.Selectable = true
+			end
 			area = Instance.new("Frame")
 			area.Name = "SectionContent"
 			area.BackgroundTransparency = 1
@@ -258,6 +276,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			built = page.built
 			page.built.refresh()
 		end
+		selectPage = selectSection
 		selectSection(active)
 	end
 
@@ -272,6 +291,19 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			local current = built
 			if open and current then
 				current.refresh()
+			end
+		end,
+		select = function(key: string)
+			for index, section in sections do
+				if section.key == key and index ~= active then
+					if selectPage then
+						selectPage(index)
+					else
+						active = index
+						rebuild()
+					end
+					return
+				end
 			end
 		end,
 		setOpen = function(value: boolean)
@@ -302,8 +334,83 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		end,
 	}
 
+	local dragStart = Vector2.zero
+	local gearStart = Vector2.zero
+	local dragInput: InputObject? = nil
+	local dragged = false
+	local function beginDrag(input: InputObject)
+		if dragInput or not hud.Enabled then
+			return
+		end
+		dragInput = input
+		dragStart = Vector2.new(input.Position.X, input.Position.Y)
+		gearStart = Vector2.new(gear.Position.X.Offset, gear.Position.Y.Offset)
+		dragged = false
+	end
+	local function clampedGear(position: Vector2): UDim2
+		local scale = gear.AbsoluteSize.X / GEAR.size
+		if scale <= 0 then
+			return gear.Position
+		end
+		local bounds = hud.AbsoluteSize / scale
+		return UDim2.fromOffset(
+			math.clamp(position.X, 0, math.max(0, bounds.X - GEAR.size)),
+			math.clamp(position.Y, 0, math.max(0, bounds.Y - GEAR.size))
+		)
+	end
+	gear.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			beginDrag(input)
+		end
+	end)
+	UserInputService.TouchStarted:Connect(function(input)
+		if hud.Enabled then
+			local point = input.Position
+			local hits = (playerGui :: PlayerGui):GetGuiObjectsAtPosition(point.X, point.Y)
+			if table.find(hits, gear) then
+				beginDrag(input)
+			end
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		local activeInput = dragInput
+		if
+			not activeInput
+			or (
+				input ~= activeInput
+				and not (
+					activeInput.UserInputType == Enum.UserInputType.MouseButton1
+					and input.UserInputType == Enum.UserInputType.MouseMovement
+				)
+			)
+		then
+			return
+		end
+		local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
+		if delta.Magnitude < 8 and not dragged then
+			return
+		end
+		dragged = true
+		local scale = gear.AbsoluteSize.X / GEAR.size
+		if scale > 0 then
+			gear.Position = clampedGear(gearStart + delta / scale)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input == dragInput then
+			dragInput = nil
+		end
+	end)
+	UserInputService.WindowFocusReleased:Connect(function()
+		dragInput = nil
+	end)
+	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		gear.Position = clampedGear(Vector2.new(gear.Position.X.Offset, gear.Position.Y.Offset))
+	end)
 	gear.Activated:Connect(function()
-		menu.setOpen(true)
+		if not dragged then
+			menu.setOpen(true)
+		end
 	end)
 	InputMode.onChanged(function()
 		refreshHud()

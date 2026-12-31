@@ -89,6 +89,7 @@ end
 
 local COMBATANT_TAG = "Combatant"
 
+local invulnerable: { [Player]: boolean } = setmetatable({}, { __mode = "k" })
 local CombatService = { Places = { "base", "raid" } } -- căn cứ: không ai gây sát thương (docs/places.md)
 
 local killedListeners: { (Model, Model?) -> () } = {}
@@ -223,7 +224,20 @@ local function sourceText(target: Model, source: Model?): string
 	return `{source.Name}, cách {math.floor(distance + 0.5)} stud`
 end
 
+function CombatService.toggleDevInvulnerability(player: Player): boolean
+	invulnerable[player] = not invulnerable[player]
+	return invulnerable[player]
+end
+
+local function devInvulnerable(target: Model): boolean
+	local player = Players:GetPlayerFromCharacter(target)
+	return player ~= nil and invulnerable[player] == true
+end
+
 local function apply(target: Model, amount: number, source: Model?): boolean
+	if devInvulnerable(target) then
+		return false
+	end
 	local humanoid = CombatService.humanoidOf(target) :: Humanoid
 	if CombatService.isDowned(target) then
 		return false -- người gục không mất máu thêm ở cả PvE và PvP (D-102, CX-026: chỉ hết giờ gục / bỏ cuộc)
@@ -266,7 +280,11 @@ end
 
 -- Sát thương thẳng vào máu, không qua giáp, không phát onHit. `headshot` nhân thêm theo Config.headshotMul.
 function CombatService.damage(target: Model, base: number, source: Model?, headshot: boolean?): HitResult
-	if not CombatService.isTargetable(target) or not CombatService.canDamage(source, target) then
+	if
+		devInvulnerable(target)
+		or not CombatService.isTargetable(target)
+		or not CombatService.canDamage(source, target)
+	then
 		return { hit = false, killed = false, dodged = false }
 	end
 	if CombatService.isRolling(target) then

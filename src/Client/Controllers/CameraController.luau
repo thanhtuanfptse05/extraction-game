@@ -19,6 +19,7 @@ local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
+local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -205,7 +206,7 @@ function CameraController.mouseLocked(): boolean
 	if InputMode.touchOnly() then
 		return not UIState.anyOpen()
 	end
-	return not UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) and not UIState.anyOpen()
+	return not UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) and not UIState.anyOpen() and not MiniInput.editing()
 end
 
 local function freeMouse(): boolean

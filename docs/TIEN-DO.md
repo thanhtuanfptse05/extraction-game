@@ -4,7 +4,7 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-**80/97 · Đã kiểm [13.08](demos/GD4-tich-hop-13.08.md) theo CX-043. Tiếp tục 14.01, dừng trước nhóm 15.**
+**81/97 · Đã kiểm [14.01](demos/GD4-tich-hop-14.01.md) theo CX-043. Tiếp tục 14.02, dừng trước nhóm 15.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 

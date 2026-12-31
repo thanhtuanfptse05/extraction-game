@@ -484,6 +484,51 @@ end
 
 -- Đồ có sẵn trên một vật chứa (ví dụ giáp, mũ của lính với độ bền đã mòn trong trận): sinh ra bằng
 -- tx:create trong cùng giao dịch với lần bốc bảng tỉ lệ ở lần mở đầu tiên. Gọi trước lần mở đầu.
+local devChests: { [Player]: BasePart } = setmetatable({}, { __mode = "k" })
+
+function ContainerService.devChest(player: Player, respawn: boolean): boolean
+	local character = player.Character
+	if Place.role() ~= "raid" or not useDevLoot or not character or not CombatService.isTargetable(character) then
+		return false
+	end
+	local old = devChests[player]
+	if old and old.Parent then
+		if not respawn or contents[old] then
+			return false
+		end
+	elseif respawn then
+		return false
+	end
+	local root = character:GetPivot()
+	local spot = (root * CFrame.new(0, 0, -5)).Position
+	local ray = RaycastParams.new()
+	ray.FilterDescendantsInstances = { character }
+	MapRay.apply(ray)
+	if workspace:Raycast(root.Position, spot - root.Position, ray) then
+		return false
+	end
+	local ground = workspace:Raycast(spot, Vector3.new(0, -10, 0), ray)
+	if not ground then
+		return false
+	end
+	local part = Instance.new("Part")
+	part.Name = "DevTestChest"
+	part.Size = Vector3.new(1.6, 1, 1.2)
+	part.Anchored = true
+	part.CanCollide = false
+	part.Color = Color3.fromRGB(116, 151, 139)
+	part.Position = ground.Position + Vector3.new(0, 0.5, 0)
+	part:SetAttribute("LootTable", "loot_crate_basic")
+	part:SetAttribute("TitleKey", "container.drop_chest")
+	CollectionService:AddTag(part, CONTAINER_TAG)
+	if old and old.Parent then
+		old:Destroy()
+	end
+	devChests[player] = part
+	part.Parent = groundFolder()
+	return true
+end
+
 function ContainerService.addOnOpen(target: Instance, stacks: { Types.Stack }, reason: string)
 	if contents[target] ~= nil then
 		Log.warn(`addOnOpen: {target:GetFullName()} đã mở rồi, bỏ qua {#stacks} món`)

@@ -203,6 +203,10 @@ function DevEconomy.priceLeaks(draft: Draft): (number, { string })
 	return #leaks, leaks
 end
 
+function DevEconomy.overridesEnabled(): boolean
+	return enabled
+end
+
 function DevEconomy.lootSettings(): DevCrates.Settings
 	if not enabled then
 		return DevCrates.defaults

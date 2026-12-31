@@ -224,7 +224,9 @@ return function(t)
 			t.eq(allowed(11, false, 99), false, "game chính, kể cả chủ game")
 			t.eq(allowed(12, false, 7), false)
 			t.eq(allowed(0, false, 99), false)
-			t.eq(allowed(0, true, -1), true, "Studio")
+			t.eq(allowed(0, true, -1), true, "Studio mô phỏng 1")
+			t.eq(allowed(0, true, -2), true, "Studio mô phỏng 2")
+			t.eq(allowed(0, true, 5), false, "Studio vẫn kiểm UserId")
 		end
 	)
 end

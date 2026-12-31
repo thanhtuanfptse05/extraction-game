@@ -147,3 +147,12 @@ Tuán trả lời “A” cho phương án “Tiếp tục tích hợp và test 
 > chờ mốc tiếp
 
 Đóng lượt căn cứ 13.01–02 theo CX-043. Chờ trước kiểm 13.03. Khi trở lại, giữ CX-059.
+
+## Đối chiếu Menu DEV V2 · d0cb29b và thay đổi cục bộ
+
+Mã sau giữ nguyên theo nhánh nguồn. CX-018 ở đây thuộc riêng Menu DEV.
+
+| CX-019 | 27/12/2026 | Lưu hồ sơ lỗi TexturePack để xử lý sau và tiếp tục Pha 2 Menu DEV. | “cứ ghi vào các thứ đi, nào xử lý tiếp, giờ làm tiếp pha 2” | [Phiếu Menu DEV](../demos/GD4-menu-dev-v2.md) | |
+| CX-018 | 27/12/2026 | Duyệt riêng Pha 1. Cấp và xóa đồ chỉ với hồ sơ thử, thanh kéo gửi khi áp dụng, menu và cảnh báo giữ qua hồi sinh. Đổi phím Mini-HUD khi làm Pha 2. | “Duyệt Cổng 1, triển khai Pha 1.” | [Phiếu](../demos/GD4-menu-dev-v2.md) | |
+| CX-017 | 27/12/2026 | Giữ 4 tab, luồng từ món tới chỉnh số và khai báo trung tâm. Chia hai pha, rà soát lại Cổng 1. Chưa cho phép triển khai. | “Hướng thiết kế 4 tab, luồng "Từ vật phẩm → Chỉnh thông số" và kiến trúc khai báo trung tâm đã ổn, nhưng **chưa duyệt triển khai code ngay**.” “Cập nhật xong phiếu thiết kế theo đúng các mục trên rồi báo mình duyệt Cổng 1 (chưa sửa code game).” | [Cập nhật CX-016](../demos/GD4-menu-dev-v2.md) | |
+| CX-016 | 27/12/2026 | Yêu cầu thiết kế lại F4 để tự thử đồ và chỉnh số. Bố cục và phạm vi triển khai còn chờ duyệt. | “lấy được đồ để test rồi là chỉnh sửa các thứ” và “hiển thị, mô tả hết trong đấy rồi, biết đọc là chỉnh được chứ ko cần hỏi thêm AI.” | [Đề xuất F4 v2](../demos/GD4-menu-dev-v2.md) | |

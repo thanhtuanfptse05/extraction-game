@@ -1,6 +1,7 @@
 --!strict
 -- Pure catalog and transaction operations for the base merchants.
 local Items = require("../Data/Items")
+local Economy = require("./DevEconomy")
 local Loot = require("../Data/DevLoot")
 local codes = require("../Data/ShopItems").codeById
 local Inventory = require("./Inventory")
@@ -54,15 +55,28 @@ local function value(def: Types.ItemDef): number
 	if not rule.sellable then
 		return 0
 	end
-	-- Giá GĐ4 mặc định của NPC.
-	return rule.value
+	local draft = Economy.get()
+	local edit = if Economy.overridesEnabled() then draft.rieng[code] else nil
+	return if def.kind == "material"
+			or def.kind == "loot"
+			or def.kind == "cash"
+		then def.value
+		else (edit and edit.v) or rule.value
+end
+
+-- Input is the sellable item's unit value after the economy rules.
+function Shop.unitPrice(unitValue: number, multiplier: number): number
+	return math.round(unitValue * multiplier)
 end
 
 -- CX-046: giá trong sổ kinh tế tính theo 10 viên, trong túi tính theo viên.
 local PACK = 10
 function Shop.price(def: Types.ItemDef, count: number?): number
 	local n = count or 1
-	local price = math.round(value(def) * Loot.npcMultiplier)
+	local price = Shop.unitPrice(
+		value(def),
+		if Economy.overridesEnabled() then Economy.get().nhan or Loot.npcMultiplier else Loot.npcMultiplier
+	)
 	if def.kind == "ammo" then
 		return math.floor(n / PACK) * price + (n % PACK) * math.ceil(price / PACK)
 	end

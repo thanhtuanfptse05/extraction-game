@@ -38,6 +38,7 @@ local AimViewController = require(script.Parent.AimViewController)
 local CameraController = require(script.Parent.CameraController)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
+local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 export type WeaponState = {
@@ -59,6 +60,7 @@ export type WeaponState = {
 	-- balo đã vào rương đồ rơi (Contracts/Remotes, WeaponState).
 	unloaded: { ammo: string, count: number, dropped: number }?,
 	devPractice: boolean?,
+	devInfiniteAmmo: boolean?,
 	trial: boolean?, -- đang cầm súng thử của menu chỉnh súng: thay đạn không tốn đạn
 }
 
@@ -191,7 +193,7 @@ function CombatController.isAiming(): boolean
 end
 
 local function canAct(): boolean
-	return CameraController.mouseLocked() and not UIState.anyOpen()
+	return CameraController.mouseLocked() and not UIState.anyOpen() and not MiniInput.editing()
 end
 
 -- Điểm tâm ngắm đang chỉ vào (tia từ camera qua giữa màn hình).
@@ -248,7 +250,8 @@ end
 
 local function shoot(gun: Types.GunDef)
 	local mode: Types.FireMode = modeOf(gun)
-	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true
+	local usesAmmo = not state.devInfiniteAmmo
+		and (Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true)
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then state.mag else nil)
 	gun = CombatMath.volley(gun, rounds, Config.bothBarrelsMul)
 	local model, _, head = character()
@@ -291,7 +294,9 @@ local function shoot(gun: Types.GunDef)
 	end
 	bloom = CombatMath.addBloom(gun, bloom)
 	local up, side = CombatMath.recoil(gun, mode)
-	CameraController.kick(up, (random:NextNumber() * 2 - 1) * side, gun.recoilRecover)
+	local yawKick = (random:NextNumber() * 2 - 1) * side
+	CameraController.kick(up, yawKick, gun.recoilRecover)
+	MiniInput.lastRecoil = Vector2.new(up, yawKick).Magnitude
 	notify()
 end
 
@@ -328,7 +333,9 @@ local function step(dt: number)
 		bloom = CombatMath.recoverBloom(gun, bloom, dt)
 	end
 	if not canAct() then
+		triggerHeld = false
 		shotsLeft = 0
+		sendTrigger(false)
 		return
 	end
 	local now = os.clock()
@@ -338,7 +345,8 @@ local function step(dt: number)
 			return
 		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true
+		local usesAmmo = not state.devInfiniteAmmo
+			and (Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true)
 		if reloading and gun.reloadPerShell and (state.mag or 0) > 0 then
 			reloading = false -- nạp từng viên: bắn là ngắt nạp
 		end
@@ -404,7 +412,7 @@ end
 -- cảm ứng, thanh vũ khí. Lúc đang mở màn (túi đồ...) thì bỏ qua, như trước.
 local function bind(name: string, handler: (begin: boolean, arg: any?) -> ())
 	InputActions.bind(name, function(actionState: InputActions.State, arg: any?)
-		if actionState == "begin" and UIState.anyOpen() then
+		if actionState == "begin" and (UIState.anyOpen() or MiniInput.editing()) then
 			return
 		end
 		handler(actionState == "begin", arg)

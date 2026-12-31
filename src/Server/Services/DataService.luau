@@ -54,6 +54,7 @@ type Store = StoreApi & { Mock: StoreApi }
 
 local DataService = {}
 
+local mockSessions: { [Player]: boolean } = {}
 local sessions: { [Player]: Session } = {}
 local waiting: { [Player]: { thread } } = {}
 local traveling: { [Player]: boolean } = {}
@@ -78,6 +79,10 @@ end
 
 -- Hồ sơ đang mở của người chơi (nil: đang tải, tải lỗi hoặc đã rời).
 -- Chỉ sửa dữ liệu qua bảng này; mọi thay đổi được lưu khi ProfileStore lưu định kỳ hay khi rời.
+function DataService.isTestSession(player: Player): boolean
+	return mockSessions[player] == true and sessions[player] ~= nil and not DataService.isTraveling(player)
+end
+
 function DataService.get(player: Player): Data?
 	local session = sessions[player]
 	if session and session:IsActive() then
@@ -189,6 +194,7 @@ local function load(player: Player)
 			return
 		end
 		sessions[player] = nil
+		mockSessions[player] = nil
 		if traveling[player] then
 			-- Đang chuyển place: server đích mở hồ sơ trước khi người chơi rời server này. Bình thường.
 			Log.info(`{player.Name}: server đích đã mở hồ sơ`)
@@ -206,6 +212,7 @@ local function load(player: Player)
 	end
 
 	sessions[player] = session
+	mockSessions[player] = mock
 	local data = session.Data
 	local q = data.quests
 	if data.starter.claim and not q.done.q_start_01 and not q.active.q_start_01 then
@@ -407,6 +414,7 @@ function DataService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local session = sessions[player]
 		sessions[player] = nil
+		mockSessions[player] = nil
 		traveling[player] = nil
 		if session then
 			session:EndSession()

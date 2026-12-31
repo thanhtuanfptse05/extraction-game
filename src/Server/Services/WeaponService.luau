@@ -102,6 +102,7 @@ type Bullet = {
 
 local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí chỉ trong khu tập bắn (docs/places.md)
 
+local infiniteAmmo: { [Player]: boolean } = setmetatable({}, { __mode = "k" })
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}
 local shotListeners: { (Vector3, Model?, number) -> () } = {}
@@ -295,6 +296,7 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		drawLeft = if state.drawEnds then math.max(0, state.drawEnds - os.clock()) else nil,
 		unloaded = unloaded,
 		trial = if state.trial then true else nil,
+		devInfiniteAmmo = infiniteAmmo[player] == true,
 		devPractice = if devPractice(player) then true else nil,
 	})
 end
@@ -563,7 +565,8 @@ local function onFire(player: Player, origin: any, direction: any)
 		return
 	end
 	-- Khu tập bắn ở căn cứ: không tốn đạn, băng rỗng vẫn bắn (Util/Range).
-	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial ~= nil or devPractice(player)
+	local usesAmmo = not infiniteAmmo[player]
+		and (Range.usesAmmo(Place.role()) or state.trial ~= nil or devPractice(player))
 	if not Range.canFire(stack.mag, usesAmmo) then
 		return
 	end
@@ -997,6 +1000,23 @@ function WeaponService.trialOf(player: Player): Types.Stack?
 end
 
 -- Số súng vừa đổi (menu chỉnh súng): băng không giữ quá số viên mới, máy người chơi nhận lại trạng thái.
+function WeaponService.toggleDevAmmo(player: Player): boolean
+	infiniteAmmo[player] = not infiniteAmmo[player]
+	sendState(player)
+	return infiniteAmmo[player]
+end
+
+function WeaponService.redrawDevWeapon(player: Player): boolean
+	local stack = held(player)
+	if not stack or not LiveGuns.forStack(stack.id, stack) then
+		return false
+	end
+	cancelReload(player)
+	startDraw(player, nil)
+	sendState(player)
+	return true
+end
+
 function WeaponService.refresh(player: Player)
 	local trial = stateOf(player).trial
 	local gun = if trial then LiveGuns.get(trial.id) else nil

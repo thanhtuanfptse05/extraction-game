@@ -21,7 +21,12 @@ local Panels = {}
 local INK = Color3.fromHex(Tokens.color.cellText)
 local PAPER = Color3.fromHex(Tokens.color.white)
 local OUTLINE = Color3.fromHex(Tokens.color.outline)
+local Loadouts = require(ReplicatedStorage.Shared.Config.DevLoadouts)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local DevTools = require(ReplicatedStorage.Shared.Util.DevTools)
+
 local RESULT_KEYS: { [string]: string } = {
+	test_only = "dev.quick.test_only",
 	ok = "dev.result.ok",
 	saved = "dev.result.saved",
 	invalid = "dev.result.invalid",
@@ -229,7 +234,13 @@ local function footer(parent: Instance, host: DevMenu.Host, send: Send, view: Vi
 	end
 end
 
-local function card(entry: Data.Entry, parent: Instance, choose: () -> ()): (boolean, boolean, string) -> ()
+local pinned: { [string]: boolean } = {}
+
+local function card(
+	entry: Data.Entry,
+	parent: Instance,
+	choose: () -> ()
+): ((boolean, boolean, string) -> (), TextButton)
 	local cell = Instance.new("TextButton")
 	cell.Name = entry.def.id
 	cell.Text = ""
@@ -285,22 +296,28 @@ local function card(entry: Data.Entry, parent: Instance, choose: () -> ()): (boo
 		outline.Color = if selected then Color3.fromHex(Tokens.color.accent) else OUTLINE
 		outline.Thickness = if selected then 4 else 2
 		cell.BackgroundColor3 = if edited then DevBits.CHANGED else PAPER
-	end
+	end,
+		cell
 end
 
-function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
+function Panels.items(
+	host: DevMenu.Host,
+	send: Send,
+	view: View,
+	tune: ((string) -> ())?,
+	clear: (() -> ())?,
+	confirm: ((Instance) -> () -> ())?,
+	loadout: ((string) -> ())?
+): DevMenu.Built
 	local content = column(host.content)
 	local refreshToggle = toggle(host, content, send, view)
 	local query = field(content, "Search", 42, 1, "dev.search")
 	local group, selected, quantity = "all", Data.list[1], 1
 	local groupRow = DevBits.row("Groups", 2, 5, true, content)
-	local grid = scroll(content, "Items", if host.compact then 100 else 188)
+	local gridHeight = if host.compact then 100 else 188
+	local grid = scroll(content, "Items", gridHeight)
 	grid.LayoutOrder = 3
-	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.fromOffset(74, 66)
-	layout.CellPadding = UDim2.fromOffset(6, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = grid
+	grid.AutomaticCanvasSize = Enum.AutomaticSize.None
 	local name = message(content, 4)
 	local noMatches = message(content, 4)
 	noMatches.setKey("dev.no_items")
@@ -326,6 +343,47 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 	button(actions, "Drop", "dev.drop", 3, function()
 		send("drop", selected.code, quantity)
 	end)
+	if tune then
+		button(actions, "Tune", "dev.edit_selected", 4, function()
+			tune(selected.code)
+		end)
+	end
+	if clear then
+		button(actions, "Clear", "dev.clear_bag", 5, clear)
+	end
+	local refreshConfirm = if confirm then confirm(content) else nil
+	local pins = pinned
+	local refilter: () -> ()
+	button(actions, "Pin", "dev.pin_item", 6, function()
+		pins[selected.code] = not pins[selected.code]
+		refilter()
+	end)
+	if loadout then
+		local combo = DevBits.row("Loadouts", 20, 6, true, content)
+		local preview = message(content, 21)
+		preview.instance.Visible = false
+		local currentKey: string? = nil
+		local takeCombo = button(combo, "Receive", "dev.receive_combo", 3, function()
+			if currentKey then
+				loadout(currentKey)
+			end
+		end)
+		takeCombo.Visible = false
+		for index, key in { "basic", "full" } do
+			local preset = Loadouts[key]
+			button(combo, key, preset.label, index, function()
+				currentKey = key
+				local contents = {}
+				for _, item in preset.items do
+					local def = Items.byId[item.id]
+					table.insert(contents, `{item.count} × {if def then Text.get(def.nameKey) else item.id}`)
+				end
+				preview.setValue(table.concat(contents, " · "))
+				preview.instance.Visible = true
+				takeCombo.Visible = true
+			end)
+		end
+	end
 	local details = DevBits.row("ItemDetailTabs", 7, 6, true, content)
 	local activeDetail = 1
 	local applyDetail: () -> ()
@@ -464,7 +522,12 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 	local refreshFooter = footer(content, host, send, view)
 	local cards: { [string]: (boolean, boolean, string) -> () } = {}
 	local groups: { [string]: DevBits.Chip } = {}
+	local activeCards: { [string]: TextButton } = {}
+	local entries: { Data.Entry } = {}
 	local function refresh()
+		if refreshConfirm then
+			refreshConfirm()
+		end
 		query.PlaceholderText = Text.get("dev.search")
 		name.setKey(selected.def.nameKey)
 		info.setKey("dev.item_info", {
@@ -475,11 +538,9 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 		for key, chip in groups do
 			chip.setOn(key == group)
 		end
-		for _, entry in Data.list do
-			local updated = cards[entry.code]
-			if updated then
-				updated(entry == selected, DevEconomy.get().rieng[entry.code] ~= nil, Text.get(entry.def.nameKey))
-			end
+		for code, updated in cards do
+			local entry = DevEconomy.byCode[code]
+			updated(entry == selected, DevEconomy.get().rieng[code] ~= nil, Text.get(entry.def.nameKey))
 		end
 		refreshValue()
 		refreshWeight()
@@ -502,47 +563,78 @@ function Panels.items(host: DevMenu.Host, send: Send, view: View): DevMenu.Built
 		refreshFooter()
 		refreshToggle(view.enabled)
 	end
-	local function filter()
-		for _, child in grid:GetChildren() do
-			if child:IsA("TextButton") then
-				child:Destroy()
-			end
-		end
-		local wanted = string.lower(query.Text)
-		table.clear(cards)
-		local first: Data.Entry? = nil
-		for _, entry in Data.list do
-			local nameText = Text.get(entry.def.nameKey)
-			if
-				(group == "all" or entry.def.kind == group)
-				and (
-					string.find(string.lower(nameText), wanted, 1, true)
-					or string.find(string.lower(entry.code), wanted, 1, true)
-					or string.find(entry.def.id, wanted, 1, true)
-				)
-			then
-				first = first or entry
-				cards[entry.code] = card(entry, grid, function()
+	local function renderCards()
+		local scale = math.max(0.1, grid.AbsoluteSize.Y / gridHeight)
+		local columns = math.max(1, math.floor((grid.AbsoluteWindowSize.X / scale - 10) / 80))
+		local nRows = math.ceil(#entries / columns)
+		grid.CanvasSize = UDim2.fromOffset(0, nRows * 72 + 8)
+		local firstRow = math.max(0, math.floor(grid.CanvasPosition.Y / (72 * scale)) - 1)
+		local lastRow = math.min(nRows - 1, firstRow + math.ceil(gridHeight / 72) + 2)
+		local visible: { [string]: boolean } = {}
+		for index = firstRow * columns + 1, math.min(#entries, (lastRow + 1) * columns) do
+			local entry = entries[index]
+			visible[entry.code] = true
+			if not cards[entry.code] then
+				local update, cell = card(entry, grid, function()
 					selected = entry
 					refresh()
 				end)
+				cards[entry.code] = update
+				activeCards[entry.code] = cell
+			end
+			local cell = activeCards[entry.code]
+			cell.Size = UDim2.fromOffset(74, 66)
+			cell.Position = UDim2.fromOffset(3 + (index - 1) % columns * 80, 3 + math.floor((index - 1) / columns) * 72)
+			cards[entry.code](entry == selected, DevEconomy.get().rieng[entry.code] ~= nil, Text.get(entry.def.nameKey))
+		end
+		for code, cell in activeCards do
+			if not visible[code] then
+				cell:Destroy()
+				activeCards[code] = nil
+				cards[code] = nil
 			end
 		end
-		if first and not cards[selected.code] then
+	end
+	local searchAliases =
+		{ material = "vat lieu nguyen lieu", loot = "do suu tam chien loi pham loot", cash = "tien tien te cash" }
+	local function filter()
+		local wanted = DevTools.searchText(query.Text)
+		table.clear(entries)
+		for _, entry in Data.list do
+			local nameText = DevTools.searchText(Text.get(entry.def.nameKey))
+			local alias = searchAliases[entry.def.kind] or ""
+			if
+				(group == "all" or entry.def.kind == group or (group == "pinned" and pins[entry.code]))
+				and (
+					string.find(nameText, wanted, 1, true)
+					or string.find(DevTools.searchText(entry.code), wanted, 1, true)
+					or string.find(entry.def.id, wanted, 1, true)
+					or string.find(alias, wanted, 1, true)
+				)
+			then
+				table.insert(entries, entry)
+			end
+		end
+		local first = entries[1]
+		if first and not table.find(entries, selected) then
 			selected = first
 		end
 		hasSelection = first ~= nil
-		name.instance.Visible = first ~= nil
-		noMatches.instance.Visible = first == nil
-		info.instance.Visible = first ~= nil
-		actions.Visible = first ~= nil
+		name.instance.Visible = hasSelection
+		noMatches.instance.Visible = not hasSelection
+		info.instance.Visible = hasSelection
+		actions.Visible = hasSelection
 		grid.CanvasPosition = Vector2.zero
+		renderCards()
 		refresh()
 	end
-	for index, key in { "all", "loot", "material", "cash" } do
+	refilter = filter
+	grid:GetPropertyChangedSignal("CanvasPosition"):Connect(renderCards)
+	grid:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(renderCards)
+	for index, key in { "all", "loot", "material", "cash", "pinned" } do
 		groups[key] = DevBits.chip({
 			name = key,
-			key = GROUP_KEYS[key],
+			key = if key == "pinned" then "dev.pinned_items" else GROUP_KEYS[key],
 			order = index,
 			height = 36,
 			parent = groupRow,
