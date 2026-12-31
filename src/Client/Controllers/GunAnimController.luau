@@ -3,9 +3,9 @@
 --   * Mỗi khung chọn một đoạn cho phần dưới (đứng, đi, chạy, ngồi, lăn) và một đoạn cho phần trên (cầm, ngắm, bắn,
 --     thay đạn, cầm súng lên, Inspect), trộn dần khi đổi đoạn, rồi Client/Gun/GunRig ghi vào khớp nhân vật.
 --   * Trạng thái của người khác đọc từ thuộc tính nhân vật (Contracts/Attributes) và Remote ShotFired, nên không cần
---     tải hoạt ảnh lên Roblox hay gửi thêm dữ liệu.
+--     tải hoạt ảnh lên Roblox. Inspect gửi mốc thời gian trên khẩu đang cầm.
 --   * Thời gian thay đạn và cầm súng lên theo chỉ số súng: đoạn hoạt ảnh tự co giãn cho khớp.
---   * Inspect (phím I): chỉ người bấm thấy, camera về góc nhìn thứ nhất, tay khối theo màu nhân vật.
+--   * Inspect (phím I): người đứng cạnh thấy tay thật, chỉ người cầm đổi camera và HUD.
 -- Người gục, nằm giường, chết, hay cầm món không phải súng thì trả khớp về cho hoạt ảnh mặc định.
 
 local Hands = require(script.Parent.Parent.InspectHands)
@@ -78,6 +78,7 @@ type State = {
 	pitch: number,
 	action: Action?,
 	fire: Fire?,
+	observedInspect: number?,
 	rollMark: any,
 	reloadMark: any,
 	spinSince: number?, -- nòng quay (M134) bắt đầu lấy đà lúc nào
@@ -164,6 +165,10 @@ end
 local function stopInspect()
 	if inspecting then
 		inspecting = false
+		local current = states[Players.LocalPlayer]
+		if current and current.model.Parent then
+			Net.event("InspectGun"):FireServer(current.model, false)
+		end
 		if replica then
 			replica:Destroy()
 			replica = nil
@@ -184,10 +189,10 @@ local function drop(player: Player)
 	if state == nil then
 		return
 	end
-	states[player] = nil
 	if player == Players.LocalPlayer then
 		stopInspect()
 	end
+	states[player] = nil
 	CrouchController.setDriven(player, false)
 	GunMotion.destroy(state.gun)
 	if state.character.Parent then
@@ -301,6 +306,8 @@ local function onShot(player: Player, direction: Vector3?)
 	end
 	if player == Players.LocalPlayer then
 		stopInspect()
+	elseif state.action and state.action.kind == "inspect" then
+		state.action = nil
 	end
 	local clip = state.gun.library.clips.fire
 	local now = os.clock()
@@ -483,6 +490,7 @@ local function startInspect()
 	state.fire = nil
 	if play(state, "inspect", "inspect") then
 		inspecting = true
+		Net.event("InspectGun"):FireServer(state.model, true)
 		InspectHud.hide()
 		hideForInspect(state)
 		CameraController.setOverride(inspectCamera(state))
@@ -629,9 +637,7 @@ local function update(player: Player, dt: number)
 	local character, humanoid, model = find(player)
 	local state: State? = states[player]
 	if character and character:GetAttribute(Attributes.InspectCode) then
-		if player == Players.LocalPlayer then
-			stopInspect()
-		end
+		drop(player)
 		return
 	end
 	if state and (state.model ~= model or state.character ~= character) then
@@ -661,6 +667,31 @@ local function update(player: Player, dt: number)
 	local speed = math.sqrt(velocity.X ^ 2 + velocity.Z ^ 2)
 	local moving = speed > Guns.walkFrom
 	local running = speed > Guns.runFrom and not crouching and not aiming
+
+	if not mine then
+		local stamp = model:GetAttribute(Attributes.GunInspectStart)
+		local changed = stamp ~= active.observedInspect
+		active.observedInspect = stamp
+		if aiming or running or stamp == nil then
+			if active.action and active.action.kind == "inspect" then
+				active.action = nil
+			end
+		elseif
+			changed
+			and type(stamp) == "number"
+			and clips.inspect
+			and not character:GetAttribute(Attributes.ReloadFor)
+			and not character:GetAttribute(Attributes.RollUntil)
+		then
+			local elapsed = math.max(0, workspace:GetServerTimeNow() - stamp)
+			if elapsed < GunClip.seconds(clips.inspect) and play(active, "inspect", "inspect") then
+				active.fire = nil
+				if active.action then
+					active.action.started = now - elapsed
+				end
+			end
+		end
+	end
 
 	-- Lăn: của mình đọc thẳng, người khác báo bằng thuộc tính RollUntil đổi giá trị.
 	local rollMark: any = if mine then MovementController.isRolling() else character:GetAttribute(Attributes.RollUntil)
@@ -837,7 +868,7 @@ local function update(player: Player, dt: number)
 	else
 		GunRig.apply(active.rig, lower, upper, {
 			pitch = active.pitch,
-			inspecting = mine and inspecting,
+			inspecting = action ~= nil and action.kind == "inspect",
 			lift = lift,
 			turn = if spin ~= 0 or lowerKey == "roll" or lowerKey == "rollBack" then 0 else active.turn,
 			spin = spin,
@@ -849,7 +880,7 @@ local function update(player: Player, dt: number)
 		partFrame,
 		root.CFrame * CFrame.new(0, lift, 0),
 		Tracers.folder(),
-		mine and inspecting
+		action ~= nil and action.kind == "inspect"
 	)
 	if mine and inspecting and arms then
 		leftContact = GunMotion.magazineContact(active.gun, leftContact, partFrame)
@@ -858,6 +889,16 @@ end
 
 function GunAnimController:Start()
 	RunService:BindToRenderStep("GunInspectArms", Enum.RenderPriority.Camera.Value + 4, function()
+		for player, other in states do
+			if
+				player ~= Players.LocalPlayer
+				and other.action
+				and other.action.kind == "inspect"
+				and other.grip.Part1
+			then
+				GunMotion.alignInspect(other.gun, other.grip.Part1)
+			end
+		end
 		local view, fit = replica, arms
 		if not view or not fit then
 			return

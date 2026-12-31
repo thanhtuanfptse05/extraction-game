@@ -123,7 +123,7 @@ Tuán đã duyệt kiểu tay khối. Tay trái và tay phải lấy Color riên
 
 Ảnh Studio sau sửa · [M4A1 PC](bang-chung/GD4-15.03-UI/pcM476.jpg) · [M4A1 Mobile](bang-chung/GD4-15.03-UI/mobM476.jpg) · [SCAR-L](bang-chung/GD4-15.03-UI/MobileSCAR76.jpg) · [Kar98k](bang-chung/GD4-15.03-UI/MobileKar76.jpg)
 
-### 31/12/2026 · Inspect có phụ kiện · Chờ Tuán duyệt
+### 31/12/2026 · Inspect có phụ kiện · Tuán đã duyệt
 
 - Lượt đầu phát 20 khẩu với phụ kiện trong Studio Raid ngoại tuyến, PC và giả lập iPhone 7 ngang. Tăng tốc 2× ở bản thử, gọi hành động trên client. Bảng ghi số khung hình đo được ở giữa hoạt ảnh sau khi bỏ 0,35 giây chuyển cảnh mỗi đầu. HUD máy chủ vẫn mang tên cấu hình gốc. Không thấy biên mảnh súng đang hiện vượt màn hình. Phép đo này không phát hiện được mảnh bị ẩn sai.
 - Sửa AUG bị ẩn băng đang lắp do dùng chung rãnh ẩn của băng rỗng. Căn tay trái theo bề mặt hộp bao băng đạn khi cầm rời. Thử lại năm băng AUG, M4A1 và MP5 băng trống, Uzi băng dài trên cả hai phiên.
@@ -154,3 +154,40 @@ Tuán đã duyệt kiểu tay khối. Tay trái và tay phải lấy Color riên
 | svd | 24 | bang=gap, dan=dai, dau=giam_thanh, hong=pso, kinh=ong_dai, op=ray | 312 | 308 |
 | uzi | 26 | bang=khop, dan=dai, dau=giam_thanh, kinh=ong_dai, nong=dai, op=ray | 330 | 332 |
 | vector | 26 | bang=co_dinh, dan=trong, dau=giam_thanh, kinh=ong_dai, op=ray, thuocsau=gap, thuoctruoc=gap | 324 | 315 |
+
+### 31/12/2026 · Góc người đứng cạnh khi Inspect súng · Chờ Tuán duyệt
+
+Trước đây chỉ máy người cầm phát Inspect súng. Bây giờ máy chủ kiểm tra đúng HeldItem của người gửi và đánh dấu thời điểm bắt đầu trên model. Máy khác phát đoạn tương ứng trên tay avatar thật, căn mảnh rời theo súng. Camera, tay khối và HUD của người cầm vẫn thuộc máy người cầm. Xóa mốc khi hủy hoặc hết giờ, trả lại mảnh gắn khi ngắt và dọn mảnh rời.
+
+Studio Raid ngoại tuyến, mỗi lượt hai client riêng. Một client kích hoạt hành động Inspect, client còn lại quan sát từ phía trước chếch bên. Chạy nhanh 10× trong bản QA. Chờ cả hai nhận đúng khẩu trước khi bắt đầu. Mỗi chế độ thử 20 khẩu mặc định và 20 bộ lắp phụ kiện. Với bản lắp của Uzi, hai nòng, M4A1, SVD và M134, hủy giữa chừng. Bản thử dùng HUD cảm ứng cưỡng bức do client con không kế thừa thiết bị giả lập. Chưa đo trên điện thoại thật, mạng WAN hay từng tổ hợp phụ kiện.
+
+Máy người cầm có một cảnh báo khi kiểm tay khối của M134 bản lắp ở tốc độ 10×, trong khi máy quan sát vẫn thấy chuyển động và dừng. Chạy lại riêng ở tốc độ thường, hủy sau 4 giây, máy quan sát ghi 37 mẫu, hai máy đều đạt.
+
+Bảng ghi số mẫu chuyển động trên client quan sát. L nghĩa là có ghi nhận mảnh rời. Kiểm thay đổi GunGrip, tay phải avatar còn hiện, không sinh GunInspectArms trong camera người xem và mốc máy chủ được xóa. Lượt cảm ứng còn kiểm sau dừng không còn đoạn Inspect hoặc mảnh rời hoạt động. Các lượt đầu chưa chờ client sẵn sàng hoặc thiếu mốc so sánh đã được chạy lại. HUD góc dưới là súng của người xem.
+
+| Khẩu | PC gốc | PC lắp | HUD cảm ứng gốc | HUD cảm ứng lắp |
+|---|---:|---:|---:|---:|
+| glock_17 | 11L | 14L | 14L | 15L |
+| desert_eagle | 20L | 19L | 19L | 16L |
+| colt_python | 19 | 19 | 19 | 19 |
+| uzi | 18L | 12L | 18L | 13L |
+| mp5 | 19L | 19L | 19L | 19L |
+| p90 | 19 | 20 | 19 | 19 |
+| vector | 18L | 18L | 18L | 19L |
+| hai_nong | 18L | 12L | 18L | 12L |
+| remington_870 | 16L | 12L | 17L | 14L |
+| spas_12 | 17L | 16L | 17L | 17L |
+| ak_47 | 18L | 17L | 16L | 18L |
+| m4a1 | 16L | 13L | 16L | 11L |
+| aug | 19L | 17L | 17L | 17L |
+| scar_l | 16L | 15L | 16L | 16L |
+| kar98k | 21 | 21L | 15 | 20L |
+| svd | 17L | 13L | 17L | 7L |
+| awm | 10L | 17L | 14L | 17L |
+| rpk | 17L | 15L | 17L | 12L |
+| m249 | 18L | 16 | 18L | 14 |
+| m134 | 22 | 12 | 17 | 9 |
+
+Ảnh từ máy người quan sát · [PC mặc định](bang-chung/GD4-15.03-UI/ObserverPC78.jpg) · [PC phụ kiện](bang-chung/GD4-15.03-UI/ObserverMod78.jpg) · [HUD cảm ứng](bang-chung/GD4-15.03-UI/ObserverTouch78.jpg)
+
+Lune 912/912, StyLua và Selene đạt. Hai bản Rojo đúng vai, 64 dịch vụ mỗi bản, 1.777 khóa. Không publish.

@@ -273,3 +273,9 @@ Giữ hình khối của a7a5bbb2. Lấy Color theo từng bên của nhân vậ
 ### 31/12/2026 · CX-073 · Duyệt Inspect súng
 
 > Duyệt phần Inspect súng, tiếp tục kiểm tra các trường hợp súng có lắp phụ kiện trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt.
+
+### 31/12/2026 · CX-073 · Duyệt Inspect có phụ kiện
+
+> Duyệt phần Inspect súng có phụ kiện, tiếp tục kiểm tra góc nhìn người chơi thứ 2 khi người khác Inspect súng có và ko có phụ kiện trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt
+
+Kiểm trên client riêng của người đứng cạnh. Camera và HUD chỉ thay đổi với người trực tiếp Inspect.

@@ -5,6 +5,7 @@
 -- Thuộc tính đặt ở server nên tự sang máy người chơi; máy người chơi không bao giờ đặt các tên này.
 
 local Attributes = {
+	GunInspectStart = "GunInspectStart", -- thời điểm máy chủ trên HeldItem
 	InspectCode = "InspectCode", -- InspectService, mã đã xác thực trong túi
 	InspectStart = "InspectStart",
 	HearingMul = "HearingMul", -- CX-029, Player

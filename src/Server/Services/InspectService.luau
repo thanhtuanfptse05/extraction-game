@@ -2,6 +2,8 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Attributes = require(Shared.Contracts.Attributes)
+local GunClip = require(Shared.Models.GunClip)
+local GunModels = require(Shared.Models.GunModels)
 local Inspect = require(Shared.Util.Inspect)
 local Times = require(Shared.Config.InspectTimes)
 local Net = require(Shared.Util.Net)
@@ -63,7 +65,42 @@ local function request(player: Player, uid: any)
 		onDone = clear,
 	})
 end
+-- Cosmetic only. Bind the clock to the equipped instance, never a client-supplied clip or duration.
+local function inspectGun(player: Player, model: any, active: any)
+	local character = player.Character
+	if
+		not character
+		or typeof(model) ~= "Instance"
+		or not model:IsA("Model")
+		or model ~= character:FindFirstChild("HeldItem")
+		or type(active) ~= "boolean"
+	then
+		return
+	end
+	local key = Attributes.GunInspectStart
+	if not active then
+		model:SetAttribute(key, nil)
+		return
+	end
+	local gun = model:GetAttribute("Gun")
+	if not GunModels.known(gun) or character:GetAttribute(Attributes.InspectCode) or not ready(character) then
+		return
+	end
+	local clip = GunModels.library(gun).clips.inspect
+	if not clip then
+		return
+	end
+	local stamp = workspace:GetServerTimeNow()
+	model:SetAttribute(key, stamp)
+	task.delay(GunClip.seconds(clip), function()
+		if model.Parent and model:GetAttribute(key) == stamp then
+			model:SetAttribute(key, nil)
+		end
+	end)
+end
+
 function Service:Start()
+	Net.on("InspectGun", inspectGun)
 	Net.gate({ "Fire", "Melee", "Reload" }, function(player)
 		return Action.current(player) ~= "inspect"
 	end)

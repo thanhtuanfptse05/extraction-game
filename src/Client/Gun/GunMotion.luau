@@ -179,7 +179,7 @@ function GunMotion.apply(
 	frame: number,
 	origin: CFrame,
 	folder: Instance,
-	localInspect: boolean?
+	inspecting: boolean?
 )
 	local moved: { [string]: CFrame }, hidden: { [string]: boolean } = {}, {}
 	if clip then
@@ -234,7 +234,7 @@ function GunMotion.apply(
 				local track: GunClip.Track = { "", prop[4], prop[5], prop[6] }
 				local pose = GunClip.sample(gun.library, track, frame)
 				local sample = GunModels.poseCFrame(pose, 1)
-				if localInspect then
+				if inspecting then
 					reference = reference or referenceGun(gun, clip, frame)
 					local name = if type(prop[1]) == "string" then GunMotion.nameOf(gun, prop[1]) else nil
 					local mounted = if name then gun.pieces[name] else nil
@@ -252,7 +252,9 @@ function GunMotion.apply(
 end
 
 function GunMotion.destroy(gun: Gun)
-	clearLoose(gun)
+	-- The same HeldItem can survive an interruption (e.g. a collectible inspect).
+	-- Restore mounted parts as well as removing the detached copies.
+	GunMotion.apply(gun, nil, 0, CFrame.identity, gun.model)
 end
 
 return GunMotion
