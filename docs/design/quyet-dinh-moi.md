@@ -335,3 +335,9 @@ Giữ [lời nhắn](../PROMPT-TIEP-TUC.md) và [điểm vào bàn giao](../BAN-
 > duyệt ảnh, giờ ta cùng phân tích, nghiên cứu, tìm ra giải pháp và sửa chữa, cải tiến vấn đề ảnh bị mờ, nát ảnh, vỡ nét, bị hiện thành các pixel
 
 Hai ảnh minh họa là hàng vật phẩm trong Trade và chi tiết thịt. Giữ nguyên thiết kế CX-076. Chưa có kết quả máy thật.
+
+## CX-078 · Tăng độ nét và giảm dung lượng
+
+> tôi thấy đỡ vỡ nét rồi nhưng ảnh vẫn hơi mờ, tiếp tục nghiên cứu cách làm cho nó sắc nét hơn nữa đi, đồng thời tối ưu cả dung lượng rồi gửi ảnh so sánh cho tôi xem.
+
+Tiếp tục thử trên khay Trade. Chưa nghiệm thu ảnh mới.

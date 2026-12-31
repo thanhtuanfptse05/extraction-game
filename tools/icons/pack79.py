@@ -1,9 +1,9 @@
-"""Build lazy, losslessly compressed Roblox images from the original PNGs."""
+"""Build lazy, compressed Roblox images from the original PNGs."""
 import base64
 import json
 import subprocess
 from pathlib import Path
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 
 def prepare(im, key, size):
@@ -30,6 +30,27 @@ def prepare(im, key, size):
         rgb.putalpha(alpha)
         im = rgb
     return im
+
+
+def tray_pixels(im):
+    # Restore fine detail lost in the final UI sampling pass. Limit the
+    # luminance correction and keep it away from transparent boundaries.
+    alpha = im.getchannel("A")
+    rgb = im.convert("RGB")
+    y = rgb.convert("L")
+    diff = ImageChops.subtract(y, y.filter(ImageFilter.GaussianBlur(0.88)), offset=128)
+    limit = 32 if im.width == 96 else 20
+    delta = diff.point([128 + max(-limit, min(limit, round((v-128)*1.35)))
+                        for v in range(256)])
+    mask = alpha.filter(ImageFilter.MinFilter(3))
+    delta = Image.composite(delta, Image.new("L", im.size, 128), mask)
+    rgb = ImageChops.add(rgb, Image.merge("RGB", (delta,)*3), offset=-128)
+    # A separate alpha plane keeps all original coverage values. No dithering
+    # on tiny icons. Palette length is inferred from the decompressed size.
+    indexed = rgb.quantize(colors=192 if im.width == 96 else 64,
+                           method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    palette = bytes(indexed.getpalette()[:3*(indexed.getextrema()[1]+1)])
+    return palette + indexed.tobytes() + alpha.tobytes()
 
 
 root = Path("assets/export/icons")
@@ -91,7 +112,8 @@ for variant in keys:
             pad = 1 if variant in trays else 3
             im = im.crop((0,max(0,a-pad),size,min(size,b+pad)))
         assert im.getbbox()
-        raw.append(base64.b64encode(im.tobytes()).decode())
+        pixels = tray_pixels(im) if variant in trays else im.tobytes()
+        raw.append(base64.b64encode(pixels).decode())
         sizes.append(im.size)
 encoder = """
 const fs = require('node:fs'),z = require('node:zlib')

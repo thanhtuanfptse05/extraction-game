@@ -1,7 +1,22 @@
 --!strict
 local items = require("../src/Shared/Data/Items")
 local index = require("../src/Client/UI/IconPixels")
+local expand = require("../src/Client/UI/ExpandThumbnail")
+
 return function(t)
+	t.test("Trade palette preserves RGB order and independent edge coverage", function()
+		local data = buffer.create(6 + 4)
+		buffer.writeu8(data, 0, 17)
+		buffer.writeu8(data, 4, 50)
+		buffer.writeu8(data, 6, 1)
+		buffer.writeu8(data, 8, 128)
+		buffer.writeu8(data, 9, 255)
+		local rgba = expand(data, 2)
+		t.eq(buffer.readu32(rgba, 0), 0x80003200)
+		t.eq(buffer.readu32(rgba, 4), 0xFF000011)
+		buffer.writeu8(data, 6, 2)
+		t.eq(pcall(expand, data, 2), false)
+	end)
 	t.test("Trade thumbnails fit both trays for every active item", function()
 		for _, def in items.list do
 			if def.id == "gear_flashlight" or def.id == "gear_headlamp" then
