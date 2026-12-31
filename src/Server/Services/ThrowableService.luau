@@ -129,6 +129,12 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 
 	if spec.effect == "frag" then
 		EnemyService.explosion(pos, sourceChar, ThrowMath.EXPLOSION_NOISE_RANGE)
+		require(script.Parent.CombatFeedbackService).sound(
+			pos,
+			sourceChar,
+			ThrowMath.EXPLOSION_NOISE_RANGE,
+			"explosion"
+		)
 		Net.event("ThrowEffect"):FireAllClients("frag", pos, spec.radius, 0, nil)
 		for _, target in collectTargets(thrower, pos, spec.radius) do
 			local root = rootOf(target.model)

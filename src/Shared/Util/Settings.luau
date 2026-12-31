@@ -1,6 +1,7 @@
 --!strict
 -- Logic thuần chuẩn hóa và hợp nhất Cài đặt người chơi (GĐ6.4, CX-025). Test trực tiếp bằng Lune.
 
+local Keys = require("../Config/Keys")
 local Config = require("../Config/Settings")
 local UIActions = require("../Contracts/UIActions")
 
@@ -11,7 +12,7 @@ export type PlayerSettings = {
 	volumeAmbient: number,
 	volumeUi: number,
 	volumeMusic: number,
-	language: "en" | "vi",
+	language: "en" | "vi" | "auto",
 	showDamageNumbers: boolean,
 	showDamageIndicator: boolean,
 	showSoundCompass: boolean,
@@ -74,7 +75,7 @@ function Settings.sanitize(raw: any): PlayerSettings
 	out.volumeAmbient = clampNum(raw.volumeAmbient, out.volumeAmbient, 0, 1)
 	out.volumeUi = clampNum(raw.volumeUi, out.volumeUi, 0, 1)
 	out.volumeMusic = clampNum(raw.volumeMusic, out.volumeMusic, 0, 1)
-	if raw.language == "en" or raw.language == "vi" then
+	if raw.language == "en" or raw.language == "vi" or raw.language == "auto" then
 		out.language = raw.language
 	end
 	out.showDamageNumbers = boolOr(raw.showDamageNumbers, out.showDamageNumbers)
@@ -84,6 +85,9 @@ function Settings.sanitize(raw: any): PlayerSettings
 
 	if type(raw.keybinds) == "table" then
 		local usedKey: { [string]: boolean } = {}
+		for _, binding in Keys.bindings do
+			usedKey[binding.input] = true
+		end
 		for _, action in Config.rebindable do
 			local key = raw.keybinds[action]
 			if UIActions.byName[action] and Settings.isValidKeyName(key) and not usedKey[key] then

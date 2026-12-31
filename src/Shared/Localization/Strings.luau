@@ -3377,4 +3377,7 @@ end
 for key, entry in require("./ConsumableStrings") do
 	Strings[key] = entry
 end
+for key, entry in require("./SettingsStrings") do
+	Strings[key] = entry
+end
 return table.freeze(Strings)

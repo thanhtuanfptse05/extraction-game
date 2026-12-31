@@ -129,6 +129,7 @@ export type Data = {
 	racks: { [string]: PackedInventory }?,
 	-- Kết quả trận gần nhất, để báo khi hiện ra ở bãi xe (bản vẽ GĐ2.6-4b ô 3). Thoát giữa trận tính "dead".
 	-- Profile.raidEnded ghi; nil: chưa đánh trận nào.
+	settings: { [string]: any }?,
 	lastRaid: ("extracted" | "dead")?,
 }
 

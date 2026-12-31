@@ -345,6 +345,21 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
 	},
+	SettingsSave = { direction = "toServer", args = { "settings: PlayerSettings" }, rate = 4 },
+	SettingsState = { direction = "toClient", args = { "settings: PlayerSettings" } },
+	PingCreate = {
+		direction = "toServer",
+		args = { "position: Vector3", 'kind: "location" | "danger"' },
+		rate = 4,
+	},
+	PingUpdate = {
+		direction = "toClient",
+		args = { "ping: { ownerId: number, ownerName: string, position: Vector3, kind: string, expiresAt: number }?" },
+	},
+	SoundCue = {
+		direction = "toClient",
+		args = { "pos: Vector3", "loudness: number", "kind: string" },
+	},
 	DamageNumber = {
 		direction = "toClient",
 		args = { "pos: Vector3", "amount: number", "headshot: boolean", "penetrated: boolean" },

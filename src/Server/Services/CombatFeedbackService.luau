@@ -3,6 +3,10 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
+local HeadsetService = require(script.Parent.HeadsetService)
+local WeaponService = require(script.Parent.WeaponService)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
@@ -10,7 +14,20 @@ local CombatService = require(script.Parent.CombatService)
 
 local CombatFeedbackService = { Places = { "raid" } }
 
+local function sameSquad(a: Player?, b: Player): boolean
+	if a == nil then
+		return false
+	end
+	if a == b then
+		return true
+	end
+	local sa = a:GetAttribute(Attributes.Squad)
+	local sb = b:GetAttribute(Attributes.Squad)
+	return CombatHudMath.sameSquad(sa, sb)
+end
+
 function CombatFeedbackService:Init()
+	Net.event("SoundCue")
 	Net.event("DamageNumber")
 	Net.event("DamageDirection")
 end
@@ -38,5 +55,29 @@ function CombatFeedbackService:Start()
 			Net.event("DamageDirection"):FireClient(victim, info.source:GetPivot().Position, info.damage)
 		end
 	end)
+	WeaponService.onShot(function(position: Vector3, shooter: Model?, noise: number?)
+		CombatFeedbackService.sound(position, shooter, noise, "gunshot")
+	end)
+end
+
+function CombatFeedbackService.sound(position: Vector3, shooter: Model?, noise: number?, kind: string)
+	local shooterPlayer = if shooter then Players:GetPlayerFromCharacter(shooter) else nil
+
+	local loudness = if noise and noise > 0 then math.clamp(noise / 100, 0.4, 1.8) else 1.0
+	for _, player in Players:GetPlayers() do
+		if sameSquad(shooterPlayer, player) then
+			continue
+		end
+		local maxRange = if kind == "gunshot"
+			then HeadsetService.effectiveRange(player, SettingsConfig.hud.soundCompassMaxRange, "gunshot")
+			else SettingsConfig.hud.soundCompassMaxRange
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			if (root.Position - position).Magnitude <= maxRange then
+				Net.event("SoundCue"):FireClient(player, position, loudness, kind)
+			end
+		end
+	end
 end
 return CombatFeedbackService

@@ -1,11 +1,501 @@
 --!strict
+-- Controller & khung tối giản màn Cài đặt GĐ6.4 (D-027, D-061, CX-025).
+-- Lưu bền vững vào Profile.data.settings qua SettingsSave/SettingsState; áp ngay độ nhạy, 4 kênh âm lượng,
+-- đổi phím PC, ngôn ngữ en/vi, công tắc HUD và Hỗ trợ ngắm ĐT.
+
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
+local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Settings = require(ReplicatedStorage.Shared.Util.Settings)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
+
+local AudioController = require(script.Parent.AudioController)
+local CameraController = require(script.Parent.CameraController)
+local KeyboardController = require(script.Parent.KeyboardController)
+local InputMode = require(script.Parent.Parent.UI.InputMode)
+local Theme = require(script.Parent.Parent.UI.Theme)
+local UIState = require(script.Parent.Parent.UI.UIState)
+
+local actionKeys: { [string]: string } = {
+	reload = "settings.action_reload",
+	crouch = "settings.action_crouch",
+	interact = "settings.action_interact",
+	bag = "settings.action_bag",
+	map = "settings.action_map",
+	ping = "settings.action_ping",
+	settings = "settings.action_settings",
+	fire_mode = "settings.action_fire_mode",
+	ammo_tier = "settings.action_ammo_tier",
+}
 local SettingsController = {}
 
 local current: Settings.PlayerSettings = Settings.defaults()
+local listeners: { (Settings.PlayerSettings) -> () } = {}
+
 function SettingsController.get(): Settings.PlayerSettings
 	return current
+end
+
+function SettingsController.onChanged(cb: (Settings.PlayerSettings) -> ())
+	table.insert(listeners, cb)
+end
+
+local function applyAll(s: Settings.PlayerSettings)
+	current = s
+	CameraController.setSensitivity(s.sensitivity, s.aimSensitivity)
+	CameraController.setAimAssistEnabled(s.aimAssist)
+	AudioController.setVolumes(s.volumeSfx, s.volumeAmbient, s.volumeUi, s.volumeMusic)
+	KeyboardController.setOverrides(s.keybinds)
+	Text.setLanguage(if s.language == "auto" then nil else s.language)
+	for _, cb in listeners do
+		task.spawn(cb, current)
+	end
+end
+
+function SettingsController:Start()
+	local player = Players.LocalPlayer :: Player
+	local playerGui = player:WaitForChild("PlayerGui")
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SettingsHud"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.AutoLocalize = false
+	gui.DisplayOrder = 40
+	gui.Parent = playerGui
+
+	-- Nút mở Cài đặt trên HUD (trên PC kèm ghi chú phím [O])
+	local openBtn = Instance.new("TextButton")
+	openBtn.Name = "SettingsBtn"
+	openBtn.AnchorPoint = Vector2.new(1, 0)
+	openBtn.Position = UDim2.new(1, -134, 0, 12)
+	openBtn.Size = UDim2.fromOffset(118, 30)
+	openBtn.BackgroundColor3 = Color3.fromRGB(36, 42, 52)
+	openBtn.BorderSizePixel = 0
+	openBtn.Font = Enum.Font.GothamBold
+	openBtn.TextSize = 12
+	openBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+	openBtn.Text = ""
+	openBtn.Parent = gui
+	local openCorner = Instance.new("UICorner")
+	openCorner.CornerRadius = UDim.new(0, 6)
+	openCorner.Parent = openBtn
+
+	-- Bảng Cài đặt tối giản (khung cơ chế)
+	local backdrop = Instance.new("Frame")
+	backdrop.Name = "SettingsBackdrop"
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
+	backdrop.BackgroundTransparency = 0.35
+	backdrop.BorderSizePixel = 0
+	backdrop.Active = true
+	backdrop.Visible = false
+	backdrop.Parent = gui
+	Theme.freeMouse(backdrop)
+
+	local panel = Instance.new("Frame")
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Size = UDim2.new(1, -24, 1, -24)
+	local limits = Instance.new("UISizeConstraint")
+	limits.MaxSize = Vector2.new(540, 480)
+	limits.Parent = panel
+	panel.BackgroundColor3 = Color3.fromRGB(36, 42, 52)
+	panel.BorderSizePixel = 0
+	panel.Parent = backdrop
+	local pCorner = Instance.new("UICorner")
+	pCorner.CornerRadius = UDim.new(0, 8)
+	pCorner.Parent = panel
+
+	local title = Instance.new("TextLabel")
+	title.Position = UDim2.fromOffset(16, 12)
+	title.Size = UDim2.fromOffset(220, 28)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 18
+	title.TextColor3 = Color3.fromRGB(245, 245, 240)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Text = ""
+	title.Parent = panel
+
+	local closeBtn = Instance.new("TextButton")
+	closeBtn.AnchorPoint = Vector2.new(1, 0)
+	closeBtn.Position = UDim2.new(1, -12, 0, 12)
+	closeBtn.Size = UDim2.fromOffset(80, 28)
+	closeBtn.BackgroundColor3 = Color3.fromRGB(201, 55, 55)
+	closeBtn.BorderSizePixel = 0
+	closeBtn.Font = Enum.Font.GothamBold
+	closeBtn.TextSize = 12
+	closeBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+	closeBtn.Text = ""
+	closeBtn.Parent = panel
+	local cCorner = Instance.new("UICorner")
+	cCorner.CornerRadius = UDim.new(0, 6)
+	cCorner.Parent = closeBtn
+
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Position = UDim2.fromOffset(14, 50)
+	scroll.Size = UDim2.new(1, -28, 1, -104)
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.CanvasSize = UDim2.fromOffset(0, 0)
+	scroll.ScrollBarThickness = 6
+	scroll.Parent = panel
+
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, 6)
+	list.Parent = scroll
+
+	local resetBtn = Instance.new("TextButton")
+	resetBtn.AnchorPoint = Vector2.new(0, 1)
+	resetBtn.Position = UDim2.new(0, 14, 1, -12)
+	resetBtn.Size = UDim2.fromOffset(160, 32)
+	resetBtn.BackgroundColor3 = Color3.fromRGB(70, 78, 92)
+	resetBtn.BorderSizePixel = 0
+	resetBtn.Font = Enum.Font.GothamBold
+	resetBtn.TextSize = 12
+	resetBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+	resetBtn.Text = ""
+	resetBtn.Parent = panel
+	local rCorner = Instance.new("UICorner")
+	rCorner.CornerRadius = UDim.new(0, 6)
+	rCorner.Parent = resetBtn
+
+	local open = false
+	local listeningAction: string? = nil
+
+	local pending: thread? = nil
+	local function save(nextSettings: Settings.PlayerSettings)
+		local clean = Settings.sanitize(nextSettings)
+		applyAll(clean)
+		if pending then
+			task.cancel(pending)
+		end
+		pending = task.delay(0.28, function()
+			pending = nil
+			Net.event("SettingsSave"):FireServer(clean)
+		end)
+	end
+
+	local render: () -> ()
+
+	local function addStepper(order: number, labelText: string, onDelta: (number) -> ())
+		local row = Instance.new("Frame")
+		row.LayoutOrder = order
+		row.Size = UDim2.new(1, -8, 0, 32)
+		row.BackgroundColor3 = Color3.fromRGB(48, 56, 68)
+		row.BorderSizePixel = 0
+		row.Parent = scroll
+		local rc = Instance.new("UICorner")
+		rc.CornerRadius = UDim.new(0, 5)
+		rc.Parent = row
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.Size = UDim2.new(1, -92, 1, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 12
+		lbl.TextColor3 = Color3.fromRGB(245, 245, 240)
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Text = labelText
+		lbl.Parent = row
+
+		local minus = Instance.new("TextButton")
+		minus.AnchorPoint = Vector2.new(1, 0.5)
+		minus.Position = UDim2.new(1, -44, 0.5, 0)
+		minus.Size = UDim2.fromOffset(32, 24)
+		minus.BackgroundColor3 = Color3.fromRGB(70, 78, 92)
+		minus.BorderSizePixel = 0
+		minus.Font = Enum.Font.GothamBold
+		minus.TextSize = 15
+		minus.TextColor3 = Color3.fromRGB(245, 245, 240)
+		minus.Text = "−"
+		minus.Parent = row
+		minus.Activated:Connect(function()
+			onDelta(-1)
+		end)
+
+		local plus = Instance.new("TextButton")
+		plus.AnchorPoint = Vector2.new(1, 0.5)
+		plus.Position = UDim2.new(1, -6, 0.5, 0)
+		plus.Size = UDim2.fromOffset(32, 24)
+		plus.BackgroundColor3 = Color3.fromRGB(70, 78, 92)
+		plus.BorderSizePixel = 0
+		plus.Font = Enum.Font.GothamBold
+		plus.TextSize = 15
+		plus.TextColor3 = Color3.fromRGB(245, 245, 240)
+		plus.Text = "+"
+		plus.Parent = row
+		plus.Activated:Connect(function()
+			onDelta(1)
+		end)
+	end
+
+	local function addToggle(order: number, labelText: string, value: boolean, onToggle: () -> ())
+		local row = Instance.new("Frame")
+		row.LayoutOrder = order
+		row.Size = UDim2.new(1, -8, 0, 32)
+		row.BackgroundColor3 = Color3.fromRGB(48, 56, 68)
+		row.BorderSizePixel = 0
+		row.Parent = scroll
+		local rc = Instance.new("UICorner")
+		rc.CornerRadius = UDim.new(0, 5)
+		rc.Parent = row
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.Size = UDim2.new(1, -92, 1, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 12
+		lbl.TextColor3 = Color3.fromRGB(245, 245, 240)
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Text = labelText
+		lbl.Parent = row
+
+		local btn = Instance.new("TextButton")
+		btn.AnchorPoint = Vector2.new(1, 0.5)
+		btn.Position = UDim2.new(1, -6, 0.5, 0)
+		btn.Size = UDim2.fromOffset(70, 24)
+		btn.BackgroundColor3 = if value then Color3.fromRGB(47, 138, 86) else Color3.fromRGB(110, 62, 62)
+		btn.BorderSizePixel = 0
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = 11
+		btn.TextColor3 = Color3.fromRGB(245, 245, 240)
+		btn.Text = Text.get(if value then "settings.on" else "settings.off")
+		btn.Parent = row
+		btn.Activated:Connect(onToggle)
+	end
+
+	render = function()
+		local key = KeyboardController.keyFor("settings")
+		openBtn.Text = if InputMode.touchOnly()
+			then Text.get("settings.button")
+			else Text.get("settings.button_pc", { key = key })
+		title.Text = Text.get("settings.title")
+		closeBtn.Text = Text.get("settings.close")
+		resetBtn.Text = Text.get("settings.reset")
+
+		if not open then
+			return
+		end
+		for _, child in scroll:GetChildren() do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
+		end
+
+		local s = current
+		local order = 1
+		addStepper(order, Text.get("settings.sens", { val = string.format("%.1f", s.sensitivity) }), function(d)
+			local copy = table.clone(s)
+			copy.sensitivity += d * 0.1
+			save(copy)
+			render()
+		end)
+		order += 1
+		addStepper(order, Text.get("settings.aim_sens", { val = string.format("%.1f", s.aimSensitivity) }), function(d)
+			local copy = table.clone(s)
+			copy.aimSensitivity += d * 0.1
+			save(copy)
+			render()
+		end)
+		order += 1
+		addStepper(
+			order,
+			Text.get("settings.vol_sfx", { val = Text.number(math.floor(s.volumeSfx * 100 + 0.5)) }),
+			function(d)
+				local copy = table.clone(s)
+				copy.volumeSfx += d * 0.1
+				save(copy)
+				render()
+			end
+		)
+		order += 1
+		addStepper(
+			order,
+			Text.get("settings.vol_ambient", { val = Text.number(math.floor(s.volumeAmbient * 100 + 0.5)) }),
+			function(d)
+				local copy = table.clone(s)
+				copy.volumeAmbient += d * 0.1
+				save(copy)
+				render()
+			end
+		)
+		order += 1
+		addStepper(
+			order,
+			Text.get("settings.vol_ui", { val = Text.number(math.floor(s.volumeUi * 100 + 0.5)) }),
+			function(d)
+				local copy = table.clone(s)
+				copy.volumeUi += d * 0.1
+				save(copy)
+				render()
+			end
+		)
+		order += 1
+		addStepper(
+			order,
+			Text.get("settings.vol_music", { val = Text.number(math.floor(s.volumeMusic * 100 + 0.5)) }),
+			function(d)
+				local copy = table.clone(s)
+				copy.volumeMusic += d * 0.1
+				save(copy)
+				render()
+			end
+		)
+		order += 1
+		addToggle(order, Text.get("settings.damage_numbers"), s.showDamageNumbers, function()
+			local copy = table.clone(s)
+			copy.showDamageNumbers = not copy.showDamageNumbers
+			save(copy)
+			render()
+		end)
+		order += 1
+		addToggle(order, Text.get("settings.damage_indicator"), s.showDamageIndicator, function()
+			local copy = table.clone(s)
+			copy.showDamageIndicator = not copy.showDamageIndicator
+			save(copy)
+			render()
+		end)
+		order += 1
+		addToggle(order, Text.get("settings.sound_compass"), s.showSoundCompass, function()
+			local copy = table.clone(s)
+			copy.showSoundCompass = not copy.showSoundCompass
+			save(copy)
+			render()
+		end)
+		order += 1
+		addToggle(order, Text.get("settings.aim_assist"), s.aimAssist, function()
+			local copy = table.clone(s)
+			copy.aimAssist = not copy.aimAssist
+			save(copy)
+			render()
+		end)
+		order += 1
+
+		-- Nút chuyển ngôn ngữ en/vi
+		local langBtn = Instance.new("TextButton")
+		langBtn.LayoutOrder = order
+		langBtn.Size = UDim2.new(1, -8, 0, 32)
+		langBtn.BackgroundColor3 = Color3.fromRGB(58, 92, 138)
+		langBtn.BorderSizePixel = 0
+		langBtn.Font = Enum.Font.GothamBold
+		langBtn.TextSize = 12
+		langBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+		langBtn.Text = Text.get(
+			"settings.language",
+			{ lang = if s.language == "auto" then Text.get("settings.auto") else string.upper(s.language) }
+		)
+		langBtn.Parent = scroll
+		langBtn.Activated:Connect(function()
+			local copy = table.clone(s)
+			copy.language = if s.language == "en" then "vi" elseif s.language == "vi" then "auto" else "en"
+			save(copy)
+			render()
+		end)
+		order += 1
+
+		-- Đổi phím trên PC
+		if not InputMode.touchOnly() then
+			for _, action in SettingsConfig.rebindable do
+				local kbBtn = Instance.new("TextButton")
+				kbBtn.LayoutOrder = order
+				kbBtn.Size = UDim2.new(1, -8, 0, 28)
+				kbBtn.BackgroundColor3 = if listeningAction == action
+					then Color3.fromRGB(201, 143, 20)
+					else Color3.fromRGB(48, 56, 68)
+				kbBtn.BorderSizePixel = 0
+				kbBtn.Font = Enum.Font.GothamBold
+				kbBtn.TextSize = 11
+				kbBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+				kbBtn.Text = if listeningAction == action
+					then Text.get("settings.keybind_listen")
+					else Text.get("settings.keybind_row", {
+						action = Text.get(actionKeys[action]),
+						key = KeyboardController.keyFor(action),
+					})
+				kbBtn.Parent = scroll
+				kbBtn.Activated:Connect(function()
+					listeningAction = action
+					render()
+				end)
+				order += 1
+			end
+		end
+	end
+
+	local function setOpen(value: boolean)
+		if open == value then
+			return
+		end
+		if value and UIState.anyOpenExcept({ "settings" }) then
+			return
+		end
+		open = value
+		listeningAction = nil
+		backdrop.Visible = open
+		UIState.set("settings", open)
+		render()
+	end
+
+	openBtn.Activated:Connect(function()
+		setOpen(not open)
+	end)
+	closeBtn.Activated:Connect(function()
+		setOpen(false)
+	end)
+	resetBtn.Activated:Connect(function()
+		save(Settings.defaults())
+		render()
+	end)
+	GuiService.MenuOpened:Connect(function()
+		setOpen(false)
+	end)
+
+	UserInputService.InputBegan:Connect(function(input: InputObject, _processed: boolean)
+		if listeningAction and input.UserInputType == Enum.UserInputType.Keyboard then
+			local action = listeningAction
+			listeningAction = nil
+			if input.KeyCode ~= Enum.KeyCode.Escape then
+				local copy = table.clone(current)
+				copy.keybinds = table.clone(current.keybinds)
+				copy.keybinds[action] = input.KeyCode.Name
+				save(copy)
+			end
+			render()
+		end
+	end)
+
+	InputActions.bind("settings", function(state: string): boolean
+		if state ~= "begin" then
+			return false
+		end
+		setOpen(not open)
+		return true
+	end)
+
+	Net.event("SettingsState").OnClientEvent:Connect(function(s: Settings.PlayerSettings)
+		if pending then
+			return
+		end
+		applyAll(Settings.sanitize(s))
+		render()
+	end)
+
+	InputMode.onChanged(function()
+		render()
+	end)
+	Text.onLanguageChanged(render)
+	render()
 end
 
 return SettingsController

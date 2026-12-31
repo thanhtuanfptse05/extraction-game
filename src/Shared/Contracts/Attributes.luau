@@ -5,6 +5,7 @@
 -- Thuộc tính đặt ở server nên tự sang máy người chơi; máy người chơi không bao giờ đặt các tên này.
 
 local Attributes = {
+	HearingMul = "HearingMul", -- CX-029, Player
 	-- Phe của nhân vật: "player" | "enemy" | "dummy". Đặt: CombatService.register.
 	Side = "Side",
 	-- Đang lăn né tới thời điểm này (os.clock của server). Đặt: CombatService (Remote Roll).

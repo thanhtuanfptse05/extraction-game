@@ -133,3 +133,7 @@ Thay phần gục và cứu NPC của CX-027-HX. Lính và quái hết máu chuy
 > xong mục này thì chờ
 
 Dừng sau 12.02 theo CX-043. Chờ Tuán cho tiếp tục 12.03.
+
+## CX-059 · Tiếp tục sau 12.02
+
+Tuán trả lời “A” cho phương án “Tiếp tục tích hợp và test cơ chế, tạm giữ giao diện có sẵn, đến nhóm 15 mới dừng để bàn chi tiết UI.” Dừng trước nhóm 15.

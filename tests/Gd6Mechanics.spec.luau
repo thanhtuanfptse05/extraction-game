@@ -1,7 +1,13 @@
 --!strict
+-- Kiểm thử cơ chế GĐ6 (CX-025): chuẩn hóa Cài đặt, cung chỉ hướng sát thương, la bàn sóng âm kiểu Delta Force
+-- (chỉ ĐT), hỗ trợ ngắm nhẹ 2 lớp (chỉ ĐT), phân loại Ping tổ đội và bảng âm thanh 4 kênh.
+
+local AudioConfig = require("../src/Shared/Config/Audio")
 local CombatHudMath = require("../src/Shared/Util/CombatHudMath")
 local Settings = require("../src/Shared/Util/Settings")
 local SettingsConfig = require("../src/Shared/Config/Settings")
+local UIActions = require("../src/Shared/Contracts/UIActions")
+
 return function(t)
 	local function near(actual: number, expected: number, eps: number?)
 		local tol = eps or 1e-3
@@ -54,6 +60,12 @@ return function(t)
 		t.eq(empty.language, "en")
 	end)
 
+	t.test("mọi hành động rebindable trong SettingsConfig đều có thật trong UIActions", function()
+		for _, action in SettingsConfig.rebindable do
+			t.eq(UIActions.byName[action] ~= nil, true, action)
+		end
+	end)
+
 	t.test("relativeBearingDeg tính đúng trước (0), phải (+90), trái (-90), sau (±180)", function()
 		-- Hướng nhìn về -Z (0, -1): bên phải là +X (1, 0), bên trái là -X (-1, 0)
 		near(CombatHudMath.relativeBearingDeg(0, -1, 0, -10), 0, 1e-3)
@@ -63,6 +75,84 @@ return function(t)
 		t.eq(CombatHudMath.relativeBearingDeg(0, 0, 1, 0), 0)
 	end)
 
+	t.test(
+		"soundCompass kiểu Delta Force ánh xạ [-90..+90], kẹp mép sau lưng và giảm theo cự ly",
+		function()
+			local center = CombatHudMath.soundCompass(0, 20, 160, 1)
+			t.eq(center ~= nil, true)
+			if center then
+				near(center.xNorm, 0.5, 1e-3)
+				t.eq(center.clamped, nil)
+			end
+
+			local far = CombatHudMath.soundCompass(0, 150, 160, 1)
+			t.eq(far ~= nil, true)
+			if center and far then
+				t.eq(center.intensity > far.intensity, true)
+			end
+
+			local backLeft = CombatHudMath.soundCompass(-135, 40, 160, 1)
+			t.eq(backLeft ~= nil, true)
+			if backLeft then
+				t.eq(backLeft.xNorm, 0)
+				t.eq(backLeft.clamped, "left")
+			end
+
+			local backRight = CombatHudMath.soundCompass(140, 40, 160, 1)
+			t.eq(backRight ~= nil, true)
+			if backRight then
+				t.eq(backRight.xNorm, 1)
+				t.eq(backRight.clamped, "right")
+			end
+
+			t.eq(CombatHudMath.soundCompass(0, 180, 160, 1), nil)
+		end
+	)
+
+	t.test("aimSlowDown và aimSoftPull tắt hẳn trên PC, chỉ hoạt động trên ĐT khi bật", function()
+		-- Trên PC (isTouchOnly = false) luôn tắt hoàn toàn
+		t.eq(CombatHudMath.aimSlowDown(2, 6, 0.65, true, false), 1)
+		local py, pp = CombatHudMath.aimSoftPull(5, -3, 28, 0.1, true, false)
+		t.eq(py, 0)
+		t.eq(pp, 0)
+
+		-- Trên ĐT nhưng tắt trong Cài đặt
+		t.eq(CombatHudMath.aimSlowDown(2, 6, 0.65, false, true), 1)
+		local oy, op = CombatHudMath.aimSoftPull(5, -3, 28, 0.1, false, true)
+		t.eq(oy, 0)
+		t.eq(op, 0)
+
+		-- Trên ĐT và bật: giảm độ nhạy trong nón, ngoài nón giữ nguyên 1
+		near(CombatHudMath.aimSlowDown(4, 6, 0.65, true, true), 0.65, 1e-3)
+		t.eq(CombatHudMath.aimSlowDown(12, 6, 0.65, true, true), 1)
+
+		-- Soft pull giới hạn bước góc theo maxDegPerSec * dt
+		local dy, dp = CombatHudMath.aimSoftPull(10, 0, 20, 0.1, true, true)
+		near(dy, 2.0, 1e-3)
+		near(dp, 0, 1e-3)
+	end)
+
+	t.test("pingKind phân biệt đánh dấu vị trí và nguy hiểm", function()
+		t.eq(CombatHudMath.pingKind(false, false), "location")
+		t.eq(CombatHudMath.pingKind(true, false), "danger")
+		t.eq(CombatHudMath.pingKind(false, true), "danger")
+		t.eq(CombatHudMath.pingKind(true, true), "danger")
+	end)
+
+	t.test("AudioConfig có đủ 4 kênh âm thanh và mọi âm thanh trỏ đúng kênh", function()
+		local valid: { [string]: boolean } = {}
+		for _, ch in AudioConfig.channels do
+			valid[ch] = true
+		end
+		t.eq(valid.sfx, true)
+		t.eq(valid.ambient, true)
+		t.eq(valid.ui, true)
+		t.eq(valid.music, true)
+		for id, spec in AudioConfig.sounds do
+			t.eq(valid[spec.channel], true, id)
+			t.eq(spec.volume >= 0 and spec.volume <= 1, true, id)
+		end
+	end)
 	t.test("Quay camera về +X, nguồn phía -Z chuyển sang trái", function()
 		near(CombatHudMath.relativeBearingDeg(2, 0, 0, -5), -90)
 		near(CombatHudMath.relativeBearingDeg(1, 0, 0, 5), 90)
@@ -73,5 +163,17 @@ return function(t)
 		t.eq(CombatHudMath.damageAmount(0.04), 1)
 		t.eq(CombatHudMath.damageAmount(2.49), 2)
 		t.eq(CombatHudMath.damageAmount(2.5), 3)
+	end)
+	t.test("Không chia sẻ ping qua đội trống, thiếu hoặc khác", function()
+		t.eq(CombatHudMath.sameSquad("", ""), false)
+		t.eq(CombatHudMath.sameSquad(nil, nil), false)
+		t.eq(CombatHudMath.sameSquad("a", "b"), false)
+		t.eq(CombatHudMath.sameSquad("a", "a"), true)
+	end)
+	t.test("Cho phép dịch Roblox, bảo vệ phím gốc và bỏ tiếng câm", function()
+		local d = Settings.sanitize({ language = "auto", keybinds = { ping = "Space", settings = "J" } })
+		t.eq(d.language, "auto")
+		t.eq(next(d.keybinds), nil)
+		t.eq(CombatHudMath.soundCompass(0, 1, 160, 0), nil)
 	end)
 end

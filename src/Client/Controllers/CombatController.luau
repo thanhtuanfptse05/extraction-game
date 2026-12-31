@@ -232,6 +232,7 @@ local function sendTrigger(value: boolean)
 		return
 	end
 	triggerSent = value
+	CameraController.setFiring(value)
 	Net.event("Trigger"):FireServer(value)
 	MovementController.setSpinning(value and gun ~= nil and gun.spinUpTime ~= nil)
 	if not value or gun == nil then
