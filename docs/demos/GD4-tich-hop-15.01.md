@@ -1,12 +1,22 @@
 # 15.01 · Quầy vật liệu và bộ giao diện chung
 
-**Chờ duyệt bản mẫu** · Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [CX-061](../design/quyet-dinh-moi.md#cx-061--31122026--hướng-mỹ-thuật-nhóm-15)
+**Chờ chọn A, B hoặc C** · Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [CX-061](../design/quyet-dinh-moi.md#cx-061--31122026--hướng-mỹ-thuật-nhóm-15)
+
+## Lượt 2 · CX-062 · Chờ chọn mẫu
+
+[So sánh tương tác](../design/GD4/ui15/compare.html) · [A, quầy V4](../design/GD4/ui15/A.png) · [B, tên trên ô](../design/GD4/ui15/B.png) · [C, giỏ chi tiết](../design/GD4/ui15/C.png)
+
+Tham khảo QuayV4.jpg, BagEnglish.jpg và docs/UI-STYLE-RULE.md của nhánh ui-quay. Dùng chung khung vát góc, rãnh tiêu đề, ô trắng, khay chìm, ngoặc chọn cam và nút có gờ trong viền. Mẫu A ưu tiên số món trên trang (18), B hiện tên trên 15 ô và gom mua hàng vào cột phải, C giữ 12 ô và chia ba cửa sổ theo Inventory. Có thể đổi mẫu giữa chừng mà giữ trạng thái. Giỏ ban đầu gồm 2 sắt vụn, 1 vải và 2 dây đồng, tổng 148. Reset trả lại giỏ và ví mẫu.
+
+Đã kiểm bằng Chromium tại 1344 × 756 và 844 × 390, lần lượt chọn 25 món, kiểm khung, đổi trang, thêm, bỏ, mua và đóng mở lại. Sau khi thêm 2 bu lông và bỏ vải, số dư còn 1.782. Màn hẹp là bản thu theo tỉ lệ. Chưa đo chạm thật hoặc dựng Roblox. Không tính tăng tiến độ.
+
+## Lượt 1 · Chưa duyệt, giữ đối chiếu
 
 [Mở bản thử](../design/GD4/ui15/index.html) · [Quầy tiếng Anh](../design/GD4/ui15/preview.png) · [Túi đồ nhánh cũ](../design/GD4/ui15/BagEnglish.jpg)
 
 Quầy là mẫu HTML tương tác. Thanh chuyển màn chỉ dành cho duyệt mẫu. Bảy tab còn lại là ảnh Studio từ nhánh codex/tiep-quan-gd4-ui-quay trên d0cb29b, không phải kết quả Play của nhánh tích hợp. Mẫu dùng 25 icon từ nhánh đó, tên tiếng Anh, bậc và giá lấy từ game. Ví giả 1.950, giỏ có 2 sắt vụn giá 20 mỗi món để khớp tổng 40. Mẫu giới hạn tám ô để minh họa, không đổi giới hạn game.
 
-## Cần duyệt
+## Cơ sở thiết kế lượt 1
 
 - Quầy theo ảnh 1. Khung thép xám xanh vát góc, nền kem chấm nhẹ, viền đen, icon hoạt hình, vạch bậc, góc cam khi chọn. Lưới 6 × 3, chi tiết bên phải, giỏ bên dưới. Gờ nút nằm trong viền. Bỏ nhãn Stranger mặc định, chỉ giải thích Trader standing khi khóa món.
 - Túi theo ảnh 2. Mũ và giáp ngang hàng, súng và dao bên trái, túi ngực và balo ở giữa. Cột phải theo ngữ cảnh. Giữ ô an toàn, xác nhận xóa và số ô theo dữ liệu hiện tại.

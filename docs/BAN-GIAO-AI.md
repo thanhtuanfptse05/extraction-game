@@ -2,7 +2,7 @@
 
 **31/12/2026 · 84/97 (86,6%), Tuán duyệt 9, Codex kiểm 75.**
 
-**15.01 chờ duyệt [bản quầy](design/GD4/ui15/index.html) và [hướng UI](demos/GD4-tich-hop-15.01.md) theo CX-061.** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Chưa ghép nhóm 15.
+**15.01 chờ chọn [quầy A/B/C](design/GD4/ui15/compare.html) và [hướng UI](demos/GD4-tich-hop-15.01.md) theo CX-062.** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Chưa ghép nhóm 15.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 

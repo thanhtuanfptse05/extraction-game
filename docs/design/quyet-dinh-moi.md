@@ -162,3 +162,9 @@ Mã sau giữ nguyên theo nhánh nguồn. CX-018 ở đây thuộc riêng Menu 
 > B. C. tham khảo từ ["Hãy bám sát giao diện 2 ảnh tham chiếu đính kèm và thực hi…](codex://threads/01a2b81c-7d3d-7df1-be90-a68932de2135)
 
 Tuán chọn thiết kế lại đồng bộ, dùng hai ảnh và bản đã làm ở nhánh ui-quay để đối chiếu. Tiếng Anh mặc định. [Phiếu 15.01](../demos/GD4-tich-hop-15.01.md) chờ duyệt bản xem trước. Chưa duyệt tích hợp hàng loạt.
+
+## CX-062 · 31/12/2026 · Chưa duyệt mẫu quầy đầu tiên
+
+> chưa, tạo lại, có thể sử dụng tham khảo trong ["Hãy bám sát giao diện 2 ảnh tham chiếu đính kèm và thực hi…](codex://threads/01a2b81c-7d3d-7df1-be90-a68932de2135) ý, cái luồng đấy là cái xử lý UI lượt trước mà tôi thấy khá ổn, tạo vài mẫu để tôi duyệt và xem xét.
+
+[Ba phương án](GD4/ui15/compare.html) chờ Tuán chọn. Chưa sửa mã game.

@@ -200,7 +200,7 @@ gd4-ui-quay · bản cục bộ
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 75af284 | Bản thử HTML và ảnh nhánh UI | docs/design/GD4/ui15 | Chưa ghép Studio | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 75af284 | Chờ duyệt mẫu |
+| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 75af284 | Ba mẫu quầy tương tác A/B/C theo CX-062 | docs/design/GD4/ui15 | Chưa ghép Studio | [Phiếu](../demos/GD4-tich-hop-15.01.md) | e7d4095 | Chờ chọn mẫu |
 | 15.02 | **Nút và khung** · Kiểm tra viền nút Kit, tổ đội, nút đóng, ảnh thiếu và khung hẹp. Không che nút thao tác. | Chưa đo | — | — | — | — | — | — |
 | 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | Chưa đo | — | — | — | — | — | — |
 
