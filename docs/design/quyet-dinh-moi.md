@@ -410,3 +410,15 @@ Duyệt thiết kế, triển khai và thử. Chưa nghiệm thu trên thiết b
 > oke duyệt, giờ tích hợp cái HUD Precision này vào bản game chính cho tôi đi. và nếu đã xong thì hoàn tất và sẵn sàng để tôi cho phiên mới tiếp quản
 
 Mốc HUD 968e072a đã đưa vào bản tích hợp có bộ súng C. Giữ mốc kiểm máy thật riêng.
+
+## 15.03 · Duyệt 15 mẫu phụ kiện C và yêu cầu xem cả bộ
+
+> oke duyệt, vẽ tiếp các phụ kiện còn lại theo mẫu C rồi đặt chung cả 86 phụ kiện với 20 khẩu súng và mấy icon khác trong kho đồ cho tôi xem nhé.
+
+Đã duyệt phong cách của 15 mẫu để vẽ tiếp 71 phụ kiện. [Bộ 86](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) chờ duyệt hình trước khi thay vào game.
+
+## 15.03 · Duyệt thay cả 86 icon phụ kiện mẫu C
+
+> oke duyệt cả 86 phụ kiện mẫu C, giờ thay vào game đi nhé ( ko cần test ), nhớ đừng để bị vỡ ảnh như đã nói lúc thay icon súng nhé.
+
+Đã áp dụng cả bộ theo [phiếu 86 phụ kiện](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md), thu từng cỡ trực tiếp từ PNG 512 px. Quyết định này thay trạng thái chờ duyệt ở trên.

@@ -16,8 +16,8 @@ def prepare(im, key, size):
         margin = max(0,min(x,y,im.width-r,im.height-b)-10)
         im = im.crop((margin,margin,im.width-margin,im.height-margin))
     im = im.resize((size,size),Image.Resampling.LANCZOS)
-    # C-series gun art has its own ink and highlights. Downsample only once.
-    if not key.startswith(("ui_", "wpn_")):
+    # C-series gun and attachment art has its own ink and highlights. Downsample only once.
+    if not key.startswith(("ui_", "wpn_", "item_att_")):
         # Filter luminance inside the silhouette. Avoid halos at transparent edges.
         y,cb,cr = im.convert("YCbCr").split()
         alpha = im.getchannel("A")

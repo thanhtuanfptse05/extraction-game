@@ -1,5 +1,7 @@
 # Sổ tích hợp · 97 mục
 
+**15.03 · Đã thay [86 icon phụ kiện mẫu C](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md)** trên nền Precision bc5a9d86, giữ 20 súng C. Hai bản Base và Raid mới ở build/Icon-Phu-Kien-C86. Xong-Precision bên dưới là mốc trước thay ảnh. Không chạy test hoặc Play theo yêu cầu, chưa publish. Giữ tiến độ 86/97 và bước kiểm điện thoại thật.
+
 **CX-083 · 01/01/2027 · [Precision](../demos/GD4-tich-hop-15.03-HUD-Icons.md) đã duyệt và tích hợp** trên nền bf258e71, giữ 20 icon súng C. 924/924 bài đạt. Bản chơi tại build/Xong-Precision. Xem [bàn giao](../BAN-GIAO-AI.md). 86/97, 15.03 còn kiểm điện thoại thật. Dừng trước 16.01.
 
 **Xong · Tạm đóng gói 15.03 sau CX-082** · Game `98f47587` trên `codex/tiep-quan-gd4-tich-hop`. [Phiếu đóng gói](../demos/GD4-tich-hop-15.03-Xong82.md) · [Ảnh và kết quả](../demos/GD4-tich-hop-15.03-Icon102.md). 86/97 (88,7%), đạt đến 15.02. Tuán đã duyệt mẫu Mobile và giao áp dụng. 15.03 vẫn chờ kiểm điện thoại thật. Dừng báo trước 16.01, chưa publish.

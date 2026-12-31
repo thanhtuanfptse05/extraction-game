@@ -1,5 +1,7 @@
 # Tiếp quản Extraction Game · 01/01/2027 · CX-083 Precision
 
+**15.03 · Đã thay [86 icon phụ kiện mẫu C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md)** trên nền Precision bc5a9d86, giữ 20 súng C. Hai bản Base và Raid mới ở build/Icon-Phu-Kien-C86. Xong-Precision bên dưới là mốc trước thay ảnh. Không chạy test hoặc Play theo yêu cầu, chưa publish. Giữ tiến độ 86/97 và bước kiểm điện thoại thật.
+
 **Đọc mục này trước.** Bản game chính để phát triển nằm ở extraction-game-tich-hop, nhánh codex/tiep-quan-gd4-tich-hop. Mốc mã 7ce474f1, kế tiếp là commit bàn giao. Không chuyển sang thư mục extraction-game đang làm Menu Dev. Không lấy lại nhánh HUD hoặc chép gói CX-082 đè lên bản này.
 
 - Tuán đã duyệt cả thiết kế và [ảnh Play Precision](design/GD4/ui15/hud-precision/Studio/index.html), giao tích hợp và bàn giao. Đã giữ 20 icon súng C của bf258e71, đối chiếu 23 tệp nguồn, công cụ, test trùng 968e072a. Đọc [phiếu CX-083](demos/GD4-tich-hop-15.03-HUD-Icons.md), [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và cuối [sổ quyết định](design/quyet-dinh-moi.md). Các dòng chờ duyệt HUD cũ đã hết hiệu lực.
