@@ -1,13 +1,31 @@
-# Tiếp quản Extraction Game · 01/01/2027 · CX-083 Precision
+# Tiếp quản Extraction Game · 01/01/2027 · Precision và bộ icon mẫu C
 
-**15.03 · Đã thay [86 icon phụ kiện mẫu C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md)** trên nền Precision bc5a9d86, giữ 20 súng C. Hai bản Base và Raid mới ở build/Icon-Phu-Kien-C86. Xong-Precision bên dưới là mốc trước thay ảnh. Không chạy test hoặc Play theo yêu cầu, chưa publish. Giữ tiến độ 86/97 và bước kiểm điện thoại thật.
+**Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Commit bàn giao tiếp theo chỉ sửa tài liệu. Thư mục `extraction-game` đang làm Menu Dev.
 
-**Đọc mục này trước.** Bản game chính để phát triển nằm ở extraction-game-tich-hop, nhánh codex/tiep-quan-gd4-tich-hop. Mốc mã 7ce474f1, kế tiếp là commit bàn giao. Không chuyển sang thư mục extraction-game đang làm Menu Dev. Không lấy lại nhánh HUD hoặc chép gói CX-082 đè lên bản này.
+## Bản mở trong Studio
 
-- Tuán đã duyệt cả thiết kế và [ảnh Play Precision](design/GD4/ui15/hud-precision/Studio/index.html), giao tích hợp và bàn giao. Đã giữ 20 icon súng C của bf258e71, đối chiếu 23 tệp nguồn, công cụ, test trùng 968e072a. Đọc [phiếu CX-083](demos/GD4-tich-hop-15.03-HUD-Icons.md), [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và cuối [sổ quyết định](design/quyet-dinh-moi.md). Các dòng chờ duyệt HUD cũ đã hết hiệu lực.
-- Chạy bản chuẩn ở build/Xong-Precision/ExtractionGame.rbxl (Raid) và ExtractionGame-Base.rbxl (Base). Mỗi tệp 31.413.945 byte. Không dùng bản ngoài thư mục này hoặc bản QA để phát hành. Hai place đúng vai, 64 module dịch vụ mỗi bên. Lune 924/924 trong 117 tệp. StyLua, Selene đạt. CSV 1.813 khóa. Chưa có tools/validate.
-- Gói mới ../BACKUP-EXTRACTION/Xong/15.03-CX083-7ce474f1.zip và SHA-256 cạnh đó. Có hai place, bằng chứng, tài liệu và bundle Git tăng dần từ d67b55a0. Cần kho gốc và LFS để khôi phục mã. Bản nháp ngoài Git trong Drafts chỉ để đối chiếu. Tệp HUD-Editor cũ và hai nhóm Phu-Kien-C, So-Phu-Kien chưa commit đã có sẵn. Giữ nguyên, không tự thêm, dọn hoặc ghi đè.
-- 86/97. 15.03 còn kiểm điện thoại thật. Ảnh Studio ở nhánh HUD trước khi ghép súng C. Lượt tích hợp đã kiểm tĩnh và build, chưa Play lại bản ghép. Khi được giao thử tiếp, ưu tiên kiểm bản ghép trên môi trường cách ly, hai vòng chọn, icon súng, chỉnh và lưu HUD, sau đó đối chiếu máy thật. Chưa kiểm lưu bền hay CI. Không publish, không tự merge, chưa sang 16.01. Nếu chỉ được giao tiếp quản, đọc hồ sơ rồi báo ngắn và dừng.
+| Place | Tệp cục bộ tính từ gốc dự án | Dung lượng |
+| --- | --- | ---: |
+| Base | `build/Icon-Phu-Kien-C86/ExtractionGame-Base.rbxl` | 31.369.666 byte |
+| Raid | `build/Icon-Phu-Kien-C86/ExtractionGame.rbxl` | 31.369.666 byte |
+
+Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), [20 súng C](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md) và [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md). Tuán đã duyệt và giao thay cả hai bộ icon. Nếu cần dựng lại, dùng Rojo với `base.project.json` cho Base và `default.project.json` cho Raid. Dữ liệu ảnh đã đóng gói trong `src/Client/UI/IconPixels`.
+
+## Giữ nét icon và đối chiếu dữ liệu
+
+- Nguồn chính thức là PNG 512 × 512 trong `assets/export/icons/cx074`. Tra mã phụ kiện bằng `src/Shared/Data/ShopAttachmentCodes.luau`. Các thư mục bản vẽ cục bộ `phu-kien-c`, `phu-kien-c86`, `so-phu-kien` và phiếu HUD-Editor ngoài Git cần giữ nguyên.
+- Khi thay ảnh, dùng `tools/icons/pack79.py` với `build/items79.json`. Giữ cách chọn cỡ theo vùng vẽ CX-082. Thu từng cỡ trực tiếp từ ảnh gốc bằng Lanczos, giữ alpha và bỏ tăng nét lần hai. Phụ kiện dùng 208, 96, 64, 25 px. Súng dùng 256, 144, 96, 60 px.
+- Đã đối chiếu 86 PNG với bản duyệt và 344 bản ảnh thay đổi trong gói. 1.606 bản còn lại giữ nguyên. Đã dựng hai place. Theo yêu cầu của Tuán, lượt này không chạy test hoặc Play. Chưa xác nhận độ nét trên máy thật.
+
+## Việc còn mở
+
+**86/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. Chưa sang 16.01, chưa publish, không tự merge.
+
+Khi được giao kiểm tiếp, dùng bản C86 ở trên trong môi trường cách ly. Kiểm icon súng và phụ kiện ở kho, Trade và hai vòng chọn, sau đó kiểm chỉnh và lưu HUD trên thiết bị thật. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
+
+## Mốc trước khi thay phụ kiện
+
+CX-083 đã ghép HUD Precision ở `7ce474f1`, bàn giao tại `bc5a9d86`. Kết quả Lune 924/924, StyLua và Selene thuộc mốc đó. [Ảnh Play Precision](design/GD4/ui15/hud-precision/Studio/index.html) chụp trên nhánh HUD trước khi ghép súng C. Thư mục `build/Xong-Precision` và gói `../BACKUP-EXTRACTION/Xong/15.03-CX083-7ce474f1.zip` chưa có 86 phụ kiện C. Giữ gói và SHA-256 để đối chiếu. Bundle tăng dần từ d67b55a0 cần kho gốc và LFS để khôi phục. Không chép các bản cũ đè lên bản C86.
 
 ## Lịch sử trước khi tích hợp Precision
 

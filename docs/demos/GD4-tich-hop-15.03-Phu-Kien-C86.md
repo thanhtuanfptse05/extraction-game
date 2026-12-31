@@ -1,14 +1,14 @@
 # 15.03 · Phụ kiện mẫu C · 86 món
 
-**Đã duyệt và thay cả 86 phụ kiện** · Codex · bc5a9d86 · Bản vẽ ban đầu lưu cục bộ
+**Đã duyệt và thay cả 86 phụ kiện** · Codex · mã game `dace5745` trên nền `bc5a9d86` · Bản vẽ ban đầu lưu cục bộ
 
 > oke duyệt, vẽ tiếp các phụ kiện còn lại theo mẫu C rồi đặt chung cả 86 phụ kiện với 20 khẩu súng và mấy icon khác trong kho đồ cho tôi xem nhé.
 
-G0 và P1 đạt cho bản vẽ. Giữ 15 PNG đã duyệt, vẽ 71 món theo góc model và nét mẫu C. Xem cả bộ cùng 20 súng C, 20 vật phẩm ở 62 và 96 px. Chỉ làm bản xem trong docs/design/GD4/ui15/phu-kien-c86 và cập nhật sổ. Chưa thay icon trong game, P2–P6 ngoài phạm vi.
+G0 và P1 đạt cho bản vẽ. Giữ 15 PNG đã duyệt, vẽ 71 món theo góc model và nét mẫu C. Xem cả bộ cùng 20 súng C, 20 vật phẩm ở 62 và 96 px. Chỉ làm bản xem trong docs/design/GD4/ui15/phu-kien-c86 và cập nhật sổ. Đây là phạm vi lúc vẽ thử. Phần tích hợp được ghi bên dưới.
 
 ### Bản xem 126 ô · Hồ sơ duyệt cục bộ trước tích hợp
 
-[Kho 96 px](../design/GD4/ui15/phu-kien-c86/kho.png) · [Kho 62 px](../design/GD4/ui15/phu-kien-c86/nho.png) · [Năm nhóm](../design/GD4/ui15/phu-kien-c86/nhom.png) · [Bản hiện tại](../design/GD4/ui15/phu-kien-c86/truoc.png) · [Nền tối](../design/GD4/ui15/phu-kien-c86/toi.png) · [Xem từng món](../design/GD4/ui15/phu-kien-c86/index.html)
+[Kho 96 px](../design/GD4/ui15/phu-kien-c86/kho.png) · [Kho 62 px](../design/GD4/ui15/phu-kien-c86/nho.png) · [Năm nhóm](../design/GD4/ui15/phu-kien-c86/nhom.png) · [Trước khi thay](../design/GD4/ui15/phu-kien-c86/truoc.png) · [Nền tối](../design/GD4/ui15/phu-kien-c86/toi.png) · [Xem từng món](../design/GD4/ui15/phu-kien-c86/index.html)
 
 Đủ 11 kính ngắm, 10 đầu nòng, 11 nòng súng, 32 báng súng, 22 băng đạn. 15 PNG đã duyệt giữ nguyên từng byte. 71 món mới dùng góc chiếu model của game, màu và nét theo C. BA8 có hai cụm rời đúng như icon gốc. Mỗi mã có một PNG 512 × 512 nền trong với lề ít nhất 16 px. Không vẽ chữ vào icon.
 

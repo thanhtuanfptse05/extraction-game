@@ -421,4 +421,4 @@ Mốc HUD 968e072a đã đưa vào bản tích hợp có bộ súng C. Giữ m�
 
 > oke duyệt cả 86 phụ kiện mẫu C, giờ thay vào game đi nhé ( ko cần test ), nhớ đừng để bị vỡ ảnh như đã nói lúc thay icon súng nhé.
 
-Đã áp dụng cả bộ theo [phiếu 86 phụ kiện](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md), thu từng cỡ trực tiếp từ PNG 512 px. Quyết định này thay trạng thái chờ duyệt ở trên.
+Đã áp dụng cả bộ ở `dace5745` theo [phiếu 86 phụ kiện](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md), thu từng cỡ trực tiếp từ PNG 512 px. Quyết định này thay trạng thái chờ duyệt ở trên.
