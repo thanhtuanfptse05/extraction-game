@@ -351,3 +351,7 @@ Giữ nén bảng màu và kênh alpha riêng trên ảnh khay CX-077. Dừng th
 ## CX-080 · Duyệt CX-079 và tối ưu dung lượng kho icon
 
 > oke duyệt, giờ áp dụng phần tối ưu dung lượng này cho toàn bộ icon trong game đi, giữ nguyên hình ảnh như hiện tại nhé.
+
+## CX-081 · Chỉ thử 24 icon trên Mobile
+
+> oke thử trước trên 24 icon này đi, giữ nguyên hình ảnh gốc, ko tăng nét nhân tạo, tối ưu cả dung lượng rồi gửi ảnh so sánh trên mobile cho tôi xem.
