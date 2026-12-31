@@ -1,0 +1,37 @@
+{
+  "teamSwitch": [
+    "pvp",
+    1187.274687051773,
+    [
+      [
+        "",
+        1,
+        "1",
+        170,
+        -170
+      ],
+      [
+        "b",
+        1,
+        "2",
+        -170,
+        170
+      ],
+      [
+        "",
+        1,
+        "1",
+        170,
+        -170
+      ]
+    ]
+  ],
+  "publicIndexAbsent": true,
+  "clientPrivateIndex": 1,
+  "enemyExit": [
+    -170,
+    3.048,
+    170
+  ],
+  "hudAtEnemyExit": "Tab / 4 / 50/50 / 50/50 / 50/50 / 5 / 2 / 2 / 2 / M4A1 / M4A1 / M4A1 / Auto / B / 1 / 1 / 1 / T / 30 / 30 / 30 / / 90 / / 90 / / 90 / 1 / 2 / 3 / M / [Z] Ping / PvP 19:17 / Pinned Quest / ▾ / [J] Quests / First Kit / Claim the starter kit / 0/1 / [O] Settings / No helmet / No armor / 100 / 100 / ⚡ / 100 / 100 / 🍗 / 💧 / Weight · Light / Weight · Light / 9.5 / 43 kg / 9.5 / 43 kg / Version 0.0.1 / M4A1 · Original"
+}

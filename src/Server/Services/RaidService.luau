@@ -446,6 +446,9 @@ function RaidService:Start()
 			end
 			return
 		end
+		if not RaidTicketService.await(player) or player.Parent ~= Players then
+			return
+		end
 		-- Trận đầu dùng map MapService đã dựng lúc khởi động.
 		if states[player] == nil then
 			startRaid(player)

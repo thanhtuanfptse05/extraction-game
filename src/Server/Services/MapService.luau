@@ -446,18 +446,19 @@ local function ensurePvpAssignment(player: Player): PvpMatch.SquadAssignment?
 		return nil
 	end
 	local key = pvpSquadKey(player)
-	local existing = pvpAssigned[key]
-	if existing then
-		player:SetAttribute(Attributes.PvpExtractIndices, PvpMatch.encodeIndices(existing.extractIndices))
-		return existing
+	local assignment = pvpAssigned[key]
+	if not assignment and #pvpOrder < #Layout.playerSpawns then
+		table.insert(pvpOrder, key)
+		assignment = pvpPool[tostring(#pvpOrder)]
+		pvpAssigned[key] = assignment
 	end
-	table.insert(pvpOrder, key)
-	pvpAssigned[key] = pvpPool[tostring(#pvpOrder)]
-	local created = pvpAssigned[key]
-	if created then
-		player:SetAttribute(Attributes.PvpExtractIndices, PvpMatch.encodeIndices(created.extractIndices))
+	-- PlayerGui chỉ đồng bộ tới chủ sở hữu. Không công khai đường rút trên Player.
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	local indices = if assignment then PvpMatch.encodeIndices(assignment.extractIndices) else nil
+	if gui and gui:GetAttribute(Attributes.PvpExtractIndices) ~= indices then
+		gui:SetAttribute(Attributes.PvpExtractIndices, indices)
 	end
-	return created
+	return assignment
 end
 
 -- Các điểm rút đang mở của trận (map ghép điểm rút theo điểm vào thì chỉ là các điểm ghép với điểm vào đã bốc).
@@ -634,6 +635,25 @@ function MapService:Init()
 end
 
 function MapService:Start()
+	ReplicatedStorage:GetAttributeChangedSignal(Attributes.RaidMode):Connect(function()
+		if ReplicatedStorage:GetAttribute(Attributes.RaidMode) ~= "pvp" or not mapFolder then
+			return
+		end
+		-- Vé có thể tới sau khi dựng map xám.
+		for _, partInstance in mapFolder:GetChildren() do
+			if partInstance.Name:match("^Extract%d+$") then
+				partInstance:Destroy()
+			end
+		end
+		local markers = mapFolder:FindFirstChild("Markers")
+		if markers then
+			for _, v in markers:GetChildren() do
+				if v.Name == "ExtractionPoint" then
+					v:Destroy()
+				end
+			end
+		end
+	end)
 	MapService.newRaid()
 	local function onPlayer(player: Player)
 		player.CharacterAdded:Connect(placeCharacter)

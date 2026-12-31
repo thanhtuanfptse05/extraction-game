@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 74/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 65 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 75/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 66 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -176,7 +176,7 @@ gd7-pvp 3bd5927 · cần nhiều đội
 |---|---|---|---|---|---|---|---|---|
 | 13.01 | **Hàng chờ** · Thử solo, nhóm cùng thiết bị và nhóm trộn PC với điện thoại. So map và độ khó. | 998db71 | Solo PC và mobile mô phỏng vào hàng, Lune chặn đội trộn | PvpQueue, RaidPick, PvpController | Chưa thử nhiều máy | [Phiếu](../demos/GD4-tich-hop-13.01.md) | 998db71 | Codex kiểm · CX-043 |
 | 13.02 | **Sẵn sàng** · Vào hàng ở bãi xe, đi mua bán, hủy rồi xếp lại. Thay đồ làm mất điều kiện và kiểm tra loại cả đội khi mở trận. | 998db71 | Rời xe giữ hàng, hủy và xếp lại, mũ 7 bị loại lúc xét lại | PvpQueueService, SquadService, RaidGateService | Chưa thử mua bán và nhóm thật | [Phiếu](../demos/GD4-tich-hop-13.02.md) | 998db71 | Codex kiểm · CX-043 |
-| 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.03.md) | f9ae75e | Chờ kiểm |
+| 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | 482336a | Tách lối rút qua PlayerGui, chờ vé trước khi vào trận và bỏ vòng rút chung PvP | 998db71 | Hai đội mô phỏng bằng đổi Squad trên một máy, Marlow kiểm bằng Lune | [Phiếu](../demos/GD4-tich-hop-13.03.md) | 482336a | Codex kiểm · CX-043 |
 | 13.04 | **Đồng hồ** · Thử hết giờ chưa rút. Kiểm tra xử lý như chết. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.04.md) | f9ae75e | Chờ kiểm |
 | 13.05 | **Chiến đấu** · Bắn đồng đội và người đang gục. Không gây sát thương đồng đội hoặc kết liễu người gục. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.05.md) | f9ae75e | Chờ kiểm |
 | 13.06 | **Ẩn thông tin** · Không lộ tên và máu đối thủ. Kiểm tra chấm đỏ theo tầm nhìn và tiếng bước chân khi chạy. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.06.md) | f9ae75e | Chờ kiểm |

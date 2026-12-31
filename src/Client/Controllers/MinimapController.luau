@@ -187,7 +187,7 @@ function MinimapController:Start()
 		-- chỉ thấy các điểm rút đang mở. Riêng PvP (D-023) chỉ vẽ đúng điểm rút riêng của tổ đội người chơi.
 		local function redraw()
 			local spawn = ReplicatedStorage:GetAttribute(RaidMaps.spawnAttribute)
-			local pvpIndices = PvpMatch.decodeIndices(player:GetAttribute(Attributes.PvpExtractIndices))
+			local pvpIndices = PvpMatch.decodeIndices(playerGui:GetAttribute(Attributes.PvpExtractIndices))
 			shapes = MinimapShapes.fromRaidMap(
 				layout,
 				if type(spawn) == "number" then spawn else nil,
@@ -208,7 +208,8 @@ function MinimapController:Start()
 		end)
 		Net.event("QuestAction"):FireServer("sync")
 		ReplicatedStorage:GetAttributeChangedSignal(RaidMaps.spawnAttribute):Connect(redraw)
-		player:GetAttributeChangedSignal(Attributes.PvpExtractIndices):Connect(redraw)
+		ReplicatedStorage:GetAttributeChangedSignal(Attributes.RaidMode):Connect(redraw)
+		playerGui:GetAttributeChangedSignal(Attributes.PvpExtractIndices):Connect(redraw)
 		redraw()
 	end
 
