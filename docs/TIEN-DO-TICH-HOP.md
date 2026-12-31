@@ -1,12 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**62/97 mục đạt (Tuán duyệt 9, Codex kiểm 53 theo CX-043) · 63,9%**　|　1 đang triển khai · 34 chưa bắt đầu · 0 hoãn
+**63/97 mục đạt (Tuán duyệt 9, Codex kiểm 54 theo CX-043) · 64,9%**　|　1 đang triển khai · 33 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 09:44 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**62/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.04.**
+**63/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.05.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -31,6 +31,8 @@ Cập nhật 31/12/2026, 09:44 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 [11.02](demos/GD4-tich-hop-11.02.md) · Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud.
 
 [11.03](demos/GD4-tich-hop-11.03.md) · Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên.
+
+[11.04](demos/GD4-tich-hop-11.04.md) · Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
@@ -129,7 +131,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 11.04 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 11.05 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -150,19 +152,20 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
 | 10 | PvE và Hồ Marlow | 8/8 | 100% | Đạt, còn DEV-04 |
 | 07 | Nhiệm vụ trên bản đồ | 3/3 | 100% | Đạt, còn Dev |
-| 11 | Kẻ địch và hòm xác | 3/5 | 60% | Đang kiểm 11.04 |
+| 11 | Kẻ địch và hòm xác | 4/5 | 80% | Đang kiểm 11.05 |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
 | 13 | PvP | 0/8 | 0% | Chưa bắt đầu |
 | 14 | Menu DEV V2 | 0/4 | 0% | Chưa bắt đầu |
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **62/97** | **63,9%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **63/97** | **64,9%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 09:44 | 11.04 | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. |
 | 31/12/2026, 09:44 | 11.03 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. |
 | 31/12/2026, 09:44 | 11.02 | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. |
 | 31/12/2026, 09:44 | 11.01 | MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra. |

@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**62/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.04.**
+**63/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.05.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -25,6 +25,8 @@
 [11.02](demos/GD4-tich-hop-11.02.md) · Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud.
 
 [11.03](demos/GD4-tich-hop-11.03.md) · Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên.
+
+[11.04](demos/GD4-tich-hop-11.04.md) · Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
