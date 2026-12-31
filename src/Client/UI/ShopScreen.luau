@@ -2,6 +2,7 @@
 -- All vendors share the same shell. The server owns rows, wallet, transaction and tray.
 local Materials = require(script.Parent.MaterialsShop)
 local T = require(script.Parent.UITheme)
+local Filter = require(game:GetService("ReplicatedStorage").Shared.Util.ShopFilter)
 local Screen = {}
 function Screen.create(request: (string, any?, number?) -> ())
 	local gui = Instance.new("ScreenGui")
@@ -40,16 +41,29 @@ function Screen.create(request: (string, any?, number?) -> ())
 			math.min(shade.AbsoluteSize.X / (Materials.width + 32), shade.AbsoluteSize.Y / (Materials.height + 30))
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	local filters = Filter.new()
+	local menu = ""
 	local selected, amount = 1, 1
 	local activeId: string? = nil
 	local close = function() end
 	local function render(view: any)
 		surface:ClearAllChildren()
-		Materials.render(surface, view, selected, amount, close, request, function(index: number, quantity: number)
-			selected = index
-			amount = quantity
-			render(view)
-		end)
+		Materials.render(
+			surface,
+			view,
+			selected,
+			amount,
+			filters,
+			menu,
+			close,
+			request,
+			function(index: number, quantity: number, nextMenu: string?)
+				menu = nextMenu or ""
+				selected = index
+				amount = quantity
+				render(view)
+			end
+		)
 	end
 	return {
 		onClose = function(fn)
@@ -63,6 +77,8 @@ function Screen.create(request: (string, any?, number?) -> ())
 		end,
 		show = function(view)
 			if activeId ~= view.id then
+				filters = Filter.new()
+				menu = ""
 				selected = 1
 			end
 			activeId = view.id

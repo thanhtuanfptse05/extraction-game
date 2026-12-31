@@ -14,6 +14,7 @@ return {
 	["trade.wallet"] = { en = "Wallet: {amount}", vi = "Ví: {amount}" },
 	["trade.you"] = { en = "You ({name})", vi = "Bạn ({name})" },
 	["trade.partner"] = { en = "Partner ({name})", vi = "Đối phương ({name})" },
+	["trade.partner_empty"] = { en = "Other player", vi = "Người chơi khác" },
 	["trade.waiting"] = {
 		en = "Waiting for another player at this table…",
 		vi = "Đang chờ người chơi khác ngồi vào bàn…",

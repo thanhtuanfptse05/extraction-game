@@ -12,7 +12,7 @@ Cập nhật 31/12/2026, 12:53 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 **86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
-CX-066 · Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. 905/905 Lune, 1.726 khóa. Chờ thử điện thoại thật. Dừng sau UI, chưa sang 16.01.
+[CX-067 · HUD, quầy mua bán, Trade và DEV](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, Raid và iPhone 17 Pro giả lập. 907/907 Lune, 1.768 khóa. Chờ điện thoại thật. Chưa sang 16.01.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 
@@ -173,6 +173,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 14:02 | 15.03 | [CX-067 · HUD, quầy mua bán, Trade và DEV](demos/GD4-tich-hop-15.03-UI.md) · Lọc theo loại, bậc, giá. Đã thử mua, bán, hủy Trade và HUD không nền. 907/907 Lune. Chờ máy thật |
 | 31/12/2026, 13:33 | 15.03 | Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. 905/905 Lune, 1.726 khóa. Chờ thử điện thoại thật |
 | 31/12/2026, 13:17 | 15.02 | Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng. Chưa thử giao dịch hai người thật và lời mời đến |
 | 31/12/2026, 13:10 | 15.01 | Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930. 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng |
@@ -301,6 +302,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026 | 6d0db2d | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | ../BACKUP-EXTRACTION/14.01-6d0db2d.bundle (cần 2ed7c2a) |
 | 31/12/2026 | de97202 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | ../BACKUP-EXTRACTION/14.02-de97202.bundle (cần 6d0db2d) |
 | 31/12/2026 | f051fc6 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override | ../BACKUP-EXTRACTION/14.03-f051fc6.bundle (cần de97202) |
+| 31/12/2026 | f13fde79 | 15.03 | CX-066 | ../BACKUP-EXTRACTION/15.03-f13fde79.bundle (cần 08aae0d6) |
 | 31/12/2026 | 08aae0d6 | 15.02 | CX-066 | ../BACKUP-EXTRACTION/15.02-08aae0d6.bundle (cần 94aef0eb) |
 | 31/12/2026 | 94aef0eb | 15.01 | CX-066 | ../BACKUP-EXTRACTION/15.01-94aef0eb.bundle (cần 7e7b329) |
 | 31/12/2026 | 4847133 | 14.04 | 100 hòm cấp 1 cho 95 loại, 281 đơn vị, 0 hòm rỗng. Sát thương M4A1 đổi từ 20 lên 27 | ../BACKUP-EXTRACTION/14.04-4847133.bundle (cần f051fc6) |

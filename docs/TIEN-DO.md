@@ -6,7 +6,7 @@
 
 **86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
-CX-066 · Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. 905/905 Lune, 1.726 khóa. Chờ thử điện thoại thật. Dừng sau UI, chưa sang 16.01.
+[CX-067 · HUD, quầy mua bán, Trade và DEV](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, Raid và iPhone 17 Pro giả lập. 907/907 Lune, 1.768 khóa. Chờ điện thoại thật. Chưa sang 16.01.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 

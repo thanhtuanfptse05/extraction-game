@@ -186,17 +186,8 @@ function StatusHud.create(parent: Instance): Hud
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Status"
-	local palette = require(script.Parent.UITheme).Palette
-	panel.BackgroundColor3 = palette.ChassisBg
-	panel.BackgroundTransparency = 0.14
+	panel.BackgroundTransparency = 1
 	panel.BorderSizePixel = 0
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = panel
-	local edge = Instance.new("UIStroke")
-	edge.Color = palette.ChassisBorder
-	edge.Thickness = 2
-	edge.Parent = panel
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, if touch then 3 else 8)
 	pad.PaddingRight = pad.PaddingLeft

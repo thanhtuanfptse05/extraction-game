@@ -10,6 +10,7 @@ local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
+local U = require(script.Parent.UIComponents)
 local Button = require(script.Parent.Kit.Button)
 local DevBits = require(script.Parent.DevBits)
 local DevCollectibleIcons = require(script.Parent.DevCollectibleIcons)
@@ -170,7 +171,11 @@ local function numberRow(
 	local row = DevBits.row("Number", order, 8, true, parent)
 	local label = Label.create({ name = "Label", style = "small", key = key, wrap = true, parent = row })
 	label.instance.AutomaticSize = Enum.AutomaticSize.Y
-	label.instance.Size = UDim2.fromOffset(185, 0)
+	label.instance.Size = UDim2.fromOffset(if key == "dev.value" then 154 else 185, 0)
+	if key == "dev.value" then
+		local coin = U.Coin(row, 0, 0, 22)
+		coin.LayoutOrder = 1
+	end
 	local function update(input: number)
 		set(math.clamp(input, minimum or 0, limit))
 	end
@@ -320,9 +325,14 @@ function Panels.items(
 	local query = field(content, "Search", 42, 1, "dev.search")
 	local group, selected, quantity = "all", Data.list[1], 1
 	local groupRow = DevBits.row("Groups", 2, 5, true, content)
-	local gridHeight = if host.compact then 100 else 188
+	local gridHeight = if host.compact then 80 else 220
 	local grid = scroll(content, "Items", gridHeight)
 	grid.LayoutOrder = 3
+	grid.BackgroundColor3 = require(script.Parent.UITheme).Palette.TrayWellBg
+	grid.BackgroundTransparency = 0
+	local well = Instance.new("UICorner")
+	well.CornerRadius = UDim.new(0, 8)
+	well.Parent = grid
 	grid.AutomaticCanvasSize = Enum.AutomaticSize.None
 	local name = message(content, 4)
 	local noMatches = message(content, 4)
@@ -572,6 +582,7 @@ function Panels.items(
 	local function renderCards()
 		local scale = math.max(0.1, grid.AbsoluteSize.Y / gridHeight)
 		local columns = math.max(1, math.floor((grid.AbsoluteWindowSize.X / scale - 10) / 80))
+		local step = math.max(80, math.floor((grid.AbsoluteWindowSize.X / scale - 12) / columns))
 		local nRows = math.ceil(#entries / columns)
 		grid.CanvasSize = UDim2.fromOffset(0, nRows * 72 + 8)
 		local firstRow = math.max(0, math.floor(grid.CanvasPosition.Y / (72 * scale)) - 1)
@@ -589,8 +600,9 @@ function Panels.items(
 				activeCards[entry.code] = cell
 			end
 			local cell = activeCards[entry.code]
-			cell.Size = UDim2.fromOffset(74, 66)
-			cell.Position = UDim2.fromOffset(3 + (index - 1) % columns * 80, 3 + math.floor((index - 1) / columns) * 72)
+			cell.Size = UDim2.fromOffset(step - 10, 63)
+			cell.Position =
+				UDim2.fromOffset(5 + (index - 1) % columns * step, 4 + math.floor((index - 1) / columns) * 72)
 			cards[entry.code](entry == selected, DevEconomy.get().rieng[entry.code] ~= nil, Text.get(entry.def.nameKey))
 		end
 		for code, cell in activeCards do

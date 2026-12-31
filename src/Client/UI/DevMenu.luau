@@ -7,6 +7,8 @@
 -- Bản vẽ: docs/design/GD4/GD4-chinh-sung-1-pc.png, GD4-chinh-sung-2-dien-thoai.png (Tuán duyệt 26/12).
 
 local UserInputService = game:GetService("UserInputService")
+local U = require(script.Parent.UIComponents)
+local T = require(script.Parent.UITheme)
 local Theme = require(script.Parent.Theme)
 local Players = game:GetService("Players")
 
@@ -137,7 +139,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		local panel = Panel.create({
 			name = "Panel",
 			size = UDim2.fromOffset(if not compact and #sections > 1 then WIDE_PC else look.width, look.height),
-			titleKey = if compact then nil else "dev.title",
+			titleKey = "dev.title",
 			parent = gui,
 		})
 		panel.instance.AnchorPoint = Vector2.new(1, 0)
@@ -153,7 +155,24 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			slot.LayoutOrder = 2
 			slot.BackgroundTransparency = 1
 			slot.AutomaticSize = Enum.AutomaticSize.XY
-			slot.Parent = header
+			local actions = Instance.new("Frame")
+			actions.Name = "HeaderActions"
+			actions.BackgroundTransparency = 1
+			actions.LayoutOrder = 2
+			actions.Size = UDim2.fromOffset(0, 36)
+			actions.AutomaticSize = Enum.AutomaticSize.X
+			actions.Parent = header
+			local buttons = Instance.new("UIListLayout")
+			buttons.FillDirection = Enum.FillDirection.Horizontal
+			buttons.VerticalAlignment = Enum.VerticalAlignment.Center
+			buttons.SortOrder = Enum.SortOrder.LayoutOrder
+			buttons.Padding = UDim.new(0, 12)
+			buttons.Parent = actions
+			slot.Parent = actions
+			local closeButton = U.Button(actions, "CloseMenu", 0, 0, 38, 35, "×", T.Button.Danger, function()
+				menu.setOpen(false)
+			end, 24)
+			closeButton.LayoutOrder = 3
 			headerSlot = slot
 		end
 
@@ -169,19 +188,6 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		local chips: { DevBits.Chip } = {}
 		if #sections > 1 then
 			local row = DevBits.row("Sections", 1, 5, compact, content)
-			if compact then
-				local close = DevBits.chip({
-					name = "CloseMenu",
-					key = "dev.close_menu",
-					order = #sections + 1,
-					height = 48,
-					parent = row,
-					onPress = function()
-						menu.setOpen(false)
-					end,
-				})
-				close.instance.Selectable = true
-			end
 			area = Instance.new("Frame")
 			area.Name = "SectionContent"
 			area.BackgroundTransparency = 1
