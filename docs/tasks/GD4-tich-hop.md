@@ -176,12 +176,12 @@ gd7-pvp 3bd5927 · cần nhiều đội
 |---|---|---|---|---|---|---|---|---|
 | 13.01 | **Hàng chờ** · Thử solo, nhóm cùng thiết bị và nhóm trộn PC với điện thoại. So map và độ khó. | 998db71 | Solo PC và mobile mô phỏng vào hàng, Lune chặn đội trộn | PvpQueue, RaidPick, PvpController | Chưa thử nhiều máy | [Phiếu](../demos/GD4-tich-hop-13.01.md) | 998db71 | Codex kiểm · CX-043 |
 | 13.02 | **Sẵn sàng** · Vào hàng ở bãi xe, đi mua bán, hủy rồi xếp lại. Thay đồ làm mất điều kiện và kiểm tra loại cả đội khi mở trận. | 998db71 | Rời xe giữ hàng, hủy và xếp lại, mũ 7 bị loại lúc xét lại | PvpQueueService, SquadService, RaidGateService | Chưa thử mua bán và nhóm thật | [Phiếu](../demos/GD4-tich-hop-13.02.md) | 998db71 | Codex kiểm · CX-043 |
-| 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | Chưa đo | — | — | — | — | — | — |
-| 13.04 | **Đồng hồ** · Thử hết giờ chưa rút. Kiểm tra xử lý như chết. | Chưa đo | — | — | — | — | — | — |
-| 13.05 | **Chiến đấu** · Bắn đồng đội và người đang gục. Không gây sát thương đồng đội hoặc kết liễu người gục. | Chưa đo | — | — | — | — | — | — |
-| 13.06 | **Ẩn thông tin** · Không lộ tên và máu đối thủ. Kiểm tra chấm đỏ theo tầm nhìn và tiếng bước chân khi chạy. | Chưa đo | — | — | — | — | — | — |
-| 13.07 | **Xác và thống kê** · Đội khác lục được xác, đồng đội không lục được. So số hạ người chơi trên tổng kết. | Chưa đo | — | — | — | — | — | — |
-| 13.08 | **Hoàn đồ** · Mô phỏng bằng dữ liệu giả trong và ngoài hạn 7 ngày. Kiểm tra nhật ký, hòm nhận và chống hoàn trùng. | Chưa đo | — | — | — | — | — | — |
+| 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.03.md) | f9ae75e | Chờ kiểm |
+| 13.04 | **Đồng hồ** · Thử hết giờ chưa rút. Kiểm tra xử lý như chết. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.04.md) | f9ae75e | Chờ kiểm |
+| 13.05 | **Chiến đấu** · Bắn đồng đội và người đang gục. Không gây sát thương đồng đội hoặc kết liễu người gục. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.05.md) | f9ae75e | Chờ kiểm |
+| 13.06 | **Ẩn thông tin** · Không lộ tên và máu đối thủ. Kiểm tra chấm đỏ theo tầm nhìn và tiếng bước chân khi chạy. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.06.md) | f9ae75e | Chờ kiểm |
+| 13.07 | **Xác và thống kê** · Đội khác lục được xác, đồng đội không lục được. So số hạ người chơi trên tổng kết. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.07.md) | f9ae75e | Chờ kiểm |
+| 13.08 | **Hoàn đồ** · Mô phỏng bằng dữ liệu giả trong và ngoài hạn 7 ngày. Kiểm tra nhật ký, hòm nhận và chống hoàn trùng. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.08.md) | f9ae75e | Chờ kiểm |
 
 ## 14 · Menu DEV V2
 
