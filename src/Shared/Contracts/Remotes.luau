@@ -345,6 +345,10 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
 	},
+	DamageDirection = {
+		direction = "toClient",
+		args = { "sourcePos: Vector3", "amount: number" },
+	},
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

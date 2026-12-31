@@ -32,6 +32,8 @@ UIActions.list = {
 	{ name = "map", kind = "press" }, -- mở hoặc đóng bản đồ toàn màn
 	{ name = "inspect", kind = "press" }, -- ngắm nghía khẩu súng đang cầm; bấm lại để thôi
 	{ name = "sight_mode", kind = "press" }, -- đổi nấc của kính hai nấc
+	{ name = "ping", kind = "press" }, -- đánh dấu vị trí / nguy hiểm cho tổ đội (GĐ6, D-026)
+	{ name = "settings", kind = "press" }, -- mở hoặc đóng màn Cài đặt (GĐ6, D-027)
 	{ name = "skills", kind = "press" }, -- mở hoặc đóng màn Cây kỹ năng (GĐ4.3)
 	{ name = "quests", kind = "press" }, -- mở hoặc đóng bảng nhiệm vụ đang nhận (GĐ4.2, phím J TẠM)
 	{ name = "dev_menu", kind = "press" }, -- bật tắt menu dev (chỉ bản Dev và Studio, người được phép); GĐ4-SÚNG

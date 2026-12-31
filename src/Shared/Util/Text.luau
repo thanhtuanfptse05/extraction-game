@@ -19,6 +19,7 @@ local Log = require(script.Parent.Log)
 local Text = {}
 
 local translator: Translator? = nil
+local forcedLanguage: string? = require(script.Parent.Parent.Config.Settings).defaults.language
 local warned: { [string]: boolean } = {}
 local listeners: { () -> () } = {}
 
@@ -34,7 +35,10 @@ local function currentLocale(): string
 		if type(forced) == "string" and forced ~= "" then
 			return forced
 		end
-		return LocalizationService.RobloxLocaleId
+		return forcedLanguage or LocalizationService.RobloxLocaleId
+	end
+	if forcedLanguage then
+		return forcedLanguage
 	end
 	if translator then
 		return translator.LocaleId
@@ -53,7 +57,7 @@ end
 
 -- Chữ đã dịch của một khóa, thay sẵn tham số.
 function Text.get(key: string, args: { [string]: any }?): string
-	local t = translator
+	local t = if forcedLanguage == nil then translator else nil
 	if t then
 		local ok, result = pcall(function()
 			return t:FormatByKey(key, args or {})
@@ -98,6 +102,15 @@ end
 local function notify()
 	for _, callback in table.clone(listeners) do
 		task.spawn(callback)
+	end
+end
+
+-- nil theo Roblox. DevLocale chỉ ghi đè trong Studio.
+function Text.setLanguage(lang: string?)
+	local clean = if lang == "en" or lang == "vi" then lang else nil
+	if forcedLanguage ~= clean then
+		forcedLanguage = clean
+		notify()
 	end
 end
 

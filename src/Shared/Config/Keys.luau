@@ -42,6 +42,8 @@ Keys.bindings = {
 	-- Bản vẽ GĐ1.6-9e, 9f, 9g (Tuán duyệt 22/12): X hủy việc đang có thanh tiến độ, M mở hay đóng bản đồ toàn màn.
 	{ action = "cancel", input = "X" },
 	{ action = "map", input = "M" },
+	{ action = "ping", input = "Z" }, -- TẠM: đánh dấu vị trí cho tổ đội (GĐ6, D-026)
+	{ action = "settings", input = "O" }, -- TẠM: mở / đóng màn Cài đặt (GĐ6, D-027)
 	{ action = "inspect", input = "I" }, -- TẠM: Tuán chưa chốt phím và nút trên điện thoại
 	{ action = "sight_mode", input = "V" }, -- TẠM: nấc gần, nấc xa của kính hai nấc
 	{ action = "skills", input = "K" }, -- TẠM: mở hoặc đóng Cây kỹ năng (GĐ4.3)

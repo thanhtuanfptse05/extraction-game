@@ -1,10 +1,12 @@
 # Sổ tích hợp · 97 mục
 
+[DEV-05 · GLB hòm xác Bản 4](GD5-hom-xac-GLB-Dev.md) chờ kiểm riêng trên Dev. Tiếng Anh là ngôn ngữ chính.
+
 [Bàn giao AI · kế hoạch A–F](../BAN-GIAO-AI.md) · [Prompt tiếp tục](../PROMPT-TIEP-TUC.md)
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 64/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 55 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 65/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 56 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -157,7 +159,7 @@ gd6-co-che 34fe1ce · đối chiếu thiết kế PR 186–189
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 12.01 | **Hướng trúng đạn** · Bị bắn từ nhiều phía, quay camera và so cung đỏ với vị trí nguồn bắn. | Chưa đo | — | — | — | — | — | — |
+| 12.01 | **Hướng trúng đạn** · Bị bắn từ nhiều phía, quay camera và so cung đỏ với vị trí nguồn bắn. | 1e01f17 | 4 hướng xoay 90°, mờ 1,811 s, tắt đạt | CombatFeedback, Settings, Text, hợp đồng, test | Bổ sung phím Z/O và mặc định en | [Phiếu](../demos/GD4-tich-hop-12.01.md) | xem phiếu | Codex đạt · CX-043 |
 | 12.02 | **Số sát thương** · So màu khi bắn đầu, xuyên giáp và bị giáp chặn. | Chưa đo | — | — | — | — | — | — |
 | 12.03 | **Ping Z** · Bấm đơn, đúp và chỉ vào địch. Chỉ đồng đội thấy, mỗi người một dấu và tự hết hạn. | Chưa đo | — | — | — | — | — | — |
 | 12.04 | **La bàn âm thanh** · Thử nguồn âm trước, sau, trái và phải trên điện thoại. PC không hiện. | Chưa đo | — | — | — | — | — | — |
