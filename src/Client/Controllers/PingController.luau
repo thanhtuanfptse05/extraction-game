@@ -54,7 +54,7 @@ function PingController:Start()
 	pingBtn.Size = UDim2.fromOffset(102, 30)
 	pingBtn.BackgroundColor3 = Color3.fromRGB(36, 42, 52)
 	pingBtn.BorderSizePixel = 0
-	pingBtn.Font = Enum.Font.GothamBold
+	pingBtn.Font = Enum.Font.BuilderSansBold
 	pingBtn.TextSize = 12
 	pingBtn.TextColor3 = Color3.fromRGB(244, 185, 42)
 	pingBtn.Text = ""
@@ -149,7 +149,7 @@ function PingController:Start()
 		lbl.Size = UDim2.fromScale(1, 1)
 		lbl.BackgroundColor3 = if isDanger then Color3.fromRGB(201, 55, 55) else Color3.fromRGB(244, 185, 42)
 		lbl.BorderSizePixel = 0
-		lbl.Font = Enum.Font.GothamBold
+		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 11
 		lbl.TextScaled = true
 		local limit = Instance.new("UITextSizeConstraint")

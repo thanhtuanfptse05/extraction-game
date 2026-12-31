@@ -218,6 +218,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 				tList.Parent = tools
 
 				local minBtn = Instance.new("TextButton")
+				minBtn.Font = Enum.Font.BuilderSansBold
 				minBtn.AutoLocalize = false
 				minBtn.BackgroundColor3 = Widgets.Color.badge
 				minBtn.BorderSizePixel = 0
@@ -235,6 +236,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 
 				local key = Keys.inputFor("quests") or "J"
 				local jBtn = Instance.new("TextButton")
+				jBtn.Font = Enum.Font.BuilderSansBold
 				jBtn.AutoLocalize = false
 				jBtn.BackgroundColor3 = Widgets.Color.badge
 				jBtn.BorderSizePixel = 0

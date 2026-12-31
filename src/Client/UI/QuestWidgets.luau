@@ -132,7 +132,7 @@ function Widgets.button(parent: Instance, text: string, tone: ButtonTone, height
 	btn.BackgroundColor3 = palette.base
 	-- Không để nhãn co theo nút trong khi nút đo theo nhãn.
 	local width = game:GetService("TextService")
-		:GetTextSize(text, 13, Enum.Font.GothamBold, Vector2.new(4096, height)).X
+		:GetTextSize(text, 13, Enum.Font.BuilderSansBold, Vector2.new(4096, height)).X
 	btn.Size = UDim2.fromOffset(math.max(32, math.ceil(width) + 26), height)
 	Widgets.corner(btn, 7)
 	Widgets.stroke(btn, Widgets.Color.ink, 2)

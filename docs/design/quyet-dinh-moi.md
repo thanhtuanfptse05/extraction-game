@@ -207,3 +207,7 @@ Tiếp tục mẫu C theo CX-066. Giữ dữ liệu quầy, giá và điều ki�
 ## CX-069 · Phân cấp nút quầy mobile
 
 > sửa lại mấy cái nút của bản mobile nhỏ đi 1 chút là được vì đúng là to thì dễ bấm nhưng mà to quá thì nó lại che hết mấy cái khác, cũng như là các vấn đề như là kiểu hình ảnh bị đẩy, ko biết cái nào cấp cao hơn ( kiểu nút con thì bé hơn nút cha ) rồi các thứ khác nữa. xem xét, phân tích để thiết kế bổ sung, sửa thêm
+
+## CX-070 · Font, chi tiết súng và ảnh giỏ hàng
+
+> sửa lại cả các font chữ tất cả phải giống nhau, đồng nhất hết chứ. tại sao bây giờ tôi thấy có mấy cái như kiểu là nó khác với các chữ cái khác ? rồi là cái mua vũ khí thì phần ảnh details thì nó lẽ ra phải hiện thị thêm 1 bảng bên phải nữa chứ, vì nếu người chơi phải bấm thêm vào cart thì mới biết thì nó kiểu bị khó cho nhiều người chơi vì ko có hướng dẫn gì cả ? sửa lại, và phần item trong cart cũng ko có ảnh nữa thì sao biết đang có gì, vì chơi game nhìn ảnh để nhận dạng nhanh và tiện lợi hơn nhiều.

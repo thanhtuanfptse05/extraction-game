@@ -130,7 +130,7 @@ local function glyph(parent: Instance, order: number, text: string): TextLabel
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromOffset(ICON, ICON)
 	label.TextScaled = true
-	label.Font = Enum.Font.SourceSans
+	label.Font = Enum.Font.BuilderSansBold
 	label.Text = text -- i18n-ignore: icon emoji, không phải chữ
 	label.Parent = parent
 	return label

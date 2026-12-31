@@ -4,6 +4,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Items = require(Shared.Data.Items)
 local Shop = require(Shared.Util.Shop)
 local Text = require(Shared.Util.Text)
+local Stats = require(script.Parent.ShopGunStats)
 local Bag = require(script.Parent.BagScreen)
 local T = require(script.Parent.UITheme)
 local U = require(script.Parent.UIComponents)
@@ -171,7 +172,20 @@ function Materials.render(
 	if row then
 		local def = Items.byId[row.stack.id]
 		local card = U.Card(detail, 18, 17, 268, 366)
-		local preview = U.ItemSlot(card, 30, 10, 208, Bag.viewOf(row.stack), 0, false, true)
+		local gun = def.kind == "gun" and not selling
+		if gun then
+			Stats.draw(card, row.stack, false, 55)
+		end
+		local preview = U.ItemSlot(
+			card,
+			if gun then 5 else 30,
+			if gun then 45 else 10,
+			if gun then 130 else 208,
+			Bag.viewOf(row.stack),
+			0,
+			false,
+			true
+		)
 		local outline = preview:FindFirstChildOfClass("UIStroke")
 		if outline then
 			outline.Enabled = false
@@ -234,20 +248,24 @@ function Materials.render(
 				18
 			)
 		else
-			local function adjust(delta: number)
-				local value = math.clamp(amount + delta, 1, def.stack)
-				if value ~= amount then
-					update(selected, value)
+			if gun and def.stack == 1 then
+				U.Label(detail, 18, 404, 268, 48, tr("inspect"), 19, P.TextMutedDark)
+			else
+				local function adjust(delta: number)
+					local value = math.clamp(amount + delta, 1, def.stack)
+					if value ~= amount then
+						update(selected, value)
+					end
 				end
+				U.Button(detail, "Minus", 18, 404, 48, 48, "−", B.Neutral, function()
+					adjust(-1)
+				end, 28)
+				local count = U.Tray(detail, 76, 404, 152, 48)
+				U.Label(count, 4, 0, 144, 48, Text.number(amount), 23)
+				U.Button(detail, "Plus", 238, 404, 48, 48, "+", B.Neutral, function()
+					adjust(1)
+				end, 28)
 			end
-			U.Button(detail, "Minus", 18, 404, 48, 48, "−", B.Neutral, function()
-				adjust(-1)
-			end, 28)
-			local count = U.Tray(detail, 76, 404, 152, 48)
-			U.Label(count, 4, 0, 144, 48, Text.number(amount), 23)
-			U.Button(detail, "Plus", 238, 404, 48, 48, "+", B.Neutral, function()
-				adjust(1)
-			end, 28)
 			U.Button(detail, "Add", 18, 468, 268, 54, tr("add"), B.Secondary, function()
 				request("add", row.stack.id, amount)
 			end, 23)

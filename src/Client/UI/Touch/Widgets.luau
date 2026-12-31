@@ -253,6 +253,7 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	sweep.frame.Visible = false
 
 	local blocked = Instance.new("TextLabel")
+	blocked.Font = Enum.Font.BuilderSansBold
 	blocked.Name = "Blocked"
 	blocked.Text = "🚫" -- i18n-ignore: dấu cấm, không phải chữ
 	blocked.TextScaled = true

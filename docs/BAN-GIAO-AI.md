@@ -4,7 +4,7 @@
 
 CX-066 · Tuán đã duyệt mẫu C cho toàn bộ UI. [Các màn](demos/GD4-tich-hop-15.01.md), [khung và nút](demos/GD4-tich-hop-15.02.md), [thiết bị và ngôn ngữ](demos/GD4-tich-hop-15.03.md). Giữ hai dạng rãnh, xu B, tiếng Anh mặc định. Đã thử Studio Base, Raid và điện thoại giả lập. Chờ thử điện thoại thật cho 15.03. Dừng báo Tuán sau UI, chưa bắt đầu 16.01.
 
-[CX-069 · Phân cấp nút, vùng chạm và ảnh quầy mobile](demos/GD4-tich-hop-15.03-UI.md) · 908/908 Lune, 1.771 khóa. Sao lưu tăng dần tại ../BACKUP-EXTRACTION trên cùng ổ. 15.01 từ 7e7b329, 15.02 từ 94aef0eb, 15.03 từ 08aae0d6, 15.03-UI-*.bundle từ f13fde79, 15.03-filter-*.bundle từ ec932f26, 15.03-mobile-*.bundle từ cdaf4388. Tìm 15.03-*.bundle và đối chiếu tệp .sha256 cùng tên. DEV-05 GLB hòm xác Bản 4 và các ca Dev cũ vẫn tách riêng. Chưa publish.
+[CX-070 · Builder Sans, bảng thông số súng và ảnh giỏ](demos/GD4-tich-hop-15.03-UI.md) · 909/909 Lune, 1.776 khóa. Sao lưu tăng dần tại ../BACKUP-EXTRACTION trên cùng ổ. 15.01 từ 7e7b329, 15.02 từ 94aef0eb, 15.03 từ 08aae0d6, 15.03-UI-*.bundle từ f13fde79, 15.03-filter-*.bundle từ ec932f26, 15.03-mobile-*.bundle từ cdaf4388, 15.03-font-*.bundle từ da07fd24. Tìm 15.03-*.bundle và đối chiếu tệp .sha256 cùng tên. DEV-05 GLB hòm xác Bản 4 và các ca Dev cũ vẫn tách riêng. Chưa publish.
 
 ## Bàn giao nền 11.05 · lưu đối chiếu
 

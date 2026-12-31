@@ -5,6 +5,7 @@ local Text = require(Shared.Util.Text)
 local Shop = require(Shared.Util.Shop)
 local U = require(script.Parent.UIComponents)
 local T = require(script.Parent.UITheme)
+local Stats = require(script.Parent.ShopGunStats)
 local Bag = require(script.Parent.BagScreen)
 local B, P = T.Button, T.Palette
 local Compact = {}
@@ -70,17 +71,23 @@ function Compact.draw(
 		for i, stack in view.tray do
 			local line = U.Card(list, 4, 4 + (i - 1) * 68, 196, 60)
 			local def = Items.byId[stack.id]
-			U.Label(line, 2, 2, 132, 27, Text.get(def.nameKey), 15)
+			local art = U.ItemSlot(line, 3, 5, 50, Bag.viewOf(stack), 0, false, true)
+			art.Name = "CartIcon"
+			local edge = art:FindFirstChildOfClass("UIStroke")
+			if edge then
+				edge.Enabled = false
+			end
+			U.Label(line, 55, 2, 85, 29, Text.get(def.nameKey), 15)
 			local quantity = "×" .. Text.number(stack.count)
 			if def.kind == "ammo" then
-				U.Label(line, 2, 29, 132, 26, quantity, 16)
+				U.Label(line, 54, 30, 85, 25, quantity, 16)
 			else
-				U.Label(line, 2, 29, 50, 26, quantity, 16)
+				U.Label(line, 52, 30, 29, 25, quantity, 16)
 				U.Money(
 					line,
-					52,
-					29,
-					82,
+					81,
+					30,
+					59,
 					26,
 					if sale then Shop.offer(stack) else (prices[stack.id] or 0) * stack.count,
 					16,
@@ -117,19 +124,24 @@ function Compact.draw(
 		return
 	end
 	local def = Items.byId[row.stack.id]
-	local card = U.Card(body, 9, top, 202, 179 - top)
-	local size = 60
-	local preview = U.ItemSlot(card, 71, 73 - top, size, Bag.viewOf(row.stack), 0, false, true)
+	local gun = def.kind == "gun" and not sale and not row.locked and def.stack == 1
+	local card = U.Card(body, 9, top, 202, (if gun then 207 else 179) - top)
+	local bottom = if gun then 179 else 151
+	if gun then
+		Stats.draw(card, row.stack, true, 74 - top)
+	end
+	local preview =
+		U.ItemSlot(card, if gun then 6 else 71, 73 - top, if gun then 78 else 60, Bag.viewOf(row.stack), 0, false, true)
 	local border = preview:FindFirstChildOfClass("UIStroke")
 	if border then
 		border.Enabled = false
 	end
-	U.Label(card, 4, 130 - top, 194, 22, Text.get(def.nameKey), 17)
-	U.Label(card, 4, 151 - top, 92, 26, tr("tier") .. " " .. Text.number(def.rank or 1), 15)
+	U.Label(card, 4, bottom - 21 - top, 194, 22, Text.get(def.nameKey), 17)
+	U.Label(card, 4, bottom - top, 92, 26, tr("tier") .. " " .. Text.number(def.rank or 1), 15)
 	U.Money(
 		card,
 		96,
-		151 - top,
+		bottom - top,
 		100,
 		26,
 		if not sale and def.kind == "ammo" then Shop.price(def, amount) else row.price,
@@ -170,13 +182,17 @@ function Compact.draw(
 			16
 		)
 	else
-		U.Button(body, "Minus", 9, 189, 50, 40, "−", B.Neutral, function()
-			change(math.max(1, amount - 1), false)
-		end, 24, 52)
-		U.Label(body, 69, 189, 82, 40, Text.number(amount), 20)
-		U.Button(body, "Plus", 161, 189, 50, 40, "+", B.Neutral, function()
-			change(math.min(def.stack, amount + 1), false)
-		end, 24, 52)
+		if gun then
+			U.Label(body, 6, 211, 208, 29, tr(if #view.tray == 0 then "inspect" else "review"), 15, P.TextMutedDark)
+		else
+			U.Button(body, "Minus", 9, 189, 50, 40, "−", B.Neutral, function()
+				change(math.max(1, amount - 1), false)
+			end, 24, 52)
+			U.Label(body, 69, 189, 82, 40, Text.number(amount), 20)
+			U.Button(body, "Plus", 161, 189, 50, 40, "+", B.Neutral, function()
+				change(math.min(def.stack, amount + 1), false)
+			end, 24, 52)
+		end
 		U.Button(body, "Add", 9, 245, 202, 46, tr("add"), B.Secondary, function()
 			request("add", row.stack.id, amount)
 		end, 19, 52)

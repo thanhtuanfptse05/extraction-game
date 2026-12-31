@@ -105,6 +105,20 @@ return function(t)
 		)
 	end)
 
+	t.test("CX-070: game UI uses the Builder Sans font family", function()
+		for _, path in Scan.luauFiles(fs, "src/Client") do
+			local source = fs.readFile(path)
+			for face in source:gmatch("Enum%.Font%.(%w+)") do
+				t.eq(face:sub(1, 11), "BuilderSans", path .. " " .. face)
+			end
+			for family in source:gmatch('Font%.fromName%("(%w+)"%)') do
+				t.eq(family, "BuilderSans", path)
+			end
+			for family in source:gmatch("rbxasset://fonts/families/(%w+)%.json") do
+				t.eq(family, "BuilderSans", path)
+			end
+		end
+	end)
 	t.test("mọi khóa dùng trong code có trong bảng chuỗi", function()
 		local missing = {}
 		for _, path in Scan.luauFiles(fs, "src") do

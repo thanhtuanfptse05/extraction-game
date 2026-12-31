@@ -74,6 +74,7 @@ local function makeWarning()
 	row.Position = UDim2.fromOffset(8, 4)
 	row.Active = false
 	local label = Instance.new("TextLabel")
+	label.Font = Enum.Font.BuilderSansBold
 	label.BackgroundColor3 = Color3.fromRGB(47, 36, 25)
 	label.TextColor3 = Color3.fromRGB(255, 201, 134)
 	label.TextSize = 14

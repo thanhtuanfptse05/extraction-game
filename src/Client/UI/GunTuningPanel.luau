@@ -400,7 +400,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 	exportBox.ClipsDescendants = true
 	exportBox.TextXAlignment = Enum.TextXAlignment.Left
 	exportBox.TextYAlignment = Enum.TextYAlignment.Top
-	exportBox.Font = Enum.Font.Code
+	exportBox.Font = Enum.Font.BuilderSansBold
 	exportBox.TextSize = 14
 	exportBox.TextColor3 = Color3.fromHex(Tokens.color.cellText)
 	exportBox.Text = "" -- đoạn số cho người ghi vào repo, đặt lúc bấm Xuất số
@@ -455,7 +455,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 		undo.Name = "Button"
 		undo.Size = UDim2.fromScale(1, 1)
 		undo.BackgroundTransparency = 1
-		undo.Font = Enum.Font.SourceSans
+		undo.Font = Enum.Font.BuilderSansBold
 		undo.TextSize = 20
 		undo.Text = "🔄" -- i18n-ignore: ký tự icon tạm, trả dòng này về gốc
 		undo.Parent = undoHolder

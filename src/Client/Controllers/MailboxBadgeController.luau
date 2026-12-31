@@ -52,7 +52,7 @@ function MailboxBadgeController:Start()
 	lbl.Position = UDim2.fromOffset(22, 0)
 	lbl.Size = UDim2.new(1, -28, 1, 0)
 	lbl.BackgroundTransparency = 1
-	lbl.Font = Enum.Font.GothamBold
+	lbl.Font = Enum.Font.BuilderSansBold
 	lbl.TextSize = 11
 	lbl.TextColor3 = Color3.fromRGB(245, 245, 240)
 	lbl.TextXAlignment = Enum.TextXAlignment.Left

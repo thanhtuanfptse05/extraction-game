@@ -154,6 +154,7 @@ local function quickButton(parent: Instance): QuickButton
 	name.ZIndex = 3
 	name.Parent = hit
 	local arrow = Instance.new("TextLabel")
+	arrow.Font = Enum.Font.BuilderSansBold
 	arrow.Name = "HoldMark"
 	arrow.Text = "▲" -- i18n-ignore: mũi tên, không phải chữ
 	arrow.TextScaled = true

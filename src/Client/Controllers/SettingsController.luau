@@ -80,7 +80,7 @@ function SettingsController:Start()
 	openBtn.Size = UDim2.fromOffset(118, 30)
 	openBtn.BackgroundColor3 = Color3.fromRGB(36, 42, 52)
 	openBtn.BorderSizePixel = 0
-	openBtn.Font = Enum.Font.GothamBold
+	openBtn.Font = Enum.Font.BuilderSansBold
 	openBtn.TextSize = 12
 	openBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
 	openBtn.Text = ""
@@ -149,7 +149,7 @@ function SettingsController:Start()
 	title.Position = UDim2.fromOffset(18, 19)
 	title.Size = UDim2.fromOffset(220, 28)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.GothamBold
+	title.Font = Enum.Font.BuilderSansBold
 	title.TextSize = 18
 	title.TextColor3 = Color3.fromRGB(245, 245, 240)
 	title.TextXAlignment = Enum.TextXAlignment.Left
@@ -162,7 +162,7 @@ function SettingsController:Start()
 	closeBtn.Size = UDim2.fromOffset(80, 28)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(201, 55, 55)
 	closeBtn.BorderSizePixel = 0
-	closeBtn.Font = Enum.Font.GothamBold
+	closeBtn.Font = Enum.Font.BuilderSansBold
 	closeBtn.TextSize = 12
 	closeBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
 	closeBtn.Text = ""
@@ -193,7 +193,7 @@ function SettingsController:Start()
 	resetBtn.Size = UDim2.fromOffset(160, 32)
 	resetBtn.BackgroundColor3 = Color3.new(1, 1, 1)
 	resetBtn.BorderSizePixel = 0
-	resetBtn.Font = Enum.Font.GothamBold
+	resetBtn.Font = Enum.Font.BuilderSansBold
 	resetBtn.TextSize = 12
 	resetBtn.TextColor3 = P.TextDark
 	resetBtn.Text = ""
@@ -236,7 +236,7 @@ function SettingsController:Start()
 		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.Size = UDim2.new(1, -92, 1, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold
+		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 12
 		lbl.TextColor3 = P.TextDark
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -249,7 +249,7 @@ function SettingsController:Start()
 		minus.Size = UDim2.fromOffset(32, 24)
 		minus.BackgroundColor3 = Color3.new(1, 1, 1)
 		minus.BorderSizePixel = 0
-		minus.Font = Enum.Font.GothamBold
+		minus.Font = Enum.Font.BuilderSansBold
 		minus.TextSize = 15
 		minus.TextColor3 = P.TextDark
 		minus.Text = "−"
@@ -265,7 +265,7 @@ function SettingsController:Start()
 		plus.Size = UDim2.fromOffset(32, 24)
 		plus.BackgroundColor3 = Color3.new(1, 1, 1)
 		plus.BorderSizePixel = 0
-		plus.Font = Enum.Font.GothamBold
+		plus.Font = Enum.Font.BuilderSansBold
 		plus.TextSize = 15
 		plus.TextColor3 = P.TextDark
 		plus.Text = "+"
@@ -291,7 +291,7 @@ function SettingsController:Start()
 		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.Size = UDim2.new(1, -92, 1, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold
+		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 12
 		lbl.TextColor3 = P.TextDark
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -304,7 +304,7 @@ function SettingsController:Start()
 		btn.Size = UDim2.fromOffset(70, 24)
 		btn.BackgroundColor3 = if value then Color3.fromRGB(47, 138, 86) else Color3.fromRGB(110, 62, 62)
 		btn.BorderSizePixel = 0
-		btn.Font = Enum.Font.GothamBold
+		btn.Font = Enum.Font.BuilderSansBold
 		btn.TextSize = 11
 		btn.TextColor3 = Color3.fromRGB(245, 245, 240)
 		btn.Text = Text.get(if value then "settings.on" else "settings.off")
@@ -426,7 +426,7 @@ function SettingsController:Start()
 		langBtn.Size = UDim2.new(1, -8, 0, 32)
 		langBtn.BackgroundColor3 = P.BtnSecondary
 		langBtn.BorderSizePixel = 0
-		langBtn.Font = Enum.Font.GothamBold
+		langBtn.Font = Enum.Font.BuilderSansBold
 		langBtn.TextSize = 12
 		langBtn.TextColor3 = P.TextDark
 		langBtn.Text = Text.get(
@@ -453,7 +453,7 @@ function SettingsController:Start()
 					then Color3.fromRGB(201, 143, 20)
 					else Color3.fromHex("E1DDD1")
 				kbBtn.BorderSizePixel = 0
-				kbBtn.Font = Enum.Font.GothamBold
+				kbBtn.Font = Enum.Font.BuilderSansBold
 				kbBtn.TextSize = 11
 				kbBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
 				kbBtn.Text = if listeningAction == action

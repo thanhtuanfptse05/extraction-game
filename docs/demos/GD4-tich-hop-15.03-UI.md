@@ -52,3 +52,17 @@ Codex · nền cdaf4388 · chỉnh mẫu C theo CX-043, CX-066 và ảnh đánh 
 Đo AbsoluteSize.Y làm tròn trong Studio. Bấm cao hơn tâm Rifles 19 đơn vị trên iPhone 7 vẫn chọn đúng. Khi xuất hiện Trade complete, ảnh giữ nguyên vị trí Y 91 và chiều cao 56. Mua Glock 17 hết 230 B, bán 115 B, ví từ 1.950 còn 1.835 B. PC dùng nút cũ. Đã trả giả lập về mặc định, dọn QA69Base. Lune 908/908, StyLua và Selene đạt, hai place 63 dịch vụ, 1.771 khóa. Chưa kiểm máy thật, chưa publish.
 
 [Buttons17](bang-chung/GD4-15.03-UI/Buttons17.jpg) · [Buttons7](bang-chung/GD4-15.03-UI/Buttons7.jpg) · [Edge7](bang-chung/GD4-15.03-UI/Edge7.jpg) · [Confirm7](bang-chung/GD4-15.03-UI/Confirm7.jpg) · [Sale69](bang-chung/GD4-15.03-UI/Sale69.jpg) · [PC69](bang-chung/GD4-15.03-UI/PC69.jpg)
+
+## CX-070 · Đồng bộ kiểu chữ và xem súng trước khi mua
+
+Codex · nền da07fd24 · giữ mẫu C và hai cỡ bố cục CX-069. Theo CX-043 và yêu cầu CX-070, phạm vi phần chữ trong src/Client, quầy chung, chuỗi EN/VI và kiểm thử. Dùng Builder Sans cho các màn hình game, giữ phân cấp bằng kích thước và độ đậm. [Ảnh gốc](bang-chung/GD4-15.03-UI/Buttons17.jpg).
+
+Bên phải ảnh súng hiện bảng Damage, RPM, Magazine khi chọn súng. Với súng chỉ mua từng khẩu, thay nút số lượng vô hiệu bằng hướng dẫn. Giỏ và khay bán hiện ảnh cạnh tên, số lượng, tiền và nút bỏ món. Thử PC và hai điện thoại giả lập, kho giả.
+
+### Kiểm tra CX-070
+
+Studio cục bộ, PlaceId 0, kho giả. Phát hiện VersionLabel dùng Montserrat và đè lên bảng chỉ số. Đổi sang Builder Sans, đưa xuống dưới quầy. Quét TextLabel, TextBox và TextButton có chữ trong PlayerGui trừ Chat của Roblox. Không gặp họ chữ khác trong mẫu Base PC 270, giỏ mobile 254, Raid 216. Các trạng thái chưa mở và máy thật chưa đo.
+
+iPhone 17 Pro giả lập mở quầy với Cart (0), Glock 17 hiện 14 / 380 / 17. iPhone 7 chọn AK-47 hiện 25 / 420 / 30. Giỏ có ảnh Glock và AK. Gỡ Glock, thêm kính, tổng 730 B, ví 1.950 còn 1.220 B. Khay bán hiện ảnh AK, giá 290 B, thử gỡ. Trả giả lập về mặc định, xóa bản sao. Đạt 909/909 bài Lune, StyLua và Selene, 63 dịch vụ mỗi place, 1.776 khóa dịch. Chưa publish.
+
+[Open17](bang-chung/GD4-15.03-UI/Open17.jpg) · [Icons17](bang-chung/GD4-15.03-UI/Icons17.jpg) · [Details7](bang-chung/GD4-15.03-UI/Details7.jpg) · [Icons7](bang-chung/GD4-15.03-UI/Icons7.jpg) · [Tray17](bang-chung/GD4-15.03-UI/Tray17.jpg) · [DetailsPC](bang-chung/GD4-15.03-UI/DetailsPC.jpg) · [FontsRaid](bang-chung/GD4-15.03-UI/FontsRaid.jpg)

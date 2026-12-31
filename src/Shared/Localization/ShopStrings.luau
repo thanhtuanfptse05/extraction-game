@@ -1,5 +1,10 @@
 --!strict
 return {
+	["shop.stat_damage"] = { en = "Damage", vi = "Sát thương" },
+	["shop.stat_rpm"] = { en = "RPM", vi = "Viên/phút" },
+	["shop.stat_mag"] = { en = "Magazine", vi = "Băng đạn" },
+	["shop.inspect"] = { en = "Select a weapon to preview its stats.", vi = "Chọn súng để xem thông số." },
+	["shop.review"] = { en = "Open Cart to review your items.", vi = "Mở giỏ mua để xem các món." },
 	["shop.filter.parts"] = { en = "Parts", vi = "Phụ kiện" },
 	["shop.filter.mg_short"] = { en = "MGs", vi = "Súng máy" },
 	["shop.filter.price"] = { en = "Price", vi = "Giá" },

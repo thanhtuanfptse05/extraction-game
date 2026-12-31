@@ -372,6 +372,7 @@ function Panel.tune(
 		tierButton.setKey("dev.sim_tier", { n = tier })
 		local function input(key: string, order: number, value: string): TextBox
 			local box = Instance.new("TextBox")
+			box.Font = Enum.Font.BuilderSansBold
 			box.Text = value
 			box.PlaceholderText = Text.get(key)
 			box.LayoutOrder = order
@@ -514,7 +515,7 @@ function Panel.saves(host: DevMenu.Host, view: View, disable: () -> (), command:
 	output.TextYAlignment = Enum.TextYAlignment.Top
 	output.TextColor3 = Color3.fromRGB(240, 240, 232)
 	output.BackgroundColor3 = Color3.fromRGB(21, 27, 30)
-	output.Font = Enum.Font.Code
+	output.Font = Enum.Font.BuilderSansBold
 	output.TextSize = 16
 	output.Size = UDim2.new(1, -8, 0, 150)
 	output.LayoutOrder = 5

@@ -71,7 +71,7 @@ function CombatFeedbackController:Start()
 	leftArrow.Position = UDim2.fromOffset(4, 0)
 	leftArrow.Size = UDim2.fromOffset(20, 34)
 	leftArrow.BackgroundTransparency = 1
-	leftArrow.Font = Enum.Font.GothamBold
+	leftArrow.Font = Enum.Font.BuilderSansBold
 	leftArrow.TextSize = 16
 	leftArrow.TextColor3 = Color3.fromRGB(235, 68, 68)
 	leftArrow.Text = "«"
@@ -84,7 +84,7 @@ function CombatFeedbackController:Start()
 	rightArrow.Position = UDim2.new(1, -4, 0, 0)
 	rightArrow.Size = UDim2.fromOffset(20, 34)
 	rightArrow.BackgroundTransparency = 1
-	rightArrow.Font = Enum.Font.GothamBold
+	rightArrow.Font = Enum.Font.BuilderSansBold
 	rightArrow.TextSize = 16
 	rightArrow.TextColor3 = Color3.fromRGB(235, 68, 68)
 	rightArrow.Text = "»"
@@ -137,7 +137,7 @@ function CombatFeedbackController:Start()
 			local lbl = Instance.new("TextLabel")
 			lbl.Size = UDim2.fromScale(1, 1)
 			lbl.BackgroundTransparency = 1
-			lbl.Font = Enum.Font.GothamBold
+			lbl.Font = Enum.Font.BuilderSansBold
 			lbl.TextSize = if headshot then 20 else 16
 			lbl.TextColor3 = if headshot
 				then Color3.fromRGB(255, 200, 56)
@@ -193,7 +193,7 @@ function CombatFeedbackController:Start()
 		arrow.Position = UDim2.fromScale(0.5, 0)
 		arrow.Size = UDim2.fromOffset(22, 16)
 		arrow.BackgroundTransparency = 1
-		arrow.Font = Enum.Font.GothamBold
+		arrow.Font = Enum.Font.BuilderSansBold
 		arrow.TextSize = 15
 		arrow.TextColor3 = Color3.fromRGB(255, 84, 84)
 		arrow.Text = "▲"

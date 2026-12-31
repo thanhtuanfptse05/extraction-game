@@ -40,7 +40,7 @@ function Hud.create(view: ConfigPanel.View, apply: (Schema.Field, number, number
 		l.TextColor3 = Color3.fromRGB(240, 242, 237)
 		l.TextWrapped = true
 		l.TextSize = 13
-		l.Font = Enum.Font.SourceSansSemibold
+		l.Font = Enum.Font.BuilderSansBold
 		l.LayoutOrder = order
 		l.Size = UDim2.new(1, 0, 0, tall)
 		l.Parent = parent

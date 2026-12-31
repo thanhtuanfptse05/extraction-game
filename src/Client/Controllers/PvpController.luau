@@ -82,7 +82,7 @@ function PvpController:Start()
 		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.Size = UDim2.new(1, -92, 1, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold
+		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 12
 		lbl.TextColor3 = Color3.fromRGB(244, 185, 42)
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -95,7 +95,7 @@ function PvpController:Start()
 		cancelBtn.Size = UDim2.fromOffset(74, 24)
 		cancelBtn.BackgroundColor3 = Color3.fromRGB(201, 55, 55)
 		cancelBtn.BorderSizePixel = 0
-		cancelBtn.Font = Enum.Font.GothamBold
+		cancelBtn.Font = Enum.Font.BuilderSansBold
 		cancelBtn.TextSize = 11
 		cancelBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
 		cancelBtn.Text = Text.get("pvp.queue_cancel")
@@ -148,7 +148,7 @@ function PvpController:Start()
 	local clockLabel = Instance.new("TextLabel")
 	clockLabel.Size = UDim2.fromScale(1, 1)
 	clockLabel.BackgroundTransparency = 1
-	clockLabel.Font = Enum.Font.GothamBold
+	clockLabel.Font = Enum.Font.BuilderSansBold
 	clockLabel.TextSize = 13
 	clockLabel.TextColor3 = Color3.fromRGB(245, 245, 240)
 	clockLabel.Text = ""
@@ -162,7 +162,7 @@ function PvpController:Start()
 	summaryKillsLabel.Size = UDim2.fromOffset(260, 28)
 	summaryKillsLabel.BackgroundColor3 = Color3.fromRGB(36, 42, 52)
 	summaryKillsLabel.BorderSizePixel = 0
-	summaryKillsLabel.Font = Enum.Font.GothamBold
+	summaryKillsLabel.Font = Enum.Font.BuilderSansBold
 	summaryKillsLabel.TextSize = 13
 	summaryKillsLabel.TextColor3 = Color3.fromRGB(244, 185, 42)
 	summaryKillsLabel.Visible = false

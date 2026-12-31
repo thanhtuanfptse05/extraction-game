@@ -86,7 +86,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	gear.AutoButtonColor = false
 	gear.Position = UDim2.fromOffset(GEAR.x, GEAR.y)
 	gear.Size = UDim2.fromOffset(GEAR.size, GEAR.size)
-	gear.Font = Enum.Font.SourceSans
+	gear.Font = Enum.Font.BuilderSansBold
 	gear.TextSize = 24
 	-- TẠM: chưa có ảnh bánh răng; ký tự bánh răng có thể ra ô rỗng trên Roblox nên dùng emoji cờ lê.
 	gear.Text = "🔧" -- i18n-ignore: ký tự icon tạm

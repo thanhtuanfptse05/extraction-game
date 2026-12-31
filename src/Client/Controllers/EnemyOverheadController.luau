@@ -55,7 +55,7 @@ local function attach(model: Model)
 	alert.Size = UDim2.fromOffset(26, 26)
 	alert.BackgroundColor3 = Color3.fromRGB(244, 185, 42)
 	alert.BorderSizePixel = 0
-	alert.Font = Enum.Font.GothamBold
+	alert.Font = Enum.Font.BuilderSansBold
 	alert.TextSize = 18
 	alert.TextColor3 = Color3.fromRGB(22, 26, 34)
 	alert.Text = ""
@@ -84,7 +84,7 @@ local function attach(model: Model)
 	nameLabel.Position = UDim2.fromOffset(5, 2)
 	nameLabel.Size = UDim2.new(0.65, -5, 0, 12)
 	nameLabel.BackgroundTransparency = 1
-	nameLabel.Font = Enum.Font.GothamBold
+	nameLabel.Font = Enum.Font.BuilderSansBold
 	nameLabel.TextSize = 10
 	nameLabel.TextColor3 = Color3.fromRGB(245, 245, 240)
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -98,7 +98,7 @@ local function attach(model: Model)
 	tierLabel.Position = UDim2.new(1, -5, 0, 2)
 	tierLabel.Size = UDim2.new(0.35, -5, 0, 12)
 	tierLabel.BackgroundTransparency = 1
-	tierLabel.Font = Enum.Font.GothamBold
+	tierLabel.Font = Enum.Font.BuilderSansBold
 	tierLabel.TextSize = 10
 	tierLabel.TextColor3 = Color3.fromRGB(244, 185, 42)
 	tierLabel.TextXAlignment = Enum.TextXAlignment.Right
