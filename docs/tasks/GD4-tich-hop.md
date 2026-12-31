@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 81/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 72 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 82/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 73 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -190,7 +190,7 @@ gd4-menu-dev-v2 · bản cục bộ
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 14.01 | **F2 và H** · Mở bốn tab và mini HUD trên cả hai place. Kiểm tra nút cảm ứng và phím F4 cũ không mở trùng. | 2ed7c2a | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | Menu DEV V2 | Giả lập nhánh chạm bằng chuột mở khóa. Cờ lê chồng vùng túi và nhiệm vụ tại 1088 × 548, cần chốt ở nhóm 15 | [Phiếu](../demos/GD4-tich-hop-14.01.md) | 2ed7c2a | Codex kiểm · CX-043 |
-| 14.02 | **Cấp đồ** · Cấp, xóa balo thử, chọn bộ đồ mẫu, thả hòm và thử rút tức thì trong Dev. | Chưa đo | — | — | — | — | — | — |
+| 14.02 | **Cấp đồ** · Cấp, xóa balo thử, chọn bộ đồ mẫu, thả hòm và thử rút tức thì trong Dev. | 6d0db2d | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | Menu DEV V2 | Túi 6 ô từ chối nguyên bộ 7 ô, túi lớn nhận đủ 96 món | [Phiếu](../demos/GD4-tich-hop-14.02.md) | 6d0db2d | Codex kiểm · CX-043 |
 | 14.03 | **Cấu hình** · Hai người chỉnh cùng lúc, kiểm tra cảnh báo ghi đè, so sánh Luau và tắt Override. | Chưa đo | — | — | — | — | — | — |
 | 14.04 | **Mô phỏng** · Chạy 100 hòm, đối chiếu thống kê và thử chỉnh thông số chiến đấu. | Chưa đo | — | — | — | — | — | — |
 
