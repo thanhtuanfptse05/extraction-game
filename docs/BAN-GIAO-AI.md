@@ -1,4 +1,6 @@
-# Tiếp quản Extraction Game · 31/12/2026 · sau CX-081
+# Tiếp quản Extraction Game · 31/12/2026 · sau CX-082
+
+[CX-082 · Icon Mobile](demos/GD4-tich-hop-15.03-Icon102.md) · Tuán duyệt mẫu CX-081. Đã dùng chung cho 538 mã, không đổi ảnh. Mỗi build giảm 20.144 byte. 918/918 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01 hay publish. Các mốc dưới là lịch sử.
 
 [CX-081 · Thử 24 icon Mobile](demos/GD4-tich-hop-15.03-Icon101.md) · Chỉ thử trong Studio, dùng lại ảnh 96 px. Bản game giữ f0009743. Chờ duyệt mẫu và kiểm máy thật. 15.03 mở, 86/97, chưa triển khai rộng hay publish.
 

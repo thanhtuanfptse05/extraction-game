@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Art = require(script.Parent.Parent.DevCollectibleIcons)
 local Label = require(script.Parent.Label)
 local Style = require(script.Parent.Style)
 local Tokens = require(script.Parent.Tokens)
@@ -14,7 +15,7 @@ local Tokens = require(script.Parent.Tokens)
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
 	itemId: string?,
-	atlasArt: { content: Content, offset: Vector2, size: Vector2 }?,
+	atlasArt: { key: string?, content: Content, offset: Vector2, size: Vector2 }?,
 	ammoArt: boolean?,
 	modelIcon: ((GuiObject) -> ())?,
 	image: string?, -- ảnh món (rbxassetid://...), khi đã có icon
@@ -575,17 +576,17 @@ function Cell.create(options: Options): Cell
 		local ghostShown = current == nil and ghost ~= nil
 		local atlasArt = if current then current.atlasArt else nil
 		if current and current.itemId and (iconWidth > 88 or iconWidth >= iconBox * 1.5) then
-			atlasArt = require(script.Parent.Parent.DevCollectibleIcons).forItem(
-				current.itemId,
-				iconWidth >= iconBox * 1.5,
-				iconWidth > 154 or iconBox > 88
-			) or atlasArt
+			if game:GetService("UserInputService").TouchEnabled then
+				atlasArt = atlasArt or Art.forItem(current.itemId)
+			else
+				atlasArt = Art.forItem(current.itemId, iconWidth >= iconBox * 1.5, iconWidth > 154 or iconBox > 88)
+					or atlasArt
+			end
 		end
-		icon.ImageRectSize = if atlasArt then atlasArt.size else Vector2.zero
-		icon.ImageRectOffset = if atlasArt then atlasArt.offset else Vector2.zero
-		if atlasArt then
-			icon.ImageContent = atlasArt.content
-		else
+		Art.display(icon, atlasArt)
+		if not atlasArt then
+			icon.ImageRectSize = Vector2.zero
+			icon.ImageRectOffset = Vector2.zero
 			local source = image or (if ghostShown then ghost else nil) or ""
 			if icon.Image ~= source or icon.ImageContent.SourceType == Enum.ContentSourceType.Object then
 				icon.Image = source

@@ -195,7 +195,8 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 			local stroke = Instance.new("UIStroke")
 			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			stroke.Parent = cell
-			local art = require(script.Parent.DevCollectibleIcons).forItem(id, true)
+			local Art = require(script.Parent.DevCollectibleIcons)
+			local art = Art.forItem(id, true)
 			local image = if art then "" else Spawner.icon(id)
 			if image then
 				local picture = Instance.new("ImageLabel")
@@ -204,7 +205,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 				picture.Position = UDim2.fromOffset(7, 4)
 				picture.ScaleType = Enum.ScaleType.Fit
 				if art then
-					picture.ImageContent = art.content
+					Art.display(picture, art)
 				else
 					picture.Image = image
 				end

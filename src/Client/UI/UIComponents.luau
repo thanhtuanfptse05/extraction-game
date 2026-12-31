@@ -4,6 +4,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local T = require(script.Parent.UITheme)
+local Art = require(script.Parent.DevCollectibleIcons)
 local Cell = require(script.Parent.Kit.Cell)
 local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 
@@ -558,7 +559,11 @@ function U.ItemSlot(
 	local wide = w >= s * 1.5
 	local large = if wide then w > 154 else s > 72
 	if view.itemId and (wide or large) then
-		art = require(script.Parent.DevCollectibleIcons).forItem(view.itemId, wide, large) or art
+		if game:GetService("UserInputService").TouchEnabled then
+			art = art or Art.forItem(view.itemId)
+		else
+			art = Art.forItem(view.itemId, wide, large) or art
+		end
 	end
 	if art or view.image or view.modelIcon then
 		local icon = Instance.new("ImageLabel")
@@ -570,9 +575,7 @@ function U.ItemSlot(
 		icon.ScaleType = Enum.ScaleType.Fit
 		icon.Parent = slot
 		if art then
-			icon.ImageContent = art.content
-			icon.ImageRectSize = art.size
-			icon.ImageRectOffset = art.offset
+			Art.display(icon, art)
 		elseif view.image then
 			icon.Image = view.image
 			if view.nameKey then

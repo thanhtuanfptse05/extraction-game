@@ -1,5 +1,7 @@
 # Sổ tích hợp · 97 mục
 
+[CX-082 · Icon Mobile](../demos/GD4-tich-hop-15.03-Icon102.md) · Tuán duyệt mẫu CX-081. Đã dùng chung cho 538 mã, không đổi ảnh. Mỗi build giảm 20.144 byte. 918/918 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01 hay publish. Các mốc dưới là lịch sử.
+
 [CX-081 · Thử 24 icon Mobile](../demos/GD4-tich-hop-15.03-Icon101.md) · Chỉ thử trong Studio, dùng lại ảnh 96 px. Bản game giữ f0009743. Chờ duyệt mẫu và kiểm máy thật. 15.03 mở, 86/97, chưa triển khai rộng hay publish.
 
 [CX-080 · Nén toàn bộ icon đóng gói](../demos/GD4-tich-hop-15.03-Icon100.md) · Tuán duyệt CX-079. 1.950 ảnh trùng từng byte RGBA, mỗi build giảm 3,65 MB. 917/917 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01, chưa publish. Các mốc dưới là lịch sử.

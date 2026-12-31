@@ -5,7 +5,31 @@ local expand = require("../src/Client/UI/ExpandThumbnail")
 
 local decode = require("../src/Client/UI/DecodeIcon")
 
+local mobileKey = require("../src/Client/UI/MobileIconKey")
+
 return function(t)
+	t.test("Mobile picks the approved size for every item and fits wide guns", function()
+		local n = 0
+		for _, def in items.list do
+			local row = index[def.id]
+			if not row then
+				continue
+			end
+			n += 1
+			local key = row[2]
+			for _, width in { 65, 75, 77, 96 } do
+				t.eq(mobileKey(index, key, width, width), "tray_" .. key)
+			end
+			t.eq(mobileKey(index, key, 64, 64), "small_" .. key)
+			t.eq(mobileKey(index, key, 97, 97), if def.kind == "gun" then "small_" .. key else key)
+			t.eq(mobileKey(index, key, 200, 200), key)
+		end
+		t.eq(n, 538)
+		t.eq(mobileKey(index, "wpn_ak_47", 180, 30), "tray_wpn_ak_47")
+		t.eq(mobileKey(index, "item_meat", 160, 75), "tray_item_meat")
+		t.eq(mobileKey(index, "item_meat", 25, 25), "touch_item_meat")
+		t.eq(mobileKey(index, "ui_room_bed", 75, 75), "ui_room_bed")
+	end)
 	t.test("Icon deltas wrap each color independently and preserve hidden RGB", function()
 		-- RGB-G planes, green, blue-green, alpha. Second pixel crosses byte boundaries.
 		local data = buffer.fromstring(string.char(2, 253, 254, 3, 255, 3, 255, 1))

@@ -29,9 +29,7 @@ local function ghost(parent: Frame, key: string, w: number, h: number, image: st
 	icon.Position = UDim2.fromOffset(11, 10)
 	icon.ScaleType = Enum.ScaleType.Fit
 	if art then
-		icon.ImageContent = art.content
-		icon.ImageRectOffset = art.offset
-		icon.ImageRectSize = art.size
+		Art.display(icon, art)
 	else
 		icon.Image = image or ""
 	end

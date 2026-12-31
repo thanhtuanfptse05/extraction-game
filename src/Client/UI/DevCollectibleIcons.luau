@@ -6,10 +6,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Icons = require(ReplicatedStorage.Shared.Models.Icons)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local decodeIcon = require(script.Parent.DecodeIcon)
+local input = game:GetService("UserInputService")
+local mobileKey = require(script.Parent.MobileIconKey)
 local pages = script.Parent.IconPixels
 type Entry = { number | string }
 local index: { [string]: Entry } = require(pages)
-export type Art = { content: Content, offset: Vector2, size: Vector2 }
+export type Art = { key: string?, content: Content, offset: Vector2, size: Vector2 }
 local Art = {}
 local byName: { [string]: string } = {}
 for _, def in Items.list do
@@ -38,7 +40,7 @@ local function decode(entry: Entry): Art?
 	local raw = decodeIcon(string.sub(encoded, 1, 1), bytes, w * h)
 	assert(buffer.len(raw) == w * h * 4, key)
 	image:WritePixelsBuffer(Vector2.zero, size, raw)
-	return { content = Content.fromObject(image), offset = Vector2.zero, size = size }
+	return { key = key, content = Content.fromObject(image), offset = Vector2.zero, size = size }
 end
 local function artFor(code: string, large: boolean?): Art?
 	local entry = index[code]
@@ -79,14 +81,63 @@ function Art.forTray(id: string, touch: boolean): Art?
 	return artFor((if touch then "touch_" else "tray_") .. (entry[2] :: string))
 end
 
+local function paint(label: ImageLabel, art: Art)
+	label.ImageRectSize = art.size
+	label.ImageRectOffset = art.offset
+	label.ImageContent = art.content
+end
+
+-- A reusable cell may change items or become empty while a resize is queued.
+-- Keep only its current key on the label. Destroying the label disconnects it.
+local function fit(label: ImageLabel): boolean
+	local key = label:GetAttribute("MobileIcon")
+	local box = label.AbsoluteSize
+	if type(key) ~= "string" or key == "" or box.X <= 0 or box.Y <= 0 then
+		return false
+	end
+	local selected = mobileKey(index, key, box.X, box.Y)
+	local art = artFor(selected, selected == key)
+	if not art then
+		return false
+	end
+	paint(label, art)
+	return true
+end
+
+function Art.display(label: ImageLabel, art: Art?)
+	local previous = label:GetAttribute("MobileIcon")
+	local key = if art then art.key else nil
+	if key and input.TouchEnabled then
+		key = string.gsub(key, "^small_", "")
+		if index["small_" .. key] then
+			if previous == nil then
+				label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+					fit(label)
+				end)
+			end
+			if previous ~= key then
+				label:SetAttribute("MobileIcon", key)
+			end
+			if fit(label) then
+				return
+			end
+		elseif previous then
+			label:SetAttribute("MobileIcon", "")
+		end
+	elseif previous then
+		label:SetAttribute("MobileIcon", "")
+	end
+	if art then
+		paint(label, art)
+	end
+end
+
 function Art.apply(label: ImageLabel, code: string): boolean
 	local art = artFor(code)
 	if not art then
 		return false
 	end
-	label.ImageRectSize = art.size
-	label.ImageRectOffset = art.offset
-	label.ImageContent = art.content
+	Art.display(label, art)
 	return true
 end
 
@@ -95,11 +146,8 @@ function Art.equipment(label: ImageLabel, key: string?, fallback: string?, ghost
 	local art = if id then Art.forItem(id, true) else nil
 	local source = (if id then Icons.itemImage(id) else nil) or fallback
 	label.Visible = art ~= nil or source ~= nil
-	if art then
-		label.ImageRectSize = art.size
-		label.ImageRectOffset = art.offset
-		label.ImageContent = art.content
-	else
+	Art.display(label, art)
+	if not art then
 		label.ImageRectSize = Vector2.zero
 		label.ImageRectOffset = Vector2.zero
 		label.Image = source or ""

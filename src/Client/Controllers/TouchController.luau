@@ -48,6 +48,7 @@ local CombatController = require(script.Parent.CombatController)
 local InteractController = require(script.Parent.InteractController)
 local InventoryController = require(script.Parent.InventoryController)
 local MovementController = require(script.Parent.MovementController)
+local Art = require(script.Parent.Parent.UI.DevCollectibleIcons)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local Cell = require(script.Parent.Parent.UI.Kit.Cell)
 local DownState = require(script.Parent.Parent.UI.DownState)
@@ -179,11 +180,8 @@ local function quickButton(parent: Instance): QuickButton
 		set = function(view: Cell.View?, urgent: boolean)
 			local asset = if view then view.image else nil
 			local art = if view then view.atlasArt else nil
-			if art then
-				image.ImageContent = art.content
-				image.ImageRectOffset = art.offset
-				image.ImageRectSize = art.size
-			else
+			Art.display(image, art)
+			if not art then
 				image.ImageRectOffset = Vector2.zero
 				image.ImageRectSize = Vector2.zero
 				image.Image = asset or ""

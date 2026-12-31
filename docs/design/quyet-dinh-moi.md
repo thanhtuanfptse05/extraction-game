@@ -355,3 +355,7 @@ Giữ nén bảng màu và kênh alpha riêng trên ảnh khay CX-077. Dừng th
 ## CX-081 · Chỉ thử 24 icon trên Mobile
 
 > oke thử trước trên 24 icon này đi, giữ nguyên hình ảnh gốc, ko tăng nét nhân tạo, tối ưu cả dung lượng rồi gửi ảnh so sánh trên mobile cho tôi xem.
+
+## CX-082 · Duyệt CX-081 và dùng chung trên Mobile
+
+> oke duyệt, áp dụng cho toàn bộ icon trên mobile đi, giữ nguyên ảnh gốc, ko tăng nét nhân tạo và ko làm tăng dung lượng game nhé.

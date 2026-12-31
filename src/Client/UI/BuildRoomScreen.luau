@@ -345,9 +345,7 @@ function BuildRoomScreen.create(actions: Actions)
 				local atlas = Art.forItem(itemId)
 				local image = Spawner.icon(itemId)
 				if atlas then
-					icon.ImageContent = atlas.content
-					icon.ImageRectOffset = atlas.offset
-					icon.ImageRectSize = atlas.size
+					Art.display(icon, atlas)
 				elseif image then
 					icon.ImageRectSize = Vector2.zero
 					icon.ImageRectOffset = Vector2.zero
