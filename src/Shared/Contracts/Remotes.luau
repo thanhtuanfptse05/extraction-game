@@ -345,6 +345,10 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
 	},
+	DamageNumber = {
+		direction = "toClient",
+		args = { "pos: Vector3", "amount: number", "headshot: boolean", "penetrated: boolean" },
+	},
 	DamageDirection = {
 		direction = "toClient",
 		args = { "sourcePos: Vector3", "amount: number" },

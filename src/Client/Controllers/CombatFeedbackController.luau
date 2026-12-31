@@ -5,6 +5,8 @@ local RunService = game:GetService("RunService")
 
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
 local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
+local TweenService = game:GetService("TweenService")
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local SettingsController = require(script.Parent.SettingsController)
@@ -39,6 +41,57 @@ function CombatFeedbackController:Start()
 	dirLayer.Parent = gui
 
 	local arcs: { DirArc } = {}
+
+	-- Số sát thương bay lên (D-025)
+	Net.event("DamageNumber").OnClientEvent
+		:Connect(function(pos: Vector3, amount: number, headshot: boolean, penetrated: boolean)
+			if not SettingsController.get().showDamageNumbers then
+				return
+			end
+			local anchor = Instance.new("Part")
+			anchor.Name = "DmgNumAnchor"
+			anchor.Anchored = true
+			anchor.CanCollide = false
+			anchor.CanQuery = false
+			anchor.CanTouch = false
+			anchor.CastShadow = false
+			anchor.Transparency = 1
+			anchor.Size = Vector3.new(0.1, 0.1, 0.1)
+			anchor.Position = pos + Vector3.new((math.random() - 0.5) * 1.2, 0.5, (math.random() - 0.5) * 1.2)
+			anchor.Parent = workspace
+
+			local bb = Instance.new("BillboardGui")
+			bb.Adornee = anchor
+			bb.AlwaysOnTop = true
+			bb.Size = UDim2.fromOffset(70, 28)
+			bb.Parent = anchor
+
+			local lbl = Instance.new("TextLabel")
+			lbl.Size = UDim2.fromScale(1, 1)
+			lbl.BackgroundTransparency = 1
+			lbl.Font = Enum.Font.GothamBold
+			lbl.TextSize = if headshot then 20 else 16
+			lbl.TextColor3 = if headshot
+				then Color3.fromRGB(255, 200, 56)
+				elseif penetrated then Color3.fromRGB(255, 255, 255)
+				else Color3.fromRGB(165, 178, 196)
+			lbl.TextStrokeTransparency = 0.25
+			lbl.TextStrokeColor3 = Color3.fromRGB(22, 26, 34)
+			lbl.Text = Text.number(amount)
+			lbl.Parent = bb
+
+			local dur = SettingsConfig.hud.damageNumberDuration
+			TweenService:Create(anchor, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = anchor.Position + Vector3.new(0, 2.2, 0),
+			}):Play()
+			TweenService:Create(lbl, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				TextTransparency = 1,
+				TextStrokeTransparency = 1,
+			}):Play()
+			task.delay(dur + 0.05, function()
+				anchor:Destroy()
+			end)
+		end)
 
 	-- Cung đỏ có mũi tên ở giữa chỉ hướng bị bắn trúng (D-025, CX-025)
 	Net.event("DamageDirection").OnClientEvent:Connect(function(sourcePos: Vector3)

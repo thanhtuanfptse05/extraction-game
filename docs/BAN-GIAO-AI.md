@@ -1,8 +1,12 @@
-# Tiếp quản Extraction Game · mốc 11.05
+# Tiếp quản Extraction Game · mốc 12.02
+
+**31/12/2026 · Dừng theo CX-058 sau 66/97 (68,0%).** Tuán duyệt 9, Codex kiểm 57. Còn 31. Chờ Tuán yêu cầu tiếp tục từ **12.03 · Ping Z**, nguồn 34fe1ce, CX-025. Tiếng Anh là ngôn ngữ chính. [DEV-05](tasks/GD5-hom-xac-GLB-Dev.md) kiểm GLB riêng. [12.01](demos/GD4-tich-hop-12.01.md) và [12.02](demos/GD4-tich-hop-12.02.md) đã thử trên Studio PC. 883/883 Lune. Sao lưu tăng dần từng mốc trong [bảng tiến độ](TIEN-DO-TICH-HOP.md). Đã dọn RBXL thử.
+
+## Bàn giao nền 11.05 · lưu đối chiếu
 
 Bản bàn giao ngày 31/12/2026. [Prompt tiếp tục](PROMPT-TIEP-TUC.md) · [Tiến độ trực tiếp](TIEN-DO-TICH-HOP.md) · [Sổ 97 mục](tasks/GD4-tich-hop.md) · [Quyết định](design/quyet-dinh-moi.md).
 
-**Đang dừng theo yêu cầu của Tuán.** Mốc bàn giao đạt 64/97 (66,0%), gồm 9 mục Tuán duyệt trực tiếp và 55 mục Codex kiểm theo CX-043. Còn 33 mục. Lần tiếp tục kế tiếp bắt đầu 12.01. Nếu đã có tiến độ mới, dùng điểm dừng mới nhất trong sổ và Git.
+**Lịch sử 11.05.** Mốc bàn giao đạt 64/97 (66,0%), gồm 9 mục Tuán duyệt trực tiếp và 55 mục Codex kiểm theo CX-043. Còn 33 mục. Đã tiếp tục đến 12.02. Nếu đã có tiến độ mới, dùng điểm dừng mới nhất trong sổ và Git.
 
 ## Nhận đúng bản
 
@@ -16,18 +20,18 @@ Bản bàn giao ngày 31/12/2026. [Prompt tiếp tục](PROMPT-TIEP-TUC.md) · [
 
 **A và B đã hoàn thành.** Đã kiểm kê 35 worktree và sao lưu theo SHA-256 trên ổ C. Bản nền `../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/` có BAO-CAO.md, RESTORE.md và manifests. Đọc hướng dẫn trước khi phục hồi vào thư mục khác. Bản tăng dần `../BACKUP-EXTRACTION/11-b9fcc2c.bundle` cần `dfc64ac` và manifest LFS `11-WIP-1fa94b9-lfs.json`. Các mốc phụ thuộc ở bảng tiến độ. Cùng ổ vật lý vẫn có rủi ro. Giữ nhánh khu-chi-huy đã bỏ chỉ để đối chứng.
 
-**C đang dừng sau 11.05.** Đã kiểm 01–06, 08–10, 07 và 11. Theo đúng mã, tách nghiệm thu từng mục kể cả khi ghép chung module.
+**C dừng sau 12.02.** Đã kiểm 01–06, 08–10, 07 và 11. Theo đúng mã, tách nghiệm thu từng mục kể cả khi ghép chung module.
 
 | Nhóm | Mục còn lại | Nguồn cần so |
 |---|---:|---|
-| 12 · HUD, điều khiển, âm thanh | 8 | gd6-co-che `34fe1ce`, CX-025, PR 186–189. Tai nghe CX-029 `899ebd0` |
+| 12 · HUD, điều khiển, âm thanh | 6 | gd6-co-che `34fe1ce`, CX-025, PR 186–189. Tai nghe CX-029 `899ebd0` |
 | 13 · PvP | 8 | gd7-pvp `3bd5927`, cần nhiều đội |
 | 14 · Menu DEV V2 | 4 | Worktree extraction-game |
 | 15 · Giao diện | 3 | extraction-game-ui-quay |
 | 16 · Căn cứ | 4 | extraction-game-sanh-can-cu, command11, quy-hoach, vien-can-cu |
 | 17 · Liên kết | 6 | Tai nghe, PvP và XP, tiêu hao, bản đồ, hồ sơ cũ và vòng chơi |
 
-### 12.01 · Hướng trúng đạn
+### 12.01 · Hướng trúng đạn (đã kiểm)
 
 Đọc nguồn mà không đổi nhánh bằng các lệnh sau.
 
@@ -37,9 +41,9 @@ git show 34fe1ce:docs/demos/GD6-co-che-hud-cai-dat.md
 git diff --stat d0cb29b...34fe1ce
 ```
 
-Đo hành vi hiện tại trước. Đối chiếu CombatFeedbackService, CombatFeedbackController, CombatHudMath, CameraController, Remotes, Settings và tests/Gd6Mechanics.spec.luau. Ghi phiếu `docs/demos/GD4-tich-hop-12.01.md` theo mẫu. Thử nguồn bắn trước, sau, trái, phải khi xoay camera. Cung đỏ có mũi tên chỉ về nguồn, mờ sau 1,8 giây TẠM, tắt được bằng showDamageIndicator. Phân biệt PC, giả lập và điện thoại thật. Chưa có kết quả ở mốc này.
+Đo hành vi hiện tại trước. Đối chiếu CombatFeedbackService, CombatFeedbackController, CombatHudMath, CameraController, Remotes, Settings và tests/Gd6Mechanics.spec.luau. Ghi phiếu `docs/demos/GD4-tich-hop-12.01.md` theo mẫu. Thử nguồn bắn trước, sau, trái, phải khi xoay camera. Cung đỏ có mũi tên chỉ về nguồn, mờ sau 1,8 giây TẠM, tắt được bằng showDamageIndicator. Phân biệt PC, giả lập và điện thoại thật. Xem phiếu 12.01.
 
-**D và E thực hiện cùng mỗi mục.** Đọc thiết kế, phiếu và quyết định. So thay đổi với gốc chung, ghép từng phần, không đưa lại vật phẩm demo. Giữ giao dịch máy chủ, tương thích hồ sơ cũ và khóa bản dịch EN/VI. Tách các ca hồi quy, kiểm tra cả nhóm đã đạt. Ghi bằng chứng, lỗi, cách sửa, commit quay lại, cập nhật ba sổ, lưu mốc từng mục và sao lưu tăng dần sau nhóm. Dùng git bundle verify, kiểm LFS riêng. Không tự ghi Tuán duyệt.
+**D và E thực hiện cùng mỗi mục.** Đọc thiết kế, phiếu và quyết định. So thay đổi với gốc chung, ghép từng phần, không đưa lại vật phẩm demo. Giữ giao dịch máy chủ, tương thích hồ sơ cũ và khóa bản dịch EN/VI. Tách các ca hồi quy, kiểm tra cả nhóm đã đạt. Ghi bằng chứng, lỗi, cách sửa, commit quay lại, cập nhật ba sổ, lưu mốc từng mục và sao lưu tăng dần từng mốc. Dùng git bundle verify, kiểm LFS riêng. Không tự ghi Tuán duyệt.
 
 ```powershell
 stylua --check src tests tools

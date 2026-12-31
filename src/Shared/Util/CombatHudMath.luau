@@ -17,4 +17,7 @@ function CombatHudMath.relativeBearingDeg(fx: number, fz: number, tx: number, tz
 	return math.deg(math.atan2(rightDot, forwardDot))
 end
 
+function CombatHudMath.damageAmount(damage: number): number
+	return math.max(1, math.floor(damage + 0.5))
+end
 return CombatHudMath

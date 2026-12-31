@@ -4,13 +4,13 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-**65/97 mục đạt (Tuán duyệt 9, Codex kiểm 56 theo CX-043) · 67,0%**　|　0 đang triển khai · 32 chưa bắt đầu · 0 hoãn
+**66/97 mục đạt (Tuán duyệt 9, Codex kiểm 57 theo CX-043) · 68,0%**　|　0 đang triển khai · 31 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 11:33 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 11:36 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**65/97 · Đã kiểm [12.01](demos/GD4-tich-hop-12.01.md) theo CX-043. Tiếp theo 12.02.**
+**66/97 · Đã kiểm [12.02](demos/GD4-tich-hop-12.02.md) theo CX-043. Dừng chờ Tuán. Chưa bắt đầu 12.03 · Ping Z.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -135,8 +135,8 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm nhóm 12 |
-| D | Xử lý xung đột và thống nhất | Đã ghép đến 12.01, tiếp tục theo từng mục |
+| C | Tích hợp và nghiệm thu từng mục | Dừng sau 12.02 |
+| D | Xử lý xung đột và thống nhất | Đã ghép đến 12.02, tiếp tục theo từng mục |
 | E | Kiểm thử và bảo vệ phiên bản | Đã kiểm nhóm 01–11. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
@@ -157,19 +157,20 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 10 | PvE và Hồ Marlow | 8/8 | 100% | Đạt, còn DEV-04 |
 | 07 | Nhiệm vụ trên bản đồ | 3/3 | 100% | Đạt, còn Dev |
 | 11 | Kẻ địch và hòm xác | 5/5 | 100% | Đạt cơ chế, chờ GLB Bản 4 |
-| 12 | HUD, điều khiển và âm thanh | 1/8 | 12.5% | Đang kiểm |
+| 12 | HUD, điều khiển và âm thanh | 2/8 | 25% | Dừng chờ Tuán |
 | 13 | PvP | 0/8 | 0% | Chưa bắt đầu |
 | 14 | Menu DEV V2 | 0/4 | 0% | Chưa bắt đầu |
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **65/97** | **67,0%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **66/97** | **68,0%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
 | 31/12/2026, 11:33 | 12.01 | 4 hướng xoay 90°, mờ 1,811 s, tắt đạt |
+| 31/12/2026, 11:36 | 12.02 | 20 thân, 30 đầu, 16 xuyên, 7 chặn. Tắt đạt |
 | 31/12/2026, 11:14 | 11.05 | CX-056 bỏ gục NPC. Ba ca tạo hòm ngay, 3 mạng, 220 XP, nhiệm vụ 3/3. Dừng theo yêu cầu. |
 | 31/12/2026, 09:47 | 11.05 | 11.05 chờ Tuán chốt cách tính mạng, XP và nhiệm vụ khi NPC hết giờ cứu. |
 | 31/12/2026, 09:44 | 11.04 | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. |
@@ -266,6 +267,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 31/12/2026 | 96f0e0a | 12.01 | 4 hướng | ../BACKUP-EXTRACTION/12.01-96f0e0a.bundle (cần b9fcc2c) |
 | 31/12/2026 | b9fcc2c | 11.01–05 | 5/5 cơ chế, GLB chờ | ../BACKUP-EXTRACTION/11-b9fcc2c.bundle (cần dfc64ac và 11-WIP-1fa94b9-lfs.json) |
 | 31/12/2026 | dfc64ac | 07.01–03 | 3/3, còn Dev | ../BACKUP-EXTRACTION/07-ad4bcb5.bundle (cần 3d19e91) |
 | 31/12/2026 | 3d19e91 | 10.01–08 | 8/8, còn DEV-04 | ../BACKUP-EXTRACTION/10.01-08-3d19e91.bundle (cần bd4888d) |
