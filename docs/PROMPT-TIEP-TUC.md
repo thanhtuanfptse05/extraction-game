@@ -1,4 +1,4 @@
-Bạn tiếp quản Extraction Game của Tuán. Dừng trước 15.01 để hỏi Tuán về UI theo CX-059. Trả lời bằng tiếng Việt.
+Bạn tiếp quản Extraction Game của Tuán. Đọc phiếu 15.01. Tuán chọn B và C theo CX-061, chờ duyệt mẫu trước khi ghép UI. Trả lời bằng tiếng Việt.
 
 Mở đúng C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop, nhánh codex/tiep-quan-gd4-tich-hop. Đọc docs/TIEN-DO.md trước, rồi docs/BAN-GIAO-AI.md, AGENTS.md, CLAUDE.md, docs/TIEN-DO-TICH-HOP.md, docs/tasks/GD4-tich-hop.md và các quyết định liên quan trong docs/design/quyet-dinh-moi.md. Kiểm tra Git, worktree và quyền Studio của phiên này. Nếu không có quyền truy cập, báo cụ thể phần thiếu.
 

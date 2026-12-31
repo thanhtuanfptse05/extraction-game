@@ -156,3 +156,9 @@ Mã sau giữ nguyên theo nhánh nguồn. CX-018 ở đây thuộc riêng Menu 
 | CX-018 | 27/12/2026 | Duyệt riêng Pha 1. Cấp và xóa đồ chỉ với hồ sơ thử, thanh kéo gửi khi áp dụng, menu và cảnh báo giữ qua hồi sinh. Đổi phím Mini-HUD khi làm Pha 2. | “Duyệt Cổng 1, triển khai Pha 1.” | [Phiếu](../demos/GD4-menu-dev-v2.md) | |
 | CX-017 | 27/12/2026 | Giữ 4 tab, luồng từ món tới chỉnh số và khai báo trung tâm. Chia hai pha, rà soát lại Cổng 1. Chưa cho phép triển khai. | “Hướng thiết kế 4 tab, luồng "Từ vật phẩm → Chỉnh thông số" và kiến trúc khai báo trung tâm đã ổn, nhưng **chưa duyệt triển khai code ngay**.” “Cập nhật xong phiếu thiết kế theo đúng các mục trên rồi báo mình duyệt Cổng 1 (chưa sửa code game).” | [Cập nhật CX-016](../demos/GD4-menu-dev-v2.md) | |
 | CX-016 | 27/12/2026 | Yêu cầu thiết kế lại F4 để tự thử đồ và chỉnh số. Bố cục và phạm vi triển khai còn chờ duyệt. | “lấy được đồ để test rồi là chỉnh sửa các thứ” và “hiển thị, mô tả hết trong đấy rồi, biết đọc là chỉnh được chứ ko cần hỏi thêm AI.” | [Đề xuất F4 v2](../demos/GD4-menu-dev-v2.md) | |
+
+## CX-061 · 31/12/2026 · Hướng mỹ thuật nhóm 15
+
+> B. C. tham khảo từ ["Hãy bám sát giao diện 2 ảnh tham chiếu đính kèm và thực hi…](codex://threads/01a2b81c-7d3d-7df1-be90-a68932de2135)
+
+Tuán chọn thiết kế lại đồng bộ, dùng hai ảnh và bản đã làm ở nhánh ui-quay để đối chiếu. Tiếng Anh mặc định. [Phiếu 15.01](../demos/GD4-tich-hop-15.01.md) chờ duyệt bản xem trước. Chưa duyệt tích hợp hàng loạt.
