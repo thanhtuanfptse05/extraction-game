@@ -11,6 +11,7 @@ local QuestsConfig = require(ReplicatedStorage.Shared.Config.Quests)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local QuestsData = require(ReplicatedStorage.Shared.Data.Quests)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local FitScreen = require(script.Parent.FitScreen)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Widgets = require(script.Parent.QuestWidgets)
@@ -70,10 +71,12 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 		if state == nil then
 			return
 		end
-		local touch = InputMode.touchOnly()
+		local touch = InputMode.touchOnly() or gui.AbsoluteSize.X < 900
+		gui.ScreenInsets = if touch then Enum.ScreenInsets.DeviceSafeInsets else Enum.ScreenInsets.CoreUISafeInsets
 		local winW = if touch then 780 else 960
 		local winH = if touch then 356 else 560
 		local win = Widgets.window(backdrop, Text.get("quest.board.title"), winW, winH, callbacks.close)
+		FitScreen.window(win.root, gui)
 
 		-- Số dư ví trên header
 		local wallet = Instance.new("Frame")

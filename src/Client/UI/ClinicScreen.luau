@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MedicalConfig = require(ReplicatedStorage.Shared.Config.Medical)
 local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local FitScreen = require(script.Parent.FitScreen)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -138,8 +139,14 @@ local function button(
 	corner(main, 5)
 	pad(main, 0, 0, if text == "×" then 0 else 8, if text == "×" then 0 else 8)
 
-	local lbl = label(main, text, 13, textColor, true)
-	lbl.Size = UDim2.fromScale(1, 1)
+	local lbl = label(btn, text, 13, textColor, true)
+	lbl.ZIndex = topHi.ZIndex + 1
+	lbl.Position = UDim2.fromOffset(4, 0)
+	lbl.Size = UDim2.new(1, -8, 1, 0)
+	lbl.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = if text == "×" then 22 else 15
+	limit.Parent = lbl
 	lbl.AutomaticSize = Enum.AutomaticSize.None
 	lbl.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -281,7 +288,8 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 			return
 		end
 		local view = lastView
-		local touch = InputMode.touchOnly()
+		local touch = InputMode.touchOnly() or gui.AbsoluteSize.X < 900
+		gui.ScreenInsets = if touch then Enum.ScreenInsets.DeviceSafeInsets else Enum.ScreenInsets.CoreUISafeInsets
 		local winW = if touch then 760 else 860
 		local winH = if touch then 348 else 480
 
@@ -292,6 +300,7 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 		root.BackgroundTransparency = 1
 		U.Chassis(root, winW, winH + 12).Position = UDim2.fromOffset(0, -12)
 		root.Parent = modal
+		FitScreen.window(root, gui)
 
 		local header = Instance.new("Frame")
 		header.BackgroundTransparency = 1
@@ -511,10 +520,10 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 		right.Size = UDim2.new(0.42, -4, 1, 0)
 		corner(right, 7)
 		stroke(right, C.ink, 2)
-		pad(right, 10, 10, 12, 12)
+		pad(right, if touch then 6 else 10, if touch then 6 else 10, 12, 12)
 		right.Parent = content
 		local rLayout = Instance.new("UIListLayout")
-		rLayout.Padding = UDim.new(0, if touch then 3 else 8)
+		rLayout.Padding = UDim.new(0, if touch then 7 else 8)
 		rLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		rLayout.Parent = right
 
@@ -543,7 +552,7 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 			C.textSub,
 			true
 		)
-		comparison.Size = UDim2.new(1, 0, 0, if touch then 25 else 40)
+		comparison.Size = UDim2.new(1, 0, 0, if touch then 20 else 40)
 		comparison.TextWrapped = true
 		local canPay = #pickedIds > 0 and (view.money or 0) >= totalCost
 		local confirm = button(

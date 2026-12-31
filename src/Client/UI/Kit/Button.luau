@@ -90,6 +90,7 @@ function Button.create(options: Options): Button
 
 	local face = Instance.new("Frame")
 	face.Name = "Face"
+	face.AnchorPoint = Vector2.new(0.5, 0.5)
 	face.Size = UDim2.fromScale(1, 1)
 	face.ZIndex = 1
 	local base = Style.buttonColors(variant)
@@ -200,8 +201,9 @@ function Button.create(options: Options): Button
 		label.setColor(Color3.fromHex(look.text))
 
 		chipLabel.setColor(Color3.fromHex(look.text))
-		face.Position = UDim2.fromOffset(0, look.sink)
-		face.Size = UDim2.new(1, 0, 1, -look.sink)
+		local inset = if InputMode.touchOnly() then (if small then 3 else 2) else 0
+		face.Position = UDim2.new(0.5, 0, 0.5, look.sink / 2)
+		face.Size = UDim2.new(1, 0, 1, -look.sink - inset * 2)
 		chip.Visible = showChip()
 	end
 

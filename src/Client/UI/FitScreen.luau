@@ -50,4 +50,36 @@ function FitScreen.shrink(panel: GuiObject, gui: ScreenGui, margin: number)
 	watch(gui, update)
 end
 
+-- Windows with a 12-unit raised rim above the header. Disconnect on each redraw.
+function FitScreen.window(panel: Frame, gui: ScreenGui)
+	local fit = Instance.new("UIScale")
+	fit.Name = "FitScale"
+	fit.Parent = panel
+	local kit = gui:FindFirstChildOfClass("UIScale")
+	local function update()
+		local size = gui.AbsoluteSize
+		if size.X <= 0 or size.Y <= 0 then
+			return
+		end
+		local scale = if kit then math.max(kit.Scale, 0.01) else 1
+		fit.Scale = math.max(
+			0.01,
+			math.min(
+				1,
+				(size.X - 12) / (panel.Size.X.Offset * scale),
+				(size.Y - 12) / ((panel.Size.Y.Offset + 12) * scale)
+			)
+		)
+		panel.Position = UDim2.new(0.5, 0, 0.5, 6 * fit.Scale)
+	end
+	local resize = gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+	local change = if kit then kit:GetPropertyChangedSignal("Scale"):Connect(update) else nil
+	panel.Destroying:Once(function()
+		resize:Disconnect()
+		if change then
+			change:Disconnect()
+		end
+	end)
+	update()
+end
 return FitScreen

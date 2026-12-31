@@ -325,7 +325,7 @@ function Panels.items(
 	local query = field(content, "Search", 42, 1, "dev.search")
 	local group, selected, quantity = "all", Data.list[1], 1
 	local groupRow = DevBits.row("Groups", 2, 5, true, content)
-	local gridHeight = if host.compact then 80 else 220
+	local gridHeight = if host.compact then 74 else 220
 	local grid = scroll(content, "Items", gridHeight)
 	grid.LayoutOrder = 3
 	grid.BackgroundColor3 = require(script.Parent.UITheme).Palette.TrayWellBg

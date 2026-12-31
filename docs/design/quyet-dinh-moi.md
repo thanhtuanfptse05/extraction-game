@@ -211,3 +211,7 @@ Tiếp tục mẫu C theo CX-066. Giữ dữ liệu quầy, giá và điều ki�
 ## CX-070 · Font, chi tiết súng và ảnh giỏ hàng
 
 > sửa lại cả các font chữ tất cả phải giống nhau, đồng nhất hết chứ. tại sao bây giờ tôi thấy có mấy cái như kiểu là nó khác với các chữ cái khác ? rồi là cái mua vũ khí thì phần ảnh details thì nó lẽ ra phải hiện thị thêm 1 bảng bên phải nữa chứ, vì nếu người chơi phải bấm thêm vào cart thì mới biết thì nó kiểu bị khó cho nhiều người chơi vì ko có hướng dẫn gì cả ? sửa lại, và phần item trong cart cũng ko có ảnh nữa thì sao biết đang có gì, vì chơi game nhìn ảnh để nhận dạng nhanh và tiện lợi hơn nhiều.
+
+## CX-071 · Căn giữa nút và đồng bộ giao diện mobile
+
+> mấy cái nút thì cũng phải hiển thị căn giữa của cái đoạn của nó nữa hiện tại thì đang hơi bị lệch lên trên. xong thì rà soát và sửa đồng bộ toàn bộ UI mobile của game theo kiểu này luôn nhé, túi đồ, kho, trade, menu dev các thứ nữa. test trong Studio, cập nhật tiến độ và sao lưu rồi báo lại tôi.

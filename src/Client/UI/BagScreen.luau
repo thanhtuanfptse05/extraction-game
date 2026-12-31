@@ -288,28 +288,36 @@ local function header(parent: Instance, order: number, titleKey: string?): (Labe
 end
 
 -- Bảng có nội dung cuộn dọc; thanh cuộn nằm trong lề phải của bảng nên không che ô.
-local function scrollingPanel(name: string, width: number, parent: Instance): (Panel.Panel, ScrollingFrame)
-	local panel = Panel.create({ name = name, size = UDim2.fromOffset(width, PANEL_MAX), parent = parent })
-	panel.content.AutomaticSize = Enum.AutomaticSize.None
-	panel.content.Size = UDim2.fromScale(1, 1)
+local function scrollingPanel(name: string, width: number, parent: Instance)
+	local shell = Instance.new("Frame")
+	shell.Name = name
+	shell.Size = UDim2.fromOffset(width, PANEL_MAX)
+	shell.BackgroundTransparency = 1
+	shell.Parent = parent
+	local bar, body = U.Window(shell, width, PANEL_MAX, 27)
+	local heading = U.Label(bar, 18, 0, 208, 29, "", 22, Theme.Palette.TextLight)
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	local count = U.Label(bar, 230, 0, width - 248, 29, "", 17, Theme.Palette.TextLight)
+	count.TextXAlignment = Enum.TextXAlignment.Right
 	local scroller = Instance.new("ScrollingFrame")
 	scroller.Name = "Scroll"
 	scroller.BackgroundTransparency = 1
 	scroller.BorderSizePixel = 0
-	scroller.Size = UDim2.new(1, Tokens.size.panelPadding - 2, 1, 0)
+	scroller.Position = UDim2.fromOffset(8, 8)
+	scroller.Size = UDim2.new(1, -10, 1, -16)
 	scroller.CanvasSize = UDim2.new()
 	scroller.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	scroller.ScrollingDirection = Enum.ScrollingDirection.Y
 	scroller.ScrollBarThickness = 6
 	scroller.ScrollBarImageColor3 = Color3.fromHex(Tokens.color.outline)
 	scroller.VerticalScrollBarInset = Enum.ScrollBarInset.None
-	scroller.Parent = panel.content
+	scroller.Parent = body
 	local inner = Instance.new("UIPadding")
 	inner.PaddingRight = UDim.new(0, Tokens.size.panelPadding - 2)
 	inner.PaddingBottom = UDim.new(0, 8)
 	inner.Parent = scroller
 	listLayout(scroller, Tokens.size.panelHeaderGap)
-	return panel, scroller
+	return shell, scroller, heading, count
 end
 
 -- Hình thùng rác (bản vẽ GĐ2.6 bảng 1): nắp, quai, thân có ba vạch. `scale` 1 là cỡ khung lớn (48 × 56).
@@ -411,9 +419,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	row.Parent = overlay
 	listLayout(row, Panels.Gap, true)
 	local panels = Panels.create(row, overlay)
-	local col3Panel, col3Scroll = scrollingPanel("Other", 374, row)
-	col3Panel.instance.LayoutOrder = 3
-	col3Panel.instance.Visible = false
+	local col3Panel, col3Scroll, containerTitle, containerNote = scrollingPanel("Other", 374, row)
+	col3Panel.LayoutOrder = 3
+	col3Panel.Visible = false
 	local scrollers = { panels.quick, panels.pack, col3Scroll }
 
 	-- Lớp trên cùng: thẻ món, bóng món đang kéo, bảng tách.
@@ -808,7 +816,6 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local tabButtons: { TextButton } = {}
 	local tabTargets: { Instance } = {}
 
-	local containerTitle, containerNote = header(col3Scroll, 2, nil)
 	-- Trang bị của xác: hàng ô gọn 62 (đội đầu, giáp, túi ngực, balo, cận chiến), hai súng ở hàng dưới.
 	local bodyEquipFrame = frame("Equipment", 3, col3Scroll)
 	listLayout(bodyEquipFrame, CELL_GAP)
@@ -860,7 +867,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		Button.create({ name = "TakeAll", variant = "secondary", key = "loot.take_all", parent = takeAllRow })
 	takeAll.activated:Connect(callbacks.takeAll)
 	local containerZone: Target = { kind = "zone", zone = "container", active = false }
-	zones.container = { frame = col3Panel.instance, target = containerZone }
+	zones.container = { frame = col3Panel, target = containerZone }
 
 	local dropZone = panels.well
 	local dropStroke = dropZone:FindFirstChildOfClass("UIStroke")
@@ -878,10 +885,12 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	trashStrip.Name = "TrashStrip"
 	trashStrip.LayoutOrder = 9
 	trashStrip.BackgroundTransparency = 1
-	trashStrip.Size = UDim2.fromScale(1, 0)
+	trashStrip.Size = UDim2.new(1, -20, 0, 66)
+	trashStrip.AnchorPoint = Vector2.new(0, 1)
+	trashStrip.Position = UDim2.new(0, 10, 1, -8)
 	trashStrip.AutomaticSize = Enum.AutomaticSize.Y
 	trashStrip.Visible = false
-	trashStrip.Parent = col3Scroll
+	trashStrip.Parent = col3Scroll.Parent
 	local stripCorner = Instance.new("UICorner")
 	stripCorner.CornerRadius = UDim.new(0, size.cellCorner)
 	stripCorner.Parent = trashStrip
@@ -894,8 +903,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local stripPad = Instance.new("UIPadding")
 	stripPad.PaddingLeft = UDim.new(0, 16)
 	stripPad.PaddingRight = UDim.new(0, 16)
-	stripPad.PaddingTop = UDim.new(0, 12)
-	stripPad.PaddingBottom = UDim.new(0, 12)
+	stripPad.PaddingTop = UDim.new(0, 6)
+	stripPad.PaddingBottom = UDim.new(0, 6)
 	stripPad.Parent = trashStrip
 	local stripRow = listLayout(trashStrip, 14, true)
 	stripRow.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -934,7 +943,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	zones.trashStrip = { frame = trashStrip, stroke = stripStroke, target = trashTarget }
 	drag.register(trashStrip, trashTarget, false)
 
-	U.Button(overlay, "Close", 1164, 546, 40, 36, "×", Theme.Button.Danger, callbacks.close, 26)
+	local closePC = U.Button(overlay, "Close", 1164, 546, 40, 36, "×", Theme.Button.Danger, callbacks.close, 26)
+	local closeTouch =
+		U.Button(overlay, "CloseTouch", 1226, 0, 80, 76, "×", Theme.Button.Danger, callbacks.close, 46, 88)
 
 	-- Ô đang hiện của một vị trí (để đặt thẻ món cạnh nó).
 	local function cellOf(ref: Ref): GuiObject?
@@ -1161,14 +1172,15 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		dropTarget.active = container == nil and not atBase
 		trashTarget.active = atBase
 		panels.bin.Visible = container == nil
-		col3Panel.instance.Visible = container ~= nil
+		col3Panel.Visible = container ~= nil
 		bigTrash.Visible = atBase
 
 		trashStrip.Visible = atBase and container ~= nil
+		col3Scroll.Size = UDim2.new(1, -10, 1, if trashStrip.Visible then -90 else -16)
 		local idleTarget = if atBase then trashTarget else dropTarget
 		drag.register(panels.bin, idleTarget, false)
-		drag.register(col3Panel.instance, containerZone, false)
-		containerTitle.setKey(
+		drag.register(col3Panel, containerZone, false)
+		containerTitle.Text = Text.get(
 			if container then container.titleKey elseif atBase then "bag.trash.title" else "container.drop_chest"
 		)
 		local items: { [number]: Types.Stack } = if open and container then container.items else {}
@@ -1184,16 +1196,15 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			for _ in rackOpen.equipment do
 				onRack = true
 			end
-			containerNote.setKey(if onRack then "rack.on_rack" else "rack.empty")
+			containerNote.Text = Text.get(if onRack then "rack.on_rack" else "rack.empty")
 		elseif fixedCells then
-			containerNote.setKey("loot.cells_used", { used = Text.number(itemCount), total = Text.number(fixedCells) })
+			containerNote.Text =
+				Text.get("loot.cells_used", { used = Text.number(itemCount), total = Text.number(fixedCells) })
 		else
-			containerNote.setKey(
-				if opening then "bag.opening" elseif container then "loot.item_count" else nil,
-				{ count = Text.number(itemCount) }
-			)
+			containerNote.Text =
+				Text.get(if opening then "bag.opening" else "loot.item_count", { count = Text.number(itemCount) })
 		end
-		containerNote.instance.Visible = container ~= nil
+		containerNote.Visible = container ~= nil
 		local target = if container then container.target else nil
 		local isDropChest = target ~= nil and CollectionService:HasTag(target, "DropChest")
 		local isBody = open and container ~= nil and container.titleKey == "container.soldier_body"
@@ -1360,8 +1371,12 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		local width, height = root.AbsoluteSize.X / scale, root.AbsoluteSize.Y / scale
 		local wasCompact = compact
 		compact = width < COMPACT_BELOW or InputMode.touchOnly()
-		rowFit.Scale = math.max(0.01, math.min(width / 1344, height / 710))
-		panels.hints.Visible = not InputMode.touchOnly()
+		local mobile = InputMode.touchOnly() or root.AbsoluteSize.X < 900
+		closeTouch.Visible = mobile
+		closePC.Visible = not mobile
+		overlay.AnchorPoint = Vector2.new(if mobile then 0.54 else 0.5, 0.5)
+		rowFit.Scale = math.max(0.01, math.min(width / 1344, height / (if mobile then 566 else 710)))
+		panels.hints.Visible = not mobile
 
 		if compact ~= wasCompact and model and gui.Enabled then
 			render(model :: Model)

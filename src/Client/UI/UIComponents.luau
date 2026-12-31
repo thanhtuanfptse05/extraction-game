@@ -438,7 +438,12 @@ function U.Button(
 	b.Parent = root
 	local top = U.Frame(b, "TopHighlight", 0, 0, w, h - d, style.highlight, R.Button)
 	local face = U.Frame(b, "MainFace", 1, 2, w - 2, h - d - 2, style.face, R.Button - 1)
-	U.Label(face, 3, -1, w - 8, h - d, title, size or 24, style.text, T.Typography.Bold)
+	-- Center against the complete button, independently of lip depth.
+	local caption = U.Label(b, 4, 0, w - 8, h, title, size or 24, style.text, T.Typography.Bold)
+	caption.Name = "Caption"
+	caption.ZIndex = face.ZIndex + 1
+	caption.TextXAlignment = Enum.TextXAlignment.Center
+	caption.TextYAlignment = Enum.TextYAlignment.Center
 	-- Keep the hit target stationary while the visible face moves on press.
 	local inputButton = b
 	if touchHeight and touchHeight > h then

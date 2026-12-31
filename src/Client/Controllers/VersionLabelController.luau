@@ -21,7 +21,7 @@ function VersionLabelController:Start()
 	gui.Name = "VersionLabel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 64 -- Below MerchantShop so the version cannot cover prices or gun stats.
+	gui.DisplayOrder = 19 -- Under inventory, trade, quests, Dev and vendor windows.
 	-- Chữ đã được dịch qua Text.get; tắt dịch tự động của Roblox để không dịch hai lần.
 	gui.AutoLocalize = false
 

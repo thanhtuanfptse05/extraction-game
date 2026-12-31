@@ -139,8 +139,10 @@ local function button(
 	corner(main, 5)
 	pad(main, 0, 0, 10, 10)
 
-	local lbl = label(main, text, 13, textColor, true)
-	lbl.Size = UDim2.fromScale(1, 1)
+	local lbl = label(btn, text, 13, textColor, true)
+	lbl.ZIndex = topHi.ZIndex + 1
+	lbl.Size = UDim2.new(1, -8, 1, 0)
+	lbl.Position = UDim2.fromOffset(4, 0)
 	lbl.AutomaticSize = Enum.AutomaticSize.None
 	lbl.TextScaled = true
 	local limit = Instance.new("UITextSizeConstraint")
@@ -176,6 +178,10 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 
 	local lastView: any = nil
 	local pickerOpen = false
+	local lastCompact: boolean? = nil
+	local function compact()
+		return InputMode.touchOnly() or gui.AbsoluteSize.X < 900
+	end
 
 	local function clear(parent: Instance)
 		for _, child in parent:GetChildren() do
@@ -189,9 +195,11 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		if not gui.Enabled or view == nil then
 			return
 		end
-		local touch = InputMode.touchOnly()
-		local winW = if touch then 790 else 960
-		local winH = if touch then 360 else 560
+		local touch = compact()
+		lastCompact = touch
+		gui.ScreenInsets = if touch then Enum.ScreenInsets.DeviceSafeInsets else Enum.ScreenInsets.CoreUISafeInsets
+		local winW = if touch then 724 else 960
+		local winH = if touch then 402 else 560
 
 		local root = Instance.new("Frame")
 		root.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -210,7 +218,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		fit.Parent = root
 		local function resize()
 			local size = backdrop.AbsoluteSize / kitScale.Scale
-			fit.Scale = math.max(0.01, math.min(1, size.X / (winW + 24), size.Y / (winH + 40)))
+			fit.Scale = math.max(0.01, math.min(1, size.X / (winW + 24), size.Y / (winH + (if touch then 26 else 40))))
 		end
 		local link = backdrop:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 		root.Destroying:Once(function()
@@ -221,7 +229,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 
 		local header = Instance.new("Frame")
 		header.BackgroundTransparency = 1
-		header.Size = UDim2.new(1, 0, 0, 46)
+		header.Size = UDim2.new(1, 0, 0, if touch then 52 else 46)
 		header.Parent = root
 		pad(header, 6, 6, 14, 10)
 
@@ -268,7 +276,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		closeBtn.LayoutOrder = 2
 		closeBtn.Name = "CloseTrade"
 		closeBtn.AutomaticSize = Enum.AutomaticSize.None
-		closeBtn.Size = UDim2.fromOffset(30, 30)
+		closeBtn.Size = if touch then UDim2.fromOffset(46, 38) else UDim2.fromOffset(30, 30)
 
 		local body = Instance.new("Frame")
 		body.BackgroundTransparency = 1
@@ -328,7 +336,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			local gridFrame = Instance.new("Frame")
 			gridFrame.BackgroundTransparency = 1
 			gridFrame.Position = UDim2.fromOffset(0, 34)
-			gridFrame.Size = UDim2.new(1, 0, 1, -92)
+			gridFrame.Size = UDim2.new(1, 0, 1, if touch then -106 else -92)
 			gridFrame.Parent = col
 			local grid = Instance.new("UIGridLayout")
 			grid.CellPadding = UDim2.fromOffset(6, 6)
@@ -350,7 +358,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					stroke(cell, C.ink, 2)
 					cell.LayoutOrder = slotIndex
 					cell.Parent = gridFrame
-					local side = if touch then 29 else 84
+					local side = if touch then 35 else 84
 					local pic = U.ItemSlot(cell, 0, 0, side, Bag.viewOf(entry), 0, false, true)
 					pic.AnchorPoint = Vector2.new(0.5, 0)
 					pic.Position = UDim2.new(0.5, 0, 0, 1)
@@ -412,14 +420,14 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			cashRow.BorderSizePixel = 0
 			cashRow.AnchorPoint = Vector2.new(0, 1)
 			cashRow.Position = UDim2.new(0, 0, 1, -22)
-			cashRow.Size = UDim2.new(1, 0, 0, 28)
+			cashRow.Size = UDim2.new(1, 0, 0, if touch then 42 else 28)
 			corner(cashRow, 5)
 			stroke(cashRow, C.ink, 1.5)
 			pad(cashRow, 0, 0, 8, 6)
 			cashRow.Parent = col
 
 			local cLbl = label(cashRow, `{Text.get("trade.cash_offer")}: {Text.number(cash)}`, 11, C.textDark, true)
-			U.Coin(cashRow, 0, 6, 16)
+			U.Coin(cashRow, 0, if touch then 13 else 6, 16)
 			cLbl.Position = UDim2.fromOffset(20, 0)
 			cLbl.Size = UDim2.new(if isMine then 0.55 else 1, -20, 1, 0)
 
@@ -428,7 +436,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 				cBtns.BackgroundTransparency = 1
 				cBtns.AnchorPoint = Vector2.new(1, 0.5)
 				cBtns.Position = UDim2.fromScale(1, 0.5)
-				cBtns.Size = UDim2.new(0.45, 0, 0, 22)
+				cBtns.Size = UDim2.new(0.45, 0, 0, if touch then 36 else 22)
 				cBtns.Parent = cashRow
 				local cl = Instance.new("UIListLayout")
 				cl.FillDirection = Enum.FillDirection.Horizontal
@@ -440,10 +448,10 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					b.AutoLocalize = false
 					b.BackgroundColor3 = C.tray
 					b.BorderSizePixel = 0
-					b.Size = UDim2.fromOffset(0, 22)
+					b.Size = UDim2.fromOffset(if touch then 44 else 0, if touch then 36 else 22)
 					b.AutomaticSize = Enum.AutomaticSize.X
 					b.TextColor3 = C.textDark
-					b.TextSize = 10
+					b.TextSize = if touch then 14 else 10
 					b.FontFace = Font.new(Tokens.font.family, Enum.FontWeight.ExtraBold)
 					b.Text = lblText
 					corner(b, 4)
@@ -608,7 +616,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			local bar, contents = U.Window(pop, 440, 330, 38)
 			U.Label(bar, 18, 0, 330, 36, Text.get("trade.picker.title"), 21, C.textLight).TextXAlignment =
 				Enum.TextXAlignment.Left
-			U.Button(bar, "ClosePicker", 384, 0, 36, 34, "×", T.Button.Danger, function()
+			U.Button(bar, "ClosePicker", 380, 2, 40, 34, "×", T.Button.Danger, function()
 				pickerOpen = false
 				render()
 			end, 24)
@@ -640,22 +648,27 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					callbacks.addItem(item.uid)
 				end)
 				local face = row:FindFirstChild("FaceButton", true) or row
-				local art = U.ItemSlot(face, 6, 2, 47, Bag.viewOf(item), 0, false, true)
+				local art = U.ItemSlot(face, 6, 5, 47, Bag.viewOf(item), 0, false, true)
 				local edge = art:FindFirstChildOfClass("UIStroke")
 				if edge then
 					edge.Enabled = false
 				end
-				U.Label(face, 60, 4, 215, 42, name .. " ×" .. Text.number(item.count), 15, C.textDark).TextXAlignment =
+				U.Label(face, 60, 8, 215, 42, name .. " ×" .. Text.number(item.count), 15, C.textDark).TextXAlignment =
 					Enum.TextXAlignment.Left
-				U.Money(face, 280, 4, 97, 42, item.value or 0, 16, C.textDark, Enum.TextXAlignment.Right)
+				U.Money(face, 280, 8, 97, 42, item.value or 0, 16, C.textDark, Enum.TextXAlignment.Right)
 			end
 		end
 	end
 
-	InputMode.onChanged(function()
-		if gui.Enabled then
+	-- A keyboard prompt followed by a tap must not destroy the button under the finger.
+	local function checkMode()
+		if gui.Enabled and lastCompact ~= compact() then
 			render()
 		end
+	end
+	InputMode.onChanged(checkMode)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		task.defer(checkMode)
 	end)
 	return {
 		show = function(view: any)

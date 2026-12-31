@@ -24,7 +24,7 @@ local UIState = require(script.Parent.UIState)
 local SCREEN = "dev_menu"
 local MENU_SCREEN = { SCREEN }
 local PC = { width = 640, height = 850, right = 24, margin = 22 }
-local PHONE = { width = 500, height = 342, right = 8, margin = 6 }
+local PHONE = { width = 500, height = 366, right = 8, margin = 6 }
 -- Nút mở và nhãn nhỏ (TẠM): dưới nút balo của cụm cảm ứng; trên PC nhãn nằm trên cụm trạng thái góc dưới trái.
 local GEAR = { x = 224, y = 78, size = 44 }
 local TAG_PHONE = { x = 275, y = 88 }
@@ -134,7 +134,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		if section == nil then
 			return
 		end
-		local compact = InputMode.touchOnly()
+		local compact = InputMode.touchOnly() or (gui.AbsoluteSize.X > 0 and gui.AbsoluteSize.X < 900)
 		local look = if compact then PHONE else PC
 		local panel = Panel.create({
 			name = "Panel",
@@ -159,7 +159,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			actions.Name = "HeaderActions"
 			actions.BackgroundTransparency = 1
 			actions.LayoutOrder = 2
-			actions.Size = UDim2.fromOffset(0, 36)
+			actions.Size = UDim2.fromOffset(0, if compact then 44 else 36)
 			actions.AutomaticSize = Enum.AutomaticSize.X
 			actions.Parent = header
 			local buttons = Instance.new("UIListLayout")
@@ -169,9 +169,21 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			buttons.Padding = UDim.new(0, 12)
 			buttons.Parent = actions
 			slot.Parent = actions
-			local closeButton = U.Button(actions, "CloseMenu", 0, 0, 38, 35, "×", T.Button.Danger, function()
-				menu.setOpen(false)
-			end, 24)
+			local closeButton = U.Button(
+				actions,
+				"CloseMenu",
+				0,
+				0,
+				if compact then 44 else 38,
+				if compact then 36 else 35,
+				"×",
+				T.Button.Danger,
+				function()
+					menu.setOpen(false)
+				end,
+				24,
+				if compact then 44 else nil
+			)
 			closeButton.LayoutOrder = 3
 			headerSlot = slot
 		end

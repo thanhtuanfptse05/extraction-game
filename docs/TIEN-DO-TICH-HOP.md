@@ -12,7 +12,7 @@ Cập nhật 31/12/2026, 12:53 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 **86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
-[CX-070 · Builder Sans, bảng thông số súng và ảnh giỏ](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, PC, iPhone 7 và 17 Pro giả lập. 909/909 Lune, 1.776 khóa. Chờ điện thoại thật. Chưa sang 16.01.
+[CX-071 · Căn giữa nút và đồng bộ giao diện mobile](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, PC, iPhone 7 và 17 Pro giả lập. 909/909 Lune, 1.776 khóa. Chờ điện thoại thật. Chưa sang 16.01.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 
@@ -173,6 +173,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 14:44 | 15.03 | CX-071 · Căn nút, kho mẫu C, thử chuyển đồ hai chiều, Trade, Dev, nhiệm vụ, phòng khám, Settings và Raid. 909/909. Chờ máy thật |
 | 31/12/2026, 14:28 | 15.03 | CX-070 · Builder Sans, chỉ số súng cạnh ảnh và ảnh giỏ hàng. 909/909. Chờ máy thật |
 | 31/12/2026, 14:20 | 15.03 | CX-069 · Thu nút mobile, tách vùng chạm, giữ ảnh khi báo giao dịch. 908/908. Chờ máy thật |
 | 31/12/2026, 14:14 | 15.03 | CX-068 · Lọc ngay trên lưới. Studio PC, iPhone 7 và 17 Pro giả lập. 908/908. Chờ máy thật |
@@ -305,6 +306,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026 | 6d0db2d | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | ../BACKUP-EXTRACTION/14.01-6d0db2d.bundle (cần 2ed7c2a) |
 | 31/12/2026 | de97202 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | ../BACKUP-EXTRACTION/14.02-de97202.bundle (cần 6d0db2d) |
 | 31/12/2026 | f051fc6 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override | ../BACKUP-EXTRACTION/14.03-f051fc6.bundle (cần de97202) |
+| 31/12/2026 | ee598126 | 15.03 | CX-070 | ../BACKUP-EXTRACTION/15.03-font-ee598126.bundle (cần da07fd24) |
 | 31/12/2026 | da07fd24 | 15.03 | CX-069 | ../BACKUP-EXTRACTION/15.03-mobile-da07fd24.bundle (cần cdaf4388) |
 | 31/12/2026 | cdaf4388 | 15.03 | CX-068 | ../BACKUP-EXTRACTION/15.03-filter-cdaf4388.bundle (cần ec932f26) |
 | 31/12/2026 | ec932f26 | 15.03 | CX-067 | ../BACKUP-EXTRACTION/15.03-UI-ec932f26.bundle (cần f13fde79) |

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local QuestsData = require(ReplicatedStorage.Shared.Data.Quests)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local FitScreen = require(script.Parent.FitScreen)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Widgets = require(script.Parent.QuestWidgets)
@@ -64,10 +65,12 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 		if state == nil then
 			return
 		end
-		local touch = InputMode.touchOnly()
+		local touch = InputMode.touchOnly() or gui.AbsoluteSize.X < 900
+		gui.ScreenInsets = if touch then Enum.ScreenInsets.DeviceSafeInsets else Enum.ScreenInsets.CoreUISafeInsets
 		local winW = if touch then 760 else 860
 		local winH = if touch then 350 else 500
 		local win = Widgets.window(backdrop, Text.get("quest.journal.title"), winW, winH, callbacks.close)
+		FitScreen.window(win.root, gui)
 
 		local entries: { any } = state.entries or {}
 		local activeList: { any } = {}

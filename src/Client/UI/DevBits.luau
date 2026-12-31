@@ -99,8 +99,10 @@ function DevBits.chip(options: {
 		color = INK,
 		parent = button,
 	})
-	label.instance.AnchorPoint = Vector2.new(0, 0.5)
-	label.instance.Position = UDim2.fromScale(0, 0.5)
+	label.instance.TextXAlignment = Enum.TextXAlignment.Center
+	label.instance.TextYAlignment = Enum.TextYAlignment.Center
+	label.instance.AutomaticSize = Enum.AutomaticSize.X
+	label.instance.Size = UDim2.fromScale(0, 1)
 	local function paint()
 		local base = if active
 			then P.BtnSecondary

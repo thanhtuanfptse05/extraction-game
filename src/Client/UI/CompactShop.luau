@@ -31,7 +31,7 @@ function Compact.draw(
 		head,
 		"Switch",
 		16,
-		9,
+		10,
 		144,
 		40,
 		tr(key) .. (if showCart then "" else " (" .. Text.number(#view.tray) .. ")"),
@@ -42,7 +42,7 @@ function Compact.draw(
 		18,
 		52
 	)
-	U.Button(head, "Close", 172, 9, 48, 40, "×", B.Danger, close, 26, 52)
+	U.Button(head, "Close", 172, 10, 48, 40, "×", B.Danger, close, 26, 52)
 	local wallet = U.HeaderPill(body, "Wallet", 9, 7, 202, 31)
 	U.Label(wallet, 4, 0, 80, 31, tr("wallet"), 16, P.TextLight)
 	U.Money(wallet, 84, 0, 113, 31, view.money, 18, P.BtnSecondary, Enum.TextXAlignment.Right)

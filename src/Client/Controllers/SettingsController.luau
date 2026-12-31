@@ -128,7 +128,7 @@ function SettingsController:Start()
 			return
 		end
 		backing:ClearAllChildren()
-		U.Window(backing, math.round(size.X), math.round(size.Y), 34, true)
+		U.Window(backing, math.round(size.X), math.round(size.Y), 44, true)
 	end
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
@@ -146,7 +146,7 @@ function SettingsController:Start()
 	end
 	outline(openBtn)
 	local title = Instance.new("TextLabel")
-	title.Position = UDim2.fromOffset(18, 19)
+	title.Position = UDim2.fromOffset(18, 26)
 	title.Size = UDim2.fromOffset(220, 28)
 	title.BackgroundTransparency = 1
 	title.Font = Enum.Font.BuilderSansBold
@@ -158,8 +158,8 @@ function SettingsController:Start()
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -16, 0, 19)
-	closeBtn.Size = UDim2.fromOffset(80, 28)
+	closeBtn.Position = UDim2.new(1, -16, 0, 22)
+	closeBtn.Size = UDim2.fromOffset(84, 36)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(201, 55, 55)
 	closeBtn.BorderSizePixel = 0
 	closeBtn.Font = Enum.Font.BuilderSansBold
@@ -173,8 +173,8 @@ function SettingsController:Start()
 	outline(closeBtn)
 
 	local scroll = Instance.new("ScrollingFrame")
-	scroll.Position = UDim2.fromOffset(18, 70)
-	scroll.Size = UDim2.new(1, -36, 1, -128)
+	scroll.Position = UDim2.fromOffset(18, 80)
+	scroll.Size = UDim2.new(1, -36, 1, -146)
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -190,7 +190,7 @@ function SettingsController:Start()
 	local resetBtn = Instance.new("TextButton")
 	resetBtn.AnchorPoint = Vector2.new(0, 1)
 	resetBtn.Position = UDim2.new(0, 18, 1, -16)
-	resetBtn.Size = UDim2.fromOffset(160, 32)
+	resetBtn.Size = UDim2.fromOffset(160, 40)
 	resetBtn.BackgroundColor3 = Color3.new(1, 1, 1)
 	resetBtn.BorderSizePixel = 0
 	resetBtn.Font = Enum.Font.BuilderSansBold
@@ -224,7 +224,7 @@ function SettingsController:Start()
 	local function addStepper(order: number, labelText: string, onDelta: (number) -> ())
 		local row = Instance.new("Frame")
 		row.LayoutOrder = order
-		row.Size = UDim2.new(1, -8, 0, 32)
+		row.Size = UDim2.new(1, -8, 0, 44)
 		row.BackgroundColor3 = Color3.fromHex("E1DDD1")
 		row.BorderSizePixel = 0
 		row.Parent = scroll
@@ -234,7 +234,7 @@ function SettingsController:Start()
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Position = UDim2.fromOffset(10, 0)
-		lbl.Size = UDim2.new(1, -92, 1, 0)
+		lbl.Size = UDim2.new(1, -118, 1, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 12
@@ -245,8 +245,8 @@ function SettingsController:Start()
 
 		local minus = Instance.new("TextButton")
 		minus.AnchorPoint = Vector2.new(1, 0.5)
-		minus.Position = UDim2.new(1, -44, 0.5, 0)
-		minus.Size = UDim2.fromOffset(32, 24)
+		minus.Position = UDim2.new(1, -56, 0.5, 0)
+		minus.Size = UDim2.fromOffset(44, 36)
 		minus.BackgroundColor3 = Color3.new(1, 1, 1)
 		minus.BorderSizePixel = 0
 		minus.Font = Enum.Font.BuilderSansBold
@@ -262,7 +262,7 @@ function SettingsController:Start()
 		local plus = Instance.new("TextButton")
 		plus.AnchorPoint = Vector2.new(1, 0.5)
 		plus.Position = UDim2.new(1, -6, 0.5, 0)
-		plus.Size = UDim2.fromOffset(32, 24)
+		plus.Size = UDim2.fromOffset(44, 36)
 		plus.BackgroundColor3 = Color3.new(1, 1, 1)
 		plus.BorderSizePixel = 0
 		plus.Font = Enum.Font.BuilderSansBold
@@ -279,7 +279,7 @@ function SettingsController:Start()
 	local function addToggle(order: number, labelText: string, value: boolean, onToggle: () -> ())
 		local row = Instance.new("Frame")
 		row.LayoutOrder = order
-		row.Size = UDim2.new(1, -8, 0, 32)
+		row.Size = UDim2.new(1, -8, 0, 44)
 		row.BackgroundColor3 = Color3.fromHex("E1DDD1")
 		row.BorderSizePixel = 0
 		row.Parent = scroll
@@ -289,7 +289,7 @@ function SettingsController:Start()
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Position = UDim2.fromOffset(10, 0)
-		lbl.Size = UDim2.new(1, -92, 1, 0)
+		lbl.Size = UDim2.new(1, -118, 1, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 12
@@ -301,7 +301,7 @@ function SettingsController:Start()
 		local btn = Instance.new("TextButton")
 		btn.AnchorPoint = Vector2.new(1, 0.5)
 		btn.Position = UDim2.new(1, -6, 0.5, 0)
-		btn.Size = UDim2.fromOffset(70, 24)
+		btn.Size = UDim2.fromOffset(94, 36)
 		btn.BackgroundColor3 = if value then Color3.fromRGB(47, 138, 86) else Color3.fromRGB(110, 62, 62)
 		btn.BorderSizePixel = 0
 		btn.Font = Enum.Font.BuilderSansBold
@@ -423,7 +423,7 @@ function SettingsController:Start()
 		-- Nút chuyển ngôn ngữ en/vi
 		local langBtn = Instance.new("TextButton")
 		langBtn.LayoutOrder = order
-		langBtn.Size = UDim2.new(1, -8, 0, 32)
+		langBtn.Size = UDim2.new(1, -8, 0, 44)
 		langBtn.BackgroundColor3 = P.BtnSecondary
 		langBtn.BorderSizePixel = 0
 		langBtn.Font = Enum.Font.BuilderSansBold
@@ -448,7 +448,7 @@ function SettingsController:Start()
 			for _, action in SettingsConfig.rebindable do
 				local kbBtn = Instance.new("TextButton")
 				kbBtn.LayoutOrder = order
-				kbBtn.Size = UDim2.new(1, -8, 0, 28)
+				kbBtn.Size = UDim2.new(1, -8, 0, 40)
 				kbBtn.BackgroundColor3 = if listeningAction == action
 					then Color3.fromRGB(201, 143, 20)
 					else Color3.fromHex("E1DDD1")

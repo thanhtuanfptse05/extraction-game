@@ -66,3 +66,21 @@ Studio cục bộ, PlaceId 0, kho giả. Phát hiện VersionLabel dùng Montser
 iPhone 17 Pro giả lập mở quầy với Cart (0), Glock 17 hiện 14 / 380 / 17. iPhone 7 chọn AK-47 hiện 25 / 420 / 30. Giỏ có ảnh Glock và AK. Gỡ Glock, thêm kính, tổng 730 B, ví 1.950 còn 1.220 B. Khay bán hiện ảnh AK, giá 290 B, thử gỡ. Trả giả lập về mặc định, xóa bản sao. Đạt 909/909 bài Lune, StyLua và Selene, 63 dịch vụ mỗi place, 1.776 khóa dịch. Chưa publish.
 
 [Open17](bang-chung/GD4-15.03-UI/Open17.jpg) · [Icons17](bang-chung/GD4-15.03-UI/Icons17.jpg) · [Details7](bang-chung/GD4-15.03-UI/Details7.jpg) · [Icons7](bang-chung/GD4-15.03-UI/Icons7.jpg) · [Tray17](bang-chung/GD4-15.03-UI/Tray17.jpg) · [DetailsPC](bang-chung/GD4-15.03-UI/DetailsPC.jpg) · [FontsRaid](bang-chung/GD4-15.03-UI/FontsRaid.jpg)
+
+## CX-071 · Căn giữa và đồng bộ mobile
+
+Codex · nền ee598126 · tiếp tục khung C CX-066 và [phân cấp nút CX-069](bang-chung/GD4-15.03-UI/Buttons17.jpg) theo CX-043. Phạm vi giao diện client và kiểm thử. Nút dùng chung căn chữ giữa toàn bộ chiều cao, giữ vùng chạm. Kho cùng khung với túi và trang bị, tiêu đề cố định. Đặt nút đóng ngoài lưới. Trade ưu tiên hai cột, các ô và tiền không chồng nhau. Menu Dev giữ hàng chính lớn hơn nhóm con. Kiểm Studio cục bộ, kho giả. Không đổi logic giao dịch.
+
+### Kiểm tra CX-071
+
+- Base và Raid cục bộ, PlaceId 0, bốn chỗ truy cập kho bị chặn, không lưu thật. iPhone 7 và iPhone 17 Pro giả lập ngang, kiểm thêm kho PC.
+- Chín nhãn nút quầy cùng tâm với vùng nút ở trạng thái nghỉ, sai lệch đo được 0 trên hai trục. Giữ vùng chạm tách khỏi mặt nút. Kiểm nhóm chính, nhóm con và Quick tests trong Dev.
+- Túi và kho dùng khung cùng mẫu. Kho cuộn độc lập giữa tiêu đề và vùng xóa. Kéo món y tế sang kho rồi về, số ô kho 0 → 1 → 0. Thử kéo Gun 2 lúc balo trống không thay đổi, chưa xác nhận có món thật ở ô đó.
+- Trade giữ khung mobile sau khi dùng phím. Thử bấm +100 sau mở, chọn Glock 17 và hủy. Không kiểm giao dịch hai người thật. Chỉnh Settings, bảng nhiệm vụ, nhật ký và phòng khám, kiểm nút đóng và giới hạn màn hình. Có kiểm HUD và túi Raid. Chưa kiểm mọi trạng thái, ngôn ngữ và kích cỡ thiết bị.
+- Lune 909/909, 113 tệp. StyLua và Selene đạt. Base và Raid đúng vai, 63 dịch vụ mỗi place, 1.776 khóa. Trả giả lập về mặc định và dọn QA71. Chưa publish, chờ máy thật.
+
+Túi và kho · [Bag71](bang-chung/GD4-15.03-UI/Bag71.jpg) · [Stash71](bang-chung/GD4-15.03-UI/Stash71.jpg) · [Scroll71](bang-chung/GD4-15.03-UI/Scroll71.jpg) · [Moved71](bang-chung/GD4-15.03-UI/Moved71.jpg) · [Back71](bang-chung/GD4-15.03-UI/Back71.jpg) · [PCStash71](bang-chung/GD4-15.03-UI/PCStash71.jpg)
+
+Giao dịch và Dev · [Shop71](bang-chung/GD4-15.03-UI/Shop71.jpg) · [Trade17](bang-chung/GD4-15.03-UI/Trade17.jpg) · [Cash71](bang-chung/GD4-15.03-UI/Cash71.jpg) · [Pick17](bang-chung/GD4-15.03-UI/Pick17.jpg) · [Dev71](bang-chung/GD4-15.03-UI/Dev71.jpg) · [DevQuick](bang-chung/GD4-15.03-UI/DevQuick.jpg)
+
+Các màn khác · [Quest71](bang-chung/GD4-15.03-UI/Quest71.jpg) · [Journal71](bang-chung/GD4-15.03-UI/Journal71.jpg) · [Clinic71](bang-chung/GD4-15.03-UI/Clinic71.jpg) · [Settings71](bang-chung/GD4-15.03-UI/Settings71.jpg) · [Raid17](bang-chung/GD4-15.03-UI/Raid17.jpg) · [RaidBag71](bang-chung/GD4-15.03-UI/RaidBag71.jpg)

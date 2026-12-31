@@ -51,7 +51,7 @@ function Materials.render(
 		local host = U.Frame(root, view.id, 0, 0, 420, 392, P.ChassisBg)
 		host.BackgroundTransparency = 1
 		stockHead, stock = U.Window(host, 420, 392, 56)
-		U.Label(stockHead, 14, 4, 190, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
+		U.Label(stockHead, 14, 6, 190, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
 			Enum.TextXAlignment.Left
 	else
 		stockHead, stock = window(root, view.id, 0, 514)
@@ -69,7 +69,7 @@ function Materials.render(
 	end
 	local size = if small then 40 else 38
 	local right = if small then 406 else 494
-	local y = if small then 9 else 4
+	local y = if small then 10 else 4
 	U.Button(stockHead, "Previous", right - size * 2 - 90, y, size, size, "‹", B.Neutral, function()
 		go(-1)
 	end, 26, if small then 52 else nil)

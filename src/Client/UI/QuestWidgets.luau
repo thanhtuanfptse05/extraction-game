@@ -156,10 +156,16 @@ function Widgets.button(parent: Instance, text: string, tone: ButtonTone, height
 	local inset = if text == "×" then 0 else 10
 	Widgets.pad(face, 0, 0, inset, inset)
 
-	local lbl = Widgets.label(face, text, if text == "×" then 20 else 13, palette.text, true)
+	local lbl = Widgets.label(btn, text, if text == "×" then 20 else 13, palette.text, true)
 	lbl.Name = "Title"
+	lbl.ZIndex = hi.ZIndex + 1
+	lbl.TextScaled = true
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = if text == "×" then 21 else 14
+	cap.Parent = lbl
 	lbl.TextXAlignment = Enum.TextXAlignment.Center
-	lbl.Size = UDim2.fromScale(1, 1)
+	lbl.Size = UDim2.new(1, -8, 1, 0)
+	lbl.Position = UDim2.fromOffset(4, 0)
 
 	if tone ~= "disabled" then
 		btn.Activated:Connect(onClick)
