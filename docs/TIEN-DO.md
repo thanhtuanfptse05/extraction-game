@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+[CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Chờ Tuán duyệt bản vẽ PC và mobile. Inspect chỉ cho súng và 14 món sưu tầm cấp 7. Chưa sửa game.
+
 [DEV-05 · GLB hòm xác Bản 4](tasks/GD5-hom-xac-GLB-Dev.md) chờ kiểm riêng trên Dev. Tiếng Anh là ngôn ngữ chính.
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)

@@ -1,5 +1,7 @@
 # Tiếp quản Extraction Game · 31/12/2026 · sau CX-072
 
+[CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Chờ Tuán duyệt bản vẽ PC và mobile. Inspect chỉ cho súng và 14 món sưu tầm cấp 7. Chưa sửa game.
+
 **Đọc từ đây khi chỉ nhận được lời nhắn tiếp quản.** Làm việc bằng tiếng Việt với Tuán. Game mặc định tiếng Anh, giữ khóa dịch EN/VI và khả năng đổi ngôn ngữ. Không cần lịch sử chat hoặc ảnh đính kèm từ phiên cũ.
 
 ## Trạng thái và việc phải làm ngay

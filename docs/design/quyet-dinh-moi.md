@@ -225,3 +225,11 @@ Tiếp tục mẫu C theo CX-066. Giữ dữ liệu quầy, giá và điều ki�
 > Ẩn hẳn Menu Dev trên điện thoại
 
 Giữ mẫu C và giới hạn 15.03 theo CX-066. Giữ Menu Dev trên PC.
+
+## CX-073 · Thẻ tương tác và phạm vi Inspect
+
+> ngoài ra trên cả bản Mobile và PC thì nút tương tác item và súng chưa được chỉnh sửa lại, nút inspect item và cả súng trên mobile tôi nhớ là còn chưa được thêm vào nữa.
+
+> Chỉ thêm Inspect cho 14 món sưu tầm cấp 7 và súng
+
+Chốt phạm vi Inspect. [Vị trí nút và thẻ tương tác](../demos/GD4-tich-hop-15.03-Inspect.md) đang chờ duyệt. Chưa thay mã chạy.
