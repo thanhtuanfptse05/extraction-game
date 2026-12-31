@@ -272,8 +272,19 @@ return function(t)
 			"ok"
 		)
 		t.eq(Quests.hasQuestItem(inv, data.chests, data.mailbox, qItem.id, "item_quest_beacon"), true)
-		-- Mang đồ vào khu -> hoàn thành
-		Quests.recordProgress(data, "quest_item", { zoneId = "quest_zone", inv = inv })
+		-- Chỉ tiêu hao một lần khi đã giữ xong.
+		t.eq(Quests.canPlace(data, inv), true)
+		t.eq(
+			runTx(data, inv, "quest_place", function(tx)
+				return Quests.placeBeacon(tx, data, inv, "map08_new")
+			end),
+			"ok"
+		)
+		t.eq(Quests.canPlace(data, inv), false)
+		t.eq(Quests.hasQuestItem(inv, data.chests, data.mailbox, qItem.id, "item_quest_beacon"), false)
+		t.eq(runTx(data, inv, "reclaim_after", function(tx)
+			return Quests.reclaimItem(tx, data, inv, qItem, Items.byId, InventoryConfig.baseCells)
+		end) == "ok", false)
 		t.eq(Quests.status(data, qItem, NOW_DAY1, inv), "ready")
 		t.eq(
 			runTx(data, inv, "claim_qitem", function(tx)

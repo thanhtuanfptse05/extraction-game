@@ -437,7 +437,7 @@ function Quests.reclaimItem(
 	baseCells: number
 ): (boolean, string?)
 	local q = ensureQuests(data)
-	if q.active[def.id] == nil or def.questItemGrant == nil then
+	if q.active[def.id] == nil or def.questItemGrant == nil or Quests.isReady(data, def, inv) then
 		return false, "not_applicable"
 	end
 	if Quests.hasQuestItem(inv, data.chests, data.mailbox, def.id, def.questItemGrant.id) then
@@ -640,6 +640,44 @@ function Quests.recordProgress(
 end
 
 -- Khi người chơi rút an toàn: tính phần đồ nhặt mới từ trận (chặn mua ở NPC mang vào rồi rút) + cộng mục tiêu rút.
+-- CX-030: chỉ thiết bị đang mang đúng nhiệm vụ, không lấy từ kho hay hộp thư.
+function Quests.canPlace(data: Profile.Data, inv: Types.Inventory?): boolean
+	local def = QuestsData.byId.q_sample_qitem
+	local grant = def.questItemGrant
+	return grant ~= nil
+		and data.quests.active[def.id] ~= nil
+		and not Quests.isReady(data, def, inv)
+		and carryingQuestItem(inv, def.id, grant.id)
+end
+
+function Quests.placeBeacon(
+	tx: Transaction.Tx,
+	data: Profile.Data,
+	inv: Types.Inventory,
+	map: string
+): (boolean, string?)
+	if not Quests.canPlace(data, inv) then
+		return false, "not_applicable"
+	end
+	local id = "q_sample_qitem"
+	local grant = assert(QuestsData.byId[id].questItemGrant, "Missing beacon grant")
+	for _, list in { inv.cells, inv.quick } do
+		for index, stack in list do
+			if stack.lock == "quest" and stack.quest == id and stack.id == grant.id and stack.count == 1 then
+				local updates =
+					Quests.recordProgress(data, "quest_item", { inv = inv, zoneId = "quest_zone", map = map })
+				if #updates ~= 1 or updates[1].questId ~= id then
+					return false, "not_applicable"
+				end
+				list[index] = nil
+				tx:destroy(grant.id, 1, "quest_place")
+				return true, nil
+			end
+		end
+	end
+	return false, "missing_item"
+end
+
 function Quests.onRaidExtract(
 	data: Profile.Data,
 	startTotals: { [string]: number },

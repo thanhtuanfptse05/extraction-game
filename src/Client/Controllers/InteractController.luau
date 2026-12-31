@@ -15,6 +15,9 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
+local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local QuestZones = require(ReplicatedStorage.Shared.Util.QuestZones)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
 local LootPick = require(ReplicatedStorage.Shared.Util.LootPick)
@@ -281,14 +284,48 @@ function InteractController:Start()
 
 	-- Hành động interact (GĐ2.8): F trên PC, nút tương tác trên điện thoại. Chỉ dùng được khi đang nhắm một vật và
 	-- không mở màn nào (ProximityPrompt của xe, NPC, thang máy không đi qua đây).
-	InputActions.bind("interact", function()
+	local canPlace = false
+	local placing = false
+	if Place.role() == "raid" then
+		Net.event("QuestState").OnClientEvent:Connect(function(state)
+			canPlace = state.canPlaceBeacon == true
+		end)
+		Net.event("QuestAction"):FireServer("sync")
+	end
+	local function insideZone(): boolean
+		if not canPlace then
+			return false
+		end
+		local root = rootPart()
+		local map = RaidMap.get()
+		local z = map.questZone
+		return root ~= nil
+			and z ~= nil
+			and QuestZones.inside(root.Position.X, root.Position.Z, z, map.questZoneSize / 2)
+	end
+	InputActions.bind("interact", function(state)
+		if state == "end" then
+			if placing then
+				placing = false
+				Net.event("QuestZoneInteract"):FireServer(false)
+			end
+			return
+		end
+		if insideZone() and not UIState.anyOpen() then
+			placing = true
+			Net.event("QuestZoneInteract"):FireServer(true)
+			return
+		end
 		local target = focused
 		if target and not UIState.anyOpen() then
 			Net.event("Interact"):FireServer(target)
 		end
 	end)
 	local function refreshAvailable()
-		InputActions.setAvailable("interact", focused ~= nil and not UIState.anyOpen())
+		InputActions.setAvailable(
+			"interact",
+			(if placing then insideZone() else focused ~= nil or insideZone()) and not UIState.anyOpen()
+		)
 	end
 	UIState.onChanged(refreshAvailable)
 	refreshAvailable()
@@ -307,6 +344,10 @@ function InteractController:Start()
 		end
 		local showList = pickerShown()
 		local textKey, args = promptFor(if UIState.anyOpen() or showList then nil else focused)
+		if insideZone() and not UIState.anyOpen() then
+			textKey = "quest.hold"
+			args = nil
+		end
 		-- Tên trong gợi ý là khóa chuỗi: dịch trước khi ghép vào câu.
 		if args and type(args.name) == "string" and args.name ~= "" then
 			args = { name = Text.get(args.name) }

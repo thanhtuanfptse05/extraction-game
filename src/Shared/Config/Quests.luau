@@ -12,6 +12,7 @@ local QuestsConfig = {
 	closeDistance = 14,
 	-- Chu kỳ kiểm tra người chơi bước vào khu nhiệm vụ trên map trận (giây, TẠM).
 	zoneCheckInterval = 0.1,
+	placeSeconds = 4, -- CX-030, TẠM
 	visitSeconds = 3, -- CX-030, TẠM
 	-- Mức quan hệ tối đa của từng thương nhân (D-015: 1 Xa lạ, 2 Quen thuộc, 3 Tin tưởng).
 	standingMax = 3,

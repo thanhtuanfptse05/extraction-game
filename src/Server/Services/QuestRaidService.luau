@@ -10,6 +10,10 @@ local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local QuestZones = require(ReplicatedStorage.Shared.Util.QuestZones)
 local Quests = require(ReplicatedStorage.Shared.Util.Quests)
 
+local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local ActionService = require(script.Parent.ActionService)
+local InventoryService = require(script.Parent.InventoryService)
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
 local MapService = require(script.Parent.MapService)
@@ -58,7 +62,59 @@ local function checkQuestZones()
 	end
 end
 
+local function canPlace(player: Player): boolean
+	local layout = MapService.layout()
+	local z = layout.questZone
+	local data = DataService.get(player)
+	local c = player.Character
+	local root = c and c:FindFirstChild("HumanoidRootPart")
+	if
+		not z
+		or not data
+		or not data.inRaid
+		or not c
+		or not root
+		or not root:IsA("BasePart")
+		or not CombatService.isTargetable(c)
+		or CombatService.isRolling(c)
+	then
+		return false
+	end
+	local velocity = root.AssemblyLinearVelocity
+	return QuestZones.inside(root.Position.X, root.Position.Z, z, layout.questZoneSize / 2)
+		and Vector3.new(velocity.X, 0, velocity.Z).Magnitude <= Movement.walkSpeed * 1.1
+		and Quests.canPlace(data, InventoryService.get(player))
+end
+
+function QuestRaidService:Init()
+	Net.event("QuestZoneInteract")
+end
+
 function QuestRaidService:Start()
+	Net.on("QuestZoneInteract", function(player: Player, holding: any)
+		if holding == false then
+			if ActionService.current(player) == "quest_place" then
+				ActionService.cancel(player)
+			end
+			return
+		end
+		if holding ~= true or ActionService.current(player) or not canPlace(player) then
+			return
+		end
+		ActionService.start(player, {
+			kind = "quest_place",
+			labelKey = "quest.place",
+			duration = QuestsConfig.placeSeconds,
+			onTick = function()
+				return canPlace(player)
+			end,
+			onDone = function()
+				if canPlace(player) then
+					QuestService.placeBeacon(player, MapService.layout().id)
+				end
+			end,
+		})
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		visits[player] = nil
 	end)

@@ -230,6 +230,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	BenchRepair = { direction = "toServer", args = { "from: string", "key: string | number" }, rate = 4 },
 	-- Hệ thống nhiệm vụ (GĐ4.2, CX-020).
 	-- QuestOpen: xin mở Bảng Nhiệm Vụ (chỉ căn cứ, server kiểm khoảng cách).
+	QuestZoneInteract = { direction = "toServer", args = { "holding: boolean" }, rate = 8 },
 	QuestOpen = { direction = "toServer", args = {}, rate = 3 },
 	-- QuestAction: thao tác "accept" | "claim" | "reclaim" | "abandon" | "pin" | "sync".
 	-- Ở trận chỉ nhận "pin" và "sync"; thao tác nhận/trả/nhận lại/hủy chỉ ở căn cứ gần Bảng Nhiệm Vụ.

@@ -106,6 +106,7 @@ local function buildState(player: Player, openBoard: boolean, toast: ToastNotice
 		standing = standing,
 		bench = Quests.benchMissions(data),
 		needsZone = Quests.needsQuestZone(data),
+		canPlaceBeacon = not isBase and Quests.canPlace(data, inv),
 		entries = entries,
 		toast = toast,
 	}
@@ -146,6 +147,12 @@ local function runQuestTx(
 			(oldQuests :: any)[key] = table.clone(field)
 		end
 	end
+	-- recordProgress sửa counts lồng trong active. Bản sao nông không đủ để hoàn tác.
+	for id, state in q.active do
+		local saved = table.clone(state)
+		saved.counts = table.clone(state.counts)
+		oldQuests.active[id] = saved
+	end
 	local ok = TransactionService.run(player, reason, places, apply, data)
 	if not ok then
 		data.progress = oldProgress
@@ -169,6 +176,21 @@ local function notifyUpdates(player: Player, updates: { Quests.ProgressUpdate })
 		target = last.target,
 	}
 	sendState(player, false, toast)
+end
+
+function QuestService.placeBeacon(player: Player, map: string)
+	local data = DataService.get(player)
+	local inv = InventoryService.get(player)
+	if isBase or not data or not inv or not Quests.canPlace(data, inv) then
+		return
+	end
+	if
+		runQuestTx(player, "quest_place", data, inv, function(tx)
+			return Quests.placeBeacon(tx, data, inv, map)
+		end)
+	then
+		sendState(player, false, { kind = "ready", questId = "q_sample_qitem" })
+	end
 end
 
 -- Gọi từ các Service căn cứ (StarterService, StashService, ShopService) sau giao dịch thành công.

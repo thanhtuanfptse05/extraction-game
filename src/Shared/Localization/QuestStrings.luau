@@ -172,14 +172,16 @@ return {
 	},
 	["quest.q_sample_zone.obj2"] = { en = "Extract safely from the raid", vi = "Rút an toàn khỏi trận" },
 
+	["quest.place"] = { en = "Place beacon", vi = "Đặt thiết bị" },
+	["quest.hold"] = { en = "Hold to place beacon", vi = "Giữ để đặt thiết bị" },
 	["quest.q_sample_qitem.title"] = { en = "Signal Beacon", vi = "Đặt thiết bị tín hiệu" },
 	["quest.q_sample_qitem.desc"] = {
 		en = "Carry the issued Signal Beacon into the marked quest zone. Reclaim it at Base if lost.",
 		vi = "Mang Thiết bị phát tín hiệu NPC giao tới khu nhiệm vụ. Mất khi chết có thể nhận lại ở căn cứ.",
 	},
 	["quest.q_sample_qitem.obj1"] = {
-		en = "Carry Signal Beacon into the quest zone",
-		vi = "Mang Thiết bị phát tín hiệu vào khu nhiệm vụ",
+		en = "Hold interact in the marked zone for 4 seconds",
+		vi = "Giữ tương tác 4 giây trong vùng đánh dấu",
 	},
 
 	["quest.q_daily_loot.title"] = { en = "Daily Scavenger", vi = "Thu gom hằng ngày" },

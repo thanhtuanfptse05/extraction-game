@@ -391,7 +391,9 @@ function TouchController:Start()
 
 	-- Chữ việc sẽ làm của vật lục đồ đang nhắm (InteractController).
 	local focusText: string? = nil
+	local questFocus = false
 	InteractController.onFocus(function(textKey: string?, args: { [string]: any }?)
+		questFocus = textKey == "quest.hold"
 		focusText = if textKey then Text.get(textKey, args) else nil
 	end)
 
@@ -596,12 +598,37 @@ function TouchController:Start()
 			DownState.giveUpHold(false)
 		end
 	end)
-	interact.hit.Activated:Connect(function()
+	local questTouch: InputObject? = nil
+	local lastQuestTouch: InputObject? = nil
+	interact.hit.InputBegan:Connect(function(input)
+		if
+			input.UserInputType == Enum.UserInputType.Touch
+			and questTouch == nil
+			and reviveInput == nil
+			and not DownState.reviveName()
+			and questFocus
+			and InputActions.trigger("interact", "begin")
+		then
+			questTouch = input
+			lastQuestTouch = input
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input == questTouch then
+			questTouch = nil
+			InputActions.trigger("interact", "end")
+		end
+	end)
+	interact.hit.Activated:Connect(function(input)
+		if (input ~= nil and input == lastQuestTouch) or questFocus then
+			return
+		end
 		if reviveInput ~= nil or DownState.reviveName() then
 			return
 		end
 		if InputActions.isAvailable("interact") and focusText ~= nil then
 			InputActions.trigger("interact", "begin")
+			InputActions.trigger("interact", "end")
 			return
 		end
 		local prompt = shownPrompt()
