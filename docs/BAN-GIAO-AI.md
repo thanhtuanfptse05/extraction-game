@@ -12,8 +12,8 @@ Bản bàn giao ngày 31/12/2026. [Prompt tiếp tục](PROMPT-TIEP-TUC.md) · [
 
 - Mở `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Thư mục bên cạnh `extraction-game` giữ Menu DEV V2, không làm tích hợp ở đó.
 - Đọc `docs/TIEN-DO.md` trước, rồi AGENTS.md, CLAUDE.md, .roblox-kb/project.toml, bảng tiến độ và sổ. Dùng skill roblox-task-execution và skill chuyên môn nếu có. Xem các quyết định mới theo nội dung và ngày, không lấy bảng bàn giao cũ làm trạng thái hiện tại.
-- Kiểm tra `git status -sb`, `git worktree list`, `git log -5 --oneline`, `git merge-base --is-ancestor 40f7f2f HEAD` (mã 0). Kiểm tra công cụ, Git LFS, nhánh/PR và việc đang được giữ trước khi sửa. Không reset, rebase hoặc ghi đè thay đổi của người khác. Đọc lại phiếu gần nhất và ghi tên AI, mốc xuất phát, phạm vi, kết quả vào phiếu mục đang nhận.
-- Mốc code `b9fcc2c`, sổ `40f7f2f`, sau đó là tài liệu bàn giao. [11.05](demos/GD4-tich-hop-11.05.md) đạt 879/879 Lune, định dạng, lint, hai build, kiểm place và xuất bản dịch. [Bằng chứng Studio](demos/bang-chung/GD4-11.05/CX-056.json). Đây là kết quả tại mốc, không thay test sau sửa.
+- Kiểm tra `git status -sb`, `git worktree list`, `git log -5 --oneline`, `git merge-base --is-ancestor 7a6f0b9 HEAD` (mã 0). Kiểm tra công cụ, Git LFS, nhánh/PR và việc đang được giữ trước khi sửa. Không reset, rebase hoặc ghi đè thay đổi của người khác. Đọc lại phiếu gần nhất và ghi tên AI, mốc xuất phát, phạm vi, kết quả vào phiếu mục đang nhận.
+- Mốc code hiện tại `7a6f0b9`. Nền 11.05 `b9fcc2c`, sổ `40f7f2f`, sau đó là tài liệu bàn giao. [11.05](demos/GD4-tich-hop-11.05.md) đạt 879/879 Lune, định dạng, lint, hai build, kiểm place và xuất bản dịch. [Bằng chứng Studio](demos/bang-chung/GD4-11.05/CX-056.json). Đây là kết quả tại mốc, không thay test sau sửa.
 - Dự án cần cả worktree nguồn, lịch sử Git và LFS cục bộ. Bản tài liệu gửi kèm không chứa mã game hay tài khoản. Nếu thiếu máy hoặc repo, báo đúng phần thiếu. Không gửi dữ liệu riêng lên dịch vụ ngoài.
 
 ## Kế hoạch A–F

@@ -160,7 +160,7 @@ gd6-co-che 34fe1ce · đối chiếu thiết kế PR 186–189
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 12.01 | **Hướng trúng đạn** · Bị bắn từ nhiều phía, quay camera và so cung đỏ với vị trí nguồn bắn. | 1e01f17 | 4 hướng xoay 90°, mờ 1,811 s, tắt đạt | CombatFeedback, Settings, Text, hợp đồng, test | Bổ sung phím Z/O và mặc định en | [Phiếu](../demos/GD4-tich-hop-12.01.md) | 96f0e0a | Codex đạt · CX-043 |
-| 12.02 | **Số sát thương** · So màu khi bắn đầu, xuyên giáp và bị giáp chặn. | 96f0e0a | 20 thân, 30 đầu, 16 xuyên, 7 chặn. Tắt đạt | CombatFeedback, Remotes, CombatHudMath, test | Thêm viền tối để đọc trên nền sáng | [Phiếu](../demos/GD4-tich-hop-12.02.md) | 96f0e0a (trước ghép) | Codex đạt · CX-043 |
+| 12.02 | **Số sát thương** · So màu khi bắn đầu, xuyên giáp và bị giáp chặn. | 96f0e0a | 20 thân, 30 đầu, 16 xuyên, 7 chặn. Tắt đạt | CombatFeedback, Remotes, CombatHudMath, test | Thêm viền tối để đọc trên nền sáng | [Phiếu](../demos/GD4-tich-hop-12.02.md) | 7a6f0b9 | Codex đạt · CX-043 |
 | 12.03 | **Ping Z** · Bấm đơn, đúp và chỉ vào địch. Chỉ đồng đội thấy, mỗi người một dấu và tự hết hạn. | Chưa đo | — | — | — | — | — | — |
 | 12.04 | **La bàn âm thanh** · Thử nguồn âm trước, sau, trái và phải trên điện thoại. PC không hiện. | Chưa đo | — | — | — | — | — | — |
 | 12.05 | **Hỗ trợ ngắm** · Trên điện thoại thử giảm tốc và kéo nhẹ về thân, kiểm tra cách tường. PC không tự kéo. | Chưa đo | — | — | — | — | — | — |

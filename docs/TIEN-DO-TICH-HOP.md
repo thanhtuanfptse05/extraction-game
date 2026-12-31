@@ -267,6 +267,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|
+| 31/12/2026 | 7a6f0b9 | 12.02 | 4 ca và tắt | ../BACKUP-EXTRACTION/12.02-7a6f0b9.bundle (cần 96f0e0a) |
 | 31/12/2026 | 96f0e0a | 12.01 | 4 hướng | ../BACKUP-EXTRACTION/12.01-96f0e0a.bundle (cần b9fcc2c) |
 | 31/12/2026 | b9fcc2c | 11.01–05 | 5/5 cơ chế, GLB chờ | ../BACKUP-EXTRACTION/11-b9fcc2c.bundle (cần dfc64ac và 11-WIP-1fa94b9-lfs.json) |
 | 31/12/2026 | dfc64ac | 07.01–03 | 3/3, còn Dev | ../BACKUP-EXTRACTION/07-ad4bcb5.bundle (cần 3d19e91) |
