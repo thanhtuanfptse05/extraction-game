@@ -282,27 +282,27 @@ add(
 	"small_tn2b small_tn3a small_tn3b small_tn4a small_tn4b small_tn5a small_tn5b small_ts1 small_ts2 small_ts3 small_ts4 small_ts5 small_ts6 small_ts7 small_ts8 small_ts9"
 )
 add("P130", 144, 60, "small_wpn_ak_47")
-add("P130", 144, 52, "small_wpn_aug")
-add("P130", 144, 36, "small_wpn_awm")
-add("P130", 144, 108, "small_wpn_colt_python")
-add("P130", 144, 92, "small_wpn_desert_eagle small_wpn_glock_17")
-add("P131", 144, 45, "small_wpn_hai_nong")
-add("P131", 144, 36, "small_wpn_kar98k small_wpn_svd")
+add("P130", 144, 55, "small_wpn_aug")
+add("P130", 144, 42, "small_wpn_awm")
+add("P130", 144, 110, "small_wpn_colt_python")
+add("P130", 144, 94, "small_wpn_desert_eagle small_wpn_glock_17")
+add("P131", 144, 52, "small_wpn_hai_nong")
+add("P131", 144, 43, "small_wpn_kar98k")
 add("P131", 144, 94, "small_wpn_m134")
-add("P131", 144, 54, "small_wpn_m249")
-add("P131", 144, 51, "small_wpn_m4a1")
-add("P131", 144, 66, "small_wpn_mp5")
-add("P131", 144, 64, "small_wpn_p90")
-add("P131", 144, 40, "small_wpn_remington_870")
-add("P131", 144, 60, "small_wpn_rpk small_wpn_scar_l small_wpn_vector")
-add("P131", 144, 44, "small_wpn_spas_12")
-add("P131", 144, 52, "small_wpn_uzi")
-add("P131", 64, 64, "small_yt1 small_yt10 small_yt11 small_yt12 small_yt13 small_yt14 small_yt15 small_yt16 small_yt17")
+add("P131", 144, 56, "small_wpn_m249")
+add("P131", 144, 54, "small_wpn_m4a1 small_wpn_uzi")
+add("P131", 144, 70, "small_wpn_mp5")
+add("P131", 144, 69, "small_wpn_p90")
+add("P131", 144, 47, "small_wpn_remington_870")
+add("P131", 144, 62, "small_wpn_rpk small_wpn_scar_l small_wpn_vector")
+add("P131", 144, 50, "small_wpn_spas_12")
+add("P131", 144, 39, "small_wpn_svd")
+add("P131", 64, 64, "small_yt1 small_yt10 small_yt11 small_yt12 small_yt13 small_yt14 small_yt15 small_yt16")
 add(
 	"P132",
 	64,
 	64,
-	"small_yt18 small_yt19 small_yt2 small_yt20 small_yt21 small_yt22 small_yt23 small_yt24 small_yt25 small_yt26 small_yt27 small_yt28 small_yt3 small_yt4 small_yt5 small_yt6 small_yt7 small_yt8 small_yt9"
+	"small_yt17 small_yt18 small_yt19 small_yt2 small_yt20 small_yt21 small_yt22 small_yt23 small_yt24 small_yt25 small_yt26 small_yt27 small_yt28 small_yt3 small_yt4 small_yt5 small_yt6 small_yt7 small_yt8 small_yt9"
 )
 add("P94", 208, 208, "tb10 tb11 tb12 tb13")
 add("P95", 208, 208, "tb14 tb15 tb16 tb17 tb18")
@@ -339,38 +339,39 @@ add(
 	"touch_nu5 touch_nu6 touch_nu7 touch_nu8 touch_nu9 touch_sg1 touch_sg2 touch_sg3 touch_sg4 touch_sg5 touch_sg6 touch_sg7 touch_sm1 touch_sm2 touch_sm3 touch_sm4 touch_sm5 touch_sm6 touch_sm7 touch_tb1 touch_tb10 touch_tb11 touch_tb12 touch_tb13 touch_tb14 touch_tb15 touch_tb16 touch_tb17 touch_tb18 touch_tb19 touch_tb2 touch_tb20 touch_tb21 touch_tb22 touch_tb23 touch_tb24 touch_tb25 touch_tb3 touch_tb4 touch_tb5 touch_tb6 touch_tb7 touch_tb8 touch_tb9 touch_tn1a touch_tn1b touch_tn2a touch_tn2b touch_tn3a touch_tn3b touch_tn4a touch_tn4b touch_tn5a touch_tn5b touch_ts1 touch_ts2 touch_ts3 touch_ts4 touch_ts5 touch_ts6 touch_ts7 touch_ts8 touch_ts9 touch_yt1 touch_yt10 touch_yt11 touch_yt12 touch_yt13 touch_yt14 touch_yt15 touch_yt16 touch_yt17 touch_yt18 touch_yt19 touch_yt2 touch_yt20 touch_yt21 touch_yt22 touch_yt23 touch_yt24 touch_yt25 touch_yt26 touch_yt27 touch_yt28 touch_yt3 touch_yt4 touch_yt5 touch_yt6 touch_yt7 touch_yt8 touch_yt9"
 )
 add("P153", 60, 28, "touch_wpn_ak_47 touch_wpn_rpk touch_wpn_scar_l touch_wpn_vector")
-add("P153", 60, 24, "touch_wpn_aug touch_wpn_m4a1 touch_wpn_uzi")
-add("P153", 60, 18, "touch_wpn_awm touch_wpn_kar98k touch_wpn_svd")
+add("P153", 60, 25, "touch_wpn_aug touch_wpn_m4a1 touch_wpn_uzi")
+add("P153", 60, 20, "touch_wpn_awm touch_wpn_kar98k")
 add("P153", 60, 48, "touch_wpn_colt_python")
-add("P153", 60, 40, "touch_wpn_desert_eagle touch_wpn_glock_17")
-add("P153", 60, 22, "touch_wpn_hai_nong")
-add("P153", 60, 42, "touch_wpn_m134")
+add("P153", 60, 42, "touch_wpn_desert_eagle touch_wpn_glock_17 touch_wpn_m134")
+add("P153", 60, 24, "touch_wpn_hai_nong")
 add("P153", 60, 26, "touch_wpn_m249")
-add("P153", 60, 30, "touch_wpn_mp5 touch_wpn_p90")
-add("P153", 60, 20, "touch_wpn_remington_870 touch_wpn_spas_12")
+add("P153", 60, 31, "touch_wpn_mp5 touch_wpn_p90")
+add("P153", 60, 22, "touch_wpn_remington_870")
+add("P153", 60, 23, "touch_wpn_spas_12")
+add("P153", 60, 19, "touch_wpn_svd")
 add(
 	"P132",
 	96,
 	96,
-	"tray_ammo_mg tray_ammo_pistol tray_ammo_rifle tray_ammo_shotgun tray_ammo_smg tray_ammo_sniper tray_bl01 tray_bl02"
+	"tray_ammo_mg tray_ammo_pistol tray_ammo_rifle tray_ammo_shotgun tray_ammo_smg tray_ammo_sniper tray_bl01"
 )
 add(
 	"P133",
 	96,
 	96,
-	"tray_bl03 tray_bl04 tray_bl05 tray_bl06 tray_bl07 tray_bl08 tray_bl09 tray_bl10 tray_bl11 tray_bl12 tray_bl13 tray_bl14 tray_bl15 tray_bl16 tray_bl17 tray_bl18 tray_bl19 tray_bl20 tray_bl21 tray_blueprint tray_cc1 tray_cc2 tray_cc3 tray_cn1 tray_cn2 tray_cn3"
+	"tray_bl02 tray_bl03 tray_bl04 tray_bl05 tray_bl06 tray_bl07 tray_bl08 tray_bl09 tray_bl10 tray_bl11 tray_bl12 tray_bl13 tray_bl14 tray_bl15 tray_bl16 tray_bl17 tray_bl18 tray_bl19 tray_bl20 tray_bl21 tray_blueprint tray_cc1 tray_cc2 tray_cc3 tray_cn1 tray_cn2"
 )
 add(
 	"P134",
 	96,
 	96,
-	"tray_cn4 tray_ct1 tray_ct10 tray_ct11 tray_ct12 tray_ct13 tray_ct14 tray_ct15 tray_ct2 tray_ct3 tray_ct4 tray_ct5 tray_ct6 tray_ct7 tray_ct8 tray_ct9 tray_da1 tray_da10 tray_da11 tray_da12 tray_da13 tray_da2 tray_da3 tray_da4 tray_da5 tray_da6"
+	"tray_cn3 tray_cn4 tray_ct1 tray_ct10 tray_ct11 tray_ct12 tray_ct13 tray_ct14 tray_ct15 tray_ct2 tray_ct3 tray_ct4 tray_ct5 tray_ct6 tray_ct7 tray_ct8 tray_ct9 tray_da1 tray_da10 tray_da11 tray_da12 tray_da13 tray_da2 tray_da3 tray_da4 tray_da5"
 )
 add(
 	"P135",
 	96,
 	96,
-	"tray_da7 tray_da8 tray_da9 tray_dc1 tray_dc10 tray_dc11 tray_dc12 tray_dc13 tray_dc14 tray_dc15 tray_dc16 tray_dc17 tray_dc18 tray_dc19 tray_dc2 tray_dc20 tray_dc21 tray_dc22 tray_dc23 tray_dc24 tray_dc25 tray_dc26 tray_dc27 tray_dc28 tray_dc29 tray_dc3 tray_dc30"
+	"tray_da6 tray_da7 tray_da8 tray_da9 tray_dc1 tray_dc10 tray_dc11 tray_dc12 tray_dc13 tray_dc14 tray_dc15 tray_dc16 tray_dc17 tray_dc18 tray_dc19 tray_dc2 tray_dc20 tray_dc21 tray_dc22 tray_dc23 tray_dc24 tray_dc25 tray_dc26 tray_dc27 tray_dc28 tray_dc29 tray_dc3 tray_dc30"
 )
 add(
 	"P136",
@@ -456,17 +457,19 @@ add(
 	96,
 	"tray_ts3 tray_ts4 tray_ts5 tray_ts6 tray_ts7 tray_ts8 tray_ts9 tray_yt1 tray_yt10 tray_yt11 tray_yt12 tray_yt13 tray_yt14 tray_yt15 tray_yt16 tray_yt17"
 )
-add("P149", 96, 40, "tray_wpn_ak_47 tray_wpn_rpk tray_wpn_scar_l tray_wpn_vector")
-add("P149", 96, 34, "tray_wpn_aug tray_wpn_m4a1 tray_wpn_uzi")
-add("P149", 96, 24, "tray_wpn_awm tray_wpn_kar98k tray_wpn_svd")
+add("P149", 96, 40, "tray_wpn_ak_47 tray_wpn_rpk tray_wpn_scar_l")
+add("P149", 96, 36, "tray_wpn_aug tray_wpn_m4a1 tray_wpn_uzi")
+add("P149", 96, 28, "tray_wpn_awm tray_wpn_kar98k")
 add("P149", 96, 72, "tray_wpn_colt_python")
-add("P149", 96, 60, "tray_wpn_desert_eagle tray_wpn_glock_17")
-add("P149", 96, 30, "tray_wpn_hai_nong tray_wpn_spas_12")
-add("P149", 96, 62, "tray_wpn_m134")
-add("P149", 96, 36, "tray_wpn_m249")
-add("P149", 96, 44, "tray_wpn_mp5")
-add("P149", 96, 42, "tray_wpn_p90")
-add("P149", 96, 26, "tray_wpn_remington_870")
+add("P149", 96, 62, "tray_wpn_desert_eagle tray_wpn_glock_17")
+add("P149", 96, 35, "tray_wpn_hai_nong")
+add("P149", 96, 63, "tray_wpn_m134")
+add("P149", 96, 38, "tray_wpn_m249")
+add("P149", 96, 46, "tray_wpn_mp5 tray_wpn_p90")
+add("P149", 96, 31, "tray_wpn_remington_870")
+add("P149", 96, 33, "tray_wpn_spas_12")
+add("P149", 96, 26, "tray_wpn_svd")
+add("P149", 96, 41, "tray_wpn_vector")
 add(
 	"P150",
 	96,
@@ -481,28 +484,30 @@ add(
 	128,
 	"ui_room_bed ui_room_bench ui_room_chest ui_room_eye ui_room_lift ui_room_lock ui_room_mail ui_room_rack ui_room_user ui_touch_aim ui_touch_bag ui_touch_bulb ui_touch_crouch ui_touch_fire ui_touch_hand ui_touch_reload ui_touch_roll ui_touch_run"
 )
-add("P105", 256, 96, "wpn_ak_47")
-add("P105", 256, 82, "wpn_aug")
-add("P105", 256, 54, "wpn_awm")
-add("P105", 256, 182, "wpn_colt_python")
-add("P106", 256, 154, "wpn_desert_eagle wpn_glock_17")
-add("P106", 256, 71, "wpn_hai_nong")
-add("P106", 256, 56, "wpn_kar98k")
-add("P106", 256, 158, "wpn_m134")
-add("P106", 256, 88, "wpn_m249")
-add("P106", 256, 82, "wpn_m4a1")
-add("P107", 256, 108, "wpn_mp5")
-add("P107", 256, 104, "wpn_p90")
-add("P107", 256, 64, "wpn_remington_870")
-add("P107", 256, 98, "wpn_rpk wpn_scar_l")
-add("P107", 256, 70, "wpn_spas_12")
-add("P107", 256, 56, "wpn_svd")
-add("P107", 256, 82, "wpn_uzi")
-add("P108", 256, 98, "wpn_vector")
-add("P108", 208, 208, "yt1 yt10 yt11")
-add("P109", 208, 208, "yt12 yt13 yt14 yt15 yt16")
-add("P110", 208, 208, "yt17 yt18 yt19 yt2")
-add("P111", 208, 208, "yt20 yt21 yt22 yt23 yt24")
+add("P105", 256, 100, "wpn_ak_47")
+add("P105", 256, 88, "wpn_aug")
+add("P105", 256, 65, "wpn_awm")
+add("P105", 256, 186, "wpn_colt_python")
+add("P106", 256, 157, "wpn_desert_eagle")
+add("P106", 256, 156, "wpn_glock_17")
+add("P106", 256, 85, "wpn_hai_nong")
+add("P106", 256, 67, "wpn_kar98k")
+add("P106", 256, 160, "wpn_m134")
+add("P106", 256, 90, "wpn_m249")
+add("P106", 256, 88, "wpn_m4a1")
+add("P106", 256, 115, "wpn_mp5")
+add("P107", 256, 114, "wpn_p90")
+add("P107", 256, 74, "wpn_remington_870")
+add("P107", 256, 100, "wpn_rpk")
+add("P107", 256, 102, "wpn_scar_l")
+add("P107", 256, 80, "wpn_spas_12")
+add("P107", 256, 60, "wpn_svd")
+add("P107", 256, 88, "wpn_uzi")
+add("P107", 256, 101, "wpn_vector")
+add("P108", 208, 208, "yt1 yt10 yt11 yt12 yt13")
+add("P109", 208, 208, "yt14 yt15 yt16 yt17")
+add("P110", 208, 208, "yt18 yt19 yt2 yt20")
+add("P111", 208, 208, "yt21 yt22 yt23 yt24")
 add("P112", 208, 208, "yt25 yt26 yt27")
 add("P113", 208, 208, "yt28 yt3 yt4 yt5")
 add("P114", 208, 208, "yt6 yt7 yt8 yt9")

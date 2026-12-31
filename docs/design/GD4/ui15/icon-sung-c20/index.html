@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho đồ · 20 khẩu · Mẫu C</title>
+<style>
+:root{--ink:#151a24;--gold:#ffc94a;--slot:96px;--gap:8px;--tile:#fff;--text:#171b25;--paper:#f5f3ec;--panel:#2d3542}
+*{box-sizing:border-box}
+body{margin:0;color:#f7f7f4;font:700 16px/1.2 "Segoe UI",Arial,sans-serif;background:#222934}
+button{font:inherit;color:inherit;cursor:pointer}
+nav,header,.controls,.badge,footer,.tools,.detail{display:flex;align-items:center}
+nav{background:#131924;gap:13px;padding:10px 14px;justify-content:center;flex-wrap:wrap}
+.controls,.tools{gap:4px}
+nav button,.tools button,.x{background:#2b3442;border:1px solid #465367;padding:8px 14px;border-radius:6px;font-size:15px;color:#e3e8f3}
+button[aria-pressed=true],.badge{color:#1f2025;background:var(--gold);border-color:#ffdc77;box-shadow:inset 0 -3px #df9f36}
+button:focus-visible{outline:3px solid #fa9633;outline-offset:1px}
+button:hover{filter:brightness(1.1)}
+main{min-height:calc(100dvh - var(--nav));display:grid;justify-items:center;align-content:center;padding:16px 10px;background:radial-gradient(ellipse at 50% 28%,#485367,#202834 80%)}
+.shell{width:max-content;position:relative;filter:drop-shadow(0 7px 3px #0d141e97);padding:0 8px 11px}
+.shell:before,.shell:after{content:'';position:absolute;inset:0;clip-path:polygon(0 14px,14px 0,35% 0,calc(35% + 13px) 12px,calc(100% - 14px) 12px,100% 26px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));background:#11151e;z-index:-2}
+.shell:after{inset:2px 2px 5px;background:var(--panel);z-index:-1}
+header{padding:9px 16px 0;gap:12px;height:61px;font-size:24px;position:relative}
+header:after{content:"";position:absolute;right:26px;top:7px;height:7px;width:107px;background:repeating-linear-gradient(-50deg,#ffbf35 0 5px,#161c25 5px 9px);border-inline:4px solid #181e29;transform:skewX(-26deg)}
+.badge{border:2px solid #101520;border-radius:7px;height:34px;min-width:36px;padding:0 6px 3px;font-size:21px;justify-content:center;font-weight:900}
+header small{font-size:15px;color:#d6dbe3;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(8,var(--slot));gap:var(--gap);border:2px solid var(--ink);border-radius:10px;background-color:var(--paper);background-image:radial-gradient(#81755311 1px,transparent 1px);background-size:7px 7px;box-shadow:inset 0 -4px #b1ac9e;padding:14px 14px 18px}
+.slot{width:var(--slot);height:var(--slot);background:var(--tile);color:var(--text);border-radius:calc(var(--slot)*.092);border:2px solid var(--ink);position:relative;overflow:hidden;box-shadow:0 2px 3px #181c263d;padding:0;display:grid;place-items:center}
+.slot.gun{cursor:zoom-in}
+.gun:hover{outline:3px solid #f27930;outline-offset:-3px}
+.slot img{position:absolute;width:93%;height:93%;object-fit:contain;pointer-events:none;user-select:none}
+.slot.num img{height:67%;top:4%}
+.gun img{width:97%;height:auto;top:38%;transform:translateY(-50%)}
+.qty{position:absolute;right:8%;bottom:4%;font-weight:800;font-size:calc(var(--slot)*.197);font-variant-numeric:tabular-nums;line-height:1.12}
+.gun .qty{width:100%;right:0;text-align:center}
+.slot i{position:absolute;inset:auto 6% 4%;height:4%;border-radius:6px;background:#5bbf62}
+.slot:has(i) img{height:87%;top:3%}
+.closeup .grid{grid-template-columns:repeat(4,300px);gap:9px}
+.closeup .slot{width:300px;height:144px;border-radius:8px}
+.closeup .slot img{height:auto;width:var(--w,272px);top:42%}
+.closeup .qty{font-size:16px;bottom:5%;letter-spacing:.2px}
+footer{justify-content:space-between;color:#cbd3e0;font-size:14px;font-weight:600;padding:12px 5px 0;gap:12px}
+#frame{transform-origin:0 0;position:absolute;top:0;left:0}
+#holder{position:relative}
+.dark{--tile:#343d50;--text:#fff;--paper:#232b37}
+.dark .grid{box-shadow:inset 0 -4px #1b1f2a}
+dialog{border:2px solid #111722;color:white;background:#2d3542;border-radius:14px;padding:14px;box-shadow:0 10px 70px #0008;width:min(930px,96vw)}
+dialog::backdrop{background:#090e19bd}
+.detail{justify-content:space-between;margin:0 0 12px;gap:8px}
+.detail strong{font-size:22px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{margin:0;background:var(--tile);position:relative;height:min(350px,55dvh);border-radius:9px;border:2px solid var(--ink);overflow:hidden}
+figure img{position:absolute;width:94%;top:45%;left:50%;transform:translate(-50%,-50%)}
+figcaption{position:absolute;bottom:3%;width:100%;text-align:center;color:var(--text)}
+@media(max-width:800px),(max-height:460px){nav{padding:6px;gap:6px}nav button,.tools button,.x{padding:6px 9px;font-size:13px}main{padding:6px}dialog{padding:9px}.detail{margin-bottom:7px}.detail strong{font-size:16px}figcaption{font-size:13px}}
+@media(max-width:530px) and (orientation:portrait){.grid{grid-template-columns:repeat(4,var(--slot))}.closeup .grid{grid-template-columns:repeat(2,300px)}header{font-size:19px;padding-inline:9px;gap:5px}header small{font-size:13px}footer{font-size:12px}#pair{grid-template-columns:1fr}figure{height:30vh}}
+</style></head>
+<body><nav aria-label="Bản xem thử"></nav>
+<main><div id="holder"><div id="frame"><div class="shell"><header></header><div class="grid"></div></div><footer></footer></div></div></main>
+<dialog><div class="detail"><strong></strong><div class="tools"><button id="prev">←</button><button id="next">→</button><button class="x">✕</button></div></div><div id="pair"></div></dialog>
+<script src="counts.js"></script>
+<script>
+const $=s=>document.querySelector(s),root='../../../../../assets/export/icons/'
+const names={ak_47:'AK-47',m4a1:'M4A1',aug:'AUG',scar_l:'SCAR-L',glock_17:'Glock 17',desert_eagle:'Desert Eagle',colt_python:'Colt Python',uzi:'Uzi',mp5:'MP5',p90:'P90',vector:'Vector',rpk:'RPK',kar98k:'Kar98k',svd:'SVD',awm:'AWM',remington_870:'Remington 870',hai_nong:'Hai nòng',spas_12:'SPAS-12',m249:'M249',m134:'M134'}
+const mixed=[
+ 'giap-mu/mu-q1','ak_47','do-tieu-hao/ct1','m4a1','vat-lieu-tien/m8','aug','do-nem/cc1','scar_l',
+ 'glock_17','giap-mu/giap-q1','colt_python','do-tieu-hao/ct4','desert_eagle','hop-dan/ammo_pistol','uzi','do-nem/nm2',
+ 'do-tieu-hao/nu2','mp5','cx074/item_att_sight_long_scope','p90','balo/bl05','vector','vat-lieu-tien/m4','rpk',
+ 'kar98k','do-suu-tam/dt6','svd','vat-lieu-tien/n2','awm','bo-sua/sg1','hai_nong','do-suu-tam/mn18',
+ 'do-nem/cc2','remington_870','tui-nguc/tn1a','spas_12','do-tieu-hao/da9','m249','vat-lieu-tien/m3','m134']
+const order=mixed.filter(k=>k in ammo),refs=['ak_47','m4a1','awm','glock_17']
+const qty={'do-tieu-hao/ct4':'50/50','do-tieu-hao/nu2':'2','hop-dan/ammo_pistol':'90','do-nem/nm2':'3','vat-lieu-tien/n2':'120'}
+const width={colt_python:149,desert_eagle:178,glock_17:172,m134:176,p90:232,mp5:238,aug:308,vector:258,rpk:274,scar_l:265,m249:281,ak_47:274}
+const q=new URLSearchParams(location.search)
+let vi=q.get('lang')!=='en',dark=q.has('dark'),latest=!q.has('old'),size=Number(q.get('px'))||(innerHeight<490?62:96),large=q.has('detail'),focus=0
+const t=(a,b)=>vi?a:b,name=k=>k==='hai_nong'?t('Hai nòng','Double barrel'):names[k]
+const path=(k,c)=>!c?'../icon92/wpn_'+k+'.png':(refs.includes(k)?'../icon-sung-kho/':'')+'C-'+k+'.png'
+const frame=$('#frame'),dialog=$('dialog')
+function fit(){
+  const nav=$('nav').offsetHeight
+  document.documentElement.style.setProperty('--nav',nav+'px')
+  let f=Math.min(1,(innerWidth-24)/frame.offsetWidth)
+  if(innerWidth>innerHeight&&!large)f=Math.min(f,(innerHeight-nav-17)/frame.offsetHeight)
+  frame.style.transform='scale('+f+')'
+  $('#holder').style.width=Math.ceil(frame.offsetWidth*f)+'px'
+  $('#holder').style.height=Math.ceil(frame.offsetHeight*f)+'px'
+  document.querySelectorAll('figure img').forEach(im=>{
+    let box=im.parentElement
+    im.style.width=Math.min(box.clientWidth*.94,(box.clientHeight-45)*(width[order[focus]]||272)/100)+'px'
+  })
+}
+function render(){
+ document.documentElement.lang=vi?'vi':'en'
+ document.body.classList.toggle('dark',dark)
+ document.body.classList.toggle('closeup',large)
+ document.body.style.setProperty('--slot',size+'px')
+ document.body.style.setProperty('--gap',size===62?'6px':'8px')
+ const btn=(v,label,on)=>'<button onclick="act(\''+v+'\')" aria-pressed="'+on+'">'+label+'</button>'
+ $('nav').innerHTML='<div class="controls">'+btn('old',t('Hiện tại','Current'),!latest)+btn('C',t('Mẫu C','Design C'),latest)+'</div><div class="controls">'+btn('62','62 px',!large&&size===62)+btn('96','96 px',!large&&size===96)+btn('large',t('Xem gần','Detail'),large)+'</div><div class="controls">'+btn('bg',dark?t('Nền tối','Dark'):t('Nền sáng','Light'),false)+btn('lang',vi?'VI':'EN',false)+'</div>'
+ $('header').innerHTML='<b class="badge">'+(latest?'C':'A')+'</b>'+(large?t('Bộ 20 khẩu','All 20 weapons'):t('Kho đồ','Storage'))+'<small>'+(large?t('Góc ngang','Side view'):t('20 súng  ·  20 vật phẩm','20 guns  ·  20 items'))+'</small>'
+ $('.grid').innerHTML=(large?order:mixed).map(k=>{
+   if(k in ammo)return '<button class="slot gun" data-k="'+k+'" title="'+name(k)+'" onclick="show('+order.indexOf(k)+')" style="--w:'+Math.min(276,width[k]||272)+'px"><img alt="'+name(k)+'" src="'+path(k,latest)+'"><span class="qty">'+(large?name(k):ammo[k]+'/'+ammo[k])+'</span></button>'
+   return '<div class="slot '+(qty[k]?'num':'')+'"><img alt="'+k+'" src="'+root+k+'.png">'+(qty[k]?'<span class="qty">'+qty[k]+'</span>':k==='balo/bl05'?'<i></i>':'')+'</div>'
+ }).join('')
+ $('footer').innerHTML='<span>'+t('Chọn súng để so hai bản','Select a gun to compare')+'</span><span>'+t('Bản vẽ thử','Preview')+'</span>'
+ fit()
+}
+function act(a){
+ if(a==='lang')vi=!vi
+ else if(a==='bg')dark=!dark
+ else if(a==='large')large=true
+ else if(a==='62'||a==='96'){large=false;size=Number(a)}
+ else latest=a==='C'
+ render()
+}
+function show(i){
+ focus=(i+20)%20
+ const k=order[focus]
+ $('.detail strong').textContent=(focus+1)+' / 20   ·   '+name(k)
+ $('#pair').innerHTML=[false,true].map(c=>'<figure><img alt="'+name(k)+'" src="'+path(k,c)+'"><figcaption>'+(c?t('C · Mẫu đã vẽ','C · Proposal'):t('A · Hiện tại','A · Current'))+'</figcaption></figure>').join('')
+ if(!dialog.open)dialog.showModal()
+ fit()
+}
+$('.x').onclick=()=>dialog.close()
+$('#prev').onclick=()=>show(focus-1)
+$('#next').onclick=()=>show(focus+1)
+addEventListener('keydown',e=>{
+ if(dialog.open){if(e.key==='ArrowLeft')show(focus-1);if(e.key==='ArrowRight')show(focus+1)}
+ else if(e.key.toLowerCase()==='a')act('old')
+ else if(e.key.toLowerCase()==='c')act('C')
+})
+addEventListener('resize',fit);render()
+</script></body></html>

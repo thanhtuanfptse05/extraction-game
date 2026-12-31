@@ -16,15 +16,13 @@ def prepare(im, key, size):
         margin = max(0,min(x,y,im.width-r,im.height-b)-10)
         im = im.crop((margin,margin,im.width-margin,im.height-margin))
     im = im.resize((size,size),Image.Resampling.LANCZOS)
-    if not key.startswith("ui_"):
+    # C-series gun art has its own ink and highlights. Downsample only once.
+    if not key.startswith(("ui_", "wpn_")):
         # Filter luminance inside the silhouette. Avoid halos at transparent edges.
         y,cb,cr = im.convert("YCbCr").split()
         alpha = im.getchannel("A")
         mask = alpha.filter(ImageFilter.MinFilter(3))
-        # Limit the second sharpening pass on gun edges, including the wide HUD view.
         percent = 95 if size <= 104 else 105
-        if key.startswith("wpn_"):
-            percent = 65 if size <= 104 else 72
         sharp = y.filter(ImageFilter.UnsharpMask(radius=1.25,percent=percent,threshold=3))
         rgb = Image.merge("YCbCr",(Image.composite(sharp,y,mask),cb,cr)).convert("RGBA")
         rgb.putalpha(alpha)

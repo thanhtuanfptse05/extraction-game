@@ -1,5 +1,7 @@
 # Tiếp quản Extraction Game · 31/12/2026 · sau CX-082
 
+**Cập nhật 01/01/2027 · [20 icon súng mẫu C](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md)** · Tuán duyệt thay cả bộ. Dùng PNG mẫu C trong assets/export/icons/cx074 và pack79.py hiện hành. Giữ cách chọn cỡ Mobile CX-082. Hai bản cục bộ mới ở build/Icon-Sung-C20/ (31.255.985 byte mỗi bản). Không chạy test hoặc Play theo lời Tuán. Gói Xong-CX082 bên dưới là mốc trước khi thay. 15.03 vẫn mở. Phiên HUD giữ các sổ chung.
+
 **Xong · Tạm đóng gói 15.03 sau CX-082** · Game `98f47587` trên `codex/tiep-quan-gd4-tich-hop`. [Phiếu đóng gói](demos/GD4-tich-hop-15.03-Xong82.md) · [Ảnh và kết quả](demos/GD4-tich-hop-15.03-Icon102.md). 86/97 (88,7%), đạt đến 15.02. Tuán đã duyệt mẫu Mobile và giao áp dụng. 15.03 vẫn chờ kiểm điện thoại thật. Dừng báo trước 16.01, chưa publish.
 
 Khi nhận [đoạn tiếp quản](PROMPT-TIEP-TUC.md), tự đọc phần dưới, đối chiếu Git và báo ngắn trạng thái. Không cần lịch sử chat. Nếu chỉ nhận đoạn này thì dừng sau báo cáo, không tự sang 16.01 hoặc làm lại icon. Các yêu cầu chờ duyệt ảnh cũ đã được thay thế theo bảng dưới.
