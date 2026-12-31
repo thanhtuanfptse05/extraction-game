@@ -63,7 +63,6 @@ local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
 local nameCounter = 0
 local slotsByTarget: { [Instance]: number } = {}
-local versionByTarget: { [Instance]: number } = setmetatable({}, { __mode = "k" })
 local viewing: { [Player]: Instance } = {}
 local random = Random.new()
 
@@ -506,41 +505,8 @@ function ContainerService.registerSource(tag: string, source: Source)
 	sources[tag] = source
 end
 
--- Đóng cửa sổ và vô hiệu lần mở còn đang chờ, nhưng kho vẫn giữ lại.
-function ContainerService.suspendEnemyLoot(target: Instance)
-	versionByTarget[target] = (versionByTarget[target] or 0) + 1
-	CollectionService:RemoveTag(target, CONTAINER_TAG)
-	for player, current in viewing do
-		if current == target then
-			close(player)
-		end
-	end
-end
-
-function ContainerService.enemyLootItems(target: Instance): { Types.Stack }?
-	return contents[target]
-end
-
 function ContainerService.prepareEnemyLoot(target: Instance)
 	target:SetAttribute(ENEMY_LOOT, true)
-end
-
--- Đổi điểm tương tác, giữ nguyên bảng chờ bốc hoặc các ô đã bốc và UID.
-function ContainerService.moveEnemyLoot(from: Instance, to: Instance)
-	ContainerService.suspendEnemyLoot(from)
-	ContainerService.prepareEnemyLoot(to)
-	to:SetAttribute("LootTable", from:GetAttribute("LootTable"))
-	to:SetAttribute("Looted", from:GetAttribute("Looted"))
-	local list = contents[from]
-	local extra = pending[from]
-	if list then
-		storeContents(to, list, slotsByTarget[from])
-	elseif extra then
-		ContainerService.addOnOpen(to, extra.stacks, extra.reason)
-	end
-	contents[from] = nil
-	slotsByTarget[from] = nil
-	pending[from] = nil
 end
 
 local function canOpen(target: Instance): boolean
@@ -594,7 +560,6 @@ local function onInteract(player: Player, target: any)
 		return
 	end
 	local start = root.Position
-	local version = versionByTarget[instance]
 	ActionService.start(player, {
 		kind = "open",
 		labelKey = "action.searching",
@@ -602,13 +567,12 @@ local function onInteract(player: Player, target: any)
 		onTick = function(): boolean
 			local current = rootOf(player)
 			return current ~= nil
-				and versionByTarget[instance] == version
 				and canOpen(instance)
 				and (current.Position - start).Magnitude <= Config.stillTolerance
 				and within(player, instance, Config.interactRange)
 		end,
 		onDone = function()
-			if versionByTarget[instance] ~= version or not canOpen(instance) then
+			if not canOpen(instance) then
 				return
 			end
 			if instance:GetAttribute(CrateLook.LOOK) ~= nil then

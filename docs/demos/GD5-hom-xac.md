@@ -1,3 +1,5 @@
+> CX-056 thay phần gục và cứu NPC bên dưới. Xem [phiếu hiện hành](GD4-tich-hop-11.05.md).
+
 # Phiếu demo GĐ5-hom-xac — Hòm xác và loot địch gục
 
 - **Mã task:** GĐ5-hom-xac

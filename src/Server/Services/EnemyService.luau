@@ -49,21 +49,7 @@ local WeaponService = require(script.Parent.WeaponService)
 
 type Mode = "idle" | "investigate" | "combat" | "return"
 
-type Down = {
-	deadline: number,
-	standing: CFrame,
-	colliders: { BasePart },
-	rescuer: Model?,
-	since: number?,
-}
-
 type Brain = {
-	down: Down?,
-	lootPrepared: boolean?,
-	droppedWeapon: string?,
-	offeredArmor: boolean?,
-	offeredHelmet: boolean?,
-	disarmed: boolean?,
 	model: Model,
 	humanoid: Humanoid,
 	root: BasePart,
@@ -134,7 +120,6 @@ local SIDE_STEP_TIME = 0.8
 local SIDE_STEP = 6
 local HIGH_TIME = 0.3 -- TẠM: đứng trên đồ vật quá chừng này giây thì đưa về chỗ đứng dưới sàn gần nhất (để 1 giây thì địch đã đi quá xa chỗ cũ, đứng luôn trên lều)
 local UP = Vector3.new(0, 1, 0)
-local FALL_REACH = 5 -- xác ngã cần chừng này stud trống
 local PATH_PROBE_UP, PATH_PROBE_DOWN = 2, 6 -- tia dò mặt đứng: từ trên điểm chừng này, xuống dưới điểm chừng này
 
 local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
@@ -220,9 +205,6 @@ end
 
 -- Tìm đường bằng bộ tìm đường của Roblox (map phẳng một tầng). Chạy nền, không chặn vòng nghĩ.
 local function setGoal(brain: Brain, position: Vector3, run: boolean)
-	if brain.down then
-		return
-	end
 	brain.goal = position
 	brain.humanoid.WalkSpeed = speedOf(brain, run)
 	brain.pathToken += 1
@@ -473,9 +455,6 @@ local function playerTargets(): { Model }
 end
 
 local function enterCombat(brain: Brain, target: Model, position: Vector3, now: number)
-	if brain.down then
-		return
-	end
 	local wasCombat = brain.mode == "combat" and brain.target == target
 	if not wasCombat then
 		brain.flankFrom = nil
@@ -497,7 +476,7 @@ end
 -- Lính gọi đồng bọn gần đó tới chỗ thấy mục tiêu; đồng thời phân vai nấp/bọc sườn động.
 local function callAllies(caller: Brain, target: Model, position: Vector3, now: number)
 	for _, other in brains do
-		if other == caller or other.def.kind ~= "soldier" or other.down or other.mode == "combat" then
+		if other == caller or other.def.kind ~= "soldier" or other.mode == "combat" then
 			continue
 		end
 		if (other.root.Position - caller.root.Position).Magnitude <= Config.callRange then
@@ -761,7 +740,7 @@ local function think(brain: Brain, now: number)
 
 		-- Lính: chia vai động (cover/suppress vs flank 45°–75° khi >= 2 lính, CX-024).
 		assignSquadRoles(target)
-		local gun = if brain.def.weapon and not brain.disarmed then LiveGuns.get(brain.def.weapon) else nil
+		local gun = if brain.def.weapon then LiveGuns.get(brain.def.weapon) else nil
 		if seen and gun then
 			-- Đổi CFrame sau MoveTo sẽ ngắt lệnh di chuyển của Humanoid.
 			faceTowards(brain, targetPos)
@@ -888,7 +867,7 @@ local function onShot(position: Vector3, shooter: Model?, noise: number?)
 	end
 	local now = os.clock()
 	for _, brain in brains do
-		if brain.down or brain.mode == "combat" then
+		if brain.mode == "combat" then
 			continue
 		end
 		local dx, dz = position.X - brain.root.Position.X, position.Z - brain.root.Position.Z
@@ -910,44 +889,9 @@ local function onShot(position: Vector3, shooter: Model?, noise: number?)
 	end
 end
 
--- Hướng trống nhất quanh xác để ngã (phẳng, dài 1), và khoảng trống theo hướng đó.
-local function fallWay(root: BasePart): (Vector3, number)
-	local params = solidParams()
-	local back = -flat(root.CFrame.LookVector)
-	back = if back.Magnitude > 0.1 then back.Unit else Vector3.zAxis
-	local side = back:Cross(Vector3.yAxis)
-	local best, room = back, -1
-	for _, way in { back, side, -side, -back } do
-		local hit = workspace:Raycast(root.Position, way * FALL_REACH, params)
-		local free = if hit then hit.Distance else FALL_REACH
-		if free > room then
-			best, room = way, free
-		end
-	end
-	return best, room
-end
-
--- Xác vẫn đứng (chết lúc còn giữ thăng bằng, tựa tường): đặt nằm ngửa trên mặt đất, đầu về hướng `way`.
-local function layDown(model: Model, root: BasePart, way: Vector3, room: number)
-	local at = root.Position
-	local hit = workspace:Raycast(at, Vector3.new(0, -PATH_PROBE_DOWN, 0), solidParams())
-	local ground = if hit then hit.Position.Y else RaidMap.get().floorY
-	local center = at + way * math.clamp(room - 3, 0, 2)
-	local offset = root.CFrame:ToObjectSpace(model:GetPivot())
-	model:PivotTo(
-		CFrame.fromMatrix(Vector3.new(center.X, ground + root.Size.Z / 2, center.Z), UP:Cross(way), way, -Vector3.yAxis)
-			* offset
-	)
-end
-
 -- Bốc điều kiện rơi trang bị mỗi NPC đúng một lần. Bảng đồ chung vẫn bốc khi có người mở.
-local function prepareLoot(brain: Brain)
-	if brain.lootPrepared then
-		return
-	end
-	brain.lootPrepared = true
-	local model = brain.model
-	ContainerService.prepareEnemyLoot(model)
+local function prepareLoot(brain: Brain, case: Model)
+	ContainerService.prepareEnemyLoot(case)
 	local gear: { Types.Stack } = {}
 	if brain.def.kind == "soldier" then
 		local keep = Config.corpseKeep
@@ -955,49 +899,22 @@ local function prepareLoot(brain: Brain)
 			local item = Items.byId[drop.id]
 			if item and item.kind == "gun" then
 				drop.mag = 0
-				brain.droppedWeapon = drop.uid
 			end
 			table.insert(gear, drop)
 		end
 		local function offer(zone: Types.HitZone, chance: number)
-			local stack = CombatService.wornStack(model, zone)
+			local stack = CombatService.wornStack(brain.model, zone)
 			if stack and SoldierGear.keeps(chance, rand) then
 				table.insert(gear, stack)
-				if zone == "body" then
-					brain.offeredArmor = true
-				else
-					brain.offeredHelmet = true
-				end
 			end
 		end
 		offer("body", keep.armor)
 		offer("head", keep.helmet)
 	end
 	if #gear > 0 then
-		ContainerService.addOnOpen(model, gear, "enemy equipment")
+		ContainerService.addOnOpen(case, gear, "enemy equipment")
 	end
-	model:SetAttribute("LootTable", brain.def.loot)
-	model:SetAttribute(
-		"TitleKey",
-		if brain.def.kind == "soldier" then "container.soldier_body" else "container.monster_body"
-	)
-end
-
-local function updateLootWear(brain: Brain)
-	local items = ContainerService.enemyLootItems(brain.model)
-	if not items then
-		return
-	end
-	for _, zone in { "body" :: Types.HitZone, "head" :: Types.HitZone } do
-		local worn = CombatService.wornStack(brain.model, zone)
-		if worn then
-			for _, item in items do
-				if item.uid == worn.uid then
-					item.durability = worn.durability
-				end
-			end
-		end
-	end
+	case:SetAttribute("LootTable", brain.def.loot)
 end
 
 local function groundAt(at: Vector3): Vector3
@@ -1011,165 +928,16 @@ local function makeCase(brain: Brain)
 		return
 	end
 	brains[model] = nil
-	prepareLoot(brain)
-	updateLootWear(brain)
-	local standing = if brain.down then brain.down.standing else model:GetPivot()
 	local at = groundAt(brain.root.Position)
-	local forward = flat(standing.LookVector)
+	local forward = flat(model:GetPivot().LookVector)
 	local pose = if forward.Magnitude > 0.1 then CFrame.lookAt(at, at + forward) else CFrame.new(at)
 	local case = DeathCase.new()
 	case:PivotTo(pose)
 	case:SetAttribute("TitleKey", "container.death_case")
-	ContainerService.moveEnemyLoot(model, case)
+	prepareLoot(brain, case)
 	model:Destroy()
 	case.Parent = folder
 	CollectionService:AddTag(case, "Container")
-end
-
-local function allyDistance(brain: Brain, ally: Brain): number
-	if
-		ally == brain
-		or ally.def.kind ~= brain.def.kind
-		or not CombatService.isTargetable(ally.model)
-		or (brain.home - ally.home).Magnitude > Config.rescue.allyRange
-	then
-		return math.huge
-	end
-	local delta = brain.root.Position - ally.root.Position
-	if math.abs(delta.Y) > Config.rescue.reach then
-		return math.huge
-	end
-	return flat(delta).Magnitude
-end
-
-local function canBeRescued(brain: Brain): boolean
-	for _, ally in brains do
-		if allyDistance(brain, ally) <= Config.rescue.allyRange then
-			return true
-		end
-	end
-	return false
-end
-
-local function tryDown(model: Model): boolean
-	local brain = brains[model]
-	if not brain or brain.down or not canBeRescued(brain) then
-		return false
-	end
-	stop(brain)
-	prepareLoot(brain)
-	updateLootWear(brain)
-	local colliders: { BasePart } = {}
-	local standing = model:GetPivot()
-	local way, room = fallWay(brain.root)
-	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") and item.CanCollide then
-			table.insert(colliders, item)
-			item.CanCollide = false
-		end
-	end
-	brain.root.Anchored = true
-	layDown(model, brain.root, way, room)
-	brain.down = { deadline = os.clock() + Config.rescue.downSeconds, standing = standing, colliders = colliders }
-	model:SetAttribute(Attributes.Downed, true)
-	CollectionService:AddTag(model, "Container")
-	return true
-end
-
-local function findStack(items: { Types.Stack }, uid: string): Types.Stack?
-	for _, item in items do
-		if item.uid == uid then
-			return item
-		end
-	end
-	return nil
-end
-
-local function recover(brain: Brain, down: Down)
-	ContainerService.suspendEnemyLoot(brain.model)
-	local items = ContainerService.enemyLootItems(brain.model)
-	if items then
-		for _, zone in { "body" :: Types.HitZone, "head" :: Types.HitZone } do
-			local worn = CombatService.wornStack(brain.model, zone)
-			local offered = if zone == "body" then brain.offeredArmor else brain.offeredHelmet
-			if worn and offered and not findStack(items, worn.uid) then
-				CombatService.wear(brain.model, zone, nil)
-			end
-		end
-		local uid = brain.droppedWeapon
-		if uid and not findStack(items, uid) then
-			brain.disarmed = true
-		end
-	end
-	local ground = groundAt(brain.root.Position)
-	local height = brain.humanoid.HipHeight + brain.root.Size.Y / 2
-	brain.model:PivotTo(CFrame.new(ground + UP * height) * down.standing.Rotation)
-	for _, part in down.colliders do
-		if part.Parent then
-			part.CanCollide = true
-		end
-	end
-	brain.down = nil
-	brain.asleep = false
-	brain.humanoid.Health = math.max(1, brain.humanoid.MaxHealth * Config.rescue.healthFraction)
-	brain.model:SetAttribute(Attributes.Downed, nil)
-	brain.root.Anchored = false
-	brain.root:SetNetworkOwner(nil)
-end
-
-local function updateRescues(now: number): { [Model]: boolean }
-	local assigned: { [Model]: boolean } = {}
-	for _, brain in brains do
-		local down = brain.down
-		if not down then
-			continue
-		end
-		if now >= down.deadline then
-			makeCase(brain)
-			continue
-		end
-		local helper = if down.rescuer then brains[down.rescuer] else nil
-		if helper and (assigned[helper.model] or allyDistance(brain, helper) > Config.rescue.allyRange) then
-			helper = nil
-		end
-		if not helper then
-			local nearest = Config.rescue.allyRange
-			for _, ally in brains do
-				local distance = allyDistance(brain, ally)
-				if not assigned[ally.model] and distance <= nearest then
-					helper, nearest = ally, distance
-				end
-			end
-		end
-		local chosen = if helper then helper.model else nil
-		if chosen ~= down.rescuer then
-			down.rescuer = chosen
-			down.since = nil
-		end
-		if helper then
-			assigned[helper.model] = true
-			if helper.asleep then
-				helper.asleep = false
-				helper.root.Anchored = false
-				helper.root:SetNetworkOwner(nil)
-			end
-			local delta = brain.root.Position - helper.root.Position
-			if
-				allyDistance(brain, helper) <= Config.rescue.reach
-				and workspace:Raycast(helper.root.Position, delta, solidParams()) == nil
-			then
-				stop(helper)
-				down.since = down.since or now
-				if now - down.since >= Config.rescue.holdSeconds then
-					recover(brain, down)
-				end
-			else
-				down.since = nil
-				chase(helper, brain.root.Position)
-			end
-		end
-	end
-	return assigned
 end
 
 local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
@@ -1396,7 +1164,6 @@ function EnemyService:Init()
 end
 
 function EnemyService:Start()
-	CombatService.setEnemyLethalGuard(tryDown)
 	WeaponService.onShot(onShot)
 	-- Bị bắn từ ngoài tầm nhìn (>50 stud): lập tức chuyển !, tìm vật nấp chắn hướng đạn, gọi đồng đội 30 stud (CX-024).
 	CombatService.onDamaged(function(target: Model, _amount: number, source: Model?)
@@ -1438,14 +1205,8 @@ function EnemyService:Start()
 			pruneHazards(now)
 			local points = playerPoints()
 			wakeSpots(points)
-			local rescuing = updateRescues(now)
 			for _, brain in brains do
-				if
-					brain.model.Parent
-					and CombatService.isTargetable(brain.model)
-					and not rescuing[brain.model]
-					and not sleeping(brain, points)
-				then
+				if brain.model.Parent and CombatService.isTargetable(brain.model) and not sleeping(brain, points) then
 					local ok, err = pcall(function()
 						think(brain, now)
 					end)

@@ -115,3 +115,9 @@ Bí danh tích hợp cho CX-027 ở nhánh gd5-hom-xac. Mã CX-027 gốc trong s
 Tuán duyệt model hòm xác Bản 4. Nguyên lời “duyệt bản 4.”
 
 Tuán cho đưa Bản 4 lên Roblox dưới tài khoản chủ game và thay hòm Part trong PvE. Nguyên lời “Ok đưa model Bản 4 lên Roblox dưới tài khoản chủ game, thay hòm Part trong bản thử PvE rồi cập nhật các tài liệu liên quan để ai khác đọc còn biết đã làm những gì, như nào, rồi tiến độ, file nào các thứ”.
+
+## CX-056 · 11.05 · Chỉ người chơi được gục
+
+> A. chỉ người chơi có đồng đội còn đứng mới được gục, NPC chết là hóa hòm luôn. sửa rồi test lại 11.05 trong Studio, cập nhật tiến độ và dừng chờ khi xong mức. nhớ xóa các file rbxl dư thừa sau khi test xong nhé.
+
+Thay phần gục và cứu NPC của CX-027-HX. Lính và quái hết máu chuyển ngay thành một hòm. Giữ D-101, D-102 cho người chơi và luật rơi trang bị hiện hành.

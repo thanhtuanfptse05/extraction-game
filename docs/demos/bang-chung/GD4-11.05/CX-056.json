@@ -1,0 +1,313 @@
+{
+  "studio": [
+    [
+      "soldier_basic",
+      {
+        "rows": [],
+        "elapsed": 0.026995099993655458,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 1,
+        "kills": 1,
+        "loot": "loot_soldier_corpse",
+        "xp": 40,
+        "cases": 1,
+        "raid": 1,
+        "down": false,
+        "ally": 130
+      }
+    ],
+    [
+      "",
+      {
+        "rows": [],
+        "elapsed": 0.026995099993655458,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 1,
+        "kills": 1,
+        "loot": "loot_soldier_corpse",
+        "xp": 40,
+        "cases": 1,
+        "raid": 1,
+        "down": false,
+        "ally": 130
+      }
+    ],
+    [
+      "#0",
+      "prop_death_case"
+    ],
+    [
+      "",
+      {
+        "rows": {
+          "1": [
+            "wpn_m4a1",
+            "6de58c9fb13547e48f053d862dcd7d62",
+            1
+          ],
+          "2": [
+            "ammo_rifle_t2",
+            "ab07fbf243f742f296a13633e2f41e8a",
+            12
+          ],
+          "3": [
+            "gear_helmet_t1",
+            "636f1bea648840a4980310900ee41860",
+            1,
+            20
+          ],
+          "4": [
+            "item_parts",
+            "fa72433528a6426c8fcaaf2151cc1d50",
+            1
+          ]
+        },
+        "elapsed": 0.026995099993655458,
+        "destroyed": true,
+        "hp": 0,
+        "open": true,
+        "quest": 1,
+        "kills": 1,
+        "loot": "loot_soldier_corpse",
+        "xp": 40,
+        "cases": 1,
+        "raid": 1,
+        "down": false,
+        "ally": 130
+      }
+    ],
+    [
+      "#1",
+      "take"
+    ],
+    [
+      "",
+      {
+        "rows": {
+          "2": [
+            "ammo_rifle_t2",
+            "ab07fbf243f742f296a13633e2f41e8a",
+            12
+          ],
+          "3": [
+            "gear_helmet_t1",
+            "636f1bea648840a4980310900ee41860",
+            1,
+            20
+          ],
+          "4": [
+            "item_parts",
+            "fa72433528a6426c8fcaaf2151cc1d50",
+            1
+          ]
+        },
+        "elapsed": 0.026995099993655458,
+        "destroyed": true,
+        "hp": 0,
+        "open": true,
+        "quest": 1,
+        "kills": 1,
+        "loot": "loot_soldier_corpse",
+        "xp": 40,
+        "cases": 1,
+        "raid": 1,
+        "down": false,
+        "ally": 130
+      }
+    ],
+    [
+      "",
+      {
+        "rows": {
+          "2": [
+            "ammo_rifle_t2",
+            "ab07fbf243f742f296a13633e2f41e8a",
+            12
+          ],
+          "3": [
+            "gear_helmet_t1",
+            "636f1bea648840a4980310900ee41860",
+            1,
+            20
+          ],
+          "4": [
+            "item_parts",
+            "fa72433528a6426c8fcaaf2151cc1d50",
+            1
+          ]
+        },
+        "elapsed": 0.026995099993655458,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 1,
+        "kills": 1,
+        "loot": "loot_soldier_corpse",
+        "xp": 40,
+        "cases": 1,
+        "raid": 1,
+        "down": false,
+        "ally": 130
+      }
+    ],
+    [
+      "#0",
+      "prop_death_case"
+    ],
+    [
+      "",
+      {
+        "rows": {
+          "2": [
+            "ammo_rifle_t2",
+            "ab07fbf243f742f296a13633e2f41e8a",
+            12
+          ],
+          "3": [
+            "gear_helmet_t1",
+            "636f1bea648840a4980310900ee41860",
+            1,
+            20
+          ],
+          "4": [
+            "item_parts",
+            "fa72433528a6426c8fcaaf2151cc1d50",
+            1
+          ]
+        },
+        "elapsed": 0.026995099993655458,
+        "destroyed": true,
+        "hp": 0,
+        "open": true,
+        "quest": 1,
+        "kills": 1,
+        "loot": "loot_soldier_corpse",
+        "xp": 40,
+        "cases": 1,
+        "raid": 1,
+        "down": false,
+        "ally": 130
+      }
+    ],
+    [
+      "monster_alpha",
+      {
+        "rows": [],
+        "elapsed": 0.003997899999376386,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 2,
+        "kills": 2,
+        "loot": "loot_monster_alpha_corpse",
+        "xp": 130,
+        "cases": 1,
+        "raid": 2,
+        "down": false,
+        "ally": 80
+      }
+    ],
+    [
+      "",
+      {
+        "rows": [],
+        "elapsed": 0.003997899999376386,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 2,
+        "kills": 2,
+        "loot": "loot_monster_alpha_corpse",
+        "xp": 130,
+        "cases": 1,
+        "raid": 2,
+        "down": false,
+        "ally": 80
+      }
+    ],
+    [
+      "#0",
+      "prop_death_case"
+    ],
+    [
+      "",
+      {
+        "rows": {
+          "1": [
+            "item_hide",
+            "4778ed6f0d8c40b4ac73da7b5c491d9f",
+            1
+          ],
+          "2": [
+            "item_meat",
+            "88a2952f945b414ab617dea7b92e71a0",
+            1
+          ]
+        },
+        "elapsed": 0.003997899999376386,
+        "destroyed": true,
+        "hp": 0,
+        "open": true,
+        "quest": 2,
+        "kills": 2,
+        "loot": "loot_monster_alpha_corpse",
+        "xp": 130,
+        "cases": 1,
+        "raid": 2,
+        "down": false,
+        "ally": 80
+      }
+    ],
+    [
+      "solo",
+      {
+        "rows": [],
+        "elapsed": 0.006541399998241104,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 3,
+        "kills": 3,
+        "loot": "loot_soldier_elite_corpse",
+        "xp": 220,
+        "cases": 1,
+        "raid": 3,
+        "down": false
+      }
+    ],
+    [
+      "",
+      {
+        "rows": [],
+        "elapsed": 0.006541399998241104,
+        "destroyed": true,
+        "hp": 0,
+        "open": false,
+        "quest": 3,
+        "kills": 3,
+        "loot": "loot_soldier_elite_corpse",
+        "xp": 220,
+        "cases": 1,
+        "raid": 3,
+        "down": false
+      }
+    ]
+  ],
+  "playersSimulated": {
+    "after": [
+      "dead",
+      "dead",
+      "dead"
+    ],
+    "solo": "dead",
+    "standing": [
+      "down",
+      "down",
+      "up"
+    ]
+  }
+}

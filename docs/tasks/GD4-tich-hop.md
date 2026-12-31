@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 63/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 54 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 64/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 55 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -147,7 +147,7 @@ gd5-ke-dich 280d8ed · gd5-hom-xac đang làm
 | 11.02 | **Ba loại quái** · Thử chó hoang, lợn bọc giáp húc và thủ lĩnh hú gọi bầy. | 71c3a8a | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.02.md) | cfea218 | Codex đạt CX-043 |
 | 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | cfea218 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.03.md) | 8862b2b | Codex đạt CX-043 |
 | 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | 8862b2b | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.04.md) | 962cfda | Codex đạt CX-043 |
-| 11.05 | **Hòm xác PvE** · Thử gục, cứu rồi chết và lục đồ. Phân biệt hòm Part đang thử với GLB bản 4 chờ xác minh trong place. | gd5-hom-xac + 962cfda | Gục, cứu, giữ UID và loot đạt | EnemyService, CombatService, ContainerService, DeathCase, UI, tests | Hết giờ không tính hạ | [Phiếu](../demos/GD4-tich-hop-11.05.md) | 962cfda | Chờ Tuán |
+| 11.05 | **Hòm xác PvE** · Hạ lính và quái có hoặc không có đồng đội. Kiểm hòm ngay khi chết, mạng, XP, nhiệm vụ và lục lại. | 1fa94b9 + CX-056 | Studio 3 mạng, 220 XP, nhiệm vụ 3/3 | EnemyService, CombatService, ContainerService, Enemies | Đã bỏ gục NPC, GLB còn chờ | [Phiếu](../demos/GD4-tich-hop-11.05.md) | 1fa94b9 | Codex đạt CX-043 |
 
 ## 12 · HUD, điều khiển và âm thanh
 

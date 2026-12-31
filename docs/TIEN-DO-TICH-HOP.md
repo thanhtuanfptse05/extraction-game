@@ -1,12 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**63/97 mục đạt (Tuán duyệt 9, Codex kiểm 54 theo CX-043) · 64,9%**　|　1 chờ quyết định · 33 chưa bắt đầu · 0 hoãn
+**64/97 mục đạt (Tuán duyệt 9, Codex kiểm 55 theo CX-043) · 66,0%**　|　0 đang triển khai · 33 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 09:47 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 11:14 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**63/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. 11.05 chờ Tuán chốt cách tính mạng, XP và nhiệm vụ khi NPC hết giờ cứu.**
+**64/97 · Đã kiểm [11.05](demos/GD4-tich-hop-11.05.md) theo CX-056. Dừng chờ Tuán, chưa bắt đầu 12.01.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -131,7 +131,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Chờ quyết định 11.05 |
+| C | Tích hợp và nghiệm thu từng mục | Dừng sau 11.05 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -152,19 +152,20 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
 | 10 | PvE và Hồ Marlow | 8/8 | 100% | Đạt, còn DEV-04 |
 | 07 | Nhiệm vụ trên bản đồ | 3/3 | 100% | Đạt, còn Dev |
-| 11 | Kẻ địch và hòm xác | 4/5 | 80% | Chờ quyết định 11.05 |
+| 11 | Kẻ địch và hòm xác | 5/5 | 100% | Đạt cơ chế, chờ GLB Bản 4 |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
 | 13 | PvP | 0/8 | 0% | Chưa bắt đầu |
 | 14 | Menu DEV V2 | 0/4 | 0% | Chưa bắt đầu |
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **63/97** | **64,9%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **64/97** | **66,0%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 11:14 | 11.05 | CX-056 bỏ gục NPC. Ba ca tạo hòm ngay, 3 mạng, 220 XP, nhiệm vụ 3/3. Dừng theo yêu cầu. |
 | 31/12/2026, 09:47 | 11.05 | 11.05 chờ Tuán chốt cách tính mạng, XP và nhiệm vụ khi NPC hết giờ cứu. |
 | 31/12/2026, 09:44 | 11.04 | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. |
 | 31/12/2026, 09:44 | 11.03 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. |
@@ -298,7 +299,7 @@ Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cù
 | [DEV-04](tasks/GD4-to-doi-Dev.md) | Ba người và chuyển place thật | Dev riêng |
 | [DEV-03](tasks/GD4-giao-dich-Dev.md) | Quán rượu hai người | Dev riêng |
 | [DEV-01](tasks/GD4-luu-ben-Dev.md) | Chưa đo lưu bền khi đăng nhập từ kết nối mới | Sau này trên Dev với kho thử riêng |
-| [11.05](demos/GD4-tich-hop-11.05.md) | Hết giờ cứu không phát sự kiện hạ. GLB Bản 4 chưa thử trong place | Chờ Tuán chốt luật, thử GLB riêng |
+| [11.05](demos/GD4-tich-hop-11.05.md) | Hòm Part đạt. GLB Bản 4 chưa thử trong place | Thử GLB riêng |
 | Nhóm 07 | Dấu hai máy và vị trí P07 trên Hồ Marlow, cảm ứng, hủy khi chạy, lăn, bắn | Dev |
 
 ## Cách duy trì qua các phiên

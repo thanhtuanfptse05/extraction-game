@@ -18,8 +18,6 @@ return table.freeze({
 	eyeHeight = 1.5,
 	monstersPerSpot = 2,
 	soldierFaceTime = 0.6, -- lính quay về phía mục tiêu trước khi bắn
-	-- TẠM: thời gian gục và phạm vi cứu của đồng đội NPC trong cùng nhóm.
-	rescue = { downSeconds = 22, holdSeconds = 3, allyRange = 30, reach = 4, healthFraction = 0.3 },
 	-- Mỗi con nhìn lệch đôi chút so với số gốc trong Data/Enemies (Tuán chọn 16/12; chi tiết từng con làm sau).
 	-- 0.1 = tầm nhìn và góc nhìn mỗi con nhân ngẫu nhiên trong khoảng 0,9 đến 1,1 lúc sinh ra.
 	visionRangeSpread = 0.1,
