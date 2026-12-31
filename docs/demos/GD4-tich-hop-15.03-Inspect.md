@@ -48,7 +48,7 @@ Dự kiến sửa src/Client/UI/BagInfo, BagScreen, Touch, controller túi và c
 
 Đã duyệt theo bản diễn cấp 7 và yêu cầu tiếp tục. Trong phạm vi 15.03, dùng lại dữ liệu của dien.js, may.js và GLB. Tâm nhìn ở vật đang cầm, màn hiển thị và đèn đổi trạng thái theo thao tác, tia và khói tắt theo nhịp rồi trả tay và súng. Dùng kho giả trong Studio, quan sát cả chủ và người bên cạnh, đo dọn hiệu ứng. Không đổi luật, không publish. Bài học VFX L-20261223-vfx-25cc, 5aed, 5d8d, d1f2. Core không có bài mở.
 
-### Góc nhìn hiện tại
+### Góc nhìn tại ca431437
 
 - Tách vị trí và hướng cầm từ bản diễn. Không đóng gói GLB tay mẫu. Góc thứ nhất sao các phần R15 của chính nhân vật vào ViewportFrame và căn theo GripAttachment, WristRigAttachment và khớp khuỷu. Giữ kích thước bàn tay và cẳng tay. Phần bắp tay bản sao được nối dài về ngoài khung khi máy quay lùi xa. Nhân vật trong thế giới giữ nguyên kích thước.
 - Ở góc nhìn người khác, GunRig giải khớp vai, khuỷu và cổ tay trên nhân vật đang cầm. Súng đang cầm tạm ẩn ở máy quan sát. Dừng chỉnh khớp khi hết lượt, hủy hoặc quá khoảng hiển thị. Máy cắt dùng tâm hai cán theo mô hình DC31.
@@ -67,3 +67,16 @@ Dự kiến sửa src/Client/UI/BagInfo, BagScreen, Touch, controller túi và c
 - ĐẠT trong Studio Raid với StudioTestService, một máy chủ và hai client riêng, không lưu. Người cầm kích hoạt bằng UID trong túi thử. Client còn lại ghi 14/14 lần thấy InspectDisplay, InspectEffects, tay thật không bị ẩn và không mở ViewportFrame góc thứ nhất. Sau mỗi lượt hủy hoặc hết giờ đều dọn mô hình. Xem ảnh client thứ hai [cầm thỏi vàng](bang-chung/GD4-15.03-UI/ObserverGold73.jpg) và [máy cắt](bang-chung/GD4-15.03-UI/ObserverLaser73.jpg).
 - Kiểm gói dữ liệu đọc trọn 1.967 khung, 67 kênh màu đèn và 5 màn hình động. Tạo lại dữ liệu cho cùng mã băm. StyLua, Selene, git diff --check đạt. Lune 911/911 trong 114 tệp, hai build đúng vai và 64 dịch vụ mỗi nơi. Xuất 1.777 khóa. Đã đóng phiên và dọn bản QA.
 - CHƯA ĐO trên điện thoại thật, avatar tỉ lệ cực đoan, quần áo nhiều lớp hoặc Dev có quyền mesh và ảnh. Chưa kiểm từng va chạm bàn tay trong mọi khung. Bàn tay liền khối R15 không có hoạt ảnh từng ngón. Màu đỉnh, lớp kính, đèn và quầng là cách biểu diễn trong Roblox, có thể khác phản xạ PBR và hòa sáng của bản web. Studio vẫn ghi lỗi TexturePack khi thử ngoại tuyến. Nhóm 15.03 còn mở. Chưa publish.
+
+### Sửa khớp Inspect theo yêu cầu của Tuán
+
+Tiếp tục phiếu đã duyệt, sửa biến dạng tay ở góc người cầm, kiểm R6 và các dạng R15. Giữ quỹ đạo món đã duyệt và tay nhân vật. Kiểm khớp qua mọi mẫu, ảnh Studio và khả năng khôi phục. Dùng dữ liệu giả. Không đổi luật chơi. Chờ Tuán nghiệm thu sau khi kiểm.
+
+#### Kết quả 31/12/2026 · Chờ Tuán nghiệm thu
+
+- R6 xoay tay liền khối từ vai. R15 giữ điểm nối, hạn chế gập và xoắn. Góc cầm dùng bản sao tay nhân vật có điều chỉnh kích thước trong camera để tránh che món và lộ đầu cánh tay. Khi Inspect súng, chỉ dùng bản sao khi cần cho tay khối hoặc quá lớn. Khôi phục độ trong suốt khi kết thúc.
+- Studio Play giả lập iPhone 7, chạy tools/anim/check-inspect-arms.luau. 1.967 mẫu × 5 cấu hình. Sai lệch điểm nối lớn nhất 0,00000054 stud, góc gập 12,26°, chênh hướng hai mẫu liên tiếp tối đa 8,07°. Phép đo kiểm điểm nối, không đo va chạm từng bề mặt mesh.
+- Studio Raid hai client với người cầm R6, 14/14 lượt hiện và dọn đúng ở client quan sát. Đã thử nút mắt M4A1 và kiểm 731 mẫu R6. Chưa kiểm mọi súng, bộ UGC đặc biệt, trang phục nhiều lớp hoặc máy thật.
+- StyLua, Selene, git diff --check đạt. Lune 911/911, hai bản Rojo đúng vai với 64 dịch vụ mỗi bản, 1.777 khóa. Đã đóng và dọn QA. Chưa publish.
+
+Ảnh Studio · [R15](bang-chung/GD4-15.03-UI/FitCrown74.jpg) · [R6](bang-chung/GD4-15.03-UI/FitR674.jpg) · [R15 khối](bang-chung/GD4-15.03-UI/FitBlock74.jpg) · [R15 mảnh](bang-chung/GD4-15.03-UI/FitThin74.jpg) · [R15 rộng](bang-chung/GD4-15.03-UI/FitWide74.jpg) · [Máy cắt](bang-chung/GD4-15.03-UI/FitLaser74.jpg) · [M4A1 R6](bang-chung/GD4-15.03-UI/GunFitR674.jpg) · [M4A1 R15 rộng](bang-chung/GD4-15.03-UI/GunFitWide74.jpg)

@@ -1,13 +1,13 @@
 --!strict
--- The authored poses are contact points only. Never substitute another character's hands.
+-- Use the avatar's geometry. The clip supplies contact points, not joint angles.
 local RunService = game:GetService("RunService")
 local GunRig = require(script.Parent.Gun.GunRig)
+local Classic = require(script.Parent.Gun.ClassicArms)
 local Hands = {}
 type Limb = {
 	palm: BasePart,
-	lower: BasePart,
-	upper: BasePart,
-	upperSize: Vector3,
+	lower: BasePart?,
+	upper: BasePart?,
 	grip: Vector3,
 	wrist: Vector3,
 	lowerWrist: Vector3,
@@ -15,74 +15,129 @@ type Limb = {
 	upperElbow: Vector3,
 }
 export type State = {
-	rig: GunRig.Rig,
+	rig: GunRig.Arms?,
+	classic: Classic.Rig?,
 	torso: BasePart,
-	right: Limb,
-	left: Limb,
+	right: Limb?,
+	left: Limb?,
 	connection: RBXScriptConnection?,
 	r: CFrame?,
 	l: CFrame?,
 }
 
-local function part(model: Model, name: string, view: Model?): BasePart
-	local source = model:FindFirstChild(name) :: BasePart
-	if not view then
-		return source
+local function get(model: Model, name: string): BasePart?
+	local obj = model:FindFirstChild(name)
+	return if obj and obj:IsA("BasePart") then obj else nil
+end
+local function copy(source: BasePart, view: Model, k: number): BasePart
+	local part = if source.Archivable then source:Clone() else Instance.new("Part")
+	if not source.Archivable then
+		part.Color = source.Color
+		part.Material = source.Material
+		part.Name = source.Name
 	end
-	local copy = source:Clone()
-	for _, obj in copy:GetDescendants() do
+	for _, obj in part:GetChildren() do
 		if
-			obj:IsA("JointInstance")
-			or obj:IsA("Constraint")
-			or obj:IsA("LuaSourceContainer")
-			or obj:IsA("Sound")
-			or obj:IsA("ParticleEmitter")
+			not (obj:IsA("DataModelMesh") or obj:IsA("SurfaceAppearance") or obj:IsA("Decal") or obj:IsA("Attachment"))
 		then
 			obj:Destroy()
 		end
 	end
-	copy.Anchored = true
-	copy.CanCollide = false
-	copy.CanQuery = false
-	copy.CanTouch = false
-	copy.LocalTransparencyModifier = 0
-	copy.Parent = view
-	return copy
+	for _, obj in part:GetDescendants() do
+		if obj:IsA("LuaSourceContainer") or obj:IsA("Constraint") or obj:IsA("ParticleEmitter") then
+			obj:Destroy()
+		end
+	end
+	part.Size = source.Size * k
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.LocalTransparencyModifier = 0
+	part.Parent = view
+	return part
 end
 
-local function limb(model: Model, view: Model?, rig: GunRig.Rig, side: string): Limb
-	local arm = if side == "Right" then rig.right else rig.left
-	local palm = part(model, side .. "Hand", view)
-	local grip = palm:FindFirstChild(side .. "GripAttachment") :: Attachment?
+local function limb(model: Model, view: Model?, rig: GunRig.Arms?, side: string): Limb?
+	local palm = get(model, side .. "Hand")
+	local lower = get(model, side .. "LowerArm")
+	local upper = get(model, side .. "UpperArm")
+	local block = get(model, side .. " Arm")
+	local source = block or (if rig then palm else lower or upper or palm)
+	if not source then
+		return nil
+	end
+	local grip = source:FindFirstChild(side .. "GripAttachment")
+	local handle = if grip and grip:IsA("Attachment") then grip.Position else Vector3.zero
+	local arm = if rig then (if side == "Right" then rig.right else rig.left) else nil
+	if block or not palm or not lower or not upper or not arm then
+		if not view then
+			return nil
+		end
+		local k = math.min(1, 0.69 / math.max(source.Size.X, source.Size.Z))
+		local part = copy(source, view, k)
+		-- R6 has no wrist or elbow. Place the grip near the end of the single arm.
+		local y = math.clamp(source.Size.Y * 0.5 + handle.Y, 0.2, 0.35) * k
+		part.Size = Vector3.new(part.Size.X, math.max(3.95, part.Size.Y), part.Size.Z)
+		return {
+			palm = part,
+			grip = Vector3.new(0, -part.Size.Y * 0.5 + y, 0),
+			wrist = Vector3.zero,
+			lowerWrist = Vector3.zero,
+			elbow = Vector3.zero,
+			upperElbow = Vector3.zero,
+		}
+	end
+	local k = if view
+		then math.min(
+			1,
+			0.68 / math.max(palm.Size.X, palm.Size.Z),
+			0.8 / math.max(lower.Size.X, lower.Size.Z, upper.Size.X, upper.Size.Z)
+		)
+		else 1
+	local top = if view then copy(upper, view, k) else upper
+	local pivot = arm.elbow.c0.Position * k
+	if view then
+		-- Only the hidden shoulder end needs extra reach. Keep the elbow seam fixed.
+		local extra = math.max(0, 3.2 - top.Size.Y)
+		top.Size += Vector3.yAxis * extra
+		pivot -= Vector3.yAxis * (extra * 0.5)
+	end
 	return {
-		palm = palm,
-		lower = part(model, side .. "LowerArm", view),
-		upper = part(model, side .. "UpperArm", view),
-		upperSize = (model:FindFirstChild(side .. "UpperArm") :: BasePart).Size,
-		grip = if grip then grip.Position else Vector3.zero,
-		wrist = arm.wrist.c1.Position,
-		lowerWrist = arm.wrist.c0.Position,
-		elbow = arm.elbow.c1.Position,
-		upperElbow = arm.elbow.c0.Position,
+		palm = if view then copy(palm, view, k) else palm,
+		lower = if view then copy(lower, view, k) else lower,
+		upper = top,
+		grip = handle * k,
+		wrist = arm.wrist.c1.Position * k,
+		lowerWrist = arm.wrist.c0.Position * k,
+		elbow = arm.elbow.c1.Position * k,
+		upperElbow = pivot,
 	}
 end
 
 function Hands.new(model: Model, view: Model?): State?
-	local rig = GunRig.new(model)
-	local torso = model:FindFirstChild("UpperTorso") :: BasePart?
-	if not rig or not torso then
+	local torso = get(model, "UpperTorso") or get(model, "Torso") or get(model, "HumanoidRootPart")
+	if not torso then
 		return nil
 	end
+	local rig = GunRig.arms(model)
+	local classic = if not rig then Classic.new(model) else nil
+	if not view and not rig and not classic then
+		return nil
+	end
+	local state: State = {
+		rig = rig,
+		classic = classic,
+		torso = torso,
+		right = limb(model, view, rig, "Right"),
+		left = limb(model, view, rig, "Left"),
+	}
 	if view then
 		for _, child in model:GetChildren() do
-			if child:IsA("Shirt") or child:IsA("BodyColors") or child:IsA("CharacterMesh") then
+			if child.Archivable and (child:IsA("Shirt") or child:IsA("BodyColors") or child:IsA("CharacterMesh")) then
 				child:Clone().Parent = view
 			end
 		end
-	end
-	local state: State =
-		{ rig = rig, torso = torso, right = limb(model, view, rig, "Right"), left = limb(model, view, rig, "Left") }
-	if view then
 		local dummy = Instance.new("Humanoid")
 		dummy.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		dummy.RequiresNeck = false
@@ -90,7 +145,12 @@ function Hands.new(model: Model, view: Model?): State?
 	else
 		state.connection = RunService.PreSimulation:Connect(function()
 			local r, l = state.r, state.l
-			if torso.Parent and r and l then
+			if not torso.Parent or not r or not l then
+				return
+			end
+			if classic then
+				Classic.pose(classic, r.Position, l.Position)
+			elseif rig then
 				GunRig.poseHands(rig, torso.CFrame, r, l)
 			end
 		end)
@@ -99,50 +159,81 @@ function Hands.new(model: Model, view: Model?): State?
 end
 
 function Hands.base(state: State, right: CFrame, left: CFrame): CFrame
-	-- Keep both grip points in front of the chest as the item turns toward the viewer.
 	local clearance = state.torso.Size.Z * 0.5 + 0.24
-	local depth = math.max(1.24 * state.rig.reach, clearance + math.max(right.Z, left.Z))
+	local depth = math.max(if state.rig then 1.24 * state.rig.reach else 1.35, clearance + math.max(right.Z, left.Z))
 	return state.torso.CFrame * CFrame.new(0, state.torso.Size.Y * 0.16, -depth)
 end
 
--- Rotate Roblox's downward hand axis into the authored forward direction.
-local function grip(arm: Limb, at: CFrame, side: number): CFrame
-	local outward = side * math.max(0, arm.palm.Size.X - 0.46) * 0.35
-	return (at + Vector3.new(outward, 0, 0)) * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.new(-arm.grip)
+local function preview(arm: Limb, at: CFrame, side: number, handles: boolean, camera: CFrame?)
+	local center = at.Position
+	local away = math.clamp((side * center.X - 0.15) * 1.6, 0, 1)
+	local margin = if handles then 0 else math.max(0, arm.palm.Size.X - 0.46) * 0.4
+	local grip = center + Vector3.new(side * margin * away, -margin * (1 - away), 0)
+	-- All three segments use the same elbow direction and twist reference.
+	-- Keep a continuous frame even when the item flips or crosses the screen.
+	local x = math.clamp(0.46 - side * center.X * 0.17, 0.19, 0.72) * side
+	local axis = Vector3.new(x, -0.85, 0.72).Unit
+	local frame = CFrame.fromMatrix(Vector3.zero, axis:Cross(Vector3.new(0, -1, -1)).Unit, axis)
+	if camera then
+		grip = camera * grip
+		frame = camera.Rotation * frame
+	end
+	local lower, upper = arm.lower, arm.upper
+	if not lower or not upper then
+		arm.palm.CFrame = CFrame.new(grip) * frame * CFrame.new(-arm.grip)
+		return
+	end
+	-- Flat block hands have no thumb and stay flush with the forearm.
+	local curl = math.clamp((arm.palm.Size.Y / math.max(0.01, arm.palm.Size.X) - 0.7) * 2.5, 0, 1)
+	local twist = side * 1.12 * curl + at.RightVector.Y * (0.08 + 0.16 * curl)
+	local fore = frame * CFrame.Angles(0, twist, 0)
+	local hand = fore * CFrame.Angles(curl * (-0.14 + 0.08 * at.LookVector.Y), 0, side * 0.08 * curl)
+	arm.palm.CFrame = CFrame.new(grip) * hand * CFrame.new(-arm.grip)
+	local wrist = arm.palm.CFrame * arm.wrist
+	lower.CFrame = CFrame.new(wrist) * fore * CFrame.new(-arm.lowerWrist)
+	local elbow = lower.CFrame * arm.elbow
+	local shoulder = fore * CFrame.Angles(0.12, 0, side * 0.065)
+	upper.CFrame = CFrame.new(elbow) * shoulder * CFrame.new(-arm.upperElbow)
 end
 
--- Keep the shoulder end below the viewport even for short arms when the
--- authored camera pulls back. Only extend the off-screen end of the replica.
-local function preview(arm: Limb, pose: CFrame, side: number)
-	arm.palm.CFrame = pose
-	local wrist = pose * arm.wrist
-	local axis = Vector3.new(side * 0.45, -0.8, 0.45).Unit
-	local turn = CFrame.fromRotationBetweenVectors((arm.elbow - arm.lowerWrist).Unit, axis)
-	arm.lower.CFrame = CFrame.new(wrist) * turn * CFrame.new(-arm.lowerWrist)
-	local elbow = arm.lower.CFrame * arm.elbow
-	local length = math.max(arm.upperSize.Y, elbow.Y - elbow.Z * 0.45 + 0.65)
-	local scale = Vector3.new(1, length / arm.upperSize.Y, 1)
-	arm.upper.Size = arm.upperSize * scale
-	local back = CFrame.fromRotationBetweenVectors(Vector3.yAxis, Vector3.new(side * 0.21, -0.95, 0.25).Unit)
-	arm.upper.CFrame = CFrame.new(elbow) * back * CFrame.new(-arm.upperElbow * scale)
-end
-
-function Hands.pose(state: State, origin: CFrame, r: CFrame, l: CFrame, handles: boolean)
-	local right = origin * grip(state.right, r, if handles then 0 else 1)
-	local left = origin * grip(state.left, l, if handles then 0 else -1)
-	if state.connection then
-		state.r = right
-		state.l = left
-	else
-		preview(state.right, right, 1)
-		preview(state.left, left, -1)
+function Hands.weapon(state: State, camera: CFrame, gun: CFrame, right: CFrame, left: CFrame)
+	local localGun = camera:ToObjectSpace(gun)
+	if state.right then
+		preview(state.right, localGun * right, 1, true, camera)
+	end
+	if state.left then
+		preview(state.left, localGun * left, -1, true, camera)
 	end
 end
 
+local function world(arm: Limb?, at: CFrame): CFrame
+	if not arm then
+		return at
+	end
+	return at * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.new(-arm.grip)
+end
+function Hands.pose(state: State, origin: CFrame, r: CFrame, l: CFrame, handles: boolean)
+	if state.connection then
+		state.r = origin * world(state.right, r)
+		state.l = origin * world(state.left, l)
+	else
+		if state.right then
+			preview(state.right, origin * r, 1, handles)
+		end
+		if state.left then
+			preview(state.left, origin * l, -1, handles)
+		end
+	end
+end
 function Hands.release(state: State)
 	if state.connection then
 		state.connection:Disconnect()
-		GunRig.releaseHands(state.rig)
+		if state.rig then
+			GunRig.releaseHands(state.rig)
+		end
+		if state.classic then
+			Classic.release(state.classic)
+		end
 	end
 end
 return Hands

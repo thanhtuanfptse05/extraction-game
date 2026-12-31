@@ -99,6 +99,7 @@ function Controller:Start()
 		for model, scene in active do
 			if
 				not model.Parent
+				or not Players:GetPlayerFromCharacter(model)
 				or model:GetAttribute(Attributes.InspectStart) ~= scene.started
 				or not model:GetAttribute(Attributes.InspectCode)
 				or not model:FindFirstChild("HumanoidRootPart")

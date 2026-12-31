@@ -8,6 +8,7 @@
 --   * Inspect (phím I): chỉ người bấm thấy, camera về góc nhìn thứ nhất, tay thật của nhân vật.
 -- Người gục, nằm giường, chết, hay cầm món không phải súng thì trả khớp về cho hoạt ảnh mặc định.
 
+local Hands = require(script.Parent.Parent.InspectHands)
 local InspectHud = require(script.Parent.Parent.UI.InspectHud)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +32,7 @@ local CombatController = require(script.Parent.CombatController)
 local CrouchController = require(script.Parent.CrouchController)
 local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
 local GunMotion = require(script.Parent.Parent.Gun.GunMotion)
+local Classic = require(script.Parent.Parent.Gun.ClassicArms)
 local GunRig = require(script.Parent.Parent.Gun.GunRig)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
@@ -61,10 +63,10 @@ type State = {
 	player: Player,
 	character: Model,
 	humanoid: Humanoid,
-	rig: GunRig.Rig,
+	rig: GunRig.Rig | Classic.Rig,
 	gun: GunMotion.Gun,
 	model: Model,
-	grip: Motor6D?,
+	grip: Motor6D,
 	muzzle: Attachment?,
 	eject: Attachment?,
 	weapon: Types.GunDef?,
@@ -83,7 +85,11 @@ type State = {
 
 local states: { [Player]: State } = {}
 local inspecting = false
-local hiddenParts: { BasePart } = {}
+local replica: Model? = nil
+local arms: Hands.State? = nil
+local rightContact = CFrame.identity
+local leftContact = CFrame.identity
+local hiddenParts: { [BasePart]: number } = {}
 
 local bodies: { [GunClip.Clip]: { [string]: GunClip.Track } } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -147,8 +153,10 @@ local function attachmentOf(model: Model, name: string): Attachment?
 end
 
 local function restoreHidden()
-	for _, part in hiddenParts do
-		part.LocalTransparencyModifier = 0
+	for part, value in hiddenParts do
+		if part.Parent then
+			part.LocalTransparencyModifier = value
+		end
 	end
 	table.clear(hiddenParts)
 end
@@ -156,6 +164,11 @@ end
 local function stopInspect()
 	if inspecting then
 		inspecting = false
+		if replica then
+			replica:Destroy()
+			replica = nil
+		end
+		arms = nil
 		InspectHud.restore()
 		CameraController.setOverride(nil)
 		restoreHidden()
@@ -178,7 +191,12 @@ local function drop(player: Player)
 	CrouchController.setDriven(player, false)
 	GunMotion.destroy(state.gun)
 	if state.character.Parent then
-		GunRig.release(state.rig, state.grip)
+		if state.rig.classic then
+			Classic.release(state.rig)
+			state.grip.Transform = CFrame.identity
+		else
+			GunRig.release(state.rig, state.grip)
+		end
 	end
 end
 
@@ -214,7 +232,7 @@ local function weaponOf(model: Model): Types.GunDef?
 end
 
 local function start(player: Player, character: Model, humanoid: Humanoid, model: Model): State?
-	local rig = GunRig.new(character)
+	local rig = GunRig.new(character) or Classic.new(character)
 	local grip = gripOf(model)
 	if rig == nil or grip == nil then
 		return nil
@@ -248,7 +266,7 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		spinSince = nil,
 	}
 	states[player] = state
-	CrouchController.setDriven(player, true)
+	CrouchController.setDriven(player, not rig.classic)
 	-- Cả lần cất món cũ và cầm súng lên (WeaponService), để tay giơ xong đúng lúc bắn được.
 	local wait = character:GetAttribute(Attributes.DrawFor)
 	play(state, "draw", "draw", if type(wait) == "number" then wait elseif weapon then weapon.drawTime else nil)
@@ -334,9 +352,18 @@ end
 local function inspectCamera(state: State): (CFrame, number) -> (CFrame, number)
 	local config = Guns.inspect
 	local begun = os.clock()
+	-- Frame thick sleeves and R6 shoulders outside the centre of the shot.
+	local radius = 0
+	for _, part in state.character:GetChildren() do
+		if part:IsA("BasePart") and (part.Name:match("Arm$") or part.Name:match("Hand$")) then
+			radius = math.max(radius, part.Size.X, part.Size.Z)
+		end
+	end
+	local extra = math.clamp(radius - 1, 0, 0.9)
+	local back = if state.rig.classic then 0.6 else extra * 1.2
 	local offset = CFrame.lookAt(
-		Vector3.new(config.eye[1], config.eye[2], config.eye[3]),
-		Vector3.new(config.look[1], config.look[2], config.look[3])
+		Vector3.new(config.eye[1] + extra * 0.35, config.eye[2] + back * 0.65, config.eye[3] + back),
+		Vector3.new(config.look[1] + extra * 0.35, config.look[2] - back * 0.25, config.look[3])
 	)
 	local fov = config.fovOf[state.gun.id] or config.fov
 	return function(normal: CFrame, normalFov: number): (CFrame, number)
@@ -353,14 +380,30 @@ end
 
 local function hideForInspect(state: State)
 	restoreHidden()
+	-- Rigid or very thick forearms can cover the receiver. Use local copies
+	-- at the clip's two contacts, leaving the real gun and its animation intact.
+	local hand = state.character:FindFirstChild("RightHand")
+	if
+		state.rig.classic or (hand and hand:IsA("BasePart") and (hand.Size.X > 1 or hand.Size.Y < hand.Size.X * 0.75))
+	then
+		local view = Instance.new("Model")
+		view.Name = "GunInspectArms"
+		local fitted = Hands.new(state.character, view)
+		if fitted and fitted.right and fitted.left then
+			arms = fitted
+			replica = view
+		else
+			view:Destroy()
+		end
+	end
 	for _, item in state.character:GetDescendants() do
 		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) then
 			continue
 		end
-		local limb = item:FindFirstAncestorOfClass("Accessory") ~= nil or item:FindFirstAncestor("Gear") ~= nil
-		if limb or item.Name == "Head" or item.Name == "UpperTorso" or item.Name == "LowerTorso" then
+		local isArm = item.Parent == state.character and (item.Name:match("Arm$") or item.Name:match("Hand$"))
+		if arms or not isArm then
+			hiddenParts[item] = item.LocalTransparencyModifier
 			item.LocalTransparencyModifier = 1
-			table.insert(hiddenParts, item)
 		end
 	end
 end
@@ -401,7 +444,7 @@ local function startInspect()
 	end
 end
 
-local function rollHeading(rig: GunRig.Rig): (number, boolean)
+local function rollHeading(rig: GunRig.Rig | Classic.Rig): (number, boolean)
 	local velocity = rig.root.CFrame:VectorToObjectSpace(rig.root.AssemblyLinearVelocity)
 	local heading = if Vector2.new(velocity.X, velocity.Z).Magnitude > Guns.walkFrom
 		then math.atan2(-velocity.X, -velocity.Z)
@@ -525,10 +568,25 @@ local function refreshWeapons()
 	end
 end
 
+-- HR and HL describe palm origins. A block hand ends at its contact point.
+-- Ease out of the attachment when the clip deliberately takes a hand away.
+local function contact(frame: CFrame, main: BasePart?, name: string): CFrame
+	local point = main and main:FindFirstChild(name)
+	if not point or not point:IsA("Attachment") then
+		return frame
+	end
+	local delta = point.Position - frame.Position
+	local weight = math.clamp((1.05 - delta.Magnitude) / 0.43, 0, 1)
+	return frame + delta * (weight * weight * (3 - 2 * weight))
+end
+
 local function update(player: Player, dt: number)
 	local character, humanoid, model = find(player)
 	local state: State? = states[player]
 	if character and character:GetAttribute(Attributes.InspectCode) then
+		if player == Players.LocalPlayer then
+			stopInspect()
+		end
 		return
 	end
 	if state and (state.model ~= model or state.character ~= character) then
@@ -725,16 +783,44 @@ local function update(player: Player, dt: number)
 		blend(active.lower, lowerKey, sample(active.gun.library, lowerClip, lowerFrame, GunRig.LOWER), FADE.move, dt)
 	local upper =
 		blend(active.upper, upperKey, sample(active.gun.library, upperClip, upperFrame, GunRig.UPPER), fade, dt)
-	GunRig.apply(active.rig, lower, upper, {
-		pitch = active.pitch,
-		lift = lift,
-		turn = if spin ~= 0 or lowerKey == "roll" or lowerKey == "rollBack" then 0 else active.turn,
-		spin = spin,
-	}, active.grip)
+	if mine and inspecting and arms then
+		rightContact = contact(GunModels.poseCFrame(upper.HR, 1), active.grip.Part1, "Grip")
+		leftContact = contact(GunModels.poseCFrame(upper.HL, 1), active.grip.Part1, "Support")
+	end
+	if active.rig.classic then
+		Classic.weapon(active.rig, upper, active.pitch, active.grip)
+	else
+		GunRig.apply(active.rig, lower, upper, {
+			pitch = active.pitch,
+			inspecting = mine and inspecting,
+			lift = lift,
+			turn = if spin ~= 0 or lowerKey == "roll" or lowerKey == "rollBack" then 0 else active.turn,
+			spin = spin,
+		}, active.grip)
+	end
 	GunMotion.apply(active.gun, partClip, partFrame, root.CFrame * CFrame.new(0, lift, 0), Tracers.folder())
 end
 
 function GunAnimController:Start()
+	RunService:BindToRenderStep("GunInspectArms", Enum.RenderPriority.Camera.Value + 4, function()
+		local view, fit = replica, arms
+		if not view or not fit then
+			return
+		end
+		local state = states[Players.LocalPlayer]
+		local camera = workspace.CurrentCamera
+		local main = state and state.grip.Part1
+		if not main or not camera or not state or state.action == nil then
+			return
+		end
+		for part in hiddenParts do
+			if part.Parent then
+				part.LocalTransparencyModifier = 1
+			end
+		end
+		Hands.weapon(fit, camera.CFrame, main.CFrame, rightContact, leftContact)
+		view.Parent = camera
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		drop(player)
 		clearBodyRoll(player)

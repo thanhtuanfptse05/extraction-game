@@ -251,3 +251,9 @@ Kết thúc mỗi lần thử thì đóng bản QA và dọn tệp tạm của p
 > sửa lại tay phải là tay của người chơi chứ, 2 cái tay trong inspect là lúc làm mẫu bên ngoài thôi. giờ ta tích hợp nó vào game thì phải chỉnh sửa lại cho nó phù hợp với model nhân vật của người chơi
 
 Bỏ tay mẫu khỏi game. [Phiếu và ảnh thử](../demos/GD4-tich-hop-15.03-Inspect.md) ghi riêng góc cầm và góc quan sát của 14 món. Giữ Inspect súng theo cơ chế riêng đã duyệt.
+
+### 31/12/2026 · CX-073 · Khớp tay Inspect
+
+> sửa lại cái phần khớp tay từ góc người cầm nó trông dị dạng quá, và cả các trường hợp người dùng có skin kiểu roblox R6, các loại khác nữa, thì phải thiết kế 1 cái làm sao mà skin nào cũng nhìn ko bị lỗi bình thường hết tất cả. rồi tự xem là có lỗi gì nữa trong phần này ko tự sửa hết lại rồi báo lại tôi duyệt
+
+Căn tay theo hình thể nhân vật. Tuán nghiệm thu sau khi kiểm.
