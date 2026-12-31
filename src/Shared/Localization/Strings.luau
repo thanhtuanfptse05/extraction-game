@@ -856,6 +856,7 @@ local Strings: { [string]: Entry } = {
 		vi = "Rương đồ rơi",
 		context = "Tên vật chứa: đồ người chơi vứt ra gom lại một chỗ",
 	},
+	["container.death_case"] = { en = "Death case", vi = "Hòm xác" },
 	["container.monster_body"] = {
 		en = "Beast carcass",
 		vi = "Xác quái",

@@ -120,12 +120,12 @@ main · gd5-map-test-1 06d0070 · co-che-tai-nghe-3nguoi 899ebd0
 |---|---|---|---|---|---|---|---|---|
 | 10.01 | **Tổ đội** · Mời, rời, lập lại nhóm. Thử ba người ở mức Thường và Khó, kiểm tra đủ vị trí xuất hiện. | 899ebd0 | Đạt mô phỏng và ba điểm sàn | RaidMaps, Squad.spec | Thiếu ba máy khách | [Phiếu](../demos/GD4-tich-hop-10.01.md) | 1c4650a | Tuán duyệt CX-055 · [DEV-04A](GD4-to-doi-Dev.md) |
 | 10.02 | **Vào trận** · Tại bãi xe thử thiếu và đủ điều kiện. Xác nhận chuyển từ ExtractionDemo sang Map Test 1 với map08_new. | 06d0070 | Đạt bảng bãi xe, điều kiện và vé mô phỏng | Places, RaidMaps, dịch vụ và test | Chưa chuyển place thật | [Phiếu](../demos/GD4-tich-hop-10.02.md) | bd4888d | Tuán duyệt CX-055 · [DEV-04B](GD4-to-doi-Dev.md) |
-| 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | ce4bf6e | Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.03.md) | ce4bf6e | Codex đạt CX-043 |
-| 10.04 | **Gục và cứu** · Hai người cùng thử cứu một người. Chỉ một người cứu được tại một thời điểm. | 407f106 | Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.04.md) | 407f106 | Codex đạt CX-043 |
-| 10.05 | **Ba người** · Hai người gục vẫn còn cơ hội khi người thứ ba đứng. Thử người cuối gục, chết hoặc rút. | 1c074c8 | Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.05.md) | 1c074c8 | Codex đạt CX-043 |
-| 10.06 | **Theo dõi** · Sau khi chết chuyển góc nhìn giữa những đồng đội còn sống. | bd85c14 | Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.06.md) | bd85c14 | Codex đạt CX-043 |
-| 10.07 | **Rút thành công** · Mang loot ra, xem tổng kết và về căn cứ. So đồ trước và sau khi đăng nhập lại. | 9a2c150 | Rút sau 10 giây, tổng kết 11.300 và 150 XP. Nạp lại đúng UID đồ nhặt và ô an toàn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.07.md) | 9a2c150 | Codex đạt CX-043 |
-| 10.08 | **Chết hoặc thoát** · Thử riêng chết và rời trận giữa chừng. Đối chiếu đồ mất, ô an toàn và tổng kết. | f042e6d | Sửa tổng kết chết. Giữ đúng dao và ô an toàn. Thoát mô phỏng mất 7 ô đúng một lần. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.08.md) | f042e6d | Codex đạt CX-043 |
+| 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | ce4bf6e | Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.03.md) | 407f106 | Codex đạt CX-043 |
+| 10.04 | **Gục và cứu** · Hai người cùng thử cứu một người. Chỉ một người cứu được tại một thời điểm. | 407f106 | Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.04.md) | 1c074c8 | Codex đạt CX-043 |
+| 10.05 | **Ba người** · Hai người gục vẫn còn cơ hội khi người thứ ba đứng. Thử người cuối gục, chết hoặc rút. | 1c074c8 | Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.05.md) | bd85c14 | Codex đạt CX-043 |
+| 10.06 | **Theo dõi** · Sau khi chết chuyển góc nhìn giữa những đồng đội còn sống. | bd85c14 | Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.06.md) | 9a2c150 | Codex đạt CX-043 |
+| 10.07 | **Rút thành công** · Mang loot ra, xem tổng kết và về căn cứ. So đồ trước và sau khi đăng nhập lại. | 9a2c150 | Rút sau 10 giây, tổng kết 11.300 và 150 XP. Nạp lại đúng UID đồ nhặt và ô an toàn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.07.md) | f042e6d | Codex đạt CX-043 |
+| 10.08 | **Chết hoặc thoát** · Thử riêng chết và rời trận giữa chừng. Đối chiếu đồ mất, ô an toàn và tổng kết. | f042e6d | Sửa tổng kết chết. Giữ đúng dao và ô an toàn. Thoát mô phỏng mất 7 ô đúng một lần. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.08.md) | 965b84b | Codex đạt CX-043 |
 
 ## 07 · Nhiệm vụ trên bản đồ
 
@@ -133,9 +133,9 @@ co-che-nhiem-vu-map 85d0f9a
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 07.01 | **Thăm dò** · Đứng trong vùng khoảng 3 giây. Hai người kiểm tra dấu và tiến độ riêng. | 3d19e91 | Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.01.md) | 3d19e91 | Codex đạt CX-043 |
-| 07.02 | **Đặt đồ** · Giữ tương tác 3–5 giây. Hủy giữa chừng phải giữ món, hoàn tất ghi đúng tiến độ. | e7e354b | Giữ tương tác 4 giây đặt đúng một thiết bị. Nhả sớm hoặc rời vùng giữ nguyên UID. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.02.md) | e7e354b | Codex đạt CX-043 |
-| 07.03 | **Đồ nhiệm vụ** · Thử đưa vào ô an toàn bằng các cách chuyển đồ. Sau khi chết thử xin lại miễn phí món NPC giao. | 2754fa4 | Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.03.md) | 2754fa4 | Codex đạt CX-043 |
+| 07.01 | **Thăm dò** · Đứng trong vùng khoảng 3 giây. Hai người kiểm tra dấu và tiến độ riêng. | 3d19e91 | Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.01.md) | e7e354b | Codex đạt CX-043 |
+| 07.02 | **Đặt đồ** · Giữ tương tác 3–5 giây. Hủy giữa chừng phải giữ món, hoàn tất ghi đúng tiến độ. | e7e354b | Giữ tương tác 4 giây đặt đúng một thiết bị. Nhả sớm hoặc rời vùng giữ nguyên UID. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.02.md) | 2754fa4 | Codex đạt CX-043 |
+| 07.03 | **Đồ nhiệm vụ** · Thử đưa vào ô an toàn bằng các cách chuyển đồ. Sau khi chết thử xin lại miễn phí món NPC giao. | 2754fa4 | Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.03.md) | ad4bcb5 | Codex đạt CX-043 |
 
 ## 11 · Kẻ địch và hòm xác
 
@@ -143,11 +143,11 @@ gd5-ke-dich 280d8ed · gd5-hom-xac đang làm
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 11.01 | **Ba loại lính** · Thử trinh sát, lính trường và hạng nặng. Quan sát phát hiện, đuổi, nấp và bọc sườn. | dfc64ac | MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.01.md) | dfc64ac | Codex đạt CX-043 |
-| 11.02 | **Ba loại quái** · Thử chó hoang, lợn bọc giáp húc và thủ lĩnh hú gọi bầy. | 71c3a8a | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.02.md) | 71c3a8a | Codex đạt CX-043 |
-| 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | cfea218 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.03.md) | cfea218 | Codex đạt CX-043 |
-| 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | 8862b2b | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.04.md) | 8862b2b | Codex đạt CX-043 |
-| 11.05 | **Hòm xác PvE** · Thử gục, cứu rồi chết và lục đồ. Phân biệt hòm Part đang thử với GLB bản 4 chờ xác minh trong place. | Chưa đo | — | — | — | — | — | — |
+| 11.01 | **Ba loại lính** · Thử trinh sát, lính trường và hạng nặng. Quan sát phát hiện, đuổi, nấp và bọc sườn. | dfc64ac | MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.01.md) | 71c3a8a | Codex đạt CX-043 |
+| 11.02 | **Ba loại quái** · Thử chó hoang, lợn bọc giáp húc và thủ lĩnh hú gọi bầy. | 71c3a8a | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.02.md) | cfea218 | Codex đạt CX-043 |
+| 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | cfea218 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.03.md) | 8862b2b | Codex đạt CX-043 |
+| 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | 8862b2b | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.04.md) | 962cfda | Codex đạt CX-043 |
+| 11.05 | **Hòm xác PvE** · Thử gục, cứu rồi chết và lục đồ. Phân biệt hòm Part đang thử với GLB bản 4 chờ xác minh trong place. | gd5-hom-xac + 962cfda | Gục, cứu, giữ UID và loot đạt | EnemyService, CombatService, ContainerService, DeathCase, UI, tests | Hết giờ không tính hạ | [Phiếu](../demos/GD4-tich-hop-11.05.md) | 962cfda | Chờ Tuán |
 
 ## 12 · HUD, điều khiển và âm thanh
 

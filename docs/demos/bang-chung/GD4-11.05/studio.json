@@ -1,0 +1,511 @@
+[
+  [
+    "pair",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": [],
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "block",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": [],
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "#0",
+    "enemy_soldier_basic"
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": true,
+      "rows": {
+        "1": [
+          "gear_rig_tn1b",
+          "3de70b7b844d4f33ab418940f082bac8",
+          1
+        ],
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "#1",
+    "take"
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": true,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "help",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": true,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": false,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 30,
+      "case": false
+    }
+  ],
+  [
+    "again",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "block",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "timeout",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": true
+    }
+  ],
+  [
+    "#0",
+    "prop_death_case"
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": true
+    }
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": true
+    }
+  ],
+  [
+    "#0",
+    "prop_death_case"
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": true
+    }
+  ],
+  [
+    "#0",
+    "prop_death_case"
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": true,
+      "rows": {
+        "2": [
+          "gear_armor_t1",
+          "48deeda450d740e09997fab699f41acd",
+          1,
+          50
+        ],
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": true
+    }
+  ],
+  [
+    "#2",
+    "take"
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": true,
+      "rows": {
+        "3": [
+          "gear_helmet_t1",
+          "62c0813e6d2441e595c29e1603a60955",
+          1,
+          20
+        ],
+        "4": [
+          "item_parts",
+          "505988f8a112488d9fb0f0fefeaaaaec",
+          1
+        ]
+      },
+      "hp": 1,
+      "case": true
+    }
+  ],
+  [
+    "solo",
+    {
+      "kills": 1,
+      "xp": 40,
+      "down": false,
+      "open": false,
+      "rows": [],
+      "hp": 0,
+      "case": true
+    }
+  ],
+  [
+    "check",
+    {
+      "kills": 1,
+      "xp": 40,
+      "down": false,
+      "open": false,
+      "rows": [],
+      "hp": 0,
+      "case": true
+    }
+  ],
+  [
+    "pair",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": [],
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "block",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": [],
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": [],
+      "hp": 1,
+      "case": false
+    }
+  ],
+  [
+    "check",
+    {
+      "kills": 0,
+      "xp": 0,
+      "down": true,
+      "open": false,
+      "rows": [],
+      "hp": 1,
+      "case": true
+    }
+  ]
+]

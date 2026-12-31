@@ -165,6 +165,11 @@ function CombatService.setLethalGuard(guard: (Model) -> boolean)
 	lethalGuard = guard
 end
 
+local enemyLethalGuard: ((Model) -> boolean)? = nil
+function CombatService.setEnemyLethalGuard(guard: (Model) -> boolean)
+	enemyLethalGuard = guard
+end
+
 function CombatService.isRolling(model: Model): boolean
 	local untilTime = model:GetAttribute("RollUntil")
 	return type(untilTime) == "number" and os.clock() < untilTime
@@ -202,8 +207,9 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 	if killed then
 		target:SetAttribute("CombatDefeat", source ~= nil and source ~= target)
 	end
-	local guard = lethalGuard
-	if killed and guard and Players:GetPlayerFromCharacter(target) and guard(target) then
+	local player = Players:GetPlayerFromCharacter(target)
+	local guard = if player then lethalGuard else enemyLethalGuard
+	if killed and guard and guard(target) then
 		-- Gục thay vì chết: giữ máu ở sàn để Humanoid không chết (D-101).
 		after, killed = DownedConfig.downedHealth, false
 		Log.info(`{target.Name} gục do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
@@ -212,7 +218,7 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 	if amount > 0 and CombatService.sideOf(target) == "enemy" then
 		target:SetAttribute(Attributes.EnemyLastHit, workspace:GetServerTimeNow())
 	end
-	if killed and Players:GetPlayerFromCharacter(target) then
+	if killed and player then
 		Log.info(`{target.Name} chết do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
 	for _, callback in damagedListeners do

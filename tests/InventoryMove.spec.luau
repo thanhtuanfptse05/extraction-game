@@ -85,6 +85,25 @@ return function(t)
 			t.eq(Inventory.totals(restored)[id], stack.count)
 		end)
 	end
+	t.test("loot NPC: hai người cùng lấy ô đã trống không lấy nhầm món còn lại", function()
+		local first, second = ctxOf(Inventory.new()), ctxOf(Inventory.new())
+		local armor = make("gear_armor_t1", 1)
+		armor.durability = 23
+		local bag = { make("item_parts", 1), armor }
+		first.container, second.container = bag, bag
+		first.containerCells, second.containerCells = 2, 2
+		first.containerTakeOnly, second.containerTakeOnly = true, true
+		t.eq(InventoryMove.take(first, 1), 1)
+		t.eq(InventoryMove.take(second, 1), 0)
+		t.eq(bag[1], nil)
+		t.eq(bag[2], armor)
+		t.ok(not InventoryMove.move(first, "cell", 1, "container", 1))
+		t.eq(InventoryMove.takeAll(second), 1)
+		t.eq(second.inv.equipment.armor.uid, armor.uid)
+		t.eq(second.inv.equipment.armor.durability, 23)
+		t.eq(next(bag), nil)
+	end)
+
 	t.test("kéo vào ô trống: giữ uid, chỗ cũ trống", function()
 		local inv = Inventory.new()
 		local stack = make("item_parts", 1)

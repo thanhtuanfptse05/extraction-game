@@ -52,6 +52,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local TransactionService = require(script.Parent.TransactionService)
 
 local CONTAINER_TAG = "Container"
+local ENEMY_LOOT = "EnemyLoot"
 local DROP_TAG = "DropChest"
 local GROUND_FOLDER = "GroundItems"
 
@@ -61,6 +62,8 @@ local useDevLoot = Travel.isDev(PlacesConfig, game.PlaceId, RunService:IsStudio(
 local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
 local nameCounter = 0
+local slotsByTarget: { [Instance]: number } = {}
+local versionByTarget: { [Instance]: number } = setmetatable({}, { __mode = "k" })
 local viewing: { [Player]: Instance } = {}
 local random = Random.new()
 
@@ -140,6 +143,16 @@ local function placeOf(target: Instance, list: { Types.Stack }): TransactionServ
 end
 
 -- Đồ trong vật chứa; bốc theo bảng tỉ lệ ở lần đầu người chơi mở (đồ sinh ra ghi vào nhật ký).
+local function storeContents(target: Instance, list: { Types.Stack }, slots: number?)
+	contents[target] = list
+	slotsByTarget[target] = slots
+	target.Destroying:Connect(function()
+		contents[target] = nil
+		slotsByTarget[target] = nil
+		names[target] = nil
+	end)
+end
+
 local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	local list = contents[target]
 	if list then
@@ -149,11 +162,10 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	local loot = if type(lootId) == "string" then LootTables.byId[lootId] else nil
 	local tier = if useDevLoot and type(lootId) == "string" then DevCrates.tier(lootId) else nil
 	local extra = pending[target]
-	pending[target] = nil
 	local rolled: { Types.Stack } = {}
 	if loot or tier or extra then
 		local reason = if loot or tier then `loot:{lootId}` else "loot:on_open"
-		TransactionService.run(player, reason, { placeOf(target, rolled) }, function(tx)
+		local committed = TransactionService.run(player, reason, { placeOf(target, rolled) }, function(tx)
 			if extra then
 				for _, stack in extra.stacks do
 					table.insert(rolled, stack)
@@ -187,14 +199,15 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 			end
 			return true
 		end)
+		if not committed then
+			return rolled
+		end
 	else
 		Log.warn(`Vật chứa {target:GetFullName()} không có bảng tỉ lệ hợp lệ`)
 	end
-	contents[target] = rolled
-	target.Destroying:Connect(function()
-		contents[target] = nil
-		names[target] = nil
-	end)
+	pending[target] = nil
+	local slots = if target:GetAttribute(ENEMY_LOOT) == true then math.max(1, #rolled) else nil
+	storeContents(target, rolled, slots)
 	return rolled
 end
 
@@ -259,16 +272,26 @@ local function sendView(player: Player)
 	end
 	local list = contentsOf(target, player)
 	local copy: { Types.Stack } = {}
-	for _, stack in list do
-		table.insert(copy, Inventory.copyStack(stack))
+	local slots = slotsByTarget[target]
+	local occupied: { number } = {}
+	for index = 1, slots or #list do
+		local stack = list[index]
+		if stack then
+			table.insert(copy, Inventory.copyStack(stack))
+			table.insert(occupied, index)
+		end
 	end
 	local titleKey = target:GetAttribute("TitleKey")
 	Net.event("ContainerView"):FireClient(player, {
 		titleKey = if type(titleKey) == "string" then titleKey else "container.crate",
 		items = copy,
 		target = target,
+		cells = slots,
+		slots = if slots then occupied else nil,
+		takeOnly = target:GetAttribute(ENEMY_LOOT) == true,
+		kind = if slots then "enemy_loot" else nil,
 	})
-	target:SetAttribute("Looted", #list == 0)
+	target:SetAttribute("Looted", next(list) == nil)
 end
 
 -- Gửi lại cho mọi người đang xem cùng vật chứa.
@@ -483,6 +506,48 @@ function ContainerService.registerSource(tag: string, source: Source)
 	sources[tag] = source
 end
 
+-- Đóng cửa sổ và vô hiệu lần mở còn đang chờ, nhưng kho vẫn giữ lại.
+function ContainerService.suspendEnemyLoot(target: Instance)
+	versionByTarget[target] = (versionByTarget[target] or 0) + 1
+	CollectionService:RemoveTag(target, CONTAINER_TAG)
+	for player, current in viewing do
+		if current == target then
+			close(player)
+		end
+	end
+end
+
+function ContainerService.enemyLootItems(target: Instance): { Types.Stack }?
+	return contents[target]
+end
+
+function ContainerService.prepareEnemyLoot(target: Instance)
+	target:SetAttribute(ENEMY_LOOT, true)
+end
+
+-- Đổi điểm tương tác, giữ nguyên bảng chờ bốc hoặc các ô đã bốc và UID.
+function ContainerService.moveEnemyLoot(from: Instance, to: Instance)
+	ContainerService.suspendEnemyLoot(from)
+	ContainerService.prepareEnemyLoot(to)
+	to:SetAttribute("LootTable", from:GetAttribute("LootTable"))
+	to:SetAttribute("Looted", from:GetAttribute("Looted"))
+	local list = contents[from]
+	local extra = pending[from]
+	if list then
+		storeContents(to, list, slotsByTarget[from])
+	elseif extra then
+		ContainerService.addOnOpen(to, extra.stacks, extra.reason)
+	end
+	contents[from] = nil
+	slotsByTarget[from] = nil
+	pending[from] = nil
+end
+
+local function canOpen(target: Instance): boolean
+	return CollectionService:HasTag(target, CONTAINER_TAG)
+		and (not target:IsA("Model") or not CombatService.isAlive(target) or CombatService.isDowned(target))
+end
+
 local function sourceOf(target: Instance): Source?
 	for tag, source in sources do
 		if CollectionService:HasTag(target, tag) then
@@ -501,11 +566,7 @@ local function onInteract(player: Player, target: any)
 		return
 	end
 	local instance = target :: Instance
-	if not CollectionService:HasTag(instance, CONTAINER_TAG) or viewing[player] == instance then
-		return
-	end
-	-- Xác: chỉ lục được khi đã chết.
-	if instance:IsA("Model") and CombatService.isAlive(instance) then
+	if not canOpen(instance) or viewing[player] == instance then
 		return
 	end
 	local root = rootOf(player)
@@ -533,6 +594,7 @@ local function onInteract(player: Player, target: any)
 		return
 	end
 	local start = root.Position
+	local version = versionByTarget[instance]
 	ActionService.start(player, {
 		kind = "open",
 		labelKey = "action.searching",
@@ -540,10 +602,15 @@ local function onInteract(player: Player, target: any)
 		onTick = function(): boolean
 			local current = rootOf(player)
 			return current ~= nil
+				and versionByTarget[instance] == version
+				and canOpen(instance)
 				and (current.Position - start).Magnitude <= Config.stillTolerance
 				and within(player, instance, Config.interactRange)
 		end,
 		onDone = function()
+			if versionByTarget[instance] ~= version or not canOpen(instance) then
+				return
+			end
 			if instance:GetAttribute(CrateLook.LOOK) ~= nil then
 				instance:SetAttribute(CrateLook.OPENED, true) -- nắp mở để tới hết trận, ai cũng thấy (Tuán 26/12)
 			end
@@ -558,7 +625,7 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 	if target == nil then
 		return nil, nil
 	end
-	if not within(player, target, Config.closeRange) then
+	if not canOpen(target) or not within(player, target, Config.closeRange) then
 		close(player)
 		return nil, nil
 	end
@@ -598,8 +665,8 @@ local function contextOf(
 		safeCells = Config.safeCells,
 		-- Giá treo không có danh sách vật chứa (view.list rỗng, không nằm trong giao dịch).
 		container = if view and view.rack then nil else list,
-		containerCells = if view then view.cells else nil,
-		containerTakeOnly = if view then view.takeOnly else nil,
+		containerCells = if view then view.cells elseif target then slotsByTarget[target] else nil,
+		containerTakeOnly = if view then view.takeOnly else target ~= nil and target:GetAttribute(ENEMY_LOOT) == true,
 		rack = if view then view.rack else nil,
 	}
 end

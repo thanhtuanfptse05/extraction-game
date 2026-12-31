@@ -1509,6 +1509,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		local open = container ~= nil and not opening
 		local fixedCells = if open and container then container.cells else nil
 		local takeOnly = open and container ~= nil and container.takeOnly == true
+		local enemyLoot = open and container ~= nil and container.kind == "enemy_loot"
 		containerZone.active = open
 		dropTarget.active = container == nil and not atBase
 		trashTarget.active = atBase
@@ -1571,7 +1572,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				table.insert(rest, index)
 			end
 		end
-		if fixedCells then
+		if fixedCells and not isBody then
 			-- Lưới ô cố định (rương kho): ô thứ p là ô số p, có đồ hay trống; thả vào ô trống là đặt vào ô đó.
 			ensure(containerSlots, fixedCells, containerGrid, "container", "Item")
 			for position = 1, fixedCells do
@@ -1606,8 +1607,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		containerHint.instance.Visible = rackView == nil
 			and (takeOnly or (open and not fixedCells and (isDropChest or itemCount == 0)))
 		-- Rương kho không có nút Lấy hết (bản vẽ GĐ2.6 bảng 1a chú thích 5); hòm nhận đồ là Nhận hết.
-		takeAllRow.Visible = open and itemCount > 0 and not fixedCells and rackView == nil
-		takeAll.setKey(if takeOnly then "bag.receive_all" else "loot.take_all")
+		takeAllRow.Visible = open and itemCount > 0 and (not fixedCells or enemyLoot) and rackView == nil
+		takeAll.setKey(if takeOnly and not enemyLoot then "bag.receive_all" else "loot.take_all")
 
 		-- Hàng thẻ: chỉ khi có từ hai thứ lục được trở lên.
 		local tabs = current.tabs
