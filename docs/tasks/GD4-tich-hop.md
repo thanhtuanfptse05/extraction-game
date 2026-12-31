@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 68/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 59 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 69/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 60 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -163,7 +163,7 @@ gd6-co-che 34fe1ce · đối chiếu thiết kế PR 186–189
 | 12.02 | **Số sát thương** · So màu khi bắn đầu, xuyên giáp và bị giáp chặn. | 96f0e0a | 20 thân, 30 đầu, 16 xuyên, 7 chặn. Tắt đạt | CombatFeedback, Remotes, CombatHudMath, test | Thêm viền tối để đọc trên nền sáng | [Phiếu](../demos/GD4-tich-hop-12.02.md) | 7a6f0b9 | Codex đạt · CX-043 |
 | 12.03 | **Ping Z** · Bấm đơn, đúp và chỉ vào địch. Chỉ đồng đội thấy, mỗi người một dấu và tự hết hạn. | f81b755 | Z đơn, đúp, địch, thay và hết dấu đạt | Ping, Keys, Keyboard | Nhiều máy chờ Dev | [Phiếu](../demos/GD4-tich-hop-12.03.md) | f81b755 | Codex kiểm · CX-043 |
 | 12.04 | **La bàn âm thanh** · Thử nguồn âm trước, sau, trái và phải trên điện thoại. PC không hiện. | f81b755 | La bàn 5 góc, PC ẩn | CombatFeedback, Throwable | Cảm ứng mô phỏng | [Phiếu](../demos/GD4-tich-hop-12.04.md) | f81b755 | Codex kiểm · CX-043 |
-| 12.05 | **Hỗ trợ ngắm** · Trên điện thoại thử giảm tốc và kéo nhẹ về thân, kiểm tra cách tường. PC không tự kéo. | Chưa đo | — | — | — | — | — | — |
+| 12.05 | **Hỗ trợ ngắm** · Trên điện thoại thử giảm tốc và kéo nhẹ về thân, kiểm tra cách tường. PC không tự kéo. | f81b755 | Vuốt 2° còn 1,3° khi gần thân | Camera, CombatController | Chưa thử máy thật | [Phiếu](../demos/GD4-tich-hop-12.05.md) | f81b755 | Codex kiểm · CX-043 |
 | 12.06 | **Cài đặt O** · Đổi độ nhạy, HUD, ngôn ngữ, phím và thử phím trùng. Vào lại kiểm tra lưu. | Chưa đo | — | — | — | — | — | — |
 | 12.07 | **Bốn kênh âm** · Kiểm tra thanh hiệu ứng, môi trường, UI và nhạc. Ghi thiếu asset nếu chưa có tiếng thật. | Chưa đo | — | — | — | — | — | — |
 | 12.08 | **Tai nghe** · So mũ cấp 1–7, không mũ và mũ độ bền 0. Mũ mòn vẫn tăng tầm nghe. | Chưa đo | — | — | — | — | — | — |
