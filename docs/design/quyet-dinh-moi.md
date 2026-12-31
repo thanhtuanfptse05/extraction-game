@@ -257,3 +257,9 @@ Bỏ tay mẫu khỏi game. [Phiếu và ảnh thử](../demos/GD4-tich-hop-15.0
 > sửa lại cái phần khớp tay từ góc người cầm nó trông dị dạng quá, và cả các trường hợp người dùng có skin kiểu roblox R6, các loại khác nữa, thì phải thiết kế 1 cái làm sao mà skin nào cũng nhìn ko bị lỗi bình thường hết tất cả. rồi tự xem là có lỗi gì nữa trong phần này ko tự sửa hết lại rồi báo lại tôi duyệt
 
 Căn tay theo hình thể nhân vật. Tuán nghiệm thu sau khi kiểm.
+
+### 31/12/2026 · CX-073 · Ưu tiên đồng nhất góc người cầm
+
+> R15 thông thường vẫn bị kiểu khớp tay nó trông lỗi, thì giờ 1 là ta dùng 1 hoạt ảnh chung cho toàn bộ ( tay roblox ) 2 là phải sửa cái gì đi để ai mở cũng phải giống nhau ( tôi thì ưu tiên 2 hơn ).
+
+Thử phương án 2 với hình khối cố định và màu theo avatar, chờ Tuán duyệt.

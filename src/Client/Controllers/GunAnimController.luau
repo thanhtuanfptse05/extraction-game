@@ -380,21 +380,15 @@ end
 
 local function hideForInspect(state: State)
 	restoreHidden()
-	-- Rigid or very thick forearms can cover the receiver. Use local copies
-	-- at the clip's two contacts, leaving the real gun and its animation intact.
-	local hand = state.character:FindFirstChild("RightHand")
-	if
-		state.rig.classic or (hand and hand:IsA("BasePart") and (hand.Size.X > 1 or hand.Size.Y < hand.Size.X * 0.75))
-	then
-		local view = Instance.new("Model")
-		view.Name = "GunInspectArms"
-		local fitted = Hands.new(state.character, view)
-		if fitted and fitted.right and fitted.left then
-			arms = fitted
-			replica = view
-		else
-			view:Destroy()
-		end
+	-- Keep the same camera arms for every rig.
+	local view = Instance.new("Model")
+	view.Name = "GunInspectArms"
+	local fitted = Hands.new(state.character, view)
+	if fitted and fitted.right and fitted.left then
+		arms = fitted
+		replica = view
+	else
+		view:Destroy()
 	end
 	for _, item in state.character:GetDescendants() do
 		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) then

@@ -72,7 +72,7 @@ Dự kiến sửa src/Client/UI/BagInfo, BagScreen, Touch, controller túi và c
 
 Tiếp tục phiếu đã duyệt, sửa biến dạng tay ở góc người cầm, kiểm R6 và các dạng R15. Giữ quỹ đạo món đã duyệt và tay nhân vật. Kiểm khớp qua mọi mẫu, ảnh Studio và khả năng khôi phục. Dùng dữ liệu giả. Không đổi luật chơi. Chờ Tuán nghiệm thu sau khi kiểm.
 
-#### Kết quả 31/12/2026 · Chờ Tuán nghiệm thu
+#### Mốc 592ea50e · Còn bậc ở cổ tay R15
 
 - R6 xoay tay liền khối từ vai. R15 giữ điểm nối, hạn chế gập và xoắn. Góc cầm dùng bản sao tay nhân vật có điều chỉnh kích thước trong camera để tránh che món và lộ đầu cánh tay. Khi Inspect súng, chỉ dùng bản sao khi cần cho tay khối hoặc quá lớn. Khôi phục độ trong suốt khi kết thúc.
 - Studio Play giả lập iPhone 7, chạy tools/anim/check-inspect-arms.luau. 1.967 mẫu × 5 cấu hình. Sai lệch điểm nối lớn nhất 0,00000054 stud, góc gập 12,26°, chênh hướng hai mẫu liên tiếp tối đa 8,07°. Phép đo kiểm điểm nối, không đo va chạm từng bề mặt mesh.
@@ -80,3 +80,9 @@ Tiếp tục phiếu đã duyệt, sửa biến dạng tay ở góc người c�
 - StyLua, Selene, git diff --check đạt. Lune 911/911, hai bản Rojo đúng vai với 64 dịch vụ mỗi bản, 1.777 khóa. Đã đóng và dọn QA. Chưa publish.
 
 Ảnh Studio · [R15](bang-chung/GD4-15.03-UI/FitCrown74.jpg) · [R6](bang-chung/GD4-15.03-UI/FitR674.jpg) · [R15 khối](bang-chung/GD4-15.03-UI/FitBlock74.jpg) · [R15 mảnh](bang-chung/GD4-15.03-UI/FitThin74.jpg) · [R15 rộng](bang-chung/GD4-15.03-UI/FitWide74.jpg) · [Máy cắt](bang-chung/GD4-15.03-UI/FitLaser74.jpg) · [M4A1 R6](bang-chung/GD4-15.03-UI/GunFitR674.jpg) · [M4A1 R15 rộng](bang-chung/GD4-15.03-UI/GunFitWide74.jpg)
+
+### 31/12/2026 · Đồng nhất tay trong camera · Chờ Tuán duyệt
+
+Điểm nối trùng vẫn tạo bậc khi hai mặt cắt khác nhau. Camera Inspect vật phẩm và súng dùng một khối Roblox mỗi bên, lấy màu riêng của tay, bỏ chi tiết mesh và áo trong camera. Giữ các clip riêng và cách diễn của avatar thật cho người quan sát.
+
+[Studio so R15 bên trái và R6 bên phải, MN30 giây 2,3](bang-chung/GD4-15.03-UI/Arms75.jpg). Dùng hai ViewportFrame thử cùng lúc. Kiểm hình khối và tư thế hai bên trùng nhau ở 9.835 mẫu trên 5 cấu hình. Đã thử cùng một cặp điểm cầm súng trên 5 mẫu, chưa phát lại toàn bộ clip súng, thử hai client lại hay kiểm máy thật. StyLua và Selene đạt, Lune 911/911, hai build đúng vai, 1.777 khóa. Đã dọn QA. Chưa publish.

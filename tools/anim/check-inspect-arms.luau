@@ -36,21 +36,16 @@ local c = p.PlayerScripts.Client
 local rig = require(c.InspectRig)
 local hands = require(c.InspectHands)
 
-local count, gap, bend, tip, turn = 0, 0, 0, -100, 0
+local count, tip, turn = 0, -100, 0
 local function check(arm, last)
 	local palm = arm.palm
-	local part = arm.upper or palm
+	assert(
+		palm:IsA("Part") and palm.Shape == Enum.PartType.Block and palm.Size == Vector3.new(0.64, 3.95, 0.64),
+		"Unexpected arm geometry"
+	)
+	local part = palm
 	local top = part.CFrame * Vector3.new(0, part.Size.Y / 2, 0)
 	tip = math.max(tip, top.Y - top.Z * math.tan(math.rad(24)))
-	if arm.lower then
-		gap = math.max(
-			gap,
-			(palm.CFrame * arm.wrist - arm.lower.CFrame * arm.lowerWrist).Magnitude,
-			(arm.lower.CFrame * arm.elbow - arm.upper.CFrame * arm.upperElbow).Magnitude
-		)
-		local _, angle = palm.CFrame:ToObjectSpace(arm.lower.CFrame):ToAxisAngle()
-		bend = math.max(bend, math.deg(angle))
-	end
 	if last then
 		local _, delta = last:ToObjectSpace(palm.CFrame):ToAxisAngle()
 		turn = math.max(turn, math.deg(delta))
@@ -60,14 +55,21 @@ end
 for code in require(game.ReplicatedStorage.Shared.Config.InspectTimes) do
 	local s = rig.new()
 	rig.load(s, code)
-	for _, m in models do
+	local reference = {}
+	for j, m in models do
 		local v = Instance.new("Model")
 		local h = assert(hands.new(m, v))
 		local lastR, lastL
-		for _, sample in s.samples do
+		assert(#v:GetChildren() == 2, "Extra arm pieces")
+		for i, sample in s.samples do
 			hands.pose(h, sample.camera:Inverse(), sample.poses[s.count - 1], sample.poses[s.count], s.handles == true)
 			lastR = check(h.right, lastR)
 			lastL = check(h.left, lastL)
+			if j == 1 then
+				reference[i] = { lastR, lastL }
+			else
+				assert(reference[i][1] == lastR and reference[i][2] == lastL, "Skin-dependent arm pose")
+			end
 			count += 1
 		end
 		hands.release(h)
@@ -79,5 +81,5 @@ end
 for i = 2, #models do
 	models[i]:Destroy()
 end
-assert(gap < 0.0001 and bend < 20 and turn < 20 and tip < 0, "Disjointed hand, abrupt rotation or exposed arm end")
-return { count = count, gap = gap, bend = bend, tip = tip, turn = turn }
+assert(count == 9835 and turn < 20 and tip < 0, "Missing samples, abrupt rotation or exposed arm end")
+return { count = count, tip = tip, turn = turn }
