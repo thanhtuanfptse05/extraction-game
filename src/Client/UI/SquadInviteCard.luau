@@ -35,6 +35,7 @@ local SquadInviteCard = {}
 
 function SquadInviteCard.create(): InviteCard
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "SquadInviteCard"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -75,9 +76,9 @@ function SquadInviteCard.create(): InviteCard
 		if old then
 			old:Destroy()
 		end
-		local oldLip = root:FindFirstChild("Lip")
-		if oldLip then
-			oldLip:Destroy()
+		local oldShell = root:FindFirstChild("Shell")
+		if oldShell then
+			oldShell:Destroy()
 		end
 		local invite = current
 		if invite == nil then
@@ -91,16 +92,16 @@ function SquadInviteCard.create(): InviteCard
 		made.Size = UDim2.fromScale(1, 0)
 		made.AutomaticSize = Enum.AutomaticSize.Y
 		made.ZIndex = 1
-		Panel.decorate(made, 14)
+		made.BackgroundTransparency = 1
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft = UDim.new(0, 14 + Tokens.size.stroke)
 		pad.PaddingRight = UDim.new(0, 14 + Tokens.size.stroke)
-		pad.PaddingTop = UDim.new(0, 12 + Tokens.size.stroke)
+		pad.PaddingTop = UDim.new(0, 18)
 		pad.PaddingBottom = UDim.new(0, 12 + Tokens.size.stroke)
 		pad.Parent = made
 		local layout = Instance.new("UIListLayout")
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.Padding = UDim.new(0, 8)
+		layout.Padding = UDim.new(0, 18)
 		layout.Parent = made
 
 		local top = SquadBits.box({ name = "Top", parent = made, order = 1, list = "h", gap = 10 })
@@ -114,6 +115,7 @@ function SquadInviteCard.create(): InviteCard
 		flex.Parent = words
 		SquadBits.text({
 			name = "Title",
+			color = SquadBits.WHITE,
 			text = Text.get("squad.invite_from", { name = invite.fromName }),
 			px = 17,
 			weight = 800,
@@ -132,7 +134,7 @@ function SquadInviteCard.create(): InviteCard
 			name = "Detail",
 			text = detail,
 			px = 13,
-			color = SquadBits.DIM,
+			color = SquadBits.WHITE,
 			wrap = true,
 			order = 2,
 			parent = words,
@@ -181,8 +183,8 @@ function SquadInviteCard.create(): InviteCard
 			end)
 		end
 
-		Panel.lip(root, 14, Tokens.size.panelLip)
 		made.Parent = root
+		Panel.shell(root, made, top)
 		body = made
 	end
 

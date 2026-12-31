@@ -234,6 +234,8 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		wBox.Parent = hRight
 		local wLbl =
 			label(wBox, Text.get("trade.wallet", { amount = Text.number(view.myWallet or 0) }), 12, C.textLight, true)
+		U.Coin(wBox, 0, 5, 17)
+		wLbl.Position = UDim2.fromOffset(22, 0)
 		wLbl.Size = UDim2.fromScale(0, 1)
 		wLbl.AutomaticSize = Enum.AutomaticSize.X
 
@@ -398,7 +400,9 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			cashRow.Parent = col
 
 			local cLbl = label(cashRow, `{Text.get("trade.cash_offer")}: {Text.number(cash)}`, 11, C.textDark, true)
-			cLbl.Size = UDim2.fromScale(if isMine then 0.55 else 1, 1)
+			U.Coin(cashRow, 0, 6, 16)
+			cLbl.Position = UDim2.fromOffset(20, 0)
+			cLbl.Size = UDim2.new(if isMine then 0.55 else 1, -20, 1, 0)
 
 			if isMine then
 				local cBtns = Instance.new("Frame")

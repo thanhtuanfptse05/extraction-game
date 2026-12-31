@@ -3,6 +3,7 @@
 -- Gom toàn bộ nhận nhiệm vụ, trả nhiệm vụ, nhận lại đồ nhiệm vụ (D-074) và hủy nhiệm vụ lặp,
 -- chia tab theo NPC: Khởi đầu, 6 thương nhân, và Ngày / Tuần.
 
+local U = require(script.Parent.UIComponents)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -92,6 +93,8 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 			Widgets.Color.textLight,
 			true
 		)
+		U.Coin(wallet, 0, 5, 17)
+		wLbl.Position = UDim2.fromOffset(22, 0)
 		wLbl.Size = UDim2.fromScale(0, 1)
 		wLbl.AutomaticSize = Enum.AutomaticSize.X
 
@@ -386,13 +389,18 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 
 		local rewards = selectedDef.rewards
 		if rewards.money and rewards.money > 0 then
-			Widgets.pill(
+			local reward = Widgets.pill(
 				rewRow,
 				Text.get("quest.reward.cash", { amount = Text.number(rewards.money) }),
 				Widgets.Color.activeBg,
 				Widgets.Color.activeText,
 				Widgets.Color.ink
 			)
+			U.Coin(reward, 0, 3, 14)
+			local caption = reward:FindFirstChildWhichIsA("TextLabel")
+			if caption then
+				caption.Position = UDim2.fromOffset(18, 0)
+			end
 		end
 		if rewards.xp and rewards.xp > 0 then
 			Widgets.pill(

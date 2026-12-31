@@ -4,15 +4,15 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-**85/97 mục đạt (Tuán duyệt 9, Codex kiểm 76 theo CX-043) · 87,6%**　|　0 chờ kiểm · 12 chưa bắt đầu · 0 hoãn
+**86/97 mục đạt (Tuán duyệt 9, Codex kiểm 77 theo CX-043) · 88,7%**　|　0 chờ kiểm · 12 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 12:53 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**85/97 · [15.01](demos/GD4-tich-hop-15.01.md) · Codex kiểm · CX-043**
+**86/97 · [15.02](demos/GD4-tich-hop-15.02.md) · Codex kiểm · CX-043**
 
-CX-066 · Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930. 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng.
+CX-066 · Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng. Chưa thử giao dịch hai người thật và lời mời đến.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 
@@ -139,9 +139,9 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đến 15.01 |
-| D | Xử lý xung đột và thống nhất | Đã ghép đến 15.01, tiếp tục theo từng mục |
-| E | Kiểm thử và bảo vệ phiên bản | Đã kiểm đến 15.01. Xem các ca Dev còn mở |
+| C | Tích hợp và nghiệm thu từng mục | Đến 15.02 |
+| D | Xử lý xung đột và thống nhất | Đã ghép đến 15.02, tiếp tục theo từng mục |
+| E | Kiểm thử và bảo vệ phiên bản | Đã kiểm đến 15.02. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
@@ -164,15 +164,16 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 12 | HUD, điều khiển và âm thanh | 8/8 | 100% | Đã kiểm |
 | 13 | PvP | 8/8 | 100% | Đã kiểm đến 13.08 |
 | 14 | Menu DEV V2 | 4/4 | 100% | Đã kiểm đến 14.04 |
-| 15 | Giao diện chung | 1/3 | 33% | 15.01 · Codex kiểm · CX-043 |
+| 15 | Giao diện chung | 2/3 | 67% | 15.02 · Codex kiểm · CX-043 |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **85/97** | **87,6%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **86/97** | **88,7%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 13:17 | 15.02 | Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng. Chưa thử giao dịch hai người thật và lời mời đến |
 | 31/12/2026, 13:10 | 15.01 | Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930. 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng |
 | 31/12/2026, 12:15 | 14.04 | 100 hòm cấp 1 cho 95 loại, 281 đơn vị, 0 hòm rỗng. Sát thương M4A1 đổi từ 20 lên 27 |
 | 31/12/2026, 12:14 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override |
@@ -299,6 +300,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026 | 6d0db2d | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | ../BACKUP-EXTRACTION/14.01-6d0db2d.bundle (cần 2ed7c2a) |
 | 31/12/2026 | de97202 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | ../BACKUP-EXTRACTION/14.02-de97202.bundle (cần 6d0db2d) |
 | 31/12/2026 | f051fc6 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override | ../BACKUP-EXTRACTION/14.03-f051fc6.bundle (cần de97202) |
+| 31/12/2026 | 94aef0eb | 15.01 | CX-066 | ../BACKUP-EXTRACTION/15.01-94aef0eb.bundle (cần 7e7b329) |
 | 31/12/2026 | 4847133 | 14.04 | 100 hòm cấp 1 cho 95 loại, 281 đơn vị, 0 hòm rỗng. Sát thương M4A1 đổi từ 20 lên 27 | ../BACKUP-EXTRACTION/14.04-4847133.bundle (cần f051fc6) |
 | 31/12/2026 | 482336a | 13.02 | Căn cứ | ../BACKUP-EXTRACTION/13.02-482336a.bundle (cần 39d250b) |
 | 31/12/2026 | 39d250b | 13.01 | Hàng chờ | ../BACKUP-EXTRACTION/13.01-39d250b.bundle (cần f9ae75e) |

@@ -4,9 +4,9 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-**85/97 · [15.01](demos/GD4-tich-hop-15.01.md) · Codex kiểm · CX-043**
+**86/97 · [15.02](demos/GD4-tich-hop-15.02.md) · Codex kiểm · CX-043**
 
-CX-066 · Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930. 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng.
+CX-066 · Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng. Chưa thử giao dịch hai người thật và lời mời đến.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 

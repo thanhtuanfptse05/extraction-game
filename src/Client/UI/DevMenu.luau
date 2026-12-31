@@ -24,8 +24,8 @@ local MENU_SCREEN = { SCREEN }
 local PC = { width = 640, height = 850, right = 24, margin = 22 }
 local PHONE = { width = 500, height = 342, right = 8, margin = 6 }
 -- Nút mở và nhãn nhỏ (TẠM): dưới nút balo của cụm cảm ứng; trên PC nhãn nằm trên cụm trạng thái góc dưới trái.
-local GEAR = { x = 5, y = 78, size = 44 }
-local TAG_PHONE = { x = 55, y = 88 }
+local GEAR = { x = 224, y = 78, size = 44 }
+local TAG_PHONE = { x = 275, y = 88 }
 local TAG_PC = { x = 14, bottom = 190 }
 local WIDE_PC = 790
 
@@ -108,7 +108,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	local function refreshHud()
 		local touch = InputMode.touchOnly()
 		hud.Enabled = not UIState.anyOpenExcept(MENU_SCREEN)
-		gear.Visible = touch
+		gear.Visible = touch and not open
 		if touch then
 			tag.AnchorPoint = Vector2.zero
 			tag.Position = UDim2.fromOffset(TAG_PHONE.x, TAG_PHONE.y)
@@ -307,7 +307,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 			end
 		end,
 		setOpen = function(value: boolean)
-			if value == open then
+			if value == open or (value and UIState.anyOpenExcept(MENU_SCREEN)) then
 				return
 			end
 			open = value

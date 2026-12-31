@@ -214,7 +214,13 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	addBorder(moneyPill, C.edgeDark, 2)
 	moneyPill.Parent = header
 	local moneyLabel = makeLabel(moneyPill, 13, true, C.yel)
-	moneyLabel.Size = UDim2.fromScale(1, 1)
+	U.Coin(moneyPill, 5, 6, 18)
+	moneyLabel.Position = UDim2.fromOffset(26, 0)
+	moneyLabel.Size = UDim2.new(1, -30, 1, 0)
+	moneyLabel.TextScaled = true
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = 13
+	cap.Parent = moneyLabel
 	moneyLabel.TextXAlignment = Enum.TextXAlignment.Center
 
 	local pointsPill = Instance.new("Frame")
@@ -491,7 +497,18 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 		local sym = makeLabel(btn, 18, true, C.textDark)
 		sym.Size = UDim2.fromScale(1, 1)
 		sym.TextXAlignment = Enum.TextXAlignment.Center
-		sym.Text = node.symbol
+		if node.symbol == "$" then
+			sym.Text = ""
+			local coin = U.Coin(btn, math.floor(NODE_SIZE / 2) - 11, math.floor(NODE_SIZE / 2) - 12, 22)
+			coin.ZIndex = 5
+			for _, part in coin:GetDescendants() do
+				if part:IsA("GuiObject") then
+					part.ZIndex = if part.Name == "CurrencyMark" then 7 else 6
+				end
+			end
+		else
+			sym.Text = node.symbol
+		end
 		sym.ZIndex = 5
 
 		local rankBadge = Instance.new("Frame")

@@ -331,6 +331,8 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 		pad(wallet, 0, 0, 10, 10)
 		wallet.Parent = hRight
 		local wLbl = label(wallet, Text.number(view.money or 0), 13, C.textLight, true)
+		U.Coin(wallet, 0, 5, 17)
+		wLbl.Position = UDim2.fromOffset(22, 0)
 		wLbl.Size = UDim2.fromScale(0, 1)
 		wLbl.AutomaticSize = Enum.AutomaticSize.X
 
@@ -495,6 +497,9 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 			costLbl.Position = UDim2.fromScale(1, 0)
 			costLbl.Size = UDim2.new(0, 64, 1, 0)
 			costLbl.TextXAlignment = Enum.TextXAlignment.Right
+			local icon = U.Coin(row, 0, 0, 15)
+			icon.AnchorPoint = Vector2.new(1, 0.5)
+			icon.Position = UDim2.new(1, -48, 0.5, 0)
 		end
 
 		-- Cột phải: tổng kết & xác nhận

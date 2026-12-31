@@ -115,6 +115,29 @@ function DevCollectibleIcons.forItem(id: string): Art?
 	return if code then artFor(code) else nil
 end
 
+-- HUD view models expose the localization key rather than the item ID.
+local byName: { [string]: string } = {}
+for _, def in Items.list do
+	if byItem[def.id] then
+		byName[def.nameKey] = def.id
+	end
+end
+function DevCollectibleIcons.equipment(label: ImageLabel, key: string?, fallback: string?): boolean
+	local id = if key then byName[key] else nil
+	local art = if id then DevCollectibleIcons.forItem(id) else nil
+	label.Visible = art ~= nil or fallback ~= nil
+	if art then
+		label.ImageContent = art.content
+		label.ImageRectSize = art.size
+		label.ImageRectOffset = art.offset
+	else
+		label.ImageRectSize = Vector2.zero
+		label.ImageRectOffset = Vector2.zero
+		label.Image = fallback or ""
+	end
+	return label.Visible
+end
+
 function DevCollectibleIcons.apply(label: ImageLabel, code: string): boolean
 	local art = artFor(code)
 	if not art then

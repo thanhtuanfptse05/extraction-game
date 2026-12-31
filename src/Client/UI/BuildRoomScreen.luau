@@ -16,6 +16,7 @@ local Arrange = require(script.Parent.ArrangeScreen)
 local UIState = require(script.Parent.UIState)
 local Label = require(script.Parent.Kit.Label)
 local T = require(script.Parent.UITheme)
+local U = require(script.Parent.UIComponents)
 local Panel = require(script.Parent.Kit.Panel)
 local RoomIcon = require(script.Parent.RoomIcon)
 local Art = require(script.Parent.DevCollectibleIcons)
@@ -301,9 +302,13 @@ function BuildRoomScreen.create(actions: Actions)
 		right:ClearAllChildren()
 		hint = nil
 		confirm = nil
-		Panel.decorate(left, 16)
-		Panel.decorate(right, 16)
-		caption(left, key("title"), 15, 9, 214, 44, true)
+		local function shell(host: Frame, title: number)
+			local back = frame(host, "Shell", 0, -10, host.Size.X.Offset, host.Size.Y.Offset + 17)
+			back.ZIndex = 0
+			U.Window(back, host.Size.X.Offset, host.Size.Y.Offset + 17, title, true)
+		end
+		shell(left, 43)
+		caption(left, key("title"), 15, 9, 214, 44, true).TextColor3 = Color3.new(1, 1, 1)
 		button(left, "Done", key("done"), 244, 14, 85, 35, actions.done)
 		caption(left, key("catalog"), 15, 60, 295, 37, true)
 		local installed = {}
@@ -376,7 +381,7 @@ function BuildRoomScreen.create(actions: Actions)
 		right.Visible = draft ~= nil or object ~= nil
 		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 176 else 151)
 		if draft then
-			caption(right, Text.get(Objects.byId[draft.kind].nameKey), 13, 8, 273, 34)
+			caption(right, Text.get(Objects.byId[draft.kind].nameKey), 13, 8, 273, 34).TextColor3 = Color3.new(1, 1, 1)
 			hint = caption(right, key("pick_tile"), 13, 42, 273, 35)
 			local extra = if draft.uid then 0 else 25
 			if not draft.uid then
@@ -425,7 +430,7 @@ function BuildRoomScreen.create(actions: Actions)
 					{ n = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1 }
 				)
 			end
-			caption(right, name, 13, 8, 273, 46)
+			caption(right, name, 13, 8, 273, 46).TextColor3 = Color3.new(1, 1, 1)
 			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
 				button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
 					actions.upgrade(object.uid)
@@ -434,6 +439,9 @@ function BuildRoomScreen.create(actions: Actions)
 			button(right, "Move", key("move"), 153, 70, 135, 45, function()
 				chooseDraft(object.kind, object.uid)
 			end)
+		end
+		if right.Visible then
+			shell(right, if draft then 28 else 44)
 		end
 		positionGhost()
 	end

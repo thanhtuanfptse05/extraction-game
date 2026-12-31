@@ -18,6 +18,8 @@ local AudioController = require(script.Parent.AudioController)
 local CameraController = require(script.Parent.CameraController)
 local KeyboardController = require(script.Parent.KeyboardController)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
+local U = require(script.Parent.Parent.UI.UIComponents)
+local P = require(script.Parent.Parent.UI.UITheme).Palette
 local Theme = require(script.Parent.Parent.UI.Theme)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -63,6 +65,7 @@ function SettingsController:Start()
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "SettingsHud"
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false
@@ -91,7 +94,7 @@ function SettingsController:Start()
 	openCorner.CornerRadius = UDim.new(0, 6)
 	openCorner.Parent = openBtn
 
-	-- Bảng Cài đặt tối giản (khung cơ chế)
+	-- Cài đặt
 	local backdrop = Instance.new("Frame")
 	backdrop.Name = "SettingsBackdrop"
 	backdrop.Size = UDim2.fromScale(1, 1)
@@ -110,15 +113,40 @@ function SettingsController:Start()
 	local limits = Instance.new("UISizeConstraint")
 	limits.MaxSize = Vector2.new(540, 480)
 	limits.Parent = panel
-	panel.BackgroundColor3 = Color3.fromRGB(36, 42, 52)
+	panel.BackgroundTransparency = 1
 	panel.BorderSizePixel = 0
 	panel.Parent = backdrop
-	local pCorner = Instance.new("UICorner")
-	pCorner.CornerRadius = UDim.new(0, 8)
-	pCorner.Parent = panel
-
+	local backing = Instance.new("Frame")
+	backing.Name = "Shell"
+	backing.BackgroundTransparency = 1
+	backing.ZIndex = 0
+	backing.Size = UDim2.fromScale(1, 1)
+	backing.Parent = panel
+	local function fit()
+		local size = panel.AbsoluteSize
+		if size.X < 100 or size.Y < 120 then
+			return
+		end
+		backing:ClearAllChildren()
+		U.Window(backing, math.round(size.X), math.round(size.Y), 34, true)
+	end
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	local function outline(button: TextButton)
+		if not button:FindFirstChildOfClass("UICorner") then
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 6)
+			corner.Parent = button
+		end
+		local rim = Instance.new("UIStroke")
+		rim.Color = P.InkBorder
+		rim.Thickness = 1.5
+		rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		rim.Parent = button
+	end
+	outline(openBtn)
 	local title = Instance.new("TextLabel")
-	title.Position = UDim2.fromOffset(16, 12)
+	title.Position = UDim2.fromOffset(18, 19)
 	title.Size = UDim2.fromOffset(220, 28)
 	title.BackgroundTransparency = 1
 	title.Font = Enum.Font.GothamBold
@@ -130,7 +158,7 @@ function SettingsController:Start()
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -12, 0, 12)
+	closeBtn.Position = UDim2.new(1, -16, 0, 19)
 	closeBtn.Size = UDim2.fromOffset(80, 28)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(201, 55, 55)
 	closeBtn.BorderSizePixel = 0
@@ -142,10 +170,11 @@ function SettingsController:Start()
 	local cCorner = Instance.new("UICorner")
 	cCorner.CornerRadius = UDim.new(0, 6)
 	cCorner.Parent = closeBtn
+	outline(closeBtn)
 
 	local scroll = Instance.new("ScrollingFrame")
-	scroll.Position = UDim2.fromOffset(14, 50)
-	scroll.Size = UDim2.new(1, -28, 1, -104)
+	scroll.Position = UDim2.fromOffset(18, 70)
+	scroll.Size = UDim2.new(1, -36, 1, -128)
 	scroll.BackgroundTransparency = 1
 	scroll.BorderSizePixel = 0
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -160,18 +189,19 @@ function SettingsController:Start()
 
 	local resetBtn = Instance.new("TextButton")
 	resetBtn.AnchorPoint = Vector2.new(0, 1)
-	resetBtn.Position = UDim2.new(0, 14, 1, -12)
+	resetBtn.Position = UDim2.new(0, 18, 1, -16)
 	resetBtn.Size = UDim2.fromOffset(160, 32)
-	resetBtn.BackgroundColor3 = Color3.fromRGB(70, 78, 92)
+	resetBtn.BackgroundColor3 = Color3.new(1, 1, 1)
 	resetBtn.BorderSizePixel = 0
 	resetBtn.Font = Enum.Font.GothamBold
 	resetBtn.TextSize = 12
-	resetBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+	resetBtn.TextColor3 = P.TextDark
 	resetBtn.Text = ""
 	resetBtn.Parent = panel
 	local rCorner = Instance.new("UICorner")
 	rCorner.CornerRadius = UDim.new(0, 6)
 	rCorner.Parent = resetBtn
+	outline(resetBtn)
 
 	local open = false
 	local listeningAction: string? = nil
@@ -195,7 +225,7 @@ function SettingsController:Start()
 		local row = Instance.new("Frame")
 		row.LayoutOrder = order
 		row.Size = UDim2.new(1, -8, 0, 32)
-		row.BackgroundColor3 = Color3.fromRGB(48, 56, 68)
+		row.BackgroundColor3 = Color3.fromHex("E1DDD1")
 		row.BorderSizePixel = 0
 		row.Parent = scroll
 		local rc = Instance.new("UICorner")
@@ -208,7 +238,7 @@ function SettingsController:Start()
 		lbl.BackgroundTransparency = 1
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
-		lbl.TextColor3 = Color3.fromRGB(245, 245, 240)
+		lbl.TextColor3 = P.TextDark
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Text = labelText
 		lbl.Parent = row
@@ -217,12 +247,13 @@ function SettingsController:Start()
 		minus.AnchorPoint = Vector2.new(1, 0.5)
 		minus.Position = UDim2.new(1, -44, 0.5, 0)
 		minus.Size = UDim2.fromOffset(32, 24)
-		minus.BackgroundColor3 = Color3.fromRGB(70, 78, 92)
+		minus.BackgroundColor3 = Color3.new(1, 1, 1)
 		minus.BorderSizePixel = 0
 		minus.Font = Enum.Font.GothamBold
 		minus.TextSize = 15
-		minus.TextColor3 = Color3.fromRGB(245, 245, 240)
+		minus.TextColor3 = P.TextDark
 		minus.Text = "−"
+		outline(minus)
 		minus.Parent = row
 		minus.Activated:Connect(function()
 			onDelta(-1)
@@ -232,12 +263,13 @@ function SettingsController:Start()
 		plus.AnchorPoint = Vector2.new(1, 0.5)
 		plus.Position = UDim2.new(1, -6, 0.5, 0)
 		plus.Size = UDim2.fromOffset(32, 24)
-		plus.BackgroundColor3 = Color3.fromRGB(70, 78, 92)
+		plus.BackgroundColor3 = Color3.new(1, 1, 1)
 		plus.BorderSizePixel = 0
 		plus.Font = Enum.Font.GothamBold
 		plus.TextSize = 15
-		plus.TextColor3 = Color3.fromRGB(245, 245, 240)
+		plus.TextColor3 = P.TextDark
 		plus.Text = "+"
+		outline(plus)
 		plus.Parent = row
 		plus.Activated:Connect(function()
 			onDelta(1)
@@ -248,7 +280,7 @@ function SettingsController:Start()
 		local row = Instance.new("Frame")
 		row.LayoutOrder = order
 		row.Size = UDim2.new(1, -8, 0, 32)
-		row.BackgroundColor3 = Color3.fromRGB(48, 56, 68)
+		row.BackgroundColor3 = Color3.fromHex("E1DDD1")
 		row.BorderSizePixel = 0
 		row.Parent = scroll
 		local rc = Instance.new("UICorner")
@@ -261,7 +293,7 @@ function SettingsController:Start()
 		lbl.BackgroundTransparency = 1
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 12
-		lbl.TextColor3 = Color3.fromRGB(245, 245, 240)
+		lbl.TextColor3 = P.TextDark
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Text = labelText
 		lbl.Parent = row
@@ -276,6 +308,7 @@ function SettingsController:Start()
 		btn.TextSize = 11
 		btn.TextColor3 = Color3.fromRGB(245, 245, 240)
 		btn.Text = Text.get(if value then "settings.on" else "settings.off")
+		outline(btn)
 		btn.Parent = row
 		btn.Activated:Connect(onToggle)
 	end
@@ -391,15 +424,16 @@ function SettingsController:Start()
 		local langBtn = Instance.new("TextButton")
 		langBtn.LayoutOrder = order
 		langBtn.Size = UDim2.new(1, -8, 0, 32)
-		langBtn.BackgroundColor3 = Color3.fromRGB(58, 92, 138)
+		langBtn.BackgroundColor3 = P.BtnSecondary
 		langBtn.BorderSizePixel = 0
 		langBtn.Font = Enum.Font.GothamBold
 		langBtn.TextSize = 12
-		langBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
+		langBtn.TextColor3 = P.TextDark
 		langBtn.Text = Text.get(
 			"settings.language",
 			{ lang = if s.language == "auto" then Text.get("settings.auto") else string.upper(s.language) }
 		)
+		outline(langBtn)
 		langBtn.Parent = scroll
 		langBtn.Activated:Connect(function()
 			local copy = table.clone(s)
@@ -417,7 +451,7 @@ function SettingsController:Start()
 				kbBtn.Size = UDim2.new(1, -8, 0, 28)
 				kbBtn.BackgroundColor3 = if listeningAction == action
 					then Color3.fromRGB(201, 143, 20)
-					else Color3.fromRGB(48, 56, 68)
+					else Color3.fromHex("E1DDD1")
 				kbBtn.BorderSizePixel = 0
 				kbBtn.Font = Enum.Font.GothamBold
 				kbBtn.TextSize = 11
@@ -428,6 +462,7 @@ function SettingsController:Start()
 						action = Text.get(actionKeys[action]),
 						key = KeyboardController.keyFor(action),
 					})
+				outline(kbBtn)
 				kbBtn.Parent = scroll
 				kbBtn.Activated:Connect(function()
 					listeningAction = action

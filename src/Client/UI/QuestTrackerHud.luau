@@ -83,7 +83,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 		if touch then
 			-- Góc trên trái ngay dưới nút balo: thanh siêu gọn theo góp ý Tuán 28/12.
 			container.AnchorPoint = Vector2.new(0, 0)
-			container.Position = UDim2.fromOffset(14, 74)
+			container.Position = UDim2.new(0, 14, 0.23, 0)
 		else
 			-- PC: góc trên phải, gọn gàng, không đè khung chat hay toast góc trên trái.
 			container.AnchorPoint = Vector2.new(1, 0)

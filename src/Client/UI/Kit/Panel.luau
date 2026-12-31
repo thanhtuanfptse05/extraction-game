@@ -67,6 +67,48 @@ function Panel.lip(parent: Instance, corner: number, depth: number): Frame
 	return lip
 end
 
+function Panel.shell(root: Frame, body: Frame, header: Frame?)
+	local old = root:FindFirstChild("Shell")
+	if old then
+		old:Destroy()
+	end
+	local backing = Instance.new("Frame")
+	backing.Name = "Shell"
+	backing.ZIndex = 0
+	backing.BackgroundTransparency = 1
+	backing.Size = UDim2.fromScale(1, 1)
+	backing.ClipsDescendants = true
+	backing.Parent = root
+	local previous = Vector3.zero
+	local function resize()
+		local width = root.Size.X.Offset
+		if not body.Parent or not root.Parent or root.AbsoluteSize.X < 1 or body.AbsoluteSize.X < 1 then
+			return
+		end
+		if width <= 0 or root.Size.X.Scale ~= 0 then
+			width = math.round(root.AbsoluteSize.X)
+		end
+		local ratio = width / root.AbsoluteSize.X
+		local h = math.round(body.AbsoluteSize.Y * ratio)
+		local titleH = if header then math.max(26, math.round(header.AbsoluteSize.Y * ratio)) else 41
+		local dims = Vector3.new(width, h, titleH)
+		if h < titleH + 48 or dims == previous then
+			return
+		end
+		previous = dims
+		backing:ClearAllChildren()
+		U.Window(backing, width, h, titleH, true)
+	end
+	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	if header then
+		local link = header:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+		body.Destroying:Once(function()
+			link:Disconnect()
+		end)
+	end
+	task.defer(resize)
+end
+
 function Panel.create(options: Options): Panel
 	local size = Tokens.size
 	local root = Instance.new("Frame")
@@ -152,39 +194,7 @@ function Panel.create(options: Options): Panel
 	end
 
 	if hasShell then
-		local header = body:FindFirstChild("Header") :: Frame?
-		local backing = Instance.new("Frame")
-		backing.Name = "Shell"
-		backing.ZIndex = 0
-		backing.BackgroundTransparency = 1
-		backing.Size = UDim2.fromScale(1, 1)
-		backing.ClipsDescendants = true
-		backing.Parent = root
-		local previous = Vector3.zero
-		local function resize()
-			local width = root.Size.X.Offset
-			if not root.Parent or root.AbsoluteSize.X < 1 or body.AbsoluteSize.X < 1 then
-				return
-			end
-			if width <= 0 or root.Size.X.Scale ~= 0 then
-				width = math.round(root.AbsoluteSize.X)
-			end
-			local ratio = width / root.AbsoluteSize.X
-			local h = math.round(body.AbsoluteSize.Y * ratio)
-			local titleH = if header then math.max(26, math.round(header.AbsoluteSize.Y * ratio)) else 41
-			local dims = Vector3.new(width, h, titleH)
-			if h < titleH + 48 or dims == previous then
-				return
-			end
-			previous = dims
-			backing:ClearAllChildren()
-			U.Window(backing, width, h, titleH, true)
-		end
-		body:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
-		if header then
-			header:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
-		end
-		task.defer(resize)
+		Panel.shell(root, body, body:FindFirstChild("Header") :: Frame?)
 	end
 	local content = Instance.new("Frame")
 	content.Name = "Content"
