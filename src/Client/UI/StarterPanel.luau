@@ -148,7 +148,8 @@ function StarterPanel.create(actions: Actions): Screen
 		views[index] = if def
 			then {
 				nameKey = def.shortKey or def.nameKey,
-				image = Spawner.icon(def.model or def.id),
+				image = require(ReplicatedStorage.Shared.Models.Icons).itemImage(def.id)
+					or Spawner.icon(def.model or def.id),
 				atlasArt = Art.forItem(def.id),
 				count = if entry.count > 1 then entry.count else nil,
 				tagged = true, -- mác khóa: đồ khởi đầu

@@ -464,7 +464,12 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 			local has = view.nameKey ~= nil
 			local image = if has then view.image else view.ghost
 			slot.ring.Visible = view.held and has
-			local hasIcon = Art.equipment(slot.icon, view.nameKey, image)
+			local hasIcon = Art.equipment(
+				slot.icon,
+				view.nameKey,
+				image,
+				Hud.weaponBar.ghosts[if index == 1 then "gun1" elseif index == 2 then "gun2" else "melee"]
+			)
 			if has and view.held then
 				slot.icon.ImageColor3 = WHITE
 				slot.icon.ImageTransparency = 0

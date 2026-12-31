@@ -287,3 +287,9 @@ Kiểm trên client riêng của người đứng cạnh. Camera và HUD chỉ t
 > đèn pin bị hủy trong thiết kế rồi, xem lại kỹ xem
 
 Áp dụng D-117 và D-118. Loại các đèn đã hủy khỏi danh sách icon dù còn ID cũ.
+
+### 31/12/2026 · CX-074 · Duyệt mẫu icon
+
+> Duyệt mẫu này, tiếp tục làm đủ icon cho súng, phụ kiện và các món còn thiếu, xong thì sửa lại toàn bộ icon để ko bị vỡ nét trên Mobile, tự kiểm tra trên cả PC và Mobile rồi báo lại tôi duyệt.
+
+Chờ Tuán nghiệm thu bộ đầy đủ.

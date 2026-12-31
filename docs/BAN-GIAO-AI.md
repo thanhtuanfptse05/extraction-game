@@ -1,6 +1,6 @@
 # Tiếp quản Extraction Game · 31/12/2026 · sau CX-074
 
-[CX-074 · 7 mẫu icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt phạm vi, đang chờ thử mẫu. Loại đèn theo D-117 và D-118. Chưa đổi game. Sau duyệt làm súng, phụ kiện, món thiếu rồi rà nét toàn bộ icon mobile. Chưa chuyển 16.01.
+[CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt mẫu. Bộ 136 PNG và đường ảnh 538 mã đã kiểm Studio PC, iPhone 7 và 17 Pro mô phỏng. 914/914 bài đạt. Chờ duyệt bộ đầy đủ và thử thiết bị thật. Chưa publish hoặc chuyển 16.01.
 
 [CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Tuán đã duyệt bản vẽ. Đã triển khai thẻ PC và mobile, nút mắt cho súng đang cầm và Xem kỹ cho 14 món sưu tầm cấp 7. Camera Inspect dùng tay khối đồng nhất theo màu từng tay. 9.835 mẫu của 14 món trùng tư thế trên 5 cấu hình. Tuán duyệt kiểu tay và Inspect súng cả có lẫn không phụ kiện. Đã kiểm phụ kiện 20 khẩu trên PC và giả lập iPhone 7, 327 cấu hình mỗi bên. Sửa ẩn băng AUG và vị trí tay khi cầm băng. Mốc trước, hai client Raid đã kiểm hiện và dọn đủ 14 món với người cầm R6 và R15. 912/912 bài đạt. Giữ 15.03 mở chờ Tuán duyệt góc người đứng cạnh (40/40 PC, 40/40 HUD cảm ứng trong Studio) và kiểm thiết bị thật. Chưa publish.
 
@@ -12,7 +12,7 @@
 
 - Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
 - **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–073 thuộc 15.03, không cộng thêm mục.
-- Mốc CX-074 mẫu icon nằm sau `f09adeea`. Dùng git log để xác định SHA. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
+- Mốc CX-074 bộ đầy đủ nằm sau `64b533f6`. Dùng git log để xác định SHA. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
 - **Lệnh hiện hành là dừng báo sau UI.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
 - Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
@@ -120,7 +120,8 @@ Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 
 | `15.03-CX073-Guns-44b21f15.bundle` | `a7a5bbb2` |
 | `15.03-CX073-Mods-8264079b.bundle` | `44b21f15` |
 | `15.03-CX073-Watch-f09adeea.bundle` | `8264079b` |
-| `15.03-CX074-Icons-<SHA>.bundle` | `f09adeea` |
+| `15.03-CX074-Icons-64b533f6.bundle` | `f09adeea` |
+| `15.03-CX074-Full-<SHA>.bundle` | `64b533f6` |
 
 Sau mỗi lượt tiếp theo, cập nhật mốc code, việc còn mở, phiếu và sổ trong cùng commit. Lưu gói tăng dần theo commit, danh sách LFS và SHA-256, kiểm lại trước khi báo. Không coi bản cùng ổ là dự phòng mất ổ.
 

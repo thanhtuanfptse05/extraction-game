@@ -18,7 +18,7 @@ local ghosts = {
 }
 local function ghost(parent: Frame, key: string, w: number, h: number, image: string?)
 	local id = ghosts[key]
-	local art = if id then Art.forItem(id) else nil
+	local art = if id then Art.forItem(id, w >= h * 1.5) else nil
 	if not art and not image then
 		return
 	end

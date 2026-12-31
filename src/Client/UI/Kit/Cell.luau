@@ -13,6 +13,7 @@ local Tokens = require(script.Parent.Tokens)
 
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
+	wideId: string?,
 	atlasArt: { content: Content, offset: Vector2, size: Vector2 }?,
 	ammoArt: boolean?,
 	modelIcon: ((GuiObject) -> ())?,
@@ -573,6 +574,9 @@ function Cell.create(options: Options): Cell
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
 		local atlasArt = if current then current.atlasArt else nil
+		if current and current.wideId and iconWidth >= iconBox * 1.5 then
+			atlasArt = require(script.Parent.Parent.DevCollectibleIcons).forItem(current.wideId, true) or atlasArt
+		end
 		icon.ImageRectSize = if atlasArt then atlasArt.size else Vector2.zero
 		icon.ImageRectOffset = if atlasArt then atlasArt.offset else Vector2.zero
 		if atlasArt then
@@ -633,6 +637,12 @@ function Cell.create(options: Options): Cell
 		nameLabel.instance.Visible = current ~= nil and showName
 		nameLabel.setKey(if current and showName then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil or countText ~= nil
+		-- Reserve a separate baseline for the count, including translated ratios.
+		local footer = if countLabel.instance.Visible
+			then math.min(countSize + size.cellCountY, math.floor(height * 0.35))
+			else 0
+		icon.Position = UDim2.new(0.5, 0, 0.5, -math.floor(footer / 2))
+		icon.Size = UDim2.fromOffset(iconWidth, math.max(1, math.min(iconBox, height - footer - 2 * size.stroke)))
 		local wear = if current then current.wear else nil
 		countLabel.setColor(
 			Color3.fromHex(

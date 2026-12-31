@@ -1,6 +1,6 @@
 # 15.03 · CX-074 · Icon 2D cho súng, phụ kiện và vật phẩm thiếu ảnh
 
-**Đã duyệt phạm vi · Chờ duyệt mẫu** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
+**Đã duyệt phạm vi · Đã duyệt mẫu · Chờ Tuán nghiệm thu bộ đầy đủ** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
 
 ## Đối chiếu trước khi làm
 
@@ -38,7 +38,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/icons/render79.py --
 python tools/icons/proof79.py
 ```
 
-StyLua và Selene đạt. Lune 912/912. Kho chưa có tools/validate. Chờ duyệt mẫu trước khi nhân rộng, tích hợp rồi rà độ nét toàn bộ thư viện.
+StyLua và Selene đạt. Lune 912/912. Kho chưa có tools/validate. Tuán đã duyệt 7 mẫu. Tiếp tục toàn bộ thư viện.
 
 ## Tiêu chí và bằng chứng
 
@@ -50,3 +50,24 @@ StyLua và Selene đạt. Lune 912/912. Kho chưa có tools/validate. Chờ duy�
 ## Phạm vi tệp dự kiến
 
 tools/icons/, tools/economy/xuat-icon-studio.py, assets/export/icons/, src/Shared/Models/Icons.luau, src/Shared/Models/UploadedIcons.luau, src/Client/UI/, các chỗ gọi ảnh trong src/Client/Controllers/, tests/, phiếu, bản vẽ, bằng chứng và sổ tiến độ. Tuán duyệt mẫu và nghiệm thu.
+
+## Bộ đầy đủ · 31/12/2026
+
+[136 PNG](../../assets/export/icons/cx074) · [Bảng xem nhanh](../design/GD4/ui15/icon79/all.png) · [Ánh xạ 538 mã](../design/GD4/ui15/icon79/items.json) · [PC](../design/GD4/ui15/icon79/PC.jpg) · [iPhone 7](../design/GD4/ui15/icon79/iPhone7.jpg) · [iPhone 17 Pro](../design/GD4/ui15/icon79/iPhone17.jpg)
+
+- 20 súng mỗi khẩu có bản chéo và ngang, 86 phụ kiện theo AttachmentItems.visual. Băng M134 hiện cả bộ nguồn đi kèm. 10 hình bổ sung gồm thịt, xương, răng, giường, giá, thiết bị tín hiệu, ba sách XP và một biểu tượng bản vẽ. 20 mã bản vẽ dùng chung hình. 42 mã đạn dùng sáu hình theo loại. Không làm đèn đã hủy. Tất cả 136 PNG mới là RGBA 512, còn lề trong suốt.
+- 538 ID dùng 483 khóa ảnh, cộng 20 góc ngang, 18 hình điều khiển và phòng. Bỏ 9 atlas xem trước cũ. Tạo trang nén Zstd từ RGBA, giải mã theo nhu cầu. Cỡ TẠM 128 px cho ô thường, 192 cho súng vuông, 256 cho góc ngang, bộ nhớ đệm giữ 24 ảnh gần đây. Dữ liệu module khoảng 11 MB trước nén place. Ngoài Studio ưu tiên ảnh đã tải lên khi có mã riêng, ảnh mới dùng EditableImage. Chưa kiểm quyền, bộ nhớ hoặc chất lượng tải trên client phát hành. Chưa tải lên hoặc publish.
+- Đã sửa ảnh rìu và xẻng lẫn với dao, số đạn che báng, ảnh mờ HUD và việc dựng 3D đè ảnh phụ kiện. Giữ trình xem 3D riêng. Studio Base bản QA PlaceId 0, StudioTestNoSave bật, StudioUseRealData tắt. PC 1088×548 và cảm ứng iPhone 7, iPhone 17 Pro. Mỗi cấu hình chạy BagScreen.viewOf 538/538, 20/20 góc ngang. Dùng U.ItemSlot từng nhóm 50, 538/538 có ảnh trong khung. Ảnh chụp là bảng thử 27 ô dùng Cell và U.ItemSlot trên HUD. Chưa đi từng màn riêng hoặc đo điện thoại thật. Đã dừng Play, trả mô phỏng về mặc định, dọn bản QA.
+- StyLua, Selene, 914/914 bài Lune, Rojo Base và Raid, check-places 64 module mỗi place, export-localization 1777 khóa. Repo chưa có tools/validate.
+
+### Tạo lại từ thư mục gốc
+
+Dùng thư mục build trống phần icons79 nếu cần render lại hết. Bước all dùng lại các lớp đã có light.png. Trang HTML độc lập nằm trong build/review79.html sau bước cuối.
+
+```
+lune run tools/icons/sample79 all
+blender -b --factory-startup --python-exit-code 1 -P tools/icons/render79.py -- all
+python tools/icons/compose79.py
+python tools/economy/xuat-icon-studio.py
+python tools/icons/review79.py
+```

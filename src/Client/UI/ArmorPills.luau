@@ -8,6 +8,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Art = require(script.Parent.DevCollectibleIcons)
@@ -176,7 +177,12 @@ local function makePill(parent: Instance, name: string, order: number): Pill
 		stroke.Transparency = if worn then 0 else 0.4
 
 		local image = if worn then view.image else view.ghost
-		Art.equipment(icon, if worn then view.nameKey else nil, image)
+		Art.equipment(
+			icon,
+			if worn then view.nameKey else nil,
+			image,
+			if name == "Head" then Hud.armorPill.ghosts.head else Hud.armorPill.ghosts.armor
+		)
 		icon.ImageColor3 = if worn then WHITE else Color3.fromRGB(120, 120, 120)
 		icon.ImageTransparency = if worn then 0 else 0.65
 
@@ -317,7 +323,12 @@ local function makeMini(parent: Instance, name: string, order: number): Pill
 			box.BackgroundTransparency = if worn then 0 else 0.16
 			boxStroke.Transparency = if worn then 0 else 0.4
 			local image = if worn then view.image else view.ghost
-			Art.equipment(icon, if worn then view.nameKey else nil, image)
+			Art.equipment(
+				icon,
+				if worn then view.nameKey else nil,
+				image,
+				if name == "Head" then Hud.armorPill.ghosts.head else Hud.armorPill.ghosts.armor
+			)
 			icon.ImageColor3 = if worn then WHITE else Color3.fromRGB(120, 120, 120)
 			icon.ImageTransparency = if worn then 0 else 0.65
 			local tier = data.tier

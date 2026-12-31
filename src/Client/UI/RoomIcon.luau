@@ -14,11 +14,7 @@ return function(name: Name, size: number, parent: Instance?): ImageLabel
 	image.BackgroundTransparency = 1
 	image.Size = UDim2.fromOffset(size, size)
 	image.ScaleType = Enum.ScaleType.Fit
-	if
-		name ~= "bench"
-		or not game:GetService("RunService"):IsStudio()
-		or not require(script.Parent.DevCollectibleIcons).apply(image, "ui_room_bench")
-	then
+	if not require(script.Parent.DevCollectibleIcons).apply(image, "ui_room_" .. name) then
 		image.Image = (Config.icons :: any)[name] or ""
 	end
 	image.Parent = parent

@@ -55,15 +55,27 @@ def bone():
 def render(name,rows):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if name=="item_bone": bone()
-    else: assemble(rows)
+    elif rows: assemble(rows)
+    else:
+        from props79 import props
+        props(name)
     bpy.context.view_layer.update()
     tilt,roll=(-68,43) if name.startswith("wpn") else (-104,55)
     if name.endswith("_wide"): tilt,roll=-68,5
     if name=="item_bone": tilt,roll=-62,44
-    if "drum" in name: tilt,roll=-86,5
+    if "magazine" in name: tilt,roll=-86,5
+    if not rows and name!="item_bone": tilt,roll=0,8
     move=rot(roll,icon.VIEW)@rot(tilt,"Z")
     for obj in icon.meshes(): obj.matrix_world=move@obj.matrix_world
     bpy.context.view_layer.update()
+    if name=="item_att_magazine_drum_400_wpn_m134":
+        # Display the bundled backpack and magazine together in a compact frame.
+        objects=icon.meshes()
+        centers=[sum((obj.matrix_world @ Vector(p) for p in obj.bound_box), Vector())/8 for obj in objects]
+        mid=(centers[0]+centers[1])/2
+        for obj,center in zip(objects,centers):
+            obj.location += (mid-center)*.32
+        bpy.context.view_layer.update()
     folder=Path("build/icons79",name).resolve()
     folder.mkdir(exist_ok=True,parents=True)
     radius=icon.place_camera()
@@ -71,9 +83,18 @@ def render(name,rows):
     icon.render_layers(str(folder),radius)
     print("Rendered",name,flush=True)
 
-data=json.loads(Path("build/sample79.json").read_text())
-data["item_bone"]=[]
-for key in ("wpn_ak_47","wpn_m134"): data[key+"_wide"]=data[key]
 names=sys.argv[sys.argv.index("--")+1:]
-for name in names or sorted(data,reverse=True):
+full="all" in names
+data=json.loads(Path("build/all79.json" if full or (names and "extras" not in names) else "build/sample79.json").read_text())
+data["item_bone"]=[]
+if full or "extras" in names:
+    extra="item_meat item_teeth item_room_bed_basic item_room_rack_basic item_quest_beacon blueprint item_xp_book_small item_xp_book_medium item_xp_book_large".split()
+    data.update({k:[] for k in extra})
+    if "extras" in names: names=extra
+for key in list(data):
+    if key.startswith("wpn") and (full or key in ("wpn_ak_47","wpn_m134")):
+        data[key+"_wide"]=data[key]
+if full:
+    names=[key for key in sorted(data,reverse=True) if not Path("build/icons79",key,"light.png").exists()]
+for name in (names if full or names else sorted(data,reverse=True)):
     render(name,data[name])
