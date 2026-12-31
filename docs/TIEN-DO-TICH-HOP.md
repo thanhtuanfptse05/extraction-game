@@ -1,12 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**56/97 mục đạt (Tuán duyệt 9, Codex kiểm 47 theo CX-043) · 57,7%**　|　1 đang triển khai · 40 chưa bắt đầu · 0 hoãn
+**57/97 mục đạt (Tuán duyệt 9, Codex kiểm 48 theo CX-043) · 58,8%**　|　1 đang triển khai · 39 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 09:31 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 09:34 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**56/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 07.01.**
+**57/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 07.02.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -19,6 +19,8 @@ Cập nhật 31/12/2026, 09:31 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 [10.07](demos/GD4-tich-hop-10.07.md) · Rút sau 10 giây, tổng kết 11.300 và 150 XP. Nạp lại đúng UID đồ nhặt và ô an toàn.
 
 [10.08](demos/GD4-tich-hop-10.08.md) · Sửa tổng kết chết. Giữ đúng dao và ô an toàn. Thoát mô phỏng mất 7 ô đúng một lần.
+
+[07.01](demos/GD4-tich-hop-07.01.md) · Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
@@ -117,7 +119,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 07.01 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 07.02 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -137,7 +139,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
 | 10 | PvE và Hồ Marlow | 8/8 | 100% | Đạt, còn DEV-04 |
-| 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Đang kiểm 07.01 |
+| 07 | Nhiệm vụ trên bản đồ | 1/3 | 33% | Đang kiểm 07.02 |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
 | 13 | PvP | 0/8 | 0% | Chưa bắt đầu |
@@ -145,12 +147,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **56/97** | **57,7%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **57/97** | **58,8%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 09:34 | 07.01 | Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian. |
 | 31/12/2026, 09:31 | 10.08 | Sửa tổng kết chết. Giữ đúng dao và ô an toàn. Thoát mô phỏng mất 7 ô đúng một lần. |
 | 31/12/2026, 09:31 | 10.07 | Rút sau 10 giây, tổng kết 11.300 và 150 XP. Nạp lại đúng UID đồ nhặt và ô an toàn. |
 | 31/12/2026, 09:30 | 10.06 | Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút. |

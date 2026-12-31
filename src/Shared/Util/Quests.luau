@@ -596,6 +596,9 @@ function Quests.recordProgress(
 				matched = obj.action == payload.action
 			elseif eventKind == "extract" then
 				matched = true
+				if obj.afterObjective and (state.counts[obj.afterObjective] or 0) < 1 then
+					matched = false
+				end
 			elseif eventKind == "kill" then
 				local kindOk = obj.enemyKind == nil or obj.enemyKind == payload.enemyKind
 				local idOk = obj.enemyId == nil or obj.enemyId == payload.enemyId
@@ -701,7 +704,7 @@ function Quests.pin(data: Profile.Data, questId: string?): boolean
 end
 
 -- Có nhiệm vụ đang nhận nào cần đến khu nhiệm vụ trên map không (để bật dấu trên bản đồ, D-025).
-function Quests.needsQuestZone(data: Profile.Data, catalog: { [string]: QuestDef }?): boolean
+function Quests.needsQuestZone(data: Profile.Data, catalog: { [string]: QuestDef }?, kind: string?): boolean
 	local q = data.quests
 	if q == nil then
 		return false
@@ -712,7 +715,8 @@ function Quests.needsQuestZone(data: Profile.Data, catalog: { [string]: QuestDef
 		if def then
 			for _, obj in def.objectives do
 				if
-					(obj.kind == "visit_zone" or (obj.kind == "quest_item" and obj.mode == "deliver_to_zone"))
+					(not kind or kind == obj.kind)
+					and (obj.kind == "visit_zone" or (obj.kind == "quest_item" and obj.mode == "deliver_to_zone"))
 					and (state.counts[obj.id] or 0) < obj.target
 				then
 					return true

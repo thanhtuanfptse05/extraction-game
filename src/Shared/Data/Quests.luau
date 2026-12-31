@@ -18,6 +18,7 @@ export type ObjectiveDef = {
 	enemyId: string?, -- kill: lọc theo id địch cụ thể
 	itemId: string?, -- loot_raid / deliver / quest_item: mã vật phẩm cụ thể
 	itemKind: string?, -- loot_raid: lọc theo nhóm vật phẩm (vd "material")
+	afterObjective: string?, -- Rút sau khi thăm dò.
 	zoneId: string?, -- visit_zone / quest_item: mã khu nhiệm vụ (mặc định "quest_zone")
 	mode: ("deliver_to_zone" | "find_in_raid")?, -- quest_item
 	map: string?, -- lọc map cụ thể; nil = mọi map
@@ -221,6 +222,7 @@ local list: { QuestDef } = {
 			},
 			{
 				id = "extract_after_zone",
+				afterObjective = "visit_quest_zone",
 				kind = "extract",
 				descKey = "quest.q_sample_zone.obj2",
 				target = 1,

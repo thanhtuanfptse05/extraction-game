@@ -11,7 +11,8 @@ local QuestsConfig = {
 	-- Đi xa quá chừng này thì Bảng Nhiệm Vụ tự đóng (stud, TẠM).
 	closeDistance = 14,
 	-- Chu kỳ kiểm tra người chơi bước vào khu nhiệm vụ trên map trận (giây, TẠM).
-	zoneCheckInterval = 0.5,
+	zoneCheckInterval = 0.1,
+	visitSeconds = 3, -- CX-030, TẠM
 	-- Mức quan hệ tối đa của từng thương nhân (D-015: 1 Xa lạ, 2 Quen thuộc, 3 Tin tưởng).
 	standingMax = 3,
 	-- Thứ tự tab trên Bảng Nhiệm Vụ chung ở căn cứ.

@@ -19,6 +19,7 @@ local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
@@ -142,6 +143,7 @@ function MinimapController:Start()
 		redraw()
 	else
 		local layout = RaidMap.get()
+		local needsZone = false
 		-- Trận: bản đồ toàn màn thấy cả khung map (map xám: vuông quanh gốc; MAP08: khung trong bảng map).
 		bounds = RaidLayout.bounds(layout)
 		subtitleKey = layout.subtitleKey
@@ -150,13 +152,20 @@ function MinimapController:Start()
 		-- chỉ thấy các điểm rút đang mở.
 		local function redraw()
 			local spawn = ReplicatedStorage:GetAttribute(RaidMaps.spawnAttribute)
-			shapes = MinimapShapes.fromRaidMap(layout, if type(spawn) == "number" then spawn else nil)
+			shapes = MinimapShapes.fromRaidMap(layout, if type(spawn) == "number" then spawn else nil, needsZone)
 			map.setShapes(shapes)
 			-- Vé trận có thể đến khi bản đồ lớn đã mở.
 			if screen.isOpen() then
 				screen.open("raid", shapes, bounds, subtitleKey, detail)
 			end
 		end
+		Net.event("QuestState").OnClientEvent:Connect(function(state)
+			if needsZone ~= state.needsZone then
+				needsZone = state.needsZone == true
+				redraw()
+			end
+		end)
+		Net.event("QuestAction"):FireServer("sync")
 		ReplicatedStorage:GetAttributeChangedSignal(RaidMaps.spawnAttribute):Connect(redraw)
 		redraw()
 	end

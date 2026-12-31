@@ -358,20 +358,7 @@ local function build(plan: RaidPlan.Plan): Folder
 	if bigCamp then
 		camp(map, "BigCamp", bigCamp, Layout.bigCampSize, Layout.bigCampSoldiers, "big", Layout.bigCampSpots)
 	end
-	local q = Layout.questZone
-	if q then
-		local quest = part(
-			map,
-			"QuestZone",
-			Vector3.new(Layout.questZoneSize, 0.1, Layout.questZoneSize),
-			CFrame.new(q.x, FLOOR + 0.1, q.z),
-			ZONE_GREY
-		)
-		quest.CanCollide = false
-		quest.CanQuery = false
-		quest.Transparency = 0.5
-	end
-
+	-- Dấu nhiệm vụ chỉ vẽ riêng trên máy của người nhận (CX-030).
 	-- Khu ngẫu nhiên của trận này.
 	for _, index in plan.smallCamps do
 		local c = Layout.smallCamps[index]

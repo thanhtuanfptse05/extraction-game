@@ -167,8 +167,8 @@ return {
 		vi = "Đi vào khu nhiệm vụ đánh dấu trên bản đồ rồi rút an toàn. Chết sẽ mất tiến độ.",
 	},
 	["quest.q_sample_zone.obj1"] = {
-		en = "Enter the marked quest zone",
-		vi = "Vào khu nhiệm vụ trên bản đồ",
+		en = "Stay in the marked zone for 3 seconds",
+		vi = "Đứng trong vùng đánh dấu 3 giây",
 	},
 	["quest.q_sample_zone.obj2"] = { en = "Extract safely from the raid", vi = "Rút an toàn khỏi trận" },
 

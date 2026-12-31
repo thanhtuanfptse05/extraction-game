@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local QuestsConfig = require(ReplicatedStorage.Shared.Config.Quests)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
+local QuestZones = require(ReplicatedStorage.Shared.Util.QuestZones)
 local Quests = require(ReplicatedStorage.Shared.Util.Quests)
 
 local CombatService = require(script.Parent.CombatService)
@@ -16,38 +17,51 @@ local QuestService = require(script.Parent.QuestService)
 
 local QuestRaidService = { Places = { "raid" } }
 
+local visits: { [Player]: { character: Model, held: number, last: number } } = {}
+
 local function checkQuestZones()
 	local layout = MapService.layout()
-	local zone = layout and layout.questZone
-	if zone == nil then
+	local zone = layout.questZone
+	if not zone then
+		table.clear(visits)
 		return
 	end
-	local half = (layout.questZoneSize or 20) / 2
+	local now = os.clock()
 	for _, player in Players:GetPlayers() do
 		local data = DataService.get(player)
-		if data == nil or not Quests.needsQuestZone(data) then
-			continue
-		end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if root == nil or not root:IsA("BasePart") or not CombatService.isTargetable(character) then
+		if
+			not data
+			or not Quests.needsQuestZone(data, nil, "visit_zone")
+			or not character
+			or not root
+			or not root:IsA("BasePart")
+			or not CombatService.isTargetable(character)
+			or not QuestZones.inside(root.Position.X, root.Position.Z, zone, layout.questZoneSize / 2)
+		then
+			visits[player] = nil
 			continue
 		end
-		local pos = root.Position
-		if math.abs(pos.X - zone.x) <= half and math.abs(pos.Z - zone.z) <= half then
-			QuestService.recordRaidEvent(player, "visit_zone", {
-				zoneId = "quest_zone",
-				map = layout.id,
-			})
-			QuestService.recordRaidEvent(player, "quest_item", {
-				zoneId = "quest_zone",
-				map = layout.id,
-			})
+		local visit = visits[player]
+		if not visit or visit.character ~= character then
+			visits[player] = { character = character, held = 0, last = now }
+			continue
+		end
+		local held, done = QuestZones.stepVisit(visit.held, true, now - visit.last, QuestsConfig.visitSeconds)
+		visit.held = held
+		visit.last = now
+		if done then
+			visits[player] = nil
+			QuestService.recordRaidEvent(player, "visit_zone", { zoneId = "quest_zone", map = layout.id })
 		end
 	end
 end
 
 function QuestRaidService:Start()
+	Players.PlayerRemoving:Connect(function(player)
+		visits[player] = nil
+	end)
 	CombatService.onKilled(function(model: Model, source: Model?)
 		if source == nil or CombatService.sideOf(model) ~= "enemy" then
 			return

@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 56/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 47 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 57/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 48 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -133,7 +133,7 @@ co-che-nhiem-vu-map 85d0f9a
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 07.01 | **Thăm dò** · Đứng trong vùng khoảng 3 giây. Hai người kiểm tra dấu và tiến độ riêng. | Chưa đo | — | — | — | — | — | — |
+| 07.01 | **Thăm dò** · Đứng trong vùng khoảng 3 giây. Hai người kiểm tra dấu và tiến độ riêng. | 3d19e91 | Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.01.md) | 3d19e91 | Codex đạt CX-043 |
 | 07.02 | **Đặt đồ** · Giữ tương tác 3–5 giây. Hủy giữa chừng phải giữ món, hoàn tất ghi đúng tiến độ. | Chưa đo | — | — | — | — | — | — |
 | 07.03 | **Đồ nhiệm vụ** · Thử đưa vào ô an toàn bằng các cách chuyển đồ. Sau khi chết thử xin lại miễn phí món NPC giao. | Chưa đo | — | — | — | — | — | — |
 
