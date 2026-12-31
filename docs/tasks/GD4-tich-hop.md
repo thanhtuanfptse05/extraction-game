@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 61/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 52 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 62/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 53 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -145,7 +145,7 @@ gd5-ke-dich 280d8ed · gd5-hom-xac đang làm
 |---|---|---|---|---|---|---|---|---|
 | 11.01 | **Ba loại lính** · Thử trinh sát, lính trường và hạng nặng. Quan sát phát hiện, đuổi, nấp và bọc sườn. | dfc64ac | MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.01.md) | dfc64ac | Codex đạt CX-043 |
 | 11.02 | **Ba loại quái** · Thử chó hoang, lợn bọc giáp húc và thủ lĩnh hú gọi bầy. | 71c3a8a | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.02.md) | 71c3a8a | Codex đạt CX-043 |
-| 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | Chưa đo | — | — | — | — | — | — |
+| 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | cfea218 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.03.md) | cfea218 | Codex đạt CX-043 |
 | 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | Chưa đo | — | — | — | — | — | — |
 | 11.05 | **Hòm xác PvE** · Thử gục, cứu rồi chết và lục đồ. Phân biệt hòm Part đang thử với GLB bản 4 chờ xác minh trong place. | Chưa đo | — | — | — | — | — | — |
 
