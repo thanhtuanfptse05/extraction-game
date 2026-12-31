@@ -1,4 +1,13 @@
-# Tiếp quản Extraction Game · 31/12/2026 · sau CX-082
+# Tiếp quản Extraction Game · 01/01/2027 · CX-083 Precision
+
+**Đọc mục này trước.** Bản game chính để phát triển nằm ở extraction-game-tich-hop, nhánh codex/tiep-quan-gd4-tich-hop. Mốc mã 7ce474f1, kế tiếp là commit bàn giao. Không chuyển sang thư mục extraction-game đang làm Menu Dev. Không lấy lại nhánh HUD hoặc chép gói CX-082 đè lên bản này.
+
+- Tuán đã duyệt cả thiết kế và [ảnh Play Precision](design/GD4/ui15/hud-precision/Studio/index.html), giao tích hợp và bàn giao. Đã giữ 20 icon súng C của bf258e71, đối chiếu 23 tệp nguồn, công cụ, test trùng 968e072a. Đọc [phiếu CX-083](demos/GD4-tich-hop-15.03-HUD-Icons.md), [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và cuối [sổ quyết định](design/quyet-dinh-moi.md). Các dòng chờ duyệt HUD cũ đã hết hiệu lực.
+- Chạy bản chuẩn ở build/Xong-Precision/ExtractionGame.rbxl (Raid) và ExtractionGame-Base.rbxl (Base). Mỗi tệp 31.413.945 byte. Không dùng bản ngoài thư mục này hoặc bản QA để phát hành. Hai place đúng vai, 64 module dịch vụ mỗi bên. Lune 924/924 trong 117 tệp. StyLua, Selene đạt. CSV 1.813 khóa. Chưa có tools/validate.
+- Gói mới ../BACKUP-EXTRACTION/Xong/15.03-CX083-7ce474f1.zip và SHA-256 cạnh đó. Có hai place, bằng chứng, tài liệu và bundle Git tăng dần từ d67b55a0. Cần kho gốc và LFS để khôi phục mã. Bản nháp ngoài Git trong Drafts chỉ để đối chiếu. Tệp HUD-Editor cũ và hai nhóm Phu-Kien-C, So-Phu-Kien chưa commit đã có sẵn. Giữ nguyên, không tự thêm, dọn hoặc ghi đè.
+- 86/97. 15.03 còn kiểm điện thoại thật. Ảnh Studio ở nhánh HUD trước khi ghép súng C. Lượt tích hợp đã kiểm tĩnh và build, chưa Play lại bản ghép. Khi được giao thử tiếp, ưu tiên kiểm bản ghép trên môi trường cách ly, hai vòng chọn, icon súng, chỉnh và lưu HUD, sau đó đối chiếu máy thật. Chưa kiểm lưu bền hay CI. Không publish, không tự merge, chưa sang 16.01. Nếu chỉ được giao tiếp quản, đọc hồ sơ rồi báo ngắn và dừng.
+
+## Lịch sử trước khi tích hợp Precision
 
 **Cập nhật 01/01/2027 · [20 icon súng mẫu C](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md)** · Tuán duyệt thay cả bộ. Dùng PNG mẫu C trong assets/export/icons/cx074 và pack79.py hiện hành. Giữ cách chọn cỡ Mobile CX-082. Hai bản cục bộ mới ở build/Icon-Sung-C20/ (31.255.985 byte mỗi bản). Không chạy test hoặc Play theo lời Tuán. Gói Xong-CX082 bên dưới là mốc trước khi thay. 15.03 vẫn mở. Phiên HUD giữ các sổ chung.
 
@@ -6,9 +15,9 @@
 
 Khi nhận [đoạn tiếp quản](PROMPT-TIEP-TUC.md), tự đọc phần dưới, đối chiếu Git và báo ngắn trạng thái. Không cần lịch sử chat. Nếu chỉ nhận đoạn này thì dừng sau báo cáo, không tự sang 16.01 hoặc làm lại icon. Các yêu cầu chờ duyệt ảnh cũ đã được thay thế theo bảng dưới.
 
-## Bản hiện hành và cách tìm
+## Mốc CX-082 cũ
 
-- Gói mới nhất là `../BACKUP-EXTRACTION/Xong/15.03-CX082-98f47587.zip`. Đối chiếu tệp .sha256 bên cạnh. Trong ZIP có hai place cục bộ, tài liệu, ảnh, kết quả kiểm, danh sách SHA-256 và gói Git tăng dần gồm cả commit bàn giao. Cần lịch sử Git trước đó và nội dung LFS để phục hồi mã. Giữ gói CX-076 cũ. Không phục hồi đè worktree.
+- Gói cũ là `../BACKUP-EXTRACTION/Xong/15.03-CX082-98f47587.zip`. Đối chiếu tệp .sha256 bên cạnh. Trong ZIP có hai place cục bộ, tài liệu, ảnh, kết quả kiểm, danh sách SHA-256 và gói Git tăng dần gồm cả commit bàn giao. Cần lịch sử Git trước đó và nội dung LFS để phục hồi mã. Giữ gói CX-076 cũ. Không phục hồi đè worktree.
 - Bản vừa build lại ở `build/Xong-CX082/ExtractionGame-Base.rbxl` và `build/Xong-CX082/ExtractionGame.rbxl` (Raid). Mỗi bản 31.303.241 byte, trùng SHA-256 với `build/CX082-source.rbxl` và `build/CX082-Raid.rbxl` tương ứng. Hai tệp trực tiếp dưới build/ tên ExtractionGame-Base.rbxl và ExtractionGame.rbxl còn là bản cũ lúc bàn giao. Khi thử tiếp hãy build từ đúng nhánh vào thư mục riêng và kiểm vai trước Play.
 - 918/918 bài trong 115 tệp, StyLua và Selene đạt, 64 module dịch vụ mỗi place, 1.777 khóa dịch. Không có tools/validate. Không chạy lại Play trong lượt đóng gói. Bằng chứng CX-082 ở [PC](design/GD4/ui15/quality102/PC102.jpg), [iPhone 7](design/GD4/ui15/quality102/Phone7M102.jpg), [iPhone 17 Pro](design/GD4/ui15/quality102/Phone17M102.jpg) và [HUD Raid](design/GD4/ui15/quality102/Raid102.jpg). Cả hai điện thoại đều là giả lập. Đã dọn QA.
 - Đọc cả phiếu CX-073 đến CX-082 và cuối sổ quyết định. Dữ liệu dưới đây mới hơn các mốc UI cũ.
