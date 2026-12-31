@@ -1,12 +1,12 @@
 # Tiến độ tích hợp Extraction Game
 
-**60/97 mục đạt (Tuán duyệt 9, Codex kiểm 51 theo CX-043) · 61,9%**　|　1 đang triển khai · 36 chưa bắt đầu · 0 hoãn
+**61/97 mục đạt (Tuán duyệt 9, Codex kiểm 52 theo CX-043) · 62,9%**　|　1 đang triển khai · 35 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 09:44 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**60/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.02.**
+**61/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.03.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -27,6 +27,8 @@ Cập nhật 31/12/2026, 09:44 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 [07.03](demos/GD4-tich-hop-07.03.md) · Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị.
 
 [11.01](demos/GD4-tich-hop-11.01.md) · MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra.
+
+[11.02](demos/GD4-tich-hop-11.02.md) · Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
@@ -125,7 +127,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 11.02 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 11.03 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -146,19 +148,20 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
 | 10 | PvE và Hồ Marlow | 8/8 | 100% | Đạt, còn DEV-04 |
 | 07 | Nhiệm vụ trên bản đồ | 3/3 | 100% | Đạt, còn Dev |
-| 11 | Kẻ địch và hòm xác | 1/5 | 20% | Đang kiểm 11.02 |
+| 11 | Kẻ địch và hòm xác | 2/5 | 40% | Đang kiểm 11.03 |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
 | 13 | PvP | 0/8 | 0% | Chưa bắt đầu |
 | 14 | Menu DEV V2 | 0/4 | 0% | Chưa bắt đầu |
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **60/97** | **61,9%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **61/97** | **62,9%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 09:44 | 11.02 | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. |
 | 31/12/2026, 09:44 | 11.01 | MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra. |
 | 31/12/2026, 09:38 | 07.03 | Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị. |
 | 31/12/2026, 09:37 | 07.02 | Giữ tương tác 4 giây đặt đúng một thiết bị. Nhả sớm hoặc rời vùng giữ nguyên UID. |
