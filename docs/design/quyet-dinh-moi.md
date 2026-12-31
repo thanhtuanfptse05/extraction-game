@@ -269,3 +269,7 @@ Thử phương án 2 với hình khối cố định và màu theo avatar, chờ
 > Duyệt kiểu tay này, tiếp tục kiểm tra toàn bộ hoạt ảnh Inspect của từng khẩu súng trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt. Mà sao màu sắc nó cứ khác nhau thế, để là màu của nhân vật người chơi là đc
 
 Giữ hình khối của a7a5bbb2. Lấy Color theo từng bên của nhân vật trong suốt hoạt ảnh. Hai màu ở ảnh trước là hai avatar khác nhau.
+
+### 31/12/2026 · CX-073 · Duyệt Inspect súng
+
+> Duyệt phần Inspect súng, tiếp tục kiểm tra các trường hợp súng có lắp phụ kiện trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt.

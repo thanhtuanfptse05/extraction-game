@@ -140,6 +140,31 @@ local function referenceGun(gun: Gun, clip: GunClip.Clip, frame: number): CFrame
 	return CFrame.new(0, -0.8, 0) * lower * CFrame.new(0, 0.2, 0) * upper * CFrame.new(1, 1.363, 0) * weapon
 end
 
+-- Keep the palm near the surface of the installed magazine. The clip was
+-- authored with a single magazine size. Ease in/out at the two handoffs.
+function GunMotion.magazineContact(gun: Gun, hand: CFrame, frame: number): CFrame
+	local choice = gun.loadout.dan
+	if not choice then
+		return hand
+	end
+	for track, item in gun.loose do
+		local cf = item.relative
+		if not cf or item.instance.Name ~= "dan_" .. choice then
+			continue
+		end
+		local half = item.instance.Size * 0.5
+		local point = cf:PointToObjectSpace(hand.Position)
+		local delta = cf * point:Max(-half):Min(half) - hand.Position
+		local gap = delta.Magnitude
+		if gap <= 0.15 or gap >= 1 then
+			return hand
+		end
+		local t = math.clamp(math.min(frame - track[2], track[3] - frame) / 5, 0, 1)
+		return hand + delta * ((1 - 0.15 / gap) * t * t * (3 - 2 * t))
+	end
+	return hand
+end
+
 function GunMotion.alignInspect(gun: Gun, main: BasePart)
 	for _, item in gun.loose do
 		if item.relative then

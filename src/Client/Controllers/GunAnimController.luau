@@ -851,6 +851,9 @@ local function update(player: Player, dt: number)
 		Tracers.folder(),
 		mine and inspecting
 	)
+	if mine and inspecting and arms then
+		leftContact = GunMotion.magazineContact(active.gun, leftContact, partFrame)
+	end
 end
 
 function GunAnimController:Start()

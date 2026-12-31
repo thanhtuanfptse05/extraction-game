@@ -87,7 +87,7 @@ Tiếp tục phiếu đã duyệt, sửa biến dạng tay ở góc người c�
 
 [Studio so R15 bên trái và R6 bên phải, MN30 giây 2,3](bang-chung/GD4-15.03-UI/Arms75.jpg). Dùng hai ViewportFrame thử cùng lúc. Kiểm hình khối và tư thế hai bên trùng nhau ở 9.835 mẫu trên 5 cấu hình. Đã thử cùng một cặp điểm cầm súng trên 5 mẫu, chưa phát lại toàn bộ clip súng, thử hai client lại hay kiểm máy thật. StyLua và Selene đạt, Lune 911/911, hai build đúng vai, 1.777 khóa. Đã dọn QA. Chưa publish.
 
-### 31/12/2026 · 20 hoạt ảnh Inspect súng · Chờ Tuán duyệt
+### 31/12/2026 · 20 hoạt ảnh Inspect súng · Tuán đã duyệt
 
 Tuán đã duyệt kiểu tay khối. Tay trái và tay phải lấy Color riêng của nhân vật, cập nhật cả khi đổi màu trong lúc diễn. Đã thử đổi chéo hai màu trên R6 và R15 ở cả hai phiên. Ánh sáng trong cảnh có thể tạo sắc độ khác nhau trên cùng màu gốc.
 
@@ -122,3 +122,35 @@ Tuán đã duyệt kiểu tay khối. Tay trái và tay phải lấy Color riên
 | vector | 12.2 | 690 | 686 |
 
 Ảnh Studio sau sửa · [M4A1 PC](bang-chung/GD4-15.03-UI/pcM476.jpg) · [M4A1 Mobile](bang-chung/GD4-15.03-UI/mobM476.jpg) · [SCAR-L](bang-chung/GD4-15.03-UI/MobileSCAR76.jpg) · [Kar98k](bang-chung/GD4-15.03-UI/MobileKar76.jpg)
+
+### 31/12/2026 · Inspect có phụ kiện · Chờ Tuán duyệt
+
+- Lượt đầu phát 20 khẩu với phụ kiện trong Studio Raid ngoại tuyến, PC và giả lập iPhone 7 ngang. Tăng tốc 2× ở bản thử, gọi hành động trên client. Bảng ghi số khung hình đo được ở giữa hoạt ảnh sau khi bỏ 0,35 giây chuyển cảnh mỗi đầu. HUD máy chủ vẫn mang tên cấu hình gốc. Không thấy biên mảnh súng đang hiện vượt màn hình. Phép đo này không phát hiện được mảnh bị ẩn sai.
+- Sửa AUG bị ẩn băng đang lắp do dùng chung rãnh ẩn của băng rỗng. Căn tay trái theo bề mặt hộp bao băng đạn khi cầm rời. Thử lại năm băng AUG, M4A1 và MP5 băng trống, Uzi băng dài trên cả hai phiên.
+- Sau sửa, tools/anim/check-inspect-attachments.luau đo trên mỗi client 327 cấu hình riêng biệt. Từ bộ trong bảng, thay lần lượt mỗi khe để phủ 416 lựa chọn theo khẩu và khe. 122.707 khung nguồn, 74.896 mẫu mảnh rời, 678 lần chuyển gắn và tháo. Kiểm tồn tại mảnh, hiển thị băng AUG, khoảng cách điểm cầm và bước nhảy mảnh rời. Không đo xuyên lưới từng tam giác hay mọi tổ hợp. Chưa thử máy thật.
+- Studio Mobile ban đầu thiếu quyền tải model. Sau khi mở lại phiên đã tải được model thật. Lune 912/912, StyLua và Selene đạt, hai build đúng vai, 1.777 khóa. Chưa publish.
+
+[M4A1 PC](bang-chung/GD4-15.03-UI/PCMods77.jpg) · [M4A1 Mobile](bang-chung/GD4-15.03-UI/MobileMods77.jpg) · [AUG dài](bang-chung/GD4-15.03-UI/AUGLong77.jpg) · [AUG đen](bang-chung/GD4-15.03-UI/AUGBlack77.jpg) · [AWM](bang-chung/GD4-15.03-UI/AWMMods77.jpg)
+
+| Súng | Lựa chọn | Bộ thử | PC | Mobile |
+|---|---:|---|---:|---:|
+| ak_47 | 23 | bang=ong, dan=trong, dau=giam_thanh, hong=pso, kinh=ong_dai, op=ray | 318 | 311 |
+| aug | 26 | bang=ma, dan=trong, dau=giam_thanh, kinh=hai_nac, nong=ngan | 328 | 323 |
+| awm | 20 | bang=khung, dan=10, dau=giam_thanh, kinh=ong_dai | 323 | 320 |
+| colt_python | 10 | ham=ham_giat, kinh=ong_luc, nong=dai, op=vat | 346 | 346 |
+| desert_eagle | 11 | dan=dai, dau=giam_thanh, kinh=cham_do_hop, nong=dai, optay=cao_su | 347 | 275 |
+| glock_17 | 14 | bang=gap, dan=trong, dau=giam_thanh, kinh=cham_do_ong, ngam=cao, op=lung, pheu=bang | 258 | 258 |
+| hai_nong | 15 | bang=ngan, dau=ham_giat, kinh=holo, nong=ngan, op=nhua | 322 | 319 |
+| kar98k | 20 | bang=ran_ri, dan=hop10, dau=giam_thanh, kep=nam_vien, kinh=ong_dai | 416 | 408 |
+| m134 | 18 | dan=trong, dau=khe, day=nap, kinh=cham_do_ong, nong=dai, pin=balo, tay=long | 407 | 364 |
+| m249 | 24 | bang=ong, dan=bang, dau=giam_thanh, kinh=ong_dai, op=khe | 369 | 373 |
+| m4a1 | 23 | bang=ngan, dan=trong, dau=giam_thanh, kinh=ong_dai, op=ray | 247 | 324 |
+| mp5 | 20 | bang=nap, dan=trong, dau=giam_thanh, kinh=ong_dai, op=ray | 346 | 347 |
+| p90 | 23 | bang=day, dan=trong, dau=giam_thanh, khung=ray, kinh=ong_dai, nong=dai | 347 | 348 |
+| remington_870 | 19 | bang=tay_cam, dau=giam_thanh, kinh=ray, ong=noi_dai, op=ray | 290 | 290 |
+| rpk | 24 | bang=nhua, dan=trong, dau=giam_thanh, hong=pso, kinh=ong_dai, op=ray | 278 | 293 |
+| scar_l | 25 | bang=pdw, dan=trong, dau=giam_thanh, kinh=ong_dai, op=ray | 279 | 283 |
+| spas_12 | 25 | bang=co_dinh, cam=ar, dau=giam_thanh, kinh=ong_dai, op=ray | 324 | 323 |
+| svd | 24 | bang=gap, dan=dai, dau=giam_thanh, hong=pso, kinh=ong_dai, op=ray | 312 | 308 |
+| uzi | 26 | bang=khop, dan=dai, dau=giam_thanh, kinh=ong_dai, nong=dai, op=ray | 330 | 332 |
+| vector | 26 | bang=co_dinh, dan=trong, dau=giam_thanh, kinh=ong_dai, op=ray, thuocsau=gap, thuoctruoc=gap | 324 | 315 |

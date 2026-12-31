@@ -86,6 +86,15 @@ return function(t: any)
 		t.eq(GunLoadout.actual(gun, {}, "dan_nhom"), nil)
 	end)
 
+	t.test("AUG giữ băng đang lắp khi hoạt ảnh ẩn băng rỗng dự phòng", function()
+		local gun = parts("aug")
+		for _, choice in gun.slots.dan.options do
+			local loadout = { dan = choice }
+			t.eq(GunLoadout.actual(gun, loadout, "dan_trong"), "dan_" .. choice)
+			t.eq(GunLoadout.actual(gun, loadout, "dan_trong_rong"), nil)
+		end
+	end)
+
 	t.test("lắp hãm giật thì đầu nòng dài ra", function()
 		local gun = parts("m4a1")
 		local plain = GunLoadout.muzzle(gun, GunLoadout.place(gun, shared, GunLoadout.clean(gun, nil)))
