@@ -1,21 +1,21 @@
-# Tiếp quản Extraction Game · 31/12/2026 · sau CX-071
+# Tiếp quản Extraction Game · 31/12/2026 · sau CX-072
 
 **Đọc từ đây khi chỉ nhận được lời nhắn tiếp quản.** Làm việc bằng tiếng Việt với Tuán. Game mặc định tiếng Anh, giữ khóa dịch EN/VI và khả năng đổi ngôn ngữ. Không cần lịch sử chat hoặc ảnh đính kèm từ phiên cũ.
 
 ## Trạng thái và việc phải làm ngay
 
 - Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
-- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–071 thuộc 15.03, không cộng thêm mục.
-- Mốc code mới nhất khi viết là `8c7f69b2` (CX-071). Commit bàn giao sau đó chỉ đổi tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
+- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–072 thuộc 15.03, không cộng thêm mục.
+- Mốc code mới nhất khi viết là `1a698795` (CX-072). Commit bàn giao sau đó chỉ đổi tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
 - **Lệnh hiện hành là dừng báo sau UI.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
 - Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
 ## Thứ tự tự đọc và đối chiếu
 
 1. [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml) và [phân quyền](OWNERSHIP.md). Codex đang làm chính. Vào việc qua `roblox-task-execution` và kỹ năng liên quan. Với UI dùng `roblox-interface-design`, khi kiểm thử dùng `roblox-game-testing`. Xem luật riêng của repo và hai cổng duyệt.
-2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–071. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
+2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–072. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
 3. [Thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [kế hoạch triển khai](ke-hoach-trien-khai.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md), [task dự án](TASKS.md). Đọc phần liên quan trong [hai place](places.md), [bản đồ căn cứ](base-map.md), [dữ liệu](data.md), [giao dịch](transactions.md), [bản dịch](localization.md) và phiếu gốc trước khi đụng từng hệ thống.
-4. Đọc [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [các lần hiệu chỉnh và ảnh CX-067–071](demos/GD4-tich-hop-15.03-UI.md). Trước khi nhận mục mới, xem [mẫu phiếu](demos/_TEMPLATE.md), ghi người làm, nền, phạm vi, bằng chứng và kết quả vào phiếu đúng mã.
+4. Đọc [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [các lần hiệu chỉnh và ảnh CX-067–072](demos/GD4-tich-hop-15.03-UI.md). Trước khi nhận mục mới, xem [mẫu phiếu](demos/_TEMPLATE.md), ghi người làm, nền, phạm vi, bằng chứng và kết quả vào phiếu đúng mã.
 5. Kiểm tra tại worktree tích hợp bằng PowerShell. Nếu lệnh kiểm tổ tiên trả mã khác 0, xác minh nhánh và lịch sử trước khi sửa.
 
 ```powershell
@@ -23,7 +23,7 @@ Set-Location -LiteralPath 'C:\Users\lethe\Downloads\FreeTime\Roblox Design\extra
 git status -sb
 git worktree list
 git log -10 --oneline
-git merge-base --is-ancestor 8c7f69b2 HEAD
+git merge-base --is-ancestor 1a698795 HEAD
 $LASTEXITCODE
 git lfs status
 ```
@@ -43,11 +43,13 @@ Tuán duyệt [mẫu C](demos/bang-chung/GD4-15.01/ShopB.jpg) theo CX-066. Chỉ
 | CX-070 | Chọn súng thấy Damage, RPM, Magazine từ LiveGuns trước khi mua. Giỏ và khay bán có ảnh, tên, số lượng và giá. |
 | CX-071 | Căn giữa chữ và nút. Túi và kho cùng khung, tiêu đề kho và vùng xóa đứng yên khi cuộn. Sửa Trade, Dev, Settings, nhiệm vụ, nhật ký, phòng khám và nút dùng chung. |
 
+**[CX-072 · 1a698795](demos/GD4-tich-hop-15.03-UI.md)** · Ẩn menu và HUD Dev khi TouchEnabled, kể cả khi gõ phím. PC không cảm ứng vẫn mở F2. Sửa viền tab, chữ, cuộn nhiệm vụ, lề phụ kiện và tỷ lệ ảnh HUD. Đã kiểm Base và Raid giả lập, 909/909 Lune. Chưa kiểm máy thật.
+
 **Bằng chứng tại 8c7f69b2.** 909/909 bài Lune trong 113 tệp, StyLua và Selene đạt. Hai build đúng vai, mỗi place 63 dịch vụ. Xuất 1.776 khóa. Studio Base và Raid ngoại tuyến, PC và iPhone 7/17 Pro giả lập ngang. Đã đo chín nhãn nút quầy, kéo đồ y tế từ balo vào kho rồi về, thử đặt món và tiền trên bàn Trade rồi hủy. Xem [quầy](demos/bang-chung/GD4-15.03-UI/Shop71.jpg), [túi Raid](demos/bang-chung/GD4-15.03-UI/RaidBag71.jpg), [kho](demos/bang-chung/GD4-15.03-UI/Moved71.jpg), [Trade](demos/bang-chung/GD4-15.03-UI/Trade17.jpg), [Dev](demos/bang-chung/GD4-15.03-UI/Dev71.jpg). Đã dọn bản thử và trả giả lập về mặc định. Chưa publish.
 
 ### Việc còn mở của 15.03
 
-- Trên điện thoại thật, ghi máy, độ phân giải, chiều màn hình, ngôn ngữ và bằng chứng. Kiểm vùng an toàn, nút cha/con, kéo thả và tách chồng, cuộn kho, chọn và mua súng, giỏ, Trade, Dev, HUD Raid, đổi EN/VI và chữ dài. Không suy rộng từ Studio.
+- Trên điện thoại thật, ghi máy, độ phân giải, chiều màn hình, ngôn ngữ và bằng chứng. Kiểm vùng an toàn, nút cha/con, kéo thả và tách chồng, cuộn kho, chọn và mua súng, giỏ, Trade, xác nhận không có Dev trên cảm ứng, HUD Raid, đổi EN/VI và chữ dài. Không suy rộng từ Studio.
 - Thử lại Gun 2 với súng đã xác nhận tồn tại ở ô đó. Lượt kéo khi balo trống không thay đổi và chưa đủ kết luận. Kiểm quyền tải atlas, ảnh dự phòng, hai người trao đổi và mời tổ đội trên Dev. Ghi kết quả vào phiếu và sổ. Không coi các ca này là đạt khi chưa đo.
 - [DEV-05 · GLB hòm xác Bản 4](tasks/GD5-hom-xac-GLB-Dev.md) là việc riêng, chưa đo. Giữ hòm Part. Làm theo phiếu về quyền asset và thử hòm trên Dev khi có quyền phù hợp.
 
@@ -101,7 +103,9 @@ Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 
 | `15.03-mobile-da07fd24.bundle` | `cdaf4388` |
 | `15.03-font-ee598126.bundle` | `da07fd24` |
 | `15.03-mobile-ui-8c7f69b2.bundle` | `ee598126` |
-| `BAN-GIAO-AI-15.03-<SHA>.bundle` (tài liệu phiên này) | `8c7f69b2` |
+| `BAN-GIAO-AI-15.03-8b5d15f7.bundle` | `8c7f69b2` |
+| `15.03-CX072-1a698795.bundle` | `8b5d15f7` |
+| `BAN-GIAO-CX072-<SHA>.bundle` | `1a698795` |
 
 Sau mỗi lượt tiếp theo, cập nhật mốc code, việc còn mở, phiếu và sổ trong cùng commit. Lưu gói tăng dần theo commit, danh sách LFS và SHA-256, kiểm lại trước khi báo. Không coi bản cùng ổ là dự phòng mất ổ.
 
