@@ -1,12 +1,14 @@
 # Tiến độ tích hợp Extraction Game
 
-**50/97 mục đạt (Tuán duyệt 9, Codex kiểm 41 theo CX-043) · 51,5%**　|　1 đang triển khai · 46 chưa bắt đầu · 0 hoãn
+**51/97 mục đạt (Tuán duyệt 9, Codex kiểm 42 theo CX-043) · 52,6%**　|　1 đang triển khai · 45 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 09:25 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 09:27 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**50/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.03.**
+**51/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.04.**
+
+[10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
@@ -105,7 +107,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 10.03 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 10.04 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -124,7 +126,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
-| 10 | PvE và Hồ Marlow | 2/8 | 25% | Đang kiểm 10.03 |
+| 10 | PvE và Hồ Marlow | 3/8 | 38% | Đang kiểm 10.04 |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
@@ -133,12 +135,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **50/97** | **51,5%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **51/97** | **52,6%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 09:27 | 10.03 | Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ. |
 | 31/12/2026, 09:25 | 10.01–02 | Tuán duyệt CX-055. Tách DEV-04A và DEV-04B. |
 | 31/12/2026, 02:37 | 10.01–02 | Thử tổ đội mô phỏng, đổi mức ở xe và xác minh vé ba thành viên. Chưa tính đạt. |
 | 31/12/2026, 02:30 | 09.03 | Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID. |

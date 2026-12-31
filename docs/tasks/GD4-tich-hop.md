@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 50/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 41 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 51/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 42 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -120,7 +120,7 @@ main · gd5-map-test-1 06d0070 · co-che-tai-nghe-3nguoi 899ebd0
 |---|---|---|---|---|---|---|---|---|
 | 10.01 | **Tổ đội** · Mời, rời, lập lại nhóm. Thử ba người ở mức Thường và Khó, kiểm tra đủ vị trí xuất hiện. | 899ebd0 | Đạt mô phỏng và ba điểm sàn | RaidMaps, Squad.spec | Thiếu ba máy khách | [Phiếu](../demos/GD4-tich-hop-10.01.md) | 1c4650a | Tuán duyệt CX-055 · [DEV-04A](GD4-to-doi-Dev.md) |
 | 10.02 | **Vào trận** · Tại bãi xe thử thiếu và đủ điều kiện. Xác nhận chuyển từ ExtractionDemo sang Map Test 1 với map08_new. | 06d0070 | Đạt bảng bãi xe, điều kiện và vé mô phỏng | Places, RaidMaps, dịch vụ và test | Chưa chuyển place thật | [Phiếu](../demos/GD4-tich-hop-10.02.md) | bd4888d | Tuán duyệt CX-055 · [DEV-04B](GD4-to-doi-Dev.md) |
-| 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | Chưa đo | — | — | — | — | — | — |
+| 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | ce4bf6e | Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.03.md) | ce4bf6e | Codex đạt CX-043 |
 | 10.04 | **Gục và cứu** · Hai người cùng thử cứu một người. Chỉ một người cứu được tại một thời điểm. | Chưa đo | — | — | — | — | — | — |
 | 10.05 | **Ba người** · Hai người gục vẫn còn cơ hội khi người thứ ba đứng. Thử người cuối gục, chết hoặc rút. | Chưa đo | — | — | — | — | — | — |
 | 10.06 | **Theo dõi** · Sau khi chết chuyển góc nhìn giữa những đồng đội còn sống. | Chưa đo | — | — | — | — | — | — |

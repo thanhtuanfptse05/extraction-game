@@ -1,6 +1,8 @@
 # Tiến độ và việc tiếp theo
 
-**50/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.03.**
+**51/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.04.**
+
+[10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 

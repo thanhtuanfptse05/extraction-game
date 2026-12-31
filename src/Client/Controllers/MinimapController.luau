@@ -152,6 +152,10 @@ function MinimapController:Start()
 			local spawn = ReplicatedStorage:GetAttribute(RaidMaps.spawnAttribute)
 			shapes = MinimapShapes.fromRaidMap(layout, if type(spawn) == "number" then spawn else nil)
 			map.setShapes(shapes)
+			-- Vé trận có thể đến khi bản đồ lớn đã mở.
+			if screen.isOpen() then
+				screen.open("raid", shapes, bounds, subtitleKey, detail)
+			end
 		end
 		ReplicatedStorage:GetAttributeChangedSignal(RaidMaps.spawnAttribute):Connect(redraw)
 		redraw()

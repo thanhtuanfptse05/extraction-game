@@ -806,12 +806,15 @@ function MapScreen.create(parent: Instance): MapScreen
 			local kinds = MinimapShapes.kinds(shapes)
 			hasPicture = kinds.picture == true
 			zoomRow.Visible = hasPicture
-			playerAt = nil
+			if not isOpen then
+				playerAt = nil
+				following = true
+			end
 			setLegend(place, kinds)
 			draw(place, shapes)
+			local nextView = if isOpen then zoom else MapZoom.whole()
 			isOpen = true
-			following = true
-			setZoomView(MapZoom.whole())
+			setZoomView(nextView)
 			arrangeIn = 2
 			gui.Enabled = true
 		end,
