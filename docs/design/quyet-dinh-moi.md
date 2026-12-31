@@ -168,3 +168,9 @@ Tuán chọn thiết kế lại đồng bộ, dùng hai ảnh và bản đã là
 > chưa, tạo lại, có thể sử dụng tham khảo trong ["Hãy bám sát giao diện 2 ảnh tham chiếu đính kèm và thực hi…](codex://threads/01a2b81c-7d3d-7df1-be90-a68932de2135) ý, cái luồng đấy là cái xử lý UI lượt trước mà tôi thấy khá ổn, tạo vài mẫu để tôi duyệt và xem xét.
 
 [Ba phương án](GD4/ui15/compare.html) chờ Tuán chọn. Chưa sửa mã game.
+
+## CX-063 · 31/12/2026 · Chọn C cho quầy thử
+
+> C
+
+Tuán chọn [mẫu C](GD4/ui15/C.png) sau ba bản A/B/C. Dựng thử riêng Quầy Vật Liệu trong Studio. Những màn khác chờ xem kết quả.

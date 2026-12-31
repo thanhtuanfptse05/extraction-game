@@ -7,6 +7,7 @@ local Text = require(Shared.Util.Text)
 local Bag = require(script.Parent.BagScreen)
 local Cell = require(script.Parent.Kit.Cell)
 local Tokens = require(script.Parent.Kit.Tokens)
+local Materials = require(script.Parent.MaterialsShop)
 local Screen = {}
 local outline = Color3.fromHex("454D60")
 local function tr(key: string): string
@@ -139,7 +140,22 @@ function Screen.create(request: (string, any?, number?) -> ())
 	panel.Parent = shade
 	local scale = Instance.new("UIScale")
 	scale.Parent = panel
+	local split = Instance.new("Frame")
+	split.Name = "Materials"
+	split.BackgroundTransparency = 1
+	split.Size = UDim2.fromOffset(Materials.width, Materials.height)
+	split.AnchorPoint = Vector2.new(0.5, 0.5)
+	split.Position = UDim2.fromScale(0.5, 0.5)
+	split.Parent = shade
+	local splitScale = Instance.new("UIScale")
+	splitScale.Parent = split
+	local surface = Instance.new("Frame")
+	surface.BackgroundTransparency = 1
+	surface.Size = UDim2.fromScale(1, 1)
+	surface.Parent = split
 	local function resize()
+		splitScale.Scale =
+			math.min(shade.AbsoluteSize.X / (Materials.width + 32), shade.AbsoluteSize.Y / (Materials.height + 30))
 		scale.Scale = math.min(shade.AbsoluteSize.X / 1260, shade.AbsoluteSize.Y / 814)
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
@@ -151,6 +167,18 @@ function Screen.create(request: (string, any?, number?) -> ())
 	local close = function() end
 	local function render(view: any)
 		content:ClearAllChildren()
+		surface:ClearAllChildren()
+		local materials = view.id == "materials"
+		panel.Visible = not materials
+		split.Visible = materials
+		if materials then
+			Materials.render(surface, view, selected, amount, close, request, function(index: number, quantity: number)
+				selected = index
+				amount = quantity
+				render(view)
+			end)
+			return
+		end
 		local selling = view.id == "buyer"
 		local rows = view.rows
 		local row = rows[selected]
@@ -332,6 +360,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			gui.Enabled = false
 			activeId = nil
 			content:ClearAllChildren()
+			surface:ClearAllChildren()
 		end,
 		show = function(view)
 			if activeId ~= view.id then

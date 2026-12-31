@@ -1,8 +1,20 @@
 # 15.01 · Quầy vật liệu và bộ giao diện chung
 
-**Chờ chọn A, B hoặc C** · Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [CX-061](../design/quyet-dinh-moi.md#cx-061--31122026--hướng-mỹ-thuật-nhóm-15)
+**Đã duyệt mẫu C cho Quầy Vật Liệu theo CX-063** · Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [CX-061](../design/quyet-dinh-moi.md#cx-061--31122026--hướng-mỹ-thuật-nhóm-15)
 
-## Lượt 2 · CX-062 · Chờ chọn mẫu
+## Lượt 3 · CX-063 · Thử Studio
+
+Dùng [mẫu C](../design/GD4/ui15/C.png), 12 ô mỗi trang, ba cột riêng. Ghép Palette, UITheme, UIComponents, DevMaterialIconData từ nhánh ui-quay, thêm MaterialsShop trong src/Client/UI, nối ShopScreen và ShopStrings. Giữ giao dịch máy chủ. Chờ Tuán xem trước khi triển khai các màn còn lại.
+
+### Kết quả Studio · Chờ Tuán xem
+
+[Giỏ 148](bang-chung/GD4-15.01/cart.jpg) · [Trang hai](bang-chung/GD4-15.01/second.jpg) · [Mua thành công](bang-chung/GD4-15.01/paidshot.jpg) · [Nhãn và số liệu](bang-chung/GD4-15.01/studio.json)
+
+Mở NPC thật bằng F trong bản căn cứ cục bộ, khóa 4 đường DataStore, ví giả 1.950. Máy chủ trả 23 món (12 + 11), không bán hai món bậc 6 như hình minh họa HTML. Mỗi lần thêm tạo một dòng theo giỏ máy chủ. Thêm 2 sắt vụn, 1 vải, 2 dây đồng thành 148. Thêm 4 tấm gốm thành 1.988, bị từ chối và giữ 1.950. Bỏ đúng dòng thứ tư, mua 148, ví máy chủ 1.802, giỏ trống. Chuyển Việt và Anh, thử khung 844 × 390 bằng chuột, chọn Hoạt chất y tế, không thấy nhãn tràn. Đóng, mở quầy vũ khí cũ rồi trở về vật liệu đúng mẫu C.
+
+901/901 bài Lune, StyLua, Selene, Rojo cả hai place, check-places, 1.720 khóa dịch và git diff --check đạt. Đã dọn QA15BaseC.rbxl. Ảnh icon 128 px dùng atlas Studio, chưa kiểm ngoài Studio hay vùng chạm thật. Chưa ghép phần còn lại của 15.01. Nền 388b982.
+
+## Lượt 2 · CX-062 · Đã chọn C
 
 [So sánh tương tác](../design/GD4/ui15/compare.html) · [A, quầy V4](../design/GD4/ui15/A.png) · [B, tên trên ô](../design/GD4/ui15/B.png) · [C, giỏ chi tiết](../design/GD4/ui15/C.png)
 

@@ -10,6 +10,8 @@ return {
 	["shop.buyer"] = { en = "Buyer", vi = "NPC thu mua" },
 	["shop.browse"] = { en = "Trade", vi = "Giao dịch" },
 	["shop.bag"] = { en = "Backpack", vi = "Balo" },
+	["shop.details"] = { en = "Details", vi = "Chi tiết" },
+	["shop.cart_empty"] = { en = "Your cart is empty", vi = "Giỏ hàng đang trống" },
 	["shop.stock"] = { en = "For sale", vi = "Hàng bán" },
 	["shop.wallet"] = { en = "Wallet", vi = "Ví" },
 	["shop.tray"] = { en = "Pending sale", vi = "Ngăn chờ bán" },

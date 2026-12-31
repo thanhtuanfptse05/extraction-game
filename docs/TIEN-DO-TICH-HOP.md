@@ -6,13 +6,13 @@
 
 **84/97 mục đạt (Tuán duyệt 9, Codex kiểm 75 theo CX-043) · 86,6%**　|　0 đã ghép chờ kiểm · 1 chờ duyệt mẫu · 12 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 12:24 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 12:53 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**84/97 · Đã kiểm [14.04](demos/GD4-tich-hop-14.04.md) theo CX-043. 15.01 chờ chọn mẫu A/B/C theo CX-062.**
+**84/97 · Đã kiểm [14.04](demos/GD4-tich-hop-14.04.md) theo CX-043. 15.01 thử Quầy Vật Liệu mẫu C theo CX-063.**
 
-**15.01 chờ chọn [quầy A/B/C](design/GD4/ui15/compare.html) và [hướng UI](demos/GD4-tich-hop-15.01.md) theo CX-062.** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Chưa ghép nhóm 15.
+**15.01 đã chọn [mẫu C](design/GD4/ui15/C.png) theo CX-063, chờ xem [quầy trong Studio](demos/GD4-tich-hop-15.01.md).** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Đã thử riêng quầy C trong Studio, ví giả 1.950 → 1.802. [Xem ảnh](demos/bang-chung/GD4-15.01/cart.jpg). Chờ duyệt trước khi mở rộng.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 
@@ -164,7 +164,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 12 | HUD, điều khiển và âm thanh | 8/8 | 100% | Đã kiểm |
 | 13 | PvP | 8/8 | 100% | Đã kiểm đến 13.08 |
 | 14 | Menu DEV V2 | 4/4 | 100% | Đã kiểm đến 14.04 |
-| 15 | Giao diện chung | 0/3 | 0% | 15.01 chờ duyệt mẫu |
+| 15 | Giao diện chung | 0/3 | 0% | 15.01 chờ duyệt quầy C |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
 | **Tổng** | **17 nhóm** | **84/97** | **86,6%** | **0 hoãn** |
