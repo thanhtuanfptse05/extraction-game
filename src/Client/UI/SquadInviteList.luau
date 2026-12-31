@@ -339,7 +339,9 @@ function SquadInviteList.create(): InviteList
 				order = 1,
 				parent = info,
 			})
-			name.TextTruncate = Enum.TextTruncate.AtEnd
+			name.AutomaticSize = Enum.AutomaticSize.Y
+			name.Size = UDim2.fromScale(1, 0)
+			name.TextWrapped = true
 			local where = SquadBits.text({
 				name = "Where",
 				text = row.where,

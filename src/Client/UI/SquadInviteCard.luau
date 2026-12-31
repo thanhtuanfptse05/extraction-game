@@ -22,6 +22,7 @@ local Scale = require(script.Parent.Kit.Scale)
 local SquadBits = require(script.Parent.SquadBits)
 local Tokens = require(script.Parent.Kit.Tokens)
 
+local UserInputService = game:GetService("UserInputService")
 local ACTION = "GameSquadInvite"
 local TOP = 16 -- px từ mép trên khi không có khung chat
 local BELOW_CHAT = 8
@@ -66,9 +67,24 @@ function SquadInviteCard.create(): InviteCard
 	end
 
 	local function place()
-		local chat = ChatSpace.bottomIn(gui) / math.max(uiScale.Scale, 0.01)
+		local scale = math.max(uiScale.Scale, 0.01)
+		local chat = ChatSpace.bottomIn(gui) / scale
 		local top = if chat > 0 then chat + BELOW_CHAT else TOP
-		root.Position = UDim2.new(0.5, 0, 0, top)
+		local hud = gui.Parent and gui.Parent:FindFirstChild("SettingsHud")
+		local button = hud and hud:FindFirstChild("SettingsBtn")
+		if
+			button
+			and button:IsA("GuiButton")
+			and button.Visible
+			and button.AbsolutePosition.X < root.AbsolutePosition.X + root.AbsoluteSize.X
+		then
+			top = math.max(
+				top,
+				(button.AbsolutePosition.Y + button.AbsoluteSize.Y - gui.AbsolutePosition.Y) / scale + BELOW_CHAT
+			)
+		end
+		local limit = (gui.AbsoluteSize.Y - root.AbsoluteSize.Y) / scale - BELOW_CHAT
+		root.Position = UDim2.new(0.5, 0, 0, math.clamp(top, 0, math.max(0, limit)))
 	end
 
 	local function build()
@@ -228,7 +244,7 @@ function SquadInviteCard.create(): InviteCard
 			ContextActionService:BindActionAtPriority(
 				ACTION,
 				function(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
-					if state ~= Enum.UserInputState.Begin then
+					if state ~= Enum.UserInputState.Begin or UserInputService:GetFocusedTextBox() then
 						return Enum.ContextActionResult.Pass
 					end
 					answer(input.KeyCode == Enum.KeyCode.Y)

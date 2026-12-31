@@ -179,6 +179,17 @@ function WatchScreen.create(parent: Instance): Screen
 		parent = bottom,
 	})
 	note.instance.LayoutOrder = 1
+	note.instance.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
+	note.instance.BackgroundTransparency = 0.12
+	local inset = Instance.new("UIPadding")
+	inset.PaddingTop = UDim.new(0, 5)
+	inset.PaddingBottom = UDim.new(0, 5)
+	inset.PaddingLeft = UDim.new(0, 10)
+	inset.PaddingRight = UDim.new(0, 10)
+	inset.Parent = note.instance
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = note.instance
 	note.instance.AutomaticSize = Enum.AutomaticSize.XY
 	local bottomLeave =
 		Button.create({ name = "Leave", variant = "primary", key = "watch.leave", layoutOrder = 2, parent = bottom })

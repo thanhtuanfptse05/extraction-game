@@ -128,14 +128,10 @@ end
 local LABEL_BG = 0.25 -- độ trong của nền chữ
 local MARGIN = 5 -- px chừa giữa bảng và mép vùng an toàn
 local PINCH = 1.15 -- chụm hai ngón quá tỉ lệ này thì đổi mức phóng
-local function fitZoneName(label: TextLabel, maximum: number)
-	local multiple = string.find(label.Text, " ") ~= nil
-	label.TextScaled = multiple
-	label.TextWrapped = multiple
-	if not multiple then
-		local count = math.max(1, utf8.len(label.Text) or #label.Text)
-		label.TextSize = math.clamp(math.floor((label.Size.X.Offset - 6) / count / 0.57), 8, maximum)
-	end
+local function fitZoneName(label: TextLabel)
+	-- Use actual glyph widths at the current UI scale, including small desktop windows.
+	label.TextScaled = true
+	label.TextWrapped = string.find(label.Text, " ") ~= nil
 end
 
 local function mapText(parent: Instance, size: number, onPicture: boolean): TextLabel
@@ -697,7 +693,7 @@ function MapScreen.create(parent: Instance): MapScreen
 					label.TextScaled = true
 
 					label.Size = UDim2.fromOffset(
-						math.max(if touch then 68 else 72, shape.w * perPx - 3),
+						math.max(if touch then 68 else 96, shape.w * perPx - 3),
 						math.max(16, math.min(shape.d * perPx - 8, textSize * 2 + 6))
 					)
 					local limit = Instance.new("UITextSizeConstraint")
@@ -710,7 +706,7 @@ function MapScreen.create(parent: Instance): MapScreen
 				if shape.kind == "zone" then
 					label:SetAttribute("ZoneName", true)
 					label:SetAttribute("Plate", label.Size.X.Offset > frame.Size.X.Offset)
-					fitZoneName(label, textSize)
+					fitZoneName(label)
 				end
 				table.insert(texts, { label = label, key = shape.labelKey, args = shape.labelArgs })
 				label.AnchorPoint = Vector2.new(nameAnchor(shape.x), 0.5)
@@ -786,7 +782,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		for _, entry in texts do
 			entry.label.Text = Text.get(entry.key, entry.args)
 			if entry.label:GetAttribute("ZoneName") then
-				fitZoneName(entry.label, if hasPicture then look.names else look.zoneNames)
+				fitZoneName(entry.label)
 			end
 		end
 		arrangeIn = 2

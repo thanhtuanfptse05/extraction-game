@@ -1,5 +1,7 @@
 # Tiến độ tích hợp Extraction Game
 
+[CX-075 · Rà UI](demos/GD4-tich-hop-15.03-Final.md) · Đã thử hai client cùng Base, nhận và từ chối lời mời, hủy và hoàn tất giao dịch. Sửa tên dài, thẻ mời, khay giao dịch, bản đồ và chữ khi theo dõi. 15.03 mở chờ Tuán duyệt và kiểm máy thật. 86/97, dừng trước 16.01.
+
 [CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Tuán chốt bộ 92. Đã tích hợp 20 súng chỉ góc ngang sau 4cc9867c. Chờ duyệt Raid, shop ba khung và kiểm máy thật.
 
 [CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Tuán đã duyệt bản vẽ. Đã triển khai thẻ PC và mobile, nút mắt cho súng đang cầm và Xem kỹ cho 14 món sưu tầm cấp 7. Camera Inspect dùng tay khối đồng nhất theo màu từng tay. 9.835 mẫu của 14 món trùng tư thế trên 5 cấu hình. Tuán duyệt kiểu tay và Inspect súng cả có lẫn không phụ kiện. Đã kiểm phụ kiện 20 khẩu trên PC và giả lập iPhone 7, 327 cấu hình mỗi bên. Sửa ẩn băng AUG và vị trí tay khi cầm băng. Mốc trước, hai client Raid đã kiểm hiện và dọn đủ 14 món với người cầm R6 và R15. 912/912 bài đạt. Giữ 15.03 mở chờ Tuán duyệt góc người đứng cạnh (40/40 PC, 40/40 HUD cảm ứng trong Studio) và kiểm thiết bị thật. Chưa publish.
@@ -187,7 +189,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026, 14:14 | 15.03 | CX-068 · Lọc ngay trên lưới. Studio PC, iPhone 7 và 17 Pro giả lập. 908/908. Chờ máy thật |
 | 31/12/2026, 14:02 | 15.03 | [CX-067 · HUD, quầy mua bán, Trade và DEV](demos/GD4-tich-hop-15.03-UI.md) · Lọc theo loại, bậc, giá. Đã thử mua, bán, hủy Trade và HUD không nền. 907/907 Lune. Chờ máy thật |
 | 31/12/2026, 13:33 | 15.03 | Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. 905/905 Lune, 1.726 khóa. Chờ thử điện thoại thật |
-| 31/12/2026, 13:17 | 15.02 | Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng. Chưa thử giao dịch hai người thật và lời mời đến |
+| 31/12/2026, 13:17 | 15.02 | Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng. CX-075 đã thử giao dịch và lời mời đến trên hai client Studio. Chưa thử hai thiết bị thật |
 | 31/12/2026, 13:10 | 15.01 | Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930. 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng |
 | 31/12/2026, 12:15 | 14.04 | 100 hòm cấp 1 cho 95 loại, 281 đơn vị, 0 hòm rỗng. Sát thương M4A1 đổi từ 20 lên 27 |
 | 31/12/2026, 12:14 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override |

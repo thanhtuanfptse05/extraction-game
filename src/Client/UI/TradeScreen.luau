@@ -178,6 +178,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 
 	local lastView: any = nil
 	local pickerOpen = false
+	local pickerList: ScrollingFrame? = nil
 	local lastCompact: boolean? = nil
 	local function compact()
 		return InputMode.touchOnly() or gui.AbsoluteSize.X < 900
@@ -190,6 +191,8 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 	end
 
 	local function render()
+		local scroll = if pickerOpen and pickerList then pickerList.CanvasPosition else Vector2.zero
+		pickerList = nil
 		clear(backdrop)
 		local view = lastView
 		if not gui.Enabled or view == nil then
@@ -320,7 +323,11 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			head.Parent = col
 
 			local hName = label(head, headText, 15, C.textLight, true)
-			hName.Size = UDim2.fromScale(0.65, 1)
+			hName.Size = UDim2.fromScale(0.69, 1)
+			hName.TextScaled = true
+			local cap = Instance.new("UITextSizeConstraint")
+			cap.MaxTextSize = 15
+			cap.Parent = hName
 			local hReady = label(
 				head,
 				Text.get(if ready then "trade.ready" else "trade.not_ready"),
@@ -330,7 +337,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			)
 			hReady.AnchorPoint = Vector2.new(1, 0)
 			hReady.Position = UDim2.fromScale(1, 0)
-			hReady.Size = UDim2.fromScale(0.35, 1)
+			hReady.Size = UDim2.fromScale(0.31, 1)
 			hReady.TextXAlignment = Enum.TextXAlignment.Right
 
 			local gridFrame = Instance.new("Frame")
@@ -359,7 +366,8 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					cell.LayoutOrder = slotIndex
 					cell.Parent = gridFrame
 					local side = if touch then 35 else 84
-					local pic = U.ItemSlot(cell, 0, 0, side, Bag.viewOf(entry), 0, false, true)
+					local width = if touch and Items.byId[entry.id].kind == "gun" then 70 else side
+					local pic = U.ItemSlot(cell, 0, 0, side, Bag.viewOf(entry), 0, false, true, width)
 					pic.AnchorPoint = Vector2.new(0.5, 0)
 					pic.Position = UDim2.new(0.5, 0, 0, 1)
 					local edge = pic:FindFirstChildOfClass("UIStroke")
@@ -426,7 +434,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			pad(cashRow, 0, 0, 8, 6)
 			cashRow.Parent = col
 
-			local cLbl = label(cashRow, `{Text.get("trade.cash_offer")}: {Text.number(cash)}`, 11, C.textDark, true)
+			local cLbl = label(cashRow, `{Text.get("trade.cash_offer")}: {Text.number(cash)}`, 13, C.textDark, true)
 			U.Coin(cashRow, 0, if touch then 13 else 6, 16)
 			cLbl.Position = UDim2.fromOffset(20, 0)
 			cLbl.Size = UDim2.new(if isMine then 0.55 else 1, -20, 1, 0)
@@ -451,7 +459,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					b.Size = UDim2.fromOffset(if touch then 44 else 0, if touch then 36 else 22)
 					b.AutomaticSize = Enum.AutomaticSize.X
 					b.TextColor3 = C.textDark
-					b.TextSize = if touch then 14 else 10
+					b.TextSize = 14
 					b.FontFace = Font.new(Tokens.font.family, Enum.FontWeight.ExtraBold)
 					b.Text = lblText
 					corner(b, 4)
@@ -558,7 +566,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		bottom.Size = UDim2.new(1, 0, 0, 42)
 		bottom.Parent = body
 
-		local overLbl = label(bottom, Text.get("trade.overflow"), 11, C.textSub, true)
+		local overLbl = label(bottom, Text.get("trade.overflow"), 13, C.textSub, true)
 		overLbl.Size = UDim2.fromScale(0.45, 1)
 
 		local actRow = Instance.new("Frame")
@@ -635,6 +643,12 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			pl.Padding = UDim.new(0, 5)
 			pl.Parent = list
 
+			pickerList = list
+			task.defer(function()
+				if pickerList == list then
+					list.CanvasPosition = scroll
+				end
+			end)
 			local bag: { any } = view.bag or {}
 			if #bag == 0 then
 				local emptyLbl = label(list, Text.get("trade.picker.empty"), 12, C.textSub, false)
