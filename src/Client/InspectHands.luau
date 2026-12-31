@@ -4,7 +4,7 @@ local RunService = game:GetService("RunService")
 local GunRig = require(script.Parent.Gun.GunRig)
 local Classic = require(script.Parent.Gun.ClassicArms)
 local Hands = {}
-type Limb = { palm: BasePart, grip: Vector3 }
+type Limb = { palm: BasePart, grip: Vector3, source: BasePart? }
 export type State = {
 	rig: GunRig.Arms?,
 	classic: Classic.Rig?,
@@ -44,7 +44,7 @@ local function limb(model: Model, view: Model?, torso: BasePart, side: string): 
 	part.CanQuery = false
 	part.CastShadow = false
 	part.Parent = view
-	return { palm = part, grip = Vector3.new(0, -part.Size.Y * 0.5 + 0.22, 0) }
+	return { palm = part, source = source, grip = Vector3.new(0, -part.Size.Y * 0.5 + 0.22, 0) }
 end
 
 function Hands.new(model: Model, view: Model?): State?
@@ -87,6 +87,9 @@ function Hands.base(state: State, right: CFrame, left: CFrame): CFrame
 end
 
 local function preview(arm: Limb, at: CFrame, side: number, handles: boolean, camera: CFrame?)
+	if arm.source and arm.source.Parent then
+		arm.palm.Color = arm.source.Color
+	end
 	local center = at.Position
 	local away = math.clamp((side * center.X - 0.15) * 1.6, 0, 1)
 	local margin = if handles then 0 else math.max(0, arm.palm.Size.X - 0.46) * 0.4
@@ -96,6 +99,10 @@ local function preview(arm: Limb, at: CFrame, side: number, handles: boolean, ca
 	local axis = Vector3.new(x, -0.85, 0.72).Unit
 	local frame = CFrame.fromMatrix(Vector3.zero, axis:Cross(Vector3.new(0, -1, -1)).Unit, axis)
 	if camera then
+		-- A long barrel can push the camera back. Keep the shoulder outside the view.
+		local length = math.max(3.95, -grip.Z * 1.6 + math.max(0, grip.Y) + 1)
+		arm.palm.Size = Vector3.new(0.64, length, 0.64)
+		arm.grip = Vector3.new(0, -length * 0.5 + 0.22, 0)
 		grip = camera * grip
 		frame = camera.Rotation * frame
 	end

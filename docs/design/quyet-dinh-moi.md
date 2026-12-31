@@ -263,3 +263,9 @@ Căn tay theo hình thể nhân vật. Tuán nghiệm thu sau khi kiểm.
 > R15 thông thường vẫn bị kiểu khớp tay nó trông lỗi, thì giờ 1 là ta dùng 1 hoạt ảnh chung cho toàn bộ ( tay roblox ) 2 là phải sửa cái gì đi để ai mở cũng phải giống nhau ( tôi thì ưu tiên 2 hơn ).
 
 Thử phương án 2 với hình khối cố định và màu theo avatar, chờ Tuán duyệt.
+
+### 31/12/2026 · CX-073 · Đã duyệt tay khối
+
+> Duyệt kiểu tay này, tiếp tục kiểm tra toàn bộ hoạt ảnh Inspect của từng khẩu súng trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt. Mà sao màu sắc nó cứ khác nhau thế, để là màu của nhân vật người chơi là đc
+
+Giữ hình khối của a7a5bbb2. Lấy Color theo từng bên của nhân vật trong suốt hoạt ảnh. Hai màu ở ảnh trước là hai avatar khác nhau.

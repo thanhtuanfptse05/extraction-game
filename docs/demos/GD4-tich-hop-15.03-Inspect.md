@@ -81,8 +81,44 @@ Tiếp tục phiếu đã duyệt, sửa biến dạng tay ở góc người c�
 
 Ảnh Studio · [R15](bang-chung/GD4-15.03-UI/FitCrown74.jpg) · [R6](bang-chung/GD4-15.03-UI/FitR674.jpg) · [R15 khối](bang-chung/GD4-15.03-UI/FitBlock74.jpg) · [R15 mảnh](bang-chung/GD4-15.03-UI/FitThin74.jpg) · [R15 rộng](bang-chung/GD4-15.03-UI/FitWide74.jpg) · [Máy cắt](bang-chung/GD4-15.03-UI/FitLaser74.jpg) · [M4A1 R6](bang-chung/GD4-15.03-UI/GunFitR674.jpg) · [M4A1 R15 rộng](bang-chung/GD4-15.03-UI/GunFitWide74.jpg)
 
-### 31/12/2026 · Đồng nhất tay trong camera · Chờ Tuán duyệt
+### 31/12/2026 · Đồng nhất tay trong camera · Tuán đã duyệt kiểu tay
 
 Điểm nối trùng vẫn tạo bậc khi hai mặt cắt khác nhau. Camera Inspect vật phẩm và súng dùng một khối Roblox mỗi bên, lấy màu riêng của tay, bỏ chi tiết mesh và áo trong camera. Giữ các clip riêng và cách diễn của avatar thật cho người quan sát.
 
 [Studio so R15 bên trái và R6 bên phải, MN30 giây 2,3](bang-chung/GD4-15.03-UI/Arms75.jpg). Dùng hai ViewportFrame thử cùng lúc. Kiểm hình khối và tư thế hai bên trùng nhau ở 9.835 mẫu trên 5 cấu hình. Đã thử cùng một cặp điểm cầm súng trên 5 mẫu, chưa phát lại toàn bộ clip súng, thử hai client lại hay kiểm máy thật. StyLua và Selene đạt, Lune 911/911, hai build đúng vai, 1.777 khóa. Đã dọn QA. Chưa publish.
+
+### 31/12/2026 · 20 hoạt ảnh Inspect súng · Chờ Tuán duyệt
+
+Tuán đã duyệt kiểu tay khối. Tay trái và tay phải lấy Color riêng của nhân vật, cập nhật cả khi đổi màu trong lúc diễn. Đã thử đổi chéo hai màu trên R6 và R15 ở cả hai phiên. Ánh sáng trong cảnh có thể tạo sắc độ khác nhau trên cùng màu gốc.
+
+- AUG, AWM từng mất đầu nòng khi dựng đứng. Camera nay căn theo biên các mảnh súng đang hiện và tỷ lệ màn hình. Phần tay phía vai kéo dài theo độ sâu để không lộ đầu khối.
+- Băng M4A1 từng lệch về phía báng. Khi Inspect, các mảnh rời nay lấy đủ vị trí lắp và chuyển từ hệ tọa độ của nhân vật mẫu sang khẩu đang cầm. Không đổi động tác nạp đạn khi chơi.
+- Studio Raid ngoại tuyến. PC 1088×548 và giả lập iPhone 7 ngang 666×374. Tạo từng mẫu mặc định bằng GunModels, gắn bằng Spawner, gọi hành động inspect trên client. Kho phía máy chủ giữ nguyên M4A1, nên HUD có thể vẫn ghi M4A1 trong ảnh khẩu khác. Không kiểm thao tác đổi đồ thật hay nhấn từng nút trong lượt này.
+- Chạy đủ thời lượng 20 khẩu mỗi phiên sau sửa camera. Sau sửa mảnh rời, chạy lại tăng tốc 2× trong phiên thử. M134 cần chờ rút súng lâu hơn, kiểm lại ở tốc độ thường cùng M4A1. Cột số đếm khung hình ở tốc độ thường sau sửa camera, bỏ 0,35 giây chuyển cảnh ở mỗi đầu khi đo hình chiếu. Kiểm 8 góc của từng mảnh súng đang hiện, màu tay, ẩn tay thật và dọn sau khi kết thúc. Tay rời súng có thể ra ngoài hình trong động tác một tay.
+- Kiểm độc lập cả 7.517 khung gốc mỗi phiên, 9.074 mẫu mảnh rời và 40 lần chuyển giữa mảnh gắn và rời. Mức kiểm sai lệch dưới 0,25 stud tại điểm chuyển. Xem tools/anim/check-inspect-guns.luau và tools/anim/check-inspect-props.luau.
+- StyLua, Selene và Lune 911/911 đạt, hai build đúng vai, 64 dịch vụ mỗi bản, 1.777 khóa. Chưa thử điện thoại thật, mọi tổ hợp phụ kiện hay mọi skin. Không publish.
+
+| Súng | Giây | PC | Mobile |
+|---|---:|---:|---:|
+| ak_47 | 12.4 | 702 | 702 |
+| aug | 12.6 | 713 | 712 |
+| awm | 12.2 | 688 | 689 |
+| colt_python | 12.9 | 734 | 735 |
+| desert_eagle | 13.1 | 742 | 743 |
+| glock_17 | 10.0 | 558 | 557 |
+| hai_nong | 12.4 | 699 | 701 |
+| kar98k | 15.2 | 870 | 870 |
+| m134 | 15.0 | 856 | 856 |
+| m249 | 14.1 | 805 | 798 |
+| m4a1 | 12.2 | 688 | 688 |
+| mp5 | 13.0 | 736 | 736 |
+| p90 | 13.0 | 739 | 739 |
+| remington_870 | 11.1 | 623 | 622 |
+| rpk | 11.2 | 627 | 623 |
+| scar_l | 11.0 | 617 | 612 |
+| spas_12 | 12.3 | 694 | 683 |
+| svd | 11.8 | 666 | 662 |
+| uzi | 12.5 | 706 | 706 |
+| vector | 12.2 | 690 | 686 |
+
+Ảnh Studio sau sửa · [M4A1 PC](bang-chung/GD4-15.03-UI/pcM476.jpg) · [M4A1 Mobile](bang-chung/GD4-15.03-UI/mobM476.jpg) · [SCAR-L](bang-chung/GD4-15.03-UI/MobileSCAR76.jpg) · [Kar98k](bang-chung/GD4-15.03-UI/MobileKar76.jpg)

@@ -5,7 +5,7 @@
 --   * Trạng thái của người khác đọc từ thuộc tính nhân vật (Contracts/Attributes) và Remote ShotFired, nên không cần
 --     tải hoạt ảnh lên Roblox hay gửi thêm dữ liệu.
 --   * Thời gian thay đạn và cầm súng lên theo chỉ số súng: đoạn hoạt ảnh tự co giãn cho khớp.
---   * Inspect (phím I): chỉ người bấm thấy, camera về góc nhìn thứ nhất, tay thật của nhân vật.
+--   * Inspect (phím I): chỉ người bấm thấy, camera về góc nhìn thứ nhất, tay khối theo màu nhân vật.
 -- Người gục, nằm giường, chết, hay cầm món không phải súng thì trả khớp về cho hoạt ảnh mặc định.
 
 local Hands = require(script.Parent.Parent.InspectHands)
@@ -348,23 +348,70 @@ local function fireSpin(state: State, clip: GunClip.Clip, fire: Fire, now: numbe
 	return ready + (now * GunClip.FPS) % math.max(1, down - ready)
 end
 
--- Camera Inspect: trượt từ chỗ đang đứng vào mắt nhân vật.
+-- Project each visible part onto the four sides of the camera frustum.
+-- The invisible Main pivot can be well outside the actual weapon.
+local function extent(frame: CFrame, half: Vector3, normal: Vector3): number
+	local axis = frame:VectorToObjectSpace(normal)
+	return frame.Position:Dot(normal)
+		+ math.abs(axis.X) * half.X
+		+ math.abs(axis.Y) * half.Y
+		+ math.abs(axis.Z) * half.Z
+end
+
+local function frameGun(state: State, eye: CFrame, fov: number, previous: Vector3, dt: number): Vector3
+	local camera = workspace.CurrentCamera
+	local size = if camera then camera.ViewportSize else Vector2.new(16, 9)
+	local tangent = math.tan(math.rad(fov / 2))
+	local y = tangent * 0.78
+	local x = tangent * math.clamp(size.X / math.max(1, size.Y), 0.1, 2) * 0.67
+	local r, l, u, d = Vector3.new(1, 0, x), Vector3.new(-1, 0, x), Vector3.new(0, 1, y), Vector3.new(0, -1, y)
+	local right, left, up, down = -math.huge, -math.huge, -math.huge, -math.huge
+	local function include(part: BasePart)
+		if part.Transparency >= 1 then
+			return
+		end
+		local cf = eye:ToObjectSpace(part.CFrame)
+		local half = part.Size * 0.5
+		right = math.max(right, extent(cf, half, r))
+		left = math.max(left, extent(cf, half, l))
+		up = math.max(up, extent(cf, half, u))
+		down = math.max(down, extent(cf, half, d))
+	end
+	for _, piece in state.gun.pieces do
+		include(piece.part)
+	end
+	-- Follow the held magazine, not spent shells falling away.
+	local main = state.grip.Part1
+	if main then
+		GunMotion.alignInspect(state.gun, main)
+		local hand = main.CFrame * leftContact.Position
+		for _, piece in state.gun.loose do
+			if (piece.instance.Position - hand).Magnitude < 1.4 and piece.instance.Size.Magnitude > 0.4 then
+				include(piece.instance)
+			end
+		end
+	end
+	if right == -math.huge then
+		return previous
+	end
+	-- Solve for the nearest depth that fits. Smooth the return but never clip a moving muzzle.
+	local needed = math.max(0, (right + left) / (2 * x), (up + down) / (2 * y))
+	local back = needed + math.max(0, previous.Z - needed) * math.exp(-dt * 3)
+	local target = Vector3.new((right - left) * 0.5, (up - down) * 0.5, back)
+	local smooth = previous:Lerp(target, 1 - math.exp(-dt * 8))
+	return Vector3.new(
+		math.clamp(smooth.X, right - x * back, math.max(right - x * back, x * back - left)),
+		math.clamp(smooth.Y, up - y * back, math.max(up - y * back, y * back - down)),
+		back
+	)
+end
+
 local function inspectCamera(state: State): (CFrame, number) -> (CFrame, number)
 	local config = Guns.inspect
 	local begun = os.clock()
-	-- Frame thick sleeves and R6 shoulders outside the centre of the shot.
-	local radius = 0
-	for _, part in state.character:GetChildren() do
-		if part:IsA("BasePart") and (part.Name:match("Arm$") or part.Name:match("Hand$")) then
-			radius = math.max(radius, part.Size.X, part.Size.Z)
-		end
-	end
-	local extra = math.clamp(radius - 1, 0, 0.9)
-	local back = if state.rig.classic then 0.6 else extra * 1.2
-	local offset = CFrame.lookAt(
-		Vector3.new(config.eye[1] + extra * 0.35, config.eye[2] + back * 0.65, config.eye[3] + back),
-		Vector3.new(config.look[1] + extra * 0.35, config.look[2] - back * 0.25, config.look[3])
-	)
+	local offset = CFrame.lookAt(Vector3.new(table.unpack(config.eye)), Vector3.new(table.unpack(config.look)))
+	local shift = Vector3.zero
+	local last = begun
 	local fov = config.fovOf[state.gun.id] or config.fov
 	return function(normal: CFrame, normalFov: number): (CFrame, number)
 		local action = state.action
@@ -374,7 +421,11 @@ local function inspectCamera(state: State): (CFrame, number) -> (CFrame, number)
 		end
 		local t = math.clamp(math.min(os.clock() - begun, left) / config.ease, 0, 1)
 		t = t * t * (3 - 2 * t)
-		return normal:Lerp(state.rig.root.CFrame * offset, t), normalFov + (fov - normalFov) * t
+		local now = os.clock()
+		local eye = state.rig.root.CFrame * offset
+		shift = frameGun(state, eye, fov, shift, now - last)
+		last = now
+		return normal:Lerp(eye * CFrame.new(shift), t), normalFov + (fov - normalFov) * t
 	end
 end
 
@@ -792,7 +843,14 @@ local function update(player: Player, dt: number)
 			spin = spin,
 		}, active.grip)
 	end
-	GunMotion.apply(active.gun, partClip, partFrame, root.CFrame * CFrame.new(0, lift, 0), Tracers.folder())
+	GunMotion.apply(
+		active.gun,
+		partClip,
+		partFrame,
+		root.CFrame * CFrame.new(0, lift, 0),
+		Tracers.folder(),
+		mine and inspecting
+	)
 end
 
 function GunAnimController:Start()
