@@ -137,7 +137,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
 | 10 | PvE và Hồ Marlow | 8/8 | 100% | Đạt, còn DEV-04 |
-| 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
+| 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Đang kiểm 07.01 |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
 | 13 | PvP | 0/8 | 0% | Chưa bắt đầu |

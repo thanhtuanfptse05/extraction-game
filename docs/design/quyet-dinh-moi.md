@@ -97,3 +97,7 @@ Lấy danh mục và thông số GĐ4 làm chuẩn. CT4 của CX-052 dùng cùng
 ## CX-055 · Tuán duyệt 10.01 và 10.02, thử riêng trên Dev
 
 > oke duyệt 10.01 và 10.02, ghi riêng phần test 3 người và chuyển place thật để kiểm tra sau trên Dev, cập nhật tiến độ rồi tiếp tục triển khai 10.03 và chạy liên tục đi. nhớ xóa các file rbxl dư thừa sau khi test xong nhé.
+
+## CX-030 · Khôi phục quyết định từ 85d0f9a
+
+CX-030 | 28/12/2026 | Chốt cơ chế Nhiệm vụ gắn Map thật (`D-016`, `D-074`, mọi số là **TẠM**): (1) Hỗ trợ cả 2 kiểu hoàn thành vùng nhiệm vụ trên map: **Thăm dò** (vào vùng đứng 3s tự xong) và **Đặt/Tương tác** (đứng trong vùng giữ F/nút cảm ứng 3–5s, bị ngắt khi chạy/lăn/bắn và giữ nguyên món nhiệm vụ nếu hủy); (2) **KHÔNG cho cất đồ nhiệm vụ vào Ô an toàn (`safe`)** — đồ nhiệm vụ (cả NPC giao lẫn tìm trong map) bắt buộc nằm trong balo/ngăn dùng nhanh để ép người chơi rút thành công; riêng đồ NPC giao bị mất khi chết thì về căn cứ nhận lại miễn phí (`D-074`); (3) Chỉ bản đồ của người đang nhận nhiệm vụ mới hiện dấu vùng đó và trong tổ đội mỗi người tự làm riêng, không tính hộ nhau; (4) Chưa dựng khung `HazardZone` trạng thái môi trường của map (để khi thiết kế map thứ 2). | Chọn A1 (cả 2 kiểu), A2 (“Không cho cất vào Ô an toàn: đồ nhiệm vụ bắt buộc nằm trong balo để ép người chơi rút thành công”), A3 (riêng từng người), A4 (“Chưa cần dựng khung HazardZone bây giờ”). | Bổ sung D-016, D-020 (cấm đồ nhiệm vụ vào ô an toàn), D-074. [Thiết kế nhiệm vụ map](GD4/co-che-nhiem-vu-map.md).
