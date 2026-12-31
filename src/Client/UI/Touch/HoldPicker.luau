@@ -1,165 +1,308 @@
 --!strict
--- Bảng chọn bằng ngón kéo (GĐ2.9): giữ một nút thì bảng mở, kéo ngón tới ô rồi thả; ô đang trỏ tới có viền đỏ.
--- Dùng cho quạt chọn cấp đạn quanh nút thay đạn (bản vẽ 9c "kéo chọn cấp đạn") và bảng các ngăn dùng nhanh
--- (bản vẽ 9b khung dưới bên phải). Chỉ vẽ và đo; TouchController quyết thả ra thì làm gì.
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Config = require(ReplicatedStorage.Shared.Config.Touch)
-local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
-local Cell = require(script.Parent.Parent.Kit.Cell)
-local Panel = require(script.Parent.Parent.Kit.Panel)
-local Tokens = require(script.Parent.Parent.Kit.Tokens)
-local Widgets = require(script.Parent.Widgets)
-
-export type Layout = {
-	points: { TouchMath.Point }, -- tâm từng ô, điểm ảnh ở tỉ lệ 1, so với `origin`
-	origin: "center" | "topLeft", -- "center": so với tâm nút; "topLeft": so với góc trên trái bảng
-	panel: { x: number, y: number, width: number, height: number }?, -- khung kem (so với góc trên trái nút)
+-- Vòng chọn dùng chung. Chỉ ngón bắt đầu trên nút được phép chọn. Không phát hành động trong bản thử.
+local UIS = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Text = require(Shared.Util.Text)
+local C = require(Shared.Config.Touch).hold
+local M = require(Shared.Util.MobileHud)
+local Surface = require(script.Parent.Surface)
+local Art = require(script.Parent.Parent.DevCollectibleIcons)
+local Picker = {}
+export type Choice = {
+	title: string,
+	detail: string,
+	number: string?,
+	count: string,
+	view: any?,
+	active: boolean?,
+	choose: (() -> ())?,
 }
-
-export type Picker = {
-	frame: Frame,
-	show: (views: { Cell.View? }, layout: Layout, hintText: string?) -> (),
-	hide: () -> (),
-	isOpen: () -> boolean,
-	-- Ngón ở `finger` (tọa độ màn như InputObject.Position): ô đang trỏ tới (vẽ viền đỏ), hoặc nil.
-	hover: (finger: Vector3) -> number?,
-}
-
-local HoldPicker = {}
-
-function HoldPicker.create(button: GuiObject, name: string, cellSize: number, scale: () -> number): Picker
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.BackgroundTransparency = 1
-	frame.Size = UDim2.fromScale(1, 1)
-	frame.ZIndex = 10
-	frame.Visible = false
-	frame.Parent = button
-
-	local panel = Instance.new("Frame")
-	panel.Name = "Panel"
-	panel.ZIndex = 10
-	panel.Parent = frame
-	Panel.decorate(panel, 14)
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = Tokens.size.stroke
-	stroke.Color = Color3.fromHex(Tokens.color.outline)
-	stroke.Parent = panel
-
-	local hint = Instance.new("TextLabel")
-	hint.Name = "Hint"
-	hint.BackgroundTransparency = 1
-	hint.AnchorPoint = Vector2.new(0, 1)
-	hint.Position = UDim2.fromOffset(2, -4)
-	hint.Size = UDim2.fromOffset(0, 14)
-	hint.TextSize = 12
-	hint.Font = Enum.Font.BuilderSansBold
-	hint.TextColor3 = Color3.new(1, 1, 1)
-	hint.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
-	hint.BackgroundTransparency = 0.15
-	hint.BorderSizePixel = 0
-	hint.TextXAlignment = Enum.TextXAlignment.Left
-	hint.ZIndex = 11
-	hint.Parent = panel
-
-	local cells: { Cell.Cell } = {}
-	local centers: { TouchMath.Point } = {}
-	local current: Layout? = nil
-	local hovered: number? = nil
-
-	local function cellAt(index: number): Cell.Cell
-		local cell = cells[index]
-		if cell == nil then
-			cell = Cell.create({ name = `Pick{index}`, width = cellSize, pouch = true, parent = frame })
-			cell.instance.ZIndex = 12
-			cell.instance.Active = false
-			cells[index] = cell
-		end
-		return cell
+local white = Color3.new(1, 1, 1)
+local gold = Color3.fromHex("FFCA68")
+local function box(
+	parent: Instance,
+	name: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	color: Color3,
+	round: boolean?
+): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromOffset(x, y)
+	f.Size = UDim2.fromOffset(w, h)
+	f.BorderSizePixel = 0
+	f.BackgroundColor3 = color
+	if round then
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
 	end
-
-	-- Lúc mở, nút chủ nổi lên trên các nút anh em (chạy thử lần 3: quạt đạn nằm dưới nút dùng nhanh bên cạnh).
-	local restingZ = button.ZIndex
-	local function show(views: { Cell.View? }, layout: Layout, hintText: string?)
-		button.ZIndex = restingZ + 20
-		current = layout
-		hovered = nil
-		table.clear(centers)
-		local box = layout.panel
-		panel.Visible = box ~= nil
-		if box then
-			panel.Position = UDim2.fromOffset(box.x, box.y)
-			panel.Size = UDim2.fromOffset(box.width, box.height)
-		end
-		hint.Text = hintText or ""
-		hint.Visible = hintText ~= nil
-		hint.Size = UDim2.fromOffset(Widgets.textWidth(hint.Text, 12, Enum.Font.BuilderSansBold) + 4, 14)
-		for index, point in layout.points do
-			local cell = cellAt(index)
-			local x, y = point.x, point.y
-			if layout.origin == "topLeft" and box then
-				x += box.x
-				y += box.y
-				cell.instance.Position = UDim2.fromOffset(x - cellSize / 2, y - cellSize / 2)
-			else
-				cell.instance.Position = UDim2.new(0.5, x - cellSize / 2, 0.5, y - cellSize / 2)
-			end
-			cell.instance.Visible = true
-			cell.set(views[index])
-			cell.setSelected(false)
-			table.insert(centers, { x = x, y = y })
-		end
-		for index = #layout.points + 1, #cells do
-			cells[index].instance.Visible = false
-		end
-		frame.Visible = true
-	end
-
-	local function hover(finger: Vector3): number?
-		local layout = current
-		if layout == nil or not frame.Visible then
-			return nil
-		end
-		local s = scale()
-		local base = button.AbsolutePosition
-		local size = button.AbsoluteSize
-		local points: { TouchMath.Point } = {}
-		for _, center in centers do
-			if layout.origin == "topLeft" then
-				table.insert(points, { x = base.X + center.x * s, y = base.Y + center.y * s })
-			else
-				table.insert(points, { x = base.X + size.X / 2 + center.x * s, y = base.Y + size.Y / 2 + center.y * s })
-			end
-		end
-		local index = TouchMath.pick(points, { x = finger.X, y = finger.Y }, Config.hold.pickRadius * s)
-		if index ~= hovered then
-			if hovered and cells[hovered] then
-				cells[hovered].setSelected(false)
-			end
-			hovered = index
-			if index then
-				cells[index].setSelected(true)
-			end
-		end
-		return index
-	end
-
-	return {
-		frame = frame,
-		show = show,
-		hide = function()
-			button.ZIndex = restingZ
-			frame.Visible = false
-			current = nil
-			hovered = nil
-		end,
-		isOpen = function()
-			return frame.Visible
-		end,
-		hover = hover,
-	}
+	f.Parent = parent
+	return f
 end
+local function label(
+	parent: Instance,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	value: string,
+	size: number
+): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Name = "Caption"
+	l.AnchorPoint = Vector2.new(0.5, 0.5)
+	l.Position = UDim2.fromOffset(x, y)
+	l.Size = UDim2.fromOffset(w, h)
+	l.BackgroundTransparency = 1
+	l.TextColor3 = white
+	l.Font = Enum.Font.BuilderSansBold
+	l.Text = value
+	l.TextScaled = true
+	l.TextWrapped = true
+	Instance.new("UITextSizeConstraint", l).MaxTextSize = size
+	l.Parent = parent
+	return l
+end
+function Picker.draw(parent: Instance, id: string, b: M.Board, a: M.Button, items: { Choice })
+	local cx, cy, r = M.wheel(b, a)
+	local n = #items
+	local ring = box(parent, "Wheel_" .. id, cx, cy, 2 * r, 2 * r, Color3.fromHex("202D3D"), true)
+	ring.ZIndex = 85
+	local rim = Instance.new("UIStroke")
+	rim.Parent = ring
+	rim.Thickness = 2
+	rim.Color = Color3.fromHex("101A29")
+	-- Một khoanh xoay chung giúp giới hạn số phần tử phải tạo khi mở.
+	local highlight = box(ring, "Highlight", r, r, r * 2, r * 2, white)
+	highlight.BackgroundTransparency = 1
+	highlight.Visible = false
+	local slices = math.ceil(120 / math.max(1, n))
+	for j = 1, slices do
+		local angle = ((j - 0.5) / slices - 0.5) * 2 * math.pi / math.max(1, n)
+		for _, edge in { false, true } do
+			local dist = if edge then r - 3 else r * 0.695
+			local f = box(
+				highlight,
+				"Fill",
+				r + math.sin(angle) * dist,
+				r - math.cos(angle) * dist,
+				5.6,
+				if edge then 5 else r * 0.55,
+				if edge then gold else Color3.fromHex("505C65")
+			)
+			f.Rotation = math.deg(angle)
+		end
+	end
+	local titles = {}
+	local function ray(angle: number, dist: number, width: number, length: number, color: Color3)
+		local f = box(ring, "Ray", r + math.sin(angle) * dist, r - math.cos(angle) * dist, width, length, color)
+		f.Rotation = math.deg(angle)
+		return f
+	end
+	for i, v in items do
+		local theta = 2 * math.pi * (i - 1) / n
+		local x = r + math.sin(theta) * r * 0.70
+		local y = r - math.cos(theta) * r * 0.70
 
-return HoldPicker
+		if n > 1 then
+			ray(theta - math.pi / n, r * 0.69, 1, r * 0.60, Color3.fromHex("566577"))
+		end
+
+		if v.active then
+			ray(theta, r * 0.43, 19, 3, Color3.fromHex("89EFCE"))
+		end
+		if v.view and (v.view.atlasArt or v.view.image) then
+			local image = Instance.new("ImageLabel")
+			image.Name = "Item"
+			image.BackgroundTransparency = 1
+			image.AnchorPoint = Vector2.new(0.5, 0.5)
+			image.Position = UDim2.fromOffset(x, y - 5)
+			image.Size = UDim2.fromOffset(26, 24)
+			image.ScaleType = Enum.ScaleType.Fit
+			image.Parent = ring
+			if v.view.atlasArt then
+				Art.display(image, v.view.atlasArt)
+			else
+				image.Image = v.view.image
+			end
+		else
+			titles[i] = label(ring, x, y - 6, 42, 19, v.number or Text.number(i), 17)
+		end
+		label(ring, x, y + 10, 40, 12, v.count, 11)
+	end
+	local center = box(ring, "Hub", r, r, r * 0.81, r * 0.81, Color3.fromHex("101C2A"), true)
+	local stroke = Instance.new("UIStroke")
+	stroke.Parent = center
+	stroke.Color = Color3.fromHex("576479")
+	local title = label(ring, r, r - 6, 62, 29, "", 13)
+	title.TextColor3 = gold
+	local detail = label(ring, r, r + 15, 58, 13, "", 11)
+	local selected: number? = nil
+	local function selectAt(i: number?)
+		if selected then
+			highlight.Visible = false
+			if titles[selected] then
+				titles[selected].TextColor3 = white
+			end
+		end
+		selected = i
+		if i then
+			highlight.Rotation = 360 * (i - 1) / n
+			highlight.Visible = true
+			if titles[i] then
+				titles[i].TextColor3 = gold
+			end
+		end
+		title.Text = if i
+			then items[i].title
+			else Text.get(
+				if n == 0 then "mobilehud.empty" elseif id == "quick" then "mobilehud.quick" else "mobilehud.ammo"
+			)
+		detail.Text = if i then items[i].detail else Text.get("mobilehud.cancel")
+	end
+	selectAt(nil)
+	return ring,
+		function(pos: Vector2, travel: number): Choice?
+			local delta = pos - ring.AbsolutePosition - ring.AbsoluteSize / 2
+			local i = if travel < C.dragPixels then nil else M.sector(delta.X, delta.Y, ring.AbsoluteSize.X / 2, n)
+			if i ~= selected then
+				selectAt(i)
+			end
+			return if i then items[i] else nil
+		end
+end
+local providers: { [string]: () -> { Choice } } = {}
+function Picker.provide(id: string, fn: () -> { Choice })
+	providers[id] = fn
+end
+function Picker.bind(
+	gui: ScreenGui,
+	buttons: { [string]: GuiButton },
+	state: () -> M.Layout,
+	tap: (string) -> (),
+	visibility: (boolean) -> (),
+	preview: boolean,
+	enabled: (() -> boolean)?
+)
+	local owner: InputObject? = nil
+	local start = Vector2.zero
+	local id = ""
+	local wheel: Frame? = nil
+	local hover: ((Vector2, number) -> Choice?)? = nil
+	local links: { RBXScriptConnection } = {}
+	local function cancel()
+		owner = nil
+		if wheel then
+			wheel:Destroy()
+			wheel = nil
+			hover = nil
+			visibility(false)
+		end
+	end
+	local function show()
+		if wheel or not owner then
+			return
+		end
+		local b = Surface.layout()
+		local options = if providers[id] then providers[id]() else {}
+		if preview and #options == 0 then
+			for i = 1, 3 do
+				table.insert(options, {
+					title = Text.get(
+						if id == "quick" then "mobilehud.slot" else "mobilehud.tier",
+						{ n = Text.number(i) }
+					),
+					detail = Text.get("mobilehud.try"),
+					number = Text.number(i),
+					count = "–",
+				})
+			end
+		end
+		wheel, hover = Picker.draw(gui, id, b, state()[id], options)
+		visibility(true)
+	end
+	for k, button in buttons do
+		table.insert(
+			links,
+			Surface.began(button, function(input)
+				if
+					(enabled and not enabled())
+					or owner
+					or not gui.Enabled
+					or not (
+						input.UserInputType == Enum.UserInputType.Touch
+						or (preview and input.UserInputType == Enum.UserInputType.MouseButton1)
+					)
+				then
+					return
+				end
+				owner = input
+				id = k
+				start = Vector2.new(input.Position.X, input.Position.Y)
+				task.delay(C.seconds, function()
+					if owner == input then
+						show()
+					end
+				end)
+			end)
+		)
+	end
+	local function move(input: InputObject): Choice?
+		local pos = Vector2.new(input.Position.X, input.Position.Y)
+		local travel = (pos - start).Magnitude
+		if travel >= C.dragPixels then
+			show()
+		end
+		return if hover then hover(pos, travel) else nil
+	end
+	table.insert(
+		links,
+		UIS.InputChanged:Connect(function(input)
+			if
+				owner
+				and (
+					owner == input
+					or (
+						owner.UserInputType == Enum.UserInputType.MouseButton1
+						and input.UserInputType == Enum.UserInputType.MouseMovement
+					)
+				)
+			then
+				move(input)
+			end
+		end)
+	)
+	table.insert(
+		links,
+		UIS.InputEnded:Connect(function(input)
+			if input ~= owner then
+				return
+			end
+			if input.UserInputState == Enum.UserInputState.Cancel or not gui.Enabled then
+				cancel()
+				return
+			end
+			local choice = move(input)
+			local opened = wheel ~= nil
+			cancel()
+			if not opened then
+				tap(id)
+			elseif not preview and choice and choice.choose then
+				choice.choose()
+			end
+		end)
+	)
+	table.insert(links, UIS.WindowFocusReleased:Connect(cancel))
+	table.insert(links, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(cancel))
+	gui.Destroying:Once(function()
+		cancel()
+		for _, link in links do
+			link:Disconnect()
+		end
+	end)
+	return cancel
+end
+return Picker

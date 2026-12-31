@@ -370,3 +370,43 @@ Giữ nén bảng màu và kênh alpha riêng trên ảnh khay CX-077. Dừng th
 > Tự đọc các tài liệu, kế hoạch, task tiến độ và quy định được dẫn trong file đó.
 
 Giữ lời nhắn trong docs/PROMPT-TIEP-TUC.md. Mốc game 98f47587, 15.03 mở, chờ máy thật. Dừng báo trước 16.01.
+
+## CX-083 · Yêu cầu thiết kế lại HUD Mobile
+
+> oke giờ thiết kế lại cái HUD cho bản mobile, từng nút bắn, ngắm, rồi các thứ
+
+> thiết kế lại thật kỹ để nó phù hợp cho người chơi bản điện thoại, ko cản trở tầm nhìn, dễ nhận biết, dễ dùng, cấu trúc hợp mắt.
+
+[Phiếu và bản vẽ](../demos/GD4-tich-hop-15.03-HUD.md). Tuán giao thiết kế. C là đề xuất của Codex, chưa duyệt vị trí hoặc kích thước. Giữ 15.03 mở.
+
+### CX-083 · Duyệt HUD Mobile mẫu C
+
+> oke duyệt mẫu C, triển khai vào game rồi test thử trên mấy kích thước màn hình điện thoại cho tôi xem.
+
+Duyệt thiết kế, triển khai và thử. Chưa nghiệm thu trên thiết bị thật.
+
+## 01/01/2027 · HUD điện thoại
+
+> oke chốt vòng chọn cho cả 2 nút, giờ thiết kế thêm phần tùy chỉnh HUD để người chơi tự kéo thả vị trí, chỉnh kích thước và độ mờ từng nút đi. ( mà cái mặc định thì sẽ là là kiểu nút bắn cho xuống dưới, rồi là nút ngắm bắn với các thứ thì để đẩy sang phía trên nút bắn các thứ, xếp cụm lại chút để đỡ chiếm màn nữa )
+
+> oke duyệt bố cục này với phần tùy chỉnh HUD, giờ triển khai vào game cả 2 vòng chọn nữa rồi test thử trên mấy kích thước màn hình điện thoại cho tôi xem.
+
+[Phiếu và mẫu đã duyệt](../demos/GD4-tich-hop-15.03-HUD-Ban-Thap.md) · Ngắm ngay phía trên Bắn.
+
+## 01/01/2027 · Duyệt HUD Mobile c0d99bd7
+
+> oke duyệt, chỉnh thêm là tiếng anh hết, và tạo lại cái hình ảnh nút bấm cho nó kiểu hiện đại hơn, dễ nhận biết hơn và kiểu trông nó xịn ý.
+
+[Phiếu hình nút mới](../demos/GD4-tich-hop-15.03-HUD-Icons.md). Giữ bố cục và hai vòng. Bản xem dùng tiếng Anh.
+
+## 01/01/2027 · Chốt Precision cho HUD Mobile
+
+> oke chốt Precision, giờ triển khai vào game luôn đi.
+
+[Phiếu triển khai](../demos/GD4-tich-hop-15.03-HUD-Icons.md) · [Hình đã duyệt](GD4/ui15/hud-precision/scene14-EN.png).
+
+## 01/01/2027 · Duyệt ảnh Play và tích hợp Precision
+
+> oke duyệt, giờ tích hợp cái HUD Precision này vào bản game chính cho tôi đi. và nếu đã xong thì hoàn tất và sẵn sàng để tôi cho phiên mới tiếp quản
+
+Mốc HUD 968e072a đã đưa vào bản tích hợp có bộ súng C. Giữ mốc kiểm máy thật riêng.

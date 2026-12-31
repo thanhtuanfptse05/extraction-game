@@ -182,7 +182,9 @@ function StatusHud.create(parent: Instance): Hud
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới các nút của Roblox; đặt sau IgnoreGuiInset
-	Scale.attach(gui)
+	if not touch then
+		Scale.attach(gui)
+	end
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Status"
@@ -464,7 +466,7 @@ function StatusHud.create(parent: Instance): Hud
 		local holder = Instance.new("Frame")
 		holder.Name = "Survival"
 		holder.BackgroundTransparency = 1
-		holder.Position = UDim2.fromOffset(Hud.status.phoneSurvivalLeft, Hud.status.phoneSurvivalTop)
+		holder.Position = UDim2.fromOffset(120, 16)
 		holder.Size = UDim2.fromOffset(0, PHONE_SURVIVAL)
 		holder.AutomaticSize = Enum.AutomaticSize.X
 		holder.Parent = gui

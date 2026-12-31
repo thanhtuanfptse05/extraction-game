@@ -1,5 +1,7 @@
 # Tiến độ tích hợp Extraction Game
 
+**CX-083 · 01/01/2027 · [Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md) đã duyệt và tích hợp** trên nền bf258e71, giữ 20 icon súng C. 924/924 bài đạt. Bản chơi tại build/Xong-Precision. Xem [bàn giao](BAN-GIAO-AI.md). 86/97, 15.03 còn kiểm điện thoại thật. Dừng trước 16.01.
+
 **Xong · Tạm đóng gói 15.03 sau CX-082** · Game `98f47587` trên `codex/tiep-quan-gd4-tich-hop`. [Phiếu đóng gói](demos/GD4-tich-hop-15.03-Xong82.md) · [Ảnh và kết quả](demos/GD4-tich-hop-15.03-Icon102.md). 86/97 (88,7%), đạt đến 15.02. Tuán đã duyệt mẫu Mobile và giao áp dụng. 15.03 vẫn chờ kiểm điện thoại thật. Dừng báo trước 16.01, chưa publish.
 
 **Lịch sử các lượt UI, mới trước**

@@ -86,7 +86,7 @@ function SettingsController:Start()
 	openBtn.Text = ""
 	openBtn.Parent = gui
 	local function refreshButton()
-		openBtn.Visible = not UIState.anyOpen()
+		openBtn.Visible = not InputMode.touchOnly() and not UIState.anyOpen()
 	end
 	UIState.onChanged(refreshButton)
 	refreshButton()
@@ -220,6 +220,12 @@ function SettingsController:Start()
 	end
 
 	local render: () -> ()
+	local setOpen: (boolean) -> ()
+	local Surface = require(script.Parent.Parent.UI.Touch.Surface)
+	SettingsController.onChanged(function(v)
+		Surface.setProfiles(v.hud)
+	end)
+	Surface.setProfiles(current.hud)
 
 	local function addStepper(order: number, labelText: string, onDelta: (number) -> ())
 		local row = Instance.new("Frame")
@@ -333,6 +339,27 @@ function SettingsController:Start()
 
 		local s = current
 		local order = 1
+		if InputMode.touchOnly() then
+			local customize = Instance.new("TextButton")
+			customize.Name = "CustomizeHUD"
+			customize.Size = UDim2.new(1, -6, 0, 46)
+			customize.LayoutOrder = 0
+			customize.Text = Text.get("mobilehud.customize")
+			customize.Font = Enum.Font.BuilderSansBold
+			customize.TextSize = 15
+			customize.BackgroundColor3 = Color3.fromHex("FFCA68")
+			customize.TextColor3 = Color3.fromHex("182230")
+			customize.Parent = scroll
+			outline(customize)
+			customize.Activated:Connect(function()
+				setOpen(false)
+				require(script.Parent.Parent.UI.Touch.Editor).open(function(profiles)
+					local copy = table.clone(current)
+					copy.hud = profiles
+					save(copy)
+				end, current.hud)
+			end)
+		end
 		addStepper(order, Text.get("settings.sens", { val = string.format("%.1f", s.sensitivity) }), function(d)
 			local copy = table.clone(s)
 			copy.sensitivity += d * 0.1
@@ -473,7 +500,7 @@ function SettingsController:Start()
 		end
 	end
 
-	local function setOpen(value: boolean)
+	setOpen = function(value: boolean)
 		if open == value then
 			return
 		end
@@ -532,6 +559,7 @@ function SettingsController:Start()
 	end)
 
 	InputMode.onChanged(function()
+		refreshButton()
 		render()
 	end)
 	Text.onLanguageChanged(render)

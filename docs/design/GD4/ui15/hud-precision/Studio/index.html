@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precision • Studio playtest</title>
+<style>
+body{margin:auto;max-width:1120px;background:#0c1420;color:#f3f7ff;font:16px/1.5 "Segoe UI",sans-serif;padding:24px}small{letter-spacing:2px;color:#ffca66;font-weight:700}h1{margin:.15em 0;font-size:clamp(26px,4vw,40px)}h2{margin-top:32px}p{color:#b9cbdf;margin:6px 0 18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}button{background:#192734;color:white;border:1px solid #3c5369;padding:10px 15px;font:600 15px "Segoe UI";border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:#ffca66;color:#121a28}figure{margin:0;background:#141f2e;border:1px solid #304050;border-radius:8px;overflow:hidden}img{width:100%;display:block}figcaption{padding:12px 16px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}a{color:#ffca66}
+</style><main>
+<small>EXTRACTION &nbsp; / &nbsp; STUDIO PLAYTEST</small>
+<h1>Precision mobile HUD</h1>
+<p>Raid &amp; Base · Landscape · English · Local test inventory. These screenshots come from Roblox Studio’s device simulator. Each device has 18 control positions. No default touch areas overlapped or crossed the safe bounds.</p>
+<nav id="devices"></nav><figure><a id="open"><img id="view"></a><figcaption id="desc"></figcaption></figure>
+<h2>Controls in action</h2>
+<section id="shots"></section>
+<p>Open an image to see the original capture. The simulator scales its viewport to fit Studio. Physical devices and persistent saves are still untested.</p></main>
+<script>
+const $=id=>document.getElementById(id)
+for (const [id,label,res] of [['Phone7','iPhone 7','667 × 375'],['Phone14','iPhone 14','844 × 390'],['GalaxyA16','Galaxy A16','780 × 360'],['PhoneMax','iPhone 16 Pro Max','956 × 440']]){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=()=>{
+   for(const node of $('devices').children)node.setAttribute('aria-pressed',node===b)
+   $('desc').textContent=$('view').alt=label+' · '+res
+   $('view').src=$('open').href=id+'.jpg'
+ }
+ $('devices').append(b)
+}
+$('devices').children[1].click()
+for (const [id,label] of [['Ammo7','Reload · Tier 3 selected, 24 rounds available'],['Quick7','Quick use · Water bottle in slot 7'],['Aim7','Aim · Active sight and 24 rounds loaded'],['Use7','Water bottle · Use in progress after six shots'],['Roll7','Roll · 0.5 seconds left'],['Edit7','Customize HUD · Fire selected'],['Custom7','Preview · Size 116% and fade 39%'],['Death7','Raid ended · The editor closed without saving the draft'],['BaseSaved','Base · Reopened the editor after saving Fire at 116% and 39% fade'],['Base7','Base · Defaults restored. Combat actions hidden outside the range']]){
+ $('shots').insertAdjacentHTML('beforeend','<figure><a href="'+id+'.jpg"><img src="'+id+'.jpg" alt="'+label+'"></a><figcaption>'+label+'</figcaption></figure>')
+}
+</script></html>

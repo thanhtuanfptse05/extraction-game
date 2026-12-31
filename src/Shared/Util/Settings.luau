@@ -1,11 +1,13 @@
 --!strict
 -- Logic thuần chuẩn hóa và hợp nhất Cài đặt người chơi (GĐ6.4, CX-025). Test trực tiếp bằng Lune.
 
+local MobileHud = require("../Util/MobileHud")
 local Keys = require("../Config/Keys")
 local Config = require("../Config/Settings")
 local UIActions = require("../Contracts/UIActions")
 
 export type PlayerSettings = {
+	hud: { MobileHud.Profile },
 	sensitivity: number,
 	aimSensitivity: number,
 	volumeSfx: number,
@@ -50,6 +52,7 @@ function Settings.defaults(): PlayerSettings
 		showDamageIndicator = d.showDamageIndicator,
 		showSoundCompass = d.showSoundCompass,
 		aimAssist = d.aimAssist,
+		hud = {},
 		keybinds = {},
 	}
 end
@@ -68,6 +71,7 @@ function Settings.sanitize(raw: any): PlayerSettings
 	if type(raw) ~= "table" then
 		return out
 	end
+	out.hud = MobileHud.clean(raw.hud)
 	local lim = Config.limits
 	out.sensitivity = clampNum(raw.sensitivity, out.sensitivity, lim.sensitivityMin, lim.sensitivityMax)
 	out.aimSensitivity = clampNum(raw.aimSensitivity, out.aimSensitivity, lim.sensitivityMin, lim.sensitivityMax)

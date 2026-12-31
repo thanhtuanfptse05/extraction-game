@@ -15,7 +15,7 @@ local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
 local InputMode = require(script.Parent.InputMode)
 local KeyChip = require(script.Parent.KeyChip)
 local MapMarks = require(script.Parent.MapMarks)
-local Scale = require(script.Parent.Kit.Scale)
+
 local Theme = require(script.Parent.Theme)
 
 export type Minimap = {
@@ -59,7 +59,7 @@ function Minimap.create(parent: Instance): Minimap
 	local touch = InputMode.touchOnly()
 	if touch then
 		gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- đặt sau IgnoreGuiInset
-		Scale.attach(gui)
+		-- Surface đặt bản đồ cùng lớp các nút.
 	else
 		local scale = Instance.new("UIScale")
 		scale.Parent = gui
@@ -240,6 +240,23 @@ function Minimap.create(parent: Instance): Minimap
 	chip.ZIndex = 9
 
 	gui.Parent = parent
+	if touch then
+		local Surface = require(script.Parent.Touch.Surface)
+		local viewport = Instance.new("Frame")
+		viewport.BackgroundTransparency = 1
+		viewport.Name = "Map"
+		panel.Parent = viewport
+		panel.AnchorPoint = Vector2.new(0.5, 0.5)
+		panel.Position = UDim2.fromScale(0.5, 0.5)
+		local scale = Instance.new("UIScale")
+		scale.Parent = panel
+		local group = Surface.bind("map", viewport, function(w)
+			scale.Scale = (w - 3) / size
+		end)
+		gui.Destroying:Connect(function()
+			group:Destroy()
+		end)
+	end
 
 	return {
 		setPlayer = function(x: number?, z: number?, lookX: number?, lookZ: number?)

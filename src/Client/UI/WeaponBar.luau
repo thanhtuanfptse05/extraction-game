@@ -402,6 +402,9 @@ local function makeSlot(parent: Instance, index: number, look: Look, knife: bool
 end
 
 function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
+	if phone then
+		return require(script.Parent.Touch.Loadout).create(parent)
+	end
 	local look = if phone then WeaponBar.looks.phone else WeaponBar.looks.pc
 	local total = if phone then Hud.dock.phoneWidth else Hud.weaponBar.width
 	local inner = total - 2 * (look.stroke + look.padding)

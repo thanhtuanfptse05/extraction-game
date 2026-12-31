@@ -64,7 +64,7 @@ function PingController:Start()
 	corner.Parent = pingBtn
 
 	local function refreshButton()
-		pingBtn.Visible = not UIState.anyOpen()
+		pingBtn.Visible = not InputMode.touchOnly() and not UIState.anyOpen()
 		local key = KeyboardController.keyFor("ping")
 		pingBtn.Text = if InputMode.touchOnly()
 			then Text.get("ping.button")

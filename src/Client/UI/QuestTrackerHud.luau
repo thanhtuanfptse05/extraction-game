@@ -79,7 +79,19 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 		clear()
 		local state = lastState
 		local touch = InputMode.touchOnly()
+		container.Visible = not touch
 		local pinnedDef, pinnedEntry, activeCount = findPinned(state)
+		if touch then
+			local objective = if pinnedDef then pinnedDef.objectives[1] else nil
+			local progress = if objective and pinnedEntry
+				then Text.number((pinnedEntry.counts and pinnedEntry.counts[objective.id]) or 0) .. "/" .. Text.number(
+					objective.target
+				)
+				elseif activeCount > 0 then Text.number(activeCount)
+				else ""
+			require(script.Parent.Touch.Surface).setQuestProgress(progress)
+			return
+		end
 
 		if touch then
 			-- Góc trên trái ngay dưới nút balo: thanh siêu gọn theo góp ý Tuán 28/12.

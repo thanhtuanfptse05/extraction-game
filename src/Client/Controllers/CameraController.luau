@@ -227,7 +227,8 @@ local function update(dt: number)
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 		-- Chuột khóa thì ẩn mũi tên; tâm ngắm có ở A4.
 		UserInputService.MouseIconEnabled = false
-		local delta = if override then Vector2.zero else UserInputService:GetMouseDelta()
+		-- Trên cảm ứng TouchController đã xử lý từng ngón. Không cộng lại chuột giả của Studio.
+		local delta = if override or InputMode.touchOnly() then Vector2.zero else UserInputService:GetMouseDelta()
 		local sens = CAM.sensitivity * (if aiming then aimSensMul else lookSensMul)
 		yaw -= math.rad(delta.X * sens)
 		pitch = math.clamp(pitch - math.rad(delta.Y * sens), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))

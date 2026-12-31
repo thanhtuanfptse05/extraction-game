@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
 local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
@@ -19,10 +20,9 @@ export type RoundButton = {
 	hit: TextButton, -- vùng chạm (ít nhất 44)
 	setState: (ButtonState) -> (),
 	setVisible: (boolean) -> (),
-	setSweep: (fraction: number?) -> (), -- kim quét lúc chờ (lăn né); nil là không có
+	setSweep: (fraction: number?, seconds: number?) -> (),
 	setBlocked: (boolean) -> (), -- dấu cấm góc trên phải (gãy xương)
 	setBadge: (text: string?, color: Color3?) -> (), -- ô số nhỏ góc trên phải (cấp đạn)
-	setIcon: (name: string) -> (),
 }
 
 export type Ring = {
@@ -36,6 +36,8 @@ export type Chip = {
 }
 
 local Widgets = {}
+local Glyph = require(script.Parent.Glyph)
+local Precision = require(script.Parent.Precision)
 
 local WHITE = Color3.new(1, 1, 1)
 local OUTLINE = Color3.fromHex(Tokens.color.outline)
@@ -46,8 +48,8 @@ local FRAME_TEXT = Color3.fromHex(Tokens.color.frameText)
 local TRACK = Color3.fromRGB(20, 24, 32)
 
 -- Nền nút theo .tbtn: trắng 22%, viền trắng 75% dày 3. Đang bật sáng hơn; không dùng được mờ 45%.
-local FILL = { normal = 0.26, on = 0.1, disabled = 0.55 }
-local STROKE = { normal = 0.25, on = 0, disabled = 0.25 }
+local FILL = { normal = 0.45, on = 0.1, disabled = 0.55 }
+local STROKE = { normal = 0.22, on = 0, disabled = 0.25 }
 local FADE = 0.55 -- phần mờ thêm khi không dùng được (còn 45%)
 
 -- Ký tự tạm khi icon chưa tải lên (Config/Touch.icons). Không phải chữ cần dịch. Chạy thử 22/12: ⌖ ↻ ⟲ ⊘ hiện ô
@@ -98,6 +100,7 @@ local function icon(parent: GuiObject, sizeFraction: number): (ImageLabel, TextL
 	image.Parent = parent
 	local glyph = Instance.new("TextLabel")
 	glyph.Name = "Glyph"
+	glyph.Text = ""
 	glyph.BackgroundTransparency = 1
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
 	glyph.Position = UDim2.fromScale(0.5, 0.5)
@@ -169,6 +172,7 @@ function Widgets.ring(parent: Instance, name: string, thickness: number, zIndex:
 	track.Parent = frame
 	round(track)
 	local trackStroke = Instance.new("UIStroke")
+	trackStroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
 	trackStroke.Thickness = thickness
 	trackStroke.Color = TRACK
 	trackStroke.Transparency = 0.45
@@ -195,6 +199,7 @@ function Widgets.ring(parent: Instance, name: string, thickness: number, zIndex:
 		circle.Parent = half
 		round(circle)
 		local stroke = Instance.new("UIStroke")
+		stroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
 		stroke.Thickness = thickness
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = circle
@@ -222,7 +227,7 @@ function Widgets.ring(parent: Instance, name: string, thickness: number, zIndex:
 	return { frame = frame, set = set }
 end
 
--- Nút tròn cảm ứng (.tbtn): nền trắng trong mờ, viền trắng, icon trắng 55%.
+-- Tách mặt Precision khỏi TouchArea để giữ nguyên vùng chạm và cỡ tùy chỉnh.
 function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, iconName: string): RoundButton
 	local frame = Instance.new("Frame")
 	frame.Name = name
@@ -241,17 +246,46 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	hit.Parent = frame
 	round(hit)
 	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
+	stroke.Thickness = if name == "Fire" then 2 else 1.4
 	stroke.Color = WHITE
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = hit
 
-	local image, glyph = icon(hit, 0.55)
-	local setIcon = bindIcon(image, glyph)
-	setIcon(iconName)
+	local key = if iconName == "run" then "sprintLock" elseif iconName == "hand" then "interact" else iconName
+	local face = if key == "" or key == "bulb" then nil else Precision.mount(hit, key, 2)
+	local image: ImageLabel? = nil
+	local glyph: TextLabel? = nil
+	if face then
+		hit.BackgroundTransparency = 1
+		stroke.Enabled = false
+	elseif key == "inspect" then
+		require(script.Parent.Parent.InspectEye)(hit, WHITE, UDim.new(0.5, 0))
+	elseif table.find({ "fire", "aim", "roll", "reload", "settings", "ping" }, iconName) then
+		Glyph(hit, iconName)
+	elseif iconName ~= "" then
+		local fallback, symbol = icon(hit, 0.55)
+		image, glyph = fallback, symbol
+		bindIcon(fallback, symbol)(iconName)
+	end
 
 	local sweep = Widgets.ring(hit, "Sweep", 3, 4)
 	sweep.frame.Visible = false
+	local countdown: TextLabel? = nil
+	local tenths = 0
+	if face and key == "roll" then
+		local label = Instance.new("TextLabel")
+		label.Name = "Cooldown"
+		label.Text = ""
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.BuilderSansBold
+		label.TextColor3 = WHITE
+		label.TextScaled = true
+		label.Size = UDim2.fromScale(0.76, 0.42)
+		label.Position = UDim2.fromScale(0.12, 0.29)
+		label.ZIndex = 5
+		label.Parent = hit
+		countdown = label
+	end
 
 	local blocked = Instance.new("TextLabel")
 	blocked.Font = Enum.Font.BuilderSansBold
@@ -273,10 +307,10 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	badge.TextColor3 = WHITE
 
 	badge.Font = Enum.Font.BuilderSansExtraBold
-	badge.TextSize = 14
+	badge.TextSize = 11
 	badge.AnchorPoint = Vector2.new(0.5, 0.5)
-	badge.Position = UDim2.new(1, -2, 0, 2)
-	badge.Size = UDim2.fromOffset(20, 20)
+	badge.Position = UDim2.new(1, -5, 0, 5)
+	badge.Size = UDim2.fromOffset(15, 15)
 	badge.ZIndex = 6
 	badge.Visible = false
 	badge.Parent = frame
@@ -284,19 +318,31 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	badgeCorner.CornerRadius = UDim.new(0, 5)
 	badgeCorner.Parent = badge
 	local badgeStroke = Instance.new("UIStroke")
-	badgeStroke.Thickness = 2
-	badgeStroke.Color = WHITE
+	badgeStroke.Thickness = if face then 1 else 2
+	badgeStroke.Color = if face then Color3.fromHex("192334") else WHITE
 	badgeStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	badgeStroke.Parent = badge
 
+	local last: ButtonState? = nil
 	local function setState(state: ButtonState)
+		if state == last then
+			return
+		end
+		last = state
 		local fade = if state == "disabled" then FADE else 0
-		hit.BackgroundColor3 = if state == "on" then P.BtnConfirm else P.ChassisBg
-		stroke.Color = if state == "on" then P.BtnSecondary else P.ChassisHighlight
+		if face then
+			Precision.set(face, if state == "on" then key .. "On" else key)
+			face.ImageTransparency = fade
+			return
+		end
+		hit.BackgroundColor3 = if state == "on" then Color3.fromHex("81581E") else Color3.fromHex("142031")
+		stroke.Color = if state == "on" or name == "Fire" then Color3.fromHex("FFCA68") else WHITE
 		hit.BackgroundTransparency = FILL[state] + (1 - FILL[state]) * fade
 		stroke.Transparency = STROKE[state] + (1 - STROKE[state]) * fade
-		image.ImageTransparency = fade
-		glyph.TextTransparency = fade
+		if image and glyph then
+			image.ImageTransparency = fade
+			glyph.TextTransparency = fade
+		end
 	end
 	setState("normal")
 
@@ -307,10 +353,20 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 		setVisible = function(visible: boolean)
 			frame.Visible = visible
 		end,
-		setSweep = function(fraction: number?)
+		setSweep = function(fraction: number?, seconds: number?)
+			if countdown and face then
+				local value = if fraction and seconds then math.ceil(seconds * 10) else 0
+				if tenths ~= value then
+					if tenths == 0 or value == 0 then
+						Precision.set(face, if value > 0 then "cooldown" else key)
+					end
+					tenths = value
+					countdown.Text = if value > 0 then Text.fixed(value / 10, 1) else ""
+				end
+			end
 			sweep.frame.Visible = fraction ~= nil
 			if fraction then
-				sweep.set(fraction, WHITE)
+				sweep.set(fraction, if face then Color3.fromHex("FFCA66") else WHITE)
 			end
 		end,
 		setBlocked = function(value: boolean)
@@ -319,14 +375,11 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 		setBadge = function(text: string?, color: Color3?)
 			badge.Visible = text ~= nil
 			badge.Text = text or ""
-			local fill = color or OUTLINE
+			local fill = if face and name == "Reload" then Color3.fromHex("FFCA66") else color or OUTLINE
 			badge.BackgroundColor3 = fill
 			-- Màu cấp sáng (cấp 1 trắng, cấp 5 vàng) thì chữ tối (chạy thử lần 3: trắng trên trắng khó đọc).
 			local light = 0.299 * fill.R + 0.587 * fill.G + 0.114 * fill.B > 0.6
 			badge.TextColor3 = if light then OUTLINE else WHITE
-		end,
-		setIcon = function(iconName2: string)
-			setIcon(iconName2)
 		end,
 	}
 end
