@@ -1,5 +1,7 @@
 # Tiến độ tích hợp Extraction Game
 
+[Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
+
 **64/97 mục đạt (Tuán duyệt 9, Codex kiểm 55 theo CX-043) · 66,0%**　|　0 đang triển khai · 33 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 11:14 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
@@ -132,8 +134,8 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
 | C | Tích hợp và nghiệm thu từng mục | Dừng sau 11.05 |
-| D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
-| E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
+| D | Xử lý xung đột và thống nhất | Đã ghép đến 11.05, tiếp tục theo từng mục |
+| E | Kiểm thử và bảo vệ phiên bản | Đã kiểm nhóm 01–11. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.

@@ -1,12 +1,14 @@
 # Sổ tích hợp · 97 mục
 
+[Bàn giao AI · kế hoạch A–F](../BAN-GIAO-AI.md) · [Prompt tiếp tục](../PROMPT-TIEP-TUC.md)
+
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
 Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 64/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 55 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
-Nguồn chính gồm main 3d4cbff, súng 79d4d50, đợt một e3e3c7c, NPC 7d92c52, bàn chế d4d43b9, nền cơ chế d0cb29b và DM4 06d0070. Các bản cục bộ dùng manifest PRE-INTEGRATION-20261230-1813. Không ghép khu-chi-huy cũ. Xử lý trùng CX-027 giữa hòm xác và tiêu hao trước khi gộp nhật ký.
+Nguồn chính gồm main 3d4cbff, súng 79d4d50, đợt một e3e3c7c, NPC 7d92c52, bàn chế d4d43b9, nền cơ chế d0cb29b và DM4 06d0070. Các bản cục bộ dùng manifest PRE-INTEGRATION-20261230-1813. Không ghép khu-chi-huy cũ. Đã tách CX-027-HX của hòm xác và CX-027 của tiêu hao. CX-056 thay luật gục NPC.
 
 ## 01 · Nền game và dữ liệu
 

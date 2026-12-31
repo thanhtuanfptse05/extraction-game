@@ -1,5 +1,7 @@
 # Tiến độ và việc tiếp theo
 
+[Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
+
 **64/97 · Đã kiểm [11.05](demos/GD4-tich-hop-11.05.md) theo CX-056. Dừng chờ Tuán, chưa bắt đầu 12.01.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
