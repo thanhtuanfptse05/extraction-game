@@ -171,7 +171,10 @@ function PvpController:Start()
 	skCorner.CornerRadius = UDim.new(0, 6)
 	skCorner.Parent = summaryKillsLabel
 
+	local raidEnded = false
 	Net.event("RaidEnded").OnClientEvent:Connect(function(summary: any)
+		raidEnded = true
+		clockBox.Visible = false
 		if type(summary) == "table" and type(summary.pvpKills) == "number" and summary.pvpKills > 0 then
 			summaryKillsLabel.Text = Text.get("pvp.summary_players", { count = Text.number(summary.pvpKills) })
 			summaryKillsLabel.Visible = true
@@ -180,6 +183,7 @@ function PvpController:Start()
 		end
 	end)
 	Net.event("RaidStarted").OnClientEvent:Connect(function()
+		raidEnded = false
 		summaryKillsLabel.Visible = false
 	end)
 
@@ -224,7 +228,7 @@ function PvpController:Start()
 	RunService.Heartbeat:Connect(function()
 		local isPvp = ReplicatedStorage:GetAttribute(Attributes.RaidMode) == "pvp"
 		local endsAt = ReplicatedStorage:GetAttribute(Attributes.PvpEndsAt)
-		if isPvp and type(endsAt) == "number" then
+		if not raidEnded and isPvp and type(endsAt) == "number" then
 			local left = math.max(0, endsAt - workspace:GetServerTimeNow())
 			clockBox.Visible = true
 			clockLabel.Text = Text.get("pvp.clock", { time = fmtClock(left) })
