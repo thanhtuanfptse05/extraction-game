@@ -4,13 +4,13 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-**82/97 mục đạt (Tuán duyệt 9, Codex kiểm 73 theo CX-043) · 84,5%**　|　2 đã ghép chờ kiểm · 13 chưa bắt đầu · 0 hoãn
+**83/97 mục đạt (Tuán duyệt 9, Codex kiểm 74 theo CX-043) · 85,6%**　|　1 đã ghép chờ kiểm · 13 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 12:14 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**82/97 · Đã kiểm [14.02](demos/GD4-tich-hop-14.02.md) theo CX-043. Tiếp tục 14.03, dừng trước nhóm 15.**
+**83/97 · Đã kiểm [14.03](demos/GD4-tich-hop-14.03.md) theo CX-043. Tiếp tục 14.04, dừng trước nhóm 15.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -135,9 +135,9 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đến 14.02 |
-| D | Xử lý xung đột và thống nhất | Đã ghép đến 14.02, tiếp tục theo từng mục |
-| E | Kiểm thử và bảo vệ phiên bản | Đã kiểm đến 14.02. Xem các ca Dev còn mở |
+| C | Tích hợp và nghiệm thu từng mục | Đến 14.03 |
+| D | Xử lý xung đột và thống nhất | Đã ghép đến 14.03, tiếp tục theo từng mục |
+| E | Kiểm thử và bảo vệ phiên bản | Đã kiểm đến 14.03. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
@@ -159,16 +159,17 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 11 | Kẻ địch và hòm xác | 5/5 | 100% | Đạt cơ chế, chờ GLB Bản 4 |
 | 12 | HUD, điều khiển và âm thanh | 8/8 | 100% | Đã kiểm |
 | 13 | PvP | 8/8 | 100% | Đã kiểm đến 13.08 |
-| 14 | Menu DEV V2 | 2/4 | 50% | Đã kiểm đến 14.02 |
+| 14 | Menu DEV V2 | 3/4 | 75% | Đã kiểm đến 14.03 |
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **82/97** | **84,5%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **83/97** | **85,6%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 12:14 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override |
 | 31/12/2026, 12:14 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV |
 | 31/12/2026, 12:14 | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim |
 | 31/12/2026, 12:08 | 13.08 | Hòm nhận tăng đúng một món, bỏ qua bản ghi 8 ngày và thư gửi lại |
@@ -290,6 +291,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026 | 53959b7 | 13.07 | Chặn đồng đội lục xác, khác đội mở được hòm một món, tổng kết tách số hạ PvP | ../BACKUP-EXTRACTION/13.07-53959b7.bundle (cần 1094852) |
 | 31/12/2026 | 2ed7c2a | 13.08 | Hòm nhận tăng đúng một món, bỏ qua bản ghi 8 ngày và thư gửi lại | ../BACKUP-EXTRACTION/13.08-2ed7c2a.bundle (cần 53959b7) |
 | 31/12/2026 | 6d0db2d | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | ../BACKUP-EXTRACTION/14.01-6d0db2d.bundle (cần 2ed7c2a) |
+| 31/12/2026 | de97202 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | ../BACKUP-EXTRACTION/14.02-de97202.bundle (cần 6d0db2d) |
 | 31/12/2026 | 482336a | 13.02 | Căn cứ | ../BACKUP-EXTRACTION/13.02-482336a.bundle (cần 39d250b) |
 | 31/12/2026 | 39d250b | 13.01 | Hàng chờ | ../BACKUP-EXTRACTION/13.01-39d250b.bundle (cần f9ae75e) |
 | 31/12/2026 | f9ae75e | 12.08 | Codex kiểm | ../BACKUP-EXTRACTION/12.08-f9ae75e.bundle (cần 1e3ae62) |

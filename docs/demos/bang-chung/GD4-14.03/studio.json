@@ -1,0 +1,11 @@
+{
+  "race": "[[1,\"-\",\"-\"],[2,14,\"-\"],\"applied\",\"stale\",[2,14,\"-\"],[3,14,27],\"applied\"]",
+  "stale": "PvP 19:35 / [O] Settings / DEV OVERRIDE · 1 changes / Disable all / Version 0.0.1 / Dev menu / Dev menu / Dev menu / Items / Tuning / Quick tests / Presets / Items / Economy / Guns / Next weapon / Loot simulation / Weapon tools / Economy tools / Wood / Item value / Weight (kg) / Item value / Changes subsequent vendor quotes. / Live · Applies now / Original 10 → Current 14 · Draft 14 / NPC selling price per unit · 28 → 28 / − / + / Another change was applied. Review the current value and try again. / Apply / Pin / unpin slider / Cancel / Redraw held weapon / Recreate recent test chest / M4A1 · Original",
+  "luau": "return {\n    [\"guns.wpn_m4a1.damage\"] = 27,\n    [\"items.M5.value\"] = 14,\n}",
+  "disable": "[[3,14,27],[4,\"-\",\"-\"],[4,\"-\",\"-\"]]",
+  "fields": [
+    "version",
+    "M5",
+    "M4A1 damage"
+  ]
+}
