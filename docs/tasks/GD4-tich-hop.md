@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 71/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 62 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 72/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 63 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -166,7 +166,7 @@ gd6-co-che 34fe1ce · đối chiếu thiết kế PR 186–189
 | 12.05 | **Hỗ trợ ngắm** · Trên điện thoại thử giảm tốc và kéo nhẹ về thân, kiểm tra cách tường. PC không tự kéo. | f81b755 | Vuốt 2° còn 1,3° khi gần thân | Camera, CombatController | Chưa thử máy thật | [Phiếu](../demos/GD4-tich-hop-12.05.md) | f81b755 | Codex kiểm · CX-043 |
 | 12.06 | **Cài đặt O** · Đổi độ nhạy, HUD, ngôn ngữ, phím và thử phím trùng. Vào lại kiểm tra lưu. | f81b755 | O, EN/VI, lưu và nạp lại hồ sơ giả | Settings, Profile, Text, Keys | Lưu bền chờ DEV-01 | [Phiếu](../demos/GD4-tich-hop-12.06.md) | f81b755 | Codex kiểm · CX-043 |
 | 12.07 | **Bốn kênh âm** · Kiểm tra thanh hiệu ứng, môi trường, UI và nhạc. Ghi thiếu asset nếu chưa có tiếng thật. | f81b755 | 4 SoundGroup nhận 15/25/35/45% | AudioController, Config/Audio | Chưa có ID âm thanh | [Phiếu](../demos/GD4-tich-hop-12.07.md) | f81b755 | Codex kiểm · CX-043 |
-| 12.08 | **Tai nghe** · So mũ cấp 1–7, không mũ và mũ độ bền 0. Mũ mòn vẫn tăng tầm nghe. | Chưa đo | — | — | — | — | — | — |
+| 12.08 | **Tai nghe** · So mũ cấp 1–7, không mũ và mũ độ bền 0. Mũ mòn vẫn tăng tầm nghe. | f81b755 | Mũ 1–7 mòn vẫn đạt 168–240 stud | Headset, Audio, CombatFeedback | Chưa đo âm thật | [Phiếu](../demos/GD4-tich-hop-12.08.md) | f81b755 | Codex kiểm · CX-043 |
 
 ## 13 · PvP
 
