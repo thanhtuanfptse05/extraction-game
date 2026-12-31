@@ -4,5 +4,8 @@ Codex · codex/tiep-quan-gd4-tich-hop · nền f9ae75e. Đã duyệt cơ chế [
 
 Kiểm trong kho giả, tách ca Studio và mô phỏng. Hàng chờ 45 giây, từ 1 đội, tắt bắn đồng đội, kiểm cửa sổ hoàn 7 ngày TẠM. Không đổi luật PvE, không publish, không chuyển người chơi thật.
 
-## Đang ghép, chưa nghiệm thu
-Dừng theo CX-060. Đã ghép chung mã nguồn và qua kiểm tĩnh, Lune. Cần kiểm riêng Studio trước khi tính tiến độ. Bản thử trận QA13RaidA đã mở rồi đóng khi nhận lệnh chờ, không dùng làm bằng chứng đạt.
+## Codex kiểm theo CX-043 · 31/12/2026, 12:07
+
+Chặn sát thương khi gục và bắn đồng đội. [Kết quả Studio và mô phỏng](bang-chung/GD4-13.05/studio.json). Đội kiểm bằng CombatMath, chưa bắn giữa hai máy.
+
+Lune 897/897, StyLua và Selene sạch. Rojo dựng cả hai place, check-places đúng vai, xuất localization và git diff --check đạt. Chỉ dùng bản cục bộ với kho giả. Mốc quay lại trước bước này là 2b73205.

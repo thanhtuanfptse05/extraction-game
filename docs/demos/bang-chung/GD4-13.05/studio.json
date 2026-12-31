@@ -1,0 +1,13 @@
+{
+  "studio": {
+    "downedHealthBeforeAfter": [
+      100,
+      100
+    ],
+    "hits": [
+      "damage 10",
+      "throwDamage 10"
+    ]
+  },
+  "lune": "Gd7Pvp.spec · cùng đội false, khác đội true"
+}
