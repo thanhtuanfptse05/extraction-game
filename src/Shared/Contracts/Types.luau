@@ -402,10 +402,32 @@ export type RaidStatus = "in_raid" | "extracted" | "dead"
 -- Dữ liệu màn tổng kết sau trận.
 export type RaidSummary = {
 	outcome: "extracted" | "dead",
-	kills: number, -- số kẻ địch đã hạ
+	kills: number, -- số kẻ địch (lính/quái) đã hạ
+	pvpKills: number?, -- GĐ7 (D-056): số người chơi tổ đội khác đã hạ (dòng riêng trên tổng kết)
 	value: number, -- tổng giá trị đồ mang về; chết thì 0
 	duration: number, -- giây, từ lúc vào trận
 	xp: number?, -- chừa khung kinh nghiệm và cấp, chưa tính
+}
+
+-- GĐ7 · Kiểu dữ liệu khung PvP (CX-026).
+export type Platform = "pc" | "mobile"
+
+export type PvpQueueStatus = {
+	map: string,
+	level: RaidLevel,
+	platform: Platform,
+	queuedAt: number, -- giờ server lúc bắt đầu chờ
+	maxWait: number, -- giây chờ tối đa trước khi mở trận thiếu người (TẠM)
+}
+
+export type PvpLossRecord = {
+	id: string,
+	matchId: string,
+	victimId: number,
+	killerId: number,
+	items: { Stack },
+	at: number, -- os.time UTC
+	refunded: boolean,
 }
 
 -- Tổ chức trận PvE (hợp đồng GĐ3.0, D-013, D-014, D-020, D-023, D-101, D-102). Chỉ thêm, không tăng version.

@@ -137,3 +137,13 @@ Dừng sau 12.02 theo CX-043. Chờ Tuán cho tiếp tục 12.03.
 ## CX-059 · Tiếp tục sau 12.02
 
 Tuán trả lời “A” cho phương án “Tiếp tục tích hợp và test cơ chế, tạm giữ giao diện có sẵn, đến nhóm 15 mới dừng để bàn chi tiết UI.” Dừng trước nhóm 15.
+
+## Đối chiếu nguồn GĐ7
+
+| CX-026 | 28/12/2026 | Chốt khung cơ chế GĐ7 (PvP) — không làm mỹ thuật/UI, mọi chỉ số thời gian/XP/số đội là **TẠM**: (1) Người đang gục trong PvP không ai đánh kết liễu được (cả người chơi đội khác lẫn lính/quái), chỉ chết khi hết giờ gục, tự bỏ cuộc, hoặc không còn đồng đội nào đứng; (2) Tắt hoàn toàn bắn nhầm đồng đội (đạn, cận chiến và đồ ném); (3) Cần đứng ở bãi xe mới bật Sẵn sàng được, còn sau khi vào hàng chờ PvP thì đi lại mua bán tự do trong căn cứ (lúc mở trận xét lại điều kiện đồ); (4) Cơ chế chống gian lận trả toàn bộ đồ mất ở các trận bị kẻ gian lận hạ trong cửa sổ 7 ngày gần nhất (TẠM) vào Hòm nhận đồ (`mailbox`), chống hoàn trùng 2 lần. | “ko ai cả, chỉ tự hết time hoặc bỏ cuộc thôi.”; “Tắt hoàn toàn sát thương lên đồng đội (cả đạn, cận chiến lẫn đồ ném)”; “đứng trong bãi thì mới là sẵn sàng, vào hàng chờ thì đứng đâu cũng được.”; “Trả toàn bộ đồ đã mất của các trận bị kẻ gian lận hạ trong cửa sổ 7 ngày gần nhất (TẠM) vào Hòm nhận đồ (inbox), chống hoàn trùng 2 lần”. | Sửa phần kết liễu người gục ở D-023; cụ thể hóa D-029, D-060, D-064, D-073. [Thiết kế GĐ7](GD7/co-che-pvp.md). | |
+
+## CX-060 · 31/12/2026 · Chờ tại mốc tiếp
+
+> chờ mốc tiếp
+
+Đóng lượt căn cứ 13.01–02 theo CX-043. Chờ trước kiểm 13.03. Khi trở lại, giữ CX-059.

@@ -31,6 +31,7 @@ local CrateLooks = require(ReplicatedStorage.Shared.Config.CrateLooks)
 local ExtractCamp = require(ReplicatedStorage.Shared.Util.ExtractCamp)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local PvpMatch = require(ReplicatedStorage.Shared.Util.PvpMatch)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
@@ -53,6 +54,10 @@ local random = Random.new()
 local raidListeners: { (RaidPlan.Plan, Folder) -> () } = {}
 -- Điểm rút đang mở của trận (RaidLayout.openExtracts theo điểm vào đã bốc).
 local openExtracts: { RaidLayout.Extract } = {}
+-- GĐ7 (D-023): trong PvP mỗi tổ đội có tổ hợp điểm vào + điểm rút riêng, không dùng chung.
+local pvpPool: { [string]: PvpMatch.SquadAssignment } = {}
+local pvpOrder: { string } = {}
+local pvpAssigned: { [string]: PvpMatch.SquadAssignment } = {}
 local Layout: RaidLayout.Layout = RaidMap.get()
 local prebuilt = RaidLayout.prebuilt(Layout)
 local FLOOR = Layout.floorY
@@ -339,7 +344,7 @@ local function build(plan: RaidPlan.Plan): Folder
 	for _, i in RaidLayout.openExtracts(Layout, plan.spawn) do
 		local p = Layout.extractionPoints[i]
 		table.insert(openExtracts, p)
-		if camps then
+		if camps or ReplicatedStorage:GetAttribute(Attributes.RaidMode) == "pvp" then
 			continue -- không để lại dấu gì cho người khác biết điểm rút nào đang mở
 		end
 		local pad = part(
@@ -418,24 +423,62 @@ local function seatOf(player: Player): number
 	return seat
 end
 
-local function spawnPosition(): Vector3
+-- Điểm vào trận, quay mặt về hướng của điểm (map dựng sẵn) hoặc vào giữa map.
+function MapService.spawnCFrame(spawnIndex: number?): CFrame
 	local plan = MapService.plan
-	local index = if plan then plan.spawn else 1
-	local p = Layout.playerSpawns[index]
-	return Vector3.new(p.x, FLOOR + 4, p.z)
+	local index = spawnIndex or (if plan then plan.spawn else 1)
+	local p = Layout.playerSpawns[index] or Layout.playerSpawns[1]
+	local position = Vector3.new(p.x, FLOOR + 4, p.z)
+	local look = RaidLayout.lookAt(Layout, index)
+	return CFrame.lookAt(position, Vector3.new(look.x, position.Y, look.z))
 end
 
--- Điểm vào trận, quay mặt về hướng của điểm (map dựng sẵn) hoặc vào giữa map.
-function MapService.spawnCFrame(): CFrame
-	local position = spawnPosition()
-	local plan = MapService.plan
-	local look = RaidLayout.lookAt(Layout, if plan then plan.spawn else 1)
-	return CFrame.lookAt(position, Vector3.new(look.x, position.Y, look.z))
+local function pvpSquadKey(player: Player): string
+	local sq = player:GetAttribute(Attributes.Squad)
+	if type(sq) == "string" and sq ~= "" then
+		return sq
+	end
+	return `solo:{player.UserId}`
+end
+
+local function ensurePvpAssignment(player: Player): PvpMatch.SquadAssignment?
+	if ReplicatedStorage:GetAttribute(Attributes.RaidMode) ~= "pvp" then
+		return nil
+	end
+	local key = pvpSquadKey(player)
+	local existing = pvpAssigned[key]
+	if existing then
+		player:SetAttribute(Attributes.PvpExtractIndices, PvpMatch.encodeIndices(existing.extractIndices))
+		return existing
+	end
+	table.insert(pvpOrder, key)
+	pvpAssigned[key] = pvpPool[tostring(#pvpOrder)]
+	local created = pvpAssigned[key]
+	if created then
+		player:SetAttribute(Attributes.PvpExtractIndices, PvpMatch.encodeIndices(created.extractIndices))
+	end
+	return created
 end
 
 -- Các điểm rút đang mở của trận (map ghép điểm rút theo điểm vào thì chỉ là các điểm ghép với điểm vào đã bốc).
 function MapService.extractionPoints(): { RaidLayout.Extract }
 	return openExtracts
+end
+
+-- Điểm rút dành riêng cho một người chơi: PvE trả điểm chung của trận; PvP trả đúng điểm rút riêng của tổ đội đó (D-023).
+function MapService.extractsFor(player: Player): { RaidLayout.Extract }
+	local assign = ensurePvpAssignment(player)
+	if assign == nil then
+		return if ReplicatedStorage:GetAttribute(Attributes.RaidMode) == "pvp" then {} else openExtracts
+	end
+	local out: { RaidLayout.Extract } = {}
+	for _, idx in assign.extractIndices do
+		local ex = Layout.extractionPoints[idx]
+		if ex then
+			table.insert(out, ex)
+		end
+	end
+	return out
 end
 
 -- Bảng của map đang dùng (Util/RaidLayout).
@@ -451,7 +494,8 @@ local function placeCharacter(character: Model)
 	-- Đợi một nhịp để Roblox đặt nhân vật xong rồi mới dời tới điểm vào trận.
 	task.wait()
 	local player = Players:GetPlayerFromCharacter(character)
-	local target = MapService.spawnCFrame()
+	local assign = if player then ensurePvpAssignment(player) else nil
+	local target = MapService.spawnCFrame(if assign then assign.spawnIndex else nil)
 	if player then
 		local dx, dz = RaidLayout.seat(seatOf(player))
 		target += Vector3.new(dx, 0, dz)
@@ -536,6 +580,13 @@ function MapService.newRaid()
 	end
 	MapService.plan = plan
 	table.clear(seats)
+	table.clear(pvpOrder)
+	table.clear(pvpAssigned)
+	local slots = {}
+	for i = 1, #Layout.playerSpawns do
+		slots[i] = tostring(i)
+	end
+	pvpPool = PvpMatch.assignSpawns(slots, Layout.playerSpawns, Layout.extractionPoints, randInt)
 	local folder = build(plan)
 	mapFolder = folder
 	ReplicatedStorage:SetAttribute(RaidMaps.spawnAttribute, plan.spawn)

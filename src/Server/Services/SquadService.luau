@@ -835,6 +835,12 @@ function SquadService.refresh(squad: Types.Squad)
 	push(squad)
 end
 
+local queued: (string) -> boolean = function(_id)
+	return false
+end
+function SquadService.setQueueCheck(check: (string) -> boolean)
+	queued = check
+end
 function SquadService:Start()
 	Net.on("SquadPick", onPick)
 	Net.on("SquadReady", onReady)
@@ -887,7 +893,7 @@ function SquadService:Start()
 				local changed = false
 				for userId in squad.ready do
 					local member = playerOf(userId)
-					if member == nil or not atCarPark(member) then
+					if member == nil or (not queued(squad.id) and not atCarPark(member)) then
 						changed = Squad.leftCarPark(squad, userId) or changed
 						if member then
 							notify(member, "squad.left_car")

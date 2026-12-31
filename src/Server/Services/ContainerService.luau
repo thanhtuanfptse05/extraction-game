@@ -27,6 +27,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
 local DevCrates = require(ReplicatedStorage.Shared.Util.DevCrates)
@@ -42,6 +43,8 @@ local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
+local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
+local PvpMatch = require(ReplicatedStorage.Shared.Util.PvpMatch)
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local Trash = require(ReplicatedStorage.Shared.Util.Trash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
@@ -169,6 +172,9 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 				for _, stack in extra.stacks do
 					table.insert(rolled, stack)
 					tx:create(stack.id, stack.count, extra.reason)
+					for _, mounted in stack.attachments or {} do
+						tx:create(mounted.id, 1, extra.reason)
+					end
 				end
 			end
 			local function rollInt(a: number, b: number): number
@@ -535,6 +541,15 @@ local function onInteract(player: Player, target: any)
 	if not canOpen(instance) or viewing[player] == instance then
 		return
 	end
+	-- GĐ7.3 (D-023): xác người chơi trong PvP — đồng đội không lục được xác đồng đội; đội khác lục được hết.
+	local corpseSquad = instance:GetAttribute(Attributes.CorpseSquad)
+	if type(corpseSquad) == "string" and corpseSquad ~= "" then
+		local looterSquad = player:GetAttribute(Attributes.Squad)
+		if not PvpMatch.canLootCorpse(if type(looterSquad) == "string" then looterSquad else nil, corpseSquad) then
+			Net.event("Notice"):FireClient(player, { key = "pvp.no_loot_teammate" })
+			return
+		end
+	end
 	local root = rootOf(player)
 	if root == nil then
 		return
@@ -745,6 +760,41 @@ local function validFrom(from: any, key: any): boolean
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
 	end
 	return false
+end
+
+-- GĐ7.3 (D-023): dựng Xác người chơi (vật chứa tạm) tại vị trí chết trong PvP chứa mọi món người đó mất.
+-- Đồng đội cùng tổ đội bị chặn mở ở onInteract (thuộc tính CorpseSquad); tổ đội khác lục bình thường.
+function ContainerService.spawnPlayerCorpse(
+	victim: Player,
+	squadId: string,
+	position: Vector3,
+	stacks: { Types.Stack }
+): Part?
+	if Place.role() ~= "raid" or #stacks == 0 then
+		return nil
+	end
+	local folder = workspace:FindFirstChild(GROUND_FOLDER)
+	if folder == nil then
+		local created = Instance.new("Folder")
+		created.Name = GROUND_FOLDER
+		created.Parent = workspace
+		folder = created
+	end
+	local box = Instance.new("Part")
+	box.Name = `PlayerCorpse_{victim.UserId}`
+	box.Size = Vector3.new(2.2, 1.0, 2.2)
+	box.Anchored = true
+	box.CanCollide = false
+	box.Color = Color3.fromRGB(92, 86, 78)
+	box.Material = Enum.Material.SmoothPlastic
+	box.CFrame = CFrame.new(position.X, position.Y - 1.5, position.Z)
+	box:SetAttribute("TitleKey", "pvp.corpse_title")
+	box:SetAttribute(Attributes.CorpseSquad, squadId)
+	CollectionService:AddTag(box, CONTAINER_TAG)
+	CollectionService:AddTag(box, PvpConfig.corpseTag)
+	box.Parent = folder
+	pending[box] = { stacks = stacks, reason = `xác người chơi {victim.Name}` }
+	return box
 end
 
 function ContainerService:Init()

@@ -99,6 +99,8 @@ local rollGuards: { [Player]: RollGuard.State } = {} -- thể lực server tự 
 -- Giáp của lính, hình nộm, quái theo vùng. Người chơi không nằm ở đây: đọc ô armor, head trong túi đồ.
 local worn: { [Model]: { [string]: Cover? } } = {}
 local pendingSend: { [Player]: boolean } = {}
+-- GĐ7 (CX-026): lưu đối thủ người chơi gây sát thương gần nhất lên nạn nhân để tính hạ & nhật ký gian lận khi chết vì hết giờ gục.
+local lastPlayerAttacker: { [number]: { killerId: number, at: number } } = {}
 
 -- Đăng ký một nhân vật có máu. Mọi thứ đánh được đều phải đăng ký.
 function CombatService.register(model: Model, side: Side)
@@ -174,14 +176,42 @@ end
 function CombatService.canDamage(source: Model?, target: Model): boolean
 	local sourceFaction = if source then source:GetAttribute(Attributes.EnemyFaction) :: string? else nil
 	local targetFaction = target:GetAttribute(Attributes.EnemyFaction) :: string?
+	local raidMode = ReplicatedStorage:GetAttribute(Attributes.RaidMode)
+	local sameSquad = false
+	if source and target then
+		local srcPlayer = Players:GetPlayerFromCharacter(source)
+		local dstPlayer = Players:GetPlayerFromCharacter(target)
+		if srcPlayer and dstPlayer then
+			local a = srcPlayer:GetAttribute(Attributes.Squad)
+			local b = dstPlayer:GetAttribute(Attributes.Squad)
+			if type(a) == "string" and a ~= "" and a == b then
+				sameSquad = true
+			end
+		end
+	end
 	return CombatMath.canDamage(
 		Place.role(),
 		source == target,
 		CombatService.sideOf(source),
 		CombatService.sideOf(target),
 		sourceFaction,
-		targetFaction
+		targetFaction,
+		if type(raidMode) == "string" then raidMode else nil,
+		sameSquad
 	)
+end
+
+-- GĐ7: trả về userId người chơi đội khác gây sát thương gần nhất lên `victim` trong `windowSec` giây (đủ phủ 90s gục).
+function CombatService.lastPlayerKiller(victim: Player, windowSec: number): number?
+	local rec = lastPlayerAttacker[victim.UserId]
+	if rec == nil or (os.clock() - rec.at) > windowSec then
+		return nil
+	end
+	return rec.killerId
+end
+
+function CombatService.clearPlayerKiller(victim: Player)
+	lastPlayerAttacker[victim.UserId] = nil
 end
 
 -- Nguồn đòn và khoảng cách cho dòng Output (chạy thử GĐ2 22/12: người chơi không giáp chết mà Output không nói vì sao).
@@ -196,9 +226,17 @@ end
 local function apply(target: Model, amount: number, source: Model?): boolean
 	local humanoid = CombatService.humanoidOf(target) :: Humanoid
 	if CombatService.isDowned(target) then
-		return false -- người gục không mất máu thêm (D-102)
+		return false -- người gục không mất máu thêm ở cả PvE và PvP (D-102, CX-026: chỉ hết giờ gục / bỏ cuộc)
 	end
+	local victimPlayer = Players:GetPlayerFromCharacter(target)
+	local attackerPlayer = if source then Players:GetPlayerFromCharacter(source) else nil
 	local after, killed = CombatMath.applyDamage(humanoid.Health, amount)
+	if victimPlayer and killed then
+		lastPlayerAttacker[victimPlayer.UserId] = nil
+	end
+	if killed and victimPlayer and attackerPlayer and attackerPlayer ~= victimPlayer then
+		lastPlayerAttacker[victimPlayer.UserId] = { killerId = attackerPlayer.UserId, at = os.clock() }
+	end
 	if killed then
 		target:SetAttribute("CombatDefeat", source ~= nil and source ~= target)
 	end

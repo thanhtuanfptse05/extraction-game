@@ -19,14 +19,21 @@
 --     (người gục còn lại có thể chết theo).
 -- Logic thuần ở Util/Raid (đã test bằng Lune).
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Raid)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local PvpAntiCheat = require(ReplicatedStorage.Shared.Util.PvpAntiCheat)
+local Movement = require(ReplicatedStorage.Shared.Config.Movement)
+local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
+local PvpMatch = require(ReplicatedStorage.Shared.Util.PvpMatch)
 local Raid = require(ReplicatedStorage.Shared.Util.Raid)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
@@ -42,6 +49,8 @@ local PlaceService = require(script.Parent.PlaceService)
 local ProgressionConfig = require(ReplicatedStorage.Shared.Config.Progression)
 local ProgressionService = require(script.Parent.ProgressionService)
 local QuestService = require(script.Parent.QuestService)
+local PvpAntiCheatService = require(script.Parent.PvpAntiCheatService)
+local RaidTicketService = require(script.Parent.RaidTicketService)
 local TransactionService = require(script.Parent.TransactionService)
 local VitalsService = require(script.Parent.VitalsService)
 
@@ -52,6 +61,7 @@ type State = {
 	status: Types.RaidStatus,
 	startedAt: number,
 	kills: number,
+	pvpKills: number, -- GĐ7.3 (D-056): số người chơi tổ đội khác đã hạ
 	waited: number?, -- giây đã đứng trong vòng rút (nil = ngoài vòng)
 	summary: Types.RaidSummary?, -- bảng tổng kết khi hết trận (gửi lại nếu về căn cứ không được)
 	commits: number, -- số giao dịch đồ của người chơi trong trận (dòng Output cuối trận, GĐ2.5)
@@ -69,6 +79,39 @@ end
 local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local states: { [Player]: State } = {}
+local pvpKillListeners: { (Player, Player, number) -> () } = {}
+local matchId: string = HttpService:GenerateGUID(false)
+local raidMode: Types.RaidMode = "pve"
+local pvpEndsAt: number? = nil
+
+-- Móc khung nhiệm vụ & tiến trình PvP (GĐ7.3, D-056): gọi khi `killer` hạ `victim` với mức XP tạm.
+function RaidService.onPvpKill(callback: (killer: Player, victim: Player, xp: number) -> ())
+	table.insert(pvpKillListeners, callback)
+end
+
+function RaidService.mode(): Types.RaidMode
+	return raidMode
+end
+
+local function refreshRaidMode()
+	local pick = RaidTicketService.pick()
+	local mode: Types.RaidMode = if pick then pick.mode else "pve"
+	if RunService:IsStudio() and workspace:GetAttribute("StudioRaidMode") == "pvp" then
+		mode = "pvp"
+	end
+	raidMode = mode
+	ReplicatedStorage:SetAttribute(Attributes.RaidMode, mode)
+	if mode == "pvp" then
+		if pvpEndsAt == nil then
+			local mapId = if pick then pick.map else MapService.layout().id
+			pvpEndsAt = workspace:GetServerTimeNow() + PvpConfig.matchDurationFor(mapId)
+			ReplicatedStorage:SetAttribute(Attributes.PvpEndsAt, pvpEndsAt)
+		end
+	else
+		pvpEndsAt = nil
+		ReplicatedStorage:SetAttribute(Attributes.PvpEndsAt, nil)
+	end
+end
 
 function RaidService.status(player: Player): Types.RaidStatus?
 	local state = states[player]
@@ -133,6 +176,9 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 	if inv then
 		if outcome == "dead" then
 			local lost = 0
+			-- GĐ7.3 & GĐ7.4: trích bản sao món đồ mất TRƯỚC khi xóa để dựng xác người chơi & ghi nhật ký chống gian lận.
+			local lostStacks = if raidMode == "pvp" then PvpAntiCheat.extractLostItems(inv) else {}
+			local deathPos = if rootOf(player) then (rootOf(player) :: BasePart).Position else nil
 			-- Trạng thái đã đổi sang "dead" ở trên (chặn gọi finish hai lần) nên onCommit không đếm giao dịch này:
 			-- đếm tay để dòng Output cuối trận khớp nhật ký (chạy thử GĐ2 ngày 22/12 ghi "0 giao dịch" khi chết).
 			local committed = TransactionService.run(
@@ -156,6 +202,29 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 				state.commits += 1
 			end
 			InventoryService.changed(player)
+			if committed and raidMode == "pvp" then
+				local sq = player:GetAttribute(Attributes.Squad)
+				local corpseSquad = if type(sq) == "string" and sq ~= "" then sq else ""
+				if deathPos and #lostStacks > 0 then
+					ContainerService.spawnPlayerCorpse(player, corpseSquad, deathPos, lostStacks)
+				end
+				local killerId = CombatService.lastPlayerKiller(player, PvpConfig.killAttributionWindow)
+				if killerId and killerId ~= player.UserId then
+					if #lostStacks > 0 then
+						PvpAntiCheatService.recordPvpDeath(matchId, player.UserId, killerId, lostStacks)
+					end
+					local killer = Players:GetPlayerByUserId(killerId)
+					local kState = killer and states[killer]
+					if killer and kState and kState.status == "in_raid" then
+						kState.pvpKills += 1
+						ProgressionService.awardXp(killer, PvpConfig.xpPerPlayerKill, true)
+						for _, cb in pvpKillListeners do
+							task.spawn(cb, killer, player, PvpConfig.xpPerPlayerKill)
+						end
+					end
+				end
+				CombatService.clearPlayerKiller(player)
+			end
 			Log.info(`{player.Name} chết, mất {lost} ô đồ (giữ cận chiến và ô an toàn)`)
 		else
 			value = Raid.gainValue(Inventory.totals(inv), InventoryService.startTotals(player), Items.byId)
@@ -183,7 +252,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 	if outcome == "extracted" then
 		ProgressionService.awardXp(player, ProgressionConfig.raidXp.extract, true)
 	end
-	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value)
+	local summary = Raid.summary(outcome, state.kills, os.clock() - state.startedAt, value, state.pvpKills)
 	summary.xp = ProgressionService.getRaidXp(player)
 	state.summary = summary
 	-- So tay với nhật ký giao dịch (GĐ2.5): món lúc vào, lúc ra, số giao dịch của trận này.
@@ -235,6 +304,8 @@ local function startRaid(player: Player)
 		end
 	end
 	if not someoneInRaid and states[player] ~= nil then
+		matchId = HttpService:GenerateGUID(false)
+		pvpEndsAt = nil
 		MapService.newRaid()
 		DayNightService.restart()
 		local ground = workspace:FindFirstChild("GroundItems")
@@ -242,7 +313,17 @@ local function startRaid(player: Player)
 			ground:ClearAllChildren()
 		end
 	end
-	states[player] = { status = "in_raid", startedAt = os.clock(), kills = 0, waited = nil, summary = nil, commits = 0 }
+	refreshRaidMode()
+	states[player] = {
+		status = "in_raid",
+		startedAt = os.clock(),
+		kills = 0,
+		pvpKills = 0,
+		waited = nil,
+		summary = nil,
+		commits = 0,
+	}
+	CombatService.clearPlayerKiller(player)
 	-- Đứng, chưa gục lần nào trong trận này (GĐ3.5).
 	ProgressionService.resetRaidXp(player)
 	DownService.join(player)
@@ -272,11 +353,28 @@ local function startRaid(player: Player)
 end
 
 local function checkExtraction(dt: number)
+	-- GĐ7.2 (D-023): đồng hồ PvP về 0 -> ai chưa rút tính là chết.
+	if raidMode == "pvp" and PvpMatch.isExpired(pvpEndsAt, workspace:GetServerTimeNow()) then
+		for player, state in states do
+			if state.status == "in_raid" then
+				Net.event("Notice"):FireClient(player, { key = "pvp.time_up" })
+				finish(player, "dead")
+			end
+		end
+		return
+	end
 	for player, state in states do
 		if state.status ~= "in_raid" then
 			continue
 		end
 		local root = rootOf(player)
+		if raidMode == "pvp" and player.Character then
+			local velocity = if root then root.AssemblyLinearVelocity else Vector3.zero
+			local sprint = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+					>= (Movement.walkSpeed + Movement.sprintSpeed) * 0.5
+				and CombatService.isTargetable(player.Character)
+			player.Character:SetAttribute(Attributes.Sprinting, sprint)
+		end
 		-- Người gục không rút được (D-102).
 		local alive = player.Character ~= nil and CombatService.isTargetable(player.Character)
 		local inside = false
@@ -284,7 +382,7 @@ local function checkExtraction(dt: number)
 			inside = Raid.insideAny(
 				root.Position.X,
 				root.Position.Z,
-				MapService.extractionPoints(),
+				MapService.extractsFor(player),
 				MapService.layout().extractionRadius
 			) ~= nil
 		end
@@ -408,6 +506,11 @@ function RaidService:Start()
 			showAgain()
 		end
 	end)
+
+	RaidTicketService.onTicket(function()
+		refreshRaidMode()
+	end)
+	refreshRaidMode()
 
 	task.spawn(function()
 		local last = os.clock()

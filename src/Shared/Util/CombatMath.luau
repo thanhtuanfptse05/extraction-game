@@ -322,21 +322,25 @@ end
 -- `sourceSide`, `targetSide`: phe ("player" | "enemy" | "dummy"), nil khi không rõ.
 -- `sourceFaction`, `targetFaction`: phe con của kẻ địch ("soldier" | "monster", GĐ5.1 CX-024): hai phe khác nhau
 -- được đánh nhau hạn chế theo D-008; cùng phe hoặc không ghi phe con thì không làm hại nhau.
+-- `raidMode`: "pve" | "pvp" (thiếu coi như "pve"). `sameSquad`: hai người chơi cùng tổ đội (CX-026: tắt hẳn bắn nhầm đồng đội).
 function CombatMath.canDamage(
 	place: string?,
 	self: boolean,
 	sourceSide: string?,
 	targetSide: string?,
 	sourceFaction: string?,
-	targetFaction: string?
+	targetFaction: string?,
+	raidMode: string?,
+	sameSquad: boolean?
 ): boolean
 	if self or place == "base" then
 		return false
 	end
-	-- PvE (GĐ3.5, D-023, D-051): người chơi không gây sát thương cho nhau; mọi người trong một server trận PvE là một
-	-- tổ đội. PvP (GĐ7) sẽ thêm chế độ trận vào đây.
 	if sourceSide == "player" and targetSide == "player" then
-		return false
+		if raidMode ~= "pvp" then
+			return false
+		end
+		return sameSquad ~= true
 	end
 	if sourceSide == "enemy" and targetSide == "enemy" then
 		return sourceFaction ~= nil and targetFaction ~= nil and sourceFaction ~= targetFaction

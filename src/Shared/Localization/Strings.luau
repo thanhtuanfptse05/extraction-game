@@ -3359,6 +3359,9 @@ end
 for key, entry in require("./EnemyStrings") do
 	Strings[key] = entry
 end
+for key, entry in require("./PvpStrings") do
+	Strings[key] = entry
+end
 
 for key, entry in require("./RoomMechanicsStrings") do
 	Strings[key] = entry

@@ -104,6 +104,19 @@ local Attributes = {
 	RewardTier = "RewardTier", -- "normal" | "elite" | "boss" (TẠM)
 	RewardXp = "RewardXp", -- XP thưởng khi hạ (TẠM)
 	IsBoss = "IsBoss", -- true nếu là Trùm (khung chờ thiết kế Trùm sau)
+	-- GĐ7 · Khung cơ chế PvP (CX-026, D-023, D-026, D-027).
+	-- Nền tảng thiết bị đặt trên Player: "pc" | "mobile". Đặt: PvpQueueService.
+	Platform = "Platform",
+	-- Chế độ trận hiện tại đặt trên ReplicatedStorage: "pve" | "pvp". Đặt: RaidService.
+	RaidMode = "RaidMode",
+	-- Thời điểm hết giờ trận PvP (workspace:GetServerTimeNow) đặt trên ReplicatedStorage. Đặt: RaidService.
+	PvpEndsAt = "PvpEndsAt",
+	-- Chuỗi danh sách chỉ số điểm rút riêng của tổ đội ("2,4") đặt trên Player. Đặt: MapService.
+	PvpExtractIndices = "PvpExtractIndices",
+	-- id tổ đội của xác người chơi (đồng đội không lục được, D-023). Đặt: ContainerService.
+	CorpseSquad = "CorpseSquad",
+	-- true khi nhân vật đang chạy nhanh (để máy khác phát tiếng bước chân trong PvP, D-026). Đặt: PvpController -> server.
+	Sprinting = "Sprinting",
 }
 
 return table.freeze(Attributes)

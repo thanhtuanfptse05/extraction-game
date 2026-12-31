@@ -36,6 +36,7 @@ type Data = Profile.Data
 -- Phần API của ProfileStore mà game dùng. Wally chỉ tạo file chuyển tiếp nên kiểu của thư viện
 -- không đi qua được; khai báo lại đúng chữ ký trong ProfileStore.luau (bản 1.0.3).
 type Session = {
+	MessageHandler: (self: Session, fn: (any, () -> ()) -> ()) -> (),
 	Data: Data,
 	IsActive: (self: Session) -> boolean,
 	Save: (self: Session) -> (),
@@ -45,6 +46,7 @@ type Session = {
 	OnSessionEnd: { Connect: (self: any, listener: () -> ()) -> any },
 }
 type StoreApi = {
+	MessageAsync: (self: StoreApi, key: string, message: any) -> boolean,
 	Name: string,
 	StartSessionAsync: (self: StoreApi, key: string, params: { Cancel: () -> boolean }) -> Session?,
 }
@@ -129,6 +131,19 @@ local function useMock(): boolean
 		end
 	end
 	return mock
+end
+
+-- Chuyển thông báo bền theo hồ sơ, kể cả khi người chơi đang ngoại tuyến.
+function DataService.postMessage(userId: number, message: any): boolean
+	local target = if useMock() then store.Mock else store
+	return target:MessageAsync(Profile.key(Config, userId), message)
+end
+
+function DataService.onMessage(player: Player, callback: (any, () -> ()) -> ())
+	local session = sessions[player]
+	if session and session:IsActive() then
+		session:MessageHandler(callback)
+	end
 end
 
 local function load(player: Player)

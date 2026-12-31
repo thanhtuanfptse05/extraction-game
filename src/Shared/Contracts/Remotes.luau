@@ -368,6 +368,15 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "sourcePos: Vector3", "amount: number" },
 	},
+
+	-- GĐ7 · Khung cơ chế PvP (CX-026, D-023, D-026, D-027, D-060, D-073).
+	-- Client báo thiết bị để tách hàng chờ PC và điện thoại; server vẫn chuẩn hóa về "pc" | "mobile".
+	SetPlatform = { direction = "toServer", args = { 'platform: "pc" | "mobile"' }, rate = 2 },
+	-- Hàng chờ PvP ở căn cứ: vào hàng chờ (sau khi đã đứng bãi xe bật Sẵn sàng), hủy bất cứ lúc nào.
+	PvpQueueJoin = { direction = "toServer", args = {}, rate = 2 },
+	PvpQueueLeave = { direction = "toServer", args = {}, rate = 2 },
+	PvpQueueState = { direction = "toClient", args = { "state: PvpQueueStatus?" } },
+	-- Báo trạng thái chạy nhanh trong trận PvP để máy khác phát tiếng bước chân 3D (D-026).
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.
