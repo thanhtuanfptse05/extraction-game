@@ -334,8 +334,7 @@ function Cell.create(options: Options): Cell
 	local countLabel = Label.create({
 		name = "Count",
 		style = "count",
-		color = Color3.fromHex(Tokens.color.white),
-		outline = true,
+		color = Color3.fromHex(Tokens.color.cellText),
 		xAlign = Enum.TextXAlignment.Right,
 		parent = face,
 	})
@@ -637,7 +636,7 @@ function Cell.create(options: Options): Cell
 		local wear = if current then current.wear else nil
 		countLabel.setColor(
 			Color3.fromHex(
-				if wear == "broken" then WEAR_BROKEN elseif wear == "low" then WEAR_LOW else Tokens.color.white
+				if wear == "broken" then WEAR_BROKEN elseif wear == "low" then WEAR_LOW else Tokens.color.cellText
 			)
 		)
 		crack.Visible = wear == "broken"
@@ -652,6 +651,7 @@ function Cell.create(options: Options): Cell
 		end
 		chip.Visible = chipNumber ~= nil
 		if chipNumber then
+			chipLabel.setColor(Color3.fromHex(if chipNumber == 4 then Tokens.color.white else Tokens.color.cellText))
 			chipLabel.setValue(Text.number(chipNumber))
 			Cell.paint(chip, if current and current.chipColors then current.chipColors else { Color3.new(1, 1, 1) })
 		end

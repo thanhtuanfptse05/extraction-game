@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Kit = require(ReplicatedStorage.Shared.Config.Relief).kit
+local Art = require(script.Parent.DevCollectibleIcons)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Button = require(script.Parent.Kit.Button)
@@ -69,6 +70,7 @@ function StarterPanel.create(actions: Actions): Screen
 	local list = entries()
 
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "StarterPanel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -147,6 +149,7 @@ function StarterPanel.create(actions: Actions): Screen
 			then {
 				nameKey = def.shortKey or def.nameKey,
 				image = Spawner.icon(def.model or def.id),
+				atlasArt = Art.forItem(def.id),
 				count = if entry.count > 1 then entry.count else nil,
 				tagged = true, -- mác khóa: đồ khởi đầu
 			}

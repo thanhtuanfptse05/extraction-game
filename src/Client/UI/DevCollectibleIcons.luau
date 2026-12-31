@@ -16,6 +16,10 @@ local materials: State = { attempted = false }
 local ammunition: State = { attempted = false }
 local room: State = { attempted = false }
 local equipment: State = { attempted = false }
+local gearIcons: State = { attempted = false }
+local gunIcons: State = { attempted = false }
+local GearData = require(script.Parent.BagGearIconData)
+local GunData = require(script.Parent.BagGunIconData)
 local shop: State = { attempted = false }
 local ShopData = require(script.Parent.DevShopIconData)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -30,6 +34,17 @@ for _, entry in Items.shopEntries do
 	end
 end
 
+for id in GunData.byCode do
+	byItem[id] = id
+end
+for id in GearData.byCode do
+	byItem[id] = id
+end
+for id, def in Items.byId do
+	if def.model and GearData.byCode[def.model] then
+		byItem[id] = def.model
+	end
+end
 export type Art = { content: Content, offset: Vector2, size: Vector2 }
 
 local function artFor(code: string): Art?
@@ -39,15 +54,19 @@ local function artFor(code: string): Art?
 	local isMaterialOrCash = string.match(code, "^[MN]%d+$") ~= nil
 	local isAmmo = string.sub(code, 1, 5) == "ammo_"
 	local gear = string.match(code, "^[a-z]") ~= nil and not isAmmo
-	local data = if code == "ui_room_bench"
-		then require(script.Parent.DevRoomIconData)
+	local data = if GunData.byCode[code]
+		then GunData
+		elseif GearData.byCode[code] then GearData
+		elseif code == "ui_room_bench" then require(script.Parent.DevRoomIconData)
 		elseif gear then require(script.Parent.DevEquipmentIconData)
 		elseif isAmmo then require(script.Parent.DevAmmoIconData)
 		elseif isMaterialOrCash then require(script.Parent.DevMaterialIconData)
 		elseif ShopData.byCode[code] ~= nil then ShopData
 		else require(script.Parent.DevCollectibleIconData)
-	local state = if code == "ui_room_bench"
-		then room
+	local state = if data == GunData
+		then gunIcons
+		elseif data == GearData then gearIcons
+		elseif code == "ui_room_bench" then room
 		elseif gear then equipment
 		elseif isAmmo then ammunition
 		elseif isMaterialOrCash then materials

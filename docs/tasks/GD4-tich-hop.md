@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 84/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 75 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 85/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 76 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -200,7 +200,7 @@ gd4-ui-quay · bản cục bộ
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 388b982 | C, hai loại rãnh, xu B, mua 148 còn 1.802 | ShopScreen, MaterialsShop, UIComponents, WindowRim, Kit, nhiệm vụ, kỹ năng, phòng khám, DEV, Settings và bộ icon | Chờ xem mẫu C đã sửa, phạm vi toàn bộ UI | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 388b982 | Chờ duyệt quầy C |
+| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 7e7b329 | Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930 | Shop, Bag, Craft, Map, HUD, Kit | 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 7e7b329 | Codex kiểm · CX-043 |
 | 15.02 | **Nút và khung** · Kiểm tra viền nút Kit, tổ đội, nút đóng, ảnh thiếu và khung hẹp. Không che nút thao tác. | Chưa đo | — | — | — | — | — | — |
 | 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | Chưa đo | — | — | — | — | — | — |
 

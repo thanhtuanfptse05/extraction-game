@@ -8,6 +8,8 @@ local TextService = game:GetService("TextService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
 local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
+local Art = require(script.Parent.Parent.DevCollectibleIcons)
+local P = require(script.Parent.Parent.UITheme).Palette
 local Tokens = require(script.Parent.Parent.Kit.Tokens)
 
 export type ButtonState = "normal" | "on" | "disabled"
@@ -44,7 +46,7 @@ local FRAME_TEXT = Color3.fromHex(Tokens.color.frameText)
 local TRACK = Color3.fromRGB(20, 24, 32)
 
 -- Nền nút theo .tbtn: trắng 22%, viền trắng 75% dày 3. Đang bật sáng hơn; không dùng được mờ 45%.
-local FILL = { normal = 0.78, on = 0.55, disabled = 0.78 }
+local FILL = { normal = 0.26, on = 0.1, disabled = 0.55 }
 local STROKE = { normal = 0.25, on = 0, disabled = 0.25 }
 local FADE = 0.55 -- phần mờ thêm khi không dùng được (còn 45%)
 
@@ -101,7 +103,7 @@ local function icon(parent: GuiObject, sizeFraction: number): (ImageLabel, TextL
 	glyph.Size = UDim2.fromScale(sizeFraction, sizeFraction)
 	glyph.TextScaled = true
 	glyph.TextColor3 = WHITE
-	glyph.Font = Enum.Font.GothamBold
+	glyph.Font = Enum.Font.BuilderSansBold
 	glyph.ZIndex = 3
 	glyph.Parent = parent
 	return image, glyph
@@ -112,7 +114,7 @@ local watched: { [ImageLabel]: TextLabel } = {}
 local checking = false
 
 local function refreshIcon(image: ImageLabel, glyph: TextLabel)
-	local fallback = image.Image == "" or not image.IsLoaded
+	local fallback = image.ImageRectSize == Vector2.zero and (image.Image == "" or not image.IsLoaded)
 	if glyph.Visible ~= fallback then
 		glyph.Visible = fallback
 	end
@@ -136,6 +138,12 @@ local function bindIcon(image: ImageLabel, glyph: TextLabel): (string) -> ()
 		end)
 	end
 	return function(name: string)
+		if Art.apply(image, "ui_touch_" .. name) then
+			glyph.Visible = false
+			return
+		end
+		image.ImageRectSize = Vector2.zero
+		image.ImageRectOffset = Vector2.zero
 		glyph.Text = GLYPHS[name] or ""
 		image.Image = (Config.icons :: any)[name] or ""
 		refreshIcon(image, glyph)
@@ -225,7 +233,7 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	hit.Name = "Hit"
 	hit.Text = ""
 	hit.AutoButtonColor = false
-	hit.BackgroundColor3 = WHITE
+	hit.BackgroundColor3 = P.ChassisBg
 	hit.Size = UDim2.fromScale(1, 1)
 	hit.ZIndex = 2
 	hit.Selectable = false
@@ -261,9 +269,8 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 	badge.Name = "Badge"
 	badge.BackgroundColor3 = OUTLINE
 	badge.TextColor3 = WHITE
-	badge.TextStrokeColor3 = OUTLINE
-	badge.TextStrokeTransparency = 0 -- màu cấp sáng (cấp 1 trắng) vẫn đọc được số
-	badge.Font = Enum.Font.GothamBlack
+
+	badge.Font = Enum.Font.BuilderSansExtraBold
 	badge.TextSize = 14
 	badge.AnchorPoint = Vector2.new(0.5, 0.5)
 	badge.Position = UDim2.new(1, -2, 0, 2)
@@ -282,6 +289,8 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 
 	local function setState(state: ButtonState)
 		local fade = if state == "disabled" then FADE else 0
+		hit.BackgroundColor3 = if state == "on" then P.BtnConfirm else P.ChassisBg
+		stroke.Color = if state == "on" then P.BtnSecondary else P.ChassisHighlight
 		hit.BackgroundTransparency = FILL[state] + (1 - FILL[state]) * fade
 		stroke.Transparency = STROKE[state] + (1 - STROKE[state]) * fade
 		image.ImageTransparency = fade
@@ -313,7 +322,6 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 			-- Màu cấp sáng (cấp 1 trắng, cấp 5 vàng) thì chữ tối (chạy thử lần 3: trắng trên trắng khó đọc).
 			local light = 0.299 * fill.R + 0.587 * fill.G + 0.114 * fill.B > 0.6
 			badge.TextColor3 = if light then OUTLINE else WHITE
-			badge.TextStrokeTransparency = if light then 1 else 0
 		end,
 		setIcon = function(iconName2: string)
 			setIcon(iconName2)
@@ -328,7 +336,7 @@ end
 
 local CHIP_TEXT = 12
 local CHIP_PAD = 9
-local CHIP_FONT = Enum.Font.GothamBold
+local CHIP_FONT = Enum.Font.BuilderSansBold
 
 -- Nhãn chữ kem cạnh nút (bản vẽ: chip "Cầm máu", "Mở thùng"): mép phải nhãn chạm điểm neo, cao 22, bo tròn,
 -- viền xám, viền đỏ khi gấp. Rộng theo độ dài chữ (đo bằng TextService), không cắt, không co chữ. Chạy thử 22/12:

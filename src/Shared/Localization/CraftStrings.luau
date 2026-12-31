@@ -26,6 +26,8 @@ return {
 		en = "To backpack. Overflow goes to the delivery box.",
 		vi = "Vào balo. Phần không vừa vào hòm nhận đồ.",
 	},
+	["craft.make_one"] = { en = "Craft 1 batch", vi = "Chế 1 lượt" },
+	["craft.salvage_one"] = { en = "Salvage 1 batch", vi = "Tách 1 lượt" },
 	["craft.make"] = { en = "Craft {n} batches", vi = "Chế {n} lượt" },
 	["craft.salvage"] = { en = "Salvage {n} batches", vi = "Tách {n} lượt" },
 	["craft.per_batch"] = { en = "Per batch", vi = "Mỗi lượt" },

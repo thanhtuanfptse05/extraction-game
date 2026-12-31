@@ -57,3 +57,15 @@ Quầy là mẫu HTML tương tác. Thanh chuyển màn chỉ dành cho duyệt 
 Đã bấm thử tăng số lượng, thêm giỏ, mua bằng ví giả, đổi trang, đóng và mở lại, tải bảy ảnh ở 1344 × 756 và 844 × 390 trong Chromium. Ví còn 1.870 sau mua 4 sắt vụn. Màn hẹp mới thu theo tỉ lệ để xem, chưa kiểm vùng chạm thật.
 
 Lượt này chỉ sửa tài liệu, phiếu và docs/design/GD4/ui15. Sau duyệt mới ghép Kit, Theme, ShopScreen và icon trong src/Client/UI cùng các chuỗi liên quan trong src/Shared/Localization. Chưa đổi mã game, chưa chạy Studio cho 15.01. Mốc nền 75af284.
+
+## Triển khai theo CX-066
+
+Đã duyệt [mẫu C và đồng xu B](bang-chung/GD4-15.01/ShopB.jpg) cùng [hai kiểu viền](bang-chung/GD4-15.01/BothRims.jpg). Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md). Đối chiếu nhánh ui-quay, sửa src/Client, khóa dịch và kiểm thử UI. Giữ giao dịch, giới hạn, dữ liệu và phím. Studio chỉ dùng bản sao kho giả, không publish.
+
+## 31/12/2026, 13:10 · Codex kiểm · CX-043
+
+Nền 7e7b329. Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930. 904/904, StyLua, Selene, 2 build đúng vai, 1726 khóa. Studio báo TexturePack PBR. Không dùng dữ liệu thật.
+
+15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng.
+
+[BagC](bang-chung/GD4-15.01/BagC.jpg) · [BuyerC](bang-chung/GD4-15.01/BuyerC.jpg) · [WeaponsC](bang-chung/GD4-15.01/WeaponsC.jpg) · [BenchC](bang-chung/GD4-15.01/BenchC.jpg) · [MapC](bang-chung/GD4-15.01/MapC.jpg) · [DevBase](bang-chung/GD4-15.01/DevBase.jpg)

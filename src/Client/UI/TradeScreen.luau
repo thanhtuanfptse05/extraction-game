@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local U = require(script.Parent.UIComponents)
 local TradeConfig = require(ReplicatedStorage.Shared.Config.Trade)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Icons = require(ReplicatedStorage.Shared.Models.Icons)
@@ -190,10 +191,8 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		root.AnchorPoint = Vector2.new(0.5, 0.5)
 		root.Position = UDim2.fromScale(0.5, 0.5)
 		root.Size = UDim2.fromOffset(winW, winH)
-		root.BackgroundColor3 = C.chassis
-		root.BorderSizePixel = 0
-		corner(root, 10)
-		stroke(root, C.edgeDark, 3)
+		root.BackgroundTransparency = 1
+		U.Chassis(root, winW, winH + 12).Position = UDim2.fromOffset(0, -12)
 		root.Parent = backdrop
 
 		local header = Instance.new("Frame")

@@ -1,27 +1,5 @@
 --!strict
--- Màn túi đồ và lục đồ (GĐ1.1). Dựng theo bản vẽ GĐ1.6 Tuán duyệt 20/12/2026 (docs/design/GD1/, khung ba cột
--- phương án A): bản 1a, 1b (túi đồ, các trạng thái), 1c (điện thoại, chữ dài), 2a, 2b (lục đồ), 6 (túi ngực và
--- ngăn dùng nhanh). Số đo theo docs/design/GD1/nguon/common.js (col1, col2, itemCard).
--- Máy tính, 1600 × 900 ở UIScale 1: ba bảng cùng cao, cách nhau 14, cách đỉnh 100, nằm giữa màn.
---   * Cột 1 (trang bị mặc trên người): lưới ô 110, mũ trên giáp ở giữa, súng 1 (226 × 110) với dao bên phải,
---     súng 2 dưới súng 1; thanh trọng lượng ở chân cột.
---   * Cột 2: túi ngực (ô túi 100 và lưới ngăn dùng nhanh 4 cột, phím 4..7 rồi 8, 9, 0), balo (ô balo 100 và lưới
---     5 cột, cả cột cuộn khi balo to), ô an toàn (hình hộp và 2 ô). Mỗi khu có tiêu đề và số đếm.
---   * Cột 3: vật đang lục, hoặc chỗ vứt khi không mở gì. Trang bị của xác là hàng ô gọn 62.
---   * Thẻ món mở cạnh ô vừa bấm, mũi nhọn chỉ vào ô: món ở cột 1, 2 mở sang phải, món ở cột 3 mở sang trái.
---     Bấm chỗ khác hoặc Esc thì thẻ đóng.
---   * Không có hàng ngăn dùng nhanh ở đáy màn: ngăn nằm ở cột 2. Muốn dùng nhanh thì kéo món vào ngăn, hoặc
---     nhấp đúp món dùng được trong balo (Tuán chốt 20/12).
---   * Dưới trái là dòng phím (chỉ khi có bàn phím), trên phải nút Đóng.
--- Điện thoại (màn hẹp hơn 1100 sau UIScale): hai bảng. Bảng trái cuộn dọc: cột 1 rồi cột 2, ô túi ngực và ô balo
--- thu còn 62, lưới balo 4 cột. Bảng phải là cột 3.
--- Căn cứ (GĐ2.1; bản vẽ GĐ2.6 bảng 1a, 1b đã duyệt 22/12/2026, docs/design/GD2/):
---   * Không vứt đồ ra đất: cột 3 khi không mở gì là thùng rác (khung lớn, bảng 1b ô 1); khi đang mở rương kho hay
---     hòm nhận đồ thì là dải thùng rác dưới cùng cột 3 (bảng 1a chú thích 4). Thả món vào thì hiện hộp hỏi lại
---     (UI/TrashDialog), đồng ý mới xóa. Nút Vứt trên thẻ món thành Xóa, cũng hỏi lại.
---   * Rương kho là lưới ô cố định (ContainerView.cells): món nằm đúng ô của nó (`items` là bảng thưa khóa số ô),
---     kéo vào ô trống nào thì nằm ở ô đó, số "đã dùng / tổng ô"; không có nút Lấy hết.
---   * Hòm nhận đồ chỉ lấy ra (ContainerView.takeOnly): ô báo đỏ khi kéo đồ vào, dòng "Chỉ lấy ra", nút Nhận hết.
+
 -- Màn không đổi túi đồ: mọi thao tác báo Controller (callbacks), server làm và gửi túi đồ mới về.
 
 local CollectionService = game:GetService("CollectionService")
@@ -45,12 +23,15 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local BagDrag = require(script.Parent.BagDrag)
 local InputMode = require(script.Parent.InputMode)
-local KeyLabel = require(script.Parent.KeyLabel)
+local Panels = require(script.Parent.BagPanels)
+local BagCell = require(script.Parent.BagCell)
+local U = require(script.Parent.UIComponents)
+local Theme = require(script.Parent.UITheme)
 local BagInfo = require(script.Parent.BagInfo)
 local BagAttachments = require(script.Parent.BagAttachments)
 local DevCollectibleIcons = require(script.Parent.DevCollectibleIcons)
 local GunPreview = require(script.Parent.GunPreview)
-local Bar = require(script.Parent.Kit.Bar)
+
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
@@ -132,33 +113,18 @@ type Slot = { cell: Cell.Cell, target: Target }
 
 local CELL = Tokens.size.cell -- 62
 local CELL_GAP = Tokens.size.cellGap -- 6
-local PANEL_INSET = (Tokens.size.stroke + Tokens.size.panelPadding) * 2 -- viền và đệm hai bên bảng
 
 local function gridWidth(columns: number): number
 	return columns * CELL + (columns - 1) * CELL_GAP
 end
 
-local EQUIP_CELL = 110 -- ô vuông cột 1
-local GUN_WIDTH = EQUIP_CELL * 2 + CELL_GAP -- 226: ô súng rộng bằng hai ô vuông
-local COL1_CONTENT = EQUIP_CELL * 3 + CELL_GAP * 2 -- 342
-local BOX = 100 -- ô túi ngực, ô balo, hình hộp ô an toàn (máy tính); điện thoại 62
-local ROW_GAP = 12 -- giữa ô túi hay ô balo và lưới bên phải
-local POUCH_COLUMNS = 4
-local BAG_COLUMNS = 5
-local BAG_COLUMNS_COMPACT = 4
-local COL2_CONTENT = BOX + ROW_GAP + gridWidth(BAG_COLUMNS) -- 446
-local COL3_CONTENT = 386 -- bảng 420 như bản vẽ
-local COL3_CONTENT_COMPACT = gridWidth(BAG_COLUMNS) -- 334
 local CONTAINER_COLUMNS = 5
-local GAP = 14
-local TOP = 100
-local BOTTOM = 80 -- chỗ cho dòng phím
-local PANEL_MAX = 640
-local PANEL_MIN = 280
+local PANEL_MAX = Panels.Height
+
 local CARD_WIDTH = 296
 local ARROW = 14 -- mũi nhọn của thẻ món
 local ARROW_AT = 45 -- tâm mũi nhọn cách đỉnh thẻ (bản vẽ: 34 + nửa mũi 11)
-local FIT_MARGIN = 6 -- khe tối thiểu giữa hàng bảng và mép màn (TẠM)
+
 -- Hình của thẻ theo loại vật chứa (thuộc tính ContainerKind do RoomService đặt; bản vẽ GĐ2.6-1a chú thích 1, 1b ô 4).
 local TAB_ICONS: { [string]: RoomIcon.Name } = { chest = "chest", mailbox = "mail", rack = "rack" }
 local TAB_ICON = 22
@@ -166,23 +132,11 @@ local ZONE_FILL = "#BFE8A8" -- nền xanh nhạt của chỗ thả đang sáng (
 local ZONE_FILL_TRANSPARENCY = 0.35
 local COMPACT_BELOW = 1100 -- bề rộng (sau UIScale) dưới mức này thì dùng bố cục điện thoại
 local DOUBLE_CLICK = 0.35
--- Cột 1 theo hình Tuán vẽ (lưới 3 cột ô 110, khe 6): vị trí (cột, hàng) và cỡ theo số ô.
-local EQUIP_LAYOUT: { { slot: string, column: number, row: number, wide: boolean } } = {
-	{ slot = "head", column = 2, row = 1, wide = false },
-	{ slot = "armor", column = 2, row = 2, wide = false },
-	{ slot = "gun1", column = 1, row = 3, wide = true },
-	{ slot = "melee", column = 3, row = 3, wide = false },
-	{ slot = "gun2", column = 1, row = 4, wide = true },
-}
+
 -- Trang bị của xác ở cột 3: hàng ô gọn 62 (bản vẽ 2a chú thích 2), hai súng ở hàng dưới.
 local BODY_TOP = { "head", "armor", "rig", "backpack", "melee" }
 local BODY_GUNS = { "gun1", "gun2" }
 local WEAR_KINDS = { armor = true, helmet = true, headgear = true, backpack = true, rig = true }
--- Màu thanh trọng lượng theo bốn mức (bản vẽ 1b khung 6): trắng, vàng, cam, đỏ.
-local WEIGHT_COLORS = { Tokens.bar.weight, Tokens.bar.stamina, Tokens.bar.hunger, Tokens.bar.health }
-local SAFE_ICON = "#6A6055" -- hình hộp ô an toàn (chỉ để thẳng hàng, không bấm được)
-local SAFE_ICON_LATCH = "#F6E3A6"
-local SAFE_ICON_TRANSPARENCY = 0.55
 
 local BagScreen = {}
 
@@ -317,8 +271,7 @@ local function header(parent: Instance, order: number, titleKey: string?): (Labe
 		name = "Title",
 		style = "heading",
 		key = titleKey,
-		color = Color3.fromHex(Tokens.color.white),
-		outline = true,
+		color = Color3.fromHex(Tokens.color.frameText),
 		parent = row,
 	})
 	title.instance.LayoutOrder = 1
@@ -331,19 +284,6 @@ local function header(parent: Instance, order: number, titleKey: string?): (Labe
 	})
 	note.instance.LayoutOrder = 2
 	return title, note
-end
-
--- Vạch ngăn 2 px giữa các khu của cột 2 (bản vẽ: .sec7 border-top).
-local function divider(parent: Instance, order: number): Frame
-	local line = Instance.new("Frame")
-	line.Name = "Divider"
-	line.LayoutOrder = order
-	line.Size = UDim2.new(1, 0, 0, 2)
-	line.BackgroundColor3 = Color3.fromHex(Tokens.color.frameLine)
-	line.BackgroundTransparency = Tokens.color.frameLineTransparency
-	line.BorderSizePixel = 0
-	line.Parent = parent
-	return line
 end
 
 -- Bảng có nội dung cuộn dọc; thanh cuộn nằm trong lề phải của bảng nên không che ô.
@@ -371,66 +311,9 @@ local function scrollingPanel(name: string, width: number, parent: Instance): (P
 	return panel, scroller
 end
 
--- Hình hộp trang trí bên trái hai ô an toàn (bản vẽ 1a chú thích 7): thân, quai, khóa, mờ 55%.
-local function safeIcon(parent: Instance): Frame
-	local holder = Instance.new("Frame")
-	holder.Name = "SafeIcon"
-	holder.LayoutOrder = 1
-	holder.Size = UDim2.fromOffset(BOX, CELL)
-	holder.BackgroundTransparency = 1
-	holder.Parent = parent
-	local box = Instance.new("Frame")
-	box.Name = "Box"
-	box.AnchorPoint = Vector2.new(0.5, 0.5)
-	box.Position = UDim2.fromScale(0.5, 0.5)
-	box.Size = UDim2.fromOffset(52, 40)
-	box.BackgroundTransparency = 1
-	box.Parent = holder
-	local handle = Instance.new("Frame")
-	handle.Name = "Handle"
-	handle.AnchorPoint = Vector2.new(0.5, 0)
-	handle.Position = UDim2.fromScale(0.5, 0)
-	handle.Size = UDim2.fromOffset(16, 12)
-	handle.BackgroundTransparency = 1
-	handle.Parent = box
-	local handleCorner = Instance.new("UICorner")
-	handleCorner.CornerRadius = UDim.new(0, 4)
-	handleCorner.Parent = handle
-	local handleStroke = Instance.new("UIStroke")
-	handleStroke.Color = Color3.fromHex(SAFE_ICON)
-	handleStroke.Thickness = 3
-	handleStroke.Transparency = SAFE_ICON_TRANSPARENCY
-	handleStroke.Parent = handle
-	local body = Instance.new("Frame")
-	body.Name = "Body"
-	body.AnchorPoint = Vector2.new(0.5, 1)
-	body.Position = UDim2.fromScale(0.5, 1)
-	body.Size = UDim2.fromOffset(46, 29)
-	body.BackgroundColor3 = Color3.fromHex(SAFE_ICON)
-	body.BackgroundTransparency = SAFE_ICON_TRANSPARENCY
-	body.BorderSizePixel = 0
-	body.Parent = box
-	local bodyCorner = Instance.new("UICorner")
-	bodyCorner.CornerRadius = UDim.new(0, 6)
-	bodyCorner.Parent = body
-	local latch = Instance.new("Frame")
-	latch.Name = "Latch"
-	latch.AnchorPoint = Vector2.new(0.5, 0.5)
-	latch.Position = UDim2.fromScale(0.5, 0.5)
-	latch.Size = UDim2.fromOffset(9, 9)
-	latch.BackgroundColor3 = Color3.fromHex(SAFE_ICON_LATCH)
-	latch.BackgroundTransparency = SAFE_ICON_TRANSPARENCY
-	latch.BorderSizePixel = 0
-	latch.Parent = body
-	local latchCorner = Instance.new("UICorner")
-	latchCorner.CornerRadius = UDim.new(0, 2)
-	latchCorner.Parent = latch
-	return holder
-end
-
 -- Hình thùng rác (bản vẽ GĐ2.6 bảng 1): nắp, quai, thân có ba vạch. `scale` 1 là cỡ khung lớn (48 × 56).
 local function trashIcon(parent: Instance, order: number, scale: number): Frame
-	local color = Color3.fromHex(Tokens.color.frameTextDim)
+	local color = Theme.Palette.TextMutedDark
 	local holder = Instance.new("Frame")
 	holder.Name = "TrashIcon"
 	holder.LayoutOrder = order
@@ -499,8 +382,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local backdrop = Instance.new("Frame")
 	backdrop.Name = "Backdrop"
 	backdrop.Size = UDim2.fromScale(1, 1)
-	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
-	backdrop.BackgroundTransparency = 0.5
+	backdrop.BackgroundColor3 = Theme.Palette.ChassisBg
+	backdrop.BackgroundTransparency = 0.87
+
 	backdrop.BorderSizePixel = 0
 	backdrop.Parent = gui
 
@@ -510,28 +394,26 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	root.BackgroundTransparency = 1
 	root.Parent = gui
 
-	-- Ba bảng nằm giữa màn.
+	local overlay = Instance.new("Frame")
+	overlay.Name = "Inventory"
+	overlay.BackgroundTransparency = 1
+	overlay.AnchorPoint = Vector2.new(0.5, 0.5)
+	overlay.Position = UDim2.fromScale(0.5, 0.5)
+	overlay.Size = UDim2.fromOffset(Panels.Width, Panels.Height)
+	overlay.Parent = root
+	local rowFit = Instance.new("UIScale")
+	rowFit.Parent = overlay
 	local row = Instance.new("Frame")
 	row.Name = "Panels"
-	row.AnchorPoint = Vector2.new(0.5, 0)
-	row.Position = UDim2.new(0.5, 0, 0, TOP)
 	row.BackgroundTransparency = 1
-	row.AutomaticSize = Enum.AutomaticSize.XY
-	row.Size = UDim2.fromOffset(0, 0)
-	row.Parent = root
-	listLayout(row, GAP, true)
-	-- Màn hẹp hơn hai bảng (điện thoại 749 x 388, chạy thử 22/12: tràn khoảng 5 px mỗi bên) thì thu cả hàng bảng.
-	local rowFit = Instance.new("UIScale")
-	rowFit.Name = "Fit"
-	rowFit.Parent = row
-
-	local col1Panel, col1Scroll = scrollingPanel("Equipment", COL1_CONTENT + PANEL_INSET, row)
-	col1Panel.instance.LayoutOrder = 1
-	local col2Panel, col2Scroll = scrollingPanel("Bag", COL2_CONTENT + PANEL_INSET, row)
-	col2Panel.instance.LayoutOrder = 2
-	local col3Panel, col3Scroll = scrollingPanel("Other", COL3_CONTENT + PANEL_INSET, row)
+	row.Size = UDim2.fromScale(1, 1)
+	row.Parent = overlay
+	listLayout(row, Panels.Gap, true)
+	local panels = Panels.create(row, overlay)
+	local col3Panel, col3Scroll = scrollingPanel("Other", 374, row)
 	col3Panel.instance.LayoutOrder = 3
-	local scrollers = { col1Scroll, col2Scroll, col3Scroll }
+	col3Panel.instance.Visible = false
+	local scrollers = { panels.quick, panels.pack, col3Scroll }
 
 	-- Lớp trên cùng: thẻ món, bóng món đang kéo, bảng tách.
 	local layer = Instance.new("Frame")
@@ -588,8 +470,15 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			stroke.Color = Color3.fromHex(if on then "#3FC23F" else Tokens.color.frameTextDim)
 			stroke.Thickness = if on then 4 else 2
 			local zoneFrame = fills[stroke]
-			zoneFrame.BackgroundColor3 = Color3.fromHex(ZONE_FILL)
-			zoneFrame.BackgroundTransparency = if on then ZONE_FILL_TRANSPARENCY else 1
+			if zoneFrame == panels.well and not on then
+				zoneFrame.BackgroundColor3 = Theme.Palette.TrayWellBg
+				zoneFrame.BackgroundTransparency = 0
+				stroke.Color = Theme.Palette.TrayWellBorder
+				stroke.Thickness = 1
+			else
+				zoneFrame.BackgroundColor3 = Color3.fromHex(ZONE_FILL)
+				zoneFrame.BackgroundTransparency = if on then ZONE_FILL_TRANSPARENCY else 1
+			end
 		end
 	end
 
@@ -758,7 +647,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		key: any,
 		pouch: boolean?
 	): Slot
-		local cell = Cell.create({ name = name, width = width, height = height, pouch = pouch, parent = parent })
+		local cell =
+			BagCell.create({ name = name, width = width or CELL, height = height, pouch = pouch, parent = parent })
 		local target: Target = { kind = "cell", area = area, key = key, active = true }
 		targetsOf[target] = cell
 		drag.register(cell.instance, target, true)
@@ -788,7 +678,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	-- Bảo đảm `pool` có ít nhất `count` ô trong `holder`; ô thừa ẩn đi.
 	local function ensure(pool: { Slot }, count: number, holder: Instance, area: Area, prefix: string, pouch: boolean?)
 		for index = #pool + 1, count do
-			local made = makeSlot(`{prefix}{index}`, holder, nil, nil, area, index, pouch)
+			local side = if area == "quick" or area == "cell" then 56 else CELL
+			local made = makeSlot(`{prefix}{index}`, holder, side, side, area, index, pouch)
+			if area == "quick" then
+				made.cell.instance.Position = UDim2.fromOffset(8 + (index - 1) * 67, 8)
+			elseif area == "cell" then
+				made.cell.instance.Position =
+					UDim2.fromOffset(116 + (index - 1) % 4 * 67, 9 + math.floor((index - 1) / 4) * 65)
+			end
 			made.cell.instance.LayoutOrder = index
 			pool[index] = made
 		end
@@ -799,127 +696,29 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 	end
 
-	-- Hàng tiêu đề và một hàng ô (ô túi hay ô balo bên trái, lưới bên phải), như .srow7 của bản vẽ.
-	local function sideRow(parent: Instance, order: number): Frame
-		local holder = Instance.new("Frame")
-		holder.Name = "Row"
-		holder.LayoutOrder = order
-		holder.BackgroundTransparency = 1
-		holder.Size = UDim2.fromScale(1, 0)
-		holder.AutomaticSize = Enum.AutomaticSize.Y
-		holder.Parent = parent
-		local layout = listLayout(holder, ROW_GAP, true)
-		layout.VerticalAlignment = Enum.VerticalAlignment.Top
-		return holder
-	end
-
-	-- Cột 1: trang bị mặc trên người (bản vẽ 1a chú thích 1). Điện thoại: khối này chuyển lên đầu bảng trái.
-	local equipBlock = frame("EquipBlock", 1, col1Scroll)
-	listLayout(equipBlock, size.panelHeaderGap)
-	header(equipBlock, 1, "loot.equipment")
-	local equipGrid = Instance.new("Frame")
-	equipGrid.Name = "Grid"
-	equipGrid.LayoutOrder = 2
-	equipGrid.BackgroundTransparency = 1
-	equipGrid.Size = UDim2.fromOffset(COL1_CONTENT, EQUIP_CELL * 4 + CELL_GAP * 3)
-	equipGrid.Parent = equipBlock
 	local ownEquip: { [string]: Slot } = {}
-	for _, place in EQUIP_LAYOUT do
-		local width = if place.wide then GUN_WIDTH else EQUIP_CELL
-		local made = makeSlot(place.slot, equipGrid, width, EQUIP_CELL, "equip", place.slot)
-		made.cell.instance.Position =
-			UDim2.fromOffset((place.column - 1) * (EQUIP_CELL + CELL_GAP), (place.row - 1) * (EQUIP_CELL + CELL_GAP))
-		ownEquip[place.slot] = made
+	for name, pos in panels.slots do
+		local made = makeSlot(name, panels.left, pos[3], 90, "equip", name)
+		made.cell.instance.Position = UDim2.fromOffset(pos[1], pos[2])
+		ownEquip[name] = made
 	end
-
-	-- Thanh trọng lượng ở chân cột 1, đứng yên khi cột cuộn (bản vẽ 1b khung 6, bốn mức D-005).
-	local col1Footer = Instance.new("Frame")
-	col1Footer.Name = "Footer"
-	col1Footer.AnchorPoint = Vector2.new(0, 1)
-	col1Footer.Position = UDim2.fromScale(0, 1)
-	col1Footer.Size = UDim2.fromScale(1, 0)
-	col1Footer.AutomaticSize = Enum.AutomaticSize.Y
-	col1Footer.BackgroundTransparency = 1
-	col1Footer.Parent = col1Panel.content
-	local weightBlock = frame("Weight", 2, col1Footer)
-	listLayout(weightBlock, 6)
-	local weightRow = frame("Line", 1, weightBlock)
-	local weightLeft = Label.create({
-		name = "Level",
-		style = "small",
-		color = Color3.fromHex(Tokens.color.frameTextDim),
-		parent = weightRow,
-	})
-	local weightRight = Label.create({
-		name = "Value",
-		style = "small",
-		bold = true,
-		color = Color3.fromHex(Tokens.color.frameText),
-		xAlign = Enum.TextXAlignment.Right,
-		parent = weightRow,
-	})
-	weightRight.instance.AnchorPoint = Vector2.new(1, 0)
-	weightRight.instance.Position = UDim2.fromScale(1, 0)
-	local weightBar = Bar.create({ name = "Bar", color = Color3.fromHex(Tokens.bar.weight), layoutOrder = 2 })
-	weightBar.instance.Parent = weightBlock
-	local function fitCol1()
-		local scale = math.max(uiScale.Scale, 0.01)
-		local footer = col1Footer.AbsoluteSize.Y / scale
-		col1Scroll.Size = UDim2.new(1, size.panelPadding - 2, 1, -(footer + size.panelHeaderGap))
-	end
-	col1Footer:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCol1)
-	fitCol1()
-
-	-- Cột 2, khu 1: túi ngực và các ngăn dùng nhanh (bản vẽ 6 ô 1). Mọi ngăn là ô trắng như nhau.
-	local rigSection = frame("Rig", 10, col2Scroll)
-	listLayout(rigSection, size.panelHeaderGap)
-	local rigDivider = divider(rigSection, 0) -- chỉ hiện trên điện thoại, khi khu trang bị nằm phía trên
-	local _, rigNote = header(rigSection, 1, "bag.rig")
-	local rigRow = sideRow(rigSection, 2)
-	local rigBox = makeSlot("rig", rigRow, BOX, BOX, "equip", "rig")
-	rigBox.cell.instance.LayoutOrder = 1
-	local pouchGrid = grid(rigRow, 2, POUCH_COLUMNS)
+	local rigBox = makeSlot("rig", panels.rig, 94, 92, "equip", "rig")
+	rigBox.cell.instance.Position = UDim2.fromOffset(12, 12)
+	local packBox = makeSlot("backpack", panels.pack, 94, 94, "equip", "backpack")
+	packBox.cell.instance.Position = UDim2.fromOffset(9, 9)
+	local pouchGrid, bagGrid = panels.quick, panels.pack
 	local pouchSlots: { Slot } = {}
-
-	-- Khu 2: balo.
-	local packSection = frame("Backpack", 20, col2Scroll)
-	listLayout(packSection, size.panelHeaderGap)
-	divider(packSection, 0)
-	local _, bagNote = header(packSection, 1, "loot.backpack")
-	local packRow = sideRow(packSection, 2)
-	local packBox = makeSlot("backpack", packRow, BOX, BOX, "equip", "backpack")
-	packBox.cell.instance.LayoutOrder = 1
-	local bagGrid = grid(packRow, 2, BAG_COLUMNS)
 	local bagSlots: { Slot } = {}
-
-	-- Khu 3: ô an toàn (bản vẽ 1a chú thích 7): hình hộp để thẳng hàng, rồi 2 ô.
-	local safeSection = frame("Safe", 30, col2Scroll)
-	listLayout(safeSection, size.panelHeaderGap)
-	divider(safeSection, 0)
-	local _, safeNote = header(safeSection, 1, "bag.safe")
-	safeNote.setKey("bag.safe_note")
-	local safeRow = sideRow(safeSection, 2)
-	local safeBox = safeIcon(safeRow)
-	local safeCells = Instance.new("Frame")
-	safeCells.Name = "Cells"
-	safeCells.LayoutOrder = 2
-	safeCells.BackgroundTransparency = 1
-	safeCells.AutomaticSize = Enum.AutomaticSize.XY
-	safeCells.Size = UDim2.fromOffset(0, 0)
-	safeCells.Parent = safeRow
-	listLayout(safeCells, CELL_GAP, true)
 	local safeSlots: { Slot } = {}
 	for index = 1, Config.safeCells do
-		local made = makeSlot(`Safe{index}`, safeCells, nil, nil, "safe", index)
-		made.cell.instance.LayoutOrder = index
+		local made = makeSlot(`Safe{index}`, panels.safe, 56, 56, "safe", index)
+		made.cell.instance.Position = UDim2.fromOffset(3 + (index - 1) * 67, 36)
 		safeSlots[index] = made
 	end
-
-	-- Thả món lên bảng của mình (cột 1, cột 2) là cất vào balo.
 	local bagZone: Target = { kind = "zone", zone = "bag", active = true }
-	zones.bag = { frame = col2Panel.instance, target = bagZone }
-	drag.register(col1Panel.instance, bagZone, false)
-	drag.register(col2Panel.instance, bagZone, false)
+	zones.bag = { frame = panels.center, target = bagZone }
+	drag.register(panels.equip, bagZone, false)
+	drag.register(panels.center, bagZone, false)
 
 	-- Thẻ món cạnh ô vừa chọn (bản vẽ 1a chú thích 4), mũi nhọn chỉ vào ô. Máy tính có các dòng số; điện thoại
 	-- chỉ tên, trọng lượng và nút dùng được (bản 1c).
@@ -966,7 +765,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	card.instance.AutomaticSize = Enum.AutomaticSize.Y
 	card.body.AutomaticSize = Enum.AutomaticSize.Y
 	card.body.Size = UDim2.fromScale(1, 0)
-	local cardInner = CARD_WIDTH - PANEL_INSET
+	local cardInner = CARD_WIDTH - (Tokens.size.stroke + Tokens.size.panelPadding) * 2
 	local cardFull = BagInfo.create(card.content, cardInner, false, { action = onAction })
 	local cardCompact = BagInfo.create(card.content, cardInner, true, { action = onAction })
 
@@ -1062,85 +861,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	local containerZone: Target = { kind = "zone", zone = "container", active = false }
 	zones.container = { frame = col3Panel.instance, target = containerZone }
 
-	-- Chỗ vứt (không mở gì): khung viền đứt, hộp có mũi tên, chữ hướng dẫn (bản vẽ 1a chú thích 8). Ở căn cứ cùng
-	-- khung đó là thùng rác: hình thùng rác thay hộp, chữ của thùng rác (bản vẽ GĐ2.6 bảng 1b ô 1).
-	local dropZone = Instance.new("Frame")
-	dropZone.Name = "DropZone"
-	dropZone.LayoutOrder = 8
-	dropZone.BackgroundTransparency = 1
-	dropZone.Size = UDim2.new(1, 0, 0, 480)
-	dropZone.Parent = col3Scroll
-	local dropCorner = Instance.new("UICorner")
-	dropCorner.CornerRadius = UDim.new(0, size.cellCorner)
-	dropCorner.Parent = dropZone
-	local dropStroke = Instance.new("UIStroke")
-	dropStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	dropStroke.Color = Color3.fromHex(Tokens.color.frameTextDim)
-	dropStroke.Thickness = 2
-	dropStroke.Transparency = 0.2
-	dropStroke.Parent = dropZone
-	local dropInner = Instance.new("Frame")
-	dropInner.Name = "Inner"
-	dropInner.AnchorPoint = Vector2.new(0.5, 0.5)
-	dropInner.Position = UDim2.fromScale(0.5, 0.5)
-	dropInner.BackgroundTransparency = 1
-	dropInner.Size = UDim2.new(1, -40, 0, 0)
-	dropInner.AutomaticSize = Enum.AutomaticSize.Y
-	dropInner.Parent = dropZone
-	local dropList = listLayout(dropInner, 10)
-	dropList.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	local box = Instance.new("Frame")
-	box.Name = "Box"
-	box.LayoutOrder = 1
-	box.Size = UDim2.fromOffset(56, 40)
-	box.BackgroundColor3 = Color3.fromRGB(176, 128, 72)
-	box.BorderSizePixel = 0
-	box.Parent = dropInner
-	local boxCorner = Instance.new("UICorner")
-	boxCorner.CornerRadius = UDim.new(0, 6)
-	boxCorner.Parent = box
-	local boxStroke = Instance.new("UIStroke")
-	boxStroke.Color = Color3.fromHex(Tokens.color.outline)
-	boxStroke.Thickness = 3
-	boxStroke.Parent = box
-	local boxSlot = Instance.new("Frame")
-	boxSlot.Name = "Slot"
-	boxSlot.AnchorPoint = Vector2.new(0.5, 0.5)
-	boxSlot.Position = UDim2.fromScale(0.5, 0.55)
-	boxSlot.Size = UDim2.fromOffset(16, 6)
-	boxSlot.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
-	boxSlot.BorderSizePixel = 0
-	boxSlot.Parent = box
-	local bigTrash = trashIcon(dropInner, 1, 1)
-	bigTrash.Visible = false
-	local dropTitle = Label.create({
-		name = "Title",
-		key = "bag.drop_zone_title",
-		style = "body",
-		bold = true,
-		color = Color3.fromHex(Tokens.color.frameText),
-		xAlign = Enum.TextXAlignment.Center,
-		wrap = true,
-		parent = dropInner,
-	})
-	dropTitle.instance.LayoutOrder = 2
-	dropTitle.instance.AutomaticSize = Enum.AutomaticSize.Y
-	dropTitle.instance.Size = UDim2.fromScale(1, 0)
-	local dropNote = Label.create({
-		name = "Note",
-		key = "bag.drop_zone_note",
-		style = "small",
-		color = Color3.fromHex(Tokens.color.frameTextDim),
-		xAlign = Enum.TextXAlignment.Center,
-		wrap = true,
-		parent = dropInner,
-	})
-	dropNote.instance.LayoutOrder = 3
-	dropNote.instance.AutomaticSize = Enum.AutomaticSize.Y
-	dropNote.instance.Size = UDim2.fromScale(1, 0)
+	local dropZone = panels.well
+	local dropStroke = dropZone:FindFirstChildOfClass("UIStroke")
+	local bigTrash = trashIcon(dropZone, 1, 1.1)
+	bigTrash.AnchorPoint = Vector2.new(0.5, 0)
+	bigTrash.Position = UDim2.new(0.5, 0, 0, 142)
+
 	local dropTarget: Target = { kind = "zone", zone = "drop", active = true }
 	zones.drop = { frame = dropZone, stroke = dropStroke, target = dropTarget }
-	drag.register(col3Panel.instance, dropTarget, false)
 
 	-- Dải thùng rác dưới cùng cột 3 khi đang mở một vật ở căn cứ (bản vẽ GĐ2.6 bảng 1a chú thích 4).
 	local trashTarget: Target = { kind = "zone", zone = "trash", active = false }
@@ -1205,103 +933,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	zones.trashStrip = { frame = trashStrip, stroke = stripStroke, target = trashTarget }
 	drag.register(trashStrip, trashTarget, false)
 
-	-- Nút Đóng (phím Tab) trên phải (bản vẽ 1a: phải 24, trên 16).
-	local close = Button.create({
-		name = "Close",
-		variant = "neutral",
-		key = "loot.close",
-		keyHint = KeyLabel(Enum.KeyCode.Tab),
-		parent = root,
-	})
-	close.instance.AnchorPoint = Vector2.new(1, 0)
-	close.instance.Position = UDim2.new(1, -24, 0, 16)
-	close.activated:Connect(callbacks.close)
-
-	-- Dòng phím dưới trái, thẳng mép trái cột 1, chỉ khi máy có bàn phím (bản vẽ 1a chú thích 10, keyRow7).
-	local hints = Instance.new("Frame")
-	hints.Name = "Hints"
-	hints.AnchorPoint = Vector2.new(0, 1)
-	hints.Position = UDim2.new(0, 24, 1, -30)
-	hints.BackgroundTransparency = 1
-	hints.AutomaticSize = Enum.AutomaticSize.XY
-	hints.Size = UDim2.fromOffset(0, 0)
-	hints.Parent = root
-	listLayout(hints, 22, true)
-	local function keyChip(parent: Instance, order: number, key: string?, value: string?)
-		local chip = Instance.new("Frame")
-		chip.Name = "Key"
-		chip.LayoutOrder = order
-		chip.BackgroundColor3 = Color3.fromHex(Tokens.color.white)
-		chip.BorderSizePixel = 0
-		chip.AutomaticSize = Enum.AutomaticSize.XY
-		chip.Size = UDim2.fromOffset(0, 0)
-		chip.Parent = parent
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(0, size.keyChipCorner)
-		corner.Parent = chip
-		local pad = Instance.new("UIPadding")
-		pad.PaddingLeft = UDim.new(0, size.keyChipPaddingX)
-		pad.PaddingRight = UDim.new(0, size.keyChipPaddingX)
-		pad.PaddingTop = UDim.new(0, size.keyChipPaddingY)
-		pad.PaddingBottom = UDim.new(0, size.keyChipPaddingY)
-		pad.Parent = chip
-		local label = Label.create({
-			name = "Text",
-			style = "key",
-			key = key,
-			color = Color3.fromHex(Tokens.color.frameText),
-			parent = chip,
-		})
-		if value then
-			label.setValue(value)
-		end
-	end
-	local function hintText(parent: Instance, order: number, key: string?, value: string?)
-		local text = Label.create({
-			name = "Text",
-			style = "small",
-			bold = true,
-			key = key,
-			color = Color3.fromHex(Tokens.color.white),
-			outline = true,
-			drop = false,
-			parent = parent,
-		})
-		text.instance.LayoutOrder = order
-		if value then
-			text.setValue(value)
-		end
-	end
-	-- Một mục: các phím (khóa chuỗi hoặc chữ số), dấu nối giữa hai phím, rồi chữ.
-	type Chip = { key: string?, value: string? }
-	local function hintRow(order: number, chips: { Chip }, joiner: string?, textKey: string)
-		local line = Instance.new("Frame")
-		line.Name = `Hint{order}`
-		line.LayoutOrder = order
-		line.BackgroundTransparency = 1
-		line.AutomaticSize = Enum.AutomaticSize.XY
-		line.Size = UDim2.fromOffset(0, 0)
-		line.Parent = hints
-		local layout = listLayout(line, 6, true)
-		layout.VerticalAlignment = Enum.VerticalAlignment.Center
-		local at = 0
-		for index, chip in chips do
-			if index > 1 and joiner then
-				at += 1
-				hintText(line, at, nil, joiner)
-			end
-			at += 1
-			keyChip(line, at, chip.key, chip.value)
-		end
-		hintText(line, at + 1, textKey, nil)
-	end
-	hintRow(1, { { key = "bag.key.drag" } }, nil, "bag.hint.move")
-	hintRow(2, { { key = "bag.key.double_click" } }, nil, "bag.hint.quick_move")
-	hintRow(3, { { key = "bag.key.ctrl" }, { key = "bag.key.drag" } }, "+", "bag.hint.split")
-	hintRow(4, {
-		{ value = Text.number(BagView.quickKey(1)) },
-		{ value = Text.number(BagView.quickKey(Config.quickMax)) },
-	}, "…", "bag.hint.use_pouch")
+	U.Button(overlay, "Close", 1164, 546, 40, 36, "×", Theme.Button.Danger, callbacks.close, 26)
 
 	-- Ô đang hiện của một vị trí (để đặt thẻ món cạnh nó).
 	local function cellOf(ref: Ref): GuiObject?
@@ -1343,7 +975,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			if anchor:IsDescendantOf(scroller) then
 				local top = (scroller.AbsolutePosition.Y - origin.Y) / scale
 				local bottom = top + scroller.AbsoluteSize.Y / scale
-				if centerY < top or centerY > bottom then
+				local centerX = (left + right) / 2
+				local startX = (scroller.AbsolutePosition.X - origin.X) / scale
+				if
+					centerY < top
+					or centerY > bottom
+					or centerX < startX
+					or centerX > startX + scroller.AbsoluteSize.X / scale
+				then
 					hideCard()
 					return
 				end
@@ -1459,14 +1098,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			slot.cell.setSelected(sameRef(selection, { area = slot.target.area :: Area, key = slot.target.key }))
 		end
 
-		-- Cột 1 và ô túi ngực, ô balo ở cột 2: ô trống ghi tên ô và hình mờ.
+		-- Cột 1 và ô túi ngực, ô balo ở cột 2: ô trống hiện hình mờ.
 		for slot, made in ownEquip do
-			show(made, inventory.equipment[slot], `loot.slot.{slot}`, ghostOf(slot))
+			show(made, inventory.equipment[slot], nil, ghostOf(slot))
 		end
 		show(rigBox, inventory.equipment.rig, "loot.slot.rig", ghostOf("rig"))
 		show(packBox, inventory.equipment.backpack, "loot.slot.backpack", ghostOf("backpack"))
 
-		-- Ngăn dùng nhanh: số phím to giữa ngăn trống, nhỏ ở góc trên phải ngăn có đồ.
+		-- Ngăn dùng nhanh: số phím ở góc trái, thẻ khóa ở góc phải.
 		ensure(pouchSlots, current.quick, pouchGrid, "quick", "Pouch", true)
 		local pouchesUsed = 0
 		for slot = 1, current.quick do
@@ -1477,7 +1116,6 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				pouchesUsed += 1
 			end
 		end
-		rigNote.setKey("bag.pouches_used", { used = Text.number(pouchesUsed), total = Text.number(current.quick) })
 
 		local used = 0
 		for index in inventory.cells do
@@ -1485,7 +1123,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				used += 1
 			end
 		end
-		bagNote.setKey("loot.cells_used", { used = Text.number(used), total = Text.number(current.cells) })
+
 		ensure(bagSlots, current.cells, bagGrid, "cell", "Cell")
 		for index = 1, current.cells do
 			show(bagSlots[index], inventory.cells[index])
@@ -1494,13 +1132,21 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			show(made, inventory.safe[index])
 		end
 		local weight = BagView.weight(current.weight, current.capacity, Movement.tiers)
-		weightLeft.setKey("hud.weight_line", { tier = Text.get(weight.key) })
-		weightRight.setKey(
-			"hud.weight_value",
-			{ current = Text.fixed(current.weight, 1), capacity = Text.fixed(current.capacity, 1) }
+		panels.update(
+			current.atBase == true,
+			current.quick,
+			pouchesUsed,
+			current.cells,
+			used,
+			weight.key,
+			current.weight,
+			current.capacity,
+			weight.fraction,
+			if weight.level == 1
+				then Theme.Palette.AccentSelect
+				elseif weight.level == 2 then Theme.Palette.BtnSecondary
+				else Theme.Palette.BtnDanger
 		)
-		weightBar.set(weight.fraction)
-		weightBar.setColor(Color3.fromHex(WEIGHT_COLORS[weight.level] or Tokens.bar.weight))
 
 		-- Cột 3: vật đang lục hoặc chỗ vứt; ở căn cứ chỗ vứt là thùng rác, đang mở vật gì thì có dải thùng rác.
 		local container = current.container
@@ -1513,14 +1159,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		containerZone.active = open
 		dropTarget.active = container == nil and not atBase
 		trashTarget.active = atBase
-		dropZone.Visible = container == nil
-		box.Visible = not atBase
+		panels.bin.Visible = container == nil
+		col3Panel.instance.Visible = container ~= nil
 		bigTrash.Visible = atBase
-		dropTitle.setKey(if atBase then "bag.trash.zone_title" else "bag.drop_zone_title")
-		dropNote.setKey(if atBase then "bag.trash.zone_note" else "bag.drop_zone_note")
+
 		trashStrip.Visible = atBase and container ~= nil
 		local idleTarget = if atBase then trashTarget else dropTarget
-		drag.register(col3Panel.instance, if container == nil then idleTarget else containerZone, false)
+		drag.register(panels.bin, idleTarget, false)
+		drag.register(col3Panel.instance, containerZone, false)
 		containerTitle.setKey(
 			if container then container.titleKey elseif atBase then "bag.trash.title" else "container.drop_chest"
 		)
@@ -1708,54 +1354,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 	end
 
-	-- Bố cục theo bề rộng và chiều cao màn sau UIScale. Điện thoại: cột 1 chuyển lên đầu bảng trái (cột 2),
-	-- ô túi ngực và ô balo thu còn 62, lưới balo 4 cột, hình hộp ô an toàn ẩn.
 	local function layout()
 		local scale = math.max(uiScale.Scale, 0.01)
-		local width = root.AbsoluteSize.X / scale
-		local height = root.AbsoluteSize.Y / scale
+		local width, height = root.AbsoluteSize.X / scale, root.AbsoluteSize.Y / scale
 		local wasCompact = compact
-		compact = width < COMPACT_BELOW
-		local top = if compact then 56 else TOP
-		local bottom = if compact then 12 else BOTTOM
+		compact = width < COMPACT_BELOW or InputMode.touchOnly()
+		rowFit.Scale = math.max(0.01, math.min(width / 1344, height / 710))
+		panels.hints.Visible = not InputMode.touchOnly()
 
-		col1Panel.instance.Visible = not compact
-		equipBlock.Parent = if compact then col2Scroll else col1Scroll
-		weightBlock.Parent = if compact then col2Scroll else col1Footer
-		col1Footer.Visible = not compact
-		rigDivider.Visible = compact
-		local boxSize = if compact then CELL else BOX
-		rigBox.cell.setSize(boxSize, boxSize)
-		packBox.cell.setSize(boxSize, boxSize)
-		safeBox.Visible = not compact
-		local bagColumns = if compact then BAG_COLUMNS_COMPACT else BAG_COLUMNS
-		bagGrid.Size = UDim2.fromOffset(gridWidth(bagColumns), 0)
-		local col2Content = if compact
-			then math.max(COL1_CONTENT, CELL + ROW_GAP + gridWidth(BAG_COLUMNS_COMPACT))
-			else COL2_CONTENT
-		local col3Content = if compact then COL3_CONTENT_COMPACT else COL3_CONTENT
-		local widths = {
-			if compact then 0 else COL1_CONTENT + PANEL_INSET,
-			col2Content + PANEL_INSET,
-			col3Content + PANEL_INSET,
-		}
-		local total = widths[2] + widths[3] + GAP
-		if not compact then
-			total += widths[1] + GAP
-		end
-		local fit = math.min(1, (width - 2 * FIT_MARGIN) / total)
-		rowFit.Scale = fit
-		local panelHeight = math.clamp((height - top - bottom) / fit, PANEL_MIN, PANEL_MAX)
-		col1Panel.instance.Size = UDim2.fromOffset(widths[1], panelHeight)
-		col2Panel.instance.Size = UDim2.fromOffset(widths[2], panelHeight)
-		col3Panel.instance.Size = UDim2.fromOffset(widths[3], panelHeight)
-		row.Position = UDim2.new(0.5, 0, 0, top)
-
-		hints.Visible = not compact and not InputMode.touchOnly()
-		hints.Position = UDim2.new(0, math.max(24, (width - total) / 2), 1, -30)
-		close.instance.Position = UDim2.new(1, if compact then -12 else -24, 0, if compact then 8 else 16)
-		dropZone.Size = UDim2.new(1, 0, 0, math.max(160, panelHeight - 110))
-		fitCol1()
 		if compact ~= wasCompact and model and gui.Enabled then
 			render(model :: Model)
 		else

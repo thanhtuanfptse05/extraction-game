@@ -149,7 +149,7 @@ local function quickButton(parent: Instance): QuickButton
 	name.Size = UDim2.fromScale(0.8, 0.6)
 	name.TextScaled = true
 	name.TextWrapped = true
-	name.Font = Enum.Font.GothamBold
+	name.Font = Enum.Font.BuilderSansBold
 	name.TextColor3 = Color3.fromHex(Tokens.color.cellText)
 	name.ZIndex = 3
 	name.Parent = hit
@@ -177,9 +177,18 @@ local function quickButton(parent: Instance): QuickButton
 		hit = hit,
 		set = function(view: Cell.View?, urgent: boolean)
 			local asset = if view then view.image else nil
-			image.Image = asset or ""
-			image.Visible = asset ~= nil
-			name.Visible = asset == nil and view ~= nil
+			local art = if view then view.atlasArt else nil
+			if art then
+				image.ImageContent = art.content
+				image.ImageRectOffset = art.offset
+				image.ImageRectSize = art.size
+			else
+				image.ImageRectOffset = Vector2.zero
+				image.ImageRectSize = Vector2.zero
+				image.Image = asset or ""
+			end
+			image.Visible = art ~= nil or asset ~= nil
+			name.Visible = not image.Visible and view ~= nil
 			name.Text = if view and view.nameKey then Text.get(view.nameKey) else ""
 			stroke.Color = if urgent then ACCENT else OUTLINE
 			stroke.Thickness = if urgent then 4 else 3
@@ -297,10 +306,12 @@ function TouchController:Start()
 	giveUpLabel.Position = UDim2.new(0.5, 0, 1, 4)
 	giveUpLabel.Size = UDim2.fromOffset(0, 16)
 	giveUpLabel.AutomaticSize = Enum.AutomaticSize.X
-	giveUpLabel.Font = Enum.Font.GothamBold
+	giveUpLabel.Font = Enum.Font.BuilderSansBold
 	giveUpLabel.TextSize = 13
 	giveUpLabel.TextColor3 = Color3.new(1, 1, 1)
-	giveUpLabel.TextStrokeTransparency = 0.4
+	giveUpLabel.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
+	giveUpLabel.BackgroundTransparency = 0.15
+	giveUpLabel.BorderSizePixel = 0
 	giveUpLabel.Parent = giveUp.frame
 
 	-- Balo và đèn có vành ngoài (trọng lượng, pin): vành to hơn nút, cùng tâm.

@@ -1,6 +1,5 @@
 --!strict
--- Nút của bộ khung UI mẫu C: 4 loại (chính, phụ, nguy hiểm, trung tính) × 4 trạng thái
--- (thường, rê chuột, đang nhấn, bị khóa). Cao 44, đệm ngang 18, bo 12, viền 3, gờ dưới 4, chữ 18.
+-- Nút có gờ trong viền. Khi nhấn chỉ mặt nút lún, vùng bấm giữ nguyên.
 -- Trạng thái đọc từ GuiState nên chuột, cảm ứng và tay cầm đi chung một đường; bấm thì nối `activated`.
 -- Nút rộng theo chữ đã dịch, nên chữ dài (tiếng Đức, tiếng Nga) không bị cắt.
 
@@ -8,6 +7,7 @@ local TextService = game:GetService("TextService")
 
 local InputMode = require(script.Parent.Parent.InputMode)
 local Label = require(script.Parent.Label)
+local T = require(script.Parent.Parent.UITheme)
 local Panel = require(script.Parent.Panel)
 local Style = require(script.Parent.Style)
 local Tokens = require(script.Parent.Tokens)
@@ -88,8 +88,6 @@ function Button.create(options: Options): Button
 	root.LayoutOrder = options.layoutOrder or 0
 	root.Size = UDim2.fromOffset(widthFor(0, nil), height)
 
-	local lip = Panel.lip(root, corner, size.buttonLip)
-
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.fromScale(1, 1)
@@ -98,6 +96,14 @@ function Button.create(options: Options): Button
 	local gradient = Panel.decorate(face, corner, base.top, base.bottom)
 	face.Parent = root
 
+	local sheen = Instance.new("Frame")
+	sheen.Name = "Highlight"
+	sheen.BorderSizePixel = 0
+	sheen.BackgroundColor3 = T.Palette.CardBg
+	sheen.BackgroundTransparency = 0.73
+	sheen.Position = UDim2.fromOffset(6, 3)
+	sheen.Size = UDim2.new(1, -12, 0, 2)
+	sheen.Parent = face
 	local row = Instance.new("Frame")
 	row.Name = "Row"
 	row.Size = UDim2.fromScale(1, 1)
@@ -180,13 +186,22 @@ function Button.create(options: Options): Button
 	end
 
 	local function refresh()
-		local look = Style.button(variant, currentState())
-		gradient.Color = ColorSequence.new(Color3.fromHex(look.top), Color3.fromHex(look.bottom))
+		local state = currentState()
+		local look = Style.button(variant, state)
+		sheen.Visible = state ~= "disabled"
+		gradient.Color = T.buttonFill(
+			variant,
+			Color3.fromHex(look.top),
+			Color3.fromHex(look.bottom),
+			height,
+			if look.lipVisible and state ~= "disabled" then size.buttonLip else 0,
+			size.stroke
+		)
 		label.setColor(Color3.fromHex(look.text))
-		label.setOutlined(look.outlined, true)
+
 		chipLabel.setColor(Color3.fromHex(look.text))
 		face.Position = UDim2.fromOffset(0, look.sink)
-		lip.Visible = look.lipVisible
+		face.Size = UDim2.new(1, 0, 1, -look.sink)
 		chip.Visible = showChip()
 	end
 

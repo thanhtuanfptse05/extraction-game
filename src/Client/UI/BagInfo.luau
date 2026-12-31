@@ -204,8 +204,7 @@ local function makeChip(parent: Instance): Chip
 		name = "Number",
 		style = "small",
 		bold = true,
-		color = Color3.fromHex(Tokens.color.white),
-		outline = true,
+		color = Color3.fromHex(Tokens.color.frameText),
 		drop = false,
 		xAlign = Enum.TextXAlignment.Center,
 		parent = frame,
@@ -249,8 +248,7 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 	local title = Label.create({
 		name = "Title",
 		style = "heading",
-		color = Color3.fromHex(Tokens.color.white),
-		outline = true,
+		color = Color3.fromHex(Tokens.color.frameText),
 		wrap = true,
 		parent = titles,
 	})

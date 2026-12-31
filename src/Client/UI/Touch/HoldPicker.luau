@@ -55,9 +55,11 @@ function HoldPicker.create(button: GuiObject, name: string, cellSize: number, sc
 	hint.Position = UDim2.fromOffset(2, -4)
 	hint.Size = UDim2.fromOffset(0, 14)
 	hint.TextSize = 12
-	hint.Font = Enum.Font.GothamBold
+	hint.Font = Enum.Font.BuilderSansBold
 	hint.TextColor3 = Color3.new(1, 1, 1)
-	hint.TextStrokeTransparency = 0.4
+	hint.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
+	hint.BackgroundTransparency = 0.15
+	hint.BorderSizePixel = 0
 	hint.TextXAlignment = Enum.TextXAlignment.Left
 	hint.ZIndex = 11
 	hint.Parent = panel
@@ -93,7 +95,7 @@ function HoldPicker.create(button: GuiObject, name: string, cellSize: number, sc
 		end
 		hint.Text = hintText or ""
 		hint.Visible = hintText ~= nil
-		hint.Size = UDim2.fromOffset(Widgets.textWidth(hint.Text, 12, Enum.Font.GothamBold) + 4, 14)
+		hint.Size = UDim2.fromOffset(Widgets.textWidth(hint.Text, 12, Enum.Font.BuilderSansBold) + 4, 14)
 		for index, point in layout.points do
 			local cell = cellAt(index)
 			local x, y = point.x, point.y

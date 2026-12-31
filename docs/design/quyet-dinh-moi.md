@@ -187,3 +187,9 @@ Theo ảnh 3, rãnh giữa hạ và nâng lại theo hai cạnh vát, 5 vạch v
 > và mấy cái icon xu thì sẽ phải có icon của tiền nữa, thì nó sẽ là đồng xu ghi B ở giữa. kiểu như tiền xu mà thay chữ S bằng B.
 
 Đường sáng và viền tối liền nhau ở chân vát và đầu vát. Dùng một biểu tượng đồng vàng chữ B cho giá, ví, dòng giỏ và tổng tiền. Giữ số và giao dịch hiện tại.
+
+## CX-066 · Triển khai UI đồng bộ
+
+> ok duyệt, giờ triển khai đồng bộ toàn bộ UI của game theo mẫu, nhớ đúng 2 kiểu viền và đồng xu chữ B, toàn bộ tiếng Anh nhé. làm liên tục, test trong Studio, cập nhật tiến độ và sao lưu từng mốc. sau khi xong phần UI thì báo lại tôi
+
+Tuán duyệt mẫu C sau CX-064/065. Tiếng Anh mặc định, giữ khóa dịch. Dừng sau nhóm 15, chưa làm nhóm 16.

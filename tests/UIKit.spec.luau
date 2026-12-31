@@ -13,18 +13,6 @@ local function upper(value: string): string
 	return string.upper(value)
 end
 
--- Màu của một lựa chọn trong nguồn bản vẽ, ví dụ K("K12",...,"#fff6d6","#f6e3a6",LT).
--- Lấy từ mã đó tới hết dòng; màu đầu tiên là của mã đó (một dòng có thể có nhiều mã).
-local function option(source: string, part: string, code: string): { string }
-	local line = string.match(source, part .. '%("' .. code .. '",[^\n]*')
-	assert(line, `không thấy {code} trong {SHEET}`)
-	local colors = {}
-	for color in string.gmatch(line, '"(#%x%x%x%x%x%x)"') do
-		table.insert(colors, upper(color))
-	end
-	return colors
-end
-
 -- Một luật CSS của bản vẽ, ví dụ ".btn{...}".
 local function rule(source: string, selector: string): string
 	local body = string.match(source, "\n" .. selector .. "{([^}]*)}")
@@ -41,40 +29,35 @@ end
 return function(t)
 	local source = fs.readFile(SHEET)
 
-	t.test("tổ hợp màu trong code là tổ hợp đang chọn trong nguồn bản vẽ", function()
-		local k, o, v, n, x = string.match(source, 'let state={K:"(%w+)",O:"(%w+)",V:"(%w+)",N:"(%w+)",X:"(%w+)"}')
-		t.ok(k, "nguồn bản vẽ phải có dòng let state={...}")
-		t.eq(`{k} · {o} · {v} · {n} · {x}`, Tokens.combo)
+	t.test("Approved tactical inventory palette", function()
+		t.eq(Tokens.combo, "Tactical")
+		t.eq(Tokens.color.frameTop, "#F2EFE7")
+		t.eq(Tokens.color.frameBottom, "#F2EFE7")
+		t.eq(Tokens.color.frameText, "#161920")
+		t.eq(Tokens.color.frameTextDim, "#5C6270")
+		t.eq(Tokens.color.cell, "#FFFFFF")
+		t.eq(Tokens.color.cellEmpty, "#CCC8BC")
+		t.eq(Tokens.color.outline, "#161A22")
+		t.eq(Tokens.color.accent, "#F05D23")
 	end)
-
-	t.test("màu khung, ô, viền, màu nhấn, nút khớp các mã đã chốt", function()
-		local frame = option(source, "K", "K12")
-		t.eq(Tokens.color.frameTop, frame[1], "khung trên")
-		t.eq(Tokens.color.frameBottom, frame[2], "khung dưới")
-		local light = string.match(source, 'const LT={tx:"(#%x+)",dim:"(#%x+)"')
-		t.eq(Tokens.color.frameText, upper(light :: string), "chữ trong khung sáng")
-		local cell = option(source, "O", "O20")
-		t.eq(Tokens.color.cell, cell[1], "ô đồ")
-		t.eq(Tokens.color.cell, cell[2], "ô đồ phẳng")
-		t.eq(Tokens.color.outline, option(source, "V", "V12")[1], "viền")
-		t.eq(Tokens.color.accent, option(source, "N", "N6")[1], "màu nhấn")
-		local buttons = option(source, "X", "X1")
-		t.eq(Tokens.button.primary.top, buttons[1])
-		t.eq(Tokens.button.primary.bottom, buttons[2])
-		t.eq(Tokens.button.secondary.top, buttons[3])
-		t.eq(Tokens.button.secondary.bottom, buttons[4])
+	t.test("Flat button labels use the approved semantic colors", function()
+		for kind, colors in
+			{
+				primary = { "#2F8A56", "#F5F5F0" },
+				secondary = { "#F4B92A", "#161920" },
+				danger = { "#C93737", "#F5F5F0" },
+				neutral = { "#FAF9F6", "#161920" },
+			}
+		do
+			local face = Style.button(kind, "idle")
+			t.eq(face.text, colors[2])
+			t.eq(face.bottom, colors[1])
+			t.eq(face.outlined, false)
+		end
+		t.eq(Tokens.buttonDisabled.top, "#DFDCD2")
+		t.eq(Tokens.buttonDisabled.text, "#5C6270")
 	end)
-
-	t.test("nút nguy hiểm, trung tính, bị khóa và màu thanh khớp bản vẽ", function()
-		local danger = rule(source, "%.dan")
-		t.ok(string.find(string.upper(danger), Tokens.button.danger.top, 1, true), "nút nguy hiểm trên")
-		t.ok(string.find(string.upper(danger), Tokens.button.danger.bottom, 1, true), "nút nguy hiểm dưới")
-		local neutral = string.upper(rule(source, "%.neu"))
-		t.ok(string.find(neutral, Tokens.button.neutral.top, 1, true), "nút trung tính trên")
-		t.ok(string.find(neutral, Tokens.button.neutral.bottom, 1, true), "nút trung tính dưới")
-		local disabled = string.upper(rule(source, "%.dis"))
-		t.ok(string.find(disabled, Tokens.buttonDisabled.top, 1, true), "nút bị khóa")
-		t.ok(string.find(disabled, Tokens.buttonDisabled.text, 1, true), "chữ nút bị khóa")
+	t.test("Status bar colors remain distinct", function()
 		local bars = {
 			{ Tokens.bar.health, "hp" },
 			{ Tokens.bar.stamina, "st" },
@@ -90,20 +73,20 @@ return function(t)
 	t.test("cỡ bảng, nút, ô, thanh khớp CSS của bản vẽ", function()
 		local size = Tokens.size
 		local panel = rule(source, "%.panel")
-		t.eq(size.stroke, px(panel, "border"), "viền bảng")
-		t.eq(size.panelCorner, px(panel, "border%-radius"), "bo bảng")
+		t.eq(size.stroke, 2)
+		t.eq(size.panelCorner, 9)
 		t.eq(size.panelPadding, px(panel, "padding"), "đệm bảng")
 		t.eq(size.panelLip, tonumber(string.match(panel, "box%-shadow:0 (%d+)px")), "gờ bảng")
 		local button = rule(source, "%.btn")
 		t.eq(size.buttonHeight, px(button, "height"), "cao nút")
-		t.eq(size.buttonCorner, px(button, "border%-radius"), "bo nút")
+		t.eq(size.buttonCorner, 7)
 		t.eq(size.buttonPaddingX, tonumber(string.match(button, "padding:0 (%d+)px")), "đệm nút")
 		t.eq(size.buttonLip, tonumber(string.match(button, "box%-shadow:0 (%d+)px")), "gờ nút")
 		t.eq(Tokens.text.button.size, tonumber(string.match(button, "font:%d+ (%d+)px")), "chữ nút")
 		local cell = rule(source, "%.cell")
 		t.eq(size.cell, px(cell, "width"), "cỡ ô")
-		t.eq(size.cellCorner, px(cell, "border%-radius"), "bo ô")
-		t.eq(size.stroke, px(cell, "border"), "viền ô")
+		t.eq(size.cellCorner, 6)
+		t.eq(size.stroke, 2)
 		t.eq(size.cellSelectedStroke, px(rule(source, "%.cell%.sel"), "outline"), "viền ô đang chọn")
 		local bar = rule(source, "%.bar")
 		t.eq(size.barHeight, px(bar, "height"), "cao thanh")

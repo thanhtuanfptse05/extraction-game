@@ -11,10 +11,12 @@ local Tokens = require(script.Parent.Kit.Tokens)
 
 local DevBits = {}
 
+local T = require(script.Parent.UITheme)
+local P = T.Palette
 local OUTLINE = Color3.fromHex(Tokens.color.outline)
 local WHITE = Color3.fromHex(Tokens.color.white)
 local INK = Color3.fromHex(Tokens.color.cellText)
-DevBits.CHANGED = Color3.fromHex("#FF9A3C") -- số khác gốc (bản vẽ)
+DevBits.CHANGED = P.BtnSecondary -- số khác gốc (bản vẽ)
 
 local function corner(parent: Instance, radius: number)
 	local made = Instance.new("UICorner")
@@ -27,6 +29,7 @@ local function border(parent: Instance, thickness: number): UIStroke
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Color = OUTLINE
 	stroke.Thickness = thickness
+	stroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
 	stroke.Parent = parent
 	return stroke
 end
@@ -70,14 +73,20 @@ function DevBits.chip(options: {
 	local button = Instance.new("TextButton")
 	button.Name = options.name
 	button.Text = ""
-	button.AutoButtonColor = true
+	button.AutoButtonColor = false
+	local active = false
+	local hover = false
+	-- Both versions supply an action name, sometimes prefixed with the menu namespace.
+	local action = string.match(options.name, "[^.]+$")
+	local positive = action == "apply" or action == "save_session" or action == "sim_run"
+	local danger = action == "clear_confirm" or action == "disable_all" or action == "CloseMenu"
 	button.BackgroundColor3 = WHITE
 	button.LayoutOrder = options.order
 	button.Size = UDim2.fromOffset(0, options.height)
 	button.AutomaticSize = Enum.AutomaticSize.X
 	button.Parent = options.parent
-	corner(button, 9)
-	border(button, 2)
+	corner(button, T.Radius.Button)
+	local edge = border(button, 2)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, 9)
 	pad.PaddingRight = UDim.new(0, 9)
@@ -92,18 +101,36 @@ function DevBits.chip(options: {
 	})
 	label.instance.AnchorPoint = Vector2.new(0, 0.5)
 	label.instance.Position = UDim2.fromScale(0, 0.5)
+	local function paint()
+		local base = if active
+			then P.BtnSecondary
+			elseif positive then P.BtnConfirm
+			elseif danger then P.BtnDanger
+			else P.CardBg
+		button.BackgroundColor3 = if hover then base:Lerp(P.BtnSecondary, 0.12) else base
+		edge.Color = if hover then P.AccentSelect elseif active then P.CoinBorder else P.InkBorder
+		label.setColor(if not active and (positive or danger) then P.TextLight else P.TextDark)
+	end
+	paint()
+	button.MouseEnter:Connect(function()
+		hover = true
+		paint()
+	end)
+	button.MouseLeave:Connect(function()
+		hover = false
+		paint()
+	end)
 	button.Activated:Connect(options.onPress)
 	return {
 		instance = button,
 		label = label,
 		setOn = function(on: boolean)
-			button.BackgroundColor3 = if on then OUTLINE else WHITE
-			label.setColor(if on then WHITE else INK)
+			active = on
+			paint()
 		end,
 	}
 end
 
--- Công tắc bật, tắt (vùng chạm cao 44).
 function DevBits.switch(order: number, parent: Instance, onPress: () -> ()): (TextButton, (boolean) -> ())
 	local hit = Instance.new("TextButton")
 	hit.Name = "Switch"
@@ -131,7 +158,7 @@ function DevBits.switch(order: number, parent: Instance, onPress: () -> ()): (Te
 	hit.Activated:Connect(onPress)
 	return hit,
 		function(on: boolean)
-			track.BackgroundColor3 = if on then Color3.fromHex("#3FC23F") else Color3.fromHex("#8793AD")
+			track.BackgroundColor3 = if on then P.BtnConfirm else P.TextMutedDark
 			knob.Position = if on then UDim2.new(1, -25, 0.5, 0) else UDim2.new(0, 3, 0.5, 0)
 		end
 end
@@ -192,9 +219,11 @@ local function sideButton(name: string, key: string, order: number, parent: Inst
 	button.Size = UDim2.fromOffset(44, 44)
 	button.BackgroundColor3 = Color3.fromHex(Tokens.button.neutral.bottom)
 	button.Parent = parent
-	corner(button, 11)
-	border(button, 3)
+	corner(button, T.Radius.Button)
+	border(button, 2)
 	local label = Label.create({ name = "Label", style = "button", key = key, color = OUTLINE, parent = button })
+	label.instance.Size = UDim2.fromOffset(20, 30)
+	label.instance.TextXAlignment = Enum.TextXAlignment.Center
 	label.instance.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.instance.Position = UDim2.fromScale(0.5, 0.5)
 	return button
@@ -230,7 +259,7 @@ function DevBits.stepper(
 	box.Text = "" -- số, đặt ở `set`
 	box.Parent = frame
 	corner(box, 8)
-	border(box, 3)
+	border(box, 2)
 	local plus = sideButton("Plus", "bag.split.plus", 3, frame)
 
 	local shown = ""
@@ -265,6 +294,7 @@ function DevBits.cycler(
 	parent: Instance,
 	onStep: (direction: number) -> ()
 ): Label.Label
+	width = math.max(width, 154)
 	local frame = DevBits.row(name, order, 2, false, parent)
 	frame.AutomaticSize = Enum.AutomaticSize.None
 	frame.Size = UDim2.fromOffset(width, 44)

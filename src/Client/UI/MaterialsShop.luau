@@ -1,7 +1,8 @@
 --!strict
--- CX-063. Only the materials vendor uses the three-column layout.
+-- CX-063. Shared purchase and sale layout.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Items = require(Shared.Data.Items)
+local Shop = require(Shared.Util.Shop)
 local Text = require(Shared.Util.Text)
 local Bag = require(script.Parent.BagScreen)
 local T = require(script.Parent.UITheme)
@@ -38,15 +39,24 @@ function Materials.render(
 	request: (string, any?, number?) -> (),
 	update: (number, number) -> ()
 )
-	local _, stock = window(root, "materials", 0, 514)
+	local selling = view.id == "buyer"
+	local _, stock = window(root, view.id, 0, 514)
 	local _, detail = window(root, "details", 529, 320)
-	local header, cart = window(root, "cart", 864, 350)
+	local header, cart = window(root, if selling then "tray" else "cart", 864, 350)
 	U.Button(header, "Close", 286, 7, 42, 39, "×", B.Danger, close, 29)
 
 	local rows = view.rows
 	local page = math.ceil(selected / PAGE)
 	local pages = math.max(1, math.ceil(#rows / PAGE))
-	left(stock, 18, 15, 258, 42, tr("stock"), 24)
+	left(
+		stock,
+		18,
+		15,
+		258,
+		42,
+		if selling then tr("bag") .. "  " .. Text.number(#rows) .. " / " .. Text.number(view.capacity) else tr("stock"),
+		24
+	)
 	local function go(delta: number)
 		local target = page + delta
 		if target >= 1 and target <= pages then
@@ -81,6 +91,10 @@ function Materials.render(
 			else
 				U.Money(slot, 2, 96, 92, 25, item.price, 18, P.TextDark)
 			end
+			if selling and item.stack.count > 1 then
+				U.Label(slot, 3, 3, 90, 20, "×" .. Text.number(item.stack.count), 16).TextXAlignment =
+					Enum.TextXAlignment.Right
+			end
 			local hit = Instance.new("TextButton")
 			hit.Name = item.stack.id
 			hit.Text = ""
@@ -105,10 +119,61 @@ function Materials.render(
 		end
 		U.Label(card, 8, 232, 252, 38, Text.get(def.nameKey), 26, P.TextDark, T.Typography.Title)
 		U.Label(card, 8, 270, 252, 27, tr("tier") .. " " .. Text.number(def.rank or 1), 18, P.TextMutedDark)
-		U.Label(card, 12, 309, 141, 42, tr("price"), 21).TextXAlignment = Enum.TextXAlignment.Right
-		U.Money(card, 163, 309, 96, 42, row.price, 22, P.TextDark, Enum.TextXAlignment.Left)
-		if row.locked then
-			U.Label(detail, 18, 401, 268, 105, tr("locked"), 21)
+		local ammo = not selling and def.kind == "ammo"
+		U.Label(card, 12, 309, 141, 42, tr(if selling then "offer" elseif ammo then "pay" else "price"), 21).TextXAlignment =
+			Enum.TextXAlignment.Right
+		U.Money(
+			card,
+			163,
+			309,
+			96,
+			42,
+			if ammo then Shop.price(def, amount) else row.price,
+			22,
+			P.TextDark,
+			Enum.TextXAlignment.Left
+		)
+		if selling then
+			U.Label(detail, 18, 404, 268, 48, tr("amount") .. "   " .. Text.number(row.stack.count), 21)
+			if row.stack.magAmmo and (row.stack.mag or 0) > 0 then
+				U.Button(detail, "Unload", 18, 468, 268, 54, tr("empty_gun"), B.Secondary, function()
+					request("unload", row.stack.uid)
+				end, 21)
+			elseif row.canStage or row.price > 0 then
+				U.Button(detail, "Stage", 18, 468, 268, 54, tr("stage"), B.Secondary, function()
+					request("add", row.stack.uid, row.stack.count)
+				end, 21)
+			else
+				U.Label(
+					detail,
+					18,
+					468,
+					268,
+					54,
+					tr(if row.stack.attachments or (row.stack.mag or 0) > 0 then "unload" else "blocked"),
+					18
+				)
+			end
+		elseif row.locked then
+			U.Label(detail, 18, 400, 268, 32, tr("standing"), 21)
+			U.Label(
+				detail,
+				18,
+				438,
+				268,
+				32,
+				Text.get("shop.current_standing", { rank = tr("level" .. view.level) }),
+				18
+			)
+			U.Label(
+				detail,
+				18,
+				476,
+				268,
+				32,
+				Text.get("shop.required_standing", { rank = tr("level" .. Shop.required(def.id)) }),
+				18
+			)
 		else
 			local function adjust(delta: number)
 				local value = math.clamp(amount + delta, 1, def.stack)
@@ -148,7 +213,7 @@ function Materials.render(
 	list.CanvasSize = UDim2.fromOffset(0, #view.tray * 86 + 12)
 	list.Parent = well
 	if #view.tray == 0 then
-		U.Label(list, 10, 125, 274, 44, tr("cart_empty"), 19, P.TextMutedDark)
+		U.Label(list, 10, 125, 274, 44, tr(if selling then "sale_empty" else "cart_empty"), 19, P.TextMutedDark)
 	end
 	-- Use the unit prices in this server snapshot, including any active Dev overrides.
 	local prices: { [string]: number } = {}
@@ -164,7 +229,9 @@ function Materials.render(
 		end
 		left(line, 70, 7, 150, 30, Text.get(Items.byId[stack.id].nameKey), 18)
 		local price = prices[stack.id]
-		if price then
+		if selling or Items.byId[stack.id].kind == "ammo" then
+			left(line, 70, 36, 150, 30, tr("amount") .. "  " .. Text.number(stack.count), 16)
+		elseif price then
 			left(line, 70, 36, 84, 30, Text.number(stack.count) .. " × " .. Text.number(price) .. " =", 16).TextColor3 =
 				P.TextMutedDark
 			U.Money(line, 156, 36, 74, 30, stack.count * price, 16, P.TextDark, Enum.TextXAlignment.Left)
@@ -174,13 +241,24 @@ function Materials.render(
 		end, 21)
 	end
 	list.CanvasPosition = Vector2.new(0, math.max(0, #view.tray * 86 + 20 - height))
-	left(cart, 18, 406, 159, 48, tr("pay"), 24)
+	left(cart, 18, 406, 159, 48, tr(if selling then "receive" else "pay"), 24)
 	U.Money(cart, 177, 406, 139, 48, view.total, 24, P.TextDark, Enum.TextXAlignment.Right)
-	U.Button(cart, "Buy", 18, 468, 298, 54, tr("buy"), if view.total > 0 then B.Confirm else B.Neutral, function()
-		if view.total > 0 then
-			request("confirm", nil, nil)
-		end
-	end, 22)
+	U.Button(
+		cart,
+		"Buy",
+		18,
+		468,
+		298,
+		54,
+		tr(if selling then "sell" else "buy"),
+		if view.total > 0 then B.Confirm else B.Neutral,
+		function()
+			if view.total > 0 then
+				request("confirm", nil, nil)
+			end
+		end,
+		22
+	)
 	if view.message then
 		local banner = U.HeaderPill(cart, "Message", 18, 360, 298, 36)
 		banner.ZIndex = 10

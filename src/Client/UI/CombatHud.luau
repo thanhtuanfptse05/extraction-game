@@ -397,8 +397,22 @@ function CombatHud.create(parent: Instance): Hud
 	-- Dòng thông tin (PC): chữ trắng có viền chữ, không có nền, căn đáy.
 	local info = autoFrame("Info", infoSlot)
 	info.Visible = not phone
+	local palette = require(script.Parent.UITheme).Palette
+	info.BackgroundTransparency = 0.1
+	info.BackgroundColor3 = palette.ChassisBg
+	info.BorderSizePixel = 0
+	local rounding = Instance.new("UICorner")
+	rounding.CornerRadius = UDim.new(0, 8)
+	rounding.Parent = info
+	local rim = Instance.new("UIStroke")
+	rim.Color = palette.ChassisBorder
+	rim.Thickness = 2
+	rim.Parent = info
 	local infoPadding = Instance.new("UIPadding")
-	infoPadding.PaddingRight = UDim.new(0, 4)
+	infoPadding.PaddingLeft = UDim.new(0, 9)
+	infoPadding.PaddingTop = UDim.new(0, 4)
+	infoPadding.PaddingBottom = UDim.new(0, 4)
+	infoPadding.PaddingRight = UDim.new(0, 9)
 	infoPadding.Parent = info
 	list(info, Enum.FillDirection.Horizontal, 12, nil, Enum.VerticalAlignment.Bottom)
 
@@ -570,7 +584,7 @@ function CombatHud.create(parent: Instance): Hud
 			lip.Size = UDim2.fromOffset(panelBody.AbsoluteSize.X / scale.Scale, panelBody.AbsoluteSize.Y / scale.Scale)
 		end
 	end)
-	local panelTitle = Label.create({ name = "Title", style = "body", bold = true, outline = true, color = WHITE })
+	local panelTitle = Label.create({ name = "Title", style = "body", bold = true, color = palette.TextDark })
 	panelTitle.instance.LayoutOrder = 1
 	panelTitle.instance.Parent = panelBody
 	local panelTitlePadding = Instance.new("UIPadding")

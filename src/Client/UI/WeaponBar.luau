@@ -19,6 +19,7 @@ local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
+local Art = require(script.Parent.DevCollectibleIcons)
 local Tokens = require(script.Parent.Kit.Tokens)
 local WeaponGlyphs = require(script.Parent.WeaponGlyphs)
 
@@ -463,8 +464,7 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 			local has = view.nameKey ~= nil
 			local image = if has then view.image else view.ghost
 			slot.ring.Visible = view.held and has
-			slot.icon.Visible = image ~= nil
-			slot.icon.Image = image or ""
+			local hasIcon = Art.equipment(slot.icon, view.nameKey, image)
 			if has and view.held then
 				slot.icon.ImageColor3 = WHITE
 				slot.icon.ImageTransparency = 0
@@ -475,8 +475,8 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 				slot.icon.ImageColor3 = Color3.new(0, 0, 0)
 				slot.icon.ImageTransparency = GHOST_TRANSPARENCY
 			end
-			slot.name.instance.Visible = has and view.image == nil
-			if has and view.image == nil then
+			slot.name.instance.Visible = has and not hasIcon
+			if has and not hasIcon then
 				slot.name.setKey(view.nameKey)
 				slot.name.setTransparency(if view.held then 0 else 0.45)
 			end

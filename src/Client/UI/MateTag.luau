@@ -37,8 +37,12 @@ function MateTag.create(parent: Instance, adornee: BasePart): MateTag
 	name.FontFace = Label.font("small", true)
 	name.TextSize = 16
 	name.TextColor3 = NAME
-	name.TextStrokeColor3 = OUTLINE
-	name.TextStrokeTransparency = 0.2
+	name.BackgroundColor3 = Theme.panel
+	name.BackgroundTransparency = 0.18
+	name.BorderSizePixel = 0
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 5)
+	corner.Parent = name
 	name.Parent = gui
 
 	local track = Instance.new("Frame")

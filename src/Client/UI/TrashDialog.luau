@@ -93,8 +93,7 @@ function TrashDialog.create(parent: Instance): Dialog
 	local name = Label.create({
 		name = "Name",
 		style = "heading",
-		color = Color3.fromHex(Tokens.color.white),
-		outline = true,
+		color = Color3.fromHex(Tokens.color.frameText),
 		wrap = true,
 		parent = texts,
 	})

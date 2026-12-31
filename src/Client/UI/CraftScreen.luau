@@ -5,7 +5,9 @@ local Text = require(RS.Util.Text)
 local Items = require(RS.Data.Items)
 local Objects = require(RS.Data.RoomObjects)
 local Config = require(RS.Config.Crafting)
-local Panel = require(script.Parent.Kit.Panel)
+local U = require(script.Parent.UIComponents)
+local T = require(script.Parent.UITheme)
+local P = T.Palette
 local Label = require(script.Parent.Kit.Label)
 local Cell = require(script.Parent.Kit.Cell)
 local Bag = require(script.Parent.BagScreen)
@@ -39,16 +41,10 @@ local function text(
 	label.TextScaled = true
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.FontFace = Label.font(if head then "title" else "stat", true)
-	label.TextColor3 = color or (if head then Color3.new(1, 1, 1) else Color3.fromHex("382F27"))
+	label.TextColor3 = color or P.TextDark
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = size
 	limit.Parent = label
-	if head then
-		local outline = Instance.new("UIStroke")
-		outline.Thickness = 2.5
-		outline.Color = Color3.fromHex("454D60")
-		outline.Parent = label
-	end
 	place(label, parent, x, y, w, h)
 	return label
 end
@@ -62,29 +58,29 @@ local function button(
 	fn: () -> (),
 	kind: string?
 )
-	local b = Instance.new("TextButton")
-	b.Name = "Action"
-	b.Text = ""
-	local palette = if kind == "green"
-		then { "A9EF7C", "4FCB55" }
-		elseif kind == "danger" then { "FF9C88", "FA624F" }
-		elseif kind == "disabled" then { "E2D8C1", "CFC3A7" }
-		else { "FFFFFF", "DCE4EE" }
-	Panel.decorate(b, 11, palette[1], palette[2])
-	place(b, parent, x, y, w, h)
-	text(b, value, 7, 0, w - 14, h, 25, kind == "green" or kind == "danger").TextXAlignment = Enum.TextXAlignment.Center
-	if kind ~= "disabled" then
-		b.Activated:Connect(fn)
-	else
-		b.AutoButtonColor = false
+	local style = if kind == "green"
+		then T.Button.Confirm
+		elseif kind == "danger" then T.Button.Danger
+		else T.Button.Neutral
+	local b = U.Button(
+		parent,
+		"Action",
+		x,
+		y,
+		w,
+		h,
+		value,
+		style,
+		if kind == "disabled" then function() end else fn,
+		if value == "×" then 32 else 21
+	)
+	if kind == "disabled" then
+		b.Interactable = false
 	end
 	return b
 end
 local function box(parent: Instance, x: number, y: number, w: number, h: number)
-	local f = Instance.new("Frame")
-	Panel.decorate(f, 16, "FFF9E3", "FFF3CE")
-	place(f, parent, x, y, w, h)
-	return f
+	return U.Tray(parent, x, y, w, h)
 end
 local function scroll(parent: Instance, x: number, y: number, w: number, h: number)
 	local f = Instance.new("ScrollingFrame")
@@ -156,15 +152,16 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 	shade.Text = ""
 	shade.Modal = true
 	shade.AutoButtonColor = false
-	shade.BackgroundColor3 = Color3.fromHex("252B3B")
-	shade.BackgroundTransparency = 0.4
+	shade.BackgroundColor3 = P.ChassisBg
+	shade.BackgroundTransparency = 0.76
 	shade.Size = UDim2.fromScale(1, 1)
 	shade.Parent = gui
 	local root = Instance.new("Frame")
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
 	root.Position = UDim2.fromScale(0.5, 0.5)
 	root.Size = UDim2.fromOffset(1190, 770)
-	Panel.decorate(root, 25)
+	root.BackgroundTransparency = 1
+	U.Window(root, 1190, 770, 56)
 	root.Parent = shade
 	local scale = Instance.new("UIScale")
 	scale.Parent = root
@@ -187,7 +184,17 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 		content:ClearAllChildren()
 		local crafting = view.mode == "craft"
 		local title = Text.get(Objects.byId[view.kind].nameKey)
-		text(content, if crafting then title else tr("construction") .. "  ·  " .. title, 28, 16, 1035, 62, 44, true)
+		text(
+			content,
+			if crafting then title else tr("construction") .. "  ·  " .. title,
+			28,
+			16,
+			1035,
+			62,
+			34,
+			true,
+			P.TextLight
+		)
 		button(content, "×", 1111, 26, 52, 48, close, "danger")
 		local notice = if view.message then tr(view.message) else ""
 		if crafting then
@@ -302,16 +309,17 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 					table.insert(output, Text.number(n * batches) .. " × " .. name(id))
 				end
 				table.sort(output)
-				local productList = scroll(detail, 159, 422, 413, 82)
+				local productList = scroll(detail, 159, 436, 413, 68)
 				productList.CanvasSize = UDim2.fromOffset(0, #output * 28)
 				for i, line in output do
 					text(productList, line, 0, (i - 1) * 28, 402, 28, 22)
 				end
 				text(detail, tr("delivery"), 17, 511, 555, 44, 20)
 				local can = maximum > 0
+				local action = if view.kind == "bench_salvage" then "salvage" else "make"
 				button(
 					content,
-					tr(if view.kind == "bench_salvage" then "salvage" else "make", { n = batches }),
+					if batches == 1 then tr(action .. "_one") else tr(action, { n = Text.number(batches) }),
 					890,
 					689,
 					272,

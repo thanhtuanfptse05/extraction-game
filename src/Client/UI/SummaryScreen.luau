@@ -9,6 +9,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Raid = require(ReplicatedStorage.Shared.Util.Raid)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local T = require(script.Parent.UITheme)
+local P = T.Palette
+local U = require(script.Parent.UIComponents)
 local Theme = require(script.Parent.Theme)
 
 export type Screen = {
@@ -34,18 +37,19 @@ local function row(parent: Instance, order: number): (TextLabel, TextLabel)
 	line.Position = UDim2.fromScale(0, 1)
 	-- 2 px: đường 1 px có thể biến mất khi UIScale thu nhỏ.
 	line.Size = UDim2.new(1, 0, 0, 2)
-	line.BackgroundColor3 = Theme.line
+	line.BackgroundColor3 = P.TrayWellBorder
 	line.BackgroundTransparency = 0.85
 	line.BorderSizePixel = 0
 	line.Parent = frame
 	local label = Theme.label("Label", 18, true)
 	label.Size = UDim2.new(0.6, 0, 0, ROW_HEIGHT)
 	label.AutomaticSize = Enum.AutomaticSize.Y
-	label.TextColor3 = Theme.text
+	label.TextColor3 = P.TextDark
 	label.Parent = frame
 	local value = Theme.label("Value", 18)
 	value.AnchorPoint = Vector2.new(1, 0)
 	value.Position = UDim2.fromScale(1, 0)
+	value.TextColor3 = P.TextDark
 	value.Size = UDim2.new(0.4, 0, 0, ROW_HEIGHT)
 	value.AutomaticSize = Enum.AutomaticSize.Y
 	value.TextXAlignment = Enum.TextXAlignment.Right
@@ -57,6 +61,7 @@ end
 function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: string?): Screen
 	local labelKey = buttonKey or "raid.new_raid"
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "SummaryScreen"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -67,13 +72,22 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	local background = Instance.new("Frame")
 	background.Name = "Background"
 	background.Size = UDim2.fromScale(1, 1)
-	background.BackgroundColor3 = Color3.new(0, 0, 0)
+	background.BackgroundColor3 = P.ChassisDark
+	background.BackgroundTransparency = 0.36
 	background.BorderSizePixel = 0
 	background.Active = true -- chặn bấm xuyên xuống game
 	background.Parent = gui
 
 	Theme.freeMouse(background)
 
+	local shell = Instance.new("Frame")
+	shell.Name = "Summary"
+	shell.Size = UDim2.fromOffset(540, 500)
+	shell.AnchorPoint = Vector2.new(0.5, 0.5)
+	shell.Position = UDim2.fromScale(0.5, 0.5)
+	shell.BackgroundTransparency = 1
+	shell.Parent = background
+	local header, body = U.Window(shell, 540, 500, 54)
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -81,14 +95,14 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	content.Size = UDim2.fromOffset(CONTENT_WIDTH, 0)
 	content.AutomaticSize = Enum.AutomaticSize.Y
 	content.BackgroundTransparency = 1
-	content.Parent = background
+	content.Parent = body
 	-- Co giãn phần nội dung (không co nền đen), giữ ở giữa màn hình.
 	local scale = Instance.new("UIScale")
-	scale.Parent = content
+	scale.Parent = shell
 	local function rescale()
 		local camera = workspace.CurrentCamera
 		local size = if camera then camera.ViewportSize else Vector2.new(1600, 900)
-		scale.Scale = math.clamp(math.min(size.Y / 900, size.X / (CONTENT_WIDTH + 200)), 0.5, 1.5)
+		scale.Scale = math.min(size.Y / 570, size.X / 600, 1.35)
 	end
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
@@ -99,12 +113,13 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	-- Chữ lớn: co lại khi bản dịch dài (tiếng Đức...) nhưng không nhỏ hơn 28.
 	local title = Theme.label("Title", 56)
 	title.LayoutOrder = 1
-	title.Size = UDim2.new(1.6, 0, 0, 72)
+	title.Size = UDim2.new(1, -42, 1, 0)
+	title.Position = UDim2.fromOffset(21, 0)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.TextScaled = true
-	title.Parent = content
+	title.Parent = header
 	local titleSize = Instance.new("UITextSizeConstraint")
-	titleSize.MaxTextSize = 56
+	titleSize.MaxTextSize = 34
 	titleSize.MinTextSize = 28
 	titleSize.Parent = title
 
@@ -113,7 +128,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	note.Size = UDim2.new(1, 0, 0, 20)
 	note.AutomaticSize = Enum.AutomaticSize.Y
 	note.TextXAlignment = Enum.TextXAlignment.Center
-	note.TextColor3 = Theme.red
+	note.TextColor3 = P.BtnDanger
 	note.Parent = content
 
 	local duration = Theme.label("Duration", 16, true)
@@ -121,7 +136,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	duration.Size = UDim2.new(1, 0, 0, 20)
 	duration.AutomaticSize = Enum.AutomaticSize.Y
 	duration.TextXAlignment = Enum.TextXAlignment.Center
-	duration.TextColor3 = Theme.text
+	duration.TextColor3 = P.TextDark
 	duration.Parent = content
 
 	local gap = Instance.new("Frame")
@@ -145,16 +160,21 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	button.Name = "NewRaid"
 	button.LayoutOrder = 9
 	button.AutoButtonColor = true
-	button.BackgroundColor3 = Theme.green
+	button.BackgroundColor3 = P.BtnConfirm
 	button.BorderSizePixel = 0
 	button.FontFace = Theme.font
 	button.TextSize = 18
-	button.TextColor3 = Theme.panel
+	button.TextColor3 = P.TextLight
 	button.Size = UDim2.fromOffset(150, 40)
 	button.AutomaticSize = Enum.AutomaticSize.X
 	button.Parent = content
 	local buttonCorner = Instance.new("UICorner")
-	buttonCorner.CornerRadius = UDim.new(0, 4)
+	buttonCorner.CornerRadius = UDim.new(0, T.Radius.Button)
+	local rim = Instance.new("UIStroke")
+	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rim.Color = P.InkBorder
+	rim.Thickness = T.Stroke.Ink
+	rim.Parent = button
 	buttonCorner.Parent = button
 	local buttonPadding = Instance.new("UIPadding")
 	buttonPadding.PaddingLeft = UDim.new(0, 26)
@@ -180,7 +200,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 		end
 		local dead = s.outcome == "dead"
 		title.Text = Text.get(if dead then "raid.dead_title" else "raid.extracted_title")
-		title.TextColor3 = if dead then Theme.red else Theme.green
+		title.TextColor3 = P.TextLight
 		note.Visible = dead
 		note.Text = Text.get("raid.dead_note")
 		local minutes, seconds = Raid.clock(s.duration)
@@ -196,7 +216,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 		valueValue.Text = Text.number(s.value)
 		xpLabel.Text = Text.get("raid.xp")
 		xpValue.Text = if s.xp then Text.number(s.xp :: number) else Text.get("raid.xp_reserved")
-		xpValue.TextColor3 = if s.xp then Theme.text else Theme.textDim
+		xpValue.TextColor3 = if s.xp then P.TextDark else P.TextMutedDark
 		button.Text = Text.get(labelKey)
 	end
 

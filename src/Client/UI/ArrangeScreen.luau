@@ -57,8 +57,8 @@ local TILE: { [string]: string } = {
 	rack = "#BCD3A6",
 }
 local ICON_OF: { [string]: RoomIcon.Name } = { chest = "chest", bench = "bench", bed = "bed", rack = "rack" }
-local OK_COLOR = Color3.fromHex("#3FC23F")
-local BAD_COLOR = Color3.fromHex("#EF4040")
+local OK_COLOR = Color3.fromHex(Tokens.button.primary.bottom)
+local BAD_COLOR = Color3.fromHex(Tokens.button.danger.bottom)
 local OUTLINE = Color3.fromHex(Tokens.color.outline)
 local GRID_LINE: Dashed.Style = { color = Color3.fromHex("#8E95A1"), thickness = 2, dash = 7, gap = 7 }
 
@@ -113,7 +113,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 	local grid = Instance.new("Frame")
 	grid.Name = "Grid"
 	grid.Position = UDim2.fromOffset(PAD, PAD)
-	grid.BackgroundColor3 = Color3.fromHex("#C9CED6")
+	grid.BackgroundColor3 = Color3.fromHex(Tokens.color.cellEmpty)
 	grid.BorderSizePixel = 0
 	grid.ZIndex = 1
 	grid.Parent = board
@@ -125,7 +125,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 	lines.Parent = grid
 	local doorMark = Instance.new("Frame")
 	doorMark.Name = "Door"
-	doorMark.BackgroundColor3 = Color3.fromHex("#F6E3A6")
+	doorMark.BackgroundColor3 = Color3.fromHex(Tokens.button.secondary.bottom)
 	doorMark.ZIndex = 2
 	doorMark.Parent = board
 	stroke(doorMark, OUTLINE, 3)

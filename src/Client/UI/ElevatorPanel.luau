@@ -44,6 +44,7 @@ local ElevatorPanel = {}
 
 function ElevatorPanel.create(actions: Actions): Panel
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "ElevatorPanel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true

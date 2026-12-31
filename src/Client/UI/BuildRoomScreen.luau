@@ -15,6 +15,7 @@ local Net = require(Shared.Util.Net)
 local Arrange = require(script.Parent.ArrangeScreen)
 local UIState = require(script.Parent.UIState)
 local Label = require(script.Parent.Kit.Label)
+local T = require(script.Parent.UITheme)
 local Panel = require(script.Parent.Kit.Panel)
 local RoomIcon = require(script.Parent.RoomIcon)
 local Art = require(script.Parent.DevCollectibleIcons)
@@ -71,7 +72,7 @@ local function caption(
 	label.Position = UDim2.fromOffset(x, y)
 	label.Size = UDim2.fromOffset(w, h)
 	label.BackgroundTransparency = 1
-	label.TextColor3 = if title then Color3.new(1, 1, 1) else Color3.fromHex("382F27")
+	label.TextColor3 = T.Palette.TextDark
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextWrapped = true
 	label.TextScaled = true
@@ -79,12 +80,6 @@ local function caption(
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = if title then 30 else 24
 	limit.Parent = label
-	if title then
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Color3.fromHex("454D60")
-		stroke.Thickness = 2.5
-		stroke.Parent = label
-	end
 	label.Parent = parent
 	return label
 end
@@ -106,19 +101,16 @@ local function button(
 	control.Position = UDim2.fromOffset(x, y)
 	control.Size = UDim2.fromOffset(w, h)
 	control.Parent = parent
-	local top = if color == "green"
-		then "A7F093"
-		elseif color == "blue" then "ACE4FF"
-		elseif color == "disabled" then "E9DEC6"
-		else "FFFFFF"
-	local bottom = if color == "green"
-		then "57C85F"
-		elseif color == "blue" then "57B3EF"
-		elseif color == "disabled" then "DACCB0"
-		else "D8E0EE"
-	Panel.decorate(control, 10, top, bottom)
+	local style = if color == "green"
+		then T.Button.Confirm
+		elseif color == "blue" then T.Button.Secondary
+		else T.Button.Neutral
+	local face = if color == "disabled" then T.Palette.EmptySlotBg else style.face
+	Panel.decorate(control, T.Radius.Button, face:ToHex(), face:ToHex())
 	if value ~= "" then
-		caption(control, value, 5, 2, w - 10, h - 4).TextXAlignment = Enum.TextXAlignment.Center
+		local cap = caption(control, value, 5, 2, w - 10, h - 4)
+		cap.TextColor3 = if color == "disabled" then T.Palette.TextMutedDark else style.text
+		cap.TextXAlignment = Enum.TextXAlignment.Center
 	end
 	if color ~= "disabled" then
 		control.Activated:Connect(press)
