@@ -9,6 +9,7 @@ local U = require(script.Parent.UIComponents)
 local TradeConfig = require(ReplicatedStorage.Shared.Config.Trade)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Bag = require(script.Parent.BagScreen)
+local Art = require(script.Parent.DevCollectibleIcons)
 local T = require(script.Parent.UITheme)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
@@ -367,7 +368,9 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					cell.Parent = gridFrame
 					local side = if touch then 35 else 84
 					local width = if touch and Items.byId[entry.id].kind == "gun" then 70 else side
-					local pic = U.ItemSlot(cell, 0, 0, side, Bag.viewOf(entry), 0, false, true, width)
+					local thumbnail = Art.forTray(entry.id, touch)
+					local preview = if thumbnail then { atlasArt = thumbnail } else Bag.viewOf(entry)
+					local pic = U.ItemSlot(cell, 0, 0, side, preview, 0, false, true, width)
 					pic.AnchorPoint = Vector2.new(0.5, 0)
 					pic.Position = UDim2.new(0.5, 0, 0, 1)
 					local edge = pic:FindFirstChildOfClass("UIStroke")

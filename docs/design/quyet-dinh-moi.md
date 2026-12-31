@@ -329,3 +329,9 @@ Chờ Tuán nghiệm thu bộ đầy đủ.
 > tạm đóng gói vào Xong rồi ghi hết vào bàn giao đi để tôi sẽ chỉ phải gửi 1 đoạn này cho phiên ai mới
 
 Giữ [lời nhắn](../PROMPT-TIEP-TUC.md) và [điểm vào bàn giao](../BAN-GIAO-AI.md). Tạm dừng ở 15.03.
+
+## CX-077 · Duyệt ảnh CX-076 và sửa hiển thị icon
+
+> duyệt ảnh, giờ ta cùng phân tích, nghiên cứu, tìm ra giải pháp và sửa chữa, cải tiến vấn đề ảnh bị mờ, nát ảnh, vỡ nét, bị hiện thành các pixel
+
+Hai ảnh minh họa là hàng vật phẩm trong Trade và chi tiết thịt. Giữ nguyên thiết kế CX-076. Chưa có kết quả máy thật.

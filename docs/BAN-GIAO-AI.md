@@ -1,4 +1,6 @@
-# Tiếp quản Extraction Game · 31/12/2026 · sau CX-076
+# Tiếp quản Extraction Game · 31/12/2026 · sau CX-077
+
+[CX-077 · Độ nét Trade](demos/GD4-tich-hop-15.03-Icon97.md) · Tuán đã duyệt ảnh CX-076. Đã thêm ảnh thu nhỏ riêng cho hai khay giao dịch, 96 px PC và 25 px cảm ứng (súng 60 px). 915/915 bài đạt. Chờ duyệt CX-077 và kiểm điện thoại thật. 15.03 mở, 86/97, chưa sang 16.01, chưa publish. Mốc đóng gói CX-076 bên dưới là lịch sử.
 
 **Xong · Tạm đóng gói 15.03 tại `8e800bfe`** · [CX-076 và ảnh kiểm tra](demos/GD4-tich-hop-15.03-Icon95.md). Đã khôi phục icon cũ, giữ nguyên 20 súng ngang và 86 phụ kiện. Dừng tại 86/97. Chờ Tuán duyệt ảnh và kiểm điện thoại thật. Chưa chuyển 16.01, chưa publish.
 

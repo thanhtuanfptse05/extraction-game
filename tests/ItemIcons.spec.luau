@@ -2,6 +2,23 @@
 local items = require("../src/Shared/Data/Items")
 local index = require("../src/Client/UI/IconPixels")
 return function(t)
+	t.test("Trade thumbnails fit both trays for every active item", function()
+		for _, def in items.list do
+			if def.id == "gear_flashlight" or def.id == "gear_headlamp" then
+				continue
+			end
+			local key = index[def.id][2]
+			for _, prefix in { "tray_", "touch_" } do
+				local row = index[prefix .. key]
+				t.ok(row ~= nil, def.id)
+				local width = if prefix == "tray_" then 96 elseif def.kind == "gun" then 60 else 25
+				t.eq(row[3], width)
+				t.ok(row[4] > 0 and row[4] <= width, def.id)
+				local page = require("../src/Client/UI/IconPixels/" .. row[1])
+				t.ok(page[row[2]] and #page[row[2]] > 0, def.id)
+			end
+		end
+	end)
 	t.test("Active item icons resolve to a packed image", function()
 		for _, def in items.list do
 			local id = def.id

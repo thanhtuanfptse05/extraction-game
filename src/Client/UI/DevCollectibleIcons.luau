@@ -66,6 +66,16 @@ function Art.forItem(id: string, wide: boolean?, large: boolean?): Art?
 	return artFor(id, large)
 end
 
+-- Pre-filtered at the tray's nominal display size. The caller keeps the
+-- regular Bag view as fallback if the device cannot allocate this image.
+function Art.forTray(id: string, touch: boolean): Art?
+	local entry = index[id]
+	if not entry then
+		return nil
+	end
+	return artFor((if touch then "touch_" else "tray_") .. (entry[2] :: string))
+end
+
 function Art.apply(label: ImageLabel, code: string): boolean
 	local art = artFor(code)
 	if not art then

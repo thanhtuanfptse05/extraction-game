@@ -68,10 +68,14 @@ Path("build/map79.json").write_text(json.dumps(mapping, indent=2))
 keys = sorted(set(aliases.values()))
 keys += ["small_" + k for k in keys if not k.startswith("ui_")]
 aliases.update({"small_"+k:"small_"+v for k,v in aliases.items() if k.endswith("_wide")})
+# Trade uses fixed 84/35 px slots with 10 px padding and PC scaling up to 1.25x in QA. Pre-filter once from
+# approved originals so the GPU does not skip thin strokes during minification.
+trays = {prefix + k: k for prefix in ("tray_", "touch_") for k in sorted(set(mapping.values()))}
+keys.extend(trays)
 raw = []
 sizes = []
 for variant in keys:
-    key = variant.removeprefix("small_")
+    key = trays.get(variant, variant.removeprefix("small_"))
     with Image.open(files[key]) as im:
         assert im.size==(512,512) or key.startswith("ui_"), key
         im = im.convert("RGBA")
@@ -79,10 +83,13 @@ for variant in keys:
         size = 256 if wide else 128 if key.startswith("ui_") else 208
         if variant != key:
             size = 144 if wide else 64
+        if variant in trays:
+            size = 96 if variant.startswith("tray_") else 60 if wide else 25
         im = prepare(im, key, size)
         if wide:
             _,a,_,b = im.getchannel("A").getbbox()
-            im = im.crop((0,max(0,a-3),size,min(size,b+3)))
+            pad = 1 if variant in trays else 3
+            im = im.crop((0,max(0,a-pad),size,min(size,b+pad)))
         assert im.getbbox()
         raw.append(base64.b64encode(im.tobytes()).decode())
         sizes.append(im.size)
