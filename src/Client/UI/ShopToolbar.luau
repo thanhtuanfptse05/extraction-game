@@ -44,7 +44,9 @@ function Toolbar.draw(
 		end
 		return Text.get(`shop.filter.{key}`)
 	end
-	local h = if small then 52 else 38
+	local h = if small then 44 else 38
+	local child = if small then 34 else h
+	local hit = if small then 46 else nil
 	local x = 10
 	local single = next(cats)
 	if single and next(cats, single) then
@@ -66,7 +68,8 @@ function Toolbar.draw(
 			label,
 			if active then B.Secondary else B.Neutral,
 			callback,
-			if small then 16 else 18
+			if small then 16 else 18,
+			if small then 50 else nil
 		)
 		x += width + 7
 	end
@@ -139,7 +142,7 @@ function Toolbar.draw(
 	else
 		return h + 18
 	end
-	local y = h + 16
+	local y = h + (if small then 19 else 16)
 	local paged = #options > (if mode == "tier" then 6 else 4)
 	local count = if paged then 3 else #options
 	local arrow = h + 7
@@ -154,12 +157,12 @@ function Toolbar.draw(
 			end
 			refresh(menu:split(":")[1] .. ":" .. n, false)
 		end
-		U.Button(stock, "Earlier", 10, y, h, h, "‹", B.Neutral, function()
+		U.Button(stock, "Earlier", 10, y, h, child, "‹", B.Neutral, function()
 			move(-count)
-		end, 26)
-		U.Button(stock, "More", w - 10 - h, y, h, h, "›", B.Neutral, function()
+		end, if small then 21 else 26, hit)
+		U.Button(stock, "More", w - 10 - h, y, h, child, "›", B.Neutral, function()
 			move(count)
-		end, 26)
+		end, if small then 21 else 26, hit)
 	end
 	for i = 0, count - 1 do
 		local key = options[first + i]
@@ -178,7 +181,7 @@ function Toolbar.draw(
 			10 + (if paged then arrow else 0) + i * span,
 			y,
 			span - 7,
-			h,
+			child,
 			label,
 			if active then B.Secondary else B.Neutral,
 			function()
@@ -195,9 +198,10 @@ function Toolbar.draw(
 				end
 				refresh("", true)
 			end,
-			if small then 16 else 17
+			if small then 14 else 17,
+			hit
 		)
 	end
-	return y + h + 10
+	return y + child + 10
 end
 return Toolbar

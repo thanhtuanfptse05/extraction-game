@@ -34,3 +34,21 @@ Codex · ec932f26 · tiếp tục trong phạm vi quầy chung. Bài học UI 35
 - Kiểm tra khóa dịch phát hiện hai tiền tố ghép chuỗi. Đã đổi sang nội suy và chạy lại 908/908, 113 tệp. StyLua, Selene và hai bản build đạt, 63 dịch vụ mỗi bản, 1.771 khóa. Xóa bản sao QA, trả Studio về mặc định. Chưa đo trên máy thật. Không publish.
 
 [PCOpen](bang-chung/GD4-15.03-UI/PCOpen.jpg) [PCRifles](bang-chung/GD4-15.03-UI/PCRifles.jpg) [Phone17](bang-chung/GD4-15.03-UI/Phone17.jpg) [TwoItems](bang-chung/GD4-15.03-UI/TwoItems.jpg) [PhoneParts](bang-chung/GD4-15.03-UI/PhoneParts.jpg) [Helmet7](bang-chung/GD4-15.03-UI/Helmet7.jpg) [Med7](bang-chung/GD4-15.03-UI/Med7.jpg) [Sell7](bang-chung/GD4-15.03-UI/Sell7.jpg)
+
+## CX-069 · Phân cấp nút quầy mobile
+
+Codex · nền cdaf4388 · chỉnh mẫu C theo CX-043, CX-066 và ảnh đánh dấu trên [bản trước](bang-chung/GD4-15.03-UI/Phone17.jpg). Tiếp tục phạm vi quầy, bổ sung tùy chọn vùng chạm trong UIComponents. Giữ PC, giao dịch và bản dịch.
+
+- Tiêu đề chừa khoảng trống dưới rãnh. Hàng chính cao 44, hàng con 34, hành động chính 46. Vùng bấm cao 46–52 đơn vị thiết kế. Áp dụng cả mua và bán.
+- Giữ vị trí ảnh xem trước khi có thông báo. Dành phần trống cho lưới. So trên iPhone 7 và 17 Pro giả lập, thử mua bán và kiểm PC.
+
+### Kiểm tra CX-069
+
+| Studio ngang | Nút chính / vùng chạm | Nút con / vùng chạm | Nút đầu khung / vùng chạm |
+| --- | --- | --- | --- |
+| iPhone 7 | 41 / 47 | 32 / 43 | 37 / 49 |
+| iPhone 17 Pro | 42 / 48 | 32 / 44 | 38 / 49 |
+
+Đo AbsoluteSize.Y làm tròn trong Studio. Bấm cao hơn tâm Rifles 19 đơn vị trên iPhone 7 vẫn chọn đúng. Khi xuất hiện Trade complete, ảnh giữ nguyên vị trí Y 91 và chiều cao 56. Mua Glock 17 hết 230 B, bán 115 B, ví từ 1.950 còn 1.835 B. PC dùng nút cũ. Đã trả giả lập về mặc định, dọn QA69Base. Lune 908/908, StyLua và Selene đạt, hai place 63 dịch vụ, 1.771 khóa. Chưa kiểm máy thật, chưa publish.
+
+[Buttons17](bang-chung/GD4-15.03-UI/Buttons17.jpg) · [Buttons7](bang-chung/GD4-15.03-UI/Buttons7.jpg) · [Edge7](bang-chung/GD4-15.03-UI/Edge7.jpg) · [Confirm7](bang-chung/GD4-15.03-UI/Confirm7.jpg) · [Sale69](bang-chung/GD4-15.03-UI/Sale69.jpg) · [PC69](bang-chung/GD4-15.03-UI/PC69.jpg)

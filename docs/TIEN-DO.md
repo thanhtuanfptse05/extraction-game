@@ -6,7 +6,7 @@
 
 **86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
-[CX-068 · Lọc trực tiếp, quầy PC và điện thoại](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, PC, iPhone 7 và 17 Pro giả lập. 908/908 Lune, 1.771 khóa. Chờ điện thoại thật. Chưa sang 16.01.
+[CX-069 · Phân cấp nút, vùng chạm và ảnh quầy mobile](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, PC, iPhone 7 và 17 Pro giả lập. 908/908 Lune, 1.771 khóa. Chờ điện thoại thật. Chưa sang 16.01.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 

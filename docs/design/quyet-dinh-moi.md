@@ -203,3 +203,7 @@ Tiếp tục mẫu C theo CX-066. Giữ dữ liệu quầy, giá và điều ki�
 ## CX-068 · Lọc ngay trên danh sách
 
 > bản trên PC thì thu bé cái lọc các thứ lại để lọc cái là thấy item bên dưới luôn chứ ? làm gì có ai làm lọc như này, bản ĐT cũng thế, nhưng tham khảo thêm nhiều tựa game trên điện thoại để xem và sửa lại hết. vì bản trên đt có thể gặp trường hợp nút quá bé hay là kiểu quá nhỏ tùy màn hình ý.
+
+## CX-069 · Phân cấp nút quầy mobile
+
+> sửa lại mấy cái nút của bản mobile nhỏ đi 1 chút là được vì đúng là to thì dễ bấm nhưng mà to quá thì nó lại che hết mấy cái khác, cũng như là các vấn đề như là kiểu hình ảnh bị đẩy, ko biết cái nào cấp cao hơn ( kiểu nút con thì bé hơn nút cha ) rồi các thứ khác nữa. xem xét, phân tích để thiết kế bổ sung, sửa thêm

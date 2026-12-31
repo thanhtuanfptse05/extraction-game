@@ -420,7 +420,8 @@ function U.Button(
 	title: string,
 	style: T.ButtonStyle,
 	callback: () -> (),
-	size: number?
+	size: number?,
+	touchHeight: number?
 )
 	local d = if h <= 34 then T.Depth.SmallButton else T.Depth.Button
 	local root = clear(parent, name, x, y, w, h)
@@ -438,6 +439,22 @@ function U.Button(
 	local top = U.Frame(b, "TopHighlight", 0, 0, w, h - d, style.highlight, R.Button)
 	local face = U.Frame(b, "MainFace", 1, 2, w - 2, h - d - 2, style.face, R.Button - 1)
 	U.Label(face, 3, -1, w - 8, h - d, title, size or 24, style.text, T.Typography.Bold)
+	-- Keep the hit target stationary while the visible face moves on press.
+	local inputButton = b
+	if touchHeight and touchHeight > h then
+		local target = Instance.new("ImageButton")
+		target.Name = "TouchTarget"
+		target.BackgroundTransparency = 1
+		target.Image = ""
+		target.AutoButtonColor = false
+		target.Position = offset(0, (h - touchHeight) / 2)
+		target.Size = offset(w, touchHeight)
+		target.ZIndex = b.ZIndex + 1
+		target.Parent = root
+		b.Selectable = false
+		b.Active = false
+		inputButton = target
+	end
 	local isOver = false
 	local isDown = false
 	local function animate()
@@ -453,11 +470,11 @@ function U.Button(
 				else style.face,
 		}):Play()
 	end
-	b.MouseEnter:Connect(function()
+	inputButton.MouseEnter:Connect(function()
 		isOver = true
 		animate()
 	end)
-	b.MouseLeave:Connect(function()
+	inputButton.MouseLeave:Connect(function()
 		isOver = false
 		isDown = false
 		animate()
@@ -469,19 +486,19 @@ function U.Button(
 			or input.KeyCode == Enum.KeyCode.ButtonA
 	end
 
-	b.InputBegan:Connect(function(input)
+	inputButton.InputBegan:Connect(function(input)
 		if isPress(input) then
 			isDown = true
 			animate()
 		end
 	end)
-	b.InputEnded:Connect(function(input)
+	inputButton.InputEnded:Connect(function(input)
 		if isPress(input) then
 			isDown = false
 			animate()
 		end
 	end)
-	b.Activated:Connect(callback)
+	inputButton.Activated:Connect(callback)
 
 	return root
 end

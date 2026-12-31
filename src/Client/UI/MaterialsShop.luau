@@ -66,12 +66,12 @@ function Materials.render(
 			update((target - 1) * perPage + 1, 1)
 		end
 	end
-	local size = if small then 52 else 38
+	local size = if small then 40 else 38
 	local right = if small then 406 else 494
-	local y = if small then 1 else 4
+	local y = if small then 9 else 4
 	U.Button(stockHead, "Previous", right - size * 2 - 90, y, size, size, "‹", B.Neutral, function()
 		go(-1)
-	end, 26)
+	end, 26, if small then 52 else nil)
 	U.Label(
 		stockHead,
 		right - size - 88,
@@ -84,7 +84,7 @@ function Materials.render(
 	)
 	U.Button(stockHead, "Next", right - size, y, size, size, "›", B.Neutral, function()
 		go(1)
-	end, 26)
+	end, 26, if small then 52 else nil)
 	local width = if small then 404 else 498
 	local top = if small then 42 else 55
 	if selling then

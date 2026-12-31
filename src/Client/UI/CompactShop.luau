@@ -29,25 +29,26 @@ function Compact.draw(
 	U.Button(
 		head,
 		"Switch",
-		12,
-		1,
-		148,
-		52,
+		16,
+		9,
+		144,
+		40,
 		tr(key) .. (if showCart then "" else " (" .. Text.number(#view.tray) .. ")"),
 		if showCart or #view.tray == 0 then B.Neutral else B.Secondary,
 		function()
 			change(amount, not showCart)
 		end,
-		18
+		18,
+		52
 	)
-	U.Button(head, "Close", 170, 1, 54, 52, "×", B.Danger, close, 26)
+	U.Button(head, "Close", 172, 9, 48, 40, "×", B.Danger, close, 26, 52)
 	local wallet = U.HeaderPill(body, "Wallet", 9, 7, 202, 31)
 	U.Label(wallet, 4, 0, 80, 31, tr("wallet"), 16, P.TextLight)
 	U.Money(wallet, 84, 0, 113, 31, view.money, 18, P.BtnSecondary, Enum.TextXAlignment.Right)
 	if view.message then
 		U.Label(body, 4, 39, 212, 22, tr(view.message), 15)
 	end
-	local top = if view.message then 63 else 45
+	local top = if view.message then 67 else 51
 	if showCart then
 		local list = Instance.new("ScrollingFrame")
 		list.Name = "Lines"
@@ -86,9 +87,9 @@ function Compact.draw(
 					P.TextDark
 				)
 			end
-			U.Button(line, "Remove", 140, 4, 52, 52, "×", B.Neutral, function()
+			U.Button(line, "Remove", 144, 10, 44, 40, "×", B.Neutral, function()
 				request("remove", i)
-			end, 23)
+			end, 23, 52)
 		end
 		U.Label(body, 6, 204, 105, 31, tr(if sale then "receive" else "pay"), 17)
 		U.Money(body, 111, 204, 101, 31, view.total, 18, P.TextDark)
@@ -96,9 +97,9 @@ function Compact.draw(
 			body,
 			"Buy",
 			9,
-			240,
+			245,
 			202,
-			54,
+			46,
 			tr(if sale then "sell" else "buy"),
 			if view.total > 0 then B.Confirm else B.Neutral,
 			function()
@@ -106,7 +107,8 @@ function Compact.draw(
 					request("confirm")
 				end
 			end,
-			18
+			18,
+			52
 		)
 		return
 	end
@@ -115,15 +117,19 @@ function Compact.draw(
 		return
 	end
 	local def = Items.byId[row.stack.id]
-	local card = U.Card(body, 9, top, 202, 168 - top)
-	local size = 105 - top
-	U.ItemSlot(card, math.floor((202 - size) / 2), 4, size, Bag.viewOf(row.stack), 0, false, true)
-	U.Label(card, 4, 109 - top, 194, 27, Text.get(def.nameKey), 17)
-	U.Label(card, 4, 136 - top, 92, 26, tr("tier") .. " " .. Text.number(def.rank or 1), 15)
+	local card = U.Card(body, 9, top, 202, 179 - top)
+	local size = 60
+	local preview = U.ItemSlot(card, 71, 73 - top, size, Bag.viewOf(row.stack), 0, false, true)
+	local border = preview:FindFirstChildOfClass("UIStroke")
+	if border then
+		border.Enabled = false
+	end
+	U.Label(card, 4, 130 - top, 194, 22, Text.get(def.nameKey), 17)
+	U.Label(card, 4, 151 - top, 92, 26, tr("tier") .. " " .. Text.number(def.rank or 1), 15)
 	U.Money(
 		card,
 		96,
-		136 - top,
+		151 - top,
 		100,
 		26,
 		if not sale and def.kind == "ammo" then Shop.price(def, amount) else row.price,
@@ -133,13 +139,13 @@ function Compact.draw(
 	if sale then
 		U.Label(body, 5, 178, 210, 52, tr("amount") .. " " .. Text.number(row.stack.count), 18)
 		if row.stack.magAmmo and (row.stack.mag or 0) > 0 then
-			U.Button(body, "Unload", 9, 240, 202, 54, tr("empty_gun"), B.Secondary, function()
+			U.Button(body, "Unload", 9, 245, 202, 46, tr("empty_gun"), B.Secondary, function()
 				request("unload", row.stack.uid)
-			end, 17)
+			end, 17, 52)
 		elseif row.canStage or row.price > 0 then
-			U.Button(body, "Stage", 9, 240, 202, 54, tr("stage"), B.Secondary, function()
+			U.Button(body, "Stage", 9, 245, 202, 46, tr("stage"), B.Secondary, function()
 				request("add", row.stack.uid, row.stack.count)
-			end, 17)
+			end, 17, 52)
 		else
 			U.Label(
 				body,
@@ -164,16 +170,16 @@ function Compact.draw(
 			16
 		)
 	else
-		U.Button(body, "Minus", 9, 179, 55, 52, "−", B.Neutral, function()
+		U.Button(body, "Minus", 9, 189, 50, 40, "−", B.Neutral, function()
 			change(math.max(1, amount - 1), false)
-		end, 24)
-		U.Label(body, 69, 179, 82, 52, Text.number(amount), 20)
-		U.Button(body, "Plus", 156, 179, 55, 52, "+", B.Neutral, function()
+		end, 24, 52)
+		U.Label(body, 69, 189, 82, 40, Text.number(amount), 20)
+		U.Button(body, "Plus", 161, 189, 50, 40, "+", B.Neutral, function()
 			change(math.min(def.stack, amount + 1), false)
-		end, 24)
-		U.Button(body, "Add", 9, 240, 202, 54, tr("add"), B.Secondary, function()
+		end, 24, 52)
+		U.Button(body, "Add", 9, 245, 202, 46, tr("add"), B.Secondary, function()
 			request("add", row.stack.id, amount)
-		end, 19)
+		end, 19, 52)
 	end
 end
 return Compact
