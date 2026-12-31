@@ -139,7 +139,7 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 			end
 		end
 	elseif spec.effect == "smoke" then
-		EnemyService.smoke(pos, spec.radius, spec.duration)
+		EnemyService.registerHazard("smoke", pos, spec.radius, spec.duration)
 		Net.event("ThrowEffect"):FireAllClients("smoke", pos, spec.radius, spec.duration, nil)
 	elseif spec.effect == "stun" then
 		for _, target in collectTargets(thrower, pos, spec.radius) do
@@ -163,6 +163,7 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 		Net.event("ThrowEffect"):FireAllClients("stun_flash", pos, spec.radius, 0.5, nil)
 	elseif spec.effect == "fire" then
 		Net.event("ThrowEffect"):FireAllClients("fire", pos, spec.radius, spec.duration, nil)
+		EnemyService.registerHazard("fire", pos, spec.radius, spec.duration)
 		startFire(thrower, pos, spec)
 	end
 end
@@ -194,6 +195,7 @@ local function simulateThrow(thrower: Player, spec: Types.ThrowableSpec, origin:
 	local pos = origin
 	local elapsed = 0
 	local landed = false
+	local warning: number? = nil
 	while elapsed < MAX_FLIGHT do
 		if spec.fuse > 0 and elapsed >= spec.fuse then
 			break
@@ -211,6 +213,9 @@ local function simulateThrow(thrower: Player, spec: Types.ThrowableSpec, origin:
 				-- Nảy nhẹ rồi nằm yên chờ hết fuse
 				velocity = Vector3.zero
 				landed = true
+				if spec.effect == "frag" then
+					warning = EnemyService.registerHazard("frag", pos, spec.radius, MAX_FLIGHT)
+				end
 			else
 				pos = nextPos
 				part.Position = pos
@@ -220,6 +225,9 @@ local function simulateThrow(thrower: Player, spec: Types.ThrowableSpec, origin:
 		elapsed += STEP_DT
 	end
 
+	if warning then
+		EnemyService.clearHazard(warning)
+	end
 	part:Destroy()
 	triggerEffect(thrower, spec, pos)
 end

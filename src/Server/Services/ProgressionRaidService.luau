@@ -26,7 +26,11 @@ function ProgressionRaidService:Start()
 			return
 		end
 		local isBoss = model:GetAttribute("IsBoss") == true
-		local xp = if isBoss then Config.raidXp.killBoss else Config.raidXp.killEnemy
+		local reward = model:GetAttribute("RewardXp")
+		local xp = if type(reward) == "number"
+			then reward
+			elseif isBoss then Config.raidXp.killBoss
+			else Config.raidXp.killEnemy
 		ProgressionService.awardXp(killer, xp, true)
 	end)
 end

@@ -236,10 +236,13 @@ export type LootTable = {
 }
 
 export type EnemyKind = "soldier" | "monster"
+export type EnemyRole = "scout" | "rifleman" | "heavy" | "hound" | "boar" | "alpha" | "boss"
+export type RewardTier = "normal" | "elite" | "boss"
 
 export type EnemyDef = {
 	id: string,
 	kind: EnemyKind,
+	role: EnemyRole?, -- vai chiến thuật GĐ5.1 (CX-024)
 	nameKey: string,
 	health: number,
 	walkSpeed: number,
@@ -252,7 +255,7 @@ export type EnemyDef = {
 	attackCooldown: number?,
 	visionRange: number,
 	visionAngle: number,
-	darknessAffects: boolean, -- ban đêm nhìn ngắn đi (lính có, quái không)
+	darknessAffects: boolean, -- giữ cho tương thích; D-117 đã bỏ ban đêm
 	loot: string, -- id bảng tỉ lệ cho xác
 	bodyColor: { number }?, -- màu khối xám tạm {r, g, b} 0-255
 	scale: number?,
@@ -260,9 +263,16 @@ export type EnemyDef = {
 	armor: string?, -- id món giáp thân
 	helmet: string?, -- id món giáp đầu
 	ammo: string?, -- lính: id món đạn đang dùng (quyết định cấp xuyên)
-	-- Quái (D-019): cấp xuyên của đòn cắn; lớp da hoặc vỏ tính như giáp có cấp (thiếu là không có).
+	-- Quái (D-019, CX-024): cấp xuyên của đòn cắn; `shellTier` là lớp vỏ thân vĩnh viễn không vỡ (đầu xuyên 100%).
 	penTier: number?,
-	hide: { tier: number, durability: number }?,
+	hide: { tier: number, durability: number }?, -- kiểu cũ (độ bền chung), giữ tương thích
+	shellTier: number?, -- GĐ5.1 (CX-024): vỏ tự nhiên chỉ che thân, không vỡ; trúng đầu xuyên 100%
+	chargeRange: { min: number, max: number }?, -- heo bọc giáp: cự ly lao húc thẳng (TẠM)
+	chargeSpeedMul: number?, -- hệ số tốc độ lúc lao húc (TẠM)
+	chargeCooldown: number?, -- hồi chiêu lao húc (TẠM)
+	callPackRange: number?, -- thú đầu đàn: bán kính gọi bầy quái gần đó (TẠM)
+	rewardTier: RewardTier?, -- tầng rơi đồ & XP tạm (CX-024)
+	isBoss: boolean?, -- khung chờ Trùm (thiết kế Trùm chi tiết sau)
 	statusTraits: { StatusTrait }?, -- quái: đặc tính gây trạng thái xấu của đòn cắn (D-021)
 }
 

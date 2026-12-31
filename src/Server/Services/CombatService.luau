@@ -57,15 +57,19 @@ export type Strike = {
 	statusTraits: { Types.StatusTrait }?,
 }
 
--- Giáp đang che một vùng: món giáp (`stack`) hoặc lớp da, vỏ của quái (`hide`). Độ bền nằm ở bản ghi đó.
+-- Giáp đang che một vùng: món giáp (`stack`), lớp da có độ bền (`hide`), hoặc vỏ thân vĩnh viễn (`permanent`, CX-024).
 type Cover = {
 	tier: number,
 	id: string,
 	stack: Types.Stack?,
 	hide: { durability: number }?,
+	permanent: boolean?,
 }
 
 local function durabilityOf(cover: Cover): number
+	if cover.permanent then
+		return 1000
+	end
 	if cover.stack then
 		return cover.stack.durability or 0
 	end
@@ -73,6 +77,9 @@ local function durabilityOf(cover: Cover): number
 end
 
 local function setDurability(cover: Cover, value: number)
+	if cover.permanent then
+		return
+	end
 	if cover.stack then
 		cover.stack.durability = value
 	elseif cover.hide then
@@ -163,13 +170,17 @@ function CombatService.isRolling(model: Model): boolean
 	return type(untilTime) == "number" and os.clock() < untilTime
 end
 
--- Kẻ địch không làm hại nhau ở chặng A (chừa khung). Ở căn cứ không ai làm hại ai (D-089).
+-- Ở căn cứ không ai làm hại ai (D-089). Trong trận, lính và quái đánh nhau hạn chế theo EnemyFaction (D-008, CX-024).
 function CombatService.canDamage(source: Model?, target: Model): boolean
+	local sourceFaction = if source then source:GetAttribute(Attributes.EnemyFaction) :: string? else nil
+	local targetFaction = target:GetAttribute(Attributes.EnemyFaction) :: string?
 	return CombatMath.canDamage(
 		Place.role(),
 		source == target,
 		CombatService.sideOf(source),
-		CombatService.sideOf(target)
+		CombatService.sideOf(target),
+		sourceFaction,
+		targetFaction
 	)
 end
 
@@ -198,6 +209,9 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 		Log.info(`{target.Name} gục do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
 	humanoid.Health = after
+	if amount > 0 and CombatService.sideOf(target) == "enemy" then
+		target:SetAttribute(Attributes.EnemyLastHit, workspace:GetServerTimeNow())
+	end
 	if killed and Players:GetPlayerFromCharacter(target) then
 		Log.info(`{target.Name} chết do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
@@ -301,6 +315,17 @@ function CombatService.wearHide(model: Model, hide: { tier: number, durability: 
 	local cover: Cover = { tier = hide.tier, id = id, hide = { durability = hide.durability } }
 	covers.body = cover
 	covers.head = cover
+end
+
+-- Lớp vỏ thân tự nhiên vĩnh viễn của Quái (GĐ5.1, CX-024): không vỡ, chỉ che phần thân; bắn trúng đầu xuyên 100%.
+function CombatService.wearShell(model: Model, tier: number, id: string)
+	if tier <= 0 then
+		return
+	end
+	CombatService.wear(model, "body", nil)
+	local covers = worn[model] :: { [string]: Cover? }
+	covers.body = { tier = tier, id = id, permanent = true }
+	covers.head = nil
 end
 
 -- Món giáp đang mặc ở một vùng (lính, hình nộm). Quái và người chơi: nil.

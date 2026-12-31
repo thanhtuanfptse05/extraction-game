@@ -320,9 +320,16 @@ end
 
 -- Một đòn có được làm mất máu không. `place`: vai của place ("base" | "raid"); `self`: nguồn đòn là chính mục tiêu;
 -- `sourceSide`, `targetSide`: phe ("player" | "enemy" | "dummy"), nil khi không rõ.
---   * Ở căn cứ không ai làm hại ai (D-089), kể cả người chơi bắn nhau trong khu tập bắn.
---   * Không tự làm hại mình; kẻ địch không làm hại nhau (chặng A, chừa khung).
-function CombatMath.canDamage(place: string?, self: boolean, sourceSide: string?, targetSide: string?): boolean
+-- `sourceFaction`, `targetFaction`: phe con của kẻ địch ("soldier" | "monster", GĐ5.1 CX-024): hai phe khác nhau
+-- được đánh nhau hạn chế theo D-008; cùng phe hoặc không ghi phe con thì không làm hại nhau.
+function CombatMath.canDamage(
+	place: string?,
+	self: boolean,
+	sourceSide: string?,
+	targetSide: string?,
+	sourceFaction: string?,
+	targetFaction: string?
+): boolean
 	if self or place == "base" then
 		return false
 	end
@@ -331,7 +338,10 @@ function CombatMath.canDamage(place: string?, self: boolean, sourceSide: string?
 	if sourceSide == "player" and targetSide == "player" then
 		return false
 	end
-	return not (sourceSide == "enemy" and targetSide == "enemy")
+	if sourceSide == "enemy" and targetSide == "enemy" then
+		return sourceFaction ~= nil and targetFaction ~= nil and sourceFaction ~= targetFaction
+	end
+	return true
 end
 
 -- Sát thương còn lại của viên đạn sau khi đã xuyên qua `pierced` mục tiêu (đặc tính xuyên nhiều mục tiêu).

@@ -3355,6 +3355,9 @@ for key, entry in require("./ShopStrings") do
 	assert(Strings[key] == nil, key)
 	Strings[key] = entry
 end
+for key, entry in require("./EnemyStrings") do
+	Strings[key] = entry
+end
 
 for key, entry in require("./RoomMechanicsStrings") do
 	Strings[key] = entry

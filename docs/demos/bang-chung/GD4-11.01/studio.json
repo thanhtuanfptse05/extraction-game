@@ -1,0 +1,427 @@
+{
+  "before": {
+    "soldier_basic": {
+      "dist": 32,
+      "role": "flank",
+      "charge": false,
+      "cover": true,
+      "target": true,
+      "fire": true,
+      "alert": "alerted",
+      "xp": 40
+    },
+    "soldier_heavy": {
+      "dist": 35,
+      "role": "cover",
+      "charge": false,
+      "cover": true,
+      "target": true,
+      "fire": true,
+      "alert": "alerted",
+      "xp": 90
+    },
+    "soldier_scout": {
+      "dist": 32,
+      "role": "cover",
+      "charge": false,
+      "cover": true,
+      "target": true,
+      "fire": true,
+      "alert": "alerted",
+      "xp": 40
+    }
+  },
+  "after": [
+    {
+      "soldier_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 34,
+        "xp": 40,
+        "role": "cover",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "idle",
+        "pos": "500, 3, -34"
+      },
+      "soldier_heavy": {
+        "peek": false,
+        "charge": false,
+        "dist": 35,
+        "xp": 90,
+        "role": "cover",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "idle",
+        "pos": "494, 3, -35"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 32,
+        "xp": 40,
+        "role": "cover",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "idle",
+        "pos": "506, 3, -32"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 37,
+        "xp": 40,
+        "role": "cover",
+        "goal": "510.3923034667969, 3.192298412322998, -40",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "505.192626953125, 3.192422866821289, -36.997840881347656"
+      },
+      "soldier_heavy": {
+        "peek": false,
+        "charge": false,
+        "dist": 35,
+        "xp": 90,
+        "role": "cover",
+        "goal": "482.17254638671875, 3.3836820125579834, -32.972434997558594",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "488.6718444824219, 3.3839681148529053, -34.08656311035156"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 32,
+        "xp": 40,
+        "role": "flank",
+        "goal": "521.8245239257812, 3.064725875854492, -2.773106575012207",
+        "cover": false,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "507.6042785644531, 3.064725875854492, -31.610536575317383"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 39,
+        "xp": 40,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "507.8813781738281, 3.192422866821289, -38.550174713134766"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 36,
+        "xp": 90,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "484.3202209472656, 3.3839681148529053, -33.340576171875"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 28,
+        "xp": 40,
+        "role": "flank",
+        "goal": "500, 3, 0",
+        "cover": false,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "505.98077392578125, 3.064723014831543, -28.259855270385742"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 37,
+        "xp": 40,
+        "role": "cover",
+        "goal": "500, 3.192298412322998, -34",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "505.742431640625, 3.192422866821289, -37.31508255004883"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 36,
+        "xp": 90,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "484.3202209472656, 3.3839681148529053, -33.340576171875"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 22,
+        "xp": 40,
+        "role": "flank",
+        "goal": "521.8245239257812, 3.064725875854492, -2.773106575012207",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.36590576171875, 3.064725875854492, -20.709049224853516"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 34,
+        "xp": 40,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "500.7591247558594, 3.192422866821289, -34.43810272216797"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 35,
+        "xp": 90,
+        "role": "cover",
+        "goal": "494, 3.3836820125579834, -35",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "491.29095458984375, 3.3839681148529053, -34.53559875488281"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 15,
+        "xp": 40,
+        "role": "flank",
+        "goal": "500, 3, 0",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.41937255859375, 3.064725875854492, -12.808650016784668"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 34,
+        "xp": 40,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "500.7591247558594, 3.192422866821289, -34.43810272216797"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 35,
+        "xp": 90,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "491.330810546875, 3.3839681148529053, -34.54243469238281"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 11,
+        "xp": 40,
+        "role": "flank",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.1407470703125, 3.064725875854492, -7.5262274742126465"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 34,
+        "xp": 40,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "500.7591247558594, 3.1912941932678223, -34.43810272216797"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 35,
+        "xp": 90,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "491.330810546875, 3.3839681148529053, -34.54243469238281"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 11,
+        "xp": 40,
+        "role": "flank",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.1407470703125, 3.064725875854492, -7.526226997375488"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 36,
+        "xp": 40,
+        "role": "cover",
+        "goal": "510.3923034667969, 3.192298412322998, -40",
+        "cover": true,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "504.3636779785156, 3.192422866821289, -36.51915740966797"
+      },
+      "soldier_heavy": {
+        "peek": false,
+        "charge": false,
+        "dist": 35,
+        "xp": 90,
+        "role": "cover",
+        "goal": "482.17254638671875, 3.3836820125579834, -32.972434997558594",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "490.3657531738281, 3.3499057292938232, -34.376991271972656"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 11,
+        "xp": 40,
+        "role": "flank",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.1407470703125, 3.064725875854492, -7.526226997375488"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 39,
+        "xp": 40,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.467041015625, 3.192422866821289, -38.88827133178711"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 36,
+        "xp": 90,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "484.3206787109375, 3.3839681148529053, -33.340667724609375"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 11,
+        "xp": 40,
+        "role": "flank",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.1407470703125, 3.064725875854492, -7.5262274742126465"
+      }
+    },
+    {
+      "soldier_basic": {
+        "peek": true,
+        "charge": false,
+        "dist": 39,
+        "xp": 40,
+        "role": "cover",
+        "goal": "500, 3.192298412322998, -34",
+        "cover": true,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.14630126953125, 3.192422866821289, -38.70309829711914"
+      },
+      "soldier_heavy": {
+        "peek": true,
+        "charge": false,
+        "dist": 36,
+        "xp": 90,
+        "role": "cover",
+        "cover": true,
+        "target": true,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "484.3206787109375, 3.3839681148529053, -33.340667724609375"
+      },
+      "soldier_scout": {
+        "peek": false,
+        "charge": false,
+        "dist": 11,
+        "xp": 40,
+        "role": "flank",
+        "cover": false,
+        "target": true,
+        "fire": true,
+        "alert": "alerted",
+        "pos": "508.1407470703125, 3.064725875854492, -7.526226997375488"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**59/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.01.**
+**60/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 11.02.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -19,6 +19,8 @@
 [07.02](demos/GD4-tich-hop-07.02.md) · Giữ tương tác 4 giây đặt đúng một thiết bị. Nhả sớm hoặc rời vùng giữ nguyên UID.
 
 [07.03](demos/GD4-tich-hop-07.03.md) · Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị.
+
+[11.01](demos/GD4-tich-hop-11.01.md) · MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 

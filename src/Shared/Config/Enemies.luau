@@ -31,8 +31,37 @@ return table.freeze({
 	-- Kẻ địch đang nhàn mà mọi người chơi ở xa hơn sleepRadius thì đứng yên, không nghĩ, không tìm đường.
 	sleepRadius = 450,
 
+	-- GĐ5.1 (CX-024) — TOÀN BỘ các con số dưới đây là TẠM để chạy cơ chế, cân bằng lại sau khi nối đủ item thật.
+	healthBarDuration = 5, -- giây hiện thanh máu địch sau khi trúng đòn (D-025, TẠM)
+	factionAggroRange = 22, -- stud: cự ly gần Lính và Quái đánh nhau khi chưa thấy người chơi (D-008, TẠM)
+	sniperFocusTime = 8, -- giây lính giữ hướng quan sát & nấp khi bị bắn từ ngoài tầm nhìn (TẠM)
+	coverSearchMin = 12, -- stud: bán kính tối thiểu tìm vật nấp thật (TẠM)
+	coverSearchMax = 20, -- stud: bán kính tối đa tìm vật nấp thật (TẠM)
+	coverRest = 0.8, -- TẠM: giây ẩn sau vật nấp trước khi ló ra.
+	coverPeekBurst = 2.2, -- giây ló bắn rồi thụt/đổi nhịp khi đang nấp (TẠM)
+	flankAngleMin = 45, -- độ: góc bọc sườn tối thiểu (TẠM)
+	flankAngleMax = 75, -- độ: góc bọc sườn tối đa (TẠM)
+	flankStandOff = 22, -- stud: khoảng cách mục tiêu khi bọc sườn (TẠM)
+	grenadeDodgeRadius = 10, -- stud: lính tản chạy nếu lựu đạn nổ rơi gần hơn mức này (TẠM)
+	fireDodgeMargin = 3, -- stud: khoảng đệm thoát ra ngoài bán kính vùng lửa (TẠM)
+	rewardXp = {
+		normal = 40, -- TẠM
+		elite = 90, -- TẠM
+		boss = 250, -- TẠM (khung chờ Trùm thiết kế sau)
+	},
+
+	-- Phân bổ tạm 3 kiểu Quái tại điểm quái (TẠM, CX-024: cân bằng lại theo từng khu map sau).
+	monsterWeights = {
+		{ weight = 60, enemy = "enemy_monster_basic" },
+		{ weight = 28, enemy = "enemy_monster_boar" },
+		{ weight = 12, enemy = "enemy_monster_alpha" },
+	},
+
+	-- Tỷ lệ tạm lính cấp 1 xuất hiện dưới vai Lính Trinh sát SMG bọc sườn (TẠM, CX-024).
+	scoutSwapChance = 0.35,
+
 	-- Mỗi người lính bốc một bộ đồ lúc sinh ra, cấp càng cao càng hiếm; cấp 4 là lính tinh anh (D-104).
-	-- TẠM cả bảng: hệ thống đồ chưa làm thật, sau này thay ở đây.
+	-- TẠM cả bảng: cân bằng lại sau khi nối đủ item thật.
 	soldierOutfits = {
 		{
 			weight = 40,

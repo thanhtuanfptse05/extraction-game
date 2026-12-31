@@ -94,6 +94,15 @@ local Attributes = {
 	BuffPainGuard = "BuffPainGuard", -- TS5: miễn nhiễm đau + gãy xương vẫn chạy nhanh được (vẫn không lăn)
 	BuffClotting = "BuffClotting", -- TS6: miễn nhiễm chảy máu
 	BuffFatigued = "BuffFatigued", -- true trong 60s Mệt sau khi hết sạch ống TS
+	-- Kẻ địch GĐ5.1 (CX-024). Đặt: EnemyService / CombatService. Đọc: CombatService, EnemyOverheadController.
+	EnemyFaction = "EnemyFaction", -- "soldier" | "monster" (cho phép đánh nhau hạn chế giữa hai phe, D-008)
+	EnemyAlert = "EnemyAlert", -- "idle" | "suspicious" (?) | "alerted" (!)
+	EnemyLastHit = "EnemyLastHit", -- workspace:GetServerTimeNow() lúc trúng đòn gần nhất (hiện thanh máu 5s, D-025)
+	EnemyArmorTier = "EnemyArmorTier", -- cấp giáp thân hiện tại của lính (0 hoặc thiếu = không giáp)
+	EnemyShellTier = "EnemyShellTier", -- cấp vỏ thân vĩnh viễn của quái (0 hoặc thiếu = không vỏ, đầu luôn xuyên 100%)
+	RewardTier = "RewardTier", -- "normal" | "elite" | "boss" (TẠM)
+	RewardXp = "RewardXp", -- XP thưởng khi hạ (TẠM)
+	IsBoss = "IsBoss", -- true nếu là Trùm (khung chờ thiết kế Trùm sau)
 }
 
 return table.freeze(Attributes)
