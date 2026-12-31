@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 77/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 68 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 78/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 69 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -179,7 +179,7 @@ gd7-pvp 3bd5927 · cần nhiều đội
 | 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | 482336a | Tách lối rút qua PlayerGui, chờ vé trước khi vào trận và bỏ vòng rút chung PvP | 998db71 | Hai đội mô phỏng bằng đổi Squad trên một máy, Marlow kiểm bằng Lune | [Phiếu](../demos/GD4-tich-hop-13.03.md) | 482336a | Codex kiểm · CX-043 |
 | 13.04 | **Đồng hồ** · Thử hết giờ chưa rút. Kiểm tra xử lý như chết. | 888a41a | Hết giờ xử chết và ẩn đồng hồ khi tổng kết | 998db71 | Rút ngắn thời hạn trong bản thử | [Phiếu](../demos/GD4-tich-hop-13.04.md) | 888a41a | Codex kiểm · CX-043 |
 | 13.05 | **Chiến đấu** · Bắn đồng đội và người đang gục. Không gây sát thương đồng đội hoặc kết liễu người gục. | 2b73205 | Chặn sát thương khi gục và bắn đồng đội | 998db71 | Đội kiểm bằng CombatMath, chưa bắn giữa hai máy | [Phiếu](../demos/GD4-tich-hop-13.05.md) | 2b73205 | Codex kiểm · CX-043 |
-| 13.06 | **Ẩn thông tin** · Không lộ tên và máu đối thủ. Kiểm tra chấm đỏ theo tầm nhìn và tiếng bước chân khi chạy. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.06.md) | f9ae75e | Chờ kiểm |
+| 13.06 | **Ẩn thông tin** · Không lộ tên và máu đối thủ. Kiểm tra chấm đỏ theo tầm nhìn và tiếng bước chân khi chạy. | 0dd43c0 | Ẩn tên và máu, chấm đỏ mất sau tường, chạy kích hoạt bước chân | 998db71 | Mô hình đối thủ giả, chưa có asset để nghe thử | [Phiếu](../demos/GD4-tich-hop-13.06.md) | 0dd43c0 | Codex kiểm · CX-043 |
 | 13.07 | **Xác và thống kê** · Đội khác lục được xác, đồng đội không lục được. So số hạ người chơi trên tổng kết. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.07.md) | f9ae75e | Chờ kiểm |
 | 13.08 | **Hoàn đồ** · Mô phỏng bằng dữ liệu giả trong và ngoài hạn 7 ngày. Kiểm tra nhật ký, hòm nhận và chống hoàn trùng. | f9ae75e | Chưa đo riêng | 998db71 | — | [Phiếu](../demos/GD4-tich-hop-13.08.md) | f9ae75e | Chờ kiểm |
 
