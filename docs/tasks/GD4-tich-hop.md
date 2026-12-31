@@ -147,7 +147,7 @@ gd5-ke-dich 280d8ed · gd5-hom-xac đang làm
 | 11.02 | **Ba loại quái** · Thử chó hoang, lợn bọc giáp húc và thủ lĩnh hú gọi bầy. | 71c3a8a | Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.02.md) | cfea218 | Codex đạt CX-043 |
 | 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | cfea218 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.03.md) | 8862b2b | Codex đạt CX-043 |
 | 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | 8862b2b | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.04.md) | 962cfda | Codex đạt CX-043 |
-| 11.05 | **Hòm xác PvE** · Hạ lính và quái có hoặc không có đồng đội. Kiểm hòm ngay khi chết, mạng, XP, nhiệm vụ và lục lại. | 1fa94b9 + CX-056 | Studio 3 mạng, 220 XP, nhiệm vụ 3/3 | EnemyService, CombatService, ContainerService, Enemies | Đã bỏ gục NPC, GLB còn chờ | [Phiếu](../demos/GD4-tich-hop-11.05.md) | 1fa94b9 | Codex đạt CX-043 |
+| 11.05 | **Hòm xác PvE** · Hạ lính và quái có hoặc không có đồng đội. Kiểm hòm ngay khi chết, mạng, XP, nhiệm vụ và lục lại. | 1fa94b9 + CX-056 | Studio 3 mạng, 220 XP, nhiệm vụ 3/3 | EnemyService, CombatService, ContainerService, Enemies | Đã bỏ gục NPC, GLB còn chờ | [Phiếu](../demos/GD4-tich-hop-11.05.md) | b9fcc2c | Codex đạt CX-043 |
 
 ## 12 · HUD, điều khiển và âm thanh
 
