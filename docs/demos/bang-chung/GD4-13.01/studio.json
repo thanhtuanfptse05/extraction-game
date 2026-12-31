@@ -1,0 +1,43 @@
+{
+  "gate": [
+    {
+      "map": "map08_new",
+      "level": "easy",
+      "mode": "pve"
+    },
+    true,
+    true,
+    "pc"
+  ],
+  "pick": [
+    {
+      "map": "map08_new",
+      "level": "easy",
+      "mode": "pvp"
+    },
+    0
+  ],
+  "queue": "true",
+  "walk": false,
+  "stay": "true",
+  "cancel": "false",
+  "outside": "false",
+  "rejoin": "true",
+  "gear": [
+    true,
+    1
+  ],
+  "mail": [
+    true,
+    1,
+    0,
+    0,
+    1,
+    true
+  ],
+  "reject": {
+    "1": false,
+    "2": "pvp.entry_recheck_failed"
+  },
+  "mobile": "PvP Queue (MOBILE) · 00:00"
+}
