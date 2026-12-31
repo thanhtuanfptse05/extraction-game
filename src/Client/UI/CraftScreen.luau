@@ -94,7 +94,13 @@ end
 local function item(parent: Instance, id: string, x: number, y: number, size: number)
 	local cell = Cell.create({ name = "ItemPicture", width = size, parent = parent })
 	cell.instance.Position = UDim2.fromOffset(x, y)
-	cell.set(Bag.viewOf({ id = id, uid = "", count = 1 }))
+	local view = Bag.viewOf({ id = id, uid = "", count = 1 })
+	-- A recipe has no live magazine or durability. Quantities have their own labels.
+	if view then
+		view.countText = nil
+		view.count = nil
+	end
+	cell.set(view)
 	return cell
 end
 local function name(id: string): string

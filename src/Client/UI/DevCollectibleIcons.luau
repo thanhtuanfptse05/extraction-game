@@ -1,9 +1,7 @@
 --!strict
--- Prefer original uploads outside Studio. Local images are decoded on demand,
--- including in private builds where some items do not have Roblox asset IDs.
+-- The same processed pixels are used on all devices. Uploaded IDs remain fallbacks.
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
-local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Icons = require(ReplicatedStorage.Shared.Models.Icons)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -39,10 +37,13 @@ local function decode(entry: Entry): Art?
 	image:WritePixelsBuffer(Vector2.zero, size, raw)
 	return { content = Content.fromObject(image), offset = Vector2.zero, size = size }
 end
-local function artFor(code: string): Art?
+local function artFor(code: string, large: boolean?): Art?
 	local entry = index[code]
 	if not entry then
 		return nil
+	end
+	if not large then
+		entry = index["small_" .. (entry[2] :: string)] or entry
 	end
 	local key = entry[2] :: string
 	if cache[key] then
@@ -50,7 +51,7 @@ local function artFor(code: string): Art?
 	end
 	local ok, result = pcall(decode, entry)
 	if not ok or not result then
-		return nil
+		return if large then artFor(code, false) else nil
 	end
 	cache[key] = result
 	recent[cursor] = result
@@ -58,14 +59,11 @@ local function artFor(code: string): Art?
 	return result
 end
 
-function Art.forItem(id: string, wide: boolean?): Art?
-	if not RunService:IsStudio() and Icons.itemImage(id) then
-		return nil
-	end
+function Art.forItem(id: string, wide: boolean?, large: boolean?): Art?
 	if wide and index[id .. "_wide"] then
-		return artFor(id .. "_wide")
+		return artFor(id .. "_wide", large)
 	end
-	return artFor(id)
+	return artFor(id, large)
 end
 
 function Art.apply(label: ImageLabel, code: string): boolean

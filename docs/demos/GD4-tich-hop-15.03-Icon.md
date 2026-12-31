@@ -2,6 +2,15 @@
 
 **Đã duyệt phạm vi · Đã duyệt mẫu · Chờ Tuán nghiệm thu bộ đầy đủ** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
 
+## 31/12 · Bản viền mảnh sau 886e22cb · chờ Tuán duyệt
+
+[Trước và sau](../design/GD4/ui15/icon80/compare.png) · [Ảnh thử Studio](../design/GD4/ui15/icon80/) · [20 súng PC](../design/GD4/ui15/icon80/GunsPC.jpg) · [20 súng Mobile](../design/GD4/ui15/icon80/Guns7.jpg)
+
+- Dựng lại 136 PNG từ lớp render, viền 13 xuống 5,5 px ở khung 640. Giữ chi tiết bên trong, tăng tương phản, lọc viền cũ khi đóng gói hình kiểu B. Bản nhỏ 64 px và 144 px ngang, bản lớn 160 px súng, 208 px vật phẩm và 256 px ngang. Số kỹ thuật TẠM. Ưu tiên đường ảnh này trên cả hai nền tảng, ảnh đã tải lên dự phòng. Thay các thông số bộ đầy đủ trước. Mô-đun dữ liệu khoảng 28,85 MB trước nén place. Cần đo chi phí tải và bộ nhớ trên máy thật.
+- Tăng khoảng cách số lượng khỏi ảnh, bỏ số đạn và độ bền giả trên công thức, giảm mờ súng dự phòng. Đổi hai ô súng, thử 0, 25 và 400 viên, không chồng chữ lên ảnh trong 18 lượt.
+- Base Studio tách kho dữ liệu, PC, iPhone 7 và 17 Pro mô phỏng cảm ứng. Trên từng cấu hình có 538/538 mã ở cỡ nhỏ và lớn, 20 khẩu đủ hai góc. Dùng dữ liệu thử gọi trực tiếp giao diện túi và thẻ chi tiết, rương, hòm thư, giá, loot, đồ khởi đầu, giao dịch, chế tạo, thang máy, xây phòng, sắp phòng, cửa hàng súng, vật liệu, bán đồ, bản đồ, trạng thái và HUD. Kiểm thêm đồ Dev và chỉnh súng chỉ trên PC. Các ảnh shop có hàng trộn để thử nhiều loại. Ảnh HUD và bảng súng là khung thử riêng. Đo ảnh đã gán, kích thước và cắt khung cha trực tiếp, xem các ảnh đại diện. Chưa thử mọi thao tác, bản đồ Raid thật, thiết bị thật hay bản phát hành.
+- 914/914 bài đạt, StyLua và Selene đạt, build Base và Raid đúng vai, 1.777 khóa. Đã trả mô phỏng mặc định và xóa bản tạm. Chưa publish.
+
 ## Đối chiếu trước khi làm
 
 Đếm bằng Lune trên 540 định nghĩa Items.list. Kiểm đường ảnh tĩnh của BagScreen theo Icons.itemImage, Catalog và Icons.image. Số thiếu ảnh tĩnh không đồng nghĩa mọi ô trắng.

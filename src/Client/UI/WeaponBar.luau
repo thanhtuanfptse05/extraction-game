@@ -118,8 +118,8 @@ local MAG_COLOR = Color3.fromHex("#8B919E")
 local DIM = Color3.fromHex(Tokens.color.frameTextDim)
 local MODE_GREY = Color3.fromHex("#7A808C")
 local MODE_BUTTON = Color3.fromHex("#3C4250")
-local IDLE_TINT = Color3.fromRGB(140, 140, 140)
-local IDLE_TRANSPARENCY = 0.55
+local IDLE_TINT = Color3.fromRGB(224, 224, 224)
+local IDLE_TRANSPARENCY = 0.18
 local GHOST_TRANSPARENCY = 0.84
 
 type Slot = {
@@ -495,6 +495,20 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 			slot.ammo.Visible = heldGun
 			local showIdle = has and not view.held and view.mag ~= nil
 			slot.idleMag.instance.Visible = showIdle
+			if index <= 2 then
+				-- Keep the other weapon clear of the count, including a full 400-round drum.
+				local digits = if showIdle then #tostring(view.mag) else 0
+				local reserve = if showIdle then math.ceil(digits * look.idleMagSize * 0.8) + 4 else 0
+				if look.ammoInSlot then
+					local available = sizes[index] - 2 * look.padding - 6 - reserve
+					slot.icon.Size = UDim2.fromOffset(math.min(look.icon.X, available), look.icon.Y)
+				else
+					local left = look.padding + reserve
+					local right = if view.key then 19 else look.padding
+					slot.icon.Size = UDim2.fromOffset(math.min(look.icon.X, sizes[index] - left - right), look.icon.Y)
+					slot.icon.Position = UDim2.new(0.5, math.floor((left - right) / 2), 0.5, 0)
+				end
+			end
 			if showIdle then
 				slot.idleMag.setValue(Text.number(view.mag :: number))
 			end

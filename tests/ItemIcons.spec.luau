@@ -11,6 +11,8 @@ return function(t)
 			end
 			local row = index[id]
 			t.ok(row and row[3] >= 128 and row[4] >= 128, id)
+			local small = index["small_" .. row[2]]
+			t.eq(small[3], 64)
 			local page = require("../src/Client/UI/IconPixels/" .. row[1])
 			t.ok(page[row[2]] and #page[row[2]] > 0, id)
 			if def.kind == "gun" or def.kind == "attachment" then

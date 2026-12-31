@@ -87,7 +87,7 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 				elseif v.plus then "+" .. Text.number(v.plus)
 				else nil)
 			else nil
-		local f = U.ItemSlot(button, 0, 0, h, v, if count and w == h then 9 else 0, false, false, w)
+		local f = U.ItemSlot(button, 0, 0, h, v, if count and w == h then 15 else 0, false, false, w)
 		face = f
 		if not v then
 			ghost(f, button.Name, w, h, image)

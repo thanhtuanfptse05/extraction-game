@@ -555,8 +555,10 @@ function U.ItemSlot(
 
 	local h = s - footer - 10
 	local art = view.atlasArt
-	if view.wideId and w >= s * 1.5 then
-		art = require(script.Parent.DevCollectibleIcons).forItem(view.wideId, true) or art
+	local wide = w >= s * 1.5
+	local large = if wide then w > 154 else s > 72
+	if view.itemId and (wide or large) then
+		art = require(script.Parent.DevCollectibleIcons).forItem(view.itemId, wide, large) or art
 	end
 	if art or view.image or view.modelIcon then
 		local icon = Instance.new("ImageLabel")

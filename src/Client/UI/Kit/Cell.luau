@@ -13,7 +13,7 @@ local Tokens = require(script.Parent.Tokens)
 
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
-	wideId: string?,
+	itemId: string?,
 	atlasArt: { content: Content, offset: Vector2, size: Vector2 }?,
 	ammoArt: boolean?,
 	modelIcon: ((GuiObject) -> ())?,
@@ -574,8 +574,12 @@ function Cell.create(options: Options): Cell
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
 		local atlasArt = if current then current.atlasArt else nil
-		if current and current.wideId and iconWidth >= iconBox * 1.5 then
-			atlasArt = require(script.Parent.Parent.DevCollectibleIcons).forItem(current.wideId, true) or atlasArt
+		if current and current.itemId and (iconWidth > 88 or iconWidth >= iconBox * 1.5) then
+			atlasArt = require(script.Parent.Parent.DevCollectibleIcons).forItem(
+				current.itemId,
+				iconWidth >= iconBox * 1.5,
+				iconWidth > 154 or iconBox > 88
+			) or atlasArt
 		end
 		icon.ImageRectSize = if atlasArt then atlasArt.size else Vector2.zero
 		icon.ImageRectOffset = if atlasArt then atlasArt.offset else Vector2.zero

@@ -3,7 +3,39 @@ import base64
 import json
 import subprocess
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
+from scipy import ndimage
+import numpy as np
+
+
+def prepare(im, key, size):
+    # Older style B originals have a 10px ink ring. Only remove outer ink;
+    # preserve white highlights, thin straps, and non-outlined silhouettes.
+    if not key.startswith("ui_") and files[key].parent.name != "cx074":
+        pixels = np.asarray(im)
+        ink = (pixels[:,:,0] == 38) & (pixels[:,:,1] == 40) & (pixels[:,:,2] == 61)
+        if ink.sum() > 2500:
+            alpha = pixels[:,:,3]
+            edge = ndimage.minimum_filter(alpha, size=11)
+            mask = ndimage.maximum_filter(ink,size=3)
+            im.putalpha(Image.fromarray(np.where(mask,edge,alpha)))
+    if not key.startswith("ui_"):
+        # Keep the original aspect ratio while spending more pixels on the subject.
+        x,y,r,b = im.getchannel("A").getbbox()
+        margin = max(0,min(x,y,im.width-r,im.height-b)-10)
+        im = im.crop((margin,margin,im.width-margin,im.height-margin))
+    im = im.resize((size,size),Image.Resampling.LANCZOS)
+    if not key.startswith("ui_"):
+        # Filter luminance inside the silhouette. Avoid halos at transparent edges.
+        y,cb,cr = im.convert("YCbCr").split()
+        alpha = im.getchannel("A")
+        mask = alpha.filter(ImageFilter.MinFilter(3))
+        sharp = y.filter(ImageFilter.UnsharpMask(radius=1.25,percent=95 if size<=104 else 105,threshold=3))
+        rgb = Image.merge("YCbCr",(Image.composite(sharp,y,mask),cb,cr)).convert("RGBA")
+        rgb.putalpha(alpha)
+        im = rgb
+    return im
+
 
 root = Path("assets/export/icons")
 dest = Path("src/Client/UI/IconPixels")
@@ -36,15 +68,19 @@ aliases.update(mapping)
 assert len(mapping)==538
 Path("build/map79.json").write_text(json.dumps(mapping, indent=2))
 keys = sorted(set(aliases.values()))
+keys += ["small_" + k for k in keys if not k.startswith("ui_")]
 raw = []
 sizes = []
-for key in keys:
+for variant in keys:
+    key = variant.removeprefix("small_")
     with Image.open(files[key]) as im:
         assert im.size==(512,512) or key.startswith("ui_"), key
         im = im.convert("RGBA")
         wide = key.endswith("_wide")
-        size = 256 if wide else 192 if key.startswith("wpn_") else 128
-        im.thumbnail((size,size),Image.Resampling.LANCZOS)
+        size = 256 if wide else 160 if key.startswith("wpn_") else 128 if key.startswith("ui_") else 208
+        if variant != key:
+            size = 144 if wide else 64
+        im = prepare(im, key, size)
         if wide:
             _,a,_,b = im.getchannel("A").getbbox()
             im = im.crop((0,max(0,a-3),size,min(size,b+3)))
@@ -78,3 +114,5 @@ for code,key in sorted({**{k:k for k in keys},**aliases}.items()):
     lines.append(f'\t["{code}"] = {{ "P{page}", "{key}", {w}, {h} }},')
 (dest/"init.luau").write_text(header+"\n".join(lines)+"\n}\n",encoding="utf8",newline="\n")
 print(len(mapping),"items",len(index),"images",len(pages),"modules",sum(map(len,pages)),"bytes")
+subprocess.run(["stylua", str(dest/"init.luau")], check=True)
+assert (dest/"init.luau").stat().st_size < 200000

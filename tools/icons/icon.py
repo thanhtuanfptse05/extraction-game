@@ -205,7 +205,7 @@ def spread(c, alpha):
     return c[i[0], i[1]]
 
 
-def compose(folder, target):
+def compose(folder, target, *, crisp=False):
     from PIL import Image
     from scipy import ndimage as nd
     def layer(kind):
@@ -222,7 +222,9 @@ def compose(folder, target):
     t = np.clip((light - low) / (high - low + 1e-4), 0, 1)
 
     # Màu gốc: bỏ nhiễu lấm tấm, nâng nhẹ, tươi hơn.
-    color = np.clip(nd.median_filter(color, size=(3, 3, 1)), 0, 1) ** LIFT
+    if not crisp:
+        color = nd.median_filter(color, size=(3, 3, 1))
+    color = np.clip(color, 0, 1) ** LIFT
     grey = (color @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
     color = np.clip(grey + (color - grey) * SATURATION, 0, 1)
 
@@ -246,7 +248,13 @@ def compose(folder, target):
     out = out * (1 - line) + (INK * 0.8 + color * 0.2) * line
 
     # Viền ngoài.
-    ring = np.clip(OUTLINE + 0.5 - nd.distance_transform_edt(alpha < 0.5), 0, 1)
+    if crisp:
+        # Preserve fine mechanics. Boost luminance detail without changing the silhouette.
+        y = out @ np.array([.299,.587,.114],np.float32)
+        detail = y - nd.gaussian_filter(y, 8)
+        out += (np.clip(detail*.60,-.10,.10) + .12*(y-.32))[...,None]
+    width = 5.5 if crisp else OUTLINE
+    ring = np.clip(width + 0.5 - nd.distance_transform_edt(alpha < 0.5), 0, 1)
     full = alpha + ring * (1 - alpha)
     out = (out * alpha[..., None] + INK * (ring * (1 - alpha))[..., None]) / np.maximum(full, 1e-4)[..., None]
     rgba = (np.dstack([np.clip(out, 0, 1), np.clip(full, 0, 1)]) * 255).astype(np.uint8)

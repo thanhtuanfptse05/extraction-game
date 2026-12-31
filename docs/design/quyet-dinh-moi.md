@@ -293,3 +293,9 @@ Kiểm trên client riêng của người đứng cạnh. Camera và HUD chỉ t
 > Duyệt mẫu này, tiếp tục làm đủ icon cho súng, phụ kiện và các món còn thiếu, xong thì sửa lại toàn bộ icon để ko bị vỡ nét trên Mobile, tự kiểm tra trên cả PC và Mobile rồi báo lại tôi duyệt.
 
 Chờ Tuán nghiệm thu bộ đầy đủ.
+
+### 31/12/2026 · CX-074 · Viền và độ nét
+
+> sửa lại cái viền nó bị to quá đà rồi hơn nữa là icon nhìn mờ mờ quá, kể cả là PC hay mobile đều bị mở bên trong sửa lại và tiếp tục kiểm tra toàn bộ các giao diện có sử dụng icon trong game trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt.
+
+> nhất là mấy khẩu súng, vừa viền to, vừa mờ
