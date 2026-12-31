@@ -1,10 +1,11 @@
 --!strict
--- Menu chỉnh súng của bản Dev, phía máy người chơi (GĐ4-SÚNG phần 3). F4 hay nút nhỏ trên điện thoại để bật, tắt.
+-- Menu chỉnh súng của bản Dev, phía máy người chơi (GĐ4-SÚNG phần 3). F2 trên PC. Thiết bị cảm ứng chỉ đồng bộ thông số.
 --   * Mọi máy ở game Dev nhận số đang dùng (TuneState) và đặt vào LiveGuns, để bắn, giật, ngắm khớp với server.
 --   * Chỉ người được server cho phép mới có menu. Game chính: controller không làm gì, F4 không có tác dụng.
 --   * Mở menu thì chọn sẵn khẩu đang cầm. Mọi thao tác gửi lên server; bảng vẽ lại theo trạng thái server gửi về.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local DevMenuController = require(script.Parent.DevMenuController)
@@ -110,7 +111,8 @@ local function onState(state: State)
 			apply(id)
 		end
 	end
-	if state.allowed and menu == nil then
+	-- Check hardware, since a paired keyboard can change PreferredInput.
+	if state.allowed and menu == nil and not UserInputService.TouchEnabled then
 		createMenu()
 	end
 	local current = menu

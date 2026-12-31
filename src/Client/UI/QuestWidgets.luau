@@ -6,6 +6,7 @@ local U = require(script.Parent.UIComponents)
 local Tokens = require(script.Parent.Kit.Tokens)
 
 local Widgets = {}
+local BUTTON_TEXT_SIZE = 16
 
 Widgets.Color = {
 	chassis = Color3.fromHex("2C323D"),
@@ -132,8 +133,8 @@ function Widgets.button(parent: Instance, text: string, tone: ButtonTone, height
 	btn.BackgroundColor3 = palette.base
 	-- Không để nhãn co theo nút trong khi nút đo theo nhãn.
 	local width = game:GetService("TextService")
-		:GetTextSize(text, 13, Enum.Font.BuilderSansBold, Vector2.new(4096, height)).X
-	btn.Size = UDim2.fromOffset(math.max(32, math.ceil(width) + 26), height)
+		:GetTextSize(text, BUTTON_TEXT_SIZE, Enum.Font.BuilderSansExtraBold, Vector2.new(4096, height)).X
+	btn.Size = UDim2.fromOffset(math.max(32, math.ceil(width) + 18), height)
 	Widgets.corner(btn, 7)
 	Widgets.stroke(btn, Widgets.Color.ink, 2)
 
@@ -153,16 +154,9 @@ function Widgets.button(parent: Instance, text: string, tone: ButtonTone, height
 	face.Size = UDim2.new(1, -2, 1, -5)
 	face.Parent = btn
 	Widgets.corner(face, 5)
-	local inset = if text == "×" then 0 else 10
-	Widgets.pad(face, 0, 0, inset, inset)
-
-	local lbl = Widgets.label(btn, text, if text == "×" then 20 else 13, palette.text, true)
+	local lbl = Widgets.label(btn, text, if text == "×" then 21 else BUTTON_TEXT_SIZE, palette.text, true)
 	lbl.Name = "Title"
 	lbl.ZIndex = hi.ZIndex + 1
-	lbl.TextScaled = true
-	local cap = Instance.new("UITextSizeConstraint")
-	cap.MaxTextSize = if text == "×" then 21 else 14
-	cap.Parent = lbl
 	lbl.TextXAlignment = Enum.TextXAlignment.Center
 	lbl.Size = UDim2.new(1, -8, 1, 0)
 	lbl.Position = UDim2.fromOffset(4, 0)
@@ -174,6 +168,32 @@ function Widgets.button(parent: Instance, text: string, tone: ButtonTone, height
 	return btn
 end
 
+-- Leave space inside the viewport for the outer stroke and the bottom scrollbar.
+function Widgets.tabs(parent: Frame): ScrollingFrame
+	local tabs = Instance.new("ScrollingFrame")
+	tabs.Name = "QuestTabs"
+	tabs.BackgroundTransparency = 1
+	tabs.BorderSizePixel = 0
+	tabs.Size = UDim2.new(1, 0, 0, 42)
+	tabs.CanvasSize = UDim2.fromOffset(0, 0)
+	tabs.AutomaticCanvasSize = Enum.AutomaticSize.X
+	tabs.ScrollingDirection = Enum.ScrollingDirection.X
+	tabs.ScrollBarThickness = 3
+	Widgets.pad(tabs, 3, 6, 4, 4)
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.Padding = UDim.new(0, 8)
+	list.Parent = tabs
+	tabs.Parent = parent
+	return tabs
+end
+
+function Widgets.wrap(label: TextLabel)
+	label.TextWrapped = true
+	label.TextTruncate = Enum.TextTruncate.None
+	label.AutomaticSize = Enum.AutomaticSize.Y
+end
+
 function Widgets.pill(parent: Instance, text: string, bg: Color3, textColor: Color3, border: Color3): Frame
 	local f = Instance.new("Frame")
 	f.BorderSizePixel = 0
@@ -183,7 +203,7 @@ function Widgets.pill(parent: Instance, text: string, bg: Color3, textColor: Col
 	Widgets.corner(f, 4)
 	Widgets.stroke(f, border, 1.5)
 	Widgets.pad(f, 0, 0, 6, 6)
-	local lbl = Widgets.label(f, text, 10, textColor, true)
+	local lbl = Widgets.label(f, text, 12, textColor, true)
 	lbl.Size = UDim2.fromScale(0, 1)
 	lbl.AutomaticSize = Enum.AutomaticSize.X
 	lbl.TextXAlignment = Enum.TextXAlignment.Center

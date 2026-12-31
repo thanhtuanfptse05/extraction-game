@@ -88,6 +88,7 @@ end
 
 local function icon(parent: GuiObject, sizeFraction: number): (ImageLabel, TextLabel)
 	local image = Instance.new("ImageLabel")
+	image.ScaleType = Enum.ScaleType.Fit
 	image.Name = "Icon"
 	image.BackgroundTransparency = 1
 	image.AnchorPoint = Vector2.new(0.5, 0.5)

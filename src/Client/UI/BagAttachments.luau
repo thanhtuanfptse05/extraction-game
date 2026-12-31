@@ -68,7 +68,14 @@ function BagAttachments.create(parent: GuiObject)
 	rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	rows.CanvasSize = UDim2.fromOffset(0, 0)
 	rows.ScrollBarThickness = 6
+	rows.ScrollingDirection = Enum.ScrollingDirection.Y
 	rows.Parent = body
+	local gutter = Instance.new("UIPadding")
+	gutter.PaddingLeft = UDim.new(0, 4)
+	gutter.PaddingRight = UDim.new(0, rows.ScrollBarThickness + 4)
+	gutter.PaddingTop = UDim.new(0, 4)
+	gutter.PaddingBottom = UDim.new(0, 6)
+	gutter.Parent = rows
 	local fill = Instance.new("UIFlexItem")
 	fill.FlexMode = Enum.UIFlexMode.Fill
 	fill.Parent = rows

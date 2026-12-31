@@ -85,14 +85,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 		local benchList: { any } = state.bench or {}
 
 		-- Thanh 3 tab
-		local tabs = Instance.new("Frame")
-		tabs.BackgroundTransparency = 1
-		tabs.Size = UDim2.new(1, 0, 0, 34)
-		tabs.Parent = win.body
-		local tList = Instance.new("UIListLayout")
-		tList.FillDirection = Enum.FillDirection.Horizontal
-		tList.Padding = UDim.new(0, 6)
-		tList.Parent = tabs
+		local tabs = Widgets.tabs(win.body)
 
 		local tabSpecs = {
 			{ id = "active", label = `{Text.get("quest.tab.active")} ({#activeList})` },
@@ -100,7 +93,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 			{ id = "completed", label = `{Text.get("quest.tab.completed")} ({#doneList})` },
 		}
 		for _, spec in tabSpecs do
-			Widgets.button(tabs, spec.label, if currentTab == spec.id then "dark" else "neutral", 34, function()
+			Widgets.button(tabs, spec.label, if currentTab == spec.id then "dark" else "neutral", 32, function()
 				currentTab = spec.id
 				selectedId = nil
 				render()
@@ -110,8 +103,8 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 		-- Nội dung 2 cột
 		local content = Instance.new("Frame")
 		content.BackgroundTransparency = 1
-		content.Position = UDim2.fromOffset(0, 42)
-		content.Size = UDim2.new(1, 0, 1, -42)
+		content.Position = UDim2.fromOffset(0, 46)
+		content.Size = UDim2.new(1, 0, 1, -46)
 		content.Parent = win.body
 
 		if currentTab == "bench" then
@@ -124,7 +117,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 			tray.ScrollBarThickness = 6
 			Widgets.corner(tray, 7)
 			Widgets.stroke(tray, Widgets.Color.trayBorder, 2)
-			Widgets.pad(tray, 8, 8, 8, 8)
+			Widgets.pad(tray, 8, 8, 8, 10)
 			tray.Parent = content
 			local bList = Instance.new("UIListLayout")
 			bList.Padding = UDim.new(0, 8)
@@ -178,7 +171,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 		left.ScrollBarThickness = 6
 		Widgets.corner(left, 7)
 		Widgets.stroke(left, Widgets.Color.trayBorder, 2)
-		Widgets.pad(left, 8, 8, 8, 8)
+		Widgets.pad(left, 8, 8, 8, 10)
 		left.Parent = content
 		local lLayout = Instance.new("UIListLayout")
 		lLayout.Padding = UDim.new(0, 8)
@@ -216,7 +209,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 			card.Parent = left
 
 			local title = Widgets.label(card, Text.get(def.titleKey), 14, Widgets.Color.textDark, true)
-			title.Size = UDim2.new(1, -86, 0, 20)
+			title.Size = UDim2.new(1, -105, 0, 20)
 
 			local badgeText = if state.pinned == entry.id
 				then Text.get("quest.tag.pinned")
@@ -239,7 +232,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 				local sub = Widgets.label(
 					card,
 					`{Text.get(firstObj.descKey)} ({cur}/{firstObj.target})`,
-					11,
+					13,
 					Widgets.Color.textSub,
 					false
 				)
@@ -251,7 +244,11 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 		end
 
 		-- Cột phải: chi tiết
-		local right = Instance.new("Frame")
+		local right = Instance.new("ScrollingFrame")
+		right.CanvasSize = UDim2.fromOffset(0, 0)
+		right.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		right.ScrollBarThickness = 5
+		right.ScrollingDirection = Enum.ScrollingDirection.Y
 		right.BackgroundColor3 = Widgets.Color.card
 		right.BorderSizePixel = 0
 		right.AnchorPoint = Vector2.new(1, 0)
@@ -280,21 +277,23 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 		local dTitle = Widgets.label(right, Text.get(def.titleKey), 17, Widgets.Color.textDark, true)
 		dTitle.LayoutOrder = 1
 		dTitle.Size = UDim2.new(1, 0, 0, 24)
+		Widgets.wrap(dTitle)
 
-		local dDesc = Widgets.label(right, Text.get(def.descKey), 12, Widgets.Color.textSub, false)
+		local dDesc = Widgets.label(right, Text.get(def.descKey), 14, Widgets.Color.textSub, false)
 		dDesc.LayoutOrder = 2
 		dDesc.Size = UDim2.new(1, 0, 0, 32)
-		dDesc.TextWrapped = true
+		Widgets.wrap(dDesc)
 
 		if def.questItemGrant then
-			local note = Widgets.label(right, Text.get("quest.rule.d074"), 11, Widgets.Color.warnText, true)
+			local note = Widgets.label(right, Text.get("quest.rule.d074"), 13, Widgets.Color.warnText, true)
 			note.LayoutOrder = 3
 			note.Size = UDim2.new(1, 0, 0, 28)
-			note.TextWrapped = true
+			Widgets.wrap(note)
 		elseif def.resetOnDeath then
-			local note = Widgets.label(right, Text.get("quest.rule.reset_death"), 11, Widgets.Color.warnText, true)
+			local note = Widgets.label(right, Text.get("quest.rule.reset_death"), 13, Widgets.Color.warnText, true)
 			note.LayoutOrder = 3
 			note.Size = UDim2.new(1, 0, 0, 20)
+			Widgets.wrap(note)
 		end
 
 		local objBox = Instance.new("Frame")
@@ -317,25 +316,29 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 			local row = Widgets.label(
 				objBox,
 				`{if done then "✓ " else "• "}{Text.get(obj.descKey)} ({cur}/{obj.target})`,
-				12,
+				14,
 				if done then Widgets.Color.readyText else Widgets.Color.textDark,
 				done
 			)
 			row.Size = UDim2.new(1, 0, 0, 18)
+			Widgets.wrap(row)
 			Widgets.progressBar(objBox, cur / math.max(1, obj.target), done, 7)
 		end
 
-		local turnIn = Widgets.label(right, Text.get("quest.rule.turn_in"), 11, Widgets.Color.textSub, true)
+		local turnIn = Widgets.label(right, Text.get("quest.rule.turn_in"), 13, Widgets.Color.textSub, true)
 		turnIn.LayoutOrder = 5
 		turnIn.Size = UDim2.new(1, 0, 0, 18)
+		Widgets.wrap(turnIn)
 
 		if currentTab == "active" then
 			local actions = Instance.new("Frame")
 			actions.LayoutOrder = 10
 			actions.BackgroundTransparency = 1
 			actions.Size = UDim2.new(1, 0, 0, 40)
+			actions.AutomaticSize = Enum.AutomaticSize.Y
 			actions.Parent = right
 			local aList = Instance.new("UIListLayout")
+			aList.Wraps = true
 			aList.FillDirection = Enum.FillDirection.Horizontal
 			aList.Padding = UDim.new(0, 8)
 			aList.Parent = actions

@@ -66,6 +66,7 @@ local function glyphFor(icon: Light.Icon, parent: Instance): GuiObject
 	local glyph: GuiObject
 	if icon.asset then
 		local picture = Instance.new("ImageLabel")
+		picture.ScaleType = Enum.ScaleType.Fit
 		picture.Image = icon.asset
 		picture.BackgroundTransparency = 1
 		glyph = picture

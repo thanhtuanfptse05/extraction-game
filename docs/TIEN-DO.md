@@ -4,9 +4,11 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-Bàn giao sau CX-071 · Mốc code `8c7f69b2`. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
+CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
 **86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+
+[CX-072 · Ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ](demos/GD4-tich-hop-15.03-UI.md) · Base và Raid, PC và hai iPhone giả lập. 909/909 Lune. Chưa thử máy thật.
 
 [CX-071 · Căn giữa nút và đồng bộ giao diện mobile](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, PC, iPhone 7 và 17 Pro giả lập. 909/909 Lune, 1.776 khóa. Chờ điện thoại thật. Chưa sang 16.01.
 

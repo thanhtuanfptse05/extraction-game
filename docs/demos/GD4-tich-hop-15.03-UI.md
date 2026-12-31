@@ -84,3 +84,19 @@ Túi và kho · [Bag71](bang-chung/GD4-15.03-UI/Bag71.jpg) · [Stash71](bang-chu
 Giao dịch và Dev · [Shop71](bang-chung/GD4-15.03-UI/Shop71.jpg) · [Trade17](bang-chung/GD4-15.03-UI/Trade17.jpg) · [Cash71](bang-chung/GD4-15.03-UI/Cash71.jpg) · [Pick17](bang-chung/GD4-15.03-UI/Pick17.jpg) · [Dev71](bang-chung/GD4-15.03-UI/Dev71.jpg) · [DevQuick](bang-chung/GD4-15.03-UI/DevQuick.jpg)
 
 Các màn khác · [Quest71](bang-chung/GD4-15.03-UI/Quest71.jpg) · [Journal71](bang-chung/GD4-15.03-UI/Journal71.jpg) · [Clinic71](bang-chung/GD4-15.03-UI/Clinic71.jpg) · [Settings71](bang-chung/GD4-15.03-UI/Settings71.jpg) · [Raid17](bang-chung/GD4-15.03-UI/Raid17.jpg) · [RaidBag71](bang-chung/GD4-15.03-UI/RaidBag71.jpg)
+
+## CX-072 · Sửa lỗi hiển thị trên điện thoại
+
+Codex · nền 8b5d15f7 · Đã duyệt theo mẫu C CX-066 và yêu cầu CX-072, kiểm theo CX-043. Giữ thiết kế hai viền, chỉ sửa client. Không thay quyền server, dữ liệu hoặc luật chơi.
+
+- P2. Trên bản Dev với quyền chỉnh súng, vào Base và Raid từ điện thoại. Yêu cầu 0 menu, nút mở, HUD Dev kể cả sau đổi kiểu nhập. Giữ F2 trên PC.
+- P2. Hai ảnh Tuán gửi. Mở Quest Board và Active Quests ở màn ngang, xem mép trên, nút đầu và cuối cùng số lượng Bench. Kiểm khoảng hở cho viền 2 px, cuộn đến cuối, chữ EN/VI, ảnh trong các màn dùng chung.
+- P3. Rà chữ nhỏ, co giãn ảnh và giới hạn độ phân giải atlas. Tách kết quả giả lập, nguồn ảnh và máy thật.
+
+### Kết quả CX-072 · 31/12/2026
+
+- Trước sửa trên iPhone 7 giả lập, tạo màn từ dữ liệu thử. Viền ngoài 2 px bị cắt vì nút đầu ở (0, 0). Hai nhãn Bench và Completed cao 28 px thay vì một dòng. Đo sai cỡ và độ đậm, sau đó TextScaled tự ngắt chữ. [Bảng trước](bang-chung/GD4-15.03-UI/boardBefore72.jpg) · [Nhật ký trước](bang-chung/GD4-15.03-UI/journalBefore72.jpg).
+- Sau sửa mở trực tiếp tại NPC và bằng J. Dùng cùng Builder Sans ExtraBold 16 để đo và vẽ, chừa lề và chỗ cho thanh cuộn. Hai cột chi tiết cuộn dọc, nội dung dài và hàng thao tác tự xuống dòng. Tăng chữ phụ, chừa thêm chỗ ở danh sách phụ kiện. Trên Base 666 × 374, 8 tab và 3 tab hiện đủ, mép trên cách vùng cắt ít nhất 2,51 px, không có TextLabel báo TextFits=false trong các màn đo. Chọn được tab cuối tiếng Việt. [Bảng EN](bang-chung/GD4-15.03-UI/boardReal72.jpg) · [VI](bang-chung/GD4-15.03-UI/boardRealVi72.jpg) · [Ngày/Tuần](bang-chung/GD4-15.03-UI/dailyVi72.jpg) · [Nhật ký EN](bang-chung/GD4-15.03-UI/journalReal72.jpg) · [VI](bang-chung/GD4-15.03-UI/journalRealVi72.jpg).
+- Studio Play cục bộ, PlaceId và GameId 0, kho giả và 4 điểm chặn DataStore. Không tạo Menu Dev, HUD Dev hoặc đăng ký F2/H qua menu khi TouchEnabled. Điều kiện này cũng áp dụng cho tablet và PC có cảm ứng. Vẫn nhận cấu hình từ server. F2/H trên hai máy giả lập không tạo giao diện Dev. PC Base 1088 × 548 mở và đóng Dev bằng F2. [Raid 750 × 381](bang-chung/GD4-15.03-UI/raidJournal72.jpg) · [HUD cảm ứng](bang-chung/GD4-15.03-UI/raidTouch72.jpg) · [Túi](bang-chung/GD4-15.03-UI/bag1772.jpg).
+- Rà mã các vùng cuộn, ô đồ và hình HUD. Giữ Fit ở túi, quầy, vũ khí, thêm Fit cho biểu tượng cảm ứng, ánh sáng và hiệu ứng trạng thái. Không thay chế độ cắt chủ đích của bản đồ và thanh tiến trình. Atlas Studio có ô 40 px cho đồ sưu tầm, 52–64 px cho một số trang bị và hàng quầy, 80 px cho đạn, 128 px cho vật liệu và một số trang bị, 192 px cho súng. Phóng to quá kích thước nguồn vẫn có thể mờ. Chưa đo mọi trạng thái, mọi ảnh trên Dev, bản dịch dài ngoài EN/VI, máy thật và tay cầm.
+- 909/909 Lune, 113 tệp. StyLua, Selene, hai build, check-places (63 dịch vụ mỗi place) và 1.776 khóa dịch đạt. Không có tools/validate. Đã dừng Play, khôi phục giả lập, dọn bản sao. Giữ 15.03 mở.

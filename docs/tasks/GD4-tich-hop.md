@@ -4,7 +4,7 @@
 
 [Bàn giao AI · kế hoạch A–F](../BAN-GIAO-AI.md) · [Prompt tiếp tục](../PROMPT-TIEP-TUC.md)
 
-Bàn giao sau CX-071 · Mốc code `8c7f69b2`. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
+CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
@@ -204,7 +204,7 @@ gd4-ui-quay · bản cục bộ
 |---|---|---|---|---|---|---|---|---|
 | 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 7e7b329 | Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930 | Shop, Bag, Craft, Map, HUD, Kit | 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 7e7b329 | Codex kiểm · CX-043 |
 | 15.02 | **Nút và khung** · Kiểm tra viền nút Kit, tổ đội, nút đóng, ảnh thiếu và khung hẹp. Không che nút thao tác. | 94aef0eb | Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng | Kit, Squad, Settings, Quest, Clinic, Skills, Trade, HUD | Chưa thử giao dịch hai người thật và lời mời đến | [Phiếu](../demos/GD4-tich-hop-15.02.md) | 94aef0eb | Codex kiểm · CX-043 |
-| 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | 08aae0d6 | Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. 909/909 Lune, 1.776 khóa. Chờ thử điện thoại thật | BagScreen, RoomGlyphs, QuestTrackerHud, DevCollectibleIcons, Strings, AttachmentItems và Localization.spec, ShopFilter, TradeScreen, MaterialsShop, ShopScreen, CompactShop, ShopToolbar, ShopGunStats, font client, Kit/Button, FitScreen, ClinicScreen, QuestWidgets, SettingsController, UIComponents, StatusHud, DevMenu và DevItemPanels | Kiểm Dev và máy thật | [Phiếu](../demos/GD4-tich-hop-15.03.md) · [CX-067 đến CX-071](../demos/GD4-tich-hop-15.03-UI.md) | 08aae0d6 | Chờ điện thoại thật |
+| 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | 08aae0d6 | Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. 909/909 Lune, 1.776 khóa. Chờ thử điện thoại thật | BagScreen, RoomGlyphs, QuestTrackerHud, DevCollectibleIcons, Strings, AttachmentItems và Localization.spec, ShopFilter, TradeScreen, MaterialsShop, ShopScreen, CompactShop, ShopToolbar, ShopGunStats, font client, Kit/Button, FitScreen, ClinicScreen, QuestWidgets, SettingsController, UIComponents, StatusHud, DevMenu và DevItemPanels, GunTuningController, BagAttachments, LightHud, StatusIcons, Touch/Widgets, QuestBoardScreen và QuestJournalScreen | Kiểm Dev và máy thật | [Phiếu](../demos/GD4-tich-hop-15.03.md) · [CX-067 đến CX-072](../demos/GD4-tich-hop-15.03-UI.md) | 08aae0d6 | Chờ điện thoại thật |
 
 ## 16 · Căn cứ Cửa Hầm
 

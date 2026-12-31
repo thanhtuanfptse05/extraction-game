@@ -1,12 +1,11 @@
 --!strict
--- Khung của menu dev (chỉ bản Dev và Studio): bật, tắt, danh sách phần, nút mở trên điện thoại, nhãn nhỏ khi đã đóng.
+-- Khung của menu dev (chỉ bản Dev và Studio): bật, tắt, danh sách phần, nhãn nhỏ khi đã đóng.
 -- Khung không biết gì về súng. Thêm một phần: DevMenu.addSection({ key, titleKey, build }). Hiện có phần Súng
 -- (UI/GunTuningPanel); menu dev chung cho mọi món sẽ thêm phần vào đây.
---   * PC: bảng 640 x 850 bên phải màn 1600 x 900. Điện thoại: bảng 500 x 342 bên phải, không có tiêu đề.
+--   * PC: bảng 640 x 850 bên phải màn 1600 x 900. Cửa sổ hẹp: bảng 500 x 342 bên phải, không có tiêu đề.
 --   * Trận vẫn chạy khi menu mở. UIState "dev_menu" nhả chuột và chặn bắn như mọi màn khác.
 -- Bản vẽ: docs/design/GD4/GD4-chinh-sung-1-pc.png, GD4-chinh-sung-2-dien-thoai.png (Tuán duyệt 26/12).
 
-local UserInputService = game:GetService("UserInputService")
 local U = require(script.Parent.UIComponents)
 local T = require(script.Parent.UITheme)
 local Theme = require(script.Parent.Theme)
@@ -14,7 +13,6 @@ local Players = game:GetService("Players")
 
 local DevBits = require(script.Parent.DevBits)
 local FitScreen = require(script.Parent.FitScreen)
-local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -24,17 +22,14 @@ local UIState = require(script.Parent.UIState)
 local SCREEN = "dev_menu"
 local MENU_SCREEN = { SCREEN }
 local PC = { width = 640, height = 850, right = 24, margin = 22 }
-local PHONE = { width = 500, height = 366, right = 8, margin = 6 }
--- Nút mở và nhãn nhỏ (TẠM): dưới nút balo của cụm cảm ứng; trên PC nhãn nằm trên cụm trạng thái góc dưới trái.
-local GEAR = { x = 224, y = 78, size = 44 }
-local TAG_PHONE = { x = 275, y = 88 }
+local NARROW = { width = 500, height = 366, right = 8, margin = 6 }
 local TAG_PC = { x = 14, bottom = 190 }
 local WIDE_PC = 790
 
 export type Host = {
 	content: Frame, -- khung của phần này: rộng hết bảng, cao hết phần còn lại
 	header: Frame?, -- chỗ bên phải tiêu đề (PC)
-	compact: boolean, -- đang ở điện thoại
+	compact: boolean, -- cửa sổ hẹp
 	close: () -> (),
 }
 export type Built = { refresh: () -> () }
@@ -71,7 +66,7 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	Theme.freeMouse(gui)
 	gui.Parent = playerGui
 
-	-- Nút mở và nhãn nhỏ: màn riêng, vì đứng trong vùng an toàn của các nút Roblox và ẩn khi có màn khác mở.
+	-- Nhãn nhỏ: màn riêng, vì đứng trong vùng an toàn của các nút Roblox và ẩn khi có màn khác mở.
 	local hud = Instance.new("ScreenGui")
 	hud.Name = "DevMenuHud"
 	hud.ResetOnSpawn = false
@@ -81,18 +76,6 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	hud.DisplayOrder = 12
 	Scale.attach(hud)
 	hud.Parent = playerGui
-	local gear = Instance.new("TextButton")
-	gear.Name = "Open"
-	gear.AutoButtonColor = false
-	gear.Position = UDim2.fromOffset(GEAR.x, GEAR.y)
-	gear.Size = UDim2.fromOffset(GEAR.size, GEAR.size)
-	gear.Font = Enum.Font.BuilderSansBold
-	gear.TextSize = 24
-	-- TẠM: chưa có ảnh bánh răng; ký tự bánh răng có thể ra ô rỗng trên Roblox nên dùng emoji cờ lê.
-	gear.Text = "🔧" -- i18n-ignore: ký tự icon tạm
-	Panel.decorate(gear, 12)
-	gear.Parent = hud
-
 	local tag = Instance.new("Frame")
 	tag.Name = "Tag"
 	tag.AutomaticSize = Enum.AutomaticSize.XY
@@ -108,16 +91,9 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 	local tagText = Label.create({ name = "Text", style = "small", parent = tag })
 
 	local function refreshHud()
-		local touch = InputMode.touchOnly()
 		hud.Enabled = not UIState.anyOpenExcept(MENU_SCREEN)
-		gear.Visible = touch and not open
-		if touch then
-			tag.AnchorPoint = Vector2.zero
-			tag.Position = UDim2.fromOffset(TAG_PHONE.x, TAG_PHONE.y)
-		else
-			tag.AnchorPoint = Vector2.new(0, 1)
-			tag.Position = UDim2.new(0, TAG_PC.x, 1, -TAG_PC.bottom)
-		end
+		tag.AnchorPoint = Vector2.new(0, 1)
+		tag.Position = UDim2.new(0, TAG_PC.x, 1, -TAG_PC.bottom)
 	end
 
 	local menu: Menu
@@ -134,8 +110,8 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		if section == nil then
 			return
 		end
-		local compact = InputMode.touchOnly() or (gui.AbsoluteSize.X > 0 and gui.AbsoluteSize.X < 900)
-		local look = if compact then PHONE else PC
+		local compact = gui.AbsoluteSize.X > 0 and gui.AbsoluteSize.X < 900
+		local look = if compact then NARROW else PC
 		local panel = Panel.create({
 			name = "Panel",
 			size = UDim2.fromOffset(if not compact and #sections > 1 then WIDE_PC else look.width, look.height),
@@ -352,96 +328,6 @@ function DevMenu.create(onOpen: (() -> ())?): Menu
 		end,
 	}
 
-	local dragStart = Vector2.zero
-	local gearStart = Vector2.zero
-	local dragInput: InputObject? = nil
-	local dragged = false
-	local function beginDrag(input: InputObject)
-		if dragInput or not hud.Enabled then
-			return
-		end
-		dragInput = input
-		dragStart = Vector2.new(input.Position.X, input.Position.Y)
-		gearStart = Vector2.new(gear.Position.X.Offset, gear.Position.Y.Offset)
-		dragged = false
-	end
-	local function clampedGear(position: Vector2): UDim2
-		local scale = gear.AbsoluteSize.X / GEAR.size
-		if scale <= 0 then
-			return gear.Position
-		end
-		local bounds = hud.AbsoluteSize / scale
-		return UDim2.fromOffset(
-			math.clamp(position.X, 0, math.max(0, bounds.X - GEAR.size)),
-			math.clamp(position.Y, 0, math.max(0, bounds.Y - GEAR.size))
-		)
-	end
-	gear.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			beginDrag(input)
-		end
-	end)
-	UserInputService.TouchStarted:Connect(function(input)
-		if hud.Enabled then
-			local point = input.Position
-			local hits = (playerGui :: PlayerGui):GetGuiObjectsAtPosition(point.X, point.Y)
-			if table.find(hits, gear) then
-				beginDrag(input)
-			end
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(input)
-		local activeInput = dragInput
-		if
-			not activeInput
-			or (
-				input ~= activeInput
-				and not (
-					activeInput.UserInputType == Enum.UserInputType.MouseButton1
-					and input.UserInputType == Enum.UserInputType.MouseMovement
-				)
-			)
-		then
-			return
-		end
-		local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
-		if delta.Magnitude < 8 and not dragged then
-			return
-		end
-		dragged = true
-		local scale = gear.AbsoluteSize.X / GEAR.size
-		if scale > 0 then
-			gear.Position = clampedGear(gearStart + delta / scale)
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if input == dragInput then
-			dragInput = nil
-		end
-	end)
-	UserInputService.WindowFocusReleased:Connect(function()
-		dragInput = nil
-	end)
-	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		gear.Position = clampedGear(Vector2.new(gear.Position.X.Offset, gear.Position.Y.Offset))
-	end)
-	gear.Activated:Connect(function()
-		if not dragged then
-			menu.setOpen(true)
-		end
-	end)
-	InputMode.onChanged(function()
-		refreshHud()
-		built = nil
-		if open then
-			rebuild()
-		else
-			local old = gui:FindFirstChild("Panel")
-			if old then
-				old:Destroy()
-			end
-		end
-	end)
 	UIState.onChanged(refreshHud)
 	refreshHud()
 	return menu

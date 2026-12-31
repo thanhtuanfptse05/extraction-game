@@ -107,19 +107,7 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 		end
 
 		-- Thanh tab NPC + Daily / Weekly (cuộn ngang được trên màn hẹp)
-		local tabScroll = Instance.new("ScrollingFrame")
-		tabScroll.BackgroundTransparency = 1
-		tabScroll.BorderSizePixel = 0
-		tabScroll.Size = UDim2.new(1, 0, 0, 36)
-		tabScroll.CanvasSize = UDim2.fromOffset(0, 0)
-		tabScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
-		tabScroll.ScrollingDirection = Enum.ScrollingDirection.X
-		tabScroll.ScrollBarThickness = 3
-		tabScroll.Parent = win.body
-		local tList = Instance.new("UIListLayout")
-		tList.FillDirection = Enum.FillDirection.Horizontal
-		tList.Padding = UDim.new(0, 5)
-		tList.Parent = tabScroll
+		local tabs = Widgets.tabs(win.body)
 
 		for _, tabId in QuestsConfig.boardTabs do
 			local readyCount = 0
@@ -135,14 +123,14 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 			if readyCount > 0 then
 				title = `{title} ({readyCount})`
 			end
-			Widgets.button(tabScroll, title, if currentTab == tabId then "dark" else "neutral", 32, function()
+			Widgets.button(tabs, title, if currentTab == tabId then "dark" else "neutral", 32, function()
 				currentTab = tabId
 				selectedId = nil
 				render()
 			end)
 		end
 
-		local yOff = 42
+		local yOff = 46
 		-- Thanh mức quan hệ khi xem tab thương nhân
 		if currentTab ~= "starter" and currentTab ~= "daily" then
 			local level = if state.standing and state.standing[currentTab] then state.standing[currentTab] else 1
@@ -195,7 +183,7 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 		left.ScrollBarThickness = 6
 		Widgets.corner(left, 7)
 		Widgets.stroke(left, Widgets.Color.trayBorder, 2)
-		Widgets.pad(left, 8, 8, 8, 8)
+		Widgets.pad(left, 8, 8, 8, 10)
 		left.Parent = content
 		local lList = Instance.new("UIListLayout")
 		lList.Padding = UDim.new(0, 8)
@@ -244,7 +232,7 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 				if locked then Widgets.Color.textSub else Widgets.Color.textDark,
 				true
 			)
-			title.Size = UDim2.new(1, -92, 0, 18)
+			title.Size = UDim2.new(1, -105, 0, 20)
 
 			local st = entry.status
 			local bg = if st == "ready"
@@ -262,9 +250,9 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 			local firstObj = def.objectives[1]
 			if firstObj then
 				local cur = if entry.counts then (entry.counts[firstObj.id] or 0) else 0
-				local sub = Widgets.label(card, Text.get(firstObj.descKey), 11, Widgets.Color.textSub, false)
+				local sub = Widgets.label(card, Text.get(firstObj.descKey), 13, Widgets.Color.textSub, false)
 				sub.Position = UDim2.fromOffset(0, 23)
-				sub.Size = UDim2.new(1, -46, 0, 16)
+				sub.Size = UDim2.new(1, 0, 0, 16)
 				local ratio = if st == "completed" then 1 else cur / math.max(1, firstObj.target)
 				local bar = Widgets.progressBar(card, ratio, st == "ready" or st == "completed", 7)
 				bar.Position = UDim2.fromOffset(0, 44)
@@ -273,6 +261,7 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 
 		-- Cột phải: chi tiết & nút thao tác
 		local right = Instance.new("ScrollingFrame")
+		right.ScrollingDirection = Enum.ScrollingDirection.Y
 		right.BackgroundColor3 = Widgets.Color.card
 		right.BorderSizePixel = 0
 		right.AnchorPoint = Vector2.new(1, 0)
@@ -304,35 +293,37 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 		local dTitle = Widgets.label(right, Text.get(selectedDef.titleKey), 17, Widgets.Color.textDark, true)
 		dTitle.LayoutOrder = 1
 		dTitle.Size = UDim2.new(1, 0, 0, 22)
+		Widgets.wrap(dTitle)
 
-		local dDesc = Widgets.label(right, Text.get(selectedDef.descKey), 12, Widgets.Color.textSub, false)
+		local dDesc = Widgets.label(right, Text.get(selectedDef.descKey), 14, Widgets.Color.textSub, false)
 		dDesc.LayoutOrder = 2
 		dDesc.Size = UDim2.fromScale(1, 0)
-		dDesc.AutomaticSize = Enum.AutomaticSize.Y
-		dDesc.TextWrapped = true
+		Widgets.wrap(dDesc)
 
 		if selectedDef.questItemGrant then
-			local note = Widgets.label(right, Text.get("quest.rule.d074"), 11, Widgets.Color.warnText, true)
+			local note = Widgets.label(right, Text.get("quest.rule.d074"), 13, Widgets.Color.warnText, true)
 			note.LayoutOrder = 3
 			note.Size = UDim2.fromScale(1, 0)
-			note.AutomaticSize = Enum.AutomaticSize.Y
-			note.TextWrapped = true
+			Widgets.wrap(note)
 		elseif selectedDef.resetOnDeath then
-			local note = Widgets.label(right, Text.get("quest.rule.reset_death"), 11, Widgets.Color.warnText, true)
+			local note = Widgets.label(right, Text.get("quest.rule.reset_death"), 13, Widgets.Color.warnText, true)
 			note.LayoutOrder = 3
 			note.Size = UDim2.new(1, 0, 0, 18)
+			Widgets.wrap(note)
 		elseif selectedDef.repeatable == "daily" then
-			local note = Widgets.label(right, Text.get("quest.rule.daily_reset"), 11, Widgets.Color.dailyText, true)
+			local note = Widgets.label(right, Text.get("quest.rule.daily_reset"), 13, Widgets.Color.dailyText, true)
 			note.LayoutOrder = 3
 			note.Size = UDim2.new(1, 0, 0, 18)
+			Widgets.wrap(note)
 		elseif selectedDef.repeatable == "weekly" then
-			local note = Widgets.label(right, Text.get("quest.rule.weekly_reset"), 11, Widgets.Color.weeklyText, true)
+			local note = Widgets.label(right, Text.get("quest.rule.weekly_reset"), 13, Widgets.Color.weeklyText, true)
 			note.LayoutOrder = 3
 			note.Size = UDim2.new(1, 0, 0, 18)
+			Widgets.wrap(note)
 		end
 
 		-- Mục tiêu
-		local objHdr = Widgets.label(right, Text.get("quest.section.objectives"), 11, Widgets.Color.textDark, true)
+		local objHdr = Widgets.label(right, Text.get("quest.section.objectives"), 13, Widgets.Color.textDark, true)
 		objHdr.LayoutOrder = 4
 		objHdr.Size = UDim2.new(1, 0, 0, 16)
 
@@ -359,11 +350,12 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 			local row = Widgets.label(
 				objBox,
 				`{if done then "✓ " else "• "}{Text.get(obj.descKey)} ({cur}/{obj.target})`,
-				12,
+				14,
 				if done then Widgets.Color.readyText else Widgets.Color.textDark,
 				done
 			)
 			row.Size = UDim2.new(1, 0, 0, 18)
+			Widgets.wrap(row)
 			Widgets.progressBar(objBox, cur / math.max(1, obj.target), done, 7)
 		end
 
@@ -458,8 +450,10 @@ function QuestBoardScreen.create(callbacks: Callbacks): Screen
 		actions.LayoutOrder = 10
 		actions.BackgroundTransparency = 1
 		actions.Size = UDim2.new(1, 0, 0, 42)
+		actions.AutomaticSize = Enum.AutomaticSize.Y
 		actions.Parent = right
 		local aList = Instance.new("UIListLayout")
+		aList.Wraps = true
 		aList.FillDirection = Enum.FillDirection.Horizontal
 		aList.Padding = UDim.new(0, 8)
 		aList.Parent = actions

@@ -45,6 +45,7 @@ local function makeIcon(id: string, size: number): (Frame, UIStroke, GuiObject, 
 	local image = Fx.icons[id]
 	if image and image.asset then
 		local picture = Instance.new("ImageLabel")
+		picture.ScaleType = Enum.ScaleType.Fit
 		picture.Image = image.asset
 		picture.BackgroundTransparency = 1
 		glyph = picture

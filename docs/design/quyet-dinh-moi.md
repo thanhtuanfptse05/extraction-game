@@ -215,3 +215,13 @@ Tiếp tục mẫu C theo CX-066. Giữ dữ liệu quầy, giá và điều ki�
 ## CX-071 · Căn giữa nút và đồng bộ giao diện mobile
 
 > mấy cái nút thì cũng phải hiển thị căn giữa của cái đoạn của nó nữa hiện tại thì đang hơi bị lệch lên trên. xong thì rà soát và sửa đồng bộ toàn bộ UI mobile của game theo kiểu này luôn nhé, túi đồ, kho, trade, menu dev các thứ nữa. test trong Studio, cập nhật tiến độ và sao lưu rồi báo lại tôi.
+
+## CX-072 · 15.03 · Điện thoại và độ nét
+
+> 1, Bản ĐT ko có menu dev
+> 2, ảnh 1, sửa lại tất cả chỗ bị lỗi cắt mất nút, cắt mất ảnh hay giao diện tương tự.
+> 3, rà soát lại rõ các đoạn có thể bị mất nét, vỡ nét hình ảnh hay các thứ.
+>
+> Ẩn hẳn Menu Dev trên điện thoại
+
+Giữ mẫu C và giới hạn 15.03 theo CX-066. Giữ Menu Dev trên PC.
