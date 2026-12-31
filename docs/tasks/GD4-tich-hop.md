@@ -24,7 +24,7 @@ main · GĐ0–3
 | 01.04 | **Kho và phòng** · Cất, lấy, treo đồ lên giá rồi vào lại phòng. Kiểm tra đúng món và số lượng. | 48/48 ca liên quan, giữ đủ ba mã vật phẩm trong Studio | Chưa ghép nhánh khác | Tài liệu và bằng chứng | Không thấy lỗi kho và giá | [Phiếu](../demos/GD4-tich-hop-01.04.md) | 1e75d58 | Tuán duyệt 30/12 · CX-039 |
 | 01.05 | **Túi đồ** · Di chuyển, tách, gộp, trang bị và tháo đồ. Thử khi đầy túi. | Thao tác đạt, lỗi ảnh 20 ô | 19 mốc khớp, 20/20 ô hiện tên khi ảnh lỗi | Cell.luau | 01.05-A, đã thử lại theo CX-040 | [Phiếu](../demos/GD4-tich-hop-01.05.md) | a81dd6e | Tuán duyệt 30/12 · CX-041 |
 | 01.06 | **Lục đồ** · Mở hòm và xác địch, lấy từng phần rồi mở lại. Đồ đã lấy không xuất hiện lần nữa. | 28 mốc khớp, hòm và xác không sinh lại đồ | Chưa ghép nhánh khác | Tài liệu và bằng chứng | Không phát hiện lỗi lục đồ | [Phiếu](../demos/GD4-tich-hop-01.06.md) | e1a3e46 | Tuán duyệt 30/12 · CX-042 |
-| 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Thiếu NPC | Trả đúng 2.380 một lần | Shop, khôi phục, dữ liệu và UI | Bổ sung 228 khóa dịch | [Phiếu](../demos/GD4-tich-hop-01.07.md) | 7f385ca | Codex đạt · CX-043 | |
+| 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Thiếu NPC | Trả đúng 2.380 một lần | Shop, khôi phục, dữ liệu và UI | Bổ sung 228 khóa dịch | [Phiếu](../demos/GD4-tich-hop-01.07.md) | 7f385ca | Codex đạt · CX-043 |
 
 ## 02 · Chiến đấu và súng
 
@@ -32,7 +32,7 @@ main · codex/gd4-sung-studio · PR 183
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 02.01 | **20 khẩu súng** · Cấp lần lượt từng khẩu ở khu tập bắn. Ghi tên khẩu thiếu hình, sai vị trí cầm, ngắm hoặc hoạt ảnh. | 79d4d50 | 20 mẫu thật, 19 ngắm và M134 bắn hông | DevMenu.luau | TexturePack theo dõi 02.08 | [Phiếu](../demos/GD4-tich-hop-02.01.md) | 6455f93 | Codex đạt · CX-043 | |
+| 02.01 | **20 khẩu súng** · Cấp lần lượt từng khẩu ở khu tập bắn. Ghi tên khẩu thiếu hình, sai vị trí cầm, ngắm hoặc hoạt ảnh. | 79d4d50 | 20 mẫu thật, 19 ngắm và M134 bắn hông | DevMenu.luau | TexturePack theo dõi 02.08 | [Phiếu](../demos/GD4-tich-hop-02.01.md) | 6455f93 | Codex đạt · CX-043 |
 | 02.02 | **Phụ kiện** · Lắp, tháo, đổi phụ kiện tương thích trong balo. Kiểm tra hình, thông số và đồ trả về. | Thiếu phụ kiện rời | M4A1 đổi kính và băng, giữ đủ UID | BagScreen, BagAttachments, Inventory, LiveGuns và dịch vụ liên quan | 02.02-A sửa mất lần bấm đầu | [Phiếu](../demos/GD4-tich-hop-02.02.md) | 3ca996e | Codex đạt · CX-043 |
 | 02.03 | **Chỉnh súng** · Mở menu chỉnh, thay cấu hình, cầm lại và đối chiếu với bản đã chọn. | 280 ms | Bản 1 giữ 610 ms khi cầm lại | Phiếu và bằng chứng | Lưu bền chờ Dev | [Phiếu](../demos/GD4-tich-hop-02.03.md) | dcc037a | Codex đạt · CX-043 |
 | 02.04 | **Thao tác súng** · Inspect, ngắm, bắn và nạp đạn. So số đạn và hướng vệt đạn từ đầu nòng. | 3 viên, 6 vệt | 12 viên, 12 vệt | CombatController, CombatHudController, GunAnimController, WeaponService, CombatMath, Guns.spec | 02.04-A sửa nhịp dự đoán | [Phiếu](../demos/GD4-tich-hop-02.04.md) | b679a07 | Codex đạt · CX-043 |

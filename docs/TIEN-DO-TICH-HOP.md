@@ -10,7 +10,11 @@ Cập nhật 31/12/2026, 12:15 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 ## Điểm dừng và việc tiếp theo
 
-**84/97 · Đã kiểm [14.04](demos/GD4-tich-hop-14.04.md) theo CX-043. Tiếp tục 14.05, dừng trước nhóm 15.**
+**84/97 · Đã kiểm [14.04](demos/GD4-tich-hop-14.04.md) theo CX-043. Chờ trao đổi UI trước 15.01.**
+
+**Dừng trước 15.01 theo CX-059.** Chờ Tuán chốt phạm vi và bản vẽ UI. Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Chưa ghép nhóm 15.
+
+Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -294,6 +298,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026 | 6d0db2d | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | ../BACKUP-EXTRACTION/14.01-6d0db2d.bundle (cần 2ed7c2a) |
 | 31/12/2026 | de97202 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | ../BACKUP-EXTRACTION/14.02-de97202.bundle (cần 6d0db2d) |
 | 31/12/2026 | f051fc6 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override | ../BACKUP-EXTRACTION/14.03-f051fc6.bundle (cần de97202) |
+| 31/12/2026 | 4847133 | 14.04 | 100 hòm cấp 1 cho 95 loại, 281 đơn vị, 0 hòm rỗng. Sát thương M4A1 đổi từ 20 lên 27 | ../BACKUP-EXTRACTION/14.04-4847133.bundle (cần f051fc6) |
 | 31/12/2026 | 482336a | 13.02 | Căn cứ | ../BACKUP-EXTRACTION/13.02-482336a.bundle (cần 39d250b) |
 | 31/12/2026 | 39d250b | 13.01 | Hàng chờ | ../BACKUP-EXTRACTION/13.01-39d250b.bundle (cần f9ae75e) |
 | 31/12/2026 | f9ae75e | 12.08 | Codex kiểm | ../BACKUP-EXTRACTION/12.08-f9ae75e.bundle (cần 1e3ae62) |

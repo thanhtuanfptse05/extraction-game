@@ -1,11 +1,13 @@
-# Tiếp quản Extraction Game · mốc 13.02
+# Tiếp quản Extraction Game · mốc 14.04
 
-**31/12/2026 · Dừng chờ theo CX-060. 74/97 (76,3%), Tuán duyệt 9, Codex kiểm 65.** Khi Tuán yêu cầu tiếp tục, kiểm **13.03 · Điểm vào và rút** trước. Giữ UI sẵn có, dừng trước nhóm 15 theo CX-059. Tiếng Anh mặc định. [DEV-05](tasks/GD5-hom-xac-GLB-Dev.md) kiểm GLB riêng.
+**31/12/2026 · 84/97 (86,6%), Tuán duyệt 9, Codex kiểm 75.**
 
-- Nhóm 12 ghép f81b755, sổ f9ae75e. PC và nhánh cảm ứng mô phỏng. Chưa có asset âm thanh, chưa thử điện thoại thật hay lưu bền.
-- PvP ghép 998db71 từ 3bd5927. [13.01](demos/GD4-tich-hop-13.01.md) và [13.02](demos/GD4-tich-hop-13.02.md) đã thử căn cứ một người, nhóm trộn bằng Lune. Chưa thử giao dịch mua bán khi chờ, nhiều máy và chuyển place. 897/897, hai build, 1.626 khóa đạt. [Sổ sao lưu](TIEN-DO-TICH-HOP.md) tới 482336a. Đã dọn các bản thử.
-- 13.03–08 đã ghép chung, **chưa nghiệm thu**. Không áp lại patch. Kiểm lối riêng hai đội trên cả hai bản đồ, đồng hồ, gục, ẩn thông tin, lục xác kèm phụ kiện, XP và hoàn qua ProfileStore. Map test chỉ có 2 lối nên đặt trần TẠM 2 đội. Ca thăm dò hoàn một mũ qua kho giả tăng mailbox đúng 1 khi gọi hai lần. Cần kiểm ngoài hạn, phát lại và phục hồi. Bản thử phải khóa 4 đường DataStoreService. Không publish.
-- Nhóm 14 vẫn lấy từ thay đổi chưa commit trong worktree extraction-game, giữ nguyên nguồn. Nhóm 15 chờ trao đổi chi tiết.
+**Dừng trước 15.01 theo CX-059.** Chờ Tuán chốt phạm vi và bản vẽ UI. Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Chưa ghép nhóm 15.
+
+Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
+
+- PvP ghép 998db71, tách lối riêng 888a41a, đồng hồ 2b73205. Menu DEV V2 đã ghép 6d0db2d từ bản cục bộ trên d0cb29b. Không áp lại. [Sổ phục hồi](TIEN-DO-TICH-HOP.md) đến 4847133. Kiểm tra 10 bundle tăng dần và SHA-256 từ 13.03 tới 14.04, cùng ổ vật lý.
+- Không publish. Chỉ mở bản thử ngoài hai build chính, vô hiệu cả 4 đường DataStoreService, kiểm đúng place cục bộ. Không đụng Studio cloud. [Sổ chi tiết](tasks/GD4-tich-hop.md).
 
 ## Bàn giao nền 11.05 · lưu đối chiếu
 
