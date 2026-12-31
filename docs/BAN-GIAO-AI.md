@@ -1,51 +1,71 @@
-# Tiếp quản Extraction Game · mốc 15.03
+# Tiếp quản Extraction Game · 31/12/2026 · sau CX-071
 
-**31/12/2026 · 86/97 (88,7%), Tuán duyệt 9, Codex kiểm 77.**
+**Đọc từ đây khi chỉ nhận được lời nhắn tiếp quản.** Làm việc bằng tiếng Việt với Tuán. Game mặc định tiếng Anh, giữ khóa dịch EN/VI và khả năng đổi ngôn ngữ. Không cần lịch sử chat hoặc ảnh đính kèm từ phiên cũ.
 
-CX-066 · Tuán đã duyệt mẫu C cho toàn bộ UI. [Các màn](demos/GD4-tich-hop-15.01.md), [khung và nút](demos/GD4-tich-hop-15.02.md), [thiết bị và ngôn ngữ](demos/GD4-tich-hop-15.03.md). Giữ hai dạng rãnh, xu B, tiếng Anh mặc định. Đã thử Studio Base, Raid và điện thoại giả lập. Chờ thử điện thoại thật cho 15.03. Dừng báo Tuán sau UI, chưa bắt đầu 16.01.
+## Trạng thái và việc phải làm ngay
 
-[CX-071 · Căn giữa nút và đồng bộ giao diện mobile](demos/GD4-tich-hop-15.03-UI.md) · 909/909 Lune, 1.776 khóa. Sao lưu tăng dần tại ../BACKUP-EXTRACTION trên cùng ổ. 15.01 từ 7e7b329, 15.02 từ 94aef0eb, 15.03 từ 08aae0d6, 15.03-UI-*.bundle từ f13fde79, 15.03-filter-*.bundle từ ec932f26, 15.03-mobile-*.bundle từ cdaf4388, 15.03-font-*.bundle từ da07fd24, 15.03-mobile-ui-*.bundle từ ee598126. Tìm 15.03-*.bundle và đối chiếu tệp .sha256 cùng tên. DEV-05 GLB hòm xác Bản 4 và các ca Dev cũ vẫn tách riêng. Chưa publish.
+- Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
+- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–071 thuộc 15.03, không cộng thêm mục.
+- Mốc code mới nhất khi viết là `8c7f69b2` (CX-071). Commit bàn giao sau đó chỉ đổi tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
+- **Lệnh hiện hành là dừng báo sau UI.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
+- Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
-## Bàn giao nền 11.05 · lưu đối chiếu
+## Thứ tự tự đọc và đối chiếu
 
-Bản bàn giao ngày 31/12/2026. [Prompt tiếp tục](PROMPT-TIEP-TUC.md) · [Tiến độ trực tiếp](TIEN-DO-TICH-HOP.md) · [Sổ 97 mục](tasks/GD4-tich-hop.md) · [Quyết định](design/quyet-dinh-moi.md).
+1. [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml) và [phân quyền](OWNERSHIP.md). Codex đang làm chính. Vào việc qua `roblox-task-execution` và kỹ năng liên quan. Với UI dùng `roblox-interface-design`, khi kiểm thử dùng `roblox-game-testing`. Xem luật riêng của repo và hai cổng duyệt.
+2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–071. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
+3. [Thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [kế hoạch triển khai](ke-hoach-trien-khai.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md), [task dự án](TASKS.md). Đọc phần liên quan trong [hai place](places.md), [bản đồ căn cứ](base-map.md), [dữ liệu](data.md), [giao dịch](transactions.md), [bản dịch](localization.md) và phiếu gốc trước khi đụng từng hệ thống.
+4. Đọc [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [các lần hiệu chỉnh và ảnh CX-067–071](demos/GD4-tich-hop-15.03-UI.md). Trước khi nhận mục mới, xem [mẫu phiếu](demos/_TEMPLATE.md), ghi người làm, nền, phạm vi, bằng chứng và kết quả vào phiếu đúng mã.
+5. Kiểm tra tại worktree tích hợp bằng PowerShell. Nếu lệnh kiểm tổ tiên trả mã khác 0, xác minh nhánh và lịch sử trước khi sửa.
 
-**Lịch sử 11.05.** Mốc bàn giao đạt 64/97 (66,0%), gồm 9 mục Tuán duyệt trực tiếp và 55 mục Codex kiểm theo CX-043. Còn 33 mục. Đã tiếp tục đến 12.02. Nếu đã có tiến độ mới, dùng điểm dừng mới nhất trong sổ và Git.
+```powershell
+Set-Location -LiteralPath 'C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop'
+git status -sb
+git worktree list
+git log -10 --oneline
+git merge-base --is-ancestor 8c7f69b2 HEAD
+$LASTEXITCODE
+git lfs status
+```
 
-## Nhận đúng bản
+Trước khi sửa, chạy `git fetch origin`, kiểm nhánh, PR đang mở và việc phiên khác giữ. Không reset, rebase hoặc ghi đè thay đổi của người khác. Chỉ dùng CodeGraph nếu đúng repo có `.codegraph/`. Không tự sửa tệp bị cấm trong AGENTS.md. Chỉ Tuán merge. Không tự push, publish, xóa place hay dữ liệu. Tài liệu không chứa mã nguồn, tài khoản hoặc nội dung LFS đầy đủ.
 
-- Mở `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Thư mục bên cạnh `extraction-game` giữ Menu DEV V2, không làm tích hợp ở đó.
-- Đọc `docs/TIEN-DO.md` trước, rồi AGENTS.md, CLAUDE.md, .roblox-kb/project.toml, bảng tiến độ và sổ. Dùng skill roblox-task-execution và skill chuyên môn nếu có. Xem các quyết định mới theo nội dung và ngày, không lấy bảng bàn giao cũ làm trạng thái hiện tại.
-- Kiểm tra `git status -sb`, `git worktree list`, `git log -5 --oneline`, `git merge-base --is-ancestor 482336a HEAD` (mã 0). Kiểm tra công cụ, Git LFS, nhánh/PR và việc đang được giữ trước khi sửa. Không reset, rebase hoặc ghi đè thay đổi của người khác. Đọc lại phiếu gần nhất và ghi tên AI, mốc xuất phát, phạm vi, kết quả vào phiếu mục đang nhận.
-- Mốc code lịch sử `7a6f0b9`. Nền 11.05 `b9fcc2c`, sổ `40f7f2f`, sau đó là tài liệu bàn giao. [11.05](demos/GD4-tich-hop-11.05.md) đạt 879/879 Lune, định dạng, lint, hai build, kiểm place và xuất bản dịch. [Bằng chứng Studio](demos/bang-chung/GD4-11.05/CX-056.json). Đây là kết quả tại mốc, không thay test sau sửa.
-- Dự án cần cả worktree nguồn, lịch sử Git và LFS cục bộ. Bản tài liệu gửi kèm không chứa mã game hay tài khoản. Nếu thiếu máy hoặc repo, báo đúng phần thiếu. Không gửi dữ liệu riêng lên dịch vụ ngoài.
+## Những gì đã chốt ở UI
+
+Tuán duyệt [mẫu C](demos/bang-chung/GD4-15.01/ShopB.jpg) theo CX-066. Chỉ [hai kiểu viền](demos/bang-chung/GD4-15.01/BothRims.jpg), rãnh giữa hai vai và rãnh chạy hết sang cạnh phải. Giữ góc vát liền nét, không hở bậc, xu vàng chữ B, Builder Sans cho UI game. Giữ chat mặc định của Roblox. Không tự thêm mẫu thứ ba.
+
+| Mốc | Kết quả cần giữ khi sửa tiếp |
+|---|---|
+| 15.01–15.03 · CX-066 | Đã tích hợp UI, khung, HUD và tiếng Anh. Chỉ 15.01 và 15.02 tính đạt. |
+| CX-067 | HUD góc trái không có nền chung. Quầy mua bán, Trade tại bàn trong quán rượu, menu Dev và danh mục hàng dùng chung phong cách. |
+| CX-068 | Lọc ngay, luôn thấy lưới hàng, giữ giỏ khi đổi loại, bậc và giá. PC ba cột. Mobile hai cột, chuyển Details và Cart ở bên phải. |
+| CX-069 | Mặt nút con nhỏ hơn nút cha, giữ vùng chạm lớn hơn mặt nút. Ảnh không nhảy khi có thông báo. |
+| CX-070 | Chọn súng thấy Damage, RPM, Magazine từ LiveGuns trước khi mua. Giỏ và khay bán có ảnh, tên, số lượng và giá. |
+| CX-071 | Căn giữa chữ và nút. Túi và kho cùng khung, tiêu đề kho và vùng xóa đứng yên khi cuộn. Sửa Trade, Dev, Settings, nhiệm vụ, nhật ký, phòng khám và nút dùng chung. |
+
+**Bằng chứng tại 8c7f69b2.** 909/909 bài Lune trong 113 tệp, StyLua và Selene đạt. Hai build đúng vai, mỗi place 63 dịch vụ. Xuất 1.776 khóa. Studio Base và Raid ngoại tuyến, PC và iPhone 7/17 Pro giả lập ngang. Đã đo chín nhãn nút quầy, kéo đồ y tế từ balo vào kho rồi về, thử đặt món và tiền trên bàn Trade rồi hủy. Xem [quầy](demos/bang-chung/GD4-15.03-UI/Shop71.jpg), [túi Raid](demos/bang-chung/GD4-15.03-UI/RaidBag71.jpg), [kho](demos/bang-chung/GD4-15.03-UI/Moved71.jpg), [Trade](demos/bang-chung/GD4-15.03-UI/Trade17.jpg), [Dev](demos/bang-chung/GD4-15.03-UI/Dev71.jpg). Đã dọn bản thử và trả giả lập về mặc định. Chưa publish.
+
+### Việc còn mở của 15.03
+
+- Trên điện thoại thật, ghi máy, độ phân giải, chiều màn hình, ngôn ngữ và bằng chứng. Kiểm vùng an toàn, nút cha/con, kéo thả và tách chồng, cuộn kho, chọn và mua súng, giỏ, Trade, Dev, HUD Raid, đổi EN/VI và chữ dài. Không suy rộng từ Studio.
+- Thử lại Gun 2 với súng đã xác nhận tồn tại ở ô đó. Lượt kéo khi balo trống không thay đổi và chưa đủ kết luận. Kiểm quyền tải atlas, ảnh dự phòng, hai người trao đổi và mời tổ đội trên Dev. Ghi kết quả vào phiếu và sổ. Không coi các ca này là đạt khi chưa đo.
+- [DEV-05 · GLB hòm xác Bản 4](tasks/GD5-hom-xac-GLB-Dev.md) là việc riêng, chưa đo. Giữ hòm Part. Làm theo phiếu về quyền asset và thử hòm trên Dev khi có quyền phù hợp.
 
 ## Kế hoạch A–F
 
 **A và B đã hoàn thành.** Đã kiểm kê 35 worktree và sao lưu theo SHA-256 trên ổ C. Bản nền `../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/` có BAO-CAO.md, RESTORE.md và manifests. Đọc hướng dẫn trước khi phục hồi vào thư mục khác. Bản tăng dần `../BACKUP-EXTRACTION/11-b9fcc2c.bundle` cần `dfc64ac` và manifest LFS `11-WIP-1fa94b9-lfs.json`. Các mốc phụ thuộc ở bảng tiến độ. Cùng ổ vật lý vẫn có rủi ro. Giữ nhánh khu-chi-huy đã bỏ chỉ để đối chứng.
 
-**C dừng sau 12.02.** Đã kiểm 01–06, 08–10, 07 và 11. Theo đúng mã, tách nghiệm thu từng mục kể cả khi ghép chung module.
+**C đã đạt đến 15.02.** Sau khi xử lý điểm dừng ở trên, việc mới kế tiếp là **16.01 · Quy hoạch**. Đọc [sổ mục 16 và 17](tasks/GD4-tich-hop.md) cùng tài liệu tại từng worktree nguồn. Chỉ dùng nguồn để đối chiếu. Không lấy nhánh khu-chi-huy cũ.
 
-| Nhóm | Mục còn lại | Nguồn cần so |
-|---|---:|---|
-| 12 · HUD, điều khiển, âm thanh | 6 | gd6-co-che `34fe1ce`, CX-025, PR 186–189. Tai nghe CX-029 `899ebd0` |
-| 13 · PvP | 8 | gd7-pvp `3bd5927`, cần nhiều đội |
-| 14 · Menu DEV V2 | 4 | Worktree extraction-game |
-| 15 · Giao diện | 3 | extraction-game-ui-quay |
-| 16 · Căn cứ | 4 | extraction-game-sanh-can-cu, command11, quy-hoach, vien-can-cu |
-| 17 · Liên kết | 6 | Tai nghe, PvP và XP, tiêu hao, bản đồ, hồ sơ cũ và vòng chơi |
+| Mã | Việc tiếp theo |
+|---|---|
+| 16.01 | Đọc `../extraction-game-quy-hoach/docs/demos/GD4-quy-hoach.md`, tiến độ và quyết định ở cùng worktree. Mở công cụ ngoại tuyến tại `tools/quy-hoach/` của nguồn, nhập bản sao bố cục cũ, đối chiếu đường, 32 quầy, 9 luống và bãi xe là điểm trở về duy nhất. |
+| 16.02 | So sảnh, chỉ huy, quán rượu, bảo dưỡng, quầy sự kiện. Ghi phần còn ở Blender. |
+| 16.03 | Đối chiếu 9 mô-đun GLB và 2 cảnh ghép với V3. Kiểm cổng, chòi và đường đi. |
+| 16.04 | So màu, mesh và va chạm với 04W, Team Create v142. |
+| 17.01–17.06 | Kiểm tai nghe/HUD, PvP/XP, tiêu hao, bản đồ, hồ sơ cũ và vòng chơi đầy đủ sau ghép. |
 
-### 12.01 · Hướng trúng đạn (đã kiểm)
-
-Đọc nguồn mà không đổi nhánh bằng các lệnh sau.
-
-```powershell
-git show 34fe1ce:docs/design/GD6/co-che-hud-cai-dat.md
-git show 34fe1ce:docs/demos/GD6-co-che-hud-cai-dat.md
-git diff --stat d0cb29b...34fe1ce
-```
-
-Đo hành vi hiện tại trước. Đối chiếu CombatFeedbackService, CombatFeedbackController, CombatHudMath, CameraController, Remotes, Settings và tests/Gd6Mechanics.spec.luau. Ghi phiếu `docs/demos/GD4-tich-hop-12.01.md` theo mẫu. Thử nguồn bắn trước, sau, trái, phải khi xoay camera. Cung đỏ có mũi tên chỉ về nguồn, mờ sau 1,8 giây TẠM, tắt được bằng showDamageIndicator. Phân biệt PC, giả lập và điện thoại thật. Xem phiếu 12.01.
+Bốn nguồn là `../extraction-game-quy-hoach`, `../extraction-game-sanh-can-cu`, `../extraction-game-command11`, `../extraction-game-vien-can-cu`. Tại thời điểm bàn giao các nhánh cùng trỏ tới `3d4cbff4` nhưng có nội dung cục bộ. Riêng phiếu quy hoạch và công cụ có tệp chưa được Git theo dõi. Kiểm `git status --short` từng nguồn và manifest A–B, giữ nguyên bản gốc. Không chỉ dựa vào git diff giữa các commit.
 
 **D và E thực hiện cùng mỗi mục.** Đọc thiết kế, phiếu và quyết định. So thay đổi với gốc chung, ghép từng phần, không đưa lại vật phẩm demo. Giữ giao dịch máy chủ, tương thích hồ sơ cũ và khóa bản dịch EN/VI. Tách các ca hồi quy, kiểm tra cả nhóm đã đạt. Ghi bằng chứng, lỗi, cách sửa, commit quay lại, cập nhật ba sổ, lưu mốc từng mục và sao lưu tăng dần từng mốc. Dùng git bundle verify, kiểm LFS riêng. Không tự ghi Tuán duyệt.
 
@@ -63,9 +83,32 @@ Chạy thêm validator nếu có. Dùng đường dẫn tường minh đúng th�
 
 **F chưa bắt đầu.** Sau nhóm 17 thử xuyên suốt người mới, rút thành công, chết và mất đồ, tổ đội và PvP, giao dịch và ngắt kết nối. Kiểm không nhân đồ hoặc sai số dư. Chỉ trình Tuán khi đủ 97 mục hoặc có ngoại lệ được xác nhận, hết P0/P1, lỗi khác được chấp nhận, hai build và phục hồi đạt. GĐ8, phát hành GĐ9, boss, clan, bản đồ hai và tính năng mới ngoài phạm vi vẫn để sau.
 
+## Sao lưu và phục hồi
+
+Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 và `git bundle verify` cho cả 12 gói UI. Đây là gói tăng dần, cần có lịch sử trước đó cùng nội dung Git LFS. Đọc RESTORE.md trong bản nền A–B. Trước khi phục hồi, đối chiếu tệp .sha256 và danh sách LFS, kiểm phụ thuộc bằng git bundle verify, thử ở thư mục khác. Không phục hồi đè dự án đang chạy.
+
+| Bản sao theo thứ tự | Cần mốc |
+|---|---|
+| `15.01-mau-e7d4095.bundle` | `75af284e` |
+| `15.01-ABC-388b982.bundle` | `e7d40950` |
+| `15.01-C-65f992c.bundle` | `388b982a` |
+| `15.01-rim-7e7b329.bundle` | `65f992c3` |
+| `15.01-94aef0eb.bundle` | `7e7b3292` |
+| `15.02-08aae0d6.bundle` | `94aef0eb` |
+| `15.03-f13fde79.bundle` | `08aae0d6` |
+| `15.03-UI-ec932f26.bundle` | `f13fde79` |
+| `15.03-filter-cdaf4388.bundle` | `ec932f26` |
+| `15.03-mobile-da07fd24.bundle` | `cdaf4388` |
+| `15.03-font-ee598126.bundle` | `da07fd24` |
+| `15.03-mobile-ui-8c7f69b2.bundle` | `ee598126` |
+| `BAN-GIAO-AI-15.03-<SHA>.bundle` (tài liệu phiên này) | `8c7f69b2` |
+
+Sau mỗi lượt tiếp theo, cập nhật mốc code, việc còn mở, phiếu và sổ trong cùng commit. Lưu gói tăng dần theo commit, danh sách LFS và SHA-256, kiểm lại trước khi báo. Không coi bản cùng ổ là dự phòng mất ổ.
+
 ## Quyết định và phép thử còn mở
 
 - CX-056 thay phần NPC gục của CX-027-HX. NPC chết thành hòm ngay. Chỉ người chơi còn đồng đội đứng mới có thể gục. CX-027 về tiêu hao vẫn riêng. Hòm Part đã thử, GLB Bản 4 chưa xác minh trong place.
 - CX-053 dùng danh mục GĐ4, hàng cơ bản không khóa theo quan hệ. Giữ luật quà và viện trợ CX-049. Kỹ năng có 3 nhánh, phí hoàn TẠM 200 mỗi điểm tại căn cứ. Riêng Bàn Chế Tạo cấp 3 còn khóa theo 05.03.
+- DEV-02 còn [PBR và quyền tải súng](demos/GD4-tich-hop-02.08.md) và [359 icon](demos/GD4-tich-hop-03.06.md). Kiểm thêm âm thanh bước chân khi có asset, hoàn đồ liên server, XP và phụ kiện rơi trên Dev. Theo dõi qua phiếu 12–14 trong sổ.
 - [DEV-01](tasks/GD4-luu-ben-Dev.md) lưu bền. [DEV-03](tasks/GD4-giao-dich-Dev.md) giao dịch hai người. [DEV-04](tasks/GD4-to-doi-Dev.md) ba người, chuyển place, cứu, xem, rút và rớt mạng thật. Nhóm 07 còn P07, dấu riêng hai máy, cảm ứng và hủy bằng chạy, lăn, bắn. Xem từng phiếu để biết phần mô phỏng và giới hạn khác.
 - Giữ hai cổng theo luật dự án và ủy quyền CX-043. Hỏi Tuán từng câu nếu thay luật, thiếu duyệt bắt buộc hoặc có xung đột chưa giải được. Hai lần sửa cùng lỗi chưa đạt thì dừng phân tích và báo. Khi nhận “chờ”, hoàn tất mốc đang làm và dừng trước mục tiếp theo. Không tự merge, publish, force push, xóa dữ liệu, sửa assets/maps/ hoặc vùng cấm.

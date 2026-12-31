@@ -4,9 +4,11 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
+Bàn giao sau CX-071 · Mốc code `8c7f69b2`. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
+
 **86/97 mục đạt (Tuán duyệt 9, Codex kiểm 77 theo CX-043) · 88,7%**　|　1 chờ điện thoại thật · 10 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 12:53 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 14:48 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
@@ -306,6 +308,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 31/12/2026 | 6d0db2d | 14.01 | F2 mở bốn tab cả hai place, F4 không mở, giữ H chỉnh thanh ghim | ../BACKUP-EXTRACTION/14.01-6d0db2d.bundle (cần 2ed7c2a) |
 | 31/12/2026 | de97202 | 14.02 | Cấp đồ, xóa túi giả, thử hai bộ, thả hòm và rút đúng lối riêng cả khi dùng Menu DEV | ../BACKUP-EXTRACTION/14.02-de97202.bundle (cần 6d0db2d) |
 | 31/12/2026 | f051fc6 | 14.03 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override | ../BACKUP-EXTRACTION/14.03-f051fc6.bundle (cần de97202) |
+| 31/12/2026 | 8c7f69b2 | 15.03 | CX-071 | ../BACKUP-EXTRACTION/15.03-mobile-ui-8c7f69b2.bundle (cần ee598126) |
 | 31/12/2026 | ee598126 | 15.03 | CX-070 | ../BACKUP-EXTRACTION/15.03-font-ee598126.bundle (cần da07fd24) |
 | 31/12/2026 | da07fd24 | 15.03 | CX-069 | ../BACKUP-EXTRACTION/15.03-mobile-da07fd24.bundle (cần cdaf4388) |
 | 31/12/2026 | cdaf4388 | 15.03 | CX-068 | ../BACKUP-EXTRACTION/15.03-filter-cdaf4388.bundle (cần ec932f26) |

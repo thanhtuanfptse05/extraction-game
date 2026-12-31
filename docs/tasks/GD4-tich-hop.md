@@ -4,6 +4,8 @@
 
 [Bàn giao AI · kế hoạch A–F](../BAN-GIAO-AI.md) · [Prompt tiếp tục](../PROMPT-TIEP-TUC.md)
 
+Bàn giao sau CX-071 · Mốc code `8c7f69b2`. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
+
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
 Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 86/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
