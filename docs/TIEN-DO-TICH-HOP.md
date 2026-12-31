@@ -1,18 +1,20 @@
 # Tiến độ tích hợp Extraction Game
 
-**53/97 mục đạt (Tuán duyệt 9, Codex kiểm 44 theo CX-043) · 54,6%**　|　1 đang triển khai · 43 chưa bắt đầu · 0 hoãn
+**54/97 mục đạt (Tuán duyệt 9, Codex kiểm 45 theo CX-043) · 55,7%**　|　1 đang triển khai · 42 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 09:30 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**53/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.06.**
+**54/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.07.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
 [10.04](demos/GD4-tich-hop-10.04.md) · Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây.
 
 [10.05](demos/GD4-tich-hop-10.05.md) · Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội.
+
+[10.06](demos/GD4-tich-hop-10.06.md) · Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
@@ -111,7 +113,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 10.06 |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 10.07 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -130,7 +132,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
-| 10 | PvE và Hồ Marlow | 5/8 | 63% | Đang kiểm 10.06 |
+| 10 | PvE và Hồ Marlow | 6/8 | 75% | Đang kiểm 10.07 |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
@@ -139,12 +141,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **53/97** | **54,6%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **54/97** | **55,7%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 09:30 | 10.06 | Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút. |
 | 31/12/2026, 09:30 | 10.05 | Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội. |
 | 31/12/2026, 09:30 | 10.04 | Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây. |
 | 31/12/2026, 09:27 | 10.03 | Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ. |

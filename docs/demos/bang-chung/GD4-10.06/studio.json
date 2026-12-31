@@ -1,0 +1,16 @@
+{
+  "server": {
+    "switch": "C",
+    "offer": "B",
+    "endWatch": true,
+    "available": [
+      "B",
+      "C"
+    ]
+  },
+  "cameraDistanceStud": [
+    5.069876670837402,
+    5.069876670837402,
+    5.069876670837402
+  ]
+}

@@ -1,12 +1,14 @@
 # Tiến độ và việc tiếp theo
 
-**53/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.06.**
+**54/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.07.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
 [10.04](demos/GD4-tich-hop-10.04.md) · Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây.
 
 [10.05](demos/GD4-tich-hop-10.05.md) · Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội.
+
+[10.06](demos/GD4-tich-hop-10.06.md) · Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút.
 
 [10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 

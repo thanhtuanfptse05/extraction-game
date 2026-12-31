@@ -2,7 +2,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 53/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 44 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 54/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 45 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -123,7 +123,7 @@ main · gd5-map-test-1 06d0070 · co-che-tai-nghe-3nguoi 899ebd0
 | 10.03 | **Bản đồ** · Đối chiếu bản đồ lớn, bản đồ nhỏ, đồng đội, vị trí thật và điểm rút. | ce4bf6e | Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.03.md) | ce4bf6e | Codex đạt CX-043 |
 | 10.04 | **Gục và cứu** · Hai người cùng thử cứu một người. Chỉ một người cứu được tại một thời điểm. | 407f106 | Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.04.md) | 407f106 | Codex đạt CX-043 |
 | 10.05 | **Ba người** · Hai người gục vẫn còn cơ hội khi người thứ ba đứng. Thử người cuối gục, chết hoặc rút. | 1c074c8 | Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.05.md) | 1c074c8 | Codex đạt CX-043 |
-| 10.06 | **Theo dõi** · Sau khi chết chuyển góc nhìn giữa những đồng đội còn sống. | Chưa đo | — | — | — | — | — | — |
+| 10.06 | **Theo dõi** · Sau khi chết chuyển góc nhìn giữa những đồng đội còn sống. | bd85c14 | Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.06.md) | bd85c14 | Codex đạt CX-043 |
 | 10.07 | **Rút thành công** · Mang loot ra, xem tổng kết và về căn cứ. So đồ trước và sau khi đăng nhập lại. | Chưa đo | — | — | — | — | — | — |
 | 10.08 | **Chết hoặc thoát** · Thử riêng chết và rời trận giữa chừng. Đối chiếu đồ mất, ô an toàn và tổng kết. | Chưa đo | — | — | — | — | — | — |
 
