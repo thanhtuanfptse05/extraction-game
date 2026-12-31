@@ -323,3 +323,9 @@ Chờ Tuán nghiệm thu bộ đầy đủ.
 > thứ nhất là cái đoạn mà bảo m sửa lại viền item thì ý t là viền của mỗi đồ súng với mấy cái đồ m làm ở giai đoạn này thôi. còn cái icon 200 item rồi heal các thứ là giữ lại cái icon đã tạo từ ban đầu cơ mà, m lỡ xóa thì backup lại hết cho t.
 
 > đúng rồi, giờ khôi phục lại toàn bộ icon cũ như ban đầu cho tôi, giữ nguyên bộ súng và phụ kiện vừa chốt, xong tự kiểm tra lại trên cả PC và Mobile rồi gửi ảnh tôi duyệt.
+
+## Tạm đóng gói sau CX-076
+
+> tạm đóng gói vào Xong rồi ghi hết vào bàn giao đi để tôi sẽ chỉ phải gửi 1 đoạn này cho phiên ai mới
+
+Giữ [lời nhắn](../PROMPT-TIEP-TUC.md) và [điểm vào bàn giao](../BAN-GIAO-AI.md). Tạm dừng ở 15.03.

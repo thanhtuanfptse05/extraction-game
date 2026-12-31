@@ -1,5 +1,7 @@
 # Sổ tích hợp · 97 mục
 
+**Xong · Tạm đóng gói 15.03 tại `8e800bfe`** · [CX-076 và ảnh kiểm tra](../demos/GD4-tich-hop-15.03-Icon95.md). Đã khôi phục icon cũ, giữ nguyên 20 súng ngang và 86 phụ kiện. Dừng tại 86/97. Chờ Tuán duyệt ảnh và kiểm điện thoại thật. Chưa chuyển 16.01, chưa publish.
+
 [CX-075 · Rà UI](../demos/GD4-tich-hop-15.03-Final.md) · Đã thử hai client cùng Base, nhận và từ chối lời mời, hủy và hoàn tất giao dịch. Sửa tên dài, thẻ mời, khay giao dịch, bản đồ và chữ khi theo dõi. 15.03 mở chờ Tuán duyệt và kiểm máy thật. 86/97, dừng trước 16.01.
 
 [CX-074 · Bộ icon](../demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Tuán chốt bộ 92. Đã tích hợp 20 súng chỉ góc ngang sau 4cc9867c. Chờ duyệt Raid, shop ba khung và kiểm máy thật.

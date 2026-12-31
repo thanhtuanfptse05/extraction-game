@@ -1,4 +1,18 @@
-# Tiếp quản Extraction Game · 31/12/2026 · sau CX-074
+# Tiếp quản Extraction Game · 31/12/2026 · sau CX-076
+
+**Xong · Tạm đóng gói 15.03 tại `8e800bfe`** · [CX-076 và ảnh kiểm tra](demos/GD4-tich-hop-15.03-Icon95.md). Đã khôi phục icon cũ, giữ nguyên 20 súng ngang và 86 phụ kiện. Dừng tại 86/97. Chờ Tuán duyệt ảnh và kiểm điện thoại thật. Chưa chuyển 16.01, chưa publish.
+
+**Khi nhận [lời nhắn tiếp quản](PROMPT-TIEP-TUC.md)**, đọc theo thứ tự bên dưới, gồm cả bốn phiếu CX-073–076 ở đầu trang. Kiểm nhánh và báo trạng thái trước khi nhận việc tiếp. Các mốc cũ bên dưới chỉ ghi lịch sử. Lệnh tạm đóng gói chưa thay cho nghiệm thu trên thiết bị thật.
+
+### Bộ icon đang dùng
+
+- Giữ ảnh gốc của 403 mã, gồm 200 món sưu tầm và 52 món tiêu hao. Bộ đóng gói `tools/icons/pack79.py` chỉ thu nhỏ ảnh cũ, giữ nguyên viền và màu. M1–M4, M7 và M8 dùng PNG đã duyệt ở quầy vật liệu. N2 xuất lại từ model V15_CashBundle bằng công cụ cũ vì thiếu PNG ban đầu.
+- Đã so từng điểm ảnh ở hai kích thước với `73903e22` cho 20 súng, 86 phụ kiện và 29 mã bổ sung. Không áp mẫu thử icon95 đã hủy cho toàn bộ kho. Không thêm lại đèn pin hoặc đèn đội đầu.
+- Tải đủ 538 mã cả hai cỡ trong Studio. Xem [PC](design/GD4/ui15/restore96/PC96.jpg), [iPhone 7](design/GD4/ui15/restore96/Phone796.jpg), [iPhone 17 Pro](design/GD4/ui15/restore96/Phone1796.jpg), [hồi máu](design/GD4/ui15/restore96/Heal796.jpg), [giao dịch](design/GD4/ui15/restore96/Trade796.jpg). Ảnh CX-076 dùng dữ liệu thử. Hai điện thoại là giả lập. Lượt hai client nằm ở CX-075.
+- Bản game đạt 914/914 bài trong 115 tệp, StyLua và Selene đạt, hai place đúng vai với 64 module dịch vụ mỗi bên, 1.777 khóa dịch. Đã dọn bản thử.
+- Gói xem lại tại `../BACKUP-EXTRACTION/Xong/15.03-CX076-8e800bfe.zip` gồm hai build Base và Raid, tài liệu, ảnh và gói Git tăng dần. Bản nguồn icon trước CX-074 nằm tại `../BACKUP-EXTRACTION/Original-Icons-f09adeea-CX076.zip`. Tiếp tục trên worktree tích hợp. Gói xem lại cần lịch sử Git và LFS để phục hồi mã.
+
+### Các lượt UI trước khi khôi phục
 
 [CX-075 · Rà UI](demos/GD4-tich-hop-15.03-Final.md) · Đã thử hai client cùng Base, nhận và từ chối lời mời, hủy và hoàn tất giao dịch. Sửa tên dài, thẻ mời, khay giao dịch, bản đồ và chữ khi theo dõi. 15.03 mở chờ Tuán duyệt và kiểm máy thật. 86/97, dừng trước 16.01.
 
@@ -13,15 +27,15 @@
 - Sau mỗi Play trên bản QA do mình tạo, dừng Play, trả mô phỏng về mặc định, đóng phiên QA và xóa đúng bản tạm cùng khóa còn sót. Chỉ giữ nhiều bản khi cần thử song song. Bảo toàn phiên của Tuán và hai build ExtractionGame.rbxl, ExtractionGame-Base.rbxl.
 
 - Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
-- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–073 thuộc 15.03, không cộng thêm mục.
-- Mốc CX-075 rà UI nằm sau `31fb1dc7`. Dùng git log để xác định SHA. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
+- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–076 thuộc 15.03, không cộng thêm mục.
+- Mốc rà UI CX-075 là `73903e22`, bản game sau khôi phục là `8e800bfe`. Commit bàn giao kế tiếp chỉ sửa tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
 - **Lệnh hiện hành là dừng báo sau UI.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
 - Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
 ## Thứ tự tự đọc và đối chiếu
 
 1. [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml) và [phân quyền](OWNERSHIP.md). Codex đang làm chính. Vào việc qua `roblox-task-execution` và kỹ năng liên quan. Với UI dùng `roblox-interface-design`, khi kiểm thử dùng `roblox-game-testing`. Xem luật riêng của repo và hai cổng duyệt.
-2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–072. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
+2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–076. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
 3. [Thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [kế hoạch triển khai](ke-hoach-trien-khai.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md), [task dự án](TASKS.md). Đọc phần liên quan trong [hai place](places.md), [bản đồ căn cứ](base-map.md), [dữ liệu](data.md), [giao dịch](transactions.md), [bản dịch](localization.md) và phiếu gốc trước khi đụng từng hệ thống.
 4. Đọc [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [các lần hiệu chỉnh và ảnh CX-067–072](demos/GD4-tich-hop-15.03-UI.md). Trước khi nhận mục mới, xem [mẫu phiếu](demos/_TEMPLATE.md), ghi người làm, nền, phạm vi, bằng chứng và kết quả vào phiếu đúng mã.
 5. Kiểm tra tại worktree tích hợp bằng PowerShell. Nếu lệnh kiểm tổ tiên trả mã khác 0, xác minh nhánh và lịch sử trước khi sửa.
@@ -31,7 +45,7 @@ Set-Location -LiteralPath 'C:\Users\lethe\Downloads\FreeTime\Roblox Design\extra
 git status -sb
 git worktree list
 git log -10 --oneline
-git merge-base --is-ancestor 1a698795 HEAD
+git merge-base --is-ancestor 8e800bfe HEAD
 $LASTEXITCODE
 git lfs status
 ```
@@ -129,7 +143,7 @@ Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 
 | `15.03-CX074-GunTone-4cc9867c.bundle` | `e5df52ad` |
 | `15.03-CX074-Profile-31fb1dc7.bundle` | `4cc9867c` |
 | `15.03-CX075-UI-73903e22.bundle` | `31fb1dc7` |
-| `15.03-CX076-Restore-<SHA>.bundle` | `73903e22` |
+| `15.03-CX076-Restore-8e800bfe.bundle` | `73903e22` |
 
 Sau mỗi lượt tiếp theo, cập nhật mốc code, việc còn mở, phiếu và sổ trong cùng commit. Lưu gói tăng dần theo commit, danh sách LFS và SHA-256, kiểm lại trước khi báo. Không coi bản cùng ổ là dự phòng mất ổ.
 
