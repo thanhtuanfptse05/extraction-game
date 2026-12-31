@@ -44,7 +44,7 @@ Keys.bindings = {
 	{ action = "map", input = "M" },
 	{ action = "ping", input = "Z" }, -- TẠM: đánh dấu vị trí cho tổ đội (GĐ6, D-026)
 	{ action = "settings", input = "O" }, -- TẠM: mở / đóng màn Cài đặt (GĐ6, D-027)
-	{ action = "inspect", input = "I" }, -- TẠM: Tuán chưa chốt phím và nút trên điện thoại
+	{ action = "inspect", input = "I" }, -- CX-073: cùng thao tác với nút mắt cảm ứng
 	{ action = "sight_mode", input = "V" }, -- TẠM: nấc gần, nấc xa của kính hai nấc
 	{ action = "skills", input = "K" }, -- TẠM: mở hoặc đóng Cây kỹ năng (GĐ4.3)
 	{ action = "quests", input = "J" }, -- TẠM: mở hoặc đóng bảng nhiệm vụ đang nhận (GĐ4.2)

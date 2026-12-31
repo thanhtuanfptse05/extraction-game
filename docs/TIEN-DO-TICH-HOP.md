@@ -1,6 +1,6 @@
 # Tiến độ tích hợp Extraction Game
 
-[CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Chờ Tuán duyệt bản vẽ PC và mobile. Inspect chỉ cho súng và 14 món sưu tầm cấp 7. Chưa sửa game.
+[CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Tuán đã duyệt bản vẽ. Đã triển khai thẻ PC và mobile, nút mắt cho súng đang cầm và Xem kỹ cho 14 món sưu tầm cấp 7. 911/911 bài đạt. Giữ 15.03 mở để kiểm máy thật và góc nhìn người thứ hai. Chưa publish.
 
 [DEV-05 · GLB hòm xác Bản 4](tasks/GD5-hom-xac-GLB-Dev.md) chờ kiểm riêng trên Dev. Tiếng Anh là ngôn ngữ chính.
 

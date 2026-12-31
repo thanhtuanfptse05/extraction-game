@@ -8,6 +8,7 @@
 --   * Inspect (phím I): chỉ người bấm thấy, camera về góc nhìn thứ nhất, tay thật của nhân vật.
 -- Người gục, nằm giường, chết, hay cầm món không phải súng thì trả khớp về cho hoạt ảnh mặc định.
 
+local InspectHud = require(script.Parent.Parent.UI.InspectHud)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -155,6 +156,7 @@ end
 local function stopInspect()
 	if inspecting then
 		inspecting = false
+		InspectHud.restore()
 		CameraController.setOverride(nil)
 		restoreHidden()
 		local mine = states[Players.LocalPlayer :: Player]
@@ -364,6 +366,10 @@ local function hideForInspect(state: State)
 end
 
 local function startInspect()
+	local character = Players.LocalPlayer.Character
+	if character and character:GetAttribute(Attributes.InspectCode) then
+		return
+	end
 	local state = states[Players.LocalPlayer :: Player]
 	if inspecting then
 		stopInspect()
@@ -389,6 +395,7 @@ local function startInspect()
 	state.fire = nil
 	if play(state, "inspect", "inspect") then
 		inspecting = true
+		InspectHud.hide()
 		hideForInspect(state)
 		CameraController.setOverride(inspectCamera(state))
 	end

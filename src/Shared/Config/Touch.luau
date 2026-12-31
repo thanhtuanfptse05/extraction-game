@@ -32,7 +32,8 @@ Touch.spots = {
 	roll = { size = 56, corner = "bottomRight", x = 42, y = 113 },
 	quick = { size = 56, corner = "bottomRight", x = 164, y = 71 },
 	crouch = { size = 56, corner = "bottomRight", x = 164, y = 9 }, -- bản vẽ NG-1 (docs/design/GD3-ngoi, duyệt 23/12)
-	interact = { size = 60, corner = "bottomRight", x = 133, y = 136 },
+	inspect = { size = 50, corner = "bottomRight", x = 107, y = 136 }, -- CX-073
+	interact = { size = 60, corner = "bottomRight", x = 164, y = 136 },
 	bag = { size = 46, corner = "topLeft", x = 10, y = 9 },
 	-- Bản vẽ: x = 96 (vành pin cách bản đồ nhỏ 0,5). Bản đồ nhỏ không co theo cụm nút, nên trên màn thấp vành đèn
 	-- chạm bản đồ (chạy thử lần 5, 780 x 360): lùi trái để vành cách bản đồ ít nhất 4 điểm ảnh cả ở scaleMin.

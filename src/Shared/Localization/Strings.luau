@@ -3313,6 +3313,7 @@ local Strings: { [string]: Entry } = {
 		context = "Bar at the top centre while watching a teammate",
 	},
 	["item_kind.attachment"] = { en = "Attachment", vi = "Phụ kiện súng" },
+	["bag.action.inspect"] = { en = "Inspect", vi = "Xem kỹ" },
 	["bag.action.attachments"] = { en = "Attachments", vi = "Phụ kiện" },
 	["bag.attachments.title"] = { en = "Attachments · {gun}", vi = "Phụ kiện · {gun}" },
 	["bag.attachments.empty"] = { en = "Empty", vi = "Trống" },

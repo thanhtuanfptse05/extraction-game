@@ -74,6 +74,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	StaminaLow = { direction = "toServer", args = { "low: boolean" }, rate = 6 },
 	UseQuick = { direction = "toServer", args = { "slot: number (1..Config.Inventory.quickMax)" }, rate = 6 },
 	-- Nút Dùng trong màn túi đồ (GĐ1.1, bản vẽ GĐ1.6 bản 1): dùng một món theo id, như ô dùng nhanh.
+	InspectItem = { direction = "toServer", args = { "uid: string" }, rate = 2 },
 	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },
 	Inventory = {
 		direction = "toClient",

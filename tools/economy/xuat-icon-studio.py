@@ -63,6 +63,12 @@ def main():
         16,
         output / "DevCollectibleIconData.luau",
     )
+    write_atlas(
+        [(entry["ma"], collectibles / entry["tep"]) for entry in catalog if entry["bac"] == 7],
+        4,
+        output / "InspectIconData.luau",
+        tile=112,
+    )
     # Studio cục bộ không phải lúc nào cũng có quyền đọc các ID đã tải lên.
     existing = {
         "M1": "item_scrap_metal", "M2": "item_fabric", "M3": "item_bolts",

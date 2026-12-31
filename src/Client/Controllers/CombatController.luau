@@ -193,6 +193,10 @@ function CombatController.isAiming(): boolean
 end
 
 local function canAct(): boolean
+	local model = Players.LocalPlayer.Character
+	if model and model:GetAttribute(Attributes.InspectCode) then
+		return false
+	end
 	return CameraController.mouseLocked() and not UIState.anyOpen() and not MiniInput.editing()
 end
 

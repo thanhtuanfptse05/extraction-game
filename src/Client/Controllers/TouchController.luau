@@ -272,6 +272,8 @@ function TouchController:Start()
 	lockButton.hit.Active = false -- chỉ là đích để đẩy núm tới, không bấm riêng
 
 	local fire = Widgets.roundButton(gui, "Fire", spots.fire, "fire")
+	local inspect = Widgets.roundButton(gui, "Inspect", spots.inspect, "")
+	require(script.Parent.Parent.UI.InspectEye)(inspect.hit, WHITE, UDim.new(0.5, 0))
 	local aim = Widgets.roundButton(gui, "Aim", spots.aim, "aim")
 	local reload = Widgets.roundButton(gui, "Reload", spots.reload, "reload")
 	local roll = Widgets.roundButton(gui, "Roll", spots.roll, "roll")
@@ -417,8 +419,12 @@ function TouchController:Start()
 	local function refreshButtons()
 		-- Bản vẽ 9g: đang mở bản đồ thì vẫn đi lại được nhưng không bắn, không ngắm, không dùng đồ.
 		local downed = DownState.isDowned()
-		local fight = not UIState.anyOpen() and not downed
+		local avatar = Players.LocalPlayer.Character
+		local fight = not UIState.anyOpen()
+			and not downed
+			and not (avatar and avatar:GetAttribute(Attributes.InspectCode))
 		fire.setVisible(fight and canUse("fire"))
+		inspect.setVisible(fight and canUse("inspect"))
 		aim.setVisible(fight and canUse("aim"))
 		reload.setVisible(fight and canUse("reload"))
 		roll.setVisible(not downed and canUse("roll"))
@@ -532,6 +538,7 @@ function TouchController:Start()
 			{
 				fire.hit,
 				aim.hit,
+				inspect.hit,
 				reload.hit,
 				roll.hit,
 				crouch.hit,
@@ -569,6 +576,9 @@ function TouchController:Start()
 	end)
 
 	-- Ngắm: chạm bật, chạm tắt.
+	inspect.hit.Activated:Connect(function()
+		InputActions.trigger("inspect", "begin")
+	end)
 	aim.hit.Activated:Connect(function()
 		InputActions.trigger("aim", if InputActions.isHolding("aim") then "end" else "begin")
 	end)
@@ -935,7 +945,10 @@ function TouchController:Start()
 		-- ngồi để còn đứng lên được.
 		local crouching = MovementController.isCrouching()
 		crouch.setVisible(
-			not UIState.anyOpen() and not DownState.isDowned() and (InputActions.isAvailable("weapon") or crouching)
+			not UIState.anyOpen()
+				and not DownState.isDowned()
+				and not (character and character:GetAttribute(Attributes.InspectCode))
+				and (InputActions.isAvailable("weapon") or crouching)
 		)
 		crouch.setState(if crouching then "on" else "normal")
 

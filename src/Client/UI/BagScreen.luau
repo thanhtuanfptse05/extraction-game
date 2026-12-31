@@ -35,7 +35,7 @@ local GunPreview = require(script.Parent.GunPreview)
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
-local Panel = require(script.Parent.Kit.Panel)
+local Inspect = require(ReplicatedStorage.Shared.Util.Inspect)
 local RackPanel = require(script.Parent.RackPanel)
 local RoomIcon = require(script.Parent.RoomIcon)
 local RoomConfig = require(ReplicatedStorage.Shared.Config.Room)
@@ -78,6 +78,8 @@ export type Model = {
 }
 
 export type Callbacks = {
+	held: () -> (string?, string?),
+	inspect: (string, boolean) -> (),
 	select: (Ref?) -> (),
 	action: (name: BagView.ActionName, ref: Ref) -> (),
 	move: (from: Ref, to: Area, toKey: any) -> (),
@@ -121,9 +123,9 @@ end
 local CONTAINER_COLUMNS = 5
 local PANEL_MAX = Panels.Height
 
-local CARD_WIDTH = 296
+local CARD_WIDTH = 340
 local ARROW = 14 -- mũi nhọn của thẻ món
-local ARROW_AT = 45 -- tâm mũi nhọn cách đỉnh thẻ (bản vẽ: 34 + nửa mũi 11)
+local ARROW_AT = 106 -- tâm mũi nhọn cách đỉnh thẻ (bản vẽ: 34 + nửa mũi 11)
 
 -- Hình của thẻ theo loại vật chứa (thuộc tính ContainerKind do RoomService đặt; bản vẽ GĐ2.6-1a chú thích 1, 1b ô 4).
 local TAB_ICONS: { [string]: RoomIcon.Name } = { chest = "chest", mailbox = "mail", rack = "rack" }
@@ -733,13 +735,24 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	-- chỉ tên, trọng lượng và nút dùng được (bản 1c).
 	local openSplit: (Ref) -> ()
 	local attachments = BagAttachments.create(layer)
+	local function canInspect(ref: Ref, stack: Types.Stack): boolean
+		local def = Items.byId[stack.id]
+		local slot, item = callbacks.held()
+		return def ~= nil and Inspect.allowed(ref.area, ref.key, stack.id, def.kind, slot, item)
+	end
 	local function onAction(name: BagView.ActionName)
 		local current = model
 		local selection = if current then current.selection else nil
 		if selection == nil then
 			return
 		end
-		if name == "split" then
+		if name == "inspect" then
+			local stack = stackAt(selection.area, selection.key)
+			if stack and canInspect(selection, stack) then
+				callbacks.inspect(stack.uid, selection.area == "equip")
+			end
+			return
+		elseif name == "split" then
 			openSplit(selection)
 			return
 		elseif name == "trash" then
@@ -766,17 +779,36 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 	cardArrow.ZIndex = 34
 	cardArrow.Visible = false
 	cardArrow.Parent = layer
-	local card = Panel.create({ name = "Card", size = UDim2.fromOffset(CARD_WIDTH, 10), parent = layer })
-	card.instance.Visible = false
-	card.instance.Active = true -- bấm trong thẻ không lọt xuống nền (không bỏ chọn)
-	card.instance.ZIndex = 35
-	card.content.AutomaticSize = Enum.AutomaticSize.Y
-	card.instance.AutomaticSize = Enum.AutomaticSize.Y
-	card.body.AutomaticSize = Enum.AutomaticSize.Y
-	card.body.Size = UDim2.fromScale(1, 0)
-	local cardInner = CARD_WIDTH - (Tokens.size.stroke + Tokens.size.panelPadding) * 2
-	local cardFull = BagInfo.create(card.content, cardInner, false, { action = onAction })
-	local cardCompact = BagInfo.create(card.content, cardInner, true, { action = onAction })
+	local cardFrame = Instance.new("Frame")
+	cardFrame.Name = "Card"
+	cardFrame.Visible = false
+	cardFrame.Active = true
+	cardFrame.BackgroundTransparency = 1
+	cardFrame.ZIndex = 35
+	cardFrame.Parent = layer
+	local card = { instance = cardFrame }
+	local title = U.Label(cardFrame, 16, 15, 100, 36, "", 18, Theme.Palette.TextLight)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.ZIndex = 3
+	local closeCard = U.Button(cardFrame, "CloseCard", 0, 16, 34, 32, "×", Theme.Button.Danger, function()
+		callbacks.select(nil)
+	end, 22, 44)
+	closeCard.ZIndex = 3
+	local content = Instance.new("ScrollingFrame")
+	content.Name = "Details"
+	content.BackgroundTransparency = 1
+	content.BorderSizePixel = 0
+	content.ScrollBarThickness = 4
+	content.ScrollingDirection = Enum.ScrollingDirection.Y
+	content.Position = UDim2.fromOffset(12, 66)
+	content.CanvasSize = UDim2.fromOffset(0, 0)
+	content.ZIndex = 2
+	content.Parent = cardFrame
+	local opts = { action = onAction }
+	local cardFull = BagInfo.create(content, CARD_WIDTH - 36, false, opts)
+	local cardCompact = BagInfo.create(content, 286 - 36, true, opts)
+	local shell: Frame? = nil
+	local lastUid: string? = nil
 
 	-- Cột 3: vật đang lục, hoặc chỗ vứt (căn cứ: thùng rác).
 	local banner = Instance.new("Frame")
@@ -1002,23 +1034,41 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 		local layerWidth = layer.AbsoluteSize.X / scale
 		local layerHeight = layer.AbsoluteSize.Y / scale
-		local toRight = selection.area ~= "container"
-		if toRight and right + ARROW + CARD_WIDTH > layerWidth - 8 then
-			toRight = false
-		elseif not toRight and left - ARROW - CARD_WIDTH < 8 then
-			toRight = true
+		local width = if compact then 286 else CARD_WIDTH
+		local info = if compact then cardCompact else cardFull
+		local needed = math.ceil(info.instance.AbsoluteSize.Y / scale) + 12
+		local cardHeight = math.min(math.max(needed + 78, 165), math.max(165, math.floor(layerHeight - 16)))
+		local sizeNow = UDim2.fromOffset(width, cardHeight)
+		if cardFrame.Size ~= sizeNow then
+			cardFrame.Size = sizeNow
+			if shell then
+				shell:Destroy()
+			end
+			local base = Instance.new("Frame")
+			base.Size = UDim2.fromScale(1, 1)
+			base.BackgroundTransparency = 1
+			base.Parent = cardFrame
+			shell = base
+			U.Window(base, width, cardHeight, 36, true)
+			title.Size = UDim2.fromOffset(width - 76, 36)
+			closeCard.Position = UDim2.fromOffset(width - 49, 17)
+			content.Size = UDim2.fromOffset(width - 24, cardHeight - 78)
 		end
-		local x = if toRight then right + ARROW else left - ARROW - CARD_WIDTH
-		x = math.clamp(x, 8, math.max(8, layerWidth - CARD_WIDTH - 8))
-		local cardHeight = card.instance.AbsoluteSize.Y / scale
+		content.CanvasSize = UDim2.fromOffset(0, needed)
+		local toRight = right + ARROW + width <= layerWidth - 8
+			or left - ARROW - width < 8 and layerWidth - right >= left
+		local x =
+			math.clamp(if toRight then right + ARROW else left - ARROW - width, 8, math.max(8, layerWidth - width - 8))
 		local y = math.clamp(centerY - ARROW_AT, 8, math.max(8, layerHeight - cardHeight - 8))
-		card.instance.Position = UDim2.fromOffset(x, y)
-		card.instance.Visible = true
+		cardFrame.Position = UDim2.fromOffset(x, y)
+		cardFrame.Visible = true
 		local arrowY = math.clamp(centerY, y + 18, math.max(y + 18, y + cardHeight - 18))
-		cardArrow.Position = UDim2.fromOffset(if toRight then x else x + CARD_WIDTH, arrowY)
+		cardArrow.Position = UDim2.fromOffset(if toRight then x else x + width, arrowY)
 		cardArrow.Visible = true
 	end
-	card.instance:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCard)
+	for _, info in { cardFull, cardCompact } do
+		info.instance:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCard)
+	end
 	for _, scroller in scrollers do
 		scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(placeCard)
 	end
@@ -1035,6 +1085,10 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 		local container = current.container
 		local actions = BagView.actions(context(), selection.area, selection.key, current.atBase)
+		if canInspect(selection, stack) then
+			table.insert(actions, { name = "inspect", enabled = true })
+		end
+		local gun = if def.weapon then LiveGuns.forStack(def.weapon, stack) else nil
 		if def.kind == "gun" and (selection.area == "cell" or selection.area == "equip") then
 			table.insert(actions, { name = "attachments", enabled = true })
 		end
@@ -1089,6 +1143,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			kindArgs = kindArgs,
 			placeKey = if selection.area == "container" and container then container.titleKey else nil,
 			rows = BagView.rows(def, stack, magazineOf(def, stack)),
+			uid = stack.uid,
+			damage = if gun then gun.damage else nil,
+			rpm = if gun then gun.rpm else nil,
 			repair = repair,
 			actions = actions,
 			wear = WEAR_KINDS[def.kind] == true,
@@ -1356,6 +1413,11 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 
 		-- Thẻ món: máy tính có các dòng số, điện thoại bản gọn.
 		local info = infoFor(current, selection)
+		title.Text = if info then Text.get(info.nameKey) else ""
+		if not info or lastUid ~= info.uid then
+			content.CanvasPosition = Vector2.zero
+		end
+		lastUid = if info then info.uid else nil
 		cardFull.set(if compact then nil else info)
 		cardCompact.set(if compact then info else nil)
 		cardOpen = info ~= nil
@@ -1370,7 +1432,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		local scale = math.max(uiScale.Scale, 0.01)
 		local width, height = root.AbsoluteSize.X / scale, root.AbsoluteSize.Y / scale
 		local wasCompact = compact
-		compact = width < COMPACT_BELOW or InputMode.touchOnly()
+		compact = width < COMPACT_BELOW or root.AbsoluteSize.X < 900 or InputMode.touchOnly()
 		local mobile = InputMode.touchOnly() or root.AbsoluteSize.X < 900
 		closeTouch.Visible = mobile
 		closePC.Visible = not mobile

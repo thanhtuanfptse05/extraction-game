@@ -1,15 +1,15 @@
 # 15.03 · CX-073 · Thẻ tương tác và Inspect
 
-**Chờ duyệt bản vẽ** · Codex · codex/tiep-quan-gd4-tich-hop · nền fbc9afe8 · [Sổ](../tasks/GD4-tich-hop.md) · [CX-073](../design/quyet-dinh-moi.md) · [Mẫu C](bang-chung/GD4-15.01/ShopB.jpg)
+**Đã duyệt** · Tuán duyệt thẻ và nút mắt theo bản 585959f9 · Codex · codex/tiep-quan-gd4-tich-hop · nền fbc9afe8 · [Sổ](../tasks/GD4-tich-hop.md) · [CX-073](../design/quyet-dinh-moi.md) · [Mẫu C](bang-chung/GD4-15.01/ShopB.jpg)
 
 ## Cách xem
 
-Mở [bản vẽ HTML](../design/GD4/ui15/inspect.html) trong trình duyệt, chọn Mobile hoặc PC, EN hoặc VI, rồi chọn loại món. Các nút trong thẻ là hình minh họa. Chữ nền là ảnh chụp Studio. Chưa thay mã game.
+Mở [bản vẽ HTML](../design/GD4/ui15/inspect.html) trong trình duyệt, chọn Mobile hoặc PC, EN hoặc VI, rồi chọn loại món. Các nút trong thẻ là hình minh họa. Chữ nền là ảnh chụp Studio. Đây là mô phỏng trước triển khai. Ảnh Play ở cuối phiếu.
 
 - [Súng trên điện thoại](../design/GD4/ui15/InspectGunMobile.png) · [PC](../design/GD4/ui15/InspectGunPC.png) · [Nút mắt trên HUD](../design/GD4/ui15/InspectHudMobile.png)
 - [Đồ cấp 7 trên điện thoại](../design/GD4/ui15/InspectCrownMobile.png) · [PC tiếng Việt](../design/GD4/ui15/InspectCrownPC.png) · [Món thường](../design/GD4/ui15/InspectWaterMobile.png)
 
-## Hiện trạng và đề xuất
+## Hiện trạng trước khi sửa và phương án đã duyệt
 
 BagInfo dùng nút Kit cũ. Không có Inspect trong danh sách thao tác thẻ món. PC có phím I cho súng, Touch chưa có nút. GunAnimController chặn khi còn cửa sổ mở. Có 14 GLB và kịch bản mẫu tại tools/models/bac7/xem/dien.js, chưa thấy luồng khoe đồ cấp 7 trong mã chạy.
 
@@ -25,3 +25,19 @@ Dự kiến sửa src/Client/UI/BagInfo, BagScreen, Touch, controller túi và c
 - [ ] Kiểm đủ 14 mã và súng trong Base và Raid. Kiểm món thường, món người khác, trạng thái khóa, hủy và không mất đồ.
 - [ ] PC và mobile EN/VI, kiểm vùng an toàn, góc màn, nút đóng, kéo thả và đổi kiểu nhập. Không che nút ngắm, bắn, nạp, không hiện Dev.
 - [ ] Đo hai người với kho giả cho phần khoe đồ. Ảnh Play đặt cạnh bản duyệt, kiểm log, hai build và bộ kiểm dự án. Ghi riêng phần chưa đo máy thật.
+
+## Triển khai
+[Khung 14 món](../design/model/khung-do-bac-7.md) xác nhận đã duyệt bản diễn. Dùng GLB và kịch bản đã có. Phạm vi bổ sung gồm bộ chuyển đổi tools/models/bac7, dữ liệu trình diễn, hợp đồng Remote, kiểm tra máy chủ và trình diễn phía client. Không tải asset lên mạng.
+
+## Kết quả Play ngoại tuyến ngày 31/12/2026
+
+| Trường hợp | PC tiếng Việt | Mobile tiếng Anh |
+| --- | --- | --- |
+| Thẻ súng đang cầm | [M4A1](bang-chung/GD4-15.03-UI/GunPC73.jpg) | [M4A1](bang-chung/GD4-15.03-UI/Gun73.jpg) |
+| Thẻ đồ | [Vương miện](bang-chung/GD4-15.03-UI/CardPC73.jpg) | [Vương miện](bang-chung/GD4-15.03-UI/Mobile73.jpg) và [nước không có Inspect](bang-chung/GD4-15.03-UI/Water73.jpg) |
+| Đang xem | [Vương miện](bang-chung/GD4-15.03-UI/ShowPC73.jpg) | [Vương miện](bang-chung/GD4-15.03-UI/MobileShow73.jpg) và [nút mắt](bang-chung/GD4-15.03-UI/Eye73.jpg) |
+
+- Raid trong Studio với kho giả, PC, iPhone 7 và 17 Pro ngang. Đã bấm thẻ, nút mắt và phím dừng. Bản cuối trên iPhone 7 giả lập nhận đủ 14 UID từ kho thử, lần lượt gọi Remote, kiểm đúng mã, hiện mô hình, hủy và trả HUD 14/14. UID giả bị từ chối. Đã duyệt qua mọi mẫu chuyển động của cả 14 clip. Base thử thẻ và vương miện trên PC trước khi chuyển sang ViewportFrame để tránh NPC che. Chưa thử lại Base với bản cuối.
+- Một EditableMesh mỗi lượt. Dùng màu đỉnh và một phần hiệu ứng hạt, tia. Không tái tạo đầy đủ vật liệu PBR, màn hình, khói và ánh sáng mẫu. Studio có báo lỗi TexturePack khi chạy offline. Ảnh 14 món trong Studio lấy từ PNG 512 px đóng vào ô 112 px, dự phòng ô 40 px. Dùng tools/economy/xuat-icon-studio.py để tái tạo. Clip mẫu 15 Hz và nội suy cập nhật lưới tối đa 30 Hz qua tools/models/bac7/pack_inspect.py.
+- StyLua và Selene đạt. Lune đạt 911/911 trong 114 tệp. Rojo build Base và Raid, check-places đúng vai với 64 dịch vụ mỗi place. Xuất 1.777 khóa. Đã dừng Play, trả giả lập về mặc định và dọn bản QA.
+- Còn kiểm thiết bị thật, quyền EditableMesh trên Dev, ngân sách máy yếu, người chơi thứ hai, đủ góc màn, đổi kiểu nhập và hủy do sát thương. Giữ 15.03 mở ở 86/97. Chưa publish.

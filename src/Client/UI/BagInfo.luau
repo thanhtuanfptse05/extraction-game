@@ -13,12 +13,17 @@ local UserInputService = game:GetService("UserInputService")
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
-local Button = require(script.Parent.Kit.Button)
+local U = require(script.Parent.UIComponents)
+local Theme = require(script.Parent.UITheme)
+local Eye = require(script.Parent.InspectEye)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
 local Tokens = require(script.Parent.Kit.Tokens)
 
 export type Info = {
+	uid: string,
+	damage: number?,
+	rpm: number?,
 	view: Cell.View,
 	nameKey: string,
 	kindKey: string, -- item_kind.<nhóm>
@@ -47,18 +52,7 @@ local BAR_WIDTH = 84
 
 -- "trash": nút Xóa ở căn cứ thay cho Vứt (bản vẽ GĐ2.6 bảng 1a chú thích 6).
 local ACTION_ORDER: { BagView.ActionName } =
-	{ "take", "wear", "equip", "unequip", "attachments", "use", "split", "drop", "trash" }
-local VARIANTS: { [string]: Tokens.ButtonVariant } = {
-	take = "primary",
-	wear = "secondary",
-	equip = "secondary",
-	unequip = "secondary",
-	attachments = "secondary",
-	use = "primary",
-	split = "secondary",
-	drop = "danger",
-	trash = "danger",
-}
+	{ "inspect", "take", "wear", "equip", "attachments", "unequip", "use", "split", "drop", "trash" }
 local ROW_KEYS: { [string]: string } = {
 	tier = "bag.row.tier",
 	rank = "bag.row.rank",
@@ -221,40 +215,28 @@ local function makeChip(parent: Instance): Chip
 end
 
 function BagInfo.create(parent: Instance, width: number, compact: boolean, callbacks: Callbacks): BagInfo
-	local size = Tokens.size
 	local root = Instance.new("Frame")
 	root.Name = "Info"
 	root.BackgroundTransparency = 1
+	root.Position = UDim2.fromOffset(6, 6)
 	root.Size = UDim2.fromOffset(width, 0)
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Parent = parent
-	list(root, 10)
+	list(root, 8)
 
 	-- Đầu thẻ: ô món bên trái, tên và nhóm món bên phải.
 	local top = holder("Top", 1, root)
-	local topRow = list(top, 10, true)
-	topRow.VerticalAlignment = Enum.VerticalAlignment.Center
-	local preview = Cell.create({ name = "Preview", width = size.cell, layoutOrder = 1, parent = top })
-	preview.instance.Interactable = false
-
-	local titles = Instance.new("Frame")
-	titles.Name = "Titles"
-	titles.LayoutOrder = 2
+	local height = if compact then 76 else 94
+	top.AutomaticSize = Enum.AutomaticSize.None
+	top.Size = UDim2.fromOffset(width, height)
+	local tray = U.Tray(top, 0, 0, width, height)
+	local preview: Frame? = nil
+	local previewId: string? = nil
+	local x = if compact then 106 else 126
+	local titles = U.Frame(tray, "Titles", x, 6, width - x - 6, height - 12, Color3.new())
 	titles.BackgroundTransparency = 1
-	titles.Size = UDim2.fromOffset(width - size.cell - 10, 0)
-	titles.AutomaticSize = Enum.AutomaticSize.Y
-	titles.Parent = top
-	list(titles, 2)
-	local title = Label.create({
-		name = "Title",
-		style = "heading",
-		color = Color3.fromHex(Tokens.color.frameText),
-		wrap = true,
-		parent = titles,
-	})
-	title.instance.AutomaticSize = Enum.AutomaticSize.Y
-	title.instance.Size = UDim2.fromScale(1, 0)
-	title.instance.LayoutOrder = 1
+	local titleLayout = list(titles, 2)
+	titleLayout.VerticalAlignment = Enum.VerticalAlignment.Center
 	local subtitle = Label.create({
 		name = "Subtitle",
 		style = "small",
@@ -410,35 +392,83 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 	reason.instance.AutomaticSize = Enum.AutomaticSize.Y
 	reason.instance.Size = UDim2.new(1, -24, 0, 0)
 
-	-- Nút: xuống dòng khi chữ dịch dài (bản vẽ 1c, chữ tiếng Đức).
 	local buttonsFrame = holder("Buttons", 5, root)
-	-- Lý do nằm trên các nút như bản vẽ: hộp lý do LayoutOrder 4, nút 5.
-	local buttonRow = list(buttonsFrame, 8, true)
-	buttonRow.Wraps = true
-	local buttons: { [string]: Button.Button } = {}
-	for index, name in ACTION_ORDER do
-		local made = Button.create({
-			name = name,
-			variant = VARIANTS[name],
-			key = `bag.action.{name}`,
-			keyHint = if name == "take" then UserInputService:GetStringForKeyCode(Enum.KeyCode.F) else nil,
-			layoutOrder = index,
-			parent = buttonsFrame,
-		})
-		made.instance.Visible = false
-		made.activated:Connect(function()
-			callbacks.action(name)
-		end)
-		buttons[name] = made
+	buttonsFrame.AutomaticSize = Enum.AutomaticSize.None
+	local previous = ""
+	local function actionsFor(info: Info, visible: { [string]: BagView.Action })
+		local names = {}
+		local key = Text.language() .. tostring(info.wear)
+		for _, name in ACTION_ORDER do
+			local action = visible[name]
+			if action and (action.enabled or not compact) then
+				table.insert(names, name)
+				key ..= name .. tostring(action.enabled)
+			end
+		end
+		if previous == key then
+			return
+		end
+		previous = key
+		buttonsFrame:ClearAllChildren()
+		local half = math.floor((width - 8) / 2)
+		local odd = #names % 2 == 1
+		buttonsFrame.Size = UDim2.fromOffset(width, math.max(0, math.ceil(#names / 2) * 52 - 8))
+		for i, name in names do
+			local idx = i - 1 + (if odd and i > 1 then 1 else 0)
+			local w = if odd and i == 1 then width else half
+			local enabled = visible[name].enabled
+			local danger = name == "drop" or name == "trash"
+			local style = if danger
+				then Theme.Button.Danger
+				elseif i == 1 and enabled then Theme.Button.Secondary
+				else Theme.Button.Neutral
+			local action = if name == "equip" and info.wear then "wear" else name
+			local caption = Text.get(`bag.action.{action}`)
+			if name == "take" and not compact then
+				caption ..= " [" .. UserInputService:GetStringForKeyCode(Enum.KeyCode.F) .. "]"
+			end
+			local button = U.Button(
+				buttonsFrame,
+				name,
+				idx % 2 * (half + 8),
+				math.floor(idx / 2) * 52,
+				w,
+				44,
+				caption,
+				style,
+				function()
+					if enabled then
+						callbacks.action(name)
+					end
+				end,
+				if compact then 16 else 17
+			)
+			local face = button:FindFirstChild("FaceButton") :: ImageButton
+			local label = face:FindFirstChild("Caption") :: TextLabel
+			if name == "inspect" then
+				Eye(face, style.text, UDim.new(0, 21))
+				label.Position = UDim2.fromOffset(34, 0)
+				label.Size = UDim2.new(1, -40, 1, 0)
+			end
+			if not enabled then
+				button.Interactable = false
+				label.TextTransparency = 0.5
+			end
+		end
 	end
-
 	local function set(info: Info?)
 		root.Visible = info ~= nil
 		if info == nil then
 			return
 		end
-		preview.set(info.view)
-		title.setKey(info.nameKey)
+		if previewId ~= info.nameKey then
+			if preview then
+				preview:Destroy()
+			end
+			previewId = info.nameKey
+			preview = U.ItemSlot(tray, 6, 6, height - 12, info.view, 0, false, true, if compact then 94 else 110)
+		end
+
 		local kind = Text.get(info.kindKey, info.kindArgs)
 		if info.placeKey then
 			subtitle.setKey("bag.kind_on", { kind = kind, place = Text.get(info.placeKey) })
@@ -461,6 +491,21 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 				view.value.instance.RichText = line.rich
 				view.value.setValue(line.value)
 				view.value.setColor(line.color)
+			end
+		end
+		if info.damage and info.rpm then
+			for i, key in { "shop.stat_damage", "shop.stat_rpm" } do
+				shown += 1
+				local view = rowAt(shown)
+				view.frame.Visible = true
+				view.frame.LayoutOrder = shown
+				view.label.setKey(key)
+				view.chip.frame.Visible = false
+				view.bar.instance.Visible = false
+				view.value.instance.Visible = true
+				view.value.instance.RichText = false
+				view.value.setColor(TEXT)
+				view.value.setValue(Text.number(if i == 1 then info.damage else info.rpm))
 			end
 		end
 		for _, row in info.rows do
@@ -494,7 +539,13 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 		for index = shown + 1, #rowViews do
 			rowViews[index].frame.Visible = false
 		end
-		weightLine.setValue(if weightRow then weightText(weightRow.value) else "")
+		local brief = if weightRow then weightText(weightRow.value) else ""
+		for _, row in info.rows do
+			if row.kind == "magazine" or row.kind == "count" then
+				brief = rowValue(row) .. " · " .. brief
+			end
+		end
+		weightLine.setValue(brief)
 
 		lockNote.instance.Visible = info.tagged
 		local reasonKey: string? = nil
@@ -511,15 +562,7 @@ function BagInfo.create(parent: Instance, width: number, compact: boolean, callb
 		if reasonKey then
 			reason.setKey(reasonKey, reasonArgs)
 		end
-		for name, button in buttons do
-			local action = visible[name]
-			-- Thẻ nhỏ trên điện thoại chỉ có nút dùng được (bản vẽ 1c).
-			button.instance.Visible = action ~= nil and (not compact or action.enabled)
-			if action then
-				button.setEnabled(action.enabled)
-			end
-		end
-		buttons.equip.setKey(if info.wear then "bag.action.wear" else "bag.action.equip")
+		actionsFor(info, visible)
 	end
 
 	set(nil)

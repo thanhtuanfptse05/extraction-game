@@ -5,6 +5,8 @@
 -- Thuộc tính đặt ở server nên tự sang máy người chơi; máy người chơi không bao giờ đặt các tên này.
 
 local Attributes = {
+	InspectCode = "InspectCode", -- InspectService, mã đã xác thực trong túi
+	InspectStart = "InspectStart",
 	HearingMul = "HearingMul", -- CX-029, Player
 	-- Phe của nhân vật: "player" | "enemy" | "dummy". Đặt: CombatService.register.
 	Side = "Side",

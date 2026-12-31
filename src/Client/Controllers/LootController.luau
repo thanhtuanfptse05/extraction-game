@@ -28,6 +28,7 @@ local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InteractController = require(script.Parent.InteractController)
+local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -190,6 +191,21 @@ function LootController:Start()
 		select = function(ref: BagScreen.Ref?)
 			selection = ref
 			render()
+		end,
+		held = function()
+			local held = CombatController.state()
+			if not InputActions.isAvailable("inspect") then
+				return nil, nil
+			end
+			return held.slot, held.item
+		end,
+		inspect = function(uid, gun)
+			setOpen(false)
+			if gun then
+				InputActions.trigger("inspect", "begin")
+			else
+				Net.event("InspectItem"):FireServer(uid)
+			end
 		end,
 		action = onAction,
 		move = function(from: BagScreen.Ref, to: BagScreen.Area, toKey: any)

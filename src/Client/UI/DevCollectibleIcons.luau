@@ -11,6 +11,8 @@ local Icons = require(ReplicatedStorage.Shared.Models.Icons)
 local DevCollectibleIcons = {}
 local PALETTE_BYTES = 256 * 4
 type State = { content: Content?, attempted: boolean }
+local detailed: State = { attempted = false }
+local InspectData = require(script.Parent.InspectIconData)
 local collectibles: State = { attempted = false }
 local materials: State = { attempted = false }
 local ammunition: State = { attempted = false }
@@ -80,8 +82,9 @@ local function artFor(code: string): Art?
 	local isMaterialOrCash = string.match(code, "^[MN]%d+$") ~= nil
 	local isAmmo = string.sub(code, 1, 5) == "ammo_"
 	local gear = string.match(code, "^[a-z]") ~= nil and not isAmmo
-	local data = if GunData.byCode[code]
-		then GunData
+	local data = if InspectData.byCode[code] and (not detailed.attempted or detailed.content ~= nil)
+		then InspectData
+		elseif GunData.byCode[code] then GunData
 		elseif GearData.byCode[code] then GearData
 		elseif code == "ui_room_bench" then require(script.Parent.DevRoomIconData)
 		elseif gear then require(script.Parent.DevEquipmentIconData)
@@ -89,8 +92,9 @@ local function artFor(code: string): Art?
 		elseif isMaterialOrCash then require(script.Parent.DevMaterialIconData)
 		elseif ShopData.byCode[code] ~= nil then ShopData
 		else require(script.Parent.DevCollectibleIconData)
-	local state = if data == GunData
-		then gunIcons
+	local state = if data == InspectData
+		then detailed
+		elseif data == GunData then gunIcons
 		elseif data == GearData then gearIcons
 		elseif code == "ui_room_bench" then room
 		elseif gear then equipment
@@ -132,7 +136,7 @@ local function artFor(code: string): Art?
 	end
 	local content = state.content
 	if not content then
-		return nil
+		return if data == InspectData then artFor(code) else nil
 	end
 	local bounds = if data == GunData then gunRows[tileIndex] else nil
 	return {

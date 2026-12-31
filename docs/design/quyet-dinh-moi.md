@@ -232,4 +232,14 @@ Giữ mẫu C và giới hạn 15.03 theo CX-066. Giữ Menu Dev trên PC.
 
 > Chỉ thêm Inspect cho 14 món sưu tầm cấp 7 và súng
 
-Chốt phạm vi Inspect. [Vị trí nút và thẻ tương tác](../demos/GD4-tich-hop-15.03-Inspect.md) đang chờ duyệt. Chưa thay mã chạy.
+Chốt phạm vi Inspect. [Vị trí nút và thẻ tương tác](../demos/GD4-tich-hop-15.03-Inspect.md) đã được duyệt ở mục dưới.
+
+### CX-073 · Duyệt bản vẽ 585959f9
+
+> Duyệt thẻ tương tác và nút mắt trên HUD như hình
+
+### CX-073 · Dọn phiên thử
+
+> trong quá trình làm hình như có lúc quên xóa rbxl cũ, dư thừa, rác, vì tôi thấy có lúc nó chạy mấy cái liền, ( trừ trường hợp cần test song song thì ko cần xóa )
+
+Kết thúc mỗi lần thử thì đóng bản QA và dọn tệp tạm của phiên đó. Chỉ mở nhiều bản khi cần kiểm song song.
