@@ -76,8 +76,8 @@ function Inventory.slotsFor(kind: string): { string }
 	return SLOTS_BY_KIND[kind] or {}
 end
 
-function Inventory.safeAllows(def: ItemDef): boolean
-	return not NOT_IN_SAFE[def.kind]
+function Inventory.safeAllows(def: ItemDef, stack: Stack?): boolean
+	return not NOT_IN_SAFE[def.kind] and def.kind ~= "quest" and (not stack or stack.lock ~= "quest")
 end
 
 function Inventory.gunCandidate(inv: Inventory, uid: string): Stack?
@@ -901,7 +901,7 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 			table.insert(problems, `ô an toàn {index}: ngoài giới hạn {safeLimit}`)
 		end
 		local def = defs[stack.id]
-		if def and not Inventory.safeAllows(def) then
+		if def and not Inventory.safeAllows(def, stack) then
 			table.insert(problems, `ô an toàn {index}: không được chứa {def.kind}`)
 		end
 	end

@@ -400,7 +400,7 @@ local function fit(inv: Types.Inventory, defs: { [string]: Types.ItemDef }, orph
 	local limit = Inventory.cellCount(inv, defs, InventoryConfig.baseCells)
 	for _, index in sortedKeys(inv.safe) do
 		local stack = inv.safe[index]
-		if index > InventoryConfig.safeCells or not Inventory.safeAllows(defs[stack.id]) then
+		if index > InventoryConfig.safeCells or not Inventory.safeAllows(defs[stack.id], stack) then
 			inv.safe[index] = nil :: any
 			table.insert(homeless, stack)
 		end

@@ -57,6 +57,34 @@ local function contiguous(t, list: { any })
 end
 
 return function(t)
+	for _, id in { "item_quest_beacon", "ammo_rifle_t1" } do
+		t.test("07.03: chặn mọi đường cất món nhiệm vụ " .. id, function()
+			local inv = Inventory.new()
+			local ctx = ctxOf(inv)
+			local stack = make(id, if id == "item_quest_beacon" then 1 else 5)
+			if id == "ammo_rifle_t1" then
+				stack.lock = "quest"
+				stack.quest = "q_sample_qitem"
+			end
+			inv.cells[1] = stack
+			inv.safe[1] = make("item_gd4_mn28", 1)
+			t.eq(InventoryMove.move(ctx, "cell", 1, "safe", 2), false)
+			t.eq(InventoryMove.move(ctx, "cell", 1, "safe", nil), false)
+			t.eq(InventoryMove.move(ctx, "safe", 1, "cell", 1), false)
+			t.eq(InventoryMove.split(ctx, "cell", 1, 1, "safe", 2), false)
+			t.eq(InventoryMove.quickMove(ctx, "cell", 1), false)
+			t.eq(inv.cells[1], stack)
+			t.eq(inv.safe[2], nil)
+			inv.cells[1] = nil
+			inv.safe[2] = stack
+			t.eq(#Inventory.validate(inv, defs, BASE, SAFE) > 0, true)
+			local P = require("../src/Shared/Util/Profile")
+			local restored, orphans = P.unpackInventory(P.packInventory(inv), defs)
+			t.eq(restored.safe[2], nil)
+			t.eq(#orphans, 0)
+			t.eq(Inventory.totals(restored)[id], stack.count)
+		end)
+	end
 	t.test("kéo vào ô trống: giữ uid, chỗ cũ trống", function()
 		local inv = Inventory.new()
 		local stack = make("item_parts", 1)

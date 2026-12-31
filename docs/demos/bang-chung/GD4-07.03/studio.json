@@ -1,0 +1,56 @@
+{
+  "safe03": {
+    "item_quest_beacon": {
+      "swap": false,
+      "move": false,
+      "split": false,
+      "kept": true,
+      "lost": true,
+      "quick": false,
+      "auto": false
+    },
+    "ammo_rifle_t1": {
+      "swap": false,
+      "move": false,
+      "split": false,
+      "kept": true,
+      "lost": true,
+      "quick": false,
+      "auto": false
+    }
+  },
+  "before03": {
+    "money": 0,
+    "mail": 0,
+    "items": [],
+    "board": true
+  },
+  "rec1": {
+    "money": 0,
+    "mail": 0,
+    "items": [
+      {
+        "uid": "3fa79100f4a546deb14d864b8913ef08",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      }
+    ],
+    "board": true
+  },
+  "rec2": {
+    "money": 0,
+    "mail": 0,
+    "items": [
+      {
+        "id": "item_quest_beacon",
+        "uid": "3fa79100f4a546deb14d864b8913ef08",
+        "count": 1,
+        "lock": "quest",
+        "quest": "q_sample_qitem"
+      }
+    ],
+    "board": true
+  }
+}
