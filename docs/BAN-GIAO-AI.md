@@ -1,22 +1,29 @@
 # Tiếp quản Extraction Game · 31/12/2026 · sau CX-082
 
-[CX-082 · Icon Mobile](demos/GD4-tich-hop-15.03-Icon102.md) · Tuán duyệt mẫu CX-081. Đã dùng chung cho 538 mã, không đổi ảnh. Mỗi build giảm 20.144 byte. 918/918 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01 hay publish. Các mốc dưới là lịch sử.
+**Xong · Tạm đóng gói 15.03 sau CX-082** · Game `98f47587` trên `codex/tiep-quan-gd4-tich-hop`. [Phiếu đóng gói](demos/GD4-tich-hop-15.03-Xong82.md) · [Ảnh và kết quả](demos/GD4-tich-hop-15.03-Icon102.md). 86/97 (88,7%), đạt đến 15.02. Tuán đã duyệt mẫu Mobile và giao áp dụng. 15.03 vẫn chờ kiểm điện thoại thật. Dừng báo trước 16.01, chưa publish.
 
-[CX-081 · Thử 24 icon Mobile](demos/GD4-tich-hop-15.03-Icon101.md) · Chỉ thử trong Studio, dùng lại ảnh 96 px. Bản game giữ f0009743. Chờ duyệt mẫu và kiểm máy thật. 15.03 mở, 86/97, chưa triển khai rộng hay publish.
+Khi nhận [đoạn tiếp quản](PROMPT-TIEP-TUC.md), tự đọc phần dưới, đối chiếu Git và báo ngắn trạng thái. Không cần lịch sử chat. Nếu chỉ nhận đoạn này thì dừng sau báo cáo, không tự sang 16.01 hoặc làm lại icon. Các yêu cầu chờ duyệt ảnh cũ đã được thay thế theo bảng dưới.
 
-[CX-080 · Nén toàn bộ icon đóng gói](demos/GD4-tich-hop-15.03-Icon100.md) · Tuán duyệt CX-079. 1.950 ảnh trùng từng byte RGBA, mỗi build giảm 3,65 MB. 917/917 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01, chưa publish. Các mốc dưới là lịch sử.
+## Bản hiện hành và cách tìm
 
-[CX-079 · Chỉ giữ tối ưu dung lượng](demos/GD4-tich-hop-15.03-Icon99.md) · Bỏ tăng nét CX-078. Giữ nén bảng màu trên nền CX-077. Dừng thử độ nét, không chờ duyệt ảnh CX-078. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01, chưa publish. Các mốc bên dưới là lịch sử.
+- Gói mới nhất là `../BACKUP-EXTRACTION/Xong/15.03-CX082-98f47587.zip`. Đối chiếu tệp .sha256 bên cạnh. Trong ZIP có hai place cục bộ, tài liệu, ảnh, kết quả kiểm, danh sách SHA-256 và gói Git tăng dần gồm cả commit bàn giao. Cần lịch sử Git trước đó và nội dung LFS để phục hồi mã. Giữ gói CX-076 cũ. Không phục hồi đè worktree.
+- Bản vừa build lại ở `build/Xong-CX082/ExtractionGame-Base.rbxl` và `build/Xong-CX082/ExtractionGame.rbxl` (Raid). Mỗi bản 31.303.241 byte, trùng SHA-256 với `build/CX082-source.rbxl` và `build/CX082-Raid.rbxl` tương ứng. Hai tệp trực tiếp dưới build/ tên ExtractionGame-Base.rbxl và ExtractionGame.rbxl còn là bản cũ lúc bàn giao. Khi thử tiếp hãy build từ đúng nhánh vào thư mục riêng và kiểm vai trước Play.
+- 918/918 bài trong 115 tệp, StyLua và Selene đạt, 64 module dịch vụ mỗi place, 1.777 khóa dịch. Không có tools/validate. Không chạy lại Play trong lượt đóng gói. Bằng chứng CX-082 ở [PC](design/GD4/ui15/quality102/PC102.jpg), [iPhone 7](design/GD4/ui15/quality102/Phone7M102.jpg), [iPhone 17 Pro](design/GD4/ui15/quality102/Phone17M102.jpg) và [HUD Raid](design/GD4/ui15/quality102/Raid102.jpg). Cả hai điện thoại đều là giả lập. Đã dọn QA.
+- Đọc cả phiếu CX-073 đến CX-082 và cuối sổ quyết định. Dữ liệu dưới đây mới hơn các mốc UI cũ.
 
-[CX-078 · So ảnh khay Trade](demos/GD4-tich-hop-15.03-Icon98.md) · Tăng độ nét và giảm 3,55 MB mỗi build so với CX-077. 916/916 bài đạt. Chờ duyệt ảnh và thử điện thoại thật. 15.03 mở, 86/97, chưa sang 16.01, chưa publish.
+| Phiếu | Mốc | Kết quả cần giữ |
+|---|---|---|
+| [CX-077](demos/GD4-tich-hop-15.03-Icon97.md) | 66d76d0b | Tuán duyệt ảnh CX-076. Khay Trade dùng 96 px trên PC, 25 px hoặc súng 60 px trên cảm ứng. |
+| [CX-078](demos/GD4-tich-hop-15.03-Icon98.md) | bfbccdbb | Thử tăng nét và nén. Không đưa lại bước tăng nét đã hủy. |
+| [CX-079](demos/GD4-tich-hop-15.03-Icon99.md) | 611ae664 | Tuán duyệt chỉ giữ nén bảng màu cho Trade, giữ alpha. |
+| [CX-080](demos/GD4-tich-hop-15.03-Icon100.md) | f0009743 | 1.950 ảnh khớp RGBA với CX-079. Giữ cơ chế nén, bộ giải mã và ảnh gốc. |
+| [CX-081](demos/GD4-tich-hop-15.03-Icon101.md) | 31045be0 | Tuán duyệt thử 24 icon. Dùng lại ảnh có sẵn, không tăng nét nhân tạo hay tăng dung lượng game. |
+| [CX-082](demos/GD4-tich-hop-15.03-Icon102.md) | 98f47587 | Đã áp dụng 538 mã trên cảm ứng, vùng ảnh trên 64 đến 96 px chọn 96 px. Cả 153 trang ảnh không đổi, 2.917 khóa khớp. Ô 75 px đạt 538/538 ở cả Base và Raid. Ảnh so khớp mẫu đã duyệt. |
 
-[CX-077 · Độ nét Trade](demos/GD4-tich-hop-15.03-Icon97.md) · Tuán đã duyệt ảnh CX-076. Đã thêm ảnh thu nhỏ riêng cho hai khay giao dịch, 96 px PC và 25 px cảm ứng (súng 60 px). 915/915 bài đạt. Chờ duyệt CX-077 và kiểm điện thoại thật. 15.03 mở, 86/97, chưa sang 16.01, chưa publish. Mốc đóng gói CX-076 bên dưới là lịch sử.
+Khi sửa icon, xem `tools/icons/pack79.py`, `src/Client/UI/DevCollectibleIcons.luau`, `MobileIconKey.luau`, `DecodeIcon.luau`, `ExpandThumbnail.luau` và `tests/ItemIcons.spec.luau`. Không sửa tay các trang sinh trong IconPixels. Giữ đường dự phòng và ảnh Trade riêng.
 
-**Xong · Tạm đóng gói 15.03 tại `8e800bfe`** · [CX-076 và ảnh kiểm tra](demos/GD4-tich-hop-15.03-Icon95.md). Đã khôi phục icon cũ, giữ nguyên 20 súng ngang và 86 phụ kiện. Dừng tại 86/97. Chờ Tuán duyệt ảnh và kiểm điện thoại thật. Chưa chuyển 16.01, chưa publish.
+### Lịch sử khôi phục CX-076 · 8e800bfe
 
-**Khi nhận [lời nhắn tiếp quản](PROMPT-TIEP-TUC.md)**, đọc theo thứ tự bên dưới, gồm cả bốn phiếu CX-073–076 ở đầu trang. Kiểm nhánh và báo trạng thái trước khi nhận việc tiếp. Các mốc cũ bên dưới chỉ ghi lịch sử. Lệnh tạm đóng gói chưa thay cho nghiệm thu trên thiết bị thật.
-
-### Bộ icon đang dùng
 
 - Giữ ảnh gốc của 403 mã, gồm 200 món sưu tầm và 52 món tiêu hao. Bộ đóng gói `tools/icons/pack79.py` chỉ thu nhỏ ảnh cũ, giữ nguyên viền và màu. M1–M4, M7 và M8 dùng PNG đã duyệt ở quầy vật liệu. N2 xuất lại từ model V15_CashBundle bằng công cụ cũ vì thiếu PNG ban đầu.
 - Đã so từng điểm ảnh ở hai kích thước với `73903e22` cho 20 súng, 86 phụ kiện và 29 mã bổ sung. Không áp mẫu thử icon95 đã hủy cho toàn bộ kho. Không thêm lại đèn pin hoặc đèn đội đầu.
@@ -39,15 +46,15 @@
 - Sau mỗi Play trên bản QA do mình tạo, dừng Play, trả mô phỏng về mặc định, đóng phiên QA và xóa đúng bản tạm cùng khóa còn sót. Chỉ giữ nhiều bản khi cần thử song song. Bảo toàn phiên của Tuán và hai build ExtractionGame.rbxl, ExtractionGame-Base.rbxl.
 
 - Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
-- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–076 thuộc 15.03, không cộng thêm mục.
-- Mốc rà UI CX-075 là `73903e22`, bản game sau khôi phục là `8e800bfe`. Commit bàn giao kế tiếp chỉ sửa tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
+- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–082 thuộc 15.03, không cộng thêm mục.
+- Mốc rà UI CX-075 là `73903e22`, bản sau khôi phục là `8e800bfe`, bản game hiện hành là `98f47587`. Commit bàn giao kế tiếp chỉ sửa tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
 - **Lệnh hiện hành là dừng báo sau UI.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
 - Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
 ## Thứ tự tự đọc và đối chiếu
 
 1. [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml) và [phân quyền](OWNERSHIP.md). Codex đang làm chính. Vào việc qua `roblox-task-execution` và kỹ năng liên quan. Với UI dùng `roblox-interface-design`, khi kiểm thử dùng `roblox-game-testing`. Xem luật riêng của repo và hai cổng duyệt.
-2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–076. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
+2. [Bảng tiến độ trực tiếp](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [quyết định mới](design/quyet-dinh-moi.md) nhất là CX-043, CX-056–057, CX-059–082. Đọc cả phần cuối tệp quyết định. Dùng số liệu mới nhất, các con số trong phiếu cũ là lịch sử.
 3. [Thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [kế hoạch triển khai](ke-hoach-trien-khai.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md), [task dự án](TASKS.md). Đọc phần liên quan trong [hai place](places.md), [bản đồ căn cứ](base-map.md), [dữ liệu](data.md), [giao dịch](transactions.md), [bản dịch](localization.md) và phiếu gốc trước khi đụng từng hệ thống.
 4. Đọc [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [các lần hiệu chỉnh và ảnh CX-067–072](demos/GD4-tich-hop-15.03-UI.md). Trước khi nhận mục mới, xem [mẫu phiếu](demos/_TEMPLATE.md), ghi người làm, nền, phạm vi, bằng chứng và kết quả vào phiếu đúng mã.
 5. Kiểm tra tại worktree tích hợp bằng PowerShell. Nếu lệnh kiểm tổ tiên trả mã khác 0, xác minh nhánh và lịch sử trước khi sửa.
@@ -57,7 +64,7 @@ Set-Location -LiteralPath 'C:\Users\lethe\Downloads\FreeTime\Roblox Design\extra
 git status -sb
 git worktree list
 git log -10 --oneline
-git merge-base --is-ancestor 8e800bfe HEAD
+git merge-base --is-ancestor 98f47587 HEAD
 $LASTEXITCODE
 git lfs status
 ```
@@ -121,7 +128,7 @@ Chạy thêm validator nếu có. Dùng đường dẫn tường minh đúng th�
 
 ## Sao lưu và phục hồi
 
-Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 và `git bundle verify` cho cả 12 gói UI. Đây là gói tăng dần, cần có lịch sử trước đó cùng nội dung Git LFS. Đọc RESTORE.md trong bản nền A–B. Trước khi phục hồi, đối chiếu tệp .sha256 và danh sách LFS, kiểm phụ thuộc bằng git bundle verify, thử ở thư mục khác. Không phục hồi đè dự án đang chạy.
+Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 và `git bundle verify` cho các gói UI trước đó. Đây là gói tăng dần, cần có lịch sử trước đó cùng nội dung Git LFS. Đọc RESTORE.md trong bản nền A–B. Trước khi phục hồi, đối chiếu tệp .sha256 và danh sách LFS, kiểm phụ thuộc bằng git bundle verify, thử ở thư mục khác. Không phục hồi đè dự án đang chạy.
 
 | Bản sao theo thứ tự | Cần mốc |
 |---|---|
@@ -156,6 +163,13 @@ Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 
 | `15.03-CX074-Profile-31fb1dc7.bundle` | `4cc9867c` |
 | `15.03-CX075-UI-73903e22.bundle` | `31fb1dc7` |
 | `15.03-CX076-Restore-8e800bfe.bundle` | `73903e22` |
+| `BAN-GIAO-CX076-ff63611d.bundle` | `8e800bfe` |
+| `15.03-CX077-66d76d0b.bundle` | `ff63611d` |
+| `15.03-CX078-bfbccdbb.bundle` | `66d76d0b` |
+| `15.03-CX079-611ae664.bundle` | `bfbccdbb` |
+| `15.03-CX080-f0009743.bundle` | `611ae664` |
+| `15.03-CX081-31045be0.bundle` | `f0009743` |
+| `15.03-CX082-98f47587.bundle` | `31045be0` |
 
 Sau mỗi lượt tiếp theo, cập nhật mốc code, việc còn mở, phiếu và sổ trong cùng commit. Lưu gói tăng dần theo commit, danh sách LFS và SHA-256, kiểm lại trước khi báo. Không coi bản cùng ổ là dự phòng mất ổ.
 

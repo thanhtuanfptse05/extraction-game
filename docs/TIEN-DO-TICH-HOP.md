@@ -1,5 +1,9 @@
 # Tiến độ tích hợp Extraction Game
 
+**Xong · Tạm đóng gói 15.03 sau CX-082** · Game `98f47587` trên `codex/tiep-quan-gd4-tich-hop`. [Phiếu đóng gói](demos/GD4-tich-hop-15.03-Xong82.md) · [Ảnh và kết quả](demos/GD4-tich-hop-15.03-Icon102.md). 86/97 (88,7%), đạt đến 15.02. Tuán đã duyệt mẫu Mobile và giao áp dụng. 15.03 vẫn chờ kiểm điện thoại thật. Dừng báo trước 16.01, chưa publish.
+
+**Lịch sử các lượt UI, mới trước**
+
 [CX-082 · Icon Mobile](demos/GD4-tich-hop-15.03-Icon102.md) · Tuán duyệt mẫu CX-081. Đã dùng chung cho 538 mã, không đổi ảnh. Mỗi build giảm 20.144 byte. 918/918 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01 hay publish. Các mốc dưới là lịch sử.
 
 [CX-081 · Thử 24 icon Mobile](demos/GD4-tich-hop-15.03-Icon101.md) · Chỉ thử trong Studio, dùng lại ảnh 96 px. Bản game giữ f0009743. Chờ duyệt mẫu và kiểm máy thật. 15.03 mở, 86/97, chưa triển khai rộng hay publish.
@@ -318,6 +322,8 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 01.01-A | 01.01 | P1 | Vị trí ở CharacterAdded bị ghi đè khi tải nhân vật | Đặt sau LoadCharacterAsync | Đạt 3 điểm, xem phiếu 01.01 |
 
 ## Mốc phục hồi
+
+31/12 · Bản game 98f47587, gói ../BACKUP-EXTRACTION/Xong/15.03-CX082-98f47587.zip. Chuỗi Git từ 8e800bfe và bản ghi LFS trong gói. Xem [bàn giao](BAN-GIAO-AI.md).
 
 | Ngày | Commit | Phạm vi đã kiểm | Nhóm đã duyệt | Nơi lưu |
 |---|---|---|---|---|

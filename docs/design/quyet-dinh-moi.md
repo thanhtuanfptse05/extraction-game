@@ -359,3 +359,14 @@ Giữ nén bảng màu và kênh alpha riêng trên ảnh khay CX-077. Dừng th
 ## CX-082 · Duyệt CX-081 và dùng chung trên Mobile
 
 > oke duyệt, áp dụng cho toàn bộ icon trên mobile đi, giữ nguyên ảnh gốc, ko tăng nét nhân tạo và ko làm tăng dung lượng game nhé.
+
+## Sau CX-082 · Tạm đóng gói vào Xong
+
+> tạm đóng gói vào Xong rồi ghi hết vào bàn giao đi để tôi sẽ chỉ phải gửi 1 đoạn này cho phiên ai mới:
+> Tiếp quản dự án Extraction Game của tôi. Đọc kỹ file bàn giao tại:
+>
+> C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop\docs\BAN-GIAO-AI.md
+>
+> Tự đọc các tài liệu, kế hoạch, task tiến độ và quy định được dẫn trong file đó.
+
+Giữ lời nhắn trong docs/PROMPT-TIEP-TUC.md. Mốc game 98f47587, 15.03 mở, chờ máy thật. Dừng báo trước 16.01.
