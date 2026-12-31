@@ -11,18 +11,20 @@ import os
 import sys
 import tempfile
 
-import bpy
 import numpy as np
-from mathutils import Matrix, Vector
-from PIL import Image
-from scipy import ndimage as nd
+try:
+    import bpy
+    from mathutils import Matrix, Vector
+except ModuleNotFoundError:
+    bpy = None  # Compose pre-rendered layers from standalone Python.
+
 
 # Mọi số của khung nằm ở đây, trùng với bảng trong khung-icon.md. Đổi số thì sửa cả hai và Tuán duyệt.
 RENDER_PX = 640
 ICON_PX = 512
 FILL = 0.86  # cạnh dài nhất của món chiếm bao nhiêu khung hình
-VIEW = Vector((0.55, -0.86, 0.58)).normalized()  # từ món tới máy ảnh
-KEY = Vector((-1.1, -0.55, 1.3))  # hướng đèn chính, trước khi xoay theo máy ảnh
+VIEW = Vector((0.55, -0.86, 0.58)).normalized() if bpy else None  # từ món tới máy ảnh
+KEY = Vector((-1.1, -0.55, 1.3)) if bpy else None  # hướng đèn chính, trước khi xoay theo máy ảnh
 KEY_TURN = 71.3
 INK = np.array([0.15, 0.16, 0.24], np.float32)  # #26293D
 OUTLINE = 13  # px trên khung 640
@@ -198,11 +200,14 @@ def step(x, a, b):
 
 def spread(c, alpha):
     """Kéo màu ra ngoài mép để viền và bộ lọc không lẫn nền trống."""
+    from scipy import ndimage as nd
     i = nd.distance_transform_edt(alpha < 0.95, return_distances=False, return_indices=True)
     return c[i[0], i[1]]
 
 
 def compose(folder, target):
+    from PIL import Image
+    from scipy import ndimage as nd
     def layer(kind):
         image = Image.open(os.path.join(folder, kind + ".png")).convert("RGBA")
         return np.asarray(image).astype(np.float32) / 255

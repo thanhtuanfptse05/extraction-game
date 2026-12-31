@@ -279,3 +279,11 @@ Giữ hình khối của a7a5bbb2. Lấy Color theo từng bên của nhân vậ
 > Duyệt phần Inspect súng có phụ kiện, tiếp tục kiểm tra góc nhìn người chơi thứ 2 khi người khác Inspect súng có và ko có phụ kiện trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt
 
 Kiểm trên client riêng của người đứng cạnh. Camera và HUD chỉ thay đổi với người trực tiếp Inspect.
+
+## 31/12/2026 · CX-074 · Thử icon trước khi làm hàng loạt
+
+> Duyệt phạm vi này và cũng phải làm nó nét để tránh trường hợp icon bị vỡ nét trên mobile như hiện tại ( xong phần súng, phụ kiện, các thứ bị thiếu thì cũng sẽ phải sửa lại icon toàn bộ cho nó sẽ ko bị vỡ nét như hiện tại ), làm tầm vài mẫu đủ loại trước để tôi test trước
+
+> đèn pin bị hủy trong thiết kế rồi, xem lại kỹ xem
+
+Áp dụng D-117 và D-118. Loại các đèn đã hủy khỏi danh sách icon dù còn ID cũ.
