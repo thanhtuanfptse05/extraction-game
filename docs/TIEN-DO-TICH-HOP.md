@@ -1,14 +1,14 @@
 # Tiến độ tích hợp Extraction Game
 
-**48/97 mục đạt (Tuán duyệt 7, Codex kiểm 41 theo CX-043) · 49,5%**　|　2 chờ kiểm Dev · 47 chưa bắt đầu · 0 hoãn
+**50/97 mục đạt (Tuán duyệt 9, Codex kiểm 41 theo CX-043) · 51,5%**　|　1 đang triển khai · 46 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 02:37 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 31/12/2026, 09:25 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**48/97 · Đã kiểm đến nhóm 09, còn DEV-03. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. 10.01 chờ ba người, 10.02 chờ chuyển place Dev.**
+**50/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.03.**
 
-[10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. Cần thử ba máy khách và chuyển place thật trên bản tích hợp.
+[10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
 [09.02](demos/GD4-tich-hop-09.02.md) · 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ.
 
@@ -105,7 +105,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | 10.01 chờ ba người, 10.02 chờ chuyển place Dev |
+| C | Tích hợp và nghiệm thu từng mục | Đang kiểm 10.03 |
 | D | Xử lý xung đột và thống nhất | Đã ghép NPC thu mua |
 | E | Kiểm thử và bảo vệ phiên bản | Đã thử nhóm 01–06 và 08. Còn kiểm Dev và hai người |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -124,7 +124,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 06 | Nhiệm vụ và tiến trình | 5/5 | 100% | Đạt theo CX-043 |
 | 08 | Y tế và tiêu hao | 6/6 | 100% | Đạt theo CX-043 |
 | 09 | Quán rượu | 3/3 | 100% | Đạt, còn DEV-03 |
-| 10 | PvE và Hồ Marlow | 0/8 | 0% | 10.01 chờ ba người, 10.02 chờ chuyển place Dev |
+| 10 | PvE và Hồ Marlow | 2/8 | 25% | Đang kiểm 10.03 |
 | 07 | Nhiệm vụ trên bản đồ | 0/3 | 0% | Chưa bắt đầu |
 | 11 | Kẻ địch và hòm xác | 0/5 | 0% | Chưa bắt đầu |
 | 12 | HUD, điều khiển và âm thanh | 0/8 | 0% | Chưa bắt đầu |
@@ -133,12 +133,13 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **48/97** | **49,5%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **50/97** | **51,5%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 09:25 | 10.01–02 | Tuán duyệt CX-055. Tách DEV-04A và DEV-04B. |
 | 31/12/2026, 02:37 | 10.01–02 | Thử tổ đội mô phỏng, đổi mức ở xe và xác minh vé ba thành viên. Chưa tính đạt. |
 | 31/12/2026, 02:30 | 09.03 | Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID. |
 | 31/12/2026, 02:28 | 09.02 | 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ. |
@@ -252,6 +253,7 @@ Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cù
 
 | Phạm vi | Việc cần xử lý | Khi nào xử lý |
 |---|---|---|
+| [DEV-04](tasks/GD4-to-doi-Dev.md) | Ba người và chuyển place thật | Dev riêng |
 | [DEV-03](tasks/GD4-giao-dich-Dev.md) | Quán rượu hai người | Dev riêng |
 | [DEV-01](tasks/GD4-luu-ben-Dev.md) | Chưa đo lưu bền khi đăng nhập từ kết nối mới | Sau này trên Dev với kho thử riêng |
 | Nhật ký quyết định | Đối chiếu CX-027 của hòm xác và đồ tiêu hao, giữ cả hai nội dung | Trước khi hợp nhất sổ quyết định |

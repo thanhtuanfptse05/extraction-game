@@ -1,8 +1,8 @@
 # Tiến độ và việc tiếp theo
 
-**48/97 · Đã kiểm đến nhóm 09, còn DEV-03. [09.01 · Bày sạp](demos/GD4-tich-hop-09.01.md) Tuán duyệt theo CX-054. 10.01 chờ ba người, 10.02 chờ chuyển place Dev.**
+**50/97 · Tuán duyệt 10.01 và 10.02 theo CX-055. Đang kiểm 10.03.**
 
-[10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. Cần thử ba máy khách và chuyển place thật trên bản tích hợp.
+[10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
 
 [09.02](demos/GD4-tich-hop-09.02.md) · 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ.
 

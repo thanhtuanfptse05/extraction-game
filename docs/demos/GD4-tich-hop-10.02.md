@@ -13,3 +13,7 @@
 ### Phiên kiểm còn thiếu
 
 Dùng hai place Dev thử riêng có cùng bản code tích hợp, ba tài khoản thử. Tại bãi xe mời, rời rồi mời lại. Chọn Thường rồi Khó. Thử thiếu giáp, sau đó đủ trang bị và sẵn sàng. Kiểm cả ba tới cùng server Map Test 1, layout map08_new, đủ ba vị trí, rồi về căn cứ. Ghi phiên bản, mốc giờ, thông tin vé đã lược ID cá nhân và kết quả từng máy. Chưa lấy kết quả từ nhánh cũ làm bằng chứng cho bản này.
+
+## 31/12/2026, 09:25 · Tuán duyệt CX-055
+
+[DEV-04](../tasks/GD4-to-doi-Dev.md) giữ riêng phép thử chưa đo.
