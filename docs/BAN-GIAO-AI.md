@@ -1,13 +1,10 @@
-# Tiếp quản Extraction Game · mốc 14.04
+# Tiếp quản Extraction Game · mốc 15.03
 
-**31/12/2026 · 84/97 (86,6%), Tuán duyệt 9, Codex kiểm 75.**
+**31/12/2026 · 86/97 (88,7%), Tuán duyệt 9, Codex kiểm 77.**
 
-**15.01 đã chọn [mẫu C](design/GD4/ui15/C.png) theo CX-063, chờ xem [quầy trong Studio](demos/GD4-tich-hop-15.01.md).** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. CX-064/065 đã kiểm [hai kiểu viền](demos/bang-chung/GD4-15.01/BothRims.jpg) và [xu B](demos/bang-chung/GD4-15.01/ShopB.jpg). 904/904 Lune. Chờ xem mẫu C đã sửa trước khi nhân rộng cho toàn bộ UI.
+CX-066 · Tuán đã duyệt mẫu C cho toàn bộ UI. [Các màn](demos/GD4-tich-hop-15.01.md), [khung và nút](demos/GD4-tich-hop-15.02.md), [thiết bị và ngôn ngữ](demos/GD4-tich-hop-15.03.md). Giữ hai dạng rãnh, xu B, tiếng Anh mặc định. Đã thử Studio Base, Raid và điện thoại giả lập. Chờ thử điện thoại thật cho 15.03. Dừng báo Tuán sau UI, chưa bắt đầu 16.01.
 
-Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
-
-- PvP ghép 998db71, tách lối riêng 888a41a, đồng hồ 2b73205. Menu DEV V2 đã ghép 6d0db2d từ bản cục bộ trên d0cb29b. Không áp lại. [Sổ phục hồi](TIEN-DO-TICH-HOP.md) đến 4847133. Kiểm tra 10 bundle tăng dần và SHA-256 từ 13.03 tới 14.04, cùng ổ vật lý.
-- Không publish. Chỉ mở bản thử ngoài hai build chính, vô hiệu cả 4 đường DataStoreService, kiểm đúng place cục bộ. Không đụng Studio cloud. [Sổ chi tiết](tasks/GD4-tich-hop.md).
+905/905 Lune, 1.726 khóa. Sao lưu tăng dần tại ../BACKUP-EXTRACTION trên cùng ổ. 15.01 từ 7e7b329, 15.02 từ 94aef0eb, 15.03 từ 08aae0d6. Tìm 15.03-*.bundle và đối chiếu tệp .sha256 cùng tên. DEV-05 GLB hòm xác Bản 4 và các ca Dev cũ vẫn tách riêng. Chưa publish.
 
 ## Bàn giao nền 11.05 · lưu đối chiếu
 

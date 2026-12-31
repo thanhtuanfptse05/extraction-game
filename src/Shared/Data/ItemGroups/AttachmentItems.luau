@@ -15,7 +15,7 @@ end
 local AttachmentItems = {}
 local EMPTY: { Types.AttachmentDef } = {}
 local list: { Types.ItemDef } = {}
-local recorded: { [string]: boolean } = {}
+local recorded: { [string]: { gun: string, part: Types.AttachmentDef } } = {}
 local visuals: { [string]: { gun: string, look: { [string]: string } } } = {}
 
 local function itemId(gun: string, part: Types.AttachmentDef): string
@@ -59,7 +59,7 @@ for _, gun in Weapons.order do
 			visuals[id] = { gun = gun, look = part.look }
 		end
 		if not recorded[id] then
-			recorded[id] = true
+			recorded[id] = { gun = gun, part = part }
 			table.insert(list, {
 				id = id,
 				kind = "attachment",
@@ -73,5 +73,6 @@ for _, gun in Weapons.order do
 	end
 end
 
+AttachmentItems.byItem = recorded
 AttachmentItems.list = list
 return AttachmentItems

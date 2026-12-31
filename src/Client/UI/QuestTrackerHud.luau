@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local QuestsData = require(ReplicatedStorage.Shared.Data.Quests)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -87,7 +88,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 		else
 			-- PC: góc trên phải, gọn gàng, không đè khung chat hay toast góc trên trái.
 			container.AnchorPoint = Vector2.new(1, 0)
-			container.Position = UDim2.new(1, -16, 0, 14)
+			container.Position = UDim2.new(1, -RaidConfig.minimapSize - 30, 0, 14)
 		end
 
 		local stack = Instance.new("UIListLayout")
@@ -142,7 +143,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 				local obj = pinnedDef.objectives[1]
 				local cur = if obj and pinnedEntry.counts then (pinnedEntry.counts[obj.id] or 0) else 0
 				local tgt = if obj then obj.target else 1
-				local arrow = if collapsed then "▸" else "▾"
+				local arrow = if collapsed then "+" else "−"
 				local chip = Instance.new("TextButton")
 				chip.Name = "TogglePin"
 				chip.AutoLocalize = false
@@ -223,7 +224,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 				minBtn.Size = UDim2.fromOffset(22, 20)
 				minBtn.TextColor3 = Widgets.Color.textLight
 				minBtn.TextSize = 11
-				minBtn.Text = "▾"
+				minBtn.Text = "−"
 				Widgets.corner(minBtn, 4)
 				Widgets.stroke(minBtn, Widgets.Color.edgeHi, 1)
 				minBtn.Activated:Connect(function()

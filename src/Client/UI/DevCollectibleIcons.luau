@@ -47,6 +47,32 @@ for id, def in Items.byId do
 end
 export type Art = { content: Content, offset: Vector2, size: Vector2 }
 
+-- Preserve the image aspect ratio in wide weapon slots. Measure alpha only on atlas load.
+local gunRows: { [number]: Vector2 } = {}
+local function measureRows(pixels: buffer, tile: number, columns: number, index: number)
+	local origin = math.floor(index / columns) * columns * tile * tile + (index % columns) * tile
+	local function hasInk(row: number): boolean
+		local start = origin + row * columns * tile
+		for x = 0, tile - 1 do
+			if buffer.readu8(pixels, (start + x) * 4 + 3) > 0 then
+				return true
+			end
+		end
+		return false
+	end
+	local top, bottom = 0, tile - 1
+	while top < bottom and not hasInk(top) do
+		top += 1
+	end
+	while bottom > top and not hasInk(bottom) do
+		bottom -= 1
+	end
+	if top < bottom then
+		local first = math.max(0, top - 5)
+		gunRows[index] = Vector2.new(first, math.min(tile, bottom + 6) - first)
+	end
+end
+
 local function artFor(code: string): Art?
 	if not RunService:IsStudio() then
 		return nil
@@ -92,6 +118,11 @@ local function artFor(code: string): Art?
 				local color = buffer.readu8(indexed, PALETTE_BYTES + index) * 4
 				buffer.writeu32(pixels, index * 4, buffer.readu32(indexed, color))
 			end
+			if data == GunData then
+				for _, index in GunData.byCode do
+					measureRows(pixels, data.tile, data.columns, index)
+				end
+			end
 			image:WritePixelsBuffer(Vector2.zero, size, pixels)
 			return Content.fromObject(image)
 		end)
@@ -103,10 +134,12 @@ local function artFor(code: string): Art?
 	if not content then
 		return nil
 	end
+	local bounds = if data == GunData then gunRows[tileIndex] else nil
 	return {
 		content = content,
-		size = Vector2.new(data.tile, data.tile),
-		offset = Vector2.new(tileIndex % data.columns, math.floor(tileIndex / data.columns)) * data.tile,
+		size = Vector2.new(data.tile, if bounds then bounds.Y else data.tile),
+		offset = Vector2.new(tileIndex % data.columns, math.floor(tileIndex / data.columns)) * data.tile
+			+ Vector2.new(0, if bounds then bounds.X else 0),
 	}
 end
 

@@ -3339,9 +3339,29 @@ for key, entry in require("./CatalogGD4Strings") do
 	Strings[key] = entry
 end
 local ShopItems = require("../Data/ShopItems")
+local parts = require("../Data/ItemGroups/AttachmentItems").byItem
+-- Shop exports only provide Vietnamese names for attachments. Reuse the gun menu vocabulary.
+local function stockName(id: string, fallback: string): string
+	local entry = parts[id]
+	if not entry then
+		return fallback
+	end
+	local part = entry.part
+	local name = Strings[part.nameKey].en
+	if part.magazine then
+		name = string.gsub(name, "{count}", tostring(part.magazine))
+	end
+	if part.slot == "muzzle" or part.slot == "sight" then
+		return name
+	end
+	return Strings["item." .. entry.gun .. ".name"].en .. " " .. name
+end
+Strings["item.item_bp_bv8.name"] = { en = "Double-barrel shotgun blueprint", vi = "Bản vẽ Súng săn hai nòng" }
+
 for _, row in require("../Data/ShopStock") do
 	local id = ShopItems.itemId(row.code)
-	Strings["item." .. id .. ".name"] = Strings["item." .. id .. ".name"] or { en = row.en or row.vi, vi = row.vi }
+	Strings["item." .. id .. ".name"] = Strings["item." .. id .. ".name"]
+		or { en = stockName(id, row.en or row.vi), vi = row.vi }
 end
 for key, entry in require("./BuildRoomStrings") do
 	Strings[key] = entry

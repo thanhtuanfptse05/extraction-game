@@ -1,5 +1,7 @@
 # 15.01 · Quầy vật liệu và bộ giao diện chung
 
+**CX-066 · Đã duyệt và triển khai. Các dòng chờ duyệt dưới đây là lịch sử trước CX-066.**
+
 **Đã duyệt mẫu C cho Quầy Vật Liệu theo CX-063** · Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [CX-061](../design/quyet-dinh-moi.md#cx-061--31122026--hướng-mỹ-thuật-nhóm-15)
 
 ## Kết quả CX-064 và CX-065 · Chờ xem trước khi nhân rộng
