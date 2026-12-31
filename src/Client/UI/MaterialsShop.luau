@@ -9,8 +9,9 @@ local T = require(script.Parent.UITheme)
 local U = require(script.Parent.UIComponents)
 local P, B = T.Palette, T.Button
 local Filter = require(Shared.Util.ShopFilter)
-local PAGE = 12
-local Materials = { width = 1214, height = 618 }
+local Toolbar = require(script.Parent.ShopToolbar)
+local Compact = require(script.Parent.CompactShop)
+local Materials = { width = 1214, height = 618, smallWidth = 664, smallHeight = 392 }
 
 local function tr(key: string): string
 	return Text.get(`shop.{key}`)
@@ -20,7 +21,7 @@ local function window(root: Frame, key: string, x: number, width: number)
 	local host = U.Frame(root, key, x, 0, width, Materials.height, P.ChassisBg)
 	host.BackgroundTransparency = 1
 	local header, body = U.Window(host, width, Materials.height, 44)
-	U.Label(header, 20, 3, width - 90, 42, tr(key), 30, P.TextLight, T.Typography.Title).TextXAlignment =
+	U.Label(header, 20, 3, if x == 0 then width - 230 else width - 90, 42, tr(key), 30, P.TextLight, T.Typography.Title).TextXAlignment =
 		Enum.TextXAlignment.Left
 	return header, body
 end
@@ -37,229 +38,136 @@ function Materials.render(
 	selected: number,
 	amount: number,
 	filters: Filter.State,
-	menu: string?,
+	small: boolean,
+	menu: string,
 	close: () -> (),
 	request: (string, any?, number?) -> (),
 	update: (number, number, string?) -> ()
 )
 	local selling = view.id == "buyer"
-	local _, stock = window(root, view.id, 0, 514)
-	local _, detail = window(root, "details", 529, 320)
-	local header, cart = window(root, if selling then "tray" else "cart", 864, 350)
-	U.Button(header, "Close", 286, 7, 42, 39, "×", B.Danger, close, 29)
-
+	local stockHead, stock
+	if small then
+		local host = U.Frame(root, view.id, 0, 0, 420, 392, P.ChassisBg)
+		host.BackgroundTransparency = 1
+		stockHead, stock = U.Window(host, 420, 392, 56)
+		U.Label(stockHead, 14, 4, 190, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
+			Enum.TextXAlignment.Left
+	else
+		stockHead, stock = window(root, view.id, 0, 514)
+	end
 	local rows, cats, subs, tiers = Filter.select(view.rows, filters)
 	selected = math.clamp(selected, 1, math.max(1, #rows))
-	local page = math.ceil(selected / PAGE)
-	local pages = math.max(1, math.ceil(#rows / PAGE))
-	local single = next(cats)
-	if single and next(cats, single) then
-		single = nil
-	end
-	local function name(key: string): string
-		return tr("filter." .. key)
-	end
-	if selling then
-		left(stock, 18, 15, 264, 42, tr("bag") .. "  " .. Text.number(#rows) .. " / " .. Text.number(view.capacity), 24)
-	else
-		local active = filters.tier ~= 0 or filters.sort ~= "default"
-		local category = if single == "material"
-			then (if filters.tier == 0 then name("all") else tr("tier") .. " " .. Text.number(filters.tier))
-			elseif filters.sub == "all" then name(single or filters.category)
-			else name(filters.sub)
-		U.Button(
-			stock,
-			"Category",
-			18,
-			14,
-			151,
-			44,
-			category .. "  " .. (if menu == "category" then "−" else "+"),
-			if filters.category ~= "all" or menu == "category" then B.Secondary else B.Neutral,
-			function()
-				update(selected, amount, if menu == "category" then "" else "category")
-			end,
-			19
-		)
-		U.Button(
-			stock,
-			"Filters",
-			177,
-			14,
-			116,
-			44,
-			name("filter")
-				.. (if filters.tier > 0 and single ~= "material" then " (" .. Text.number(filters.tier) .. ")" else ""),
-			if active or menu == "filter" then B.Secondary else B.Neutral,
-			function()
-				update(selected, amount, if menu == "filter" then "" else "filter")
-			end,
-			19
-		)
-	end
+	local perPage = if small then 8 else 12
+	local page = math.ceil(selected / perPage)
+	local pages = math.max(1, math.ceil(#rows / perPage))
 	local function go(delta: number)
 		local target = page + delta
 		if target >= 1 and target <= pages then
-			update((target - 1) * PAGE + 1, 1)
+			update((target - 1) * perPage + 1, 1)
 		end
 	end
-	U.Button(stock, "Previous", 310, 15, 42, 40, "‹", B.Neutral, function()
+	local size = if small then 52 else 38
+	local right = if small then 406 else 494
+	local y = if small then 1 else 4
+	U.Button(stockHead, "Previous", right - size * 2 - 90, y, size, size, "‹", B.Neutral, function()
 		go(-1)
-	end, 28)
-	U.Label(stock, 355, 15, 80, 40, Text.number(page) .. " / " .. Text.number(pages), 20)
-	U.Button(stock, "Next", 438, 15, 42, 40, "›", B.Neutral, function()
+	end, 26)
+	U.Label(
+		stockHead,
+		right - size - 88,
+		y,
+		86,
+		size,
+		Text.number(page) .. " / " .. Text.number(pages),
+		18,
+		P.TextLight
+	)
+	U.Button(stockHead, "Next", right - size, y, size, size, "›", B.Neutral, function()
 		go(1)
-	end, 28)
-	local grid = U.Tray(stock, 18, 70, 462, 452)
-	if menu == "category" or menu == "filter" then
-		local function choices(options: { string }, current: string, y: number, choose: (string) -> ())
-			for i, key in options do
-				local index = i - 1
-				U.Button(
-					grid,
-					"Choose_" .. key,
-					13 + (index % 3) * 148,
-					y + math.floor(index / 3) * 52,
-					140,
-					44,
-					name(key),
-					if key == current then B.Secondary else B.Neutral,
-					function()
-						choose(key)
-					end,
-					18
-				)
-			end
-		end
-		local function keys(set: { [string]: boolean }, first: string): { string }
-			local options = {}
-			for key in set do
-				table.insert(options, key)
-			end
-			table.sort(options)
-			table.insert(options, 1, first)
-			return options
-		end
-		if menu == "category" and single == "med" then
-			left(grid, 15, 12, 420, 32, name("type"), 22)
-			choices(
-				{ "all", "aid", "booster", "tube" },
-				if filters.sub == "all" then "all" else filters.sub,
-				56,
-				function(k)
-					filters.category = "med"
-					filters.sub = k
-					filters.tier = 0
-					update(1, 1)
-				end
-			)
-		elseif menu == "category" and single ~= "material" then
-			left(grid, 15, 10, 430, 32, name("category"), 22)
-			choices(keys(cats, "all"), filters.category, 50, function(k)
-				filters.category = k
-				filters.tier = 0
-				filters.sub = "all"
-				update(1, 1, if k == "gun" or k == "attachment" or k == "ammo" or k == "med" then "category" else "")
-			end)
-			if next(subs) then
-				left(grid, 15, 165, 430, 32, name("type"), 22)
-				choices(keys(subs, "any"), if filters.sub == "all" then "any" else filters.sub, 205, function(k)
-					filters.sub = if k == "any" then "all" else k
-					filters.tier = 0
-					update(1, 1)
-				end)
-			end
-		else
-			left(grid, 15, 12, 410, 32, tr("tier"), 22)
-			local levels = { 0 }
-			for tier in tiers do
-				table.insert(levels, tier)
-			end
-			table.sort(levels)
-			for i, tier in levels do
-				local index = i - 1
-				U.Button(
-					grid,
-					"Tier_" .. tier,
-					13 + (index % 4) * 111,
-					53 + math.floor(index / 4) * 53,
-					103,
-					44,
-					if tier == 0 then name("any") else tr("tier") .. " " .. Text.number(tier),
-					if tier == filters.tier then B.Secondary else B.Neutral,
-					function()
-						filters.tier = tier
-						update(1, 1, "filter")
-					end,
-					18
-				)
-			end
-			left(grid, 15, 176, 430, 32, name("sort"), 22)
-			choices({ "default", "low", "high" }, filters.sort, 218, function(k)
-				filters.sort = k
-				update(1, 1, "filter")
-			end)
-		end
-		U.Button(grid, "Reset", 13, 382, 141, 53, name("reset"), B.Neutral, function()
-			filters.category = "all"
-			filters.sub = "all"
-			filters.tier = 0
-			filters.sort = "default"
-			update(1, 1)
-		end, 20)
-		U.Button(
-			grid,
-			"Apply",
-			163,
-			382,
-			284,
-			53,
-			name("show") .. " (" .. Text.number(#rows) .. ")",
-			B.Confirm,
-			function()
-				update(selected, amount)
-			end,
-			21
+	end, 26)
+	local width = if small then 404 else 498
+	local top = if small then 42 else 55
+	if selling then
+		left(
+			stock,
+			12,
+			2,
+			width - 24,
+			top - 5,
+			tr("bag") .. "  " .. Text.number(#rows) .. " / " .. Text.number(view.capacity),
+			20
 		)
 	else
-		for pos = 0, PAGE - 1 do
-			local index = (page - 1) * PAGE + pos + 1
-			local item = rows[index]
-			local slot = U.ItemSlot(
-				grid,
-				15 + pos % 4 * 112,
-				15 + math.floor(pos / 4) * 146,
-				130,
-				if item then Bag.viewOf(item.stack) else nil,
-				29,
-				index == selected,
-				false,
-				96
-			)
-			if item then
-				if item.locked then
-					U.Label(slot, 4, 97, 88, 24, tr("locked"), 14)
-				else
-					U.Money(slot, 2, 96, 92, 25, item.price, 18, P.TextDark)
-				end
-				if selling and item.stack.count > 1 then
-					U.Label(slot, 3, 3, 90, 20, "×" .. Text.number(item.stack.count), 16).TextXAlignment =
-						Enum.TextXAlignment.Right
-				end
-				local hit = Instance.new("TextButton")
-				hit.Name = item.stack.id
-				hit.Text = ""
-				hit.BackgroundTransparency = 1
-				hit.Size = UDim2.fromScale(1, 1)
-				hit.ZIndex = 6
-				hit.Parent = slot
-				hit.Activated:Connect(function()
-					update(index, 1)
-				end)
+		top = Toolbar.draw(stock, width, small, filters, menu, cats, subs, tiers, function(key, changed)
+			if changed then
+				update(1, 1, key)
+			else
+				update(selected, amount, key)
 			end
+		end)
+	end
+	local gridHeight = (if small then 294 else 528) - top
+	local grid = U.Tray(stock, 10, top, width - 20, gridHeight)
+	local stride = math.floor((gridHeight - 6) / (perPage / 4))
+	local pitch = math.floor((width - 26) / 4)
+	local slotHeight = stride - 15
+	local slotWidth = pitch - 16
+	local footer = if small then 21 else 28
+	for pos = 0, perPage - 1 do
+		local index = (page - 1) * perPage + pos + 1
+		local item = rows[index]
+		local slot = U.ItemSlot(
+			grid,
+			11 + pos % 4 * pitch,
+			10 + math.floor(pos / 4) * stride,
+			slotHeight,
+			if item then Bag.viewOf(item.stack) else nil,
+			footer,
+			index == selected,
+			false,
+			slotWidth
+		)
+		if item then
+			if item.locked then
+				U.Label(slot, 2, slotHeight - footer - 4, slotWidth - 4, footer, tr("locked"), 14)
+			else
+				U.Money(
+					slot,
+					2,
+					slotHeight - footer - 4,
+					slotWidth - 4,
+					footer,
+					item.price,
+					if small then 15 else 18,
+					P.TextDark
+				)
+			end
+			if selling and item.stack.count > 1 then
+				U.Label(slot, 3, 3, slotWidth - 6, 20, "×" .. Text.number(item.stack.count), 16).TextXAlignment =
+					Enum.TextXAlignment.Right
+			end
+			local hit = Instance.new("TextButton")
+			hit.Name = item.stack.id
+			hit.Text = ""
+			hit.BackgroundTransparency = 1
+			hit.Size = UDim2.fromScale(1, 1)
+			hit.ZIndex = 6
+			hit.Parent = slot
+			hit.Activated:Connect(function()
+				update(index, 1)
+			end)
 		end
 	end
 	local row = rows[selected]
+	if small then
+		Compact.draw(root, view, row, amount, menu == "cart", close, request, function(value, cartOpen)
+			update(selected, value, if cartOpen then "cart" else "")
+		end)
+		return
+	end
+	local _, detail = window(root, "details", 529, 320)
+	local header, cart = window(root, if selling then "tray" else "cart", 864, 350)
+	U.Button(header, "Close", 286, 7, 42, 39, "×", B.Danger, close, 29)
 	if row then
 		local def = Items.byId[row.stack.id]
 		local card = U.Card(detail, 18, 17, 268, 366)

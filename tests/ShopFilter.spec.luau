@@ -16,6 +16,30 @@ local function catalog(vendor: string)
 end
 
 return function(t)
+	t.test("CX-068: each visible tier and subtype leads to stock without a second apply step", function()
+		for _, vendor in { "weapons", "medic_trader", "gear", "supplies", "misc", "materials" } do
+			local rows = catalog(vendor)
+			local state = Filter.new()
+			local _, categories = Filter.select(rows, state)
+			for category in categories do
+				state.category = category
+				state.tier = 0
+				state.sub = "all"
+				local _, _, types = Filter.select(rows, state)
+				types.all = true
+				for sub in types do
+					state.sub = sub
+					state.tier = 0
+					local _, _, _, tiers = Filter.select(rows, state)
+					for tier in tiers do
+						state.tier = tier
+						local visible = Filter.select(rows, state)
+						t.eq(#visible > 0, true)
+					end
+				end
+			end
+		end
+	end)
 	t.test("CX-067: all vendor filters have labels and partition actual stock", function()
 		for _, vendor in { "weapons", "gear", "medic_trader", "supplies", "misc", "materials" } do
 			local rows = catalog(vendor)

@@ -3,6 +3,7 @@
 local Materials = require(script.Parent.MaterialsShop)
 local T = require(script.Parent.UITheme)
 local Filter = require(game:GetService("ReplicatedStorage").Shared.Util.ShopFilter)
+local Input = game:GetService("UserInputService")
 local Screen = {}
 function Screen.create(request: (string, any?, number?) -> ())
 	local gui = Instance.new("ScreenGui")
@@ -36,17 +37,37 @@ function Screen.create(request: (string, any?, number?) -> ())
 	surface.Size = UDim2.fromScale(1, 1)
 	surface.Parent = split
 
+	local compact = false
+	local current: any = nil
 	local function resize()
+		local touch = Input.PreferredInput == Enum.PreferredInput.Touch
+		local inset = if touch or shade.AbsoluteSize.X < 900
+			then Enum.ScreenInsets.DeviceSafeInsets
+			else Enum.ScreenInsets.CoreUISafeInsets
+		if gui.ScreenInsets ~= inset then
+			gui.ScreenInsets = inset
+		end
+		local size = shade.AbsoluteSize
+		local scale = math.min(size.X / (Materials.width + 32), size.Y / (Materials.height + 30))
+		compact = scale < 0.70 or (touch and scale < 1.25)
+		local width = if compact then Materials.smallWidth else Materials.width
+		local height = if compact then Materials.smallHeight else Materials.height
+		split.Size = UDim2.fromOffset(width, height)
+		if compact then
+			splitScale.Scale = math.max(0.01, math.min((size.X - 8) / width, (size.Y - 8) / height))
+			return
+		end
 		splitScale.Scale =
 			math.min(shade.AbsoluteSize.X / (Materials.width + 32), shade.AbsoluteSize.Y / (Materials.height + 30))
 	end
-	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+
 	local filters = Filter.new()
 	local menu = ""
 	local selected, amount = 1, 1
 	local activeId: string? = nil
 	local close = function() end
 	local function render(view: any)
+		current = view
 		surface:ClearAllChildren()
 		Materials.render(
 			surface,
@@ -54,6 +75,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			selected,
 			amount,
 			filters,
+			compact,
 			menu,
 			close,
 			request,
@@ -65,6 +87,16 @@ function Screen.create(request: (string, any?, number?) -> ())
 			end
 		)
 	end
+	local function layout()
+		local old = compact
+		resize()
+		if current and old ~= compact then
+			menu = ""
+			render(current)
+		end
+	end
+	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	Input:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 	return {
 		onClose = function(fn)
 			close = fn
@@ -72,6 +104,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 		hide = function()
 			gui.Enabled = false
 			activeId = nil
+			current = nil
 
 			surface:ClearAllChildren()
 		end,

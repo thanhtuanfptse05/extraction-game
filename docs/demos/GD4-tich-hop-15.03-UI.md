@@ -18,3 +18,19 @@ Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [Y�
 - 907/907 bài Lune trong 113 tệp, StyLua và Selene đạt. Rojo Base và Raid có 63 dịch vụ mỗi bản, 1.768 khóa dịch. Chờ máy thật và giao dịch hai người. Chưa publish.
 
 [Boosters](bang-chung/GD4-15.03-UI/Boosters.jpg) · [Dev](bang-chung/GD4-15.03-UI/Dev.jpg) · [FilterPrice](bang-chung/GD4-15.03-UI/FilterPrice.jpg) · [GearTouch](bang-chung/GD4-15.03-UI/GearTouch.jpg) · [Guns](bang-chung/GD4-15.03-UI/Guns.jpg) · [HelmetTouch](bang-chung/GD4-15.03-UI/HelmetTouch.jpg) · [HudClear](bang-chung/GD4-15.03-UI/HudClear.jpg) · [Trade](bang-chung/GD4-15.03-UI/Trade.jpg) · [TradePick](bang-chung/GD4-15.03-UI/TradePick.jpg)
+
+## CX-068 · Hiệu chỉnh mẫu C theo CX-043 và CX-066
+
+Codex · ec932f26 · tiếp tục trong phạm vi quầy chung. Bài học UI 352c, 63da, 76fc, a344, effc, f82d, 4a53 và test 3b5a, 749b, e358, 744e, a69f, d3ff. Core không có bài mở.
+
+- PC giữ [bố cục ba cột](bang-chung/GD4-15.03-UI/Guns.jpg). Trang ở đầu cột hàng, một thanh chọn nhóm, loại, bậc, giá và đặt lại. Mở thêm tối đa một hàng lựa chọn. Lưới và giá luôn ở dưới, chọn là lọc ngay.
+- Màn hẹp giữ cột hàng, dùng cùng vị trí bên phải cho chi tiết hoặc giỏ. Nút Cart / Giỏ mua và Details / Chi tiết chuyển qua lại. Tăng vùng chạm, giữ nút đóng, kiểm giá, hàng khóa, thông báo, số lượng và xác nhận. Thử Studio với kho giả. Không đổi giá hoặc luật máy chủ.
+
+### Kiểm tra CX-068
+
+- Tham khảo cách chọn nhóm của [Pokémon GO](https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/2800-tagging-your-pokemon-inventory/), ưu tiên lựa chọn của [Brawl Stars](https://supercell.com/brawlstars/en/blog/release-notes/release-notes-ranked-rework-lumi-finx-2/) và các chiều lọc đồ của [RAID](https://raid-support.plarium.com/hc/en-us/articles/360014658840-Guide-Multi-Battle). [Android](https://developer.android.com/codelabs/starting-android-accessibility) dùng dp, số đo Studio là đơn vị Roblox.
+- Studio Base kho giả. Mở lựa chọn vẫn còn 12 ô PC hoặc 8 ô điện thoại. Chọn Rifles còn 4 món. Price đổi tăng, giảm, mặc định. Không cần Show items. Giỏ giữ kính 150 B khi chuyển sang súng. Mua cùng AK-47 hết 730 B, còn 1.220 B.
+- iPhone 7 và 17 Pro giả lập ngang. Nút lọc cao lần lượt 48,55 và 49,48 trong Studio. Đổi Attachments thành Parts trên màn nhỏ. Thử gỡ kính khỏi giỏ, lọc mũ cấp 2, mua thuốc 190 B và bán 95 B, còn 1.855 B ở lượt mới.
+- Kiểm tra khóa dịch phát hiện hai tiền tố ghép chuỗi. Đã đổi sang nội suy và chạy lại 908/908, 113 tệp. StyLua, Selene và hai bản build đạt, 63 dịch vụ mỗi bản, 1.771 khóa. Xóa bản sao QA, trả Studio về mặc định. Chưa đo trên máy thật. Không publish.
+
+[PCOpen](bang-chung/GD4-15.03-UI/PCOpen.jpg) [PCRifles](bang-chung/GD4-15.03-UI/PCRifles.jpg) [Phone17](bang-chung/GD4-15.03-UI/Phone17.jpg) [TwoItems](bang-chung/GD4-15.03-UI/TwoItems.jpg) [PhoneParts](bang-chung/GD4-15.03-UI/PhoneParts.jpg) [Helmet7](bang-chung/GD4-15.03-UI/Helmet7.jpg) [Med7](bang-chung/GD4-15.03-UI/Med7.jpg) [Sell7](bang-chung/GD4-15.03-UI/Sell7.jpg)

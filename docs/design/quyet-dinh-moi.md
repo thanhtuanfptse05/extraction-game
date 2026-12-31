@@ -199,3 +199,7 @@ Tuán duyệt mẫu C sau CX-064/065. Tiếng Anh mặc định, giữ khóa d�
 > cái phần khu hiển thị góc trái thì ko cần cho chúng vào 1 cái bảng chung đâu, cứ để là ko nền là đc, rồi là mấy cái của quần bán, trade ở quán rượu rồi là menu dev, các thứ khác nữa đâu hết rồi, phải sửa thống nhất, đồng bộ chung 1 phong cách ui cho toàn bộ game. và ở mấy cái mua thì nó sẽ còn có cả mục nữa, kiểu như là bấm để hiển thị phụ kiện súng, hay là súng, rồi là súng loại gì, rồi là có cả lọc, hay là các loại tương tự cho đồ vật được mua khác nữa, kiểu bấm để chỉ hiện thị các mũ hay giáp hay là đồ y tế rồi là các loại tương tự
 
 Tiếp tục mẫu C theo CX-066. Giữ dữ liệu quầy, giá và điều kiện giao dịch.
+
+## CX-068 · Lọc ngay trên danh sách
+
+> bản trên PC thì thu bé cái lọc các thứ lại để lọc cái là thấy item bên dưới luôn chứ ? làm gì có ai làm lọc như này, bản ĐT cũng thế, nhưng tham khảo thêm nhiều tựa game trên điện thoại để xem và sửa lại hết. vì bản trên đt có thể gặp trường hợp nút quá bé hay là kiểu quá nhỏ tùy màn hình ý.

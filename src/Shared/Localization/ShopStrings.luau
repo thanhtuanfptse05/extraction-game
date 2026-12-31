@@ -1,5 +1,8 @@
 --!strict
 return {
+	["shop.filter.parts"] = { en = "Parts", vi = "Phụ kiện" },
+	["shop.filter.mg_short"] = { en = "MGs", vi = "Súng máy" },
+	["shop.filter.price"] = { en = "Price", vi = "Giá" },
 	["shop.filter.all"] = { en = "All items", vi = "Tất cả" },
 	["shop.filter.filter"] = { en = "Filters", vi = "Bộ lọc" },
 	["shop.filter.category"] = { en = "Category", vi = "Danh mục" },
