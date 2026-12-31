@@ -234,4 +234,25 @@ function GunRig.release(rig: Rig, grip: Motor6D?)
 	end
 end
 
+function GunRig.poseHands(rig: Rig, torso: CFrame, right: CFrame, left: CFrame)
+	for side, limb in { [1] = rig.right, [-1] = rig.left } do
+		local hand = if side == 1 then right else left
+		solveArm(
+			limb,
+			torso,
+			hand * limb.wrist.c1.Position,
+			torso:VectorToWorldSpace(Vector3.new(side * 0.48, -0.78, 0.22)),
+			hand
+		)
+	end
+end
+function GunRig.releaseHands(rig: Rig)
+	for _, limb in { rig.right, rig.left } do
+		for _, jointInfo in { limb.shoulder, limb.elbow, limb.wrist } do
+			if jointInfo.object.Parent then
+				jointInfo.object.Transform = CFrame.identity
+			end
+		end
+	end
+end
 return GunRig

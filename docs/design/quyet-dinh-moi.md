@@ -243,3 +243,11 @@ Chốt phạm vi Inspect. [Vị trí nút và thẻ tương tác](../demos/GD4-t
 > trong quá trình làm hình như có lúc quên xóa rbxl cũ, dư thừa, rác, vì tôi thấy có lúc nó chạy mấy cái liền, ( trừ trường hợp cần test song song thì ko cần xóa )
 
 Kết thúc mỗi lần thử thì đóng bản QA và dọn tệp tạm của phiên đó. Chỉ mở nhiều bản khi cần kiểm song song.
+
+### CX-073 · Tay của nhân vật khi Inspect
+
+> tiếp tục kiểm tra góc nhìn người chơi thứ 2 và hoàn thiện các hiệu ứng Inspect còn thiếu
+
+> sửa lại tay phải là tay của người chơi chứ, 2 cái tay trong inspect là lúc làm mẫu bên ngoài thôi. giờ ta tích hợp nó vào game thì phải chỉnh sửa lại cho nó phù hợp với model nhân vật của người chơi
+
+Bỏ tay mẫu khỏi game. [Phiếu và ảnh thử](../demos/GD4-tich-hop-15.03-Inspect.md) ghi riêng góc cầm và góc quan sát của 14 món. Giữ Inspect súng theo cơ chế riêng đã duyệt.

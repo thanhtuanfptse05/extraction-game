@@ -528,6 +528,9 @@ end
 local function update(player: Player, dt: number)
 	local character, humanoid, model = find(player)
 	local state: State? = states[player]
+	if character and character:GetAttribute(Attributes.InspectCode) then
+		return
+	end
 	if state and (state.model ~= model or state.character ~= character) then
 		drop(player)
 		state = nil

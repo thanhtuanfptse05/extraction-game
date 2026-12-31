@@ -29,7 +29,9 @@ Dự kiến sửa src/Client/UI/BagInfo, BagScreen, Touch, controller túi và c
 ## Triển khai
 [Khung 14 món](../design/model/khung-do-bac-7.md) xác nhận đã duyệt bản diễn. Dùng GLB và kịch bản đã có. Phạm vi bổ sung gồm bộ chuyển đổi tools/models/bac7, dữ liệu trình diễn, hợp đồng Remote, kiểm tra máy chủ và trình diễn phía client. Không tải asset lên mạng.
 
-## Kết quả Play ngoại tuyến ngày 31/12/2026
+## Kết quả ban đầu tại 5ec1ca47 · 31/12/2026
+
+Ảnh có găng mẫu ở mục này lưu lại mốc trước khi sửa tay. Xem ảnh avatar R15 ở mục tiếp theo.
 
 | Trường hợp | PC tiếng Việt | Mobile tiếng Anh |
 | --- | --- | --- |
@@ -41,3 +43,27 @@ Dự kiến sửa src/Client/UI/BagInfo, BagScreen, Touch, controller túi và c
 - Một EditableMesh mỗi lượt. Dùng màu đỉnh và một phần hiệu ứng hạt, tia. Không tái tạo đầy đủ vật liệu PBR, màn hình, khói và ánh sáng mẫu. Studio có báo lỗi TexturePack khi chạy offline. Ảnh 14 món trong Studio lấy từ PNG 512 px đóng vào ô 112 px, dự phòng ô 40 px. Dùng tools/economy/xuat-icon-studio.py để tái tạo. Clip mẫu 15 Hz và nội suy cập nhật lưới tối đa 30 Hz qua tools/models/bac7/pack_inspect.py.
 - StyLua và Selene đạt. Lune đạt 911/911 trong 114 tệp. Rojo build Base và Raid, check-places đúng vai với 64 dịch vụ mỗi place. Xuất 1.777 khóa. Đã dừng Play, trả giả lập về mặc định và dọn bản QA.
 - Còn kiểm thiết bị thật, quyền EditableMesh trên Dev, ngân sách máy yếu, người chơi thứ hai, đủ góc màn, đổi kiểu nhập và hủy do sát thương. Giữ 15.03 mở ở 86/97. Chưa publish.
+
+## CX-073 · Bổ sung theo yêu cầu của Tuán
+
+Đã duyệt theo bản diễn cấp 7 và yêu cầu tiếp tục. Trong phạm vi 15.03, dùng lại dữ liệu của dien.js, may.js và GLB. Tâm nhìn ở vật đang cầm, màn hiển thị và đèn đổi trạng thái theo thao tác, tia và khói tắt theo nhịp rồi trả tay và súng. Dùng kho giả trong Studio, quan sát cả chủ và người bên cạnh, đo dọn hiệu ứng. Không đổi luật, không publish. Bài học VFX L-20261223-vfx-25cc, 5aed, 5d8d, d1f2. Core không có bài mở.
+
+### Góc nhìn hiện tại
+
+- Tách vị trí và hướng cầm từ bản diễn. Không đóng gói GLB tay mẫu. Góc thứ nhất sao các phần R15 của chính nhân vật vào ViewportFrame và căn theo GripAttachment, WristRigAttachment và khớp khuỷu. Giữ kích thước bàn tay và cẳng tay. Phần bắp tay bản sao được nối dài về ngoài khung khi máy quay lùi xa. Nhân vật trong thế giới giữ nguyên kích thước.
+- Ở góc nhìn người khác, GunRig giải khớp vai, khuỷu và cổ tay trên nhân vật đang cầm. Súng đang cầm tạm ẩn ở máy quan sát. Dừng chỉnh khớp khi hết lượt, hủy hoặc quá khoảng hiển thị. Máy cắt dùng tâm hai cán theo mô hình DC31.
+- Lưới đục chứa thân và màn hình, lưới trong chứa kính và các hạt dùng lại. Tối đa 81 hạt và đoạn tia theo dữ liệu DT31, mỗi phần tử dùng hai tam giác. Quầng, sao, khói và vòng dùng atlas 256 × 192 từ may.js. Màn hình 96 × 64 phát 15 hình/giây. Tấm thép tách theo nhịp cắt. Màu đèn và độ tối nền do kịch bản điều khiển. Dùng đèn cục bộ cho người đứng cạnh, đổi màu chiếu sáng trong ViewportFrame cho chủ.
+- Tạo lại bằng tools/models/bac7/pack_inspect.py với numpy, Pillow, zstandard, three 0.128.0 và @napi-rs/canvas 1.2.1. Dùng tài sản trong kho. Không tải lên Roblox.
+- Studio Raid, iPhone 7 ngang giả lập, dữ liệu giả. 14/14 lượt có lớp hiệu ứng, màu và MeshId của sáu bộ phận tay khớp avatar, kích thước bàn tay và cẳng tay khớp. Hủy xong trả lại HUD và dọn mô hình. Thử đổi màu da trong client QA để kiểm tra lại.
+
+| Thẻ | Bằng chứng ở góc người cầm |
+| --- | --- |
+| Vương miện | [Màu gốc](bang-chung/GD4-15.03-UI/RCrown73.jpg) và [đổi màu tay thử](bang-chung/GD4-15.03-UI/SkinR1573.jpg) |
+| Màn hình | [Bản đồ](bang-chung/GD4-15.03-UI/RMap73.jpg), [nhịp tim](bang-chung/GD4-15.03-UI/RPulse73.jpg), [mắt robot](bang-chung/GD4-15.03-UI/RFace73.jpg), [radar](bang-chung/GD4-15.03-UI/RRadar73.jpg) |
+| Máy cắt và bình | [Tia laser, mức năng lượng và bia](bang-chung/GD4-15.03-UI/LaserR1573.jpg), [khói](bang-chung/GD4-15.03-UI/RSmoke73.jpg) |
+
+### Kiểm hai người và giới hạn
+
+- ĐẠT trong Studio Raid với StudioTestService, một máy chủ và hai client riêng, không lưu. Người cầm kích hoạt bằng UID trong túi thử. Client còn lại ghi 14/14 lần thấy InspectDisplay, InspectEffects, tay thật không bị ẩn và không mở ViewportFrame góc thứ nhất. Sau mỗi lượt hủy hoặc hết giờ đều dọn mô hình. Xem ảnh client thứ hai [cầm thỏi vàng](bang-chung/GD4-15.03-UI/ObserverGold73.jpg) và [máy cắt](bang-chung/GD4-15.03-UI/ObserverLaser73.jpg).
+- Kiểm gói dữ liệu đọc trọn 1.967 khung, 67 kênh màu đèn và 5 màn hình động. Tạo lại dữ liệu cho cùng mã băm. StyLua, Selene, git diff --check đạt. Lune 911/911 trong 114 tệp, hai build đúng vai và 64 dịch vụ mỗi nơi. Xuất 1.777 khóa. Đã đóng phiên và dọn bản QA.
+- CHƯA ĐO trên điện thoại thật, avatar tỉ lệ cực đoan, quần áo nhiều lớp hoặc Dev có quyền mesh và ảnh. Chưa kiểm từng va chạm bàn tay trong mọi khung. Bàn tay liền khối R15 không có hoạt ảnh từng ngón. Màu đỉnh, lớp kính, đèn và quầng là cách biểu diễn trong Roblox, có thể khác phản xạ PBR và hòa sáng của bản web. Studio vẫn ghi lỗi TexturePack khi thử ngoại tuyến. Nhóm 15.03 còn mở. Chưa publish.

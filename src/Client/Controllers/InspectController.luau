@@ -7,6 +7,7 @@ local Attributes = require(Shared.Contracts.Attributes)
 local Times = require(Shared.Config.InspectTimes)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Util.Net)
+local Hands = require(script.Parent.Parent.InspectHands)
 local Rig = require(script.Parent.Parent.InspectRig)
 local Camera = require(script.Parent.CameraController)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -17,7 +18,12 @@ local loading: { [Model]: boolean } = {}
 local rejected: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local function load(model: Model, code: string, started: number)
 	local scene = Rig.new()
-	local ok, err = pcall(Rig.load, scene, code)
+	local ok, err = pcall(function()
+		Rig.load(scene, code)
+		if model.Parent and model:GetAttribute(Attributes.InspectStart) == started then
+			scene.hands = Hands.new(model, if model == player.Character then scene.model else nil)
+		end
+	end)
 	loading[model] = nil
 	if not ok then
 		rejected[model] = started
@@ -33,16 +39,12 @@ local function load(model: Model, code: string, started: number)
 	scene.started = started
 	if model ~= player.Character then
 		local held = model:FindFirstChild("HeldItem")
-		for _, part in model:GetDescendants() do
-			if
-				part:IsA("BasePart")
-				and (
-					(held and part:IsDescendantOf(held))
-					or (part.Parent == model and (part.Name:match("Arm$") or part.Name:match("Hand$")))
-				)
-			then
-				scene.hidden[part] = part.LocalTransparencyModifier
-				part.LocalTransparencyModifier = 1
+		if held then
+			for _, part in held:GetDescendants() do
+				if part:IsA("BasePart") then
+					scene.hidden[part] = part.LocalTransparencyModifier
+					part.LocalTransparencyModifier = 1
+				end
 			end
 		end
 	end
@@ -138,7 +140,7 @@ function Controller:Start()
 				end
 				continue
 			end
-			local base = root.CFrame * CFrame.new(0, 1, -1.5)
+			local base = root.CFrame * CFrame.new(0, 0.5, -1.25)
 			if mine then
 				if owner ~= model then
 					owner = model
@@ -159,6 +161,11 @@ function Controller:Start()
 				base = CFrame.identity
 			end
 			Rig.play(scene, base, now - started, mine)
+			if mine then
+				view.BackgroundColor3 = Color3.fromHex("101722")
+				view.BackgroundTransparency = math.clamp(scene.dim or 1, 0.45, 1)
+				view.LightColor = scene.tint or Color3.new(1, 1, 1)
+			end
 			scene.model.Parent = if mine then view else workspace
 		end
 	end)

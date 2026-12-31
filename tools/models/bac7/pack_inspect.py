@@ -1,5 +1,5 @@
 """Bake repo GLB meshes and approved performance scripts into local Roblox buffers.
-Requires numpy, Pillow, zstandard and Node with three@0.128.0. Run at repository root.
+Requires numpy, Pillow, zstandard and Node with three@0.128.0 and @napi-rs/canvas@1.2.1. Run at repository root.
 """
 import io,json,struct,subprocess,base64
 from pathlib import Path
@@ -9,6 +9,7 @@ import zstandard
 dst=Path('src/Client/InspectData')
 dst.mkdir(exist_ok=True)
 rigs={}
+emitters={}
 def save(name,data):
     raw=base64.b64encode(zstandard.ZstdCompressor(level=12).compress(data)).decode()
     lines=',\n'.join('\t"'+raw[i:i+6000]+'"' for i in range(0,len(raw),6000))
@@ -17,6 +18,7 @@ def pack(fmt,*args):return struct.pack('<'+fmt,*args)
 def vec(v):return [v[0],-v[2],v[1]]
 for file in sorted(Path('assets/source/do-bac-7').glob('*.glb')):
     code=file.stem.split('-')[0]
+    if code=='tay':continue
     raw=file.read_bytes()
     end=20+struct.unpack_from('<I',raw,12)[0]
     gl=json.loads(raw[20:end])
@@ -33,6 +35,7 @@ for file in sorted(Path('assets/source/do-bac-7').glob('*.glb')):
     joints=rigs[code]={n['name'][5:]:dict(pos=vec(n.get('translation',[0]*3)),axis=n.get('extras',{}).get('truc',[0,0,1]),parent=parent.get(i)) for i,n in enumerate(nodes) if n['name'].startswith('Khop_')}
     groups={n:[] for n in joints}
     texture=None
+    lights=emitters[code]=[]
     for i,n in enumerate(nodes):
         if 'mesh' not in n:continue
         assert not set(n)&{'rotation','translation','scale'}
@@ -50,7 +53,17 @@ for file in sorted(Path('assets/source/do-bac-7').glob('*.glb')):
                 colors=texture[uv[:,1],uv[:,0]]
             else:
                 colors=np.tile(list(bytes.fromhex(name.split('_')[-1][:6])),(len(pos),1))
-            groups[parent[i]].append((pos,colors,tri))
+            tag=np.zeros((len(pos),3),dtype='uint8')
+            if name.startswith('sang_'):
+                lights.append((n['name'],colors[0]))
+                tag[:,0]=len(lights)
+            elif name.startswith('man_'):
+                tag[:,0]=255
+                tag[:,1:]=np.rint(acc(attrs['TEXCOORD_0'])*255).clip(0,255)
+                colors[:]=255
+            elif name.startswith('kinh_'):
+                tag[:,0]=254
+            groups[parent[i]].append((pos,np.hstack([colors,tag]),tri))
     blob=bytearray(pack('B',len(groups)))
     for parts in groups.values():
         vertices=[];faces=[];offset=0
@@ -61,18 +74,47 @@ for file in sorted(Path('assets/source/do-bac-7').glob('*.glb')):
         blob+=pack('HH',offset,sum(map(len,faces))//6)+b''.join(vertices+faces)
     save(code,blob)
 result=json.loads(subprocess.check_output(['node','tools/models/bac7/sample.cjs'],input=json.dumps(rigs).encode()))
+save('FxAtlas',base64.b64decode(result.pop('atlas')))
 durations={}
 for id,clip in result.items():
     durations[id]=clip['duration']
-    buf=bytearray()
+    lights=emitters[id]
+    peak=max(len(x['fx']) for x in clip['frames'])
+    screen=clip['frames'][0]['display'] is not None
+    assert screen==(id in {'tb24','tb25','gd29','yt27','dc31'}),id
+    assert 0<peak<=81,id
+    buf=bytearray(pack('BBB',len(lights),peak,screen))
+    screens=bytearray()
     for frame in clip['frames']:
+        assert len(frame['transforms'])==len(rigs[id])+2,id
+        assert (frame['display'] is not None)==screen,id
         buf+=pack('6f',*frame['c'])
         for transform in frame['transforms']:
             assert np.isfinite(transform).all()
             buf+=pack('10h',*np.rint(np.array(transform)*3000).astype(int).clip(-32767,32767))
+        if frame['display']:
+            rgba=np.frombuffer(base64.b64decode(frame['display']),dtype='u1').reshape(-1,4).copy()
+            rgba[:,:3]&=248
+            screens+=rgba.tobytes()
+        for name,base in lights:
+            value,color=frame['glow'].get(name,frame['glow'].get(name.split('_')[0]+'_Sang',[1,None]))
+            rgb=list(bytes.fromhex(color[1:])) if color else base
+            buf+=np.clip(np.array(rgb)*np.sqrt(1.7*value+.06),0,255).astype('u1').tobytes()
+        pos,color,power=frame['light']
+        buf+=pack('5f',frame['dim'],*pos,power)+bytes.fromhex(color[1:])
+        buf+=pack('B',len(frame['targets']))
+        for target in frame['targets']:
+            buf+=pack('B7f',*target)
         buf+=pack('B',len(frame['fx']))
-        for p,s,color,a,*end in frame['fx']:
-            buf+=pack('8f',*p,*(end[0] if end else p),s,a)+bytes.fromhex(color[1:7])
+        for p,s,color,a,kind,angle,gain,*end in frame['fx']:
+            rgb=np.array(list(bytes.fromhex(color[1:7])))*np.sqrt(gain)
+            buf+=pack('B9f',kind,*p,*(end[0] if end else p),s,a,angle)+np.clip(rgb,0,255).astype('u1').tobytes()
+    if screen:
+        stride=96*64*4
+        assert len(screens)==len(clip['frames'])*stride,id
+        assert any(screens[i:i+stride]!=screens[:stride] for i in range(stride,len(screens),stride)),id
+        save(id+'Screen',screens)
+    print(id,peak,len(lights))
     save(id+'Clip',buf)
     print(id,len(clip['frames']),len(buf))
 assert len(result)==14
