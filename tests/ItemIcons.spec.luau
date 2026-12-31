@@ -3,7 +3,18 @@ local items = require("../src/Shared/Data/Items")
 local index = require("../src/Client/UI/IconPixels")
 local expand = require("../src/Client/UI/ExpandThumbnail")
 
+local decode = require("../src/Client/UI/DecodeIcon")
+
 return function(t)
+	t.test("Icon deltas wrap each color independently and preserve hidden RGB", function()
+		-- RGB-G planes, green, blue-green, alpha. Second pixel crosses byte boundaries.
+		local data = buffer.fromstring(string.char(2, 253, 254, 3, 255, 3, 255, 1))
+		local rgba = decode("D", data, 2)
+		t.eq(buffer.tostring(rgba), string.char(0, 254, 253, 255, 0, 1, 3, 0))
+		t.eq(decode("R", rgba, 2), rgba)
+		t.eq(pcall(decode, "D", data, 3), false)
+		t.eq(pcall(decode, "?", data, 2), false)
+	end)
 	t.test("Trade palette preserves RGB order and independent edge coverage", function()
 		local data = buffer.create(6 + 4)
 		buffer.writeu8(data, 0, 17)

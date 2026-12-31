@@ -5,7 +5,7 @@ local EncodingService = game:GetService("EncodingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Icons = require(ReplicatedStorage.Shared.Models.Icons)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local expandThumbnail = require(script.Parent.ExpandThumbnail)
+local decodeIcon = require(script.Parent.DecodeIcon)
 local pages = script.Parent.IconPixels
 type Entry = { number | string }
 local index: { [string]: Entry } = require(pages)
@@ -32,11 +32,10 @@ local function decode(entry: Entry): Art?
 		return nil
 	end
 	local data = require(pages[entry[1] :: string])
-	local packed = EncodingService:Base64Decode(buffer.fromstring(data[key]))
-	local raw = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
-	if string.sub(key, 1, 5) == "tray_" or string.sub(key, 1, 6) == "touch_" then
-		raw = expandThumbnail(raw, w * h)
-	end
+	local encoded = data[key]
+	local packed = EncodingService:Base64Decode(buffer.fromstring(string.sub(encoded, 2)))
+	local bytes = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
+	local raw = decodeIcon(string.sub(encoded, 1, 1), bytes, w * h)
 	assert(buffer.len(raw) == w * h * 4, key)
 	image:WritePixelsBuffer(Vector2.zero, size, raw)
 	return { content = Content.fromObject(image), offset = Vector2.zero, size = size }

@@ -347,3 +347,7 @@ Tiếp tục thử trên khay Trade. Chưa nghiệm thu ảnh mới.
 > thôi bỏ phần làm ảnh hết mờ đi, giữ cái làm tối ưu thôi
 
 Giữ nén bảng màu và kênh alpha riêng trên ảnh khay CX-077. Dừng thử tăng nét.
+
+## CX-080 · Duyệt CX-079 và tối ưu dung lượng kho icon
+
+> oke duyệt, giờ áp dụng phần tối ưu dung lượng này cho toàn bộ icon trong game đi, giữ nguyên hình ảnh như hiện tại nhé.
