@@ -1,0 +1,126 @@
+{
+  "leave": [
+    [
+      "down",
+      "down",
+      "up"
+    ],
+    [
+      "dead",
+      "dead",
+      "dead"
+    ],
+    [
+      {
+        "id": "C",
+        "kind": "dead",
+        "reason": "left"
+      },
+      {
+        "id": "A",
+        "kind": "dead",
+        "reason": "mates_gone"
+      },
+      {
+        "id": "B",
+        "kind": "dead",
+        "reason": "mates_gone"
+      }
+    ]
+  ],
+  "zero": [
+    [
+      "down",
+      "down",
+      "up"
+    ],
+    [
+      "dead",
+      "dead",
+      "dead"
+    ],
+    [
+      {
+        "id": "C",
+        "kind": "dead",
+        "reason": "alone"
+      },
+      {
+        "id": "A",
+        "kind": "dead",
+        "reason": "mates_gone"
+      },
+      {
+        "id": "B",
+        "kind": "dead",
+        "reason": "mates_gone"
+      }
+    ]
+  ],
+  "death": [
+    [
+      "down",
+      "down",
+      "up"
+    ],
+    [
+      "dead",
+      "dead",
+      "dead"
+    ],
+    [
+      {
+        "id": "C",
+        "kind": "dead",
+        "reason": "killed"
+      },
+      {
+        "id": "A",
+        "kind": "dead",
+        "reason": "mates_gone"
+      },
+      {
+        "id": "B",
+        "kind": "dead",
+        "reason": "mates_gone"
+      }
+    ]
+  ],
+  "revive": [
+    [
+      "down",
+      "down",
+      "up"
+    ],
+    [
+      "up",
+      "up",
+      "up"
+    ],
+    []
+  ],
+  "extract": [
+    [
+      "down",
+      "down",
+      "up"
+    ],
+    [
+      "dead",
+      "dead",
+      "out"
+    ],
+    [
+      {
+        "id": "A",
+        "kind": "dead",
+        "reason": "mates_gone"
+      },
+      {
+        "id": "B",
+        "kind": "dead",
+        "reason": "mates_gone"
+      }
+    ]
+  ]
+}
