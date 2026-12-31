@@ -1,6 +1,6 @@
 # Tiến độ tích hợp Extraction Game
 
-[CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Giảm tương phản chi tiết riêng 20 súng sau e5df52ad. Chờ duyệt súng, Raid và shop ba khung.
+[CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Tuán chốt bộ 92. Đã tích hợp 20 súng chỉ góc ngang sau 4cc9867c. Chờ duyệt Raid, shop ba khung và kiểm máy thật.
 
 [CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Tuán đã duyệt bản vẽ. Đã triển khai thẻ PC và mobile, nút mắt cho súng đang cầm và Xem kỹ cho 14 món sưu tầm cấp 7. Camera Inspect dùng tay khối đồng nhất theo màu từng tay. 9.835 mẫu của 14 món trùng tư thế trên 5 cấu hình. Tuán duyệt kiểu tay và Inspect súng cả có lẫn không phụ kiện. Đã kiểm phụ kiện 20 khẩu trên PC và giả lập iPhone 7, 327 cấu hình mỗi bên. Sửa ẩn băng AUG và vị trí tay khi cầm băng. Mốc trước, hai client Raid đã kiểm hiện và dọn đủ 14 món với người cầm R6 và R15. 912/912 bài đạt. Giữ 15.03 mở chờ Tuán duyệt góc người đứng cạnh (40/40 PC, 40/40 HUD cảm ứng trong Studio) và kiểm thiết bị thật. Chưa publish.
 

@@ -64,7 +64,7 @@ for d in defs:
     if d.get("code"):
         aliases[d["code"]] = key
     if d["kind"]=="gun":
-        aliases[name+"_wide"] = name+"_wide"
+        aliases[name+"_wide"] = name
 for key in files:
     if key.startswith("ui_"):
         aliases[key] = key
@@ -73,6 +73,7 @@ assert len(mapping)==538
 Path("build/map79.json").write_text(json.dumps(mapping, indent=2))
 keys = sorted(set(aliases.values()))
 keys += ["small_" + k for k in keys if not k.startswith("ui_")]
+aliases.update({"small_"+k:"small_"+v for k,v in aliases.items() if k.endswith("_wide")})
 raw = []
 sizes = []
 for variant in keys:
@@ -80,8 +81,8 @@ for variant in keys:
     with Image.open(files[key]) as im:
         assert im.size==(512,512) or key.startswith("ui_"), key
         im = im.convert("RGBA")
-        wide = key.endswith("_wide")
-        size = 256 if wide else 160 if key.startswith("wpn_") else 128 if key.startswith("ui_") else 208
+        wide = key.startswith("wpn_")
+        size = 256 if wide else 128 if key.startswith("ui_") else 208
         if variant != key:
             size = 144 if wide else 64
         im = prepare(im, key, size)

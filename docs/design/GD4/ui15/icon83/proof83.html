@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#ebe8df;color:#242638;font:600 18px Segoe UI;padding:24px}header{font-size:23px;margin-bottom:18px}span{float:right;font-size:16px;color:#5c5b69;line-height:32px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{background:#fff;border:3px solid #282938;border-radius:13px;display:grid;justify-items:center;box-shadow:0 4px #c9c5bc;padding:5px 0 12px}canvas{width:260px;height:156px}footer{display:flex;justify-content:space-around;align-items:center}footer canvas{width:114px;height:74px;background:#fff;border:2px solid #262838;border-radius:9px;padding:5px}h4{margin:20px 0 10px;font-size:16px}
+</style><header><span>6 MẪU</span>Icon súng · Góc ngang</header><main></main><h4>Xem ở chiều rộng 100 px</h4><footer></footer>
+<script src="../../../../../build/guns83.js"></script>
+<script>
+const ramps=[['17172b','25243e','343254','484766','716e90','8987a1'],['371e2b','562622','81351f','9a4825','be6635','e49a56'],['151629','201f37','292843','373554','555375','8d8ba8'],['181829','292843','3e3b61','555277','757396','aaa6c3']].map(p=>p.map(h=>parseInt(h,16)))
+function draw(key){
+const W=1040,H=624,c=document.createElement('canvas');c.width=W;c.height=H
+const ctx=c.getContext('2d'),im=ctx.createImageData(W,H),px=im.data,Z=new Float32Array(W*H).fill(-1e5),C=new Uint32Array(W*H),parts=guns[key]
+let l=1e6,r=-l,t=l,b=-l
+for(let [,v] of parts)for(let [z,x,y] of v){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,-y);b=Math.max(b,-y)}
+let scale=Math.min((W-86)/(r-l),(H-70)/(b-t))
+for(let [mat,vs,tris] of parts){
+let V=vs.map(([z,x,y])=>[(x-(l+r)/2)*scale+W/2,(-y-(t+b)/2)*scale+H/2,z*scale])
+for(let [i,j,k] of tris){
+let [a,d,g]=V[i],[u,v,w]=V[j],[q,s,h]=V[k],bx=u-a,by=v-d,bz=w-g,cx=q-a,cy=s-d,cz=h-g
+let D=bx*cy-by*cx;if(Math.abs(D)<.001)continue
+let nx=by*cz-bz*cy,ny=bz*cx-bx*cz,shade=(-.33*nx-.86*ny+.32*D)*Math.sign(D)/Math.hypot(nx,ny,D)
+let color=ramps[mat][shade<-.38?0:shade<.09?1:shade<.46?2:shade<.74?3:shade<.91?4:5]
+for(let y=Math.ceil(Math.min(d,v,s));y<=Math.max(d,v,s);y++)for(let x=Math.ceil(Math.min(a,u,q));x<=Math.max(a,u,q);x++){
+let f=((x-a)*cy-(y-d)*cx)/D,e=((y-d)*bx-(x-a)*by)/D;if(f<-.00001||e<-.00001||e+f>1.00001)continue
+let z=g+bz*f+cz*e,p=y*W+x;if(z>Z[p]){Z[p]=z;C[p]=color}
+}
+}}
+let ring=new Uint8Array(W*H)
+for(let p=0;p<C.length;p++)if(C[p]&&(!C[p+1]||!C[p-1]||!C[p-W]||!C[p+W]))for(let y=-10;y<=10;y++)for(let x=-10;x<=10;x++)if(x*x+y*y<=100)ring[p+y*W+x]=1
+for(let p=0;p<C.length;p++){
+let val=C[p];if(!val&&!ring[p])continue
+if(!val)val=0x1c1d33
+else if([3,-3,3*W,-3*W].some(o=>Z[p]-Z[p+o]>16))val=0x202038
+px.set([val>>16,(val>>8)&255,val&255,255],p*4)}
+ctx.putImageData(im,0,0);return c}
+for(let [i,key] of Object.keys(guns).entries()){
+let c=draw(key),a=document.createElement('article');a.append(c,['AK-47','M4A1','Glock 17','Colt Python','Remington 870','MP5'][i]);document.querySelector('main').append(a)
+let m=document.createElement('canvas');m.width=100;m.height=60;let ctx=m.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(c,0,0,100,60);document.querySelector('footer').append(m)}
+</script>

@@ -1,6 +1,6 @@
 # 15.03 · CX-074 · Icon 2D cho súng, phụ kiện và vật phẩm thiếu ảnh
 
-**Đã duyệt phạm vi · Đã duyệt mẫu · Đã duyệt bộ icon · Chờ duyệt sắc độ súng, Raid và cửa hàng** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
+**Đã duyệt phạm vi · Đã duyệt mẫu · Đã duyệt bộ icon · Đã duyệt 20 súng ngang · Chờ duyệt Raid và cửa hàng** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
 
 ## 31/12 · Sau e5df52ad · Chờ duyệt tương phản súng
 
@@ -99,3 +99,33 @@ python tools/icons/compose79.py
 python tools/economy/xuat-icon-studio.py
 python tools/icons/review79.py
 ```
+
+## 31/12 · Mẫu màu theo ảnh Tuán gửi · Chờ duyệt
+
+[6 khẩu ngang, có hàng 100 px](../design/GD4/ui15/icon83/mau-ngang.png). Dùng mesh và vị trí lắp của game, tô mảng kim loại tím than và gỗ nâu ấm. Chưa đổi dữ liệu game. Tái tạo từ gốc repo với build/all79.json của sample79, chạy Blender nền với geometry83.py trong thư mục mẫu, rồi mở proof83.html ở 980 × 640.
+
+## 31/12 · Đổi bảng màu · Chờ duyệt
+
+Tuán nhận xét bản trước quá tối. So cùng hình khối, góc ngang và hàng 100 px trên [A · Thép xanh](../design/GD4/ui15/icon84/thep-xanh.png) và [B · Thép bạc](../design/GD4/ui15/icon84/thep-bac.png). Mỗi bản có tệp HTML cùng tên dùng chung dữ liệu hình học từ geometry83.py. Chưa thay icon trong game.
+
+## 31/12 · Titan hai tông và gỗ sồi · Chờ duyệt
+
+[6 mẫu và hàng 100 px](../design/GD4/ui15/icon85/titan-soi.png). Chỉ tham khảo màu. Đã so dữ liệu đỉnh và tam giác của cả sáu khẩu với mẫu 83, trùng hoàn toàn. Chạy Blender với geometry85.py từ gốc repo có build/all79.json rồi mở titan-soi.html ở 980 × 640. Chưa thay atlas trong game.
+
+## 31/12 · Kim loại sáng và thép Parkerized · Chờ duyệt
+
+[6 mẫu và hàng 100 px](../design/GD4/ui15/icon86/park.png). Thay xám titan bằng kim loại sáng và thép #525964, giữ bảng màu gỗ và dùng lại hình học của icon85. Mở park.html sau khi chạy geometry85.py. Chưa thay trong game.
+
+## 31/12 · Vẽ lại dáng súng 2D · Chờ duyệt
+[Sáu mẫu và hàng 100 px](../design/GD4/ui15/icon87/mau.png) · [Nguồn SVG trong HTML](../design/GD4/ui15/icon87/mau.html). Vẽ riêng dáng từng khẩu thay cho chiếu trực tiếp mesh. Dùng bảng màu tham chiếu mới. Chưa thay icon trong game.
+31/12 · [Mẫu 87](../design/GD4/ui15/icon87/sample.png) · [Nguồn SVG](../design/GD4/ui15/icon87/sample.html) · Vẽ lại đường bao theo đặc trưng từng khẩu. Kiểm bản xem trước 100 px trên trình duyệt. Chờ duyệt trước khi tích hợp.
+Mẫu AK riêng [lớn](../design/GD4/ui15/icon88/ak.png) và [100 px](../design/GD4/ui15/icon88/ak100.png). Dùng build/guns85.js do geometry85.py xuất, chạy node docs/design/GD4/ui15/icon88/render.cjs từ gốc dự án. Chờ duyệt.
+AK · [Tô theo vật liệu](../design/GD4/ui15/icon89/ak320.png) giữ hình mẫu 88. Chạy node docs/design/GD4/ui15/icon89/render.cjs với cùng dữ liệu hình học. Chờ duyệt màu.
+Mẫu 90 dùng cùng nền Parkerized cho thân, nòng và cụm nối. [Xem 320 px](../design/GD4/ui15/icon90/ak320.png). Chạy node docs/design/GD4/ui15/icon90/render.cjs với build/guns85.js.
+AK 91 · Chiếu trực giao dọc trục X, không xoay model. [320 px](../design/GD4/ui15/icon91/ak320.png) · [100 px](../design/GD4/ui15/icon91/ak100.png). Từ gốc repo với build/all79.json, chạy Blender nền với geometry91.py rồi chạy render.cjs trong thư mục icon91 bằng Node.
+
+## 31/12 · Bộ 92 · Đã duyệt và tích hợp
+
+[20 khẩu](../design/GD4/ui15/icon92/proof.png) · [Ô nhỏ](../design/GD4/ui15/icon92/compact.png). Giữ quy trình bộ 82, dùng camera trực giao ngang trục X, không xoay model. Pha màu tham khảo trên vật liệu gốc. Giữ màu đặc trưng AUG, AWM, SCAR-L. 20 PNG trong suốt đều có lề. Bảng mẫu được duyệt. Từ gốc dự án với build/all79.json chạy Blender nền với profile.py rồi chạy compose.py và sheet.py của icon92. Mở proof.html 1280 × 416 và compact.html 620 × 224.
+
+Sau khi Tuán chốt, chép 20 wpn_*.png từ icon92 vào assets/export/icons/cx074 và chạy python tools/icons/pack79.py. Mỗi khẩu chỉ có một góc, hai cỡ 144 và 256 px. Khóa _wide trỏ về cùng dữ liệu. 538 ID, 984 ảnh. Chạy 914/914 test, StyLua, Selene, build Base và Raid đúng vai, xuất 1.777 khóa. Studio Base cô lập, thử shop và thanh vũ khí với dữ liệu giả, 20 khẩu trên mỗi cấu hình. [PC](../design/GD4/ui15/icon92/ShopPC.jpg) · [iPhone 7](../design/GD4/ui15/icon92/ShopPhone7.jpg) · [iPhone 17 Pro](../design/GD4/ui15/icon92/ShopPhone17.jpg). Chưa thử máy thật hoặc publish.

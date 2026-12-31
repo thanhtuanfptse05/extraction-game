@@ -309,3 +309,11 @@ Chờ Tuán nghiệm thu bộ đầy đủ.
 ## 31/12/2026 · CX-074 · Tương phản chi tiết súng
 
 > giảm chút tăng tương phản chi tiết bên trong mấy khẩu súng xuống, nó bị cảm giác lạc quẻ, không giống phong cách của mấy icon khác ý, xem kỹ lại, phân tích tại sao như thế và sửa
+
+## 31/12 · CX-074 · Dáng icon súng
+
+> sửa lại, với cả là tôi bảo là cái hình dáng, chi tiết các thứ ko cần giống hệt model nhưng mà lên icon nó trông ko giống khẩu súng luôn.
+31/12 · CX-074 · Tuán nói “thôi tạo lại như cái đợt trước đi, nhưng sẽ ko có bản góc nghiêng từ trên xuống, chỉ góc ngang thôi, và chỉ tham khảo phong cách màu sắc của ảnh mẫu kia tôi gửi, chỉ tham khảo phong cách màu sắc.”
+31/12 · CX-074 · Tuán chỉ rõ bộ cũ bằng ảnh gồm 20 súng, hàng vật liệu và 4 hàng ngang. “thôi tạo lại như cái đợt trước đi, nhưng sẽ ko có bản góc nghiêng từ trên xuống, chỉ góc ngang thôi, và chỉ tham khảo phong cách màu sắc của ảnh mẫu kia tôi gửi, chỉ tham khảo phong cách màu sắc.”
+
+31/12 · CX-074 · Tuán duyệt bộ 92 gồm 20 khẩu chỉ góc ngang bằng lời “chốt”.

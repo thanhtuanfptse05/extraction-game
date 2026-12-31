@@ -10,16 +10,19 @@ return function(t)
 				continue
 			end
 			local row = index[id]
-			t.ok(row and row[3] >= 128 and row[4] >= 128, id)
+			t.ok(row and row[3] >= 128 and row[4] >= (if def.kind == "gun" then 32 else 128), id)
 			local small = index["small_" .. row[2]]
-			t.eq(small[3], 64)
+			t.eq(small[3], if def.kind == "gun" then 144 else 64)
 			local page = require("../src/Client/UI/IconPixels/" .. row[1])
 			t.ok(page[row[2]] and #page[row[2]] > 0, id)
 			if def.kind == "gun" or def.kind == "attachment" then
 				t.eq(row[2], id)
 			end
 			if def.kind == "gun" then
-				t.eq(index[id .. "_wide"][3], 256)
+				t.eq(row[3], 256)
+				t.ok(row[3] > row[4] and small[3] > small[4] and small[4] >= 20, id)
+				t.eq(index[id .. "_wide"][2], id)
+				t.eq(index["small_" .. id .. "_wide"][2], small[2])
 			end
 		end
 	end)

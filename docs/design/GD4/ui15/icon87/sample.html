@@ -1,0 +1,99 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#edeae2;color:#242935;font:600 19px "Segoe UI"}header{font-size:24px;margin-bottom:17px}small{float:right;font-size:16px;color:#696b6e;line-height:32px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article,footer div{background:white;text-align:center;border:2px solid #383d47;border-radius:12px;box-shadow:0 3px #cbc8c0}article{padding:5px 0 14px}svg{display:block;margin:auto}footer{display:flex;justify-content:space-between}footer div{padding:6px 18px}p{font-size:16px;margin:20px 0 10px}</style>
+<header>Thép Parkerized · Gỗ sồi tự nhiên<small>6 MẪU ICON 2D</small></header><main></main><p>Thu nhỏ · 100 px</p><footer></footer>
+<script>
+const ink='#1a1c22',dark='#2d313a',s='#565c66',light='#aeb6bf',oak='#a06634'
+function art(i){
+let out='',id='x'+i
+for(let [key,colors] of Object.entries({m:['909aa7','747d8a','565c66','414753'],b:['565c66','424854','383d47','2d313a'],w:['deaa6c','c48446','a06634','804724'],c:['676e79','424855','535965','2d313a']})){
+out+='<linearGradient id="'+id+key+'" x2="0" y2="1">'+colors.map((v,j)=>'<stop offset="'+[0,.23,.69,1][j]+'" stop-color="#'+v+'"/>').join('')+'</linearGradient>'}
+function P(d,f='b',w=3.5,c=ink){out+='<path d="'+d+'" fill="'+(f.length==1?'url(#'+id+f+')':f)+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function L(d,c=ink,w=2){P(d,'none',w,c)}
+function R(x,y,a,h,f='b',r=3,w=3){P('M'+(x+r)+' '+y+'h'+(a-2*r)+'q'+r+' 0 '+r+' '+r+'v'+(h-2*r)+'q0 '+r+' -'+r+' '+r+'h-'+(a-2*r)+'q-'+r+' 0 -'+r+' -'+r+'v-'+(h-2*r)+'q0 -'+r+' '+r+' -'+r+'Z',f,w)}
+function pin(x,y){out+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#323640" stroke="#949ca6" stroke-width=".9"/>'}
+function ribs(x,y,n,dx,h,k=0){for(let j=0;j<n;j++){let a=x+j*dx;L('M'+a+' '+y+'l'+k+' '+h,'#252832',1.6);L('M'+(a+2)+' '+y+'l'+k+' '+h,'#848b94',1)}}
+function guard(x,y){out+='<g transform="translate('+x+' '+y+')">';P('M0 0H36L32 15Q29 20 24 20H8Q1 20 0 14Z','white',4);L('M17 1Q12 9 20 13',ink,4);out+='</g>'}
+function stock(y){out+='<g transform="translate(0 '+y+')">';P('M19 0H66L77 5L106 -3L109 17Q96 15 77 20L21 39Q16 40 16 34V5Z','w');P('M16 1H23V38H17Z','b',2);L('M26 6H62L76 11L98 5','#e3ab70',2);L('M26 27Q63 16 35 13M27 32L73 16M31 21Q43 17 27 16','#87502d',1.4);out+='</g>'}
+if(i==0){
+stock(53);guard(121,72)
+P('M107 70L94 104Q94 108 110 108L126 74Z','w')
+P('M153 74Q157 108 186 136L207 119Q184 99 182 71Z','b')
+for(let a of [161,168,175])L('M'+a+' 81q4 21 24 42','#737b88',2)
+L('M185 130L202 117',ink,3)
+R(199,54,119,12);R(307,52,14,16)
+P('M241 55L260 55L270 61H295L298 41H304V64H241Z')
+P('M249 45H263L278 57H267L257 52H249Z','m',2.5)
+R(197,40,60,17,'w',5);R(196,53,63,17,'w',4)
+L('M205 59H247','#db9a57');L('M212 53h7m12 0h7',ink,4)
+P('M96 55L108 41H170L176 37H197L200 48V69H185V79H97Z','m')
+P('M99 56H183L186 44H202V69H185V78H99Z','c',2)
+L('M106 51H173',light);L('M122 68L150 59H171',ink,5);L('M122 67L150 58H169','#858e9c',2)
+pin(106,66);pin(176,66);R(165,34,24,7,'b',2,2)
+}
+if(i==1||i==5){
+let mp=i==5
+guard(127,mp?84:78)
+P('M116 74L98 112L118 120L136 82Z','b');L('M112 103l9 -19','#676e79',3)
+if(mp){
+R(27,57,103,10);P('M21 46H34L39 58L33 96L19 99L17 52Z')
+P('M169 76Q171 108 185 136L201 129Q190 107 188 74Z','c');L('M178 88Q180 107 190 128','#939ca6')
+R(219,53,101,13);R(305,50,10,19)
+P('M266 55V44H276L280 54H291V43Q296 33 301 43V60Z')
+P('M102 54L110 47H245V73H198L192 89H116L109 76H100Z','m')
+P('M111 66H202L193 87H114Z','b',2)
+R(115,39,16,10);R(145,51,45,8,'b',3,2)
+P('M213 50H277L283 69L217 79H209Z','b')
+L('M219 55H273','#737e89');L('M126 74l12 5',ink,4)
+}else{
+R(54,53,82,15)
+P('M19 51H87L95 64L73 84H57L24 106H18Z')
+P('M27 66H72L54 76H29Z',dark,2);L('M25 57H81','#7b8490');L('M24 75V96',s,3)
+P('M161 75L172 132L201 126L192 74Z','b')
+L('M168 87L176 125L194 121L188 85M172 104L190 100','#767d88',2)
+R(195,54,121,11);R(298,52,23,15)
+P('M251 54L268 32H273V57H267V44L260 56Z')
+P('M106 50H205V68L195 71L193 88L161 93L157 80H110Z','m')
+R(104,46,99,21,'m',5);R(136,52,49,10,'b',3,2)
+L('M142 55h32',light,2);R(114,40,78,7,'b',1,2);ribs(118,40,12,6,5)
+P('M197 49L205 45H251L258 50V68L248 72H198Z','b');ribs(207,50,8,6,17)
+L('M207 56H249','#858e99',1.5);L('M120 70L132 75',ink,4)
+}
+pin(116,60);pin(150,74);pin(184,74)
+}
+if(i==2){
+P('M112 62H207L199 94Q196 100 185 100H131Z','white',5);L('M172 70Q165 83 179 90',ink,6)
+P('M86 49H256L252 70H202L195 75H153L131 137H78Q74 134 80 125L98 82Q104 71 86 69Z','b')
+P('M107 79L139 83L123 128H88Z','#383d47',2)
+ribs(110,89,5,5,30,-11);L('M157 60H238','#747d8a')
+R(79,133,55,9,'b');R(92,26,17,8);R(231,26,10,7)
+P('M83 36L90 31H247L255 38V56H83Z','m')
+L('M89 38H246',light);ribs(95,35,6,5,18,-3);ribs(222,36,4,5,16,-2)
+R(151,32,39,11,'b',3,2);R(127,59,19,6,'c',2,2);pin(154,65)
+}
+if(i==3){
+P('M123 75L191 72Q191 119 157 115Q143 114 135 98Z','white',5)
+L('M161 84Q154 98 168 105',ink,6)
+P('M125 52L112 40H100Q97 33 108 33H120L136 44Z','m')
+P('M111 58L127 48L139 31H201L209 43V78L177 90H131L118 101L93 82Z','m')
+R(187,33,83,28,'m',4);R(190,60,77,12,'c',2)
+P('M235 33L251 25H263V33Z','b',2)
+L('M207 41H265',light,3);R(142,36,61,47,'c',7)
+R(151,40,49,38,'m',6,2);R(159,43,38,9,'b',4,1.4);R(159,65,38,8,'b',4,1.4);L('M155 56H198',light,3)
+P('M108 61Q122 61 131 87Q106 96 109 143L66 144Q57 142 65 121L80 86Q90 65 108 61Z','w')
+L('M73 137Q77 107 97 84M93 138Q91 111 106 95','#8d522c');L('M73 115Q88 70 108 68','#e2a569',3);pin(104,82);pin(89,120);pin(135,66)
+}
+if(i==4){
+out+='<g transform="translate(0 12)">';stock(56);guard(103,79)
+R(154,47,169,12);R(159,61,144,12);R(293,57,11,20)
+P('M301 47l9 -6h6v6Z');P('M95 55L119 46H184V74L144 76L124 85H97Z','m')
+R(138,51,37,10,'b',5,2);L('M106 60H128',light);pin(106,70)
+R(186,58,77,21,'w',6);ribs(196,65,12,5,10);L('M194 62H254','#ebaf75')
+out+='</g>'
+}
+return out}
+for(let [i,name] of ['AK-47','M4A1','Glock 17','Colt Python','Remington 870','MP5'].entries()){
+let item=document.createElement('article'),sm=document.createElement('div')
+let svg='<svg viewBox="0 0 340 160" width="340" height="172" stroke-linecap="round" stroke-linejoin="round">'+art(i)+'</svg>'
+item.innerHTML=svg+name;sm.innerHTML=svg.replace('width="340" height="172"','width="100" height="58"').replaceAll('x'+i,'mini'+i)
+document.querySelector('main').append(item);document.querySelector('footer').append(sm)}
+</script>

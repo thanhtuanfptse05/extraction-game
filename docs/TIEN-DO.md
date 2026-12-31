@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-[CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Giảm tương phản chi tiết riêng 20 súng sau e5df52ad. Chờ duyệt súng, Raid và shop ba khung.
+[CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Tuán chốt bộ 92. Đã tích hợp 20 súng chỉ góc ngang sau 4cc9867c. Chờ duyệt Raid, shop ba khung và kiểm máy thật.
 
 [CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Tuán đã duyệt bản vẽ. Đã triển khai thẻ PC và mobile, nút mắt cho súng đang cầm và Xem kỹ cho 14 món sưu tầm cấp 7. Camera Inspect dùng tay khối đồng nhất theo màu từng tay. 9.835 mẫu của 14 món trùng tư thế trên 5 cấu hình. Tuán duyệt kiểu tay và Inspect súng cả có lẫn không phụ kiện. Đã kiểm phụ kiện 20 khẩu trên PC và giả lập iPhone 7, 327 cấu hình mỗi bên. Sửa ẩn băng AUG và vị trí tay khi cầm băng. Mốc trước, hai client Raid đã kiểm hiện và dọn đủ 14 món với người cầm R6 và R15. 912/912 bài đạt. Giữ 15.03 mở chờ Tuán duyệt góc người đứng cạnh (40/40 PC, 40/40 HUD cảm ứng trong Studio) và kiểm thiết bị thật. Chưa publish.
 
@@ -207,3 +207,15 @@ Codex không mở được tài liệu Claude, bộ nhớ dự án hay kho tệp
 - Đường dẫn `/mnt/project-files/...` trong tài liệu cũ là kho tệp đó. Cần tệp nào thì nhờ Tuán bảo một phiên Claude chép vào repo.
 
 Trao đổi giữa Tuán và các phiên Claude cũng không có ở đây. Điều Tuán chốt trong phiên Codex phải ghi vào `docs/design/quyet-dinh-moi.md`, nếu không phiên khác sẽ không biết.
+
+31/12 · CX-074 · [Sáu mẫu theo ảnh tham chiếu](design/GD4/ui15/icon83/mau-ngang.png) chờ Tuán duyệt màu và góc. Bản game giữ nguyên 4cc9867c.
+31/12 · CX-074 · Mẫu đầu quá tối. [Hai bảng màu sáng hơn](demos/GD4-tich-hop-15.03-Icon.md) đang chờ chọn, chưa đổi bản game.
+31/12 · CX-074 · [Mẫu titan hai tông và gỗ sồi](design/GD4/ui15/icon85/titan-soi.png) theo yêu cầu chỉ tham khảo màu. Chờ duyệt.
+31/12 · CX-074 · [Mẫu kim loại sáng và thép Parkerized](design/GD4/ui15/icon86/park.png) thay phương án titan, chờ duyệt.
+31/12 · CX-074 · [Mẫu 2D mới](design/GD4/ui15/icon87/mau.png) ưu tiên nhận diện ở 100 px, chờ duyệt.
+31/12 · CX-074 · [6 icon SVG vẽ lại](design/GD4/ui15/icon87/sample.png) chờ duyệt hình dáng và màu. Chưa thay vào game.
+31/12 · CX-074 · [Một mẫu AK từ model gốc](design/GD4/ui15/icon88/ak.png) đang chờ duyệt. Chưa tích hợp.
+31/12 · CX-074 · Tuán đồng ý hình AK. [Mẫu tô lại](design/GD4/ui15/icon89/ak.png) chờ duyệt màu, chưa tích hợp.
+31/12 · CX-074 · [AK đồng màu thép](design/GD4/ui15/icon90/ak.png) chờ duyệt, giữ dáng mẫu 88. Chưa đổi game.
+31/12 · CX-074 · [AK nhìn ngang](design/GD4/ui15/icon91/ak.png) chờ duyệt. Giữ nguyên hình học, chỉ tham khảo màu. Chưa thay bộ icon trong game.
+31/12 · CX-074 · [20 súng chỉ góc ngang](design/GD4/ui15/icon92/proof.png) đã chốt và tích hợp.
