@@ -8,6 +8,7 @@ local Cell = require(script.Parent.Kit.Cell)
 local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 
 local P, R, S = T.Palette, T.Radius, T.Stroke
+local Rim = require(script.Parent.WindowRim)
 local U = {}
 local offset = UDim2.fromOffset
 
@@ -113,29 +114,24 @@ local function chamfer(x: number, y: number, size: number, pad: number, cut: num
 	local v = math.min(y, size - y) - pad
 	return math.max(-u, -v, (cut - u - v) / math.sqrt(2))
 end
-local function notch(w: number, wide: boolean): Paint
-	local n = if wide then 5 else 7
+local function notch(w: number, inset: boolean): Paint
 	return function(x, y)
-		local edge = math.min(15, x, if wide then w - x else 15)
-		local d = (y - edge) * (if edge < 15 then 0.7071 else 1)
-		local color = P.ChassisDark:Lerp(P.ChassisBorder, coverage(1.8 - d))
-		color = color:Lerp(P.ChassisHighlight, coverage(4 - d)):Lerp(P.ChassisBg, coverage(4 + S.ChassisRim - d))
-		local u = x + y - (w - 20 - n * 18)
-		if u >= 0 and u < n * 18 then
-			local stripe = math.abs(u % 18 - 9) - 4.6
-			color = color:Lerp(P.BtnSecondary, coverage(math.max(stripe * 0.7071, 7 - y, y - 15)))
+		local shell, cut, stripe = Rim.sample(x, y, w, inset)
+		local color = P.ChassisDark:Lerp(P.BtnSecondary, coverage(stripe))
+		color = color:Lerp(P.ChassisBorder, coverage(-shell))
+		color = color
+			:Lerp(P.ChassisHighlight, coverage(S.Outer - shell))
+			:Lerp(P.ChassisBg, coverage(S.Outer + S.ChassisRim - shell))
+		-- Continue both layers down the outside corner, including the final vertical pixels.
+		if not inset and x > w - 20 then
+			local edge = math.max(x - w, (17 - w + x - y) / math.sqrt(2))
+			color = color:Lerp(P.ChassisHighlight, coverage(-edge - S.Outer - S.ChassisRim))
+			color = color:Lerp(P.ChassisBorder, coverage(-edge - S.Outer))
 		end
-		if not wide then
-			local right = w - x
-			local bevel = math.max(-right, (18 - right - y) * 0.7071)
-			local rim = P.ChassisBorder:Lerp(P.ChassisHighlight, coverage(bevel + S.Outer))
-			color = rim:Lerp(color, coverage(bevel + S.Outer + S.ChassisRim))
-			if bevel > -0.5 then
-				return color, coverage(math.max(bevel, 5 - y))
-			end
+		if shell < 0 then
+			color = color:Lerp(P.ChassisBorder, coverage(y - 5.5))
 		end
-		local top = math.min(5, edge)
-		return color:Lerp(P.ChassisBorder, coverage(y - top - 1.5)), coverage(top - y)
+		return color, coverage(cut)
 	end
 end
 local available = pcall(function()
@@ -150,8 +146,8 @@ local available = pcall(function()
 		local body = P.BodyBg:Lerp(P.InkBorder, 0.13 * math.clamp((6 - y) / 4, 0, 1))
 		return P.InkBorder:Lerp(body, coverage(d + S.Ink)), coverage(d)
 	end)
-	raster("NotchWide", 320, 22, notch(320, true))
-	raster("NotchNarrow", 190, 22, notch(190, false))
+	raster("NotchWide", Rim.wideWidth, Rim.height, notch(Rim.wideWidth, true))
+	raster("NotchNarrow", Rim.edgeWidth, Rim.height, notch(Rim.edgeWidth, false))
 	raster("DotTile", T.Pattern.Tile, T.Pattern.Tile, function(x, y)
 		local mid = T.Pattern.Tile / 2
 		return P.CardBg, coverage(math.sqrt((x - mid) ^ 2 + (y - mid) ^ 2) - T.Pattern.Radius)
@@ -200,17 +196,30 @@ local function clear(parent: Instance, name: string, x: number, y: number, w: nu
 	return f
 end
 
-function U.Window(parent: Instance, w: number, h: number, headerHeight: number?, quiet: boolean?)
-	local wide = w >= 650
-	local nw = if wide then 320 else math.min(190, w - 40)
-	local nx = if wide then math.floor(w * 0.56 - nw / 2) else w - nw
-	local titleHeight = headerHeight or T.HeaderHeight
-	local bodyY = titleHeight + 26
-	if not available then
-		shadow(parent, 0, 0, w, h)
+-- Flat fallback uses the same two masks. Combine adjacent pixels of the same color.
+local function flatNotch(parent: Frame, nx: number, w: number, inset: boolean)
+	local paint = notch(w, inset)
+	local clip = clear(parent, if inset then "NotchWide" else "NotchNarrow", nx, 0, w, Rim.height)
+	for y = 0, Rim.height - 1 do
+		local start = 0
+		local last: Color3? = nil
+		for x = 0, w do
+			local color, alpha = paint(x + 0.5, y + 0.5)
+			local nextColor = if x < w and alpha >= 0.5 then color else nil
+			if nextColor ~= last then
+				if last then
+					U.Frame(clip, "Run", start, y, x - start, 1, last)
+				end
+				start = x
+				last = nextColor
+			end
+		end
 	end
+end
+
+function U.Chassis(parent: Instance, w: number, h: number)
+	local wide, nx, nw = Rim.layout(w)
 	local window = clear(parent, "Chassis", 0, 0, w, h)
-	local body: Frame
 	if available then
 		-- Clip the top edge on either side of the cutout, leaving the world visible above it.
 		local function section(x: number, y: number, width: number, height: number)
@@ -222,8 +231,42 @@ function U.Window(parent: Instance, w: number, h: number, headerHeight: number?,
 		if wide then
 			section(nx + nw, -4, w - nx - nw + 4, 26)
 		end
-		section(-4, 22, w + 8, h - 18)
-		image(window, if wide then "NotchWide" else "NotchNarrow", nx, 0, nw, 22, nil)
+		section(-4, Rim.height, w + 8, h + 4 - Rim.height)
+		image(window, if wide then "NotchWide" else "NotchNarrow", nx, 0, nw, Rim.height, nil)
+	else
+		-- Leave the sky visible above the cut even without EditableImage.
+		local function block(x: number, y: number, width: number, height: number)
+			U.Frame(window, "Rim", x, y, width, height, P.ChassisBorder)
+			U.Frame(window, "Light", x + 2, y + 2, width - 4, height - 4, P.ChassisHighlight)
+			U.Frame(window, "Fill", x + 5, y + 5, width - 10, height - 10, P.ChassisBg)
+		end
+		local function wing(x: number, width: number, left: boolean)
+			local gap = if left then 2 else 0
+			U.Frame(window, "Wing", x, 0, width, 27, P.ChassisBorder)
+			U.Frame(window, "WingRim", x + gap, 2, width - 2, 25, P.ChassisHighlight)
+			U.Frame(window, "WingFill", x + (if left then 5 else 0), 5, width - 5, 22, P.ChassisBg)
+		end
+		block(0, Rim.height, w, h - Rim.height)
+		wing(0, nx, true)
+		if wide then
+			wing(nx + nw, w - nx - nw, false)
+		end
+		U.Frame(window, "Join", nx, Rim.height, nw - (if wide then 0 else 5), 5, P.ChassisBg)
+		flatNotch(window, nx, nw, wide)
+	end
+	return window
+end
+
+function U.Window(parent: Instance, w: number, h: number, headerHeight: number?, quiet: boolean?)
+	local wide = Rim.layout(w)
+	local titleHeight = headerHeight or T.HeaderHeight
+	local bodyY = titleHeight + 26
+	if not available then
+		shadow(parent, 0, 0, w, h)
+	end
+	local window = U.Chassis(parent, w, h)
+	local body: Frame
+	if available then
 		image(window, "BodyChamfer", 8, bodyY, w - 16, h - bodyY - 8, Rect.new(20, 20, 44, 44))
 		body = clear(window, "Body", 8, bodyY, w - 16, h - bodyY - 8)
 		local dots = image(body, "DotTile", 6, 5, w - 28, h - bodyY - 18, nil)
@@ -233,17 +276,6 @@ function U.Window(parent: Instance, w: number, h: number, headerHeight: number?,
 		dots.ImageTransparency = if wide and not quiet then T.Pattern.Transparency else 0.93
 		dots.ZIndex = 0
 	else
-		window.BackgroundTransparency = 0
-		corner(window, 4)
-		stroke(window, P.ChassisBorder, S.Outer).LineJoinMode = Enum.LineJoinMode.Bevel
-		local rim = clear(window, "InnerRim", S.ChassisRim, S.ChassisRim, w - 2 * S.ChassisRim, h - 2 * S.ChassisRim)
-		corner(rim, 4)
-		stroke(rim, P.ChassisHighlight, S.ChassisRim).LineJoinMode = Enum.LineJoinMode.Bevel
-		local inset = U.Frame(window, "Inset", nx, 2, nw, 17, P.ChassisDark)
-		inset.ClipsDescendants = true
-		for i = 1, if wide then 5 else 7 do
-			U.Frame(inset, "Stripe", nw - 12 - i * 18, -6, 7, 29, P.BtnSecondary).Rotation = 40
-		end
 		body = U.Frame(window, "Body", 8, bodyY, w - 16, h - bodyY - 8, P.BodyBg, 4)
 		stroke(body, P.InkBorder, S.Ink).LineJoinMode = Enum.LineJoinMode.Bevel
 	end
@@ -288,6 +320,19 @@ function U.HeaderPill(parent: Instance, name: string, x: number, y: number, w: n
 	return pill
 end
 
+-- CX-065: B is a currency emblem, independent of the display language.
+function U.Coin(parent: Instance, x: number, y: number, diameter: number)
+	local coin = U.Frame(parent, "Coin", x, y, diameter, diameter, P.BtnSecondary, diameter, P.CoinBorder, 1.5)
+	local inner = U.Frame(coin, "Inner", 2, 2, diameter - 4, diameter - 4, P.BtnSecondary, diameter, P.CoinRim, 1)
+	inner.BackgroundTransparency = 1
+
+	local glyph =
+		U.Label(coin, 0, 0, diameter, diameter, "B", math.floor(diameter * 0.82), P.CoinInk, T.Typography.Title)
+	glyph.Name = "CurrencyMark"
+	glyph.ZIndex = 2
+	return coin
+end
+
 -- Đồng xu vàng sắc nét + số tiền dùng chung toàn game
 function U.Money(
 	parent: Instance,
@@ -301,7 +346,7 @@ function U.Money(
 	align: Enum.TextXAlignment?
 )
 	local text = Text.number(value)
-	local diameter = math.max(12, math.floor(size * 0.78))
+	local diameter = math.min(h - 2, math.max(17, math.floor(size * 1.02)))
 	local gap = math.max(4, math.floor(size * 0.22))
 
 	local textW = math.ceil(#text * size * 0.56)
@@ -319,20 +364,7 @@ function U.Money(
 		elseif align == Enum.TextXAlignment.Right then x + math.max(0, w - usedW - diameter - gap)
 		else x + math.floor((w - usedW - diameter - gap) / 2)
 
-	local coin = U.Frame(
-		parent,
-		"Coin",
-		start,
-		y + math.floor((h - diameter) / 2),
-		diameter,
-		diameter,
-		P.BtnSecondary,
-		diameter,
-		P.CoinBorder,
-		1.5
-	)
-	local inner = U.Frame(coin, "Inner", 2, 2, diameter - 4, diameter - 4, P.BtnSecondary, diameter, P.CoinRim, 1)
-	inner.BackgroundTransparency = 1
+	U.Coin(parent, start, y + math.floor((h - diameter) / 2), diameter)
 
 	local labelW = if align == Enum.TextXAlignment.Left then maxTextW else usedW
 	local lbl =

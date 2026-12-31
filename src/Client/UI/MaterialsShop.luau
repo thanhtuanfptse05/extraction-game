@@ -41,7 +41,7 @@ function Materials.render(
 	local _, stock = window(root, "materials", 0, 514)
 	local _, detail = window(root, "details", 529, 320)
 	local header, cart = window(root, "cart", 864, 350)
-	U.Button(header, "Close", 286, 1, 42, 41, "×", B.Danger, close, 29)
+	U.Button(header, "Close", 286, 7, 42, 39, "×", B.Danger, close, 29)
 
 	local rows = view.rows
 	local page = math.ceil(selected / PAGE)

@@ -1,4 +1,4 @@
-Bạn tiếp quản Extraction Game của Tuán. Đọc phiếu 15.01. Tuán chọn B và C theo CX-061, mẫu đầu chưa duyệt, đã chọn C theo CX-063, chờ duyệt ảnh Studio trước khi mở rộng. Trả lời bằng tiếng Việt.
+Bạn tiếp quản Extraction Game của Tuán. Đọc phiếu 15.01. Tuán chọn B và C theo CX-061, mẫu đầu chưa duyệt, đã chọn C theo CX-063, xem ảnh Studio mới theo CX-064 và CX-065 trước khi mở rộng. Toàn bộ UI dùng hai kiểu rãnh và xu B. Trả lời bằng tiếng Việt.
 
 Mở đúng C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop, nhánh codex/tiep-quan-gd4-tich-hop. Đọc docs/TIEN-DO.md trước, rồi docs/BAN-GIAO-AI.md, AGENTS.md, CLAUDE.md, docs/TIEN-DO-TICH-HOP.md, docs/tasks/GD4-tich-hop.md và các quyết định liên quan trong docs/design/quyet-dinh-moi.md. Kiểm tra Git, worktree và quyền Studio của phiên này. Nếu không có quyền truy cập, báo cụ thể phần thiếu.
 

@@ -137,7 +137,13 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 			local row = DevBits.row("Use", 1, 10, false, header)
 			row.Size = UDim2.fromScale(0, 0)
 			row.AutomaticSize = Enum.AutomaticSize.XY
-			Label.create({ name = "Text", style = "small", key = "tune.use_tuned", color = DIM, parent = row }).instance.LayoutOrder =
+			Label.create({
+				name = "Text",
+				style = "small",
+				key = "tune.use_tuned",
+				color = Color3.fromHex(Tokens.color.white),
+				parent = row,
+			}).instance.LayoutOrder =
 				1
 			switch(2, row)
 		end

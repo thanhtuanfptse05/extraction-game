@@ -1,4 +1,5 @@
 --!strict
+local U = require(script.Parent.UIComponents)
 -- Mảnh dựng UI dùng chung cho hệ thống nhiệm vụ GĐ4.2 theo chuẩn Tactical Comic-Tactile (UI-STYLE-RULE.md).
 -- Không gắn UIStroke lên chữ; nút bấm 2D có đúng 1 viền mực #161A22 và 3 lớp màu highlight/face/base.
 
@@ -8,7 +9,6 @@ local Widgets = {}
 
 Widgets.Color = {
 	chassis = Color3.fromHex("2C323D"),
-	notch = Color3.fromHex("1B202A"),
 	edgeDark = Color3.fromHex("151E29"),
 	edgeHi = Color3.fromHex("596370"),
 	badge = Color3.fromHex("343C4B"),
@@ -153,9 +153,10 @@ function Widgets.button(parent: Instance, text: string, tone: ButtonTone, height
 	face.Size = UDim2.new(1, -2, 1, -5)
 	face.Parent = btn
 	Widgets.corner(face, 5)
-	Widgets.pad(face, 0, 0, 10, 10)
+	local inset = if text == "×" then 0 else 10
+	Widgets.pad(face, 0, 0, inset, inset)
 
-	local lbl = Widgets.label(face, text, 13, palette.text, true)
+	local lbl = Widgets.label(face, text, if text == "×" then 20 else 13, palette.text, true)
 	lbl.Name = "Title"
 	lbl.TextXAlignment = Enum.TextXAlignment.Center
 	lbl.Size = UDim2.fromScale(1, 1)
@@ -217,11 +218,9 @@ function Widgets.window(
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
 	root.Position = UDim2.fromScale(0.5, 0.5)
 	root.Size = UDim2.fromOffset(width, height)
-	root.BackgroundColor3 = Widgets.Color.chassis
-	root.BorderSizePixel = 0
-	Widgets.corner(root, 10)
-	Widgets.stroke(root, Widgets.Color.edgeDark, 3)
+	root.BackgroundTransparency = 1
 	root.Parent = parent
+	U.Chassis(root, width, height + 12).Position = UDim2.fromOffset(0, -12)
 
 	local header = Instance.new("Frame")
 	header.Name = "Header"
@@ -229,27 +228,6 @@ function Widgets.window(
 	header.Size = UDim2.new(1, 0, 0, 48)
 	header.Parent = root
 	Widgets.pad(header, 8, 6, 14, 10)
-
-	-- Rãnh tối trên đầu với 4 vạch chéo vàng.
-	local notch = Instance.new("Frame")
-	notch.Name = "Notch"
-	notch.AnchorPoint = Vector2.new(0.5, 0)
-	notch.Position = UDim2.new(0.5, 0, 0, -8)
-	notch.Size = UDim2.fromOffset(180, 11)
-	notch.BackgroundColor3 = Widgets.Color.notch
-	notch.BorderSizePixel = 0
-	notch.ClipsDescendants = true
-	Widgets.corner(notch, 3)
-	notch.Parent = header
-	for i = 1, 4 do
-		local stripe = Instance.new("Frame")
-		stripe.BorderSizePixel = 0
-		stripe.BackgroundColor3 = TONES.yellow.face
-		stripe.Size = UDim2.fromOffset(6, 18)
-		stripe.Position = UDim2.fromOffset(118 + (i - 1) * 11, -3)
-		stripe.Rotation = 25
-		stripe.Parent = notch
-	end
 
 	local titleLabel = Widgets.label(header, title, 19, Widgets.Color.textLight, true)
 	titleLabel.Size = UDim2.fromScale(0.55, 1)

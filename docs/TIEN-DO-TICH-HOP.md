@@ -12,7 +12,7 @@ Cập nhật 31/12/2026, 12:53 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4
 
 **84/97 · Đã kiểm [14.04](demos/GD4-tich-hop-14.04.md) theo CX-043. 15.01 thử Quầy Vật Liệu mẫu C theo CX-063.**
 
-**15.01 đã chọn [mẫu C](design/GD4/ui15/C.png) theo CX-063, chờ xem [quầy trong Studio](demos/GD4-tich-hop-15.01.md).** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. Đã thử riêng quầy C trong Studio, ví giả 1.950 → 1.802. [Xem ảnh](demos/bang-chung/GD4-15.01/cart.jpg). Chờ duyệt trước khi mở rộng.
+**15.01 đã chọn [mẫu C](design/GD4/ui15/C.png) theo CX-063, chờ xem [quầy trong Studio](demos/GD4-tich-hop-15.01.md).** Nút cờ lê chồng vùng túi và nhiệm vụ ở 1088 × 548 khi giả lập cảm ứng. Kiểm lại trong 15.02. CX-064/065 đã kiểm [hai kiểu viền](demos/bang-chung/GD4-15.01/BothRims.jpg) và [xu B](demos/bang-chung/GD4-15.01/ShopB.jpg). 904/904 Lune. Chờ xem mẫu C đã sửa trước khi nhân rộng cho toàn bộ UI.
 
 Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
 

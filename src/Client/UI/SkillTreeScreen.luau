@@ -1,4 +1,5 @@
 --!strict
+local U = require(script.Parent.UIComponents)
 -- Màn hình Cây kỹ năng tỏa tròn (GĐ4.3, CX-023) theo chuẩn Tactical Comic-Tactile.
 -- Bảng mạch nút tỏa từ CORE ra 3 nhánh (Combat / Survival / Scavenging), kéo-thả pan + thu phóng,
 -- cột phải xem nút đang chọn, cộng điểm, dùng nhanh Sách XP và Respec mất tiền tại căn cứ.
@@ -36,7 +37,6 @@ export type Screen = {
 -- Bảng màu Tactical Comic-Tactile (UI-STYLE-RULE.md; không gắn UIStroke lên chữ).
 local C = {
 	chassis = Color3.fromRGB(44, 50, 61),
-	notch = Color3.fromRGB(27, 32, 42),
 	edgeDark = Color3.fromRGB(21, 30, 41),
 	edgeHi = Color3.fromRGB(89, 99, 112),
 	wallet = Color3.fromRGB(28, 34, 44),
@@ -158,10 +158,8 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	window.AnchorPoint = Vector2.new(0.5, 0.5)
 	window.Position = UDim2.fromScale(0.5, 0.5)
 	window.Size = UDim2.fromOffset(1080, 620)
-	window.BackgroundColor3 = C.chassis
-	window.BorderSizePixel = 0
-	addCorner(window, 12)
-	addBorder(window, C.edgeDark, 3)
+	window.BackgroundTransparency = 1
+	U.Chassis(window, 1080, 632).Position = UDim2.fromOffset(0, -12)
 	window.Parent = backdrop
 
 	local uiScale = Instance.new("UIScale")
@@ -183,25 +181,6 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	header.Size = UDim2.new(1, 0, 0, 52)
 	header.BackgroundTransparency = 1
 	header.Parent = window
-
-	local notch = Instance.new("Frame")
-	notch.Name = "Notch"
-	notch.AnchorPoint = Vector2.new(0.5, 0)
-	notch.Position = UDim2.fromScale(0.5, 0)
-	notch.Size = UDim2.fromOffset(210, 12)
-	notch.BackgroundColor3 = C.notch
-	notch.BorderSizePixel = 0
-	addCorner(notch, 4)
-	notch.Parent = header
-
-	local stripe = Instance.new("Frame")
-	stripe.AnchorPoint = Vector2.new(1, 0.5)
-	stripe.Position = UDim2.new(1, -14, 0.5, 0)
-	stripe.Size = UDim2.fromOffset(42, 6)
-	stripe.BackgroundColor3 = C.yel
-	stripe.BorderSizePixel = 0
-	addCorner(stripe, 2)
-	stripe.Parent = notch
 
 	local titleLabel = makeLabel(header, 20, true, C.textLight)
 	titleLabel.Position = UDim2.fromOffset(18, 12)

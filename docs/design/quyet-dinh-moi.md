@@ -174,3 +174,16 @@ Tuán chọn thiết kế lại đồng bộ, dùng hai ảnh và bản đã là
 > C
 
 Tuán chọn [mẫu C](GD4/ui15/C.png) sau ba bản A/B/C. Dựng thử riêng Quầy Vật Liệu trong Studio. Những màn khác chờ xem kết quả.
+
+## CX-064 · Viền tiêu đề dùng chung toàn bộ UI
+
+> cái viền trên góc phải  thì chỉ có 2 loại thôi, 1 là nằm giữa 2 viền, 2 là nó cắt viền đến hết trái, phải làm chuẩn và kỹ cái đấy. và nhớ là ta sẽ sửa cho toàn bộ UI tất cả luôn
+
+Theo ảnh 3, rãnh giữa hạ và nâng lại theo hai cạnh vát, 5 vạch vàng. Theo các góc khoanh đỏ ở ảnh 2, rãnh sát góc kéo từ bậc trái đến tận cạnh phải, 7 vạch, kết thúc bằng góc vát xuống, không dựng thêm bậc. Dùng hai kiểu cho mọi khung có rãnh trong toàn bộ UI. Chưa duyệt các phần khác của mẫu C.
+
+## CX-065 · Mối nối viền và biểu tượng tiền
+
+> Cái viền bên phải cũng bị lỗi nữa.
+> và mấy cái icon xu thì sẽ phải có icon của tiền nữa, thì nó sẽ là đồng xu ghi B ở giữa. kiểu như tiền xu mà thay chữ S bằng B.
+
+Đường sáng và viền tối liền nhau ở chân vát và đầu vát. Dùng một biểu tượng đồng vàng chữ B cho giá, ví, dòng giỏ và tổng tiền. Giữ số và giao dịch hiện tại.

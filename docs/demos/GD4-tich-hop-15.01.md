@@ -2,6 +2,24 @@
 
 **Đã duyệt mẫu C cho Quầy Vật Liệu theo CX-063** · Codex · codex/tiep-quan-gd4-tich-hop · [Sổ](../tasks/GD4-tich-hop.md) · [CX-061](../design/quyet-dinh-moi.md#cx-061--31122026--hướng-mỹ-thuật-nhóm-15)
 
+## Kết quả CX-064 và CX-065 · Chờ xem trước khi nhân rộng
+
+[Ảnh quầy C với xu B](bang-chung/GD4-15.01/ShopB.jpg) · [So hai kiểu viền](bang-chung/GD4-15.01/BothRims.jpg) · [Nhiệm vụ](bang-chung/GD4-15.01/WideB.jpg) · [Số liệu](bang-chung/GD4-15.01/rim.json)
+
+Dùng WindowRim cho hai loại rãnh. Khung từ 650 đơn vị theo kích thước thiết kế có 5 vạch giữa hai vai. Khung nhỏ có 7 vạch đến góc phải. Vai nối tiếp lớp sáng và lớp tối, mép phải vát 45°. Ảnh so sánh trong Studio có hàng trên dùng EditableImage, hàng dưới ép nhánh dự phòng bằng Frame. Đây là bảng kiểm riêng, không ghép vào game. Nút đóng đã hạ xuống để tránh viền. Biểu tượng B dùng chung ở các quầy, không đổi đơn vị tiền.
+
+Studio căn cứ, kho giả. Đã mua 148, số dư 1.950 → 1.802. Thử thêm quầy súng cũ, 21 ký hiệu tiền có B. Mở và đóng F2, K và J, kiểm nút Settings ẩn và hiện đúng lượt. Chưa kiểm mắt riêng phòng khám và điện thoại thật. 904/904 Lune, StyLua, Selene, Rojo hai place, check-places, 1.720 khóa và git diff --check đạt. Đã dọn các bản thử. Nền 65f992c.
+
+Phạm vi cuối là toàn bộ UI. Những cửa sổ chưa chuyển sang khung chung, gồm các quầy còn lại, Inventory, kho, chế tạo, bản đồ, HUD và hộp thoại vẫn cần ghép và kiểm. Chưa tính đạt 15.01.
+
+## Bổ sung CX-065
+
+Sửa điểm nối vát theo ảnh Tuán khoanh. Thêm ký hiệu B ở giữa đồng tiền trong UIComponents, dùng chung ở các quầy ShopScreen. Chặn nút Settings che rãnh khi có bảng mở, sửa chữ trên nền tối ở DevItemPanels và GunTuningPanel. Kiểm cả dạng giá nhỏ, giỏ, ví và tổng. Không đổi giá hay dữ liệu.
+
+## Lượt 4 · CX-064 · Chuẩn hóa hai kiểu viền
+
+Sửa UIComponents và WindowRim dùng chung, thay rãnh tự vẽ tại nhiệm vụ và kỹ năng, dùng chung với cửa sổ phòng khám và Kit có tiêu đề. Kiểm quầy C, cửa sổ rộng, rìa vát và nhánh không có EditableImage. Giữ nguyên thao tác và dữ liệu. Áp dụng quy chuẩn cho tất cả UI, bao gồm các màn sẽ ghép sau.
+
 ## Lượt 3 · CX-063 · Thử Studio
 
 Dùng [mẫu C](../design/GD4/ui15/C.png), 12 ô mỗi trang, ba cột riêng. Ghép Palette, UITheme, UIComponents, DevMaterialIconData từ nhánh ui-quay, thêm MaterialsShop trong src/Client/UI, nối ShopScreen và ShopStrings. Giữ giao dịch máy chủ. Chờ Tuán xem trước khi triển khai các màn còn lại.

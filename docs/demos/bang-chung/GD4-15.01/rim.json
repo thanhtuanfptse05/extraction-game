@@ -1,0 +1,49 @@
+{
+  "materials": "For sale / ‹ / 1 / 2 / › / B / 20 / B / 20 / B / 20 / B / 20 / B / 20 / B / 20 / B / 44 / B / 44 / B / 44 / B / 44 / B / 44 / B / 96 / Materials / Scrap metal / Tier 1 / Unit price / B / 20 / − / 1 / + / Add to cart / Details / Wallet / B / 1,950 / Scrap metal / 2 × 20 = / B / 40 / × / Fabric / 1 × 20 = / B / 20 / × / Copper wire / 2 × 44 = / B / 88 / × / Total cost / B / 148 / Confirm purchase / Cart / ×",
+  "paid": "For sale / ‹ / 1 / 2 / › / B / 20 / B / 20 / B / 20 / B / 20 / B / 20 / B / 20 / B / 44 / B / 44 / B / 44 / B / 44 / B / 44 / B / 96 / Materials / Scrap metal / Tier 1 / Unit price / B / 20 / − / 1 / + / Add to cart / Details / Wallet / B / 1,802 / Your cart is empty / Total cost / B / 0 / Confirm purchase / Trade complete / Cart / ×",
+  "weaponsCurrencyMarks": 21,
+  "toggles": [
+    [
+      "F2",
+      1,
+      false,
+      [
+        "Players.MCG_LTB.PlayerGui.DevMenu.Panel.Shell.Chassis.NotchWide"
+      ]
+    ],
+    [
+      "F2",
+      0,
+      true,
+      []
+    ],
+    [
+      "K",
+      1,
+      false,
+      [
+        "Players.MCG_LTB.PlayerGui.SkillTreeScreen.Backdrop.Window.Chassis.NotchWide"
+      ]
+    ],
+    [
+      "K",
+      0,
+      true,
+      []
+    ],
+    [
+      "J",
+      1,
+      false,
+      [
+        "Players.MCG_LTB.PlayerGui.QuestJournalScreen.Frame.Window.Chassis.NotchWide"
+      ]
+    ],
+    [
+      "J",
+      0,
+      true,
+      []
+    ]
+  ]
+}

@@ -1,4 +1,5 @@
 --!strict
+local U = require(script.Parent.UIComponents)
 -- Giao diện Khu y tế GĐ4.5 (CX-021):
 --   1. Màn hình NPC Chữa trị (Medical Clinic): tick chọn lẻ Máu / từng trạng thái xấu + nút Chọn tất cả + Xác nhận.
 --   2. Thanh trạng thái nằm giường gọn phía dưới (hiện cấp giường, +HP/s, giây tới khi đầy, nút nâng cấp & đứng dậy).
@@ -33,7 +34,6 @@ local ClinicScreen = {}
 
 local C = {
 	chassis = Color3.fromHex("2C323D"),
-	notch = Color3.fromHex("1B202A"),
 	edgeDark = Color3.fromHex("151E29"),
 	edgeHi = Color3.fromHex("596370"),
 	wallet = Color3.fromHex("1C222C"),
@@ -289,10 +289,8 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 		root.AnchorPoint = Vector2.new(0.5, 0.5)
 		root.Position = UDim2.fromScale(0.5, 0.5)
 		root.Size = UDim2.fromOffset(winW, winH)
-		root.BackgroundColor3 = C.chassis
-		root.BorderSizePixel = 0
-		corner(root, 10)
-		stroke(root, C.edgeDark, 3)
+		root.BackgroundTransparency = 1
+		U.Chassis(root, winW, winH + 12).Position = UDim2.fromOffset(0, -12)
 		root.Parent = modal
 
 		local header = Instance.new("Frame")

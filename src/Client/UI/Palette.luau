@@ -35,6 +35,7 @@ return {
 	BtnSecondary = "#F4B92A",
 	BtnConfirm = "#2F8A56",
 	BtnDanger = "#C93737",
+	CoinInk = "#633705",
 	CoinBorder = "#9E6A0C",
 	CoinRim = "#FFE07D",
 }

@@ -7,6 +7,7 @@ local Text = require(Shared.Util.Text)
 local Bag = require(script.Parent.BagScreen)
 local Cell = require(script.Parent.Kit.Cell)
 local Tokens = require(script.Parent.Kit.Tokens)
+local U = require(script.Parent.UIComponents)
 local Materials = require(script.Parent.MaterialsShop)
 local Screen = {}
 local outline = Color3.fromHex("454D60")
@@ -51,14 +52,6 @@ local function label(
 	obj.FontFace = Font.new(Tokens.font.family, if bold then Enum.FontWeight.ExtraBold else Enum.FontWeight.Bold)
 	obj.TextColor3 = if bold then Color3.new(1, 1, 1) else Color3.fromHex("393438")
 	obj.TextScaled = true
-	if string.find(value, "●", 1, true) then
-		obj.RichText = true
-		value = string.gsub(
-			value,
-			"●",
-			'<stroke color="#8D5118" thickness="1.5"><font color="#FFCB37">●</font></stroke>'
-		)
-	end
 	obj.Text = value
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = math.floor(size * Tokens.font.lineRatio)
@@ -70,6 +63,31 @@ local function label(
 		edge.Parent = obj
 	end
 	return obj
+end
+local function amountLine(
+	parent: Instance,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	caption: string,
+	value: number,
+	size: number
+)
+	local split = math.floor(w * 0.49)
+	local captionLabel = label(parent, x, y, split, h, caption, size)
+	captionLabel.TextXAlignment = Enum.TextXAlignment.Right
+	U.Money(
+		parent,
+		x + split + 10,
+		y,
+		w - split - 10,
+		h,
+		value,
+		size,
+		captionLabel.TextColor3,
+		Enum.TextXAlignment.Left
+	)
 end
 local function button(
 	parent: Instance,
@@ -193,7 +211,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 		if not selling then
 			label(content, 500, 25, 206, 50, tr("level" .. view.level), 20)
 		end
-		label(content, 740, 24, 353, 52, tr("wallet") .. "   ● " .. Text.number(view.money), 23)
+		amountLine(content, 740, 24, 353, 52, tr("wallet"), view.money, 23)
 		button(content, 1125, 26, 52, 50, "×", "red", close)
 		label(content, 28, 96, 430, 48, tr(if selling then "bag" else "stock"), 26, true).TextXAlignment =
 			Enum.TextXAlignment.Left
@@ -215,15 +233,12 @@ function Screen.create(request: (string, any?, number?) -> ())
 			local x, y = 31 + (i % 6) * 131, 161 + math.floor(i / 6) * 129
 			local cell = icon(content, x, y, 116, item and item.stack, index == selected)
 			if item then
-				local price = label(
-					cell.instance,
-					5,
-					82,
-					106,
-					26,
-					if item.locked then tr("locked") else "● " .. Text.number(item.price),
-					17
-				)
+				local price = U.Frame(cell.instance, "Price", 5, 82, 106, 26, Color3.new(1, 1, 1))
+				if item.locked then
+					label(price, 0, 0, 106, 26, tr("locked"), 17)
+				else
+					U.Money(price, 0, 0, 106, 26, item.price, 17)
+				end
 				price.ZIndex = 12
 				price.BackgroundTransparency = 0.1
 				price.BackgroundColor3 = Color3.new(1, 1, 1)
@@ -261,7 +276,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 				shown = Shop.price(def, amount)
 				key = "pay"
 			end
-			label(details, 10, 249, 325, 43, tr(key) .. "    ● " .. Text.number(shown), 20)
+			amountLine(details, 10, 249, 325, 43, tr(key), shown, 20)
 			if selling then
 				label(details, 10, 301, 325, 48, tr("amount") .. "    " .. Text.number(stack.count), 20)
 			else
@@ -325,15 +340,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			end
 		end
 		tray.CanvasPosition = Vector2.new(math.max(0, #view.tray * 97 - 779), 0)
-		label(
-			content,
-			832,
-			579,
-			348,
-			52,
-			tr(if selling then "receive" else "pay") .. "    ● " .. Text.number(view.total),
-			23
-		)
+		amountLine(content, 832, 579, 348, 52, tr(if selling then "receive" else "pay"), view.total, 23)
 		button(
 			content,
 			837,

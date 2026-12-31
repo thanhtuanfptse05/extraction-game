@@ -200,7 +200,7 @@ gd4-ui-quay · bản cục bộ
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 388b982 | Mẫu C trong Studio, mua 148, còn 1.802 | ShopScreen, MaterialsShop, UIComponents, UITheme, Palette, DevMaterialIconData, ShopStrings | Chờ duyệt các màn còn lại | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 388b982 | Chờ duyệt quầy C |
+| 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 388b982 | C, hai loại rãnh, xu B, mua 148 còn 1.802 | ShopScreen, MaterialsShop, UIComponents, WindowRim, Kit, nhiệm vụ, kỹ năng, phòng khám, DEV, Settings và bộ icon | Chờ xem mẫu C đã sửa, phạm vi toàn bộ UI | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 388b982 | Chờ duyệt quầy C |
 | 15.02 | **Nút và khung** · Kiểm tra viền nút Kit, tổ đội, nút đóng, ảnh thiếu và khung hẹp. Không che nút thao tác. | Chưa đo | — | — | — | — | — | — |
 | 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | Chưa đo | — | — | — | — | — | — |
 

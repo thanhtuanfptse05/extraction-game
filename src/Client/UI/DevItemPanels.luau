@@ -142,7 +142,13 @@ local function toggle(host: DevMenu.Host, content: Instance, send: Send, view: V
 		row.Size = UDim2.fromOffset(0, 0)
 		row.AutomaticSize = Enum.AutomaticSize.XY
 	end
-	local label = Label.create({ name = "Title", style = "small", key = "tune.use_tuned", parent = row })
+	local label = Label.create({
+		name = "Title",
+		style = "small",
+		key = "tune.use_tuned",
+		color = if host.header then PAPER else INK,
+		parent = row,
+	})
 	label.instance.LayoutOrder = 1
 	local _, set = DevBits.switch(2, row, function()
 		send("enable", if view.enabled then "off" else "on")

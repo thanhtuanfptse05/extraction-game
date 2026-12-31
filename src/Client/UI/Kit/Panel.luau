@@ -3,6 +3,7 @@
 -- Tiêu đề (chữ trắng có viền chữ) bên trái, chữ phụ bên phải; nội dung đặt vào `content`.
 -- Bảng có kích thước cố định do màn gọi đặt (`size`); gờ dưới nằm ngoài kích thước đó như bản vẽ.
 
+local U = require(script.Parent.Parent.UIComponents)
 local Label = require(script.Parent.Label)
 local Tokens = require(script.Parent.Tokens)
 
@@ -74,13 +75,20 @@ function Panel.create(options: Options): Panel
 	root.BackgroundTransparency = 1
 	root.BorderSizePixel = 0
 
-	Panel.lip(root, size.panelCorner, size.panelLip)
+	local hasShell = options.titleKey ~= nil or (options.parent ~= nil and options.parent.Name == "DevMenu")
+	if not hasShell then
+		Panel.lip(root, size.panelCorner, size.panelLip)
+	end
 
 	local body = Instance.new("Frame")
 	body.Name = "Body"
 	body.Size = UDim2.fromScale(1, 1)
 	body.ZIndex = 1
-	Panel.decorate(body, size.panelCorner)
+	if hasShell then
+		body.BackgroundTransparency = 1
+	else
+		Panel.decorate(body, size.panelCorner)
+	end
 	body.Parent = root
 
 	local padding = Instance.new("UIPadding")
@@ -94,7 +102,7 @@ function Panel.create(options: Options): Panel
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Vertical
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, size.panelHeaderGap)
+	list.Padding = UDim.new(0, if options.titleKey then 20 else size.panelHeaderGap)
 	list.Parent = body
 
 	local title: Label.Label? = nil
@@ -122,7 +130,7 @@ function Panel.create(options: Options): Panel
 				key = options.titleKey,
 				args = options.titleArgs,
 				color = Color3.fromHex(Tokens.color.white),
-				outline = true,
+				outline = false,
 				parent = header,
 			})
 			made.instance.LayoutOrder = 1
@@ -134,7 +142,7 @@ function Panel.create(options: Options): Panel
 				style = "note",
 				key = options.noteKey,
 				args = options.noteArgs,
-				color = Color3.fromHex(Tokens.color.frameTextDim),
+				color = Color3.fromHex(if hasShell then Tokens.color.white else Tokens.color.frameTextDim),
 				xAlign = Enum.TextXAlignment.Right,
 				parent = header,
 			})
@@ -143,6 +151,41 @@ function Panel.create(options: Options): Panel
 		end
 	end
 
+	if hasShell then
+		local header = body:FindFirstChild("Header") :: Frame?
+		local backing = Instance.new("Frame")
+		backing.Name = "Shell"
+		backing.ZIndex = 0
+		backing.BackgroundTransparency = 1
+		backing.Size = UDim2.fromScale(1, 1)
+		backing.ClipsDescendants = true
+		backing.Parent = root
+		local previous = Vector3.zero
+		local function resize()
+			local width = root.Size.X.Offset
+			if not root.Parent or root.AbsoluteSize.X < 1 or body.AbsoluteSize.X < 1 then
+				return
+			end
+			if width <= 0 or root.Size.X.Scale ~= 0 then
+				width = math.round(root.AbsoluteSize.X)
+			end
+			local ratio = width / root.AbsoluteSize.X
+			local h = math.round(body.AbsoluteSize.Y * ratio)
+			local titleH = if header then math.max(26, math.round(header.AbsoluteSize.Y * ratio)) else 41
+			local dims = Vector3.new(width, h, titleH)
+			if h < titleH + 48 or dims == previous then
+				return
+			end
+			previous = dims
+			backing:ClearAllChildren()
+			U.Window(backing, width, h, titleH, true)
+		end
+		body:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+		if header then
+			header:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+		end
+		task.defer(resize)
+	end
 	local content = Instance.new("Frame")
 	content.Name = "Content"
 	content.LayoutOrder = 2

@@ -82,6 +82,11 @@ function SettingsController:Start()
 	openBtn.TextColor3 = Color3.fromRGB(245, 245, 240)
 	openBtn.Text = ""
 	openBtn.Parent = gui
+	local function refreshButton()
+		openBtn.Visible = not UIState.anyOpen()
+	end
+	UIState.onChanged(refreshButton)
+	refreshButton()
 	local openCorner = Instance.new("UICorner")
 	openCorner.CornerRadius = UDim.new(0, 6)
 	openCorner.Parent = openBtn
