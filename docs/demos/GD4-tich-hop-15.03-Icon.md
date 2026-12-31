@@ -1,6 +1,15 @@
 # 15.03 · CX-074 · Icon 2D cho súng, phụ kiện và vật phẩm thiếu ảnh
 
-**Đã duyệt phạm vi · Đã duyệt mẫu · Đã duyệt bộ icon · Chờ duyệt Raid và cửa hàng** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
+**Đã duyệt phạm vi · Đã duyệt mẫu · Đã duyệt bộ icon · Chờ duyệt sắc độ súng, Raid và cửa hàng** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
+
+## 31/12 · Sau e5df52ad · Chờ duyệt tương phản súng
+
+Nét sáng và tối quanh các rãnh bị nhấn hai lần. Giảm mức tăng độ sáng cục bộ ở bước ghép lớp còn một nửa và giảm lọc tăng nét khi đóng gói riêng cho mã wpn_. Giữ viền 5,5 px và kích thước. So 1.024 ảnh đã đóng gói với e5df52ad, chỉ 80 bản súng thay đổi, kênh alpha giữ nguyên. Tổng chênh lệch độ sáng tuyệt đối giữa các pixel liền kề ngang và dọc có alpha từ 250 giảm 27,3–27,9% theo nhóm kích thước.
+
+Studio Base cô lập, 80 bản giải mã đúng cỡ trên từng cấu hình. Hàng giữa để đối chiếu với vật phẩm và phụ kiện. Cửa hàng dùng giá thử.
+- PC [trước](../design/GD4/ui15/icon82/Before82PC.jpg) · [sau](../design/GD4/ui15/icon82/After82PC.jpg) · [shop](../design/GD4/ui15/icon82/Guns82ShopPC.jpg)
+- iPhone 7 mô phỏng [trước](../design/GD4/ui15/icon82/Before827.jpg) · [sau](../design/GD4/ui15/icon82/After827.jpg) · [shop](../design/GD4/ui15/icon82/Guns82Shop7.jpg)
+- iPhone 17 Pro mô phỏng [sau](../design/GD4/ui15/icon82/After8217.jpg) · [shop](../design/GD4/ui15/icon82/Guns82Shop17.jpg)
 
 ## 31/12 · Sau b5c2266d · Chờ duyệt
 

@@ -205,7 +205,7 @@ def spread(c, alpha):
     return c[i[0], i[1]]
 
 
-def compose(folder, target, *, crisp=False):
+def compose(folder, target, *, crisp=False, gun=False):
     from PIL import Image
     from scipy import ndimage as nd
     def layer(kind):
@@ -252,7 +252,9 @@ def compose(folder, target, *, crisp=False):
         # Preserve fine mechanics. Boost luminance detail without changing the silhouette.
         y = out @ np.array([.299,.587,.114],np.float32)
         detail = y - nd.gaussian_filter(y, 8)
-        out += (np.clip(detail*.60,-.10,.10) + .12*(y-.32))[...,None]
+        # Firearms have many narrow alternating metal faces. Keep the ink ring independent.
+        gain = 0.5 if gun else 1.0
+        out += gain * (np.clip(detail*.60,-.10,.10) + .12*(y-.32))[...,None]
     width = 5.5 if crisp else OUTLINE
     ring = np.clip(width + 0.5 - nd.distance_transform_edt(alpha < 0.5), 0, 1)
     full = alpha + ring * (1 - alpha)

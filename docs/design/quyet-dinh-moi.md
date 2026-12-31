@@ -305,3 +305,7 @@ Chờ Tuán nghiệm thu bộ đầy đủ.
 > Duyệt phần icon này, tiếp tục kiểm tra toàn bộ Icon để sửa lại độ nét và kiểm tra giao diện trong Raid trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt.
 
 > tiếp tục. rồi là cái mua đồ thì phần ảnh details thì nó lẽ ra phải hiện thị thêm 1 bảng bên phải nữa chứ, vì nếu người chơi phải bấm thêm vào cart thì mới biết thì nó kiểu bị khó cho nhiều người chơi vì ko có hướng dẫn gì cả, thì sẽ là 3 cái khung chứ ko phải 2 như hiện tại.
+
+## 31/12/2026 · CX-074 · Tương phản chi tiết súng
+
+> giảm chút tăng tương phản chi tiết bên trong mấy khẩu súng xuống, nó bị cảm giác lạc quẻ, không giống phong cách của mấy icon khác ý, xem kỹ lại, phân tích tại sao như thế và sửa

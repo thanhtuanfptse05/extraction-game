@@ -30,7 +30,11 @@ def prepare(im, key, size):
         y,cb,cr = im.convert("YCbCr").split()
         alpha = im.getchannel("A")
         mask = alpha.filter(ImageFilter.MinFilter(3))
-        sharp = y.filter(ImageFilter.UnsharpMask(radius=1.25,percent=95 if size<=104 else 105,threshold=3))
+        # Limit the second sharpening pass on gun edges, including the wide HUD view.
+        percent = 95 if size <= 104 else 105
+        if key.startswith("wpn_"):
+            percent = 65 if size <= 104 else 72
+        sharp = y.filter(ImageFilter.UnsharpMask(radius=1.25,percent=percent,threshold=3))
         rgb = Image.merge("YCbCr",(Image.composite(sharp,y,mask),cb,cr)).convert("RGBA")
         rgb.putalpha(alpha)
         im = rgb
