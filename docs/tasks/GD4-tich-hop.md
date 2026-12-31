@@ -6,7 +6,7 @@
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 73/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 64 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 74/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 65 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -175,7 +175,7 @@ gd7-pvp 3bd5927 · cần nhiều đội
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
 | 13.01 | **Hàng chờ** · Thử solo, nhóm cùng thiết bị và nhóm trộn PC với điện thoại. So map và độ khó. | 998db71 | Solo PC và mobile mô phỏng vào hàng, Lune chặn đội trộn | PvpQueue, RaidPick, PvpController | Chưa thử nhiều máy | [Phiếu](../demos/GD4-tich-hop-13.01.md) | 998db71 | Codex kiểm · CX-043 |
-| 13.02 | **Sẵn sàng** · Vào hàng ở bãi xe, đi mua bán, hủy rồi xếp lại. Thay đồ làm mất điều kiện và kiểm tra loại cả đội khi mở trận. | Chưa đo | — | — | — | — | — | — |
+| 13.02 | **Sẵn sàng** · Vào hàng ở bãi xe, đi mua bán, hủy rồi xếp lại. Thay đồ làm mất điều kiện và kiểm tra loại cả đội khi mở trận. | 998db71 | Rời xe giữ hàng, hủy và xếp lại, mũ 7 bị loại lúc xét lại | PvpQueueService, SquadService, RaidGateService | Chưa thử mua bán và nhóm thật | [Phiếu](../demos/GD4-tich-hop-13.02.md) | 998db71 | Codex kiểm · CX-043 |
 | 13.03 | **Điểm vào và rút** · Hai đội so bản đồ. Không thấy và không dùng được điểm rút đội khác. | Chưa đo | — | — | — | — | — | — |
 | 13.04 | **Đồng hồ** · Thử hết giờ chưa rút. Kiểm tra xử lý như chết. | Chưa đo | — | — | — | — | — | — |
 | 13.05 | **Chiến đấu** · Bắn đồng đội và người đang gục. Không gây sát thương đồng đội hoặc kết liễu người gục. | Chưa đo | — | — | — | — | — | — |

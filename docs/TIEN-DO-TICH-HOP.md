@@ -4,13 +4,13 @@
 
 [Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
 
-**73/97 mục đạt (Tuán duyệt 9, Codex kiểm 64 theo CX-043) · 75,3%**　|　0 đang triển khai · 24 chưa bắt đầu · 0 hoãn
+**74/97 mục đạt (Tuán duyệt 9, Codex kiểm 65 theo CX-043) · 76,3%**　|　0 đang triển khai · 23 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 11:56 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**73/97 · Đã kiểm [13.01](demos/GD4-tich-hop-13.01.md) theo CX-043. Dừng trước nhóm 15 theo CX-059.**
+**74/97 · Đã kiểm [13.02](demos/GD4-tich-hop-13.02.md) theo CX-043. Dừng trước nhóm 15 theo CX-059.**
 
 [10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
 
@@ -135,8 +135,8 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đến 13.01 |
-| D | Xử lý xung đột và thống nhất | Đã ghép đến 13.01, tiếp tục theo từng mục |
+| C | Tích hợp và nghiệm thu từng mục | Đến 13.02 |
+| D | Xử lý xung đột và thống nhất | Đã ghép đến 13.02, tiếp tục theo từng mục |
 | E | Kiểm thử và bảo vệ phiên bản | Đã kiểm nhóm 01–11. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
@@ -158,17 +158,18 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 07 | Nhiệm vụ trên bản đồ | 3/3 | 100% | Đạt, còn Dev |
 | 11 | Kẻ địch và hòm xác | 5/5 | 100% | Đạt cơ chế, chờ GLB Bản 4 |
 | 12 | HUD, điều khiển và âm thanh | 8/8 | 100% | Đã kiểm |
-| 13 | PvP | 1/8 | 12.5% | Đang kiểm |
+| 13 | PvP | 2/8 | 25% | Đang kiểm |
 | 14 | Menu DEV V2 | 0/4 | 0% | Chưa bắt đầu |
 | 15 | Giao diện chung | 0/3 | 0% | Chưa bắt đầu |
 | 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **73/97** | **75,3%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **74/97** | **76,3%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 31/12/2026, 11:56 | 13.02 | Rời xe giữ hàng, hủy và xếp lại, mũ 7 bị loại lúc xét lại |
 | 31/12/2026, 11:56 | 13.01 | Solo PC và mobile mô phỏng vào hàng, Lune chặn đội trộn |
 | 31/12/2026, 11:49 | 12.08 | Mũ 1–7 mòn vẫn đạt 168–240 stud |
 | 31/12/2026, 11:49 | 12.07 | 4 SoundGroup nhận 15/25/35/45% |
