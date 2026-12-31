@@ -299,3 +299,9 @@ Chờ Tuán nghiệm thu bộ đầy đủ.
 > sửa lại cái viền nó bị to quá đà rồi hơn nữa là icon nhìn mờ mờ quá, kể cả là PC hay mobile đều bị mở bên trong sửa lại và tiếp tục kiểm tra toàn bộ các giao diện có sử dụng icon trong game trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt.
 
 > nhất là mấy khẩu súng, vừa viền to, vừa mờ
+
+## 31/12/2026 · CX-074 · Duyệt icon và hiển thị giỏ hàng
+
+> Duyệt phần icon này, tiếp tục kiểm tra toàn bộ Icon để sửa lại độ nét và kiểm tra giao diện trong Raid trên cả PC và Mobile, có lỗi gì thì tự sửa rồi báo lại tôi duyệt.
+
+> tiếp tục. rồi là cái mua đồ thì phần ảnh details thì nó lẽ ra phải hiện thị thêm 1 bảng bên phải nữa chứ, vì nếu người chơi phải bấm thêm vào cart thì mới biết thì nó kiểu bị khó cho nhiều người chơi vì ko có hướng dẫn gì cả, thì sẽ là 3 cái khung chứ ko phải 2 như hiện tại.

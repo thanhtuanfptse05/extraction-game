@@ -41,12 +41,12 @@ local function row(parent: Instance, order: number): (TextLabel, TextLabel)
 	line.BackgroundTransparency = 0.85
 	line.BorderSizePixel = 0
 	line.Parent = frame
-	local label = Theme.label("Label", 18, true)
+	local label = Theme.label("Label", 23, true)
 	label.Size = UDim2.new(0.6, 0, 0, ROW_HEIGHT)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.TextColor3 = P.TextDark
 	label.Parent = frame
-	local value = Theme.label("Value", 18)
+	local value = Theme.label("Value", 23)
 	value.AnchorPoint = Vector2.new(1, 0)
 	value.Position = UDim2.fromScale(1, 0)
 	value.TextColor3 = P.TextDark
@@ -123,7 +123,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	titleSize.MinTextSize = 28
 	titleSize.Parent = title
 
-	local note = Theme.label("Note", 16)
+	local note = Theme.label("Note", 20)
 	note.LayoutOrder = 2
 	note.Size = UDim2.new(1, 0, 0, 20)
 	note.AutomaticSize = Enum.AutomaticSize.Y
@@ -131,7 +131,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	note.TextColor3 = P.BtnDanger
 	note.Parent = content
 
-	local duration = Theme.label("Duration", 16, true)
+	local duration = Theme.label("Duration", 22, true)
 	duration.LayoutOrder = 3
 	duration.Size = UDim2.new(1, 0, 0, 20)
 	duration.AutomaticSize = Enum.AutomaticSize.Y
@@ -153,7 +153,7 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 
 	local gap2 = gap:Clone()
 	gap2.LayoutOrder = 8
-	gap2.Size = UDim2.new(1, 0, 0, 70)
+	gap2.Size = UDim2.new(1, 0, 0, 38)
 	gap2.Parent = content
 
 	local button = Instance.new("TextButton")
@@ -163,9 +163,9 @@ function SummaryScreen.create(parent: Instance, onButton: () -> (), buttonKey: s
 	button.BackgroundColor3 = P.BtnConfirm
 	button.BorderSizePixel = 0
 	button.FontFace = Theme.font
-	button.TextSize = 18
+	button.TextSize = 23
 	button.TextColor3 = P.TextLight
-	button.Size = UDim2.fromOffset(150, 40)
+	button.Size = UDim2.fromOffset(224, 64)
 	button.AutomaticSize = Enum.AutomaticSize.X
 	button.Parent = content
 	local buttonCorner = Instance.new("UICorner")

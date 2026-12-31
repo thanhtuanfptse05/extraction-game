@@ -365,6 +365,23 @@ local function makeSlot(parent: Instance, index: number, look: Look, knife: bool
 		modes[mode] = glyph
 	end
 
+	if look.ammoInSlot and not knife then
+		-- The displayed ammo row can change width after translation, reloading or switching mode.
+		local function fitHeld()
+			if not ammo.Visible or button.AbsoluteSize.X <= 0 then
+				return
+			end
+			local scale = button.AbsoluteSize.Y / look.slotHeight
+			if scale <= 0 then
+				return
+			end
+			local room = (button.AbsoluteSize.X - ammo.AbsoluteSize.X) / scale - look.padding - 10
+			icon.Size = UDim2.fromOffset(math.clamp(math.floor(room), 1, look.icon.X), look.icon.Y)
+		end
+		ammo:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitHeld)
+		button:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitHeld)
+		ammo:GetPropertyChangedSignal("Visible"):Connect(fitHeld)
+	end
 	return {
 		holder = holder,
 		button = button,
@@ -499,10 +516,10 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 				-- Keep the other weapon clear of the count, including a full 400-round drum.
 				local digits = if showIdle then #tostring(view.mag) else 0
 				local reserve = if showIdle then math.ceil(digits * look.idleMagSize * 0.8) + 4 else 0
-				if look.ammoInSlot then
+				if look.ammoInSlot and not heldGun then
 					local available = sizes[index] - 2 * look.padding - 6 - reserve
 					slot.icon.Size = UDim2.fromOffset(math.min(look.icon.X, available), look.icon.Y)
-				else
+				elseif not look.ammoInSlot then
 					local left = look.padding + reserve
 					local right = if view.key then 19 else look.padding
 					slot.icon.Size = UDim2.fromOffset(math.min(look.icon.X, sizes[index] - left - right), look.icon.Y)

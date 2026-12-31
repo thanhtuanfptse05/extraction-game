@@ -18,6 +18,7 @@ local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Space = require(script.Parent.Touch.Space)
 
+local UIState = require(script.Parent.UIState)
 local Dock = {}
 
 -- Thứ tự từ trên xuống.
@@ -73,7 +74,6 @@ local function ensure(): Frame
 	-- Con vẽ trên cha (chạy thử 22/12: kiểu Global để số đạn ZIndex 1 nằm dưới nền ô ZIndex 2 nên không hiện).
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local kitScale = Scale.attach(gui)
-
 	local frame = column(gui, "Stack", Enum.HorizontalAlignment.Center)
 	frame.AnchorPoint = Vector2.new(0.5, 1)
 
@@ -82,6 +82,14 @@ local function ensure(): Frame
 	corner.AnchorPoint = Vector2.new(1, 1)
 	corner.Position = UDim2.new(1, -Hud.dock.cornerRight, 1, -Hud.dock.bottom)
 	cornerStack = corner
+	-- InspectHud owns ScreenGui.Enabled. Only hide the two HUD columns here.
+	local function refreshDock()
+		local visible = not UIState.isOpen("watch") and not UIState.isOpen("summary")
+		frame.Visible = visible
+		corner.Visible = visible
+	end
+	UIState.onChanged(refreshDock)
+	refreshDock()
 
 	-- Co thêm khi khoảng trống ở đáy hẹp hơn cột (UIScale riêng, co quanh điểm neo giữa đáy).
 	local fit = Instance.new("UIScale")

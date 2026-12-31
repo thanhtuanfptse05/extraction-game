@@ -12,7 +12,7 @@ local P, B = T.Palette, T.Button
 local Filter = require(Shared.Util.ShopFilter)
 local Toolbar = require(script.Parent.ShopToolbar)
 local Compact = require(script.Parent.CompactShop)
-local Materials = { width = 1214, height = 618, smallWidth = 664, smallHeight = 392 }
+local Materials = { width = 1214, height = 618, smallWidth = Compact.width, smallHeight = 392 }
 
 local function tr(key: string): string
 	return Text.get(`shop.{key}`)
@@ -48,17 +48,18 @@ function Materials.render(
 	local selling = view.id == "buyer"
 	local stockHead, stock
 	if small then
-		local host = U.Frame(root, view.id, 0, 0, 420, 392, P.ChassisBg)
+		local host = U.Frame(root, view.id, 0, 0, Compact.stockWidth, 392, P.ChassisBg)
 		host.BackgroundTransparency = 1
-		stockHead, stock = U.Window(host, 420, 392, 56)
-		U.Label(stockHead, 14, 6, 190, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
+		stockHead, stock = U.Window(host, Compact.stockWidth, 392, 56)
+		U.Label(stockHead, 14, 6, Compact.stockWidth - 208, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
 			Enum.TextXAlignment.Left
 	else
 		stockHead, stock = window(root, view.id, 0, 514)
 	end
 	local rows, cats, subs, tiers = Filter.select(view.rows, filters)
 	selected = math.clamp(selected, 1, math.max(1, #rows))
-	local perPage = if small then 8 else 12
+	local columns = if small then 3 else 4
+	local perPage = columns * (if small then 2 else 3)
 	local page = math.ceil(selected / perPage)
 	local pages = math.max(1, math.ceil(#rows / perPage))
 	local function go(delta: number)
@@ -68,7 +69,7 @@ function Materials.render(
 		end
 	end
 	local size = if small then 40 else 38
-	local right = if small then 406 else 494
+	local right = if small then Compact.stockWidth - 14 else 494
 	local y = if small then 10 else 4
 	U.Button(stockHead, "Previous", right - size * 2 - 90, y, size, size, "‹", B.Neutral, function()
 		go(-1)
@@ -86,7 +87,7 @@ function Materials.render(
 	U.Button(stockHead, "Next", right - size, y, size, size, "›", B.Neutral, function()
 		go(1)
 	end, 26, if small then 52 else nil)
-	local width = if small then 404 else 498
+	local width = if small then Compact.stockWidth - 16 else 498
 	local top = if small then 42 else 55
 	if selling then
 		left(
@@ -109,8 +110,8 @@ function Materials.render(
 	end
 	local gridHeight = (if small then 294 else 528) - top
 	local grid = U.Tray(stock, 10, top, width - 20, gridHeight)
-	local stride = math.floor((gridHeight - 6) / (perPage / 4))
-	local pitch = math.floor((width - 26) / 4)
+	local stride = math.floor((gridHeight - 6) / (perPage / columns))
+	local pitch = math.floor((width - 26) / columns)
 	local slotHeight = stride - 15
 	local slotWidth = pitch - 16
 	local footer = if small then 21 else 28
@@ -119,8 +120,8 @@ function Materials.render(
 		local item = rows[index]
 		local slot = U.ItemSlot(
 			grid,
-			11 + pos % 4 * pitch,
-			10 + math.floor(pos / 4) * stride,
+			11 + pos % columns * pitch,
+			10 + math.floor(pos / columns) * stride,
 			slotHeight,
 			if item then Bag.viewOf(item.stack) else nil,
 			footer,
@@ -161,8 +162,8 @@ function Materials.render(
 	end
 	local row = rows[selected]
 	if small then
-		Compact.draw(root, view, row, amount, menu == "cart", close, request, function(value, cartOpen)
-			update(selected, value, if cartOpen then "cart" else "")
+		Compact.draw(root, view, row, amount, close, request, function(value)
+			update(selected, value)
 		end)
 		return
 	end

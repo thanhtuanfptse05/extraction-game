@@ -1,8 +1,18 @@
 # 15.03 · CX-074 · Icon 2D cho súng, phụ kiện và vật phẩm thiếu ảnh
 
-**Đã duyệt phạm vi · Đã duyệt mẫu · Chờ Tuán nghiệm thu bộ đầy đủ** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
+**Đã duyệt phạm vi · Đã duyệt mẫu · Đã duyệt bộ icon · Chờ duyệt Raid và cửa hàng** · Codex · codex/tiep-quan-gd4-tich-hop · nền f09adeea · [Sổ](../tasks/GD4-tich-hop.md) · [Khung B đã duyệt](../design/model/khung-icon.md)
 
-## 31/12 · Bản viền mảnh sau 886e22cb · chờ Tuán duyệt
+## 31/12 · Sau b5c2266d · Chờ duyệt
+
+- Giữ nét và viền đã duyệt. Kiểm ảnh nhỏ và lớn của 538/538 ID, 40 biến thể súng ngang và 18 icon phòng và cảm ứng trên mỗi cấu hình. Không gặp ảnh trống hoặc cắt trong lượt kiểm. Đã thử 16 trường hợp số đạn và 32 lượt vẽ điểm rút sát rìa trên mỗi cấu hình.
+- Raid dành riêng chỗ cho số đạn và số lượng, chừa lề viền túi, giữ dấu rút trong bản đồ nhỏ. Dời thông báo rút và gục khỏi nút Ping. Ẩn các nút không dùng khi theo dõi và tổng kết. Tăng cỡ chữ tổng kết.
+- Shop dùng ba khung cả khi giỏ trống. Màn nhỏ dùng 3 × 2 ô hàng mỗi trang, giỏ hiện ba dòng và cuộn đến cuối khi dựng lại. Màn bán dùng cùng bố cục. Không đổi giao dịch.
+- Roblox Studio Play trên PC 1088 × 548, iPhone 7 và 17 Pro mô phỏng ngang. Dùng dữ liệu thử cô lập và gọi trước các trạng thái UI. Giá minh họa. Chưa chạy trận trọn vẹn hoặc giao dịch thật trên máy vật lý.
+- 914/914 test đạt, StyLua và Selene đạt, Rojo build Base và Raid đúng vai, xuất 1.777 khóa.
+
+[Shop PC](../design/GD4/ui15/raid81/BuyPC.jpg) · [Giỏ trống](../design/GD4/ui15/raid81/Empty17.jpg) · [Giỏ 5 món](../design/GD4/ui15/raid81/Cart7.jpg) · [Vật liệu](../design/GD4/ui15/raid81/Materials17.jpg) · [Toàn bộ ảnh](../design/GD4/ui15/raid81/)
+
+## 31/12 · Bản viền mảnh sau 886e22cb · đã duyệt
 
 [Trước và sau](../design/GD4/ui15/icon80/compare.png) · [Ảnh thử Studio](../design/GD4/ui15/icon80/) · [20 súng PC](../design/GD4/ui15/icon80/GunsPC.jpg) · [20 súng Mobile](../design/GD4/ui15/icon80/Guns7.jpg)
 

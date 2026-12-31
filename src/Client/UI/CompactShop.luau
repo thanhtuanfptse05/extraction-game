@@ -8,7 +8,8 @@ local T = require(script.Parent.UITheme)
 local Stats = require(script.Parent.ShopGunStats)
 local Bag = require(script.Parent.BagScreen)
 local B, P = T.Button, T.Palette
-local Compact = {}
+local stockWidth = 364
+local Compact = { stockWidth = stockWidth, width = stockWidth + 2 * (8 + 236) }
 local function tr(k: string)
 	return Text.get(`shop.{k}`)
 end
@@ -17,32 +18,25 @@ function Compact.draw(
 	view: any,
 	row: any,
 	amount: number,
-	showCart: boolean,
 	close: () -> (),
 	request: (string, any?, number?) -> (),
-	change: (number, boolean) -> ()
+	change: (number) -> ()
 )
 	local sale = view.id == "buyer"
-	local host = U.Frame(root, "Side", 428, 0, 236, 392, P.ChassisBg)
-	host.BackgroundTransparency = 1
-	local head, body = U.Window(host, 236, 392, 56)
-	local key = if showCart then "details" elseif sale then "tray" else "cart"
-	U.Button(
-		head,
-		"Switch",
-		16,
-		10,
-		144,
-		40,
-		tr(key) .. (if showCart then "" else " (" .. Text.number(#view.tray) .. ")"),
-		if showCart or #view.tray == 0 then B.Neutral else B.Secondary,
-		function()
-			change(amount, not showCart)
-		end,
-		18,
-		52
-	)
-	U.Button(head, "Close", 172, 10, 48, 40, "×", B.Danger, close, 26, 52)
+	local function panel(name: string, key: string, x: number, withClose: boolean)
+		local host = U.Frame(root, name, x, 0, 236, 392, P.ChassisBg)
+		host.BackgroundTransparency = 1
+		local head, body = U.Window(host, 236, 392, 56)
+		local title =
+			U.Label(head, 14, 6, if withClose then 148 else 205, 48, tr(key), 22, P.TextLight, T.Typography.Title)
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		if withClose then
+			U.Button(head, "Close", 172, 10, 48, 40, "×", B.Danger, close, 26, 52)
+		end
+		return body
+	end
+	local body = panel("Details", "details", stockWidth + 8, false)
+	local cart = panel("Cart", if sale then "tray" else "cart", stockWidth + 8 + 236 + 8, true)
 	local wallet = U.HeaderPill(body, "Wallet", 9, 7, 202, 31)
 	U.Label(wallet, 4, 0, 80, 31, tr("wallet"), 16, P.TextLight)
 	U.Money(wallet, 84, 0, 113, 31, view.money, 18, P.BtnSecondary, Enum.TextXAlignment.Right)
@@ -50,17 +44,21 @@ function Compact.draw(
 		U.Label(body, 4, 39, 212, 22, tr(view.message), 15)
 	end
 	local top = if view.message then 67 else 51
-	if showCart then
+	do
 		local list = Instance.new("ScrollingFrame")
 		list.Name = "Lines"
-		list.Position = UDim2.fromOffset(5, top)
-		list.Size = UDim2.fromOffset(210, 203 - top)
+		list.Position = UDim2.fromOffset(5, 5)
+		local stride = 66
+		local height = 3 * stride
+		local content = #view.tray * stride
+		list.Size = UDim2.fromOffset(210, height)
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
 		list.ScrollBarThickness = 4
-		list.CanvasSize = UDim2.fromOffset(0, #view.tray * 68 + 6)
+		list.CanvasSize = UDim2.fromOffset(0, content)
 		list.ScrollingDirection = Enum.ScrollingDirection.Y
-		list.Parent = body
+		list.Parent = cart
+		list.CanvasPosition = Vector2.new(0, math.max(0, content - height))
 		if #view.tray == 0 then
 			U.Label(list, 5, 40, 195, 50, tr(if sale then "sale_empty" else "cart_empty"), 17)
 		end
@@ -69,7 +67,7 @@ function Compact.draw(
 			prices[entry.stack.id] = entry.price
 		end
 		for i, stack in view.tray do
-			local line = U.Card(list, 4, 4 + (i - 1) * 68, 196, 60)
+			local line = U.Card(list, 4, 3 + (i - 1) * stride, 196, 60)
 			local def = Items.byId[stack.id]
 			local art = U.ItemSlot(line, 3, 5, 50, Bag.viewOf(stack), 0, false, true)
 			art.Name = "CartIcon"
@@ -98,10 +96,10 @@ function Compact.draw(
 				request("remove", i)
 			end, 23, 52)
 		end
-		U.Label(body, 6, 204, 105, 31, tr(if sale then "receive" else "pay"), 17)
-		U.Money(body, 111, 204, 101, 31, view.total, 18, P.TextDark)
+		U.Label(cart, 6, 204, 105, 31, tr(if sale then "receive" else "pay"), 17)
+		U.Money(cart, 111, 204, 101, 31, view.total, 18, P.TextDark)
 		U.Button(
-			body,
+			cart,
 			"Buy",
 			9,
 			245,
@@ -117,7 +115,6 @@ function Compact.draw(
 			18,
 			52
 		)
-		return
 	end
 	if not row then
 		U.Label(body, 8, 105, 204, 60, tr("empty"), 18)
@@ -182,15 +179,13 @@ function Compact.draw(
 			16
 		)
 	else
-		if gun then
-			U.Label(body, 6, 211, 208, 29, tr(if #view.tray == 0 then "inspect" else "review"), 15, P.TextMutedDark)
-		else
+		if not gun then
 			U.Button(body, "Minus", 9, 189, 50, 40, "−", B.Neutral, function()
-				change(math.max(1, amount - 1), false)
+				change(math.max(1, amount - 1))
 			end, 24, 52)
 			U.Label(body, 69, 189, 82, 40, Text.number(amount), 20)
 			U.Button(body, "Plus", 161, 189, 50, 40, "+", B.Neutral, function()
-				change(math.min(def.stack, amount + 1), false)
+				change(math.min(def.stack, amount + 1))
 			end, 24, 52)
 		end
 		U.Button(body, "Add", 9, 245, 202, 46, tr("add"), B.Secondary, function()

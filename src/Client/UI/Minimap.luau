@@ -116,6 +116,23 @@ function Minimap.create(parent: Instance): Minimap
 	local radius = size / 2
 	local perStud = size / Hud.minimap.viewStuds
 
+	local extracts: { { mark: Frame, x: number, z: number } } = {}
+	local extractSize = if touch then 14 else 18
+	local function placeExtracts(x: number?, z: number?)
+		for _, entry in extracts do
+			if x == nil or z == nil then
+				entry.mark.Visible = false
+				continue
+			end
+			local dx, dz = (entry.x - x) * perStud, (entry.z - z) * perStud
+			-- Preserve the view range while keeping the whole symbol clear of the circular crop.
+			local limit = radius - extractSize / 2 - 3
+			local ox, oz = MateView.clamp(dx, dz, limit)
+			entry.mark.Visible = dx * dx + dz * dz <= radius * radius
+			entry.mark.Position = UDim2.new(0.5, ox, 0.5, oz)
+		end
+	end
+
 	local function draw(shape: MinimapShapes.Shape)
 		if shape.kind == "picture" then
 			local picture = Instance.new("ImageLabel")
@@ -130,8 +147,8 @@ function Minimap.create(parent: Instance): Minimap
 			picture.Parent = area
 			return
 		elseif shape.kind == "extract" then
-			local mark = MapMarks.extract(area, if touch then 14 else 18, 2)
-			mark.Position = UDim2.fromOffset(shape.x * perStud, shape.z * perStud)
+			local mark = MapMarks.extract(panel, extractSize, 2)
+			table.insert(extracts, { mark = mark, x = shape.x, z = shape.z })
 			return
 		end
 		local frame = Instance.new("Frame")
@@ -227,6 +244,7 @@ function Minimap.create(parent: Instance): Minimap
 	return {
 		setPlayer = function(x: number?, z: number?, lookX: number?, lookZ: number?)
 			playerX, playerZ = x, z
+			placeExtracts(x, z)
 			if x == nil or z == nil then
 				arrow.Visible = false
 				return
@@ -251,10 +269,15 @@ function Minimap.create(parent: Instance): Minimap
 			gui:Destroy()
 		end,
 		setShapes = function(shapes: { MinimapShapes.Shape })
+			for _, entry in extracts do
+				entry.mark:Destroy()
+			end
+			table.clear(extracts)
 			area:ClearAllChildren()
 			for _, shape in shapes do
 				draw(shape)
 			end
+			placeExtracts(playerX, playerZ)
 		end,
 	}
 end

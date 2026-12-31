@@ -307,8 +307,8 @@ local function scrollingPanel(name: string, width: number, parent: Instance)
 	scroller.Name = "Scroll"
 	scroller.BackgroundTransparency = 1
 	scroller.BorderSizePixel = 0
-	scroller.Position = UDim2.fromOffset(8, 8)
-	scroller.Size = UDim2.new(1, -10, 1, -16)
+	scroller.Position = UDim2.fromOffset(3, 3)
+	scroller.Size = UDim2.new(1, -5, 1, -11)
 	scroller.CanvasSize = UDim2.new()
 	scroller.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	scroller.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -317,6 +317,9 @@ local function scrollingPanel(name: string, width: number, parent: Instance)
 	scroller.VerticalScrollBarInset = Enum.ScrollBarInset.None
 	scroller.Parent = body
 	local inner = Instance.new("UIPadding")
+	-- Extend the clipping rectangle without moving the first row of cards.
+	inner.PaddingLeft = UDim.new(0, 5)
+	inner.PaddingTop = UDim.new(0, 5)
 	inner.PaddingRight = UDim.new(0, Tokens.size.panelPadding - 2)
 	inner.PaddingBottom = UDim.new(0, 8)
 	inner.Parent = scroller
@@ -1235,7 +1238,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		bigTrash.Visible = atBase
 
 		trashStrip.Visible = atBase and container ~= nil
-		col3Scroll.Size = UDim2.new(1, -10, 1, if trashStrip.Visible then -90 else -16)
+		col3Scroll.Size = UDim2.new(1, -5, 1, if trashStrip.Visible then -85 else -11)
 		local idleTarget = if atBase then trashTarget else dropTarget
 		drag.register(panels.bin, idleTarget, false)
 		drag.register(col3Panel, containerZone, false)

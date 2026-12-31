@@ -99,6 +99,17 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 				else P.TextDark
 			local l = U.Label(f, 2, h - 24, w - 7, 19, count, if h >= 80 then 17 else 15, color, T.Typography.Title)
 			l.TextXAlignment = Enum.TextXAlignment.Right
+			if w >= h * 1.5 then
+				local icon = f:FindFirstChild("Icon")
+				if icon and icon:IsA("ImageLabel") then
+					-- A wide weapon can reach the lower corner, especially with drum magazines.
+					local reserved =
+						math.min(math.floor(w * 0.45), math.ceil((utf8.len(count) or #count) * l.TextSize * 0.69) + 6)
+					icon.Size = UDim2.fromOffset(w - 10 - reserved, h - 10)
+					l.Size = UDim2.fromOffset(reserved, 19)
+					l.Position = UDim2.fromOffset(w - reserved - 5, h - 24)
+				end
+			end
 		end
 		if v and v.tagged then
 			local tag = U.Frame(f, "Tag", w - 19, 3, 15, 10, P.BtnSecondary, 3, P.InkBorder)

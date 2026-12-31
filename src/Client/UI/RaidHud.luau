@@ -23,19 +23,20 @@ function RaidHud.create(parent: Instance): Hud
 	gui.DisplayOrder = 12
 	local scale = Instance.new("UIScale")
 	scale.Parent = gui
+	local panel = Theme.panelFrame("Extract")
 	local function rescale()
 		local camera = workspace.CurrentCamera
 		local height = if camera then camera.ViewportSize.Y else 900
 		scale.Scale = math.clamp(height / 900, 0.8, 1.5)
+		-- Top buttons use unscaled offsets and end at 42 px.
+		panel.Position = UDim2.new(0.5, 0, 0, math.ceil(50 / scale.Scale))
 	end
 	rescale()
 	if workspace.CurrentCamera then
 		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 	end
 
-	local panel = Theme.panelFrame("Extract")
 	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.Position = UDim2.new(0.5, 0, 0, 22)
 	panel.Size = UDim2.fromOffset(0, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.XY
 	panel.Visible = false
@@ -58,13 +59,13 @@ function RaidHud.create(parent: Instance): Hud
 	list.Padding = UDim.new(0, 0)
 	list.Parent = panel
 
-	local title = Theme.label("Title", 14)
+	local title = Theme.label("Title", 19)
 	title.LayoutOrder = 1
 	title.TextColor3 = Theme.green
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.TextWrapped = false
 	title.AutomaticSize = Enum.AutomaticSize.X
-	title.Size = UDim2.fromOffset(0, 20)
+	title.Size = UDim2.fromOffset(0, 25)
 	title.Parent = panel
 
 	local seconds = Theme.label("Seconds", 30)

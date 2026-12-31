@@ -64,6 +64,7 @@ function PingController:Start()
 	corner.Parent = pingBtn
 
 	local function refreshButton()
+		pingBtn.Visible = not UIState.anyOpen()
 		local key = KeyboardController.keyFor("ping")
 		pingBtn.Text = if InputMode.touchOnly()
 			then Text.get("ping.button")
@@ -177,6 +178,7 @@ function PingController:Start()
 	end)
 
 	require(script.Parent.SettingsController).onChanged(refreshButton)
+	UIState.onChanged(refreshButton)
 	InputMode.onChanged(refreshButton)
 	Text.onLanguageChanged(refreshButton)
 	refreshButton()
