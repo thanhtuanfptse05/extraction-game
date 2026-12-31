@@ -3,7 +3,7 @@ import base64
 import json
 import subprocess
 from pathlib import Path
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageFilter
 
 
 def prepare(im, key, size):
@@ -33,18 +33,8 @@ def prepare(im, key, size):
 
 
 def tray_pixels(im):
-    # Restore fine detail lost in the final UI sampling pass. Limit the
-    # luminance correction and keep it away from transparent boundaries.
     alpha = im.getchannel("A")
     rgb = im.convert("RGB")
-    y = rgb.convert("L")
-    diff = ImageChops.subtract(y, y.filter(ImageFilter.GaussianBlur(0.88)), offset=128)
-    limit = 32 if im.width == 96 else 20
-    delta = diff.point([128 + max(-limit, min(limit, round((v-128)*1.35)))
-                        for v in range(256)])
-    mask = alpha.filter(ImageFilter.MinFilter(3))
-    delta = Image.composite(delta, Image.new("L", im.size, 128), mask)
-    rgb = ImageChops.add(rgb, Image.merge("RGB", (delta,)*3), offset=-128)
     # A separate alpha plane keeps all original coverage values. No dithering
     # on tiny icons. Palette length is inferred from the decompressed size.
     indexed = rgb.quantize(colors=192 if im.width == 96 else 64,

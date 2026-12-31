@@ -1,4 +1,6 @@
-# Tiếp quản Extraction Game · 31/12/2026 · sau CX-078
+# Tiếp quản Extraction Game · 31/12/2026 · sau CX-079
+
+[CX-079 · Chỉ giữ tối ưu dung lượng](demos/GD4-tich-hop-15.03-Icon99.md) · Bỏ tăng nét CX-078. Giữ nén bảng màu trên nền CX-077. Dừng thử độ nét, không chờ duyệt ảnh CX-078. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01, chưa publish. Các mốc bên dưới là lịch sử.
 
 [CX-078 · So ảnh khay Trade](demos/GD4-tich-hop-15.03-Icon98.md) · Tăng độ nét và giảm 3,55 MB mỗi build so với CX-077. 916/916 bài đạt. Chờ duyệt ảnh và thử điện thoại thật. 15.03 mở, 86/97, chưa sang 16.01, chưa publish.
 

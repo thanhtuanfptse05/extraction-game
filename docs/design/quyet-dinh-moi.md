@@ -341,3 +341,9 @@ Hai ảnh minh họa là hàng vật phẩm trong Trade và chi tiết thịt. G
 > tôi thấy đỡ vỡ nét rồi nhưng ảnh vẫn hơi mờ, tiếp tục nghiên cứu cách làm cho nó sắc nét hơn nữa đi, đồng thời tối ưu cả dung lượng rồi gửi ảnh so sánh cho tôi xem.
 
 Tiếp tục thử trên khay Trade. Chưa nghiệm thu ảnh mới.
+
+## CX-079 · Bỏ tăng nét CX-078
+
+> thôi bỏ phần làm ảnh hết mờ đi, giữ cái làm tối ưu thôi
+
+Giữ nén bảng màu và kênh alpha riêng trên ảnh khay CX-077. Dừng thử tăng nét.
