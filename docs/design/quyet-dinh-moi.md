@@ -317,3 +317,9 @@ Chờ Tuán nghiệm thu bộ đầy đủ.
 31/12 · CX-074 · Tuán chỉ rõ bộ cũ bằng ảnh gồm 20 súng, hàng vật liệu và 4 hàng ngang. “thôi tạo lại như cái đợt trước đi, nhưng sẽ ko có bản góc nghiêng từ trên xuống, chỉ góc ngang thôi, và chỉ tham khảo phong cách màu sắc của ảnh mẫu kia tôi gửi, chỉ tham khảo phong cách màu sắc.”
 
 31/12 · CX-074 · Tuán duyệt bộ 92 gồm 20 khẩu chỉ góc ngang bằng lời “chốt”.
+
+## CX-076 · Đính chính phạm vi icon
+
+> thứ nhất là cái đoạn mà bảo m sửa lại viền item thì ý t là viền của mỗi đồ súng với mấy cái đồ m làm ở giai đoạn này thôi. còn cái icon 200 item rồi heal các thứ là giữ lại cái icon đã tạo từ ban đầu cơ mà, m lỡ xóa thì backup lại hết cho t.
+
+> đúng rồi, giờ khôi phục lại toàn bộ icon cũ như ban đầu cho tôi, giữ nguyên bộ súng và phụ kiện vừa chốt, xong tự kiểm tra lại trên cả PC và Mobile rồi gửi ảnh tôi duyệt.

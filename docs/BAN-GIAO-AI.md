@@ -128,7 +128,8 @@ Thư mục `../BACKUP-EXTRACTION/` trên cùng ổ. Đã đối chiếu SHA-256 
 | `15.03-CX074-RaidShop-e5df52ad.bundle` | `b5c2266d` |
 | `15.03-CX074-GunTone-4cc9867c.bundle` | `e5df52ad` |
 | `15.03-CX074-Profile-31fb1dc7.bundle` | `4cc9867c` |
-| `15.03-CX075-UI-<SHA>.bundle` | `31fb1dc7` |
+| `15.03-CX075-UI-73903e22.bundle` | `31fb1dc7` |
+| `15.03-CX076-Restore-<SHA>.bundle` | `73903e22` |
 
 Sau mỗi lượt tiếp theo, cập nhật mốc code, việc còn mở, phiếu và sổ trong cùng commit. Lưu gói tăng dần theo commit, danh sách LFS và SHA-256, kiểm lại trước khi báo. Không coi bản cùng ổ là dự phòng mất ổ.
 

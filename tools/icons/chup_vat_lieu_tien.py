@@ -177,6 +177,9 @@ def main():
     models = ROOT / "assets/models/Model Game/Crafting Materials"
     created = ("m5", "m6", "m10", "m11", "m12", "m15", "m16", "m17", "m18", "m20", "m21", "n1", "n3")
     output.mkdir(parents=True, exist_ok=True)
+    if part == 0:
+        cash = ROOT / "assets/models/Model Game/Valuables/V15_CashBundle/V15_CashBundle.blend"
+        icon.main([str(output), f"n2={cash}"])
     for code in (*MODEL_SOURCES, *created)[part::total]:
         if code in MODEL_SOURCES:
             model = MODEL_SOURCES[code]

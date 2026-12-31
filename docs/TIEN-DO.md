@@ -221,3 +221,4 @@ Trao đổi giữa Tuán và các phiên Claude cũng không có ở đây. Đi�
 31/12 · CX-074 · [AK đồng màu thép](design/GD4/ui15/icon90/ak.png) chờ duyệt, giữ dáng mẫu 88. Chưa đổi game.
 31/12 · CX-074 · [AK nhìn ngang](design/GD4/ui15/icon91/ak.png) chờ duyệt. Giữ nguyên hình học, chỉ tham khảo màu. Chưa thay bộ icon trong game.
 31/12 · CX-074 · [20 súng chỉ góc ngang](design/GD4/ui15/icon92/proof.png) đã chốt và tích hợp.
+31/12 · [CX-076](demos/GD4-tich-hop-15.03-Icon95.md) · Dừng phương án sửa 518 mã. Giữ icon gốc các nhóm cũ và bộ súng đã duyệt. Đã khôi phục ảnh cũ, N2 xuất lại từ model gốc. 20 súng và 86 phụ kiện giữ nguyên. Đã rà 538 mã trên PC và hai máy giả lập. [Ảnh chờ duyệt](design/GD4/ui15/restore96/PC96.jpg).

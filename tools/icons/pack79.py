@@ -4,21 +4,12 @@ import json
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageFilter
-from scipy import ndimage
-import numpy as np
 
 
 def prepare(im, key, size):
-    # Older style B originals have a 10px ink ring. Only remove outer ink;
-    # preserve white highlights, thin straps, and non-outlined silhouettes.
-    if not key.startswith("ui_") and files[key].parent.name != "cx074":
-        pixels = np.asarray(im)
-        ink = (pixels[:,:,0] == 38) & (pixels[:,:,1] == 40) & (pixels[:,:,2] == 61)
-        if ink.sum() > 2500:
-            alpha = pixels[:,:,3]
-            edge = ndimage.minimum_filter(alpha, size=11)
-            mask = ndimage.maximum_filter(ink,size=3)
-            im.putalpha(Image.fromarray(np.where(mask,edge,alpha)))
+    # Original icons already include the approved ink, margins and shading.
+    if files[key].parent.name != "cx074":
+        return im.resize((size, size), Image.Resampling.LANCZOS)
     if not key.startswith("ui_"):
         # Keep the original aspect ratio while spending more pixels on the subject.
         x,y,r,b = im.getchannel("A").getbbox()
@@ -60,6 +51,9 @@ for d in defs:
         key = name
     else:
         key = next(k for k in (d.get("key"),name,d.get("fallback")) if k in files)
+    if d.get("code") in ("M1", "M2", "M3", "M4", "M7", "M8", "N2"):
+        # Keep the legacy lookup key but use the outlined material artwork.
+        files[key] = files[d["code"].lower()]
     mapping[name] = key
     if d.get("code"):
         aliases[d["code"]] = key
