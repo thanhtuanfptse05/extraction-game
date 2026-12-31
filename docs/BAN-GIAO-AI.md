@@ -1,5 +1,7 @@
 # Tiếp quản Extraction Game · 01/01/2027 · Precision và bộ icon mẫu C
 
+**87/97 · [16.01 đạt ngoại tuyến và ảnh C86](demos/GD4-tich-hop-16.01.md).** Studio Base kiểm tám mẫu trong kho và Trade, hai vòng dùng dữ liệu thử. 15.03 còn chờ điện thoại thật. Mốc game dace5745. Việc kế tiếp là 16.02 · Cụm công trình.
+
 **Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Commit bàn giao tiếp theo chỉ sửa tài liệu. Thư mục `extraction-game` đang làm Menu Dev.
 
 ## Bản mở trong Studio
@@ -19,9 +21,9 @@ Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), 
 
 ## Việc còn mở
 
-**86/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. Chưa sang 16.01, chưa publish, không tự merge.
+**87/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 đã kiểm ngoại tuyến, chưa publish, không tự merge.
 
-Khi được giao kiểm tiếp, dùng bản C86 ở trên trong môi trường cách ly. Kiểm icon súng và phụ kiện ở kho, Trade và hai vòng chọn, sau đó kiểm chỉnh và lưu HUD trên thiết bị thật. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
+Kiểm tiếp icon, chỉnh và lưu HUD trên điện thoại thật khi được giao. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
 
 ## Mốc trước khi thay phụ kiện
 

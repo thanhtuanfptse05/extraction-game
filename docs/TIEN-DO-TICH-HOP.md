@@ -1,6 +1,8 @@
 # Tiến độ tích hợp Extraction Game
 
-**15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
+**87/97 · [16.01 đạt ngoại tuyến và ảnh C86](demos/GD4-tich-hop-16.01.md).** Studio Base kiểm tám mẫu trong kho và Trade, hai vòng dùng dữ liệu thử. 15.03 còn chờ điện thoại thật. Mốc game dace5745. Việc kế tiếp là 16.02 · Cụm công trình.
+
+**Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
 **Lịch sử trước C86.** Bản CX-083 ở `build/Xong-Precision` có 20 súng C và HUD Precision. Kết quả 924/924 thuộc mốc này.
 
@@ -34,7 +36,7 @@
 
 CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
-**86/97 mục đạt (Tuán duyệt 9, Codex kiểm 77 theo CX-043) · 88,7%**　|　1 chờ điện thoại thật · 10 chưa bắt đầu · 0 hoãn
+**87/97 mục đạt (Tuán duyệt 9, Codex kiểm 78 theo CX-043) · 89,7%**　|　1 chờ điện thoại thật · 9 chưa bắt đầu · 0 hoãn
 
 Cập nhật 31/12/2026, 15:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
@@ -197,9 +199,9 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 13 | PvP | 8/8 | 100% | Đã kiểm đến 13.08 |
 | 14 | Menu DEV V2 | 4/4 | 100% | Đã kiểm đến 14.04 |
 | 15 | Giao diện chung | 2/3 | 67% | 15.03 chờ điện thoại thật |
-| 16 | Căn cứ Cửa Hầm | 0/4 | 0% | Chưa bắt đầu |
+| 16 | Căn cứ Cửa Hầm | 1/4 | 25% | 16.01 đạt ngoại tuyến |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **86/97** | **88,7%** | **0 hoãn** |
+| **Tổng** | **17 nhóm** | **87/97** | **89,7%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
