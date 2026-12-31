@@ -1,0 +1,117 @@
+{
+  "old": "BẠN ĐÃ CHẾT/Mất toàn bộ đồ, trừ dao/Trận kéo dài 0:09/Địch đã hạ/0/Giá trị đồ kiếm thêm/0/Kinh nghiệm/0",
+  "before": {
+    "equipment": {
+      "backpack": {
+        "uid": "6e67d364d72a45e7bddf2560aec2a73e",
+        "count": 1,
+        "id": "gear_backpack_bl5"
+      },
+      "melee": {
+        "uid": "f89b0240f7cf46be8390aadc3e6ccb4e",
+        "count": 1,
+        "id": "wpn_knife"
+      },
+      "gun1": {
+        "uid": "9d51f2d01f30477799ae8b18240b2fca",
+        "count": 1,
+        "id": "wpn_m4a1",
+        "magAmmo": "ammo_rifle_t1",
+        "mag": 30
+      }
+    },
+    "quick": [
+      {
+        "durability": 50,
+        "uid": "fc3f3bcc640147239ec13cf71e0c2b8a",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      {
+        "uid": "e67ea977fae84f1bbc4caf227da08bad",
+        "count": 2,
+        "id": "item_da9"
+      }
+    ],
+    "safe": [
+      {
+        "durability": 50,
+        "uid": "8d577fd279e2445fb5f705b53f70a275",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      }
+    ],
+    "cells": [
+      {
+        "uid": "d62f505012c5490286166a4a7373c346",
+        "count": 90,
+        "id": "ammo_rifle_t1"
+      },
+      {
+        "uid": "59d444e3170346429c298e303f882b0d",
+        "count": 1,
+        "id": "item_gd4_mn28"
+      },
+      null,
+      null,
+      {
+        "uid": "a6c1021753214c2684a814b8cea90fb5",
+        "count": 2,
+        "id": "item_nu2"
+      }
+    ]
+  },
+  "death": {
+    "screen": "BẠN ĐÃ CHẾT/Giữ lại dao và đồ trong ô an toàn/Trận kéo dài 0:09/Địch đã hạ/0/Giá trị đồ kiếm thêm/0/Kinh nghiệm/0",
+    "status": "dead",
+    "inRaid": false,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "f89b0240f7cf46be8390aadc3e6ccb4e",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": {
+        "1": {
+          "durability": 50,
+          "id": "med_ct4",
+          "maxDurability": 50,
+          "uid": "8d577fd279e2445fb5f705b53f70a275",
+          "count": 1
+        }
+      },
+      "cells": []
+    }
+  },
+  "quit": {
+    "inRaid": false,
+    "lost": 7,
+    "first": true,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "f89b0240f7cf46be8390aadc3e6ccb4e",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": {
+        "1": {
+          "durability": 50,
+          "id": "med_ct4",
+          "maxDurability": 50,
+          "uid": "8d577fd279e2445fb5f705b53f70a275",
+          "count": 1
+        }
+      },
+      "cells": []
+    },
+    "again": false
+  }
+}

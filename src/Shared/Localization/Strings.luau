@@ -2082,8 +2082,8 @@ local Strings: { [string]: Entry } = {
 		context = "Minutes and seconds, e.g. 14:32",
 	},
 	["raid.dead_note"] = {
-		en = "You lost all your gear except the knife",
-		vi = "Mất toàn bộ đồ, trừ dao",
+		en = "You kept your knife and safe slot items",
+		vi = "Giữ lại dao và đồ trong ô an toàn",
 		context = "Summary screen, under the death title",
 	},
 	["raid.dead_title"] = {
