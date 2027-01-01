@@ -196,7 +196,7 @@ blender -b -P assets/source/<id>.py   # với việc model
 
 - Chạy thử trên máy TJOL của Tuán, repo ở `%USERPROFILE%\Downloads\FreeTime\Roblox Design\extraction-game` (đường dẫn có dấu cách: đặt trong ngoặc kép). Worktree riêng của một việc đặt cạnh repo trong `Roblox Design`; log và ảnh chạy thử ở `Roblox Design\extraction-game-chay-thu`. Blender 4.x đã cài; công cụ khác cài bằng `rokit install`. Phiên cloud không có Blender và không có Studio.
 - Hai `rojo serve` (34873 căn cứ, 34872 trận) tắt khi khởi động lại máy: bật lại trong thư mục repo. Mỗi phiên một cửa sổ Studio. Xác nhận đúng place trước khi làm.
-- Game Dev là experience "Extraction Dev" (`src/Shared/Config/Places.luau`): căn cứ là place bắt đầu 132677191436065 (`rojo serve base.project.json`, cổng 34873); trận là place Map Test 1 136080559577270 (`rojo serve`, cổng 34872), map Hồ Marlow mới (D-146).
+- Game Dev là experience "Extraction Dev" (`src/Shared/Config/Places.luau`): căn cứ là place bắt đầu 132677191436065 (`rojo serve base.project.json`, cổng 34873); trận là place Marlow Lake 136080559577270 (`rojo serve`, cổng 34872), map Hồ Marlow mới (D-146).
 - Play trong Studio mặc định dùng kho giả, không ghi vào kho thật của game Dev (issue 77). Chỉ khi cần thử lưu thật mới đặt `workspace:SetAttribute("StudioUseRealData", true)` ở chế độ Edit trước Play (hồ sơ nạp lúc người chơi vào, đặt khi đang Play là muộn), và xóa ngay sau Stop. Ngoài Studio mọi thuộc tính này bị bỏ qua, server thật luôn dùng kho thật (issue 74).
 - Code chỉ sửa trong repo rồi đồng bộ qua Rojo, không sửa script trực tiếp trong Studio.
 - Lưu qua MCP không publish. Publish luôn do Tuán bấm.

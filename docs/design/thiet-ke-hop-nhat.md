@@ -244,7 +244,7 @@ Bản này gom mọi luật đã chốt của game, từ D-001 đến D-173 tron
 
 ### Vào trận
 
-- Vào trận từ khu xuất phát của căn cứ: một bãi xe địa hình đứng đợi, phong cách tận thế, sinh tồn. Tới nơi bấm nút thì hiện bảng điều khiển (D-013). Ở game Dev, nút Đi raid đưa sang place Map Test 1 với map Hồ Marlow mới, map08_new (D-146).
+- Vào trận từ khu xuất phát của căn cứ: một bãi xe địa hình đứng đợi, phong cách tận thế, sinh tồn. Tới nơi bấm nút thì hiện bảng điều khiển (D-013). Ở game Dev, nút Đi raid đưa sang place Marlow Lake với map Hồ Marlow mới, map08_new (D-146).
 - Chọn map, mức độ và chế độ (PvE hoặc PvP) trong bảng điều khiển; chơi một mình cũng qua đúng bảng này (D-002, D-003, D-013).
 - Có bước sẵn sàng, hiển thị trong bảng điều khiển (D-013).
 - Một thành viên không đủ điều kiện của map (mục 9) thì cả tổ đội không được vào (D-013).

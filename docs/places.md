@@ -5,13 +5,13 @@ Phiếu: `docs/demos/GD0.5-tach-hai-place.md`. Game có hai place dùng chung m�
 | Place | Vai | File project Rojo | Cổng `rojo serve` | Game Dev |
 |---|---|---|---|---|
 | Căn cứ | `base`: server chung, người chơi vào game là tới đây | `base.project.json` | 34873 | place bắt đầu "thanhtuanse05's Place: 12162026_1", 132677191436065 |
-| Trận | `raid`: mỗi trận một server riêng | `default.project.json` | 34872 | Map Test 1, 136080559577270 |
+| Trận | `raid`: mỗi trận một server riêng | `default.project.json` | 34872 | Marlow Lake, 136080559577270 (trước 01/01/2027 tên là Map Test 1) |
 
 Game Dev là experience "Extraction Dev" (Tuán tạo 19/12/2026). Hai place phải nằm trong **cùng một experience**: teleport vào server riêng và DataStore dùng chung chỉ chạy trong một experience. Căn cứ phải là place bắt đầu, vì người chơi vào game là tới căn cứ (D-027) và Roblox không cho đổi place bắt đầu của experience. Place tên "base" (109547990432000) trong experience đang để thừa. Lần đầu Tuán gửi 10790495525, 10790496116: đó là ID của hai experience riêng (EG-Base, EG-Map1), không phải PlaceId, nên không dùng.
 
 Place trận cũng là place chạy chặng A trong Studio: mở một place bất kỳ, `rojo serve`, bấm Play là chơi một trận như trước.
 
-DM4 chặng 8 chuyển đích raid của Game Dev sang Map Test 1. Lựa chọn Hồ Marlow ở bãi xe gửi layout `map08_new`; server riêng ưu tiên layout trên vé trận. `Workspace.RaidMap = "map08_new"` cho phép Play thẳng trong Studio và làm mặc định của place khi thiếu vé. Map1 cũ (`109272780454802`) được giữ để có thể quay lại.
+DM4 chặng 8 chuyển đích raid của Game Dev sang Marlow Lake. Lựa chọn Hồ Marlow ở bãi xe gửi layout `map08_new`; server riêng ưu tiên layout trên vé trận. `Workspace.RaidMap = "map08_new"` cho phép Play thẳng trong Studio và làm mặc định của place khi thiếu vé. Map1 cũ (`109272780454802`) được giữ để có thể quay lại.
 
 ## Vai của place được quyết thế nào
 
@@ -49,7 +49,7 @@ Vai hiện tại (GĐ2):
 
 ## Chạy hai place trong Studio
 
-1. Place trận: mở Map Test 1 của Extraction Dev (hoặc file thử), `rojo serve`, plugin Rojo kết nối cổng 34872.
+1. Place trận: mở Marlow Lake của Extraction Dev (hoặc file thử), `rojo serve`, plugin Rojo kết nối cổng 34872.
 2. Place căn cứ: mở place bắt đầu của Extraction Dev, `rojo serve base.project.json`, plugin Rojo kết nối cổng 34873.
 3. Hai cổng khác nhau nên hai Rojo chạy cùng lúc được, mỗi cửa sổ Studio một place. Đừng kết nối plugin ở place này vào cổng của place kia.
 4. Đưa lên game Dev: sau khi đồng bộ, File > Publish to Roblox trong từng place (Tuán bấm).

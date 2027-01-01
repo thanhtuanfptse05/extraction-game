@@ -28,6 +28,11 @@ local ProgressionStrings: { [string]: Entry } = {
 		vi = "Cộng điểm (+1)",
 		context = "Primary yellow button to spend 1 skill point on the selected node",
 	},
+	["skills.allocate_short"] = {
+		en = "Allocate (+1)",
+		vi = "Cộng (+1)",
+		context = "Phone: short label of the button that spends 1 skill point",
+	},
 	["skills.books.empty"] = {
 		en = "No XP books in backpack.",
 		vi = "Chưa có Sách XP trong balo.",
@@ -62,6 +67,21 @@ local ProgressionStrings: { [string]: Entry } = {
 		en = "Survival",
 		vi = "Sinh tồn",
 		context = "Top-right green branch of the radial skill tree",
+	},
+	["skills.branch_short.combat"] = {
+		en = "COMBAT",
+		vi = "CHIẾN ĐẤU",
+		context = "Phone: short name of the red branch",
+	},
+	["skills.branch_short.scavenging"] = {
+		en = "SCAVENGING",
+		vi = "LỤC ĐỒ",
+		context = "Phone: short name of the amber branch",
+	},
+	["skills.branch_short.survival"] = {
+		en = "SURVIVAL",
+		vi = "SINH TỒN",
+		context = "Phone: short name of the green branch",
 	},
 	["skills.branch.tag"] = {
 		en = "{name} · {spent} / {max}",
@@ -142,6 +162,21 @@ local ProgressionStrings: { [string]: Entry } = {
 		en = "Points: {count}",
 		vi = "Điểm: {count}",
 		context = "Header pill showing available skill points",
+	},
+	["skills.header.short"] = {
+		en = "Lv. {level} · {points} pts",
+		vi = "Cấp {level} · {points} điểm",
+		context = "Phone header: level and unspent skill points",
+	},
+	["skills.header.xp"] = {
+		en = "{xp} / {need} XP",
+		vi = "{xp} / {need} XP",
+		context = "Phone header: XP towards the next level",
+	},
+	["skills.header.xp_max"] = {
+		en = "Max level",
+		vi = "Cấp tối đa",
+		context = "Phone header when the player is at max level",
 	},
 	["skills.header.subtitle"] = {
 		en = "RADIAL FRAMEWORK · KEY: {key}",
@@ -297,6 +332,11 @@ local ProgressionStrings: { [string]: Entry } = {
 		en = "Spent: {spent} pts · Respec at Base ({rate} / pt)",
 		vi = "Đã cộng: {spent} điểm · Rút tại căn cứ ({rate} / điểm)",
 		context = "Small info line above the Respec button",
+	},
+	["skills.respec_short"] = {
+		en = "Respec ({cost})",
+		vi = "Rút điểm ({cost})",
+		context = "Phone: short label of the button that refunds all points for money",
 	},
 	["skills.title"] = {
 		en = "Skill Tree",

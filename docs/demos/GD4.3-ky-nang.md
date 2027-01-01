@@ -56,3 +56,13 @@ Dựng hệ thống **Kinh nghiệm (XP), Cấp độ, Sách kinh nghiệm** và
 ## Câu hỏi cho Tuán (nếu có)
 
 - Anh duyệt 2 bản vẽ khung UI và phiếu GĐ4.3 này (phím mở tạm **`K`**) để tôi triển khai code + test Lune luôn chứ?
+
+## Bổ sung 01/01/2027: dựng bản điện thoại theo bản vẽ
+
+Tuán: “sửa lại cây kỹ năng trên điện thoại chữ vẫn quá nhỏ”. Bản đang chạy thu cả bảng máy tính còn một nửa nên chữ chỉ cao 6 đến 8 điểm. Nay dựng riêng theo [bản vẽ điện thoại đã duyệt](../design/GD4/GD4.3-ky-nang-dien-thoai.png) (`src/Client/UI/SkillTreeCompact.luau`): chữ từ 13 trở lên, nút chính cao 44, máy tính giữ nguyên.
+
+Khác bản vẽ, vì bản vẽ có 3 nút mỗi nhánh còn game có 6:
+
+- Tên nhánh Scavenging nằm trên nút thấp nhất bên trái thay vì sát góc; hai nút phóng to, thu nhỏ xếp dọc.
+- Thanh tiêu đề có thêm số XP tới cấp sau; nút Respec ghi luôn số tiền.
+- Có dòng nói nút đang chọn cộng được chưa và thiếu gì.
