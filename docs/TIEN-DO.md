@@ -10,7 +10,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và 199 đã vào `main` và đã lên game Dev). Đang làm (PR 202): tên map Marlow Lake, cây kỹ năng trên điện thoại, cây chỉ mở ở căn cứ | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và 199 đã vào `main` và đã lên game Dev; PR 202 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”, chưa lên game Dev). Đang làm: tường tầng trệt hai buồng thang ở căn cứ | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-182 và D-193; sổ CX đã đóng.
