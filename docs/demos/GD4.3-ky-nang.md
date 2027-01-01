@@ -66,3 +66,16 @@ Khác bản vẽ, vì bản vẽ có 3 nút mỗi nhánh còn game có 6:
 - Tên nhánh Scavenging nằm trên nút thấp nhất bên trái thay vì sát góc; hai nút phóng to, thu nhỏ xếp dọc.
 - Thanh tiêu đề có thêm số XP tới cấp sau; nút Respec ghi luôn số tiền.
 - Có dòng nói nút đang chọn cộng được chưa và thiếu gì.
+
+## Bổ sung 01/01/2027: chỉ mở ở căn cứ, thêm nút trên điện thoại (D-193)
+
+Duyệt: Tuán chọn “Chỉ ở căn cứ” trên thẻ, kèm [bản vẽ nút](../design/GD4/GD4.3-nut-ky-nang-dien-thoai.png).
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Kích hoạt | Ở căn cứ, không mở màn nào khác: phím K trên máy tính, nút tròn cạnh ô nhiệm vụ trên điện thoại. |
+| Khi nào không được | Trong trận: nút không hiện, bấm K không có gì xảy ra. Lệnh cộng điểm gửi từ trận bị server từ chối, báo “Only available at the base.” |
+| Trạng thái của nút | Có điểm chưa cộng: ô số vàng. Hết điểm: không có ô số. Đang bấm: nền vàng. |
+| Chỉnh HUD | Nút dời, đổi cỡ, làm mờ được như các nút khác. Mẫu người chơi đã lưu vẫn giữ; nút mới nằm ở chỗ mặc định, vướng thì tự sang ô trống gần nhất. |
+
+Cách xem: ở căn cứ trên điện thoại (hoặc máy giả lập 844 × 390), chạm nút cạnh Quests, cộng một điểm, đóng lại thì số trên nút giảm một. Vào trận, bấm K không mở gì.

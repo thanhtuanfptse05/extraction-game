@@ -359,7 +359,7 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 - Có một số vật phẩm cho kinh nghiệm, ví dụ sách kinh nghiệm. Sách kinh nghiệm là vật phẩm như mọi vật phẩm khác: có thể mua, nhận hoặc được thưởng (D-017). Sách có 3 bậc, chỉ dùng ở căn cứ, dùng tức thì; chết thì mất, cất được vào ô an toàn (D-151).
 - Đồ tăng tốc (bán bằng Robux) là món tăng kinh nghiệm nhận được trong một khoảng thời gian; mức tăng và thời gian chưa có con số (D-028, D-050).
 - Chết thì kinh nghiệm kiếm được trong trận vẫn giữ (D-017).
-- Lên cấp thì có điểm kỹ năng, người chơi tự cộng vào cây kỹ năng. Điểm không đủ để mở hết cây nên người chơi phải chọn hướng; điểm đã cộng thì rút ra cộng lại được (D-017); việc cộng lại làm ở căn cứ và tốn tiền trong game, phí tạm 200 tiền mỗi điểm (D-151).
+- Lên cấp thì có điểm kỹ năng, người chơi tự cộng vào cây kỹ năng. Điểm không đủ để mở hết cây nên người chơi phải chọn hướng; điểm đã cộng thì rút ra cộng lại được (D-017); việc cộng lại làm ở căn cứ và tốn tiền trong game, phí tạm 200 tiền mỗi điểm (D-151). Cây kỹ năng chỉ mở và cộng điểm ở căn cứ: phím K trên máy tính, nút tròn cạnh ô nhiệm vụ trên điện thoại, nút có số điểm chưa cộng (D-193).
 - Cây kỹ năng tác động tới nhiều yếu tố và chỉ số nhưng chỉ tăng vừa đủ, không gây cảm giác quá mạnh. Chỉ số từ cây kỹ năng giữ nguyên trong PvP (D-017, D-024). Cây chia 3 nhánh: Chiến đấu, Sinh tồn và Cơ động, Lục đồ và Kinh tế. Hiện mới có khung; nội dung cây làm sau (D-017, D-151).
 - Cấp độ người chơi không làm điều kiện cho việc gì. Có cấp độ tối đa; con số đó là thông số tạm (D-017, D-053).
 - Kỹ năng không bị tụt, không bị mất. Tiến trình giữ mãi, không đặt lại (D-017). Không bao giờ xóa kho đồ và cấp độ của người chơi (D-029).

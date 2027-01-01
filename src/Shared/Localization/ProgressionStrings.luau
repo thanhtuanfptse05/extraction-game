@@ -106,7 +106,7 @@ local ProgressionStrings: { [string]: Entry } = {
 	["skills.err.base_only"] = {
 		en = "Only available at the base.",
 		vi = "Chỉ thực hiện được ở căn cứ.",
-		context = "Notice when trying to respec or use an XP book during a raid",
+		context = "Notice when trying to spend points, respec or use an XP book during a raid",
 	},
 	["skills.err.max_level"] = {
 		en = "Already at max level.",
