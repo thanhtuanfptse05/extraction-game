@@ -3,6 +3,11 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["buildroom.title"] = { en = "Construction", vi = "Xây dựng" },
 	["buildroom.catalog"] = { en = "Structures", vi = "Công trình" },
 	["buildroom.done"] = { en = "B · Done", vi = "B · Xong" },
+	["buildroom.done_touch"] = {
+		en = "Done",
+		vi = "Xong",
+		context = "Nút đóng chế độ Xây dựng trên điện thoại",
+	},
 	["buildroom.built"] = { en = "Built", vi = "Đã dựng" },
 	["buildroom.pick_tile"] = { en = "Choose a floor tile", vi = "Chọn ô trên sàn để đặt" },
 	["buildroom.pick_object"] = {
@@ -37,6 +42,11 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 		en = "{w} × {d}",
 		vi = "{w} × {d}",
 		context = "Cỡ lưới sàn của phòng: số ô ngang nhân số ô dọc",
+	},
+	["buildroom.floor_change"] = {
+		en = "{from} → {to}",
+		vi = "{from} → {to}",
+		context = "Lưới sàn trước và sau khi nâng phòng, ví dụ 7 × 6 → 8 × 7",
 	},
 	["buildroom.floor_next"] = {
 		en = "{w} × {d} (+{n} tiles)",

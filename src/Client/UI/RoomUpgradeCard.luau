@@ -16,16 +16,18 @@ local P = T.Palette
 local RoomUpgradeCard = {}
 
 RoomUpgradeCard.WIDTH = 316
-local FULL, COMPACT = 214, 92
+local FULL, COMPACT, MAXED = 214, 92, 166
 local PAD = 11
+local PILL_GREEN, PILL_YELLOW = Color3.fromHex("E4F5EB"), Color3.fromHex("FFF6DC")
+local PILL_YELLOW_TEXT = Color3.fromHex("7C5500")
 local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 
 local function tr(key: string, args: { [string]: any }?): string
 	return Text.get(`buildroom.{key}`, args)
 end
 
-function RoomUpgradeCard.height(compact: boolean): number
-	return if compact then COMPACT else FULL
+function RoomUpgradeCard.height(card: RoomUpgrade.Card, compact: boolean): number
+	return if compact then COMPACT elseif card.state == "max_level" then MAXED else FULL
 end
 
 local function label(
@@ -44,6 +46,22 @@ local function label(
 	return l
 end
 
+-- Sọc chéo vàng của bậc kế tiếp, như bản vẽ.
+local function stripes(target: GuiObject)
+	local points: { ColorSequenceKeypoint } = {}
+	local bands = 8
+	for i = 0, bands - 1 do
+		local color = if i % 2 == 0 then P.BtnSecondary else T.Button.Secondary.highlight
+		table.insert(points, ColorSequenceKeypoint.new(if i == 0 then 0 else i / bands + 0.002, color))
+		table.insert(points, ColorSequenceKeypoint.new((i + 1) / bands, color))
+	end
+	target.BackgroundColor3 = Color3.new(1, 1, 1)
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(points)
+	gradient.Rotation = 45
+	gradient.Parent = target
+end
+
 -- Thanh 5 bậc: bậc đã có tô lục, bậc kế tô vàng, còn lại để trống. Dưới bậc mở cấp bàn mới có dòng chú thích.
 local function track(parent: Instance, card: RoomUpgrade.Card, x: number, y: number, w: number)
 	local gap = 4
@@ -55,7 +73,10 @@ local function track(parent: Instance, card: RoomUpgrade.Card, x: number, y: num
 			then P.BtnConfirm
 			elseif level == card.nextLevel then P.BtnSecondary
 			else P.EmptySlotBg
-		U.Frame(parent, `Tier{level}`, px, y, pip, 12, color, 3, P.InkBorder, T.Stroke.Thin)
+		local bar = U.Frame(parent, `Tier{level}`, px, y, pip, 12, color, 3, P.InkBorder, T.Stroke.Thin)
+		if level == card.nextLevel then
+			stripes(bar)
+		end
 		local bench = marks[level]
 		if bench then
 			label(parent, tr("stations", { n = bench }), px - 8, y + 14, pip + 16, 24, 13, LEFT, P.TextMutedDark).TextXAlignment =
@@ -69,15 +90,26 @@ local function row(parent: Instance, title: string, x: number, y: number, w: num
 	return x + math.floor(w * 0.42)
 end
 
-local function floorRow(parent: Instance, card: RoomUpgrade.Card, x: number, y: number, w: number)
+-- `showAdded`: kèm số ô có thêm. Hộp xác nhận trên PC bỏ phần này vì thẻ bên trái đã hiện.
+local function floorRow(parent: Instance, card: RoomUpgrade.Card, x: number, y: number, w: number, showAdded: boolean)
 	local valueX = row(parent, tr("floor"), x, y, w)
 	local valueW = x + w - valueX
 	local now = tr("floor_size", { w = card.width, d = card.depth })
 	if card.nextWidth and card.nextDepth and card.addedTiles then
-		local after = tr("floor_next", { w = card.nextWidth, d = card.nextDepth, n = card.addedTiles })
-		local half = math.floor(valueW * 0.34)
-		label(parent, now .. "  →", valueX, y, half, 22, 17, RIGHT)
-		label(parent, after, valueX + half + 4, y, valueW - half - 4, 22, 17, RIGHT, T.Button.Confirm.base)
+		local after = if showAdded
+			then tr("floor_next", { w = card.nextWidth, d = card.nextDepth, n = card.addedTiles })
+			else tr("floor_size", { w = card.nextWidth, d = card.nextDepth })
+		local line = label(
+			parent,
+			tr("floor_change", { from = now, to = `<font color="#{T.Button.Confirm.base:ToHex()}">{after}</font>` }),
+			valueX,
+			y,
+			valueW,
+			22,
+			17,
+			RIGHT
+		)
+		line.RichText = true
 	else
 		label(
 			parent,
@@ -113,9 +145,41 @@ local function moneyRows(parent: Instance, card: RoomUpgrade.Card, x: number, y:
 	)
 end
 
+-- Ngôi nhà nhỏ trước tên phòng: mái là ô vuông xoay 45 độ, thân che nửa dưới.
+local function house(parent: Instance, x: number, y: number)
+	local roof = U.Frame(parent, "Roof", x + 5, y + 2, 14, 14, P.InkBorder)
+	roof.Rotation = 45
+	U.Frame(parent, "House", x + 4, y + 9, 16, 12, P.CardBg, 1, P.InkBorder, T.Stroke.Ink)
+end
+
 local function header(parent: Instance, card: RoomUpgrade.Card, w: number)
-	label(parent, tr("room"), PAD, 8, w - PAD * 2 - 112, 26, 21, LEFT)
-	U.Badge(parent, "Tier", w - PAD - 108, 8, 108, 26, tr("tier", { n = card.level, max = card.maxLevel }), 15)
+	house(parent, PAD, 9)
+	label(parent, tr("room"), PAD + 30, 8, w - PAD * 2 - 138, 26, 21, LEFT)
+	local maxed = card.state == "max_level"
+	local pill = U.Frame(
+		parent,
+		"Tier",
+		w - PAD - 100,
+		9,
+		100,
+		24,
+		if maxed then PILL_GREEN else PILL_YELLOW,
+		5,
+		if maxed then P.BtnConfirm else T.Button.Secondary.base,
+		T.Stroke.Thin
+	)
+	label(
+		pill,
+		tr("tier", { n = card.level, max = card.maxLevel }),
+		5,
+		0,
+		90,
+		24,
+		15,
+		LEFT,
+		if maxed then T.Button.Confirm.base else PILL_YELLOW_TEXT
+	).TextXAlignment =
+		Enum.TextXAlignment.Center
 end
 
 -- Nút của thẻ: vàng khi nâng được; mờ kèm số còn thiếu khi thiếu tiền; mờ kèm "đã tối đa" ở bậc cuối.
@@ -159,7 +223,7 @@ function RoomUpgradeCard.build(
 	press: () -> ()
 )
 	local w = RoomUpgradeCard.WIDTH
-	local face = U.Card(parent, x, y, w, RoomUpgradeCard.height(compact))
+	local face = U.Card(parent, x, y, w, RoomUpgradeCard.height(card, compact))
 	face.Name = "RoomCard"
 	header(face, card, w)
 	local inner = w - PAD * 2
@@ -168,9 +232,9 @@ function RoomUpgradeCard.build(
 		return
 	end
 	track(face, card, PAD, 42, inner)
-	floorRow(face, card, PAD, 84, inner)
+	floorRow(face, card, PAD, 84, inner, true)
 	moneyRows(face, card, PAD, 110, inner)
-	action(face, card, PAD, 166, inner, 40, false, press)
+	action(face, card, PAD, RoomUpgradeCard.height(card, false) - 48, inner, 40, false, press)
 end
 
 -- Hộp xác nhận nằm giữa màn hình, che phần còn lại. Trả về khung gốc để màn gọi tự hủy khi đóng.
@@ -214,7 +278,7 @@ function RoomUpgradeCard.confirm(
 		track(body, card, 14, y, inner)
 		y += 46
 	end
-	floorRow(body, card, 14, y, inner)
+	floorRow(body, card, 14, y, inner, compact)
 	y += 28
 	local cost = card.cost
 	if cost then

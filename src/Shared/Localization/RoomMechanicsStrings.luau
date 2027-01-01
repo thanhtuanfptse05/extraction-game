@@ -39,7 +39,7 @@ local RoomMechanicsStrings: { [string]: { en: string, vi: string, context: strin
 		context = "Báo ngắn khi sửa giáp/mũ tại Bàn trang bị nhưng thiếu tiền",
 	},
 	["room.bench_repaired"] = {
-		en = "Repaired at Gear Bench for {cost}.",
+		en = "Repaired at Equipment Bench for {cost}.",
 		vi = "Đã sửa tại Bàn trang bị với giá {cost}.",
 		context = "Báo ngắn khi sửa giáp/mũ tại Bàn trang bị thành công (CX-028 A3)",
 	},

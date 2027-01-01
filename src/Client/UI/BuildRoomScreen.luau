@@ -145,6 +145,15 @@ local function previewPart(parent: Instance, name: string): Part
 	return p
 end
 
+-- Vẽ lại một khung nhưng giữ UIScale của nó. ClearAllChildren xóa luôn UIScale, khung sẽ không thu theo màn nữa.
+local function clearPanel(host: Frame)
+	for _, child in host:GetChildren() do
+		if not child:IsA("UIScale") then
+			child:Destroy()
+		end
+	end
+end
+
 function BuildRoomScreen.create(actions: Actions)
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
@@ -195,7 +204,23 @@ function BuildRoomScreen.create(actions: Actions)
 	end
 	-- Phần cột trái dài thêm vì thẻ phòng; 0 khi không có thẻ (chưa có số tiền của chủ phòng).
 	local function cardShift(): number
-		return if room and room.money ~= nil then RoomUpgradeCard.height(compact) + 10 else 0
+		if not room or room.money == nil then
+			return 0
+		end
+		return RoomUpgradeCard.height(RoomUpgrade.card(room.level, room.money), compact) + 10
+	end
+	local function openRoomConfirm()
+		if not room or room.money == nil then
+			return
+		end
+		closeRoomConfirm()
+		local camera = workspace.CurrentCamera
+		local extent = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+		local fit = math.min(1, extent.Y / 400, extent.X / 520)
+		roomConfirm = RoomUpgradeCard.confirm(gui, RoomUpgrade.card(room.level, room.money), compact, fit, function()
+			closeRoomConfirm()
+			actions.upgradeRoom()
+		end, closeRoomConfirm)
 	end
 
 	local function objectOf(uid: string?): RoomObject?
@@ -332,8 +357,8 @@ function BuildRoomScreen.create(actions: Actions)
 		end)
 	end
 	render = function()
-		left:ClearAllChildren()
-		right:ClearAllChildren()
+		clearPanel(left)
+		clearPanel(right)
 		hint = nil
 		confirm = nil
 		local function shell(host: Frame, title: number)
@@ -345,20 +370,13 @@ function BuildRoomScreen.create(actions: Actions)
 		left.Size = UDim2.fromOffset(345, catalogBottom + 51 + shift)
 		shell(left, 43)
 		caption(left, key("title"), 15, 9, 214, 44, true).TextColor3 = Color3.new(1, 1, 1)
-		button(left, "Done", key("done"), 244, 14, 85, 35, actions.done)
+		button(left, "Done", key(if compact then "done_touch" else "done"), 244, 14, 85, 35, actions.done)
 		if room and room.money ~= nil then
 			local card = RoomUpgrade.card(room.level, room.money)
 			RoomUpgradeCard.build(left, 15, 62, card, compact, function()
-				if pending or roomConfirm then
-					return
+				if not pending and not roomConfirm then
+					openRoomConfirm()
 				end
-				local camera = workspace.CurrentCamera
-				local extent = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-				local fit = math.min(1, extent.Y / 400, extent.X / 520)
-				roomConfirm = RoomUpgradeCard.confirm(gui, card, compact, fit, function()
-					closeRoomConfirm()
-					actions.upgradeRoom()
-				end, closeRoomConfirm)
 			end)
 		end
 		caption(left, key("catalog"), 15, 60 + shift, 295, 37, true)
@@ -589,6 +607,9 @@ function BuildRoomScreen.create(actions: Actions)
 	Text.onLanguageChanged(function()
 		if gui.Enabled then
 			render()
+			if roomConfirm then
+				openRoomConfirm() -- vẽ lại hộp đang mở bằng ngôn ngữ mới
+			end
 		end
 	end)
 	return {
@@ -671,6 +692,7 @@ function BuildRoomScreen.create(actions: Actions)
 		end,
 		update = function(state: Room)
 			room = state
+			resize() -- thẻ phòng có thể đổi chiều cao (bậc tối đa)
 			if pendingMove then
 				local actual = objectOf(pendingMove.uid)
 				if

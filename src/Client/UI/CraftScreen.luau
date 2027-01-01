@@ -64,6 +64,7 @@ local function button(
 	local style = if kind == "green"
 		then T.Button.Confirm
 		elseif kind == "danger" then T.Button.Danger
+		elseif kind == "disabled" then T.Button.Disabled
 		else T.Button.Neutral
 	local b = U.Button(
 		parent,
@@ -185,7 +186,15 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 	root.Parent = shade
 	local scale = Instance.new("UIScale")
 	scale.Parent = root
+	local function compact(): boolean
+		return shade.AbsoluteSize.Y < 560
+	end
+	local drawnCompact = false
+	local redraw: () -> () = function() end
 	local function resize()
+		if drawnCompact ~= compact() then
+			redraw()
+		end
 		scale.Scale = math.min(shade.AbsoluteSize.X / 1230, shade.AbsoluteSize.Y / (windowHeight() + 40))
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
@@ -220,6 +229,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 		canvas:ClearAllChildren()
 		local crafting = view.mode == "craft"
 		local hasRepair = crafting and view.repair ~= nil
+		drawnCompact = compact()
 		setTall(hasRepair)
 		local title = Text.get(Objects.byId[view.kind].nameKey)
 		text(
@@ -247,13 +257,12 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 				end, if tab == id then "green" else nil)
 			end
 			if tab == "repair" then
-				local line = RepairPane.render(KIT, canvas, content, view.repair, repairPick, function(key: string)
+				RepairPane.render(KIT, canvas, content, view.repair, compact(), repairPick, function(key: string)
 					repairPick = key
 					render(view)
 				end, function(row)
 					repair(row.from, row.key)
 				end)
-				text(content, line, 28, 680, 770, 67, 24)
 				return
 			end
 		end
@@ -461,6 +470,11 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 			end
 		end
 		text(content, notice, 28, 680, 825, 67, 24)
+	end
+	redraw = function()
+		if gui.Enabled and current and tab == "repair" then
+			render(current)
+		end
 	end
 	return {
 		show = function(view: any)

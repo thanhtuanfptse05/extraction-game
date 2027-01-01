@@ -26,7 +26,9 @@ export type Kit = {
 local WORN = Color3.fromHex("E3A32B")
 local LOW = Color3.fromHex("D94848")
 local LOST = Color3.fromHex("5A606B")
+local BROKEN_BG = Color3.fromHex("FDEAEA")
 local RIGHT = Enum.TextXAlignment.Right
+local COMPACT_TEXT = 1.35
 
 local function tr(key: string, args: { [string]: any }?): string
 	return Text.get(`craft.repair_{key}`, args)
@@ -41,8 +43,26 @@ local function fraction(value: number, max: number): number
 	return if max > 0 then math.clamp(value / max, 0, 1) else 0
 end
 
-local function listRow(kit: Kit, parent: Instance, row: BenchRepair.Row, y: number, chosen: boolean, pick: () -> ())
-	local card = U.Card(parent, 4, y, 476, 92)
+local function rowHeight(f: number): number
+	return math.floor(92 * f)
+end
+
+local function colored(value: string, color: Color3): string
+	return `<font color="#{color:ToHex()}">{value}</font>`
+end
+
+-- `f`: hệ số cỡ chữ. Điện thoại thu cả cửa sổ còn chưa tới một nửa, nên chữ của thẻ Sửa vẽ to hơn (khung 4 bản vẽ).
+local function listRow(
+	kit: Kit,
+	parent: Instance,
+	row: BenchRepair.Row,
+	y: number,
+	f: number,
+	chosen: boolean,
+	pick: () -> ()
+)
+	local h = rowHeight(f)
+	local card = U.Card(parent, 4, y, 476, h)
 	if chosen then
 		local rim = card:FindFirstChildOfClass("UIStroke")
 		if rim then
@@ -50,26 +70,47 @@ local function listRow(kit: Kit, parent: Instance, row: BenchRepair.Row, y: numb
 			rim.Thickness = 3
 		end
 	end
-	kit.item(card, row.id, 10, 10, 70)
-	kit.text(card, Text.get(Items.byId[row.id].nameKey), 92, 6, 372, 30, 21)
+	kit.item(card, row.id, 10, math.floor((h - 70) / 2) - 1, 70)
+	local nameH = math.floor(30 * f)
+	kit.text(card, Text.get(Items.byId[row.id].nameKey), 92, 5, 372, nameH, math.floor(21 * f))
+	local valueW = math.floor(100 * f)
+	local middle = 5 + nameH + math.floor(14 * f)
 	U.ProgressBar(
 		card,
 		"Durability",
 		92,
-		43,
-		268,
+		middle - 7,
+		372 - valueW - 6,
 		14,
 		fraction(row.durability, row.maxDurability),
 		if row.broken then LOW else WORN
 	)
-	kit.text(card, `{Text.number(row.durability)} / {Text.number(row.maxDurability)}`, 366, 36, 100, 28, 19).TextXAlignment =
+	kit.text(
+		card,
+		`{Text.number(row.durability)} / {Text.number(row.maxDurability)}`,
+		464 - valueW,
+		middle - math.floor(14 * f),
+		valueW,
+		math.floor(28 * f),
+		math.floor(19 * f)
+	).TextXAlignment =
 		RIGHT
-	kit.text(card, tr(if row.from == "equip" then "worn" else "pack"), 92, 62, 372, 24, 17, false, P.TextMutedDark)
+	kit.text(
+		card,
+		tr(if row.from == "equip" then "worn" else "pack"),
+		92,
+		middle + math.floor(13 * f),
+		372,
+		math.floor(24 * f),
+		math.floor(17 * f),
+		false,
+		P.TextMutedDark
+	)
 	local click = Instance.new("TextButton")
 	click.Name = "Pick"
 	click.Text = ""
 	click.BackgroundTransparency = 1
-	click.Size = UDim2.fromOffset(476, 92)
+	click.Size = UDim2.fromOffset(476, h)
 	click.ZIndex = 8
 	click.Parent = card
 	click.Activated:Connect(pick)
@@ -101,101 +142,131 @@ local function resultBar(
 	end
 end
 
-local function pair(kit: Kit, parent: Instance, title: string, value: string, y: number, w: number, color: Color3?)
-	kit.text(parent, title, 18, y, 230, 30, 21, false, P.TextMutedDark)
-	kit.text(parent, value, 250, y, w - 268, 30, 21, false, color).TextXAlignment = RIGHT
-end
-
--- Vẽ thẻ Sửa: số dư lên `header` (thanh tiêu đề), hai khay và nút vào `content`. Trả về dòng nhắc cho chân màn ("" khi không có).
+-- Vẽ thẻ Sửa: số dư lên `header` (thanh tiêu đề), hai khay vào `content`; nút và phí nằm trong khay phải.
 function RepairPane.render(
 	kit: Kit,
 	header: Instance,
 	content: Instance,
 	repair: Repair,
+	compact: boolean,
 	picked: string?,
 	pick: (string) -> (),
 	fix: (BenchRepair.Row) -> ()
-): string
+)
+	local f = if compact then COMPACT_TEXT else 1
+	local function px(n: number): number
+		return math.floor(n * f)
+	end
 	-- Số dư trên thanh tiêu đề, cạnh nút đóng.
-	local wallet = U.HeaderPill(header, "Wallet", 842, 28, 256, 44)
-	U.Label(wallet, 12, 0, 100, 44, tr("have"), 19, P.TextMutedLight).TextXAlignment = Enum.TextXAlignment.Left
-	U.Money(wallet, 112, 0, 132, 44, repair.money, 21, P.TextLight, RIGHT)
+	local pillW = px(256)
+	local wallet = U.HeaderPill(header, "Wallet", 1098 - pillW, 28, pillW, 44)
+	U.Label(wallet, 12, 0, px(96), 44, tr("have"), px(19), P.TextMutedLight).TextXAlignment = Enum.TextXAlignment.Left
+	U.Money(wallet, px(96) + 16, 0, pillW - px(96) - 28, 44, repair.money, px(21), P.TextLight, RIGHT)
 
-	local height = 568
+	local height = 650
 	local list = kit.box(content, 28, 93, 525, height)
 	local detail = kit.box(content, 573, 93, 589, height)
-	kit.text(list, tr("list"), 17, 6, 489, 40, 26, true)
 	if #repair.rows == 0 then
-		local head = kit.text(list, tr("none"), 20, math.floor(height / 2) - 50, 485, 40, 26, true)
+		kit.text(list, tr("list"), 17, 6, 489, px(36), px(26), true)
+		local middle = math.floor(height / 2)
+		local head = kit.text(list, tr("none"), 20, middle - px(44), 485, px(36), px(26), true)
 		head.TextXAlignment = Enum.TextXAlignment.Center
-		local note =
-			kit.text(list, tr("none_note"), 50, math.floor(height / 2) - 6, 425, 60, 19, false, P.TextMutedDark)
+		local note = kit.text(list, tr("none_note"), 40, middle, 445, px(60), px(19), false, P.TextMutedDark)
 		note.TextXAlignment = Enum.TextXAlignment.Center
-		return ""
+		note.TextYAlignment = Enum.TextYAlignment.Top
+		return
 	end
+	kit.text(list, tr("list"), 17, 6, 489, px(36), px(26), true)
 	local chosen: BenchRepair.Row = repair.rows[1]
 	for _, row in repair.rows do
 		if RepairPane.keyOf(row) == picked then
 			chosen = row
 		end
 	end
-	local scroller = kit.scroll(list, 12, 52, 500, height - 64)
+	local listTop = 12 + px(36)
+	local step = rowHeight(f) + 10
+	local scroller = kit.scroll(list, 12, listTop, 500, height - listTop - 12)
 	scroller.Name = "RepairRows"
-	scroller.CanvasSize = UDim2.fromOffset(0, #repair.rows * 102 + 4)
+	scroller.CanvasSize = UDim2.fromOffset(0, #repair.rows * step + 4)
 	for i, row in repair.rows do
-		listRow(kit, scroller, row, (i - 1) * 102 + 4, row == chosen, function()
+		listRow(kit, scroller, row, (i - 1) * step + 4, f, row == chosen, function()
 			pick(RepairPane.keyOf(row))
 		end)
 	end
 
 	kit.item(detail, chosen.id, 18, 13, 76)
-	kit.text(detail, Text.get(Items.byId[chosen.id].nameKey), 110, 11, 456, 76, 30, true)
+	kit.text(detail, Text.get(Items.byId[chosen.id].nameKey), 110, 11, 456, 76, px(30), true)
+	local function pair(title: string, value: string, y: number, color: Color3?): TextLabel
+		kit.text(detail, title, 18, y, px(200), px(30), px(21), false, P.TextMutedDark)
+		local x = 18 + px(200)
+		local label = kit.text(detail, value, x, y, 571 - x, px(30), px(21), false, color)
+		label.TextXAlignment = RIGHT
+		label.RichText = true
+		return label
+	end
+	local bottomButton = height - 74
+	local function off(title: string)
+		kit.button(detail, title, 250, bottomButton, 321, 58, function() end, "disabled")
+	end
 	local quote = chosen.quote
 	if quote == nil then
-		pair(kit, detail, tr("max"), Text.number(chosen.maxDurability), 104, 589)
-		kit.text(detail, tr("spent"), 18, 146, 553, 34, 21, false, LOW)
-		kit.button(content, tr("do"), 890, 689, 272, 54, function() end, "disabled")
-		return tr("spent")
+		pair(tr("max"), Text.number(chosen.maxDurability), 104)
+		kit.text(detail, tr("spent"), 18, 110 + px(36), 553, px(34), px(21), false, LOW)
+		off(tr("do"))
+		return
 	end
+	local y = 104
 	pair(
-		kit,
-		detail,
 		tr("durability"),
-		tr("change", { from = Text.number(chosen.durability), to = Text.number(quote.durability) }),
-		104,
-		589
+		tr("change", {
+			from = Text.number(chosen.durability),
+			to = colored(Text.number(quote.durability), T.Button.Confirm.base),
+		}),
+		y
 	)
-	resultBar(detail, chosen, quote, 18, 140, 553)
+	y += px(30) + 6
+	resultBar(detail, chosen, quote, 18, y, 553)
+	y += 26
 	pair(
-		kit,
-		detail,
 		tr("max"),
 		tr("change", {
 			from = Text.number(chosen.maxDurability),
-			to = tr("loss", { to = Text.number(quote.maxDurability), n = Text.number(quote.maxLoss) }),
+			to = colored(tr("loss", { to = Text.number(quote.maxDurability), n = Text.number(quote.maxLoss) }), LOW),
 		}),
-		172,
-		589,
-		LOW
+		y
 	)
-	local y = 212
+	y += px(30) + 10
 	if chosen.broken then
-		kit.text(detail, tr("broken"), 18, y, 553, 30, 19, false, LOW)
-		y += 36
+		local tag = U.Frame(detail, "Broken", 18, y, 553, px(32), BROKEN_BG, 5, P.BtnDanger, T.Stroke.Thin)
+		kit.text(tag, tr("broken"), 10, 0, 533, px(32), px(19), false, T.Button.Danger.base)
+		y += px(32) + 10
 	end
-	kit.text(detail, tr("hint"), 18, y, 553, 56, 18, false, P.TextMutedDark).TextYAlignment = Enum.TextYAlignment.Top
-	kit.text(detail, tr("cost"), 18, height - 52, 200, 36, 22, false, P.TextMutedDark)
-	U.Money(detail, 220, height - 52, 180, 36, quote.cost, 24, P.TextDark, Enum.TextXAlignment.Left)
+	kit.text(detail, tr("hint"), 18, y, 553, px(56), px(18), false, P.TextMutedDark).TextYAlignment =
+		Enum.TextYAlignment.Top
 
+	-- Chân khay: phí bên trái, nút bên phải. Thiếu tiền thì có thêm dòng số dư màu đỏ phía trên.
 	local short = quote.cost - repair.money
+	kit.text(detail, tr("cost"), 18, bottomButton - px(36) - 8, px(200), px(34), px(22), false, P.TextMutedDark)
+	U.Money(
+		detail,
+		18 + px(200),
+		bottomButton - px(36) - 8,
+		553 - px(200),
+		px(34),
+		quote.cost,
+		px(23),
+		P.TextDark,
+		RIGHT
+	)
 	if short > 0 then
-		kit.button(content, tr("need", { n = Text.number(short) }), 820, 689, 342, 54, function() end, "disabled")
-		return Text.get("room.bench_repair_no_money", { cost = Text.number(quote.cost) })
+		local line = pair(tr("have"), Text.number(repair.money), bottomButton - px(36) * 2 - 8, LOW)
+		line.Name = "Short"
+		off(tr("need", { n = Text.number(short) }))
+		return
 	end
-	kit.button(content, tr("do_cost", { n = Text.number(quote.cost) }), 890, 689, 272, 54, function()
+	kit.button(detail, tr("do_cost", { n = Text.number(quote.cost) }), 250, bottomButton, 321, 58, function()
 		fix(chosen)
 	end, "green")
-	return ""
 end
 
 return RepairPane

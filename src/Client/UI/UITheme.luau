@@ -58,6 +58,8 @@ local Theme = {
 		Confirm = { highlight = rgb("4EB378"), face = p.BtnConfirm, base = rgb("1E603A"), text = p.TextLight } :: ButtonStyle,
 		Danger = { highlight = rgb("E45C5C"), face = p.BtnDanger, base = rgb("8E2020"), text = p.TextLight } :: ButtonStyle,
 		Neutral = { highlight = p.CardBg, face = rgb("FAF9F6"), base = rgb("C9C7BE"), text = p.TextDark } :: ButtonStyle,
+		-- Nút đang tắt: nền xám như ô trống, chữ mờ.
+		Disabled = { highlight = rgb("D8D4C9"), face = p.EmptySlotBg, base = p.EmptySlotBorder, text = rgb("7E7A70") } :: ButtonStyle,
 		Dark = { highlight = rgb("505B70"), face = p.BadgeBg, base = rgb("181C24"), text = p.TextLight } :: ButtonStyle,
 	},
 }

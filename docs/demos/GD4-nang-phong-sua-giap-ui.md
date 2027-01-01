@@ -44,5 +44,8 @@ Người chơi có tự tìm thấy chỗ nâng phòng trong chế độ Xây d�
 - [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
 - [ ] CI xanh
 
+## Nguyên nhân gốc của lỗi tìm thấy khi chạy thử
+Lượt Studio đầu (0f8ba82c): cột Xây dựng không thu nhỏ, tràn khỏi màn 1280 × 720 và 844 × 390. `render()` gọi `ClearAllChildren` trên hai khung, xóa luôn `UIScale` của chúng; lỗi có sẵn trên main, thẻ phòng làm nó lộ ra. Sửa bằng hàm xóa chừa `UIScale`. Chặn lặp lại: `tests/UiScaleClear.spec.luau` (đỏ trước khi sửa, xanh sau).
+
 ## Câu hỏi cho Tuán (nếu có)
 - Không còn.
