@@ -1,6 +1,6 @@
 # Tiến độ tích hợp Extraction Game
 
-**93/97 · [17.03 · Danh mục và tiêu hao](demos/GD4-tich-hop-17.03.md)** · 30 mã khớp, dùng CT4, TS5 và NU6 trong Studio. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**94/97 · [17.04 · Bản đồ chung](demos/GD4-tich-hop-17.04.md)** · Hai đội, mỗi bên chỉ nhận đường rút riêng, dấu địch mất sau tường. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -36,13 +36,13 @@
 
 CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
-**93/97 mục đạt (Tuán duyệt 10, Codex kiểm 83 theo CX-043) · 95,9%**　|　1 chờ điện thoại thật · 3 chưa bắt đầu · 0 hoãn
+**94/97 mục đạt (Tuán duyệt 10, Codex kiểm 84 theo CX-043) · 96,9%**　|　1 chờ điện thoại thật · 2 chưa bắt đầu · 0 hoãn
 
 Cập nhật 01/01/2027 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**93/97 · Đã kiểm tới 17.03. Tiếp theo là 17.04. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+**94/97 · Đã kiểm tới 17.04. Tiếp theo là 17.05. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
 ### Lịch sử trước 16.01
 
@@ -175,7 +175,7 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đến 17.03, còn 15.03 |
+| C | Tích hợp và nghiệm thu từng mục | Đến 17.04, còn 15.03 |
 | D | Xử lý xung đột và thống nhất | Đã ghép đến 16.04 |
 | E | Kiểm thử và bảo vệ phiên bản | Kiểm theo từng mục. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
@@ -202,13 +202,14 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 14 | Menu DEV V2 | 4/4 | 100% | Đã kiểm đến 14.04 |
 | 15 | Giao diện chung | 2/3 | 67% | 15.03 chờ điện thoại thật |
 | 16 | Căn cứ Cửa Hầm | 4/4 | 100% | Đã kiểm cục bộ, còn xác nhận phím F tại quán |
-| 17 | Kiểm tra sau khi nối các nhánh | 3/6 | 50% | Đã kiểm 17.03 |
-| **Tổng** | **17 nhóm** | **93/97** | **95,9%** | **0 hoãn** |
+| 17 | Kiểm tra sau khi nối các nhánh | 4/6 | 67% | Đã kiểm 17.04 |
+| **Tổng** | **17 nhóm** | **94/97** | **96,9%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 01/01/2027 | 17.04 | [17.04 · Bản đồ chung](demos/GD4-tich-hop-17.04.md) · Hai đội, mỗi bên chỉ nhận đường rút riêng, dấu địch mất sau tường. Mốc trước b590307a |
 | 01/01/2027 | 17.03 | [17.03 · Danh mục và tiêu hao](demos/GD4-tich-hop-17.03.md) · 30 mã khớp, dùng CT4, TS5 và NU6 trong Studio. Mốc trước 47e9700c |
 | 01/01/2027 | 17.02 | [17.02 · PvP và tiến trình](demos/GD4-tich-hop-17.02.md) · Hai client, 1 mạng PvP, 120 XP hạ đối thủ và 150 XP rút. Mốc trước 9fbb3fb9 |
 | 01/01/2027 | 17.01 | [17.01 · Tai nghe và HUD](demos/GD4-tich-hop-17.01.md) · Đổi đủ 7 mũ và tháo mũ, la bàn hiện đúng ngưỡng trên iPhone 7 giả lập. Mốc trước 197d95cc |
