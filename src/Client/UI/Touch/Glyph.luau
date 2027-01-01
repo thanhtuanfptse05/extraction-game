@@ -88,6 +88,14 @@ return function(parent: GuiObject, id: string)
 			local a = i * math.pi / 4
 			part(16 + math.sin(a) * 12, 16 + math.cos(a) * 12, 5, 6, -i * 45)
 		end
+	elseif id == "skills" then
+		line(16, 25, 16, 6, 2.8)
+		line(16, 16, 7, 9, 2.8)
+		line(16, 16, 25, 9, 2.8)
+		part(16, 26, 8, 8)
+		part(16, 5, 7, 7)
+		part(6, 8, 7, 7)
+		part(26, 8, 7, 7)
 	elseif id == "quick" then
 		part(16, 17, 25, 20)
 		line(11, 6, 21, 6)

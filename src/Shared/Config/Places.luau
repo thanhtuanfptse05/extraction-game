@@ -10,7 +10,7 @@ return {
 	-- PlaceId của từng place. 0 = chưa có.
 	-- Game Dev: experience "Extraction Dev" Tuán tạo ngày 19/12/2026.
 	-- Căn cứ là place bắt đầu của experience (người chơi vào game là tới đây, D-027; Roblox không cho đổi
-	-- place bắt đầu). Trận là Map Test 1 (DM4).
+	-- place bắt đầu). Trận là Marlow Lake (DM4).
 	dev = { base = 132677191436065, raid = 136080559577270 },
 	-- Game chính: chưa tạo.
 	main = { base = 0, raid = 0 },

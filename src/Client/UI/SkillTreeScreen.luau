@@ -4,6 +4,7 @@ local U = require(script.Parent.UIComponents)
 -- Bảng mạch nút tỏa từ CORE ra 3 nhánh (Combat / Survival / Scavenging), kéo-thả pan + thu phóng,
 -- cột phải xem nút đang chọn, cộng điểm, dùng nhanh Sách XP và Respec mất tiền tại căn cứ.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -12,8 +13,10 @@ local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local ProgressionConfig = require(ReplicatedStorage.Shared.Config.Progression)
 local Progression = require(ReplicatedStorage.Shared.Util.Progression)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Compact = require(script.Parent.SkillTreeCompact)
 local ScreenDim = require(script.Parent.ScreenDim)
 local Theme = require(script.Parent.Theme)
+local TopbarGap = require(script.Parent.TopbarGap)
 
 export type ProgressView = {
 	xp: number,
@@ -166,25 +169,47 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 
 	local uiScale = Instance.new("UIScale")
 	uiScale.Parent = window
-	local closeHit = Instance.new("TextButton") -- vùng bấm rộng của nút đóng, chỉ dùng trên màn thấp
+	-- Điện thoại: bảng riêng 744 x 380 (SkillTreeCompact), chữ đúng cỡ thay vì thu nhỏ cả bảng máy tính.
+	local phone = Instance.new("Frame")
+	phone.Name = "Phone"
+	phone.AnchorPoint = Vector2.new(0.5, 0.5)
+	phone.Position = UDim2.fromScale(0.5, 0.5)
+	phone.Size = UDim2.fromOffset(Compact.width, Compact.height)
+	phone.BackgroundTransparency = 1
+	phone.Visible = false
+	phone.Parent = backdrop
+	local phoneScale = Instance.new("UIScale")
+	phoneScale.Parent = phone
+	local phoneShell = Instance.new("Frame")
+	phoneShell.Name = "Shell"
+	phoneShell.BackgroundTransparency = 1
+	phoneShell.Size = UDim2.fromScale(1, 1)
+	phoneShell.Parent = phone
+	local phoneCanvas = phoneShell:Clone()
+	phoneCanvas.Name = "Canvas"
+	phoneCanvas.Parent = phone
+	local small = false
+	local redraw: () -> () = function() end
+
 	local function rescale()
-		local cam = workspace.CurrentCamera
-		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		-- Điện thoại: bảng nằm dưới nút menu và chat của Roblox, không thì tiêu đề bị che.
-		local low = vp.Y < 560
-		closeHit.Visible = low
-		gui.ScreenInsets = if low then Enum.ScreenInsets.CoreUISafeInsets else Enum.ScreenInsets.DeviceSafeInsets
-		if low then
-			window.Position = UDim2.new(0.5, 0, 0.5, 3)
-			uiScale.Scale = math.clamp(math.min((vp.X - 24) / 1080, (vp.Y - 64) / 632), 0.4, 1.15)
+		local area = backdrop.AbsoluteSize
+		if area.X <= 0 or area.Y <= 0 then
 			return
 		end
-		window.Position = UDim2.fromScale(0.5, 0.5)
-		uiScale.Scale = math.clamp(math.min((vp.X - 24) / 1080, (vp.Y - 24) / 620), 0.52, 1.15)
-	end
-	rescale()
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+		small = area.Y < 560 or area.X < 700
+		window.Visible = not small
+		phone.Visible = small
+		-- Bản máy tính đặt ZIndex theo cả màn, bộ khung mẫu C của bản điện thoại đặt theo từng khung.
+		gui.ZIndexBehavior = if small then Enum.ZIndexBehavior.Sibling else Enum.ZIndexBehavior.Global
+		if small then
+			phoneScale.Scale = math.min(area.X / (Compact.width + 8), area.Y / (Compact.height + 8))
+			if #phoneShell:GetChildren() == 0 then
+				U.Window(phoneShell, Compact.width, Compact.height, Compact.header)
+			end
+		else
+			uiScale.Scale = math.clamp(math.min((area.X - 24) / 1080, (area.Y - 24) / 620), 0.52, 1.15)
+		end
+		redraw()
 	end
 
 	-- Header bar
@@ -215,15 +240,6 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	closeBtn.Position = UDim2.new(1, -14, 0.5, 0)
 	closeBtn.Size = UDim2.fromOffset(32, 32)
 	closeBtn.Text = "×"
-	-- Vùng bấm rộng hơn nút: trên điện thoại cả bảng thu còn một nửa nên nút chỉ còn 17 điểm ảnh.
-	closeHit.Name = "CloseHit"
-	closeHit.Text = ""
-	closeHit.BackgroundTransparency = 1
-	closeHit.AnchorPoint = Vector2.new(1, 0.5)
-	closeHit.Position = UDim2.fromScale(1, 0.5)
-	closeHit.Size = UDim2.fromOffset(76, 72)
-	closeHit.ZIndex = 20
-	closeHit.Parent = header
 
 	local moneyPill = Instance.new("Frame")
 	moneyPill.AnchorPoint = Vector2.new(1, 0.5)
@@ -675,25 +691,128 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	end)
 
 	local closeCallbacks: { () -> () } = {}
-	for _, target in { closeBtn, closeHit } do
-		target.Activated:Connect(function()
-			for _, cb in closeCallbacks do
-				cb()
-			end
-		end)
+	local function requestClose()
+		for _, cb in closeCallbacks do
+			cb()
+		end
+	end
+	closeBtn.Activated:Connect(requestClose)
+
+	local camera: Compact.Camera = { x = 0, y = 0, zoom = 1 } -- chỗ đang kéo và thu phóng trên điện thoại
+	local booksScroll = { y = 0 }
+
+	local function progressOf(view: ProgressView)
+		return { xp = view.xp, level = view.level, skillPoints = view.skillPoints, skills = view.skills }
+	end
+
+	-- Màu của một nút theo trạng thái: đã có điểm, mở được, còn khóa, đang chọn. Dùng cho cả hai bản.
+	local function nodeLook(progress: any, def: ProgressionConfig.NodeDef): Compact.Look
+		local parentMet = def.requires == nil or Progression.rankOf(progress, def.requires) >= 1
+		local branchColor = BRANCH_COLOR[def.branch]
+		local look: Compact.Look = if Progression.rankOf(progress, def.id) > 0
+			then {
+				fill = BRANCH_BG[def.branch],
+				symbol = branchColor,
+				badge = branchColor,
+				badgeText = if def.branch == "scavenging" then C.textDark else C.textLight,
+				line = branchColor,
+				border = branchColor,
+				weight = 2.5,
+			}
+			elseif parentMet then {
+				fill = C.card,
+				symbol = C.textSub,
+				badge = C.chassis,
+				badgeText = C.textLight,
+				line = C.lineDim,
+				border = C.ink,
+				weight = 2,
+			}
+			else {
+				fill = C.nodeLocked,
+				symbol = C.textSubLight,
+				badge = C.chassis,
+				badgeText = C.textSubLight,
+				line = C.lineDim,
+				border = C.nodeLockedBorder,
+				weight = 2,
+			}
+		if def.id == selectedNodeId then
+			look.border = C.sel
+			look.weight = 3.5
+		end
+		return look
+	end
+
+	-- Dòng nói nút đang chọn cộng được hay chưa, và vì sao.
+	local function nodeStatus(progress: any, def: ProgressionConfig.NodeDef): (boolean, string, Color3)
+		local canAlloc, allocErr = Progression.canAllocate(progress, def.id)
+		if Progression.rankOf(progress, def.id) >= def.maxRank then
+			return canAlloc, Text.get("skills.prereq.maxed"), C.textSub
+		elseif def.requires and Progression.rankOf(progress, def.requires) < 1 then
+			local reqDef = ProgressionConfig.nodeById[def.requires]
+			local name = if reqDef then Text.get(reqDef.nameKey) else def.requires
+			return canAlloc, Text.get("skills.prereq.locked", { name = name }), C.red
+		elseif canAlloc then
+			return true, Text.get("skills.prereq.ready"), C.grn
+		end
+		return false, if allocErr then Text.get(allocErr) else "", C.red
+	end
+
+	local function renderPhone(view: ProgressView)
+		local progress = progressOf(view)
+		local node = ProgressionConfig.nodeById[selectedNodeId] or ProgressionConfig.nodes[1]
+		local canAlloc, status, statusColor = nodeStatus(progress, node)
+		phoneCanvas:ClearAllChildren()
+		Compact.render(phoneCanvas, {
+			level = view.level,
+			maxLevel = view.maxLevel,
+			xp = view.xp,
+			needXp = view.needXp,
+			points = view.skillPoints,
+			money = view.money,
+			isBase = view.isBase,
+			respecCost = view.respecCost,
+			books = view.books,
+			node = node,
+			rank = function(id: string): number
+				return Progression.rankOf(progress, id)
+			end,
+			look = function(def: ProgressionConfig.NodeDef): Compact.Look
+				return nodeLook(progress, def)
+			end,
+			branchColor = function(branch: ProgressionConfig.BranchId): Color3
+				return if branch == "scavenging" then C.yel elseif branch == "combat" then C.red else C.grn
+			end,
+			branchTint = function(branch: ProgressionConfig.BranchId): Color3
+				return BRANCH_BG[branch]
+			end,
+			status = status,
+			statusColor = statusColor,
+			canAllocate = canAlloc,
+			canRespec = view.isBase and Progression.spentPoints(progress) > 0 and view.money >= view.respecCost,
+			camera = camera,
+			booksScroll = booksScroll,
+		}, {
+			select = function(id: string)
+				selectedNodeId = id
+				render()
+			end,
+			send = onAction,
+			close = requestClose,
+		}, TopbarGap.left(backdrop, Compact.width, phoneScale.Scale))
 	end
 
 	render = function()
 		local view = currentView
-		if view == nil then
+		if view == nil or not gui.Enabled then
 			return
 		end
-		local progress = {
-			xp = view.xp,
-			level = view.level,
-			skillPoints = view.skillPoints,
-			skills = view.skills,
-		}
+		if small then
+			renderPhone(view)
+			return
+		end
+		local progress = progressOf(view)
 
 		titleLabel.Text = Text.get("skills.title")
 		subLabel.Text = Text.get("skills.header.subtitle", {
@@ -733,49 +852,19 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 
 		for id, w in nodeWidgets do
 			local rank = Progression.rankOf(progress, id)
-			local parentMet = w.def.requires == nil or Progression.rankOf(progress, w.def.requires) >= 1
-			local branchColor = BRANCH_COLOR[w.def.branch]
-
 			w.rankLabel.Text = Text.get("skills.node.rank", {
 				rank = Text.number(rank),
 				max = Text.number(w.def.maxRank),
 			})
 
-			local lit = rank > 0
-			local selected = id == selectedNodeId
-			if lit then
-				w.btn.BackgroundColor3 = BRANCH_BG[w.def.branch]
-				w.sym.TextColor3 = branchColor
-				w.rankBadge.BackgroundColor3 = branchColor
-				w.rankLabel.TextColor3 = if w.def.branch == "scavenging" then C.textDark else C.textLight
-				w.line.BackgroundColor3 = branchColor
-			elseif parentMet then
-				w.btn.BackgroundColor3 = C.card
-				w.sym.TextColor3 = C.textSub
-				w.rankBadge.BackgroundColor3 = C.chassis
-				w.rankLabel.TextColor3 = C.textLight
-				w.line.BackgroundColor3 = C.lineDim
-			else
-				w.btn.BackgroundColor3 = C.nodeLocked
-				w.sym.TextColor3 = C.textSubLight
-				w.rankBadge.BackgroundColor3 = C.chassis
-				w.rankLabel.TextColor3 = C.textSubLight
-				w.line.BackgroundColor3 = C.lineDim
-			end
-
-			if selected then
-				w.stroke.Color = C.sel
-				w.stroke.Thickness = 3.5
-			elseif lit then
-				w.stroke.Color = branchColor
-				w.stroke.Thickness = 2.5
-			elseif parentMet then
-				w.stroke.Color = C.ink
-				w.stroke.Thickness = 2
-			else
-				w.stroke.Color = C.nodeLockedBorder
-				w.stroke.Thickness = 2
-			end
+			local look = nodeLook(progress, w.def)
+			w.btn.BackgroundColor3 = look.fill
+			w.sym.TextColor3 = look.symbol
+			w.rankBadge.BackgroundColor3 = look.badge
+			w.rankLabel.TextColor3 = look.badgeText
+			w.line.BackgroundColor3 = look.line
+			w.stroke.Color = look.border
+			w.stroke.Thickness = look.weight
 		end
 
 		-- Inspector for selected node
@@ -793,23 +882,9 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 		nodeTitleLabel.Text = Text.get(sel.nameKey)
 		descLabel.Text = Text.get(sel.descKey)
 
-		local canAlloc, allocErr = Progression.canAllocate(progress, sel.id)
-		if selRank >= sel.maxRank then
-			prereqLabel.Text = Text.get("skills.prereq.maxed")
-			prereqLabel.TextColor3 = C.textSub
-		elseif sel.requires and Progression.rankOf(progress, sel.requires) < 1 then
-			local reqDef = ProgressionConfig.nodeById[sel.requires]
-			prereqLabel.Text = Text.get("skills.prereq.locked", {
-				name = if reqDef then Text.get(reqDef.nameKey) else sel.requires,
-			})
-			prereqLabel.TextColor3 = C.red
-		elseif canAlloc then
-			prereqLabel.Text = Text.get("skills.prereq.ready")
-			prereqLabel.TextColor3 = C.grn
-		else
-			prereqLabel.Text = if allocErr then Text.get(allocErr) else ""
-			prereqLabel.TextColor3 = C.red
-		end
+		local canAlloc, status, statusColor = nodeStatus(progress, sel)
+		prereqLabel.Text = status
+		prereqLabel.TextColor3 = statusColor
 
 		allocateBtn.Text = Text.get("skills.allocate")
 		allocateBtn.BackgroundTransparency = if canAlloc then 0 else 0.55
@@ -864,6 +939,10 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	end
 
 	gui.Parent = playerGui
+	redraw = render
+	rescale()
+	backdrop:GetPropertyChangedSignal("AbsoluteSize"):Connect(rescale)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(rescale)
 
 	return {
 		show = function(view: ProgressView)

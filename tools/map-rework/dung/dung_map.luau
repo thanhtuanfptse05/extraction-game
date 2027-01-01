@@ -1,5 +1,5 @@
 --!strict
--- Dựng map Hồ Marlow mới trong Studio từ dung.json và bảng ô nền. Chạy ở chế độ Edit, place Map Test 1. Không publish.
+-- Dựng map Hồ Marlow mới trong Studio từ dung.json và bảng ô nền. Chạy ở chế độ Edit, place Marlow Lake. Không publish.
 -- Dùng: local D = require(module này); D.chay(HttpService:JSONDecode(dung), JSONDecode(ô nền kèm id), { "NEN", "SAN", "P01", ... })
 -- Mỗi phần là một thư mục con riêng, chạy lại phần nào thì phần đó được dựng lại từ đầu. Map cũ đã cất trong ServerStorage.
 
@@ -8,7 +8,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PLACE = 136080559577270 -- Map Test 1
+local PLACE = 136080559577270 -- Marlow Lake
 local TEN = "Map08" -- bản cũ đã cất vào ServerStorage, bản đang chơi mang tên này
 local SAN = -0.11 -- mặt sàn đi được, trùng Config/Map08.floorY
 local CAO_TUONG = 12.4
@@ -19,7 +19,7 @@ type Mon = { any }
 type Tan = { cao: number, r: number, tren: number }
 
 local function goc(): Folder
-	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Marlow Lake")
 	local f = workspace:FindFirstChild(TEN)
 	if not f then
 		f = Instance.new("Folder")
@@ -65,7 +65,7 @@ end
 -- Mẫu mây khối: chép nhóm `sky` của KitMap sang ReplicatedStorage.MapSky để máy người chơi tự đặt lên trời
 -- (Controllers/CloudController). Trả về số mẫu.
 function D.may(): number
-	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Marlow Lake")
 	local nguon = assert(ServerStorage.KitMap:FindFirstChild("sky"), "Chưa có nhóm sky trong KitMap")
 	local dich = muc(ReplicatedStorage, "MapSky")
 	for _, mau in nguon:GetChildren() do
@@ -83,7 +83,7 @@ end
 -- Trạm rút (lop-game/tram.py): chép mẫu xe, trại và lùm che sang ReplicatedStorage.MapCamp để máy người chơi tự đặt
 -- (Controllers/ExtractCampController) và MapService đặt lùm. Trả về số mẫu.
 function D.tram(): number
-	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Marlow Lake")
 	local kit = kho()
 	local dich = muc(ReplicatedStorage, "MapCamp")
 	for _, ten in
@@ -220,7 +220,7 @@ local BAM_HINH = {
 
 -- Đổi kiểu va chạm ngay trong ServerStorage.KitMap, không tải lại model. Chạy lại không sao. Trả về tên đã đổi và tên thiếu.
 function D.va_cham(chon: { string }?): ({ string }, { string })
-	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Marlow Lake")
 	local kit, xong, thieu = kho(), {}, {}
 	for _, ten in chon or BAM_HINH do
 		local p = kit[ten]
@@ -323,7 +323,7 @@ end
 -- Ánh sáng, không khí, bầu trời của bộ phong cách faceted-clay-daylight (style.toml: map.lighting.props, map.atmosphere, map.post, map.bloom, map.sky).
 -- troi: { Ft = "rbxassetid://...", Bk, Rt, Lf, Up, Dn }, bản đã tải dưới tài khoản chủ game Dev. Giá trị cũ được cất vào ServerStorage.AnhSang_Cu.
 function D.anh_sang(troi: { [string]: string })
-	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Map Test 1")
+	assert(game.PlaceId == PLACE, "Sai place: chỉ chạy trong Marlow Lake")
 	local L = game:GetService("Lighting")
 	if not ServerStorage:FindFirstChild("AnhSang_Cu") then
 		local cu = Instance.new("Folder")
