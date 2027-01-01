@@ -1,0 +1,1417 @@
+{
+ "so": {
+  "dat_di_duoc": 1315694,
+  "tui_dat_kin": 1,
+  "dat_di_toi": 1201144,
+  "diem": 62,
+  "diem_toi_duoc": 62,
+  "cua": 129,
+  "cua_hep_nhat": 5.3,
+  "phong": 63,
+  "phong_nho_nhat": 16,
+  "phong_kin": 0,
+  "duong": [
+   {
+    "ten": "Trục bắc",
+    "rong": 14,
+    "hep_nhat": 5,
+    "dai": 3732,
+    "bi_lan": 7
+   },
+   {
+    "ten": "Trục nam",
+    "rong": 12,
+    "hep_nhat": 2,
+    "dai": 3541,
+    "bi_lan": 8
+   },
+   {
+    "ten": "Bến cá",
+    "rong": 10,
+    "hep_nhat": 2,
+    "dai": 164,
+    "bi_lan": 4
+   },
+   {
+    "ten": "Trại ven hồ",
+    "rong": 10,
+    "hep_nhat": 3,
+    "dai": 409,
+    "bi_lan": 7
+   },
+   {
+    "ten": "Tháp nước",
+    "rong": 10,
+    "hep_nhat": 10,
+    "dai": 108,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Làng tre",
+    "rong": 10,
+    "hep_nhat": 3,
+    "dai": 228,
+    "bi_lan": 7
+   },
+   {
+    "ten": "Đập cũ",
+    "rong": 10,
+    "hep_nhat": 2,
+    "dai": 411,
+    "bi_lan": 6
+   },
+   {
+    "ten": "Đài radio",
+    "rong": 10,
+    "hep_nhat": 10,
+    "dai": 222,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Đường rừng",
+    "rong": 10,
+    "hep_nhat": 2,
+    "dai": 629,
+    "bi_lan": 3
+   },
+   {
+    "ten": "Đường đèo",
+    "rong": 10,
+    "hep_nhat": 9,
+    "dai": 480,
+    "bi_lan": 0
+   }
+  ],
+  "vao": [
+   {
+    "ma": "V1",
+    "ten": "Điểm vào 1",
+    "khu_dau": "Xưởng cưa",
+    "giay_khu_dau": 20.6,
+    "khu_hai": "Ga hàng",
+    "giay_khu_hai": 22,
+    "trung_binh": 139.2,
+    "linh_gan": 169.2,
+    "rut": [
+     {
+      "ma": "R5",
+      "giay": 183.6
+     },
+     {
+      "ma": "R6",
+      "giay": 235.9
+     }
+    ]
+   },
+   {
+    "ma": "V2",
+    "ten": "Điểm vào 2",
+    "khu_dau": "Trại ao tây",
+    "giay_khu_dau": 14.1,
+    "khu_hai": "Bãi xe",
+    "giay_khu_hai": 25.6,
+    "trung_binh": 144.2,
+    "linh_gan": 200.1,
+    "rut": [
+     {
+      "ma": "R4",
+      "giay": 184.9
+     },
+     {
+      "ma": "R5",
+      "giay": 242.2
+     }
+    ]
+   },
+   {
+    "ma": "V3",
+    "ten": "Điểm vào 3",
+    "khu_dau": "Trại kiểm lâm",
+    "giay_khu_dau": 21,
+    "khu_hai": "Làng tre",
+    "giay_khu_hai": 42.1,
+    "trung_binh": 143.8,
+    "linh_gan": 201.9,
+    "rut": [
+     {
+      "ma": "R4",
+      "giay": 235.8
+     },
+     {
+      "ma": "R5",
+      "giay": 162.9
+     }
+    ]
+   },
+   {
+    "ma": "V4",
+    "ten": "Điểm vào 4",
+    "khu_dau": "Trại đông cầu bắc",
+    "giay_khu_dau": 10.5,
+    "khu_hai": "Nông trại",
+    "giay_khu_hai": 21,
+    "trung_binh": 128.7,
+    "linh_gan": 157,
+    "rut": [
+     {
+      "ma": "R2",
+      "giay": 147.3
+     },
+     {
+      "ma": "R3",
+      "giay": 241.7
+     }
+    ]
+   },
+   {
+    "ma": "V5",
+    "ten": "Điểm vào 5",
+    "khu_dau": "Trại ven hồ",
+    "giay_khu_dau": 23,
+    "khu_hai": "Trại rừng đông hồ",
+    "giay_khu_hai": 25.7,
+    "trung_binh": 129.9,
+    "linh_gan": 216.3,
+    "rut": [
+     {
+      "ma": "R1",
+      "giay": 155
+     },
+     {
+      "ma": "R2",
+      "giay": 239.9
+     }
+    ]
+   },
+   {
+    "ma": "V6",
+    "ten": "Điểm vào 6",
+    "khu_dau": "Cối xay",
+    "giay_khu_dau": 18.1,
+    "khu_hai": "Đập cũ",
+    "giay_khu_hai": 35.4,
+    "trung_binh": 128.4,
+    "linh_gan": 154.3,
+    "rut": [
+     {
+      "ma": "R1",
+      "giay": 237.3
+     },
+     {
+      "ma": "R2",
+      "giay": 137
+     }
+    ]
+   }
+  ],
+  "rut_gan_nhat": 137,
+  "rut_xa_nhat": 242.2,
+  "chuyen": 1800,
+  "chuyen_stud": [
+   2497,
+   3464,
+   4652
+  ],
+  "chuyen_phut": [
+   3.5,
+   4.8,
+   6.5
+  ],
+  "ghe": [
+   {
+    "ma": "P14",
+    "ten": "Xưởng máy",
+    "loai": "khu",
+    "phan_tram": 19
+   },
+   {
+    "ma": "P04",
+    "ten": "Nông trại",
+    "loai": "khu",
+    "phan_tram": 18.8
+   },
+   {
+    "ma": "P06",
+    "ten": "Bãi xe",
+    "loai": "khu",
+    "phan_tram": 18.8
+   },
+   {
+    "ma": "P09",
+    "ten": "Trạm xăng",
+    "loai": "khu",
+    "phan_tram": 17.8
+   },
+   {
+    "ma": "P07",
+    "ten": "Bến cá",
+    "loai": "khu",
+    "phan_tram": 16
+   },
+   {
+    "ma": "P02",
+    "ten": "Xưởng cưa",
+    "loai": "khu",
+    "phan_tram": 15.6
+   },
+   {
+    "ma": "P05",
+    "ten": "Trạm bơm",
+    "loai": "khu",
+    "phan_tram": 15.2
+   },
+   {
+    "ma": "P08",
+    "ten": "Trại ven hồ",
+    "loai": "khu",
+    "phan_tram": 14.3
+   },
+   {
+    "ma": "P12",
+    "ten": "Trại kiểm lâm",
+    "loai": "khu",
+    "phan_tram": 13.2
+   },
+   {
+    "ma": "P17",
+    "ten": "Đài radio",
+    "loai": "khu",
+    "phan_tram": 13
+   },
+   {
+    "ma": "T2",
+    "ten": "Trại ao tây",
+    "loai": "trai",
+    "phan_tram": 12.7
+   },
+   {
+    "ma": "P03",
+    "ten": "Tháp nước",
+    "loai": "khu",
+    "phan_tram": 12.4
+   },
+   {
+    "ma": "P10",
+    "ten": "Chợ đồi",
+    "loai": "khu",
+    "phan_tram": 12.4
+   },
+   {
+    "ma": "P01",
+    "ten": "Ga hàng",
+    "loai": "khu",
+    "phan_tram": 11.9
+   },
+   {
+    "ma": "P15",
+    "ten": "Mỏ đá",
+    "loai": "khu",
+    "phan_tram": 11.3
+   },
+   {
+    "ma": "T3",
+    "ten": "Trại rừng đông hồ",
+    "loai": "trai",
+    "phan_tram": 11
+   },
+   {
+    "ma": "P13",
+    "ten": "Cối xay",
+    "loai": "khu",
+    "phan_tram": 10.7
+   },
+   {
+    "ma": "T8",
+    "ten": "Trại đông cầu bắc",
+    "loai": "trai",
+    "phan_tram": 10.1
+   },
+   {
+    "ma": "T5",
+    "ten": "Trại đông bắc",
+    "loai": "trai",
+    "phan_tram": 9.4
+   },
+   {
+    "ma": "T4",
+    "ten": "Trại sườn đồi hồ",
+    "loai": "trai",
+    "phan_tram": 7.6
+   },
+   {
+    "ma": "T6",
+    "ten": "Trại dốc xưởng",
+    "loai": "trai",
+    "phan_tram": 7.5
+   },
+   {
+    "ma": "T1",
+    "ten": "Trại đèo gỗ",
+    "loai": "trai",
+    "phan_tram": 6.7
+   },
+   {
+    "ma": "T7",
+    "ten": "Trại đầu mỏ",
+    "loai": "trai",
+    "phan_tram": 6.3
+   },
+   {
+    "ma": "P16",
+    "ten": "Đập cũ",
+    "loai": "khu",
+    "phan_tram": 4.7
+   },
+   {
+    "ma": "P11",
+    "ten": "Làng tre",
+    "loai": "khu",
+    "phan_tram": 3.8
+   }
+  ],
+  "cau": [
+   {
+    "ten": "Cầu bắc",
+    "x": 2527,
+    "z": -551,
+    "rong": 18.9,
+    "phan_tram": 54.5
+   },
+   {
+    "ten": "Cầu nam",
+    "x": 2509,
+    "z": 752,
+    "rong": 20.4,
+    "phan_tram": 48.2
+   }
+  ],
+  "that": [
+   {
+    "x": 2483,
+    "z": -579,
+    "phan_tram": 45.9,
+    "rong": 28.3,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 3263,
+    "z": -531,
+    "phan_tram": 45.8,
+    "rong": 21.7,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 1663,
+    "z": -209,
+    "phan_tram": 43.7,
+    "rong": 13.2,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 3175,
+    "z": -439,
+    "phan_tram": 40.4,
+    "rong": 27,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 1551,
+    "z": -495,
+    "phan_tram": 39.4,
+    "rong": 32.3,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 3201,
+    "z": 417,
+    "phan_tram": 36.3,
+    "rong": 27.6,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 3199,
+    "z": -633,
+    "phan_tram": 35.4,
+    "rong": 35.1,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 2443,
+    "z": 753,
+    "phan_tram": 35.2,
+    "rong": 10.7,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 3177,
+    "z": 601,
+    "phan_tram": 34.1,
+    "rong": 31.4,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   },
+   {
+    "x": 2091,
+    "z": 59,
+    "phan_tram": 33.6,
+    "rong": 12.3,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 12
+   }
+  ],
+  "loi_vao": [
+   {
+    "ma": "P01",
+    "ten": "Ga hàng",
+    "loi": 3,
+    "vong": 178
+   },
+   {
+    "ma": "P02",
+    "ten": "Xưởng cưa",
+    "loi": 6,
+    "vong": 184
+   },
+   {
+    "ma": "P03",
+    "ten": "Tháp nước",
+    "loi": 3,
+    "vong": 120
+   },
+   {
+    "ma": "P04",
+    "ten": "Nông trại",
+    "loi": 2,
+    "vong": 153
+   },
+   {
+    "ma": "P05",
+    "ten": "Trạm bơm",
+    "loi": 2,
+    "vong": 145
+   },
+   {
+    "ma": "P06",
+    "ten": "Bãi xe",
+    "loi": 5,
+    "vong": 203
+   },
+   {
+    "ma": "P07",
+    "ten": "Bến cá",
+    "loi": 4,
+    "vong": 115
+   },
+   {
+    "ma": "P08",
+    "ten": "Trại ven hồ",
+    "loi": 3,
+    "vong": 123
+   },
+   {
+    "ma": "P09",
+    "ten": "Trạm xăng",
+    "loi": 2,
+    "vong": 100
+   },
+   {
+    "ma": "P10",
+    "ten": "Chợ đồi",
+    "loi": 4,
+    "vong": 115
+   },
+   {
+    "ma": "P11",
+    "ten": "Làng tre",
+    "loi": 4,
+    "vong": 137
+   },
+   {
+    "ma": "P12",
+    "ten": "Trại kiểm lâm",
+    "loi": 2,
+    "vong": 121
+   },
+   {
+    "ma": "P13",
+    "ten": "Cối xay",
+    "loi": 3,
+    "vong": 139
+   },
+   {
+    "ma": "P14",
+    "ten": "Xưởng máy",
+    "loi": 6,
+    "vong": 155
+   },
+   {
+    "ma": "P15",
+    "ten": "Mỏ đá",
+    "loi": 4,
+    "vong": 144
+   },
+   {
+    "ma": "P16",
+    "ten": "Đập cũ",
+    "loi": 3,
+    "vong": 115
+   },
+   {
+    "ma": "P17",
+    "ten": "Đài radio",
+    "loi": 2,
+    "vong": 111
+   }
+  ],
+  "do_lo": {
+   "mau": 7871,
+   "ban_kinh": [
+    59.5,
+    90.6,
+    114.2,
+    153.6
+   ],
+   "tam": 300
+  },
+  "trong_trai": [
+   {
+    "x": 2220,
+    "z": -128,
+    "ban_kinh": 197.7
+   },
+   {
+    "x": 2604,
+    "z": -92,
+    "ban_kinh": 193.5
+   },
+   {
+    "x": 2400,
+    "z": -380,
+    "ban_kinh": 182.1
+   },
+   {
+    "x": 2496,
+    "z": -536,
+    "ban_kinh": 155.1
+   },
+   {
+    "x": 2544,
+    "z": 736,
+    "ban_kinh": 140.8
+   }
+  ],
+  "cho_nap": {
+   "dung": [
+    10,
+    19.2,
+    28.8
+   ],
+   "ngoi": [
+    8.9,
+    17.9,
+    26.4
+   ],
+   "xa_nhat": 37.2,
+   "giay_chay": 1.9
+  },
+  "nhin_dai": {
+   "vuot": 8,
+   "dai_nhat": 364
+  },
+  "do_nguy": {
+   "bang": [
+    {
+     "ma": "P01",
+     "ten": "Ga hàng",
+     "loai": "khu",
+     "hom": 18,
+     "diem_hom": 38,
+     "linh": 14,
+     "lo": 78.2,
+     "xa_rut": 815,
+     "hang_do": 23,
+     "hang_nguy": 18.5
+    },
+    {
+     "ma": "P02",
+     "ten": "Xưởng cưa",
+     "loai": "khu",
+     "hom": 14,
+     "diem_hom": 28,
+     "linh": 10,
+     "lo": 82.4,
+     "xa_rut": 398,
+     "hang_do": 19.5,
+     "hang_nguy": 13
+    },
+    {
+     "ma": "P03",
+     "ten": "Tháp nước",
+     "loai": "khu",
+     "hom": 11,
+     "diem_hom": 20,
+     "linh": 10,
+     "lo": 90.9,
+     "xa_rut": 273,
+     "hang_do": 9.5,
+     "hang_nguy": 12.4
+    },
+    {
+     "ma": "P04",
+     "ten": "Nông trại",
+     "loai": "khu",
+     "hom": 12,
+     "diem_hom": 22,
+     "linh": 10,
+     "lo": 91.3,
+     "xa_rut": 246,
+     "hang_do": 12.5,
+     "hang_nguy": 12
+    },
+    {
+     "ma": "P05",
+     "ten": "Trạm bơm",
+     "loai": "khu",
+     "hom": 11,
+     "diem_hom": 26,
+     "linh": 13,
+     "lo": 72,
+     "xa_rut": 336,
+     "hang_do": 17,
+     "hang_nguy": 13.3
+    },
+    {
+     "ma": "P06",
+     "ten": "Bãi xe",
+     "loai": "khu",
+     "hom": 14,
+     "diem_hom": 28,
+     "linh": 10,
+     "lo": 74.5,
+     "xa_rut": 260,
+     "hang_do": 19.5,
+     "hang_nguy": 9.3
+    },
+    {
+     "ma": "P07",
+     "ten": "Bến cá",
+     "loai": "khu",
+     "hom": 11,
+     "diem_hom": 25,
+     "linh": 13,
+     "lo": 139.6,
+     "xa_rut": 290,
+     "hang_do": 16,
+     "hang_nguy": 18
+    },
+    {
+     "ma": "P08",
+     "ten": "Trại ven hồ",
+     "loai": "khu",
+     "hom": 15,
+     "diem_hom": 34,
+     "linh": 14,
+     "lo": 104.5,
+     "xa_rut": 394,
+     "hang_do": 22,
+     "hang_nguy": 20.5
+    },
+    {
+     "ma": "P09",
+     "ten": "Trạm xăng",
+     "loai": "khu",
+     "hom": 10,
+     "diem_hom": 20,
+     "linh": 10,
+     "lo": 90.9,
+     "xa_rut": 215,
+     "hang_do": 9.5,
+     "hang_nguy": 11.1
+    },
+    {
+     "ma": "P10",
+     "ten": "Chợ đồi",
+     "loai": "khu",
+     "hom": 11,
+     "diem_hom": 23,
+     "linh": 10,
+     "lo": 69.8,
+     "xa_rut": 638,
+     "hang_do": 14,
+     "hang_nguy": 12
+    },
+    {
+     "ma": "P11",
+     "ten": "Làng tre",
+     "loai": "khu",
+     "hom": 15,
+     "diem_hom": 32,
+     "linh": 15,
+     "lo": 84.9,
+     "xa_rut": 791,
+     "hang_do": 21,
+     "hang_nguy": 20.3
+    },
+    {
+     "ma": "P12",
+     "ten": "Trại kiểm lâm",
+     "loai": "khu",
+     "hom": 12,
+     "diem_hom": 24,
+     "linh": 10,
+     "lo": 86.3,
+     "xa_rut": 264,
+     "hang_do": 15,
+     "hang_nguy": 11.3
+    },
+    {
+     "ma": "P13",
+     "ten": "Cối xay",
+     "loai": "khu",
+     "hom": 10,
+     "diem_hom": 21,
+     "linh": 10,
+     "lo": 90.8,
+     "xa_rut": 370,
+     "hang_do": 11,
+     "hang_nguy": 13.3
+    },
+    {
+     "ma": "P14",
+     "ten": "Xưởng máy",
+     "loai": "khu",
+     "hom": 21,
+     "diem_hom": 43,
+     "linh": 15,
+     "lo": 59.9,
+     "xa_rut": 334,
+     "hang_do": 24,
+     "hang_nguy": 14.5
+    },
+    {
+     "ma": "P15",
+     "ten": "Mỏ đá",
+     "loai": "khu",
+     "hom": 12,
+     "diem_hom": 27,
+     "linh": 13,
+     "lo": 92.4,
+     "xa_rut": 233,
+     "hang_do": 18,
+     "hang_nguy": 15.3
+    },
+    {
+     "ma": "P16",
+     "ten": "Đập cũ",
+     "loai": "khu",
+     "hom": 11,
+     "diem_hom": 22,
+     "linh": 10,
+     "lo": 81.2,
+     "xa_rut": 652,
+     "hang_do": 12.5,
+     "hang_nguy": 14
+    },
+    {
+     "ma": "P17",
+     "ten": "Đài radio",
+     "loai": "khu",
+     "hom": 9,
+     "diem_hom": 19,
+     "linh": 10,
+     "lo": 67.2,
+     "xa_rut": 361,
+     "hang_do": 8,
+     "hang_nguy": 9.8
+    },
+    {
+     "ma": "T1",
+     "ten": "Trại đèo gỗ",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 86.9,
+     "xa_rut": 434,
+     "hang_do": 3.5,
+     "hang_nguy": 9.8
+    },
+    {
+     "ma": "T2",
+     "ten": "Trại ao tây",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 73.4,
+     "xa_rut": 128,
+     "hang_do": 3.5,
+     "hang_nguy": 3
+    },
+    {
+     "ma": "T3",
+     "ten": "Trại rừng đông hồ",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 95.2,
+     "xa_rut": 173,
+     "hang_do": 3.5,
+     "hang_nguy": 7.3
+    },
+    {
+     "ma": "T4",
+     "ten": "Trại sườn đồi hồ",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 76.8,
+     "xa_rut": 563,
+     "hang_do": 3.5,
+     "hang_nguy": 8.3
+    },
+    {
+     "ma": "T5",
+     "ten": "Trại đông bắc",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 96.9,
+     "xa_rut": 207,
+     "hang_do": 3.5,
+     "hang_nguy": 7.8
+    },
+    {
+     "ma": "T6",
+     "ten": "Trại dốc xưởng",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 79.3,
+     "xa_rut": 425,
+     "hang_do": 3.5,
+     "hang_nguy": 8.3
+    },
+    {
+     "ma": "T7",
+     "ten": "Trại đầu mỏ",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 94,
+     "xa_rut": 106,
+     "hang_do": 3.5,
+     "hang_nguy": 6.5
+    },
+    {
+     "ma": "T8",
+     "ten": "Trại đông cầu bắc",
+     "loai": "trai",
+     "hom": 4,
+     "diem_hom": 8,
+     "linh": 6,
+     "lo": 100.6,
+     "xa_rut": 374,
+     "hang_do": 3.5,
+     "hang_nguy": 11
+    }
+   ],
+   "tuong_quan_linh": 0.93,
+   "tuong_quan_lo": -0.21
+  },
+  "nga_re": [
+   {
+    "x": 1546.2,
+    "z": -755,
+    "moc": [
+     "Ga hàng"
+    ]
+   },
+   {
+    "x": 3092.4,
+    "z": -350.7,
+    "moc": [
+     "Trạm xăng",
+     "Xưởng máy",
+     "Đài radio"
+    ]
+   },
+   {
+    "x": 1765.3,
+    "z": 616.5,
+    "moc": []
+   },
+   {
+    "x": 2621.3,
+    "z": 727.8,
+    "moc": [
+     "Cối xay"
+    ]
+   },
+   {
+    "x": 2194.5,
+    "z": 730,
+    "moc": []
+   },
+   {
+    "x": 1964.1,
+    "z": -125.8,
+    "moc": []
+   },
+   {
+    "x": 3103,
+    "z": -174.7,
+    "moc": [
+     "Trạm xăng",
+     "Xưởng máy"
+    ]
+   },
+   {
+    "x": 2817.7,
+    "z": -134.6,
+    "moc": [
+     "Trại ven hồ"
+    ]
+   },
+   {
+    "x": 2422.8,
+    "z": -550.5,
+    "moc": [
+     "Tháp nước"
+    ]
+   },
+   {
+    "x": 1640.3,
+    "z": 710.2,
+    "moc": [
+     "Làng tre"
+    ]
+   },
+   {
+    "x": 3141.2,
+    "z": -40.4,
+    "moc": [
+     "Trạm xăng"
+    ]
+   }
+  ],
+  "moc": [
+   {
+    "ten": "Ga hàng",
+    "cao": 30,
+    "thay_tu": 1
+   },
+   {
+    "ten": "Xưởng cưa",
+    "cao": 29,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Tháp nước",
+    "cao": 39,
+    "thay_tu": 1
+   },
+   {
+    "ten": "Nông trại",
+    "cao": 29,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Trạm bơm",
+    "cao": 27.5,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Bãi xe",
+    "cao": 28.6,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Bến cá",
+    "cao": 22.3,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Trại ven hồ",
+    "cao": 30.3,
+    "thay_tu": 1
+   },
+   {
+    "ten": "Trạm xăng",
+    "cao": 22.3,
+    "thay_tu": 3
+   },
+   {
+    "ten": "Chợ đồi",
+    "cao": 22.3,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Làng tre",
+    "cao": 22.3,
+    "thay_tu": 1
+   },
+   {
+    "ten": "Trại kiểm lâm",
+    "cao": 30.3,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Cối xay",
+    "cao": 42.7,
+    "thay_tu": 1
+   },
+   {
+    "ten": "Xưởng máy",
+    "cao": 56.7,
+    "thay_tu": 2
+   },
+   {
+    "ten": "Mỏ đá",
+    "cao": 25.2,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Đập cũ",
+    "cao": 22.3,
+    "thay_tu": 0
+   },
+   {
+    "ten": "Đài radio",
+    "cao": 70,
+    "thay_tu": 1
+   }
+  ],
+  "dat_chet": {
+   "stud2": 96444,
+   "phan_tram": 8
+  },
+  "tu_nhien": [
+   {
+    "nhom": "Cây",
+    "so": 3943,
+    "chi_so": 1.26,
+    "cach_tb": 15.9,
+    "lap_goc": 7
+   },
+   {
+    "nhom": "Đá",
+    "so": 877,
+    "chi_so": 1.4,
+    "cach_tb": 27.5,
+    "lap_goc": 2
+   }
+  ]
+ },
+ "phat_hien": [
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "33 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 2786.9,
+   "z": -755.7,
+   "so": 33
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Vật lấn đường",
+   "chu": "Trục bắc: vẽ rộng 14, chỗ hẹp nhất còn 5 stud",
+   "x": 3102.2,
+   "z": -224.1,
+   "so": 5
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Phải vòng ra lề",
+   "chu": "Trục nam: vật chắn chỉ chừa 2 stud trong lòng đường rộng 12, người phải đi vòng ra lề",
+   "x": 1558.8,
+   "z": -494.8,
+   "so": 2
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Phải vòng ra lề",
+   "chu": "Bến cá: vật chắn chỉ chừa 2 stud trong lòng đường rộng 10, người phải đi vòng ra lề",
+   "x": 1968.2,
+   "z": -129.8,
+   "so": 2
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Phải vòng ra lề",
+   "chu": "Trại ven hồ: vật chắn chỉ chừa 3 stud trong lòng đường rộng 10, người phải đi vòng ra lề",
+   "x": 3065.1,
+   "z": -150,
+   "so": 3
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Phải vòng ra lề",
+   "chu": "Làng tre: vật chắn chỉ chừa 3 stud trong lòng đường rộng 10, người phải đi vòng ra lề",
+   "x": 1735.5,
+   "z": 641.4,
+   "so": 3
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Phải vòng ra lề",
+   "chu": "Đập cũ: vật chắn chỉ chừa 2 stud trong lòng đường rộng 10, người phải đi vòng ra lề",
+   "x": 2532.7,
+   "z": 459.9,
+   "so": 2
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Phải vòng ra lề",
+   "chu": "Đường rừng: vật chắn chỉ chừa 2 stud trong lòng đường rộng 10, người phải đi vòng ra lề",
+   "x": 1979.2,
+   "z": 802.7,
+   "so": 2
+  },
+  {
+   "muc": "xem",
+   "nhom": "cong-bang",
+   "ten": "Lệch nhau lúc vào trận",
+   "chu": "Tới khu đầu tiên: nhanh nhất 10.5 giây (Điểm vào 4), chậm nhất 23 giây (Điểm vào 5), đi bộ",
+   "x": 2865.3,
+   "z": 64.3,
+   "so": 2.19
+  },
+  {
+   "muc": "xem",
+   "nhom": "dong-nguoi",
+   "ten": "Khu đông nhất",
+   "chu": "Xưởng máy: 19% chuyến mô phỏng ghé",
+   "x": 3203.9,
+   "z": 187.9,
+   "so": 19
+  },
+  {
+   "muc": "xem",
+   "nhom": "dong-nguoi",
+   "ten": "Khu ít người ghé",
+   "chu": "Đập cũ: 4.7% chuyến mô phỏng ghé",
+   "x": 2420.3,
+   "z": 463.1,
+   "so": 4.7
+  },
+  {
+   "muc": "xem",
+   "nhom": "dong-nguoi",
+   "ten": "Khu ít người ghé",
+   "chu": "Làng tre: 3.8% chuyến mô phỏng ghé",
+   "x": 1570.9,
+   "z": 759,
+   "so": 3.8
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Chỗ trống trải",
+   "chu": "Nhìn thấy, và bị nhìn thấy, trong vùng rộng bằng hình tròn bán kính 198 stud; một nửa map dưới 91",
+   "x": 2220,
+   "z": -128,
+   "so": 197.7
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Chỗ trống trải",
+   "chu": "Nhìn thấy, và bị nhìn thấy, trong vùng rộng bằng hình tròn bán kính 193 stud; một nửa map dưới 91",
+   "x": 2604,
+   "z": -92,
+   "so": 193.5
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Chỗ trống trải",
+   "chu": "Nhìn thấy, và bị nhìn thấy, trong vùng rộng bằng hình tròn bán kính 182 stud; một nửa map dưới 91",
+   "x": 2400,
+   "z": -380,
+   "so": 182.1
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Chỗ trống trải",
+   "chu": "Nhìn thấy, và bị nhìn thấy, trong vùng rộng bằng hình tròn bán kính 155 stud; một nửa map dưới 91",
+   "x": 2496,
+   "z": -536,
+   "so": 155.1
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Chỗ trống trải",
+   "chu": "Nhìn thấy, và bị nhìn thấy, trong vùng rộng bằng hình tròn bán kính 141 stud; một nửa map dưới 91",
+   "x": 2544,
+   "z": 736,
+   "so": 140.8
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Xa chỗ nấp nhất",
+   "chu": "Cách vật che gần nhất 37.2 stud, chạy mất 1.9 giây; một nửa map dưới 8.9 stud",
+   "x": 2052,
+   "z": 160,
+   "so": 37.2
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-lo",
+   "ten": "Đường nhìn dài",
+   "chu": "8 đường nhìn trên đất dài quá 300 stud, dài nhất 364",
+   "x": 2486.8,
+   "z": 443,
+   "so": 364,
+   "nguong": "Tuán chốt 25/12/2026, câu 48: cắt đường nhìn dọc đường dài quá 300 stud"
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-nguy",
+   "ten": "Đồ nhiều hơn nguy hiểm",
+   "chu": "Bãi xe: điểm hòm 28 (hạng 6/25), 10 lính, hạng nguy hiểm 16/25",
+   "x": 1602.2,
+   "z": -241.2,
+   "so": 10.2
+  },
+  {
+   "muc": "xem",
+   "nhom": "do-nguy",
+   "ten": "Nguy hiểm hơn phần đồ",
+   "chu": "Trại đông cầu bắc: điểm hòm 8 (hạng 22/25), 6 lính, hạng nguy hiểm 14/25",
+   "x": 2645.5,
+   "z": -531.5,
+   "so": -7.5
+  },
+  {
+   "muc": "xem",
+   "nhom": "moc",
+   "ten": "Ngã rẽ không thấy mốc",
+   "chu": "Đứng đây không nhìn thấy đỉnh công trình mốc nào",
+   "x": 1765.3,
+   "z": 616.5
+  },
+  {
+   "muc": "xem",
+   "nhom": "moc",
+   "ten": "Ngã rẽ không thấy mốc",
+   "chu": "Đứng đây không nhìn thấy đỉnh công trình mốc nào",
+   "x": 2194.5,
+   "z": 730
+  },
+  {
+   "muc": "xem",
+   "nhom": "moc",
+   "ten": "Ngã rẽ không thấy mốc",
+   "chu": "Đứng đây không nhìn thấy đỉnh công trình mốc nào",
+   "x": 1964.1,
+   "z": -125.8
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "12920 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 1903.1,
+   "z": 632.4,
+   "so": 12920
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "12604 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 1453.3,
+   "z": -733.5,
+   "so": 12604
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "7952 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 1475.5,
+   "z": -149.6,
+   "so": 7952
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "5096 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 2833,
+   "z": -563.2,
+   "so": 5096
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "4076 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 1449.5,
+   "z": 725,
+   "so": 4076
+  },
+  {
+   "muc": "xem",
+   "nhom": "tu-nhien",
+   "ten": "Độ đều của cây",
+   "chu": "Chỉ số láng giềng 1.26 (1 là rải ngẫu nhiên, càng lớn càng đều như kẻ ô); 7 cặp cùng mẫu, cùng góc đứng gần nhau",
+   "x": 2699,
+   "z": -496.2,
+   "so": 1.26
+  },
+  {
+   "muc": "xem",
+   "nhom": "tu-nhien",
+   "ten": "Độ đều của đá",
+   "chu": "Chỉ số láng giềng 1.4 (1 là rải ngẫu nhiên, càng lớn càng đều như kẻ ô); 2 cặp cùng mẫu, cùng góc đứng gần nhau",
+   "x": 3324,
+   "z": 668,
+   "so": 1.4
+  },
+  {
+   "muc": "dat",
+   "nhom": "loi-di",
+   "ten": "Cửa đủ rộng",
+   "chu": "129 cửa, hẹp nhất 5.3 stud",
+   "x": 1671,
+   "z": -792,
+   "nguong": "Tuán chốt 25/12/2026, câu 36: cửa từ 5 stud"
+  }
+ ]
+}

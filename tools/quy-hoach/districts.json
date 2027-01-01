@@ -1,0 +1,23 @@
+{
+  "tower_main": "Tháp nước chính",
+  "raw_intake": "Trạm lấy nước",
+  "settling_train": "Bể lắng thô",
+  "filter_rack": "Dàn lọc thô",
+  "pump_skid": "Bơm cấp nước",
+  "terraces": "Ruộng bậc thấp",
+  "poultry_house": "Chuồng gà",
+  "hoof_shelter": "Chuồng dê",
+  "rabbit_hutches": "Chuồng thỏ",
+  "digester": "Bể biogas",
+  "grey_sump": "Bể nước xám",
+  "communal_kitchen": "Bếp tập thể",
+  "drying_yard": "Sân phơi",
+  "wash_house": "Nhà giặt",
+  "fuel_tank": "Bồn nhiên liệu",
+  "battery_rack": "Giàn ắc quy",
+  "diesel_station": "Máy phát dự phòng",
+  "repair_shop": "Xưởng sửa chữa",
+  "waste_station": "Điểm gom rác",
+  "wetland": "Bãi lọc nước",
+  "feed_silos": "Kho thức ăn"
+}
