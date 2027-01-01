@@ -344,14 +344,24 @@ local function repairTab(kit: RepairPane.Kit, canvas: Instance, view: any, state
 	end)
 end
 
-function Compact.render(kit: RepairPane.Kit, canvas: Instance, view: any, state: State, act: Actions, position: Vector2)
+function Compact.render(
+	kit: RepairPane.Kit,
+	canvas: Instance,
+	view: any,
+	state: State,
+	act: Actions,
+	position: Vector2,
+	gap: number -- phần bên trái hàng tiêu đề bị nút của Roblox che
+)
 	local crafting = view.mode == "craft"
 	local hasRepair = crafting and view.repair ~= nil
 	local bench = Text.get(Objects.byId[view.kind].nameKey)
 	button(canvas, "×", 686, BUTTON_Y, 42, BUTTON_H, act.close, "danger", 24)
+	local left = math.clamp(gap + 6, 16, 190)
 	if hasRepair then
+		local tabW = math.min(98, math.floor((334 - left - 6) / 2))
 		for i, id in { "craft", "repair" } do
-			button(canvas, tr("tab_" .. id), 16 + (i - 1) * 104, BUTTON_Y, 98, BUTTON_H, function()
+			button(canvas, tr("tab_" .. id), left + (i - 1) * (tabW + 6), BUTTON_Y, tabW, BUTTON_H, function()
 				act.change(with(state, { tab = id }))
 			end, if state.tab == id then "green" else nil, 15)
 		end
@@ -363,7 +373,17 @@ function Compact.render(kit: RepairPane.Kit, canvas: Instance, view: any, state:
 		local title = if crafting or view.level >= 3
 			then tr("title", { name = bench, n = view.level })
 			else tr("upgrade_title", { name = bench, from = view.level, to = view.level + 1 })
-		kit.text(canvas, title, 20, BUTTON_Y, if crafting then 300 else 640, BUTTON_H, 18, true, P.TextLight)
+		kit.text(
+			canvas,
+			title,
+			left + 2,
+			BUTTON_Y,
+			(if crafting then 330 else 676) - left,
+			BUTTON_H,
+			18,
+			true,
+			P.TextLight
+		)
 	end
 	if not crafting then
 		upgrade(kit, canvas, view, act)

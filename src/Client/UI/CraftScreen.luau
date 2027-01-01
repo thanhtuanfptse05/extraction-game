@@ -14,6 +14,7 @@ local Bag = require(script.Parent.BagScreen)
 local RepairPane = require(script.Parent.RepairPane)
 local ScreenDim = require(script.Parent.ScreenDim)
 local Compact = require(script.Parent.CraftCompact)
+local TopbarGap = require(script.Parent.TopbarGap)
 local Input = game:GetService("UserInputService")
 local Screen = {}
 local BASE_HEIGHT = 770
@@ -197,6 +198,8 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 	local function compact(): boolean
 		return shade.AbsoluteSize.Y < 560 or shade.AbsoluteSize.X < 700
 	end
+	local drawnGap = 0
+	local shaping = false -- đang đổi khung trong `render`; lượt đó tự vẽ tiếp, không vẽ lại thêm lần nữa
 	local redraw: () -> () = function() end
 	local function resize()
 		-- Điện thoại dùng cả phần cạnh nút của Roblox, như màn cửa hàng.
@@ -213,9 +216,17 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 		local margin = if drawnCompact then 8 else 40
 		scale.Scale =
 			math.min(shade.AbsoluteSize.X / (windowWidth() + margin), shade.AbsoluteSize.Y / (windowHeight() + margin))
+		if
+			drawnCompact
+			and not shaping
+			and math.abs(TopbarGap.left(shade, Compact.width, scale.Scale) - drawnGap) > 1
+		then
+			redraw()
+		end
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 	Input:GetPropertyChangedSignal("PreferredInput"):Connect(resize)
+	game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(resize)
 	local canvas = Instance.new("Frame")
 	canvas.BackgroundTransparency = 1
 	place(canvas, root, 0, 0, 1190, BASE_HEIGHT)
@@ -249,8 +260,11 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 		local crafting = view.mode == "craft"
 		local hasRepair = crafting and view.repair ~= nil
 		local small = compact()
+		shaping = true
 		setShape(small, hasRepair)
+		shaping = false
 		if small then
+			drawnGap = TopbarGap.left(shade, Compact.width, scale.Scale)
 			Compact.render(KIT, canvas, view, {
 				tab = tab,
 				selected = selected,
@@ -267,7 +281,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 				close = close,
 				repair = repair,
 				maxBatches = maxBatches,
-			}, position)
+			}, position, drawnGap)
 			return
 		end
 		local title = Text.get(Objects.byId[view.kind].nameKey)
