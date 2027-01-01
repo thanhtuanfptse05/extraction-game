@@ -101,6 +101,7 @@ local function showStunOverlay(duration: number)
 		return
 	end
 	local gui = Instance.new("ScreenGui")
+	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.Name = "StunOverlay"
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = true

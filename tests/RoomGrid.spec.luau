@@ -158,6 +158,20 @@ return function(t)
 		t.eq(#RoomGrid.validate(broken, defs), 1, "kiểm phòng bắt món chặn cửa")
 	end)
 
+	t.test(
+		"điểm hiện khi vào phòng: lùi xa cửa tới khi vướng đồ, không bao giờ đứng trong món",
+		function()
+			local room = emptyRoom()
+			local size = RoomGrid.size(1)
+			t.eq(RoomGrid.entryRow(room, defs, size, 3, 3), 3, "phòng trống: hàng xa nhất cho phép")
+			t.eq(RoomGrid.entryRow(room, defs, size, 3, 99), size.depth, "không ra ngoài phòng")
+			t.ok(RoomGrid.place(room, defs, size, { uid = "r", kind = "rack_basic", x = 3, y = 3, turn = 0 }))
+			t.eq(RoomGrid.entryRow(room, defs, size, 3, 3), 2, "dừng trước món")
+			t.ok(RoomGrid.place(room, defs, size, { uid = "s", kind = "rack_basic", x = 3, y = 2, turn = 0 }))
+			t.eq(RoomGrid.entryRow(room, defs, size, 3, 3), 1, "chỉ còn ô cửa")
+		end
+	)
+
 	t.test("kiểm phòng bắt chồng lấn, ra ngoài lưới, uid trùng trong dữ liệu hỏng", function()
 		local room: Profile.Room = {
 			level = 1,

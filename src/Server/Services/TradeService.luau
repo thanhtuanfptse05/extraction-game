@@ -1,36 +1,61 @@
 --!strict
 -- Giao dịch ở Quán rượu phía server (GĐ4.6, D-015, D-062, D-065, D-070 K2, CX-022).
 -- Chỉ chạy ở place căn cứ ("base"). Kiểm cờ PolicyService, chênh lệch ≤ 30%, phí 5% chia đôi, đếm ngược 5 giây.
+-- Ghế (D-181, docs/demos/GD4-ghe-giao-dich.md):
+--   * Mỗi bàn có hai ghế đối diện (Config/Trade.tables). Bấm F ở ghế trống thì ngồi xuống (Seat vô hình của Roblox giữ
+--     người đứng yên và chạy tư thế ngồi), thuộc tính Seated báo cho các hệ khác.
+--   * Hai ghế đều có người thì mở phiên cho cả hai; một người rời ghế (đứng dậy, Hủy, chết, thoát, chuyển place) thì
+--     đóng phiên, trả đồ cả hai bên, người còn lại ngồi chờ tiếp. Giao dịch xong thì mở phiên trống mới.
+--   * Mỗi lần từ chối đều báo lý do cho người bấm.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local PolicyService = game:GetService("PolicyService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Trade)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Trade = require(ReplicatedStorage.Shared.Util.Trade)
+local TradeSeats = require(ReplicatedStorage.Shared.Util.TradeSeats)
 
+local ActionService = require(script.Parent.ActionService)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local StandUp = require(script.Parent.StandUp)
 local TransactionService = require(script.Parent.TransactionService)
 
 type Session = {
-	tablePart: BasePart,
+	table: number,
 	a: Player,
-	b: Player?,
+	b: Player,
 	sideA: Trade.Side,
 	sideB: Trade.Side,
 	countdownEnds: number?,
 	token: number,
 }
 
+-- Một người đang ngồi. `back`: chỗ đứng trước khi ngồi, đứng dậy thì về đó.
+type Sitter = {
+	table: number,
+	seat: Seat,
+	character: Model,
+	back: CFrame,
+	since: number,
+}
+
 local TradeService = { Places = { "base" } }
 
-local tableParts: { [BasePart]: boolean } = {}
-local byTable: { [BasePart]: Session } = {}
-local byPlayer: { [Player]: Session } = {}
+local SIT_GRACE = 1 -- giây chờ Seat nhận người sau khi gọi Sit
+local LEFT_RANGE = 6 -- đứng dậy mà đã ở xa ghế hơn chừng này (bị đưa đi chỗ khác) thì không kéo về
+
+local seats = TradeSeats.new(#Config.tables)
+local built = false
+local placeOf: { [Seat]: TradeSeats.Place } = {}
+local sitting: { [Player]: Sitter } = {}
+local sessions: { [number]: Session } = {}
 
 local function partOf(instance: Instance): BasePart?
 	if instance:IsA("BasePart") then
@@ -41,24 +66,41 @@ local function partOf(instance: Instance): BasePart?
 	return nil
 end
 
-local function near(player: Player, part: BasePart): boolean
+local function near(player: Player, part: BasePart, range: number): boolean
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root == nil or not root:IsA("BasePart") or not part:IsDescendantOf(workspace) then
 		return false
 	end
-	local limit = Config.interactRange + Config.interactSlack
-	return (root.Position - part.Position).Magnitude <= limit + part.Size.Magnitude / 2
+	return (root.Position - part.Position).Magnitude <= range + Config.interactSlack + part.Size.Magnitude / 2
 		and not DataService.isTraveling(player)
 end
 
--- Kiểm cờ Roblox IsPaidItemTradingAllowed (D-065). Mặc định từ chối nếu PolicyService báo chặn.
-local function isAllowedToTrade(player: Player): boolean
-	local ok, info = pcall(function()
-		return PolicyService:GetPolicyInfoForPlayerAsync(player)
+local function notice(player: Player, key: string, args: { [string]: any }?)
+	if player.Parent == Players then
+		Net.event("Notice"):FireClient(player, { key = key, args = args })
+	end
+end
+
+-- Cờ Roblox IsPaidItemTradingAllowed (D-065) của từng người, hỏi sẵn lúc vào game: lần hỏi đầu có thể mất vài giây, chờ
+-- lúc đã bấm ngồi thì người chơi tưởng bấm hỏng. nil là chưa có câu trả lời (đang hỏi, hoặc Roblox báo lỗi).
+local tradeAllowed: { [Player]: boolean } = {}
+local asking: { [Player]: boolean } = {}
+
+local function askPolicy(player: Player)
+	if asking[player] or tradeAllowed[player] ~= nil then
+		return
+	end
+	asking[player] = true
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return PolicyService:GetPolicyInfoForPlayerAsync(player)
+		end)
+		asking[player] = nil
+		if ok and type(info) == "table" and player.Parent == Players then
+			tradeAllowed[player] = info.IsPaidItemTradingAllowed == true
+		end
 	end)
-	local allowed = if ok and type(info) == "table" then info.IsPaidItemTradingAllowed == true else false
-	return allowed
 end
 
 local function bagTradeables(player: Player): { { uid: string, id: string, count: number, value: number } }
@@ -103,16 +145,15 @@ local function sendTo(session: Session, viewer: Player)
 	local otherPlayer = if isA then session.b else session.a
 	local otherSide = if isA then session.sideB else session.sideA
 	local myData = DataService.get(viewer)
-	local otherData = if otherPlayer then DataService.get(otherPlayer) else nil
+	local otherData = DataService.get(otherPlayer)
 	local myMoney = if myData then myData.money else 0
 	local otherMoney = if otherData then otherData.money else 0
 	local eval = Trade.evaluate(mySide, otherSide, myMoney, otherMoney)
 	local countdown = if session.countdownEnds then math.max(0, math.ceil(session.countdownEnds - os.clock())) else nil
 
 	Net.event("TradeState"):FireClient(viewer, {
-		waiting = otherPlayer == nil,
 		myName = viewer.DisplayName,
-		partnerName = if otherPlayer then otherPlayer.DisplayName else nil,
+		partnerName = otherPlayer.DisplayName,
 		myWallet = myMoney,
 		myItems = packItems(mySide.items),
 		myCash = mySide.cash,
@@ -124,7 +165,7 @@ local function sendTo(session: Session, viewer: Player)
 		partnerValue = eval.valueB,
 		diffPct = eval.diffRatio * 100,
 		feeEach = eval.feeEach,
-		canAccept = eval.ok and otherPlayer ~= nil,
+		canAccept = eval.ok,
 		reason = eval.reason,
 		countdown = countdown,
 		bag = bagTradeables(viewer),
@@ -133,13 +174,11 @@ end
 
 local function broadcast(session: Session)
 	sendTo(session, session.a)
-	if session.b then
-		sendTo(session, session.b)
-	end
+	sendTo(session, session.b)
 end
 
-local function restoreSide(player: Player?, side: Trade.Side)
-	if player == nil or #side.items == 0 then
+local function restoreSide(player: Player, side: Trade.Side)
+	if #side.items == 0 then
 		return
 	end
 	local data = DataService.get(player)
@@ -160,58 +199,159 @@ local function restoreSide(player: Player?, side: Trade.Side)
 	end
 end
 
-local function cancelSession(session: Session, notifyKey: string?)
+-- Đóng phiên và trả đồ cho cả hai bên. Không đụng tới việc ngồi.
+local function closeSession(session: Session)
 	session.token += 1
 	session.countdownEnds = nil
-	byTable[session.tablePart] = nil
-	byPlayer[session.a] = nil
-	if session.b then
-		byPlayer[session.b] = nil
+	if sessions[session.table] == session then
+		sessions[session.table] = nil
 	end
 	restoreSide(session.a, session.sideA)
 	restoreSide(session.b, session.sideB)
-	if session.a.Parent == Players then
-		Net.event("TradeState"):FireClient(session.a, nil)
-		if notifyKey then
-			Net.event("Notice"):FireClient(session.a, { key = notifyKey })
+end
+
+-- Khay mới của một người, gắn vào hồ sơ để rớt mạng vẫn trả được. Lần trước trả đồ chưa xong thì đồ vẫn nằm trong
+-- khay của hồ sơ: dùng lại đúng khay đó, không bao giờ ghi đè.
+local function sideFor(player: Player): Trade.Side?
+	local data = DataService.get(player)
+	if data == nil then
+		return nil
+	end
+	local side = Trade.newSide()
+	local left = data.pendingTrade
+	if left and #left > 0 then
+		side.items = left
+	else
+		data.pendingTrade = side.items
+	end
+	return side
+end
+
+-- Hai ghế của bàn đều có người thì mở phiên trống.
+local function openSession(tableIndex: number)
+	if sessions[tableIndex] then
+		return
+	end
+	local idA, idB = TradeSeats.pair(seats, tableIndex)
+	local a = if idA then Players:GetPlayerByUserId(idA) else nil
+	local b = if idB then Players:GetPlayerByUserId(idB) else nil
+	if a == nil or b == nil then
+		return
+	end
+	local sideA, sideB = sideFor(a), sideFor(b)
+	if sideA == nil or sideB == nil then
+		return -- hồ sơ vừa đóng: vòng kiểm sẽ cho người đó rời ghế
+	end
+	ContainerService.close(a)
+	ContainerService.close(b)
+	local session: Session = {
+		table = tableIndex,
+		a = a,
+		b = b,
+		sideA = sideA,
+		sideB = sideB,
+		countdownEnds = nil,
+		token = 0,
+	}
+	sessions[tableIndex] = session
+	broadcast(session)
+end
+
+-- Ghế cho máy người chơi biết ai đang ngồi (chữ nhắc bấm).
+local function markSeat(seat: Seat, player: Player?)
+	seat:SetAttribute("SitterId", if player then player.UserId else nil)
+	seat:SetAttribute("SitterName", if player then player.DisplayName else nil)
+end
+
+-- Rời ghế, vì bất cứ lý do gì.
+local function leave(player: Player)
+	local sitter = sitting[player]
+	if sitter == nil then
+		return
+	end
+	sitting[player] = nil
+	TradeSeats.leave(seats, player.UserId)
+	markSeat(sitter.seat, nil)
+
+	local session = sessions[sitter.table]
+	if session then
+		local partner = if session.a == player then session.b else session.a
+		local hadItems = #session.sideA.items + #session.sideB.items > 0
+		closeSession(session)
+		if player.Parent == Players then
+			Net.event("TradeState"):FireClient(player, nil)
+			if hadItems then
+				notice(player, "trade.notice.cancelled")
+			end
+		end
+		if partner.Parent == Players then
+			Net.event("TradeState"):FireClient(partner, nil)
+			notice(
+				partner,
+				if hadItems then "trade.notice.partner_left_items" else "trade.notice.partner_left",
+				{ name = player.DisplayName }
+			)
 		end
 	end
-	if session.b and session.b.Parent == Players then
-		Net.event("TradeState"):FireClient(session.b, nil)
-		if notifyKey then
-			Net.event("Notice"):FireClient(session.b, { key = notifyKey })
+
+	local character = sitter.character
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and sitter.seat.Occupant == humanoid then
+		local weld = sitter.seat:FindFirstChild("SeatWeld")
+		if weld then
+			weld:Destroy()
 		end
+		humanoid.Sit = false
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if
+		humanoid
+		and humanoid.Health > 0
+		and root
+		and root:IsA("BasePart")
+		and (root.Position - sitter.seat.Position).Magnitude <= LEFT_RANGE
+	then
+		StandUp.at(character, humanoid, root, sitter.back, Attributes.Seated)
+	else
+		character:SetAttribute(Attributes.Seated, nil)
 	end
 end
 
 local function completeSession(session: Session, token: number)
 	local pA = session.a
 	local pB = session.b
-	if pB == nil or pA.Parent ~= Players or pB.Parent ~= Players then
-		cancelSession(session, "trade.notice.cancelled")
+	local allowedA = tradeAllowed[pA] == true
+	local allowedB = tradeAllowed[pB] == true
+	if session.token ~= token or sessions[session.table] ~= session then
 		return
 	end
-	-- Kiểm quyền có thể nhường luồng. Không chốt phiên đã bị sửa hoặc hủy trong lúc chờ.
-	local allowed = isAllowedToTrade(pA) and isAllowedToTrade(pB)
-	if session.token ~= token or byTable[session.tablePart] ~= session then
+	if not allowedA or not allowedB then
+		for _, entry in { { player = pA, ok = allowedA }, { player = pB, ok = allowedB } } do
+			if not entry.ok then
+				notice(entry.player, "trade.notice.blocked")
+				leave(entry.player)
+			end
+		end
 		return
 	end
-	if
-		not allowed
-		or not session.sideA.ready
-		or not session.sideB.ready
-		or pA.Parent ~= Players
-		or pB.Parent ~= Players
-		or not near(pA, session.tablePart)
-		or not near(pB, session.tablePart)
-	then
-		cancelSession(session, "trade.notice.cancelled")
+	-- Không chốt được mà cả hai vẫn ngồi: trả đồ, mở lại bảng trống.
+	local function restart()
+		closeSession(session)
+		notice(pA, "trade.notice.cancelled")
+		notice(pB, "trade.notice.cancelled")
+		openSession(session.table)
+	end
+	if not session.sideA.ready or not session.sideB.ready then
+		restart()
 		return
 	end
 	local dataA, invA = DataService.get(pA), InventoryService.get(pA)
 	local dataB, invB = DataService.get(pB), InventoryService.get(pB)
-	if dataA == nil or invA == nil or dataB == nil or invB == nil then
-		cancelSession(session, "trade.notice.cancelled")
+	if pA.Parent ~= Players or DataService.isTraveling(pA) or dataA == nil or invA == nil then
+		leave(pA)
+		return
+	elseif pB.Parent ~= Players or DataService.isTraveling(pB) or dataB == nil or invB == nil then
+		leave(pB)
 		return
 	end
 	ContainerService.close(pA)
@@ -238,19 +378,15 @@ local function completeSession(session: Session, token: number)
 		)
 	end, dataA, dataB)
 	if not ok then
-		cancelSession(session, "trade.notice.cancelled")
+		restart()
 		return
 	end
 	InventoryService.changed(pA)
 	InventoryService.changed(pB)
-
-	byTable[session.tablePart] = nil
-	byPlayer[pA] = nil
-	byPlayer[pB] = nil
-	Net.event("TradeState"):FireClient(pA, nil)
-	Net.event("TradeState"):FireClient(pB, nil)
-	Net.event("Notice"):FireClient(pA, { key = "trade.notice.done" })
-	Net.event("Notice"):FireClient(pB, { key = "trade.notice.done" })
+	closeSession(session) -- khay đã rỗng, chỉ để đóng phiên
+	notice(pA, "trade.notice.done")
+	notice(pB, "trade.notice.done")
+	openSession(session.table)
 end
 
 local function startCountdown(session: Session)
@@ -261,7 +397,7 @@ local function startCountdown(session: Session)
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			if session.token ~= token or byTable[session.tablePart] ~= session then
+			if session.token ~= token or sessions[session.table] ~= session then
 				return
 			end
 			if session.countdownEnds and os.clock() >= session.countdownEnds then
@@ -280,70 +416,102 @@ local function stopCountdown(session: Session)
 	end
 end
 
-local function handleJoin(player: Player, target: any)
-	if typeof(target) ~= "Instance" then
-		return
+local function aliveParts(character: Model?): (Humanoid?, BasePart?)
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
+		return humanoid, root
 	end
-	local part = partOf(target)
-	if part == nil or not tableParts[part] or not near(player, part) then
-		return
-	end
-	if byPlayer[player] then
-		return
-	end
-	if not isAllowedToTrade(player) then
-		Net.event("Notice"):FireClient(player, { key = "trade.notice.blocked" })
-		return
-	end
-	-- PolicyService có thể nhường luồng. Kiểm lại trước khi gắn khay vào hồ sơ.
-	local data = DataService.get(player)
-	if
-		byPlayer[player]
-		or player.Parent ~= Players
-		or not near(player, part)
-		or not tableParts[part]
-		or not data
-		or not InventoryService.get(player)
-		or (data.pendingTrade and #data.pendingTrade > 0)
+	return nil, nil
+end
+
+-- Lý do chưa ngồi được; nil là ngồi được.
+local function refusal(player: Player, seat: Seat): string?
+	local character = player.Character
+	if sitting[player] then
+		return "trade.notice.seated"
+	elseif
+		character == nil
+		or aliveParts(character) == nil
+		or DataService.isTraveling(player)
+		or character:GetAttribute(Attributes.Downed) == true
+		or character:GetAttribute(Attributes.Resting) == true
+		or character:GetAttribute(Attributes.Seated) == true -- đang đứng dậy dở
 	then
+		return "interact.notice.unavailable"
+	elseif not near(player, seat, Config.seatRange) then
+		return "interact.notice.far"
+	elseif DataService.get(player) == nil or InventoryService.get(player) == nil then
+		return "interact.notice.loading"
+	end
+	local place = placeOf[seat]
+	if TradeSeats.who(seats, place.table, place.seat) then
+		return "trade.notice.taken"
+	end
+	return nil
+end
+
+local function handleSit(player: Player, target: any)
+	if typeof(target) ~= "Instance" or not target:IsA("Seat") or placeOf[target] == nil then
 		return
 	end
-	local existing = byTable[part]
-	if existing == nil then
-		local session: Session = {
-			tablePart = part,
-			a = player,
-			b = nil,
-			sideA = Trade.newSide(),
-			sideB = Trade.newSide(),
-			countdownEnds = nil,
-			token = 0,
-		}
-		data.pendingTrade = session.sideA.items
-		byTable[part] = session
-		byPlayer[player] = session
-		broadcast(session)
-	elseif existing.b == nil and existing.a ~= player then
-		data.pendingTrade = existing.sideB.items
-		existing.b = player
-		byPlayer[player] = existing
-		broadcast(existing)
-	else
-		Net.event("Notice"):FireClient(player, { key = "trade.notice.busy" })
+	local seat: Seat = target
+	local reason = refusal(player, seat)
+	if reason == nil then
+		if tradeAllowed[player] == nil then
+			askPolicy(player)
+			reason = "interact.notice.loading"
+		elseif not tradeAllowed[player] then
+			reason = "trade.notice.blocked"
+		end
 	end
+	if reason then
+		notice(player, reason)
+		return
+	end
+	local character = player.Character :: Model
+	local humanoid, root = aliveParts(character)
+	local place = placeOf[seat]
+	if humanoid == nil or root == nil or not TradeSeats.sit(seats, player.UserId, place.table, place.seat) then
+		return
+	end
+	ActionService.cancel(player)
+	ContainerService.close(player)
+	sitting[player] = {
+		table = place.table,
+		seat = seat,
+		character = character,
+		back = root.CFrame,
+		since = os.clock(),
+	}
+	markSeat(seat, player)
+	character:SetAttribute(Attributes.Seated, true)
+	seat:Sit(humanoid)
+	openSession(place.table)
+end
+
+-- Người này còn ngồi hợp lệ không (vòng kiểm nửa giây và lúc Seat báo đổi người).
+local function stillSeated(player: Player, sitter: Sitter): boolean
+	local humanoid = aliveParts(sitter.character)
+	if
+		humanoid == nil
+		or player.Character ~= sitter.character
+		or DataService.isTraveling(player)
+		or DataService.get(player) == nil
+	then
+		return false
+	end
+	return sitter.seat.Occupant == humanoid or os.clock() - sitter.since < SIT_GRACE
 end
 
 local function handleAction(player: Player, op: any, arg: any)
-	local session = byPlayer[player]
+	local sitter = sitting[player]
+	local session = if sitter then sessions[sitter.table] else nil
 	if session == nil or type(op) ~= "string" then
 		return
 	end
 	if op == "cancel" then
-		cancelSession(session, "trade.notice.cancelled")
-		return
-	end
-	if not near(player, session.tablePart) then
-		cancelSession(session, "trade.notice.cancelled")
+		leave(player)
 		return
 	end
 
@@ -353,7 +521,7 @@ local function handleAction(player: Player, op: any, arg: any)
 	local data = DataService.get(player)
 	local inv = InventoryService.get(player)
 	if data == nil or inv == nil then
-		cancelSession(session, "trade.notice.cancelled")
+		leave(player)
 		return
 	end
 
@@ -397,7 +565,7 @@ local function handleAction(player: Player, op: any, arg: any)
 			broadcast(session)
 			return
 		end
-		if session.b == nil or mySide.ready then
+		if mySide.ready then
 			return
 		end
 		local dataA, dataB = DataService.get(session.a), DataService.get(session.b)
@@ -418,28 +586,57 @@ local function handleAction(player: Player, op: any, arg: any)
 	end
 end
 
-local function attachTablePrompt(instance: Instance)
-	local part = partOf(instance)
-	if part == nil or tableParts[part] then
+-- Đặt Seat vô hình lên 12 ghế có sẵn trong map, tính từ mốc bàn trao đổi. Chỉ làm một lần.
+local function buildSeats(marker: BasePart)
+	if built then
 		return
 	end
-	tableParts[part] = true
-	part.Destroying:Connect(function()
-		tableParts[part] = nil
-	end)
-	if part:FindFirstChild("TradeTablePrompt") then
-		return
+	built = true
+	local folder = Instance.new("Folder")
+	folder.Name = "TradeSeats"
+	for index, row in Config.tables do
+		for number, at in row do
+			local across = row[3 - number]
+			local position = marker.Position + Vector3.new(at.x, Config.seatY, at.z)
+			local face = marker.Position + Vector3.new(across.x, Config.seatY, across.z)
+			local seat = Instance.new("Seat")
+			seat.Name = `Seat_{index}_{number}`
+			seat.Anchored = true
+			seat.Transparency = 1
+			seat.CanCollide = false
+			seat.CanQuery = false
+			seat.CanTouch = false -- chạm vào không tự ngồi, chỉ ngồi khi server gọi Sit
+			seat.CastShadow = false
+			seat.Size = Vector3.new(Config.seatSize.x, Config.seatSize.y, Config.seatSize.z)
+			seat.CFrame = CFrame.lookAt(position, face)
+			seat:SetAttribute("TradeTable", index)
+			seat:SetAttribute("TradeSeat", number)
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "TradeSeatPrompt"
+			prompt.AutoLocalize = false
+			prompt.ActionText = ""
+			prompt.ObjectText = ""
+			prompt.KeyboardKeyCode = Enum.KeyCode.F
+			prompt.HoldDuration = 0
+			prompt.RequiresLineOfSight = false
+			prompt.MaxActivationDistance = Config.seatRange
+			prompt.Parent = seat
+			placeOf[seat] = { table = index, seat = number }
+			-- Mối hàn mất (chết, nhân vật bị xóa...) là đã rời ghế.
+			seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+				for player, sitter in sitting do
+					if sitter.seat == seat and not stillSeated(player, sitter) then
+						leave(player)
+						return
+					end
+				end
+			end)
+			CollectionService:AddTag(seat, Config.seatTag)
+			seat.Parent = folder
+		end
 	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "TradeTablePrompt"
-	prompt.AutoLocalize = false
-	prompt.ActionText = ""
-	prompt.ObjectText = ""
-	prompt.KeyboardKeyCode = Enum.KeyCode.F
-	prompt.HoldDuration = 0
-	prompt.RequiresLineOfSight = false
-	prompt.MaxActivationDistance = Config.interactRange
-	prompt.Parent = part
+	folder.Parent = workspace
+	Log.info(`quán rượu: đặt {#Config.tables} bàn giao dịch`)
 end
 
 local function attachKeeperPrompt(instance: Instance)
@@ -457,7 +654,7 @@ local function attachKeeperPrompt(instance: Instance)
 	prompt.RequiresLineOfSight = false
 	prompt.MaxActivationDistance = Config.interactRange
 	prompt.Triggered:Connect(function(player: Player)
-		if near(player, part) then
+		if near(player, part, Config.interactRange) then
 			Net.event("Notice"):FireClient(player, { key = "trade.keeper.info" })
 		end
 	end)
@@ -467,7 +664,10 @@ end
 local function scan(instance: Instance)
 	local npcId = instance:GetAttribute("NpcId")
 	if npcId == Config.tableNpcId then
-		attachTablePrompt(instance)
+		local part = partOf(instance)
+		if part then
+			buildSeats(part)
+		end
 	elseif npcId == Config.keeperNpcId then
 		attachKeeperPrompt(instance)
 	end
@@ -478,32 +678,35 @@ function TradeService:Init()
 end
 
 function TradeService:Start()
-	for _, instance in CollectionService:GetTagged(Config.tableTag) do
-		attachTablePrompt(instance)
-	end
-	CollectionService:GetInstanceAddedSignal(Config.tableTag):Connect(attachTablePrompt)
 	for _, desc in workspace:GetDescendants() do
 		scan(desc)
 	end
 	workspace.DescendantAdded:Connect(scan)
 
-	Net.on("TradeJoin", handleJoin)
+	Net.on("TradeSit", handleSit)
+	Net.on("TradeStand", leave)
 	Net.on("TradeAction", handleAction)
 
+	Players.PlayerAdded:Connect(askPolicy)
+	for _, player in Players:GetPlayers() do
+		askPolicy(player)
+	end
 	Players.PlayerRemoving:Connect(function(player: Player)
-		local session = byPlayer[player]
-		if session then
-			cancelSession(session, "trade.notice.cancelled")
-		end
+		leave(player)
+		tradeAllowed[player] = nil
 	end)
 
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			for _, session in byTable do
-				if not near(session.a, session.tablePart) or (session.b and not near(session.b, session.tablePart)) then
-					cancelSession(session, "trade.notice.cancelled")
+			local gone: { Player } = {}
+			for player, sitter in sitting do
+				if not stillSeated(player, sitter) then
+					table.insert(gone, player)
 				end
+			end
+			for _, player in gone do
+				leave(player)
 			end
 		end
 	end)

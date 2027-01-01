@@ -110,3 +110,7 @@ Chỉ thêm, không tăng version. Theo D-097 (cảm ứng đầy đủ ngay ở
 - `Types.GunDef` thêm trường bắt buộc `recoilRecover` (trước là một số chung ở `Config/Combat`), `sprintFireDelay`, `moveMul`, `holsterTime`, `weight`; tùy chọn `aimTime`, `aimWalkMul`, `recoilPitchSemi`, `recoilYawSemi`, `reloadPerShell`, `spinUpTime`, `modeRpm`, `pelletSpreadX`, `pelletSpreadY`, `zoom`.
 - `Types.FireMode` thêm `both`, `pump`. `Types.AttachmentSlot`, `Types.AttachmentDef` mới.
 - `Data/GunDefs.luau`, `Data/Attachments.luau` sinh từ `tools/gun-balance/xuat.py`. Sáu khẩu mẫu `wpn_*_sample` giữ mã cũ nhưng lấy số của khẩu mang cùng model (Config/Guns.byItem).
+
+## v7 - 2027-01-01 (D-181 ghế giao dịch)
+- `Remotes`: bỏ `TradeJoin` (bấm ở bàn), thay bằng `TradeSit` (ngồi xuống một ghế) và `TradeStand` (đứng dậy). `TradeState` không còn trường `waiting`: chỉ gửi khi đã đủ hai người.
+- `Attributes`: thêm `Seated`.

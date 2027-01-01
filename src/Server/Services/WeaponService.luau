@@ -174,6 +174,10 @@ local function devPractice(player: Player): boolean
 end
 
 local function armed(player: Player): boolean
+	local seated = player.Character
+	if seated and seated:GetAttribute(Attributes.Seated) == true then
+		return false -- ngồi ghế giao dịch thì cất súng (D-181), kể cả khi thử súng bằng menu dev
+	end
 	if Place.role() ~= "base" or stateOf(player).trial ~= nil or devPractice(player) then
 		return true
 	end
@@ -1069,6 +1073,14 @@ function WeaponService:Start()
 			-- Căn cứ: vào hay ra khỏi khu tập bắn thì cầm vũ khí lên (chờ như đổi ô) hay cất đi.
 			character:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(function()
 				if player.Character ~= character or stateOf(player).light ~= nil or devPractice(player) then
+					return
+				end
+				cancelReload(player)
+				startDraw(player)
+				sendState(player)
+			end)
+			character:GetAttributeChangedSignal(Attributes.Seated):Connect(function()
+				if player.Character ~= character then
 					return
 				end
 				cancelReload(player)

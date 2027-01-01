@@ -58,6 +58,10 @@ local Attributes = {
 	RoomOwner = "RoomOwner",
 	-- true: đang nằm giường hồi máu (D-018). Đặt: RoomService. Đọc: MovementController, máy người chơi.
 	Resting = "Resting",
+	-- true: đang ngồi ghế giao dịch ở quán rượu (D-181): không đi, không lăn, không cúi, không cầm súng, không dùng đồ;
+	-- camera vẫn xoay, thân không xoay theo. Đặt: TradeService. Đọc: MovementController, CameraController, WeaponService,
+	-- ItemUseService, StanceService, InspectService, TradeController.
+	Seated = "Seated",
 
 	-- Hướng nhìn (radian quanh trục đứng, cùng quy ước với CFrame.Angles(0, yaw, 0)) server muốn camera quay về sau khi
 	-- đặt nhân vật ở điểm vào trận. Đặt: MapService. Đọc: CameraController (đặt lại hướng camera mỗi lần đổi).
