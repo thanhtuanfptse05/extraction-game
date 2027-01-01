@@ -1,6 +1,6 @@
 # Phiếu demo GĐ6.3 · Âm thanh 20 khẩu súng
 
-- **Trạng thái** Chờ duyệt danh sách và phong cách nghe.
+- **Trạng thái** Đã duyệt bước nghe thử M4A1 và MP5, mỗi tiếng hai bản. Tuán ngày 01/01/2027 ghi “duyệt. giờ làm thử M4A1 và MP5 trước, mỗi âm thanh tạo 2 bản để tôi nghe và chọn”.
 - **Người làm** Codex trên nhánh `codex/gd4-sung-am-thanh`, tách từ `origin/main` tại `f785d2fe`.
 - **Phạm vi** Khảo sát mã nguồn và tìm video mẫu theo lời Tuán ngày 01/01/2027. [Brief súng](../tasks/GD4-chinh-sung.md) cung cấp cơ chế. [Thiết kế âm thanh](../design/thiet-ke-hop-nhat.md#13-giao-diện-đồ-họa-âm-thanh) và [nhật ký](../design/nhat-ky-quyet-dinh.md) quy định nghe xa gần, tai nghe trong mũ và la bàn điện thoại (D-022, D-026, D-153, D-157).
 
@@ -12,7 +12,7 @@ Nghe một loạt ngắn vẫn nhận ra nhóm súng, phía có người bắn v
 
 **Câu phong cách** · Tiếng súng ngoài trời rõ hướng, đầu phát gọn, tiếng máy nghe rõ ở gần, tiếng vọng lùi ra xa và đủ ngắn để nghe được phát kế tiếp, không nhạc hay giọng nói.
 
-## Sẽ làm sau khi duyệt
+## Phạm vi đã duyệt
 
 Thử **M4A1 và MP5** trước. [Bộ đồ thử](../../src/Shared/Data/Kit.luau) có M4A1. [Lính trinh sát mang MP5, lính thường và lính nặng mang M4A1](../../src/Shared/Data/Enemies.luau). Hai khẩu này kiểm được cả bắn đơn, loạt ba, liên thanh và giảm thanh. Mỗi tiếng thử có lựa chọn A, B hoặc bỏ cả hai. Duyệt riêng ngân sách trước khi dùng dịch vụ tính phí.
 
@@ -109,13 +109,13 @@ Mỗi dòng là các thành phần có thể ghép lại. Tách tiếng có th�
 5. **Nạp và hủy.** [GunClip](../../src/Shared/Models/GunClip.luau#L170) dùng 30 hình/giây. Với clip đơn chạy trọn thời gian, mốc nghe bằng khung mốc chia cho (số khung − 1) rồi nhân với số giây thực tế [đã đổi tốc độ](../../src/Client/Controllers/GunAnimController.luau#L208). Ví dụ M4A1 nạp rỗng trong 1,9 giây, khung 10,5 rút băng khoảng 0,23 giây, khung 40,5 gài băng khoảng 0,89 giây và khung 55,5 nhả khóa khoảng 1,23 giây. Bỏ qua mốc chỉ ẩn hoặc hiện hình. Với 870 và SPAS-12, [máy chủ](../../src/Server/Services/WeaponService.luau#L791) tính 0,9 giây mở rồi 0,5 giây mỗi viên ở số gốc. Bám số viên thật, kể cả khi clip mẫu chỉ có hai hoặc ba lần nhét.
 6. **Va chạm.** [HitConfirm](../../src/Shared/Contracts/Remotes.luau#L32) có cờ trúng đầu, hạ mục tiêu và xuyên. Máy chủ còn dùng nó cho [bia tập](../../src/Server/Services/WeaponService.luau#L456) và [cận chiến](../../src/Server/Services/WeaponService.luau#L911). Không đủ thông tin phát tiếng thân người tại điểm trúng. [Tracers](../../src/Client/UI/Tracers.luau#L76) dự đoán đường vệt trên máy. Cần điểm chạm và loại mục tiêu đáng tin cậy cho tiếng tác động 3D, tránh tính nhầm vệt kết thúc ở tầm tối đa.
 
-## Không làm trong lượt này
+## Giới hạn của bước nghe thử
 
-Không tạo âm, tiêu phí dịch vụ, trích tiếng mẫu vào game, tải lên, mở Play, đồng bộ Rojo, sửa gameplay hoặc publish. Không thay đổi độ ồn, độ xuyên, tầm nghe hay lựa chọn của người chơi.
+Không trích tiếng mẫu vào game, tải lên, mở Play, đồng bộ Rojo, sửa gameplay hoặc publish. Không thay đổi độ ồn, độ xuyên, tầm nghe hay lựa chọn của người chơi.
 
 ## File sẽ sửa
 
-Chỉ phiếu này và [tiến độ](../TIEN-DO.md). Nếu duyệt thử âm, giữ các bản nghe riêng ngoài repo trong `extraction-game-chay-thu/GD6.3-am-thanh-sung/`, tách thư mục tham khảo và bản thử. Việc nối vào game cần phạm vi riêng.
+Trong repo chỉ sửa phiếu này và [tiến độ](../TIEN-DO.md). Giữ các bản nghe riêng ngoài repo trong `extraction-game-chay-thu/GD6.3-am-thanh-sung/`, tách thư mục tham khảo và bản thử. Việc nối vào game cần phạm vi riêng.
 
 ## Cách xem và bằng chứng
 
@@ -127,7 +127,7 @@ Chỉ phiếu này và [tiến độ](../TIEN-DO.md). Nếu duyệt thử âm, g
 
 **Kiểm tra phục vụ duyệt** · Đã đối chiếu 20/20 khẩu với mã, đọc 405 mốc trong hoạt ảnh (gồm cả mốc hình), kiểm đường dẫn nội bộ và nhận được tiêu đề, tên kênh của 28/28 video YouTube. Bảng mốc chi tiết nằm ngoài repo tại `extraction-game-chay-thu/GD6.3-am-thanh-sung/moc-hoat-anh-f785d2fe.csv`. Bộ đọc video không nhận lại phiên xem M4, nên đã kiểm hình và nghe đoạn M4 bằng FFmpeg trên máy.
 
-WORKFLOW-P1 đạt cho khảo sát văn bản. WORKFLOW-G0 và AUDIO-A1 chưa đo, chờ Tuán duyệt. Tạo tiếng, cân âm, nghe chọn, kiểm Studio và thiết bị thuộc bước sau. Chưa mở PR.
+WORKFLOW-P1, WORKFLOW-G0 và AUDIO-A1 đạt cho bước thử M4A1 và MP5. AUDIO-A2 đạt kiểm tệp. AUDIO-A3 chờ Tuán chọn, AUDIO-A4 ngoài phạm vi. Chưa mở PR.
 
 <details>
 <summary>Nguồn và bài học đã rà</summary>
@@ -142,4 +142,13 @@ Dùng `yoru-game-sfx`, `roblox-task-execution` và `roblox-sound-design`. Miền
 - [ ] Nghe riêng được cò khô, thay băng còn đạn và thay băng rỗng. Dừng giữa chừng thì không còn tiếng thao tác kế tiếp.
 - [ ] Cùng một điểm bắt đầu, cùng mức nghe khi so hai bản. Có thể chọn A, B hoặc bỏ cả hai cho từng tiếng. Chỉ dùng bản Tuán chọn.
 
-**Điểm dừng** · Chờ Tuán duyệt phương án 12 nền và thử trước cặp M4A1, MP5. Chưa có tệp tiếng nào được chọn cho game.
+## Bản nghe v1 · 01/01/2027
+
+Thư mục ngoài repo `extraction-game-chay-thu/GD6.3-am-thanh-sung/AB-v1/`. Mở `audition/Nghe-va-chon.html` trên trình duyệt. Bản mang đi là `M4A1-MP5-AB-v1.zip`. Mỗi mục có hai bản, bấm A hoặc B để nghe và 1 hoặc 2 để chọn. X bỏ cả hai. Có thể nhập ghi chú và xuất phiếu JSON. Lựa chọn chưa đánh dấu và mục bị bỏ đều không được tự đưa vào bộ đã duyệt.
+
+- 18 cặp M4A1, 18 cặp MP5, 7 cặp dùng chung. Mỗi khẩu có 11 tình huống và 7 tiếng cơ khí rời. Các loạt 3 và 8 viên dùng phát đơn tương ứng, thay đổi nhẹ từng viên, theo 600 và 760 phát/phút. Hai kiểu nạp ghép theo mốc hoạt ảnh trong mã. Tiếng xa là mô phỏng.
+- 14 bản nguồn do Sound tạo, tổng 58,8 giây. Tách các tiếng cơ khí trong bản thu, chỉnh mức và cao độ, thêm phản xạ và cộng hưởng trên máy. Giữ nguồn riêng. Không dùng tiếng từ video mẫu hoặc game khác.
+- Kiểm 86/86 WAV qua hàm `clean` của `tools/audio/clean_sfx.py`, áp mức theo từng cặp và giữ nguyên thời gian chờ ở các đoạn ghép. WAV mono PCM 16 bit 44,1 kHz. Đỉnh đo trên WAV tối đa −3,01 dBFS. 86/86 MP3 giải mã được. Bốn bản nghe nhanh có cả WAV và MP3. Nhật ký và công cụ ở `work/` cùng cấp với `audition/`.
+- Kiểm Chromium cục bộ, hiển thị ở 1.320 × 900 và 390 × 844. Đã thử nghe nối tiếp, chọn, bỏ, ghi chú, lọc, tải tệp, lưu và nạp lại phiếu. Chưa kiểm trên điện thoại thật, chưa kiểm trong Studio.
+
+**Điểm dừng** · Chờ phiếu chọn của Tuán. Chưa đưa tiếng vào game. Thử hủy thay đạn ngay trong game thuộc bước tích hợp.
