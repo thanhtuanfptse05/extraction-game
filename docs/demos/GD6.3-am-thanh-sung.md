@@ -1,5 +1,7 @@
 # Phiếu demo GĐ6.3 · Âm thanh 20 khẩu súng
 
+- **Đã duyệt bổ sung cho trang nghe cục bộ** · Tuán ngày 01/01/2027 ghi “cái này t nghĩ là nên cho thêm hoạt ảnh bên cảnh, kiểu bấm chạy âm thanh là hoạt ảnh nó cũng chạy tương tự thì mới chọn âm thành phù hợp với cảm giác được. và t chỉ cần m làm tích hợp với trang mở để nghe và chọn ngay được, ko cần đóng gói gì nữa”. Dùng lại mô hình và các đoạn chuyển động trong game, đồng bộ theo bản đang phát. Giữ nguyên âm thanh, phiếu đã lưu và hai ZIP.
+
 - **Trạng thái** Đã duyệt mở rộng nghe thử đủ 20 khẩu, ba bản mỗi mục. Tuán ngày 01/01/2027 ghi “tạo đủ full đủ 20 khẩu đi, rồi đóng zip hết đi để gửi cho người khác chỉ việc vào trang chọn A hay B, C thôi ( tạo thêm 1 mẫu nữa đi)”.
 - **Đợt đầu** Tuán ngày 01/01/2027 ghi “duyệt. giờ làm thử M4A1 và MP5 trước, mỗi âm thanh tạo 2 bản để tôi nghe và chọn”.
 - **Đợt hai** Giữ bản A/B đầu, thêm C và làm ba phương án cho các khẩu còn lại. Đóng gói trang ngoại tuyến và các bản âm nghe thử. Người nhận có thể chọn từng tiếng, lưu phiếu và gửi phiếu lại. Chưa giao phát hành hoặc gửi ra ngoài.
@@ -161,7 +163,7 @@ Giữ nguyên thư mục v1 để đối chiếu hai bản đầu.
 
 ## Bản nghe v2 · 01/01/2027
 
-Thư mục ngoài repo `extraction-game-chay-thu/GD6.3-am-thanh-sung/ABC-v2/`. Mở `Nghe-va-chon.html` trực tiếp trên máy. Có hai gói cùng phiên bản.
+Thư mục ngoài repo `extraction-game-chay-thu/GD6.3-am-thanh-sung/ABC-v2/`. Mở `Nghe-va-chon.html` trực tiếp trên máy để nghe kèm hoạt ảnh. Hai gói dưới đây giữ bản hình tĩnh ban đầu.
 
 | Tệp | Dung lượng | Nội dung |
 |---|---:|---|
@@ -174,5 +176,13 @@ Giải nén, mở trang nghe, bấm **Nghe A → B → C**. Có thể chọn, b�
 - Giữ nguyên 86 WAV của v1. Thêm 45 bản nguồn từ Sound để dựng bản C và mở rộng các nhóm. Tách tiếng, xử lý cao độ, đầu phát, cộng hưởng, phản xạ và ghép theo nhịp súng. Có 17 khẩu được lắp giảm thanh theo mã. Các đoạn nghe nhanh và loạt bắn là bản phối phục vụ so sánh. Tiếng xa là mô phỏng. M134 dùng lớp cụm nòng và dây đạn, chưa có lớp mô-tơ điện riêng. Không đưa tệp nguồn riêng vào ZIP.
 - **Kiểm tệp** · 1.074 WAV mono PCM 16 bit 44,1 kHz, tổng 1.069,25 giây. Đỉnh WAV cao nhất −2,87 dBFS. Đỉnh MP3 sau giải mã cao nhất −2,01 dBFS. Đối chiếu SHA-256 của các tệp rời trong ZIP với bản gốc, kiểm CRC cả hai gói. Mỗi định dạng có 1.074 mã băm khác nhau.
 - **Kiểm trang** · Mở HTML giải nén bằng Chromium ngoại tuyến, giải mã 1.074/1.074 bản, không có yêu cầu mạng. Kiểm phát A → B → C, dừng, chọn đủ 20 khẩu, chọn riêng từng tiếng, lọc, bỏ, ghi chú, tải MP3, xuất JSON, tải lại và nhập phiếu. Kiểm bố cục ở các chiều rộng 360, 390, 768, 1.024 và 1.320 px. Công cụ và nhật ký ở `work/`.
+
+### Hoạt ảnh trên trang nghe · 01/01/2027
+
+Bấm ▶ hoặc **Nghe A → B → C**. Khi tua trên sóng âm, lặp, dừng hoặc đổi mục, khung hình lấy thời gian từ trình phát. Có thể kéo mô hình để xoay và bấm **Đặt lại góc**. Dữ liệu âm thanh và mã phiếu giữ nguyên. Hai tệp ZIP không đổi.
+
+- Nhúng hình học của 20 khẩu từ `assets/export/sung/`, lắp theo `GunParts` và `GunLoadout`. Dùng rãnh chuyển động của `GunClips` để chạy từng bộ phận, cả vật rời như băng và kẹp đạn. Đồng bộ những đoạn ngắn và đoạn ghép theo mốc trong bản phối. Hiển thị khẩu súng riêng, không dựng nhân vật.
+- Độ giật toàn khẩu, lửa đầu nòng, khói, đường văng vỏ và cảnh va chạm là minh họa trên trình duyệt. Một số thao tác dùng chung lấy M4A1 làm mẫu. Chưa đối chiếu cảm giác với camera hoặc nhân vật trong Studio.
+- Kiểm Chromium ngoại tuyến trên 358 mục, 1.074 bản âm, lấy mẫu 2.148 khung hình. Kiểm nghe nối tiếp, tua, lặp, đổi bản, dừng, đổi khẩu, xoay, đặt lại góc, xuất và nhập phiếu. Bản HTML trước khi thêm hoạt ảnh nằm ở `work/before-motion.html`. Công cụ cục bộ gồm `work/rig.luau`, `work/motion.py`, `work/integrate.py`, `work/check-motion.py` và `work/sync.py`.
 
 **Điểm dừng** · Chờ phiếu nghe và quyết định của Tuán. Chưa thử trên điện thoại thật hay trong Studio. Chưa gửi ra ngoài, chưa đưa tiếng vào game. Thử hủy thay đạn trong game thuộc bước tích hợp.
