@@ -7,6 +7,8 @@
 - **Bản thiết kế đã duyệt:** không có UI hay model trong phiếu này
 - **Trạng thái:** Đã duyệt (Tuán giao ngày 01/01/2027: "sửa tất cả lỗi, xung đột các thứ đi"; từng điểm chọn trên thẻ, ghi ở D-174 đến D-177)
 
+- **Ngoại lệ merge của đợt này (luật 2 cổng duyệt, điểm 5):** Tuán chọn trên thẻ ngày 01/01/2027 "Claude merge cả đợt này" cho câu "Cho Claude merge vào main một lần này hay cả đợt sửa lỗi?". Claude tự merge PR 193 và từng PR sửa lỗi của đợt này khi CI xanh, báo Tuán sau mỗi lần. Hết đợt thì luật "AI không tự merge" trở lại như cũ.
+
 ## Mục tiêu
 Sau khi PR tổng 193 vào `main`, sửa các lỗi P2, P3 còn mở và các chỗ game lệch thiết kế mà Tuán đã chọn, để bản `main` chơi thử được.
 
