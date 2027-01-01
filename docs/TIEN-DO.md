@@ -12,6 +12,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 |---|---|---|---|
 | Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và 199 đã vào `main` và đã lên game Dev; PR 202 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”, chưa lên game Dev). Đang làm: tường tầng trệt hai buồng thang ở căn cứ | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 | 11 NPC căn cứ: model và động tác đứng đã xong, model đã lên Roblox; chỗ đứng đã chốt (D-210, D-211) và đã có code cùng công cụ đặt vào place; còn chạy công cụ trên place căn cứ, cấp quyền model cho game Dev, bật `Config/Npcs.enabled` và thử Studio ([phiếu](demos/GD4-npc-can-cu.md)) | Claude | `claude/project-thread-5oxwe0` | 01/01/2027 |
+| Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), PR 201 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”): đợt 1 và 2 đã xong, chờ Tuán xem [báo cáo](design/map-moi/ban-2d/bao-cao-dot-2.md). Bản dùng chung cho mọi phiên đặt ở `Roblox Design\Ban-2D` trên máy, thay đổi ghi vào `thay-doi.js`. Hồ Marlow đã sửa được từng món như Sảnh (02/01). Còn lại: đo 20 món Hồ Marlow trong Studio; phần còn lại của đợt 3 và đợt 4 chưa duyệt | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-182 và D-193; sổ CX đã đóng.
@@ -26,6 +27,7 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 
 | Mức | Lỗi |
 |---|---|
+| P3 | Căn cứ: Trạm rửa giày lệch 0,14 stud về phía bắc so với bản quy hoạch. |
 | P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
 | P3 | Chế độ Xây dựng, phòng bậc 5, cửa sổ 1100 × 600: bảng món đang chọn che 2 ô ở góc dưới phải (1280 × 720 thì không). |
 | P3 | Thẻ Sửa của Bàn Trang Bị trên điện thoại: số cấp trên ảnh món chỉ cao 6 điểm. |
