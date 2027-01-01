@@ -39,6 +39,7 @@ Ghi chú:
 - **Khối khu lồng nhau:** người chơi đứng trong nhiều khối khu thì khối nhỏ nhất thắng. Khu tập bắn ghi "Khu tập bắn" theo thuộc tính `InShootingRange` mà server đặt khi người chơi ở trong khối `ShootingRange`.
 - **`NameKey`** là khóa chuỗi trong `src/Shared/Localization/Strings.luau` (ví dụ `base.zone.carpark`), không phải chữ hiển thị. Khu mới cần thêm khóa vào bảng chuỗi (en, vi). Lệnh kiểm báo lỗi nếu khóa không có.
 - **Bia:** phần trên cùng cao `Config/Base.range.headHeight` stud tính là trúng đầu.
+- **Hướng mặt NPC:** thuộc tính `FaceYaw` trên khối NPC (độ quanh trục đứng, 0 là nhìn về -Z). Không có thì theo `Config/Npcs.faceYaw`. Model NPC đứng trên mặt đất ngay dưới khối, chỉ ở máy người chơi và không va chạm (`Controllers/NpcController`).
 - **Một khối có thể mang nhiều tag.** Ví dụ khối NPC khởi đầu mang cả `StarterNpc` và `BaseLabel` (`LabelKind = "npc"`).
 - **Không có tag nào cho thùng rác.** Thùng rác nằm trong màn túi đồ, không phải khối trong sảnh.
 

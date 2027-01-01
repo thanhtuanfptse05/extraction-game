@@ -45,6 +45,8 @@ BaseMarkers.Attributes = {
 	NameKey = "NameKey",
 	-- Loại biển tên: một trong LabelKinds.
 	LabelKind = "LabelKind",
+	-- Hướng mặt của NPC (độ quanh trục đứng, 0 là nhìn về -Z). Không có thì theo Config/Npcs.faceYaw.
+	FaceYaw = "FaceYaw",
 }
 
 -- "carpark": sau mỗi trận (rút, chết, thoát giữa trận) và khi chưa có điểm khác. "starter": người mới, cạnh NPC

@@ -307,6 +307,7 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 - NPC nhiệm vụ khởi đầu phát gói khởi đầu (D-012). Người mới xuất hiện lần đầu cạnh NPC này (D-018).
 - Chủ quán rượu giải thích cách giao dịch và phí, không bán hàng (D-018).
 - NPC sự kiện giữ các món giới hạn kiểu kỷ niệm hoặc theo mùa, tách khỏi sáu thương nhân (D-018).
+- NPC gọi theo nghề, nhìn là biết bán gì hay làm gì; không có tên riêng, tính cách hay lời thoại (D-189). Cả 11 NPC dùng thân khối Roblox như người chơi và mặc đồ nghề theo [bảng đã duyệt](model/npc-can-cu.png); NPC sự kiện đổi đồ theo mùa (D-190).
 - Không có NPC sửa đồ hay NPC chế đồ, vì hai việc đó làm ở bàn (D-018).
 - Nhiệm vụ lên mức quen thuộc của mỗi thương nhân là bài dạy về nhóm hàng của NPC đó. Bảng ghép NPC với bài dạy nằm ở tài liệu Đề xuất bàn, trạm, khu và NPC của căn cứ, mã N1 (D-018).
 

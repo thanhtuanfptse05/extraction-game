@@ -2,6 +2,7 @@
 
 import os
 import sys
+from contextlib import contextmanager
 
 DAY = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [DAY, os.path.join(DAY, "..", "giap"), os.path.join(DAY, "..", "bac7"), os.path.join(DAY, "..", "balo")]
@@ -28,12 +29,18 @@ def than(ao, quan, giay="3A3230/x", da="E3B48C"):
 def tay(ben, nang=0, xoay=0, dang=4, gap=0, ao="AAAAAA", da="E3B48C", xan=False, gang=None, tren=None):
     """Một tay. ben 1 = trái, -1 = phải; nang: giơ ra trước; xoay: quay vào trong; dang: dang ra; gap: gập khuỷu.
     xan: tay áo xắn tới khuỷu; gang: màu găng; tren(): vẽ thêm ở bắp tay. Trả về tâm bàn tay."""
+    ten = "T" if ben > 0 else "P"
     with _guong(ben), nhom((1.5, 0, 3.75), (-nang, -dang, -xoay)), nhom((-1.5, 0, -3.75)):
+        K.PHAN["Tay" + ten] = {"cha": "Than", "goc": tuple(K.NGAN[-1] @ Vector((1.5, 0, 3.75)))}
+        K.HIEN.append("Tay" + ten)
         CANH.khoi([(2.98, -0.02), (3.93, 0), (4.0, -0.07)], ao)
         if xan:
             CANH.vong(2.96, 3.14, 0, 0.05, ao)
         if tren:
             tren()
+        K.HIEN.pop()
+        K.PHAN["Cang" + ten] = {"cha": "Tay" + ten, "goc": tuple(K.NGAN[-1] @ Vector((1.5, 0, 3.0)))}
+        K.HIEN.append("Cang" + ten)
         if gap > 15:
             tru(0.455, 0.9, (1.5, 0, 3.0), da if xan else ao, "x", 0.05, n=24)
         with nhom((1.5, 0, 3.0), (-gap, 0, 0)), nhom((-1.5, 0, -3.0)):
@@ -44,10 +51,14 @@ def tay(ben, nang=0, xoay=0, dang=4, gap=0, ao="AAAAAA", da="E3B48C", xan=False,
                 CANH.khoi([(1.98, -0.07), (2.04, -0.02), (2.32, -0.02)], da)
                 if not xan:
                     CANH.vong(2.3, 2.42, -0.02, 0.03, ao)
+            K.HIEN.pop()
             return K.NGAN[-1] @ Vector((1.5, 0, 2.1))
 
 
 def dau(da="E3B48C", may="4A3226", mieng="nghiem", mat=True, kieu_may=0):
+    """Gọi sau cùng: từ đây tới hết món, mọi khối thuộc phần Dau (quay quanh cổ)."""
+    K.PHAN["Dau"] = {"cha": "Than", "goc": (0, 0, 3.95)}
+    K.HIEN[:] = ["Than", "Dau"]
     DAU.vo(-88, -0.5, 0, da, m=16)
     for x in (-1, 1):
         if mat:
@@ -106,6 +117,16 @@ def tui_deo(mau, nap, u=None, z=1.75, w=0.62, h=0.56, d=0.3, day_mau=None, cheo=
             bang(duong(THAN, [(u - 0.1, 2.2), (0.55, 2.6), (-0.3, 3.6), (-0.45, 3.96)], 0.08) + [Vector((-0.5, 0, 4.06))] + duong(THAN, [(THAN.sau + 0.5, 3.94), (THAN.sau + 0.2, 3.4), (THAN.sau - 0.7, 2.5), (THAN.sau - 0.95, 2.2)], 0.08), 0.15, 0.045, day_mau or nap, ngang=(0.7, 0, 0.7))
         with THAN.tai(u, z, 0.06):
             tui(w, h, d, mau, nap)
+
+
+@contextmanager
+def cam(ten):
+    """Đồ cầm đi theo cẳng tay: CangT (trái) hoặc CangP (phải)."""
+    K.HIEN.append(ten)
+    try:
+        yield
+    finally:
+        K.HIEN.pop()
 
 
 def khan_lau(mau):
