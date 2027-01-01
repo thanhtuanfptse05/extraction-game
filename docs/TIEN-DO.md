@@ -10,7 +10,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và 199 đã vào `main` và đã lên game Dev). Đang làm (PR 202): tên map Marlow Lake, cây kỹ năng trên điện thoại, cây chỉ mở ở căn cứ | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và 199 đã vào `main` và đã lên game Dev; PR 202 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”, chưa lên game Dev). Đang làm: tường tầng trệt hai buồng thang ở căn cứ | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-182 và D-193; sổ CX đã đóng.
@@ -19,6 +19,8 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã thử lại trong Studio với hai người chơi ngày 01/01/2027: đổi trọn hai lần, hủy, chết, rời đều đủ đồ và tiền.
 
+Lỗi P2 đi xuyên tường tầng trệt hai buồng thang ở căn cứ đã sửa ngày 02/01/2027 bằng sáu khối chặn trong `tools/base16/build.luau`. Đã thử trong Studio cả sáu mặt: đi, chạy và lăn đều không lọt, lên xuống thang 4/4 lượt không vướng, camera không nhìn xuyên ra ngoài.
+
 Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Đã sửa ngày 01/01: lỗi P0, lỗi kiểm kiểu, ba P2 và hai P3. Các bản sửa có test nhưng chưa bản nào được thử lại trong Studio.
 
 | Mức | Lỗi |
@@ -26,6 +28,8 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
 | P3 | Chế độ Xây dựng, phòng bậc 5, cửa sổ 1100 × 600: bảng món đang chọn che 2 ô ở góc dưới phải (1280 × 720 thì không). |
 | P3 | Thẻ Sửa của Bàn Trang Bị trên điện thoại: số cấp trên ảnh món chỉ cao 6 điểm. |
+| P3 | Căn cứ, tầng trệt hai buồng thang: khe hẹp giữa mép nam cầu thang và tường nam (trục X cách tâm khoảng 174 đến 183), đi lệch mép thang thì rơi xuống, vẫn tự đi ra được. |
+| P3 | Căn cứ, tường nam buồng thang phía Đông: hình tường có khe ngang ở độ cao khoảng 14 đến 15 stud, nhìn qua thấy phía ngoài. Người không qua được. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
