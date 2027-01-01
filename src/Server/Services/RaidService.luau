@@ -66,6 +66,7 @@ type State = {
 	waited: number?, -- giây đã đứng trong vòng rút (nil = ngoài vòng)
 	summary: Types.RaidSummary?, -- bảng tổng kết khi hết trận (gửi lại nếu về căn cứ không được)
 	commits: number, -- số giao dịch đồ của người chơi trong trận (dòng Output cuối trận, GĐ2.5)
+	settling: boolean?, -- đang chốt trận (giao dịch mất đồ, ghi hồ sơ chưa xong): chưa cho vào trận mới hay về căn cứ
 }
 
 -- Tổng số món trong một bảng tổng theo loại đồ.
@@ -133,6 +134,35 @@ local function sendExtract(player: Player, waited: number?)
 	Net.event("ExtractState"):FireClient(player, endsAt, Config.extractTime)
 end
 
+-- PvP: việc phải làm khi một người chơi mất đồ trong trận, dù chết hay thoát game (D-023, D-070 K3): dựng hòm xác
+-- cho đội khác lục, ghi sổ hoàn đồ và tính điểm hạ cho người vừa đánh trúng họ.
+local function pvpAftermath(player: Player, lostStacks: { Types.Stack }, deathPos: Vector3?)
+	local sq = player:GetAttribute(Attributes.Squad)
+	local corpseSquad = if type(sq) == "string" and sq ~= "" then sq else ""
+	-- Hòm xác chỉ chứa món đội khác được lục: đồ mác khóa mất hẳn, không vào hòm (D-052, D-082).
+	local corpseStacks = PvpAntiCheat.lootable(lostStacks)
+	if deathPos and #corpseStacks > 0 then
+		ContainerService.spawnPlayerCorpse(player, corpseSquad, deathPos, corpseStacks)
+	end
+	local killerId = CombatService.lastPlayerKiller(player, PvpConfig.killAttributionWindow)
+	if killerId and killerId ~= player.UserId then
+		local refundStacks = PvpAntiCheat.refundable(lostStacks)
+		if #refundStacks > 0 then
+			PvpAntiCheatService.recordPvpDeath(matchId, player.UserId, killerId, refundStacks)
+		end
+		local killer = Players:GetPlayerByUserId(killerId)
+		local kState = killer and states[killer]
+		if killer and kState and kState.status == "in_raid" then
+			kState.pvpKills += 1
+			ProgressionService.awardXp(killer, PvpConfig.xpPerPlayerKill, true)
+			for _, cb in pvpKillListeners do
+				task.spawn(cb, killer, player, PvpConfig.xpPerPlayerKill)
+			end
+		end
+	end
+	CombatService.clearPlayerKiller(player)
+end
+
 -- Kết thúc trận của một người chơi: dừng mọi việc đang làm, gửi màn tổng kết.
 local function finish(player: Player, outcome: "extracted" | "dead")
 	local state = states[player]
@@ -140,6 +170,8 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		return
 	end
 	state.status = outcome
+	-- Từ đây tới khi hồ sơ ghi xong, túi đồ còn đang đổi: NewRaid và ReturnToBase chờ cờ này tắt.
+	state.settling = true
 	-- Tổ đội: đồng đội đang gục mà không còn ai đứng thì chết theo (D-102).
 	if outcome == "extracted" then
 		DownService.extracted(player)
@@ -204,27 +236,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 			end
 			InventoryService.changed(player)
 			if committed and raidMode == "pvp" then
-				local sq = player:GetAttribute(Attributes.Squad)
-				local corpseSquad = if type(sq) == "string" and sq ~= "" then sq else ""
-				if deathPos and #lostStacks > 0 then
-					ContainerService.spawnPlayerCorpse(player, corpseSquad, deathPos, lostStacks)
-				end
-				local killerId = CombatService.lastPlayerKiller(player, PvpConfig.killAttributionWindow)
-				if killerId and killerId ~= player.UserId then
-					if #lostStacks > 0 then
-						PvpAntiCheatService.recordPvpDeath(matchId, player.UserId, killerId, lostStacks)
-					end
-					local killer = Players:GetPlayerByUserId(killerId)
-					local kState = killer and states[killer]
-					if killer and kState and kState.status == "in_raid" then
-						kState.pvpKills += 1
-						ProgressionService.awardXp(killer, PvpConfig.xpPerPlayerKill, true)
-						for _, cb in pvpKillListeners do
-							task.spawn(cb, killer, player, PvpConfig.xpPerPlayerKill)
-						end
-					end
-				end
-				CombatService.clearPlayerKiller(player)
+				pvpAftermath(player, lostStacks, deathPos)
 			end
 			Log.info(`{player.Name} chết, mất {lost} ô đồ (giữ cận chiến và ô an toàn)`)
 		else
@@ -250,6 +262,7 @@ local function finish(player: Player, outcome: "extracted" | "dead")
 		end
 		DataService.saveBody(player, inv)
 	end
+	state.settling = nil
 	if outcome == "extracted" then
 		ProgressionService.awardXp(player, ProgressionConfig.raidXp.extract, true)
 	end
@@ -495,6 +508,16 @@ function RaidService:Start()
 	end
 	Players.PlayerAdded:Connect(onPlayer)
 
+	-- Thoát game giữa trận PvP: để lại hòm xác như chết thường, để không ai thoát game mà giữ đồ khỏi tay đội vừa
+	-- đánh mình (D-070 K3). Hồ sơ của người thoát không sửa ở đây: lần vào sau DataService tính là chết.
+	InventoryService.onLeaving(function(player: Player, inv: Types.Inventory)
+		local state = states[player]
+		if state and state.status == "in_raid" and raidMode == "pvp" then
+			local root = rootOf(player)
+			pvpAftermath(player, PvpAntiCheat.extractLostItems(inv), if root then root.Position else nil)
+		end
+	end)
+
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local state = states[player]
 		if state and state.status == "in_raid" then
@@ -515,7 +538,7 @@ function RaidService:Start()
 
 	Net.on("NewRaid", function(player: Player)
 		local state = states[player]
-		if state == nil or state.status == "in_raid" or PlaceService.canTravel() then
+		if state == nil or state.status == "in_raid" or state.settling or PlaceService.canTravel() then
 			return
 		end
 		startRaid(player)
@@ -524,7 +547,7 @@ function RaidService:Start()
 	-- Về căn cứ sau màn tổng kết (chỉ khi game có hai place).
 	Net.on("ReturnToBase", function(player: Player)
 		local state = states[player]
-		if state == nil or state.status == "in_raid" or not PlaceService.canTravel() then
+		if state == nil or state.status == "in_raid" or state.settling or not PlaceService.canTravel() then
 			return
 		end
 		if DataService.isTraveling(player) or PlaceService.isSending(player) then

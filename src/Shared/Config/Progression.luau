@@ -26,7 +26,7 @@ ProgressionConfig.respecCostPerPoint = 200 -- TẠM: phí rút điểm tại că
 -- Nguồn XP trong trận (TẠM, D-017).
 ProgressionConfig.raidXp = table.freeze({
 	killEnemy = 40,
-	killBoss = 180,
+	killBoss = 250, -- khớp Config/Enemies.rewardXp.boss (docs/design/GD5/ke-dich.md; Tuán chọn 01/01/2027)
 	extract = 150,
 })
 

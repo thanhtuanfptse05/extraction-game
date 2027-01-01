@@ -27,7 +27,9 @@ return {
 		"bench_upgrade",
 	},
 	build = build,
-	roomLevel = { [2] = 1, [3] = 2 },
+	-- Bậc phòng cần có để nâng bàn lên cấp 2 và cấp 3 (D-145; mốc Tuán chọn 01/01/2027: phòng bậc 2 và bậc 4).
+	-- Bàn đã ở cấp cao hơn mức phòng cho phép thì giữ nguyên, luật chỉ chặn lần nâng sau.
+	roomLevel = { [2] = 2, [3] = 4 },
 	batchLimit = 100,
 	common = common,
 	extras = extras,

@@ -100,7 +100,7 @@ return function(t)
 			end
 			-- Hòm không ghi cấp hay cấp lạ: dùng bảng ghi ở chỗ đặt hòm.
 			t.eq(RaidLayout.crateLoot(nil, "loot_crate_basic"), "loot_crate_basic")
-			t.eq(RaidLayout.crateLoot(5, "loot_crate_basic"), "loot_crate_basic")
+			t.eq(RaidLayout.crateLoot(8, "loot_crate_basic"), "loot_crate_basic")
 			for _, id in { "loot_crate_basic", "loot_crate_camp_big" } do
 				for _, entry in LootTables.byId[id].entries do
 					t.ok(allowed[Items.byId[entry.item].kind], entry.item)

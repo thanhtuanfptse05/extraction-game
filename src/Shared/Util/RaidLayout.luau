@@ -45,8 +45,8 @@ export type Crate = {
 	topAt: Point?,
 }
 
--- Cấp hòm cao nhất có tên riêng trong bảng chuỗi.
-local MAX_CRATE_TIER = 4
+-- Cấp hòm cao nhất có tên riêng trong bảng chuỗi và bảng đồ riêng (hòm 7 cấp, D-140).
+local MAX_CRATE_TIER = 7
 -- Điểm địch đặt theo tọa độ (map dựng sẵn; Tuán đặt trên trang đặt điểm). Ba cấp: lớn là một POI chính, trung là
 -- một trại lính hoặc ổ quái, nhỏ là một toán lính hoặc quái. Mỗi kẻ địch một chỗ đứng trong `spots`.
 -- `pool` = true: mỗi trận bốc `Layout.sitePoolUsed[level]` điểm trong các điểm pool cùng cấp; không thì trận nào
@@ -119,6 +119,9 @@ export type Layout = {
 	sites: { Site }?,
 	sitePoolUsed: { [string]: number }?, -- cấp điểm (hoặc poolKey) -> số điểm pool bốc mỗi trận (thiếu: bốc hết)
 	topCrates: { count: number, tier: number }?, -- hòm xịn nhất bốc trong các hòm có `top`
+	-- Cấp hòm theo mức độ của trận (Util/CrateTiers): mức -> cộng `shift` cấp cho mọi hòm, `peak` điểm trúng được
+	-- thêm một cấp nữa. Không có: mọi mức dùng cấp ghi ở chỗ đặt hòm.
+	crateLevels: { [string]: { shift: number, peak: number } }?,
 
 	playerSpawns: { Spawn },
 	monsterSpots: { Point },

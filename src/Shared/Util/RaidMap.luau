@@ -25,6 +25,8 @@ local TICKET_WAIT = 20 -- giây server trận chờ thông tin trận của ngư
 local RaidMap = {}
 
 local current: RaidLayout.Layout? = nil
+-- Mức độ trưởng tổ đội chọn, đọc cùng lúc với map từ thông tin trận. nil: không có thông tin trận (Studio, một place).
+local ticketLevel: string? = nil
 
 -- Map trong thông tin trận của người vào đầu tiên; nil khi không phải server trận thật hay không đọc được.
 local function ticketMap(): string?
@@ -43,6 +45,7 @@ local function ticketMap(): string?
 				then RaidTicket.validate(value, player.UserId, os.time(), PlacesConfig.ticket.maxAge)
 				else nil
 			if ticket and Config.maps[ticket.pick.map] then
+				ticketLevel = ticket.pick.level
 				return ticket.pick.map
 			end
 		end
@@ -96,6 +99,11 @@ function RaidMap.get(): RaidLayout.Layout
 	local layout = Config.maps[id]
 	current = layout
 	return layout
+end
+
+-- Mức độ của trận trên server này (chỉ server biết): mức trong thông tin trận. nil khi không có thông tin trận.
+function RaidMap.level(): string?
+	return ticketLevel
 end
 
 -- Thư mục hình học của map dựng sẵn trong Workspace (nil với map xám hoặc khi place thiếu thư mục).

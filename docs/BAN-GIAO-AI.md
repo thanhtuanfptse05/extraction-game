@@ -1,6 +1,6 @@
 # Bàn giao Extraction Game cho phiên AI mới
 
-**01/01/2027 · 96/97 mục đạt (99,0%) · Việc còn mở trong sổ là [15.03 trên điện thoại thật](demos/GD4-tich-hop-15.03.md).** Đã kiểm xong nhóm 16, nhóm 17 và [lượt F cục bộ](demos/GD4-tich-hop-F.md). Chưa nghiệm thu phát hành, chưa merge hoặc publish bản này.
+**01/01/2027 · 96/97 mục đạt (99,0%) · Việc còn mở trong sổ là [15.03 trên điện thoại thật](demos/GD4-tich-hop-15.03.md).** Đã kiểm xong nhóm 16, nhóm 17 và [lượt F cục bộ](demos/GD4-tich-hop-F.md). Bản này đã vào `main` ngày 01/01 (PR 193). Chưa nghiệm thu phát hành, chưa publish.
 
 ## Cập nhật sau đợt rà soát 01/01/2027
 
@@ -9,7 +9,7 @@ Phần này mới hơn mọi chỗ khác trong tệp. Các mục bên dưới gi
 - **Vai trò.** Bên nào đang mở thì làm chính; Claude và Codex cùng theo một bộ luật ở [AGENTS.md](../AGENTS.md) (D-173). Ai đang giữ việc gì ghi ở đầu [TIEN-DO.md](TIEN-DO.md).
 - **GitHub.** Nhánh `codex/tiep-quan-gd4-tich-hop` đã được push kèm tệp LFS, có một PR tổng vào `main` chờ Tuán merge. PR 183 đến 192 đã đóng kèm ghi chú. Trên máy cần `git pull` (chỉ tua tới) để lấy các commit tài liệu của đợt rà soát.
 - **Quyết định.** Sổ CX đã đóng. Mọi quyết định thiết kế trong sổ đã có mã D-139 đến D-172 ở [nhật ký](design/nhat-ky-quyet-dinh.md), nay là bản gốc cùng [bản thiết kế hợp nhất](design/thiet-ke-hop-nhat.md). Quyết định mới ghi thẳng vào nhật ký.
-- **Lỗi và chỗ lệch.** Một lỗi P0 ở trao đổi quán rượu (đã sửa 01/01, chưa thử lại trong Studio), 307 chỗ lỗi kiểm kiểu (đã sửa 01/01), bốn P2, ba P3 và tám chỗ game khác thiết kế: [kết quả rà soát](soat-du-an-2027-01-01.md). P2, P3 và chỗ lệch chưa sửa.
+- **Lỗi và chỗ lệch.** Một lỗi P0 ở trao đổi quán rượu (đã sửa 01/01, chưa thử lại trong Studio), 307 chỗ lỗi kiểm kiểu (đã sửa 01/01), bốn P2, ba P3 và tám chỗ game khác thiết kế: [kết quả rà soát](soat-du-an-2027-01-01.md). Đợt sửa thứ hai ngày 01/01 đã sửa ba P2, hai P3 và các chỗ lệch L2 đến L5 (D-174 đến D-177); còn mở một P2 trước phát hành, một P3 và giao diện L6. Chưa bản sửa nào được thử lại trong Studio.
 
 ## Bắt đầu phiên mới
 

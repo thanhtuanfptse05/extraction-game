@@ -19,6 +19,13 @@ Map08New.extractCamp = Map08NewSites.extractCamp
 Map08New.sites = Map08NewSites.sites
 Map08New.sitePoolUsed = Map08NewSites.sitePoolUsed
 Map08New.topCrates = Map08NewSites.topCrates
+-- Cấp hòm theo mức (Tuán chốt 01/01/2027). Dễ: 1, 2, 3 và điểm trúng ra 4. Thường: 2, 3, 4, điểm trúng ra 5, riêng
+-- một điểm mỗi trận ra 6. Khó: 3, 4, 5, điểm trúng ra 6, riêng một điểm mỗi trận ra 7. Chỗ hòm không đổi.
+Map08New.crateLevels = {
+	easy = { shift = 0, peak = 0 },
+	normal = { shift = 1, peak = 1 },
+	hard = { shift = 2, peak = 1 },
+}
 Map08New.lampBrightness = 0 -- không còn ban đêm (Tuán 25/12), không cần đèn trại
 
 return Map08New

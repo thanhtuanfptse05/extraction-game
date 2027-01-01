@@ -38,6 +38,8 @@ export type Plan = {
 	sites: { number }?, -- map có điểm địch theo tọa độ: chỉ số các điểm có mặt trận này (pickSites)
 	spots: { [number]: { Point } }?, -- chỉ số điểm địch -> chỗ đứng của các toán đã bốc (pickSquads)
 	topCrates: { [any]: boolean }?, -- các hòm (bảng Crate) trúng hòm xịn nhất trận này (pickTopCrates)
+	peakCrates: { [any]: boolean }?, -- các hòm trúng được thêm một cấp nữa theo mức độ (CrateTiers.pickPeak)
+	level: string?, -- mức độ của trận ("easy", "normal", "hard"); nil: không nâng cấp hòm
 }
 
 local RaidPlan = {}

@@ -42,6 +42,15 @@ local function costs(parts: { { code: string, count: number } }): Cost?
 	return result
 end
 
+-- Bậc phòng riêng cần có để nâng một bàn lên cấp `benchLevel` (D-145). Dựng bàn mới (cấp 1) không đòi bậc phòng.
+function Crafting.roomNeeded(benchLevel: number): number
+	return Config.roomLevel[benchLevel] or 1
+end
+
+function Crafting.roomReady(roomLevel: number, benchLevel: number): boolean
+	return roomLevel >= Crafting.roomNeeded(benchLevel)
+end
+
 function Crafting.requirements(kind: string, target: number): Cost
 	local parts: { { code: string, count: number } } = {}
 	if target == 1 then

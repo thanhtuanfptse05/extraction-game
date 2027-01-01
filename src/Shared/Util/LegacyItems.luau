@@ -80,7 +80,7 @@ local function convert(node: any, gun: string?)
 	end
 end
 return function(data: { [string]: any })
-	for _, key in { "body", "chests", "room", "pendingSale", "mailbox", "orphans" } do
+	for _, key in { "body", "chests", "room", "racks", "pendingTrade", "pendingSale", "mailbox", "orphans" } do
 		convert(data[key], nil)
 	end
 end

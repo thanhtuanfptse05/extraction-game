@@ -39,6 +39,37 @@ function PvpAntiCheat.extractLostItems(inv: Types.Inventory): { Types.Stack }
 	return out
 end
 
+-- Phần của `stacks` mà đội khác được lục từ hòm xác người chơi (bản sao, không sửa `stacks`). Đồ mang mác khóa
+-- không lục được từ xác (D-052) và mất hẳn khi chết (D-082); đạn khóa trong băng của một khẩu súng thường cũng
+-- vậy, nên khẩu súng vào hòm với băng rỗng.
+function PvpAntiCheat.lootable(stacks: { Types.Stack }): { Types.Stack }
+	local out: { Types.Stack } = {}
+	for _, stack in stacks do
+		if stack.lock == nil then
+			local copy = Inventory.copyStack(stack)
+			if copy.magLock ~= nil then
+				copy.mag = 0
+				copy.magAmmo = nil
+				copy.magLock = nil
+			end
+			table.insert(out, copy)
+		end
+	end
+	return out
+end
+
+-- Phần của `stacks` ghi vào sổ hoàn đồ. Món nhiệm vụ đã có đường nhận lại ở NPC (D-074): ghi thêm ở đây thì
+-- người chơi nhận lại rồi được hoàn, thành hai món.
+function PvpAntiCheat.refundable(stacks: { Types.Stack }): { Types.Stack }
+	local out: { Types.Stack } = {}
+	for _, stack in stacks do
+		if stack.lock ~= "quest" then
+			table.insert(out, Inventory.copyStack(stack))
+		end
+	end
+	return out
+end
+
 -- Ghi một bản ghi mất đồ khi bị người chơi khác hạ trong trận PvP; tự cắt bớt phần quá cũ theo `maxEntries`.
 function PvpAntiCheat.recordLoss(
 	ledger: { Types.PvpLossRecord },

@@ -373,23 +373,27 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 end
 
 -- Tên chỗ chứa của túi đồ trên người một người chơi. Mọi nơi gọi dùng chung hàm này, để nhật ký
--- nói được giao dịch đã đụng tới túi đồ của những ai (xem `bodyOwners`).
+-- nói được giao dịch đã đụng tới đồ của những ai (xem `owners`).
 local BODY_PREFIX = "body:"
 
 function Transaction.bodyName(userId: number): string
 	return `{BODY_PREFIX}{userId}`
 end
 
--- UserId của những người có túi đồ trên người bị giao dịch này đổi (món vào, ra, đổi ô hay đổi số).
--- Server ghi lại túi đồ của từng người này vào hồ sơ ngay khi giao dịch xong: giao dịch hai bên
--- (trao đổi) đổi cả túi đồ của người không phải người gọi.
-function Transaction.bodyOwners(entry: Entry): { number }
+-- Chỗ chứa riêng của một người chơi có tên dạng `<loại>:<UserId>`.
+local OWNED_PLACES = { body = true, mailbox = true, trade_tray = true }
+
+-- UserId của những người có đồ bị giao dịch này đổi (món vào, ra, đổi ô hay đổi số ở túi đồ trên người, hòm nhận
+-- đồ hay khay trao đổi của họ). Giao dịch hai bên (trao đổi) đổi cả đồ của người không phải người gọi: server báo
+-- `onCommit` cho từng người ở đây, để hồ sơ, lịch sử và báo hòm nhận đồ của họ cũng được ghi ngay.
+function Transaction.owners(entry: Entry): { number }
 	local owners: { number } = {}
 	local function add(place: string?)
-		if place == nil or string.sub(place, 1, #BODY_PREFIX) ~= BODY_PREFIX then
+		if place == nil then
 			return
 		end
-		local userId = tonumber(string.sub(place, #BODY_PREFIX + 1))
+		local kind, id = string.match(place, "^([%a_]+):(%d+)$")
+		local userId = if kind and OWNED_PLACES[kind] then tonumber(id) else nil
 		if userId and table.find(owners, userId) == nil then
 			table.insert(owners, userId)
 		end
