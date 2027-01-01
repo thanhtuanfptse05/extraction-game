@@ -59,3 +59,20 @@ Không đổi bảng giao dịch (chỉ bỏ dòng chờ cũ vì không còn c�
 - [ ] Mỗi lần bị từ chối đều có lý do
 - [ ] Tiếng Anh và tiếng Việt không tràn chữ; điện thoại dùng được
 - [ ] Output Studio không có dòng đỏ, CI xanh
+
+## Bổ sung: rà lại phòng riêng (Tuán báo 01/01/2027, 20:57)
+
+Lời Tuán: “khi mở bảng trong phòng thì nó bị đẩy nút ra bảng, nút bị cắt mất 1 phần, rồi là các vấn đề khác nữa, xem kỹ lại các phần liên quan đến phòng riêng”.
+
+Đã sửa:
+
+- Bảng thang máy: nút Close nằm gọn trong khung, danh sách cuộn được, đi xa thì tự đóng.
+- Vào phòng: đứng cách cửa 3 ô nên góc nhìn không bị ép vào tường.
+- Chế độ Xây dựng: không nằm dưới thanh của Roblox, bấm đúng ô, hiện số lượng vật liệu. Trên điện thoại cột chọn đồ nằm bên phải. Bản vẽ GĐ4-nâng-phòng khung 3 đặt bên trái; đổi vì cột trái che mất ô của phòng.
+- Giường: thanh nằm nghỉ không đè thanh dùng nhanh và nút cảm ứng; đang nằm thì không nâng phòng được.
+- Nâng phòng: người đang đứng trong phòng được dời theo lưới mới, không kẹt vào tường.
+- Giá treo trống: có nút treo bộ đang mặc.
+- Nhắc bấm theo đúng ngôn ngữ đang chọn.
+- Bảng chế và nâng bàn trên điện thoại: bố cục mới theo [bản vẽ](../design/GD4/GD4-che-tao-dien-thoai.png), Tuán duyệt trên thẻ 21:20 “Duyệt, làm luôn” (D-182).
+
+Cách xem: vào phòng riêng, mở lần lượt thang máy, bàn chế, giường, giá treo và chế độ Xây dựng, trên máy tính rồi trên điện thoại. Không nút nào bị cắt, không bảng nào đè nút khác.
