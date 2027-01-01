@@ -11,6 +11,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
 | Nhận lỗi và sửa cơ chế khi chơi thử: nền hở phía trên, thông số balo, súng lớn 2 ô, thanh kéo cửa hàng (PR 197, đã thử Studio, chờ Tuán merge) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
+| Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), chờ Tuán duyệt, chưa làm gì ngoài phiếu và ảnh mẫu) | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-180; sổ CX đã đóng.
@@ -23,7 +24,6 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 |---|---|
 | Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
-| Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), chờ Tuán duyệt, chưa làm gì ngoài phiếu và ảnh mẫu) | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
 | P3 | Hàm khóa kẻ gian lận chưa có nơi gọi; cần thiết kế lệnh quản trị trước. |
