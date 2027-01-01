@@ -232,4 +232,50 @@ return function(t)
 			end
 		end
 	end)
+
+	t.test(
+		"P2: hòm xác người chơi ở PvP không chứa đồ mác khóa; đạn khóa trong băng của súng thường cũng không theo súng (D-052, D-082)",
+		function()
+			local inv = Inventory.new()
+			inv.equipment.armor = { uid = "u_armor", id = "armor_t2", count = 1, durability = 80 }
+			inv.equipment.primary = { uid = "u_starter_gun", id = "gun_m4", count = 1, lock = "starter" }
+			inv.cells[1] = { uid = "u_quest", id = "item_quest_beacon", count = 1, lock = "quest", quest = "q_x" }
+			inv.cells[2] = { uid = "u_gun", id = "gun_m4", count = 1, mag = 20, magAmmo = "ammo_rifle_t1", magLock = "starter" }
+			inv.cells[3] = { uid = "u_gun2", id = "gun_m4", count = 1, mag = 12, magAmmo = "ammo_rifle_t2" }
+			inv.quick[1] = { uid = "u_med", id = "med_band", count = 2 }
+
+			local lost = PvpAntiCheat.extractLostItems(inv)
+			t.eq(#lost, 6, "mọi món mất đều được trích, kể cả đồ khóa")
+
+			local corpse = PvpAntiCheat.lootable(lost)
+			local byUid: { [string]: Types.Stack } = {}
+			for _, stack in corpse do
+				byUid[stack.uid] = stack
+				t.eq(stack.lock, nil, "hòm xác không được có món mác khóa")
+				t.eq(stack.magLock, nil, "hòm xác không được có đạn khóa trong băng")
+			end
+			t.eq(#corpse, 4, "giáp, hai khẩu súng thường và băng gạc")
+			t.eq(byUid.u_starter_gun, nil)
+			t.eq(byUid.u_quest, nil)
+			t.eq(byUid.u_gun.mag, 0, "đạn khóa trong băng mất hẳn, súng vẫn lục được")
+			t.eq(byUid.u_gun.magAmmo, nil)
+			t.eq(byUid.u_gun2.mag, 12, "đạn thường trong băng theo súng")
+			t.eq(byUid.u_gun2.magAmmo, "ammo_rifle_t2")
+			-- Bản trích gốc không bị sửa.
+			t.eq(lost[1].uid ~= nil, true)
+			for _, stack in lost do
+				if stack.uid == "u_gun" then
+					t.eq(stack.mag, 20)
+					t.eq(stack.magLock, "starter")
+				end
+			end
+
+			-- Sổ hoàn đồ: không ghi món nhiệm vụ (nhận lại ở NPC, D-074), để không hoàn thành hai món.
+			local refundable = PvpAntiCheat.refundable(lost)
+			t.eq(#refundable, 5)
+			for _, stack in refundable do
+				t.eq(stack.lock ~= "quest", true)
+			end
+		end
+	)
 end

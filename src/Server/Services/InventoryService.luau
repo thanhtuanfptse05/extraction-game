@@ -42,6 +42,7 @@ InventoryService.baseCells = Config.baseCells
 local BASE_SAVE_EVERY = 10 -- giây (TẠM): ở căn cứ ghi lại túi đồ đều đặn, xem Start
 
 local inventories: { [Player]: Types.Inventory } = {}
+local leavingListeners: { (Player, Types.Inventory) -> () } = {}
 local startTotals: { [Player]: { [string]: number } } = {}
 local listeners: { (Player) -> () } = {}
 
@@ -55,6 +56,11 @@ local function fullMag(id: string): (number?, string?)
 		end
 	end
 	return nil, nil
+end
+
+-- Gọi `callback` khi một người chơi rời server, lúc túi đồ của họ còn đọc được.
+function InventoryService.onLeaving(callback: (Player, Types.Inventory) -> ())
+	table.insert(leavingListeners, callback)
 end
 
 function InventoryService.get(player: Player): Types.Inventory?
@@ -259,6 +265,17 @@ function InventoryService:Start()
 	end
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(function(player: Player)
+		-- Báo trước khi gỡ túi đồ: service khác cần túi của người đang rời (xác người chơi ở PvP) thì nghe ở đây,
+		-- vì thứ tự chạy của các PlayerRemoving riêng lẻ không bảo đảm.
+		local leavingInv = inventories[player]
+		if leavingInv then
+			for _, callback in leavingListeners do
+				local ok, err = pcall(callback :: any, player, leavingInv)
+				if not ok then
+					Log.warn(`onLeaving của {player.Name} lỗi: {err}`)
+				end
+			end
+		end
 		inventories[player] = nil
 		startTotals[player] = nil
 	end)
