@@ -13,9 +13,10 @@ local ghosts = {
 	gun1 = "wpn_ak_47",
 	gun2 = "wpn_glock_17",
 	melee = "wpn_knife",
-	rig = "gear_rig_standard",
-	backpack = "gear_backpack_sample",
+	rig = "gear_rig_tn2a",
+	backpack = "gear_backpack_bl5",
 }
+local GHOST_TRANSPARENCY = 0.78
 local function ghost(parent: Frame, key: string, w: number, h: number, image: string?)
 	local id = ghosts[key]
 	local art = if id then Art.forItem(id, w >= h * 1.5) else nil
@@ -33,8 +34,9 @@ local function ghost(parent: Frame, key: string, w: number, h: number, image: st
 	else
 		icon.Image = image or ""
 	end
-	icon.ImageTransparency = if key == "gun2" then 0.24 else 0.56
-	icon.ImageColor3 = P.TrayWellBg
+	-- Chỉ bóng của món (D-180): nhân với đen là mất hết chi tiết, còn đúng hình dáng.
+	icon.ImageTransparency = GHOST_TRANSPARENCY
+	icon.ImageColor3 = Color3.new(0, 0, 0)
 	icon.Parent = parent
 end
 
