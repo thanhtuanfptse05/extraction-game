@@ -8,7 +8,7 @@ L.append('-- Dung diem mau P14 (Xuong may) theo bo cuc da duyet. SINH TU DONG tu
 L.append('-- Chay trong Studio o che do Edit (thanh lenh hoac MCP). Khong publish. Moi thay doi nam trong mot ChangeHistory, hoan tac duoc.')
 L.append('-- MODE: "survey" chi doc va in; "build" go P14 cu (cat vao ServerStorage.P14_Cu) roi dat mon moi; "undo" tra lai nhu truoc.')
 L.append('local MODE = "survey"')
-L.append('local PLACES = { [136080559577270] = true }   -- chi place Map Test 1')
+L.append('local PLACES = { [136080559577270] = true }   -- chi place Marlow Lake')
 L.append('local ZONE = { x0 = 3090, x1 = 3300, z0 = 115, z1 = 310 }')
 L.append('local OLD_VISUALS = { "MP14Room06X000", "MP14Upper06X000", "MP14Roof06X000", "MP14YardX000", "MP14YardX001", "MP14YardX002" }')
 L.append('-- Gia tri thuoc tinh Asset cua khoi va cham CU duoc giu lai (duong, dat, nuoc, da bien). Dien sau khi xem ket qua survey.')

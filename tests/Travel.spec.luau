@@ -15,7 +15,7 @@ local function withMain(base: number, raid: number): any
 end
 
 return function(t)
-	t.test("10.02: hai chiều Dev và vé Map Test 1 áp dụng cho cả ba người", function()
+	t.test("10.02: hai chiều Dev và vé Marlow Lake áp dụng cho cả ba người", function()
 		local cfg = require("../src/Shared/Config/Places")
 		local maps = require("../src/Shared/Config/RaidMaps")
 		local squad = require("../src/Shared/Util/Squad")
@@ -44,7 +44,7 @@ return function(t)
 	end)
 
 	t.test("place đích trong cùng game Dev", function()
-		t.eq(RAID, 136080559577270) -- Map Test 1
+		t.eq(RAID, 136080559577270) -- Marlow Lake
 		t.eq(Travel.targetOf(Config, BASE, "raid"), RAID)
 		t.eq(Travel.targetOf(Config, RAID, "base"), BASE)
 		t.eq(Travel.targetOf(Config, BASE, "base"), BASE)
