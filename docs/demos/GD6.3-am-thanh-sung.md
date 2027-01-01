@@ -1,5 +1,7 @@
 # Phiếu demo GĐ6.3 · Âm thanh 20 khẩu súng
 
+- **Chốt đủ 338/338 mục · AUDIO-A3 đạt** · Ngày 01/01/2027 Tuán gửi `Phieu-20-sung-2027-01-01T14-32-11.json` và ghi “đây sau khi chọn, xem là có thiếu mục nào ko rồi chốt”. Đã đối chiếu phiếu với trang nghe v2 và giữ riêng các bản đã chọn. Xem bảng chốt cuối phiếu.
+
 - **Đã duyệt bổ sung cho trang nghe cục bộ** · Tuán ngày 01/01/2027 ghi “cái này t nghĩ là nên cho thêm hoạt ảnh bên cảnh, kiểu bấm chạy âm thanh là hoạt ảnh nó cũng chạy tương tự thì mới chọn âm thành phù hợp với cảm giác được. và t chỉ cần m làm tích hợp với trang mở để nghe và chọn ngay được, ko cần đóng gói gì nữa”. Dùng lại mô hình và các đoạn chuyển động trong game, đồng bộ theo bản đang phát. Giữ nguyên âm thanh, phiếu đã lưu và hai ZIP.
 
 - **Trạng thái** Đã duyệt mở rộng nghe thử đủ 20 khẩu, ba bản mỗi mục. Tuán ngày 01/01/2027 ghi “tạo đủ full đủ 20 khẩu đi, rồi đóng zip hết đi để gửi cho người khác chỉ việc vào trang chọn A hay B, C thôi ( tạo thêm 1 mẫu nữa đi)”.
@@ -135,7 +137,7 @@ Trong repo chỉ sửa phiếu này và [tiến độ](../TIEN-DO.md). Giữ cá
 
 **Kiểm tra phục vụ duyệt** · Đã đối chiếu 20/20 khẩu với mã, đọc 405 mốc trong hoạt ảnh (gồm cả mốc hình), kiểm đường dẫn nội bộ và nhận được tiêu đề, tên kênh của 28/28 video YouTube. Bảng mốc chi tiết nằm ngoài repo tại `extraction-game-chay-thu/GD6.3-am-thanh-sung/moc-hoat-anh-f785d2fe.csv`. Bộ đọc video không nhận lại phiên xem M4, nên đã kiểm hình và nghe đoạn M4 bằng FFmpeg trên máy.
 
-WORKFLOW-P1, WORKFLOW-G0 và AUDIO-A1 đạt cho bước thử M4A1 và MP5. AUDIO-A2 đạt kiểm tệp. AUDIO-A3 chờ Tuán chọn, AUDIO-A4 ngoài phạm vi. Chưa mở PR.
+WORKFLOW-P1, WORKFLOW-G0 và AUDIO-A1 đạt cho bước thử M4A1 và MP5. AUDIO-A2 đạt kiểm tệp. AUDIO-A3 đạt theo phiếu chọn v2. AUDIO-A4 ngoài phạm vi. Chưa mở PR.
 
 <details>
 <summary>Nguồn và bài học đã rà</summary>
@@ -185,4 +187,37 @@ Bấm ▶ hoặc **Nghe A → B → C**. Khi tua trên sóng âm, lặp, dừng 
 - Độ giật toàn khẩu, lửa đầu nòng, khói, đường văng vỏ và cảnh va chạm là minh họa trên trình duyệt. Một số thao tác dùng chung lấy M4A1 làm mẫu. Chưa đối chiếu cảm giác với camera hoặc nhân vật trong Studio.
 - Kiểm Chromium ngoại tuyến trên 358 mục, 1.074 bản âm, lấy mẫu 2.148 khung hình. Kiểm nghe nối tiếp, tua, lặp, đổi bản, dừng, đổi khẩu, xoay, đặt lại góc, xuất và nhập phiếu. Bản HTML trước khi thêm hoạt ảnh nằm ở `work/before-motion.html`. Công cụ cục bộ gồm `work/rig.luau`, `work/motion.py`, `work/integrate.py`, `work/check-motion.py` và `work/sync.py`.
 
-**Điểm dừng** · Chờ phiếu nghe và quyết định của Tuán. Chưa thử trên điện thoại thật hay trong Studio. Chưa gửi ra ngoài, chưa đưa tiếng vào game. Thử hủy thay đạn trong game thuộc bước tích hợp.
+## Chốt bản nghe ngày 01/01/2027
+
+- Phiếu `gd63-abc-v2` lúc `2027-01-01T14:32:11.508Z` có đủ 315 mục của 20 khẩu và 23 mục dùng chung. A có 183, B có 46, C có 109. Không có mục bỏ cả ba, mã trùng, mã lạ, ghi chú hay lựa chọn lệch tên tệp. 20 mục `preview` còn trống đều là đoạn ghép nghe nhanh. Giữ trống cả 20.
+- Thư mục ngoài repo `extraction-game-chay-thu/GD6.3-am-thanh-sung/ABC-v2/Da-chot-20270101/` chứa bản sao phiếu gốc, `Danh-sach-da-chot.csv`, `manifest.json`, 338 WAV và 338 MP3. Mã SHA-256 của phiếu gốc là `a9ebe0acb351e6615fc40be4d11233c95d366bc2f0ce1dfa46f7040d9dc6733d`.
+- Nhập lại phiếu trên trang ngoại tuyến và so đúng từng lựa chọn. 338 MP3 trùng từng byte với bản trên trang, giải mã được. 338 WAV khớp mã băm gốc, đúng số mẫu, mono PCM 16 bit 44,1 kHz và có tín hiệu. Không phối lại âm thanh. Giữ nguyên bản ghép và tiếng rời khi Tuán chọn khác chữ. Tránh phát chồng hai lớp cùng thao tác trong bước tích hợp.
+- Bộ M134 giữ bản A cho lấy đà, quay đều, dừng và hủy. Chưa có lớp mô-tơ điện riêng. SPAS-12 có tiếng cửa nạp và nhả khóa, chưa tách `ShellTouch` và `BoltClose` thành mục chấm độc lập. Đây là giới hạn của bản thử. Không còn mục nào cần điền trên phiếu.
+
+Mỗi ô ghi mã thao tác theo lựa chọn của Tuán. Ghép tiền tố, mã thao tác và chữ A/B/C bằng dấu gạch dưới để có tên tệp. Ví dụ `m4_sup_C.wav` là bản giảm thanh M4A1.
+
+| Súng và tiền tố | A | B | C |
+|---|---|---|---|
+| Glock 17 (`glock_17`) | `dry`, `inspect`, `magin`, `slide` | `far`, `magout` | `live`, `sup`, `reload`, `reloadEmpty`, `release`, `return` |
+| Colt Python (`colt_python`) | `dry`, `inspect`, `lever`, `open`, `eject`, `spin`, `hammer` | `live`, `far`, `reloadEmpty`, `round` | `close` |
+| Desert Eagle (`desert_eagle`) | `reload`, `reloadEmpty`, `dry`, `inspect`, `release`, `magout`, `magin`, `slide`, `return`, `hammer` | `live`, `sup`, `far` | — |
+| Uzi (`uzi`) | `live`, `live8`, `sup`, `sup8`, `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `inspect`, `release`, `magout`, `magin`, `bolt` | — | `pull` |
+| MP5 (`mp5`) | `live`, `live3`, `live8`, `sup`, `sup3`, `sup8`, `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `release`, `magout`, `magin`, `drop` | `inspect`, `bolt` | `pull`, `slap` |
+| P90 (`p90`) | `live`, `live8`, `sup`, `sup8`, `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `inspect`, `release`, `magout`, `magin`, `lift`, `hook` | — | `pull`, `bolt` |
+| Vector (`vector`) | `live`, `live2`, `live8`, `sup`, `sup2`, `sup8`, `dry`, `selector`, `release` | — | `far`, `reload`, `reloadEmpty`, `inspect`, `magout`, `magin`, `pull`, `bolt` |
+| Hai nòng (`hai_nong`) | `dry`, `selector`, `break`, `shut` | `eject` | `live`, `both`, `far`, `reload`, `reloadEmpty`, `inspect`, `lever`, `shell` |
+| Remington 870 (`remington_870`) | `dry`, `inspect`, `gate` | — | `live`, `cycle`, `sup`, `far`, `reload`, `reloadEmpty`, `interrupted`, `shell`, `pumpback`, `pumpforward`, `pullcheck`, `racks` |
+| SPAS-12 (`spas_12`) | `dry`, `selector`, `modebutton` | — | `live`, `cycle`, `sup`, `far`, `reload`, `reloadEmpty`, `interrupted`, `inspect`, `gate`, `shell`, `pumpback`, `pumpforward`, `bolt`, `racks` |
+| AK-47 (`ak_47`) | `reload`, `reloadEmpty`, `dry`, `selector`, `magin`, `hook` | `release` | `live`, `live8`, `sup`, `sup8`, `far`, `inspect`, `magout`, `pull`, `bolt` |
+| M4A1 (`m4`) | `live`, `live3`, `live8`, `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `inspect`, `release`, `bolt` | `magin`, `tap`, `pull`, `cover` | `sup`, `sup3`, `sup8`, `magout` |
+| AUG (`aug`) | `live`, `live8`, `sup`, `sup8`, `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `inspect`, `magin` | `release`, `magout` | `pull`, `slap`, `bolt` |
+| SCAR-L (`scar_l`) | `live`, `live8`, `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `inspect`, `release`, `magout`, `magin` | — | `sup`, `sup8`, `pull`, `bolt` |
+| Kar98k (`kar98k`) | `dry`, `up`, `clipin`, `bolt`, `lock`, `safety` | `live`, `cycle`, `sup`, `far`, `eject` | `reload`, `reloadEmpty`, `inspect`, `pull`, `rounds`, `clipout`, `shell`, `racks` |
+| SVD (`svd`) | `reload`, `reloadEmpty`, `dry`, `inspect`, `release`, `magout`, `magin`, `hook` | `live`, `sup`, `far` | `pull`, `bolt` |
+| AWM (`awm`) | `dry`, `release`, `magout`, `magin` | — | `live`, `cycle`, `sup`, `far`, `reload`, `reloadEmpty`, `inspect`, `up`, `pull`, `eject`, `bolt`, `lock`, `racks` |
+| RPK (`rpk`) | `far`, `reload`, `reloadEmpty`, `dry`, `selector`, `inspect`, `release`, `magout`, `magin`, `hook`, `pull`, `bolt` | `live`, `live8` | `sup`, `sup8` |
+| M249 (`m249`) | `dry`, `inspect`, `lid`, `boxon`, `belt`, `unbelt`, `lidclose`, `tap` | `live`, `live8`, `far` | `sup`, `sup8`, `reloadEmpty`, `boxoff`, `pull`, `bolt` |
+| M134 (`m134`) | `live`, `live8`, `spinShot`, `far`, `dry`, `start`, `hold`, `stop`, `cancel` | `reload`, `reloadEmpty`, `inspect`, `unbelt`, `boxoff`, `boxon`, `belt`, `feed` | — |
+| Dùng chung (`kit`) | `draw`, `aim`, `lower`, `zoom`, `swap`, `case`, `case_plastic`, `brass_soft`, `ammo`, `flyby`, `soil`, `steel`, `glass` | `stow`, `case_small`, `wood`, `concrete`, `water`, `body` | `attach`, `detach`, `target`, `armor` |
+
+**Điểm dừng** · Đã chốt các bản nghe. Chưa gửi ra ngoài, tải lên hoặc đưa tiếng vào game. Kiểm trong Studio, trên điện thoại thật và khi hủy thay đạn thuộc bước tích hợp.
