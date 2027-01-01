@@ -1,6 +1,8 @@
 # Phiếu demo GĐ6.3 · Âm thanh 20 khẩu súng
 
-- **Trạng thái** Đã duyệt bước nghe thử M4A1 và MP5, mỗi tiếng hai bản. Tuán ngày 01/01/2027 ghi “duyệt. giờ làm thử M4A1 và MP5 trước, mỗi âm thanh tạo 2 bản để tôi nghe và chọn”.
+- **Trạng thái** Đã duyệt mở rộng nghe thử đủ 20 khẩu, ba bản mỗi mục. Tuán ngày 01/01/2027 ghi “tạo đủ full đủ 20 khẩu đi, rồi đóng zip hết đi để gửi cho người khác chỉ việc vào trang chọn A hay B, C thôi ( tạo thêm 1 mẫu nữa đi)”.
+- **Đợt đầu** Tuán ngày 01/01/2027 ghi “duyệt. giờ làm thử M4A1 và MP5 trước, mỗi âm thanh tạo 2 bản để tôi nghe và chọn”.
+- **Đợt hai** Giữ bản A/B đầu, thêm C và làm ba phương án cho các khẩu còn lại. Đóng gói trang ngoại tuyến và các bản âm nghe thử. Người nhận có thể chọn từng tiếng, lưu phiếu và gửi phiếu lại. Chưa giao phát hành hoặc gửi ra ngoài.
 - **Người làm** Codex trên nhánh `codex/gd4-sung-am-thanh`, tách từ `origin/main` tại `f785d2fe`.
 - **Phạm vi** Khảo sát mã nguồn và tìm video mẫu theo lời Tuán ngày 01/01/2027. [Brief súng](../tasks/GD4-chinh-sung.md) cung cấp cơ chế. [Thiết kế âm thanh](../design/thiet-ke-hop-nhat.md#13-giao-diện-đồ-họa-âm-thanh) và [nhật ký](../design/nhat-ky-quyet-dinh.md) quy định nghe xa gần, tai nghe trong mũ và la bàn điện thoại (D-022, D-026, D-153, D-157).
 
@@ -8,11 +10,15 @@
 
 Nghe một loạt ngắn vẫn nhận ra nhóm súng, phía có người bắn và lúc súng ngừng bắn. Khi cầm súng, nghe được thao tác đang diễn ra kể cả lúc thay đạn bị ngắt.
 
-**Đề xuất để duyệt** · Thử 12 nền tiếng nổ cho 20 khẩu. Sáu nhóm dùng chung nền, sáu khẩu có nền riêng. Khi hai khẩu cùng nhóm, giữ riêng nhịp, tiếng máy và điểm nhấn đầu phát. Những lựa chọn này còn chờ nghe thử.
+**Phương án nghe thử** · Thử 12 nền tiếng nổ cho 20 khẩu. Sáu nhóm dùng chung nền, sáu khẩu có nền riêng. Khi hai khẩu cùng nhóm, giữ riêng nhịp, tiếng máy và điểm nhấn đầu phát. Những lựa chọn này còn chờ nghe thử.
 
 **Câu phong cách** · Tiếng súng ngoài trời rõ hướng, đầu phát gọn, tiếng máy nghe rõ ở gần, tiếng vọng lùi ra xa và đủ ngắn để nghe được phát kế tiếp, không nhạc hay giọng nói.
 
 ## Phạm vi đã duyệt
+
+Đợt hai mở rộng ra 20 khẩu trong bảng dưới. Mỗi mục có ba bản A/B/C. Chọn nhanh theo khẩu hoặc nghe riêng từng tiếng. Mỗi lựa chọn lưu độc lập.
+
+### Đợt đầu
 
 Thử **M4A1 và MP5** trước. [Bộ đồ thử](../../src/Shared/Data/Kit.luau) có M4A1. [Lính trinh sát mang MP5, lính thường và lính nặng mang M4A1](../../src/Shared/Data/Enemies.luau). Hai khẩu này kiểm được cả bắn đơn, loạt ba, liên thanh và giảm thanh. Mỗi tiếng thử có lựa chọn A, B hoặc bỏ cả hai. Duyệt riêng ngân sách trước khi dùng dịch vụ tính phí.
 
@@ -151,4 +157,22 @@ Thư mục ngoài repo `extraction-game-chay-thu/GD6.3-am-thanh-sung/AB-v1/`. M�
 - Kiểm 86/86 WAV qua hàm `clean` của `tools/audio/clean_sfx.py`, áp mức theo từng cặp và giữ nguyên thời gian chờ ở các đoạn ghép. WAV mono PCM 16 bit 44,1 kHz. Đỉnh đo trên WAV tối đa −3,01 dBFS. 86/86 MP3 giải mã được. Bốn bản nghe nhanh có cả WAV và MP3. Nhật ký và công cụ ở `work/` cùng cấp với `audition/`.
 - Kiểm Chromium cục bộ, hiển thị ở 1.320 × 900 và 390 × 844. Đã thử nghe nối tiếp, chọn, bỏ, ghi chú, lọc, tải tệp, lưu và nạp lại phiếu. Chưa kiểm trên điện thoại thật, chưa kiểm trong Studio.
 
-**Điểm dừng** · Chờ phiếu chọn của Tuán. Chưa đưa tiếng vào game. Thử hủy thay đạn ngay trong game thuộc bước tích hợp.
+Giữ nguyên thư mục v1 để đối chiếu hai bản đầu.
+
+## Bản nghe v2 · 01/01/2027
+
+Thư mục ngoài repo `extraction-game-chay-thu/GD6.3-am-thanh-sung/ABC-v2/`. Mở `Nghe-va-chon.html` trực tiếp trên máy. Có hai gói cùng phiên bản.
+
+| Tệp | Dung lượng | Nội dung |
+|---|---:|---|
+| `Gui-ban-be-20-sung-ABC.zip` | 11,28 MB | Một trang `01-MO-DE-NGHE.html`, nhúng sẵn hình súng và mọi bản nghe MP3 |
+| `20-sung-ABC.zip` | 69,72 MB | Cùng trang nghe, hướng dẫn, danh mục CSV, 1.074 WAV và 1.074 MP3 theo từng khẩu và nhóm dùng chung |
+
+Giải nén, mở trang nghe, bấm **Nghe A → B → C**. Có thể chọn, bỏ cả ba, đổi ý hoặc ghi chú. Bấm **Lưu phiếu chọn** và gửi lại tệp JSON. Trang không tự gửi phiếu. Có thể nhập phiếu trên máy khác. Mỗi mục lưu mã bản nghe đã chọn, X nếu bỏ cả ba hoặc để trống khi chưa chọn. Không tự suy ra quyết định cho từng tiếng từ phiếu nghe nhanh.
+
+- **20 khẩu súng** có 20 mục nghe nhanh. **Từng tiếng** có 315 mục theo súng, gồm tiếng rời và chuỗi thao tác. **Dùng chung** có 23 mục trang bị, vỏ đạn, đạn lướt và va chạm. Tổng cộng 358 mục, 1.074 phương án. Hai định dạng chứa cùng bộ phương án.
+- Giữ nguyên 86 WAV của v1. Thêm 45 bản nguồn từ Sound để dựng bản C và mở rộng các nhóm. Tách tiếng, xử lý cao độ, đầu phát, cộng hưởng, phản xạ và ghép theo nhịp súng. Có 17 khẩu được lắp giảm thanh theo mã. Các đoạn nghe nhanh và loạt bắn là bản phối phục vụ so sánh. Tiếng xa là mô phỏng. M134 dùng lớp cụm nòng và dây đạn, chưa có lớp mô-tơ điện riêng. Không đưa tệp nguồn riêng vào ZIP.
+- **Kiểm tệp** · 1.074 WAV mono PCM 16 bit 44,1 kHz, tổng 1.069,25 giây. Đỉnh WAV cao nhất −2,87 dBFS. Đỉnh MP3 sau giải mã cao nhất −2,01 dBFS. Đối chiếu SHA-256 của các tệp rời trong ZIP với bản gốc, kiểm CRC cả hai gói. Mỗi định dạng có 1.074 mã băm khác nhau.
+- **Kiểm trang** · Mở HTML giải nén bằng Chromium ngoại tuyến, giải mã 1.074/1.074 bản, không có yêu cầu mạng. Kiểm phát A → B → C, dừng, chọn đủ 20 khẩu, chọn riêng từng tiếng, lọc, bỏ, ghi chú, tải MP3, xuất JSON, tải lại và nhập phiếu. Kiểm bố cục ở các chiều rộng 360, 390, 768, 1.024 và 1.320 px. Công cụ và nhật ký ở `work/`.
+
+**Điểm dừng** · Chờ phiếu nghe và quyết định của Tuán. Chưa thử trên điện thoại thật hay trong Studio. Chưa gửi ra ngoài, chưa đưa tiếng vào game. Thử hủy thay đạn trong game thuộc bước tích hợp.
