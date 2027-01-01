@@ -669,6 +669,7 @@ function BuildRoomScreen.create(actions: Actions)
 			newHighlight.Parent = folder
 			highlight = newHighlight
 			local newTag = Instance.new("BillboardGui")
+			newTag.AutoLocalize = false -- chữ đã dịch qua Text.get
 			newTag.Size = UDim2.fromOffset(178, 34)
 			newTag.StudsOffset = Vector3.new(0, 2.7, 0)
 			newTag.Parent = folder

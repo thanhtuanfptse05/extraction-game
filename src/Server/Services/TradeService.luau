@@ -82,13 +82,25 @@ local function notice(player: Player, key: string, args: { [string]: any }?)
 	end
 end
 
--- Kiểm cờ Roblox IsPaidItemTradingAllowed (D-065). Mặc định từ chối nếu PolicyService báo chặn.
-local function isAllowedToTrade(player: Player): boolean
-	local ok, info = pcall(function()
-		return PolicyService:GetPolicyInfoForPlayerAsync(player)
+-- Cờ Roblox IsPaidItemTradingAllowed (D-065) của từng người, hỏi sẵn lúc vào game: lần hỏi đầu có thể mất vài giây, chờ
+-- lúc đã bấm ngồi thì người chơi tưởng bấm hỏng. nil là chưa có câu trả lời (đang hỏi, hoặc Roblox báo lỗi).
+local tradeAllowed: { [Player]: boolean } = {}
+local asking: { [Player]: boolean } = {}
+
+local function askPolicy(player: Player)
+	if asking[player] or tradeAllowed[player] ~= nil then
+		return
+	end
+	asking[player] = true
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return PolicyService:GetPolicyInfoForPlayerAsync(player)
+		end)
+		asking[player] = nil
+		if ok and type(info) == "table" and player.Parent == Players then
+			tradeAllowed[player] = info.IsPaidItemTradingAllowed == true
+		end
 	end)
-	local allowed = if ok and type(info) == "table" then info.IsPaidItemTradingAllowed == true else false
-	return allowed
 end
 
 local function bagTradeables(player: Player): { { uid: string, id: string, count: number, value: number } }
@@ -308,9 +320,8 @@ end
 local function completeSession(session: Session, token: number)
 	local pA = session.a
 	local pB = session.b
-	-- Kiểm quyền có thể nhường luồng. Không chốt phiên đã bị sửa hoặc đóng trong lúc chờ.
-	local allowedA = isAllowedToTrade(pA)
-	local allowedB = isAllowedToTrade(pB)
+	local allowedA = tradeAllowed[pA] == true
+	local allowedB = tradeAllowed[pB] == true
 	if session.token ~= token or sessions[session.table] ~= session then
 		return
 	end
@@ -447,13 +458,11 @@ local function handleSit(player: Player, target: any)
 	local seat: Seat = target
 	local reason = refusal(player, seat)
 	if reason == nil then
-		if not isAllowedToTrade(player) then
+		if tradeAllowed[player] == nil then
+			askPolicy(player)
+			reason = "interact.notice.loading"
+		elseif not tradeAllowed[player] then
 			reason = "trade.notice.blocked"
-		elseif player.Parent ~= Players then
-			return
-		else
-			-- PolicyService có thể nhường luồng: kiểm lại mọi điều kiện trước khi ngồi.
-			reason = refusal(player, seat)
 		end
 	end
 	if reason then
@@ -678,7 +687,14 @@ function TradeService:Start()
 	Net.on("TradeStand", leave)
 	Net.on("TradeAction", handleAction)
 
-	Players.PlayerRemoving:Connect(leave)
+	Players.PlayerAdded:Connect(askPolicy)
+	for _, player in Players:GetPlayers() do
+		askPolicy(player)
+	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		leave(player)
+		tradeAllowed[player] = nil
+	end)
 
 	task.spawn(function()
 		while true do

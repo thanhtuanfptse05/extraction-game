@@ -38,6 +38,7 @@ end
 
 local function build(prompt: ProximityPrompt, playerGui: Instance): BillboardGui
 	local board = Instance.new("BillboardGui")
+	board.AutoLocalize = false -- chữ đã dịch qua Text.get
 	board.Name = "Prompt"
 	board.AlwaysOnTop = true
 	board.LightInfluence = 0
