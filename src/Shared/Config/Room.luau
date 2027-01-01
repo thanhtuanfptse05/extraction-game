@@ -112,6 +112,7 @@ return table.freeze({
 	wallHeight = 10, -- TẠM: stud
 	-- Khoảng bấm được (stud) của thang máy, cửa phòng, giường, NPC khởi đầu; server kiểm thêm 2 stud cho lệch mạng.
 	interactRange = 8,
+	interactSlack = 2,
 	-- TẠM: khoảng hiện nhắc của cửa thang máy trong phòng (stud), ngắn hơn để đứng ở hòm nhận đồ, giá treo gần đó
 	-- thì F không mở nhầm cửa (chạy thử 22/12).
 	doorPromptRange = 5,

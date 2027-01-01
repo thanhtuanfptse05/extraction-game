@@ -4,7 +4,7 @@
 - **Người làm:** Claude
 - **Nhánh:** `claude/project-thread-p7oh2x`
 - **Bản thiết kế:** [GD4-ghe-giao-dich.png](../design/GD4/GD4-ghe-giao-dich.png). Bảng giao dịch giữ nguyên [bản đã duyệt](../design/GD4/GD4.6-quan-ruou-pc.png).
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (Tuán chọn trên thẻ 01/01/2027, 20:10: “Duyệt, sửa luôn các chỗ nhỏ”; ghi ở D-181)
 
 Lời Tuán: “bấm vào ngồi xuống ghế, nhân vật sẽ ngồi im trên ghế, nhưng người chơi vẫn di chuyển góc nhìn được, và nếu có người nữa ngồi xuống đối diện thì cả 2 sẽ hiện bảng trade”.
 
@@ -32,9 +32,16 @@ Claude đề xuất, Tuán chưa nói: dùng cả 6 bàn; Hủy là đứng dậ
 - Logic ghế thuần có test Lune; `TradeService` mở phiên khi đủ hai ghế, bỏ nhắc bấm ở bàn cũ.
 - Máy người chơi: tư thế ngồi, khóa đi lại, camera không kéo thân quay theo, dòng chờ, nút Đứng dậy.
 
+Các chỗ nhỏ sửa cùng đợt ([bảng rà](../design/GD4/ra-co-che-tuong-tac.md)):
+
+- Giường: nhân vật nằm ngửa trên giường; F hoặc phím đi thì dậy, về chỗ đứng cũ.
+- Thang máy, bàn chế tạo: đi ra xa thì bảng tự đóng.
+- Cửa hàng, chữa trị, bảng nhiệm vụ, NPC khởi đầu, giường, thang máy, bàn chế: chưa dùng được thì hiện lý do.
+- Chủ quán rượu: câu giải thích có thêm cách ngồi ghế.
+
 ## Không làm
 
-Không đổi bảng giao dịch, phí, giới hạn chênh lệch. Không làm ghế quầy.
+Không đổi bảng giao dịch (chỉ bỏ dòng chờ cũ vì không còn cảnh một người mở bảng), phí, giới hạn chênh lệch. Không làm ghế quầy.
 
 ## Cách xem
 

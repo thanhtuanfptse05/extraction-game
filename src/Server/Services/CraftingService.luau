@@ -64,7 +64,9 @@ local function action(
 	end
 	if mode == "craft" then
 		local part = Room.stationPart(player, target)
-		if not part or (char:GetPivot().Position - part.Position).Magnitude > 12 then
+		if not part or (char:GetPivot().Position - part.Position).Magnitude > Config.closeDistance then
+			Net.event("CraftView"):FireClient(player, nil)
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
 			return
 		end
 	end

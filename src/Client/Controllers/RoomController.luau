@@ -25,6 +25,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local RoomConfig = require(ReplicatedStorage.Shared.Config.Room)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local BuildRoomScreen = require(script.Parent.Parent.UI.BuildRoomScreen)
 local ArrangeScreen = require(script.Parent.Parent.UI.ArrangeScreen)
@@ -61,6 +62,7 @@ local F_PRIORITY = Enum.ContextActionPriority.High.Value + 10 -- trên phím nh�
 local player = Players.LocalPlayer :: Player
 local roomState: any = nil -- RoomState mới nhất (nil: không ở phòng nào)
 local awaitingList = false
+local elevatorAt: BasePart? = nil -- thang máy hay cửa đang mở bảng; đi xa thì bảng tự đóng
 local resting = false
 -- Nhắc bấm của phòng riêng và thang máy đang có trên máy này. Bảng giữ chặt (không dùng khóa yếu: Roblox có thể
 -- thu gom vỏ Lua của Instance làm khóa yếu dù Instance còn trong game, nhắc rơi khỏi bảng thì không tắt được khi
@@ -177,6 +179,7 @@ end
 
 function closeElevator()
 	awaitingList = false
+	elevatorAt = nil
 	elevator.hide()
 	UIState.set("elevator", false)
 	labelAll()
@@ -257,6 +260,7 @@ local function onTriggered(prompt: ProximityPrompt)
 	local kind = promptKind(prompt)
 	if kind == "elevator" or (kind == "door" and ownerOf(prompt) == player.UserId) then
 		awaitingList = true
+		elevatorAt = if prompt.Parent and prompt.Parent:IsA("BasePart") then prompt.Parent else nil
 		Net.event("ElevatorOpen"):FireServer()
 	elseif kind == "door" then
 		Net.event("ElevatorGo"):FireServer(nil)
@@ -286,7 +290,28 @@ end
 
 function RoomController:Start()
 	-- D-100: nằm giường thì thể lực hồi thêm (máu hồi ở server, RoomService).
+	local moveReleased = false -- phải thả phím đi một lần sau khi nằm, rồi đi lại mới là muốn dậy
 	RunService.Heartbeat:Connect(function(dt: number)
+		local body = player.Character
+		local root = body and body:FindFirstChild("HumanoidRootPart")
+		local at = elevatorAt
+		if at and elevator.isOpen() and root and root:IsA("BasePart") then
+			-- Cùng khoảng với server (RoomService.atElevator).
+			local limit = RoomConfig.interactRange + RoomConfig.interactSlack + at.Size.Magnitude / 2
+			if at.Parent == nil or (root.Position - at.Position).Magnitude > limit then
+				closeElevator()
+			end
+		end
+		local humanoid = body and body:FindFirstChildOfClass("Humanoid")
+		local moving = humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.1
+		if not resting then
+			moveReleased = false
+		elseif not moving then
+			moveReleased = true
+		elseif moveReleased then
+			moveReleased = false
+			Net.event("BedRest"):FireServer(false)
+		end
 		if resting then
 			local c = player.Character
 			MovementController.addStamina(

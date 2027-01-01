@@ -3440,6 +3440,10 @@ end
 for key, entry in require("./CraftStrings") do
 	Strings[key] = entry
 end
+for key, entry in require("./InteractStrings") do
+	assert(Strings[key] == nil, key)
+	Strings[key] = entry
+end
 for key, entry in require("./TradeStrings") do
 	Strings[key] = entry
 end

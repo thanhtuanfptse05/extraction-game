@@ -254,7 +254,15 @@ function Service:Start()
 			prompt.RequiresLineOfSight = false
 			prompt.MaxActivationDistance = Config.interactRange
 			prompt.Triggered:Connect(function(player)
-				if sessions[player] or not near(player, part) or not Data.get(player) or not Bags.get(player) then
+				if sessions[player] then
+					return
+				end
+				if not near(player, part) then
+					Net.event("Notice"):FireClient(player, { key = "interact.notice.unavailable" })
+					return
+				end
+				if not Data.get(player) or not Bags.get(player) then
+					Net.event("Notice"):FireClient(player, { key = "interact.notice.loading" })
 					return
 				end
 				local s: Session = { part = part, id = id, token = "", cart = {}, quoted = 0 }

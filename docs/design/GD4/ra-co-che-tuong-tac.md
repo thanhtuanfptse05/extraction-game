@@ -6,6 +6,8 @@ Tuán, 01/01/2027: “có nhiều thứ trong game hiện tại đang thiếu c�
 
 ## Chỗ còn thiếu
 
+Trừ NPC sự kiện, các dòng dưới đây sửa cùng đợt D-181 (01/01/2027). Cột “Đang có” là trước khi sửa.
+
 | Chỗ | Đang có | Còn thiếu |
 |---|---|---|
 | Bàn giao dịch ở quán rượu | Bấm F là bảng mở ngay, kể cả khi một mình; cả quán một điểm giao dịch | Ghế, trạng thái ngồi chờ, mở khi đủ hai người: [phiếu](../../demos/GD4-ghe-giao-dich.md) |

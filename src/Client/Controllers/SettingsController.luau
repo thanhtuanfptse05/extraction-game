@@ -514,6 +514,9 @@ function SettingsController:Start()
 		render()
 	end
 
+	UIState.onYield(function()
+		setOpen(false)
+	end)
 	openBtn.Activated:Connect(function()
 		setOpen(not open)
 	end)
