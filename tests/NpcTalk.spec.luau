@@ -38,8 +38,11 @@ local function fakeBase(): (any, { any })
 		model:SetAttribute("PlanId", stall.id)
 		model:SetAttribute("Asset", stall.model)
 		model.Parent = folders.Locations
-		local at = roblox.CFrame.new(index * 60, 0, 300)
-		model.WorldPivot = at
+		local at = roblox.CFrame.new(stall.old[1], 0, stall.old[2])
+			* roblox.CFrame.Angles(0, -math.rad(stall.old[3]), 0)
+		for _, mark in stall.marks do
+			part(mark[1], model, at * roblox.CFrame.new(mark[2], 1, mark[3]))
+		end
 		part("Counter", model, at * roblox.CFrame.new(1, 2, 3))
 		part("Bulb" .. index, folders.Lighting, at * roblox.CFrame.new(-2, 8, 1))
 		local pole = roblox.Instance.new("Attachment")
@@ -99,9 +102,8 @@ return function(t: any)
 			t.eq(NpcPlaces.apply(roblox :: any, root), #NpcPlaces.stalls)
 			local function check()
 				for index, stall in NpcPlaces.stalls do
-					local pivot = models[index].WorldPivot
-					t.ok(math.abs(pivot.Position.X - stall.x) < 0.01)
-					t.ok(math.abs(pivot.Position.Z - stall.z) < 0.01)
+					local pivot = roblox.CFrame.new(stall.x, 0, stall.z)
+						* roblox.CFrame.Angles(0, -math.rad(stall.yaw), 0)
 					local counter = pivot:PointToObjectSpace(models[index].Counter.CFrame.Position)
 					t.ok(math.abs(counter.X - 1) < 0.01)
 					t.ok(math.abs(counter.Z - 3) < 0.01)
@@ -118,6 +120,17 @@ return function(t: any)
 			check()
 		end
 	)
+
+	t.test("công cụ đặt NPC: chạy được trên tệp place đã lưu rồi mở lại", function()
+		local game = roblox.Instance.new("DataModel")
+		local made = fakeBase()
+		made.Parent = game:GetService("Workspace")
+		local opened = roblox.deserializePlace(roblox.serializePlace(game))
+		local root = opened:GetService("Workspace").BaseMap
+		t.eq(NpcPlaces.apply(roblox :: any, root), #NpcPlaces.stalls)
+		local again = roblox.deserializePlace(roblox.serializePlace(opened)):GetService("Workspace").BaseMap
+		t.eq(NpcPlaces.apply(roblox :: any, again), 0)
+	end)
 
 	t.test("công cụ đặt NPC: đủ 11 người có bục, vùng chặn, hướng mặt và khoảng F", function()
 		local root = fakeBase()

@@ -11,6 +11,8 @@
 local STALLS = {
 	{
 		id = "1b067c57-2157-40fa-bdaa-551f6f7de569",
+		old = { 171, 170.0787, 180 },
+		marks = { { "3_234_00488", 0, 0 }, { "Riser", 0.7, 5.915 } },
 		model = "market5",
 		x = 109.14,
 		z = 37.45,
@@ -19,6 +21,8 @@ local STALLS = {
 	}, -- nhu yếu phẩm
 	{
 		id = "df02dca5-1720-40bb-9614-036083cad81e",
+		old = { 109, 39, 5 },
+		marks = { { "3_217_00471", -0.219, 0.2 }, { "Riser", -7.562, 5.198 } },
 		model = "market2",
 		x = 171,
 		z = 168.52,
@@ -27,6 +31,8 @@ local STALLS = {
 	}, -- đổi chỗ với quầy nhu yếu phẩm
 	{
 		id = "753ea528-7314-44b8-a1c2-96a5f2c6ec26",
+		old = { 289, 124.6785, 0 },
+		marks = { { "3_241_00495", 0, 0 }, { "Riser", -6, -1.52 } },
 		model = "market18",
 		x = 146,
 		z = 41.23,
@@ -35,6 +41,8 @@ local STALLS = {
 	}, -- linh tinh
 	{
 		id = "6fe63188-fc18-466d-9a31-6594d0edb099",
+		old = { 146, 41, 359 },
+		marks = { { "3_218_00472", -0.012, -0.028 }, { "Riser", -0.611, 0.131 } },
 		model = "market6",
 		x = 289,
 		z = 124.45,
@@ -43,6 +51,8 @@ local STALLS = {
 	}, -- đổi chỗ với quầy linh tinh
 	{
 		id = "d399dd22-4035-452c-991c-0f822f513d02",
+		old = { 205, 168.8792, 180 },
+		marks = { { "3_236_00490", 0.054, 0 }, { "Riser", -2.732, 4.286 } },
 		model = "market11",
 		x = 137,
 		z = 86.48,
@@ -51,6 +61,8 @@ local STALLS = {
 	}, -- thu mua
 	{
 		id = "5f1c89b2-950a-4e31-8389-0ef4663b3b2a",
+		old = { 137, 85.2785, 180 },
+		marks = { { "3_224_00478", 0, 0 }, { "Riser", -0.077, 5.198 } },
 		model = "market2",
 		x = 205,
 		z = 167.67,
@@ -59,6 +71,8 @@ local STALLS = {
 	}, -- đổi chỗ với quầy thu mua
 	{
 		id = "ba5f1e12-8645-40ff-91ad-bb62ba19fbda",
+		old = { 255, 122.6184, 0 },
+		marks = { { "3_239_00493", 0, 0 }, { "Riser", -11.349, 3.499 } },
 		model = "market13",
 		x = 171,
 		z = 84.74,
@@ -67,6 +81,8 @@ local STALLS = {
 	}, -- vật liệu
 	{
 		id = "35aa8062-ea2c-41bf-81ef-a3d5c45468a4",
+		old = { 171, 84.29, 180 },
+		marks = { { "3_226_00480", 0, 0 }, { "Riser", -0.611, 0.131 } },
 		model = "market6",
 		x = 255,
 		z = 123.07,
@@ -75,6 +91,8 @@ local STALLS = {
 	}, -- đổi chỗ với quầy vật liệu
 }
 -- Dòng lẻ và dòng chẵn liền nhau là một cặp đổi chỗ.
+-- old: chỗ cũ (x, z, yaw) theo bản 2D; marks: vài khối của quầy (tên, x, z theo trục quầy) để nhận ra quầy đang ở chỗ cũ
+-- hay đã dời. Không đọc WorldPivot: Lune không giữ giá trị này khi mở lại tệp place.
 
 -- floor: mặt sàn; step: bục dưới chân để quầy không che mất người; block: x, z, rộng, sâu, góc (như quầy), cao.
 local NPCS = {
@@ -114,6 +132,27 @@ local NpcPlaces = { stalls = STALLS, npcs = NPCS, talkRange = TALK_RANGE }
 
 type Env = { CFrame: any, Vector3: any, Color3: any, Instance: any, Enum: any }
 
+local MARK_ERROR = 0.25 -- stud, sai số khi so khối mốc của quầy
+
+local function frame(env: Env, x: number, z: number, yaw: number): any
+	return env.CFrame.new(x, 0, z) * env.CFrame.Angles(0, -math.rad(yaw), 0)
+end
+
+-- Mọi khối mốc của quầy có nằm đúng chỗ theo khung này không (chỉ xét x và z).
+local function standsAt(stall: any, model: any, at: any): boolean
+	for _, mark in stall.marks do
+		local part = model:FindFirstChild(mark[1], true)
+		if part == nil then
+			return false
+		end
+		local p = at:PointToObjectSpace(part.CFrame.Position)
+		if math.abs(p.X - mark[2]) > MARK_ERROR or math.abs(p.Z - mark[3]) > MARK_ERROR then
+			return false
+		end
+	end
+	return true
+end
+
 local function moveStalls(env: Env, root: any): number
 	local byId: { [string]: any } = {}
 	for _, model in root.Locations:GetChildren() do
@@ -125,8 +164,10 @@ local function moveStalls(env: Env, root: any): number
 	for index, stall in STALLS do
 		local model = byId[stall.id]
 		assert(model and model:GetAttribute("Asset") == stall.model, `Không thấy quầy {stall.model} {stall.id}`)
-		local old = model.WorldPivot
-		local new = env.CFrame.new(stall.x, 0, stall.z) * env.CFrame.Angles(0, -math.rad(stall.yaw), 0)
+		local old = frame(env, stall.old[1], stall.old[2], stall.old[3])
+		local new = frame(env, stall.x, stall.z, stall.yaw)
+		local done = standsAt(stall, model, new)
+		assert(done or standsAt(stall, model, old), `Quầy {model.Name} không ở chỗ cũ lẫn chỗ mới`)
 		local parts: { any } = {}
 		local wires: { any } = {}
 		for _, item in model:GetDescendants() do
@@ -152,11 +193,12 @@ local function moveStalls(env: Env, root: any): number
 				end
 			end
 		end
-		jobs[index] = { model = model, old = old, new = new, parts = parts, wires = wires }
+		jobs[index] = { model = model, done = done, old = old, new = new, parts = parts, wires = wires }
 	end
 	for index = 1, #jobs, 2 do
 		local a, b = jobs[index], jobs[index + 1]
-		if (a.old.Position - a.new.Position).Magnitude < 0.05 then
+		assert(a.done == b.done, `{a.model.Name}, {b.model.Name}: một quầy đã dời, một quầy chưa`)
+		if a.done then
 			continue -- cặp này đã đổi rồi
 		end
 		-- Dây điện nối vào cột gần nhất: đổi chỗ thì đổi luôn cột.
