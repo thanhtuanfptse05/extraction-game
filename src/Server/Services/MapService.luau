@@ -28,6 +28,7 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
 local CrateLooks = require(ReplicatedStorage.Shared.Config.CrateLooks)
+local CrateTiers = require(ReplicatedStorage.Shared.Util.CrateTiers)
 local ExtractCamp = require(ReplicatedStorage.Shared.Util.ExtractCamp)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
@@ -63,6 +64,18 @@ local prebuilt = RaidLayout.prebuilt(Layout)
 local FLOOR = Layout.floorY
 -- Chỉ trong Studio: thuộc tính số trên Workspace ép điểm vào của trận (1..số điểm vào) để thử lần lượt từng điểm.
 local STUDIO_SPAWN_ATTRIBUTE = "StudioRaidSpawn"
+-- Chỉ trong Studio: thuộc tính chuỗi trên Workspace ép mức độ của trận ("easy", "normal", "hard") để thử cấp hòm
+-- của từng mức mà không cần đi qua bảng điều khiển ở căn cứ. Đặt ở chế độ Edit, trước Play.
+local STUDIO_LEVEL_ATTRIBUTE = "StudioRaidLevel"
+
+-- Mức độ của trận: mức trong thông tin trận (trưởng tổ đội chọn ở bảng điều khiển); không có thì là mức mặc định.
+local function raidLevel(): string
+	local forced = workspace:GetAttribute(STUDIO_LEVEL_ATTRIBUTE)
+	if RunService:IsStudio() and type(forced) == "string" and forced ~= "" then
+		return forced
+	end
+	return RaidMap.level() or RaidMaps.defaultPick.level
+end
 -- Giây chờ máy người chơi tải vùng quanh điểm vào trước khi dời nhân vật tới (map lớn bật streaming).
 local STREAM_TIMEOUT = 5
 
@@ -272,7 +285,14 @@ end
 
 -- Một điểm địch theo tọa độ: chỗ từng kẻ địch (EnemyService đọc), hòm của điểm, đèn treo ở điểm có lính.
 -- `squads`: chỗ đứng của các toán đã bốc cho trận này. `top`: các hòm trúng hòm xịn nhất.
-local function site(parent: Instance, s: RaidLayout.Site, squads: { RaidLayout.Point }?, top: { [any]: boolean }?)
+local function site(
+	parent: Instance,
+	s: RaidLayout.Site,
+	squads: { RaidLayout.Point }?,
+	top: { [any]: boolean }?,
+	peak: { [any]: boolean }?,
+	rule: CrateTiers.Rule
+)
 	local folder = Instance.new("Folder")
 	folder.Name = `Site_{s.name}`
 	folder.Parent = parent
@@ -292,18 +312,18 @@ local function site(parent: Instance, s: RaidLayout.Site, squads: { RaidLayout.P
 	local crates: { RaidLayout.Crate } = s.crates or {}
 	local best = Layout.topCrates
 	for _, c in crates do
-		if best and top and top[c] then
-			local at = c.topAt or c
-			crate(folder, at.x, at.z, c.loot, c.turn, best.tier, c.topLook, c.y)
-		else
-			crate(folder, c.x, c.z, c.loot, c.turn, c.tier, c.look, c.y)
-		end
+		local hit = best ~= nil and top ~= nil and top[c] == true
+		local tier, look =
+			CrateTiers.resolve(c, rule, if best then best.tier else nil, hit, peak ~= nil and peak[c] == true)
+		local at = if hit then c.topAt or c else c
+		crate(folder, at.x, at.z, c.loot, c.turn, tier, look, c.y)
 	end
 end
 
 local function build(plan: RaidPlan.Plan): Folder
 	local map = Instance.new("Folder")
 	map.Name = "Map"
+	local rule = CrateTiers.rule(Layout.crateLevels, plan.level)
 
 	if not prebuilt then
 		local size = Layout.size or 400
@@ -377,7 +397,14 @@ local function build(plan: RaidPlan.Plan): Folder
 	if sites then
 		local present: { number } = plan.sites or {}
 		for _, index in present do
-			site(map, sites[index], if plan.spots then plan.spots[index] else nil, plan.topCrates)
+			site(
+				map,
+				sites[index],
+				if plan.spots then plan.spots[index] else nil,
+				plan.topCrates,
+				plan.peakCrates,
+				rule
+			)
 		end
 	end
 
@@ -389,7 +416,7 @@ local function build(plan: RaidPlan.Plan): Folder
 	end
 	local placed: { RaidLayout.Crate } = Layout.crates or {}
 	for _, c in placed do
-		crate(loose, c.x, c.z, c.loot, c.turn, c.tier)
+		crate(loose, c.x, c.z, c.loot, c.turn, CrateTiers.shifted(c.tier, rule))
 	end
 
 	map.Parent = workspace
@@ -554,6 +581,12 @@ function MapService.newRaid()
 		plan.spawn = forced
 		Log.info(`Trận mới: Studio ép điểm vào {forced} ({STUDIO_SPAWN_ATTRIBUTE})`)
 	end
+	-- Cấp hòm theo mức độ của trận (Util/CrateTiers).
+	plan.level = raidLevel()
+	local levelRule = CrateTiers.rule(Layout.crateLevels, plan.level)
+	Log.info(
+		`Trận mới: mức {plan.level}, mọi hòm cộng {levelRule.shift} cấp, {levelRule.peak} điểm trúng thêm một cấp`
+	)
 	local sites = Layout.sites
 	if sites then
 		-- Bốc sau khi đã biết điểm vào (kể cả điểm ép trong Studio) để điểm pool tránh đúng điểm vào đó.
@@ -576,7 +609,9 @@ function MapService.newRaid()
 		plan.spots = spots
 		local best = Layout.topCrates
 		if best then
-			plan.topCrates = RaidPlan.pickTopCrates(sites :: any, present, best.count, randInt)
+			local hits = RaidPlan.pickTopCrates(sites :: any, present, best.count, randInt)
+			plan.topCrates = hits
+			plan.peakCrates = CrateTiers.pickPeak(sites :: any, present, hits, levelRule.peak, randInt)
 		end
 	end
 	MapService.plan = plan

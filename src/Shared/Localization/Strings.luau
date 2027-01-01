@@ -851,6 +851,21 @@ local Strings: { [string]: Entry } = {
 		vi = "Hòm cấp 4",
 		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 4 (1 là thấp nhất)",
 	},
+	["container.crate_tier5"] = {
+		en = "Tier 5 crate",
+		vi = "Hòm cấp 5",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 5 (1 là thấp nhất)",
+	},
+	["container.crate_tier6"] = {
+		en = "Tier 6 crate",
+		vi = "Hòm cấp 6",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 6 (1 là thấp nhất)",
+	},
+	["container.crate_tier7"] = {
+		en = "Tier 7 crate",
+		vi = "Hòm cấp 7",
+		context = "Tên vật chứa: hòm đặt theo cấp trên map, cấp 7 (1 là thấp nhất)",
+	},
 	["container.drop_chest"] = {
 		en = "Dropped items",
 		vi = "Rương đồ rơi",

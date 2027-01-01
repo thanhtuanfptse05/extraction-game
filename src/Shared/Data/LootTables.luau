@@ -43,6 +43,12 @@ local CRATES: { CrateSpec } = {
 	{ id = "loot_crate_tier2", rolls = { min = 2, max = 3 }, groups = TIER2 },
 	{ id = "loot_crate_tier3", rolls = { min = 2, max = 4 }, groups = TIER3 },
 	{ id = "loot_crate_tier4", rolls = { min = 3, max = 5 }, groups = TIER4 },
+	-- Hòm cấp 5 đến 7 (mức Thường và Khó, Util/CrateTiers). Tỷ lệ thật của 7 cấp là bảng D-140 trong Data/DevLoot,
+	-- hiện chỉ chạy ở game Dev (ContainerService.useDevLoot). Ba dòng này là bảng dự phòng TẠM cho đường còn lại,
+	-- dùng nhóm đồ của cấp 4, để hòm không rỗng.
+	{ id = "loot_crate_tier5", rolls = { min = 3, max = 5 }, groups = TIER4 },
+	{ id = "loot_crate_tier6", rolls = { min = 3, max = 5 }, groups = TIER4 },
+	{ id = "loot_crate_tier7", rolls = { min = 3, max = 5 }, groups = TIER4 },
 	-- Hòm không ghi cấp (map xám): rương thường như cấp 1, rương trại lớn như cấp 3.
 	{ id = "loot_crate_basic", rolls = { min = 1, max = 2 }, groups = TIER1 },
 	{ id = "loot_crate_camp_big", rolls = { min = 2, max = 4 }, groups = TIER3 },

@@ -386,13 +386,13 @@ return function(t)
 	)
 
 	t.test(
-		"tên hòm theo cấp: cấp 1 đến 4 có tên riêng, không cấp hoặc cấp lạ dùng tên chung",
+		"tên hòm theo cấp: cấp 1 đến 7 có tên riêng, không cấp hoặc cấp lạ dùng tên chung",
 		function()
 			t.eq(RaidLayout.crateTitleKey(nil), "container.crate")
 			t.eq(RaidLayout.crateTitleKey(0), "container.crate")
-			t.eq(RaidLayout.crateTitleKey(5), "container.crate")
+			t.eq(RaidLayout.crateTitleKey(8), "container.crate")
 			t.eq(RaidLayout.crateTitleKey(2.5), "container.crate")
-			for tier = 1, 4 do
+			for tier = 1, 7 do
 				local key = RaidLayout.crateTitleKey(tier)
 				t.eq(key, `container.crate_tier{tier}`)
 				t.ok((Strings :: any)[key] ~= nil, `thiếu chuỗi {key}`)
