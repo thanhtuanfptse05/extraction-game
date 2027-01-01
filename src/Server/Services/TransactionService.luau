@@ -75,20 +75,33 @@ function TransactionService.run(
 		now = os.time(),
 	})
 	if outcome == "ok" and entry then
-		local list = history[player]
-		if list == nil then
-			list = {}
-			history[player] = list
+		-- Người gọi, cộng mọi người khác đang ở server có đồ bị giao dịch này đổi (trao đổi hai bên): lịch sử và
+		-- `onCommit` chạy cho từng người, để hồ sơ và báo hòm nhận đồ của bên kia cũng được ghi ngay.
+		local involved: { Player } = { player }
+		for _, userId in Transaction.owners(entry) do
+			local other = Players:GetPlayerByUserId(userId)
+			if other and table.find(involved, other) == nil then
+				table.insert(involved, other)
+			end
 		end
-		table.insert(list, entry)
-		while #list > Config.historySize do
-			table.remove(list, 1)
+		for _, who in involved do
+			local list = history[who]
+			if list == nil then
+				list = {}
+				history[who] = list
+			end
+			table.insert(list, entry)
+			while #list > Config.historySize do
+				table.remove(list, 1)
+			end
 		end
 		if RunService:IsStudio() then
 			Log.info(Transaction.describe(entry))
 		end
-		for _, callback in listeners do
-			task.spawn(callback, player, entry)
+		for _, who in involved do
+			for _, callback in listeners do
+				task.spawn(callback, who, entry)
+			end
 		end
 		return true
 	elseif outcome == "aborted" then

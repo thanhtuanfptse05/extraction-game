@@ -28,7 +28,6 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
-local Transaction = require(ReplicatedStorage.Shared.Util.Transaction)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
@@ -238,20 +237,13 @@ function InventoryService:Init()
 end
 
 function InventoryService:Start()
-	-- Mỗi giao dịch xong: ghi đồ trên người của người gọi vào hồ sơ, và của mọi người khác có túi đồ
-	-- bị giao dịch đó đổi (trao đổi GĐ4.6 đổi túi đồ của cả hai bên). Thiếu phần sau thì người thứ hai
-	-- rời game trước lần ghi định kỳ sẽ mất món vừa nhận (P0, rà soát 01/01/2027).
-	TransactionService.onCommit(function(player: Player, entry: TransactionService.Entry)
+	-- Mỗi giao dịch xong: ghi đồ trên người vào hồ sơ. TransactionService gọi hàm này cho người gọi và cho mọi
+	-- người khác có đồ bị giao dịch đó đổi (trao đổi GĐ4.6 đổi túi đồ của cả hai bên). Thiếu phần sau thì người
+	-- thứ hai rời game trước lần ghi định kỳ sẽ mất món vừa nhận (P0, rà soát 01/01/2027).
+	TransactionService.onCommit(function(player: Player)
 		local inv = inventories[player]
 		if inv then
 			DataService.saveBody(player, inv)
-		end
-		for _, userId in Transaction.bodyOwners(entry) do
-			local owner = Players:GetPlayerByUserId(userId)
-			local ownerInv = if owner and owner ~= player then inventories[owner] else nil
-			if owner and ownerInv then
-				DataService.saveBody(owner, ownerInv)
-			end
 		end
 	end)
 

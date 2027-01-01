@@ -73,4 +73,23 @@ return function(t)
 			t.eq(after.version, 4)
 		end
 	)
+
+	t.test(
+		"P2: chuyển hồ sơ v3 đổi mã cả món trên giá treo bộ đồ và khay trao đổi chưa chốt",
+		function()
+			local d = decode(fs.readFile("tests/lib/profile-v3.json"))
+			-- Giá treo giữ một bộ đồ đóng gói như `body` (D-089): chép bộ đồ cũ lên một giá.
+			d.racks = { rack_1 = decode(encode(d.body)) }
+			d.pendingTrade = { { uid = "tray-bar", id = "item_gold_bar", count = 1 } }
+			local ok = Profile.migrate(d)
+			t.eq(ok, true)
+			local rack, orphans = Profile.unpackInventory(d.racks.rack_1, Items.byId)
+			t.eq(#orphans, 0, "món trên giá phải đọc lại được, không rơi vào đồ mồ côi")
+			t.eq(rack.equipment.gun1.id, "wpn_m4a1")
+			t.eq(rack.equipment.gun1.magAmmo, "ammo_rifle_t1")
+			t.eq(rack.cells[1].id, "ammo_rifle_t1")
+			t.eq(d.pendingTrade[1].id, "item_gd4_mn28")
+			t.eq(d.pendingTrade[1].uid, "tray-bar")
+		end
+	)
 end

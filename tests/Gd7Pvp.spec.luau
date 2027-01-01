@@ -240,7 +240,8 @@ return function(t)
 			inv.equipment.armor = { uid = "u_armor", id = "armor_t2", count = 1, durability = 80 }
 			inv.equipment.primary = { uid = "u_starter_gun", id = "gun_m4", count = 1, lock = "starter" }
 			inv.cells[1] = { uid = "u_quest", id = "item_quest_beacon", count = 1, lock = "quest", quest = "q_x" }
-			inv.cells[2] = { uid = "u_gun", id = "gun_m4", count = 1, mag = 20, magAmmo = "ammo_rifle_t1", magLock = "starter" }
+			inv.cells[2] =
+				{ uid = "u_gun", id = "gun_m4", count = 1, mag = 20, magAmmo = "ammo_rifle_t1", magLock = "starter" }
 			inv.cells[3] = { uid = "u_gun2", id = "gun_m4", count = 1, mag = 12, magAmmo = "ammo_rifle_t2" }
 			inv.quick[1] = { uid = "u_med", id = "med_band", count = 2 }
 

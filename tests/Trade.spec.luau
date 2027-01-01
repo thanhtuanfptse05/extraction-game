@@ -249,7 +249,7 @@ return function(t)
 			})
 			t.eq(outcome, "ok", why)
 			assert(entry, "giao dịch trao đổi phải chốt được")
-			local owners = Transaction.bodyOwners(entry)
+			local owners = Transaction.owners(entry)
 			t.ok(table.find(owners, 202) ~= nil, "nhật ký phải nêu túi đồ của người nhận (202)")
 			for _, userId in owners do
 				saved[userId] = Profile.packInventory(bodies[userId])
@@ -268,27 +268,36 @@ return function(t)
 	)
 
 	t.test(
-		"bodyOwners: chỉ nêu người có túi đồ thật sự đổi, không trùng, bỏ qua chỗ chứa khác",
+		"owners: chỉ nêu người có đồ thật sự đổi (túi, hòm nhận đồ, khay), không trùng, bỏ qua chỗ chứa khác",
 		function()
 			local inv = Inventory.new()
-			local crate = { Inventory.newStack(Items.byId.med_ct4, 1) }
+			local crate = { Inventory.newStack(Items.byId.med_ct4, 1), Inventory.newStack(Items.byId.med_ct4, 1) }
+			local mail = {}
 			local outcome, why, entry = Transaction.run({
 				reason = "take",
 				places = {
 					{ name = Transaction.bodyName(7), kind = "inventory", ref = inv },
 					{ name = Transaction.bodyName(8), kind = "inventory", ref = Inventory.new() },
+					{ name = "mailbox:9", kind = "stacks", ref = mail },
+					{ name = "mailbox", kind = "stacks", ref = {} },
 					{ name = "container:1", kind = "stacks", ref = crate },
 				},
 				apply = function()
 					inv.cells[1] = table.remove(crate, 1)
+					table.insert(mail, table.remove(crate, 1))
 					return true, nil
 				end,
 			})
 			t.eq(outcome, "ok", why)
 			assert(entry, "giao dịch phải chốt được")
-			local owners = Transaction.bodyOwners(entry)
-			t.eq(#owners, 1)
+			local owners = Transaction.owners(entry)
+			t.eq(
+				#owners,
+				2,
+				"người 7 (túi đồ) và người 9 (hòm nhận đồ); người 8 và hòm của map thì không"
+			)
 			t.eq(owners[1], 7)
+			t.eq(owners[2], 9)
 		end
 	)
 
