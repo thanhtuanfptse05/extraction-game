@@ -2,7 +2,7 @@
 
   python tools/models/npc/ghi_npc.py
 
-Sinh src/Shared/Models/NpcParts.luau và NpcIds.luau. Chạy lại sau mỗi lần xuất hay tải lên. Chỉ cần numpy.
+Sinh src/Shared/Models/NpcParts.luau và NpcIds.luau. Chạy lại sau mỗi lần xuất hay tải lên, rồi chạy stylua src. Chỉ cần numpy.
 Hệ trục ghi ra: gốc giữa hai bàn chân, trên +Y, mặt trước -Z, tay phải +X (glTF quay nửa vòng quanh trục đứng).
 """
 
