@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáp và mũ · Quân sự tác chiến</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f5f5ef;--quiet:#b3bec4;--accent:#daef8a;--line:#394148;--bg:#12171b}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.4 "Segoe UI",Arial,sans-serif}
+main{max-width:1720px;margin:auto;padding:clamp(16px,2.7vw,44px)}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,2.7vw,48px);letter-spacing:-.035em;line-height:1.16}
+header,nav,footer,.tools,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{margin:0 0 24px;align-items:end}
+.kicker{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.13em;margin:0 0 9px}
+.kicker span{color:var(--quiet);letter-spacing:.08em}
+nav{gap:8px}
+.group{display:flex;gap:3px;background:#222b31;padding:4px;border-radius:9px}
+button{cursor:pointer;font:inherit;font-size:14px;font-weight:600;line-height:1.25;background:none;border:0;border-radius:6px;padding:9px 14px;color:var(--quiet)}
+button:hover{background:#344048;color:white}
+button[aria-pressed=true]{color:#171c1f;background:#e8edeb}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.action{background:var(--accent);color:#151b16;padding:13px 18px;border-radius:9px}
+.action:hover{color:#161d19;background:#edffad}
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
+.card{background:#21292e;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;border-radius:12px;position:relative}
+.card:hover .art{box-shadow:inset 0 0 0 3px var(--accent)}
+.art{width:100%;aspect-ratio:3/5;position:relative;overflow:hidden;background:#e5dddd;isolation:isolate;display:block}
+.art:before{content:"";display:block;position:absolute;top:0;left:0;width:100%;aspect-ratio:3/5;background-image:url(truoc.png);background-position:var(--x) 50%;background-size:500% 100%;background-repeat:no-repeat;transform:translateY(var(--y,0%)) scale(1.014);z-index:0}
+.art.rear:before{background-image:url(sau.png)}
+#board[data-focus=mu] .art{aspect-ratio:3/2.1}
+#board[data-focus=giap] .art{aspect-ratio:3/2.55;--y:-36.7%}
+.gray .art{filter:grayscale(1)}
+.label{display:block;color:var(--ink);padding:13px clamp(10px,1.16vw,19px) 16px;width:100%;text-wrap:balance}
+small{font:700 clamp(11px,.95vw,14px)/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.07em;color:var(--accent);display:block;margin-bottom:5px;text-transform:uppercase}
+strong{font-size:clamp(15px,1.39vw,22px);font-weight:650;letter-spacing:-.02em}
+footer{color:var(--quiet);margin-top:17px;font-size:14px}
+#shuffle,.close{border:1px solid var(--line);color:var(--ink)}
+dialog{background:var(--bg);padding:20px;color:var(--ink);border:1px solid var(--line);border-radius:15px;max-width:96vw;max-height:96dvh;width:min(1000px,98vh)}
+dialog::backdrop{background:#080b10ce}
+.bar{margin-bottom:15px}h2{font-size:clamp(16px,1.8vw,22px)}
+.pair{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pair .art{border-radius:7px}
+@media(max-width:1050px){.label{padding:12px}header{align-items:start;flex-direction:column;gap:16px}nav{width:100%}.action{margin-left:auto}}
+@media(max-width:760px){main{padding:14px}button{font-size:13px;padding:8px 10px}header{margin-bottom:15px}.kicker{font-size:10px;letter-spacing:.09em}#board{grid-template-columns:1fr 1fr;gap:10px}.action{margin:0;padding:11px 14px}.label{padding:10px}strong{font-size:clamp(14px,3vw,18px)}.card{border-radius:8px}dialog{padding:12px}.bar{gap:6px}.pair{gap:5px}.close{padding:8px}.bar h2{max-width:76%}}
+@media(max-width:760px){
+  body:not(.gray) .card:first-child,.gray .card:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+}
+@media(max-width:400px){button{padding:8px}.group{gap:0}nav{gap:6px}}
+</style>
+<main>
+<header>
+<div><p class="kicker">EXTRACTION GAME　<span>/　QUÂN SỰ TÁC CHIẾN</span></p><h1>Giáp và mũ</h1></div>
+<nav aria-label="Xem bản vẽ">
+<div class="group" role="group" aria-label="Góc nhìn">
+<button data-view="front" aria-pressed="true">Mặt trước</button>
+<button data-view="rear" aria-pressed="false">Sau lưng</button>
+</div>
+<div class="group" role="group" aria-label="Phần trang bị">
+<button data-focus="bo" aria-pressed="true">Cả bộ</button>
+<button data-focus="mu" aria-pressed="false">Mũ</button>
+<button data-focus="giap" aria-pressed="false">Giáp</button>
+</div>
+<button id="test" class="action">Thử đoán cấp</button>
+</nav>
+</header>
+<div id="board" data-focus="bo"></div>
+<footer><p id="hint" role="status"></p><button id="shuffle" hidden>Trộn lại</button></footer>
+</main>
+<dialog aria-labelledby="title">
+<div class="bar"><h2 id="title"></h2><button class="close" autofocus>Đóng</button></div>
+<div class="pair"></div>
+</dialog>
+<script>
+const sets = [
+  ['Cấp 1','Tân binh',1],
+  ['Cấp 4 · Nhẹ','Lính thủy đánh bộ',5],
+  ['Cấp 4 · Nặng','Lính thủy đánh bộ',6],
+  ['Cấp 7 · Nhẹ','Đặc chủng',11],
+  ['Cấp 7 · Nặng','Đặc chủng',12]
+]
+const $ = s => document.querySelector(s)
+const board=$('#board'), modal=$('dialog'), test=$('#test'), shuffle=$('#shuffle')
+let mode=0, view='front', order=sets.map((_,i)=>i)
+function mix(){
+  const last=order.join()
+  do {
+    for(let i=4;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1))
+      ;[order[i],order[j]]=[order[j],order[i]]
+    }
+  } while(order.join()===last || order.join()==='0,1,2,3,4')
+}
+function art(i,v){
+  return '<span class="art '+v+'" style="--x:'+i*25+'%" role="img" aria-label="'+(v==='front'?'Mặt trước':'Sau lưng')+'"></span>'
+}
+function draw(){
+  document.body.classList.toggle('gray',mode!==0)
+  shuffle.hidden=mode===0
+  test.textContent=['Thử đoán cấp','Hiện đáp án','Về bản màu'][mode]
+  $('#hint').textContent=[
+    'Chọn một bộ để xem lớn cả hai mặt.',
+    'Đã ẩn tên, bỏ màu và trộn thứ tự. Thử tìm bộ thấp nhất và hai cặp cùng cấp.',
+    'Thứ tự vẫn giữ nguyên để bạn đối chiếu.'][mode]
+  board.replaceChildren()
+  order.forEach((i,pos)=>{
+    const [level,name,id]=sets[i]
+    const btn=document.createElement('button')
+    btn.className='card'
+    const desc=mode===1?'Mẫu '+(pos+1):level+' · '+name
+    btn.setAttribute('aria-label','Xem hai mặt của '+desc)
+    btn.innerHTML=art(i,view)+(mode===1?'':'<span class="label"><small>'+level+'</small><strong>'+name+'</strong></span>')
+    btn.onclick=()=>{
+      $('#title').textContent=desc+(mode===1?'':'　/　GT'+id+' · MU'+id)
+      $('.pair').innerHTML=art(i,'front')+art(i,'rear')
+      modal.showModal()
+    }
+    board.append(btn)
+  })
+}
+for(const button of document.querySelectorAll('.group button')){
+  button.onclick=()=>{
+    for(const other of button.parentElement.children)other.setAttribute('aria-pressed',other===button)
+    if(button.dataset.view)view=button.dataset.view
+    else board.dataset.focus=button.dataset.focus
+    draw()
+  }
+}
+test.onclick=()=>{
+  mode=(mode+1)%3
+  if(mode===1)mix()
+  if(mode===0)order=sets.map((_,i)=>i)
+  draw()
+}
+shuffle.onclick=()=>{mode=1;mix();draw()}
+$('.close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+draw()
+</script>
+</html>

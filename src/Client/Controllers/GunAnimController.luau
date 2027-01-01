@@ -68,6 +68,9 @@ type State = {
 	gun: GunMotion.Gun,
 	model: Model,
 	grip: Motor6D,
+	partsChanged: boolean,
+	partAdded: RBXScriptConnection?,
+	partRemoved: RBXScriptConnection?,
 	muzzle: Attachment?,
 	eject: Attachment?,
 	weapon: Types.GunDef?,
@@ -95,6 +98,8 @@ local rightContact = CFrame.identity
 local leftContact = CFrame.identity
 local touch: Hands.Touch = { right = 1, left = 1, magazine = 0 }
 local hiddenParts: { [BasePart]: number } = {}
+local addedDuringInspect: RBXScriptConnection?
+local removedDuringInspect: RBXScriptConnection?
 
 local bodies: { [GunClip.Clip]: { [string]: GunClip.Track } } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -158,6 +163,14 @@ local function attachmentOf(model: Model, name: string): Attachment?
 end
 
 local function restoreHidden()
+	if addedDuringInspect then
+		addedDuringInspect:Disconnect()
+		addedDuringInspect = nil
+	end
+	if removedDuringInspect then
+		removedDuringInspect:Disconnect()
+		removedDuringInspect = nil
+	end
 	for part, value in hiddenParts do
 		if part.Parent then
 			part.LocalTransparencyModifier = value
@@ -197,6 +210,12 @@ local function drop(player: Player)
 		stopInspect()
 	end
 	states[player] = nil
+	if state.partAdded then
+		state.partAdded:Disconnect()
+	end
+	if state.partRemoved then
+		state.partRemoved:Disconnect()
+	end
 	CrouchController.setDriven(player, false)
 	GunMotion.destroy(state.gun)
 	if state.character.Parent then
@@ -259,6 +278,7 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		gun = gun,
 		model = model,
 		grip = grip,
+		partsChanged = false,
 		muzzle = attachmentOf(model, "Muzzle"),
 		eject = attachmentOf(model, "Eject"),
 		weapon = weapon,
@@ -276,6 +296,15 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		carry = nil,
 		spinSince = nil,
 	}
+	-- Coalesce a whole replication batch. Refresh before animating or framing
+	-- the weapon, without scanning its hierarchy every frame.
+	local function invalidate(item: Instance)
+		if item:IsA("BasePart") or item.Name == "GunPart" or item:IsA("Attachment") then
+			state.partsChanged = true
+		end
+	end
+	state.partAdded = model.DescendantAdded:Connect(invalidate)
+	state.partRemoved = model.DescendantRemoving:Connect(invalidate)
 	states[player] = state
 	CrouchController.setDriven(player, not rig.classic)
 	-- Cả lần cất món cũ và cầm súng lên (WeaponService), để tay giơ xong đúng lúc bắn được.
@@ -454,15 +483,26 @@ local function hideForInspect(state: State)
 	else
 		view:Destroy()
 	end
-	for _, item in state.character:GetDescendants() do
-		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) then
-			continue
+	-- Equipment and accessories can finish loading or change during the clip.
+	local function hide(item: Instance)
+		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) or hiddenParts[item] ~= nil then
+			return
 		end
 		local isArm = item.Parent == state.character and (item.Name:match("Arm$") or item.Name:match("Hand$"))
 		if arms or not isArm then
 			hiddenParts[item] = item.LocalTransparencyModifier
 			item.LocalTransparencyModifier = 1
 		end
+	end
+	addedDuringInspect = state.character.DescendantAdded:Connect(hide)
+	removedDuringInspect = state.character.DescendantRemoving:Connect(function(item)
+		if item:IsA("BasePart") and hiddenParts[item] ~= nil then
+			item.LocalTransparencyModifier = hiddenParts[item]
+			hiddenParts[item] = nil
+		end
+	end)
+	for _, item in state.character:GetDescendants() do
+		hide(item)
 	end
 end
 
@@ -692,9 +732,12 @@ local function update(player: Player, dt: number)
 	if active == nil then
 		return
 	end
-	-- Điểm đầu nòng và chỗ văng vỏ có thể tới máy này muộn hơn khẩu súng vài khung.
-	active.muzzle = active.muzzle or attachmentOf(model, "Muzzle")
-	active.eject = active.eject or attachmentOf(model, "Eject")
+	if active.partsChanged then
+		active.gun.pieces = GunMotion.collectPieces(model)
+		active.muzzle = attachmentOf(model, "Muzzle")
+		active.eject = attachmentOf(model, "Eject")
+		active.partsChanged = false
+	end
 	local now = os.clock()
 	local mine = player == Players.LocalPlayer
 	local clips = active.gun.library.clips

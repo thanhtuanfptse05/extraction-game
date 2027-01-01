@@ -23,35 +23,20 @@ export type Gun = {
 	touched: { [string]: boolean }, -- mảnh đang lệch khỏi thế nghỉ hay đang ẩn
 	loose: { [any]: Loose },
 	names: { [string]: string | false },
-	waitUntil: number?, -- còn chờ mảnh tới máy này; nil là đã đủ
 }
 
 local GunMotion = {}
 
-local ARRIVE = 10 -- giây tối đa còn tìm mảnh chưa tới
-
--- Súng vừa đổi trên server tới máy này từng mảnh, trong vài khung hình. Mảnh tới muộn mà bỏ sót thì không ẩn và không
--- cử động được nữa: băng đạn rời hiện cùng lúc với băng còn trong súng.
-local function collect(gun: Gun)
-	local limit = gun.waitUntil
-	if not limit then
-		return
-	end
-	for _, item in gun.model:GetChildren() do
-		if item:IsA("BasePart") and not gun.pieces[item.Name] then
-			local motor = item:FindFirstChild("GunPart")
-			local shown = item:GetAttribute("Shown")
-			if motor and motor:IsA("Motor6D") and shown ~= nil then
-				gun.pieces[item.Name] = { part = item, motor = motor, shown = tonumber(shown) or 0 }
-			end
+-- The main grip may replicate before the MeshParts and their motors.
+function GunMotion.collectPieces(model: Model): { [string]: Piece }
+	local pieces: { [string]: Piece } = {}
+	for _, item in model:GetChildren() do
+		local motor = item:FindFirstChild("GunPart")
+		if item:IsA("BasePart") and motor and motor:IsA("Motor6D") then
+			pieces[item.Name] = { part = item, motor = motor, shown = tonumber(item:GetAttribute("Shown")) or 0 }
 		end
 	end
-	for name in gun.placed do
-		if not gun.pieces[name] and os.clock() < limit then
-			return
-		end
-	end
-	gun.waitUntil = nil
+	return pieces
 end
 
 function GunMotion.new(model: Model): Gun?
@@ -65,21 +50,18 @@ function GunMotion.new(model: Model): Gun?
 	for _, item in GunModels.placed(id, loadout) do
 		placed[item.name] = item
 	end
-	local gun: Gun = {
+	return {
 		id = id,
 		model = model,
 		parts = parts,
 		library = GunModels.library(id),
 		loadout = loadout,
 		placed = placed,
-		pieces = {},
+		pieces = GunMotion.collectPieces(model),
 		touched = {},
 		loose = {},
 		names = {},
-		waitUntil = os.clock() + ARRIVE,
 	}
-	collect(gun)
-	return gun
 end
 
 -- Tên mảnh đang lắp ứng với tên trong hoạt ảnh.
@@ -235,7 +217,6 @@ function GunMotion.apply(
 	folder: Instance,
 	inspecting: boolean?
 )
-	collect(gun)
 	local moved: { [string]: CFrame }, hidden: { [string]: boolean } = {}, {}
 	if clip then
 		moved, hidden = GunMotion.pose(gun, clip, frame)

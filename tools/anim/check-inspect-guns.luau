@@ -92,6 +92,12 @@ local function run(g)
 			last = pos
 			for _, side in { "Right", "Left" } do
 				local arm = a[side .. " Arm"]
+				for _, segment in { arm, a[side .. " Hand"] } do
+					assert(
+						not segment.CanCollide and not segment.CanQuery and not segment.CanTouch and segment.Anchored,
+						"Physical camera arm"
+					)
+				end
 				local hand = c:FindFirstChild(side .. "Hand") or c[side .. " Arm"]
 				if arm.Color ~= hand.Color or hand.LocalTransparencyModifier < 0.99 then
 					colors += 1

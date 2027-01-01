@@ -1,0 +1,300 @@
+{
+  "Base": {
+    "ClientLoaded": {
+      "other": {
+        "color": 35,
+        "mesh": 35,
+        "n": 35
+      },
+      "unique": 461,
+      "localCount": 571,
+      "gear": {
+        "color": 62,
+        "p": 62,
+        "mesh": 62,
+        "n": 24
+      },
+      "gun": {
+        "color": 534,
+        "p": 509,
+        "mesh": 534,
+        "n": 22
+      },
+      "missing": 0,
+      "None": 461
+    },
+    "ServerLoaded": {
+      "other": {
+        "color": 35,
+        "mesh": 35,
+        "n": 35
+      },
+      "unique": 461,
+      "localCount": 571,
+      "gear": {
+        "color": 62,
+        "p": 62,
+        "mesh": 62,
+        "n": 24
+      },
+      "gun": {
+        "color": 534,
+        "p": 509,
+        "mesh": 534,
+        "n": 22
+      },
+      "missing": 0,
+      "None": 461
+    },
+    "ClientLog": {
+      "hash": 0,
+      "pack": 0,
+      "other": [],
+      "err": 0,
+      "rate": 0,
+      "fb": 0
+    },
+    "ServerLog": {
+      "hash": 0,
+      "pack": 0,
+      "other": {
+        "1": "[Game] model: nạp xong 59/59 model thật, 0 món dùng khối xám",
+        "2": "[Game] súng: nạp xong 22/22 tệp model (bộ nhập xoay 180 độ)"
+      },
+      "err": 0,
+      "rate": 0,
+      "fb": 0
+    },
+    "Swap": [
+      4,
+      4,
+      4,
+      6,
+      5,
+      7,
+      5,
+      7,
+      4,
+      6,
+      4,
+      6,
+      2,
+      3,
+      7,
+      6,
+      0,
+      6
+    ],
+    "Swap2": [
+      4,
+      4,
+      4,
+      6,
+      5,
+      7,
+      5,
+      7,
+      4,
+      6,
+      4,
+      6,
+      2,
+      3,
+      7,
+      6,
+      0,
+      6
+    ],
+    "Sim": {
+      "keys": 2,
+      "was": 6,
+      "left": 0
+    },
+    "Still": {
+      "Gear": {
+        "color": 6,
+        "None": 6,
+        "pbr": 6,
+        "parts": 6
+      }
+    },
+    "Final": {
+      "Gear": {
+        "color": 6,
+        "pbr": 0,
+        "parts": 6
+      }
+    },
+    "New": {
+      "Gear": {
+        "color": 6,
+        "pbr": 0,
+        "parts": 6
+      }
+    },
+    "hairAfterRemoval": {
+      "Pal Hair": {
+        "1": 0,
+        "2": 0,
+        "3": "Hair"
+      }
+    }
+  },
+  "Raid": {
+    "ClientLoaded": {
+      "other": {
+        "color": 35,
+        "mesh": 35,
+        "n": 35
+      },
+      "unique": 461,
+      "localCount": 625,
+      "gear": {
+        "color": 62,
+        "p": 62,
+        "mesh": 62,
+        "n": 24
+      },
+      "gun": {
+        "color": 534,
+        "p": 509,
+        "mesh": 534,
+        "n": 22
+      },
+      "missing": 0,
+      "None": 461
+    },
+    "ServerLoaded": {
+      "other": {
+        "color": 35,
+        "mesh": 35,
+        "n": 35
+      },
+      "unique": 461,
+      "localCount": 625,
+      "gear": {
+        "color": 62,
+        "p": 62,
+        "mesh": 62,
+        "n": 24
+      },
+      "gun": {
+        "color": 534,
+        "p": 509,
+        "mesh": 534,
+        "n": 22
+      },
+      "missing": 0,
+      "None": 461
+    },
+    "ClientLog": {
+      "hash": 0,
+      "pack": 0,
+      "other": [],
+      "err": 0,
+      "rate": 0,
+      "fb": 0
+    },
+    "ServerLog": {
+      "hash": 0,
+      "pack": 0,
+      "other": {
+        "1": "[Game] model: nạp xong 59/59 model thật, 0 món dùng khối xám",
+        "2": "[Game] súng: nạp xong 22/22 tệp model (bộ nhập xoay 180 độ)"
+      },
+      "err": 0,
+      "rate": 0,
+      "fb": 0
+    },
+    "Swap": [
+      4,
+      4,
+      4,
+      6,
+      5,
+      7,
+      5,
+      7,
+      4,
+      6,
+      4,
+      6,
+      2,
+      3,
+      7,
+      6,
+      0,
+      6
+    ],
+    "Swap2": [
+      4,
+      4,
+      4,
+      6,
+      5,
+      7,
+      5,
+      7,
+      4,
+      6,
+      4,
+      6,
+      2,
+      3,
+      7,
+      6,
+      0,
+      6
+    ],
+    "Sim": {
+      "keys": 19,
+      "was": 24,
+      "left": 0
+    },
+    "Still": {
+      "HeldItem": {
+        "color": 18,
+        "None": 18,
+        "pbr": 18,
+        "parts": 18
+      },
+      "Gear": {
+        "color": 7,
+        "None": 6,
+        "pbr": 6,
+        "parts": 7
+      }
+    },
+    "Final": {
+      "HeldItem": {
+        "color": 18,
+        "pbr": 0,
+        "parts": 18
+      },
+      "Gear": {
+        "color": 7,
+        "pbr": 0,
+        "parts": 7
+      }
+    },
+    "New": {
+      "HeldItem": {
+        "color": 18,
+        "pbr": 0,
+        "parts": 18
+      },
+      "Gear": {
+        "color": 7,
+        "pbr": 0,
+        "parts": 7
+      }
+    },
+    "hairAfterRemoval": {
+      "Pal Hair": {
+        "1": 0,
+        "2": 0,
+        "3": "Hair"
+      }
+    }
+  }
+}
