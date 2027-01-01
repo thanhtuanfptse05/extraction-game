@@ -12,6 +12,7 @@ local FitScreen = require(script.Parent.FitScreen)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Widgets = require(script.Parent.QuestWidgets)
+local ScreenDim = require(script.Parent.ScreenDim)
 
 export type Callbacks = {
 	close: () -> (),
@@ -47,6 +48,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = gui
+	ScreenDim.cover(backdrop)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local currentTab = "active"

@@ -218,6 +218,13 @@ function Inventory.capacity(inv: Inventory, defs: Defs, baseCapacity: number): n
 	return baseCapacity + (if def and def.capacity then def.capacity else 0)
 end
 
+-- Hệ số thể lực tốn khi lăn và chạy nhanh của balo đang đeo (1 khi không đeo hay balo cân bằng).
+function Inventory.staminaMul(inv: Inventory, defs: Defs): number
+	local bag = inv.equipment.backpack
+	local def = if bag then defs[bag.id] else nil
+	return if def and def.staminaMul then def.staminaMul else 1
+end
+
 -- Tổng trọng lượng mang theo (cả đồ đang trang bị).
 function Inventory.weight(inv: Inventory, defs: Defs): number
 	local total = 0

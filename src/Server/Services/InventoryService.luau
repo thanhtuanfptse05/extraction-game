@@ -97,6 +97,7 @@ function InventoryService.changed(player: Player)
 			quick = Inventory.quickCount(inv, Items.byId),
 			capacity = Inventory.capacity(inv, Items.byId, Movement.carryCapacity),
 			weight = Inventory.weight(inv, Items.byId),
+			staminaMul = Inventory.staminaMul(inv, Items.byId),
 		})
 	for _, callback in listeners do
 		task.spawn(callback, player)

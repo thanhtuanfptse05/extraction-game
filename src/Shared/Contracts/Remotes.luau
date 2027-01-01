@@ -79,7 +79,10 @@ local Remotes: { [string]: RemoteSpec } = {
 	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },
 	Inventory = {
 		direction = "toClient",
-		args = { "inventory: Inventory", "info: { cells, capacity, weight, quick (số ngăn dùng nhanh) }" },
+		args = {
+			"inventory: Inventory",
+			"info: { cells, capacity, weight, quick (số ngăn dùng nhanh), staminaMul (balo đang đeo) }",
+		},
 	},
 	ActionProgress = {
 		direction = "toClient",

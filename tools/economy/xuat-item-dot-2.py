@@ -216,12 +216,14 @@ def main():
     for code, (rank, cells, cap, weight, model) in BACKPACK_SPECS.items():
         row = BY_CODE[code]
         item_id = f"gear_backpack_{code.lower()}"
+        # L7 của trang-bi.md: ba kiểu xoay vòng theo mã; gọn tốn ít thể lực hơn 10%, tải nặng tốn thêm 20%.
+        stamina = {1: "\t\tstaminaMul = 0.9,\n", 0: "\t\tstaminaMul = 1.2,\n"}.get(int(code[2:]) % 3, "")
         code_map[code] = item_id
         add_str(item_id, code)
         items_out.append(
             f'\t{{\n\t\tid = {q(item_id)},\n\t\tkind = "backpack",\n\t\tnameKey = {q("item." + item_id + ".name")},\n'
             f'\t\tmodel = {q(model)},\n\t\tweight = {weight},\n\t\tvalue = {row["giaTri"]},\n'
-            f'\t\tstack = 1,\n\t\trank = {rank},\n\t\tcells = {cells},\n\t\tcapacity = {cap},\n\t}},'
+            f'\t\tstack = 1,\n\t\trank = {rank},\n\t\tcells = {cells},\n\t\tcapacity = {cap},\n{stamina}\t}},'
         )
 
     # 5. Chest Rigs (10)

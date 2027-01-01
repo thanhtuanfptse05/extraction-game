@@ -977,6 +977,7 @@ local list: { Types.ItemDef } = {
 		rank = 1,
 		cells = 7,
 		capacity = 5,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl5",
@@ -1013,6 +1014,7 @@ local list: { Types.ItemDef } = {
 		rank = 5,
 		cells = 15,
 		capacity = 15,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl2",
@@ -1037,6 +1039,7 @@ local list: { Types.ItemDef } = {
 		rank = 1,
 		cells = 13,
 		capacity = 14,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_backpack_bl4",
@@ -1049,6 +1052,7 @@ local list: { Types.ItemDef } = {
 		rank = 2,
 		cells = 9,
 		capacity = 7,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl6",
@@ -1061,6 +1065,7 @@ local list: { Types.ItemDef } = {
 		rank = 2,
 		cells = 16,
 		capacity = 19,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_backpack_bl7",
@@ -1073,6 +1078,7 @@ local list: { Types.ItemDef } = {
 		rank = 3,
 		cells = 11,
 		capacity = 9,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl9",
@@ -1085,6 +1091,7 @@ local list: { Types.ItemDef } = {
 		rank = 3,
 		cells = 20,
 		capacity = 25,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_backpack_bl10",
@@ -1097,6 +1104,7 @@ local list: { Types.ItemDef } = {
 		rank = 4,
 		cells = 13,
 		capacity = 12,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl11",
@@ -1121,6 +1129,7 @@ local list: { Types.ItemDef } = {
 		rank = 4,
 		cells = 24,
 		capacity = 31,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_backpack_bl14",
@@ -1145,6 +1154,7 @@ local list: { Types.ItemDef } = {
 		rank = 5,
 		cells = 28,
 		capacity = 37,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_backpack_bl16",
@@ -1157,6 +1167,7 @@ local list: { Types.ItemDef } = {
 		rank = 6,
 		cells = 17,
 		capacity = 18,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl17",
@@ -1181,6 +1192,7 @@ local list: { Types.ItemDef } = {
 		rank = 6,
 		cells = 32,
 		capacity = 43,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_backpack_bl19",
@@ -1193,6 +1205,7 @@ local list: { Types.ItemDef } = {
 		rank = 7,
 		cells = 20,
 		capacity = 21,
+		staminaMul = 0.9,
 	},
 	{
 		id = "gear_backpack_bl20",
@@ -1217,6 +1230,7 @@ local list: { Types.ItemDef } = {
 		rank = 7,
 		cells = 36,
 		capacity = 50,
+		staminaMul = 1.2,
 	},
 	{
 		id = "gear_rig_tn1a",

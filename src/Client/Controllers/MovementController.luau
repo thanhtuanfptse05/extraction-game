@@ -51,6 +51,7 @@ export type Status = {
 local stamina = Stamina.new(Config.stamina)
 local weight = 0
 local capacity = Config.carryCapacity
+local packMul = 1 -- balo gọn hay tải nặng: nhân thể lực tốn khi lăn, chạy nhanh (ItemDef.staminaMul)
 local aiming = false
 local sprinting = false
 local rolling = false
@@ -119,8 +120,9 @@ function MovementController.onStatus(callback: (Status) -> ())
 end
 
 -- A6 gọi khi túi đồ đổi: trọng lượng đang mang và sức mang (balo thêm sức mang).
-function MovementController.setWeight(kg: number, maxKg: number?)
+function MovementController.setWeight(kg: number, maxKg: number?, staminaMul: number?)
 	weight = math.max(0, kg)
+	packMul = staminaMul or 1
 	if maxKg then
 		capacity = maxKg
 	end
@@ -179,7 +181,7 @@ end
 -- Đói hoặc khát cạn (A8): thể lực tốn gấp đôi. Server ghi hai thanh vào thuộc tính nhân vật.
 -- Đau (GĐ1.4): mọi hành động tốn thể lực hơn. Ở căn cứ chạy nhanh và lăn không tốn (Tuán 22/12).
 local function costMul(): number
-	local placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace)
+	local placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace) * packMul
 	if placeMul == 0 then
 		return 0
 	end

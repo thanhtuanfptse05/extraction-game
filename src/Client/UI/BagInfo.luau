@@ -57,6 +57,10 @@ local ROW_KEYS: { [string]: string } = {
 	tier = "bag.row.tier",
 	rank = "bag.row.rank",
 	pouches = "bag.row.pouches",
+	cells = "bag.row.cells",
+	capacity = "bag.row.capacity",
+	stamina = "bag.row.stamina",
+	hearing = "bag.row.hearing",
 	points = "bag.row.points",
 	durability = "bag.row.durability",
 	maxDurability = "bag.row.max_durability",
@@ -86,6 +90,13 @@ local function rowValue(row: BagView.Row): string
 		return Text.get("bag.seconds", { value = Text.fixed(row.value, 1) })
 	elseif row.kind == "weight" then
 		return weightText(row.value)
+	elseif row.kind == "cells" then
+		return Text.get("bag.plus", { value = Text.number(row.value) })
+	elseif row.kind == "capacity" then
+		return Text.get("bag.plus", { value = Text.get("loot.kg", { value = Text.number(row.value) }) })
+	elseif row.kind == "stamina" or row.kind == "hearing" then
+		local key = if row.value < 0 then "bag.percent_less" else "bag.percent_more"
+		return Text.get(key, { value = Text.number(math.abs(row.value)) })
 	end
 	return Text.number(row.value)
 end

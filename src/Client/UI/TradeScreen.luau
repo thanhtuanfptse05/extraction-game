@@ -15,6 +15,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
+local ScreenDim = require(script.Parent.ScreenDim)
 
 export type Callbacks = {
 	addItem: (uid: string) -> (),
@@ -175,6 +176,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = gui
+	ScreenDim.cover(backdrop)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local lastView: any = nil

@@ -13,6 +13,7 @@
 
 local Types = require("../Contracts/Types")
 local Armor = require("./Armor")
+local Headset = require("./Headset")
 local Inventory = require("./Inventory")
 local InventoryMove = require("./InventoryMove")
 local RepairKit = require("./RepairKit")
@@ -43,6 +44,10 @@ export type RowKind =
 	"tier"
 	| "rank"
 	| "pouches"
+	| "cells"
+	| "capacity"
+	| "stamina" -- phần trăm thể lực tốn thêm (âm là bớt)
+	| "hearing" -- phần trăm nghe xa thêm
 	| "points"
 	| "durability"
 	| "maxDurability"
@@ -143,6 +148,16 @@ function BagView.rows(def: ItemDef, stack: Stack, magazine: number?): { Row }
 	end
 	if def.kind == "rig" and def.pouches then
 		table.insert(rows, { kind = "pouches", value = def.pouches })
+	end
+	if def.kind == "backpack" then
+		table.insert(rows, { kind = "cells", value = def.cells or 0 })
+		table.insert(rows, { kind = "capacity", value = def.capacity or 0 })
+		if def.staminaMul then
+			table.insert(rows, { kind = "stamina", value = math.round((def.staminaMul - 1) * 100) })
+		end
+	elseif def.kind == "helmet" then
+		local mul = Headset.multiplierForHelmet(stack, { [def.id] = def })
+		table.insert(rows, { kind = "hearing", value = math.round((mul - 1) * 100) })
 	end
 	if def.repair then
 		-- Điểm sửa còn lại (sửa thừa thì điểm thừa ở lại, Tuán chọn 19/12). Làm tròn lên: còn 0,4 điểm vẫn là còn.

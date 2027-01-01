@@ -1,6 +1,7 @@
 --!strict
 -- All vendors share the same shell. The server owns rows, wallet, transaction and tray.
 local Materials = require(script.Parent.MaterialsShop)
+local ScreenDim = require(script.Parent.ScreenDim)
 local T = require(script.Parent.UITheme)
 local Filter = require(game:GetService("ReplicatedStorage").Shared.Util.ShopFilter)
 local Input = game:GetService("UserInputService")
@@ -23,6 +24,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 	shade.Modal = true
 	shade.Text = ""
 	shade.Parent = gui
+	ScreenDim.cover(shade)
 	local split = Instance.new("Frame")
 	split.Name = "Materials"
 	split.BackgroundTransparency = 1

@@ -1140,6 +1140,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		elseif def.kind == "rig" then
 			kindKey = "bag.rig_kind"
 			kindArgs = { count = Text.number(def.pouches or 0) }
+		elseif def.kind == "backpack" then
+			kindKey = "bag.pack_kind"
+			kindArgs = { cells = Text.number(def.cells or 0), kg = Text.number(def.capacity or 0) }
 		end
 		return {
 			view = view,
