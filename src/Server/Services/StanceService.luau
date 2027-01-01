@@ -12,8 +12,8 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local StanceService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local function watch(character: Model)
-	-- Gục hay nằm giường thì không còn ngồi.
-	for _, name in { Attributes.Downed, Attributes.Resting } do
+	-- Gục, nằm giường hay ngồi ghế thì không còn cúi.
+	for _, name in { Attributes.Downed, Attributes.Resting, Attributes.Seated } do
 		character:GetAttributeChangedSignal(name):Connect(function()
 			if character:GetAttribute(name) == true then
 				character:SetAttribute(Attributes.Crouching, nil)
@@ -42,7 +42,13 @@ function StanceService:Start()
 		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if
-			value and (humanoid == nil or humanoid.Health <= 0 or character:GetAttribute(Attributes.Resting) == true)
+			value
+			and (
+				humanoid == nil
+				or humanoid.Health <= 0
+				or character:GetAttribute(Attributes.Resting) == true
+				or character:GetAttribute(Attributes.Seated) == true
+			)
 		then
 			return
 		end

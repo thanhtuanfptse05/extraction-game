@@ -1,5 +1,6 @@
 --!strict
 local U = require(script.Parent.UIComponents)
+local TopbarGap = require(script.Parent.TopbarGap)
 -- Mảnh dựng UI dùng chung cho hệ thống nhiệm vụ GĐ4.2 theo chuẩn Tactical Comic-Tactile (UI-STYLE-RULE.md).
 -- Không gắn UIStroke lên chữ; nút bấm 2D có đúng 1 viền mực #161A22 và 3 lớp màu highlight/face/base.
 
@@ -258,6 +259,7 @@ function Widgets.window(
 
 	local titleLabel = Widgets.label(header, title, 19, Widgets.Color.textLight, true)
 	titleLabel.Size = UDim2.fromScale(0.55, 1)
+	TopbarGap.avoid(titleLabel)
 
 	local headerRight = Instance.new("Frame")
 	headerRight.Name = "HeaderRight"

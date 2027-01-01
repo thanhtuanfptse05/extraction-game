@@ -372,7 +372,11 @@ function QuestService:Start()
 		workspace.DescendantAdded:Connect(scanBoardCandidate)
 
 		Net.on("QuestOpen", function(player: Player)
-			if nearBoard(player) then
+			if not nearBoard(player) then
+				Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
+			elseif DataService.get(player) == nil then
+				Net.event("Notice"):FireClient(player, { key = "interact.notice.loading" })
+			else
 				sendState(player, true, nil)
 			end
 		end)

@@ -163,4 +163,25 @@ function ScrollList.rows(
 	refresh()
 end
 
+-- Thanh chỉ chỗ đang cuộn cho danh sách co giãn theo màn: máy cảm ứng tự giấu thanh của Roblox khi không vuốt.
+-- `holder` là khung ngoài cùng cỡ với `list`; nội dung vừa khung thì thanh ẩn.
+function ScrollList.mark(holder: GuiObject, list: ScrollingFrame, width: number)
+	list.ScrollBarThickness = 0
+	local thumb = U.Frame(holder, "ScrollMark", 0, 0, width, 1, P.InkBorder, math.floor(width / 2))
+	thumb.AnchorPoint = Vector2.new(1, 0)
+	thumb.ZIndex = 5
+	local function place()
+		local window, canvas = list.AbsoluteWindowSize.Y, list.AbsoluteCanvasSize.Y
+		thumb.Visible = window > 0 and canvas > window + 1
+		if thumb.Visible then
+			thumb.Size = UDim2.new(0, width, window / canvas, 0)
+			thumb.Position = UDim2.fromScale(1, math.clamp(list.CanvasPosition.Y / canvas, 0, 1 - window / canvas))
+		end
+	end
+	for _, name in { "CanvasPosition", "AbsoluteWindowSize", "AbsoluteCanvasSize" } do
+		list:GetPropertyChangedSignal(name):Connect(place)
+	end
+	place()
+end
+
 return ScrollList

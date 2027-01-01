@@ -2,11 +2,21 @@
 -- Chuỗi đa ngôn ngữ en/vi cho Giao dịch ở Quán rượu GĐ4.6 (CX-022).
 local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["npc.trade_table"] = { en = "Trade Table", vi = "Bàn Trao Đổi" },
-	["trade.prompt.table"] = { en = "Trade", vi = "Giao dịch" },
+	["trade.seat.sit"] = { en = "Sit down", vi = "Ngồi xuống" },
+	["trade.seat.sit_with"] = {
+		en = "Sit opposite {name}",
+		vi = "Ngồi đối diện {name}",
+		context = "Prompt on an empty chair when someone already sits across the table",
+	},
+	["trade.seat.stand"] = { en = "Stand up", vi = "Đứng dậy" },
+	["trade.seat.waiting"] = {
+		en = "Waiting for someone to sit opposite",
+		vi = "Đang chờ người ngồi đối diện",
+	},
 	["trade.prompt.keeper"] = { en = "Rules", vi = "Hỏi luật" },
 	["trade.keeper.info"] = {
-		en = "Tavern Trade: 5% fee split equally between both players. Value difference must stay within 30%.",
-		vi = "Quán rượu: Phí 5% chia đôi hai bên. Chênh lệch giá trị hai bên không vượt quá 30%.",
+		en = "Sit at a table. When someone sits opposite you, trading opens. 5% fee split between both players, value difference within 30%.",
+		vi = "Ngồi vào bàn, có người ngồi đối diện thì bảng giao dịch mở. Phí 5% chia đôi, chênh lệch giá trị không quá 30%.",
 	},
 
 	["trade.title"] = { en = "Tavern Trade", vi = "Giao dịch Quán rượu" },
@@ -15,10 +25,6 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["trade.you"] = { en = "You ({name})", vi = "Bạn ({name})" },
 	["trade.partner"] = { en = "Partner ({name})", vi = "Đối phương ({name})" },
 	["trade.partner_empty"] = { en = "Other player", vi = "Người chơi khác" },
-	["trade.waiting"] = {
-		en = "Waiting for another player at this table…",
-		vi = "Đang chờ người chơi khác ngồi vào bàn…",
-	},
 	["trade.ready"] = { en = "Ready", vi = "Sẵn sàng" },
 	["trade.not_ready"] = { en = "Not Ready", vi = "Chưa sẵn sàng" },
 	["trade.cash_offer"] = { en = "Cash Offer", vi = "Tiền đặt lên" },
@@ -56,13 +62,21 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 		en = "Trading is restricted on this account by Roblox policy.",
 		vi = "Tài khoản này bị Roblox hạn chế tính năng trao đổi.",
 	},
-	["trade.notice.partner_blocked"] = {
-		en = "The other player cannot trade due to Roblox policy.",
-		vi = "Người chơi kia bị Roblox hạn chế tính năng trao đổi.",
+	["trade.notice.taken"] = {
+		en = "Someone is already sitting here.",
+		vi = "Ghế này có người ngồi rồi.",
 	},
-	["trade.notice.busy"] = {
-		en = "This trade table is currently full.",
-		vi = "Bàn trao đổi này đang có đủ 2 người.",
+	["trade.notice.seated"] = {
+		en = "Stand up first.",
+		vi = "Đứng dậy trước đã.",
+	},
+	["trade.notice.partner_left"] = {
+		en = "{name} left the table.",
+		vi = "{name} đã rời bàn.",
+	},
+	["trade.notice.partner_left_items"] = {
+		en = "{name} left the table. Items on it were returned.",
+		vi = "{name} đã rời bàn. Đồ trên bàn đã được trả lại.",
 	},
 	["trade.notice.cancelled"] = {
 		en = "Trade cancelled. Items returned.",

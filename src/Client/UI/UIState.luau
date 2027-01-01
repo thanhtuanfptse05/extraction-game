@@ -44,4 +44,18 @@ function UIState.onChanged(callback: () -> ())
 	table.insert(listeners, callback)
 end
 
+-- Một màn buộc phải mở ngay (bảng giao dịch khi có người ngồi đối diện): các màn tự mở bằng phím (túi đồ, cài đặt,
+-- kỹ năng, nhiệm vụ) đăng ký hàm đóng ở đây để không chồng hai màn.
+local yielders: { () -> () } = {}
+
+function UIState.onYield(closeScreen: () -> ())
+	table.insert(yielders, closeScreen)
+end
+
+function UIState.takeOver()
+	for _, closeScreen in yielders do
+		closeScreen()
+	end
+end
+
 return UIState

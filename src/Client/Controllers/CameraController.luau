@@ -213,6 +213,15 @@ local function freeMouse(): boolean
 	return not CameraController.mouseLocked()
 end
 
+-- Thân phải giữ nguyên tư thế. Kiểm cả Humanoid.Sit vì thuộc tính và mối hàn của ghế có thể tới lệch nhau một khung.
+local function bodyStill(model: Model): boolean
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	return model:GetAttribute(Attributes.Downed) == true
+		or model:GetAttribute(Attributes.Resting) == true
+		or model:GetAttribute(Attributes.Seated) == true
+		or (humanoid ~= nil and humanoid.Sit)
+end
+
 local function update(dt: number)
 	local camera = workspace.CurrentCamera
 	if camera == nil then
@@ -277,8 +286,8 @@ local function update(dt: number)
 		end
 		pitch = math.rad(-15)
 		aiming = false
-	elseif model:GetAttribute(Attributes.Downed) ~= true then
-		-- Nhân vật quay theo camera. Người gục nằm yên (GĐ3.5): không xoay thân, camera vẫn xoay quanh.
+	elseif not bodyStill(model) then
+		-- Nhân vật quay theo camera. Gục (GĐ3.5), nằm giường, ngồi ghế (D-181): không xoay thân, camera vẫn xoay quanh.
 		root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0)
 	end
 

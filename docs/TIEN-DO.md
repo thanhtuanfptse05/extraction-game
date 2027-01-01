@@ -10,18 +10,24 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và PR 199 ghế giao dịch đã vào `main`; đang chờ lỗi mới) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 | GĐ5.6 cơ chế năm con quái với khối tạm ([phiếu](demos/GD5.6-nam-con-quai.md)), chờ Tuán chơi thử và merge. Model, hoạt ảnh và tiếng kêu chưa nối vào game | Claude | `claude/project-thread-wv25j0` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
-- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-188; sổ CX đã đóng.
+- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-192; sổ CX đã đóng.
 
 ## Lỗi đang mở và việc còn lại sau rà soát
+
+Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã thử lại trong Studio với hai người chơi ngày 01/01/2027: đổi trọn hai lần, hủy, chết, rời đều đủ đồ và tiền.
 
 Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Đã sửa ngày 01/01: lỗi P0, lỗi kiểm kiểu, ba P2 và hai P3. Các bản sửa có test nhưng chưa bản nào được thử lại trong Studio.
 
 | Mức | Lỗi |
 |---|---|
-| Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
+| P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
+| P3 | Chế độ Xây dựng, phòng bậc 5, cửa sổ 1100 × 600: bảng món đang chọn che 2 ô ở góc dưới phải (1280 × 720 thì không). |
+| P2 | Cây kỹ năng trên điện thoại: cả bảng thu còn một nửa, chữ cao 6 đến 8 điểm. Cần bản vẽ bố cục điện thoại riêng như bảng chế (D-182). |
+| P3 | Thẻ Sửa của Bàn Trang Bị trên điện thoại: số cấp trên ảnh món chỉ cao 6 điểm. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
@@ -37,7 +43,7 @@ Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-17
 | Cần biết | Nguồn hiện hành |
 |---|---|
 | Từ khi Codex tiếp quản đã làm gì | [Tổng hợp từ 26/12](LICH-SU-CODEX.md), gồm việc cục bộ, 12 nhánh cơ chế, mỹ thuật, bản thay thế, 232 commit đến `15e5fabb` |
-| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-188) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
+| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-192) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
 | Kết quả từng ca | [17 nhóm](TIEN-DO-TICH-HOP.md#tiến-độ-theo-thứ-tự-tích-hợp), [sổ 97 mục](tasks/GD4-tich-hop.md), [tra từng phiếu](TASKS.md#tra-từng-phiếu-trong-17-nhóm) |
 | Bản để mở và cách phục hồi | [Hướng dẫn bàn giao](BAN-GIAO-AI.md), [quy trình dựng 16B](../tools/base16/README.md), [chuỗi sao lưu](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
 
@@ -264,7 +270,8 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 ## 8. Tình trạng các bản chạy
 
-- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `258fd446`, publish 01/01/2027 khoảng 17:00: căn cứ v151 (Cửa Hầm 16B, 1.260 mesh trên Roblox), trận Map Test 1 v83 (`map08_new`). 698 script mỗi place khớp bản dựng. Tuán chọn trên thẻ "Làm hết, Claude publish luôn" cho đúng lần này; các lần sau vẫn theo luật Publish do Tuán bấm.
+- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `f45664a`, Tuán publish 01/01/2027 khoảng 20:00: căn cứ v153, trận Map Test 1 v85, 702 script mỗi place khớp bản dựng, map không đổi. Quay lại bản trước: căn cứ v151, trận v83.
+- Bản trước đó: `main` tại `258fd446`, publish 01/01/2027 khoảng 17:00: căn cứ v151 (Cửa Hầm 16B, 1.260 mesh trên Roblox), trận Map Test 1 v83 (`map08_new`). 698 script mỗi place khớp bản dựng. Tuán chọn trên thẻ "Làm hết, Claude publish luôn" cho đúng lần này; các lần sau vẫn theo luật Publish do Tuán bấm.
 - Đã vào thử căn cứ online: HUD, balo, quầy hàng, icon hiện. **Chưa thử online:** đi xe vào trận và về, màn Xem kỹ, hai người chơi. Quay lại bản cũ: căn cứ v148, trận v82. Bản căn cứ online dựng bằng `tools/base16/cloud.luau`.
 - Game Dev cần bật Experience Settings > Security > Allow Mesh / Image APIs (Tuán đã bật 01/01); tắt thì icon và màn Xem kỹ không hiện online.
 - **Mở menu F4 ngoài Studio:** chủ game và tài khoản có UserId trong `src/Shared/Config/GunTuning.luau` (`allowUserIds`).

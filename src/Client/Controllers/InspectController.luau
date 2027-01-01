@@ -54,6 +54,7 @@ end
 -- Keep nearby walls and NPCs from occluding the first-person model.
 local function createView(): ViewportFrame
 	local gui = Instance.new("ScreenGui")
+	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.Name = "InspectView"
 	gui.ScreenInsets = Enum.ScreenInsets.None
 	gui.ResetOnSpawn = false

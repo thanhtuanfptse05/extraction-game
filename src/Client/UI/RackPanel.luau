@@ -149,6 +149,7 @@ function RackPanel.create(parent: Instance, order: number, deps: Deps): Panel
 			made.target.active = false -- chỉ xem
 		end
 		emptyNote.instance.Visible = empty
+		wear.setKey(if empty then "rack.hang" else "rack.wear")
 	end
 
 	return { render = render }

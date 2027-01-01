@@ -20,6 +20,7 @@ local Dashed = require(script.Parent.Dashed)
 local KeyLabel = require(script.Parent.KeyLabel)
 local RoomChip = require(script.Parent.RoomChip)
 local RoomIcon = require(script.Parent.RoomIcon)
+local Center = require(script.Parent.Kit.Center)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -180,8 +181,7 @@ function ArrangeScreen.create(actions: Actions): Screen
 		if text.value then
 			label.setValue(text.value)
 		end
-		label.instance.Size = UDim2.fromScale(0, 1)
-		label.instance.AutomaticSize = Enum.AutomaticSize.X
+		Center(chip)
 	end
 	local HINTS: { { chip: { key: string?, value: string? }, text: string } } = {
 		{ chip = { key = "arrange.key_click" }, text = "arrange.hint_select" },

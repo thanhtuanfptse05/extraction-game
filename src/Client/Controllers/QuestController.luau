@@ -206,6 +206,11 @@ function QuestController:Start()
 		journal.refresh()
 	end)
 
+	UIState.onYield(function()
+		if journal.isOpen() then
+			closeJournal()
+		end
+	end)
 	UIState.onChanged(function()
 		-- Ẩn HUD tracker khi màn hình lớn đang mở để không đè giao diện.
 		tracker.setVisible(not UIState.anyOpen())

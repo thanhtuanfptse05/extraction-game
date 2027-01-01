@@ -1,0 +1,18 @@
+*{box-sizing:border-box;margin:0}body{font-family:Inter,"Noto Sans",sans-serif;background:#39424f;color:#161920;position:relative;overflow:hidden}
+div{position:absolute}.t{text-align:center;white-space:nowrap;font-weight:600}svg{position:absolute}
+.haz{background:repeating-linear-gradient(135deg,#F4B92A 0 8px,#1B202A 8px 16px)}
+.body{background:radial-gradient(#8a847526 1.4px,transparent 1.6px) 0 0/12px 12px #F2EFE7;border:2px solid #161A22;border-radius:6px;overflow:hidden}
+.tray{background:#DFDCD2;border:1.5px solid #BDB8AA;border-radius:8px}
+.empty{background:#CCC8BC;border:1.5px solid #B0ABA0;border-radius:6px}
+.slot{background:#fff;border:2px solid #161A22;border-radius:6px;box-shadow:0 3px 0 #C5C2B7}
+.sel{border-color:#F05D23;outline:3px solid #F05D2355}
+.coin{display:inline-block;width:17px;height:17px;border-radius:9px;background:#F4B92A;border:1.5px solid #9E6A0C;font-size:11px;line-height:14px;margin-right:4px;vertical-align:1px}
+.btn{border-radius:7px;border:2px solid #161A22;text-align:center;font-weight:700;white-space:nowrap}
+.neu{background:#FAF9F6;box-shadow:inset 0 -4px 0 #C9C7BE}.yel{background:#F4B92A;box-shadow:inset 0 -4px 0 #C98F14}.red{background:#C93737;color:#fff;box-shadow:inset 0 -4px 0 #8E2020}.grn{background:#2F8A56;color:#fff;box-shadow:inset 0 -4px 0 #1E603A}
+.rail{background:#CCC8BC;border:1.5px solid #B0ABA0;border-radius:6px}.thumb{background:#2C323D;border-radius:4px}
+.num{background:#F05D23;color:#fff;border-radius:13px;text-align:center;font-weight:800;line-height:26px;font-size:15px;z-index:9}
+.cap{color:#F5F5F0;font-size:17px;line-height:25px;font-weight:500}.cap b{color:#FFD466}
+.key{background:#FAF9F6;border:2px solid #161A22;border-radius:5px;text-align:center;font-weight:800;font-size:14px;line-height:20px;box-shadow:0 2px 0 #C5C2B7}
+.ok{background:#3FC23F55;border:3px solid #3FC23F;border-radius:7px}.no{background:#C9373744;border:3px solid #C93737;border-radius:7px}
+h1{position:absolute;color:#F5F5F0;font-size:30px;font-weight:800;white-space:nowrap}h2{position:absolute;color:#FFD466;font-size:20px;font-weight:800;white-space:nowrap}
+.scene{overflow:hidden;border:3px solid #161A22;border-radius:14px;background:linear-gradient(#7c8fa3,#a9b2b8 60%,#6f756f)}.dim{inset:0;background:#151E29bf}

@@ -11,6 +11,7 @@ local U = require(script.Parent.UIComponents)
 local P, B = T.Palette, T.Button
 local Filter = require(Shared.Util.ShopFilter)
 local ScrollList = require(script.Parent.ScrollList)
+local TopbarGap = require(script.Parent.TopbarGap)
 local Toolbar = require(script.Parent.ShopToolbar)
 local Compact = require(script.Parent.CompactShop)
 local Materials = { width = 1214, height = 618, smallWidth = Compact.width, smallHeight = 392 }
@@ -63,8 +64,10 @@ function Materials.render(
 		local host = U.Frame(root, view.id, 0, 0, Compact.stockWidth, 392, P.ChassisBg)
 		host.BackgroundTransparency = 1
 		local stockHead, body = U.Window(host, Compact.stockWidth, 392, 56)
-		U.Label(stockHead, 14, 6, Compact.stockWidth - 28, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
-			Enum.TextXAlignment.Left
+		local title =
+			U.Label(stockHead, 14, 6, Compact.stockWidth - 28, 48, tr(view.id), 23, P.TextLight, T.Typography.Title)
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		TopbarGap.avoid(title)
 		stock = body
 	else
 		local _, body = window(root, view.id, 0, 514)
