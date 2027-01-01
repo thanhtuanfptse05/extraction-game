@@ -19,6 +19,7 @@ return table.freeze({
 		leaderRest = { min = 4, max = 6 }, -- đầu đàn chỉ thỉnh thoảng mới lao vào
 		panicTime = 4, -- đầu đàn chết: bầy lùi ra chừng này
 		panicRing = 30,
+		panicTurns = { 0, 40, -40, 80, -80 }, -- đường lùi thẳng bị chắn thì thử lệch sang bên chừng này độ
 		denReach = 5, -- con bỏ chạy tới gần ổ chừng này là tới nơi
 	},
 	-- Cắn lướt: đứng gầm, lao thẳng, đớp một cái khi chạy ngang, chạy vượt qua.
@@ -66,6 +67,7 @@ return table.freeze({
 		past = 1.5,
 		reach = 2.8,
 		maxTime = 0.9,
+		leap = 0.8, -- bật đi ngay với chừng này phần của tốc độ, không lấy đà từ đầu
 	},
 	claw = { damage = 10, every = 0.6, reach = 4.5 },
 	bushSearch = 60, -- tìm bụi để nấp quanh chỗ của nó; không có bụi thì nấp tại chỗ
@@ -82,6 +84,8 @@ return table.freeze({
 	swipe = { ready = 0.6, range = 7, reach = 8, arc = 120 },
 	stomp = { ready = 1, range = 10, radius = 12, damage = 25, cooldown = 8 },
 
+	-- Lúc lao, cứ chừng này giây đo một lần xem có bị kẹt không. Lần đầu chờ lâu hơn vì quái còn đang lấy đà.
+	jam = { first = 0.5, every = 0.3 },
 	recover = 0.5, -- đứng lại một nhịp sau mỗi đòn
 	turnSpeed = 420, -- độ mỗi giây, lúc nhắm mục tiêu trước khi ra đòn
 

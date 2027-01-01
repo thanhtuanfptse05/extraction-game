@@ -105,6 +105,16 @@ return function(t: TestKit.T)
 		t.ok(Monsters.charge.maxTime * Monsters.charge.speed >= range.max + Monsters.charge.past)
 	end)
 
+	t.test("kẹt lúc lao: đang lấy đà thì không tính là kẹt, đứng ì mới tính", function()
+		-- Đo trong Studio ngày 01/01: linh miêu đi 2,3 đến 2,6 stud trong 0,3 giây đầu, tức gia tốc khoảng 55.
+		local first = Monsters.jam.first
+		local started = 0.5 * 51 * first * first
+		for _, speed in { Monsters.bite.speed, Monsters.charge.speed, Monsters.pounce.speed } do
+			t.eq(MonsterTactics.jammed(started, speed, first), false)
+			t.eq(MonsterTactics.jammed(0.5, speed, Monsters.jam.every), true)
+		end
+	end)
+
 	t.test("tát của gấu quét 120 độ trước mặt, ra sau lưng là thoát", function()
 		local s = Monsters.swipe
 		t.eq(MonsterTactics.inArc(0, 0, 0, -1, 0, -7, s.reach, s.arc), true)

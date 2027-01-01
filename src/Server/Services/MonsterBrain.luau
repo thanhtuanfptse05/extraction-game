@@ -46,6 +46,7 @@ type Act = {
 	hit: { [Model]: boolean }, -- đã qua người này, kể cả khi họ lăn né được
 	struck: boolean, -- đã trúng ít nhất một người
 	checkAt: number, -- lần đo kẹt kế tiếp
+	checkSpan: number, -- cách lần đo trước bao lâu
 	checkFrom: Vector3,
 }
 
@@ -257,6 +258,7 @@ local function begin(body: Body, mind: Mind, kind: ActKind, ready: number, targe
 		hit = {},
 		struck = false,
 		checkAt = 0,
+		checkSpan = 0,
 		checkFrom = at,
 	}
 	label(body, if kind == "recover" then nil else kind .. "_ready")
@@ -290,6 +292,7 @@ local function launch(
 	targetPos: Vector3,
 	move: { speed: number, past: number, reach: number, maxTime: number },
 	side: number,
+	leap: number, -- phần tốc độ có ngay lúc bật đi; 0 là lấy đà từ đầu
 	now: number
 )
 	local at = body.root.Position
@@ -302,9 +305,16 @@ local function launch(
 	act.endsAt = now + move.maxTime
 	act.from = at
 	act.last = at
-	act.checkAt = now + 0.3
+	act.checkAt = now + Config.jam.first
+	act.checkSpan = Config.jam.first
 	act.checkFrom = at
-	body.humanoid.WalkSpeed = host.speed(body, move.speed)
+	local speed = host.speed(body, move.speed)
+	body.humanoid.WalkSpeed = speed
+	body.humanoid:MoveTo(at + act.dir * 20)
+	if leap > 0 then
+		local rise = body.root.AssemblyLinearVelocity.Y
+		body.root.AssemblyLinearVelocity = act.dir * speed * leap + Vector3.new(0, rise, 0)
+	end
 	label(body, act.kind)
 end
 
@@ -341,6 +351,22 @@ local function blockedAhead(body: Body, act: Act, distance: number): boolean
 	return hit ~= nil and math.abs(hit.Normal.Y) < 0.6
 end
 
+-- Đang áp sát một con quái khác hay một người: kẹt vì họ, không phải vì đâm vào cây đá.
+local function touching(body: Body): boolean
+	local own = body.root.Size.Z / 2
+	for _, other in host.all() do
+		if other ~= body and gapTo(body, other.root.Position) <= own + other.root.Size.Z / 2 + 1 then
+			return true
+		end
+	end
+	for _, one in victims(body) do
+		if gapTo(body, one.at) <= own + 2 then
+			return true
+		end
+	end
+	return false
+end
+
 local function stepDash(body: Body, mind: Mind, act: Act, dt: number, now: number)
 	local at = body.root.Position
 	local nose = act.dir * (body.root.Size.Z / 2)
@@ -372,11 +398,12 @@ local function stepDash(body: Body, mind: Mind, act: Act, dt: number, now: numbe
 	if now >= act.checkAt then
 		-- Đứng ì dù đang lao: vướng một vật thấp mà tia không thấy (khúc gỗ, tảng đá).
 		local moved = (flat(at) - flat(act.checkFrom)).Magnitude
-		if moved < act.speed * 0.3 * 0.2 then
-			endDash(body, mind, act, true, now)
+		if MonsterTactics.jammed(moved, act.speed, now - act.checkAt + act.checkSpan) then
+			endDash(body, mind, act, not touching(body), now)
 			return
 		end
-		act.checkAt = now + 0.3
+		act.checkAt = now + Config.jam.every
+		act.checkSpan = Config.jam.every
 		act.checkFrom = at
 	end
 	local done = traveled >= act.length or now >= act.endsAt
@@ -469,11 +496,11 @@ function MonsterBrain.step(body: Body, dt: number, now: number)
 		return
 	end
 	if act.kind == "bite" then
-		launch(body, act, targetPos, Config.bite, Config.bite.side * mind.turn, now)
+		launch(body, act, targetPos, Config.bite, Config.bite.side * mind.turn, 0, now)
 	elseif act.kind == "charge" then
-		launch(body, act, targetPos, Config.charge, 0, now)
+		launch(body, act, targetPos, Config.charge, 0, 0, now)
 	elseif act.kind == "pounce" then
-		launch(body, act, targetPos, Config.pounce, 0, now)
+		launch(body, act, targetPos, Config.pounce, 0, Config.pounce.leap, now)
 	elseif act.kind == "toss" then
 		area(body, Config.toss.reach, Config.toss.arc, Config.toss.damage, nil, true)
 		mind.nextToss = now + Config.toss.cooldown
@@ -552,12 +579,18 @@ local function thinkWolf(body: Body, mind: Mind, target: Model, targetPos: Vecto
 	if now < mind.panicUntil then
 		-- Đầu đàn vừa chết: lùi ra xa, không lao vào.
 		local away = flat(body.root.Position) - flat(targetPos)
-		local out = targetPos + (if away.Magnitude > 0.1 then away.Unit else Vector3.zAxis) * Config.pack.panicRing
-		if away.Magnitude < Config.pack.panicRing - 2 and laneClear(body, out) then
-			walkTo(body, out, body.def.runSpeed)
-		else
-			host.hold(body)
+		local left = Config.pack.panicRing - away.Magnitude
+		if left > 2 then
+			local straight = if away.Magnitude > 0.1 then away.Unit else Vector3.zAxis
+			for _, turn in Config.pack.panicTurns do
+				local out = body.root.Position + CFrame.Angles(0, math.rad(turn), 0) * straight * math.min(left, 12)
+				if laneClear(body, out) then
+					walkTo(body, out, body.def.runSpeed)
+					return
+				end
+			end
 		end
+		host.hold(body)
 		return
 	end
 	if pack and not mind.cornered and MonsterTactics.flees(body.def.role, pack.total, pack.left) then
@@ -658,7 +691,8 @@ local function thinkLynx(body: Body, mind: Mind, target: Model, targetPos: Vecto
 end
 
 local function thinkBear(body: Body, mind: Mind, target: Model, targetPos: Vector3, seen: boolean, now: number)
-	local distance = gapTo(body, targetPos)
+	-- Dọa hay tha tính theo chỗ người đang đứng thật, không theo chỗ thấy lần cuối: lùi khuất sau cây cũng là lùi ra.
+	local distance = gapTo(body, target:GetPivot().Position)
 	mind.mood, mind.moodSince =
 		MonsterTactics.bearMood(mind.mood, mind.moodSince, distance, now, now < mind.provokedUntil, Config.bear)
 	if mind.mood == "calm" then

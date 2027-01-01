@@ -109,6 +109,11 @@ function MonsterTactics.sweeps(
 	return dx * dx + dz * dz <= reach * reach
 end
 
+-- Đang lao mà gần như đứng ì: quãng `moved` đi được trong `seconds` giây không tới một phần năm quãng ở tốc độ `speed`.
+function MonsterTactics.jammed(moved: number, speed: number, seconds: number): boolean
+	return moved < speed * seconds * 0.2
+end
+
 -- Người ở (px, pz) có trong vùng quét trước mặt không: cách tối đa `reach`, trong góc `arc` độ.
 function MonsterTactics.inArc(
 	x: number,

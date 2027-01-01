@@ -354,6 +354,14 @@ local function canSee(brain: Brain, target: Model, now: number?): boolean
 	local clockNow = now or os.clock()
 	local range = brain.def.visionRange * brain.rangeMul
 	local angle = math.min(360, brain.def.visionAngle * brain.angleMul)
+	-- Con nhìn được mọi phía (linh miêu rình) thì không có khe mù sau lưng. Quái đang đánh ai thì nghe và đánh hơi được
+	-- người đó dù chạy vòng, quay lưng lại; vẫn mất dấu khi có vật cản che hoặc ra ngoài tầm.
+	if
+		brain.def.visionAngle >= 360
+		or (brain.def.kind == "monster" and brain.mode == "combat" and brain.target == target)
+	then
+		angle = 360
+	end
 	-- Đang phản ứng khi bị bắn tỉa từ ngoài tầm nhìn: tạm mở tầm nhìn về hướng bắn để bắn trả nếu thấy (CX-024).
 	if clockNow < brain.sniperFocusUntil and brain.target == target then
 		range = math.max(range, 120)

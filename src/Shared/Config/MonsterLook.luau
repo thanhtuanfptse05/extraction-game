@@ -102,7 +102,7 @@ local poses: { [string]: Pose } = {
 	stomp_ready = { pitch = 48, up = 1.4, head = -20 },
 	warn = { pitch = 55, up = 1.6, head = -30, sway = 4 },
 	stunned = { pitch = -6, roll = 12, up = -0.3, head = -26, sway = 8 },
-	hide = { up = -0.55, head = -4 },
+	hide = { up = -1, head = -4 },
 }
 
 return {
