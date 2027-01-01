@@ -10,9 +10,8 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Giao diện nâng phòng và sửa giáp tại bàn (L6): [bản vẽ](design/GD4/GD4-nang-phong-sua-giap-ban-ve.png) Tuán đã duyệt, đang dựng và chụp ảnh Studio. [Phiếu](demos/GD4-nang-phong-sua-giap-ui.md) | Claude | `claude/project-thread-omyn73` | 01/01/2027 |
 
-- **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194.
+- **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-177; sổ CX đã đóng.
 
 ## Lỗi đang mở và việc còn lại sau rà soát
@@ -27,7 +26,7 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
 | P3 | Hàm khóa kẻ gian lận chưa có nơi gọi; cần thiết kế lệnh quản trị trước. |
 
-Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-177). Đã làm: cấp hòm theo ba mức (L2), bậc phòng cho bàn chế (L3), vật liệu nâng giường (L4), kinh nghiệm hạ Trùm (L5). Còn lại: rương 15 và 30 ô làm sau (L1); giao diện nâng phòng và sửa giáp chờ bản vẽ được duyệt (L6); phần dính Robux để tới khi game xong (L7); nguồn 12 mã trang bị cấp 7 để sau (L8). Mốc 50 trận khó của D-140 cần đo lại vì mỗi trận Khó nay có một hòm cấp 7.
+Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-177). Đã làm: cấp hòm theo ba mức (L2), bậc phòng cho bàn chế (L3), vật liệu nâng giường (L4), kinh nghiệm hạ Trùm (L5), giao diện nâng phòng và sửa giáp ([phiếu](demos/GD4-nang-phong-sua-giap-ui.md), L6). Còn lại: rương 15 và 30 ô làm sau (L1); phần dính Robux để tới khi game xong (L7); nguồn 12 mã trang bị cấp 7 để sau (L8). Mốc 50 trận khó của D-140 cần đo lại vì mỗi trận Khó nay có một hòm cấp 7.
 
 ## Tiếp quản từ ngày 26/12
 

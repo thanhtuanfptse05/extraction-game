@@ -39,10 +39,13 @@ Người chơi có tự tìm thấy chỗ nâng phòng trong chế độ Xây d�
 
 ## Tiêu chí đạt
 - [x] Bản vẽ được Tuán duyệt (01/01/2027)
-- [ ] Nâng phòng và sửa giáp làm được trên giao diện, đúng bản vẽ, PC và điện thoại
-- [ ] Output Studio không có dòng đỏ
-- [ ] Đổi ngôn ngữ sang English và một ngôn ngữ khác: chữ không tràn, không còn chữ viết cứng
+- [x] Nâng phòng và sửa giáp làm được trên giao diện, PC 1280 × 720 và giả lập điện thoại 844 × 390 (Studio, 6eb02962). Chưa thử trên điện thoại thật.
+- [x] Output Studio không có lỗi script; dòng đỏ duy nhất là Studio tự tải TexturePack bị từ chối (HTTP 429)
+- [x] Đổi ngôn ngữ English và tiếng Việt: chữ không tràn, không còn chữ viết cứng
 - [ ] CI xanh
+
+## Ảnh Studio và chỗ còn khác bản vẽ
+Ảnh: [bang-chung/GD4-L6](bang-chung/GD4-L6/). Khác nhỏ: phí sửa nằm trên nút thay vì cùng hàng; nền thanh độ bền trong danh sách màu xám nhạt; chú thích cấp bàn nằm một dòng; tiêu đề "Structures", "Damaged gear" chữ to, không in hoa.
 
 ## Nguyên nhân gốc của lỗi tìm thấy khi chạy thử
 Lượt Studio đầu (0f8ba82c): cột Xây dựng không thu nhỏ, tràn khỏi màn 1280 × 720 và 844 × 390. `render()` gọi `ClearAllChildren` trên hai khung, xóa luôn `UIScale` của chúng; lỗi có sẵn trên main, thẻ phòng làm nó lộ ra. Sửa bằng hàm xóa chừa `UIScale`. Chặn lặp lại: `tests/UiScaleClear.spec.luau` (đỏ trước khi sửa, xanh sau).

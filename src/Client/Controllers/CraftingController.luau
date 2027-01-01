@@ -11,6 +11,7 @@ local Objects = require(Shared.Data.RoomObjects)
 local Screen = require(script.Parent.Parent.UI.CraftScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
 local Controller = { Places = { "base" } }
+local REPAIR_PAUSE = 0.8 -- giây giữa hai lần bấm Sửa
 function Controller:Start()
 	if not Travel.isDev(Places, game.PlaceId, game:GetService("RunService"):IsStudio()) then
 		return
@@ -18,6 +19,7 @@ function Controller:Start()
 	local player = Players.LocalPlayer
 	local current: any = nil
 	local busy = false
+	local repairedAt = -math.huge
 	local screen: any
 	local function close()
 		current = nil
@@ -39,9 +41,11 @@ function Controller:Start()
 		end)
 	end
 	screen = Screen.create(request, close, function(from: string, key: string | number)
-		if not current or busy then
+		-- Sửa xong thì món kế được chọn ngay dưới cùng nút, nên bấm đúp sẽ sửa (và trả tiền) luôn món thứ hai.
+		if not current or busy or os.clock() - repairedAt < REPAIR_PAUSE then
 			return
 		end
+		repairedAt = os.clock()
 		Net.event("BenchRepair"):FireServer(from, key)
 		request("view") -- xin lại danh sách sau khi sửa; server xử lý theo đúng thứ tự gửi
 	end)
