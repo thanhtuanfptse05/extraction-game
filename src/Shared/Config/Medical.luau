@@ -51,11 +51,12 @@ local MedicalConfig = {
 			nameKey = "medical.bed.lv2",
 			healthPerSecond = 6,
 			staminaPerSecond = 30,
-			-- Ngân sách TẠM ~2-3 trận đồ rẻ (vật liệu cơ bản trong Data/ItemGroups/Loot).
+			-- Ngân sách TẠM ~2-3 trận đồ rẻ. Số theo docs/design/GD4/khu-y-te.md (Tuán chọn 01/01/2027):
+			-- 12 vải, 8 gỗ, 6 bu lông.
 			upgradeCost = {
 				{ id = "item_fabric", count = 12 },
-				{ id = "item_bolts", count = 8 },
-				{ id = "item_scrap_metal", count = 8 },
+				{ id = "item_gd4_m5", count = 8 },
+				{ id = "item_bolts", count = 6 },
 			},
 		},
 		[3] = {
@@ -63,12 +64,13 @@ local MedicalConfig = {
 			nameKey = "medical.bed.lv3",
 			healthPerSecond = 12,
 			staminaPerSecond = 40,
-			-- Ngân sách TẠM ~5-6 trận đồ rẻ.
+			-- Ngân sách TẠM ~5-6 trận đồ rẻ. Số theo docs/design/GD4/khu-y-te.md (Tuán chọn 01/01/2027):
+			-- 10 da thuộc, 8 thép tấm, 8 băng keo, 6 lò xo.
 			upgradeCost = {
-				{ id = "item_hide", count = 10 },
+				{ id = "item_gd4_m9", count = 10 },
+				{ id = "item_gd4_m13", count = 8 },
 				{ id = "item_duct_tape", count = 8 },
-				{ id = "item_copper_wire", count = 8 },
-				{ id = "item_bolts", count = 10 },
+				{ id = "item_gd4_m12", count = 6 },
 			},
 		},
 	} :: { [number]: BedTier },

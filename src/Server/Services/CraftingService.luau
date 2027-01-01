@@ -124,7 +124,7 @@ local function action(
 		if building and not validPlacement then
 			return needed, false, "no_space"
 		end
-		if not building and rooms.level < Config.roomLevel[nextLevel] then
+		if not building and not Craft.roomReady(rooms.level, nextLevel) then
 			return needed, false, "room_locked"
 		end
 		if nextLevel == 3 and progress() < 3 then
@@ -169,7 +169,7 @@ local function action(
 			reason = reason,
 			progress = progress(),
 			accepted = state.mission ~= nil,
-			roomReady = rooms.level >= (Config.roomLevel[state.level + 1] or 1),
+			roomReady = Craft.roomReady(rooms.level, state.level + 1),
 			message = message,
 		})
 	end

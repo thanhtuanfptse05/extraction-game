@@ -129,8 +129,8 @@ return function(t)
 			-- Đặt nửa vật liệu cấp 2 trong balo, nửa còn lại trong rương kho
 			inv.cells[1] = Inventory.newStack(Items.byId.item_fabric, 10)
 			data.chests["chest_1"].cells["1"] = Inventory.newStack(Items.byId.item_fabric, 2)
-			inv.cells[2] = Inventory.newStack(Items.byId.item_bolts, 8)
-			data.chests["chest_1"].cells["2"] = Inventory.newStack(Items.byId.item_scrap_metal, 8)
+			inv.cells[2] = Inventory.newStack(Items.byId.item_gd4_m5, 8)
+			data.chests["chest_1"].cells["2"] = Inventory.newStack(Items.byId.item_bolts, 6)
 
 			local out2 = runTx(data, inv, "bed_up_2", function(tx)
 				local ok, why = Medical.upgradeBed(tx, data, inv)
@@ -140,19 +140,22 @@ return function(t)
 			t.eq(Medical.bedLevel(data), 2)
 			t.eq(Medical.countMaterial(inv, data.chests, "item_fabric"), 0)
 			t.eq(Medical.countMaterial(inv, data.chests, "item_bolts"), 0)
-			t.eq(Medical.countMaterial(inv, data.chests, "item_scrap_metal"), 0)
+			t.eq(Medical.countMaterial(inv, data.chests, "item_gd4_m5"), 0)
 
 			-- Nâng lên cấp 3
-			inv.cells[1] = Inventory.newStack(Items.byId.item_hide, 10)
+			inv.cells[1] = Inventory.newStack(Items.byId.item_gd4_m9, 10)
 			inv.cells[2] = Inventory.newStack(Items.byId.item_duct_tape, 8)
-			data.chests["chest_1"].cells["1"] = Inventory.newStack(Items.byId.item_copper_wire, 8)
-			data.chests["chest_1"].cells["2"] = Inventory.newStack(Items.byId.item_bolts, 10)
+			data.chests["chest_1"].cells["1"] = Inventory.newStack(Items.byId.item_gd4_m13, 8)
+			data.chests["chest_1"].cells["2"] = Inventory.newStack(Items.byId.item_gd4_m12, 6)
 			local out3 = runTx(data, inv, "bed_up_3", function(tx)
 				local ok, why = Medical.upgradeBed(tx, data, inv)
 				return ok, why
 			end)
 			t.eq(out3, "ok")
 			t.eq(Medical.bedLevel(data), 3)
+
+			t.eq(Medical.countMaterial(inv, data.chests, "item_gd4_m9"), 0)
+			t.eq(Medical.countMaterial(inv, data.chests, "item_gd4_m12"), 0)
 
 			-- Cấp 3 là tối đa
 			local canMax, whyMax = Medical.canUpgradeBed(data, inv)

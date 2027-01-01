@@ -2,6 +2,7 @@
 -- Kiểm logic thuần cho GĐ4.3: Kinh nghiệm, Cấp độ, Sách XP & Khung Cây kỹ năng tỏa tròn.
 
 local Config = require("../src/Shared/Config/Progression")
+local EnemyConfig = require("../src/Shared/Config/Enemies")
 local Items = require("../src/Shared/Data/Items")
 local Strings = require("../src/Shared/Localization/Strings")
 local Inventory = require("../src/Shared/Util/Inventory")
@@ -143,4 +144,13 @@ return function(t)
 		local cell = Progression.findBookInBag(inv, "item_xp_book_medium")
 		t.eq(cell ~= nil, true)
 	end)
+
+	t.test(
+		"kinh nghiệm dự phòng khi hạ địch khớp bảng thưởng của kẻ địch (thiết kế GD5: thường 40, Trùm 250)",
+		function()
+			t.eq(Config.raidXp.killEnemy, EnemyConfig.rewardXp.normal)
+			t.eq(Config.raidXp.killBoss, EnemyConfig.rewardXp.boss)
+			t.eq(Config.raidXp.killBoss, 250)
+		end
+	)
 end

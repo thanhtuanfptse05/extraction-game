@@ -45,4 +45,20 @@ return function(t)
 		t.eq(received + Inventory.countOf(bag, "med_ct3"), 6)
 		t.ok(received > 0)
 	end)
+
+	t.test(
+		"nâng bàn chế: bàn cấp 2 cần phòng bậc 2, bàn cấp 3 cần phòng bậc 4 (D-145, mốc Tuán chọn 01/01/2027)",
+		function()
+			t.eq(Craft.roomNeeded(1), 1)
+			t.eq(Craft.roomNeeded(2), 2)
+			t.eq(Craft.roomNeeded(3), 4)
+			t.eq(Craft.roomReady(1, 2), false)
+			t.eq(Craft.roomReady(2, 2), true)
+			t.eq(Craft.roomReady(3, 3), false)
+			t.eq(Craft.roomReady(4, 3), true)
+			t.eq(Craft.roomReady(5, 3), true)
+			-- Dựng bàn mới (cấp 1) không đòi bậc phòng.
+			t.eq(Craft.roomReady(1, 1), true)
+		end
+	)
 end
