@@ -103,7 +103,13 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 				else P.TextDark
 			local l = U.Label(f, 2, h - 24, w - 7, 19, count, if h >= 80 then 17 else 15, color, T.Typography.Title)
 			l.TextXAlignment = Enum.TextXAlignment.Right
-			if w >= h * 1.5 then
+			if v.big and h < 80 then
+				-- Súng 2 ô trên lưới: ảnh chiếm trọn ô như bản vẽ, số đè lên góc nên có viền trắng cho dễ đọc.
+				local rim = Instance.new("UIStroke")
+				rim.Color = P.CardBg
+				rim.Thickness = 2
+				rim.Parent = l
+			elseif w >= h * 1.5 then
 				local icon = f:FindFirstChild("Icon")
 				if icon and icon:IsA("ImageLabel") then
 					-- A wide weapon can reach the lower corner, especially with drum magazines.

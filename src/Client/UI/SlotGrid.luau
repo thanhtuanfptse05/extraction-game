@@ -15,6 +15,9 @@ local BOX_STEP = Tokens.size.cell + Tokens.size.cellGap
 
 local SlotGrid = {}
 
+-- Thuộc tính của khung chỗ thả: khung nằm trên ô nên BagDrag phải nhìn xuyên qua nó để thấy ô bên dưới.
+SlotGrid.SEE_THROUGH = "DragSeeThrough"
+
 SlotGrid.BAG = { x = 116, y = 9, cell = 56, px = 67, py = 65, cols = Grid.BAG } :: Geo
 SlotGrid.BOX = { x = 0, y = 0, cell = BOX_CELL, px = BOX_STEP, py = BOX_STEP, cols = Grid.BOX } :: Geo
 
@@ -64,6 +67,7 @@ function SlotGrid.marks(parent: Instance): Marks
 		f.BackgroundTransparency = 0.72
 		f.ZIndex = 8
 		f.Active = false
+		f:SetAttribute(SlotGrid.SEE_THROUGH, true)
 		f.Visible = false
 		local line = Instance.new("UIStroke")
 		line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border

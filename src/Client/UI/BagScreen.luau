@@ -604,6 +604,10 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			local stack = stackAt(t.area :: Area, t.key)
 			return if t.geo then gridView(stack) else BagScreen.viewOf(stack)
 		end,
+		gap = function(target: any): boolean
+			local t = target :: Target
+			return t.kind == "zone" and (t.zone == "bag" or t.zone == "container")
+		end,
 		ghostScale = function(): number
 			return rowFit.Scale
 		end,

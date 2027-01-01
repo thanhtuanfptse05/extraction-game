@@ -22,6 +22,8 @@ local TOUCH_SLOP = 10 -- px rê ngón tay trước khi coi là cuộn
 local LONG_PRESS = 0.3 -- giây giữ ngón tay để bắt đầu kéo
 local TURN_ACTION = "GameBagTurn"
 local TURN_PRIORITY = Enum.ContextActionPriority.High.Value + 20 -- R không thành nạp đạn khi đang kéo
+local GAP_REACH = 7 -- px (chưa nhân tỉ lệ lưới): hơn nửa khe giữa hai ô
+local GAP_STEPS = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }
 local CLICK_GUARD = 0.2 -- giây bỏ qua cú bấm ngay sau khi thả (nút Activated cũng bắn khi nhả)
 
 export type Handlers = {
@@ -30,6 +32,8 @@ export type Handlers = {
 	-- `turn`: món 2 ô đang cầm dọc; nil với món 1 ô. `position`: con trỏ. Báo mỗi lần con trỏ dời hay món xoay.
 	hover: (source: any, target: any?, split: boolean, turn: boolean?, position: Vector2?) -> (),
 	drop: (source: any, target: any?, split: boolean, turn: boolean?, position: Vector2?) -> (),
+	-- Chỗ này chỉ là nền quanh lưới ô: con trỏ ở khe giữa hai ô thì món 2 ô tính theo ô sát đó.
+	gap: ((target: any) -> boolean)?,
 	ghostScale: (() -> number)?, -- tỉ lệ của lưới ô so với lớp phủ, để bóng món 2 ô khớp cỡ ô
 	started: (() -> ())?,
 	ended: (() -> ())?,
@@ -66,6 +70,9 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 
 	local function hit(position: Vector2): any?
 		for _, object in playerGui:GetGuiObjectsAtPosition(position.X, position.Y) do
+			if object:GetAttribute(SlotGrid.SEE_THROUGH) then
+				continue
+			end
 			local node: Instance? = object
 			while node ~= nil and node ~= playerGui do
 				local target = targets[node]
@@ -76,6 +83,22 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 			end
 		end
 		return nil
+	end
+
+	local function aimed(position: Vector2, big: boolean): any?
+		local over = hit(position)
+		local gap = handlers.gap
+		if not big or over == nil or gap == nil or not gap(over) then
+			return over
+		end
+		local reach = GAP_REACH * (if handlers.ghostScale then handlers.ghostScale() else 1)
+		for _, step in GAP_STEPS do
+			local near = hit(position + Vector2.new(step[1], step[2]) * reach)
+			if near ~= nil and not gap(near) then
+				return near
+			end
+		end
+		return over
 	end
 
 	local function place(ghost: Cell.Cell, position: Vector2)
@@ -178,7 +201,7 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 		if handlers.started then
 			handlers.started()
 		end
-		local over = hit(position)
+		local over = aimed(position, big)
 		local now = dragging
 		if now then
 			now.over = over
@@ -192,7 +215,7 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 			return
 		end
 		place(current.ghost, position)
-		local over = hit(position)
+		local over = aimed(position, current.turn ~= nil)
 		current.position = position
 		if over ~= current.over or current.turn ~= nil then
 			current.over = over
@@ -205,7 +228,7 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 		if current == nil then
 			return
 		end
-		local over = hit(position)
+		local over = aimed(position, current.turn ~= nil)
 		local source, split, turn = current.target, current.split, current.turn
 		stop()
 		handlers.drop(source, over, split, turn, position)

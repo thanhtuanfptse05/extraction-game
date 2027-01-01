@@ -9,6 +9,8 @@ local ScrollList = require(script.Parent.ScrollList)
 local Toolbar = {}
 local INLINE = { category = 4, type = 4, tier = 8 } -- nhiều lựa chọn hơn thì thành danh sách thả xuống (D-179)
 
+local ARROW = 14 -- bề rộng chừa cho mũi tên xuống trong nút
+
 local function keys(set: { [string]: boolean })
 	local result: { string } = {}
 	for key in set do
@@ -82,11 +84,8 @@ function Toolbar.draw(
 	local function drops(mode: string): boolean
 		return #optionsOf(mode) > (INLINE :: { [string]: number })[mode]
 	end
-	local function arrow(mode: string): string
-		return if drops(mode) then " ▾" else ""
-	end
 	local function button(key: string, width: number, label: string, active: boolean, callback: () -> ())
-		U.Button(
+		local root = U.Button(
 			stock,
 			key,
 			x,
@@ -99,6 +98,20 @@ function Toolbar.draw(
 			if small then 16 else 18,
 			if small then 50 else nil
 		)
+		if (key == "Category" or key == "Type") and drops(key:lower()) then
+			-- Mũi tên xuống của nút có danh sách thả: font không có ký tự ▾, nên lật ▲ (đã thấy hiện đúng).
+			local caption = root:FindFirstChild("Caption", true)
+			if caption and caption:IsA("TextLabel") then
+				caption.Size -= UDim2.fromOffset(ARROW, 0)
+				local mark =
+					U.Label(caption.Parent :: Instance, width - ARROW - 6, 0, ARROW, h, "▲", 11, caption.TextColor3)
+				mark.Name = "Arrow"
+				mark.Rotation = 180
+				mark.ZIndex = caption.ZIndex
+				mark.TextXAlignment = Enum.TextXAlignment.Center
+				mark.TextYAlignment = Enum.TextYAlignment.Center
+			end
+		end
 		x += width + 7
 	end
 	local showCategory = single == nil
@@ -107,7 +120,7 @@ function Toolbar.draw(
 		button(
 			"Category",
 			if kind then math.floor(free / 2) - 4 else free,
-			name(state.category) .. arrow("category"),
+			name(state.category),
 			state.category ~= "all" or menu == "category",
 			function()
 				toggle("category")
@@ -118,7 +131,7 @@ function Toolbar.draw(
 		button(
 			"Type",
 			if showCategory then math.floor(free / 2) - 4 else free,
-			(if state.sub == "all" then name(if single then "all" else "type") else name(state.sub)) .. arrow("type"),
+			(if state.sub == "all" then name(if single then "all" else "type") else name(state.sub)),
 			state.sub ~= "all" or menu == "type",
 			function()
 				toggle("type")

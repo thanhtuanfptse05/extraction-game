@@ -23,7 +23,8 @@
 --   * Ô trang bị nhận đúng nhóm đồ; ô an toàn không nhận món trang bị và đèn (D-012, D-020, D-037).
 --   * Sau khi chuyển, mọi món trong ô balo phải nằm trong số ô của balo đang đeo (đổi, tháo balo).
 --   * Tháo hay đổi túi đeo ngực: đồ ở ngăn thừa sang ô balo trống, không đủ chỗ thì không chuyển (D-087 T7).
---   * Súng lớn chiếm 2 ô và xoay được (D-178, Util/Grid). Thả lên hai món nhỏ thì cả hai về chỗ cũ của khẩu súng, nếu vừa.
+--   * Súng lớn chiếm 2 ô và xoay được (D-178, Util/Grid). Vào balo, hòm, rương thì cần đủ 2 ô trống, không đổi chỗ với
+--     món đang nằm đó (bản vẽ bảng B: khung đỏ). Món nhỏ thả lên súng lớn thì vẫn đổi chỗ nếu súng vừa chỗ kia.
 --     Ngăn dùng nhanh và ô an toàn không nhận súng lớn.
 --   * Không hợp lệ thì không đổi gì và trả về false.
 -- Chuyển nhanh (D-026; luật trong phiếu GĐ1.1 và bản vẽ GĐ1.6 bản 1b khung 4, bản 6 ô 3, Tuán duyệt 20/12):
@@ -433,6 +434,9 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 					list[owner] = nil :: any
 				end
 			end
+			if big and #out > 0 then
+				return false
+			end
 			list[anchor] = stack
 			stack.rot = if big and way then true else nil
 		else
@@ -443,6 +447,9 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 				end
 				stack.rot = if way then true else nil
 				return true
+			end
+			if big and target and to == "container" then
+				return false
 			end
 			set(ctx, from, key, nil)
 			if target then

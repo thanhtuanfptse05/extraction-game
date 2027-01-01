@@ -114,23 +114,43 @@ return function(t: any)
 	)
 
 	t.test(
-		"thả lên hai món nhỏ: cả hai về chỗ cũ của súng; thả lên một nửa khẩu khác thì đổi chỗ",
+		"thả súng lớn lên chỗ có đồ: không đổi chỗ, mọi món đứng yên (bản vẽ bảng B)",
+		function()
+			local inv = Inventory.new()
+			inv.cells[2] = item(PISTOL)
+			inv.equipment.gun1 = item(BIG)
+			local chest: any = { [1] = item(BIG), [6] = item(MED) }
+			local ctx = context(inv, chest, 15)
+			local before = snapshot(inv.cells)
+			t.eq(Move.move(ctx, "container", 1, "cell", 1, false), false, "chỉ còn 1 ô trống")
+			t.eq(Move.move(ctx, "equip", "gun1", "cell", 1, false), false)
+			same(snapshot(inv.cells), before)
+			t.eq(Move.move(ctx, "container", 1, "container", 1, true), false, "ô dưới có đồ")
+			t.ok(Move.move(ctx, "container", 1, "cell", 3, false), "đủ 2 ô trống thì vào")
+			t.ok(Move.move(ctx, "cell", 3, "cell", 2, false) == false)
+			inv.cells[2] = nil
+			t.ok(Move.move(ctx, "cell", 3, "cell", 2, false), "đè lên một ô của chính nó thì được")
+			t.eq(#Inventory.validate(inv, defs, BASE), 0)
+			-- Mảng liền (thùng trong trận): thả lên món đang có cũng không đổi chỗ.
+			local crate: any = { item(MED) }
+			t.eq(Move.move(context(inv, crate), "cell", 2, "container", 1, false), false)
+			t.ok(Move.move(context(inv, crate), "cell", 2, "container", 2, false))
+			t.eq(#crate, 2)
+		end
+	)
+
+	t.test(
+		"món nhỏ thả lên súng lớn: đổi chỗ khi súng vừa chỗ kia, không vừa thì đứng yên",
 		function()
 			local inv = Inventory.new()
 			inv.cells[1] = item(MED)
-			inv.cells[2] = item(PISTOL)
-			local chest: any = { [1] = item(BIG) }
-			local ctx = context(inv, chest, 15)
-			t.ok(Move.move(ctx, "container", 1, "cell", 1, false))
-			t.eq(inv.cells[1].id, BIG)
-			t.eq(inv.cells[2], nil)
-			t.eq(Grid.used(chest, defs), 2)
-			t.ok(Grid.valid(chest, defs, Grid.BOX, 15))
 			inv.cells[3] = item(BIG)
-			local a, b = inv.cells[1].uid, inv.cells[3].uid
-			t.ok(Move.move(ctx, "cell", 1, "cell", 3, false))
-			t.eq(inv.cells[3].uid, a)
-			t.eq(inv.cells[1].uid, b)
+			local ctx = context(inv)
+			local gun = inv.cells[3].uid
+			t.ok(Move.move(ctx, "cell", 1, "cell", 3))
+			t.eq(inv.cells[1].uid, gun)
+			t.eq(inv.cells[3].id, MED)
+			t.eq(#Inventory.validate(inv, defs, BASE), 0)
 		end
 	)
 
