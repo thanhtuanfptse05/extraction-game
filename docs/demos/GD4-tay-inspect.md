@@ -35,3 +35,16 @@ Không đổi động tác của súng và món ở góc người cầm, camera,
 - [ ] Người cầm nhìn: cánh tay luôn đi ra khỏi mép dưới màn hình, không thấy đầu cụt
 - [ ] Xong Inspect, nhân vật về dáng cầm súng bình thường
 - [ ] CI xanh
+
+## Kết quả chạy thử Studio (02/01/2027)
+Một máy, kho giả, không lưu. Góc người ngoài dựng trên cùng máy, chưa thử hai máy thật và chưa thử kiểu cảm ứng.
+
+| Phép thử | Commit | Kết quả |
+|---|---|---|
+| 20 khẩu, người ngoài | `3abf75cd` | Cổ tay lệch tối đa 0,1 độ, tay không xuyên đầu; 8 khẩu có lúc giật 52 độ trong một khung |
+| 8 khẩu từng bị giật, 60 khung/giây | `5a66bfb8` | Xoay tối đa 8,9 độ một khung (UZI), khuỷu tối đa 42 độ |
+| 14 món cấp 7, dáng gầy và béo, R6, ngắt giữa chừng | `3abf75cd` | Đạt, không chạy lại ở bản sau |
+| Đổi súng 8 lần rồi Inspect ngay | `93a9ec16` | 0 khung hiện hai băng, 0 khung mất cả hai băng |
+| `check-inspect-guns`, `check-inspect-arms` | `93a9ec16` | 20/20 khẩu đạt; 9835 mẫu đạt |
+| Giáp mũ cấp 3: mặc sẵn, cởi, mặc giữa lúc Inspect | `93a9ec16` | Ẩn đủ và hiện lại đủ (22/22, 18/18, 22/22) |
+| Output | `93a9ec16` | 0 dòng đỏ |

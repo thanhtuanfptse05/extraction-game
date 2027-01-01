@@ -52,6 +52,8 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | P3 | Căn cứ, tầng trệt hai buồng thang: khe hẹp giữa mép nam cầu thang và tường nam (trục X cách tâm khoảng 174 đến 183), đi lệch mép thang thì rơi xuống, vẫn tự đi ra được. |
 | P3 | Căn cứ, tường nam buồng thang phía Đông: hình tường có khe ngang ở độ cao khoảng 14 đến 15 stud, nhìn qua thấy phía ngoài. Người không qua được. |
 | P3 | Người ngoài nhìn Inspect AK-47 và RPK: lúc mở nắp súng, nắp chìm vào ngực gần 0,5 stud. |
+| P3 | Người ngoài nhìn Inspect, nhân vật dáng gầy: băng đạn rời hở khỏi đầu tay trái khoảng 0,24 stud (ước tính), vì độ cao đặt băng trong `GunMotion.alignInspect` chưa theo cỡ tay. |
+| P3 | AUG thay đạn lúc hết đạn: băng rỗng rơi ra không được vẽ, khoảng 1,2 giây đầu không thấy băng nào (có từ trước; `GunLoadout.actual` bỏ qua băng rỗng). |
 | P3 | Đứng lưng sát tường rồi Inspect súng: súng bị mờ theo nhân vật, tay và băng đạn rời thì không (có từ trước). |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
