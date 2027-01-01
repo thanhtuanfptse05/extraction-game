@@ -13,6 +13,8 @@ local Cell = require(script.Parent.Kit.Cell)
 local Bag = require(script.Parent.BagScreen)
 local RepairPane = require(script.Parent.RepairPane)
 local ScreenDim = require(script.Parent.ScreenDim)
+local Compact = require(script.Parent.CraftCompact)
+local Input = game:GetService("UserInputService")
 local Screen = {}
 local BASE_HEIGHT = 770
 local TAB_ROW = 54 -- hàng thẻ Chế tạo, Sửa của Bàn trang bị
@@ -177,8 +179,12 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 	root.BackgroundTransparency = 1
 	-- Bàn có thẻ Sửa (Bàn trang bị) cao thêm một hàng thẻ, để hai khay của thẻ Chế tạo giữ nguyên cỡ.
 	local tall = false
+	local drawnCompact = false -- đang vẽ bản điện thoại (CraftCompact, khung nhỏ hơn và chữ đúng cỡ)
+	local function windowWidth(): number
+		return if drawnCompact then Compact.width else 1190
+	end
 	local function windowHeight(): number
-		return BASE_HEIGHT + (if tall then TAB_ROW else 0)
+		return if drawnCompact then Compact.height else BASE_HEIGHT + (if tall then TAB_ROW else 0)
 	end
 	local shell = Instance.new("Frame")
 	shell.Name = "Shell"
@@ -189,31 +195,42 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 	local scale = Instance.new("UIScale")
 	scale.Parent = root
 	local function compact(): boolean
-		return shade.AbsoluteSize.Y < 560
+		return shade.AbsoluteSize.Y < 560 or shade.AbsoluteSize.X < 700
 	end
-	local drawnCompact = false
 	local redraw: () -> () = function() end
 	local function resize()
+		-- Điện thoại dùng cả phần cạnh nút của Roblox, như màn cửa hàng.
+		local touch = Input.PreferredInput == Enum.PreferredInput.Touch
+		local inset = if touch or shade.AbsoluteSize.X < 900
+			then Enum.ScreenInsets.DeviceSafeInsets
+			else Enum.ScreenInsets.CoreUISafeInsets
+		if gui.ScreenInsets ~= inset then
+			gui.ScreenInsets = inset
+		end
 		if drawnCompact ~= compact() then
 			redraw()
 		end
-		scale.Scale = math.min(shade.AbsoluteSize.X / 1230, shade.AbsoluteSize.Y / (windowHeight() + 40))
+		local margin = if drawnCompact then 8 else 40
+		scale.Scale =
+			math.min(shade.AbsoluteSize.X / (windowWidth() + margin), shade.AbsoluteSize.Y / (windowHeight() + margin))
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	Input:GetPropertyChangedSignal("PreferredInput"):Connect(resize)
 	local canvas = Instance.new("Frame")
 	canvas.BackgroundTransparency = 1
 	place(canvas, root, 0, 0, 1190, BASE_HEIGHT)
-	local function setTall(value: boolean)
-		if value == tall then
+	local function setShape(small: boolean, withTabs: boolean)
+		if small == drawnCompact and withTabs == tall then
 			return
 		end
-		tall = value
-		local height = windowHeight()
-		root.Size = UDim2.fromOffset(1190, height)
+		drawnCompact = small
+		tall = withTabs
+		local width, height = windowWidth(), windowHeight()
+		root.Size = UDim2.fromOffset(width, height)
 		shell:ClearAllChildren()
 		shell.Size = root.Size
 		canvas.Size = root.Size
-		U.Window(shell, 1190, height, 56)
+		U.Window(shell, width, height, if small then Compact.header else 56)
 		resize()
 	end
 	local tab = "craft"
@@ -231,8 +248,28 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 		canvas:ClearAllChildren()
 		local crafting = view.mode == "craft"
 		local hasRepair = crafting and view.repair ~= nil
-		drawnCompact = compact()
-		setTall(hasRepair)
+		local small = compact()
+		setShape(small, hasRepair)
+		if small then
+			Compact.render(KIT, canvas, view, {
+				tab = tab,
+				selected = selected,
+				filter = filter,
+				batches = batches,
+				repairPick = repairPick,
+			}, {
+				change = function(state)
+					tab, filter, batches = state.tab, state.filter, state.batches
+					selected, repairPick = state.selected, state.repairPick
+					render(view)
+				end,
+				send = send,
+				close = close,
+				repair = repair,
+				maxBatches = maxBatches,
+			}, position)
+			return
+		end
 		local title = Text.get(Objects.byId[view.kind].nameKey)
 		text(
 			canvas,
@@ -259,7 +296,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 				end, if tab == id then "green" else nil)
 			end
 			if tab == "repair" then
-				RepairPane.render(KIT, canvas, content, view.repair, compact(), repairPick, function(key: string)
+				RepairPane.render(KIT, canvas, content, view.repair, false, repairPick, function(key: string)
 					repairPick = key
 					render(view)
 				end, function(row)
@@ -474,7 +511,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 		text(content, notice, 28, 680, 825, 67, 24)
 	end
 	redraw = function()
-		if gui.Enabled and current and tab == "repair" then
+		if gui.Enabled and current then
 			render(current)
 		end
 	end
@@ -489,8 +526,8 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 			end
 			current = view
 			gui.Enabled = true
-			resize()
 			render(view)
+			resize()
 		end,
 		hide = function()
 			current = nil
