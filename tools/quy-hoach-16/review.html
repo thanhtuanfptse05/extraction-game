@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cửa Hầm · So sánh đường đi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2eb;color:#19352f;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+main{max-width:1760px;padding:20px 3vw;margin:auto}header,nav,footer,.legend,.trip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{font-size:clamp(22px,2vw,34px);letter-spacing:-.7px;margin:3px 0}
+small{letter-spacing:2px;font-weight:700;color:#537366;font-size:11px}button{cursor:pointer;color:inherit;font:inherit;border:0;border-radius:6px;background:none;font-weight:600}
+button:hover{background:#d2ded4}nav{gap:4px;padding:5px;border-radius:10px;background:#e7e8df}nav button{padding:9px 19px}
+button[aria-pressed=true]{background:#1a4b40;color:#fff}section{position:relative;margin:15px 0 10px;border-radius:13px;overflow:hidden;background:#183933}
+canvas{width:100%;display:block;height:clamp(380px,43vw,63vh)}.legend{padding:10px 16px;color:#ecf3ee;font-size:13px;gap:18px;border-top:1px solid #fff2}
+.legend span{display:flex;align-items:center;gap:7px}i{width:20px;height:6px;border-radius:2px;background:var(--c)}
+#reset{margin-left:auto;color:white;background:#ffffff12;padding:6px 13px}#reset:hover{background:#ffffff38}
+.trip{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:10px 0}.trip button{border:1px solid #1a4b4026;padding:11px;text-align:left;font-size:14px}
+.trip button b{display:block;font-size:20px;margin-top:4px;font-weight:600}.trip button em{font-size:12px;font-style:normal;font-weight:400;opacity:.86}
+.trip button:not([aria-pressed=true]) b{color:#116550}aside{padding:11px 16px;background:#e3e8db;border-radius:6px;color:#244636}footer{font-size:12px;color:#486057;padding:9px 0}
+@media(max-width:1050px){.trip{grid-template-columns:repeat(3,1fr)}.trip button{padding:7px}nav button{padding:7px 10px}}
+@media(max-width:650px){main{padding:12px}.trip{grid-template-columns:repeat(2,1fr)}canvas{height:290px}.legend{gap:10px;font-size:11px}nav{font-size:13px}.trip button b{font-size:16px}}
+figure{margin:0}figure img{width:100%;border-radius:8px}figcaption{font-size:14px;padding:4px 2px}
+</style>
+<main>
+<header><div><small>EXTRACTION GAME　/　16.01　　•　　CĂN CỨ</small><h1>Cửa Hầm · Đường đi và hướng nhìn</h1></div>
+<nav aria-label="Chọn mặt bằng"><button data-plan="04">04 · Gốc</button><button data-plan="A">A · Đi ngắn</button><button data-plan="B">B · Tách làn</button></nav></header>
+<section><canvas aria-label="Sơ đồ căn cứ nhìn từ trên xuống"></canvas>
+<div class="legend"><span><i style="--c:#f4d192"></i>Trục chính</span><span><i style="--c:#97dbc0"></i>Đi bộ</span><span><i style="--c:#eb8b52"></i>Làn xe</span><span><i style="--c:#9fc3de"></i>Hậu cần</span><span id="selection"></span><button id="reset">↗　Toàn cảnh</button></div></section>
+<div class="trip" aria-label="Chọn hành trình để phóng to"></div>
+<aside aria-live="polite"></aside>
+<footer><span>Chọn hành trình để xem gần. Đổi bản để đối chiếu cùng góc nhìn.</span><span>Thời gian dự tính ở 12 stud/s　·　Đo trên mặt phẳng, có cây 04W　·　Chưa thử trong Studio</span></footer>
+<details><summary style="cursor:pointer;padding:10px 0;font-weight:600">Xem góc nhìn 3D của bản B</summary>
+<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr))">
+<figure><img src="Loi-ra.png" loading="lazy" alt="Lối ra khỏi bãi xe"><figcaption>01　Rẽ phải trước dãy thùng để lên quảng trường. Đi bên trái bồn nước để tới cổng.</figcaption></figure>
+<figure><img src="Re-cong.png" loading="lazy" alt="Lối đi giữa bồn nước và bàn rửa"><figcaption>02　Bồn nước làm mốc. Rẽ trái ở giao lộ để đến cổng Nam.</figcaption></figure>
+<figure><img src="Sau-cho.png" loading="lazy" alt="Từ lối sau kho nhìn về hàng quầy"><figcaption>03　Từ sau kho nhìn thẳng vào quầy mái vòm. Rẽ theo lối ngang để chọn dãy.</figcaption></figure>
+<figure><img src="Nhin-ham.png" loading="lazy" alt="Nhìn về cửa hầm qua quảng trường"><figcaption>04　La bàn giữa quảng trường thẳng trục cửa hầm. Hai quầy nằm ngoài trục nhìn.</figcaption></figure>
+</div></details>
+</main>
+<script>
+const data=__DATA__;
+const topMap=new Image(), tank=new Image();
+topMap.src="data:image/png;base64,__TOP__";
+tank.src="data:image/png;base64,__TANK__";
+const el=q=>document.querySelector(q), canvas=el('canvas'), ctx=canvas.getContext('2d')
+const metrics=Object.keys(data.B.trips), variants=['04','A','B']
+const paths=['Sân xe → hầm','Sân xe → chợ','Sân xe → sau chợ','Qua chỉ huy tới bãi bắn','Quán rượu → sân xe','Sân xe → cổng Nam']
+const notes=[
+  'Đi qua quảng trường, lấy cửa hầm làm mốc phía bắc. Đoạn ra khỏi bãi vòng qua dãy thùng ở bên phải.',
+  'Đi theo trục sáng qua quảng trường, rẽ phải về chợ. Nhánh này ưu tiên người mới cần nhìn thấy cửa hầm.',
+  'Lối sau kho rộng 7 stud. Đường dẫn đi giữa các cụm cây, tách người đi mua nhanh khỏi dòng chính trên quảng trường.',
+  'Xuất phát từ quảng trường, ghé chỉ huy rồi quay qua quảng trường đến trường bắn. Trục phía đông bớt ba lần đổi hướng.',
+  'Lối tổ đội đi phía nam quán, tránh kéo cả nhóm qua quảng trường. Hội quân trong sân xe để chừa lối cho người đi ngược chiều.',
+  'Dời bồn nước 6 stud về bắc. Người đi bộ bám phía tây, xe vào từ phía đông. Phép đo dừng trước cổng.'
+]
+let variant='B', selected=-1
+const fmt=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:2})
+const colors={main:'#f4d192',walk:'#97dbc0',vehicle:'#eb8b52',service:'#9fc3de'}
+const route=(v,i)=>data[v].trips[metrics[i]]
+const controls=paths.map((name,i)=>{
+  const b=document.createElement('button')
+  b.onclick=()=>{selected=selected===i?-1:i; update()}
+  el('.trip').appendChild(b)
+  return b
+})
+function update(){
+  for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',b.dataset.plan===variant)
+  controls.forEach((button,i)=>{
+    const s=route(variant,i)
+    button.setAttribute('aria-pressed',selected===i)
+    button.innerHTML=paths[i]+'<b>'+fmt(s.seconds)+' s <em> · '+fmt(s.length)+' stud</em></b>'
+  })
+  let tip={
+    '04':'Bản 04 có 26 tuyến. Đường về cổng đi theo lối xe. Từ bãi lên quảng trường phải vòng tránh thùng hàng ở đầu lối.',
+    A:'Giữ nguyên vị trí công trình. Đi nhanh nhất tới cổng trong ba tuyến so sánh, nhưng có 18,44 stud đi trong làn xe.',
+    B:'Đề xuất B giữ nguyên 281/282 vị trí. Bốn nhánh mới dẫn ra sân, ra sau chợ, từ quán rượu về bãi và tới cổng Nam.'
+  }[variant]
+  if(selected>=0){
+    const t=route(variant,selected)
+    if(variant!=='04' && (selected!==5 || variant==='B'))tip=notes[selected]
+    if(variant==='04')tip=['Lấy đường vòng qua thùng hàng làm mốc an toàn cho cả ba bản.', 'Đường qua quảng trường dẫn tới lối tây chợ.', 'Đường theo lối tây chợ rồi quay vào sau kho.', 'Từ quảng trường, ghé chỉ huy rồi qua lại quảng trường tới trường bắn.', 'Tổ đội vòng qua quảng trường trước khi về bãi.', 'Từ sân vòng qua phía nam bãi xe theo lối xe hiện có.'][selected]
+    el('#selection').textContent=selected===5?'Đi trong làn xe · '+fmt(t.lane)+' stud':metrics[selected]
+  }else el('#selection').textContent=''
+  el('aside').textContent=tip
+  draw()
+}
+function draw(){
+  const W=canvas.clientWidth,H=canvas.clientHeight,dpr=window.devicePixelRatio||1
+  canvas.width=W*dpr;canvas.height=H*dpr
+  const small=W<700
+  const focus=selected<0?[[-525,-50],[525,390]]:variants.flatMap(v=>route(v,selected).points)
+  const xs=focus.map(p=>p[0]),ys=focus.map(p=>p[1])
+  const bounds=a=>[Math.min(...a),Math.max(...a)]
+  const [l,r]=bounds(xs),[t,b]=bounds(ys)
+  const pad=selected<0?3:small?12:24
+  const z=Math.min((W-26)/(r-l+2*pad),(H-18)/(b-t+2*pad))
+  const X=x=>W/2+(x-(l+r)/2)*z,Y=y=>H/2+(y-(t+b)/2)*z
+  const p=data[variant], g=ctx
+  g.scale(dpr,dpr)
+  function line(points,color,width=1,fill=false){
+    g.beginPath();for(const [x,y] of points)g.lineTo(X(x),Y(y))
+    if(fill){g.closePath();g.fillStyle=color;g.fill()}
+    else{g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+  }
+  for(let x=0;x<W;x+=36){g.fillStyle='#ffffff08';g.fillRect(x,0,1,H)}
+  for(let y=0;y<H;y+=36){g.fillStyle='#ffffff08';g.fillRect(0,y,W,1)}
+  line(p.boundary,'#879777',1,true)
+  g.save()
+  g.clip()
+  for(let x=-500;x<=500;x+=50)line([[x,-60],[x,400]],'#ffffff14')
+  for(let y=0;y<400;y+=50)line([[-540,y],[540,y]],'#ffffff14')
+  g.lineJoin='round'
+  for(const r of p.roads)line(r.points,colors[r.type],r.width*z)
+  g.setLineDash([4*z,3*z])
+  line(p.lane,'#854328',1.1*z)
+  g.restore()
+  g.shadowColor='#081b1a66';g.shadowBlur=3;g.shadowOffsetY=2
+  g.drawImage(topMap,X(-525),Y(-50),1050*z,440*z)
+  const tz=variant==='B'?301:307
+  g.drawImage(tank,X(17),Y(tz-6),12*z,12*z)
+  g.shadowColor='transparent'
+  const font=small?11:14
+  function tag(x,y,name,dy=0,highlight=false){
+    const a=X(x),c=Y(y)
+    g.font='600 '+font+'px "Segoe UI",Arial'
+    const w=g.measureText(name).width+16,h=font+11
+    const xx=Math.max(w/2+6,Math.min(a,W-w/2-6)), yy=Math.max(6+h/2,Math.min(c+dy,H-6-h/2))
+    g.fillStyle=highlight?'#fff3c4':'#102e29f2'
+    g.beginPath();g.roundRect(xx-w/2,yy-h/2,w,h,5);g.fill()
+    g.fillStyle=highlight?'#152f29':'#fff';g.textAlign='center';g.textBaseline='middle'
+    g.fillText(name,xx,yy-1)
+  }
+  if(selected<0){
+    const labels=[[-222,95,'Chỉ huy'],[0,4,'Cửa hầm'],[230,144,'Chợ'],[130,301,'Bãi xe'],[-152,244,'Xóm dân cư'],[391,6,'Trường bắn'],[-385,73,'Vườn ươm'],[-104,147,'Quán rượu'],[0,80,'Quảng trường'],[0,369,'Cổng Nam'],[420,128,'Bến hàng']]
+    for(const [x,y,s] of labels.slice(0,small?4:11))tag(x,y,s,0,s==='Bãi xe')
+  }else{
+    const pts=route(variant,selected).points
+    g.lineJoin='round';g.lineCap='round'
+    for(const [color,width] of [['#173831',9],['#fff9dd',6],['#007965',3]])line(pts,color,width)
+    let ends=[pts[0],pts.at(-1)]
+    const names=[['Sân xe','Hầm'],['Sân xe','Chợ'],['Sân xe','Sau chợ'],['Quảng trường','Trường bắn'],['Quán rượu','Sân xe'],['Sân xe','Cổng Nam']][selected]
+    ends.forEach(([x,y],i)=>{
+      g.beginPath();g.arc(X(x),Y(y),7,0,7);g.fillStyle=i?'#ffca65':'white';g.fill()
+      g.strokeStyle='#14372d';g.lineWidth=3;g.stroke()
+      tag(x,y,names[i],Y(y)<H/2?-26:26,i===1)
+    })
+    if(selected===3)tag(-152.95,87.84,'Chỉ huy',-25)
+    if(selected===5 && !small)tag(23,tz,'Bồn nước',-30)
+  }
+  const length=[100,50,20,10,5].find(n=>z*n<W*.15)
+  g.fillStyle='#f9f6eb';g.fillRect(22,H-19,z*length,3);g.textAlign='left';g.font='bold 12px Segoe UI'
+  g.fillText(length+' stud',22,H-31);g.textAlign='right';g.fillText('↑  BẮC',W-18,22)
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{variant=b.dataset.plan;update()}
+el('#reset').onclick=()=>{selected=-1;update()}
+Promise.all([topMap.decode(),tank.decode()]).then(()=>{update();window.addEventListener('resize',draw);window.ready=true})
+</script></html>

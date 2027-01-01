@@ -1,6 +1,6 @@
 # Sổ tích hợp · 97 mục
 
-**87/97 · [16.01 đạt ngoại tuyến và ảnh C86](../demos/GD4-tich-hop-16.01.md).** Studio Base kiểm tám mẫu trong kho và Trade, hai vòng dùng dữ liệu thử. 15.03 còn chờ điện thoại thật. Mốc game dace5745. Việc kế tiếp là 16.02 · Cụm công trình.
+**87/97 · 16.01 · [So sánh 04, A và B](../design/GD4/quy-hoach-16/So-sanh.html) · [Phiếu và ảnh C86](../demos/GD4-tich-hop-16.01.md).** Tuán duyệt đối chiếu 04 tại f50059e0. Đề xuất B có 30 tuyến, tách lối đi bộ cổng Nam, sửa model trên bản sao. Chờ duyệt hình B trước khi áp dụng. Mã game dace5745, chưa đổi place. 15.03 còn kiểm điện thoại thật. Tiếp theo 16.02 · Cụm công trình.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](../demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](../BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -242,7 +242,7 @@ gd4-sanh-can-cu · gd4-command11 · gd4-quy-hoach · gd4-vien-can-cu
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 16.01 | **Quy hoạch** · Mở bản ngoại tuyến, nhập bố cục cũ. So đường, 32 quầy, 9 luống và bãi xe là điểm trở về duy nhất. | 546c3a99 | 26 đường, 32 quầy, 9 luống, chỉ bãi xe là điểm về | Quy hoạch 04 | Ngoại tuyến | [Phiếu](../demos/GD4-tich-hop-16.01.md) | 546c3a99 | Codex kiểm · CX-043 |
+| 16.01 | **Quy hoạch** · Nhập bố cục cũ. Rà đường, hướng nhìn và model. | f50059e0 | 04 có 26 đường. B có 30, giữ 32 quầy, 9 luống, chỉ bãi xe là điểm về | Quy hoạch 04, bộ xuất 04W | Ngoại tuyến | [Phiếu](../demos/GD4-tich-hop-16.01.md) · [So sánh](../design/GD4/quy-hoach-16/So-sanh.html) | f50059e0 | Tuán duyệt đối chiếu 04 · B chờ xem hình |
 | 16.02 | **Cụm công trình** · So sảnh, chỉ huy, quán rượu, bảo dưỡng và quầy sự kiện với bản duyệt. Ghi cụm còn ở Blender. | Chưa đo | — | — | — | — | — | — |
 | 16.03 | **Vành căn cứ** · Đối chiếu 9 mô-đun GLB và 2 cảnh ghép với V3. Kiểm tra cổng, chòi gác và đường đi khi vào Studio. | Chưa đo | — | — | — | — | — | — |
 | 16.04 | **Màu và mesh** · So với mốc 04W, Team Create v142. Kiểm tra màu sảnh, rau, hoa, mesh thiếu và va chạm khi đi bộ. | Chưa đo | — | — | — | — | — | — |

@@ -1,8 +1,8 @@
-# Tiếp quản Extraction Game · 01/01/2027 · Precision và bộ icon mẫu C
+# Tiếp quản Extraction Game · 01/01/2027 · Quy hoạch Cửa Hầm 16.01 và bản C86
 
-**87/97 · [16.01 đạt ngoại tuyến và ảnh C86](demos/GD4-tich-hop-16.01.md).** Studio Base kiểm tám mẫu trong kho và Trade, hai vòng dùng dữ liệu thử. 15.03 còn chờ điện thoại thật. Mốc game dace5745. Việc kế tiếp là 16.02 · Cụm công trình.
+**87/97 · 16.01 · [So sánh 04, A và B](design/GD4/quy-hoach-16/So-sanh.html) · [Phiếu và ảnh C86](demos/GD4-tich-hop-16.01.md).** Tuán duyệt đối chiếu 04 tại f50059e0. Đề xuất B có 30 tuyến, tách lối đi bộ cổng Nam, sửa model trên bản sao. Chờ duyệt hình B trước khi áp dụng. Mã game dace5745, chưa đổi place. 15.03 còn kiểm điện thoại thật. Tiếp theo 16.02 · Cụm công trình.
 
-**Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Commit bàn giao tiếp theo chỉ sửa tài liệu. Thư mục `extraction-game` đang làm Menu Dev.
+**Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B.html) và [gói 3D](../build/QH16/Cua-Ham-16B.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
 
 ## Bản mở trong Studio
 
