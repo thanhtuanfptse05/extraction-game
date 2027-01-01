@@ -91,10 +91,10 @@ const di = new Uint8Array(n)
   while (q.length) { const k = q.pop(); for (const j of [k - 1, k + 1, k - W, k + W]) { if (j < 0 || j >= n || di[j] || doi[j] || tuong[j] || (nuoc[j] && !cau[j])) continue; if (Math.abs(j % W - k % W) > 1) continue; di[j] = 1; q.push(j) } }
 }
 const mauDiem = []
-for (let z = L.z0 + 6; z < P.khung[3]; z += 12) for (let x = L.x0 + 6; x < P.khung[2]; x += 12) { const k = L.tai(x, z); if (k >= 0 && di[k]) mauDiem.push(k) }
+for (let z = L.z0 + 4; z < P.khung[3]; z += 8) for (let x = L.x0 + 4; x < P.khung[2]; x += 8) { const k = L.tai(x, z); if (k >= 0 && di[k]) mauDiem.push(k) }
 const cheO = () => { const d = new Uint8Array(n); for (let k = 0; k < n; k++) d[k] = che[k] || demChe[k] ? 1 : 0; return Do.khoangCach(d, W, H, L.o) }
 let kc = cheO(), themNap = 0
-const uvNap = []
+const uvNap = [], thieu = []
 for (let i = 0; i < mon.length; i++) if (!song[i] && phuc[i] === 1 && mon[i] && mon[i].b.length) uvNap.push(i)
 for (let lan = 0; lan < 300; lan++) {
   let xa = 0, tai = -1
@@ -104,12 +104,13 @@ for (let lan = 0; lan < 300; lan++) {
   let tot = -1, be = Infinity
   for (const i of uvNap) if (!song[i] && cap[i] < 0) { const d = Math.hypot(P.mon[i][1] - x, P.mon[i][2] - z); if (d < be) { be = d; tot = i } }
   if (tot < 0 || be > nap_xa) { // không còn gì để lại quanh đây: đánh dấu để khỏi lặp
-    mauDiem.splice(mauDiem.indexOf(tai), 1); continue
+    mauDiem.splice(mauDiem.indexOf(tai), 1); thieu.push([x, z, +xa.toFixed(1)]); continue
   }
   for (const i of gan(tot)) { song[i] = 1; bat(i, 1); them.push(i); themNap++ }
   kc = cheO()
 }
 let xa = 0; for (const k of mauDiem) if (kc[k] > xa) xa = kc[k]
+for (const t of thieu) if (t[2] > xa) xa = t[2]
 xay(); tia = tiaVuot()
-fs.writeFileSync(process.argv[3], JSON.stringify({ them, tia_dau: dau, tia_con: tia.map(t => [t[0], t[1], +(Math.atan2(t[3], t[2]) * 180 / Math.PI).toFixed(0), t[4]]), them_nap: themNap, nap_xa_nhat: +xa.toFixed(1) }))
+fs.writeFileSync(process.argv[3], JSON.stringify({ them, tia_dau: dau, tia_con: tia.map(t => [t[0], t[1], +(Math.atan2(t[3], t[2]) * 180 / Math.PI).toFixed(0), t[4]]), them_nap: themNap, nap_thieu: thieu, nap_xa_nhat: +xa.toFixed(1) }))
 console.log(`đường nhìn quá ${NG}: ${dau} -> ${tia.length}; để lại ${them.length} món (${themNap} vì chỗ nấp); xa chỗ nấp nhất ${xa.toFixed(1)}`)

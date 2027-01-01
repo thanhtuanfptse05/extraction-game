@@ -20,6 +20,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import marlow3_dich  # noqa: E402
 RA = os.path.join(HERE, "..", "..", "docs", "design", "map-moi", "ban-2d")
 
 # ---------------------------------------------------------------- luật (TẠM)
@@ -36,6 +38,8 @@ LUAT = dict(
     tram_mon=2,
     lan_trong=6,                   # vật chắn tầm nhìn trên đường chừa một làn từ 6 stud (ngưỡng hành lang), đường rộng thì nửa lòng đường
     so_le=18,                      # hai vật chắn so le cách nhau 18 stud dọc đường
+    linh_nap=12,                   # chỗ lính đứng ngoài trời có vật nấp trong 12 stud (địch tìm chỗ nấp từ 12 stud, Config/Enemies.coverSearchMin)
+    hom_dua=3,                     # hòm ngoài trời đang dựa vào một vật trong 3 stud thì vật đó ở lại
     nap_xa=40,                     # không chỗ đi được nào cách vật che quá 40 stud (chạy 2 giây)
     # rừng
     cay_duong=14,                  # gốc cây cách mép đường từ 14 stud (tán không che đường)
@@ -49,10 +53,13 @@ LUAT = dict(
     da_mep=12,                     # đá cách mép đồi trong 12 stud là viền đồi, giữ
     da_cach=45,                    # mỏm đá đứng riêng ở đất thấp cách nhau từ 45 stud
     # địch
-    vao_dich=180, rut_dich=150,    # điểm vào, điểm rút cách mọi chỗ địch (ngoài khu) từ 180 và 150 stud
-    dich_dich=230,                 # hai chỗ địch ngoài khu cách nhau từ 230 stud
-    dich_khu=150,                  # chỗ địch ngoài khu cách ranh khu từ 150 stud
-    dich_duong=(40, 90),           # trại, hang, nhóm quái cách đường 40 đến 90 stud (Tuán chốt 40 đến 70 cho trại và hang, câu 39)
+    vao_dich=180,                  # điểm vào cách mọi chỗ địch ngoài khu từ 180 stud (tiếng súng to nhất địch nghe được là 180)
+    rut_dich=150,                  # điểm rút cách mọi chỗ địch ngoài khu từ 150 stud (trại rộng 45 + đi tuần 18 + tầm nhìn 60, thêm 27)
+    dich_khu=100,                  # trại, hang, toán cách ranh khu từ 100 stud (45 + tầm nhìn 55)
+    dich_duong=(40, 70),           # trại, hang cách mép đường 40 đến 70 stud (Tuán chốt, câu 39)
+    quai_duong=70, quai_khu=80,    # nhóm quái rừng cách đường từ 70 stud, cách khu từ 80: đi đường gặp lính, rời đường gặp quái
+    cung_loai=0.5,                 # khi rải, hai chỗ cùng loại tính như gần gấp đôi (trại với trại, hang với hang)
+    toan_cau=80,                   # toán trên đường cách đầu cầu từ 80 stud (cầu là chỗ không có lối vòng)
 )
 GIU = set("rail_bed rail_track rail_buffer field_rows crop dock_deck dock_rail dock_post awning gate_sign gate_post gate_farm lily bridge bridge_rail "
           "fence_metal fence_wood fence_tre lamp pole flag_camp sign_board sign_gas well campfire nest bones den_mouth".split())
@@ -254,6 +261,7 @@ def ven_duong(B):
     trong.sort()
     cho = []
     B.cap = {}
+    B.cho_so_le = []
     for k, s, i in trong:
         if cho and cho[-1][0] == k and s - cho[-1][1] < 40:
             cho[-1][2].append(i)
@@ -266,6 +274,7 @@ def ven_duong(B):
         a, b = so_le(B, k, s, ds[:2], ci)
         # cặp nào không còn cắt đường nhìn dài nào thì bước giữ lại sẽ không lấy lại
         B.cap[a], B.cap[b] = b, a
+        B.cho_so_le.append((k, s, a, b))
         B.bo(a, "ven đường: vật chắn trong lòng đường không còn cắt đường nhìn nào", True)
         B.bo(b, "ven đường: vật chắn trong lòng đường không còn cắt đường nhìn nào", True)
     giu = []
@@ -413,6 +422,30 @@ def giu_lai(B, im=False):
     return kq
 
 
+def linh_hom(B):
+    """Món bị bỏ mà đang là chỗ nấp của một chỗ lính đứng ngoài trời (trong 12 stud), hoặc là vật một cái hòm dựa vào (trong 3 stud): để lại."""
+    P, L = B.P, LUAT
+    nap = lambda m: any(c[1] < 1 and c[2] >= 3.4 for c in B.q(m)["chan"])
+    bo = [i for i, m in enumerate(B.mon) if not B.song[i] and B.q(m)["chan"] and B.vi[i] and B.vi[i].startswith("khu:") and "lối cửa" not in B.vi[i]]
+    if not bo:
+        return
+    for nhom, xa, loc, vi in (("linh", L["linh_nap"], nap, "để lại: chỗ nấp của một chỗ lính đứng"), ("hom", L["hom_dua"], lambda m: True, "để lại: vật có hòm dựa vào")):
+        for i, m in enumerate(B.mon):
+            if B.q(m)["nhom"] != nhom or P["cum"][m[5]]["loai"] != "khu" or B.phong.contains(Point(m[1], m[2])):
+                continue
+            h = Point(m[1], m[2]) if nhom == "linh" else B.hinh[i]
+            gan = [j for j in range(len(B.mon)) if j != i and B.q(B.mon[j])["chan"] and B.q(B.mon[j])["nhom"] != "hom" and loc(B.mon[j])
+                   and abs(B.mon[j][1] - m[1]) < 40 and abs(B.mon[j][2] - m[2]) < 40 and B.hinh[j].distance(h) <= xa]
+            if not gan or any(B.song[j] for j in gan):
+                continue
+            ung = [j for j in gan if j in bo]
+            if ung:
+                j = min(ung, key=lambda j: B.hinh[j].distance(h))
+                B.song[j] = True
+                B.ly_do[B.vi[j]] -= 1
+                B.ly_do[vi] += 1
+
+
 def cat_tia(B):
     """Đường nhìn dài còn sót sau bước giữ lại: đặt một mỏm đá chắn ngang ở chỗ đất trống gần giữa tia; tia chạy trong lòng đường thì đặt cặp so le."""
     P, L = B.P, LUAT
@@ -421,6 +454,7 @@ def cat_tia(B):
     khu = unary_union([k for k in B.khu if k is not None])
     vr = [Point(d["x"], d["z"]) for d in P["diem"] if d["loai"] in ("vao", "rut")]
     cua = unary_union([LineString([c["a"], c["b"]]).buffer(L["loi_cua"]) for c in P["cua"]])
+    dich = unary_union([Point(m[1], m[2]) for m in B.mon if B.q(m)["nhom"] in ("linh", "quai", "hom")]).buffer(4)  # không đặt đá lên chỗ lính, quái, hòm
     for vong_lap in range(40):
         if not B.tia_con:
             return
@@ -433,7 +467,7 @@ def cat_tia(B):
             px, pz = x + c * t, z + s * t
             m = ["rock_c", round(px, 1), round(pz, 1), round((a + 90) % 360, 1), 0.0, ci_r]
             h = B.khoi(m)
-            if not B.thap.contains(h) or h.distance(B.duong) < 1.5 or khu.distance(h) < 6 or cua.intersects(h) or min(p.distance(h) for p in vr) < 40:
+            if not B.thap.contains(h) or h.distance(B.duong) < 1.5 or khu.distance(h) < 6 or cua.intersects(h) or dich.intersects(h) or min(p.distance(h) for p in vr) < 40:
                 continue
             if any(B.hinh[song[j]].distance(h) < 3 for j in tr.query(h.buffer(3))):
                 continue
@@ -452,9 +486,46 @@ def cat_tia(B):
             B.tia_sot = getattr(B, "tia_sot", []) + [[x, z, a, r]]
             B.tia_con = [q for q in B.tia_con if q != [x, z, a, r]]
             continue
+        if not hasattr(B, "phuc_goc"):
+            B.phuc_goc = list(B.phuc)
         for i in range(len(B.phuc)):
             B.phuc[i] = 0
         giu_lai(B, im=True)
+
+
+def nap_bu(B):
+    """Sau mọi bước: chỗ nào còn xa vật che quá ngưỡng thì để lại món đã bỏ gần đó; không có món nào thì đặt một mỏm đá."""
+    P, L = B.P, LUAT
+    goc = getattr(B, "phuc_goc", B.phuc)
+    for i in range(len(goc)):
+        B.phuc[i] = goc[i] if not B.song[i] and i not in B.cap else 0
+    khu = unary_union([k for k in B.khu if k is not None])
+    cua = unary_union([LineString([c["a"], c["b"]]).buffer(L["loi_cua"]) for c in P["cua"]])
+    dich = unary_union([Point(m[1], m[2]) for m in B.mon if B.q(m)["nhom"] in ("linh", "quai", "hom")]).buffer(4)
+    ci_r = next(i for i, c in enumerate(P["cum"]) if c["ma"] == "R1")
+    for lan in range(6):
+        kq = giu_lai(B, im=True)
+        if not kq["nap_thieu"]:
+            break
+        song = [i for i in range(len(B.mon)) if B.song[i] and B.q(B.mon[i])["chan"]]
+        tr = STRtree([B.hinh[i] for i in song])
+        dat = []
+        for x, z, xa in sorted(kq["nap_thieu"], key=lambda t: -t[2]):
+            if any(math.hypot(x - a, z - b) < L["nap_xa"] for a, b in dat):
+                continue
+            for r, g in sorted(((r, g) for r in range(0, 21, 4) for g in range(0, 360, 45)), key=lambda q: q[0]):
+                m = ["rock_c", round(x + r * math.cos(math.radians(g)), 1), round(z + r * math.sin(math.radians(g)), 1), float((lan * 37 + g) % 180), 0.0, ci_r]
+                h = B.khoi(m)
+                if not B.thap.contains(h) or h.distance(B.duong) < 2 or khu.distance(h) < 6 or cua.intersects(h) or dich.intersects(h):
+                    continue
+                if any(B.hinh[song[j]].distance(h) < 3 for j in tr.query(h.buffer(3))):
+                    continue
+                B.them(*m[:4], ci_r, "chỗ nấp: thêm mỏm đá ở chỗ xa vật che quá ngưỡng (thêm)")
+                dat.append((x, z))
+                break
+        if not dat:
+            break
+    print("xa chỗ nấp nhất sau khi bù:", kq["nap_xa_nhat"], "còn thiếu", len(kq["nap_thieu"]))
 
 
 # ---------------------------------------------------------------- ghi
@@ -473,10 +544,15 @@ def main(nhat_ky=None):
     B = Ban(doc("ho-marlow.json"))
     san_khu(B)
     ven_duong(B)
+    B.so_le = so_le
+    marlow3_dich.dat_lai(B, LUAT)
     rung(B)
     da(B)
     giu_lai(B)
+    linh_hom(B)
     cat_tia(B)
+    nap_bu(B)
+    marlow3_dich.cho_dung(B)
     print('đường nhìn dài còn lại:', len(B.tia_con), getattr(B, 'tia_sot', []))
     bui_co(B)
     P = ghi(B)
