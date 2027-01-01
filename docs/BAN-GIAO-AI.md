@@ -2,6 +2,15 @@
 
 **01/01/2027 · 96/97 mục đạt (99,0%) · Việc còn mở trong sổ là [15.03 trên điện thoại thật](demos/GD4-tich-hop-15.03.md).** Đã kiểm xong nhóm 16, nhóm 17 và [lượt F cục bộ](demos/GD4-tich-hop-F.md). Chưa nghiệm thu phát hành, chưa merge hoặc publish bản này.
 
+## Cập nhật sau đợt rà soát 01/01/2027
+
+Phần này mới hơn mọi chỗ khác trong tệp. Các mục bên dưới giữ nguyên như Codex bàn giao, trừ vài câu đã sửa cho khớp.
+
+- **Vai trò.** Bên nào đang mở thì làm chính; Claude và Codex cùng theo một bộ luật ở [AGENTS.md](../AGENTS.md) (D-173). Ai đang giữ việc gì ghi ở đầu [TIEN-DO.md](TIEN-DO.md).
+- **GitHub.** Nhánh `codex/tiep-quan-gd4-tich-hop` đã được push kèm tệp LFS, có một PR tổng vào `main` chờ Tuán merge. PR 183 đến 192 đã đóng kèm ghi chú. Trên máy cần `git pull` (chỉ tua tới) để lấy các commit tài liệu của đợt rà soát.
+- **Quyết định.** Sổ CX đã đóng. Mọi quyết định thiết kế trong sổ đã có mã D-139 đến D-172 ở [nhật ký](design/nhat-ky-quyet-dinh.md), nay là bản gốc cùng [bản thiết kế hợp nhất](design/thiet-ke-hop-nhat.md). Quyết định mới ghi thẳng vào nhật ký.
+- **Lỗi và chỗ lệch.** Một lỗi P0 ở trao đổi quán rượu, bốn P2, ba P3 và tám chỗ game khác thiết kế: [kết quả rà soát](soat-du-an-2027-01-01.md). Chưa sửa.
+
 ## Bắt đầu phiên mới
 
 Làm việc bằng tiếng Việt. [Đoạn nhắn mẫu](PROMPT-TIEP-TUC.md) là đủ để tiếp quản. Tự đọc hồ sơ trên máy, không cần lịch sử hội thoại cũ. Nếu Tuán chỉ gửi đoạn đó, hãy thực hiện ba việc dưới đây rồi báo ngắn và chờ lời giao tiếp theo.
@@ -11,7 +20,7 @@ Làm việc bằng tiếng Việt. [Đoạn nhắn mẫu](PROMPT-TIEP-TUC.md) l�
 3. **Báo lại cho Tuán** thư mục và mốc vừa xác minh, tiến độ thực tế, phần đã thử, phần chưa đo, tệp nào thiếu và việc nên làm tiếp. Chỉ sửa game, dựng bản hoặc mở Play khi được giao việc cần các bước này. Nếu tin nhắn có cả việc cụ thể, tiếp tục việc được giao sau khi đọc.
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop'
+Set-Location -LiteralPath "$env:USERPROFILE\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop"
 git rev-parse --show-toplevel
 git status --short --branch
 git log -12 --oneline
@@ -31,9 +40,9 @@ Các liên kết bên dưới trỏ tới tài liệu trên máy. Số liệu �
 
 | Thứ tự | Đọc và đối chiếu |
 |---|---|
-| 1 · Quy định | [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [phân quyền](OWNERSHIP.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml). Codex làm chính toàn bộ dự án từ 26/12/2026. Đọc phần cập nhật vai trò trước phần phân công cũ. |
+| 1 · Quy định | [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [phân quyền](OWNERSHIP.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml). Luật chung nằm ở AGENTS.md; từ 01/01/2027 bên nào đang mở thì làm chính (D-173). |
 | 2 · Tiến độ thực hiện | [Bảng tích hợp và các việc tồn đọng](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [task dự án](TASKS.md), [kiểm xuyên suốt F](demos/GD4-tich-hop-F.md). Đọc [lịch sử từ 26/12](LICH-SU-CODEX.md), tra các phiếu gốc và bằng chứng theo từng mã. |
-| 3 · Kế hoạch và luật chơi | [Kế hoạch triển khai](ke-hoach-trien-khai.md), [thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [nhật ký quyết định](design/nhat-ky-quyet-dinh.md), [quyết định mới](design/quyet-dinh-moi.md) kể cả cuối tệp. Chú ý CX-043, CX-049, CX-053, CX-056–057, CX-059 đến các quyết định C86, phương án B và lệnh tiếp tục toàn bộ. Khi bản hợp nhất lệch Nhật ký, theo Nhật ký và kiểm thêm các quyết định mới thay thế. |
+| 3 · Kế hoạch và luật chơi | [Kế hoạch triển khai](ke-hoach-trien-khai.md), [thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-173), [sổ CX đã đóng](design/quyet-dinh-moi.md) để tra lời gốc. Chú ý CX-043, CX-049, CX-053, CX-056–057, CX-059 đến các quyết định C86, phương án B và lệnh tiếp tục toàn bộ. Khi bản hợp nhất lệch Nhật ký, theo Nhật ký và kiểm thêm các quyết định mới thay thế. |
 | 4 · Việc còn mở | [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [CX-067–072](demos/GD4-tich-hop-15.03-UI.md), các mốc giao diện bên dưới và [kiểm C86 trên PC](demos/GD4-tich-hop-16.01.md). Đọc riêng các phiếu Dev bên dưới để biết cần người, thiết bị và quyền gì. |
 | 5 · Bản đã ghép | Đọc các phiếu 16.01–16.04 và 17.01–17.06 trong bảng kết quả bên dưới. Xem [hai place](places.md), [căn cứ](base-map.md), [dữ liệu](data.md), [giao dịch](transactions.md), [bản dịch](localization.md) và [hướng dẫn dựng 16B](../tools/base16/README.md). |
 | 6 · Trước khi nhận việc mới | Tra [mẫu phiếu](demos/_TEMPLATE.md), [mẫu task](tasks/_TEMPLATE.md), thiết kế và phạm vi của việc được giao. Dùng `roblox-task-execution` và quy trình đúng miền theo cấu hình. Với UI dùng `roblox-interface-design`, khi kiểm dùng `roblox-game-testing`, map dùng `roblox-map-production`, model dùng `roblox-3d-modeling` và ưu tiên `local-asset-3d` khi dựng hoặc đo theo ảnh. |
@@ -145,10 +154,10 @@ A và B đã kiểm kê 35 thư mục làm việc, lập bản nền, thử ph�
 ## Quy tắc làm tiếp
 
 - Khi Tuán giao làm tiếp, bám phạm vi mới nhất và nhịp làm liên tục theo CX-043. Nếu nhận “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Phân biệt Tuán trực tiếp duyệt với Codex kiểm theo ủy quyền. Giữ hai cổng duyệt. UI và model cần bản vẽ đã được duyệt. Không tự đổi luật. Hỏi từng câu khi cần Tuán quyết định. Hai lần sửa cùng lỗi chưa đạt thì dừng phân tích và báo.
-- Trước khi sửa, chạy `git fetch origin`, kiểm nhánh, PR và phần phiên khác giữ. Dùng CodeGraph trước khi tra mã nếu chính thư mục gốc có `.codegraph/`. Không reset, rebase hoặc ghi đè thay đổi của người khác. Chỉ Tuán merge. Không tự push, force push, publish, xóa place hay dữ liệu. Giữ nguyên `assets/maps/` cùng các vùng cấm trong AGENTS.md.
+- Trước khi sửa, chạy `git fetch origin`, kiểm nhánh, PR và phần phiên khác giữ. Dùng CodeGraph trước khi tra mã nếu chính thư mục gốc có `.codegraph/`. Không reset, rebase hoặc ghi đè thay đổi của người khác. Chỉ Tuán merge. Không force push, publish, xóa place hay dữ liệu. Chỉ push nhánh của việc Tuán đã giao, để mở PR. Giữ nguyên `assets/maps/` cùng các vùng cấm trong AGENTS.md.
 - Giữ giao dịch do máy chủ xử lý, tương thích hồ sơ cũ, ngôn ngữ mặc định tiếng Anh, khóa EN/VI và hỗ trợ đổi ngôn ngữ. Không đưa lại vật phẩm demo. CX-053 dùng danh mục GĐ4, hàng cơ bản không khóa theo quan hệ. Giữ luật quà và viện trợ CX-049. Kỹ năng có 3 nhánh, phí hoàn TẠM 200 mỗi điểm tại căn cứ. Bàn Chế Tạo cấp 3 còn khóa theo 05.03.
 - CX-056 thay phần NPC gục của CX-027-HX. NPC chết thành hòm ngay. Chỉ người chơi còn đồng đội đứng mới có thể gục. CX-027 về tiêu hao vẫn riêng.
-- Ghi nguyên lời quyết định mới vào [sổ quyết định](design/quyet-dinh-moi.md). Sau mỗi bước cập nhật phiếu, bằng chứng, lỗi, mốc quay lại, sổ 97 mục, hai bảng tiến độ và đầu tệp này trong cùng commit. Sao lưu, kiểm `git bundle verify`, SHA-256 và LFS.
+- Ghi quyết định mới, kèm nguyên lời ngắn của Tuán, thành một dòng D trong [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) và sửa [bản thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) cho khớp. Sau mỗi bước cập nhật phiếu, bằng chứng, lỗi, mốc quay lại, sổ 97 mục, hai bảng tiến độ và đầu tệp này trong cùng commit. Sao lưu, kiểm `git bundle verify`, SHA-256 và LFS.
 
 ### Khi cần dựng hoặc thử lại
 

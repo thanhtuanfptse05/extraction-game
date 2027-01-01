@@ -2,7 +2,7 @@
 
 **Cập nhật ngày 01/01/2027 · 96/97 mục tích hợp.** Tuán duyệt lộ trình gốc ngày 19/12/2026. Bản 26/12 đã bỏ ban đêm và đẩy sớm map, model. Lần cập nhật này đối chiếu tiến độ Codex từ 26/12 đến sau F, gồm phần làm song song trên các nhánh riêng.
 
-[Tiến độ hôm nay](TIEN-DO.md) · [Task theo giai đoạn và 97 phiếu](TASKS.md) · [Các nhánh và mốc nguồn](LICH-SU-CODEX.md) · [Sổ quyết định](design/quyet-dinh-moi.md) · [Bàn giao](BAN-GIAO-AI.md)
+[Tiến độ hôm nay](TIEN-DO.md) · [Task theo giai đoạn và 97 phiếu](TASKS.md) · [Các nhánh và mốc nguồn](LICH-SU-CODEX.md) · [Nhật ký quyết định](design/nhat-ky-quyet-dinh.md) · [Sổ CX đã đóng](design/quyet-dinh-moi.md) · [Bàn giao](BAN-GIAO-AI.md) · [Rà soát 01/01](soat-du-an-2027-01-01.md)
 
 ## Đối chiếu kế hoạch với bản đang có
 

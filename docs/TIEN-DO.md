@@ -2,16 +2,42 @@
 
 **96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
 
-**Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
+**Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [luật chung](../AGENTS.md) và [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
+
+## Ai đang giữ việc gì
+
+Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một việc (D-173). Nhận việc thì thêm một dòng; xong hoặc dừng thì xóa dòng và ghi trạng thái ở dưới.
+
+| Việc | Bên giữ | Nhánh | Từ ngày |
+|---|---|---|---|
+| Chưa có việc nào đang mở | | | |
+
+- **01/01/2027.** Nhánh `codex/tiep-quan-gd4-tich-hop` đã ở GitHub kèm tệp LFS. Một PR tổng vào `main` đang chờ Tuán duyệt và merge; PR 183 đến 192 đã đóng kèm ghi chú. Sau khi PR tổng vào `main`, việc mới mở nhánh mới từ `main`.
+- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-173; sổ CX đã đóng.
+
+## Lỗi đang mở và chỗ lệch chờ Tuán chọn
+
+Chi tiết, cách tái hiện và bảng chọn ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Chưa lỗi nào được sửa.
+
+| Mức | Lỗi |
+|---|---|
+| **P0** | Trao đổi ở quán rượu: hồ sơ của người thứ hai không được ghi ngay khi chốt, rời game trong 10 giây thì mất món vừa nhận. Còn P0 thì không sang giai đoạn mới. |
+| P2 | Đồ mác khóa lọt vào hòm xác người chơi ở PvP. |
+| P2 | Thoát game giữa trận PvP không để lại hòm xác, không ghi nhật ký mất đồ. |
+| P2 | Chuyển hồ sơ v3 sang v4 bỏ sót món trên giá treo bộ đồ. |
+| P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
+| P3 | Ba điểm nhỏ về lệnh khóa kẻ gian lận, lịch sử trao đổi và thứ tự lưu khi chết. |
+
+Tám chỗ game đang khác thiết kế (L1 đến L8) chờ Tuán chọn sửa bên nào: rương 15 và 30 ô, hòm cấp 4 và 5 trên map, cấp phòng cho bàn cấp 2, vật liệu nâng giường, XP hạ Đầu đàn, giao diện nâng phòng và sửa giáp, gói mở rộng phòng bằng Robux, 12 mã chưa có nguồn.
 
 ## Tiếp quản từ ngày 26/12
 
-**Cập nhật 01/01/2027, giờ Việt Nam.** Tuán duyệt và merge. Codex làm chính toàn dự án. Làm việc ở `extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Thư mục `extraction-game` bên cạnh giữ bản Menu DEV V2 cục bộ. Không chuyển việc sang bản đó khi đọc bàn giao.
+**Cập nhật 01/01/2027, giờ Việt Nam.** Tuán duyệt và merge. Từ 26/12 đến 01/01 Codex làm chính toàn dự án; từ 01/01/2027 bên nào đang mở thì làm chính (D-173). Trên máy TJOL làm việc ở `extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Thư mục `extraction-game` bên cạnh giữ bản Menu DEV V2 cục bộ. Không chuyển việc sang bản đó khi đọc bàn giao.
 
 | Cần biết | Nguồn hiện hành |
 |---|---|
 | Từ khi Codex tiếp quản đã làm gì | [Tổng hợp từ 26/12](LICH-SU-CODEX.md), gồm việc cục bộ, 12 nhánh cơ chế, mỹ thuật, bản thay thế, 232 commit đến `15e5fabb` |
-| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md) và [quyết định của Tuán](design/quyet-dinh-moi.md) |
+| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-173) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
 | Kết quả từng ca | [17 nhóm](TIEN-DO-TICH-HOP.md#tiến-độ-theo-thứ-tự-tích-hợp), [sổ 97 mục](tasks/GD4-tich-hop.md), [tra từng phiếu](TASKS.md#tra-từng-phiếu-trong-17-nhóm) |
 | Bản để mở và cách phục hồi | [Hướng dẫn bàn giao](BAN-GIAO-AI.md), [quy trình dựng 16B](../tools/base16/README.md), [chuỗi sao lưu](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
 
