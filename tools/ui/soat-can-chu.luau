@@ -28,6 +28,17 @@ local function boxOf(o)
 	end
 	return nil
 end
+local function scaleOf(o)
+	local k = 1
+	while o and o ~= gui do
+		local own = o:FindFirstChildOfClass("UIScale")
+		if own then
+			k *= own.Scale
+		end
+		o = o.Parent
+	end
+	return k
+end
 -- Trong khung chỉ có một dòng chữ, không có hình hay khung màu khác cỡ đáng kể.
 local function alone(box, label)
 	for _, d in box:GetDescendants() do
@@ -52,8 +63,10 @@ for _, label in gui:GetDescendants() do
 			local pad = label:FindFirstChildOfClass("UIPadding")
 			local l, r, t, b = 0, 0, 0, 0
 			if pad then
-				l, r, t, b =
-					pad.PaddingLeft.Offset, pad.PaddingRight.Offset, pad.PaddingTop.Offset, pad.PaddingBottom.Offset
+				-- TextBounds và AbsoluteSize đã nhân UIScale, đệm thì chưa.
+				local k = scaleOf(label)
+				l, r = pad.PaddingLeft.Offset * k, pad.PaddingRight.Offset * k
+				t, b = pad.PaddingTop.Offset * k, pad.PaddingBottom.Offset * k
 			end
 			local p, s, tb = label.AbsolutePosition, label.AbsoluteSize, label.TextBounds
 			local x = p.X + l + (s.X - l - r - tb.X) * ALIGN[label.TextXAlignment.Name] + tb.X / 2

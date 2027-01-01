@@ -386,17 +386,24 @@ function Compact.render(
 		local title = if crafting or view.level >= 3
 			then tr("title", { name = bench, n = view.level })
 			else tr("upgrade_title", { name = bench, from = view.level, to = view.level + 1 })
-		kit.text(
-			canvas,
-			title,
-			left + 2,
-			BUTTON_Y,
-			(if crafting then 330 else 676) - left,
-			BUTTON_H,
-			18,
-			true,
-			P.TextLight
-		)
+		local w = (if crafting then 330 else 676) - left
+		if crafting and gap > 0 then
+			-- Hàng tiêu đề bị nút Roblox chiếm bớt: tên bàn một dòng, cấp bàn một dòng.
+			kit.text(canvas, bench, left + 2, BUTTON_Y - 1, w, 22, 17, true, P.TextLight)
+			kit.text(
+				canvas,
+				tr("level", { n = view.level }),
+				left + 2,
+				BUTTON_Y + 21,
+				w,
+				17,
+				13,
+				false,
+				P.TextMutedLight
+			)
+		else
+			kit.text(canvas, title, left + 2, BUTTON_Y, w, BUTTON_H, 18, true, P.TextLight)
+		end
 	end
 	if not crafting then
 		upgrade(kit, canvas, view, state, act)

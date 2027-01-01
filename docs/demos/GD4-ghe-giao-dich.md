@@ -75,4 +75,7 @@ Lời Tuán: “khi mở bảng trong phòng thì nó bị đẩy nút ra bảng
 - Nhắc bấm theo đúng ngôn ngữ đang chọn.
 - Bảng chế và nâng bàn trên điện thoại: bố cục mới theo [bản vẽ](../design/GD4/GD4-che-tao-dien-thoai.png), Tuán duyệt trên thẻ 21:20 “Duyệt, làm luôn” (D-182).
 
+- Chữ căn giữa (Tuán, 21:41: “tất cả các nút, thanh hiển thị chữ hay gì thì cũng phải căn chỉnh giữa trên dưới, trái phải”): chữ trong mọi ô phím (F, M, B, T...) nằm đúng giữa ô. Soát bằng `tools/ui/soat-can-chu.luau`.
+- Điện thoại: tiêu đề bảng nhiệm vụ, sổ nhiệm vụ, giao dịch, chữa trị, cửa hàng và bàn chế không còn nằm dưới nút của Roblox.
+
 Cách xem: vào phòng riêng, mở lần lượt thang máy, bàn chế, giường, giá treo và chế độ Xây dựng, trên máy tính rồi trên điện thoại. Không nút nào bị cắt, không bảng nào đè nút khác.
