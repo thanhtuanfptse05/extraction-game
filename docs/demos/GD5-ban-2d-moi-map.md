@@ -101,6 +101,11 @@ Hai ảnh mẫu vẽ từ dữ liệu dựng map trong repo (`tools/map-rework`)
 
 Các tỉ lệ ghé phụ thuộc giả định: ưu tiên nơi nhiều hòm, hòm cấp cao và ít phải vòng, chưa tính nhiệm vụ và sức mạnh địch. Chúng chỉ ra chỗ nên xem, chưa phải kết luận map sai.
 
+## Bổ sung theo lời Tuán (01/01/2027, tối)
+
+- “xóa các bản dư thừa đi, nó chỉ có 2 bản chính là Sảnh game và Hồ marlow thôi.” Bàn bỏ ba tab phương án 01, 02, 03 của Cửa Hầm. Bàn quy hoạch cũ trên máy giữ nguyên.
+- “chả cần nút gửi hay gì đâu, chỉ cần mỗi khi tôi gửi [đường dẫn bàn 2D] và codex hay anti nó chỉnh sửa ở cái đấy mà lưu lại tất cả ai truy cập vào đều thấy thay đổi thế là đc.” Bàn nằm trong thư mục `Ban-2D` trên máy, đọc thay đổi từ `thay-doi.js` cạnh nó. Đầu tệp HTML chỉ đường cho AI tới `HUONG-DAN-AI.md`.
+
 ## File sẽ sửa
 
 - `tools/ban-2d/`: bàn quy hoạch chung, bộ phân tích, script đọc Studio, test
@@ -132,6 +137,7 @@ Không đụng `src/` và `assets/maps/`.
 - [x] Mỗi cảnh báo bấm vào được, có số đo, có ngưỡng và ghi ngưỡng từ đâu
 - [x] Kết quả mô phỏng chạy lại ra đúng như cũ và luôn kèm giả định
 - [x] Bản lưu cũ của bàn Cửa Hầm vẫn nhập được
+- [x] Ghi vào `thay-doi.js` thì máy đang mở và máy mở lần đầu đều thấy cùng một bố cục ở cả hai map; lưu từ trang không làm mất dòng của người khác; dòng sai thì báo đúng dòng
 - [ ] CI xanh
 
 ## Nguồn

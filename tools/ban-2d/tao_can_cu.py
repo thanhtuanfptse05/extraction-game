@@ -134,7 +134,7 @@ def main(ban, doc):
             moc.append(dict(ten=mau[m[0]]["ten"], x=m[1], z=m[2] if m[2] > 0 and m[0] not in ("shelter", "range04") else 1, cao=mau[m[0]]["cao"], mon=i, chinh=m[0] != "tower"))
     b = np.array(plan["boundary"])
     ra = dict(
-        phien_ban=1, ma="can-cu", ten="Căn cứ Cửa Hầm", vai="can-cu", goc_map="BaseMap",
+        phien_ban=1, ma="can-cu", ten="Sảnh game (căn cứ Cửa Hầm)", vai="can-cu", goc_map="BaseMap",
         khung=[int(b[:, 0].min()) - 12, -262, int(b[:, 0].max()) + 12, int(b[:, 1].max()) + 12], san=0, o=0.5, nguoi=NGUOI, goc=[0, 50],
         mau=mau, cum=cum, mon=mon, khoi=chan, nen=nen, neo=neo, ranh=tron(plan["boundary"], 2),
         vung=[tron([v for q in plan["boundary"] for v in q], 2), *([v for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)) for v in (x, z)] for x0, z0, x1, z1 in TRONG_NHA)],

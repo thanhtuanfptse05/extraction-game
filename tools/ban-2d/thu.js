@@ -165,3 +165,51 @@ test('so với Studio: bắt được món bị dời, xoay, đổi cỡ, xóa v
   A.deepEqual(k.thieu.map(q => q.mon), [4]); A.deepEqual(k.thua.map(q => q.ten).sort(), ['la', 'xe'])
   A.throws(() => so(P, { goc: 'Khác', khoi: [] }))
 })
+
+const PA = require('./phuong_an.js')
+const nhoP = () => ({
+  ma: 'thu', ten: 'Map thử', vai: 'tran', khung: [0, 0, 200, 100], san: 0, o: 0.5, nguoi: NG,
+  mau: { xe: { khung: [-4, -2, 4, 2], cao: 3, nhom: 'do', chan: [[[-4, -2, 4, -2, 4, 2, -4, 2], 0, 3]] } },
+  cum: [{ ma: 'K1', ten: 'Khu một', loai: 'khu', vung: [[90, 40, 130, 40, 130, 60, 90, 60]] }, { ma: 'K2', ten: 'Khu hai', loai: 'khu' }],
+  mon: [['xe', 20, 20, 0, 0, 1], ['xe', 40, 20, 90, 0, 1], ['xe', 100, 50, 0, 0, 0], ['xe', 120, 50, 0, 0, 0]],
+  cua: [{ ten: 'K1 Kho', a: [100, 45], b: [106, 45] }], phong: [{ ten: 'K1 Kho / Kho', vong: [94, 44, 126, 44, 126, 56, 94, 56] }],
+  diem: [{ ma: 'K1', ten: 'Khu một', loai: 'khu', x: 110, z: 50, hom: [[100, 52, 1]], linh: [[30, 30]] }], moc: [{ ten: 'Khu một', x: 110, z: 50, cao: 20 }], nuoc: [[[150, 0], [200, 0], [200, 100], [150, 100]]],
+})
+const pa = (P, ...sua) => ({ place: 'thu', ban: PA.dau(P), sua })
+
+test('phương án: dời, xoay nhóm, xóa, thêm ra đúng tọa độ tính tay', () => {
+  const P = nhoP(), k = PA.apDung(P, pa(P, { mon: 0, x: 25, goc: -10 }, { mon: [2, 3], dz: 5, xoay: 90 }, { xoa: [1] }, { them: ['xe', 60, 70, 45] }))
+  A.deepEqual(k.P.mon.map(m => m.slice(0, 4)), [['xe', 25, 20, 350], ['xe', 110, 45, 90], ['xe', 110, 65, 90], ['xe', 60, 70, 45]])
+  A.deepEqual(k.so, [0, 2, 3, -1]); A.deepEqual(P.mon, nhoP().mon, 'bản gốc không đổi')
+})
+
+test('phương án: dời cụm hay nhà thì cửa, phòng, hòm, mốc đi theo; khu khác đứng yên', () => {
+  const P = nhoP()
+  for (const s of [{ cum: 'K1', dx: 10 }, { nha: 'K1 Kho', dx: 10 }]) {
+    const Q = PA.apDung(P, pa(P, s)).P
+    A.deepEqual(Q.mon.map(m => m[1]), [20, 40, 110, 130]); A.deepEqual(Q.cua[0].a, [110, 45]); A.equal(Q.phong[0].vong[0], 104); A.equal(Q.diem[0].hom[0][0], 110)
+  }
+  const Q = PA.apDung(P, pa(P, { cum: 'K1', dx: 10 })).P
+  A.equal(Q.diem[0].x, 120); A.equal(Q.moc[0].x, 120); A.equal(Q.cum[0].vung[0][0], 100)
+})
+
+test('phương án: báo món chạm nhau và rơi xuống nước, không báo cặp đã chạm sẵn', () => {
+  const P = nhoP(), c = (...s) => PA.vaCham(PA.apDung(P, pa(P, ...s)), P)
+  A.deepEqual(c({ mon: 0, x: 34.2 }).map(v => v.voi), [1]); A.equal(c({ mon: 0, x: 33.9 }).length, 0, 'kề nhau thì không báo')
+  A.deepEqual(c({ mon: 0, x: 170 }).map(v => v.ten_voi), ['nước'])
+  P.mon[1][1] = 23; A.equal(c({ mon: 0, dx: 0.5 }).length, 0)
+})
+
+test('phương án: sai bản dữ liệu, sai số món, sai kiểu thì dừng và nói rõ', () => {
+  const P = nhoP()
+  A.throws(() => PA.apDung(P, { place: 'thu', ban: 'x', sua: [{ xoa: 1 }] }), /bản dữ liệu/)
+  A.throws(() => PA.apDung(P, pa(P, { mon: 99, dx: 1 })), /Dòng 1.*món số 99/); A.throws(() => PA.apDung(P, pa(P, { mon: [0, 1], x: 5 })), /nhiều món/)
+  A.throws(() => PA.apDung(P, pa(P, { xoa: 1 }, { mon: 1, dx: 1 })), /đã xóa/); A.throws(() => PA.apDung(P, pa(P, { mon: 0, dx: '5' })), /phải là số/); A.throws(() => PA.apDung(P, pa(P, { them: ['la', 1, 1] })), /không có mẫu/)
+})
+
+test('thay-doi.js: ghi một map thì phần chữ đầu tệp và map kia còn nguyên, đọc lại ra đúng', () => {
+  const chu = require('fs').readFileSync(require('path').join(__dirname, 'thay-doi.js'), 'utf8')
+  const a = PA.ghiTep(chu, 'ho-marlow', 'x', [{ mon: 1, dx: 2, ghi: 'thử "ngoặc"' }]), b = PA.ghiTep(a, 'can-cu', 'y', [{ xoa: [3] }])
+  A.equal(b.slice(0, b.indexOf('window.')), chu.slice(0, chu.indexOf('window.')))
+  A.deepEqual(PA.docTep(b), { 'can-cu': { ban: 'y', sua: [{ xoa: [3] }] }, 'ho-marlow': { ban: 'x', sua: [{ mon: 1, dx: 2, ghi: 'thử "ngoặc"' }] } })
+})

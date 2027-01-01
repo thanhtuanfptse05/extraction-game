@@ -14,7 +14,7 @@
 
   // ---------- khung trang
   const dau = document.querySelector('header')
-  $sp('<div id="bdPlace" role="group" aria-label="Chọn place"><button data-ma="can-cu">Cửa Hầm</button><button data-ma="ho-marlow">Hồ Marlow</button></div>', dau, dau.querySelector('nav'))
+  $sp('<div id="bdPlace" role="group" aria-label="Chọn place"><button data-ma="can-cu">Sảnh game</button><button data-ma="ho-marlow">Hồ Marlow</button></div>', dau, dau.querySelector('nav'))
   const nutPT = $sp('<button id="bdPT" title="Đo bố cục: lối đi, dòng người, độ lộ, so với Studio">Phân tích</button>', el('toolbar'))
   const panel = $sp('<aside id="bdPanel"></aside>', document.querySelector('main'))
   const main2 = $sp(`<main id="bdMain"><section id="bdWork"><div id="bdTools"><button id="bdXem" class="on">Xem</button><button id="bdRule">Đo</button><i></i><button id="bdTen" class="on">Tên</button><button id="bdCay" class="on">Cây đá</button><button id="bdFit">Vừa khung</button></div>
@@ -74,9 +74,11 @@
 
   // ---------- căn cứ: vẽ đè lên bàn cũ, đo lại khi bố cục đổi
   const ve0 = window.draw, moi0 = window.refresh
+  let soatLuu = () => {} // gán thật ở phần tệp dùng chung
   window.draw = function () { ve0(); if (ma === 'can-cu' && pt && tab === 3) veLop(ctx, p => screen(p), view().z) }
-  window.refresh = function (d) { moi0(d); if (d !== false) hen() }
+  window.refresh = function (d) { moi0(d); if (d !== false) { hen(); soatLuu() } }
   const P0 = KHO['can-cu'].P
+  for (const i of [0, 1, 2]) plans[i] = initial(0) // bàn gốc còn ba mặt bằng thử, ở đây bỏ hẳn
   // điểm đứng (NPC, cửa, điểm vào) đi theo món chứa nó
   const theo = P0.diem.map(d => {
     let tot = -1, be = Infinity
@@ -114,18 +116,25 @@
     const P = banDangSua(plans[3]), d = dau0(P), K = KHO['can-cu']
     if (d === dauNay) return
     dauNay = d
+    if (d === dauGoc) { if (tho) { tho.terminate(); tho = null } K.P = P0; K.ket = K.goc; K.sua = false; chonPH = null; baoDo(''); bang(); draw(); return }
+    doP('can-cu', P)
+  }
+  function doP(m, P) {
+    if (tho && dangMa === 'ho-marlow' && m !== dangMa) canDoTran = true // đang đo dở thì để lần mở sau
+    const K = KHO[m]
+    dangMa = m
     if (tho) { tho.terminate(); tho = null }
-    if (d === dauGoc) { K.P = P0; K.ket = K.goc; K.sua = false; chonPH = null; baoDo(''); bang(); draw(); return }
+    baoDo('Đang đo lại')
     tho = new Worker(URL.createObjectURL(new Blob([el('bd-do').textContent, ';onmessage=e=>{const k=DoBoCuc.doTatCa(e.data,(b,t)=>postMessage({b,t}));postMessage({k})}'], { type: 'text/javascript' })))
     tho.onmessage = e => {
       if (e.data.b) return baoDo('Đang đo lại: ' + e.data.b.toLowerCase())
-      tho.terminate(); tho = null; K.truoc = K.ket; K.P = P; K.ket = e.data.k; K.sua = true; baoDo(''); if (ma === 'can-cu') { chonPH = null; bang(); draw() }
+      tho.terminate(); tho = null; K.P = P; K.ket = e.data.k; K.sua = true; baoDo(''); if (m === 'ho-marlow') hinh = null; if (ma === m) { chonPH = null; bang(); veLai() }
     }
     tho.onerror = e => { tho.terminate(); tho = null; baoDo('Không đo được: ' + e.message.replace(/^Uncaught Error: /, '')) }
     tho.postMessage(P)
   }
-  let dangDo = ''
-  function baoDo(t) { dangDo = t; const n = el('bdDo'); if (n) { n.textContent = ma === 'can-cu' ? t : ''; n.hidden = !n.textContent } }
+  let dangDo = '', dangMa = 'can-cu'
+  function baoDo(t) { dangDo = t; const n = el('bdDo'); if (n) { n.textContent = ma === dangMa ? t : ''; n.hidden = !n.textContent } }
 
   // ---------- bảng bên phải
   const KHOA = {
@@ -146,7 +155,7 @@
     const khoi = (ds, muc) => ds.map(d => `<details class="bd-nhom bd-${muc}" data-ten="${muc}${ch(d[0].ten)}"${mo.has(muc + d[0].ten) ? ' open' : ''}><summary>${ch(d[0].ten)}<span>${d.length > 1 ? d.length : ''}</span></summary>${d.map(p => `<button data-ph="${K.ket.phat_hien.indexOf(p)}"${p === chonPH ? ' class="on"' : ''}>${ch(p.chu)}${p.nguong ? `<small>Ngưỡng: ${ch(p.nguong)}</small>` : ''}</button>`).join('')}</details>`).join('')
     const cua = m => [...nhom].filter(([k]) => k.startsWith(m)).map(([, v]) => v)
     const lk = (ds, ten, f) => ds.length ? `<details class="bd-nhom bd-loi" data-ten="so${ten}"><summary>${ten}<span>${ds.length}</span></summary>${ds.slice(0, 200).map((q, i) => `<button data-so="${ten}|${i}">${f(q)}</button>`).join('')}</details>` : ''
-    panel.innerHTML = `<div class="pad"><div class="row"><h2>${ch(K.P.ten)}</h2><span class="tag">${K.sua ? 'bản đang sửa' : 'bản đang chạy'}</span></div><div id="bdDo" hidden></div>
+    panel.innerHTML = `<div class="pad"><div class="row"><h2>${ma === 'can-cu' ? 'Sảnh game' : ch(K.P.ten)}</h2><span class="tag">${K.sua ? 'bản đang sửa' : 'bản đang chạy'}</span></div><div id="bdDo" hidden></div>${loiTep.length ? `<p class="bd-loitep">Tệp thay-doi.js có dòng sai nên chưa áp được. ${ch(loiTep.join(' '))}</p>` : ''}
       <div id="bdLop">${Object.entries(LOP).map(([k, l]) => `<button data-lop="${k}"${k === lop ? ' class="on"' : ''}>${l.ten}</button>`).join('')}</div><div id="bdThang" hidden></div><div id="bdThangSo" class="row" hidden></div><small>${ch(typeof g === 'function' ? g() : g)}</small></div>
       <div class="pad"><h2>Số chính</h2>${KHOA[ma](K.ket.so).map(([a, b], i) => { const c = K.sua ? KHOA[ma](K.goc.so)[i][1] : b; return `<div class="bd-so"><span>${a}</span><b>${b}${c !== b ? `<small>trước khi sửa ${c}</small>` : ''}</b></div>` }).join('')}</div>
       <div class="pad"><div class="row"><h2>Lỗi</h2><span class="tag">${dem('loi')}</span></div>${khoi(cua('loi'), 'loi') || '<p>Không có lỗi nào theo các ngưỡng đã chốt.</p>'}
@@ -165,7 +174,7 @@
     panel.querySelectorAll('[data-so]').forEach(b => { b.onclick = () => { const [n, i] = b.dataset.so.split('|'); toi(t[{ 'Lệch': 'lech', 'Thiếu trong Studio': 'thieu', 'Thừa trong Studio': 'thua' }[n]][i], b) } })
     el('bdDoc').onclick = () => el('bdTep').click()
     el('bdTep').onchange = async e => {
-      try { const f = e.target.files[0], d = JSON.parse(await f.text()); K.so = SoStudio.so(ma === 'can-cu' ? P0 : K.P, d); K.docLuc = 'Đọc từ tệp ' + f.name; bang() } catch (x) { toast('Không đọc được: ' + x.message) }
+      try { const f = e.target.files[0], d = JSON.parse(await f.text()); K.so = SoStudio.so(ma === 'can-cu' ? P0 : GOC_TRAN, d); K.docLuc = 'Đọc từ tệp ' + f.name; bang() } catch (x) { toast('Không đọc được: ' + x.message) }
     }
     panel.scrollTop = cuon
   }
@@ -176,6 +185,78 @@
     if (ma === 'can-cu') Object.assign(view(), { x: p.x, y: p.z, z: Math.max(view().z, 3) })
     else { v.x = p.x; v.z = p.z; v.s = Math.max(v.s, 2.2) }
     veLai()
+  }
+
+  // ---------- thay đổi dùng chung: tệp thay-doi.js cạnh trang này. Ai sửa tệp thì mọi người mở trang đều thấy.
+  const GOC_TRAN = KHO['ho-marlow'].P, TD = window.THAY_DOI
+  function tuTep(m) { // kết quả áp tệp lên bản đang chạy; null là tệp chưa đổi gì ở place này
+    const t = TD && TD[m]
+    return t && t.sua && t.sua.length ? PhuongAn.apDung(m === 'can-cu' ? P0 : GOC_TRAN, { place: m, ban: t.ban, sua: t.sua }) : null
+  }
+  const loiTep = []
+  const thu = m => { try { return tuTep(m) } catch (e) { loiTep.push(`${m === 'can-cu' ? 'Sảnh game' : 'Hồ Marlow'}: ${e.message}`); return null } }
+  function monTuTep(kq) { // mặt bằng căn cứ sau khi áp tệp, giữ nguyên các nhóm của bàn
+    const moi = initial(3).items
+    if (!kq) return moi
+    const con = new Set(kq.so), bo = new Set(P0.mon.filter((_, i) => !con.has(i)).map(m => m[6])), dich = new Map()
+    kq.so.forEach((i, k) => { if (i >= 0 && kq.nhom.has(i)) dich.set(P0.mon[i][6], kq.P.mon[k]) })
+    const di = (n, cha) => {
+      const t = cha ? combine(n, cha) : n
+      if (n.kids) { n.kids = n.kids.filter(o => !bo.has(o.id)); n.kids.forEach(o => di(o, t)); return }
+      const d = dich.get(n.id)
+      if (!d) return
+      const q = cha ? rot([d[1] - cha.x, d[2] - cha.y], -cha.a) : [d[1], d[2]]
+      n.x = q[0]; n.y = q[1]; n.a = norm(d[3] - (cha ? cha.a : 0))
+    }
+    const ra = moi.filter(n => !bo.has(n.id)); ra.forEach(n => di(n, null))
+    kq.P.mon.forEach((m, k) => { if (kq.so[k] < 0) ra.push(node(m[0], m[1], m[2], m[3])) })
+    return ra.filter(n => !n.kids || n.kids.length)
+  }
+  const ghiNho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch { return null } }
+  const kqCC = thu('can-cu'), dauTep = PhuongAn.dau({ mon: kqCC ? TD['can-cu'].sua : [] })
+  // tệp đổi từ lần mở trước thì lấy theo tệp; phần kéo tay chưa lưu vẫn lấy lại được bằng Hoàn tác
+  if ((ghiNho('ban-2d.tep') || PhuongAn.dau({ mon: [] })) !== dauTep) { const moi = Object.assign(initial(3), { items: monTuTep(kqCC), view: plans[3].view }); change(() => { plans[3] = moi; selected.clear() }) }
+  ghiNho('ban-2d.tep', dauTep)
+  const kqTran = thu('ho-marlow')
+  let canDoTran = !!kqTran
+  if (kqTran) { KHO['ho-marlow'].P = kqTran.P; KHO['ho-marlow'].sua = true }
+
+  const gan = (a, b) => a[0] === b[0] && Math.hypot(a[1] - b[1], a[2] - b[2]) < 0.02 && Math.abs(((a[3] - b[3]) % 360 + 540) % 360 - 180) < 0.05
+  function giong(A, B) { // hai bản có cùng món ở cùng chỗ không, không kể thứ tự
+    if (A.length !== B.length) return false
+    const co = new Map(B.map((m, i) => [m[6] || 'm' + i, m])), la = []
+    for (const a of A) { const b = a[6] && co.get(a[6]); if (b && gan(a, b)) co.delete(a[6]); else la.push(a) }
+    return la.every(a => { for (const [k, b] of co) if (gan(a, b)) return co.delete(k); return false })
+  }
+  const maP0 = PhuongAn.dau(P0), sauDong = sua => sua.length ? PhuongAn.apDung(P0, { place: 'can-cu', ban: maP0, sua }).P.mon : P0.mon
+  let dongTep = kqCC ? TD['can-cu'].sua : [], banTep = sauDong(dongTep)
+  function khac(nen) { // những dòng cần thêm để từ danh sách nen thành bàn đang mở
+    const co = new Map(banDangSua(plans[3]).mon.map(m => [m[6], m])), tu = new Map(nen.filter(m => m[6]).map(m => [m[6], m])), la = nen.filter(m => !m[6]), ra = [], xoa = []
+    P0.mon.forEach((m, i) => {
+      const q = co.get(m[6]), t = tu.get(m[6]); co.delete(m[6])
+      if (!q) { if (t) xoa.push(i) } else if (!t || !gan(q, t)) ra.push({ mon: i, x: +q[1].toFixed(3), z: +q[2].toFixed(3), goc: PhuongAn.goc360(q[3]) })
+    })
+    if (xoa.length) ra.push({ xoa })
+    for (const q of co.values()) { const k = la.findIndex(m => gan(m, q)); if (k >= 0) la.splice(k, 1); else ra.push({ them: [q[0], +q[1].toFixed(3), +q[2].toFixed(3), PhuongAn.goc360(q[3])] }) }
+    return ra
+  }
+  function dongMoi() { // giữ dòng đã có trong tệp, thêm dòng cho phần vừa kéo; không thêm được (ví dụ món do tệp thêm bị dời) thì viết lại cả danh sách
+    const gon = [...dongTep, ...khac(banTep)]
+    try { if (giong(sauDong(gon), banDangSua(plans[3]).mon)) return gon } catch { /* viết lại cả danh sách */ }
+    return khac(P0.mon)
+  }
+  const nutLuu = $sp('<button id="bdLuu" hidden title="Ghi các món vừa kéo vào thay-doi.js để ai mở bàn cũng thấy">Lưu vào tệp</button>', el('toolbar'))
+  soatLuu = () => { nutLuu.hidden = giong(banTep, banDangSua(plans[3]).mon) }
+  soatLuu()
+  nutLuu.onclick = async () => {
+    try {
+      const [h] = await showOpenFilePicker({ types: [{ description: 'thay-doi.js cạnh bàn 2D', accept: { 'text/javascript': ['.js'] } }] })
+      const chu = await (await h.getFile()).text(), t = PhuongAn.docTep(chu)['can-cu']
+      if (JSON.stringify(t ? t.sua : []) !== JSON.stringify(dongTep)) throw Error('tệp vừa có người khác sửa, tải lại trang rồi kéo lại')
+      const sua = dongMoi(), w = await h.createWritable()
+      await w.write(PhuongAn.ghiTep(chu, 'can-cu', maP0, sua)); await w.close()
+      dongTep = sua; banTep = sauDong(sua); ghiNho('ban-2d.tep', PhuongAn.dau({ mon: sua })); soatLuu(); toast('Đã lưu. Ai mở lại bàn cũng thấy.')
+    } catch (e) { if (e.name !== 'AbortError') toast('Chưa lưu được: ' + e.message) }
   }
 
   // ---------- map trận: bản vẽ chỉ xem
@@ -267,20 +348,19 @@
   window.addEventListener('keydown', e => { if (ma !== 'can-cu') { e.stopImmediatePropagation(); if (e.key === 'Escape') cheDo('xem') } }, true)
 
   // ---------- đổi place
-  const nhanCu = document.querySelector('.brand small').textContent
   function doi(m) {
     ma = m; chonPH = null; lop = lop || 'mat'
     document.body.classList.toggle('bd-tran', ma !== 'can-cu'); document.body.classList.toggle('bd-pt', ma === 'can-cu' && pt)
     document.querySelectorAll('#bdPlace button').forEach(b => b.classList.toggle('on', b.dataset.ma === ma))
-    document.querySelector('.brand strong').textContent = ma === 'can-cu' ? 'CỬA HẦM' : 'HỒ MARLOW'
-    document.querySelector('.brand small').textContent = ma === 'can-cu' ? nhanCu : 'BẢN 2D, CHỈ XEM'
+    document.querySelector('.brand strong').textContent = ma === 'can-cu' ? 'SẢNH GAME' : 'HỒ MARLOW'
+    document.querySelector('.brand small').textContent = ma === 'can-cu' ? 'CĂN CỨ CỬA HẦM' : 'BẢN 2D, CHỈ XEM'
     ;(ma === 'can-cu' ? document.querySelector('main') : main2).appendChild(panel)
     bang()
-    if (ma === 'can-cu') { resize(); hen() } else co()
+    if (ma === 'can-cu') { resize(); hen() } else { co(); if (canDoTran) { canDoTran = false; doP('ho-marlow', kqTran.P) } }
     try { localStorage.setItem('ban-2d.place', ma) } catch { /* trình duyệt chặn lưu thì thôi */ }
   }
   document.querySelectorAll('#bdPlace button').forEach(b => { b.onclick = () => doi(b.dataset.ma) })
-  nutPT.onclick = () => { if (tab !== 3 && !pt) { toast('Phân tích chỉ chạy trên bản 04 · Chân núi'); return } pt = !pt; nutPT.classList.toggle('on', pt); doi('can-cu') }
+  nutPT.onclick = () => { pt = !pt; nutPT.classList.toggle('on', pt); doi('can-cu') }
   window.banBoCuc = { KHO, get dangDo() { return dangDo } } // cho bài thử tự động
   document.title = 'Bàn quy hoạch 2D'
   let truoc = 'can-cu'

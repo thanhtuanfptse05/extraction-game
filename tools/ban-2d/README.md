@@ -13,10 +13,19 @@ node tools/ban-2d/do_nhay.js ho-marlow 4              # đổi giả định mô
 lune run tools/ban-2d/doc_tep <place.rbxl> Map08 <đọc.json>      # đọc tệp place; căn cứ dùng BaseMap
 node tools/ban-2d/chay_so.js ho-marlow <đọc.json> [thư mục tạm/ho-marlow-so.json]
 python3 tools/ban-2d/dung_ban.py <Quy-hoach-Cua-Ham.html> build/Ban-quy-hoach-2D.html <thư mục tạm>
+python3 tools/ban-2d/dong_goi.py <thư mục ra> build/Ban-quy-hoach-2D.html   # thư mục đặt trên máy Tuán
+node tools/ban-2d/thu_tep.js <thư mục ra>             # thử tệp thay đổi chung trên trang thật, cần Playwright
 node tools/ban-2d/thu_ban.js build/Ban-quy-hoach-2D.html <đọc căn cứ> <đọc trận> [thư mục ảnh]   # cần Playwright
 ```
 
 `dung_ban.py` cần bàn Cửa Hầm đã dựng (`tools/quy-hoach`, xem README ở đó) và kết quả `chay_do.js`, `chay_so.js` của cả hai place trong thư mục tạm. Bàn dựng ra nặng 56 MB nên nằm trong `build/`, không vào repo. Tệp place và tệp đọc cũng không vào repo.
+
+## Bản dùng chung trên máy Tuán
+
+`%USERPROFILE%\Downloads\FreeTime\Roblox Design\Ban-2D\` là bản mọi phiên cùng dùng. Bàn chỉ có hai map: Sảnh game và Hồ Marlow. Thay đổi bố cục nằm trong `thay-doi.js` cạnh trang; trang đọc tệp đó mỗi lần mở nên ai mở cũng thấy như nhau. Phiên được giao sửa bố cục làm theo `HUONG-DAN-AI.md`. Người kéo tay trên trang thì bấm **Lưu vào tệp** và chọn `thay-doi.js`.
+
+- `tools/ban-2d/thay-doi.js` trong repo là tệp trống để khởi đầu. Trước khi đưa thay đổi sang Studio, đọc tệp trên máy.
+- `dong_goi.py` không ghi đè `thay-doi.js` đã có. Dữ liệu gốc của một map đổi thì mã `ban` đổi, thay đổi cũ không áp được nữa và trang sẽ báo: chuyển chúng vào dữ liệu gốc trước.
 
 ## Làm mới dữ liệu khi bố cục đổi
 

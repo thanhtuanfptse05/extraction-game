@@ -59,7 +59,7 @@ Trước khi làm **bất kỳ UI hay model nào**, làm bản thiết kế demo
 
 ## Luật bắt buộc: map làm trên bản 2D trước (Tuán đặt 01/01/2027)
 
-Mọi place có một bản 2D đúng từng stud. Bố cục được đo, sửa và duyệt trên bản 2D, rồi mới đưa sang Studio. Công cụ và cách đo: `tools/ban-2d/README.md`; dữ liệu từng place: `docs/design/map-moi/ban-2d/`; phiếu GD5-BAN-2D.
+Mọi place có một bản 2D đúng từng stud. Bố cục được đo, sửa và duyệt trên bản 2D, rồi mới đưa sang Studio. Công cụ và cách đo: `tools/ban-2d/README.md`; dữ liệu từng place: `docs/design/map-moi/ban-2d/`; phiếu GD5-BAN-2D. Bản đang dùng chung ở `%USERPROFILE%\Downloads\FreeTime\Roblox Design\Ban-2D`: sửa bố cục thì ghi vào `thay-doi.js` theo `HUONG-DAN-AI.md` trong thư mục đó, không sửa tệp HTML.
 
 1. Ghi khu này để làm gì, cho ai, ở lại bao lâu.
 2. Mở bản 2D hiện tại, chạy phân tích, liệt kê vấn đề kèm số.
