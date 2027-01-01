@@ -67,7 +67,6 @@ type Built = {
 	depth: number, -- stud
 	model: Model,
 	objects: { [string]: BasePart },
-	spawn: CFrame,
 }
 
 local session = RoomSession.new()
@@ -251,7 +250,6 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 		depth = depth,
 		model = model,
 		objects = {},
-		spawn = CFrame.new(),
 	}
 	local h = Config.wallHeight
 	block("Floor", Vector3.new(width + 2, 1, depth + 2), CFrame.new(origin + Vector3.new(0, -0.5, 0)), FLOOR, model)
@@ -321,14 +319,23 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 	mailbox:SetAttribute("ContainerKind", "mailbox")
 	CollectionService:AddTag(mailbox, CONTAINER_TAG)
 	CollectionService:AddTag(mailbox, Config.tags.mailbox)
-	-- Điểm hiện: giữa ô cửa, quay vào trong phòng.
-	local spawnAt = toWorld(room, (door.x - 0.5) * cell, (door.y - 0.5) * cell, 3)
-	room.spawn = CFrame.lookAt(spawnAt, spawnAt - Vector3.new(0, 0, 1))
 	for _, object in data.room.objects do
 		placeObject(room, object)
 	end
 	model.Parent = roomFolder()
 	return room
+end
+
+-- Điểm hiện khi vào phòng, quay vào trong. Tính lúc vào vì chủ phòng có thể vừa dời đồ.
+local function entryCFrame(room: Built): CFrame
+	local door = Config.doorCells[1]
+	local owner = Players:GetPlayerByUserId(room.owner)
+	local data = if owner then DataService.get(owner) else nil
+	local row = if data
+		then RoomGrid.entryRow(data.room, RoomObjects.byId, RoomGrid.size(data.room.level), door.x, Config.entryReach)
+		else door.y
+	local at = toWorld(room, (door.x - 0.5) * Config.cellSize, (row - 0.5) * Config.cellSize, 3)
+	return CFrame.lookAt(at, at - Vector3.new(0, 0, 1))
 end
 
 local function inside(room: Built, position: Vector3): boolean
@@ -663,7 +670,7 @@ end
 -- Điểm hiện trong phòng của người chơi (vào game lại, D-089). nil khi hồ sơ chưa mở.
 function RoomService.spawnCFrame(player: Player): CFrame?
 	local room = ensureRoom(player)
-	return if room then room.spawn else nil
+	return if room then entryCFrame(room) else nil
 end
 
 -- Người chơi đang đứng trong phòng của chính mình (mới được dùng rương, giá, giường, sắp xếp; D-012).
@@ -772,7 +779,7 @@ function RoomService:Start()
 			Net.event("Notice"):FireClient(player, { key = "room.notice.no_access" })
 			return
 		end
-		teleport(player, room.spawn)
+		teleport(player, entryCFrame(room))
 	end)
 
 	Net.on("RoomInvite", function(player: Player, target: any)

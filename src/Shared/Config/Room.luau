@@ -116,6 +116,7 @@ return table.freeze({
 	-- TẠM: khoảng hiện nhắc của cửa thang máy trong phòng (stud), ngắn hơn để đứng ở hòm nhận đồ, giá treo gần đó
 	-- thì F không mở nhầm cửa (chạy thử 22/12).
 	doorPromptRange = 5,
+	entryReach = 3, -- TẠM: vào phòng thì hiện cách cửa xa nhất ngần này ô, nếu lối đi trống
 	-- Nằm giường mà nhân vật lệch khỏi chỗ nằm quá chừng này (stud) là đã đứng dậy đi.
 	bedLeaveDistance = 2,
 	-- Giây giữa hai lần xét ai đang đứng trong phòng nào (RoomService).
