@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local U = require(script.Parent.UIComponents)
+local TopbarGap = require(script.Parent.TopbarGap)
 local TradeConfig = require(ReplicatedStorage.Shared.Config.Trade)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
@@ -249,6 +250,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			true
 		)
 		title.Size = UDim2.fromScale(0.68, 1)
+		TopbarGap.avoid(title)
 
 		local hRight = Instance.new("Frame")
 		hRight.BackgroundTransparency = 1

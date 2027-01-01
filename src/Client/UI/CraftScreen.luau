@@ -246,11 +246,17 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 	end
 	local tab = "craft"
 	local repairPick: string? = nil
+	local recipeScroll, costScroll = { y = 0 }, { y = 0 } -- chỗ đang cuộn trên điện thoại
 	local selected: string? = nil
 	local filter = 1
 	local batches = 1
 	local current: any = nil
 	local render: (any) -> ()
+	-- Người chơi bấm việc khác thì lời báo của lần trước (chế xong, thiếu chỗ) hết ý nghĩa.
+	local function repaint(view: any)
+		view.message = nil
+		render(view)
+	end
 	render = function(view: any)
 		local oldScroll = canvas:FindFirstChild("Recipes", true)
 		local position = if oldScroll and oldScroll:IsA("ScrollingFrame")
@@ -271,17 +277,20 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 				filter = filter,
 				batches = batches,
 				repairPick = repairPick,
+				scroll = recipeScroll,
+				costScroll = costScroll,
 			}, {
 				change = function(state)
 					tab, filter, batches = state.tab, state.filter, state.batches
 					selected, repairPick = state.selected, state.repairPick
-					render(view)
+					recipeScroll, costScroll = state.scroll, state.costScroll
+					repaint(view)
 				end,
 				send = send,
 				close = close,
 				repair = repair,
 				maxBatches = maxBatches,
-			}, position, drawnGap)
+			}, drawnGap)
 			return
 		end
 		local title = Text.get(Objects.byId[view.kind].nameKey)
@@ -306,13 +315,13 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 			for i, id in { "craft", "repair" } do
 				button(canvas, tr("tab_" .. id), 28 + (i - 1) * 178, 91, 168, 46, function()
 					tab = id
-					render(view)
+					repaint(view)
 				end, if tab == id then "green" else nil)
 			end
 			if tab == "repair" then
 				RepairPane.render(KIT, canvas, content, view.repair, false, repairPick, function(key: string)
 					repairPick = key
-					render(view)
+					repaint(view)
 				end, function(row)
 					repair(row.from, row.key)
 				end)
@@ -331,7 +340,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 					filter = i
 					selected = nil
 					batches = 1
-					render(view)
+					repaint(view)
 				end, if i == filter then "green" else nil)
 			end
 			local recipe: any = nil
@@ -379,7 +388,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 					click.Activated:Connect(function()
 						selected = entry.code
 						batches = 1
-						render(view)
+						repaint(view)
 					end)
 					shown += 1
 				end
@@ -415,16 +424,16 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 				text(detail, tr("batches"), 17, 369, 110, 47, 24)
 				button(detail, "−", 129, 370, 45, 45, function()
 					batches -= 1
-					render(view)
+					repaint(view)
 				end, if batches > 1 then nil else "disabled")
 				text(detail, Text.number(batches), 185, 370, 43, 45, 25).TextXAlignment = Enum.TextXAlignment.Center
 				button(detail, "+", 237, 370, 45, 45, function()
 					batches += 1
-					render(view)
+					repaint(view)
 				end, if batches < maximum then nil else "disabled")
 				button(detail, tr("maximum"), 296, 370, 112, 45, function()
 					batches = maximum
-					render(view)
+					repaint(view)
 				end, if maximum > 0 then nil else "disabled")
 				text(detail, tr("output"), 17, 428, 138, 45, 23)
 				local output = {}
@@ -537,6 +546,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 				batches = 1
 				tab = "craft"
 				repairPick = nil
+				recipeScroll, costScroll = { y = 0 }, { y = 0 }
 			end
 			current = view
 			gui.Enabled = true

@@ -1,5 +1,6 @@
 --!strict
 local U = require(script.Parent.UIComponents)
+local TopbarGap = require(script.Parent.TopbarGap)
 -- Giao diện Khu y tế GĐ4.5 (CX-021):
 --   1. Màn hình NPC Chữa trị (Medical Clinic): tick chọn lẻ Máu / từng trạng thái xấu + nút Chọn tất cả + Xác nhận.
 --   2. Thanh trạng thái nằm giường gọn phía dưới (hiện cấp giường, +HP/s, giây tới khi đầy, nút nâng cấp & đứng dậy).
@@ -335,6 +336,7 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 			true
 		)
 		title.Size = UDim2.fromScale(0.65, 1)
+		TopbarGap.avoid(title)
 
 		local hRight = Instance.new("Frame")
 		hRight.BackgroundTransparency = 1

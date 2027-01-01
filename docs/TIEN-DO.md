@@ -18,11 +18,14 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 ## Lỗi đang mở và việc còn lại sau rà soát
 
+Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã thử lại trong Studio với hai người chơi ngày 01/01/2027: đổi trọn hai lần, hủy, chết, rời đều đủ đồ và tiền.
+
 Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Đã sửa ngày 01/01: lỗi P0, lỗi kiểm kiểu, ba P2 và hai P3. Các bản sửa có test nhưng chưa bản nào được thử lại trong Studio.
 
 | Mức | Lỗi |
 |---|---|
-| Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
+| P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
+| P3 | Thẻ Sửa của Bàn Trang Bị trên điện thoại: số cấp trên ảnh món chỉ cao 6 điểm. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |

@@ -8,6 +8,7 @@ local Text = require(Shared.Util.Text)
 local U = require(script.Parent.UIComponents)
 local T = require(script.Parent.UITheme)
 local RepairPane = require(script.Parent.RepairPane)
+local ScrollList = require(script.Parent.ScrollList)
 local P = T.Palette
 
 local Compact = { width = 744, height = 380, header = 38 }
@@ -20,6 +21,7 @@ local LEFT_X, LEFT_W = 16, 318
 local RIGHT_X, RIGHT_W = 342, 386
 local FOOT_Y = TRAY_H - 52
 local ROW_H, MATERIAL_H = 54, 38
+local BAR = 10 -- bề rộng thanh cuộn
 
 export type State = {
 	tab: string,
@@ -27,6 +29,8 @@ export type State = {
 	filter: number,
 	batches: number,
 	repairPick: string?,
+	scroll: ScrollList.Memory, -- chỗ đang cuộn của danh sách công thức
+	costScroll: ScrollList.Memory, -- chỗ đang cuộn của bảng nguyên liệu
 }
 export type Actions = {
 	change: (State) -> (), -- đổi trạng thái rồi vẽ lại
@@ -79,15 +83,14 @@ end
 -- Vật liệu: mỗi dòng một món, "đang có / cần" gộp balo và rương.
 local function materials(
 	kit: RepairPane.Kit,
-	parent: Instance,
+	parent: GuiObject,
 	cost: { [string]: number },
 	owned: any,
 	batches: number,
 	y: number,
-	h: number
+	h: number,
+	memory: ScrollList.Memory
 )
-	local body = kit.scroll(parent, 10, y, RIGHT_W - 16, h)
-	body.Name = "Materials"
 	local ids = {}
 	for id in cost do
 		table.insert(ids, id)
@@ -95,7 +98,7 @@ local function materials(
 	table.sort(ids, function(a, b)
 		return itemName(a) < itemName(b)
 	end)
-	body.CanvasSize = UDim2.fromOffset(0, #ids * MATERIAL_H)
+	local body = ScrollList.create(parent, 10, y, RIGHT_W - 16, h, BAR, #ids * MATERIAL_H, memory)
 	for i, id in ids do
 		local top = (i - 1) * MATERIAL_H
 		local have, need = owned[id].bag + owned[id].chest, cost[id] * batches
@@ -155,24 +158,21 @@ local function recipeRow(
 	click.Activated:Connect(pick)
 end
 
-local function craft(kit: RepairPane.Kit, canvas: Instance, view: any, state: State, act: Actions, position: Vector2)
+local function craft(kit: RepairPane.Kit, canvas: Instance, view: any, state: State, act: Actions)
 	local salvage = view.kind == "bench_salvage"
 	local list = kit.box(canvas, LEFT_X, TOP, LEFT_W, TRAY_H)
 	local detail = kit.box(canvas, RIGHT_X, TOP, RIGHT_W, TRAY_H)
-	local scroller = kit.scroll(list, 8, 6, LEFT_W - 14, TRAY_H - 12)
-	scroller.Name = "Recipes"
 	local recipe: any = nil
-	local shown = 0
+	local rows: { { entry: any, status: string, locked: boolean } } = {}
 	for _, entry in view.recipes do
 		local lowLevel = entry.level > view.level
-		local locked = lowLevel or entry.blueprintLocked == true
+		local locked: boolean = lowLevel or entry.blueprintLocked == true
 		local maximum = if locked then 0 else act.maxBatches(entry, view)
 		if state.filter == 1 or (state.filter == 2 and maximum > 0) or (state.filter == 3 and locked) then
 			if state.selected == nil then
 				state.selected = entry.code
 			end
-			local chosen = state.selected == entry.code
-			if chosen then
+			if state.selected == entry.code then
 				recipe = entry
 			end
 			local status = if lowLevel
@@ -183,14 +183,28 @@ local function craft(kit: RepairPane.Kit, canvas: Instance, view: any, state: St
 					{ n = Text.number(maximum) }
 				)
 				else tr("materials")
-			recipeRow(kit, scroller, entry, status, locked, chosen, 3 + shown * (ROW_H + 8), function()
-				act.change(with(state, { selected = entry.code, batches = 1 }))
-			end)
-			shown += 1
+			local row: { entry: any, status: string, locked: boolean } =
+				{ entry = entry, status = status, locked = locked }
+			table.insert(rows, row)
 		end
 	end
-	scroller.CanvasSize = UDim2.fromOffset(0, shown * (ROW_H + 8) + 3)
-	scroller.CanvasPosition = position
+	local stride = ROW_H + 8
+	local scroller = ScrollList.create(list, 8, 6, LEFT_W - 14, TRAY_H - 12, BAR, #rows * stride + 3, state.scroll)
+	for i, row in rows do
+		local code = row.entry.code
+		recipeRow(
+			kit,
+			scroller,
+			row.entry,
+			row.status,
+			row.locked,
+			state.selected == code,
+			3 + (i - 1) * stride,
+			function()
+				act.change(with(state, { selected = code, batches = 1, costScroll = { y = 0 } }))
+			end
+		)
+	end
 	if recipe == nil then
 		kit.text(detail, tr("choose"), 14, 120, RIGHT_W - 28, 40, 18).TextXAlignment = Enum.TextXAlignment.Center
 		return
@@ -230,7 +244,7 @@ local function craft(kit: RepairPane.Kit, canvas: Instance, view: any, state: St
 	local top = 70
 	local note = if view.message then tr(view.message) elseif ids <= 3 then tr("delivery") else nil
 	local noteH = if note then 36 else 0
-	materials(kit, detail, recipe.cost, view.owned, batches, top, FOOT_Y - top - 4 - noteH)
+	materials(kit, detail, recipe.cost, view.owned, batches, top, FOOT_Y - top - 4 - noteH, state.costScroll)
 	if note then
 		kit.text(detail, note, 12, FOOT_Y - noteH - 2, RIGHT_W - 24, noteH, 13, false, P.TextMutedDark)
 	end
@@ -270,7 +284,7 @@ local function craft(kit: RepairPane.Kit, canvas: Instance, view: any, state: St
 	)
 end
 
-local function upgrade(kit: RepairPane.Kit, canvas: Instance, view: any, act: Actions)
+local function upgrade(kit: RepairPane.Kit, canvas: Instance, view: any, state: State, act: Actions)
 	local left = kit.box(canvas, LEFT_X, TOP, LEFT_W, TRAY_H)
 	local right = kit.box(canvas, RIGHT_X, TOP, RIGHT_W, TRAY_H)
 	local w = LEFT_W - 24
@@ -311,7 +325,7 @@ local function upgrade(kit: RepairPane.Kit, canvas: Instance, view: any, act: Ac
 
 	kit.text(right, tr("upgrade_materials"), 12, 8, RIGHT_W - 24, 20, 14, true, P.TextMutedDark)
 	local noteH = if view.message then 22 else 0
-	materials(kit, right, view.cost, view.owned, 1, 32, FOOT_Y - 36 - noteH)
+	materials(kit, right, view.cost, view.owned, 1, 32, FOOT_Y - 36 - noteH, state.costScroll)
 	if view.message then
 		kit.text(right, tr(view.message), 12, FOOT_Y - noteH - 2, RIGHT_W - 24, noteH, 13, false, P.TextMutedDark)
 	end
@@ -350,7 +364,6 @@ function Compact.render(
 	view: any,
 	state: State,
 	act: Actions,
-	position: Vector2,
 	gap: number -- phần bên trái hàng tiêu đề bị nút của Roblox che
 )
 	local crafting = view.mode == "craft"
@@ -386,17 +399,17 @@ function Compact.render(
 		)
 	end
 	if not crafting then
-		upgrade(kit, canvas, view, act)
+		upgrade(kit, canvas, view, state, act)
 		return
 	end
 	for i, key in { "all", "available", "locked" } do
 		button(canvas, tr(key), 340 + (i - 1) * 113, BUTTON_Y, 107, BUTTON_H, function()
-			local nextState = with(state, { filter = i, batches = 1 })
+			local nextState = with(state, { filter = i, batches = 1, scroll = { y = 0 }, costScroll = { y = 0 } })
 			nextState.selected = nil
 			act.change(nextState)
 		end, if state.filter == i then "green" else nil, 14)
 	end
-	craft(kit, canvas, view, state, act, position)
+	craft(kit, canvas, view, state, act)
 end
 
 return Compact
