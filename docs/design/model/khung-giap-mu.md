@@ -1,12 +1,18 @@
 # Khung model giáp và mũ
 
-Tuán duyệt ngày 25/12/2026 (D-119): 12 giáp thân và 12 mũ dòng quân sự, dựng theo hình đã chốt ở D-115 và D-116. Bản xem đã duyệt: https://claude.ai/artifact/HBEHjHZ1W5BdMexmDuJpRs. Ảnh neo: `khung-giap-mu-mau.png`.
+**QS15 · D-207** dùng lại mẫu QS13, giữ các lớp giáp và điểm gắn của QS14. Tăng độ mượt vòng mũ và dải chuyển sáng cạnh vát trên cùng bộ ảnh vật liệu. [Đối chiếu khi mặc trong Base](../../demos/bang-chung/GD4-giap-mu/qs15/README.md).
 
-**Chưa đưa vào Roblox.** Số có chữ TẠM chưa đo trên điện thoại. Không theo bộ phong cách môi trường ở `style/`. Khung này thay các khung giáp và mũ cũ cho đồ mới của GĐ4.
+**QS14 · D-206** dùng [bảng chính diện QS13](quan-su-2d-qs13/giap-hai-lop.png) và [phân tích](quan-su-phan-tich.md). Mỗi vai nặng hai lớp. Ngực cấp 7 liền mặt. Mốc gắn và chất liệu theo QS12.
+
+**Mẫu ban đầu từ 01/01/2027.** D-200 chốt [mặt trước](quan-su-kinh-mu/da-duyet-truoc.png) và [sau lưng](quan-su-kinh-mu/da-duyet-sau.png). D-201 chốt giữ màu da, quần áo 2D và tóc nếu không vướng. Xem [cách đo và gắn trên R15](giap-mu-r15.md) trước khi dựng. Tệp, tên cũ và số đo bên dưới thuộc lô GLB trước, dùng để đối chiếu kỹ thuật.
+
+**Lịch sử.** Tuán duyệt ngày 25/12/2026 (D-119): 12 giáp thân và 12 mũ dòng quân sự, dựng theo hình đã chốt ở D-115 và D-116. Bản xem đã duyệt: https://claude.ai/artifact/HBEHjHZ1W5BdMexmDuJpRs. Ảnh neo: `khung-giap-mu-mau.png`.
+
+**QS10 thử cục bộ trong Roblox Studio.** [Ảnh và cách xem](../../demos/bang-chung/GD4-giap-mu/QS10.md). Khung cũ [QS8](../../demos/bang-chung/GD4-giap-mu/QS8.md) để đối chiếu. Số có chữ TẠM chưa đo trên điện thoại.
 
 ## Chất
 
-- Như `khung-do-bac-7.md`: khối mập, màu phẳng, viền tối bằng vỏ lật mặt dày 0,02 stud. Mảnh nhỏ hơn 0,2 stud không có viền.
+- D-203 áp dụng cho bộ quân sự. Mặt tấm và mũ sơn lì sạch A, cạnh vát sáng, dây vải nhám, kính bắt sáng. Dùng chính khối vát khi mặc, bỏ lớp vỏ lật mặt. Giữ viền đậm ở icon chính diện. [So A, B, C trên cấp 7](../../demos/bang-chung/GD4-giap-mu/qs9-chat-lieu-7-nghieng.png).
 - Một bộ chỉ gồm giáp thân và mũ. Không đổi màu áo quần, không có gì trên cẳng tay và chân.
 - Cấp 1 và 2 mỗi cấp một bộ. Cấp 3 đến 7 mỗi cấp một bản nhẹ và một bản nặng, **cùng màu, cùng phong cách**, khác ở độ dày giáp và chi tiết.
 - Bản nặng nhận ra từ xa bằng dáng: giáp vai to, cổ giáp, yếm che bụng, giáp hàm trên mũ. Bản nhẹ để trần vai.
@@ -21,7 +27,7 @@ Tuán duyệt ngày 25/12/2026 (D-119): 12 giáp thân và 12 mũ dòng quân s�
 | `Lung` của giáp (tấm và đồ gài sau lưng) | UpperTorso, ẩn khi đeo balo | giữa thân, z = 3 |
 | `Than` của mũ | Head | giữa đầu, z = 4,62 |
 
-Trong Blender người nhìn về -Y nên tay trái nằm ở +X. Đầu mặc định của Roblox là chuẩn để đo mũ. Chưa kiểm với người chơi thân cao, thân gầy hay đầu cỡ khác: kiểm khi đưa vào Studio.
+Trong Blender người nhìn về -Y nên tay trái nằm ở +X. Trước khi chốt kích thước phải đo cùng mẫu đầu, điểm mắt, cổ và khớp vai trong Base và Raid. Hai đầu R15 cài sẵn có khoảng cách từ điểm gắn mũ đến điểm giữa mặt lệch 0,094 stud. Không dùng riêng Head.Size để định vị kính.
 
 ## Số cho điện thoại
 
@@ -32,7 +38,7 @@ Trong Blender người nhìn về -Y nên tay trái nằm ở +X. Đầu mặc �
 | Ảnh màu | giáp 1024, mũ 512 |
 | Chi tiết mỏng dưới 0,031 stud (rằn ri, đường may, vạch) | chỉ nằm trong ảnh màu, nướng từ bản đủ chi tiết |
 
-## Dựng lại
+## Dựng lại lô cũ D-119
 
 ```
 python tools/models/giap/chay.py [mã...] --ra THU_MUC --glb assets/source/giap-mu
@@ -43,7 +49,7 @@ Hình từng bộ: `tools/models/giap/quan_su.py`. Mã tệp là `<bộ>g` cho g
 
 Icon chụp từ bản đủ chi tiết của cùng công thức, theo `khung-icon.md`. Riêng trong icon giáp: giáp vai kéo sát thân, lỗ cổ và lỗ tay được tô tối để nhìn ra cái áo.
 
-## 24 món
+## 24 món của lô cũ D-119
 
 | Mã | Tên | Tệp | Cỡ (stud) | Tam giác | Viền | Số mảnh |
 |---|---|---|---|---|---|---|

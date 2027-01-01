@@ -1,0 +1,318 @@
+{
+  "kits": [
+    "Cấp 1",
+    "Cấp 2",
+    "Cấp 3 nhẹ",
+    "Cấp 3 nặng",
+    "Cấp 4 nhẹ",
+    "Cấp 4 nặng",
+    "Cấp 5 nhẹ",
+    "Cấp 5 nặng",
+    "Cấp 6 nhẹ",
+    "Cấp 6 nặng",
+    "Cấp 7 nhẹ",
+    "Cấp 7 nặng"
+  ],
+  "extraPairs": [
+    [
+      0,
+      7
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      12,
+      3
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      12,
+      12
+    ]
+  ],
+  "base": [
+    4,
+    4,
+    4,
+    6,
+    5,
+    7,
+    5,
+    7,
+    4,
+    6,
+    4,
+    6,
+    2,
+    3,
+    7,
+    6,
+    0,
+    6
+  ],
+  "raid": [
+    4,
+    4,
+    4,
+    6,
+    5,
+    7,
+    5,
+    7,
+    4,
+    6,
+    4,
+    6,
+    2,
+    3,
+    7,
+    6,
+    0,
+    6
+  ],
+  "multiplayer": {
+    "outcome": "complete",
+    "players": {
+      "Player1": "own 4 6/6, peer 12 6/6",
+      "Player2": "own 12 6/6, peer 4 6/6"
+    }
+  },
+  "reparent": {
+    "restored": true,
+    "still": true,
+    "cleared": true
+  },
+  "camera": {
+    "aim": {
+      "head": 1,
+      "dist": 0,
+      "inspect": false,
+      "hidden": {
+        "gear_helmet_mu12Than": 1,
+        "gear_armor_gt12VaiP": 1,
+        "gear_armor_gt12Dai": 1,
+        "gear_armor_gt12VaiT": 1,
+        "gear_armor_gt12Than": 1,
+        "gear_armor_gt12Lung": 1
+      },
+      "fov": 54
+    },
+    "aimChange": {
+      "head": 1,
+      "dist": 0,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt6Than": 1,
+        "gear_armor_gt6VaiP": 1,
+        "gear_armor_gt6Lung": 1,
+        "gear_helmet_mu6Than": 1,
+        "gear_armor_gt6Dai": 1,
+        "gear_armor_gt6VaiT": 1,
+        "gear_helmet_mu6Kinh": 1
+      },
+      "fov": 54
+    },
+    "inspect": {
+      "head": 1,
+      "dist": 1.9463167190551758,
+      "inspect": true,
+      "hidden": {
+        "gear_armor_gt6Than": 1,
+        "gear_armor_gt6VaiP": 1,
+        "gear_armor_gt6Lung": 1,
+        "gear_helmet_mu6Than": 1,
+        "gear_armor_gt6Dai": 1,
+        "gear_armor_gt6VaiT": 1,
+        "gear_helmet_mu6Kinh": 1
+      },
+      "fov": 65
+    },
+    "inspectChange": {
+      "head": 1,
+      "dist": 1.7994366884231567,
+      "inspect": true,
+      "hidden": {
+        "gear_helmet_mu12Than": 1,
+        "gear_armor_gt12VaiP": 1,
+        "gear_armor_gt12Dai": 1,
+        "gear_armor_gt12VaiT": 1,
+        "gear_armor_gt12Than": 1,
+        "gear_armor_gt12Lung": 1
+      },
+      "fov": 65
+    },
+    "after": {
+      "head": 0,
+      "dist": 4.000000476837158,
+      "inspect": false,
+      "hidden": {
+        "gear_helmet_mu12Than": 0,
+        "gear_armor_gt12VaiP": 0,
+        "gear_armor_gt12Dai": 0,
+        "gear_armor_gt12VaiT": 0,
+        "gear_armor_gt12Than": 0,
+        "gear_armor_gt12Lung": 0
+      },
+      "fov": 65
+    },
+    "wall": {
+      "head": 1,
+      "dist": 0.8499982953071594,
+      "inspect": false,
+      "hidden": {
+        "gear_helmet_mu12Than": 1,
+        "gear_armor_gt12VaiP": 1,
+        "gear_armor_gt12Dai": 1,
+        "gear_armor_gt12VaiT": 1,
+        "gear_armor_gt12Than": 1,
+        "gear_armor_gt12Lung": 1
+      },
+      "fov": 65
+    },
+    "back": {
+      "head": 0,
+      "dist": 4.000000476837158,
+      "inspect": false,
+      "hidden": {
+        "gear_helmet_mu12Than": 0,
+        "gear_armor_gt12VaiP": 0,
+        "gear_armor_gt12Dai": 0,
+        "gear_armor_gt12VaiT": 0,
+        "gear_armor_gt12Than": 0,
+        "gear_armor_gt12Lung": 0
+      },
+      "fov": 65
+    },
+    "raid": {
+      "head": 0,
+      "dist": 4.000000953674316,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt12VaiT": 0,
+        "gear_backpack_sampleBackpack": 0,
+        "gear_armor_gt12VaiP": 0,
+        "gear_armor_gt12Dai": 0,
+        "gear_helmet_mu12Than": 0,
+        "gear_armor_gt12Than": 0,
+        "gear_armor_gt12Lung": 0
+      },
+      "fov": 65
+    },
+    "raidAim": {
+      "head": 1,
+      "dist": 0,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt12VaiT": 1,
+        "gear_backpack_sampleBackpack": 1,
+        "gear_armor_gt12VaiP": 1,
+        "gear_armor_gt12Dai": 1,
+        "gear_helmet_mu12Than": 1,
+        "gear_armor_gt12Than": 1,
+        "gear_armor_gt12Lung": 1
+      },
+      "fov": 54
+    },
+    "raidAim5": {
+      "head": 1,
+      "dist": 0,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt8Than": 1,
+        "gear_armor_gt8VaiP": 1,
+        "gear_helmet_mu8Kinh": 1,
+        "gear_backpack_sampleBackpack": 1,
+        "gear_helmet_mu8Than": 1,
+        "gear_armor_gt8Lung": 1,
+        "gear_armor_gt8VaiT": 1,
+        "gear_armor_gt8Dai": 1
+      },
+      "fov": 54
+    },
+    "raidInspect": {
+      "head": 1,
+      "dist": 1.9188653230667114,
+      "inspect": true,
+      "hidden": {
+        "gear_armor_gt8Than": 1,
+        "gear_armor_gt8VaiP": 1,
+        "gear_helmet_mu8Kinh": 1,
+        "gear_backpack_sampleBackpack": 1,
+        "gear_helmet_mu8Than": 1,
+        "gear_armor_gt8Lung": 1,
+        "gear_armor_gt8VaiT": 1,
+        "gear_armor_gt8Dai": 1
+      },
+      "fov": 65
+    },
+    "raidInspect6": {
+      "head": 1,
+      "dist": 1.8671904802322388,
+      "inspect": true,
+      "hidden": {
+        "gear_armor_gt10Lung": 1,
+        "gear_armor_gt10VaiT": 1,
+        "gear_armor_gt10VaiP": 1,
+        "gear_backpack_sampleBackpack": 1,
+        "gear_armor_gt10Than": 1,
+        "gear_armor_gt10Dai": 1,
+        "gear_helmet_mu10Than": 1
+      },
+      "fov": 65
+    },
+    "raidWall": {
+      "head": 1,
+      "dist": 0.8500039577484131,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt10Lung": 1,
+        "gear_armor_gt10VaiT": 1,
+        "gear_armor_gt10VaiP": 1,
+        "gear_backpack_sampleBackpack": 1,
+        "gear_armor_gt10Than": 1,
+        "gear_armor_gt10Dai": 1,
+        "gear_helmet_mu10Than": 1
+      },
+      "fov": 65
+    },
+    "raidBack": {
+      "head": 0,
+      "dist": 4.000000953674316,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt10Lung": 0,
+        "gear_armor_gt10VaiT": 0,
+        "gear_armor_gt10VaiP": 0,
+        "gear_backpack_sampleBackpack": 0,
+        "gear_armor_gt10Than": 0,
+        "gear_armor_gt10Dai": 0,
+        "gear_helmet_mu10Than": 0
+      },
+      "fov": 65
+    },
+    "raidPhone": {
+      "head": 0,
+      "dist": 4.000000953674316,
+      "inspect": false,
+      "hidden": {
+        "gear_armor_gt10Lung": 0,
+        "gear_armor_gt10VaiT": 0,
+        "gear_armor_gt10VaiP": 0,
+        "gear_backpack_sampleBackpack": 0,
+        "gear_armor_gt10Than": 0,
+        "gear_armor_gt10Dai": 0,
+        "gear_helmet_mu10Than": 0
+      },
+      "fov": 65
+    }
+  }
+}

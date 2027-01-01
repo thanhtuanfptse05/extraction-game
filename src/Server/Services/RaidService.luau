@@ -41,6 +41,7 @@ local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
+local PlayerAppearance = require(script.Parent.PlayerAppearance)
 local DayNightService = require(script.Parent.DayNightService)
 local DownService = require(script.Parent.DownService)
 local LiveConfig = require(script.Parent.LiveConfig)
@@ -362,7 +363,7 @@ local function startRaid(player: Player)
 	Net.event("RaidStarted"):FireClient(player)
 	-- Nhân vật mới: MapService đặt ở điểm vào trận.
 	task.spawn(function()
-		player:LoadCharacterAsync()
+		PlayerAppearance.spawn(player)
 	end)
 end
 

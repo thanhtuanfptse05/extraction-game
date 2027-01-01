@@ -416,7 +416,7 @@ for _, a in npcs do
 		p:AddTag("StarterNpc")
 	end
 end
--- Chỗ đứng của NPC và bốn quầy chợ đã chốt (D-210, D-211).
+-- Chỗ đứng của NPC và bốn quầy chợ đã chốt (D-213, D-211).
 assert(require("./npc_places").apply(r :: any, root) == 8, "Stall swap did not run")
 local clean = r.serializePlace(game)
 fs.writeFile(path .. "ExtractionGame-Base.rbxl", clean)

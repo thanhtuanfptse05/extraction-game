@@ -1,5 +1,5 @@
 --!strict
--- Chỗ đứng của 11 NPC trong căn cứ 16B, theo bảng Tuán chọn ngày 02/01/2027 (D-210, D-211; phiếu GD4-npc-can-cu):
+-- Chỗ đứng của 11 NPC trong căn cứ 16B, theo bảng Tuán chọn ngày 02/01/2027 (D-213, D-211; phiếu GD4-npc-can-cu):
 -- vũ khí và trang bị ở hai phòng trong hầm, sự kiện giữa khu sự kiện, bốn quầy chợ tụm ở góc trái khu chợ.
 --   * QUAY: quầy dời chỗ, từng cặp đổi cho nhau nên chợ vẫn đủ 32 quầy. Cùng số với bản 2D (thay-doi.js).
 --   * NPC: chỗ đứng, bục dưới chân và vùng chặn khách. Đo từ khối thật của place căn cứ bản 153.
@@ -106,10 +106,10 @@ local NPCS = {
 		yaw = 180,
 		block = { -60, -86.2, 22.6, 20.4, 0, 12 },
 	},
-	supplies = { x = 107.9, z = 35.5, floor = 0, step = 1.6, yaw = 175, block = { 111.27, 36.08, 14.4, 11.3, 5, 10 } },
-	materials = { x = 167.8, z = 87.5, floor = 0, step = 1.6, yaw = 0, block = { 166.75, 86.79, 16.5, 9.9, 180, 10 } },
-	misc = { x = 147.4, z = 37.9, floor = 0, step = 1.4, yaw = 181, block = { 145.95, 38.58, 19.6, 10.7, 359, 10 } },
-	buyer = { x = 134.3, z = 90.5, floor = 0, step = 2, yaw = 0, block = { 132.7, 90.48, 20, 9.8, 180, 10 } },
+	supplies = { x = 107.9, z = 35.5, floor = 0, step = 1.6, yaw = 175, block = { 111.27, 36.08, 14.4, 11.3, 5, 14 } },
+	materials = { x = 167.8, z = 87.5, floor = 0, step = 1.6, yaw = 0, block = { 166.75, 86.79, 16.5, 9.9, 180, 14 } },
+	misc = { x = 147.4, z = 37.9, floor = 0, step = 1.4, yaw = 181, block = { 145.95, 38.58, 19.6, 10.7, 359, 14 } },
+	buyer = { x = 134.3, z = 90.5, floor = 0, step = 2, yaw = 0, block = { 132.7, 90.48, 20, 9.8, 180, 14 } },
 	healer = { x = -37.6, z = -80.2, floor = 0.48, step = 0, yaw = 180, block = { -37.6, -80.2, 3, 3, 0, 6 } },
 	starter = { x = -20.3, z = 71.9, floor = 0, step = 0, yaw = 192.8, block = { -20.3, 71.9, 3, 3, 0, 6 } },
 	tavern_keeper = {
@@ -118,7 +118,7 @@ local NPCS = {
 		floor = 0,
 		step = 1.4,
 		yaw = 270,
-		block = { -112.9, 145.6, 16, 30.6, -2, 10 },
+		block = { -112.9, 145.6, 16, 30.6, -2, 14 },
 	},
 	event = { x = -196.6, z = 35, floor = 0.63, step = 0, yaw = 180, block = { -196.6, 35, 3, 3, 0, 6 } },
 }

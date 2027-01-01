@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QS14 · Giáp và mũ quân sự</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 'Segoe UI',Arial,sans-serif;color:#eff2f6;background:#101519;margin:0}
+main{max-width:1520px;margin:auto;padding:clamp(12px,2.5vw,36px)}h1,h2,p{margin:0}header,nav,.row,footer,.piece{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}header{margin-bottom:24px}h1{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.04em}
+small,.badge{font:700 12px/1.6 Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:#ddf280}
+h2{letter-spacing:-.03em;font-size:23px}button,a{color:inherit;padding:9px 13px;cursor:pointer;border-radius:8px;background:#202930;border:1px solid #35434b;text-decoration:none;font:600 14px 'Segoe UI',Arial}
+button[aria-pressed=true]{background:#e0f58d;color:#101914;border-color:#e0f58d}button:hover,a:hover{border-color:#ddf280}
+#screen{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:15px}
+section,aside{background:#1a2228;border-radius:15px;overflow:hidden}
+section{display:flex;flex-direction:column}.row,footer{padding:15px 18px}
+#scene{background:radial-gradient(ellipse,#d6e2ed,#8496a8);position:relative;display:grid;align-items:center;flex:1;min-height:460px}
+canvas{display:block;position:absolute;inset:0;cursor:grab;width:100%;height:100%;touch-action:none}
+canvas:active{cursor:grabbing}#still{width:100%;max-height:72vh;object-fit:contain;display:block}
+[hidden]{display:none!important}footer{color:#b8c4cc;font-size:13px;gap:14px}footer a{padding:7px 12px;font-size:13px}
+aside{padding:15px}aside h2{margin:0 0 12px;font-size:17px}
+#items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#items button{padding:5px 7px;text-align:left;min-width:0;font-size:13px}#items img{width:47%;border-radius:6px}
+#items button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #dcf574}
+.piece{gap:0;justify-content:center}#items span{display:block;text-align:center;margin-top:3px}
+#angles button{font-size:13px;padding:7px 11px}#hint{max-width:440px}#bar{margin-top:16px}
+@media(max-width:1020px){#screen{grid-template-columns:minmax(0,1fr)}#items{grid-template-columns:repeat(6,minmax(0,1fr))}#scene{min-height:380px}}
+@media(max-width:720px){#items{grid-template-columns:repeat(3,minmax(0,1fr))}#scene{min-height:315px}#items button{font-size:12px;padding:4px}button{font-size:13px;padding:8px}header{margin-bottom:14px}.row,footer{padding:12px}h2{font-size:19px}}
+</style>
+<main>
+<header><div><small>Extraction Game　 /　 QS14</small><h1>Giáp và mũ quân sự</h1></div>
+<nav id="mode"><button data-k="3d">Xoay 3D</button><button data-k="pair">Mặc trên R15</button><button data-k="all">Đủ 12 bộ</button><button data-k="art">Mẫu 2D</button></nav></header>
+<div id="screen"><section>
+<div class="row"><div><p class="badge" id="tier"></p><h2 id="name"></h2></div><nav id="angles"></nav></div>
+<div id="scene"><canvas aria-label="Kéo để xoay model" tabindex="0"></canvas><img id="still" alt="Giáp và mũ" hidden></div>
+<footer><div id="hint"></div><nav><a id="vest">Tải giáp GLB</a><a id="hat">Tải mũ GLB</a></nav></footer>
+</section><aside><h2>Chọn bộ trang bị</h2><div id="items"></div></aside></div>
+<nav id="bar"><small>Thử trong Base　</small><button data-photo="mac-7">Cấp 7 nặng</button><button data-photo="cam-sung">Cầm M4A1</button><button data-photo="inspect">Inspect</button></nav>
+</main>
+<script>
+const {items,keys,shots}=/*PACK*/null;
+const $=s=>document.querySelector(s), canvas=$('canvas'), gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
+const names=['Tân binh','Trinh sát rừng','Bộ binh sa mạc','Lính thủy đánh bộ','Xung kích','Chống khủng bố','Đặc chủng'];
+let idx=12,mode=gl?'3d':'pair',yaw=-.35,pitch=.085,zoom=1,parts=[],program,shot='truoc',piece='set',ticket=0;
+const cache=new Map();
+function setup(){
+ const build=(kind,src)=>{
+   const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+ };
+ const vs=build(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 uv;
+ uniform vec3 offset;uniform vec2 angle,scale;out vec2 st;out vec3 normal;
+ vec3 rot(vec3 a){vec2 c=cos(angle),s=sin(angle);float z=a.z*c.x-a.x*s.x;
+ return vec3(a.x*c.x+a.z*s.x,a.y*c.y-z*s.y,a.y*s.y+z*c.y);}
+ void main(){vec3 pos=rot(p+offset);gl_Position=vec4(pos.xy*scale,-pos.z*.18,1.);normal=rot(n);st=uv;}`);
+ const fs=build(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec2 st;in vec3 normal;uniform sampler2D tex;uniform float alpha;out vec4 color;
+ void main(){vec3 n=normalize(normal);vec3 albedo=texture(tex,st).rgb;
+ vec3 l=normalize(vec3(-.48,.8,.68));float sun=max(dot(n,l),0.);
+ float edge=pow(1.-abs(n.z),3.);
+ float spec=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),28.);
+ color=vec4(albedo*(.68+.53*sun+.08*n.y)+vec3(.092,.113,.155)*edge+spec*.094,alpha);}`);
+ program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+}
+// The exporter emits unindexed triangles, fixed node translations and one atlas per GLB.
+async function read(key){
+ const buf=Uint8Array.from(atob(items[key].bin.split(',')[1]),c=>c.charCodeAt(0)).buffer;
+ const len=new DataView(buf).getUint32(12,true), doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,len)));
+ const bytes=i=>{const v=doc.bufferViews[i];return new Uint8Array(buf,28+len+v.byteOffset,v.byteLength)};
+ const bmp=await createImageBitmap(new Blob([bytes(doc.images[0].bufferView)],{type:'image/png'}));
+ const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bmp);gl.generateMipmap(gl.TEXTURE_2D);bmp.close();
+ return doc.nodes.map(o=>{
+   let a=doc.meshes[o.mesh].primitives[0],vao=gl.createVertexArray();gl.bindVertexArray(vao);
+   ['POSITION','NORMAL','TEXCOORD_0'].forEach((id,j)=>{
+      const v=doc.accessors[a.attributes[id]];
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,bytes(v.bufferView),gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,j===2?2:3,gl.FLOAT,false,0,0);
+   });
+   const [x,y,z]=o.translation;
+   return {tex,vao,x,y:y+(key.startsWith('MU')?1.5:0),z,count:doc.accessors[a.attributes.POSITION].count,alpha:a.material===1 ? 0.65:1};
+ })
+}
+function asset(key){if(!cache.has(key))cache.set(key,read(key));return cache.get(key)}
+function paint(){
+ if(!gl||mode!=='3d')return;
+ const ratio=Math.min(2,window.devicePixelRatio||1);
+ const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
+ if(!w||!h)return;
+ if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const loc=n=>gl.getUniformLocation(program,n);
+ const heavy=idx>=4&&idx%2===0,sz=piece==='set'?4.32:piece==='armor'?3.16:2.45;
+ const m=zoom*2*Math.min(w/(piece==='helmet'?2.45:heavy?4.98:3.12),h/sz);
+ gl.uniform2f(loc('scale'),m/w,m/h);gl.uniform2f(loc('angle'),yaw,pitch);
+ for(let p of parts){
+   gl.uniform3f(loc('offset'),p.x,p.y-(piece==='set' ? 0.76:piece==='armor' ? 0.1:1.72),p.z);
+   gl.bindVertexArray(p.vao);gl.bindTexture(gl.TEXTURE_2D,p.tex);gl.uniform1f(loc('alpha'),p.alpha);
+   gl.drawArrays(gl.TRIANGLES,0,p.count)
+ }
+}
+function rotate(a){yaw=a;pitch=a===0?0:.065;zoom=1;paint()}
+function controls(options,change){
+ $('#angles').innerHTML=options.map(([k,l,sel])=>'<button data-key="'+k+'" aria-pressed="'+!!sel+'">'+l+'</button>').join('');
+ for(const b of $('#angles').children)b.onclick=()=>change(b.dataset.key)
+}
+async function display(){
+ const t=++ticket,k=keys[idx-1],tier=Number(k[1]),suffix=k[2]==='a'?'Nhẹ':k[2]==='b'?'Nặng':'Một kiểu';
+ const gt=items['GT'+idx],mu=items['MU'+idx];
+ for(const [a,q] of [['vest',gt],['hat',mu]]){$('#'+a).href=q.bin;$('#'+a).download=q.model}
+ const big=mode==='all'||mode==='art',is3=mode==='3d';
+ $('#tier').textContent=big?'07 CẤP　/　24 MÓN':'CẤP '+tier+'　/　'+suffix;
+ $('#name').textContent=mode==='all'?'12 bộ trên R15':mode==='art'?'Bảng đã duyệt · QS13':mode==='photo'?'Đặc chủng · Play trong Base':names[tier-1];
+ for(const b of $('#mode').children)b.setAttribute('aria-pressed',b.dataset.k===mode);
+ for(const b of document.querySelectorAll('#bar button'))b.setAttribute('aria-pressed',mode==='photo'&&b.dataset.photo===shot);
+ for(const b of $('#items').children)b.setAttribute('aria-pressed',+b.dataset.id===idx);
+ $('footer nav').hidden=big;
+ canvas.hidden=!is3;$('#still').hidden=is3;$('#angles').hidden=!(is3||mode==='all');
+ if(is3){
+   controls([['set','Cả bộ',piece==='set'],['armor','Giáp',piece==='armor'],['helmet','Mũ',piece==='helmet'],['front','Trước'],['back','Sau']],q=>{
+     if(q==='front'||q==='back')rotate(q==='front'?0:Math.PI);else{piece=q;zoom=1;display()}
+   });
+   const picked=piece==='set'?['GT'+idx,'MU'+idx]:[(piece==='helmet'?'MU':'GT')+idx];
+   const model=await Promise.all(picked.map(asset));if(t!==ticket)return;
+   parts=model.flat().sort((a,b)=>b.alpha-a.alpha);
+   $('#hint').textContent='Kéo để xoay · Lăn để thu phóng · '+(parts.reduce((s,v)=>s+v.count,0)/3).toLocaleString('vi')+' tam giác';
+   paint()
+ }else{
+   if(mode==='all')controls([['truoc','Trước'],['nghieng','Nghiêng'],['sau','Sau']].map(([v,n])=>[v,n,v===shot]),q=>{shot=q;display()});
+   $('#still').src=shots[mode==='art'?'art':mode==='pair'?(tier<3?'cap1-2':'cap'+tier):shot];
+   $('#hint').textContent=mode==='art'?'Cấp 1 và 2 ở hàng đầu. Từ cấp 3, bản nhẹ bên trái và nặng bên phải.':
+     mode==='pair'?(tier<3?'Cấp 1 bên trái · Cấp 2 bên phải':'Bên trái · Nhẹ　 /　 Bên phải · Nặng'):'Ảnh trong Roblox Studio · QS14'
+ }
+}
+for(const [i,k] of keys.entries()){
+ const n=i+1,b=document.createElement('button');b.dataset.id=n;
+ b.innerHTML='<div class="piece"><img alt="" src="'+items['GT'+n].image+'"><img alt="" src="'+items['MU'+n].image+'"></div><span>Cấp '+k[1]+(k.endsWith('b')?' · Nặng':k.endsWith('a')?' · Nhẹ':'')+'</span>';
+ b.onclick=()=>{idx=n;if(mode!=='3d')mode='pair';zoom=1;display()};$('#items').appendChild(b)
+}
+for(const b of $('#mode').children)b.onclick=()=>{mode=b.dataset.k;shot='truoc';display()};
+for(const b of document.querySelectorAll('[data-photo]'))b.onclick=()=>{mode='photo';idx=12;shot=b.dataset.photo;display()};
+let drag=null;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.011;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.011));drag=[e.clientX,e.clientY];paint()};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*Math.exp(-e.deltaY*.001)));paint()};
+canvas.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=e.key==='ArrowLeft'?-.22:e.key==='ArrowRight' ? 0.22:0;pitch+=e.key==='ArrowDown' ? 0.15:e.key==='ArrowUp'?-.15:0;paint()};
+if(gl)setup();else $('#mode button').disabled=true;
+new ResizeObserver(paint).observe(canvas);display()
+</script></html>

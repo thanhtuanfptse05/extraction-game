@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quân sự tác chiến · 7 cấp trang bị</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#131919;color:#f6f5ed;font:16px/1.4 "Segoe UI",Arial,sans-serif}
+main{max-width:1920px;margin:auto;padding:clamp(16px,2.5vw,54px)}
+small,.meta,footer,label,span{font-size:12px;font-weight:700;letter-spacing:.1em}
+.meta,small{color:#c0c9bb}
+h1{font-size:clamp(30px,3.2vw,60px);line-height:1.15;letter-spacing:-.035em;margin:7px 0 0}
+.bar,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.bar{margin-bottom:24px}
+.buttons{display:flex;border:1px solid #556059;border-radius:6px;padding:4px}
+label{cursor:pointer;padding:10px 17px;border-radius:4px}
+input{position:absolute;opacity:0}
+#front:checked~.bar [for=front],#rear:checked~.bar [for=rear]{background:#e1edaf;color:#16221b}
+#front:focus-visible~.bar [for=front],#rear:focus-visible~.bar [for=rear],a:focus-visible{outline:3px solid #5fb9fc}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,.75vw,16px)}
+a{color:inherit;text-decoration:none}
+.unit{background:#202929;display:block;border-radius:5px;overflow:hidden}
+.unit:hover{background:#32403d;outline:1px solid #adb99a}
+.unit:before{content:"";display:block;height:5px;background:var(--stripe)}
+header{padding:12px 6% 0;min-height:clamp(84px,6vw,108px)}
+strong{display:block;font-size:clamp(16px,1.18vw,24px);line-height:1.14;margin-top:4px}
+.pair{position:relative;background-size:var(--size) 100%;background-position:var(--x) center;aspect-ratio:3/8}
+.low{--size:400%;--front:url(truoc-1-4.png);--rear:url(sau-1-4.png)}
+.high{--size:300%;--front:url(truoc-5-7.png);--rear:url(sau-5-7.png)}
+.front,#front:checked~.grid .pair{background-image:var(--front)}
+.rear,#rear:checked~.grid .pair{background-image:var(--rear)}
+span{position:absolute;bottom:51%;left:4%;background:#161d1dda;padding:2px 6px;font-size:10px;border-radius:3px}
+span+span{bottom:1%}
+p{font-size:clamp(13px,.96vw,18px);color:#d0d9d3;margin:0;padding:12px 6% 16px}
+footer{padding-top:18px;color:#b9c5bc;font-weight:500;letter-spacing:.025em}
+.zoom{display:none;position:fixed;inset:0;background:#070e0efa;z-index:3;overflow:auto}
+.zoom:target{display:grid;place-items:center}
+body:has(.zoom:target){overflow:hidden}
+article{padding:10px;text-align:center}
+nav{gap:4px;font-size:clamp(15px,2vh,22px)}
+nav a{font-size:22px;width:36px;border-radius:4px;background:#33423f}
+nav a:hover{background:#586f65}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compare .pair{width:min(45vw,30vh);margin-top:5px}
+.compare small{display:block;margin:10px 0 4px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(4,1fr)}header{min-height:78px}}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.buttons{width:100%}label{text-align:center;flex:1;padding:10px 3px}}
+@media print{main{padding:0}.buttons,footer{display:none}.grid{grid-template-columns:repeat(7,1fr)}body{print-color-adjust:exact}}
+</style>
+<main>
+<input type="radio" id="front" name="side" checked><input type="radio" id="rear" name="side">
+<div class="bar"><div><div class="meta">EXTRACTION GAME　 /　 THIẾT KẾ TRANG BỊ　 ·　 01</div><h1>Quân sự tác chiến</h1></div>
+<div class="buttons"><label for="front">MẶT TRƯỚC</label><label for="rear">SAU LƯNG</label></div></div>
+<div class="grid"><a class="unit" href="#cap1" style="--stripe:#FFFFFF">
+<header><small>CẤP 01</small><strong>Tân binh</strong></header>
+<div class="pair low" style="--x:0%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Mũ thép ô liu, áo vải may nổi và một túi ngực lớn.</p></a>
+<a class="unit" href="#cap2" style="--stripe:#5BBF62">
+<header><small>CẤP 02</small><strong>Trinh sát rừng</strong></header>
+<div class="pair low" style="--x:33.333333333333336%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Mũ phủ lá, đai chéo và bộ đàm sát vai.</p></a>
+<a class="unit" href="#cap3" style="--stripe:#4C9BF0">
+<header><small>CẤP 03</small><strong>Bộ binh sa mạc</strong></header>
+<div class="pair low" style="--x:66.66666666666667%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Mũ cát, kính hổ phách gác trán và ba túi đạn.</p></a>
+<a class="unit" href="#cap4" style="--stripe:#A66BF0">
+<header><small>CẤP 04</small><strong>Đổ bộ</strong></header>
+<div class="pair low" style="--x:100%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Giáp xanh hải quân, kính khói xanh và túi kín.</p></a>
+<a class="unit" href="#cap5" style="--stripe:#F5C518">
+<header><small>CẤP 05</small><strong>Đặc công nước</strong></header>
+<div class="pair high" style="--x:0%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Kính xanh ngọc, van ngực và ống nổi ôm lưng.</p></a>
+<a class="unit" href="#cap6" style="--stripe:#FF3B3B">
+<header><small>CẤP 06</small><strong>Đột kích đô thị</strong></header>
+<div class="pair high" style="--x:50%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Rằn ri xám, tấm giáp phân đoạn và chốt kéo đỏ.</p></a>
+<a class="unit" href="#cap7" style="--stripe:linear-gradient(90deg,#FF3B3B,#FF8A2A,#F5C518,#5BBF62,#4C9BF0,#A66BF0)">
+<header><small>CẤP 07</small><strong>Đặc nhiệm Hắc Ưng</strong></header>
+<div class="pair high" style="--x:100%"><span>NHẸ</span><span>NẶNG</span></div>
+<p>Kính vàng, mặt nạ đen, tấm sợi carbon và khóa đồng.</p></a></div>
+<footer>Chọn một cấp để so hai góc nhìn.　·　Tên và hình đang chờ duyệt. Đây là bản vẽ ý tưởng cho 14 bộ.</footer>
+<section id="cap1" class="zoom" aria-label="Cấp 1"><article><nav><a href="#cap7" aria-label="Cấp trước">←</a><b>01 · Tân binh</b><a href="#cap2" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:0%"><div><small>MẶT TRƯỚC</small><div class="pair low front"></div></div><div><small>SAU LƯNG</small><div class="pair low rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+<section id="cap2" class="zoom" aria-label="Cấp 2"><article><nav><a href="#cap1" aria-label="Cấp trước">←</a><b>02 · Trinh sát rừng</b><a href="#cap3" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:33.333333333333336%"><div><small>MẶT TRƯỚC</small><div class="pair low front"></div></div><div><small>SAU LƯNG</small><div class="pair low rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+<section id="cap3" class="zoom" aria-label="Cấp 3"><article><nav><a href="#cap2" aria-label="Cấp trước">←</a><b>03 · Bộ binh sa mạc</b><a href="#cap4" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:66.66666666666667%"><div><small>MẶT TRƯỚC</small><div class="pair low front"></div></div><div><small>SAU LƯNG</small><div class="pair low rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+<section id="cap4" class="zoom" aria-label="Cấp 4"><article><nav><a href="#cap3" aria-label="Cấp trước">←</a><b>04 · Đổ bộ</b><a href="#cap5" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:100%"><div><small>MẶT TRƯỚC</small><div class="pair low front"></div></div><div><small>SAU LƯNG</small><div class="pair low rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+<section id="cap5" class="zoom" aria-label="Cấp 5"><article><nav><a href="#cap4" aria-label="Cấp trước">←</a><b>05 · Đặc công nước</b><a href="#cap6" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:0%"><div><small>MẶT TRƯỚC</small><div class="pair high front"></div></div><div><small>SAU LƯNG</small><div class="pair high rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+<section id="cap6" class="zoom" aria-label="Cấp 6"><article><nav><a href="#cap5" aria-label="Cấp trước">←</a><b>06 · Đột kích đô thị</b><a href="#cap7" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:50%"><div><small>MẶT TRƯỚC</small><div class="pair high front"></div></div><div><small>SAU LƯNG</small><div class="pair high rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+<section id="cap7" class="zoom" aria-label="Cấp 7"><article><nav><a href="#cap6" aria-label="Cấp trước">←</a><b>07 · Đặc nhiệm Hắc Ưng</b><a href="#cap1" aria-label="Cấp sau">→</a><a href="#" aria-label="Đóng">×</a></nav>
+<div class="compare" style="--x:100%"><div><small>MẶT TRƯỚC</small><div class="pair high front"></div></div><div><small>SAU LƯNG</small><div class="pair high rear"></div></div></div>
+<footer>Hàng trên · Nhẹ　 /　 Hàng dưới · Nặng</footer></article></section>
+</main></html>
