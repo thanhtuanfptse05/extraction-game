@@ -20,11 +20,12 @@ InspectHold.POLE = Vector3.new(0.04, -1, 0.1) -- khuỷu chúc xuống
 
 local WAIST = Vector3.new(0, -0.763, 0) -- từ vai xuống ngang bụng
 local GRIP = Vector3.new(-0.45, -0.763, -1.5) -- từ vai phải tới báng súng
-local MAGAZINE = Vector3.new(-0.12, -0.343, -1.7) -- từ vai trái tới tay đang giơ băng đạn
+local MAGAZINE = Vector3.new(-0.12, -0.55, -1.65) -- từ vai trái tới tay đang giơ băng đạn
 local LONG = CFrame.lookAt(Vector3.zero, Vector3.new(-0.93, 0.16, -0.33))
 local SHORT = CFrame.lookAt(Vector3.zero, Vector3.new(-0.5, 0.1, -0.86))
 local KEEP = 0.35
 local MOST = math.rad(26)
+local FADE = math.rad(60)
 
 -- Kéo đầu tay về vùng mà một cánh tay gần thẳng với tới được.
 local function natural(shoulder: Vector3, side: number, tip: Vector3, scale: number): Vector3
@@ -46,8 +47,13 @@ function InspectHold.gun(
 	contacts: Contacts
 ): (CFrame, Vector3, Vector3)
 	local base = if contacts.long then LONG else SHORT
-	local _, angle = base:ToObjectSpace(turn.Rotation):ToAxisAngle()
-	local frame = base:Lerp(turn.Rotation, math.min(KEEP, MOST / math.max(math.abs(angle), 0.01)))
+	local trace = base.RightVector:Dot(turn.RightVector)
+		+ base.UpVector:Dot(turn.UpVector)
+		+ base.LookVector:Dot(turn.LookVector)
+	local angle = math.acos(math.clamp((trace - 1) / 2, -1, 1))
+	-- Gần 180 độ thì trục xoay lật chiều, nên góc giữ lại phải về 0 ở đó, không thì súng giật sang phía kia.
+	local most = MOST * math.clamp((math.pi - angle) / FADE, 0, 1)
+	local frame = base:Lerp(turn.Rotation, math.min(KEEP, most / math.max(angle, 0.01)))
 	local spot = rightShoulder + GRIP * scale
 	local gun = frame + (spot - frame * contacts.right)
 	local axis = frame.LookVector

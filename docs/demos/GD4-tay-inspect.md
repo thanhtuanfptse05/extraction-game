@@ -15,6 +15,8 @@ Tay khi Inspect nhìn gọn và tự nhiên ở cả hai góc: người đang c�
 - **Người ngoài, món cấp 7:** món đưa ra xa người hơn, hai tay duỗi ra đỡ.
 - Tay dài ngắn khác nhau thì dáng nhân theo độ dài tay. Nhân vật R6 dùng cùng vị trí, tay một khúc.
 
+- Sửa kèm: lúc rút băng đạn có khi hiện hai băng cùng lúc (một trong súng, một trên tay), vì mảnh súng tới máy người xem muộn vài khung nên bị bỏ sót (`GunMotion`).
+
 ## Không làm trong task này
 Không đổi động tác của súng và món ở góc người cầm, camera, thời lượng, nút bấm hay luật Inspect.
 

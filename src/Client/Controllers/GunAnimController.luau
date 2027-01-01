@@ -692,6 +692,9 @@ local function update(player: Player, dt: number)
 	if active == nil then
 		return
 	end
+	-- Điểm đầu nòng và chỗ văng vỏ có thể tới máy này muộn hơn khẩu súng vài khung.
+	active.muzzle = active.muzzle or attachmentOf(model, "Muzzle")
+	active.eject = active.eject or attachmentOf(model, "Eject")
 	local now = os.clock()
 	local mine = player == Players.LocalPlayer
 	local clips = active.gun.library.clips
