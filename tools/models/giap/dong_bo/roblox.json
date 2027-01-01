@@ -1,0 +1,194 @@
+{
+  "giap-q1.png": {
+    "id": 75351668546723,
+    "sha1": "343382d234cedcaeac4573945566ff028a7bc468"
+  },
+  "giap-q2.png": {
+    "id": 120621457129168,
+    "sha1": "e9c8f23f65c03f23e9adc8fb8b1996c20368ad8c"
+  },
+  "giap-q3a.png": {
+    "id": 117310921894695,
+    "sha1": "610f7356965d67934bf0515ed0c0345df6191c6b"
+  },
+  "giap-q3b.png": {
+    "id": 75296250742887,
+    "sha1": "db2c8a744bb20f0ba3319f138f6ce021f127bab2"
+  },
+  "giap-q4a.png": {
+    "id": 123081388868989,
+    "sha1": "85506a37e5adca626d3269be24936c9e3ec156a4"
+  },
+  "giap-q4b.png": {
+    "id": 81778815191352,
+    "sha1": "ad5ac3f9a559eb2d45b0e2972d7e546fa116ba17"
+  },
+  "giap-q5a.png": {
+    "id": 91531943800550,
+    "sha1": "282945232770f5c6d8524d2f5f779cbca78b40a8"
+  },
+  "giap-q5b.png": {
+    "id": 73985723192088,
+    "sha1": "0b36085146b410d0fafdfe90015ebbb2e27777a1"
+  },
+  "giap-q6a.png": {
+    "id": 93445272977286,
+    "sha1": "5f895f4bb64cb7c228ef468fdbe9def614fe5c3b"
+  },
+  "giap-q6b.png": {
+    "id": 128959708850333,
+    "sha1": "ffaf588cda4059689b22eaa00d6d3215a1d800b5"
+  },
+  "giap-q7a.png": {
+    "id": 93426705710839,
+    "sha1": "fe5c54bb527f4e46b6ef400678f5ce60c85364f0"
+  },
+  "giap-q7b.png": {
+    "id": 117957188617061,
+    "sha1": "6443e84223500c4c3177733e0dc5d45e4e2f859b"
+  },
+  "mu-q1.png": {
+    "id": 106773678684006,
+    "sha1": "8f3b745f34dca3125d5545d3e1369eabe9021f7a"
+  },
+  "mu-q2.png": {
+    "id": 77334003849376,
+    "sha1": "02d025e6abd5fc07dd711e320138e4b47e4f0002"
+  },
+  "mu-q3a.png": {
+    "id": 119996725325990,
+    "sha1": "1de9961ed962769137aae6f76e85a98d1a8d7f01"
+  },
+  "mu-q3b.png": {
+    "id": 95804136963753,
+    "sha1": "bb1086519023db29397623382c83609ce1721055"
+  },
+  "mu-q4a.png": {
+    "id": 76694681437620,
+    "sha1": "c0dd2ffc2c45cfb49f2edd27c9e306cf4cc10af3"
+  },
+  "mu-q4b.png": {
+    "id": 137191030506505,
+    "sha1": "f06af983cbfa81bad47a6348e136adae1ad69b8b"
+  },
+  "mu-q5a.png": {
+    "id": 126239284402170,
+    "sha1": "c013e200ed12e1179e3a94fcdb7288cce3b22556"
+  },
+  "mu-q5b.png": {
+    "id": 130053894019358,
+    "sha1": "d3cc43b7ddf6b91b2d4ad7af6f7d606ae7106449"
+  },
+  "mu-q6a.png": {
+    "id": 139614222854726,
+    "sha1": "9fce588ba60e09beb7f47ab1bfd6f68e6925441c"
+  },
+  "mu-q6b.png": {
+    "id": 85631403117732,
+    "sha1": "c43624068db459b4eb618890aa229cc93f3eef09"
+  },
+  "mu-q7a.png": {
+    "id": 108954396028767,
+    "sha1": "8c07cb56d132fc52558584bdd9872694ff454258"
+  },
+  "mu-q7b.png": {
+    "id": 97345962730174,
+    "sha1": "4e0e042207f66449963f27fbebd2164a01cf4a96"
+  },
+  "q1g.glb": {
+    "id": 93542385210951,
+    "sha1": "cb898d0ae80651dc5fb4e5a9dbbf9e9436206128"
+  },
+  "q1m.glb": {
+    "id": 80688110367749,
+    "sha1": "b7badd22a4d7bf0a389ed81a5a487c4897339c6f"
+  },
+  "q2g.glb": {
+    "id": 107739444603169,
+    "sha1": "28887bdb00c8e310f58a0b196c10cc497d311e0a"
+  },
+  "q2m.glb": {
+    "id": 112235014918440,
+    "sha1": "4bd9a12f53a8df2c6476eaa7769979a5bfbca7e5"
+  },
+  "q3ag.glb": {
+    "id": 97266707621918,
+    "sha1": "ffa41fab3e5f032e13be85a3f5bcbff7d5560d63"
+  },
+  "q3am.glb": {
+    "id": 115431319793568,
+    "sha1": "f5b4c417ae0ee6dbf8b744a01181ee105dd02ab0"
+  },
+  "q3bg.glb": {
+    "id": 70462529122747,
+    "sha1": "b60d1d75b6d84fda3e288c1d1a53777c7ccdde38"
+  },
+  "q3bm.glb": {
+    "id": 137458480267337,
+    "sha1": "d3cd73bee56aec4b95969f307df5d03375dae4ab"
+  },
+  "q4ag.glb": {
+    "id": 137468756977844,
+    "sha1": "5604db574d582418e8024cf63ca2316a9e8775f3"
+  },
+  "q4am.glb": {
+    "id": 85951053315416,
+    "sha1": "36e2721d005b07d677c492bea33a35f8a5f4e089"
+  },
+  "q4bg.glb": {
+    "id": 139189646889422,
+    "sha1": "7f2fc882ccfe301dbe60f2f630cc1d8a5d2cec39"
+  },
+  "q4bm.glb": {
+    "id": 118424817911503,
+    "sha1": "3af5f454fd54755b903a33f7eafc1d32bb81b251"
+  },
+  "q5ag.glb": {
+    "id": 72534793881525,
+    "sha1": "c47d566a810cfc4718de03623ec6987c4304c751"
+  },
+  "q5am.glb": {
+    "id": 125838266455569,
+    "sha1": "703746a508801f473668d7b7dd848ab2cd0cbcbb"
+  },
+  "q5bg.glb": {
+    "id": 91176527358417,
+    "sha1": "9b2a3c06105ca8528d5a9bcb9fd3aa2b530ed342"
+  },
+  "q5bm.glb": {
+    "id": 91694894059895,
+    "sha1": "d8285ba52898983534a0190cdf8abdca28f52218"
+  },
+  "q6ag.glb": {
+    "id": 121934274371288,
+    "sha1": "a81519787ca078127e4b0f5c94e5b4d7988f0389"
+  },
+  "q6am.glb": {
+    "id": 117451423431623,
+    "sha1": "2aac73d5f9a3f5fc76c99e20115c77235b8dd467"
+  },
+  "q6bg.glb": {
+    "id": 95623303416290,
+    "sha1": "816524d3a8f1f44e3c1426a213bbcdb31ed84e46"
+  },
+  "q6bm.glb": {
+    "id": 73687071390250,
+    "sha1": "21f7cee7629fda44e02929748dcc7a9a5f108cca"
+  },
+  "q7ag.glb": {
+    "id": 107762276154917,
+    "sha1": "c2c7235699c919217084c0536bc55d76d7435e19"
+  },
+  "q7am.glb": {
+    "id": 76196097411660,
+    "sha1": "d26dafb33ff45ada729f5efcd0490a89636b3bb2"
+  },
+  "q7bg.glb": {
+    "id": 93650281046632,
+    "sha1": "0b72dfb1cac36c3bec9cf47262719b4cb1708e3e"
+  },
+  "q7bm.glb": {
+    "id": 117184383718094,
+    "sha1": "337bd02f8f6291d736b318e978127002bafb3f55"
+  }
+}

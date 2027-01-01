@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QS13 · Giáp và mũ quân sự</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101518;color:#f5f7f8;font:16px/1.4 "Segoe UI",Arial,sans-serif}
+main{width:min(100%,1664px);margin:auto;padding:clamp(14px,2.15vw,34px)}
+header,nav,.name,.pair,footer,.actions,.sizes,.legend{display:flex;align-items:center;gap:8px}
+header,footer,.name,.actions{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:18px}header p{font:700 12px/1.4 Consolas,monospace;color:#bed0d2;letter-spacing:1.5px;margin:0 0 6px}
+h1{font-size:clamp(24px,2.6vw,39px);letter-spacing:-.04em;line-height:1.08;margin:0}
+nav{flex-wrap:wrap;gap:5px}button,a{font:600 15px/1.1 "Segoe UI",Arial,sans-serif;color:inherit}
+button{border:1px solid #465056;border-radius:8px;background:#192124;padding:10px 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:#e3f28f;background:#e3f28f;color:#0e1717}button:hover,button:focus-visible{border-color:#e3f28f}
+.actions{margin-bottom:14px;gap:14px}.sizes button{font-size:14px;padding:8px 12px}
+.legend{font-size:14px;color:#c7d2d5}.legend:before{content:"";display:inline-block;background:#e3f28f;width:7px;height:7px;border-radius:100%}
+#sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.1vw,16px)}
+article{border-radius:12px;overflow:hidden;background:#222b30;display:flex;flex-direction:column}
+.name{padding:10px 14px;gap:5px 9px;flex:1;align-content:center}
+h2{font-size:clamp(14px,1.18vw,18px);margin:0;line-height:1.2;letter-spacing:-.012em}
+.variant{font-size:13px;font-weight:650;color:#cdd9dd}
+.tier{display:flex;align-items:center;gap:8px;font:700 12px/1.4 Consolas,monospace;text-transform:uppercase;color:#e3eaec;margin-bottom:3px;letter-spacing:.65px}
+.tier:before{content:"";width:24px;height:5px;background:var(--ink);border-radius:2px}
+.pair{background:white;justify-content:center;gap:0;padding:10px 7px}
+.pair>svg{width:100%;height:auto;display:block}
+.comparelabel{font:bold 12px/1.2 Consolas,monospace;letter-spacing:1px;padding:6px 12px;background:#d9e3e6;color:#273235}
+.now{background:#e3f28f;color:#12191c}
+footer{gap:13px;color:#bfd0d4;font-size:14px;margin:18px 0 0}footer a{font-size:14px;color:#e3f28f;text-underline-offset:4px}
+#sets.small .pair{gap:5px;padding:8px 0}
+#sets.small svg{height:62px;width:62px;flex:none;outline:1px solid #e6ebec;border-radius:6px}
+#sets.small{max-width:980px;margin:auto}
+#sets.small h2{font-size:14px}
+#sets.small .name{padding:8px 10px}
+@media(max-width:1040px){#sets{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{gap:9px}.pair{padding:8px 6px}header{gap:14px}h2{font-size:16px}}
+@media(max-width:560px){main{padding:12px}.name{padding:8px}.tier{font-size:11px}.tier:before{width:17px}h2{font-size:14px}.variant{font-size:12px}button{padding:9px 11px;font-size:14px}.pair{padding:6px 3px}.legend{font-size:13px}.sizes button{font-size:13px}.actions{margin-bottom:9px}footer{font-size:13px}#sets.small .pair{gap:3px}}
+@media(max-width:318px){#sets{grid-template-columns:1fr}}
+#sets.details{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1480px;margin:auto;gap:12px}
+#sets.details .pair{padding:10px 6px}
+#sets.details .name{flex:0;position:relative;padding:10px 13px}
+#sets.details .variant{position:absolute;right:13px;top:9px}
+#sets.details .name>div{width:100%}
+#sets.details .pair{flex:1}
+#sets.details.small .name{padding:9px}
+#sets.details.small .variant{top:7px;right:9px}
+.details .variant{color:#e3f28f;font-size:13px}
+#sets.details.small{max-width:960px}
+#sets.details .pair>svg{max-width:300px}
+#sets.details.small .pair{padding:10px 0}
+#sets.details h2{font-size:clamp(14px,1.1vw,17px)}
+@media(max-width:1000px){
+ #sets.details{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .details article{order:var(--place)}
+ .details .name{padding:8px}
+ .details .variant{font-size:12px}
+ #sets.details .pair{padding:6px}
+ #sets.details h2{font-size:14px}
+}
+@media(max-width:420px){#sets.details .name h2{font-size:13px}#sets.details .name{padding:9px}}
+@media(max-width:319px){#sets.details{grid-template-columns:1fr}}
+
+</style>
+<main>
+<header>
+<div><p>EXTRACTION GAME &nbsp; / &nbsp; QS13 &nbsp; / &nbsp; BẢN VẼ 2D</p><h1>Giáp và mũ quân sự</h1></div>
+<nav aria-label="Bản thiết kế"><button data-mode="3">Giáp thân</button><button data-mode="1">Đủ 7 cấp</button><button data-mode="2">So từng bộ</button><button data-mode="0">Bản trước</button></nav>
+</header>
+<div class="actions"><div class="legend" id="legend">7 cấp · 12 bộ · Mỗi cặp gồm giáp và mũ</div>
+<div class="sizes"><button data-scale="0" aria-pressed="true">Xem dáng</button><button data-scale="1" aria-pressed="false">Ô 62 px</button><button data-scale="2" aria-pressed="false">62 px · Cân thân</button></div></div>
+<section id="sets" aria-label="Giáp và mũ từ cấp 1 đến cấp 7"></section>
+<footer><span id="help">Giáp nặng có hai lớp mỗi vai. Cấp 7 giữ tấm ngực liền, chỉ thêm chi tiết ở khóa sườn và đai.</span><nav><a href="cap-7.png">Cấp 7</a> · <a href="so-cap-7.png">So với mẫu cấp 7</a> · <a href="giap-hai-lop.png">Ảnh đủ 7 cấp</a> · <a href="giap-than-3-7.png">Bản trước</a></nav></footer>
+</main>
+<script>
+const kits=['Tân binh','Trinh sát rừng','Bộ binh sa mạc','Lính thủy đánh bộ','Xung kích','Chống khủng bố','Đặc chủng'];
+const tierPaint=['#fff','#5BBF62','#4C9BF0','#A66BF0','#F5C518','#FF3B3B','linear-gradient(90deg,#FF3B3B,#FF8A2A,#F5C518,#5BBF62,#4C9BF0,#A66BF0)'];
+const sheets=[
+ {file:'giap-than-3-7.png',w:1024,h:1536,box:[[25,36,227,225],[272,57,220,200],[524,37,234,227],[783,51,226,207],[20,286,234,231],[269,307,223,199],[504,314,270,201],[784,307,228,201],[22,555,230,215],[268,556,222,202],[506,555,269,213],[785,556,222,204],[26,790,228,225],[274,805,216,201],[507,807,268,207],[788,805,219,201],[18,1033,237,230],[267,1042,220,207],[498,1046,283,215],[786,1041,220,212],[21,1278,229,234],[266,1294,218,207],[494,1289,291,222],[787,1292,223,211]]},
+ {file:'giap-hai-lop.png',w:1024,h:1536,box:[[25,36,227,225],[272,57,220,200],[524,37,234,227],[783,51,226,207],[20,286,234,231],[269,307,223,199],[504,314,270,201],[784,307,228,201],[22,555,230,215],[268,556,222,202],[506,555,269,213],[785,556,222,204],[26,790,228,225],[274,805,216,201],[507,811,268,203],[788,805,219,201],[18,1033,237,230],[267,1042,220,207],[501,1047,276,214],[786,1041,220,212],[22,1278,227,233],[266,1294,218,207],[496,1289,288,221],[787,1292,223,211]]}
+];
+const $=s=>document.querySelector(s);
+let mode=3,small=0;
+function piece(v,i,x,y,r){
+ const s=sheets[v], [l,t,w,h]=s.box[i];
+ return '<svg overflow="hidden" x="'+x+'" y="'+y+'" width="'+w*r+'" height="'+h*r+'" viewBox="'+[l,t,w,h].join(' ')+'"><image href="'+s.file+'" width="'+s.w+'" height="'+s.h+'"/></svg>'
+}
+function pair(v,k){
+ let items=[2*k,2*k+1], label=v?'Bản mới':'Bản trước';
+ let bar=mode===2?'<div class="comparelabel '+(v?'now':'')+'">'+label+'</div>':'';
+ let graphics='';
+ if(small){
+  for(let idx of items){
+   const [,,w,h]=sheets[v].box[idx];
+   const r=small===2 && idx%2===0
+    ? Math.min(60/w,42/h)
+    : 56/Math.max(w,h);
+   graphics+='<svg viewBox="0 0 62 62">'+piece(v,idx,(62-w*r)/2,(62-h*r)/2,r)+'</svg>';
+  }
+ }else{
+  const r=1;
+  const [,,a,b]=sheets[v].box[items[0]], [,,c,d]=sheets[v].box[items[1]];
+  const gap=24, x=(610-gap-(a+c)*r)/2;
+  graphics='<svg viewBox="0 0 610 240">'+piece(v,items[0],x,(240-b*r)/2,r)+piece(v,items[1],x+a*r+gap,(240-d*r)/2,r)+'</svg>'
+ }
+ return bar+'<div class="pair" role="img" aria-label="'+label+', GT'+(k+1)+' và MU'+(k+1)+'">'+graphics+'</div>'
+}
+function vest(k,old){
+ const v=old?0:1,idx=k*2,[,,w,h]=sheets[v].box[idx];
+ const r=small===2?Math.min(60/w,42/h):small?56/Math.max(w,h):1;
+ const a=small?62:304,b=small?62:244;
+ return '<div class="pair" role="img" aria-label="Giáp GT'+(k+1)+'"><svg viewBox="0 0 '+a+' '+b+'">'+piece(v,idx,(a-w*r)/2,(b-h*r)/2,r)+'</svg></div>';
+}
+function draw(){
+ const armor=mode===3||mode===0;
+ let list='';
+ const order=armor?[2,4,6,8,10,3,5,7,9,11]:Array.from({length:12},(_,i)=>i);
+ for(let k of order){
+  const level=k<2?k:Math.floor(k/2)+1;
+  const variant=k<2?'Một kiểu':k%2?'Nặng':'Nhẹ';
+  const display=armor?vest(k,mode===0):mode===2?pair(0,k)+pair(1,k):pair(1,k);
+  const info='<div class="name"><div><div class="tier">Cấp '+(level+1)+'</div><h2>'+kits[level]+'</h2></div><span class="variant">'+variant+'</span></div>';
+  const place=armor?(level-2)*2+(k%2):0;
+  list+='<article style="--ink:'+tierPaint[level]+';--place:'+place+'">'+(armor?info+display:display+info)+'</article>';
+ }
+ $('#sets').innerHTML=list;
+ $('#sets').classList.toggle('details',armor);
+ $('#sets').classList.toggle('small',small);
+ $('#sets').setAttribute('aria-label',armor?'Giáp thân từ cấp 3 đến 7':'Giáp và mũ từ cấp 1 đến 7');
+ const msg=['Bản trước · Giáp thân cấp 3–7','7 cấp · 12 bộ · Mỗi cặp gồm giáp và mũ','Ảnh trên là bản trước, ảnh dưới là bản mới','Bản mới · Giáp thân cấp 3–7'][mode];
+ $('#legend').textContent=msg+['',' · Ô 62 px',' · Ô 62 px cân theo thân'][small];
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode!==undefined?+b.dataset.mode===mode:+b.dataset.scale===small)
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ if(button.dataset.mode!==undefined)mode=+button.dataset.mode;
+ else small=+button.dataset.scale;
+ draw();
+}
+draw()
+</script>
+</html>

@@ -8,12 +8,14 @@
 Ghi:
   src/Shared/Models/Catalog.luau    danh mục theo hợp đồng Contracts/Assets (code đọc qua tên, không đo lại)
   docs/design/model/GD1/bang-so-do.md  bảng số đo cho người đọc
-Chạy lại bất cứ lúc nào: kết quả chỉ phụ thuộc hai tệp đầu vào.
+Dòng quân sự dùng index và mã Roblox trong quan_su.py. Bảng GĐ1 giữ số đo lịch sử.
 """
 
 import json
 import os
 import sys
+
+from quan_su import replace_gear
 
 GOC = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SO_DO = os.path.join(GOC, "tools", "models", "so_do_gd1.json")
@@ -66,8 +68,8 @@ def luau(models, so_tai):
             p = m["points"][ten]
             d.append(f'\t\t\t{ten} = {{ piece = "{p["piece"]}", pos = {vec(p["pos"])}, rot = {vec(p["rot"])} }},')
         d.append("\t\t},")
-        a = ma_asset(so_tai, f"models/{m['id']}.fbx")
-        i = ma_asset(so_tai, f"icons/{m['id']}.png")
+        a = m.get("assetId") or ma_asset(so_tai, f"models/{m['id']}.fbx")
+        i = m.get("iconId") or ma_asset(so_tai, f"icons/{m['id']}.png")
         if a:
             d.append(f"\t\tassetId = {a},")
         if i:
@@ -87,7 +89,7 @@ def luau(models, so_tai):
     d.append("-- Ảnh texture tải riêng (cách dự phòng khi Roblox không lấy texture nhúng trong FBX): mã model -> mã ảnh.")
     d.append("local textures: { [string]: number } = {")
     for m in models:
-        t = ma_asset(so_tai, f"textures/{m['id']}.png")
+        t = m.get("colorMap") or ma_asset(so_tai, f"textures/{m['id']}.png")
         if t:
             d.append(f"\t{m['id']} = {t},")
     d.append("}")
@@ -136,12 +138,13 @@ def main():
     models = json.load(open(SO_DO, encoding="utf-8"))["models"]
     so_tai = json.load(open(SO_TAI, encoding="utf-8")) if os.path.exists(SO_TAI) else {}
     os.makedirs(os.path.dirname(BANG), exist_ok=True)
+    current = replace_gear(models)
     with open(CATALOG, "w", encoding="utf-8", newline="\n") as f:
-        f.write(luau(models, so_tai))
+        f.write(luau(current, so_tai))
     with open(BANG, "w", encoding="utf-8", newline="\n") as f:
         f.write(bang(models, so_tai))
-    co_id = sum(1 for m in models if ma_asset(so_tai, f"models/{m['id']}.fbx"))
-    print(f"ghi {len(models)} model vào {os.path.relpath(CATALOG, GOC)}; {co_id} món đã có mã asset")
+    co_id = sum(1 for m in current if m.get("assetId") or ma_asset(so_tai, f"models/{m['id']}.fbx"))
+    print(f"ghi {len(current)} model vào {os.path.relpath(CATALOG, GOC)}; {co_id} món đã có mã asset")
     return 0
 
 

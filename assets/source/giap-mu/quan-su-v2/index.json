@@ -1,0 +1,1296 @@
+{
+  "GT1": {
+    "triangles": [
+      1320,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8290000000000006,
+          1.3820000000000001
+        ],
+        "offset": [
+          -0.0,
+          0.0045000000000001705,
+          -0.12100000000000011
+        ],
+        "file": "GT1_Than.mesh",
+        "faces": 648
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.839,
+          1.7032207872367051,
+          0.29700000000000004
+        ],
+        "offset": [
+          -0.0,
+          -0.02288960638164772,
+          0.6635
+        ],
+        "file": "GT1_Lung.mesh",
+        "faces": 540
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.31799999999999984,
+          1.388
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.03499999999999992
+        ],
+        "file": "GT1_Dai.mesh",
+        "faces": 132
+      }
+    ],
+    "model": "q1g.glb",
+    "icon": "giap-q1.png"
+  },
+  "MU1": {
+    "triangles": [
+      1368,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.804,
+          1.6435,
+          1.82
+        ],
+        "offset": [
+          -0.0,
+          0.22325000000000017,
+          -0.0
+        ],
+        "file": "MU1_Than.mesh",
+        "faces": 1368
+      }
+    ],
+    "model": "q1m.glb",
+    "icon": "mu-q1.png"
+  },
+  "GT2": {
+    "triangles": [
+      694,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8290000000000006,
+          1.3199999999999998
+        ],
+        "offset": [
+          -0.0,
+          0.0045000000000001705,
+          -0.08999999999999997
+        ],
+        "file": "GT2_Than.mesh",
+        "faces": 330
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.859,
+          1.5440000000000005,
+          0.16299999999999992
+        ],
+        "offset": [
+          -0.0,
+          -0.08450000000000024,
+          0.6205
+        ],
+        "file": "GT2_Lung.mesh",
+        "faces": 232
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.31799999999999984,
+          1.388
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.03499999999999992
+        ],
+        "file": "GT2_Dai.mesh",
+        "faces": 132
+      }
+    ],
+    "model": "q2g.glb",
+    "icon": "giap-q2.png"
+  },
+  "MU2": {
+    "triangles": [
+      1928,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.804,
+          1.6889999999999996,
+          1.82
+        ],
+        "offset": [
+          -0.0,
+          0.24599999999999955,
+          -0.0
+        ],
+        "file": "MU2_Than.mesh",
+        "faces": 1928
+      }
+    ],
+    "model": "q2m.glb",
+    "icon": "mu-q2.png"
+  },
+  "GT3": {
+    "triangles": [
+      2112,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8265000000000007,
+          1.76
+        ],
+        "offset": [
+          -0.0,
+          -0.006750000000000256,
+          -0.0030000000000000027
+        ],
+        "file": "GT3_Than.mesh",
+        "faces": 1416
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.676,
+          1.697,
+          0.32741667499999993
+        ],
+        "offset": [
+          -0.0,
+          -0.0495000000000001,
+          0.6812916625000001
+        ],
+        "file": "GT3_Lung.mesh",
+        "faces": 420
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.33000000000000007,
+          1.415
+        ],
+        "offset": [
+          -0.0,
+          -0.04600000000000026,
+          -0.024499999999999966
+        ],
+        "file": "GT3_Dai.mesh",
+        "faces": 276
+      }
+    ],
+    "model": "q3ag.glb",
+    "icon": "giap-q3a.png"
+  },
+  "MU3": {
+    "triangles": [
+      2474,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.845271692,
+          1.65894728,
+          1.8790584577743283
+        ],
+        "offset": [
+          -0.0,
+          0.22347363999999992,
+          -0.037529228887164146
+        ],
+        "file": "MU3_Than.mesh",
+        "faces": 2474
+      }
+    ],
+    "model": "q3am.glb",
+    "icon": "mu-q3a.png"
+  },
+  "GT4": {
+    "triangles": [
+      3320,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.9289999999999998,
+          1.778
+        ],
+        "offset": [
+          -0.0,
+          0.04449999999999932,
+          -0.01200000000000001
+        ],
+        "file": "GT4_Than.mesh",
+        "faces": 1664
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.676,
+          1.697,
+          0.32741667499999993
+        ],
+        "offset": [
+          -0.0,
+          -0.0495000000000001,
+          0.6812916625000001
+        ],
+        "file": "GT4_Lung.mesh",
+        "faces": 532
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.33000000000000007,
+          1.415
+        ],
+        "offset": [
+          -0.0,
+          -0.04600000000000026,
+          -0.024499999999999966
+        ],
+        "file": "GT4_Dai.mesh",
+        "faces": 276
+      },
+      {
+        "name": "VaiP",
+        "bone": "RightUpperArm",
+        "point": "RightShoulderAttachment",
+        "size": [
+          1.2009999999999998,
+          1.0342253118499998,
+          1.308
+        ],
+        "offset": [
+          0.0045000000000001705,
+          0.2889700309250003,
+          -0.0
+        ],
+        "file": "GT4_VaiP.mesh",
+        "faces": 424
+      },
+      {
+        "name": "VaiT",
+        "bone": "LeftUpperArm",
+        "point": "LeftShoulderAttachment",
+        "size": [
+          1.2009999999999998,
+          1.0342253118499998,
+          1.308
+        ],
+        "offset": [
+          -0.0045000000000001705,
+          0.2889700309250003,
+          -0.0
+        ],
+        "file": "GT4_VaiT.mesh",
+        "faces": 424
+      }
+    ],
+    "model": "q3bg.glb",
+    "icon": "giap-q3b.png"
+  },
+  "MU4": {
+    "triangles": [
+      2626,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.845271692,
+          1.65894728,
+          1.8790584577743283
+        ],
+        "offset": [
+          -0.0,
+          0.22347363999999992,
+          -0.037529228887164146
+        ],
+        "file": "MU4_Than.mesh",
+        "faces": 2626
+      }
+    ],
+    "model": "q3bm.glb",
+    "icon": "mu-q3b.png"
+  },
+  "GT5": {
+    "triangles": [
+      884,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8290000000000006,
+          1.4409999999999998
+        ],
+        "offset": [
+          -0.0,
+          0.0045000000000001705,
+          -0.13049999999999995
+        ],
+        "file": "GT5_Than.mesh",
+        "faces": 520
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.896,
+          1.585,
+          0.29799999999999993
+        ],
+        "offset": [
+          -0.0,
+          -0.10349999999999993,
+          0.6699999999999999
+        ],
+        "file": "GT5_Lung.mesh",
+        "faces": 232
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.31799999999999984,
+          1.388
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.03499999999999992
+        ],
+        "file": "GT5_Dai.mesh",
+        "faces": 132
+      }
+    ],
+    "model": "q4ag.glb",
+    "icon": "giap-q4a.png"
+  },
+  "MU5": {
+    "triangles": [
+      2238,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.6435,
+          1.9137750000000002
+        ],
+        "offset": [
+          -0.0,
+          0.22325000000000017,
+          -0.04688750000000008
+        ],
+        "file": "MU5_Than.mesh",
+        "faces": 2128
+      },
+      {
+        "name": "Kinh",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.382,
+          0.4039999999999999,
+          0.358650815
+        ],
+        "offset": [
+          -0.0,
+          0.12899999999999956,
+          -0.6766745925
+        ],
+        "file": "MU5_Kinh.mesh",
+        "faces": 110
+      }
+    ],
+    "model": "q4am.glb",
+    "icon": "mu-q4a.png"
+  },
+  "GT6": {
+    "triangles": [
+      1724,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.9010000000000002,
+          1.6251053891028775
+        ],
+        "offset": [
+          -0.0,
+          0.03849999999999998,
+          -0.03844730544856123
+        ],
+        "file": "GT6_Than.mesh",
+        "faces": 832
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.896,
+          1.6010000000000004,
+          0.30499999999999994
+        ],
+        "offset": [
+          -0.0,
+          -0.11150000000000038,
+          0.6665
+        ],
+        "file": "GT6_Lung.mesh",
+        "faces": 320
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.31799999999999984,
+          1.388
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.03499999999999992
+        ],
+        "file": "GT6_Dai.mesh",
+        "faces": 132
+      },
+      {
+        "name": "VaiP",
+        "bone": "RightUpperArm",
+        "point": "RightShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.42257
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT6_VaiP.mesh",
+        "faces": 220
+      },
+      {
+        "name": "VaiT",
+        "bone": "LeftUpperArm",
+        "point": "LeftShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.42257
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT6_VaiT.mesh",
+        "faces": 220
+      }
+    ],
+    "model": "q4bg.glb",
+    "icon": "giap-q4b.png"
+  },
+  "MU6": {
+    "triangles": [
+      2294,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.6435,
+          1.9137750000000002
+        ],
+        "offset": [
+          -0.0,
+          0.22325000000000017,
+          -0.04688750000000008
+        ],
+        "file": "MU6_Than.mesh",
+        "faces": 2184
+      },
+      {
+        "name": "Kinh",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.382,
+          0.4039999999999999,
+          0.358650815
+        ],
+        "offset": [
+          -0.0,
+          0.12899999999999956,
+          -0.6766745925
+        ],
+        "file": "MU6_Kinh.mesh",
+        "faces": 110
+      }
+    ],
+    "model": "q4bm.glb",
+    "icon": "mu-q4b.png"
+  },
+  "GT7": {
+    "triangles": [
+      1328,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8290000000000006,
+          1.476213416
+        ],
+        "offset": [
+          -0.0,
+          0.0045000000000001705,
+          -0.16810670800000005
+        ],
+        "file": "GT7_Than.mesh",
+        "faces": 620
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.8916834525696131,
+          1.721720787236705,
+          0.43138879999999996
+        ],
+        "offset": [
+          -0.0,
+          -0.03213960638164792,
+          0.6803056000000001
+        ],
+        "file": "GT7_Lung.mesh",
+        "faces": 576
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.31799999999999984,
+          1.388
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.03499999999999992
+        ],
+        "file": "GT7_Dai.mesh",
+        "faces": 132
+      }
+    ],
+    "model": "q5ag.glb",
+    "icon": "giap-q5a.png"
+  },
+  "MU7": {
+    "triangles": [
+      2006,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.6719999999999997,
+          1.8795000000000002
+        ],
+        "offset": [
+          -0.0,
+          0.20899999999999963,
+          -0.029750000000000054
+        ],
+        "file": "MU7_Than.mesh",
+        "faces": 1896
+      },
+      {
+        "name": "Kinh",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.382,
+          0.4039999999999999,
+          0.358650815
+        ],
+        "offset": [
+          -0.0,
+          0.12899999999999956,
+          -0.6766745925
+        ],
+        "file": "MU7_Kinh.mesh",
+        "faces": 110
+      }
+    ],
+    "model": "q5am.glb",
+    "icon": "mu-q5a.png"
+  },
+  "GT8": {
+    "triangles": [
+      1984,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.899,
+          1.6803188051028775
+        ],
+        "offset": [
+          -0.0,
+          0.03949999999999987,
+          -0.06605401344856121
+        ],
+        "file": "GT8_Than.mesh",
+        "faces": 844
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.8916834525696131,
+          1.721720787236705,
+          0.43138879999999996
+        ],
+        "offset": [
+          -0.0,
+          -0.03213960638164792,
+          0.6803056000000001
+        ],
+        "file": "GT8_Lung.mesh",
+        "faces": 576
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.31799999999999984,
+          1.388
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.03499999999999992
+        ],
+        "file": "GT8_Dai.mesh",
+        "faces": 132
+      },
+      {
+        "name": "VaiP",
+        "bone": "RightUpperArm",
+        "point": "RightShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.352
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT8_VaiP.mesh",
+        "faces": 216
+      },
+      {
+        "name": "VaiT",
+        "bone": "LeftUpperArm",
+        "point": "LeftShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.352
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT8_VaiT.mesh",
+        "faces": 216
+      }
+    ],
+    "model": "q5bg.glb",
+    "icon": "giap-q5b.png"
+  },
+  "MU8": {
+    "triangles": [
+      2062,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.6719999999999997,
+          1.8795000000000002
+        ],
+        "offset": [
+          -0.0,
+          0.20899999999999963,
+          -0.029750000000000054
+        ],
+        "file": "MU8_Than.mesh",
+        "faces": 1952
+      },
+      {
+        "name": "Kinh",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.382,
+          0.4039999999999999,
+          0.358650815
+        ],
+        "offset": [
+          -0.0,
+          0.12899999999999956,
+          -0.6766745925
+        ],
+        "file": "MU8_Kinh.mesh",
+        "faces": 110
+      }
+    ],
+    "model": "q5bm.glb",
+    "icon": "mu-q5b.png"
+  },
+  "GT9": {
+    "triangles": [
+      1848,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8290000000000006,
+          1.475
+        ],
+        "offset": [
+          -0.0,
+          0.0045000000000001705,
+          -0.1675000000000001
+        ],
+        "file": "GT9_Than.mesh",
+        "faces": 852
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.7750000000000001,
+          1.608720787236705,
+          0.32599999999999996
+        ],
+        "offset": [
+          -0.0,
+          0.024360393618352294,
+          0.6779999999999999
+        ],
+        "file": "GT9_Lung.mesh",
+        "faces": 820
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.2990000000000004,
+          1.408
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.04499999999999993
+        ],
+        "file": "GT9_Dai.mesh",
+        "faces": 176
+      }
+    ],
+    "model": "q6ag.glb",
+    "icon": "giap-q6a.png"
+  },
+  "MU9": {
+    "triangles": [
+      2380,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.7174999999999994,
+          2.01482
+        ],
+        "offset": [
+          -0.0,
+          0.2317499999999999,
+          -0.0
+        ],
+        "file": "MU9_Than.mesh",
+        "faces": 2380
+      }
+    ],
+    "model": "q6am.glb",
+    "icon": "mu-q6a.png"
+  },
+  "GT10": {
+    "triangles": [
+      2500,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.899,
+          1.6791053891028775
+        ],
+        "offset": [
+          -0.0,
+          0.03949999999999987,
+          -0.06544730544856125
+        ],
+        "file": "GT10_Than.mesh",
+        "faces": 1076
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.7750000000000001,
+          1.741720787236705,
+          0.32599999999999996
+        ],
+        "offset": [
+          -0.0,
+          -0.04213960638164771,
+          0.6779999999999999
+        ],
+        "file": "GT10_Lung.mesh",
+        "faces": 864
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.2990000000000004,
+          1.408
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.04499999999999993
+        ],
+        "file": "GT10_Dai.mesh",
+        "faces": 176
+      },
+      {
+        "name": "VaiP",
+        "bone": "RightUpperArm",
+        "point": "RightShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.358
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT10_VaiP.mesh",
+        "faces": 192
+      },
+      {
+        "name": "VaiT",
+        "bone": "LeftUpperArm",
+        "point": "LeftShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.358
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT10_VaiT.mesh",
+        "faces": 192
+      }
+    ],
+    "model": "q6bg.glb",
+    "icon": "giap-q6b.png"
+  },
+  "MU10": {
+    "triangles": [
+      2588,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.7174999999999994,
+          2.01482
+        ],
+        "offset": [
+          -0.0,
+          0.2317499999999999,
+          -0.0
+        ],
+        "file": "MU10_Than.mesh",
+        "faces": 2588
+      }
+    ],
+    "model": "q6bm.glb",
+    "icon": "mu-q6b.png"
+  },
+  "GT11": {
+    "triangles": [
+      1932,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.8290000000000006,
+          1.415
+        ],
+        "offset": [
+          -0.0,
+          0.0045000000000001705,
+          -0.13750000000000007
+        ],
+        "file": "GT11_Than.mesh",
+        "faces": 868
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.7750000000000001,
+          1.6756038918712917,
+          0.32999999999999996
+        ],
+        "offset": [
+          -0.0,
+          -0.009081158698941216,
+          0.6799999999999999
+        ],
+        "file": "GT11_Lung.mesh",
+        "faces": 836
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.2990000000000004,
+          1.416
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.04899999999999993
+        ],
+        "file": "GT11_Dai.mesh",
+        "faces": 228
+      }
+    ],
+    "model": "q7ag.glb",
+    "icon": "giap-q7a.png"
+  },
+  "MU11": {
+    "triangles": [
+      2528,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.7174999999999994,
+          1.9137750000000002
+        ],
+        "offset": [
+          -0.0,
+          0.2317499999999999,
+          -0.04688750000000008
+        ],
+        "file": "MU11_Than.mesh",
+        "faces": 2528
+      }
+    ],
+    "model": "q7am.glb",
+    "icon": "mu-q7a.png"
+  },
+  "GT12": {
+    "triangles": [
+      2860,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "UpperTorso",
+        "point": "BodyFrontAttachment",
+        "size": [
+          2.025,
+          1.899,
+          1.6191053891028775
+        ],
+        "offset": [
+          -0.0,
+          0.03949999999999987,
+          -0.03544730544856123
+        ],
+        "file": "GT12_Than.mesh",
+        "faces": 1220
+      },
+      {
+        "name": "Lung",
+        "bone": "UpperTorso",
+        "point": "BodyBackAttachment",
+        "size": [
+          1.7750000000000001,
+          1.6756038918712917,
+          0.32999999999999996
+        ],
+        "offset": [
+          -0.0,
+          -0.009081158698941216,
+          0.6799999999999999
+        ],
+        "file": "GT12_Lung.mesh",
+        "faces": 964
+      },
+      {
+        "name": "Dai",
+        "bone": "LowerTorso",
+        "point": "WaistFrontAttachment",
+        "size": [
+          2.095,
+          0.2990000000000004,
+          1.416
+        ],
+        "offset": [
+          -0.0,
+          -0.04200000000000026,
+          -0.04899999999999993
+        ],
+        "file": "GT12_Dai.mesh",
+        "faces": 228
+      },
+      {
+        "name": "VaiP",
+        "bone": "RightUpperArm",
+        "point": "RightShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.353461
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT12_VaiP.mesh",
+        "faces": 224
+      },
+      {
+        "name": "VaiT",
+        "bone": "LeftUpperArm",
+        "point": "LeftShoulderAttachment",
+        "size": [
+          1.2350000000000003,
+          1.0815178299250006,
+          1.353461
+        ],
+        "offset": [
+          -0.0,
+          0.3070381724625002,
+          -0.0
+        ],
+        "file": "GT12_VaiT.mesh",
+        "faces": 224
+      }
+    ],
+    "model": "q7bg.glb",
+    "icon": "giap-q7b.png"
+  },
+  "MU12": {
+    "triangles": [
+      2656,
+      0
+    ],
+    "parts": [
+      {
+        "name": "Than",
+        "bone": "Head",
+        "point": "HatAttachment",
+        "size": [
+          1.875997464,
+          1.7174999999999994,
+          1.9137750000000002
+        ],
+        "offset": [
+          -0.0,
+          0.2317499999999999,
+          -0.04688750000000008
+        ],
+        "file": "MU12_Than.mesh",
+        "faces": 2656
+      }
+    ],
+    "model": "q7bm.glb",
+    "icon": "mu-q7b.png"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QS14 · Độ nét khi chơi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f8fa;background:#101518;font:15px/1.45 "Segoe UI",Arial,sans-serif}main{width:min(1360px,96%);margin:20px auto}header,nav,.tools,.foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.foot{justify-content:space-between}h1{font-size:clamp(21px,3vw,30px);line-height:1.2;letter-spacing:-.8px;margin:5px 0 14px}small{font:bold 11px monospace;letter-spacing:1.6px;color:#def887}button,a{background:#202930;color:#f3f6fa;border:1px solid #33454f;border-radius:8px;font:600 14px 'Segoe UI',Arial;padding:9px 13px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:#dff787}button[aria-pressed=true]{color:#111619;background:#dff787;border-color:#dff787}nav{margin:4px 0 12px}.view{position:relative;aspect-ratio:1360 / 685;overflow:hidden;border-radius:12px;background:#242d34;isolation:isolate;--x:50%;--z:1;--spot:50% 50%}.layer,.layer img{position:absolute;inset:0;width:100%;height:100%}.layer img{transform-origin:var(--spot);transform:scale(var(--z));user-select:none;pointer-events:none}.top{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.bar{height:100%;position:absolute;left:var(--x);border-left:2px solid white;filter:drop-shadow(0 0 3px #222)}.bar:before{content:"↔";position:absolute;top:50%;transform:translate(-51%,-50%);background:#e1f781;color:#101518;width:35px;line-height:35px;border-radius:30px;text-align:center;font-size:23px}.tag{position:absolute;bottom:3%;padding:5px 10px;border-radius:7px;font-weight:700;font-size:clamp(11px,1.5vw,14px);background:#101518ed;left:2%}.right{left:auto;right:2%}#slide{width:100%;position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:ew-resize}.view:focus-within{outline:2px solid #def887}#tabs{margin-top:13px}p{color:#c5d1da;margin:10px 0}#caption{font-size:16px;color:white}#hint{font-size:13px}.foot{margin-top:8px}footer{margin-top:14px;border-top:1px solid #33454f;color:#9caeb9;font-size:13px;padding-top:12px}[hidden]{display:none!important}@media(max-width:670px){body{font-size:13px}main{margin:12px auto}button,a{font-size:12px;padding:7px 9px}header{margin-bottom:8px}.tag{padding:3px 5px}#caption{font-size:14px}.bar:before{width:25px;line-height:25px;font-size:18px}}
+</style>
+<main>
+<header><div><small>EXTRACTION GAME &nbsp; / &nbsp; BASE &nbsp; / &nbsp; QS14</small><h1>Độ nét của giáp khi chơi</h1></div><div class="tools"><button id="zoom" aria-pressed="false">Phóng 2×</button><a id="original" target="_blank" rel="noopener">Ảnh gốc ↗</a></div></header>
+<nav id="groups" aria-label="Tình huống"></nav>
+<div class="view" id="box">
+<div class="layer"><img id="base" alt=""></div>
+<div class="layer top" id="upper"><img id="overlay" alt=""></div>
+<div class="bar" id="bar"></div><span class="tag" id="left"></span><span class="tag right" id="right"></span>
+<input aria-label="Tỷ lệ phần ảnh bên trái" id="slide" type="range" min="0" max="100" value="42">
+</div>
+<div class="foot"><div class="tools" id="tabs" role="group" aria-label="Ảnh"></div><p id="hint"></p></div>
+<p id="caption" aria-live="polite"></p>
+<footer>Ảnh gốc trong Roblox Studio trên PC · 1.360 × 685 px · M4A1 · Giáp và mũ cục bộ. HUD vẫn hiển thị đồ trong kho thử. Ảnh phóng dùng đúng tệp gốc.</footer>
+</main>
+<script>
+const groups=[
+["Đồ họa","38% 53%","Nhìn đường chéo ở viền lưng, móc vai và đỉnh mũ cấp 7 nặng. Ở mức thấp, các cạnh mảnh hiện bậc rõ hơn. Tư thế thở thay đổi nhẹ giữa hai ảnh.",[["thap","Mức 03"],["cao","Mức 21"],["tu-dong","Tự động"]],true],
+["Góc thứ ba","38% 54%","Màu và đường bao giáp còn rõ khi di chuyển. Dây, viền chéo và phần gá mũ nhỏ dễ mất nét hơn tấm giáp chính.",[["chay","Chạy nhanh"],["di","Đi bộ"],["ha-sung","Hạ súng"],["cap7-nhe","Cấp 7 nhẹ"],["thu-ba","Cấp 7 nặng"],["cap3","Cấp 3 nhẹ"]]],
+["Góc thứ nhất","50% 54%","Khi ngắm ổn định, chính giáp đang mặc được ẩn. Kiểm tra thêm ống ngắm và tay cầm khi Inspect.",[["ngam","Đứng ngắm"],["di-ngam","Di chuyển"],["inspect","Inspect"],["doi-inspect","Đổi khi Inspect"],["het-inspect","Kết thúc"]]],
+["Nhìn từ xa","50% 48%","Ba hình nộm cấp 7 nặng, từ trái sang phải cách camera 32, 16 và 8 stud theo mặt phẳng ngang. Ở xa, kính vàng và dáng vai vẫn rõ hơn các khóa nhỏ. Đây là hình nộm đặt thử trên máy.",[["ngam-xa","Khi ngắm"],["khoang-cach","Góc thứ ba"]]],
+["Đổi khi ngắm","50% 50%","Giữ ngắm rồi đổi bộ trong phòng thử. Trước khi sửa, trang bị mới lọt vào camera ở cả 12 lượt. Sau khi sửa, 12/12 lượt đều ẩn đúng. Ảnh minh họa ở hai vị trí khác nhau.",[["doi-khi-ngam","Trước khi sửa"],["da-sua","Đã sửa trong QS14"],["sau-doi","Thử trên bản nặng"]]],
+["Sát tường","47% 52%","Vật cản thử đẩy camera còn 0,85 stud. Nhiều lớp bán trong suốt vẫn che tâm. Phương án ẩn hẳn chỉ được thử tạm trong Play. Camera chính vẫn giữ nguyên.",[["sat-tuong","Hiện tại"],["thu-an","Thử ẩn hẳn"],["tuong-ngam","Ngắm sát tường"],["roi-tuong","Rời tường"]],true]
+];
+const el=id=>document.getElementById(id), box=el('box'), slider=el('slide');
+let group=0, enlarged=false;
+function button(parent,label,click,pressed){
+ const b=document.createElement('button');b.textContent=label;b.onclick=click;b.setAttribute('aria-pressed',pressed);el(parent).append(b)
+}
+function src(f){return 'qs14-play-'+f+'.jpg'}
+function display(choice){
+ const [title,spot,caption,items,compare]=groups[group], dual=choice===-1;
+ const [file,name]=items[dual?1:choice];
+ for(const id of ['upper','bar','left','right','slide'])el(id).hidden=!dual;
+ el('base').src=src(file);el('base').alt=title+' · '+name;el('original').href=src(file);
+ if(dual){el('overlay').src=src(items[0][0]);el('overlay').alt=items[0][1];el('left').textContent=items[0][1];el('right').textContent=name}
+ el('tabs').replaceChildren();
+ if(compare)button('tabs','So sánh',()=>display(-1),dual);
+ items.forEach((item,j)=>button('tabs',item[1],()=>display(j),j===choice));
+ el('hint').textContent=dual?'Kéo thanh chia hoặc dùng phím ← →':'Chọn ảnh để đổi góc nhìn';
+ el('caption').textContent=caption;box.style.setProperty('--spot',spot)
+}
+function select(i){
+ group=i;el('groups').replaceChildren();groups.forEach((g,j)=>button('groups',g[0],()=>select(j),i===j));
+ slider.value=i===0?38:50;slider.oninput();display(groups[i][4]?-1:0)
+}
+slider.oninput=()=>box.style.setProperty('--x',slider.value+'%');
+el('zoom').onclick=()=>{enlarged=!enlarged;box.style.setProperty('--z',enlarged?2:1);el('zoom').setAttribute('aria-pressed',enlarged);el('zoom').textContent=enlarged?'Thu về 1×':'Phóng 2×'};
+select(0)
+</script></html>

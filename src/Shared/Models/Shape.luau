@@ -128,6 +128,10 @@ end
 -- Tên MeshPart của một mảnh trong gói model nạp từ Roblox (tools/models/chuan_hoa.py đặt tên khi xuất FBX):
 -- model một mảnh dùng đúng mã model, model nhiều mảnh dùng `<mã>_<tên mảnh>`.
 function Shape.meshName(entry: ModelEntry, piece: string): string
+	-- GLB giữ nguyên tên từng nút. FBX cũ có tiền tố mã model.
+	if entry.source and string.sub(entry.source, -4) == ".glb" then
+		return piece
+	end
 	if #entry.pieces == 1 then
 		return entry.id
 	end
@@ -163,6 +167,30 @@ function Shape.scaleFactor(expected: Vec3, actual: Vec3, tolerance: number?): nu
 	return mean
 end
 
+-- Kính tách riêng để trong suốt, cùng gắn vào HatAttachment của mũ.
+-- Hai mảnh dùng chung một điểm trên đầu nhưng có tâm hộp bao khác nhau.
+function Shape.wornPoint(entry: ModelEntry, piece: Assets.ModelPiece, centers: { [string]: Vec3 }?): Assets.ModelPoint?
+	local key = piece.bodyPoint
+	local point = if key then entry.points[key] else nil
+	if not point or point.piece == piece.name then
+		return point
+	end
+	if key ~= "HatAttachment" or piece.name ~= "Kinh" or not centers then
+		return nil
+	end
+	local a, b = centers[point.piece], centers[piece.name]
+	if not a or not b then
+		return nil
+	end
+	local pos = point.pos
+	local result: Assets.ModelPoint = {
+		piece = piece.name,
+		rot = point.rot,
+		pos = { pos[1] + a[1] - b[1], pos[2] + a[2] - b[2], pos[3] + a[3] - b[3] },
+	}
+	return result
+end
+
 -- Kiểm một mục danh mục đủ để dựng: mỗi mảnh có tâm, mỗi điểm nằm trong mảnh có thật, đồ cầm tay có Grip,
 -- mảnh đồ mặc có điểm thân cùng tên trong mảnh đó. Trả danh sách lỗi (rỗng là đạt).
 function Shape.problems(entry: ModelEntry, centers: { [string]: Vec3 }?): { string }
@@ -189,7 +217,7 @@ function Shape.problems(entry: ModelEntry, centers: { [string]: Vec3 }?): { stri
 			if bodyPoint == nil then
 				table.insert(out, `{entry.id}.{piece.name}: đồ mặc thiếu điểm thân`)
 			else
-				local point = entry.points[bodyPoint]
+				local point = Shape.wornPoint(entry, piece, centers)
 				if point == nil or point.piece ~= piece.name then
 					table.insert(out, `{entry.id}.{piece.name}: thiếu điểm {bodyPoint} trong mảnh`)
 				end
