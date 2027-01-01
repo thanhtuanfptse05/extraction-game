@@ -96,7 +96,7 @@ local function run(g)
 				if arm.Color ~= hand.Color or hand.LocalTransparencyModifier < 0.99 then
 					colors += 1
 				end
-				local tip = arm.CFrame * Vector3.new(0, -arm.Size.Y / 2 + 0.22, 0)
+				local tip = a[side .. " Hand"].Position
 				local _, ok = cam:WorldToViewportPoint(tip)
 				if not ok then
 					off += 1

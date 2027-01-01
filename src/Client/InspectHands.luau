@@ -1,10 +1,13 @@
 --!strict
--- Use one continuous Roblox arm per side in the camera. World poses keep the avatar rig.
+-- Hai tay khi Inspect. Người cầm thấy tay khối vuông R15 giơ lên từ mép dưới màn hình, chỉ đỡ hoặc bấm, không có ngón
+-- (D-195). Người ngoài thấy tay thật của nhân vật, dáng theo Gun/InspectHold.
 local RunService = game:GetService("RunService")
 local GunRig = require(script.Parent.Gun.GunRig)
 local Classic = require(script.Parent.Gun.ClassicArms)
+local InspectHold = require(script.Parent.Gun.InspectHold)
+local Inspect = require(game:GetService("ReplicatedStorage").Shared.Util.Inspect)
 local Hands = {}
-type Limb = { palm: BasePart, grip: Vector3, source: BasePart? }
+type Limb = { hand: BasePart, forearm: BasePart, source: BasePart? }
 export type State = {
 	rig: GunRig.Arms?,
 	classic: Classic.Rig?,
@@ -12,31 +15,25 @@ export type State = {
 	right: Limb?,
 	left: Limb?,
 	connection: RBXScriptConnection?,
-	r: CFrame?,
-	l: CFrame?,
+	r: Vector3?, -- đầu tay trong hệ thân trên
+	l: Vector3?,
 }
+-- Mức tay đang chạm súng (0 đến 1), để tay nhích khỏi thân súng đúng lúc.
+export type Touch = { right: number, left: number, magazine: number }
+
+local WIDTH = 0.64
+local PALM = 0.3
+local SEAM = 0.015 -- khe mảnh giữa bàn tay và cẳng tay, như khớp R15
 
 local function get(model: Model, name: string): BasePart?
 	local obj = model:FindFirstChild(name)
 	return if obj and obj:IsA("BasePart") then obj else nil
 end
-local function limb(model: Model, view: Model?, torso: BasePart, side: string): Limb?
-	local source = get(model, side .. "Hand")
-		or get(model, side .. " Arm")
-		or get(model, side .. "LowerArm")
-		or get(model, side .. "UpperArm")
-	if not view then
-		if not source then
-			return nil
-		end
-		local grip = source:FindFirstChild(side .. "GripAttachment")
-		return { palm = source, grip = if grip and grip:IsA("Attachment") then grip.Position else Vector3.zero }
-	end
-	-- Mesh outlines vary even when the attachment positions coincide.
+
+local function block(name: string, size: Vector3, view: Model): BasePart
 	local part = Instance.new("Part")
-	part.Name = side .. " Arm"
-	part.Size = Vector3.new(0.64, 3.95, 0.64)
-	part.Color = (source or get(model, "Head") or torso).Color
+	part.Name = name
+	part.Size = size
 	part.Material = Enum.Material.SmoothPlastic
 	part.Anchored = true
 	part.CanCollide = false
@@ -44,7 +41,22 @@ local function limb(model: Model, view: Model?, torso: BasePart, side: string): 
 	part.CanQuery = false
 	part.CastShadow = false
 	part.Parent = view
-	local made: Limb = { palm = part, source = source, grip = Vector3.new(0, -part.Size.Y * 0.5 + 0.22, 0) }
+	return part
+end
+
+local function limb(model: Model, view: Model, torso: BasePart, side: string): Limb
+	local source = get(model, side .. "Hand")
+		or get(model, side .. " Arm")
+		or get(model, side .. "LowerArm")
+		or get(model, side .. "UpperArm")
+	local made: Limb = {
+		hand = block(side .. " Hand", Vector3.new(WIDTH, PALM, WIDTH), view),
+		forearm = block(side .. " Arm", Vector3.new(WIDTH * 0.97, 4, WIDTH * 0.97), view),
+		source = source,
+	}
+	local color = (source or get(model, "Head") or torso).Color
+	made.hand.Color = color
+	made.forearm.Color = color
 	return made
 end
 
@@ -53,92 +65,106 @@ function Hands.new(model: Model, view: Model?): State?
 	if not torso then
 		return nil
 	end
+	if view then
+		return {
+			torso = torso,
+			right = limb(model, view, torso, "Right"),
+			left = limb(model, view, torso, "Left"),
+		}
+	end
 	local rig = GunRig.arms(model)
 	local classic = if not rig then Classic.new(model) else nil
-	if not view and not rig and not classic then
+	if not rig and not classic then
 		return nil
 	end
-	local state: State = {
-		rig = rig,
-		classic = classic,
-		torso = torso,
-		right = limb(model, view, torso, "Right"),
-		left = limb(model, view, torso, "Left"),
-	}
-	if not view then
-		state.connection = RunService.PreSimulation:Connect(function()
-			local r, l = state.r, state.l
-			if not torso.Parent or not r or not l then
-				return
-			end
-			if classic then
-				Classic.pose(classic, r.Position, l.Position)
-			elseif rig then
-				GunRig.poseHands(rig, torso.CFrame, r, l)
-			end
-		end)
-	end
+	local state: State = { rig = rig, classic = classic, torso = torso }
+	state.connection = RunService.PreSimulation:Connect(function()
+		local r, l = state.r, state.l
+		if not torso.Parent or not r or not l then
+			return
+		end
+		if classic then
+			Classic.reach(classic, r, l)
+		elseif rig then
+			GunRig.reachHands(rig, r, l)
+		end
+	end)
 	return state
 end
 
+-- Gốc của món trước ngực người đang khoe.
 function Hands.base(state: State, right: CFrame, left: CFrame): CFrame
-	local clearance = state.torso.Size.Z * 0.5 + 0.24
-	local depth = math.max(if state.rig then 1.24 * state.rig.reach else 1.35, clearance + math.max(right.Z, left.Z))
-	return state.torso.CFrame * CFrame.new(0, state.torso.Size.Y * 0.16, -depth)
+	local size = state.torso.Size
+	local reach = if state.rig then state.rig.reach else 1
+	local depth = math.max(1.98 * reach, size.Z * 0.5 + 0.24 + math.max(right.Z, left.Z))
+	return state.torso.CFrame * CFrame.new(0, size.Y * -0.1, -depth)
 end
 
-local function preview(arm: Limb, at: CFrame, side: number, handles: boolean, camera: CFrame?)
+-- `tip` là đầu bàn tay trong hệ camera. Cánh tay luôn đi ra khỏi mép dưới khung hình.
+local function raise(arm: Limb, camera: CFrame, tip: Vector3, side: number, fov: number)
 	if arm.source and arm.source.Parent then
-		arm.palm.Color = arm.source.Color
+		arm.hand.Color = arm.source.Color
+		arm.forearm.Color = arm.source.Color
 	end
-	local center = at.Position
-	local away = math.clamp((side * center.X - 0.15) * 1.6, 0, 1)
-	local margin = if handles then 0 else math.max(0, arm.palm.Size.X - 0.46) * 0.4
-	local grip = center + Vector3.new(side * margin * away, -margin * (1 - away), 0)
-	-- Keep a continuous frame even when the item flips or crosses the screen.
-	local x = math.clamp(0.46 - side * center.X * 0.17, 0.19, 0.72) * side
-	local axis = Vector3.new(x, -0.85, 0.72).Unit
-	local frame = CFrame.fromMatrix(Vector3.zero, axis:Cross(Vector3.new(0, -1, -1)).Unit, axis)
-	if camera then
-		-- A long barrel can push the camera back. Keep the shoulder outside the view.
-		local length = math.max(3.95, -grip.Z * 1.6 + math.max(0, grip.Y) + 1)
-		arm.palm.Size = Vector3.new(0.64, length, 0.64)
-		arm.grip = Vector3.new(0, -length * 0.5 + 0.22, 0)
-		grip = camera * grip
-		frame = camera.Rotation * frame
-	end
-	arm.palm.CFrame = CFrame.new(grip) * frame * CFrame.new(-arm.grip)
+	local down = Vector3.new(side * (0.34 + 0.1 * math.max(0, 1 - side * tip.X)), -1, 0.16).Unit
+	local edge = math.max(1, -tip.Z) * math.tan(math.rad(fov * 0.5))
+	local length = math.max(0.5, (tip.Y + edge) / -down.Y + 2.2)
+	local frame = camera * CFrame.fromMatrix(tip, (-down):Cross(Vector3.zAxis).Unit, -down)
+	arm.hand.CFrame = frame * CFrame.new(0, -PALM * 0.5, 0)
+	arm.forearm.Size = Vector3.new(WIDTH * 0.97, length, WIDTH * 0.97)
+	arm.forearm.CFrame = frame * CFrame.new(0, -PALM - SEAM - length * 0.5, 0)
 end
 
-function Hands.weapon(state: State, camera: CFrame, gun: CFrame, right: CFrame, left: CFrame)
-	local localGun = camera:ToObjectSpace(gun)
+-- Tay của người cầm súng. `right`, `left` là chỗ chạm trong hệ súng.
+function Hands.weapon(
+	state: State,
+	camera: CFrame,
+	fov: number,
+	gun: CFrame,
+	right: Vector3,
+	left: Vector3,
+	touch: Touch
+)
+	local view = camera:ToObjectSpace(gun)
 	if state.right then
-		preview(state.right, localGun * right, 1, true, camera)
+		-- Báng súng nằm trong khối bàn tay.
+		raise(state.right, camera, view * right + Vector3.new(0, 0.16 * touch.right - 0.02, 0), 1, fov)
 	end
 	if state.left then
-		preview(state.left, localGun * left, -1, true, camera)
+		-- Súng gác lên đầu tay trái, băng đạn thì chìm một phần trong tay.
+		local free = 0.05 + 0.07 * touch.magazine
+		raise(state.left, camera, view * left + Vector3.new(0, free + (-0.02 - free) * touch.left, 0), -1, fov)
 	end
 end
 
-local function world(arm: Limb?, at: CFrame): CFrame
-	if not arm then
-		return at
-	end
-	return at * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.new(-arm.grip)
-end
-function Hands.pose(state: State, origin: CFrame, r: CFrame, l: CFrame, handles: boolean)
+-- Tay khi khoe món cấp 7. `origin` là gốc món: hệ camera với người cầm, hệ thế giới với người ngoài.
+function Hands.pose(state: State, origin: CFrame, r: CFrame, l: CFrame, code: string, time: number, fov: number)
+	local pressR, pressL = Inspect.press(code, "right", time), Inspect.press(code, "left", time)
 	if state.connection then
-		state.r = origin * world(state.right, r)
-		state.l = origin * world(state.left, l)
-	else
-		if state.right then
-			preview(state.right, origin * r, 1, handles)
+		local frame = state.torso.CFrame:ToObjectSpace(origin)
+		local right, left, scale = Vector3.new(1, 0.5, 0), Vector3.new(-1, 0.5, 0), 1
+		if state.rig then
+			right, left, scale = GunRig.shoulders(state.rig)
+		elseif state.classic then
+			right, left = Classic.shoulders(state.classic)
 		end
-		if state.left then
-			preview(state.left, origin * l, -1, handles)
-		end
+		state.r = InspectHold.item(right, 1, scale, frame * r, pressR)
+		state.l = InspectHold.item(left, -1, scale, frame * l, pressL)
+		return
+	end
+	local function tip(contact: CFrame, side: number, press: number): Vector3
+		local lean = -contact.UpVector.X
+		local hold = contact.Position + Vector3.new(lean * 0.26, 0.12 + 0.08 * math.abs(lean), 0)
+		return hold:Lerp(contact * Vector3.new(side * 0.14, 0, -0.6), press)
+	end
+	if state.right then
+		raise(state.right, CFrame.identity, tip(origin * r, 1, pressR), 1, fov)
+	end
+	if state.left then
+		raise(state.left, CFrame.identity, tip(origin * l, -1, pressL), -1, fov)
 	end
 end
+
 function Hands.release(state: State)
 	if state.connection then
 		state.connection:Disconnect()

@@ -10,6 +10,8 @@ local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 
 type Piece = { part: BasePart, motor: Motor6D, shown: number }
 type Loose = { instance: BasePart, where: CFrame, relative: CFrame? }
+-- Băng đạn rời đang nằm trên đầu tay trái của người đang khoe súng (chỉ người ngoài thấy).
+export type Carry = { torso: BasePart, tip: Vector3, weight: number }
 export type Gun = {
 	id: string,
 	model: Model,
@@ -140,35 +142,64 @@ local function referenceGun(gun: Gun, clip: GunClip.Clip, frame: number): CFrame
 	return CFrame.new(0, -0.8, 0) * lower * CFrame.new(0, 0.2, 0) * upper * CFrame.new(1, 1.363, 0) * weapon
 end
 
--- Keep the palm near the surface of the installed magazine. The clip was
--- authored with a single magazine size. Ease in/out at the two handoffs.
-function GunMotion.magazineContact(gun: Gun, hand: CFrame, frame: number): CFrame
+-- Băng đạn đang rời khỏi súng, nếu có, và rãnh của nó trong hoạt ảnh.
+local function looseMagazine(gun: Gun): (Loose?, any)
 	local choice = gun.loadout.dan
-	if not choice then
-		return hand
-	end
-	for track, item in gun.loose do
-		local cf = item.relative
-		if not cf or item.instance.Name ~= "dan_" .. choice then
-			continue
+	if choice then
+		for track, item in gun.loose do
+			if item.relative and item.instance.Name == "dan_" .. choice then
+				return item, track
+			end
 		end
-		local half = item.instance.Size * 0.5
-		local point = cf:PointToObjectSpace(hand.Position)
-		local delta = cf * point:Max(-half):Min(half) - hand.Position
-		local gap = delta.Magnitude
-		if gap <= 0.15 or gap >= 1 then
-			return hand
-		end
-		local t = math.clamp(math.min(frame - track[2], track[3] - frame) / 5, 0, 1)
-		return hand + delta * ((1 - 0.15 / gap) * t * t * (3 - 2 * t))
 	end
-	return hand
+	return nil, nil
 end
 
-function GunMotion.alignInspect(gun: Gun, main: BasePart)
+-- Keep the palm near the surface of the installed magazine. The clip was
+-- authored with a single magazine size. Ease in/out at the two handoffs.
+-- Also returns how firmly the hand holds the loose magazine (0 to 1).
+function GunMotion.magazineContact(gun: Gun, hand: CFrame, frame: number): (CFrame, number)
+	local item, track = looseMagazine(gun)
+	local cf = item and item.relative
+	if not item or not cf then
+		return hand, 0
+	end
+	local half = item.instance.Size * 0.5
+	local point = cf:PointToObjectSpace(hand.Position)
+	local delta = cf * point:Max(-half):Min(half) - hand.Position
+	local gap = delta.Magnitude
+	if gap >= 1 then
+		return hand, 0
+	end
+	local edge = math.min(frame - track[2], track[3] - frame)
+	local near = math.clamp((1 - gap) / 0.25, 0, 1)
+	local function ease(frames: number): number
+		local t = math.clamp(edge / frames, 0, 1)
+		return near * t * t * (3 - 2 * t)
+	end
+	if gap <= 0.15 then
+		return hand, ease(10)
+	end
+	return hand + delta * ((1 - 0.15 / gap) * ease(5)), ease(10)
+end
+
+function GunMotion.alignInspect(gun: Gun, main: BasePart, carry: Carry?)
+	local shift = Vector3.zero
+	local magazine = if carry and carry.weight > 0 then looseMagazine(gun) else nil
+	if carry and magazine and magazine.relative then
+		-- Đứng trên đầu tay, giữ nguyên hướng của hoạt ảnh.
+		local frame = main.CFrame * magazine.relative
+		local size = magazine.instance.Size
+		local height = math.abs(frame.RightVector.Y) * size.X
+			+ math.abs(frame.UpVector.Y) * size.Y
+			+ math.abs(frame.LookVector.Y) * size.Z
+		local torso = carry.torso.CFrame
+		local target = torso * carry.tip + Vector3.new(0, 0.44 + height * 0.45, 0) - torso.LookVector * 0.02
+		shift = (target - frame.Position) * carry.weight
+	end
 	for _, item in gun.loose do
 		if item.relative then
-			item.instance.CFrame = main.CFrame * item.relative
+			item.instance.CFrame = main.CFrame * item.relative + shift
 		end
 	end
 end
