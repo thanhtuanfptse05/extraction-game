@@ -1,6 +1,6 @@
 # Sổ tích hợp · 97 mục
 
-**87/97 · 16.01 · [So sánh 04, A và B](../design/GD4/quy-hoach-16/So-sanh.html) · [Phiếu và ảnh C86](../demos/GD4-tich-hop-16.01.md).** Tuán duyệt đối chiếu 04 tại f50059e0. Đề xuất B có 30 tuyến, tách lối đi bộ cổng Nam, sửa model trên bản sao. Chờ duyệt hình B trước khi áp dụng. Mã game dace5745, chưa đổi place. 15.03 còn kiểm điện thoại thật. Tiếp theo 16.02 · Cụm công trình.
+**87/97 · [16.01 · B đã vào Base](../demos/GD4-tich-hop-16.01.md)** · Tuán duyệt B. Mở build/Base16B/ExtractionGame-Base.rbxl với mesh cục bộ. Studio Play đạt 6/6 hành trình, 0/31.320 mẫu camera chạm vật cản. Đã cập nhật Quy-hoach-Cua-Ham.html. 16.02 đang đối chiếu năm cụm. 15.03 còn chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](../demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](../BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -38,7 +38,7 @@ CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. 
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 86/97 mục, Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 87/97 mục, Tuán trực tiếp duyệt 10, Codex kiểm 77 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -242,7 +242,7 @@ gd4-sanh-can-cu · gd4-command11 · gd4-quy-hoach · gd4-vien-can-cu
 
 | Mã | Mục và kết quả mong muốn | Trước ghép | Sau ghép | File thay đổi | Lỗi và xử lý | Bằng chứng | Mốc quay lại | Tuán duyệt |
 |---|---|---|---|---|---|---|---|---|
-| 16.01 | **Quy hoạch** · Nhập bố cục cũ. Rà đường, hướng nhìn và model. | f50059e0 | 04 có 26 đường. B có 30, giữ 32 quầy, 9 luống, chỉ bãi xe là điểm về | Quy hoạch 04, bộ xuất 04W | Ngoại tuyến | [Phiếu](../demos/GD4-tich-hop-16.01.md) · [So sánh](../design/GD4/quy-hoach-16/So-sanh.html) | f50059e0 | Tuán duyệt đối chiếu 04 · B chờ xem hình |
+| 16.01 | **Quy hoạch** · Nhập bố cục cũ. Rà đường, hướng nhìn và model. | 9ad6415a | B có 30 tuyến, 32 quầy, 9 luống. Studio đạt 6/6 hành trình | tools/base16, tools/quy-hoach-16, bàn HTML | Sửa tỷ lệ MeshPart, 0/31.320 góc chạm | [Phiếu](../demos/GD4-tich-hop-16.01.md) · [Toàn cảnh](../demos/bang-chung/Base16B/Overview.jpg) | 9ad6415a | Tuán duyệt B, Codex kiểm Studio |
 | 16.02 | **Cụm công trình** · So sảnh, chỉ huy, quán rượu, bảo dưỡng và quầy sự kiện với bản duyệt. Ghi cụm còn ở Blender. | Chưa đo | — | — | — | — | — | — |
 | 16.03 | **Vành căn cứ** · Đối chiếu 9 mô-đun GLB và 2 cảnh ghép với V3. Kiểm tra cổng, chòi gác và đường đi khi vào Studio. | Chưa đo | — | — | — | — | — | — |
 | 16.04 | **Màu và mesh** · So với mốc 04W, Team Create v142. Kiểm tra màu sảnh, rau, hoa, mesh thiếu và va chạm khi đi bộ. | Chưa đo | — | — | — | — | — | — |

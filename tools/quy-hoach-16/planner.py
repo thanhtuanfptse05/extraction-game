@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from layout import source
-from meshes import OUT, PLANNER, REPORT, unpack
+from meshes import OUT, TEMPLATE, REPORT, unpack
 
 TARGET = OUT / "Cua-Ham-16B.html"
 
@@ -25,7 +25,7 @@ def embed(page, kind, obj):
 
 def build():
     REPORT.mkdir(parents=True, exist_ok=True)
-    page = (PLANNER / "Quy-hoach-Cua-Ham.html").read_text(encoding="utf8")
+    page = TEMPLATE.read_text(encoding="utf8")
     _, catalog = source()
     pool = {}
     for key, spec in catalog.items():

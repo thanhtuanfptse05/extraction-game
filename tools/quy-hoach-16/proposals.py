@@ -4,7 +4,7 @@ import json
 from playwright.sync_api import sync_playwright
 
 from layout import source
-from meshes import OUT, PLANNER
+from meshes import OUT, TEMPLATE
 
 YARD = [89, 292]
 SQUARE = [0, 80]
@@ -63,7 +63,7 @@ def option(label):
     return doc
 
 
-def planner_check(files, template=PLANNER / "Quy-hoach-Cua-Ham.html"):
+def planner_check(files, template=TEMPLATE):
     with sync_playwright() as api:
         browser = api.chromium.launch()
         page = browser.new_page(viewport={"width": 1600, "height": 920})

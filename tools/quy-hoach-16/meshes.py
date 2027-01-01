@@ -10,6 +10,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT.parent / "extraction-game-sanh-can-cu"
 PLANNER = ROOT.parent / "extraction-game-quy-hoach" / "build"
+TEMPLATE = PLANNER / "Quy-hoach-Cua-Ham-truoc-16B.html"
+if not TEMPLATE.exists():
+    TEMPLATE = PLANNER / "Quy-hoach-Cua-Ham.html"
 PACKAGE = PLANNER / "Cua-Ham-Phan-Tich.zip"
 OUT = ROOT / "build" / "QH16"
 REPORT = ROOT / "docs" / "design" / "GD4" / "quy-hoach-16"

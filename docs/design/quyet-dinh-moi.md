@@ -428,3 +428,11 @@ Mốc HUD 968e072a đã đưa vào bản tích hợp có bộ súng C. Giữ m�
 > Duyệt, giờ làm mục 16.01 trong lúc làm thì tự phân tích lại thiết kế 2D của map xem là có thể tối ưu hóa chỗ nào, xắp xếp như nào để tối ưu hóa hơn, tăng trải nghiệm người dùng, giảm rối mắt, hướng nhìn, đường đi. Và trong lúc rà soát kiểm tra toàn bộ model thì cũng tranh thủ tự cải thiện các lỗi model, xem là model có gì tăng thêm được ko, cải thiện để nhìn vào nó hợp lý hơn.
 
 Duyệt mốc đối chiếu f50059e0. Tiếp tục trong 16.01 ở căn cứ Cửa Hầm, bản 04.
+
+## 16.01 · Chọn B và đưa vào bản game
+
+> Duyệt phương án B, áp dụng vào game rồi kiểm tra lại trong Studio xem đường đi, góc nhìn và model còn lỗi gì ko, ổn thì tiếp tục làm mục 16.02. .
+
+> file:///C:/Users/lethe/Downloads/FreeTime/Roblox%20Design/extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html nhớ cập nhật cả cái này
+
+Áp dụng bố cục 16B tại 9ad6415a vào Base cục bộ và cập nhật bàn quy hoạch hiện dùng.

@@ -77,3 +77,36 @@ python -B -X utf8 tools/quy-hoach-16/review.py
 ```
 
 Bảng đo tại build/QH16 gồm hanh-trinh.csv, tim-duong.csv, loi-ra.csv, vi-tri-B.csv, tuong.csv, audit.csv, aliases.csv và bytes.csv. Bản sửa chỉ xuất vào models và 04W trong cùng thư mục. Giữ nguồn tại hai thư mục gốc.
+
+### 16B · Ghép vào Base và thử Studio
+
+Đã duyệt phương án B tại 9ad6415a. P1 đúng nhánh tích hợp. Dùng bản sao Base cục bộ với mã game dace5745, tài nguyên 04W và mạng đường B. Gắn mốc theo docs/base-map.md. Chỉ Play bản QA PlaceId 0, kho giả và khóa đọc ghi. Không sửa Test 1 hoặc xuất bản. Đối chiếu đường, camera, model, thử lưu và mở lại bàn quy hoạch ở thư mục gốc. Bài học test 749b e358 3b5a 744e d3ff a69f. Cổng sang 16.02 phụ thuộc kết quả kiểm.
+
+#### 01/01/2027 · B đã áp dụng vào Base cục bộ
+
+[Toàn cảnh Studio](bang-chung/Base16B/Overview.jpg) · [Lối ở cổng Nam](bang-chung/Base16B/NewGate.jpg) · [Góc từ mặt đường](bang-chung/Base16B/GateView.jpg) · [Bãi xe](bang-chung/Base16B/YardView.jpg) · [Sau chợ](bang-chung/Base16B/AfterShop.jpg) · [Đường tới hầm](bang-chung/Base16B/B16Walking.jpg) · [Sảnh bản chính](bang-chung/Base16B/EditFinal.jpg)
+
+Đã ghép 282 vị trí, 32 quầy, 9 luống, 82 cột, 30 tuyến. Dịch bồn nước 6 stud và nối lại đường điện, tách đường đi bộ khỏi làn xe ở cổng Nam. Giữ cổng đóng. Bãi xe là điểm trở về duy nhất, điểm tân thủ riêng. Dựng lại mặt đất và 3.955 khối va chạm đường từ nguồn 04U. Dùng mesh và màu 04W cục bộ, giữ các sửa lỗi ở 9ad6415a. Bản dựng thử ban đầu có kích thước mesh gốc bằng 0. Đã ghi InitialSize khi tạo MeshPart và mở lại trong Studio.
+
+[Base](../../build/Base16B/ExtractionGame-Base.rbxl) · [Raid](../../build/Base16B/ExtractionGame.rbxl) · [Hướng dẫn dựng, cài mesh và đo](../../tools/base16/README.md) · [Bàn quy hoạch hiện dùng](../../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html) · [Bàn trước B](../../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham-truoc-16B.html)
+
+Bàn hiện dùng trùng từng byte với build/QH16/Cua-Ham-16B.html, SHA-256 `76cfb1ab13c42e9d19abf34db4b115cf6bbb780386af232fe01ac840a30f7dc3`. Tách khóa lưu để giữ bản đang chỉnh cũ. Chromium ngoại tuyến so toàn bộ danh sách vị trí và đường của tab 04 với bo-cuc-B.json, 11 chú thích mặc định, 0 cảnh báo. Mở lại vẫn có 30 tuyến. Nếu còn mở tab cũ, tải lại tab để xem B.
+
+#### Studio Play · Một nhân vật PC
+
+Mỗi lượt đặt nhân vật tại đầu tuyến, dùng đầu vào di chuyển tới từng mốc, dung sai 0,75 stud. Lượt đầu và lượt chạy lại sau sửa mốc cùng đạt 6/6. Số dưới đây lấy từ lượt sau. [Kết quả thô](bang-chung/Base16B/routes.json) · [Điểm xuất hiện](bang-chung/Base16B/B16Start.jpg) · [Quảng trường](bang-chung/Base16B/Gate16.jpg)
+
+| Hành trình | Thời gian | Quãng đi thực tế (stud) |
+|---|---:|---:|
+| Bãi xe qua quảng trường tới cửa hầm | 25,46 s | 305,04 |
+| Bãi xe qua quảng trường tới lối tây chợ | 33,71 s | 403,84 |
+| Bãi xe tới sau chợ | 5,48 s | 65,18 |
+| Quảng trường qua hướng chỉ huy tới trường bắn | 62,80 s | 753,12 |
+| Quán rượu tới bãi xe | 20,91 s | 250,35 |
+| Bãi xe tới trước cổng Nam | 11,54 s | 137,83 |
+
+Không có khung hình nhân vật mất tiếp xúc sàn hoặc camera cách tâm nhân vật dưới 3 stud ở các đoạn đo. Chạy thêm raycast và spherecast theo 30 tim đường, 5.066 mẫu sàn có chênh cao liên tiếp tối đa 0,215 stud. Không gặp khoảng hụt, trần thấp hoặc khối chắn thân. Camera bán kính 0,4 stud, tầm 4 stud, lệch vai 1,25 stud, hai chiều, thẳng và lệch 30°, góc đứng 0° và −15°. Không chạm ở 31.320 phép đo. Các phép đo này kiểm hình va chạm ở tim đường, chưa bao phủ mọi mép đường, góc xoay tự do hoặc xe đang chạy.
+
+Studio Edit trên bản chính và Client trên bản QA đều nạp đủ 1.260 mesh bằng PreloadAsync trên MeshPart. Trong 1.629 MeshPart, 0 phần sai tỷ lệ theo ngưỡng 0,02 stud. Bản chính giữ bốn module dùng kho dữ liệu và không có Measure16B. Chỉ bản QA khóa kho. [Kiểm bản chính](bang-chung/Base16B/clean.json). Có cảnh báo TexturePack và rbxassethash trong Play cục bộ PlaceId 0. Không thấy mesh căn cứ mất hình khi nạp lại. Chưa kiểm qua mạng Roblox, điện thoại thật hoặc nhiều người.
+
+Lune 924/924, 117 tệp. StyLua kiểm src tests tools đạt, Selene 0 lỗi và 0 cảnh báo. Không có tools/validate ở nhánh này. check-base-map 33 mốc, 0 lỗi và 0 cảnh báo. check-places đúng Base và Raid, mỗi bản 64 module dịch vụ. Xuất 1.813 khóa. Log trong build/Base16B. Đã dừng Play. Không dùng Team Create, không publish. Đạt điều kiện sang [16.02](GD4-tich-hop-16.02.md).

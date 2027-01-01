@@ -1,6 +1,6 @@
-# Tiếp quản Extraction Game · 01/01/2027 · Quy hoạch Cửa Hầm 16.01 và bản C86
+# Tiếp quản Extraction Game · 01/01/2027 · Cửa Hầm 16B và bản C86
 
-**87/97 · 16.01 · [So sánh 04, A và B](design/GD4/quy-hoach-16/So-sanh.html) · [Phiếu và ảnh C86](demos/GD4-tich-hop-16.01.md).** Tuán duyệt đối chiếu 04 tại f50059e0. Đề xuất B có 30 tuyến, tách lối đi bộ cổng Nam, sửa model trên bản sao. Chờ duyệt hình B trước khi áp dụng. Mã game dace5745, chưa đổi place. 15.03 còn kiểm điện thoại thật. Tiếp theo 16.02 · Cụm công trình.
+**87/97 · [16.01 · B đã vào Base](demos/GD4-tich-hop-16.01.md)** · Tuán duyệt B. Mở build/Base16B/ExtractionGame-Base.rbxl với mesh cục bộ. Studio Play đạt 6/6 hành trình, 0/31.320 mẫu camera chạm vật cản. Đã cập nhật Quy-hoach-Cua-Ham.html. 16.02 đang đối chiếu năm cụm. 15.03 còn chờ điện thoại thật. Chưa publish.
 
 **Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B.html) và [gói 3D](../build/QH16/Cua-Ham-16B.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
 
@@ -8,10 +8,14 @@
 
 | Place | Tệp cục bộ tính từ gốc dự án | Dung lượng |
 | --- | --- | ---: |
-| Base | `build/Icon-Phu-Kien-C86/ExtractionGame-Base.rbxl` | 31.369.666 byte |
-| Raid | `build/Icon-Phu-Kien-C86/ExtractionGame.rbxl` | 31.369.666 byte |
+| Base | `build/Base16B/ExtractionGame-Base.rbxl` | 31.951.510 byte |
+| Raid | `build/Base16B/ExtractionGame.rbxl` | 31.369.666 byte |
 
-Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), [20 súng C](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md) và [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md). Tuán đã duyệt và giao thay cả hai bộ icon. Nếu cần dựng lại, dùng Rojo với `base.project.json` cho Base và `default.project.json` cho Raid. Dữ liệu ảnh đã đóng gói trong `src/Client/UI/IconPixels`.
+Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), [20 súng C](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md) và [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md). Tuán đã duyệt và giao thay cả hai bộ icon. Khi dựng lại dùng [Build.ps1](../tools/base16/Build.ps1) để ghép bản đồ sau Rojo. Chỉ chạy Rojo sẽ thiếu BaseMap. Dữ liệu ảnh đã đóng gói trong `src/Client/UI/IconPixels`.
+
+**Phụ thuộc cục bộ** · Đã cài và đối chiếu 1.260 tệp trong content/CuaHam16B của Studio version-0f7d2691d8c34f57. Nếu Studio đổi phiên bản, dùng [trình cài](../tools/base16/Install-LocalMeshes.ps1) theo [hướng dẫn](../tools/base16/README.md). Play tự động dùng QA16B-Local.rbxl có khóa lưu. Bản Base chính dùng rbxasset cục bộ. Chưa thay Team Create 04W v142 hoặc đưa tài nguyên lên Roblox.
+
+[Gói hai place, mesh và bàn quy hoạch](../build/Base16B/Extraction16B-Local.zip) · SHA-256 `cafa5b2c34792e301da121c83f7ba3b33c64d56fc09eba321d70c93f87f689a6`. Bàn hiện dùng ở [thư mục quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html). Bản cũ cùng thư mục có hậu tố -truoc-16B. Giữ tệp đó để dựng lại. Không ghi đè C86 cũ.
 
 ## Giữ nét icon và đối chiếu dữ liệu
 
@@ -21,7 +25,7 @@ Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), 
 
 ## Việc còn mở
 
-**87/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 đã kiểm ngoại tuyến, chưa publish, không tự merge.
+**87/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 đã kiểm Studio cục bộ, chưa publish, không tự merge.
 
 Kiểm tiếp icon, chỉnh và lưu HUD trên điện thoại thật khi được giao. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
 
@@ -81,7 +85,7 @@ Khi sửa icon, xem `tools/icons/pack79.py`, `src/Client/UI/DevCollectibleIcons.
 - Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
 - **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–082 thuộc 15.03, không cộng thêm mục.
 - Mốc rà UI CX-075 là `73903e22`, bản sau khôi phục là `8e800bfe`, bản game hiện hành là `98f47587`. Commit bàn giao kế tiếp chỉ sửa tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
-- **Lệnh hiện hành là dừng báo sau UI.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
+- **Lịch sử dừng sau UI trước khi giao 16.01 và 16.02.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
 - Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
 ## Thứ tự tự đọc và đối chiếu

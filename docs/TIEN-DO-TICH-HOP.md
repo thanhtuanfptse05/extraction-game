@@ -1,6 +1,6 @@
 # Tiến độ tích hợp Extraction Game
 
-**87/97 · 16.01 · [So sánh 04, A và B](design/GD4/quy-hoach-16/So-sanh.html) · [Phiếu và ảnh C86](demos/GD4-tich-hop-16.01.md).** Tuán duyệt đối chiếu 04 tại f50059e0. Đề xuất B có 30 tuyến, tách lối đi bộ cổng Nam, sửa model trên bản sao. Chờ duyệt hình B trước khi áp dụng. Mã game dace5745, chưa đổi place. 15.03 còn kiểm điện thoại thật. Tiếp theo 16.02 · Cụm công trình.
+**87/97 · [16.01 · B đã vào Base](demos/GD4-tich-hop-16.01.md)** · Tuán duyệt B. Mở build/Base16B/ExtractionGame-Base.rbxl với mesh cục bộ. Studio Play đạt 6/6 hành trình, 0/31.320 mẫu camera chạm vật cản. Đã cập nhật Quy-hoach-Cua-Ham.html. 16.02 đang đối chiếu năm cụm. 15.03 còn chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -38,11 +38,13 @@ CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. 
 
 **87/97 mục đạt (Tuán duyệt 10, Codex kiểm 77 theo CX-043) · 89,7%**　|　1 chờ điện thoại thật · 9 chưa bắt đầu · 0 hoãn
 
-Cập nhật 31/12/2026, 15:00 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
+Cập nhật 01/01/2027 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+**87/97 · 16.01 đã áp dụng B. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+
+### Lịch sử trước 16.01
 
 [CX-072 · Ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ](demos/GD4-tich-hop-15.03-UI.md) · Base và Raid, PC và hai iPhone giả lập. 909/909 Lune. Chưa thử máy thật.
 
@@ -199,7 +201,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 13 | PvP | 8/8 | 100% | Đã kiểm đến 13.08 |
 | 14 | Menu DEV V2 | 4/4 | 100% | Đã kiểm đến 14.04 |
 | 15 | Giao diện chung | 2/3 | 67% | 15.03 chờ điện thoại thật |
-| 16 | Căn cứ Cửa Hầm | 1/4 | 25% | 16.01 đã duyệt đối chiếu 04, chờ xem phương án B |
+| 16 | Căn cứ Cửa Hầm | 1/4 | 25% | 16.01 Tuán duyệt B, đã kiểm trong Studio |
 | 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
 | **Tổng** | **17 nhóm** | **87/97** | **89,7%** | **0 hoãn** |
 
@@ -207,6 +209,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 01/01/2027 | 16.01 | Tuán duyệt B. Đã ghép Base, thử 6/6 hành trình, nạp 1.260 mesh và thay bàn HTML có bản sao cũ. [Ảnh và số đo](demos/GD4-tich-hop-16.01.md) |
 | 01/01/2027 | 16.01 | Đối chiếu gốc, A và B trên cùng sáu hành trình. Thử nhập, xuất, đọc lại 282 vị trí. Đã rà 130 model quy hoạch và 1.260 mesh 04W, sửa bản sao. 924/924. [Bản B](demos/GD4-tich-hop-16.01.md) chờ xem hình |
 | 31/12/2026, 14:44 | 15.03 | CX-071 · Căn nút, kho mẫu C, thử chuyển đồ hai chiều, Trade, Dev, nhiệm vụ, phòng khám, Settings và Raid. 909/909. Chờ máy thật |
 | 31/12/2026, 14:28 | 15.03 | CX-070 · Builder Sans, chỉ số súng cạnh ảnh và ảnh giỏ hàng. 909/909. Chờ máy thật |
