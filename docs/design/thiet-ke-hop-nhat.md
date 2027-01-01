@@ -1,6 +1,6 @@
 # Bản thiết kế hợp nhất
 
-> **Bản gốc trong repo từ 01/01/2027 (D-173).** Claude và Codex cùng sửa trực tiếp tệp này: khi Tuán chốt luật mới thì thêm một dòng vào `nhat-ky-quyet-dinh.md` trước, rồi sửa mọi chỗ tương ứng ở đây trong cùng PR. Bản để đọc ở https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo là bản chép, phiên Claude cập nhật theo tệp này. Cập nhật tới D-208. Hoạt ảnh và trọng lượng súng (D-131, D-132) chỉ có trong nhật ký; số và luật chỉnh súng ở `docs/tasks/GD4-chinh-sung.md`. Vênh nhau thì nhật ký đúng.
+> **Bản gốc trong repo từ 01/01/2027 (D-173).** Claude và Codex cùng sửa trực tiếp tệp này: khi Tuán chốt luật mới thì thêm một dòng vào `nhat-ky-quyet-dinh.md` trước, rồi sửa mọi chỗ tương ứng ở đây trong cùng PR. Bản để đọc ở https://claude.ai/artifact/DymEW1k3gDboSc5Dvu6bAo là bản chép, phiên Claude cập nhật theo tệp này. Cập nhật tới D-209. Hoạt ảnh và trọng lượng súng (D-131, D-132) chỉ có trong nhật ký; số và luật chỉnh súng ở `docs/tasks/GD4-chinh-sung.md`. Vênh nhau thì nhật ký đúng.
 
 Viết lần đầu 19/12/2026. Cập nhật lớn gần nhất 01/01/2027: đưa các luật Tuán chốt trong đợt 26/12 đến 01/01 (D-139 đến D-173) vào từng mục.
 

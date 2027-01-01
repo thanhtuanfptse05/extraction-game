@@ -50,6 +50,10 @@ Theo D-201, dùng cùng dáng và cỡ trang bị cho mọi người. Giữ màu
 
 ## File được sửa
 
+**QS16** dùng đường trang bị trong game theo D-208. Hai nơi tạo nhân vật dùng chung `PlayerAppearance`. `GearVisualService`, `ModelService`, `Shape` và `Spawner` gắn đúng phiên bản theo mã đồ. Nguồn sinh đồng bộ danh mục, ảnh và các cỡ dự phòng. Xem [PR 203](https://github.com/thanhtuanfptse05/extraction-game/pull/203) và [kết quả trong hai place](../demos/bang-chung/GD4-giap-mu/qs16/README.md).
+
+### Phạm vi thử trước QS16
+
 Theo phạm vi trong [phiếu](../demos/GD4-giap-mu.md#file-sẽ-sửa). Đã duyệt làm thử GT3, GT4, MU3 và MU4 trong bản dựng cục bộ. Mã tạo nhân vật, gắn đồ và camera thử đặt ở `tools/models/giap/cap3/`, giữ nguyên đường nạp trang bị bản phát hành. Mở rộng theo D-202 tại `tools/models/giap/dong_bo/`, `assets/source/giap-mu/quan-su-v2/`, `assets/export/icons/giap-mu/quan-su-v2/`, mã tay và camera súng ghi trong phiếu.
 
 ## Tự kiểm tra và bằng chứng trong PR
