@@ -15,6 +15,7 @@ return table.freeze({
 		slotsFrenzy = 4, -- sau tiếng hú
 		stepAngle = 35, -- mỗi lượt nghĩ nhắm tới điểm cách chừng này độ trên vòng
 		gapRatio = 0.45, -- con phía trước gần hơn chừng này phần quãng tới con phía sau thì đổi chiều, để bầy giãn đều
+		turnHold = 0.8, -- vừa đổi chiều thì giữ chừng này giây, khỏi quay qua quay lại
 		rest = { min = 1.2, max = 2.4 }, -- nghỉ giữa hai lần cắn của một con
 		leaderRest = { min = 4, max = 6 }, -- đầu đàn chỉ thỉnh thoảng mới lao vào
 		panicTime = 4, -- đầu đàn chết: bầy lùi ra chừng này

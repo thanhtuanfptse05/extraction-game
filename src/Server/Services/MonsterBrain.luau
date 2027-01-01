@@ -54,6 +54,7 @@ export type Mind = {
 	pack: Pack?,
 	act: Act?,
 	turn: number, -- chiều đi vòng quanh mục tiêu
+	turnedAt: number, -- lần đổi chiều gần nhất
 	nextBite: number,
 	lastBite: number,
 	panicUntil: number,
@@ -111,6 +112,7 @@ function MonsterBrain.newMind(pack: Pack?): Mind
 		pack = pack,
 		act = nil,
 		turn = if random:NextNumber() < 0.5 then -1 else 1,
+		turnedAt = -math.huge,
 		nextBite = 0,
 		lastBite = -math.huge,
 		panicUntil = 0,
@@ -563,11 +565,19 @@ local function circle(body: Body, mind: Mind, targetPos: Vector3, radius: number
 			table.insert(others, MonsterTactics.angleOf(targetPos.X, targetPos.Z, p.X, p.Z))
 		end
 	end
-	mind.turn = MonsterTactics.ringTurn(angle, mind.turn, others, Config.pack.gapRatio)
+	local now = os.clock()
+	if now - mind.turnedAt >= Config.pack.turnHold then
+		local turn = MonsterTactics.ringTurn(angle, mind.turn, others, Config.pack.gapRatio)
+		if turn ~= mind.turn then
+			mind.turn = turn
+			mind.turnedAt = now
+		end
+	end
 	local x, z = MonsterTactics.ringPoint(targetPos.X, targetPos.Z, angle, mind.turn, Config.pack.stepAngle, radius)
 	local point = Vector3.new(x, at.Y, z)
 	if not laneClear(body, point) then
 		mind.turn = -mind.turn -- vướng cây, tường: quay lại vòng chiều kia
+		mind.turnedAt = now
 		return
 	end
 	-- Lệch vòng nhiều thì chạy, đúng vòng rồi thì đi rình.
