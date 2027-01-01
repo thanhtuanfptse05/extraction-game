@@ -212,6 +212,86 @@ return function(t)
 		end
 	)
 
+	t.test(
+		"P0: chốt trao đổi thì nhật ký nêu túi đồ của cả hai bên, để hồ sơ người thứ hai được ghi ngay",
+		function()
+			-- A (101) và B (202) đổi cho nhau mỗi người một món. Hồ sơ của mỗi người giữ bản chụp `body`;
+			-- server chỉ chụp lại túi đồ của những người mà nhật ký giao dịch nêu tên.
+			local dataA, invA = makePlayer(1000)
+			local dataB, invB = makePlayer(1000)
+			local sideA, sideB = Trade.newSide(), Trade.newSide()
+			local bar = Inventory.newStack(Items.byId.item_gd4_mn28, 1)
+			invA.cells[1] = bar
+			t.eq(Trade.addFromBag(invA, sideA, sideB, bar.uid), true)
+			local barB = Inventory.newStack(Items.byId.item_gd4_mn28, 1)
+			invB.cells[1] = barB
+			t.eq(Trade.addFromBag(invB, sideB, sideA, barB.uid), true)
+			-- Bản chụp hồ sơ ngay trước lúc chốt: hai món đang ở khay, chưa tới túi của người nhận.
+			local bodies = { [101] = invA, [202] = invB }
+			local saved = { [101] = Profile.packInventory(invA), [202] = Profile.packInventory(invB) }
+
+			local outcome, why, entry = Transaction.run({
+				reason = "tavern_trade",
+				actor = "A#101",
+				places = {
+					{ name = Transaction.bodyName(101), kind = "inventory", ref = invA },
+					{ name = "trade_tray:101", kind = "stacks", ref = sideA.items },
+					{ name = "mailbox:101", kind = "stacks", ref = dataA.mailbox },
+					{ name = Transaction.bodyName(202), kind = "inventory", ref = invB },
+					{ name = "trade_tray:202", kind = "stacks", ref = sideB.items },
+					{ name = "mailbox:202", kind = "stacks", ref = dataB.mailbox },
+				},
+				wallet = dataA,
+				partnerWallet = dataB,
+				apply = function(tx)
+					return Trade.transferItems(tx, invA, dataA.mailbox, dataA, sideA, invB, dataB.mailbox, dataB, sideB)
+				end,
+			})
+			t.eq(outcome, "ok", why)
+			assert(entry)
+			local owners = Transaction.bodyOwners(entry)
+			t.ok(table.find(owners, 202) ~= nil, "nhật ký phải nêu túi đồ của người nhận (202)")
+			for _, userId in owners do
+				saved[userId] = Profile.packInventory(bodies[userId])
+			end
+			-- B rời game ngay sau khi chốt: hồ sơ của B phải có món vừa nhận.
+			local function uidsIn(packed): { [string]: boolean }
+				local found: { [string]: boolean } = {}
+				Inventory.each(Profile.unpackInventory(packed, Items.byId), function(stack)
+					found[stack.uid] = true
+				end)
+				return found
+			end
+			t.ok(uidsIn(saved[202])[bar.uid], "hồ sơ của B thiếu món vừa nhận từ A")
+			t.ok(uidsIn(saved[101])[barB.uid], "hồ sơ của A thiếu món vừa nhận từ B")
+		end
+	)
+
+	t.test(
+		"bodyOwners: chỉ nêu người có túi đồ thật sự đổi, không trùng, bỏ qua chỗ chứa khác",
+		function()
+			local inv = Inventory.new()
+			local crate = { Inventory.newStack(Items.byId.med_ct4, 1) }
+			local outcome, why, entry = Transaction.run({
+				reason = "take",
+				places = {
+					{ name = Transaction.bodyName(7), kind = "inventory", ref = inv },
+					{ name = Transaction.bodyName(8), kind = "inventory", ref = Inventory.new() },
+					{ name = "container:1", kind = "stacks", ref = crate },
+				},
+				apply = function()
+					inv.cells[1] = table.remove(crate, 1)
+					return true, nil
+				end,
+			})
+			t.eq(outcome, "ok", why)
+			assert(entry)
+			local owners = Transaction.bodyOwners(entry)
+			t.eq(#owners, 1)
+			t.eq(owners[1], 7)
+		end
+	)
+
 	t.test("hủy giao dịch trả đồ về balo trước rồi tới mailbox", function()
 		local dataA, invA = makePlayer(500)
 		local sideA = Trade.newSide()

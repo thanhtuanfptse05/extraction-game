@@ -372,6 +372,36 @@ function Transaction.run(spec: Spec): (Outcome, string?, Entry?)
 	return "ok", nil, entry
 end
 
+-- Tên chỗ chứa của túi đồ trên người một người chơi. Mọi nơi gọi dùng chung hàm này, để nhật ký
+-- nói được giao dịch đã đụng tới túi đồ của những ai (xem `bodyOwners`).
+local BODY_PREFIX = "body:"
+
+function Transaction.bodyName(userId: number): string
+	return `{BODY_PREFIX}{userId}`
+end
+
+-- UserId của những người có túi đồ trên người bị giao dịch này đổi (món vào, ra, đổi ô hay đổi số).
+-- Server ghi lại túi đồ của từng người này vào hồ sơ ngay khi giao dịch xong: giao dịch hai bên
+-- (trao đổi) đổi cả túi đồ của người không phải người gọi.
+function Transaction.bodyOwners(entry: Entry): { number }
+	local owners: { number } = {}
+	local function add(place: string?)
+		if place == nil or string.sub(place, 1, #BODY_PREFIX) ~= BODY_PREFIX then
+			return
+		end
+		local userId = tonumber(string.sub(place, #BODY_PREFIX + 1))
+		if userId and table.find(owners, userId) == nil then
+			table.insert(owners, userId)
+		end
+	end
+	for _, change in entry.changes do
+		add(change.from)
+		add(change.to)
+	end
+	table.sort(owners)
+	return owners
+end
+
 -- Một dòng chữ ngắn cho Output.
 function Transaction.describe(entry: Entry): string
 	local function where(place: string?, slot: string?, none: string): string

@@ -37,7 +37,7 @@ end
 
 -- Chỗ chứa là túi đồ trên người.
 function TransactionService.body(player: Player, inv: Types.Inventory): Place
-	return { name = `body:{player.UserId}`, kind = "inventory", ref = inv }
+	return { name = Transaction.bodyName(player.UserId), kind = "inventory", ref = inv }
 end
 
 -- Chỗ chứa là một túi đồ không phải đồ trên người (giá treo bộ đồ, hợp đồng GĐ2.0).
