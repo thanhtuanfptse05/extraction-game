@@ -21,7 +21,8 @@ local FOOT_Y = 234
 local HALF_X, HALF_Y = 250, 170 -- một đơn vị tọa độ của Config/Progression dài bao nhiêu trên khung
 local NODE, CORE = 40, 50
 local BOOK_H = 40
-local ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.8, 1.6, 0.2
+local ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 1, 1.6, 0.2 -- cỡ 1 đã thấy hết sơ đồ; nhỏ hơn thì chữ dưới 13
+local DRAG_SLOP = 8 -- ngón tay đi quá chừng này (px) là kéo, không phải chọn nút
 local CANVAS = Color3.fromRGB(33, 39, 49)
 
 -- Màu của một nút theo trạng thái (SkillTreeScreen tính, dùng chung với bản máy tính).
@@ -183,6 +184,51 @@ local function graph(canvas: Instance, model: Model, act: Actions)
 	core.ZIndex = 2
 	label(core, 2, 0, CORE - 4, CORE, Text.get("skills.canvas.core"), 13, P.BtnSecondary, CENTER)
 
+	-- Một ngón kéo sơ đồ, từ chỗ trống hay từ trên một nút. Chỉ nghe chuyển động khi đang kéo, và thôi nghe khi bảng được vẽ lại.
+	local links: { RBXScriptConnection } = {}
+	local function stop()
+		for _, link in links do
+			link:Disconnect()
+		end
+		table.clear(links)
+	end
+	local moved = false
+	local function grab(input: InputObject)
+		local touch = input.UserInputType == Enum.UserInputType.Touch
+		if not touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+			return
+		end
+		stop()
+		moved = false
+		local start, x, y = input.Position, camera.x, camera.y
+		local factor = view.AbsoluteSize.X / GRAPH_W
+		table.insert(
+			links,
+			Input.InputChanged:Connect(function(change: InputObject)
+				if change == input or (not touch and change.UserInputType == Enum.UserInputType.MouseMovement) then
+					local way = change.Position - start
+					moved = moved or math.abs(way.X) > DRAG_SLOP or math.abs(way.Y) > DRAG_SLOP
+					if not moved then
+						return
+					end
+					camera.x = x + way.X / factor
+					camera.y = y + way.Y / factor
+					apply()
+				end
+			end)
+		)
+		table.insert(
+			links,
+			Input.InputEnded:Connect(function(change: InputObject)
+				if change == input or (not touch and change.UserInputType == Enum.UserInputType.MouseButton1) then
+					stop()
+				end
+			end)
+		)
+	end
+	view.InputBegan:Connect(grab)
+	view.Destroying:Once(stop)
+
 	for _, node in ProgressionConfig.nodes do
 		local look = model.look(node)
 		local pos = at(node)
@@ -215,8 +261,11 @@ local function graph(canvas: Instance, model: Model, act: Actions)
 		click.Size = UDim2.fromOffset(NODE + 6, NODE + 6)
 		click.ZIndex = 5
 		click.Parent = box
+		click.InputBegan:Connect(grab)
 		click.Activated:Connect(function()
-			act.select(node.id)
+			if not moved then
+				act.select(node.id)
+			end
 		end)
 	end
 
@@ -236,8 +285,8 @@ local function graph(canvas: Instance, model: Model, act: Actions)
 			CENTER
 		)
 	end
-	tag("combat", 6, 5, 86)
-	tag("survival", GRAPH_W - 92, 5, 86)
+	tag("combat", 6, 3, 86)
+	tag("survival", GRAPH_W - 92, 3, 86)
 	tag("scavenging", 6, 210, 108)
 
 	for i, step in { ZOOM_STEP, -ZOOM_STEP } do
@@ -258,43 +307,6 @@ local function graph(canvas: Instance, model: Model, act: Actions)
 		)
 		b.ZIndex = 4
 	end
-
-	-- Một ngón kéo sơ đồ. Chỉ nghe chuyển động khi đang kéo, và thôi nghe khi bảng được vẽ lại.
-	local links: { RBXScriptConnection } = {}
-	local function stop()
-		for _, link in links do
-			link:Disconnect()
-		end
-		table.clear(links)
-	end
-	view.InputBegan:Connect(function(input: InputObject)
-		local touch = input.UserInputType == Enum.UserInputType.Touch
-		if not touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
-			return
-		end
-		stop()
-		local start, x, y = input.Position, camera.x, camera.y
-		local factor = view.AbsoluteSize.X / GRAPH_W
-		table.insert(
-			links,
-			Input.InputChanged:Connect(function(change: InputObject)
-				if change == input or (not touch and change.UserInputType == Enum.UserInputType.MouseMovement) then
-					camera.x = x + (change.Position.X - start.X) / factor
-					camera.y = y + (change.Position.Y - start.Y) / factor
-					apply()
-				end
-			end)
-		)
-		table.insert(
-			links,
-			Input.InputEnded:Connect(function(change: InputObject)
-				if change == input or (not touch and change.UserInputType == Enum.UserInputType.MouseButton1) then
-					stop()
-				end
-			end)
-		)
-	end)
-	view.Destroying:Once(stop)
 end
 
 local function books(card: Instance, model: Model, act: Actions)
