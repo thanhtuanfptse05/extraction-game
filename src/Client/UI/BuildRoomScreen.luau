@@ -19,6 +19,8 @@ local T = require(script.Parent.UITheme)
 local U = require(script.Parent.UIComponents)
 local Panel = require(script.Parent.Kit.Panel)
 local RoomIcon = require(script.Parent.RoomIcon)
+local RoomUpgrade = require(Shared.Util.RoomUpgrade)
+local RoomUpgradeCard = require(script.Parent.RoomUpgradeCard)
 local Art = require(script.Parent.DevCollectibleIcons)
 local Spawner = require(Shared.Models.Spawner)
 local Toast = require(script.Parent.Toast)
@@ -32,12 +34,14 @@ type Room = {
 	depth: number,
 	objects: { RoomObject },
 	stationLevels: { [string]: number }?,
+	money: number?, -- tiền của chủ phòng (RoomState chỉ gửi cho chủ); thẻ nâng phòng cần
 }
 type Actions = {
 	done: () -> (),
 	move: (string, number, number, number) -> (),
 	build: (string, number, number, number) -> (),
 	upgrade: (string) -> (),
+	upgradeRoom: () -> (),
 }
 type Draft = { kind: string, uid: string?, x: number?, y: number?, turn: number, pinned: boolean }
 local BuildRoomScreen = {}
@@ -179,6 +183,20 @@ function BuildRoomScreen.create(actions: Actions)
 	local pending = false
 	local pendingMove: Draft? = nil
 	local operation = 0
+	-- Thẻ nâng phòng ở đầu cột trái (UI/RoomUpgradeCard). Màn thấp như điện thoại dùng thẻ thu gọn.
+	local compact = false
+	local roomConfirm: Instance? = nil
+	local render: () -> ()
+	local function closeRoomConfirm()
+		if roomConfirm then
+			roomConfirm:Destroy()
+			roomConfirm = nil
+		end
+	end
+	-- Phần cột trái dài thêm vì thẻ phòng; 0 khi không có thẻ (chưa có số tiền của chủ phòng).
+	local function cardShift(): number
+		return if room and room.money ~= nil then RoomUpgradeCard.height(compact) + 10 else 0
+	end
 
 	local function objectOf(uid: string?): RoomObject?
 		if not room or not uid then
@@ -209,9 +227,15 @@ function BuildRoomScreen.create(actions: Actions)
 			return
 		end
 		local extent = camera.ViewportSize
-		local scale = math.min(1, extent.Y / 630, extent.X / 1170)
+		local wasCompact = compact
+		compact = extent.Y < 560
+		local scale = math.min(1, extent.Y / (630 + cardShift()), extent.X / 1170)
 		ls.Scale = scale
-		rs.Scale = scale
+		rs.Scale = math.min(1, extent.Y / 630, extent.X / 1170)
+		if compact ~= wasCompact and gui.Enabled and room then
+			closeRoomConfirm()
+			render()
+		end
 	end
 	local function positionGhost()
 		local d = draft
@@ -256,7 +280,6 @@ function BuildRoomScreen.create(actions: Actions)
 			end
 		end
 	end
-	local render: () -> ()
 	local function chooseDraft(kind: string, uid: string?)
 		local object = objectOf(uid)
 		draft = {
@@ -318,10 +341,27 @@ function BuildRoomScreen.create(actions: Actions)
 			back.ZIndex = 0
 			U.Window(back, host.Size.X.Offset, host.Size.Y.Offset + 17, title, true)
 		end
+		local shift = cardShift()
+		left.Size = UDim2.fromOffset(345, catalogBottom + 51 + shift)
 		shell(left, 43)
 		caption(left, key("title"), 15, 9, 214, 44, true).TextColor3 = Color3.new(1, 1, 1)
 		button(left, "Done", key("done"), 244, 14, 85, 35, actions.done)
-		caption(left, key("catalog"), 15, 60, 295, 37, true)
+		if room and room.money ~= nil then
+			local card = RoomUpgrade.card(room.level, room.money)
+			RoomUpgradeCard.build(left, 15, 62, card, compact, function()
+				if pending or roomConfirm then
+					return
+				end
+				local camera = workspace.CurrentCamera
+				local extent = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+				local fit = math.min(1, extent.Y / 400, extent.X / 520)
+				roomConfirm = RoomUpgradeCard.confirm(gui, card, compact, fit, function()
+					closeRoomConfirm()
+					actions.upgradeRoom()
+				end, closeRoomConfirm)
+			end)
+		end
+		caption(left, key("catalog"), 15, 60 + shift, 295, 37, true)
 		local installed = {}
 		if room then
 			for _, object in room.objects do
@@ -339,7 +379,7 @@ function BuildRoomScreen.create(actions: Actions)
 				kind,
 				"",
 				15 + ((i - 1) % 2) * 160,
-				105 + math.floor((i - 1) / 2) * 102,
+				105 + shift + math.floor((i - 1) / 2) * 102,
 				151,
 				93,
 				function()
@@ -371,7 +411,7 @@ function BuildRoomScreen.create(actions: Actions)
 				caption(card, key("built"), 5, 74, 141, 16).TextXAlignment = Enum.TextXAlignment.Center
 			end
 		end
-		caption(left, key(if draft then "pick_tile" else "pick_object"), 15, catalogBottom, 316, 37)
+		caption(left, key(if draft then "pick_tile" else "pick_object"), 15, catalogBottom + shift, 316, 37)
 		local object = objectOf(selected)
 		local chosen = partOf(selected)
 		if highlight then
@@ -560,6 +600,10 @@ function BuildRoomScreen.create(actions: Actions)
 			if not instance or not instance:IsA("Model") or not floor or not floor:IsA("BasePart") or not camera then
 				return
 			end
+			-- Vừa nâng bậc: phòng cũ có thể còn trên máy này một nhịp. Chỉ mở khi sàn đúng cỡ của `state`.
+			if math.abs(floor.Size.X - (state.width * CELL + 2)) > 0.5 then
+				return
+			end
 			model = instance
 			room = state
 			origin = floor.Position + Vector3.new(0, floor.Size.Y / 2, 0)
@@ -683,6 +727,7 @@ function BuildRoomScreen.create(actions: Actions)
 			tag = nil
 			hint = nil
 			confirm = nil
+			closeRoomConfirm()
 			operation += 1
 		end,
 		isOpen = function()

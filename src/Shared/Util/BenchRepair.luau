@@ -18,6 +18,23 @@ export type Quote = {
 	cost: number,
 }
 
+-- Một dòng của thẻ Sửa ở Bàn trang bị: món giáp hoặc mũ bị hỏng và báo giá của nó.
+-- `from`, `key` đúng như tham số của Remote BenchRepair ("equip" + "armor" | "head", hoặc "cell" + số ô balo).
+export type Row = {
+	from: string,
+	key: string | number,
+	id: string,
+	tier: number,
+	durability: number,
+	maxDurability: number,
+	broken: boolean, -- đã hỏng về 0: tụt độ bền tối đa gấp đôi (D-019)
+	quote: Quote?, -- nil: đã mòn hết độ bền tối đa, không sửa được
+}
+-- Phần của ItemDef và Stack mà danh sách đọc.
+type Def = { kind: string, durability: number?, rank: number? }
+type Stack = { id: string, durability: number?, maxDurability: number? }
+type Inventory = { equipment: { [string]: Stack }, cells: { [number]: Stack } }
+
 local BenchRepair = {}
 
 local function round2(v: number): number
@@ -54,6 +71,53 @@ function BenchRepair.quote(wear: Armor.Wear, armorTuning: Armor.Tuning, benchTun
 		maxDurability = maxAfter,
 		cost = cost,
 	}
+end
+
+-- Giáp và mũ bị hỏng mà bàn sửa được: món đang mặc trước (giáp, mũ), rồi các ô balo 1..cellCount theo thứ tự.
+-- Món còn nguyên không vào danh sách. Món đã mòn hết độ bền tối đa vẫn vào, không có báo giá.
+function BenchRepair.rows(
+	inv: Inventory,
+	defs: { [string]: Def },
+	cellCount: number,
+	armorTuning: Armor.Tuning,
+	benchTuning: BenchTuning
+): { Row }
+	local rows: { Row } = {}
+	local function add(from: string, key: string | number, stack: Stack?)
+		local def = if stack then defs[stack.id] else nil
+		if stack == nil or def == nil or (def.kind ~= "armor" and def.kind ~= "helmet") then
+			return
+		end
+		local base, tier = def.durability, def.rank
+		if base == nil or tier == nil then
+			return
+		end
+		local maxDur = stack.maxDurability or base
+		local cur = math.max(0, stack.durability or maxDur)
+		if maxDur > 0 and cur >= maxDur then
+			return
+		end
+		table.insert(rows, {
+			from = from,
+			key = key,
+			id = stack.id,
+			tier = tier,
+			durability = cur,
+			maxDurability = maxDur,
+			broken = cur <= 0,
+			quote = BenchRepair.quote(
+				{ tier = tier, durability = cur, maxDurability = maxDur },
+				armorTuning,
+				benchTuning
+			),
+		})
+	end
+	add("equip", "armor", inv.equipment.armor)
+	add("equip", "head", inv.equipment.head)
+	for i = 1, cellCount do
+		add("cell", i, inv.cells[i])
+	end
+	return rows
 end
 
 return BenchRepair

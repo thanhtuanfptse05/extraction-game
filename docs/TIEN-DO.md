@@ -10,7 +10,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Giao diện nâng phòng và sửa giáp tại bàn (L6): [bản vẽ](design/GD4/GD4-nang-phong-sua-giap-ban-ve.png) đã gửi, chờ Tuán duyệt rồi mới dựng. [Phiếu](demos/GD4-nang-phong-sua-giap-ui.md) | Claude | `claude/project-thread-omyn73` | 01/01/2027 |
+| Giao diện nâng phòng và sửa giáp tại bàn (L6): [bản vẽ](design/GD4/GD4-nang-phong-sua-giap-ban-ve.png) Tuán đã duyệt, đang dựng và chụp ảnh Studio. [Phiếu](demos/GD4-nang-phong-sua-giap-ui.md) | Claude | `claude/project-thread-omyn73` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-177; sổ CX đã đóng.

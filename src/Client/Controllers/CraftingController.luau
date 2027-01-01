@@ -38,7 +38,13 @@ function Controller:Start()
 			end
 		end)
 	end
-	screen = Screen.create(request, close)
+	screen = Screen.create(request, close, function(from: string, key: string | number)
+		if not current or busy then
+			return
+		end
+		Net.event("BenchRepair"):FireServer(from, key)
+		request("view") -- xin lại danh sách sau khi sửa; server xử lý theo đúng thứ tự gửi
+	end)
 	Gui.MenuOpened:Connect(close)
 	local function permitted()
 		return not UIState.anyOpenExcept({ "craft", "arrange" })

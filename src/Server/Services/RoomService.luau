@@ -397,6 +397,8 @@ local function stateFor(viewer: Player, owner: number): any
 		depth = size.depth,
 		objects = data.room.objects,
 		stationLevels = stationLevels,
+		-- Chỉ chủ phòng nhận số tiền của mình: thẻ nâng phòng ở chế độ Xây dựng cần để so với phí.
+		money = if viewer.UserId == owner then data.money else nil,
 	}
 end
 
@@ -678,6 +680,13 @@ function RoomService:Init()
 end
 
 function RoomService:Start()
+	-- Tiền của chủ phòng đổi (chế, sửa, mua...) khi đang đứng trong phòng mình: gửi lại trạng thái để thẻ nâng phòng
+	-- không hiện số cũ.
+	TransactionService.onCommit(function(player: Player, entry)
+		if entry.money ~= 0 and standingIn[player] == player.UserId then
+			sendState(player)
+		end
+	end)
 	-- Nhắc bấm F ở thang máy của sảnh (khối do luồng căn cứ dựng).
 	-- Nhắc bấm đặt ở mặt trước khối (LookVector, docs/base-map.md), sát mặt đất: khối thang máy to thì người đứng
 	-- trước mặt vẫn trong tầm bấm (chạy thử 22/12: nhắc gắn ở tâm khối chỉ hiện khi đứng cạnh hông).

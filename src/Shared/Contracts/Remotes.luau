@@ -224,7 +224,7 @@ local Remotes: { [string]: RemoteSpec } = {
 	RoomState = {
 		direction = "toClient",
 		args = {
-			"state: { owner: number, access: RoomAccess, level: number, width: number, depth: number, objects: { RoomObject } }?",
+			"state: { owner: number, access: RoomAccess, level: number, width: number, depth: number, objects: { RoomObject }, money: number? (chỉ chủ phòng) }?",
 		},
 	},
 	-- Chủ phòng dời hoặc xoay một món trên lưới phòng (D-018). turn: số lần xoay 90 độ.
@@ -267,6 +267,7 @@ local Remotes: { [string]: RemoteSpec } = {
 		args = { "mode: string", "target: string", "action: string", "selection: string?", "count: number?" },
 		rate = 8,
 	},
+	-- view.repair (chỉ Bàn trang bị, mode craft): { money: number, rows: { BenchRepair.Row } } cho thẻ Sửa.
 	CraftView = { direction = "toClient", args = { "view: table?" } },
 	RoomBuildStation = {
 		direction = "toServer",
