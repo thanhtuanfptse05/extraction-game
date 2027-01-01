@@ -1,6 +1,6 @@
 # Tiếp quản Extraction Game · 01/01/2027 · Cửa Hầm 16B và bản C86
 
-**87/97 · [16.01 · B đã vào Base](demos/GD4-tich-hop-16.01.md)** · Tuán duyệt B. Mở build/Base16B/ExtractionGame-Base.rbxl với mesh cục bộ. Studio Play đạt 6/6 hành trình, 0/31.320 mẫu camera chạm vật cản. Đã cập nhật Quy-hoach-Cua-Ham.html. 16.02 đang đối chiếu năm cụm. 15.03 còn chờ điện thoại thật. Chưa publish.
+**88/97 · [16.01 · B trong Studio](demos/GD4-tich-hop-16.01.md) · [16.02 · Năm cụm công trình](demos/GD4-tich-hop-16.02.md)** · Tuán duyệt B. Base d9c93620 có đủ năm cụm, 6/6 hành trình và 8/8 lối vào đạt. Đã cập nhật Quy-hoach-Cua-Ham.html và giữ bản cũ. Còn xác nhận phím F ở quầy và 15.03 trên điện thoại thật. Tiếp theo 16.03 · Vành căn cứ. Chưa publish.
 
 **Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B.html) và [gói 3D](../build/QH16/Cua-Ham-16B.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
 
@@ -17,6 +17,8 @@ Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), 
 
 [Gói hai place, mesh và bàn quy hoạch](../build/Base16B/Extraction16B-Local.zip) · SHA-256 `cafa5b2c34792e301da121c83f7ba3b33c64d56fc09eba321d70c93f87f689a6`. Bàn hiện dùng ở [thư mục quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html). Bản cũ cùng thư mục có hậu tố -truoc-16B. Giữ tệp đó để dựng lại. Không ghi đè C86 cũ.
 
+Gói sao lưu cục bộ `../BACKUP-EXTRACTION/16.01-d9c93620-Base16B.zip` có cùng SHA-256. Bundle 16.01-d9c93620 cần mốc 9ad6415a. Bundle 16.02 kế tiếp chỉ thêm báo cáo và bằng chứng. Không có thay đổi LFS.
+
 ## Giữ nét icon và đối chiếu dữ liệu
 
 - Nguồn chính thức là PNG 512 × 512 trong `assets/export/icons/cx074`. Tra mã phụ kiện bằng `src/Shared/Data/ShopAttachmentCodes.luau`. Các thư mục bản vẽ cục bộ `phu-kien-c`, `phu-kien-c86`, `so-phu-kien` và phiếu HUD-Editor ngoài Git cần giữ nguyên.
@@ -25,7 +27,7 @@ Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), 
 
 ## Việc còn mở
 
-**87/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 đã kiểm Studio cục bộ, chưa publish, không tự merge.
+**88/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. 16.03 chưa bắt đầu. Chưa publish, không tự merge.
 
 Kiểm tiếp icon, chỉnh và lưu HUD trên điện thoại thật khi được giao. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
 

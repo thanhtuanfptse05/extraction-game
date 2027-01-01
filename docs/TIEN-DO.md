@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**87/97 · [16.01 · B đã vào Base](demos/GD4-tich-hop-16.01.md)** · Tuán duyệt B. Mở build/Base16B/ExtractionGame-Base.rbxl với mesh cục bộ. Studio Play đạt 6/6 hành trình, 0/31.320 mẫu camera chạm vật cản. Đã cập nhật Quy-hoach-Cua-Ham.html. 16.02 đang đối chiếu năm cụm. 15.03 còn chờ điện thoại thật. Chưa publish.
+**88/97 · [16.01 · B trong Studio](demos/GD4-tich-hop-16.01.md) · [16.02 · Năm cụm công trình](demos/GD4-tich-hop-16.02.md)** · Tuán duyệt B. Base d9c93620 có đủ năm cụm, 6/6 hành trình và 8/8 lối vào đạt. Đã cập nhật Quy-hoach-Cua-Ham.html và giữ bản cũ. Còn xác nhận phím F ở quầy và 15.03 trên điện thoại thật. Tiếp theo 16.03 · Vành căn cứ. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
