@@ -20,11 +20,13 @@ local UIState = require(script.Parent.UIState)
 
 export type Actions = {
 	arrange: () -> (),
+	titleKey: string, -- tên của chế độ mà nút mở (Xây dựng, hay Sắp xếp phòng khi chưa có Xây dựng)
 }
 
 export type Hud = {
 	-- owner: chủ phòng đang đứng trong (0: không ở phòng nào); guest: đang là khách.
-	setRoom: (owner: number, guest: boolean, arranging: boolean) -> (),
+	-- busy: đang xây dựng hay đang nằm giường, nút mở chế độ Xây dựng ẩn đi.
+	setRoom: (owner: number, guest: boolean, arranging: boolean, busy: boolean) -> (),
 }
 
 local RoomHud = {}
@@ -48,7 +50,7 @@ function RoomHud.create(actions: Actions): Hud
 	local arrangeButton = Button.create({
 		name = "Arrange",
 		variant = "secondary",
-		key = "arrange.title",
+		key = actions.titleKey,
 		keyHint = "B",
 		parent = gui,
 	})
@@ -82,9 +84,9 @@ function RoomHud.create(actions: Actions): Hud
 	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 
 	return {
-		setRoom = function(owner: number, guest: boolean, arranging: boolean)
+		setRoom = function(owner: number, guest: boolean, arranging: boolean, busy: boolean)
 			tag.Visible = owner ~= 0 and not arranging
-			canArrange = owner ~= 0 and not guest and not arranging
+			canArrange = owner ~= 0 and not guest and not arranging and not busy
 			showArrange()
 			if owner == 0 then
 				return

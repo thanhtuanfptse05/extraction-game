@@ -23,6 +23,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Medical = require(ReplicatedStorage.Shared.Util.Medical)
+local PartReach = require(ReplicatedStorage.Shared.Util.PartReach)
 
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local RoomConfig = require(ReplicatedStorage.Shared.Config.Room)
@@ -118,7 +119,7 @@ local function label(prompt: ProximityPrompt)
 		prompt.Enabled = not elevator.isOpen()
 	elseif kind == "door" then
 		prompt.ActionText = Text.get(if mine then "room.prompt.elevator" else "room.prompt.to_lobby")
-		prompt.Enabled = not elevator.isOpen()
+		prompt.Enabled = not elevator.isOpen() and not resting and not arrange.isOpen()
 	elseif kind == "craft" then
 		prompt.ActionText = Text.get("craft.interact")
 		prompt.Enabled = mine and not resting and not arrange.isOpen()
@@ -194,7 +195,7 @@ local function afterArranging()
 		ctl:Enable()
 	end
 	UIState.set("arrange", false)
-	hud.setRoom(here(), not inOwnRoom(), false)
+	hud.setRoom(here(), not inOwnRoom(), false, resting)
 	labelAll()
 end
 
@@ -252,7 +253,7 @@ local function setArranging(on: boolean)
 		return
 	end
 	UIState.set("arrange", on)
-	hud.setRoom(here(), not inOwnRoom(), on)
+	hud.setRoom(here(), not inOwnRoom(), on, resting)
 	labelAll()
 end
 
@@ -280,6 +281,7 @@ local function watchCharacter(character: Model)
 	end
 	local function refresh()
 		resting = character:GetAttribute(Attributes.Resting) == true
+		hud.setRoom(here(), roomState ~= nil and not inOwnRoom(), arrange.isOpen(), resting)
 		labelAll()
 	end
 	character:GetAttributeChangedSignal(Attributes.Resting):Connect(refresh)
@@ -298,8 +300,8 @@ function RoomController:Start()
 		local at = elevatorAt
 		if at and elevator.isOpen() and root and root:IsA("BasePart") then
 			-- Cùng khoảng với server (RoomService.atElevator).
-			local limit = RoomConfig.interactRange + RoomConfig.interactSlack + at.Size.Magnitude / 2
-			if at.Parent == nil or (root.Position - at.Position).Magnitude > limit then
+			local limit = RoomConfig.interactRange + RoomConfig.interactSlack
+			if at.Parent == nil or PartReach(at, root.Position) > limit then
 				closeElevator()
 			end
 		end
@@ -341,7 +343,8 @@ function RoomController:Start()
 			setArranging(false)
 		end,
 	}
-	if Travel.isDev(Places, game.PlaceId, RunService:IsStudio()) then
+	local buildMode = Travel.isDev(Places, game.PlaceId, RunService:IsStudio())
+	if buildMode then
 		arrange = BuildRoomScreen.create({
 			move = arrangeActions.move,
 			done = arrangeActions.done,
@@ -362,6 +365,7 @@ function RoomController:Start()
 		arrange = function()
 			setArranging(true)
 		end,
+		titleKey = if buildMode then "buildroom.title" else "arrange.title",
 	})
 
 	Net.event("ElevatorList").OnClientEvent:Connect(function(rooms: any, people: any)
@@ -390,7 +394,7 @@ function RoomController:Start()
 				arrange.update(roomState)
 			end
 		end
-		hud.setRoom(here(), roomState ~= nil and not inOwnRoom(), arrange.isOpen())
+		hud.setRoom(here(), roomState ~= nil and not inOwnRoom(), arrange.isOpen(), resting)
 		labelAll()
 	end)
 

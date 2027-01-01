@@ -233,7 +233,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 
 	local function clear()
 		for _, child in list:GetChildren() do
-			if not child:IsA("UIListLayout") then
+			if child:IsA("GuiObject") then
 				child:Destroy()
 			end
 		end

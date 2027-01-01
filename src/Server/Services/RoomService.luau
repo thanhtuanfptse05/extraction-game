@@ -29,6 +29,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local PartReach = require(ReplicatedStorage.Shared.Util.PartReach)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
@@ -102,7 +103,7 @@ end
 
 local function near(player: Player, part: BasePart, range: number): boolean
 	local root = rootOf(player)
-	return root ~= nil and (root.Position - part.Position).Magnitude <= range + SLACK + part.Size.Magnitude / 2
+	return root ~= nil and PartReach(part, root.Position) <= range + SLACK
 end
 
 local function roomFolder(): Folder

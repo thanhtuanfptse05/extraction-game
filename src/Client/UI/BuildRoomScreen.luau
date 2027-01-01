@@ -3,10 +3,12 @@
 local Players = game:GetService("Players")
 local Run = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
+local Gui = game:GetService("GuiService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Grid = require(Shared.Util.RoomGrid)
 local Objects = require(Shared.Data.RoomObjects)
 local RoomConfig = require(Shared.Config.Room)
+local Crafting = require(Shared.Util.Crafting)
 local Medical = require(Shared.Config.Medical)
 local Items = require(Shared.Data.Items)
 local Build = require(Shared.Config.Crafting)
@@ -57,6 +59,8 @@ local ART = {
 local ICE = Color3.fromRGB(104, 190, 226)
 local GREEN = Color3.fromRGB(77, 222, 147)
 local RED = Color3.fromRGB(255, 105, 92)
+local EDGE = 16 -- px màn hình chừa ở mép trên, dưới của cột trái
+local RISE, DROP = 10, 7 -- khung cột trái nhô lên trên và xuống dưới phần nội dung
 local CUTAWAY = { WallFrontLeft = true, WallFrontRight = true, WallRight = true, ElevatorDoor = true, Mailbox = true }
 
 local function key(s: string): string
@@ -254,8 +258,14 @@ function BuildRoomScreen.create(actions: Actions)
 		local extent = camera.ViewportSize
 		local wasCompact = compact
 		compact = extent.Y < 560
-		local scale = math.min(1, extent.Y / (630 + cardShift()), extent.X / 1170)
-		ls.Scale = scale
+		-- Nút menu, chat của Roblox nằm góc trên trái và luôn vẽ đè lên game. Màn cao: cột đứng dưới hàng nút đó. Màn
+		-- thấp như điện thoại: cột đứng bên phải hàng nút để không mất chiều cao.
+		local free = Gui.TopbarInset
+		local bar = if free.Height > 0 then free.Height else 58
+		local top = if compact then EDGE / 2 else bar + 4
+		local height = catalogBottom + 51 + cardShift() + RISE + DROP
+		ls.Scale = math.min(1, (extent.Y - top - EDGE / 2) / height, extent.X / 1170)
+		left.Position = UDim2.fromOffset(if compact then math.max(24, free.Min.X + 4) else 24, top + RISE * ls.Scale)
 		rs.Scale = math.min(1, extent.Y / 630, extent.X / 1170)
 		if compact ~= wasCompact and gui.Enabled and room then
 			closeRoomConfirm()
@@ -444,15 +454,19 @@ function BuildRoomScreen.create(actions: Actions)
 				name.Text = Text.get(Objects.byId[object.kind].nameKey)
 			end
 		end
-		right.Size = UDim2.fromOffset(300, 151)
 		right.Visible = draft ~= nil or object ~= nil
-		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 176 else 151)
+		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 201 else 151)
 		if draft then
 			caption(right, Text.get(Objects.byId[draft.kind].nameKey), 13, 8, 273, 34).TextColor3 = Color3.new(1, 1, 1)
 			hint = caption(right, key("pick_tile"), 13, 42, 273, 35)
-			local extra = if draft.uid then 0 else 25
+			local extra = if draft.uid then 0 else 50
 			if not draft.uid then
-				caption(right, key("build_materials"), 13, 74, 273, 24)
+				local need = {}
+				for id, count in Crafting.requirements(draft.kind, 1) do
+					table.insert(need, Text.get(Items.byId[id].nameKey) .. " ×" .. count)
+				end
+				table.sort(need)
+				caption(right, table.concat(need, " · "), 13, 78, 273, 52)
 			end
 			confirm = button(
 				right,
@@ -475,20 +489,32 @@ function BuildRoomScreen.create(actions: Actions)
 		elseif object then
 			local def = Objects.byId[object.kind]
 			local name = Text.get(def.nameKey)
+			local upgradable = false -- có nút Nâng bên trái thì nút Di chuyển thu lại một nửa
 			if def.kind == "bed" then
 				local level = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1
 				name = Text.get(Medical.beds[level].nameKey)
 				local nextTier = Medical.beds[level + 1]
 				if nextTier and nextTier.upgradeCost then
+					upgradable = true
 					right.Size = UDim2.fromOffset(300, 224)
 					local costs = {}
 					for _, entry in nextTier.upgradeCost do
 						table.insert(costs, Text.get(Items.byId[entry.id].nameKey) .. " ×" .. entry.count)
 					end
 					caption(right, table.concat(costs, " · "), 12, 120, 275, 90)
-					button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
-						Net.event("BedUpgrade"):FireServer()
-					end, "blue")
+					button(
+						right,
+						"Upgrade",
+						Text.get("medical.bed.upgrade", { level = level + 1 }),
+						12,
+						70,
+						133,
+						45,
+						function()
+							Net.event("BedUpgrade"):FireServer()
+						end,
+						"blue"
+					)
 				end
 			end
 			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
@@ -499,13 +525,23 @@ function BuildRoomScreen.create(actions: Actions)
 			end
 			caption(right, name, 13, 8, 273, 46).TextColor3 = Color3.new(1, 1, 1)
 			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
+				upgradable = true
 				button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
 					actions.upgrade(object.uid)
 				end, "blue")
 			end
-			button(right, "Move", key("move"), 153, 70, 135, 45, function()
-				chooseDraft(object.kind, object.uid)
-			end)
+			button(
+				right,
+				"Move",
+				key("move"),
+				if upgradable then 153 else 12,
+				70,
+				if upgradable then 135 else 276,
+				45,
+				function()
+					chooseDraft(object.kind, object.uid)
+				end
+			)
 		end
 		if right.Visible then
 			shell(right, if draft then 28 else 44)
@@ -537,8 +573,9 @@ function BuildRoomScreen.create(actions: Actions)
 		if not gui.Enabled or pending or UIState.anyOpenExcept({ "arrange" }) then
 			return
 		end
+		-- `point` tính từ góc màn hình; AbsolutePosition tính từ dưới thanh trên của Roblox, lệch đúng vị trí của gui.
 		local function over(panel: GuiObject): boolean
-			local p, s = panel.AbsolutePosition, panel.AbsoluteSize
+			local p, s = panel.AbsolutePosition - gui.AbsolutePosition, panel.AbsoluteSize
 			return panel.Visible and point.X >= p.X and point.X < p.X + s.X and point.Y >= p.Y and point.Y < p.Y + s.Y
 		end
 		if over(left) or over(right) then
@@ -588,7 +625,8 @@ function BuildRoomScreen.create(actions: Actions)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			handlePoint(Input:GetMouseLocation(), true)
 		elseif input.UserInputType == Enum.UserInputType.Touch then
-			handlePoint(Vector2.new(input.Position.X, input.Position.Y), true)
+			-- Vị trí chạm cùng hệ với AbsolutePosition: đổi về góc màn hình như chuột.
+			handlePoint(Vector2.new(input.Position.X, input.Position.Y) - gui.AbsolutePosition, true)
 		end
 	end)
 	Net.event("RoomBuildResult").OnClientEvent:Connect(function(message)
