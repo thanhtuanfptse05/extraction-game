@@ -11,7 +11,10 @@ local P = T.Palette
 local Label = require(script.Parent.Kit.Label)
 local Cell = require(script.Parent.Kit.Cell)
 local Bag = require(script.Parent.BagScreen)
+local RepairPane = require(script.Parent.RepairPane)
 local Screen = {}
+local BASE_HEIGHT = 770
+local TAB_ROW = 54 -- hàng thẻ Chế tạo, Sửa của Bàn trang bị
 
 local function tr(key: string, args: { [string]: any }?): string
 	return Text.get(`craft.{key}`, args)
@@ -61,6 +64,7 @@ local function button(
 	local style = if kind == "green"
 		then T.Button.Confirm
 		elseif kind == "danger" then T.Button.Danger
+		elseif kind == "disabled" then T.Button.Disabled
 		else T.Button.Neutral
 	local b = U.Button(
 		parent,
@@ -145,7 +149,9 @@ local function maxBatches(recipe: any, view: any): number
 	return maximum
 end
 
-function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
+local KIT: RepairPane.Kit = { text = text, button = button, box = box, scroll = scroll, item = item }
+
+function Screen.create(send: (string, string?, number?) -> (), close: () -> (), repair: (string, string | number) -> ())
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CraftingScreen"
 	gui.AutoLocalize = false
@@ -167,41 +173,99 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 	root.Position = UDim2.fromScale(0.5, 0.5)
 	root.Size = UDim2.fromOffset(1190, 770)
 	root.BackgroundTransparency = 1
-	U.Window(root, 1190, 770, 56)
+	-- Bàn có thẻ Sửa (Bàn trang bị) cao thêm một hàng thẻ, để hai khay của thẻ Chế tạo giữ nguyên cỡ.
+	local tall = false
+	local function windowHeight(): number
+		return BASE_HEIGHT + (if tall then TAB_ROW else 0)
+	end
+	local shell = Instance.new("Frame")
+	shell.Name = "Shell"
+	shell.BackgroundTransparency = 1
+	place(shell, root, 0, 0, 1190, BASE_HEIGHT)
+	U.Window(shell, 1190, BASE_HEIGHT, 56)
 	root.Parent = shade
 	local scale = Instance.new("UIScale")
 	scale.Parent = root
+	local function compact(): boolean
+		return shade.AbsoluteSize.Y < 560
+	end
+	local drawnCompact = false
+	local redraw: () -> () = function() end
 	local function resize()
-		scale.Scale = math.min(shade.AbsoluteSize.X / 1230, shade.AbsoluteSize.Y / 810)
+		if drawnCompact ~= compact() then
+			redraw()
+		end
+		scale.Scale = math.min(shade.AbsoluteSize.X / 1230, shade.AbsoluteSize.Y / (windowHeight() + 40))
 	end
 	shade:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
-	local content = Instance.new("Frame")
-	content.BackgroundTransparency = 1
-	place(content, root, 0, 0, 1190, 770)
+	local canvas = Instance.new("Frame")
+	canvas.BackgroundTransparency = 1
+	place(canvas, root, 0, 0, 1190, BASE_HEIGHT)
+	local function setTall(value: boolean)
+		if value == tall then
+			return
+		end
+		tall = value
+		local height = windowHeight()
+		root.Size = UDim2.fromOffset(1190, height)
+		shell:ClearAllChildren()
+		shell.Size = root.Size
+		canvas.Size = root.Size
+		U.Window(shell, 1190, height, 56)
+		resize()
+	end
+	local tab = "craft"
+	local repairPick: string? = nil
 	local selected: string? = nil
 	local filter = 1
 	local batches = 1
 	local current: any = nil
-	local function render(view: any)
-		local oldScroll = content:FindFirstChild("Recipes", true)
+	local render: (any) -> ()
+	render = function(view: any)
+		local oldScroll = canvas:FindFirstChild("Recipes", true)
 		local position = if oldScroll and oldScroll:IsA("ScrollingFrame")
 			then oldScroll.CanvasPosition
 			else Vector2.zero
-		content:ClearAllChildren()
+		canvas:ClearAllChildren()
 		local crafting = view.mode == "craft"
+		local hasRepair = crafting and view.repair ~= nil
+		drawnCompact = compact()
+		setTall(hasRepair)
 		local title = Text.get(Objects.byId[view.kind].nameKey)
 		text(
-			content,
+			canvas,
 			if crafting then title else tr("construction") .. "  ·  " .. title,
 			28,
 			16,
-			1035,
+			if hasRepair then 790 else 1035,
 			62,
 			34,
 			true,
 			P.TextLight
 		)
-		button(content, "×", 1111, 26, 52, 48, close, "danger")
+		button(canvas, "×", 1111, 26, 52, 48, close, "danger")
+		-- Phần dưới tiêu đề. Có hàng thẻ thì cả phần này lùi xuống một hàng.
+		local content = Instance.new("Frame")
+		content.Name = "Content"
+		content.BackgroundTransparency = 1
+		place(content, canvas, 0, if hasRepair then TAB_ROW else 0, 1190, BASE_HEIGHT)
+		if hasRepair then
+			for i, id in { "craft", "repair" } do
+				button(canvas, tr("tab_" .. id), 28 + (i - 1) * 178, 91, 168, 46, function()
+					tab = id
+					render(view)
+				end, if tab == id then "green" else nil)
+			end
+			if tab == "repair" then
+				RepairPane.render(KIT, canvas, content, view.repair, compact(), repairPick, function(key: string)
+					repairPick = key
+					render(view)
+				end, function(row)
+					repair(row.from, row.key)
+				end)
+				return
+			end
+		end
 		local notice = if view.message then tr(view.message) else ""
 		if crafting then
 			local list = box(content, 28, 93, 525, 568)
@@ -407,12 +471,19 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 		end
 		text(content, notice, 28, 680, 825, 67, 24)
 	end
+	redraw = function()
+		if gui.Enabled and current and tab == "repair" then
+			render(current)
+		end
+	end
 	return {
 		show = function(view: any)
 			if not current or current.mode ~= view.mode or current.target ~= view.target then
 				selected = nil
 				filter = 1
 				batches = 1
+				tab = "craft"
+				repairPick = nil
 			end
 			current = view
 			gui.Enabled = true
@@ -422,7 +493,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> ())
 		hide = function()
 			current = nil
 			gui.Enabled = false
-			content:ClearAllChildren()
+			canvas:ClearAllChildren()
 		end,
 	}
 end

@@ -3,11 +3,15 @@
 local RS = game:GetService("ReplicatedStorage").Shared
 local Http = game:GetService("HttpService")
 local Studio = game:GetService("RunService")
+local BenchRepair = require(RS.Util.BenchRepair)
 local Blueprints = require(RS.Util.Blueprints)
+local BlueprintsConfig = require(RS.Config.Blueprints)
+local CombatConfig = require(RS.Config.Combat)
 local Craft = require(RS.Util.Crafting)
 local Config = require(RS.Config.Crafting)
 local Net = require(RS.Util.Net)
 local Grid = require(RS.Util.RoomGrid)
+local Items = require(RS.Data.Items)
 local Objects = require(RS.Data.RoomObjects)
 local Places = require(RS.Config.Places)
 local Profile = require(RS.Util.Profile)
@@ -171,6 +175,20 @@ local function action(
 			accepted = state.mission ~= nil,
 			roomReady = Craft.roomReady(rooms.level, state.level + 1),
 			message = message,
+			-- Thẻ Sửa của Bàn trang bị: giáp, mũ bị hỏng kèm báo giá, và số tiền đang có (BenchRepairService sửa).
+			repair = if kind == "bench_gear" and mode == "craft"
+				then {
+					money = data.money,
+					-- Inventory và ItemDef có thêm trường; BenchRepair chỉ đọc mã món, độ bền, loại và cấp.
+					rows = BenchRepair.rows(
+						bag :: any,
+						Items.byId :: any,
+						64,
+						CombatConfig.armor,
+						BlueprintsConfig.benchRepair
+					),
+				}
+				else nil,
 		})
 	end
 

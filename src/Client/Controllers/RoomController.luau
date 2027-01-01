@@ -182,6 +182,41 @@ function closeElevator()
 	labelAll()
 end
 
+local REOPEN_WAIT = 3 -- giây chờ phòng mới tải về sau khi nâng bậc
+-- Trả phím di chuyển và cờ màn hình sau khi đóng chế độ Xây dựng.
+local function afterArranging()
+	ContextActionService:UnbindAction(STILL_ACTION)
+	local ctl = controls()
+	if ctl then
+		ctl:Enable()
+	end
+	UIState.set("arrange", false)
+	hud.setRoom(here(), not inOwnRoom(), false)
+	labelAll()
+end
+
+-- Phòng đổi bậc khi đang mở chế độ Xây dựng: server dựng lại cả phòng, nên lưới, camera và mô hình phải lấy lại từ
+-- phòng mới. Phòng mới không về kịp thì đóng hẳn, không để người chơi kẹt phím.
+local reopening = false
+local function reopenArranging()
+	if reopening then
+		return
+	end
+	reopening = true
+	arrange.hide()
+	local deadline = os.clock() + REOPEN_WAIT
+	while not arrange.isOpen() and inOwnRoom() and roomState and os.clock() < deadline do
+		arrange.show(roomState)
+		if not arrange.isOpen() then
+			task.wait(0.1)
+		end
+	end
+	reopening = false
+	if not arrange.isOpen() then
+		afterArranging()
+	end
+end
+
 local function setArranging(on: boolean)
 	if on == arrange.isOpen() then
 		return
@@ -210,10 +245,8 @@ local function setArranging(on: boolean)
 		end
 	else
 		arrange.hide()
-		ContextActionService:UnbindAction(STILL_ACTION)
-		if ctl then
-			ctl:Enable()
-		end
+		afterArranging()
+		return
 	end
 	UIState.set("arrange", on)
 	hud.setRoom(here(), not inOwnRoom(), on)
@@ -289,6 +322,9 @@ function RoomController:Start()
 			upgrade = function(uid)
 				Net.event("CraftAction"):FireServer("upgrade", uid, "view")
 			end,
+			upgradeRoom = function()
+				Net.event("RoomUpgrade"):FireServer()
+			end,
 			build = function(kind, x, y, turn)
 				Net.event("RoomBuildStation"):FireServer(kind, x, y, turn)
 			end,
@@ -317,11 +353,16 @@ function RoomController:Start()
 	end)
 
 	Net.event("RoomState").OnClientEvent:Connect(function(state: any)
+		local levelBefore = if roomState then roomState.level else nil
 		roomState = if type(state) == "table" then state else nil
 		if not inOwnRoom() then
 			setArranging(false)
 		elseif arrange.isOpen() then
-			arrange.update(roomState)
+			if roomState and levelBefore and roomState.level ~= levelBefore then
+				task.spawn(reopenArranging)
+			else
+				arrange.update(roomState)
+			end
 		end
 		hud.setRoom(here(), roomState ~= nil and not inOwnRoom(), arrange.isOpen())
 		labelAll()

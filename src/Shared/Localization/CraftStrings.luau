@@ -61,6 +61,63 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["craft.choose"] = { en = "Choose a recipe", vi = "Chọn công thức" },
 	["craft.upgrade_materials"] = { en = "Upgrade materials", vi = "Vật liệu nâng cấp" },
 	["craft.place_materials"] = { en = "Build materials", vi = "Vật liệu dựng bàn" },
+	-- Thẻ Sửa của Bàn trang bị (UI/RepairPane).
+	["craft.tab_craft"] = {
+		en = "Craft",
+		vi = "Chế tạo",
+		context = "Tên thẻ chế tạo ở màn Bàn trang bị",
+	},
+	["craft.tab_repair"] = {
+		en = "Repair",
+		vi = "Sửa",
+		context = "Tên thẻ sửa giáp và mũ ở màn Bàn trang bị",
+	},
+	["craft.repair_list"] = { en = "Damaged gear", vi = "Đồ bị hỏng" },
+	["craft.repair_worn"] = {
+		en = "Wearing",
+		vi = "Đang mặc",
+		context = "Món giáp hoặc mũ đang mặc trên người",
+	},
+	["craft.repair_pack"] = { en = "Backpack", vi = "Balo", context = "Món giáp hoặc mũ đang nằm trong balo" },
+	["craft.repair_durability"] = { en = "Durability", vi = "Độ bền" },
+	["craft.repair_max"] = { en = "Max durability", vi = "Độ bền tối đa" },
+	["craft.repair_change"] = {
+		en = "{from} → {to}",
+		vi = "{from} → {to}",
+		context = "Giá trị trước và sau khi sửa, ví dụ 32 → 77.6",
+	},
+	["craft.repair_loss"] = {
+		en = "{to} (−{n})",
+		vi = "{to} (−{n})",
+		context = "Độ bền tối đa sau khi sửa và mức bị tụt",
+	},
+	["craft.repair_cost"] = { en = "Repair cost", vi = "Phí sửa" },
+	["craft.repair_have"] = { en = "Balance", vi = "Số dư" },
+	["craft.repair_do"] = { en = "Repair", vi = "Sửa" },
+	["craft.repair_do_cost"] = {
+		en = "Repair · {n}",
+		vi = "Sửa · {n}",
+		context = "Nút sửa kèm phí; {n} là số tiền",
+	},
+	["craft.repair_need"] = {
+		en = "Repair · Need {n} more",
+		vi = "Sửa · Thiếu {n}",
+		context = "Nút sửa bị mờ vì thiếu tiền; {n} là số tiền còn thiếu",
+	},
+	["craft.repair_hint"] = {
+		en = "Bench repair wears max durability half as much as a field kit.",
+		vi = "Sửa tại bàn làm tụt độ bền tối đa bằng một nửa so với bộ sửa ngoài trận.",
+	},
+	["craft.repair_broken"] = {
+		en = "Broken: loses twice as much max durability",
+		vi = "Đã hỏng: tụt độ bền tối đa gấp đôi",
+	},
+	["craft.repair_spent"] = { en = "Worn out: cannot be repaired", vi = "Đã mòn hết: không sửa được" },
+	["craft.repair_none"] = { en = "Nothing to repair", vi = "Không có gì cần sửa" },
+	["craft.repair_none_note"] = {
+		en = "Armor and helmets you wear or carry show up here when damaged.",
+		vi = "Giáp và mũ đang mặc hoặc trong balo sẽ hiện ở đây khi bị hỏng.",
+	},
 }
 
 return strings

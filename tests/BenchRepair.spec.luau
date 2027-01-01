@@ -44,4 +44,56 @@ return function(t)
 			)
 		end
 	)
+
+	t.test(
+		"BenchRepair.rows: giáp và mũ bị hỏng đang mặc hoặc trong balo, kèm báo giá (thẻ Sửa, bản vẽ L6)",
+		function()
+			local defs = {
+				armor3 = { kind = "armor", durability = 80, rank = 3 },
+				helmet2 = { kind = "helmet", durability = 60, rank = 2 },
+				armor5 = { kind = "armor", durability = 120, rank = 5 },
+				bandage = { kind = "heal" },
+				pack = { kind = "backpack", durability = 50, rank = 2 },
+			}
+			local inv = {
+				equipment = {
+					armor = { id = "armor3", uid = "a", count = 1, durability = 32 },
+					head = { id = "helmet2", uid = "b", count = 1, durability = 41 },
+					backpack = { id = "pack", uid = "p", count = 1, durability = 10 },
+				},
+				cells = {
+					[1] = { id = "bandage", uid = "c", count = 3 },
+					[2] = { id = "armor5", uid = "d", count = 1, durability = 0 },
+					[4] = { id = "armor3", uid = "e", count = 1 }, -- còn nguyên: không vào danh sách
+					[6] = { id = "helmet2", uid = "f", count = 1, durability = 0, maxDurability = 0 }, -- mòn hết
+				},
+			}
+			local rows = BenchRepair.rows(inv, defs, 8, CombatConfig.armor, BlueprintsConfig.benchRepair)
+			t.eq(#rows, 4)
+			t.eq(`{rows[1].from}:{rows[1].key}:{rows[1].id}`, "equip:armor:armor3")
+			t.eq(`{rows[2].from}:{rows[2].key}:{rows[2].id}`, "equip:head:helmet2")
+			t.eq(`{rows[3].from}:{rows[3].key}:{rows[3].id}`, "cell:2:armor5")
+			t.eq(`{rows[4].from}:{rows[4].key}:{rows[4].id}`, "cell:6:helmet2")
+			t.eq(rows[1].tier, 3)
+			t.eq(rows[1].durability, 32)
+			t.eq(rows[1].maxDurability, 80)
+			local first = rows[1].quote
+			t.ok(first ~= nil, "giáp đang mặc có báo giá")
+			if first then
+				t.eq(first.durability, 77.6)
+				t.eq(first.maxDurability, 77.6)
+				t.eq(first.cost, 548)
+			end
+			local broken = rows[3].quote
+			t.ok(broken ~= nil, "giáp hỏng về 0 có báo giá")
+			if broken then
+				t.eq(broken.maxDurability, 108)
+				t.eq(broken.cost, 2160)
+			end
+			t.eq(rows[3].broken, true)
+			t.eq(rows[1].broken, false)
+			-- Mòn hết độ bền tối đa: vẫn hiện để người chơi biết, nhưng không có báo giá.
+			t.eq(rows[4].quote, nil)
+		end
+	)
 end

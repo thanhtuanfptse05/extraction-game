@@ -80,7 +80,7 @@ local function ensureHolder(): Frame
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
-	gui.DisplayOrder = 30
+	gui.DisplayOrder = 90 -- trên mọi màn toàn cảnh (Xây dựng 64, cửa hàng 65, bàn chế 81); báo không chặn bấm
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới thanh của Roblox; đặt sau IgnoreGuiInset
 	local scale = Scale.attach(gui)
 	uiScale = scale
