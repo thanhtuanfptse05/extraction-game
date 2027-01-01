@@ -1,0 +1,93 @@
+{
+  "blueprints": {
+    "wpn_awm": true,
+    "wpn_m4a1": true
+  },
+  "body": {
+    "cells": {
+      "1": {
+        "count": 30,
+        "id": "ammo_rifle_sample",
+        "uid": "ammo"
+      }
+    },
+    "equipment": {
+      "gun1": {
+        "ammoPick": "ammo_rifle_sample",
+        "count": 1,
+        "id": "wpn_rifle_sample",
+        "mag": 15,
+        "magAmmo": "ammo_rifle_sample",
+        "uid": "rifle"
+      }
+    },
+    "quick": {
+      "1": {
+        "count": 1,
+        "durability": 17,
+        "id": "med_bandage",
+        "uid": "kit-b"
+      }
+    },
+    "safe": {}
+  },
+  "chests": {
+    "chest_1": {
+      "cells": {
+        "1": {
+          "count": 1,
+          "id": "med_bandage",
+          "lock": "starter",
+          "uid": "kit-a"
+        },
+        "5": {
+          "count": 1,
+          "id": "item_gold_watch",
+          "uid": "watch"
+        }
+      },
+      "kind": "room_chest_small"
+    }
+  },
+  "inRaid": false,
+  "mailbox": [
+    {
+      "count": 1,
+      "id": "med_splint",
+      "uid": "letter"
+    }
+  ],
+  "money": 38765,
+  "orphans": {},
+  "progress": {
+    "level": 4,
+    "skillPoints": 1,
+    "skills": {
+      "combat_1": 1,
+      "combat_2": 1
+    },
+    "xp": 37
+  },
+  "quests": {
+    "active": {},
+    "done": {}
+  },
+  "room": {
+    "level": 1,
+    "objects": {}
+  },
+  "settings": {
+    "language": "vi",
+    "sensitivity": 1.35,
+    "showSoundCompass": false,
+    "volumeSfx": 0.35
+  },
+  "starter": {
+    "claim": true
+  },
+  "stats": {
+    "died": 0,
+    "extracted": 0
+  },
+  "version": 3
+}

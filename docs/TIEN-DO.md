@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**94/97 · [17.04 · Bản đồ chung](demos/GD4-tich-hop-17.04.md)** · Hai đội, mỗi bên chỉ nhận đường rút riêng, dấu địch mất sau tường. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**95/97 · [17.05 · Hồ sơ cũ](demos/GD4-tich-hop-17.05.md)** · Hồ sơ v3 lên v4 qua hai lần lưu và nạp, không mất món. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
