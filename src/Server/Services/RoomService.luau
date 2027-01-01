@@ -840,6 +840,7 @@ function RoomService:Start()
 			or humanoid.Health <= 0
 			or not RoomService.canUse(player)
 			or DataService.isTraveling(player)
+			or resting[player]
 		then
 			return
 		end
@@ -870,7 +871,17 @@ function RoomService:Start()
 		end
 		data.room.level = nextLv
 		oldRoom.model:Destroy()
-		built[player.UserId] = build(player.UserId, oldRoom.slot, data)
+		local newRoom = build(player.UserId, oldRoom.slot, data)
+		built[player.UserId] = newRoom
+		-- Lưới tính từ góc cửa nên phòng rộng ra thì đồ dời theo góc đó. Người trong phòng dời cùng một quãng, không thì
+		-- có thể đứng lọt vào giữa món đồ.
+		local shift = toWorld(newRoom, 0, 0, 0) - toWorld(oldRoom, 0, 0, 0)
+		for guest, owner in standingIn do
+			local character = guest.Character
+			if owner == player.UserId and character then
+				character:PivotTo(character:GetPivot() + shift)
+			end
+		end
 		local newSize = RoomGrid.size(nextLv)
 		sendStateToRoom(player.UserId)
 		Net.event("Notice"):FireClient(player, {

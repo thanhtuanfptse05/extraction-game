@@ -76,7 +76,9 @@ function RoomHud.create(actions: Actions): Hud
 	-- Nút chỉ hiện khi không có màn nào khác đang mở (chạy thử cuối GĐ2: mở rương, giá, hòm thì nút lòi nửa ra mép phải
 	-- màn túi đồ).
 	local canArrange = false
+	local inRoom = false
 	local function showArrange()
+		tag.Visible = inRoom and not UIState.anyOpen()
 		arrangeButton.instance.Visible = canArrange and not UIState.anyOpen()
 	end
 	UIState.onChanged(showArrange)
@@ -85,7 +87,7 @@ function RoomHud.create(actions: Actions): Hud
 
 	return {
 		setRoom = function(owner: number, guest: boolean, arranging: boolean, busy: boolean)
-			tag.Visible = owner ~= 0 and not arranging
+			inRoom = owner ~= 0 and not arranging
 			canArrange = owner ~= 0 and not guest and not arranging and not busy
 			showArrange()
 			if owner == 0 then

@@ -77,6 +77,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
+	list.ScrollBarImageColor3 = Color3.fromHex(Tokens.color.frameTextDim)
 	list.Parent = panel.body
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder

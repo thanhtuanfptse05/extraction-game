@@ -2137,6 +2137,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Trên giá",
 		context = "Chữ phụ bên phải tiêu đề giá treo khi giá có đồ",
 	},
+	["rack.hang"] = {
+		en = "Hang my set",
+		vi = "Treo bộ đang mặc",
+		context = "Nút treo cả bộ đang mặc lên giá treo khi giá trống",
+	},
 	["rack.wear"] = {
 		en = "Wear this set",
 		vi = "Mặc bộ này",
