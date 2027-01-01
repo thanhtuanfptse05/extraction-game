@@ -174,6 +174,8 @@ lune run tools/validate   # khi đã có
 rojo build default.project.json --output build/ExtractionGame.rbxl
 rojo build base.project.json --output build/ExtractionGame-Base.rbxl
 lune run scripts/check-places
+rojo sourcemap default.project.json --output sourcemap.json   # kiểm kiểu như CI; tệp globalTypes.d.luau tải theo lệnh trong .github/workflows/ci.yml
+luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=globalTypes.d.luau --base-luaurc=.luaurc src
 blender -b -P assets/source/<id>.py   # với việc model
 ```
 
