@@ -14,7 +14,7 @@ local ghosts = {
 	gun2 = "wpn_glock_17",
 	melee = "wpn_knife",
 	rig = "gear_rig_tn2a",
-	backpack = "gear_backpack_bl5",
+	backpack = "gear_backpack_bl12",
 }
 local GHOST_TRANSPARENCY = 0.78
 local function ghost(parent: Frame, key: string, w: number, h: number, image: string?)
