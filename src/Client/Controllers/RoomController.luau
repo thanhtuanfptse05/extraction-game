@@ -260,7 +260,8 @@ local function onTriggered(prompt: ProximityPrompt)
 	local kind = promptKind(prompt)
 	if kind == "elevator" or (kind == "door" and ownerOf(prompt) == player.UserId) then
 		awaitingList = true
-		elevatorAt = if prompt.Parent and prompt.Parent:IsA("BasePart") then prompt.Parent else nil
+		-- Nhắc ở sảnh nằm trong một Attachment của khối thang máy, nhắc ở cửa phòng nằm thẳng trong khối.
+		elevatorAt = prompt:FindFirstAncestorWhichIsA("BasePart")
 		Net.event("ElevatorOpen"):FireServer()
 	elseif kind == "door" then
 		Net.event("ElevatorGo"):FireServer(nil)
