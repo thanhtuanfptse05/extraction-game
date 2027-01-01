@@ -1,0 +1,28 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cửa Hầm · Bàn quy hoạch</title><style>@@CSS@@</style></head>
+<body>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 12 15-8 15 8-15 8zM3 18l15 8 15-8M3 24l15 8 15-8M11 8l15 8"/></svg><div><strong>CỬA HẦM</strong><small>BÀN QUY HOẠCH</small></div></div>
+<nav><button id="tab0">01 &nbsp; Tự quy hoạch</button><button id="tab1">02 &nbsp; Bố cục cũ</button><button id="tab2">03 &nbsp; Khung chữ nhật</button><button id="tab3">04 &nbsp; Chân núi</button></nav>
+<span class="spacer"></span><span id="saved">Tự lưu</span><button id="load">Nhập JSON</button><input hidden type="file" id="file" accept=".json"><button id="export" class="accent">Xuất dự án ↓</button></header>
+<div id="warning" hidden>⚠ &nbsp; BỐ CỤC CŨ · ĐÃ LỖI THỜI TỪ LÂU &nbsp; — &nbsp; Mẫu gốc chưa được chỉnh sửa theo model hiện tại. Không dùng làm thiết kế chính thức.</div>
+<main><aside id="library"><div class="pad"><div class="row"><h2>Thư viện</h2><span id="count" class="tag"></span></div>
+<input type="search" id="search" placeholder="Tìm tên hoặc mã model…" aria-label="Tìm model"><select id="category" aria-label="Lọc nhóm"><option value="">Tất cả nhóm</option></select>
+<div class="switch"><button id="inventory" class="on">Danh mục</button><button id="placed">Đã đặt</button></div></div>
+<div id="cards"></div><footer>Kéo vào bản đồ hoặc bấm + để thêm.</footer></aside>
+<section id="work"><div id="toolbar">
+<button id="undo" title="Hoàn tác · Ctrl Z">↶</button><button id="redo" title="Làm lại · Ctrl Y">↷</button><i></i>
+<button id="pick" class="on">Chọn</button><button id="pan">Di chuyển</button><button id="rule">Đo</button><button id="routes" hidden>Đường</button><button id="boundary">Ranh giới</button><i></i>
+<button id="grid">Lưới 1</button><button id="snap" class="on">Nối tường</button><button id="labels" class="on">Tên</button><button id="warnings" class="on" title="Bật/tắt vùng cảnh báo đỏ">Vùng lỗi</button><button class="on" id="power" title="Hiện dây và kéo từng trụ điện">Điện</button><button id="hub">Sảnh</button><button id="fit">Vừa khung</button></div>
+<div id="surface"><canvas id="map" tabindex="0"></canvas>
+<div id="legend" hidden><span>Đi bộ</span><span>Đường xe</span><span>Hậu cần</span><span>Trục chính</span><span id="pipeKey">Ống nước</span><span id="powerKey" style="color:#ffb557">Điện 04S</span><span id="fenceKey">Rào mềm</span></div><div id="intro"><div class="cross">＋</div><strong>Đặt cụm đầu tiên</strong><p>Kéo một thẻ từ thư viện vào lưới.<br>Cuộn để thu phóng, giữ Space để di chuyển.</p></div>
+<div id="hint" hidden></div><div id="zoom"><button id="minus">−</button><span id="factor"></span><button id="plus">+</button></div>
+<div id="toast" hidden></div></div>
+<footer class="row"><span id="xy">X 0 · Z 0</span><span id="scale"></span><span>Shift + chọn nhiều · R xoay · Del xóa</span></footer></section>
+<aside id="panel"><div class="pad" id="detail"></div><div class="pad stats" id="summary"></div><div class="pad issues"><div class="row"><h2>Cảnh báo</h2><span class="tag" id="total"></span></div><div id="alerts"></div></div>
+<div class="pad"><button id="reset">Khôi phục bản đang mở</button><button id="help">Hướng dẫn & nguồn số đo</button></div></aside></main>
+<dialog id="dialog"><div class="row"><h2 id="dlgTitle"></h2><button id="close">✕</button></div><div id="content"></div></dialog>
+<script>@@CLIP@@</script><script>@@ZIP@@</script>
+<script type="application/json" id="seed">null</script>
+<script type="application/json" id="catalog">@@CAT@@</script><script type="application/json" id="models">@@BINS@@</script>
+<script>@@APP@@
+@@EXPORT@@
+start()</script></body></html>
