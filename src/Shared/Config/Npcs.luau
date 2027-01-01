@@ -10,6 +10,10 @@ type Track = NpcIdle.Track
 
 local Npcs = {}
 
+-- Chưa đặt người vào căn cứ: Tuán còn thiết kế và chọn vị trí cho từng NPC (01/01/2027, 22:19). Chốt vị trí rồi mới bật;
+-- tới lúc đó căn cứ vẫn là các điểm có biển tên như cũ.
+Npcs.enabled = false
+
 -- NpcId trong căn cứ (Contracts/BaseMarkers) -> mã model (Models/NpcParts).
 Npcs.models = {
 	weapons = "n01",

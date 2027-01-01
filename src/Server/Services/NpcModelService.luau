@@ -10,6 +10,7 @@ local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local GunAlign = require(ReplicatedStorage.Shared.Models.GunAlign)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local NpcIds = require(ReplicatedStorage.Shared.Models.NpcIds)
+local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
 local NpcParts = require(ReplicatedStorage.Shared.Models.NpcParts)
 
 local MAX_ERROR = 0.02 -- tâm các mảnh lệch hơn mức này thì tệp nạp về không phải model mong đợi
@@ -81,6 +82,9 @@ local function assemble(id: string, container: Instance): (Model?, string?)
 end
 
 function NpcModelService:Start()
+	if not Npcs.enabled then
+		return
+	end
 	local folder = modelsFolder()
 	for id in NpcParts do
 		local asset = NpcIds[id]

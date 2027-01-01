@@ -178,6 +178,9 @@ local function step(dt: number)
 end
 
 function NpcController:Start()
+	if not Npcs.enabled then
+		return
+	end
 	folder = Instance.new("Folder")
 	folder.Name = "NpcModels"
 	folder.Parent = Workspace
