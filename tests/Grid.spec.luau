@@ -170,7 +170,9 @@ return function(t: any)
 		t.eq(#Inventory.validate(inv, defs, BASE), 0)
 		t.eq(Grid.used(inv.cells, defs), 3)
 		-- Đầy balo: cởi súng lớn không được, không mất gì.
-		while Inventory.add(inv, defs, BASE, MED, 1) == 1 do
+		local added = 1
+		while added == 1 do
+			added = Inventory.add(inv, defs, BASE, MED, 1)
 		end
 		local before = Inventory.totals(inv)
 		t.eq(Inventory.unequip(inv, defs, BASE, "gun2"), false)

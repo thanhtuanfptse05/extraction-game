@@ -123,8 +123,8 @@ function RackPanel.create(parent: Instance, order: number, deps: Deps): Panel
 		insideNote.setKey("loot.item_count", { count = Text.number(count) })
 		local anchors, last = Grid.flow(rack.inside, Items.byId, INSIDE_COLUMNS)
 		local placed: { [number]: Types.Stack } = {}
-		for order, position in anchors do
-			placed[position] = rack.inside[order]
+		for item, position in anchors do
+			placed[position] = rack.inside[item]
 		end
 		local map = Grid.map(placed, Items.byId, INSIDE_COLUMNS)
 		local shown = math.ceil(math.max(last, 1) / INSIDE_COLUMNS) * INSIDE_COLUMNS
