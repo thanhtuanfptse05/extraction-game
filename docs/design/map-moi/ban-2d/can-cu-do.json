@@ -1,0 +1,1105 @@
+{
+ "so": {
+  "lo_ho": [
+   {
+    "x": -189.6,
+    "z": -62.5,
+    "rong": 30
+   },
+   {
+    "x": -178.8,
+    "z": -74.3,
+    "rong": 16
+   },
+   {
+    "x": 178.8,
+    "z": -74.3,
+    "rong": 16
+   },
+   {
+    "x": 189.6,
+    "z": -62.5,
+    "rong": 30
+   },
+   {
+    "x": -178.8,
+    "z": -50.8,
+    "rong": 16
+   },
+   {
+    "x": 180,
+    "z": -50.8,
+    "rong": 13
+   }
+  ],
+  "dat_ngoai_vung": 204538,
+  "dat_di_duoc": 305897,
+  "tui_dat_kin": 15,
+  "dat_di_toi": 262824,
+  "diem": 18,
+  "diem_toi_duoc": 18,
+  "duong": [
+   {
+    "ten": "Phố Cửa Hầm",
+    "rong": 17,
+    "hep_nhat": 17,
+    "dai": 306,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Sân hầm – chỉ huy",
+    "rong": 14,
+    "hep_nhat": 14,
+    "dai": 153,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Sân hầm – phố chợ – trường bắn",
+    "rong": 14,
+    "hep_nhat": 14,
+    "dai": 448,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Sân hầm – quán rượu",
+    "rong": 10,
+    "hep_nhat": 10,
+    "dai": 82,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Bãi xe – sân hầm",
+    "rong": 12,
+    "hep_nhat": 12,
+    "dai": 155,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Làn xe vào bãi",
+    "rong": 16,
+    "hep_nhat": 16,
+    "dai": 106,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Ngõ sát tường Nam",
+    "rong": 9,
+    "hep_nhat": 9,
+    "dai": 355,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Ngõ sân chung",
+    "rong": 9,
+    "hep_nhat": 9,
+    "dai": 297,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Phố đầu xóm",
+    "rong": 10,
+    "hep_nhat": 10,
+    "dai": 295,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Đầu ngõ phía tây",
+    "rong": 8,
+    "hep_nhat": 8,
+    "dai": 98,
+    "bi_lan": 0
+   },
+   {
+    "ten": "P1 · Dãy giữa phía tây",
+    "rong": 6,
+    "hep_nhat": 6,
+    "dai": 48,
+    "bi_lan": 0
+   },
+   {
+    "ten": "P2 · Dãy giữa phía đông",
+    "rong": 6,
+    "hep_nhat": 6,
+    "dai": 50,
+    "bi_lan": 0
+   },
+   {
+    "ten": "P3 · Dãy trong ra quán rượu",
+    "rong": 6,
+    "hep_nhat": 6,
+    "dai": 68,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Phố sinh hoạt",
+    "rong": 14,
+    "hep_nhat": 14,
+    "dai": 195,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối vườn rau",
+    "rong": 7,
+    "hep_nhat": 7,
+    "dai": 126,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối sơ chế",
+    "rong": 7,
+    "hep_nhat": 7,
+    "dai": 123,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối chuồng trại",
+    "rong": 7,
+    "hep_nhat": 7,
+    "dai": 159,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Ngõ quán rượu",
+    "rong": 8,
+    "hep_nhat": 8,
+    "dai": 116,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Trục giữa hai gian",
+    "rong": 15,
+    "hep_nhat": 15,
+    "dai": 167,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối tây chợ",
+    "rong": 9,
+    "hep_nhat": 9,
+    "dai": 204,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối xuyên chợ",
+    "rong": 15,
+    "hep_nhat": 15,
+    "dai": 307,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối sau chợ",
+    "rong": 12,
+    "hep_nhat": 12,
+    "dai": 293,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Phố bến hàng",
+    "rong": 12,
+    "hep_nhat": 12,
+    "dai": 138,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối trinh sát",
+    "rong": 8,
+    "hep_nhat": 8,
+    "dai": 66,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Xưởng – bãi xe",
+    "rong": 9,
+    "hep_nhat": 9,
+    "dai": 129,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối bếp chung",
+    "rong": 6,
+    "hep_nhat": 6,
+    "dai": 109,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối ra sân tập kết",
+    "rong": 8,
+    "hep_nhat": 8,
+    "dai": 26,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối sau kho",
+    "rong": 7,
+    "hep_nhat": 7,
+    "dai": 37,
+    "bi_lan": 0
+   },
+   {
+    "ten": "Lối tổ đội",
+    "rong": 8,
+    "hep_nhat": 5.5,
+    "dai": 135,
+    "bi_lan": 2
+   },
+   {
+    "ten": "Lối đi bộ cổng Nam",
+    "rong": 8,
+    "hep_nhat": 8,
+    "dai": 112,
+    "bi_lan": 0
+   }
+  ],
+  "vao": [
+   {
+    "ma": "Spawn_carpark",
+    "ten": "Điểm vào bãi xe",
+    "khu_dau": "Bán nhu yếu phẩm",
+    "giay_khu_dau": 13.9,
+    "khu_hai": "Người thu mua",
+    "giay_khu_hai": 15.5,
+    "trung_binh": 24.5,
+    "linh_gan": null,
+    "rut": [
+     {
+      "ma": "Convoy",
+      "giay": 1.2
+     }
+    ]
+   },
+   {
+    "ma": "Spawn_starter",
+    "ten": "Điểm vào quảng trường",
+    "khu_dau": "Người phát đồ tân thủ",
+    "giay_khu_dau": 0.8,
+    "khu_hai": "Bảng nhiệm vụ",
+    "giay_khu_hai": 3.1,
+    "trung_binh": 17.5,
+    "linh_gan": null,
+    "rut": [
+     {
+      "ma": "Convoy",
+      "giay": 20.5
+     }
+    ]
+   }
+  ],
+  "chuyen": 800,
+  "chuyen_stud": [
+   545,
+   797,
+   1134
+  ],
+  "chuyen_phut": [
+   0.8,
+   1.1,
+   1.6
+  ],
+  "ghe": [
+   {
+    "ma": "Npc_supplies",
+    "ten": "Bán nhu yếu phẩm",
+    "loai": "khu",
+    "phan_tram": 33.6
+   },
+   {
+    "ma": "Npc_buyer",
+    "ten": "Người thu mua",
+    "loai": "khu",
+    "phan_tram": 30
+   },
+   {
+    "ma": "Npc_starter",
+    "ten": "Người phát đồ tân thủ",
+    "loai": "khu",
+    "phan_tram": 27.4
+   },
+   {
+    "ma": "Npc_gear",
+    "ten": "Bán trang bị",
+    "loai": "khu",
+    "phan_tram": 26.6
+   },
+   {
+    "ma": "Npc_quest_board",
+    "ten": "Bảng nhiệm vụ",
+    "loai": "khu",
+    "phan_tram": 25.8
+   },
+   {
+    "ma": "Npc_weapons",
+    "ten": "Bán súng",
+    "loai": "khu",
+    "phan_tram": 25.4
+   },
+   {
+    "ma": "Npc_tavern_keeper",
+    "ten": "Chủ quán rượu",
+    "loai": "khu",
+    "phan_tram": 23.8
+   },
+   {
+    "ma": "Npc_trade_table",
+    "ten": "Bàn giao dịch",
+    "loai": "khu",
+    "phan_tram": 22.4
+   },
+   {
+    "ma": "Npc_misc",
+    "ten": "Tạp hóa",
+    "loai": "khu",
+    "phan_tram": 22
+   },
+   {
+    "ma": "Npc_materials",
+    "ten": "Bán vật liệu",
+    "loai": "khu",
+    "phan_tram": 19.6
+   },
+   {
+    "ma": "Lift",
+    "ten": "Thang máy về phòng",
+    "loai": "khu",
+    "phan_tram": 10.9
+   },
+   {
+    "ma": "Npc_healer",
+    "ten": "Người hồi máu",
+    "loai": "khu",
+    "phan_tram": 9.6
+   },
+   {
+    "ma": "Npc_medic_trader",
+    "ten": "Bán đồ y tế",
+    "loai": "khu",
+    "phan_tram": 8.1
+   },
+   {
+    "ma": "Npc_event",
+    "ten": "Sự kiện",
+    "loai": "khu",
+    "phan_tram": 8
+   },
+   {
+    "ma": "range",
+    "ten": "Trường bắn",
+    "loai": "khu",
+    "phan_tram": 6.9
+   }
+  ],
+  "cau": [],
+  "that": [
+   {
+    "x": 204.5,
+    "z": 156.5,
+    "phan_tram": 44.4,
+    "rong": 33,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 30
+   },
+   {
+    "x": 187.5,
+    "z": 198.5,
+    "phan_tram": 39.4,
+    "rong": 8.3,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 32
+   },
+   {
+    "x": 254.5,
+    "z": 156.5,
+    "phan_tram": 34,
+    "rong": 34.5,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 28
+   },
+   {
+    "x": 131.5,
+    "z": 133.5,
+    "phan_tram": 32.8,
+    "rong": 16.6,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 32
+   },
+   {
+    "x": 140.5,
+    "z": 243.5,
+    "phan_tram": 32,
+    "rong": 59.2,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 32
+   },
+   {
+    "x": 47.5,
+    "z": 96.5,
+    "phan_tram": 29.8,
+    "rong": 27.3,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 32
+   },
+   {
+    "x": -61.5,
+    "z": 146.5,
+    "phan_tram": 27.8,
+    "rong": 40.9,
+    "cat_dut": 0,
+    "vong_xa": 2,
+    "tuyen": 32
+   },
+   {
+    "x": 89.5,
+    "z": 123.5,
+    "phan_tram": 27.5,
+    "rong": 26.7,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 32
+   },
+   {
+    "x": 61.5,
+    "z": 218.5,
+    "phan_tram": 24.3,
+    "rong": 71.2,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 32
+   },
+   {
+    "x": 322.5,
+    "z": 156.5,
+    "phan_tram": 19.6,
+    "rong": 31.5,
+    "cat_dut": 0,
+    "vong_xa": 0,
+    "tuyen": 30
+   }
+  ],
+  "do_lo": {
+   "mau": 4004,
+   "ban_kinh": [
+    62,
+    97,
+    140.1,
+    158.6
+   ],
+   "tam": 300
+  },
+  "nga_re": [
+   {
+    "x": 0,
+    "z": 80,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 8,
+    "z": 120,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí"
+    ]
+   },
+   {
+    "x": -6.7,
+    "z": 318,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": -9.5,
+    "z": 264,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": -7.3,
+    "z": 200,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 231,
+    "z": 65,
+    "moc": [
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng"
+    ]
+   },
+   {
+    "x": 77,
+    "z": 69.6,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí"
+    ]
+   },
+   {
+    "x": 390,
+    "z": 74,
+    "moc": [
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": -55,
+    "z": 141,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 55,
+    "z": 264,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Trường bắn 04",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 35.7,
+    "z": 207,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": -315,
+    "z": 272,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng",
+     "Tháp nước chính"
+    ]
+   },
+   {
+    "x": -223,
+    "z": 301,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng"
+    ]
+   },
+   {
+    "x": -83,
+    "z": 323,
+    "moc": [
+     "Quán rượu & giải trí"
+    ]
+   },
+   {
+    "x": -300.7,
+    "z": 236,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng"
+    ]
+   },
+   {
+    "x": -226,
+    "z": 253,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng"
+    ]
+   },
+   {
+    "x": -85,
+    "z": 273,
+    "moc": [
+     "Quán rượu & giải trí"
+    ]
+   },
+   {
+    "x": -132,
+    "z": 271,
+    "moc": [
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": -300,
+    "z": 181,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": -133.8,
+    "z": 205.1,
+    "moc": [
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": -362,
+    "z": 81,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng",
+     "Tháp nước chính"
+    ]
+   },
+   {
+    "x": -362,
+    "z": 139,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính"
+    ]
+   },
+   {
+    "x": -362,
+    "z": 177,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": -468,
+    "z": 139,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính"
+    ]
+   },
+   {
+    "x": -141,
+    "z": 87.2,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính"
+    ]
+   },
+   {
+    "x": 230,
+    "z": 145,
+    "moc": [
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 222,
+    "z": 230,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": 79,
+    "z": 147,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 82,
+    "z": 228,
+    "moc": [
+     "Hầm 04H & cửa hầm",
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": 386,
+    "z": 151,
+    "moc": [
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Tháp nước chính",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   },
+   {
+    "x": 374,
+    "z": 211,
+    "moc": [
+     "Trường bắn 04",
+     "Khu chỉ huy & bảo dưỡng",
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc"
+    ]
+   },
+   {
+    "x": 315,
+    "z": 214,
+    "moc": [
+     "Quán rượu & giải trí",
+     "Trinh sát & liên lạc",
+     "Lò đốt"
+    ]
+   }
+  ],
+  "moc": [
+   {
+    "ten": "Hầm 04H & cửa hầm",
+    "cao": 37.1,
+    "thay_tu": 15
+   },
+   {
+    "ten": "Trường bắn 04",
+    "cao": 34.13,
+    "thay_tu": 9
+   },
+   {
+    "ten": "Khu chỉ huy & bảo dưỡng",
+    "cao": 69.25,
+    "thay_tu": 24
+   },
+   {
+    "ten": "Quán rượu & giải trí",
+    "cao": 47.05,
+    "thay_tu": 24
+   },
+   {
+    "ten": "Tháp nước chính",
+    "cao": 52,
+    "thay_tu": 14
+   },
+   {
+    "ten": "Trinh sát & liên lạc",
+    "cao": 34.35,
+    "thay_tu": 17
+   },
+   {
+    "ten": "Lò đốt",
+    "cao": 21.05,
+    "thay_tu": 10
+   }
+  ],
+  "dat_chet": {
+   "stud2": 61158,
+   "phan_tram": 23.3
+  },
+  "tu_nhien": [
+   {
+    "nhom": "Nhà dân",
+    "so": 22,
+    "chi_so": 1.66,
+    "cach_tb": 50.6,
+    "lap_goc": 0
+   }
+  ]
+ },
+ "phat_hien": [
+  {
+   "muc": "loi",
+   "nhom": "loi-di",
+   "ten": "Đi lọt ra ngoài vùng chơi",
+   "chu": "Khe rộng khoảng 30 stud không có khối chặn",
+   "x": -189.6,
+   "z": -62.5,
+   "so": 30
+  },
+  {
+   "muc": "loi",
+   "nhom": "loi-di",
+   "ten": "Đi lọt ra ngoài vùng chơi",
+   "chu": "Khe rộng khoảng 16 stud không có khối chặn",
+   "x": -178.8,
+   "z": -74.3,
+   "so": 16
+  },
+  {
+   "muc": "loi",
+   "nhom": "loi-di",
+   "ten": "Đi lọt ra ngoài vùng chơi",
+   "chu": "Khe rộng khoảng 16 stud không có khối chặn",
+   "x": 178.8,
+   "z": -74.3,
+   "so": 16
+  },
+  {
+   "muc": "loi",
+   "nhom": "loi-di",
+   "ten": "Đi lọt ra ngoài vùng chơi",
+   "chu": "Khe rộng khoảng 30 stud không có khối chặn",
+   "x": 189.6,
+   "z": -62.5,
+   "so": 30
+  },
+  {
+   "muc": "loi",
+   "nhom": "loi-di",
+   "ten": "Đi lọt ra ngoài vùng chơi",
+   "chu": "Khe rộng khoảng 16 stud không có khối chặn",
+   "x": -178.8,
+   "z": -50.8,
+   "so": 16
+  },
+  {
+   "muc": "loi",
+   "nhom": "loi-di",
+   "ten": "Đi lọt ra ngoài vùng chơi",
+   "chu": "Khe rộng khoảng 13 stud không có khối chặn",
+   "x": 180,
+   "z": -50.8,
+   "so": 13
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "38 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -128.2,
+   "z": -83.5,
+   "so": 38
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "122 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 35,
+   "z": -39.1,
+   "so": 122
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "38 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 20.5,
+   "z": -34.1,
+   "so": 38
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "257 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -277,
+   "z": 30.5,
+   "so": 257
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "186 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -112.6,
+   "z": 146.6,
+   "so": 186
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "40 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -483.3,
+   "z": 165.3,
+   "so": 40
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "132 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -102.5,
+   "z": 175.3,
+   "so": 132
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "37 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 470.3,
+   "z": 192.9,
+   "so": 37
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "68 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -419.7,
+   "z": 226.3,
+   "so": 68
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "60 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 352.7,
+   "z": 245.4,
+   "so": 60
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "37 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -385.9,
+   "z": 282.6,
+   "so": 37
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "37 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 385.9,
+   "z": 282.6,
+   "so": 37
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "40 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -255.3,
+   "z": 337.8,
+   "so": 40
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "40 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": 255.3,
+   "z": 337.8,
+   "so": 40
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Túi đất kín",
+   "chu": "77 stud² nằm sau khe hẹp hơn 3.2 stud, người không đi lọt",
+   "x": -102.4,
+   "z": 349.1,
+   "so": 77
+  },
+  {
+   "muc": "xem",
+   "nhom": "loi-di",
+   "ten": "Chỗ thắt",
+   "chu": "Rộng 40.9 stud. Bịt lại thì 2 trên 32 tuyến chính dài thêm hơn 25%; 27.8% chuyến đi sát điểm này",
+   "x": -61.5,
+   "z": 146.5,
+   "so": 2
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "18269 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 160.7,
+   "z": 307.4,
+   "so": 18269
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "9710 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 442.5,
+   "z": 106,
+   "so": 9710
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "7298 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": -181.1,
+   "z": 188.7,
+   "so": 7298
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "4541 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": -223.9,
+   "z": 125.8,
+   "so": 4541
+  },
+  {
+   "muc": "xem",
+   "nhom": "dat-thua",
+   "ten": "Đất ít ai cần tới",
+   "chu": "3760 stud² xa mọi khu và gần như không chuyến nào đi qua",
+   "x": 111.4,
+   "z": -62.8,
+   "so": 3760
+  },
+  {
+   "muc": "xem",
+   "nhom": "tu-nhien",
+   "ten": "Độ đều của nhà dân",
+   "chu": "Chỉ số láng giềng 1.66 (1 là rải ngẫu nhiên, càng lớn càng đều như kẻ ô); 0 cặp cùng mẫu, cùng góc đứng gần nhau",
+   "x": -332,
+   "z": 294,
+   "so": 1.66
+  }
+ ]
+}
