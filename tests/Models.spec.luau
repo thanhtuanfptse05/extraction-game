@@ -49,7 +49,10 @@ return function(t)
 				end
 			end
 			if #entry.pieces > 1 then
-				t.eq(entry.pieces[1].bodyPoint, "BodyFrontAttachment", `{entry.id}: mảnh đầu`)
+				local socket = if string.match(entry.id, "^gear_helmet_")
+					then "HatAttachment"
+					else "BodyFrontAttachment"
+				t.eq(entry.pieces[1].bodyPoint, socket, `{entry.id}: mảnh đầu`)
 			end
 		end
 	end)
@@ -76,8 +79,14 @@ return function(t)
 			return
 		end
 		for _, entry in Catalog.list do
-			t.ok(fs.isFile(`assets/export/models/{entry.id}.fbx`), `{entry.id}: thiếu FBX`)
-			t.ok(fs.isFile(`assets/export/icons/{entry.id}.png`), `{entry.id}: thiếu icon`)
+			if entry.source and string.sub(entry.source, -4) == ".glb" then
+				local key = require("../src/Shared/Models/Icons").itemKey(entry.id)
+				t.ok(fs.isFile(entry.source), `{entry.id}: thiếu GLB`)
+				t.ok(fs.isFile(`assets/export/icons/giap-mu/quan-su-v2/{key}.png`), `{entry.id}: thiếu icon`)
+			else
+				t.ok(fs.isFile(`assets/export/models/{entry.id}.fbx`), `{entry.id}: thiếu FBX`)
+				t.ok(fs.isFile(`assets/export/icons/{entry.id}.png`), `{entry.id}: thiếu icon`)
+			end
 		end
 	end)
 
@@ -124,6 +133,10 @@ return function(t)
 
 	t.test("model: tên MeshPart trong gói nạp về", function()
 		t.eq(Shape.meshName(Catalog.byId.wpn_rifle_sample, "Main"), "wpn_rifle_sample")
-		t.eq(Shape.meshName(Catalog.byId.gear_armor_t5, "Pauldron_L"), "gear_armor_t5_Pauldron_L")
+		t.eq(Shape.meshName(Catalog.byId.gear_armor_t5, "Than"), "Than")
+		t.eq(Shape.meshName(Catalog.byId.gear_armor_gt8, "VaiT"), "VaiT")
+		local shell = Catalog.byId.gear_helmet_t4
+		local visor = Shape.wornPoint(shell, shell.pieces[2], Catalog.centers[shell.id])
+		t.ok(visor and visor.piece == "Kinh" and close(visor.pos[3], 0.6764, 0.0002))
 	end)
 end

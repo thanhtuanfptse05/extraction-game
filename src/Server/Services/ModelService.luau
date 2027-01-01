@@ -91,6 +91,11 @@ local function assemble(entry: ModelEntry, container: Instance): (Model?, string
 				child:Destroy()
 			end
 		end
+		if entry.source and string.sub(entry.source, -4) == ".glb" then
+			mesh.Color = Color3.new(1, 1, 1)
+			mesh.Material = Enum.Material.SmoothPlastic
+			mesh.Transparency = if piece.name == "Kinh" then 0.35 else 0
+		end
 		mesh.Name = piece.name
 		mesh.CFrame = CFrame.new(vector(piece.center))
 		Spawner.preparePart(mesh)

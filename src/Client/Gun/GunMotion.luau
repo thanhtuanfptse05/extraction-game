@@ -25,13 +25,8 @@ export type Gun = {
 
 local GunMotion = {}
 
-function GunMotion.new(model: Model): Gun?
-	local id = model:GetAttribute("Gun")
-	if type(id) ~= "string" then
-		return nil
-	end
-	local parts = GunModels.parts(id)
-	local loadout = GunLoadout.decode(parts, model:GetAttribute("Loadout"))
+-- The main grip may replicate before the MeshParts and their motors.
+function GunMotion.collectPieces(model: Model): { [string]: Piece }
 	local pieces: { [string]: Piece } = {}
 	for _, item in model:GetChildren() do
 		local motor = item:FindFirstChild("GunPart")
@@ -39,6 +34,16 @@ function GunMotion.new(model: Model): Gun?
 			pieces[item.Name] = { part = item, motor = motor, shown = tonumber(item:GetAttribute("Shown")) or 0 }
 		end
 	end
+	return pieces
+end
+
+function GunMotion.new(model: Model): Gun?
+	local id = model:GetAttribute("Gun")
+	if type(id) ~= "string" then
+		return nil
+	end
+	local parts = GunModels.parts(id)
+	local loadout = GunLoadout.decode(parts, model:GetAttribute("Loadout"))
 	local placed = {}
 	for _, item in GunModels.placed(id, loadout) do
 		placed[item.name] = item
@@ -50,7 +55,7 @@ function GunMotion.new(model: Model): Gun?
 		library = GunModels.library(id),
 		loadout = loadout,
 		placed = placed,
-		pieces = pieces,
+		pieces = GunMotion.collectPieces(model),
 		touched = {},
 		loose = {},
 		names = {},
@@ -154,13 +159,15 @@ function GunMotion.magazineContact(gun: Gun, hand: CFrame, frame: number): CFram
 		end
 		local half = item.instance.Size * 0.5
 		local point = cf:PointToObjectSpace(hand.Position)
-		local delta = cf * point:Max(-half):Min(half) - hand.Position
-		local gap = delta.Magnitude
-		if gap <= 0.15 or gap >= 1 then
+		-- Keep the block hand on the magazine during its roll, even near
+		-- the bevels of a curved magazine. Leave the release keys untouched.
+		local inset = (half - Vector3.one * 0.09):Max(half * 0.45)
+		local delta = cf * point:Max(-inset):Min(inset) - hand.Position
+		if (point:Max(-half):Min(half) - point).Magnitude >= 1 then
 			return hand
 		end
 		local t = math.clamp(math.min(frame - track[2], track[3] - frame) / 5, 0, 1)
-		return hand + delta * ((1 - 0.15 / gap) * t * t * (3 - 2 * t))
+		return hand + delta * (t * t * (3 - 2 * t))
 	end
 	return hand
 end

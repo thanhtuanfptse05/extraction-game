@@ -17,6 +17,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
+local CameraFade = require(ReplicatedStorage.Shared.Util.CameraFade)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
 local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
@@ -35,7 +36,6 @@ local yaw = 0
 local pitch = math.rad(-15)
 local distance = CAM.distance
 local character: Model? = nil
-local lastFade = 0
 local aiming = false
 local aimBlend = 0
 local aimFov: number? = nil -- góc nhìn của kính đang lắp; nil là số chung trong Config/Combat
@@ -53,6 +53,62 @@ local COVER_TAG = "Cover"
 local MAX_COVER_SKIPS = 4
 
 local CAMERA_RADIUS = 0.4 -- TẠM: camera chiếm chỗ như quả cầu này, để không ép sát mép cửa hay chui dưới sườn đồi
+
+-- Chỉ máy đang xem thay đổi độ trong suốt. Tách phần ẩn khi Inspect
+-- để không khôi phục thân thật giữa lúc đang dùng hai tay của camera.
+local lastFade = 0
+local fadedModel: Model? = nil
+local added: RBXScriptConnection? = nil
+local needsRefresh = false
+
+local function setPartFade(item: Instance, amount: number)
+	if item:IsA("BasePart") then
+		item.LocalTransparencyModifier = amount
+		return
+	end
+	if item:IsA("Decal") then
+		item.LocalTransparencyModifier = amount
+	end
+end
+
+local function showModel(model: Model?, amount: number)
+	if model then
+		for _, item in model:GetDescendants() do
+			setPartFade(item, amount)
+		end
+	end
+end
+
+local function updateFade(model: Model?, amount: number)
+	if fadedModel ~= model then
+		if added then
+			added:Disconnect()
+			added = nil
+		end
+		if lastFade > 0 then
+			showModel(fadedModel, 0)
+		end
+		fadedModel = model
+		lastFade = 0
+		if model then
+			added = model.DescendantAdded:Connect(function(item)
+				if lastFade > 0 and not override and item:IsDescendantOf(model) then
+					setPartFade(item, lastFade)
+				end
+			end)
+		end
+	end
+
+	-- Luôn áp dụng hai đầu mút, kể cả khi bước cuối nhỏ hơn 1%.
+	if
+		not needsRefresh and (amount == lastFade or (amount > 0 and amount < 1 and math.abs(amount - lastFade) < 0.01))
+	then
+		return
+	end
+	needsRefresh = false
+	lastFade = amount
+	showModel(model, amount)
+end
 
 -- Từ tâm nhìn đi được bao xa (stud) thì chạm vật cản, nil nếu thoáng; bỏ qua vật nấp (đi xuyên qua) để camera không bị
 -- kéo lại gần. `radius` bằng 0 là tia mảnh.
@@ -103,6 +159,9 @@ end
 -- đó chuột không xoay camera.
 function CameraController.setOverride(fn: ((CFrame, number) -> (CFrame, number))?)
 	override = fn
+	if not fn then
+		needsRefresh = true
+	end
 end
 
 -- Cập nhật hệ số độ nhạy thường & khi ngắm từ Cài đặt người chơi (GĐ6.4, D-027).
@@ -271,6 +330,7 @@ local function update(dt: number)
 	local watched = watchTarget
 	local model = if watched and watched.Parent then watched else character
 	if model == nil or model.Parent == nil then
+		updateFade(nil, 0)
 		return
 	end
 	local root = model:FindFirstChild("HumanoidRootPart")
@@ -346,19 +406,8 @@ local function update(dt: number)
 	end
 	camera.Focus = CFrame.new(focus)
 
-	-- Camera bị tường đẩy sát vào người: làm nhân vật mờ đi để không che màn hình.
-	-- Ngắm góc nhìn thứ nhất quá nửa đường: ẩn hẳn thân mình.
-	local fade = if wallDistance < CAM.fadeBelow then math.min(1 - wallDistance / CAM.fadeBelow, 0.85) else 0
-	if firstPerson and aimBlend > 0.5 then
-		fade = 1
-	end
-	if math.abs(fade - lastFade) > 0.01 then
-		lastFade = fade
-		for _, item in model:GetDescendants() do
-			if item:IsA("BasePart") or item:IsA("Decal") then
-				(item :: any).LocalTransparencyModifier = fade
-			end
-		end
+	if not staged then
+		updateFade(model, CameraFade.amount(wallDistance, firstPerson and aimBlend > 0.5))
 	end
 end
 

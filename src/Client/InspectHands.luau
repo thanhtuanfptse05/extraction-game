@@ -1,10 +1,11 @@
 --!strict
--- Use one continuous Roblox arm per side in the camera. World poses keep the avatar rig.
+-- Collectibles keep the original block hands. The weapon camera has its own articulated arms.
 local RunService = game:GetService("RunService")
 local GunRig = require(script.Parent.Gun.GunRig)
 local Classic = require(script.Parent.Gun.ClassicArms)
+local CameraArms = require(script.Parent.Gun.InspectArms)
 local Hands = {}
-type Limb = { palm: BasePart, grip: Vector3, source: BasePart? }
+type Limb = { palm: BasePart, grip: Vector3, source: BasePart?, segments: CameraArms.Segments? }
 export type State = {
 	rig: GunRig.Arms?,
 	classic: Classic.Rig?,
@@ -20,7 +21,7 @@ local function get(model: Model, name: string): BasePart?
 	local obj = model:FindFirstChild(name)
 	return if obj and obj:IsA("BasePart") then obj else nil
 end
-local function limb(model: Model, view: Model?, torso: BasePart, side: string): Limb?
+local function limb(model: Model, view: Model?, torso: BasePart, side: string, weapon: boolean?): Limb?
 	local source = get(model, side .. "Hand")
 		or get(model, side .. " Arm")
 		or get(model, side .. "LowerArm")
@@ -31,6 +32,11 @@ local function limb(model: Model, view: Model?, torso: BasePart, side: string): 
 		end
 		local grip = source:FindFirstChild(side .. "GripAttachment")
 		return { palm = source, grip = if grip and grip:IsA("Attachment") then grip.Position else Vector3.zero }
+	end
+	if weapon then
+		local skin = (source or get(model, "Head") or torso).Color
+		local pieces = CameraArms.make(model, view, side, skin)
+		return { palm = pieces.palm, grip = Vector3.new(0, -0.056, 0), source = source, segments = pieces }
 	end
 	-- Mesh outlines vary even when the attachment positions coincide.
 	local part = Instance.new("Part")
@@ -48,7 +54,7 @@ local function limb(model: Model, view: Model?, torso: BasePart, side: string): 
 	return made
 end
 
-function Hands.new(model: Model, view: Model?): State?
+function Hands.new(model: Model, view: Model?, weapon: boolean?): State?
 	local torso = get(model, "UpperTorso") or get(model, "Torso") or get(model, "HumanoidRootPart")
 	if not torso then
 		return nil
@@ -62,9 +68,12 @@ function Hands.new(model: Model, view: Model?): State?
 		rig = rig,
 		classic = classic,
 		torso = torso,
-		right = limb(model, view, torso, "Right"),
-		left = limb(model, view, torso, "Left"),
+		right = limb(model, view, torso, "Right", weapon),
+		left = limb(model, view, torso, "Left", weapon),
 	}
+	if view and weapon then
+		CameraArms.dress(model, view)
+	end
 	if not view then
 		state.connection = RunService.PreSimulation:Connect(function()
 			local r, l = state.r, state.l
@@ -91,6 +100,10 @@ local function preview(arm: Limb, at: CFrame, side: number, handles: boolean, ca
 	if arm.source and arm.source.Parent then
 		arm.palm.Color = arm.source.Color
 	end
+	if camera and arm.segments then
+		CameraArms.pose(arm.segments, camera, at, side)
+		return
+	end
 	local center = at.Position
 	local away = math.clamp((side * center.X - 0.15) * 1.6, 0, 1)
 	local margin = if handles then 0 else math.max(0, arm.palm.Size.X - 0.46) * 0.4
@@ -99,14 +112,6 @@ local function preview(arm: Limb, at: CFrame, side: number, handles: boolean, ca
 	local x = math.clamp(0.46 - side * center.X * 0.17, 0.19, 0.72) * side
 	local axis = Vector3.new(x, -0.85, 0.72).Unit
 	local frame = CFrame.fromMatrix(Vector3.zero, axis:Cross(Vector3.new(0, -1, -1)).Unit, axis)
-	if camera then
-		-- A long barrel can push the camera back. Keep the shoulder outside the view.
-		local length = math.max(3.95, -grip.Z * 1.6 + math.max(0, grip.Y) + 1)
-		arm.palm.Size = Vector3.new(0.64, length, 0.64)
-		arm.grip = Vector3.new(0, -length * 0.5 + 0.22, 0)
-		grip = camera * grip
-		frame = camera.Rotation * frame
-	end
 	arm.palm.CFrame = CFrame.new(grip) * frame * CFrame.new(-arm.grip)
 end
 

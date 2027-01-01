@@ -53,7 +53,7 @@ end
 
 -- Thêm điểm gắn theo danh mục vào các mảnh, và hàn các mảnh vào mảnh đầu (bỏ khi gắn lên người).
 function Spawner.finish(model: Model, entry: ModelEntry, real: boolean)
-	for name, point in entry.points do
+	local function mount(name: string, point: Assets.ModelPoint)
 		local part = model:FindFirstChild(point.piece)
 		if part and part:IsA("BasePart") then
 			local existing = part:FindFirstChild(name)
@@ -64,6 +64,18 @@ function Spawner.finish(model: Model, entry: ModelEntry, real: boolean)
 			attachment.Name = name
 			attachment.CFrame = Spawner.pointCFrame(point)
 			attachment.Parent = part
+		end
+	end
+	if entry.kind == "worn" then
+		for _, piece in entry.pieces do
+			local point = Shape.wornPoint(entry, piece, Catalog.centers[entry.id])
+			if point and piece.bodyPoint then
+				mount(piece.bodyPoint, point)
+			end
+		end
+	else
+		for name, point in entry.points do
+			mount(name, point)
 		end
 	end
 	local primary = model:FindFirstChild(entry.pieces[1].name)
@@ -198,7 +210,13 @@ local function findAttachment(character: Model, partName: string?, name: string)
 		end
 	end
 	for _, item in character:GetDescendants() do
-		if item:IsA("Attachment") and item.Name == name and item.Parent and item.Parent:IsA("BasePart") then
+		if
+			item:IsA("Attachment")
+			and item.Name == name
+			and item.Parent
+			and item.Parent:IsA("BasePart")
+			and item.Parent.Parent == character
+		then
 			return item
 		end
 	end

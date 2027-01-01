@@ -1472,4 +1472,8 @@ index["ĐT6"] = index["dt6"]
 index["ĐT7"] = index["dt7"]
 index["ĐT8"] = index["dt8"]
 index["ĐT9"] = index["dt9"]
+index["GT11"] = index["giap-q7a"]
+index["GT12"] = index["giap-q7b"]
+index["MU11"] = index["mu-q7a"]
+index["MU12"] = index["mu-q7b"]
 return index

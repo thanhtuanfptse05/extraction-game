@@ -4,6 +4,8 @@ Chủ dự án chọn ngày 24/12/2026 trên bảng bốn kiểu và xác nhận
 
 Công cụ: `tools/icons/icon.py` làm icon thẳng từ model `.blend`. Số trong bảng dưới trùng với hằng số ở đầu script; đổi số thì sửa cả hai và chủ dự án duyệt.
 
+Riêng bộ giáp và mũ quân sự D-203 dùng [góc chính diện ngang](../../demos/bang-chung/GD4-giap-mu/qs10-icons.png) với phép chiếu song song. Vẫn theo nét kiểu B. Dựng bằng `tools/models/giap/dong_bo/render.py` từ cùng hình khối với đồ mặc. Quy tắc góc nghiêng của các món khác giữ nguyên.
+
 ## Chất
 
 - Viền tối liền quanh món, dày đều.

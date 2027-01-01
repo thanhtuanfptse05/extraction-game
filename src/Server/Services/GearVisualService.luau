@@ -22,6 +22,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
+local PlayerAppearance = require(script.Parent.PlayerAppearance)
 
 local GearVisualService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
@@ -107,9 +108,19 @@ local function wear(character: Model, folder: Folder, piece: GearVisual.Piece): 
 	end
 	model:SetAttribute("GearSlot", piece.slot)
 	local target = backTarget(piece.anchor)
+	if character:GetAttribute("EnemyId") ~= nil and (piece.slot == "head" or piece.slot == "armor") then
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		local scale = humanoid
+			and humanoid:FindFirstChild(if piece.slot == "head" then "HeadScale" else "BodyWidthScale")
+		if scale and scale:IsA("NumberValue") and scale.Value > 0 then
+			model:ScaleTo(scale.Value)
+		end
+	end
 	model.Parent = folder
 	if not Spawner.attach(model, character, target) then
+		model:Destroy()
 		Log.warn(`Đồ trên người: thiếu điểm gắn cho {piece.item} ({piece.anchor}) trên {character.Name}`)
+		return nil
 	end
 	return model
 end
@@ -153,21 +164,23 @@ local function build(character: Model, pieces: { GearVisual.Piece })
 	folder.Name = FOLDER_NAME
 	local entry: Worn = { pieces = pieces, folder = folder, stopReady = {} }
 	worn[character] = entry
-	folder.Parent = character
-
-	-- Balo trước để biết độ dày, rồi mới đặt điểm súng sau lưng.
-	local backpack: Model? = nil
+	-- Đặt súng ngoài cả tấm giáp lưng và balo. Chỉ công bố sau khi hàn xong.
+	local depth = 0
 	for _, piece in pieces do
-		if piece.anchor == "back" then
-			backpack = wear(character, folder, piece)
+		if not backTarget(piece.anchor) then
+			local model = wear(character, folder, piece)
+			if piece.anchor == "back" or piece.anchor == "body" then
+				depth = math.max(depth, backpackDepth(character, model))
+			end
 		end
 	end
-	placeBackPoints(character, backpackDepth(character, backpack))
+	placeBackPoints(character, depth)
 	for _, piece in pieces do
-		if piece.anchor ~= "back" then
+		if backTarget(piece.anchor) then
 			wear(character, folder, piece)
 		end
 	end
+	folder.Parent = character
 
 	-- Model thật nạp xong sau khi đã hiện khối xám: dựng lại một lần.
 	for _, piece in pieces do
@@ -199,9 +212,10 @@ local function refresh(character: Model, pieces: { GearVisual.Piece })
 end
 
 -- Người chơi: đọc ô trang bị và món đang cầm.
+local ready: { [Model]: boolean } = {}
 local function refreshPlayer(player: Player)
 	local character = player.Character
-	if character == nil or character.Parent == nil then
+	if character == nil or character.Parent == nil or not ready[character] then
 		return
 	end
 	local inv = InventoryService.get(player)
@@ -211,22 +225,53 @@ local function refreshPlayer(player: Player)
 			equipment[slot] = stack.id
 		end
 	end
+	PlayerAppearance.hair(character, equipment.head ~= nil, equipment.armor ~= nil)
 	local held = character:GetAttribute(Attributes.Held)
 	refresh(character, GearVisual.plan(equipment, if type(held) == "string" then held else nil))
 end
 
 local function onCharacter(player: Player, character: Model)
+	if ready[character] ~= nil then
+		return
+	end
+	ready[character] = false
 	character:GetAttributeChangedSignal(Attributes.Held):Connect(function()
 		refreshPlayer(player)
 	end)
+	-- CharacterAdded có thể đến trước các khớp và tóc. Thử lại khi mảnh còn thiếu tới.
+	local function sync()
+		if player.Character ~= character or not character.Parent then
+			return
+		end
+		for point, bone in Assets.BODY_POINTS do
+			local part = character:FindFirstChild(bone)
+			if not part or not part:FindFirstChild(point) then
+				return
+			end
+		end
+		ready[character] = true
+		refreshPlayer(player)
+	end
+	-- CharacterAdded cũng có thể đến khi đã đủ khớp nhưng nhân vật chưa vào Workspace.
 	character.AncestryChanged:Connect(function(_, parent)
 		if parent == nil then
+			ready[character] = nil
 			clear(character)
+		elseif not ready[character] then
+			sync()
 		end
 	end)
-	-- Chờ UpperTorso để có chỗ đặt điểm sau lưng.
-	character:WaitForChild("UpperTorso", 10)
-	refreshPlayer(player)
+	character.DescendantAdded:Connect(function(item)
+		if
+			item:IsA("Accessory")
+			or item.Name == "HairAttachment"
+			or (item.Name == "Handle" and item.Parent and item.Parent:IsA("Accessory"))
+			or (not ready[character] and (Assets.BODY_POINTS[item.Name] or item:IsA("BasePart")))
+		then
+			task.defer(sync)
+		end
+	end)
+	sync()
 end
 
 -- Lính: giáp đang mặc thật (mỗi người lính bốc một bộ lúc sinh ra, D-104). Lính cầm súng trên tay nên không có súng sau lưng.
