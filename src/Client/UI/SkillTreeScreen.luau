@@ -12,6 +12,7 @@ local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local ProgressionConfig = require(ReplicatedStorage.Shared.Config.Progression)
 local Progression = require(ReplicatedStorage.Shared.Util.Progression)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local ScreenDim = require(script.Parent.ScreenDim)
 local Theme = require(script.Parent.Theme)
 
 export type ProgressView = {
@@ -152,6 +153,7 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	backdrop.Active = true
 	backdrop.Parent = gui
 	Theme.freeMouse(backdrop)
+	ScreenDim.cover(backdrop)
 
 	local window = Instance.new("Frame")
 	window.Name = "Window"
@@ -164,11 +166,21 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 
 	local uiScale = Instance.new("UIScale")
 	uiScale.Parent = window
+	local closeHit = Instance.new("TextButton") -- vùng bấm rộng của nút đóng, chỉ dùng trên màn thấp
 	local function rescale()
 		local cam = workspace.CurrentCamera
 		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		local s = math.min((vp.X - 24) / 1080, (vp.Y - 24) / 620)
-		uiScale.Scale = math.clamp(s, 0.52, 1.15)
+		-- Điện thoại: bảng nằm dưới nút menu và chat của Roblox, không thì tiêu đề bị che.
+		local low = vp.Y < 560
+		closeHit.Visible = low
+		gui.ScreenInsets = if low then Enum.ScreenInsets.CoreUISafeInsets else Enum.ScreenInsets.DeviceSafeInsets
+		if low then
+			window.Position = UDim2.new(0.5, 0, 0.5, 3)
+			uiScale.Scale = math.clamp(math.min((vp.X - 24) / 1080, (vp.Y - 64) / 632), 0.4, 1.15)
+			return
+		end
+		window.Position = UDim2.fromScale(0.5, 0.5)
+		uiScale.Scale = math.clamp(math.min((vp.X - 24) / 1080, (vp.Y - 24) / 620), 0.52, 1.15)
 	end
 	rescale()
 	if workspace.CurrentCamera then
@@ -203,6 +215,15 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	closeBtn.Position = UDim2.new(1, -14, 0.5, 0)
 	closeBtn.Size = UDim2.fromOffset(32, 32)
 	closeBtn.Text = "×"
+	-- Vùng bấm rộng hơn nút: trên điện thoại cả bảng thu còn một nửa nên nút chỉ còn 17 điểm ảnh.
+	closeHit.Name = "CloseHit"
+	closeHit.Text = ""
+	closeHit.BackgroundTransparency = 1
+	closeHit.AnchorPoint = Vector2.new(1, 0.5)
+	closeHit.Position = UDim2.fromScale(1, 0.5)
+	closeHit.Size = UDim2.fromOffset(76, 72)
+	closeHit.ZIndex = 20
+	closeHit.Parent = header
 
 	local moneyPill = Instance.new("Frame")
 	moneyPill.AnchorPoint = Vector2.new(1, 0.5)
@@ -654,11 +675,13 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	end)
 
 	local closeCallbacks: { () -> () } = {}
-	closeBtn.Activated:Connect(function()
-		for _, cb in closeCallbacks do
-			cb()
-		end
-	end)
+	for _, target in { closeBtn, closeHit } do
+		target.Activated:Connect(function()
+			for _, cb in closeCallbacks do
+				cb()
+			end
+		end)
+	end
 
 	render = function()
 		local view = currentView

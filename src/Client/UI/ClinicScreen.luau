@@ -1,5 +1,6 @@
 --!strict
 local U = require(script.Parent.UIComponents)
+local TopbarGap = require(script.Parent.TopbarGap)
 -- Giao diện Khu y tế GĐ4.5 (CX-021):
 --   1. Màn hình NPC Chữa trị (Medical Clinic): tick chọn lẻ Máu / từng trạng thái xấu + nút Chọn tất cả + Xác nhận.
 --   2. Thanh trạng thái nằm giường gọn phía dưới (hiện cấp giường, +HP/s, giây tới khi đầy, nút nâng cấp & đứng dậy).
@@ -33,6 +34,10 @@ export type Screen = {
 }
 
 local ClinicScreen = {}
+
+-- Thanh giường đứng trên thanh dùng nhanh (máy tính) và hàng nút súng (điện thoại), px ở UIScale 1.
+local BED_ABOVE_DOCK = 102
+local BED_ABOVE_PADS = 64
 
 local C = {
 	chassis = Color3.fromHex("2C323D"),
@@ -120,7 +125,10 @@ local function button(
 	btn.BackgroundColor3 = base
 	btn.Size = UDim2.fromOffset(0, height)
 	btn.AutomaticSize = Enum.AutomaticSize.None
-	btn.Size = UDim2.fromOffset(if text == Text.get("medical.bed.stand_up") then 100 else 158, height)
+	btn.Size = UDim2.fromOffset(
+		if text == Text.get("medical.bed.stand_up") or text == Text.get("medical.bed.stand_up_touch") then 100 else 158,
+		height
+	)
 	corner(btn, 7)
 	stroke(btn, C.ink, 2)
 
@@ -181,7 +189,7 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 	bedHolder.Name = "BedHud"
 	bedHolder.BackgroundTransparency = 1
 	bedHolder.AnchorPoint = Vector2.new(0.5, 1)
-	bedHolder.Position = UDim2.new(0.5, 0, 1, -22)
+	bedHolder.Position = UDim2.new(0.5, 0, 1, -BED_ABOVE_DOCK)
 	bedHolder.Size = UDim2.fromOffset(0, 0)
 	bedHolder.AutomaticSize = Enum.AutomaticSize.XY
 	bedHolder.Visible = false
@@ -208,6 +216,7 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 			return
 		end
 		local touch = InputMode.touchOnly()
+		bedHolder.Position = UDim2.new(0.5, 0, 1, -(if touch then BED_ABOVE_PADS else BED_ABOVE_DOCK))
 		local tier = Medical.bedStats(bedState.level)
 		local sec = Medical.secondsToFull(bedState.health, bedState.maxHealth, bedState.level)
 		local name = Text.get(tier.nameKey)
@@ -281,7 +290,16 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 				callbacks.upgradeBed
 			)
 		end
-		button(btns, Text.get("medical.bed.stand_up"), C.neuHi, C.neu, C.neuBase, C.textDark, 32, callbacks.standUp)
+		button(
+			btns,
+			Text.get(if touch then "medical.bed.stand_up_touch" else "medical.bed.stand_up"),
+			C.neuHi,
+			C.neu,
+			C.neuBase,
+			C.textDark,
+			32,
+			callbacks.standUp
+		)
 	end
 
 	local function renderClinic()
@@ -318,6 +336,7 @@ function ClinicScreen.create(callbacks: Callbacks): Screen
 			true
 		)
 		title.Size = UDim2.fromScale(0.65, 1)
+		TopbarGap.avoid(title)
 
 		local hRight = Instance.new("Frame")
 		hRight.BackgroundTransparency = 1

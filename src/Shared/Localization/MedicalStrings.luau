@@ -51,6 +51,11 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 		vi = "Đang nằm · {name} · Đã đầy máu",
 	},
 	["medical.bed.stand_up"] = { en = "Stand Up [F]", vi = "Đứng dậy [F]" },
+	["medical.bed.stand_up_touch"] = {
+		en = "Stand Up",
+		vi = "Đứng dậy",
+		context = "Nút dậy khỏi giường trên máy cảm ứng, không kèm phím",
+	},
 	["medical.bed.upgrade"] = { en = "Upgrade Bed → Lv.{level}", vi = "Nâng giường → Cấp {level}" },
 	["medical.bed.upgraded"] = {
 		en = "Bed upgraded to level {level}!",

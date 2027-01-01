@@ -39,6 +39,7 @@ local function attach(model: Model)
 	end
 
 	local bb = Instance.new("BillboardGui")
+	bb.AutoLocalize = false -- chữ đã dịch qua Text.get
 	bb.Name = "EnemyOverhead"
 	bb.Adornee = head
 	bb.AlwaysOnTop = false -- D-088: không bao giờ hiện xuyên vật cản

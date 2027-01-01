@@ -50,6 +50,7 @@ local Art = require(script.Parent.Parent.UI.DevCollectibleIcons)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local Cell = require(script.Parent.Parent.UI.Kit.Cell)
 local DownState = require(script.Parent.Parent.UI.DownState)
+local SeatState = require(script.Parent.Parent.UI.SeatState)
 local HoldPicker = require(script.Parent.Parent.UI.Touch.HoldPicker)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local Style = require(script.Parent.Parent.UI.Kit.Style)
@@ -511,7 +512,7 @@ function TouchController:Start()
 		inspect.setVisible(fight and canUse("inspect"))
 		aim.setVisible(fight and canUse("aim"))
 		reload.setVisible(fight and canUse("reload"))
-		roll.setVisible(not downed and canUse("roll"))
+		roll.setVisible(not downed and not SeatState.isSeated() and canUse("roll"))
 		bag.setVisible(canUse("bag"))
 		bagHolder.Visible = canUse("bag")
 		local lightShown = canUse("light") and not atBase -- bản vẽ 9d: căn cứ không có nút đèn
@@ -528,6 +529,10 @@ function TouchController:Start()
 			-- Bản vẽ GĐ3.1-4: đứng gần đồng đội gục thì nút tương tác thành nút giữ để cứu.
 			interact.setVisible(true)
 			interactChip.set(Text.get("down.hold", { name = reviveName }))
+		elseif SeatState.isSeated() then
+			-- Ngồi ghế giao dịch (D-181): nút tương tác là nút đứng dậy.
+			interact.setVisible(true)
+			interactChip.set(Text.get("trade.seat.stand"))
 		else
 			local prompt = shownPrompt()
 			local lootFocus = canUse("interact") and focusText ~= nil
@@ -538,6 +543,7 @@ function TouchController:Start()
 	DownState.onChanged(function()
 		refreshButtons()
 	end)
+	SeatState.onChanged(refreshButtons)
 	InputActions.onAvailableChanged(function()
 		refreshButtons()
 	end)
@@ -745,6 +751,10 @@ function TouchController:Start()
 			return
 		end
 		if reviveInput ~= nil or DownState.reviveName() then
+			return
+		end
+		if SeatState.isSeated() then
+			SeatState.stand()
 			return
 		end
 		if InputActions.isAvailable("interact") and focusText ~= nil then
@@ -1008,6 +1018,9 @@ function TouchController:Start()
 			not UIState.anyOpen()
 				and not DownState.isDowned()
 				and not (character and character:GetAttribute(Attributes.InspectCode))
+				-- Ngồi ghế hay nằm giường thì không cúi được; thanh giường cũng nằm đúng chỗ này.
+				and not SeatState.isSeated()
+				and not (character and character:GetAttribute(Attributes.Resting) == true)
 				and (InputActions.isAvailable("weapon") or crouching)
 		)
 		crouch.setState(if crouching then "on" else "normal")

@@ -194,7 +194,9 @@ local Remotes: { [string]: RemoteSpec } = {
 	DevItemResult = { direction = "toClient", args = { "result: string" } },
 
 	-- Giao dịch ở Quán rượu (GĐ4.6, CX-022): chỉ chạy ở place căn cứ.
-	TradeJoin = { direction = "toServer", args = { "table: Instance" }, rate = 3 },
+	-- D-181: ngồi xuống một ghế (Seat có tag TradeSeat), đứng dậy.
+	TradeSit = { direction = "toServer", args = { "seat: Instance" }, rate = 3 },
+	TradeStand = { direction = "toServer", args = {}, rate = 3 },
 	TradeAction = {
 		direction = "toServer",
 		args = { "op: string", "arg: any?" },

@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=style.css><style>.room{background:linear-gradient(#5d4a3a,#7a614a 68%,#4b3b2f 68%,#5b4839);border:3px solid #161A22;border-radius:12px;overflow:hidden}.chip{background:#2C323Dee;border:2px solid #151E29;border-radius:9px;color:#F5F5F0;display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:700;font-size:18px;white-space:nowrap;transform:translateX(-50%)}.chip i,.pr i{font-style:normal;background:#fff;color:#111;border:2px solid #161A22;border-radius:6px;min-width:28px;height:28px;line-height:24px;text-align:center;font-weight:800;font-size:16px;display:inline-block;text-shadow:none}.pr{display:flex;gap:8px;align-items:center;color:#fff;font-weight:800;font-size:18px;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 4px #000;white-space:nowrap;transform:translateX(-50%)}.tag{color:#fff;font-weight:700;font-size:14px;text-shadow:0 0 3px #000,0 0 3px #000;transform:translateX(-50%);white-space:nowrap}table{position:absolute;border-collapse:collapse;color:#F5F5F0;font-size:16.5px;line-height:23px}td,th{border-bottom:1px solid #5d6876;padding:8px 12px;text-align:left;vertical-align:top}th{color:#FFD466;font-weight:800}td:first-child{font-weight:700;width:330px}</style>
+<body style="width:1500px;height:1400px"><script>
+const B=(x,y,w,h,c,t='',s='')=>`<div class="${c}" style="left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${h?`height:${h}px;`:''}${s}">${t}</div>`;
+const R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="#161A22" stroke-width="2.5"/>`;
+const G=262; // mặt sàn
+const stool=(x,hi)=>R(x-22,G-44,44,10,hi?'#F4B92A':'#a9743f')+R(x-15,G-34,7,34,'#7d5430')+R(x+8,G-34,7,34,'#7d5430');
+const table=x=>R(x-105,G-82,210,13,'#b9814a')+R(x-88,G-69,12,69,'#8a5d35')+R(x+76,G-69,12,69,'#8a5d35');
+// d: hướng nhìn (1 phải, -1 trái)
+function man(x,d,sit,c,leg){const y=sit?G-44:G-62,m=(a,w)=>d>0?x+a:x-a-w;let s='';
+ if(sit)s+=R(m(-10,46),y-16,46,17,leg,5)+R(m(22,16),y-4,16,48,leg,4);else s+=R(x-14,y,13,62,leg)+R(x+1,y,13,62,leg);
+ s+=R(x-16,y-66,32,sit?54:66,c,5)+(sit?R(m(2,40),y-50,40,12,c,5):R(m(-6,12),y-62,12,52,c,5))+R(x-14,y-99,28,30,'#e6b48c',7)+`<path d="M${x-15} ${y-86}v-8q0-10 10-10h10q10 0 10 10v8z" fill="#3a2a20" stroke="#161A22" stroke-width="2"/>`;return s}
+const room=(x,y,w,h,svg,ui)=>B(x,y,w,h,'room',`<svg width="${w}" height="${h}">${svg}</svg>`+ui);
+const key=(k,t)=>`<i>${k}</i>${t}`;
+let h='<h1 style="left:40px;top:24px">Ghế giao dịch ở quán rượu</h1>';
+const W=690,H=300,C=345;
+const P=[[40,118],[770,118],[40,536],[770,536]];
+const T=['1. Tới gần ghế trống','2. Ngồi một mình: chờ','3. Người thứ hai tới','4. Đủ hai người: bảng mở cho cả hai'];
+T.forEach((t,i)=>h+=`<h2 style="left:${P[i][0]}px;top:${P[i][1]-32}px">${t}</h2>`);
+const cap=(i,t)=>B(P[i][0],P[i][1]+H+8,W,0,'cap',t,'height:auto');
+h+=room(...P[0],W,H,stool(C-155,1)+table(C)+stool(C+155)+man(C-235,1,0,'#4C78B8','#39424f'),B(C-155,160,0,0,'pr',key('F','Ngồi xuống')));
+h+=room(...P[1],W,H,`<path d="M${C-250} 196a100 32 0 0 0 190 8" fill="none" stroke="#FFD466" stroke-width="4" stroke-dasharray="9 7"/><path d="M${C-66} 190l10 12-16 5z" fill="#FFD466"/>`+stool(C-155)+table(C)+stool(C+155)+man(C-155,1,1,'#4C78B8','#39424f'),B(C,18,0,42,'chip','Đang chờ người ngồi đối diện'+key('F','Đứng dậy'))+B(C-200,232,0,0,'tag',''));
+h+=room(...P[2],W,H,stool(C-155)+table(C)+stool(C+155,1)+man(C-155,1,1,'#4C78B8','#39424f')+man(C+245,-1,0,'#B8574C','#4a3f35'),B(C-155,92,0,0,'tag','Minh')+B(C+120,120,0,0,'pr',key('F','Ngồi đối diện Minh')));
+h+=room(...P[3],W,H,stool(C-155)+table(C)+stool(C+155)+man(C-155,1,1,'#4C78B8','#39424f')+man(C+155,-1,1,'#B8574C','#4a3f35'),`<div style="inset:0;background:#151E2988"></div><img src="../../GD4.6-quan-ruou-pc.png" style="position:absolute;left:${C-214}px;top:22px;width:428px;height:256px;object-fit:none;object-position:center;zoom:1;" id=b>`);
+h+=cap(0,'Ghế đang trống và dùng được thì hiện chữ. Cả 6 bàn trong quán đều dùng được.');
+h+=cap(1,'Nhân vật ngồi im, cất súng. Xoay góc nhìn thoải mái. Điện thoại: nút tương tác thành nút <b>Đứng dậy</b>.');
+h+=cap(2,'Người ở ngoài thấy ai đang ngồi chờ. Bàn đủ hai người thì không hiện chữ nữa.');
+h+=cap(3,'Bảng giao dịch giữ nguyên như hiện tại. Đồ, tiền, phí 5%, đếm ngược 5 giây không đổi.');
+const rows=[['Không ngồi được khi','Ghế có người. Đang mở màn khác. Đang chuẩn bị chuyển vào trận. Tài khoản bị Roblox chặn trao đổi. Game hiện một dòng nói lý do, không im lặng.'],
+['Bấm X hoặc Hủy trên bảng','Người bấm đứng dậy. Đồ trên bàn trả về cho cả hai. Người kia vẫn ngồi và quay lại trạng thái 2.'],
+['Giao dịch xong','Hai người vẫn ngồi, bảng trống trở lại để đổi tiếp. Ai muốn đi thì đứng dậy.'],
+['Một người thoát game, rớt mạng, bị đưa vào trận','Giống như đứng dậy: trả đồ, ghế trống, người còn lại ngồi chờ và được báo.'],
+['Đang ngồi thì không được','Đi, chạy, lăn, cúi, rút súng, dùng đồ. Phím đi lại không làm đứng dậy, chỉ F hoặc nút Đứng dậy.'],
+['Đứng dậy','Nhân vật đứng cạnh ghế, đi lại được ngay.']];
+h+=`<h2 style="left:40px;top:926px">Chuyện gì xảy ra khi</h2><table style="left:40px;top:960px;width:1420px">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+h+=B(40,1290,1420,0,'cap','<b>Luật gốc dễ nhớ:</b> hai ghế đối diện đều có người thì bảng mở, một người đứng dậy thì bảng đóng.<br><b>Phần bạn đã nói:</b> ngồi xuống ghế, ngồi im nhưng xoay được góc nhìn, người thứ hai ngồi đối diện thì cả hai hiện bảng.<br><b>Phần mình đề xuất, bạn đổi được:</b> dùng cả 6 bàn; bấm Hủy là đứng dậy; xong thì vẫn ngồi để đổi tiếp; chỉ F mới đứng dậy; hiện tên người đang chờ.','height:auto');
+document.body.innerHTML+=h;
+</script><script>const i=document.getElementById('b');i.style.objectFit='cover';i.style.objectPosition='50% 50%';i.style.borderRadius='8px'</script>

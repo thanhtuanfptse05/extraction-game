@@ -7,6 +7,7 @@ local Net = require(Shared.Util.Net)
 local Text = require(Shared.Util.Text)
 local Places = require(Shared.Config.Places)
 local Travel = require(Shared.Util.Travel)
+local CraftConfig = require(Shared.Config.Crafting)
 local Objects = require(Shared.Data.RoomObjects)
 local Screen = require(script.Parent.Parent.UI.CraftScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -18,11 +19,13 @@ function Controller:Start()
 	end
 	local player = Players.LocalPlayer
 	local current: any = nil
+	local bench: BasePart? = nil -- bàn đang mở; đi xa thì tự đóng
 	local busy = false
 	local repairedAt = -math.huge
 	local screen: any
 	local function close()
 		current = nil
+		bench = nil
 		busy = false
 		screen.hide()
 		UIState.set("craft", false)
@@ -66,6 +69,7 @@ function Controller:Start()
 		if who ~= player or prompt:GetAttribute("RoomPrompt") ~= "craft" or not prompt.Parent or not permitted() then
 			return
 		end
+		bench = if prompt.Parent:IsA("BasePart") then prompt.Parent else nil
 		Net.event("CraftAction"):FireServer("craft", prompt.Parent:GetAttribute("ObjectUid"), "view")
 	end)
 	Net.event("CraftView").OnClientEvent:Connect(function(view)
@@ -80,6 +84,20 @@ function Controller:Start()
 	end)
 	Net.event("RoomState").OnClientEvent:Connect(function(view)
 		if current and (not view or view.owner ~= player.UserId) then
+			close()
+		end
+	end)
+	game:GetService("RunService").Heartbeat:Connect(function()
+		local part = bench
+		if current == nil or current.mode ~= "craft" or part == nil then
+			return
+		end
+		local character = player.Character
+		if
+			character == nil
+			or part.Parent == nil
+			or (character:GetPivot().Position - part.Position).Magnitude > CraftConfig.closeDistance
+		then
 			close()
 		end
 	end)

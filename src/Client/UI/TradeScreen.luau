@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local U = require(script.Parent.UIComponents)
+local TopbarGap = require(script.Parent.TopbarGap)
 local TradeConfig = require(ReplicatedStorage.Shared.Config.Trade)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
@@ -249,6 +250,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			true
 		)
 		title.Size = UDim2.fromScale(0.68, 1)
+		TopbarGap.avoid(title)
 
 		local hRight = Instance.new("Frame")
 		hRight.BackgroundTransparency = 1
@@ -557,9 +559,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		if view.reason == "diff" and (view.diffPct or 0) < 30.005 then
 			pct = ">30"
 		end
-		if view.waiting then
-			bannerText = Text.get("trade.waiting")
-		elseif isOk then
+		if isOk then
 			bannerText = Text.get("trade.diff_ok", { pct = pct })
 		elseif view.reason == "empty" then
 			bannerText = Text.get("trade.need_both")
@@ -570,22 +570,16 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 		end
 
 		local banner = Instance.new("Frame")
-		banner.BackgroundColor3 = if view.waiting then C.tray elseif isOk then C.grnBg else C.redBg
+		banner.BackgroundColor3 = if isOk then C.grnBg else C.redBg
 		banner.BorderSizePixel = 0
 		banner.AnchorPoint = Vector2.new(0, 1)
 		banner.Position = UDim2.new(0, 0, 1, -48)
 		banner.Size = UDim2.new(1, 0, 0, 30)
 		corner(banner, 5)
-		stroke(banner, if view.waiting then C.trayBorder elseif isOk then C.grn else C.red, 1.5)
+		stroke(banner, if isOk then C.grn else C.red, 1.5)
 		pad(banner, 0, 0, 10, 10)
 		banner.Parent = body
-		local bLbl = label(
-			banner,
-			bannerText,
-			14,
-			if view.waiting then C.textDark elseif isOk then C.grnBase else C.redBase,
-			true
-		)
+		local bLbl = label(banner, bannerText, 14, if isOk then C.grnBase else C.redBase, true)
 		bLbl.Size = UDim2.fromScale(1, 1)
 
 		-- Hàng nút đáy: Cancel + Accept / Countdown 5s

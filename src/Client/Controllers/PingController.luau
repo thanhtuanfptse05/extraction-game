@@ -140,6 +140,7 @@ function PingController:Start()
 		anchor.Parent = workspace
 
 		local bb = Instance.new("BillboardGui")
+		bb.AutoLocalize = false -- chữ đã dịch qua Text.get
 		bb.Adornee = anchor
 		bb.AlwaysOnTop = true
 		bb.Size = UDim2.fromOffset(140, 32)

@@ -164,7 +164,11 @@ function StarterService:Start()
 	CollectionService:GetInstanceAddedSignal(NPC_TAG):Connect(addPrompt)
 
 	Net.on("StarterOpen", function(player: Player)
-		if nearNpc(player) then
+		if not nearNpc(player) then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
+		elseif DataService.get(player) == nil or InventoryService.get(player) == nil then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.loading" })
+		else
 			sendView(player)
 		end
 	end)

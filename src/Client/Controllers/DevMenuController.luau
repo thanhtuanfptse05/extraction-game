@@ -65,6 +65,7 @@ end)
 
 local function makeWarning()
 	local layer = Instance.new("ScreenGui")
+	layer.AutoLocalize = false -- chữ đã dịch qua Text.get
 	layer.Name = "DevOverride"
 	layer.ResetOnSpawn = false
 	layer.DisplayOrder = 80

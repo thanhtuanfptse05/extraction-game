@@ -21,6 +21,7 @@ local InputMode = require(script.Parent.Parent.UI.InputMode)
 local U = require(script.Parent.Parent.UI.UIComponents)
 local P = require(script.Parent.Parent.UI.UITheme).Palette
 local Theme = require(script.Parent.Parent.UI.Theme)
+local TopbarGap = require(script.Parent.Parent.UI.TopbarGap)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 local actionKeys: { [string]: string } = {
@@ -155,6 +156,7 @@ function SettingsController:Start()
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Text = ""
 	title.Parent = panel
+	TopbarGap.avoid(title)
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
@@ -514,6 +516,9 @@ function SettingsController:Start()
 		render()
 	end
 
+	UIState.onYield(function()
+		setOpen(false)
+	end)
 	openBtn.Activated:Connect(function()
 		setOpen(not open)
 	end)

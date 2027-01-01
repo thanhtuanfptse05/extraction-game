@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Button = require(script.Parent.Kit.Button)
+local ScrollList = require(script.Parent.ScrollList)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local RoomIcon = require(script.Parent.RoomIcon)
@@ -64,18 +65,25 @@ function ElevatorPanel.create(actions: Actions): Panel
 	panel.instance.AnchorPoint = Vector2.new(0, 0.5)
 	panel.instance.Position = UDim2.new(0, 48, 0.5, 0)
 	panel.instance.Parent = gui
+	panel.content.Visible = false -- bảng này tự xếp danh sách; khung rỗng vẫn chiếm một khe 20
 
+	local area = Instance.new("Frame")
+	area.Name = "ListArea"
+	area.LayoutOrder = 2
+	area.BackgroundTransparency = 1
+	area.Parent = panel.body
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "List"
-	list.LayoutOrder = 2
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	local LIST_OFFSET = Tokens.size.buttonHeight + Tokens.size.buttonLip + 52 -- tiêu đề, nút Đóng, các khe
-	list.Size = UDim2.new(1, 0, 1, -LIST_OFFSET)
+	-- Tiêu đề 30, hai khe 20 của bảng có tiêu đề, nút Đóng và gờ của nó.
+	local LIST_OFFSET = 30 + 20 * 2 + Tokens.size.buttonHeight + Tokens.size.buttonLip
+	area.Size = UDim2.new(1, 0, 1, -LIST_OFFSET)
+	list.Size = UDim2.fromScale(1, 1)
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.ScrollBarThickness = 6
-	list.Parent = panel.body
+	list.Parent = area
+	ScrollList.mark(area, list, 6)
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, ROW_GAP)
@@ -231,7 +239,7 @@ function ElevatorPanel.create(actions: Actions): Panel
 
 	local function clear()
 		for _, child in list:GetChildren() do
-			if not child:IsA("UIListLayout") then
+			if child:IsA("GuiObject") then
 				child:Destroy()
 			end
 		end

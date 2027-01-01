@@ -199,6 +199,11 @@ local function costMul(): number
 	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain * tonic * placeMul
 end
 
+-- Gục, nằm giường hay ngồi ghế giao dịch: không tự di chuyển, không cúi, không lăn.
+local function pinned(): boolean
+	return statusFlag(Attributes.Downed) or statusFlag(Attributes.Resting) or statusFlag(Attributes.Seated)
+end
+
 local function parts(): (Humanoid?, BasePart?)
 	local model = character
 	if model == nil or model.Parent == nil then
@@ -252,7 +257,7 @@ local function toggleCrouch()
 	end
 	if crouching then
 		stand(root)
-	elseif not statusFlag(Attributes.Downed) and not statusFlag(Attributes.Resting) then
+	elseif not pinned() then
 		setCrouching(true)
 	end
 end
@@ -278,7 +283,7 @@ local function roll()
 		return
 	end
 	-- Người gục không lăn (D-101): lực đẩy đặt ở máy này nên phải chặn ở đây, server chỉ chặn phần né đòn.
-	if statusFlag(Attributes.StatusNoRoll) or statusFlag(Attributes.Downed) or spinning then
+	if statusFlag(Attributes.StatusNoRoll) or pinned() or spinning then
 		return
 	end
 	if Stamina.rollReadyIn(os.clock(), lastRoll, Config.rollDuration, Config.rollCooldown) > 0 then
@@ -351,8 +356,8 @@ local function step(dt: number)
 	end
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local still = looting()
-	-- Gục hoặc nằm giường thì thôi ngồi (server cũng tự bỏ thuộc tính khi gục).
-	if crouching and (humanoid.Health <= 0 or statusFlag(Attributes.Downed) or statusFlag(Attributes.Resting)) then
+	-- Gục, nằm giường hay ngồi ghế thì thôi cúi (server cũng tự bỏ thuộc tính).
+	if crouching and (humanoid.Health <= 0 or pinned()) then
 		setCrouching(false)
 	end
 	local wantsSprint = sprintHeld
@@ -362,7 +367,7 @@ local function step(dt: number)
 		and not still
 		and not spinning
 		and not statusFlag(Attributes.StatusNoSprint)
-		and not statusFlag(Attributes.Downed)
+		and not pinned()
 	local wasSprinting = sprinting
 	sprinting = wantsSprint and Stamina.canSprint(stamina)
 	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * costMul(), stamCfg)
@@ -389,8 +394,8 @@ local function step(dt: number)
 	if still then
 		mul = 0
 	end
-	-- Người gục nằm yên, không bò (D-101; DownService đặt thuộc tính Downed).
-	if statusFlag(Attributes.Downed) then
+	-- Người gục nằm yên, không bò (D-101); nằm giường và ngồi ghế cũng đứng yên.
+	if pinned() then
 		mul = 0
 	end
 	humanoid.WalkSpeed = base * mul

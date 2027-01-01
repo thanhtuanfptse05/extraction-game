@@ -64,7 +64,9 @@ local function action(
 	end
 	if mode == "craft" then
 		local part = Room.stationPart(player, target)
-		if not part or (char:GetPivot().Position - part.Position).Magnitude > 12 then
+		if not part or (char:GetPivot().Position - part.Position).Magnitude > Config.closeDistance then
+			Net.event("CraftView"):FireClient(player, nil)
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
 			return
 		end
 	end
@@ -174,6 +176,8 @@ local function action(
 			progress = progress(),
 			accepted = state.mission ~= nil,
 			roomReady = Craft.roomReady(rooms.level, state.level + 1),
+			roomLevel = rooms.level,
+			roomNeeded = Craft.roomNeeded(state.level + 1),
 			message = message,
 			-- Thẻ Sửa của Bàn trang bị: giáp, mũ bị hỏng kèm báo giá, và số tiền đang có (BenchRepairService sửa).
 			repair = if kind == "bench_gear" and mode == "craft"
