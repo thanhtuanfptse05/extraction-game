@@ -57,6 +57,53 @@ local function contiguous(t, list: { any })
 end
 
 return function(t)
+	for _, id in { "item_quest_beacon", "ammo_rifle_t1" } do
+		t.test("07.03: chặn mọi đường cất món nhiệm vụ " .. id, function()
+			local inv = Inventory.new()
+			local ctx = ctxOf(inv)
+			local stack = make(id, if id == "item_quest_beacon" then 1 else 5)
+			if id == "ammo_rifle_t1" then
+				stack.lock = "quest"
+				stack.quest = "q_sample_qitem"
+			end
+			inv.cells[1] = stack
+			inv.safe[1] = make("item_gd4_mn28", 1)
+			t.eq(InventoryMove.move(ctx, "cell", 1, "safe", 2), false)
+			t.eq(InventoryMove.move(ctx, "cell", 1, "safe", nil), false)
+			t.eq(InventoryMove.move(ctx, "safe", 1, "cell", 1), false)
+			t.eq(InventoryMove.split(ctx, "cell", 1, 1, "safe", 2), false)
+			t.eq(InventoryMove.quickMove(ctx, "cell", 1), false)
+			t.eq(inv.cells[1], stack)
+			t.eq(inv.safe[2], nil)
+			inv.cells[1] = nil
+			inv.safe[2] = stack
+			t.eq(#Inventory.validate(inv, defs, BASE, SAFE) > 0, true)
+			local P = require("../src/Shared/Util/Profile")
+			local restored, orphans = P.unpackInventory(P.packInventory(inv), defs)
+			t.eq(restored.safe[2], nil)
+			t.eq(#orphans, 0)
+			t.eq(Inventory.totals(restored)[id], stack.count)
+		end)
+	end
+	t.test("loot NPC: hai người cùng lấy ô đã trống không lấy nhầm món còn lại", function()
+		local first, second = ctxOf(Inventory.new()), ctxOf(Inventory.new())
+		local armor = make("gear_armor_t1", 1)
+		armor.durability = 23
+		local bag = { make("item_parts", 1), armor }
+		first.container, second.container = bag, bag
+		first.containerCells, second.containerCells = 2, 2
+		first.containerTakeOnly, second.containerTakeOnly = true, true
+		t.eq(InventoryMove.take(first, 1), 1)
+		t.eq(InventoryMove.take(second, 1), 0)
+		t.eq(bag[1], nil)
+		t.eq(bag[2], armor)
+		t.ok(not InventoryMove.move(first, "cell", 1, "container", 1))
+		t.eq(InventoryMove.takeAll(second), 1)
+		t.eq(second.inv.equipment.armor.uid, armor.uid)
+		t.eq(second.inv.equipment.armor.durability, 23)
+		t.eq(next(bag), nil)
+	end)
+
 	t.test("kéo vào ô trống: giữ uid, chỗ cũ trống", function()
 		local inv = Inventory.new()
 		local stack = make("item_parts", 1)
@@ -77,8 +124,8 @@ return function(t)
 
 	t.test("kéo đạn lên chồng cùng loại: gộp tới 120, phần thừa ở lại", function()
 		local inv = Inventory.new()
-		inv.cells[1] = make("ammo_rifle_sample", 100)
-		inv.cells[2] = make("ammo_rifle_sample", 50)
+		inv.cells[1] = make("ammo_rifle_t1", 100)
+		inv.cells[2] = make("ammo_rifle_t1", 50)
 		local before = snapshot(inv)
 		t.ok(InventoryMove.move(ctxOf(inv), "cell", 1, "cell", 2))
 		t.eq(inv.cells[2].count, 120)
@@ -90,7 +137,7 @@ return function(t)
 		"đạn khác cấp không gộp mà đổi chỗ (D-020: cùng loại và cùng cấp mới xếp chồng)",
 		function()
 			local inv = Inventory.new()
-			local a, b = make("ammo_rifle_sample", 10), make("ammo_rifle_t3", 10)
+			local a, b = make("ammo_rifle_t1", 10), make("ammo_rifle_t3", 10)
 			inv.cells[1], inv.cells[2] = a, b
 			t.ok(InventoryMove.move(ctxOf(inv), "cell", 1, "cell", 2))
 			t.eq(inv.cells[2], a)
@@ -101,7 +148,7 @@ return function(t)
 
 	t.test("ô trang bị chỉ nhận đúng nhóm đồ", function()
 		local inv = Inventory.new()
-		inv.cells[1] = make("wpn_pistol_sample", 1)
+		inv.cells[1] = make("wpn_glock_17", 1)
 		inv.cells[2] = make("gear_armor_t3", 1)
 		inv.cells[3] = make("gear_helmet_t2", 1)
 		inv.cells[4] = make("gear_headlamp", 1)
@@ -119,7 +166,7 @@ return function(t)
 
 	t.test("hai ô súng như nhau: đổi chỗ súng giữa hai ô", function()
 		local inv = Inventory.new()
-		local a, b = make("wpn_rifle_sample", 1), make("wpn_sniper_sample", 1)
+		local a, b = make("wpn_m4a1", 1), make("wpn_awm", 1)
 		inv.equipment.gun1, inv.equipment.gun2 = a, b
 		t.ok(InventoryMove.move(ctxOf(inv), "equip", "gun1", "equip", "gun2"))
 		t.eq(inv.equipment.gun1, b)
@@ -128,7 +175,7 @@ return function(t)
 
 	t.test("đổi chỗ bị từ chối khi món kia không hợp chỗ cũ", function()
 		local inv = Inventory.new()
-		local gun, ammo = make("wpn_rifle_sample", 1), make("ammo_rifle_sample", 30)
+		local gun, ammo = make("wpn_m4a1", 1), make("ammo_rifle_t1", 30)
 		inv.cells[1] = gun
 		inv.safe[1] = ammo
 		-- Súng không vào được ô an toàn nên không đổi chỗ súng với đạn ở ô an toàn.
@@ -145,7 +192,7 @@ return function(t)
 			inv.cells[2] = make("gear_repair_armor_t2", 1)
 			inv.cells[3] = make("gear_flashlight", 1)
 			inv.cells[4] = make("gear_helmet_t1", 1)
-			inv.cells[5] = make("med_gauze", 1)
+			inv.cells[5] = make("med_ct1", 1)
 			local ctx = ctxOf(inv)
 			t.ok(InventoryMove.move(ctx, "cell", 1, "safe", 1), "một chồng đầy vào một ô (D-058)")
 			t.ok(InventoryMove.move(ctx, "cell", 2, "safe", 2))
@@ -160,7 +207,7 @@ return function(t)
 		"tháo balo: chỉ được khi đồ nằm gọn trong ô không balo, và balo vào ô trong số đó",
 		function()
 			local inv = Inventory.new()
-			inv.equipment.backpack = make("gear_backpack_sample", 1) -- 14 ô thêm
+			inv.equipment.backpack = make("gear_backpack_bl5", 1) -- 14 ô thêm
 			inv.cells[10] = make("item_parts", 1)
 			local ctx = ctxOf(inv)
 			t.ok(not InventoryMove.move(ctx, "equip", "backpack", "cell", 1), "còn đồ ở ô 10")
@@ -169,28 +216,28 @@ return function(t)
 			t.ok(not InventoryMove.move(ctx, "equip", "backpack", "cell", 8), "ô 8 ngoài 6 ô không balo")
 			t.ok(InventoryMove.move(ctx, "equip", "backpack", "cell", 3))
 			t.eq(inv.equipment.backpack, nil)
-			t.eq(inv.cells[3].id, "gear_backpack_sample")
+			t.eq(inv.cells[3].id, "gear_backpack_bl5")
 		end
 	)
 
 	t.test("đổi sang balo nhỏ hơn: từ chối nếu đồ không vừa", function()
 		local inv = Inventory.new()
-		inv.equipment.backpack = make("gear_backpack_large", 1) -- 20 ô thêm, tổng 26
-		inv.cells[1] = make("gear_backpack_small", 1) -- 8 ô thêm, tổng 14
+		inv.equipment.backpack = make("gear_backpack_bl8", 1) -- 20 ô thêm, tổng 26
+		inv.cells[1] = make("gear_backpack_bl1", 1) -- 8 ô thêm, tổng 14
 		inv.cells[20] = make("item_parts", 1)
 		local ctx = ctxOf(inv)
 		t.ok(not InventoryMove.move(ctx, "cell", 1, "equip", "backpack"))
 		t.ok(InventoryMove.move(ctx, "cell", 20, "cell", 2))
 		t.ok(InventoryMove.move(ctx, "cell", 1, "equip", "backpack"))
-		t.eq(inv.equipment.backpack.id, "gear_backpack_small")
-		t.eq(inv.cells[1].id, "gear_backpack_large")
+		t.eq(inv.equipment.backpack.id, "gear_backpack_bl1")
+		t.eq(inv.cells[1].id, "gear_backpack_bl8")
 	end)
 
 	t.test(
 		"kéo giữa túi và vật đang mở: vật chứa luôn là mảng liền, tổng không đổi",
 		function()
 			local inv = Inventory.new()
-			local crate = { make("item_old_watch", 1), make("ammo_smg_t1", 40), make("med_splint", 1) }
+			local crate = { make("item_old_watch", 1), make("ammo_smg_t1", 40), make("med_ct2", 1) }
 			inv.cells[1] = make("item_parts", 1)
 			inv.cells[2] = make("ammo_smg_t1", 100)
 			local before = snapshot(inv, crate)
@@ -214,7 +261,7 @@ return function(t)
 
 	t.test("tách chồng: số tự chọn, chồng mới có uid mới, tổng không đổi", function()
 		local inv = Inventory.new()
-		inv.cells[1] = make("ammo_rifle_sample", 90)
+		inv.cells[1] = make("ammo_rifle_t1", 90)
 		local ctx = ctxOf(inv)
 		local before = snapshot(inv)
 		t.ok(not InventoryMove.split(ctx, "cell", 1, 90), "tách hết là không tách")
@@ -250,9 +297,9 @@ return function(t)
 		"tách thẳng vào ô chỉ định (Ctrl + kéo): ô trống, gộp cùng loại, từ chối chỗ sai",
 		function()
 			local inv = Inventory.new()
-			inv.cells[1] = make("ammo_rifle_sample", 90)
-			inv.cells[3] = make("ammo_rifle_sample", 50)
-			inv.cells[4] = make("med_bandage", 1)
+			inv.cells[1] = make("ammo_rifle_t1", 90)
+			inv.cells[3] = make("ammo_rifle_t1", 50)
+			inv.cells[4] = make("med_ct4", 1)
 			local crate = { make("item_bone", 1) }
 			local ctx = ctxOf(inv, crate)
 			local before = snapshot(inv, crate)
@@ -262,7 +309,7 @@ return function(t)
 			t.ok(inv.cells[5].uid ~= inv.cells[1].uid)
 			t.ok(InventoryMove.split(ctx, "cell", 1, 10, "cell", 3), "gộp vào chồng cùng loại")
 			t.eq(inv.cells[3].count, 60)
-			local limit = defs.ammo_rifle_sample.stack
+			local limit = defs.ammo_rifle_t1.stack
 			t.ok(not InventoryMove.split(ctx, "cell", 1, limit, "cell", 3), "vượt giới hạn chồng")
 			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "cell", 4), "ô có món khác")
 			t.ok(not InventoryMove.split(ctx, "cell", 1, 5, "cell", 1), "chính ô đó")
@@ -286,11 +333,11 @@ return function(t)
 		function()
 			local inv = Inventory.new()
 			inv.cells[1] = make("ammo_pistol_t1", 100)
-			local crate = { make("wpn_pistol_sample", 1), make("ammo_pistol_t1", 50) }
+			local crate = { make("wpn_glock_17", 1), make("ammo_pistol_t1", 50) }
 			local ctx = ctxOf(inv, crate)
 			local before = snapshot(inv, crate)
 			t.ok(InventoryMove.quickMove(ctx, "container", 1))
-			t.eq(inv.equipment.gun1.id, "wpn_pistol_sample")
+			t.eq(inv.equipment.gun1.id, "wpn_glock_17")
 			t.ok(InventoryMove.quickMove(ctx, "container", 1))
 			t.eq(inv.cells[1].count, 120)
 			t.eq(inv.cells[2].count, 30)
@@ -339,27 +386,27 @@ return function(t)
 		t.eq(inv.cells[1].id, "gear_armor_t2")
 	end)
 
-	t.test("ngẫu nhiên 2000 thao tác: không mất, không nhân đôi, túi luôn hợp lệ", function()
+	t.test("ngẫu nhiên 3000 thao tác: không mất, không nhân đôi, túi luôn hợp lệ", function()
 		local inv = Inventory.new()
-		inv.equipment.backpack = make("gear_backpack_sample", 1)
+		inv.equipment.backpack = make("gear_backpack_bl5", 1)
 		local pool = {
-			"ammo_rifle_sample",
+			"ammo_rifle_t1",
 			"ammo_rifle_t3",
-			"wpn_smg_sample",
+			"wpn_mp5",
 			"gear_armor_t2",
 			"gear_helmet_t1",
-			"gear_backpack_small",
-			"med_gauze",
+			"gear_backpack_bl1",
+			"med_ct1",
 			"item_parts",
 			"gear_flashlight",
-			"gear_rig_light",
-			"gear_rig_heavy",
-			"item_energy_drink",
+			"gear_rig_tn1a",
+			"gear_rig_tn5a",
+			"item_nu6",
 		}
 		local crate = {}
 		for index, id in pool do
-			table.insert(crate, make(id, if defs[id].stack > 1 then 70 else 1))
-			inv.cells[index] = make(id, if defs[id].stack > 1 then 90 else 1)
+			table.insert(crate, make(id, math.min(defs[id].stack, 70)))
+			inv.cells[index] = make(id, math.min(defs[id].stack, 90))
 		end
 		local before = snapshot(inv, crate)
 		local places = { "cell", "safe", "equip", "quick", "container" }
@@ -394,7 +441,7 @@ return function(t)
 			local pick = list[rand(#list)]
 			return pick[1], pick[2]
 		end
-		for _ = 1, 2000 do
+		for _ = 1, 3000 do
 			local ctx = ctxOf(inv, if rand(4) == 1 then nil else crate)
 			local action = rand(3)
 			local from, fromKey = occupied()
@@ -422,7 +469,7 @@ return function(t)
 			contiguous(t, crate)
 		end
 		t.ok(done > 500, `quá ít thao tác thành công ({done}), phép thử không đủ mạnh`)
-		sameTotals(t, before, snapshot(inv, crate), "sau 2000 thao tác")
+		sameTotals(t, before, snapshot(inv, crate), "sau 3000 thao tác")
 		uniqueUids(t, inv, crate)
 	end)
 end

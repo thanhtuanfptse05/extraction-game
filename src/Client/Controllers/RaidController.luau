@@ -38,6 +38,7 @@ local function readSummary(value: any): Types.RaidSummary?
 	return {
 		outcome = value.outcome,
 		kills = value.kills,
+		pvpKills = if type(value.pvpKills) == "number" then value.pvpKills else nil,
 		value = value.value,
 		duration = value.duration,
 		xp = if type(value.xp) == "number" then value.xp else nil,

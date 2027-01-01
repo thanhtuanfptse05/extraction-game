@@ -137,7 +137,13 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 			local row = DevBits.row("Use", 1, 10, false, header)
 			row.Size = UDim2.fromScale(0, 0)
 			row.AutomaticSize = Enum.AutomaticSize.XY
-			Label.create({ name = "Text", style = "small", key = "tune.use_tuned", color = DIM, parent = row }).instance.LayoutOrder =
+			Label.create({
+				name = "Text",
+				style = "small",
+				key = "tune.use_tuned",
+				color = Color3.fromHex(Tokens.color.white),
+				parent = row,
+			}).instance.LayoutOrder =
 				1
 			switch(2, row)
 		end
@@ -189,14 +195,20 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 			local stroke = Instance.new("UIStroke")
 			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			stroke.Parent = cell
-			local image = Spawner.icon(id)
+			local Art = require(script.Parent.DevCollectibleIcons)
+			local art = Art.forItem(id, true)
+			local image = if art then "" else Spawner.icon(id)
 			if image then
 				local picture = Instance.new("ImageLabel")
 				picture.BackgroundTransparency = 1
 				picture.Size = UDim2.new(1, -14, 0, 36)
 				picture.Position = UDim2.fromOffset(7, 4)
 				picture.ScaleType = Enum.ScaleType.Fit
-				picture.Image = image
+				if art then
+					Art.display(picture, art)
+				else
+					picture.Image = image
+				end
 				picture.Parent = cell
 			end
 			local label = Label.create({
@@ -394,7 +406,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 	exportBox.ClipsDescendants = true
 	exportBox.TextXAlignment = Enum.TextXAlignment.Left
 	exportBox.TextYAlignment = Enum.TextYAlignment.Top
-	exportBox.Font = Enum.Font.Code
+	exportBox.Font = Enum.Font.BuilderSansBold
 	exportBox.TextSize = 14
 	exportBox.TextColor3 = Color3.fromHex(Tokens.color.cellText)
 	exportBox.Text = "" -- đoạn số cho người ghi vào repo, đặt lúc bấm Xuất số
@@ -449,7 +461,7 @@ function GunTuningPanel.build(host: DevMenu.Host, actions: Actions, getView: () 
 		undo.Name = "Button"
 		undo.Size = UDim2.fromScale(1, 1)
 		undo.BackgroundTransparency = 1
-		undo.Font = Enum.Font.SourceSans
+		undo.Font = Enum.Font.BuilderSansBold
 		undo.TextSize = 20
 		undo.Text = "🔄" -- i18n-ignore: ký tự icon tạm, trả dòng này về gốc
 		undo.Parent = undoHolder

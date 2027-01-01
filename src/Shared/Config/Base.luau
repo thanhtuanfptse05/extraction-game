@@ -82,6 +82,7 @@ local Base = {
 				{ id = "gear", nameKey = "npc.gear", at = { x = 70, z = 0 } },
 				{ id = "supplies", nameKey = "npc.supplies", at = { x = 70, z = 14 } },
 				{ id = "materials", nameKey = "npc.materials", at = { x = 40, z = -14 } },
+				{ id = "buyer", nameKey = "npc.buyer", at = { x = 40, z = 0 } },
 				{ id = "event", nameKey = "npc.event", at = { x = 40, z = 14 } },
 			},
 		},
@@ -98,6 +99,11 @@ local Base = {
 					nameKey = "npc.starter",
 					at = { x = -8, z = -68 },
 					tag = BaseMarkers.Tags.StarterNpc,
+				},
+				{
+					id = "quest_board",
+					nameKey = "npc.quest_board",
+					at = { x = 8, z = -68 },
 				},
 			},
 		},
@@ -131,6 +137,7 @@ local Base = {
 			-- Chủ quán rượu giải thích cách giao dịch và phí, không bán hàng (D-018). Bàn trao đổi là GĐ4.6.
 			npcs = {
 				{ id = "tavern_keeper", nameKey = "npc.tavern_keeper", at = { x = -50, z = -111 } },
+				{ id = "trade_table", nameKey = "npc.trade_table", at = { x = -50, z = -98 } },
 			},
 		},
 		{

@@ -22,8 +22,11 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
-local Config = require(ReplicatedStorage.Shared.Config.Room)
+local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
+local BuildRoomScreen = require(script.Parent.Parent.UI.BuildRoomScreen)
 local ArrangeScreen = require(script.Parent.Parent.UI.ArrangeScreen)
 local ElevatorPanel = require(script.Parent.Parent.UI.ElevatorPanel)
 local RoomHud = require(script.Parent.Parent.UI.RoomHud)
@@ -114,6 +117,9 @@ local function label(prompt: ProximityPrompt)
 	elseif kind == "door" then
 		prompt.ActionText = Text.get(if mine then "room.prompt.elevator" else "room.prompt.to_lobby")
 		prompt.Enabled = not elevator.isOpen()
+	elseif kind == "craft" then
+		prompt.ActionText = Text.get("craft.interact")
+		prompt.Enabled = mine and not resting and not arrange.isOpen()
 	elseif kind == "bed" then
 		prompt.ActionText = Text.get("room.prompt.rest")
 		prompt.Enabled = mine and not resting and not arrange.isOpen()
@@ -188,6 +194,9 @@ local function setArranging(on: boolean)
 		end
 		closeElevator()
 		arrange.show(roomState)
+		if not arrange.isOpen() then
+			return
+		end
 		if ctl then
 			ctl:Disable()
 		end
@@ -225,7 +234,7 @@ end
 
 local function watchCharacter(character: Model)
 	resting = false
-	hud.setResting(nil)
+
 	labelAll()
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if humanoid == nil or not humanoid:IsA("Humanoid") then
@@ -233,15 +242,11 @@ local function watchCharacter(character: Model)
 	end
 	local function refresh()
 		resting = character:GetAttribute(Attributes.Resting) == true
-		local max = math.max(humanoid.MaxHealth, 1)
-		hud.setResting(if resting then humanoid.Health / max else nil)
 		labelAll()
 	end
 	character:GetAttributeChangedSignal(Attributes.Resting):Connect(refresh)
-	humanoid.HealthChanged:Connect(function()
-		if resting then
-			refresh()
-		end
+	humanoid.Died:Connect(function()
+		setArranging(false)
 	end)
 	refresh()
 end
@@ -250,7 +255,10 @@ function RoomController:Start()
 	-- D-100: nằm giường thì thể lực hồi thêm (máu hồi ở server, RoomService).
 	RunService.Heartbeat:Connect(function(dt: number)
 		if resting then
-			MovementController.addStamina(Config.bedStaminaPerSecond * dt)
+			local c = player.Character
+			MovementController.addStamina(
+				Medical.bedStats(if c then (c:GetAttribute("BedLevel") :: number?) or 1 else 1).staminaPerSecond * dt
+			)
 		end
 	end)
 	elevator = ElevatorPanel.create({
@@ -266,20 +274,31 @@ function RoomController:Start()
 		end,
 		close = closeElevator,
 	})
-	arrange = ArrangeScreen.create({
+	local arrangeActions = {
 		move = function(uid: string, x: number, y: number, turn: number)
 			Net.event("RoomMoveObject"):FireServer(uid, x, y, turn)
 		end,
 		done = function()
 			setArranging(false)
 		end,
-	})
+	}
+	if Travel.isDev(Places, game.PlaceId, RunService:IsStudio()) then
+		arrange = BuildRoomScreen.create({
+			move = arrangeActions.move,
+			done = arrangeActions.done,
+			upgrade = function(uid)
+				Net.event("CraftAction"):FireServer("upgrade", uid, "view")
+			end,
+			build = function(kind, x, y, turn)
+				Net.event("RoomBuildStation"):FireServer(kind, x, y, turn)
+			end,
+		}) :: any -- cùng giao diện với ArrangeScreen.Screen; kiểu Room của màn này có thêm cấp bàn
+	else
+		arrange = ArrangeScreen.create(arrangeActions)
+	end
 	hud = RoomHud.create({
 		arrange = function()
 			setArranging(true)
-		end,
-		standUp = function()
-			Net.event("BedRest"):FireServer(false)
 		end,
 	})
 
@@ -337,7 +356,7 @@ function RoomController:Start()
 			return
 		end
 		local key = input.KeyCode
-		if key == Enum.KeyCode.B then
+		if key == Enum.KeyCode.B and not UIState.anyOpenExcept({ "arrange", "elevator" }) then
 			setArranging(not arrange.isOpen())
 		elseif key == Enum.KeyCode.R and arrange.isOpen() then
 			arrange.rotate()
@@ -345,6 +364,7 @@ function RoomController:Start()
 	end)
 	-- Esc mở menu Roblox, game không nhận được phím: đóng bảng thang máy khi menu mở.
 	GuiService.MenuOpened:Connect(function()
+		setArranging(false)
 		if elevator.isOpen() then
 			closeElevator()
 		end

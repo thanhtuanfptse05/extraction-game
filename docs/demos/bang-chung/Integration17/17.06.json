@@ -1,0 +1,441 @@
+{
+ "beforeLoop": {
+  "profile": {
+   "stats": {
+    "extracted": 0,
+    "died": 0
+   },
+   "chests": [],
+   "money": 9870,
+   "body": {
+    "equipment": {
+     "armor": {
+      "durability": 50,
+      "id": "gear_armor_t1",
+      "maxDurability": 50,
+      "uid": "test1",
+      "count": 1
+     }
+    },
+    "quick": [],
+    "safe": [],
+    "cells": []
+   },
+   "orphans": [],
+   "room": {
+    "objects": [],
+    "level": 1
+   },
+   "version": 4,
+   "progress": {
+    "skills": [],
+    "level": 1,
+    "xp": 0,
+    "skillPoints": 0
+   },
+   "inRaid": false,
+   "starter": {
+    "claim": false
+   },
+   "quests": {
+    "done": {
+     "q_start_01": true
+    },
+    "pinned": "q_start_02",
+    "active": {
+     "q_start_02": {
+      "counts": [],
+      "acceptedAt": 1798782060
+     }
+    }
+   },
+   "mailbox": []
+  },
+  "log": [
+   {
+    "balance": 9870,
+    "action": "buy",
+    "outcome": "ok"
+   },
+   {
+    "balance": 9870,
+    "action": "accept_q_start_02",
+    "outcome": "ok"
+   }
+  ],
+  "price": 130
+ },
+ "drop17": {
+  "armor": "test1",
+  "ids": {
+   "item_fabric": "1ee5c0fd8c0e4e7c82afb3f1ce9e8782",
+   "item_gd4_mn25": "b4144df6a8b846cfb14764cc9e0c61e4"
+  },
+  "status": "in_raid",
+  "money": 9870,
+  "quest": true,
+  "names": [
+   [
+    "DropChest",
+    "Part"
+   ]
+  ]
+ },
+ "pickup17": {
+  "items": {
+   "item_fabric": 1,
+   "gear_armor_t1": 1,
+   "item_gd4_mn25": 1
+  },
+  "moved": true,
+  "started": {
+   "gear_armor_t1": 1
+  }
+ },
+ "out17": {
+  "status": "extracted",
+  "items": {
+   "item_fabric": 1,
+   "gear_armor_t1": 1,
+   "item_gd4_mn25": 1
+  },
+  "profile": {
+   "stats": {
+    "extracted": 1,
+    "died": 0
+   },
+   "relief": {
+    "recent": [
+     {
+      "id": "64c2b8debffb4aa6a076d538de01f725",
+      "score": -3,
+      "profit": 3960
+     }
+    ],
+    "raids": 1,
+    "pending": "64c2b8debffb4aa6a076d538de01f725",
+    "wins": 1
+   },
+   "progress": {
+    "skillPoints": 0,
+    "skills": [],
+    "xp": 150,
+    "level": 1
+   },
+   "vitals": {
+    "thirst": 95.6,
+    "health": 100,
+    "hunger": 97.1
+   },
+   "body": {
+    "equipment": {
+     "armor": {
+      "durability": 50,
+      "id": "gear_armor_t1",
+      "maxDurability": 50,
+      "uid": "test1",
+      "count": 1
+     }
+    },
+    "quick": [],
+    "safe": [],
+    "cells": {
+     "1": {
+      "id": "item_fabric",
+      "uid": "1ee5c0fd8c0e4e7c82afb3f1ce9e8782",
+      "count": 1
+     },
+     "2": {
+      "id": "item_gd4_mn25",
+      "uid": "b4144df6a8b846cfb14764cc9e0c61e4",
+      "count": 1
+     }
+    }
+   },
+   "arrival": "carpark",
+   "settings": {
+    "volumeUi": 0.8,
+    "sensitivity": 1,
+    "aimSensitivity": 0.7,
+    "aimAssist": true,
+    "keybinds": [],
+    "hud": [],
+    "volumeMusic": 0.5,
+    "showSoundCompass": true,
+    "showDamageIndicator": true,
+    "showDamageNumbers": true,
+    "volumeAmbient": 0.75,
+    "volumeSfx": 0.85,
+    "language": "en"
+   },
+   "starter": {
+    "claim": false
+   },
+   "chests": [],
+   "orphans": [],
+   "room": {
+    "objects": [],
+    "level": 1
+   },
+   "version": 4,
+   "inRaid": false,
+   "lastRaid": "extracted",
+   "money": 9870,
+   "quests": {
+    "done": {
+     "q_start_01": true
+    },
+    "pinned": "q_start_02",
+    "active": {
+     "q_start_02": {
+      "counts": {
+       "extract_once": 1
+      },
+      "acceptedAt": 1798782060
+     }
+    }
+   },
+   "mailbox": []
+  }
+ },
+ "post17": {
+  "profile": {
+   "stats": {
+    "extracted": 1,
+    "died": 0
+   },
+   "relief": {
+    "recent": [
+     {
+      "id": "64c2b8debffb4aa6a076d538de01f725",
+      "score": -3,
+      "profit": 3960
+     }
+    ],
+    "raids": 1,
+    "pending": "64c2b8debffb4aa6a076d538de01f725",
+    "wins": 1
+   },
+   "progress": {
+    "xp": 50,
+    "level": 2,
+    "skillPoints": 1,
+    "skills": []
+   },
+   "vitals": {
+    "health": 100,
+    "hunger": 97.1,
+    "thirst": 95.6
+   },
+   "body": {
+    "equipment": {
+     "armor": {
+      "durability": 50,
+      "uid": "test1",
+      "count": 1,
+      "id": "gear_armor_t1",
+      "maxDurability": 50
+     }
+    },
+    "cells": {
+     "1": {
+      "durability": 50,
+      "uid": "test3",
+      "count": 1,
+      "id": "med_ct1",
+      "maxDurability": 50
+     },
+     "3": {
+      "durability": 50,
+      "uid": "test2",
+      "count": 1,
+      "id": "med_ct4",
+      "maxDurability": 50
+     }
+    },
+    "quick": [],
+    "safe": []
+   },
+   "arrival": "carpark",
+   "settings": {
+    "volumeUi": 0.8,
+    "sensitivity": 1,
+    "aimSensitivity": 0.7,
+    "aimAssist": true,
+    "keybinds": [],
+    "showSoundCompass": true,
+    "hud": [],
+    "volumeMusic": 0.5,
+    "showDamageIndicator": true,
+    "showDamageNumbers": true,
+    "volumeAmbient": 0.75,
+    "language": "en",
+    "volumeSfx": 0.85
+   },
+   "starter": {
+    "claim": false
+   },
+   "chests": [],
+   "orphans": [],
+   "pendingSale": [],
+   "room": {
+    "objects": [],
+    "level": 2
+   },
+   "version": 4,
+   "inRaid": false,
+   "lastRaid": "extracted",
+   "money": 9120,
+   "quests": {
+    "active": [],
+    "done": {
+     "q_start_02": true,
+     "q_start_01": true
+    }
+   },
+   "mailbox": []
+  },
+  "log": [
+   {
+    "balance": 10170,
+    "action": "claim_q_start_02",
+    "outcome": "ok"
+   },
+   {
+    "balance": 10170,
+    "action": "claim_q_start_02",
+    "outcome": "aborted"
+   },
+   {
+    "balance": 14120,
+    "action": "sell",
+    "outcome": "ok"
+   },
+   {
+    "balance": 14120,
+    "action": "sell_replay",
+    "outcome": "aborted"
+   },
+   {
+    "balance": 14120,
+    "action": "craft",
+    "outcome": "ok"
+   },
+   {
+    "balance": 14120,
+    "action": "craft_replay",
+    "outcome": "aborted"
+   },
+   {
+    "balance": 9120,
+    "action": "upgrade",
+    "outcome": "ok"
+   }
+  ],
+  "cost": 5000,
+  "quote": 3950,
+  "counts": {
+   "gear_armor_t1": 1,
+   "med_ct1": 1,
+   "med_ct4": 1
+  }
+ },
+ "returned17": {
+  "status": "in_raid",
+  "items": {
+   "gear_armor_t1": 1,
+   "med_ct1": 1,
+   "med_ct4": 1
+  },
+  "profile": {
+   "stats": {
+    "extracted": 1,
+    "died": 0
+   },
+   "relief": {
+    "recent": [
+     {
+      "id": "64c2b8debffb4aa6a076d538de01f725",
+      "score": -3,
+      "profit": 3960
+     }
+    ],
+    "raids": 1,
+    "wins": 1
+   },
+   "progress": {
+    "skills": [],
+    "level": 2,
+    "xp": 50,
+    "skillPoints": 1
+   },
+   "body": {
+    "equipment": {
+     "armor": {
+      "durability": 50,
+      "id": "gear_armor_t1",
+      "maxDurability": 50,
+      "uid": "test1",
+      "count": 1
+     }
+    },
+    "quick": [],
+    "safe": [],
+    "cells": {
+     "1": {
+      "durability": 50,
+      "id": "med_ct1",
+      "maxDurability": 50,
+      "uid": "test3",
+      "count": 1
+     },
+     "3": {
+      "durability": 50,
+      "id": "med_ct4",
+      "maxDurability": 50,
+      "uid": "test2",
+      "count": 1
+     }
+    }
+   },
+   "arrival": "carpark",
+   "settings": {
+    "volumeUi": 0.8,
+    "sensitivity": 1,
+    "aimSensitivity": 0.7,
+    "aimAssist": true,
+    "keybinds": [],
+    "hud": [],
+    "volumeMusic": 0.5,
+    "showSoundCompass": true,
+    "showDamageIndicator": true,
+    "showDamageNumbers": true,
+    "volumeAmbient": 0.75,
+    "volumeSfx": 0.85,
+    "language": "en"
+   },
+   "starter": {
+    "claim": false
+   },
+   "chests": [],
+   "orphans": [],
+   "pendingSale": [],
+   "room": {
+    "objects": [],
+    "level": 2
+   },
+   "version": 4,
+   "inRaid": true,
+   "lastRaid": "extracted",
+   "money": 9120,
+   "quests": {
+    "done": {
+     "q_start_02": true,
+     "q_start_01": true
+    },
+    "active": []
+   },
+   "mailbox": []
+  }
+ }
+}

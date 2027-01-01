@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>15.03 · Thẻ món và Inspect</title>
+<style>
+@font-face{font-family:Builder;src:local("Builder Sans Bold"),local("BuilderSans-Bold");font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;background:#171c24;color:white;font:700 15px Builder,Arial,sans-serif}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:16px;align-items:center}
+nav b{margin-right:12px}
+button{font:inherit;color:#191e26;cursor:pointer;border-radius:7px;background:#faf9f6;border:2px solid #191e26;box-shadow:inset 0 -4px #c8c7c0,inset 0 2px white;min-height:38px;padding:0 12px}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true],.gold{background:#f5ba28;box-shadow:inset 0 -4px #c98e16,inset 0 2px #ffe184}
+.red{background:#cd3b3b;color:white;box-shadow:inset 0 -4px #90242c,inset 0 2px #ff7373}
+#frame{margin:auto;overflow:hidden}
+#scene{background-size:100% 100%;position:relative;transform-origin:0 0}
+#scene:before{content:"";position:absolute;inset:0;background:#12192555}
+#scene.hud:before{display:none}
+#card{position:absolute;width:340px;padding:5px;border-radius:11px;background:#2c323d;border:2px solid #151e29;box-shadow:0 4px 10px #0008,inset 0 0 0 2px #54606f}
+#card:before{content:"";position:absolute;background:#2c323d;width:18px;height:18px;left:-10px;top:var(--tip);transform:rotate(45deg);border:solid #151e29;border-width:0 0 2px 2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 8px 10px;gap:8px;font-size:19px;position:relative}
+header button{width:34px;min-height:33px;padding:0;flex:none}
+#card:after{content:"";position:absolute;top:0;right:44px;width:89px;height:8px;background:#171e28;clip-path:polygon(0 0,100% 0,91% 100%,9% 100%)}
+header:before{z-index:2;content:"";position:absolute;top:-4px;right:58px;width:51px;height:5px;background:repeating-linear-gradient(120deg,#f6bb29 0 6px,transparent 6px 11px);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+article{position:relative;background:#f2efe7;border-radius:6px;color:#191e26;padding:10px;border:2px solid #191e26}
+section{display:flex;align-items:center;gap:12px;background:#dfdcd2;border-radius:6px;padding:8px;box-shadow:inset 0 0 0 2px #bdb8aa}
+img{object-fit:contain}
+section img{width:109px;height:85px}
+section>div{flex:1}section img{mix-blend-mode:multiply}
+small{display:block;color:#535b69;margin-bottom:6px;font-size:14px}
+dl{margin:8px 0 13px}
+dl div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #c7c2b9}
+dd{margin:0}
+dt{color:#535b69}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+footer button{height:44px}
+footer button:first-child:nth-last-child(odd){grid-column:span 2}
+.eye{vertical-align:middle;margin-right:6px}
+.slot{border:3px solid #f05d23;background:#fff;border-radius:7px;position:absolute;padding:2px}
+.mobile #card{width:286px;font-size:14px}
+.mobile header{font-size:16px}
+.mobile section img{width:94px;height:60px}
+.mobile footer{margin-top:9px;gap:5px}
+.mobile footer button{padding:0 3px}
+.mobile article{padding:7px}
+.mobile dl{display:none}
+#inspect{display:flex;justify-content:center;align-items:center;position:absolute;left:579px;top:169px;background:#242d3dbb;border:3px solid #ffffff88;border-radius:50%;width:50px;height:50px;color:white;box-shadow:none}
+#inspect svg{margin:0;flex:none}
+p{max-width:1000px;line-height:1.6;padding:0 15px;margin:18px auto;color:#ced5df}
+</style>
+<nav><b>CX-073 · Bản vẽ</b><button id="device">Mobile</button><button id="language">EN</button>
+<button data-view="gun">Súng</button><button data-view="rare">Sưu tầm 7</button><button data-view="water">Món thường</button><button data-view="hud">HUD Mobile</button></nav>
+<div id="frame"><div id="scene"></div></div><p id="note"></p>
+<script>
+let mobile=true,vi=false,view="gun"
+const eye='<svg class="eye" width="22" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M1 10Q12 -5 23 10Q12 25 1 10Z"/><circle cx="12" cy="10" r="3.6"/></svg>'
+const bg="../../../demos/bang-chung/GD4-15.03-UI/"
+const tr=(a,b)=>vi?b:a
+const scene=document.querySelector("#scene"),wrap=document.querySelector("#frame")
+function draw(){
+ const hud=view==="hud",m=hud||mobile,g=view==="gun",r=view==="rare"
+ const W=m?784:1360,H=m?360:685,k=Math.min(innerWidth/W,1)
+ wrap.style.cssText='width:'+W*k+'px;height:'+H*k+'px'
+ scene.style.cssText='width:'+W+'px;height:'+H+'px;transform:scale('+k+');background-image:url('+bg+(hud?'raidTouch72':m?'bag1772':'PCStash71')+'.jpg)'
+ scene.className=hud?'hud':m?'mobile':''
+ device.textContent=m?'Mobile':'PC';language.textContent=vi?'VI':'EN'
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view))
+ note.textContent=hud?'Nút mắt xuất hiện khi đang cầm súng. Bấm một lần để xem, bấm lại để dừng.':g?'Súng đang cầm có Inspect. Súng trong balo cần trang bị và cầm trước.':r?'Chỉ 14 món sưu tầm bậc 7 trong túi có Inspect.':'Đồ thường giữ thao tác theo loại món. Không có nút Inspect.'
+ if(hud){scene.innerHTML='<button id="inspect" aria-label="Inspect">'+eye+'</button>';return}
+ const pic='../../../../assets/'+(g?'models/Model Game/Gun/M4A1/M4A1.png':r?'export/icons/do-suu-tam/mn30.png':'export/icons/item_water_bottle.png')
+ const name=g?'M4A1':r?tr('Jeweled royal crown','Vương miện cổ nạm ngọc'):tr('Water bottle','Chai nước')
+ const slot=m?(g?[74,171,116,47]:r?[361,177,32,32]:[328,209,32,32]):g?[116,309,223,90]:[669,320,59,59]
+ const count=(r||(!m&&!g))?'<span style="position:absolute;text-align:right;width:'+(m?68:117)+'px;background:#a7a7a3;color:#171e28;right:'+(m?312:486)+'px;top:'+(m?156:279)+'px;font-size:'+(m?11:18)+'px">'+(m?'4 / 19 slots':g?'0 / 6 slots':'1 / 6 slots')+'</span>':''
+ const actions=[g||r?eye+tr('Inspect','Xem kỹ'):tr('Use','Dùng')]
+ if(g)actions.push(tr('Attachments','Phụ kiện'),tr('Unequip','Tháo xuống'))
+ if(!g&&!r)actions.push(tr('Split','Tách'))
+ actions.push(m?tr('Drop','Vứt'):tr('Delete','Xóa'))
+ const rows=g?[[tr('Damage','Sát thương'),20],[tr('RPM','Phát/phút'),600],[tr('Magazine','Băng đạn'),'30 / 30']]:[[tr('Weight','Khối lượng'),'1.2 kg'],[tr('Value','Giá trị'),r?'10,400 B':'20 B']]
+ const x=slot[0]+slot[2]+18,y=m?(g?65:r?101:78):162
+ scene.innerHTML=count+'<img class="slot" src="'+pic+'" style="left:'+slot[0]+'px;top:'+slot[1]+'px;width:'+slot[2]+'px;height:'+slot[3]+'px"><div id="card" style="left:'+x+'px;top:'+y+'px;--tip:'+(slot[1]+slot[3]/2-y-10)+'px"><header>'+name+'<button class="red">×</button></header><article><section><img src="'+pic+'"><div><small>'+(g?tr('Assault rifle','Súng trường'):r?tr('Collectible','Đồ sưu tầm'):tr('Drink','Nước uống'))+'</small>'+(g?(m?'30 / 30':tr('Equipped','Đang cầm')):r?tr('Tier 7','Bậc 7')+(m?' · 1.2 kg':''):tr('2 bottles','2 chai'))+'</div></section><dl>'+rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl><footer>'+actions.map((a,i)=>'<button class="'+(i===0?'gold':i===actions.length-1?'red':'')+'">'+a+'</button>').join('')+'</footer></article></div>'
+}
+device.onclick=()=>{if(view==='hud'){view='gun';mobile=false}else mobile=!mobile;draw()}
+language.onclick=()=>{vi=!vi;draw()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;draw()})
+window.onresize=draw;draw()
+</script>
+</html>

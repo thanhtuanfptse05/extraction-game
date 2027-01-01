@@ -7,12 +7,17 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Art = require(script.Parent.Parent.DevCollectibleIcons)
 local Label = require(script.Parent.Label)
 local Style = require(script.Parent.Style)
 local Tokens = require(script.Parent.Tokens)
 
 export type View = {
 	nameKey: string?, -- tên món (khóa chuỗi), hiện khi chưa có ảnh
+	itemId: string?,
+	atlasArt: { key: string?, content: Content, offset: Vector2, size: Vector2 }?,
+	ammoArt: boolean?,
+	modelIcon: ((GuiObject) -> ())?,
 	image: string?, -- ảnh món (rbxassetid://...), khi đã có icon
 	count: number?, -- số chồng; nil thì không hiện
 	-- Chữ góc dưới phải đã định dạng (độ bền "55/60", số viên trong băng); có thì thay cho count.
@@ -64,6 +69,28 @@ export type Cell = {
 }
 
 local Cell = {}
+
+-- Studio có thể đổi IsLoaded mà không phát tín hiệu. Dùng chung một lượt kiểm tra
+-- cho các ô có cả ảnh lẫn tên, chỉ cập nhật nhãn khi trạng thái ảnh thay đổi.
+local watched: { [ImageLabel]: (boolean) -> () } = {}
+local checking = false
+
+local function watch(icon: ImageLabel, update: (boolean) -> ())
+	watched[icon] = update
+	if checking then
+		return
+	end
+	checking = true
+	task.defer(function()
+		while next(watched) do
+			task.wait(0.2)
+			for image, sync in watched do
+				sync(image.IsLoaded)
+			end
+		end
+		checking = false
+	end)
+end
 
 local CHIP = 18 -- ô số cấp (bản vẽ: 18 px, bo 5, viền 2)
 -- Mác khóa vàng góc trên phải (bản vẽ GĐ2.6-1b ô 4): thẻ chữ nhật nhỏ có đầu nhọn bên phải và lỗ tròn, không
@@ -238,7 +265,7 @@ function Cell.create(options: Options): Cell
 	icon.Visible = false
 	icon.Parent = face
 
-	-- Chưa có icon thì hiện tên món (TẠM, tới khi có icon) trong chỗ trống giữa chữ góc và số chồng,
+	-- Khi ảnh chưa tải xong hoặc bị từ chối, hiện tên món trong chỗ trống giữa chữ góc và số chồng,
 	-- tối đa hai dòng, dài hơn thì cắt bằng dấu ba chấm; chỗ trống quá thấp thì ẩn (Style.cellNameBox).
 	local nameLabel = Label.create({
 		name = "ItemName",
@@ -309,8 +336,7 @@ function Cell.create(options: Options): Cell
 	local countLabel = Label.create({
 		name = "Count",
 		style = "count",
-		color = Color3.fromHex(Tokens.color.white),
-		outline = true,
+		color = Color3.fromHex(Tokens.color.cellText),
 		xAlign = Enum.TextXAlignment.Right,
 		parent = face,
 	})
@@ -499,6 +525,16 @@ function Cell.create(options: Options): Cell
 		return state == Enum.GuiState.Hover or state == Enum.GuiState.Press
 	end
 
+	local mountedIcon: ((GuiObject) -> ())? = nil
+	local loaded = false
+	local function syncName(ready: boolean)
+		if loaded ~= ready then
+			loaded = ready
+			nameLabel.instance.Visible = not ready
+			nameLabel.setKey(if view and not ready then view.nameKey else nil)
+		end
+	end
+
 	local function refresh()
 		local current = view
 		local look = Style.cell({
@@ -510,7 +546,9 @@ function Cell.create(options: Options): Cell
 		if dropState == "reject" or (current ~= nil and current.dimmed == true) then
 			look.transparency = math.max(look.transparency, Tokens.motion.lockedTransparency)
 		end
-		face.BackgroundColor3 = Color3.fromHex(look.background)
+		face.BackgroundColor3 = if current and current.ammoArt
+			then Color3.new(1, 1, 1)
+			else Color3.fromHex(look.background)
 		face.BackgroundTransparency = Style.fade(look.backgroundTransparency, look.transparency)
 		stroke.Color = Color3.fromHex(look.stroke)
 		stroke.Transparency = look.transparency
@@ -526,10 +564,35 @@ function Cell.create(options: Options): Cell
 		strip.BackgroundTransparency = look.transparency
 
 		local image = if current then current.image else nil
+		local modelIcon = if current then current.modelIcon else nil
+		if modelIcon ~= mountedIcon then
+			icon:ClearAllChildren()
+			mountedIcon = modelIcon
+			if modelIcon then
+				modelIcon(icon)
+			end
+		end
 		-- Ô trống của ô trang bị: hình mờ tối của món hợp ô.
 		local ghostShown = current == nil and ghost ~= nil
-		icon.Image = image or (if ghostShown then ghost else nil) or ""
-		icon.Visible = image ~= nil or ghostShown
+		local atlasArt = if current then current.atlasArt else nil
+		if current and current.itemId and (iconWidth > 88 or iconWidth >= iconBox * 1.5) then
+			if game:GetService("UserInputService").TouchEnabled then
+				atlasArt = atlasArt or Art.forItem(current.itemId)
+			else
+				atlasArt = Art.forItem(current.itemId, iconWidth >= iconBox * 1.5, iconWidth > 154 or iconBox > 88)
+					or atlasArt
+			end
+		end
+		Art.display(icon, atlasArt)
+		if not atlasArt then
+			icon.ImageRectSize = Vector2.zero
+			icon.ImageRectOffset = Vector2.zero
+			local source = image or (if ghostShown then ghost else nil) or ""
+			if icon.Image ~= source or icon.ImageContent.SourceType == Enum.ContentSourceType.Object then
+				icon.Image = source
+			end
+		end
+		icon.Visible = atlasArt ~= nil or modelIcon ~= nil or image ~= nil or ghostShown
 		icon.ImageColor3 = if ghostShown then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
 		if ghostShown then
 			icon.ImageTransparency = Style.fade(GHOST_TRANSPARENCY, look.transparency)
@@ -548,7 +611,7 @@ function Cell.create(options: Options): Cell
 		end
 		local count = if current then current.count else nil
 		local countText = if current then current.countText else nil
-		local chipNumber = if current then current.chip else nil
+		local chipNumber = if current and not current.ammoArt then current.chip else nil
 		-- Tên món nằm giữa chữ góc (hoặc ô số cấp) và số góc dưới, không bị chúng đè (chơi thử 20/12).
 		local box = Style.cellNameBox(
 			height,
@@ -559,17 +622,36 @@ function Cell.create(options: Options): Cell
 		if chipNumber ~= nil then
 			top = math.max(top, size.stroke + 2 + CHIP + size.cellNameGap)
 		end
-		local fits = height - top - box.bottom >= box.textSize
+		-- Ô đạn có cả cấp lẫn số lượng. Tận dụng khoảng đệm giữa hai nhãn.
+		local bottom = box.bottom
+		if chipNumber ~= nil and height - top - bottom < box.textSize then
+			top -= size.cellNameGap
+			bottom -= size.cellNameGap
+		end
+		local fits = height - top - bottom >= box.textSize
 		nameLabel.instance.Position = UDim2.fromOffset(box.side, top)
-		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + box.bottom))
+		nameLabel.instance.Size = UDim2.new(1, -box.side * 2, 1, -(top + bottom))
 		nameLabel.instance.TextSize = box.textSize
-		nameLabel.instance.Visible = current ~= nil and image == nil and fits
-		nameLabel.setKey(if current and image == nil then current.nameKey else nil)
+		loaded = atlasArt ~= nil or modelIcon ~= nil or (image ~= nil and icon.IsLoaded)
+		if fits and current and current.nameKey and image and not atlasArt and not modelIcon then
+			watch(icon, syncName)
+		else
+			watched[icon] = nil
+		end
+		local showName = fits and not loaded
+		nameLabel.instance.Visible = current ~= nil and showName
+		nameLabel.setKey(if current and showName then current.nameKey else nil)
 		countLabel.instance.Visible = count ~= nil or countText ~= nil
+		-- Reserve a separate baseline for the count, including translated ratios.
+		local footer = if countLabel.instance.Visible
+			then math.min(countSize + size.cellCountY, math.floor(height * 0.35))
+			else 0
+		icon.Position = UDim2.new(0.5, 0, 0.5, -math.floor(footer / 2))
+		icon.Size = UDim2.fromOffset(iconWidth, math.max(1, math.min(iconBox, height - footer - 2 * size.stroke)))
 		local wear = if current then current.wear else nil
 		countLabel.setColor(
 			Color3.fromHex(
-				if wear == "broken" then WEAR_BROKEN elseif wear == "low" then WEAR_LOW else Tokens.color.white
+				if wear == "broken" then WEAR_BROKEN elseif wear == "low" then WEAR_LOW else Tokens.color.cellText
 			)
 		)
 		crack.Visible = wear == "broken"
@@ -584,6 +666,7 @@ function Cell.create(options: Options): Cell
 		end
 		chip.Visible = chipNumber ~= nil
 		if chipNumber then
+			chipLabel.setColor(Color3.fromHex(if chipNumber == 4 then Tokens.color.white else Tokens.color.cellText))
 			chipLabel.setValue(Text.number(chipNumber))
 			Cell.paint(chip, if current and current.chipColors then current.chipColors else { Color3.new(1, 1, 1) })
 		end
@@ -592,6 +675,9 @@ function Cell.create(options: Options): Cell
 		tag.Visible = current ~= nil and current.tagged == true
 	end
 
+	root.Destroying:Connect(function()
+		watched[icon] = nil
+	end)
 	root:GetPropertyChangedSignal("GuiState"):Connect(refresh)
 	local unsubscribe = Text.onLanguageChanged(refresh) -- số chồng định dạng theo ngôn ngữ
 	root.Destroying:Connect(unsubscribe)

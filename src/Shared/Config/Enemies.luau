@@ -18,7 +18,6 @@ return table.freeze({
 	eyeHeight = 1.5,
 	monstersPerSpot = 2,
 	soldierFaceTime = 0.6, -- lính quay về phía mục tiêu trước khi bắn
-	corpseLifetime = 0, -- 0 = xác nằm đến hết trận
 	-- Mỗi con nhìn lệch đôi chút so với số gốc trong Data/Enemies (Tuán chọn 16/12; chi tiết từng con làm sau).
 	-- 0.1 = tầm nhìn và góc nhìn mỗi con nhân ngẫu nhiên trong khoảng 0,9 đến 1,1 lúc sinh ra.
 	visionRangeSpread = 0.1,
@@ -31,15 +30,44 @@ return table.freeze({
 	-- Kẻ địch đang nhàn mà mọi người chơi ở xa hơn sleepRadius thì đứng yên, không nghĩ, không tìm đường.
 	sleepRadius = 450,
 
+	-- GĐ5.1 (CX-024) — TOÀN BỘ các con số dưới đây là TẠM để chạy cơ chế, cân bằng lại sau khi nối đủ item thật.
+	healthBarDuration = 5, -- giây hiện thanh máu địch sau khi trúng đòn (D-025, TẠM)
+	factionAggroRange = 22, -- stud: cự ly gần Lính và Quái đánh nhau khi chưa thấy người chơi (D-008, TẠM)
+	sniperFocusTime = 8, -- giây lính giữ hướng quan sát & nấp khi bị bắn từ ngoài tầm nhìn (TẠM)
+	coverSearchMin = 12, -- stud: bán kính tối thiểu tìm vật nấp thật (TẠM)
+	coverSearchMax = 20, -- stud: bán kính tối đa tìm vật nấp thật (TẠM)
+	coverRest = 0.8, -- TẠM: giây ẩn sau vật nấp trước khi ló ra.
+	coverPeekBurst = 2.2, -- giây ló bắn rồi thụt/đổi nhịp khi đang nấp (TẠM)
+	flankAngleMin = 45, -- độ: góc bọc sườn tối thiểu (TẠM)
+	flankAngleMax = 75, -- độ: góc bọc sườn tối đa (TẠM)
+	flankStandOff = 22, -- stud: khoảng cách mục tiêu khi bọc sườn (TẠM)
+	grenadeDodgeRadius = 10, -- stud: lính tản chạy nếu lựu đạn nổ rơi gần hơn mức này (TẠM)
+	fireDodgeMargin = 3, -- stud: khoảng đệm thoát ra ngoài bán kính vùng lửa (TẠM)
+	rewardXp = {
+		normal = 40, -- TẠM
+		elite = 90, -- TẠM
+		boss = 250, -- TẠM (khung chờ Trùm thiết kế sau)
+	},
+
+	-- Phân bổ tạm 3 kiểu Quái tại điểm quái (TẠM, CX-024: cân bằng lại theo từng khu map sau).
+	monsterWeights = {
+		{ weight = 60, enemy = "enemy_monster_basic" },
+		{ weight = 28, enemy = "enemy_monster_boar" },
+		{ weight = 12, enemy = "enemy_monster_alpha" },
+	},
+
+	-- Tỷ lệ tạm lính cấp 1 xuất hiện dưới vai Lính Trinh sát SMG bọc sườn (TẠM, CX-024).
+	scoutSwapChance = 0.35,
+
 	-- Mỗi người lính bốc một bộ đồ lúc sinh ra, cấp càng cao càng hiếm; cấp 4 là lính tinh anh (D-104).
-	-- TẠM cả bảng: hệ thống đồ chưa làm thật, sau này thay ở đây.
+	-- TẠM cả bảng: cân bằng lại sau khi nối đủ item thật.
 	soldierOutfits = {
 		{
 			weight = 40,
 			enemy = "enemy_soldier_basic",
 			armor = "gear_armor_t1",
 			helmet = "gear_helmet_t1",
-			ammo = "ammo_rifle_sample",
+			ammo = "ammo_rifle_t1",
 		},
 		{
 			weight = 30,
@@ -72,18 +100,24 @@ return table.freeze({
 		ammo = 0.7,
 		ammoCount = { min = 10, max = 25 },
 		pocket = {
-			{ item = "med_bandage", chance = 0.3 },
-			{ item = "med_first_aid", chance = 0.1 },
-			{ item = "item_canned_food", chance = 0.15 },
-			{ item = "item_water_bottle", chance = 0.15 },
+			{ item = "med_ct4", chance = 0.3 },
+			{ item = "med_ct7", chance = 0.1 },
+			{ item = "item_da9", chance = 0.15 },
+			{ item = "item_nu2", chance = 0.15 },
 			{ item = "gear_repair_armor_t1", chance = 0.05 },
 			{ item = "gear_repair_helmet_t1", chance = 0.05 },
-			{ item = "gear_rig_light", chance = 0.06 },
-			{ item = "gear_rig_standard", chance = 0.03 },
-			{ item = "gear_rig_heavy", chance = 0.01 },
-			{ item = "gear_backpack_small", chance = 0.05 },
-			{ item = "gear_backpack_large", chance = 0.02 },
-			{ item = "gear_flashlight", chance = 0.05 },
+			{ item = "gear_rig_tn1a", chance = 0.06 },
+			{ item = "gear_rig_tn1b", chance = 0.05 },
+			{ item = "gear_rig_tn2a", chance = 0.04 },
+			{ item = "gear_rig_tn2b", chance = 0.04 },
+			{ item = "gear_rig_tn3a", chance = 0.03 },
+			{ item = "gear_rig_tn3b", chance = 0.03 },
+			{ item = "gear_rig_tn4a", chance = 0.02 },
+			{ item = "gear_rig_tn4b", chance = 0.02 },
+			{ item = "gear_rig_tn5a", chance = 0.01 },
+			{ item = "gear_rig_tn5b", chance = 0.01 },
+			{ item = "gear_backpack_bl1", chance = 0.05 },
+			{ item = "gear_backpack_bl8", chance = 0.02 },
 		},
 	},
 })

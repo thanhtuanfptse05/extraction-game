@@ -45,6 +45,7 @@ local function makeIcon(id: string, size: number): (Frame, UIStroke, GuiObject, 
 	local image = Fx.icons[id]
 	if image and image.asset then
 		local picture = Instance.new("ImageLabel")
+		picture.ScaleType = Enum.ScaleType.Fit
 		picture.Image = image.asset
 		picture.BackgroundTransparency = 1
 		glyph = picture
@@ -53,7 +54,7 @@ local function makeIcon(id: string, size: number): (Frame, UIStroke, GuiObject, 
 		label.BackgroundTransparency = 1
 		label.Text = if image then image.glyph else "?" -- i18n-ignore: icon emoji tạm, không phải chữ
 		label.TextScaled = true
-		label.Font = Enum.Font.SourceSans
+		label.Font = Enum.Font.BuilderSansBold
 		glyph = label
 	end
 	glyph.Name = "Glyph"

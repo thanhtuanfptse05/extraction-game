@@ -2,7 +2,7 @@
 -- Map Hồ Marlow mới với lớp địch và hòm (phiếu DM4, chặng 7): vỏ map, ảnh bản đồ và giờ cố định như bản đi thử
 -- Map08Walk, thêm địch, hòm, điểm vào và điểm rút trong Config/Map08NewSites. Điểm vào và điểm rút chọn sau khi địch
 -- và hòm đã đặt xong (Tuán duyệt 25/12, câu 47 và 57); hình trạm rút: câu 58 và 59.
--- Dùng khi đặt thuộc tính RaidMap = "map08_new" trên Workspace ở chế độ Edit; chưa có trong bảng điều khiển.
+-- Layout Hồ Marlow ở bãi xe. Trong Studio, Workspace.RaidMap = "map08_new" cho phép chơi thẳng ở Map Test 1.
 
 local Map08NewSites = require("./Map08NewSites")
 local Map08Walk = require("./Map08Walk")
@@ -10,6 +10,9 @@ local RaidLayout = require("../Util/RaidLayout")
 
 local Map08New: RaidLayout.Layout = table.clone(Map08Walk)
 Map08New.id = "map08_new"
+-- CX-030, TẠM: Bến cá P07, điểm đi được ở Kho cá. Hai nhiệm vụ dùng chung quest_zone.
+Map08New.questZone = { x = 2129.75, z = -57.25 }
+Map08New.questZoneSize = 28
 Map08New.playerSpawns = Map08NewSites.spawns
 Map08New.extractionPoints = Map08NewSites.extracts
 Map08New.extractCamp = Map08NewSites.extractCamp

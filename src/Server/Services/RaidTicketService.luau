@@ -36,7 +36,7 @@ local function store(): MemoryStoreHashMap
 	if existing then
 		return existing
 	end
-	local created = MemoryStoreService:GetHashMap(Config.ticket.store)
+	local created = MemoryStoreService:GetHashMap(Place.travelStoreName(Config.ticket.store))
 	map = created
 	return created
 end

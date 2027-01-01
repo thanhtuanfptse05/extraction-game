@@ -9,9 +9,9 @@
 --   * Ai đứng trong phòng nào xét theo vị trí nhân vật (mọi đường vào: thang máy, điểm hiện, hồi sinh): đặt thuộc
 --     tính RoomOwner lên nhân vật, gửi RoomState. Người không còn quyền vào mà còn đứng trong phòng thì về sảnh.
 --   * Sắp xếp phòng (RoomMoveObject): chỉ chủ phòng đứng trong phòng mình; luật ở Util/RoomGrid.
---   * Giường (BedRest, thuộc tính Resting): +Config/Room.bedHealthPerSecond máu mỗi giây; không chữa trạng thái xấu,
+--   * Giường (BedRest, thuộc tính Resting): +Config/Medical máu mỗi giây; không chữa trạng thái xấu,
 --     không hồi đói khát (bản vẽ 3b). Đầy máu vẫn nằm (D-100); bấm F lại, đi khỏi giường hay ra khỏi phòng thì dậy.
---     Thể lực hồi thêm ở máy người chơi (RoomController, Config/Room.bedStaminaPerSecond).
+--     Thể lực hồi thêm ở máy người chơi (RoomController, Config/Medical).
 --   * Móc cho luồng khác: RoomService.spawnCFrame (điểm hiện trong phòng khi vào game lại, nối vào
 --     BaseSpawnService.setRoomSpawn nếu place có Service đó), RoomService.canUse (StashService).
 -- Server không tin client: mọi Remote kiểm kiểu, tần suất (Net), khoảng cách, quyền.
@@ -27,16 +27,23 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
 local RoomPlace = require(ReplicatedStorage.Shared.Util.RoomPlace)
 local RoomSession = require(ReplicatedStorage.Shared.Util.RoomSession)
+local RoomUpgrade = require(ReplicatedStorage.Shared.Util.RoomUpgrade)
 local Stash = require(ReplicatedStorage.Shared.Util.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
+local TransactionService = require(script.Parent.TransactionService)
+
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
+local craftingEnabled = Travel.isDev(Places, game.PlaceId, RunService:IsStudio())
 
 local RoomService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
@@ -52,6 +59,7 @@ local OBJECT = Color3.fromRGB(140, 144, 152)
 
 type Built = {
 	owner: number,
+	slot: number,
 	origin: Vector3,
 	width: number, -- stud
 	depth: number, -- stud
@@ -175,6 +183,8 @@ local function placeObject(room: Built, object: Profile.RoomObject)
 		elseif def.kind == "rack" then
 			CollectionService:AddTag(made, CONTAINER_TAG)
 			CollectionService:AddTag(made, Config.tags.rack)
+		elseif def.kind == "bench" and object.kind ~= "bench_upgrade" and craftingEnabled then
+			prompt(made, "craft")
 		elseif def.kind == "bed" then
 			CollectionService:AddTag(made, Config.tags.bed)
 			prompt(made, "bed")
@@ -232,6 +242,7 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 	model:SetAttribute(Attributes.RoomOwner, owner)
 	local room: Built = {
 		owner = owner,
+		slot = slot,
 		origin = origin,
 		width = width,
 		depth = depth,
@@ -373,6 +384,11 @@ local function stateFor(viewer: Player, owner: number): any
 		return nil
 	end
 	local size = RoomGrid.size(data.room.level)
+	local stationLevels: { [string]: number } = { bed_basic = Medical.bedLevel(data) }
+	local stations = data.room.stations
+	for kind, state in (stations or {}) :: { [string]: { level: number } } do
+		stationLevels[kind] = state.level
+	end
 	return {
 		owner = owner,
 		access = access,
@@ -380,6 +396,7 @@ local function stateFor(viewer: Player, owner: number): any
 		width = size.width,
 		depth = size.depth,
 		objects = data.room.objects,
+		stationLevels = stationLevels,
 	}
 end
 
@@ -499,8 +516,11 @@ local function heal(dt: number)
 		if humanoid == nil or humanoid.Health <= 0 then
 			standUp(player)
 		else
+			local data = DataService.get(player)
+			local level = if data then Medical.bedLevel(data) else 1
+			local rate = Medical.bedStats(level).healthPerSecond
 			-- D-100: đầy máu vẫn nằm tới khi người chơi dậy (F, di chuyển, ra khỏi phòng).
-			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + Config.bedHealthPerSecond * dt)
+			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + rate * dt)
 		end
 	end
 end
@@ -622,6 +642,23 @@ function RoomService.canUse(player: Player): boolean
 end
 
 -- Chủ phòng mà người chơi đang đứng trong (0: không ở phòng nào).
+function RoomService.stationPart(player: Player, uid: string): BasePart?
+	local room = built[player.UserId]
+	return if room then room.objects[uid] else nil
+end
+
+function RoomService.stationChanged(player: Player)
+	sendStateToRoom(player.UserId)
+end
+
+function RoomService.stationAdded(player: Player, object: Profile.RoomObject)
+	local room = built[player.UserId]
+	if room then
+		placeObject(room, object)
+		sendStateToRoom(player.UserId)
+	end
+end
+
 function RoomService.standingIn(player: Player): number
 	return standingIn[player] or 0
 end
@@ -725,7 +762,8 @@ function RoomService:Start()
 		end
 		local data = DataService.get(player)
 		local room = built[player.UserId]
-		if data == nil or room == nil then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if data == nil or room == nil or not humanoid or humanoid.Health <= 0 or DataService.isTraveling(player) then
 			return
 		end
 		local size = RoomGrid.size(data.room.level)
@@ -741,6 +779,56 @@ function RoomService:Start()
 		end
 		-- Gửi lại cho mọi người trong phòng (không hợp lệ thì máy chủ phòng đưa món về chỗ cũ theo bản này).
 		sendStateToRoom(player.UserId)
+	end)
+
+	-- Mảng 2 (D-018, CX-028 A1): nâng cấp Phòng riêng 5 bậc bằng Tiền, giữ nguyên đồ đã đặt.
+	Net.on("RoomUpgrade", function(player: Player)
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if
+			not humanoid
+			or humanoid.Health <= 0
+			or not RoomService.canUse(player)
+			or DataService.isTraveling(player)
+		then
+			return
+		end
+		local data = DataService.get(player)
+		local oldRoom = built[player.UserId]
+		if data == nil or oldRoom == nil then
+			return
+		end
+		local ok, reason, nextLv, price = RoomUpgrade.canUpgrade(data.room.level, data.money)
+		if not ok or nextLv == nil or price == nil then
+			if reason == "max_level" then
+				Net.event("Notice"):FireClient(player, { key = "room.upgrade_max" })
+			elseif reason == "no_money" and price then
+				Net.event("Notice"):FireClient(player, { key = "room.upgrade_no_money", args = { cost = price } })
+			end
+			return
+		end
+		local committed = TransactionService.run(player, "room_upgrade", {}, function(tx)
+			if data.money < price then
+				return false, "funds"
+			end
+			data.money -= price
+			tx:money(-price, `nâng cấp phòng riêng lên bậc {nextLv}`)
+			return true, nil
+		end, data)
+		if not committed then
+			return
+		end
+		data.room.level = nextLv
+		oldRoom.model:Destroy()
+		built[player.UserId] = build(player.UserId, oldRoom.slot, data)
+		local newSize = RoomGrid.size(nextLv)
+		sendStateToRoom(player.UserId)
+		Net.event("Notice"):FireClient(player, {
+			key = "room.upgraded",
+			args = { level = nextLv, w = newSize.width, d = newSize.depth },
+		})
+		Log.info(
+			`{player.Name}: nâng cấp phòng lên bậc {nextLv} ({newSize.width}x{newSize.depth}), phí {price}`
+		)
 	end)
 
 	Net.on("BedRest", function(player: Player, on: any)
@@ -765,11 +853,14 @@ function RoomService:Start()
 			return
 		end
 		-- D-100 (Tuán 23/12): F luôn cho nằm, kể cả khi đầy máu.
+		local data = DataService.get(player)
+		local level = if data then Medical.bedLevel(data) else 1
 		for _, part in room.objects do
 			if part:GetAttribute("ContainerKind") == "bed" and near(player, part, Config.interactRange) then
 				local at = part.Position + Vector3.new(0, part.Size.Y / 2 + 3, 0)
 				teleport(player, CFrame.new(at) * root.CFrame.Rotation)
 				resting[player] = { at = at }
+				character:SetAttribute("BedLevel", level)
 				character:SetAttribute(Attributes.Resting, true)
 				return
 			end

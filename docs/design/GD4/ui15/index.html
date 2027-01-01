@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extraction · Materials preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171e28;font:700 24px "Segoe UI",sans-serif;color:#151d28}
+nav{display:flex;gap:6px;align-items:center;overflow:auto;padding:7px 12px;background:#18212d;color:#b6bec8;font-size:12px;white-space:nowrap}nav button{font-size:14px;background:none;color:#fff;border:0;box-shadow:none;padding:6px 10px}nav button.active{background:#ffd05a;color:#18212d}nav span{margin-left:auto}
+main{position:relative;overflow:hidden;background:linear-gradient(165deg,#419bcf,transparent 52%),linear-gradient(#77bdeb,#d8ebf1 37%,#687887 37%,#566272 47%,#919ca9 47%,#c7cad1)}
+main:before{content:"";position:absolute;inset:46% -70% -100%;background:repeating-linear-gradient(90deg,#34435626 0 3px,transparent 4px 190px),repeating-linear-gradient(#34435626 0 3px,transparent 4px 125px);transform:perspective(390px) rotateX(60deg);transform-origin:top}
+article{position:absolute;left:50%;top:50%;width:1010px;height:660px;transform:translate(-50%,-50%) scale(var(--scale));filter:drop-shadow(0 7px 5px #16213066)}
+.frame{position:absolute;inset:0;clip-path:polygon(0 16px,16px 0,390px 0,412px 22px,730px 22px,752px 0,994px 0,100% 16px,100% 644px,994px 100%,16px 100%,0 644px);background:#19202b}
+.frame:before,.frame:after{content:"";position:absolute;inset:3px;clip-path:inherit;background:#596370}.frame:after{inset:6px;background:linear-gradient(105deg,#313944,#232932 68%,#343d49)}
+header,.row,button,.price{display:flex;align-items:center;justify-content:center;gap:10px}header{height:82px;color:white;position:relative;padding:0 24px;justify-content:space-between;font-size:33px;padding-top:6px}header:after{content:"";position:absolute;left:410px;top:0;width:320px;height:22px;background:#191f28;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}header:before{content:"";position:absolute;z-index:1;left:633px;top:9px;width:96px;height:10px;transform:skew(-45deg);background:repeating-linear-gradient(90deg,#dda642 0 10px,transparent 10px 20px)}
+.wallet{margin-left:auto;margin-right:10px;background:#1b212b;border:2px solid #505968;padding:5px 15px;border-radius:10px;font-size:24px}.wallet b{color:#edb951}
+button,.card,.hero{font:inherit;color:inherit;cursor:pointer;border:2px solid #202734;border-radius:9px;background:linear-gradient(white,#f7f7f5);box-shadow:inset 0 -5px #0002,inset 0 2px #fff7,0 4px 0 #131d2c38;transition:transform .13s,filter .13s}
+button:not(:disabled):hover{filter:brightness(1.07);transform:scale(1.035)}button:not(:disabled):active{transform:scale(.96)}button:disabled{opacity:.54;cursor:default}
+#close{background:#bb3435;color:white;width:46px;height:46px;font-size:35px}
+section{position:relative;margin:0 10px;background:radial-gradient(#594f3d12 1px,transparent 1.4px) 0 0/6px 6px,#f3f0e7;clip-path:polygon(0 0,100% 0,100% 98%,99% 100%,1% 100%,0 98%);height:567px;padding:18px;display:grid;grid-template-columns:632px 294px;gap:24px}
+.row{justify-content:space-between;height:40px;margin-bottom:10px;font-size:26px}.row button{width:38px;height:38px;font-size:30px}.row span{margin-right:auto}.row small{font-size:19px;color:#47515d;font-weight:500}
+.tray{background:#e1ddd1;box-shadow:inset 0 3px 10px #4b433d36,inset 0 0 0 2px #c2bfb3;border-radius:12px;padding:14px;display:grid;gap:12px}
+#grid{grid-template-columns:repeat(6,1fr);height:330px;margin-bottom:10px;grid-template-rows:repeat(3,1fr)}
+.tile{position:relative;flex-direction:column;gap:0;font-size:16px;padding:0 0 6px;background:white;box-shadow:inset 0 -6px var(--tier),0 4px 0 #11182740}
+.tile.selected{outline:4px solid #ed6328;outline-offset:2px}.tile.selected:after{content:"";position:absolute;inset:-7px;background:linear-gradient(#e66024 0 0) top left,linear-gradient(#e66024 0 0) top right,linear-gradient(#e66024 0 0) bottom left,linear-gradient(#e66024 0 0) bottom right;background-size:18px 4px;background-repeat:no-repeat}
+img{object-fit:contain}.tile img{width:62px;height:60px}.price{gap:5px}.price:before{content:"";width:.82em;height:.82em;border:1.4px solid #805620;border-radius:50%;background:linear-gradient(130deg,#ffe5a1,#e8a22d);box-shadow:inset 0 0 0 2px #ffdd7a,inset 0 0 0 3px #dca646}
+#cart{grid-template-columns:repeat(8,1fr);height:93px}#cart>*{border-radius:8px;position:relative;min-width:0}#cart div{background:#cdc9bc;border:2px solid #858479}#cart img{width:42px;height:42px}#cart b{position:absolute;bottom:4px;right:5px;font-size:16px}#cart i{position:absolute;right:-6px;top:-8px;background:white;font:700 20px Arial;border:2px solid;border-radius:6px;width:24px}
+.card{cursor:auto;background:#fff;text-align:center;padding:16px;height:386px}.hero{width:118px;height:118px;padding:6px;cursor:auto;box-shadow:none}#name{height:42px;font-size:27px;line-height:42px}#tier{font-size:20px;color:#728097;font-weight:500}.qty{display:flex;gap:10px;margin:12px 0}.qty button{width:46px;height:46px;font-size:30px}.qty strong{flex:1;border-radius:8px;background:#e3dfd4;box-shadow:inset 0 2px 6px #0003;line-height:46px}
+#add,#buy{width:100%;height:50px;background:#f5bd38;border-color:#815821}#buy{background:#328e59;border-color:#204933;color:white;height:56px}#total{height:82px;font-size:26px}
+#photo{position:absolute;inset:0;width:100%;height:100%;background:#131b26}#again{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px} [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<nav></nav><main><article><div class="frame"></div>
+<header>Materials <div class="wallet pricebox" style="display:flex;gap:12px">Wallet <b id="cash" class="price"></b></div><button id="close" aria-label="Close">×</button></header>
+<section><div><div class="row"><span>For sale</span><button id="prev">‹</button><b id="page"></b><button id="next">›</button></div>
+<div class="tray" id="grid"></div><div class="row">Cart<small id="notice" role="status"></small></div><div id="cart" class="tray"></div></div>
+<div><div class="card"><img id="hero" class="hero" alt=""><div id="name"></div><div id="tier"></div><div class="pricebox" style="display:flex;justify-content:center;gap:12px;margin:8px 0">Unit price <b id="unit" class="price"></b></div>
+<div class="qty"><button id="minus">−</button><strong id="qty"></strong><button id="plus">+</button></div><button id="add">Add to cart</button></div>
+<div id="total" style="display:flex;align-items:center;justify-content:center;gap:12px">Total cost <b class="price" id="sum"></b></div><button id="buy">Confirm purchase</button></div></section></article>
+<button id="again" hidden>Open materials</button><img id="photo" hidden alt="Previous Studio capture"></main>
+<script>
+const $=id=>document.getElementById(id), data=[[1, "Scrap metal", 1, 20], [2, "Fabric", 1, 20], [3, "Bolts", 1, 20], [4, "Duct tape", 1, 20], [7, "Copper wire", 2, 44], [8, "Batteries", 2, 44], [5, "Wood", 1, 20], [6, "Plastic", 1, 20], [9, "Leather", 2, 44], [10, "Antiseptic", 2, 44], [11, "Gunpowder", 2, 44], [12, "Springs", 3, 96], [13, "Steel plate", 3, 96], [14, "Circuit board", 3, 96], [15, "Medical compound", 3, 96], [16, "Optical lens", 4, 210], [17, "Ballistic fiber", 4, 210], [18, "Ceramic plate", 5, 460], [19, "Light alloy", 5, 460], [20, "Carbon fiber", 6, 1040], [21, "Special alloy", 6, 1040], [22, "Rubber", 1, 20], [23, "Gear", 2, 44], [24, "Machine oil", 2, 44], [25, "Ball bearing", 3, 96]], pages=['Materials','Inventory','Trash','Crafting','Map','DEV','Mobile HUD','Mobile DEV'], shots=['','BagEnglish','TrashEN','CraftEN','MapEN','DevEN','HudPhone','DevPhoneEN']
+let sel=0,q=1,wallet=1950,bag=new Map([[0,2]]),p=0
+function view(i){document.querySelector('article').hidden=i!==0;$('again').hidden=true;$('photo').hidden=!i;if(i)$('photo').src=shots[i]+'.jpg';document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('active',k===i));document.querySelector('nav span').textContent=i?'STUDIO ARCHIVE  /  UI BRANCH':'INTERACTIVE PREVIEW  /  TEST WALLET'}
+const nav=document.querySelector('nav')
+pages.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>view(i);nav.append(b)});nav.append(document.createElement('span'))
+function size(){const h=innerHeight-nav.offsetHeight;document.querySelector('main').style.height=h+'px';document.documentElement.style.setProperty('--scale',Math.min((innerWidth-24)/1010,(h-24)/660,1))}
+onresize=size;size();view(0)
+const icon=i=>'icons/m'+data[i][0]+'.png',fmt=n=>n.toLocaleString('en-US')
+function draw(msg='Select × to remove an item'){
+const [id,n,t,c]=data[sel],total=[...bag].reduce((s,[i,num])=>s+data[i][3]*num,0)
+$('notice').textContent=msg;$('grid').replaceChildren();$('cart').replaceChildren()
+data.forEach(([code,label,tier,price],i)=>{if(Math.floor(i/18)!==p)return
+const b=document.createElement('button');b.className='tile'+(i===sel?' selected':'');b.style.setProperty('--tier',['','#d5d6d7','#75b982','#76aadd','#bc93d8','#f1c24b','#e97951'][tier]);b.innerHTML='<img alt="'+label+'" src="'+icon(i)+'"><span class="price">'+fmt(price)+'</span>';b.onclick=()=>{sel=i;q=1;draw()};$('grid').append(b)})
+for(const [i,num] of bag){const b=document.createElement('button');b.innerHTML='<img alt="'+data[i][1]+'" src="'+icon(i)+'"><b>'+num+'</b><i>×</i>';b.onclick=()=>{bag.delete(i);draw()};$('cart').append(b)}
+for(let i=bag.size;i<8;i++)$('cart').append(document.createElement('div'))
+$('hero').src=icon(sel);$('name').textContent=n;$('tier').textContent='Tier '+t;$('unit').textContent=fmt(c);$('page').textContent=(p+1)+' / 2';$('qty').textContent=q;$('sum').textContent=fmt(total);$('cash').textContent=fmt(wallet)
+$('prev').disabled=!p;$('next').disabled=!!p;$('minus').disabled=q<=1;$('plus').disabled=q>=99;$('buy').disabled=!total||total>wallet
+$('buy').onclick=()=>{wallet-=total;bag.clear();draw('Purchased · '+fmt(total)+' coins')}
+$('add').onclick=()=>{if(!bag.has(sel)&&bag.size===8)return draw('Cart full');if(total+c*q>wallet)return draw('Not enough coins');bag.set(sel,(bag.get(sel)||0)+q);q=1;draw()}
+}
+$('minus').onclick=()=>{q--;draw()};$('plus').onclick=()=>{q++;draw()};$('prev').onclick=()=>{p=sel=0;q=1;draw()};$('next').onclick=()=>{p=1;sel=18;q=1;draw()}
+$('close').onclick=()=>{document.querySelector('article').hidden=true;$('again').hidden=false};$('again').onclick=()=>view(0);draw()
+</script></html>

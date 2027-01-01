@@ -1,0 +1,217 @@
+[
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "buyer",
+      "first": {
+        "price": 4,
+        "stack": {
+          "id": "ammo_pistol_t1",
+          "uid": "ef2a86df3d3f423b8384f7c849a53ed0",
+          "count": 23
+        },
+        "canStage": true
+      },
+      "locked": [],
+      "level": 1,
+      "money": 2000,
+      "n": 1
+    }
+  ],
+  [
+    "add",
+    "ef2a86df3d3f423b8384f7c849a53ed0",
+    1,
+    {
+      "total": 4,
+      "tray": 1,
+      "id": "buyer",
+      "locked": [],
+      "level": 1,
+      "money": 2000,
+      "n": 0
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2000,
+      "pending": 1,
+      "cells": []
+    }
+  ],
+  [
+    "remove",
+    1,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "buyer",
+      "first": {
+        "price": 4,
+        "stack": {
+          "id": "ammo_pistol_t1",
+          "uid": "ef2a86df3d3f423b8384f7c849a53ed0",
+          "count": 23
+        },
+        "canStage": true
+      },
+      "locked": [],
+      "level": 1,
+      "money": 2000,
+      "n": 1
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2000,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ],
+  [
+    "add",
+    "ef2a86df3d3f423b8384f7c849a53ed0",
+    1,
+    {
+      "total": 4,
+      "tray": 1,
+      "id": "buyer",
+      "locked": [],
+      "level": 1,
+      "money": 2000,
+      "n": 0
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2000,
+      "pending": 1,
+      "cells": []
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2000,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "buyer",
+      "first": {
+        "price": 4,
+        "stack": {
+          "id": "ammo_pistol_t1",
+          "uid": "ef2a86df3d3f423b8384f7c849a53ed0",
+          "count": 23
+        },
+        "canStage": true
+      },
+      "locked": [],
+      "level": 1,
+      "money": 2000,
+      "n": 1
+    }
+  ],
+  [
+    "add",
+    "ef2a86df3d3f423b8384f7c849a53ed0",
+    1,
+    {
+      "total": 4,
+      "tray": 1,
+      "id": "buyer",
+      "locked": [],
+      "level": 1,
+      "money": 2000,
+      "n": 0
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2000,
+      "pending": 1,
+      "cells": []
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "buyer",
+      "locked": [],
+      "level": 1,
+      "money": 2004,
+      "n": 0
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2004,
+      "pending": 0,
+      "cells": []
+    }
+  ]
+]

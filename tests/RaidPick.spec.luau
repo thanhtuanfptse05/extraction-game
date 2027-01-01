@@ -47,7 +47,7 @@ return function(t)
 		t.eq(pick and pick.map, "map08")
 	end)
 
-	t.test("kiểm lựa chọn: map có thật và hiện được, mức có, PvP còn khóa", function()
+	t.test("kiểm lựa chọn: map có thật và hiện được, mức có, PvP đã mở ở GĐ7", function()
 		t.eq(RaidPick.validate(CATALOG, { map = "map08", level = "easy", mode = "pve" }, false), true)
 		t.eq(select(2, RaidPick.validate(CATALOG, { map = "nope", level = "easy", mode = "pve" }, true)), "map")
 		t.eq(
@@ -57,7 +57,7 @@ return function(t)
 		)
 		t.eq(RaidPick.validate(CATALOG, { map = "test", level = "hard", mode = "pve" }, true), true)
 		t.eq(select(2, RaidPick.validate(CATALOG, { map = "map08", level = "hard", mode = "pve" }, true)), "level")
-		t.eq(select(2, RaidPick.validate(CATALOG, { map = "map08", level = "easy", mode = "pvp" }, true)), "locked")
+		t.eq(RaidPick.validate(CATALOG, { map = "map08", level = "easy", mode = "pvp" }, true), true)
 	end)
 
 	t.test("luật và số người tối đa theo map và mức độ", function()

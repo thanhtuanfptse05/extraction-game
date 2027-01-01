@@ -1,0 +1,277 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extraction · HUD cảm ứng 15.03</title>
+<style>
+*{box-sizing:border-box}body{background:#11151c;color:#e9edf5;font:15px 'Segoe UI',sans-serif;margin:0 auto;padding:24px;max-width:1250px}
+header,.bar,section,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between} small{color:#f7bc50;font-weight:bold;letter-spacing:2px}h1{font-size:26px;letter-spacing:-.7px;margin:6px 0 14px}
+button,select{font:inherit;font-weight:600;background:#242a34;color:#d6dce5;border:1px solid #39414e;padding:9px 13px;border-radius:9px;cursor:pointer}button:hover,select:hover{border-color:#ffc15b}button.on{background:#ffbf55;color:#1d1f24;border-color:#ffbc44}button:focus-visible{outline:2px solid white}#screen{margin:16px auto 14px;overflow:hidden;border-radius:18px;border:1px solid #4a5665}svg{width:100%;display:block;touch-action:none;user-select:none}svg text{font-family:"Builder Sans","Segoe UI",Arial,sans-serif;font-weight:700;fill:white}g[data-id]{cursor:pointer;outline:none}g[data-id]:hover .face,g[data-id]:focus-visible .face{stroke:white;stroke-width:2}g[data-id]:active .face{fill-opacity:.9}
+section{background:#1d232c;padding:17px;border-radius:12px;gap:18px;margin-bottom:14px}strong{font-size:19px}#descr{flex:1;min-width:245px;color:#d8dfe8;line-height:1.5}#metrics{font:14px monospace;color:#ffbf55}nav button{font-size:14px}footer{font-size:13px;color:#9aa9bd;line-height:1.55;margin:16px 0}
+@media(max-width:750px){body{padding:10px}button,select{font-size:12px;padding:7px}h1{font-size:20px}}
+#screen:fullscreen{background:black;display:grid;place-items:center;border:none;border-radius:0;margin:0}#screen:fullscreen svg{max-height:100vh}
+
+#legend{margin-top:20px;background:#161c25;padding:22px;border-radius:15px}h2{margin:5px 0 16px;font-size:21px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+article button{display:flex;gap:13px;align-items:center;padding:13px 14px;text-align:left;line-height:1.42;font-size:14px;font-weight:400;color:#c7d3e2;background:#202834;border:1px solid #2a3545;border-radius:12px}
+article b{display:block;font-size:16px;color:white;margin-bottom:3px}article svg{flex:0 0 51px;touch-action:auto}
+article i{float:right;font:12px monospace;color:#a7b9cc;padding:5px 0}
+@media(max-width:470px){article{grid-template-columns:1fr}#legend{padding:9px}article button{gap:9px}}
+</style>
+<header><div><small>EXTRACTION  /  RAID   ·   15.03</small><h1>Điều khiển cảm ứng</h1></div><div class="bar"><button id="c" class="on">C　Thoáng tầm nhìn</button><button id="a">A　Ngắm phía trên</button><button id="b">B　Ngắm chéo trái</button></div></header>
+<div class="bar"><select id="size" aria-label="Khổ màn hình"><option>844 × 390</option><option>667 × 375</option><option>932 × 430</option></select>
+<select id="lang" aria-label="Ngôn ngữ"><option>English</option><option>Tiếng Việt</option><option>Deutsch · chữ dài</option></select>
+<select id="scene" aria-label="Tình huống"><option>Trong trận</option><option>Gần hòm</option><option>Cứu đồng đội</option><option>Chọn đạn</option><option>Dùng nhanh</option></select>
+<button id="boxes">Vùng chạm</button><button id="night">Trời tối</button><button id="fs">Toàn màn hình</button></div>
+<div id="screen"></div><section><strong id="name"></strong><span id="metrics"></span><div id="descr"></div></section><nav></nav>
+<div id="legend"><small>MẪU C　/　HAI NGÓN CÁI</small><h2>Thao tác trong trận</h2><article></article></div>
+<footer>Mẫu C đặt Bắn, Ngắm, Lăn trong cùng tầm ngón phải. Bật Vùng chạm để thấy phần có thể bấm ngoài viền và vùng vuốt gợi ý. Chạm vào hình hoặc tên từng nút để xem thao tác. Thử giữ Bắn, chạm Ngắm, giữ Nạp đạn hoặc Dùng nhanh. Kéo tới ô và thả để chọn hoặc chạm ra ngoài để đóng. Nhấn Esc để thoát toàn màn hình trên máy tính.<br>Bản vẽ đề xuất · Cảnh minh họa và số liệu mẫu. Chỉ mô phỏng phản hồi của HUD, chưa kết nối với game. Bản dịch tiếng Đức dùng để thử độ dài.</footer>
+<script>
+const $=s=>document.getElementById(s), el=$('screen')
+let mode=2,box=false,dark=false,chosen='fire',ads=false,firing=false,crouched=false,locked=false,timer,down,deadline=0
+const i={
+fire:'<g transform="rotate(42)"><path fill="white" stroke="none" d="M-5 5V-6Q-5-11 0-16Q5-11 5-6V5ZM-5 7H5V10H-5ZM-5 12H5V14H-5Z"/><path d="M-10 -3V6M10 -6V0M-10 11V12"/></g>',
+aim:'<circle r="11"/><path d="M-15 0H-7M7 0H15M0 -15V-7M0 7V15"/><circle r="1.8" fill="white" stroke="none"/>',
+reload:'<path d="M-11 -2A11 11 0 1 1 -9 7M-12 -10L-11 -2L-4 -4"/><path fill="white" stroke="none" d="M-2 3V-3L1-7L4-3V3ZM-2 5H4V7H-2Z"/>',
+roll:'<path d="M-13 1A13 13 0 1 1 -4 12M-9 6L-4 12L-11 14"/><circle cx="-4" cy="-5" r="2.8" fill="white" stroke="none"/><path stroke-width="3.5" d="M-6 2L0-1L5 2L2 6L-2 4"/>',
+crouch:'<circle cx="3" cy="-10" r="3" fill="white"/><path stroke-width="4" d="M0-4L-6 4L-6 10H-14M-1-3L5 0H12M-6 4L5 3L6 11H11"/><path d="M-10 -3L-7 -8"/>',
+run:'<circle cx="6" cy="-11" r="2.7" fill="white"/><path stroke-width="3.7" d="M-9-2L-5-6L2-5L-3 3L4 6L3 13M2-5L7 0L12-3M-3 3L-9 9H-14"/>',
+inspect:'<path d="M-15 0Q0-19 15 0Q0 19 -15 0Z"/><circle r="4"/>',
+bag:'<path d="M-11 11V-3Q-11-10-5-10H5Q11-10 11-3V11Q11 13 8 13H-8Q-11 13-11 11ZM-4-10V-14H4V-10M-6 12V3H6V12M-3-4H3"/>',
+ping:'<path d="M0 14Q-10 2 -10-4A10 10 0 0 1 10-4Q10 2 0 14Z"/><circle cy="-4" r="3"/>',
+settings:'<circle r="10" stroke-width="4"/><circle r="3"/>'+Array.from({length:8},(_,j)=>'<path transform="rotate('+j*45+')" stroke-width="4" d="M0-10V-13"/>').join(''),
+quick:'<path d="M-5-6V-10H5V-6"/><rect x="-14" y="-7" width="28" height="20" rx="4" fill="#e65745" stroke-width="1.4"/><path d="M0-2V8M-5 3H5" stroke-width="3.5" stroke-linecap="butt"/>',
+use:'<path d="M-13-6L0-13L13-6V7L0 14L-13 7ZM-13-6L0 1L13-6M0 1V14M-6-9L6-3V2"/>',
+knife:'<path d="M-12 12L-5 5M-9 1L-1 9M-6 3L10-13H14L11-4L1 6Z"/>',
+gun:'<path fill="currentColor" stroke="none" d="M-30-3L-17-3L-16-5H-12V-7H-6V-5H4V-4H18V-6H20V-2H30V0H18V1H4L7 8L1 10L-2 1H-6L-9 8H-14L-12 1H-19L-28 6H-30Z"/>',
+hp:'<path stroke-width="5" d="M-9 0H9M0-9V9"/>',
+helmet:'<path d="M-12 6V-1A12 11 0 0 1 12-1V2H2V10H-6V6Z"/>',
+armor:'<path d="M-11-12H-5Q0-2 5-12H11V-4L14 0L10 11H-10L-14 0L-11-4ZM-5 2H5"/>'
+}
+i.stick='<circle r="13" stroke-width="1.5"/><circle r="6" fill="white"/>'
+i.guns=i.gun;i.map='<path d="M-9 12L0-14L9 12L0 7Z" fill="#7cc7ff"/>'
+i.quest='<path d="M-8 -10H9V13H-9V-10M-3-12H4V-8H-3ZM-4 0L-1 4L5-3"/>'
+i.look='<path d="M-14 0H14M-9-5L-14 0L-9 5M9 -5L14 0L9 5"/>'
+const info={
+fire:['Bắn','Giữ để bắn theo chế độ súng. Kéo ngay trên nút để rê tâm. Thả để dừng. Vành ngoài sáng khi đang giữ.'],
+aim:['Ngắm','Chạm một lần để ngắm, chạm lại để thoát. Vòng sáng kép giữ nguyên trong lúc ngắm.'],
+reload:['Nạp đạn','Chạm để thay băng. Giữ 0,3 giây hoặc kéo 14 px để mở quạt chọn cấp đạn. Số trên góc là cấp đang dùng.'],
+roll:['Lăn né','Chạm để lăn theo hướng cần. Vành quét báo thời gian hồi. Khi gãy xương, nút mờ và có dấu cấm.'],
+crouch:['Ngồi','Chạm để ngồi, chạm lại để đứng. Nút sáng khi đang ngồi.'],
+quick:['Dùng nhanh','Chạm dùng món gợi ý. Giữ để mở bảng 4 cột, kéo và thả lên món cần dùng. Thả ngoài để hủy.'],
+use:['Tương tác','Chỉ xuất hiện khi có mục tiêu. Chạm để mở hòm. Đứng cạnh đồng đội gục thì giữ 7 giây để cứu, thả để dừng.'],
+stick:['Di chuyển','Kéo cần theo hướng muốn đi. Đẩy nhẹ để đi chậm. Thả tay để dừng.'],
+run:['Chạy','Đẩy cần qua chốt chạy ở phía trên. Kéo về thấp hoặc thả cần để dừng chạy.'],
+bag:['Balo','Chạm mở túi. Vành báo sức mang, chuyển đỏ khi quá tải.'],
+inspect:['Xem kỹ','Chạm biểu tượng mắt để xem súng đang cầm. Tách khỏi hàng nút bắn và lăn để tránh chạm nhầm.'],
+ping:['Đánh dấu','Chạm một lần để đánh dấu vị trí. Chạm đúp hoặc trỏ vào địch để báo nguy hiểm cho tổ đội.'],
+settings:['Cài đặt','Chạm mở cài đặt. Giữ nguyên vị trí khi thay đổi vũ khí.'],
+map:['Bản đồ','Chạm để mở bản đồ. Khi mở vẫn dùng được cần di chuyển.'],
+guns:['Vũ khí','Chạm ô tương ứng để chọn súng 1, súng 2 hoặc dao. Viền sáng chỉ ô đang cầm.'],
+quest:['Nhiệm vụ','Chạm để xem nhiệm vụ đang theo dõi. Số bên cạnh là tiến độ.'],
+look:['Xoay camera','Vuốt vùng trống nửa phải, hoặc kéo trực tiếp từ nút Bắn khi đang bắn.']
+}
+const circ=(x,y,r,fill,attrs='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${attrs}/>`, rect=(x,y,w,h,c,r=0,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${t}/>`,txt=(x,y,t,n=11,f='white',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${n}" style="fill:${f}">${t}</text>`,sym=(id,x,y,k=1,c='white')=>`<g transform="translate(${x},${y}) scale(${k})" stroke="${c}" color="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">${i[id]||''}</g>`
+
+function world(W,H){
+const X=W/2,Y=H/2
+let t=`<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6bb8d8"/><stop offset=".52" stop-color="#f9e7c7"/></linearGradient>
+<linearGradient id="ground" x2=".2" y2="1"><stop stop-color="#b9ac94"/><stop offset="1" stop-color="#746e63"/></linearGradient>
+<linearGradient id="vest" x2=".8" y2=".25"><stop stop-color="#273335"/><stop offset="1" stop-color="#4e5d51"/></linearGradient>
+<radialGradient id="edges"><stop offset=".46" stop-color="#121a24" stop-opacity="0"/><stop offset="1" stop-color="#121a24" stop-opacity=".38"/></radialGradient>
+<filter id="ds" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".32"/></filter></defs>
+<rect width="100%" height="100%" fill="url(#sky)"/>
+<g transform="translate(${X},${Y})">
+<path fill="#fff6e5" opacity=".54" d="M-430-92L-332-120L-280-120L-248-108L-215-112L-137-91ZM89-133L180-149L200-144L249-163L315-161L372-135Z"/>
+<path fill="#9db3b3" d="M-500 14V-130L-296-89L-204-135L-173-108L-110-89L-18-122L58-77L119-92L212-72L317-125L500 0Z"/>
+<path fill="#779392" d="M-500 0L-161-85L-91-62L-46-69L-9-53L26-68L102-47L297-119L500-12V20H-500Z"/>`
+for(let j=0;j<36;j++)t+=`<path transform="translate(${j*17-288},0) scale(${.65+(j*7%11)/22})" fill="${['#576f67','#637e73','#718b7b'][j%3]}" d="M-23-5L-12-32H-18L-8-55H-11L0-85L12-55H9L21-28H15L24-4Z"/>`
+t+=`<path d="M-83-14L-71-98H-44L-32-14M-77-60H-39M-72-95L-36-36M-44-95L-80-37" stroke="#495659" stroke-width="3" fill="none"/>
+<path fill="#855944" d="M-81-125L-54-139L-33-125V-91H-81Z"/><path fill="#c4895c" d="M-55-135L-33-125V-91H-55Z"/><path fill="#444f54" d="M-84-122V-127L-56-141L-30-127V-122ZM-85-99H-29V-94H-85Z"/>
+<path fill="#a59e88" d="M-320-43H290V32H-320Z"/><path fill="#686d66" d="M-283-43H261V-38H-283Z"/>
+<path fill="url(#ground)" d="M-520 6H520V240H-520Z"/>
+<path fill="#766d5d" opacity=".52" d="M28 6H500V31L102 27L-28 11ZM-480 25L-92 19L-13 42L-480 88Z"/>
+<path fill="#e2c27d" d="M63 15L67 15L401 220H379ZM-110 33H-106L-368 220H-390Z"/>
+<path fill="#737c79" d="M-520-133L-380-159L-115-62V16L-520 84Z"/><path fill="#4e5a5d" d="M-520-162L-375-168L-107-69V-56L-520-114ZM-198-48L-133-31V19L-198 30Z"/>
+<path fill="#424e57" d="M48-61L134-95L322-99V16H48Z"/><path fill="#d3c2a0" d="M132-92H370V26L132 13Z"/><path fill="#343e48" d="M41-65L133-103H371V-90H133L41-54Z"/>
+<path fill="#777e75" d="M54-46L125-65V-40L54-27Z"/><path fill="#91aeb6" d="M61-44L81-49V-36L61-31ZM87-50L111-57V-44L87-37Z"/>
+<path fill="#303a40" d="M76-20L114-24V14H76Z"/>
+<g transform="translate(154 4)"><path fill="#9c4834" d="M0-60L112-96H355V85L0 36Z"/><path fill="#d87443" d="M110-96H355V85L110 51Z"/>
+<path stroke="#f39d61" d="M0-60L112-96H360" stroke-width="4"/>`
+for(let j=0;j<12;j++)t+=rect(117+j*19,-86,10,134,'#b45936',2)
+for(let j=0;j<4;j++)t+=`<path stroke="#773f31" stroke-width="5" d="M${9+j*27} ${-53-j*9}v${82+j*12}"/>`
+t+=`</g><path fill="#3e5458" d="M-493-57L-310-34L-260 0V83L-493 133Z"/><path fill="#506c70" d="M-493-57L-310-34V98L-493 133Z"/>
+<path fill="#81734f" d="M79 2L131-1L147 5V40H79Z"/><path fill="#bc9967" d="M79 2L124 5V39H79Z"/><path stroke="#655f4e" stroke-width="4" d="M84 4V38M118 5V39M80 12H124M80 35H124"/>
+<g transform="translate(-105 9) scale(${ads?1.23:1})">
+<path fill="#282f34" d="M22 43L73 9L75-1L84-4L84 7L100 4L103 10L60 49L77 63L63 79Z"/><path fill="#515960" d="M36 31L73 9L81 12L50 35Z"/>
+<path fill="#ab7957" d="M-30-5L19-6L24 36L-22 42Z"/><path fill="#523a2c" d="M-39-11L-27 19L-4 25L20 16L23 0Z"/>
+<path fill="#303e3d" d="M-46 0L-44-29L-31-46L-4-52L22-45L34-28L36-8L27 1L-14 10Z"/>
+<path fill="#67725c" d="M-44-29L-29-48L-4-54L22-47L34-29L4-21Z"/><path fill="#889078" d="M-4-54L21-47L34-29L13-30Z"/>
+<path fill="#222c2f" d="M-50-13L-13-5L38-15V-5L-16 6L-50-1Z"/><path fill="#46554b" d="M-44-26L-16-21L-12-9L-45-16Z"/><path fill="#263438" d="M18-19L32-23L33 6L19 14L12 8Z"/>
+<path fill="#252f34" d="M-102 220L-97 67L-68 40L-33 24L20 19L58 42L84 95L52 129L42 219Z"/>
+<path fill="#63684e" d="M33 42L58 36L87 60L86 101L54 129L31 109Z"/><path fill="#80805f" d="M32 42L57 35L81 54L46 64Z"/><path fill="#353e37" d="M41 70L80 57L87 70L45 84Z"/>
+<path fill="url(#vest)" stroke="#273331" stroke-width="5" d="M-95 178L-97 69L-76 41L-18 32L14 48L26 182Z"/>
+<path fill="#61705c" d="M-96 69L-76 41L-18 32L14 48L-10 51L-80 60Z"/><path fill="#2b3532" d="M-78 50L-61 47L-48 174H-65ZM-22 41L-8 42L9 174H-10Z"/>
+<path fill="#888364" d="M-73 76L-22 71L-21 84L-72 88Z"/></g></g>
+<rect width="100%" height="100%" fill="url(#edges)"/>`
+return t+(dark?rect(0,0,W,H,'#091427aa'):'')
+}
+let areas={},pick=0,stick=null,joy=[0,0],tier=1,options=[],hover=-1,slot=1
+const mark=(id,x,y,w,h,content)=>{
+areas[id]=[x,y,w,h]
+return `<g tabindex="0" role="button" aria-label="${info[id][0]}" data-id="${id}" transform="translate(${x},${y})">${rect(-w/2,-h/2,w,h,'transparent')+content}</g>`
+}
+function draw(){
+areas={};options=[]
+const [W,H]=$('size').value.split(' × ').map(Number), X=W/2,Y=H/2,L=[47,12,59][$('size').selectedIndex],R=W-L,T=44,B=H-21,s=$('scene').selectedIndex,lang=$('lang').selectedIndex
+const slim=mode===2;const trans=(...args)=>args[lang],ink='#121b27',gold='#ffc358',st='stroke="white" stroke-opacity=".68" stroke-width="1.4"',outline='stroke="#101721" stroke-width="2"'
+let t=world(W,H)
+const button=(id,x,y,d,more='',on=false,k=.49)=>{
+let r=d/2-(slim?(d>=65?7:5):3);if(slim)k*=.91
+let z=circ(0,1,r+1,slim?'#0d152255':'#0d1522aa','stroke="#10152166" stroke-width="2"')+circ(0,0,r,on?'#788694':ink,`class="face" fill-opacity="${on?.95:slim?(id==='fire'?.46:.21):.38}" stroke="${id==='fire'?gold:'white'}" stroke-width="${on||id==='fire'?2.4:1.25}" stroke-opacity="${on||id==='fire'?1:.72}"`)
+if(on||id==='fire')z+=circ(0,0,r-5,'none',on?'stroke="white" stroke-width="2"':'stroke="#ffd686" stroke-width="1" stroke-dasharray="41 12"')
+return mark(id,x,y,d,d,z+sym(id,0,0,d*k/30)+more)
+}
+const ring=(r,color,part)=>circ(0,0,r,'none',`stroke="${color}" stroke-width="3" stroke-dasharray="${part*6.283*r} 999" transform="rotate(-90)" stroke-linecap="round"`)
+t+=`<g filter="url(#ds)">`+rect(X-95,T+1,190,27,slim?'#141b263d':'#141b266b',8)
+for(let j=-8;j<=8;j++)t+=rect(X+j*11-0.6,T+2,1.2,j%4===0?9:4,'#fff9')
+t+=txt(X-44,T+22,'NE',10)+txt(X,T+22,'90',12,gold)+txt(X+44,T+22,'SE',10)+'<path d="M-4 0H4L0 4Z" fill="#ffbc48" transform="translate('+X+','+(T-4)+')"/>'
+t+=button('bag',L+31,T+29,54,ring(slim?21:24,gold,.62))
+t+=button('settings',L+88,T+29,46)+button('inspect',R-113,T+28,46)+button('ping',R-170,T+28,46,'',false,.51)
+t+=mark('map',R-41,T+37,72,72,circ(0,0,34,'#879879',outline)+'<clipPath id="m"><circle r="32"/></clipPath><g clip-path="url(#m)"><path d="M-32-30L-5-7L32 1M-6-7L-19 34" stroke="#ccbfa2" stroke-width="6" fill="none"/><path d="M-28 1L-15 5L-20 18L-32 14ZM4-23H27V-10H4ZM4 8H18V26H4Z" fill="#58645f"/><path d="M-10 5L0-10L10 5L0 2Z" fill="#71caff" stroke="white" stroke-width="1.5"/></g>'+txt(0,-19,'N',9))
+let q=trans('Quests','Nhiệm vụ','Aufgaben')
+t+=mark('quest',L+65,T+84,122,44,rect(-60,-14,119,28,'#101824d9',7)+txt(-50,4,q,11,'white','start')+txt(40,4,'0/1',11,gold))
+let gap=ads?6:12
+t+=`<g transform="translate(${X} ${Y})">`+circ(0,0,2,'white','stroke="#26333c" stroke-width=".6"')
+for(let j=0;j<4;j++)t+=`<path transform="rotate(${90*j})" d="M0 ${gap}v8" stroke="#18212e" stroke-width="4"/><path transform="rotate(${90*j})" d="M0 ${gap}v8" stroke="white" stroke-width="2"/>`
+t+='</g>'
+t+=mark('stick',L+73,B-68,120,120,circ(0,0,slim?48:56,slim?'#101a2920':'#101a292f',st)+(slim?'':circ(0,0,42,'none','stroke="#ffffff50" stroke-dasharray="2 7"'))+circ(joy[0],joy[1],slim?20:25,slim?'#f5f5ef9e':'#f5f5efd4',st)+'<path d="M-8-35L0-42L8-35" stroke="white" stroke-width="2" fill="none"/>')
+t+=button('run',L+73,B-(slim?159:161),46,'<path d="M-6-29L0-33L6-29M-6-24L0-28L6-24" stroke="white" fill="none" stroke-width="2"/>',joy[1]<-28,.52)
+let dw=Math.min(slim?236:270,R-L-400),dx=(L+146+R-249)/2
+let dock=slim?'':rect(-dw/2,-24,dw,48,ink,10,outline)+rect(-dw/2+3,-21,dw-6,42,'#263242',8,'stroke="#768192"')
+const ends=[-dw/2,-dw/2+(dw-102),dw/2-46,dw/2]
+for(let j=0;j<3;j++){
+let left=ends[j],w=ends[j+1]-left
+dock+=rect(left+4,-20,w-8,40,pick===j?(slim?'#151e2be0':'#425064'):(slim?'#121b2799':ink),6,pick===j?'stroke="#ffbf50" stroke-width="2"':'')
+if(j===0)dock+=sym('gun',left+34,-1,.84)+txt(left+w-40,6,firing?'29':'30',18)+txt(left+w-16,5,'/90',10,'#d1d9e2')
+else dock+=sym(j===1?'gun':'knife',left+w/2,0,j===1?.68:.82,j===1?'#bcc6cf':'#ecf1f2')
+}
+t+=mark('guns',dx,B-(slim?26:29),dw,48,dock)
+let hx=dx-dw/2,hy=B-(slim?61:70)
+t+=sym('helmet',hx+9,hy,.53)+sym('armor',hx+31,hy,.53)+rect(hx+46,hy-(slim?5:7),dw-48,slim?10:14,slim?'#151e28a8':'#151e28',6)+rect(hx+48,hy-(slim?3:5),dw-82,slim?6:10,'#f0615d',4)+txt(hx+dw-18,hy+4,'100',11)+rect(hx+49,hy+(slim?6:9),dw-84,slim?2:3,'#9ee0ce',1)
+t+=button('fire',R-(slim?58:62),B-(slim?105:112),86,'',firing,.52)
+t+=button('aim',slim?R-141:mode?R-151:R-69,slim?B-120:mode?B-125:B-196,66,'',ads,.54)
+t+=button('roll',slim?R-136:mode?R-69:R-151,slim?B-53:mode?B-196:B-125,56,'',false,.53)
+t+=button('reload',R-(slim?58:64),B-(slim?29:36),52,rect(9,-24,16,16,'#f5f5f1',5)+txt(17,-12,tier,11,ink))
+t+=button('crouch',R-(slim?206:149),B-(slim?104:46),50,'',crouched,.54)
+t+=button('quick',R-(slim?206:215),B-41,54,'<path d="M-13-13L-8-18L-3-13" stroke="white" stroke-width="2" fill="none"/>',false,.55)
+if(s===1||s===2){
+let label=s===1?trans('Search','Lục hòm','Durchsuchen'):trans('Revive · 7s','Cứu · 7 giây','Wiederbeleben · 7s')
+t+=button('use',R-(slim?58:218),B-(slim?188:117),56,s===2?ring(25,gold,.44)+circ(0,0,20,ink)+sym('hp',0,0,.84):'')
+t+=rect(R-(slim?228:284),B-(slim?200:189),132,24,'#101923de',7)+txt(R-(slim?162:218),B-(slim?184:173),label,11)
+}
+t+='</g>'
+if(s>=3){
+t+=rect(0,0,W,H,'#080e1978')
+let reload=s===3,x=areas[reload?'reload':'quick'][0],y=areas[reload?'reload':'quick'][1]
+t+=circ(x,y,26,ink,st)+sym(reload?'reload':'quick',x,y,.96)
+if(reload){
+for(let j=0;j<4;j++){
+let ang=(92+j*29)*Math.PI/180,cx=x+Math.cos(ang)*104,cy=y-Math.sin(ang)*104
+options.push([cx,cy]);t+=circ(cx,cy,23,hover===j?'#577c87':ink,j===tier-1?'stroke="#ffc254" stroke-width="2"':st)+txt(cx,cy+6,j+1,16)
+}
+}else{
+t+=rect(x-117,y-165,234,124,ink,12)
+for(let j=0;j<8;j++){let u=x-82+55*(j%4),v=y-76-Math.floor(j/4)*55
+options.push([u,v]);t+=rect(u-25,v-25,50,50,hover===j?'#577c87':'#334155',7,j===slot-1?'stroke="#ffbd49" stroke-width="2"':'')+txt(u-16,v-10,j+1,10)
+if(j<2)t+=sym('quick',u,v,.82)+txt(u+15,v+17,j===0?'2':'3',10)
+}
+}
+}
+if(box&&slim&&s===0){
+let u=X+30,v=T+82,w=R-X-41,h=B-160-v
+t+='<g pointer-events="none">'+rect(u,v,w,h,'#58f1da20',8,'stroke="#bffeed" stroke-dasharray="6 5"')+rect(u+w/2-68,v+h/2-11,136,22,ink,7)+txt(u+w/2,v+h/2+4,'↔  Vuốt camera  ↕',11)+'</g>'
+}
+if(box&&s<3){
+t+=rect(L,T,R-L,B-T,'none',0,'stroke="#86ffee" stroke-dasharray="6 3"')
+for(let [id,[x,y,w,h]] of Object.entries(areas))t+=rect(x-w/2,y-h/2,w,h,'#46ffe61f',0,'stroke="#7fffe9" pointer-events="none"')
+}
+el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${t}</svg>`
+show(chosen)
+}
+
+function legend(){
+const actions=[
+['fire',86,'Giữ để bắn. Kéo trên nút để rê tâm.'],
+['aim',66,'Chạm để ngắm. Chạm lại để thoát.'],
+['reload',52,'Chạm để nạp. Giữ để chọn cấp đạn.'],
+['roll',56,'Chạm để lăn theo hướng cần.'],
+['crouch',50,'Chạm để ngồi hoặc đứng lên.'],
+['quick',54,'Chạm để dùng. Giữ để chọn món.'],
+['stick',120,'Kéo để bước đi. Thả tay để dừng.'],
+['run',46,'Đẩy cần lên chốt để chạy nhanh.'],
+['look',0,'Vuốt khoảng trống bên phải.'],
+['use',56,'Chạm để lục hòm. Giữ dấu cộng để cứu.'],
+['guns',0,'Chọn súng 1, súng 2 hoặc dao.'],
+['inspect',46,'Xem kỹ khẩu súng đang cầm.'],
+['ping',46,'Chạm để đánh dấu. Chạm đúp báo nguy.'],
+['map',72,'Mở bản đồ, vẫn có thể di chuyển.'],
+['bag',54,'Mở túi. Vành ngoài báo sức mang.'],
+['quest',0,'Xem tiến độ nhiệm vụ đang theo dõi.'],
+['settings',46,'Mở phần cài đặt.']]
+for(let [id,d,hint] of actions){
+const item=document.createElement('button')
+item.innerHTML='<svg viewBox="-26 -26 52 52">'+circ(0,0,23,'#101925','stroke="'+(id==='fire'?'#ffbf55':'#8596a9')+'" stroke-width="1.5"')+sym(id,0,0,id==='guns'?.61:1)+'</svg><div style="flex:1">'+(d?'<i>'+d+' px</i>':'')+'<b>'+info[id][0]+'</b>'+hint+'</div>'
+item.onclick=()=>{$('c').click();$('scene').selectedIndex=id==='use'?1:0;chosen=id;draw();el.scrollIntoView({block:'center'})}
+document.querySelector('article').append(item)
+}
+}
+legend()
+function show(id){
+chosen=id;$('name').textContent=info[id][0];$('descr').textContent=info[id][1]
+$('metrics').textContent=areas[id]?areas[id].slice(2).join(' × ')+' px':''
+document.querySelectorAll('nav button').forEach(btn=>btn.classList.toggle('on',btn.value===id))
+}
+function choose(id){
+if(id==='aim')ads=!ads
+if(id==='crouch')crouched=!crouched
+if(id==='use'&&!areas.use)$('scene').selectedIndex=1
+chosen=id;draw()
+}
+for(let id in info){
+let btn=document.createElement('button');btn.value=id;btn.textContent=info[id][0];btn.onclick=()=>{if($('scene').selectedIndex>=3)$('scene').selectedIndex=0;choose(id)};document.querySelector('nav').append(btn)
+}
+el.onpointerdown=e=>{
+if($('scene').selectedIndex>=3){hover=checkChoice(e);finishChoice();draw();return}
+const g=e.target.closest('[data-id]'),id=g?.dataset.id||'look'
+el.setPointerCapture(e.pointerId);if(id==='stick'){stick=e.pointerId;show(id);return}down={id,x:e.clientX,y:e.clientY,p:e.pointerId}
+if(id==='fire')firing=true
+if(id==='guns'){
+let r=el.getBoundingClientRect(),x=(e.clientX-r.left)*$('size').value.split(' ')[0]/r.width-areas.guns[0]+areas.guns[2]/2
+pick=x<areas.guns[2]-102?0:x<areas.guns[2]-46?1:2
+}
+if(['quick','reload'].includes(id))timer=setTimeout(panel,300)
+choose(id)
+}
+function panel(){if(down){$('scene').selectedIndex=down.id==='reload'?3:4;draw()}}
+function point(e){let r=el.querySelector('svg').getBoundingClientRect(),scale=parseInt($('size').value)/r.width;return [(e.clientX-r.left)*scale,(e.clientY-r.top)*scale]}
+function checkChoice(e){let [x,y]=point(e);return options.findIndex(([u,v])=>Math.hypot(x-u,y-v)<26)}
+function finishChoice(){
+ if(hover>=0){if($('scene').selectedIndex===3)tier=hover+1;else if(hover<2)slot=hover+1}
+ hover=-1;$('scene').selectedIndex=0
+}
+el.onpointermove=e=>{
+if(stick===e.pointerId){let [x,y]=point(e),[u,v]=areas.stick,k=31/Math.max(31,Math.hypot(x-u,y-v));joy=[(x-u)*k,(y-v)*k];draw();return}
+if(down&&$('scene').selectedIndex>=3){hover=checkChoice(e);draw();return}
+if(down&&['reload','quick'].includes(down.id)&&$('scene').selectedIndex<3&&Math.hypot(e.clientX-down.x,e.clientY-down.y)*parseInt($('size').value)/el.clientWidth>=14){clearTimeout(timer);panel()}}
+function reset(){clearTimeout(timer);down=null;firing=false;draw()}
+el.onpointerup=el.onpointercancel=e=>{
+if(stick===e.pointerId){stick=null;joy=[0,0];draw();return}
+if(down&&$('scene').selectedIndex>=3&&hover>=0)finishChoice()
+reset()}
+window.onblur=()=>{stick=null;joy=[0,0];reset()}
+el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();let target=e.target.closest('[data-id]');if(target)choose(target.dataset.id)}}
+for(let id of ['size','lang','scene'])$(id).onchange=draw
+for(let id of ['a','b','c'])$(id).onclick=()=>{mode='abc'.indexOf(id);for(let k of 'abc')$(k).classList.toggle('on',k===id);draw()}
+$('night').onclick=()=>{$('night').classList.toggle('on',dark=!dark);draw()}
+$('boxes').onclick=()=>{$('boxes').classList.toggle('on',box=!box);draw()}
+$('fs').onclick=()=>el.requestFullscreen?.()
+draw()
+</script></html>

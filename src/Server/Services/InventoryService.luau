@@ -16,8 +16,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local InventoryAttachments = require(ReplicatedStorage.Shared.Util.InventoryAttachments)
 local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
@@ -26,6 +28,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
+local Transaction = require(ReplicatedStorage.Shared.Util.Transaction)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
@@ -112,6 +115,56 @@ function InventoryService.load(player: Player): Types.Inventory?
 	local loaded, orphans = Profile.unpackInventory(data.body, Items.byId)
 	DataService.keepOrphans(player, orphans)
 	inventories[player] = loaded
+	local tray = data.pendingTrade
+	if tray and #tray > 0 then
+		local Trade = require(ReplicatedStorage.Shared.Util.Trade)
+		TransactionService.run(player, "trade_recover", {
+			TransactionService.body(player, loaded),
+			TransactionService.stacks("pendingTrade", tray),
+			TransactionService.stacks("mailbox", data.mailbox),
+		}, function()
+			Trade.restore(loaded, tray, data.mailbox)
+			return true, nil
+		end)
+	end
+	local pending = data.pendingSale
+	if pending and #pending > 0 then
+		local Shop = require(ReplicatedStorage.Shared.Util.Shop)
+		TransactionService.run(player, "shop_recover", {
+			TransactionService.body(player, loaded),
+			TransactionService.stacks("pendingSale", pending),
+			TransactionService.stacks("mailbox", data.mailbox),
+		}, function()
+			Shop.restore(loaded, pending, data.mailbox)
+			return true, nil
+		end)
+	end
+	local history = data.relief
+	if history and history.pending and Place.role() == "base" then
+		local Relief = require(ReplicatedStorage.Shared.Util.Relief)
+		local now = os.time()
+		if not Relief.eligible(data, loaded, now) then
+			history.pending = nil
+		elseif
+			TransactionService.run(
+				player,
+				"relief",
+				{ TransactionService.stacks("mailbox", data.mailbox) },
+				function(tx)
+					for _, stack in Relief.package() do
+						table.insert(data.mailbox, stack)
+						tx:create(stack.id, stack.count, "relief")
+					end
+					return true, nil
+				end
+			)
+		then
+			history.pending = nil
+			history.sentAt = now
+			history.sentRaid = history.raids
+			Net.event("Notice"):FireClient(player, { key = "starter.aid" })
+		end
+	end
 	-- Ghi lại ngay: món vừa cất vào orphans không được nằm ở hai chỗ nếu server sập trước giao dịch đầu tiên.
 	DataService.saveBody(player, loaded)
 	InventoryService.changed(player)
@@ -179,12 +232,20 @@ function InventoryService:Init()
 end
 
 function InventoryService:Start()
-	-- Mỗi giao dịch xong của người chơi: ghi đồ trên người vào hồ sơ.
-	-- Giao dịch đụng tới túi đồ của người khác (trao đổi, GĐ4.6) phải ghi cả túi đồ đó.
-	TransactionService.onCommit(function(player: Player)
+	-- Mỗi giao dịch xong: ghi đồ trên người của người gọi vào hồ sơ, và của mọi người khác có túi đồ
+	-- bị giao dịch đó đổi (trao đổi GĐ4.6 đổi túi đồ của cả hai bên). Thiếu phần sau thì người thứ hai
+	-- rời game trước lần ghi định kỳ sẽ mất món vừa nhận (P0, rà soát 01/01/2027).
+	TransactionService.onCommit(function(player: Player, entry: TransactionService.Entry)
 		local inv = inventories[player]
 		if inv then
 			DataService.saveBody(player, inv)
+		end
+		for _, userId in Transaction.bodyOwners(entry) do
+			local owner = Players:GetPlayerByUserId(userId)
+			local ownerInv = if owner and owner ~= player then inventories[owner] else nil
+			if owner and ownerInv then
+				DataService.saveBody(owner, ownerInv)
+			end
 		end
 	end)
 
@@ -239,6 +300,47 @@ function InventoryService:Start()
 		if done then
 			InventoryService.changed(player)
 		end
+	end)
+
+	Net.on("GunAttachment", function(player: Player, gunUid: any, slot: any, partUid: any, mountedUid: any)
+		if
+			type(gunUid) ~= "string"
+			or #gunUid > 64
+			or type(slot) ~= "string"
+			or not table.find(Types.ATTACHMENT_SLOTS, slot)
+			or (partUid ~= nil and (type(partUid) ~= "string" or #partUid > 64))
+			or (mountedUid ~= nil and (type(mountedUid) ~= "string" or #mountedUid > 64))
+		then
+			return
+		end
+		local inv = inventories[player]
+		local character = player.Character
+		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		local done = false
+		if inv and character and humanoid and humanoid.Health > 0 and not character:GetAttribute(Attributes.Downed) then
+			done = TransactionService.run(
+				player,
+				"gun_attachment",
+				{ TransactionService.body(player, inv) },
+				function(tx)
+					local stack = Inventory.gunCandidate(inv, gunUid)
+					local mounted = if stack and stack.attachments then stack.attachments[slot] else nil
+					if (if mounted then mounted.uid else nil) ~= mountedUid then
+						return false
+					end
+					local ok, ammo, count =
+						InventoryAttachments.change(inv, Items.byId, Config.baseCells, gunUid, slot, partUid)
+					if ok and ammo and count then
+						tx:create(ammo, count, "trả đạn dư từ băng")
+					end
+					return ok
+				end
+			)
+		end
+		if done then
+			InventoryService.changed(player)
+		end
+		Net.event("GunAttachmentResult"):FireClient(player, gunUid, done)
 	end)
 end
 

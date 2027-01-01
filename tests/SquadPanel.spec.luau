@@ -118,7 +118,7 @@ return function(test)
 	)
 
 	test.test(
-		"mức map không có thì nét đứt; map một mức có dòng nói rõ; PvP khóa kèm Sắp có",
+		"mức map không có thì nét đứt; map một mức có dòng nói rõ; PvP đã mở ở GĐ7",
 		function()
 			local model = build(view())
 			test.eq(model.levels[1].state, "on")
@@ -126,8 +126,8 @@ return function(test)
 			test.eq(model.levels[3].state, "dis")
 			test.eq(model.levelNote, "squad.level_only{level=squad.level_easy}")
 			test.eq(model.modes[1].state, "on")
-			test.eq(model.modes[2].state, "dis")
-			test.eq(model.modes[2].soon, "squad.soon")
+			test.eq(model.modes[2].state, "off")
+			test.eq(model.modes[2].soon, nil)
 			local hard = build(view({ pick = { map = "test", level = "hard", mode = "pve" } }), nil, true)
 			test.eq(hard.levels[2].state, "off")
 			test.eq(hard.levelNote, nil)
@@ -290,7 +290,8 @@ return function(test)
 			local onTest: Types.RaidPick = { map = "test", level = "normal", mode = "pve" }
 			local hard = SquadPanel.pickLevel(CATALOG, onTest, "hard")
 			test.eq(hard and hard.level, "hard")
-			test.eq(SquadPanel.pickMode(pick, "pvp"), nil)
+			local pvp = SquadPanel.pickMode(pick, "pvp")
+			test.eq(pvp and pvp.mode, "pvp")
 			test.eq(SquadPanel.pickMode(pick, "pve"), nil)
 		end
 	)

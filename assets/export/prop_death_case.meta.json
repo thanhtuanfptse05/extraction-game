@@ -1,0 +1,26 @@
+{
+  "id": "prop_death_case",
+  "sizeStuds": [
+    3.2,
+    1.16,
+    2.04
+  ],
+  "triangles": 1198,
+  "parts": [
+    "Gan_Phai_Sau",
+    "Gan_Phai_Truoc",
+    "Gan_Trai_Sau",
+    "Gan_Trai_Truoc",
+    "Gioang",
+    "Hoc_khoa_Phai",
+    "Hoc_khoa_Trai",
+    "Khoa_Phai",
+    "Khoa_Trai",
+    "Nap",
+    "Tay_xach",
+    "Than",
+    "Truc_Phai",
+    "Truc_Trai"
+  ],
+  "attachments": {}
+}

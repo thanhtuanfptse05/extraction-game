@@ -22,6 +22,7 @@ local Scale = require(script.Parent.Kit.Scale)
 local SquadBits = require(script.Parent.SquadBits)
 local Tokens = require(script.Parent.Kit.Tokens)
 
+local UserInputService = game:GetService("UserInputService")
 local ACTION = "GameSquadInvite"
 local TOP = 16 -- px từ mép trên khi không có khung chat
 local BELOW_CHAT = 8
@@ -35,6 +36,7 @@ local SquadInviteCard = {}
 
 function SquadInviteCard.create(): InviteCard
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "SquadInviteCard"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -65,9 +67,24 @@ function SquadInviteCard.create(): InviteCard
 	end
 
 	local function place()
-		local chat = ChatSpace.bottomIn(gui) / math.max(uiScale.Scale, 0.01)
+		local scale = math.max(uiScale.Scale, 0.01)
+		local chat = ChatSpace.bottomIn(gui) / scale
 		local top = if chat > 0 then chat + BELOW_CHAT else TOP
-		root.Position = UDim2.new(0.5, 0, 0, top)
+		local hud = gui.Parent and gui.Parent:FindFirstChild("SettingsHud")
+		local button = hud and hud:FindFirstChild("SettingsBtn")
+		if
+			button
+			and button:IsA("GuiButton")
+			and button.Visible
+			and button.AbsolutePosition.X < root.AbsolutePosition.X + root.AbsoluteSize.X
+		then
+			top = math.max(
+				top,
+				(button.AbsolutePosition.Y + button.AbsoluteSize.Y - gui.AbsolutePosition.Y) / scale + BELOW_CHAT
+			)
+		end
+		local limit = (gui.AbsoluteSize.Y - root.AbsoluteSize.Y) / scale - BELOW_CHAT
+		root.Position = UDim2.new(0.5, 0, 0, math.clamp(top, 0, math.max(0, limit)))
 	end
 
 	local function build()
@@ -75,9 +92,9 @@ function SquadInviteCard.create(): InviteCard
 		if old then
 			old:Destroy()
 		end
-		local oldLip = root:FindFirstChild("Lip")
-		if oldLip then
-			oldLip:Destroy()
+		local oldShell = root:FindFirstChild("Shell")
+		if oldShell then
+			oldShell:Destroy()
 		end
 		local invite = current
 		if invite == nil then
@@ -91,16 +108,16 @@ function SquadInviteCard.create(): InviteCard
 		made.Size = UDim2.fromScale(1, 0)
 		made.AutomaticSize = Enum.AutomaticSize.Y
 		made.ZIndex = 1
-		Panel.decorate(made, 14)
+		made.BackgroundTransparency = 1
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft = UDim.new(0, 14 + Tokens.size.stroke)
 		pad.PaddingRight = UDim.new(0, 14 + Tokens.size.stroke)
-		pad.PaddingTop = UDim.new(0, 12 + Tokens.size.stroke)
+		pad.PaddingTop = UDim.new(0, 18)
 		pad.PaddingBottom = UDim.new(0, 12 + Tokens.size.stroke)
 		pad.Parent = made
 		local layout = Instance.new("UIListLayout")
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.Padding = UDim.new(0, 8)
+		layout.Padding = UDim.new(0, 18)
 		layout.Parent = made
 
 		local top = SquadBits.box({ name = "Top", parent = made, order = 1, list = "h", gap = 10 })
@@ -114,6 +131,7 @@ function SquadInviteCard.create(): InviteCard
 		flex.Parent = words
 		SquadBits.text({
 			name = "Title",
+			color = SquadBits.WHITE,
 			text = Text.get("squad.invite_from", { name = invite.fromName }),
 			px = 17,
 			weight = 800,
@@ -132,7 +150,7 @@ function SquadInviteCard.create(): InviteCard
 			name = "Detail",
 			text = detail,
 			px = 13,
-			color = SquadBits.DIM,
+			color = SquadBits.WHITE,
 			wrap = true,
 			order = 2,
 			parent = words,
@@ -181,8 +199,8 @@ function SquadInviteCard.create(): InviteCard
 			end)
 		end
 
-		Panel.lip(root, 14, Tokens.size.panelLip)
 		made.Parent = root
+		Panel.shell(root, made, top)
 		body = made
 	end
 
@@ -226,7 +244,7 @@ function SquadInviteCard.create(): InviteCard
 			ContextActionService:BindActionAtPriority(
 				ACTION,
 				function(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
-					if state ~= Enum.UserInputState.Begin then
+					if state ~= Enum.UserInputState.Begin or UserInputService:GetFocusedTextBox() then
 						return Enum.ContextActionResult.Pass
 					end
 					answer(input.KeyCode == Enum.KeyCode.Y)

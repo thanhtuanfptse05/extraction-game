@@ -1,0 +1,265 @@
+[
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": true
+      },
+      "locked": [
+        "wpn_pistol_sample"
+      ],
+      "level": 1,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": true
+      },
+      "msg": "changed",
+      "locked": [
+        "wpn_pistol_sample"
+      ],
+      "level": 1,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 300,
+      "tray": 1,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "materials",
+      "first": {
+        "price": 20,
+        "stack": {
+          "id": "item_scrap_metal",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 1,
+      "money": 5000,
+      "n": 23
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "gear",
+      "first": {
+        "price": 130,
+        "stack": {
+          "id": "gear_armor_t1",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 1,
+      "money": 5000,
+      "n": 51
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "supplies",
+      "first": {
+        "price": 46,
+        "stack": {
+          "id": "item_energy_drink",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 1,
+      "money": 5000,
+      "n": 24
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "medic_trader",
+      "first": {
+        "price": 66,
+        "stack": {
+          "id": "med_bandage",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 1,
+      "money": 5000,
+      "n": 28
+    }
+  ],
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "misc",
+      "first": {
+        "price": 200,
+        "stack": {
+          "id": "item_room_bed_basic",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 1,
+      "money": 5000,
+      "n": 2
+    }
+  ]
+]

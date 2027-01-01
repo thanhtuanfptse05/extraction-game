@@ -1,0 +1,62 @@
+{
+ "a": {
+  "number": 1,
+  "public": false,
+  "private": "1"
+ },
+ "closedA": {
+  "inView": true,
+  "leak": false,
+  "dist": 15,
+  "foes": 0,
+  "indices": "1",
+  "pings": 1,
+  "exits": 1,
+  "pin": true,
+  "quests": 0,
+  "dir": "-0.04938647896051407, -0.1481594443321228, -0.987729549407959"
+ },
+ "closedB": {
+  "inView": true,
+  "leak": false,
+  "dist": 15,
+  "foes": 0,
+  "indices": "2",
+  "pings": 0,
+  "exits": 1,
+  "pin": false,
+  "quests": 0,
+  "dir": "-0.04938647896051407, -0.1481594443321228, 0.987729549407959"
+ },
+ "b": {
+  "number": 1,
+  "public": false,
+  "private": "2"
+ },
+ "openB": {
+  "inView": true,
+  "leak": false,
+  "dist": 15,
+  "foes": 1,
+  "indices": "2",
+  "pings": 0,
+  "exits": 1,
+  "pin": false,
+  "quests": 0,
+  "dir": "-0.04938647896051407, -0.1481594443321228, 0.987729549407959"
+ },
+ "mode": "pvp",
+ "zone": true,
+ "openA": {
+  "inView": true,
+  "leak": false,
+  "dist": 15,
+  "foes": 1,
+  "indices": "1",
+  "pings": 1,
+  "exits": 1,
+  "pin": true,
+  "quests": 1,
+  "dir": "-0.04938647896051407, -0.1481594443321228, -0.987729549407959"
+ }
+}

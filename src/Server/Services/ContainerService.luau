@@ -27,8 +27,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
+local DevCrates = require(ReplicatedStorage.Shared.Util.DevCrates)
+local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
@@ -39,6 +42,10 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
+local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
+local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
+local PvpMatch = require(ReplicatedStorage.Shared.Util.PvpMatch)
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local Trash = require(ReplicatedStorage.Shared.Util.Trash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
@@ -48,14 +55,17 @@ local InventoryService = require(script.Parent.InventoryService)
 local TransactionService = require(script.Parent.TransactionService)
 
 local CONTAINER_TAG = "Container"
+local ENEMY_LOOT = "EnemyLoot"
 local DROP_TAG = "DropChest"
 local GROUND_FOLDER = "GroundItems"
 
 local ContainerService = { Places = { "base", "raid" } } -- căn cứ: thùng rác thay chỗ vứt (docs/places.md)
+local useDevLoot = Travel.isDev(PlacesConfig, game.PlaceId, RunService:IsStudio())
 
 local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
 local nameCounter = 0
+local slotsByTarget: { [Instance]: number? } = {}
 local viewing: { [Player]: Instance } = {}
 local random = Random.new()
 
@@ -135,6 +145,16 @@ local function placeOf(target: Instance, list: { Types.Stack }): TransactionServ
 end
 
 -- Đồ trong vật chứa; bốc theo bảng tỉ lệ ở lần đầu người chơi mở (đồ sinh ra ghi vào nhật ký).
+local function storeContents(target: Instance, list: { Types.Stack }, slots: number?)
+	contents[target] = list
+	slotsByTarget[target] = slots
+	target.Destroying:Connect(function()
+		contents[target] = nil
+		slotsByTarget[target] = nil
+		names[target] = nil
+	end)
+end
+
 local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	local list = contents[target]
 	if list then
@@ -142,25 +162,36 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 	end
 	local lootId = target:GetAttribute("LootTable")
 	local loot = if type(lootId) == "string" then LootTables.byId[lootId] else nil
+	local tier = if useDevLoot and type(lootId) == "string" then DevCrates.tier(lootId) else nil
 	local extra = pending[target]
-	pending[target] = nil
 	local rolled: { Types.Stack } = {}
-	if loot or extra then
-		local reason = if loot then `loot:{lootId}` else "loot:on_open"
-		TransactionService.run(player, reason, { placeOf(target, rolled) }, function(tx)
+	if loot or tier or extra then
+		local reason = if loot or tier then `loot:{lootId}` else "loot:on_open"
+		local committed = TransactionService.run(player, reason, { placeOf(target, rolled) }, function(tx)
 			if extra then
 				for _, stack in extra.stacks do
 					table.insert(rolled, stack)
 					tx:create(stack.id, stack.count, extra.reason)
+					for _, mounted in (stack.attachments or {}) :: { [string]: Types.MountedAttachment } do
+						tx:create(mounted.id, 1, extra.reason)
+					end
 				end
 			end
-			if loot then
-				local stacks = LootRoll.split(
-					LootRoll.roll(loot, function(a: number, b: number): number
-						return random:NextInteger(a, b)
-					end),
-					Items.byId
+			local function rollInt(a: number, b: number): number
+				return random:NextInteger(a, b)
+			end
+			local rolledDrops = if tier
+				then DevCrates.roll(
+					tier,
+					target:GetAttribute("LootCategory"),
+					target:GetAttribute("LootAreaCategory"),
+					rollInt,
+					DevEconomy.lootSettings()
 				)
+				elseif loot then LootRoll.roll(loot, rollInt)
+				else {}
+			if #rolledDrops > 0 then
+				local stacks = LootRoll.split(rolledDrops, Items.byId)
 				for _, stack in stacks do
 					-- Súng trên xác: băng rỗng (đạn rời nằm cạnh).
 					local def = Items.byId[stack.id]
@@ -173,14 +204,15 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 			end
 			return true
 		end)
+		if not committed then
+			return rolled
+		end
 	else
 		Log.warn(`Vật chứa {target:GetFullName()} không có bảng tỉ lệ hợp lệ`)
 	end
-	contents[target] = rolled
-	target.Destroying:Connect(function()
-		contents[target] = nil
-		names[target] = nil
-	end)
+	pending[target] = nil
+	local slots = if target:GetAttribute(ENEMY_LOOT) == true then math.max(1, #rolled) else nil
+	storeContents(target, rolled, slots)
 	return rolled
 end
 
@@ -245,16 +277,26 @@ local function sendView(player: Player)
 	end
 	local list = contentsOf(target, player)
 	local copy: { Types.Stack } = {}
-	for _, stack in list do
-		table.insert(copy, Inventory.copyStack(stack))
+	local slots = slotsByTarget[target]
+	local occupied: { number } = {}
+	for index = 1, slots or #list do
+		local stack = list[index]
+		if stack then
+			table.insert(copy, Inventory.copyStack(stack))
+			table.insert(occupied, index)
+		end
 	end
 	local titleKey = target:GetAttribute("TitleKey")
 	Net.event("ContainerView"):FireClient(player, {
 		titleKey = if type(titleKey) == "string" then titleKey else "container.crate",
 		items = copy,
 		target = target,
+		cells = slots,
+		slots = if slots then occupied else nil,
+		takeOnly = target:GetAttribute(ENEMY_LOOT) == true,
+		kind = if slots then "enemy_loot" else nil,
 	})
-	target:SetAttribute("Looted", #list == 0)
+	target:SetAttribute("Looted", next(list) == nil)
 end
 
 -- Gửi lại cho mọi người đang xem cùng vật chứa.
@@ -442,6 +484,51 @@ end
 
 -- Đồ có sẵn trên một vật chứa (ví dụ giáp, mũ của lính với độ bền đã mòn trong trận): sinh ra bằng
 -- tx:create trong cùng giao dịch với lần bốc bảng tỉ lệ ở lần mở đầu tiên. Gọi trước lần mở đầu.
+local devChests: { [Player]: BasePart } = setmetatable({}, { __mode = "k" }) :: any
+
+function ContainerService.devChest(player: Player, respawn: boolean): boolean
+	local character = player.Character
+	if Place.role() ~= "raid" or not useDevLoot or not character or not CombatService.isTargetable(character) then
+		return false
+	end
+	local old = devChests[player]
+	if old and old.Parent then
+		if not respawn or contents[old] then
+			return false
+		end
+	elseif respawn then
+		return false
+	end
+	local root = character:GetPivot()
+	local spot = (root * CFrame.new(0, 0, -5)).Position
+	local ray = RaycastParams.new()
+	ray.FilterDescendantsInstances = { character }
+	MapRay.apply(ray)
+	if workspace:Raycast(root.Position, spot - root.Position, ray) then
+		return false
+	end
+	local ground = workspace:Raycast(spot, Vector3.new(0, -10, 0), ray)
+	if not ground then
+		return false
+	end
+	local part = Instance.new("Part")
+	part.Name = "DevTestChest"
+	part.Size = Vector3.new(1.6, 1, 1.2)
+	part.Anchored = true
+	part.CanCollide = false
+	part.Color = Color3.fromRGB(116, 151, 139)
+	part.Position = ground.Position + Vector3.new(0, 0.5, 0)
+	part:SetAttribute("LootTable", "loot_crate_basic")
+	part:SetAttribute("TitleKey", "container.drop_chest")
+	CollectionService:AddTag(part, CONTAINER_TAG)
+	if old and old.Parent then
+		old:Destroy()
+	end
+	devChests[player] = part
+	part.Parent = groundFolder()
+	return true
+end
+
 function ContainerService.addOnOpen(target: Instance, stacks: { Types.Stack }, reason: string)
 	if contents[target] ~= nil then
 		Log.warn(`addOnOpen: {target:GetFullName()} đã mở rồi, bỏ qua {#stacks} món`)
@@ -469,6 +556,15 @@ function ContainerService.registerSource(tag: string, source: Source)
 	sources[tag] = source
 end
 
+function ContainerService.prepareEnemyLoot(target: Instance)
+	target:SetAttribute(ENEMY_LOOT, true)
+end
+
+local function canOpen(target: Instance): boolean
+	return CollectionService:HasTag(target, CONTAINER_TAG)
+		and (not target:IsA("Model") or not CombatService.isAlive(target) or CombatService.isDowned(target))
+end
+
 local function sourceOf(target: Instance): Source?
 	for tag, source in sources do
 		if CollectionService:HasTag(target, tag) then
@@ -487,12 +583,17 @@ local function onInteract(player: Player, target: any)
 		return
 	end
 	local instance = target :: Instance
-	if not CollectionService:HasTag(instance, CONTAINER_TAG) or viewing[player] == instance then
+	if not canOpen(instance) or viewing[player] == instance then
 		return
 	end
-	-- Xác: chỉ lục được khi đã chết.
-	if instance:IsA("Model") and CombatService.isAlive(instance) then
-		return
+	-- GĐ7.3 (D-023): xác người chơi trong PvP — đồng đội không lục được xác đồng đội; đội khác lục được hết.
+	local corpseSquad = instance:GetAttribute(Attributes.CorpseSquad)
+	if type(corpseSquad) == "string" and corpseSquad ~= "" then
+		local looterSquad = player:GetAttribute(Attributes.Squad)
+		if not PvpMatch.canLootCorpse(if type(looterSquad) == "string" then looterSquad else nil, corpseSquad) then
+			Net.event("Notice"):FireClient(player, { key = "pvp.no_loot_teammate" })
+			return
+		end
 	end
 	local root = rootOf(player)
 	if root == nil then
@@ -526,10 +627,14 @@ local function onInteract(player: Player, target: any)
 		onTick = function(): boolean
 			local current = rootOf(player)
 			return current ~= nil
+				and canOpen(instance)
 				and (current.Position - start).Magnitude <= Config.stillTolerance
 				and within(player, instance, Config.interactRange)
 		end,
 		onDone = function()
+			if not canOpen(instance) then
+				return
+			end
 			if instance:GetAttribute(CrateLook.LOOK) ~= nil then
 				instance:SetAttribute(CrateLook.OPENED, true) -- nắp mở để tới hết trận, ai cũng thấy (Tuán 26/12)
 			end
@@ -544,7 +649,7 @@ local function viewed(player: Player): (Instance?, { Types.Stack }?)
 	if target == nil then
 		return nil, nil
 	end
-	if not within(player, target, Config.closeRange) then
+	if not canOpen(target) or not within(player, target, Config.closeRange) then
 		close(player)
 		return nil, nil
 	end
@@ -584,8 +689,8 @@ local function contextOf(
 		safeCells = Config.safeCells,
 		-- Giá treo không có danh sách vật chứa (view.list rỗng, không nằm trong giao dịch).
 		container = if view and view.rack then nil else list,
-		containerCells = if view then view.cells else nil,
-		containerTakeOnly = if view then view.takeOnly else nil,
+		containerCells = if view then view.cells elseif target then slotsByTarget[target] else nil,
+		containerTakeOnly = if view then view.takeOnly else target ~= nil and target:GetAttribute(ENEMY_LOOT) == true,
 		rack = if view then view.rack else nil,
 	}
 end
@@ -596,6 +701,20 @@ local function sourceChanged(player: Player, target: Instance?)
 	if own and own.target == target and own.source.changed then
 		own.source.changed(player, own.target, own.view)
 	end
+end
+
+-- Học trực tiếp trên danh sách đang mở để không ghi đè thay đổi khi đóng rương.
+function ContainerService.openChestCells(player: Player): { [number]: Types.Stack }?
+	local target = viewed(player)
+	local own = sourceViews[player]
+	if target and own and own.target == target and own.view.kind == "chest" then
+		return own.view.list
+	end
+	return nil
+end
+function ContainerService.saveOpenChest(player: Player)
+	sourceChanged(player, viewing[player])
+	sendView(player)
 end
 
 local PLACES = { cell = true, safe = true, equip = true, quick = true, container = true, rack = true }
@@ -620,6 +739,25 @@ end
 
 -- Chạy một thao tác chuyển đồ trong một giao dịch: túi đồ, cộng vật đang mở nếu có.
 -- `needsContainer`: thao tác đụng vật đang mở thì phải đang mở một vật còn trong tầm.
+-- Chặn cả đổi ô, chuyển nhanh, tách chồng và vứt vào rương công cộng.
+local Relief = require(ReplicatedStorage.Shared.Util.Relief)
+local removed: { [Player]: { [string]: number } } = {}
+function ContainerService.takeTransfers(player: Player)
+	local counts = removed[player]
+	removed[player] = nil
+	return counts
+end
+local function publicSafe(list: { Types.Stack }?): boolean
+	if list and Place.role() ~= "base" then
+		for _, s in list do
+			if s.lock == "starter" or (s.magLock and (s.mag or 0) > 0) then
+				return false
+			end
+		end
+	end
+	return true
+end
+
 local function runMove(player: Player, reason: string, needsContainer: boolean, apply: (any) -> boolean)
 	local inv = InventoryService.get(player)
 	if inv == nil or rootOf(player) == nil then
@@ -634,10 +772,17 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 		table.insert(places, viewedPlace(player, target, list))
 	end
 	local ctx = contextOf(player, inv, target, list)
+	local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
 	local done = TransactionService.run(player, reason, places, function()
-		return apply(ctx)
+		return apply(ctx) and publicSafe(list)
 	end)
 	if done then
+		if before then
+			local counts = removed[player] or {}
+			Relief.transfer(counts, before, Relief.snapshot(inv))
+			removed[player] = counts
+		end
+
 		sourceChanged(player, target)
 	end
 	-- Gửi lại túi đồ cả khi giao dịch bị hủy: client có thể đã vẽ trước nước đi.
@@ -660,6 +805,41 @@ local function validFrom(from: any, key: any): boolean
 		return type(key) == "string" and table.find(Inventory.EQUIP_SLOTS, key) ~= nil
 	end
 	return false
+end
+
+-- GĐ7.3 (D-023): dựng Xác người chơi (vật chứa tạm) tại vị trí chết trong PvP chứa mọi món người đó mất.
+-- Đồng đội cùng tổ đội bị chặn mở ở onInteract (thuộc tính CorpseSquad); tổ đội khác lục bình thường.
+function ContainerService.spawnPlayerCorpse(
+	victim: Player,
+	squadId: string,
+	position: Vector3,
+	stacks: { Types.Stack }
+): Part?
+	if Place.role() ~= "raid" or #stacks == 0 then
+		return nil
+	end
+	local folder = workspace:FindFirstChild(GROUND_FOLDER)
+	if folder == nil then
+		local created = Instance.new("Folder")
+		created.Name = GROUND_FOLDER
+		created.Parent = workspace
+		folder = created
+	end
+	local box = Instance.new("Part")
+	box.Name = `PlayerCorpse_{victim.UserId}`
+	box.Size = Vector3.new(2.2, 1.0, 2.2)
+	box.Anchored = true
+	box.CanCollide = false
+	box.Color = Color3.fromRGB(92, 86, 78)
+	box.Material = Enum.Material.SmoothPlastic
+	box.CFrame = CFrame.new(position.X, position.Y - 1.5, position.Z)
+	box:SetAttribute("TitleKey", "pvp.corpse_title")
+	box:SetAttribute(Attributes.CorpseSquad, squadId)
+	CollectionService:AddTag(box, CONTAINER_TAG)
+	CollectionService:AddTag(box, PvpConfig.corpseTag)
+	box.Parent = folder
+	pending[box] = { stacks = stacks, reason = `xác người chơi {victim.Name}` }
+	return box
 end
 
 function ContainerService:Init()
@@ -688,10 +868,17 @@ function ContainerService:Start()
 			return
 		end
 		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
+		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
 		local done = TransactionService.run(player, "take", places, function()
 			return InventoryMove.take(ctx, index) > 0
 		end)
 		if done then
+			if before then
+				local counts = removed[player] or {}
+				Relief.transfer(counts, before, Relief.snapshot(inv))
+				removed[player] = counts
+			end
+
 			InventoryService.changed(player)
 			sourceChanged(player, target)
 		end
@@ -707,10 +894,17 @@ function ContainerService:Start()
 		end
 		local ctx = contextOf(player, inv, target, list)
 		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
+		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
 		local done = TransactionService.run(player, "take_all", places, function()
 			return InventoryMove.takeAll(ctx) > 0
 		end)
 		if done then
+			if before then
+				local counts = removed[player] or {}
+				Relief.transfer(counts, before, Relief.snapshot(inv))
+				removed[player] = counts
+			end
+
 			InventoryService.changed(player)
 			sourceChanged(player, target)
 		end
@@ -729,10 +923,17 @@ function ContainerService:Start()
 		end
 		local ctx = contextOf(player, inv, target, list)
 		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
+		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
 		local done = TransactionService.run(player, "put", places, function()
-			return InventoryMove.put(ctx, from, key)
+			return InventoryMove.put(ctx, from, key) and publicSafe(list)
 		end)
 		if done then
+			if before then
+				local counts = removed[player] or {}
+				Relief.transfer(counts, before, Relief.snapshot(inv))
+				removed[player] = counts
+			end
+
 			InventoryService.changed(player)
 			sourceChanged(player, target)
 			refresh(target)
@@ -755,10 +956,17 @@ function ContainerService:Start()
 			return
 		end
 		local places = { TransactionService.body(player, inv), drop.place }
+		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
 		local done = TransactionService.run(player, "drop", places, function()
-			return Inventory.putInto(drop.list, inv, Items.byId, Config.baseCells, from, key)
+			return Inventory.putInto(drop.list, inv, Items.byId, Config.baseCells, from, key) and publicSafe(drop.list)
 		end)
 		if done then
+			if before then
+				local counts = removed[player] or {}
+				Relief.transfer(counts, before, Relief.snapshot(inv))
+				removed[player] = counts
+			end
+
 			InventoryService.changed(player)
 		end
 		drop.open()
@@ -789,6 +997,14 @@ function ContainerService:Start()
 			table.insert(places, viewedPlace(player, target, list))
 		end
 		local ctx = contextOf(player, inv, target, list)
+		local data = require(script.Parent.DataService).get(player)
+		if not data then
+			return
+		end
+		local mailbox = data.mailbox
+		if list ~= mailbox then
+			table.insert(places, TransactionService.stacks("mailbox", mailbox))
+		end
 		local trashed: Types.Stack? = nil
 		local done = TransactionService.run(player, "trash", places, function(tx)
 			local stack = Trash.take(ctx, from, key)
@@ -796,6 +1012,13 @@ function ContainerService:Start()
 				return false
 			end
 			tx:destroy(stack.id, stack.count, "thùng rác")
+			for _, part in stack.attachments or ({} :: { [string]: Types.MountedAttachment }) do
+				if stack.lock == "starter" then
+					table.insert(mailbox, { uid = part.uid, id = part.id, count = 1 })
+				else
+					tx:destroy(part.id, 1, "phụ kiện trên súng bỏ vào thùng rác")
+				end
+			end
 			trashed = stack
 			return true
 		end)
@@ -846,6 +1069,7 @@ function ContainerService:Start()
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
+		removed[player] = nil
 		viewing[player] = nil
 		sourceViews[player] = nil
 	end)

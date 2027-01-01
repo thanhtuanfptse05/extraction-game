@@ -1,6 +1,4 @@
 --!strict
--- Gói khởi đầu (GĐ2.4; D-012, D-051 G1, D-066, D-082): đồ trong gói mang mác khóa, nhận gói mới thì thu lại mọi
--- món khởi đầu cũ ở mọi chỗ, đồ của người chơi không mất, thiếu chỗ thì không nhận gì; công tắc quyền nhận.
 local Config = require("../src/Shared/Config/Inventory")
 local GearRack = require("../src/Shared/Util/GearRack")
 local Inventory = require("../src/Shared/Util/Inventory")
@@ -79,12 +77,9 @@ local function claimTx(s: Starter.Stores): (Transaction.Outcome, string?)
 		reason = "starter.claim",
 		places = places(s),
 		apply = function(tx)
-			local ok, recalled, added, why = Starter.claim(s, Kit, context())
+			local ok, added, why = Starter.give(s, Kit, context())
 			if not ok then
 				return false, why
-			end
-			for id, n in recalled do
-				tx:destroy(id, n, "thu lại đồ khởi đầu cũ")
 			end
 			for id, n in added do
 				tx:create(id, n, "gói khởi đầu")
@@ -135,100 +130,32 @@ return function(t)
 		end
 	)
 
-	t.test(
-		"nhận gói mới thu lại mọi món khởi đầu cũ ở người, ô an toàn, rương, giá treo, hòm nhận đồ",
-		function()
-			local s = stores()
-			t.eq(claimTx(s), "ok")
-			-- Rải đồ khởi đầu cũ ra mọi chỗ, cạnh đồ thường của người chơi.
-			local oldAmmo = make("ammo_rifle_sample", 20, "starter")
-			s.body.safe[1] = oldAmmo
-			s.chests.c1.cells["1"] = make("med_bandage", 1, "starter")
-			s.chests.c1.cells["2"] = make("item_old_watch", 1) -- đồ thường
-			s.racks.r1.equipment.gun1 = make("wpn_rifle_sample", 1, "starter")
-			table.insert(s.mailbox, make("item_canned_food", 1, "starter"))
-			table.insert(s.mailbox, make("item_parts", 1)) -- đồ thường
-			local ownUids: { string } = { (s.chests.c1.cells["2"] :: Types.Stack).uid, s.mailbox[2].uid }
-			local oldStarter: { string } = {}
-			for uid, stack in everything(s) do
-				if stack.lock == "starter" then
-					table.insert(oldStarter, uid)
-				end
-			end
-
-			t.eq(claimTx(s), "ok")
-			local now = everything(s)
-			for _, uid in oldStarter do
-				t.eq(now[uid], nil, `món khởi đầu cũ {uid} đã thu`)
-			end
-			for _, uid in ownUids do
-				t.ok(now[uid] ~= nil, `đồ thường {uid} còn nguyên`)
-			end
-			t.eq(next(s.racks.r1.equipment), nil, "giá hết súng khởi đầu")
-			t.eq(#s.mailbox, 1, "hòm còn đồ thường")
-			-- Chỉ còn đúng một bộ khởi đầu.
-			local starterCount: { [string]: number } = {}
-			for _, stack in now do
-				if stack.lock == "starter" then
-					starterCount[stack.id] = (starterCount[stack.id] or 0) + stack.count
-				end
-			end
-			for id, n in kitTotals() do
-				t.eq(starterCount[id], n, `một bộ: {id}`)
-			end
+	t.test("CX-049 · Nhận quà giữ đồ cũ trong kho, giá, hòm và ô an toàn", function()
+		local a = stores()
+		a.body.safe[1] = make("item_parts", 1, "starter")
+		a.chests.c1.cells["1"] = make("med_ct4", 1, "starter")
+		a.racks.r1.equipment.gun1 = make("wpn_m4a1", 1, "starter")
+		a.mailbox[1] = make("item_nu2", 1, "starter")
+		local before = everything(a)
+		t.eq(claimTx(a), "ok")
+		local after = everything(a)
+		for uid, stack in before do
+			t.eq(after[uid].id, stack.id)
 		end
-	)
-
-	t.test(
-		"thu lại balo khởi đầu còn đồ của người chơi: đồ đó dồn vào balo gói mới, không mất",
-		function()
-			local s = stores()
-			t.eq(claimTx(s), "ok")
-			local loot = make("item_old_watch", 1)
-			local bagCells = Inventory.cellCount(s.body, defs, BASE)
-			t.eq(s.body.cells[bagCells], nil, "ô cuối của balo khởi đầu đang trống")
-			s.body.cells[bagCells] = loot -- ô cuối của balo khởi đầu
-			t.eq(claimTx(s), "ok")
-			local now = everything(s)
-			t.ok(now[loot.uid] ~= nil, "đồ của người chơi còn")
-			t.eq(#Inventory.validate(s.body, defs, BASE, Config.safeCells), 0, "người hợp lệ")
-		end
-	)
-
-	t.test(
-		"balo khởi đầu treo trên giá có đồ của người chơi: đồ về người, giá hợp lệ",
-		function()
-			local s = stores()
-			t.eq(claimTx(s), "ok")
-			local loot = make("item_old_watch", 1)
-			local last = Inventory.cellCount(s.body, defs, BASE)
-			t.eq(s.body.cells[last], nil, "ô cuối của balo khởi đầu đang trống")
-			s.body.cells[last] = loot
-			GearRack.wear(s.body, s.racks.r1, BASE) -- treo cả bộ khởi đầu, kể cả balo có đồ thường
-			t.eq(s.racks.r1.cells[last], loot, "đồ thường nằm trên giá theo balo")
-			t.eq(claimTx(s), "ok")
-			t.eq(next(s.racks.r1.cells), nil, "giá không còn ô nào")
-			local found = false
-			Inventory.each(s.body, function(stack)
-				found = found or stack.uid == loot.uid
-			end)
-			t.ok(found, "đồ thường về người")
-		end
-	)
-
+	end)
 	t.test(
 		"balo đầy: phần gói không vừa vào hòm nhận đồ, đồ của người chơi giữ nguyên",
 		function()
 			local s = stores()
 			-- Balo lớn của người chơi đầy đồ thường, chiếm ô balo; gói không còn chỗ trên người.
-			s.body.equipment.backpack = make("gear_backpack_xl", 1)
+			s.body.equipment.backpack = make("gear_backpack_bl13", 1)
 			local cells = Inventory.cellCount(s.body, defs, BASE)
 			for index = 1, cells do
 				s.body.cells[index] = make("item_old_watch", 1)
 			end
-			s.body.equipment.rig = make("gear_rig_heavy", 1)
+			s.body.equipment.rig = make("gear_rig_tn5a", 1)
 			for index = 1, Inventory.quickCount(s.body, defs) do
-				s.body.quick[index] = make("item_canned_food", 1)
+				s.body.quick[index] = make("item_da9", 1)
 			end
 			s.body.safe[1] = make("item_parts", 1, "starter")
 			local before: { [string]: string } = {}
@@ -278,55 +205,18 @@ return function(t)
 		end
 	)
 
-	t.test(
-		"chết vẫn giữ dao khởi đầu; nhận gói mới thì dao cũ bị thu, dao mới vào ô",
-		function()
-			local s = stores()
-			t.eq(claimTx(s), "ok")
-			local oldKnife = s.body.equipment.melee
-			t.eq(oldKnife.lock, "starter")
-			t.eq(claimTx(s), "ok")
-			t.ok(s.body.equipment.melee ~= nil and s.body.equipment.melee.uid ~= oldKnife.uid, "dao mới")
-			t.eq(s.body.equipment.melee.lock, "starter")
-		end
-	)
-
-	t.test(
-		"công tắc: người mới có một lần, nhận thì tắt, chết thì bật, chết nhiều lần không cộng dồn",
-		function()
-			local data = Profile.template()
-			t.eq(Profile.takeStarterClaim(data), true, "người mới nhận được")
-			t.eq(Profile.takeStarterClaim(data), false, "nhận rồi thì tắt")
-			Profile.raidStarted(data)
-			Profile.raidEnded(data, "dead")
-			Profile.raidStarted(data)
-			Profile.raidEnded(data, "dead")
-			t.eq(Profile.takeStarterClaim(data), true, "chết thì bật")
-			t.eq(Profile.takeStarterClaim(data), false, "hai lần chết vẫn chỉ một lần nhận")
-			Profile.raidStarted(data)
-			Profile.raidEnded(data, "extracted")
-			t.eq(Profile.takeStarterClaim(data), false, "rút không bật công tắc")
-		end
-	)
-	t.test("đếm trước số món khởi đầu cũ sẽ thu lại ở mọi chỗ (bảng nhận gói)", function()
-		local s = stores()
-		t.eq(Starter.countOld(s), 0, "chưa có món khởi đầu nào")
-		s.body.cells[1] = make("med_bandage", 2, "starter")
-		s.body.cells[2] = make("med_bandage", 1) -- đồ của người chơi, không tính
-		s.racks.r1.equipment.gun1 = make("wpn_rifle_sample", 1, "starter")
-		s.chests.c1.cells["3"] = make("item_canned_food", 1, "starter")
-		table.insert(s.mailbox, make("item_water_bottle", 1, "starter"))
-		t.eq(Starter.countOld(s), 4, "mỗi ô một món: người, giá, rương, hòm nhận đồ")
-		t.eq(claimTx(s), "ok")
-		local locked = 0
-		for _, stack in everything(s) do
-			if stack.lock == "starter" then
-				locked += 1
-			end
-		end
-		t.ok(locked > 0, "gói mới có món mang mác khóa")
-		t.eq(Starter.countOld(s), locked, "sau khi nhận chỉ còn đồ của gói mới")
-		t.eq(s.chests.c1.cells["3"], nil, "món cũ trong rương đã thu")
-		t.eq(#s.mailbox, 0, "món cũ trong hòm nhận đồ đã thu")
+	t.test("công tắc: người mới có một lần, nhận thì tắt, chết vẫn tắt", function()
+		local data = Profile.template()
+		t.eq(Profile.takeStarterClaim(data), true, "người mới nhận được")
+		t.eq(Profile.takeStarterClaim(data), false, "nhận rồi thì tắt")
+		Profile.raidStarted(data)
+		Profile.raidEnded(data, "dead")
+		Profile.raidStarted(data)
+		Profile.raidEnded(data, "dead")
+		t.eq(Profile.takeStarterClaim(data), false, "chết không bật")
+		t.eq(Profile.takeStarterClaim(data), false, "hai lần chết vẫn chỉ một lần nhận")
+		Profile.raidStarted(data)
+		Profile.raidEnded(data, "extracted")
+		t.eq(Profile.takeStarterClaim(data), false, "rút không bật công tắc")
 	end)
 end

@@ -1,0 +1,67 @@
+{
+  "columns": {
+    "server": [
+      "hit",
+      "penetrated",
+      "healthLost"
+    ],
+    "client": [
+      "text",
+      "rgb",
+      "canQuery",
+      "secondsToDestroy"
+    ]
+  },
+  "server": [
+    [
+      true,
+      true,
+      20
+    ],
+    [
+      true,
+      true,
+      30
+    ],
+    [
+      true,
+      true,
+      16
+    ],
+    [
+      true,
+      false,
+      7
+    ]
+  ],
+  "client": [
+    [
+      "20",
+      "ffffff",
+      false,
+      0.9510282999981428
+    ],
+    [
+      "30",
+      "ffc838",
+      false,
+      0.9507976000022609
+    ],
+    [
+      "16",
+      "ffffff",
+      false,
+      0.9505610000051092
+    ],
+    [
+      "7",
+      "a5b2c4",
+      false,
+      0.9667385999928229
+    ]
+  ],
+  "off": {
+    "remaining": false,
+    "total": 4
+  }
+}

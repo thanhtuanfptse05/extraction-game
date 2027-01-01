@@ -1,0 +1,1 @@
+const ammo={"glock_17": 17, "colt_python": 6, "desert_eagle": 7, "uzi": 20, "mp5": 30, "p90": 50, "vector": 33, "hai_nong": 2, "remington_870": 5, "spas_12": 8, "ak_47": 30, "m4a1": 30, "aug": 30, "scar_l": 30, "kar98k": 5, "svd": 10, "awm": 5, "rpk": 40, "m249": 100, "m134": 200};

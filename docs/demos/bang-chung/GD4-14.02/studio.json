@@ -1,0 +1,13 @@
+{
+  "raidquick": "[[\"ok\",0],[\"confirm\",95],[\"ok\",0],[\"confirm\",0],[\"ok\",0],[\"confirm\",35],[\"ok\",0]]",
+  "bag": "[[\"wpn_m4a1\",1,1],[\"ammo_rifle_t1\",90,90],[\"gear_armor_t1\",1,1],[\"item_att_sight_small_dot\",1,1],[\"gear_backpack_bl5\",1,1],[\"med_ct4\",1,2]]",
+  "basebasic": "[[\"ok\",0],[\"confirm\",35]]",
+  "basefull": "[[\"confirm\",0],[\"ok\",0],[\"unavailable\",0],[\"confirm\",0]]",
+  "full": "[[\"confirm\",93],[\"ok\",0],[\"ok\",0],[\"confirm\",96]]",
+  "pve": "EXTRACTED / Raid lasted 1:48 / Enemies killed / 0 / Loot value gained / 154.4 / Experience / 150 / New raid / [O] Settings / Version 0.0.1",
+  "badexit": "[[\"unavailable\",0],[\"ok\",0]]",
+  "teleport": "170, 3.0478515625, -170",
+  "exitok": "[[\"ok\",0]]",
+  "pvp": "Đứng tại (-170,170) bị từ chối, move đưa về (170,-170) rồi rút thành công",
+  "raidOrder": "M5 +2, ask_clear, clear, ask_clear, basic, ask_clear, chest"
+}

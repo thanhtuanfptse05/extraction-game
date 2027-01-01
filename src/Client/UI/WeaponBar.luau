@@ -19,6 +19,7 @@ local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
+local Art = require(script.Parent.DevCollectibleIcons)
 local Tokens = require(script.Parent.Kit.Tokens)
 local WeaponGlyphs = require(script.Parent.WeaponGlyphs)
 
@@ -117,8 +118,8 @@ local MAG_COLOR = Color3.fromHex("#8B919E")
 local DIM = Color3.fromHex(Tokens.color.frameTextDim)
 local MODE_GREY = Color3.fromHex("#7A808C")
 local MODE_BUTTON = Color3.fromHex("#3C4250")
-local IDLE_TINT = Color3.fromRGB(140, 140, 140)
-local IDLE_TRANSPARENCY = 0.55
+local IDLE_TINT = Color3.fromRGB(224, 224, 224)
+local IDLE_TRANSPARENCY = 0.18
 local GHOST_TRANSPARENCY = 0.84
 
 type Slot = {
@@ -364,6 +365,23 @@ local function makeSlot(parent: Instance, index: number, look: Look, knife: bool
 		modes[mode] = glyph
 	end
 
+	if look.ammoInSlot and not knife then
+		-- The displayed ammo row can change width after translation, reloading or switching mode.
+		local function fitHeld()
+			if not ammo.Visible or button.AbsoluteSize.X <= 0 then
+				return
+			end
+			local scale = button.AbsoluteSize.Y / look.slotHeight
+			if scale <= 0 then
+				return
+			end
+			local room = (button.AbsoluteSize.X - ammo.AbsoluteSize.X) / scale - look.padding - 10
+			icon.Size = UDim2.fromOffset(math.clamp(math.floor(room), 1, look.icon.X), look.icon.Y)
+		end
+		ammo:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitHeld)
+		button:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitHeld)
+		ammo:GetPropertyChangedSignal("Visible"):Connect(fitHeld)
+	end
 	return {
 		holder = holder,
 		button = button,
@@ -384,6 +402,10 @@ local function makeSlot(parent: Instance, index: number, look: Look, knife: bool
 end
 
 function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
+	if phone then
+		-- Thanh của điện thoại cùng giao diện; Loadout không khai kiểu trả về (nó không require ngược lại tệp này).
+		return require(script.Parent.Touch.Loadout).create(parent) :: any
+	end
 	local look = if phone then WeaponBar.looks.phone else WeaponBar.looks.pc
 	local total = if phone then Hud.dock.phoneWidth else Hud.weaponBar.width
 	local inner = total - 2 * (look.stroke + look.padding)
@@ -463,8 +485,12 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 			local has = view.nameKey ~= nil
 			local image = if has then view.image else view.ghost
 			slot.ring.Visible = view.held and has
-			slot.icon.Visible = image ~= nil
-			slot.icon.Image = image or ""
+			local hasIcon = Art.equipment(
+				slot.icon,
+				view.nameKey,
+				image,
+				Hud.weaponBar.ghosts[if index == 1 then "gun1" elseif index == 2 then "gun2" else "melee"]
+			)
 			if has and view.held then
 				slot.icon.ImageColor3 = WHITE
 				slot.icon.ImageTransparency = 0
@@ -475,8 +501,8 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 				slot.icon.ImageColor3 = Color3.new(0, 0, 0)
 				slot.icon.ImageTransparency = GHOST_TRANSPARENCY
 			end
-			slot.name.instance.Visible = has and view.image == nil
-			if has and view.image == nil then
+			slot.name.instance.Visible = has and not hasIcon
+			if has and not hasIcon then
 				slot.name.setKey(view.nameKey)
 				slot.name.setTransparency(if view.held then 0 else 0.45)
 			end
@@ -490,6 +516,20 @@ function WeaponBar.create(parent: Instance, phone: boolean?): WeaponBar
 			slot.ammo.Visible = heldGun
 			local showIdle = has and not view.held and view.mag ~= nil
 			slot.idleMag.instance.Visible = showIdle
+			if index <= 2 then
+				-- Keep the other weapon clear of the count, including a full 400-round drum.
+				local digits = if showIdle then #tostring(view.mag) else 0
+				local reserve = if showIdle then math.ceil(digits * look.idleMagSize * 0.8) + 4 else 0
+				if look.ammoInSlot and not heldGun then
+					local available = sizes[index] - 2 * look.padding - 6 - reserve
+					slot.icon.Size = UDim2.fromOffset(math.min(look.icon.X, available), look.icon.Y)
+				elseif not look.ammoInSlot then
+					local left = look.padding + reserve
+					local right = if view.key then 19 else look.padding
+					slot.icon.Size = UDim2.fromOffset(math.min(look.icon.X, sizes[index] - left - right), look.icon.Y)
+					slot.icon.Position = UDim2.new(0.5, math.floor((left - right) / 2), 0.5, 0)
+				end
+			end
 			if showIdle then
 				slot.idleMag.setValue(Text.number(view.mag :: number))
 			end

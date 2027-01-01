@@ -31,7 +31,7 @@ Inventory.setUidSource(function(): string
 end)
 
 local function magFor(id: string): number?
-	return if id == "wpn_rifle_sample" then 30 else nil
+	return if id == "wpn_m4a1" then 30 else nil
 end
 
 local function make(id: string, count: number): Stack
@@ -122,7 +122,7 @@ local PLAN: { "extracted" | "dead" | "quit" } =
 	{ "extracted", "extracted", "dead", "extracted", "quit", "extracted", "dead", "quit", "extracted", "extracted" }
 
 -- Thùng trong trận: vài món loot, sinh ra bằng giao dịch như LootService.
-local LOOT = { "item_old_watch", "item_parts", "item_canned_food", "item_water_bottle", "med_bandage" }
+local LOOT = { "item_old_watch", "item_parts", "item_da9", "item_nu2", "med_ct4" }
 
 return function(t)
 	t.test(
@@ -130,6 +130,7 @@ return function(t)
 		function()
 			-- Hồ sơ mới, có gói khởi đầu trên người (GĐ2.4 phát ở NPC; ở đây dùng bộ đồ mẫu).
 			local data = Profile.template()
+			t.ok(Profile.takeStarterClaim(data))
 			local start = Inventory.fromKit(Kit, defs, BASE, magFor)
 			start.safe[1] = make("item_old_watch", 1)
 			data.body = Profile.packInventory(start)
@@ -141,9 +142,9 @@ return function(t)
 				local inv, orphans = Profile.unpackInventory(data.body, defs)
 				t.eq(#orphans, 0, `{label}: không món nào đọc lại lỗi`)
 				if Inventory.countOf(inv, "wpn_knife") == 0 and inv.equipment.gun1 == nil then
-					-- Chết hết đồ: nhận lại gói khởi đầu (quyền nhận bật lại khi chết) để trận sau có đồ mà chơi.
+					-- Bổ sung đồ mô phỏng cho lượt kiểm sau, không dùng quyền nhận quà.
 					local claimed = Profile.takeStarterClaim(data)
-					t.ok(claimed, `{label}: chết rồi thì nhận lại được gói khởi đầu`)
+					t.eq(claimed, false, `{label}: chết không mở quà`)
 					run(inv, {}, "kit", function(tx)
 						for id, count in Inventory.addKit(inv, Kit, defs, BASE, magFor) do
 							tx:create(id, count, "gói khởi đầu")
@@ -181,8 +182,8 @@ return function(t)
 				end
 				-- Ăn một đồ hộp nếu có.
 				record(run(inv, crate, "use", function(tx)
-					if Inventory.consume(inv, "item_canned_food", 1) == 1 then
-						tx:destroy("item_canned_food", 1, "ăn")
+					if Inventory.consume(inv, "item_da9", 1) == 1 then
+						tx:destroy("item_da9", 1, "ăn")
 						return true
 					end
 					return false

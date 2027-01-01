@@ -2,11 +2,11 @@
 -- Thông số túi đồ và lục đồ (kế hoạch A6). Thông số tạm, chỉnh khi chơi thử.
 
 return table.freeze({
+	shopLines = 100, -- TAM: server limit, tray scrolls horizontally
 	baseCells = 6, -- không balo
 	safeCells = 2, -- ô an toàn mặc định 2 ô (D-012, số của thiết kế, không phải số tạm)
-	-- Ngăn dùng nhanh cố định khi không đeo túi đeo ngực (D-086). TẠM: thiết kế chỉ nói "vài ô"; 4 để giữ
-	-- bản vẽ GĐ1.6 (phím 4 đến 7). Túi đeo ngực thêm ngăn sau các ô này (ItemDef.pouches, D-087).
-	quickSlots = 4,
+	-- GĐ4 trang-bi.md: 2 ô mặc định, túi ngực thêm từ 1 đến 5 ô.
+	quickSlots = 2,
 	-- Tối đa số ngăn dùng nhanh kể cả túi đeo ngực: phím 4, 5, 6, 7, 8, 9, 0. TẠM.
 	quickMax = 7,
 	openTime = 1.5, -- giây chờ khi mở vật chứa

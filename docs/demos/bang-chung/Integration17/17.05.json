@@ -1,0 +1,110 @@
+{
+ "source": "da54f37c",
+ "studioAfter": {
+  "stats": {
+   "extracted": 0,
+   "died": 0
+  },
+  "chests": {
+   "chest_1": {
+    "cells": {
+     "1": {
+      "durability": 50,
+      "id": "med_ct4",
+      "maxDurability": 50,
+      "uid": "kit-a",
+      "count": 1,
+      "lock": "starter"
+     },
+     "5": {
+      "id": "item_gd4_mn25",
+      "uid": "watch",
+      "count": 1
+     }
+    },
+    "kind": "room_chest_small"
+   }
+  },
+  "money": 38765,
+  "orphans": [],
+  "version": 4,
+  "body": {
+   "equipment": {
+    "gun1": {
+     "id": "wpn_m4a1",
+     "ammoPick": "ammo_rifle_t1",
+     "uid": "rifle",
+     "count": 1,
+     "magAmmo": "ammo_rifle_t1",
+     "mag": 15
+    }
+   },
+   "quick": {
+    "1": {
+     "durability": 17,
+     "id": "med_ct4",
+     "maxDurability": 50,
+     "uid": "kit-b",
+     "count": 1
+    }
+   },
+   "safe": [],
+   "cells": {
+    "1": {
+     "id": "ammo_rifle_t1",
+     "uid": "ammo",
+     "count": 30
+    }
+   }
+  },
+  "blueprints": {
+   "wpn_awm": true,
+   "wpn_m4a1": true
+  },
+  "room": {
+   "objects": [],
+   "level": 1
+  },
+  "settings": {
+   "volumeUi": 0.8,
+   "sensitivity": 1.35,
+   "aimSensitivity": 0.7,
+   "aimAssist": true,
+   "keybinds": [],
+   "hud": [],
+   "volumeMusic": 0.5,
+   "showSoundCompass": false,
+   "showDamageIndicator": true,
+   "showDamageNumbers": true,
+   "volumeAmbient": 0.75,
+   "volumeSfx": 0.35,
+   "language": "vi"
+  },
+  "inRaid": false,
+  "progress": {
+   "skillPoints": 1,
+   "skills": {
+    "combat_2": 1,
+    "combat_1": 1
+   },
+   "xp": 37,
+   "level": 4
+  },
+  "starter": {
+   "claim": true
+  },
+  "quests": {
+   "done": [],
+   "active": []
+  },
+  "mailbox": [
+   {
+    "durability": 70,
+    "uid": "letter",
+    "count": 1,
+    "id": "med_ct2",
+    "maxDurability": 70
+   }
+  ]
+ }
+}

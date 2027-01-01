@@ -191,6 +191,10 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 	end)
 
 	local function register(object: GuiObject, target: any, draggable: boolean)
+		if targets[object] ~= nil then
+			targets[object] = target
+			return
+		end
 		targets[object] = target
 		object.Destroying:Connect(function()
 			targets[object] = nil

@@ -15,8 +15,11 @@ local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
+local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
@@ -43,6 +46,9 @@ local shakeAmount = 0 -- độ, biên độ rung (choáng, GĐ1.4)
 local shakeSpeed = 1 -- vòng mỗi giây
 local aimTime = 0.1 -- giây nâng súng lên ngắm, theo khẩu đang cầm (GunDef.aimTime)
 local recoilRecover = 8 -- độ mỗi giây camera tự hạ về, theo khẩu vừa bắn (GunDef.recoilRecover)
+local lookSensMul = 1.0 -- hệ số độ nhạy thường từ Cài đặt (GĐ6.4)
+local aimSensMul = 0.7 -- hệ số độ nhạy khi ngắm từ Cài đặt (GĐ6.4)
+local aimAssistEnabled = true -- hỗ trợ ngắm nhẹ 2 lớp trên cảm ứng (GĐ6.1, D-027)
 local COVER_TAG = "Cover"
 local MAX_COVER_SKIPS = 4
 
@@ -99,7 +105,72 @@ function CameraController.setOverride(fn: ((CFrame, number) -> (CFrame, number))
 	override = fn
 end
 
+-- Cập nhật hệ số độ nhạy thường & khi ngắm từ Cài đặt người chơi (GĐ6.4, D-027).
+function CameraController.setSensitivity(lookMul: number, aimMul: number)
+	lookSensMul = math.clamp(lookMul, 0.2, 3.0)
+	aimSensMul = math.clamp(aimMul, 0.2, 3.0)
+end
+
+-- Bật/tắt hỗ trợ ngắm nhẹ 2 lớp trên thiết bị cảm ứng (GĐ6.1, CX-025; luôn tắt trên PC).
+function CameraController.setAimAssistEnabled(enabled: boolean)
+	aimAssistEnabled = enabled
+end
+
+-- Tìm mục tiêu địch gần tâm ngắm nhất (còn sống, không bị tường che) để tính hỗ trợ ngắm nhẹ trên điện thoại.
+local function findAimAssistTarget(camera: Camera): (number?, number, number)
+	local enemies = workspace:FindFirstChild("Enemies")
+	if enemies == nil then
+		return nil, 0, 0
+	end
+	local camPos = camera.CFrame.Position
+	local camLook = camera.CFrame.LookVector
+	local bestAngle: number? = nil
+	local bestYawErr = 0
+	local bestPitchErr = 0
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	rayParams.FilterDescendantsInstances = { Players.LocalPlayer.Character :: Model, camera }
+	MapRay.apply(rayParams)
+
+	for _, child in enemies:GetChildren() do
+		if not child:IsA("Model") then
+			continue
+		end
+		local hum = child:FindFirstChildOfClass("Humanoid")
+		local torso = child:FindFirstChild("UpperTorso") or child:FindFirstChild("HumanoidRootPart")
+		if hum == nil or hum.Health <= 0 or torso == nil or not torso:IsA("BasePart") then
+			continue
+		end
+		local toTarget = torso.Position - camPos
+		local dist = toTarget.Magnitude
+		if dist < 2 or dist > 120 then
+			continue
+		end
+		local dir = toTarget / dist
+		local dot = math.clamp(camLook:Dot(dir), -1, 1)
+		local angleDeg = math.deg(math.acos(dot))
+		if angleDeg <= SettingsConfig.hud.aimAssistConeDeg and (bestAngle == nil or angleDeg < bestAngle) then
+			-- Không xuyên vật cản (CX-025)
+			local obstruction = workspace:Raycast(camPos, toTarget, rayParams)
+			if not obstruction or obstruction.Instance:IsDescendantOf(child) then
+				local targetYaw = math.atan2(-dir.X, -dir.Z)
+				local targetPitch = math.asin(math.clamp(dir.Y, -1, 1))
+				local dy = math.atan2(math.sin(targetYaw - yaw), math.cos(targetYaw - yaw))
+				local dp = targetPitch - pitch
+				bestAngle = angleDeg
+				bestYawErr = math.deg(dy)
+				bestPitchErr = math.deg(dp)
+			end
+		end
+	end
+	return bestAngle, bestYawErr, bestPitchErr
+end
+
 -- Ngắm (A4): camera gần lại, góc nhìn hẹp hơn.
+local firing = false
+function CameraController.setFiring(value: boolean)
+	firing = value
+end
 function CameraController.setAiming(value: boolean)
 	aiming = value
 end
@@ -135,7 +206,7 @@ function CameraController.mouseLocked(): boolean
 	if InputMode.touchOnly() then
 		return not UIState.anyOpen()
 	end
-	return not UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) and not UIState.anyOpen()
+	return not UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) and not UIState.anyOpen() and not MiniInput.editing()
 end
 
 local function freeMouse(): boolean
@@ -156,9 +227,29 @@ local function update(dt: number)
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 		-- Chuột khóa thì ẩn mũi tên; tâm ngắm có ở A4.
 		UserInputService.MouseIconEnabled = false
-		local delta = if override then Vector2.zero else UserInputService:GetMouseDelta()
-		yaw -= math.rad(delta.X * CAM.sensitivity)
-		pitch = math.clamp(pitch - math.rad(delta.Y * CAM.sensitivity), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
+		-- Trên cảm ứng TouchController đã xử lý từng ngón. Không cộng lại chuột giả của Studio.
+		local delta = if override or InputMode.touchOnly() then Vector2.zero else UserInputService:GetMouseDelta()
+		local sens = CAM.sensitivity * (if aiming then aimSensMul else lookSensMul)
+		yaw -= math.rad(delta.X * sens)
+		pitch = math.clamp(pitch - math.rad(delta.Y * sens), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
+	end
+
+	-- Hỗ trợ ngắm nhẹ lớp 2 (Soft pull bám thân khi ngắm trên cảm ứng; tắt hẳn trên PC, CX-025).
+	if
+		InputMode.touchOnly()
+		and aimAssistEnabled
+		and (aiming or firing)
+		and override == nil
+		and not watchTarget
+		and not freeMouse()
+	then
+		local bestAngle, errYaw, errPitch = findAimAssistTarget(camera)
+		if bestAngle then
+			local stepY, stepP =
+				CombatHudMath.aimSoftPull(errYaw, errPitch, SettingsConfig.hud.aimAssistPullMaxDeg, dt, true, true)
+			yaw += math.rad(stepY)
+			pitch = math.clamp(pitch + math.rad(stepP), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
+		end
 	end
 
 	-- Sau loạt bắn camera hạ dần về chỗ cũ.
@@ -311,11 +402,21 @@ function CameraController:Start()
 	RunService:BindToRenderStep(BIND_NAME, Enum.RenderPriority.Camera.Value + 1, update)
 end
 
--- GĐ2.9: vuốt nửa phải màn trên điện thoại (và hỗ trợ ngắm) xoay camera. `dx`, `dy`: độ xoay ngang, dọc; dương là
--- sang phải, xuống dưới, như kéo chuột.
+-- GĐ2.9 & GĐ6.1: vuốt nửa phải màn trên điện thoại xoay camera (nhân độ nhạy Cài đặt & slow-down Aim Assist lớp 1).
 function CameraController.turn(dxDeg: number, dyDeg: number)
-	yaw -= math.rad(dxDeg)
-	pitch = math.clamp(pitch - math.rad(dyDeg), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
+	local mul = if aiming then aimSensMul else lookSensMul
+	if InputMode.touchOnly() and aimAssistEnabled and not override and not watchTarget and workspace.CurrentCamera then
+		local bestAngle = findAimAssistTarget(workspace.CurrentCamera)
+		mul *= CombatHudMath.aimSlowDown(
+			bestAngle,
+			SettingsConfig.hud.aimAssistConeDeg,
+			SettingsConfig.hud.aimAssistSlowMul,
+			aimAssistEnabled,
+			true
+		)
+	end
+	yaw -= math.rad(dxDeg * mul)
+	pitch = math.clamp(pitch - math.rad(dyDeg * mul), math.rad(CAM.pitchMin), math.rad(CAM.pitchMax))
 end
 
 return CameraController

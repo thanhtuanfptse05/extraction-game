@@ -14,7 +14,9 @@ return function(name: Name, size: number, parent: Instance?): ImageLabel
 	image.BackgroundTransparency = 1
 	image.Size = UDim2.fromOffset(size, size)
 	image.ScaleType = Enum.ScaleType.Fit
-	image.Image = (Config.icons :: any)[name] or ""
+	if not require(script.Parent.DevCollectibleIcons).apply(image, "ui_room_" .. name) then
+		image.Image = (Config.icons :: any)[name] or ""
+	end
 	image.Parent = parent
 	return image
 end

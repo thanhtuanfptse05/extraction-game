@@ -1,0 +1,999 @@
+{
+  "r0": {
+    "q": {
+      "done": [],
+      "pinned": "q_start_01",
+      "active": {
+        "q_start_01": {
+          "counts": [],
+          "acceptedAt": 1798655203
+        }
+      }
+    },
+    "mail": [],
+    "money": 0,
+    "kit": true,
+    "xp": 0,
+    "body": {
+      "equipment": [],
+      "quick": [],
+      "safe": [],
+      "cells": []
+    }
+  },
+  "panel": "StarterPanel|Gói khởi đầu|Gói khởi đầu|Gói khởi đầu|6 món|Quà một lần • 150 tiền và 50 XP. Đồ khóa không bán hoặc trao đổi được.|Đạn súng lục cấp 1|60|60|60|2|2|2|Nhận|Nhận|Nhận|F|Đóng|Đóng|Esc|Đồ vào balo; không vừa thì vào hòm nhận đồ trong phòng.",
+  "r1": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "active": []
+    },
+    "mail": [],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        },
+        "gun1": {
+          "magLock": "starter",
+          "id": "wpn_glock_17",
+          "uid": "48e42d83b5884dbf9a84f34d8e155749",
+          "count": 1,
+          "lock": "starter",
+          "magAmmo": "ammo_pistol_t1",
+          "mag": 17
+        },
+        "armor": {
+          "durability": 40,
+          "id": "gear_armor_t1",
+          "maxDurability": 40,
+          "uid": "b49180e7e18447db9a1311690ce91d39",
+          "count": 1,
+          "lock": "starter"
+        },
+        "head": {
+          "durability": 20,
+          "id": "gear_helmet_t1",
+          "maxDurability": 20,
+          "uid": "c83524aa8dba40c7a12c86af682945bb",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_small",
+          "uid": "3f15d8be31384b7b9e17786a78e9e2b5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "2d0e8c4bc56942dfaf2b4ecfbb21396d",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": [],
+      "cells": {
+        "1": {
+          "id": "ammo_pistol_t1",
+          "uid": "9e84590e9e1a4c44a37b70220f10eb54",
+          "count": 43,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "med_bandage",
+          "uid": "299d7b19398f4a07900792a3f20b6abf",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    }
+  },
+  "repeat": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "active": []
+    },
+    "mail": [],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        },
+        "gun1": {
+          "magLock": "starter",
+          "id": "wpn_glock_17",
+          "uid": "48e42d83b5884dbf9a84f34d8e155749",
+          "count": 1,
+          "lock": "starter",
+          "magAmmo": "ammo_pistol_t1",
+          "mag": 17
+        },
+        "armor": {
+          "durability": 40,
+          "id": "gear_armor_t1",
+          "maxDurability": 40,
+          "uid": "b49180e7e18447db9a1311690ce91d39",
+          "count": 1,
+          "lock": "starter"
+        },
+        "head": {
+          "durability": 20,
+          "id": "gear_helmet_t1",
+          "maxDurability": 20,
+          "uid": "c83524aa8dba40c7a12c86af682945bb",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_small",
+          "uid": "3f15d8be31384b7b9e17786a78e9e2b5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "2d0e8c4bc56942dfaf2b4ecfbb21396d",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": [],
+      "cells": {
+        "1": {
+          "id": "ammo_pistol_t1",
+          "uid": "9e84590e9e1a4c44a37b70220f10eb54",
+          "count": 43,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "med_bandage",
+          "uid": "299d7b19398f4a07900792a3f20b6abf",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    }
+  },
+  "board": "QuestBoardScreen|Bảng Nhiệm Vụ|×|150 tiền|Khởi đầu|Vũ Khí|Trang Bị|Y Tế|Nhu Yếu Phẩm|Vật Liệu|Linh Tinh|Ngày / Tuần|Bộ đồ đầu tiên|Đã xong|Nhận gói khởi đầu|Chuyến đi đầu tiên|Có thể nhận|Rút an toàn khỏi trận|Nhặt đồ và cất kho|Đang khóa|Thu thập vật liệu trong trận mang về|Làm quen giao dịch|Đang khóa|Bán đồ cho NPC thu mua|Bộ đồ đầu tiên|Gặp NPC Khởi đầu ngay cạnh để nhận bộ đồ khởi đầu miễn phí.|Mục tiêu|✓ Nhận gói khởi đầu (1/1)|Phần thưởng · Đầy balo → Hòm nhận đồ|150 tiền|+50 XP",
+  "journal": "QuestTrackerHud|Đang ghim|▾|[J] Nhiệm vụ|Chuyến đi đầu tiên|Rút an toàn khỏi trận|0/1",
+  "j3": "QuestJournalScreen|Nhiệm vụ đang nhận|×|Đang làm (1)|Bàn cấp 3 (0)|Đã xong (1)|Chuyến đi đầu tiên|Đã ghim|Rút an toàn khỏi trận (0/1)|Chuyến đi đầu tiên|Ra bãi xe vào trận và rút lui an toàn một lần.|• Rút an toàn khỏi trận (0/1)|Trả tại Bảng Nhiệm Vụ căn cứ|Bỏ ghim HUD",
+  "death1": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "raids": 1,
+      "wins": 0
+    },
+    "mail": [],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": []
+    }
+  },
+  "death2": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "mag": 17,
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "magAmmo": "ammo_pistol_t1"
+      },
+      {
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter",
+        "id": "ammo_pistol_t1"
+      },
+      {
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_bandage"
+      }
+    ],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": []
+    }
+  },
+  "retry": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "mag": 17,
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "magAmmo": "ammo_pistol_t1"
+      },
+      {
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter",
+        "id": "ammo_pistol_t1"
+      },
+      {
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_bandage"
+      }
+    ],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": []
+    }
+  },
+  "gun": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "mag": 17,
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "magAmmo": "ammo_pistol_t1"
+      },
+      {
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter",
+        "id": "ammo_pistol_t1"
+      },
+      {
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_bandage"
+      }
+    ],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "1": {
+          "magLock": "starter",
+          "id": "wpn_glock_17",
+          "uid": "ab58affe60704fcdb706351324614a63",
+          "count": 1,
+          "magAmmo": "ammo_pistol_t1",
+          "mag": 10
+        },
+        "2": {
+          "id": "ammo_pistol_t1",
+          "uid": "08931fc3526f4b94809ed1028e4bf711",
+          "count": 20
+        }
+      }
+    }
+  },
+  "add": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "magAmmo": "ammo_pistol_t1",
+        "mag": 17
+      },
+      {
+        "id": "ammo_pistol_t1",
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter"
+      },
+      {
+        "id": "med_bandage",
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter"
+      }
+    ],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "1": {
+          "magLock": "starter",
+          "id": "wpn_glock_17",
+          "uid": "ab58affe60704fcdb706351324614a63",
+          "count": 1,
+          "magAmmo": "ammo_pistol_t1",
+          "mag": 10
+        },
+        "2": {
+          "id": "ammo_pistol_t1",
+          "uid": "08931fc3526f4b94809ed1028e4bf711",
+          "count": 20
+        }
+      }
+    }
+  },
+  "unload": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "magAmmo": "ammo_pistol_t1",
+        "mag": 17
+      },
+      {
+        "id": "ammo_pistol_t1",
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter"
+      },
+      {
+        "id": "med_bandage",
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter"
+      }
+    ],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "1": {
+          "id": "wpn_glock_17",
+          "uid": "ab58affe60704fcdb706351324614a63",
+          "count": 1,
+          "mag": 0
+        },
+        "2": {
+          "id": "ammo_pistol_t1",
+          "uid": "08931fc3526f4b94809ed1028e4bf711",
+          "count": 20
+        },
+        "3": {
+          "id": "ammo_pistol_t1",
+          "uid": "bb64e998ff4d43bf82fba569fd53ac97",
+          "count": 10,
+          "lock": "starter"
+        }
+      }
+    }
+  },
+  "sold3": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "magAmmo": "ammo_pistol_t1",
+        "mag": 17
+      },
+      {
+        "id": "ammo_pistol_t1",
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter"
+      },
+      {
+        "id": "med_bandage",
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter"
+      }
+    ],
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "1": {
+          "id": "wpn_glock_17",
+          "uid": "ab58affe60704fcdb706351324614a63",
+          "count": 1,
+          "mag": 0
+        },
+        "2": {
+          "id": "ammo_pistol_t1",
+          "uid": "08931fc3526f4b94809ed1028e4bf711",
+          "count": 20
+        },
+        "3": {
+          "id": "ammo_pistol_t1",
+          "uid": "bb64e998ff4d43bf82fba569fd53ac97",
+          "count": 10,
+          "lock": "starter"
+        }
+      }
+    }
+  },
+  "sold": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "magAmmo": "ammo_pistol_t1",
+        "mag": 17
+      },
+      {
+        "id": "ammo_pistol_t1",
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter"
+      },
+      {
+        "id": "med_bandage",
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter"
+      }
+    ],
+    "money": 265,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "2": {
+          "id": "ammo_pistol_t1",
+          "uid": "08931fc3526f4b94809ed1028e4bf711",
+          "count": 20
+        },
+        "3": {
+          "id": "ammo_pistol_t1",
+          "uid": "bb64e998ff4d43bf82fba569fd53ac97",
+          "count": 10,
+          "lock": "starter"
+        }
+      }
+    }
+  },
+  "trash": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "magAmmo": "ammo_pistol_t1",
+        "mag": 17
+      },
+      {
+        "id": "ammo_pistol_t1",
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter"
+      },
+      {
+        "id": "med_bandage",
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter"
+      }
+    ],
+    "money": 265,
+    "kit": false,
+    "xp": 50,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "73db7bbb8bcb460dac308bfb89235e87",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "2": {
+          "id": "ammo_pistol_t1",
+          "uid": "08931fc3526f4b94809ed1028e4bf711",
+          "count": 20
+        }
+      }
+    }
+  },
+  "full": {
+    "q": {
+      "done": {
+        "q_start_01": true
+      },
+      "pinned": "q_start_02",
+      "active": {
+        "q_start_02": {
+          "counts": [],
+          "acceptedAt": 1798655227
+        }
+      }
+    },
+    "h": {
+      "raids": 2,
+      "sentRaid": 2,
+      "sentAt": 1798655244,
+      "recent": [
+        {
+          "id": "test1",
+          "score": 3,
+          "profit": 0
+        },
+        {
+          "id": "test2",
+          "score": 3,
+          "profit": 0
+        }
+      ],
+      "wins": 0
+    },
+    "mail": [
+      {
+        "magLock": "starter",
+        "id": "wpn_glock_17",
+        "uid": "b01a2b69d2c5451989634f3907ac8783",
+        "count": 1,
+        "lock": "starter",
+        "magAmmo": "ammo_pistol_t1",
+        "mag": 17
+      },
+      {
+        "id": "ammo_pistol_t1",
+        "uid": "6a604df3f98b423ba6d3ad1c644795f5",
+        "count": 23,
+        "lock": "starter"
+      },
+      {
+        "id": "med_bandage",
+        "uid": "5ccf35e911024a22bde052733bb6cb19",
+        "count": 1,
+        "lock": "starter"
+      },
+      {
+        "uid": "d96fb1ad2b0a4707bdae844d6ce29b60",
+        "count": 1,
+        "lock": "starter",
+        "id": "gear_backpack_small"
+      },
+      {
+        "uid": "ef2585aba0a54c619a87d6f9968ecab3",
+        "count": 43,
+        "lock": "starter",
+        "id": "ammo_pistol_t1"
+      },
+      {
+        "uid": "75e1cdbdb7b64202a77801c3a387e303",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_bandage"
+      },
+      {
+        "uid": "35f85eed2ca14ff7a5b6736229f8b353",
+        "count": 1,
+        "lock": "starter",
+        "id": "med_bandage"
+      }
+    ],
+    "money": 415,
+    "kit": false,
+    "xp": 100,
+    "body": {
+      "equipment": {
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "0cb9b78f1caa475bab032fafebfd1247",
+          "count": 1,
+          "lock": "starter"
+        },
+        "gun1": {
+          "magLock": "starter",
+          "id": "wpn_glock_17",
+          "uid": "da6400db98a849f59173624b1282c112",
+          "count": 1,
+          "lock": "starter",
+          "magAmmo": "ammo_pistol_t1",
+          "mag": 17
+        },
+        "armor": {
+          "durability": 40,
+          "id": "gear_armor_t1",
+          "maxDurability": 40,
+          "uid": "a1e565f760ec499b88adfc426322bfdb",
+          "count": 1,
+          "lock": "starter"
+        },
+        "head": {
+          "durability": 20,
+          "id": "gear_helmet_t1",
+          "maxDurability": 20,
+          "uid": "c67067fdc43a41c9a7462ff5b4f8abb3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_xl",
+          "uid": "2f8d6e4390e44c5ca872bb449694f881",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": [],
+      "cells": {
+        "count": 32
+      }
+    }
+  }
+}

@@ -152,7 +152,7 @@ end
 -- để menu có dòng đó.
 local function baseOf(gunId: string): Types.GunDef?
 	local source = Weapons.guns[gunId]
-	if source == nil or Weapons.alias[gunId] then
+	if source == nil then
 		return nil
 	end
 	local gun = GunStats.copy(source)
@@ -442,7 +442,7 @@ function GunTuning.allowed(
 	if not Travel.isDev(places, placeId, studio) then
 		return false
 	end
-	return studio
+	return (studio and (userId == -1 or userId == -2))
 		or (config.allowOwner and ownerId ~= 0 and userId == ownerId)
 		or table.find(config.allowUserIds, userId) ~= nil
 end

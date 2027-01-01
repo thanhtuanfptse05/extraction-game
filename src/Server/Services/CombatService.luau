@@ -57,15 +57,19 @@ export type Strike = {
 	statusTraits: { Types.StatusTrait }?,
 }
 
--- Giáp đang che một vùng: món giáp (`stack`) hoặc lớp da, vỏ của quái (`hide`). Độ bền nằm ở bản ghi đó.
+-- Giáp đang che một vùng: món giáp (`stack`), lớp da có độ bền (`hide`), hoặc vỏ thân vĩnh viễn (`permanent`, CX-024).
 type Cover = {
 	tier: number,
 	id: string,
 	stack: Types.Stack?,
 	hide: { durability: number }?,
+	permanent: boolean?,
 }
 
 local function durabilityOf(cover: Cover): number
+	if cover.permanent then
+		return 1000
+	end
 	if cover.stack then
 		return cover.stack.durability or 0
 	end
@@ -73,6 +77,9 @@ local function durabilityOf(cover: Cover): number
 end
 
 local function setDurability(cover: Cover, value: number)
+	if cover.permanent then
+		return
+	end
 	if cover.stack then
 		cover.stack.durability = value
 	elseif cover.hide then
@@ -82,6 +89,7 @@ end
 
 local COMBATANT_TAG = "Combatant"
 
+local invulnerable: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local CombatService = { Places = { "base", "raid" } } -- căn cứ: không ai gây sát thương (docs/places.md)
 
 local killedListeners: { (Model, Model?) -> () } = {}
@@ -92,6 +100,8 @@ local rollGuards: { [Player]: RollGuard.State } = {} -- thể lực server tự 
 -- Giáp của lính, hình nộm, quái theo vùng. Người chơi không nằm ở đây: đọc ô armor, head trong túi đồ.
 local worn: { [Model]: { [string]: Cover? } } = {}
 local pendingSend: { [Player]: boolean } = {}
+-- GĐ7 (CX-026): lưu đối thủ người chơi gây sát thương gần nhất lên nạn nhân để tính hạ & nhật ký gian lận khi chết vì hết giờ gục.
+local lastPlayerAttacker: { [number]: { killerId: number, at: number } } = {}
 
 -- Đăng ký một nhân vật có máu. Mọi thứ đánh được đều phải đăng ký.
 function CombatService.register(model: Model, side: Side)
@@ -163,14 +173,46 @@ function CombatService.isRolling(model: Model): boolean
 	return type(untilTime) == "number" and os.clock() < untilTime
 end
 
--- Kẻ địch không làm hại nhau ở chặng A (chừa khung). Ở căn cứ không ai làm hại ai (D-089).
+-- Ở căn cứ không ai làm hại ai (D-089). Trong trận, lính và quái đánh nhau hạn chế theo EnemyFaction (D-008, CX-024).
 function CombatService.canDamage(source: Model?, target: Model): boolean
+	local sourceFaction = if source then source:GetAttribute(Attributes.EnemyFaction) :: string? else nil
+	local targetFaction = target:GetAttribute(Attributes.EnemyFaction) :: string?
+	local raidMode = ReplicatedStorage:GetAttribute(Attributes.RaidMode)
+	local sameSquad = false
+	if source and target then
+		local srcPlayer = Players:GetPlayerFromCharacter(source)
+		local dstPlayer = Players:GetPlayerFromCharacter(target)
+		if srcPlayer and dstPlayer then
+			local a = srcPlayer:GetAttribute(Attributes.Squad)
+			local b = dstPlayer:GetAttribute(Attributes.Squad)
+			if type(a) == "string" and a ~= "" and a == b then
+				sameSquad = true
+			end
+		end
+	end
 	return CombatMath.canDamage(
 		Place.role(),
 		source == target,
 		CombatService.sideOf(source),
-		CombatService.sideOf(target)
+		CombatService.sideOf(target),
+		sourceFaction,
+		targetFaction,
+		if type(raidMode) == "string" then raidMode else nil,
+		sameSquad
 	)
+end
+
+-- GĐ7: trả về userId người chơi đội khác gây sát thương gần nhất lên `victim` trong `windowSec` giây (đủ phủ 90s gục).
+function CombatService.lastPlayerKiller(victim: Player, windowSec: number): number?
+	local rec = lastPlayerAttacker[victim.UserId]
+	if rec == nil or (os.clock() - rec.at) > windowSec then
+		return nil
+	end
+	return rec.killerId
+end
+
+function CombatService.clearPlayerKiller(victim: Player)
+	lastPlayerAttacker[victim.UserId] = nil
 end
 
 -- Nguồn đòn và khoảng cách cho dòng Output (chạy thử GĐ2 22/12: người chơi không giáp chết mà Output không nói vì sao).
@@ -182,12 +224,36 @@ local function sourceText(target: Model, source: Model?): string
 	return `{source.Name}, cách {math.floor(distance + 0.5)} stud`
 end
 
+function CombatService.toggleDevInvulnerability(player: Player): boolean
+	invulnerable[player] = not invulnerable[player]
+	return invulnerable[player]
+end
+
+local function devInvulnerable(target: Model): boolean
+	local player = Players:GetPlayerFromCharacter(target)
+	return player ~= nil and invulnerable[player] == true
+end
+
 local function apply(target: Model, amount: number, source: Model?): boolean
+	if devInvulnerable(target) then
+		return false
+	end
 	local humanoid = CombatService.humanoidOf(target) :: Humanoid
 	if CombatService.isDowned(target) then
-		return false -- người gục không mất máu thêm (D-102)
+		return false -- người gục không mất máu thêm ở cả PvE và PvP (D-102, CX-026: chỉ hết giờ gục / bỏ cuộc)
 	end
+	local victimPlayer = Players:GetPlayerFromCharacter(target)
+	local attackerPlayer = if source then Players:GetPlayerFromCharacter(source) else nil
 	local after, killed = CombatMath.applyDamage(humanoid.Health, amount)
+	if victimPlayer and killed then
+		lastPlayerAttacker[victimPlayer.UserId] = nil
+	end
+	if killed and victimPlayer and attackerPlayer and attackerPlayer ~= victimPlayer then
+		lastPlayerAttacker[victimPlayer.UserId] = { killerId = attackerPlayer.UserId, at = os.clock() }
+	end
+	if killed then
+		target:SetAttribute("CombatDefeat", source ~= nil and source ~= target)
+	end
 	local guard = lethalGuard
 	if killed and guard and Players:GetPlayerFromCharacter(target) and guard(target) then
 		-- Gục thay vì chết: giữ máu ở sàn để Humanoid không chết (D-101).
@@ -195,6 +261,9 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 		Log.info(`{target.Name} gục do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
 	humanoid.Health = after
+	if amount > 0 and CombatService.sideOf(target) == "enemy" then
+		target:SetAttribute(Attributes.EnemyLastHit, workspace:GetServerTimeNow())
+	end
 	if killed and Players:GetPlayerFromCharacter(target) then
 		Log.info(`{target.Name} chết do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
@@ -211,7 +280,11 @@ end
 
 -- Sát thương thẳng vào máu, không qua giáp, không phát onHit. `headshot` nhân thêm theo Config.headshotMul.
 function CombatService.damage(target: Model, base: number, source: Model?, headshot: boolean?): HitResult
-	if not CombatService.isTargetable(target) or not CombatService.canDamage(source, target) then
+	if
+		devInvulnerable(target)
+		or not CombatService.isTargetable(target)
+		or not CombatService.canDamage(source, target)
+	then
 		return { hit = false, killed = false, dodged = false }
 	end
 	if CombatService.isRolling(target) then
@@ -257,6 +330,21 @@ local function coverOf(target: Model, zone: Types.HitZone): (Cover?, Player?)
 	return if covers then covers[zone] else nil, nil
 end
 
+-- D-127: vùng nổ và lửa có thể gây sát thương lên chính người ném.
+function CombatService.throwDamage(target: Model, amount: number, source: Model?)
+	if amount <= 0 or Place.role() ~= "raid" or not CombatService.isTargetable(target) then
+		return
+	end
+	if source == target or CombatService.canDamage(source, target) then
+		apply(target, amount, source)
+	end
+end
+
+function CombatService.bodyTier(target: Model): number
+	local cover = coverOf(target, "body")
+	return if cover and durabilityOf(cover) > 0 then cover.tier else 0
+end
+
 -- Mặc món giáp cho lính hay hình nộm (vùng thân: giáp thân; vùng đầu: giáp đầu). `stack` nil là cởi.
 -- Bản ghi được giữ nguyên: giáp mòn sửa thẳng `stack.durability`, xác lính chứa đúng bản ghi này.
 function CombatService.wear(model: Model, zone: Types.HitZone, stack: Types.Stack?)
@@ -283,6 +371,17 @@ function CombatService.wearHide(model: Model, hide: { tier: number, durability: 
 	local cover: Cover = { tier = hide.tier, id = id, hide = { durability = hide.durability } }
 	covers.body = cover
 	covers.head = cover
+end
+
+-- Lớp vỏ thân tự nhiên vĩnh viễn của Quái (GĐ5.1, CX-024): không vỡ, chỉ che phần thân; bắn trúng đầu xuyên 100%.
+function CombatService.wearShell(model: Model, tier: number, id: string)
+	if tier <= 0 then
+		return
+	end
+	CombatService.wear(model, "body", nil)
+	local covers = worn[model] :: { [string]: Cover? }
+	covers.body = { tier = tier, id = id, permanent = true }
+	covers.head = nil
 end
 
 -- Món giáp đang mặc ở một vùng (lính, hình nộm). Quái và người chơi: nil.
@@ -495,7 +594,13 @@ function CombatService:Start()
 		local guard = rollGuards[player] or RollGuard.new(now, Movement.stamina)
 		rollGuards[player] = guard
 		local cost = Movement.rollCost * Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace)
-		if not RollGuard.try(guard, now, cost, Config.rollSlack, Movement.stamina) then
+		local cfg = table.clone(Movement.stamina)
+		cfg.max *= (character:GetAttribute(Attributes.BuffStaminaMaxMul) :: number?) or 1
+		local regen = (character:GetAttribute(Attributes.BuffStaminaRegenMul) :: number?) or 1
+		cfg.regenFull *= regen
+		cfg.regenEmpty *= regen
+		cost *= (character:GetAttribute(Attributes.BuffStaminaCostMul) :: number?) or 1
+		if not RollGuard.try(guard, now, cost, Config.rollSlack, cfg) then
 			return
 		end
 		rollStarted[player] = now

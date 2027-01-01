@@ -42,11 +42,112 @@ local BAR_CORNER = 16
 local BAR_PADDING = 6
 local BAR_LIP = 4
 
+local Place = require(ReplicatedStorage.Shared.Util.Place)
+local ThrowMath = require(ReplicatedStorage.Shared.Util.ThrowMath)
 local QuickBarController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 QuickBarController.keys = KEYS
 
+-- N1: giữ phím để xem chỗ rơi, thả mới dùng một món. Không gửi hướng từ client nếu đã đổi ô.
+local aiming = false
+local focusLost = false
+local function useSlot(slot: number, keyboard: boolean)
+	local inv = InventoryController.get()
+	local stack = inv.quick[slot]
+	local def = stack and Items.byId[stack.id]
+	local spec = def and def.throwable
+	if not spec or not stack or Place.role() ~= "raid" then
+		Net.event("UseQuick"):FireServer(slot)
+		return
+	end
+	if aiming then
+		return
+	end
+	local uid = stack.uid
+	focusLost = false
+	aiming = true
+	task.spawn(function()
+		local key = KEYS[slot]
+		local start = os.clock()
+		local points: { BasePart } = {}
+		local character = game:GetService("Players").LocalPlayer.Character
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = if character then { character } else {}
+		local cancelled = false
+		while keyboard and key and UserInputService:IsKeyDown(key) do
+			local camera = workspace.CurrentCamera
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if UIState.anyOpen() or not camera or not root or not root:IsA("BasePart") or focusLost then
+				cancelled = true
+				break
+			end
+			if os.clock() - start >= 0.2 then
+				local pos = root.Position + Vector3.new(0, 1.5, 0)
+				local velocity = camera.CFrame.LookVector * ThrowMath.DEFAULT_SPEED + Vector3.new(0, ThrowMath.LIFT, 0)
+				local last = 0
+				for step = 1, math.ceil((if spec.fuse > 0 then spec.fuse else ThrowMath.MAX_FLIGHT) / ThrowMath.STEP_DT) do
+					local delta = velocity * ThrowMath.STEP_DT
+					local hit = workspace:Raycast(pos, delta, params)
+					pos = if hit then hit.Position else pos + delta
+					velocity -= Vector3.new(0, ThrowMath.GRAVITY * ThrowMath.STEP_DT, 0)
+					if hit or step % 2 == 0 then
+						last += 1
+						local dot: BasePart
+						local oldDot: BasePart? = points[last]
+						if oldDot then
+							dot = oldDot
+						else
+							local made = Instance.new("Part")
+							made.Name = "ThrowPreview"
+							made.Shape = Enum.PartType.Ball
+							made.Anchored = true
+							made.CanCollide = false
+							made.CanTouch = false
+							made.CanQuery = false
+							made.Material = Enum.Material.Neon
+							made.Parent = camera
+							points[last] = made
+							dot = made
+						end
+						dot.Size = Vector3.one * (if hit then 0.5 else 0.12)
+						dot.Position = pos
+						dot.Transparency = 0.2
+					end
+					if hit then
+						break
+					end
+				end
+				for i = last + 1, #points do
+					points[i].Transparency = 1
+				end
+			end
+			task.wait(0.05)
+		end
+		for _, dot in points do
+			dot:Destroy()
+		end
+		aiming = false
+		local current = InventoryController.get().quick[slot]
+		local camera = workspace.CurrentCamera
+		if
+			not focusLost
+			and not cancelled
+			and not UIState.anyOpen()
+			and current
+			and current.uid == uid
+			and camera
+			and character == game:GetService("Players").LocalPlayer.Character
+		then
+			Net.event("ThrowItem"):FireServer("quick", slot, camera.CFrame.LookVector)
+		end
+	end)
+end
+
 function QuickBarController:Start()
+	UserInputService.WindowFocusReleased:Connect(function()
+		focusLost = true
+	end)
 	local size = Tokens.size
 	-- Hàng trong cột giữa đáy: thanh các ngăn rồi ô balo, cách nhau 8.
 	local row = Dock.slot(Dock.order.quick, "QuickRow")
@@ -148,7 +249,7 @@ function QuickBarController:Start()
 		if touch then
 			cell.activated:Connect(function()
 				if not UIState.anyOpen() then
-					Net.event("UseQuick"):FireServer(slot)
+					useSlot(slot, false)
 				end
 			end)
 		end
@@ -199,7 +300,7 @@ function QuickBarController:Start()
 		end
 		for slot = 1, Config.quickMax do
 			if BagView.quickKey(slot) == key then
-				Net.event("UseQuick"):FireServer(slot)
+				useSlot(slot, true)
 				return
 			end
 		end

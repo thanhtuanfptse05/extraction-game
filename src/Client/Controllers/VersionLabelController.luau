@@ -21,7 +21,7 @@ function VersionLabelController:Start()
 	gui.Name = "VersionLabel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 1000
+	gui.DisplayOrder = 19 -- Under inventory, trade, quests, Dev and vendor windows.
 	-- Chữ đã được dịch qua Text.get; tắt dịch tự động của Roblox để không dịch hai lần.
 	gui.AutoLocalize = false
 
@@ -30,7 +30,7 @@ function VersionLabelController:Start()
 	label.Size = UDim2.fromOffset(0, 16)
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.BackgroundTransparency = 1
-	label.FontFace = Font.fromName("Montserrat")
+	label.Font = Enum.Font.BuilderSansBold
 	label.TextSize = 12
 	label.TextColor3 = Color3.fromRGB(255, 255, 255)
 	label.TextTransparency = 0.45

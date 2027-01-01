@@ -17,6 +17,7 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Places)
@@ -28,6 +29,7 @@ local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 
 local BaseRegistryService = require(script.Parent.BaseRegistryService)
+local ConsumableBuffService = require(script.Parent.ConsumableBuffService)
 local DataService = require(script.Parent.DataService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
 
@@ -75,7 +77,9 @@ end
 
 -- Place trận mà người chơi vào thẳng (không qua căn cứ): phải đưa về căn cứ.
 function PlaceService.mustSendHome(): boolean
-	return Place.role() == "raid" and not Travel.raidAccepts(Place.travel(), PlaceService.isReserved())
+	-- Studio mở server thử cho teleport nhưng không điền PrivateServerId.
+	return Place.role() == "raid"
+		and not Travel.raidAccepts(Place.travel(), RunService:IsStudio() or PlaceService.isReserved())
 end
 
 -- Người chơi đang chờ teleport từ server này.
@@ -173,6 +177,8 @@ function PlaceService.send(player: Player, role: PlaceRole.Role, options: SendOp
 		Log.warn(`{player.Name}: hồ sơ chưa mở, không chuyển place`)
 		return false
 	end
+	-- T13 & CX-027 A1: chuyển place (vào trận từ căn cứ hoặc rời trận) hủy phần hồi máu dần chưa kịp hồi.
+	ConsumableBuffService.clearHeal(player)
 	local teleportOptions = Instance.new("TeleportOptions")
 	local reservedId = options and options.reservedId
 	local instanceId = options and options.instanceId

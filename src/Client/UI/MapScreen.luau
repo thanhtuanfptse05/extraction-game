@@ -19,7 +19,9 @@ local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)
-local Panel = require(script.Parent.Kit.Panel)
+local T = require(script.Parent.UITheme)
+local P = T.Palette
+local U = require(script.Parent.UIComponents)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
 local MapMarks = require(script.Parent.MapMarks)
@@ -54,12 +56,12 @@ local OBSTACLE = Color3.fromHex("#6F7F6A")
 local BUILDING = Color3.fromHex("#7A6A5C")
 local WATER = Color3.fromHex("#6EAACD")
 local COVER = Color3.fromHex("#9AA88F")
-local LINE = Color3.fromHex("#4A5060")
+local LINE = P.InkBorder
 local QUEST = Color3.fromHex("#FF9A3C")
 local EXTRACT_NAME = Color3.fromHex("#0F6B2C")
-local INK = Color3.fromHex("#2F2A26")
+local INK = P.TextDark
 local ZONE_COLORS = { "#CFE0FF", "#FFE2B8", "#D6F0C8", "#F6D5D5", "#E6DAF6", "#FFF3B8", "#D2F1F0" }
-local DIM = Color3.fromRGB(8, 12, 18)
+local DIM = P.ChassisDark
 
 type Look = {
 	size: number,
@@ -83,9 +85,9 @@ local PC: Look = {
 	gap = 10,
 	button = 40,
 	title = "title",
-	text = "note",
+	text = "body",
 	names = 14,
-	zoneNames = 21,
+	zoneNames = 23,
 	player = 36,
 	extract = 24,
 	mate = 12,
@@ -126,25 +128,21 @@ end
 local LABEL_BG = 0.25 -- độ trong của nền chữ
 local MARGIN = 5 -- px chừa giữa bảng và mép vùng an toàn
 local PINCH = 1.15 -- chụm hai ngón quá tỉ lệ này thì đổi mức phóng
+local function fitZoneName(label: TextLabel)
+	-- Use actual glyph widths at the current UI scale, including small desktop windows.
+	label.TextScaled = true
+	label.TextWrapped = string.find(label.Text, " ") ~= nil
+end
+
 local function mapText(parent: Instance, size: number, onPicture: boolean): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = "Name"
 	label.BackgroundColor3 = Color3.new(1, 1, 1)
-	label.BackgroundTransparency = if onPicture then 1 else LABEL_BG
+	label.BackgroundTransparency = if onPicture then 0.14 else LABEL_BG
 	label.BorderSizePixel = 0
 	label.FontFace = Label.font("small", true)
 	label.TextSize = size
 	label.TextColor3 = INK
-	if onPicture then
-		-- Viền chữ sẵn có của Roblox chỉ dày 1 px, trên ảnh nhiều màu thì mảnh.
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Color3.new(1, 1, 1)
-		stroke.Thickness = 1.5
-		stroke.Parent = label
-	else
-		label.TextStrokeColor3 = Color3.new(1, 1, 1)
-		label.TextStrokeTransparency = 0
-	end
 	label.Size = UDim2.fromOffset(0, size + 4)
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.ZIndex = 6
@@ -168,8 +166,8 @@ local function zoomButton(name: string, size: number, plus: boolean, parent: Ins
 	button.Size = UDim2.fromOffset(size, size)
 	button.BackgroundColor3 = Color3.new(1, 1, 1)
 	button.BorderSizePixel = 0
-	corner(button, UDim.new(0, 12))
-	line(button, Color3.fromHex(Tokens.color.outline), 3)
+	corner(button, UDim.new(0, T.Radius.Button))
+	line(button, P.InkBorder, T.Stroke.Ink)
 	local bars: { Vector2 } = if plus
 		then { Vector2.new(0.4, 0.11), Vector2.new(0.11, 0.4) }
 		else { Vector2.new(0.4, 0.11) }
@@ -198,7 +196,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 15 -- trên HUD và cụm nút cảm ứng (12)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- bảng không lấn thanh menu Roblox (đặt sau IgnoreGuiInset)
+	gui.ScreenInsets = if touch then Enum.ScreenInsets.DeviceSafeInsets else Enum.ScreenInsets.CoreUISafeInsets -- bảng không lấn thanh menu Roblox (đặt sau IgnoreGuiInset)
 	gui.Enabled = false
 	Scale.attach(gui)
 
@@ -206,7 +204,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	local dim = Instance.new("Frame")
 	dim.Name = "Dim"
 	dim.BackgroundColor3 = DIM
-	dim.BackgroundTransparency = 0.45
+	dim.BackgroundTransparency = 0.72
 	dim.BorderSizePixel = 0
 	-- ScreenGui không cắt con: nền tràn ra ngoài vùng an toàn để phủ cả thanh menu và tai thỏ.
 	dim.Position = UDim2.fromOffset(-1000, -1000)
@@ -220,7 +218,12 @@ function MapScreen.create(parent: Instance): MapScreen
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	-- Cỡ cố định, không dùng AutomaticSize: cỡ tự động tính cả lớp Area đã phóng to dù khung bản đồ có cắt, nên phóng
 	-- to thì bảng phình ra rồi `refit` thu nhỏ cả bảng (chạy thử 23/12: ô bản đồ 463 còn 300 px).
-	panel.Size = UDim2.fromOffset(look.size + look.legend + look.pad * 3, look.size + look.pad * 2)
+	local windowWidth = look.size + look.legend + look.pad * 3 + 16
+	local headerH = look.button + 4
+	local windowHeight = look.size + look.pad * 2 + headerH + 34
+	panel.Size = UDim2.fromOffset(windowWidth, windowHeight)
+	panel.BackgroundTransparency = 1
+	local header, body = U.Window(panel, windowWidth, windowHeight, headerH)
 	panel.Parent = gui
 	-- Màn thấp hơn bảng (Studio 548, PC cửa sổ nhỏ) thì co cả bảng cho vừa vùng an toàn, chừa mép MARGIN.
 	local fit = Instance.new("UIScale")
@@ -241,18 +244,23 @@ function MapScreen.create(parent: Instance): MapScreen
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
-	Panel.decorate(panel, Tokens.size.panelCorner)
+
+	local layout = Instance.new("Frame")
+	layout.Name = "MapContent"
+	layout.BackgroundTransparency = 1
+	layout.Size = UDim2.fromScale(1, 1)
+	layout.Parent = body
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, look.pad)
 	padding.PaddingBottom = UDim.new(0, look.pad)
 	padding.PaddingLeft = UDim.new(0, look.pad)
 	padding.PaddingRight = UDim.new(0, look.pad)
-	padding.Parent = panel
+	padding.Parent = layout
 	local panelList = Instance.new("UIListLayout")
 	panelList.FillDirection = Enum.FillDirection.Horizontal
 	panelList.SortOrder = Enum.SortOrder.LayoutOrder
 	panelList.Padding = UDim.new(0, look.pad)
-	panelList.Parent = panel
+	panelList.Parent = layout
 
 	local box = Instance.new("Frame")
 	box.Name = "Map"
@@ -261,9 +269,9 @@ function MapScreen.create(parent: Instance): MapScreen
 	box.BorderSizePixel = 0
 	box.ClipsDescendants = true
 	box.Active = true -- kéo, chụm trên bản đồ không xoay camera
-	box.Parent = panel
-	corner(box, UDim.new(0, 12))
-	line(box, LINE, 3)
+	box.Parent = layout
+	corner(box, UDim.new(0, T.Radius.Tray))
+	line(box, LINE, T.Stroke.Ink)
 	local area = Instance.new("Frame")
 	area.Name = "Area"
 	area.BackgroundTransparency = 1
@@ -276,63 +284,46 @@ function MapScreen.create(parent: Instance): MapScreen
 	side.LayoutOrder = 2
 	side.BackgroundTransparency = 1
 	side.Size = UDim2.fromOffset(look.legend, look.size)
-	side.Parent = panel
+	side.Parent = layout
+	local inset = if touch then 6 else 13
+	local keyTray = U.Tray(side, 0, 0, look.legend, look.size)
 	local column = Instance.new("Frame")
 	column.Name = "Column"
 	column.BackgroundTransparency = 1
-	column.Size = UDim2.fromScale(1, 1)
-	column.Parent = side
+	column.Position = UDim2.fromOffset(inset, inset)
+	column.Size = UDim2.new(1, -2 * inset, 1, -2 * inset)
+	column.Parent = keyTray
 	local columnList = Instance.new("UIListLayout")
 	columnList.SortOrder = Enum.SortOrder.LayoutOrder
 	columnList.Padding = UDim.new(0, look.gap)
 	columnList.Parent = column
-	local head = Instance.new("Frame")
-	head.Name = "Head"
-	head.LayoutOrder = 1
-	head.BackgroundTransparency = 1
-	head.Size = UDim2.new(1, 0, 0, look.button)
-	head.AutomaticSize = Enum.AutomaticSize.Y -- tên place dài xuống dòng thì đẩy chú thích xuống, không đè
-	head.Parent = column
-	local titles = Instance.new("Frame")
-	titles.Name = "Titles"
-	titles.BackgroundTransparency = 1
-	titles.Size = UDim2.new(1, -(look.button + 8), 0, 0)
-	titles.AutomaticSize = Enum.AutomaticSize.Y
-	titles.Parent = head
-	local titleList = Instance.new("UIListLayout")
-	titleList.SortOrder = Enum.SortOrder.LayoutOrder
-	titleList.Parent = titles
 	local title = Label.create({
 		name = "Title",
 		style = look.title :: any,
 		key = "map.title",
-		color = INK,
-		wrap = true,
-		parent = titles,
+		color = P.TextLight,
+		bold = true,
+		parent = header,
 	})
-	title.instance.LayoutOrder = 1
-	title.instance.AutomaticSize = Enum.AutomaticSize.Y
-	title.instance.Size = UDim2.fromScale(1, 0)
-	local sub = Label.create({
-		name = "Place",
-		style = "small",
-		color = Color3.fromHex(Tokens.color.frameTextDim),
-		wrap = true,
-		parent = titles,
-	})
-	sub.instance.LayoutOrder = 2
+	title.instance.Size = UDim2.new(1, -110, 1, 0)
+	title.instance.AutomaticSize = Enum.AutomaticSize.None
+	title.instance.AnchorPoint = Vector2.new(0, 0.5)
+	title.instance.Position = UDim2.new(0, 22, 0.5, 0)
+	local sub =
+		Label.create({ name = "Place", style = "body", color = P.TextDark, bold = true, wrap = true, parent = column })
+	sub.instance.LayoutOrder = 1
 	sub.instance.AutomaticSize = Enum.AutomaticSize.Y
 	sub.instance.Size = UDim2.fromScale(1, 0)
-	local closeButton = RedButton.create("Close", look.button, Keys.inputFor("map"), head)
-	closeButton.instance.AnchorPoint = Vector2.new(1, 0)
-	closeButton.instance.Position = UDim2.fromScale(1, 0)
+	local closeButton = RedButton.create("Close", look.button, Keys.inputFor("map"), header)
+	closeButton.instance.AnchorPoint = Vector2.new(1, 0.5)
+	closeButton.instance.Position = UDim2.new(1, -20, 0.5, 0)
 
 	-- Hai nút phóng to ở chân cột, chỉ có khi bản đồ có ảnh.
 	local zoomRow = Instance.new("Frame")
 	zoomRow.Name = "Zoom"
 	zoomRow.AnchorPoint = Vector2.new(0, 1)
-	zoomRow.Position = UDim2.fromScale(0, 1)
-	zoomRow.Size = UDim2.new(1, 0, 0, look.button)
+	zoomRow.Position = UDim2.new(0, inset, 1, -inset)
+	zoomRow.Size = UDim2.new(1, -2 * inset, 0, look.button)
 	zoomRow.BackgroundTransparency = 1
 	zoomRow.Visible = false
 	zoomRow.Parent = side
@@ -361,7 +352,7 @@ function MapScreen.create(parent: Instance): MapScreen
 		row.Name = key
 		row.LayoutOrder = 10 + order
 		row.BackgroundTransparency = 1
-		row.Size = UDim2.new(1, 0, 0, 20)
+		row.Size = UDim2.new(1, 0, 0, if touch then 20 else 28)
 		row.AutomaticSize = Enum.AutomaticSize.Y
 		row.Parent = column
 		local holder = Instance.new("Frame")
@@ -689,7 +680,8 @@ function MapScreen.create(parent: Instance): MapScreen
 				line(frame, QUEST, 3)
 			elseif shape.kind == "zone" then
 				frame.BackgroundColor3 = Color3.fromHex(ZONE_COLORS[(index - 1) % #ZONE_COLORS + 1])
-				line(frame, LINE, 2.5)
+				corner(frame, UDim.new(0, T.Radius.Slot))
+				line(frame, LINE, 2)
 			end
 			if shape.labelKey then
 				local label = mapText(area, textSize, hasPicture)
@@ -698,11 +690,11 @@ function MapScreen.create(parent: Instance): MapScreen
 					-- chạy thử 22/12). Nằm trong ô nên không cần nền: viền ô không cắt qua chữ.
 					label.AutomaticSize = Enum.AutomaticSize.None
 					label.BackgroundTransparency = 1
-					label.TextWrapped = true
 					label.TextScaled = true
+
 					label.Size = UDim2.fromOffset(
-						math.max(8, shape.w * perPx - 8),
-						math.max(10, math.min(shape.d * perPx - 8, textSize * 2 + 6))
+						math.max(if touch then 68 else 96, shape.w * perPx - 3),
+						math.max(16, math.min(shape.d * perPx - 8, textSize * 2 + 6))
 					)
 					local limit = Instance.new("UITextSizeConstraint")
 					limit.MaxTextSize = textSize
@@ -711,6 +703,11 @@ function MapScreen.create(parent: Instance): MapScreen
 				end
 				table.insert(labels, label)
 				label.Text = Text.get(shape.labelKey, shape.labelArgs)
+				if shape.kind == "zone" then
+					label:SetAttribute("ZoneName", true)
+					label:SetAttribute("Plate", label.Size.X.Offset > frame.Size.X.Offset)
+					fitZoneName(label)
+				end
 				table.insert(texts, { label = label, key = shape.labelKey, args = shape.labelArgs })
 				label.AnchorPoint = Vector2.new(nameAnchor(shape.x), 0.5)
 				label.Position = frame.Position
@@ -784,6 +781,9 @@ function MapScreen.create(parent: Instance): MapScreen
 	local stopLanguage = Text.onLanguageChanged(function()
 		for _, entry in texts do
 			entry.label.Text = Text.get(entry.key, entry.args)
+			if entry.label:GetAttribute("ZoneName") then
+				fitZoneName(entry.label)
+			end
 		end
 		arrangeIn = 2
 	end)
@@ -806,12 +806,15 @@ function MapScreen.create(parent: Instance): MapScreen
 			local kinds = MinimapShapes.kinds(shapes)
 			hasPicture = kinds.picture == true
 			zoomRow.Visible = hasPicture
-			playerAt = nil
+			if not isOpen then
+				playerAt = nil
+				following = true
+			end
 			setLegend(place, kinds)
 			draw(place, shapes)
+			local nextView = if isOpen then zoom else MapZoom.whole()
 			isOpen = true
-			following = true
-			setZoomView(MapZoom.whole())
+			setZoomView(nextView)
 			arrangeIn = 2
 			gui.Enabled = true
 		end,
@@ -858,13 +861,12 @@ function MapScreen.create(parent: Instance): MapScreen
 				local max = label.AbsolutePosition + label.AbsoluteSize + reach
 				local under = center.X > min.X and center.Y > min.Y and center.X < max.X and center.Y < max.Y
 				label.TextTransparency = if under then 0.65 else 0
-				local stroke = label:FindFirstChildOfClass("UIStroke")
-				if stroke then
-					stroke.Transparency = if under then 0.8 else 0
-				else
-					label.TextStrokeTransparency = if under then 0.8 else 0
-					label.BackgroundTransparency = if label.TextScaled then 1 elseif under then 0.85 else LABEL_BG
-				end
+				label.BackgroundTransparency = if label:GetAttribute("Plate")
+					then (if under then 0.85 else 0.08)
+					elseif label:GetAttribute("ZoneName") then 1
+					elseif under then 0.85
+					elseif hasPicture then 0.14
+					else LABEL_BG
 			end
 		end,
 		setMates = function(points: { { x: number, z: number } })

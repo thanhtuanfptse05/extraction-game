@@ -11,6 +11,7 @@ local MateView = require(ReplicatedStorage.Shared.Util.MateView)
 local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
 local Dashed = require(script.Parent.Dashed)
 local KeyChip = require(script.Parent.KeyChip)
+local T = require(script.Parent.UITheme)
 local Panel = require(script.Parent.Kit.Panel)
 local Style = require(script.Parent.Kit.Style)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -354,7 +355,7 @@ function SquadBits.button(options: ButtonOptions): SquadButton
 
 	-- Gờ và mặt theo cỡ nút (Scale); hàng chữ nằm trên cùng và quyết bề rộng khi nút rộng theo chữ (AutomaticSize
 	-- bỏ qua con cỡ theo Scale).
-	local lip = Panel.lip(root, options.radius, lipDepth)
+
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.fromScale(1, 1)
@@ -406,14 +407,6 @@ function SquadBits.button(options: ButtonOptions): SquadButton
 		order = 2,
 		parent = row,
 	})
-	if look.outlined then
-		local outline = Instance.new("UIStroke")
-		outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-		outline.Color = SquadBits.OUTLINE
-		outline.Thickness = if options.px >= 16 then 2 else 1.5
-		outline.LineJoinMode = Enum.LineJoinMode.Round
-		outline.Parent = label
-	end
 	if options.keyName then
 		local chip = KeyChip(options.keyName, row)
 		chip.LayoutOrder = 3
@@ -429,17 +422,22 @@ function SquadBits.button(options: ButtonOptions): SquadButton
 			elseif state == Enum.GuiState.Hover then "hover"
 			else "idle"
 		local colors = Style.button(options.variant :: Tokens.ButtonVariant, now)
-		gradient.Color = ColorSequence.new(Color3.fromHex(colors.top), Color3.fromHex(colors.bottom))
-		local sink = UDim2.fromOffset(0, if now == "press" then lipDepth else 0)
-		face.Position = sink
-		row.Position = sink
-		lip.Visible = now ~= "press"
+		local sink = if now == "press" then lipDepth else 0
+		gradient.Color = T.buttonFill(
+			options.variant,
+			Color3.fromHex(colors.top),
+			Color3.fromHex(colors.bottom),
+			options.height,
+			if now == "press" then 0 else lipDepth,
+			stroke
+		)
+		face.Position = UDim2.fromOffset(0, sink)
+		face.Size = UDim2.new(1, 0, 1, -sink)
+		row.Position = UDim2.fromOffset(0, sink / 2)
 	end
 	root:GetPropertyChangedSignal("GuiState"):Connect(refresh)
 	refresh()
-	if disabled then
-		lip.Visible = false
-	end
+
 	if options.parent then
 		root.Parent = options.parent
 	end

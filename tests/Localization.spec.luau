@@ -10,6 +10,17 @@ local Strings = require("../src/Shared/Localization/Strings")
 local Scan = require("./lib/TextScan")
 
 return function(t)
+	t.test("CX-066: English stock labels use the attachment catalog and resolved capacities", function()
+		local parts = require("../src/Shared/Data/ItemGroups/AttachmentItems")
+		for _, item in parts.list do
+			local name = Strings[item.nameKey].en
+			t.eq(string.find(name, "{", 1, true), nil)
+			t.eq(string.find(name, "[\128-\255]"), nil)
+		end
+		t.eq(Strings["item.item_att_muzzle_suppressor.name"].en, "Suppressor")
+		t.eq(Strings["item.item_bp_bv8.name"].en, "Double-barrel shotgun blueprint")
+	end)
+
 	t.test("fill thay tham số, giữ nguyên tham số thiếu", function()
 		t.eq(Format.fill("Còn {count} viên", { count = 12 }), "Còn 12 viên")
 		t.eq(Format.fill("{a} và {b}", { a = "x" }), "x và {b}")
@@ -94,6 +105,20 @@ return function(t)
 		)
 	end)
 
+	t.test("CX-070: game UI uses the Builder Sans font family", function()
+		for _, path in Scan.luauFiles(fs, "src/Client") do
+			local source = fs.readFile(path)
+			for face in source:gmatch("Enum%.Font%.(%w+)") do
+				t.eq(face:sub(1, 11), "BuilderSans", path .. " " .. face)
+			end
+			for family in source:gmatch('Font%.fromName%("(%w+)"%)') do
+				t.eq(family, "BuilderSans", path)
+			end
+			for family in source:gmatch("rbxasset://fonts/families/(%w+)%.json") do
+				t.eq(family, "BuilderSans", path)
+			end
+		end
+	end)
 	t.test("mọi khóa dùng trong code có trong bảng chuỗi", function()
 		local missing = {}
 		for _, path in Scan.luauFiles(fs, "src") do

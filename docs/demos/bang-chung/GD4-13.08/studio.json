@@ -1,0 +1,26 @@
+{
+  "fields": [
+    "oldSaved",
+    "oldRefunded",
+    "saved",
+    "first",
+    "repeat",
+    "before",
+    "after",
+    "duplicatePosted",
+    "afterDuplicate",
+    "receipt"
+  ],
+  "values": [
+    true,
+    0,
+    true,
+    1,
+    0,
+    0,
+    1,
+    true,
+    1,
+    true
+  ]
+}

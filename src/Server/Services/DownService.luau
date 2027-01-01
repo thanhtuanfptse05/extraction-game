@@ -190,6 +190,7 @@ local function apply(squad: Downed.Squad, events: { Downed.Event })
 				clearDownAttributes(character)
 				local humanoid = CombatService.humanoidOf(character)
 				if humanoid then
+					character:SetAttribute("CombatDefeat", nil)
 					humanoid.Health = Downed.reviveHealth(humanoid.MaxHealth, RULES)
 				end
 				standUp(character)

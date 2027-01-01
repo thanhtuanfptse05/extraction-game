@@ -24,6 +24,7 @@ local BaseRegistryService = require(script.Parent.BaseRegistryService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
 local PlaceService = require(script.Parent.PlaceService)
+local PvpQueueService = require(script.Parent.PvpQueueService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
 local SquadService = require(script.Parent.SquadService)
 local VitalsService = require(script.Parent.VitalsService)
@@ -98,6 +99,11 @@ local function onNewRaid(player: Player)
 	end
 	local catalog = SquadService.catalog()
 	if not RaidPick.validate(catalog, squad.pick, SquadService.isDev()) then
+		return
+	end
+	-- Chế độ PvP đi qua hàng chờ ghép trận (GĐ7.1, D-060, CX-026).
+	if squad.pick.mode == "pvp" then
+		PvpQueueService.join(player)
 		return
 	end
 	local ok, reason = Squad.canStart(squad, player.UserId, RaidPick.maxSquad(catalog, squad.pick))

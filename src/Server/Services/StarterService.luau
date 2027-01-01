@@ -1,22 +1,14 @@
 --!strict
--- Gói khởi đầu ở NPC nhiệm vụ khởi đầu (phiếu docs/demos/GD2.4-goi-khoi-dau.md; D-012, D-051 G1, D-066, D-082;
--- bản vẽ GĐ2.6 bảng 4a, 4b, Tuán duyệt 22/12). Thay cách tạm của GĐ0.4 (tự phát bộ mẫu lúc vào trận).
---   * StarterOpen: đứng gần NPC (tag StarterNpc) thì gửi StarterView: quyền nhận đang bật không, và
---     số món khởi đầu cũ sẽ thu lại (Util/Starter.countOld).
---   * StarterClaim: đứng gần NPC và quyền nhận đang bật. Một giao dịch gồm người, mọi rương kho, mọi giá treo, hòm
---     nhận đồ: thu lại mọi món khởi đầu cũ, thêm gói mới mang mác khóa vào balo, không vừa thì vào hòm nhận đồ
---     (Util/Starter.claim). Xong thì tắt quyền nhận; không xong thì quyền nhận giữ nguyên, không món nào đổi.
--- Gói tạm: Data/Kit (bộ mẫu GĐ0.4); đồ thật của gói làm ở vòng thiết kế map.
-
+-- CX-049 · Quà nhiệm vụ một lần tại NPC.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local GearRack = require(ReplicatedStorage.Shared.Util.GearRack)
+local Rewards = require(ReplicatedStorage.Shared.Data.Quests).byId.q_start_01.rewards
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Kit = require(ReplicatedStorage.Shared.Data.Kit)
+local Kit = require(ReplicatedStorage.Shared.Config.Relief).kit
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
@@ -27,6 +19,7 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local QuestService = require(script.Parent.QuestService)
 local TransactionService = require(script.Parent.TransactionService)
 
 local StarterService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
@@ -71,22 +64,6 @@ local function nearNpc(player: Player): boolean
 	return false
 end
 
--- Mọi chỗ chứa đồ của người chơi, dạng Util/Starter cần. Giá treo đọc ra túi đồ (ghi lại sau khi xong).
-local function storesOf(player: Player, data: Profile.Data, body: Types.Inventory): Starter.Stores
-	local racks: { [string]: Types.Inventory } = {}
-	local saved: { [string]: Profile.PackedInventory } = data.racks or {}
-	for uid, packed in saved do
-		local rack, orphans = Profile.unpackInventory(packed, Items.byId)
-		if #orphans > 0 then
-			-- Món đọc lại không được: cất vào orphans và ghi lại giá ngay, không giữ hai bản.
-			DataService.keepOrphans(player, orphans)
-			saved[uid] = Profile.packInventory(rack)
-		end
-		racks[uid] = rack
-	end
-	return { body = body, chests = data.chests, racks = racks, mailbox = data.mailbox }
-end
-
 local function sendView(player: Player)
 	local data = DataService.get(player)
 	local body = InventoryService.get(player)
@@ -95,7 +72,7 @@ local function sendView(player: Player)
 	end
 	local view: Types.StarterView = {
 		claimable = data.starter.claim,
-		recall = Starter.countOld(storesOf(player, data, body)),
+		recall = 0,
 	}
 	Net.event("StarterView"):FireClient(player, view)
 end
@@ -106,20 +83,17 @@ local function claim(player: Player)
 	if data == nil or body == nil or not data.starter.claim or not nearNpc(player) then
 		return
 	end
-	-- Rương hay giá đang mở giữ bản cũ của chỗ chứa: đóng trước khi sửa (hợp đồng GĐ2.0).
+	local q = data.quests
+	if q.done.q_start_01 or not q.active.q_start_01 then
+		return
+	end
 	ContainerService.close(player)
-	local stores = storesOf(player, data, body)
-	local places: { TransactionService.Place } = { TransactionService.body(player, body) }
-	for uid, rack in stores.racks do
-		table.insert(places, TransactionService.inventory(`rack:{player.UserId}:{uid}`, rack))
-	end
-	for uid, chest in stores.chests do
-		table.insert(places, TransactionService.stacks(`chest:{player.UserId}:{uid}`, chest.cells))
-	end
-	table.insert(places, TransactionService.stacks(`mailbox:{player.UserId}`, stores.mailbox))
+	local stores = { body = body, chests = {}, racks = {}, mailbox = data.mailbox }
+	local places =
+		{ TransactionService.body(player, body), TransactionService.stacks(`mailbox:{player.UserId}`, data.mailbox) }
 	local mailed = 0
 	local done = TransactionService.run(player, "starter.claim", places, function(tx)
-		local ok, recalled, added, reason, toMailbox = Starter.claim(stores, Kit, {
+		local ok, added, reason, toMailbox = Starter.give(stores, Kit, {
 			defs = Items.byId,
 			baseCells = InventoryConfig.baseCells,
 			magFor = fullMag,
@@ -127,25 +101,34 @@ local function claim(player: Player)
 		if not ok then
 			return false, reason
 		end
-		for id, count in recalled do
-			tx:destroy(id, count, "thu lại đồ khởi đầu cũ")
+		-- Cận chiến là quyền sẵn có, không tính trong sáu nhóm quà.
+		if not body.equipment.melee then
+			local knife = Inventory.newStack(Items.byId.wpn_knife, 1)
+			knife.lock = "starter"
+			body.equipment.melee = knife
+			tx:create(knife.id, 1, "melee")
 		end
+		local money = Rewards.money or 0
+		tx:money(money, "quest_reward")
+		data.money += money
 		for id, count in added do
 			tx:create(id, count, "gói khởi đầu")
 		end
 		mailed = toMailbox
 		return true, nil
-	end)
+	end, data)
 	if not done then
 		return
 	end
 	Profile.takeStarterClaim(data)
-	local racks = data.racks or {}
-	for uid, rack in stores.racks do
-		racks[uid] = if GearRack.isEmpty(rack) then nil else Profile.packInventory(rack)
+	q.active["q_start_01"] = nil
+	q.done.q_start_01 = true
+	if q.pinned == "q_start_01" then
+		q.pinned = nil
 	end
-	data.racks = racks
+	require(script.Parent.ProgressionService).awardXp(player, Rewards.xp or 0)
 	InventoryService.changed(player)
+	QuestService.sync(player)
 	if mailed > 0 then
 		Log.info(`{player.Name}: gói khởi đầu, {mailed} chồng không vừa balo vào hòm nhận đồ`)
 	end

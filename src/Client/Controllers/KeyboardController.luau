@@ -1,8 +1,6 @@
 --!strict
--- Bàn phím và chuột trên PC (GĐ2.8): mỗi phím trong Config/Keys gọi Util/InputActions.trigger. Không controller nào
--- khác đọc phím của hành động trong Contracts/UIActions; bên làm hành động đăng ký bằng InputActions.bind.
--- Phím riêng của một màn (Enter, Esc trong hộp thoại, F lấy món khi balo mở, B, R khi xếp phòng, T đổi cấp đạn) vẫn
--- do màn đó giữ, ở mức ưu tiên cao hơn.
+-- Bàn phím và chuột trên PC (GĐ2.8 + GĐ6.4 đổi phím trong Cài đặt).
+-- Mỗi phím trong Config/Keys (hoặc phím người chơi đã đổi qua setOverrides) gọi Util/InputActions.trigger.
 
 local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,19 +10,37 @@ local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 
 local KeyboardController = {}
 
-local function inputOf(name: string): Enum.KeyCode | Enum.UserInputType
+local boundNames: { string } = {}
+local overrides: { [string]: string } = {}
+local started = false
+
+local function inputOf(name: string): (Enum.KeyCode | Enum.UserInputType)?
 	local ok, key = pcall(function()
 		return (Enum.KeyCode :: any)[name]
 	end)
 	if ok and key then
 		return key
 	end
-	return (Enum.UserInputType :: any)[name]
+	local valid, value = pcall(function()
+		return (Enum.UserInputType :: any)[name]
+	end)
+	return if valid then value else nil
 end
 
-function KeyboardController:Start()
+local function rebindAll()
+	for _, name in boundNames do
+		ContextActionService:UnbindAction(name)
+	end
+	table.clear(boundNames)
+
 	for index, binding in Keys.bindings do
-		local input = inputOf(binding.input)
+		local inputName = if binding.arg == nil and overrides[binding.action]
+			then overrides[binding.action]
+			else binding.input
+		local input = inputOf(inputName)
+		if input == nil then
+			input = assert(inputOf(binding.input))
+		end
 		local function handle(_: string, inputState: Enum.UserInputState): Enum.ContextActionResult
 			local handled = false
 			if inputState == Enum.UserInputState.Begin then
@@ -38,12 +54,31 @@ function KeyboardController:Start()
 			return Enum.ContextActionResult.Pass
 		end
 		local name = `GameKey{index}_{binding.action}`
+		table.insert(boundNames, name)
 		if binding.priority == "high" then
 			ContextActionService:BindActionAtPriority(name, handle, false, Enum.ContextActionPriority.High.Value, input)
 		else
 			ContextActionService:BindAction(name, handle, false, input)
 		end
 	end
+end
+
+-- Áp bảng phím người chơi tự đổi từ Cài đặt (GĐ6.4, D-027).
+function KeyboardController.setOverrides(newOverrides: { [string]: string }?)
+	overrides = if newOverrides then table.clone(newOverrides) else {}
+	if started then
+		rebindAll()
+	end
+end
+
+-- Trả về tên phím đang gán cho hành động `action` (ưu tiên phím người chơi đã đổi).
+function KeyboardController.keyFor(action: string): string
+	return overrides[action] or Keys.inputFor(action) or ""
+end
+
+function KeyboardController:Start()
+	started = true
+	rebindAll()
 end
 
 return KeyboardController

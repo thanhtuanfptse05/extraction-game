@@ -1,0 +1,177 @@
+[
+  [
+    "start",
+    {
+      "at": 17.72760230000131,
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "in",
+    {
+      "at": 17.826527199998964,
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "begin",
+    true
+  ],
+  [
+    "check",
+    {
+      "at": 19.826725800012355,
+      "action": "quest_place",
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "end",
+    true
+  ],
+  [
+    "check",
+    {
+      "at": 20.426871300005587,
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "begin",
+    true
+  ],
+  [
+    "out",
+    {
+      "at": 21.276960700008203,
+      "action": "quest_place",
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "check",
+    {
+      "at": 21.726859300004435,
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "end",
+    false
+  ],
+  [
+    "in",
+    {
+      "at": 21.92657130000589,
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "begin",
+    true
+  ],
+  [
+    "check",
+    {
+      "at": 26.52753190000658,
+      "action": "quest_place",
+      "item": {
+        "uid": "b4604e404da94042a459edf8a5e930d1",
+        "count": 1,
+        "lock": "quest",
+        "id": "item_quest_beacon",
+        "quest": "q_sample_qitem"
+      },
+      "state": {
+        "counts": [],
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "check",
+    {
+      "at": 27.328092600000673,
+      "state": {
+        "counts": {
+          "deliver_beacon_zone": 1
+        },
+        "acceptedAt": 1798684608
+      }
+    }
+  ],
+  [
+    "end",
+    false
+  ]
+]

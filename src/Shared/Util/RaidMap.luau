@@ -28,14 +28,16 @@ local current: RaidLayout.Layout? = nil
 
 -- Map trong thông tin trận của người vào đầu tiên; nil khi không phải server trận thật hay không đọc được.
 local function ticketMap(): string?
-	if not Place.travel() or not Travel.isReserved(game.PrivateServerId, game.PrivateServerOwnerId) then
+	local accepts = RunService:IsStudio() or Travel.isReserved(game.PrivateServerId, game.PrivateServerOwnerId)
+	if Place.role() ~= "raid" or not Place.travel() or not accepts then
 		return nil
 	end
 	local deadline = os.clock() + TICKET_WAIT
 	while os.clock() < deadline do
 		for _, player in Players:GetPlayers() do
 			local ok, value = pcall(function()
-				return MemoryStoreService:GetHashMap(PlacesConfig.ticket.store):GetAsync(RaidTicket.key(player.UserId))
+				return MemoryStoreService:GetHashMap(Place.travelStoreName(PlacesConfig.ticket.store))
+					:GetAsync(RaidTicket.key(player.UserId))
 			end)
 			local ticket = if ok
 				then RaidTicket.validate(value, player.UserId, os.time(), PlacesConfig.ticket.maxAge)
@@ -46,14 +48,15 @@ local function ticketMap(): string?
 		end
 		task.wait(0.5)
 	end
-	Log.warn("không đọc được map của trận từ thông tin trận, dùng map mặc định")
+	Log.warn("không đọc được map từ vé trận, chọn theo place")
 	return nil
 end
 
 local function decide(): string
 	local forced = workspace:GetAttribute(Config.attribute)
-	if RunService:IsServer() and forced == nil then
-		forced = ticketMap()
+	if RunService:IsServer() then
+		-- RaidMap trên Workspace chọn layout khi Play hoặc khi server riêng không đọc được vé.
+		forced = ticketMap() or forced
 	end
 	local id, note = RaidLayout.pick(Config.maps, Config.order, Config.fallback, forced, function(name: string): boolean
 		return workspace:FindFirstChild(name) ~= nil

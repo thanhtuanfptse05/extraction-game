@@ -1,0 +1,128 @@
+{
+ "ui": {
+  "top": 378,
+  "x": 114.5,
+  "bottom": 471,
+  "height": 548,
+  "y": 424.5,
+  "panel": 534
+ },
+ "steps": [
+  {
+   "op": "RoomBuildStation",
+   "args": [
+    "bench_upgrade",
+    1,
+    1,
+    0
+   ],
+   "v": {
+    "can": true,
+    "hist": 0,
+    "helmet": [
+     "item_scrap_metal"
+    ],
+    "money": 0
+   },
+   "out": {
+    "can": true,
+    "hist": 1,
+    "object": {
+     "y": 1,
+     "uid": "c8824716-c4db-487d-9ed9-e9289e91239a",
+     "kind": "bench_upgrade",
+     "x": 1,
+     "turn": 0
+    },
+    "money": 0,
+    "state": {
+     "level": 1
+    },
+    "bench": "c8824716-c4db-487d-9ed9-e9289e91239a"
+   }
+  },
+  {
+   "op": "RoomMoveObject",
+   "args": [
+    "c8824716-c4db-487d-9ed9-e9289e91239a",
+    4,
+    1,
+    1
+   ],
+   "v": {
+    "can": true,
+    "hist": 1,
+    "object": {
+     "y": 1,
+     "uid": "c8824716-c4db-487d-9ed9-e9289e91239a",
+     "kind": "bench_upgrade",
+     "x": 1,
+     "turn": 0
+    },
+    "money": 0,
+    "state": {
+     "level": 1
+    },
+    "bench": "c8824716-c4db-487d-9ed9-e9289e91239a"
+   },
+   "out": {
+    "can": true,
+    "hist": 1,
+    "object": {
+     "y": 1,
+     "uid": "c8824716-c4db-487d-9ed9-e9289e91239a",
+     "kind": "bench_upgrade",
+     "x": 4,
+     "turn": 1
+    },
+    "money": 0,
+    "state": {
+     "level": 1
+    },
+    "bench": "c8824716-c4db-487d-9ed9-e9289e91239a"
+   }
+  },
+  {
+   "op": "CraftAction",
+   "args": [
+    "upgrade",
+    "c8824716-c4db-487d-9ed9-e9289e91239a",
+    "submit",
+    null,
+    1
+   ],
+   "v": {
+    "can": true,
+    "hist": 1,
+    "object": {
+     "y": 1,
+     "uid": "c8824716-c4db-487d-9ed9-e9289e91239a",
+     "kind": "bench_upgrade",
+     "x": 4,
+     "turn": 1
+    },
+    "money": 0,
+    "state": {
+     "level": 1
+    },
+    "bench": "c8824716-c4db-487d-9ed9-e9289e91239a"
+   },
+   "out": {
+    "can": true,
+    "hist": 1,
+    "object": {
+     "y": 1,
+     "uid": "c8824716-c4db-487d-9ed9-e9289e91239a",
+     "kind": "bench_upgrade",
+     "x": 4,
+     "turn": 1
+    },
+    "money": 0,
+    "state": {
+     "level": 1
+    },
+    "bench": "c8824716-c4db-487d-9ed9-e9289e91239a"
+   }
+  }
+ ]
+}

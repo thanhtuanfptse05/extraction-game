@@ -15,7 +15,36 @@ local function withMain(base: number, raid: number): any
 end
 
 return function(t)
+	t.test("10.02: hai chiều Dev và vé Map Test 1 áp dụng cho cả ba người", function()
+		local cfg = require("../src/Shared/Config/Places")
+		local maps = require("../src/Shared/Config/RaidMaps")
+		local squad = require("../src/Shared/Util/Squad")
+		local ticket = require("../src/Shared/Util/RaidTicket")
+		local base, raid = 132677191436065, 136080559577270
+		t.eq(Travel.targetOf(cfg, base, "raid"), raid)
+		t.eq(Travel.targetOf(cfg, raid, "base"), base)
+		t.eq(Travel.enabled(cfg, base, true, false), false)
+		t.eq(Travel.enabled(cfg, base, true, true), true)
+		t.eq(Travel.enabled(cfg, 0, true, true), false)
+		t.eq(maps.defaultPick.map, "map08_new")
+		for _, level in { "normal", "hard" } do
+			local s = squad.new("party", 1, { map = maps.defaultPick.map, level = level, mode = "pve" })
+			local max = maps.catalog[s.pick.map].levels[level].maxSquad
+			t.ok(squad.add(s, 2, max))
+			t.ok(squad.add(s, 3, max))
+			local issued = ticket.make(s, "raid", 1, 100)
+			for user = 1, 3 do
+				local valid = ticket.validate(issued, user, 101, 60)
+				t.ok(valid)
+				t.eq(valid.pick.map, "map08_new")
+				t.eq(valid.pick.level, level)
+			end
+			t.eq(ticket.validate(issued, 4, 101, 60), nil)
+		end
+	end)
+
 	t.test("place đích trong cùng game Dev", function()
+		t.eq(RAID, 136080559577270) -- Map Test 1
 		t.eq(Travel.targetOf(Config, BASE, "raid"), RAID)
 		t.eq(Travel.targetOf(Config, RAID, "base"), BASE)
 		t.eq(Travel.targetOf(Config, BASE, "base"), BASE)
@@ -48,6 +77,9 @@ return function(t)
 	t.test("Studio: không chuyển, trừ khi bật travelInStudio", function()
 		t.eq(Config.travelInStudio, false, "mặc định Studio chơi thẳng place trận như chặng A")
 		t.eq(Travel.enabled(Config, RAID, true), false)
+		t.eq(Travel.enabled(Config, BASE, true, true), true)
+		t.eq(Travel.enabled(Config, RAID, true, true), true)
+		t.eq(Travel.enabled(Config, 0, true, true), false)
 		local config = table.clone(Config)
 		config.travelInStudio = true
 		t.eq(Travel.enabled(config, RAID, true), true)

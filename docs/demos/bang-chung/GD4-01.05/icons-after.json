@@ -1,0 +1,448 @@
+{
+  "views": {
+    "seed": {
+      "Cell3": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell2": {
+        "visible": false,
+        "image": "rbxassetid://105571540568179",
+        "name": "",
+        "loaded": true,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell1": {
+        "visible": true,
+        "image": "rbxassetid://139379389283421",
+        "name": "Đạn súng trường cấp 1",
+        "loaded": false,
+        "bounds": "34, 10",
+        "size": "36.7999992, 11.1999998"
+      },
+      "Cell6": {
+        "visible": false,
+        "image": "",
+        "name": "",
+        "loaded": false,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell5": {
+        "visible": false,
+        "image": "",
+        "name": "",
+        "loaded": false,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell4": {
+        "visible": false,
+        "image": "",
+        "name": "",
+        "loaded": false,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      }
+    },
+    "split": {
+      "Cell3": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell2": {
+        "visible": false,
+        "image": "rbxassetid://105571540568179",
+        "name": "",
+        "loaded": true,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell1": {
+        "visible": true,
+        "image": "rbxassetid://139379389283421",
+        "name": "Đạn súng trường cấp 1",
+        "loaded": false,
+        "bounds": "34, 10",
+        "size": "36.7999992, 11.1999998"
+      },
+      "Cell6": {
+        "visible": false,
+        "image": "",
+        "name": "",
+        "loaded": false,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell5": {
+        "visible": false,
+        "image": "",
+        "name": "",
+        "loaded": false,
+        "bounds": "0, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell4": {
+        "visible": true,
+        "image": "rbxassetid://139379389283421",
+        "name": "Đạn súng trường cấp 1",
+        "loaded": false,
+        "bounds": "34, 10",
+        "size": "36.7999992, 11.1999998"
+      }
+    },
+    "full": {
+      "Cell18": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell12": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell5": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell7": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell8": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell4": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell20": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell16": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell9": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell15": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell6": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell11": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell10": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell14": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell17": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell1": {
+        "visible": true,
+        "image": "rbxassetid://139379389283421",
+        "name": "Đạn súng trường cấp 1",
+        "loaded": false,
+        "bounds": "34, 10",
+        "size": "36.7999992, 11.1999998"
+      },
+      "Cell19": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell3": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell2": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell13": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      }
+    },
+    "reopen": {
+      "Cell18": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell12": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell5": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell7": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell8": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell4": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell20": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell16": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell9": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell15": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell6": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell11": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell10": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell14": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell17": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell1": {
+        "visible": true,
+        "image": "rbxassetid://139379389283421",
+        "name": "Đạn súng trường cấp 1",
+        "loaded": false,
+        "bounds": "34, 10",
+        "size": "36.7999992, 11.1999998"
+      },
+      "Cell19": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell3": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell2": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      },
+      "Cell13": {
+        "visible": true,
+        "image": "rbxassetid://83012657551336",
+        "name": "Đồng hồ cũ",
+        "loaded": false,
+        "bounds": "36, 10",
+        "size": "36.7999992, 36.7999992"
+      }
+    }
+  },
+  "control": [
+    {
+      "loaded": false,
+      "image": "rbxassetid://83012657551336",
+      "name": "Đồng hồ cũ",
+      "visible": true
+    },
+    {
+      "loaded": true,
+      "image": "rbxassetid://105571540568179",
+      "name": "",
+      "visible": false
+    },
+    {
+      "loaded": false,
+      "image": "rbxassetid://83012657551336",
+      "name": "Đồng hồ cũ",
+      "visible": true
+    }
+  ]
+}

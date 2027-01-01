@@ -1,0 +1,376 @@
+[
+  [
+    "close",
+    null,
+    1,
+    {
+      "tray": 0,
+      "locked": [],
+      "n": 0
+    }
+  ],
+  [
+    "",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "ammo_pistol_t1",
+    23,
+    {
+      "total": 11,
+      "tray": 1,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "remove",
+    1,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "ammo_pistol_t1",
+    23,
+    {
+      "total": 11,
+      "tray": 1,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 5000,
+      "n": 202
+    }
+  ],
+  [
+    "confirm",
+    null,
+    1,
+    {
+      "total": 0,
+      "tray": 0,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "msg": "success",
+      "locked": [],
+      "level": 2,
+      "money": 4989,
+      "n": 202
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 4989,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ],
+  [
+    "fund",
+    100,
+    0,
+    {
+      "money": 100,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 300,
+      "tray": 1,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 100,
+      "n": 202
+    }
+  ],
+  [
+    "confirm",
+    null,
+    1,
+    {
+      "total": 300,
+      "tray": 1,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "msg": "funds",
+      "locked": [],
+      "level": 2,
+      "money": 100,
+      "n": 202
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 100,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ],
+  [
+    "fund",
+    2000,
+    0,
+    {
+      "money": 2000,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 600,
+      "tray": 2,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 2000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 900,
+      "tray": 3,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 2000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 1200,
+      "tray": 4,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 2000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 1500,
+      "tray": 5,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 2000,
+      "n": 202
+    }
+  ],
+  [
+    "add",
+    "wpn_pistol_sample",
+    1,
+    {
+      "total": 1800,
+      "tray": 6,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "locked": [],
+      "level": 2,
+      "money": 2000,
+      "n": 202
+    }
+  ],
+  [
+    "confirm",
+    null,
+    1,
+    {
+      "total": 1800,
+      "tray": 6,
+      "id": "weapons",
+      "first": {
+        "price": 300,
+        "stack": {
+          "id": "wpn_pistol_sample",
+          "count": 1
+        },
+        "locked": false
+      },
+      "msg": "space",
+      "locked": [],
+      "level": 2,
+      "money": 2000,
+      "n": 202
+    }
+  ],
+  [
+    "state",
+    null,
+    0,
+    {
+      "money": 2000,
+      "pending": 0,
+      "cells": [
+        [
+          "ammo_pistol_t1",
+          23
+        ]
+      ]
+    }
+  ]
+]

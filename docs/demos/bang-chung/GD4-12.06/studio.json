@@ -1,0 +1,26 @@
+{
+  "data": {
+    "volumeUi": 0.35,
+    "sensitivity": 1.7,
+    "aimSensitivity": 0.7,
+    "aimAssist": true,
+    "keybinds": {
+      "ping": "P"
+    },
+    "volumeMusic": 0.45,
+    "showSoundCompass": true,
+    "showDamageIndicator": false,
+    "showDamageNumbers": true,
+    "volumeAmbient": 0.25,
+    "volumeSfx": 0.15,
+    "language": "vi"
+  },
+  "gui": [
+    "[P] Đánh dấu",
+    "[O] Cài đặt",
+    0.15000000596046448,
+    0.25,
+    0.3499999940395355,
+    0.44999998807907104
+  ]
+}

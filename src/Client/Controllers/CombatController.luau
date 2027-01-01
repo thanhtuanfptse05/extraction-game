@@ -38,6 +38,7 @@ local AimViewController = require(script.Parent.AimViewController)
 local CameraController = require(script.Parent.CameraController)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
+local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 export type WeaponState = {
@@ -45,6 +46,7 @@ export type WeaponState = {
 	item: string?,
 	mag: number?,
 	magazine: number?,
+	parts: { [string]: string }?,
 	reserve: number?,
 	reloadLeft: number?,
 	reloadTotal: number?, -- cả lần thay đạn đang chạy dài bấy nhiêu giây
@@ -57,6 +59,8 @@ export type WeaponState = {
 	-- Chỉ có trong lần gửi ngay sau lần thay đạn đã trả đạn cũ khỏi băng (đổi cấp đạn); `dropped` viên không vừa
 	-- balo đã vào rương đồ rơi (Contracts/Remotes, WeaponState).
 	unloaded: { ammo: string, count: number, dropped: number }?,
+	devPractice: boolean?,
+	devInfiniteAmmo: boolean?,
 	trial: boolean?, -- đang cầm súng thử của menu chỉnh súng: thay đạn không tốn đạn
 }
 
@@ -135,7 +139,7 @@ end
 local function gunDef(): Types.GunDef?
 	local id = state.item
 	local def = if id then Items.byId[id] else nil
-	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon, state.parts) else nil
 end
 
 local function meleeDef(): Types.MeleeDef?
@@ -175,7 +179,9 @@ function CombatController.currentSpread(): number
 	local posture = CombatMath.posture(speed, Movement.walkSpeed, MovementController.isSprinting())
 	local model = Players.LocalPlayer.Character
 	local statusMul = if model then model:GetAttribute(Attributes.StatusSpreadMul) else nil
-	local mul = if type(statusMul) == "number" and statusMul > 0 then statusMul else 1
+	local buffMul = if model then model:GetAttribute(Attributes.BuffSpreadMul) else nil
+	local mul = (if type(statusMul) == "number" and statusMul > 0 then statusMul else 1)
+		* (if type(buffMul) == "number" and buffMul > 0 then buffMul else 1)
 	if MovementController.isCrouching() then
 		mul *= Movement.crouch.spreadMul -- ngồi bắn chuẩn hơn (D-106)
 	end
@@ -187,7 +193,11 @@ function CombatController.isAiming(): boolean
 end
 
 local function canAct(): boolean
-	return CameraController.mouseLocked() and not UIState.anyOpen()
+	local model = Players.LocalPlayer.Character
+	if model and model:GetAttribute(Attributes.InspectCode) then
+		return false
+	end
+	return CameraController.mouseLocked() and not UIState.anyOpen() and not MiniInput.editing()
 end
 
 -- Điểm tâm ngắm đang chỉ vào (tia từ camera qua giữa màn hình).
@@ -228,6 +238,7 @@ local function sendTrigger(value: boolean)
 		return
 	end
 	triggerSent = value
+	CameraController.setFiring(value)
 	Net.event("Trigger"):FireServer(value)
 	MovementController.setSpinning(value and gun ~= nil and gun.spinUpTime ~= nil)
 	if not value or gun == nil then
@@ -243,7 +254,8 @@ end
 
 local function shoot(gun: Types.GunDef)
 	local mode: Types.FireMode = modeOf(gun)
-	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true
+	local usesAmmo = not state.devInfiniteAmmo
+		and (Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true)
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then state.mag else nil)
 	gun = CombatMath.volley(gun, rounds, Config.bothBarrelsMul)
 	local model, _, head = character()
@@ -286,7 +298,9 @@ local function shoot(gun: Types.GunDef)
 	end
 	bloom = CombatMath.addBloom(gun, bloom)
 	local up, side = CombatMath.recoil(gun, mode)
-	CameraController.kick(up, (random:NextNumber() * 2 - 1) * side, gun.recoilRecover)
+	local yawKick = (random:NextNumber() * 2 - 1) * side
+	CameraController.kick(up, yawKick, gun.recoilRecover)
+	MiniInput.lastRecoil = Vector2.new(up, yawKick).Magnitude
 	notify()
 end
 
@@ -308,7 +322,7 @@ local function refreshAim()
 	local wanted = aimHeld and gun ~= nil and gun.aimTime ~= nil
 	if wanted and gun then
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		wanted = not reloading and not cycling(gun, now)
+		wanted = (aiming and MovementController.isRolling()) or (not reloading and not cycling(gun, now))
 	end
 	if wanted ~= aiming then
 		aiming = wanted
@@ -323,7 +337,9 @@ local function step(dt: number)
 		bloom = CombatMath.recoverBloom(gun, bloom, dt)
 	end
 	if not canAct() then
+		triggerHeld = false
 		shotsLeft = 0
+		sendTrigger(false)
 		return
 	end
 	local now = os.clock()
@@ -333,7 +349,8 @@ local function step(dt: number)
 			return
 		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
-		local usesAmmo = Range.usesAmmo(Place.role()) or state.trial == true
+		local usesAmmo = not state.devInfiniteAmmo
+			and (Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true)
 		if reloading and gun.reloadPerShell and (state.mag or 0) > 0 then
 			reloading = false -- nạp từng viên: bắn là ngắt nạp
 		end
@@ -353,10 +370,14 @@ local function step(dt: number)
 		local interval = CombatMath.fireInterval(CombatMath.rpmOf(gun, modeOf(gun)))
 		-- Súng bắn dày hơn khung hình thì một khung có thể nổ hai phát; tới muộn không quá một nhịp thì giữ đúng nhịp.
 		for _ = 1, 2 do
-			if now < fireDue or shotsLeft <= 0 or not Range.canFire(state.mag, usesAmmo) then
+			if shotsLeft <= 0 or not Range.canFire(state.mag, usesAmmo) then
 				break
 			end
-			fireDue = math.max(fireDue, now - interval) + interval
+			local allowed, due = CombatMath.clientShotDue(fireDue, now, interval, lastShot < readyAt)
+			if not allowed then
+				break
+			end
+			fireDue = due
 			lastShot = now
 			shotsLeft -= 1
 			shoot(gun)
@@ -395,7 +416,7 @@ end
 -- cảm ứng, thanh vũ khí. Lúc đang mở màn (túi đồ...) thì bỏ qua, như trước.
 local function bind(name: string, handler: (begin: boolean, arg: any?) -> ())
 	InputActions.bind(name, function(actionState: InputActions.State, arg: any?)
-		if actionState == "begin" and UIState.anyOpen() then
+		if actionState == "begin" and (UIState.anyOpen() or MiniInput.editing()) then
 			return
 		end
 		handler(actionState == "begin", arg)
@@ -407,7 +428,8 @@ end
 local function refreshAvailable()
 	local model = (Players.LocalPlayer :: Player).Character
 	local allowed = Place.role() ~= "base"
-		or state.trial == true -- súng thử của menu dev ra tay ở mọi chỗ
+		or state.trial == true
+		or state.devPractice == true -- súng thử của menu dev ra tay ở mọi chỗ
 		or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
 	if model and model:GetAttribute(Attributes.Downed) == true then
 		allowed = false
@@ -420,6 +442,7 @@ local function refreshAvailable()
 	InputActions.setAvailable("weapon", allowed)
 	InputActions.setAvailable("fire", allowed and (gun or meleeDef() ~= nil))
 	InputActions.setAvailable("aim", gun and def ~= nil and def.aimTime ~= nil)
+	InputActions.setAvailable("inspect", gun)
 	InputActions.setAvailable("reload", gun)
 	InputActions.setAvailable("fire_mode", gun)
 	InputActions.setAvailable("ammo_tier", gun)

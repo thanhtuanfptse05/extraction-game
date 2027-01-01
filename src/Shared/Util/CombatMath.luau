@@ -63,6 +63,12 @@ function CombatMath.shotDue(due: number, now: number, interval: number, toleranc
 	return true, math.max(due, now - math.max(0, FRAME_SLACK - interval)) + interval
 end
 
+-- Máy người chơi không bù thời gian trước lần bóp cò mới hoặc trong lúc giơ súng.
+-- Khi giữ cò, dùng giới hạn bù của máy chủ nhưng không bắn sớm vì độ trễ mạng.
+function CombatMath.clientShotDue(due: number, now: number, interval: number, first: boolean): (boolean, number)
+	return CombatMath.shotDue(if first then math.max(due, now) else due, now, interval, 1)
+end
+
 -- Độ tản tăng sau một phát, có trần.
 function CombatMath.addBloom(gun: Types.GunDef, bloom: number): number
 	return math.min(gun.bloomMax, bloom + gun.bloomPerShot)
@@ -314,18 +320,32 @@ end
 
 -- Một đòn có được làm mất máu không. `place`: vai của place ("base" | "raid"); `self`: nguồn đòn là chính mục tiêu;
 -- `sourceSide`, `targetSide`: phe ("player" | "enemy" | "dummy"), nil khi không rõ.
---   * Ở căn cứ không ai làm hại ai (D-089), kể cả người chơi bắn nhau trong khu tập bắn.
---   * Không tự làm hại mình; kẻ địch không làm hại nhau (chặng A, chừa khung).
-function CombatMath.canDamage(place: string?, self: boolean, sourceSide: string?, targetSide: string?): boolean
+-- `sourceFaction`, `targetFaction`: phe con của kẻ địch ("soldier" | "monster", GĐ5.1 CX-024): hai phe khác nhau
+-- được đánh nhau hạn chế theo D-008; cùng phe hoặc không ghi phe con thì không làm hại nhau.
+-- `raidMode`: "pve" | "pvp" (thiếu coi như "pve"). `sameSquad`: hai người chơi cùng tổ đội (CX-026: tắt hẳn bắn nhầm đồng đội).
+function CombatMath.canDamage(
+	place: string?,
+	self: boolean,
+	sourceSide: string?,
+	targetSide: string?,
+	sourceFaction: string?,
+	targetFaction: string?,
+	raidMode: string?,
+	sameSquad: boolean?
+): boolean
 	if self or place == "base" then
 		return false
 	end
-	-- PvE (GĐ3.5, D-023, D-051): người chơi không gây sát thương cho nhau; mọi người trong một server trận PvE là một
-	-- tổ đội. PvP (GĐ7) sẽ thêm chế độ trận vào đây.
 	if sourceSide == "player" and targetSide == "player" then
-		return false
+		if raidMode ~= "pvp" then
+			return false
+		end
+		return sameSquad ~= true
 	end
-	return not (sourceSide == "enemy" and targetSide == "enemy")
+	if sourceSide == "enemy" and targetSide == "enemy" then
+		return sourceFaction ~= nil and targetFaction ~= nil and sourceFaction ~= targetFaction
+	end
+	return true
 end
 
 -- Sát thương còn lại của viên đạn sau khi đã xuyên qua `pierced` mục tiêu (đặc tính xuyên nhiều mục tiêu).

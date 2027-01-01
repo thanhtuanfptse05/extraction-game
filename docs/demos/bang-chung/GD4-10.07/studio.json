@@ -1,0 +1,136 @@
+{
+  "before": {
+    "equipment": {
+      "backpack": {
+        "uid": "e8803ec8840d403e817d3ba354946464",
+        "count": 1,
+        "id": "gear_backpack_bl5"
+      },
+      "melee": {
+        "uid": "01a6e42620c84494bd94183ec5d3f3ab",
+        "count": 1,
+        "id": "wpn_knife"
+      },
+      "gun1": {
+        "uid": "59b0a4e8f6bb4f9da99317044e28ff16",
+        "count": 1,
+        "id": "wpn_m4a1",
+        "magAmmo": "ammo_rifle_t1",
+        "mag": 30
+      }
+    },
+    "quick": [
+      {
+        "durability": 50,
+        "uid": "78af6dbdae54463fa55104bab16571d6",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      },
+      {
+        "uid": "e076fe9b9d37456eb09744818e2cc47d",
+        "count": 2,
+        "id": "item_da9"
+      }
+    ],
+    "safe": [
+      {
+        "durability": 50,
+        "uid": "c185abd6c85f415bb3aade21b1c03140",
+        "count": 1,
+        "id": "med_ct4",
+        "maxDurability": 50
+      }
+    ],
+    "cells": [
+      {
+        "uid": "cc348e35c7b641518cafb853572e6c08",
+        "count": 90,
+        "id": "ammo_rifle_t1"
+      },
+      {
+        "uid": "462322a7851f4a9e8aa1a952fdcd2617",
+        "count": 1,
+        "id": "item_gd4_mn28"
+      },
+      null,
+      null,
+      {
+        "uid": "5436034b03cb4ce297de6a75a65f6e1a",
+        "count": 2,
+        "id": "item_nu2"
+      }
+    ]
+  },
+  "after": {
+    "screen": "RÚT THÀNH CÔNG/Trận kéo dài 0:28/Địch đã hạ/0/Giá trị đồ kiếm thêm/11.300/Kinh nghiệm/150",
+    "status": "extracted",
+    "inRaid": false,
+    "body": {
+      "equipment": {
+        "gun1": {
+          "id": "wpn_m4a1",
+          "uid": "59b0a4e8f6bb4f9da99317044e28ff16",
+          "count": 1,
+          "magAmmo": "ammo_rifle_t1",
+          "mag": 30
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "01a6e42620c84494bd94183ec5d3f3ab",
+          "count": 1
+        },
+        "backpack": {
+          "id": "gear_backpack_bl5",
+          "uid": "e8803ec8840d403e817d3ba354946464",
+          "count": 1
+        }
+      },
+      "quick": {
+        "1": {
+          "durability": 50,
+          "id": "med_ct4",
+          "maxDurability": 50,
+          "uid": "78af6dbdae54463fa55104bab16571d6",
+          "count": 1
+        },
+        "2": {
+          "id": "item_da9",
+          "uid": "e076fe9b9d37456eb09744818e2cc47d",
+          "count": 2
+        }
+      },
+      "safe": {
+        "1": {
+          "durability": 50,
+          "id": "med_ct4",
+          "maxDurability": 50,
+          "uid": "c185abd6c85f415bb3aade21b1c03140",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_t1",
+          "uid": "cc348e35c7b641518cafb853572e6c08",
+          "count": 90
+        },
+        "2": {
+          "id": "item_gd4_mn28",
+          "uid": "462322a7851f4a9e8aa1a952fdcd2617",
+          "count": 1
+        },
+        "5": {
+          "id": "item_nu2",
+          "uid": "5436034b03cb4ce297de6a75a65f6e1a",
+          "count": 2
+        }
+      }
+    }
+  },
+  "reload": {
+    "orphans": 0,
+    "safe": "c185abd6c85f415bb3aade21b1c03140",
+    "loot": "462322a7851f4a9e8aa1a952fdcd2617"
+  }
+}

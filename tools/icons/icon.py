@@ -11,18 +11,20 @@ import os
 import sys
 import tempfile
 
-import bpy
 import numpy as np
-from mathutils import Matrix, Vector
-from PIL import Image
-from scipy import ndimage as nd
+try:
+    import bpy
+    from mathutils import Matrix, Vector
+except ModuleNotFoundError:
+    bpy = None  # Compose pre-rendered layers from standalone Python.
+
 
 # Mọi số của khung nằm ở đây, trùng với bảng trong khung-icon.md. Đổi số thì sửa cả hai và Tuán duyệt.
 RENDER_PX = 640
 ICON_PX = 512
 FILL = 0.86  # cạnh dài nhất của món chiếm bao nhiêu khung hình
-VIEW = Vector((0.55, -0.86, 0.58)).normalized()  # từ món tới máy ảnh
-KEY = Vector((-1.1, -0.55, 1.3))  # hướng đèn chính, trước khi xoay theo máy ảnh
+VIEW = Vector((0.55, -0.86, 0.58)).normalized() if bpy else None  # từ món tới máy ảnh
+KEY = Vector((-1.1, -0.55, 1.3)) if bpy else None  # hướng đèn chính, trước khi xoay theo máy ảnh
 KEY_TURN = 71.3
 INK = np.array([0.15, 0.16, 0.24], np.float32)  # #26293D
 OUTLINE = 13  # px trên khung 640
@@ -86,7 +88,14 @@ def place_camera():
 def place_light():
     world = bpy.data.worlds.new("icon")
     world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]
+    nodes = world.node_tree.nodes
+    bg = next((node for node in nodes if node.type == "BACKGROUND"), None)
+    if bg is None:
+        bg = nodes.new("ShaderNodeBackground")
+        output = next((node for node in nodes if node.type == "OUTPUT_WORLD"), None)
+        if output is None:
+            output = nodes.new("ShaderNodeOutputWorld")
+        world.node_tree.links.new(bg.outputs["Background"], output.inputs["Surface"])
     bg.inputs[0].default_value = (1, 1, 1, 1)
     bg.inputs[1].default_value = 0.25
     bpy.context.scene.world = world
@@ -191,11 +200,14 @@ def step(x, a, b):
 
 def spread(c, alpha):
     """Kéo màu ra ngoài mép để viền và bộ lọc không lẫn nền trống."""
+    from scipy import ndimage as nd
     i = nd.distance_transform_edt(alpha < 0.95, return_distances=False, return_indices=True)
     return c[i[0], i[1]]
 
 
-def compose(folder, target):
+def compose(folder, target, *, crisp=False, gun=False):
+    from PIL import Image
+    from scipy import ndimage as nd
     def layer(kind):
         image = Image.open(os.path.join(folder, kind + ".png")).convert("RGBA")
         return np.asarray(image).astype(np.float32) / 255
@@ -210,7 +222,9 @@ def compose(folder, target):
     t = np.clip((light - low) / (high - low + 1e-4), 0, 1)
 
     # Màu gốc: bỏ nhiễu lấm tấm, nâng nhẹ, tươi hơn.
-    color = np.clip(nd.median_filter(color, size=(3, 3, 1)), 0, 1) ** LIFT
+    if not crisp:
+        color = nd.median_filter(color, size=(3, 3, 1))
+    color = np.clip(color, 0, 1) ** LIFT
     grey = (color @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
     color = np.clip(grey + (color - grey) * SATURATION, 0, 1)
 
@@ -234,7 +248,15 @@ def compose(folder, target):
     out = out * (1 - line) + (INK * 0.8 + color * 0.2) * line
 
     # Viền ngoài.
-    ring = np.clip(OUTLINE + 0.5 - nd.distance_transform_edt(alpha < 0.5), 0, 1)
+    if crisp:
+        # Preserve fine mechanics. Boost luminance detail without changing the silhouette.
+        y = out @ np.array([.299,.587,.114],np.float32)
+        detail = y - nd.gaussian_filter(y, 8)
+        # Firearms have many narrow alternating metal faces. Keep the ink ring independent.
+        gain = 0.5 if gun else 1.0
+        out += gain * (np.clip(detail*.60,-.10,.10) + .12*(y-.32))[...,None]
+    width = 5.5 if crisp else OUTLINE
+    ring = np.clip(width + 0.5 - nd.distance_transform_edt(alpha < 0.5), 0, 1)
     full = alpha + ring * (1 - alpha)
     out = (out * alpha[..., None] + INK * (ring * (1 - alpha))[..., None]) / np.maximum(full, 1e-4)[..., None]
     rgba = (np.dstack([np.clip(out, 0, 1), np.clip(full, 0, 1)]) * 255).astype(np.uint8)

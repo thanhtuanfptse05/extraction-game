@@ -1,0 +1,18 @@
+{
+  "clientFakeOpponent": [
+    "Enum.HumanoidDisplayDistanceType.None",
+    "Enum.HumanoidHealthDisplayType.AlwaysOff",
+    true,
+    false,
+    true,
+    true
+  ],
+  "fields": [
+    "name",
+    "health",
+    "seen",
+    "seenBehindWall",
+    "idleSilent",
+    "sprintTrigger"
+  ]
+}

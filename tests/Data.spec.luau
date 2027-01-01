@@ -82,8 +82,8 @@ return function(t)
 		end
 	end)
 
-	t.test("độ bền chỉ có ở giáp, giáp đầu, mũ đặc biệt, đèn", function()
-		local allowed = { armor = true, helmet = true, headgear = true, light = true }
+	t.test("độ bền chỉ có ở giáp, giáp đầu, mũ đặc biệt, đèn và thuốc", function()
+		local allowed = { armor = true, helmet = true, headgear = true, light = true, med = true }
 		for id, def in Items.byId do
 			if def.durability ~= nil then
 				t.ok(allowed[def.kind] == true and def.durability > 0, `{id}: không được có độ bền`)
@@ -91,14 +91,17 @@ return function(t)
 		end
 	end)
 
-	t.test("xếp chồng: chỉ đạn, tiền nhặt, vật liệu chồng lên được", function()
-		local stackable = { ammo = true, cash = true, material = true }
-		for id, def in Items.byId do
-			if not stackable[def.kind] then
-				t.eq(def.stack, 1, `{id}: nhóm {def.kind} mỗi món một ô`)
+	t.test(
+		"xếp chồng: chỉ đạn, tiền nhặt, vật liệu, đồ ăn uống (T11) và đồ ném (K1) chồng lên được",
+		function()
+			local stackable = { ammo = true, cash = true, material = true, food = true, throwable = true }
+			for id, def in Items.byId do
+				if not stackable[def.kind] then
+					t.eq(def.stack, 1, `{id}: nhóm {def.kind} mỗi món một ô`)
+				end
 			end
 		end
-	end)
+	)
 
 	t.test("đạn có loại đạn, món khác thì không", function()
 		for id, def in Items.byId do
@@ -286,7 +289,8 @@ return function(t)
 					cured[status] = true
 				end
 			end
-			if use and use.cureAll then
+			if use and use.cures and #use.cures == 4 then
+				t.ok(not table.find(use.cures, "stun"))
 				cureAll += 1
 			end
 			if def.kind == "med" and use and (use.health or 0) > 0 and not use.cureAll then

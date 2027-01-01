@@ -10,7 +10,7 @@ local BASE = 6
 
 local function kitInventory()
 	return Inventory.fromKit(Kit, defs, BASE, function(id: string): number?
-		return if id == "wpn_rifle_sample" then 30 else nil
+		return if id == "wpn_m4a1" then 30 else nil
 	end)
 end
 
@@ -97,9 +97,9 @@ return function(t)
 		t.eq(change and change.from, "body")
 		t.eq(change and change.to, "body")
 		t.eq(change and change.fromSlot, "equip melee")
-		t.eq(change and change.toSlot, "cell 8")
+		t.eq(change and change.toSlot, "cell 6")
 		local line = if entry then Transaction.describe(entry) else ""
-		t.ok(string.find(line, "body[equip melee]->body[cell 8]", 1, true) ~= nil, line)
+		t.ok(string.find(line, "body[equip melee]->body[cell 6]", 1, true) ~= nil, line)
 	end)
 
 	t.test("apply trả về false: mọi thứ trở về như cũ", function()
@@ -173,23 +173,23 @@ return function(t)
 			reason = "use",
 			places = places(inv, crate),
 			apply = function(): (boolean, string?)
-				return Inventory.consume(inv, "med_bandage", 1) == 1
+				return Inventory.consume(inv, "med_ct4", 1) == 1
 			end,
 		})
 		t.eq(outcome, "invalid")
-		t.eq(Inventory.countOf(inv, "med_bandage"), 2)
+		t.eq(Inventory.countOf(inv, "med_ct4"), 2)
 		local outcome2, why2, entry = Transaction.run({
 			reason = "use",
 			places = places(inv, crate),
 			apply = function(tx): (boolean, string?)
-				local used = Inventory.consume(inv, "med_bandage", 1)
-				tx:destroy("med_bandage", used, "dùng")
+				local used = Inventory.consume(inv, "med_ct4", 1)
+				tx:destroy("med_ct4", used, "dùng")
 				return used == 1
 			end,
 		})
 		t.eq(outcome2, "ok", why2)
-		t.eq(Inventory.countOf(inv, "med_bandage"), 1)
-		t.eq(entry and entry.destroyed.med_bandage, 1)
+		t.eq(Inventory.countOf(inv, "med_ct4"), 1)
+		t.eq(entry and entry.destroyed.med_ct4, 1)
 	end)
 
 	t.test("sinh đồ có khai báo (bộ đồ, bốc loot): được", function()
@@ -200,13 +200,13 @@ return function(t)
 			places = places(inv, crate),
 			validate = validate,
 			apply = function(tx): (boolean, string?)
-				local added = Inventory.add(inv, defs, BASE, "ammo_rifle_sample", 90)
-				tx:create("ammo_rifle_sample", added, "bộ đồ mẫu")
+				local added = Inventory.add(inv, defs, BASE, "ammo_rifle_t1", 90)
+				tx:create("ammo_rifle_t1", added, "bộ đồ mẫu")
 				return added == 90
 			end,
 		})
 		t.eq(outcome, "ok", why)
-		t.eq(Inventory.countOf(inv, "ammo_rifle_sample"), 90)
+		t.eq(Inventory.countOf(inv, "ammo_rifle_t1"), 90)
 	end)
 
 	t.test(
@@ -307,9 +307,9 @@ return function(t)
 			end
 			local inv = kitInventory()
 			local crate = {
-				make("ammo_rifle_sample", 45),
-				make("wpn_rifle_sample", 1),
-				make("gear_backpack_sample", 1),
+				make("ammo_rifle_t1", 45),
+				make("wpn_m4a1", 1),
+				make("gear_backpack_bl5", 1),
 				make("item_meat", 1),
 				make("item_old_watch", 1),
 			}
@@ -366,8 +366,8 @@ return function(t)
 		"chỗ chứa đã sai giới hạn từ trước không chặn giao dịch; lỗi mới vẫn bị hủy",
 		function()
 			local inv = Inventory.new()
-			inv.cells[1] = Inventory.newStack(defs.ammo_rifle_sample, defs.ammo_rifle_sample.stack + 5)
-			inv.cells[2] = Inventory.newStack(defs.med_bandage, 1)
+			inv.cells[1] = Inventory.newStack(defs.ammo_rifle_t1, defs.ammo_rifle_t1.stack + 5)
+			inv.cells[2] = Inventory.newStack(defs.med_ct4, 1)
 			local function run(apply: (tx: Transaction.Tx) -> (boolean, string?)): string
 				return (
 					Transaction.run({
@@ -389,7 +389,7 @@ return function(t)
 				end),
 				"invalid"
 			)
-			t.eq(inv.cells[2].id, "med_bandage")
+			t.eq(inv.cells[2].id, "med_ct4")
 			-- Chết: mất hết đồ, kể cả chồng sai.
 			t.eq(
 				run(function(tx)

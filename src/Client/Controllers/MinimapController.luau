@@ -19,8 +19,10 @@ local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local Net = require(ReplicatedStorage.Shared.Util.Net)
 local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
+local PvpMatch = require(ReplicatedStorage.Shared.Util.PvpMatch)
 local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
@@ -68,29 +70,35 @@ local function inRoom(character: Model?): boolean
 	return type(owner) == "number" and owner ~= 0
 end
 
--- Kẻ địch còn sống, trong vùng bản đồ nhỏ quanh `center`, nằm trong khung nhìn và không bị vật của map che.
+-- Kẻ địch còn sống (lính, quái và người chơi tổ đội khác trong PvP, D-025), trong vùng bản đồ nhỏ quanh `center`,
+-- nằm trong khung nhìn và không bị vật của map che.
 local function seenFoes(character: Model, center: Vector3): { BasePart }
 	local seen: { BasePart } = {}
 	local folder = workspace:FindFirstChild(ENEMY_FOLDER)
 	local camera = workspace.CurrentCamera
-	if folder == nil or camera == nil then
+	if camera == nil then
 		return seen
 	end
 	local eye = camera.CFrame.Position
 	local reach = Hud.minimap.viewStuds / 2
+	local exclude: { Instance } = { character }
+	if folder then
+		table.insert(exclude, folder)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { character, folder }
+	params.FilterDescendantsInstances = exclude
 	MapRay.apply(params)
-	for _, model in folder:GetChildren() do
+
+	local function checkModel(model: Model)
 		local root = model:FindFirstChild("HumanoidRootPart")
 		local humanoid = model:FindFirstChildOfClass("Humanoid")
 		if root == nil or not root:IsA("BasePart") or humanoid == nil or humanoid.Health <= 0 then
-			continue
+			return
 		end
 		local away = root.Position - center
 		if away.X * away.X + away.Z * away.Z > reach * reach then
-			continue
+			return
 		end
 		-- Thấy đầu hoặc thân là thấy (địch núp sau vật thấp vẫn ló đầu).
 		local head = model:FindFirstChild("Head")
@@ -100,6 +108,34 @@ local function seenFoes(character: Model, center: Vector3): { BasePart }
 			if onScreen and workspace:Raycast(eye, part.Position - eye, params) == nil then
 				table.insert(seen, root)
 				break
+			end
+		end
+	end
+
+	if folder then
+		for _, model in folder:GetChildren() do
+			if model:IsA("Model") then
+				checkModel(model)
+			end
+		end
+	end
+
+	-- GĐ7.2 (D-025): trong PvP, người chơi tổ đội khác đang thấy trực tiếp trên màn hình cũng hiện chấm đỏ.
+	if ReplicatedStorage:GetAttribute(Attributes.RaidMode) == "pvp" then
+		local me = Players.LocalPlayer
+		local mates: { [Player]: boolean } = {}
+		for _, mate in MateRoster.get() do
+			mates[mate] = true
+		end
+		for _, other in Players:GetPlayers() do
+			if other ~= me and not mates[other] and other.Character then
+				table.insert(exclude, other.Character)
+			end
+		end
+		params.FilterDescendantsInstances = exclude
+		for _, other in Players:GetPlayers() do
+			if other ~= me and not mates[other] and other.Character then
+				checkModel(other.Character)
 			end
 		end
 	end
@@ -142,18 +178,38 @@ function MinimapController:Start()
 		redraw()
 	else
 		local layout = RaidMap.get()
+		local needsZone = false
 		-- Trận: bản đồ toàn màn thấy cả khung map (map xám: vuông quanh gốc; MAP08: khung trong bảng map).
 		bounds = RaidLayout.bounds(layout)
 		subtitleKey = layout.subtitleKey
 		detail = MinimapShapes.detail(layout)
 		-- Map ghép điểm rút theo điểm vào: server ghi điểm vào của trận lên ReplicatedStorage, mỗi trận vẽ lại để
-		-- chỉ thấy các điểm rút đang mở.
+		-- chỉ thấy các điểm rút đang mở. Riêng PvP (D-023) chỉ vẽ đúng điểm rút riêng của tổ đội người chơi.
 		local function redraw()
 			local spawn = ReplicatedStorage:GetAttribute(RaidMaps.spawnAttribute)
-			shapes = MinimapShapes.fromRaidMap(layout, if type(spawn) == "number" then spawn else nil)
+			local pvpIndices = PvpMatch.decodeIndices(playerGui:GetAttribute(Attributes.PvpExtractIndices))
+			shapes = MinimapShapes.fromRaidMap(
+				layout,
+				if type(spawn) == "number" then spawn else nil,
+				needsZone,
+				if ReplicatedStorage:GetAttribute(Attributes.RaidMode) == "pvp" then pvpIndices else nil
+			)
 			map.setShapes(shapes)
+			-- Vé trận có thể đến khi bản đồ lớn đã mở.
+			if screen.isOpen() then
+				screen.open("raid", shapes, bounds, subtitleKey, detail)
+			end
 		end
+		Net.event("QuestState").OnClientEvent:Connect(function(state)
+			if needsZone ~= state.needsZone then
+				needsZone = state.needsZone == true
+				redraw()
+			end
+		end)
+		Net.event("QuestAction"):FireServer("sync")
 		ReplicatedStorage:GetAttributeChangedSignal(RaidMaps.spawnAttribute):Connect(redraw)
+		ReplicatedStorage:GetAttributeChangedSignal(Attributes.RaidMode):Connect(redraw)
+		playerGui:GetAttributeChangedSignal(Attributes.PvpExtractIndices):Connect(redraw)
 		redraw()
 	end
 

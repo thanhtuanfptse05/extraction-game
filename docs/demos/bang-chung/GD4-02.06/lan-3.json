@@ -1,0 +1,95 @@
+{
+  "imageLoaded_glyphHidden_fallbackRestored": {
+    "SprintLock": [
+      true,
+      true,
+      true
+    ],
+    "Bag": [
+      true,
+      true,
+      true
+    ],
+    "Crouch": [
+      true,
+      true,
+      true
+    ],
+    "Aim": [
+      true,
+      true,
+      true
+    ],
+    "Roll": [
+      true,
+      true,
+      true
+    ],
+    "Interact": [
+      true,
+      true,
+      true
+    ],
+    "Fire": [
+      true,
+      true,
+      true
+    ],
+    "Reload": [
+      true,
+      true,
+      true
+    ],
+    "Light": [
+      true,
+      true,
+      true
+    ]
+  },
+  "reopen": {
+    "image": true,
+    "count": 9,
+    "loaded": true,
+    "glyph": false,
+    "back": true
+  },
+  "touch": {
+    "thirdCrouch17": {
+      "move": 0,
+      "crouch": true,
+      "hp": 100,
+      "aim": false,
+      "fov": 65,
+      "speed": 5.639999866485596,
+      "pos": "184.89404296875, 1.9470763206481934, -70.27661895751953"
+    },
+    "thirdCrouch18": {
+      "move": 0,
+      "crouch": false,
+      "hp": 100,
+      "aim": false,
+      "fov": 65,
+      "speed": 11.279999732971191,
+      "pos": "184.89404296875, 3.041842222213745, -70.27661895751953"
+    },
+    "thirdAim19": {
+      "move": 0,
+      "crouch": false,
+      "hp": 100,
+      "aim": true,
+      "fov": 54,
+      "speed": 6.76800012588501,
+      "pos": "184.89404296875, 3.048025131225586, -70.27661895751953"
+    },
+    "thirdRoll20": {
+      "move": 0,
+      "crouch": false,
+      "hp": 100,
+      "aim": true,
+      "fov": 54,
+      "speed": 6.76800012588501,
+      "rollMark": 600.1078795000052,
+      "pos": "177.40298461914062, 3.047727584838867, -67.4354019165039"
+    }
+  }
+}

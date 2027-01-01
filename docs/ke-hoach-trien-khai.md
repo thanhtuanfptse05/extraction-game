@@ -1,6 +1,42 @@
 # Kế hoạch triển khai cả game
 
-> Kế hoạch gốc viết ngày 19/12/2026, Tuán duyệt chạy từ GĐ0. Tệp này lấy từ bản đó ngày 26/12/2026 và đã sửa theo các quyết định mới hơn (bỏ ban đêm, map làm trước GĐ5, model làm trong GĐ4). Hôm nay đang ở đâu và làm gì tiếp: `docs/TIEN-DO.md`.
+**Cập nhật ngày 01/01/2027 · 96/97 mục tích hợp.** Tuán duyệt lộ trình gốc ngày 19/12/2026. Bản 26/12 đã bỏ ban đêm và đẩy sớm map, model. Lần cập nhật này đối chiếu tiến độ Codex từ 26/12 đến sau F, gồm phần làm song song trên các nhánh riêng.
+
+[Tiến độ hôm nay](TIEN-DO.md) · [Task theo giai đoạn và 97 phiếu](TASKS.md) · [Các nhánh và mốc nguồn](LICH-SU-CODEX.md) · [Nhật ký quyết định](design/nhat-ky-quyet-dinh.md) · [Sổ CX đã đóng](design/quyet-dinh-moi.md) · [Bàn giao](BAN-GIAO-AI.md) · [Rà soát 01/01](soat-du-an-2027-01-01.md)
+
+## Đối chiếu kế hoạch với bản đang có
+
+Đọc bảng này trước các yêu cầu chi tiết. GĐ0–9 là lộ trình sản phẩm. A–F là cách ghép và kiểm những phần đã triển khai. Kết quả từng ca có hiệu lực trong phạm vi ghi trên phiếu. Các điều kiện kết thúc giai đoạn ở mục 4 và 6 vẫn cần được kiểm riêng.
+
+| Giai đoạn | Đã có và nguồn kiểm | Điều kiện còn phải đối chiếu trước khi đóng |
+|---|---|---|
+| GĐ0 | Nền hai place, hồ sơ và giao dịch đã ở main. 01.01–03, 17.05 và F kiểm cả hồ sơ cũ và ngắt giao dịch | [DEV-01](tasks/GD4-luu-ben-Dev.md) để xác nhận lưu bền và đăng nhập từ kết nối mới |
+| GĐ1 | Trang bị, túi, lục, 20 súng, giáp, đạn, thương tích. Nhóm 01–03 và 08 | DEV-02 cho PBR, quyền ảnh và model. Kiểm cảm ứng ở 15.03 |
+| GĐ2 | Kho, phòng, điểm trở về, 3D, hòm nhận, bãi xe, Cửa Hầm B. Nhóm 01, 05, 16 | Rà đường chuyển đồ khi đổi sức chứa, lượt về căn cứ, ngắt mạng, phím F gần quầy và tài nguyên Base khi rời PC cục bộ |
+| GĐ3 | Tổ đội và trận riêng đã ở main. CX-029 mở đội ba người trong bản ghép. Nhóm 10, 17 và F | [DEV-04](tasks/GD4-to-doi-Dev.md) với nhiều người và chuyển place thật |
+| GĐ4 | Đã có triển khai cho 4.0–4.6, Menu DEV V2, quầy và màn hình. Nhóm 03–09, 14–15, 17 | Đối chiếu các giới hạn dưới đây, [DEV-03](tasks/GD4-giao-dich-Dev.md), nguồn, hình, hoạt ảnh, giá, an toàn giao dịch và Remote |
+| GĐ5 | Hồ Marlow, vùng nhiệm vụ, AI sáu kiểu, hòm Part. Nhóm 07, 10 và 11 | Kiểm P07, dấu riêng, hủy thao tác, [DEV-05](tasks/GD5-hom-xac-GLB-Dev.md), nội dung và cân bằng trên map. Đo trận 3–5 người |
+| GĐ6 | HUD, bản đồ, cài đặt, hỗ trợ ngắm, âm thanh, Precision và icon C86. Nhóm 12, 15, 17.01 | [15.03](demos/GD4-tich-hop-15.03.md), tiếng thật, hiệu năng và trọn vòng PvE trên điện thoại |
+| GĐ7 | PvP, xếp hàng, luật tổ đội, chiến đấu và hoàn đồ. Nhóm 13, 17.02, 17.04 và F | Tối thiểu ba đội thật, hoàn đồ liên máy chủ, rà Remote |
+| GĐ8 | Có lộ trình 8.1–8.4. Chưa xác nhận triển khai trọn hệ thống kiếm tiền | Thiết kế và duyệt từng phần, kiểm mua Dev và xử lý rớt mạng |
+| GĐ9 | Có lộ trình 9.1–9.3. Chưa nghiệm thu phát hành | Chơi kín, rà kinh tế, lỗi, dữ liệu, CI, phục hồi và quyết định phát hành của Tuán |
+
+### Giới hạn của bằng chứng hiện có
+
+- [03.01](demos/GD4-tich-hop-03.01.md) phân biệt sức chứa tạm 30 ô đang dùng với thiết kế rương 15/30. Cần tính đường chuyển dữ liệu trước khi giảm số ô. [03.02](demos/GD4-tich-hop-03.02.md) kiểm 14 triệu mẫu thiết kế. Phiếu ghi bảng trong trận dùng bốn cấp GĐ3. Kiểm lại bản chạy trước khi thay hay xác nhận tỷ lệ.
+- [05.03](demos/GD4-tich-hop-05.03.md) có sáu bàn lên cấp 2, năm lên cấp 3. Giữ khóa riêng Bàn Chế Tạo theo CX-047. [05.07](demos/GD4-tich-hop-05.07.md) chỉ kiểm khung Bàn Nâng Cấp. [06.05](demos/GD4-tich-hop-06.05.md) mới kiểm khung K, ba nhánh, 18 nút và hoàn điểm.
+- Hòm xác Part đã chạy. GLB cần Dev. [17.01](demos/GD4-tich-hop-17.01.md) đo tầm nghe và HUD, còn thiếu ba ID âm thanh. [17.06](demos/GD4-tich-hop-17.06.md) dùng hồ sơ thử và JSON. F dùng hai client cục bộ. Các lần đó chưa đo việc chuyển place và lưu tài khoản thật.
+
+### Kế hoạch tích hợp A–F
+
+| Pha | Đã làm | Bước tiếp |
+|---|---|---|
+| A–B | Kiểm kê, sao lưu, thử phục hồi, chuẩn bị nhánh từ `3d4cbff4` | Giữ bản gốc và chuỗi [phục hồi](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
+| C | Đã đi qua 17 nhóm, 96 đạt, 15.03 chờ máy thật | Xác định đúng phiên bản chạy trên thiết bị rồi ghi bằng chứng theo [hướng dẫn thử](BAN-GIAO-AI.md#việc-tiếp-theo-và-điều-kiện-nghiệm-thu) |
+| D–E | Giải quyết xung đột, kiểm hồi quy và lưu từng mốc trong C | Kiểm lại phần bị ảnh hưởng nếu còn sửa, ghi rõ phạm vi PC, giả lập, máy thật và Dev |
+| F | [Kiểm cục bộ](demos/GD4-tich-hop-F.md) tại `e7719542`, 925/925 bài, phục hồi ZIP và kiểm hai place | Theo [danh sách tồn đọng](TIEN-DO-TICH-HOP.md#việc-tồn-đọng), hoàn tất 97 mục hoặc ghi ngoại lệ Tuán duyệt, kiểm tiêu chí toàn game và trình Tuán |
+
+Chỉ chuyển sang triển khai tính năng mới khi đã có phạm vi và duyệt phù hợp. Giữ nguyên quy định về dữ liệu, PR, merge và publish của [AGENTS.md](../AGENTS.md) và [CLAUDE.md](../CLAUDE.md).
 
 ## 1. Mục tiêu và phạm vi
 
@@ -8,7 +44,7 @@ Kế hoạch này dựng cả game theo [Bản thiết kế hợp nhất](design
 
 Trong phạm vi: mọi luật của 14 mục thiết kế, trên PC và điện thoại, tiếng Anh và tiếng Việt viết tay, PvE trước rồi PvP, phần kiếm tiền, test kín rồi mở công khai.
 
-Ngoài phạm vi, vì thiết kế đã để sau: clan, trùm, nhảy, tổ đội 3 người, tay cầm, chi tiết danh hiệu và bộ sưu tập, các trường hợp có đồ cấp 7.
+Các phần để sau trong kế hoạch gốc gồm clan, trùm, nhảy, tay cầm, chi tiết danh hiệu, bộ sưu tập và các trường hợp có đồ cấp 7. Riêng tổ đội đã mở tới ba người theo CX-029. Đối chiếu từng món bậc 7 theo danh mục và nguồn đã duyệt.
 
 Kế hoạch này chưa quyết một điều gì về thiết kế. Chỗ thiết kế chưa có số thì đặt thông số tạm trong Config và ghi rõ là tạm (D-053); chỗ thiết kế chưa có luật thì dừng hỏi Tuán.
 
@@ -35,7 +71,7 @@ Ba điều kế hoạch này thêm, vì game giờ có lưu dữ liệu thật v
 
 **Tiến độ:** xem `docs/TIEN-DO.md`.
 
-Mười giai đoạn chạy nối tiếp, PvE xong hẳn rồi mới tới PvP (D-002). Thứ tự xếp theo phụ thuộc: thứ gì nhiều hệ thống khác dựa vào thì làm trước. Mã cũ G2.1 (nền lưu dữ liệu) thuộc lộ trình cũ; từ đây dùng mã GĐ.
+Thứ tự phụ thuộc ban đầu đi từ nền chung tới PvE, rồi PvP theo D-002. Từ 26/12, Codex đã chuẩn bị nhiều phần GĐ4–7 song song. Mốc nghiệm thu vẫn xét theo điều kiện của từng giai đoạn. Mã cũ G2.1 thuộc lộ trình trước.
 
 | Mã | Giai đoạn | Mục thiết kế | Xong thì chơi được gì | Cần có trước |
 | --- | --- | --- | --- | --- |
@@ -52,11 +88,11 @@ Mười giai đoạn chạy nối tiếp, PvE xong hẳn rồi mới tới PvP (
 
 Ba việc chạy song song với các giai đoạn trên, không chặn code cho tới khi code cần tới chúng:
 
-- **Vòng thiết kế map đầu tiên** (D-042): phần map đã xong (Hồ Marlow). Còn kiểu lính và quái, nhiệm vụ gắn với map, trần và sàn: GĐ5 cần. GĐ1 đến GĐ4 dùng dữ liệu mẫu ghi rõ là tạm.
+- **Map đầu tiên** (D-042) đã có Hồ Marlow, các kiểu lính và quái, vùng nhiệm vụ. Thử các điểm trên map, số cân bằng và luồng chuyển place theo nhóm 07, 10 và 11.
 - **Bản vẽ UI** theo bộ khung mẫu C: mỗi giai đoạn cần bản vẽ các màn của nó được duyệt trước khi dựng.
 - **Model** theo quy trình model theo nhóm: súng, giáp theo cấp, balo, mũ, vật chứa, đồ trong căn cứ, lính, quái. Model của item làm trong GĐ4; model lính, quái vào ở GĐ5.
 
-Kế hoạch này không ghi ngày. Tốc độ thật phụ thuộc vào ba thứ Claude không quyết: Tuán duyệt bản vẽ, Tuán chơi thử cuối mỗi đợt, và vòng thiết kế map. Mỗi giai đoạn chia thành các đợt; một đợt là vài PR và kết thúc bằng một lần Tuán chơi thử.
+Kế hoạch không ấn định ngày. Tốc độ phụ thuộc lịch Tuán duyệt bản vẽ, chơi thử và các vòng thiết kế map. Mỗi đợt kết thúc bằng một lần Tuán chơi thử.
 
 ## 4. Chi tiết từng giai đoạn
 
@@ -97,7 +133,7 @@ GĐ0 đổi nền kỹ thuật để các giai đoạn sau không phải làm l�
 
 ### GĐ3. Tổ chức trận PvE (3 đợt)
 
-- GĐ3.1 Tổ đội 2 người: mời từ bạn bè và người cùng căn cứ, trưởng tổ đội, tên căn cứ, chuyển bạn sang căn cứ của người mời (D-013).
+- GĐ3.1 Tổ đội ban đầu hai người, mở tới ba người theo CX-029. Mời bạn bè và người cùng căn cứ, trưởng tổ đội, tên căn cứ và chuyển bạn sang căn cứ của người mời (D-013).
 - GĐ3.2 Bảng điều khiển ở bãi xe: chọn map, mức độ, chế độ; bước sẵn sàng; trận riêng cho tổ đội (D-013).
 - GĐ3.3 Điều kiện vào trận: cấp trên và dưới, sàn và trần giá trị trang bị (tính cả túi đeo ngực, D-087), xét cả ô an toàn; một người không đủ thì cả tổ đội không vào (D-014, D-020, D-048, D-067).
 - GĐ3.4 Gục và cứu, xem góc nhìn đồng đội, không bắn trúng đồng đội, dấu gục và vị trí đồng đội (D-023, D-025).
@@ -116,17 +152,17 @@ Xong GĐ4 thì game có đủ item của bản ra mắt, có model, icon và ho�
 4. Súng, đạn và phụ kiện súng.
 5. Sau cả bốn nhóm: thương nhân, bàn chế và công thức, giá, nhiệm vụ, kinh nghiệm và cây kỹ năng, khu y tế, quán rượu.
 
-Mỗi nhóm item gồm danh mục, chỉ số, cách dùng, thao tác và hoạt ảnh. Claude đề xuất, Tuán giữ, bỏ hoặc sửa từng dòng. Nhóm nào duyệt xong thì làm luôn model và icon. Hoạt ảnh duyệt hai lần: video bản Blender, rồi bản chạy trong Roblox.
+Mỗi nhóm item gồm danh mục, chỉ số, cách dùng, thao tác và hoạt ảnh. Codex đề xuất, Tuán giữ, bỏ hoặc sửa từng dòng. Nhóm nào duyệt xong thì làm luôn model và icon. Hoạt ảnh duyệt hai lần: video bản Blender, rồi bản chạy trong Roblox.
 
 Hai luật Tuán chọn cho phần này: kinh tế khắt khe, chết là lùi mạnh và phải đi vài trận đồ rẻ mới gỡ lại; mỗi kiểu lính mang một nhóm súng, xác rơi súng theo tỷ lệ.
 
 **Phần dựng, sau khi thiết kế đã duyệt:**
 
 - GĐ4.0 Đưa danh mục item đã duyệt vào game thay đồ mẫu, và bảng thử chỉ có ở game Dev để tài khoản được phép lấy món bất kỳ và tiền.
-- GĐ4.1 Tiền và sáu thương nhân: giá cố định, bán gấp đôi giá mua lại, chỉ NPC linh tinh mua đồ, giá giảm theo độ mòn, ba mức quan hệ, hàng khóa (D-015, D-047, D-075).
+- GĐ4.1 Tiền, sáu quầy bán và NPC thu mua riêng theo CX-011–013. Giữ ba mức quan hệ. Hàng cơ bản không khóa theo quan hệ theo CX-053. Xem cách tính giá gói và viên lẻ tại [03.03](demos/GD4-tich-hop-03.03.md).
 - GĐ4.2 Khung nhiệm vụ: khai báo nhiệm vụ bằng dữ liệu, bảng theo dõi, năm loại thưởng, đồ nhiệm vụ, chuỗi nhiệm vụ đầu dạy cơ chế (D-016, D-074).
 - GĐ4.3 Kinh nghiệm, cấp độ, điểm kỹ năng và cây kỹ năng đủ nội dung, sách kinh nghiệm, màn tổng kết theo từng nguồn (D-017).
-- GĐ4.4 Bàn và chế tạo: bảy loại bàn theo thiết kế chi tiết từng bàn, công thức, bản vẽ, sửa đồ, tách đồ, chế túi đeo ngực ở bàn trang bị (D-087), kiểm luật giá chống vòng tiền vô hạn bằng test (D-018, D-041, D-055).
+- GĐ4.4 Sáu bàn chế và khung Bàn Nâng Cấp, công thức, bản vẽ, sửa đồ, tách đồ, chế túi đeo ngực tại bàn trang bị (D-087), kiểm vòng tiền bằng test (D-018, D-041, D-055). Phân biệt mục tiêu này với phần đã kiểm trong nhóm 05.
 - GĐ4.5 Khu y tế: NPC chữa trị, giường hồi máu (D-018, D-021).
 - GĐ4.6 Giao dịch ở quán rượu: bàn trao đổi, xác nhận hai bên, phí 5%, cờ cho phép của Roblox (D-015, D-062, D-065, D-070). Cờ này chỉ khóa bàn trao đổi, kể cả nhận quà; thả và nhặt đồ trong trận không kiểm tra cờ (D-072).
 
@@ -135,9 +171,9 @@ Hai luật Tuán chọn cho phần này: kinh tế khắt khe, chết là lùi m
 ### GĐ5. Kẻ địch đầy đủ và map đầu tiên (4 đợt)
 
 - GĐ5.1 Khung kẻ địch đầy đủ: dấu nghi ngờ và phát hiện, lính giữ vị trí và gọi đồng bọn, mất dấu quay về, giáp và đạn của lính, cấp xuyên và lớp vỏ của quái, trạng thái xấu, thanh máu sau khi trúng (D-008, D-019, D-021, D-025).
-- GĐ5.2 (bỏ) Ban đêm: Tuán bỏ hẳn ngày 25/12/2026, trời luôn sáng (D-117). Code ngày đêm và đèn của GĐ1.5 còn trong repo, gỡ khi làm GĐ4 hoặc GĐ5.
+- GĐ5.2 Đã bỏ ban đêm theo D-117. [03.08](demos/GD4-tich-hop-03.08.md) kiểm trời sáng và ngừng thao tác đèn cũ.
 - GĐ5.3 Khung map: điểm vào ngẫu nhiên, trại lớn cố định, trại nhỏ ngẫu nhiên, khu nhiệm vụ, điểm rút, rìa map, bảng tỉ lệ đồ theo vật chứa (D-006, D-009). Địa hình và cách đặt vật cản phải lo phần che khuất tầm nhìn, vì người chơi không còn vùng nhìn giới hạn (Tuán quyết ngày 22/12).
-- GĐ5.4 Map đầu tiên: map Hồ Marlow đã làm sớm và làm lại xong ngày 26/12/2026 (PR 175, đã vào `main`). Còn lại cho GĐ5: thiết kế từng kiểu lính, quái và hành vi của chúng, nhiệm vụ gắn với map, trần và sàn thật.
+- GĐ5.4 Hồ Marlow đã vào `main` từ PR 175. Kiểm sáu kiểu địch, nhiệm vụ trên map, sàn và trần giá trị trang bị, dữ liệu loot và thời lượng trận trên bản thật.
 
 Điều kiện xong: vòng chơi thử với 3 đến 5 người trên map thật; đo thời gian trung bình một trận (D-008 cần số này).
 
@@ -190,14 +226,14 @@ Model và bản vẽ UI chạy song song với code và chỉ chặn code ở đ
 | GĐ7 | Hàng chờ, đồng hồ PvP | Không |
 | GĐ8 | Cửa hàng Robux, kho súng, vé mùa, rương ngẫu nhiên | Skin |
 
-Phân vai giữ như `CLAUDE.md`: Codex chỉ dựng hình khối theo brief; kích thước, điểm cầm, điểm gắn và việc đưa vào game là của Claude. Mỗi nhóm đồ có khung phong cách riêng ở `docs/design/model/khung-<nhóm>.md`. Dữ liệu trong `src/Shared/Data` do Claude viết ở dạng mẫu tới hết GĐ4; riêng danh mục item là dữ liệu thật ngay trong GĐ4; dữ liệu map và địch vào ở GĐ5 theo vòng thiết kế map.
+Theo [phân công từ 26/12](../AGENTS.md), Codex phụ trách cả thiết kế, code, dữ liệu, mô hình, điểm gắn, tích hợp, thử và tài liệu. Tuán duyệt và merge. Dùng khung `docs/design/model/khung-<nhóm>.md` và bản đã duyệt của từng nhóm. Phân biệt dữ liệu tạm với danh mục đã tích hợp theo CX-053.
 
 **Phong cách (Tuán chốt 24 đến 25/12/2026), mỗi loại một kiểu, không trộn:**
 
 | Loại | Phong cách | Nằm ở |
 | --- | --- | --- |
 | Môi trường của map | Bộ `faceted-clay-daylight` 0.2.0: khối đẽo mặt phẳng, đất sét lì, không viền | `style/` |
-| Icon mọi món | Kiểu B: hoạt hình, viền đậm (D-110) | `docs/design/model/khung-icon.md` |
+| Icon | Kiểu B theo D-110 cho bộ gốc. Bộ đang dùng cho [20 súng](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md) và [86 phụ kiện](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) là mẫu C | `docs/design/model/khung-icon.md` và phiếu 15.03 |
 | Giáp, mũ, balo, ống tiêm, đồ bậc 7 | Màu phẳng, viền đậm (D-111, D-119) | `docs/design/model/khung-*.md` |
 | Súng, đồ ném, cận chiến | Khối vát cạnh sắc, không viền (D-125, D-129) | `khung-sung.md`, `khung-do-nem.md` |
 | Màu 7 cấp | Trắng, lục, lam, tím, vàng, đỏ, cầu vồng (D-120) | `Tokens.tier`, `Tokens.tierRainbow` |

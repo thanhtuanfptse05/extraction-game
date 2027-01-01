@@ -5,6 +5,10 @@
 -- Thuộc tính đặt ở server nên tự sang máy người chơi; máy người chơi không bao giờ đặt các tên này.
 
 local Attributes = {
+	GunInspectStart = "GunInspectStart", -- thời điểm máy chủ trên HeldItem
+	InspectCode = "InspectCode", -- InspectService, mã đã xác thực trong túi
+	InspectStart = "InspectStart",
+	HearingMul = "HearingMul", -- CX-029, Player
 	-- Phe của nhân vật: "player" | "enemy" | "dummy". Đặt: CombatService.register.
 	Side = "Side",
 	-- Đang lăn né tới thời điểm này (os.clock của server). Đặt: CombatService (Remote Roll).
@@ -82,6 +86,40 @@ local Attributes = {
 	-- Trạng thái trong trận như đồng đội thấy (Types.MateState): "alive" | "down" | "dead" | "out".
 	-- Đặt: DownService (luồng gục, cứu và đồng đội). Thiếu là chưa vào trận.
 	MateState = "MateState",
+
+	-- D-112 / CX-027: Thuộc tính buff từ Ống tiêm tăng sức (TS1–TS9), đồ tăng lực và Mệt (ConsumableBuffService đặt).
+	-- Thiếu nghĩa là 1 (hệ số) hoặc false (cờ).
+	BuffCapacityMul = "BuffCapacityMul", -- TS1 (1.20), TS2 (1.35)
+	BuffStaminaMaxMul = "BuffStaminaMaxMul", -- TS4 (1.20)
+	BuffStaminaRegenMul = "BuffStaminaRegenMul", -- TS3 (1.25), TS4 (1.40), Mệt (0.75)
+	BuffStaminaCostMul = "BuffStaminaCostMul", -- CT5/CT9/NU6/NU7 (0.70 trong 30s)
+	BuffSpreadMul = "BuffSpreadMul", -- TS7/TS8 (0.85)
+	BuffReloadMul = "BuffReloadMul", -- TS8 (0.85)
+	BuffPainGuard = "BuffPainGuard", -- TS5: miễn nhiễm đau + gãy xương vẫn chạy nhanh được (vẫn không lăn)
+	BuffClotting = "BuffClotting", -- TS6: miễn nhiễm chảy máu
+	BuffFatigued = "BuffFatigued", -- true trong 60s Mệt sau khi hết sạch ống TS
+	-- Kẻ địch GĐ5.1 (CX-024). Đặt: EnemyService / CombatService. Đọc: CombatService, EnemyOverheadController.
+	EnemyFaction = "EnemyFaction", -- "soldier" | "monster" (cho phép đánh nhau hạn chế giữa hai phe, D-008)
+	EnemyAlert = "EnemyAlert", -- "idle" | "suspicious" (?) | "alerted" (!)
+	EnemyLastHit = "EnemyLastHit", -- workspace:GetServerTimeNow() lúc trúng đòn gần nhất (hiện thanh máu 5s, D-025)
+	EnemyArmorTier = "EnemyArmorTier", -- cấp giáp thân hiện tại của lính (0 hoặc thiếu = không giáp)
+	EnemyShellTier = "EnemyShellTier", -- cấp vỏ thân vĩnh viễn của quái (0 hoặc thiếu = không vỏ, đầu luôn xuyên 100%)
+	RewardTier = "RewardTier", -- "normal" | "elite" | "boss" (TẠM)
+	RewardXp = "RewardXp", -- XP thưởng khi hạ (TẠM)
+	IsBoss = "IsBoss", -- true nếu là Trùm (khung chờ thiết kế Trùm sau)
+	-- GĐ7 · Khung cơ chế PvP (CX-026, D-023, D-026, D-027).
+	-- Nền tảng thiết bị đặt trên Player: "pc" | "mobile". Đặt: PvpQueueService.
+	Platform = "Platform",
+	-- Chế độ trận hiện tại đặt trên ReplicatedStorage: "pve" | "pvp". Đặt: RaidService.
+	RaidMode = "RaidMode",
+	-- Thời điểm hết giờ trận PvP (workspace:GetServerTimeNow) đặt trên ReplicatedStorage. Đặt: RaidService.
+	PvpEndsAt = "PvpEndsAt",
+	-- Chuỗi danh sách chỉ số điểm rút riêng của tổ đội ("2,4") đặt trên Player. Đặt: MapService.
+	PvpExtractIndices = "PvpExtractIndices",
+	-- id tổ đội của xác người chơi (đồng đội không lục được, D-023). Đặt: ContainerService.
+	CorpseSquad = "CorpseSquad",
+	-- true khi nhân vật đang chạy nhanh (để máy khác phát tiếng bước chân trong PvP, D-026). Đặt: PvpController -> server.
+	Sprinting = "Sprinting",
 }
 
 return table.freeze(Attributes)

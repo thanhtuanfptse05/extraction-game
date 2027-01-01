@@ -1,0 +1,214 @@
+{
+  "before": {
+    "material": {
+      "cards": 25,
+      "all": 25,
+      "withArt": 19
+    },
+    "loot": {
+      "cards": 200,
+      "all": 200,
+      "withArt": 200
+    },
+    "cash": {
+      "cards": 3,
+      "all": 3,
+      "withArt": 2
+    }
+  },
+  "after": {
+    "material": {
+      "cards": 25,
+      "all": 25,
+      "withArt": 25
+    },
+    "loot": {
+      "cards": 200,
+      "all": 200,
+      "withArt": 200
+    },
+    "cash": {
+      "cards": 3,
+      "all": 3,
+      "withArt": 3
+    }
+  },
+  "ammo": {
+    "ammo_mg_t1": [
+      1,
+      true,
+      "ffffff",
+      0,
+      true,
+      false
+    ],
+    "ammo_rifle_t7": [
+      7,
+      true,
+      "ffffff",
+      160,
+      true,
+      true
+    ],
+    "ammo_smg_t3": [
+      3,
+      true,
+      "4c9bf0",
+      320,
+      true,
+      false
+    ],
+    "ammo_sniper_t1": [
+      1,
+      true,
+      "ffffff",
+      400,
+      true,
+      false
+    ],
+    "ammo_rifle_t3": [
+      3,
+      true,
+      "4c9bf0",
+      160,
+      true,
+      false
+    ],
+    "ammo_shotgun_t3": [
+      3,
+      true,
+      "4c9bf0",
+      240,
+      true,
+      false
+    ],
+    "ammo_smg_t1": [
+      1,
+      true,
+      "ffffff",
+      320,
+      true,
+      false
+    ],
+    "ammo_rifle_t6": [
+      6,
+      true,
+      "ff3b3b",
+      160,
+      true,
+      false
+    ],
+    "ammo_pistol_t1": [
+      1,
+      true,
+      "ffffff",
+      80,
+      true,
+      false
+    ],
+    "ammo_rifle_t2": [
+      2,
+      true,
+      "5bbf62",
+      160,
+      true,
+      false
+    ],
+    "ammo_pistol_t3": [
+      3,
+      true,
+      "4c9bf0",
+      80,
+      true,
+      false
+    ],
+    "ammo_shotgun_t5": [
+      5,
+      true,
+      "f5c518",
+      240,
+      true,
+      false
+    ],
+    "ammo_pistol_t5": [
+      5,
+      true,
+      "f5c518",
+      80,
+      true,
+      false
+    ],
+    "ammo_mg_t5": [
+      5,
+      true,
+      "f5c518",
+      0,
+      true,
+      false
+    ],
+    "ammo_smg_t5": [
+      5,
+      true,
+      "f5c518",
+      320,
+      true,
+      false
+    ],
+    "ammo_mg_t3": [
+      3,
+      true,
+      "4c9bf0",
+      0,
+      true,
+      false
+    ],
+    "ammo_rifle_t5": [
+      5,
+      true,
+      "f5c518",
+      160,
+      true,
+      false
+    ],
+    "ammo_sniper_t5": [
+      5,
+      true,
+      "f5c518",
+      400,
+      true,
+      false
+    ],
+    "ammo_rifle_t4": [
+      4,
+      true,
+      "a66bf0",
+      160,
+      true,
+      false
+    ],
+    "ammo_shotgun_t1": [
+      1,
+      true,
+      "ffffff",
+      240,
+      true,
+      false
+    ],
+    "ammo_rifle_sample": [
+      1,
+      true,
+      "ffffff",
+      160,
+      true,
+      false
+    ],
+    "ammo_sniper_t3": [
+      3,
+      true,
+      "4c9bf0",
+      400,
+      true,
+      false
+    ]
+  }
+}

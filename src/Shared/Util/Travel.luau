@@ -51,8 +51,8 @@ end
 
 -- Có chuyển place được không: place đang chạy có trong Config, game đó đủ hai place,
 -- và không phải Studio (trừ khi bật travelInStudio).
-function Travel.enabled(config: Config, placeId: number, isStudio: boolean): boolean
-	if isStudio and not config.travelInStudio then
+function Travel.enabled(config: Config, placeId: number, isStudio: boolean, studioOptIn: boolean?): boolean
+	if isStudio and not (config.travelInStudio or studioOptIn) then
 		return false
 	end
 	return Travel.targetOf(config, placeId, "base") ~= nil and Travel.targetOf(config, placeId, "raid") ~= nil

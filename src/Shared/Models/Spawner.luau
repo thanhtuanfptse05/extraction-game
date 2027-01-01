@@ -237,6 +237,16 @@ function Spawner.attach(model: Model, character: Model, target: string?): boolea
 		local point = model:FindFirstChild(Assets.HELD_POINTS.grip, true)
 		local partName = if name == "RightGripAttachment" then "RightHand" else "UpperTorso"
 		local anchor = findAttachment(character, partName, name)
+		if not anchor and name == "RightGripAttachment" then
+			local arm = character:FindFirstChild("Right Arm")
+			if arm and arm:IsA("BasePart") then
+				local grip = Instance.new("Attachment")
+				grip.Name = name
+				grip.CFrame = CFrame.new(0, -arm.Size.Y * 0.38, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
+				grip.Parent = arm
+				anchor = grip
+			end
+		end
 		if
 			point
 			and point:IsA("Attachment")

@@ -130,7 +130,7 @@ local function glyph(parent: Instance, order: number, text: string): TextLabel
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromOffset(ICON, ICON)
 	label.TextScaled = true
-	label.Font = Enum.Font.SourceSans
+	label.Font = Enum.Font.BuilderSansBold
 	label.Text = text -- i18n-ignore: icon emoji, không phải chữ
 	label.Parent = parent
 	return label
@@ -182,11 +182,20 @@ function StatusHud.create(parent: Instance): Hud
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 10
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- dưới các nút của Roblox; đặt sau IgnoreGuiInset
-	Scale.attach(gui)
+	if not touch then
+		Scale.attach(gui)
+	end
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Status"
 	panel.BackgroundTransparency = 1
+	panel.BorderSizePixel = 0
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, if touch then 3 else 8)
+	pad.PaddingRight = pad.PaddingLeft
+	pad.PaddingTop = UDim.new(0, 5)
+	pad.PaddingBottom = pad.PaddingTop
+	pad.Parent = panel
 	panel.AutomaticSize = Enum.AutomaticSize.XY
 	panel.Size = UDim2.fromOffset(0, 0)
 	if touch then
@@ -457,7 +466,7 @@ function StatusHud.create(parent: Instance): Hud
 		local holder = Instance.new("Frame")
 		holder.Name = "Survival"
 		holder.BackgroundTransparency = 1
-		holder.Position = UDim2.fromOffset(Hud.status.phoneSurvivalLeft, Hud.status.phoneSurvivalTop)
+		holder.Position = UDim2.fromOffset(120, 16)
 		holder.Size = UDim2.fromOffset(0, PHONE_SURVIVAL)
 		holder.AutomaticSize = Enum.AutomaticSize.X
 		holder.Parent = gui

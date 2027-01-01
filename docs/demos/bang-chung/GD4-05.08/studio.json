@@ -1,0 +1,87 @@
+[
+ {
+  "label": "empty",
+  "v": {
+   "can": true,
+   "opened": false,
+   "cells": [],
+   "hist": 0,
+   "n": 0
+  },
+  "r": "{\"visible\":false,\"count\":\"\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ {
+  "label": "sent",
+  "v": {
+   "can": true,
+   "opened": false,
+   "cells": [],
+   "hist": 1,
+   "n": 2
+  },
+  "r": "{\"visible\":true,\"toast\":\"Có 2 món mới gửi vào Hòm nhận đồ trong phòng riêng.\",\"count\":\"Hòm nhận đồ (2)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ {
+  "label": "opened",
+  "v": {
+   "can": false,
+   "opened": false,
+   "cells": [],
+   "hist": 1,
+   "n": 2
+  },
+  "r": "{\"visible\":true,\"toast\":\"Có 2 món mới gửi vào Hòm nhận đồ trong phòng riêng.\",\"count\":\"Hòm nhận đồ (2)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ {
+  "label": "open-inside",
+  "v": {
+   "can": true,
+   "opened": true,
+   "cells": [],
+   "hist": 1,
+   "n": 2
+  },
+  "r": "{\"visible\":true,\"count\":\"Hòm nhận đồ (2)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ {
+  "label": "first",
+  "v": {
+   "can": true,
+   "opened": true,
+   "cells": {
+    "med_bandage": 1
+   },
+   "hist": 2,
+   "n": 1
+  },
+  "r": "{\"visible\":true,\"count\":\"Hòm nhận đồ (1)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ {
+  "label": "last",
+  "v": {
+   "can": true,
+   "opened": true,
+   "cells": {
+    "item_scrap_metal": 1,
+    "med_bandage": 1
+   },
+   "hist": 3,
+   "n": 0
+  },
+  "r": "{\"visible\":false,\"count\":\"Hòm nhận đồ (1)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ {
+  "label": "repeat",
+  "v": {
+   "can": true,
+   "opened": true,
+   "cells": {
+    "item_scrap_metal": 1,
+    "med_bandage": 1
+   },
+   "hist": 3,
+   "n": 0
+  },
+  "r": "{\"visible\":false,\"count\":\"Hòm nhận đồ (1)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ }
+]

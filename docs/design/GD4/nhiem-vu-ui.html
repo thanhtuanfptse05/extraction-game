@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GĐ4.2 · Quest System UI Mockups</title>
+<style>
+  :root {
+    --chassis: #2C323D;
+    --notch: #1B202A;
+    --edge-dark: #151E29;
+    --edge-hi: #596370;
+    --badge: #343C4B;
+    --badge-hi: #647087;
+    --wallet: #1C222C;
+
+    --body: #F2EFE7;
+    --dot: rgba(138, 132, 117, 0.28);
+    --tray: #DFDCD2;
+    --tray-border: #BDB8AA;
+    --empty: #CCC8BC;
+    --empty-border: #B0ABA0;
+
+    --card: #FFFFFF;
+    --ink: #161A22;
+    --card-lip: #C5C2B7;
+    --text-dark: #161920;
+    --text-sub: #5C6270;
+    --text-light: #F5F5F0;
+    --text-sub-light: #A4ACB9;
+
+    --yel-hi: #FFD466; --yel: #F4B92A; --yel-base: #C98F14;
+    --grn-hi: #4EB378; --grn: #2F8A56; --grn-base: #1E603A;
+    --red-hi: #E45C5C; --red: #C93737; --red-base: #8E2020;
+    --neu-hi: #FFFFFF; --neu: #FAF9F6; --neu-base: #C9C7BE;
+    --drk-hi: #505B70; --drk: #343C4B; --drk-base: #181C24;
+    --sel: #F05D23;
+    --blue-badge: #3A7BD5;
+    --blue-bg: #E5EFFD;
+    --grn-bg: #E4F5EB;
+    --yel-bg: #FFF6DC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", "Noto Sans", system-ui, -apple-system, sans-serif;
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Views switching */
+  .view {
+    display: none;
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .view.active { display: block; }
+
+  /* Simulated low-poly daylight game backdrop */
+  .bg-base {
+    background:
+      linear-gradient(180deg, #6BC0EC 0%, #9BD6F2 40%, #CFEBF7 56%, #B4B8B0 56.5%, #9B9E96 72%, #7D817A 100%);
+  }
+  .bg-raid {
+    background:
+      linear-gradient(180deg, #5BAFE0 0%, #8FCBE8 38%, #C4E3F0 52%, #8BA86B 52.5%, #738F56 68%, #5F7549 100%);
+  }
+  .world-prop {
+    position: absolute;
+    background: rgba(65, 74, 82, 0.34);
+    border: 1px solid rgba(25, 32, 40, 0.15);
+  }
+  .world-sign {
+    position: absolute;
+    font-weight: 800;
+    color: rgba(255,255,255,0.82);
+    letter-spacing: 0.4px;
+    pointer-events: none;
+  }
+  .backdrop-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 26, 36, 0.28);
+  }
+
+  /* Tactical Comic-Tactile Window */
+  .win {
+    position: absolute;
+    background: var(--chassis);
+    border: 2.5px solid var(--edge-dark);
+    clip-path: polygon(
+      14px 0, calc(100% - 14px) 0, 100% 14px,
+      100% calc(100% - 14px), calc(100% - 14px) 100%,
+      14px 100%, 0 calc(100% - 14px), 0 14px
+    );
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    display: flex;
+    flex-direction: column;
+  }
+  .win-outline {
+    position: absolute;
+    filter: drop-shadow(0 12px 24px rgba(10, 14, 22, 0.45));
+  }
+  .win-shell {
+    background: var(--edge-dark);
+    padding: 3px;
+    clip-path: polygon(
+      15px 0, calc(100% - 15px) 0, 100% 15px,
+      100% calc(100% - 15px), calc(100% - 15px) 100%,
+      15px 100%, 0 calc(100% - 15px), 0 15px
+    );
+  }
+  .win-inner {
+    background: var(--chassis);
+    border: 2px solid var(--edge-hi);
+    clip-path: polygon(
+      13px 0, calc(100% - 13px) 0, 100% 13px,
+      100% calc(100% - 13px), calc(100% - 13px) 100%,
+      13px 100%, 0 calc(100% - 13px), 0 13px
+    );
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Header + notch */
+  .win-header {
+    position: relative;
+    height: 58px;
+    padding: 12px 16px 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--chassis);
+  }
+  .notch {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 16px;
+    background: var(--notch);
+    border-bottom: 2px solid var(--edge-hi);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 28px;
+    overflow: hidden;
+  }
+  .stripes {
+    display: flex;
+    gap: 5px;
+    height: 100%;
+    align-items: center;
+  }
+  .stripes span {
+    display: block;
+    width: 6px;
+    height: 24px;
+    background: var(--yel);
+    transform: skewX(-28deg);
+  }
+  .win-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .win-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text-light);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wallet-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--wallet);
+    border: 2px solid var(--edge-dark);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.45);
+    border-radius: 7px;
+    padding: 4px 12px;
+    color: var(--text-light);
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .wallet-pill small {
+    color: var(--text-sub-light);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .coin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--yel);
+    border: 2px solid var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .coin-dot::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #FFF2B2;
+  }
+
+  /* Required seam between header and body */
+  .header-seam {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .header-seam .hi { height: 2px; background: var(--edge-hi); }
+  .header-seam .lo { height: 2px; background: var(--edge-dark); }
+
+  /* Body */
+  .win-body {
+    flex: 1;
+    margin: 8px 10px 10px 10px;
+    background-color: var(--body);
+    background-image: radial-gradient(var(--dot) 1.55px, transparent 1.65px);
+    background-size: 12px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: inset 0 3px 0 rgba(22, 26, 34, 0.08);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  /* Tactile 2D buttons — ONLY 1 outer UIStroke border */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    padding: 0 0 3px 0;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(15, 20, 28, 0.25);
+    user-select: none;
+    white-space: nowrap;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .btn .face {
+    width: 100%;
+    border-radius: 5px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 13px;
+    border-top: 2px solid transparent;
+  }
+  .btn-yel { background: var(--yel-base); }
+  .btn-yel .face { background: var(--yel); border-top-color: var(--yel-hi); color: var(--text-dark); }
+
+  .btn-grn { background: var(--grn-base); }
+  .btn-grn .face { background: var(--grn); border-top-color: var(--grn-hi); color: var(--text-light); }
+
+  .btn-red { background: var(--red-base); }
+  .btn-red .face { background: var(--red); border-top-color: var(--red-hi); color: var(--text-light); }
+
+  .btn-neu { background: var(--neu-base); }
+  .btn-neu .face { background: var(--neu); border-top-color: var(--neu-hi); color: var(--text-dark); }
+
+  .btn-drk { background: var(--drk-base); }
+  .btn-drk .face { background: var(--drk); border-top-color: var(--drk-hi); color: var(--text-light); }
+
+  .btn-dis { background: #B0ABA0; opacity: 0.72; }
+  .btn-dis .face { background: #D7D3C8; border-top-color: #E6E3DA; color: #676A72; }
+
+  .btn-close {
+    width: 34px;
+    height: 34px;
+    padding-bottom: 3px;
+  }
+  .btn-close .face {
+    padding: 0;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  /* Recessed tray */
+  .tray {
+    background: var(--tray);
+    border: 2px solid var(--tray-border);
+    border-radius: 7px;
+    box-shadow: inset 0 3px 0 rgba(22, 26, 34, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+    padding: 8px;
+  }
+
+  /* Tabs bar */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .tab {
+    height: 34px;
+  }
+  .tab .face {
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: var(--yel);
+    color: var(--text-dark);
+  }
+  .tab-badge.grn { background: var(--grn); color: var(--text-light); }
+  .tab-badge.drk { background: rgba(255,255,255,0.18); color: var(--text-light); }
+
+  /* Card + Selected Orange Bracket */
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    box-shadow: 0 3px 0 var(--card-lip);
+    padding: 10px 12px;
+  }
+  .card.selected {
+    border-color: var(--sel);
+    border-width: 2.5px;
+    box-shadow: 0 3px 0 rgba(240, 93, 35, 0.25);
+  }
+  .card.selected::before,
+  .card.selected::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    border-radius: 9px;
+  }
+  .sel-bracket {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border: 3px solid var(--sel);
+    pointer-events: none;
+  }
+  .sel-bracket.tl { top: -5px; left: -5px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+  .sel-bracket.tr { top: -5px; right: -5px; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+  .sel-bracket.bl { bottom: -5px; left: -5px; border-right: 0; border-top: 0; border-radius: 0 0 0 4px; }
+  .sel-bracket.br { bottom: -5px; right: -5px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+
+  .card.locked {
+    background: var(--empty);
+    border-color: var(--empty-border);
+    box-shadow: none;
+    color: var(--text-sub);
+  }
+
+  /* Pills / status tags */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pill-ready { background: var(--grn-bg); color: var(--grn-base); border: 1.5px solid var(--grn); }
+  .pill-active { background: var(--yel-bg); color: #7C5500; border: 1.5px solid var(--yel-base); }
+  .pill-avail { background: #EEF0F3; color: #36404D; border: 1.5px solid #9AA2AE; }
+  .pill-locked { background: #DFDCD2; color: #6B6D75; border: 1.5px solid #B0ABA0; }
+  .pill-daily { background: var(--blue-bg); color: #1E5096; border: 1.5px solid var(--blue-badge); }
+  .pill-weekly { background: #EFE7FB; color: #542B91; border: 1.5px solid #8454C9; }
+  .pill-story { background: #FCECE5; color: #9E3811; border: 1.5px solid var(--sel); }
+
+  /* Progress bars */
+  .pbar {
+    height: 10px;
+    background: var(--empty);
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .pbar > div {
+    height: 100%;
+    background: var(--yel);
+    border-right: 1.5px solid var(--ink);
+  }
+  .pbar.done > div {
+    background: var(--grn);
+    border-right: 0;
+  }
+
+  /* Main split layout */
+  .split {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 12px;
+    min-height: 0;
+  }
+  .section-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .section-hdr h3 {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .section-hdr span {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  /* Quest list cards */
+  .qlist {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .qitem {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .qitem-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .qitem-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text-dark);
+  }
+  .qitem-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+  .qitem-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Detail panel */
+  .detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 14px 16px;
+  }
+  .detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .detail-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1.2;
+  }
+  .detail-desc {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .rule-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #F6F4EE;
+    border: 1.5px solid var(--tray-border);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .rule-box.warn {
+    background: #FFF3EC;
+    border-color: #E79F82;
+    color: #7D2A0B;
+  }
+  .obj-box {
+    background: var(--tray);
+    border: 1.5px solid var(--tray-border);
+    border-radius: 7px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .obj-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .obj-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .obj-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    background: var(--grn);
+    color: var(--text-light);
+    font-size: 11px;
+    font-weight: 900;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .obj-check.todo { background: #FFFFFF; color: transparent; }
+
+  /* Rewards grid */
+  .rewards-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .rew-slot {
+    background: #FFFFFF;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 0 2px 0 var(--card-lip);
+    padding: 6px 4px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    min-height: 76px;
+    text-align: center;
+  }
+  .rew-slot img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+  .rew-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1.5px solid var(--ink);
+  }
+  .rew-val {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1.15;
+  }
+  .rew-lbl {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-transform: uppercase;
+  }
+  .detail-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .detail-actions .btn { height: 42px; }
+  .detail-actions .grow { flex: 1; }
+
+  /* Standing summary strip */
+  .standing-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--tray);
+    border: 1.5px solid var(--tray-border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .dots-3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dots-3 i {
+    width: 12px;
+    height: 7px;
+    border-radius: 2px;
+    border: 1.5px solid var(--ink);
+    background: #FFFFFF;
+    display: block;
+  }
+  .dots-3 i.on { background: var(--yel); }
+  .dots-3 i.next { background: var(--grn); }
+
+  /* HUD Quest Tracker Widget */
+  .hud-tracker {
+    position: absolute;
+    background: rgba(34, 40, 50, 0.92);
+    border: 2px solid var(--edge-dark);
+    border-radius: 8px;
+    color: var(--text-light);
+    padding: 8px 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.32);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-tracker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hud-tracker-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--yel);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .hud-tracker-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-light);
+  }
+  .hud-tracker-obj {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #DCE1E8;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hud-mini-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--drk);
+    border: 1.5px solid var(--edge-hi);
+    border-radius: 5px;
+    color: var(--text-light);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 7px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .hud-key {
+    background: var(--body);
+    color: var(--text-dark);
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--chassis);
+    border: 2px solid var(--edge-dark);
+    border-left: 5px solid var(--yel);
+    border-radius: 7px;
+    padding: 7px 14px;
+    color: var(--text-light);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .toast small {
+    color: var(--yel);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-right: 4px;
+  }
+  .toast.grn { border-left-color: var(--grn-hi); }
+  .toast.grn small { color: #7EE0A5; }
+
+  /* Mobile touch controls (matching HudPhone.jpg style) */
+  .touch-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(58, 66, 78, 0.72);
+    border: 2px solid rgba(255,255,255,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .touch-circle img {
+    width: 56%;
+    height: 56%;
+    object-fit: contain;
+    opacity: 0.92;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== VIEW 1: QUEST BOARD PC (1280x720) ==================== -->
+<section id="board-pc" class="view bg-base">
+  <!-- Background base geometry -->
+  <div class="world-prop" style="left:60px;top:340px;width:200px;height:100px;"></div>
+  <div class="world-prop" style="right:60px;top:320px;width:220px;height:120px;"></div>
+  <div class="backdrop-dim"></div>
+
+  <div class="win-outline" style="left:90px;top:44px;width:1100px;height:632px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <!-- Header -->
+        <div class="win-header">
+          <div class="notch">
+            <div class="stripes"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="win-title-wrap">
+            <div class="win-title">Quest Board</div>
+            <span class="pill pill-avail" style="background:#343C4B;border-color:#647087;color:#F5F5F0;">Base Hub</span>
+          </div>
+          <div class="header-right">
+            <div class="wallet-pill">
+              <small>Active</small>
+              <span>3</span>
+            </div>
+            <div class="wallet-pill">
+              <small>Balance</small>
+              <i class="coin-dot"></i>
+              <span>4,250</span>
+            </div>
+            <button class="btn btn-red btn-close"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <!-- Body -->
+        <div class="win-body">
+          <!-- NPC Tabs -->
+          <div class="tabs">
+            <button class="btn btn-neu tab"><span class="face">Starter <span class="tab-badge grn">✓</span></span></button>
+            <button class="btn btn-drk tab"><span class="face">Weapons <span class="tab-badge grn">1</span></span></button>
+            <button class="btn btn-neu tab"><span class="face">Gear</span></button>
+            <button class="btn btn-neu tab"><span class="face">Medical</span></button>
+            <button class="btn btn-neu tab"><span class="face">Supplies</span></button>
+            <button class="btn btn-neu tab"><span class="face">Materials</span></button>
+            <button class="btn btn-neu tab"><span class="face">Misc</span></button>
+            <button class="btn btn-neu tab"><span class="face">Daily / Weekly <span class="tab-badge">2</span></span></button>
+          </div>
+
+          <div class="split">
+            <!-- Left column: Quests list -->
+            <div style="display:flex;flex-direction:column;gap:8px;min-height:0;">
+              <div class="standing-strip">
+                <span>Weapons Trader standing: <strong>Stranger (Lv.1)</strong></span>
+                <span class="dots-3"><i class="on"></i><i class="next"></i><i></i></span>
+              </div>
+
+              <div class="tray" style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div class="section-hdr">
+                  <h3>Available & Active</h3>
+                  <span>3 entries</span>
+                </div>
+                <div class="qlist">
+                  <!-- Selected Ready quest -->
+                  <div class="card selected qitem">
+                    <span class="sel-bracket tl"></span><span class="sel-bracket tr"></span>
+                    <span class="sel-bracket bl"></span><span class="sel-bracket br"></span>
+                    <div class="qitem-top">
+                      <span class="qitem-title">Range & Field Test</span>
+                      <span class="pill pill-ready">Ready to Claim</span>
+                    </div>
+                    <div class="qitem-sub">Defeat any 3 enemies during a raid.</div>
+                    <div class="pbar done"><div style="width:100%;"></div></div>
+                    <div class="qitem-meta">
+                      <span class="pill pill-avail">One-time</span>
+                      <span style="font-size:11.5px;font-weight:800;color:var(--grn-base);">3 / 3 Done</span>
+                    </div>
+                  </div>
+
+                  <!-- Locked future quest 1 -->
+                  <div class="card locked qitem">
+                    <div class="qitem-top">
+                      <span class="qitem-title" style="color:#5B5E66;">Familiar Weapons Contracts</span>
+                      <span class="pill pill-locked">Locked</span>
+                    </div>
+                    <div class="qitem-sub">Full trader quest line unlocks with GĐ5 enemy & map roster.</div>
+                    <div class="qitem-meta">
+                      <span style="font-size:11px;font-weight:700;color:#6B6D75;">Requires: Familiar (Lv.2)</span>
+                    </div>
+                  </div>
+
+                  <!-- Locked future quest 2 -->
+                  <div class="card locked qitem">
+                    <div class="qitem-top">
+                      <span class="qitem-title" style="color:#5B5E66;">Trusted Specialist Contracts</span>
+                      <span class="pill pill-locked">Locked</span>
+                    </div>
+                    <div class="qitem-sub">Tier 6 specialist rewards unlock with GĐ5 content.</div>
+                    <div class="qitem-meta">
+                      <span style="font-size:11px;font-weight:700;color:#6B6D75;">Requires: Trusted (Lv.3)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right column: Quest Detail -->
+            <div class="card detail-card">
+              <div class="detail-head">
+                <div>
+                  <div style="display:flex;gap:6px;margin-bottom:5px;">
+                    <span class="pill pill-ready">Ready to Claim</span>
+                    <span class="pill pill-avail">One-time</span>
+                  </div>
+                  <div class="detail-title">Range & Field Test</div>
+                </div>
+                <span style="font-size:11px;font-weight:800;color:var(--text-sub);white-space:nowrap;">Weapons</span>
+              </div>
+
+              <div class="detail-desc">
+                Prove your field readiness in Marlow Lake. Progress is tracked per player even when playing in a squad.
+              </div>
+
+              <div class="rule-box">
+                <span>No quest item required · Progress kept on death · Turn in at Base Quest Board</span>
+              </div>
+
+              <div>
+                <div class="section-hdr" style="margin-bottom:4px;">
+                  <h3>Objectives</h3>
+                  <span style="color:var(--grn-base);">Complete</span>
+                </div>
+                <div class="obj-box">
+                  <div class="obj-row">
+                    <div class="obj-row-head">
+                      <span><span class="obj-check">✓</span>Defeat enemies in raid</span>
+                      <span style="color:var(--grn-base);">3 / 3</span>
+                    </div>
+                    <div class="pbar done"><div style="width:100%;"></div></div>
+                  </div>
+                  <div class="obj-row" style="opacity:0.78;">
+                    <div class="obj-row-head">
+                      <span style="font-size:11.5px;color:var(--text-sub);">Note: Both soldiers and monsters count toward this target.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-hdr" style="margin-bottom:4px;">
+                  <h3>Rewards (5 Types)</h3>
+                  <span>Overflow → Mailbox</span>
+                </div>
+                <div class="rewards-row">
+                  <div class="rew-slot">
+                    <div class="rew-icon-box" style="background:#FFF1BF;color:#8A5F00;">$</div>
+                    <div class="rew-val">600</div>
+                    <div class="rew-lbl">Cash</div>
+                  </div>
+                  <div class="rew-slot">
+                    <div class="rew-icon-box" style="background:#E3EFFF;color:#1D4F91;">XP</div>
+                    <div class="rew-val">+180</div>
+                    <div class="rew-lbl">Exp</div>
+                  </div>
+                  <div class="rew-slot">
+                    <img src="../../../assets/export/icons/med_bandage.png" alt="Bandage">
+                    <div class="rew-val">×1</div>
+                    <div class="rew-lbl">Bandage</div>
+                  </div>
+                  <div class="rew-slot">
+                    <div class="rew-icon-box" style="background:#E4F5EB;color:#1E603A;">Lv.2</div>
+                    <div class="rew-val">Familiar</div>
+                    <div class="rew-lbl">Standing</div>
+                  </div>
+                  <div class="rew-slot">
+                    <img src="../../../assets/export/icons/wpn_pistol_sample.png" alt="Pistol">
+                    <div class="rew-val">Unlock</div>
+                    <div class="rew-lbl">Shop Item</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-actions">
+                <button class="btn btn-neu"><span class="face">Pin to HUD</span></button>
+                <button class="btn btn-grn grow"><span class="face" style="font-size:15px;">Claim Rewards</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 2: ACTIVE QUEST JOURNAL (J) + HUD TRACKER PC (1280x720) ==================== -->
+<section id="journal-pc" class="view bg-raid">
+  <!-- Background trees/hills blocks -->
+  <div class="world-prop" style="left:40px;top:290px;width:180px;height:90px;background:rgba(48,72,42,0.35);"></div>
+  <div class="world-prop" style="right:60px;top:300px;width:210px;height:110px;background:rgba(68,82,56,0.35);"></div>
+
+  <!-- Top-center Toast -->
+  <div class="toast" style="top:14px;left:50%;transform:translateX(-50%);">
+    <small>Quest Updated</small>
+    <span>Range & Field Test · Defeat enemies (2 / 3)</span>
+  </div>
+
+  <!-- Top-right HUD Quest Tracker (1 pinned quest + open button) -->
+  <div class="hud-tracker" style="top:16px;right:18px;width:258px;">
+    <div class="hud-tracker-head">
+      <span class="hud-tracker-tag">Pinned Quest</span>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <span class="hud-mini-btn">▾</span>
+        <span class="hud-mini-btn"><span class="hud-key">J</span> Quests</span>
+      </div>
+    </div>
+    <div class="hud-tracker-title">Signal Beacon</div>
+    <div class="hud-tracker-obj">
+      <span>Bring beacon to zone</span>
+      <span style="color:var(--yel);">0 / 1</span>
+    </div>
+    <div class="pbar" style="height:6px;background:#1C222C;border-color:#596370;"><div style="width:0%;"></div></div>
+  </div>
+
+  <div class="backdrop-dim" style="background:rgba(18,24,32,0.22);"></div>
+
+  <!-- Centered Active Quests Journal Window -->
+  <div class="win-outline" style="left:110px;top:116px;width:980px;height:564px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header">
+          <div class="notch">
+            <div class="stripes"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="win-title-wrap">
+            <div class="win-title">Active Quests</div>
+            <span class="pill pill-avail" style="background:#343C4B;border-color:#647087;color:#F5F5F0;">Key: J</span>
+          </div>
+          <div class="header-right">
+            <button class="btn btn-red btn-close"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body">
+          <div class="tabs">
+            <button class="btn btn-drk tab"><span class="face">Active <span class="tab-badge">3</span></span></button>
+            <button class="btn btn-neu tab"><span class="face">Bench Lv.3 <span class="tab-badge">1</span></span></button>
+            <button class="btn btn-neu tab"><span class="face">Completed <span class="tab-badge grn">4</span></span></button>
+            <div style="flex:1;"></div>
+            <span style="font-size:11.5px;font-weight:700;color:var(--text-sub);">Pin max 1 quest to HUD</span>
+          </div>
+
+          <div class="split">
+            <!-- Left: Active list -->
+            <div class="tray" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="section-hdr">
+                <h3>In Progress</h3>
+                <span>No limit on active quests</span>
+              </div>
+              <div class="qlist">
+                <!-- Pinned + Selected -->
+                <div class="card selected qitem">
+                  <span class="sel-bracket tl"></span><span class="sel-bracket tr"></span>
+                  <span class="sel-bracket bl"></span><span class="sel-bracket br"></span>
+                  <div class="qitem-top">
+                    <span class="qitem-title">Signal Beacon</span>
+                    <span class="pill pill-story">Pinned</span>
+                  </div>
+                  <div class="qitem-sub">Materials · Bring NPC beacon to Marked Zone.</div>
+                  <div class="pbar"><div style="width:0%;"></div></div>
+                  <div class="qitem-meta">
+                    <span class="pill pill-avail">Quest Item</span>
+                    <span style="font-size:11.5px;font-weight:800;color:var(--text-sub);">0 / 1</span>
+                  </div>
+                </div>
+
+                <!-- Daily -->
+                <div class="card qitem">
+                  <div class="qitem-top">
+                    <span class="qitem-title">Daily Scavenger</span>
+                    <span class="pill pill-daily">Daily</span>
+                  </div>
+                  <div class="qitem-sub">Collect 3 materials in raid & extract.</div>
+                  <div class="pbar"><div style="width:66%;"></div></div>
+                  <div class="qitem-meta">
+                    <span style="font-size:11px;font-weight:700;color:var(--text-sub);">Resets 00:00 UTC</span>
+                    <span style="font-size:11.5px;font-weight:800;color:var(--text-sub);">2 / 3</span>
+                  </div>
+                </div>
+
+                <!-- Weekly -->
+                <div class="card qitem">
+                  <div class="qitem-top">
+                    <span class="qitem-title">Weekly Patrol</span>
+                    <span class="pill pill-weekly">Weekly</span>
+                  </div>
+                  <div class="qitem-sub">Defeat 10 enemies & extract twice.</div>
+                  <div class="pbar"><div style="width:45%;"></div></div>
+                  <div class="qitem-meta">
+                    <span style="font-size:11px;font-weight:700;color:var(--text-sub);">Resets Mon 00:00 UTC</span>
+                    <span style="font-size:11.5px;font-weight:800;color:var(--text-sub);">4/10 Kills · 1/2 Extracts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Active Quest Detail -->
+            <div class="card detail-card">
+              <div class="detail-head">
+                <div>
+                  <div style="display:flex;gap:6px;margin-bottom:5px;">
+                    <span class="pill pill-active">In Progress</span>
+                    <span class="pill pill-story">Quest Item</span>
+                  </div>
+                  <div class="detail-title">Signal Beacon</div>
+                </div>
+                <span style="font-size:11px;font-weight:800;color:var(--text-sub);">Materials</span>
+              </div>
+
+              <div class="detail-desc">
+                Carry the issued Signal Beacon into the marked quest zone on Marlow Lake and extract alive.
+              </div>
+
+              <div class="rule-box warn">
+                <span>If you die with this NPC-issued item, reclaim a replacement for free at the Base Quest Board (D-074).</span>
+              </div>
+
+              <div class="obj-box">
+                <div class="obj-row">
+                  <div class="obj-row-head">
+                    <span><span class="obj-check todo">✓</span>Bring Signal Beacon to Quest Zone</span>
+                    <span>0 / 1</span>
+                  </div>
+                  <div class="pbar"><div style="width:0%;"></div></div>
+                </div>
+                <div class="obj-row">
+                  <div class="obj-row-head">
+                    <span><span class="obj-check">✓</span>NPC Beacon in inventory</span>
+                    <span style="color:var(--grn-base);">Held</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rule-box">
+                <img src="../../../assets/export/icons/item_scrap_metal.png" alt="Scrap" style="width:26px;height:26px;object-fit:contain;">
+                <span>Turn in: <strong>Base Quest Board</strong> · Reward: 550 Cash · +160 XP · 2× Scrap</span>
+              </div>
+
+              <div class="detail-actions">
+                <button class="btn btn-yel grow"><span class="face">Unpin from HUD</span></button>
+                <button class="btn btn-dis"><span class="face">Beacon Held</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 3: MOBILE QUEST BOARD / JOURNAL (844x390) ==================== -->
+<section id="mobile-ui" class="view bg-base">
+  <div class="backdrop-dim"></div>
+  <div class="win-outline" style="left:16px;top:12px;width:812px;height:366px;">
+    <div class="win-shell" style="width:100%;height:100%;">
+      <div class="win-inner">
+        <div class="win-header" style="height:46px;padding:8px 10px 6px 14px;">
+          <div class="notch" style="width:200px;height:12px;padding-right:18px;">
+            <div class="stripes" style="gap:4px;"><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span><span style="width:5px;"></span></div>
+          </div>
+          <div class="win-title-wrap">
+            <div class="win-title" style="font-size:17px;">Active Quests</div>
+            <span class="pill pill-active" style="font-size:9.5px;">3 Active</span>
+          </div>
+          <div class="header-right">
+            <button class="btn btn-red btn-close" style="width:32px;height:32px;"><span class="face">×</span></button>
+          </div>
+        </div>
+        <div class="header-seam"><div class="hi"></div><div class="lo"></div></div>
+
+        <div class="win-body" style="margin:6px 8px 8px;padding:8px;gap:7px;">
+          <div class="tabs" style="gap:5px;">
+            <button class="btn btn-drk tab" style="height:36px;"><span class="face" style="padding:0 12px;font-size:12px;">Active (3)</span></button>
+            <button class="btn btn-neu tab" style="height:36px;"><span class="face" style="padding:0 12px;font-size:12px;">Bench Lv.3 (1)</span></button>
+            <button class="btn btn-neu tab" style="height:36px;"><span class="face" style="padding:0 12px;font-size:12px;">Done (4)</span></button>
+          </div>
+
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:8px;min-height:0;">
+            <!-- Left compact touch list -->
+            <div class="tray" style="padding:6px;display:flex;flex-direction:column;gap:6px;">
+              <div class="card selected" style="padding:7px 9px;display:flex;flex-direction:column;gap:4px;">
+                <span class="sel-bracket tl"></span><span class="sel-bracket tr"></span>
+                <span class="sel-bracket bl"></span><span class="sel-bracket br"></span>
+                <div class="qitem-top">
+                  <span style="font-size:12.5px;font-weight:800;">Range & Field Test</span>
+                  <span class="pill pill-ready" style="font-size:9px;padding:1px 5px;">Ready</span>
+                </div>
+                <div class="pbar done" style="height:7px;"><div style="width:100%;"></div></div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--grn-base);">Weapons · 3 / 3 Done</div>
+              </div>
+
+              <div class="card" style="padding:7px 9px;display:flex;flex-direction:column;gap:4px;">
+                <div class="qitem-top">
+                  <span style="font-size:12.5px;font-weight:800;">Daily Scavenger</span>
+                  <span class="pill pill-daily" style="font-size:9px;padding:1px 5px;">Daily</span>
+                </div>
+                <div class="pbar" style="height:7px;"><div style="width:66%;"></div></div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--text-sub);">Loot in raid · 2 / 3</div>
+              </div>
+
+              <div class="card" style="padding:7px 9px;display:flex;flex-direction:column;gap:4px;">
+                <div class="qitem-top">
+                  <span style="font-size:12.5px;font-weight:800;">Signal Beacon</span>
+                  <span class="pill pill-story" style="font-size:9px;padding:1px 5px;">Pinned</span>
+                </div>
+                <div class="pbar" style="height:7px;"><div style="width:0%;"></div></div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--text-sub);">Quest item · 0 / 1</div>
+              </div>
+            </div>
+
+            <!-- Right touch detail with >=44px action buttons -->
+            <div class="card" style="padding:10px 11px;display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <div style="font-size:15px;font-weight:800;">Range & Field Test</div>
+                <span class="pill pill-ready" style="font-size:9.5px;">Ready</span>
+              </div>
+              <div class="obj-box" style="padding:6px 8px;gap:4px;">
+                <div class="obj-row-head" style="font-size:11.5px;">
+                  <span><span class="obj-check" style="width:15px;height:15px;font-size:10px;">✓</span>Defeat enemies in raid</span>
+                  <span style="color:var(--grn-base);">3 / 3</span>
+                </div>
+                <div class="pbar done" style="height:7px;"><div style="width:100%;"></div></div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <div class="rew-slot" style="min-height:50px;flex:1;padding:4px;">
+                  <div class="rew-val" style="font-size:11px;">$600</div>
+                  <div class="rew-lbl">Cash</div>
+                </div>
+                <div class="rew-slot" style="min-height:50px;flex:1;padding:4px;">
+                  <div class="rew-val" style="font-size:11px;">+180</div>
+                  <div class="rew-lbl">XP</div>
+                </div>
+                <div class="rew-slot" style="min-height:50px;flex:1;padding:4px;">
+                  <div class="rew-val" style="font-size:11px;">Lv.2</div>
+                  <div class="rew-lbl">Standing</div>
+                </div>
+                <div class="rew-slot" style="min-height:50px;flex:1;padding:4px;">
+                  <img src="../../../assets/export/icons/wpn_pistol_sample.png" alt="Pistol" style="width:24px;height:24px;">
+                  <div class="rew-lbl">Unlock</div>
+                </div>
+              </div>
+              <div style="font-size:11px;font-weight:700;color:var(--text-sub);">Turn in at Base Quest Board</div>
+              <div style="margin-top:auto;display:flex;gap:7px;">
+                <button class="btn btn-neu" style="height:44px;flex:0.8;"><span class="face" style="font-size:13px;">Pin HUD</span></button>
+                <button class="btn btn-grn" style="height:44px;flex:1.2;"><span class="face" style="font-size:13px;">Track Board</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 4: MOBILE HUD (844x390) ==================== -->
+<section id="mobile-hud" class="view bg-raid">
+  <div class="world-prop" style="left:90px;top:155px;width:120px;height:65px;background:rgba(48,72,42,0.34);"></div>
+  <div class="world-prop" style="right:155px;top:145px;width:150px;height:80px;background:rgba(68,82,56,0.34);"></div>
+
+  <!-- Top-left bag icon (matching HudPhone.jpg) -->
+  <div class="touch-circle" style="left:22px;top:16px;width:54px;height:54px;background:rgba(38,44,54,0.88);border:2.5px solid #151E29;">
+    <img src="../../../assets/export/icons/ui_touch_bag.png" alt="Bag">
+  </div>
+
+  <!-- COLLAPSED mobile quest tracker + Open Journal button right below bag / left safe zone -->
+  <div style="position:absolute;left:22px;top:80px;display:flex;flex-direction:column;gap:6px;">
+    <div style="display:flex;gap:6px;align-items:center;">
+      <div class="hud-mini-btn" style="height:36px;padding:0 11px;font-size:11.5px;border:2px solid #151E29;background:rgba(34,40,50,0.92);">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yel);"></span>
+        Quests (3)
+      </div>
+      <div class="hud-mini-btn" style="height:36px;padding:0 9px;font-size:11px;border:2px solid #151E29;background:rgba(34,40,50,0.92);color:var(--yel);">
+        Beacon 0/1 ▸
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-center compact Toast (won't block center crosshair or right controls) -->
+  <div class="toast grn" style="top:14px;left:50%;transform:translateX(-50%);padding:5px 12px;font-size:11.5px;">
+    <small>Ready</small>
+    <span>Range & Field Test (3 / 3)</span>
+  </div>
+
+  <!-- Minimap circle (top-right matching HudPhone.jpg) -->
+  <div style="position:absolute;right:22px;top:16px;width:90px;height:90px;border-radius:50%;background:#A8CA88;border:3px solid #151E29;box-shadow:0 4px 10px rgba(0,0,0,0.28);overflow:hidden;">
+    <div style="position:absolute;left:20px;top:18px;width:16px;height:14px;background:#E8F0DC;border:1.5px solid #536B42;"></div>
+    <!-- Quest zone marker on minimap (D-025) -->
+    <div style="position:absolute;right:18px;top:22px;width:18px;height:18px;border-radius:4px;background:rgba(244,185,42,0.75);border:2px solid #161A22;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#161A22;">!</div>
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:15px solid #3A7BD5;"></div>
+  </div>
+
+  <!-- Crosshair -->
+  <div style="position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;">
+    <div style="position:absolute;left:12px;top:0;width:2px;height:7px;background:#FFFFFF;box-shadow:0 0 2px #000;"></div>
+    <div style="position:absolute;left:12px;bottom:0;width:2px;height:7px;background:#FFFFFF;box-shadow:0 0 2px #000;"></div>
+    <div style="position:absolute;top:12px;left:0;width:7px;height:2px;background:#FFFFFF;box-shadow:0 0 2px #000;"></div>
+    <div style="position:absolute;top:12px;right:0;width:7px;height:2px;background:#FFFFFF;box-shadow:0 0 2px #000;"></div>
+  </div>
+
+  <!-- Left virtual joystick -->
+  <div class="touch-circle" style="left:60px;bottom:34px;width:104px;height:104px;background:rgba(195,205,210,0.22);border:2px solid rgba(255,255,255,0.45);">
+    <div style="width:44px;height:44px;border-radius:50%;background:rgba(240,244,248,0.68);"></div>
+  </div>
+  <div class="touch-circle" style="left:88px;bottom:150px;width:48px;height:48px;">
+    <img src="../../../assets/export/icons/ui_touch_run.png" alt="Run">
+  </div>
+
+  <!-- Bottom center health & weapon bar (matching HudPhone.jpg) -->
+  <div style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:300px;display:flex;flex-direction:column;gap:6px;align-items:center;">
+    <div style="width:100%;height:26px;background:#2C323D;border:2px solid #151E29;border-radius:6px;padding:3px;display:flex;align-items:center;gap:6px;">
+      <div style="flex:1;height:100%;background:#1C222C;border-radius:4px;overflow:hidden;">
+        <div style="width:92%;height:100%;background:#E04B4B;"></div>
+      </div>
+      <span style="color:#F5F5F0;font-weight:800;font-size:12px;padding-right:4px;">92</span>
+    </div>
+    <div style="width:280px;height:40px;background:#FFFFFF;border:2px solid #151E29;border-radius:7px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;">
+      <img src="../../../assets/export/icons/wpn_pistol_sample.png" alt="Pistol" style="height:28px;object-fit:contain;">
+      <span style="font-weight:900;font-size:14px;color:#161920;">12 / 36</span>
+    </div>
+  </div>
+
+  <!-- Right touch combat cluster (clear of quest UI) -->
+  <div class="touch-circle" style="right:28px;bottom:34px;width:76px;height:76px;">
+    <img src="../../../assets/export/icons/ui_touch_fire.png" alt="Fire">
+  </div>
+  <div class="touch-circle" style="right:114px;bottom:100px;width:54px;height:54px;">
+    <img src="../../../assets/export/icons/ui_touch_aim.png" alt="Aim">
+  </div>
+  <div class="touch-circle" style="right:114px;bottom:30px;width:54px;height:54px;">
+    <img src="../../../assets/export/icons/ui_touch_reload.png" alt="Reload">
+  </div>
+  <div class="touch-circle" style="right:42px;bottom:122px;width:52px;height:52px;">
+    <img src="../../../assets/export/icons/ui_touch_roll.png" alt="Roll">
+  </div>
+  <div class="touch-circle" style="right:178px;bottom:32px;width:48px;height:48px;">
+    <img src="../../../assets/export/icons/ui_touch_crouch.png" alt="Crouch">
+  </div>
+</section>
+
+<script>
+  const hash = (location.hash || "#board-pc").slice(1);
+  const el = document.getElementById(hash) || document.getElementById("board-pc");
+  el.classList.add("active");
+</script>
+</body>
+</html>

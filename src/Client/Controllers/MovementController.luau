@@ -75,15 +75,35 @@ local function statusFlag(name: string): boolean
 	return model ~= nil and model:GetAttribute(name) == true
 end
 
+local function effectiveCapacity(): number
+	return capacity * statusNumber(Attributes.BuffCapacityMul)
+end
+
+local function effectiveStaminaConfig(): Stamina.Config
+	local maxMul = statusNumber(Attributes.BuffStaminaMaxMul)
+	local regenMul = statusNumber(Attributes.BuffStaminaRegenMul)
+	if maxMul == 1 and regenMul == 1 then
+		return Config.stamina
+	end
+	return {
+		max = Config.stamina.max * maxMul,
+		regenFull = Config.stamina.regenFull * regenMul,
+		regenEmpty = Config.stamina.regenEmpty * regenMul,
+		resprintAt = Config.stamina.resprintAt,
+	}
+end
+
 function MovementController.status(): Status
-	local index, tier = Stamina.tierFor(weight, capacity, Config.tiers)
+	local cap = effectiveCapacity()
+	local stamCfg = effectiveStaminaConfig()
+	local index, tier = Stamina.tierFor(weight, cap, Config.tiers)
 	local now = os.clock()
 	return {
-		stamina = stamina.value,
-		staminaMax = Config.stamina.max,
+		stamina = math.min(stamina.value, stamCfg.max),
+		staminaMax = stamCfg.max,
 		exhausted = stamina.exhausted,
 		weight = weight,
-		capacity = capacity,
+		capacity = cap,
 		tierIndex = index,
 		tierKey = tier.key,
 		rolling = rolling,
@@ -133,8 +153,9 @@ end
 
 -- A6: đồ hồi thể lực (server báo qua Remote ItemEffect).
 function MovementController.addStamina(amount: number)
-	stamina.value = math.min(Config.stamina.max, stamina.value + amount)
-	if stamina.value >= Config.stamina.resprintAt then
+	local stamCfg = effectiveStaminaConfig()
+	stamina.value = math.min(stamCfg.max, stamina.value + amount)
+	if stamina.value >= stamCfg.resprintAt then
 		stamina.exhausted = false
 	end
 end
@@ -167,12 +188,13 @@ local function costMul(): number
 		return placeMul
 	end
 	local pain = statusNumber(Attributes.StatusStaminaMul)
+	local tonic = statusNumber(Attributes.BuffStaminaCostMul)
 	local hunger = model:GetAttribute("Hunger")
 	local thirst = model:GetAttribute("Thirst")
 	if type(hunger) ~= "number" or type(thirst) ~= "number" then
-		return pain * placeMul
+		return pain * tonic * placeMul
 	end
-	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain * placeMul
+	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain * tonic * placeMul
 end
 
 local function parts(): (Humanoid?, BasePart?)
@@ -263,7 +285,7 @@ local function roll()
 	if not stand(root) then
 		return
 	end
-	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
+	local _, tier = Stamina.tierFor(weight, effectiveCapacity(), Config.tiers)
 	if not Stamina.tryRoll(stamina, Config.rollCost, tier.cost * costMul()) then
 		return
 	end
@@ -313,12 +335,18 @@ local function onCharacter(model: Model)
 	end
 end
 
+-- D-112 · Báo khi qua ngưỡng, không truyền số điểm hay hiệu ứng.
+local lastLow = false
 local function step(dt: number)
 	local humanoid = parts()
 	if humanoid == nil then
 		return
 	end
-	local _, tier = Stamina.tierFor(weight, capacity, Config.tiers)
+	local _, tier = Stamina.tierFor(weight, effectiveCapacity(), Config.tiers)
+	local stamCfg = effectiveStaminaConfig()
+	if stamina.value > stamCfg.max then
+		stamina.value = stamCfg.max
+	end
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local still = looting()
 	-- Gục hoặc nằm giường thì thôi ngồi (server cũng tự bỏ thuộc tính khi gục).
@@ -335,7 +363,7 @@ local function step(dt: number)
 		and not statusFlag(Attributes.Downed)
 	local wasSprinting = sprinting
 	sprinting = wantsSprint and Stamina.canSprint(stamina)
-	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * costMul(), Config.stamina)
+	Stamina.step(stamina, dt, sprinting, Config.sprintCost, tier.cost * costMul(), stamCfg)
 
 	-- Chạy nhanh ngắt việc đang làm (dùng đồ, mở rương).
 	local job = busy()
@@ -366,6 +394,11 @@ local function step(dt: number)
 	humanoid.WalkSpeed = base * mul
 
 	local status = MovementController.status()
+	local low = status.stamina < status.staminaMax / 2
+	if low ~= lastLow then
+		lastLow = low
+		Net.event("StaminaLow"):FireServer(low)
+	end
 	for _, callback in listeners do
 		callback(status)
 	end

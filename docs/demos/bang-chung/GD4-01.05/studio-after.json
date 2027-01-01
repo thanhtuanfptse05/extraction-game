@@ -1,0 +1,1335 @@
+{
+  "start": {
+    "body": {
+      "equipment": [],
+      "cells": [],
+      "quick": [],
+      "safe": []
+    },
+    "limit": 6,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "seed": {
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "2": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 6,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "drag": {
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 6,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "split": {
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "bb13df1c37794b5e9e40bd810e8bba4b",
+          "count": 17
+        },
+        "2": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 30
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 6,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "merged": {
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 6,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "equipped": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "removed": {
+    "body": {
+      "equipment": [],
+      "cells": {
+        "2": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 6,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "equipAgain": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "extended": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "removeBlocked": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "full": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "fullSplit": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "fullRemove": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "swap": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "free": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": {
+        "1": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        }
+      }
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "retry": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 35
+        },
+        "2": {
+          "id": "ammo_rifle_sample",
+          "uid": "7e444c4358f34f5aa8f2145c9ecf224b",
+          "count": 12
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": {
+        "1": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        }
+      }
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "mergeBack": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": {
+        "1": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        }
+      }
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "restore": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  },
+  "afterOpen": {
+    "body": {
+      "equipment": {
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "8e51f4d74873470e8feea465f6ccf57c",
+          "count": 1
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e91374625513489b9abdc17906af480e",
+          "count": 47
+        },
+        "2": {
+          "id": "item_old_watch",
+          "uid": "bf220169ff284e76acb36d165b688caa",
+          "count": 1
+        },
+        "3": {
+          "id": "item_old_watch",
+          "uid": "411d7a1c422e4656887fb9c07cfe72a5",
+          "count": 1
+        },
+        "4": {
+          "id": "item_old_watch",
+          "uid": "122b8ab63e5649eda782397eb0ebf47d",
+          "count": 1
+        },
+        "5": {
+          "id": "item_old_watch",
+          "uid": "d35f04f055ad4d548c7b645ac45d6e7c",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "d98c8708013f4ab0babe12b6e3d4d25c",
+          "count": 1
+        },
+        "7": {
+          "id": "item_old_watch",
+          "uid": "2dd6b97c724747619263792648a7e6d7",
+          "count": 1
+        },
+        "8": {
+          "id": "item_old_watch",
+          "uid": "89a4d5a5305a4ec9b80555a609a70444",
+          "count": 1
+        },
+        "9": {
+          "id": "item_old_watch",
+          "uid": "9cb32a2c9f4a499f99e031134e25fefd",
+          "count": 1
+        },
+        "10": {
+          "id": "item_old_watch",
+          "uid": "6ca122aaf38942419bacf14a4b9a02d8",
+          "count": 1
+        },
+        "11": {
+          "id": "item_old_watch",
+          "uid": "930bfbcac99d44baa606d77b61ac2d11",
+          "count": 1
+        },
+        "12": {
+          "id": "item_old_watch",
+          "uid": "47ce339ae01742e3bac025df9fe843cc",
+          "count": 1
+        },
+        "13": {
+          "id": "item_old_watch",
+          "uid": "b3e5e21ccc474c538ecf0df187872c0c",
+          "count": 1
+        },
+        "14": {
+          "id": "item_old_watch",
+          "uid": "edffcfa356b14762bd4c6931c5e1e11b",
+          "count": 1
+        },
+        "15": {
+          "id": "item_old_watch",
+          "uid": "fc889fda7a834b9083035cf039e880ed",
+          "count": 1
+        },
+        "16": {
+          "id": "item_old_watch",
+          "uid": "9c018290b8f54bd698e0161a15cd9862",
+          "count": 1
+        },
+        "17": {
+          "id": "item_old_watch",
+          "uid": "faa45c0e040a4562b84f859af913bbe9",
+          "count": 1
+        },
+        "18": {
+          "id": "item_old_watch",
+          "uid": "ff53fb8acbba4ca1a34e827dc69d2655",
+          "count": 1
+        },
+        "19": {
+          "id": "item_old_watch",
+          "uid": "479b71966ba64f409b37d432357651c3",
+          "count": 1
+        },
+        "20": {
+          "id": "item_old_watch",
+          "uid": "3a136516fd914d629227605280b813dd",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "limit": 20,
+    "blocked": 3,
+    "liveMatches": true
+  }
+}

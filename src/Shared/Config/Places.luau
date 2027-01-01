@@ -10,8 +10,8 @@ return {
 	-- PlaceId của từng place. 0 = chưa có.
 	-- Game Dev: experience "Extraction Dev" Tuán tạo ngày 19/12/2026.
 	-- Căn cứ là place bắt đầu của experience (người chơi vào game là tới đây, D-027; Roblox không cho đổi
-	-- place bắt đầu). Trận là place "map". Place "base" 109547990432000 trong experience để thừa.
-	dev = { base = 132677191436065, raid = 109272780454802 },
+	-- place bắt đầu). Trận là Map Test 1 (DM4).
+	dev = { base = 132677191436065, raid = 136080559577270 },
 	-- Game chính: chưa tạo.
 	main = { base = 0, raid = 0 },
 	-- Vai khi không nhận ra place (file place cũ chưa có PlaceRole, PlaceId chưa ghi ở trên):
@@ -25,8 +25,7 @@ return {
 	teleportRetryDelay = 2,
 	-- Giây chờ khi Roblox báo gửi teleport quá dày (Flooded), theo ví dụ trong tài liệu Roblox.
 	teleportFloodedDelay = 15,
-	-- Studio: mặc định không chuyển place, place trận chơi thẳng như chặng A. Bật để thử teleport
-	-- trong Studio (cần bật StudioUseRealData, vì kho giả không sang được server khác).
+	-- Studio: mặc định không chuyển place. StudioRaidTravel trên Workspace cho phép thử bằng kho riêng.
 	travelInStudio = false,
 	-- Cổng vào trận ở căn cứ: mọi nhắc bấm phím (ProximityPrompt) mang tag này. GĐ2.1: nhắc nằm trên xe ở bãi xe
 	-- (vị trí, cỡ xe, khoảng bấm ở Config/Base.car); căn cứ thật chỉ cần đặt tag này lên nhắc của xe.

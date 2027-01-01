@@ -5,8 +5,54 @@ local MinimapShapes = require("../src/Shared/Util/MinimapShapes")
 local TestMap = require("../src/Shared/Config/TestMap")
 
 return function(t)
+	t.test("07.01: chỉ hiện dấu riêng của người đang làm nhiệm vụ", function()
+		local map = require("../src/Shared/Config/Map08New")
+		local z = require("../src/Shared/Util/QuestZones")
+		for _, active in { true, false, true, false } do
+			local count = 0
+			for _, s in MinimapShapes.fromRaidMap(map, 1, active) do
+				if s.kind == "quest" then
+					count += 1
+					t.eq(z.inside(s.x + s.w / 2, s.z, map.questZone, map.questZoneSize / 2), true)
+					t.eq(z.inside(s.x + s.w / 2 + 0.1, s.z, map.questZone, map.questZoneSize / 2), false)
+				end
+			end
+			t.eq(count, if active then 1 else 0)
+		end
+		local held, done = z.stepVisit(0, true, 2.99, 3)
+		t.eq(done, false)
+		held, done = z.stepVisit(held, false, 0.1, 3)
+		t.eq(held, 0)
+		held, done = z.stepVisit(held, true, 3, 3)
+		t.eq(done, true)
+	end)
+	t.test(
+		"10.03: mỗi điểm vào Hồ Marlow chỉ có hai điểm rút được ghép, đúng tọa độ",
+		function()
+			local layout = require("../src/Shared/Config/Map08New")
+			t.eq(#layout.playerSpawns, 6)
+			for i, spawn in layout.playerSpawns do
+				local expected = {}
+				for _, index in spawn.extracts do
+					local point = layout.extractionPoints[index]
+					expected[point.x] = point.z
+				end
+				local count = 0
+				for _, shape in MinimapShapes.fromRaidMap(layout, i) do
+					if shape.kind == "extract" then
+						count += 1
+						t.eq(shape.z, expected[shape.x])
+						expected[shape.x] = nil
+					end
+				end
+				t.eq(count, 2)
+				t.eq(next(expected), nil)
+			end
+		end
+	)
+
 	t.test("place trận: đủ vật cản, chỗ nấp, trại lớn, khu nhiệm vụ, điểm rút", function()
-		local shapes = MinimapShapes.fromTestMap(TestMap)
+		local shapes = MinimapShapes.fromTestMap(TestMap, nil, true)
 		local count: { [string]: number } = {}
 		for _, shape in shapes do
 			count[shape.kind] = (count[shape.kind] or 0) + 1

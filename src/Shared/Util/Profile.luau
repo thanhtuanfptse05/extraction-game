@@ -19,7 +19,7 @@ type Stack = Types.Stack
 
 local Profile = {}
 
-Profile.VERSION = 3
+Profile.VERSION = 4
 
 export type Stats = {
 	extracted: number, -- TẠM (phiếu G2.1): số trận đã rút, để kiểm phần lưu
@@ -53,6 +53,8 @@ export type RoomObject = {
 export type Room = {
 	level: number, -- bậc nâng cấp phòng (D-018); số ô của từng bậc là việc của GĐ2.2
 	objects: { RoomObject },
+	stations: { [string]: { level: number, mission: { [string]: boolean }? } }?,
+	bedLevel: number?, -- GĐ4.5 (CX-021): cấp giường hồi máu (1..3, mặc định 1)
 }
 
 -- Kinh nghiệm và cấp độ (D-017). Nội dung cây kỹ năng để sau; `skills` là điểm đã cộng theo nút.
@@ -63,18 +65,37 @@ export type Progress = {
 	skills: { [string]: number },
 }
 
--- Nhiệm vụ (D-016): đang làm (đếm theo từng mục tiêu) và đã xong.
-export type QuestState = { counts: { [string]: number } }
+-- Nhiệm vụ (D-016, GĐ4.2): đang làm (đếm theo từng mục tiêu), đã xong, quan hệ NPC, chu kỳ lặp và ghim HUD.
+export type QuestState = {
+	counts: { [string]: number },
+	acceptedAt: number?,
+	period: string?,
+}
+export type RepeatableRecord = {
+	lastPeriod: string,
+}
 export type Quests = {
 	active: { [string]: QuestState },
 	done: { [string]: boolean },
+	standing: { [string]: number }?,
+	repeatables: { [string]: RepeatableRecord }?,
+	pinned: string?,
+	unlocks: { [string]: boolean }?,
 }
 
--- Quyền nhận gói khởi đầu (D-012, D-051): người mới có sẵn một lần; mỗi lần chết thì bật,
--- nhận rồi thì tắt, chết nhiều lần không cộng dồn.
+-- CX-049 · Quyền nhận quà một lần.
 export type Starter = { claim: boolean }
 
+export type ReliefHistory = {
+	raids: number,
+	wins: number,
+	recent: { { id: string, score: number, profit: number } },
+	pending: string?,
+	sentAt: number?,
+	sentRaid: number?,
+}
 export type Data = {
+	relief: ReliefHistory?,
 	version: number,
 	-- D-010: thoát giữa trận tính là chết. Bật khi vào trận, tắt khi rút hoặc chết.
 	-- Còn bật lúc vào game nghĩa là lần trước đã thoát giữa trận.
@@ -85,6 +106,10 @@ export type Data = {
 	money: number, -- một loại tiền, là một con số trong tài khoản (D-015)
 	chests: { [string]: Chest }, -- rương kho theo uid của rương
 	room: Room,
+	pendingTrade: { Stack }?, -- CX-022: khay chưa chốt, hoàn khi mở lại hồ sơ
+	pendingSale: { Stack }?, -- GĐ4.1: trả lại khi nạp hồ sơ sau gián đoạn
+	blueprints: { [string]: boolean }?, -- D-018, CX-028: công thức đã học vĩnh viễn từ Bản vẽ
+	pvpRefunds: { [string]: number }?,
 	mailbox: { Stack }, -- hòm nhận đồ: nơi game gửi đồ cho người chơi (D-018, D-064)
 	progress: Progress,
 	quests: Quests,
@@ -105,6 +130,7 @@ export type Data = {
 	racks: { [string]: PackedInventory }?,
 	-- Kết quả trận gần nhất, để báo khi hiện ra ở bãi xe (bản vẽ GĐ2.6-4b ô 3). Thoát giữa trận tính "dead".
 	-- Profile.raidEnded ghi; nil: chưa đánh trận nào.
+	settings: { [string]: any }?,
 	lastRaid: ("extracted" | "dead")?,
 }
 
@@ -183,6 +209,7 @@ local STEPS: { [number]: (data: { [string]: any }) -> () } = {
 	[1] = addV2,
 	-- Bản 2 lên 3: bỏ phím tắt dùng nhanh cũ (id món), ngăn dùng nhanh giờ chứa đồ thật.
 	[2] = addV3,
+	[3] = require("./LegacyItems"),
 }
 
 -- Đưa hồ sơ vừa tải về đúng bản hiện tại.
@@ -375,7 +402,7 @@ local function fit(inv: Types.Inventory, defs: { [string]: Types.ItemDef }, orph
 	local limit = Inventory.cellCount(inv, defs, InventoryConfig.baseCells)
 	for _, index in sortedKeys(inv.safe) do
 		local stack = inv.safe[index]
-		if index > InventoryConfig.safeCells or not Inventory.safeAllows(defs[stack.id]) then
+		if index > InventoryConfig.safeCells or not Inventory.safeAllows(defs[stack.id], stack) then
 			inv.safe[index] = nil :: any
 			table.insert(homeless, stack)
 		end
@@ -444,21 +471,25 @@ function Profile.unpackInventory(
 	end
 	-- Ngăn dùng nhanh chứa đồ thật từ hợp đồng v5. Hồ sơ cũ ghi id món (phím tắt, không phải đồ): bỏ qua.
 	local quickLimit = Inventory.quickCount(inv, defs)
+	local excess: { Stack } = {}
 	for key, stack in quick do
 		local index = slotIndex(key)
 		if usable(stack) and index and index <= quickLimit and inv.quick[index] == nil then
 			inv.quick[index] = Inventory.copyStack(stack)
+		elseif usable(stack) and index and index > quickLimit and index <= InventoryConfig.quickMax then
+			table.insert(excess, Inventory.copyStack(stack))
 		elseif type(stack) == "table" then
 			table.insert(orphans, stack)
 		end
 	end
+	settle(inv.cells, Inventory.cellCount(inv, defs, InventoryConfig.baseCells), excess, orphans)
 	fit(inv, defs, orphans)
 	return inv, orphans
 end
 
 -- Gọi một lần sau khi tải hồ sơ. Trả về true nếu lần trước người chơi thoát giữa trận (hay server
 -- sập giữa trận): tính là chết (D-010, D-035, D-063). Đồ trên người mất theo luật chết (giữ cận chiến
--- và ô an toàn), quyền nhận gói khởi đầu bật lại. Trả thêm số món đã mất.
+-- và ô an toàn), không cấp lại quà. Trả thêm số món đã mất.
 function Profile.resolveQuitInRaid(data: Data, defs: { [string]: Types.ItemDef }): (boolean, number)
 	if not data.inRaid then
 		return false, 0
@@ -490,7 +521,6 @@ function Profile.raidEnded(data: Data, outcome: "extracted" | "dead")
 		data.stats.extracted += 1
 	else
 		data.stats.died += 1
-		data.starter.claim = true -- D-012: mỗi lần chết thì quyền nhận bật lại
 	end
 end
 

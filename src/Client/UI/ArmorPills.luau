@@ -8,8 +8,10 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local HudView = require(ReplicatedStorage.Shared.Util.HudView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local Art = require(script.Parent.DevCollectibleIcons)
 local Label = require(script.Parent.Kit.Label)
 local Style = require(script.Parent.Kit.Style)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -171,12 +173,16 @@ local function makePill(parent: Instance, name: string, order: number): Pill
 		local rated = state == "ok" or state == "low" or state == "broken"
 
 		pill.BackgroundColor3 = if state == "broken" then BROKEN_FILL else WHITE
-		pill.BackgroundTransparency = if worn then 0 else 0.72
+		pill.BackgroundTransparency = if worn then 0 else 0.16
 		stroke.Transparency = if worn then 0 else 0.4
 
 		local image = if worn then view.image else view.ghost
-		icon.Visible = image ~= nil
-		icon.Image = image or ""
+		Art.equipment(
+			icon,
+			if worn then view.nameKey else nil,
+			image,
+			if name == "Head" then Hud.armorPill.ghosts.head else Hud.armorPill.ghosts.armor
+		)
 		icon.ImageColor3 = if worn then WHITE else Color3.fromRGB(120, 120, 120)
 		icon.ImageTransparency = if worn then 0 else 0.65
 
@@ -188,6 +194,7 @@ local function makePill(parent: Instance, name: string, order: number): Pill
 			local colors = gradientOf(Style.tierColors(math.clamp(tier, 1, Tokens.tierCount)))
 			badgeGradient.Color = colors
 			stripGradient.Color = colors
+			badgeNumber.setColor(if tier == 4 then WHITE else OUTLINE)
 			badgeNumber.setValue(Text.number(tier))
 		end
 
@@ -205,7 +212,7 @@ local function makePill(parent: Instance, name: string, order: number): Pill
 		plain.instance.Visible = not rated
 		if not worn then
 			plain.setKey(view.emptyKey)
-			plain.setColor(WHITE)
+			plain.setColor(Color3.fromHex(Tokens.color.frameText))
 		elseif not rated then
 			plain.setKey(view.nameKey)
 			plain.setColor(Color3.fromHex(Tokens.color.frameText))
@@ -313,11 +320,15 @@ local function makeMini(parent: Instance, name: string, order: number): Pill
 			local worn = state ~= "none"
 			local rated = state == "ok" or state == "low" or state == "broken"
 			box.BackgroundColor3 = if state == "broken" then BROKEN_FILL else WHITE
-			box.BackgroundTransparency = if worn then 0 else 0.72
+			box.BackgroundTransparency = if worn then 0 else 0.16
 			boxStroke.Transparency = if worn then 0 else 0.4
 			local image = if worn then view.image else view.ghost
-			icon.Visible = image ~= nil
-			icon.Image = image or ""
+			Art.equipment(
+				icon,
+				if worn then view.nameKey else nil,
+				image,
+				if name == "Head" then Hud.armorPill.ghosts.head else Hud.armorPill.ghosts.armor
+			)
 			icon.ImageColor3 = if worn then WHITE else Color3.fromRGB(120, 120, 120)
 			icon.ImageTransparency = if worn then 0 else 0.65
 			local tier = data.tier

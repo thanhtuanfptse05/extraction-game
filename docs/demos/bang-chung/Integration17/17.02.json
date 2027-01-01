@@ -1,0 +1,39 @@
+{
+ "beforeQuest": 0,
+ "statusK": "extracted",
+ "after": 120,
+ "extract": true,
+ "victim": {
+  "kills": 0,
+  "outcome": "dead",
+  "value": 0,
+  "duration": 6,
+  "xp": 0
+ },
+ "killer": {
+  "kills": 0,
+  "outcome": "extracted",
+  "value": 0,
+  "duration": 9,
+  "xp": 270,
+  "pvpKills": 1
+ },
+ "travel": true,
+ "final": 270,
+ "before": 0,
+ "calls": 1,
+ "mode": "pvp",
+ "hit": {
+  "dodged": false,
+  "killed": true,
+  "hit": true
+ },
+ "status": "dead",
+ "expected": 120,
+ "quest": 0,
+ "again": {
+  "dodged": false,
+  "killed": false,
+  "hit": false
+ }
+}

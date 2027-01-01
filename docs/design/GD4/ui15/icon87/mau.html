@@ -1,0 +1,93 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box}body{background:#eeebe3;color:#232733;margin:0;padding:24px;font:600 19px "Segoe UI"}header{font-size:24px;margin-bottom:18px}main,footer{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}article,aside{background:white;border:2px solid #383d47;border-radius:13px;text-align:center;box-shadow:0 3px #d3d0c8;padding:12px}article svg{display:block;margin:auto auto 6px;width:100%;height:166px}footer{grid-template-columns:repeat(6,1fr)}aside{padding:4px}aside svg{width:100px;height:70px}h4{margin:18px 0 10px;font-size:16px}span{float:right;display:flex;gap:6px}i{display:block;width:42px;height:22px;border-radius:5px;margin-top:6px}
+</style><header><span></span>Thép xám Parkerized · Gỗ sồi tự nhiên</header><main></main><h4>Ô vật phẩm · 100 px</h4><footer></footer><script>
+const colors=['565C66','747D8A','383D47','A06634','C48446','2D313A','1A1C22']
+document.querySelector('span').innerHTML=colors.map(x=>'<i style="background:#'+x+'"></i>').join('')
+const ink='#1A1C22',h='#abb3bf',d='#383D47',oak='#C48446',deep='#2D313A'
+let a='',id=0
+const grad={s:['929ba8','747D8A','565C66','383D47'],b:['5e6571','383D47','2D313A','232731'],w:['da9f60','C48446','A06634','794324'],g:['7d8591','565C66','484f59','383D47']}
+function P(path,col='s',w=3.2,edge=ink){a+='<path d="'+path+'" stroke="'+edge+'" stroke-width="'+w+'" fill="'+(grad[col]?'url(#'+col+id+')':col)+'"/>'}
+function L(path,c=deep,w=1.6){P(path,'none',w,c)}
+function R(x,y,w,t,c='s',r=2,b=2.6){a+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+t+'" rx="'+r+'" stroke-width="'+b+'" fill="'+(grad[c]?'url(#'+c+id+')':c)+'"/>'}
+function dot(x,y,r=2){a+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#383D47" stroke-width="1.1"/>';L('M'+(x-1)+' '+(y-.6)+'h1.3',h,1)}
+function ribs(x,y,n,step,dx,dy,c=deep){for(let i=0;i<n;i++){let m='M'+(x+i*step)+' '+y;L(m+'l'+dx+' '+dy,c,2);L('M'+(x+i*step+1.4)+' '+y+'l'+dx+' '+dy,'#ffffff44',1)}}
+function guard(x,y){L('M'+x+' '+y+'q0 16 10 16h13q8 0 9 -16',ink,5);L('M'+(x+13)+' '+y+'q-4 6 3 10',ink,3.5)}
+function show(name,box){
+let defs=Object.entries(grad).map(([k,c])=>'<linearGradient id="'+k+id+'" x2="0" y2="1">'+c.map((f,i)=>'<stop offset="'+[0,.23,.58,1][i]+'" stop-color="#'+f+'"/>').join('')+'</linearGradient>').join('')
+let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round"><defs>'+defs+'</defs>'+a+'</svg>'
+document.querySelector('main').insertAdjacentHTML('beforeend','<article>'+svg+name+'</article>')
+document.querySelector('footer').insertAdjacentHTML('beforeend','<aside>'+svg.replaceAll('id="','id="tiny').replaceAll('url(#','url(#tiny')+'</aside>');a='';id++}
+// AK
+P('M8 38H50L62 42L91 36V53L61 58L9 76Z','w')
+L('M15 45Q40 43 53 50L75 46M16 64L51 54Q30 48 18 51','#874d26',1.6)
+L('M15 41H47L60 46','#f2bb80',2);R(5,37,6,40,'b')
+guard(104,58)
+P('M95 58H116Q107 69 103 87L85 85Q84 80 95 58','w')
+P('M135 58L165 56Q167 87 190 108L165 126Q141 102 135 58','g')
+for(let x of [141,148,155,161])L('M'+x+' 67q4 26 20 43',deep,2.6)
+L('M164 118l19 -13',ink,3)
+R(219,40,95,11,'b');R(228,31,37,10,'g');P('M282 43L290 32V23H296V44Z','b');R(290,38,8,16,'g');L('M285 40l7 -9v9',h,1.5)
+P('M177 26H218V52H172Z','b')
+R(199,29,50,12,'w',4);R(194,41,56,16,'w',4)
+L('M201 46q13 -3 24 1t18 -1','#8f5029');L('M214 39h9m9 0h8',ink,4)
+P('M82 41L93 29H162L176 36H199V52H183V62H81Z','g')
+P('M82 41L94 28H166L180 41Z','s',2)
+L('M96 32H161',h,2);R(164,23,21,8,'b');L('M109 53L152 45h13',deep,5);L('M109 51l42 -7',h,1.4);dot(100,53);dot(174,51)
+show('AK-47','0 14 322 118')
+// M4
+R(52,36,66,14,'b')
+P('M7 36H75V49L61 57H45L12 78H6Z','b');L('M15 42H67M14 67L33 54H16Z','#69707c',2);R(4,35,7,44,'g')
+guard(114,63)
+P('M102 56L124 64L109 99L87 92L103 68Z','b');L('M93 89l9 -13','#686f79',2)
+P('M145 63L173 58L185 105L154 111Z','g')
+L('M153 76l22 -5M155 85l22 -5M157 95l21 -5M155 105l25 -5',deep,2.4);ribs(154,70,3,7,7,30)
+R(234,37,80,10,'b');R(295,35,22,14,'b');L('M302 42h10',ink,3)
+P('M225 34L243 14H247L251 42H241L240 24L234 36Z','b')
+P('M235 33L242 23L242 33Z','white',1.6);R(173,29,66,27,'b',5);ribs(181,33,10,5.6,0,18);L('M179 41h56','#6a7480',1.5)
+P('M88 33H176V65L143 70L137 62H112L88 51Z','s')
+P('M90 34L102 15H148L158 32H149L143 22H108L103 33Z','g')
+R(95,30,79,7,'g');R(133,40,34,10,'b');L('M139 43h20',h)
+L('M102 50H120L134 55H173',deep);dot(111,47);dot(129,57);R(144,54,13,5,'g',2,1.3)
+show('M4A1','0 7 323 111')
+// Glock
+R(161,27,17,15,'b')
+P('M29 43H168L161 58H98Q83 58 78 68L59 121H12L31 65Q33 56 21 55Z','b')
+P('M79 58H119L117 78H87Q76 78 79 58Z','none',5)
+L('M93 57q-7 8 2 14',ink,4)
+P('M36 66H68L53 111H22Z',d,1.6)
+for(let i=0;i<5;i++)L('M'+(38-i*2.4)+' '+(74+i*7)+'h22','#464d57',2)
+R(12,117,47,7,'b');R(32,15,10,9,'b');R(149,16,9,8,'b')
+P('M22 24L27 20H164L169 25V45H22Z','s')
+L('M26 39H166',deep,2);L('M30 24H154',h,1.7);ribs(31,26,7,4,0,10);ribs(143,26,4,4,0,10)
+R(87,21,29,9,'b',2,1.6);L('M130 51h25M53 50h15','#737b87',2);dot(80,52)
+show('Glock 17','3 9 184 124')
+// Colt
+P('M65 49Q59 30 40 34Q32 28 44 25Q65 23 71 39Z','g')
+P('M41 58L65 36L78 23H133L137 65L121 71Q86 72 73 94L53 89Z','s')
+P('M125 28H185V57H134V67H126Z','s')
+R(125,48,55,12,'g');R(174,20,8,10,'b');L('M138 36H180',h,2);L('M137 43H182',deep,2)
+P('M68 65Q49 43 35 58Q38 69 23 85Q10 104 8 135L56 137Q54 102 72 86Z','w')
+L('M17 126Q18 109 32 91T45 67M27 129Q30 111 44 93','#884d29',2);dot(48,76,4);dot(32,115)
+P('M74 76Q84 102 105 100Q124 97 120 70','none',5);L('M98 72Q89 83 101 91',ink,4)
+R(79,31,55,36,'s',6);R(90,37,36,7,'g',3,1.6);R(90,53,36,7,'b',3,1.6);L('M84 35V62M129 34V62',deep);dot(69,58)
+show('Colt Python','0 13 195 131')
+// 870
+P('M7 38L72 35L86 41L117 34V53L96 58Q87 64 82 76L63 71L7 92Z','w')
+L('M15 44Q50 39 70 48L92 45M14 73L60 57Q43 48 15 51M15 63L37 57','#915227',1.5)
+R(4,37,8,56,'b');R(154,28,162,11,'b');R(177,40,127,11,'g');R(298,38,9,16,'b');R(304,24,7,6,'b')
+P('M114 50Q126 76 148 51','none',5);L('M126 52l4 5',ink,3)
+P('M103 39L117 28H185V54H103Z','s');R(138,32,33,10,'b',3,1.5);L('M144 35H167',h);dot(112,46)
+R(190,39,70,19,'w',5);ribs(202,43,12,4,0,11,'#84512d')
+show('Remington 870','0 17 322 84')
+// MP5
+R(11,42,94,10,'b');P('M7 35H21L30 42L23 54L16 88H6Z','b');L('M10 40V78','#656d7c')
+guard(129,68)
+P('M111 59H138L118 103L97 95L114 71Z','b');L('M105 93l10 -14','#676e79',2)
+P('M157 59L178 56Q179 88 197 111L179 121Q160 97 157 59Z','g');L('M164 70Q168 96 181 112',deep,2)
+R(218,42,96,13,'b');R(291,38,8,21,'g');R(278,27,7,21,'g');R(274,24,15,8,'b')
+P('M88 39H202V58L181 63V71H153L142 66H116L89 56Z','g')
+R(85,33,117,20,'s',6);R(81,33,14,25,'b');R(102,26,25,9,'b')
+R(201,31,76,10,'g');R(141,38,38,8,'b');L('M148 40H172',h)
+P('M198 39L266 38L274 53L202 65Z','b');L('M204 43L262 42','#747D8A',2)
+dot(114,54);dot(140,59);L('M118 57l9 6','#b66645',3)
+show('MP5','0 15 321 113')</script>

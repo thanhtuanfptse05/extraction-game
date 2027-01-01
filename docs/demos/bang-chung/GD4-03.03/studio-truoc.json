@@ -1,0 +1,32 @@
+[
+  {
+    "buy": 4,
+    "sell": 2,
+    "endMoney": 498,
+    "n": 1
+  },
+  {
+    "buy": 36,
+    "sell": 18,
+    "endMoney": 482,
+    "n": 9
+  },
+  {
+    "buy": 40,
+    "sell": 20,
+    "endMoney": 480,
+    "n": 10
+  },
+  {
+    "buy": 44,
+    "sell": 22,
+    "endMoney": 478,
+    "n": 11
+  },
+  {
+    "buy": 92,
+    "sell": 46,
+    "endMoney": 454,
+    "n": 23
+  }
+]

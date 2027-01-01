@@ -66,6 +66,7 @@ local function glyphFor(icon: Light.Icon, parent: Instance): GuiObject
 	local glyph: GuiObject
 	if icon.asset then
 		local picture = Instance.new("ImageLabel")
+		picture.ScaleType = Enum.ScaleType.Fit
 		picture.Image = icon.asset
 		picture.BackgroundTransparency = 1
 		glyph = picture
@@ -74,7 +75,7 @@ local function glyphFor(icon: Light.Icon, parent: Instance): GuiObject
 		label.BackgroundTransparency = 1
 		label.Text = icon.glyph -- i18n-ignore: icon emoji tạm, không phải chữ
 		label.TextScaled = true
-		label.Font = Enum.Font.SourceSans
+		label.Font = Enum.Font.BuilderSansBold
 		glyph = label
 	end
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)

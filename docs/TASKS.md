@@ -1,11 +1,75 @@
-# Danh sách task
+# Danh sách task của Extraction Game
 
-Tuán giữ file này. Mã: S = khung, A = bản chơi thử map xám (chặng A), G = lộ trình cũ, GĐ = giai đoạn của
-[Kế hoạch triển khai cả game](ke-hoach-trien-khai.md), X = Codex, T = Tuán.
-Hôm nay đang ở đâu và làm gì tiếp: [TIEN-DO.md](TIEN-DO.md).
-Trạng thái: Chờ phiếu → Phiếu chờ duyệt → Đang làm → Chờ demo → Xong.
+**01/01/2027 · 96/97 mục tích hợp đạt.** Tuán duyệt trực tiếp 10, Codex kiểm 86 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật. [F](demos/GD4-tich-hop-F.md) đã kiểm cục bộ. [Tiến độ hiện hành](TIEN-DO.md) · [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md) · [Lịch sử từ 26/12](LICH-SU-CODEX.md) · [Bàn giao](BAN-GIAO-AI.md).
 
-## Đã xong
+Tuán giữ quyền duyệt và merge. Codex phụ trách triển khai từ 26/12. Mã GĐ chỉ giai đoạn trong kế hoạch, mã dạng 05.02 chỉ ca trong [sổ tích hợp](tasks/GD4-tich-hop.md). Một task có thể cần nhiều ca và cùng một ca có thể kiểm nhiều task. Mỗi mã trong sổ chỉ tính một lần. [Bảng tiến độ](TIEN-DO-TICH-HOP.md) giữ số đạt theo nhóm.
+
+## GĐ4–9 và đầu việc nối tiếp
+
+| Task | Kết quả đến 01/01 | Bằng chứng và phần còn lại |
+|---|---|---|
+| GĐ4-TK1–TK4 | Bốn danh mục theo PR 174. [Đồ sưu tầm](design/GD4/danh-muc/do-suu-tam.md), [tiêu hao](design/GD4/danh-muc/do-tieu-hao.md), [trang bị](design/GD4/danh-muc/trang-bi.md), [ném và cận chiến](design/GD4/danh-muc/do-nem-can-chien.md) | 03.04–08, 08.03–06, 17.03. Đối chiếu tài nguyên Dev riêng |
+| GĐ4-SÚNG-VÀO, GĐ4-SÚNG | [Model và hoạt ảnh](demos/GD4-dua-sung-vao-game.md) từ PR 176, [chỉ số và menu](tasks/GD4-chinh-sung.md) từ PR 179 và 181. Đã thử 20 khẩu, phụ kiện, Inspect, thay icon C | 02.01–08, 15.03. Còn quyền, PBR và kiểm bằng cảm ứng thật |
+| GĐ4-KINH TẾ | [Bản thử PR 180](tasks/GD4-kinh-te.md). 535 mã, 286 mã có giá NPC bán, 250 công thức và 134 danh sách tháo. Tính gói và viên dư theo CX-046 | 03.02–03, 04.01–03. Số cân bằng vẫn tạm |
+| GĐ4-TK6 | [Thiết kế các hệ thống căn cứ](design/GD4/can-cu-ban-npc.md). Các việc đã chia về 03–09. Thiết kế kho và mô phỏng hòm có kết quả riêng | 03.01–02. Cần kiểm đường chuyển đồ an toàn trước đổi sức chứa, bảng chạy và nguồn bậc 7 |
+| GĐ4.0 | Đợt 1, đợt 2, 126 món đợt 2, 359 icon, tám đồ ném. Thay danh mục demo theo CX-053 | 03.04–08, 17.03, 17.05. Kiểm nguồn, hình và thao tác từng món trước khi đóng giai đoạn |
+| GĐ4.1 | Sáu quầy bán, giỏ và NPC thu mua riêng, giữ hoặc hoàn đồ ở khay | 01.07, 04.01–03, 06.02. Kiểm lại cân bằng giá khi đổi danh mục |
+| GĐ4.2 | Chuỗi mở đầu, nhật ký J, quan hệ, trả thưởng, quà và viện trợ. Nhiệm vụ trên map có thăm dò và đặt đồ | 06.01–03, 07.01–03, 17.04. Còn kiểm P07 và nhiều máy |
+| GĐ4.3 | XP, sách, K có ba nhánh, 18 nút, kiểm hoàn điểm | 06.04–05, 17.02. Còn hiệu ứng kỹ năng |
+| GĐ4.4 | Xây 3D, sáu bàn, nâng phòng năm bậc, bản vẽ, sửa và hòm nhận | 05.01–08, 17.06. Cấp 3 Bàn Chế Tạo còn khóa, Bàn Nâng Cấp có khung |
+| GĐ4.5 | Chữa từng mục và tất cả, giường ba cấp, độ bền, hồi dần, ống tăng sức và thể lực | 08.01–06, 17.03. Đối chiếu tiếp với số cân bằng |
+| GĐ4.6 | Giao dịch hai bên, xác nhận, chênh lệch, khóa, phí, hủy và khôi phục | 09.01–03, F. Chờ DEV-03 |
+| GĐ4-MENU-DEV | [Phiếu cũ](demos/GD4-menu-dev.md) đi tới Menu DEV V2. Bốn tab và HUD nhỏ, cấp đồ, cấu hình, mô phỏng. Mở bằng F2 và H trên PC | 14.01–04, 15.03. Kiểm Dev ẩn trên máy cảm ứng thật |
+| MAP, GĐ5.1–5.4 | Hồ Marlow PR 175, Map Test 1, ba kiểu lính, ba kiểu quái, luật hòm. Đã bỏ đêm. Đã mở rộng tổ đội ba người | 07, 10, 11, 17.04. DEV-04 và DEV-05, đo trận thật và rà sàn, trần, loot |
+| GĐ6.1–6.4 | Điều khiển, HUD Precision, ping, bản đồ, ngắm, âm thanh, cài đặt. Các màn dùng chung, Inspect, 20 súng C và 86 phụ kiện C | 12, 15, 17.01. Còn máy thật, hiệu năng và âm thanh thật |
+| GĐ7.1–7.4 | Hàng chờ theo thiết bị, nhiều đội, điểm rút, đồng hồ, PvP, xác và hoàn đồ | 13, 17.02, 17.04, F. Còn trận ba đội thật, kiểm Remote và hoàn đồ liên máy chủ |
+| Cửa Hầm | Quy hoạch B, 130 model, năm cụm, vành V3, đường đi, camera, màu, mesh và bàn HTML | 16.01–04. Còn kiểm độ dễ thấy của phím F tại quán |
+| Tích hợp | A–B đã làm, C qua 17.06 còn 15.03. D–E theo từng lượt. F kiểm cục bộ. [Kết quả](BAN-GIAO-AI.md#ket-qua-f) | Xem [việc tồn đọng](TIEN-DO-TICH-HOP.md#việc-tồn-đọng) và các điều kiện dưới đây |
+| GĐ8.1–8.4 | Kế hoạch skin, kho súng, quyền lợi, vé mùa, sự kiện và rương | Chưa có nghiệm thu GĐ8. Quầy và icon có sẵn chưa xác nhận giao dịch mua |
+| GĐ9.1–9.3 | Kế hoạch thử kín, chuẩn bị dữ liệu và phát hành | Chưa phát hành. Tuán quyết định từng lần publish |
+
+## Các việc cần kiểm tiếp
+
+| Mục | Điều kiện và cách ghi kết quả |
+|---|---|
+| [15.03](demos/GD4-tich-hop-15.03.md) | Xác nhận đúng bản trên điện thoại thật. Ghi thiết bị, ảnh, EN/VI, cảm ứng, kho, khay, cả hai vòng, Gun 2 có súng, HUD, lưu và vào lại. Đây là dòng duy nhất còn chờ trong 97 mục |
+| [DEV-01](tasks/GD4-luu-ben-Dev.md) | Lưu bền và đăng nhập bằng kết nối mới, hồ sơ thử trên Dev riêng |
+| DEV-02 | Quyền và PBR [súng](demos/GD4-tich-hop-02.08.md), [359 icon](demos/GD4-tich-hop-03.06.md) và bộ C86. Ghi kết quả vào phiếu tương ứng |
+| [DEV-03](tasks/GD4-giao-dich-Dev.md) | Hai người thật, quyền giao dịch, ngắt kết nối và lấy lại đúng đồ |
+| [DEV-04](tasks/GD4-to-doi-Dev.md) | Ba người, mời, chuyển place, cứu, xem, rút và rớt mạng. Nhóm 07 cần đối chiếu dấu riêng, hủy và cảm ứng |
+| [DEV-05](tasks/GD5-hom-xac-GLB-Dev.md) | Kiểm GLB hòm xác Bản 4 trong place Dev có quyền. Bản Part đang chạy |
+| [16.02](demos/GD4-tich-hop-16.02.md) và [17.01](demos/GD4-tich-hop-17.01.md) | Nhìn phím F từ cạnh quầy, nghe ba loại âm còn thiếu và theo dõi cảnh báo tài nguyên |
+| Trước khi đóng | Xem [điều kiện từng giai đoạn](ke-hoach-trien-khai.md), các lỗi, bản dựng, phục hồi, CI, lượt chơi thật và duyệt của Tuán. Chưa có xác nhận toàn game |
+
+## Tra từng phiếu trong 17 nhóm
+
+Các liên kết dưới đây đi thẳng đến phiếu. Bấm tên nhóm để xem kết quả trước và sau, lỗi, mốc phục hồi và người kiểm. Thứ tự là thứ tự đã ghép.
+
+| Nhóm và kết quả | Phiếu kiểm |
+|---|---|
+| [01 · Nền game và dữ liệu](tasks/GD4-tich-hop.md#nhom-01) · 7/7 | [01.01 Hồ sơ](demos/GD4-tich-hop-01.01.md) · [01.02 Giao dịch](demos/GD4-tich-hop-01.02.md) · [01.03 Gói khởi đầu](demos/GD4-tich-hop-01.03.md) · [01.04 Kho và phòng](demos/GD4-tich-hop-01.04.md) · [01.05 Túi đồ](demos/GD4-tich-hop-01.05.md) · [01.06 Lục đồ](demos/GD4-tich-hop-01.06.md) · [01.07 Hủy và bán](demos/GD4-tich-hop-01.07.md) |
+| [02 · Chiến đấu và súng](tasks/GD4-tich-hop.md#nhom-02) · 8/8 | [02.01 20 khẩu súng](demos/GD4-tich-hop-02.01.md) · [02.02 Phụ kiện](demos/GD4-tich-hop-02.02.md) · [02.03 Chỉnh súng](demos/GD4-tich-hop-02.03.md) · [02.04 Thao tác súng](demos/GD4-tich-hop-02.04.md) · [02.05 Giáp và đạn](demos/GD4-tich-hop-02.05.md) · [02.06 Di chuyển](demos/GD4-tich-hop-02.06.md) · [02.07 Thương tích](demos/GD4-tich-hop-02.07.md) · [02.08 Tài nguyên](demos/GD4-tich-hop-02.08.md) |
+| [03 · Vật phẩm và kinh tế](tasks/GD4-tich-hop.md#nhom-03) · 8/8 | [03.01 Thiết kế kho](demos/GD4-tich-hop-03.01.md) · [03.02 Bảng hòm](demos/GD4-tich-hop-03.02.md) · [03.03 Giá thử](demos/GD4-tich-hop-03.03.md) · [03.04 Đợt 1](demos/GD4-tich-hop-03.04.md) · [03.05 Đợt 2](demos/GD4-tich-hop-03.05.md) · [03.06 359 icon](demos/GD4-tich-hop-03.06.md) · [03.07 Đồ ném](demos/GD4-tich-hop-03.07.md) · [03.08 Ban ngày](demos/GD4-tich-hop-03.08.md) |
+| [04 · Quầy NPC](tasks/GD4-tich-hop.md#nhom-04) · 3/3 | [04.01 Sáu quầy bán](demos/GD4-tich-hop-04.01.md) · [04.02 Giỏ mua](demos/GD4-tich-hop-04.02.md) · [04.03 NPC thu mua](demos/GD4-tich-hop-04.03.md) |
+| [05 · Phòng và chế tạo](tasks/GD4-tich-hop.md#nhom-05) · 8/8 | [05.01 Xây dựng 3D](demos/GD4-tich-hop-05.01.md) · [05.02 Sáu bàn chế](demos/GD4-tich-hop-05.02.md) · [05.03 Nâng bàn](demos/GD4-tich-hop-05.03.md) · [05.04 Nâng phòng](demos/GD4-tich-hop-05.04.md) · [05.05 Bản vẽ](demos/GD4-tich-hop-05.05.md) · [05.06 Sửa đồ](demos/GD4-tich-hop-05.06.md) · [05.07 Bàn nâng cấp](demos/GD4-tich-hop-05.07.md) · [05.08 Hòm nhận đồ](demos/GD4-tich-hop-05.08.md) |
+| [06 · Nhiệm vụ và tiến trình](tasks/GD4-tich-hop.md#nhom-06) · 5/5 | [06.01 Nhật ký J](demos/GD4-tich-hop-06.01.md) · [06.02 Quan hệ NPC](demos/GD4-tich-hop-06.02.md) · [06.03 Trả thưởng](demos/GD4-tich-hop-06.03.md) · [06.04 Nguồn XP](demos/GD4-tich-hop-06.04.md) · [06.05 Kỹ năng K](demos/GD4-tich-hop-06.05.md) |
+| [08 · Y tế và tiêu hao](tasks/GD4-tich-hop.md#nhom-08) · 6/6 | [08.01 NPC y tế](demos/GD4-tich-hop-08.01.md) · [08.02 Giường](demos/GD4-tich-hop-08.02.md) · [08.03 Độ bền thuốc](demos/GD4-tich-hop-08.03.md) · [08.04 Hồi dần](demos/GD4-tich-hop-08.04.md) · [08.05 Ống tăng sức](demos/GD4-tich-hop-08.05.md) · [08.06 Thể lực](demos/GD4-tich-hop-08.06.md) |
+| [09 · Quán rượu](tasks/GD4-tich-hop.md#nhom-09) · 3/3 | [09.01 Bày sạp](demos/GD4-tich-hop-09.01.md) · [09.02 Chênh lệch](demos/GD4-tich-hop-09.02.md) · [09.03 Chốt giao dịch](demos/GD4-tich-hop-09.03.md) |
+| [10 · PvE và Hồ Marlow](tasks/GD4-tich-hop.md#nhom-10) · 8/8 | [10.01 Tổ đội](demos/GD4-tich-hop-10.01.md) · [10.02 Vào trận](demos/GD4-tich-hop-10.02.md) · [10.03 Bản đồ](demos/GD4-tich-hop-10.03.md) · [10.04 Gục và cứu](demos/GD4-tich-hop-10.04.md) · [10.05 Ba người](demos/GD4-tich-hop-10.05.md) · [10.06 Theo dõi](demos/GD4-tich-hop-10.06.md) · [10.07 Rút thành công](demos/GD4-tich-hop-10.07.md) · [10.08 Chết hoặc thoát](demos/GD4-tich-hop-10.08.md) |
+| [07 · Nhiệm vụ trên bản đồ](tasks/GD4-tich-hop.md#nhom-07) · 3/3 | [07.01 Thăm dò](demos/GD4-tich-hop-07.01.md) · [07.02 Đặt đồ](demos/GD4-tich-hop-07.02.md) · [07.03 Đồ nhiệm vụ](demos/GD4-tich-hop-07.03.md) |
+| [11 · Kẻ địch và hòm xác](tasks/GD4-tich-hop.md#nhom-11) · 5/5 | [11.01 Ba loại lính](demos/GD4-tich-hop-11.01.md) · [11.02 Ba loại quái](demos/GD4-tich-hop-11.02.md) · [11.03 Vỏ thân](demos/GD4-tich-hop-11.03.md) · [11.04 Phản ứng](demos/GD4-tich-hop-11.04.md) · [11.05 Hòm xác PvE](demos/GD4-tich-hop-11.05.md) |
+| [12 · HUD, điều khiển và âm thanh](tasks/GD4-tich-hop.md#nhom-12) · 8/8 | [12.01 Hướng trúng đạn](demos/GD4-tich-hop-12.01.md) · [12.02 Số sát thương](demos/GD4-tich-hop-12.02.md) · [12.03 Ping Z](demos/GD4-tich-hop-12.03.md) · [12.04 La bàn âm thanh](demos/GD4-tich-hop-12.04.md) · [12.05 Hỗ trợ ngắm](demos/GD4-tich-hop-12.05.md) · [12.06 Cài đặt O](demos/GD4-tich-hop-12.06.md) · [12.07 Bốn kênh âm](demos/GD4-tich-hop-12.07.md) · [12.08 Tai nghe](demos/GD4-tich-hop-12.08.md) |
+| [13 · PvP](tasks/GD4-tich-hop.md#nhom-13) · 8/8 | [13.01 Hàng chờ](demos/GD4-tich-hop-13.01.md) · [13.02 Sẵn sàng](demos/GD4-tich-hop-13.02.md) · [13.03 Điểm vào và rút](demos/GD4-tich-hop-13.03.md) · [13.04 Đồng hồ](demos/GD4-tich-hop-13.04.md) · [13.05 Chiến đấu](demos/GD4-tich-hop-13.05.md) · [13.06 Ẩn thông tin](demos/GD4-tich-hop-13.06.md) · [13.07 Xác và thống kê](demos/GD4-tich-hop-13.07.md) · [13.08 Hoàn đồ](demos/GD4-tich-hop-13.08.md) |
+| [14 · Menu DEV V2](tasks/GD4-tich-hop.md#nhom-14) · 4/4 | [14.01 F2 và H](demos/GD4-tich-hop-14.01.md) · [14.02 Cấp đồ](demos/GD4-tich-hop-14.02.md) · [14.03 Cấu hình](demos/GD4-tich-hop-14.03.md) · [14.04 Mô phỏng](demos/GD4-tich-hop-14.04.md) |
+| [15 · Giao diện chung](tasks/GD4-tich-hop.md#nhom-15) · 2/3 | [15.01 Các màn hình](demos/GD4-tich-hop-15.01.md) · [15.02 Nút và khung](demos/GD4-tich-hop-15.02.md) · [15.03 Thiết bị và ngôn ngữ](demos/GD4-tich-hop-15.03.md) |
+| [16 · Căn cứ Cửa Hầm](tasks/GD4-tich-hop.md#nhom-16) · 4/4 | [16.01 Quy hoạch](demos/GD4-tich-hop-16.01.md) · [16.02 Cụm công trình](demos/GD4-tich-hop-16.02.md) · [16.03 Vành căn cứ](demos/GD4-tich-hop-16.03.md) · [16.04 Màu và mesh](demos/GD4-tich-hop-16.04.md) |
+| [17 · Kiểm tra sau khi nối các nhánh](tasks/GD4-tich-hop.md#nhom-17) · 6/6 | [17.01 Tai nghe và HUD](demos/GD4-tich-hop-17.01.md) · [17.02 PvP và tiến trình](demos/GD4-tich-hop-17.02.md) · [17.03 Danh mục và tiêu hao](demos/GD4-tich-hop-17.03.md) · [17.04 Bản đồ chung](demos/GD4-tich-hop-17.04.md) · [17.05 Hồ sơ cũ](demos/GD4-tich-hop-17.05.md) · [17.06 Vòng chơi đầy đủ](demos/GD4-tich-hop-17.06.md) |
+
+## Hồ sơ các giai đoạn trước khi Codex tiếp quản
+
+Giữ trạng thái, vai trò và mã gốc S, A, G, GĐ, X, T ở thời điểm ghi để đối chiếu. Các ca từng chờ thử lại được theo dõi trong sổ tích hợp và các mục Dev ở trên.
+
+### Đã xong
 
 | Mã | Việc | Ai | Trạng thái | Phiếu / brief |
 |---|---|---|---|---|
@@ -22,7 +86,7 @@ Trạng thái: Chờ phiếu → Phiếu chờ duyệt → Đang làm → Chờ 
 | G2.1 | Nền lưu dữ liệu (ProfileStore, khóa phiên, kho Dev riêng) | Claude | Xong (PR 12); lưu thật đã thử trong GĐ0 | docs/demos/G2.1-nen-luu-du-lieu.md |
 | X1 | Dựng hình khối súng trường mẫu | Codex | Dừng (PR 18 đóng, không merge; súng dựng lại hết ở GĐ4) | docs/tasks/X1-wpn-rifle-sample.md |
 
-## GĐ0. Dọn nền (Tuán bảo bắt đầu 19/12, xong 19/12)
+### GĐ0. Dọn nền (Tuán bảo bắt đầu 19/12, xong 19/12)
 
 Phiếu giai đoạn: docs/demos/GD0-don-nen.md. Ba luồng Claude làm song song.
 
@@ -36,7 +100,7 @@ Phiếu giai đoạn: docs/demos/GD0-don-nen.md. Ba luồng Claude làm song son
 | GĐ0.6 | Bộ khung UI mẫu C thành Theme và mảnh dùng chung | Dựng bộ khung UI mẫu C | Xong (PR 33) | docs/demos/GD0.6-bo-khung-ui.md |
 | T-GĐ0 | Tạo game Dev riêng tư có hai place, bật API Services | Tuán | Xong (game Extraction Dev) | docs/places.md |
 
-## GĐ1. Vật phẩm và chiến đấu đầy đủ (bắt đầu 19/12, vào main 22/12)
+### GĐ1. Vật phẩm và chiến đấu đầy đủ (bắt đầu 19/12, vào main 22/12)
 
 Phiếu giai đoạn: docs/demos/GD1-vat-pham-chien-dau.md. Năm luồng Claude làm song song; chia việc: `/mnt/project-files/trien-khai/GD1/GD1-chia-viec.md`.
 
@@ -52,7 +116,7 @@ Phiếu giai đoạn: docs/demos/GD1-vat-pham-chien-dau.md. Năm luồng Claude 
 | GĐ1.7 | Đưa ~50 model có sẵn vào game | GĐ1 đưa model vào game | Xong, vào main 22/12 (PR 82) | docs/demos/GD1.7-dua-model-vao-game.md |
 | T-GĐ1 | Tạo khóa Open Cloud để tải model lên (luồng model gửi từng bước) | Tuán | Chờ | |
 
-## GĐ2. Căn cứ, phòng riêng, kho (Tuán duyệt 22/12)
+### GĐ2. Căn cứ, phòng riêng, kho (Tuán duyệt 22/12)
 
 Phiếu giai đoạn: docs/demos/GD2-can-cu-phong-kho.md. Ba luồng Claude; chia việc: `/mnt/project-files/trien-khai/GD2/GD2-chia-viec.md`.
 
@@ -70,7 +134,7 @@ Phiếu giai đoạn: docs/demos/GD2-can-cu-phong-kho.md. Ba luồng Claude; chi
 | GĐ2.9 | Điều khiển cảm ứng trên điện thoại (D-097, bản vẽ 9b, 9d) | GĐ2 phòng riêng và rương kho | Xong | PR 110 (GD2.9-dieu-khien-cam-ung.md) |
 | GĐ2.10 | Nút hủy khi đang dùng đồ, bản đồ toàn màn (D-098, bản vẽ 9e đến 9g) | GĐ2 căn cứ và vòng trận | Xong | PR 112, 116, 118, 120 đến 124 (GD2.10-huy-va-ban-do.md) |
 
-## GĐ3. Tổ chức trận PvE (Tuán duyệt và chốt bản yêu cầu 23/12)
+### GĐ3. Tổ chức trận PvE (Tuán duyệt và chốt bản yêu cầu 23/12)
 
 Phiếu giai đoạn: docs/demos/GD3-to-chuc-tran-pve.md. Ba luồng Claude mới; chia việc: `/mnt/project-files/trien-khai/GD3/GD3-chia-viec.md`.
 
@@ -92,21 +156,3 @@ Phiếu giai đoạn: docs/demos/GD3-to-chuc-tran-pve.md. Ba luồng Claude mớ
 | GĐ3.13 | Sửa các lỗi nhỏ còn mở từ lượt rà soát code | Điều phối GĐ3 | Xong (Studio) | PR 169 (GD3.13-loi-nho-con-mo.md) |
 
 Game Dev riêng tư chạy main 0da55b7 (GĐ3.0 đến GĐ3.13) từ 00:15 ngày 24/12/2026. Còn lại của GĐ3: Tuán chơi thử hai tài khoản.
-
-## GĐ4. Hệ item thật, kinh tế và tiến trình (Tuán xác nhận phạm vi 24/12)
-
-Bản yêu cầu: docs/design/GD4/ban-yeu-cau.md. Thiết kế và duyệt hết rồi mới code; riêng phần súng Tuán cho làm trước.
-
-| Mã | Việc | Ai | Trạng thái | Phiếu / brief |
-|---|---|---|---|---|
-| GĐ4-TK1 | Đồ sưu tầm, vật liệu, tiền: danh mục, icon, model | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/do-suu-tam.md |
-| GĐ4-TK2 | Đồ tiêu hao: danh mục, icon, model, hoạt ảnh | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/do-tieu-hao.md |
-| GĐ4-TK3 | Trang bị: giáp, mũ, balo, túi đeo ngực, đồ sửa | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/trang-bi.md |
-| GĐ4-TK4 | Đồ ném và cận chiến | Claude | Đã duyệt, vào main (PR 174) | docs/design/GD4/danh-muc/do-nem-can-chien.md |
-| GĐ4-SÚNG-VÀO | 20 khẩu súng, phụ kiện: model, hoạt ảnh, đưa vào Roblox | Claude | Vào main (PR 176), chờ chạy thử | docs/demos/GD4-dua-sung-vao-game.md |
-| GĐ4-SÚNG | Chỉ số súng, phụ kiện, menu chỉnh súng | Codex hoặc Claude | Vào main (PR 179, 181), menu mở được; chờ thử bắn | docs/tasks/GD4-chinh-sung.md |
-| GĐ4-KINH TẾ | Giá trị, hàng NPC, công thức chế, đồ tháo ra | Claude | Bản thử đã duyệt, vào main (PR 180) | docs/tasks/GD4-kinh-te.md |
-| GĐ4-MENU-DEV | Menu dev chung: phần Đồ vật và Kinh tế | Chưa giao | Bản vẽ đã duyệt, phiếu chờ duyệt | docs/demos/GD4-menu-dev.md |
-| GĐ4-TK6 | Rương kho, tỷ lệ hòm, nguồn đồ cấp 7, nhiệm vụ, nâng cấp bàn, kỹ năng, khu y tế, quán rượu | Chưa giao | Chưa thiết kế | docs/design/GD4/can-cu-ban-npc.md |
-| GĐ4.0 đến GĐ4.6 | Code GĐ4 | Chưa giao | Chờ thiết kế GĐ4 duyệt hết | docs/ke-hoach-trien-khai.md |
-| MAP | Làm lại map Hồ Marlow và hòm loot (làm sớm cho GĐ5) | Claude | Vào main (PR 175); chưa bật ở game Dev | |

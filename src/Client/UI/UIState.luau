@@ -22,6 +22,10 @@ function UIState.set(name: string, value: boolean)
 end
 
 -- Có màn nào đang mở cần chuột không.
+function UIState.isOpen(name: string): boolean
+	return open[name] == true
+end
+
 function UIState.anyOpen(): boolean
 	return next(open) ~= nil
 end

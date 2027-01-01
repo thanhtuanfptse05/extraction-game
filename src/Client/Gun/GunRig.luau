@@ -19,6 +19,7 @@ type Arm = {
 }
 type Leg = { hip: Joint, knee: Joint, ankle: Joint }
 export type Rig = {
+	classic: false,
 	character: Model,
 	root: BasePart,
 	base: Joint,
@@ -31,6 +32,7 @@ export type Rig = {
 	height: number, -- chân dài gấp bao nhiêu lần khung chuẩn
 }
 export type Options = {
+	inspecting: boolean?,
 	pitch: number, -- ngẩng (dương), radian: thân trên chịu một nửa, súng và đầu chịu nửa còn lại
 	lift: number, -- HumanoidRootPart đang bị hạ bấy nhiêu stud (ngồi)
 	turn: number, -- hông và chân xoay về hướng đi, radian
@@ -103,6 +105,7 @@ function GunRig.new(character: Model): Rig?
 	local shin = rightLeg.ankle.c0.Position - rightLeg.knee.c1.Position
 	local thigh = rightLeg.knee.c0.Position - rightLeg.hip.c1.Position
 	return {
+		classic = false,
 		character = character,
 		root = root,
 		base = base,
@@ -140,12 +143,12 @@ local function basis(first: Vector3, second: Vector3): CFrame
 end
 
 -- Tay hai đoạn: đưa cổ tay tới `target`, khuỷu nhô về phía `pole` (pole ngắn hơn STRAIGHT: khuỷu duỗi quá thẳng).
-local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3, hand: CFrame)
+local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3, hand: CFrame, limit: boolean?): CFrame
 	local shoulder = torso * limb.shoulder.c0.Position
 	local toward = target - shoulder
 	local distance = toward.Magnitude
 	if distance < 1e-3 then
-		return
+		return hand.Rotation
 	end
 	local upper, lower = limb.upper, limb.lower
 	local side = upper.X + lower.X
@@ -154,6 +157,9 @@ local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3
 	local lean = math.atan2(lower.Z, -lower.Y)
 	local longest = math.sqrt(side * side + (a + b) ^ 2) - 0.003
 	local shortest = math.sqrt(side * side + (a - b) ^ 2) + 0.02
+	if a < 0.001 or b < 0.001 or shortest >= longest then
+		return hand.Rotation
+	end
 	local reach = math.clamp(distance, shortest, longest)
 	local open = math.acos(math.clamp((reach * reach - side * side - a * a - b * b) / (2 * a * b), -1, 1))
 	local bend = (if pole.Magnitude < GunClip.STRAIGHT then -open else open) + lean
@@ -167,11 +173,28 @@ local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3
 		out = torso:VectorToWorldSpace(Vector3.new(0, -1, 0.3))
 		out -= direction * out:Dot(direction)
 	end
+	if out.Magnitude < 1e-3 then
+		out = direction:Cross(if math.abs(direction.X) < 0.9 then Vector3.xAxis else Vector3.yAxis)
+	end
 	local upperTurn = basis(direction, out.Unit) * basis(whole, across):Inverse()
 	local lowerTurn = upperTurn * hinge
 	turnTo(limb.shoulder, torso, upperTurn)
 	turnTo(limb.elbow, upperTurn, lowerTurn)
-	turnTo(limb.wrist, lowerTurn, hand)
+	local palm = hand.Rotation
+	if limit then
+		-- Limit swing while keeping the twist around the forearm.
+		local dot = math.clamp(lowerTurn.UpVector:Dot(palm.UpVector), -1, 1)
+		local angle = math.acos(dot)
+		local maxAngle = math.rad(35)
+		if angle > maxAngle then
+			local axis = palm.UpVector:Cross(lowerTurn.UpVector)
+			palm = if axis.Magnitude > 0.001
+				then CFrame.fromAxisAngle(axis.Unit, angle - maxAngle) * palm
+				else lowerTurn.Rotation
+		end
+	end
+	turnTo(limb.wrist, lowerTurn, palm)
+	return palm
 end
 
 -- Đặt cả người theo hai lớp rãnh. `grip` là Motor6D nối bàn tay phải với súng (nil thì bỏ qua).
@@ -206,10 +229,30 @@ function GunRig.apply(rig: Rig, lower: Poses, upper: Poses, options: Options, gr
 	local right = gun * rightHand
 	local left = gun * GunModels.poseCFrame(upper.HL, 1)
 	local er, el = upper.ER, upper.EL
-	solveArm(rig.right, torso, right * rig.right.wrist.c1.Position, gunTurn * Vector3.new(er.x, er.y, er.z), right)
-	solveArm(rig.left, torso, left * rig.left.wrist.c1.Position, gunTurn * Vector3.new(el.x, el.y, el.z), left)
+	local palm = solveArm(
+		rig.right,
+		torso,
+		right * rig.right.wrist.c1.Position,
+		gunTurn * Vector3.new(er.x, er.y, er.z),
+		right,
+		options.inspecting
+	)
+	solveArm(
+		rig.left,
+		torso,
+		left * rig.left.wrist.c1.Position,
+		gunTurn * Vector3.new(el.x, el.y, el.z),
+		left,
+		options.inspecting
+	)
 	if grip then
-		grip.Transform = grip.C0:Inverse() * rightHand:Inverse() * grip.C1
+		local contact = rightHand:Inverse()
+		if options.inspecting then
+			-- Counter-rotate around the wrist, so the weapon keeps its authored pose.
+			local pivot = rig.right.wrist.c1.Position
+			contact = (CFrame.new(right * pivot) * palm * CFrame.new(-pivot)):ToObjectSpace(gun)
+		end
+		grip.Transform = grip.C0:Inverse() * contact * grip.C1
 	end
 end
 
@@ -234,4 +277,43 @@ function GunRig.release(rig: Rig, grip: Motor6D?)
 	end
 end
 
+export type Arms = { right: Arm, left: Arm, reach: number }
+function GunRig.arms(character: Model): Arms?
+	local right, left = arm(character, "Right"), arm(character, "Left")
+	if not right or not left then
+		return nil
+	end
+	for _, jointArm in { right, left } do
+		if math.abs(jointArm.upper.Y) < 0.01 or math.abs(jointArm.lower.Y) < 0.01 then
+			return nil
+		end
+	end
+	return {
+		right = right,
+		left = left,
+		reach = math.clamp((math.abs(right.upper.Y) + math.abs(right.lower.Y)) / ARM, 0.6, 1.6),
+	}
+end
+function GunRig.poseHands(rig: Arms, torso: CFrame, right: CFrame, left: CFrame)
+	for side, limb in { [1] = rig.right, [-1] = rig.left } do
+		local hand = if side == 1 then right else left
+		solveArm(
+			limb,
+			torso,
+			hand * limb.wrist.c1.Position,
+			torso:VectorToWorldSpace(Vector3.new(side * 0.48, -0.78, 0.22)),
+			hand,
+			true
+		)
+	end
+end
+function GunRig.releaseHands(rig: Arms)
+	for _, limb in { rig.right, rig.left } do
+		for _, jointInfo in { limb.shoulder, limb.elbow, limb.wrist } do
+			if jointInfo.object.Parent then
+				jointInfo.object.Transform = CFrame.identity
+			end
+		end
+	end
+end
 return GunRig

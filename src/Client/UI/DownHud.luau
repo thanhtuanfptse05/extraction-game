@@ -302,17 +302,18 @@ function DownHud.create(parent: Instance): Hud
 	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.DisplayOrder = 13
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	Scale.attach(gui)
+	local downScale = Scale.attach(gui)
 
 	-- Cột giữa mép trên: bảng của người gục, thanh bỏ cuộc.
 	local column = Instance.new("Frame")
 	column.Name = "DownColumn"
 	column.AnchorPoint = Vector2.new(0.5, 0)
 	local function placeColumn()
-		local top = if touch then 40 else 56
+		local top = math.ceil(50 / math.max(0.1, downScale.Scale))
 		ChatSpace.below(gui, column, top)
 	end
 	placeColumn()
+	downScale:GetPropertyChangedSignal("Scale"):Connect(placeColumn)
 	ChatSpace.onChanged(placeColumn)
 	column.Size = UDim2.fromOffset(0, 0)
 	column.AutomaticSize = Enum.AutomaticSize.XY

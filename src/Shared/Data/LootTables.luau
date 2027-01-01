@@ -11,7 +11,7 @@ local GROUPS: { [string]: { string } } = {
 	rank1 = { "item_usb_drive", "item_parts", "item_hard_drive" },
 	rank2 = { "item_old_watch", "item_smartphone", "item_camera" },
 	rank3 = { "item_tablet", "item_gold_ring", "item_laptop", "item_antique_vase" },
-	rank4 = { "item_gold_watch", "item_gold_necklace", "item_gemstone", "item_gold_bar" },
+	rank4 = { "item_gd4_mn25", "item_gold_necklace", "item_gd4_mn29", "item_gd4_mn28" },
 	material = {
 		"item_scrap_metal",
 		"item_fabric",
@@ -79,7 +79,7 @@ local list: { Types.LootTable } = {
 		},
 	},
 	{
-		-- D-009: xác quái có thịt, da, xương, răng.
+		-- D-009: xác quái có thịt, da, xương, răng (TẠM).
 		id = "loot_monster_corpse",
 		rolls = { min = 1, max = 2 },
 		entries = {
@@ -87,6 +87,43 @@ local list: { Types.LootTable } = {
 			{ item = "item_hide", weight = 2, min = 1, max = 1 },
 			{ item = "item_bone", weight = 2, min = 1, max = 1 },
 			{ item = "item_teeth", weight = 1, min = 1, max = 1 },
+		},
+	},
+	{
+		-- Tầng tinh anh: xác lính hạng nặng (TẠM, CX-024: cân bằng lại sau khi nối đủ item thật).
+		id = "loot_soldier_elite_corpse",
+		rolls = { min = 2, max = 3 },
+		entries = {
+			{ item = "item_old_watch", weight = 3, min = 1, max = 1 },
+			{ item = "item_smartphone", weight = 2, min = 1, max = 1 },
+			{ item = "item_camera", weight = 2, min = 1, max = 1 },
+			{ item = "item_tablet", weight = 1, min = 1, max = 1 },
+			{ item = "item_cash_bundle", weight = 2, min = 1, max = 2 },
+		},
+	},
+	{
+		-- Tầng đầu đàn: xác thú săn đầu đàn (TẠM, CX-024).
+		id = "loot_monster_alpha_corpse",
+		rolls = { min = 2, max = 3 },
+		entries = {
+			{ item = "item_hide", weight = 3, min = 1, max = 1 },
+			{ item = "item_teeth", weight = 3, min = 1, max = 1 },
+			{ item = "item_gold_ring", weight = 1, min = 1, max = 1 },
+			{ item = "item_meat", weight = 2, min = 1, max = 1 },
+		},
+	},
+	{
+		-- Khung chờ Trùm (TẠM, CX-024: thiết kế Trùm & nối bản vẽ/sách XP thật sau).
+		id = "loot_boss_corpse",
+		rolls = { min = 2, max = 4 },
+		guaranteed = {
+			{ item = "item_gold_watch", count = 1 },
+		},
+		entries = {
+			{ item = "item_tablet", weight = 3, min = 1, max = 1 },
+			{ item = "item_laptop", weight = 2, min = 1, max = 1 },
+			{ item = "item_gold_necklace", weight = 2, min = 1, max = 1 },
+			{ item = "item_cash_bundle", weight = 3, min = 1, max = 3 },
 		},
 	},
 }

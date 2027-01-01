@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho đồ · A / B / C</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#1a202b;--line:#141923;--gold:#ffcd55;--tile:white;--fg:#161921;--slot:96px;--gap:8px;--pad:15px}
+body{margin:0;background:#1e2531;color:#f8f8f5;font:700 16px/1.16 "Segoe UI",Arial,sans-serif}
+nav,nav div,header,.info,.line,.row,footer{display:flex;align-items:center}
+nav{background:#111721;padding:8px 16px;gap:14px;justify-content:center;flex-wrap:wrap;min-height:56px;position:relative;z-index:2}
+nav div{gap:4px}
+button{font:inherit;color:#e8ebf3;cursor:pointer;border:1px solid #495466;background:#2a3342;border-radius:6px;padding:8px 13px;line-height:1.1}
+button[aria-pressed=true]{background:var(--gold);color:#201b10;border-color:#ffd869;box-shadow:inset 0 -3px #de9d30}
+button:hover{filter:brightness(1.12)}
+button:focus-visible{outline:3px solid #84cdff;outline-offset:2px}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,#3e495c,#202732 80%);height:calc(100dvh - var(--bar,56px))}
+main:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff04 25%,transparent 25% 72%,#0d111807 72%)}
+article{display:flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));gap:16px;width:max-content}
+section{position:relative;flex:none;filter:drop-shadow(0px 5px 2px #10151c75)}
+section:before,section:after{content:"";position:absolute;inset:0;clip-path:polygon(0 13px,13px 0,49% 0,calc(49% + 11px) 10px,calc(100% - 13px) 10px,100% 23px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));background:#11151e;z-index:-2}
+section:after{inset:2px 2px 4px;background:#2d3542;z-index:-1}
+header{height:62px;padding:8px 19px 0;gap:12px;position:relative;font-size:23px;letter-spacing:-.4px}
+header:after{content:"";position:absolute;right:22px;top:6px;height:6px;width:75px;background:repeating-linear-gradient(-50deg,#ffbf35 0 5px,#161c25 5px 9px);border-inline:4px solid #181e29;transform:skewX(-26deg)}
+header b{background:var(--gold);border:2px solid #11151f;box-shadow:inset 0 -3px #e39f2f,0 2px #191e27;border-radius:7px;color:#151a24;display:grid;place-items:center;width:36px;height:35px;padding-bottom:3px;font-size:22px;font-weight:900}
+header small{font-size:14px;color:#c6cdd8;letter-spacing:0;margin-left:auto}
+.inner{margin:0 7px 10px;padding:var(--pad);border-radius:9px;border:2px solid var(--line);background-color:#f5f3ec;background-image:radial-gradient(#e8e5dc .8px,transparent 1px);background-size:7px 7px;box-shadow:inset 0 -4px #c9c7bd,inset 0 2px white;color:#151923}
+.bag{display:grid;grid-template-columns:repeat(4,var(--slot));gap:var(--gap)}
+.slot{width:var(--slot);height:var(--slot);background:var(--tile);border:2px solid var(--line);border-radius:calc(var(--slot)*.10);position:relative;box-shadow:0 2px 3px #181c2636;display:grid;place-items:center;overflow:hidden;color:var(--fg)}
+.slot img{position:absolute;width:94%;height:94%;object-fit:contain;user-select:none;pointer-events:none}
+.slot.gun{cursor:zoom-in}
+.slot.gun:hover{outline:3px solid #f2803b;outline-offset:-3px}
+.slot.gun img{width:97%;height:auto;max-width:none}
+.slot span{position:absolute;font-size:calc(var(--slot)*.208);bottom:4%;right:8%;font-weight:800;letter-spacing:-.3px;line-height:1.1;font-variant-numeric:tabular-nums}
+.slot.gun:not(.wide) img{top:38%;transform:translateY(-50%)}
+.slot.gun:not(.wide) span{right:0;text-align:center;width:100%}
+.slot.qty:not(.gun) img{width:75%;height:68%;top:3%}
+.slot i{position:absolute;bottom:3px;left:6%;right:6%;height:4px;border-radius:10px}
+.slot:has(i) img{height:86%;top:3%}
+.info{margin:13px 0 7px;justify-content:space-between;font-size:17px;letter-spacing:-.2px}
+.info small{font-size:14px;color:#5d6066}
+.wides{display:grid;grid-template-columns:repeat(2,220px);gap:9px}
+.slot.wide{width:220px;height:90px;border-radius:8px}
+.slot.wide img{left:6px;top:46%;transform:translateY(-50%);width:157px;height:auto}
+.slot.wide.glock_17 img{width:122px;left:14px;top:49%}
+.slot.wide span{bottom:5px;right:7px;font-size:16px}
+.comp .bag{justify-content:space-between;gap:10px 0}
+.comp .inner{padding:12px}
+.comp .slot:not(.wide){justify-self:center}
+.dark{--tile:#343d50;--fg:#fff}
+.dark .inner{background-color:#242b38;background-image:none;color:#fff;box-shadow:inset 0 -4px #1b1f2a,inset 0 2px #465366}
+.dark .info small,.dark .caption{color:#c7cdd9}
+.dark .slot{border-color:#161a23}
+.dark .slot span{color:white}
+.caption{color:#626873;font-size:14px;line-height:1.3}
+.zoom .inner{display:grid;gap:9px}
+.zoom .slot{width:406px;height:149px;border-radius:9px;cursor:default}
+.zoom .slot.gun img{width:354px;top:50%;height:auto}
+.zoom .slot.glock_17 img{width:218px}
+.zoom .caption{font-size:16px;letter-spacing:.1px}
+.full .inner{height:calc(4 * var(--slot) + 3 * var(--gap) + 2 * var(--pad) + 4px)}
+.full .wides{grid-template-columns:220px;margin:9px 0}
+.full .line{gap:11px}
+.full .info{margin-top:0}
+.full .equipment{display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.full .equipment .line .slot{height:100px;width:100px}
+.full .weight{width:100%}
+.meter{height:13px;border-radius:7px;background:#d8d5cb;border:2px solid var(--line);overflow:hidden;margin:8px 0 6px}
+.meter:before{display:block;content:"";width:61%;height:100%;background:#f5b434;border-right:1px solid #a76e08;box-shadow:inset 0 2px #ffd965}
+.full.small .equipment .line .slot{width:62px;height:62px}
+.full.small .equipment .line{gap:15px}
+.full.small .wides{grid-template-columns:163px;gap:5px;margin:4px 0}
+.full.small .slot.wide{width:163px;height:62px}
+.full.small .slot.wide img{width:114px}
+.full.small .slot.wide span{font-size:12px}
+.full.small .info{font-size:13px;margin:0}
+.full.small .meter{height:10px;margin:4px 0}
+.small{--slot:62px;--gap:6px;--pad:9px}
+.small header{height:46px;font-size:18px;gap:8px;padding:7px 13px 0}
+.small header b{width:25px;height:25px;font-size:16px;border-radius:5px}
+.small header small{font-size:12px}
+.small .slot span{font-size:13px}
+.small.comp .wides{display:none}
+.small.comp .info{margin:0 0 9px}
+.small.comp .strip{display:none}
+.small.comp .bag{gap:6px}
+.small.comp header{font-size:16px} .small.comp .info{margin:0 0 7px} .full.small{gap:10px} .small .slot.wide img{top:46%}
+.small.comp .info small{font-size:12px}
+.full section{filter:drop-shadow(0px 6px 5px #0f151d6e)}
+main:has(.full){background:linear-gradient(165deg,#53769438 30%,#363d4866 70%),linear-gradient(#99c7d9,#bdcbce 30%,#79818b 30% 51%,#8a8a86 51%,#666765)}
+main:has(.full):before{background:linear-gradient(120deg,#30405c42 22%,transparent 22% 80%,#2d3d5929 80%),repeating-linear-gradient(90deg,#333c4824 0 2px,transparent 2px 140px);transform-origin:bottom;transform:perspective(460px) rotateX(55deg)}
+@media(max-height:500px),(max-width:850px){nav{min-height:40px;padding:5px 6px;gap:8px}button{font-size:13px;padding:6px 9px}}
+</style></head>
+<body><nav aria-label="Xem thử"></nav><main><article></article></main>
+<script>
+const root='../../../../../assets/export/icons/'
+const q=new URLSearchParams(location.search)
+let mode=q.get('view')||'comp', vi=q.get('lang')!=='en', dark=q.has('dark'), small=q.has('small')||innerHeight<500, v=q.get('v')||'C'
+const guns=['ak_47','m4a1','awm','glock_17'], names=['AK-47','M4A1','AWM','Glock 17'], rounds=['30/30','30/30','5/5','17/17']
+const helmet='giap-mu/mu-q1',armor='giap-mu/giap-q1',bag='balo/bl05',knife='do-nem/cc1',med='do-tieu-hao/ct4',ammo='hop-dan/ammo_rifle',tape='vat-lieu-tien/m4',water='do-tieu-hao/nu2',grenade='do-nem/nm2',cell='vat-lieu-tien/m8',cash='vat-lieu-tien/n2',scope='cx074/item_att_sight_long_scope'
+const stock=[helmet,0,'do-tieu-hao/ct1',cell,knife,armor,1,med,ammo,2,bag,tape,water,scope,3,grenade]
+const pack=['balo/bl01',cash,knife,cell,'tui-nguc/tn1a','do-tieu-hao/nu3',0,ammo,grenade,med,'do-suu-tam/dt6','bo-sua/sg1','vat-lieu-tien/m3',water,'do-tieu-hao/da9','do-nem/cc2']
+const extras={[med]:'50/50',[ammo]:'90',[water]:'2',[grenade]:'3',[cash]:'120'}
+const t=(a,b)=>vi?a:b
+const label=z=>({A:t('Hiện tại','Current'),B:t('Màu và viền','Colour and outline'),C:t('Thân súng dày hơn','Fuller shape')})[z]
+const view=document.querySelector('article'),nav=document.querySelector('nav')
+function img(z,i){
+  const k=guns[i]
+  return z==='A'?'../icon92/wpn_'+k+'.png':z+'-'+k+'.png'
+}
+function slot(z,id,wide=false,detail=false){
+  const gun=typeof id==='number', src=gun?img(z,id):root+id+'.png', qty=detail?'':gun?rounds[id]:extras[id]
+  const extra=id===bag?'<i style="background:#5bbf62"></i>':''
+  return '<div class="slot '+(gun?'gun '+guns[id]:'')+(wide?' wide':'')+(qty?' qty':'')+'" '+(gun&&!detail?'title="'+names[id]+'" onclick="choose(\'zoom\')"':'')+'><img alt="'+(gun?names[id]:id)+'" src="'+src+'">'+(qty?'<span>'+qty+'</span>':'')+extra+'</div>'
+}
+const grid=(z,a)=>'<div class="bag">'+a.map(i=>slot(z,i)).join('')+'</div>'
+const wide=(z,a)=>'<div class="wides">'+a.map(i=>slot(z,i,true)).join('')+'</div>'
+function panel(title,content,z='',note='',klass=''){
+  return '<section><header>'+(z?'<b>'+z+'</b>':'')+title+'<small>'+note+'</small></header><div class="inner '+klass+'">'+content+'</div></section>'
+}
+function comparison(z){
+  const info='<div class="info">'+t('Kho đồ','Storage')+'<small>'+(small?62:96)+' × '+(small?62:96)+' px</small></div>'
+  const strip='<div class="info strip">'+t('Ô trang bị','Weapon slots')+'<small>220 × 90 px</small></div>'
+  return panel(label(z),info+grid(z,stock)+strip+wide(z,[0,1,2,3]),z)
+}
+function zoom(z){return panel(label(z),guns.map((_,i)=>'<div class="caption">'+names[i]+'</div>'+slot(z,i,false,true)).join(''),z)}
+function full(z){
+  const line='<div class="line">'+slot(z,helmet)+slot(z,armor)+'</div>'
+  const weight='<div class="weight"><div class="info">'+t('Khối lượng','Weight')+'<small>'+t('24,4 / 40 kg','24.4 / 40 kg')+'</small></div><div class="meter"></div></div>'
+  return panel(t('Trang bị','Equipment'),line+wide(z,[0,1])+weight,'','','equipment')+panel(t('Ba lô','Backpack'),grid(z,pack),'','16 / 19')+panel(t('Kho đồ','Storage'),grid(z,stock),z,'16 / 40')
+}
+function fit(){
+  document.body.style.setProperty('--bar',nav.offsetHeight+'px')
+  const main=view.parentNode
+  const scale=Math.min((main.clientWidth-24)/view.offsetWidth,(main.clientHeight-20)/view.offsetHeight,1)
+  view.style.setProperty('--zoom',scale)
+}
+function choose(x){
+  if(['A','B','C'].includes(x)){mode='full';v=x}
+  else if(x==='theme')dark=!dark
+  else if(x==='lang')vi=!vi
+  else if(x==='size')small=!small
+  else mode=x
+  render()
+}
+function render(){
+  document.documentElement.lang=vi?'vi':'en'
+  document.body.classList.toggle('dark',dark)
+  const btn=(id,s,on)=>'<button type="button" aria-pressed="'+on+'" onclick="choose(\''+id+'\')">'+s+'</button>'
+  nav.innerHTML='<div>'+btn('comp',t('So sánh','Compare'),mode==='comp')+btn('zoom',t('Xem gần','Detail'),mode==='zoom')+'</div><div>'+['A','B','C'].map(z=>btn(z,z,mode==='full'&&z===v)).join('')+'</div><div>'+(mode==='zoom'?'':btn('size',small?'62 px':'96 px',false))+btn('theme',dark?t('Nền tối','Dark'):t('Nền sáng','Light'),false)+btn('lang',vi?'VI':'EN',false)+'</div>'
+  view.className=mode+(small&&mode!=='zoom'?' small':'')
+  view.innerHTML=mode==='full'?full(v):['A','B','C'].map(mode==='zoom'?zoom:comparison).join('')
+  fit()
+}
+addEventListener('resize',fit)
+addEventListener('keydown',e=>{const key=e.key.toUpperCase();if(['A','B','C'].includes(key))choose(key);if(key==='ESCAPE')choose('comp')})
+render()
+</script></body></html>

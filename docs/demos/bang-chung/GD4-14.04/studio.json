@@ -1,0 +1,7 @@
+{
+  "sim": "[O] Settings / Version 0.0.1 / Dev menu / Dev menu / Dev menu / Items / Tuning / Quick tests / Presets / Items / Economy / Guns / Next weapon / Loot simulation / Weapon tools / Economy tools / ‹ / Tier 1 / › / Toggle selected draft / Running values · Seed 42 · 0 / 100 empty / Bolts · 9 / 100 chests · 18 units / Fabric · 9 / 100 chests · 18 units / Plastic · 7 / 100 chests · 14 units / Cash bundle · 6 / 100 chests · 6 units / Scrap metal · 6 / 100 chests · 12 units / Duct tape · 5 / 100 chests · 10 units / Antiseptic · 5 / 100 chests · 10 units / Rubber · 5 / 100 chests · 12 units / Machine oil · 5 / 100 chests · 10 units / Leather · 5 / 100 chests · 10 units / Batteries · 4 / 100 chests · 8 units / Safety goggles · 4 / 100 chests · 4 units / Ballistic fiber · 4 / 100 chests · 7 units / Gear · 4 / 100 chests · 8 units / Wood · 4 / 100 chests · 8 units /",
+  "sim2": "[95,281,0,{\"id\":\"item_bolts\",\"chests\":9,\"units\":18},{\"id\":\"item_fabric\",\"chests\":9,\"units\":18}]",
+  "luau": "return {\n    [\"guns.wpn_m4a1.damage\"] = 27,\n    [\"items.M5.value\"] = 14,\n}",
+  "disable": "[[3,14,27],[4,\"-\",\"-\"],[4,\"-\",\"-\"]]",
+  "independentCheck": "Random.new(42), DevCrates.roll 100 lần. Đếm riêng theo từng ID và số hòm, khớp mọi hàng DevTools.simulate."
+}

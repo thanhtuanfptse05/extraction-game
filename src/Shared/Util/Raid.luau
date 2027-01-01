@@ -75,10 +75,17 @@ function Raid.gainValue(
 	return total
 end
 
-function Raid.summary(outcome: "extracted" | "dead", kills: number, duration: number, value: number): Types.RaidSummary
+function Raid.summary(
+	outcome: "extracted" | "dead",
+	kills: number,
+	duration: number,
+	value: number,
+	pvpKills: number?
+): Types.RaidSummary
 	return {
 		outcome = outcome,
 		kills = kills,
+		pvpKills = if pvpKills and pvpKills > 0 then pvpKills else nil,
 		value = if outcome == "extracted" then value else 0,
 		duration = math.max(0, math.floor(duration)),
 		xp = nil, -- chừa khung kinh nghiệm và cấp

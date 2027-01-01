@@ -308,9 +308,9 @@ local function buildHud(board: Frame)
 	quick.Size = UDim2.fromOffset(4 * size.cellQuick + 3 * size.cellGap, size.cellQuick)
 	list(quick, Enum.FillDirection.Horizontal, size.cellGap)
 	local quickItems: { Cell.View? } = {
-		item("item.med_bandage.name", 2),
-		item("item.item_energy_drink.name", 2),
-		item("item.item_canned_food.name", 1),
+		item("item.med_ct4.name", 2),
+		item("item.item_nu6.name", 2),
+		item("item.item_da9.name", 1),
 	}
 	local quickCells: { Cell.Cell } = {}
 	for i = 1, 4 do
@@ -331,7 +331,7 @@ local function buildHud(board: Frame)
 	text(ammo, {
 		name = "Gun",
 		style = "note",
-		key = "item.wpn_rifle_sample.name",
+		key = "item.wpn_m4a1.name",
 		color = hex(Tokens.color.white),
 		outline = true,
 		xAlign = Enum.TextXAlignment.Right,
@@ -378,8 +378,8 @@ local function buildLoot(board: Frame)
 	equip.Size = UDim2.fromOffset(4 * size.cellEquipWidth + 3 * size.cellGap, size.cell + 2)
 	list(equip, Enum.FillDirection.Horizontal, size.cellGap)
 	local slots: { { key: string, view: Cell.View? } } = {
-		{ key = "loot.slot.backpack", view = item("item.gear_backpack_sample.name") },
-		{ key = "loot.slot.gun1", view = item("item.wpn_rifle_sample.name") },
+		{ key = "loot.slot.backpack", view = item("item.gear_backpack_bl5.name") },
+		{ key = "loot.slot.gun1", view = item("item.wpn_m4a1.name") },
 		{ key = "loot.slot.gun2", view = nil },
 		{ key = "loot.slot.melee", view = item("item.wpn_knife.name") },
 	}
@@ -417,14 +417,14 @@ local function buildLoot(board: Frame)
 	}, 2)
 	local bag = grid(gear.content, 5, size.cell, 3)
 	local bagItems: { Cell.View? } = {
-		item("item.ammo_rifle_sample.name", 120, 2),
-		item("item.ammo_rifle_sample.name", 30, 2),
-		item("item.med_bandage.name", 2, 1),
-		item("item.item_energy_drink.name", 2, 1),
+		item("item.ammo_rifle_t1.name", 120, 2),
+		item("item.ammo_rifle_t1.name", 30, 2),
+		item("item.med_ct4.name", 2, 1),
+		item("item.item_nu6.name", 2, 1),
 		item("item.item_parts.name", nil, 3),
 		item("item.item_meat.name", nil, 1),
-		item("item.item_canned_food.name", nil, 1),
-		item("item.item_water_bottle.name", nil, 1),
+		item("item.item_da9.name", nil, 1),
+		item("item.item_nu2.name", nil, 1),
 		item("item.item_old_watch.name", nil, 4),
 	}
 	local bagCells: { Cell.Cell } = {}
@@ -454,7 +454,7 @@ local function buildLoot(board: Frame)
 	safe.LayoutOrder = 6
 	safe.Size = UDim2.fromOffset(366 - 2 * (size.stroke + size.panelPadding), size.cell)
 	list(safe, Enum.FillDirection.Horizontal, size.cellGap, Enum.VerticalAlignment.Center)
-	local safeViews: { Cell.View? } = { item("item.ammo_rifle_sample.name", 60, 2), nil }
+	local safeViews: { Cell.View? } = { item("item.ammo_rifle_t1.name", 60, 2), nil }
 	for i = 1, 2 do
 		local cell = Cell.create({ name = `Safe{i}`, layoutOrder = i, parent = safe })
 		cell.set(safeViews[i])
@@ -478,7 +478,7 @@ local function buildLoot(board: Frame)
 		Cell.create({ name = "Picture", width = cardWidth - 2 * (size.stroke + size.panelPadding), height = 120 })
 	pic.instance.LayoutOrder = 1
 	pic.instance.Interactable = false
-	pic.set(item("item.med_bandage.name"))
+	pic.set(item("item.med_ct4.name"))
 	pic.instance.Parent = card.content
 	local gapAfterPic = clear(card.content, "Gap")
 	gapAfterPic.LayoutOrder = 2
@@ -486,7 +486,7 @@ local function buildLoot(board: Frame)
 	local name = text(card.content, {
 		name = "Name",
 		style = "title",
-		key = "item.med_bandage.name",
+		key = "item.med_ct4.name",
 		color = hex(Tokens.color.white),
 		outline = true,
 		wrap = true,
@@ -555,9 +555,9 @@ local function buildLoot(board: Frame)
 	list(container.content, Enum.FillDirection.Vertical, 14)
 	local box = grid(container.content, 3, size.cell, 1)
 	local boxItems: { Cell.View? } = {
-		item("item.wpn_rifle_sample.name", nil, 3),
-		item("item.ammo_rifle_sample.name", 22, 2),
-		item("item.med_bandage.name", 1, 1),
+		item("item.wpn_m4a1.name", nil, 3),
+		item("item.ammo_rifle_t1.name", 22, 2),
+		item("item.med_ct4.name", 1, 1),
 	}
 	local boxCells: { Cell.Cell } = {}
 	for i = 1, 6 do
@@ -639,9 +639,9 @@ local function buildCells(board: Frame, x: number): number
 	list(row, Enum.FillDirection.Horizontal, 10)
 	local specs: { { name: string, view: Cell.View?, hover: boolean?, selected: boolean?, locked: boolean? } } = {
 		{ name = "empty" },
-		{ name = "filled", view = item("item.item_canned_food.name", nil, 1) },
-		{ name = "stacked", view = item("item.ammo_rifle_sample.name", 120, 2) },
-		{ name = "hover", view = item("item.item_water_bottle.name", nil, 1), hover = true },
+		{ name = "filled", view = item("item.item_da9.name", nil, 1) },
+		{ name = "stacked", view = item("item.ammo_rifle_t1.name", 120, 2) },
+		{ name = "hover", view = item("item.item_nu2.name", nil, 1), hover = true },
 		{ name = "selected", view = item("item.item_old_watch.name", nil, 4), selected = true },
 		{ name = "locked", locked = true },
 	}
@@ -669,7 +669,7 @@ local function buildCells(board: Frame, x: number): number
 	local liveCells: { Cell.Cell } = {}
 	for i = 1, 6 do
 		local cell = Cell.create({ name = `Live{i}`, layoutOrder = i, parent = live })
-		cell.set(if i <= 5 then item("item.med_bandage.name", i, i) else nil)
+		cell.set(if i <= 5 then item("item.med_ct4.name", i, i) else nil)
 		table.insert(liveCells, cell)
 	end
 	selectable(liveCells, 1)

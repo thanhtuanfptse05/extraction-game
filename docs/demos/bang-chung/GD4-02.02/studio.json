@@ -1,0 +1,519 @@
+{
+  "seed": {
+    "max": 30,
+    "body": {
+      "equipment": [],
+      "cells": {
+        "1": {
+          "id": "wpn_m4a1",
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "mag": 0
+        },
+        "2": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "3": {
+          "id": "item_att_sight_box_dot",
+          "uid": "4689b95787864660913e6543c5308eac",
+          "count": 1
+        },
+        "4": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "aim": 0.28,
+    "liveMatches": true
+  },
+  "equipped": {
+    "real": true,
+    "aim": 0.28,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "id": "wpn_m4a1",
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "mag": 0
+        }
+      },
+      "cells": {
+        "2": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "3": {
+          "id": "item_att_sight_box_dot",
+          "uid": "4689b95787864660913e6543c5308eac",
+          "count": 1
+        },
+        "4": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "firstClick": {
+    "real": true,
+    "aim": 0.28800000000000003,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;kinh=cham_do_nho;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_small_dot",
+              "uid": "38857a95ffe4448da462f9bf56fb9035"
+            }
+          }
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_att_sight_box_dot",
+          "uid": "4689b95787864660913e6543c5308eac",
+          "count": 1
+        },
+        "4": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "swap": {
+    "real": true,
+    "aim": 0.29200000000000004,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;kinh=cham_do_hop;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_box_dot",
+              "uid": "4689b95787864660913e6543c5308eac"
+            }
+          }
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "4": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "drum": {
+    "real": true,
+    "aim": 0.32700000000000007,
+    "model": "wpn_m4a1",
+    "max": 60,
+    "loadout": "bang=hop;dan=trong;dau=tron;kinh=cham_do_hop;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_box_dot",
+              "uid": "4689b95787864660913e6543c5308eac"
+            },
+            "magazine": {
+              "id": "item_att_magazine_drum_60",
+              "uid": "da5ba742c87a4ff196c2bf14edd9dae5"
+            }
+          }
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "stale": {
+    "real": true,
+    "aim": 0.32700000000000007,
+    "model": "wpn_m4a1",
+    "max": 60,
+    "loadout": "bang=hop;dan=trong;dau=tron;kinh=cham_do_hop;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_box_dot",
+              "uid": "4689b95787864660913e6543c5308eac"
+            },
+            "magazine": {
+              "id": "item_att_magazine_drum_60",
+              "uid": "da5ba742c87a4ff196c2bf14edd9dae5"
+            }
+          }
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "badmag": {
+    "real": true,
+    "aim": 0.32700000000000007,
+    "model": "wpn_m4a1",
+    "max": 60,
+    "loadout": "bang=hop;dan=trong;dau=tron;kinh=cham_do_hop;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_box_dot",
+              "uid": "4689b95787864660913e6543c5308eac"
+            },
+            "magazine": {
+              "id": "item_att_magazine_drum_60",
+              "uid": "da5ba742c87a4ff196c2bf14edd9dae5"
+            }
+          }
+        }
+      },
+      "cells": {
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "removeDrum": {
+    "real": true,
+    "aim": 0.29200000000000004,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;kinh=cham_do_hop;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_box_dot",
+              "uid": "4689b95787864660913e6543c5308eac"
+            }
+          }
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "removeSight": {
+    "real": true,
+    "aim": 0.28,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "id": "wpn_m4a1",
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "mag": 0
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "2": {
+          "id": "item_att_sight_box_dot",
+          "uid": "4689b95787864660913e6543c5308eac",
+          "count": 1
+        },
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "reopenFirst": {
+    "real": true,
+    "aim": 0.29200000000000004,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;kinh=cham_do_hop;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "id": "wpn_m4a1",
+          "mag": 0,
+          "attachments": {
+            "sight": {
+              "id": "item_att_sight_box_dot",
+              "uid": "4689b95787864660913e6543c5308eac"
+            }
+          }
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  },
+  "restore": {
+    "real": true,
+    "aim": 0.28,
+    "model": "wpn_m4a1",
+    "max": 30,
+    "loadout": "bang=hop;dan=nhom;dau=tron;op=gan",
+    "body": {
+      "equipment": {
+        "gun1": {
+          "id": "wpn_m4a1",
+          "uid": "9b044bcb33174c3282cf74263f0126d7",
+          "count": 1,
+          "mag": 0
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "item_att_magazine_drum_60",
+          "uid": "da5ba742c87a4ff196c2bf14edd9dae5",
+          "count": 1
+        },
+        "2": {
+          "id": "item_att_sight_box_dot",
+          "uid": "4689b95787864660913e6543c5308eac",
+          "count": 1
+        },
+        "3": {
+          "id": "item_att_sight_small_dot",
+          "uid": "38857a95ffe4448da462f9bf56fb9035",
+          "count": 1
+        },
+        "5": {
+          "id": "item_att_magazine_long_33",
+          "uid": "392d526bc4ca4921af026c41dbaf7af8",
+          "count": 1
+        },
+        "6": {
+          "id": "item_old_watch",
+          "uid": "6eae6274c8a9418e8b1a53a7c82dc493",
+          "count": 1
+        }
+      },
+      "quick": [],
+      "safe": []
+    },
+    "liveMatches": true
+  }
+}

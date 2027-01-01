@@ -157,9 +157,9 @@ return function(t)
 	)
 
 	t.test("súng lục cầm lên nhanh hơn súng máy, súng tỉa ồn và xa hơn súng lục", function()
-		local pistol = Weapons.guns.wpn_pistol_sample
-		local mg = Weapons.guns.wpn_mg_sample
-		local sniper = Weapons.guns.wpn_sniper_sample
+		local pistol = Weapons.guns.wpn_glock_17
+		local mg = Weapons.guns.wpn_m249
+		local sniper = Weapons.guns.wpn_awm
 		t.ok(pistol.drawTime < mg.drawTime)
 		t.ok(sniper.noise > pistol.noise)
 		t.ok(sniper.falloff.start > pistol.falloff.start)
@@ -207,4 +207,15 @@ return function(t)
 			t.eq((CombatMath.shotDue(after, 5 + interval * 0.5, interval, 0.8)), false)
 		end
 	)
+	t.test("02.04: phát đầu sau khi nghỉ không tạo hai vệt cùng khung", function()
+		for _, rpm in { 600, 900, 1300 } do
+			local interval = CombatMath.fireInterval(rpm)
+			local ok, due = CombatMath.clientShotDue(0, 12, interval, true)
+			t.ok(ok)
+			t.ok(near(due, 12 + interval))
+			t.ok(not CombatMath.clientShotDue(due, 12, interval, false))
+			t.ok(not CombatMath.clientShotDue(due, 12 + interval / 2, interval, true))
+			t.ok(CombatMath.clientShotDue(due, 12 + interval, interval, false))
+		end
+	end)
 end

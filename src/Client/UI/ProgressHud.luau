@@ -73,7 +73,7 @@ function ProgressHud.create(parent: Instance): Hud
 	local row = Instance.new("Frame")
 	row.Name = "ProgressRow"
 	row.BackgroundTransparency = 1
-	row.Position = if touch
+	local defaultPosition = if touch
 		then UDim2.new(0.5, PHONE_OFFSET.X, 0.5, PHONE_OFFSET.Y)
 		else UDim2.new(0.5, -PANEL_WIDTH / 2, 0.5, 60)
 	row.Size = UDim2.fromOffset(0, 0)
@@ -196,6 +196,9 @@ function ProgressHud.create(parent: Instance): Hud
 	local function render()
 		local current = ProgressState.current()
 		row.Visible = current ~= nil
+		row.Position = if current and current.labelKey == "bag.action.inspect"
+			then UDim2.new(0.5, -(width + CANCEL_SIZE + CANCEL_GAP) / 2, 1, -64)
+			else defaultPosition
 		CancelState.set("progress", current ~= nil)
 		if current then
 			local elapsed = os.clock() - current.startedAt

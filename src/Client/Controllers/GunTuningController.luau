@@ -1,14 +1,14 @@
 --!strict
--- Menu chỉnh súng của bản Dev, phía máy người chơi (GĐ4-SÚNG phần 3). F4 hay nút nhỏ trên điện thoại để bật, tắt.
+-- Menu chỉnh súng của bản Dev, phía máy người chơi (GĐ4-SÚNG phần 3). F2 trên PC. Thiết bị cảm ứng chỉ đồng bộ thông số.
 --   * Mọi máy ở game Dev nhận số đang dùng (TuneState) và đặt vào LiveGuns, để bắn, giật, ngắm khớp với server.
 --   * Chỉ người được server cho phép mới có menu. Game chính: controller không làm gì, F4 không có tác dụng.
 --   * Mở menu thì chọn sẵn khẩu đang cầm. Mọi thao tác gửi lên server; bảng vẽ lại theo trạng thái server gửi về.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
-local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local DevMenuController = require(script.Parent.DevMenuController)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -49,11 +49,7 @@ end
 
 local function apply(gunId: string)
 	local sets = view.all[gunId]
-	local gun, look = nil, nil
-	if view.enabled and sets then
-		gun, look = GunTuning.build(gunId, sets.draft)
-	end
-	LiveGuns.set(gunId, gun, look)
+	LiveGuns.setPreset(gunId, if view.enabled and sets then sets.draft else nil)
 end
 
 local function refreshTag()
@@ -69,15 +65,10 @@ local function refreshTag()
 end
 
 local function createMenu()
-	local made = DevMenu.create(function()
-		if heldGun then
-			view.gun = heldGun
-		end
-	end)
-	menu = made
-	made.addSection({
+	local made: DevMenu.Menu
+	made = DevMenuController.authorize({
 		key = "guns",
-		titleKey = "tune.title",
+		titleKey = "dev.guns",
 		build = function(host: DevMenu.Host): DevMenu.Built
 			return GunTuningPanel.build(host, {
 				selectGun = function(id: string)
@@ -96,16 +87,13 @@ local function createMenu()
 				return view
 			end)
 		end,
-	})
-	InputActions.bind("dev_menu", function(state)
-		if state == "begin" then
-			made.setOpen(not made.isOpen())
+	}, function()
+		if heldGun then
+			view.gun = heldGun
 		end
 	end)
-	Text.onLanguageChanged(function()
-		made.refresh()
-		refreshTag()
-	end)
+	menu = made
+	Text.onLanguageChanged(refreshTag)
 	refreshTag()
 end
 
@@ -123,7 +111,8 @@ local function onState(state: State)
 			apply(id)
 		end
 	end
-	if state.allowed and menu == nil then
+	-- Check hardware, since a paired keyboard can change PreferredInput.
+	if state.allowed and menu == nil and not UserInputService.TouchEnabled then
 		createMenu()
 	end
 	local current = menu
@@ -140,7 +129,7 @@ function GunTuningController:Start()
 	CombatController.onState(function(incoming)
 		local def = if incoming.item then Items.byId[incoming.item] else nil
 		local weapon = def and def.weapon
-		heldGun = if weapon and Weapons.guns[weapon] then LiveGuns.real(weapon) else nil
+		heldGun = if weapon and Weapons.guns[weapon] then weapon else nil
 		refreshTag()
 	end)
 	Net.event("TuneState").OnClientEvent:Connect(onState)

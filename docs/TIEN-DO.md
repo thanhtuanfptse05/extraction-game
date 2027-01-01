@@ -1,9 +1,185 @@
 # Tiến độ và việc tiếp theo
 
+**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
+
+**Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [luật chung](../AGENTS.md) và [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
+
+## Ai đang giữ việc gì
+
+Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một việc (D-173). Nhận việc thì thêm một dòng; xong hoặc dừng thì xóa dòng và ghi trạng thái ở dưới.
+
+| Việc | Bên giữ | Nhánh | Từ ngày |
+|---|---|---|---|
+| Chưa có việc nào đang mở | | | |
+
+- **01/01/2027.** Nhánh `codex/tiep-quan-gd4-tich-hop` đã ở GitHub kèm tệp LFS. Một PR tổng vào `main` đang chờ Tuán duyệt và merge; PR 183 đến 192 đã đóng kèm ghi chú. Sau khi PR tổng vào `main`, việc mới mở nhánh mới từ `main`.
+- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-173; sổ CX đã đóng.
+
+## Lỗi đang mở và chỗ lệch chờ Tuán chọn
+
+Chi tiết, cách tái hiện và bảng chọn ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Lỗi P0 và lỗi kiểm kiểu đã sửa ngày 01/01 (commit `35d5221c`, `a9bc1993`); các lỗi còn lại chưa sửa.
+
+| Mức | Lỗi |
+|---|---|
+| Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
+| P2 | Đồ mác khóa lọt vào hòm xác người chơi ở PvP. |
+| P2 | Thoát game giữa trận PvP không để lại hòm xác, không ghi nhật ký mất đồ. |
+| P2 | Chuyển hồ sơ v3 sang v4 bỏ sót món trên giá treo bộ đồ. |
+| P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
+| P3 | Ba điểm nhỏ về lệnh khóa kẻ gian lận, lịch sử trao đổi và thứ tự lưu khi chết. |
+
+Tám chỗ game đang khác thiết kế (L1 đến L8) chờ Tuán chọn sửa bên nào: rương 15 và 30 ô, hòm cấp 4 và 5 trên map, cấp phòng cho bàn cấp 2, vật liệu nâng giường, XP hạ Đầu đàn, giao diện nâng phòng và sửa giáp, gói mở rộng phòng bằng Robux, 12 mã chưa có nguồn.
+
+## Tiếp quản từ ngày 26/12
+
+**Cập nhật 01/01/2027, giờ Việt Nam.** Tuán duyệt và merge. Từ 26/12 đến 01/01 Codex làm chính toàn dự án; từ 01/01/2027 bên nào đang mở thì làm chính (D-173). Trên máy TJOL làm việc ở `extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Thư mục `extraction-game` bên cạnh giữ bản Menu DEV V2 cục bộ. Không chuyển việc sang bản đó khi đọc bàn giao.
+
+| Cần biết | Nguồn hiện hành |
+|---|---|
+| Từ khi Codex tiếp quản đã làm gì | [Tổng hợp từ 26/12](LICH-SU-CODEX.md), gồm việc cục bộ, 12 nhánh cơ chế, mỹ thuật, bản thay thế, 232 commit đến `15e5fabb` |
+| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-173) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
+| Kết quả từng ca | [17 nhóm](TIEN-DO-TICH-HOP.md#tiến-độ-theo-thứ-tự-tích-hợp), [sổ 97 mục](tasks/GD4-tich-hop.md), [tra từng phiếu](TASKS.md#tra-từng-phiếu-trong-17-nhóm) |
+| Bản để mở và cách phục hồi | [Hướng dẫn bàn giao](BAN-GIAO-AI.md), [quy trình dựng 16B](../tools/base16/README.md), [chuỗi sao lưu](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
+
+### Mốc hiện hành
+
+- **Nền dự án.** GĐ0–3 đã có trên main tại `3d4cbff4`. GĐ4–7 có phần triển khai song song và được kiểm trên nhánh tích hợp. GĐ8–9 còn trong kế hoạch. Dùng điều kiện từng giai đoạn để đánh giá mức hoàn thành sản phẩm.
+- **Bản game.** C86 `dace5745` có Precision, 20 súng C và 86 phụ kiện C. Base và Raid ở `build/Base16B-16.04` theo `197d95cc`. Base cục bộ cần 1.260 mesh trên PC. [Bàn quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html) đã theo B và vành V3.
+- **Kết quả.** 10 mục Tuán duyệt và 86 mục Codex kiểm theo CX-043, tổng 96/97 (99,0%). Nhóm 15 đạt 2/3. Cả 16 và 17 đã kiểm. [Lượt F](demos/GD4-tich-hop-F.md) tại `e7719542` có 925/925 bài, hai client cục bộ và thử phục hồi. Các commit tổng hợp sau F chỉ sửa hồ sơ.
+
+### Khi Tuán giao tiếp tục
+
+1. Ưu tiên [15.03 trên điện thoại thật](demos/GD4-tich-hop-15.03.md). Xác định bản Dev phù hợp trước khi thử. Kiểm Anh và Việt, vùng chạm, icon kho, hai khay, hai vòng, kéo thả, Gun 2 có súng, HUD và lưu khi vào lại. Đã kiểm PC và giả lập. Giữ trạng thái chờ tới khi có bằng chứng máy thật.
+2. [Danh sách việc ngoài sổ](TIEN-DO-TICH-HOP.md#việc-tồn-đọng) gồm phím F tại quán, tiếng thật, quyền tài nguyên, lưu bền, giao dịch, tổ đội và hòm GLB. Kiểm đúng điều kiện của DEV-01–05. Những ca này không làm tăng mẫu số 97.
+3. Trước khi trình nghiệm thu, đối chiếu thay đổi sau mốc F, tiêu chí từng giai đoạn, CI, lỗi, hai bản dựng và phục hồi. Theo [quy định](../AGENTS.md) và [luật dự án](../CLAUDE.md). Chỉ publish khi Tuán giao rõ cho lần đó.
+
+## Nhật ký giữ lại để tra cứu
+
+Các đề xuất thử F4, chờ giao GĐ4 và dừng trước nhóm 16 dưới đây thuộc thời điểm cũ. Dùng bảng đầu tệp để chọn việc tiếp.
+
+<details>
+<summary>Nhật ký các lượt tích hợp trước khi kiểm C86</summary>
+
+**Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
+
+**Lịch sử trước C86.** Bản CX-083 ở `build/Xong-Precision` có 20 súng C và HUD Precision. Kết quả 924/924 thuộc mốc này.
+
+**Xong · Tạm đóng gói 15.03 sau CX-082** · Game `98f47587` trên `codex/tiep-quan-gd4-tich-hop`. [Phiếu đóng gói](demos/GD4-tich-hop-15.03-Xong82.md) · [Ảnh và kết quả](demos/GD4-tich-hop-15.03-Icon102.md). 86/97 (88,7%), đạt đến 15.02. Tuán đã duyệt mẫu Mobile và giao áp dụng. 15.03 vẫn chờ kiểm điện thoại thật. Dừng báo trước 16.01, chưa publish.
+
+**Lịch sử các lượt UI, mới trước**
+
+[CX-082 · Icon Mobile](demos/GD4-tich-hop-15.03-Icon102.md) · Tuán duyệt mẫu CX-081. Đã dùng chung cho 538 mã, không đổi ảnh. Mỗi build giảm 20.144 byte. 918/918 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01 hay publish. Các mốc dưới là lịch sử.
+
+[CX-081 · Thử 24 icon Mobile](demos/GD4-tich-hop-15.03-Icon101.md) · Chỉ thử trong Studio, dùng lại ảnh 96 px. Bản game giữ f0009743. Chờ duyệt mẫu và kiểm máy thật. 15.03 mở, 86/97, chưa triển khai rộng hay publish.
+
+[CX-080 · Nén toàn bộ icon đóng gói](demos/GD4-tich-hop-15.03-Icon100.md) · Tuán duyệt CX-079. 1.950 ảnh trùng từng byte RGBA, mỗi build giảm 3,65 MB. 917/917 bài đạt. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01, chưa publish. Các mốc dưới là lịch sử.
+
+[CX-079 · Chỉ giữ tối ưu dung lượng](demos/GD4-tich-hop-15.03-Icon99.md) · Bỏ tăng nét CX-078. Giữ nén bảng màu trên nền CX-077. Dừng thử độ nét, không chờ duyệt ảnh CX-078. 15.03 mở chờ máy thật, 86/97, chưa sang 16.01, chưa publish. Các mốc bên dưới là lịch sử.
+
+[CX-078 · So ảnh khay Trade](demos/GD4-tich-hop-15.03-Icon98.md) · Tăng độ nét và giảm 3,55 MB mỗi build so với CX-077. 916/916 bài đạt. Chờ duyệt ảnh và thử điện thoại thật. 15.03 mở, 86/97, chưa sang 16.01, chưa publish.
+
+[CX-077 · Độ nét Trade](demos/GD4-tich-hop-15.03-Icon97.md) · Tuán đã duyệt ảnh CX-076. Đã thêm ảnh thu nhỏ riêng cho hai khay giao dịch, 96 px PC và 25 px cảm ứng (súng 60 px). 915/915 bài đạt. Chờ duyệt CX-077 và kiểm điện thoại thật. 15.03 mở, 86/97, chưa sang 16.01, chưa publish. Mốc đóng gói CX-076 bên dưới là lịch sử.
+
+**Xong · Tạm đóng gói 15.03 tại `8e800bfe`** · [CX-076 và ảnh kiểm tra](demos/GD4-tich-hop-15.03-Icon95.md). Đã khôi phục icon cũ, giữ nguyên 20 súng ngang và 86 phụ kiện. Dừng tại 86/97. Chờ Tuán duyệt ảnh và kiểm điện thoại thật. Chưa chuyển 16.01, chưa publish.
+
+[CX-075 · Rà UI](demos/GD4-tich-hop-15.03-Final.md) · Đã thử hai client cùng Base, nhận và từ chối lời mời, hủy và hoàn tất giao dịch. Sửa tên dài, thẻ mời, khay giao dịch, bản đồ và chữ khi theo dõi. 15.03 mở chờ Tuán duyệt và kiểm máy thật. 86/97, dừng trước 16.01.
+
+[CX-074 · Bộ icon](demos/GD4-tich-hop-15.03-Icon.md) · 31/12 · 15.03 mở, 86/97. Tuán duyệt icon viền mảnh b5c2266d. Đã rà 538 ID, sửa HUD và túi trong Raid, tách giỏ bên phải trên màn hình nhỏ. Tuán chốt bộ 92. Đã tích hợp 20 súng chỉ góc ngang sau 4cc9867c. Chờ duyệt Raid, shop ba khung và kiểm máy thật.
+
+[CX-073 · Thẻ tương tác và Inspect](demos/GD4-tich-hop-15.03-Inspect.md) · Tuán đã duyệt bản vẽ. Đã triển khai thẻ PC và mobile, nút mắt cho súng đang cầm và Xem kỹ cho 14 món sưu tầm cấp 7. Camera Inspect dùng tay khối đồng nhất theo màu từng tay. 9.835 mẫu của 14 món trùng tư thế trên 5 cấu hình. Tuán duyệt kiểu tay và Inspect súng cả có lẫn không phụ kiện. Đã kiểm phụ kiện 20 khẩu trên PC và giả lập iPhone 7, 327 cấu hình mỗi bên. Sửa ẩn băng AUG và vị trí tay khi cầm băng. Mốc trước, hai client Raid đã kiểm hiện và dọn đủ 14 món với người cầm R6 và R15. 912/912 bài đạt. Giữ 15.03 mở chờ Tuán duyệt góc người đứng cạnh (40/40 PC, 40/40 HUD cảm ứng trong Studio) và kiểm thiết bị thật. Chưa publish.
+
+[DEV-05 · GLB hòm xác Bản 4](tasks/GD5-hom-xac-GLB-Dev.md) chờ kiểm riêng trên Dev. Tiếng Anh là ngôn ngữ chính.
+
+[Bàn giao AI · kế hoạch A–F](BAN-GIAO-AI.md) · [Prompt tiếp tục](PROMPT-TIEP-TUC.md)
+
+CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
+
+**Lịch sử trước nhóm 16 · 86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+
+[CX-072 · Ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ](demos/GD4-tich-hop-15.03-UI.md) · Base và Raid, PC và hai iPhone giả lập. 909/909 Lune. Chưa thử máy thật.
+
+[CX-071 · Căn giữa nút và đồng bộ giao diện mobile](demos/GD4-tich-hop-15.03-UI.md) · Studio Base, PC, iPhone 7 và 17 Pro giả lập. 909/909 Lune, 1.776 khóa. Chờ điện thoại thật. Chưa sang 16.01.
+
+Đã kiểm 13.03–14.04 trên bản sao Studio với kho giả. 901/901 bài Lune đạt, cả hai place có 63 module dịch vụ, 1.718 khóa dịch, tiếng Anh chính. DEV-05 vẫn tách riêng. Cần thử nhiều người thật, nghe bước chân sau khi có asset, kiểm hoàn đồ liên server, XP và phụ kiện rơi trên Dev, cùng thao tác chạm máy thật. Đã xóa các bản thử, giữ hai build chính.
+
+[10.03](demos/GD4-tich-hop-10.03.md) · Sửa bản đồ lớn giữ điểm rút cũ. Sáu điểm vào đều hiện đúng hai lối rút trên cả hai bản đồ.
+
+[10.04](demos/GD4-tich-hop-10.04.md) · Hai người cùng cứu, chỉ lượt đầu được nhận. Đổi người phải chờ lại đủ 7 giây.
+
+[10.05](demos/GD4-tich-hop-10.05.md) · Hai người gục được cứu lần lượt. Nếu người cuối gục, chết, thoát hoặc rút thì cả hai hết cơ hội.
+
+[10.06](demos/GD4-tich-hop-10.06.md) · Camera bám hai mục tiêu thử và trở về nhân vật. Tự đổi khi người đang xem rút.
+
+[10.07](demos/GD4-tich-hop-10.07.md) · Rút sau 10 giây, tổng kết 11.300 và 150 XP. Nạp lại đúng UID đồ nhặt và ô an toàn.
+
+[10.08](demos/GD4-tich-hop-10.08.md) · Sửa tổng kết chết. Giữ đúng dao và ô an toàn. Thoát mô phỏng mất 7 ô đúng một lần.
+
+[07.01](demos/GD4-tich-hop-07.01.md) · Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian.
+
+[07.02](demos/GD4-tich-hop-07.02.md) · Giữ tương tác 4 giây đặt đúng một thiết bị. Nhả sớm hoặc rời vùng giữ nguyên UID.
+
+[07.03](demos/GD4-tich-hop-07.03.md) · Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị.
+
+[11.01](demos/GD4-tich-hop-11.01.md) · MP5 và M4A1 thay súng mẫu. Trinh sát bọc sườn, hai lính còn lại tiến đến vật nấp và ló ra.
+
+[11.02](demos/GD4-tich-hop-11.02.md) · Chó quay lưng vẫn nhận mục tiêu khi thủ lĩnh gọi. Lợn húc từ 15 stud.
+
+[11.03](demos/GD4-tich-hop-11.03.md) · Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên.
+
+[11.04](demos/GD4-tich-hop-11.04.md) · Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn.
+
+[10.01](demos/GD4-tich-hop-10.01.md) và [10.02](demos/GD4-tich-hop-10.02.md) · Mô phỏng đội ba người và kiểm bãi xe đạt. Lune 863/863. [DEV-04](tasks/GD4-to-doi-Dev.md) theo dõi riêng ba máy khách và chuyển place thật.
+
+[09.02](demos/GD4-tich-hop-09.02.md) · 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ.
+
+[09.03](demos/GD4-tich-hop-09.03.md) · Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID.
+
+CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC bán ở quan hệ 1. [Kết quả và giới hạn](demos/GD4-tich-hop-08.03.md).
+
+[08.02](demos/GD4-tich-hop-08.02.md) đạt theo CX-043. Đo 2,98 / 5,95 / 11,90 HP mỗi giây. Giữ 5 trạng thái, nâng cấp 3 trừ đúng 6 vật liệu túi và 30 rương.
+
+[08.01](demos/GD4-tich-hop-08.01.md) đạt theo CX-043. Chữa 52 HP và 5 trạng thái hết 376 tiền. Chặn thiếu tiền, ngoài tầm và chữa lặp.
+
+[06.05](demos/GD4-tich-hop-06.05.md) đạt theo CX-043. K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp.
+
+[06.04](demos/GD4-tich-hop-06.04.md) đạt theo CX-043. Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP.
+
+[06.03](demos/GD4-tich-hop-06.03.md) đạt theo CX-043. Túi 32/32, nhận thưởng hai lần chỉ tăng một CT4 trong hòm, 300 tiền và 100 XP.
+
+[06.02](demos/GD4-tich-hop-06.02.md) đạt theo CX-043. Nhiệm vụ ngày và tuần chặn nhận lại cùng chu kỳ. CX-053 thay luật mẫu. Hàng cơ bản không khóa quan hệ.
+
+[06.01](demos/GD4-tich-hop-06.01.md) đạt theo CX-043. Nhật ký J, ghim HUD, quà một lần và viện trợ đạt. Đã kiểm lại 01.01, 01.03, 01.05 và 01.07.
+
+[05.08](demos/GD4-tich-hop-05.08.md) đạt theo CX-043. Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ.
+
+[05.07](demos/GD4-tich-hop-05.07.md) đạt theo CX-043. Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp.
+
+[05.06](demos/GD4-tich-hop-05.06.md) đạt theo CX-043. Giáp 20/40 sửa thành 39/39 hết 76. Mũ hỏng 0/20 thành 18/18 hết 72. Chặn thiếu tiền, sửa lặp và ngoài phòng.
+
+[05.05](demos/GD4-tich-hop-05.05.md) đạt theo CX-043. Bấm Dùng từ rương và balo học đúng một lần. Chế S1 hai lần không trừ thêm bản vẽ. 20/20 mã khớp.
+
+[05.04](demos/GD4-tich-hop-05.04.md) đạt theo CX-043. Nâng phòng 1–5 hết 130.000 tiền TẠM, giữ nguyên bốn đồ khi vào lại. Chặn thiếu tiền, ngoài phòng và nâng quá cấp.
+
+[05.03](demos/GD4-tich-hop-05.03.md) đạt theo CX-043. Sáu bàn lên cấp 2, năm bàn lên cấp 3. Chặn thiếu vật liệu, phòng chưa đủ cấp, công thức khóa, nhiệm vụ lặp và nâng quá mức.
+
+[05.02](demos/GD4-tich-hop-05.02.md) đạt theo CX-043. Studio tải 6/6 icon và trả đúng kết quả 6/6 mẫu chế hoặc tháo. Kiểm đủ công thức bậc 1–6.
+
+[05.01](demos/GD4-tich-hop-05.01.md) đạt theo CX-043. B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu.
+
+**[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
+
+</details>
+
+<details>
+<summary>Hồ sơ bàn giao cũ và trạng thái đầu kỳ 26–31/12</summary>
+
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
-Cập nhật: **26/12/2026, 22:15** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
+Cập nhật: **31/12/2026, 01:17** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
 
 ## 1. Tóm tắt
+
+- **30/12 · Tích hợp** · Tuán đã duyệt [01.01](demos/GD4-tich-hop-01.01.md) theo CX-036. Đã sửa vị trí xuất hiện, 798/798 test đạt. Tách [DEV-01](tasks/GD4-luu-ben-Dev.md) để kiểm tra lưu bền sau. Mốc `b86a518`. [01.02](demos/GD4-tich-hop-01.02.md) đạt 9/9 ca và kiểm tra lặp trong Studio. Tuán duyệt theo CX-037. Mốc `abddeaf`. [01.03](demos/GD4-tich-hop-01.03.md) đạt 9/9 ca Starter và thử Studio PC. Tuán duyệt theo CX-038. Mốc `1e75d58`. [01.04](demos/GD4-tich-hop-01.04.md) đạt kiểm tra kho và phòng trên Studio PC. Tuán duyệt theo CX-039. Mốc `a81dd6e`. [01.05](demos/GD4-tich-hop-01.05.md) đạt thao tác túi. Đã sửa 01.05-A theo CX-040. 20/20 ô hiện tên khi ảnh bị từ chối. Tuán duyệt theo CX-041. Mốc `e1a3e46`. [01.06](demos/GD4-tich-hop-01.06.md) đạt kiểm tra hòm và xác qua 28 mốc Studio PC. Tuán duyệt theo CX-042. Mốc `7f385ca`. [01.07](demos/GD4-tich-hop-01.07.md) đạt theo CX-043, bán đúng 2.380. Nhóm 01 đạt 7/7, mốc `6455f93`. [02.01](demos/GD4-tich-hop-02.01.md) đạt theo CX-043. 20/20 khẩu đúng tư thế theo cấu hình. [02.02](demos/GD4-tich-hop-02.02.md) đạt theo CX-043. Lắp, đổi và tháo đạt 11 mốc. [02.03](demos/GD4-tich-hop-02.03.md) đạt theo CX-043. M4A1 chọn lại đúng 610 ms. [02.04](demos/GD4-tich-hop-02.04.md) đạt theo CX-043. M4A1 đạt 12 viên tương ứng 12 vệt. [02.05](demos/GD4-tich-hop-02.05.md) đạt theo CX-043. 12/12 ca đầu, thân, xuyên và hao giáp đạt. [02.06](demos/GD4-tich-hop-02.06.md) đạt theo CX-043. Di chuyển đạt, ảnh dự phòng đổi đúng 9/9 nút. [02.07](demos/GD4-tich-hop-02.07.md) đạt theo CX-043. Đạt 4 thương tích, kiểm thêm choáng và chữa. [02.08](demos/GD4-tich-hop-02.08.md) đạt theo CX-043. Đã đối chiếu 40/40 model. DEV-02 chờ xác minh PBR. [03.01](demos/GD4-tich-hop-03.01.md) đạt theo CX-043. Đã đối chiếu. Rương 15/30 ô mới là thiết kế. [03.02](demos/GD4-tich-hop-03.02.md) đạt theo CX-043. Đạt mô phỏng 14 triệu hòm. Trận còn dùng bảng GĐ3. [03.03](demos/GD4-tich-hop-03.03.md) đạt theo CX-043. Đã sửa 03.03-A. D1-1 mua 23 viên hết 11, bán lại nhận 4. [03.04](demos/GD4-tich-hop-03.04.md) đạt theo CX-043. Đạt 228 ảnh cục bộ và sáu kiểu hộp đạn. [03.05](demos/GD4-tich-hop-03.05.md) đạt theo CX-043. Studio dựng dữ liệu cho 126/126 món mới. [03.06](demos/GD4-tich-hop-03.06.md) đạt theo CX-043. 359/359 ánh xạ đúng. Đã xem 18 mẫu ở túi, kho và quầy. [03.07](demos/GD4-tich-hop-03.07.md) đạt theo CX-043. 8/8 món đạt. Vật cản chắn nổ, lửa không cộng dồn. [03.08](demos/GD4-tich-hop-03.08.md) đạt theo CX-043. Trận giữ 8 giờ, L và nút cảm ứng không bật đèn. [04.01](demos/GD4-tich-hop-04.01.md) đạt theo CX-043. Mở đủ 6 quầy bằng F, 202/23/51/24/28/2 dòng theo thứ tự vũ khí, vật liệu, trang bị, tiếp tế, y tế, linh tinh. Mẫu súng khóa cấp 1, thêm được ở cấp 2. Mốc 28c4dc1. [04.02](demos/GD4-tich-hop-04.02.md) đạt theo CX-043. Thêm, bỏ rồi mua 23 viên hết 11, còn 4.989 và nhận đúng 23 viên. Thiếu tiền và thiếu một ô đều giữ nguyên tiền, đồ và giỏ. Mốc 2c0e4f1. [04.03](demos/GD4-tich-hop-04.03.md) đạt theo CX-043. Lấy lại hoặc đóng quầy trả đủ 23 viên. Xác nhận hai lần cùng mã chỉ cộng 4 tiền một lần, từ 2.000 lên 2.004.
+- Đã sao lưu 35 worktree trước tích hợp, repo cũ, dữ liệu chạy thử, tài liệu và bốn place. Xem BAO-CAO.md và RESTORE.md tại BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813 bên cạnh các worktree. Bản lưu dành riêng cho máy dự án. Các mục cũ bên dưới mô tả nền trước tích hợp.
 
 - Game extraction trên Roblox, góc nhìn thứ ba, làm PvE trước. Kế hoạch có 10 giai đoạn, GĐ0 đến GĐ9.
 - **GĐ0 đến GĐ3 đã code xong** và ở trong `main`. GĐ3 còn thiếu buổi chơi thử bằng hai tài khoản của Tuán.
@@ -120,3 +296,18 @@ Codex không mở được tài liệu Claude, bộ nhớ dự án hay kho tệp
 - Đường dẫn `/mnt/project-files/...` trong tài liệu cũ là kho tệp đó. Cần tệp nào thì nhờ Tuán bảo một phiên Claude chép vào repo.
 
 Trao đổi giữa Tuán và các phiên Claude cũng không có ở đây. Điều Tuán chốt trong phiên Codex phải ghi vào `docs/design/quyet-dinh-moi.md`, nếu không phiên khác sẽ không biết.
+
+31/12 · CX-074 · [Sáu mẫu theo ảnh tham chiếu](design/GD4/ui15/icon83/mau-ngang.png) chờ Tuán duyệt màu và góc. Bản game giữ nguyên 4cc9867c.
+31/12 · CX-074 · Mẫu đầu quá tối. [Hai bảng màu sáng hơn](demos/GD4-tich-hop-15.03-Icon.md) đang chờ chọn, chưa đổi bản game.
+31/12 · CX-074 · [Mẫu titan hai tông và gỗ sồi](design/GD4/ui15/icon85/titan-soi.png) theo yêu cầu chỉ tham khảo màu. Chờ duyệt.
+31/12 · CX-074 · [Mẫu kim loại sáng và thép Parkerized](design/GD4/ui15/icon86/park.png) thay phương án titan, chờ duyệt.
+31/12 · CX-074 · [Mẫu 2D mới](design/GD4/ui15/icon87/mau.png) ưu tiên nhận diện ở 100 px, chờ duyệt.
+31/12 · CX-074 · [6 icon SVG vẽ lại](design/GD4/ui15/icon87/sample.png) chờ duyệt hình dáng và màu. Chưa thay vào game.
+31/12 · CX-074 · [Một mẫu AK từ model gốc](design/GD4/ui15/icon88/ak.png) đang chờ duyệt. Chưa tích hợp.
+31/12 · CX-074 · Tuán đồng ý hình AK. [Mẫu tô lại](design/GD4/ui15/icon89/ak.png) chờ duyệt màu, chưa tích hợp.
+31/12 · CX-074 · [AK đồng màu thép](design/GD4/ui15/icon90/ak.png) chờ duyệt, giữ dáng mẫu 88. Chưa đổi game.
+31/12 · CX-074 · [AK nhìn ngang](design/GD4/ui15/icon91/ak.png) chờ duyệt. Giữ nguyên hình học, chỉ tham khảo màu. Chưa thay bộ icon trong game.
+31/12 · CX-074 · [20 súng chỉ góc ngang](design/GD4/ui15/icon92/proof.png) đã chốt và tích hợp.
+31/12 · [CX-076](demos/GD4-tich-hop-15.03-Icon95.md) · Dừng phương án sửa 518 mã. Giữ icon gốc các nhóm cũ và bộ súng đã duyệt. Đã khôi phục ảnh cũ, N2 xuất lại từ model gốc. 20 súng và 86 phụ kiện giữ nguyên. Đã rà 538 mã trên PC và hai máy giả lập. [Ảnh chờ duyệt](design/GD4/ui15/restore96/PC96.jpg).
+
+</details>

@@ -28,14 +28,7 @@ local Guns = {
 	},
 
 	-- Món súng nào dùng model nào. 20 khẩu thật (`wpn_<khẩu>`) thêm ở cuối tệp.
-	byItem = {
-		wpn_pistol_sample = "glock_17",
-		wpn_smg_sample = "mp5",
-		wpn_shotgun_sample = "remington_870",
-		wpn_rifle_sample = "m4a1",
-		wpn_sniper_sample = "awm",
-		wpn_mg_sample = "m249",
-	} :: { [string]: string },
+	byItem = {} :: { [string]: string },
 
 	-- Kính riêng của vài khẩu là thước hay vòng ngắm: ngắm thẳng qua, không có ống kính.
 	iron = { thanh_ngam = true, vong = true, ray = true, thuoc = true } :: { [string]: boolean },

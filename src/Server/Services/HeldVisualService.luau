@@ -15,9 +15,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InventoryService = require(script.Parent.InventoryService)
 local WeaponService = require(script.Parent.WeaponService)
@@ -46,8 +48,8 @@ local function clear(character: Model)
 end
 
 -- Phụ kiện đang lắp trên một món, và chuỗi để biết khi nào phải dựng lại ("" là như model gốc).
-local function lookOf(weapon: string?): ({ [string]: string }?, string)
-	local look = if weapon then LiveGuns.look(weapon) else nil
+local function lookOf(weapon: string?, stack: Types.Stack): ({ [string]: string }?, string)
+	local look = if weapon then LiveGuns.look(weapon, AttachmentItems.selection(stack)) else nil
 	if look == nil then
 		return nil, ""
 	end
@@ -76,7 +78,7 @@ function refresh(player: Player, character: Model)
 		return
 	end
 	local def = Items.byId[stack.id]
-	local look, lookKey = lookOf(if def then def.weapon else nil)
+	local look, lookKey = lookOf(if def then def.weapon else nil, stack)
 	if current and current:GetAttribute("ItemId") == stack.id and (current:GetAttribute("Look") or "") == lookKey then
 		return
 	end

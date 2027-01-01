@@ -1,0 +1,13 @@
+# CX-080 · 15.03 · Nén toàn bộ kho icon đóng gói
+
+Codex · codex/tiep-quan-gd4-tich-hop · nền 611ae664 · [Sổ](../tasks/GD4-tich-hop.md) · [Bản đã duyệt](GD4-tich-hop-15.03-Icon99.md). Đã duyệt theo lời Tuán ở CX-080.
+
+Kiểm toàn bộ 1.950 ảnh, giữ đúng từng byte RGBA, kích thước, ánh xạ của 538 mã và ảnh UI. So kích thước Base/Raid với 34.976.851 byte. Không sửa PNG, bố cục, màu hay ID ngoài game. Không publish. Phạm vi tools/icons, src/Client/UI (đóng gói và giải mã), tests/ItemIcons.spec.luau, tài liệu và bằng chứng 15.03. Kiểm Lune, lint, build và Play cục bộ. Hoàn tác bằng đảo commit CX-080.
+P1 đạt. Đã kiểm nhánh, Git, LFS, công cụ, các nhánh PR và nguồn. Bài học L-20261223-workflow-{474f,7d0c,0d39,d114,870b,fb9a,4fc1}, L-20261223-ui-{f82d,a344,effc,352c,63da,76fc}, L-20261231-ui-{4a53,7a4c,5e22}, L-20261223-test-{749b,e358,3b5a}, L-20261231-test-{744e,d3ff,a69f}.
+
+## Kết quả
+
+- Kho IconPixels dùng chung cho 538 mã và các biểu tượng giao diện đóng gói. Bản cũ có 966 ảnh Trade đã dùng bảng màu, 984 ảnh RGBA. Không giảm thêm màu. Thử nén Zstd mức 12 và 17, bảng màu chính xác khi đủ chỗ và lưu chênh lệch từng kênh. Chỉ chọn chênh lệch khi tiết kiệm thêm trên 5% (ngưỡng kỹ thuật tạm). 975 ảnh bảng màu, 729 ảnh chênh lệch, 246 ảnh RGBA trực tiếp. Không thay tài nguyên do Roblox lưu, ảnh dự phòng theo ID hoặc ký hiệu vẽ bằng code.
+- Đối chiếu chỉ mục với 611ae664, bỏ qua số trang. Giải nén cả hai bộ bằng Node Zstd, chạy DecodeIcon bằng Lune cho bản mới và ExpandThumbnail cho ảnh Trade cũ. So buffer RGBA từng byte, trùng cả 27.562.319 điểm ảnh trên 1.950 ảnh, kể cả RGB ẩn. Chuỗi lưu trong module từ 30.121.952 xuống 26.469.314 byte, 181 còn 153 trang. Base và Raid mỗi bản từ 34.976.851 còn 31.323.385 byte, giảm 10,45%. Dung lượng giải nén và kích thước hiển thị giữ nguyên.
+- P2–P5 đạt trên Base QA PlaceId 0, chặn bốn đường lấy DataStore. Play duyệt từng khóa ảnh chính, 1.950/1.950 trả đúng kích thước. Một lượt PC gọi forItem có cache, chia lô 12 ảnh. Trung vị 0,454 ms, P95 3,852 ms, cao nhất 72,745 ms. Chưa xác định nguyên nhân lượt chậm nhất hay so tốc độ với bản cũ. Chưa đo trên điện thoại thật. [24 ô PC](../design/GD4/ui15/quality100/PC100.jpg) và [iPhone 7 giả lập](../design/GD4/ui15/quality100/Phone100.jpg) qua U.ItemSlot. P6 trả default, dừng Play, về Edit, đóng bản QA và dọn bản tạm cùng khóa.
+- Trước thêm module, ca mới dừng vì thiếu DecodeIcon. Sau sửa 917/917 trong 115 tệp. StyLua và Selene đạt. Kiểm hai build CX080-source và CX080-Raid bằng check-places đổi đường dẫn, đúng vai 64 module dịch vụ mỗi place. Xuất 1.777 khóa. Không có tools/validate. CI, Dev, thiết bị thật chưa đo. Giữ 86/97, chưa publish.

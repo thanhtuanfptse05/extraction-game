@@ -1,0 +1,58 @@
+{
+  "before": "{\"1\":true,\"3\":\"[O] Settings\",\"2\":\"[Z] Ping\"}",
+  "single": {
+    "lang": "en",
+    "events": [
+      "location"
+    ],
+    "open": false
+  },
+  "double": {
+    "lang": "en",
+    "events": [
+      "location",
+      "location",
+      "danger"
+    ],
+    "open": false
+  },
+  "enemy": {
+    "lang": "en",
+    "events": [
+      "location",
+      "location",
+      "danger",
+      "danger"
+    ],
+    "open": false
+  },
+  "count": "1",
+  "assist": {
+    "wall": [
+      2.0000028184869905,
+      0
+    ],
+    "pc": [
+      2.000002270866858,
+      0
+    ],
+    "disabled": [
+      1.999995101651777,
+      0
+    ],
+    "touch": [
+      1.2999968627489267,
+      6.854353625795994
+    ]
+  },
+  "open": {
+    "lang": "en",
+    "events": [
+      "location",
+      "location",
+      "danger",
+      "danger"
+    ],
+    "open": true
+  }
+}

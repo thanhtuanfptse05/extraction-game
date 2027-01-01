@@ -1,0 +1,80 @@
+[
+  {
+    "monster_boar": {
+      "peek": false,
+      "charge": false,
+      "dist": 15,
+      "xp": 40,
+      "role": "cover",
+      "cover": false,
+      "target": false,
+      "fire": false,
+      "alert": "idle",
+      "pos": "497, 3, -15"
+    },
+    "monster_alpha": {
+      "peek": false,
+      "charge": false,
+      "dist": 20,
+      "xp": 90,
+      "role": "cover",
+      "cover": false,
+      "target": false,
+      "fire": false,
+      "alert": "idle",
+      "pos": "500, 3, -20"
+    },
+    "monster_basic": {
+      "peek": false,
+      "charge": false,
+      "dist": 26,
+      "xp": 40,
+      "role": "cover",
+      "cover": false,
+      "target": false,
+      "fire": false,
+      "alert": "idle",
+      "pos": "520, 3, -18"
+    }
+  },
+  {
+    "monster_boar": {
+      "peek": false,
+      "charge": true,
+      "dist": 5,
+      "xp": 40,
+      "role": "cover",
+      "cover": false,
+      "target": true,
+      "fire": false,
+      "alert": "alerted",
+      "pos": "498.8836364746094, 3.352044105529785, -5.582708358764648"
+    },
+    "monster_alpha": {
+      "peek": false,
+      "charge": false,
+      "dist": 12,
+      "xp": 90,
+      "role": "cover",
+      "goal": "500, 3, 0",
+      "cover": false,
+      "target": true,
+      "fire": false,
+      "alert": "alerted",
+      "pos": "499.9999694824219, 3.6712841987609863, -12.841196060180664"
+    },
+    "monster_basic": {
+      "peek": false,
+      "charge": false,
+      "dist": 19,
+      "xp": 40,
+      "role": "cover",
+      "goal": "500, 3, 0",
+      "cover": false,
+      "target": true,
+      "fire": false,
+      "alert": "alerted",
+      "pos": "514.5632934570312, 2.71355938911438, -13.10725212097168"
+    }
+  }
+]

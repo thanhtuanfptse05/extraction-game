@@ -1,0 +1,209 @@
+{
+ "ranges": {
+  "ranges": [
+   {
+    "monster": 90,
+    "mul": 1,
+    "tier": 0,
+    "gun": 160,
+    "step": 42,
+    "compass": 160
+   },
+   {
+    "monster": 94.5,
+    "mul": 1.05,
+    "tier": 1,
+    "gun": 168,
+    "step": 44.1,
+    "compass": 168
+   },
+   {
+    "monster": 100.80000000000001,
+    "mul": 1.12,
+    "tier": 2,
+    "gun": 179.20000000000002,
+    "step": 47.040000000000006,
+    "compass": 179.20000000000002
+   },
+   {
+    "monster": 108,
+    "mul": 1.2,
+    "tier": 3,
+    "gun": 192,
+    "step": 50.4,
+    "compass": 192
+   },
+   {
+    "monster": 115.2,
+    "mul": 1.28,
+    "tier": 4,
+    "gun": 204.8,
+    "step": 53.76,
+    "compass": 204.8
+   },
+   {
+    "monster": 122.4,
+    "mul": 1.36,
+    "tier": 5,
+    "gun": 217.60000000000002,
+    "step": 57.120000000000005,
+    "compass": 217.60000000000002
+   },
+   {
+    "monster": 128.7,
+    "mul": 1.43,
+    "tier": 6,
+    "gun": 228.79999999999998,
+    "step": 60.059999999999995,
+    "compass": 228.79999999999998
+   },
+   {
+    "monster": 135,
+    "mul": 1.5,
+    "tier": 7,
+    "gun": 240,
+    "step": 63,
+    "compass": 240
+   },
+   {
+    "monster": 90,
+    "mul": 1,
+    "tier": 0,
+    "gun": 160,
+    "step": 42,
+    "compass": 160
+   }
+  ],
+  "silent": true
+ },
+ "shots": [
+  {
+   "tier": 0,
+   "d": 200,
+   "kind": "gunshot",
+   "self": false,
+   "server": {
+    "mul": 1
+   },
+   "client": {
+    "mul": 1,
+    "active": 25,
+    "shown": false,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  },
+  {
+   "tier": 7,
+   "d": 241,
+   "kind": "gunshot",
+   "self": false,
+   "server": {
+    "mul": 1.5
+   },
+   "client": {
+    "mul": 1.5,
+    "active": 25,
+    "shown": false,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  },
+  {
+   "tier": 7,
+   "d": 200,
+   "kind": "gunshot",
+   "self": false,
+   "server": {
+    "mul": 1.5
+   },
+   "client": {
+    "mul": 1.5,
+    "active": 25,
+    "shown": true,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  },
+  {
+   "tier": 7,
+   "d": 200,
+   "kind": "explosion",
+   "self": false,
+   "server": {
+    "mul": 1.5
+   },
+   "client": {
+    "mul": 1.5,
+    "active": 25,
+    "shown": false,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  },
+  {
+   "tier": 7,
+   "d": 100,
+   "kind": "gunshot",
+   "self": true,
+   "server": {
+    "mul": 1.5
+   },
+   "client": {
+    "mul": 1.5,
+    "active": 25,
+    "shown": false,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  },
+  {
+   "tier": 0,
+   "d": 161,
+   "kind": "gunshot",
+   "self": false,
+   "server": {
+    "mul": 1
+   },
+   "client": {
+    "mul": 1,
+    "active": 25,
+    "shown": false,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  },
+  {
+   "tier": 0,
+   "d": 159,
+   "kind": "gunshot",
+   "self": false,
+   "server": {
+    "mul": 1
+   },
+   "client": {
+    "mul": 1,
+    "active": 25,
+    "shown": true,
+    "screen": "666, 374",
+    "size": "320, 34"
+   }
+  }
+ ],
+ "device": {
+  "1": "iphone_7",
+  "2": "Enum.ScreenOrientation.LandscapeLeft"
+ },
+ "before": {
+  "guards": 4,
+  "role": "raid",
+  "result": "SAFE17",
+  "scripts": 695
+ },
+ "after": {
+  "guards": 4,
+  "role": "raid",
+  "result": "SAFE17",
+  "scripts": 695
+ }
+}

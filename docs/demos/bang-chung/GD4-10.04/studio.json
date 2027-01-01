@@ -1,0 +1,17 @@
+{
+  "first": true,
+  "second": false,
+  "before": "down",
+  "events": [
+    {
+      "id": "A",
+      "kind": "revived",
+      "by": "C"
+    }
+  ],
+  "time": 7,
+  "afterSwitch": "down",
+  "done": "up",
+  "takeover": true,
+  "owner": "B"
+}

@@ -60,8 +60,52 @@ local function onMedDone(player: Player, def: Types.ItemDef)
 	Log.info(`{player.Name} chữa ở căn cứ: {table.concat(cured, ", ")}`)
 end
 
+-- Danh sách trạng thái xấu đang dính ở căn cứ (GĐ4.5 NPC Chữa trị).
+function StatusBaseService.activeIds(player: Player): { string }
+	local state = states[player]
+	if state == nil then
+		return {}
+	end
+	local out: { string } = {}
+	for _, entry in Status.pack(state) do
+		table.insert(out, entry.id)
+	end
+	return out
+end
+
+-- Xóa các trạng thái xấu đã chọn sau khi thanh toán tại NPC Chữa trị (GĐ4.5).
+function StatusBaseService.cure(player: Player, ids: { string }): { string }
+	local state = states[player]
+	if state == nil or #ids == 0 then
+		return {}
+	end
+	local cured = Status.applyMed(state, { duration = 0, cures = ids })
+	if #cured > 0 then
+		DataService.setStatuses(player, Status.pack(state))
+		send(player, state)
+		Log.info(`{player.Name} chữa tại Khu y tế: {table.concat(cured, ", ")}`)
+	end
+	return cured
+end
+
 function StatusBaseService:Init()
 	Net.event("StatusState")
+	ItemUseService.setStatusProvider({
+		getState = function(player: Player): Status.State?
+			return states[player]
+		end,
+		cure = function(player: Player, ids: { string })
+			local state = states[player]
+			if state == nil then
+				return
+			end
+			local cured = Status.applyMed(state, { duration = 0, cures = ids })
+			if #cured > 0 then
+				DataService.setStatuses(player, Status.pack(state))
+				send(player, state)
+			end
+		end,
+	})
 	ItemUseService.registerUse("med", { canUse = canUseMed, onDone = onMedDone })
 end
 

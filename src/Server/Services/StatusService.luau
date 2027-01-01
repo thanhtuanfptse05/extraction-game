@@ -84,12 +84,15 @@ local function setAttribute(model: Model, name: string, value: any)
 end
 
 -- Đặt hậu quả lên model: thuộc tính (thiếu = bình thường) và máu tối đa.
+-- TS5 (BuffPainGuard, D-112 / CX-027): khi gãy xương vẫn cho phép chạy nhanh (StatusNoSprint = nil), nhưng vẫn chặn lăn.
 local function applyEffects(model: Model, entry: Entry, active: boolean)
 	local effects = Status.effects(entry.state, active, Config)
+	local painGuard = model:GetAttribute(Attributes.BuffPainGuard) == true
+	local canSprint = effects.canSprint or painGuard
 	setAttribute(model, Attributes.StatusSpeedMul, if effects.speedMul ~= 1 then effects.speedMul else nil)
 	setAttribute(model, Attributes.StatusStaminaMul, if effects.staminaMul ~= 1 then effects.staminaMul else nil)
 	setAttribute(model, Attributes.StatusSpreadMul, if effects.spreadMul ~= 1 then effects.spreadMul else nil)
-	setAttribute(model, Attributes.StatusNoSprint, if effects.canSprint then nil else true)
+	setAttribute(model, Attributes.StatusNoSprint, if canSprint then nil else true)
 	setAttribute(model, Attributes.StatusNoRoll, if effects.canRoll then nil else true)
 	local humanoid = CombatService.humanoidOf(model)
 	if humanoid and humanoid.Health > 0 then
@@ -130,7 +133,7 @@ local function refresh(model: Model, entry: Entry, player: Player?, force: boole
 end
 
 -- Thêm trạng thái lên một model (đòn trúng). Trả về các trạng thái vừa thêm.
-function StatusService.inflict(model: Model, ids: { string }): { string }
+function StatusService.inflict(model: Model, ids: { string }, stunSeconds: number?): { string }
 	if #ids == 0 or not CombatService.isAlive(model) then
 		return {}
 	end
@@ -147,8 +150,18 @@ function StatusService.inflict(model: Model, ids: { string }): { string }
 	end
 	local added: { string } = {}
 	for _, id in ids do
+		if
+			(id == "pain" and model:GetAttribute(Attributes.BuffPainGuard))
+			or (id == "bleeding" and model:GetAttribute(Attributes.BuffClotting))
+		then
+			continue
+		end
+		local previous = entry.state.stunLeft
 		if Status.apply(entry.state, id, Config) then
 			table.insert(added, id)
+		end
+		if id == "stun" and stunSeconds then
+			entry.state.stunLeft = math.max(previous, stunSeconds)
 		end
 	end
 	local stunned = table.find(ids, "stun") ~= nil
@@ -301,6 +314,15 @@ end
 
 function StatusService:Init()
 	Net.event("StatusState")
+	ItemUseService.setStatusProvider({
+		getState = function(player: Player): Status.State?
+			local entry = players[player]
+			return if entry then entry.state else nil
+		end,
+		cure = function(player: Player, ids: { string })
+			StatusService.cure(player, ids)
+		end,
+	})
 	ItemUseService.registerUse("med", { canUse = canUseMed, onDone = onMedDone })
 end
 

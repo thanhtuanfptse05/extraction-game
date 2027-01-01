@@ -71,7 +71,12 @@ end
 -- điểm rút (tròn xanh lá). Nước vẽ trước, nhà sau, nên điểm rút luôn nằm trên.
 -- `spawnIndex`: điểm vào của trận đang chơi; map ghép điểm rút theo điểm vào thì chỉ vẽ các điểm rút đang mở
 -- (RaidLayout.openExtracts). Tên điểm rút (A, B...) theo thứ tự trong bảng map nên không đổi giữa các trận.
-function MinimapShapes.fromRaidMap(map: any, spawnIndex: number?): { Shape }
+function MinimapShapes.fromRaidMap(
+	map: any,
+	spawnIndex: number?,
+	needsZone: boolean?,
+	extractIndices: { number }?
+): { Shape }
 	local shapes: { Shape } = if map.picture then pictureTiles(map, map.picture) else {}
 	local extra = map.minimap or {}
 	local extraKinds: { Kind } = if map.picture then { "label" } else { "water", "building", "label" }
@@ -104,7 +109,7 @@ function MinimapShapes.fromRaidMap(map: any, spawnIndex: number?): { Shape }
 			labelKey = if campLabels then "map.big_camp" else nil,
 		})
 	end
-	if map.questZone then
+	if needsZone and map.questZone then
 		table.insert(shapes, {
 			kind = "quest",
 			x = map.questZone.x,
@@ -114,8 +119,12 @@ function MinimapShapes.fromRaidMap(map: any, spawnIndex: number?): { Shape }
 			labelKey = if campLabels then "map.quest_zone" else nil,
 		})
 	end
-	for _, index in RaidLayout.openExtracts(map, spawnIndex) do
+	local open: { number } = if extractIndices then extractIndices else RaidLayout.openExtracts(map, spawnIndex)
+	for _, index in open do
 		local p = map.extractionPoints[index]
+		if p == nil then
+			continue
+		end
 		local size = map.extractionRadius * 2
 		table.insert(shapes, {
 			kind = "extract",

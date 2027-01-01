@@ -1,0 +1,103 @@
+[
+  {
+    "source04M": {
+      "sourceFaces": 160176,
+      "originalToStudio": {
+        "over002Stud": 0,
+        "maxStud": 2.3755408975716007e-05
+      },
+      "studioToOriginal": {
+        "over002Stud": 0,
+        "maxStud": 2.3755408975716007e-05
+      }
+    },
+    "model": "command",
+    "index": 95,
+    "parts": 14,
+    "minXYZ": [
+      -290.0,
+      -3.6762497425079346,
+      11.5
+    ],
+    "maxXYZ": [
+      -154.0,
+      65.5758056640625,
+      164.5
+    ],
+    "planFaces": 160032,
+    "studioFaces": 160032,
+    "planToStudio": {
+      "over002Stud": 1864,
+      "maxStud": 0.46000353495779467
+    },
+    "studioToPlan": {
+      "over002Stud": 1864,
+      "maxStud": 0.46000170707878385
+    }
+  },
+  {
+    "source04M": {
+      "sourceFaces": 47120,
+      "originalToStudio": {
+        "over002Stud": 0,
+        "maxStud": 1.6793703510793667e-05
+      },
+      "studioToOriginal": {
+        "over002Stud": 0,
+        "maxStud": 1.6793703510793667e-05
+      }
+    },
+    "model": "tavern",
+    "index": 96,
+    "parts": 4,
+    "minXYZ": [
+      -123.44156837463379,
+      -2.010000228881836,
+      100.01154327392578
+    ],
+    "maxXYZ": [
+      -60.60959053039551,
+      45.040000915527344,
+      182.03267669677734
+    ],
+    "planFaces": 47120,
+    "studioFaces": 47120,
+    "planToStudio": {
+      "over002Stud": 1764,
+      "maxStud": 2.5987550774488004
+    },
+    "studioToPlan": {
+      "over002Stud": 1764,
+      "maxStud": 1.337761986636391
+    }
+  },
+  {
+    "source04M": {
+      "replaced04N": 20,
+      "glassParts": 4
+    },
+    "model": "shelter",
+    "index": 93,
+    "parts": 231,
+    "minXYZ": [
+      -190.0,
+      -0.5500001907348633,
+      -108.5
+    ],
+    "maxXYZ": [
+      190.0,
+      36.54999923706055,
+      24.0
+    ],
+    "planFaces": 2764746,
+    "studioFaces": 2746168,
+    "planToStudio": {
+      "over002Stud": 19354,
+      "maxStud": 1.3250530844274069
+    },
+    "studioToPlan": {
+      "over002Stud": 0,
+      "maxStud": 1.9079445861570888e-05
+    }
+  }
+]

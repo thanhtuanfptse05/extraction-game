@@ -22,7 +22,7 @@ return table.freeze({
 	weaponBar = table.freeze({
 		lowMag = 0.25,
 		width = 332,
-		ghosts = table.freeze({ gun1 = "wpn_rifle_sample", gun2 = "wpn_smg_sample", melee = "wpn_knife" }),
+		ghosts = table.freeze({ gun1 = "wpn_m4a1", gun2 = "wpn_mp5", melee = "wpn_knife" }),
 	}),
 	-- Thẻ giáp trên thanh máu (GĐ1.6 bản 8): độ bền dưới `lowFraction` thì vạch cam (bản vẽ: 25%, tạm).
 	armorPill = table.freeze({
@@ -54,7 +54,7 @@ return table.freeze({
 		phoneBottom = 2,
 		reserveWidth = 500,
 		reserveHeight = 450,
-		bagGhost = "gear_backpack_sample", -- hình mờ của ô balo cuối thanh dùng nhanh
+		bagGhost = "gear_backpack_bl5", -- hình mờ của ô balo cuối thanh dùng nhanh
 	}),
 	-- Cụm trạng thái trên PC ở góc dưới trái (bản vẽ GĐ1.6-3a, Tuán chọn lại 23/12), cách mép trái `left`, mép
 	-- dưới `bottom` của vùng an toàn.

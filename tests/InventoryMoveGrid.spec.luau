@@ -107,8 +107,8 @@ return function(t)
 		"rương kho: thả không chỉ ô thì gộp chồng trước, rồi vào ô trống đầu tiên",
 		function()
 			local inv = Inventory.new()
-			inv.cells[1] = make("ammo_rifle_sample", 100)
-			local chest = { [3] = make("ammo_rifle_sample", 60) }
+			inv.cells[1] = make("ammo_rifle_t1", 100)
+			local chest = { [3] = make("ammo_rifle_t1", 60) }
 			local ctx = gridCtx(inv, chest)
 			local before = totals(inv, chest)
 			t.ok(InventoryMove.put(ctx, "cell", 1))
@@ -132,7 +132,7 @@ return function(t)
 
 	t.test("rương kho: tách chồng trong rương vào ô trống đầu tiên, uid mới", function()
 		local inv = Inventory.new()
-		local chest = { [2] = make("ammo_rifle_sample", 100) }
+		local chest = { [2] = make("ammo_rifle_t1", 100) }
 		local ctx = gridCtx(inv, chest)
 		t.ok(InventoryMove.split(ctx, "container", 2, 30))
 		t.eq(chest[2].count, 70)
@@ -146,7 +146,7 @@ return function(t)
 
 	t.test("rương kho đầy: tách chồng trong rương không được", function()
 		local inv = Inventory.new()
-		local chest = { [1] = make("ammo_rifle_sample", 100), [2] = make("item_bone", 1) }
+		local chest = { [1] = make("ammo_rifle_t1", 100), [2] = make("item_bone", 1) }
 		t.ok(not InventoryMove.split(gridCtx(inv, chest, 2), "container", 1, 30))
 		t.eq(chest[1].count, 100)
 	end)
@@ -177,7 +177,7 @@ return function(t)
 			local mine = make("item_parts", 1)
 			inv.cells[1] = mine
 			local gift = make("item_bone", 1)
-			local ammo = make("ammo_rifle_sample", 100)
+			local ammo = make("ammo_rifle_t1", 100)
 			local mail = { gift, ammo }
 			local ctx = mailCtx(inv, mail)
 			t.ok(not InventoryMove.move(ctx, "cell", 1, "container", nil), "cất vào hòm")
@@ -203,17 +203,17 @@ return function(t)
 		"2000 thao tác ngẫu nhiên với rương kho: tổng số đồ không đổi, uid không trùng, không món nào ra ngoài ô",
 		function()
 			local inv = Inventory.new()
-			inv.equipment.backpack = make("gear_backpack_sample", 1)
-			inv.cells[1] = make("ammo_rifle_sample", 120)
-			inv.cells[2] = make("ammo_rifle_sample", 45)
-			inv.cells[3] = make("med_bandage", 1)
+			inv.equipment.backpack = make("gear_backpack_bl5", 1)
+			inv.cells[1] = make("ammo_rifle_t1", 120)
+			inv.cells[2] = make("ammo_rifle_t1", 45)
+			inv.cells[3] = make("med_ct4", 1)
 			inv.cells[4] = make("item_parts", 1)
-			inv.cells[5] = make("wpn_rifle_sample", 1)
-			inv.cells[6] = make("item_canned_food", 1)
+			inv.cells[5] = make("wpn_m4a1", 1)
+			inv.cells[6] = make("item_da9", 1)
 			local chest: { [number]: any } = {
-				[1] = make("ammo_rifle_sample", 80),
+				[1] = make("ammo_rifle_t1", 80),
 				[3] = make("item_bone", 1),
-				[4] = make("med_bandage", 1),
+				[4] = make("med_ct4", 1),
 				[8] = make("wpn_knife", 1),
 			}
 			local before = totals(inv, chest)

@@ -24,6 +24,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Data)
 local Format = require(ReplicatedStorage.Shared.Localization.Format)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
@@ -35,6 +36,7 @@ type Data = Profile.Data
 -- Phần API của ProfileStore mà game dùng. Wally chỉ tạo file chuyển tiếp nên kiểu của thư viện
 -- không đi qua được; khai báo lại đúng chữ ký trong ProfileStore.luau (bản 1.0.3).
 type Session = {
+	MessageHandler: (self: Session, fn: (any, () -> ()) -> ()) -> (),
 	Data: Data,
 	IsActive: (self: Session) -> boolean,
 	Save: (self: Session) -> (),
@@ -44,6 +46,7 @@ type Session = {
 	OnSessionEnd: { Connect: (self: any, listener: () -> ()) -> any },
 }
 type StoreApi = {
+	MessageAsync: (self: StoreApi, key: string, message: any) -> boolean,
 	Name: string,
 	StartSessionAsync: (self: StoreApi, key: string, params: { Cancel: () -> boolean }) -> Session?,
 }
@@ -51,6 +54,7 @@ type Store = StoreApi & { Mock: StoreApi }
 
 local DataService = {}
 
+local mockSessions: { [Player]: boolean } = {}
 local sessions: { [Player]: Session } = {}
 local waiting: { [Player]: { thread } } = {}
 local traveling: { [Player]: boolean } = {}
@@ -75,6 +79,10 @@ end
 
 -- Hồ sơ đang mở của người chơi (nil: đang tải, tải lỗi hoặc đã rời).
 -- Chỉ sửa dữ liệu qua bảng này; mọi thay đổi được lưu khi ProfileStore lưu định kỳ hay khi rời.
+function DataService.isTestSession(player: Player): boolean
+	return mockSessions[player] == true and sessions[player] ~= nil and not DataService.isTraveling(player)
+end
+
 function DataService.get(player: Player): Data?
 	local session = sessions[player]
 	if session and session:IsActive() then
@@ -105,6 +113,13 @@ local function useMock(): boolean
 	local noSave = workspace:GetAttribute("StudioTestNoSave")
 	local useReal = workspace:GetAttribute("StudioUseRealData")
 	local studio = RunService:IsStudio()
+	if studio and Place.travel() and noSave ~= true then
+		if not warnedStore then
+			warnedStore = true
+			Log.info("Studio: dùng kho riêng để thử chuyển place")
+		end
+		return false
+	end
 	local mock = Profile.useMockStore(studio, useReal, noSave)
 	if not warnedStore then
 		warnedStore = true
@@ -121,6 +136,19 @@ local function useMock(): boolean
 		end
 	end
 	return mock
+end
+
+-- Chuyển thông báo bền theo hồ sơ, kể cả khi người chơi đang ngoại tuyến.
+function DataService.postMessage(userId: number, message: any): boolean
+	local target = if useMock() then store.Mock else store
+	return target:MessageAsync(Profile.key(Config, userId), message)
+end
+
+function DataService.onMessage(player: Player, callback: (any, () -> ()) -> ())
+	local session = sessions[player]
+	if session and session:IsActive() then
+		session:MessageHandler(callback)
+	end
 end
 
 local function load(player: Player)
@@ -166,6 +194,7 @@ local function load(player: Player)
 			return
 		end
 		sessions[player] = nil
+		mockSessions[player] = nil
 		if traveling[player] then
 			-- Đang chuyển place: server đích mở hồ sơ trước khi người chơi rời server này. Bình thường.
 			Log.info(`{player.Name}: server đích đã mở hồ sơ`)
@@ -183,7 +212,13 @@ local function load(player: Player)
 	end
 
 	sessions[player] = session
+	mockSessions[player] = mock
 	local data = session.Data
+	local q = data.quests
+	if data.starter.claim and not q.done.q_start_01 and not q.active.q_start_01 then
+		q.active.q_start_01 = { counts = {}, acceptedAt = os.time() }
+		q.pinned = q.pinned or "q_start_01"
+	end
 	local quit, lost = Profile.resolveQuitInRaid(data, Items.byId)
 	if quit then
 		Log.info(`{player.Name}: lần trước thoát giữa trận: tính là chết, mất {lost} ô đồ`)
@@ -364,6 +399,9 @@ end
 
 function DataService:Init()
 	local name = Profile.storeName(Config, game.GameId)
+	if RunService:IsStudio() and Place.travel() then
+		name = Place.travelStoreName(name)
+	end
 	store = ProfileStore.New(name, Profile.template() :: any) :: any
 	Log.info(`kho dữ liệu: {name}`)
 end
@@ -376,6 +414,7 @@ function DataService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local session = sessions[player]
 		sessions[player] = nil
+		mockSessions[player] = nil
 		traveling[player] = nil
 		if session then
 			session:EndSession()

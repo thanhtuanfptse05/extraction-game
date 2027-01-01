@@ -1,0 +1,241 @@
+{
+ "tabs": [
+  true,
+  [
+   [
+    204,
+    87,
+    62
+   ],
+   [
+    265,
+    87,
+    52
+   ],
+   [
+    325,
+    87,
+    60
+   ],
+   [
+    379,
+    87,
+    40
+   ],
+   [
+    448,
+    87,
+    90
+   ],
+   [
+    527,
+    87,
+    59
+   ],
+   [
+    593,
+    87,
+    65
+   ],
+   [
+    668,
+    87,
+    78
+   ]
+  ]
+ ],
+ "journal": [
+  "{\"QuestTrackerHud\":[\"ĐANG GHIM\",\"Bộ đồ đầu tiên\",\"Nhận gói khởi đầu\",\"0/1\"]}",
+  "{\"QuestJournalScreen\":[\"Nhiệm vụ đang nhận\",\"×\",\"Đang làm (1)\",\"Bàn cấp 3 (0)\",\"Đã xong (0)\",\"Bộ đồ đầu tiên\",\"Đã ghim\",\"Nhận gói khởi đầu (1/1)\",\"Bộ đồ đầu tiên\",\"Gặp NPC Khởi đầu ngay cạnh để nhận bộ đồ khởi đầu miễn phí.\",\"✓ Nhận gói khởi đầu (1/1)\",\"Trả tại Bảng Nhiệm Vụ căn cứ\",\"Bỏ ghim HUD\"]}"
+ ],
+ "pin": [
+  {
+   "op": "accept",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": [],
+     "pinned": "q_start_01",
+     "active": {
+      "q_start_01": {
+       "counts": [],
+       "acceptedAt": 1798650235
+      }
+     }
+    },
+    "money": 0,
+    "kit": true,
+    "xp": 0,
+    "mail": 1
+   }
+  },
+  {
+   "op": "pin",
+   "id": null,
+   "s": {
+    "q": {
+     "done": [],
+     "active": {
+      "q_start_01": {
+       "counts": [],
+       "acceptedAt": 1798650235
+      }
+     }
+    },
+    "money": 0,
+    "kit": true,
+    "xp": 0,
+    "mail": 1
+   }
+  },
+  {
+   "op": "pin",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": [],
+     "pinned": "q_start_01",
+     "active": {
+      "q_start_01": {
+       "counts": [],
+       "acceptedAt": 1798650235
+      }
+     }
+    },
+    "money": 0,
+    "kit": true,
+    "xp": 0,
+    "mail": 1
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": [],
+     "pinned": "q_start_01",
+     "active": {
+      "q_start_01": {
+       "counts": {
+        "claim_starter": 1
+       },
+       "acceptedAt": 1798650235
+      }
+     }
+    },
+    "money": 0,
+    "kit": false,
+    "xp": 0,
+    "mail": 1
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": {
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "mail": 1
+   }
+  },
+  {
+   "op": "claim",
+   "id": "q_start_01",
+   "s": {
+    "q": {
+     "done": {
+      "q_start_01": true
+     },
+     "active": []
+    },
+    "money": 150,
+    "kit": false,
+    "xp": 50,
+    "mail": 1
+   }
+  }
+ ],
+ "hud": [
+  "{\"QuestBoardScreen\":[\"Bảng Nhiệm Vụ\",\"×\",\"0 tiền\",\"Khởi đầu\",\"Vũ Khí\",\"Trang Bị\",\"Y Tế\",\"Nhu Yếu Phẩm\",\"Vật Liệu\",\"Linh Tinh\",\"Ngày / Tuần\",\"Bộ đồ đầu tiên\",\"Có thể nhận\",\"Nhận gói khởi đầu\",\"Chuyến đi đầu tiên\",\"Đang khóa\",\"Rút an toàn khỏi trận\",\"Nhặt đồ và cất kho\",\"Đang khóa\",\"Thu thập vật liệu trong trận mang về\",\"Làm quen giao dịch\",\"Đang khóa\"]}",
+  "{\"QuestJournalScreen\":[\"Nhiệm vụ đang nhận\",\"×\",\"Đang làm (1)\",\"Bàn cấp 3 (0)\",\"Đã xong (0)\",\"Bộ đồ đầu tiên\",\"Đã ghim\",\"Nhận gói khởi đầu (0/1)\",\"Bộ đồ đầu tiên\",\"Gặp NPC Khởi đầu ngay cạnh để nhận bộ đồ khởi đầu miễn phí.\",\"• Nhận gói khởi đầu (0/1)\",\"Trả tại Bảng Nhiệm Vụ căn cứ\",\"Bỏ ghim HUD\"]}",
+  "{\"QuestTrackerHud\":[\"ĐANG GHIM\",\"Bộ đồ đầu tiên\",\"Nhận gói khởi đầu\",\"0/1\"]}",
+  "{\"QuestTrackerHud\":[\"ĐANG GHIM\",\"Bộ đồ đầu tiên\",\"Nhận gói khởi đầu\",\"1/1\"]}",
+  "{\"QuestJournalScreen\":[\"Nhiệm vụ đang nhận\",\"×\",\"Đang làm (1)\",\"Bàn cấp 3 (0)\",\"Đã xong (0)\",\"Bộ đồ đầu tiên\",\"Đã ghim\",\"Nhận gói khởi đầu (1/1)\",\"Bộ đồ đầu tiên\",\"Gặp NPC Khởi đầu ngay cạnh để nhận bộ đồ khởi đầu miễn phí.\",\"✓ Nhận gói khởi đầu (1/1)\",\"Trả tại Bảng Nhiệm Vụ căn cứ\",\"Bỏ ghim HUD\"]}"
+ ],
+ "mail": {
+  "label": "initial",
+  "v": {
+   "q": {
+    "done": [],
+    "active": []
+   },
+   "money": 0,
+   "kit": true,
+   "xp": 0,
+   "mail": 1
+  },
+  "r": "{\"visible\":true,\"count\":\"Hòm nhận đồ (1)\",\"dot\":\"0.894118, 0.203922, 0.203922\"}"
+ },
+ "reverse": {
+  "a": {
+   "q": {
+    "done": [],
+    "active": []
+   },
+   "kit": false,
+   "mail": 1,
+   "capacity": 20,
+   "xp": 0,
+   "occupied": 7,
+   "money": 0
+  },
+  "b": {
+   "q": {
+    "done": [],
+    "pinned": "q_start_01",
+    "active": {
+     "q_start_01": {
+      "counts": [],
+      "acceptedAt": 1798650527
+     }
+    }
+   },
+   "kit": false,
+   "mail": 1,
+   "capacity": 20,
+   "xp": 0,
+   "occupied": 7,
+   "money": 0
+  },
+  "c": {
+   "q": {
+    "done": [],
+    "pinned": "q_start_01",
+    "active": {
+     "q_start_01": {
+      "counts": [],
+      "acceptedAt": 1798650527
+     }
+    }
+   },
+   "kit": false,
+   "mail": 1,
+   "capacity": 20,
+   "xp": 0,
+   "occupied": 7,
+   "money": 0
+  },
+  "ui": [
+   "{\"QuestBoardScreen\":[\"Bảng Nhiệm Vụ\",\"×\",\"0 tiền\",\"Khởi đầu\",\"Vũ Khí\",\"Trang Bị\",\"Y Tế\",\"Nhu Yếu Phẩm\",\"Vật Liệu\",\"Linh Tinh\",\"Ngày / Tuần\",\"Quan hệ Vũ Khí: Xa lạ (Mức 1)\",\"Thử súng thực chiến\",\"Đang khóa\",\"Hạ kẻ địch trong trận\",\"Thử súng thực chiến\",\"Hạ 3 kẻ địch trong trận để nâng quan hệ Quầy Vũ Khí lên Quen thuộc (Mức 2).\",\"Mục tiêu\",\"• Hạ kẻ địch trong trận (0/3)\",\"Phần thưởng · Đầy balo → Hòm nhận đồ\",\"600 tiền\",\"+180 XP\"]}",
+   "{\"QuestTrackerHud\":[\"Đang ghim\",\"Bộ đồ đầu tiên\",\"Nhận gói khởi đầu\",\"0/1\"]}"
+  ]
+ }
+}

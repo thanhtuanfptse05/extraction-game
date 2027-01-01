@@ -40,6 +40,7 @@ local SquadInviteList = {}
 
 function SquadInviteList.create(): InviteList
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "SquadInviteList"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -158,7 +159,7 @@ function SquadInviteList.create(): InviteList
 		made.Size = UDim2.fromScale(1, 0)
 		made.AutomaticSize = Enum.AutomaticSize.Y
 		made.ZIndex = 1
-		Panel.decorate(made, if phone then 14 else Tokens.size.panelCorner)
+		made.BackgroundTransparency = 1
 		local pad = Instance.new("UIPadding")
 		local padX = UDim.new(0, (if phone then 10 else 14) + Tokens.size.stroke)
 		local padY = UDim.new(0, (if phone then 8 else 14) + Tokens.size.stroke)
@@ -181,6 +182,7 @@ function SquadInviteList.create(): InviteList
 			headList.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
 			SquadBits.text({
 				name = "Title",
+				color = SquadBits.WHITE,
 				text = Text.get("squad.invite_title"),
 				px = if phone then 15 else 19,
 				weight = 800,
@@ -337,7 +339,9 @@ function SquadInviteList.create(): InviteList
 				order = 1,
 				parent = info,
 			})
-			name.TextTruncate = Enum.TextTruncate.AtEnd
+			name.AutomaticSize = Enum.AutomaticSize.Y
+			name.Size = UDim2.fromScale(1, 0)
+			name.TextWrapped = true
 			local where = SquadBits.text({
 				name = "Where",
 				text = row.where,
@@ -383,12 +387,10 @@ function SquadInviteList.create(): InviteList
 			end
 		end
 
-		local oldLip = root:FindFirstChild("Lip")
-		if oldLip then
-			oldLip:Destroy()
-		end
-		Panel.lip(root, if phone then 14 else Tokens.size.panelCorner, Tokens.size.panelLip)
+		pad.PaddingTop = UDim.new(0, 18)
+		layout.Padding = UDim.new(0, 18)
 		made.Parent = root
+		Panel.shell(root, made, head :: Frame)
 		body = made
 		rowsFrame = rows
 		fit()

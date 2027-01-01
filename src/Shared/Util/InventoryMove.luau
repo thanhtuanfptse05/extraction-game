@@ -61,7 +61,7 @@ InventoryMove.RACK_SLOTS = RACK_SLOTS
 -- Món dùng được (có nút Dùng): đồ y tế, ăn uống (def.use), đồ sửa giáp (def.repair), đèn pin cầm tay (kind "light",
 -- Dùng là cầm lên tay; mũ có đèn là đồ đội đầu nên không tính). Đạn không tính: thay đạn lấy cả đạn trong balo.
 local function usable(def: ItemDef): boolean
-	return def.use ~= nil or def.repair ~= nil or def.kind == "light"
+	return def.use ~= nil or def.repair ~= nil or def.kind == "throwable"
 end
 InventoryMove.usable = usable
 
@@ -105,11 +105,11 @@ local function set(ctx: Context, place: string, key: any, stack: Stack?)
 end
 
 -- Chỗ này có nhận món `def` không (chưa xét số ô balo, xét sau khi chuyển).
-local function accepts(ctx: Context, place: string, key: any, def: ItemDef): boolean
+local function accepts(ctx: Context, place: string, key: any, def: ItemDef, stack: Stack): boolean
 	if place == "cell" then
 		return isIndex(key)
 	elseif place == "safe" then
-		return isIndex(key) and key <= ctx.safeCells and Inventory.safeAllows(def)
+		return isIndex(key) and key <= ctx.safeCells and Inventory.safeAllows(def, stack)
 	elseif place == "quick" then
 		return isIndex(key) and key <= Inventory.quickCount(ctx.inv, ctx.defs)
 	elseif place == "equip" then
@@ -271,7 +271,7 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	if from == to and key == toKey then
 		return false
 	end
-	if not accepts(ctx, to, toKey, def) then
+	if not accepts(ctx, to, toKey, def, stack) then
 		return false
 	end
 	local length = if ctx.container and not ctx.containerCells then #(ctx.container :: { Stack }) else 0
@@ -295,7 +295,7 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	-- Đổi chỗ (hoặc chuyển vào chỗ trống).
 	if target then
 		local targetDef = ctx.defs[target.id]
-		if targetDef == nil or not accepts(ctx, from, key, targetDef) then
+		if targetDef == nil or not accepts(ctx, from, key, targetDef, target) then
 			return false
 		end
 	end
@@ -321,7 +321,7 @@ end
 -- ô có chồng cùng loại thì gộp vào (vượt giới hạn chồng thì không tách). Ô trang bị không nhận.
 local function splitInto(ctx: Context, stack: Stack, count: number, to: string, toKey: any): boolean
 	local def = ctx.defs[stack.id]
-	if def == nil or to == "equip" or to == "rack" or not accepts(ctx, to, toKey, def) then
+	if def == nil or to == "equip" or to == "rack" or not accepts(ctx, to, toKey, def, stack) then
 		return false
 	end
 	if (to == "cell" or to == "quick") and toKey > (limitOf(ctx, to)) then
@@ -441,7 +441,7 @@ function InventoryMove.quickTarget(ctx: Context, from: string, key: any): (strin
 			end
 			return nil, nil, "bag.quick_full"
 		end
-		if Inventory.safeAllows(def) then
+		if Inventory.safeAllows(def, stack) then
 			return "safe", nil, nil
 		end
 		return nil, nil, nil

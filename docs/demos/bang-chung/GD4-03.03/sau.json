@@ -1,0 +1,474 @@
+{
+  "all": 535,
+  "ammo": [
+    {
+      "actual": 2,
+      "buy": 4,
+      "code": "D1-1",
+      "expected": 2,
+      "expectedBuy": 4,
+      "id": "ammo_pistol_t1",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D1-2",
+      "expected": 4,
+      "expectedBuy": 8,
+      "id": "ammo_pistol_t2",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 5,
+      "buy": 10,
+      "code": "D1-3",
+      "expected": 5,
+      "expectedBuy": 10,
+      "id": "ammo_pistol_t3",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D1-4",
+      "expected": 8,
+      "expectedBuy": 16,
+      "id": "ammo_pistol_t4",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 12,
+      "buy": 24,
+      "code": "D1-5",
+      "expected": 12,
+      "expectedBuy": 24,
+      "id": "ammo_pistol_t5",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D1-6",
+      "expected": 18,
+      "id": "ammo_pistol_t6",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D1-7",
+      "expected": 27,
+      "id": "ammo_pistol_t7",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 3,
+      "buy": 6,
+      "code": "D2-1",
+      "expected": 3,
+      "expectedBuy": 6,
+      "id": "ammo_smg_t1",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D2-2",
+      "expected": 4,
+      "expectedBuy": 8,
+      "id": "ammo_smg_t2",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 6,
+      "buy": 12,
+      "code": "D2-3",
+      "expected": 6,
+      "expectedBuy": 12,
+      "id": "ammo_smg_t3",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D2-4",
+      "expected": 9,
+      "expectedBuy": 18,
+      "id": "ammo_smg_t4",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 13,
+      "buy": 26,
+      "code": "D2-5",
+      "expected": 13,
+      "expectedBuy": 26,
+      "id": "ammo_smg_t5",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D2-6",
+      "expected": 20,
+      "id": "ammo_smg_t6",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D2-7",
+      "expected": 29,
+      "id": "ammo_smg_t7",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 7,
+      "buy": 14,
+      "code": "D3-1",
+      "expected": 7,
+      "expectedBuy": 14,
+      "id": "ammo_shotgun_t1",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D3-2",
+      "expected": 11,
+      "expectedBuy": 22,
+      "id": "ammo_shotgun_t2",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 16,
+      "buy": 32,
+      "code": "D3-3",
+      "expected": 16,
+      "expectedBuy": 32,
+      "id": "ammo_shotgun_t3",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D3-4",
+      "expected": 24,
+      "expectedBuy": 48,
+      "id": "ammo_shotgun_t4",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 36,
+      "buy": 72,
+      "code": "D3-5",
+      "expected": 36,
+      "expectedBuy": 72,
+      "id": "ammo_shotgun_t5",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D3-6",
+      "expected": 55,
+      "id": "ammo_shotgun_t6",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D3-7",
+      "expected": 80,
+      "id": "ammo_shotgun_t7",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 4,
+      "buy": 8,
+      "code": "D4-1",
+      "expected": 4,
+      "expectedBuy": 8,
+      "id": "ammo_rifle_sample",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 6,
+      "buy": 12,
+      "code": "D4-2",
+      "expected": 6,
+      "expectedBuy": 12,
+      "id": "ammo_rifle_t2",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 9,
+      "buy": 18,
+      "code": "D4-3",
+      "expected": 9,
+      "expectedBuy": 18,
+      "id": "ammo_rifle_t3",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 13,
+      "buy": 26,
+      "code": "D4-4",
+      "expected": 13,
+      "expectedBuy": 26,
+      "id": "ammo_rifle_t4",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 20,
+      "buy": 40,
+      "code": "D4-5",
+      "expected": 20,
+      "expectedBuy": 40,
+      "id": "ammo_rifle_t5",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 30,
+      "code": "D4-6",
+      "expected": 30,
+      "id": "ammo_rifle_t6",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 45,
+      "code": "D4-7",
+      "expected": 45,
+      "id": "ammo_rifle_t7",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 13,
+      "buy": 26,
+      "code": "D5-1",
+      "expected": 13,
+      "expectedBuy": 26,
+      "id": "ammo_sniper_t1",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D5-2",
+      "expected": 19,
+      "expectedBuy": 38,
+      "id": "ammo_sniper_t2",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 28,
+      "buy": 56,
+      "code": "D5-3",
+      "expected": 28,
+      "expectedBuy": 56,
+      "id": "ammo_sniper_t3",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D5-4",
+      "expected": 43,
+      "expectedBuy": 86,
+      "id": "ammo_sniper_t4",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 65,
+      "buy": 130,
+      "code": "D5-5",
+      "expected": 65,
+      "expectedBuy": 130,
+      "id": "ammo_sniper_t5",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D5-6",
+      "expected": 95,
+      "id": "ammo_sniper_t6",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D5-7",
+      "expected": 145,
+      "id": "ammo_sniper_t7",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 3,
+      "buy": 6,
+      "code": "D6-1",
+      "expected": 3,
+      "expectedBuy": 6,
+      "id": "ammo_mg_t1",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D6-2",
+      "expected": 5,
+      "expectedBuy": 10,
+      "id": "ammo_mg_t2",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 7,
+      "buy": 14,
+      "code": "D6-3",
+      "expected": 7,
+      "expectedBuy": 14,
+      "id": "ammo_mg_t3",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D6-4",
+      "expected": 11,
+      "expectedBuy": 22,
+      "id": "ammo_mg_t4",
+      "unit": "10 viên"
+    },
+    {
+      "actual": 16,
+      "buy": 32,
+      "code": "D6-5",
+      "expected": 16,
+      "expectedBuy": 32,
+      "id": "ammo_mg_t5",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D6-6",
+      "expected": 24,
+      "id": "ammo_mg_t6",
+      "unit": "10 viên"
+    },
+    {
+      "actual": -1,
+      "code": "D6-7",
+      "expected": 36,
+      "id": "ammo_mg_t7",
+      "unit": "10 viên"
+    }
+  ],
+  "craft": 250,
+  "errors": {},
+  "npc": 286,
+  "salvage": 134,
+  "unavailable": [
+    "GT11",
+    "GT12",
+    "MU11",
+    "MU12",
+    "SG7",
+    "SM7",
+    "D1-7",
+    "D2-7",
+    "D3-7",
+    "D4-7",
+    "D5-7",
+    "D6-7"
+  ],
+  "studio": [
+    {
+      "buy": 1,
+      "sell": 0,
+      "endMoney": 499,
+      "n": 1
+    },
+    {
+      "buy": 9,
+      "sell": 1,
+      "endMoney": 492,
+      "n": 9
+    },
+    {
+      "buy": 4,
+      "sell": 2,
+      "endMoney": 498,
+      "n": 10
+    },
+    {
+      "buy": 5,
+      "sell": 2,
+      "endMoney": 497,
+      "n": 11
+    },
+    {
+      "buy": 11,
+      "sell": 4,
+      "endMoney": 493,
+      "n": 23
+    }
+  ],
+  "buyer": [
+    {
+      "total": 0,
+      "tray": 0,
+      "money": 0,
+      "ammo": [
+        4,
+        23
+      ]
+    },
+    {
+      "total": 4,
+      "tray": 1,
+      "money": 0,
+      "ammo": []
+    },
+    {
+      "tray": 0,
+      "ammo": []
+    },
+    {
+      "total": 0,
+      "tray": 0,
+      "money": 0,
+      "ammo": [
+        4,
+        23
+      ]
+    },
+    {
+      "total": 4,
+      "tray": 1,
+      "money": 0,
+      "ammo": []
+    },
+    {
+      "total": 0,
+      "tray": 0,
+      "money": 4,
+      "ammo": [],
+      "msg": "success"
+    },
+    {
+      "total": 0,
+      "tray": 0,
+      "money": 4,
+      "ammo": [],
+      "msg": "changed"
+    },
+    {
+      "total": 1700,
+      "tray": 1,
+      "money": 4,
+      "ammo": []
+    },
+    {
+      "total": 1800,
+      "tray": 2,
+      "money": 4,
+      "ammo": []
+    },
+    {
+      "total": 2380,
+      "tray": 3,
+      "money": 4,
+      "ammo": []
+    },
+    {
+      "total": 0,
+      "tray": 0,
+      "money": 2384,
+      "ammo": [],
+      "msg": "success"
+    }
+  ]
+}

@@ -191,6 +191,12 @@ function GunLoadout.actual(parts: Parts, loadout: Loadout, name: string): string
 				end
 			end
 			if best then
+				-- A second authored variant (AUG empty magazine) has its own hide track.
+				-- Only the source loadout's piece drives the equipped replacement.
+				local original = parts.loadout[slotName] or parts.slots[slotName].default
+				if original and original ~= best then
+					return nil
+				end
 				local current = loadout[slotName]
 				return if current then prefix .. current .. string.sub(rest, #best + 1) else nil
 			end

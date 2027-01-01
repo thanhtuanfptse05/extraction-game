@@ -1,0 +1,101 @@
+{
+  "effects": {
+    "visible": [
+      true,
+      false,
+      true
+    ],
+    "fire": 11,
+    "frag": 11
+  },
+  "opponents": [
+    {
+      "monster_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 66,
+        "xp": 40,
+        "role": "cover",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "idle",
+        "pos": "500, 3, -4"
+      },
+      "soldier_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 75,
+        "xp": 40,
+        "role": "cover",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "idle",
+        "pos": "500, 3, -16"
+      }
+    },
+    {
+      "monster_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 70,
+        "xp": 40,
+        "opponent": "soldier",
+        "role": "cover",
+        "goal": "500, 3.190903663635254, -16",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "500, 2.71355938911438, -9.410446166992188"
+      },
+      "soldier_basic": {
+        "peek": false,
+        "charge": false,
+        "dist": 75,
+        "xp": 40,
+        "opponent": "monster",
+        "role": "cover",
+        "cover": false,
+        "target": false,
+        "fire": false,
+        "alert": "alerted",
+        "pos": "500, 3.192422866821289, -16"
+      }
+    }
+  ],
+  "client": [
+    {
+      "enemy_soldier_basic": [
+        "?",
+        true,
+        false
+      ]
+    },
+    {
+      "enemy_monster_alpha": [
+        "!",
+        true,
+        true
+      ],
+      "enemy_monster_boar": [
+        "!",
+        true,
+        true
+      ]
+    },
+    {
+      "enemy_monster_alpha": [
+        "!",
+        true,
+        false
+      ],
+      "enemy_monster_boar": [
+        "!",
+        true,
+        false
+      ]
+    }
+  ]
+}

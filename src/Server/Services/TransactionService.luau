@@ -37,7 +37,7 @@ end
 
 -- Chỗ chứa là túi đồ trên người.
 function TransactionService.body(player: Player, inv: Types.Inventory): Place
-	return { name = `body:{player.UserId}`, kind = "inventory", ref = inv }
+	return { name = Transaction.bodyName(player.UserId), kind = "inventory", ref = inv }
 end
 
 -- Chỗ chứa là một túi đồ không phải đồ trên người (giá treo bộ đồ, hợp đồng GĐ2.0).
@@ -56,7 +56,8 @@ function TransactionService.run(
 	reason: string,
 	places: { Place },
 	apply: (tx: Tx) -> (boolean, string?),
-	wallet: Transaction.Wallet?
+	wallet: Transaction.Wallet?,
+	partnerWallet: Transaction.Wallet?
 ): boolean
 	if DataService.isTraveling(player) then
 		-- Hồ sơ đã lưu để chuyển place: thay đổi lúc này sẽ không theo người chơi sang server mới.
@@ -68,6 +69,7 @@ function TransactionService.run(
 		actor = `{player.Name}#{player.UserId}`,
 		places = places,
 		wallet = wallet,
+		partnerWallet = partnerWallet,
 		apply = apply,
 		validate = validatePlace,
 		now = os.time(),

@@ -1,29 +1,28 @@
 --!strict
--- Màu và kiểu chung của UI (bản vẽ docs/design/ui-chang-a.png, Tuán duyệt 16/12).
--- Bảng xanh đen hơi trong suốt, viền mảnh xanh nhạt, chữ trắng đậm.
--- Màu có nghĩa: xanh lá = đồng ý, cam = đang chọn hoặc cảnh báo, đỏ = máu hoặc nguy hiểm, xanh dương = nút phụ.
-
+-- HUD surfaces share the inventory chassis and semantic colors.
+local T = require(script.Parent.UITheme)
+local P = T.Palette
 local Theme = {
-	panel = Color3.fromRGB(16, 30, 44),
+	panel = P.ChassisBg,
 	panelTransparency = 0.18,
-	line = Color3.fromRGB(140, 190, 230),
-	lineTransparency = 0.65,
+	line = P.ChassisHighlight,
+	lineTransparency = 0.1,
 	corner = 6,
 	text = Color3.fromRGB(255, 255, 255),
-	textDim = Color3.fromRGB(159, 179, 196),
+	textDim = P.TextMutedLight,
 	track = Color3.fromRGB(255, 255, 255),
 	trackTransparency = 0.88,
 
 	green = Color3.fromRGB(95, 210, 122),
-	orange = Color3.fromRGB(255, 154, 60),
+	orange = P.BtnSecondary,
 	red = Color3.fromRGB(229, 72, 77),
 	blue = Color3.fromRGB(79, 179, 255),
 	stamina = Color3.fromRGB(242, 209, 75),
 	food = Color3.fromRGB(224, 164, 88), -- thanh đói (A8)
 	water = Color3.fromRGB(79, 209, 197), -- thanh khát (A8)
 
-	font = Font.fromName("Montserrat", Enum.FontWeight.Bold),
-	fontRegular = Font.fromName("Montserrat", Enum.FontWeight.Medium),
+	font = Font.fromEnum(T.Typography.Bold),
+	fontRegular = Font.fromEnum(T.Typography.Body),
 }
 
 function Theme.panelFrame(name: string): Frame

@@ -3,8 +3,12 @@
 -- assets/models/Model Game bằng cùng hàm icon của tools/models/chuan_hoa.py, nằm ở assets/export/icons/<khóa>.png,
 -- tải lên bằng tools/models/tai_len.py (23/12: Approved, quyền Use cho game Dev; mã ghi trong assets/export/tai_len.json).
 -- Mã nil: chưa tải lên, ô hiện tên ngắn như cũ.
--- Đạn dùng chung một hình cho mỗi loại (cấp xem ở vạch màu): khóa là mã món bỏ đuôi `_t<cấp>` hay `_sample`.
+-- Đạn dùng chung một hình cho mỗi loại (cấp xem ở vạch màu): khóa là mã món bỏ đuôi `_t<cấp>`.
 -- Món có model thì lấy icon trong Catalog (Spawner.icon), bảng này chỉ dùng khi Catalog không có.
+
+local ShopItems = require("../Data/ShopItems")
+local Loot = require("../Data/DevLoot")
+local UploadedIcons = require("./UploadedIcons")
 
 local Icons = {}
 
@@ -82,20 +86,87 @@ Icons.keys = table.freeze({
 -- Hình mờ cho ô trang bị trống khi bản vẽ chọn một món riêng (5a: ô túi ngực trống lấy túi ngực vừa).
 Icons.ghosts = table.freeze({ rig = "gear_rig_standard" } :: { [string]: string })
 
--- Khóa icon của một mã món: chính mã đó, hay mã bỏ đuôi cấp `_t<n>` hoặc `_sample` (đạn).
+-- Khóa icon của một mã món: chính mã đó, hay mã bỏ đuôi cấp `_t<n>` (đạn).
 function Icons.keyOf(id: string): string?
+	if id == "item_quest_beacon" then
+		return "item_usb_drive" -- TẠM: dùng chung icon tới khi có ảnh thiết bị tín hiệu riêng
+	end
 	if table.find(Icons.keys, id) then
 		return id
 	end
-	local base = string.gsub(string.gsub(id, "_t%d+$", ""), "_sample$", "")
+	if string.sub(id, 1, 13) == "item_xp_book_" then
+		return "item_tablet"
+	end
+	if string.sub(id, 1, 9) == "gear_rig_" then
+		return "gear_rig_standard"
+	end
+	if string.sub(id, 1, 4) == "med_" then
+		return "item_parts"
+	end
+	if string.sub(id, 1, 7) == "item_da" or string.sub(id, 1, 7) == "item_nu" then
+		return "item_parts"
+	end
+	if string.sub(id, 1, 8) == "item_bp_" then
+		return "item_tablet"
+	end
+	if string.sub(id, 1, 7) == "item_nm" then
+		return "item_parts"
+	end
+	local base = string.gsub(id, "_t%d+$", "")
 	if table.find(Icons.keys, base) then
 		return base
 	end
 	return nil
 end
 
+-- Mã model dùng chung không phân biệt được bản nhẹ và nặng. Lấy ảnh theo món trước.
+local itemKeys: { [string]: string } = {
+	gear_rig_tn1a = "gear_rig_light",
+	gear_rig_tn3a = "gear_rig_standard",
+	gear_rig_tn5a = "gear_rig_heavy",
+	item_gd4_mn25 = "item_gold_watch",
+	item_gd4_mn29 = "item_gemstone",
+	item_gd4_mn28 = "item_gold_bar",
+}
+for _, entry in Loot.list do
+	local key = string.lower((string.gsub(entry.code, "Đ", "D")))
+	if UploadedIcons[key] then
+		itemKeys[entry.def.id] = key
+	end
+end
+local groups = { "CT", "CN", "TS", "DA", "NU", "SG", "SM", "NM", "CC", "TN", "BL" }
+for key in UploadedIcons do
+	local prefix = string.upper(string.sub(key, 1, 2))
+	if table.find(groups, prefix) and string.match(key, "^%a%a%d+%a?$") then
+		local code = string.gsub(string.upper(key), "^BL0", "BL")
+		itemKeys[ShopItems.itemId(code)] = key
+	end
+end
+for prefix, stem in { GT = "giap-", MU = "mu-" } :: { [string]: string } do
+	for index, variant in { "q1", "q2", "q3a", "q3b", "q4a", "q4b", "q5a", "q5b", "q6a", "q6b", "q7a", "q7b" } do
+		itemKeys[ShopItems.itemId(prefix .. index)] = stem .. variant
+	end
+end
+
+function Icons.itemKey(id: string): string?
+	if string.sub(id, 1, 5) == "ammo_" then
+		return Icons.keyOf(id)
+	end
+	return itemKeys[id]
+end
+
+function Icons.itemImage(id: string): string?
+	local key = Icons.itemKey(id)
+	local asset = if key then UploadedIcons[key] else nil
+	return if asset then `rbxassetid://{asset}` else nil
+end
+
 -- Mã ảnh "rbxassetid://..." của một mã món, nil khi chưa có.
 function Icons.image(id: string): string?
+	local uploaded = UploadedIcons[Icons.itemKey(id) or id]
+	if uploaded then
+		return `rbxassetid://{uploaded}`
+	end
 	local key = Icons.keyOf(id)
 	local asset = if key then (Icons.byKey :: { [string]: number? })[key] else nil
 	return if asset then `rbxassetid://{asset}` else nil

@@ -79,6 +79,7 @@ function WeaponGlyphs.badge(name: string, size: number, parent: Instance): Badge
 				end
 				gradient.Color = ColorSequence.new(points)
 			end
+			number.setColor(if tier == 4 then WHITE else OUTLINE)
 			number.setValue(Text.number(tier))
 		end,
 	}

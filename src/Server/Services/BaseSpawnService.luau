@@ -81,23 +81,19 @@ local function spawn(player: Player)
 		return -- hồ sơ không mở (đang chuyển place, bị đuổi)
 	end
 	local cframe, where = placeFor(player, point)
-	local connection: RBXScriptConnection? = nil
-	connection = player.CharacterAdded:Connect(function(character: Model)
-		if connection then
-			connection:Disconnect()
-		end
-		character:PivotTo(cframe)
-	end)
 	local ok, err = pcall(function()
 		player:LoadCharacterAsync()
 	end)
 	if not ok then
-		if connection then
-			connection:Disconnect()
-		end
 		Log.warn(`{player.Name}: không sinh được nhân vật ở căn cứ: {err}`)
 		return
 	end
+	-- Roblox còn đặt lại vị trí sau CharacterAdded. Đợi tải xong rồi mới đưa nhân vật tới điểm đã chọn.
+	local character = player.Character
+	if player.Parent ~= Players or character == nil or character.Parent == nil then
+		return
+	end
+	character:PivotTo(cframe)
 	Log.info(`{player.Name}: hiện ở căn cứ ({where})`)
 	if not arrived[player] then
 		arrived[player] = true

@@ -58,6 +58,12 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 20,
 	},
 	EquipItem = { direction = "toServer", args = { "cell: number" }, rate = 10 },
+	GunAttachment = {
+		direction = "toServer",
+		args = { "gunUid: string", "slot: string", "partUid: string?", "mountedUid: string?" },
+		rate = 6,
+	},
+	GunAttachmentResult = { direction = "toClient", args = { "gunUid: string", "ok: boolean" } },
 	UnequipItem = { direction = "toServer", args = { "slot: string" }, rate = 10 },
 	DropItem = {
 		direction = "toServer",
@@ -65,8 +71,11 @@ local Remotes: { [string]: RemoteSpec } = {
 		rate = 10,
 	},
 	-- Phím 4, 5, 6...: dùng món nằm trong ngăn dùng nhanh `slot` (hợp đồng v5: ngăn chứa đồ thật, D-084).
+	StaminaLow = { direction = "toServer", args = { "low: boolean" }, rate = 6 },
 	UseQuick = { direction = "toServer", args = { "slot: number (1..Config.Inventory.quickMax)" }, rate = 6 },
 	-- Nút Dùng trong màn túi đồ (GĐ1.1, bản vẽ GĐ1.6 bản 1): dùng một món theo id, như ô dùng nhanh.
+	InspectGun = { direction = "toServer", args = { "model: Model", "active: boolean" }, rate = 6 },
+	InspectItem = { direction = "toServer", args = { "uid: string" }, rate = 2 },
 	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },
 	Inventory = {
 		direction = "toClient",
@@ -155,6 +164,44 @@ local Remotes: { [string]: RemoteSpec } = {
 	-- Căn cứ và phòng riêng (hợp đồng GĐ2.0). Mọi Remote dưới đây chỉ có Service nhận ở place căn cứ.
 	-- Thùng rác (D-089): món bỏ vào bị xóa hẳn trong một giao dịch. Nhận: luồng căn cứ và vòng trận.
 	-- "container": món trong vật đang mở (bản vẽ GĐ2.6-1b ô 2), key như MoveItem (số ô với vật có `cells`).
+	ShopAction = {
+		direction = "toServer",
+		args = { "token: string", "action: string", "arg: any", "count: number?" },
+		rate = 15,
+	},
+	DevItems = { direction = "toServer", args = { "action: string", "payload: string?", "count: number?" }, rate = 8 },
+	DevEconomyState = {
+		direction = "toClient",
+		args = {
+			"draft: table",
+			"ready: boolean",
+			"canSave: boolean",
+			"slots: {number}",
+			"selected: number",
+			"enabled: boolean",
+		},
+	},
+	DevItemResult = { direction = "toClient", args = { "result: string" } },
+
+	-- Giao dịch ở Quán rượu (GĐ4.6, CX-022): chỉ chạy ở place căn cứ.
+	TradeJoin = { direction = "toServer", args = { "table: Instance" }, rate = 3 },
+	TradeAction = {
+		direction = "toServer",
+		args = { "op: string", "arg: any?" },
+		rate = 12,
+	},
+	TradeState = { direction = "toClient", args = { "view: table?" } },
+	-- GĐ4.0: 8 món đồ ném (D-127, N1..N8).
+	ThrowItem = {
+		direction = "toServer",
+		args = { 'from: "quick" | "cell"', "key: number", "direction: Vector3" },
+		rate = 4,
+	},
+	ThrowEffect = {
+		direction = "toClient",
+		args = { "kind: string", "pos: Vector3", "radius: number", "duration: number", "stun: number?" },
+	},
+	ShopView = { direction = "toClient", args = { "view: table?" } },
 	TrashItem = {
 		direction = "toServer",
 		args = { 'from: "cell" | "equip" | "safe" | "quick" | "container"', "key: number | string" },
@@ -181,6 +228,52 @@ local Remotes: { [string]: RemoteSpec } = {
 		},
 	},
 	-- Chủ phòng dời hoặc xoay một món trên lưới phòng (D-018). turn: số lần xoay 90 độ.
+	LearnBlueprint = { direction = "toServer", args = { "from: string", "key: number", "uid: string" }, rate = 4 },
+	BenchRepair = { direction = "toServer", args = { "from: string", "key: string | number" }, rate = 4 },
+	-- Hệ thống nhiệm vụ (GĐ4.2, CX-020).
+	-- QuestOpen: xin mở Bảng Nhiệm Vụ (chỉ căn cứ, server kiểm khoảng cách).
+	QuestZoneInteract = { direction = "toServer", args = { "holding: boolean" }, rate = 8 },
+	QuestOpen = { direction = "toServer", args = {}, rate = 3 },
+	-- QuestAction: thao tác "accept" | "claim" | "reclaim" | "abandon" | "pin" | "sync".
+	-- Ở trận chỉ nhận "pin" và "sync"; thao tác nhận/trả/nhận lại/hủy chỉ ở căn cứ gần Bảng Nhiệm Vụ.
+
+	-- GĐ4.3: Kinh nghiệm, Cấp độ, Sách XP & Khung Cây kỹ năng tỏa tròn.
+
+	-- Khu y tế (GĐ4.5, CX-021): chỉ chạy ở place căn cứ.
+	ClinicOpen = { direction = "toServer", args = {}, rate = 3 },
+	ClinicTreat = { direction = "toServer", args = { "selected: { string }" }, rate = 4 },
+	ClinicState = { direction = "toClient", args = { "view: table?" } },
+	BedUpgrade = { direction = "toServer", args = {}, rate = 2 },
+	ProgressAction = {
+		direction = "toServer",
+		args = { 'action: "sync" | "allocate" | "respec" | "use_book"', "arg: string?" },
+		rate = 8,
+	},
+	ProgressState = {
+		direction = "toClient",
+		args = { "state: { xp, level, maxLevel, needXp, skillPoints, skills, money, isBase, respecCost, books }" },
+	},
+	QuestAction = {
+		direction = "toServer",
+		args = { "action: string", "questId: string?" },
+		rate = 8,
+	},
+	-- Trạng thái nhiệm vụ gửi cho client (đang làm, đã xong, quan hệ, ghim, nhiệm vụ bàn cấp 3, openBoard).
+	QuestState = { direction = "toClient", args = { "state: table" } },
+	MailboxCount = { direction = "toClient", args = { "count: number", "justAdded: number" } },
+	RoomUpgrade = { direction = "toServer", args = {}, rate = 2 },
+	CraftAction = {
+		direction = "toServer",
+		args = { "mode: string", "target: string", "action: string", "selection: string?", "count: number?" },
+		rate = 8,
+	},
+	CraftView = { direction = "toClient", args = { "view: table?" } },
+	RoomBuildStation = {
+		direction = "toServer",
+		args = { "kind: string", "x: number", "y: number", "turn: number" },
+		rate = 5,
+	},
+	RoomBuildResult = { direction = "toClient", args = { "message: string" } },
 	RoomMoveObject = {
 		direction = "toServer",
 		args = { "uid: string", "x: number", "y: number", "turn: number (0..3)" },
@@ -254,6 +347,48 @@ local Remotes: { [string]: RemoteSpec } = {
 		direction = "toClient",
 		args = { "state: { allowed, enabled, loaded, canSave, guns: { [gunId]: TuningSets.Sets } }" },
 	},
+
+	DevConfigCommand = {
+		direction = "toServer",
+		args = { "action: string", "key: string?", "value: number?", "revision: number?" },
+		rate = 6,
+	},
+	DevCombatTelemetry = { direction = "toClient", args = { "damage: number", "distance: number" } },
+	DevConfigState = { direction = "toClient", args = { "diff: table", "revision: number" } },
+	DevQuick = { direction = "toServer", args = { "action: string", "token: string?" }, rate = 4 },
+	DevQuickState = { direction = "toClient", args = { "result: string", "token: string?", "count: number?" } },
+	SettingsSave = { direction = "toServer", args = { "settings: PlayerSettings" }, rate = 4 },
+	SettingsState = { direction = "toClient", args = { "settings: PlayerSettings" } },
+	PingCreate = {
+		direction = "toServer",
+		args = { "position: Vector3", 'kind: "location" | "danger"' },
+		rate = 4,
+	},
+	PingUpdate = {
+		direction = "toClient",
+		args = { "ping: { ownerId: number, ownerName: string, position: Vector3, kind: string, expiresAt: number }?" },
+	},
+	SoundCue = {
+		direction = "toClient",
+		args = { "pos: Vector3", "loudness: number", "kind: string" },
+	},
+	DamageNumber = {
+		direction = "toClient",
+		args = { "pos: Vector3", "amount: number", "headshot: boolean", "penetrated: boolean" },
+	},
+	DamageDirection = {
+		direction = "toClient",
+		args = { "sourcePos: Vector3", "amount: number" },
+	},
+
+	-- GĐ7 · Khung cơ chế PvP (CX-026, D-023, D-026, D-027, D-060, D-073).
+	-- Client báo thiết bị để tách hàng chờ PC và điện thoại; server vẫn chuẩn hóa về "pc" | "mobile".
+	SetPlatform = { direction = "toServer", args = { 'platform: "pc" | "mobile"' }, rate = 2 },
+	-- Hàng chờ PvP ở căn cứ: vào hàng chờ (sau khi đã đứng bãi xe bật Sẵn sàng), hủy bất cứ lúc nào.
+	PvpQueueJoin = { direction = "toServer", args = {}, rate = 2 },
+	PvpQueueLeave = { direction = "toServer", args = {}, rate = 2 },
+	PvpQueueState = { direction = "toClient", args = { "state: PvpQueueStatus?" } },
+	-- Báo trạng thái chạy nhanh trong trận PvP để máy khác phát tiếng bước chân 3D (D-026).
 }
 
 -- Đóng băng để không ai sửa bảng lúc chạy.

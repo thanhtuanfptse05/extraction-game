@@ -31,8 +31,8 @@ local LEVELS: { Squad.Level } = { "easy", "normal", "hard" }
 local MODES: { Squad.Mode } = { "pve", "pvp" }
 RaidPick.LEVELS = table.freeze(LEVELS)
 RaidPick.MODES = table.freeze(MODES)
--- Chế độ chưa mở (PvP là GĐ7).
-RaidPick.LOCKED_MODES = table.freeze({ pvp = true } :: { [string]: boolean })
+-- Chế độ chưa mở (GĐ7 đã mở PvP, CX-026).
+RaidPick.LOCKED_MODES = table.freeze({} :: { [string]: boolean })
 
 local function isLevel(value: any): boolean
 	return value == "easy" or value == "normal" or value == "hard"

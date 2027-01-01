@@ -6,12 +6,12 @@
 --   * Cần di chuyển tự làm (MovementController.setStick), đẩy núm lên chốt để khóa chạy (hành động "sprint").
 --   * Vuốt nửa phải màn, hoặc kéo ngón trên nút bắn, để xoay camera (CameraController.turn). Ngắm thì có hỗ trợ
 --     ngắm nhẹ về địch gần tâm (Config/Touch.aimAssist, TẠM).
---   * Thay đạn: chạm là thay; giữ hay kéo thì mở quạt chọn cấp đạn, thả trên ô nào thì thay cấp đó.
---   * Dùng nhanh: nút hiện "món đang cần nhất" (Util/QuickPick); chạm là dùng; giữ thì mở bảng các ngăn.
+--   * Thay đạn: chạm là thay; giữ hay kéo thì mở vòng chọn cấp đạn, thả trên ô nào thì thay cấp đó.
+--   * Dùng nhanh: nút hiện "món đang cần nhất" (Util/QuickPick); chạm là dùng; giữ thì mở vòng các ngăn.
 --   * Tương tác: vật InteractController đang nhắm (hành động "interact"), không có thì nhắc bấm (ProximityPrompt)
 --     đang hiện. Trên máy cảm ứng giao diện nhắc bấm mặc định bị ẩn, chữ việc sẽ làm nằm cạnh nút.
 --   * Ẩn hết khi đang mở một màn phủ cả màn (túi đồ, rương...).
--- Thông số: Shared/Config/Touch.luau (vị trí theo bản vẽ, số TẠM ghi rõ).
+-- Thông số: Shared/Config/Touch.luau, Config/MobileHud và Util/MobileHud.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -26,8 +26,6 @@ local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
-local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local TouchLayout = require(ReplicatedStorage.Shared.Util.TouchLayout)
 local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -48,6 +46,7 @@ local CombatController = require(script.Parent.CombatController)
 local InteractController = require(script.Parent.InteractController)
 local InventoryController = require(script.Parent.InventoryController)
 local MovementController = require(script.Parent.MovementController)
+local Art = require(script.Parent.Parent.UI.DevCollectibleIcons)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local Cell = require(script.Parent.Parent.UI.Kit.Cell)
 local DownState = require(script.Parent.Parent.UI.DownState)
@@ -57,7 +56,7 @@ local Style = require(script.Parent.Parent.UI.Kit.Style)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
 local Widgets = require(script.Parent.Parent.UI.Touch.Widgets)
-local Space = require(script.Parent.Parent.UI.Touch.Space)
+local Surface = require(script.Parent.Parent.UI.Touch.Surface)
 
 -- Màn mở mà cụm cảm ứng vẫn bật (tên đặt qua UIState.set). Bản vẽ 9g: mở bản đồ toàn màn vẫn đi lại được.
 local MODELESS = { "map" }
@@ -66,23 +65,14 @@ local TouchController = { Places = { "base", "raid" } } -- căn cứ và trận 
 
 local WHITE = Color3.new(1, 1, 1)
 local ACCENT = Color3.fromHex(Tokens.color.accent)
+local Precision = require(script.Parent.Parent.UI.Touch.Precision)
 local OUTLINE = Color3.fromHex(Tokens.color.outline)
 local RING_COLOR = Color3.fromHex(Tokens.bar.stamina) -- vành vàng của bản vẽ
 local ENEMY_FOLDER = "Enemies" -- folder kẻ địch trong Workspace (EnemyService)
 
-type Hold = { input: InputObject, started: number, origin: Vector3, open: boolean }
-
 local function tierColor(tier: number): Color3
 	local colors = Style.tierColors(math.clamp(math.floor(tier), 1, Tokens.tierCount))
 	return Color3.fromHex(colors[1])
-end
-
-local function tierColors(tier: number): { Color3 }
-	local list: { Color3 } = {}
-	for _, hex in Style.tierColors(math.clamp(math.floor(tier), 1, Tokens.tierCount)) do
-		table.insert(list, Color3.fromHex(hex))
-	end
-	return list
 end
 
 local function rankOf(ammoId: string?): number?
@@ -92,7 +82,7 @@ end
 
 local function gunDef(state: CombatController.WeaponState): Types.GunDef?
 	local def = if state.item then Items.byId[state.item] else nil
-	return if def and def.weapon then LiveGuns.get(def.weapon) else nil
+	return if def and def.weapon then LiveGuns.get(def.weapon, state.parts) else nil
 end
 
 local function attribute(model: Model?, name: string, default: number): number
@@ -100,8 +90,7 @@ local function attribute(model: Model?, name: string, default: number): number
 	return if type(value) == "number" then value else default
 end
 
--- Nút dùng nhanh: hình tròn trắng chứa hình món (bản vẽ 9b số 7), viền đỏ khi gấp, mũi tên nhỏ góc trên trái
--- (giữ để mở bảng).
+-- Vẽ vật phẩm thực lên nền Quick use. Dấu giữ nằm ở chân nút.
 type QuickButton = {
 	frame: Frame,
 	hit: TextButton,
@@ -132,12 +121,14 @@ local function quickButton(parent: Instance): QuickButton
 	stroke.Color = OUTLINE
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = hit
+	local face = Precision.mount(hit, "quick", 2)
+	local fallback = if face then Precision.mount(hit, "fallback", 3) else nil
 	local image = Instance.new("ImageLabel")
 	image.Name = "Item"
 	image.BackgroundTransparency = 1
 	image.AnchorPoint = Vector2.new(0.5, 0.5)
-	image.Position = UDim2.fromScale(0.5, 0.5)
-	image.Size = UDim2.fromScale(0.64, 0.64)
+	image.Position = UDim2.fromScale(0.5, if face then 0.475 else 0.5)
+	image.Size = if face then UDim2.fromScale(0.7, 0.7) else UDim2.fromScale(0.64, 0.64)
 	image.ScaleType = Enum.ScaleType.Fit
 	image.ZIndex = 3
 	image.Parent = hit
@@ -149,40 +140,51 @@ local function quickButton(parent: Instance): QuickButton
 	name.Size = UDim2.fromScale(0.8, 0.6)
 	name.TextScaled = true
 	name.TextWrapped = true
-	name.Font = Enum.Font.GothamBold
+	name.Font = Enum.Font.BuilderSansBold
 	name.TextColor3 = Color3.fromHex(Tokens.color.cellText)
 	name.ZIndex = 3
 	name.Parent = hit
-	local arrow = Instance.new("TextLabel")
-	arrow.Name = "HoldMark"
-	arrow.Text = "▲" -- i18n-ignore: mũi tên, không phải chữ
-	arrow.TextScaled = true
-	arrow.TextColor3 = WHITE
-	arrow.BackgroundColor3 = OUTLINE
-	arrow.Position = UDim2.fromOffset(-3, -7)
-	arrow.Size = UDim2.fromOffset(22, 22)
-	arrow.ZIndex = 4
-	arrow.Parent = frame
-	local arrowCorner = Instance.new("UICorner")
-	arrowCorner.CornerRadius = UDim.new(0.5, 0)
-	arrowCorner.Parent = arrow
-	local arrowStroke = Instance.new("UIStroke")
-	arrowStroke.Thickness = 2
-	arrowStroke.Color = WHITE
-	arrowStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	arrowStroke.Parent = arrow
+	if not face then
+		for i = 1, 2 do
+			local mark = Instance.new("Frame")
+			mark.Name = "HoldMark"
+			mark.AnchorPoint = Vector2.new(0.5, 0.5)
+			mark.BackgroundColor3 = WHITE
+			mark.BorderSizePixel = 0
+			mark.Position = UDim2.new(0.5, if i == 1 then -2.5 else 2.5, 0, 1)
+			mark.Rotation = if i == 1 then -40 else 40
+			mark.Size = UDim2.fromOffset(7, 2)
+			mark.ZIndex = 5
+			mark.Parent = frame
+		end
+		hit.BackgroundColor3 = Color3.fromHex("192737")
+		hit.BackgroundTransparency = 0.36
+	else
+		hit.BackgroundTransparency = 1
+		stroke.Enabled = false
+	end
 
 	return {
 		frame = frame,
 		hit = hit,
 		set = function(view: Cell.View?, urgent: boolean)
 			local asset = if view then view.image else nil
-			image.Image = asset or ""
-			image.Visible = asset ~= nil
-			name.Visible = asset == nil and view ~= nil
+			local art = if view then view.atlasArt else nil
+			Art.display(image, art)
+			if not art then
+				image.ImageRectOffset = Vector2.zero
+				image.ImageRectSize = Vector2.zero
+				image.Image = asset or ""
+			end
+			image.Visible = art ~= nil or asset ~= nil
+			if fallback then
+				fallback.Visible = not image.Visible
+			end
+			name.Visible = not fallback and not image.Visible and view ~= nil
+			stroke.Enabled = urgent or not face
 			name.Text = if view and view.nameKey then Text.get(view.nameKey) else ""
-			stroke.Color = if urgent then ACCENT else OUTLINE
-			stroke.Thickness = if urgent then 4 else 3
+			stroke.Color = if urgent then ACCENT else WHITE
+			stroke.Thickness = if urgent then 3 else 1.4
 		end,
 	}
 end
@@ -209,24 +211,8 @@ function TouchController:Start()
 	local function scale(): number
 		return uiScale.Scale
 	end
-	-- Tỉ lệ theo chiều cao màn, co thêm khi đáy không đủ chỗ cho cụm giữa đáy (Util/TouchLayout, lỗi P1 22/12 màn
-	-- 780 x 360), rồi báo khoảng trống ở đáy cho UI/Dock qua UI/Touch/Space.
 	local function rescale()
-		local camera = Workspace.CurrentCamera
-		local height = if camera then camera.ViewportSize.Y else Config.designHeight
-		local safeLeft = gui.AbsolutePosition.X
-		local safeWidth = gui.AbsoluteSize.X
-		if safeWidth <= 0 then
-			uiScale.Scale = TouchLayout.heightScale(height, Config)
-			return
-		end
-		local s = TouchLayout.clusterScale(height, safeWidth, Hud.dock.phoneWidth, Config.dockBand, Config)
-		uiScale.Scale = s
-		if gui.Enabled then
-			Space.set(TouchLayout.freeBottom(safeLeft, safeLeft + safeWidth, s, Config.dockBand, Config))
-		else
-			Space.set(nil)
-		end
+		Surface.configure(gui, uiScale)
 	end
 
 	local spots = Config.spots
@@ -258,10 +244,18 @@ function TouchController:Start()
 	local knobCorner = Instance.new("UICorner")
 	knobCorner.CornerRadius = UDim.new(0.5, 0)
 	knobCorner.Parent = knob
+	if Precision.mount(stickFrame, "stick", 1) then
+		stickFrame.BackgroundTransparency = 1
+		stickStroke.Enabled = false
+		knob.ZIndex = 2
+		knob.BackgroundTransparency = 1
+		Precision.mount(knob, "knob", 2)
+	end
 	local lockButton = Widgets.roundButton(gui, "SprintLock", spots.sprintLock, "run")
 	lockButton.hit.Active = false -- chỉ là đích để đẩy núm tới, không bấm riêng
 
 	local fire = Widgets.roundButton(gui, "Fire", spots.fire, "fire")
+	local inspect = Widgets.roundButton(gui, "Inspect", spots.inspect, "inspect")
 	local aim = Widgets.roundButton(gui, "Aim", spots.aim, "aim")
 	local reload = Widgets.roundButton(gui, "Reload", spots.reload, "reload")
 	local roll = Widgets.roundButton(gui, "Roll", spots.roll, "roll")
@@ -297,10 +291,12 @@ function TouchController:Start()
 	giveUpLabel.Position = UDim2.new(0.5, 0, 1, 4)
 	giveUpLabel.Size = UDim2.fromOffset(0, 16)
 	giveUpLabel.AutomaticSize = Enum.AutomaticSize.X
-	giveUpLabel.Font = Enum.Font.GothamBold
+	giveUpLabel.Font = Enum.Font.BuilderSansBold
 	giveUpLabel.TextSize = 13
 	giveUpLabel.TextColor3 = Color3.new(1, 1, 1)
-	giveUpLabel.TextStrokeTransparency = 0.4
+	giveUpLabel.BackgroundColor3 = Color3.fromHex(Tokens.color.outline)
+	giveUpLabel.BackgroundTransparency = 0.15
+	giveUpLabel.BorderSizePixel = 0
 	giveUpLabel.Parent = giveUp.frame
 
 	-- Balo và đèn có vành ngoài (trọng lượng, pin): vành to hơn nút, cùng tâm.
@@ -315,24 +311,119 @@ function TouchController:Start()
 		holder.BackgroundTransparency = 1
 		Widgets.place(holder, spot, ringSize)
 		holder.Parent = gui
-		local ring = Widgets.ring(holder, "Ring", Config.ring.thickness)
+		local ring = Widgets.ring(holder, "Ring", if name == "Bag" then 3 else Config.ring.thickness)
 		local button = Widgets.roundButton(gui, name, spot, iconName)
 		return button, ring, holder
 	end
 	local bag, bagRing, bagHolder = ringed("Bag", spots.bag, Config.ring.bag, "bag")
 	local light, lightRing, lightHolder = ringed("Light", spots.light, Config.ring.light, "bulb")
 
-	-- Chữ cạnh nút: dùng nhanh và tương tác (mép phải chữ cách mép trái nút 8).
-	local quickChip = Widgets.chip(quick.frame, "Chip")
-	-- Bản vẽ 9b đặt nhãn ngang tâm nút, bên trái. Chạy thử lần 4: ở đó nhãn đè số máu của dải giữa đáy (dải nằm cao
-	-- hơn bản vẽ khi màn thấp), nên nhãn lên góc trên trái nút: đáy nhãn ngang mép trên nút.
-	quickChip.frame.AnchorPoint = Vector2.new(1, 1)
-	quickChip.frame.Position = UDim2.fromOffset(-2, 4)
-	local interactChip = Widgets.chip(interact.frame, "Chip")
-	interactChip.frame.Position = UDim2.new(0, -6, 0.5, 0)
-
-	local fan = HoldPicker.create(reload.frame, "AmmoFan", Config.reloadFan.cell, scale)
-	local quickPanel = HoldPicker.create(quick.frame, "QuickPanel", Config.quickPanel.cell, scale)
+	local settings = Widgets.roundButton(gui, "Settings", spots.bag, "settings")
+	local ping = Widgets.roundButton(gui, "Ping", spots.bag, "ping")
+	local stickRoot = Surface.bind("stick", stickFrame)
+	knob.Size = UDim2.fromScale(0.43, 0.43)
+	stickFrame.Active = false
+	stickRoot.Active = true
+	bagHolder.Parent = bag.frame
+	bagHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+	bagHolder.Position = UDim2.fromScale(0.5, 0.5)
+	bagHolder.Size = UDim2.fromScale(1, 1)
+	bagHolder.ZIndex = 5
+	local heldFaces: { [InputObject]: () -> () } = {}
+	local function releaseFace(input: InputObject)
+		local release = heldFaces[input]
+		if release then
+			heldFaces[input] = nil
+			release()
+		end
+	end
+	UserInputService.InputEnded:Connect(releaseFace)
+	-- Mỗi nút một kiểu riêng (nút tròn, nút dùng nhanh...); vòng lặp chỉ cần khung và vùng chạm.
+	local faces: { [string]: { frame: Frame, hit: TextButton } } = {
+		fire = fire,
+		aim = aim,
+		inspect = inspect,
+		reload = reload,
+		roll = roll,
+		crouch = crouch,
+		interact = interact,
+		giveUp = giveUp,
+		quick = quick,
+		bag = bag,
+		settings = settings,
+		ping = ping,
+		sprintLock = lockButton,
+	}
+	for key, button in faces do
+		local face = button.frame
+		local area = Surface.hit(face)
+		-- Các nút bật/tắt dùng trạng thái thật ở vòng cập nhật bên dưới.
+		if table.find({ "quick", "reload", "bag", "interact", "inspect", "settings", "ping" }, key) then
+			local sprite = button.hit:FindFirstChild("Precision_" .. key)
+			if sprite and sprite:IsA("ImageLabel") then
+				Surface.began(area, function(input)
+					Precision.set(sprite, key .. "On")
+					heldFaces[input] = function()
+						Precision.set(sprite, key)
+					end
+				end)
+			end
+		end
+		button.hit.Active = false
+		button.hit = area
+		Surface.bind(if key == "giveUp" then "interact" else key, face, function(_, _, w, h)
+			area.Size = UDim2.fromOffset(w, h)
+		end, key)
+	end
+	settings.hit.Activated:Connect(function()
+		InputActions.trigger("settings", "begin")
+	end)
+	ping.hit.Activated:Connect(function()
+		InputActions.trigger("ping", "begin")
+	end)
+	local quests = Instance.new("TextLabel")
+	quests.Name = "Quests"
+	quests.TextColor3 = WHITE
+	quests.Font = Enum.Font.BuilderSansBold
+	quests.TextScaled = true
+	quests.BackgroundColor3 = Color3.fromHex("192737")
+	quests.BackgroundTransparency = 0.12
+	Instance.new("UICorner").Parent = quests
+	Instance.new("UITextSizeConstraint", quests).MaxTextSize = 13
+	local questHit = Surface.hit(quests)
+	local function setQuest(w: number, _h: number, hw: number, hh: number)
+		local progress = Surface.questProgress()
+		quests.Text = if w < 50 and progress ~= ""
+			then progress
+			else Text.get("mobilehud.quest") .. (if progress == "" then "" else "  " .. progress)
+		questHit.Size = UDim2.fromOffset(hw, hh)
+	end
+	Surface.bind("quest", quests, setQuest)
+	local function refreshQuest()
+		local b, state = Surface.layout()
+		local r = require(ReplicatedStorage.Shared.Util.MobileHud).box(b, "quest", state.quest)
+		setQuest(quests.Size.X.Offset, 0, r.w, r.h)
+	end
+	quests:GetAttributeChangedSignal("Progress"):Connect(refreshQuest)
+	Text.onLanguageChanged(refreshQuest)
+	questHit.Activated:Connect(function()
+		InputActions.trigger("quests", "begin")
+	end)
+	local quickChip = Widgets.chip(gui, "QuickChip")
+	local interactChip = Widgets.chip(gui, "InteractChip")
+	giveUpLabel.Parent = gui
+	local function floatLabel(label: GuiObject, key: string)
+		local b, state = Surface.layout()
+		local a = state[key]
+		local width = math.min(label.Size.X.Offset, b.w - 16)
+		local x = math.clamp(a.x, width / 2 + 6, b.w - width / 2 - 6)
+		local y = if a.y < 80 then a.y + 54 else a.y - 54
+		if key == "quick" and a.size <= 105 and a.x == b.defaults.quick.x and a.y == b.defaults.quick.y then
+			y = b.h - 12
+		end
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromOffset(x, y)
+	end
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -391,7 +482,9 @@ function TouchController:Start()
 
 	-- Chữ việc sẽ làm của vật lục đồ đang nhắm (InteractController).
 	local focusText: string? = nil
+	local questFocus = false
 	InteractController.onFocus(function(textKey: string?, args: { [string]: any }?)
+		questFocus = textKey == "quest.hold"
 		focusText = if textKey then Text.get(textKey, args) else nil
 	end)
 
@@ -403,8 +496,19 @@ function TouchController:Start()
 	local function refreshButtons()
 		-- Bản vẽ 9g: đang mở bản đồ thì vẫn đi lại được nhưng không bắn, không ngắm, không dùng đồ.
 		local downed = DownState.isDowned()
-		local fight = not UIState.anyOpen() and not downed
+		local avatar = Players.LocalPlayer.Character
+		local fight = not UIState.anyOpen()
+			and not downed
+			and not (avatar and avatar:GetAttribute(Attributes.InspectCode))
+		settings.setVisible(not UIState.anyOpen())
+		ping.setVisible(fight and canUse("ping"))
+		quests.Visible = fight and canUse("quests")
+		giveUpLabel.Visible = downed and not Surface.inWheel()
+		floatLabel(quickChip.frame, "quick")
+		floatLabel(interactChip.frame, "interact")
+		floatLabel(giveUpLabel, "interact")
 		fire.setVisible(fight and canUse("fire"))
+		inspect.setVisible(fight and canUse("inspect"))
 		aim.setVisible(fight and canUse("aim"))
 		reload.setVisible(fight and canUse("reload"))
 		roll.setVisible(not downed and canUse("roll"))
@@ -458,10 +562,15 @@ function TouchController:Start()
 	local function updateStick(position: Vector3)
 		local s = scale()
 		local center = stickFrame.AbsolutePosition + stickFrame.AbsoluteSize / 2
-		local radius = spots.stick.size / 2
+		local radius = stickFrame.AbsoluteSize.X / (2 * s)
+		if radius <= 0 then
+			return
+		end
+		local target = lockButton.frame.AbsolutePosition + lockButton.frame.AbsoluteSize / 2
+		local onLock = (Vector2.new(position.X, position.Y) - target).Magnitude <= lockButton.hit.AbsoluteSize.X / 2
 		local read = TouchMath.stick(
-			(position.X - center.X) / s,
-			(position.Y - center.Y) / s,
+			if onLock then 0 else (position.X - center.X) / s,
+			if onLock then -2 * radius else (position.Y - center.Y) / s,
 			radius,
 			sprintLocked,
 			Config.stick
@@ -476,7 +585,7 @@ function TouchController:Start()
 		MovementController.setStick(nil)
 		setSprint(false)
 	end
-	stickFrame.InputBegan:Connect(function(input: InputObject)
+	Surface.began(stickRoot, function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.Touch and stickInput == nil then
 			stickInput = input
 			updateStick(input.Position)
@@ -517,7 +626,11 @@ function TouchController:Start()
 		for _, target in
 			{
 				fire.hit,
+				settings.hit,
+				ping.hit,
+				questHit,
 				aim.hit,
+				inspect.hit,
 				reload.hit,
 				roll.hit,
 				crouch.hit,
@@ -535,7 +648,14 @@ function TouchController:Start()
 		return false
 	end
 	UserInputService.TouchStarted:Connect(function(input: InputObject, processed: boolean)
-		if processed or cameraInput or not gui.Enabled or onAnyButton(input.Position) then
+		if
+			processed
+			or cameraInput
+			or not gui.Enabled
+			or Surface.inWheel()
+			or insideOf(stickRoot, input.Position)
+			or onAnyButton(input.Position)
+		then
 			return
 		end
 		local camera = Workspace.CurrentCamera
@@ -546,7 +666,7 @@ function TouchController:Start()
 	end)
 
 	-- Bắn: giữ để bắn (hành động "fire").
-	fire.hit.InputBegan:Connect(function(input: InputObject)
+	Surface.began(fire.hit, function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.Touch and fireInput == nil then
 			fireInput = input
 			fireLast = input.Position
@@ -555,6 +675,9 @@ function TouchController:Start()
 	end)
 
 	-- Ngắm: chạm bật, chạm tắt.
+	inspect.hit.Activated:Connect(function()
+		InputActions.trigger("inspect", "begin")
+	end)
 	aim.hit.Activated:Connect(function()
 		InputActions.trigger("aim", if InputActions.isHolding("aim") then "end" else "begin")
 	end)
@@ -573,7 +696,7 @@ function TouchController:Start()
 	end)
 	-- Cứu: chạm giữ nút tương tác, thả ra là dừng (máy chủ đếm 7 giây).
 	local reviveInput: InputObject? = nil
-	interact.hit.InputBegan:Connect(function(input: InputObject)
+	Surface.began(interact.hit, function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.Touch and reviveInput == nil and DownState.reviveName() then
 			reviveInput = input
 			DownState.revive(true)
@@ -581,7 +704,7 @@ function TouchController:Start()
 	end)
 	-- Bỏ cuộc: chạm giữ nút đỏ, thả ra là dừng.
 	local giveUpInput: InputObject? = nil
-	giveUp.hit.InputBegan:Connect(function(input: InputObject)
+	Surface.began(giveUp.hit, function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.Touch and giveUpInput == nil then
 			giveUpInput = input
 			DownState.giveUpHold(true)
@@ -596,12 +719,37 @@ function TouchController:Start()
 			DownState.giveUpHold(false)
 		end
 	end)
-	interact.hit.Activated:Connect(function()
+	local questTouch: InputObject? = nil
+	local lastQuestTouch: InputObject? = nil
+	Surface.began(interact.hit, function(input)
+		if
+			input.UserInputType == Enum.UserInputType.Touch
+			and questTouch == nil
+			and reviveInput == nil
+			and not DownState.reviveName()
+			and questFocus
+			and InputActions.trigger("interact", "begin")
+		then
+			questTouch = input
+			lastQuestTouch = input
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input == questTouch then
+			questTouch = nil
+			InputActions.trigger("interact", "end")
+		end
+	end)
+	interact.hit.Activated:Connect(function(input)
+		if ((input :: InputObject?) ~= nil and input == lastQuestTouch) or questFocus then
+			return
+		end
 		if reviveInput ~= nil or DownState.reviveName() then
 			return
 		end
 		if InputActions.isAvailable("interact") and focusText ~= nil then
 			InputActions.trigger("interact", "begin")
+			InputActions.trigger("interact", "end")
 			return
 		end
 		local prompt = shownPrompt()
@@ -614,75 +762,81 @@ function TouchController:Start()
 	end)
 
 	-- Giữ và kéo: thay đạn (quạt cấp đạn) và dùng nhanh (bảng các ngăn).
-	local reloadHold: Hold? = nil
-	local quickHold: Hold? = nil
-	local ammoChoices: { CombatMath.AmmoOption } = {}
-
-	local function openFan()
-		local state = CombatController.state()
-		local gun = gunDef(state)
-		if gun == nil then
-			return
-		end
-		local inv = InventoryController.get()
-		ammoChoices = CombatMath.sortAmmo(
-			CombatMath.ammoOptions(Inventory.carried(inv), Items.byId, gun.ammoType, state.magAmmo, state.mag)
-		)
-		if #ammoChoices == 0 then
-			return
-		end
-		local f = Config.reloadFan
-		local views: { Cell.View? } = {}
-		for index, option in ammoChoices do
-			local def = Items.byId[option.id]
-			views[index] = {
-				nameKey = if def then def.nameKey else nil,
-				chip = option.tier,
-				chipColors = tierColors(option.tier),
-				count = InventoryController.countOf(option.id),
-			}
-		end
-		fan.show(views, { points = TouchMath.fan(#ammoChoices, f.radius, f.fromDeg, f.toDeg), origin = "center" })
-	end
-
-	local function openQuickPanel()
-		local inv, info = InventoryController.get()
-		local p = Config.quickPanel
-		local count = math.max(info.quick, 1)
-		local points, width, height = TouchMath.grid(count, p.columns, p.cell, p.gap, p.padding)
-		local views: { Cell.View? } = {}
-		for slot = 1, count do
-			views[slot] = BagScreen.viewOf(inv.quick[slot])
-		end
-		quickPanel.show(views, {
-			points = points,
-			origin = "topLeft",
-			panel = { x = p.dx, y = -(p.dy + height), width = width, height = height },
-		}, Text.get("touch.quick.panel_hint"))
-	end
-
-	reload.hit.InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.Touch and reloadHold == nil then
-			reloadHold = { input = input, started = os.clock(), origin = input.Position, open = false }
-		end
-	end)
-	quick.hit.InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.Touch and quickHold == nil then
-			quickHold = { input = input, started = os.clock(), origin = input.Position, open = false }
-		end
-	end)
-
-	local function holdWantsOpen(hold: Hold, position: Vector3): boolean
-		if hold.open then
-			return false
-		end
-		local moved = (position - hold.origin).Magnitude / scale()
-		return moved >= Config.hold.dragPixels or os.clock() - hold.started >= Config.hold.seconds
-	end
 
 	local function useQuick(slot: number)
 		InputActions.trigger("quick_use", "begin", BagView.quickKey(slot))
 	end
+	HoldPicker.provide("reload", function()
+		local weapon = CombatController.state()
+		local gun = gunDef(weapon)
+		local choices: { HoldPicker.Choice } = {}
+		if not gun then
+			return choices
+		end
+		local inv = InventoryController.get()
+		for _, option in
+			CombatMath.ammoOptions(Inventory.carried(inv), Items.byId, gun.ammoType, weapon.magAmmo, weapon.mag)
+		do
+			local n = Text.number(option.tier)
+			local count = "×" .. Text.number(InventoryController.countOf(option.id))
+			table.insert(choices, {
+				title = Text.get("mobilehud.tier", { n = n }),
+				number = n,
+				detail = count,
+				count = count,
+				active = option.id == weapon.magAmmo,
+				choose = function()
+					local current = CombatController.state()
+					if
+						current.item == weapon.item
+						and InventoryController.countOf(option.id) > 0
+						and not UIState.anyOpen()
+					then
+						InputActions.trigger("reload", "begin", option.tier)
+					end
+				end,
+			})
+		end
+		return choices
+	end)
+	HoldPicker.provide("quick", function()
+		local inv, info = InventoryController.get()
+		local choices: { HoldPicker.Choice } = {}
+		for slot = 1, info.quick do
+			local stack = inv.quick[slot]
+			local view = BagScreen.viewOf(stack)
+			if stack and view then
+				local item = stack.id
+				table.insert(choices, {
+					title = if view.nameKey then Text.get(view.nameKey) else Text.get("mobilehud.quick"),
+					detail = Text.get("mobilehud.slot", { n = Text.number(slot) }),
+					count = "×" .. Text.number(stack.count),
+					view = view,
+					choose = function()
+						local now = InventoryController.get().quick[slot]
+						if now and now.id == item and not UIState.anyOpen() then
+							useQuick(slot)
+						end
+					end,
+				})
+			end
+		end
+		return choices
+	end)
+	local cancelWheel = HoldPicker.bind(gui, { reload = reload.hit, quick = quick.hit }, function()
+		local _, state = Surface.layout()
+		return state
+	end, function(id)
+		if UIState.anyOpen() then
+			return
+		end
+		if id == "reload" then
+			InputActions.trigger("reload", "begin")
+		elseif currentPick then
+			useQuick(currentPick.slot)
+		end
+	end, Surface.setWheel, false)
+	DownState.onChanged(cancelWheel)
 
 	UserInputService.TouchMoved:Connect(function(input: InputObject)
 		if input == stickInput then
@@ -693,18 +847,6 @@ function TouchController:Start()
 		elseif input == fireInput then
 			turnBy(input.Position - fireLast)
 			fireLast = input.Position
-		elseif reloadHold and input == reloadHold.input then
-			if holdWantsOpen(reloadHold, input.Position) then
-				reloadHold.open = true
-				openFan()
-			end
-			fan.hover(input.Position)
-		elseif quickHold and input == quickHold.input then
-			if holdWantsOpen(quickHold, input.Position) then
-				quickHold.open = true
-				openQuickPanel()
-			end
-			quickPanel.hover(input.Position)
 		end
 	end)
 
@@ -719,40 +861,13 @@ function TouchController:Start()
 			fireInput = nil
 			InputActions.trigger("fire", "end")
 		end
-		local r = reloadHold
-		if r and input == r.input then
-			reloadHold = nil
-			if r.open then
-				local index = fan.hover(input.Position)
-				fan.hide()
-				local choice = if index then ammoChoices[index] else nil
-				if choice then
-					InputActions.trigger("reload", "begin", choice.tier)
-				elseif insideOf(reload.hit, input.Position) then
-					-- Thả lại trên nút: thay đạn như chạm (chạy thử 22/12: trước đây là hủy).
-					InputActions.trigger("reload", "begin")
-				end
-			else
-				InputActions.trigger("reload", "begin")
-			end
-		end
-		local q = quickHold
-		if q and input == q.input then
-			quickHold = nil
-			if q.open then
-				local index = quickPanel.hover(input.Position)
-				quickPanel.hide()
-				if index then
-					useQuick(index)
-				end
-			elseif currentPick then
-				useQuick(currentPick.slot)
-			end
-		end
 	end)
 
 	-- Thả hết khi màn bị ẩn (mở túi đồ...), để không kẹt nút đang giữ.
 	local function releaseAll()
+		for input in heldFaces do
+			releaseFace(input)
+		end
 		if stickInput then
 			releaseStick()
 		end
@@ -761,10 +876,7 @@ function TouchController:Start()
 			fireInput = nil
 			InputActions.trigger("fire", "end")
 		end
-		reloadHold = nil
-		quickHold = nil
-		fan.hide()
-		quickPanel.hide()
+		cancelWheel()
 	end
 
 	UIState.onChanged(function()
@@ -778,10 +890,7 @@ function TouchController:Start()
 				fireInput = nil
 				InputActions.trigger("fire", "end")
 			end
-			reloadHold = nil
-			quickHold = nil
-			fan.hide()
-			quickPanel.hide()
+			cancelWheel()
 		end
 	end)
 	InputMode.onChanged(function()
@@ -890,13 +999,16 @@ function TouchController:Start()
 		-- Lăn né: kim quét lúc chờ, dấu cấm khi gãy xương.
 		roll.setBlocked(status.rollBlocked)
 		roll.setState(if status.rollBlocked then "disabled" else "normal")
-		roll.setSweep(if status.rollWait > 0 and not status.rollBlocked then status.rollReady else nil)
+		roll.setSweep(if status.rollWait > 0 and not status.rollBlocked then status.rollReady else nil, status.rollWait)
 
 		-- Ngồi: sáng khi đang ngồi. Ở căn cứ chỉ hiện trong khu tập bắn (cùng điều kiện với cầm súng), hoặc khi đang
 		-- ngồi để còn đứng lên được.
 		local crouching = MovementController.isCrouching()
 		crouch.setVisible(
-			not UIState.anyOpen() and not DownState.isDowned() and (InputActions.isAvailable("weapon") or crouching)
+			not UIState.anyOpen()
+				and not DownState.isDowned()
+				and not (character and character:GetAttribute(Attributes.InspectCode))
+				and (InputActions.isAvailable("weapon") or crouching)
 		)
 		crouch.setState(if crouching then "on" else "normal")
 
@@ -931,17 +1043,7 @@ function TouchController:Start()
 		local inMag = if (weapon.mag or 0) > 0 then rankOf(weapon.magAmmo) else rankOf(weapon.ammo)
 		reload.setBadge(if inMag then Text.number(inMag) else nil, if inMag then tierColor(inMag) else nil)
 
-		-- Giữ đủ lâu thì mở bảng dù ngón chưa kéo.
-		local r = reloadHold
-		if r and holdWantsOpen(r, r.input.Position) then
-			r.open = true
-			openFan()
-		end
-		local q = quickHold
-		if q and holdWantsOpen(q, q.input.Position) then
-			q.open = true
-			openQuickPanel()
-		end
+		-- Cập nhật tình trạng và nhãn.
 
 		quickElapsed += dt
 		if quickElapsed >= 0.2 then

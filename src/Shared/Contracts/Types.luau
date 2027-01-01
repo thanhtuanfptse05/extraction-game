@@ -27,6 +27,7 @@ export type ItemKind =
 	| "food"
 	| "loot"
 	| "gun"
+	| "attachment"
 	| "melee"
 	| "backpack"
 	| "armor"
@@ -38,6 +39,7 @@ export type ItemKind =
 	| "material"
 	| "cash"
 	| "quest"
+	| "throwable"
 
 -- Trạng thái xấu của tầng game (D-021, D-033): chảy máu, gãy xương, và chấn thương ba mức nặng dần
 -- (choáng, đau, vết thương nặng). Map có thể thêm trạng thái riêng nên kiểu là chuỗi; danh sách chuẩn ở
@@ -79,10 +81,22 @@ export type LightSpec = {
 	drain: number, -- độ bền mỗi giây khi bật
 }
 
+export type ThrowableEffect = "frag" | "smoke" | "stun" | "fire"
+
+export type ThrowableSpec = {
+	effect: ThrowableEffect,
+	fuse: number, -- giây chờ nổ sau khi ném (0 = vỡ ngay khi chạm đất như chai lửa)
+	radius: number, -- bán kính tác dụng (stud)
+	damage: number, -- sát thương tối đa ở tâm (lựu đạn nổ)
+	duration: number, -- giây kéo dài (khói, vùng lửa)
+	stun: number, -- giây choáng (lựu đạn choáng)
+	dps: number, -- sát thương mỗi giây trong vùng lửa
+}
+
 export type ItemDef = {
 	id: string, -- đúng quy ước Contracts/Ids
 	kind: ItemKind,
-	nameKey: string, -- khóa chuỗi, ví dụ "item.ammo_rifle_sample.name"
+	nameKey: string, -- khóa chuỗi, ví dụ "item.ammo_rifle_t1.name"
 	shortKey: string?, -- tên ngắn trên ô đồ (khi chưa có icon); thiếu thì dùng nameKey
 	weight: number, -- kg mỗi đơn vị
 	value: number, -- giá NPC mua lại mỗi đơn vị (D-015); NPC bán ra gấp đôi
@@ -101,6 +115,7 @@ export type ItemDef = {
 	pouches: number?,
 	repair: RepairSpec?, -- kind repair
 	light: LightSpec?, -- kind light, và headgear có đèn
+	throwable: ThrowableSpec?, -- kind throwable (GĐ4.0, D-127)
 	-- Mã model (Contracts/Assets, danh mục src/Shared/Models). nil: khối xám theo nhóm món. Nhiều món dùng chung
 	-- được một model; đổi model của món thì chỉ đổi trường này.
 	model: string?,
@@ -221,10 +236,13 @@ export type LootTable = {
 }
 
 export type EnemyKind = "soldier" | "monster"
+export type EnemyRole = "scout" | "rifleman" | "heavy" | "hound" | "boar" | "alpha" | "boss"
+export type RewardTier = "normal" | "elite" | "boss"
 
 export type EnemyDef = {
 	id: string,
 	kind: EnemyKind,
+	role: EnemyRole?, -- vai chiến thuật GĐ5.1 (CX-024)
 	nameKey: string,
 	health: number,
 	walkSpeed: number,
@@ -237,7 +255,7 @@ export type EnemyDef = {
 	attackCooldown: number?,
 	visionRange: number,
 	visionAngle: number,
-	darknessAffects: boolean, -- ban đêm nhìn ngắn đi (lính có, quái không)
+	darknessAffects: boolean, -- giữ cho tương thích; D-117 đã bỏ ban đêm
 	loot: string, -- id bảng tỉ lệ cho xác
 	bodyColor: { number }?, -- màu khối xám tạm {r, g, b} 0-255
 	scale: number?,
@@ -245,15 +263,24 @@ export type EnemyDef = {
 	armor: string?, -- id món giáp thân
 	helmet: string?, -- id món giáp đầu
 	ammo: string?, -- lính: id món đạn đang dùng (quyết định cấp xuyên)
-	-- Quái (D-019): cấp xuyên của đòn cắn; lớp da hoặc vỏ tính như giáp có cấp (thiếu là không có).
+	-- Quái (D-019, CX-024): cấp xuyên của đòn cắn; `shellTier` là lớp vỏ thân vĩnh viễn không vỡ (đầu xuyên 100%).
 	penTier: number?,
-	hide: { tier: number, durability: number }?,
+	hide: { tier: number, durability: number }?, -- kiểu cũ (độ bền chung), giữ tương thích
+	shellTier: number?, -- GĐ5.1 (CX-024): vỏ tự nhiên chỉ che thân, không vỡ; trúng đầu xuyên 100%
+	chargeRange: { min: number, max: number }?, -- heo bọc giáp: cự ly lao húc thẳng (TẠM)
+	chargeSpeedMul: number?, -- hệ số tốc độ lúc lao húc (TẠM)
+	chargeCooldown: number?, -- hồi chiêu lao húc (TẠM)
+	callPackRange: number?, -- thú đầu đàn: bán kính gọi bầy quái gần đó (TẠM)
+	rewardTier: RewardTier?, -- tầng rơi đồ & XP tạm (CX-024)
+	isBoss: boolean?, -- khung chờ Trùm (thiết kế Trùm chi tiết sau)
 	statusTraits: { StatusTrait }?, -- quái: đặc tính gây trạng thái xấu của đòn cắn (D-021)
 }
 
 -- Mác khóa (D-012, D-015, D-052, D-082): không bán, không trao đổi, không lục được từ xác người chơi.
 --   starter: đồ trong gói khởi đầu. quest: đồ nhiệm vụ do NPC giao để mang vào trận.
 export type ItemLock = "starter" | "quest"
+
+export type MountedAttachment = { uid: string, id: string }
 
 -- Một món đồ (một ô). Mỗi món là một bản ghi có mã riêng `uid` để lần được khi mất hay nhân đôi:
 -- chuyển chỗ thì giữ uid; gộp chồng thì uid của phần gộp vào mất đi; tách chồng hay sinh đồ mới
@@ -263,6 +290,7 @@ export type Stack = {
 	id: string,
 	count: number,
 	mag: number?, -- súng: số viên đang nằm trong băng
+	magLock: ItemLock?, -- CX-049: nguồn đạn độc lập với súng
 	magAmmo: string?, -- súng: id món đạn đang nằm trong băng
 	durability: number?, -- độ bền còn lại (món có ItemDef.durability). Mòn giáp và hao đèn sửa thẳng trường này
 	-- ngoài giao dịch (như băng đạn khi bắn); DataService.saveBody lúc hết trận lưu lại.
@@ -271,6 +299,7 @@ export type Stack = {
 	quest: string?, -- lock = "quest": id nhiệm vụ đã giao món này
 	ammoPick: string?, -- súng: id món đạn người chơi chọn cho lần thay đạn tới (nút đổi cấp đạn, D-020, D-054)
 	fireMode: string?, -- súng: chế độ bắn đang chọn (FireMode)
+	attachments: { [string]: MountedAttachment }?, -- khe → vật phẩm rời đang nằm trên chính khẩu này
 	-- Đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`. Sửa thừa thì phần thừa ở lại để dùng tiếp
 	-- (Tuán chọn 2026-12-19, phiếu GĐ1.2 câu 1).
 	points: number?,
@@ -324,8 +353,7 @@ export type RoomPerson = {
 	status: RoomPersonStatus,
 }
 
--- Bảng gói khởi đầu ở NPC (bản vẽ GĐ2.6-4a, 4b). `claimable`: quyền nhận đang bật; `recall`: số món khởi
--- đầu cũ ở mọi chỗ sẽ bị thu lại khi nhận (D-066).
+-- CX-049 · Giữ recall = 0 để tương thích client cũ.
 export type StarterView = {
 	claimable: boolean,
 	recall: number,
@@ -374,10 +402,32 @@ export type RaidStatus = "in_raid" | "extracted" | "dead"
 -- Dữ liệu màn tổng kết sau trận.
 export type RaidSummary = {
 	outcome: "extracted" | "dead",
-	kills: number, -- số kẻ địch đã hạ
+	kills: number, -- số kẻ địch (lính/quái) đã hạ
+	pvpKills: number?, -- GĐ7 (D-056): số người chơi tổ đội khác đã hạ (dòng riêng trên tổng kết)
 	value: number, -- tổng giá trị đồ mang về; chết thì 0
 	duration: number, -- giây, từ lúc vào trận
 	xp: number?, -- chừa khung kinh nghiệm và cấp, chưa tính
+}
+
+-- GĐ7 · Kiểu dữ liệu khung PvP (CX-026).
+export type Platform = "pc" | "mobile"
+
+export type PvpQueueStatus = {
+	map: string,
+	level: RaidLevel,
+	platform: Platform,
+	queuedAt: number, -- giờ server lúc bắt đầu chờ
+	maxWait: number, -- giây chờ tối đa trước khi mở trận thiếu người (TẠM)
+}
+
+export type PvpLossRecord = {
+	id: string,
+	matchId: string,
+	victimId: number,
+	killerId: number,
+	items: { Stack },
+	at: number, -- os.time UTC
+	refunded: boolean,
 }
 
 -- Tổ chức trận PvE (hợp đồng GĐ3.0, D-013, D-014, D-020, D-023, D-101, D-102). Chỉ thêm, không tăng version.

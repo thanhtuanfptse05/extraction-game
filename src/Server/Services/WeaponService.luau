@@ -39,8 +39,12 @@ local Base = require(ReplicatedStorage.Shared.Config.Base)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
+local GunTuningConfig = require(ReplicatedStorage.Shared.Config.GunTuning)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -98,6 +102,7 @@ type Bullet = {
 
 local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí chỉ trong khu tập bắn (docs/places.md)
 
+local infiniteAmmo: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}
 local shotListeners: { (Vector3, Model?, number) -> () } = {}
@@ -162,8 +167,14 @@ end
 -- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao). Đang cầm đèn thì không có vũ khí
 -- nào trên tay (không bắn, không thay đạn, không đánh dao).
 -- Ở căn cứ: chỉ trong khu tập bắn mới cầm vũ khí lên tay (D-089).
+local function devPractice(player: Player): boolean
+	local owner = if game.CreatorType == Enum.CreatorType.User then game.CreatorId else 0
+	return Place.role() == "base"
+		and GunTuning.allowed(Places, GunTuningConfig, game.PlaceId, RunService:IsStudio(), owner, player.UserId)
+end
+
 local function armed(player: Player): boolean
-	if Place.role() ~= "base" or stateOf(player).trial ~= nil then
+	if Place.role() ~= "base" or stateOf(player).trial ~= nil or devPractice(player) then
 		return true
 	end
 	local character = player.Character
@@ -184,7 +195,7 @@ local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDe
 	if weaponId == nil then
 		return stack, nil, nil
 	end
-	return stack, LiveGuns.get(weaponId), Weapons.melee[weaponId]
+	return stack, LiveGuns.forStack(weaponId, stack), Weapons.melee[weaponId]
 end
 
 -- Cấp xuyên của một món đạn (cấp của món, D-019). Không rõ thì cấp 1.
@@ -275,6 +286,7 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		item = if lamp then lamp.id elseif stack then stack.id else nil,
 		mag = if stack and gun then stack.mag or 0 else nil,
 		magazine = if gun then gun.magazine else nil,
+		parts = if gun and stack then AttachmentItems.selection(stack) else nil,
 		reserve = if gun and inv then (if upcoming then Inventory.countOf(inv, upcoming) else 0) else nil,
 		reloadLeft = if state.reloadEnds then math.max(0, state.reloadEnds - os.clock()) else nil,
 		reloadTotal = if state.reloadEnds then state.reloadTotal else nil,
@@ -284,6 +296,8 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		drawLeft = if state.drawEnds then math.max(0, state.drawEnds - os.clock()) else nil,
 		unloaded = unloaded,
 		trial = if state.trial then true else nil,
+		devInfiniteAmmo = infiniteAmmo[player] == true,
+		devPractice = if devPractice(player) then true else nil,
 	})
 end
 
@@ -551,7 +565,8 @@ local function onFire(player: Player, origin: any, direction: any)
 		return
 	end
 	-- Khu tập bắn ở căn cứ: không tốn đạn, băng rỗng vẫn bắn (Util/Range).
-	local usesAmmo = Range.usesAmmo(Place.role()) or state.trial ~= nil
+	local usesAmmo = not infiniteAmmo[player]
+		and (Range.usesAmmo(Place.role()) or state.trial ~= nil or devPractice(player))
 	if not Range.canFire(stack.mag, usesAmmo) then
 		return
 	end
@@ -564,6 +579,9 @@ local function onFire(player: Player, origin: any, direction: any)
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then stack.mag else nil)
 	for _ = 1, rounds do
 		stack.mag = Range.afterShot(stack.mag, usesAmmo)
+		if stack.mag == 0 then
+			stack.magLock = nil
+		end
 	end
 	ActionService.cancel(player)
 	-- Có tường giữa đầu và điểm bắn (client sửa gửi điểm bắn bên kia tường): đạn bay từ đầu, trúng tường.
@@ -648,19 +666,21 @@ local function load(
 	end
 	-- Đạn rời túi vào băng: tính là mất khỏi kho đồ (băng súng không phải chỗ chứa đồ); đạn từ băng ra là sinh ra.
 	local loaded = TransactionService.run(player, "reload", places, function(tx)
-		local taken = Inventory.consume(inv, plan.ammo, plan.load)
+		local taken: number, sourceLock: Types.ItemLock? =
+			Inventory.loadRounds(inv, stack, plan.ammo, plan.load, plan.unload)
 		if taken <= 0 then
 			return false
 		end
 		tx:destroy(plan.ammo, taken, "nạp vào băng")
 		if plan.unload > 0 and old then
 			tx:create(old, plan.unload, "trả từ băng khi đổi cấp đạn")
-			local added = Inventory.add(inv, Items.byId, InventoryService.baseCells, old, plan.unload)
+			local added =
+				Inventory.returnRounds(inv, Items.byId, InventoryService.baseCells, old, plan.unload, stack.magLock)
 			local left = plan.unload - added
 			dropped = math.max(0, left)
 			if left > 0 then
 				local def = Items.byId[old]
-				if drop == nil or def == nil then
+				if stack.magLock or drop == nil or def == nil then
 					return false
 				end
 				while left > 0 do
@@ -672,6 +692,7 @@ local function load(
 		end
 		stack.mag = (stack.mag or 0) - plan.unload + taken
 		stack.magAmmo = plan.ammo
+		stack.magLock = sourceLock
 		return true
 	end)
 	if drop then
@@ -684,10 +705,19 @@ local function load(
 end
 
 local function onReload(player: Player)
-	if not Range.usesAmmo(Place.role()) and stateOf(player).trial == nil then
+	if not Range.usesAmmo(Place.role()) and stateOf(player).trial == nil and not devPractice(player) then
 		return -- khu tập bắn: băng không vơi, không có gì để thay
 	end
 	local state = stateOf(player)
+	local reloadCharacter = player.Character
+	if
+		not reloadCharacter
+		or not CombatService.isAlive(reloadCharacter)
+		or CombatService.isRolling(reloadCharacter)
+		or reloadCharacter:GetAttribute(Attributes.Downed)
+	then
+		return
+	end
 	local stack, gun = held(player)
 	local inv = InventoryService.get(player)
 	if stack == nil or gun == nil or inv == nil or state.reloadEnds ~= nil then
@@ -706,7 +736,10 @@ local function onReload(player: Player)
 	ActionService.cancel(player)
 	state.reloadToken += 1
 	local token = state.reloadToken
-	local total = CombatMath.reloadSeconds(gun, count, Config.shellReloadOpen)
+	local reloadChar = player.Character
+	local reloadMulAttr = if reloadChar then reloadChar:GetAttribute(Attributes.BuffReloadMul) else nil
+	local reloadMul = if type(reloadMulAttr) == "number" and reloadMulAttr > 0 then reloadMulAttr else 1
+	local total = CombatMath.reloadSeconds(gun, count, Config.shellReloadOpen) * reloadMul
 	state.reloadTotal = total
 	state.reloadEnds = os.clock() + total
 	sendState(player)
@@ -764,9 +797,9 @@ local function onReload(player: Player)
 		return
 	end
 	task.spawn(function()
-		task.wait(Config.shellReloadOpen)
+		task.wait(Config.shellReloadOpen * reloadMul)
 		for index = 1, count do
-			task.wait(gun.reloadTime)
+			task.wait(gun.reloadTime * reloadMul)
 			if state.reloadToken ~= token or not finish(index == count) then
 				return
 			end
@@ -968,6 +1001,23 @@ function WeaponService.trialOf(player: Player): Types.Stack?
 end
 
 -- Số súng vừa đổi (menu chỉnh súng): băng không giữ quá số viên mới, máy người chơi nhận lại trạng thái.
+function WeaponService.toggleDevAmmo(player: Player): boolean
+	infiniteAmmo[player] = not infiniteAmmo[player]
+	sendState(player)
+	return infiniteAmmo[player]
+end
+
+function WeaponService.redrawDevWeapon(player: Player): boolean
+	local stack = held(player)
+	if not stack or not LiveGuns.forStack(stack.id, stack) then
+		return false
+	end
+	cancelReload(player)
+	startDraw(player, nil)
+	sendState(player)
+	return true
+end
+
 function WeaponService.refresh(player: Player)
 	local trial = stateOf(player).trial
 	local gun = if trial then LiveGuns.get(trial.id) else nil
@@ -1008,13 +1058,17 @@ function WeaponService:Start()
 	end)
 	CombatService.onRoll(function(player: Player)
 		ActionService.cancel(player)
+		if stateOf(player).reloadEnds then
+			cancelReload(player)
+			sendState(player)
+		end
 	end)
 
 	local function onPlayer(player: Player)
 		player.CharacterAdded:Connect(function(character: Model)
 			-- Căn cứ: vào hay ra khỏi khu tập bắn thì cầm vũ khí lên (chờ như đổi ô) hay cất đi.
 			character:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(function()
-				if player.Character ~= character or stateOf(player).light ~= nil then
+				if player.Character ~= character or stateOf(player).light ~= nil or devPractice(player) then
 					return
 				end
 				cancelReload(player)

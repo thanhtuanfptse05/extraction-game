@@ -18,6 +18,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local Blueprints = require(ReplicatedStorage.Shared.Util.Blueprints)
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
@@ -27,6 +28,7 @@ local Place = require(ReplicatedStorage.Shared.Util.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local InteractController = require(script.Parent.InteractController)
+local CombatController = require(script.Parent.CombatController)
 local InventoryController = require(script.Parent.InventoryController)
 local BagScreen = require(script.Parent.Parent.UI.BagScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -168,7 +170,9 @@ local function onAction(name: string, ref: BagScreen.Ref)
 		Net.event("MoveItem"):FireServer("equip", ref.key, "cell", nil)
 	elseif name == "use" then
 		local stack = stackOf(ref)
-		if stack and ref.area == "quick" then
+		if stack and Blueprints.isBlueprint(stack.id) then
+			Net.event("LearnBlueprint"):FireServer(ref.area, ref.key, stack.uid)
+		elseif stack and ref.area == "quick" then
 			-- Món trong ngăn dùng nhanh: dùng đúng món ở ngăn đó, như bấm phím của ngăn.
 			Net.event("UseQuick"):FireServer(ref.key)
 		elseif stack then
@@ -187,6 +191,21 @@ function LootController:Start()
 		select = function(ref: BagScreen.Ref?)
 			selection = ref
 			render()
+		end,
+		held = function()
+			local held = CombatController.state()
+			if not InputActions.isAvailable("inspect") then
+				return nil, nil
+			end
+			return held.slot, held.item
+		end,
+		inspect = function(uid, gun)
+			setOpen(false)
+			if gun then
+				InputActions.trigger("inspect", "begin")
+			else
+				Net.event("InspectItem"):FireServer(uid)
+			end
 		end,
 		action = onAction,
 		move = function(from: BagScreen.Ref, to: BagScreen.Area, toKey: any)

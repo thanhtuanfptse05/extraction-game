@@ -1,6 +1,6 @@
 --!strict
 -- Các map trận và cách chọn map cho một trận (Util/RaidLayout.pick, Util/RaidMap).
---   1. Workspace của place có thuộc tính chuỗi RaidMap (đặt trong Edit, trước Play) trùng một tên dưới đây: dùng map đó.
+--   1. Server riêng nhận layout từ vé trận. Nếu thiếu vé, Workspace của place có thuộc tính chuỗi RaidMap (đặt trong Edit, trước Play) trùng một tên dưới đây: dùng map đó.
 --      Ví dụ RaidMap = "test" để thử map xám ở place đã có MAP08.
 --   2. Không thì map dựng sẵn đầu tiên trong `order` mà Workspace có thư mục hình học của nó (Map08...).
 --   3. Không có map dựng sẵn nào: `fallback` (map thử xám, như chặng A).
@@ -19,26 +19,28 @@ return {
 	-- `maps`. Thiếu mức là map không có mức đó (ô mờ, viền nét đứt, bản vẽ GĐ3.1-1a). Mọi số là TẠM.
 	-- Map dễ chỉ có trần (D-014). Trần và sàn tính riêng từng người, món mòn tính giá theo độ bền còn lại (D-102).
 	catalog = {
-		map08 = {
+		map08_new = {
 			nameKey = "squad.map_first",
 			levels = {
 				easy = { maxSquad = 2, tierMax = 3, valueCap = 3000 },
+				-- CX-029 (D-013, D-102): mở sẵn mức Thường và Khó hỗ trợ tổ đội tối đa 3 người (sàn/trần là TẠM).
+				normal = { maxSquad = 3, tierMin = 2, tierMax = 5, valueFloor = 800, valueCap = 12000 },
+				hard = { maxSquad = 3, tierMin = 3, tierMax = 7, valueFloor = 2500, valueCap = 35000 },
 			},
 		},
-		-- Map thử xám xếp mức khó, chỉ hiện ở game Dev, để thử sàn giá trị và giới hạn dưới của giáp.
-		-- D-102: mức thường và khó tối đa 3 người, nhưng GĐ3 chỉ làm giao diện và thử cho 2 người.
+		-- Map thử xám xếp mức khó, chỉ hiện ở game Dev, để thử sàn giá trị, giới hạn dưới của giáp và tổ đội 3 người.
 		test = {
 			nameKey = "squad.map_test",
 			devOnly = true,
 			levels = {
-				hard = { maxSquad = 2, tierMin = 2, tierMax = 7, valueCap = 20000, valueFloor = 500 },
+				hard = { maxSquad = 3, tierMin = 2, tierMax = 7, valueCap = 20000, valueFloor = 500 },
 			},
 		},
 	} :: { [string]: Types.RaidMapInfo },
 	-- Thứ tự map trong bảng điều khiển (Util/RaidPick.visible). Map chỉ có ở game Dev tự ẩn ở game chính.
-	panel = { "map08", "test" },
+	panel = { "map08_new", "test" },
 	-- Lựa chọn khi chưa ai chọn gì (người mới, tổ đội mới).
-	defaultPick = { map = "map08", level = "easy", mode = "pve" } :: Types.RaidPick,
+	defaultPick = { map = "map08_new", level = "easy", mode = "pve" } :: Types.RaidPick,
 	order = { "map08" },
 	fallback = "test",
 	attribute = "RaidMap", -- thuộc tính trên Workspace (ép map) và trên ReplicatedStorage (server báo client)

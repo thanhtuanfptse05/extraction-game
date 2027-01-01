@@ -220,6 +220,7 @@ local RaidPanel = {}
 
 function RaidPanel.create(): RaidPanel
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "RaidPanel"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -333,7 +334,7 @@ function RaidPanel.create(): RaidPanel
 		cell.LayoutOrder = order
 		cell.Size = UDim2.fromOffset(0, d.segH)
 		cell.BorderSizePixel = 0
-		cell.BackgroundColor3 = if state == "on" then SquadBits.WHITE else Color3.new(0, 0, 0)
+		cell.BackgroundColor3 = if state == "on" then SquadBits.ACCENT else Color3.new(0, 0, 0)
 		cell.BackgroundTransparency = if state == "on" then 0 elseif state == "off" then 0.9 else 0.95
 		cell.Interactable = clickable and state == "off"
 		local flex = Instance.new("UIFlexItem")
@@ -351,19 +352,6 @@ function RaidPanel.create(): RaidPanel
 			rim.Color = SquadBits.OUTLINE
 			rim.Thickness = d.segStroke
 			rim.Parent = cell
-		end
-		if state == "on" then
-			local shadow = Instance.new("Frame")
-			shadow.Name = "Shadow"
-			shadow.BackgroundColor3 = SquadBits.OUTLINE
-			shadow.BorderSizePixel = 0
-			shadow.Size = UDim2.fromScale(1, 1)
-			shadow.Position = UDim2.fromOffset(0, 3)
-			shadow.ZIndex = 0
-			local shadowCorner = Instance.new("UICorner")
-			shadowCorner.CornerRadius = UDim.new(0, d.segRadius)
-			shadowCorner.Parent = shadow
-			shadow.Parent = cell
 		end
 		local row = SquadBits.box({ name = "Row", parent = cell, list = "h", gap = 6, padX = 8 })
 		row.Size = UDim2.fromScale(1, 1)
@@ -775,22 +763,23 @@ function RaidPanel.create(): RaidPanel
 		made.Size = UDim2.fromScale(1, 0)
 		made.AutomaticSize = Enum.AutomaticSize.Y
 		made.ZIndex = 1
-		Panel.decorate(made, if phone then 14 else Tokens.size.panelCorner)
+		made.BackgroundTransparency = 1
 		local pad = Instance.new("UIPadding")
-		pad.PaddingTop = UDim.new(0, d.padTop + Tokens.size.stroke)
+		pad.PaddingTop = UDim.new(0, math.max(18, d.padTop + Tokens.size.stroke))
 		pad.PaddingBottom = UDim.new(0, d.padBottom + Tokens.size.stroke)
 		pad.PaddingLeft = UDim.new(0, d.padX + Tokens.size.stroke)
 		pad.PaddingRight = UDim.new(0, d.padX + Tokens.size.stroke)
 		pad.Parent = made
 		local list = Instance.new("UIListLayout")
 		list.SortOrder = Enum.SortOrder.LayoutOrder
-		list.Padding = UDim.new(0, d.headGap)
+		list.Padding = UDim.new(0, math.max(18, d.headGap))
 		list.Parent = made
 
 		-- Đầu bảng: tiêu đề, chữ phụ, nút ✕.
 		local head = SquadBits.box({ name = "Head", parent = made, order = 1, list = "h", gap = 12 })
 		SquadBits.text({
 			name = "Title",
+			color = SquadBits.WHITE,
 			text = t("squad.panel_title"),
 			px = d.title,
 			weight = 800,
@@ -801,7 +790,7 @@ function RaidPanel.create(): RaidPanel
 			name = "Sub",
 			text = t("squad.panel_sub"),
 			px = d.sub,
-			color = SquadBits.DIM,
+			color = SquadBits.WHITE,
 			wrap = true,
 			order = 2,
 			parent = head,
@@ -1024,13 +1013,8 @@ function RaidPanel.create(): RaidPanel
 			footer(right, 2)
 		end
 
-		-- Gờ dưới của bảng như bộ khung (Panel.lip), nằm sau mặt.
-		local oldLip = root:FindFirstChild("Lip")
-		if oldLip then
-			oldLip:Destroy()
-		end
-		Panel.lip(root, if phone then 14 else Tokens.size.panelCorner, Tokens.size.panelLip)
 		made.Parent = root
+		Panel.shell(root, made, head)
 		body = made
 	end
 

@@ -1,22 +1,5 @@
 --!strict
--- Gói khởi đầu và mác khóa (phiếu GĐ2.4; D-012, D-015, D-051 G1, D-066, D-082). Logic thuần, test bằng
--- tests/Starter.spec.luau. Server gọi `Starter.claim` trong một giao dịch (TransactionService.run): trả về false
--- thì giao dịch hủy và mọi chỗ chứa về như cũ.
---
--- Luật thiết kế:
---   * Nhận ở NPC nhiệm vụ khởi đầu. Người mới có sẵn một lần nhận; sau đó quyền nhận là công tắc: chết thì bật,
---     nhận thì tắt, chết nhiều lần không cộng dồn (D-012, D-051 G1). Công tắc nằm trong hồ sơ (Profile.starter).
---   * Đồ trong gói mang mác khóa "starter": không bán, không trao đổi, không lục được từ xác (D-015, D-052).
---   * Mỗi người chỉ có một bộ đồ khởi đầu: nhận gói mới thì thu lại mọi món khởi đầu cũ ở mọi chỗ: trên người
---     (cả ô an toàn, ngăn dùng nhanh), rương kho, giá treo, hòm nhận đồ (D-066).
---   * Đồ vào balo; không vừa thì vào hòm nhận đồ trong phòng (bản vẽ GĐ2.6 bản 4a, Tuán duyệt 22/12). Hòm nhận đồ
---     không giới hạn ô, nên nhận gói không bao giờ thiếu chỗ.
--- Cách làm Claude theo (phiếu GĐ2.4, thiết kế không nói):
---   * Món trang bị vào đúng ô của gói nếu trống, không thì ô cùng nhóm còn trống, không nữa thì vào balo như món
---     thường. Món dùng được (đồ y tế, ăn uống) vào ngăn dùng nhanh còn trống, như bộ mẫu GĐ1.
---   * Thu lại balo hay túi đeo ngực khởi đầu mà trong đó còn đồ của người chơi: đồ đó dồn vào balo trên người
---     (sau khi đã nhận gói mới), không vừa thì vào hòm nhận đồ; không món nào mất.
-
+-- CX-049 · Quà một lần, không thu đồ đã có.
 local Inventory = require("./Inventory")
 local InventoryMove = require("./InventoryMove")
 local Profile = require("./Profile")
@@ -55,92 +38,6 @@ end
 
 local function count(into: Counts, stack: Stack)
 	into[stack.id] = (into[stack.id] or 0) + stack.count
-end
-
--- Bỏ mọi món khởi đầu khỏi một bảng ô (khóa số hay chuỗi).
-local function sweep(list: { [any]: Stack }, removed: Counts)
-	local keys: { any } = {}
-	for key, stack in list do
-		if Starter.isStarter(stack) then
-			table.insert(keys, key)
-		end
-	end
-	for _, key in keys do
-		count(removed, list[key])
-		list[key] = nil
-	end
-end
-
-local function sweepInventory(inv: Inv, removed: Counts)
-	sweep(inv.equipment, removed)
-	sweep(inv.cells, removed)
-	sweep(inv.safe, removed)
-	sweep(inv.quick, removed)
-end
-
--- Số món khởi đầu cũ đang có ở mọi chỗ (mỗi ô một món), để bảng nhận gói báo trước sẽ thu lại bao nhiêu món
--- (bản vẽ GĐ2.6 bản 4b, ô 1).
-function Starter.countOld(stores: Stores): number
-	local total = 0
-	local function visit(stack: Stack)
-		if Starter.isStarter(stack) then
-			total += 1
-		end
-	end
-	Inventory.each(stores.body, visit)
-	for _, rack in stores.racks do
-		Inventory.each(rack, visit)
-	end
-	for _, chest in stores.chests do
-		for _, stack in chest.cells do
-			visit(stack)
-		end
-	end
-	for _, stack in stores.mailbox do
-		visit(stack)
-	end
-	return total
-end
-
--- Thu lại mọi món khởi đầu ở mọi chỗ. Trả về số đã thu của từng loại đồ (để khai báo tx:destroy).
--- Chỉ bỏ món đi; đồ của người chơi nằm trong balo hay túi đeo ngực vừa bị thu do `Starter.claim` dồn lại.
-function Starter.recall(stores: Stores): Counts
-	local removed: Counts = {}
-	sweepInventory(stores.body, removed)
-	for _, rack in stores.racks do
-		sweepInventory(rack, removed)
-	end
-	for _, chest in stores.chests do
-		sweep(chest.cells, removed)
-	end
-	for index = #stores.mailbox, 1, -1 do
-		local stack = stores.mailbox[index]
-		if Starter.isStarter(stack) then
-			count(removed, stack)
-			table.remove(stores.mailbox, index)
-		end
-	end
-	return removed
-end
-
--- Lấy ra những món nằm ngoài số ô balo và số ngăn dùng nhanh hiện có (balo hay túi đeo ngực chứa chúng vừa bị
--- thu lại), theo thứ tự ô.
-local function displaced(inv: Inv, defs: Defs, baseCells: number, out: { Stack })
-	local function above(list: { [number]: Stack }, limit: number)
-		local keys: { number } = {}
-		for index in list do
-			if index > limit then
-				table.insert(keys, index)
-			end
-		end
-		table.sort(keys)
-		for _, index in keys do
-			table.insert(out, list[index])
-			list[index] = nil
-		end
-	end
-	above(inv.cells, Inventory.cellCount(inv, defs, baseCells))
-	above(inv.quick, Inventory.quickCount(inv, defs))
 end
 
 local function lockedStack(def: Types.ItemDef, amount: number, mag: number?): Stack
@@ -186,7 +83,7 @@ end
 
 -- Thêm gói vào người (không thu bộ cũ); không vừa thì vào hòm nhận đồ. Trả về (true, số đã thêm của từng loại,
 -- nil, số chồng vào hòm) hoặc (false, ..., lý do) khi gói hỏng ("starter.bad_kit"); khi false, các chỗ chứa có
--- thể đã bị sửa dở: chỉ gọi trong giao dịch, hoặc qua `Starter.claim`.
+-- thể đã bị sửa dở: chỉ gọi trong giao dịch.
 function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, Counts, string?, number)
 	local inv = stores.body
 	local defs = ctx.defs
@@ -215,6 +112,7 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 		local stack = lockedStack(def, 1, mag)
 		if mag and mag > 0 and ammo then
 			stack.magAmmo = ammo
+			stack.magLock = LOCK
 		end
 		local target: string? = nil
 		if inv.equipment[slot] == nil and table.find(Inventory.slotsFor(def.kind), slot) then
@@ -233,15 +131,6 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 			table.insert(leftovers, stack)
 		end
 		count(added, stack)
-	end
-
-	-- 2. Đồ của người chơi bị đẩy ra khỏi balo hay túi đeo ngực vừa thu: dồn vào balo, trước đồ của gói.
-	local own: { Stack } = {}
-	displaced(inv, defs, ctx.baseCells, own)
-	for _, stack in own do
-		if stow(stores, ctx, stack) then
-			mailed += 1
-		end
 	end
 
 	-- 3. Món trang bị không có ô trống, rồi đồ của gói, vào balo như nhặt (chỉ gộp với món khởi đầu cùng loại);
@@ -275,29 +164,6 @@ function Starter.give(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, C
 		end
 	end
 	return true, added, nil, mailed
-end
-
--- Nhận gói: thu lại bộ cũ ở mọi chỗ, dồn đồ của người chơi khỏi balo, túi ngực trên giá vừa bị thu, rồi thêm gói
--- mới vào người. Trả về (true, đã thu, đã thêm, nil, số chồng vào hòm nhận đồ) hoặc (false, đã thu, đã thêm, lý do,
--- ...); khi false phải hủy giao dịch.
-function Starter.claim(stores: Stores, kit: Types.Kit, ctx: Context): (boolean, Counts, Counts, string?, number)
-	local recalled = Starter.recall(stores)
-	-- Đồ của người chơi trong balo hay túi đeo ngực khởi đầu đang treo trên giá: rời giá, về người. Giá chỉ có ô
-	-- của balo và ngăn của túi (GearRack), nên mất balo hay túi là mọi món trong đó nằm ngoài giới hạn.
-	local fromRacks: { Stack } = {}
-	for _, rack in stores.racks do
-		displaced(rack, ctx.defs, ctx.baseCells, fromRacks)
-	end
-	local ok, added, reason, mailed = Starter.give(stores, kit, ctx)
-	if not ok then
-		return false, recalled, added, reason, mailed
-	end
-	for _, stack in fromRacks do
-		if stow(stores, ctx, stack) then
-			mailed += 1
-		end
-	end
-	return true, recalled, added, nil, mailed
 end
 
 return Starter

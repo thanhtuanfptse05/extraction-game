@@ -1,0 +1,1214 @@
+{
+  "newPlayer": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "467eba9d-8e1c-4b48-8da2-1362760fa44b",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "72294bff-f129-4397-985e-8225182e5ed9",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "97ace89b-5577-420e-b2e2-bc4e8328668b",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "5f0b2c10-68b8-4eaf-922f-6a1902a690b9",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "sameUser": false,
+    "chests": {
+      "467eba9d-8e1c-4b48-8da2-1362760fa44b": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "money": 0,
+    "body": {
+      "equipment": [],
+      "cells": [],
+      "quick": [],
+      "safe": []
+    },
+    "live": {
+      "equipment": [],
+      "cells": [],
+      "quick": [],
+      "safe": []
+    },
+    "room": false,
+    "starter": {
+      "claim": true
+    },
+    "blocked": 4,
+    "newInventory": true,
+    "loads": 1,
+    "newProfile": true,
+    "pos": "-8, 2.998046875, -60"
+  },
+  "seed": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "467eba9d-8e1c-4b48-8da2-1362760fa44b",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "72294bff-f129-4397-985e-8225182e5ed9",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "97ace89b-5577-420e-b2e2-bc4e8328668b",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "5f0b2c10-68b8-4eaf-922f-6a1902a690b9",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "sameUser": false,
+    "chests": {
+      "467eba9d-8e1c-4b48-8da2-1362760fa44b": {
+        "cells": [],
+        "kind": "chest_basic"
+      }
+    },
+    "money": 137,
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "med_bandage",
+          "uid": "68b922ce982c4288abe10d96d5677ab3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        },
+        "7": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": []
+    },
+    "live": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "med_bandage",
+          "uid": "68b922ce982c4288abe10d96d5677ab3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        },
+        "7": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": []
+    },
+    "room": false,
+    "starter": {
+      "claim": false
+    },
+    "blocked": 4,
+    "newInventory": true,
+    "loads": 1,
+    "newProfile": true,
+    "pos": "-8, 2.998046875, -60"
+  },
+  "pre": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "467eba9d-8e1c-4b48-8da2-1362760fa44b",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "72294bff-f129-4397-985e-8225182e5ed9",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "97ace89b-5577-420e-b2e2-bc4e8328668b",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "5f0b2c10-68b8-4eaf-922f-6a1902a690b9",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "sameUser": false,
+    "chests": {
+      "467eba9d-8e1c-4b48-8da2-1362760fa44b": {
+        "cells": {
+          "9": {
+            "id": "med_bandage",
+            "uid": "68b922ce982c4288abe10d96d5677ab3",
+            "count": 1,
+            "lock": "starter"
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "money": 137,
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "live": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "room": true,
+    "starter": {
+      "claim": false
+    },
+    "blocked": 4,
+    "newInventory": true,
+    "loads": 1,
+    "newProfile": true,
+    "pos": "-8.013671875, 404.1982421875, -5.99609375"
+  },
+  "reopen": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "467eba9d-8e1c-4b48-8da2-1362760fa44b",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "72294bff-f129-4397-985e-8225182e5ed9",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "97ace89b-5577-420e-b2e2-bc4e8328668b",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "5f0b2c10-68b8-4eaf-922f-6a1902a690b9",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "sameUser": false,
+    "chests": {
+      "467eba9d-8e1c-4b48-8da2-1362760fa44b": {
+        "cells": {
+          "9": {
+            "id": "med_bandage",
+            "uid": "68b922ce982c4288abe10d96d5677ab3",
+            "count": 1,
+            "lock": "starter"
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "money": 137,
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "live": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "room": true,
+    "starter": {
+      "claim": false
+    },
+    "blocked": 4,
+    "newInventory": true,
+    "loads": 1,
+    "newProfile": true,
+    "pos": "-8.013671875, 404.1982421875, -5.99609375"
+  },
+  "Room1Trace": {
+    "room": true,
+    "newSession": true,
+    "user": true,
+    "released": true,
+    "trace": [
+      [
+        "CharacterAdded",
+        0,
+        0,
+        0
+      ],
+      [
+        "defer",
+        -2,
+        403,
+        8
+      ],
+      [
+        "load finished",
+        -2,
+        403,
+        8
+      ],
+      [
+        0.05,
+        -2,
+        403,
+        8
+      ],
+      [
+        0.25,
+        -2,
+        403,
+        8
+      ],
+      [
+        0.75,
+        -1.7,
+        403,
+        8
+      ],
+      [
+        1.5,
+        -1.7,
+        403,
+        8
+      ],
+      [
+        3,
+        -1.7,
+        403,
+        8
+      ],
+      [
+        5,
+        -1.7,
+        403,
+        8
+      ]
+    ],
+    "loads": 2
+  },
+  "carparkFlag": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "467eba9d-8e1c-4b48-8da2-1362760fa44b",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "72294bff-f129-4397-985e-8225182e5ed9",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "97ace89b-5577-420e-b2e2-bc4e8328668b",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "5f0b2c10-68b8-4eaf-922f-6a1902a690b9",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "sameUser": true,
+    "chests": {
+      "467eba9d-8e1c-4b48-8da2-1362760fa44b": {
+        "cells": {
+          "9": {
+            "id": "med_bandage",
+            "uid": "68b922ce982c4288abe10d96d5677ab3",
+            "count": 1,
+            "lock": "starter"
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "money": 137,
+    "live": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "starter": {
+      "claim": false
+    },
+    "arrival": "carpark",
+    "newProfile": true,
+    "blocked": 4,
+    "newInventory": true,
+    "loads": 2,
+    "room": true,
+    "pos": "-1.732421875, 402.998046875, 8"
+  },
+  "ParkingTrace": {
+    "room": false,
+    "newSession": true,
+    "user": true,
+    "released": true,
+    "trace": [
+      [
+        "CharacterAdded",
+        0,
+        0,
+        0
+      ],
+      [
+        "defer",
+        1.2,
+        3.2,
+        55.6
+      ],
+      [
+        "load finished",
+        1.2,
+        3.2,
+        55.6
+      ],
+      [
+        0.05,
+        1.2,
+        3.2,
+        55.6
+      ],
+      [
+        0.25,
+        1.2,
+        3.2,
+        55.6
+      ],
+      [
+        0.75,
+        1.5,
+        3,
+        55.6
+      ],
+      [
+        1.5,
+        1.5,
+        3,
+        55.6
+      ],
+      [
+        3,
+        1.5,
+        3,
+        55.6
+      ],
+      [
+        5,
+        1.5,
+        3,
+        55.6
+      ]
+    ],
+    "loads": 3
+  },
+  "Room2Trace": {
+    "room": true,
+    "newSession": true,
+    "user": true,
+    "released": true,
+    "trace": [
+      [
+        "CharacterAdded",
+        0,
+        0,
+        0
+      ],
+      [
+        "defer",
+        -2,
+        403,
+        8
+      ],
+      [
+        "load finished",
+        -2,
+        403,
+        8
+      ],
+      [
+        0.05,
+        -2,
+        403,
+        8
+      ],
+      [
+        0.25,
+        -2,
+        403,
+        8
+      ],
+      [
+        0.75,
+        -1.7,
+        403,
+        8
+      ],
+      [
+        1.5,
+        -1.7,
+        403,
+        8
+      ],
+      [
+        3,
+        -1.7,
+        403,
+        8
+      ],
+      [
+        5,
+        -1.7,
+        403,
+        8
+      ]
+    ],
+    "loads": 4
+  },
+  "finalState": {
+    "roomLayout": {
+      "objects": [
+        {
+          "y": 5,
+          "uid": "467eba9d-8e1c-4b48-8da2-1362760fa44b",
+          "kind": "chest_basic",
+          "x": 1,
+          "turn": 0
+        },
+        {
+          "y": 5,
+          "uid": "72294bff-f129-4397-985e-8225182e5ed9",
+          "kind": "bench_basic",
+          "x": 4,
+          "turn": 0
+        },
+        {
+          "y": 3,
+          "uid": "97ace89b-5577-420e-b2e2-bc4e8328668b",
+          "kind": "bed_basic",
+          "x": 6,
+          "turn": 0
+        },
+        {
+          "y": 2,
+          "uid": "5f0b2c10-68b8-4eaf-922f-6a1902a690b9",
+          "kind": "rack_basic",
+          "x": 1,
+          "turn": 0
+        }
+      ],
+      "level": 1
+    },
+    "sameUser": true,
+    "chests": {
+      "467eba9d-8e1c-4b48-8da2-1362760fa44b": {
+        "cells": {
+          "9": {
+            "id": "med_bandage",
+            "uid": "68b922ce982c4288abe10d96d5677ab3",
+            "count": 1,
+            "lock": "starter"
+          }
+        },
+        "kind": "chest_basic"
+      }
+    },
+    "money": 137,
+    "body": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "live": {
+      "equipment": {
+        "gun1": {
+          "uid": "cb476ba08a6c44fb9816bcdaabba1ab4",
+          "count": 1,
+          "lock": "starter",
+          "id": "wpn_rifle_sample",
+          "mag": 30,
+          "magAmmo": "ammo_rifle_sample"
+        },
+        "melee": {
+          "id": "wpn_knife",
+          "uid": "bb2dbb4a70114e32a5abdd454a825e15",
+          "count": 1,
+          "lock": "starter"
+        },
+        "backpack": {
+          "id": "gear_backpack_sample",
+          "uid": "a95c9b79f82b442293fc1a3c64f6e05c",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "cells": {
+        "1": {
+          "id": "ammo_rifle_sample",
+          "uid": "e17139609bff420bbd5c00b72695e6ab",
+          "count": 90,
+          "lock": "starter"
+        },
+        "5": {
+          "id": "item_canned_food",
+          "uid": "4ae369270c184b339157718ae391d14f",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "quick": {
+        "1": {
+          "id": "med_bandage",
+          "uid": "9c27ca8b6c2f45e788d6d6da05343f4a",
+          "count": 1,
+          "lock": "starter"
+        },
+        "2": {
+          "id": "item_canned_food",
+          "uid": "d66b98e8dead45e3996ff931ee9834d3",
+          "count": 1,
+          "lock": "starter"
+        },
+        "3": {
+          "id": "item_water_bottle",
+          "uid": "f5026678d66146ab9411475c7e622ab5",
+          "count": 1,
+          "lock": "starter"
+        }
+      },
+      "safe": {
+        "1": {
+          "id": "item_water_bottle",
+          "uid": "183e5777e6e94933acdc810bc5c7e178",
+          "count": 1,
+          "lock": "starter"
+        }
+      }
+    },
+    "room": true,
+    "starter": {
+      "claim": false
+    },
+    "blocked": 4,
+    "newInventory": true,
+    "loads": 4,
+    "newProfile": true,
+    "pos": "-8, 404.1982421875, -6"
+  }
+}
