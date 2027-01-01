@@ -12,6 +12,7 @@
 
 local InventoryConfig = require("../Config/Inventory")
 local Types = require("../Contracts/Types")
+local Grid = require("./Grid")
 local Inventory = require("./Inventory")
 local Raid = require("./Raid")
 
@@ -343,26 +344,31 @@ local function sortedKeys(list: { [number]: Stack }): { number }
 end
 
 -- Đặt các món chưa có chỗ vào ô trống đầu tiên trong `limit` ô; hết ô thì vào `orphans`.
-local function settle(cells: { [number]: Stack }, limit: number, homeless: { Stack }, orphans: { Stack })
-	local index = 1
+local function settle(
+	cells: { [number]: Stack },
+	limit: number,
+	homeless: { Stack },
+	orphans: { Stack },
+	defs: { [string]: Types.ItemDef },
+	cols: number,
+	first: number?
+)
 	for _, stack in homeless do
-		while index <= limit and cells[index] ~= nil do
-			index += 1
-		end
-		if index <= limit then
-			cells[index] = stack
-		else
+		if not Grid.place(cells, defs, cols, limit, stack, first) then
 			table.insert(orphans, stack)
 		end
 	end
 end
 
 -- Các ô của rương kho theo giới hạn hiện tại của Data (như Profile.fit). Món id lạ nằm yên.
+-- Súng lớn chiếm 2 ô (D-178): rương lưu từ trước được xếp lại một lần; khẩu không còn chỗ vào `overflow` để bên gọi gửi
+-- vào hòm nhận đồ (thiếu `overflow` thì vào `orphans`).
 function Profile.fitCells(
 	list: { [number]: Stack },
 	limit: number,
 	defs: { [string]: Types.ItemDef },
-	orphans: { Stack }
+	orphans: { Stack },
+	overflow: { Stack }?
 )
 	local homeless: { Stack } = {}
 	for _, index in sortedKeys(list) do
@@ -374,14 +380,24 @@ function Profile.fitCells(
 			end
 		end
 	end
-	settle(list, limit, homeless, orphans)
+	for _, stack in Grid.relayout(list, defs, Grid.BOX, limit) do
+		table.insert(overflow or orphans, stack)
+	end
+	settle(list, limit, homeless, orphans, defs, Grid.BOX)
 end
 
 -- Đưa túi đồ vừa đọc từ hồ sơ về đúng giới hạn hiện tại (Data, Config/Inventory). Số ô balo, số chồng, độ bền...
 -- đổi giữa hai bản game thì túi cũ thành "không hợp lệ" và mọi giao dịch của người đó bị hủy, kể cả lúc chết. Món
 -- thừa chỗ sang ô balo trống, hết ô thì vào `orphans`; không món nào mất.
-local function fit(inv: Types.Inventory, defs: { [string]: Types.ItemDef }, orphans: { Stack })
-	local homeless: { Stack } = {}
+-- Súng lớn không còn chỗ 2 ô (D-178) vào `overflow`. `first`: ô nhỏ nhất được dùng (giá treo chỉ có ô của balo).
+local function fit(
+	inv: Types.Inventory,
+	defs: { [string]: Types.ItemDef },
+	orphans: { Stack },
+	overflow: { Stack },
+	homeless: { Stack }, -- món chưa có chỗ từ bước đọc (ngăn dùng nhanh thừa)
+	first: number?
+)
 	local function fitAll(list: { [any]: Stack }, keys: { any })
 		for _, key in keys do
 			local stack = list[key]
@@ -423,19 +439,44 @@ local function fit(inv: Types.Inventory, defs: { [string]: Types.ItemDef }, orph
 	fitAll(inv.safe, sortedKeys(inv.safe))
 	fitAll(inv.cells, sortedKeys(inv.cells))
 	fitAll(inv.quick, sortedKeys(inv.quick))
-	settle(inv.cells, limit, homeless, orphans)
+	for _, stack in inv.equipment do
+		stack.rot = nil
+	end
+	for _, index in sortedKeys(inv.quick) do
+		-- Ngăn dùng nhanh không còn chứa súng lớn (D-178).
+		local stack = inv.quick[index]
+		if Grid.big(defs[stack.id]) then
+			inv.quick[index] = nil :: any
+			table.insert(homeless, stack)
+		end
+	end
+	for _, stack in Grid.relayout(inv.cells, defs, Grid.BAG, limit, first) do
+		table.insert(overflow, stack)
+	end
+	local small: { Stack } = {}
+	for _, stack in homeless do
+		if not Grid.big(defs[stack.id]) then
+			table.insert(small, stack)
+		elseif not Grid.place(inv.cells, defs, Grid.BAG, limit, stack, first) then
+			table.insert(overflow, stack)
+		end
+	end
+	settle(inv.cells, limit, small, orphans, defs, Grid.BAG, first)
 end
 
 -- Dạng lưu -> túi đồ, đã đưa về giới hạn hiện tại (`fit`). Món đọc lại không được (id lạ, ô sai, ô bị trùng, hết
 -- chỗ) không vào túi đồ mà trả về trong danh sách thứ hai, để server cất vào `orphans` thay vì làm mất.
+-- Danh sách thứ ba: súng lớn không còn chỗ 2 ô (D-178), server gửi vào hòm nhận đồ. `first`: như `fit`.
 function Profile.unpackInventory(
 	packed: PackedInventory?,
-	defs: { [string]: Types.ItemDef }
-): (Types.Inventory, { Stack })
+	defs: { [string]: Types.ItemDef },
+	first: number?
+): (Types.Inventory, { Stack }, { Stack })
 	local inv = Inventory.new()
 	local orphans: { Stack } = {}
+	local overflow: { Stack } = {}
 	if packed == nil then
-		return inv, orphans
+		return inv, orphans, overflow
 	end
 	-- Dữ liệu đọc từ kho: không tin kiểu, kiểm từng món.
 	local raw: any = packed
@@ -482,9 +523,8 @@ function Profile.unpackInventory(
 			table.insert(orphans, stack)
 		end
 	end
-	settle(inv.cells, Inventory.cellCount(inv, defs, InventoryConfig.baseCells), excess, orphans)
-	fit(inv, defs, orphans)
-	return inv, orphans
+	fit(inv, defs, orphans, overflow, excess, first)
+	return inv, orphans, overflow
 end
 
 -- Gọi một lần sau khi tải hồ sơ. Trả về true nếu lần trước người chơi thoát giữa trận (hay server
@@ -496,8 +536,8 @@ function Profile.resolveQuitInRaid(data: Data, defs: { [string]: Types.ItemDef }
 	end
 	local lost = 0
 	if data.body then
-		local inv, orphans = Profile.unpackInventory(data.body, defs)
-		lost = Raid.loseOnDeath(inv)
+		local inv, orphans, overflow = Profile.unpackInventory(data.body, defs)
+		lost = Raid.loseOnDeath(inv) + #overflow -- súng trong balo không còn chỗ cũng là đồ mất khi chết
 		data.body = Profile.packInventory(inv)
 		for _, stack in orphans do
 			table.insert(data.orphans, stack)

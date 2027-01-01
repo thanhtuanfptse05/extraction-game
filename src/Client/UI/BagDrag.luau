@@ -3,26 +3,34 @@
 --   * Chuột: nhấn trên một ô có đồ rồi rê quá 6 px thì bắt đầu kéo; giữ Ctrl lúc nhấn là kéo để tách chồng.
 --   * Cảm ứng: giữ ngón tay trên món 0,3 giây không rê thì bắt đầu kéo; rê trước lúc đó là cuộn bảng.
 --   * Bóng của món đi theo con trỏ; đi qua chỗ nào thì màn được báo (`hover`) để sáng chỗ nhận được, mờ chỗ không.
+--   * Món 2 ô (súng lớn, D-178): bóng đúng cỡ 2 ô, bấm R khi đang kéo thì xoay; màn được báo hướng và chỗ con trỏ.
 --   * Thả: màn được báo chỗ thả (`drop`). Thả ra ngoài mọi chỗ thì không làm gì (món về chỗ cũ).
 -- Chỗ thả là bất kỳ GuiObject nào màn đăng ký (`register`); đi ngược từ thứ nằm trên cùng dưới con trỏ lên cha
 -- để tìm chỗ gần nhất, nên ô nằm trong bảng thắng cả bảng.
 
+local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local BagCell = require(script.Parent.BagCell)
 local Cell = require(script.Parent.Kit.Cell)
+local SlotGrid = require(script.Parent.SlotGrid)
 
 local MOUSE_SLOP = 6 -- px rê chuột trước khi coi là kéo
 local TOUCH_SLOP = 10 -- px rê ngón tay trước khi coi là cuộn
 local LONG_PRESS = 0.3 -- giây giữ ngón tay để bắt đầu kéo
+local TURN_ACTION = "GameBagTurn"
+local TURN_PRIORITY = Enum.ContextActionPriority.High.Value + 20 -- R không thành nạp đạn khi đang kéo
 local CLICK_GUARD = 0.2 -- giây bỏ qua cú bấm ngay sau khi thả (nút Activated cũng bắn khi nhả)
 
 export type Handlers = {
 	-- Ô này kéo được không (có đồ) và bóng của nó trông thế nào.
 	source: (target: any) -> Cell.View?,
-	hover: (source: any, target: any?, split: boolean) -> (),
-	drop: (source: any, target: any?, split: boolean) -> (),
+	-- `turn`: món 2 ô đang cầm dọc; nil với món 1 ô. `position`: con trỏ. Báo mỗi lần con trỏ dời hay món xoay.
+	hover: (source: any, target: any?, split: boolean, turn: boolean?, position: Vector2?) -> (),
+	drop: (source: any, target: any?, split: boolean, turn: boolean?, position: Vector2?) -> (),
+	ghostScale: (() -> number)?, -- tỉ lệ của lưới ô so với lớp phủ, để bóng món 2 ô khớp cỡ ô
 	started: (() -> ())?,
 	ended: (() -> ())?,
 }
@@ -36,7 +44,17 @@ export type Drag = {
 }
 
 type Press = { target: any, start: Vector2, input: InputObject, touch: boolean, split: boolean }
-type Dragging = { target: any, input: InputObject, touch: boolean, split: boolean, ghost: Cell.Cell, over: any? }
+type Dragging = {
+	target: any,
+	input: InputObject,
+	touch: boolean,
+	split: boolean,
+	ghost: Cell.Cell,
+	over: any?,
+	view: Cell.View,
+	turn: boolean?,
+	position: Vector2,
+}
 
 local BagDrag = {}
 
@@ -73,11 +91,21 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 		end
 	end
 
+	-- Bóng của món 2 ô theo hướng đang cầm.
+	local function shape(ghost: Cell.Cell, view: Cell.View, turn: boolean)
+		local turned = table.clone(view)
+		turned.turn = turn
+		local w, h = SlotGrid.size(SlotGrid.BAG, true, turn)
+		ghost.set(turned)
+		ghost.setSize(w, h)
+	end
+
 	local function stop()
 		local current = dragging
 		dragging = nil
 		press = nil
 		if current then
+			ContextActionService:UnbindAction(TURN_ACTION)
 			current.ghost.instance:Destroy()
 			if current.over ~= nil then
 				handlers.hover(current.target, nil, current.split)
@@ -95,8 +123,19 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 			press = nil
 			return
 		end
-		local ghost = Cell.create({ name = "DragGhost" })
-		ghost.set(view)
+		local big = view.big == true
+		local ghost: Cell.Cell = if big
+			then BagCell.create({ name = "DragGhost" })
+			else Cell.create({ name = "DragGhost" })
+		if big then
+			shape(ghost, view, view.turn == true)
+			local fit = Instance.new("UIScale")
+			fit.Name = "Fit"
+			fit.Scale = if handlers.ghostScale then handlers.ghostScale() else 1
+			fit.Parent = ghost.instance
+		else
+			ghost.set(view)
+		end
 		ghost.instance.AnchorPoint = Vector2.new(0.5, 0.5)
 		ghost.instance.Active = false
 		ghost.instance.ZIndex = 50
@@ -115,15 +154,36 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 			split = current.split,
 			ghost = ghost,
 			over = nil,
+			view = view,
+			turn = if big then view.turn == true else nil,
+			position = position,
 		}
+		if big then
+			ContextActionService:BindActionAtPriority(
+				TURN_ACTION,
+				function(_: string, state: Enum.UserInputState): Enum.ContextActionResult
+					local now = dragging
+					if state == Enum.UserInputState.Begin and now then
+						now.turn = not now.turn
+						shape(now.ghost, now.view, now.turn == true)
+						handlers.hover(now.target, now.over, now.split, now.turn, now.position)
+					end
+					return Enum.ContextActionResult.Sink
+				end,
+				false,
+				TURN_PRIORITY,
+				Enum.KeyCode.R
+			)
+		end
 		if handlers.started then
 			handlers.started()
 		end
 		local over = hit(position)
-		if dragging then
-			dragging.over = over
+		local now = dragging
+		if now then
+			now.over = over
+			handlers.hover(now.target, over, now.split, now.turn, position)
 		end
-		handlers.hover(current.target, over, current.split)
 	end
 
 	local function moved(position: Vector2)
@@ -133,9 +193,10 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 		end
 		place(current.ghost, position)
 		local over = hit(position)
-		if over ~= current.over then
+		current.position = position
+		if over ~= current.over or current.turn ~= nil then
 			current.over = over
-			handlers.hover(current.target, over, current.split)
+			handlers.hover(current.target, over, current.split, current.turn, position)
 		end
 	end
 
@@ -145,9 +206,9 @@ function BagDrag.new(playerGui: PlayerGui, _gui: ScreenGui, layer: Frame, handle
 			return
 		end
 		local over = hit(position)
-		local source, split = current.target, current.split
+		local source, split, turn = current.target, current.split, current.turn
 		stop()
-		handlers.drop(source, over, split)
+		handlers.drop(source, over, split, turn, position)
 	end
 
 	UserInputService.InputChanged:Connect(function(input: InputObject)

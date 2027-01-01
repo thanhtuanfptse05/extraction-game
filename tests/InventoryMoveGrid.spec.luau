@@ -209,7 +209,7 @@ return function(t)
 			inv.cells[3] = make("med_ct4", 1)
 			inv.cells[4] = make("item_parts", 1)
 			inv.cells[5] = make("wpn_m4a1", 1)
-			inv.cells[6] = make("item_da9", 1)
+			inv.cells[7] = make("item_da9", 1)
 			local chest: { [number]: any } = {
 				[1] = make("ammo_rifle_t1", 80),
 				[3] = make("item_bone", 1),

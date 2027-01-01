@@ -10,7 +10,7 @@ function slot(x,y,w,h,o={}){ // o: n món, g súng, dọc, tier, foot, sel
  if(!o.n&&!o.g)return box(x,y,w,h,'empty',o.s||'');
  let art='';
  if(o.n){const i=N.indexOf(o.n),s=Math.min(w,h-(o.price?26:6))-8;art=box((w-s)/2-2,3,s,s,'',`background:url(mon.png) -${i%6*s}px -${(i/6|0)*s}px/${6*s}px ${4*s}px;`)}
- else{const L=Math.max(w,h-(o.price?24:0))-8,cx=w/2-2,cy=(h-(o.price?26:0))/2-2;art=`<img src="../../ui15/icon-sung-c20/C-${o.g}.png" style="position:absolute;width:${L}px;height:${L}px;left:${cx-L/2}px;top:${cy-L/2}px;transform:rotate(${o.v?-90:0}deg)">`}
+ else{const L=Math.max(w,h-(o.price?24:0))-8,cx=w/2-2,cy=(h-(o.price?26:0))/2-2;art=`<img src="../../ui15/icon-sung-${/^(ak_47|awm|glock_17|m4a1)$/.test(o.g)?"kho":"c20"}/C-${o.g}.png" style="position:absolute;width:${L}px;height:${L}px;left:${cx-L/2}px;top:${cy-L/2}px;transform:rotate(${o.v?-90:0}deg)">`}
  return box(x,y,w,h,'slot'+(o.sel?' sel':''),o.s||'',art+(o.tier?box(3,h-10,w-10,4,'',`background:${TIER[o.tier]};border:1px solid #BDB8AA;border-radius:2px`):'')+(o.foot?txt(0,h-25,w-8,18,o.foot,14,'text-align:right;font-weight:800;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 4px #fff'):'')+(o.price?txt(0,h-28,w-4,22,`<span class="coin">B</span>${o.price}`,16,'font-weight:800'):''))}
 // lưới ô: items [cột,hàng,{..}]; súng ngang 2x1, dọc (v) 1x2
 function grid(x,y,cols,cells,items,cw=56,ch=56,px=67,py=65){let used={},r='';

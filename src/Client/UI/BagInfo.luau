@@ -52,7 +52,7 @@ local BAR_WIDTH = 84
 
 -- "trash": nút Xóa ở căn cứ thay cho Vứt (bản vẽ GĐ2.6 bảng 1a chú thích 6).
 local ACTION_ORDER: { BagView.ActionName } =
-	{ "inspect", "take", "wear", "equip", "attachments", "unequip", "use", "split", "drop", "trash" }
+	{ "inspect", "take", "wear", "equip", "rotate", "attachments", "unequip", "use", "split", "drop", "trash" }
 local ROW_KEYS: { [string]: string } = {
 	tier = "bag.row.tier",
 	rank = "bag.row.rank",

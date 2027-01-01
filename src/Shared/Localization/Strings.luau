@@ -346,6 +346,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Trang bị",
 		context = "Nút ở bảng thông tin: đưa súng, dao lên ô trang bị",
 	},
+	["bag.action.rotate"] = {
+		en = "Rotate",
+		vi = "Xoay",
+		context = "Nút ở bảng thông tin: xoay súng lớn (chiếm 2 ô) từ ngang sang dọc hay ngược lại",
+	},
 	["bag.action.split"] = {
 		en = "Split",
 		vi = "Tách",
@@ -405,6 +410,11 @@ local Strings: { [string]: Entry } = {
 		en = "quick move",
 		vi = "chuyển nhanh",
 		context = "Dòng phím góc dưới trái, sau ô phím Nhấp đúp",
+	},
+	["bag.hint.rotate"] = {
+		en = "rotate big gun",
+		vi = "xoay súng lớn",
+		context = "Dòng phím góc dưới trái, sau ô phím R: bấm R khi đang kéo súng",
 	},
 	["bag.hint.split"] = {
 		en = "split a stack",
@@ -500,6 +510,11 @@ local Strings: { [string]: Entry } = {
 		en = "Backpack full. Drop or use something first.",
 		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
 		context = "Lý do nút Lấy hay Tách bị khóa",
+	},
+	["bag.reason.rotate"] = {
+		en = "No room to rotate. Free two cells next to each other.",
+		vi = "Không đủ chỗ xoay. Dọn trống hai ô liền nhau.",
+		context = "Lý do nút Xoay của súng lớn bị khóa",
 	},
 	["bag.reason.quest_trash"] = {
 		en = "Quest items can't be deleted.",

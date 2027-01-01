@@ -65,6 +65,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 
 	local filters = Filter.new()
 	local menu = ""
+	local scroll = { y = 0 } -- chỗ đang cuộn của danh sách hàng
 	local selected, amount = 1, 1
 	local activeId: string? = nil
 	local close = function() end
@@ -79,6 +80,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			filters,
 			compact,
 			menu,
+			scroll,
 			close,
 			request,
 			function(index: number, quantity: number, nextMenu: string?)
@@ -114,6 +116,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			if activeId ~= view.id then
 				filters = Filter.new()
 				menu = ""
+				scroll.y = 0
 				selected = 1
 			end
 			activeId = view.id

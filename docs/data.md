@@ -34,6 +34,8 @@ Các trường của GĐ2 trở đi (`chests`, `room`, `mailbox`, `progress`, `q
 
 Rương kho (GĐ2.0): `chests[uid].cells` lưu khóa chuỗi như ô balo. Lúc mở rương, `Profile.unpackCells(cells, số ô)` đổi sang bảng khóa số cho `ContainerService.registerSource`; sau mỗi giao dịch, `Profile.packCells(list)` ghi lại. Ô có khóa sai hay ngoài số ô của rương được trả về riêng để cất vào `orphans`, không mất.
 
+Súng lớn chiếm 2 ô (D-178): hồ sơ vẫn lưu một bản ghi ở ô neo, `rot = true` khi xoay dọc; ô thứ hai không có bản ghi (`Util/Grid`). Hồ sơ lưu trước D-178 được xếp lại lúc tải và lúc mở rương; khẩu không còn chỗ chuyển sang `mailbox` (`DataService.sendOverflow`).
+
 Chỗ hiện ra ở căn cứ (D-089): `Profile.takeSpawnPoint` trả `"starter"` cho người mới (chưa đánh trận nào và chưa nhận gói khởi đầu), `"carpark"` khi vừa từ một trận về (rút, chết hay thoát giữa trận), còn lại là `"room"`.
 
 ## Cách lưu

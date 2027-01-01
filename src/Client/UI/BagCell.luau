@@ -77,7 +77,11 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 		end
 	end
 	local function draw()
-		button:ClearAllChildren()
+		for _, child in button:GetChildren() do
+			if not child:IsA("UIScale") then -- tỉ lệ của bóng đang kéo (BagDrag)
+				child:Destroy()
+			end
+		end
 		local v = view
 		local count = if v
 			then v.countText or (if v.count and v.count > 1
@@ -85,7 +89,7 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 				elseif v.plus then "+" .. Text.number(v.plus)
 				else nil)
 			else nil
-		local f = U.ItemSlot(button, 0, 0, h, v, if count and w == h then 15 else 0, false, false, w)
+		local f = U.ItemSlot(button, 0, 0, h, v, if count and (w == h or v and v.turn) then 15 else 0, false, false, w)
 		face = f
 		if not v then
 			ghost(f, button.Name, w, h, image)

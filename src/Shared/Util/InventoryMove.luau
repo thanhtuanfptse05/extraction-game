@@ -23,6 +23,8 @@
 --   * Ô trang bị nhận đúng nhóm đồ; ô an toàn không nhận món trang bị và đèn (D-012, D-020, D-037).
 --   * Sau khi chuyển, mọi món trong ô balo phải nằm trong số ô của balo đang đeo (đổi, tháo balo).
 --   * Tháo hay đổi túi đeo ngực: đồ ở ngăn thừa sang ô balo trống, không đủ chỗ thì không chuyển (D-087 T7).
+--   * Súng lớn chiếm 2 ô và xoay được (D-178, Util/Grid). Thả lên hai món nhỏ thì cả hai về chỗ cũ của khẩu súng, nếu vừa.
+--     Ngăn dùng nhanh và ô an toàn không nhận súng lớn.
 --   * Không hợp lệ thì không đổi gì và trả về false.
 -- Chuyển nhanh (D-026; luật trong phiếu GĐ1.1 và bản vẽ GĐ1.6 bản 1b khung 4, bản 6 ô 3, Tuán duyệt 20/12):
 --   vật đang mở -> người (vào ô trang bị nếu trống, rồi balo); người -> vật đang mở khi có vật đang mở;
@@ -31,6 +33,7 @@
 --   ô an toàn, ngăn dùng nhanh và ô trang bị -> balo. Chuyển nhanh không bao giờ vứt đồ.
 
 local Types = require("../Contracts/Types")
+local Grid = require("./Grid")
 local Inventory = require("./Inventory")
 
 type Stack = Types.Stack
@@ -111,7 +114,7 @@ local function accepts(ctx: Context, place: string, key: any, def: ItemDef, stac
 	elseif place == "safe" then
 		return isIndex(key) and key <= ctx.safeCells and Inventory.safeAllows(def, stack)
 	elseif place == "quick" then
-		return isIndex(key) and key <= Inventory.quickCount(ctx.inv, ctx.defs)
+		return isIndex(key) and key <= Inventory.quickCount(ctx.inv, ctx.defs) and not Grid.big(def)
 	elseif place == "equip" then
 		return type(key) == "string" and table.find(Inventory.slotsFor(def.kind), key) ~= nil
 	elseif place == "container" then
@@ -132,15 +135,49 @@ local function accepts(ctx: Context, place: string, key: any, def: ItemDef, stac
 	return false
 end
 
--- Mọi món trong ô balo nằm trong số ô của balo đang đeo.
+-- Mọi món trong ô balo nằm trong số ô của balo đang đeo, không đè nhau.
 local function cellsFit(ctx: Context): boolean
-	local count = Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells)
-	for index in ctx.inv.cells do
-		if index > count then
-			return false
+	return Grid.valid(ctx.inv.cells, ctx.defs, Grid.BAG, Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells))
+end
+
+-- Chỗ là lưới ô cố định: (bảng ô, số cột, số ô). nil với ô trang bị, ô an toàn, ngăn dùng nhanh, giá và mảng liền.
+local function gridOf(ctx: Context, place: string): ({ [number]: Stack }?, number, number)
+	if place == "cell" then
+		return ctx.inv.cells, Grid.BAG, Inventory.cellCount(ctx.inv, ctx.defs, ctx.baseCells)
+	elseif place == "container" and ctx.container and ctx.containerCells then
+		return ctx.container :: any, Grid.BOX, ctx.containerCells
+	end
+	return nil, 0, 0
+end
+
+-- Chụp lại mọi bảng của ngữ cảnh (không chép bản ghi) và hướng của từng món; gọi hàm trả về để quay lại như cũ.
+local function snapshot(ctx: Context): () -> ()
+	local lists: { { [any]: Stack } } = { ctx.inv.equipment, ctx.inv.cells, ctx.inv.safe, ctx.inv.quick }
+	if ctx.container then
+		table.insert(lists, ctx.container :: any)
+	end
+	if ctx.rack then
+		table.insert(lists, ctx.rack.equipment)
+	end
+	local saved: { { [any]: Stack } } = {}
+	local turned: { [Stack]: boolean } = {}
+	for index, list in lists do
+		saved[index] = table.clone(list)
+		for _, stack in list do
+			if stack.rot then
+				turned[stack] = true
+			end
 		end
 	end
-	return true
+	return function()
+		for index, list in lists do
+			table.clear(list)
+			for key, stack in saved[index] do
+				list[key] = stack
+				stack.rot = if turned[stack] then true else nil
+			end
+		end
+	end
 end
 
 -- Đồ bên trong giá vẫn nằm trong balo và túi đeo ngực đang treo trên giá (không lấy riêng món còn đồ).
@@ -218,12 +255,7 @@ local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemD
 					end
 				end
 			end
-			for index = 1, cells do
-				if list[index] == nil then
-					return index
-				end
-			end
-			return nil -- rương đầy
+			return (Grid.find(list :: any, ctx.defs, Grid.BOX, cells, def, stack.rot)) -- nil: rương đầy
 		end
 		if def.stack > 1 then
 			for index, other in list do
@@ -243,6 +275,11 @@ local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemD
 			end
 		end
 	end
+	if place == "cell" then
+		return (Grid.find(list, ctx.defs, Grid.BAG, limit, def, stack.rot))
+	elseif Grid.big(def) then
+		return nil
+	end
 	for index = 1, limit do
 		if list[index] == nil then
 			return index
@@ -251,9 +288,65 @@ local function firstTarget(ctx: Context, place: string, stack: Stack, def: ItemD
 	return nil
 end
 
+-- Trả các món bị đẩy khỏi chỗ đích về chỗ cũ của món vừa chuyển. `loose`: lưới không đủ chỗ ngay đó thì được sang ô
+-- trống bất kỳ (đổi với ô trang bị, người chơi không chỉ ô nào của lưới).
+local function giveBack(
+	ctx: Context,
+	from: string,
+	key: any,
+	freed: { number },
+	out: { Stack },
+	loose: boolean
+): boolean
+	if #out == 0 then
+		return true
+	end
+	for _, stack in out do
+		local def = ctx.defs[stack.id]
+		if def == nil or not accepts(ctx, from, key, def, stack) then
+			return false
+		end
+	end
+	local list, cols, limit = gridOf(ctx, from)
+	if list == nil then
+		if #out > 1 then
+			return false
+		end
+		if from ~= "container" then
+			out[1].rot = nil
+		end
+		set(ctx, from, key, out[1])
+		return true
+	end
+	for _, stack in out do
+		local def = ctx.defs[stack.id]
+		local at: number? = nil
+		for _, rot in { stack.rot == true, stack.rot ~= true } do
+			for _, cell in freed do
+				for _, anchor in { cell, cell - 1, cell - cols } do
+					if at == nil and Grid.fits(list, ctx.defs, cols, limit, anchor, def, rot) then
+						local _, second = Grid.cover(anchor, Grid.big(def), rot, cols, limit)
+						if anchor == cell or second == cell then
+							at = anchor
+							stack.rot = if rot and Grid.big(def) then true else nil
+						end
+					end
+				end
+			end
+		end
+		if at then
+			list[at] = stack
+		elseif not loose or not Grid.place(list, ctx.defs, cols, limit, stack) then
+			return false
+		end
+	end
+	return true
+end
+
 -- Chuyển món ở (from, key) sang (to, toKey). toKey nil = chỗ hợp lệ đầu tiên của `to`.
+-- `rot`: hướng người chơi đang cầm món 2 ô (D-178); nil = giữ hướng cũ, không vừa thì thử hướng kia.
 -- Trả về true nếu có đồ được chuyển.
-function InventoryMove.move(ctx: Context, from: string, key: any, to: string, toKey: any): boolean
+function InventoryMove.move(ctx: Context, from: string, key: any, to: string, toKey: any, rot: boolean?): boolean
 	local stack = get(ctx, from, key)
 	if stack == nil then
 		return false
@@ -262,20 +355,23 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 	if def == nil then
 		return false
 	end
+	local big = Grid.big(def)
+	local list, cols, limit = gridOf(ctx, to)
+	local auto = toKey == nil
 	if toKey == nil then
 		toKey = firstTarget(ctx, to, stack, def)
 		if toKey == nil then
 			return false
 		end
 	end
-	if from == to and key == toKey then
-		return false
-	end
 	if not accepts(ctx, to, toKey, def, stack) then
 		return false
 	end
 	local length = if ctx.container and not ctx.containerCells then #(ctx.container :: { Stack }) else 0
 	local target = get(ctx, to, toKey)
+	if target == stack and not big then
+		return false
+	end
 
 	-- Gộp chồng.
 	if target and def.stack > 1 and Inventory.canMerge(target, stack) then
@@ -292,28 +388,139 @@ function InventoryMove.move(ctx: Context, from: string, key: any, to: string, to
 		return true
 	end
 
-	-- Đổi chỗ (hoặc chuyển vào chỗ trống).
-	if target then
-		local targetDef = ctx.defs[target.id]
-		if targetDef == nil or not accepts(ctx, from, key, targetDef, target) then
+	-- Đổi chỗ (hoặc chuyển vào chỗ trống). Không được thì trả mọi thứ về như cũ.
+	local turn = if rot == nil then stack.rot else rot
+	local restore = snapshot(ctx)
+	local function try(way: boolean?): boolean
+		local freed: { number } = {}
+		local source, sourceCols, sourceLimit = gridOf(ctx, from)
+		if source then
+			local a, b = Grid.cover(key, big, stack.rot, sourceCols, sourceLimit)
+			freed = { a or key }
+			if b then
+				table.insert(freed, b)
+			end
+		end
+		local out: { Stack } = {}
+		if list then
+			local anchor = Grid.clamp(toKey, big, way, cols, limit)
+			if from == to and anchor == key and (stack.rot == true) == (way == true) then
+				return false
+			end
+			if auto then
+				-- Người chơi không chỉ ô: món rời chỗ cũ sau, nên chỗ cũ không tính là trống.
+				local found, turned = Grid.find(list, ctx.defs, cols, limit, def, way)
+				if found == nil then
+					return false
+				end
+				anchor, way = found, turned
+			end
+			local a, b = Grid.cover(anchor, big, way, cols, limit)
+			if a == nil then
+				return false
+			end
+			set(ctx, from, key, nil)
+			local map = Grid.map(list, ctx.defs, cols)
+			local cells: { number } = { a }
+			if b then
+				table.insert(cells, b)
+			end
+			for _, cell in cells do
+				local owner = map[cell]
+				local other = if owner then list[owner] else nil
+				if other and table.find(out, other) == nil then
+					table.insert(out, other)
+					list[owner] = nil :: any
+				end
+			end
+			list[anchor] = stack
+			stack.rot = if big and way then true else nil
+		else
+			if target == stack then
+				-- Mảng liền: chỗ vẽ do client tính, thả lên chính nó chỉ có nghĩa khi đổi hướng.
+				if to ~= "container" or (stack.rot == true) == (way == true) then
+					return false
+				end
+				stack.rot = if way then true else nil
+				return true
+			end
+			set(ctx, from, key, nil)
+			if target then
+				table.insert(out, target)
+			end
+			set(ctx, to, toKey, stack)
+			stack.rot = if to == "container" and big and way then true else nil
+		end
+		if not giveBack(ctx, from, key, freed, out, list == nil) then
 			return false
 		end
-	end
-	set(ctx, to, toKey, stack)
-	set(ctx, from, key, target)
-	local rigChanged = (to == "equip" and toKey == "rig") or (from == "equip" and key == "rig")
-	if
+		local rigChanged = (to == "equip" and toKey == "rig") or (from == "equip" and key == "rig")
 		-- Túi đeo ngực kéo vào ngăn của chính nó: tháo ra thì ngăn đó không còn.
-		(rigChanged and to == "quick" and toKey > Inventory.quickCount(ctx.inv, ctx.defs))
-		or not cellsFit(ctx)
-		or not rackFits(ctx)
-		or (rigChanged and not Inventory.fitQuick(ctx.inv, ctx.defs, ctx.baseCells))
-	then
-		set(ctx, from, key, stack)
-		set(ctx, to, toKey, target)
+		if rigChanged and to == "quick" and toKey > Inventory.quickCount(ctx.inv, ctx.defs) then
+			return false
+		end
+		if not cellsFit(ctx) or not rackFits(ctx) then
+			return false
+		end
+		return not rigChanged or Inventory.fitQuick(ctx.inv, ctx.defs, ctx.baseCells)
+	end
+	local done = try(turn)
+	if not done then
+		restore()
+		-- Người chơi không chỉ hướng (điện thoại, nút bấm): thử hướng kia.
+		if big and rot == nil and list and not auto and not (from == to and toKey == key) then
+			done = try(not turn)
+			if not done then
+				restore()
+			end
+		end
+	end
+	if not done then
 		return false
 	end
 	compact(ctx, math.max(length, if to == "container" then toKey else 0))
+	return true
+end
+
+-- Xoay món 2 ô ngay trong lưới (nút Xoay, D-178): giữ một trong hai ô đang chiếm nếu được, không thì sang chỗ trống đầu
+-- tiên vừa hướng mới. Mảng liền chỉ đổi hướng vẽ. false: món không xoay được hay không còn chỗ.
+function InventoryMove.rotate(ctx: Context, from: string, key: any): boolean
+	local stack = get(ctx, from, key)
+	local def = if stack then ctx.defs[stack.id] else nil
+	if stack == nil or def == nil or not Grid.big(def) or (from == "container" and ctx.containerTakeOnly) then
+		return false
+	end
+	local way = not stack.rot
+	local list, cols, limit = gridOf(ctx, from)
+	if list == nil then
+		if from ~= "container" then
+			return false
+		end
+		stack.rot = if way then true else nil
+		return true
+	end
+	local a, b = Grid.cover(key, true, stack.rot, cols, limit)
+	list[key] = nil :: any
+	local at: number? = nil
+	for _, cell in { a or key, b or key } do
+		for _, anchor in { cell, if way then cell - cols else cell - 1 } do
+			if at == nil and Grid.fits(list, ctx.defs, cols, limit, anchor, def, way) then
+				at = anchor
+			end
+		end
+	end
+	if at == nil then
+		local found, turned = Grid.find(list, ctx.defs, cols, limit, def, way)
+		if found and (turned == true) == way then
+			at = found
+		end
+	end
+	if at == nil then
+		list[key] = stack
+		return false
+	end
+	stack.rot = if way then true else nil
+	list[at] = stack
 	return true
 end
 
@@ -330,6 +537,10 @@ local function splitInto(ctx: Context, stack: Stack, count: number, to: string, 
 	local target = get(ctx, to, toKey)
 	if target == stack then
 		return false
+	end
+	local grid, cols = gridOf(ctx, to)
+	if grid and target == nil and Grid.map(grid, ctx.defs, cols)[toKey] then
+		return false -- ô thứ hai của một khẩu súng lớn
 	end
 	if target then
 		if not Inventory.canMerge(target, stack) or target.count + count > def.stack then
@@ -376,12 +587,9 @@ function InventoryMove.split(ctx: Context, from: string, key: any, count: any, t
 		local cells = ctx.containerCells
 		if cells then
 			local grid = ctx.container :: { Stack }
-			for index = 1, cells do
-				if grid[index] == nil then
-					stack.count -= count
-					grid[index] = part
-					return true
-				end
+			if Grid.place(grid :: any, ctx.defs, Grid.BOX, cells, part) then
+				stack.count -= count
+				return true
 			end
 			return false
 		end
@@ -390,6 +598,13 @@ function InventoryMove.split(ctx: Context, from: string, key: any, count: any, t
 		return true
 	end
 	local limit, list = limitOf(ctx, from)
+	if from == "cell" then
+		if Grid.place(list, ctx.defs, Grid.BAG, limit, part) then
+			stack.count -= count
+			return true
+		end
+		return false
+	end
 	for index = 1, limit do
 		if list[index] == nil then
 			stack.count -= count

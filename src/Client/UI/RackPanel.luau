@@ -11,14 +11,17 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)
 local Label = require(script.Parent.Kit.Label)
+local SlotGrid = require(script.Parent.SlotGrid)
 local Tokens = require(script.Parent.Kit.Tokens)
 
-export type Slot = { cell: Cell.Cell, target: { active: boolean, key: any } }
+export type Slot = { cell: Cell.Cell, target: { active: boolean, key: any, geo: SlotGrid.Geo? } }
 
 export type Deps = {
 	-- Ô của BagScreen (đăng ký kéo thả, bấm để chọn) ở chỗ `area`, khóa `key`.
@@ -39,7 +42,7 @@ export type Panel = {
 
 local TOP_SLOTS = { "head", "armor", "rig", "backpack" }
 local GUN_SLOTS = { "gun1", "gun2" }
-local INSIDE_COLUMNS = 5
+local INSIDE_COLUMNS = Grid.BOX
 local CELL = Tokens.size.cell
 local GAP = Tokens.size.cellGap
 
@@ -78,14 +81,7 @@ function RackPanel.create(parent: Instance, order: number, deps: Deps): Panel
 	insideGrid.Name = "Inside"
 	insideGrid.LayoutOrder = 3
 	insideGrid.BackgroundTransparency = 1
-	insideGrid.Size = UDim2.fromOffset(INSIDE_COLUMNS * CELL + (INSIDE_COLUMNS - 1) * GAP, 0)
-	insideGrid.AutomaticSize = Enum.AutomaticSize.Y
 	insideGrid.Parent = holder
-	local gridLayout = Instance.new("UIGridLayout")
-	gridLayout.CellSize = UDim2.fromOffset(CELL, CELL)
-	gridLayout.CellPadding = UDim2.fromOffset(GAP, GAP)
-	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	gridLayout.Parent = insideGrid
 	local inside: { Slot } = {}
 
 	-- Nút Mặc bộ này và dòng nhắc khi giá trống (bản vẽ 2b ô 2).
@@ -125,15 +121,31 @@ function RackPanel.create(parent: Instance, order: number, deps: Deps): Panel
 		insideHeader.Visible = count > 0
 		insideGrid.Visible = count > 0
 		insideNote.setKey("loot.item_count", { count = Text.number(count) })
-		local shown = math.ceil(math.max(count, 1) / INSIDE_COLUMNS) * INSIDE_COLUMNS
+		local anchors, last = Grid.flow(rack.inside, Items.byId, INSIDE_COLUMNS)
+		local placed: { [number]: Types.Stack } = {}
+		for order, position in anchors do
+			placed[position] = rack.inside[order]
+		end
+		local map = Grid.map(placed, Items.byId, INSIDE_COLUMNS)
+		local shown = math.ceil(math.max(last, 1) / INSIDE_COLUMNS) * INSIDE_COLUMNS
+		insideGrid.Size =
+			UDim2.fromOffset(INSIDE_COLUMNS * CELL + (INSIDE_COLUMNS - 1) * GAP, SlotGrid.height(SlotGrid.BOX, shown))
 		for index = #inside + 1, shown do
 			local made = deps.makeSlot(`Inside{index}`, insideGrid, nil, nil, "rack_inside", index)
-			made.cell.instance.LayoutOrder = index
+			made.target.geo = SlotGrid.BOX
 			inside[index] = made
 		end
 		for index, made in inside do
-			made.cell.instance.Visible = count > 0 and index <= shown
-			show(made, rack.inside[index])
+			local stack = placed[index]
+			made.cell.instance.Visible = count > 0 and index <= shown and (map[index] == nil or map[index] == index)
+			SlotGrid.place(
+				made.cell,
+				SlotGrid.BOX,
+				index,
+				stack ~= nil and Grid.big(Items.byId[stack.id]),
+				stack ~= nil and stack.rot
+			)
+			show(made, stack)
 			made.target.active = false -- chỉ xem
 		end
 		emptyNote.instance.Visible = empty

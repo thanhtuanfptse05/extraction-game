@@ -1,6 +1,7 @@
 --!strict
 -- Lắp và tháo trong một giao dịch kho đồ. Mỗi phụ kiện giữ UID qua cả hai thao tác.
 local AttachmentItems = require("../Data/ItemGroups/AttachmentItems")
+local Grid = require("./Grid")
 local Inventory = require("./Inventory")
 local LiveGuns = require("./LiveGuns")
 local Types = require("../Contracts/Types")
@@ -48,12 +49,7 @@ function InventoryAttachments.change(
 	end
 	local destinationCell = sourceCell
 	if old and not destinationCell then
-		for index = 1, count do
-			if not inv.cells[index] then
-				destinationCell = index
-				break
-			end
-		end
+		destinationCell = Grid.find(inv.cells, defs, Grid.BAG, count, defs[old.id])
 		if not destinationCell then
 			return false
 		end

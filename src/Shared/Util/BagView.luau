@@ -266,8 +266,14 @@ local function copyContext(ctx: InventoryMove.Context): InventoryMove.Context
 end
 
 -- Kéo (from, key) thả vào (to, toKey) có được không (toKey nil = chỗ hợp lệ đầu tiên).
-function BagView.canMove(ctx: InventoryMove.Context, from: Area, key: any, to: Area, toKey: any): boolean
-	return InventoryMove.move(copyContext(ctx), from :: Place, key, to :: Place, toKey)
+-- `rot`: hướng đang cầm của món 2 ô (D-178), như tham số của MoveItem.
+function BagView.canMove(ctx: InventoryMove.Context, from: Area, key: any, to: Area, toKey: any, rot: boolean?): boolean
+	return InventoryMove.move(copyContext(ctx), from :: Place, key, to :: Place, toKey, rot)
+end
+
+-- Nút Xoay của món 2 ô: có chỗ để đổi hướng không.
+function BagView.canRotate(ctx: InventoryMove.Context, from: Area, key: any): boolean
+	return InventoryMove.rotate(copyContext(ctx), from, key)
 end
 
 function BagView.canSplit(

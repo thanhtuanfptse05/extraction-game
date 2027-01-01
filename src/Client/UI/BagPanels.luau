@@ -3,6 +3,7 @@ local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 local Shared = game:GetService("ReplicatedStorage").Shared
 local BagView = require(Shared.Util.BagView)
 local Config = require(Shared.Config.Inventory)
+local KeyLabel = require(script.Parent.KeyLabel)
 local U = require(script.Parent.UIComponents)
 local T = require(script.Parent.UITheme)
 local P = T.Palette
@@ -59,6 +60,8 @@ local function legend(parent: Instance)
 	x += 22
 	chip(Text.get("bag.key.drag"), 52)
 	note("bag.hint.split", 108)
+	chip(KeyLabel(Enum.KeyCode.R), 25)
+	note("bag.hint.rotate", 122)
 	chip(Text.number(BagView.quickKey(1)), 25)
 	U.Label(root, x, 0, 16, 26, "…", 17, P.TextLight)
 	x += 22

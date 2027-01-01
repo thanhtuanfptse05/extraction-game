@@ -10,6 +10,7 @@ local T = require(script.Parent.UITheme)
 local U = require(script.Parent.UIComponents)
 local P, B = T.Palette, T.Button
 local Filter = require(Shared.Util.ShopFilter)
+local ScrollList = require(script.Parent.ScrollList)
 local Toolbar = require(script.Parent.ShopToolbar)
 local Compact = require(script.Parent.CompactShop)
 local Materials = { width = 1214, height = 618, smallWidth = Compact.width, smallHeight = 392 }
@@ -22,7 +23,17 @@ local function window(root: Frame, key: string, x: number, width: number)
 	local host = U.Frame(root, key, x, 0, width, Materials.height, P.ChassisBg)
 	host.BackgroundTransparency = 1
 	local header, body = U.Window(host, width, Materials.height, 44)
-	U.Label(header, 20, 3, if x == 0 then width - 230 else width - 90, 42, tr(key), 30, P.TextLight, T.Typography.Title).TextXAlignment =
+	U.Label(
+		header,
+		20,
+		3,
+		if key == "details" then width - 40 else width - 90,
+		42,
+		tr(key),
+		30,
+		P.TextLight,
+		T.Typography.Title
+	).TextXAlignment =
 		Enum.TextXAlignment.Left
 	return header, body
 end
@@ -41,52 +52,28 @@ function Materials.render(
 	filters: Filter.State,
 	small: boolean,
 	menu: string,
+	scroll: ScrollList.Memory,
 	close: () -> (),
 	request: (string, any?, number?) -> (),
 	update: (number, number, string?) -> ()
 )
 	local selling = view.id == "buyer"
-	local stockHead, stock
+	local stock
 	if small then
 		local host = U.Frame(root, view.id, 0, 0, Compact.stockWidth, 392, P.ChassisBg)
 		host.BackgroundTransparency = 1
-		stockHead, stock = U.Window(host, Compact.stockWidth, 392, 56)
-		U.Label(stockHead, 14, 6, Compact.stockWidth - 208, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
+		local stockHead, body = U.Window(host, Compact.stockWidth, 392, 56)
+		U.Label(stockHead, 14, 6, Compact.stockWidth - 28, 48, tr(view.id), 23, P.TextLight, T.Typography.Title).TextXAlignment =
 			Enum.TextXAlignment.Left
+		stock = body
 	else
-		stockHead, stock = window(root, view.id, 0, 514)
+		local _, body = window(root, view.id, 0, 514)
+		stock = body
 	end
 	local rows, cats, subs, tiers = Filter.select(view.rows, filters)
 	selected = math.clamp(selected, 1, math.max(1, #rows))
 	local columns = if small then 3 else 4
-	local perPage = columns * (if small then 2 else 3)
-	local page = math.ceil(selected / perPage)
-	local pages = math.max(1, math.ceil(#rows / perPage))
-	local function go(delta: number)
-		local target = page + delta
-		if target >= 1 and target <= pages then
-			update((target - 1) * perPage + 1, 1)
-		end
-	end
-	local size = if small then 40 else 38
-	local right = if small then Compact.stockWidth - 14 else 494
-	local y = if small then 10 else 4
-	U.Button(stockHead, "Previous", right - size * 2 - 90, y, size, size, "‹", B.Neutral, function()
-		go(-1)
-	end, 26, if small then 52 else nil)
-	U.Label(
-		stockHead,
-		right - size - 88,
-		y,
-		86,
-		size,
-		Text.number(page) .. " / " .. Text.number(pages),
-		18,
-		P.TextLight
-	)
-	U.Button(stockHead, "Next", right - size, y, size, size, "›", B.Neutral, function()
-		go(1)
-	end, 26, if small then 52 else nil)
+	local visible = if small then 2 else 3 -- số hàng thấy một lúc
 	local width = if small then Compact.stockWidth - 16 else 498
 	local top = if small then 42 else 55
 	if selling then
@@ -96,12 +83,13 @@ function Materials.render(
 			2,
 			width - 24,
 			top - 5,
-			tr("bag") .. "  " .. Text.number(#rows) .. " / " .. Text.number(view.capacity),
+			tr("bag") .. "  " .. Text.number(view.used or #rows) .. " / " .. Text.number(view.capacity),
 			20
 		)
 	else
 		top = Toolbar.draw(stock, width, small, filters, menu, cats, subs, tiers, function(key, changed)
 			if changed then
+				scroll.y = 0
 				update(1, 1, key)
 			else
 				update(selected, amount, key)
@@ -110,18 +98,21 @@ function Materials.render(
 	end
 	local gridHeight = (if small then 294 else 528) - top
 	local grid = U.Tray(stock, 10, top, width - 20, gridHeight)
-	local stride = math.floor((gridHeight - 6) / (perPage / columns))
-	local pitch = math.floor((width - 26) / columns)
+	local stride = math.floor((gridHeight - 6) / visible)
+	local bar = if small then 16 else 12
+	local lines = math.ceil(#rows / columns)
+	-- Chừa chỗ cho thanh kéo bên phải, kể cả khi ít hàng, để ô không đổi cỡ theo bộ lọc.
+	local pitch = math.floor((width - 26 - bar) / columns)
 	local slotHeight = stride - 15
 	local slotWidth = pitch - 16
 	local footer = if small then 21 else 28
-	for pos = 0, perPage - 1 do
-		local index = (page - 1) * perPage + pos + 1
+	local function drawSlot(holder: GuiObject, y: number, line: number, column: number)
+		local index = (line - 1) * columns + column
 		local item = rows[index]
 		local slot = U.ItemSlot(
-			grid,
-			11 + pos % columns * pitch,
-			10 + math.floor(pos / columns) * stride,
+			holder,
+			11 + (column - 1) * pitch,
+			y,
 			slotHeight,
 			if item then Bag.viewOf(item.stack) else nil,
 			footer,
@@ -160,6 +151,22 @@ function Materials.render(
 			end)
 		end
 	end
+	local gridFrame = ScrollList.create(
+		grid,
+		0,
+		2,
+		width - 20,
+		gridHeight - 4,
+		bar,
+		if lines > visible then 8 + lines * stride else 0,
+		scroll
+	)
+	-- Ít hàng thì vẫn vẽ ô trống cho đủ khung.
+	ScrollList.rows(gridFrame, math.max(lines, visible), 8, stride, gridHeight - 4, function(holder, line)
+		for column = 1, columns do
+			drawSlot(holder, 0, line, column)
+		end
+	end)
 	local row = rows[selected]
 	if small then
 		Compact.draw(root, view, row, amount, close, request, function(value)

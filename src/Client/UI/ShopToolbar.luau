@@ -4,7 +4,10 @@ local Text = require(Shared.Util.Text)
 local Filter = require(Shared.Util.ShopFilter)
 local U = require(script.Parent.UIComponents)
 local B = require(script.Parent.UITheme).Button
+local P = require(script.Parent.UITheme).Palette
+local ScrollList = require(script.Parent.ScrollList)
 local Toolbar = {}
+local INLINE = { category = 4, type = 4, tier = 8 } -- nhiều lựa chọn hơn thì thành danh sách thả xuống (D-179)
 
 local function keys(set: { [string]: boolean })
 	local result: { string } = {}
@@ -55,7 +58,32 @@ function Toolbar.draw(
 	local category = single or state.category
 	local kind = category == "med" or next(subs) ~= nil
 	local function toggle(key: string)
-		refresh(if menu:split(":")[1] == key then "" else key, false)
+		refresh(if menu == key then "" else key, false)
+	end
+	local function optionsOf(mode: string): { string }
+		if mode == "category" then
+			return keys(cats)
+		elseif mode == "type" then
+			return if category == "med" and not next(subs) then { "all", "aid", "booster", "tube" } else keys(subs)
+		elseif mode ~= "tier" then
+			return {}
+		end
+		local levels = { 0 }
+		for tier in tiers do
+			table.insert(levels, tier)
+		end
+		table.sort(levels)
+		local result: { string } = {}
+		for _, level in levels do
+			table.insert(result, tostring(level))
+		end
+		return result
+	end
+	local function drops(mode: string): boolean
+		return #optionsOf(mode) > (INLINE :: { [string]: number })[mode]
+	end
+	local function arrow(mode: string): string
+		return if drops(mode) then " ▾" else ""
 	end
 	local function button(key: string, width: number, label: string, active: boolean, callback: () -> ())
 		U.Button(
@@ -79,8 +107,8 @@ function Toolbar.draw(
 		button(
 			"Category",
 			if kind then math.floor(free / 2) - 4 else free,
-			name(state.category),
-			state.category ~= "all" or menu:sub(1, 8) == "category",
+			name(state.category) .. arrow("category"),
+			state.category ~= "all" or menu == "category",
 			function()
 				toggle("category")
 			end
@@ -90,8 +118,8 @@ function Toolbar.draw(
 		button(
 			"Type",
 			if showCategory then math.floor(free / 2) - 4 else free,
-			if state.sub == "all" then name(if single then "all" else "type") else name(state.sub),
-			state.sub ~= "all" or menu:sub(1, 4) == "type",
+			(if state.sub == "all" then name(if single then "all" else "type") else name(state.sub)) .. arrow("type"),
+			state.sub ~= "all" or menu == "type",
 			function()
 				toggle("type")
 			end
@@ -104,7 +132,7 @@ function Toolbar.draw(
 		"Tier",
 		68,
 		Text.get("shop.tier") .. (if state.tier == 0 then "" else " " .. Text.number(state.tier)),
-		state.tier ~= 0 or menu:sub(1, 4) == "tier",
+		state.tier ~= 0 or menu == "tier",
 		function()
 			toggle("tier")
 		end
@@ -123,80 +151,88 @@ function Toolbar.draw(
 		state.category, state.sub, state.tier, state.sort = "all", "all", 0, "default"
 		refresh("", true)
 	end)
-	local mode, offset = menu:match("^(%a+):?(%d*)$")
-	local first = tonumber(offset) or 1
-	local options = {}
-	if mode == "category" then
-		options = keys(cats)
-	elseif mode == "type" then
-		options = if category == "med" and not next(subs) then { "all", "aid", "booster", "tube" } else keys(subs)
-	elseif mode == "tier" then
-		local levels = { 0 }
-		for tier in tiers do
-			table.insert(levels, tier)
-		end
-		table.sort(levels)
-		for _, level in levels do
-			table.insert(options, tostring(level))
-		end
-	else
+	local options = optionsOf(menu)
+	if #options == 0 then
 		return h + 18
 	end
-	local y = h + (if small then 19 else 16)
-	local paged = #options > (if mode == "tier" then 6 else 4)
-	local count = if paged then 3 else #options
-	local arrow = h + 7
-	local span = math.floor((w - 13 - (if paged then arrow * 2 else 0)) / count)
-	if paged then
-		local function move(delta: number)
-			local n = first + delta
-			if n > #options then
-				n = 1
-			elseif n < 1 then
-				n = 1 + math.floor((#options - 1) / count) * count
-			end
-			refresh(menu:split(":")[1] .. ":" .. n, false)
+	local function choose(key: string)
+		if menu == "tier" then
+			state.tier = tonumber(key) or 0
+		elseif menu == "type" then
+			state.category = category
+			state.sub = key
+			state.tier = 0
+		else
+			state.category = key
+			state.sub = "all"
+			state.tier = 0
 		end
-		U.Button(stock, "Earlier", 10, y, h, child, "‹", B.Neutral, function()
-			move(-count)
-		end, if small then 21 else 26, hit)
-		U.Button(stock, "More", w - 10 - h, y, h, child, "›", B.Neutral, function()
-			move(count)
-		end, if small then 21 else 26, hit)
+		refresh("", true)
 	end
-	for i = 0, count - 1 do
-		local key = options[first + i]
-		if not key then
-			break
+	local function look(key: string): (boolean, string)
+		if menu == "tier" then
+			local level = tonumber(key) or 0
+			return level == state.tier, if level == 0 then name("any") else Text.number(level)
 		end
-		local level = tonumber(key) or 0
-		local active = if mode == "tier"
-			then level == state.tier
-			elseif mode == "type" then key == state.sub
-			else key == state.category
-		local label = if mode == "tier" then (if level == 0 then name("any") else Text.number(level)) else name(key)
+		return key == (if menu == "type" then state.sub else state.category), name(key)
+	end
+	local y = h + (if small then 19 else 16)
+	if drops(menu) then
+		-- Danh sách thả xuống đè lên lưới hàng (bản vẽ GĐ4-2 B).
+		local line = if small then 40 else 38
+		local shown = math.min(#options, if small then 4.5 else 7.5)
+		local height = math.floor(shown * line) + 8
+		local panel = U.Frame(stock, "Dropdown", 10, h + 14, w - 20, height, P.CardBg, 8, P.InkBorder, 2)
+		panel.ZIndex = 30
+		panel.Active = true
+		local at = table.find(options, if menu == "type" then state.sub else state.category) or 1
+		local bar = if small then 16 else 12
+		local list = ScrollList.create(
+			panel,
+			4,
+			4,
+			w - 28,
+			height - 8,
+			bar,
+			#options * line,
+			{ y = math.max(0, (at - 2) * line) }
+		)
+		for index, key in options do
+			local active, label = look(key)
+			local row = Instance.new("TextButton")
+			row.Name = "Choose_" .. key
+			row.Text = ""
+			row.AutoLocalize = false
+			row.BorderSizePixel = 0
+			row.BackgroundColor3 = if active then P.BtnSecondary else P.CardBg
+			row.Position = UDim2.fromOffset(2, (index - 1) * line + 1)
+			row.Size = UDim2.fromOffset(w - 28 - bar - 12, line - 2)
+			row.Parent = list
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 6)
+			corner.Parent = row
+			U.Label(row, 12, 0, w - 28 - bar - 36, line - 2, label, if small then 17 else 18).TextXAlignment =
+				Enum.TextXAlignment.Left
+			row.Activated:Connect(function()
+				choose(key)
+			end)
+		end
+		return h + 18
+	end
+	local span = math.floor((w - 13) / #options)
+	for index, key in options do
+		local active, label = look(key)
 		U.Button(
 			stock,
-			(if mode == "tier" then "Tier_" else "Choose_") .. key,
-			10 + (if paged then arrow else 0) + i * span,
+			(if menu == "tier" then "Tier_" else "Choose_") .. key,
+			10 + (index - 1) * span,
 			y,
 			span - 7,
 			child,
 			label,
 			if active then B.Secondary else B.Neutral,
 			function()
-				if mode == "tier" then
-					state.tier = level
-				elseif mode == "type" then
-					state.category = category
-					state.sub = key
-					state.tier = 0
-				else
-					state.category = key
-					state.sub = "all"
-					state.tier = 0
-				end
-				refresh("", true)
+				choose(key)
 			end,
 			if small then 14 else 17,
 			hit

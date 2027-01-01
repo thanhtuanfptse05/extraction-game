@@ -3,7 +3,7 @@
 - **Người làm:** Claude
 - **Nhánh:** `claude/project-thread-p7oh2x`
 - **Bản thiết kế:** [súng 2 ô](../design/GD4/GD4-1-sung-2-o.png), [thanh kéo](../design/GD4/GD4-2-thanh-keo.png), nguồn ở `docs/design/GD4/nguon/sung-2-o/`
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (Tuán, 01/01/2027, chọn “Duyệt cả hai” trên thẻ), gồm cả ba đề xuất. Ghi ở D-178, D-179.
 
 ## Mục tiêu
 Lời Tuán 01/01/2027: "súng lớn giờ sẽ chiếm 2 ô và có thể xoay (tất cả súng trừ súng lục)"; "những cái dùng nút sang trang như là cửa hàng các thứ sẽ thay bằng 1 thanh kéo lên xuống bên phải".
@@ -14,7 +14,7 @@ Lời Tuán 01/01/2027: "súng lớn giờ sẽ chiếm 2 ô và có thể xoay 
 - Lưới cố định: balo 4 cột, hòm và rương 5 cột, như hiện nay.
 - Cửa hàng: lưới hàng cuộn dọc, thanh kéo bên phải, bỏ nút ‹ › và số trang. Hàng chọn bộ lọc có nút ‹ › thành danh sách thả xuống.
 
-## Đề xuất của Claude, chờ Tuán chốt
+## Đề xuất của Claude, đã duyệt
 - Ngăn dùng nhanh không nhận súng lớn (sửa D-085).
 - Bàn trao đổi 8 ô xếp thành lưới 4 × 2.
 - Đồ đang có: tự xếp lại một lần; khẩu không còn chỗ vào hòm nhận đồ.

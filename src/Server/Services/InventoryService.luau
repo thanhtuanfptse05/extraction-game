@@ -118,8 +118,12 @@ function InventoryService.load(player: Player): Types.Inventory?
 	if data == nil then
 		return nil
 	end
-	local loaded, orphans = Profile.unpackInventory(data.body, Items.byId)
+	local loaded, orphans, overflow = Profile.unpackInventory(data.body, Items.byId)
 	DataService.keepOrphans(player, orphans)
+	DataService.sendOverflow(player, overflow)
+	if #overflow > 0 then
+		DataService.saveBody(player, loaded) -- món đã sang hòm không được còn trong hồ sơ của túi
+	end
 	inventories[player] = loaded
 	local tray = data.pendingTrade
 	if tray and #tray > 0 then

@@ -565,7 +565,8 @@ function U.ItemSlot(
 			art = Art.forItem(view.itemId, wide, large) or art
 		end
 	end
-	if art or view.image or view.modelIcon then
+	local turned = view.turn == true and view.itemId ~= nil and Art.hasTurned(view.itemId)
+	if turned or art or view.image or view.modelIcon then
 		local icon = Instance.new("ImageLabel")
 		icon.Name = "Icon"
 		icon.BorderSizePixel = 0
@@ -574,7 +575,9 @@ function U.ItemSlot(
 		icon.Size = offset(w - 10, h)
 		icon.ScaleType = Enum.ScaleType.Fit
 		icon.Parent = slot
-		if art then
+		if turned then
+			Art.displayTurned(icon, view.itemId :: string)
+		elseif art then
 			Art.display(icon, art)
 		elseif view.image then
 			icon.Image = view.image

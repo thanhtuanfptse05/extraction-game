@@ -25,10 +25,21 @@ end
 local cache: { [string]: Art } = setmetatable({}, { __mode = "v" }) :: any
 local recent: { Art } = {}
 local cursor = 1
-local function decode(entry: Entry): Art?
+-- Ảnh súng dựng đứng cho ô 1 × 2 (D-178): xoay điểm ảnh một góc 90 độ ngược chiều kim đồng hồ, nòng lên trên. Không
+-- dùng Rotation của ImageLabel vì khung cuộn không cắt được phần tử đã xoay, súng sẽ tràn ra ngoài balo khi cuộn.
+local function turn(raw: buffer, w: number, h: number): buffer
+	local out = buffer.create(w * h * 4)
+	for y = 0, w - 1 do
+		for x = 0, h - 1 do
+			buffer.copy(out, (y * h + x) * 4, raw, (x * w + w - 1 - y) * 4, 4)
+		end
+	end
+	return out
+end
+local function decode(entry: Entry, turned: boolean?): Art?
 	local w, h = entry[3] :: number, entry[4] :: number
 	local key = entry[2] :: string
-	local size = Vector2.new(w, h)
+	local size = if turned then Vector2.new(h, w) else Vector2.new(w, h)
 	local image = AssetService:CreateEditableImage({ Size = size })
 	if not image then
 		return nil
@@ -40,10 +51,10 @@ local function decode(entry: Entry): Art?
 	local bytes = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
 	local raw = decodeIcon(string.sub(encoded, 1, 1), bytes, w * h)
 	assert(buffer.len(raw) == w * h * 4, key)
-	image:WritePixelsBuffer(Vector2.zero, size, raw)
+	image:WritePixelsBuffer(Vector2.zero, size, if turned then turn(raw, w, h) else raw)
 	return { key = key, content = Content.fromObject(image), offset = Vector2.zero, size = size }
 end
-local function artFor(code: string, large: boolean?): Art?
+local function artFor(code: string, large: boolean?, turned: boolean?): Art?
 	local entry = index[code]
 	if not entry then
 		return nil
@@ -51,13 +62,13 @@ local function artFor(code: string, large: boolean?): Art?
 	if not large then
 		entry = index["small_" .. (entry[2] :: string)] or entry
 	end
-	local key = entry[2] :: string
+	local key = (entry[2] :: string) .. (if turned then "|turned" else "")
 	if cache[key] then
 		return cache[key]
 	end
-	local ok, result = pcall(decode, entry)
+	local ok, result = pcall(decode, entry, turned)
 	if not ok or not result then
-		return if large then artFor(code, false) else nil
+		return if large then artFor(code, false, turned) else nil
 	end
 	cache[key] = result
 	recent[cursor] = result
@@ -131,6 +142,38 @@ function Art.display(label: ImageLabel, art: Art?)
 	if art then
 		paint(label, art)
 	end
+end
+
+function Art.hasTurned(id: string): boolean
+	return index[id] ~= nil
+end
+
+-- Ảnh đứng của một khẩu súng. Trên máy cảm ứng chọn cỡ ảnh theo ô đang hiện, như `display`.
+function Art.displayTurned(label: ImageLabel, id: string)
+	local entry = index[id .. "_wide"] or index[id]
+	if not entry then
+		return
+	end
+	local key = entry[2] :: string
+	local function draw()
+		local box = label.AbsoluteSize
+		local chosen = if input.TouchEnabled
+				and box.X > 0
+				and box.Y > 0
+			then mobileKey(index, key, box.Y, box.X)
+			else "small_" .. key
+		if not index[chosen] then
+			chosen = key
+		end
+		local art = artFor(chosen, true, true)
+		if art then
+			paint(label, art)
+		end
+	end
+	if input.TouchEnabled then
+		label:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
+	end
+	draw()
 end
 
 function Art.apply(label: ImageLabel, code: string): boolean
