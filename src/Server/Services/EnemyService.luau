@@ -197,7 +197,7 @@ local function solidParams(): RaycastParams
 end
 
 -- Độ cao thật của mặt đứng dưới từng điểm của đường. Không dùng thẳng độ cao bộ tìm đường báo: trong nhà nó báo cao hơn sàn
--- 1 đến 2 stud, đường ra cửa bị coi là nằm trên đồ vật và bị bỏ (đo ở Map Test 1, 26/12).
+-- 1 đến 2 stud, đường ra cửa bị coi là nằm trên đồ vật và bị bỏ (đo ở Marlow Lake, 26/12).
 local function standHeights(waypoints: { PathWaypoint }): { number }
 	local params = solidParams()
 	local floorY = RaidMap.get().floorY

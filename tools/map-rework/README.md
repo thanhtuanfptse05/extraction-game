@@ -4,7 +4,7 @@
 |---|---|
 | `bo-cuc/` | Mặt bằng tổng viết bằng script: 17 điểm, trại, ổ quái, rừng, chỗ nấp, và bộ tự kiểm |
 | `model/` | Sinh model của bộ kit và mặt đất cả map, xuất `.blend`, làm bảng ảnh |
-| `dung/` | Gom dữ liệu và script dựng cả map trong Studio (Map Test 1) |
+| `dung/` | Gom dữ liệu và script dựng cả map trong Studio (Marlow Lake) |
 | `p14/` | Script dựng điểm mẫu P14 trong Studio, chạy trên map cũ |
 
 Tọa độ: x sang đông, z xuống nam, `rot` tính bằng độ, ngược chiều kim đồng hồ khi nhìn từ trên. Trong Roblox: `CFrame.new(x, nền + y, z) * CFrame.Angles(0, math.rad(rot), 0)`.

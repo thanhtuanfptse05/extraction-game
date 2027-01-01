@@ -20,7 +20,9 @@ return table.freeze({
 		"gun1",
 		"gun2",
 		"knife",
+		"skills",
 	},
+	added = { "skills" }, -- nút thêm sau: mẫu đã lưu từ trước chưa có thì tự xếp chỗ, không bỏ cả mẫu
 	minSize = 65,
 	maxSize = 150,
 	maxFade = 85,

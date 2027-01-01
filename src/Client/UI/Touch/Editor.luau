@@ -1,5 +1,5 @@
 --!strict
--- 18 nút trên bản sao không có callback chơi. Chỉ Lưu mới đổi mẫu của khổ này.
+-- 19 nút trên bản sao không có callback chơi. Chỉ Lưu mới đổi mẫu của khổ này.
 local UIS = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Text = require(Shared.Util.Text)
@@ -488,12 +488,16 @@ function Editor.open(save: ({ M.Profile }) -> (), profiles: { M.Profile })
 			menu,
 			id,
 			tr(id),
-			5 + (i - 1) % 3 * 107,
-			4 + math.floor((i - 1) / 3) * 38,
-			105,
+			5 + (i - 1) % 4 * 81,
+			4 + math.floor((i - 1) / 4) * 46,
+			77,
 			36,
 			Color3.fromHex("26374A")
 		)
+		local cap = item:FindFirstChildOfClass("UITextSizeConstraint")
+		if cap then
+			cap.MaxTextSize = 13 -- "Aim", "Map" không to hơn các mục khác
+		end
 		item.Activated:Connect(function()
 			selected = id
 			menu.Visible = false

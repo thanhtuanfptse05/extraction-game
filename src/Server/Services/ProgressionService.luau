@@ -24,6 +24,9 @@ local function notice(player: Player, key: string, args: { [string]: any }?)
 end
 
 function ProgressionService.sync(player: Player)
+	if Place.role() ~= "base" then
+		return -- trong trận không có màn nào nghe ProgressState (D-193)
+	end
 	local data = DataService.get(player)
 	if data == nil then
 		return
@@ -78,6 +81,10 @@ end
 
 local function handleAllocate(player: Player, nodeId: any)
 	if type(nodeId) ~= "string" then
+		return
+	end
+	if Place.role() ~= "base" then -- D-193
+		notice(player, "skills.err.base_only")
 		return
 	end
 	local data = DataService.get(player)

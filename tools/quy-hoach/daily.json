@@ -1,0 +1,22 @@
+{
+  "infrastructure": {
+    "tower_irrigation": "Tháp nước tưới",
+    "prep_station": "Bàn sơ chế",
+    "solar_rack": "Giàn pin mặt trời",
+    "fish_basin": "Bể cá tuần hoàn",
+    "dry_latrine": "Nhà vệ sinh khô",
+    "utility_drop": "Cột điện và đèn sân"
+  },
+  "communal": {
+    "raised_bed": "Luống rau",
+    "cold_frame": "Khay ươm",
+    "shed": "Kho nông cụ",
+    "cistern": "Bồn nước thu hồi",
+    "water_tap": "Vòi nước",
+    "rain_harvest": "Thùng nước mưa",
+    "wash_bench": "Bàn rửa",
+    "garden_tools": "Giá nông cụ",
+    "wheelbarrow": "Xe cút kít",
+    "rest_shade": "Mái nghỉ và bàn ghế"
+  }
+}

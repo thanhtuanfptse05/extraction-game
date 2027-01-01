@@ -24,7 +24,7 @@ Model thật, hoạt ảnh, tiếng kêu, icon và đồ rơi riêng từng con,
 
 ## Cách xem (Tuán tự làm)
 1. `git fetch origin`, rồi `git checkout claude/project-thread-wv25j0`.
-2. `rojo serve` (cổng 34872), mở place Map Test 1 trong Studio, bấm Connect ở plugin Rojo, rồi Play.
+2. `rojo serve` (cổng 34872), mở place Marlow Lake (Map Test 1 cũ) trong Studio, bấm Connect ở plugin Rojo, rồi Play.
 3. Xem Output: dòng `Quái: ...` cho biết trận này chỗ nào có con gì.
 4. **Sói** (khối xám nâu, thấp): cả bầy vây vòng quanh, mỗi lúc một hai con thu mình rồi lao qua cắn. Lăn khi nó lao tới thì không mất máu. Còn một con thì nó chạy về ổ.
 5. **Sói đầu đàn** (to hơn, đứng vòng ngoài): ngẩng đầu hú rồi cả bầy lao dồn. Bắn trúng đầu lúc đang hú thì tiếng hú bị ngắt. Giết nó thì bầy lùi ra vài giây.
