@@ -251,7 +251,7 @@ function GunMotion.apply(
 	local keep: { [any]: boolean } = {}
 	local reference: CFrame? = nil
 	for _, prop in clip.props do
-		if frame >= prop[2] and frame <= prop[3] + 0.99 then
+		if GunClip.isLoose(prop, frame) then
 			local item = gun.loose[prop]
 			if item == nil then
 				local made = makeLoose(gun, prop[1])

@@ -195,6 +195,25 @@ return function(t: any)
 		end
 	)
 
+	t.test("Inspect: băng đạn trên súng và băng rời không bao giờ cùng hiện", function()
+		local checked = 0
+		for _, id in ids do
+			local clip = library(id).clips.inspect
+			for _, prop in clip.props do
+				for _, entry in clip.hidden do
+					if entry[1] == prop[1] then
+						checked += 1
+						for step = 0, clip.n * 4 do
+							local both = GunClip.isLoose(prop, step / 4) and not GunClip.isHidden(entry, step / 4)
+							t.ok(not both, `{id} {prop[1]} khung {step / 4}`)
+						end
+					end
+				end
+			end
+		end
+		t.ok(checked >= 15, tostring(checked))
+	end)
+
 	t.test("mọi khẩu và bộ dùng chung có mã asset", function()
 		for _, id in ids do
 			t.ok(GunIds[id], id)
