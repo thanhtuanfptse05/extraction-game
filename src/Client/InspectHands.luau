@@ -1,6 +1,6 @@
 --!strict
 -- Hai tay khi Inspect. Người cầm thấy tay khối vuông R15 giơ lên từ mép dưới màn hình, chỉ đỡ hoặc bấm, không có ngón
--- (D-195). Người ngoài thấy tay thật của nhân vật, dáng theo Gun/InspectHold.
+-- (D-212). Người ngoài thấy tay thật của nhân vật, dáng theo Gun/InspectHold.
 local RunService = game:GetService("RunService")
 local GunRig = require(script.Parent.Gun.GunRig)
 local Classic = require(script.Parent.Gun.ClassicArms)

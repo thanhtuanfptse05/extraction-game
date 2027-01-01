@@ -4,7 +4,7 @@
 - **Người làm:** Claude
 - **Nhánh:** `claude/gd4-tay-inspect`
 - **Bản thiết kế đã duyệt:** [góc người cầm](../design/GD4/GD4-tay-inspect-nguoi-cam.png), [góc người ngoài](../design/GD4/GD4-tay-inspect-nguoi-ngoai.png)
-- **Trạng thái:** Đã duyệt (Tuán bấm “Duyệt, làm luôn” ngày 02/01/2027, D-195)
+- **Trạng thái:** Đã duyệt (Tuán bấm “Duyệt, làm luôn” ngày 02/01/2027, D-212)
 
 ## Mục tiêu
 Tay khi Inspect nhìn gọn và tự nhiên ở cả hai góc: người đang cầm và người đứng ngoài. Lời Tuán: “cái tay hoạt ảnh nó bị lỗi, nhìn rất xấu”; “nó phải là tay vuông kiểu R15”; “kiểu hình thức tay giơ lên, hay bấm vào thôi, ko cần chính xác quá mức”; “phần người ngoài nhìn cho nó tự nhiên hơn chứ ko phải là thấy tay nó khớp tay dị dạng”.

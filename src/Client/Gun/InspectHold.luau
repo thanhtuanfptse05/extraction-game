@@ -1,5 +1,5 @@
 --!strict
--- Dáng người ngoài nhìn thấy khi ai đó Inspect súng hay món cấp 7 (bảng vẽ Tuán duyệt 02/01/2027, D-195): hai tay
+-- Dáng người ngoài nhìn thấy khi ai đó Inspect súng hay món cấp 7 (bảng vẽ Tuán duyệt 02/01/2027, D-212): hai tay
 -- duỗi gần thẳng ra trước, cẳng tay và bàn tay một đường. Súng cầm ngang trước ngực và chỉ giữ một phần góc xoay của
 -- hoạt ảnh, nên cổ tay không phải xoắn theo. Mọi vị trí tính trong hệ của thân trên. Số đo theo khung R15 chuẩn, tay
 -- dài ngắn khác thì nhân theo `scale`.

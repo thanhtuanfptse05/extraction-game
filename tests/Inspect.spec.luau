@@ -24,7 +24,7 @@ return function(t)
 		t.ok(Inspect.allowed("equip", "gun1", "rifle", "gun", "gun1", "rifle"))
 		t.ok(not Inspect.allowed("cell", 1, "item_nu2", "food", nil, nil))
 	end)
-	t.test("D-195: tay chỉ bấm vào món trong đúng đoạn của kịch bản", function()
+	t.test("D-212: tay chỉ bấm vào món trong đúng đoạn của kịch bản", function()
 		for code, entry in Press do
 			local length = Times[code]
 			t.ok(length ~= nil)
