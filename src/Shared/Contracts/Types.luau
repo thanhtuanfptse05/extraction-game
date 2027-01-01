@@ -246,7 +246,7 @@ export type EnemyDef = {
 	id: string,
 	kind: EnemyKind,
 	role: EnemyRole?, -- vai chiến thuật GĐ5.1 (CX-024), cách đánh của quái (GĐ5.6)
-	level: number?, -- quái: cấp của con đó; vỏ thân và cấp xuyên bằng cấp (D-182)
+	level: number?, -- quái: cấp của con đó; vỏ thân và cấp xuyên bằng cấp (D-192)
 	nameKey: string,
 	health: number,
 	walkSpeed: number,

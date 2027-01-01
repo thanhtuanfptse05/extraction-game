@@ -1,6 +1,6 @@
 # GĐ5.6 · Cơ chế năm con quái của Hồ Marlow
 
-**Trạng thái:** Tuán duyệt ngày 01/01/2027 (“oke làm code đi.”). Quyết định D-181 đến D-188. [Phiếu demo](../../demos/GD5.6-nam-con-quai.md).
+**Trạng thái:** Tuán duyệt ngày 01/01/2027 (“oke làm code đi.”). Quyết định D-183 đến D-188, D-191, D-192. [Phiếu demo](../../demos/GD5.6-nam-con-quai.md).
 
  Mọi con số là TẠM, đặt trong Config và Data để chỉnh khi chơi thử.
 

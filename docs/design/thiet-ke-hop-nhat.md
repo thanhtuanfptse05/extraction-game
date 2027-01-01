@@ -99,8 +99,8 @@ Bản này gom mọi luật đã chốt của game, từ D-001 đến D-173 tron
 ## 4. Kẻ địch
 
 - Hai loại kẻ địch: lính (người) và quái (mọi kẻ địch không phải người; quái hoang, dã quái và dã thú là một) (D-008, D-049).
-- Lính và quái khác nhau ở cách đánh, vũ khí, cách di chuyển và cách phối hợp. Lính và quái có đánh nhau nhưng ở mức hạn chế: chỉ đánh nhau ở gần, khi chưa thấy người chơi (D-008, D-152). Ba kiểu lính đầu tiên: Trinh sát, Súng trường, Hạng nặng (D-152). Năm con quái đầu tiên: Sói, Lợn rừng, Sói đầu đàn, Linh miêu, Gấu (D-182). Chỉ số, tỷ lệ rơi và kinh nghiệm của từng kiểu là số tạm ở [Kẻ địch](GD5/ke-dich.md) và [Năm con quái](GD5/quai.md). Kiểu mới của các map sau làm khi thiết kế map đó (D-008, D-042).
-- Quái là thú thật bị biến đổi, mọc vỏ sừng và gai xương; con càng mạnh vỏ càng dày (D-181). Mỗi con có một cấp, vỏ thân đúng bằng cấp đó: Sói 1, Linh miêu 1, Lợn rừng 2, Sói đầu đàn 3, Gấu 4 (D-182). Cách đánh:
+- Lính và quái khác nhau ở cách đánh, vũ khí, cách di chuyển và cách phối hợp. Lính và quái có đánh nhau nhưng ở mức hạn chế: chỉ đánh nhau ở gần, khi chưa thấy người chơi (D-008, D-152). Ba kiểu lính đầu tiên: Trinh sát, Súng trường, Hạng nặng (D-152). Năm con quái đầu tiên: Sói, Lợn rừng, Sói đầu đàn, Linh miêu, Gấu (D-192). Chỉ số, tỷ lệ rơi và kinh nghiệm của từng kiểu là số tạm ở [Kẻ địch](GD5/ke-dich.md) và [Năm con quái](GD5/quai.md). Kiểu mới của các map sau làm khi thiết kế map đó (D-008, D-042).
+- Quái là thú thật bị biến đổi, mọc vỏ sừng và gai xương; con càng mạnh vỏ càng dày (D-191). Mỗi con có một cấp, vỏ thân đúng bằng cấp đó: Sói 1, Linh miêu 1, Lợn rừng 2, Sói đầu đàn 3, Gấu 4 (D-192). Cách đánh:
   - Sói đi bầy: vây quanh, thay phiên mỗi lúc một hai con lao vào cắn lướt rồi chạy qua; con cuối cùng bỏ chạy về ổ (D-183).
   - Lợn rừng húc thẳng; đâm vào cây, đá, tường thì choáng, ở chỗ trống thì trượt dài rồi quay lại; bị áp sát thì hất nanh đẩy người lùi (D-184).
   - Sói đầu đàn hú gọi sói quanh đó và cho bầy lao dồn; bắn trúng đầu thì ngắt tiếng hú; nó chết thì bầy hoảng vài giây rồi đánh tiếp (D-185).
@@ -116,7 +116,7 @@ Bản này gom mọi luật đã chốt của game, từ D-001 đến D-173 tron
 - Trại lính lớn và trại nhỏ: trại lớn có kẻ địch mạnh hơn hoặc đồ xịn hơn, và đông hơn. Trại lớn ở vị trí cố định, trại nhỏ ở vị trí ngẫu nhiên (D-006, D-008).
 - Không hồi sinh, không sinh thêm: kẻ địch chết là chết, mỗi trận chỉ có từng đó kẻ địch trên bản đồ (D-008, D-024). Việc dọn sạch map là thứ khiến người chơi rời trận PvE; xem lại khi chơi thử đo được thời gian trung bình của một trận (D-008).
 - Chỉ số của quái và lính giữ nguyên suốt trận. Phần tăng theo đêm đã bỏ cùng ban đêm: quái không còn +30% ban đêm, quái và lính không còn +10% sau mỗi đêm (D-117; sửa D-024, D-049 và D-051, G14 và G15).
-- Sát thương: kẻ địch chịu cùng luật sát thương với người chơi (D-008). Lính mặc giáp và dùng đạn có cấp theo cùng luật (D-051, G3). Mỗi loại quái được gán một cấp xuyên khi thiết kế, so với cấp giáp theo đúng luật của đạn; quái có thể có lớp da hoặc lớp vỏ tính như giáp có cấp, tùy từng con (D-019); ở năm con đầu tiên, vỏ thân và cấp xuyên đều bằng cấp của con quái (D-182). Vỏ thân của quái không bao giờ vỡ; bắn vào đầu thì luôn xuyên (D-152).
+- Sát thương: kẻ địch chịu cùng luật sát thương với người chơi (D-008). Lính mặc giáp và dùng đạn có cấp theo cùng luật (D-051, G3). Mỗi loại quái được gán một cấp xuyên khi thiết kế, so với cấp giáp theo đúng luật của đạn; quái có thể có lớp da hoặc lớp vỏ tính như giáp có cấp, tùy từng con (D-019); ở năm con đầu tiên, vỏ thân và cấp xuyên đều bằng cấp của con quái (D-192). Vỏ thân của quái không bao giờ vỡ; bắn vào đầu thì luôn xuyên (D-152).
 - Trạng thái xấu: mỗi loại quái được gán đặc tính gây trạng thái xấu theo một tỉ lệ. Lính và quái cũng dính trạng thái xấu theo cùng luật với người chơi; lính dính chảy máu thì mất máu tới chết vì không tự băng, và đó là chiến thuật hợp lệ (D-021).
 - Giáp của lính: mỗi lính một cấp khác nhau, cấp càng cao càng ít; một phần nhỏ là lính tinh anh mặc giáp hạng nặng (D-104).
 - Khi chết: lính và quái hết máu là hóa ngay thành hòm xác để lục; kẻ địch không có trạng thái gục (D-159, D-165). Hòm xác của địch dùng mẫu mặc định; các kiểu hòm khác về sau bán làm skin trong Kho Skin (D-159). Mỗi món kẻ địch mang (súng, đạn, giáp, đồ y tế) có một tỷ lệ còn lại trong hòm, không phải lúc nào cũng đủ; món nào đã xuất hiện thì lấy được, kể cả trang bị. Mục balo của hòm vẫn ra đồ loot (D-105, D-159; sửa D-009). Xác quái tùy con, có thể là thịt, da, xương, răng và một số món linh tinh khác (D-008, D-009).
@@ -410,7 +410,7 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 - Vùng trúng: hai vùng. Giáp đầu che đầu, giáp thân che toàn bộ phần còn lại, kể cả tay chân. Trúng đầu khi có giáp đầu thì phần sát thương lọt qua giáp được tăng thêm 50% (D-019).
 - Phản hồi: người bắn biết ngay viên đạn xuyên hay bị chặn, qua dấu trúng đổi màu hoặc tiếng khác đi (D-019).
 - Giáp hiện trên người nhân vật, nên nhìn địch có thể đoán được cấp giáp; mỗi cấp giáp thân và giáp đầu vì vậy phải trông khác nhau (D-019). Skin của giáp và balo chỉ đổi màu và họa tiết; hình dáng, dấu cấp của giáp và cỡ balo giữ nguyên (D-068).
-- Cận chiến và quái: mỗi con quái và mỗi vũ khí cận chiến được gán một cấp xuyên khi thiết kế, so với cấp giáp theo đúng luật của đạn. Mọi vũ khí cận chiến của người chơi chung một cấp xuyên cố định ở mức thấp; cấp đó là thông số tạm. Quái có thể có lớp da hoặc lớp vỏ tính như giáp có cấp, tùy từng con (D-019, D-053); năm con đầu tiên có vỏ và cấp xuyên bằng cấp của nó (D-182).
+- Cận chiến và quái: mỗi con quái và mỗi vũ khí cận chiến được gán một cấp xuyên khi thiết kế, so với cấp giáp theo đúng luật của đạn. Mọi vũ khí cận chiến của người chơi chung một cấp xuyên cố định ở mức thấp; cấp đó là thông số tạm. Quái có thể có lớp da hoặc lớp vỏ tính như giáp có cấp, tùy từng con (D-019, D-053); năm con đầu tiên có vỏ và cấp xuyên bằng cấp của nó (D-192).
 - Lính mặc giáp và dùng đạn có cấp theo đúng luật này (D-051, G3).
 - Cái giá của giáp cấp cao: chỉ nặng hơn, tốn thể lực hơn theo luật trọng lượng của mục 1, không thêm luật mới (D-019).
 
@@ -644,7 +644,7 @@ Tuán đã để các phần dưới đây lại sau. Ngoài những câu ghi �
 
 Ngay sau bản này là một vòng thiết kế riêng cho map đầu tiên và nội dung của map đó (D-042). Các phần chờ vòng đó:
 
-- Map thật và từng nhiệm vụ (D-042); ba kiểu lính và năm con quái đầu tiên đã có (D-152, D-182). Danh sách súng đã chuyển sang GĐ4 (D-128). Nội dung từng nhiệm vụ làm khi thiết kế NPC và map (D-016).
+- Map thật và từng nhiệm vụ (D-042); ba kiểu lính và năm con quái đầu tiên đã có (D-152, D-192). Danh sách súng đã chuyển sang GĐ4 (D-128). Nội dung từng nhiệm vụ làm khi thiết kế NPC và map (D-016).
 - Thông số của map: kích thước (D-006); số và vị trí điểm rút, điểm xuất hiện (D-006, D-023); bộ thông số quái và đồ, rồi xếp map vào mức độ phù hợp (D-014); trần và sàn giá trị khi vào trận (D-014); số tổ đội trong một trận PvP (D-023).
 - Nếu map có: trạng thái xấu riêng của map (D-021).
 

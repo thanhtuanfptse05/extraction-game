@@ -34,7 +34,7 @@
 3. **Lính Hạng nặng tinh anh (`enemy_soldier_heavy`):** Giáp T4–T5 (TẠM), đạn T4, máu `130` (TẠM), áp chế hỏa lực.
 
 ### Nhóm Quái (5 con)
-Từ 01/01/2027 ba con quái đầu tiên được thay bằng năm con: Sói, Lợn rừng, Sói đầu đàn, Linh miêu, Gấu (D-182). Cách đánh, chỉ số và chỗ xuất hiện ở [Năm con quái](quai.md). Luật chung giữ nguyên: vỏ thân không bao giờ vỡ, bắn vào đầu luôn xuyên.
+Từ 01/01/2027 ba con quái đầu tiên được thay bằng năm con: Sói, Lợn rừng, Sói đầu đàn, Linh miêu, Gấu (D-192). Cách đánh, chỉ số và chỗ xuất hiện ở [Năm con quái](quai.md). Luật chung giữ nguyên: vỏ thân không bao giờ vỡ, bắn vào đầu luôn xuyên.
 
 ### Khung chờ Trùm (Boss)
 - Chưa thiết kế Trùm cụ thể (để sau theo `CX-024`). Chỉ chừa sẵn cờ `isBoss = true`, tầng thưởng `rewardTier = "boss"` (`250 XP` TẠM) và bảng `loot_boss_corpse` (TẠM).

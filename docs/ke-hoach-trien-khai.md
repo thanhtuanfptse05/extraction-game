@@ -175,7 +175,7 @@ Hai luật Tuán chọn cho phần này: kinh tế khắt khe, chết là lùi m
 - GĐ5.3 Khung map: điểm vào ngẫu nhiên, trại lớn cố định, trại nhỏ ngẫu nhiên, khu nhiệm vụ, điểm rút, rìa map, bảng tỉ lệ đồ theo vật chứa (D-006, D-009). Địa hình và cách đặt vật cản phải lo phần che khuất tầm nhìn, vì người chơi không còn vùng nhìn giới hạn (Tuán quyết ngày 22/12).
 - GĐ5.4 Hồ Marlow đã vào `main` từ PR 175. Kiểm sáu kiểu địch, nhiệm vụ trên map, sàn và trần giá trị trang bị, dữ liệu loot và thời lượng trận trên bản thật.
 - GĐ5.5 Model và hoạt ảnh quái, bắt đầu từ Sói biến dị.
-- GĐ5.6 Cơ chế năm con quái (Sói, Lợn rừng, Sói đầu đàn, Linh miêu, Gấu) với khối tạm, thay ba con quái của GĐ5.1 (D-181 đến D-188): [phiếu](demos/GD5.6-nam-con-quai.md).
+- GĐ5.6 Cơ chế năm con quái (Sói, Lợn rừng, Sói đầu đàn, Linh miêu, Gấu) với khối tạm, thay ba con quái của GĐ5.1 (D-183 đến D-188, D-191, D-192): [phiếu](demos/GD5.6-nam-con-quai.md).
 
 Điều kiện xong: vòng chơi thử với 3 đến 5 người trên map thật; đo thời gian trung bình một trận (D-008 cần số này).
 

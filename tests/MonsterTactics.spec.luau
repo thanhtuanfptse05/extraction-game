@@ -23,7 +23,7 @@ local function rng(seed: number): (number, number) -> number
 end
 
 return function(t: TestKit.T)
-	t.test("cấp nào vỏ nấy: vỏ thân và cấp xuyên bằng cấp của con quái (D-182)", function()
+	t.test("cấp nào vỏ nấy: vỏ thân và cấp xuyên bằng cấp của con quái (D-192)", function()
 		local levels = { wolf = 1, boar = 2, alpha = 3, lynx = 1, bear = 4 }
 		for _, def in Enemies.byId do
 			if def.kind ~= "monster" then

@@ -1,5 +1,5 @@
 --!strict
--- Cách đánh của năm con quái Hồ Marlow (GĐ5.6, D-181 đến D-188; bản thiết kế docs/design/GD5/quai.md).
+-- Cách đánh của năm con quái Hồ Marlow (GĐ5.6, D-183 đến D-188, D-191, D-192; bản thiết kế docs/design/GD5/quai.md).
 -- MỌI SỐ LÀ TẠM, chỉnh khi chơi thử. Máu, tốc độ, sát thương đòn chính, tầm nhìn nằm ở Data/Enemies.
 -- Đơn vị: stud, giây, stud mỗi giây, độ. "Với" là khoảng cách từ tâm quái tới tâm người trên mặt phẳng.
 
