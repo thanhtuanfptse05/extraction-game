@@ -2,6 +2,8 @@
 
 **QS17 · Đã duyệt ngày 02/01/2027.** Tuán “oke làm cả 3 đi, kiểm tra luôn cả súng với các trang bị khác xem có bị lỗi này ko, rồi cho tôi xem ảnh so sánh lúc có PBR với lúc dùng chất liệu dự phòng trong game, rồi tự merge nếu ko còn lỗi.” Giữ hình đã duyệt. Chuẩn bị sẵn các vật liệu dùng chung, giới hạn tải và thử lại khi lỗi tạm thời, dùng ảnh màu có sẵn khi PBR lỗi. Kiểm danh mục, súng và phụ kiện trong Studio. So ảnh cùng cảnh, giữ lớp phủ và màu riêng của từng món. Chỉ merge PR 203 khi tự kiểm đạt và CI xanh. Chưa publish.
 
+**Kết quả QS17** · [8 cặp ảnh PBR và dự phòng](bang-chung/GD4-giap-mu/qs17/index.html) · [Số đo và giới hạn](bang-chung/GD4-giap-mu/qs17/README.md). Kiểm cả hai place, 974/974 bài đạt. D-210 thay quy định tự merge riêng PR 203 khi kiểm đạt. Các mốc dưới thuộc lịch sử.
+
 **QS16 · Đã duyệt QS15 và tích hợp** · D-208, 01/01/2027. Tuán “duyệt, làm hết đi.” và “Cho tải tài nguyên QS15 lên Roblox, chưa publish game”. Đổi 14 model dùng chung thành 24 biến thể trong đường trang bị thật, đồng bộ icon và dự phòng trong kho, cửa hàng, HUD. Gắn theo từng xương R15, giữ màu da, đồ 2D và tóc phù hợp. Kiểm nguồn sinh, cả hai place, ngắm, Inspect, góc sát tường, nhiều người và giả lập điện thoại. Giữ nguyên dữ liệu kho và cân bằng. Không tự merge hay publish.
 
 **Kết quả 02/01/2027** · [PR 203](https://github.com/thanhtuanfptse05/extraction-game/pull/203) · [12 bộ trong Studio](bang-chung/GD4-giap-mu/qs16/index.html) · [Kiểm tra, phạm vi quyền và giới hạn](bang-chung/GD4-giap-mu/qs16/README.md). Tuán “Cho Extraction Dev và tài khoản thử MCG_LTB, không công khai”. Đã gắn vào cả hai place, kiểm kho giả, rương, cửa hàng, HUD, góc nhìn, hồi sinh và hai máy khách. Chưa publish. Các mục dưới ghi lịch sử theo từng mốc.

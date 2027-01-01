@@ -30,7 +30,7 @@
 
 48 tài nguyên chính đã được duyệt gồm 24 model và 24 icon. Đã kiểm tra quyền Use của 48 tài nguyên này và 57 phụ thuộc duy nhất gồm 51 mesh và 6 ảnh vật liệu cho Extraction Dev và MCG_LTB. Không cấp quyền công khai trên Roblox. Tuán cho lưu mã và tệp nguồn trên GitHub công khai theo D-209. [Danh sách ID và dấu kiểm tệp](../../../../../tools/models/giap/dong_bo/roblox.json) dùng khi sinh lại danh mục.
 
-Studio có cảnh báo HTTP 429 khi xử lý TexturePack và lỗi tải theo mã băm khi chạy place cục bộ với GameId bằng 0. Màu dự phòng và model đã hiện trong ảnh. Cần kiểm riêng độ phản sáng của vật liệu trong Dev sau khi Tuán cho publish. Chưa thử trên điện thoại vật lý. Mức đồ họa thấp vẫn có thể thấy bậc ở viền mảnh.
+[QS17 đã xử lý và kiểm lại](../qs17/README.md). Trong lần thử QS16, Studio có cảnh báo HTTP 429 khi xử lý TexturePack và lỗi tải theo mã băm khi chạy place cục bộ với GameId bằng 0. Màu dự phòng và model đã hiện trong ảnh. Cần kiểm riêng độ phản sáng của vật liệu trong Dev sau khi Tuán cho publish. Chưa thử trên điện thoại vật lý. Mức đồ họa thấp vẫn có thể thấy bậc ở viền mảnh.
 
 ## Kiểm lại ở bản dựng khác
 

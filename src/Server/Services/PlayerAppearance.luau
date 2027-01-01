@@ -69,7 +69,8 @@ function PlayerAppearance.spawn(player: Player)
 end
 
 -- Chỉ ẩn phần tóc trên nhân vật hiện tại. Lưu độ trong suốt gốc của từng Handle.
-local saved: { [BasePart]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- Bảng khóa yếu có thể mất khóa Instance sau khi Luau thu gom bộ nhớ.
+local HAIR_TRANSPARENCY = "GearOriginalTransparency"
 local function clearsCollar(head: BasePart, handle: BasePart): boolean
 	local a = handle:FindFirstChild("HairAttachment")
 	local b = head:FindFirstChild("HairAttachment")
@@ -108,14 +109,15 @@ function PlayerAppearance.hair(character: Model, helmet: boolean, armor: boolean
 		handle.CanTouch = false
 		handle.CanQuery = false
 		handle.Massless = true
+		local original = handle:GetAttribute(HAIR_TRANSPARENCY)
 		if helmet or (armor and not clearsCollar(head, handle)) then
-			if saved[handle] == nil then
-				saved[handle] = handle.Transparency
+			if original == nil then
+				handle:SetAttribute(HAIR_TRANSPARENCY, handle.Transparency)
 			end
 			handle.Transparency = 1
-		elseif saved[handle] ~= nil then
-			handle.Transparency = saved[handle]
-			saved[handle] = nil
+		elseif type(original) == "number" then
+			handle.Transparency = original
+			handle:SetAttribute(HAIR_TRANSPARENCY, nil)
 		end
 	end
 end
