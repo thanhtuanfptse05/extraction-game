@@ -2,6 +2,11 @@
 
 **96/97 · [Kiểm tra F cục bộ](../demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
 
+[Bàn giao](../BAN-GIAO-AI.md) · [Kế hoạch GĐ0–9](../ke-hoach-trien-khai.md) · [Tra 97 phiếu theo nhóm](../TASKS.md#tra-từng-phiếu-trong-17-nhóm) · [Lịch sử từ 26/12](../LICH-SU-CODEX.md) · [Tồn đọng](../TIEN-DO-TICH-HOP.md#việc-tồn-đọng)
+
+<details>
+<summary>Lịch sử UI trước nhóm 16, kể cả các lệnh dừng đã kết thúc</summary>
+
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](../demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](../BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
 **Lịch sử trước C86.** Bản CX-083 ở `build/Xong-Precision` có 20 súng C và HUD Precision. Kết quả 924/924 thuộc mốc này.
@@ -36,6 +41,8 @@
 
 CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
+</details>
+
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
 Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 96/97 mục, Tuán trực tiếp duyệt 10, Codex kiểm 86 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
@@ -43,6 +50,8 @@ Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) ·
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
 Nguồn chính gồm main 3d4cbff, súng 79d4d50, đợt một e3e3c7c, NPC 7d92c52, bàn chế d4d43b9, nền cơ chế d0cb29b và DM4 06d0070. Các bản cục bộ dùng manifest PRE-INTEGRATION-20261230-1813. Không ghép khu-chi-huy cũ. Đã tách CX-027-HX của hòm xác và CX-027 của tiêu hao. CX-056 thay luật gục NPC.
+
+<a id="nhom-01"></a>
 
 ## 01 · Nền game và dữ liệu
 
@@ -57,6 +66,8 @@ main · GĐ0–3
 | 01.05 | **Túi đồ** · Di chuyển, tách, gộp, trang bị và tháo đồ. Thử khi đầy túi. | Thao tác đạt, lỗi ảnh 20 ô | 19 mốc khớp, 20/20 ô hiện tên khi ảnh lỗi | Cell.luau | 01.05-A, đã thử lại theo CX-040 | [Phiếu](../demos/GD4-tich-hop-01.05.md) | a81dd6e | Tuán duyệt 30/12 · CX-041 |
 | 01.06 | **Lục đồ** · Mở hòm và xác địch, lấy từng phần rồi mở lại. Đồ đã lấy không xuất hiện lần nữa. | 28 mốc khớp, hòm và xác không sinh lại đồ | Chưa ghép nhánh khác | Tài liệu và bằng chứng | Không phát hiện lỗi lục đồ | [Phiếu](../demos/GD4-tich-hop-01.06.md) | e1a3e46 | Tuán duyệt 30/12 · CX-042 |
 | 01.07 | **Hủy và bán** · Thử hủy thao tác rồi xác nhận với đồ thử. Kiểm tra đúng món và tiền nhận. | Thiếu NPC | Trả đúng 2.380 một lần | Shop, khôi phục, dữ liệu và UI | Bổ sung 228 khóa dịch | [Phiếu](../demos/GD4-tich-hop-01.07.md) | 7f385ca | Codex đạt · CX-043 |
+
+<a id="nhom-02"></a>
 
 ## 02 · Chiến đấu và súng
 
@@ -73,6 +84,8 @@ main · codex/gd4-sung-studio · PR 183
 | 02.07 | **Thương tích** · Gây chảy máu, đau, gãy xương và vết nặng trên hồ sơ thử. Kiểm tra biểu tượng và tác động. | Nền 8cfadba | 4 thương tích, choáng và chữa đạt | Chỉ hồ sơ kiểm thử | Không phát hiện lỗi trong phạm vi thử | [Phiếu](../demos/GD4-tich-hop-02.07.md) | 8cfadba | Codex đạt · CX-043 |
 | 02.08 | **Tài nguyên** · Xem Glock 17, M4A1 và các khẩu còn lại trên cả hai place. Ghi lỗi texture hoặc quyền trong Output. | Nền b76be2a | 20/20 ở mỗi place, đã ghi lỗi | Hồ sơ đối chiếu | DEV-02 còn PBR và quyền trên Dev | [Phiếu](../demos/GD4-tich-hop-02.08.md) | b76be2a | Codex đạt · CX-043 |
 
+<a id="nhom-03"></a>
+
 ## 03 · Vật phẩm và kinh tế
 
 gd4-ruong-kho · gd4-ty-le-hom · gd4-item-dot-1 · gd4-item-dot-2 ce07144
@@ -88,6 +101,8 @@ gd4-ruong-kho · gd4-ty-le-hom · gd4-item-dot-1 · gd4-item-dot-2 ce07144
 | 03.07 | **Đồ ném** · Thử đủ 8 món với nổ, khói, choáng và lửa. Vật cản chắn nổ, lửa bỏ qua giáp và không cộng dồn. | ce07144 | 8/8 phím ô nhanh và hiệu ứng đạt | Điều khiển và dịch vụ ném, địch, trạng thái, chiến đấu, sự kiện | Sửa cộng dồn lửa, đường vào ô nhanh, nhận diện địch | [Phiếu](../demos/GD4-tich-hop-03.07.md) | 5d06a04 | Codex đạt · CX-043 |
 | 03.08 | **Ban ngày** · Kiểm tra map không chuyển đêm và không còn thao tác đèn cũ. | ce07144 | Giữ sáng, không thao tác đèn | DayNight, Light, vật phẩm, shop và test | Giữ ID cũ, chặn dùng và mua đèn | [Phiếu](../demos/GD4-tich-hop-03.08.md) | 287c881 | Codex đạt · CX-043 |
 
+<a id="nhom-04"></a>
+
 ## 04 · Quầy NPC
 
 gd4-npc-ban · PR 192
@@ -97,6 +112,8 @@ gd4-npc-ban · PR 192
 | 04.01 | **Sáu quầy bán** · Mở từng quầy, kiểm tra đúng danh mục, giá và số lượng có thể mua. | Nền 7e72773 | Mở đủ 6 quầy bằng F, 202/23/51/24/28/2 dòng theo thứ tự vũ khí, vật liệu, trang bị, tiếp tế, y tế, linh tinh. Mẫu súng khóa cấp 1, thêm được ở cấp 2. | ShopService, Strings, DevCollectibleIcons, DevShopIconData, xuat-hang-demo | Đã bổ sung 74 tên thiếu. Giữ 283 mã và 46 phụ kiện thật ngoài bảng cùng súng mẫu. 74 phụ kiện chưa ghép mẫu chỉ giao dịch theo phiếu GĐ4.1. | [Phiếu](../demos/GD4-tich-hop-04.01.md) | 7e72773 | Codex đạt · CX-043 |
 | 04.02 | **Giỏ mua** · Thêm, bớt, thanh toán rồi thử thiếu tiền hoặc đầy túi. Đối chiếu tiền và đồ. | Nền 28c4dc1 | Thêm, bỏ rồi mua 23 viên hết 11, còn 4.989 và nhận đúng 23 viên. Thiếu tiền và thiếu một ô đều giữ nguyên tiền, đồ và giỏ. | Bằng chứng Studio, sổ tiến độ | Không phát hiện lỗi. | [Phiếu](../demos/GD4-tich-hop-04.02.md) | 28c4dc1 | Codex đạt · CX-043 |
 | 04.03 | **NPC thu mua** · Đặt đồ vào ngăn chờ, lấy lại, đóng mở rồi bán. Kiểm tra khôi phục và số tiền nhận. | Nền 2c0e4f1 | Lấy lại hoặc đóng quầy trả đủ 23 viên. Xác nhận hai lần cùng mã chỉ cộng 4 tiền một lần, từ 2.000 lên 2.004. | Bằng chứng Studio, sổ tiến độ | Khôi phục qua Lune, chưa thử mất kết nối thật và lưu bền trên Dev. | [Phiếu](../demos/GD4-tich-hop-04.03.md) | 2c0e4f1 | Codex đạt · CX-043 |
+
+<a id="nhom-05"></a>
 
 ## 05 · Phòng và chế tạo
 
@@ -113,6 +130,8 @@ gd4-ban-che d4d43b9 · co-che-phong-rieng 5750015
 | 05.07 | **Bàn nâng cấp** · Chỉ kiểm tra đặt được khung bàn. Công dụng chi tiết để sau. | Nền abf6cc3 | Đặt, dời, xoay khung Bàn Nâng Cấp. Thẻ thứ bảy nằm trong bảng, gọi nâng không thay đổi cấp. | Xem phiếu | RoomObjects, BuildRoomScreen, CraftingService và RoomService. 828/828 Lune và các cổng đạt. Chưa mở chức năng mới. | [Phiếu](../demos/GD4-tich-hop-05.07.md) | abf6cc3 | Codex đạt · CX-043 |
 | 05.08 | **Hòm nhận đồ** · Gửi đồ thử, xem thông báo, chấm đỏ và số món. Nhận lại rồi kiểm tra không nhận trùng. | Nền fcc758b | Hòm nhận 2 món, báo đúng số và chấm đỏ. Lấy từng món còn 1 rồi 0, nhận lại không nhân đồ. | Xem phiếu | MailboxNotifyService, MailboxBadgeController, Remotes. Sửa đối số Toast. 828/828 Lune và các cổng đạt. Hòm có sẵn đồ lúc vào sẽ kiểm lại cùng 06.01. | [Phiếu](../demos/GD4-tich-hop-05.08.md) | fcc758b | Codex đạt · CX-043 |
 
+<a id="nhom-06"></a>
+
 ## 06 · Nhiệm vụ và tiến trình
 
 gd4-nhiem-vu b72c146 · gd4-ky-nang 44f7e3f
@@ -124,6 +143,8 @@ gd4-nhiem-vu b72c146 · gd4-ky-nang 44f7e3f
 | 06.03 | **Trả thưởng** · Hoàn thành khi túi đầy. Kiểm tra đồ về hòm nhận và không nhận hai lần. | Nền 187120f | Túi 32/32, nhận thưởng hai lần chỉ tăng một CT4 trong hòm, 300 tiền và 100 XP. | Xem phiếu | Sự kiện rút mô phỏng. Kiểm 2.350 → 2.650 tiền, 730 → 830 XP trước khi ghép lên cấp. | [Phiếu](../demos/GD4-tich-hop-06.03.md) | 187120f | Codex đạt · CX-043 |
 | 06.04 | **Nguồn XP** · So XP khi hạ địch, rút, trả nhiệm vụ và dùng sách. Chết không mất XP đã có. | Nền a088a56 | Quà 50 XP, nhiệm vụ 100, sách 150/500/1.500. Hạ địch giữ 40 XP sau chết, trận kế hạ địch và rút 190 XP. | Xem phiếu | Mục tiêu giả qua CombatService, gọi kết thúc rút ở máy chủ. Hai trận có mã độc lập. Không dùng sách trong trận. Tính cấp chung cả quà và nhiệm vụ. Ghép kèm UI K để dùng sách. | [Phiếu](../demos/GD4-tich-hop-06.04.md) | a088a56 | Codex đạt · CX-043 |
 | 06.05 | **Kỹ năng K** · Kiểm tra lên cấp, điểm được cấp và khung ba nhánh tỏa tròn. Thử hoàn điểm tại căn cứ với phí TẠM 200 tiền mỗi điểm. | Nền 4197eac | K mở ba nhánh, 18 nút. Kiểm điều kiện nút trước, hoàn hai điểm hết 400, chặn thiếu tiền và lặp. | Xem phiếu | CX-050. Đã sửa hai ký hiệu thiếu glyph. Khung chưa có hiệu ứng kỹ năng. Chưa kiểm thiết bị thật. | [Phiếu](../demos/GD4-tich-hop-06.05.md) | 4197eac | Codex đạt · CX-043 |
+
+<a id="nhom-08"></a>
 
 ## 08 · Y tế và tiêu hao
 
@@ -138,6 +159,8 @@ gd4-khu-y-te d296dfa · co-che-tieu-hao 9c2cb03
 | 08.05 | **Ống tăng sức** · Thử TS1–TS9, kiểm tra hiệu lực, hết tác dụng, mệt và dùng lại. Chú ý TS5 giảm đau, TS6 cầm máu. | 9c2cb03 + CX-053 | TS1–TS9 đạt. TS5 và TS6 xóa và chặn đau, chảy máu. Hết hiệu lực, hệ số hồi thể lực còn 0,75. Dùng lại TS3 xóa Mệt. | Xem phiếu và git diff | Studio cục bộ, hồ sơ giả | [Phiếu](../demos/GD4-tich-hop-08.05.md) | da54f37 | Codex đạt CX-043 |
 | 08.06 | **Thể lực** · Dùng lặp món tăng lực, kiểm tra làm mới thời gian và phân biệt với mệt do ống tiêm. | 9c2cb03 + CX-053 | NU6, NU7, CT5 và CT9 giảm hệ số tiêu hao còn 0,7. Dùng lại làm mới, không cộng dồn hay gây Mệt. | Xem phiếu và git diff | Studio cục bộ, hồ sơ giả | [Phiếu](../demos/GD4-tich-hop-08.06.md) | da54f37 | Codex đạt CX-043 |
 
+<a id="nhom-09"></a>
+
 ## 09 · Quán rượu
 
 gd4-quan-ruou 38a063e · 2 người
@@ -147,6 +170,8 @@ gd4-quan-ruou 38a063e · 2 người
 | 09.01 | **Bày sạp** · Hai người đặt đồ và tiền. Đổi một món phải xóa xác nhận của cả hai. | 38a063e | Studio một người và mô phỏng hai túi đạt | Trade, Profile, InventoryService, UI, Remotes | Thử hai người sau trên Dev | [Phiếu](../demos/GD4-tich-hop-09.01.md) | 8b9f316 | Tuán duyệt CX-054 · [DEV-03](GD4-giao-dich-Dev.md) |
 | 09.02 | **Chênh lệch** · Thử sát mức 30% và vượt mức. Kiểm tra trường hợp bị chặn. | 38a063e | 29,99% và 30,00% đạt. Chặn 30,01% và lệch thêm một đồng ở mốc hai tỷ. | Trade, dịch vụ và test | DEV-03 | [Phiếu](../demos/GD4-tich-hop-09.02.md) | cfc1225 | Codex đạt CX-043 |
 | 09.03 | **Chốt giao dịch** · Kiểm tra khóa 5 giây, phí 5% chia đôi và đồ hai bên. Thử hủy trước khi chốt. | 38a063e | Hai ví và đồ cùng hoàn nguyên. Chốt sau 5 giây, phí 6 mỗi bên. Hủy hoặc mất quyền trả lại đúng UID. | Trade, dịch vụ và test | DEV-03 | [Phiếu](../demos/GD4-tich-hop-09.03.md) | 7b2eef9 | Codex đạt CX-043 |
+
+<a id="nhom-10"></a>
 
 ## 10 · PvE và Hồ Marlow
 
@@ -163,6 +188,8 @@ main · gd5-map-test-1 06d0070 · co-che-tai-nghe-3nguoi 899ebd0
 | 10.07 | **Rút thành công** · Mang loot ra, xem tổng kết và về căn cứ. So đồ trước và sau khi đăng nhập lại. | 9a2c150 | Rút sau 10 giây, tổng kết 11.300 và 150 XP. Nạp lại đúng UID đồ nhặt và ô an toàn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.07.md) | f042e6d | Codex đạt CX-043 |
 | 10.08 | **Chết hoặc thoát** · Thử riêng chết và rời trận giữa chừng. Đối chiếu đồ mất, ô an toàn và tổng kết. | f042e6d | Sửa tổng kết chết. Giữ đúng dao và ô an toàn. Thoát mô phỏng mất 7 ô đúng một lần. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-10.08.md) | 965b84b | Codex đạt CX-043 |
 
+<a id="nhom-07"></a>
+
 ## 07 · Nhiệm vụ trên bản đồ
 
 co-che-nhiem-vu-map 85d0f9a
@@ -172,6 +199,8 @@ co-che-nhiem-vu-map 85d0f9a
 | 07.01 | **Thăm dò** · Đứng trong vùng khoảng 3 giây. Hai người kiểm tra dấu và tiến độ riêng. | 3d19e91 | Thăm dò đủ 3 giây mới tính. Rời sớm phải làm lại. Dấu riêng biến mất khi đủ thời gian. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.01.md) | e7e354b | Codex đạt CX-043 |
 | 07.02 | **Đặt đồ** · Giữ tương tác 3–5 giây. Hủy giữa chừng phải giữ món, hoàn tất ghi đúng tiến độ. | e7e354b | Giữ tương tác 4 giây đặt đúng một thiết bị. Nhả sớm hoặc rời vùng giữ nguyên UID. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.02.md) | 2754fa4 | Codex đạt CX-043 |
 | 07.03 | **Đồ nhiệm vụ** · Thử đưa vào ô an toàn bằng các cách chuyển đồ. Sau khi chết thử xin lại miễn phí món NPC giao. | 2754fa4 | Chặn 5 cách cất vào ô an toàn. Bảng nhiệm vụ cấp lại miễn phí đúng một thiết bị. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-07.03.md) | ad4bcb5 | Codex đạt CX-043 |
+
+<a id="nhom-11"></a>
 
 ## 11 · Kẻ địch và hòm xác
 
@@ -184,6 +213,8 @@ gd5-ke-dich 280d8ed · gd5-hom-xac đang làm
 | 11.03 | **Vỏ thân** · So bắn thân nhiều lần với bắn đầu. Vỏ không hao và bắn đầu bỏ qua vỏ. | cfea218 | Ba đòn thân mất 5,5 máu mỗi đòn với T2 và 3,5 với T3. Đánh đầu mất 15, vỏ giữ nguyên. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.03.md) | 8862b2b | Codex đạt CX-043 |
 | 11.04 | **Phản ứng** · Thử khói, lửa, lựu đạn và gặp cả lính lẫn quái. Quan sát dấu ?, ! và thanh máu tạm. | 8862b2b | Khói chặn tầm nhìn. Lính và quái giao chiến. Sửa thiếu dấu và thanh máu trên NPC sinh muộn. | Xem phiếu | Tách phép thử Dev | [Phiếu](../demos/GD4-tich-hop-11.04.md) | 962cfda | Codex đạt CX-043 |
 | 11.05 | **Hòm xác PvE** · Hạ lính và quái có hoặc không có đồng đội. Kiểm hòm ngay khi chết, mạng, XP, nhiệm vụ và lục lại. | 1fa94b9 + CX-056 | Studio 3 mạng, 220 XP, nhiệm vụ 3/3 | EnemyService, CombatService, ContainerService, Enemies | Đã bỏ gục NPC, GLB còn chờ | [Phiếu](../demos/GD4-tich-hop-11.05.md) | b9fcc2c | Codex đạt CX-043 |
+
+<a id="nhom-12"></a>
 
 ## 12 · HUD, điều khiển và âm thanh
 
@@ -200,6 +231,8 @@ gd6-co-che 34fe1ce · đối chiếu thiết kế PR 186–189
 | 12.07 | **Bốn kênh âm** · Kiểm tra thanh hiệu ứng, môi trường, UI và nhạc. Ghi thiếu asset nếu chưa có tiếng thật. | f81b755 | 4 SoundGroup nhận 15/25/35/45% | AudioController, Config/Audio | Chưa có ID âm thanh | [Phiếu](../demos/GD4-tich-hop-12.07.md) | f81b755 | Codex kiểm · CX-043 |
 | 12.08 | **Tai nghe** · So mũ cấp 1–7, không mũ và mũ độ bền 0. Mũ mòn vẫn tăng tầm nghe. | f81b755 | Mũ 1–7 mòn vẫn đạt 168–240 stud | Headset, Audio, CombatFeedback | Chưa đo âm thật | [Phiếu](../demos/GD4-tich-hop-12.08.md) | f81b755 | Codex kiểm · CX-043 |
 
+<a id="nhom-13"></a>
+
 ## 13 · PvP
 
 gd7-pvp 3bd5927 · cần nhiều đội
@@ -215,6 +248,8 @@ gd7-pvp 3bd5927 · cần nhiều đội
 | 13.07 | **Xác và thống kê** · Đội khác lục được xác, đồng đội không lục được. So số hạ người chơi trên tổng kết. | 1094852 | Chặn đồng đội lục xác, khác đội mở được hòm một món, tổng kết tách số hạ PvP | 998db71 | Đổi đội mô phỏng, số hạ 2 kiểm bằng Lune, chưa thử XP hai người và phụ kiện trong Studio | [Phiếu](../demos/GD4-tich-hop-13.07.md) | 1094852 | Codex kiểm · CX-043 |
 | 13.08 | **Hoàn đồ** · Mô phỏng bằng dữ liệu giả trong và ngoài hạn 7 ngày. Kiểm tra nhật ký, hòm nhận và chống hoàn trùng. | 53959b7 | Hòm nhận tăng đúng một món, bỏ qua bản ghi 8 ngày và thư gửi lại | 998db71 | Kho giả, chưa đo liên server trên Dev | [Phiếu](../demos/GD4-tich-hop-13.08.md) | 53959b7 | Codex kiểm · CX-043 |
 
+<a id="nhom-14"></a>
+
 ## 14 · Menu DEV V2
 
 gd4-menu-dev-v2 · bản cục bộ
@@ -226,6 +261,8 @@ gd4-menu-dev-v2 · bản cục bộ
 | 14.03 | **Cấu hình** · Hai người chỉnh cùng lúc, kiểm tra cảnh báo ghi đè, so sánh Luau và tắt Override. | de97202 | Từ chối phiên bản cũ, hiện cảnh báo, đối chiếu hai dòng Luau và tắt Override | Menu DEV V2 | Mô phỏng hai lượt cùng phiên bản trên một máy, chưa chạy hai tài khoản | [Phiếu](../demos/GD4-tich-hop-14.03.md) | de97202 | Codex kiểm · CX-043 |
 | 14.04 | **Mô phỏng** · Chạy 100 hòm, đối chiếu thống kê và thử chỉnh thông số chiến đấu. | f051fc6 | 100 hòm cấp 1 cho 95 loại, 281 đơn vị, 0 hòm rỗng. Sát thương M4A1 đổi từ 20 lên 27 | Menu DEV V2 | Đối chiếu cấu hình, chưa đo sát thương trên người chơi khác | [Phiếu](../demos/GD4-tich-hop-14.04.md) | f051fc6 | Codex kiểm · CX-043 |
 
+<a id="nhom-15"></a>
+
 ## 15 · Giao diện chung
 
 gd4-ui-quay · bản cục bộ
@@ -234,7 +271,9 @@ gd4-ui-quay · bản cục bộ
 |---|---|---|---|---|---|---|---|---|
 | 15.01 | **Các màn hình** · So quầy mua, bán, balo, kho, chế tạo, bản đồ và DEV với bản đã duyệt. | 7e7b329 | Studio Base EN, mua 2 sắt vụn, rút khay rồi bán, ví 1.950 → 1.910 → 1.930 | Shop, Bag, Craft, Map, HUD, Kit | 15.02 xử lý F2 chồng bàn chế tạo và nút cờ lê, kho dùng chung cột ba, chưa mở rương riêng | [Phiếu](../demos/GD4-tich-hop-15.01.md) | 7e7b329 | Codex kiểm · CX-043 |
 | 15.02 | **Nút và khung** · Kiểm tra viền nút Kit, tổ đội, nút đóng, ảnh thiếu và khung hẹp. Không che nút thao tác. | 94aef0eb | Đã kiểm hai rãnh trong cùng màn tổ đội, mời và đóng, xu B ở kỹ năng, phòng khám, nhiệm vụ, Settings, F2 và HUD cảm ứng | Kit, Squad, Settings, Quest, Clinic, Skills, Trade, HUD | CX-075 đã thử giao dịch và lời mời đến trên hai client Studio. Chưa thử hai thiết bị thật | [Phiếu](../demos/GD4-tich-hop-15.02.md) | 94aef0eb | Codex kiểm · CX-043 |
-| 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | 08aae0d6 | Studio Base và Raid, PC, iPhone 17 Pro và iPhone 7 giả lập. CX-082 tại 98f47587, 918/918 Lune, 1.777 khóa. Chờ thử điện thoại thật | BagScreen, RoomGlyphs, QuestTrackerHud, DevCollectibleIcons, Strings, AttachmentItems và Localization.spec, ShopFilter, TradeScreen, MaterialsShop, ShopScreen, CompactShop, ShopToolbar, ShopGunStats, font client, Kit/Button, FitScreen, ClinicScreen, QuestWidgets, SettingsController, UIComponents, StatusHud, DevMenu và DevItemPanels, GunTuningController, BagAttachments, LightHud, StatusIcons, Touch/Widgets, QuestBoardScreen và QuestJournalScreen | Kiểm Dev và máy thật | [Phiếu](../demos/GD4-tich-hop-15.03.md) · [CX-067 đến CX-072](../demos/GD4-tich-hop-15.03-UI.md) · [CX-082](../demos/GD4-tich-hop-15.03-Icon102.md) | 98f47587 | Chờ điện thoại thật |
+| 15.03 | **Thiết bị và ngôn ngữ** · Thử PC, điện thoại giả lập và máy thật. Đổi Việt/Anh, kiểm tra chữ dài và thao tác chạm. | 08aae0d6 | Đã kiểm PC và giả lập trên Base và Raid. Sau CX-082 có HUD Precision, 20 súng C và 86 phụ kiện C. PC đã xem mẫu súng và phụ kiện ở kho, khay. Hai vòng vẽ bằng dữ liệu thử, không có ô súng và phụ kiện riêng. Chưa đo điện thoại thật | BagScreen, RoomGlyphs, QuestTrackerHud, DevCollectibleIcons, Strings, AttachmentItems và Localization.spec, ShopFilter, TradeScreen, MaterialsShop, ShopScreen, CompactShop, ShopToolbar, ShopGunStats, font client, Kit/Button, FitScreen, ClinicScreen, QuestWidgets, SettingsController, UIComponents, StatusHud, DevMenu và DevItemPanels, GunTuningController, BagAttachments, LightHud, StatusIcons, Touch/Widgets, QuestBoardScreen và QuestJournalScreen | Kiểm Dev và máy thật | [Phiếu](../demos/GD4-tich-hop-15.03.md) · [CX-067 đến CX-072](../demos/GD4-tich-hop-15.03-UI.md) · [CX-082](../demos/GD4-tich-hop-15.03-Icon102.md) · [HUD](../demos/GD4-tich-hop-15.03-HUD-Icons.md) · [C86](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) · [PC](../demos/GD4-tich-hop-16.01.md) | 98f47587 → dace5745 | Chờ điện thoại thật |
+
+<a id="nhom-16"></a>
 
 ## 16 · Căn cứ Cửa Hầm
 
@@ -246,6 +285,8 @@ gd4-sanh-can-cu · gd4-command11 · gd4-quy-hoach · gd4-vien-can-cu
 | 16.02 | **Cụm công trình** · So sảnh, chỉ huy, quán rượu, bảo dưỡng và quầy sự kiện với bản duyệt. | d9c93620 | 5/5 có trong Base, 8/8 lối đi đạt | Phiếu, ảnh, số đo | Sửa mốc tương tác trong d9c93620, còn xác nhận hiển thị phím F | [Kiểm Studio](../demos/GD4-tich-hop-16.02.md) | d9c93620 | Codex kiểm theo CX-043 |
 | 16.03 | **Vành căn cứ** · Đối chiếu V3 | f37d85be | 9 mô-đun, 2 cảnh, 93 vị trí, 13/13 lối | tools/base16, HTML | Chặn xuyên thang, che khe cổng | [Ảnh và số đo](../demos/GD4-tich-hop-16.03.md) | f37d85be | Codex kiểm theo CX-043 |
 | 16.04 | **Màu và mesh** · So với mốc 04W, Team Create v142. Kiểm tra màu sảnh, rau, hoa, mesh thiếu và va chạm khi đi bộ. | 239a8742 | 1.260 mesh, 9 luống, 11/11 lượt đi đạt | tools/base16, gói 16.04 | Sửa camera vướng cột mái nghỉ | [Bằng chứng](../demos/GD4-tich-hop-16.04.md) | 239a8742 | Codex kiểm theo CX-043 |
+
+<a id="nhom-17"></a>
 
 ## 17 · Kiểm tra sau khi nối các nhánh
 

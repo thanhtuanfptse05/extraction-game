@@ -4,6 +4,11 @@
 
 **Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
 
+[Kế hoạch GĐ0–9](ke-hoach-trien-khai.md) · [Task và 97 phiếu](TASKS.md) · [Lịch sử từ 26/12](LICH-SU-CODEX.md) · [17 nhóm](#tiến-độ-theo-thứ-tự-tích-hợp) · [Việc tồn đọng](#việc-tồn-đọng)
+
+<details>
+<summary>Bản UI và các lệnh dừng cũ trước khi ghép Cửa Hầm</summary>
+
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
 **Lịch sử trước C86.** Bản CX-083 ở `build/Xong-Precision` có 20 súng C và HUD Precision. Kết quả 924/924 thuộc mốc này.
@@ -38,6 +43,8 @@
 
 CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
+</details>
+
 **96/97 mục đạt (Tuán duyệt 10, Codex kiểm 86 theo CX-043) · 99,0%**　|　1 chờ điện thoại thật · 0 chưa bắt đầu · 0 hoãn
 
 Cập nhật 01/01/2027 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
@@ -45,6 +52,9 @@ Cập nhật 01/01/2027 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-h
 ## Điểm dừng và việc tiếp theo
 
 **96/97 · Đã kiểm tới 17.06. Đã chạy F cục bộ. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+
+<details>
+<summary>Lịch sử các mục đã xử lý trước 16.01</summary>
 
 ### Lịch sử trước 16.01
 
@@ -171,6 +181,8 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 
 - [04.01 · Sáu quầy bán](demos/GD4-tich-hop-04.01.md) Mở đủ 6 quầy bằng F, 202/23/51/24/28/2 dòng theo thứ tự vũ khí, vật liệu, trang bị, tiếp tế, y tế, linh tinh. Mẫu súng khóa cấp 1, thêm được ở cấp 2.
 
+</details>
+
 ## Kế hoạch tổng thể
 
 | Pha | Công việc | Trạng thái |
@@ -211,6 +223,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 01/01/2027 | Tổng hợp từ 26/12 | [Lịch sử](LICH-SU-CODEX.md) gồm nhánh, PR và việc ngoài Git. Đồng bộ [kế hoạch](ke-hoach-trien-khai.md), [task](TASKS.md), [tiến độ](TIEN-DO.md) và bàn giao sau `15e5fabb`. Giữ 96/97, F và Dev tách riêng |
 | 01/01/2027, 13:10 | Bàn giao | [Bàn giao sau F](BAN-GIAO-AI.md) · Đã đối chiếu 97 mã, 111 liên kết và gói tổng hợp từ d67b55a0 tới e7719542. Giữ nguyên 96/97 |
 | 01/01/2027, 12:48 | F | [Ca xuyên suốt](demos/GD4-tich-hop-F.md) · Gói khởi đầu, lập đội, giao dịch, ngắt và khôi phục khay. Phục hồi bản dựng và kiểm 925/925 bài |
 | 01/01/2027 | 17.06 | [17.06 · Vòng chơi đầy đủ](demos/GD4-tich-hop-17.06.md) · Vào lại còn 9.120 tiền, giáp T1, CT1, CT4 và phòng cấp 2. Mốc trước 78c643c9 |
@@ -315,12 +328,9 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 30/12/2026, 20:37 | 02.01 | 20/20 khẩu đúng tư thế theo cấu hình. |
 | 30/12/2026, 20:33 | 01.07 | Codex kiểm đạt theo CX-043. Nhóm 01 đạt 7/7. |
 | 30/12/2026, 20:28 | 01.06 | Tuán duyệt, chuyển sang 01.07. |
-| 30/12/2026, 20:33 | 01.07 | Codex kiểm đạt theo CX-043. Nhóm 01 đạt 7/7. |
 | 30/12/2026, 20:28 | 01.06 | Kiểm tra hòm và xác. Mở lại giữ đúng phần còn lại, 798/798 Lune đạt. Chờ Tuán duyệt. |
 | 30/12/2026, 20:23 | 01.05 | Tuán duyệt, chuyển sang 01.06. |
-| 30/12/2026, 20:21 | 02.04-A | 02.04 | P2 | Bù thời gian trước phát đầu | Đặt lại mốc phát đầu | 12 viên, 12 vệt |
-| 02.02-A | 02.02 | P2 | Thẻ cũ làm mới bảng giữa lần bấm | Bỏ chọn trước khi mở | Đạt hai lần mở |
-| 01.05-A | CX-040. Đã sửa nhãn và thử lại 19 mốc, 798/798 Lune đạt. Chờ Tuán nghiệm thu. |
+| 30/12/2026, 20:21 | 01.05-A | CX-040. Đã sửa nhãn và thử lại 19 mốc, 798/798 Lune đạt. Chờ Tuán nghiệm thu. |
 | 30/12/2026, 20:17 | 01.05 | 798/798 đạt. Studio PC tái hiện lỗi ảnh sau khi mở lại túi. Chờ duyệt sửa 01.05-A. |
 | 30/12/2026, 20:14 | 01.04 | Tuán duyệt, chuyển sang 01.05. |
 | 30/12/2026, 20:12 | 01.04 | 48/48 bài liên quan đạt. Đã thử rương, giá, thang máy và nạp lại hồ sơ giả trong Studio. Chờ Tuán duyệt. |
@@ -339,12 +349,18 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 ## Lỗi và kiểm tra lại
 
+Các dòng dưới đây khôi phục cả hai lỗi từng nằm lẫn trong nhật ký ngày 30/12. Xem thêm [02.06-A](demos/GD4-tich-hop-02.06.md) về ảnh dự phòng 9/9 nút sau lần sửa Tuán duyệt tại CX-044. Các lỗi từng ca còn ghi trong phiếu tương ứng.
+
 | Mã lỗi | Mục | Mức P0–P3 | Nguyên nhân | Cách sửa | Kết quả thử lại |
 |---|---|---|---|---|---|
+| 02.04-A | 02.04 | P2 | Bù thời gian trước phát đầu | Đặt lại mốc phát đầu | 12 viên, 12 vệt |
+| 02.02-A | 02.02 | P2 | Thẻ cũ làm mới bảng giữa lần bấm | Bỏ chọn trước khi mở | Đạt hai lần mở |
 | 01.05-A | 01.05 | P2 tạm | 403 trên bản cục bộ, tên bị ẩn | Cell hiện tên khi ảnh lỗi | Đạt 20/20 ô. Kiểm tra ảnh gốc trên Dev sau |
 | 01.01-A | 01.01 | P1 | Vị trí ở CharacterAdded bị ghi đè khi tải nhân vật | Đặt sau LoadCharacterAsync | Đạt 3 điểm, xem phiếu 01.01 |
 
 ## Mốc phục hồi
+
+**01/01/2027 · Tổng hợp từ 26/12** · [Bàn giao sau F](../../BACKUP-EXTRACTION/BAN-GIAO-AI-F-15e5fabb.bundle) đến `15e5fabb`. Gói kế tiếp `BAN-GIAO-CODEX-2612-<mã>.bundle` chỉ chứa hồ sơ cập nhật. Xem [chỉ dẫn phục hồi](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi).
 
 **01/01/2027 · Sau F** · [Hướng dẫn và các bản sao](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi). Gói Git Tich-hop-C86-F-e7719542.bundle nối từ d67b55a0 đến e7719542, tiếp theo là gói tài liệu BAN-GIAO-AI-F. Cần giữ LFS và lịch sử nền. Gói mở Studio là 16.04-197d95cc-Base16B.zip.
 
@@ -424,7 +440,9 @@ Xem `BAO-CAO.md` và `RESTORE.md` trong thư mục sao lưu. Bản sao trên cù
 | [DEV-04](tasks/GD4-to-doi-Dev.md) | Ba người và chuyển place thật | Dev riêng |
 | [DEV-03](tasks/GD4-giao-dich-Dev.md) | Quán rượu hai người | Dev riêng |
 | [DEV-01](tasks/GD4-luu-ben-Dev.md) | Chưa đo lưu bền khi đăng nhập từ kết nối mới | Sau này trên Dev với kho thử riêng |
-| [11.05](demos/GD4-tich-hop-11.05.md) | Hòm Part đạt. GLB Bản 4 chưa thử trong place | Thử GLB riêng |
+| DEV-02 · [Súng](demos/GD4-tich-hop-02.08.md) và [icon](demos/GD4-tich-hop-03.06.md) | Quyền PBR, ảnh, atlas, dự phòng và đối chiếu C86 | Dev |
+| [DEV-05](tasks/GD5-hom-xac-GLB-Dev.md) · [11.05](demos/GD4-tich-hop-11.05.md) | Hòm Part đạt. GLB Bản 4 chưa thử trong place | Dev cho phép tải tài nguyên |
+| Nhóm 12–14 | Kiểm XP, phụ kiện rơi và hoàn đồ liên máy chủ theo phiếu tương ứng | Dev |
 | Nhóm 07 | Dấu hai máy và vị trí P07 trên Hồ Marlow, cảm ứng, hủy khi chạy, lăn, bắn | Dev |
 
 ## Cách duy trì qua các phiên

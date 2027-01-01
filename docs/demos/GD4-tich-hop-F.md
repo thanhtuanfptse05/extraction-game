@@ -35,3 +35,15 @@ Tuán giao “Xong rồi ghi hết vào bàn giao đi để tôi sẽ chỉ ph�
 P1 đạt. Đã đối chiếu nhánh tích hợp, lịch sử và thay đổi ngoài Git. Bài học L-20261223-workflow gồm 474f, 7d0c, 0d39, d114, 870b, fb9a và 4fc1.
 
 Đã kiểm đúng đoạn nhắn và đường dẫn tuyệt đối, 111 liên kết trong bàn giao, 97 mã duy nhất, các mốc Git và 7 giá trị băm của hai place, hai bản HTML, hai ZIP và gói Git tổng hợp. Gói Tich-hop-C86-F-e7719542.bundle đã qua git bundle verify, danh sách LFS trùng mốc F. Đây là lượt tài liệu, không chạy lại game.
+
+## Tổng hợp từ ngày Codex tiếp quản · 01/01/2027
+
+Tuán mở rộng phạm vi bàn giao sau F theo lời giao dưới đây.
+
+> Lần này là tổng hợp hết tất cả việc làm trên codex các thứ từ 26/12 vào luôn. thì cái kế hoạch và task tiến độ cũng hoàn thiện rồi.
+
+Đã duyệt phần hồ sơ theo yêu cầu trên. Đối chiếu từ 26/12/2026 đến mốc `15e5fabb`, kể cả nhánh riêng, phiếu cục bộ và thay đổi đã được thay thế. Đồng bộ [bàn giao](../BAN-GIAO-AI.md), [lịch sử](../LICH-SU-CODEX.md), [kế hoạch](../ke-hoach-trien-khai.md), [task](../TASKS.md), [tiến độ](../TIEN-DO.md), [bảng tích hợp](../TIEN-DO-TICH-HOP.md), [sổ 97 mục](../tasks/GD4-tich-hop.md), [quyết định](../design/quyet-dinh-moi.md) và phiếu này. Giữ nguyên đoạn nhắn mẫu, mã game, bằng chứng, phân quyền và kết quả nghiệm thu. Kiểm số mục, nguồn, liên kết, mốc Git, bản dựng và sao lưu.
+
+Đã đối chiếu 39 tên nhánh tại 28 mốc, 232 mã Git khác nhau, phiếu ngoài Git và PR 183–192. Có 97 mã và 97 đường dẫn tới phiếu đúng nhóm, 10 mục Tuán duyệt, 86 mục Codex kiểm, 15.03 chờ. Đã đưa 02.02-A và 02.04-A về bảng lỗi, đối chiếu dòng 01.05-A lúc 20:21 với `e1a3e466` và bỏ dòng 01.07 lặp.
+
+Đã kiểm 880 lượt liên kết tệp và mục trong chín tài liệu, gồm 146 trong bàn giao. Hai dẫn chiếu hội thoại Codex cũ trong lời Tuán được giữ nguyên, không dùng để xác nhận tiến độ. Đã kiểm đoạn nhắn và mã băm của hai place, hai bản HTML, hai ZIP, hai gói Git trước lượt này. Bản sau F `15e5fabb` qua kiểm tra gói. Lượt tổng hợp chỉ sửa tài liệu, giữ kết quả game tại F.

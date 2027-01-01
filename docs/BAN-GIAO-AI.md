@@ -23,6 +23,8 @@ git lfs status
 
 Nhánh tích hợp là `codex/tiep-quan-gd4-tich-hop`. Mã trả về 0 xác nhận có mốc F trong lịch sử. Nếu khác 0, kiểm tra lại đường dẫn, nhánh và lịch sử trước khi sửa. Sáu mục ngoài Git đã có sẵn và được liệt kê trong phần sao lưu. Không dọn hoặc đưa chúng vào commit khác.
 
+[Tài liệu cần đọc](#tài-liệu-phải-tự-đọc) · [Lịch sử từ 26/12](LICH-SU-CODEX.md) · [97 phiếu kiểm](TASKS.md#tra-từng-phiếu-trong-17-nhóm) · [Việc còn mở](#việc-tiếp-theo-và-điều-kiện-nghiệm-thu) · [Bản dựng và bằng chứng](#bản-game-bản-đồ-và-bằng-chứng-hiện-hành) · [Phục hồi](#sao-lưu-và-phục-hồi)
+
 ## Tài liệu phải tự đọc
 
 Các liên kết bên dưới trỏ tới tài liệu trên máy. Số liệu ở đầu bảng tiến độ và kết quả gần nhất trong từng phiếu là căn cứ cho hiện trạng. Các dòng “chờ”, “chưa bắt đầu 16.01”, “86/97” và kết quả kiểm cũ trong nhật ký mô tả đúng thời điểm ghi.
@@ -30,11 +32,47 @@ Các liên kết bên dưới trỏ tới tài liệu trên máy. Số liệu �
 | Thứ tự | Đọc và đối chiếu |
 |---|---|
 | 1 · Quy định | [Tiến độ dự án](TIEN-DO.md), [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [phân quyền](OWNERSHIP.md), [cấu hình kho kỹ năng](../.roblox-kb/project.toml). Codex làm chính toàn bộ dự án từ 26/12/2026. Đọc phần cập nhật vai trò trước phần phân công cũ. |
-| 2 · Tiến độ thực hiện | [Bảng tích hợp và các việc tồn đọng](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [task dự án](TASKS.md), [kiểm xuyên suốt F](demos/GD4-tich-hop-F.md). Tra các phiếu gốc và bằng chứng theo từng mã. |
+| 2 · Tiến độ thực hiện | [Bảng tích hợp và các việc tồn đọng](TIEN-DO-TICH-HOP.md), [sổ 97 mục](tasks/GD4-tich-hop.md), [task dự án](TASKS.md), [kiểm xuyên suốt F](demos/GD4-tich-hop-F.md). Đọc [lịch sử từ 26/12](LICH-SU-CODEX.md), tra các phiếu gốc và bằng chứng theo từng mã. |
 | 3 · Kế hoạch và luật chơi | [Kế hoạch triển khai](ke-hoach-trien-khai.md), [thiết kế hợp nhất](design/thiet-ke-hop-nhat.md) theo mục Cách đọc, [nhật ký quyết định](design/nhat-ky-quyet-dinh.md), [quyết định mới](design/quyet-dinh-moi.md) kể cả cuối tệp. Chú ý CX-043, CX-049, CX-053, CX-056–057, CX-059 đến các quyết định C86, phương án B và lệnh tiếp tục toàn bộ. Khi bản hợp nhất lệch Nhật ký, theo Nhật ký và kiểm thêm các quyết định mới thay thế. |
 | 4 · Việc còn mở | [15.01](demos/GD4-tich-hop-15.01.md), [15.02](demos/GD4-tich-hop-15.02.md), [15.03](demos/GD4-tich-hop-15.03.md), [CX-067–072](demos/GD4-tich-hop-15.03-UI.md), các mốc giao diện bên dưới và [kiểm C86 trên PC](demos/GD4-tich-hop-16.01.md). Đọc riêng các phiếu Dev bên dưới để biết cần người, thiết bị và quyền gì. |
 | 5 · Bản đã ghép | Đọc các phiếu 16.01–16.04 và 17.01–17.06 trong bảng kết quả bên dưới. Xem [hai place](places.md), [căn cứ](base-map.md), [dữ liệu](data.md), [giao dịch](transactions.md), [bản dịch](localization.md) và [hướng dẫn dựng 16B](../tools/base16/README.md). |
 | 6 · Trước khi nhận việc mới | Tra [mẫu phiếu](demos/_TEMPLATE.md), [mẫu task](tasks/_TEMPLATE.md), thiết kế và phạm vi của việc được giao. Dùng `roblox-task-execution` và quy trình đúng miền theo cấu hình. Với UI dùng `roblox-interface-design`, khi kiểm dùng `roblox-game-testing`, map dùng `roblox-map-production`, model dùng `roblox-3d-modeling` và ưu tiên `local-asset-3d` khi dựng hoặc đo theo ảnh. |
+
+## Công việc từ 26/12/2026 đến 01/01/2027
+
+**Đã tổng hợp kế hoạch, task và tiến độ của cả kỳ.** Để tra một việc, bắt đầu ở [task theo giai đoạn và 17 nhóm](TASKS.md), mở phiếu theo mã trong [sổ 97 mục](tasks/GD4-tich-hop.md), rồi đối chiếu [lịch sử Codex](LICH-SU-CODEX.md). [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md) ghi điều kiện nghiệm thu từng giai đoạn. Tỷ lệ 99,0% chỉ đo danh sách tích hợp.
+
+| Ngày tại Việt Nam | Công việc, quyết định và kết quả | Commit trong kỳ |
+|---|---|---:|
+| 26/12 | Nhận từ `3d4cbff4` sau PR 182. Thử 20 súng, sửa nút cảm ứng, thiết kế rương và tỷ lệ hòm, bốn phiếu GĐ6, đợt loot đầu và F4 ba tab | 18 |
+| 27/12 | Hộp đạn, giá, sáu quầy và một NPC thu mua, giỏ hàng, xây dựng phòng 3D, công thức, Menu DEV V2 và luồng Raid sang Map Test 1 | 42 |
+| 28/12 | [12 nhánh cơ chế](LICH-SU-CODEX.md#cac-viec) gồm đợt đồ 2, nhiệm vụ, XP, y tế, trao đổi, AI, HUD, PvP, tiêu hao, phòng, tai nghe và đội ba người, vùng nhiệm vụ. Song song có UI, hòm xác, sảnh, khu dân cư, hậu cần, quán và chỉ huy | 14 |
+| 29/12 | [Vành căn cứ V3](../../extraction-game-vien-can-cu/docs/demos/GD4-vien-can-cu.md), hồ sơ cục bộ và kiểm GLB trước khi ghép. Xem cả [các bản chỉ lưu trên máy](LICH-SU-CODEX.md#cuc-bo) | 0 |
+| 30/12 | Quy hoạch Cửa Hầm, màu 04W, kiểm kê và sao lưu trước ghép. Mở sổ, ghép và kiểm 01.01–05.06 | 34 |
+| 31/12 | Từ 05.07 đến 14.04, ghép 07 sau 10. Kiểm 15.01–02, rà 15.03, Inspect, khay, icon PC và cảm ứng tới CX-082 | 102 |
+| 01/01 | HUD Precision, 20 súng C và 86 phụ kiện C, kiểm trong Studio, Cửa Hầm B, cập nhật HTML, nhóm 17, lượt F và hồ sơ sau F | 22 |
+
+[232 commit phân theo ngày](LICH-SU-CODEX.md#nhat-ky) là số mã Git khác nhau trên [các nhánh đối chiếu](LICH-SU-CODEX.md#nhanh) đến `15e5fabb`. Có 155 trong lịch sử nhánh tích hợp và 77 ngoài nhánh. Một số thay đổi được làm lại hoặc chuyển bằng tay. Không ghép lại cả nhánh cũ chỉ vì thiếu mã commit. [Sổ quyết định](design/quyet-dinh-moi.md) có bổ sung các dòng đầu kỳ, phân biệt hai dòng CX-018, tách CX-027 với CX-027-HX và dẫn tới phiếu CX-075.
+
+### Kết quả 01–15 cần giữ
+
+| Nhóm | Đạt | Kết quả và giới hạn |
+|---|---:|---|
+| [01 · Nền](demos/GD4-tich-hop-01.01.md) | 7/7 | Sửa điểm xuất hiện sau tải, kiểm hồ sơ, giao dịch, gói đầu, kho, túi, lục và hủy bán. Còn DEV-01 |
+| [02 · Súng](demos/GD4-tich-hop-02.01.md) | 8/8 | 20 mẫu, 19 ngắm, M134 bắn hông. Lắp tháo phụ kiện, cấu hình, bắn nạp, giáp đạn, di chuyển và thương tích. Còn DEV-02 |
+| [03 · Kinh tế](demos/GD4-tich-hop-03.01.md) | 8/8 | Đối chiếu rương 15/30, mô phỏng 14 triệu hòm, giá, hai đợt đồ, 359 icon, tám món ném và trời sáng. [03.02](demos/GD4-tich-hop-03.02.md) là kiểm thiết kế. Chưa thay toàn bộ dữ liệu chạy |
+| [04 · NPC](demos/GD4-tich-hop-04.01.md) | 3/3 | Sáu quầy, giỏ mua và ngăn thu mua. Chặn thanh toán lặp và trả lại đồ |
+| [05 · Phòng](demos/GD4-tich-hop-05.01.md) | 8/8 | Xây 3D, sáu bàn, năm bậc phòng, 20 bản vẽ, sửa đồ, hòm nhận. Bàn Chế Tạo khóa cấp 3. Bàn Nâng Cấp mới có khung |
+| [06 · Tiến trình](demos/GD4-tich-hop-06.01.md) | 5/5 | Nhật ký J, quan hệ, thưởng, XP, K có ba nhánh và 18 nút. [06.05](demos/GD4-tich-hop-06.05.md) kiểm khung và hoàn điểm, còn hiệu ứng kỹ năng |
+| [07 · Vùng nhiệm vụ](demos/GD4-tich-hop-07.01.md) | 3/3 | Thăm dò, đặt, giữ và xin lại đồ nhiệm vụ. Còn thử nhiều máy trên bản đồ |
+| [08 · Y tế](demos/GD4-tich-hop-08.01.md) | 6/6 | Chữa, giường, độ bền thuốc, hồi dần, TS1–9 và thể lực. Đã dùng danh mục GĐ4 |
+| [09 · Giao dịch](demos/GD4-tich-hop-09.01.md) | 3/3 | Hai khay, giới hạn chênh 30%, khóa 5 giây và phí 5% chia đôi. Còn DEV-03 |
+| [10 · Hồ Marlow](demos/GD4-tich-hop-10.01.md) | 8/8 | Tổ đội ba người, vé, vào trận, bản đồ, gục, cứu, theo dõi, rút, chết và thoát. Còn DEV-04 |
+| [11 · Địch](demos/GD4-tich-hop-11.05.md) | 5/5 | Ba kiểu lính và ba kiểu quái, vỏ, phản ứng. NPC chết tạo hòm Part ngay. Còn DEV-05 |
+| [12 · Điều khiển](demos/GD4-tich-hop-12.01.md) | 8/8 | Cung trúng đạn, sát thương, ping Z, la bàn, ngắm, cài đặt O, bốn kênh âm và tai nghe. Còn kiểm tiếng thật |
+| [13 · PvP](demos/GD4-tich-hop-13.01.md) | 8/8 | Hàng chờ, đủ điều kiện, lối vào và rút, đồng hồ, chiến đấu, ẩn thông tin, xác, thống kê, hoàn đồ giả lập |
+| [14 · Menu DEV V2](demos/GD4-tich-hop-14.01.md) | 4/4 | F2 và H trên PC, cấp đồ, cấu hình và mô phỏng. F4 thuộc bản cũ. Dev ẩn trên cảm ứng |
+| [15 · UI](demos/GD4-tich-hop-15.03.md) | 2/3 | Màn hình, nút và khung đã kiểm. Còn ca máy thật dưới đây. Xem thêm lịch sử UI cuối tệp |
 
 ## Việc tiếp theo và điều kiện nghiệm thu
 
@@ -81,6 +119,8 @@ Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), 
 Tuán dùng [Quy-hoach-Cua-Ham.html](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html) trong `extraction-game-quy-hoach`. Bản sao [HTML 16B](../build/QH16/Cua-Ham-16B-16.03.html), [gói 3D](../build/QH16/Cua-Ham-16B-16.03.zip) và [so sánh ba phương án](design/GD4/quy-hoach-16/So-sanh.html). HTML giữ mốc 16.03 vì 16.04 chỉ đổi xử lý camera. SHA-256 của HTML hiện dùng là `2ed3fa25a531e41253ef2b0966cc55e09f54bf99604337fabc2a61fdac32ce07`.
 
 Tuán đã chọn B và yêu cầu cập nhật cả bàn trên khi chỉnh mặt bằng hoặc hình học. Giữ [bản trước B](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham-truoc-16B.html) và [bản trước 16.03](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham-truoc-16.03.html). Kiểm thay đổi của người dùng trước khi ghi. Đối chiếu nguồn [quy hoạch](../../extraction-game-quy-hoach/docs/demos/GD4-quy-hoach.md), [sảnh](../../extraction-game-sanh-can-cu/docs/demos/GD4-sanh-can-cu.md), [chỉ huy](../../extraction-game-command11/assets/export/environment/prop_base_yard/plan.png) và [vành](../../extraction-game-vien-can-cu/docs/demos/GD4-vien-can-cu.md). Có nội dung chỉ nằm trên đĩa ở các thư mục này. Đọc trạng thái từng thư mục. Không lấy nhánh khu-chi-huy cũ.
+
+<a id="ket-qua-f"></a>
 
 ## Kế hoạch A–F và các mốc vừa hoàn tất
 
@@ -131,7 +171,7 @@ Chỉ Play tự động trên bản sao QA riêng. Kiểm đúng Studio cục b�
 Thư mục [BACKUP-EXTRACTION](../../BACKUP-EXTRACTION) nằm trên cùng ổ với dự án. Các bản này giúp quay lại một mốc, vẫn có rủi ro khi mất ổ. Phục hồi vào thư mục khác và kiểm tra trước khi dùng.
 
 1. **Để mở game cục bộ**, dùng [ZIP trong build](../build/Base16B-16.04/Extraction16B-16.04-Local.zip) hoặc [bản sao 16.04-197d95cc-Base16B.zip](../../BACKUP-EXTRACTION/16.04-197d95cc-Base16B.zip). Hai tệp cùng SHA-256 `3d5377dc9e3df0eee71343b5ee88747e8eeafa059eae22f775a1f4d0015f0e6a`. Đã kiểm 1.267 tệp trong danh sách băm, gồm cả bàn HTML đang dùng. ZIP chứa hai place, thư viện, scene và hướng dẫn. Không có toàn bộ lịch sử mã nguồn trong ZIP.
-2. **Để khôi phục mã**, đọc [RESTORE.md của bản nền A–B](../../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/RESTORE.md) và [mốc phục hồi](TIEN-DO-TICH-HOP.md#mốc-phục-hồi). Sau `98f47587`, dùng `BAN-GIAO-CX082-d67b55a0.bundle` để có `d67b55a0`, rồi [gói tổng hợp đến F](../../BACKUP-EXTRACTION/Tich-hop-C86-F-e7719542.bundle). Gói tổng hợp cần lịch sử đến `d67b55a0`, bao gồm Precision, C86, 16.01–16.04, 17.01–17.06 và F. SHA-256 `17997a21e0c9c100c88254cd26eb1a16dfeb7bd24403b4ac87fad4e66f9e5496`. Gói cập nhật tài liệu ngay sau F có tên `BAN-GIAO-AI-F-<mã commit>.bundle`. Tìm bằng `Get-ChildItem -Path '../BACKUP-EXTRACTION/BAN-GIAO-AI-F-*.bundle'`, rồi đối chiếu với `git log --oneline -- docs/BAN-GIAO-AI.md`.
+2. **Để khôi phục mã**, đọc [RESTORE.md của bản nền A–B](../../BACKUP-EXTRACTION/PRE-INTEGRATION-20261230-1813/RESTORE.md) và [mốc phục hồi](TIEN-DO-TICH-HOP.md#mốc-phục-hồi). Sau `98f47587`, dùng `BAN-GIAO-CX082-d67b55a0.bundle` để có `d67b55a0`, rồi [gói tổng hợp đến F](../../BACKUP-EXTRACTION/Tich-hop-C86-F-e7719542.bundle). Gói tổng hợp cần lịch sử đến `d67b55a0`, bao gồm Precision, C86, 16.01–16.04, 17.01–17.06 và F. SHA-256 `17997a21e0c9c100c88254cd26eb1a16dfeb7bd24403b4ac87fad4e66f9e5496`. Sau F, [gói bàn giao đầu tiên](../../BACKUP-EXTRACTION/BAN-GIAO-AI-F-15e5fabb.bundle) đi từ `e7719542` tới `15e5fabb`. Gói tài liệu tổng hợp từ 26/12 nối tiếp mốc đó. Tìm bằng `Get-ChildItem -Path '../BACKUP-EXTRACTION/BAN-GIAO-CODEX-2612-*.bundle'` và so mã cuối tên với `git log --oneline -- docs/LICH-SU-CODEX.md`.
 3. **Kiểm từng gói** bằng `git bundle verify`, đối chiếu SHA-256 và danh sách LFS. Gói Git tăng dần cần lịch sử nền và tệp LFS thật. Danh sách LFS của gói tổng hợp trùng mốc F. Chuỗi riêng mới nhất đi từ `239a8742` qua `197d95cc`, `9fbb3fb9`, `47e9700c`, `b590307a`, `b645682b`, `78c643c9`, `e55b0b5c` đến `e7719542`. Nếu chỉ có tài liệu trên máy khác, báo rõ phần thiếu sau khi kiểm nguồn. Không tự chép đè thư mục đang làm.
 
 **Giữ nguyên sáu mục cục bộ ngoài Git.** Ba phiếu `docs/demos/GD4-tich-hop-15.03-HUD-Editor.md`, `docs/demos/GD4-tich-hop-15.03-Phu-Kien-C.md`, `docs/demos/GD4-tich-hop-15.03-So-Phu-Kien.md` và ba thư mục `phu-kien-c/`, `phu-kien-c86/`, `so-phu-kien/` dưới `docs/design/GD4/ui15/`. Gói Git không chứa các mục này.

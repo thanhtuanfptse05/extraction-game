@@ -452,3 +452,27 @@ Duyệt mốc đối chiếu f50059e0. Tiếp tục trong 16.01 ở căn cứ C�
 > xong thì tiếp tục làm toàn bộ đi
 
 Tiếp tục từ 239a8742, kiểm 16.04, nhóm 17 và các ca nghiệm thu cục bộ theo CX-043. Giữ riêng phần cần điện thoại thật và Dev.
+
+## Bổ sung hồ sơ từ 26/12 · 01/01/2027
+
+> Lần này là tổng hợp hết tất cả việc làm trên codex các thứ từ 26/12 vào luôn. thì cái kế hoạch và task tiến độ cũng hoàn thiện rồi.
+
+Đã cập nhật [bàn giao](../BAN-GIAO-AI.md), [kế hoạch](../ke-hoach-trien-khai.md), [task](../TASKS.md) và [tiến độ](../TIEN-DO.md). Đây là yêu cầu tổng hợp tài liệu. Giữ nguyên kết quả từng phiếu.
+
+### Phân biệt mã trùng và lượt đã thay thế
+
+- CX-018 có hai dòng ngày 27/12 trên hai nhánh. Khi nói về Map Test 1, dùng dòng DM4 tại `06d00707` và [10.02](../demos/GD4-tich-hop-10.02.md). Khi nói về pha 1 của Menu DEV V2, dùng [phiếu Menu](../../../extraction-game/docs/demos/GD4-menu-dev-v2.md) và [14.01](../demos/GD4-tich-hop-14.01.md).
+- CX-027 về tiêu hao lấy từ `9c2cb033`. Dòng hòm xác từng dùng cùng mã ở thư mục riêng, trong sổ tích hợp dùng CX-027-HX. CX-056 thay phần NPC gục, xem [11.05](../demos/GD4-tich-hop-11.05.md).
+- [CX-075](../demos/GD4-tich-hop-15.03-Final.md) tại `73903e22` ghi kết quả rà UI và giao dịch hai client. Giữ trạng thái theo phiếu và các quyết định sau đó. Dẫn chiếu này không bổ sung lời duyệt.
+
+### Khôi phục các dòng đầu kỳ
+
+Nguồn CX-001 ở `79d4d504`, CX-006–008 ở `d0cb29b0`, CX-023 ở `44f7e3f4`, cùng đường dẫn `docs/design/quyet-dinh-moi.md` trong Git. Giữ nguyên lời Tuán. Đường dẫn phiếu F4 trỏ tới thư mục nguồn còn giữ phiếu. Thứ tự hiệu lực theo ngày quyết định. CX-008 sửa CX-005. Menu và icon hiện hành theo nhóm 14–15, kỹ năng theo CX-050 và [06.05](../demos/GD4-tich-hop-06.05.md).
+
+| Mã | Ngày | Quyết định | Lời Tuán | Sửa luật nào | Mã D |
+|---|---|---|---|---|---|
+| CX-001 | 26/12/2026 | Codex phụ trách toàn bộ dự án. Mỗi bước cập nhật tiến độ và mở PR để Tuán duyệt. | “Từ giờ bạn làm chính toàn bộ dự án, không còn Claude.” và “Xong mỗi bước thì cập nhật TIEN-DO.md và mở PR, không tự merge, không publish.” | Phân công và bàn giao trong `AGENTS.md`, `docs/TIEN-DO.md` | |
+| CX-006 | 26/12/2026 | Súng và phụ kiện lấy từ menu Dev phải là vật phẩm thường. Người chơi lấy hai món riêng rồi tự lắp hoặc tháo ở phần chi tiết khẩu súng trong balo. | “mà sao đồ lấy từ menu dev lại ko phải như là 1 item bình thường ? sửa lại, cũng như là cái menu đồ súng đang bị nhiều vấn đề, tái tổ chức lại, đồ thì phải kiểu như là lấy được phụ kiện và súng ra thôi rồi mới tự lắp phụ kiện vào súng”. Vị trí lắp: “A. Trong balo, chọn khẩu súng → Phụ kiện (đề xuất)”. | [Phiếu tổ chức lại tab Súng](../../../extraction-game/docs/demos/GD4.0-f4-sung-phu-kien.md). | |
+| CX-007 | 26/12/2026 | Tay không hoặc cầm dao có hoạt ảnh lăn. Nếu giữ ngắm khi lăn thì giữ góc ngắm. | “thiếu hoạt ảnh lăn mà không cầm đồ hay là cầm dao, rồi là khi lăn mà đang ngắm bắn thì vẫn ngắm bắn tiếp được chứ ko bị đẩy ra góc thứ 3” | [Phiếu súng](../demos/GD4-dua-sung-vao-game.md). | |
+| CX-008 | 27/12/2026 | Một hộp riêng cho mỗi nhóm đạn, in bóng súng đại diện. Màu hộp theo nhóm, ô nền trắng, cấp chỉ ở vạch đáy. | “sửa lại nó phải là kiểu mỗi loại đạn là hình 1 cái hộp đạn trên đấy có hình khẩu súng điển hình của loại súng đấy, sẽ là súng đại bàng, súng AK, súng MP5, súng săn 2 nòng, AWM, Súng m134. còn màu cấp thì như item ý, là viền màu bên dưới, nền tất cả là màu trắng hết, chỉ có viền bên dưới để hiển thị cấp độ, màu hộp đạn cũng khác nhau.” | Sửa CX-005. [Phiếu GĐ4.0](../demos/GD4.0-do-suu-tam.md). | |
+| CX-023 | 28/12/2026 | Chốt GĐ4.3 (Kinh nghiệm, Cấp độ & Khung cây kỹ năng): cây kỹ năng chia 3 nhánh tách biệt (Chiến đấu, Sinh tồn & Cơ động, Lục đồ & Kinh tế) nhưng giai đoạn này chỉ làm khung, chưa điền chi tiết từng kỹ năng cho tới khi game xong hết các hệ thống. Rút điểm cộng lại (respec) ở căn cứ mất tiền trong game. Sách kinh nghiệm chỉ dùng ở căn cứ (3 bậc Nhỏ/Vừa/Lớn, dùng tức thì), chết vẫn mất nhưng cất được vào ô an toàn. | “(Recommended) 3 nhánh tách biệt: Chiến đấu..., Sinh tồn & Cơ động..., và Lục đồ & Kinh tế...”; “(Recommended) Mất tiền trong game ở căn cứ...”; “(Recommended) Chỉ dùng được ở căn cứ... có 3 bậc sách Nhỏ / Vừa / Lớn... cất được vào ô an toàn”; “cái cây kỹ năng thì chưa tạo kỹ càng, chỉ vẽ khung thôi, sau này xong hết thì mới có kỹ năng thì mới làm tốt được.” | Bổ sung D-017, D-024, D-053. [Thiết kế GĐ4.3](GD4/kinh-nghiem-ky-nang.md) · [Phiếu GĐ4.3](../demos/GD4.3-ky-nang.md). | |

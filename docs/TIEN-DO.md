@@ -4,6 +4,36 @@
 
 **Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
 
+## Tiếp quản từ ngày 26/12
+
+**Cập nhật 01/01/2027, giờ Việt Nam.** Tuán duyệt và merge. Codex làm chính toàn dự án. Làm việc ở `extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Thư mục `extraction-game` bên cạnh giữ bản Menu DEV V2 cục bộ. Không chuyển việc sang bản đó khi đọc bàn giao.
+
+| Cần biết | Nguồn hiện hành |
+|---|---|
+| Từ khi Codex tiếp quản đã làm gì | [Tổng hợp từ 26/12](LICH-SU-CODEX.md), gồm việc cục bộ, 12 nhánh cơ chế, mỹ thuật, bản thay thế, 232 commit đến `15e5fabb` |
+| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md) và [quyết định của Tuán](design/quyet-dinh-moi.md) |
+| Kết quả từng ca | [17 nhóm](TIEN-DO-TICH-HOP.md#tiến-độ-theo-thứ-tự-tích-hợp), [sổ 97 mục](tasks/GD4-tich-hop.md), [tra từng phiếu](TASKS.md#tra-từng-phiếu-trong-17-nhóm) |
+| Bản để mở và cách phục hồi | [Hướng dẫn bàn giao](BAN-GIAO-AI.md), [quy trình dựng 16B](../tools/base16/README.md), [chuỗi sao lưu](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
+
+### Mốc hiện hành
+
+- **Nền dự án.** GĐ0–3 đã có trên main tại `3d4cbff4`. GĐ4–7 có phần triển khai song song và được kiểm trên nhánh tích hợp. GĐ8–9 còn trong kế hoạch. Dùng điều kiện từng giai đoạn để đánh giá mức hoàn thành sản phẩm.
+- **Bản game.** C86 `dace5745` có Precision, 20 súng C và 86 phụ kiện C. Base và Raid ở `build/Base16B-16.04` theo `197d95cc`. Base cục bộ cần 1.260 mesh trên PC. [Bàn quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html) đã theo B và vành V3.
+- **Kết quả.** 10 mục Tuán duyệt và 86 mục Codex kiểm theo CX-043, tổng 96/97 (99,0%). Nhóm 15 đạt 2/3. Cả 16 và 17 đã kiểm. [Lượt F](demos/GD4-tich-hop-F.md) tại `e7719542` có 925/925 bài, hai client cục bộ và thử phục hồi. Các commit tổng hợp sau F chỉ sửa hồ sơ.
+
+### Khi Tuán giao tiếp tục
+
+1. Ưu tiên [15.03 trên điện thoại thật](demos/GD4-tich-hop-15.03.md). Xác định bản Dev phù hợp trước khi thử. Kiểm Anh và Việt, vùng chạm, icon kho, hai khay, hai vòng, kéo thả, Gun 2 có súng, HUD và lưu khi vào lại. Đã kiểm PC và giả lập. Giữ trạng thái chờ tới khi có bằng chứng máy thật.
+2. [Danh sách việc ngoài sổ](TIEN-DO-TICH-HOP.md#việc-tồn-đọng) gồm phím F tại quán, tiếng thật, quyền tài nguyên, lưu bền, giao dịch, tổ đội và hòm GLB. Kiểm đúng điều kiện của DEV-01–05. Những ca này không làm tăng mẫu số 97.
+3. Trước khi trình nghiệm thu, đối chiếu thay đổi sau mốc F, tiêu chí từng giai đoạn, CI, lỗi, hai bản dựng và phục hồi. Theo [quy định](../AGENTS.md) và [luật dự án](../CLAUDE.md). Chỉ publish khi Tuán giao rõ cho lần đó.
+
+## Nhật ký giữ lại để tra cứu
+
+Các đề xuất thử F4, chờ giao GĐ4 và dừng trước nhóm 16 dưới đây thuộc thời điểm cũ. Dùng bảng đầu tệp để chọn việc tiếp.
+
+<details>
+<summary>Nhật ký các lượt tích hợp trước khi kiểm C86</summary>
+
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
 **Lịch sử trước C86.** Bản CX-083 ở `build/Xong-Precision` có 20 súng C và HUD Precision. Kết quả 924/924 thuộc mốc này.
@@ -111,6 +141,11 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 [05.01](demos/GD4-tich-hop-05.01.md) đạt theo CX-043. B mở màn xây. Đặt, xoay và dời bàn đến (4,1), ra vào phòng vẫn đúng. Chặn chồng ô, vượt biên và thiếu vật liệu.
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](TIEN-DO-TICH-HOP.md)**
+
+</details>
+
+<details>
+<summary>Hồ sơ bàn giao cũ và trạng thái đầu kỳ 26–31/12</summary>
 
 **Codex đang làm chính toàn bộ dự án** (Tuán chuyển ngày 26/12/2026 vì Claude hết token). **Phiên mới đọc tệp này trước.** Tệp ghi game đang ở đâu, ai đang giữ việc gì, làm gì tiếp.
 Cập nhật: **31/12/2026, 01:17** (giờ Việt Nam). Làm xong một bước thì sửa tệp này trong cùng PR.
@@ -248,3 +283,5 @@ Trao đổi giữa Tuán và các phiên Claude cũng không có ở đây. Đi�
 31/12 · CX-074 · [AK nhìn ngang](design/GD4/ui15/icon91/ak.png) chờ duyệt. Giữ nguyên hình học, chỉ tham khảo màu. Chưa thay bộ icon trong game.
 31/12 · CX-074 · [20 súng chỉ góc ngang](design/GD4/ui15/icon92/proof.png) đã chốt và tích hợp.
 31/12 · [CX-076](demos/GD4-tich-hop-15.03-Icon95.md) · Dừng phương án sửa 518 mã. Giữ icon gốc các nhóm cũ và bộ súng đã duyệt. Đã khôi phục ảnh cũ, N2 xuất lại từ model gốc. 20 súng và 86 phụ kiện giữ nguyên. Đã rà 538 mã trên PC và hai máy giả lập. [Ảnh chờ duyệt](design/GD4/ui15/restore96/PC96.jpg).
+
+</details>
