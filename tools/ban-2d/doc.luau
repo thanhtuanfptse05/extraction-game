@@ -9,6 +9,8 @@
 --   góc   độ, thuận chiều kim đồng hồ nhìn từ trên xuống, như bản 2D
 --   rộng cao dài   cỡ theo trục của khối; khối nghiêng hay trụ đứng thì là hộp bao, góc 0
 --   chặn  1 nếu CanCollide
+-- Căn cứ có hai bản nhìn giống hệt nhau: lưới trên máy (rbxasset://CuaHam16B) và lưới đã tải lên, bị trình nhập của
+-- Roblox xoay nửa vòng rồi được tools/base16/cloud.luau xoay bù. Góc luôn ghi theo bản đã tải lên.
 
 local function tron(v: number, n: number): number
 	return math.round(v * n) / n
@@ -22,7 +24,11 @@ local function doc(goc: any): { { any } }
 		local s = p.Size
 		local w, cao, l, quay = s.X, s.Y, s.Z, 0
 		if e > 0.9999 then
-			quay = -math.deg(math.atan2(c, i)) % 360
+			quay = -math.deg(math.atan2(c, i))
+			if p:IsA("MeshPart") and string.find(p.MeshId, "^rbxasset://CuaHam") then
+				quay += 180
+			end
+			quay %= 360
 		else
 			w, cao, l =
 				math.abs(a) * s.X + math.abs(b) * s.Y + math.abs(c) * s.Z,

@@ -23,7 +23,7 @@ node tools/ban-2d/thu_ban.js build/Ban-quy-hoach-2D.html <đọc căn cứ> <đ�
 - **Cửa Hầm:** sửa trên bàn, dựng lại bàn rồi chạy `tao_can_cu.py <bàn.html> <đọc.json>`. `kiem_can_cu.py` đối chiếu lại bằng lưới tam giác, không dùng chung cách tính với bước so.
 - **Hồ Marlow:** đổi script trong `tools/map-rework`, chạy `bo-cuc/tomtat.py <tổng.pkl>` rồi `tao_marlow.py <tổng.pkl> <đọc.json>`. Cần `numpy`, `scipy`, `shapely`, `contourpy`.
 
-**Đọc ngay trong Studio (chưa chạy thử):** `doc.luau` chỉ đọc và không gọi API riêng của Lune, nên chạy được bằng Command Bar hay `execute_luau`. Lần đầu dùng thì so với kết quả từ tệp place trước khi tin.
+**Đọc ngay trong Studio:** dán `doc.luau` vào Command Bar hay `execute_luau`, gọi `doc(workspace.BaseMap)`. Đã chạy thử ngày 01/01/2027 với Cửa Hầm: 51.176 khối, 0,19 giây. Chưa thử với Hồ Marlow. Kết quả cả map quá dài để trả về qua `execute_luau`, nên so toàn bộ thì dùng tệp place.
 
 ## Định dạng `docs/design/map-moi/ban-2d/<mã>.json`
 

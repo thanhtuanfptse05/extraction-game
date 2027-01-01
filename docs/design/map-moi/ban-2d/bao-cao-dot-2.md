@@ -21,7 +21,7 @@ Tỉ lệ ghé và dòng người là mô phỏng, không phải số từ ngư�
 - **Vì sao:** tường có hình nhưng không có khối va chạm ở tầng trệt. Bên ngoài vẫn có nền phẳng, nên người chơi đi tiếp được chứ không rơi.
 - **Mức đề xuất:** P2. Người chơi ra khỏi vùng chơi nhưng không mất đồ.
 - **Cách sửa:** thêm khối va chạm trong suốt theo đúng tường đã vẽ. Không đổi hình.
-- **Chắc tới đâu:** đã tra thẳng tệp place, chưa cho nhân vật đi thử trong Studio.
+- **Chắc tới đâu:** đã tra tệp place, rồi quét một khối cỡ người bằng phép va chạm của Studio trên tệp căn cứ cùng bản 16B: cả hai đầu không có gì chặn trong 40 stud, còn hai chỗ đối chứng trong sảnh thì bị chặn. Chưa cho nhân vật chạy thử.
 
 ![Chỗ đi lọt ở đầu tây](bao-cao-can-cu-loi.png)
 
@@ -102,7 +102,7 @@ Chuyến mô phỏng ưu tiên nơi nhiều đồ và ít phải vòng. Chưa t�
 
 Dung sai tạm: 0,1 stud, 0,5 độ, cỡ 0,02 stud. Trên bản sao của mỗi place, mình đã cố ý dời, xoay và xóa món (thêm một món thừa ở Hồ Marlow); bước so bắt được đủ.
 
-Số liệu đọc từ tệp place tải về. Script đọc ngay trong Studio chưa chạy thử vì Studio đang bận việc khác.
+Số liệu đọc từ tệp place tải về. Script đọc đã chạy thử trong Studio với Cửa Hầm: cùng 51.176 khối, 20 món lấy ngẫu nhiên khớp vị trí và cỡ. Góc của căn cứ trên máy lưu khác bản online nửa vòng, dù nhìn giống hệt; script nay tự quy về một kiểu. Chưa chạy thử trong Studio với Hồ Marlow.
 
 Ba điều trong game mà người sửa map nên biết:
 

@@ -126,7 +126,7 @@ Không đụng `src/` và `assets/maps/`.
 
 ## Tiêu chí đạt
 
-- [ ] Cả hai place có bản 2D, lấy 20 món ngẫu nhiên mỗi place đo lại trong Studio, lệch không quá 0,1 stud. *Đã so toàn bộ món với tệp place tải về: Hồ Marlow 7.817/7.817, Cửa Hầm 281/282 (Trạm rửa giày lệch 0,14). Còn phải đo trong Studio đang mở.*
+- [ ] Cả hai place có bản 2D, lấy 20 món ngẫu nhiên mỗi place đo lại trong Studio, lệch không quá 0,1 stud. *Đã so toàn bộ món với tệp place tải về: Hồ Marlow 7.817/7.817, Cửa Hầm 281/282 (Trạm rửa giày lệch 0,14). Trong Studio đang mở: 20 món Cửa Hầm khớp vị trí và cỡ (tệp căn cứ 16B trên máy). Còn phải đo 20 món Hồ Marlow.*
 - [x] Cố ý dời, xoay, xóa một món trên bản sao Studio thì bước So phát hiện đủ cả ba (làm trên bản sao tệp place của cả hai place)
 - [x] Mỗi phép đo có bài kiểm với một mặt bằng nhỏ tính tay được
 - [x] Mỗi cảnh báo bấm vào được, có số đo, có ngưỡng và ghi ngưỡng từ đâu
