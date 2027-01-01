@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáp và mũ · Quân sự tác chiến</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f6f6;--text:#b6c2c4;--lime:#e3f28f}
+body{margin:0;background:#101518;color:var(--ink);font:16px/1.4 "Segoe UI",Arial,sans-serif}
+main{width:min(100%,1740px);margin:auto;padding:clamp(16px,2vw,36px)}
+header,nav,.tag,.row,footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{margin-bottom:22px;flex-wrap:wrap}
+small{color:var(--text);font-size:12px;font-weight:650;letter-spacing:.12em}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,2.45vw,42px);line-height:1.16;letter-spacing:-.035em}
+h2{font-size:clamp(18px,2vw,28px);line-height:1.2}
+button{appearance:none;cursor:pointer;color:inherit;font:inherit;border:0;padding:0}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+nav{padding:4px;gap:2px;background:#232c30;border-radius:8px}
+nav button,.step{background:transparent;border-radius:5px;padding:9px 20px;font-size:14px;font-weight:650;color:#ccdadc}
+nav [aria-pressed=true]{color:#172027;background:var(--lime)}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px clamp(8px,.95vw,18px)}
+.card{background:#222a2f;text-align:left;border-radius:7px;overflow:hidden;display:block;position:relative}
+.card:hover{box-shadow:0 0 0 2px var(--lime)}
+.image{display:block;aspect-ratio:3/4;background-repeat:no-repeat;background-position:var(--x) var(--y,0%);background-size:400% 200%;background-color:#e3dede}
+.s1{background-image:url(bo-1.png)}.s2{background-image:url(bo-2.png)}.s3{background-image:url(bo-3.png)}
+div[data-rear=true] .image,.image.back{--y:100%}
+.tag{color:#c4ced1;gap:7px;justify-content:start;font-size:11px;letter-spacing:.08em;font-weight:700;margin-bottom:2px}
+.tag:before{content:"";background:var(--level);width:15px;height:5px;border-radius:1px}
+.card .row{gap:4px;padding:11px 10px;justify-content:space-between}
+.row b{font-size:clamp(13px,1.02vw,17px);letter-spacing:-.017em}
+em{font:600 12px/1.4 "Segoe UI",Arial;color:#cfdbdb;background:#333d42;border-radius:4px;padding:3px 7px}
+em.heavy{background:#435157;color:#fff}
+footer{color:var(--text);margin-top:18px;font-size:13px;flex-wrap:wrap}
+dialog{background:#182023;border:1px solid #46545a;border-radius:12px;padding:16px;max-height:94dvh;width:max-content;max-width:96vw;color:inherit}
+dialog::backdrop{background:#070b0de6}
+body:has(dialog[open]){overflow:hidden}
+.step{width:40px;height:40px;padding:0;background:#2f3c41;font-size:22px}
+.step:hover{background:#455659}
+#figures{display:grid;grid-auto-flow:column;gap:10px;justify-content:center}
+figure{margin:0;width:min(21vw,44vh,398px)}
+figure .image{border-radius:6px}
+figcaption{font-size:14px;margin:10px 0 6px;color:#e5ebed;font-weight:650}
+.side{display:flex;gap:5px}
+p{font-size:15px;max-width:750px;padding-top:14px;color:#d5dfe1}
+@media(max-width:1190px){#cards{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:800px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+ .card .row{padding:8px;flex-wrap:wrap}.row b{font-size:14px}
+ header{margin-bottom:14px}nav{width:100%}nav button{flex:1}
+ #figures{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+ figure{width:100%}dialog{width:min(94vw,510px);padding:10px}
+ .step{width:32px;height:36px}figcaption{font-size:12px}
+}
+@media(max-width:450px){.card .row{flex-direction:column;align-items:start}.tag{font-size:11px;padding:3px 6px}dialog .row{gap:4px}small{font-size:10px}}
+.card .tag{padding:0}
+@media print{nav,footer{display:none}body{print-color-adjust:exact}#cards{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>EXTRACTION GAME　 /　 07 CẤP　 ·　 12 BỘ</small><h1>Giáp và mũ quân sự tác chiến</h1></div>
+<nav aria-label="Góc nhìn"><button aria-pressed="true">Mặt trước</button><button aria-pressed="false">Sau lưng</button></nav></header>
+<div id="cards"></div>
+<footer><span>Chọn một bộ để so hai góc nhìn và các biến thể cùng cấp.</span><span>Bản vẽ chờ duyệt</span></footer>
+</main>
+<dialog aria-labelledby="grade"><div class="row"><div><small id="code"></small><h2 id="grade"></h2></div>
+<div class="side"><button class="step" aria-label="Cấp trước">←</button><button class="step" aria-label="Cấp sau">→</button><button class="step" aria-label="Đóng">×</button></div></div>
+<div id="figures"></div><p id="note"></p></dialog>
+<script>
+const names=[["Tân binh","Mũ thép ô liu và tấm giáp dập hai gân ngang.","white"],["Trinh sát rừng","Đai chéo, khóa đồng và bộ đàm. Hai đai bắt chéo sau lưng.","#5BBF62"],["Bộ binh sa mạc","Kính hổ phách và hai khe trên giáp cát. Bản nặng thêm hai lớp vai, giáp hàm và cổ cao.","#4C9BF0"],["Lính thủy đánh bộ","Tấm bát giác xanh thép giữa hai đai dọc. Bản nặng có ốp vai hai lớp và mảng xanh xám.","#A66BF0"],["Người nhái","Kính xanh ngọc, van tròn và hai ống ôm sườn. Bản nặng có ba lớp vai viền xanh nhạt.","#F5C518"],["Chống khủng bố","Tấm thép xẻ khe và chốt kéo đỏ. Bản nặng có mặt nạ cứng và giáp vai kép.","#FF3B3B"],["Đặc chủng","Kính vàng và tấm carbon viền đồng. Bản nặng có ba lớp vai, giáp hàm và cổ đen cao.","linear-gradient(90deg,#FF3B3B,#FF8A2A,#F5C518,#5BBF62,#4C9BF0,#A66BF0)"]];
+const cards=document.querySelector('#cards'), modal=document.querySelector('dialog');
+const looks=Array.from({length:12},(_,i)=>({i,t:i<2?i+1:2+Math.floor(i/2),weight:i<2?'':i%2?'Nặng':'Nhẹ'}));
+const fig=(i,back=false)=>'<span role="img" aria-label="'+(back?'Sau lưng':'Mặt trước')+' GT'+(i+1)+' và MU'+(i+1)+'" class="image s'+(1+Math.floor(i/4))+(back?' back':'')+'" style="--x:'+((i%4)*100/3)+'%"></span>';
+let tier=1;
+for(const {i,t,weight} of looks){
+ const card=document.createElement('button');
+ card.className='card';
+ card.style.setProperty('--level',names[t-1][2]);
+ card.innerHTML=fig(i)+'<span class="row"><span><span class="tag">CẤP '+t+'</span><b>'+names[t-1][0]+'</b></span>'+(weight?'<em class="'+(i%2?'heavy':'')+'">'+weight+'</em>':'')+'</span>';
+ card.onclick=()=>openTier(t);
+ cards.append(card);
+}
+const buttons=document.querySelectorAll('nav button');
+buttons.forEach((button,i)=>button.onclick=()=>{
+ cards.dataset.rear=String(i===1);
+ buttons.forEach(other=>other.setAttribute('aria-pressed',String(button===other)));
+ cards.querySelectorAll('.image').forEach((image,k)=>image.setAttribute('aria-label',button.textContent+' GT'+(k+1)+' và MU'+(k+1)));
+});
+function openTier(t){
+ tier=(t+6)%7+1;
+ const choices=looks.filter(m=>m.t===tier);
+ document.querySelector('#grade').textContent=names[tier-1][0];
+ document.querySelector('#code').textContent='CẤP '+tier;
+ document.querySelector('#note').textContent=names[tier-1][1];
+ document.querySelector('#figures').innerHTML=choices.map(({i,weight})=>[false,true].map(back=>'<figure><figcaption>'+(weight?weight+' · ':'')+(back?'Sau lưng':'Mặt trước')+'</figcaption>'+fig(i,back)+'<small>GT'+(i+1)+'　/　MU'+(i+1)+'</small></figure>').join('')).join('');
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+const [prev,next,closeDialog]=document.querySelectorAll('.step');
+prev.onclick=()=>openTier(tier-1);
+next.onclick=()=>openTier(tier+1);
+closeDialog.onclick=()=>modal.close();
+modal.onkeydown=e=>{if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()};
+modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}};
+</script>
+</body>
+</html>

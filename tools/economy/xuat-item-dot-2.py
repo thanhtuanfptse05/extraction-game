@@ -201,8 +201,8 @@ def main():
         else:
             kind = target
             variant, weight, durability = fields[:3]
-            model = f"gear_{kind}_t{rank}"
-            item_id = f"gear_{kind}_{code.lower()}" if variant == "Nặng" else model
+            item_id = f"gear_{kind}_{code.lower()}" if variant == "Nặng" else f"gear_{kind}_t{rank}"
+            model = item_id
             extra = f"durability = {durability}"
         weight = weight.replace(",", ".")
         code_map[code] = item_id

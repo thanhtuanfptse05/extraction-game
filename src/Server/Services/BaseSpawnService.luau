@@ -25,6 +25,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local DataService = require(script.Parent.DataService)
+local PlayerAppearance = require(script.Parent.PlayerAppearance)
 
 local BaseSpawnService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
@@ -82,7 +83,7 @@ local function spawn(player: Player)
 	end
 	local cframe, where = placeFor(player, point)
 	local ok, err = pcall(function()
-		player:LoadCharacterAsync()
+		PlayerAppearance.spawn(player)
 	end)
 	if not ok then
 		Log.warn(`{player.Name}: không sinh được nhân vật ở căn cứ: {err}`)
