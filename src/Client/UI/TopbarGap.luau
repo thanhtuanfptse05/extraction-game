@@ -46,7 +46,7 @@ function TopbarGap.avoid(label: TextLabel)
 		local want = 0
 		-- Gốc tọa độ nằm ngay dưới thanh trên của Roblox, nên chỉ nhãn có y âm mới có thể bị che.
 		if
-			screen.ScreenInsets == Enum.ScreenInsets.DeviceSafeInsets
+			screen.ScreenInsets ~= Enum.ScreenInsets.CoreUISafeInsets
 			and free.Width > 0
 			and scale > 0
 			and label.AbsolutePosition.Y < 0
