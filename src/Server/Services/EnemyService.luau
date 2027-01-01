@@ -1,13 +1,13 @@
 --!strict
--- Kẻ địch (bản giao phần 4, D-008; kế hoạch A5): một loại lính cầm súng, một loại quái hoang cắn.
+-- Kẻ địch (bản giao phần 4, D-008; kế hoạch A5): lính cầm súng và năm con quái (GĐ5.6).
 --   * Vùng nhìn giới hạn (50 stud, nón 90°, bị vật cản che); ban đêm lính nhìn ngắn đi, quái không.
 --   * Nghe tiếng súng của người chơi trong bán kính độ ồn của khẩu súng (GunDef.noise, D-022; thiếu thì
 --     Config.hearRange): đi tới gần chỗ phát ra, lệch tới 10 stud. Không nghe bước chân.
 --   * Chưa thấy ai: lính đi tuần quanh chỗ đứng, quái lang thang quanh chỗ của nó.
---   * Thấy người chơi: quái lao vào cắn; lính đứng giữ chỗ, gọi đồng bọn trong 30 stud, rồi bắn.
+--   * Thấy người chơi: quái đánh theo cách riêng của từng con (MonsterBrain); lính đứng giữ chỗ, gọi đồng bọn trong 30 stud, rồi bắn.
 --   * Mất dấu 8 giây thì quay về. Không hồi sinh. Chết để lại xác (lục ở A6).
 --   * Lính không hết đạn (câu hỏi 5). Lính và quái không đánh nhau (chừa khung ở CombatService.canDamage).
--- Khối xám tạm: rig R15 một màu. Thông số: Data/Enemies (từng loại), Config/Enemies (hành vi).
+-- Khối tạm: lính là rig R15 một màu, quái là khối bốn chân (MonsterRig). Thông số: Data/Enemies (từng loại), Config/Enemies (hành vi).
 -- GĐ1.2 (D-019), D-104: mỗi người lính bốc một bộ giáp và đạn lúc sinh ra (Config.soldierOutfits), cấp càng cao
 -- càng hiếm, ở trại nào cũng vậy. D-105: chết thì mỗi món đang mang (súng, đạn, giáp đã mòn, đồ y tế, đồ ăn) còn
 -- lại trong xác theo tỷ lệ Config.corpseKeep; đồ bán trong balo của xác bốc theo bảng loot của Data/Enemies.
@@ -19,9 +19,9 @@ local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Enemies)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
 local EnemySense = require(ReplicatedStorage.Shared.Util.EnemySense)
@@ -36,6 +36,8 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local LootRoll = require(ReplicatedStorage.Shared.Util.LootRoll)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local MonsterConfig = require(ReplicatedStorage.Shared.Config.Monsters)
+local MonsterTactics = require(ReplicatedStorage.Shared.Util.MonsterTactics)
 local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
 local SoldierGear = require(ReplicatedStorage.Shared.Util.SoldierGear)
 local VisionMath = require(ReplicatedStorage.Shared.Util.VisionMath)
@@ -44,10 +46,10 @@ local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local DeathCase = require(script.Parent.DeathCase)
 local MapService = require(script.Parent.MapService)
+local MonsterBrain = require(script.Parent.MonsterBrain)
+local MonsterRig = require(script.Parent.MonsterRig)
 local Rig = require(script.Parent.Rig)
 local WeaponService = require(script.Parent.WeaponService)
-
-type Mode = "idle" | "investigate" | "combat" | "return"
 
 type Brain = {
 	model: Model,
@@ -55,7 +57,7 @@ type Brain = {
 	root: BasePart,
 	def: Types.EnemyDef,
 	home: Vector3,
-	mode: Mode,
+	mode: MonsterBrain.Mode,
 	modeSince: number, -- os.clock lúc bắt đầu đi tới chỗ nghe tiếng động hay đi về (Config.walkTimeout)
 	target: Model?,
 	lastSeen: number,
@@ -76,7 +78,7 @@ type Brain = {
 	ground: Vector3?, -- chỗ đứng hẳn trên sàn gần nhất
 	highSince: number?, -- đang ở trên đồ vật từ lúc này
 	asleep: boolean, -- đang ngủ vì mọi người chơi ở xa (gốc bị neo, không nghĩ)
-	-- GĐ5.1 (CX-024): chiến thuật nấp, bọc sườn, phản ứng bắn tỉa và húc thẳng của Heo bọc giáp.
+	-- GĐ5.1 (CX-024): chiến thuật nấp, bọc sườn, phản ứng bắn tỉa.
 	alertSent: EnemyTactics.AlertState,
 	squadRole: EnemyTactics.SquadRole,
 	flankSide: number, -- -1 hoặc +1
@@ -89,7 +91,7 @@ type Brain = {
 	coverCheckedAt: number,
 	sniperFocusUntil: number,
 	lastCharge: number,
-	chargingUntil: number,
+	mind: MonsterBrain.Mind?, -- quái: trạng thái của cách đánh riêng (MonsterBrain)
 }
 
 export type HazardKind = "smoke" | "fire" | "frag"
@@ -170,14 +172,16 @@ local function syncAlert(brain: Brain)
 	end
 end
 
--- Tốc độ chạy hay đi bộ, nhân hệ số trạng thái xấu (gãy xương, StatusService đặt) và nhịp húc của Heo bọc giáp.
+-- Nhân hệ số trạng thái xấu (gãy xương, StatusService đặt).
+local function slowed(model: Model, speed: number): number
+	local mul = model:GetAttribute(Attributes.StatusSpeedMul)
+	return speed * (if type(mul) == "number" and mul > 0 then mul else 1)
+end
+
+-- Tốc độ chạy hay đi bộ lúc này.
 local function speedOf(brain: Brain, run: boolean): number
-	local mul = brain.model:GetAttribute(Attributes.StatusSpeedMul)
-	local base = if run then brain.def.runSpeed else brain.def.walkSpeed
-	if run and os.clock() < brain.chargingUntil and brain.def.chargeSpeedMul then
-		base *= brain.def.chargeSpeedMul
-	end
-	return base * (if type(mul) == "number" and mul > 0 then mul else 1)
+	local base = if run then brain.def.runSpeed * MonsterBrain.speedMul(brain) else brain.def.walkSpeed
+	return slowed(brain.model, base)
 end
 
 -- Tia chỉ tính vật cứng của map.
@@ -349,7 +353,7 @@ local function canSee(brain: Brain, target: Model, now: number?): boolean
 	end
 	local clockNow = now or os.clock()
 	local range = brain.def.visionRange * brain.rangeMul
-	local angle = brain.def.visionAngle * brain.angleMul
+	local angle = math.min(360, brain.def.visionAngle * brain.angleMul)
 	-- Đang phản ứng khi bị bắn tỉa từ ngoài tầm nhìn: tạm mở tầm nhìn về hướng bắn để bắn trả nếu thấy (CX-024).
 	if clockNow < brain.sniperFocusUntil and brain.target == target then
 		range = math.max(range, 120)
@@ -491,22 +495,6 @@ local function callAllies(caller: Brain, target: Model, position: Vector3, now: 
 	end
 end
 
--- Thú đầu đàn (alpha) gọi bầy quái gần đó (30 stud, TẠM) cùng lao vào chiến đấu (CX-024).
-local function callPack(caller: Brain, target: Model, position: Vector3, now: number)
-	local packRange = caller.def.callPackRange
-	if packRange == nil or packRange <= 0 then
-		return
-	end
-	for _, other in brains do
-		if other == caller or other.def.kind ~= "monster" or other.mode == "combat" then
-			continue
-		end
-		if (other.root.Position - caller.root.Position).Magnitude <= packRange then
-			enterCombat(other, target, position, now)
-		end
-	end
-end
-
 local function assignSquadRoles(target: Model)
 	local squad: { Brain } = {}
 	for _, b in brains do
@@ -535,6 +523,7 @@ local function assignSquadRoles(target: Model)
 end
 
 local function goHome(brain: Brain)
+	MonsterBrain.calm(brain)
 	brain.mode = "return"
 	brain.modeSince = os.clock()
 	brain.target = nil
@@ -605,9 +594,11 @@ end
 
 local function think(brain: Brain, now: number)
 	if (brain.model:GetAttribute("StunUntil") or 0) > now then
+		MonsterBrain.stunned(brain, true)
 		brain.humanoid:MoveTo(brain.root.Position)
 		return
 	end
+	MonsterBrain.stunned(brain, false)
 	keepLow(brain, now)
 	-- Server giữ quyền điều khiển kẻ địch (chạy thử MAP08: lính kẹt tường đang do máy người chơi điều khiển; gắn
 	-- giáp hay đổi khớp có thể trả quyền về tự động).
@@ -617,7 +608,7 @@ local function think(brain: Brain, now: number)
 
 	-- Ưu tiên thoát khỏi vùng lửa / lựu đạn nổ rơi gần chân (CX-024).
 	local escapePos = checkHazardEscape(brain)
-	if escapePos then
+	if escapePos and not MonsterBrain.busy(brain) then
 		setGoal(brain, escapePos, true)
 		follow(brain)
 		return
@@ -646,7 +637,9 @@ local function think(brain: Brain, now: number)
 		for _, character in playerTargets() do
 			if canSee(brain, character, now) then
 				local d = (character:GetPivot().Position - brain.root.Position).Magnitude
-				table.insert(candidates, { id = character, dist = d, isPlayer = true })
+				if MonsterBrain.notices(brain, d, now) then
+					table.insert(candidates, { id = character, dist = d, isPlayer = true })
+				end
 			end
 		end
 		-- Lính & Quái đánh nhau hạn chế ở cự ly gần (factionAggroRange) khi không thấy người chơi.
@@ -676,7 +669,7 @@ local function think(brain: Brain, now: number)
 				callAllies(brain, seen, position, now)
 				assignSquadRoles(seen)
 			elseif brain.def.kind == "monster" then
-				callPack(brain, seen, position, now)
+				MonsterBrain.rouse(brain, seen, position, now)
 			end
 		end
 	end
@@ -693,48 +686,13 @@ local function think(brain: Brain, now: number)
 		end
 		local targetPos = target:GetPivot().Position
 		if brain.def.kind == "monster" then
-			local chasePoint = if seen then targetPos else brain.lastSeenPos or targetPos
-			local distance = (flat(targetPos) - flat(brain.root.Position)).Magnitude
-			-- Heo rừng bọc giáp: lao húc thẳng ở cự ly 12–18 stud (CX-024).
-			local cr = brain.def.chargeRange
-			if
-				seen
-				and cr
-				and EnemyTactics.canCharge(
-					distance,
-					cr.min,
-					cr.max,
-					now,
-					brain.lastCharge,
-					brain.def.chargeCooldown or 6
-				)
-			then
-				brain.lastCharge = now
-				brain.chargingUntil = now + 1.5
-				brain.humanoid.WalkSpeed = speedOf(brain, true)
-				brain.humanoid:MoveTo(targetPos)
-			elseif seen and distance <= brain.def.attackRange * 2 then
-				brain.humanoid.WalkSpeed = speedOf(brain, true)
-				brain.goal = nil
-				brain.pathToken += 1
-				brain.humanoid:MoveTo(chasePoint)
-			else
-				chase(brain, chasePoint)
-			end
-			if seen and distance <= brain.def.attackRange then
-				if now - brain.lastAttack >= (brain.def.attackCooldown or 1) then
-					brain.lastAttack = now
-					CombatService.strike({
-						target = target,
-						source = brain.model,
-						baseDamage = brain.def.damage or 0,
-						penTier = brain.def.penTier or CombatConfig.monsterPenTier,
-						zone = "body" :: Types.HitZone,
-						weapon = brain.def.id,
-						statusTraits = brain.def.statusTraits,
-					})
-				end
-			end
+			MonsterBrain.think(
+				brain,
+				target,
+				if seen then targetPos else brain.lastSeenPos or targetPos,
+				seen ~= nil,
+				now
+			)
 			return
 		end
 
@@ -845,12 +803,16 @@ local function think(brain: Brain, now: number)
 		if tired or follow(brain) then
 			brain.mode = "idle"
 			syncAlert(brain)
+			MonsterBrain.settle(brain)
 			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
 		end
 		return
 	end
 
-	-- Đi tuần hoặc lang thang: đứng nghỉ, rồi đi tới một điểm gần chỗ của mình.
+	-- Đi tuần hoặc lang thang: đứng nghỉ, rồi đi tới một điểm gần chỗ của mình. Linh miêu thì nằm yên trong bụi.
+	if MonsterBrain.stays(brain) then
+		return
+	end
 	if brain.goal then
 		if follow(brain) then
 			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
@@ -867,7 +829,7 @@ local function onShot(position: Vector3, shooter: Model?, noise: number?)
 	end
 	local now = os.clock()
 	for _, brain in brains do
-		if brain.mode == "combat" then
+		if brain.mode == "combat" or MonsterBrain.stays(brain) then
 			continue
 		end
 		local dx, dz = position.X - brain.root.Position.X, position.Z - brain.root.Position.Z
@@ -928,6 +890,7 @@ local function makeCase(brain: Brain)
 		return
 	end
 	brains[model] = nil
+	MonsterBrain.died(brain, os.clock())
 	local at = groundAt(brain.root.Position)
 	local forward = flat(model:GetPivot().LookVector)
 	local pose = if forward.Magnitude > 0.1 then CFrame.lookAt(at, at + forward) else CFrame.new(at)
@@ -940,11 +903,44 @@ local function makeCase(brain: Brain)
 	CollectionService:AddTag(case, "Container")
 end
 
-local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
+-- Bụi gần chỗ này nhất để linh miêu nấp; không có thì nấp tại chỗ. Bụi có va chạm thì đứng sát cạnh.
+local bushes: { Vector3 } = {}
+local function bushNear(position: Vector3): Vector3
+	local best, bestDist = position, MonsterConfig.bushSearch
+	for _, at in bushes do
+		local gap = (flat(at) - flat(position)).Magnitude
+		if gap < bestDist then
+			best, bestDist = at, gap
+		end
+	end
+	return best
+end
+
+-- Bụi cây của map dựng sẵn (mesh bush_a, bush_b), chỉ lấy bụi mọc trên mặt đi được.
+local function findBushes()
+	table.clear(bushes)
+	local floorY = RaidMap.get().floorY
+	for _, root in MapRay.folders() do
+		for _, item in root:GetDescendants() do
+			if item:IsA("BasePart") and string.match(item.Name, "^bush_") then
+				local at = item.Position
+				if math.abs(at.Y - item.Size.Y / 2 - floorY) < 1 then
+					local beside = if item.CanCollide then math.max(item.Size.X, item.Size.Z) / 2 + 1.5 else 0
+					table.insert(bushes, Vector3.new(at.X + beside, 0, at.Z))
+				end
+			end
+		end
+	end
+end
+
+local function spawnEnemy(def: Types.EnemyDef, position: Vector3, pack: MonsterBrain.Pack?)
 	local color = def.bodyColor or { 120, 120, 120 }
 	local facing = random:NextNumber() * math.pi * 2
 	local cframe = CFrame.new(position + Vector3.new(0, 3, 0)) * CFrame.Angles(0, facing, 0)
-	local model = Rig.make(def.id, Color3.fromRGB(color[1], color[2], color[3]), def.scale, cframe)
+	local paint = Color3.fromRGB(color[1], color[2], color[3])
+	local model = if def.kind == "monster"
+		then MonsterRig.make(def, paint, cframe)
+		else Rig.make(def.id, paint, def.scale, cframe)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if humanoid == nil or root == nil or not root:IsA("BasePart") then
@@ -959,7 +955,7 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 	model:SetAttribute(Attributes.EnemyAlert, "idle")
 	local rewardTier = def.rewardTier or "normal"
 	model:SetAttribute(Attributes.RewardTier, rewardTier)
-	model:SetAttribute(Attributes.RewardXp, EnemyTactics.rewardXp(rewardTier, Config.rewardXp))
+	model:SetAttribute(Attributes.RewardXp, def.rewardXp or EnemyTactics.rewardXp(rewardTier, Config.rewardXp))
 	if def.isBoss then
 		model:SetAttribute(Attributes.IsBoss, true)
 	end
@@ -1024,8 +1020,9 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 		coverCheckedAt = -math.huge,
 		sniperFocusUntil = 0,
 		lastCharge = -math.huge,
-		chargingUntil = 0,
+		mind = if def.kind == "monster" then MonsterBrain.newMind(pack) else nil,
 	}
+	MonsterBrain.settle(brains[model])
 	model:SetAttribute("VisionRangeMul", brains[model].rangeMul)
 	model:SetAttribute("VisionAngleMul", brains[model].angleMul)
 	humanoid.Died:Connect(function()
@@ -1037,22 +1034,45 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3)
 end
 
 -- Chỗ địch chưa sinh kẻ địch (chờ người chơi tới gần).
-type Pending = { def: Types.EnemyDef, position: Vector3 }
+type Pending = { def: Types.EnemyDef, position: Vector3, pack: MonsterBrain.Pack? }
 local pending: { Pending } = {}
 
-local function pickMonsterDef(): Types.EnemyDef
-	local total = 0
-	for _, entry in Config.monsterWeights do
-		total += entry.weight
+-- Chỗ quái của trận này: mỗi chỗ một loại (Config/Monsters.decks), mỗi con một chỗ đứng. Trả về số con.
+type Lair = { key: string, points: { Vector3 } }
+local function placeMonsters(lairs: { [string]: Lair }): number
+	local spots: { MonsterTactics.Spot } = {}
+	for name, lair in lairs do
+		table.insert(spots, { key = lair.key, name = name, size = #lair.points })
 	end
-	local left = rand() * total
-	for _, entry in Config.monsterWeights do
-		left -= entry.weight
-		if left < 0 then
-			return Enemies.byId[entry.enemy]
+	local made = 0
+	local looked = false
+	local summary: { string } = {}
+	for name, ids in MonsterTactics.deal(spots, MonsterConfig.decks, "forest", randInt) do
+		local lair = lairs[name]
+		local pack: MonsterBrain.Pack = {
+			total = #ids,
+			left = #ids,
+			den = if lair.key == "den" then lair.points[1] else nil,
+		}
+		for index, id in ids do
+			local position = lair.points[index]
+			if id == Enemies.lynx then
+				if not looked then
+					looked = true
+					findBushes()
+				end
+				position = bushNear(position)
+			end
+			table.insert(pending, { def = Enemies.byId[id], position = position, pack = pack })
+			made += 1
+		end
+		if #ids > 0 then
+			table.insert(summary, `{name} {#ids} {ids[1]}`)
 		end
 	end
-	return Enemies.byId[Enemies.monster]
+	table.sort(summary)
+	Log.info(`Quái: {table.concat(summary, ", ")}`)
+	return made
 end
 
 local function spawnAll(map: Folder)
@@ -1062,7 +1082,8 @@ local function spawnAll(map: Folder)
 	table.clear(brains)
 	table.clear(pending)
 	table.clear(hazards)
-	local soldiers, monsters = 0, 0
+	local soldiers = 0
+	local lairs: { [string]: Lair } = {}
 	local worn: { [string]: number } = {} -- giáp thân đã bốc, chỉ để ghi log
 	for _, item in map:GetDescendants() do
 		if not item:IsA("BasePart") then
@@ -1082,18 +1103,26 @@ local function spawnAll(map: Folder)
 			local armor = outfit.armor or "không giáp"
 			worn[armor] = (worn[armor] or 0) + 1
 		elseif item.Name == "MonsterSpot" then
+			-- Map thử xám: vài chỗ đứng quanh mỗi dấu.
+			local points: { Vector3 } = {}
 			for i = 1, Config.monstersPerSpot do
 				local angle = (i / Config.monstersPerSpot) * math.pi * 2
-				local offset = Vector3.new(math.cos(angle) * 3, 0, math.sin(angle) * 3)
-				table.insert(pending, { def = pickMonsterDef(), position = position + offset })
-				monsters += 1
+				table.insert(points, position + Vector3.new(math.cos(angle) * 3, 0, math.sin(angle) * 3))
 			end
+			lairs[`M{item:GetAttribute("index")}`] = { key = "forest", points = points }
 		elseif item.Name == "MonsterAt" then
-			-- Điểm địch theo tọa độ: mỗi điểm đánh dấu một con quái.
-			table.insert(pending, { def = pickMonsterDef(), position = position })
-			monsters += 1
+			-- Điểm địch theo tọa độ: mỗi dấu một chỗ đứng, các dấu cùng `site` là một bầy.
+			local name, key = item:GetAttribute("site"), item:GetAttribute("key")
+			local site = if type(name) == "string" then name else `{position.X},{position.Z}`
+			local lair = lairs[site]
+			if lair == nil then
+				lair = { key = if type(key) == "string" then key else "forest", points = {} }
+				lairs[site] = lair
+			end
+			table.insert(lair.points, position)
 		end
 	end
+	local monsters = placeMonsters(lairs)
 	local counts: { string } = {}
 	for _, outfit in Config.soldierOutfits do
 		local armor = outfit.armor or "không giáp"
@@ -1126,7 +1155,7 @@ local function wakeSpots(points: { { x: number, z: number } })
 			table.remove(pending, index)
 			-- Một con dựng lỗi không được làm dừng vòng nghĩ của mọi con khác.
 			local ok, err = pcall(function()
-				spawnEnemy(spot.def, spot.position)
+				spawnEnemy(spot.def, spot.position, spot.pack)
 			end)
 			if not ok then
 				Log.warn(`EnemyService: không dựng được {spot.def.id}: {err}`)
@@ -1158,6 +1187,33 @@ function EnemyService.explosion(pos: Vector3, source: Model?, radius: number)
 end
 
 function EnemyService:Init()
+	MonsterBrain.setHost({
+		all = function(): { MonsterBrain.Body }
+			local list: { MonsterBrain.Body } = {}
+			for _, brain in brains do
+				if brain.mind then
+					table.insert(list, brain :: any)
+				end
+			end
+			return list
+		end,
+		chase = function(body: MonsterBrain.Body, position: Vector3)
+			chase(body :: any, position)
+		end,
+		hold = function(body: MonsterBrain.Body)
+			stop(body :: any)
+		end,
+		goHome = function(body: MonsterBrain.Body)
+			goHome(body :: any)
+		end,
+		alert = function(body: MonsterBrain.Body, target: Model, position: Vector3, seenAt: number)
+			enterCombat(body :: any, target, position, seenAt)
+		end,
+		speed = function(body: MonsterBrain.Body, speed: number): number
+			return slowed(body.model, speed)
+		end,
+		solid = solidParams,
+	})
 	MapService.onRaid(function(_, map: Folder)
 		spawnAll(map)
 	end)
@@ -1174,6 +1230,7 @@ function EnemyService:Start()
 		local now = os.clock()
 		local sourcePos = source:GetPivot().Position
 		local wasCombat = brain.mode == "combat"
+		MonsterBrain.hurt(brain, now)
 		enterCombat(brain, source, sourcePos, now)
 		brain.sniperFocusUntil = now + Config.sniperFocusTime
 		if brain.def.kind == "soldier" then
@@ -1190,7 +1247,22 @@ function EnemyService:Start()
 				setGoal(brain, cover, true)
 			end
 		elseif brain.def.kind == "monster" and not wasCombat then
-			callPack(brain, source, sourcePos, now)
+			MonsterBrain.rouse(brain, source, sourcePos, now)
+		end
+	end)
+	CombatService.onHit(function(info: Types.HitInfo)
+		local brain = brains[info.target]
+		if brain and info.zone == "head" then
+			MonsterBrain.headshot(brain, os.clock())
+		end
+	end)
+	-- Động tác của quái (lao, báo trước, tát) chạy mỗi khung hình để chỗ chạm đúng với quãng vừa chạy.
+	RunService.Heartbeat:Connect(function(dt: number)
+		local now = os.clock()
+		for _, brain in brains do
+			if MonsterBrain.busy(brain) and CombatService.isTargetable(brain.model) then
+				MonsterBrain.step(brain, dt, now)
+			end
 		end
 	end)
 	CombatService.onKilled(function(model: Model)

@@ -84,14 +84,46 @@ local list: { Types.LootTable } = {
 			{ item = "item_old_watch", weight = 1, min = 1, max = 1 },
 		},
 	},
+	-- D-009: xác quái có thịt, da, xương, răng, mỗi con hay ra một kiểu (GĐ5.6, TẠM cả năm bảng).
 	{
-		-- D-009: xác quái có thịt, da, xương, răng (TẠM).
-		id = "loot_monster_corpse",
+		id = "loot_monster_wolf",
 		rolls = { min = 1, max = 2 },
 		entries = {
 			{ item = "item_meat", weight = 3, min = 1, max = 1 },
 			{ item = "item_hide", weight = 2, min = 1, max = 1 },
 			{ item = "item_bone", weight = 2, min = 1, max = 1 },
+		},
+	},
+	{
+		id = "loot_monster_boar",
+		rolls = { min = 2, max = 3 },
+		entries = {
+			{ item = "item_meat", weight = 5, min = 1, max = 1 },
+			{ item = "item_hide", weight = 2, min = 1, max = 1 },
+		},
+	},
+	{
+		id = "loot_monster_lynx",
+		rolls = { min = 1, max = 2 },
+		entries = {
+			{ item = "item_hide", weight = 1, min = 1, max = 1 },
+			{ item = "item_teeth", weight = 1, min = 1, max = 1 },
+		},
+	},
+	{
+		-- Gấu: đủ cả bốn món, có khi thêm một.
+		id = "loot_monster_bear",
+		rolls = { min = 0, max = 1 },
+		guaranteed = {
+			{ item = "item_meat", count = 1 },
+			{ item = "item_hide", count = 1 },
+			{ item = "item_bone", count = 1 },
+			{ item = "item_teeth", count = 1 },
+		},
+		entries = {
+			{ item = "item_meat", weight = 2, min = 1, max = 1 },
+			{ item = "item_hide", weight = 1, min = 1, max = 1 },
+			{ item = "item_bone", weight = 1, min = 1, max = 1 },
 			{ item = "item_teeth", weight = 1, min = 1, max = 1 },
 		},
 	},
@@ -108,14 +140,13 @@ local list: { Types.LootTable } = {
 		},
 	},
 	{
-		-- Tầng đầu đàn: xác thú săn đầu đàn (TẠM, CX-024).
-		id = "loot_monster_alpha_corpse",
+		-- Sói đầu đàn: da, răng, hiếm khi có nhẫn vàng.
+		id = "loot_monster_alpha",
 		rolls = { min = 2, max = 3 },
 		entries = {
-			{ item = "item_hide", weight = 3, min = 1, max = 1 },
-			{ item = "item_teeth", weight = 3, min = 1, max = 1 },
+			{ item = "item_hide", weight = 6, min = 1, max = 1 },
+			{ item = "item_teeth", weight = 6, min = 1, max = 1 },
 			{ item = "item_gold_ring", weight = 1, min = 1, max = 1 },
-			{ item = "item_meat", weight = 2, min = 1, max = 1 },
 		},
 	},
 	{

@@ -65,7 +65,7 @@ return function(t)
 	end)
 
 	t.test("bốc đồ: balo của xác chỉ ra đồ để bán (D-105)", function()
-		for _, id in { "loot_soldier_corpse", "loot_monster_corpse" } do
+		for _, id in { "loot_soldier_corpse", "loot_monster_wolf" } do
 			local loot = LootTables.byId[id]
 			t.ok(loot.rolls.min >= 1, id)
 			t.eq(loot.guaranteed, nil)

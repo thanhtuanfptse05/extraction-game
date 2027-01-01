@@ -16,7 +16,7 @@ return table.freeze({
 	patrolRadius = 14, -- lính đi tuần quanh chỗ đứng
 	idlePause = { min = 2, max = 5 }, -- đứng nghỉ giữa hai lần đi
 	eyeHeight = 1.5,
-	monstersPerSpot = 2,
+	monstersPerSpot = 2, -- map thử xám: số chỗ đứng quanh mỗi dấu quái (loại quái theo Config/Monsters.decks.forest)
 	soldierFaceTime = 0.6, -- lính quay về phía mục tiêu trước khi bắn
 	-- Mỗi con nhìn lệch đôi chút so với số gốc trong Data/Enemies (Tuán chọn 16/12; chi tiết từng con làm sau).
 	-- 0.1 = tầm nhìn và góc nhìn mỗi con nhân ngẫu nhiên trong khoảng 0,9 đến 1,1 lúc sinh ra.
@@ -47,13 +47,6 @@ return table.freeze({
 		normal = 40, -- TẠM
 		elite = 90, -- TẠM
 		boss = 250, -- TẠM (khung chờ Trùm thiết kế sau)
-	},
-
-	-- Phân bổ tạm 3 kiểu Quái tại điểm quái (TẠM, CX-024: cân bằng lại theo từng khu map sau).
-	monsterWeights = {
-		{ weight = 60, enemy = "enemy_monster_basic" },
-		{ weight = 28, enemy = "enemy_monster_boar" },
-		{ weight = 12, enemy = "enemy_monster_alpha" },
 	},
 
 	-- Tỷ lệ tạm lính cấp 1 xuất hiện dưới vai Lính Trinh sát SMG bọc sườn (TẠM, CX-024).

@@ -27,6 +27,7 @@ local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Shove = require(ReplicatedStorage.Shared.Util.Shove)
 local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
 local Survival = require(ReplicatedStorage.Shared.Util.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
@@ -257,21 +258,6 @@ local function toggleCrouch()
 	end
 end
 
--- Quãng lăn được trước khi chạm vật chắn. Lực lăn rất lớn: cứ đẩy tiếp khi đã chạm thì người trườn lên vật (Tuán 25/12).
--- Quét một khối bằng thân, từ mức bước qua được (Config.ground.step) tới đỉnh khối gốc.
-local function clearAhead(humanoid: Humanoid, root: BasePart, direction: Vector3): number
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { root.Parent :: Instance }
-	params.RespectCanCollide = true
-	local bottom = -root.Size.Y / 2 - humanoid.HipHeight + Config.ground.step
-	local top = root.Size.Y / 2
-	local size = Vector3.new(1.9, math.max(0.5, top - bottom), 0.4)
-	local from = CFrame.lookAlong(root.Position + Vector3.new(0, (top + bottom) / 2, 0), direction)
-	local hit = workspace:Blockcast(from, size, direction * (Config.rollDistance + 0.8), params)
-	return if hit then math.clamp(hit.Distance - 0.8, 0, Config.rollDistance) else Config.rollDistance
-end
-
 local function roll()
 	local humanoid, root = parts()
 	if humanoid == nil or root == nil or rolling or humanoid.Health <= 0 or looting() then
@@ -304,23 +290,24 @@ local function roll()
 	end
 	direction = Vector3.new(direction.X, 0, direction.Z).Unit
 
-	local attachment = Instance.new("Attachment")
-	attachment.Name = "RollAttachment"
-	attachment.Parent = root
-	local push = Instance.new("LinearVelocity")
-	push.Name = "RollVelocity"
-	push.Attachment0 = attachment
-	push.RelativeTo = Enum.ActuatorRelativeTo.World
-	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
-	push.MaxAxesForce = Vector3.new(1e6, 0, 1e6)
-	push.VectorVelocity = direction * (clearAhead(humanoid, root, direction) / Config.rollDuration)
-	push.Parent = root
-
-	task.delay(Config.rollDuration, function()
-		push:Destroy()
-		attachment:Destroy()
+	Shove.apply(humanoid, root, direction, Config.rollDistance, Config.rollDuration, function()
 		rolling = false
 	end)
+end
+
+-- Bị quái đẩy lùi (GĐ5.6): server đã kiểm là đòn trúng, máy này giữ quyền di chuyển nên tự áp cú đẩy.
+local function shoved(direction: any, distance: any, duration: any)
+	local humanoid, root = parts()
+	if humanoid == nil or root == nil or humanoid.Health <= 0 or rolling or statusFlag(Attributes.Downed) then
+		return
+	end
+	if typeof(direction) ~= "Vector3" or type(distance) ~= "number" or type(duration) ~= "number" then
+		return
+	end
+	local away = Vector3.new(direction.X, 0, direction.Z)
+	if away.Magnitude > 0.1 and duration > 0 then
+		Shove.apply(humanoid, root, away.Unit, distance, duration)
+	end
 end
 
 local function onCharacter(model: Model)
@@ -437,6 +424,8 @@ function MovementController:Start()
 			MovementController.addStamina(effect.stamina)
 		end
 	end)
+
+	Net.event("Shove").OnClientEvent:Connect(shoved)
 
 	RunService.Heartbeat:Connect(step)
 end

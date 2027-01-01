@@ -1097,11 +1097,6 @@ local Strings: { [string]: Entry } = {
 		vi = "Vào xem",
 		context = "Nút vào xem phòng người khác (chỉ nhìn)",
 	},
-	["enemy.enemy_monster_basic.name"] = {
-		en = "Wild beast",
-		vi = "Quái hoang",
-		context = "Tên loại địch",
-	},
 	["enemy.enemy_soldier_basic.name"] = {
 		en = "Soldier",
 		vi = "Lính",
