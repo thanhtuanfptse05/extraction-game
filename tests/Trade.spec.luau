@@ -248,7 +248,7 @@ return function(t)
 				end,
 			})
 			t.eq(outcome, "ok", why)
-			assert(entry)
+			assert(entry, "giao dịch trao đổi phải chốt được")
 			local owners = Transaction.bodyOwners(entry)
 			t.ok(table.find(owners, 202) ~= nil, "nhật ký phải nêu túi đồ của người nhận (202)")
 			for _, userId in owners do
@@ -285,7 +285,7 @@ return function(t)
 				end,
 			})
 			t.eq(outcome, "ok", why)
-			assert(entry)
+			assert(entry, "giao dịch phải chốt được")
 			local owners = Transaction.bodyOwners(entry)
 			t.eq(#owners, 1)
 			t.eq(owners[1], 7)
