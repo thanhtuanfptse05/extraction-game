@@ -5,6 +5,7 @@
 Vị trí, góc, cỡ và hình chiếu lấy từ bàn quy hoạch (bản 04). Khối chặn người lấy từ tệp đọc Studio, gắn vào từng món theo PlanId
 và ghi theo trục của món, để khi dời món trên bản 2D thì khối chặn đi theo.
 """
+import collections
 import json
 import math
 import re
@@ -40,6 +41,9 @@ DICH = {
     "Npc_supplies": "Bán nhu yếu phẩm", "Npc_gear": "Bán trang bị", "Npc_buyer": "Người thu mua", "Npc_event": "Sự kiện", "Lift": "Thang máy về phòng",
 }
 
+
+# Món mà place đặt khác bàn quy hoạch, đo bằng kiem_can_cu.py: (x, z) place trừ bàn. Trừ ra để bước so thấy đúng chỗ lệch này.
+DA_LECH = {"boot_wash": (0.001, -0.14)}
 
 # Phần trong nhà nằm ngoài vành đai: thân hầm 04H, hai buồng thang cuối hầm, phòng máy phía sau, trường bắn
 TRONG_NHA = ((-167.5, -97, 167.5, 2), (-189.5, -74, 189.5, -51), (-25, -108.5, 25, 0), (331, -257, 449, 2))
@@ -92,6 +96,24 @@ def main(ban, doc):
             m = mon[i]
             u, v = quay(x - m[1], z - m[2], -m[3])
             chan[i].append(tron([u, v, w, l, (a - m[3]) % 180, b[5], b[6]], 2))
+    # neo để so với Studio: tối đa 3 khối cách xa nhau, tên không trùng trong món, vị trí và góc theo trục của món
+    cua = [[] for _ in mon]
+    for khoa, phan, ten, x, y, z, a, *_ in kh:
+        if khoa in theo and phan != "Lighting":
+            cua[theo[khoa]].append((ten, x, z, a))
+    neo = []
+    for m, ds in zip(mon, cua):
+        so = collections.Counter(d[0] for d in ds)
+        ds = sorted((d for d in ds if so[d[0]] == 1), key=lambda d: d[0])
+        chon = ds[:1]
+        while ds and len(chon) < 3:
+            q = max(ds, key=lambda d: min(math.dist(d[1:3], c[1:3]) for c in chon))
+            if q in chon:
+                break
+            chon.append(q)
+        u, v = DA_LECH.get(m[0], (0, 0))
+        neo.append([[c[0], *tron(quay(c[1] - m[1] - u, c[2] - m[2] - v, -m[3]), 4), round((c[3] - m[3]) % 360, 3)] for c in chon])
+    print("món không có neo", sum(not n for n in neo))
     print("khối chặn theo món", sum(map(len, chan)), "gán theo hình chiếu", gan, "nền", len(nen))
 
     diem = []
@@ -114,7 +136,7 @@ def main(ban, doc):
     ra = dict(
         phien_ban=1, ma="can-cu", ten="Căn cứ Cửa Hầm", vai="can-cu", goc_map="BaseMap",
         khung=[int(b[:, 0].min()) - 12, -262, int(b[:, 0].max()) + 12, int(b[:, 1].max()) + 12], san=0, o=0.5, nguoi=NGUOI, goc=[0, 50],
-        mau=mau, cum=cum, mon=mon, khoi=chan, nen=nen, ranh=tron(plan["boundary"], 2),
+        mau=mau, cum=cum, mon=mon, khoi=chan, nen=nen, neo=neo, ranh=tron(plan["boundary"], 2),
         vung=[tron([v for q in plan["boundary"] for v in q], 2), *([v for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)) for v in (x, z)] for x0, z0, x1, z1 in TRONG_NHA)],
         duong=[dict(ten=r["name"], loai=r["type"], rong=r["width"], diem=tron(r["points"], 2)) for r in plan["roads"]],
         diem=diem, moc=moc, nguong={}, cach_phan_tich=dict(tuyen="can-cu", ghe=3, lap=400, hat=1, xa_diem=45, suc_vong=250),
