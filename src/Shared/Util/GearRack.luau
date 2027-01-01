@@ -14,6 +14,7 @@
 local InventoryConfig = require("../Config/Inventory")
 local Inventory = require("./Inventory")
 local Types = require("../Contracts/Types")
+local Grid = require("./Grid")
 
 type Inv = Types.Inventory
 type Stack = Types.Stack
@@ -22,6 +23,14 @@ type Defs = { [string]: Types.ItemDef }
 local GearRack = {}
 
 GearRack.SLOTS = table.freeze({ "gun1", "gun2", "armor", "head", "backpack", "rig" })
+
+local function stacksOf(list: { [number]: Stack }): { Stack }
+	local out: { Stack } = {}
+	for _, stack in list do
+		table.insert(out, stack)
+	end
+	return out
+end
 
 function GearRack.new(): Inv
 	return Inventory.new()
@@ -37,7 +46,9 @@ end
 
 -- Bấm "Mặc": đổi cả bộ giữa người và giá. Trả về false (không đổi gì) khi cả hai bên đều không có món nào
 -- thuộc bộ đồ.
-function GearRack.wear(body: Inv, rack: Inv, baseCells: number, quickSlots: number?): boolean
+-- Súng lớn nằm vắt giữa ô gốc và ô của balo (neo ở ô gốc) ở lại người: tìm chỗ khác cho nó trong lưới mới, không còn chỗ
+-- thì không đổi gì, trả về (false, "full"). Cần `defs` để biết món nào 2 ô.
+function GearRack.wear(body: Inv, rack: Inv, baseCells: number, quickSlots: number?, defs: Defs?): (boolean, string?)
 	local fixedQuick = quickSlots or InventoryConfig.quickSlots
 	local moved = false
 
@@ -81,7 +92,45 @@ function GearRack.wear(body: Inv, rack: Inv, baseCells: number, quickSlots: numb
 	end
 	swapAbove(body.cells, rack.cells, baseCells)
 	swapAbove(body.quick, rack.quick, fixedQuick)
-	return moved
+	if defs == nil then
+		return moved
+	end
+	local limit = Inventory.cellCount(body, defs, baseCells)
+	if Grid.valid(body.cells, defs, Grid.BAG, limit) then
+		return moved
+	end
+	local across: { [number]: Stack } = {}
+	local turned: { [Stack]: boolean? } = {}
+	for index, stack in body.cells do
+		if index <= baseCells and Grid.big(defs[stack.id]) then
+			local second = if stack.rot then index + Grid.BAG else index + 1
+			if second > baseCells then
+				across[index] = stack
+				turned[stack] = stack.rot
+			end
+		end
+	end
+	for index in across do
+		body.cells[index] = nil
+	end
+	local placed = true
+	for _, stack in across do
+		placed = placed and Grid.place(body.cells, defs, Grid.BAG, limit, stack)
+	end
+	if placed and Grid.valid(body.cells, defs, Grid.BAG, limit) then
+		return moved
+	end
+	for index, stack in table.clone(body.cells) do
+		if table.find(stacksOf(across), stack) then
+			body.cells[index] = nil
+		end
+	end
+	for index, stack in across do
+		stack.rot = turned[stack]
+		body.cells[index] = stack
+	end
+	GearRack.wear(body, rack, baseCells, quickSlots)
+	return false, "full"
 end
 
 -- Kiểm giá: luật chung của túi đồ (Inventory.validate) cộng luật riêng của giá.

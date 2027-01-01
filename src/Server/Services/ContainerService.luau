@@ -33,6 +33,7 @@ local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
 local DevCrates = require(ReplicatedStorage.Shared.Util.DevCrates)
 local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
 local DropChest = require(ReplicatedStorage.Shared.Util.DropChest)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local InventoryMove = require(ReplicatedStorage.Shared.Util.InventoryMove)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -211,7 +212,17 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 		Log.warn(`Vật chứa {target:GetFullName()} không có bảng tỉ lệ hợp lệ`)
 	end
 	pending[target] = nil
-	local slots = if target:GetAttribute(ENEMY_LOOT) == true then math.max(1, #rolled) else nil
+	local slots: number? = nil
+	if target:GetAttribute(ENEMY_LOOT) == true then
+		-- Xác địch là lưới ô cố định vừa đủ đồ: xếp một lần ở đây, súng lớn chiếm 2 ô (D-178).
+		local at, last = Grid.flow(rolled, Items.byId, Grid.BOX)
+		local stacks = table.clone(rolled)
+		table.clear(rolled)
+		for order, stack in stacks do
+			rolled[at[order]] = stack
+		end
+		slots = math.max(1, last)
+	end
 	storeContents(target, rolled, slots)
 	return rolled
 end
@@ -1034,16 +1045,25 @@ function ContainerService:Start()
 	end)
 
 	-- Kéo thả, tách chồng, chuyển nhanh (GĐ1.1, D-026).
-	Net.on("MoveItem", function(player: Player, from: any, key: any, to: any, toKey: any)
+	Net.on("MoveItem", function(player: Player, from: any, key: any, to: any, toKey: any, rot: any)
 		if not validPlace(from) or not validPlace(to) or not validKey(from, key) then
 			return
 		end
-		if toKey ~= nil and not validKey(to, toKey) then
+		if (toKey ~= nil and not validKey(to, toKey)) or (rot ~= nil and type(rot) ~= "boolean") then
 			return
 		end
 		local needsContainer = from == "container" or to == "container" or from == "rack" or to == "rack"
 		runMove(player, "move", needsContainer, function(ctx)
-			return InventoryMove.move(ctx, from, key, to, toKey)
+			return InventoryMove.move(ctx, from, key, to, toKey, rot)
+		end)
+	end)
+
+	Net.on("RotateItem", function(player: Player, from: any, key: any)
+		if (from ~= "cell" and from ~= "container") or not validKey(from, key) then
+			return
+		end
+		runMove(player, "rotate", from == "container", function(ctx)
+			return InventoryMove.rotate(ctx, from, key)
 		end)
 	end)
 

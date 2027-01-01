@@ -46,13 +46,12 @@ local function uidOf(target: Instance): string?
 	return if type(uid) == "string" then uid else nil
 end
 
--- Món đọc lại không được: cất vào orphans của hồ sơ và ghi lại chỗ chứa ngay (không giữ hai bản).
-local function keep(player: Player, orphans: { any }): boolean
-	if #orphans == 0 then
-		return false
-	end
+-- Món đọc lại không được vào orphans của hồ sơ, súng lớn không còn chỗ vào hòm nhận đồ (D-178). true: bên gọi phải ghi
+-- lại chỗ chứa ngay (không giữ hai bản).
+local function keep(player: Player, orphans: { any }, overflow: { any }): boolean
 	DataService.keepOrphans(player, orphans)
-	return true
+	DataService.sendOverflow(player, overflow)
+	return #orphans + #overflow > 0
 end
 
 local function openChest(player: Player, target: Instance): any
@@ -66,8 +65,8 @@ local function openChest(player: Player, target: Instance): any
 	if chest == nil or def == nil then
 		return nil
 	end
-	local list, orphans, limit = Stash.open(chest, RoomObjects.byId, Items.byId)
-	if keep(player, orphans) then
+	local list, orphans, limit, overflow = Stash.open(chest, RoomObjects.byId, Items.byId)
+	if keep(player, orphans, overflow) then
 		Stash.save(chest, list)
 	end
 	return {
@@ -109,8 +108,9 @@ end
 -- Bộ đồ trên giá `uid` dạng túi đồ (chưa có thì giá trống).
 local function rackOf(player: Player, data: Profile.Data, uid: string): any
 	local packed = if data.racks then data.racks[uid] else nil
-	local rack, orphans = Profile.unpackInventory(packed, Items.byId)
-	if keep(player, orphans) then
+	-- Giá chỉ có ô của balo: các ô gốc là của người (Util/GearRack).
+	local rack, orphans, overflow = Profile.unpackInventory(packed, Items.byId, InventoryConfig.baseCells + 1)
+	if keep(player, orphans, overflow) then
 		local racks = data.racks or {}
 		racks[uid] = Profile.packInventory(rack)
 		data.racks = racks
@@ -200,16 +200,21 @@ local function onRackWear(player: Player, uid: any)
 		TransactionService.body(player, body),
 		TransactionService.inventory(`rack:{player.UserId}:{uid}`, rack),
 	}
+	local full = false
 	local done = TransactionService.run(player, "rack.wear", places, function()
-		if GearRack.wear(body, rack, InventoryConfig.baseCells, InventoryConfig.quickSlots) then
+		local moved, why = GearRack.wear(body, rack, InventoryConfig.baseCells, InventoryConfig.quickSlots, Items.byId)
+		if moved then
 			return true, nil
 		end
+		full = why == "full"
 		return false, "rack.nothing_to_swap" -- i18n-ignore: lý do giao dịch, chỉ ghi log
 	end)
 	if done then
 		saveRack(data, uid, rack)
 		InventoryService.changed(player)
 		ContainerService.resend(player)
+	elseif full then
+		Net.event("Notice"):FireClient(player, { key = "bag.reason.full" })
 	end
 end
 

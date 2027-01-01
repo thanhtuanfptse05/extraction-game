@@ -12,6 +12,7 @@ local Label = require(script.Parent.Kit.Label)
 local Cell = require(script.Parent.Kit.Cell)
 local Bag = require(script.Parent.BagScreen)
 local RepairPane = require(script.Parent.RepairPane)
+local ScreenDim = require(script.Parent.ScreenDim)
 local Screen = {}
 local BASE_HEIGHT = 770
 local TAB_ROW = 54 -- hàng thẻ Chế tạo, Sửa của Bàn trang bị
@@ -168,6 +169,7 @@ function Screen.create(send: (string, string?, number?) -> (), close: () -> (), 
 	shade.BackgroundTransparency = 0.76
 	shade.Size = UDim2.fromScale(1, 1)
 	shade.Parent = gui
+	ScreenDim.cover(shade)
 	local root = Instance.new("Frame")
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
 	root.Position = UDim2.fromScale(0.5, 0.5)

@@ -27,6 +27,7 @@ for i, gun in GunDefs do
 		value = trade["S" .. i].value,
 		stack = 1,
 		weapon = gun.id,
+		big = gun.group ~= "pistol", -- D-178
 	})
 end
 

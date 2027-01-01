@@ -404,9 +404,9 @@ return function(t)
 			"item_nu6",
 		}
 		local crate = {}
-		for index, id in pool do
+		for _, id in pool do
 			table.insert(crate, make(id, math.min(defs[id].stack, 70)))
-			inv.cells[index] = make(id, math.min(defs[id].stack, 90))
+			Inventory.insert(inv, defs, BASE, make(id, math.min(defs[id].stack, 90)))
 		end
 		local before = snapshot(inv, crate)
 		local places = { "cell", "safe", "equip", "quick", "container" }

@@ -1,6 +1,7 @@
 --!strict
 -- All vendors share the same shell. The server owns rows, wallet, transaction and tray.
 local Materials = require(script.Parent.MaterialsShop)
+local ScreenDim = require(script.Parent.ScreenDim)
 local T = require(script.Parent.UITheme)
 local Filter = require(game:GetService("ReplicatedStorage").Shared.Util.ShopFilter)
 local Input = game:GetService("UserInputService")
@@ -23,6 +24,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 	shade.Modal = true
 	shade.Text = ""
 	shade.Parent = gui
+	ScreenDim.cover(shade)
 	local split = Instance.new("Frame")
 	split.Name = "Materials"
 	split.BackgroundTransparency = 1
@@ -63,6 +65,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 
 	local filters = Filter.new()
 	local menu = ""
+	local scroll = { y = 0 } -- chỗ đang cuộn của danh sách hàng
 	local selected, amount = 1, 1
 	local activeId: string? = nil
 	local close = function() end
@@ -77,6 +80,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			filters,
 			compact,
 			menu,
+			scroll,
 			close,
 			request,
 			function(index: number, quantity: number, nextMenu: string?)
@@ -112,6 +116,7 @@ function Screen.create(request: (string, any?, number?) -> ())
 			if activeId ~= view.id then
 				filters = Filter.new()
 				menu = ""
+				scroll.y = 0
 				selected = 1
 			end
 			activeId = view.id

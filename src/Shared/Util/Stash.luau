@@ -9,6 +9,7 @@
 --   * Kiểm mọi rương của một người (khóa ô, uid không trùng giữa các rương, số lượng).
 -- Món id lạ (không còn trong Data) vẫn nằm yên trong ô của nó, không bao giờ tự xóa.
 
+local Grid = require("./Grid")
 local Profile = require("./Profile")
 local Types = require("../Contracts/Types")
 
@@ -33,15 +34,17 @@ function Stash.limit(chest: Chest, objects: ObjectDefs): number
 	return 0
 end
 
--- Dạng lúc mở: (bảng thưa khóa số 1..số ô, các món nằm ở ô hỏng hay ngoài giới hạn, số ô).
+-- Dạng lúc mở: (bảng thưa khóa số 1..số ô, các món nằm ở ô hỏng hay ngoài giới hạn, số ô, súng lớn không còn chỗ 2 ô
+-- để gửi vào hòm nhận đồ, D-178).
 -- Bảng trả về là bản sao (Profile.unpackCells). Có `defs` thì món quá giới hạn hiện tại của Data được đưa về đúng.
-function Stash.open(chest: Chest, objects: ObjectDefs, defs: Defs?): ({ [number]: Stack }, { Stack }, number)
+function Stash.open(chest: Chest, objects: ObjectDefs, defs: Defs?): ({ [number]: Stack }, { Stack }, number, { Stack })
 	local limit = Stash.limit(chest, objects)
 	local list, orphans = Profile.unpackCells(chest.cells, limit)
+	local overflow: { Stack } = {}
 	if defs then
-		Profile.fitCells(list, limit, defs, orphans)
+		Profile.fitCells(list, limit, defs, orphans, overflow)
 	end
-	return list, orphans, limit
+	return list, orphans, limit, overflow
 end
 
 -- Ghi bảng lúc mở trở lại hồ sơ (gọi sau mỗi giao dịch xong có rương tham gia).
@@ -90,6 +93,9 @@ function Stash.validate(chest: Chest, defs: Defs, limit: number, seen: { [string
 		elseif stack.count < 1 or stack.count > def.stack or stack.count ~= math.floor(stack.count) then
 			table.insert(problems, `{where}: số lượng sai {stack.count}`)
 		end
+	end
+	if #problems == 0 and not Grid.valid((Profile.unpackCells(chest.cells, limit)), defs, Grid.BOX, limit) then
+		table.insert(problems, "rương: có món đè lên nhau hoặc tràn ra ngoài")
 	end
 	return problems
 end

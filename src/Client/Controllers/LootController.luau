@@ -48,6 +48,7 @@ local screen: BagScreen.Screen? = nil
 local blocked = false -- hết trận (màn tổng kết đang mở): không mở balo
 local downed = false -- nhân vật đang gục: không mở balo
 local tabs: { BagScreen.Tab } = {}
+local rotating: string? = nil -- uid của khẩu vừa bấm Xoay, chờ server gửi chỗ mới
 
 local function render()
 	local current = screen
@@ -59,7 +60,22 @@ local function render()
 	local sel = selection
 	if sel then
 		local opened = if container and not container.opening then container else nil
-		if BagView.stackIn(inventory, opened, sel.area, sel.key) == nil then
+		local now = BagView.stackIn(inventory, opened, sel.area, sel.key)
+		if rotating and (now == nil or now.uid ~= rotating) then
+			local list: { [any]: Types.Stack } = if sel.area == "cell"
+				then inventory.cells
+				elseif opened then opened.items
+				else {}
+			now = nil
+			for key, stack in list do
+				if stack.uid == rotating then
+					now = stack
+					selection = { area = sel.area, key = key }
+				end
+			end
+			rotating = nil
+		end
+		if now == nil then
 			selection = nil
 		end
 	end
@@ -168,6 +184,11 @@ local function onAction(name: string, ref: BagScreen.Ref)
 		Net.event("MoveItem"):FireServer(ref.area, ref.key, "equip", nil)
 	elseif name == "unequip" then
 		Net.event("MoveItem"):FireServer("equip", ref.key, "cell", nil)
+	elseif name == "rotate" then
+		-- Xoay có thể đổi ô neo: nhớ món để thẻ vẫn mở đúng khẩu đó.
+		local stack = stackOf(ref)
+		rotating = if stack then stack.uid else nil
+		Net.event("RotateItem"):FireServer(ref.area, ref.key)
 	elseif name == "use" then
 		local stack = stackOf(ref)
 		if stack and Blueprints.isBlueprint(stack.id) then
@@ -190,6 +211,7 @@ function LootController:Start()
 	screen = BagScreen.create(player:WaitForChild("PlayerGui") :: PlayerGui, {
 		select = function(ref: BagScreen.Ref?)
 			selection = ref
+			rotating = nil
 			render()
 		end,
 		held = function()
@@ -208,8 +230,8 @@ function LootController:Start()
 			end
 		end,
 		action = onAction,
-		move = function(from: BagScreen.Ref, to: BagScreen.Area, toKey: any)
-			Net.event("MoveItem"):FireServer(from.area, from.key, to, toKey)
+		move = function(from: BagScreen.Ref, to: BagScreen.Area, toKey: any, rot: boolean?)
+			Net.event("MoveItem"):FireServer(from.area, from.key, to, toKey, rot)
 		end,
 		split = function(from: BagScreen.Ref, count: number, to: BagScreen.Area?, toKey: any)
 			Net.event("SplitStack"):FireServer(from.area, from.key, count, to, toKey)

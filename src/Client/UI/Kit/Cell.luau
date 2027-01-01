@@ -31,6 +31,8 @@ export type View = {
 	dimmed: boolean?, -- mờ cả ô như ô bị khóa nhưng không có ổ khóa (ô dùng nhanh đã hết món)
 	-- Độ bền thấp (bản vẽ 1b khung 1): "low" số góc dưới màu cam, "broken" số đỏ và vết nứt đỏ cạnh trái.
 	wear: string?,
+	big: boolean?, -- món 2 ô (súng lớn, D-178)
+	turn: boolean?, -- món 2 ô đang xoay dọc: ô cao gấp đôi, ảnh vẽ đứng (nòng lên trên)
 	plus: number?, -- chip tối "+N" góc dưới phải: số ngăn dùng nhanh túi đeo ngực thêm (bản vẽ GĐ1.6 bản 6)
 }
 

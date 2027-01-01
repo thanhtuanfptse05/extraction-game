@@ -4,7 +4,7 @@
 -- đồ chỉ chuyển chỗ, không tự mất, không tự sinh (lỗi P0 nếu sai).
 --
 -- Luật (D-009, D-012, D-020 và kế hoạch A6):
---   * Mỗi món một ô; đồ xếp chồng tới `stack` của nó (đạn 120). Chỉ gộp chồng khi cùng id và cùng
+--   * Mỗi món một ô, riêng súng lớn 2 ô liền nhau (D-178, Util/Grid); đồ xếp chồng tới `stack` của nó (đạn 120). Chỉ gộp chồng khi cùng id và cùng
 --     mác khóa (hợp đồng v3).
 --   * Số ô = ô gốc + ô của balo đang đeo. Trọng lượng không chặn nhặt (quá tải chỉ làm chậm).
 --   * Trang bị: balo, 2 ô súng, cận chiến, giáp thân, 1 ô đội đầu.
@@ -19,6 +19,7 @@
 local Config = require("../Config/Inventory")
 local AttachmentItems = require("../Data/ItemGroups/AttachmentItems")
 local Types = require("../Contracts/Types")
+local Grid = require("./Grid")
 
 type Inventory = Types.Inventory
 type Stack = Types.Stack
@@ -140,6 +141,7 @@ function Inventory.copyStack(stack: Stack): Stack
 		quest = stack.quest,
 		ammoPick = stack.ammoPick,
 		fireMode = stack.fireMode,
+		rot = stack.rot,
 		attachments = attachments,
 		points = stack.points,
 	}
@@ -185,12 +187,14 @@ function Inventory.fitQuick(inv: Inventory, defs: Defs, baseCells: number): bool
 		return true
 	end
 	table.sort(extra)
+	-- Ngăn dùng nhanh chỉ giữ món 1 ô (D-178) nên mỗi món cần một ô trống.
 	local free: { number } = {}
+	local map = Grid.map(inv.cells, defs, Grid.BAG)
 	for index = 1, Inventory.cellCount(inv, defs, baseCells) do
 		if #free == #extra then
 			break
 		end
-		if inv.cells[index] == nil then
+		if map[index] == nil then
 			table.insert(free, index)
 		end
 	end
@@ -216,6 +220,13 @@ function Inventory.capacity(inv: Inventory, defs: Defs, baseCapacity: number): n
 	local bag = inv.equipment.backpack
 	local def = if bag then defs[bag.id] else nil
 	return baseCapacity + (if def and def.capacity then def.capacity else 0)
+end
+
+-- Hệ số thể lực tốn khi lăn và chạy nhanh của balo đang đeo (1 khi không đeo hay balo cân bằng).
+function Inventory.staminaMul(inv: Inventory, defs: Defs): number
+	local bag = inv.equipment.backpack
+	local def = if bag then defs[bag.id] else nil
+	return if def and def.staminaMul then def.staminaMul else 1
 end
 
 -- Tổng trọng lượng mang theo (cả đồ đang trang bị).
@@ -404,15 +415,16 @@ function Inventory.add(
 			end
 		end
 	end
-	for index = 1, cells do
-		if inv.cells[index] == nil then
-			local moved = math.min(def.stack, remaining)
-			inv.cells[index] = Inventory.newStack(def, moved, if def.stack == 1 then mag else nil)
-			remaining -= moved
-			if remaining == 0 then
-				return count
-			end
+	while remaining > 0 do
+		local index, rot = Grid.find(inv.cells, defs, Grid.BAG, cells, def)
+		if index == nil then
+			break
 		end
+		local moved = math.min(def.stack, remaining)
+		local stack = Inventory.newStack(def, moved, if def.stack == 1 then mag else nil)
+		stack.rot = rot
+		inv.cells[index] = stack
+		remaining -= moved
 	end
 	return count - remaining
 end
@@ -436,6 +448,7 @@ function Inventory.insert(
 	if autoEquip and def.stack == 1 then
 		local slot = equipSlotFor(inv, def)
 		if slot then
+			stack.rot = nil
 			inv.equipment[slot] = stack
 			return total, true
 		end
@@ -454,11 +467,8 @@ function Inventory.insert(
 			end
 		end
 	end
-	for index = 1, cells do
-		if inv.cells[index] == nil then
-			inv.cells[index] = stack
-			return total, true
-		end
+	if Grid.place(inv.cells, defs, Grid.BAG, cells, stack) then
+		return total, true
 	end
 	return total - stack.count, false
 end
@@ -470,11 +480,20 @@ function Inventory.room(inv: Inventory, defs: Defs, baseCells: number, id: strin
 		return 0
 	end
 	local room = 0
-	for index = 1, Inventory.cellCount(inv, defs, baseCells) do
+	local cells = Inventory.cellCount(inv, defs, baseCells)
+	if Grid.big(def) then
+		local probe = table.clone(inv.cells)
+		while Grid.place(probe, defs, Grid.BAG, cells, { uid = "", id = id, count = 1 }) do
+			room += 1
+		end
+		return room
+	end
+	local map = Grid.map(inv.cells, defs, Grid.BAG)
+	for index = 1, cells do
 		local stack = inv.cells[index]
-		if stack == nil then
+		if map[index] == nil then
 			room += def.stack
-		elseif stack.id == id and stack.lock == nil and stack.quest == nil then
+		elseif stack and stack.id == id and stack.lock == nil and stack.quest == nil then
 			room += def.stack - stack.count
 		end
 	end
@@ -641,10 +660,8 @@ function Inventory.removeAt(inv: Inventory, defs: Defs, baseCells: number, from:
 			return nil
 		end
 		if key == "backpack" then
-			for index in inv.cells do
-				if index > baseCells then
-					return nil
-				end
+			if not Grid.valid(inv.cells, defs, Grid.BAG, baseCells) then
+				return nil
 			end
 		end
 		inv.equipment[key] = nil
@@ -725,21 +742,41 @@ function Inventory.equipFromCell(inv: Inventory, defs: Defs, baseCells: number, 
 		end
 	end
 	local old = inv.equipment[slot]
-	if slot == "backpack" and old then
-		-- Đổi balo: số ô sau khi đổi phải chứa hết đồ đang có.
-		local newCells = baseCells + (def.cells or 0)
-		for index in inv.cells do
-			if index > newCells then
-				return false
-			end
+	local rot = stack.rot
+	inv.equipment[slot] = stack
+	inv.cells[cell] = nil
+	stack.rot = nil
+	local cells = Inventory.cellCount(inv, defs, baseCells)
+	local put: number? = nil
+	if old then
+		-- Món cởi ra vào đúng ô vừa trống (giữ hướng của món kia); không vừa (súng lớn đổi với súng lục) thì chỗ trống đầu tiên.
+		local oldDef = defs[old.id]
+		if oldDef and Grid.fits(inv.cells, defs, Grid.BAG, cells, cell, oldDef, rot) then
+			put = cell
+			old.rot = if Grid.big(oldDef) then rot else nil
+		elseif oldDef then
+			put, old.rot = Grid.find(inv.cells, defs, Grid.BAG, cells, oldDef, rot)
+		end
+		if put then
+			inv.cells[put] = old
 		end
 	end
-	inv.equipment[slot] = stack
-	inv.cells[cell] = old
-	if slot == "rig" and not Inventory.fitQuick(inv, defs, baseCells) then
+	if
+		(old and not put)
+		-- Đổi balo: số ô sau khi đổi phải chứa hết đồ đang có.
+		or (slot == "backpack" and not Grid.valid(inv.cells, defs, Grid.BAG, cells))
 		-- Đổi sang túi ít ngăn hơn mà đồ ở ngăn thừa không có chỗ (D-087 T7).
-		inv.equipment[slot] = old
+		or (slot == "rig" and not Inventory.fitQuick(inv, defs, baseCells))
+	then
+		if put then
+			inv.cells[put] = nil
+		end
+		if old then
+			old.rot = nil
+		end
+		inv.equipment[slot] = old :: any
 		inv.cells[cell] = stack
+		stack.rot = rot
 		return false
 	end
 	return true
@@ -751,21 +788,21 @@ function Inventory.unequip(inv: Inventory, defs: Defs, baseCells: number, slot: 
 	if stack == nil then
 		return false
 	end
-	local free: number? = nil
-	local limit = if slot == "backpack" then baseCells else Inventory.cellCount(inv, defs, baseCells)
-	for index = 1, limit do
-		if inv.cells[index] == nil then
-			free = index
-			break
-		end
+	local def = defs[stack.id]
+	if def == nil then
+		return false
 	end
+	local limit = if slot == "backpack" then baseCells else Inventory.cellCount(inv, defs, baseCells)
+	local free, rot = Grid.find(inv.cells, defs, Grid.BAG, limit, def)
 	if free == nil then
 		return false
 	end
+	stack.rot = rot
 	-- Giữ ô trước, để đồ ở ngăn thừa của túi đeo ngực (nếu tháo túi) không lấy mất ô này.
 	inv.cells[free] = stack
 	if Inventory.removeAt(inv, defs, baseCells, "equip", slot) == nil then
 		inv.cells[free] = nil
+		stack.rot = nil
 		return false
 	end
 	return true
@@ -895,6 +932,9 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 			table.insert(problems, `ô {index}: ngoài giới hạn {cells}`)
 		end
 	end
+	if #problems == 0 and not Grid.valid(inv.cells, defs, Grid.BAG, cells) then
+		table.insert(problems, "ô balo: có món đè lên nhau hoặc tràn ra ngoài")
+	end
 	for index, stack in inv.safe do
 		check(stack, `ô an toàn {index}`)
 		if index < 1 or index > safeLimit or index ~= math.floor(index) then
@@ -910,6 +950,9 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 		check(stack, `ngăn dùng nhanh {index}`)
 		if index < 1 or index > quickLimit or index ~= math.floor(index) then
 			table.insert(problems, `ngăn dùng nhanh {index}: ngoài giới hạn {quickLimit}`)
+		end
+		if Grid.big(defs[stack.id]) then
+			table.insert(problems, `ngăn dùng nhanh {index}: không chứa súng lớn`)
 		end
 	end
 	for slot, stack in inv.equipment do

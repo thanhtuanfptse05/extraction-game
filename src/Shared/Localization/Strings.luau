@@ -346,6 +346,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Trang bị",
 		context = "Nút ở bảng thông tin: đưa súng, dao lên ô trang bị",
 	},
+	["bag.action.rotate"] = {
+		en = "Rotate",
+		vi = "Xoay",
+		context = "Nút ở bảng thông tin: xoay súng lớn (chiếm 2 ô) từ ngang sang dọc hay ngược lại",
+	},
 	["bag.action.split"] = {
 		en = "Split",
 		vi = "Tách",
@@ -405,6 +410,11 @@ local Strings: { [string]: Entry } = {
 		en = "quick move",
 		vi = "chuyển nhanh",
 		context = "Dòng phím góc dưới trái, sau ô phím Nhấp đúp",
+	},
+	["bag.hint.rotate"] = {
+		en = "rotate big gun",
+		vi = "xoay súng lớn",
+		context = "Dòng phím góc dưới trái, sau ô phím R: bấm R khi đang kéo súng",
 	},
 	["bag.hint.split"] = {
 		en = "split a stack",
@@ -501,6 +511,11 @@ local Strings: { [string]: Entry } = {
 		vi = "Balo hết ô. Vứt bớt hoặc dùng món khác trước.",
 		context = "Lý do nút Lấy hay Tách bị khóa",
 	},
+	["bag.reason.rotate"] = {
+		en = "No room to rotate. Free two cells next to each other.",
+		vi = "Không đủ chỗ xoay. Dọn trống hai ô liền nhau.",
+		context = "Lý do nút Xoay của súng lớn bị khóa",
+	},
 	["bag.reason.quest_trash"] = {
 		en = "Quest items can't be deleted.",
 		vi = "Đồ nhiệm vụ không xóa được.",
@@ -591,10 +606,45 @@ local Strings: { [string]: Entry } = {
 		vi = "Túi đeo ngực · thêm {count} ngăn dùng nhanh",
 		context = "Dòng phụ dưới tên túi đeo ngực trong thẻ món",
 	},
+	["bag.pack_kind"] = {
+		en = "Backpack · +{cells} slots, +{kg} kg",
+		vi = "Balo · thêm {cells} ô, {kg} kg",
+		context = "Dòng phụ dưới tên balo trong thẻ món: số ô và sức mang balo thêm vào",
+	},
+	["bag.percent_less"] = {
+		en = "−{value}%",
+		vi = "−{value}%",
+		context = "Giá trị một dòng trong thẻ món: bớt bao nhiêu phần trăm",
+	},
+	["bag.percent_more"] = {
+		en = "+{value}%",
+		vi = "+{value}%",
+		context = "Giá trị một dòng trong thẻ món: thêm bao nhiêu phần trăm",
+	},
+	["bag.plus"] = {
+		en = "+{value}",
+		vi = "+{value}",
+		context = "Giá trị một dòng trong thẻ món: phần cộng thêm (số ô, kg)",
+	},
+	["bag.row.capacity"] = {
+		en = "Carry weight",
+		vi = "Sức mang",
+		context = "Dòng trong thẻ món của balo: số kg sức mang balo thêm vào",
+	},
+	["bag.row.cells"] = {
+		en = "Bag slots",
+		vi = "Số ô",
+		context = "Dòng trong thẻ món của balo: số ô balo thêm vào",
+	},
 	["bag.row.durability"] = {
 		en = "Durability",
 		vi = "Độ bền",
 		context = "Tên dòng ở bảng thông tin",
+	},
+	["bag.row.hearing"] = {
+		en = "Hearing range",
+		vi = "Nghe xa",
+		context = "Dòng trong thẻ món của mũ: tai nghe gắn sẵn giúp nghe xa thêm",
 	},
 	["bag.row.max_durability"] = {
 		en = "Max durability",
@@ -615,6 +665,11 @@ local Strings: { [string]: Entry } = {
 		en = "Rarity",
 		vi = "Bậc",
 		context = "Tên dòng ở bảng thông tin: bậc quý hiếm 1 đến 7 của đồ y tế, đồ ăn, vật phẩm",
+	},
+	["bag.row.stamina"] = {
+		en = "Stamina cost",
+		vi = "Thể lực tốn",
+		context = "Dòng trong thẻ món của balo gọn, balo tải nặng: thể lực tốn khi lăn và chạy nhanh so với bình thường",
 	},
 	["bag.row.tier"] = {
 		en = "Tier",

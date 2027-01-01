@@ -10,7 +10,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local MovementController = require(script.Parent.MovementController)
 
 -- `quick`: số ngăn dùng nhanh (ô cố định cộng ngăn của túi đeo ngực, hợp đồng v5).
-export type Info = { cells: number, quick: number, capacity: number, weight: number }
+export type Info = { cells: number, quick: number, capacity: number, weight: number, staminaMul: number? }
 
 local InventoryController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
@@ -63,7 +63,7 @@ function InventoryController:Start()
 		if type(info.quick) ~= "number" then
 			info.quick = Config.quickSlots
 		end
-		MovementController.setWeight(info.weight, info.capacity)
+		MovementController.setWeight(info.weight, info.capacity, info.staminaMul)
 		for _, callback in listeners do
 			task.spawn(callback)
 		end

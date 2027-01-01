@@ -24,6 +24,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local DownedConfig = require(ReplicatedStorage.Shared.Config.Downed)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
@@ -600,6 +601,8 @@ function CombatService:Start()
 		cfg.regenFull *= regen
 		cfg.regenEmpty *= regen
 		cost *= (character:GetAttribute(Attributes.BuffStaminaCostMul) :: number?) or 1
+		local inv = InventoryService.get(player)
+		cost *= if inv then Inventory.staminaMul(inv, Items.byId) else 1
 		if not RollGuard.try(guard, now, cost, Config.rollSlack, cfg) then
 			return
 		end

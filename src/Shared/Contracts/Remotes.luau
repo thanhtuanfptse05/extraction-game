@@ -79,7 +79,10 @@ local Remotes: { [string]: RemoteSpec } = {
 	UseItem = { direction = "toServer", args = { "item: string" }, rate = 6 },
 	Inventory = {
 		direction = "toClient",
-		args = { "inventory: Inventory", "info: { cells, capacity, weight, quick (số ngăn dùng nhanh) }" },
+		args = {
+			"inventory: Inventory",
+			"info: { cells, capacity, weight, quick (số ngăn dùng nhanh), staminaMul (balo đang đeo) }",
+		},
 	},
 	ActionProgress = {
 		direction = "toClient",
@@ -113,8 +116,15 @@ local Remotes: { [string]: RemoteSpec } = {
 			"key: number | string",
 			'to: "cell" | "equip" | "safe" | "quick" | "container" | "rack"',
 			"toKey: number | string | nil (nil = ô trống đầu tiên hợp lệ)",
+			"rot: boolean? (D-178, món 2 ô: true là đang xoay dọc; nil = giữ hướng, không vừa thì game tự xoay)",
 		},
 		rate = 20,
+	},
+	-- Nút Xoay trong thẻ món (D-178): đổi hướng món 2 ô tại chỗ.
+	RotateItem = {
+		direction = "toServer",
+		args = { 'from: "cell" | "container"', "key: number" },
+		rate = 10,
 	},
 	SplitStack = {
 		direction = "toServer",

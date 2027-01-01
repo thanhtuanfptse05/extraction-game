@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local U = require(script.Parent.UIComponents)
 local TradeConfig = require(ReplicatedStorage.Shared.Config.Trade)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
+local Trade = require(ReplicatedStorage.Shared.Util.Trade)
 local Bag = require(script.Parent.BagScreen)
 local Art = require(script.Parent.DevCollectibleIcons)
 local T = require(script.Parent.UITheme)
@@ -15,6 +17,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
+local ScreenDim = require(script.Parent.ScreenDim)
 
 export type Callbacks = {
 	addItem: (uid: string) -> (),
@@ -175,6 +178,7 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 	backdrop.BorderSizePixel = 0
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.Parent = gui
+	ScreenDim.cover(backdrop)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local lastView: any = nil
@@ -346,15 +350,32 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 			gridFrame.Position = UDim2.fromOffset(0, 34)
 			gridFrame.Size = UDim2.new(1, 0, 1, if touch then -106 else -92)
 			gridFrame.Parent = col
-			local grid = Instance.new("UIGridLayout")
-			grid.CellPadding = UDim2.fromOffset(6, 6)
-			grid.CellSize = UDim2.new(0.25, -5, 0.5, -3)
-			grid.SortOrder = Enum.SortOrder.LayoutOrder
-			grid.Parent = gridFrame
+			-- Lưới 4 × 2 (D-178): súng lớn rộng 2 ô. Ô đặt theo Trade.layout, số gửi server vẫn là thứ tự món.
+			local function seat(object: GuiObject, position: number, wide: boolean)
+				local column = (position - 1) % TradeConfig.columns
+				local line = math.floor((position - 1) / TradeConfig.columns)
+				object.Position = UDim2.new(0.25 * column, column, 0.5 * line, 3 * line)
+				object.Size = if wide then UDim2.new(0.5, -4, 0.5, -3) else UDim2.new(0.25, -5, 0.5, -3)
+				object.Parent = gridFrame
+			end
+			local orderAt: { [number]: number } = {}
+			local covered: { [number]: boolean } = {}
+			for order, position in Trade.layout(items) do
+				orderAt[position] = order
+				if Grid.big(Items.byId[items[order].id]) then
+					covered[position + 1] = true
+				end
+			end
+			local addShown = false
 
-			for slotIndex = 1, TradeConfig.maxSlots do
-				local entry = items[slotIndex]
+			for position = 1, TradeConfig.maxSlots do
+				if covered[position] then
+					continue
+				end
+				local slotIndex = orderAt[position]
+				local entry = if slotIndex then items[slotIndex] else nil
 				if entry then
+					local big = Grid.big(Items.byId[entry.id])
 					local cell = Instance.new("TextButton")
 					cell.Name = "TradeSlot" .. slotIndex
 					cell.AutoLocalize = false
@@ -364,11 +385,10 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 					cell.BorderSizePixel = 0
 					corner(cell, 6)
 					stroke(cell, C.ink, 2)
-					cell.LayoutOrder = slotIndex
-					cell.Parent = gridFrame
+					seat(cell, position, big)
 					local side = if touch then 35 else 84
-					local width = if touch and Items.byId[entry.id].kind == "gun" then 70 else side
-					local thumbnail = Art.forTray(entry.id, touch)
+					local width = if touch and Items.byId[entry.id].kind == "gun" then 70 elseif big then 168 else side
+					local thumbnail = if big and not touch then nil else Art.forTray(entry.id, touch)
 					local preview = if thumbnail then { atlasArt = thumbnail } else Bag.viewOf(entry)
 					local pic = U.ItemSlot(cell, 0, 0, side, preview, 0, false, true, width)
 					pic.AnchorPoint = Vector2.new(0.5, 0)
@@ -378,8 +398,16 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 						edge.Enabled = false
 					end
 					if not touch then
-						local titleLabel =
-							U.Label(cell, 4, 82, 96, 33, Text.get(Items.byId[entry.id].nameKey), 14, C.textDark)
+						local titleLabel = U.Label(
+							cell,
+							4,
+							82,
+							if big then 200 else 96,
+							33,
+							Text.get(Items.byId[entry.id].nameKey),
+							14,
+							C.textDark
+						)
 						titleLabel.TextWrapped = true
 					end
 					local amount = U.Label(cell, 0, 0, 32, 15, "×" .. Text.number(entry.count or 1), 12)
@@ -396,7 +424,8 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 							callbacks.removeItem(slotIndex)
 						end)
 					end
-				elseif isMine and slotIndex == #items + 1 then
+				elseif isMine and not addShown then
+					addShown = true
 					local addBtn = Instance.new("TextButton")
 					addBtn.Name = "AddItem"
 					addBtn.AutoLocalize = false
@@ -412,16 +441,14 @@ function TradeScreen.create(callbacks: Callbacks): Screen
 						pickerOpen = not pickerOpen
 						render()
 					end)
-					addBtn.LayoutOrder = slotIndex
-					addBtn.Parent = gridFrame
+					seat(addBtn, position, false)
 				else
 					local empty = Instance.new("Frame")
 					empty.BackgroundColor3 = C.empty
 					empty.BorderSizePixel = 0
 					corner(empty, 6)
 					stroke(empty, C.emptyBorder, 1.5)
-					empty.LayoutOrder = slotIndex
-					empty.Parent = gridFrame
+					seat(empty, position, false)
 				end
 			end
 

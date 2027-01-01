@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local HttpService = game:GetService("HttpService")
 local Shop = require(Shared.Util.Shop)
 local Net = require(Shared.Util.Net)
+local Grid = require(Shared.Util.Grid)
 local Inventory = require(Shared.Util.Inventory)
 local Config = require(Shared.Config.Inventory)
 local Items = require(Shared.Data.Items)
@@ -91,6 +92,7 @@ local function send(player: Player, s: Session, message: string?)
 		total = total,
 		level = rank,
 		capacity = capacity,
+		used = Grid.used(inv.cells, Items.byId, capacity),
 		message = message,
 	})
 end

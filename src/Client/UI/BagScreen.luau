@@ -12,6 +12,7 @@ local BagView = require(ReplicatedStorage.Shared.Util.BagView)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -38,6 +39,7 @@ local Label = require(script.Parent.Kit.Label)
 local Inspect = require(ReplicatedStorage.Shared.Util.Inspect)
 local RackPanel = require(script.Parent.RackPanel)
 local RoomIcon = require(script.Parent.RoomIcon)
+local SlotGrid = require(script.Parent.SlotGrid)
 local RoomConfig = require(ReplicatedStorage.Shared.Config.Room)
 local Scale = require(script.Parent.Kit.Scale)
 local Style = require(script.Parent.Kit.Style)
@@ -82,7 +84,8 @@ export type Callbacks = {
 	inspect: (string, boolean) -> (),
 	select: (Ref?) -> (),
 	action: (name: BagView.ActionName, ref: Ref) -> (),
-	move: (from: Ref, to: Area, toKey: any) -> (),
+	-- rot: hướng đang cầm của món 2 ô (D-178), nil là giữ hướng cũ
+	move: (from: Ref, to: Area, toKey: any, rot: boolean?) -> (),
 	split: (from: Ref, count: number, to: Area?, toKey: any) -> (),
 	quickMove: (Ref) -> (),
 	drop: (Ref) -> (),
@@ -109,6 +112,9 @@ type Target = {
 	key: any,
 	zone: string?,
 	active: boolean,
+	-- Ô của lưới (balo, vật chứa): lưới nào và số ô đang vẽ (mảng liền thì khác `key`).
+	geo: SlotGrid.Geo?,
+	at: number?,
 }
 
 type Slot = { cell: Cell.Cell, target: Target }
@@ -120,7 +126,7 @@ local function gridWidth(columns: number): number
 	return columns * CELL + (columns - 1) * CELL_GAP
 end
 
-local CONTAINER_COLUMNS = 5
+local CONTAINER_COLUMNS = Grid.BOX
 local PANEL_MAX = Panels.Height
 
 local CARD_WIDTH = 340
@@ -213,7 +219,17 @@ function BagScreen.viewOf(stack: Types.Stack?): Cell.View?
 		tagged = info.locked,
 		wear = info.wear,
 		plus = info.plus,
+		big = Grid.big(def),
 	}
+end
+
+-- Ô trong lưới: thêm hướng của món 2 ô (ô trang bị, thẻ món, cửa hàng luôn vẽ nằm ngang).
+local function gridView(stack: Types.Stack?): Cell.View?
+	local view = BagScreen.viewOf(stack)
+	if view and stack and view.big then
+		view.turn = stack.rot
+	end
+	return view
 end
 
 -- Hình mờ của ô trang bị trống: ảnh của món đầu tiên trong danh mục hợp ô đó và đã có icon.
@@ -441,6 +457,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 
 	local targetsOf: { [Target]: Cell.Cell } = {}
 	local hovered: Target? = nil
+	local hoveredAt: number? = nil
+	local hoveredTurn: boolean? = nil
+	local boxLimit = 0 -- số ô đang vẽ của vật chứa
 	local splitDialog = SplitDialog.create(layer)
 	local trashDialog = TrashDialog.create(layer)
 
@@ -498,7 +517,32 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 	end
 
-	local function accepts(source: Target, target: Target, split: boolean): boolean
+	-- Ô neo khi thả món của `source` ở chỗ con trỏ trên lưới của `target`; nil khi đó không phải ô của lưới.
+	local marks = SlotGrid.marks(panels.pack)
+	local function aim(source: Target, target: Target, turn: boolean?, position: Vector2?): number?
+		local geo, cell = target.geo, targetsOf[target]
+		local current = model
+		if geo == nil or cell == nil or position == nil or current == nil or source.area == nil then
+			return nil
+		end
+		local stack = stackAt(source.area :: Area, source.key)
+		if stack == nil then
+			return nil
+		end
+		local x, y = SlotGrid.cursor(geo, cell.instance, position)
+		local limit = if target.area == "cell" then current.cells else boxLimit
+		return Grid.aim(x, y, Grid.big(Items.byId[stack.id]), turn, geo.cols, limit)
+	end
+	-- Số ô gửi server: mảng liền (thùng, xác) nhận theo thứ tự món nên giữ key của ô.
+	local function dropKey(target: Target, at: number?): any
+		local container = if model then model.container else nil
+		if at == nil or (target.area == "container" and (container == nil or container.cells == nil)) then
+			return target.key
+		end
+		return at
+	end
+
+	local function accepts(source: Target, target: Target, split: boolean, turn: boolean?, at: number?): boolean
 		if source.area == nil or not target.active then
 			return false
 		end
@@ -520,13 +564,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			return from.area == "container" and BagView.canMove(ctx, from.area, from.key, "cell", nil)
 		end
 		local to = target.area :: Area
-		if to == from.area and target.key == from.key then
+		local key = dropKey(target, at)
+		if to == from.area and key == from.key and turn == nil then
 			return false
 		end
 		if split then
-			return stack.count > 1 and BagView.canSplit(ctx, from.area, from.key, 1, to, target.key)
+			return stack.count > 1 and BagView.canSplit(ctx, from.area, from.key, 1, to, key)
 		end
-		return BagView.canMove(ctx, from.area, from.key, to, target.key)
+		return BagView.canMove(ctx, from.area, from.key, to, key, if target.geo then turn else nil)
 	end
 
 	-- Hộp hỏi lại rồi mới xóa (bản vẽ GĐ2.6 bảng 1b ô 3).
@@ -556,9 +601,23 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			if model and model.container and model.container.opening and t.area == "container" then
 				return nil
 			end
-			return BagScreen.viewOf(stackAt(t.area :: Area, t.key))
+			local stack = stackAt(t.area :: Area, t.key)
+			return if t.geo then gridView(stack) else BagScreen.viewOf(stack)
 		end,
-		hover = function(source: any, target: any?, split: boolean)
+		gap = function(target: any): boolean
+			local t = target :: Target
+			return t.kind == "zone" and (t.zone == "bag" or t.zone == "container")
+		end,
+		ghostScale = function(): number
+			return rowFit.Scale
+		end,
+		hover = function(source: any, target: any?, split: boolean, turn: boolean?, position: Vector2?)
+			local at = if target then aim(source :: Target, target :: Target, turn, position) else nil
+			if target ~= nil and target == hovered and at == hoveredAt and turn == hoveredTurn then
+				return
+			end
+			hoveredAt, hoveredTurn = at, turn
+			marks.hide()
 			local previous = hovered
 			if previous and targetsOf[previous] then
 				targetsOf[previous].setDropState(nil)
@@ -569,21 +628,30 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				setZoneLit(nil)
 				return
 			end
-			local ok = accepts(source :: Target, t, split)
+			local ok = accepts(source :: Target, t, split, turn, at)
 			if t.kind == "zone" then
 				setZoneLit(t, ok)
 			else
 				setZoneLit(nil)
 				local cell = targetsOf[t]
-				if cell and not (t.area == (source :: Target).area and t.key == (source :: Target).key) then
+				local from = source :: Target
+				if turn ~= nil and at and t.geo then
+					local held = stackAt(from.area :: Area, from.key)
+					local still = t.area == from.area and at == from.at and turn == (held ~= nil and held.rot == true)
+					if cell and not still then
+						local limit = if t.area == "cell" then (model :: Model).cells else boxLimit
+						marks.show(cell.instance.Parent :: Instance, t.geo, at, turn, limit, ok)
+					end
+				elseif cell and not (t.area == (source :: Target).area and t.key == (source :: Target).key) then
 					cell.setDropState(if ok then "accept" else "reject")
 				end
 			end
 		end,
-		drop = function(source: any, target: any?, split: boolean)
+		drop = function(source: any, target: any?, split: boolean, turn: boolean?, position: Vector2?)
 			local s = source :: Target
 			local t = target :: Target?
-			if t == nil or s.area == nil or not accepts(s, t, split) then
+			local at = if t then aim(s, t, turn, position) else nil
+			if t == nil or s.area == nil or not accepts(s, t, split, turn, at) then
 				return
 			end
 			local from: Ref = { area = s.area :: Area, key = s.key }
@@ -605,13 +673,13 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				local view = BagScreen.viewOf(stack)
 				local def = Items.byId[stack.id]
 				if view and def then
-					local to, toKey = t.area, t.key
+					local to, toKey = t.area, dropKey(t, at)
 					splitDialog.open(view, def.nameKey, stack.count, function(count: number)
 						callbacks.split(from, count, to, toKey)
 					end)
 				end
 			else
-				callbacks.move(from, t.area :: Area, t.key)
+				callbacks.move(from, t.area :: Area, dropKey(t, at), if t.geo then turn else nil)
 			end
 		end,
 		started = function()
@@ -674,21 +742,15 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		return { cell = cell, target = target }
 	end
 
-	-- Lưới ô 62 có `columns` cột.
-	local function grid(parent: Instance, order: number, columns: number): (Frame, UIGridLayout)
+	-- Khung của lưới ô 62 có `columns` cột; ô đặt bằng SlotGrid.
+	local function grid(parent: Instance, order: number, columns: number): Frame
 		local holder = Instance.new("Frame")
 		holder.Name = "Grid"
 		holder.LayoutOrder = order
 		holder.BackgroundTransparency = 1
 		holder.Size = UDim2.fromOffset(gridWidth(columns), 0)
-		holder.AutomaticSize = Enum.AutomaticSize.Y
 		holder.Parent = parent
-		local layout = Instance.new("UIGridLayout")
-		layout.CellSize = UDim2.fromOffset(CELL, CELL)
-		layout.CellPadding = UDim2.fromOffset(CELL_GAP, CELL_GAP)
-		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.Parent = holder
-		return holder, layout
+		return holder
 	end
 
 	-- Bảo đảm `pool` có ít nhất `count` ô trong `holder`; ô thừa ẩn đi.
@@ -698,9 +760,8 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			local made = makeSlot(`{prefix}{index}`, holder, side, side, area, index, pouch)
 			if area == "quick" then
 				made.cell.instance.Position = UDim2.fromOffset(8 + (index - 1) * 67, 8)
-			elseif area == "cell" then
-				made.cell.instance.Position =
-					UDim2.fromOffset(116 + (index - 1) % 4 * 67, 9 + math.floor((index - 1) / 4) * 65)
+			else
+				made.target.geo = if area == "cell" then SlotGrid.BAG else SlotGrid.BOX
 			end
 			made.cell.instance.LayoutOrder = index
 			pool[index] = made
@@ -709,6 +770,21 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			local shown = index <= count
 			slot.cell.instance.Visible = shown
 			slot.target.active = shown
+		end
+	end
+
+	-- Đặt các ô của một lưới: `at[ô neo]` là khóa của món nằm ở đó. Súng lớn rộng 2 ô, ô nó phủ thì ẩn.
+	local function lay(pool: { Slot }, count: number, geo: SlotGrid.Geo, entries: { [number]: Types.Stack })
+		local map = Grid.map(entries, Items.byId, geo.cols)
+		for index = 1, count do
+			local slot = pool[index]
+			local stack = entries[index]
+			local covered = map[index] ~= nil and map[index] ~= index
+			slot.cell.instance.Visible = not covered
+			slot.target.active = not covered
+			slot.target.at = index
+			local big = stack ~= nil and Grid.big(Items.byId[stack.id])
+			SlotGrid.place(slot.cell, geo, index, big, stack ~= nil and stack.rot)
 		end
 	end
 
@@ -985,7 +1061,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		U.Button(overlay, "CloseTouch", 1226, 0, 80, 76, "×", Theme.Button.Danger, callbacks.close, 46, 88)
 
 	-- Ô đang hiện của một vị trí (để đặt thẻ món cạnh nó).
-	local function cellOf(ref: Ref): GuiObject?
+	local function targetOf(ref: Ref): Target?
 		for target, cell in targetsOf do
 			if
 				target.kind == "cell"
@@ -994,10 +1070,14 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 				and target.key == ref.key
 				and cell.instance.Visible
 			then
-				return cell.instance
+				return target
 			end
 		end
 		return nil
+	end
+	local function cellOf(ref: Ref): GuiObject?
+		local target = targetOf(ref)
+		return if target then targetsOf[target].instance else nil
 	end
 
 	-- Thẻ món cạnh ô đang chọn: sang phải với món ở cột 1, 2, sang trái với món ở cột 3; tràn màn thì lật bên.
@@ -1097,6 +1177,21 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		if def.kind == "gun" and (selection.area == "cell" or selection.area == "equip") then
 			table.insert(actions, { name = "attachments", enabled = true })
 		end
+		-- Súng lớn nằm trong lưới (balo, rương, thùng): nút Xoay (bản vẽ GD4-1-sung-2-o bảng D).
+		local slot = targetOf(selection)
+		if
+			Grid.big(def)
+			and slot
+			and slot.geo
+			and not (container and selection.area == "container" and container.takeOnly)
+		then
+			local ok = BagView.canRotate(context(), selection.area, selection.key)
+			table.insert(actions, {
+				name = "rotate",
+				enabled = ok,
+				reasonKey = if ok then nil else "bag.reason.rotate",
+			})
+		end
 		local inBag = selection.area == "cell"
 		if
 			current.atBase
@@ -1140,6 +1235,9 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		elseif def.kind == "rig" then
 			kindKey = "bag.rig_kind"
 			kindArgs = { count = Text.number(def.pouches or 0) }
+		elseif def.kind == "backpack" then
+			kindKey = "bag.pack_kind"
+			kindArgs = { cells = Text.number(def.cells or 0), kg = Text.number(def.capacity or 0) }
 		end
 		return {
 			view = view,
@@ -1166,7 +1264,7 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		local selection = current.selection
 
 		local function show(slot: Slot, stack: Types.Stack?, cornerKey: string?, ghost: string?)
-			slot.cell.set(BagScreen.viewOf(stack))
+			slot.cell.set(if slot.target.geo then gridView(stack) else BagScreen.viewOf(stack))
 			slot.cell.setCornerKey(if stack == nil then cornerKey else nil)
 			slot.cell.setGhost(if stack == nil then ghost else nil)
 			slot.cell.setSelected(sameRef(selection, { area = slot.target.area :: Area, key = slot.target.key }))
@@ -1191,14 +1289,10 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			end
 		end
 
-		local used = 0
-		for index in inventory.cells do
-			if index <= current.cells then
-				used += 1
-			end
-		end
+		local used = Grid.used(inventory.cells, Items.byId, current.cells)
 
 		ensure(bagSlots, current.cells, bagGrid, "cell", "Cell")
+		lay(bagSlots, current.cells, SlotGrid.BAG, inventory.cells)
 		for index = 1, current.cells do
 			show(bagSlots[index], inventory.cells[index])
 		end
@@ -1260,8 +1354,10 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 			end
 			containerNote.Text = Text.get(if onRack then "rack.on_rack" else "rack.empty")
 		elseif fixedCells then
-			containerNote.Text =
-				Text.get("loot.cells_used", { used = Text.number(itemCount), total = Text.number(fixedCells) })
+			containerNote.Text = Text.get("loot.cells_used", {
+				used = Text.number(Grid.used(items, Items.byId, fixedCells)),
+				total = Text.number(fixedCells),
+			})
 		else
 			containerNote.Text =
 				Text.get(if opening then "bag.opening" else "loot.item_count", { count = Text.number(itemCount) })
@@ -1294,24 +1390,41 @@ function BagScreen.create(playerGui: PlayerGui, callbacks: Callbacks): Screen
 		end
 		if fixedCells and not isBody then
 			-- Lưới ô cố định (rương kho): ô thứ p là ô số p, có đồ hay trống; thả vào ô trống là đặt vào ô đó.
+			boxLimit = fixedCells
 			ensure(containerSlots, fixedCells, containerGrid, "container", "Item")
+			lay(containerSlots, fixedCells, SlotGrid.BOX, items)
 			for position = 1, fixedCells do
 				local made = containerSlots[position]
 				made.target.key = position
 				show(made, items[position])
 			end
 		else
-			local shownCells = if open then BagView.containerCells(#rest, CONTAINER_COLUMNS) else 0
+			-- Mảng liền: món xếp theo thứ tự, súng lớn chiếm 2 ô (Grid.flow).
+			local loose: { Types.Stack } = {}
+			for _, index in rest do
+				table.insert(loose, items[index])
+			end
+			local anchors, last = Grid.flow(loose, Items.byId, CONTAINER_COLUMNS)
+			local placed: { [number]: Types.Stack } = {}
+			local keyAt: { [number]: number } = {}
+			for order, position in anchors do
+				placed[position] = loose[order]
+				keyAt[position] = rest[order]
+			end
+			local shownCells = if open then BagView.containerCells(last, CONTAINER_COLUMNS) else 0
+			boxLimit = shownCells
 			ensure(containerSlots, shownCells, containerGrid, "container", "Item")
+			lay(containerSlots, shownCells, SlotGrid.BOX, placed)
 			for position = 1, shownCells do
 				local made = containerSlots[position]
-				local index = rest[position]
+				local index = keyAt[position]
 				-- Ô trống của vật chứa là chỗ thả "sau món cuối".
 				made.target.key = index or (#items + 1)
 				show(made, if index then items[index] else nil)
 			end
 		end
 		containerGrid.Visible = open and rackView == nil
+		containerGrid.Size = UDim2.fromOffset(gridWidth(CONTAINER_COLUMNS), SlotGrid.height(SlotGrid.BOX, boxLimit))
 		local left = if open then BagView.leftOver(context()) else 0
 		banner.Visible = left > 0
 		bannerText.setKey("bag.full_banner", { count = Text.number(left) })

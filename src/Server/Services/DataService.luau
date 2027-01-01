@@ -248,6 +248,20 @@ function DataService.saveBody(player: Player, inv: Types.Inventory): boolean
 	return true
 end
 
+-- Súng lớn không còn chỗ 2 ô khi đọc hồ sơ (D-178, xếp lại một lần): gửi vào hòm nhận đồ. Bên gọi ghi lại chỗ chứa ngay.
+function DataService.sendOverflow(player: Player, list: { Types.Stack })
+	local data = DataService.get(player)
+	if data == nil or #list == 0 then
+		return
+	end
+	for _, stack in list do
+		table.insert(data.mailbox, stack)
+	end
+	Log.info(
+		`{player.Name}: {#list} khẩu súng lớn không còn chỗ trong lưới, đã gửi vào hòm nhận đồ`
+	)
+end
+
 -- Cất các món đọc lại không được vào hồ sơ, không làm mất (Util/Profile.unpackInventory).
 function DataService.keepOrphans(player: Player, list: { Types.Stack })
 	local data = DataService.get(player)

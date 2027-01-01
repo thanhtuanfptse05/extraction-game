@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=style.css><body style="width:1500px;height:1290px"><script src=ve.js></script><script>
+let h='<h1 style="left:40px;top:26px">Cửa hàng: thanh kéo thay nút sang trang</h1><h2 style="left:40px;top:84px">A. Máy tính (lăn chuột hoặc kéo thanh bên phải)</h2>';
+const list=[['ak_47',1,1200],['scar_l',0,1450],['aug',0,1390],['mp5',0,760],['p90',0,980],['svd',0,2100],['kar98k',0,1150],['spas_12',0,890],['m249',0,2600],['uzi',0,540],['vector',0,1020],['rpk',0,1900],['hai_nong',0,420],['remington_870',0,690],['colt_python',0,380],['desert_eagle',0,450]];
+function cells(cols,rows,pitch,stride,sw,sh,off){let r='';for(let i=0;i<cols*rows;i++){const l=list[i%list.length];r+=slot(11+i%cols*pitch,10-off+(i/cols|0)*stride,sw,sh,l[1]?{g:'ak_47',price:l[2],sel:1}:{g:l[0],price:l[2]})}return r}
+let tb=btn(10,8,246,38,'Súng trường','yel')+btn(263,8,68,38,'Cấp')+btn(338,8,78,38,'Giá ↑')+btn(423,8,62,38,'Đặt lại',undefined,14);
+let stock=tb+box(10,55,478,473,'tray','overflow:hidden',cells(4,4,114,155,100,140,0)+box(460,0,18,473,'','background:#DFDCD2')+bar(461,6,458,150,4));
+let sc=box(0,0,1260,690,'dim')+win(23,40,514,618,'Súng và đạn',stock,'',44);
+sc+=win(552,40,320,618,'Chi tiết',box(18,17,268,366,'slot','',slot(28,12,208,150,{g:'ak_47',s:'border:0;box-shadow:none'})+txt(0,232,264,38,'AK-47',26,'font-weight:800')+txt(0,300,264,40,'<span class="coin">B</span>1.200',22))+btn(18,468,268,54,'Thêm vào giỏ','yel',21),'',44);
+sc+=win(887,40,350,618,'Giỏ hàng',box(18,17,298,48,'','background:#1C222C;border-radius:7px',txt(12,0,104,48,'Ví',20,'color:#F5F5F0;text-align:left')+txt(118,0,168,48,'<span class="coin">B</span>5.400',21,'color:#F4B92A;text-align:right'))+box(18,80,298,315,'tray','',txt(0,125,298,44,'Giỏ đang trống',18,'color:#5C6270'))+btn(18,468,298,54,'Mua'),btn(286,23,42,39,'×','red',26),44);
+h+=box(40,122,1266,696,'scene','',sc);
+h+=note(540,270,1)+note(62,190,2)+note(1266,105,3);
+h+=cap(1325,125,160,'<b>1.</b> Thanh kéo luôn hiện khi còn hàng bên dưới. Bỏ nút ‹ › và số trang.<br><br><b>3.</b> Nền tối giờ phủ hết màn, không hở mép trên.');
+h+='<h2 style="left:40px;top:846px">B. Bộ lọc</h2>';
+const rows=['Tất cả','Súng trường','Tiểu liên','Súng săn','Bắn tỉa'];
+h+=win(40,884,340,370,'Súng và đạn',btn(10,8,300,38,'Loại súng ▾','yel')+box(10,52,300,246,'slot','',rows.map((r,i)=>box(4,4+i*47,272,43,'',`border-radius:5px;${i==1?'background:#F4B92A':''}`,txt(12,0,240,43,r,17,'text-align:left'))).join('')+bar(282,6,228,150,4)),'',27);
+h+=cap(396,900,170,'<b>2.</b> Hàng lựa chọn có nút ‹ › thành danh sách thả xuống, cũng kéo được.');
+h+='<h2 style="left:600px;top:846px">C. Điện thoại (vuốt tay, thanh kéo to hơn)</h2>';
+const stp=btn(8,6,150,34,'Súng trường','yel',15)+btn(164,6,50,34,'Cấp',undefined,14)+btn(219,6,58,34,'Giá ↑',undefined,14)+btn(282,6,58,34,'Đặt lại',undefined,13)+box(8,46,332,248,'tray','overflow:hidden',cells(3,3,103,122,90,108,34)+box(312,0,20,248,'','background:#DFDCD2')+bar(313,5,234,80,40,15));
+h+=box(600,884,866,394-0,'scene','',`<div style="left:6px;top:0;width:852px;height:392px;">`+box(-10,-10,900,420,'dim')+win(0,0,364,390,'Súng và đạn',stp,'',56)+win(372,0,236,390,'Chi tiết',slot(14,12,188,90,{g:'ak_47'})+txt(8,112,202,30,'AK-47',19,'font-weight:800')+txt(8,142,202,28,'<span class="coin">B</span>1.200',18)+btn(9,243,202,46,'Thêm vào giỏ','yel'),'',56)+win(616,0,236,390,'Giỏ hàng',txt(5,40,206,50,'Giỏ đang trống',16,'color:#5C6270')+btn(9,243,202,46,'Mua'),btn(172,26,48,40,'×','red',24),56)+`</div>`);
+document.body.innerHTML+=h;</script>

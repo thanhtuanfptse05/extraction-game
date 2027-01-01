@@ -13,9 +13,10 @@ local ghosts = {
 	gun1 = "wpn_ak_47",
 	gun2 = "wpn_glock_17",
 	melee = "wpn_knife",
-	rig = "gear_rig_standard",
-	backpack = "gear_backpack_sample",
+	rig = "gear_rig_tn2a",
+	backpack = "gear_backpack_bl12",
 }
+local GHOST_TRANSPARENCY = 0.78
 local function ghost(parent: Frame, key: string, w: number, h: number, image: string?)
 	local id = ghosts[key]
 	local art = if id then Art.forItem(id, w >= h * 1.5) else nil
@@ -33,8 +34,9 @@ local function ghost(parent: Frame, key: string, w: number, h: number, image: st
 	else
 		icon.Image = image or ""
 	end
-	icon.ImageTransparency = if key == "gun2" then 0.24 else 0.56
-	icon.ImageColor3 = P.TrayWellBg
+	-- Chỉ bóng của món (D-180): nhân với đen là mất hết chi tiết, còn đúng hình dáng.
+	icon.ImageTransparency = GHOST_TRANSPARENCY
+	icon.ImageColor3 = Color3.new(0, 0, 0)
 	icon.Parent = parent
 end
 
@@ -77,7 +79,11 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 		end
 	end
 	local function draw()
-		button:ClearAllChildren()
+		for _, child in button:GetChildren() do
+			if not child:IsA("UIScale") then -- tỉ lệ của bóng đang kéo (BagDrag)
+				child:Destroy()
+			end
+		end
 		local v = view
 		local count = if v
 			then v.countText or (if v.count and v.count > 1
@@ -85,7 +91,7 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 				elseif v.plus then "+" .. Text.number(v.plus)
 				else nil)
 			else nil
-		local f = U.ItemSlot(button, 0, 0, h, v, if count and w == h then 15 else 0, false, false, w)
+		local f = U.ItemSlot(button, 0, 0, h, v, if count and (w == h or v and v.turn) then 15 else 0, false, false, w)
 		face = f
 		if not v then
 			ghost(f, button.Name, w, h, image)
@@ -97,7 +103,13 @@ function BagCell.create(opts: Cell.Options): Cell.Cell
 				else P.TextDark
 			local l = U.Label(f, 2, h - 24, w - 7, 19, count, if h >= 80 then 17 else 15, color, T.Typography.Title)
 			l.TextXAlignment = Enum.TextXAlignment.Right
-			if w >= h * 1.5 then
+			if v.big and h < 80 then
+				-- Súng 2 ô trên lưới: ảnh chiếm trọn ô như bản vẽ, số đè lên góc nên có viền trắng cho dễ đọc.
+				local rim = Instance.new("UIStroke")
+				rim.Color = P.CardBg
+				rim.Thickness = 2
+				rim.Parent = l
+			elseif w >= h * 1.5 then
 				local icon = f:FindFirstChild("Icon")
 				if icon and icon:IsA("ImageLabel") then
 					-- A wide weapon can reach the lower corner, especially with drum magazines.

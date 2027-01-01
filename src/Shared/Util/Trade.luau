@@ -6,6 +6,7 @@ local InventoryConfig = require("../Config/Inventory")
 local TradeConfig = require("../Config/Trade")
 local Items = require("../Data/Items")
 local Types = require("../Contracts/Types")
+local Grid = require("./Grid")
 local Inventory = require("./Inventory")
 local Shop = require("./Shop")
 local Transaction = require("./Transaction")
@@ -139,16 +140,45 @@ function Trade.clearReady(a: Side, b: Side)
 	b.ready = false
 end
 
+-- Khay xếp được hết không: lưới TradeConfig.columns cột, súng lớn 2 ô (D-178). Chỉ cần đếm ô, vì Trade.layout xếp súng lớn
+-- trước theo từng cặp ô của hàng nên không bao giờ bị lẻ chỗ.
+function Trade.slotsUsed(items: { Stack }): number
+	return Grid.used(items :: any, Items.byId)
+end
+
+-- Ô neo của từng món trên khay, theo thứ tự trong `items` (súng lớn nằm ngang trước, rồi món 1 ô).
+function Trade.layout(items: { Stack }): { number }
+	local at: { number } = {}
+	local taken: { [number]: boolean } = {}
+	for _, big in { true, false } do
+		for order, stack in items do
+			if Grid.big(Items.byId[stack.id]) == big then
+				local index = 1
+				while taken[index] or (big and (taken[index + 1] or index % TradeConfig.columns == 0)) do
+					index += 1
+				end
+				at[order] = index
+				taken[index] = true
+				if big then
+					taken[index + 1] = true
+				end
+			end
+		end
+	end
+	return at
+end
+
 -- Đặt một món từ ô Balo lên khay tạm của bên đó.
 function Trade.addFromBag(inv: Types.Inventory, side: Side, partner: Side, uid: string): (boolean, string?)
-	if #side.items >= TradeConfig.maxSlots then
-		return false, "full"
-	end
 	for index, stack in inv.cells do
 		if stack.uid == uid then
 			if not Trade.canOffer(stack) then
 				return false, "untradeable"
 			end
+			if Trade.slotsUsed(side.items) + Grid.span(Items.byId[stack.id]) > TradeConfig.maxSlots then
+				return false, "full"
+			end
+			stack.rot = nil
 			inv.cells[index] = nil
 			table.insert(side.items, stack)
 			Trade.clearReady(side, partner)

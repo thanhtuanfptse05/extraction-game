@@ -108,8 +108,11 @@ export type ItemDef = {
 	ammoType: string?, -- đạn: loại đạn, khớp GunDef.ammoType (D-020)
 	use: ItemUse?, -- có thì dùng được từ ô dùng nhanh
 	weapon: string?, -- kind gun/melee: id trong Data/Weapons
+	big: boolean?, -- chiếm 2 ô liền nhau, xoay được (D-178): mọi súng trừ súng lục
 	cells: number?, -- kind backpack: số ô thêm
 	capacity: number?, -- kind backpack: kg sức mang thêm
+	-- kind backpack: nhân thể lực tốn khi lăn và chạy nhanh (trang-bi.md L7): gọn 0,9, tải nặng 1,2; thiếu là 1.
+	staminaMul: number?,
 	-- kind rig (túi đeo ngực, D-084 đến D-087): số ngăn dùng nhanh thêm vào sau các ô cố định. Túi không có
 	-- độ bền, không cộng sức mang, không hiện trên nhân vật. Số ngăn là thông số tạm.
 	pouches: number?,
@@ -299,6 +302,7 @@ export type Stack = {
 	quest: string?, -- lock = "quest": id nhiệm vụ đã giao món này
 	ammoPick: string?, -- súng: id món đạn người chơi chọn cho lần thay đạn tới (nút đổi cấp đạn, D-020, D-054)
 	fireMode: string?, -- súng: chế độ bắn đang chọn (FireMode)
+	rot: boolean?, -- món 2 ô: true là đang xoay dọc trong lưới (D-178)
 	attachments: { [string]: MountedAttachment }?, -- khe → vật phẩm rời đang nằm trên chính khẩu này
 	-- Đồ sửa giáp: điểm sửa còn lại; nil là còn nguyên `repair.points`. Sửa thừa thì phần thừa ở lại để dùng tiếp
 	-- (Tuán chọn 2026-12-19, phiếu GĐ1.2 câu 1).
