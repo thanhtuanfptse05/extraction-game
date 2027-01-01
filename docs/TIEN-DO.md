@@ -17,12 +17,11 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 ## Lỗi đang mở và chỗ lệch chờ Tuán chọn
 
-Chi tiết, cách tái hiện và bảng chọn ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Chưa lỗi nào được sửa.
+Chi tiết, cách tái hiện và bảng chọn ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Lỗi P0 và lỗi kiểm kiểu đã sửa ngày 01/01 (commit `35d5221c`, `a9bc1993`); các lỗi còn lại chưa sửa.
 
 | Mức | Lỗi |
 |---|---|
-| **P0** | Trao đổi ở quán rượu: hồ sơ của người thứ hai không được ghi ngay khi chốt, rời game trong 10 giây thì mất món vừa nhận. Còn P0 thì không sang giai đoạn mới. |
-| **CI đỏ** | Kiểm kiểu chặt (`luau-lsp analyze`) báo 307 chỗ lỗi kiểu ở 60 tệp trên PR 193; `main` thì đạt. Chưa sửa. |
+| Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
 | P2 | Đồ mác khóa lọt vào hòm xác người chơi ở PvP. |
 | P2 | Thoát game giữa trận PvP không để lại hòm xác, không ghi nhật ký mất đồ. |
 | P2 | Chuyển hồ sơ v3 sang v4 bỏ sót món trên giá treo bộ đồ. |
