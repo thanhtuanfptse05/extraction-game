@@ -436,3 +436,11 @@ Duyệt mốc đối chiếu f50059e0. Tiếp tục trong 16.01 ở căn cứ C�
 > file:///C:/Users/lethe/Downloads/FreeTime/Roblox%20Design/extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html nhớ cập nhật cả cái này
 
 Áp dụng bố cục 16B tại 9ad6415a vào Base cục bộ và cập nhật bàn quy hoạch hiện dùng.
+
+## 16.03 · Kiểm vành rồi tạm dừng
+
+> oke, làm tương tự với cái kia
+
+> xong nốt đang dở rồi tạm dừng chờ
+
+> xong nốt việc dở đi rồi tạm dừng ( để restart máy lag)

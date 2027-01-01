@@ -3,8 +3,8 @@
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local serde = require("@lune/serde")
-local path = "build/Base16B/"
-local data = serde.decode("json", fs.readFile(path .. "scene.json"))
+local path = "build/Base16B-16.03/"
+local data = serde.decode("json", fs.readFile("build/Base16B/scene.json"))
 local game = r.deserializePlace(fs.readFile(path .. "Seed.rbxl"))
 local world = game:GetService("Workspace")
 assert(
@@ -84,6 +84,27 @@ for _, row in data.visual do
 		mesh(k, row, places[i] or (if k:match("^U") then ground else props), move(i))
 	end
 end
+-- Positions in the planner use the centre of the visible bounds, not the V3 joint.
+-- Tower bounds in the original GLB: X [-9.59,8], Z [-10.4,2.82].
+local ladders, seams = 0, 0
+for j, row in data.layout do
+	local model = places[j - 1]
+	if row.model == "tower" or row.model == "gate" then
+		local pivot = F(tonumber(row.X), 0, tonumber(row.Z)) * yaw(-math.rad(tonumber(row.yaw)))
+		if row.model == "tower" then
+			local bay = pivot * F(0.795, 0, 3.79)
+			-- Only the static rails and rungs. Leave both side passages open.
+			block(model, "StaticLadder", bay * F(0, 7.95, -8.9975), V(2.9, 15.9, 0.365), true)
+			ladders += 1
+		else
+			-- A recessed steel strip closes the 0.02 stud light leak between the leaves.
+			block(model, "GateBacking", pivot * F(0, 6, -0.59), V(0.18, 12, 0.5), true, RGB(54, 57, 59))
+			seams += 1
+		end
+	end
+end
+assert(ladders == 12 and seams == 1, "Unexpected perimeter layout")
+root:SetAttribute("RimRevision", "16.03")
 local disabled = {}
 for _, k in data.disabled do
 	disabled[k] = true
