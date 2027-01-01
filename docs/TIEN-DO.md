@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 942/942 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
+**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 942/942 bài đạt. Chờ 15.03 trên điện thoại thật. Đã lên game Dev riêng tư ngày 01/01/2027 (mục 8). Chưa nghiệm thu phát hành.
 
 **Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [luật chung](../AGENTS.md) và [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
 
@@ -22,9 +22,10 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 |---|---|
 | Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
-| Cần thử | Cấp hòm theo mức ở Hồ Marlow: đặt `StudioRaidLevel` là `normal` rồi `hard` trên Workspace trước Play, xem hòm đổi cấp, mẫu hòm to hơn không cắm vào tường. |
+| Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
 | P3 | Hàm khóa kẻ gian lận chưa có nơi gọi; cần thiết kế lệnh quản trị trước. |
+| P3 | Hòm cấp 6 và 7 ở Hồ Marlow cắm vào tường tới 0,35 stud tại P01, P04, P06, P08, P09, P11, P14, P16; hòm cấp 5 mức Thường 0,55 stud tại P04, P09; bốn hòm cấp 3 chạm đồ bày ở P02, P03, P06. |
 
 Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-177). Đã làm: cấp hòm theo ba mức (L2), bậc phòng cho bàn chế (L3), vật liệu nâng giường (L4), kinh nghiệm hạ Trùm (L5), giao diện nâng phòng và sửa giáp ([phiếu](demos/GD4-nang-phong-sua-giap-ui.md), L6). Còn lại: rương 15 và 30 ô làm sau (L1); phần dính Robux để tới khi game xong (L7); nguồn 12 mã trang bị cấp 7 để sau (L8). Mốc 50 trận khó của D-140 cần đo lại vì mỗi trận Khó nay có một hòm cấp 7.
 
@@ -262,10 +263,10 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 ## 8. Tình trạng các bản chạy
 
-- **Game Dev riêng tư "Extraction Dev"** chạy commit `0da55b7` (GĐ3, đồ mẫu, map cũ), publish 24/12/2026: **chưa có** súng mới, map mới. `main` lúc viết tệp này là `b8972100`.
-- Tối 26/12 Tuán được hướng dẫn publish bản có súng mới và menu F4 lên game Dev. **Chưa rõ đã bấm chưa: hỏi Tuán.**
+- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `258fd446`, publish 01/01/2027 khoảng 17:00: căn cứ v151 (Cửa Hầm 16B, 1.260 mesh trên Roblox), trận Map Test 1 v83 (`map08_new`). 698 script mỗi place khớp bản dựng. Tuán chọn trên thẻ "Làm hết, Claude publish luôn" cho đúng lần này; các lần sau vẫn theo luật Publish do Tuán bấm.
+- Đã vào thử căn cứ online: HUD, balo, quầy hàng, icon hiện. **Chưa thử online:** đi xe vào trận và về, màn Xem kỹ, hai người chơi. Quay lại bản cũ: căn cứ v148, trận v82. Bản căn cứ online dựng bằng `tools/base16/cloud.luau`.
+- Game Dev cần bật Experience Settings > Security > Allow Mesh / Image APIs (Tuán đã bật 01/01); tắt thì icon và màn Xem kỹ không hiện online.
 - **Mở menu F4 ngoài Studio:** chủ game và tài khoản có UserId trong `src/Shared/Config/GunTuning.luau` (`allowUserIds`).
-- **Map mới** dựng ở place riêng "Map Test 1", bản lưu 77, chưa publish. Code của map đã ở `main`; muốn bật thì đặt thuộc tính `RaidMap = "map08_new"` trên Workspace.
 - ID của các place: `docs/places.md`.
 
 **Rojo và Studio, dễ nhầm nhất:** thư mục làm việc là `extraction-game` trên máy TJOL. Mỗi place một cửa sổ Studio và một cổng Rojo:

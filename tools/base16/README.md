@@ -2,7 +2,7 @@
 
 Mở `ExtractionGame-Base.rbxl` để xem căn cứ. `ExtractionGame.rbxl` là Raid. Tệp Base dùng 1.260 mesh cục bộ qua `rbxasset://CuaHam16B/`. Các mesh đã có trên máy thử. Nếu Studio vừa cập nhật hoặc đổi máy, giải nén cả thư mục rồi chạy `./Install-LocalMeshes.ps1` bằng PowerShell từ thư mục có script. Có thể chỉ định `-StudioExe` với đường dẫn tới RobloxStudioBeta.exe. Mở lại Base. Script chỉ chép các tệp mesh của bản 16B còn thiếu hoặc khác SHA-256 vào thư mục content/CuaHam16B của Studio.
 
-Không đưa bản dùng đường dẫn cục bộ lên Roblox. Bản Base này có mã game đầy đủ. Khi kiểm tự động, dùng riêng QA16B-Local.rbxl có khóa lưu. Không đưa QA lên máy chủ. Hai bàn quy hoạch HTML là bản đang dùng và bản trước khi áp dụng B. Mở bằng trình duyệt cục bộ.
+Không đưa bản dùng đường dẫn cục bộ lên Roblox. Muốn đưa lên thì đổi trước bằng `lune run tools/base16/cloud <vào.rbxl> <ra.rbxl>`: công cụ thay mỗi mesh bằng mã trên Roblox theo `cloud-ids.json` và dừng nếu thiếu mã. Mesh mới đóng gói bằng `cloud_export.py`, tải lên rồi thêm mã vào bảng. Bản Base này có mã game đầy đủ. Khi kiểm tự động, dùng riêng QA16B-Local.rbxl có khóa lưu. Không đưa QA lên máy chủ. Hai bàn quy hoạch HTML là bản đang dùng và bản trước khi áp dụng B. Mở bằng trình duyệt cục bộ.
 
 ## Dựng lại từ gốc extraction-game-tich-hop
 
