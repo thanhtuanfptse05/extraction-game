@@ -24,6 +24,7 @@ local ActionService = require(script.Parent.ActionService)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local StandUp = require(script.Parent.StandUp)
 local TransactionService = require(script.Parent.TransactionService)
 
 type Session = {
@@ -290,7 +291,6 @@ local function leave(player: Player)
 		end
 		humanoid.Sit = false
 	end
-	character:SetAttribute(Attributes.Seated, nil)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if
 		humanoid
@@ -299,7 +299,9 @@ local function leave(player: Player)
 		and root:IsA("BasePart")
 		and (root.Position - sitter.seat.Position).Magnitude <= LEFT_RANGE
 	then
-		character:PivotTo(sitter.back)
+		StandUp.at(character, humanoid, root, sitter.back, Attributes.Seated)
+	else
+		character:SetAttribute(Attributes.Seated, nil)
 	end
 end
 
@@ -423,6 +425,7 @@ local function refusal(player: Player, seat: Seat): string?
 		or DataService.isTraveling(player)
 		or character:GetAttribute(Attributes.Downed) == true
 		or character:GetAttribute(Attributes.Resting) == true
+		or character:GetAttribute(Attributes.Seated) == true -- đang đứng dậy dở
 	then
 		return "interact.notice.unavailable"
 	elseif not near(player, seat, Config.seatRange) then

@@ -39,6 +39,7 @@ local Stash = require(ReplicatedStorage.Shared.Util.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
+local StandUp = require(script.Parent.StandUp)
 local TransactionService = require(script.Parent.TransactionService)
 
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
@@ -448,19 +449,22 @@ local function standUp(player: Player)
 	end
 	resting[player] = nil
 	local character = rest.character
-	character:SetAttribute(Attributes.Resting, nil)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if humanoid == nil or root == nil or not root:IsA("BasePart") then
+		character:SetAttribute(Attributes.Resting, nil)
 		return
 	end
 	-- Còn trên giường thì về chỗ đứng cũ; đã được đưa đi nơi khác (thang máy, về sảnh) thì chỉ dựng thẳng người.
 	local onBed = (root.Position - rest.at).Magnitude <= Config.bedLeaveDistance
 	if humanoid.Health > 0 then
-		character:PivotTo(if onBed then rest.back else CFrame.new(root.Position) * rest.back.Rotation)
+		local place = if onBed then rest.back else CFrame.new(root.Position) * rest.back.Rotation
+		StandUp.at(character, humanoid, root, place, Attributes.Resting)
+	else
+		root.Anchored = false
+		humanoid.PlatformStand = false
+		character:SetAttribute(Attributes.Resting, nil)
 	end
-	root.Anchored = false
-	humanoid.PlatformStand = false
 end
 
 -- Nằm ngửa trên mặt giường, dọc theo cạnh dài, đầu về phía trong phòng. Neo thân để nằm yên; camera vẫn xoay
@@ -892,8 +896,8 @@ function RoomService:Start()
 		end
 		local character = player.Character :: Model
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if humanoid == nil or humanoid.Health <= 0 then
-			return
+		if humanoid == nil or humanoid.Health <= 0 or character:GetAttribute(Attributes.Resting) == true then
+			return -- chết, hay đang đứng dậy dở
 		end
 		-- D-100 (Tuán 23/12): F luôn cho nằm, kể cả khi đầy máu.
 		local data = DataService.get(player)
