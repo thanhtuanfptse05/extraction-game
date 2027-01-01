@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**92/97 · [17.02 · PvP và tiến trình](demos/GD4-tich-hop-17.02.md)** · Hai client, 1 mạng PvP, 120 XP hạ đối thủ và 150 XP rút. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**93/97 · [17.03 · Danh mục và tiêu hao](demos/GD4-tich-hop-17.03.md)** · 30 mã khớp, dùng CT4, TS5 và NU6 trong Studio. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 

@@ -1,6 +1,6 @@
 # Tiếp quản Extraction Game · 01/01/2027 · Cửa Hầm 16B và bản C86
 
-**92/97 · [17.02 · PvP và tiến trình](demos/GD4-tich-hop-17.02.md)** · Hai client, 1 mạng PvP, 120 XP hạ đối thủ và 150 XP rút. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**93/97 · [17.03 · Danh mục và tiêu hao](demos/GD4-tich-hop-17.03.md)** · 30 mã khớp, dùng CT4, TS5 và NU6 trong Studio. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B-16.03.html) và [gói 3D](../build/QH16/Cua-Ham-16B-16.03.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
 
@@ -27,7 +27,7 @@ Gói sao lưu cục bộ `../BACKUP-EXTRACTION/16.01-d9c93620-Base16B.zip` thu�
 
 ## Việc còn mở
 
-**92/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. Đã kiểm 16.03 và 16.04. Tiếp tục nhóm 17 theo sổ tích hợp. Chưa publish, không tự merge.
+**93/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. Đã kiểm 16.03 và 16.04. Tiếp tục nhóm 17 theo sổ tích hợp. Chưa publish, không tự merge.
 
 Kiểm tiếp icon, chỉnh và lưu HUD trên điện thoại thật khi được giao. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
 

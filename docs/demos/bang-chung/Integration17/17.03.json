@@ -1,0 +1,823 @@
+{
+ "catalog": [
+  {
+   "applied": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 1,
+    "health": 25
+   },
+   "code": "CN1",
+   "dur": 1,
+   "en": "Quick clot tube",
+   "icon": "cn1",
+   "id": "med_cn1",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 1,
+    "health": 25
+   },
+   "time": 1,
+   "vi": "Ống cầm máu nhanh",
+   "wear": 50
+  },
+  {
+   "applied": {
+    "duration": 1,
+    "health": 60
+   },
+   "code": "CN2",
+   "dur": 1,
+   "en": "Quick heal tube",
+   "icon": "cn2",
+   "id": "med_cn2",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1,
+    "health": 60
+   },
+   "time": 1,
+   "vi": "Ống hồi máu nhanh",
+   "wear": 60
+  },
+  {
+   "applied": {
+    "cures": [
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 1,
+    "health": 60
+   },
+   "code": "CN3",
+   "dur": 1,
+   "en": "Emergency tube",
+   "icon": "cn3",
+   "id": "med_cn3",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "pain",
+     "heavy_wound"
+    ],
+    "duration": 1,
+    "health": 60
+   },
+   "time": 1,
+   "vi": "Ống cấp cứu",
+   "wear": 90
+  },
+  {
+   "applied": {
+    "cures": [
+     "fracture",
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 1.2,
+    "health": 80
+   },
+   "code": "CN4",
+   "dur": 1.2,
+   "en": "Elite emergency tube",
+   "icon": "cn4",
+   "id": "med_cn4",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "fracture",
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 1.2,
+    "health": 80
+   },
+   "time": 1.2,
+   "vi": "Ống cấp cứu đặc biệt",
+   "wear": 120
+  },
+  {
+   "applied": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 3
+   },
+   "code": "CT1",
+   "dur": 3,
+   "en": "Bandage",
+   "icon": "ct1",
+   "id": "med_ct1",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 3
+   },
+   "time": 3,
+   "vi": "Băng gạc",
+   "wear": 50
+  },
+  {
+   "applied": {
+    "cures": [
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 6,
+    "health": 100
+   },
+   "code": "CT10",
+   "dur": 6,
+   "en": "Field medic pack",
+   "icon": "ct10",
+   "id": "med_ct10",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "pain",
+     "heavy_wound"
+    ],
+    "duration": 6,
+    "health": 100
+   },
+   "time": 6,
+   "vi": "Gói cứu thương quân y",
+   "wear": 200
+  },
+  {
+   "applied": {
+    "cures": [
+     "fracture",
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 5
+   },
+   "code": "CT11",
+   "dur": 5,
+   "en": "Trauma kit",
+   "icon": "ct11",
+   "id": "med_ct11",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "fracture",
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 5
+   },
+   "time": 5,
+   "vi": "Bộ y tế chấn thương",
+   "wear": 240
+  },
+  {
+   "applied": {
+    "cures": [
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 3,
+    "health": 80,
+    "stamina": 70
+   },
+   "code": "CT12",
+   "dur": 3,
+   "en": "Special recovery tonic",
+   "icon": "ct12",
+   "id": "med_ct12",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "pain",
+     "heavy_wound"
+    ],
+    "duration": 3,
+    "health": 80,
+    "stamina": 70
+   },
+   "time": 3,
+   "vi": "Thuốc hồi phục đặc biệt",
+   "wear": 150
+  },
+  {
+   "applied": {
+    "cures": [
+     "fracture",
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 7,
+    "health": 100
+   },
+   "code": "CT13",
+   "dur": 7,
+   "en": "Advanced aid case",
+   "icon": "ct13",
+   "id": "med_ct13",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "fracture",
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 7,
+    "health": 100
+   },
+   "time": 7,
+   "vi": "Bộ cứu thương cao cấp",
+   "wear": 260
+  },
+  {
+   "applied": {
+    "cures": [
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 6,
+    "health": 100,
+    "stamina": 100
+   },
+   "code": "CT14",
+   "dur": 6,
+   "en": "Specialist recovery kit",
+   "icon": "ct14",
+   "id": "med_ct14",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "pain",
+     "heavy_wound"
+    ],
+    "duration": 6,
+    "health": 100,
+    "stamina": 100
+   },
+   "time": 6,
+   "vi": "Bộ hồi phục chuyên dụng",
+   "wear": 260
+  },
+  {
+   "applied": {
+    "cures": [
+     "fracture",
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 7,
+    "health": 100,
+    "stamina": 100
+   },
+   "code": "CT15",
+   "dur": 7,
+   "en": "Comprehensive medical kit",
+   "icon": "ct15",
+   "id": "med_ct15",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "fracture",
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 7,
+    "health": 100,
+    "stamina": 100
+   },
+   "time": 7,
+   "vi": "Bộ y tế toàn diện",
+   "wear": 340
+  },
+  {
+   "applied": {
+    "cures": [
+     "fracture"
+    ],
+    "duration": 5
+   },
+   "code": "CT2",
+   "dur": 5,
+   "en": "Splint",
+   "icon": "ct2",
+   "id": "med_ct2",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "fracture"
+    ],
+    "duration": 5
+   },
+   "time": 5,
+   "vi": "Nẹp xương",
+   "wear": 70
+  },
+  {
+   "applied": {
+    "cures": [
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 2.5
+   },
+   "code": "CT3",
+   "dur": 2.5,
+   "en": "Pain relief",
+   "icon": "ct3",
+   "id": "med_ct3",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 2.5
+   },
+   "time": 2.5,
+   "vi": "Thuốc giảm đau",
+   "wear": 60
+  },
+  {
+   "applied": {
+    "duration": 4,
+    "health": 50
+   },
+   "code": "CT4",
+   "dur": 4,
+   "en": "First aid pouch",
+   "icon": "ct4",
+   "id": "med_ct4",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 4,
+    "health": 50
+   },
+   "time": 4,
+   "vi": "Túi cứu thương",
+   "wear": 50
+  },
+  {
+   "applied": {
+    "duration": 2,
+    "stamina": 50
+   },
+   "code": "CT5",
+   "dur": 2,
+   "en": "Stamina tonic",
+   "icon": "ct5",
+   "id": "med_ct5",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 2,
+    "stamina": 50
+   },
+   "time": 2,
+   "vi": "Thuốc hồi sức",
+   "wear": 30
+  },
+  {
+   "applied": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 5,
+    "health": 75
+   },
+   "code": "CT6",
+   "dur": 5,
+   "en": "Large first aid bag",
+   "icon": "ct6",
+   "id": "med_ct6",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 5,
+    "health": 75
+   },
+   "time": 5,
+   "vi": "Túi cứu thương lớn",
+   "wear": 100
+  },
+  {
+   "applied": {
+    "cures": [
+     "heavy_wound",
+     "pain",
+     "bleeding"
+    ],
+    "duration": 4
+   },
+   "code": "CT7",
+   "dur": 4,
+   "en": "First aid kit",
+   "icon": "ct7",
+   "id": "med_ct7",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "bleeding",
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 4
+   },
+   "time": 4,
+   "vi": "Bộ sơ cứu",
+   "wear": 130
+  },
+  {
+   "applied": {
+    "cures": [
+     "fracture",
+     "heavy_wound",
+     "pain"
+    ],
+    "duration": 5
+   },
+   "code": "CT8",
+   "dur": 5,
+   "en": "Orthopedic kit",
+   "icon": "ct8",
+   "id": "med_ct8",
+   "live": true,
+   "ok": true,
+   "raw": false,
+   "rawData": {
+    "cures": [
+     "fracture",
+     "pain",
+     "heavy_wound"
+    ],
+    "duration": 5
+   },
+   "time": 5,
+   "vi": "Bộ chỉnh hình",
+   "wear": 150
+  },
+  {
+   "applied": {
+    "duration": 2.5,
+    "health": 40,
+    "stamina": 50
+   },
+   "code": "CT9",
+   "dur": 2.5,
+   "en": "Energy tonic",
+   "icon": "ct9",
+   "id": "med_ct9",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 2.5,
+    "health": 40,
+    "stamina": 50
+   },
+   "time": 2.5,
+   "vi": "Thuốc tăng lực",
+   "wear": 55
+  },
+  {
+   "applied": {
+    "duration": 1,
+    "stamina": 60,
+    "thirst": 20
+   },
+   "code": "NU6",
+   "dur": 1,
+   "en": "Energy drink",
+   "icon": "nu6",
+   "id": "item_nu6",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1,
+    "stamina": 60,
+    "thirst": 20
+   },
+   "time": 1,
+   "vi": "Nước tăng lực"
+  },
+  {
+   "applied": {
+    "duration": 1,
+    "stamina": 50
+   },
+   "code": "NU7",
+   "dur": 1,
+   "en": "Canned coffee",
+   "icon": "nu7",
+   "id": "item_nu7",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1,
+    "stamina": 50
+   },
+   "time": 1,
+   "vi": "Cà phê hộp"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "stamina": 25
+   },
+   "code": "TS1",
+   "dur": 1.5,
+   "en": "Strength booster",
+   "icon": "ts1",
+   "id": "med_ts1",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "stamina": 25
+   },
+   "time": 1.5,
+   "vi": "Ống trợ lực"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "stamina": 40
+   },
+   "code": "TS2",
+   "dur": 1.5,
+   "en": "Heavy strength booster",
+   "icon": "ts2",
+   "id": "med_ts2",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "stamina": 40
+   },
+   "time": 1.5,
+   "vi": "Ống trợ lực mạnh"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "stamina": 35
+   },
+   "code": "TS3",
+   "dur": 1.5,
+   "en": "Endurance booster",
+   "icon": "ts3",
+   "id": "med_ts3",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "stamina": 35
+   },
+   "time": 1.5,
+   "vi": "Ống bền sức"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "stamina": 50
+   },
+   "code": "TS4",
+   "dur": 1.5,
+   "en": "Heavy endurance booster",
+   "icon": "ts4",
+   "id": "med_ts4",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "stamina": 50
+   },
+   "time": 1.5,
+   "vi": "Ống bền sức mạnh"
+  },
+  {
+   "applied": {
+    "cures": [
+     "pain"
+    ],
+    "duration": 1.5
+   },
+   "code": "TS5",
+   "dur": 1.5,
+   "en": "Pain guard booster",
+   "icon": "ts5",
+   "id": "med_ts5",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "pain"
+    ],
+    "duration": 1.5
+   },
+   "time": 1.5,
+   "vi": "Ống chịu đau"
+  },
+  {
+   "applied": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 1.5
+   },
+   "code": "TS6",
+   "dur": 1.5,
+   "en": "Clotting booster",
+   "icon": "ts6",
+   "id": "med_ts6",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "cures": [
+     "bleeding"
+    ],
+    "duration": 1.5
+   },
+   "time": 1.5,
+   "vi": "Ống chống chảy máu"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "stamina": 20
+   },
+   "code": "TS7",
+   "dur": 1.5,
+   "en": "Focus booster",
+   "icon": "ts7",
+   "id": "med_ts7",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "stamina": 20
+   },
+   "time": 1.5,
+   "vi": "Ống tập trung"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "stamina": 30
+   },
+   "code": "TS8",
+   "dur": 1.5,
+   "en": "Combat booster",
+   "icon": "ts8",
+   "id": "med_ts8",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "stamina": 30
+   },
+   "time": 1.5,
+   "vi": "Ống chiến đấu"
+  },
+  {
+   "applied": {
+    "duration": 1.5,
+    "health": 60
+   },
+   "code": "TS9",
+   "dur": 1.5,
+   "en": "Regeneration booster",
+   "icon": "ts9",
+   "id": "med_ts9",
+   "live": true,
+   "ok": true,
+   "raw": true,
+   "rawData": {
+    "duration": 1.5,
+    "health": 60
+   },
+   "time": 1.5,
+   "vi": "Ống tái tạo"
+  }
+ ],
+ "initial": {
+  "item_nu6": {
+   "ok": 1,
+   "qty": 1,
+   "initial": 0
+  },
+  "med_ts5": {
+   "ok": 1,
+   "qty": 1,
+   "initial": 0
+  },
+  "med_ct4": {
+   "ok": 1,
+   "qty": 3,
+   "initial": 2
+  }
+ },
+ "ct4": {
+  "durability": [
+   15,
+   50,
+   50
+  ],
+  "ts": 1,
+  "cost": 1,
+  "nu": 1,
+  "pending": 0,
+  "hp": 99.99998474121094,
+  "guard": false
+ },
+ "ts5": {
+  "durability": [
+   15,
+   50,
+   50
+  ],
+  "ts": 0,
+  "cost": 1,
+  "nu": 1,
+  "pending": 0,
+  "hp": 99.99998474121094,
+  "guard": true
+ },
+ "nu6": {
+  "durability": [
+   15,
+   50,
+   50
+  ],
+  "ts": 0,
+  "cost": 0.7,
+  "nu": 0,
+  "pending": 0,
+  "hp": 99.99998474121094,
+  "guard": true
+ }
+}
