@@ -44,22 +44,21 @@ function MonsterTactics.angleGap(from: number, to: number): number
 	return if gap > math.pi then gap - 2 * math.pi else gap
 end
 
--- Chiều đi vòng (1 hoặc -1): có con khác ngay phía trước thì đổi chiều, trừ khi phía sau cũng có.
-function MonsterTactics.ringTurn(angle: number, turn: number, others: { number }, gapDeg: number): number
-	local near = math.rad(gapDeg)
-	local ahead, behind = false, false
+-- Chiều đi vòng (1 hoặc -1): con gần nhất phía trước gần hơn hẳn con gần nhất phía sau thì đổi chiều. Nhờ vậy bầy tự
+-- giãn đều quanh mục tiêu mà vẫn đi vòng. `ratio` dưới 1 để không đổi qua đổi lại khi hai bên xấp xỉ nhau.
+function MonsterTactics.ringTurn(angle: number, turn: number, others: { number }, ratio: number): number
+	local full = 2 * math.pi
+	local ahead, behind = math.huge, math.huge
 	for _, other in others do
-		local gap = MonsterTactics.angleGap(angle, other) * turn
-		if gap >= 0 and gap < near then
-			ahead = true
-		elseif gap < 0 and gap > -near then
-			behind = true
-		end
+		local gap = ((other - angle) * turn) % full
+		ahead = math.min(ahead, gap)
+		behind = math.min(behind, full - gap)
 	end
-	return if ahead and not behind then -turn else turn
+	return if ahead < behind * ratio then -turn else turn
 end
 
--- Điểm kế tiếp trên vòng vây.
+-- Điểm kế tiếp trên vòng vây. Nhắm ra ngoài vòng một chút vì quái đi tắt theo dây cung về điểm đó; nhắm đúng vòng thì
+-- bầy co vào còn 12 stud thay vì 14 (đo trong Studio và bằng mô phỏng ngày 01/01).
 function MonsterTactics.ringPoint(
 	targetX: number,
 	targetZ: number,
@@ -69,7 +68,8 @@ function MonsterTactics.ringPoint(
 	radius: number
 ): (number, number)
 	local a = angle + math.rad(stepDeg) * turn
-	return targetX + math.cos(a) * radius, targetZ + math.sin(a) * radius
+	local out = radius / math.cos(math.rad(stepDeg) * 0.8)
+	return targetX + math.cos(a) * out, targetZ + math.sin(a) * out
 end
 
 -- Đường lao từ (x, z) ngang qua mục tiêu: hướng (đơn vị) và quãng chạy. `side`: lệch sang bên bao nhiêu stud.

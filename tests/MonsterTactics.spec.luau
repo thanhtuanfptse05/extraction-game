@@ -59,14 +59,65 @@ return function(t: TestKit.T)
 		t.eq(MonsterTactics.nextBiter({ { id = "a", ready = false, last = 0 } }), nil)
 	end)
 
-	t.test("vòng vây: đi đúng bán kính, gặp con khác phía trước thì đổi chiều", function()
-		local x, z = MonsterTactics.ringPoint(10, 10, 0, 1, 90, 14)
-		t.ok(math.abs(x - 10) < 1e-6 and math.abs(z - 24) < 1e-6)
-		local near = math.rad(15)
-		t.eq(MonsterTactics.ringTurn(0, 1, { near }, 28), -1)
-		t.eq(MonsterTactics.ringTurn(0, 1, { -near }, 28), 1)
-		t.eq(MonsterTactics.ringTurn(0, 1, { near, -near }, 28), 1) -- kẹt hai bên: giữ chiều cũ, không giật
-		t.eq(MonsterTactics.ringTurn(math.pi - 0.1, 1, { -math.pi + 0.1 }, 28), -1) -- qua mốc 180 độ
+	t.test("vòng vây: gần con phía trước hơn hẳn con phía sau thì đổi chiều", function()
+		local ratio = Monsters.pack.gapRatio
+		local near, far = math.rad(15), math.rad(90)
+		t.eq(MonsterTactics.ringTurn(0, 1, {}, ratio), 1)
+		t.eq(MonsterTactics.ringTurn(0, 1, { near }, ratio), -1)
+		t.eq(MonsterTactics.ringTurn(0, 1, { -near }, ratio), 1)
+		t.eq(MonsterTactics.ringTurn(0, 1, { near, -far }, ratio), -1)
+		t.eq(MonsterTactics.ringTurn(0, 1, { near, -near }, ratio), 1) -- đều hai bên: giữ chiều cũ, không giật
+		t.eq(MonsterTactics.ringTurn(math.pi - 0.1, 1, { -math.pi + 0.1 }, ratio), -1) -- qua mốc 180 độ
+	end)
+
+	t.test("vòng vây: đi 20 giây thì bầy giữ đúng bán kính và giãn ra quanh mục tiêu", function()
+		local pack = Monsters.pack
+		for count = 4, 6 do
+			local wolves: { { x: number, z: number, turn: number, tx: number, tz: number } } = {}
+			for i = 1, count do
+				local angle = i / count * 1.2 -- bắt đầu dồn một phía
+				local x, z = math.cos(angle) * 16, math.sin(angle) * 16
+				table.insert(wolves, { x = x, z = z, turn = if i % 2 == 0 then 1 else -1, tx = x, tz = z })
+			end
+			local radius, gap, samples = 0, 0, 0
+			for tick = 0, 20 * 20 do
+				for index, wolf in wolves do
+					if (tick + index) % 4 == 0 then
+						local others = {}
+						for other, mate in wolves do
+							if other ~= index then
+								table.insert(others, math.atan2(mate.z, mate.x))
+							end
+						end
+						local angle = math.atan2(wolf.z, wolf.x)
+						wolf.turn = MonsterTactics.ringTurn(angle, wolf.turn, others, pack.gapRatio)
+						wolf.tx, wolf.tz = MonsterTactics.ringPoint(0, 0, angle, wolf.turn, pack.stepAngle, pack.ring)
+					end
+					local dx, dz = wolf.tx - wolf.x, wolf.tz - wolf.z
+					local length = math.sqrt(dx * dx + dz * dz)
+					if length > 0.1 then
+						wolf.x += dx / length * 11 / 20
+						wolf.z += dz / length * 11 / 20
+					end
+				end
+				if tick > 120 then
+					local angles = {}
+					for _, wolf in wolves do
+						table.insert(angles, math.atan2(wolf.z, wolf.x))
+						radius += math.sqrt(wolf.x * wolf.x + wolf.z * wolf.z) / count
+					end
+					table.sort(angles)
+					local widest = angles[1] + 2 * math.pi - angles[count]
+					for i = 2, count do
+						widest = math.max(widest, angles[i] - angles[i - 1])
+					end
+					gap += math.deg(widest)
+					samples += 1
+				end
+			end
+			t.ok(math.abs(radius / samples - pack.ring) < 1, `bán kính {radius / samples}`)
+			t.ok(gap / samples < 170, `{count} con: khoảng hở {gap / samples}`)
+		end
 	end)
 
 	t.test(

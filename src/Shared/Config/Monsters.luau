@@ -14,7 +14,7 @@ return table.freeze({
 		slots = 2,
 		slotsFrenzy = 4, -- sau tiếng hú
 		stepAngle = 35, -- mỗi lượt nghĩ nhắm tới điểm cách chừng này độ trên vòng
-		gapAngle = 28, -- con phía trước gần hơn chừng này thì đổi chiều
+		gapRatio = 0.45, -- con phía trước gần hơn chừng này phần quãng tới con phía sau thì đổi chiều, để bầy giãn đều
 		rest = { min = 1.2, max = 2.4 }, -- nghỉ giữa hai lần cắn của một con
 		leaderRest = { min = 4, max = 6 }, -- đầu đàn chỉ thỉnh thoảng mới lao vào
 		panicTime = 4, -- đầu đàn chết: bầy lùi ra chừng này
@@ -71,6 +71,7 @@ return table.freeze({
 	},
 	claw = { damage = 10, every = 0.6, reach = 4.5 },
 	bushSearch = 60, -- tìm bụi để nấp quanh chỗ của nó; không có bụi thì nấp tại chỗ
+	bushTall = 1.8, -- bụi cao từ chừng này mới che được nó; trên Hồ Marlow chỉ có dương xỉ (2,14)
 	-- Gấu: gầm dọa trước, lùi ra thì tha.
 	bear = {
 		warn = 40, -- thấy người trong tầm này thì đứng lên gầm

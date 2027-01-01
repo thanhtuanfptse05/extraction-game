@@ -341,6 +341,8 @@ local function endDash(body: Body, mind: Mind, act: Act, hard: boolean, now: num
 		label(body, nil)
 		return
 	end
+	-- Linh miêu vồ xong thì bám đất dừng lại, không lướt đi theo đà.
+	body.root.AssemblyLinearVelocity = Vector3.new(0, body.root.AssemblyLinearVelocity.Y, 0)
 	recover(body, mind, 0.15, now)
 end
 
@@ -561,7 +563,7 @@ local function circle(body: Body, mind: Mind, targetPos: Vector3, radius: number
 			table.insert(others, MonsterTactics.angleOf(targetPos.X, targetPos.Z, p.X, p.Z))
 		end
 	end
-	mind.turn = MonsterTactics.ringTurn(angle, mind.turn, others, Config.pack.gapAngle)
+	mind.turn = MonsterTactics.ringTurn(angle, mind.turn, others, Config.pack.gapRatio)
 	local x, z = MonsterTactics.ringPoint(targetPos.X, targetPos.Z, angle, mind.turn, Config.pack.stepAngle, radius)
 	local point = Vector3.new(x, at.Y, z)
 	if not laneClear(body, point) then

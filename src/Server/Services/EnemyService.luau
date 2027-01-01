@@ -911,30 +911,37 @@ local function makeCase(brain: Brain)
 	CollectionService:AddTag(case, "Container")
 end
 
--- Bụi gần chỗ này nhất để linh miêu nấp; không có thì nấp tại chỗ. Bụi có va chạm thì đứng sát cạnh.
-local bushes: { Vector3 } = {}
+-- Bụi gần chỗ này nhất để linh miêu nấp, ưu tiên bụi đủ cao để che nó; không có thì nấp tại chỗ. Bụi có va chạm thì
+-- đứng sát cạnh.
+local bushes: { { at: Vector3, tall: boolean } } = {}
 local function bushNear(position: Vector3): Vector3
-	local best, bestDist = position, MonsterConfig.bushSearch
-	for _, at in bushes do
-		local gap = (flat(at) - flat(position)).Magnitude
-		if gap < bestDist then
-			best, bestDist = at, gap
+	local best, bestDist, bestTall = position, MonsterConfig.bushSearch, false
+	for _, bush in bushes do
+		local gap = (flat(bush.at) - flat(position)).Magnitude
+		if gap > MonsterConfig.bushSearch or (bestTall and not bush.tall) then
+			continue
+		end
+		if gap < bestDist or (bush.tall and not bestTall) then
+			best, bestDist, bestTall = bush.at, gap, bush.tall
 		end
 	end
 	return best
 end
 
--- Bụi cây của map dựng sẵn (mesh bush_a, bush_b), chỉ lấy bụi mọc trên mặt đi được.
+-- Bụi cây của map dựng sẵn (mesh bush_a, bush_b, dương xỉ fern), chỉ lấy bụi mọc trên mặt đi được.
 local function findBushes()
 	table.clear(bushes)
 	local floorY = RaidMap.get().floorY
 	for _, root in MapRay.folders() do
 		for _, item in root:GetDescendants() do
-			if item:IsA("BasePart") and string.match(item.Name, "^bush_") then
+			if item:IsA("BasePart") and (string.match(item.Name, "^bush_") or string.match(item.Name, "^fern")) then
 				local at = item.Position
 				if math.abs(at.Y - item.Size.Y / 2 - floorY) < 1 then
 					local beside = if item.CanCollide then math.max(item.Size.X, item.Size.Z) / 2 + 1.5 else 0
-					table.insert(bushes, Vector3.new(at.X + beside, 0, at.Z))
+					table.insert(
+						bushes,
+						{ at = Vector3.new(at.X + beside, 0, at.Z), tall = item.Size.Y >= MonsterConfig.bushTall }
+					)
 				end
 			end
 		end
