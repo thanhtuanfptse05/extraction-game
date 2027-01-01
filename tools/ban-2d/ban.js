@@ -4,8 +4,14 @@
   const el = id => document.getElementById(id), doc = id => JSON.parse(el(id).textContent)
   const so = (v, n = 0) => Number(v).toLocaleString('vi-VN', { maximumFractionDigits: n }), ch = s => String(s).replace(/[&<>"]/g, k => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[k]))
   const giai = t => { const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new Float32Array(fflate.gunzipSync(a).buffer) }
+  // Bàn có một Sảnh game và nhiều map trận. Mỗi lần mở chỉ nạp một map trận; bấm sang map trận khác thì trang tự tải lại.
+  const TRAN_DS = [['ho-marlow', 'Hồ Marlow'], ['ho-marlow-3', 'Hồ Marlow 3']].filter(q => el('bd-' + q[0])), laTran = m => TRAN_DS.some(q => q[0] === m)
+  let TRAN = TRAN_DS[0][0]
+  try { const n = localStorage.getItem('ban-2d.tran'); if (laTran(n)) TRAN = n } catch { /* trình duyệt chặn lưu thì thôi */ }
+  if (laTran(location.hash.slice(1))) TRAN = location.hash.slice(1)
+  try { localStorage.setItem('ban-2d.tran', TRAN) } catch { /* như trên */ }
   const KHO = {}
-  for (const ma of ['can-cu', 'ho-marlow']) {
+  for (const ma of ['can-cu', TRAN]) {
     const g = doc('bd-' + ma), k = g.do
     for (const l of Object.values(k.lop)) { const d = giai(l.d); l.d = d }
     KHO[ma] = { P: g.P, ket: k, goc: k, so: g.so, docLuc: g.docLuc, sua: false }
@@ -14,7 +20,7 @@
 
   // ---------- khung trang
   const dau = document.querySelector('header')
-  $sp('<div id="bdPlace" role="group" aria-label="Chọn place"><button data-ma="can-cu">Sảnh game</button><button data-ma="ho-marlow">Hồ Marlow</button></div>', dau, dau.querySelector('nav'))
+  $sp('<div id="bdPlace" role="group" aria-label="Chọn place"><button data-ma="can-cu">Sảnh game</button>' + TRAN_DS.map(q => `<button data-ma="${q[0]}">${q[1]}</button>`).join('') + '</div>', dau, dau.querySelector('nav'))
   const nutPT = $sp('<button id="bdPT" title="Đo bố cục: lối đi, dòng người, độ lộ, so với Studio">Phân tích</button>', el('toolbar'))
   const panel = $sp('<aside id="bdPanel"></aside>', document.querySelector('main'))
   let ma = 'can-cu', lop = 'mat', chonPH = null, pt = false
@@ -71,8 +77,8 @@
   }
 
   // ---------- map trận dùng chung bàn với căn cứ, là mặt bằng số 2
-  const GOC_TRAN = KHO['ho-marlow'].P, TAB = { 'can-cu': 3, 'ho-marlow': 2 }
-  const T = BanTran({ G: GOC_TRAN, MAU: doc('bd-mau'), anh: el('bd-mau-anh').textContent, so, ch })
+  const GOC_TRAN = KHO[TRAN].P, TAB = { 'can-cu': 3, [TRAN]: 2 }
+  const T = BanTran({ G: GOC_TRAN, MAU: doc('bd-mau'), anh: el('bd-mau-anh').textContent, so, ch, khoa: TRAN === 'ho-marlow' ? 'ban-2d.hm' : 'ban-2d.' + TRAN })
   T.lop = (g, man, tyle) => { if (pt) veLop(g, man, tyle) }
 
   // ---------- vẽ đè lên bàn cũ, đo lại khi bố cục đổi
@@ -113,7 +119,7 @@
   }
   const dau0 = P => JSON.stringify([P.mon.map(m => [m[0], +m[1].toFixed(3), +m[2].toFixed(3), +((m[3] % 360 + 360) % 360).toFixed(3) % 360]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1] || a[2] - b[2]), P.duong.map(r => [r.rong, r.diem.map(q => q.map(v => +v.toFixed(2)))]), P.ranh.map(q => q.map(v => +v.toFixed(1)))])
   const dauGoc = dau0(banDangSua(initial(3)))
-  const dauNay = { 'can-cu': dauGoc, 'ho-marlow': '[]' }
+  const dauNay = { 'can-cu': dauGoc, [TRAN]: '[]' }
   let cho = 0, tho = null
   function hen() { clearTimeout(cho); if (pt) cho = setTimeout(doLai, 900) }
   function doLai() {
@@ -141,7 +147,7 @@
   // ---------- bảng bên phải
   const KHOA = {
     'can-cu': k => [['Đất đi tới được', so(k.dat_di_toi) + ' stud²'], ['Chuyến trung vị', `${so(k.chuyen_stud[1])} stud, ${so(k.chuyen_phut[1], 1)} phút`], ['Đất ít ai cần tới', so(k.dat_chet.phan_tram, 1) + '%'], ['Độ lộ trung vị', so(k.do_lo.ban_kinh[1]) + ' stud'], ['Điểm tới được', `${k.diem_toi_duoc}/${k.diem}`]],
-    'ho-marlow': k => [['Đất đi tới được', so(k.dat_di_toi) + ' stud²'], ['Chuyến trung vị', `${so(k.chuyen_stud[1])} stud, ${so(k.chuyen_phut[1], 1)} phút`], ...k.cau.map(c => [`Chuyến qua ${c.ten.toLowerCase()}`, so(c.phan_tram) + '%']), ['Độ lộ trung vị', so(k.do_lo.ban_kinh[1]) + ' stud'], ['Tới chỗ nấp, trung vị', so(k.cho_nap.ngoi[0], 1) + ' stud'], ['Đất ít ai cần tới', so(k.dat_chet.phan_tram, 1) + '%'], ['Đồ đi cùng số lính', 'tương quan ' + so(k.do_nguy.tuong_quan_linh, 2)]],
+    tran: k => [['Đất đi tới được', so(k.dat_di_toi) + ' stud²'], ['Chuyến trung vị', `${so(k.chuyen_stud[1])} stud, ${so(k.chuyen_phut[1], 1)} phút`], ...k.cau.map(c => [`Chuyến qua ${c.ten.toLowerCase()}`, so(c.phan_tram) + '%']), ['Độ lộ trung vị', so(k.do_lo.ban_kinh[1]) + ' stud'], ['Tới chỗ nấp, trung vị', so(k.cho_nap.ngoi[0], 1) + ' stud'], ['Đất ít ai cần tới', so(k.dat_chet.phan_tram, 1) + '%'], ['Đồ đi cùng số lính', 'tương quan ' + so(k.do_nguy.tuong_quan_linh, 2)]],
   }
   const GIAI = {
     mat: 'Chọn một lớp để xem số đo phủ lên bản vẽ.',
@@ -150,6 +156,7 @@
     rong: 'Khoảng cách giữa hai vật chặn gần nhất quanh mỗi điểm. Người cần 3,2 stud.',
     chet: () => `Đất cách mọi điểm từ ${B().P.cach_phan_tich.xa_diem} stud và gần như không chuyến mô phỏng nào đi qua. Trống có chủ ý thì giữ.`,
   }
+  const khoaSo = k => KHOA[ma === 'can-cu' ? ma : 'tran'](k)
   function bang() {
     const K = B(), nhom = new Map(), cuon = panel.scrollTop, mo = new Set([...panel.querySelectorAll('details[open]')].map(d => d.dataset.ten))
     for (const p of K.ket.phat_hien) { const k = p.muc + p.ten; if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(p) }
@@ -157,12 +164,12 @@
     const khoi = (ds, muc) => ds.map(d => `<details class="bd-nhom bd-${muc}" data-ten="${muc}${ch(d[0].ten)}"${mo.has(muc + d[0].ten) ? ' open' : ''}><summary>${ch(d[0].ten)}<span>${d.length > 1 ? d.length : ''}</span></summary>${d.map(p => `<button data-ph="${K.ket.phat_hien.indexOf(p)}"${p === chonPH ? ' class="on"' : ''}>${ch(p.chu)}${p.nguong ? `<small>Ngưỡng: ${ch(p.nguong)}</small>` : ''}</button>`).join('')}</details>`).join('')
     const cua = m => [...nhom].filter(([k]) => k.startsWith(m)).map(([, v]) => v)
     const lk = (ds, ten, f) => ds.length ? `<details class="bd-nhom bd-loi" data-ten="so${ten}"><summary>${ten}<span>${ds.length}</span></summary>${ds.slice(0, 200).map((q, i) => `<button data-so="${ten}|${i}">${f(q)}</button>`).join('')}</details>` : ''
-    panel.innerHTML = `<div class="pad"><div class="row"><h2>${ma === 'can-cu' ? 'Sảnh game' : ch(K.P.ten)}</h2><span class="tag">${K.sua ? 'bản đang sửa' : 'bản đang chạy'}</span></div><div id="bdDo" hidden></div>${loiTep.length ? `<p class="bd-loitep">Tệp thay-doi.js có dòng sai nên chưa áp được. ${ch(loiTep.join(' '))}</p>` : ''}
+    panel.innerHTML = `<div class="pad"><div class="row"><h2>${ma === 'can-cu' ? 'Sảnh game' : ch(K.P.ten)}</h2><span class="tag">${K.sua ? 'bản đang sửa' : t.chua ? 'bản thiết kế' : 'bản đang chạy'}</span></div><div id="bdDo" hidden></div>${loiTep.length ? `<p class="bd-loitep">Tệp thay-doi.js có dòng sai nên chưa áp được. ${ch(loiTep.join(' '))}</p>` : ''}
       <div id="bdLop">${Object.entries(LOP).map(([k, l]) => `<button data-lop="${k}"${k === lop ? ' class="on"' : ''}>${l.ten}</button>`).join('')}</div><div id="bdThang" hidden></div><div id="bdThangSo" class="row" hidden></div><small>${ch(typeof g === 'function' ? g() : g)}</small></div>
-      <div class="pad"><h2>Số chính</h2>${KHOA[ma](K.ket.so).map(([a, b], i) => { const c = K.sua ? KHOA[ma](K.goc.so)[i][1] : b; return `<div class="bd-so"><span>${a}</span><b>${b}${c !== b ? `<small>trước khi sửa ${c}</small>` : ''}</b></div>` }).join('')}</div>
+      <div class="pad"><h2>Số chính</h2>${khoaSo(K.ket.so).map(([a, b], i) => { const c = K.sua ? khoaSo(K.goc.so)[i][1] : b; return `<div class="bd-so"><span>${a}</span><b>${b}${c !== b ? `<small>trước khi sửa ${c}</small>` : ''}</b></div>` }).join('')}</div>
       <div class="pad"><div class="row"><h2>Lỗi</h2><span class="tag">${dem('loi')}</span></div>${khoi(cua('loi'), 'loi') || '<p>Không có lỗi nào theo các ngưỡng đã chốt.</p>'}
       <div class="row"><h2>Cần xem</h2><span class="tag">${dem('xem')}</span></div>${khoi(cua('xem'), 'xem')}${dem('dat') ? `<h2>Đạt</h2>${khoi(cua('dat'), 'dat')}` : ''}</div>
-      <div class="pad"><h2>So với Studio</h2>${K.sua ? '<p>Bản 2D đang sửa nên khác Studio. Hoàn tác về bản đang chạy để xem kết quả so.</p>' : `<p>${so(t.khop)}/${so(t.tong)} món khớp (sai số cho phép ${so(t.sai.xa, 2)} stud, ${so(t.sai.goc, 1)}°).</p>
+      <div class="pad"><h2>So với Studio</h2>${t.chua ? `<p>${ch(t.chua)}</p>` : K.sua ? '<p>Bản 2D đang sửa nên khác Studio. Hoàn tác về bản đang chạy để xem kết quả so.</p>' : `<p>${so(t.khop)}/${so(t.tong)} món khớp (sai số cho phép ${so(t.sai.xa, 2)} stud, ${so(t.sai.goc, 1)}°).</p>
       ${lk(t.lech, 'Lệch', q => `${ch(q.ten)}: dời ${so(q.xa, 2)} stud, xoay ${so(q.goc, 1)}°${q.chu ? `<small>${ch(q.chu)}</small>` : ''}`)}${lk(t.thieu, 'Thiếu trong Studio', q => ch(q.ten))}${lk(t.thua, 'Thừa trong Studio', q => ch(q.ten))}<small>${ch(K.docLuc)}</small>`}
       <button id="bdDoc">Mở tệp đọc Studio mới</button><input hidden type="file" id="bdTep" accept=".json"></div>`
     baoDo(dangDo)
@@ -195,7 +202,7 @@
     return t && t.sua && t.sua.length ? PhuongAn.apDung(m === 'can-cu' ? P0 : GOC_TRAN, { place: m, ban: t.ban, sua: t.sua }) : null
   }
   const loiTep = []
-  const thu = m => { try { return tuTep(m) } catch (e) { loiTep.push(`${m === 'can-cu' ? 'Sảnh game' : 'Hồ Marlow'}: ${e.message}`); return null } }
+  const thu = m => { try { return tuTep(m) } catch (e) { loiTep.push(`${m === 'can-cu' ? 'Sảnh game' : GOC_TRAN.ten}: ${e.message}`); return null } }
   function monTuTep(kq) { // mặt bằng căn cứ sau khi áp tệp, giữ nguyên các nhóm của bàn
     const moi = initial(3).items
     if (!kq) return moi
@@ -218,7 +225,7 @@
   // tệp đổi từ lần mở trước thì lấy theo tệp; phần kéo tay chưa lưu vẫn lấy lại được bằng Hoàn tác
   if ((ghiNho('ban-2d.tep') || PhuongAn.dau({ mon: [] })) !== dauTep) { const moi = Object.assign(initial(3), { items: monTuTep(kqCC), view: plans[3].view }); change(() => { plans[3] = moi; selected.clear() }) }
   ghiNho('ban-2d.tep', dauTep)
-  const dongTran = thu('ho-marlow') ? TD['ho-marlow'].sua : [], nhoTran = T.nho(), cungTep = nhoTran && nhoTran.tep === PhuongAn.dau({ mon: dongTran })
+  const dongTran = thu(TRAN) ? TD[TRAN].sua : [], nhoTran = T.nho(), cungTep = nhoTran && nhoTran.tep === PhuongAn.dau({ mon: dongTran })
   T.datTep(dongTran)
   { // phần đang sửa dở trên máy này còn hợp với tệp thì mở tiếp; tệp đã khác thì theo tệp, bản dở lấy lại bằng Hoàn tác
     let dang = null
@@ -258,7 +265,7 @@
   nutLuu.onclick = async () => {
     try {
       const [h] = await showOpenFilePicker({ types: [{ description: 'thay-doi.js cạnh bàn 2D', accept: { 'text/javascript': ['.js'] } }] })
-      const tran = tab === 2, m = tran ? 'ho-marlow' : 'can-cu', cu = tran ? T.dongTep : dongTep
+      const tran = tab === 2, m = tran ? TRAN : 'can-cu', cu = tran ? T.dongTep : dongTep
       const chu = await (await h.getFile()).text(), t = PhuongAn.docTep(chu)[m]
       if (JSON.stringify(t ? t.sua : []) !== JSON.stringify(cu)) throw Error('tệp vừa có người khác sửa, tải lại trang rồi sửa lại')
       const sua = tran ? T.dongMoi() : dongMoi(), w = await h.createWritable()
@@ -270,14 +277,18 @@
 
   // ---------- đổi place
   function doi(m) {
+    if (laTran(m) && m !== TRAN) { // map trận khác: lưu chỗ đang mở rồi tải lại trang với map đó
+      try { save(); localStorage.setItem('ban-2d.place', m); localStorage.setItem('ban-2d.tran', m) } catch { /* trình duyệt chặn lưu thì thôi */ }
+      location.hash = '#' + m; location.reload(); return
+    }
     if (tab !== TAB[m]) { if (tool !== 'pick') mode('pick'); selected.clear(); tab = TAB[m]; T.thuVien(tab) }
     ma = m; chonPH = null; lop = lop || 'mat'
     document.body.classList.toggle('bd-tran', ma !== 'can-cu'); document.body.classList.toggle('bd-pt', pt)
     document.querySelectorAll('#bdPlace button').forEach(b => b.classList.toggle('on', b.dataset.ma === ma))
-    document.querySelector('.brand strong').textContent = ma === 'can-cu' ? 'SẢNH GAME' : 'HỒ MARLOW'
+    document.querySelector('.brand strong').textContent = ma === 'can-cu' ? 'SẢNH GAME' : GOC_TRAN.ten.toLocaleUpperCase('vi')
     document.querySelector('.brand small').textContent = ma === 'can-cu' ? 'CĂN CỨ CỬA HẦM' : 'MAP TRẬN'
     bang(); resize(); refresh(); resize()
-    try { localStorage.setItem('ban-2d.place', ma) } catch { /* trình duyệt chặn lưu thì thôi */ }
+    try { localStorage.setItem('ban-2d.place', ma); history.replaceState(null, '', '#' + ma) } catch { /* trình duyệt chặn lưu thì thôi */ }
   }
   document.querySelectorAll('#bdPlace button').forEach(b => { b.onclick = () => doi(b.dataset.ma) })
   nutPT.onclick = () => { pt = !pt; nutPT.classList.toggle('on', pt); doi(ma) }
@@ -285,6 +296,7 @@
   document.title = 'Bàn quy hoạch 2D'
   let truoc = 'can-cu'
   try { truoc = localStorage.getItem('ban-2d.place') || truoc } catch { /* như trên */ }
-  if (location.hash === '#ho-marlow') truoc = 'ho-marlow'
+  if (location.hash === '#can-cu') truoc = 'can-cu'
+  if (laTran(truoc) || laTran(location.hash.slice(1))) truoc = TRAN
   doi(KHO[truoc] ? truoc : 'can-cu')
 })()

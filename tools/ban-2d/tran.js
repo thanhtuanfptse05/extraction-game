@@ -1,6 +1,6 @@
 // Map trận trên bàn quy hoạch: mọi món là một khối chọn, kéo, xoay, thêm, bớt được như ở Sảnh game, vẽ bằng hình thật nhìn từ trên.
 // Dùng chung công cụ, hoàn tác, thư viện và khung thông tin của bàn gốc (mặt bằng số 2 của bàn là map trận).
-window.BanTran = ({ G, MAU, anh, so, ch }) => {
+window.BanTran = ({ G, MAU, anh, so, ch, khoa = 'ban-2d.hm' }) => { // khoa: tên chỗ lưu bản đang sửa dở của map này trên máy
   const el = id => document.getElementById(id), LA = k => k.slice(3).split('*')[0], co = k => +(k.split('*')[1] || 1), TAB = 2
   const LA_DAT = ['keo', 'duong', 'them_duong', 'xoa_duong', 'them_nuoc', 'xoa_nuoc', 'them_doi', 'xoa_doi'], laDat = s => LA_DAT.some(k => s[k] !== undefined)
   const MAI = /^(roof_|saw_roof|truss)/, NEN = /^(f?floor|rail_bed|rail_track|crop|field_rows|dash|rug|bridge$|dock_deck|step)/
@@ -284,7 +284,7 @@ window.BanTran = ({ G, MAU, anh, so, ch }) => {
   thay('detail', cu => {
     const a = chosen(), n = a[0], d = el('detail')
     if (!n) {
-      d.innerHTML = `<h2>Hồ Marlow</h2><p>Bấm một món để chọn, kéo để dời, kéo nút tròn để xoay. Giữ Shift rồi quét trên nền để chọn nhiều món. Thêm món từ thư viện bên trái.</p><select id="htKhu"><option value="">Đi tới khu…</option>${G.diem.filter(q => ['khu', 'trai', 'hang', 'vao', 'rut'].includes(q.loai)).map(q => `<option>${ch(q.ten)}</option>`).join('')}</select>`
+      d.innerHTML = `<h2>${ch(G.ten)}</h2><p>Bấm một món để chọn, kéo để dời, kéo nút tròn để xoay. Giữ Shift rồi quét trên nền để chọn nhiều món. Thêm món từ thư viện bên trái.</p><select id="htKhu"><option value="">Đi tới khu…</option>${G.diem.filter(q => ['khu', 'trai', 'hang', 'vao', 'rut'].includes(q.loai)).map(q => `<option>${ch(q.ten)}</option>`).join('')}</select>`
       el('htKhu').onchange = e => { const q = G.diem.find(t => t.ten === e.target.value); if (q) { Object.assign(view(), { x: q.x, y: q.z, z: 4 }); draw(); save() } }
       return
     }
@@ -327,7 +327,7 @@ window.BanTran = ({ G, MAU, anh, so, ch }) => {
   })
   const luu0 = window.save; let hoLuu = 0
   window.save = () => { if (tab !== TAB) return luu0(); clearTimeout(hoLuu); hoLuu = setTimeout(luuNgay, 400) }
-  const luuNgay = () => { clearTimeout(hoLuu); hoLuu = 0; try { localStorage.setItem('ban-2d.hm', JSON.stringify({ tep: PhuongAn.dau({ mon: tep.dong }), ban: BAN, sua: suaNay(), view: plans[TAB].view })); el('saved').textContent = '✓ Đã lưu' } catch { el('saved').textContent = 'Chưa lưu được' } }
+  const luuNgay = () => { clearTimeout(hoLuu); hoLuu = 0; try { localStorage.setItem(khoa, JSON.stringify({ tep: PhuongAn.dau({ mon: tep.dong }), ban: BAN, sua: suaNay(), view: plans[TAB].view })); el('saved').textContent = '✓ Đã lưu' } catch { el('saved').textContent = 'Chưa lưu được' } }
   addEventListener('pagehide', () => { if (hoLuu) luuNgay() })
   const pack0 = window.pack, init0 = window.initial
   window.pack = () => Object.assign(pack0(), { plans: [0, 1, 2].map(() => init0(0)).concat(plans[3]), tab: 3 })
@@ -341,13 +341,13 @@ window.BanTran = ({ G, MAU, anh, so, ch }) => {
   // sửa xong vẫn ở công cụ đất khi hoàn tác
   thay('rewind', (cu, f) => { const t = tool; cu(f); if (t === 'dat') mode('dat') })
   const giup = el('help').onclick
-  el('help').onclick = () => tab === TAB ? dialog('Sửa Hồ Marlow', '<p>Mỗi món trên map là một khối riêng, hình nhìn từ trên đúng kích thước và hướng trong game.</p><p><b>Chọn:</b> bấm vào món. Shift + bấm để thêm món, Shift + quét trên nền trống để chọn cả vùng. Chọn một món rồi bấm Chọn cả nhà, Chọn cả khu hoặc Chọn cả toán để lấy cả cụm.</p><p><b>Sửa:</b> kéo để dời, kéo nút tròn để xoay (giữ Shift để xoay từng 15°), hoặc gõ số ở khung bên phải. Delete để xóa, Ctrl + D để nhân bản, Ctrl + Z để hoàn tác.</p><p><b>Thêm:</b> kéo từ thư viện bên trái vào map.</p><p><b>Mái nhà</b> đang ẩn để thấy bên trong, bấm Mái để hiện. Chọn theo vùng hay theo nhà vẫn lấy cả mái.</p><p><b>Đường, nước, đồi:</b> kéo mép để nắn, vẽ mới hoặc xóa.</p><p>Bấm Lưu vào tệp rồi chọn thay-doi.js để người khác mở bàn cũng thấy.</p>') : giup()
+  el('help').onclick = () => tab === TAB ? dialog('Sửa ' + G.ten, '<p>Mỗi món trên map là một khối riêng, hình nhìn từ trên đúng kích thước và hướng trong game.</p><p><b>Chọn:</b> bấm vào món. Shift + bấm để thêm món, Shift + quét trên nền trống để chọn cả vùng. Chọn một món rồi bấm Chọn cả nhà, Chọn cả khu hoặc Chọn cả toán để lấy cả cụm.</p><p><b>Sửa:</b> kéo để dời, kéo nút tròn để xoay (giữ Shift để xoay từng 15°), hoặc gõ số ở khung bên phải. Delete để xóa, Ctrl + D để nhân bản, Ctrl + Z để hoàn tác.</p><p><b>Thêm:</b> kéo từ thư viện bên trái vào map.</p><p><b>Mái nhà</b> đang ẩn để thấy bên trong, bấm Mái để hiện. Chọn theo vùng hay theo nhà vẫn lấy cả mái.</p><p><b>Đường, nước, đồi:</b> kéo mép để nắn, vẽ mới hoặc xóa.</p><p>Bấm Lưu vào tệp rồi chọn thay-doi.js để người khác mở bàn cũng thấy.</p>') : giup()
 
   const T = {
     mo: 1, lop() {}, BAN, TAB, hien, thuVien, moi, tuSua, suaNay, ap, datTep, daLuu, LA,
     dongMoi() { const d = dongMoi(); try { const n = trangThai(ap(d)); if (!khac(n).length) return d } catch { /* viết lại cả danh sách */ } return suaNay() },
     get cham() { return cham }, get dongTep() { return tep.dong },
-    nho() { try { const t = JSON.parse(localStorage.getItem('ban-2d.hm')); return t && t.ban === BAN ? t : null } catch { return null } },
+    nho() { try { const t = JSON.parse(localStorage.getItem(khoa)); return t && t.ban === BAN ? t : null } catch { return null } },
   }
   return T
 }

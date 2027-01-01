@@ -22,10 +22,22 @@ node tools/ban-2d/thu_ban.js build/Ban-quy-hoach-2D.html <đọc căn cứ> <đ�
 
 ## Bản dùng chung trên máy Tuán
 
-`%USERPROFILE%\Downloads\FreeTime\Roblox Design\Ban-2D\` là bản mọi phiên cùng dùng. Bàn chỉ có hai map: Sảnh game và Hồ Marlow. Thay đổi bố cục nằm trong `thay-doi.js` cạnh trang; trang đọc tệp đó mỗi lần mở nên ai mở cũng thấy như nhau. Phiên được giao sửa bố cục làm theo `HUONG-DAN-AI.md`. Cả hai map đều sửa tay được trên trang: kéo, xoay, thêm, xóa từng món; riêng Hồ Marlow nắn được cả đường, nước, đồi. Sửa xong thì bấm **Lưu vào tệp** và chọn `thay-doi.js`.
+`%USERPROFILE%\Downloads\FreeTime\Roblox Design\Ban-2D\` là bản mọi phiên cùng dùng. Bàn có ba map: Sảnh game, Hồ Marlow (đang chạy) và Hồ Marlow 3 (bản thiết kế lại, xem mục dưới). Mỗi lần mở trang chỉ nạp một map trận; bấm sang map trận khác thì trang tự tải lại. Thay đổi bố cục nằm trong `thay-doi.js` cạnh trang; trang đọc tệp đó mỗi lần mở nên ai mở cũng thấy như nhau. Phiên được giao sửa bố cục làm theo `HUONG-DAN-AI.md`. Cả hai map đều sửa tay được trên trang: kéo, xoay, thêm, xóa từng món; riêng Hồ Marlow nắn được cả đường, nước, đồi. Sửa xong thì bấm **Lưu vào tệp** và chọn `thay-doi.js`.
 
 - `tools/ban-2d/thay-doi.js` trong repo là tệp trống để khởi đầu. Trước khi đưa thay đổi sang Studio, đọc tệp trên máy.
 - `dong_goi.py` không ghi đè `thay-doi.js` đã có. Dữ liệu gốc của một map đổi thì mã `ban` đổi, thay đổi cũ không áp được nữa và trang sẽ báo: chuyển chúng vào dữ liệu gốc trước.
+
+## Hồ Marlow 3: bản thiết kế lại
+
+Luật, lý do và số đo trước sau: [ho-marlow-3.md](../../docs/design/map-moi/ban-2d/ho-marlow-3.md). Dữ liệu sinh bằng máy, chạy lại ra đúng tệp cũ:
+
+```
+python3 tools/ban-2d/tao_marlow3.py [thư mục ghi nhật ký]    # đọc ho-marlow.json, ghi ho-marlow-3.json; cần numpy, scipy, shapely, Node
+node tools/ban-2d/chay_do.js ho-marlow-3 <thư mục tạm>       # đo bằng cùng bộ phép đo
+python3 tools/ban-2d/dung_ban.py --va <bàn đã dựng> <ra.html> <thư mục tạm> [gói.json]   # đưa vào bàn đã dựng mà không cần bàn gốc
+```
+
+`tao_marlow3.py` giữ khung (hồ, sông, đồi, cầu, đường, nhà) và xếp lại vật đặt trên đó; `marlow3_giu.js` để lại món đang cắt đường nhìn dài hoặc là chỗ nấp duy nhất; `marlow3_dich.py` đặt lại chỗ địch ngoài khu. Mọi số trong `LUAT` là đề xuất cho tới khi Tuán chốt. Map trận mới trên bàn khai ở `TRAN_DS` (`ban.js`), `THIET_KE` (`dung_ban.py`) và `MA` (`vung.js`).
 
 ## Làm mới dữ liệu khi bố cục đổi
 

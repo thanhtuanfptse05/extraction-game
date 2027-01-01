@@ -20,7 +20,7 @@ const A = require('node:assert'), { chromium } = require('playwright'), [, , tep
   A.equal(await p.evaluate(() => { const d = JSON.parse(JSON.stringify(pack())); fromDoc(d); refresh(); return plans[3].items.length }), 38)
   // bản lưu cũ có bốn mặt bằng, mở ở mặt bằng khác: chỉ lấy Sảnh game; đầu trang chỉ có hai nút place
   A.deepEqual(await p.evaluate(() => { const d = JSON.parse(JSON.stringify(pack())); d.plans[1].items = [node('tavern', 9, 9)]; d.tab = 1; fromDoc(d); refresh(); return [tab, plans.map(q => q.items.length)] }), [3, [0, 0, 8739, 38]])
-  A.deepEqual(await p.$$eval('header button', b => b.filter(n => n.offsetParent).map(n => n.textContent.trim())), ['Sảnh game', 'Hồ Marlow', 'Nhập JSON', 'Xuất dự án ↓'])
+  A.deepEqual(await p.$$eval('header button', b => b.filter(n => n.offsetParent).map(n => n.textContent.trim())), ['Sảnh game', 'Hồ Marlow', 'Hồ Marlow 3', 'Nhập JSON', 'Xuất dự án ↓'])
   await p.click('#export'); const [zip] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#zip')]); await p.click('#close')
   A.ok(!/01-tu-quy-hoach|02-bo-cuc-cu|03-quy-hoach-moi/.test(require('fs').readFileSync(await zip.path(), 'latin1')), 'gói xuất chỉ có một mặt bằng')
   // đo trong trang giống hệt đo bằng Node trên cùng dữ liệu

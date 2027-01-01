@@ -2,7 +2,7 @@
 
 Dành cho AI được Tuán gửi `Ban-quy-hoach-2D.html`. Trả lời Tuán bằng tiếng Việt.
 
-Trang đó vẽ hai map đúng tỉ lệ, 1 đơn vị bằng 1 stud: **Sảnh game** (mã `can-cu`) và **Hồ Marlow** (mã `ho-marlow`). Mọi thay đổi bố cục ghi vào **`thay-doi.js`** nằm cạnh trang. Lưu xong, ai mở hay tải lại trang đều thấy. Đừng sửa tệp HTML, `du-lieu/`, Studio hay code game.
+Trang đó vẽ ba map đúng tỉ lệ, 1 đơn vị bằng 1 stud: **Sảnh game** (mã `can-cu`), **Hồ Marlow** (mã `ho-marlow`, bản đang chạy trong game) và **Hồ Marlow 3** (mã `ho-marlow-3`, bản thiết kế lại, chưa có trong game). Tuán nói map nào thì sửa đúng map đó; chưa rõ thì hỏi. Các lệnh dưới đây lấy `ho-marlow` làm ví dụ, đổi mã là dùng được cho map kia. Mọi thay đổi bố cục ghi vào **`thay-doi.js`** nằm cạnh trang. Lưu xong, ai mở hay tải lại trang đều thấy. Đừng sửa tệp HTML, `du-lieu/`, Studio hay code game.
 
 ## Các bước
 
@@ -34,6 +34,7 @@ Dòng ghi sai thì trang giữ bản cũ của map đó và hiện dòng nào sa
 
 - x sang đông, z xuống nam. Góc theo độ, thuận chiều kim đồng hồ nhìn từ trên.
 - Số món là số gốc, không đổi khi xóa hay thêm món. Món mới thêm chưa có số: muốn đổi thì sửa chính dòng `them` của nó.
+- Hồ Marlow 3 lấy khung của Hồ Marlow (hồ, sông, đồi, cầu, đường, nhà, 17 khu) rồi dọn vật và đặt lại chỗ địch theo luật ghi ở `docs/design/map-moi/ban-2d/ho-marlow-3.md` trong repo game. Số món của nó là số riêng, không trùng số món của Hồ Marlow. Thêm vật vào đó thì giữ các luật ấy: lối cửa trống 12 stud, lòng đường chừa một làn, cây ở đất thấp đứng thành lùm.
 - Hồ Marlow có đủ mọi model của map, cộng hòm, chỗ đứng của lính, quái, điểm vào và điểm rút. Tất cả đều là món có số, dời, xoay, đổi mẫu, xóa, thêm như nhau. Đường, nước, đồi, đường lính tuần sửa bằng các dòng riêng, ghi ở đầu `thay-doi.js`.
 - Nhà gồm nhiều mảnh tường. Dời nhà thì dùng `nha`, dời khu thì dùng `cum`; cửa, hòm, chỗ lính đi theo. Khu không kéo theo đường, nước và đồi.
 - Ở Sảnh game chưa đổi được đường và ranh giới bằng cách này. Cần thì nói với Tuán.

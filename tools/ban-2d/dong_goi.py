@@ -18,7 +18,7 @@ def main(ra, ban=None):
         shutil.copy(os.path.join(HERE, "thay-doi.js"), ra)
     for f in ("do.js", "phuong_an.js", "vung.js"):
         shutil.copy(os.path.join(HERE, f), os.path.join(ra, "cong-cu"))
-    for ma in ("can-cu", "ho-marlow"):
+    for ma in ("can-cu", "ho-marlow", "ho-marlow-3"):
         for f in (ma + ".json", ma + "-do.json"):
             shutil.copy(os.path.join(RA, f), os.path.join(ra, "du-lieu"))
     if ban:

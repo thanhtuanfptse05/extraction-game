@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), { spawnSyn
 const Do = require('./do.js'), A = require('./phuong_an.js')
 const KHO = [path.join(__dirname, '..', 'du-lieu'), path.join(__dirname, '..', '..', 'docs', 'design', 'map-moi', 'ban-2d')].find(d => fs.existsSync(path.join(d, 'can-cu.json')))
 const doc = f => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''))
-const MA = ['can-cu', 'ho-marlow']
+const MA = ['can-cu', 'ho-marlow', 'ho-marlow-3']
 const TEP = [path.join(__dirname, '..', 'thay-doi.js'), path.join(__dirname, 'thay-doi.js')].find(f => fs.existsSync(f))
 function sauTep(ma, P) { const t = A.docTep(fs.readFileSync(TEP, 'utf8'))[ma]; return t && t.sua.length ? A.apDung(P, { place: ma, ban: t.ban, sua: t.sua }) : { P, so: P.mon.map((_, i) => i), doi: [], dat: 0, nhom: new Map() } }
 const diemDat = s => [s.tai, s.toi, s.xoa_nuoc, s.xoa_doi, ...(s.them_nuoc || s.them_doi || (s.them_duong || s).diem || [])].filter(Array.isArray)
