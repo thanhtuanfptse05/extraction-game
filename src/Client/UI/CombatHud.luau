@@ -24,6 +24,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local ProgressState = require(script.Parent.ProgressState)
 local Bar = require(script.Parent.Kit.Bar)
+local Center = require(script.Parent.Kit.Center)
 local Label = require(script.Parent.Kit.Label)
 local Panel = require(script.Parent.Kit.Panel)
 local Scale = require(script.Parent.Kit.Scale)
@@ -180,8 +181,7 @@ local function keyChip(name: string, parent: Instance): KeyChip
 	padding.PaddingRight = UDim.new(0, 6)
 	padding.Parent = chip
 	local label = Label.create({ name = "Key", style = "tiny", bold = true, color = KEY_TEXT, parent = chip })
-	label.instance.AnchorPoint = Vector2.new(0, 0.5)
-	label.instance.Position = UDim2.fromScale(0, 0.5)
+	Center(chip)
 	local constraint = Instance.new("UISizeConstraint")
 	constraint.MinSize = Vector2.new(22, 22)
 	constraint.Parent = chip

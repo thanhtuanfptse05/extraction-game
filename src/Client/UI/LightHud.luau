@@ -16,6 +16,7 @@ local Light = require(ReplicatedStorage.Shared.Util.Light)
 local Dock = require(script.Parent.Dock)
 local InputMode = require(script.Parent.InputMode)
 local Bar = require(script.Parent.Kit.Bar)
+local Center = require(script.Parent.Kit.Center)
 local Label = require(script.Parent.Kit.Label)
 local Scale = require(script.Parent.Kit.Scale)
 local Tokens = require(script.Parent.Kit.Tokens)
@@ -194,8 +195,7 @@ function LightHud.create(parent: Instance): Hud
 	chipSize.MinSize = Vector2.new(22, 22)
 	chipSize.Parent = chip
 	local keyLabel = Label.create({ name = "Key", style = "tiny", bold = true, color = KEY_TEXT, parent = chip })
-	keyLabel.instance.AnchorPoint = Vector2.new(0, 0.5)
-	keyLabel.instance.Position = UDim2.fromScale(0, 0.5)
+	Center(chip)
 	chip.Parent = box
 
 	local shown: View? = nil

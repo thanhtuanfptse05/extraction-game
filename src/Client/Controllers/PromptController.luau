@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local KeyLabel = require(script.Parent.Parent.UI.KeyLabel)
+local Center = require(script.Parent.Parent.UI.Kit.Center)
 local Label = require(script.Parent.Parent.UI.Kit.Label)
 local Style = require(script.Parent.Parent.UI.Kit.Style)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
@@ -100,8 +101,7 @@ local function build(prompt: ProximityPrompt, playerGui: Instance): BillboardGui
 		xAlign = Enum.TextXAlignment.Center,
 		parent = chip,
 	})
-	key.instance.Size = UDim2.fromScale(0, 1)
-	key.instance.AutomaticSize = Enum.AutomaticSize.X
+	Center(chip)
 
 	local words = Label.create({
 		name = "Text",

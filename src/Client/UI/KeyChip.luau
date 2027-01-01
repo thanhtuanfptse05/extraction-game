@@ -2,6 +2,7 @@
 -- Ô chữ phím nhỏ (nền trắng, viền 2 màu viền, bo 5) cạnh nút: X trên nút hủy, M trên nút đóng bản đồ và dưới bản đồ
 -- nhỏ (bản vẽ GĐ1.6-9e, 9f). Chữ theo bàn phím người chơi (UI/KeyLabel); chỉ hiện khi chơi bằng bàn phím.
 
+local Center = require(script.Parent.Kit.Center)
 local InputMode = require(script.Parent.InputMode)
 local KeyLabel = require(script.Parent.KeyLabel)
 local Label = require(script.Parent.Kit.Label)
@@ -32,8 +33,7 @@ return function(keyName: string, parent: Instance): Frame
 	padding.PaddingRight = UDim.new(0, 5)
 	padding.Parent = chip
 	local label = Label.create({ name = "Key", style = "tiny", bold = true, color = KEY_TEXT, parent = chip })
-	label.instance.AnchorPoint = Vector2.new(0, 0.5)
-	label.instance.Position = UDim2.fromScale(0, 0.5)
+	Center(chip)
 	label.instance.ZIndex = 4
 	local function refresh()
 		chip.Visible = not InputMode.touchOnly()
