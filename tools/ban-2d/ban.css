@@ -1,0 +1,21 @@
+/* Phần thêm vào bàn quy hoạch: chọn place, phân tích, so với Studio. Dùng chung biến màu của bàn cũ. */
+#bdPlace{display:flex;border-radius:9px;background:#0a1520;border:1px solid var(--line);padding:3px;gap:3px}
+#bdPlace button{border-color:transparent;background:none;color:var(--mut)}#bdPlace button.on{background:#204441;border-color:#37796f;color:var(--a)}
+body.bd-tran header nav,body.bd-tran #load,body.bd-tran #export,body.bd-tran #saved,body.bd-tran #warning,body.bd-tran>main:not(#bdMain){display:none!important}
+#bdMain{grid-template-columns:minmax(0,1fr) 320px}body:not(.bd-tran) #bdMain{display:none}
+body.bd-pt>main:not(#bdMain){grid-template-columns:266px minmax(0,1fr) 320px}body.bd-pt #panel{display:none}body:not(.bd-pt):not(.bd-tran) #bdPanel{display:none}
+#bdPanel{border-right:none;border-left:1px solid var(--line)}#bdPanel .pad{border-bottom:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
+#bdWork{min-width:0;min-height:0;display:flex;flex-direction:column}#bdTools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:9px;background:#122130;border-bottom:1px solid var(--line)}#bdTools button{font-size:12px;padding:6px 8px}
+#bdSurface{position:relative;flex:1;min-height:0;background:#0e1b28;overflow:hidden}#bdMap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}#bdMap.do{cursor:crosshair}
+#bdInfo{position:absolute;left:14px;top:14px;background:#0b1929f2;border:1px solid #334f64;border-radius:10px;padding:10px 13px;font-size:12px;max-width:300px;font-variant-numeric:tabular-nums}#bdInfo strong{display:block;color:var(--a);font-size:14px}
+#bdWork footer{background:#102030;font-variant-numeric:tabular-nums}
+#bdLop{display:flex;flex-wrap:wrap;gap:5px}#bdLop button{font-size:12px;padding:5px 9px}
+#bdThang{height:9px;border-radius:5px}#bdThangSo{font-size:11px;color:var(--mut)}
+.bd-nhom{border:1px solid var(--line);border-radius:9px;background:#152535}.bd-nhom summary{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;list-style:none;font-size:12.5px;font-weight:600}.bd-nhom summary::-webkit-details-marker{display:none}
+.bd-nhom summary:before{content:'';width:8px;height:8px;border-radius:50%;background:#f2b45a;flex:none}.bd-loi summary:before{background:#ff7d6b}.bd-dat summary:before{background:var(--a)}
+.bd-nhom summary span{margin-left:auto;color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums}
+.bd-nhom button{display:block;width:100%;white-space:normal;text-align:left;border-width:1px 0 0;border-radius:0;border-color:var(--line);background:none;font-size:12px;font-weight:400;padding:8px 10px;line-height:1.45}.bd-nhom button:last-child{border-radius:0 0 9px 9px}.bd-nhom button.on{background:#204441}
+.bd-nhom button small{margin-top:2px}
+.bd-so{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}.bd-so b{color:#eef6ff;text-align:right}
+#bdPanel h3{margin:4px 0 0}#bdDo{font-size:12px;color:#ffdfa3}#bdPanel .row h2{font-size:15px}
+@media(max-width:1370px){#bdMain{grid-template-columns:minmax(0,1fr) 290px}body.bd-pt>main:not(#bdMain){grid-template-columns:228px minmax(0,1fr) 290px}}

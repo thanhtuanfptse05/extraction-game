@@ -31,12 +31,12 @@
   function vatChan(P) {
     const ra = [], nho = P.o * 1.02
     P.mon.forEach((m, i) => {
-      if (P.khoi) {
+      if (P.khoi && (P.khoi[i] || []).length) {
         for (const b of P.khoi[i]) {
           const [x, z] = quay(b[0], b[1], m[3])
           ra.push({ v: hop(x + m[1], z + m[2], b[2], b[3], b[4] + m[3], nho), d: b[5], t: b[6], m: i })
         }
-      } else for (const [v, d, t] of P.mau[m[0]].chan) ra.push({ v: dat(v, m), d: d + m[4], t: t + m[4], m: i })
+      } else for (const [v, d, t] of P.mau[m[0]].chan || []) ra.push({ v: dat(v, m), d: d + m[4], t: t + m[4], m: i })
     })
     for (const b of P.nen || []) ra.push({ v: hop(b[0], b[1], b[2], b[3], b[4], nho), d: b[5], t: b[6], m: -1 })
     return ra
