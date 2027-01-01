@@ -1,5 +1,7 @@
 # GĐ4 · Giáp và mũ trên nhân vật
 
+**QS17** · [Phiếu bổ sung](../demos/GD4-giap-mu.md) và D-210. Đường tải của ModelService và GunModelService, dữ liệu vật liệu, kiểm tra tải phía máy khách, công cụ dựng và thử. Không đổi thiết kế, chỉ số hay phần hoạt ảnh do nhánh khác giữ.
+
 **QS16 · Đã duyệt QS15 và tích hợp** · D-208, 01/01/2027. Tuán “duyệt, làm hết đi.” và “Cho tải tài nguyên QS15 lên Roblox, chưa publish game”. Đổi 14 model dùng chung thành 24 biến thể trong đường trang bị thật, đồng bộ icon và dự phòng trong kho, cửa hàng, HUD. Gắn theo từng xương R15, giữ màu da, đồ 2D và tóc phù hợp. Kiểm nguồn sinh, cả hai place, ngắm, Inspect, góc sát tường, nhiều người và giả lập điện thoại. Giữ nguyên dữ liệu kho và cân bằng. Không tự merge hay publish.
 
 **Kết quả 02/01/2027** · [12 bộ trong Studio](../demos/bang-chung/GD4-giap-mu/qs16/index.html) · [Kiểm tra, phạm vi quyền và giới hạn](../demos/bang-chung/GD4-giap-mu/qs16/README.md). Tuán “Cho Extraction Dev và tài khoản thử MCG_LTB, không công khai”. Đã gắn vào cả hai place, kiểm kho giả, rương, cửa hàng, HUD, góc nhìn, hồi sinh và hai máy khách. Chưa publish. Các mục dưới ghi lịch sử theo từng mốc.
