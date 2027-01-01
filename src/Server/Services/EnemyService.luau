@@ -165,7 +165,10 @@ local function vec(v: Vector3): Types.Size3
 end
 
 local function syncAlert(brain: Brain)
-	local state: EnemyTactics.AlertState = EnemyTactics.alertOf(brain.mode)
+	-- Linh miêu đang nấp thì chưa hiện gì, tới lúc sắp vồ mới hiện ! (D-194).
+	local state: EnemyTactics.AlertState = if MonsterBrain.stays(brain)
+		then "idle"
+		else EnemyTactics.alertOf(brain.mode)
 	if brain.alertSent ~= state then
 		brain.alertSent = state
 		brain.model:SetAttribute(Attributes.EnemyAlert, state)
@@ -701,6 +704,7 @@ local function think(brain: Brain, now: number)
 				seen ~= nil,
 				now
 			)
+			syncAlert(brain)
 			return
 		end
 

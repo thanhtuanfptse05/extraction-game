@@ -104,12 +104,12 @@ Bản này gom mọi luật đã chốt của game, từ D-001 đến D-173 tron
   - Sói đi bầy: vây quanh, thay phiên mỗi lúc một hai con lao vào cắn lướt rồi chạy qua; con cuối cùng bỏ chạy về ổ (D-183).
   - Lợn rừng húc thẳng; đâm vào cây, đá, tường thì choáng, ở chỗ trống thì trượt dài rồi quay lại; bị áp sát thì hất nanh đẩy người lùi (D-184).
   - Sói đầu đàn hú gọi sói quanh đó và cho bầy lao dồn; bắn trúng đầu thì ngắt tiếng hú; nó chết thì bầy hoảng vài giây rồi đánh tiếp (D-185).
-  - Linh miêu đi một mình, nấp trong bụi, vồ từ xa rồi ở lại cào tới cùng (D-186).
+  - Linh miêu đi một mình, nấp trong bụi, vồ từ xa rồi ở lại cào tới cùng; đang nấp thì không hiện dấu gì, dấu ! chỉ hiện ngay trước khi vồ (D-186, D-194).
   - Gấu đứng lên gầm dọa trước, lùi ra thì tha; đứng lại, tới gần hay bắn thì nó tát rộng và dậm đất gây choáng, yếu máu thì nổi điên (D-187).
   - Ở Hồ Marlow mỗi chỗ quái chỉ có một loại, mỗi trận 26 con (số tạm, D-188).
 - Phát hiện: nhìn thấy, và nghe thấy tiếng súng; không nghe tiếng bước chân. Nghe tiếng súng thì đi tới gần chỗ phát ra tiếng, lệch một khoảng nhất định. Kẻ địch vẫn có vùng nhìn giới hạn, chênh đôi chút tùy con (D-008, D-088). Vật cản che tầm nhìn của kẻ địch như của người chơi (D-051, G2). Mỗi khẩu súng có độ ồn riêng; súng lớn ồn hơn và gọi địch từ xa hơn (D-022).
 - Trong khói, cả lính lẫn quái đều mất dấu người chơi và tới chỗ thấy lần cuối để tìm. Tiếng nổ của đồ ném kéo kẻ địch tới từ xa hơn tiếng súng trường (D-127).
-- Trên đầu kẻ địch hiện dấu ! khi nó nhìn thấy người chơi, rồi nó bắn sau một khoảng phản xạ. Dấu ? chỉ hiện khi nó mới nghe tiếng hoặc đang tìm ở vị trí thấy lần cuối (D-025, D-152).
+- Trên đầu kẻ địch hiện dấu ! khi nó nhìn thấy người chơi (riêng Linh miêu đang nấp thì đợi tới lúc sắp vồ, D-194), rồi nó bắn sau một khoảng phản xạ. Dấu ? chỉ hiện khi nó mới nghe tiếng hoặc đang tìm ở vị trí thấy lần cuối (D-025, D-152).
 - Khi chưa phát hiện: đi tuần hoặc đi lang thang, tùy loại và thiết kế của nó (D-008).
 - Khi phát hiện: hành động theo thiết kế của từng con. Quái thấy là tấn công luôn, riêng Gấu gầm dọa trước (D-187); lính giữ vị trí, gọi đồng bọn ở gần rồi tấn công (D-008, D-049). Lính biết tìm vật nấp, và khi có từ 2 lính thì chia vai bọc sườn; lính phản ứng với khói, lửa và lựu đạn (D-152).
 - Mất dấu: quay về (D-008).

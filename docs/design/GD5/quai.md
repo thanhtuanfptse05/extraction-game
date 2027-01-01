@@ -15,7 +15,7 @@ Thay ba con quái cũ (Chó hoang, Heo bọc giáp, Đầu đàn) bằng năm co
 - **Sói:** đi bầy, tản ra vây, thay phiên lao vào. Chỉ có đòn cắn lướt: gầm, lao tới đớp một cái, chạy qua rồi về vòng vây; lăn né được. Con cuối cùng bỏ chạy về ổ.
 - **Lợn rừng:** vỏ thân dày, húc thẳng. Húc trượt mà đâm vào cây, đá, tường thì choáng; ở chỗ trống thì chỉ trượt dài rồi quay lại. Bị áp sát thì hất nanh đẩy bạn lùi.
 - **Sói đầu đàn:** hú để gọi sói quanh đó và cho bầy đánh dồn một lúc; bắn vào đầu lúc đang hú thì ngắt. Nó chết trước thì bầy hoảng vài giây rồi đánh tiếp.
-- **Linh miêu:** đi một mình, nấp trong bụi, thấy bạn thì hiện dấu ! như con khác rồi vồ từ xa, sau đó ở lại cào tới cùng.
+- **Linh miêu:** đi một mình, nấp trong bụi, đang nấp thì không hiện dấu gì, dấu ! chỉ hiện ngay trước khi vồ từ xa (D-194), sau đó ở lại cào tới cùng.
 - **Gấu:** hiếm và mạnh nhất. Thấy bạn thì đứng thẳng gầm dọa; lùi ra thì tha; ở lại, tới gần hay bắn thì nó lao vào. Tát rộng phía trước, dậm đất làm choáng quanh nó, yếu máu thì nổi điên.
 
 ## Thông số (TẠM)
