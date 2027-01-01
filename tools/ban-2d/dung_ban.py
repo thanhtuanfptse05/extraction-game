@@ -23,10 +23,12 @@ CHI_MOT_BAN = [
     ("of plans.entries())", "of [...plans.entries()].slice(3))", 2),
     ("plans.map(report)", "plans.slice(3).map(p=>report(p,3))", 1),
     ("plans.map(p=>({power", "plans.slice(3).map(p=>({power", 1),
-    ("plans=d.plans;tab=[0,1,2,3].includes(d.tab)?d.tab:0;", "plans=[initial(0),initial(0),initial(0),d.plans[3]];tab=3;", 1),
+    ("plans=d.plans;tab=[0,1,2,3].includes(d.tab)?d.tab:0;", "plans=[initial(0),initial(0),plans[2],d.plans[3]];tab=3;", 1),
     ("JSON lưu cả bốn bản. Ảnh PNG và cảnh GLB dùng bản đang mở. ZIP có cả bốn bản, trang tương tác và toàn bộ hình học.", "JSON, ảnh PNG, cảnh GLB và ZIP đều là mặt bằng Sảnh game đang mở.", 1),
     ("bo-cuc.json lưu được cả bốn bản.", "bo-cuc.json lưu mặt bằng Sảnh game.", 1),
     ("03 là bản chữ nhật cũ. ", "", 1),
+    # danh sách Đã đặt của map trận có gần chín nghìn món: chỉ liệt kê 300 món đầu, tìm theo tên để thu hẹp
+    ("$('count').textContent=filtered.length+' mục'", "$('count').textContent=filtered.length+' mục';if(filtered.length>300){filtered.length=300;$('count').textContent+=', hiện 300'}", 1),
     ("<h2>04 · Dưới chân núi</h2>", "<h2>Sảnh game</h2>", 1),
 ]
 
@@ -34,7 +36,7 @@ LOI_DAU = """
 <!--
 BẢN 2D CỦA HAI MAP: SẢNH GAME VÀ HỒ MARLOW. 1 đơn vị bằng 1 stud.
 Dành cho AI (Codex, Claude, Antigravity...) được Tuán gửi tệp này để sửa bố cục:
-  - ĐỪNG sửa tệp HTML này (56 MB, dựng bằng máy). Mọi thay đổi ghi vào tệp thay-doi.js nằm cạnh nó.
+  - ĐỪNG sửa tệp HTML này (57 MB, dựng bằng máy). Mọi thay đổi ghi vào tệp thay-doi.js nằm cạnh nó.
   - Đọc HUONG-DAN-AI.md trong cùng thư mục: cách xem món, cách ghi, cách đo lại.
   - Lưu thay-doi.js xong, ai mở hay tải lại trang này đều thấy bản mới.
 -->
@@ -61,8 +63,12 @@ def main(ban, ra, tam):
     cho = "<!doctype html>"
     assert html.startswith(cho)
     html = cho + LOI_DAU + html[len(cho):].replace("</title>", '</title><script src="thay-doi.js"></script>', 1)
+    with open(os.path.join(RA, "ho-marlow-mau.webp"), "rb") as f:
+        anh = base64.b64encode(f.read()).decode()
+    the.append('<script type="application/json" id="bd-mau">%s</script>' % doc(RA, "ho-marlow-mau.json").strip())
+    the.append('<script type="text/plain" id="bd-mau-anh">data:image/webp;base64,%s</script>' % anh)
     bo_do = doc(HERE, "do.js")
-    the += ['<script type="text/plain" id="bd-do">%s</script>' % bo_do, *("<script>%s</script>" % s for s in (bo_do, doc(HERE, "phuong_an.js"), doc(HERE, "so.js"), doc(HERE, "ban.js")))]
+    the += ['<script type="text/plain" id="bd-do">%s</script>' % bo_do, *("<script>%s</script>" % s for s in (bo_do, doc(HERE, "phuong_an.js"), doc(HERE, "so.js"), doc(HERE, "tran.js"), doc(HERE, "ban.js")))]
     html = html.replace("</style>", "\n" + doc(HERE, "ban.css") + "</style>", 1)
     i = html.rindex("</body>")
     with open(ra, "w", encoding="utf8") as f:

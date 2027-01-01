@@ -285,6 +285,7 @@
 
   // ---------- phép đo chính
   function doTatCa(P, bao = () => {}) {
+    if (P.mon.some(m => P.mau[m[0]].lop)) P = Object.assign({}, P, { mon: P.mon.filter(m => !P.mau[m[0]].lop) }) // hòm, lính, điểm vào rút nằm trong P.diem
     const L = new Luoi(P, P.o), N = P.nguoi, ph = [], so = {}, cach = P.cach_phan_tich
     const them = (muc, nhom, ten, chu, x, z, them_) => ph.push(Object.assign({ muc, nhom, ten, chu, x: lam(x), z: lam(z) }, them_))
     bao('Mặt đi được')
@@ -545,6 +546,7 @@
     { // thân đồi cao quá tầm mắt: tô chẵn lẻ các đường bao
       const d = new Uint8Array(L.n)
       for (const v of P.doi_vung || []) L.to(v.flat(), k => { d[k] ^= 1 })
+      for (const v of P.doi_them || []) L.to(v.flat(), k => { d[k] = 1 })
       for (let k = 0; k < L.n; k++) if (d[k]) { chanNhin[k] = cheDung[k] = cheNgoi[k] = 1; if (caoNhat[k] < N.mat + 0.5) caoNhat[k] = N.mat + 0.5 }
     }
     for (const t of P.doi || []) L.to(doan(t[0], t[1], t[2], t[3], Math.max(1.5, L.o * 1.5)), k => { chanNhin[k] = cheDung[k] = cheNgoi[k] = 1; if (t[4] > caoNhat[k]) caoNhat[k] = t[4] })
@@ -577,6 +579,7 @@
         const ho = khoangCach(chanNhin, L.w, L.h, L.o), tiaRong = (x, z, a, xa_) => { const c = Math.cos(a), s = Math.sin(a); for (let r = 3; r < xa_; r += L.o) { const k = L.tai(x + c * r, z + s * r); if (k < 0 || ho[k] <= 1.01) return r } return xa_ }
         const oNuoc = new Uint8Array(L.n)
         for (const v of P.nuoc || []) L.to(v.flat(), k => { oNuoc[k] ^= 1 })
+        for (const v of P.nuoc_them || []) L.to(v.flat(), k => { oNuoc[k] = 1 })
         for (const q of P.duong) for (const [x, z] of chiaDeu(q.diem, 20)) {
           for (let g = 0; g < 72; g++) {
             const a2 = 2 * Math.PI * g / 72, r = tiaRong(x, z, a2, 640)

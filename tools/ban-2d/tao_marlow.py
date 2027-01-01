@@ -21,10 +21,12 @@ sys.path[:0] = [os.path.join(R, "bo-cuc"), os.path.join(R, "bo-cuc", "poi")]
 import base  # noqa: E402
 import don  # noqa: E402
 import lib  # noqa: E402
+import ten_mau  # noqa: E402
 from chung import NGUOI, gian, ghi, tron  # noqa: E402
 
 CAY = ("tree_", "pine_", "bamboo")
 DA = ("rock_", "cliff_")
+KHONG_CHAN = "grass_a grass_b flower_a reed rug picture lantern wire cable dash door_leaf waterfall".split()  # mẫu chưa đặt trong map, chỉ là hình
 
 
 def bao(w, cach):
@@ -51,7 +53,8 @@ def main(pkl, doc=None):
                 than[k[2]] = tam[round(k[3], 1), round(k[5], 1)]
 
     mau = {}
-    for n in sorted({i[0] for v in d["phan"].values() for i in v}):
+    dang_dung = {i[0] for v in d["phan"].values() for i in v}
+    for n in sorted(dang_dung | {k for k in lib.KIT if ten_mau.ten(k)}):  # mẫu chưa đặt trong map vẫn có để thêm trên bàn
         k, co = lib.KIT[n], lib.CO.get(n, 1)
         q = dict(khung=tron([k["x0"] * co, -k["y1"] * co, k["x1"] * co, -k["y0"] * co], 3), cao=round(k["h"] * co, 2))
         q["nhom"] = "cay" if n.startswith(CAY) else "da" if n.startswith(DA) else "nha" if n.startswith(("wall_", "fwall", "post_", "fpost", "roof", "saw_roof", "floor", "ffloor", "truss")) else "do"
@@ -63,11 +66,12 @@ def main(pkl, doc=None):
         elif n in than:
             r = than[n] / 2
             chan = [[tron([v for i in range(12) for v in (r * math.cos(i * math.pi / 6), r * math.sin(i * math.pi / 6))], 3), 0, 7.65]]
-        elif va.get(n, True):
+        elif va.get(n, n not in KHONG_CHAN):
             # đá thấp: bố cục coi là bước qua được nhưng Studio cho va chạm, cao quá bước chân nên vẫn cản
             for p in lib.rects(goc) or ([lib.full_rect(goc)] if n == "rock_flat" else []):
                 chan.append([tron([v * co for c in p for v in c], 3), 0, q["cao"]])
         q["chan"] = chan
+        q["ten"] = ten_mau.ten(n)[0]
         mau[n] = q
 
     cum = [dict(ma=p.id, ten=p.name, loai={"P": "khu", "T": "trai", "O": "hang"}[p.id[0]], moc=p.moc, vung=[tron([v for c in z["poly"] for v in c], 1) for z in p.zones]) for p in M["P"] + M["C"]]
@@ -80,6 +84,33 @@ def main(pkl, doc=None):
     for ph, ds in d["phan"].items():
         for i in ds:
             mon.append([i[0], i[1], i[2], round(-i[3] % 360, 1), i[4], so[ph]] + ([i[5]] if len(i) > 5 else []))
+
+    # lớp chơi: hòm, chỗ đứng của lính và quái, điểm vào, điểm rút. Nối vào sau các món của vỏ map, mục thứ tám là dữ liệu riêng.
+    # Bộ đo và bước so với Studio bỏ qua các món này (mau.lop).
+    hinh = json.load(open(os.path.join(HERE, "..", "..", "docs", "design", "map-moi", "ban-2d", "ho-marlow-mau.json"), encoding="utf-8"))
+    for n, h in hinh.items():
+        if n.startswith("hom_"):
+            mau[n] = dict(khung=h["khung"], cao=h["cao"], nhom="hom", chan=[], ten=h["ten"], lop=1, cap=h["cap"])
+    for n, c in (("linh", 1.6), ("quai", 1.6), ("vao", 5), ("rut", 6)):
+        mau[n] = dict(khung=[-c, -c, c, c], cao=0, nhom=n, chan=[], ten=ten_mau.ten(n)[0], lop=1)
+    for n in lop["noi"]:
+        if n["ma"] not in so:
+            so[n["ma"]] = len(cum)
+            cum.append(dict(ma=n["ma"], ten=n["ten"], loai="toan"))
+    for v in vr["vao"]:
+        mon.append(["vao", v["x"], v["z"], round(math.degrees(math.atan2(v["nhin"][0] - v["x"], v["z"] - v["nhin"][1])) % 360, 1), 0, -1, None, dict(ma=v["ma"])])
+    for v in vr["rut"]:
+        mon.append(["rut", v["x"], v["z"], 0, 0, -1, None, dict(ma=v["ma"])])
+    tuan = []
+    for n in lop["noi"]:
+        loai = "quai" if n["loai"] in ("o", "rung") else "linh"
+        for h in n.get("hom") or []:
+            mon.append([h["mon"], h["x"], h["z"], round(-h["rot"] % 360, 1), h["y"], so[n["ma"]], None, dict(cap=h["cap"], **({"cap4": h["ketmon"]} if h.get("ketmon") else {}))])
+        for g in n["nhom"]:
+            for c in g["cho"]:
+                mon += [[loai, x, z, 0, 0, so[n["ma"]], None, dict(toan=c["ten"])] for x, z in c["diem"]]
+                if c.get("tuan"):
+                    tuan.append(dict(ten="%s %s" % (n["ma"], c["ten"]), diem=c["tuan"]))
 
     noi = {n["ma"]: n for n in lop["noi"]}
     diem, moc = [], []
@@ -113,7 +144,7 @@ def main(pkl, doc=None):
     ra = dict(
         phien_ban=1, ma="ho-marlow", ten="Hồ Marlow", vai="tran", goc_map="Map08", khung=[base.OX, base.OZ, base.OX + M["flat"].shape[1], base.OZ + M["flat"].shape[0]],
         san=-0.11, o=1, nguoi=NGUOI, goc=[1560, -755], mau=mau, cum=cum, mon=mon,
-        bien=d["tuong"], doi=d["chan"], doi_vung=bao(don.cao_dat(M["flat"].shape) > NGUOI["mat"] + 0.5, 0.5), nuoc=bao(M["B"]["water"], 1.0), duong=duong,
+        bien=d["tuong"], doi=d["chan"], doi_vung=bao(don.cao_dat(M["flat"].shape) > NGUOI["mat"] + 0.5, 0.5), nuoc=bao(M["B"]["water"], 1.0), duong=duong, tuan=tuan,
         cau=[dict(ten=c["ten"], x=c["x"], z=c["z"], dai=c["dai"], rong=c["long"]) for c in fr["cau"]],
         cua=[dict(ten=c[0], a=c[1:3], b=c[3:5]) for c in kiem["cua"]], phong=phong, diem=diem, moc=moc,
         nguong=dict(
@@ -124,7 +155,7 @@ def main(pkl, doc=None):
         cach_phan_tich=dict(tuyen="vao_rut", ghe=3, lap=150, hat=1, xa_diem=110, suc_vong=500),
         nguon="tools/map-rework: dung.json, khung.json, lop_game.json, vao_rut.json",
     )
-    assert abs(len(mon) - sum(len(v) for v in d["phan"].values())) == 0 and set(noi)
+    assert sum(not mau[m[0]].get("lop") for m in mon) == sum(len(v) for v in d["phan"].values()) and set(noi)
     ghi("ho-marlow", ra)
     print("món", len(mon), "mẫu", len(mau), "thân cây đo được", than)
 

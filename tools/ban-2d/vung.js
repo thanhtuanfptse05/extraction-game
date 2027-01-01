@@ -9,12 +9,14 @@ const KHO = [path.join(__dirname, '..', 'du-lieu'), path.join(__dirname, '..', '
 const doc = f => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''))
 const MA = ['can-cu', 'ho-marlow']
 const TEP = [path.join(__dirname, '..', 'thay-doi.js'), path.join(__dirname, 'thay-doi.js')].find(f => fs.existsSync(f))
-function sauTep(ma, P) { const t = A.docTep(fs.readFileSync(TEP, 'utf8'))[ma]; return t && t.sua.length ? A.apDung(P, { place: ma, ban: t.ban, sua: t.sua }) : { P, so: P.mon.map((_, i) => i), doi: [], nhom: new Map() } }
+function sauTep(ma, P) { const t = A.docTep(fs.readFileSync(TEP, 'utf8'))[ma]; return t && t.sua.length ? A.apDung(P, { place: ma, ban: t.ban, sua: t.sua }) : { P, so: P.mon.map((_, i) => i), doi: [], dat: 0, nhom: new Map() } }
+const diemDat = s => [s.tai, s.toi, s.xoa_nuoc, s.xoa_doi, ...(s.them_nuoc || s.them_doi || (s.them_duong || s).diem || [])].filter(Array.isArray)
+const daDoi = kq => kq.doi.length || kq.dat || kq.so.includes(-1)
 const mo = ma => { if (!MA.includes(ma)) throw Error(`Mã place là một trong: ${MA.join(', ')}`); return { P: doc(path.join(KHO, ma + '.json')), ket: doc(path.join(KHO, ma + '-do.json')) } }
 const so = (v, n = 1) => Number(v).toLocaleString('vi-VN', { maximumFractionDigits: n }), ch = s => String(s).replace(/[&<>"]/g, k => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[k]))
 
 // ---------- vẽ một vùng vuông thành SVG cỡ S điểm ảnh
-const MAU = { cay: '#3f7a58', da: '#64788a', nha: '#c98f57', do: '#e0b25c', tuong: '#8fa3b5' }
+const MAU = { cay: '#3f7a58', da: '#64788a', nha: '#c98f57', do: '#e0b25c', tuong: '#8fa3b5', hom: '#f5c518', linh: '#ff6a5c', quai: '#b184ff' }
 function ve(P, V, S, { soGoc = i => i, doi = new Set(), bong = [], ph = [], ten }) {
   const t = S / (2 * V.r), X = x => +((x - V.x + V.r) * t).toFixed(1), Z = z => +((z - V.z + V.r) * t).toFixed(1)
   const vong = r => { let d = ''; for (let i = 0; i < r.length; i += 2) d += (i ? 'L' : 'M') + X(r[i]) + ' ' + Z(r[i + 1]); return d + 'Z' }, nhieu = ds => ds.map(r => vong(r.flat())).join(''), ra = []
@@ -22,18 +24,21 @@ function ve(P, V, S, { soGoc = i => i, doi = new Set(), bong = [], ph = [], ten 
   ra.push(`<rect width="${S}" height="${S}" fill="#1f3646"/>`)
   if (P.doi_vung) ra.push(`<path d="${nhieu(P.doi_vung)}" fill="#122130" fill-rule="evenodd"/>`)
   if (P.nuoc) ra.push(`<path d="${nhieu(P.nuoc)}" fill="#1b5579" fill-rule="evenodd"/>`)
+  for (const r of P.doi_them || []) ra.push(`<path d="${nhieu([r])}" fill="#122130"/>`)
+  for (const r of P.nuoc_them || []) ra.push(`<path d="${nhieu([r])}" fill="#1b5579"/>`)
   for (const d of P.duong || []) ra.push(`<polyline points="${d.diem.map(q => X(q[0]) + ',' + Z(q[1])).join(' ')}" fill="none" stroke="#a07a4a" stroke-opacity=".5" stroke-width="${(d.rong * t).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/>`)
   for (const q of P.cau || []) ra.push(`<path d="${vong([q.x - q.dai / 2, q.z - q.rong / 2, q.x + q.dai / 2, q.z - q.rong / 2, q.x + q.dai / 2, q.z + q.rong / 2, q.x - q.dai / 2, q.z + q.rong / 2])}" fill="#9a7c55"/>`)
   if (P.ranh) ra.push(`<path d="${vong(P.ranh.flat())}" fill="none" stroke="#f2f6fa" stroke-opacity=".5"/>`)
   const buoc = [5, 10, 20, 50, 100, 200].find(b => b * t >= 70) || 500
   for (let x = Math.ceil((V.x - V.r) / buoc) * buoc; x < V.x + V.r; x += buoc) ra.push(`<path d="M${X(x)} 0V${S}" stroke="#fff" stroke-opacity=".09"/><text x="${X(x) + 3}" y="${S - 5}" font-size="12" fill="#9fb6c8">${x}</text>`)
   for (let z = Math.ceil((V.z - V.r) / buoc) * buoc; z < V.z + V.r; z += buoc) ra.push(`<path d="M0 ${Z(z)}H${S}" stroke="#fff" stroke-opacity=".09"/><text x="4" y="${Z(z) - 4}" font-size="12" fill="#9fb6c8">${z}</text>`)
-  const thu = { da: 0, nha: 1, tuong: 2, do: 3, cay: 4 }, ds = A.trongVung(P, { x: V.x, z: V.z, r: V.r * 1.45 }).mon.sort((a, b) => { const k = i => { const q = P.mau[P.mon[i][0]], w = q.khung; return thu[q.nhom] * 1e6 - Math.min(9e5, (w[2] - w[0]) * (w[3] - w[1])) }; return k(a) - k(b) })
+  const thu = { da: 0, nha: 1, tuong: 2, do: 3, hom: 4, cay: 5 }, ds = A.trongVung(P, { x: V.x, z: V.z, r: V.r * 1.45 }).mon.filter(i => !['vao', 'rut'].includes(P.mon[i][0])).sort((a, b) => { const k = i => { const q = P.mau[P.mon[i][0]], w = q.khung; return (thu[q.nhom] ?? 6) * 1e6 - Math.min(9e5, (w[2] - w[0]) * (w[3] - w[1])) }; return k(a) - k(b) })
   const nhan = []
   for (const i of ds) {
     const m = P.mon[i], q = P.mau[m[0]], k = q.khung, v = A.vongMon(P, m), moi = doi.has(soGoc(i)) || soGoc(i) < 0, net = moi ? 'stroke="#fff" stroke-width="2.5"' : 'stroke="#0a1520" stroke-width=".8"'
-    const mau = moi ? '#ff7d6b' : MAU[q.nhom] || MAU.do
-    if (q.nhom === 'cay') ra.push(`<circle cx="${X(m[1])}" cy="${Z(m[2])}" r="${(Math.min(k[2] - k[0], k[3] - k[1]) * 0.4 * t).toFixed(1)}" fill="${mau}" fill-opacity="${moi ? 0.9 : 0.6}" ${net}/>`)
+    const mau = moi ? '#ff7d6b' : MAU[m[0]] || MAU[q.nhom] || MAU.do
+    if (m[0] === 'linh' || m[0] === 'quai') ra.push(`<circle cx="${X(m[1])}" cy="${Z(m[2])}" r="${(1.6 * t).toFixed(1)}" fill="${mau}" ${net}/>`)
+    else if (q.nhom === 'cay') ra.push(`<circle cx="${X(m[1])}" cy="${Z(m[2])}" r="${(Math.min(k[2] - k[0], k[3] - k[1]) * 0.4 * t).toFixed(1)}" fill="${mau}" fill-opacity="${moi ? 0.9 : 0.6}" ${net}/>`)
     else ra.push(`<path d="${q.hinh ? q.hinh.map(h => vong(Do.dat(h, m))).join('') : vong(v)}" fill="${mau}" fill-rule="evenodd" fill-opacity="${moi && Math.max(k[2] - k[0], k[3] - k[1]) > 30 ? 0.45 : q.nhom === 'nha' ? 0.75 : 0.95}" ${net}/>`)
     if (moi || (q.nhom !== 'cay' && q.nhom !== 'da' || t > 6) && Math.max(k[2] - k[0], k[3] - k[1]) * t > 15) nhan.push([X(m[1]), Z(m[2]), soGoc(i) < 0 ? 'mới' : String(soGoc(i)), moi])
   }
@@ -78,7 +83,7 @@ async function xem(ma, x, z, r, tep) {
   console.log(`${P.ten}, tâm ${so(V.x)}, ${so(V.z)}, bán kính ${so(V.r)} stud. Bản dữ liệu: ${A.dau(P0)}\n`)
   if (v.cum.length) console.log('Cụm: ' + v.cum.map(c => `${c.ma} (${c.ten})`).join(', '))
   if (v.nha.length) console.log('Nhà: ' + v.nha.map(n => `"${n}"`).join(', '))
-  if (kq.doi.length || kq.so.includes(-1)) console.log('Đã có thay đổi trong thay-doi.js. Cảnh báo dưới đây đo trên bản đang chạy trong game; đo lại bằng lệnh do.')
+  if (daDoi(kq)) console.log('Đã có thay đổi trong thay-doi.js. Cảnh báo dưới đây đo trên bản đang chạy trong game; đo lại bằng lệnh do.')
   for (const p of ph) console.log(`${p.muc === 'loi' ? 'LỖI' : 'Cần xem'}: ${p.ten} (${p.x}, ${p.z}): ${p.chu}`)
   console.log('\n' + A.bangMon(P, v.mon, kq.so))
   if (tep) console.log('\nẢnh: ' + await luuAnh(boc(1100, 1100, ve(P, V, 1100, { ph, ten: P.ten, soGoc: i => kq.so[i], doi: new Set(kq.doi) })), 1100, 1100, tep))
@@ -103,12 +108,14 @@ function soSanh(P0, cu, moi, cham) {
 }
 async function doLai(ma, tep) {
   const { P, ket } = mo(ma), kq = sauTep(ma, P)
-  if (!kq.doi.length && !kq.so.includes(-1)) return console.log('thay-doi.js chưa đổi gì ở place này.')
+  if (!daDoi(kq)) return console.log('thay-doi.js chưa đổi gì ở place này.')
   const cham = A.vaCham(kq, P)
   const moi = Do.doTatCa(kq.P), D = new Set(kq.doi)
   console.log(soSanh(P, ket, moi, cham))
   if (!tep) return
   const diem = [...kq.doi.map(i => P.mon[i]), ...kq.P.mon.filter((m, i) => kq.so[i] < 0 || D.has(kq.so[i]))], vg = diem.flatMap(m => A.vongMon(P, m)), xs = vg.filter((_, i) => i % 2 === 0), zs = vg.filter((_, i) => i % 2)
+  if (!xs.length) for (const q of A.docTep(fs.readFileSync(TEP, 'utf8'))[ma].sua.flatMap(diemDat)) { xs.push(q[0]); zs.push(q[1]) }
+  if (!xs.length) { xs.push(P.khung[0], P.khung[2]); zs.push(P.khung[1], P.khung[3]) }
   const V = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 }
   V.r = Math.max(35, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 15)
   const S = 900, a = ve(P, V, S, { doi: D, ph: ket.phat_hien.filter(p => p.muc !== 'dat'), ten: 'Trước' }), b = ve(kq.P, V, S, { doi: D, soGoc: i => kq.so[i], bong: kq.doi.map(i => A.vongMon(P, P.mon[i])), ph: moi.phat_hien.filter(p => p.muc !== 'dat'), ten: 'Sau' })

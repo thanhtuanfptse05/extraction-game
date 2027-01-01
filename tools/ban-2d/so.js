@@ -49,7 +49,7 @@
       o.get(r[2]).push(i)
     })
     const mon = new Map()
-    P.mon.forEach((m, i) => { if (!mon.has(m[0])) mon.set(m[0], []); mon.get(m[0]).push(i) })
+    P.mon.forEach((m, i) => { if (P.mau[m[0]].lop) return; if (!mon.has(m[0])) mon.set(m[0], []); mon.get(m[0]).push(i) })
     for (const [ten, ds] of mon) {
       const co = o.get(ten) || [], cap = [], a = new Set(ds), b = new Set(co)
       for (const xaNhat of [0.05, XA]) { // lượt đầu ghép các món đúng chỗ cho nhanh
@@ -76,7 +76,7 @@
       o.set(ten, [...b])
     }
     for (const [ten, ds] of o) for (const j of ds) thua.push({ ten, x: khoi[j][3], z: khoi[j][5], so: 1 })
-    return gop(P, P.mon.length, lechs, thieu, thua)
+    return gop(P, P.mon.filter(m => !P.mau[m[0]].lop).length, lechs, thieu, thua)
   }
   return { so, SAI }
 })

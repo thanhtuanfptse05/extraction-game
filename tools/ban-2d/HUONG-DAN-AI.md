@@ -34,8 +34,10 @@ Dòng ghi sai thì trang giữ bản cũ của map đó và hiện dòng nào sa
 
 - x sang đông, z xuống nam. Góc theo độ, thuận chiều kim đồng hồ nhìn từ trên.
 - Số món là số gốc, không đổi khi xóa hay thêm món. Món mới thêm chưa có số: muốn đổi thì sửa chính dòng `them` của nó.
-- Ở Hồ Marlow, nhà gồm nhiều mảnh tường. Dời nhà thì dùng `nha`, dời khu thì dùng `cum`; cửa, hòm, chỗ lính đi theo.
-- Chưa đổi được bằng cách này: đường, nước, đồi, ranh giới, điểm vào, điểm rút. Cần thì nói với Tuán.
+- Hồ Marlow có đủ mọi model của map, cộng hòm, chỗ đứng của lính, quái, điểm vào và điểm rút. Tất cả đều là món có số, dời, xoay, đổi mẫu, xóa, thêm như nhau. Đường, nước, đồi, đường lính tuần sửa bằng các dòng riêng, ghi ở đầu `thay-doi.js`.
+- Nhà gồm nhiều mảnh tường. Dời nhà thì dùng `nha`, dời khu thì dùng `cum`; cửa, hòm, chỗ lính đi theo. Khu không kéo theo đường, nước và đồi.
+- Ở Sảnh game chưa đổi được đường và ranh giới bằng cách này. Cần thì nói với Tuán.
+- Đổi trên bản 2D chưa đổi gì trong game. Đường, nước, đồi khi đưa sang Studio phải dựng lại mặt đất, nên nói trước với Tuán nếu sửa lớn.
 - Người rộng 3,2 stud, cao 5,3, bước được bậc 0,5. Đi bộ 12, chạy 20 stud mỗi giây.
 - Ngưỡng Tuán đã chốt cho Hồ Marlow: cửa từ 5 stud, hành lang từ 6, phòng từ 16 × 16 và có khoảng trống 12 × 12, đường nhìn dọc đường không quá 300. Chỗ chưa có ngưỡng thì chỉ nêu số.
 - Dòng người, tỉ lệ ghé và độ dài chuyến là mô phỏng, không phải số người chơi thật.

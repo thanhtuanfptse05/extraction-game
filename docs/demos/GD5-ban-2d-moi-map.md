@@ -105,6 +105,7 @@ Các tỉ lệ ghé phụ thuộc giả định: ưu tiên nơi nhiều hòm, h�
 
 - “xóa các bản dư thừa đi, nó chỉ có 2 bản chính là Sảnh game và Hồ marlow thôi.” Bàn bỏ ba tab phương án 01, 02, 03 của Cửa Hầm. Bàn quy hoạch cũ trên máy giữ nguyên.
 - “chả cần nút gửi hay gì đâu, chỉ cần mỗi khi tôi gửi [đường dẫn bàn 2D] và codex hay anti nó chỉnh sửa ở cái đấy mà lưu lại tất cả ai truy cập vào đều thấy thay đổi thế là đc.” Bàn nằm trong thư mục `Ban-2D` trên máy, đọc thay đổi từ `thay-doi.js` cạnh nó. Đầu tệp HTML chỉ đường cho AI tới `HUONG-DAN-AI.md`.
+- 02/01/2027, 00:16: “map hồ làm gì chỉnh sửa từng cái được đâu ? nó phải là giống kiểu map sảnh ý, full toàn bộ model, kích thước, vị trí, hướng đặt, rồi là toàn bộ mọi thứ, như là 1 bản map 1v1 và điều chỉnh, chỉnh sửa được tất cả, vị trí, thêm bớt các kiểu cơ mà ?” Hồ Marlow mở trong cùng bàn sửa với Sảnh: 8.739 món vẽ bằng hình thật nhìn từ trên, kéo, xoay, đổi model, thêm, xóa, hoàn tác; có cả hòm, chỗ lính, quái, điểm vào, điểm rút; nắn được đường, nước, đồi. Phần này là việc sửa Marlow của đợt 3, làm theo lời trên. So hai phương án cạnh nhau và phòng riêng vẫn chờ.
 
 ## File sẽ sửa
 

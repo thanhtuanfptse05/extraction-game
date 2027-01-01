@@ -207,6 +207,34 @@ test('phương án: sai bản dữ liệu, sai số món, sai kiểu thì dừng
   A.throws(() => PA.apDung(P, pa(P, { xoa: 1 }, { mon: 1, dx: 1 })), /đã xóa/); A.throws(() => PA.apDung(P, pa(P, { mon: 0, dx: '5' })), /phải là số/); A.throws(() => PA.apDung(P, pa(P, { them: ['la', 1, 1] })), /không có mẫu/)
 })
 
+// map thử có lớp chơi: hòm, lính, điểm vào, điểm rút là món
+const choi = () => {
+  const P = nhoP(), o = (r, them) => ({ khung: [-r, -r, r, r], cao: 0, chan: [], lop: 1, ...them })
+  Object.assign(P.mau, { hom_A1: o(1, { nhom: 'hom', cap: 1 }), hom_A3: o(1, { nhom: 'hom', cap: 3 }), linh: o(1.6, { nhom: 'linh' }), vao: o(5, { nhom: 'vao' }), rut: o(6, { nhom: 'rut' }) })
+  P.diem.push({ ma: 'V1', ten: 'V1', loai: 'vao', x: 10, z: 80 }, { ma: 'R1', ten: 'R1', loai: 'rut', x: 140, z: 80 })
+  P.mon.push(['hom_A1', 100, 52, 0, 0, 0, null, { cap: 1 }], ['linh', 30, 30, 0, 0, 1, null, {}], ['vao', 10, 80, 0, 0, -1, null, { ma: 'V1' }], ['rut', 140, 80, 0, 0, -1, null, { ma: 'R1' }])
+  Object.assign(P, { duong: [{ ten: 'Lối', loai: 'walk', rong: 8, diem: [[0, 70], [50, 70], [100, 70]] }], bien: [[150, 0, 150, 100]], doi_vung: [[[0, 0], [10, 0], [10, 10], [0, 10]]], doi: [] })
+  return P
+}
+
+test('phương án: điểm vào, điểm rút, hòm sửa như món và dữ liệu đo đổi theo; không được bỏ hết điểm vào', () => {
+  const P = choi(), ap = (...s) => PA.apDung(P, pa(P, ...s)).P, d = (Q, l) => Q.diem.filter(q => q.loai === l)
+  const Q = ap({ mon: 6, x: 12, z: 85 }, { mon: 4, mau: 'hom_A3' }, { them: ['rut', 145, 20] })
+  A.deepEqual([d(Q, 'vao')[0].x, d(Q, 'vao')[0].z], [12, 85]); A.equal(Q.mon[4][0], 'hom_A3'); A.equal(d(Q, 'rut').length, 2); A.equal(new Set(d(Q, 'rut').map(q => q.ma)).size, 2)
+  A.deepEqual(d(Q, 'khu')[0].hom.map(h => h[2]), [3])
+  A.throws(() => ap({ xoa: [6] }), /vào/); A.throws(() => ap({ mon: 4, mau: 'xe' })); A.equal(ap({ mon: 0, y: 2.5 }).mon[0][4], 2.5)
+})
+
+test('phương án: kéo mép đường và nước, vẽ thêm và xóa đồi, ra đúng số tính tay', () => {
+  const P = choi(), ap = (...s) => PA.apDung(P, pa(P, ...s))
+  const k = ap({ keo: 'duong', tai: [50, 70], toi: [50, 60], r: 100 })
+  A.deepEqual(k.P.duong[0].diem, [[0, 64.375], [50, 60], [100, 64.375]]); A.equal(k.dat, 1); A.deepEqual(P.duong[0].diem[1], [50, 70], 'bản gốc không đổi')
+  const n = ap({ keo: 'nuoc', tai: [150, 0], toi: [140, 0], r: 20 }).P; A.deepEqual(n.nuoc[0][0], [140, 0]); A.deepEqual(n.bien[0], [140, 0, 150, 100])
+  A.equal(ap({ duong: 'Lối', rong: 12 }).P.duong[0].rong, 12); A.equal(ap({ xoa_duong: 'Lối' }).P.duong.length, 0)
+  const t = ap({ them_doi: [[60, 80], [70, 80], [65, 90]], cao: 15 }); A.equal(t.P.doi.length, 3); A.equal(t.P.doi[0][4], 15); A.equal(ap({ xoa_doi: [5, 5] }).P.doi_vung.length, 0)
+  A.throws(() => ap({ keo: 'nuoc', tai: [20, 20], toi: [25, 20], r: 5 }), /không có điểm nào/); A.throws(() => ap({ xoa_nuoc: [20, 20] }), /không có nước/)
+})
+
 test('thay-doi.js: ghi một map thì phần chữ đầu tệp và map kia còn nguyên, đọc lại ra đúng', () => {
   const chu = require('fs').readFileSync(require('path').join(__dirname, 'thay-doi.js'), 'utf8')
   const a = PA.ghiTep(chu, 'ho-marlow', 'x', [{ mon: 1, dx: 2, ghi: 'thử "ngoặc"' }]), b = PA.ghiTep(a, 'can-cu', 'y', [{ xoa: [3] }])
