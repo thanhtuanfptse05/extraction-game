@@ -10,11 +10,10 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 đã vào `main` và đã lên game Dev; đang chờ lỗi mới) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
-| Ghế giao dịch ở quán rượu và các chỗ tương tác thiếu cơ chế ([phiếu](demos/GD4-ghe-giao-dich.md), D-181): thử hai người trong Studio đã đạt. Cùng nhánh: rà lại phòng riêng (bảng thang máy, Xây dựng, giường, giá treo), đã kiểm trong Studio trên máy tính và điện thoại giả lập; bảng chế trên điện thoại dựng theo [bản vẽ](design/GD4/GD4-che-tao-dien-thoai.png) Tuán duyệt 01/01/2027 21:20 ("Duyệt, làm luôn"). PR 199 chờ Tuán merge | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 và 199 đã vào `main` và đã lên game Dev). Đang làm (PR 202): tên map Marlow Lake, cây kỹ năng trên điện thoại, cây chỉ mở ở căn cứ | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
-- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-182; sổ CX đã đóng.
+- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-182 và D-193; sổ CX đã đóng.
 
 ## Lỗi đang mở và việc còn lại sau rà soát
 
@@ -26,7 +25,6 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 |---|---|
 | P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
 | P3 | Chế độ Xây dựng, phòng bậc 5, cửa sổ 1100 × 600: bảng món đang chọn che 2 ô ở góc dưới phải (1280 × 720 thì không). |
-| P2 | Cây kỹ năng trên điện thoại: cả bảng thu còn một nửa, chữ cao 6 đến 8 điểm. Cần bản vẽ bố cục điện thoại riêng như bảng chế (D-182). |
 | P3 | Thẻ Sửa của Bàn Trang Bị trên điện thoại: số cấp trên ảnh món chỉ cao 6 điểm. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
@@ -270,7 +268,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 ## 8. Tình trạng các bản chạy
 
-- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `f45664a`, Tuán publish 01/01/2027 khoảng 20:00: căn cứ v153, trận Map Test 1 v85, 702 script mỗi place khớp bản dựng, map không đổi. Quay lại bản trước: căn cứ v151, trận v83.
+- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `81fb1ba4`, Tuán publish 01/01/2027 khoảng 23:05: căn cứ v154, trận Marlow Lake v86 (place đổi tên từ "Map Test 1" ngày 01/01/2027). Căn cứ tải về khớp 712 script; bản trận chỉ so trước khi publish. Quay lại bản trước: căn cứ v153, trận v85 (`f45664a`).
 - Bản trước đó: `main` tại `258fd446`, publish 01/01/2027 khoảng 17:00: căn cứ v151 (Cửa Hầm 16B, 1.260 mesh trên Roblox), trận Map Test 1 v83 (`map08_new`). 698 script mỗi place khớp bản dựng. Tuán chọn trên thẻ "Làm hết, Claude publish luôn" cho đúng lần này; các lần sau vẫn theo luật Publish do Tuán bấm.
 - Đã vào thử căn cứ online: HUD, balo, quầy hàng, icon hiện. **Chưa thử online:** đi xe vào trận và về, màn Xem kỹ, hai người chơi. Quay lại bản cũ: căn cứ v148, trận v82. Bản căn cứ online dựng bằng `tools/base16/cloud.luau`.
 - Game Dev cần bật Experience Settings > Security > Allow Mesh / Image APIs (Tuán đã bật 01/01); tắt thì icon và màn Xem kỹ không hiện online.
@@ -282,7 +280,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 | Cửa sổ Studio | Là | Lệnh chạy trong thư mục repo | Cổng | Tên Rojo phải hiện trước khi bấm Accept |
 |---|---|---|---|---|
 | ExtractionDemo | Căn cứ | `rojo serve base.project.json` | 34873 | `ExtractionGameBase` |
-| Map1 | Trận | `rojo serve` | 34872 | `ExtractionGame` |
+| Marlow Lake | Trận | `rojo serve` | 34872 | `ExtractionGame` |
 
 Tên không khớp thì bấm Abort: Accept nhầm là căn cứ bị ghi đè thành map trận. Chỉ bấm Connect mà chưa Accept thì code mới chưa vào Studio. Publish thì phải publish **cả hai** place, rồi mọi người thoát game vào lại.
 

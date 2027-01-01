@@ -1,6 +1,6 @@
 --!strict
--- Controller phía client cho GĐ4.3: mở/đóng màn Cây kỹ năng bằng phím K (Contracts/UIActions "skills"),
--- nhận ProgressState từ server và gửi lệnh allocate / respec / use_book.
+-- Controller phía client cho GĐ4.3: mở/đóng màn Cây kỹ năng bằng phím K hay nút trên HUD
+-- điện thoại (Contracts/UIActions "skills"), chỉ ở căn cứ (D-193). Nhận ProgressState từ server và gửi lệnh allocate / respec / use_book.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,10 +9,11 @@ local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
+local SkillPoints = require(script.Parent.Parent.UI.SkillPoints)
 local SkillTreeScreen = require(script.Parent.Parent.UI.SkillTreeScreen)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
-local ProgressionController = {}
+local ProgressionController = { Places = { "base" } }
 
 function ProgressionController:Start()
 	local latest: SkillTreeScreen.ProgressView? = nil
@@ -61,6 +62,7 @@ function ProgressionController:Start()
 
 	Net.event("ProgressState").OnClientEvent:Connect(function(state: SkillTreeScreen.ProgressView)
 		latest = state
+		SkillPoints.set(state.skillPoints)
 		if open then
 			screen.show(state)
 		end

@@ -38,6 +38,7 @@ local SettingsStrings: { [string]: Entry } = {
 	["mobilehud.gun1"] = { en = "Gun 1", vi = "Súng 1" },
 	["mobilehud.gun2"] = { en = "Gun 2", vi = "Súng 2" },
 	["mobilehud.knife"] = { en = "Knife", vi = "Dao" },
+	["mobilehud.skills"] = { en = "Skills", vi = "Kỹ năng" },
 	["mobilehud.tier"] = { en = "Tier {n}", vi = "Cấp {n}" },
 	["mobilehud.slot"] = { en = "Slot {n}", vi = "Ô {n}" },
 	["mobilehud.empty"] = { en = "Empty", vi = "Trống" },

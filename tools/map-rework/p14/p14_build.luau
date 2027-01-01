@@ -2,7 +2,7 @@
 -- Chay trong Studio o che do Edit (thanh lenh hoac MCP). Khong publish. Moi thay doi nam trong mot ChangeHistory, hoan tac duoc.
 -- MODE: "survey" chi doc va in; "build" go P14 cu (cat vao ServerStorage.P14_Cu) roi dat mon moi; "undo" tra lai nhu truoc.
 local MODE = "survey"
-local PLACES = { [136080559577270] = true } -- chi place Map Test 1
+local PLACES = { [136080559577270] = true } -- chi place Marlow Lake
 local ZONE = { x0 = 3090, x1 = 3300, z0 = 115, z1 = 310 }
 local OLD_VISUALS =
 	{ "MP14Room06X000", "MP14Upper06X000", "MP14Roof06X000", "MP14YardX000", "MP14YardX001", "MP14YardX002" }
@@ -295,7 +295,7 @@ local SLOTS = {
 local ServerStorage = game:GetService("ServerStorage")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 
-assert(PLACES[game.PlaceId], "Sai place: script nay chi chay trong Map Test 1, khong chay trong Map1 hay map goc")
+assert(PLACES[game.PlaceId], "Sai place: script nay chi chay trong Marlow Lake, khong chay trong Map1 hay map goc")
 local map = workspace:FindFirstChild("Map08")
 assert(map, "Khong thay Workspace.Map08")
 local kit = ServerStorage:FindFirstChild("KitMap")

@@ -2493,9 +2493,9 @@ local Strings: { [string]: Entry } = {
 		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
 	},
 	["squad.map_first"] = {
-		en = "First map",
-		vi = "Map đầu tiên",
-		context = "Bảng điều khiển ở bãi xe, tổ đội và lời mời (bản vẽ GĐ3.1-1a, 1b, 2)",
+		en = "Marlow Lake",
+		vi = "Hồ Marlow",
+		context = "Tên map đầu tiên ở bảng điều khiển bãi xe, tổ đội và lời mời (D-103)",
 	},
 	["squad.map_test"] = {
 		en = "Test map",

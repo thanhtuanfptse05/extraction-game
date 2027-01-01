@@ -2,7 +2,7 @@
 local M = require("../src/Shared/Util/MobileHud")
 local Settings = require("../src/Shared/Util/Settings")
 return function(t)
-	t.test("HUD 18 nút và hai vòng nằm trong vùng an toàn", function()
+	t.test("HUD 19 nút và hai vòng nằm trong vùng an toàn", function()
 		for _, d in
 			{
 				{ 550, 250 },
@@ -34,7 +34,7 @@ return function(t)
 				local x, y, r = M.wheel(b, a)
 				t.ok(x - r >= 0 and x + r <= w and y - r >= 0 and y + r <= h and math.abs(x - w / 2) >= r + 32)
 			end
-			t.eq(n, 18)
+			t.eq(n, 19)
 		end
 	end)
 	t.test("Vòng mặc định không che số HP khi chọn đồ trên màn nhỏ", function()
@@ -57,6 +57,32 @@ return function(t)
 			t.eq(M.sector(0, 93, 92, n), nil)
 		end
 	end)
+	t.test(
+		"Mẫu lưu từ trước khi có nút kỹ năng vẫn giữ, nút mới tự tìm chỗ trống",
+		function()
+			for _, size in { { 550, 250 }, { 610, 280 }, { 750, 325 }, { 1024, 720 } } do
+				local b = M.board(size[1], size[2])
+				local old = table.clone(b.defaults)
+				old.skills = nil
+				old.fire = table.clone(old.fire)
+				old.fire.fade = 20
+				local clean = M.clean({ { w = b.w, h = b.h, buttons = old } })
+				t.eq(#clean, 1)
+				t.eq(clean[1].buttons.fire.fade, 20)
+				t.eq(clean[1].buttons.skills.x, b.defaults.skills.x)
+				-- Người chơi đã dời nút lăn vào đúng chỗ đó.
+				old.roll = { x = b.defaults.skills.x, y = b.defaults.skills.y, size = 80, fade = 0 }
+				local moved = M.clean({ { w = b.w, h = b.h, buttons = old } })
+				t.eq(#moved, 1)
+				local state = moved[1].buttons
+				t.eq(state.roll.x, b.defaults.skills.x)
+				t.eq(M.blocked(b, state, "skills", state.skills), nil)
+				-- Thiếu một nút có từ đầu thì vẫn là mẫu hỏng.
+				old.fire = nil
+				t.eq(#M.clean({ { w = b.w, h = b.h, buttons = old } }), 0)
+			end
+		end
+	)
 	t.test("Settings giữ mẫu riêng và loại dữ liệu lỗi", function()
 		local b = M.board(750, 325)
 		local state = table.clone(b.defaults)

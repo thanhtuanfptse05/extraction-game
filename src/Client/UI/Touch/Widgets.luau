@@ -260,7 +260,7 @@ function Widgets.roundButton(parent: Instance, name: string, spot: Config.Spot, 
 		stroke.Enabled = false
 	elseif key == "inspect" then
 		require(script.Parent.Parent.InspectEye)(hit, WHITE, UDim.new(0.5, 0))
-	elseif table.find({ "fire", "aim", "roll", "reload", "settings", "ping" }, iconName) then
+	elseif table.find({ "fire", "aim", "roll", "reload", "settings", "ping", "skills" }, iconName) then
 		Glyph(hit, iconName)
 	elseif iconName ~= "" then
 		local fallback, symbol = icon(hit, 0.55)

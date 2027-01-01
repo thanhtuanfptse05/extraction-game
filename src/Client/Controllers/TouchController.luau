@@ -53,6 +53,7 @@ local DownState = require(script.Parent.Parent.UI.DownState)
 local SeatState = require(script.Parent.Parent.UI.SeatState)
 local HoldPicker = require(script.Parent.Parent.UI.Touch.HoldPicker)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
+local SkillPoints = require(script.Parent.Parent.UI.SkillPoints)
 local Style = require(script.Parent.Parent.UI.Kit.Style)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -321,6 +322,18 @@ function TouchController:Start()
 
 	local settings = Widgets.roundButton(gui, "Settings", spots.bag, "settings")
 	local ping = Widgets.roundButton(gui, "Ping", spots.bag, "ping")
+	-- Cây kỹ năng: chỉ căn cứ có hành động "skills" nên trong trận nút tự ẩn (D-193).
+	local skills = Widgets.roundButton(gui, "Skills", spots.bag, "skills")
+	local skillBadge = skills.frame:FindFirstChild("Badge") :: TextLabel
+	skillBadge.AnchorPoint = Vector2.new(1, 0)
+	skillBadge.Position = UDim2.new(1, 4, 0, -4)
+	skillBadge.TextSize = 13
+	(skillBadge:FindFirstChildOfClass("UIStroke") :: UIStroke).Enabled = false
+	SkillPoints.onChanged(function(count: number)
+		skills.setBadge(if count > 0 then Text.number(count) else nil, Color3.fromHex("FFC963"))
+		skillBadge.Size =
+			UDim2.fromOffset(math.max(17, Widgets.textWidth(skillBadge.Text, 13, skillBadge.Font) + 8), 17)
+	end)
 	local stickRoot = Surface.bind("stick", stickFrame)
 	knob.Size = UDim2.fromScale(0.43, 0.43)
 	stickFrame.Active = false
@@ -353,6 +366,7 @@ function TouchController:Start()
 		bag = bag,
 		settings = settings,
 		ping = ping,
+		skills = skills,
 		sprintLock = lockButton,
 	}
 	for key, button in faces do
@@ -376,6 +390,26 @@ function TouchController:Start()
 			area.Size = UDim2.fromOffset(w, h)
 		end, key)
 	end
+	local skillFace = skills.frame:FindFirstChild("Hit") :: TextButton
+	local skillLook = { color = skillFace.BackgroundColor3, fade = skillFace.BackgroundTransparency }
+	local function paintSkills(pressed: boolean)
+		skillFace.BackgroundColor3 = if pressed then Color3.fromHex("FFC963") else skillLook.color
+		skillFace.BackgroundTransparency = if pressed then 0 else skillLook.fade
+		for _, item in skillFace:GetDescendants() do
+			if item:IsA("Frame") and item.Parent and item.Parent.Name == "Symbol" then
+				item.BackgroundColor3 = if pressed then Color3.fromHex("192737") else WHITE
+			end
+		end
+	end
+	Surface.began(skills.hit, function(input)
+		paintSkills(true)
+		heldFaces[input] = function()
+			paintSkills(false)
+		end
+	end)
+	skills.hit.Activated:Connect(function()
+		InputActions.trigger("skills", "begin")
+	end)
 	settings.hit.Activated:Connect(function()
 		InputActions.trigger("settings", "begin")
 	end)
@@ -504,6 +538,7 @@ function TouchController:Start()
 		settings.setVisible(not UIState.anyOpen())
 		ping.setVisible(fight and canUse("ping"))
 		quests.Visible = fight and canUse("quests")
+		skills.setVisible(fight and canUse("skills"))
 		giveUpLabel.Visible = downed and not Surface.inWheel()
 		floatLabel(quickChip.frame, "quick")
 		floatLabel(interactChip.frame, "interact")
@@ -634,6 +669,7 @@ function TouchController:Start()
 				fire.hit,
 				settings.hit,
 				ping.hit,
+				skills.hit,
 				questHit,
 				aim.hit,
 				inspect.hit,
