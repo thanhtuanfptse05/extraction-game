@@ -64,13 +64,15 @@ function ElevatorPanel.create(actions: Actions): Panel
 	panel.instance.AnchorPoint = Vector2.new(0, 0.5)
 	panel.instance.Position = UDim2.new(0, 48, 0.5, 0)
 	panel.instance.Parent = gui
+	panel.content.Visible = false -- bảng này tự xếp danh sách; khung rỗng vẫn chiếm một khe 20
 
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "List"
 	list.LayoutOrder = 2
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	local LIST_OFFSET = Tokens.size.buttonHeight + Tokens.size.buttonLip + 52 -- tiêu đề, nút Đóng, các khe
+	-- Tiêu đề 30, hai khe 20 của bảng có tiêu đề, nút Đóng và gờ của nó.
+	local LIST_OFFSET = 30 + 20 * 2 + Tokens.size.buttonHeight + Tokens.size.buttonLip
 	list.Size = UDim2.new(1, 0, 1, -LIST_OFFSET)
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
