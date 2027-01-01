@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
+**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 938/938 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
 
 **Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [luật chung](../AGENTS.md) và [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
 
@@ -10,25 +10,24 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Chưa có việc nào đang mở | | | |
+| Bản vẽ giao diện nâng phòng và sửa giáp tại bàn (L6), chờ Tuán duyệt rồi mới dựng | Claude | nhánh riêng từ `main` | 01/01/2027 |
 
-- **01/01/2027.** Nhánh `codex/tiep-quan-gd4-tich-hop` đã ở GitHub kèm tệp LFS. Một PR tổng vào `main` đang chờ Tuán duyệt và merge; PR 183 đến 192 đã đóng kèm ghi chú. Sau khi PR tổng vào `main`, việc mới mở nhánh mới từ `main`.
-- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-173; sổ CX đã đóng.
+- **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đi bằng PR riêng ngay sau đó.
+- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-177; sổ CX đã đóng.
 
-## Lỗi đang mở và chỗ lệch chờ Tuán chọn
+## Lỗi đang mở và việc còn lại sau rà soát
 
-Chi tiết, cách tái hiện và bảng chọn ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Lỗi P0 và lỗi kiểm kiểu đã sửa ngày 01/01 (commit `35d5221c`, `a9bc1993`); các lỗi còn lại chưa sửa.
+Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soát 01/01](soat-du-an-2027-01-01.md). Đã sửa ngày 01/01: lỗi P0, lỗi kiểm kiểu, ba P2 và hai P3. Các bản sửa có test nhưng chưa bản nào được thử lại trong Studio.
 
 | Mức | Lỗi |
 |---|---|
 | Cần thử | Lỗi P0 trao đổi (người thứ hai mất món vừa nhận) đã sửa và có test, nhưng chưa thử lại trong Studio với hai tài khoản. Kịch bản thử ở phiếu lỗi trong kết quả rà soát. |
-| P2 | Đồ mác khóa lọt vào hòm xác người chơi ở PvP. |
-| P2 | Thoát game giữa trận PvP không để lại hòm xác, không ghi nhật ký mất đồ. |
-| P2 | Chuyển hồ sơ v3 sang v4 bỏ sót món trên giá treo bộ đồ. |
+| Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
+| Cần thử | Cấp hòm theo mức ở Hồ Marlow: đặt `StudioRaidLevel` là `normal` rồi `hard` trên Workspace trước Play, xem hòm đổi cấp, mẫu hòm to hơn không cắm vào tường. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
-| P3 | Ba điểm nhỏ về lệnh khóa kẻ gian lận, lịch sử trao đổi và thứ tự lưu khi chết. |
+| P3 | Hàm khóa kẻ gian lận chưa có nơi gọi; cần thiết kế lệnh quản trị trước. |
 
-Tám chỗ game đang khác thiết kế (L1 đến L8) chờ Tuán chọn sửa bên nào: rương 15 và 30 ô, hòm cấp 4 và 5 trên map, cấp phòng cho bàn cấp 2, vật liệu nâng giường, XP hạ Đầu đàn, giao diện nâng phòng và sửa giáp, gói mở rộng phòng bằng Robux, 12 mã chưa có nguồn.
+Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-177). Đã làm: cấp hòm theo ba mức (L2), bậc phòng cho bàn chế (L3), vật liệu nâng giường (L4), kinh nghiệm hạ Trùm (L5). Còn lại: rương 15 và 30 ô làm sau (L1); giao diện nâng phòng và sửa giáp chờ bản vẽ được duyệt (L6); phần dính Robux để tới khi game xong (L7); nguồn 12 mã trang bị cấp 7 để sau (L8). Mốc 50 trận khó của D-140 cần đo lại vì mỗi trận Khó nay có một hòm cấp 7.
 
 ## Tiếp quản từ ngày 26/12
 
@@ -37,7 +36,7 @@ Tám chỗ game đang khác thiết kế (L1 đến L8) chờ Tuán chọn sửa
 | Cần biết | Nguồn hiện hành |
 |---|---|
 | Từ khi Codex tiếp quản đã làm gì | [Tổng hợp từ 26/12](LICH-SU-CODEX.md), gồm việc cục bộ, 12 nhánh cơ chế, mỹ thuật, bản thay thế, 232 commit đến `15e5fabb` |
-| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-173) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
+| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-177) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
 | Kết quả từng ca | [17 nhóm](TIEN-DO-TICH-HOP.md#tiến-độ-theo-thứ-tự-tích-hợp), [sổ 97 mục](tasks/GD4-tich-hop.md), [tra từng phiếu](TASKS.md#tra-từng-phiếu-trong-17-nhóm) |
 | Bản để mở và cách phục hồi | [Hướng dẫn bàn giao](BAN-GIAO-AI.md), [quy trình dựng 16B](../tools/base16/README.md), [chuỗi sao lưu](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
 

@@ -9,12 +9,12 @@
 | [Chế đồ](../GD4.4-che-do.png) | Bàn Y Tế cấp 1 chọn 3 lượt chế thuốc giảm đau, cần 6 dung dịch sát trùng và 3 nhựa, nhận 9 món. Ô công thức khóa ghi cấp bàn cần đạt. |
 | [Nâng bàn trong menu xây dựng](../GD4.4-nang-ban.png) | Bàn Y Tế chuẩn bị lên cấp 3, thiếu 2 thép tấm và hoàn thành 2/3 món nhiệm vụ. Nút nâng chỉ bật khi đạt mọi điều kiện. |
 
-Số vật liệu đang có, cấp phòng ở trạng thái đạt và tiến độ nhiệm vụ trong ảnh là ví dụ. Mốc cấp phòng cụ thể và tên ba món của Bàn Chế Tạo vẫn để sau.
+Số vật liệu đang có, cấp phòng ở trạng thái đạt và tiến độ nhiệm vụ trong ảnh là ví dụ. Mốc cấp phòng: bàn cấp 2 cần phòng bậc 2, bàn cấp 3 cần phòng bậc 4 (D-176, chốt 01/01/2027). Tên ba món của Bàn Chế Tạo vẫn để sau.
 
 ## Dựng và nâng bàn
 
 - Bàn Chế Tạo có sẵn trong phòng riêng ban đầu. Các bàn chuyên dụng cấp 1 có sẵn trong menu xây dựng và dựng được khi đủ vật liệu. Mỗi phòng riêng đặt tối đa một bàn mỗi loại.
-- Nâng trực tiếp từ menu xây dựng bằng cách chọn bàn đang đặt. Mỗi lần nâng cần bàn ở cấp liền trước và đủ vật liệu. Lên cấp 2 cần phòng đạt mốc tương ứng. Lên cấp 3 cần mốc phòng cao hơn và hoàn thành nhiệm vụ riêng của bàn.
+- Nâng trực tiếp từ menu xây dựng bằng cách chọn bàn đang đặt. Mỗi lần nâng cần bàn ở cấp liền trước và đủ vật liệu. Lên cấp 2 cần phòng bậc 2. Lên cấp 3 cần phòng bậc 4 và hoàn thành nhiệm vụ riêng của bàn (D-176).
 - Mỗi mốc có một bộ vật liệu nền dùng chung, cộng phần riêng của từng bàn. Ngân sách vật liệu **cho một bàn** tương đương **3–4 trận đồ rẻ rút thành công** khi lên cấp 2 và **thêm 8–10 trận** khi lên cấp 3. Đây là mốc cân bằng chi phí vật liệu, còn điều kiện phòng và nhiệm vụ được xét riêng.
 
 ## Công thức
@@ -62,6 +62,6 @@ Bảng số thử quy đổi theo [giá NPC bán demo](bang-gia.md) và mốc 1.
 
 ## Phần chờ quyết định
 
-- Chốt mốc cấp phòng cụ thể khi thiết kế nâng phòng.
+- Mốc cấp phòng đã chốt ngày 01/01/2027: bàn cấp 2 cần phòng bậc 2, bàn cấp 3 cần phòng bậc 4 (D-176).
 - Tuán chọn tên ba món của nhiệm vụ Bàn Chế Tạo khi rà bảng công thức. Số lượng bộ dựng cấp 1 và cấp bàn cho công thức của món không có bậc còn chờ.
 - Bàn Nâng Cấp là bàn đặc biệt để Tuán tự thiết kế sau. Nguồn đồ cấp 7 và công thức rương 15/30 ô cũng để sau.
