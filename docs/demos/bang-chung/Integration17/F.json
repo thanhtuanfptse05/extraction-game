@@ -1,0 +1,382 @@
+{
+ "trade": {
+  "restaged": true,
+  "leaver": {
+   "staged": 0,
+   "cash": 148
+  },
+  "leaveProfile": {
+   "stats": {
+    "extracted": 0,
+    "died": 0
+   },
+   "chests": {
+    "8a09e048-3b2b-44f3-8a73-5aa1abc61547": {
+     "cells": [],
+     "kind": "chest_basic"
+    }
+   },
+   "pendingTrade": [
+    {
+     "durability": 50,
+     "uid": "408dcc0aa4454570b1ca5cc71e48854a",
+     "count": 1,
+     "id": "med_ct4",
+     "maxDurability": 50
+    }
+   ],
+   "money": 148,
+   "settings": {
+    "volumeUi": 0.8,
+    "sensitivity": 1,
+    "aimSensitivity": 0.7,
+    "aimAssist": true,
+    "keybinds": [],
+    "hud": [],
+    "volumeMusic": 0.5,
+    "showSoundCompass": true,
+    "showDamageIndicator": true,
+    "showDamageNumbers": true,
+    "volumeAmbient": 0.75,
+    "volumeSfx": 0.85,
+    "language": "en"
+   },
+   "body": {
+    "equipment": {
+     "melee": {
+      "id": "wpn_knife",
+      "uid": "407efbb35f124977a0722d93be6bb3f5",
+      "count": 1,
+      "lock": "starter"
+     },
+     "gun1": {
+      "magLock": "starter",
+      "id": "wpn_glock_17",
+      "uid": "4b3bd60d1e4f414c84deb2c04474f2bb",
+      "count": 1,
+      "lock": "starter",
+      "magAmmo": "ammo_pistol_t1",
+      "mag": 17
+     },
+     "armor": {
+      "durability": 50,
+      "id": "gear_armor_t1",
+      "maxDurability": 50,
+      "uid": "521cf4567bfe4b0eb031d7400f5b86ac",
+      "count": 1,
+      "lock": "starter"
+     },
+     "head": {
+      "durability": 20,
+      "id": "gear_helmet_t1",
+      "maxDurability": 20,
+      "uid": "c475c635e82b448eb7840da1afc374f5",
+      "count": 1,
+      "lock": "starter"
+     },
+     "backpack": {
+      "id": "gear_backpack_bl1",
+      "uid": "5a1890ff8daa4d04b885bd6164561a9b",
+      "count": 1,
+      "lock": "starter"
+     }
+    },
+    "quick": {
+     "1": {
+      "durability": 50,
+      "id": "med_ct4",
+      "maxDurability": 50,
+      "uid": "fae60de7cd5a46639ffd43f9edc07b8b",
+      "count": 1,
+      "lock": "starter"
+     }
+    },
+    "safe": [],
+    "cells": {
+     "1": {
+      "id": "ammo_pistol_t1",
+      "uid": "dc2f2b6f6b1c4c50ab06257f9d4bf91b",
+      "count": 43,
+      "lock": "starter"
+     },
+     "3": {
+      "durability": 50,
+      "id": "med_ct4",
+      "maxDurability": 50,
+      "uid": "92b53ff888e743408dfbb54cb56644d1",
+      "count": 1,
+      "lock": "starter"
+     }
+    }
+   },
+   "orphans": [],
+   "room": {
+    "objects": [
+     {
+      "y": 5,
+      "uid": "8a09e048-3b2b-44f3-8a73-5aa1abc61547",
+      "kind": "chest_basic",
+      "x": 1,
+      "turn": 0
+     },
+     {
+      "y": 5,
+      "uid": "840a662c-c94a-475d-b866-e0510425fdd3",
+      "kind": "bench_basic",
+      "x": 4,
+      "turn": 0
+     },
+     {
+      "y": 3,
+      "uid": "3fbfc5d5-6c19-44dc-a3bf-bfe58ccac725",
+      "kind": "bed_basic",
+      "x": 6,
+      "turn": 0
+     },
+     {
+      "y": 2,
+      "uid": "e25a49ab-a4f4-4782-9701-0d47990a2507",
+      "kind": "rack_basic",
+      "x": 1,
+      "turn": 0
+     }
+    ],
+    "level": 1
+   },
+   "version": 4,
+   "progress": {
+    "level": 1,
+    "skills": [],
+    "skillPoints": 0,
+    "xp": 50
+   },
+   "inRaid": false,
+   "starter": {
+    "claim": false
+   },
+   "quests": {
+    "done": {
+     "q_start_01": true
+    },
+    "active": []
+   },
+   "mailbox": []
+  },
+  "sameTeam": true,
+  "complete": [
+   {
+    "items": [
+     "aa25aa9104964193a45985e159d8f905"
+    ],
+    "staged": 0,
+    "mail": 0,
+    "money": 148
+   },
+   {
+    "items": [
+     "408dcc0aa4454570b1ca5cc71e48854a"
+    ],
+    "staged": 0,
+    "mail": 0,
+    "money": 148
+   }
+  ],
+  "early": [
+   {
+    "items": [],
+    "staged": 1,
+    "mail": 0,
+    "money": 150
+   },
+   {
+    "items": [],
+    "staged": 1,
+    "mail": 0,
+    "money": 150
+   }
+  ],
+  "new": {
+   "quest": true,
+   "eligible": true,
+   "cash": 0
+  },
+  "gone": true,
+  "after": {
+   "items": [
+    "aa25aa9104964193a45985e159d8f905"
+   ],
+   "staged": 0,
+   "mail": 0,
+   "money": 148
+  },
+  "ids": [
+   "408dcc0aa4454570b1ca5cc71e48854a",
+   "aa25aa9104964193a45985e159d8f905"
+  ],
+  "first": {
+   "items": {
+    "med_ct4": 2,
+    "wpn_glock_17": 1,
+    "ammo_pistol_t1": 43,
+    "wpn_knife": 1,
+    "gear_armor_t1": 1,
+    "gear_helmet_t1": 1,
+    "gear_backpack_bl1": 1
+   },
+   "claimed": true,
+   "cash": 150
+  },
+  "second": {
+   "items": {
+    "med_ct4": 2,
+    "wpn_glock_17": 1,
+    "ammo_pistol_t1": 43,
+    "wpn_knife": 1,
+    "gear_armor_t1": 1,
+    "gear_helmet_t1": 1,
+    "gear_backpack_bl1": 1
+   },
+   "claimed": true,
+   "cash": 150
+  },
+  "begin": [
+   {
+    "items": [
+     "408dcc0aa4454570b1ca5cc71e48854a"
+    ],
+    "staged": -1,
+    "mail": 0,
+    "money": 150
+   },
+   {
+    "items": [
+     "aa25aa9104964193a45985e159d8f905"
+    ],
+    "staged": -1,
+    "mail": 0,
+    "money": 150
+   }
+  ],
+  "leaveTray": [
+   {
+    "items": [],
+    "staged": 1,
+    "mail": 0,
+    "money": 148
+   },
+   {
+    "items": [],
+    "staged": 1,
+    "mail": 0,
+    "money": 148
+   }
+  ],
+  "fixture": true,
+  "staged": [
+   {
+    "items": [],
+    "staged": 1,
+    "mail": 0,
+    "money": 150
+   },
+   {
+    "items": [],
+    "staged": 1,
+    "mail": 0,
+    "money": 150
+   }
+  ],
+  "notices": [
+   "squad.joined",
+   "trade.notice.done"
+  ],
+  "squadAfter": 1
+ },
+ "deathBefore": {
+  "knife": "72b578fe2466497f98c54518794175af",
+  "safe": "26a189287b3645e0a38318ed6bfd5d97",
+  "totals": {
+   "item_fabric": 1,
+   "wpn_knife": 1,
+   "med_ct1": 1,
+   "gear_armor_t1": 1,
+   "med_ct4": 1
+  }
+ },
+ "deathAfter": {
+  "items": {
+   "wpn_knife": 1,
+   "item_fabric": 1
+  },
+  "stats": {
+   "extracted": 1,
+   "died": 1
+  },
+  "status": "dead",
+  "money": 9120,
+  "body": {
+   "equipment": {
+    "melee": {
+     "id": "wpn_knife",
+     "uid": "72b578fe2466497f98c54518794175af",
+     "count": 1
+    }
+   },
+   "quick": [],
+   "safe": {
+    "1": {
+     "id": "item_fabric",
+     "uid": "26a189287b3645e0a38318ed6bfd5d97",
+     "count": 1
+    }
+   },
+   "cells": []
+  }
+ },
+ "recovery": [
+  {
+   "other": 0,
+   "returned": 1,
+   "money": 148,
+   "staged": 0,
+   "mail": 0,
+   "items": {
+    "med_ct4": 3,
+    "wpn_glock_17": 1,
+    "ammo_pistol_t1": 43,
+    "wpn_knife": 1,
+    "gear_armor_t1": 1,
+    "gear_helmet_t1": 1,
+    "gear_backpack_bl1": 1
+   }
+  },
+  {
+   "other": 0,
+   "returned": 1,
+   "money": 148,
+   "staged": 0,
+   "mail": 0,
+   "items": {
+    "med_ct4": 3,
+    "wpn_glock_17": 1,
+    "ammo_pistol_t1": 43,
+    "wpn_knife": 1,
+    "gear_armor_t1": 1,
+    "gear_helmet_t1": 1,
+    "gear_backpack_bl1": 1
+   }
+  }
+ ],
+ "before": {
+  "guards": 4,
+  "role": "base",
+  "result": "SAFE17",
+  "scripts": 695
+ },
+ "after": {
+  "guards": 4,
+  "role": "base",
+  "result": "SAFE17",
+  "scripts": 695
+ }
+}

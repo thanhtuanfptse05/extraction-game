@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**96/97 · [17.06 · Vòng chơi đầy đủ](demos/GD4-tich-hop-17.06.md)** · Vào lại còn 9.120 tiền, giáp T1, CT1, CT4 và phòng cấp 2. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -36,7 +36,7 @@
 
 CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
-**86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+**Lịch sử trước nhóm 16 · 86/97 · Đạt đến 15.02 theo CX-043. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
 [CX-072 · Ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ](demos/GD4-tich-hop-15.03-UI.md) · Base và Raid, PC và hai iPhone giả lập. 909/909 Lune. Chưa thử máy thật.
 

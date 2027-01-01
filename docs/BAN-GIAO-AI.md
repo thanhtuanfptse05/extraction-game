@@ -1,8 +1,8 @@
 # Tiếp quản Extraction Game · 01/01/2027 · Cửa Hầm 16B và bản C86
 
-**96/97 · [17.06 · Vòng chơi đầy đủ](demos/GD4-tich-hop-17.06.md)** · Vào lại còn 9.120 tiền, giáp T1, CT1, CT4 và phòng cấp 2. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
 
-**Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B-16.03.html) và [gói 3D](../build/QH16/Cua-Ham-16B-16.03.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
+**Bản dựng 16.04 tại `197d95cc`, mã game C86 tại `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B-16.03.html) và [gói 3D](../build/QH16/Cua-Ham-16B-16.03.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
 
 ## Bản mở trong Studio
 
@@ -17,6 +17,8 @@ Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), 
 
 [Gói hai place, mesh và bàn quy hoạch](../build/Base16B-16.04/Extraction16B-16.04-Local.zip) · SHA-256 `3d5377dc9e3df0eee71343b5ee88747e8eeafa059eae22f775a1f4d0015f0e6a`. Bàn hiện dùng ở [thư mục quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html). Bản cũ cùng thư mục có hậu tố -truoc-16B. Giữ tệp đó để dựng lại. Không ghi đè C86 cũ.
 
+Gói 16.04 ở `../BACKUP-EXTRACTION/16.04-197d95cc-Base16B.zip`. Đã kiểm phục hồi. Xem [chuỗi bundle](TIEN-DO-TICH-HOP.md#mốc-phục-hồi). Chạy lại Build.ps1 để tạo bản QA khi cần.
+
 Gói sao lưu cục bộ `../BACKUP-EXTRACTION/16.01-d9c93620-Base16B.zip` thuộc mốc trước 16.03. Bundle 16.01-d9c93620 cần mốc 9ad6415a. Bundle 16.02 kế tiếp chỉ thêm báo cáo và bằng chứng. Không có thay đổi LFS.
 
 ## Giữ nét icon và đối chiếu dữ liệu
@@ -27,7 +29,7 @@ Gói sao lưu cục bộ `../BACKUP-EXTRACTION/16.01-d9c93620-Base16B.zip` thu�
 
 ## Việc còn mở
 
-**96/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. Đã kiểm 16.03 và 16.04. Tiếp tục nhóm 17 theo sổ tích hợp. Chưa publish, không tự merge.
+**96/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. Đã kiểm 16.03 và 16.04. Nhóm 17 đủ 6/6. F đã thử cục bộ, còn kiểm máy thật và Dev. Chưa publish, không tự merge.
 
 Kiểm tiếp icon, chỉnh và lưu HUD trên điện thoại thật khi được giao. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
 
@@ -85,8 +87,8 @@ Khi sửa icon, xem `tools/icons/pack79.py`, `src/Client/UI/DevCollectibleIcons.
 - Sau mỗi Play trên bản QA do mình tạo, dừng Play, trả mô phỏng về mặc định, đóng phiên QA và xóa đúng bản tạm cùng khóa còn sót. Chỉ giữ nhiều bản khi cần thử song song. Bảo toàn phiên của Tuán và hai build ExtractionGame.rbxl, ExtractionGame-Base.rbxl.
 
 - Mở đúng `C:\Users\lethe\Downloads\FreeTime\Roblox Design\extraction-game-tich-hop`, nhánh `codex/tiep-quan-gd4-tich-hop`. Terminal có thể khởi đầu ở `extraction-game` bên cạnh. Đó là nguồn Menu DEV V2. Không sửa nhầm ở đó.
-- **86/97 mục đạt (88,7%).** Tuán trực tiếp duyệt 9, Codex kiểm 77 theo CX-043. Đạt đến 15.02. Mục 15.03 còn chờ điện thoại thật. 10 mục nhóm 16 và 17 chưa bắt đầu. Các lượt sửa CX-067–082 thuộc 15.03, không cộng thêm mục.
-- Mốc rà UI CX-075 là `73903e22`, bản sau khôi phục là `8e800bfe`, bản game hiện hành là `98f47587`. Commit bàn giao kế tiếp chỉ sửa tài liệu. Nếu Git đã tiến xa hơn, đối chiếu nhật ký và sổ trước khi chọn mốc. Không quay lại 11.05, 12.01, 12.02 hay áp lại nhánh UI.
+- **96/97 mục đạt (99,0%).** Tuán trực tiếp duyệt 10, Codex kiểm 86 theo CX-043. 15.03 còn chờ điện thoại thật.
+- Các bản CX-075 đến CX-082 là lịch sử. Dùng cặp place 16.04 nêu đầu tài liệu và hồ sơ kiểm F.
 - **Lịch sử dừng sau UI trước khi giao 16.01 và 16.02.** Khi chỉ nhận đoạn tiếp quản, tự đọc và kiểm tra theo phần dưới, báo ngắn đã nhận đúng bản, còn thiếu gì và việc tiếp theo. Không tự ghi Tuán đã nghiệm thu, tự sang 16.01 hoặc yêu cầu Tuán gửi lại hồ sơ có trên máy. Khi Tuán giao làm tiếp, dùng đúng chỉ dẫn mới nhất. Nếu chưa có kết quả máy thật, giữ 15.03 mở và chỉ chuyển nhóm khi Tuán cho phép.
 - Khi được tiếp tục, làm liên tục từng mục theo CX-043. Nếu Tuán nhắn “chờ”, hoàn tất và lưu mốc đang làm rồi dừng. Báo ngay khi cần quyết định luật chơi, duyệt bắt buộc, xung đột hay lỗi không tự xử lý được. Không lập lại kế hoạch từ đầu.
 
@@ -163,7 +165,7 @@ lune run scripts/export-localization
 
 Chạy thêm validator nếu có. Dùng đường dẫn tường minh đúng thư mục, tránh splat chuỗi đường dẫn trong PowerShell. Studio dùng bản sao riêng của đúng place, xác nhận đúng phiên cục bộ, PlaceId 0, kho giả và khóa đọc/ghi dữ liệu thật trước Play. Dừng Play và chỉ xóa tệp thử do mình tạo sau kiểm tra. Giữ hai build chính, không tác động cửa sổ Studio của Tuán.
 
-**F chưa bắt đầu.** Sau nhóm 17 thử xuyên suốt người mới, rút thành công, chết và mất đồ, tổ đội và PvP, giao dịch và ngắt kết nối. Kiểm không nhân đồ hoặc sai số dư. Chỉ trình Tuán khi đủ 97 mục hoặc có ngoại lệ được xác nhận, hết P0/P1, lỗi khác được chấp nhận, hai build và phục hồi đạt. GĐ8, phát hành GĐ9, boss, clan, bản đồ hai và tính năng mới ngoài phạm vi vẫn để sau.
+**F đã kiểm cục bộ.** Xem [kết quả F](demos/GD4-tich-hop-F.md) cho người mới, rút thành công, chết và mất đồ, tổ đội và PvP, giao dịch và ngắt kết nối. Kiểm không nhân đồ hoặc sai số dư. Chỉ trình Tuán khi đủ 97 mục hoặc có ngoại lệ được xác nhận, hết P0/P1, lỗi khác được chấp nhận, hai build và phục hồi đạt. GĐ8, phát hành GĐ9, boss, clan, bản đồ hai và tính năng mới ngoài phạm vi vẫn để sau.
 
 ## Sao lưu và phục hồi
 
