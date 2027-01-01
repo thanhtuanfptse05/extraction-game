@@ -1,6 +1,6 @@
 # Sổ tích hợp · 97 mục
 
-**95/97 · [17.05 · Hồ sơ cũ](../demos/GD4-tich-hop-17.05.md)** · Hồ sơ v3 lên v4 qua hai lần lưu và nạp, không mất món. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**96/97 · [17.06 · Vòng chơi đầy đủ](../demos/GD4-tich-hop-17.06.md)** · Vào lại còn 9.120 tiền, giáp T1, CT1, CT4 và phòng cấp 2. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](../demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](../demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](../BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -38,7 +38,7 @@ CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. 
 
 **[Bảng tiến độ tích hợp · 17 nhóm và 97 mục](../TIEN-DO-TICH-HOP.md)**
 
-Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 95/97 mục, Tuán trực tiếp duyệt 10, Codex kiểm 85 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
+Mốc ban đầu `3d4cbff` · [Phiếu 01.01](../demos/GD4-tich-hop-01.01.md) · Đạt 96/97 mục, Tuán trực tiếp duyệt 10, Codex kiểm 86 theo CX-043. [DEV-01 · Lưu bền](GD4-luu-ben-Dev.md) chờ thử riêng.
 
 Ghi lại từng lần sửa và bằng chứng vào phiếu mang mã tương ứng. Từ CX-043, Codex tự kiểm và lưu mốc để tiếp tục, phân biệt với Tuán duyệt trực tiếp. Báo lỗi, việc cần Tuán và dừng tại mốc kế tiếp khi nhận “chờ”. Mỗi mốc quay lại là commit đã kiểm, không đặt lại worktree nguồn. Dấu — nghĩa là chưa có kết quả. Số cân bằng còn TẠM. Mã nhánh rút gọn dùng tiền tố `codex/tiep-quan-`.
 
@@ -258,7 +258,7 @@ Chỉ thử sau ghép · dùng hồ sơ giả
 | 17.03 | **Danh mục và tiêu hao** · Dùng đồ thật từ CatalogGD4. Đối chiếu hiệu ứng, độ bền, icon và mô tả với Consumables. | Không áp dụng | 30 mã khớp, dùng CT4, TS5 và NU6 trong Studio | Phiếu và số đo | 10 danh sách chữa khác thứ tự, cùng tập hiệu ứng | [Bằng chứng](../demos/GD4-tich-hop-17.03.md) | 47e9700c | Codex kiểm theo CX-043 |
 | 17.04 | **Bản đồ chung** · Kiểm tra dấu nhiệm vụ, ping, địch và điểm rút riêng cùng hoạt động, không lộ thông tin đội khác. | Không áp dụng | Hai đội, mỗi bên chỉ nhận đường rút riêng, dấu địch mất sau tường | Phiếu và số đo | Chờ từng client gửi số đo | [Bằng chứng](../demos/GD4-tich-hop-17.04.md) | b590307a | Codex kiểm theo CX-043 |
 | 17.05 | **Hồ sơ cũ** · Nạp bản sao hồ sơ thử cũ. Kiểm tra kho, tiền, kỹ năng, cài đặt và bản vẽ sau khi lưu lại. | Không áp dụng | Hồ sơ v3 lên v4 qua hai lần lưu và nạp, không mất món | Phiếu và số đo | Không có đồ thất lạc hoặc chuyển mã lặp | [Bằng chứng](../demos/GD4-tich-hop-17.05.md) | b645682b | Codex kiểm theo CX-043 |
-| 17.06 | **Vòng chơi đầy đủ** · Mua đồ → trang bị → nhận nhiệm vụ → vào trận → loot → rút → trả nhiệm vụ → bán → chế → nâng cấp. Vào lại và đối chiếu. | Không áp dụng | — | — | — | — | — | — |
+| 17.06 | **Vòng chơi đầy đủ** · Mua đồ → trang bị → nhận nhiệm vụ → vào trận → loot → rút → trả nhiệm vụ → bán → chế → nâng cấp. Vào lại và đối chiếu. | Không áp dụng | Vào lại còn 9.120 tiền, giáp T1, CT1, CT4 và phòng cấp 2 | Phiếu và số đo | Không nhân vật phẩm khi lặp nhặt, trả, bán, chế | [Bằng chứng](../demos/GD4-tich-hop-17.06.md) | 78c643c9 | Codex kiểm theo CX-043 |
 
 ## CX-049 · 06.01 · 31/12/2026, 01:21 · Đã duyệt
 
