@@ -80,7 +80,7 @@ function MedDurability.planUse(
 	local energyBuff = false
 
 	-- T3 (đủ độ bền cho mọi vết đang có) vs T5 (thiếu độ bền -> cầm máu trước).
-	local order = if left >= totalWoundCost then T3_ORDER else T5_LOW_ORDER
+	local order: { string } = if left >= totalWoundCost then T3_ORDER else T5_LOW_ORDER
 	for _, id in order do
 		if present[id] then
 			local cost = costOfWound(id)

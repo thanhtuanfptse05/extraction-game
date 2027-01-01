@@ -121,7 +121,7 @@ local function claim(player: Player)
 		return
 	end
 	Profile.takeStarterClaim(data)
-	q.active.q_start_01 = nil
+	q.active["q_start_01"] = nil
 	q.done.q_start_01 = true
 	if q.pinned == "q_start_01" then
 		q.pinned = nil

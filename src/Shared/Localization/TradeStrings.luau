@@ -1,6 +1,6 @@
 --!strict
 -- Chuỗi đa ngôn ngữ en/vi cho Giao dịch ở Quán rượu GĐ4.6 (CX-022).
-return {
+local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["npc.trade_table"] = { en = "Trade Table", vi = "Bàn Trao Đổi" },
 	["trade.prompt.table"] = { en = "Trade", vi = "Giao dịch" },
 	["trade.prompt.keeper"] = { en = "Rules", vi = "Hỏi luật" },
@@ -70,3 +70,5 @@ return {
 	},
 	["trade.notice.done"] = { en = "Trade completed!", vi = "Giao dịch thành công!" },
 }
+
+return strings

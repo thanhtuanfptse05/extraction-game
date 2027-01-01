@@ -171,7 +171,7 @@ function QuestController:Start()
 		end
 	end)
 
-	InputActions.bind("quests", function(phase: InputActions.Phase)
+	InputActions.bind("quests", function(phase: InputActions.State)
 		if phase == "begin" then
 			toggleJournal()
 		end

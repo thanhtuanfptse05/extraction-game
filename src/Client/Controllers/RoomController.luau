@@ -257,7 +257,7 @@ function RoomController:Start()
 		if resting then
 			local c = player.Character
 			MovementController.addStamina(
-				Medical.bedStats(if c then c:GetAttribute("BedLevel") or 1 else 1).staminaPerSecond * dt
+				Medical.bedStats(if c then (c:GetAttribute("BedLevel") :: number?) or 1 else 1).staminaPerSecond * dt
 			)
 		end
 	end)
@@ -292,7 +292,7 @@ function RoomController:Start()
 			build = function(kind, x, y, turn)
 				Net.event("RoomBuildStation"):FireServer(kind, x, y, turn)
 			end,
-		})
+		}) :: any -- cùng giao diện với ArrangeScreen.Screen; kiểu Room của màn này có thêm cấp bàn
 	else
 		arrange = ArrangeScreen.create(arrangeActions)
 	end

@@ -18,6 +18,7 @@ local GunConfig = require(ReplicatedStorage.Shared.Config.GunTuning)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
@@ -68,17 +69,21 @@ local function broadcast()
 			end
 		end
 		for code, edit in draft.rieng do
-			diff[`items.{code}.value`] = edit.v
-			diff[`items.{code}.weight`] = edit.kg
+			if edit.v ~= nil then
+				diff[`items.{code}.value`] = edit.v
+			end
+			if edit.kg ~= nil then
+				diff[`items.{code}.weight`] = edit.kg
+			end
 			local rule = DevEconomy.tradeFor(code)
 			local recipe = if rule then rule.recipe else nil
 			local salvage = if rule then rule.salvage else nil
-			for index, value in edit.che or {} do
+			for index, value in (edit.che or {}) :: { number } do
 				if recipe and recipe[index] and value ~= recipe[index].count then
 					diff[`items.{code}.recipe.{index}`] = value
 				end
 			end
-			for index, value in edit.thao or {} do
+			for index, value in (edit.thao or {}) :: { number } do
 				if salvage and salvage[index] and value ~= salvage[index].count then
 					diff[`items.{code}.salvage.{index}`] = value
 				end
@@ -256,7 +261,7 @@ function Service.clearTestBag(player: Player, expected: string): boolean
 		end
 		for _, stack in inv.cells do
 			tx:destroy(stack.id, stack.count, "dev clear bag")
-			for _, part in stack.attachments or {} do
+			for _, part in (stack.attachments or {}) :: { [string]: Types.MountedAttachment } do
 				tx:destroy(part.id, 1, "dev clear bag")
 			end
 		end

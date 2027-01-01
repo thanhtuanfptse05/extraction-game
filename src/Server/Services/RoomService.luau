@@ -384,8 +384,9 @@ local function stateFor(viewer: Player, owner: number): any
 		return nil
 	end
 	local size = RoomGrid.size(data.room.level)
-	local stationLevels = { bed_basic = Medical.bedLevel(data) }
-	for kind, state in data.room.stations or {} do
+	local stationLevels: { [string]: number } = { bed_basic = Medical.bedLevel(data) }
+	local stations = data.room.stations
+	for kind, state in (stations or {}) :: { [string]: { level: number } } do
 		stationLevels[kind] = state.level
 	end
 	return {

@@ -157,7 +157,7 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 				if stunSec > 0 then
 					target.model:SetAttribute(
 						"StunUntil",
-						math.max(target.model:GetAttribute("StunUntil") or 0, os.clock() + stunSec)
+						math.max((target.model:GetAttribute("StunUntil") :: number?) or 0, os.clock() + stunSec)
 					)
 					StatusService.inflict(target.model, { "stun" }, stunSec)
 					if target.player then
@@ -267,7 +267,7 @@ function ThrowableService:Start()
 		if inv == nil then
 			return
 		end
-		local list = if from == "quick" then inv.quick else inv.cells
+		local list: { [number]: Types.Stack } = if from == "quick" then inv.quick else inv.cells
 		local stack = list[key]
 		local def = stack and Items.byId[stack.id]
 		if stack == nil or def == nil or def.kind ~= "throwable" or def.throwable == nil then

@@ -102,7 +102,7 @@ type Bullet = {
 
 local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí chỉ trong khu tập bắn (docs/places.md)
 
-local infiniteAmmo: { [Player]: boolean } = setmetatable({}, { __mode = "k" })
+local infiniteAmmo: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}
 local shotListeners: { (Vector3, Model?, number) -> () } = {}
@@ -666,7 +666,8 @@ local function load(
 	end
 	-- Đạn rời túi vào băng: tính là mất khỏi kho đồ (băng súng không phải chỗ chứa đồ); đạn từ băng ra là sinh ra.
 	local loaded = TransactionService.run(player, "reload", places, function(tx)
-		local taken, sourceLock = Inventory.loadRounds(inv, stack, plan.ammo, plan.load, plan.unload)
+		local taken: number, sourceLock: Types.ItemLock? =
+			Inventory.loadRounds(inv, stack, plan.ammo, plan.load, plan.unload)
 		if taken <= 0 then
 			return false
 		end

@@ -19,7 +19,7 @@ local ProgressionService = {}
 -- XP kiếm được trong trận hiện tại của từng người chơi (hiện ở SummaryScreen; chết vẫn giữ theo D-017).
 local raidXpEarned: { [Player]: number } = {}
 
-local function notice(player: Player, key: string, args: { [string]: number | string }?)
+local function notice(player: Player, key: string, args: { [string]: any }?)
 	Net.event("Notice"):FireClient(player, { key = key, args = args })
 end
 

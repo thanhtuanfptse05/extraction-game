@@ -33,7 +33,8 @@ local function decode(entry: Entry): Art?
 	if not image then
 		return nil
 	end
-	local data = require(pages[entry[1] :: string])
+	-- require động: trang dữ liệu icon chọn theo tên lúc chạy, bộ kiểm kiểu không lần theo được.
+	local data = (require :: any)(pages[entry[1] :: string]) :: { [string]: string }
 	local encoded = data[key]
 	local packed = EncodingService:Base64Decode(buffer.fromstring(string.sub(encoded, 2)))
 	local bytes = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)

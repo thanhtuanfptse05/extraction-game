@@ -38,7 +38,7 @@ end
 ShopItems.codeById = table.freeze(byId)
 
 function ShopItems.build(): { Entry }
-	local entries = {}
+	local entries: { Entry } = {}
 	for _, row in Stock do
 		table.insert(entries, { code = row.code, id = ShopItems.itemId(row.code), vendor = row.vendor })
 	end

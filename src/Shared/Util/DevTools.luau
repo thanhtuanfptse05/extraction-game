@@ -21,9 +21,10 @@ end
 
 function DevTools.searchText(value: string): string
 	local ok, normalized = pcall(utf8.nfcnormalize, value)
-	return string.lower(string.gsub(if ok then normalized else value, utf8.charpattern, function(char)
+	-- Ngoặc bọc gsub: chỉ lấy chuỗi kết quả, bỏ số lần thay.
+	return string.lower((string.gsub(if ok then normalized else value, utf8.charpattern, function(char)
 		return ascii[utf8.codepoint(char)] or char
-	end))
+	end)))
 end
 
 function DevTools.simulate(

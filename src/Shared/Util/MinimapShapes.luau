@@ -119,7 +119,7 @@ function MinimapShapes.fromRaidMap(
 			labelKey = if campLabels then "map.quest_zone" else nil,
 		})
 	end
-	local open = if extractIndices then extractIndices else RaidLayout.openExtracts(map, spawnIndex)
+	local open: { number } = if extractIndices then extractIndices else RaidLayout.openExtracts(map, spawnIndex)
 	for _, index in open do
 		local p = map.extractionPoints[index]
 		if p == nil then

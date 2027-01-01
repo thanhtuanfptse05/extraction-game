@@ -47,7 +47,7 @@ end
 
 function LiveConfig.batch(apply: () -> ())
 	batching = true
-	local ok, problem = pcall(apply)
+	local ok, problem = pcall(apply :: any)
 	batching = false
 	broadcast()
 	if not ok then

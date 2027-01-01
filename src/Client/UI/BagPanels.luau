@@ -74,7 +74,7 @@ function Panels.create(row: Frame, overlay: Frame)
 	midTitle.Size = offset(216, 32)
 	local quickNote = U.Label(head, 244, 0, 170, 29, "", 17, P.TextLight, T.Typography.Body)
 	quickNote.TextXAlignment = Enum.TextXAlignment.Right
-	local slots = {
+	local slots: { [string]: { number } } = {
 		head = { 79, 46, 90 },
 		armor = { 189, 46, 90 },
 		gun1 = { 16, 178, 225 },

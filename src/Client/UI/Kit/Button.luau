@@ -187,7 +187,7 @@ function Button.create(options: Options): Button
 	end
 
 	local function refresh()
-		local state = currentState()
+		local state: Style.ButtonState = currentState()
 		local look = Style.button(variant, state)
 		sheen.Visible = state ~= "disabled"
 		gradient.Color = T.buttonFill(

@@ -1,7 +1,7 @@
 --!strict
 -- Bảng chuỗi dịch cho khung cơ chế PvP GĐ7 (CX-026).
 
-local PvpStrings = {
+local PvpStrings: { [string]: { en: string, vi: string, context: string? } } = {
 	["pvp.clock"] = {
 		en = "PvP {time}",
 		vi = "PvP {time}",

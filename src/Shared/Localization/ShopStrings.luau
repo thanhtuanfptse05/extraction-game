@@ -1,5 +1,5 @@
 --!strict
-return {
+local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["shop.stat_damage"] = { en = "Damage", vi = "Sát thương" },
 	["shop.stat_rpm"] = { en = "RPM", vi = "Viên/phút" },
 	["shop.stat_mag"] = { en = "Magazine", vi = "Băng đạn" },
@@ -95,3 +95,5 @@ return {
 	["shop.empty_gun"] = { en = "Unload magazine", vi = "Tháo đạn" },
 	["shop.unload"] = { en = "Unload and detach parts first", vi = "Tháo đạn và phụ kiện trước" },
 }
+
+return strings

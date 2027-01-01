@@ -65,7 +65,7 @@ local useDevLoot = Travel.isDev(PlacesConfig, game.PlaceId, RunService:IsStudio(
 local contents: { [Instance]: { Types.Stack } } = {}
 local names: { [Instance]: string } = {}
 local nameCounter = 0
-local slotsByTarget: { [Instance]: number } = {}
+local slotsByTarget: { [Instance]: number? } = {}
 local viewing: { [Player]: Instance } = {}
 local random = Random.new()
 
@@ -172,7 +172,7 @@ local function contentsOf(target: Instance, player: Player): { Types.Stack }
 				for _, stack in extra.stacks do
 					table.insert(rolled, stack)
 					tx:create(stack.id, stack.count, extra.reason)
-					for _, mounted in stack.attachments or {} do
+					for _, mounted in (stack.attachments or {}) :: { [string]: Types.MountedAttachment } do
 						tx:create(mounted.id, 1, extra.reason)
 					end
 				end
@@ -484,7 +484,7 @@ end
 
 -- Đồ có sẵn trên một vật chứa (ví dụ giáp, mũ của lính với độ bền đã mòn trong trận): sinh ra bằng
 -- tx:create trong cùng giao dịch với lần bốc bảng tỉ lệ ở lần mở đầu tiên. Gọi trước lần mở đầu.
-local devChests: { [Player]: BasePart } = setmetatable({}, { __mode = "k" })
+local devChests: { [Player]: BasePart } = setmetatable({}, { __mode = "k" }) :: any
 
 function ContainerService.devChest(player: Player, respawn: boolean): boolean
 	local character = player.Character

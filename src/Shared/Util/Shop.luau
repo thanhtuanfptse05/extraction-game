@@ -28,7 +28,9 @@ local vendors: { [string]: string } = {
 local stockVendors: { [string]: string } = {}
 for _, entry in Items.shopEntries do
 	local id = entry.id
-	stockVendors[id] = entry.vendor
+	if entry.vendor then
+		stockVendors[id] = entry.vendor
+	end
 end
 
 function Shop.vendor(def: Types.ItemDef): string?
@@ -146,9 +148,11 @@ end
 function Shop.restore(inv: Types.Inventory, pending: { Types.Stack }, mailbox: { Types.Stack }, index: number?)
 	for i = index or #pending, index or 1, -1 do
 		local stack = table.remove(pending, i)
-		local _, placed = Inventory.insert(inv, Items.byId, Config.baseCells, stack, false)
-		if not placed and stack.count > 0 then
-			table.insert(mailbox, stack)
+		if stack then
+			local _, placed = Inventory.insert(inv, Items.byId, Config.baseCells, stack, false)
+			if not placed and stack.count > 0 then
+				table.insert(mailbox, stack)
+			end
 		end
 	end
 end

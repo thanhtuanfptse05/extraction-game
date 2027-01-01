@@ -12,7 +12,7 @@ local Items = require(Shared.Data.Items)
 local Build = require(Shared.Config.Crafting)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Util.Net)
-local Arrange = require(script.Parent.ArrangeScreen)
+local Profile = require(Shared.Util.Profile)
 local UIState = require(script.Parent.UIState)
 local Label = require(script.Parent.Kit.Label)
 local T = require(script.Parent.UITheme)
@@ -23,7 +23,16 @@ local Art = require(script.Parent.DevCollectibleIcons)
 local Spawner = require(Shared.Models.Spawner)
 local Toast = require(script.Parent.Toast)
 
-type Room = Arrange.Room & { stationLevels: { [string]: number }? }
+type RoomObject = Profile.RoomObject
+-- Như Room của ArrangeScreen, thêm cấp từng bàn. Viết liền một bảng: kiểu giao (&) làm bộ kiểm kiểu không so được
+-- với Room của RoomGrid.
+type Room = {
+	level: number,
+	width: number,
+	depth: number,
+	objects: { RoomObject },
+	stationLevels: { [string]: number }?,
+}
 type Actions = {
 	done: () -> (),
 	move: (string, number, number, number) -> (),
@@ -171,7 +180,7 @@ function BuildRoomScreen.create(actions: Actions)
 	local pendingMove: Draft? = nil
 	local operation = 0
 
-	local function objectOf(uid: string?)
+	local function objectOf(uid: string?): RoomObject?
 		if not room or not uid then
 			return nil
 		end
@@ -190,7 +199,9 @@ function BuildRoomScreen.create(actions: Actions)
 		if not room or not d.x or not d.y then
 			return false
 		end
-		return Grid.fits(room, Objects.byId, room, d.kind, d.x, d.y, d.turn, d.uid)
+		-- RoomGrid chỉ đọc `level` và `objects` (cùng cách với ArrangeScreen.asProfileRoom).
+		local asProfile: Profile.Room = { level = room.level, objects = room.objects }
+		return Grid.fits(asProfile, Objects.byId, room, d.kind, d.x, d.y, d.turn, d.uid)
 	end
 	local function resize()
 		local camera = workspace.CurrentCamera
@@ -493,7 +504,7 @@ function BuildRoomScreen.create(actions: Actions)
 				positionGhost()
 			end
 		elseif click and model then
-			local parts = {}
+			local parts: { Instance } = {}
 			for _, part in model:GetChildren() do
 				if part:IsA("BasePart") and part:GetAttribute("ObjectUid") then
 					table.insert(parts, part)
@@ -580,21 +591,24 @@ function BuildRoomScreen.create(actions: Actions)
 				end
 			end
 			ghost = previewPart(folder, "Ghost")
-			border = Instance.new("SelectionBox")
-			border.Adornee = ghost
-			border.LineThickness = 0.055
-			border.Parent = folder
-			highlight = Instance.new("Highlight")
-			highlight.FillColor = ICE
-			highlight.FillTransparency = 0.45
-			highlight.OutlineColor = ICE
-			highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-			highlight.Parent = folder
-			tag = Instance.new("BillboardGui")
-			tag.Size = UDim2.fromOffset(178, 34)
-			tag.StudsOffset = Vector3.new(0, 2.7, 0)
-			tag.Parent = folder
-			caption(tag, "", 0, 0, 178, 34, true).TextXAlignment = Enum.TextXAlignment.Center
+			local newBorder = Instance.new("SelectionBox")
+			newBorder.Adornee = ghost
+			newBorder.LineThickness = 0.055
+			newBorder.Parent = folder
+			border = newBorder
+			local newHighlight = Instance.new("Highlight")
+			newHighlight.FillColor = ICE
+			newHighlight.FillTransparency = 0.45
+			newHighlight.OutlineColor = ICE
+			newHighlight.DepthMode = Enum.HighlightDepthMode.Occluded
+			newHighlight.Parent = folder
+			highlight = newHighlight
+			local newTag = Instance.new("BillboardGui")
+			newTag.Size = UDim2.fromOffset(178, 34)
+			newTag.StudsOffset = Vector3.new(0, 2.7, 0)
+			newTag.Parent = folder
+			tag = newTag
+			caption(newTag, "", 0, 0, 178, 34, true).TextXAlignment = Enum.TextXAlignment.Center
 			sizeConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 			resize()
 			Run:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 20, function()

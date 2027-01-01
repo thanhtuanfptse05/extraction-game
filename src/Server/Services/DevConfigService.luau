@@ -50,8 +50,9 @@ local function record(player: Player, version: number, changes: { Change })
 	local _, revision = LiveConfig.snapshot()
 	local history = histories[player]
 	if not history or history.revision ~= version then
-		history = { undo = {}, redo = {}, revision = revision }
-		histories[player] = history
+		local fresh: History = { undo = {}, redo = {}, revision = revision }
+		histories[player] = fresh
+		history = fresh
 	end
 	history.revision = revision
 	if #changes > 0 then

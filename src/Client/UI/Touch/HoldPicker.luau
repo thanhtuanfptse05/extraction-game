@@ -260,7 +260,7 @@ function Picker.bind(
 	end
 	table.insert(
 		links,
-		UIS.InputChanged:Connect(function(input)
+		UIS.InputChanged:Connect(function(input: InputObject)
 			if
 				owner
 				and (

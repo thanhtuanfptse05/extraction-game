@@ -114,7 +114,7 @@ local function deliver(player: Player, msg: any, ack: () -> ())
 			for _, original in msg.items do
 				local stack = Inventory.copyStack(original)
 				stack.uid = Inventory.newUid()
-				for _, part in stack.attachments or {} do
+				for _, part in (stack.attachments or {}) :: { [string]: Types.MountedAttachment } do
 					part.uid = Inventory.newUid()
 					tx:create(part.id, 1, "hoàn phụ kiện PvP")
 				end

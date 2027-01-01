@@ -11,11 +11,12 @@ local AudioConfig = require(ReplicatedStorage.Shared.Config.Audio)
 
 local AudioController = {}
 
-local groups: { [AudioConfig.Channel]: SoundGroup } = {}
+-- Khóa là tên kênh trong AudioConfig.channels.
+local groups: { [string]: SoundGroup } = {}
 
 local function ensureGroups()
 	for _, channel in AudioConfig.channels do
-		if groups[channel] == nil then
+		if not groups[channel] then
 			local existing = SoundService:FindFirstChild(`Group_{channel}`)
 			if existing and existing:IsA("SoundGroup") then
 				groups[channel] = existing

@@ -142,7 +142,7 @@ for key in UploadedIcons do
 		itemKeys[ShopItems.itemId(code)] = key
 	end
 end
-for prefix, stem in { GT = "giap-", MU = "mu-" } do
+for prefix, stem in { GT = "giap-", MU = "mu-" } :: { [string]: string } do
 	for index, variant in { "q1", "q2", "q3a", "q3b", "q4a", "q4b", "q5a", "q5b", "q6a", "q6b", "q7a", "q7b" } do
 		itemKeys[ShopItems.itemId(prefix .. index)] = stem .. variant
 	end

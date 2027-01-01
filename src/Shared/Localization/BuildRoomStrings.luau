@@ -1,5 +1,5 @@
 --!strict
-return {
+local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["buildroom.title"] = { en = "Construction", vi = "Xây dựng" },
 	["buildroom.catalog"] = { en = "Structures", vi = "Công trình" },
 	["buildroom.done"] = { en = "B · Done", vi = "B · Xong" },
@@ -21,3 +21,5 @@ return {
 		vi = "Sắt vụn, bu lông, băng keo và gỗ",
 	},
 }
+
+return strings

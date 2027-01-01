@@ -163,7 +163,7 @@ local function vec(v: Vector3): Types.Size3
 end
 
 local function syncAlert(brain: Brain)
-	local state = EnemyTactics.alertOf(brain.mode)
+	local state: EnemyTactics.AlertState = EnemyTactics.alertOf(brain.mode)
 	if brain.alertSent ~= state then
 		brain.alertSent = state
 		brain.model:SetAttribute(Attributes.EnemyAlert, state)
@@ -520,7 +520,7 @@ local function assignSquadRoles(target: Model)
 	end)
 	local flankers = 0
 	for _, b in squad do
-		local assigned = EnemyTactics.assignSquadRole(b.def.role, #squad, flankers)
+		local assigned: EnemyTactics.SquadRole = EnemyTactics.assignSquadRole(b.def.role, #squad, flankers)
 		if b.squadRole ~= assigned then
 			b.flankFrom = nil
 			b.peekAt = nil

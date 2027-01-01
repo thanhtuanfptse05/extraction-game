@@ -235,12 +235,13 @@ function GunMotion.apply(
 				local pose = GunClip.sample(gun.library, track, frame)
 				local sample = GunModels.poseCFrame(pose, 1)
 				if inspecting then
-					reference = reference or referenceGun(gun, clip, frame)
+					local base = reference or referenceGun(gun, clip, frame)
+					reference = base
 					local name = if type(prop[1]) == "string" then GunMotion.nameOf(gun, prop[1]) else nil
 					local mounted = if name then gun.pieces[name] else nil
 					-- Named tracks move the full mounted piece, including the socket offset.
 					local where = if mounted then mounted.motor.C1:Inverse() else item.where
-					item.relative = reference:ToObjectSpace(sample) * where
+					item.relative = base:ToObjectSpace(sample) * where
 				else
 					item.relative = nil
 					item.instance.CFrame = origin * sample * item.where

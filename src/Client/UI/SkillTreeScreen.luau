@@ -698,7 +698,9 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 		hintLabel.Text = Text.get("skills.canvas.hint")
 		zoomResetBtn.Text = Text.get("skills.canvas.reset")
 
-		for _, branch in ProgressionConfig.branches do
+		for _, name in ProgressionConfig.branches do
+			-- Ghi rõ kiểu: biến vòng lặp bị bộ kiểm kiểu nới từ tên nhánh thành string.
+			local branch: ProgressionConfig.BranchId = name :: ProgressionConfig.BranchId
 			branchBadges[branch].Text = Text.get("skills.branch.tag", {
 				name = Text.get(BRANCH_KEY[branch]),
 				spent = Text.number(Progression.branchSpent(progress, branch)),

@@ -82,8 +82,13 @@ local function inspectGun(player: Player, model: any, active: any)
 		model:SetAttribute(key, nil)
 		return
 	end
-	local gun = model:GetAttribute("Gun")
-	if not GunModels.known(gun) or character:GetAttribute(Attributes.InspectCode) or not ready(character) then
+	local gun = model:GetAttribute("Gun") :: string?
+	if
+		not gun
+		or not GunModels.known(gun)
+		or character:GetAttribute(Attributes.InspectCode)
+		or not ready(character)
+	then
 		return
 	end
 	local clip = GunModels.library(gun).clips.inspect

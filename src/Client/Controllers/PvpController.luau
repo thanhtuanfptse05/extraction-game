@@ -217,7 +217,8 @@ function PvpController:Start()
 		s.SoundId = PvpConfig.footstepAssetId
 		s.Volume = 0.55
 		s.RollOffMinDistance = 6
-		s.RollOffMaxDistance = PvpConfig.footstepSprintRange * (player:GetAttribute(Attributes.HearingMul) or 1)
+		s.RollOffMaxDistance = PvpConfig.footstepSprintRange
+			* ((player:GetAttribute(Attributes.HearingMul) :: number?) or 1)
 		s.Parent = root
 		s:Play()
 		s.Ended:Connect(function()

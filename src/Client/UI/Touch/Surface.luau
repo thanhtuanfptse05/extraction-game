@@ -152,7 +152,7 @@ function Surface.hit(parent: GuiObject): TextButton
 end
 -- GuiObject.InputBegan còn phát khi ngón đã rê qua nút. Chỉ nhận đúng điểm đặt ngón ban đầu.
 function Surface.began(target: GuiObject, callback: (InputObject) -> ()): RBXScriptConnection
-	local connection = game:GetService("UserInputService").InputBegan:Connect(function(input)
+	local connection = game:GetService("UserInputService").InputBegan:Connect(function(input: InputObject)
 		if
 			input.UserInputType ~= Enum.UserInputType.Touch
 			and input.UserInputType ~= Enum.UserInputType.MouseButton1

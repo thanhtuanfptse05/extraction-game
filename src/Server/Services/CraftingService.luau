@@ -10,6 +10,7 @@ local Net = require(RS.Util.Net)
 local Grid = require(RS.Util.RoomGrid)
 local Objects = require(RS.Data.RoomObjects)
 local Places = require(RS.Config.Places)
+local Profile = require(RS.Util.Profile)
 local Travel = require(RS.Util.Travel)
 local Room = require(script.Parent.RoomService)
 local Data = require(script.Parent.DataService)
@@ -75,7 +76,7 @@ local function action(
 		stations[kind] = state
 	end
 	local level = state.level
-	local recipes = if mode == "craft" then Craft.catalog(kind) else {}
+	local recipes: { Craft.Recipe } = if mode == "craft" then Craft.catalog(kind) else {}
 	if kind ~= "bench_salvage" then
 		for _, recipe in recipes do
 			recipe.blueprintLocked = not Blueprints.canCraft(recipe.id, data.blueprints)
@@ -237,7 +238,7 @@ local function action(
 				state.mission[chosen.code] = true
 			end
 		elseif building and placement then
-			local placed =
+			local placed: Profile.RoomObject =
 				{ uid = Http:GenerateGUID(false), kind = kind, x = placement.x, y = placement.y, turn = placement.turn }
 			assert(Grid.place(rooms, Objects.byId, size, placed))
 			rooms.stations = stations

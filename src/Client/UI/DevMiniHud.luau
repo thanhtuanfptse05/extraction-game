@@ -170,7 +170,7 @@ function Hud.create(view: ConfigPanel.View, apply: (Schema.Field, number, number
 			end
 		end
 	end)
-	UserInputService.TouchMoved:Connect(function(input)
+	UserInputService.TouchMoved:Connect(function(input: InputObject)
 		if drag and drag.input == input then
 			move(input.Position.X)
 		end

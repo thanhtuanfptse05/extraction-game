@@ -1,5 +1,5 @@
 --!strict
-return {
+local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["craft.bench_weapon"] = { en = "Weapons Bench", vi = "Bàn Vũ Khí" },
 	["craft.bench_med"] = { en = "Medical Bench", vi = "Bàn Y Tế" },
 	["craft.bench_gear"] = { en = "Equipment Bench", vi = "Bàn Trang Bị" },
@@ -62,3 +62,5 @@ return {
 	["craft.upgrade_materials"] = { en = "Upgrade materials", vi = "Vật liệu nâng cấp" },
 	["craft.place_materials"] = { en = "Build materials", vi = "Vật liệu dựng bàn" },
 }
+
+return strings

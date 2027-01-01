@@ -1,6 +1,6 @@
 --!strict
 -- Chuỗi đa ngôn ngữ en/vi cho hệ thống nhiệm vụ GĐ4.2 (CX-020).
-return {
+local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["npc.quest_board"] = { en = "Quest Board", vi = "Bảng Nhiệm Vụ" },
 	["item.item_quest_beacon.name"] = { en = "Signal Beacon", vi = "Thiết bị phát tín hiệu" },
 
@@ -202,3 +202,5 @@ return {
 	["quest.q_weekly_combat.obj1"] = { en = "Defeat enemies in raid", vi = "Hạ kẻ địch trong trận" },
 	["quest.q_weekly_combat.obj2"] = { en = "Extract safely from raids", vi = "Rút an toàn khỏi trận" },
 }
+
+return strings

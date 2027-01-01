@@ -669,7 +669,7 @@ local function update(player: Player, dt: number)
 	local running = speed > Guns.runFrom and not crouching and not aiming
 
 	if not mine then
-		local stamp = model:GetAttribute(Attributes.GunInspectStart)
+		local stamp = model:GetAttribute(Attributes.GunInspectStart) :: number?
 		local changed = stamp ~= active.observedInspect
 		active.observedInspect = stamp
 		if aiming or running or stamp == nil then

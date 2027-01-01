@@ -93,18 +93,22 @@ local function useSlot(slot: number, keyboard: boolean)
 					velocity -= Vector3.new(0, ThrowMath.GRAVITY * ThrowMath.STEP_DT, 0)
 					if hit or step % 2 == 0 then
 						last += 1
-						local dot = points[last]
-						if not dot then
-							dot = Instance.new("Part")
-							dot.Name = "ThrowPreview"
-							dot.Shape = Enum.PartType.Ball
-							dot.Anchored = true
-							dot.CanCollide = false
-							dot.CanTouch = false
-							dot.CanQuery = false
-							dot.Material = Enum.Material.Neon
-							dot.Parent = camera
-							points[last] = dot
+						local dot: BasePart
+						local oldDot: BasePart? = points[last]
+						if oldDot then
+							dot = oldDot
+						else
+							local made = Instance.new("Part")
+							made.Name = "ThrowPreview"
+							made.Shape = Enum.PartType.Ball
+							made.Anchored = true
+							made.CanCollide = false
+							made.CanTouch = false
+							made.CanQuery = false
+							made.Material = Enum.Material.Neon
+							made.Parent = camera
+							points[last] = made
+							dot = made
 						end
 						dot.Size = Vector3.one * (if hit then 0.5 else 0.12)
 						dot.Position = pos

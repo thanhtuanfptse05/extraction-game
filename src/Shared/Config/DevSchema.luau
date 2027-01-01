@@ -124,16 +124,16 @@ function Schema.baseline(group: "economy" | "guns", gunIds: { string }?): string
 			add(Schema.item(code, "weight"))
 			local rule = Economy.tradeFor(code)
 			if rule then
-				for index, part in rule.recipe or {} do
+				for index, part in (rule.recipe or {}) :: { { code: string, count: number } } do
 					table.insert(rows, `{code}:recipe:{index}:{part.code}:{part.count}`)
 				end
-				for index, part in rule.salvage or {} do
+				for index, part in (rule.salvage or {}) :: { { code: string, count: number } } do
 					table.insert(rows, `{code}:salvage:{index}:{part.code}:{part.count}`)
 				end
 			end
 		end
 	else
-		for _, gunId in gunIds or {} do
+		for _, gunId in (gunIds or {}) :: { string } do
 			local sheet = GunTuning.sheet(gunId)
 			if sheet then
 				for fieldId in sheet.byId do

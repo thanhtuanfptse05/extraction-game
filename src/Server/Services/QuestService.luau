@@ -144,7 +144,7 @@ local function runQuestTx(
 	local oldQuests = table.clone(q)
 	for key, field in q do
 		if type(field) == "table" then
-			(oldQuests :: any)[key] = table.clone(field)
+			(oldQuests :: any)[key] = table.clone(field :: any)
 		end
 	end
 	-- recordProgress sửa counts lồng trong active. Bản sao nông không đủ để hoàn tác.

@@ -1,6 +1,6 @@
 --!strict
 -- Chuỗi đa ngôn ngữ en/vi cho Khu y tế GĐ4.5 (CX-021): NPC Chữa trị và Giường hồi máu 3 cấp.
-return {
+local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["medical.prompt.clinic"] = { en = "Treat", vi = "Chữa trị" },
 	["medical.clinic.title"] = { en = "Medical Clinic", vi = "Khu Y Tế" },
 	["medical.clinic.discount"] = { en = "30% Off Shop Meds", vi = "Rẻ hơn quầy 30%" },
@@ -62,3 +62,5 @@ return {
 		vi = "Chưa đủ vật liệu để nâng giường.",
 	},
 }
+
+return strings

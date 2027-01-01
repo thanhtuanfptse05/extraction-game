@@ -3,6 +3,7 @@
 local RS = game:GetService("ReplicatedStorage").Shared
 local Blueprints = require(RS.Util.Blueprints)
 local Net = require(RS.Util.Net)
+local Types = require(RS.Contracts.Types)
 local Data = require(script.Parent.DataService)
 local Bags = require(script.Parent.InventoryService)
 local Room = require(script.Parent.RoomService)
@@ -19,13 +20,14 @@ function Service:Start()
 		if not d or not bag then
 			return
 		end
-		local cells
+		local cells: { [number]: Types.Stack }
 		local places = { Tx.body(player, bag) }
 		if from == "container" and Room.canUse(player) then
-			cells = Container.openChestCells(player)
-			if not cells then
+			local chestCells = Container.openChestCells(player)
+			if not chestCells then
 				return
 			end
+			cells = chestCells
 			table.insert(places, Tx.stacks("chest:blueprint", cells))
 		elseif from == "cell" then
 			cells = bag.cells

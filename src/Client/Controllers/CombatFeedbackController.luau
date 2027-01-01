@@ -274,7 +274,7 @@ function CombatFeedbackController:Start()
 				local dist = toSrc.Magnitude
 				local bearing = CombatHudMath.relativeBearingDeg(forward.X, forward.Z, toSrc.X, toSrc.Z)
 				local range = if b.gunshot
-					then maxRange * (player:GetAttribute(Attributes.HearingMul) or 1)
+					then maxRange * ((player:GetAttribute(Attributes.HearingMul) :: number?) or 1)
 					else maxRange
 				local entry = CombatHudMath.soundCompass(bearing, dist, range, b.loudness)
 				if entry then

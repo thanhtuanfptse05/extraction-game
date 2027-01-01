@@ -7,7 +7,8 @@ local Hands = require(script.Parent.InspectHands)
 local Rig = {}
 local FPS = 15
 local function unpackData(name: string): buffer
-	local chunks = require(Data:FindFirstChild(name) :: ModuleScript)
+	-- require động: tên module dữ liệu chỉ biết lúc chạy, bộ kiểm kiểu không lần theo được.
+	local chunks = (require :: any)(Data:FindFirstChild(name) :: ModuleScript) :: { string }
 	return Encoding:DecompressBuffer(
 		Encoding:Base64Decode(buffer.fromstring(table.concat(chunks))),
 		Enum.CompressionAlgorithm.Zstd
@@ -73,8 +74,11 @@ local function build(scene: Scene, b: buffer)
 		local byPoint: { [Vector3]: number } = {}
 		for j = 1, n do
 			local v = vector(b, offset, 10000)
-			local id = byPoint[v]
-			if not id then
+			local id: number
+			local known = byPoint[v]
+			if known then
+				id = known
+			else
 				id = mesh:AddVertex(v)
 				byPoint[v] = id
 				points[id] = v
@@ -273,8 +277,11 @@ local function target(scene: Scene, origin: CFrame, i: number)
 	local b = scene.data
 	local upper = buffer.readu8(b, i) == 1
 	local j = if upper then 1 else 2
-	local plate = scene.effects[j]
-	if not plate then
+	local plate: Part
+	local oldPlate: Part? = scene.effects[j]
+	if oldPlate then
+		plate = oldPlate
+	else
 		plate = Instance.new("Part")
 		plate.Name = if upper then "UpperPlate" else "LowerPlate"
 		plate.Anchored = true
@@ -293,8 +300,11 @@ local function target(scene: Scene, origin: CFrame, i: number)
 	plate.Transparency = 0
 	for k = 1, 2 do
 		local index = 2 + (j - 1) * 2 + k
-		local bolt = scene.effects[index]
-		if not bolt then
+		local bolt: Part
+		local oldBolt: Part? = scene.effects[index]
+		if oldBolt then
+			bolt = oldBolt
+		else
 			bolt = plate:Clone()
 			bolt.Name = "Bolt"
 			bolt.Shape = Enum.PartType.Cylinder
@@ -330,8 +340,11 @@ local function effects(scene: Scene, origin: CFrame, i: number, frame: number, m
 	local pos, power, color = point(b, i + 4), buffer.readf32(b, i + 16), rgb(b, i + 20)
 	scene.tint = color:Lerp(Color3.new(1, 1, 1), 1 - math.min(0.4, power * 0.12))
 	if not mine and (power > 0 or scene.light) then
-		local light = scene.light
-		if not light then
+		local light: PointLight
+		local oldLight = scene.light
+		if oldLight then
+			light = oldLight
+		else
 			light = Instance.new("PointLight")
 			light.Range = 3
 			local attachment = Instance.new("Attachment")

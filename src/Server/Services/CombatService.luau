@@ -89,7 +89,7 @@ end
 
 local COMBATANT_TAG = "Combatant"
 
-local invulnerable: { [Player]: boolean } = setmetatable({}, { __mode = "k" })
+local invulnerable: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local CombatService = { Places = { "base", "raid" } } -- căn cứ: không ai gây sát thương (docs/places.md)
 
 local killedListeners: { (Model, Model?) -> () } = {}
@@ -595,11 +595,11 @@ function CombatService:Start()
 		rollGuards[player] = guard
 		local cost = Movement.rollCost * Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace)
 		local cfg = table.clone(Movement.stamina)
-		cfg.max *= character:GetAttribute(Attributes.BuffStaminaMaxMul) or 1
-		local regen = character:GetAttribute(Attributes.BuffStaminaRegenMul) or 1
+		cfg.max *= (character:GetAttribute(Attributes.BuffStaminaMaxMul) :: number?) or 1
+		local regen = (character:GetAttribute(Attributes.BuffStaminaRegenMul) :: number?) or 1
 		cfg.regenFull *= regen
 		cfg.regenEmpty *= regen
-		cost *= character:GetAttribute(Attributes.BuffStaminaCostMul) or 1
+		cost *= (character:GetAttribute(Attributes.BuffStaminaCostMul) :: number?) or 1
 		if not RollGuard.try(guard, now, cost, Config.rollSlack, cfg) then
 			return
 		end

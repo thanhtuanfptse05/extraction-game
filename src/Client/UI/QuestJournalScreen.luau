@@ -157,7 +157,7 @@ function QuestJournalScreen.create(callbacks: Callbacks): Screen
 			return
 		end
 
-		local listData = if currentTab == "active" then activeList else doneList
+		local listData: { any } = if currentTab == "active" then activeList else doneList
 		if selectedId == nil and #listData > 0 then
 			selectedId = listData[1].id
 		end

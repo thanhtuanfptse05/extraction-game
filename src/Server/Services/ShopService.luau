@@ -11,6 +11,7 @@ local Items = require(Shared.Data.Items)
 local Travel = require(Shared.Util.Travel)
 local Places = require(Shared.Config.Places)
 local Quests = require(Shared.Util.Quests)
+local Types = require(Shared.Contracts.Types)
 local Data = require(script.Parent.DataService)
 local Bags = require(script.Parent.InventoryService)
 local QuestService = require(script.Parent.QuestService)
@@ -37,7 +38,7 @@ local function level(player: Player, id: string): number
 	-- Cho phép thuộc tính Dev ghi đè cao hơn khi test trong Studio.
 	local attr = player:GetAttribute("ShopLevel_" .. id)
 	if game:GetService("RunService"):IsStudio() and (attr == 2 or attr == 3) and attr > standing then
-		return attr
+		return attr :: number
 	end
 	return standing
 end
@@ -47,8 +48,9 @@ local function send(player: Player, s: Session, message: string?)
 	if not data or not inv then
 		return
 	end
-	local rows = {}
-	local tray = {}
+	-- Dòng gửi cho client: quầy thu mua gửi món thật trong balo, quầy bán gửi { id, count }.
+	local rows: { { stack: any, price: number, canStage: boolean?, locked: boolean? } } = {}
+	local tray: { any } = {}
 	local total = 0
 	local rank = level(player, s.id)
 	local capacity = Inventory.cellCount(inv, Items.byId, Config.baseCells)
@@ -59,7 +61,7 @@ local function send(player: Player, s: Session, message: string?)
 				table.insert(rows, { stack = stack, price = Shop.offer(stack), canStage = Shop.canStage(stack) })
 			end
 		end
-		for _, stack in data.pendingSale or {} do
+		for _, stack in (data.pendingSale or {}) :: { Types.Stack } do
 			table.insert(tray, stack)
 		end
 		total = Shop.saleTotal(tray)

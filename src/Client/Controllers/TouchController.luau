@@ -338,23 +338,23 @@ function TouchController:Start()
 		end
 	end
 	UserInputService.InputEnded:Connect(releaseFace)
-	for key, button in
-		{
-			fire = fire,
-			aim = aim,
-			inspect = inspect,
-			reload = reload,
-			roll = roll,
-			crouch = crouch,
-			interact = interact,
-			giveUp = giveUp,
-			quick = quick,
-			bag = bag,
-			settings = settings,
-			ping = ping,
-			sprintLock = lockButton,
-		}
-	do
+	-- Mỗi nút một kiểu riêng (nút tròn, nút dùng nhanh...); vòng lặp chỉ cần khung và vùng chạm.
+	local faces: { [string]: { frame: Frame, hit: TextButton } } = {
+		fire = fire,
+		aim = aim,
+		inspect = inspect,
+		reload = reload,
+		roll = roll,
+		crouch = crouch,
+		interact = interact,
+		giveUp = giveUp,
+		quick = quick,
+		bag = bag,
+		settings = settings,
+		ping = ping,
+		sprintLock = lockButton,
+	}
+	for key, button in faces do
 		local face = button.frame
 		local area = Surface.hit(face)
 		-- Các nút bật/tắt dùng trạng thái thật ở vòng cập nhật bên dưới.
@@ -741,7 +741,7 @@ function TouchController:Start()
 		end
 	end)
 	interact.hit.Activated:Connect(function(input)
-		if (input ~= nil and input == lastQuestTouch) or questFocus then
+		if ((input :: InputObject?) ~= nil and input == lastQuestTouch) or questFocus then
 			return
 		end
 		if reviveInput ~= nil or DownState.reviveName() then

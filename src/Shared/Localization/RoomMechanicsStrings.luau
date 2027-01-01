@@ -1,7 +1,7 @@
 --!strict
 -- Chuỗi dịch cho cơ chế Phòng riêng, Nâng cấp phòng, Bàn Nâng Cấp, Sửa tại bàn, Bản vẽ & Hòm nhận đồ (CX-028).
 
-local RoomMechanicsStrings = {
+local RoomMechanicsStrings: { [string]: { en: string, vi: string, context: string? } } = {
 	["blueprint.short"] = { en = "Blueprint", vi = "Bản vẽ", context = "Locked recipe card" },
 	["blueprint.already_learned"] = {
 		en = "You already learned this blueprint — sell or trade it instead.",

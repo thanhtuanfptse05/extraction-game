@@ -140,7 +140,7 @@ function PvpQueueService.join(player: Player): boolean
 		end
 		table.insert(squadPlatforms, platformOf(member))
 	end
-	local resolved, err = PvpQueue.resolvePlatform(squadPlatforms)
+	local resolved: Types.Platform?, err: string? = PvpQueue.resolvePlatform(squadPlatforms)
 	if resolved == nil then
 		Log.info(`{player.Name}: tổ đội không đồng nhất nền tảng ({err})`)
 		notify(player, "pvp.mixed_platform")

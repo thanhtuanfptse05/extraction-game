@@ -44,7 +44,8 @@ local function limb(model: Model, view: Model?, torso: BasePart, side: string): 
 	part.CanQuery = false
 	part.CastShadow = false
 	part.Parent = view
-	return { palm = part, source = source, grip = Vector3.new(0, -part.Size.Y * 0.5 + 0.22, 0) }
+	local made: Limb = { palm = part, source = source, grip = Vector3.new(0, -part.Size.Y * 0.5 + 0.22, 0) }
+	return made
 end
 
 function Hands.new(model: Model, view: Model?): State?

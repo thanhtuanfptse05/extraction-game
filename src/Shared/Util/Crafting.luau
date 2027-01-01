@@ -43,7 +43,7 @@ local function costs(parts: { { code: string, count: number } }): Cost?
 end
 
 function Crafting.requirements(kind: string, target: number): Cost
-	local parts = {}
+	local parts: { { code: string, count: number } } = {}
 	if target == 1 then
 		for code, count in Config.build do
 			table.insert(parts, { code = code, count = count })
@@ -66,7 +66,7 @@ function Crafting.catalog(kind: string): { Recipe }
 		local rule = Trade[row.code]
 		local def = Items.byId[id]
 		if def and rule and row.rank <= 6 and row.group ~= "canchien" then
-			local needed, output
+			local needed: Cost?, output: Cost?
 			if kind == "bench_salvage" and rule.salvage then
 				needed = { [id] = 1 }
 				output = costs(rule.salvage)

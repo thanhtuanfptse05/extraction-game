@@ -123,7 +123,7 @@ function Panel.tune(
 		local field = selected
 		if field then
 			draft = math.clamp(
-				(draft or (view.diff[field.key] :: number?) or field.base) + delta * field.step,
+				(draft or ((view.diff[field.key] :: any) :: number?) or field.base) + delta * field.step,
 				field.min,
 				field.max
 			)
@@ -242,7 +242,7 @@ function Panel.tune(
 			move(input.Position.X)
 		end
 	end)
-	local moving = UserInputService.InputChanged:Connect(function(input)
+	local moving = UserInputService.InputChanged:Connect(function(input: InputObject)
 		if
 			pointer
 			and (

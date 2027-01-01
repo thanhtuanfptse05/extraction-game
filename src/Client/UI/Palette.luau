@@ -1,6 +1,6 @@
 --!strict
 -- Shared by the Roblox renderer and the offline layout tests.
-return {
+local palette: { [string]: string } = {
 	-- Khung vỏ & Header chiến thuật
 	ChassisBg = "#2C323D",
 	ChassisDark = "#1B202A",
@@ -39,3 +39,5 @@ return {
 	CoinBorder = "#9E6A0C",
 	CoinRim = "#FFE07D",
 }
+
+return palette

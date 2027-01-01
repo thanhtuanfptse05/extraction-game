@@ -1,5 +1,5 @@
 --!strict
-local Types = if script then require(script.Parent.Parent.Contracts.Types) else require("../Contracts/Types")
+local Types = require("../Contracts/Types")
 
 local Snapshot = {}
 
@@ -7,7 +7,7 @@ function Snapshot.key(cells: { [number]: Types.Stack }): string
 	local rows = {}
 	for index, stack in cells do
 		local parts = {}
-		for slot, attachment in stack.attachments or {} do
+		for slot, attachment in (stack.attachments or {}) :: { [string]: Types.MountedAttachment } do
 			table.insert(parts, `{slot}:{attachment.id}`)
 		end
 		table.sort(parts)

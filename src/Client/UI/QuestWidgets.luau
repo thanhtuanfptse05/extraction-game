@@ -222,7 +222,8 @@ function Widgets.progressBar(parent: Instance, ratio: number, done: boolean, hei
 
 	local fill = Instance.new("Frame")
 	fill.BorderSizePixel = 0
-	fill.BackgroundColor3 = if done then TONES.green.face else TONES.yellow.face
+	local tone: ButtonTone = if done then "green" else "yellow"
+	fill.BackgroundColor3 = TONES[tone].face
 	fill.Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
 	Widgets.corner(fill, 3)
 	fill.Parent = track

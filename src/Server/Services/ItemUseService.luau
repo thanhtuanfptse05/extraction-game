@@ -58,7 +58,7 @@ export type StatusProvider = {
 	cure: (player: Player, ids: { string }) -> (),
 }
 
-local lowStamina: { [Player]: Model } = setmetatable({}, { __mode = "k" }) :: any
+local lowStamina: { [Player]: Model? } = setmetatable({}, { __mode = "k" }) :: any
 local handlers: { [string]: UseHandler } = {}
 local statusProvider: StatusProvider? = nil
 

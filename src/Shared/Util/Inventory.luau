@@ -491,7 +491,7 @@ function Inventory.loadRounds(
 	count: number,
 	unload: number
 ): (number, Types.ItemLock?)
-	local lock = gun.magLock
+	local lock: Types.ItemLock? = gun.magLock
 	if (gun.mag or 0) == unload then
 		lock = nil
 		for _, list in { inv.cells, inv.quick } do

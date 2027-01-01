@@ -384,7 +384,7 @@ function Panels.items(
 				loadout(currentKey)
 			end
 		end)
-		takeCombo.Visible = false
+		takeCombo.instance.Visible = false
 		for index, key in { "basic", "full" } do
 			local preset = Loadouts[key]
 			button(combo, key, preset.label, index, function()
@@ -396,7 +396,7 @@ function Panels.items(
 				end
 				preview.setValue(table.concat(contents, " · "))
 				preview.instance.Visible = true
-				takeCombo.Visible = true
+				takeCombo.instance.Visible = true
 			end)
 		end
 	end

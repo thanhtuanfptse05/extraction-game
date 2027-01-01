@@ -157,7 +157,7 @@ local function button(
 	h: number,
 	fill: Color3?
 ): TextButton
-	local f = Surface.hit(parent)
+	local f = Surface.hit(parent :: GuiObject)
 	f.Name = id
 	f.AnchorPoint = Vector2.zero
 	f.Position = UDim2.fromOffset(x, y)
