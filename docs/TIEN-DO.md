@@ -1,6 +1,6 @@
 # Tiến độ và việc tiếp theo
 
-**90/97 · [16.04 · Màu và mesh Cửa Hầm](demos/GD4-tich-hop-16.04.md)** · 1.260 mesh, 9 luống, 11/11 lượt đi đạt. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
+**91/97 · [17.01 · Tai nghe và HUD](demos/GD4-tich-hop-17.01.md)** · Đổi đủ 7 mũ và tháo mũ, la bàn hiện đúng ngưỡng trên iPhone 7 giả lập. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
