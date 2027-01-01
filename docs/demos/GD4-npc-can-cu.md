@@ -49,3 +49,17 @@ Người chơi mới tìm đúng quầy bằng cách nhìn người, chưa cần
 - [ ] Nhìn vào NPC từ trước quầy thì hiện F, quay đi thì F tắt, không chớp
 - [ ] Output Studio không có dòng đỏ
 - [ ] CI xanh
+
+## Kết quả thử Studio, lượt 1 (02/01/2027, bản dựng trên máy, chưa có model NPC)
+Chạy trên bản sao căn cứ 16B, một người chơi. Model chưa hiện vì tài khoản Studio và game Dev chưa được cấp quyền dùng.
+
+| Việc thử | Kết quả |
+|---|---|
+| Công cụ đặt NPC trên bản sao căn cứ online 154 | Dời 8 quầy, đặt 11 NPC; chạy lại dời 0 quầy; `check-base-map` 0 lỗi |
+| Chân từng NPC so với mặt bục hoặc mặt sàn | Khớp ở 10 chỗ; NPC sự kiện cao hơn sàn 0,05 stud |
+| Đứng trước quầy, nhìn vào NPC | F hiện ở 10/10 chỗ có chức năng |
+| Quay đi; đứng cách 18 stud; đứng sau NPC | F không hiện ở 10/10 chỗ |
+| Đẩy nhân vật vào quầy từ ba phía, kèm một lần nhảy | Không vào được vùng chặn ở 11/11 chỗ |
+| Bấm F ở khoảng 12,5 đến 13,7 stud | 7 cửa hàng, khu chữa trị, gói khởi đầu mở; chủ quán hiện lời hướng dẫn |
+
+Chưa thử: model, hướng mặt, động tác, điện thoại, xoay camera bằng chuột thật (góc nhìn trong lượt này do script đặt).
