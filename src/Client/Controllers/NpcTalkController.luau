@@ -1,5 +1,5 @@
 --!strict
--- Phím F ở NPC chỉ hiện khi người chơi đứng trước quầy và camera nhìn vào NPC (D-196, luật ở Util/NpcTalk).
+-- Phím F ở NPC chỉ hiện khi người chơi đứng trước quầy và camera nhìn vào NPC (D-211, luật ở Util/NpcTalk).
 -- Nhắc bấm do hệ của từng NPC tạo (cửa hàng, chữa trị, khởi đầu, chủ quán). Ở đây chỉ chỉnh khoảng hiện của nhắc đó trên
 -- máy người chơi: không đủ điều kiện thì đặt 0. Không đụng `Enabled`, vì các hệ kia dùng nó lúc mở bảng.
 

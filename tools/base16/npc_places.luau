@@ -1,5 +1,5 @@
 --!strict
--- Chỗ đứng của 11 NPC trong căn cứ 16B, theo bảng Tuán chọn ngày 02/01/2027 (D-195, D-196; phiếu GD4-npc-can-cu):
+-- Chỗ đứng của 11 NPC trong căn cứ 16B, theo bảng Tuán chọn ngày 02/01/2027 (D-210, D-211; phiếu GD4-npc-can-cu):
 -- vũ khí và trang bị ở hai phòng trong hầm, sự kiện giữa khu sự kiện, bốn quầy chợ tụm ở góc trái khu chợ.
 --   * QUAY: quầy dời chỗ, từng cặp đổi cho nhau nên chợ vẫn đủ 32 quầy. Cùng số với bản 2D (thay-doi.js).
 --   * NPC: chỗ đứng, bục dưới chân và vùng chặn khách. Đo từ khối thật của place căn cứ bản 153.

@@ -13,8 +13,8 @@ Mỗi NPC ở căn cứ là một người nhìn ra nghề, có động tác đ�
 - 11 model, mỗi người tối đa 9.000 tam giác thân và 7.000 tam giác viền, một ảnh màu 1024, tách 6 phần để cử động.
 - Động tác đứng riêng cho từng người; NPC khởi đầu giơ tay vẫy khi có người trong 14 stud.
 - Tải 11 model lên Roblox. Phần đặt người vào căn cứ viết sẵn nhưng để tắt (`Config/Npcs.enabled`), vì Tuán còn thiết kế và chọn vị trí: “chỉ mới tải NPC lên thôi, về sau còn phải thiết kế, chọn vị trí cho chúng nữa” (01/01/2027, 22:19).
-- Chỗ đứng theo [bảng vị trí](../design/GD4/npc-vi-tri.jpg), cách 1 (Tuán chọn trên thẻ 02/01/2027, D-195): dời bốn quầy chợ, đặt 11 NPC, bục dưới chân và vùng chặn khách bằng `tools/base16/npc.luau`.
-- Phím F chỉ hiện khi đứng trước quầy, trong 14 stud (TẠM) và nhìn vào NPC (D-196). Server kiểm cùng khoảng.
+- Chỗ đứng theo [bảng vị trí](../design/GD4/npc-vi-tri.jpg), cách 1 (Tuán chọn trên thẻ 02/01/2027, D-210): dời bốn quầy chợ, đặt 11 NPC, bục dưới chân và vùng chặn khách bằng `tools/base16/npc.luau`.
+- Phím F chỉ hiện khi đứng trước quầy, trong 14 stud (TẠM) và nhìn vào NPC (D-211). Server kiểm cùng khoảng.
 
 ## Không làm trong task này
 - Cấp quyền dùng model cho game Dev, chạy công cụ đặt NPC trên place căn cứ và bật `Config/Npcs.enabled`. Ba việc này làm ở bước sau, cùng lần thử Studio.

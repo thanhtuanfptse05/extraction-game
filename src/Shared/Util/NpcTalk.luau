@@ -1,5 +1,5 @@
 --!strict
--- Khi nào hiện phím F ở NPC (D-196): đứng phía trước mặt NPC, trong khoảng cho phép, và camera đang nhìn vào NPC.
+-- Khi nào hiện phím F ở NPC (D-211): đứng phía trước mặt NPC, trong khoảng cho phép, và camera đang nhìn vào NPC.
 -- Chỉ áp cho khối NPC có thuộc tính TalkRange (Contracts/BaseMarkers); khối không có thì giữ luật khoảng cách cũ.
 -- Số thuần, không dùng engine: máy người chơi dùng để bật tắt gợi ý, server dùng `reach` để kiểm khoảng cách.
 
