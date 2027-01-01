@@ -110,3 +110,8 @@ Chỉ thêm, không tăng version. Theo D-097 (cảm ứng đầy đủ ngay ở
 - `Types.GunDef` thêm trường bắt buộc `recoilRecover` (trước là một số chung ở `Config/Combat`), `sprintFireDelay`, `moveMul`, `holsterTime`, `weight`; tùy chọn `aimTime`, `aimWalkMul`, `recoilPitchSemi`, `recoilYawSemi`, `reloadPerShell`, `spinUpTime`, `modeRpm`, `pelletSpreadX`, `pelletSpreadY`, `zoom`.
 - `Types.FireMode` thêm `both`, `pump`. `Types.AttachmentSlot`, `Types.AttachmentDef` mới.
 - `Data/GunDefs.luau`, `Data/Attachments.luau` sinh từ `tools/gun-balance/xuat.py`. Sáu khẩu mẫu `wpn_*_sample` giữ mã cũ nhưng lấy số của khẩu mang cùng model (Config/Guns.byItem).
+
+## v6, bổ sung - 2027-01-01 (GĐ5.6, năm con quái)
+- Không tăng version, chỉ thêm. `Types.EnemyRole` thêm `wolf`, `lynx`, `bear`. `Types.EnemyDef` thêm `level`, `rewardXp` (tùy chọn); `chargeSpeedMul` không còn nơi dùng, giữ lại.
+- `Remotes.Shove` mới (server gửi máy người chơi): hướng, quãng, thời gian đẩy lùi. `Attributes.EnemyAct` mới trên quái: động tác đang làm, máy người chơi đọc để vẽ tư thế.
+- `Data/Enemies`: `enemy_monster_basic` đổi thành `enemy_monster_wolf`; thêm `enemy_monster_lynx`, `enemy_monster_bear`. Mã quái không lưu vào hồ sơ người chơi.

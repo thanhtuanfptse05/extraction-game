@@ -10,10 +10,10 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi chơi thử: nền hở phía trên, thông số balo, súng lớn 2 ô, thanh kéo cửa hàng (PR 197, đã thử Studio, chờ Tuán merge) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
+| GĐ5.6 cơ chế năm con quái với khối tạm ([phiếu](demos/GD5.6-nam-con-quai.md)), chờ Tuán chơi thử và merge. Model, hoạt ảnh và tiếng kêu chưa nối vào game | Claude | `claude/project-thread-wv25j0` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
-- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-180; sổ CX đã đóng.
+- Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-188; sổ CX đã đóng.
 
 ## Lỗi đang mở và việc còn lại sau rà soát
 
@@ -37,7 +37,7 @@ Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-17
 | Cần biết | Nguồn hiện hành |
 |---|---|
 | Từ khi Codex tiếp quản đã làm gì | [Tổng hợp từ 26/12](LICH-SU-CODEX.md), gồm việc cục bộ, 12 nhánh cơ chế, mỹ thuật, bản thay thế, 232 commit đến `15e5fabb` |
-| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-177) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
+| Tiến độ so với mục tiêu cả game | [Kế hoạch GĐ0–9](ke-hoach-trien-khai.md), [task theo giai đoạn](TASKS.md), [nhật ký quyết định](design/nhat-ky-quyet-dinh.md) (bản gốc, tới D-188) và [lời gốc trong sổ CX](design/quyet-dinh-moi.md) |
 | Kết quả từng ca | [17 nhóm](TIEN-DO-TICH-HOP.md#tiến-độ-theo-thứ-tự-tích-hợp), [sổ 97 mục](tasks/GD4-tich-hop.md), [tra từng phiếu](TASKS.md#tra-từng-phiếu-trong-17-nhóm) |
 | Bản để mở và cách phục hồi | [Hướng dẫn bàn giao](BAN-GIAO-AI.md), [quy trình dựng 16B](../tools/base16/README.md), [chuỗi sao lưu](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi) |
 
