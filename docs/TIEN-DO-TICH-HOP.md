@@ -2,6 +2,8 @@
 
 **96/97 · [Kiểm tra F cục bộ](demos/GD4-tich-hop-F.md)** · Nhóm 16 và 17 đã kiểm. 925/925 bài đạt. Chờ 15.03 trên điện thoại thật. Bản Studio ở build/Base16B-16.04. Chưa nghiệm thu phát hành hoặc publish.
 
+**Phiên mới** · Gửi [đoạn tiếp quản](PROMPT-TIEP-TUC.md). Phiên AI tự đọc [bàn giao hiện hành](BAN-GIAO-AI.md), kiểm đúng nhánh và đối chiếu sổ. Các mốc trước C86 và các lệnh tạm dừng cũ thuộc lịch sử.
+
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
 **Lịch sử trước C86.** Bản CX-083 ở `build/Xong-Precision` có 20 súng C và HUD Precision. Kết quả 924/924 thuộc mốc này.
@@ -209,6 +211,7 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 01/01/2027, 13:10 | Bàn giao | [Bàn giao sau F](BAN-GIAO-AI.md) · Đã đối chiếu 97 mã, 111 liên kết và gói tổng hợp từ d67b55a0 tới e7719542. Giữ nguyên 96/97 |
 | 01/01/2027, 12:48 | F | [Ca xuyên suốt](demos/GD4-tich-hop-F.md) · Gói khởi đầu, lập đội, giao dịch, ngắt và khôi phục khay. Phục hồi bản dựng và kiểm 925/925 bài |
 | 01/01/2027 | 17.06 | [17.06 · Vòng chơi đầy đủ](demos/GD4-tich-hop-17.06.md) · Vào lại còn 9.120 tiền, giáp T1, CT1, CT4 và phòng cấp 2. Mốc trước 78c643c9 |
 | 01/01/2027 | 17.05 | [17.05 · Hồ sơ cũ](demos/GD4-tich-hop-17.05.md) · Hồ sơ v3 lên v4 qua hai lần lưu và nạp, không mất món. Mốc trước b645682b |
@@ -342,6 +345,10 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 01.01-A | 01.01 | P1 | Vị trí ở CharacterAdded bị ghi đè khi tải nhân vật | Đặt sau LoadCharacterAsync | Đạt 3 điểm, xem phiếu 01.01 |
 
 ## Mốc phục hồi
+
+**01/01/2027 · Sau F** · [Hướng dẫn và các bản sao](BAN-GIAO-AI.md#sao-lưu-và-phục-hồi). Gói Git Tich-hop-C86-F-e7719542.bundle nối từ d67b55a0 đến e7719542, tiếp theo là gói tài liệu BAN-GIAO-AI-F. Cần giữ LFS và lịch sử nền. Gói mở Studio là 16.04-197d95cc-Base16B.zip.
+
+Chuỗi riêng từ 239a8742 qua 16.04 197d95cc, 17.01 9fbb3fb9, 17.02 47e9700c, 17.03 b590307a, 17.04 b645682b, 17.05 78c643c9, 17.06 e55b0b5c và F e7719542.
 
 31/12 · Bản game 98f47587, gói ../BACKUP-EXTRACTION/Xong/15.03-CX082-98f47587.zip. Chuỗi Git từ 8e800bfe và bản ghi LFS trong gói. Xem [bàn giao](BAN-GIAO-AI.md).
 

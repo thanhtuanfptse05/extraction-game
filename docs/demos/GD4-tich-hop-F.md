@@ -27,3 +27,11 @@ Bài tổ đội và giao dịch dùng Base nền do Rojo dựng trước khi gh
 - Đã kiểm SHA-256 tệp ZIP của bản 197d95cc và 1.267 tệp bên trong. Trích hai place vào thư mục riêng, kiểm 33 mốc, vai Base và Raid mỗi bên 64 dịch vụ và xuất 1.813 khóa. Bàn HTML đang dùng trùng bản trong gói. Đã đóng các phiên QA do Codex mở, xóa bản thử tạm. Giữ hai place chính và ZIP trong build/Base16B-16.04.
 - [15.03](GD4-tich-hop-15.03.md) cần điện thoại thật. Chuyển Anh và Việt, xem chữ dài, thao tác chạm, kho, khay giao dịch, hai vòng chọn, lưu HUD rồi vào lại. [Lượt PC C86](GD4-tich-hop-16.01.md) và [iPhone 7 giả lập](GD4-tich-hop-17.01.md) không thay thế lượt này.
 - Còn kiểm độ dễ thấy của phím F tại quán. Ba mã âm thanh trong 17.01 còn trống. Studio có cảnh báo TexturePack ở bản Raid cục bộ. Giữ riêng các ca DEV-01 đến DEV-05, gồm lưu bền, nhiều thiết bị, chuyển place, kiểm giao dịch thật và hòm GLB. Chưa tạo PR, merge hay publish.
+
+## Bàn giao sau F · 01/01/2027
+
+Tuán giao “Xong rồi ghi hết vào bàn giao đi để tôi sẽ chỉ phải gửi 1 đoạn này cho phiên ai mới”. Codex tiếp tục hồ sơ F từ e7719542. Đã duyệt cập nhật tài liệu theo yêu cầu. Phạm vi gồm [một đầu mối bàn giao](../BAN-GIAO-AI.md), hai sổ tiến độ, phiếu này và mốc sao lưu. Giữ nguyên [đoạn nhắn mẫu](../PROMPT-TIEP-TUC.md). Đối chiếu 97 mã, các đường dẫn, bản dựng và bằng chứng. Không sửa game, chạy Play hay đổi trạng thái nghiệm thu.
+
+P1 đạt. Đã đối chiếu nhánh tích hợp, lịch sử và thay đổi ngoài Git. Bài học L-20261223-workflow gồm 474f, 7d0c, 0d39, d114, 870b, fb9a và 4fc1.
+
+Đã kiểm đúng đoạn nhắn và đường dẫn tuyệt đối, 111 liên kết trong bàn giao, 97 mã duy nhất, các mốc Git và 7 giá trị băm của hai place, hai bản HTML, hai ZIP và gói Git tổng hợp. Gói Tich-hop-C86-F-e7719542.bundle đã qua git bundle verify, danh sách LFS trùng mốc F. Đây là lượt tài liệu, không chạy lại game.
