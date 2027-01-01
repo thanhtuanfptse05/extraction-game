@@ -6,7 +6,7 @@ Không đưa bản dùng đường dẫn cục bộ lên Roblox. Bản Base này
 
 ## Dựng lại từ gốc extraction-game-tich-hop
 
-Gói ZIP cho phép chép `scene.json` và thư mục `CuaHam16B` vào `build/Base16B`. Bản 16.03 dùng chung scene.json và mesh trong build/Base16B, xuất cả hai place mới vào build/Base16B-16.03. Đóng các file đích trước khi chạy. Cần PowerShell 7, Rojo và Lune. Cấu hình Rojo gốc chỉ tạo Base nền. Bước Lune đặt BaseMap vào Base, giữ nguyên Raid và tách bản QA.
+Gói ZIP cho phép chép `scene.json` và thư mục `CuaHam16B` vào `build/Base16B`. Bản 16.04 dùng chung scene.json và mesh trong build/Base16B, xuất cả hai place mới vào build/Base16B-16.04. Đóng các file đích trước khi chạy. Cần PowerShell 7, Rojo và Lune. Cấu hình Rojo gốc chỉ tạo Base nền. Bước Lune đặt BaseMap vào Base, giữ nguyên Raid và tách bản QA.
 
 ```powershell
 ./tools/base16/Build.ps1
@@ -15,7 +15,7 @@ Gói ZIP cho phép chép `scene.json` và thư mục `CuaHam16B` vào `build/Bas
 
 Muốn tạo lại từ đầu, chuẩn bị build/QH16 theo docs/demos/GD4-tich-hop-16.01.md, hai thư mục nguồn extraction-game-sanh-can-cu và extraction-game-quy-hoach cùng các tệp build 04M–04W. Dùng Python 3.12, NumPy, SciPy và các phụ thuộc của công cụ gốc. Chạy `./tools/base16/Build.ps1 -RebuildMeshes`, sau đó cài mesh. `python -B -X utf8 tools/base16/compare.py` so ba khối chính với GLB. Số đo là khoảng cách tới tâm tam giác gần nhất theo hai chiều, tính bằng stud. Bán kính so sánh 0,002 stud. Gói 04M có các sửa hình sau bản quy hoạch.
 
-`python -B -X utf8 tools/base16/planner_update.py` chỉ cập nhật bản quy hoạch khi tệp đích giống bản cũ đã sao lưu hoặc giống B. Cần Chromium của Playwright. Sau bước tạo B, chạy `python -B -X utf8 tools/base16/rim/align_planner.py` để cập nhật giá đèn và nẹp cổng trong HTML cùng bản xuất ZIP và GLB, giữ bản trước ở -truoc-16.03.html. Nếu đã cập nhật 16.03, chỉ cần chạy lại align_planner.py. Bộ kiểm dùng SHA-256 bản B đầu tiên để tránh ghi đè chỉnh sửa của người dùng. `python -B -X utf8 tools/base16/package_local.py` tạo ZIP ở build/Base16B-16.03 và kiểm lại SHA-256 mỗi tệp.
+`python -B -X utf8 tools/base16/planner_update.py` chỉ cập nhật bản quy hoạch khi tệp đích giống bản cũ đã sao lưu hoặc giống B. Cần Chromium của Playwright. Sau bước tạo B, chạy `python -B -X utf8 tools/base16/rim/align_planner.py` để cập nhật giá đèn và nẹp cổng trong HTML cùng bản xuất ZIP và GLB, giữ bản trước ở -truoc-16.03.html. Nếu đã cập nhật 16.03, chỉ cần chạy lại align_planner.py. Bộ kiểm dùng SHA-256 bản B đầu tiên để tránh ghi đè chỉnh sửa của người dùng. `python -B -X utf8 tools/base16/package_local.py` tạo ZIP ở build/Base16B-16.04 và kiểm lại SHA-256 mỗi tệp.
 
 ## Đo lại trong Studio
 

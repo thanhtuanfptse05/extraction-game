@@ -12,7 +12,7 @@ def digest(path):
 
 
 def package():
-    build = ROOT / "build/Base16B-16.03"
+    build = ROOT / "build/Base16B-16.04"
     files = {n: build / n for n in ("ExtractionGame-Base.rbxl", "ExtractionGame.rbxl")}
     files["scene.json"] = OUT / "scene.json"
     assets = sorted((OUT / "CuaHam16B").glob("*.mesh"))
@@ -25,7 +25,7 @@ def package():
         files[name] = folder / name
     assert digest(files["Quy-hoach-Cua-Ham.html"]) == digest(QH / "Cua-Ham-16B-16.03.html")
     hashes = {n: digest(p) for n, p in files.items()}
-    archive = build / "Extraction16B-16.03-Local.zip"
+    archive = build / "Extraction16B-16.04-Local.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=4) as z:
         for n, p in files.items():
             z.write(p, n)

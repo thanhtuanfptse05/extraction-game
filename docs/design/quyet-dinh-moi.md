@@ -444,3 +444,11 @@ Duyệt mốc đối chiếu f50059e0. Tiếp tục trong 16.01 ở căn cứ C�
 > xong nốt đang dở rồi tạm dừng chờ
 
 > xong nốt việc dở đi rồi tạm dừng ( để restart máy lag)
+
+## 16.04 và các mục còn lại · 01/01/2027
+
+> tiếp tục
+
+> xong thì tiếp tục làm toàn bộ đi
+
+Tiếp tục từ 239a8742, kiểm 16.04, nhóm 17 và các ca nghiệm thu cục bộ theo CX-043. Giữ riêng phần cần điện thoại thật và Dev.

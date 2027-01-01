@@ -7,7 +7,7 @@ function Invoke-BaseTool {
 }
 Push-Location (Join-Path $PSScriptRoot '../..')
 try {
-    $dest = 'build/Base16B-16.03'
+    $dest = 'build/Base16B-16.04'
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
     if (Test-Path "$dest/QA16B-Local.rbxl.lock") { throw 'Close local QA before rebuilding.' }
     if (Test-Path "$dest/ExtractionGame-Base.rbxl.lock") { throw 'Close local Base before rebuilding.' }

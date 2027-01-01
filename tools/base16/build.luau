@@ -3,7 +3,7 @@
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local serde = require("@lune/serde")
-local path = "build/Base16B-16.03/"
+local path = "build/Base16B-16.04/"
 local data = serde.decode("json", fs.readFile("build/Base16B/scene.json"))
 local game = r.deserializePlace(fs.readFile(path .. "Seed.rbxl"))
 local world = game:GetService("Workspace")
@@ -120,6 +120,7 @@ for _, row in data.roads do
 	local x, z, w, h, l = table.unpack(row)
 	block(ground, "Road", F(x, h / 2 - 0.035, z), V(w, h + 0.07, l or 2), true)
 end
+local shadePosts = 0
 local function contact(row)
 	local k, x, y, z, w, h, l, angle, pitch, alpha = table.unpack(row)
 	local i = tonumber(k:match("^Outside(%d+)$"))
@@ -145,6 +146,11 @@ local function contact(row)
 		V(w, h, l),
 		true
 	)
+	-- A thin post should stop the character without pulling the shoulder camera forward.
+	if i and places[i] and data.layout[i + 1].model == "unit_rest_shade" and w < 0.51 and l < 0.51 and h > 9 then
+		p:AddTag("Cover")
+		shadePosts += 1
+	end
 	if k == "Glass" then
 		p.Transparency = alpha
 		p.Color = RGB(157, 206, 203)
@@ -159,6 +165,7 @@ end
 for _, row in data.plaza do
 	contact(row)
 end
+assert(shadePosts == 40, "Expected four camera-safe posts on each of ten shades")
 block(physical, "Rail", F(0, 17.08, -55.38), V(48, 3.2, 0.26), true)
 local function light(anchor, range, power)
 	local lamp = make("PointLight", "Practical", anchor)

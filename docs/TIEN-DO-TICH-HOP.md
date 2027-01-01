@@ -1,6 +1,6 @@
 # Tiến độ tích hợp Extraction Game
 
-**89/97 · [16.03 · Vành căn cứ](demos/GD4-tich-hop-16.03.md)** · Tạm dừng theo yêu cầu của Tuán để khởi động lại máy. Bản mới ở build/Base16B-16.03. Đã sửa thang và khe cổng, cập nhật HTML. Chưa publish. Chờ lệnh trước 16.04. 15.03 và kiểm hiển thị phím F vẫn mở.
+**90/97 · [16.04 · Màu và mesh Cửa Hầm](demos/GD4-tich-hop-16.04.md)** · 1.260 mesh, 9 luống, 11/11 lượt đi đạt. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Lịch sử trước kiểm Studio · 15.03 · Mã game `dace5745` · 86/97 mục.** Đã tích hợp [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md) cùng 20 súng C và [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md). Mở hai place ở `build/Icon-Phu-Kien-C86/` theo [bàn giao](BAN-GIAO-AI.md). Đã dựng bằng Rojo, không chạy test hay Play theo yêu cầu. Còn kiểm điện thoại thật. Chưa publish, dừng trước 16.01.
 
@@ -36,13 +36,13 @@
 
 CX-072 · Đã ẩn Dev trên cảm ứng, sửa viền và chữ nhiệm vụ. Dừng sau UI, 15.03 chờ máy thật. Chưa bắt đầu 16.01. Đọc hướng dẫn mới nhất trong file bàn giao trước khi tiếp tục.
 
-**89/97 mục đạt (Tuán duyệt 10, Codex kiểm 79 theo CX-043) · 91,8%**　|　1 chờ điện thoại thật · 7 chưa bắt đầu · 0 hoãn
+**90/97 mục đạt (Tuán duyệt 10, Codex kiểm 80 theo CX-043) · 92,8%**　|　1 chờ điện thoại thật · 6 chưa bắt đầu · 0 hoãn
 
 Cập nhật 01/01/2027 (giờ Việt Nam) · [Sổ chi tiết](tasks/GD4-tich-hop.md) · [Tiến độ dự án](TIEN-DO.md)
 
 ## Điểm dừng và việc tiếp theo
 
-**89/97 · Đã kiểm tới 16.03. Tạm dừng chờ Tuán. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
+**90/97 · Đã kiểm tới 16.04. Tiếp theo là 17.01. [15.03](demos/GD4-tich-hop-15.03.md) chờ điện thoại thật.**
 
 ### Lịch sử trước 16.01
 
@@ -175,9 +175,9 @@ CX-053 thay đồ mẫu bằng GĐ4. Studio kiểm 281/281 dòng hàng có NPC b
 |---|---|---|
 | A | Kiểm kê, sao lưu và phục hồi thử | Hoàn thành |
 | B | Chuẩn bị môi trường tích hợp | Hoàn thành |
-| C | Tích hợp và nghiệm thu từng mục | Đến 15.02 |
-| D | Xử lý xung đột và thống nhất | Đã ghép đến 15.03 |
-| E | Kiểm thử và bảo vệ phiên bản | Đã kiểm đến 15.02. Xem các ca Dev còn mở |
+| C | Tích hợp và nghiệm thu từng mục | Đến 16.04, còn 15.03 |
+| D | Xử lý xung đột và thống nhất | Đã ghép đến 16.04 |
+| E | Kiểm thử và bảo vệ phiên bản | Kiểm theo từng mục. Xem các ca Dev còn mở |
 | F | Nghiệm thu toàn game | Chưa bắt đầu |
 
 Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự động, Play Studio và thiết bị thật.
@@ -201,14 +201,15 @@ Thực hiện D và E trong từng bước của C. Ghi riêng kết quả tự 
 | 13 | PvP | 8/8 | 100% | Đã kiểm đến 13.08 |
 | 14 | Menu DEV V2 | 4/4 | 100% | Đã kiểm đến 14.04 |
 | 15 | Giao diện chung | 2/3 | 67% | 15.03 chờ điện thoại thật |
-| 16 | Căn cứ Cửa Hầm | 3/4 | 75% | Đã kiểm 16.03, chờ lệnh |
-| 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Chưa bắt đầu |
-| **Tổng** | **17 nhóm** | **89/97** | **91,8%** | **0 hoãn** |
+| 16 | Căn cứ Cửa Hầm | 4/4 | 100% | Đã kiểm cục bộ, còn xác nhận phím F tại quán |
+| 17 | Kiểm tra sau khi nối các nhánh | 0/6 | 0% | Tiếp theo |
+| **Tổng** | **17 nhóm** | **90/97** | **92,8%** | **0 hoãn** |
 
 ## Nhật ký công việc
 
 | Thời điểm (VN) | Mục | Công việc và kết quả |
 |---|---|---|
+| 01/01/2027 | 16.04 | [16.04 · Màu và mesh Cửa Hầm](demos/GD4-tich-hop-16.04.md) · 1.260 mesh, 9 luống, 11/11 lượt đi đạt. Mốc trước 239a8742 |
 | 01/01/2027 | 16.03 | [Vành V3](demos/GD4-tich-hop-16.03.md) · Đã đi 13 chặng, sửa thang và nẹp cổng. Tạm dừng |
 | 01/01/2027 | 16.02 | [Đủ năm cụm](demos/GD4-tich-hop-16.02.md) trên d9c93620, 8/8 lối đã đi. Sửa mốc ở quán, y tế, quầy sự kiện và thang máy. Còn xác nhận hiển thị phím F |
 | 01/01/2027 | 16.01 | Tuán duyệt B. Đã ghép Base, thử 6/6 hành trình, nạp 1.260 mesh và thay bàn HTML có bản sao cũ. [Ảnh và số đo](demos/GD4-tich-hop-16.01.md) |

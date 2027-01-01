@@ -1,6 +1,6 @@
 # Tiếp quản Extraction Game · 01/01/2027 · Cửa Hầm 16B và bản C86
 
-**89/97 · [16.03 · Vành căn cứ](demos/GD4-tich-hop-16.03.md)** · Tạm dừng theo yêu cầu của Tuán để khởi động lại máy. Bản mới ở build/Base16B-16.03. Đã sửa thang và khe cổng, cập nhật HTML. Chưa publish. Chờ lệnh trước 16.04. 15.03 và kiểm hiển thị phím F vẫn mở.
+**90/97 · [16.04 · Màu và mesh Cửa Hầm](demos/GD4-tich-hop-16.04.md)** · 1.260 mesh, 9 luống, 11/11 lượt đi đạt. Bản cục bộ trong build/Base16B-16.04. 15.03 chờ điện thoại thật. Chưa publish.
 
 **Mốc mã game hiện tại là `dace5745`** trên nhánh `codex/tiep-quan-gd4-tich-hop` trong thư mục `extraction-game-tich-hop`. Bản quy hoạch ngoại tuyến nằm ở [bàn 16B](../build/QH16/Cua-Ham-16B-16.03.html) và [gói 3D](../build/QH16/Cua-Ham-16B-16.03.zip). Tái tạo theo phiếu 16.01 từ hai thư mục nguồn cục bộ. Không thay bản gốc 04W. Thư mục `extraction-game` đang làm Menu Dev.
 
@@ -8,14 +8,14 @@
 
 | Place | Tệp cục bộ tính từ gốc dự án | Dung lượng |
 | --- | --- | ---: |
-| Base | `build/Base16B-16.03/ExtractionGame-Base.rbxl` | 31.951.768 byte |
-| Raid | `build/Base16B-16.03/ExtractionGame.rbxl` | 31.369.666 byte |
+| Base | `build/Base16B-16.04/ExtractionGame-Base.rbxl` | 31.951.892 byte |
+| Raid | `build/Base16B-16.04/ExtractionGame.rbxl` | 31.369.666 byte |
 
 Cả hai bản đã có [HUD Precision](demos/GD4-tich-hop-15.03-HUD-Icons.md), [20 súng C](demos/GD4-tich-hop-15.03-Icon-Sung-C20.md) và [86 phụ kiện C](demos/GD4-tich-hop-15.03-Phu-Kien-C86.md). Tuán đã duyệt và giao thay cả hai bộ icon. Khi dựng lại dùng [Build.ps1](../tools/base16/Build.ps1) để ghép bản đồ sau Rojo. Chỉ chạy Rojo sẽ thiếu BaseMap. Dữ liệu ảnh đã đóng gói trong `src/Client/UI/IconPixels`.
 
 **Phụ thuộc cục bộ** · Đã cài và đối chiếu 1.260 tệp trong content/CuaHam16B của Studio version-0f7d2691d8c34f57. Nếu Studio đổi phiên bản, dùng [trình cài](../tools/base16/Install-LocalMeshes.ps1) theo [hướng dẫn](../tools/base16/README.md). Play tự động dùng QA16B-Local.rbxl có khóa lưu. Bản Base chính dùng rbxasset cục bộ. Chưa thay Team Create 04W v142 hoặc đưa tài nguyên lên Roblox.
 
-[Gói hai place, mesh và bàn quy hoạch](../build/Base16B-16.03/Extraction16B-16.03-Local.zip) · SHA-256 `f34e15a844fc68e703eee7a3896237caf82578fbde1afa9079bf7f38ca32f955`. Bàn hiện dùng ở [thư mục quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html). Bản cũ cùng thư mục có hậu tố -truoc-16B. Giữ tệp đó để dựng lại. Không ghi đè C86 cũ.
+[Gói hai place, mesh và bàn quy hoạch](../build/Base16B-16.04/Extraction16B-16.04-Local.zip) · SHA-256 `3d5377dc9e3df0eee71343b5ee88747e8eeafa059eae22f775a1f4d0015f0e6a`. Bàn hiện dùng ở [thư mục quy hoạch](../../extraction-game-quy-hoach/build/Quy-hoach-Cua-Ham.html). Bản cũ cùng thư mục có hậu tố -truoc-16B. Giữ tệp đó để dựng lại. Không ghi đè C86 cũ.
 
 Gói sao lưu cục bộ `../BACKUP-EXTRACTION/16.01-d9c93620-Base16B.zip` thuộc mốc trước 16.03. Bundle 16.01-d9c93620 cần mốc 9ad6415a. Bundle 16.02 kế tiếp chỉ thêm báo cáo và bằng chứng. Không có thay đổi LFS.
 
@@ -27,7 +27,7 @@ Gói sao lưu cục bộ `../BACKUP-EXTRACTION/16.01-d9c93620-Base16B.zip` thu�
 
 ## Việc còn mở
 
-**89/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. Đã kiểm 16.03, chờ lệnh trước 16.04. Chưa publish, không tự merge.
+**90/97 mục.** 15.03 còn kiểm điện thoại thật. Nếu chỉ nhận [lời giao tiếp quản](PROMPT-TIEP-TUC.md), đọc hồ sơ theo mục “Thứ tự tự đọc và đối chiếu”, báo ngắn rồi dừng. 16.01 và 16.02 đã kiểm Studio cục bộ. Đã kiểm 16.03 và 16.04. Tiếp tục nhóm 17 theo sổ tích hợp. Chưa publish, không tự merge.
 
 Kiểm tiếp icon, chỉnh và lưu HUD trên điện thoại thật khi được giao. Chưa xác nhận lưu bền hoặc CI cho bản này. Xem [tiến độ](TIEN-DO.md), [sổ tích hợp](tasks/GD4-tich-hop.md) và [quyết định mới](design/quyet-dinh-moi.md).
 
