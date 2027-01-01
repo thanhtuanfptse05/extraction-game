@@ -15,6 +15,7 @@ local Hud = {}
 
 function Hud.create(view: ConfigPanel.View, apply: (Schema.Field, number, number) -> ())
 	local gui = Instance.new("ScreenGui")
+	gui.AutoLocalize = false -- chữ đã dịch qua Text.get
 	gui.Name = "DevMiniHud"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 20

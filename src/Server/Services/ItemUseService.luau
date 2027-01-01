@@ -17,6 +17,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Consumables = require(ReplicatedStorage.Shared.Config.Consumables)
 local MovementConfig = require(ReplicatedStorage.Shared.Config.Movement)
@@ -104,6 +105,10 @@ local function useItem(player: Player, id: string, source: Source?)
 	end
 	local def = Items.byId[id]
 	if def == nil or ActionService.current(player) == "use" then
+		return
+	end
+	if character:GetAttribute(Attributes.Seated) == true then
+		Net.event("Notice"):FireClient(player, { key = "trade.notice.seated" })
 		return
 	end
 	local handler = handlers[def.kind]

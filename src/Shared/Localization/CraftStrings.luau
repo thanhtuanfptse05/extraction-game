@@ -59,6 +59,26 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["craft.complete"] = { en = "Completed", vi = "Hoàn thành" },
 	["craft.mailed"] = { en = "Overflow sent to the delivery box", vi = "Đã gửi phần dư vào hòm nhận đồ" },
 	["craft.choose"] = { en = "Choose a recipe", vi = "Chọn công thức" },
+	-- Bảng chế trên điện thoại (UI/CraftCompact).
+	["craft.title"] = { en = "{name} · Level {n}", vi = "{name} · Cấp {n}" },
+	["craft.upgrade_title"] = {
+		en = "Upgrade {name} · Level {from} → {to}",
+		vi = "Nâng {name} · Cấp {from} → {to}",
+	},
+	["craft.have_need"] = {
+		en = "{have} / {need}",
+		vi = "{have} / {need}",
+		context = "Số nguyên liệu đang có và số cần, ví dụ 12 / 6",
+	},
+	["craft.can_make"] = { en = "Can craft: {n}", vi = "Chế được {n} lượt" },
+	["craft.can_salvage"] = { en = "Can salvage: {n}", vi = "Tách được {n} lượt" },
+	["craft.receive"] = { en = "You get {items}", vi = "Nhận {items}" },
+	["craft.output_item"] = {
+		en = "{n} × {name}",
+		vi = "{n} × {name}",
+		context = "Số lượng và tên món nhận được, ví dụ 2 × Túi cứu thương",
+	},
+	["craft.room_need"] = { en = "Room tier {n} (now tier {have})", vi = "Phòng bậc {n} (đang bậc {have})" },
 	["craft.upgrade_materials"] = { en = "Upgrade materials", vi = "Vật liệu nâng cấp" },
 	["craft.place_materials"] = { en = "Build materials", vi = "Vật liệu dựng bàn" },
 	-- Thẻ Sửa của Bàn trang bị (UI/RepairPane).

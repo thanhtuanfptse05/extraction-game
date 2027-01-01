@@ -90,6 +90,20 @@ function RoomGrid.occupancy(room: Room, defs: Defs, ignore: string?): { [string]
 	return taken
 end
 
+-- Hàng `y` để nhân vật hiện ra khi vào phòng: đi thẳng từ cửa vào, xa nhất `reach` ô mà chưa vướng món nào. Đứng sát cửa
+-- thì camera sau lưng bị ép vào tường và đầu nhân vật che màn hình.
+function RoomGrid.entryRow(room: Room, defs: Defs, size: Size, x: number, reach: number): number
+	local taken = RoomGrid.occupancy(room, defs)
+	local row = 1
+	for y = 2, math.min(reach, size.depth) do
+		if taken[cellKey(x, y)] then
+			break
+		end
+		row = y
+	end
+	return row
+end
+
 -- Món `kind` đặt ở (x, y, turn) có hợp lệ không, so với các món khác trong phòng (trừ `ignore`).
 function RoomGrid.fits(
 	room: Room,

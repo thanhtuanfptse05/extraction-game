@@ -17,6 +17,7 @@ local extras: { [string]: { Cost } } = {
 }
 
 return {
+	closeDistance = 12, -- stud từ tâm bàn (TẠM): xa hơn thì bảng tự đóng, server không nhận lệnh
 	stationOrder = {
 		"bench_basic",
 		"bench_weapon",

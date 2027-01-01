@@ -64,7 +64,11 @@ function BenchRepairService:Start()
 		end
 		local data = DataService.get(player)
 		local inv = InventoryService.get(player)
-		if data == nil or inv == nil or not nearGearBench(player, data) then
+		if data == nil or inv == nil then
+			return
+		end
+		if not nearGearBench(player, data) then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
 			return
 		end
 		local stack = stackAt(inv, from, key)

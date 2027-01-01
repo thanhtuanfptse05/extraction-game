@@ -112,6 +112,7 @@ end
 
 local function handleBedUpgrade(player: Player)
 	if not RoomService.canUse(player) then
+		Net.event("Notice"):FireClient(player, { key = "interact.notice.unavailable" })
 		return
 	end
 	local data = DataService.get(player)
@@ -195,7 +196,11 @@ function MedicalService:Start()
 	workspace.DescendantAdded:Connect(attachHealerPrompt)
 
 	Net.on("ClinicOpen", function(player: Player)
-		if nearHealer(player) then
+		if not nearHealer(player) then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
+		elseif DataService.get(player) == nil then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.loading" })
+		else
 			sendClinicView(player, nil)
 		end
 	end)

@@ -16,6 +16,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
@@ -39,6 +40,7 @@ local CameraController = require(script.Parent.CameraController)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
 local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
+local RoomState = require(script.Parent.Parent.UI.RoomState)
 local UIState = require(script.Parent.Parent.UI.UIState)
 
 export type WeaponState = {
@@ -511,7 +513,8 @@ function CombatController:Start()
 		end
 	end)
 	bind("fire_mode", function(begin: boolean)
-		if begin then
+		local building = RoomState.own and UserInputService:IsKeyDown(Enum.KeyCode.B)
+		if begin and not building then
 			Net.event("SwitchFireMode"):FireServer()
 		end
 	end)

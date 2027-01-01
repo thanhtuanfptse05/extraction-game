@@ -18,6 +18,7 @@ local function ready(character: Model): boolean
 		and not character:GetAttribute(Attributes.Sprinting)
 		and not character:GetAttribute(Attributes.ReloadFor)
 		and not character:GetAttribute(Attributes.Aiming)
+		and not character:GetAttribute(Attributes.Seated)
 end
 
 local function cancel(player: Player)

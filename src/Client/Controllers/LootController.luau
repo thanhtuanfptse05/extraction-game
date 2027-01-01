@@ -207,6 +207,9 @@ local function onAction(name: string, ref: BagScreen.Ref)
 end
 
 function LootController:Start()
+	UIState.onYield(function()
+		setOpen(false)
+	end)
 	local player = Players.LocalPlayer :: Player
 	screen = BagScreen.create(player:WaitForChild("PlayerGui") :: PlayerGui, {
 		select = function(ref: BagScreen.Ref?)

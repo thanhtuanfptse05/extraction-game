@@ -29,6 +29,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Room)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local PartReach = require(ReplicatedStorage.Shared.Util.PartReach)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
@@ -39,6 +40,7 @@ local Stash = require(ReplicatedStorage.Shared.Util.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
+local StandUp = require(script.Parent.StandUp)
 local TransactionService = require(script.Parent.TransactionService)
 
 local Travel = require(ReplicatedStorage.Shared.Util.Travel)
@@ -49,7 +51,7 @@ local RoomService = { Places = { "base" } } -- chỉ chạy ở place căn cứ 
 
 local FOLDER = "Rooms"
 local CONTAINER_TAG = "Container" -- tag vật chứa của ContainerService
-local SLACK = 2 -- stud cộng thêm vào khoảng bấm khi server kiểm (lệch mạng)
+local SLACK = Config.interactSlack -- stud cộng thêm vào khoảng bấm khi server kiểm (lệch mạng)
 
 -- Màu xám của khối tạm (không màu riêng, không chi tiết: ngoại lệ khối xám của luật "thiết kế trước").
 local FLOOR = Color3.fromRGB(200, 203, 209)
@@ -65,7 +67,6 @@ type Built = {
 	depth: number, -- stud
 	model: Model,
 	objects: { [string]: BasePart },
-	spawn: CFrame,
 }
 
 local session = RoomSession.new()
@@ -73,7 +74,8 @@ local built: { [number]: Built } = {}
 local friendPairs: { [string]: boolean } = {}
 local panelOpen: { [Player]: boolean } = {}
 local standingIn: { [Player]: number } = {}
-local resting: { [Player]: { at: Vector3 } } = {}
+-- `at`: chỗ thân nằm; `back`: chỗ đứng trước khi nằm, dậy thì về đó.
+local resting: { [Player]: { at: Vector3, back: CFrame, character: Model } } = {}
 local folder: Folder? = nil
 
 local function pairKey(a: number, b: number): string
@@ -100,7 +102,7 @@ end
 
 local function near(player: Player, part: BasePart, range: number): boolean
 	local root = rootOf(player)
-	return root ~= nil and (root.Position - part.Position).Magnitude <= range + SLACK + part.Size.Magnitude / 2
+	return root ~= nil and PartReach(part, root.Position) <= range + SLACK
 end
 
 local function roomFolder(): Folder
@@ -248,7 +250,6 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 		depth = depth,
 		model = model,
 		objects = {},
-		spawn = CFrame.new(),
 	}
 	local h = Config.wallHeight
 	block("Floor", Vector3.new(width + 2, 1, depth + 2), CFrame.new(origin + Vector3.new(0, -0.5, 0)), FLOOR, model)
@@ -318,14 +319,23 @@ local function build(owner: number, slot: number, data: Profile.Data): Built
 	mailbox:SetAttribute("ContainerKind", "mailbox")
 	CollectionService:AddTag(mailbox, CONTAINER_TAG)
 	CollectionService:AddTag(mailbox, Config.tags.mailbox)
-	-- Điểm hiện: giữa ô cửa, quay vào trong phòng.
-	local spawnAt = toWorld(room, (door.x - 0.5) * cell, (door.y - 0.5) * cell, 3)
-	room.spawn = CFrame.lookAt(spawnAt, spawnAt - Vector3.new(0, 0, 1))
 	for _, object in data.room.objects do
 		placeObject(room, object)
 	end
 	model.Parent = roomFolder()
 	return room
+end
+
+-- Điểm hiện khi vào phòng, quay vào trong. Tính lúc vào vì chủ phòng có thể vừa dời đồ.
+local function entryCFrame(room: Built): CFrame
+	local door = Config.doorCells[1]
+	local owner = Players:GetPlayerByUserId(room.owner)
+	local data = if owner then DataService.get(owner) else nil
+	local row = if data
+		then RoomGrid.entryRow(data.room, RoomObjects.byId, RoomGrid.size(data.room.level), door.x, Config.entryReach)
+		else door.y
+	local at = toWorld(room, (door.x - 0.5) * Config.cellSize, (row - 0.5) * Config.cellSize, 3)
+	return CFrame.lookAt(at, at - Vector3.new(0, 0, 1))
 end
 
 local function inside(room: Built, position: Vector3): boolean
@@ -441,14 +451,39 @@ local function refreshPanels()
 end
 
 local function standUp(player: Player)
-	if resting[player] == nil then
+	local rest = resting[player]
+	if rest == nil then
 		return
 	end
 	resting[player] = nil
-	local character = player.Character
-	if character then
+	local character = rest.character
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if humanoid == nil or root == nil or not root:IsA("BasePart") then
+		character:SetAttribute(Attributes.Resting, nil)
+		return
+	end
+	-- Còn trên giường thì về chỗ đứng cũ; đã được đưa đi nơi khác (thang máy, về sảnh) thì chỉ dựng thẳng người.
+	local onBed = (root.Position - rest.at).Magnitude <= Config.bedLeaveDistance
+	if humanoid.Health > 0 then
+		local place = if onBed then rest.back else CFrame.new(root.Position) * rest.back.Rotation
+		StandUp.at(character, humanoid, root, place, Attributes.Resting)
+	else
+		root.Anchored = false
+		humanoid.PlatformStand = false
 		character:SetAttribute(Attributes.Resting, nil)
 	end
+end
+
+-- Nằm ngửa trên mặt giường, dọc theo cạnh dài, đầu về phía trong phòng. Neo thân để nằm yên; camera vẫn xoay
+-- (CameraController không xoay thân khi có thuộc tính Resting).
+local function lieOn(part: BasePart, character: Model, humanoid: Humanoid, root: BasePart): Vector3
+	local head = if part.Size.Z >= part.Size.X then part.CFrame.LookVector else part.CFrame.RightVector
+	local at = part.Position + Vector3.new(0, part.Size.Y / 2 + root.Size.Z / 2 + 0.1, 0)
+	humanoid.PlatformStand = true
+	root.Anchored = true
+	character:PivotTo(CFrame.lookAt(at, at + Vector3.yAxis, head))
+	return at
 end
 
 -- Người chơi đứng gần thang máy ở sảnh hay cửa thang máy của phòng đang đứng trong.
@@ -635,7 +670,7 @@ end
 -- Điểm hiện trong phòng của người chơi (vào game lại, D-089). nil khi hồ sơ chưa mở.
 function RoomService.spawnCFrame(player: Player): CFrame?
 	local room = ensureRoom(player)
-	return if room then room.spawn else nil
+	return if room then entryCFrame(room) else nil
 end
 
 -- Người chơi đang đứng trong phòng của chính mình (mới được dùng rương, giá, giường, sắp xếp; D-012).
@@ -713,7 +748,12 @@ function RoomService:Start()
 	Players.PlayerRemoving:Connect(onLeave)
 
 	Net.on("ElevatorOpen", function(player: Player)
-		if built[player.UserId] == nil or not atElevator(player) then
+		if built[player.UserId] == nil then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.loading" })
+			return
+		end
+		if not atElevator(player) then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
 			return
 		end
 		panelOpen[player] = true
@@ -725,6 +765,7 @@ function RoomService:Start()
 			return
 		end
 		if not atElevator(player) then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
 			return
 		end
 		panelOpen[player] = nil
@@ -735,9 +776,10 @@ function RoomService:Start()
 		end
 		local room = built[owner :: number]
 		if room == nil or RoomSession.access(session, player.UserId, owner :: number, isFriend) == nil then
+			Net.event("Notice"):FireClient(player, { key = "room.notice.no_access" })
 			return
 		end
-		teleport(player, room.spawn)
+		teleport(player, entryCFrame(room))
 	end)
 
 	Net.on("RoomInvite", function(player: Player, target: any)
@@ -798,6 +840,7 @@ function RoomService:Start()
 			or humanoid.Health <= 0
 			or not RoomService.canUse(player)
 			or DataService.isTraveling(player)
+			or resting[player]
 		then
 			return
 		end
@@ -828,7 +871,17 @@ function RoomService:Start()
 		end
 		data.room.level = nextLv
 		oldRoom.model:Destroy()
-		built[player.UserId] = build(player.UserId, oldRoom.slot, data)
+		local newRoom = build(player.UserId, oldRoom.slot, data)
+		built[player.UserId] = newRoom
+		-- Lưới tính từ góc cửa nên phòng rộng ra thì đồ dời theo góc đó. Người trong phòng dời cùng một quãng, không thì
+		-- có thể đứng lọt vào giữa món đồ.
+		local shift = toWorld(newRoom, 0, 0, 0) - toWorld(oldRoom, 0, 0, 0)
+		for guest, owner in standingIn do
+			local character = guest.Character
+			if owner == player.UserId and character then
+				character:PivotTo(character:GetPivot() + shift)
+			end
+		end
 		local newSize = RoomGrid.size(nextLv)
 		sendStateToRoom(player.UserId)
 		Net.event("Notice"):FireClient(player, {
@@ -848,7 +901,11 @@ function RoomService:Start()
 			standUp(player)
 			return
 		end
-		if not RoomService.canUse(player) or resting[player] then
+		if resting[player] then
+			return
+		end
+		if not RoomService.canUse(player) then
+			Net.event("Notice"):FireClient(player, { key = "interact.notice.unavailable" })
 			return
 		end
 		local room = built[player.UserId]
@@ -858,22 +915,23 @@ function RoomService:Start()
 		end
 		local character = player.Character :: Model
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if humanoid == nil or humanoid.Health <= 0 then
-			return
+		if humanoid == nil or humanoid.Health <= 0 or character:GetAttribute(Attributes.Resting) == true then
+			return -- chết, hay đang đứng dậy dở
 		end
 		-- D-100 (Tuán 23/12): F luôn cho nằm, kể cả khi đầy máu.
 		local data = DataService.get(player)
 		local level = if data then Medical.bedLevel(data) else 1
 		for _, part in room.objects do
 			if part:GetAttribute("ContainerKind") == "bed" and near(player, part, Config.interactRange) then
-				local at = part.Position + Vector3.new(0, part.Size.Y / 2 + 3, 0)
-				teleport(player, CFrame.new(at) * root.CFrame.Rotation)
-				resting[player] = { at = at }
+				local back = root.CFrame
 				character:SetAttribute("BedLevel", level)
 				character:SetAttribute(Attributes.Resting, true)
+				local at = lieOn(part, character, humanoid, root)
+				resting[player] = { at = at, back = back, character = character }
 				return
 			end
 		end
+		Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
 	end)
 
 	local elapsed = 0

@@ -3,10 +3,12 @@
 local Players = game:GetService("Players")
 local Run = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
+local Gui = game:GetService("GuiService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Grid = require(Shared.Util.RoomGrid)
 local Objects = require(Shared.Data.RoomObjects)
 local RoomConfig = require(Shared.Config.Room)
+local Crafting = require(Shared.Util.Crafting)
 local Medical = require(Shared.Config.Medical)
 local Items = require(Shared.Data.Items)
 local Build = require(Shared.Config.Crafting)
@@ -57,6 +59,11 @@ local ART = {
 local ICE = Color3.fromRGB(104, 190, 226)
 local GREEN = Color3.fromRGB(77, 222, 147)
 local RED = Color3.fromRGB(255, 105, 92)
+local EDGE = 16 -- px màn hình chừa ở mép trên, dưới của cột danh mục
+local FIELD_OF_VIEW = 41
+local RISE, DROP = 10, 7 -- khung bảng nhô lên trên và xuống dưới phần nội dung
+local COLUMN, SIDE = 345, 300 -- bề rộng cột danh mục và khung chọn món, trước khi co
+local COMPACT_HEIGHT = 469 -- cột danh mục trên màn thấp: danh mục cuộn trong phần còn lại
 local CUTAWAY = { WallFrontLeft = true, WallFrontRight = true, WallRight = true, ElevatorDoor = true, Mailbox = true }
 
 local function key(s: string): string
@@ -195,6 +202,7 @@ function BuildRoomScreen.create(actions: Actions)
 	-- Thẻ nâng phòng ở đầu cột trái (UI/RoomUpgradeCard). Màn thấp như điện thoại dùng thẻ thu gọn.
 	local compact = false
 	local roomConfirm: Instance? = nil
+	local catalogScroll = Vector2.zero -- chỗ đang cuộn của danh mục trên màn thấp, giữ qua các lần vẽ lại
 	local render: () -> ()
 	local function closeRoomConfirm()
 		if roomConfirm then
@@ -246,17 +254,47 @@ function BuildRoomScreen.create(actions: Actions)
 		local asProfile: Profile.Room = { level = room.level, objects = room.objects }
 		return Grid.fits(asProfile, Objects.byId, room, d.kind, d.x, d.y, d.turn, d.uid)
 	end
-	local function resize()
+	-- Chỗ của hai khung và phần màn còn lại cho phòng (tỉ lệ theo bề ngang, camera dùng). Nút menu, chat của Roblox nằm
+	-- góc trên trái và luôn vẽ đè lên game:
+	--   * Màn cao: cột danh mục bên trái, dưới hàng nút đó; khung chọn món ở góc dưới phải.
+	--   * Màn thấp (điện thoại): một cột sát mép phải cho chữ và nút đủ to; đang chọn món thì khung chọn thay danh mục.
+	local viewFrom, viewTo = 0, 1
+	local function arrangePanels()
 		local camera = workspace.CurrentCamera
 		if not camera then
 			return
 		end
 		local extent = camera.ViewportSize
+		local free = Gui.TopbarInset
+		if compact then
+			local scale = math.min(1, (extent.Y - EDGE) / (COMPACT_HEIGHT + RISE + DROP), extent.X * 0.38 / COLUMN)
+			local margin = math.max(12, if free.Width > 0 then extent.X - free.Max.X else 0)
+			local x = extent.X - margin - COLUMN * scale
+			ls.Scale = scale
+			left.Position = UDim2.fromOffset(x, EDGE / 2 + RISE * scale)
+			rs.Scale = scale * COLUMN / SIDE
+			right.AnchorPoint = Vector2.zero
+			right.Position = UDim2.fromOffset(x, EDGE / 2 + RISE * rs.Scale)
+			viewFrom, viewTo = 0, x / extent.X
+		else
+			local top = (if free.Height > 0 then free.Height else 58) + 4
+			local height = catalogBottom + 51 + cardShift() + RISE + DROP
+			ls.Scale = math.min(1, (extent.Y - top - EDGE / 2) / height, extent.X / 1170)
+			left.Position = UDim2.fromOffset(24, top + RISE * ls.Scale)
+			rs.Scale = math.min(1, extent.Y / 630, extent.X / 1170)
+			right.AnchorPoint = Vector2.new(1, 1)
+			right.Position = UDim2.new(1, -24, 1, -26)
+			viewFrom, viewTo = (24 + COLUMN * ls.Scale) / extent.X, 1
+		end
+	end
+	local function resize()
+		local camera = workspace.CurrentCamera
+		if not camera then
+			return
+		end
 		local wasCompact = compact
-		compact = extent.Y < 560
-		local scale = math.min(1, extent.Y / (630 + cardShift()), extent.X / 1170)
-		ls.Scale = scale
-		rs.Scale = math.min(1, extent.Y / 630, extent.X / 1170)
+		compact = camera.ViewportSize.Y < 560
+		arrangePanels()
 		if compact ~= wasCompact and gui.Enabled and room then
 			closeRoomConfirm()
 			render()
@@ -367,19 +405,48 @@ function BuildRoomScreen.create(actions: Actions)
 			U.Window(back, host.Size.X.Offset, host.Size.Y.Offset + 17, title, true)
 		end
 		local shift = cardShift()
-		left.Size = UDim2.fromOffset(345, catalogBottom + 51 + shift)
-		shell(left, 43)
-		caption(left, key("title"), 15, 9, 214, 44, true).TextColor3 = Color3.new(1, 1, 1)
-		button(left, "Done", key(if compact then "done_touch" else "done"), 244, 14, 85, 35, actions.done)
+		local top = if compact then 80 else 62 -- mép trên của phần dưới tiêu đề
+		left.Size = UDim2.fromOffset(COLUMN, if compact then COMPACT_HEIGHT else catalogBottom + 51 + shift)
+		shell(left, if compact then 58 else 43)
+		caption(left, key("title"), 15, if compact then 15 else 9, if compact then 196 else 214, 44, true).TextColor3 =
+			Color3.new(1, 1, 1)
+		if compact then
+			button(left, "Done", key("done_touch"), 219, 10, 112, 50, actions.done)
+		else
+			button(left, "Done", key("done"), 244, 14, 85, 35, actions.done)
+		end
 		if room and room.money ~= nil then
 			local card = RoomUpgrade.card(room.level, room.money)
-			RoomUpgradeCard.build(left, 15, 62, card, compact, function()
+			RoomUpgradeCard.build(left, 15, top, card, compact, function()
 				if not pending and not roomConfirm then
 					openRoomConfirm()
 				end
 			end)
 		end
-		caption(left, key("catalog"), 15, 60 + shift, 295, 37, true)
+		-- Màn thấp bỏ dòng tiêu đề danh mục và cho danh mục cuộn.
+		local catalog: GuiObject = left
+		local catalogX, catalogY = 15, 105 + shift
+		if compact then
+			local scroller = Instance.new("ScrollingFrame")
+			scroller.Name = "Benches"
+			scroller.BackgroundTransparency = 1
+			scroller.BorderSizePixel = 0
+			scroller.ScrollBarThickness = 6
+			scroller.ScrollBarImageColor3 = T.Palette.TextMutedDark
+			scroller.ScrollingDirection = Enum.ScrollingDirection.Y
+			scroller.Position = UDim2.fromOffset(13, top + shift)
+			scroller.Size = UDim2.fromOffset(324, COMPACT_HEIGHT - 42 - top - shift)
+			scroller.CanvasSize = UDim2.fromOffset(0, math.ceil(#Build.stationOrder / 2) * 102)
+			scroller.CanvasPosition = catalogScroll
+			scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+				catalogScroll = scroller.CanvasPosition
+			end)
+			scroller.Parent = left
+			catalog = scroller
+			catalogX, catalogY = 2, 3
+		else
+			caption(left, key("catalog"), 15, 60 + shift, 295, 37, true)
+		end
 		local installed = {}
 		if room then
 			for _, object in room.objects do
@@ -393,11 +460,11 @@ function BuildRoomScreen.create(actions: Actions)
 				elseif draft and draft.kind == kind and not draft.uid then "blue"
 				else nil
 			local card = button(
-				left,
+				catalog,
 				kind,
 				"",
-				15 + ((i - 1) % 2) * 160,
-				105 + shift + math.floor((i - 1) / 2) * 102,
+				catalogX + ((i - 1) % 2) * (if compact then 157 else 160),
+				catalogY + math.floor((i - 1) / 2) * 102,
 				151,
 				93,
 				function()
@@ -429,7 +496,14 @@ function BuildRoomScreen.create(actions: Actions)
 				caption(card, key("built"), 5, 74, 141, 16).TextXAlignment = Enum.TextXAlignment.Center
 			end
 		end
-		caption(left, key(if draft then "pick_tile" else "pick_object"), 15, catalogBottom + shift, 316, 37)
+		caption(
+			left,
+			key(if draft then "pick_tile" else "pick_object"),
+			15,
+			if compact then COMPACT_HEIGHT - 39 else catalogBottom + shift,
+			316,
+			if compact then 34 else 37
+		)
 		local object = objectOf(selected)
 		local chosen = partOf(selected)
 		if highlight then
@@ -439,20 +513,27 @@ function BuildRoomScreen.create(actions: Actions)
 		if tag then
 			tag.Adornee = chosen
 			tag.Enabled = chosen ~= nil and not draft
-			local name = tag:FindFirstChildOfClass("TextLabel")
-			if name and object then
+			local name = tag:FindFirstChild("Name")
+			if name and name:IsA("TextLabel") and object then
 				name.Text = Text.get(Objects.byId[object.kind].nameKey)
 			end
 		end
-		right.Size = UDim2.fromOffset(300, 151)
 		right.Visible = draft ~= nil or object ~= nil
-		right.Size = UDim2.fromOffset(300, if draft and not draft.uid then 176 else 151)
+		left.Visible = not (compact and right.Visible)
+		-- Màn thấp: nút phụ xuống hàng riêng cho đủ to để chạm.
+		local rowExtra = if compact then 54 else 0
+		right.Size = UDim2.fromOffset(SIDE, (if draft and not draft.uid then 201 else 151) + rowExtra)
 		if draft then
 			caption(right, Text.get(Objects.byId[draft.kind].nameKey), 13, 8, 273, 34).TextColor3 = Color3.new(1, 1, 1)
 			hint = caption(right, key("pick_tile"), 13, 42, 273, 35)
-			local extra = if draft.uid then 0 else 25
+			local extra = if draft.uid then 0 else 50
 			if not draft.uid then
-				caption(right, key("build_materials"), 13, 74, 273, 24)
+				local need = {}
+				for id, count in Crafting.requirements(draft.kind, 1) do
+					table.insert(need, Text.get(Items.byId[id].nameKey) .. " ×" .. count)
+				end
+				table.sort(need)
+				caption(right, table.concat(need, " · "), 13, 78, 273, 52)
 			end
 			confirm = button(
 				right,
@@ -460,35 +541,53 @@ function BuildRoomScreen.create(actions: Actions)
 				key(if draft.uid then "confirm_move" else "confirm_build"),
 				12,
 				88 + extra,
-				167,
+				if compact then 276 else 167,
 				46,
 				submit,
 				"green"
 			)
-			button(right, "Rotate", key("rotate"), 187, 86 + extra, 101, 32, rotate)
-			button(right, "Cancel", key("cancel"), 187, 121 + extra, 101, 24, function()
+			local function cancel()
 				if not pending then
 					draft = nil
 					render()
 				end
-			end)
+			end
+			if compact then
+				button(right, "Rotate", key("rotate_touch"), 12, 142 + extra, 133, 46, rotate)
+				button(right, "Cancel", key("cancel"), 155, 142 + extra, 133, 46, cancel)
+			else
+				button(right, "Rotate", key("rotate"), 187, 86 + extra, 101, 32, rotate)
+				button(right, "Cancel", key("cancel"), 187, 121 + extra, 101, 24, cancel)
+			end
 		elseif object then
 			local def = Objects.byId[object.kind]
 			local name = Text.get(def.nameKey)
+			local upgradable = false -- có nút Nâng bên trái thì nút Di chuyển thu lại một nửa
 			if def.kind == "bed" then
 				local level = if room and room.stationLevels then room.stationLevels[object.kind] or 1 else 1
 				name = Text.get(Medical.beds[level].nameKey)
 				local nextTier = Medical.beds[level + 1]
 				if nextTier and nextTier.upgradeCost then
-					right.Size = UDim2.fromOffset(300, 224)
+					upgradable = true
+					right.Size = UDim2.fromOffset(SIDE, 224 + rowExtra)
 					local costs = {}
 					for _, entry in nextTier.upgradeCost do
 						table.insert(costs, Text.get(Items.byId[entry.id].nameKey) .. " ×" .. entry.count)
 					end
-					caption(right, table.concat(costs, " · "), 12, 120, 275, 90)
-					button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
-						Net.event("BedUpgrade"):FireServer()
-					end, "blue")
+					caption(right, table.concat(costs, " · "), 12, 120 + rowExtra, 275, 90)
+					button(
+						right,
+						"Upgrade",
+						Text.get("medical.bed.upgrade", { level = level + 1 }),
+						12,
+						70,
+						133,
+						45,
+						function()
+							Net.event("BedUpgrade"):FireServer()
+						end,
+						"blue"
+					)
 				end
 			end
 			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
@@ -499,17 +598,35 @@ function BuildRoomScreen.create(actions: Actions)
 			end
 			caption(right, name, 13, 8, 273, 46).TextColor3 = Color3.new(1, 1, 1)
 			if def.kind == "bench" and object.kind ~= "bench_upgrade" then
+				upgradable = true
 				button(right, "Upgrade", Text.get("craft.upgrade"), 12, 70, 133, 45, function()
 					actions.upgrade(object.uid)
 				end, "blue")
 			end
-			button(right, "Move", key("move"), 153, 70, 135, 45, function()
-				chooseDraft(object.kind, object.uid)
-			end)
+			button(
+				right,
+				"Move",
+				key("move"),
+				if upgradable then 153 else 12,
+				70,
+				if upgradable then 135 else 276,
+				45,
+				function()
+					chooseDraft(object.kind, object.uid)
+				end
+			)
+			if compact then
+				-- Danh mục đang ẩn sau khung này: bỏ chọn để quay lại.
+				button(right, "Back", key("back"), 12, 122, 276, 46, function()
+					selected = nil
+					render()
+				end)
+			end
 		end
 		if right.Visible then
 			shell(right, if draft then 28 else 44)
 		end
+		arrangePanels()
 		positionGhost()
 	end
 
@@ -537,8 +654,9 @@ function BuildRoomScreen.create(actions: Actions)
 		if not gui.Enabled or pending or UIState.anyOpenExcept({ "arrange" }) then
 			return
 		end
+		-- `point` tính từ góc màn hình; AbsolutePosition tính từ dưới thanh trên của Roblox, lệch đúng vị trí của gui.
 		local function over(panel: GuiObject): boolean
-			local p, s = panel.AbsolutePosition, panel.AbsoluteSize
+			local p, s = panel.AbsolutePosition - gui.AbsolutePosition, panel.AbsoluteSize
 			return panel.Visible and point.X >= p.X and point.X < p.X + s.X and point.Y >= p.Y and point.Y < p.Y + s.Y
 		end
 		if over(left) or over(right) then
@@ -588,7 +706,8 @@ function BuildRoomScreen.create(actions: Actions)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			handlePoint(Input:GetMouseLocation(), true)
 		elseif input.UserInputType == Enum.UserInputType.Touch then
-			handlePoint(Vector2.new(input.Position.X, input.Position.Y), true)
+			-- Vị trí chạm cùng hệ với AbsolutePosition: đổi về góc màn hình như chuột.
+			handlePoint(Vector2.new(input.Position.X, input.Position.Y) - gui.AbsolutePosition, true)
 		end
 	end)
 	Net.event("RoomBuildResult").OnClientEvent:Connect(function(message)
@@ -669,22 +788,33 @@ function BuildRoomScreen.create(actions: Actions)
 			newHighlight.Parent = folder
 			highlight = newHighlight
 			local newTag = Instance.new("BillboardGui")
+			newTag.AutoLocalize = false -- chữ đã dịch qua Text.get
 			newTag.Size = UDim2.fromOffset(178, 34)
-			newTag.StudsOffset = Vector3.new(0, 2.7, 0)
+			newTag.AlwaysOnTop = true
+			newTag.StudsOffsetWorldSpace = Vector3.new(0, 2.7, 0)
 			newTag.Parent = folder
 			tag = newTag
-			caption(newTag, "", 0, 0, 178, 34, true).TextXAlignment = Enum.TextXAlignment.Center
+			local plate = U.Frame(newTag, "Plate", 0, 0, 178, 34, T.Palette.ChassisBg, 6)
+			plate.BackgroundTransparency = 0.1
+			local name = caption(newTag, "", 8, 3, 162, 28, true)
+			name.Name = "Name"
+			name.ZIndex = 2
+			name.TextColor3 = T.Palette.TextLight
+			name.TextXAlignment = Enum.TextXAlignment.Center
 			sizeConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 			resize()
 			Run:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 20, function()
 				local extent = camera.ViewportSize
 				local aspect = extent.X / math.max(1, extent.Y)
 				local size = math.max(state.width, state.depth) * CELL
-				local distance = size * math.max(1, 1.5 / aspect)
-				local pose = CFrame.lookAt(origin + Vector3.new(0.80, 1.38, 1.12) * distance, origin)
+				-- Phòng nằm giữa phần màn không bị bảng che (viewFrom tới viewTo), lùi xa thêm khi phần đó hẹp.
+				local distance = size * math.max(1, 1.1 / ((viewTo - viewFrom) * aspect))
+				local offset = Vector3.new(0.80, 1.38, 1.12) * distance
+				local pose = CFrame.lookAt(origin + offset, origin)
+				local halfWidth = math.tan(math.rad(FIELD_OF_VIEW / 2)) * aspect * offset.Magnitude
 				camera.CameraType = Enum.CameraType.Scriptable
-				camera.FieldOfView = 41
-				camera.CFrame = pose - pose.RightVector * size * (if aspect >= 1.5 then 0.24 else 0.08)
+				camera.FieldOfView = FIELD_OF_VIEW
+				camera.CFrame = pose - pose.RightVector * halfWidth * (viewFrom + viewTo - 1)
 				camera.Focus = CFrame.new(origin)
 			end)
 			gui.Enabled = true

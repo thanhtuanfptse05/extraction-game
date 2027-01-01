@@ -20,11 +20,17 @@ local strings: { [string]: { en: string, vi: string, context: string? } } = {
 	["buildroom.confirm_build"] = { en = "Confirm build", vi = "Xác nhận dựng" },
 	["buildroom.move"] = { en = "Move", vi = "Di chuyển" },
 	["buildroom.rotate"] = { en = "R · Rotate", vi = "R · Xoay" },
-	["buildroom.cancel"] = { en = "Cancel", vi = "Hủy" },
-	["buildroom.build_materials"] = {
-		en = "Scrap metal, bolts, duct tape and wood",
-		vi = "Sắt vụn, bu lông, băng keo và gỗ",
+	["buildroom.rotate_touch"] = {
+		en = "Rotate",
+		vi = "Xoay",
+		context = "Nút xoay món khi xây dựng trên máy cảm ứng, không kèm phím",
 	},
+	["buildroom.back"] = {
+		en = "Back to structures",
+		vi = "Về danh mục",
+		context = "Nút bỏ chọn món, quay lại danh mục công trình trên điện thoại",
+	},
+	["buildroom.cancel"] = { en = "Cancel", vi = "Hủy" },
 	-- Thẻ phòng và hộp xác nhận nâng phòng (UI/RoomUpgradeCard).
 	["buildroom.room"] = { en = "Private room", vi = "Phòng riêng" },
 	["buildroom.tier"] = {

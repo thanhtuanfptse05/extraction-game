@@ -41,6 +41,9 @@ function ProgressionController:Start()
 		end
 	end
 
+	UIState.onYield(function()
+		setOpen(false)
+	end)
 	screen.onClose(function()
 		setOpen(false)
 	end)
