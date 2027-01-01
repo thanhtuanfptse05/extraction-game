@@ -220,7 +220,7 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 	closeHit.Text = ""
 	closeHit.BackgroundTransparency = 1
 	closeHit.AnchorPoint = Vector2.new(1, 0.5)
-	closeHit.Position = UDim2.new(1, 0, 0.5, 0)
+	closeHit.Position = UDim2.fromScale(1, 0.5)
 	closeHit.Size = UDim2.fromOffset(76, 72)
 	closeHit.ZIndex = 20
 	closeHit.Parent = header
