@@ -57,6 +57,19 @@ Trước khi làm **bất kỳ UI hay model nào**, làm bản thiết kế demo
 - PR của UI hay model phải so với bản thiết kế hoặc bản phân tích đã duyệt (ghi link trong PR).
 - Ngoại lệ duy nhất: khối xám tạm trong bản chơi thử map xám (Part trơn, không màu, không chi tiết) không cần bản thiết kế.
 
+## Luật bắt buộc: map làm trên bản 2D trước (Tuán đặt 01/01/2027)
+
+Mọi place có một bản 2D đúng từng stud. Bố cục được đo, sửa và duyệt trên bản 2D, rồi mới đưa sang Studio. Công cụ và cách đo: `tools/ban-2d/README.md`; dữ liệu từng place: `docs/design/map-moi/ban-2d/`; phiếu GD5-BAN-2D.
+
+1. Ghi khu này để làm gì, cho ai, ở lại bao lâu.
+2. Mở bản 2D hiện tại, chạy phân tích, liệt kê vấn đề kèm số.
+3. Vẽ hai phương án khác nhau thật, đo bằng cùng bộ phép đo.
+4. Tuán duyệt một phương án trên bản 2D.
+5. Đưa sang Studio, đọc lại và so với bản 2D, cho nhân vật đi thử.
+6. Chơi thử thật, lấy số thật sửa lại giả định của mô phỏng.
+
+Ngưỡng chưa được Tuán chốt thì chỉ ghi số đo, không kết luận tốt xấu. Kết quả mô phỏng luôn kèm giả định. Ai sửa tay trong Studio thì báo chỗ lệch để Tuán chọn giữ bản nào, không tự ghi đè.
+
 ## Quy trình model theo nhóm (Tuán chốt 18/12/2026)
 
 Tuán gửi một ảnh mẫu và yêu cầu; bên đang làm theo skill `roblox-3d-modeling`.

@@ -4,7 +4,8 @@
 - **Người làm:** Claude (luồng Thiết kế map)
 - **Nhánh:** `claude/project-thread-fesw5a`
 - **Bản thiết kế:** [bản mẫu màn phân tích](../design/map-moi/ban-2d/ban-mau-dong-nguoi.png) · [ba lớp xem](../design/map-moi/ban-2d/ban-mau-ba-lop.png)
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt đợt 1 và 2 (Tuán chọn “Duyệt, làm liền đợt 1 và 2”, 22:57 ngày 01/01/2027). Hai đợt đã làm xong, chờ Tuán xem. Đợt 3 và 4 chưa duyệt.
+- **Kết quả:** [báo cáo đợt 2](../design/map-moi/ban-2d/bao-cao-dot-2.md) · [cách dùng và cách đo](../../tools/ban-2d/README.md)
 
 > Lời Tuán 01/01/2027: “tất cả place game mà ta làm thì sẽ đều có bản 2D 1v1 cùng kích thước stud [...] phân tích, nghiên cứu để điều chỉnh bản 2D trước để xắp xếp, bố cục nó 1 các hiệu quả trước rồi sau đó mới đối chiều sang studio game. thì nó phải phân tích 1 cách rất khoa học, chặt chẽ, tự nhiên phù hợp để nhằm tăng trải nghiệm người dùng và bố cục của map.”
 
@@ -67,7 +68,7 @@ Ai sửa tay trong Studio thì bước So sẽ thấy. Lúc đó Tuán chọn gi
 5. Đưa sang Studio, đối chiếu, đi thử.
 6. Chơi thử thật, lấy số thật sửa lại giả định của mô phỏng.
 
-Khi phiếu được duyệt, thêm quy trình này vào `AGENTS.md` để Claude và Codex cùng theo.
+Quy trình này đã thêm vào `AGENTS.md` để Claude và Codex cùng theo.
 
 ### Chia đợt
 
@@ -88,6 +89,8 @@ Sau mỗi đợt dừng cho Tuán xem.
 - Bản 2D không trả lời được: camera lúc ngẩng cúi, ánh sáng, tốc độ khung hình, độ vui. Các phần này vẫn phải thử trong Studio và chơi thật. Mặt đất hai map hiện phẳng một tầng nên 2D đủ dùng cho bố cục; map có nhiều tầng sau này cần mỗi tầng một lớp.
 
 ## Đã thử trước trên Hồ Marlow
+
+> Số trong mục này là bản thử lúc viết phiếu, nay thay bằng [báo cáo đợt 2](../design/map-moi/ban-2d/bao-cao-dot-2.md). Riêng hai số về cầu (47% và 26%) **sai**: lúc đó chỉ đếm một vệt hẹp trên mặt cầu. Số đúng là 55% và 48%.
 
 Hai ảnh mẫu vẽ từ dữ liệu dựng map trong repo (`tools/map-rework`), chưa so với bản đang mở trong Studio. Đường đi tính trên lưới 4 stud, độ lộ lấy mẫu mỗi 12 stud, 96 hướng, tầm tối đa 300 stud.
 
@@ -110,9 +113,11 @@ Không đụng `src/` và `assets/maps/`.
 
 ## Cách xem (Tuán tự làm)
 
-1. Bây giờ: mở hai ảnh ở đầu phiếu, xem kiểu hiển thị và các lớp có đúng ý chưa.
-2. Sau đợt 1: mở tệp HTML của bàn, chọn từng place, đo thử một công trình rồi đo đúng công trình đó trong Studio. Hai số phải khớp.
-3. Bấm “So với Studio”, xem danh sách lệch.
+1. Mở `Ban-quy-hoach-2D.html` bằng Chrome hoặc Edge, bấm **Phân tích**. Cột phải hiện số đo và danh sách vấn đề.
+2. Bấm một dòng cảnh báo: bản vẽ nhảy tới đúng chỗ. Thử các lớp Dòng người, Độ lộ, Bề rộng lối, Đất thừa.
+3. Kéo một công trình của Cửa Hầm: khoảng một giây sau các số đo lại. Hoàn tác thì số về như cũ.
+4. Bấm **Hồ Marlow** ở trên cùng. Chọn **Đo**, đo một công trình rồi đo đúng công trình đó trong Studio. Hai số phải khớp.
+5. Cuộn xuống **So với Studio**, xem danh sách lệch.
 
 ## Giả thuyết cần thử
 
@@ -121,12 +126,12 @@ Không đụng `src/` và `assets/maps/`.
 
 ## Tiêu chí đạt
 
-- [ ] Cả hai place có bản 2D, lấy 20 món ngẫu nhiên mỗi place đo lại trong Studio, lệch không quá 0,1 stud
-- [ ] Cố ý dời, xoay, xóa một món trên bản sao Studio thì bước So phát hiện đủ cả ba
-- [ ] Mỗi phép đo có bài kiểm với một mặt bằng nhỏ tính tay được
-- [ ] Mỗi cảnh báo bấm vào được, có số đo, có ngưỡng và ghi ngưỡng từ đâu
-- [ ] Kết quả mô phỏng chạy lại ra đúng như cũ và luôn kèm giả định
-- [ ] Bản lưu cũ của bàn Cửa Hầm vẫn nhập được
+- [ ] Cả hai place có bản 2D, lấy 20 món ngẫu nhiên mỗi place đo lại trong Studio, lệch không quá 0,1 stud. *Đã so toàn bộ món với tệp place tải về: Hồ Marlow 7.817/7.817, Cửa Hầm 281/282 (Trạm rửa giày lệch 0,14). Còn phải đo trong Studio đang mở.*
+- [x] Cố ý dời, xoay, xóa một món trên bản sao Studio thì bước So phát hiện đủ cả ba (làm trên bản sao tệp place của cả hai place)
+- [x] Mỗi phép đo có bài kiểm với một mặt bằng nhỏ tính tay được
+- [x] Mỗi cảnh báo bấm vào được, có số đo, có ngưỡng và ghi ngưỡng từ đâu
+- [x] Kết quả mô phỏng chạy lại ra đúng như cũ và luôn kèm giả định
+- [x] Bản lưu cũ của bàn Cửa Hầm vẫn nhập được
 - [ ] CI xanh
 
 ## Nguồn

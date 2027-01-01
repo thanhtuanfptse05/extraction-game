@@ -12,7 +12,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 |---|---|---|---|
 | Nhận lỗi và sửa cơ chế khi Tuán chơi thử (PR 197 đã vào `main` và đã lên game Dev; đang chờ lỗi mới) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 | Ghế giao dịch ở quán rượu và các chỗ tương tác thiếu cơ chế ([phiếu](demos/GD4-ghe-giao-dich.md), D-181): thử hai người trong Studio đã đạt. Cùng nhánh: rà lại phòng riêng (bảng thang máy, Xây dựng, giường, giá treo), đã kiểm trong Studio trên máy tính và điện thoại giả lập; bảng chế trên điện thoại dựng theo [bản vẽ](design/GD4/GD4-che-tao-dien-thoai.png) Tuán duyệt 01/01/2027 21:20 ("Duyệt, làm luôn"). PR 199 chờ Tuán merge | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
-| Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), chờ Tuán duyệt, chưa làm gì ngoài phiếu và ảnh mẫu) | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
+| Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), PR 201): đợt 1 và 2 đã xong, chờ Tuán xem [báo cáo](design/map-moi/ban-2d/bao-cao-dot-2.md). Còn lại: đo trong Studio đang mở; đợt 3 và 4 chưa duyệt | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
 - Phiên Claude ngày 01/01 đã rà soát và đồng bộ tài liệu: [kết quả rà soát](soat-du-an-2027-01-01.md). Nhật ký quyết định có thêm D-139 đến D-182; sổ CX đã đóng.
@@ -25,6 +25,8 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 
 | Mức | Lỗi |
 |---|---|
+| P2 (đề xuất) | Căn cứ Cửa Hầm: tường hai buồng thang ở hai đầu hầm (x = ±190, z −74 đến −51) không có va chạm ở tầng trệt, người chơi đi xuyên ra khoảng trống sau núi. Tra từ tệp place bản 153, chưa đi thử trong Studio. Tái hiện: vào tầng trệt buồng thang, đi thẳng vào tường đầu hồi. |
+| P3 | Căn cứ: Trạm rửa giày lệch 0,14 stud về phía bắc so với bản quy hoạch. |
 | P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
 | P3 | Chế độ Xây dựng, phòng bậc 5, cửa sổ 1100 × 600: bảng món đang chọn che 2 ô ở góc dưới phải (1280 × 720 thì không). |
 | P2 | Cây kỹ năng trên điện thoại: cả bảng thu còn một nửa, chữ cao 6 đến 8 điểm. Cần bản vẽ bố cục điện thoại riêng như bảng chế (D-182). |
