@@ -45,6 +45,16 @@ Npcs.faceYaw = {
 	event = 180,
 } :: { [string]: number }
 
+-- Phím F ở NPC có thuộc tính TalkRange (Util/NpcTalk). Mọi số là TẠM.
+Npcs.talk = {
+	maxRange = 30, -- stud, TalkRange lớn hơn thì coi như đặt sai
+	slack = 3, -- stud server cộng thêm cho lệch mạng
+	frontCos = 0.17, -- phải đứng trước mặt NPC, lệch tối đa khoảng 80 độ sang mỗi bên
+	lookAngle = 20, -- độ giữa hướng camera và NPC
+	lookSlack = 6, -- độ được lệch thêm khi F đang hiện
+	checkEvery = 0.1, -- giây
+}
+
 Npcs.standHeight = 2.7 -- stud từ mặt đất tới tâm khối NPC, dùng khi không dò được mặt đất
 Npcs.groundProbe = 12 -- stud dò xuống tìm mặt đất
 Npcs.animateDistance = 70 -- stud, xa hơn thì đứng yên cho nhẹ máy

@@ -13,11 +13,13 @@ Mỗi NPC ở căn cứ là một người nhìn ra nghề, có động tác đ�
 - 11 model, mỗi người tối đa 9.000 tam giác thân và 7.000 tam giác viền, một ảnh màu 1024, tách 6 phần để cử động.
 - Động tác đứng riêng cho từng người; NPC khởi đầu giơ tay vẫy khi có người trong 14 stud.
 - Tải 11 model lên Roblox. Phần đặt người vào căn cứ viết sẵn nhưng để tắt (`Config/Npcs.enabled`), vì Tuán còn thiết kế và chọn vị trí: “chỉ mới tải NPC lên thôi, về sau còn phải thiết kế, chọn vị trí cho chúng nữa” (01/01/2027, 22:19).
+- Chỗ đứng theo [bảng vị trí](../design/GD4/npc-vi-tri.jpg), cách 1 (Tuán chọn trên thẻ 02/01/2027, D-195): dời bốn quầy chợ, đặt 11 NPC, bục dưới chân và vùng chặn khách bằng `tools/base16/npc.luau`.
+- Phím F chỉ hiện khi đứng trước quầy, trong 14 stud (TẠM) và nhìn vào NPC (D-196). Server kiểm cùng khoảng.
 
 ## Không làm trong task này
-- Chọn vị trí, hướng đứng và chỗ bày quanh từng NPC; cấp quyền dùng model cho game Dev. Hai việc này làm ở bước sau.
-- Chức năng của NPC sự kiện (GĐ8), đồ theo mùa, lời thoại, tên riêng, giọng nói.
-- Va chạm với NPC: vẫn đi xuyên được như trước.
+- Cấp quyền dùng model cho game Dev, chạy công cụ đặt NPC trên place căn cứ và bật `Config/Npcs.enabled`. Ba việc này làm ở bước sau, cùng lần thử Studio.
+- Chức năng của NPC sự kiện (GĐ8): NPC đứng đúng chỗ nhưng chưa có phím F.
+- Đồ theo mùa, lời thoại, tên riêng, giọng nói.
 - Lính địch trong trận.
 
 ## File sẽ sửa
@@ -25,7 +27,9 @@ Mỗi NPC ở căn cứ là một người nhìn ra nghề, có động tác đ�
 - `src/Shared/Config/Npcs.luau`, `src/Shared/Util/NpcIdle.luau`, `src/Shared/Models/NpcParts.luau`, `src/Shared/Models/NpcIds.luau`
 - `src/Server/Services/NpcModelService.luau`, `src/Client/Controllers/NpcController.luau`
 - `src/Server/Services/BaseMapService.luau`, `src/Shared/Contracts/BaseMarkers.luau` (thêm thuộc tính hướng mặt)
-- `tests/NpcIdle.spec.luau`, tài liệu thiết kế
+- `src/Shared/Util/NpcTalk.luau`, `src/Client/Controllers/NpcTalkController.luau`, khoảng bấm trong `ShopService`, `MedicalService`, `StarterService`, `TradeService`
+- `tools/base16/npc_places.luau`, `tools/base16/npc.luau`, `tools/base16/build.luau`
+- `tests/NpcIdle.spec.luau`, `tests/NpcTalk.spec.luau`, tài liệu thiết kế
 
 ## Cách xem (Tuán tự làm)
 1. Xem ảnh và ảnh động trong PR, so với bảng đã duyệt.
@@ -41,5 +45,7 @@ Người chơi mới tìm đúng quầy bằng cách nhìn người, chưa cần
 - [ ] Không NPC nào quay lưng ra lối đi, lún xuống đất hay lơ lửng
 - [ ] Động tác không giật, đồ cầm không rời tay
 - [ ] Điện thoại không tụt khung hình rõ rệt ở chợ
+- [ ] Không đi vào được bên trong quầy; đứng sau hay ngang quầy thì không hiện F
+- [ ] Nhìn vào NPC từ trước quầy thì hiện F, quay đi thì F tắt, không chớp
 - [ ] Output Studio không có dòng đỏ
 - [ ] CI xanh
