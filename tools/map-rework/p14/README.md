@@ -1,6 +1,6 @@
 # Dựng điểm mẫu P14 (Xưởng máy) theo bố cục mới
 
-Thuộc việc tân trang map Hồ Marlow theo bộ phong cách `faceted-clay-daylight@0.2.0`. Bố cục P14 đã được chủ dự án duyệt ngày 25/12/2026 để dựng thử trong place Map Test 1 (chưa publish).
+Thuộc việc tân trang map Hồ Marlow theo bộ phong cách `faceted-clay-daylight@0.2.0`. Bố cục P14 đã được chủ dự án duyệt ngày 25/12/2026 để dựng thử trong place Marlow Lake (chưa publish).
 
 - `p14-bo-cuc-moi.json`: bố cục đã duyệt. 190 món của bộ kit (tên, x, z, rot, y, khu) và 66 chỗ đặt (hòm, lính) làm sức chứa; lớp game đặt lại sau khi cả map sửa xong.
 - `p14_emit.py`: sinh `p14_build.luau` từ bố cục và `p14_body.luau.in`. Chạy: `python3 p14_emit.py p14-bo-cuc-moi.json p14_build.luau`.
@@ -8,7 +8,7 @@ Thuộc việc tân trang map Hồ Marlow theo bộ phong cách `faceted-clay-da
 
 ## Cách dùng trong Studio
 
-Script chỉ chạy ở place Map Test 1 (kiểm PlaceId) và cần `ServerStorage.KitMap` cùng `Workspace.Map08`.
+Script chỉ chạy ở place Marlow Lake (kiểm PlaceId) và cần `ServerStorage.KitMap` cùng `Workspace.Map08`.
 
 1. `MODE = "survey"`: chỉ đọc. In món còn thiếu trong KitMap, độ cao nền, các hình cũ của P14, số khối va chạm cũ theo thuộc tính `Asset`.
 2. Điền `KEEP_ASSET` (khối va chạm cũ được giữ: đường, đất, nước, đá biên) và `TREE_ASSET` (khối va chạm của cây) theo kết quả bước 1.

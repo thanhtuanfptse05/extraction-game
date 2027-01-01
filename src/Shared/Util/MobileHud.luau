@@ -36,6 +36,8 @@ function M.board(w: number, h: number): Board
 			then { 124, 84, 48, 44, 44, 28 }
 			elseif compact then { 141, 84, 70, 44, 64, 28 }
 			else { 62, 84, 116, 44, 110, 28 },
+		-- Cạnh ô nhiệm vụ, chỉ hiện ở căn cứ (D-193).
+		skills = { if w < 610 then 176 elseif compact then 204 else 148, 84, 46, 46, 36 },
 		map = if compact then { w - 36, 32, 60, 60, 56 } else { w - 41, 38, 72, 72, 68 },
 		inspect = { w - 108, 26, 46, 46, 36 },
 		ping = { w - 164, 26, 46, 46, 36 },
@@ -88,6 +90,24 @@ function M.blocked(b: Board, state: Layout, k: string, a: Button): string?
 	end
 	return nil
 end
+-- Chỗ cho nút mẫu cũ chưa có: chỗ mặc định, vướng thì ô trống gần đó nhất.
+local function vacant(b: Board, state: Layout, id: string): Button?
+	local a = b.defaults[id]
+	if not M.blocked(b, state, id, a) then
+		return a
+	end
+	local best: Button?, near = nil, math.huge
+	for x = C.grid, b.w, C.grid do
+		for y = C.grid, b.h, C.grid do
+			local d = (x - a.x) ^ 2 + (y - a.y) ^ 2
+			local spot = { x = x, y = y, size = 100, fade = 0 }
+			if d < near and not M.blocked(b, state, id, spot) then
+				best, near = spot, d
+			end
+		end
+	end
+	return best
+end
 local function num(x: any, lo: number, hi: number): boolean
 	return type(x) == "number" and x >= lo and x <= hi
 end
@@ -107,6 +127,9 @@ function M.clean(raw: any): { Profile }
 		local valid = true
 		for _, id in C.ids do
 			local a = p.buttons[id]
+			if a == nil and table.find(C.added, id) then
+				a = vacant(b, state, id)
+			end
 			if
 				type(a) ~= "table"
 				or not num(a.x, 0, b.w)

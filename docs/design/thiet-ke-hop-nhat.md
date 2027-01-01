@@ -244,7 +244,7 @@ Bản này gom mọi luật đã chốt của game, từ D-001 đến D-173 tron
 
 ### Vào trận
 
-- Vào trận từ khu xuất phát của căn cứ: một bãi xe địa hình đứng đợi, phong cách tận thế, sinh tồn. Tới nơi bấm nút thì hiện bảng điều khiển (D-013). Ở game Dev, nút Đi raid đưa sang place Map Test 1 với map Hồ Marlow mới, map08_new (D-146).
+- Vào trận từ khu xuất phát của căn cứ: một bãi xe địa hình đứng đợi, phong cách tận thế, sinh tồn. Tới nơi bấm nút thì hiện bảng điều khiển (D-013). Ở game Dev, nút Đi raid đưa sang place Marlow Lake với map Hồ Marlow mới, map08_new (D-146).
 - Chọn map, mức độ và chế độ (PvE hoặc PvP) trong bảng điều khiển; chơi một mình cũng qua đúng bảng này (D-002, D-003, D-013).
 - Có bước sẵn sàng, hiển thị trong bảng điều khiển (D-013).
 - Một thành viên không đủ điều kiện của map (mục 9) thì cả tổ đội không được vào (D-013).
@@ -362,7 +362,7 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 - Có một số vật phẩm cho kinh nghiệm, ví dụ sách kinh nghiệm. Sách kinh nghiệm là vật phẩm như mọi vật phẩm khác: có thể mua, nhận hoặc được thưởng (D-017). Sách có 3 bậc, chỉ dùng ở căn cứ, dùng tức thì; chết thì mất, cất được vào ô an toàn (D-151).
 - Đồ tăng tốc (bán bằng Robux) là món tăng kinh nghiệm nhận được trong một khoảng thời gian; mức tăng và thời gian chưa có con số (D-028, D-050).
 - Chết thì kinh nghiệm kiếm được trong trận vẫn giữ (D-017).
-- Lên cấp thì có điểm kỹ năng, người chơi tự cộng vào cây kỹ năng. Điểm không đủ để mở hết cây nên người chơi phải chọn hướng; điểm đã cộng thì rút ra cộng lại được (D-017); việc cộng lại làm ở căn cứ và tốn tiền trong game, phí tạm 200 tiền mỗi điểm (D-151).
+- Lên cấp thì có điểm kỹ năng, người chơi tự cộng vào cây kỹ năng. Điểm không đủ để mở hết cây nên người chơi phải chọn hướng; điểm đã cộng thì rút ra cộng lại được (D-017); việc cộng lại làm ở căn cứ và tốn tiền trong game, phí tạm 200 tiền mỗi điểm (D-151). Cây kỹ năng chỉ mở và cộng điểm ở căn cứ: phím K trên máy tính, nút tròn cạnh ô nhiệm vụ trên điện thoại, nút có số điểm chưa cộng (D-193).
 - Cây kỹ năng tác động tới nhiều yếu tố và chỉ số nhưng chỉ tăng vừa đủ, không gây cảm giác quá mạnh. Chỉ số từ cây kỹ năng giữ nguyên trong PvP (D-017, D-024). Cây chia 3 nhánh: Chiến đấu, Sinh tồn và Cơ động, Lục đồ và Kinh tế. Hiện mới có khung; nội dung cây làm sau (D-017, D-151).
 - Cấp độ người chơi không làm điều kiện cho việc gì. Có cấp độ tối đa; con số đó là thông số tạm (D-017, D-053).
 - Kỹ năng không bị tụt, không bị mất. Tiến trình giữ mãi, không đặt lại (D-017). Không bao giờ xóa kho đồ và cấp độ của người chơi (D-029).

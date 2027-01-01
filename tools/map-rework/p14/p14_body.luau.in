@@ -1,7 +1,7 @@
 local ServerStorage = game:GetService("ServerStorage")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 
-assert(PLACES[game.PlaceId], "Sai place: script nay chi chay trong Map Test 1, khong chay trong Map1 hay map goc")
+assert(PLACES[game.PlaceId], "Sai place: script nay chi chay trong Marlow Lake, khong chay trong Map1 hay map goc")
 local map = workspace:FindFirstChild("Map08")
 assert(map, "Khong thay Workspace.Map08")
 local kit = ServerStorage:FindFirstChild("KitMap")

@@ -2,7 +2,7 @@
 
 python3 -I anh_troi.py <thư mục ra> [--diem 1024]
 Màu ở đây không phải màu thấy trong game: không khí và chỉnh màu của map đổi màu ảnh trời. Bảng MOC đã pha ngược để trong game
-ra đúng xanh của ảnh trời cũ (#229BEC trên cao, #A6D1E7 gần chân trời), theo số đo ở Map Test 1. Đổi Atmosphere hay
+ra đúng xanh của ảnh trời cũ (#229BEC trên cao, #A6D1E7 gần chân trời), theo số đo ở Marlow Lake. Đổi Atmosphere hay
 ColorCorrection thì phải đo và pha lại. Dưới chân trời giữ màu chân trời.
 """
 import os
