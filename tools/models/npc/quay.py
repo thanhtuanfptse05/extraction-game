@@ -47,7 +47,8 @@ if __name__ == "__main__":
                 s.render.filepath = os.path.join(a.ra, f"{ma}-{ten}.png")
                 bpy.ops.render.render(write_still=True)
             continue
-        s.render.resolution_x, s.render.resolution_y, s.cycles.samples = 300, 380, 6
+        s.render.resolution_x, s.render.resolution_y, s.cycles.samples = 240, 304, 4
+        s.render.use_persistent_data = True
         s.render.film_transparent = False
         chup.nhin(c, d, 24, 16.5)
         goc0 = {o.name[5:]: o.matrix_basis.copy() for o in bpy.data.objects if o.name.startswith("Khop_")}

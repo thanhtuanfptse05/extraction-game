@@ -119,7 +119,7 @@ Npcs.idle = {
 	},
 	-- Sự kiện: nâng hộp quà lên mời. Tay cầm gậy giữ yên vì gậy chống xuống đất.
 	n11 = {
-		{ joint = "TayT", axis = "x", deg = 14, hold = true, on = 1.5, off = 2.4 },
+		{ joint = "TayT", axis = "x", deg = 6, hold = true, on = 1.5, off = 2.4 },
 		{ joint = "CangT", axis = "z", deg = 5, period = 0.5, on = 1.1, off = 2.8, delay = 0.2 },
 		{ joint = "Dau", axis = "z", deg = 8, hold = true, on = 1.5, off = 2.4 },
 	},
