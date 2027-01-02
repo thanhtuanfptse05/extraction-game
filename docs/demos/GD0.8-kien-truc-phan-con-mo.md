@@ -146,15 +146,17 @@ Bỏ qua: việc thuần kỹ thuật. Riêng phần D cần số thật từ bu
 
 ## Tiêu chí đạt
 
-- [ ] Trạng thái xấu, thuốc tăng lực, hồi máu dần chỉ được ghi trong `EffectService`; mục 9 của kiểm toán bằng 0.
-- [ ] Sáu chỗ tự nhân chỉ số chuyển sang `CharStats`; test so với phép nhân cũ lệch 0.
-- [ ] Bốn máy trạng thái mới có bảng mũi tên, đổi qua `Fsm.change`, phát `StateChanged`; dòng "chưa có" trong mục 3.4 của `docs/kien-truc.md` không còn.
-- [ ] Máy bị đặt tốc độ chạy gấp đôi bị trạm soát bắt trong 1 giây; người chơi bình thường chạy, lăn, bị hất, đi thang máy 10 phút không bị bắt lần nào.
-- [ ] `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`; bãi tập chơi như cũ.
-- [ ] Máy kiểm hồ sơ bắt được lần ghi qua biến trung gian (có bài test cố tình vi phạm).
-- [ ] Toàn bộ test cũ vẫn đạt, không xóa hay tắt bài nào.
-- [ ] Output Studio không có dòng đỏ do code game, ở cả hai place.
-- [ ] CI xanh.
+Trạng thái lúc 21:00 ngày 02/01/2027: code cả 6 phần đã xong, lượt chạy thử Studio chưa làm.
+
+- [x] Trạng thái xấu, thuốc tăng lực, hồi máu dần chỉ được ghi trong `EffectService`; mục này của kiểm toán bằng 0.
+- [x] Sáu chỗ tự nhân chỉ số chuyển sang `CharStats`; test so với phép nhân cũ. Năm hàm lệch đúng 0; giá thể lực của cú lăn lệch 3,55e-15 ở 4 trên 36 tổ hợp (thứ tự nhân khác), test đặt ngưỡng 1e-12.
+- [x] Bốn máy trạng thái mới có bảng mũi tên, đổi qua `Fsm.change`, phát `StateChanged`; dòng "chưa có" trong mục 3.4 của `docs/kien-truc.md` không còn.
+- [ ] Máy bị đặt tốc độ chạy gấp đôi bị trạm soát bắt trong 1 giây; người chơi bình thường chạy, lăn, bị hất, đi thang máy 10 phút không bị bắt lần nào. (Luật thuần: bài test đạt. Trong Studio: chưa chạy.)
+- [ ] `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`; bãi tập chơi như cũ. (Phần đọc mã: bài test đạt. Chơi ở bãi tập trong Studio: chưa chạy.)
+- [x] Máy kiểm hồ sơ bắt được lần ghi qua biến trung gian (có bài test cố tình vi phạm).
+- [x] Toàn bộ test cũ vẫn đạt, không xóa hay tắt bài nào (1141 bài lúc bắt đầu, nay 1183).
+- [ ] Output Studio không có dòng đỏ do code game, ở cả hai place. (Chưa chạy.)
+- [x] CI xanh (6/6 ở commit `1acfd687`).
 
 ## Câu hỏi cho Tuán (đã trả lời 02/01/2027: chọn A)
 
