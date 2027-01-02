@@ -24,3 +24,15 @@ Codex làm trên nhánh riêng `codex/tiep-quan-gd5-marlow-2`. Bài map 63f6, ki
 ## Dựng lại trên nền bản 10
 
 Chạy `python tools/marlow2/dia_hinh.py` tại gốc worktree với bản 2D cùng cấp trong Ban-2D/Ho-Marlow-2-Dia-hinh. Gọi hàm trong `tools/marlow2/dia_hinh.luau` ở Edit theo từng gói trong build/marlow2/dh. Gói objects trước, kế đến road00–road17, roadJunction, marks, hills chia theo thứ tự tối đa 7 gò một lần với tên hill00–hill12, rồi seams. Hàm chặn chạy chồng lên bản 15. Chỉ chuyển trạng thái sang Ready sau khi đã kiểm mặt, số vật, di chuyển và gỡ dụng cụ thử.
+
+## Chỉnh màu sau khi xem bản 15
+
+Tuán chỉ định “nối hoặc vẽ lại cả màu sắc xung quanh nữa, các khối cao thì màu nó đậm dần từ nền lên mà ?”. **Đã duyệt** tiếp tục hoàn thiện màu trên địa hình 04R. Giữ nguyên toàn bộ khối va chạm, vị trí và chiều cao đã thử. So chân gò với cỏ thật của ô nền, kiểm độ đậm từ dưới lên và vùng chuyển ở lề, chỉ lưu place 78227367823729.
+
+### Bản 16 · Lưu Team Create, chưa Publish
+
+Lấy mẫu năm điểm trên từng cung chân gò từ đúng tam giác nền trong nen.npz. Dùng bảng màu cỏ và thông của map. Từ chân lên đỉnh có năm mức đậm dần. Tô phần lề theo cỏ, đất hoặc sân tiếp giáp. Không thêm khối, không đổi ánh sáng, vật liệu, vị trí hay va chạm.
+
+- 87 gò, 10.440 mặt gò và 9.229 mặt lề khớp màu xuất ra. Cả 1.044 hướng đều giảm độ sáng theo độ cao khi kiểm giá trị RGB. Màu nhìn thấy còn chịu tác động của nắng và bóng cây.
+- Đã so ảnh G49, G50 và lề cầu Bắc. [Kéo để so sánh trên máy Tuán](../../build/marlow2/dh/Mau-go.html). Kết quả đo lại ở Edit khớp bản 15, gồm 20.113 điểm trên tim đường và 87 đỉnh. Chỉ đổi màu nên không chạy lại Play. Lune 991/991, Selene, StyLua và kiểm kiểu hai công cụ đạt. Không phát sinh rbxl.
+- Dựng lại bằng `python tools/marlow2/mau_dia_hinh.py` sau khi đã xuất hình. Truyền các gói hill và road trong build/marlow2/dh/color vào hàm trong `tools/marlow2/mau_dia_hinh.luau`. Kiểm trước với apply=false, tô bằng apply=true và so lại bằng apply=false. Chỉ dùng cho lớp Relief04R trên Marlow Lake 2.
