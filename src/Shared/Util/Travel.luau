@@ -26,7 +26,7 @@ local function idsOf(config: Config, placeId: number): PlaceRole.Ids?
 		return nil
 	end
 	for _, ids in { config.dev, config.main } do
-		if ids.base == placeId or PlaceRole.isRaid(ids, placeId) then
+		if ids.base == placeId or ids.raid == placeId then
 			return ids
 		end
 	end
@@ -35,15 +35,10 @@ end
 
 -- PlaceId của place có vai `role` trong cùng game với place đang chạy. nil: chưa có (số 0) hay
 -- place đang chạy không có trong Config. Không bao giờ trả về place của game kia (Dev sang chính).
-function Travel.targetOf(config: Config, placeId: number, role: PlaceRole.Role, map: string?): number?
+function Travel.targetOf(config: Config, placeId: number, role: PlaceRole.Role): number?
 	local ids = idsOf(config, placeId)
 	if ids == nil then
 		return nil
-	end
-	-- Với vé trận, thiếu đích phải báo lỗi trước khi khóa hồ sơ, không tự sang map mặc định.
-	if role == "raid" and map ~= nil then
-		local id = if ids.raidByMap then ids.raidByMap[map] else nil
-		return if id and id > 0 then id else nil
 	end
 	local target = if role == "base" then ids.base elseif role == "raid" then ids.raid else 0
 	return if target ~= 0 then target else nil
@@ -51,7 +46,7 @@ end
 
 -- Đang chạy ở game Dev (hoặc Studio): map chỉ có ở game Dev (map thử, phiếu GĐ3.3) hiện trong bảng điều khiển.
 function Travel.isDev(config: Config, placeId: number, isStudio: boolean): boolean
-	return isStudio or (placeId ~= 0 and (config.dev.base == placeId or PlaceRole.isRaid(config.dev, placeId)))
+	return isStudio or (placeId ~= 0 and (config.dev.base == placeId or config.dev.raid == placeId))
 end
 
 -- Có chuyển place được không: place đang chạy có trong Config, game đó đủ hai place,

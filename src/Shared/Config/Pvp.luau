@@ -10,8 +10,7 @@ PvpConfig.queuePollInterval = 1.0 -- giây giữa hai nhịp quét hàng chờ (
 PvpConfig.defaultMaxSquads = 4 -- số tổ đội tối đa một trận PvP nếu map chưa đặt riêng (TẠM)
 PvpConfig.maxSquadsByMap = table.freeze({
 	map08 = 4, -- Hồ Marlow (TẠM)
-	map08_new = 4,
-	marlow2 = 4, -- (TẠM)
+	map08_new = 4, -- (TẠM)
 	map08_walk = 4, -- (TẠM)
 	test = 2, -- TẠM chỉ có 2 điểm rút riêng -- map thử xám (TẠM)
 })
@@ -20,8 +19,7 @@ PvpConfig.maxSquadsByMap = table.freeze({
 PvpConfig.defaultMatchDuration = 1200 -- 20 phút (TẠM)
 PvpConfig.matchDurationByMap = table.freeze({
 	map08 = 1200, -- 20 phút (TẠM)
-	map08_new = 1200,
-	marlow2 = 1200, -- 20 phút (TẠM)
+	map08_new = 1200, -- 20 phút (TẠM)
 	map08_walk = 1200, -- 20 phút (TẠM)
 	test = 900, -- 15 phút (TẠM)
 })

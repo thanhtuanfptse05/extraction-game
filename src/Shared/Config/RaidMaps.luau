@@ -9,18 +9,11 @@
 local Map08 = require("./Map08")
 local Map08New = require("./Map08New")
 local Map08Walk = require("./Map08Walk")
+-- Chỉ Play trực tiếp khi Workspace.RaidMap = "marlow2". Bảng bãi xe giữ nguyên.
 local Marlow2 = require("./Marlow2")
 local RaidLayout = require("../Util/RaidLayout")
 local TestMap = require("./TestMap")
 local Types = require("../Contracts/Types")
-
--- Hai phiên bản dùng cùng điều kiện vào trận.
-local marlowLevels: { [string]: Types.LevelRules } = {
-	easy = { maxSquad = 2, tierMax = 3, valueCap = 3000 },
-	-- CX-029 (D-013, D-102): mở sẵn mức Thường và Khó hỗ trợ tổ đội tối đa 3 người (sàn/trần là TẠM).
-	normal = { maxSquad = 3, tierMin = 2, tierMax = 5, valueFloor = 800, valueCap = 12000 },
-	hard = { maxSquad = 3, tierMin = 3, tierMax = 7, valueFloor = 2500, valueCap = 35000 },
-}
 
 return {
 	maps = { test = TestMap, map08 = Map08, map08_walk = Map08Walk, map08_new = Map08New, marlow2 = Marlow2 } :: { [string]: RaidLayout.Layout },
@@ -30,12 +23,12 @@ return {
 	catalog = {
 		map08_new = {
 			nameKey = "squad.map_first",
-			levels = marlowLevels,
-		},
-		marlow2 = {
-			nameKey = "squad.map_marlow2",
-			devOnly = true,
-			levels = marlowLevels,
+			levels = {
+				easy = { maxSquad = 2, tierMax = 3, valueCap = 3000 },
+				-- CX-029 (D-013, D-102): mở sẵn mức Thường và Khó hỗ trợ tổ đội tối đa 3 người (sàn/trần là TẠM).
+				normal = { maxSquad = 3, tierMin = 2, tierMax = 5, valueFloor = 800, valueCap = 12000 },
+				hard = { maxSquad = 3, tierMin = 3, tierMax = 7, valueFloor = 2500, valueCap = 35000 },
+			},
 		},
 		-- Map thử xám xếp mức khó, chỉ hiện ở game Dev, để thử sàn giá trị, giới hạn dưới của giáp và tổ đội 3 người.
 		test = {
@@ -47,7 +40,7 @@ return {
 		},
 	} :: { [string]: Types.RaidMapInfo },
 	-- Thứ tự map trong bảng điều khiển (Util/RaidPick.visible). Map chỉ có ở game Dev tự ẩn ở game chính.
-	panel = { "map08_new", "marlow2", "test" },
+	panel = { "map08_new", "test" },
 	-- Lựa chọn khi chưa ai chọn gì (người mới, tổ đội mới).
 	defaultPick = { map = "map08_new", level = "easy", mode = "pve" } :: Types.RaidPick,
 	order = { "map08" },

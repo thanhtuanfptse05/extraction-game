@@ -12,8 +12,9 @@ Công cụ ở tools/marlow2, bản dựng tạm trong build, phiếu này và d
 ## Bằng chứng
 Ghi kết quả kiểm số lượng, Play và giới hạn ở cuối phiếu. Đã đọc các bài map tại DM4 cùng build 23a6, 612d và test 3b5a, 749b, e358, 744e, a69f, d3ff.
 
-## Cập nhật sau khi nối căn cứ
-Theo [phiếu đã duyệt tiếp theo](GD5-marlow-2-raid.md), mở ExtractionDemo, Play rồi vào bảng tại bãi xe. Cấu hình StudioRaidTravel đã bật cho cả hai place. Giữ dữ liệu gốc Map08NewSites, bản thứ hai dùng Marlow2Sites. Các bước F5 trực tiếp dưới đây chỉ mô tả lượt dựng riêng ban đầu.
+## Cách chơi hiện tại
+Mở trực tiếp Marlow Lake 2, nhấn F5. Theo [yêu cầu gỡ liên kết](GD5-marlow-2-raid.md), StudioRaidTravel tắt và StudioTestNoSave bật riêng ở 78227367823729. Workspace.RaidMap chọn marlow2, dùng Marlow2Sites. Không có lựa chọn Hồ Marlow 2 trong bảng ở căn cứ.
+Đã thử vào V5 ở X 2906,25 và Z 22,25 với 100 máu, M4A1, 35 khu địch và 254 hòm trong lượt thử. Đã lưu Team Create bản 10, chưa Publish. Cảnh báo TexturePack vẫn xuất hiện trong Studio.
 
 ## Kết quả ngày 02/01/2027
 
@@ -28,7 +29,7 @@ Studio đã xác nhận lưu vào Team Create bản số 6, chưa Publish. Mở 
 
 ## Nguồn dựng cục bộ
 
-Để chơi thử, mở ExtractionDemo trong Studio, Play rồi đến bảng tại bãi xe. Mã nguồn trên nhánh có sẵn Marlow2Sites. Bản địa hình 3D được lưu trong place Marlow Lake 2 của ExtractionDemo.
+Để chơi thử, mở place Marlow Lake 2 trong Studio. Mã nguồn trên nhánh có sẵn Marlow2Sites. Bản địa hình 3D được lưu trong place Marlow Lake 2 của ExtractionDemo.
 
 Để tái tạo dữ liệu, chạy từ gốc repo với PYTHONUTF8=1, Node.js, Python, Rojo, StyLua, Lune và ServerPackages khớp wally.lock. Lệnh `python tools/marlow2/dung.py` áp dụng 330 lệnh trong phuong-an.json lên dữ liệu 2D trong repo, kiểm thứ tự, sinh bộ điểm và tạo gói Rojo ở build/marlow2. Chỉ thêm `--update-sites` khi muốn ghi lại src/Shared/Config/Marlow2Sites.luau.
 

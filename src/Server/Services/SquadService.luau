@@ -22,7 +22,6 @@ local EntryRules = require(ReplicatedStorage.Shared.Util.EntryRules)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local PlaceRole = require(ReplicatedStorage.Shared.Util.PlaceRole)
 local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
 local RaidGate = require(ReplicatedStorage.Shared.Util.RaidGate)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
@@ -375,8 +374,11 @@ end
 local function candidates(player: Player): { SquadView.Candidate }
 	local result: { SquadView.Candidate } = {}
 	local friendIds: { [number]: boolean } = {}
-	local ids: PlaceRole.Ids = if game.PlaceId == PlacesConfig.main.base then PlacesConfig.main else PlacesConfig.dev
-	local basePlace = ids.base
+	local basePlace = PlacesConfig.dev.base
+	local raidPlace = PlacesConfig.dev.raid
+	if game.PlaceId == PlacesConfig.main.base then
+		basePlace, raidPlace = PlacesConfig.main.base, PlacesConfig.main.raid
+	end
 	for _, friend in friendsOnline(player) do
 		local userId = friend.VisitorId
 		if type(userId) ~= "number" then
@@ -391,7 +393,7 @@ local function candidates(player: Player): { SquadView.Candidate }
 		if friend.PlaceId == basePlace and basePlace ~= 0 and type(friend.GameId) == "string" then
 			where = "other"
 			base = BaseRegistryService.numberOf(friend.GameId)
-		elseif type(friend.PlaceId) == "number" and PlaceRole.isRaid(ids, friend.PlaceId) then
+		elseif friend.PlaceId == raidPlace and raidPlace ~= 0 then
 			where = "raid"
 		end
 		local name = if type(friend.DisplayName) == "string" then friend.DisplayName else friend.UserName
