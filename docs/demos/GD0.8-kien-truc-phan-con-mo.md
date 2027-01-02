@@ -94,6 +94,10 @@ Mũi tên lấy đúng theo cách game đang chạy, không thêm không bớt. 
 2. `RangeService` đăng ký vào hai điểm đó và giữ băng tập, luật trúng bia. `WeaponService` không còn chữ nào về bãi tập.
 3. Chơi ở bãi tập không đổi: bắn vơi băng, thay đạn không tốn, ra khỏi khu là bỏ băng tập, trúng bia hiện dấu.
 
+**Đã làm (02/01/2027).** `WeaponService` còn hai điểm móc: `setLoaner` (nguồn cho mượn băng đạn) và bước nối `BulletHitPart`. `RangeService` đăng ký cả hai, giữ băng tập của từng người và luật trúng bia. Luật thuần của băng tập và của bia (`practice`, `isHeadshot`) chuyển từ `Shared/Core/Firing` về `Shared/Systems/Range`; các bài test cũ của chúng giữ nguyên. Có bài test đọc mã: `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`.
+- Một điểm rộng hơn phiếu: luật "ở căn cứ chỉ trong khu tập bắn mới cầm vũ khí" (D-089) trước đây `WeaponService` tự đọc thuộc tính `InShootingRange`. Nay nó hỏi nguồn cho mượn: có nguồn và người chơi đang ở chỗ được mượn thì mới cầm. Kết quả trong game như cũ; tháo `RangeService` ra thì ở căn cứ không ai cầm được vũ khí, phần còn lại chạy bình thường.
+- Chưa chạy trong Studio (làm ở lượt chạy thử cuối phiếu).
+
 ### F. Máy kiểm hồ sơ
 
 Máy kiểm theo dõi thêm biến lấy ra từ hồ sơ (`local x = data.y`) và coi phép gán, `table.insert`, `table.remove` lên biến đó là ghi hồ sơ. Chỗ nào lộ ra thì chuyển vào `DataService.update`, không thêm ngoại lệ.

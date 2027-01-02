@@ -157,12 +157,14 @@ Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`
 | `XpReward` | `player`, `amount` | `StarterService` | `ProgressionService`: cộng kinh nghiệm |
 | `ProgressChanged` | `player` | `QuestService` | `ProgressionService`: gửi lại màn tiến độ |
 | `QuestsChanged` | `player` | `StarterService` | `QuestService`: gửi lại sổ nhiệm vụ |
+| `BulletHitPart` | `player`, `part`, `position`; người nghe điền `claimed`, `headshot`, `surface` | `WeaponService`, khi đạn của người chơi chạm một vật không phải nhân vật | `RangeService`: nhận viên đạn chạm bia tập. Có bên nhận thì viên đạn dừng ở đó và người bắn thấy dấu trúng |
 
-Ngoài bus còn ba chỗ lõi giữ giao diện để tính năng nối vào mà không cần biết nhau:
+Ngoài bus còn bốn chỗ lõi giữ giao diện để tính năng nối vào mà không cần biết nhau:
 
 - `Core/StationHost`: các trạm ở căn cứ hỏi "người chơi có đang dùng được trạm của mình không, trạm ở đâu" và báo trạm đổi. `RoomService` là bên cung cấp.
 - `Core/HazardService`: vùng khói, lửa, lựu đạn sắp nổ. Đồ ném ghi, AI địch đọc.
 - `ContainerService.watchMoves`: tính năng theo dõi một lần chuyển đồ (trước và sau giao dịch). Cứu trợ dùng để đếm món đã chuyển ra ngoài.
+- `WeaponService.setLoaner`: nguồn cho mượn băng đạn. Bên đăng ký trả lời "người chơi có đang ở chỗ được mượn không" và đưa bản mượn của khẩu đang cầm (băng riêng, không lấy đạn trong túi); đổi trạng thái thì gọi `WeaponService.redraw`. Ở căn cứ chỉ ở chỗ có nguồn cho mượn mới cầm vũ khí lên tay (D-089). `RangeService` (bãi tập bắn) là bên đăng ký; `WeaponService` không biết nó là gì.
 
 ### 3.6. Nhóm tính năng của lớp Hệ thống
 

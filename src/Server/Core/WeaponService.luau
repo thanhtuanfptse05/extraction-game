@@ -15,12 +15,13 @@
 --     mới đi qua giáp; súng săn bắn nhiều viên chì, mỗi viên tự giảm và tự gặp giáp; súng có `pierce` xuyên
 --     thêm người (viên bị giáp chặn thì dừng); tiếng súng báo cho địch kèm độ ồn của khẩu; đổi sang ô súng
 --     thì phải chờ cầm súng lên (drawTime) mới bắn, thay đạn được; chế độ bắn ghi vào Stack.fireMode.
---   * Ở căn cứ (D-089, GĐ2.1): chỉ trong khu tập bắn (thuộc tính InShootingRange trên nhân vật, server đặt) mới
---     cầm súng và dao lên tay; ngoài khu tay không cầm vũ khí (đèn pin vẫn cầm được). Ra vào khu thì món trên tay
---     đổi ngay.
---   * Khu tập bắn (GĐ2.7, D-214): khẩu đang cầm dùng băng tập riêng (Firing.practice), bắn vẫn vơi, thay đạn không tốn viên
---     nào. Băng thật và đạn trong túi giữ nguyên, ra khỏi khu là bỏ băng tập. Đạn trúng bia (tag RangeTarget, Contracts/BaseMarkers) thì báo dấu trúng như trúng người, phần trên cùng
---     của bia là đầu. Ở căn cứ không ai mất máu (CombatService.canDamage), nên đạn bay xuyên người chơi khác.
+--   * Ở căn cứ (D-089, GĐ2.1): chỉ ở chỗ có nguồn cho mượn băng đạn (WeaponService.setLoaner; hiện là bãi tập
+--     bắn của RangeService) mới cầm súng và dao lên tay; ngoài chỗ đó tay không cầm vũ khí (đèn pin vẫn cầm được).
+--     Khẩu đang cầm ở đó dùng bản mượn có băng riêng: bắn vẫn vơi, thay đạn không tốn viên nào, băng thật và đạn
+--     trong túi giữ nguyên (D-214). Nguồn cho mượn giữ bản mượn và quyết lúc nào bỏ; tệp này không biết nó là gì.
+--   * Đạn của người chơi chạm một vật không phải nhân vật thì chạy bước nối `BulletHitPart`: tính năng nào nhận vật
+--     đó là của mình (bia tập) thì viên đạn dừng ở đó và người bắn thấy dấu trúng. Ở căn cứ không ai mất máu
+--     (CombatService.canDamage), nên đạn bay xuyên người chơi khác.
 
 --   * GĐ4-SÚNG: số súng đọc qua Shared/Core/LiveGuns (menu chỉnh súng đổi được lúc đang chơi). Máy người chơi báo bóp cò, nhả
 --     cò (Remote Trigger): đang chạy nhanh mà bóp cò thì chờ sprintFireDelay, M134 chờ quay nòng spinUpTime, server tự
@@ -29,14 +30,11 @@
 --   * Súng thử của menu chỉnh súng (WeaponService.setTrial): cầm trên tay mà không nằm trong túi đồ, thay đạn không tốn
 --     đạn, không lưu vào hồ sơ. Ở căn cứ súng thử ra tay ở mọi chỗ, không cần vào khu tập bắn (phiếu GD4-chinh-sung).
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local Base = require(ReplicatedStorage.Shared.Config.Base)
-local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
@@ -77,7 +75,6 @@ type State = {
 	lastShot: number,
 	trial: Types.Stack?, -- súng thử của menu chỉnh súng, thay cho món ở ô đang chọn
 	drawEnds: number?, -- còn đang cầm súng lên tới lúc này (os.clock); nil là đã cầm xong
-	practice: { [string]: Types.Stack }, -- băng tập trong khu tập bắn, theo uid khẩu súng (Firing.practice)
 	light: string?, -- uid món đèn đang cầm trên tay (D-083); nil là đang cầm vũ khí của ô `slot`
 	lastHeld: string?, -- giá trị Held, HeldItem đã đặt lần trước, để báo onHeldChanged khi đổi
 	lastHeldItem: string?,
@@ -103,7 +100,16 @@ type Bullet = {
 	ignore: { Instance },
 }
 
-local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí chỉ trong khu tập bắn (docs/places.md)
+local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí chỉ ở chỗ có nguồn cho mượn (docs/places.md)
+
+-- Nguồn cho mượn băng đạn: một tính năng đăng ký (WeaponService.setLoaner). Lõi giữ giao diện, không biết bên đăng ký.
+export type Loaner = {
+	-- Người chơi có đang ở chỗ được mượn không.
+	active: (Player) -> boolean,
+	-- Bản mượn của khẩu `real` đang cầm: cùng uid và phụ kiện, băng riêng. Gọi lại nhiều lần phải trả cùng một bản.
+	stack: (Player, Types.Stack, Types.GunDef) -> Types.Stack,
+}
+local loaner: Loaner? = nil
 
 local infiniteAmmo: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local states: { [Player]: State } = {}
@@ -127,7 +133,6 @@ local function stateOf(player: Player): State
 		readyAt = 0,
 		lastShot = -math.huge,
 		trial = nil,
-		practice = {},
 		drawEnds = nil,
 	}
 	states[player] = created
@@ -168,7 +173,7 @@ end
 
 -- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao). Đang cầm đèn thì không có vũ khí
 -- nào trên tay (không bắn, không thay đạn, không đánh dao).
--- Ở căn cứ: chỉ trong khu tập bắn mới cầm vũ khí lên tay (D-089).
+-- Ở căn cứ: chỉ ở chỗ có nguồn cho mượn băng đạn mới cầm vũ khí lên tay (D-089).
 local function armed(player: Player): boolean
 	local seated = player.Character
 	if seated and seated:GetAttribute(Attributes.Seated) == true then
@@ -177,38 +182,34 @@ local function armed(player: Player): boolean
 	if Place.role() ~= "base" or stateOf(player).trial ~= nil then
 		return true
 	end
-	local character = player.Character
-	return character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true
+	return loaner ~= nil and loaner.active(player)
 end
 
--- Súng ở căn cứ là bản có băng tập, không phải món thật trong túi (D-214).
-local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDef?)
+-- Giá trị thứ tư: khẩu trên tay là bản không lấy đạn trong túi (súng thử của menu chỉnh súng, hoặc bản mượn của
+-- nguồn cho mượn, D-214): thay đạn không tốn viên nào, đổi loại đạn là đổi ngay.
+local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDef?, boolean)
 	local inv = InventoryService.get(player)
 	if inv == nil or stateOf(player).light ~= nil or not armed(player) then
-		return nil, nil, nil
+		return nil, nil, nil, false
 	end
-	local stack = stateOf(player).trial or inv.equipment[stateOf(player).slot]
+	local state = stateOf(player)
+	local stack = state.trial or inv.equipment[state.slot]
 	if stack == nil then
-		return nil, nil, nil
+		return nil, nil, nil, false
 	end
 	local def = Items.byId[stack.id]
 	local weaponId = def and def.weapon
 	if weaponId == nil then
-		return stack, nil, nil
+		return stack, nil, nil, false
 	end
 	local gun = LiveGuns.forStack(weaponId, stack)
-	local state = stateOf(player)
-	if gun and state.trial == nil and Place.role() == "base" then
-		local ammo = if (stack.mag or 0) > 0 then stack.magAmmo else nil
-		stack = Firing.practice(
-			stack,
-			state.practice[stack.uid],
-			gun.magazine,
-			ammo or Inventory.lowestAmmo(Items.byId, gun.ammoType)
-		)
-		state.practice[stack.uid] = stack
+	local free = state.trial ~= nil
+	local source = loaner
+	if gun and not free and source and source.active(player) then
+		stack = source.stack(player, stack, gun)
+		free = true
 	end
-	return stack, gun, Weapons.melee[weaponId]
+	return stack, gun, Weapons.melee[weaponId], free
 end
 
 -- Hệ số tốc độ đi và chạy của khẩu đang cầm (GunDef.moveMul); 1 khi không cầm súng. Máy người chơi lấy cùng số
@@ -510,20 +511,26 @@ local function stepBullets(dt: number)
 			continue
 		end
 		local hitPart = result.Instance
-		if
-			bullet.player
-			and hitPart:IsA("BasePart")
-			and CollectionService:HasTag(hitPart, BaseMarkers.Tags.RangeTarget)
-		then
-			-- Bia khu tập bắn: dấu trúng như trúng người (xuyên, không hạ gục); viên đạn dừng ở bia.
-			local headshot =
-				Firing.isHeadshot(result.Position.Y, hitPart.Position.Y, hitPart.Size.Y, Base.range.headHeight)
-			Net.event("HitConfirm"):FireClient(bullet.player, headshot, false, true)
-			impact(bullet, result.Position, "target")
-			table.remove(bullets, index)
-			continue
-		end
 		local model = CombatService.modelOf(hitPart)
+		if model == nil and bullet.player and hitPart:IsA("BasePart") then
+			-- Bước nối: tính năng nào nhận vật này là của mình (bia tập) thì đặt `claimed`. Viên đạn dừng ở đó, người bắn
+			-- thấy dấu trúng như trúng người (xuyên, không hạ gục).
+			local hit = {
+				player = bullet.player,
+				part = hitPart,
+				position = result.Position,
+				claimed = false,
+				headshot = false,
+				surface = "",
+			}
+			Events.step("BulletHitPart", hit)
+			if hit.claimed then
+				Net.event("HitConfirm"):FireClient(bullet.player, hit.headshot == true, false, true)
+				impact(bullet, result.Position, hit.surface)
+				table.remove(bullets, index)
+				continue
+			end
+		end
 		if model and not CombatService.isTargetable(model) then
 			-- Người gục và xác không chắn đạn (D-102: người gục coi như vô hình với đòn đánh).
 			table.insert(bullet.ignore, model)
@@ -795,7 +802,7 @@ local function onReload(player: Player)
 	then
 		return
 	end
-	local stack, gun = held(player)
+	local stack, gun, _, free = held(player)
 	local inv = InventoryService.get(player)
 	if stack == nil or gun == nil or inv == nil or state.reloadEnds ~= nil then
 		return
@@ -803,8 +810,7 @@ local function onReload(player: Player)
 	if not CombatMath.drawn(os.clock(), state.drawEnds) then
 		return
 	end
-	-- Súng thử và băng tập trong khu tập bắn: không lấy đạn trong túi, thay xong là đầy băng.
-	local free = state.trial ~= nil or Place.role() == "base"
+	-- Súng thử và bản mượn: không lấy đạn trong túi, thay xong là đầy băng.
 	local first = planFor(inv, stack, gun)
 	local count = if free then gun.magazine - (stack.mag or 0) elseif first then first.load else 0
 	if count <= 0 then
@@ -890,7 +896,7 @@ local function onSwitchAmmo(player: Player, tier: any)
 	if tier ~= nil and not Net.isInt(tier, 1, 7) then
 		return
 	end
-	local stack, gun = held(player)
+	local stack, gun, _, free = held(player)
 	local inv = InventoryService.get(player)
 	if stack == nil or gun == nil or inv == nil then
 		return
@@ -904,8 +910,8 @@ local function onSwitchAmmo(player: Player, tier: any)
 		return
 	end
 	stack.ammoPick = pick
-	if Place.role() == "base" and stateOf(player).trial == nil then
-		stack.magAmmo = pick -- băng tập không lấy đạn trong túi nên đổi loại đạn ngay
+	if free and stateOf(player).trial == nil then
+		stack.magAmmo = pick -- bản mượn không lấy đạn trong túi nên đổi loại đạn ngay
 	end
 	Net.event("GunSound"):FireClient(player, "ammo")
 	sendState(player)
@@ -1099,6 +1105,21 @@ function WeaponService.redrawDevWeapon(player: Player): boolean
 	return true
 end
 
+-- Đăng ký nguồn cho mượn băng đạn (một nguồn; bãi tập bắn của RangeService).
+function WeaponService.setLoaner(source: Loaner)
+	loaner = source
+end
+
+-- Nguồn cho mượn gọi khi người chơi vừa vào hay vừa ra khỏi chỗ được mượn: cầm vũ khí lên (chờ như đổi ô) hay cất đi.
+function WeaponService.redraw(player: Player)
+	if stateOf(player).light ~= nil then
+		return
+	end
+	cancelReload(player)
+	startDraw(player)
+	sendState(player)
+end
+
 function WeaponService.refresh(player: Player)
 	local trial = stateOf(player).trial
 	local gun = if trial then LiveGuns.get(trial.id) else nil
@@ -1150,19 +1171,6 @@ function WeaponService:Start()
 
 	local function onPlayer(player: Player)
 		player.CharacterAdded:Connect(function(character: Model)
-			-- Căn cứ: vào hay ra khỏi khu tập bắn thì cầm vũ khí lên (chờ như đổi ô) hay cất đi.
-			character:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(function()
-				if player.Character ~= character then
-					return
-				end
-				stateOf(player).practice = {} -- ra khỏi khu: bỏ băng tập; vào lại là băng đầy mới
-				if stateOf(player).light ~= nil then
-					return
-				end
-				cancelReload(player)
-				startDraw(player)
-				sendState(player)
-			end)
 			character:GetAttributeChangedSignal(Attributes.Seated):Connect(function()
 				if player.Character ~= character then
 					return
@@ -1177,7 +1185,6 @@ function WeaponService:Start()
 			state.drawEnds = nil
 			state.light = nil
 			state.trial = nil
-			state.practice = {}
 			releaseTrigger(player)
 			-- Nhân vật mới chưa có thuộc tính Held: báo lại món trên tay cho bên nghe onHeldChanged.
 			state.lastHeld = nil
