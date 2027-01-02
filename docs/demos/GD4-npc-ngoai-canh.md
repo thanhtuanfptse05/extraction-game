@@ -70,6 +70,36 @@ Sau lượt này còn đổi: hai đứa trẻ chạy chậm lại từ 9 xuốn
 
 **Chưa thử:** bước chân mới trong Studio, điện thoại, hai người chơi. Người bán nước ở chợ bị dãy chai trên quầy che gần hết, để lại vì đổi chỗ phải nhìn trong Studio.
 
+## Sửa sau khi lên game (02/01/2027)
+Căn cứ v176 đã có người ngoại cảnh. Tuán, 14:07: “đăng rồi đấy, xem còn gì sửa hết di”.
+
+| Lỗi (P3) | Nguyên nhân | Cách sửa |
+|---|---|---|
+| Chân trượt nhẹ khi dừng hoặc rẽ | Lúc dừng chỉ thu nhỏ góc chân trong khi người vẫn đi; lúc rẽ bo góc thì người đi ít hơn số đo trên tuyến | Mỗi chặng vừa đủ số bước nên dừng đúng lúc hai chân đứng thẳng; bước chân tính theo quãng người đó thật sự đi |
+| Lính tuần lún hoặc hở chân khoảng 0,2 stud | Mặt sàn chỉ dò ở giữa thân, mỗi 0,2 giây; trên dốc thì chân trước lún, chân sau hở | Dò trước và sau thân mỗi 0,2 stud, chân nghiêng theo dốc |
+| Người ở xa hiện xám một lúc | Người hiện ra trước khi ảnh bề mặt tải xong | Tải xong ảnh của kiểu người đó rồi mới cho hiện, chờ tối đa 10 giây |
+
+Thử Studio lượt 2, mã `e782539d`, bản sao căn cứ trên máy, một người chơi: nạp đủ 47 mẫu sau 15,6 giây; không dòng đỏ nào của NPC; không ai màu xám trong 8 ảnh ở bốn khu. Chân trụ trượt trung bình 0,04 stud/giây khi đi đều, 0,05 khi dừng hoặc lấy đà. Trên dốc tới 6,6 độ, chân lính tuần lệch mặt đất trung bình dưới 0,01 stud, nhiều nhất 0,19. Lượt này tìm ra ba chỗ nữa:
+
+| Chỗ còn lỗi | Cách sửa |
+|---|---|
+| Người vừa hiện thiếu đầu hoặc tay khoảng 0,3 giây | Chưa sửa được, xem phân tích bên dưới |
+| Chân trượt 1,17 stud/giây lúc quay đầu | Bàn chân trụ giữ nguyên chỗ đã đặt, chân nghiêng theo |
+| Một khung hình mọi người đi cùng nhảy khoảng 2 stud khi giờ server được chỉnh | Đuổi dần theo giờ server, lệch quá 2 giây mới nhận ngay |
+
+Lượt 3, mã `bb10016e`: trượt khi rẽ và quay đầu còn trung bình 0,09 stud/giây. Tính toán mỗi khung hình khi có 40 người: trung bình 1,16 ms trên máy tính. Sửa thêm: đứng nghỉ thì hai chân thu về thẳng, lúc xoay hai chân không chồng nhau.
+
+Lượt 4, mã `6cf00b83`: đứng nghỉ chân thẳng, hai chân không chồng nhau khi quay đầu; đổi lại trượt khi rẽ là 0,17 stud/giây. Không dòng đỏ nào của NPC.
+
+**Phân tích lỗi thiếu mảnh lúc hiện ra (P3, còn mở).** Thấy rõ nhất ở lần Play đầu sau khi mở Studio: hai lính gác cửa hầm trắng xám hoặc thiếu mảnh dưới nửa giây, rồi đủ.
+
+- Ảnh bề mặt và lưới đã tải xong trước khi người hiện ra, nên đây là lúc Roblox dựng hình lần đầu, không phải lúc tải (suy luận từ các lượt thử, chưa đo trực tiếp được).
+- Dựng sâu dưới đất 0,6 giây: không đủ, có lẽ vì vật ngoài khung nhìn không được dựng.
+- Nằm trong khung nhìn gần như trong suốt rồi hiện rõ dần: vẫn trắng xám ở lần vào đầu, và nhiều người đen đi một thoáng lúc hiện dần. Có lẽ vật trong suốt và vật đặc được dựng riêng. Đã gỡ; bản sau khi gỡ chưa chạy lại trong Studio.
+- Cách còn lại, chưa thử: giữ màn chờ tới khi người ở gần đã dựng xong. Đổi lại người chơi chờ lâu hơn lúc vào căn cứ.
+
+Chấp nhận: chân là một khối cứng, không có gối và cổ chân, nên lúc bước dài mũi hoặc gót lún khoảng 0,2 stud.
+
 ## Giả thuyết cần thử
 Người mới vào căn cứ thấy nơi này có người sống, và vẫn phân biệt được người trang trí với NPC có phím F.
 

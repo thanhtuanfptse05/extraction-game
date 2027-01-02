@@ -20,7 +20,7 @@ if process.args[3] == "di" then
 		local leg = NpcCrowdParts[id].joints.ChanT.at[2]
 		local stride = 4 * leg * math.sin(math.rad(gait.swing))
 		for frame = 0, frames - 1 do
-			local pose, drop = NpcWalk.pose(gait, leg, 1, frame / frames * stride, 1, NpcCrowd.still[id])
+			local pose, drop = NpcWalk.pose(gait, leg, 1, frame / frames * stride, stride, 0, NpcCrowd.still[id])
 			table.insert(out[id], pose);
 			(out[id][frame + 1] :: any).ha = drop
 		end
