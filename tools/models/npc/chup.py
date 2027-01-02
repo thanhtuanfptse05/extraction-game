@@ -6,6 +6,7 @@ import os
 
 import npc as N  # noqa: I001  (nạp bpy qua nguoi)
 import npc_nen  # noqa: F401  (thêm N12 đến N31)
+import npc_dan  # noqa: F401  (thêm N32 đến N41)
 import bpy
 import dung
 import numpy as np
@@ -131,7 +132,7 @@ if __name__ == "__main__":
         n = luoi(mm, mv)
         d, c = canh(a.thu)
         for ten, goc in (("truoc", 24), ("sau", 204))[: 1 if a.truoc else 2]:
-            nhin(c, d, goc)
+            nhin(c, d, goc, **({"xa": 19.5, "tam": (0, 0, 3.9)} if ma.startswith("n32") else {}))  # bố cõng con cao hơn khung thường
             bpy.context.scene.render.filepath = os.path.join(a.ra, f"{ma}-{ten}.png")
             bpy.ops.render.render(write_still=True)
         print("XONG", ma, N.NPC[ma][0], "tam giác", n, flush=True)
