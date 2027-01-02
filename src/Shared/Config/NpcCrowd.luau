@@ -25,6 +25,10 @@ NpcCrowd.view = {
 	probeStep = 0.2, -- stud, người đi lại đi thêm chừng này thì dò sàn lại
 	probeReach = 0.8, -- stud, dò sàn ở trước và sau thân chừng này để biết độ dốc
 	settle = 12, -- mỗi giây, tốc độ người đi lại nâng hạ theo mặt sàn
+	warm = 0.6, -- giây, người mới dựng nằm sâu dưới đất cho máy vẽ xong mọi mảnh rồi mới lên
+	warmDepth = 150, -- stud
+	clockSlack = 2, -- giây, giờ server lệch quá mức này thì nhận ngay, ít hơn thì đuổi dần
+	clockRate = 0.1, -- đuổi dần nhanh hơn hay chậm hơn giờ thật tối đa chừng này
 	texturePatience = 10, -- giây, chờ ảnh bề mặt của một kiểu người; quá thì vẫn cho hiện
 }
 

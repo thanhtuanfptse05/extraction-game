@@ -167,6 +167,55 @@ return function(t: any)
 		end
 	end)
 
+	t.test("đang xoay người thì bàn chân trụ vẫn ở yên, chân kia không nhảy", function()
+		for _, walk in NpcCrowdPlaces.walks do
+			local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
+			for _, item in walk.walkers do
+				local who = NpcWalk.walker(route, item.share, item.side)
+				local joints = NpcCrowdParts[item.id].joints
+				local hips = { ChanT = joints.ChanT.at, ChanP = joints.ChanP.at }
+				local leg = joints.ChanT.at[2]
+				local gait = NpcCrowd.gait[NpcCrowd.kind(item.id)]
+				local feet = NpcWalk.feet()
+				local dt = 1 / 60
+				local before: { down: string, x: { [string]: number }, z: { [string]: number } }?
+				local slid, jump, time = 0, 0, 0
+				for step = 0, math.ceil(route.period / dt) do
+					local at = NpcWalk.place(who, step * dt)
+					local pose, _, stride = NpcWalk.pose(gait, leg, walk.speed, at.along, at.stretch, 0)
+					local drop = NpcWalk.plant(feet, pose, stride, at, hips, leg, 0)
+					-- Chỗ bàn chân tính lại từ góc khớp, như lúc dựng hình.
+					local yaw = math.rad(at.yaw)
+					local x, z = {}, {}
+					for name, hip in hips do
+						local pitch, roll = math.rad(pose[name].x), math.rad(pose[name].z)
+						local right = hip[1] + leg * math.sin(roll)
+						local back = hip[3] - leg * math.cos(roll) * math.sin(pitch)
+						x[name] = at.x + math.cos(yaw) * right + math.sin(yaw) * back
+						z[name] = at.z - math.sin(yaw) * right + math.cos(yaw) * back
+						if name == stride.down then
+							local height = leg + drop - leg * math.cos(roll) * math.cos(pitch)
+							t.ok(math.abs(height) < 1e-6, `{item.id} chân trụ cách đất {height}`)
+						end
+					end
+					if before then
+						for name in hips do
+							local moved = math.sqrt((x[name] - before.x[name]) ^ 2 + (z[name] - before.z[name]) ^ 2)
+							jump = math.max(jump, moved)
+							if name == stride.down and name == before.down then
+								slid += moved
+							end
+						end
+						time += dt
+					end
+					before = { down = stride.down, x = x, z = z }
+				end
+				t.ok(slid / time < 0.05, `{item.id} chân trụ trượt trung bình {slid / time} stud/giây`)
+				t.ok(jump < walk.speed * dt * 5, `{item.id} bàn chân nhảy {jump} stud trong một khung`)
+			end
+		end
+	end)
+
 	t.test("mặt quay đúng hướng đang đi", function()
 		for _, walk in NpcCrowdPlaces.walks do
 			local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)

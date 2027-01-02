@@ -79,6 +79,16 @@ Căn cứ v176 đã có người ngoại cảnh. Tuán, 14:07: “đăng rồi �
 | Lính tuần lún hoặc hở chân khoảng 0,2 stud | Mặt sàn chỉ dò ở giữa thân, mỗi 0,2 giây; trên dốc thì chân trước lún, chân sau hở | Dò trước và sau thân mỗi 0,2 stud, chân nghiêng theo dốc |
 | Người ở xa hiện xám một lúc | Người hiện ra trước khi ảnh bề mặt tải xong | Tải xong ảnh của kiểu người đó rồi mới cho hiện, chờ tối đa 10 giây |
 
+Thử Studio lượt 2, mã `e782539d`, bản sao căn cứ trên máy, một người chơi: nạp đủ 47 mẫu sau 15,6 giây; không dòng đỏ nào của NPC; không ai màu xám trong 8 ảnh ở bốn khu. Chân trụ trượt trung bình 0,04 stud/giây khi đi đều, 0,05 khi dừng hoặc lấy đà. Trên dốc tới 6,6 độ, chân lính tuần lệch mặt đất trung bình dưới 0,01 stud, nhiều nhất 0,19. Lượt này tìm ra ba chỗ nữa:
+
+| Chỗ còn lỗi | Cách sửa |
+|---|---|
+| Người vừa hiện thiếu đầu hoặc tay khoảng 0,3 giây | Dựng sâu dưới đất 0,6 giây cho đủ mảnh rồi mới lên chỗ đứng |
+| Chân trượt 1,17 stud/giây lúc quay đầu | Bàn chân trụ giữ nguyên chỗ đã đặt, chân nghiêng theo |
+| Một khung hình mọi người đi cùng nhảy khoảng 2 stud khi giờ server được chỉnh | Đuổi dần theo giờ server, lệch quá 2 giây mới nhận ngay |
+
+Chấp nhận: chân là một khối cứng, không có gối và cổ chân, nên lúc bước dài mũi hoặc gót lún khoảng 0,2 stud.
+
 ## Giả thuyết cần thử
 Người mới vào căn cứ thấy nơi này có người sống, và vẫn phân biệt được người trang trí với NPC có phím F.
 

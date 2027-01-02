@@ -29,6 +29,20 @@ export type Place = {
 	along: number, -- stud đã đi từ lần đứng trước
 	stretch: number, -- stud từ lần đứng trước tới lần đứng sau
 }
+export type Stride = {
+	down: string, -- khớp của chân trụ
+	share: number, -- đã đi được bao nhiêu phần của bước này
+}
+-- Bàn chân của một người đang hiện, nhớ giữa các khung hình (NpcWalk.plant).
+export type Feet = {
+	down: string?,
+	spotX: number, -- chỗ bàn chân trụ đang đặt, theo thế giới
+	spotZ: number,
+	offX: number, -- lúc nhấc lên, chân kia lệch nhịp bước bao nhiêu (sang phải, ra trước)
+	offZ: number,
+	atX: { [string]: number }, -- chỗ hai bàn chân ở khung hình trước, theo thế giới
+	atZ: { [string]: number },
+}
 export type Gait = {
 	swing: number, -- độ, biên độ đưa chân
 	arms: number, -- độ, biên độ đưa tay (nhỏ khi tay cầm đồ)
@@ -42,6 +56,8 @@ local ROUND_TIME = 0.3 -- giây, người chạy nhanh thì bo rộng hơn
 local SAMPLES = 8 -- số điểm lấy trung bình quanh chỗ đang đứng để bo góc
 local EASY_SPEED = 5.5 -- stud/giây, nhanh hơn thì sải chân dài hơn
 local MAX_SWING = 42 -- độ
+local MAX_SIDE = 0.45 -- phần của chân dài, chân dang ngang xa nhất
+local MAX_REACH = 0.76 -- phần của chân dài, bàn chân trụ bị bỏ xa hông hơn mức này thì kéo theo
 local GRAIN = 0.25 -- stud, khoảng cách giữa hai mốc đo quãng đi thật
 
 function NpcWalk.route(points: { { number } }, speed: number, stops: { number }?, rest: number?): Route
@@ -185,7 +201,7 @@ function NpcWalk.pose(
 	stretch: number,
 	slope: number,
 	still: { [string]: boolean }?
-): (NpcIdle.Pose, number)
+): (NpcIdle.Pose, number, Stride)
 	local top = math.min(MAX_SWING, gait.swing * math.max(1, speed / EASY_SPEED))
 	local usual = 2 * leg * math.sin(math.rad(top)) -- một bước
 	local step = stretch / math.max(1, math.round(stretch / usual))
@@ -210,7 +226,84 @@ function NpcWalk.pose(
 		end
 	end
 	-- Chân trụ nghiêng thì hông thấp xuống, để bàn chân vẫn chạm đất.
-	return pose, math.sqrt(leg * leg - planted * planted) / math.cos(math.rad(slope)) - leg
+	local drop = math.sqrt(leg * leg - planted * planted) / math.cos(math.rad(slope)) - leg
+	return pose, drop, { down = if leftDown then "ChanT" else "ChanP", share = share }
+end
+
+function NpcWalk.feet(): Feet
+	return { down = nil, spotX = 0, spotZ = 0, offX = 0, offZ = 0, atX = {}, atZ = {} }
+end
+
+-- Giữ bàn chân trụ đúng một chỗ trên đất kể cả khi người đang xoay: sửa góc hai chân trong `pose`, trả độ hạ người mới.
+--   * Chân trụ nghiêng về chỗ đã đặt. Chân kia đi tiếp từ chỗ vừa nhấc lên và về đúng nhịp bước trước khi chạm đất.
+--   * `hips`: khớp hông của hai chân theo trục của thân; các số còn lại như NpcWalk.pose.
+function NpcWalk.plant(
+	feet: Feet,
+	pose: NpcIdle.Pose,
+	stride: Stride,
+	at: Place,
+	hips: { [string]: { number } },
+	leg: number,
+	slope: number
+): number
+	local sin, cos = math.sin(math.rad(at.yaw)), math.cos(math.rad(at.yaw))
+	-- Trục của thân: phải (cos, -sin), trước (-sin, -cos).
+	local function toWorld(right: number, front: number): (number, number)
+		return at.x + cos * right - sin * front, at.z - sin * right - cos * front
+	end
+	local function toBody(x: number, z: number): (number, number)
+		local dx, dz = x - at.x, z - at.z
+		return cos * dx - sin * dz, -sin * dx - cos * dz
+	end
+	local function planned(name: string): number
+		return leg * math.sin(math.rad(pose[name].x - slope))
+	end
+
+	local down = stride.down
+	local up = if down == "ChanT" then "ChanP" else "ChanT"
+	if feet.down ~= down then
+		local plannedX, plannedZ = toWorld(hips[down][1], planned(down) - hips[down][3])
+		feet.spotX, feet.spotZ = feet.atX[down] or plannedX, feet.atZ[down] or plannedZ
+		feet.offX, feet.offZ = 0, 0
+		if feet.atX[up] then
+			local right, front = toBody(feet.atX[up], feet.atZ[up])
+			local left = math.max(0.1, 1 - stride.share)
+			feet.offX = (right - hips[up][1]) / left
+			feet.offZ = (front - planned(up) + hips[up][3]) / left
+		end
+		feet.down = down
+	end
+
+	local drop = 0
+	for _, name in { down, up } do
+		local hip = hips[name]
+		local right, front
+		if name == down then
+			right, front = toBody(feet.spotX, feet.spotZ)
+			right -= hip[1]
+			front += hip[3]
+		else
+			right = feet.offX * (1 - stride.share)
+			front = planned(name) + feet.offZ * (1 - stride.share)
+		end
+		right = math.clamp(right, -MAX_SIDE * leg, MAX_SIDE * leg)
+		local far = math.sqrt(right * right + front * front)
+		if far > MAX_REACH * leg then
+			right *= MAX_REACH * leg / far
+			front *= MAX_REACH * leg / far
+		end
+		feet.atX[name], feet.atZ[name] = toWorld(hip[1] + right, front - hip[3])
+		if name == down then
+			feet.spotX, feet.spotZ = feet.atX[name], feet.atZ[name]
+		end
+		local roll = math.asin(right / leg)
+		local pitch = math.asin(front / (leg * math.cos(roll)))
+		pose[name] = { x = math.deg(pitch) + slope, y = 0, z = math.deg(roll) }
+		if name == down then
+			drop = leg * math.cos(roll) * math.cos(pitch) / math.cos(math.rad(slope)) - leg
+		end
+	end
+	return drop
 end
 
 -- Cộng hai bộ góc (động tác đứng và bước chân).
