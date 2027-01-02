@@ -15,7 +15,7 @@ import json
 import os
 import sys
 
-from quan_su import replace_gear
+from quan_su import add_packs, replace_gear
 
 GOC = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SO_DO = os.path.join(GOC, "tools", "models", "so_do_gd1.json")
@@ -138,7 +138,7 @@ def main():
     models = json.load(open(SO_DO, encoding="utf-8"))["models"]
     so_tai = json.load(open(SO_TAI, encoding="utf-8")) if os.path.exists(SO_TAI) else {}
     os.makedirs(os.path.dirname(BANG), exist_ok=True)
-    current = replace_gear(models)
+    current = add_packs(replace_gear(models), so_tai)
     with open(CATALOG, "w", encoding="utf-8", newline="\n") as f:
         f.write(luau(current, so_tai))
     with open(BANG, "w", encoding="utf-8", newline="\n") as f:

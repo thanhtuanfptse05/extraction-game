@@ -440,66 +440,6 @@ local list: { Assets.ModelEntry } = {
 		source = "assets/models/Model Game/medical/FirstAidBox",
 	},
 	{
-		id = "gear_backpack_small",
-		kind = "worn",
-		size = { 2.304, 1.9318, 2.0978 },
-		tris = 2568,
-		pieces = {
-			{ name = "Backpack", bodyPoint = "BodyBackAttachment", size = { 2.304, 1.9318, 2.0978 } },
-		},
-		points = {
-			BodyBackAttachment = { piece = "Backpack", pos = { 0, -0.0163, 0.3138 }, rot = { 0, 0, 0 } },
-		},
-		assetId = 140408825658734,
-		iconId = 116550710588012,
-		source = "assets/models/Model Game/balo/R15_Worn_Vol02/10_Gecko_10L",
-	},
-	{
-		id = "gear_backpack_sample",
-		kind = "worn",
-		size = { 2.304, 2.3892, 2.5181 },
-		tris = 3586,
-		pieces = {
-			{ name = "Backpack", bodyPoint = "BodyBackAttachment", size = { 2.304, 2.3892, 2.5181 } },
-		},
-		points = {
-			BodyBackAttachment = { piece = "Backpack", pos = { 0, -0.2046, 0.1036 }, rot = { 0, 0, 0 } },
-		},
-		assetId = 72072668644170,
-		iconId = 105571540568179,
-		source = "assets/models/Model Game/balo/R15_Worn_Vol02/14_Spectre_25L",
-	},
-	{
-		id = "gear_backpack_large",
-		kind = "worn",
-		size = { 2.304, 2.1876, 2.7423 },
-		tris = 3488,
-		pieces = {
-			{ name = "Backpack", bodyPoint = "BodyBackAttachment", size = { 2.304, 2.1876, 2.7423 } },
-		},
-		points = {
-			BodyBackAttachment = { piece = "Backpack", pos = { 0, 0.0262, -0.0084 }, rot = { 0, 0, 0 } },
-		},
-		assetId = 124136617924998,
-		iconId = 91818364984902,
-		source = "assets/models/Model Game/balo/R15_Worn_Vol02/19_Wolverine_45L",
-	},
-	{
-		id = "gear_backpack_xl",
-		kind = "worn",
-		size = { 2.4317, 2.5966, 2.6903 },
-		tris = 3474,
-		pieces = {
-			{ name = "Backpack", bodyPoint = "BodyBackAttachment", size = { 2.4317, 2.5966, 2.6903 } },
-		},
-		points = {
-			BodyBackAttachment = { piece = "Backpack", pos = { 0, 0.0276, 0.0175 }, rot = { 0, 0, 0 } },
-		},
-		assetId = 86426936336216,
-		iconId = 104794024833887,
-		source = "assets/models/Model Game/balo/R15_Worn_Vol02/22_Atlas_70L",
-	},
-	{
 		id = "item_energy_drink",
 		kind = "held",
 		size = { 0.5453, 1.02, 0.5453 },
@@ -976,6 +916,321 @@ local list: { Assets.ModelEntry } = {
 		iconId = 97345962730174,
 		source = "assets/source/giap-mu/quan-su-v2/q7bm.glb",
 	},
+	{
+		id = "gear_backpack_bl1",
+		kind = "worn",
+		size = { 2.2216, 1.7334, 1.8258 },
+		tris = 2884,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.241, 1.449, 0.655 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.2216, 1.7211, 1.2746 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.1245, -0.3475 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 84518260420334,
+		source = "assets/export/balo/gear_backpack_bl1.glb",
+	},
+	{
+		id = "gear_backpack_bl2",
+		kind = "worn",
+		size = { 2.1415, 1.8669, 1.9567 },
+		tris = 2541,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.55, 1.8669, 0.8142 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1415, 1.7545, 1.2804 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { -0.047, -0.2134, -0.3871 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 125928150656913,
+		source = "assets/export/balo/gear_backpack_bl2.glb",
+	},
+	{
+		id = "gear_backpack_bl3",
+		kind = "worn",
+		size = { 2.1414, 2.5653, 2.2825 },
+		tris = 3416,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.7672, 2.5653, 1.1574 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1414, 1.756, 1.2704 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.0296, -0.2525, -0.5488 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 118515644413862,
+		source = "assets/export/balo/gear_backpack_bl3.glb",
+	},
+	{
+		id = "gear_backpack_bl4",
+		kind = "worn",
+		size = { 1.8255, 2.0067, 1.7349 },
+		tris = 1583,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.1141, 1.414, 0.6225 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 1.8255, 2.0067, 1.2446 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { -0.0995, -0.1154, -0.2912 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 86209470744123,
+		source = "assets/export/balo/gear_backpack_bl4.glb",
+	},
+	{
+		id = "gear_backpack_bl5",
+		kind = "worn",
+		size = { 2.1414, 1.9552, 2.0525 },
+		tris = 3237,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.6118, 1.9481, 0.9102 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1414, 1.756, 1.2786 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.1257, -0.1541, -0.4349 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 102075526401907,
+		source = "assets/export/balo/gear_backpack_bl5.glb",
+	},
+	{
+		id = "gear_backpack_bl6",
+		kind = "worn",
+		size = { 2.4974, 1.756, 2.4002 },
+		tris = 2635,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 2.4974, 1.4658, 1.2457 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1414, 1.756, 1.2704 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.3571, -0.6223 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 86220863060324,
+		source = "assets/export/balo/gear_backpack_bl6.glb",
+	},
+	{
+		id = "gear_backpack_bl7",
+		kind = "worn",
+		size = { 2.1415, 2.285, 2.0318 },
+		tris = 2621,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.189, 2.285, 0.8844 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1415, 1.7545, 1.2797 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { -0.0088, -0.2125, -0.4271 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 121037802295989,
+		source = "assets/export/balo/gear_backpack_bl7.glb",
+	},
+	{
+		id = "gear_backpack_bl8",
+		kind = "worn",
+		size = { 2.18, 2.1387, 1.935 },
+		tris = 3322,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.6492, 2.1387, 0.7926 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0538, 1.2801 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.0203, -0.1493, -0.3762 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 114260648210134,
+		source = "assets/export/balo/gear_backpack_bl8.glb",
+	},
+	{
+		id = "gear_backpack_bl9",
+		kind = "worn",
+		size = { 2.18, 2.8139, 2.0765 },
+		tris = 4711,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.724, 2.8139, 0.9084 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.3354, -0.4598 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 98713275812239,
+		source = "assets/export/balo/gear_backpack_bl9.glb",
+	},
+	{
+		id = "gear_backpack_bl10",
+		kind = "worn",
+		size = { 2.1414, 1.8847, 1.6601 },
+		tris = 2865,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.1392, 1.8847, 1.6581 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1414, 1.7545, 1.2738 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { -0.0653, -0.2428, 0.324 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 93072432721483,
+		source = "assets/export/balo/gear_backpack_bl10.glb",
+	},
+	{
+		id = "gear_backpack_bl11",
+		kind = "worn",
+		size = { 2.18, 2.1443, 1.9727 },
+		tris = 3217,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.8169, 2.1243, 0.8003 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.0064, -0.1622, -0.41 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 96363769708754,
+		source = "assets/export/balo/gear_backpack_bl11.glb",
+	},
+	{
+		id = "gear_backpack_bl12",
+		kind = "worn",
+		size = { 2.23, 2.89, 2.1317 },
+		tris = 5466,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 2.23, 2.89, 1.0282 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.375, -0.4551 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 130968363282613,
+		source = "assets/export/balo/gear_backpack_bl12.glb",
+	},
+	{
+		id = "gear_backpack_bl13",
+		kind = "worn",
+		size = { 2.1415, 1.8789, 1.9125 },
+		tris = 4243,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.4001, 1.8789, 0.72 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1415, 1.7545, 1.2804 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2394, -0.39 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 107855095656469,
+		source = "assets/export/balo/gear_backpack_bl13.glb",
+	},
+	{
+		id = "gear_backpack_bl14",
+		kind = "worn",
+		size = { 2.1816, 2.2922, 2.1975 },
+		tris = 4191,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 2.0206, 2.2922, 1.055 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.0813, -0.1959, -0.5075 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 114164383478149,
+		source = "assets/export/balo/gear_backpack_bl14.glb",
+	},
+	{
+		id = "gear_backpack_bl15",
+		kind = "worn",
+		size = { 2.18, 2.962, 2.1726 },
+		tris = 5602,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.8618, 2.962, 1.0504 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.0006, -0.461, -0.4849 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 118925961249599,
+		source = "assets/export/balo/gear_backpack_bl15.glb",
+	},
+	{
+		id = "gear_backpack_bl16",
+		kind = "worn",
+		size = { 2.1414, 1.8552, 1.6953 },
+		tris = 1941,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.5579, 1.8552, 0.5125 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1414, 1.7545, 1.2801 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2474, -0.2765 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 91113210193558,
+		source = "assets/export/balo/gear_backpack_bl16.glb",
+	},
+	{
+		id = "gear_backpack_bl17",
+		kind = "worn",
+		size = { 2.18, 3.48, 2.0572 },
+		tris = 4094,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.5501, 3.48, 0.8848 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0.085, -0.82, -0.4523 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 121444480034668,
+		source = "assets/export/balo/gear_backpack_bl17.glb",
+	},
+	{
+		id = "gear_backpack_bl18",
+		kind = "worn",
+		size = { 2.18, 3.1032, 2.2566 },
+		tris = 3651,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.8056, 3.1032, 1.089 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { -0.01, -0.4513, -0.5496 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 127947186783164,
+		source = "assets/export/balo/gear_backpack_bl18.glb",
+	},
+	{
+		id = "gear_backpack_bl19",
+		kind = "worn",
+		size = { 2.151, 2.2015, 1.8083 },
+		tris = 2762,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 2.151, 2.2015, 0.636 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.1415, 1.7546, 1.2816 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2108, -0.3278 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 90721336619202,
+		source = "assets/export/balo/gear_backpack_bl19.glb",
+	},
+	{
+		id = "gear_backpack_bl20",
+		kind = "worn",
+		size = { 2.18, 2.4686, 2.034 },
+		tris = 8287,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 1.836, 2.4686, 0.9366 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.2782 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2643, -0.4032 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 99978109807276,
+		source = "assets/export/balo/gear_backpack_bl20.glb",
+	},
+	{
+		id = "gear_backpack_bl21",
+		kind = "worn",
+		size = { 2.3378, 3.5606, 2.3375 },
+		tris = 5458,
+		pieces = {
+			{ name = "Tui", bodyPoint = "BodyBackAttachment", size = { 2.3378, 3.5606, 1.2052 } },
+			{ name = "Quai", bodyPoint = "BodyBackAttachment", size = { 2.18, 2.0554, 1.278 } },
+		},
+		points = {
+			BodyBackAttachment = { piece = "Tui", pos = { -0.0274, -0.5683, -0.5724 }, rot = { 0, 0, 0 } },
+		},
+		assetId = 94324579177968,
+		source = "assets/export/balo/gear_backpack_bl21.glb",
+	},
 }
 
 -- Tâm hộp bao của từng mảnh trong khung của model (đồ mặc: thân R15 đứng, chân ở y = 0), để dựng các
@@ -1009,10 +1264,6 @@ local centers: { [string]: { [string]: Assets.Vec3 } } = {
 	med_surgical_kit = { Main = { 0, 0, 0 } },
 	med_bandage = { Main = { 0, 0, 0 } },
 	med_first_aid = { Main = { 0, 0, 0 } },
-	gear_backpack_small = { Backpack = { 0, 3.2163, 0.1862 } },
-	gear_backpack_sample = { Backpack = { 0, 3.4046, 0.3964 } },
-	gear_backpack_large = { Backpack = { 0, 3.1738, 0.5084 } },
-	gear_backpack_xl = { Backpack = { 0, 3.1724, 0.4825 } },
 	item_energy_drink = { Main = { 0, 0, 0 } },
 	item_canned_food = { Main = { 0, 0, 0 } },
 	item_water_bottle = { Main = { 0, 0, 0 } },
@@ -1070,6 +1321,27 @@ local centers: { [string]: { [string]: Assets.Vec3 } } = {
 		VaiT = { -1.5, 3.6757, 0 },
 	},
 	gear_helmet_mu12 = { Than = { 0, 4.7317, -0.0469 } },
+	gear_backpack_bl1 = { Tui = { 0, 3.1245, 0.8475 }, Quai = { 0, 3.2729, -0.0135 } },
+	gear_backpack_bl2 = { Tui = { 0.047, 3.2134, 0.8871 }, Quai = { 0, 3.2566, -0.0223 } },
+	gear_backpack_bl3 = { Tui = { -0.0296, 3.2525, 1.0488 }, Quai = { 0, 3.2573, -0.0198 } },
+	gear_backpack_bl4 = { Tui = { 0.0995, 3.1154, 0.7912 }, Quai = { -0.1738, 3.1023, -0.0102 } },
+	gear_backpack_bl5 = { Tui = { -0.1257, 3.1541, 0.9349 }, Quai = { 0, 3.2573, -0.0232 } },
+	gear_backpack_bl6 = { Tui = { 0, 3.3571, 1.1223 }, Quai = { 0, 3.2573, -0.0198 } },
+	gear_backpack_bl7 = { Tui = { 0.0088, 3.2125, 0.9271 }, Quai = { 0, 3.2566, -0.0227 } },
+	gear_backpack_bl8 = { Tui = { -0.0203, 3.1493, 0.8762 }, Quai = { 0, 3.1069, -0.0225 } },
+	gear_backpack_bl9 = { Tui = { 0, 3.3354, 0.9598 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl10 = { Tui = { 0.0653, 3.2428, 0.176 }, Quai = { 0, 3.2566, -0.0181 } },
+	gear_backpack_bl11 = { Tui = { -0.0064, 3.1622, 0.91 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl12 = { Tui = { 0, 3.375, 0.9551 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl13 = { Tui = { 0, 3.2394, 0.89 }, Quai = { 0, 3.2566, -0.0223 } },
+	gear_backpack_bl14 = { Tui = { -0.0813, 3.1959, 1.0075 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl15 = { Tui = { -0.0006, 3.461, 0.9849 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl16 = { Tui = { 0, 3.2474, 0.7765 }, Quai = { 0, 3.2566, -0.0225 } },
+	gear_backpack_bl17 = { Tui = { -0.085, 3.82, 0.9523 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl18 = { Tui = { 0.01, 3.4513, 1.0496 }, Quai = { 0, 3.1077, -0.0235 } },
+	gear_backpack_bl19 = { Tui = { 0, 3.2108, 0.8278 }, Quai = { 0, 3.2566, -0.0217 } },
+	gear_backpack_bl20 = { Tui = { 0, 3.2643, 0.9032 }, Quai = { 0, 3.1077, -0.0234 } },
+	gear_backpack_bl21 = { Tui = { 0.0274, 3.5683, 1.0724 }, Quai = { 0, 3.1077, -0.0235 } },
 }
 
 -- Ảnh texture tải riêng (cách dự phòng khi Roblox không lấy texture nhúng trong FBX): mã model -> mã ảnh.
