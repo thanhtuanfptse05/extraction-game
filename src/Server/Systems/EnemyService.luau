@@ -45,6 +45,8 @@ local VisionMath = require(ReplicatedStorage.Shared.Core.VisionMath)
 local CombatService = require(script.Parent.Parent.Core.CombatService)
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DeathCase = require(script.Parent.Parent.Core.DeathCase)
+local Events = require(script.Parent.Parent.Core.Events)
+local HazardService = require(script.Parent.Parent.Core.HazardService)
 local HealthService = require(script.Parent.Parent.Core.HealthService)
 local MapService = require(script.Parent.Parent.Core.MapService)
 local MonsterBrain = require(script.Parent.MonsterBrain)
@@ -95,25 +97,9 @@ type Brain = {
 	mind: MonsterBrain.Mind?, -- quái: trạng thái của cách đánh riêng (MonsterBrain)
 }
 
-export type HazardKind = "smoke" | "fire" | "frag"
-type Hazard = {
-	id: number,
-	kind: HazardKind,
-	pos: Vector3,
-	radius: number,
-	expiresAt: number,
-}
-
-local hazards: { [number]: Hazard } = {}
-local nextHazardId = 0
-
-local function pruneHazards(now: number)
-	for id, h in hazards do
-		if now >= h.expiresAt then
-			hazards[id] = nil
-		end
-	end
-end
+-- Vùng khói, lửa, lựu đạn sắp nổ do lõi giữ (HazardService); ở đây chỉ đọc để địch phản ứng (CX-024: mất tầm nhìn
+-- qua khói, né lửa, tản tránh nổ).
+local hazards = HazardService.all()
 
 -- Gỡ kẹt (chạy thử MAP08 23/12: lính nặng ở P08 đứng ì hơn 20 giây trước tường nhà, đi thẳng vì không tính được
 -- đường). TẠM: đứng nhích dưới STUCK_MOVE stud trong STUCK_TIME giây là kẹt: bước ngang một chút rồi tính lại đường.
@@ -126,24 +112,6 @@ local UP = Vector3.new(0, 1, 0)
 local PATH_PROBE_UP, PATH_PROBE_DOWN = 2, 6 -- tia dò mặt đứng: từ trên điểm chừng này, xuống dưới điểm chừng này
 
 local EnemyService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
-
--- Đăng ký vùng khói / lửa / lựu đạn nổ để kẻ địch phản ứng (CX-024: mất tầm nhìn qua khói, né lửa, tản tránh nổ).
-function EnemyService.registerHazard(kind: HazardKind, pos: Vector3, radius: number, duration: number): number
-	nextHazardId += 1
-	local id = nextHazardId
-	hazards[id] = {
-		id = id,
-		kind = kind,
-		pos = pos,
-		radius = radius,
-		expiresAt = os.clock() + math.max(0.1, duration),
-	}
-	return id
-end
-
-function EnemyService.clearHazard(id: number)
-	hazards[id] = nil
-end
 
 local brains: { [Model]: Brain } = {}
 local random = Random.new()
@@ -1100,7 +1068,7 @@ local function spawnAll(map: Folder)
 	folder = enemiesFolder
 	table.clear(brains)
 	table.clear(pending)
-	table.clear(hazards)
+	HazardService.reset()
 	local soldiers = 0
 	local lairs: { [string]: Lair } = {}
 	local worn: { [string]: number } = {} -- giáp thân đã bốc, chỉ để ghi log
@@ -1201,10 +1169,6 @@ local function sleeping(brain: Brain, points: { { x: number, z: number } }): boo
 	return far
 end
 
-function EnemyService.explosion(pos: Vector3, source: Model?, radius: number)
-	onShot(pos, source, radius)
-end
-
 function EnemyService:Init()
 	MonsterBrain.setHost({
 		all = function(): { MonsterBrain.Body }
@@ -1240,6 +1204,10 @@ end
 
 function EnemyService:Start()
 	WeaponService.onShot(onShot)
+	-- Tiếng nổ của đồ ném: địch nghe như một phát súng ở chỗ nổ.
+	Events.onStep("Explosion", function(info: { position: Vector3, source: Model?, radius: number })
+		onShot(info.position, info.source, info.radius)
+	end)
 	-- Bị bắn từ ngoài tầm nhìn (>50 stud): lập tức chuyển !, tìm vật nấp chắn hướng đạn, gọi đồng đội 30 stud (CX-024).
 	CombatService.onDamaged(function(target: Model, _amount: number, source: Model?)
 		local brain = brains[target]
@@ -1293,7 +1261,7 @@ function EnemyService:Start()
 	task.spawn(function()
 		while true do
 			local now = os.clock()
-			pruneHazards(now)
+			HazardService.prune(now)
 			local points = playerPoints()
 			wakeSpots(points)
 			for _, brain in brains do

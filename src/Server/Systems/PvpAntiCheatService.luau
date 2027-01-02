@@ -20,6 +20,7 @@ local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
 local PvpAntiCheatService = { Places = { "base", "raid" } }
@@ -41,7 +42,7 @@ local function getStore(): DataStore?
 	return store
 end
 
--- Ghi bản ghi mất đồ PvP (GĐ7.4). Gọi từ RaidService khi người chơi bị người chơi đội khác hạ.
+-- Ghi bản ghi mất đồ PvP (GĐ7.4) khi người chơi bị người chơi đội khác hạ (bước "PvpLoss" của RaidService).
 function PvpAntiCheatService.recordPvpDeath(
 	matchId: string,
 	victimId: number,
@@ -190,6 +191,19 @@ function PvpAntiCheatService.banAndQueueRefunds(cheaterId: number): number
 		end
 	end
 	return count
+end
+
+function PvpAntiCheatService:Init()
+	-- Một người chơi mất đồ vì bị người chơi khác hạ: ghi phần được hoàn vào sổ.
+	Events.onStep(
+		"PvpLoss",
+		function(info: { matchId: string, victimId: number, killerId: number, stacks: { Types.Stack } })
+			local refund = PvpAntiCheat.refundable(info.stacks)
+			if #refund > 0 then
+				PvpAntiCheatService.recordPvpDeath(info.matchId, info.victimId, info.killerId, refund)
+			end
+		end
+	)
 end
 
 function PvpAntiCheatService:Start()

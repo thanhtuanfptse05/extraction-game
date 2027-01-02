@@ -12,51 +12,9 @@ local SECONDS_PER_DAY = 86400
 
 local PvpAntiCheat = {}
 
--- Trích bản sao mọi món sẽ mất khi chết (không sửa `inv`): trang bị trừ KEEP_ON_DEATH, ô balo và ngăn dùng nhanh.
-function PvpAntiCheat.extractLostItems(inv: Types.Inventory): { Types.Stack }
-	local out: { Types.Stack } = {}
-	for slot, stack in inv.equipment do
-		if table.find(Raid.KEEP_ON_DEATH, slot) == nil then
-			table.insert(out, Inventory.copyStack(stack))
-		end
-	end
-	local cellKeys: { number } = {}
-	for index in inv.cells do
-		table.insert(cellKeys, index)
-	end
-	table.sort(cellKeys)
-	for _, index in cellKeys do
-		table.insert(out, Inventory.copyStack(inv.cells[index]))
-	end
-	local quickKeys: { number } = {}
-	for index in inv.quick do
-		table.insert(quickKeys, index)
-	end
-	table.sort(quickKeys)
-	for _, index in quickKeys do
-		table.insert(out, Inventory.copyStack(inv.quick[index]))
-	end
-	return out
-end
-
--- Phần của `stacks` mà đội khác được lục từ hòm xác người chơi (bản sao, không sửa `stacks`). Đồ mang mác khóa
--- không lục được từ xác (D-052) và mất hẳn khi chết (D-082); đạn khóa trong băng của một khẩu súng thường cũng
--- vậy, nên khẩu súng vào hòm với băng rỗng.
-function PvpAntiCheat.lootable(stacks: { Types.Stack }): { Types.Stack }
-	local out: { Types.Stack } = {}
-	for _, stack in stacks do
-		if stack.lock == nil then
-			local copy = Inventory.copyStack(stack)
-			if copy.magLock ~= nil then
-				copy.mag = 0
-				copy.magAmmo = nil
-				copy.magLock = nil
-			end
-			table.insert(out, copy)
-		end
-	end
-	return out
-end
+-- Hai luật mất đồ khi chết là luật của trận, nằm ở Shared/Core/Raid; giữ tên cũ ở đây cho nơi đang gọi.
+PvpAntiCheat.extractLostItems = Raid.lostOnDeath
+PvpAntiCheat.lootable = Raid.corpseLoot
 
 -- Phần của `stacks` ghi vào sổ hoàn đồ. Món nhiệm vụ đã có đường nhận lại ở NPC (D-074): ghi thêm ở đây thì
 -- người chơi nhận lại rồi được hoàn, thành hai món.

@@ -5,7 +5,7 @@
 --     nào. Băng thật của khẩu súng và đạn trong túi không bị đụng tới, nên ra khỏi khu đạn vẫn y như lúc vào.
 --   * Bia: trúng phần trên cùng cao Config/Base.range.headHeight stud là trúng đầu.
 
-local Types = require("../Contracts/Types")
+local Firing = require("../Core/Firing")
 
 export type Vec3 = { x: number, y: number, z: number }
 
@@ -19,45 +19,10 @@ function Range.inside(localPoint: Vec3, size: Vec3): boolean
 		and math.abs(localPoint.z) <= size.z / 2
 end
 
--- Viên đạn trúng bia ở độ cao `hitY` có phải trúng đầu không. `centerY`, `height`: tâm và chiều cao bia.
-function Range.isHeadshot(hitY: number, centerY: number, height: number, headHeight: number): boolean
-	local top = centerY + height / 2
-	return hitY >= top - math.min(headHeight, height)
-end
-
--- Trường của băng tập: có giá trị riêng trong khu, không theo khẩu thật và không ghi ngược lại.
-local OWN = { mag = true, magAmmo = true, magLock = true, ammoPick = true, fireMode = true }
-
--- Bản tập của khẩu `real`: cùng uid, cùng phụ kiện, băng đầy `magazine` viên đạn `ammo`. Bản đang có (`old`) của đúng
--- khẩu đó thì giữ băng tập và chế độ bắn đang chọn, chỉ cập nhật phần còn lại (ví dụ vừa thay phụ kiện).
-function Range.practice(real: Types.Stack, old: Types.Stack?, magazine: number, ammo: string?): Types.Stack
-	local copy: any = if old and old.uid == real.uid and old.id == real.id then old else nil
-	if copy == nil then
-		copy = { mag = magazine, magAmmo = ammo, fireMode = real.fireMode }
-	end
-	for key in copy do
-		if not OWN[key] then
-			copy[key] = nil
-		end
-	end
-	for key, value in real :: any do
-		if not OWN[key] then
-			copy[key] = value
-		end
-	end
-	copy.mag = math.min(copy.mag or 0, magazine)
-	return copy
-end
-
--- Bắn được một phát không: băng còn đạn, hoặc không tốn đạn (nút đạn vô hạn của menu dev).
-function Range.canFire(mag: number?, usesAmmo: boolean): boolean
-	return not usesAmmo or (mag or 0) >= 1
-end
-
--- Số đạn trong băng sau một phát.
-function Range.afterShot(mag: number?, usesAmmo: boolean): number
-	local current = mag or 0
-	return if usesAmmo then math.max(0, current - 1) else current
-end
+-- Luật băng đạn và bia tập nằm ở Shared/Core/Firing (đường bắn của WeaponService dùng); giữ tên cũ ở đây.
+Range.isHeadshot = Firing.isHeadshot
+Range.practice = Firing.practice
+Range.canFire = Firing.canFire
+Range.afterShot = Firing.afterShot
 
 return Range

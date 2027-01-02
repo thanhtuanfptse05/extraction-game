@@ -8,7 +8,7 @@
 --   * Kéo thả: đoán trước thả vào đâu thì được (ô sáng viền xanh lá) bằng chính Shared/Core/InventoryMove chạy trên
 --     bản sao, nên màn và server luôn cùng một luật.
 --   * Xác lính: món trang bị hiện ở hàng ô trang bị như của mình (bản vẽ 2a), còn lại là balo của xác.
---   * Căn cứ (GĐ2.1, bản vẽ GĐ2.6 bảng 1): nút Vứt thành Xóa (thùng rác, Shared/Systems/Trash); rương kho là lưới ô cố định
+--   * Căn cứ (GĐ2.1, bản vẽ GĐ2.6 bảng 1): nút Vứt thành Xóa (thùng rác, Shared/Core/Trash); rương kho là lưới ô cố định
 --     (`containerCells`), hòm nhận đồ chỉ lấy ra (`containerTakeOnly`), cùng luật với server.
 
 local Types = require("../Contracts/Types")
@@ -18,7 +18,7 @@ local Inventory = require("../Core/Inventory")
 local InventoryMove = require("../Core/InventoryMove")
 local RepairKit = require("../Core/RepairKit")
 local Stamina = require("../Core/Stamina")
-local Trash = require("../Systems/Trash")
+local Trash = require("../Core/Trash")
 
 type Stack = Types.Stack
 type ItemDef = Types.ItemDef

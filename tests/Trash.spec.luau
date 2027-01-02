@@ -3,7 +3,7 @@
 -- balo đang đeo còn đồ trong ô thêm thì không; lưới ô của rương kho: ô đó trống, món khác nằm yên.
 local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
-local Trash = require("../src/Shared/Systems/Trash")
+local Trash = require("../src/Shared/Core/Trash")
 
 local defs = Items.byId
 local BASE = 6

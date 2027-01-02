@@ -4,26 +4,7 @@
 -- Không thêm dòng bằng tay: vi phạm mới thì sửa code. Tệp trống là xong đợt 7.
 
 return {
-	requires = {
-		"src/Server/Core/ContainerService.luau -> src/Shared/Systems/PvpMatch.luau",
-		"src/Server/Core/ContainerService.luau -> src/Shared/Systems/Relief.luau",
-		"src/Server/Core/ContainerService.luau -> src/Shared/Systems/Trash.luau",
-		"src/Server/Core/InventoryService.luau -> src/Shared/Systems/Relief.luau",
-		"src/Server/Core/InventoryService.luau -> src/Shared/Systems/Shop.luau",
-		"src/Server/Core/InventoryService.luau -> src/Shared/Systems/Trade.luau",
-		"src/Server/Core/MapService.luau -> src/Shared/Systems/PvpMatch.luau",
-		"src/Server/Core/RaidService.luau -> src/Server/Systems/DayNightService.luau",
-		"src/Server/Core/RaidService.luau -> src/Server/Systems/ProgressionService.luau",
-		"src/Server/Core/RaidService.luau -> src/Server/Systems/PvpAntiCheatService.luau",
-		"src/Server/Core/RaidService.luau -> src/Server/Systems/QuestService.luau",
-		"src/Server/Core/RaidService.luau -> src/Shared/Systems/PvpAntiCheat.luau",
-		"src/Server/Core/RaidService.luau -> src/Shared/Systems/PvpMatch.luau",
-		"src/Server/Core/RaidService.luau -> src/Shared/Systems/Relief.luau",
-		"src/Server/Core/ThrowableService.luau -> src/Server/Presentation/CombatFeedbackService.luau",
-		"src/Server/Core/ThrowableService.luau -> src/Server/Systems/EnemyService.luau",
-		"src/Server/Core/WeaponService.luau -> src/Shared/View/GunAudioTimeline.luau",
-		"src/Server/Core/WeaponService.luau -> src/Shared/Systems/Range.luau",
-	},
+	requires = {},
 	healthWriters = {},
 	profileWriters = {},
 	dataFunctions = {

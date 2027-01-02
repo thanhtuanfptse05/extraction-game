@@ -8,6 +8,8 @@ export type Layer = "core" | "systems" | "view" | "util"
 
 local sharedUtil: { [Layer]: { string } } = {
 	core = {
+		"Trash",
+		"PvpMatch",
 		"Armor",
 		"CombatMath",
 		"ConsumableBuffs",
@@ -76,7 +78,6 @@ local sharedUtil: { [Layer]: { string } } = {
 		"NpcTalk",
 		"Progression",
 		"PvpAntiCheat",
-		"PvpMatch",
 		"PvpQueue",
 		"QuestZones",
 		"Quests",
@@ -99,7 +100,6 @@ local sharedUtil: { [Layer]: { string } } = {
 		"Stash",
 		"Trade",
 		"TradeSeats",
-		"Trash",
 	},
 	view = {
 		"AimView",

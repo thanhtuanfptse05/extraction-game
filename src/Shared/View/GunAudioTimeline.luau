@@ -3,6 +3,7 @@
 local Banks = require("../Config/GunAudioData")
 local Config = require("../Config/GunAudio")
 local Clip = require("../Models/GunClip")
+local ImpactMaterial = require("../Core/ImpactMaterial")
 
 local Timeline = {}
 export type Event = { at: number, contact: number, key: string }
@@ -206,29 +207,5 @@ function Timeline.advance(plan: Plan, elapsed: number, play: (string, number, nu
 	end
 end
 
-function Timeline.material(name: string): string
-	if name == "Glass" or name == "Ice" then
-		return "glass"
-	end
-	if name == "Water" then
-		return "water"
-	end
-	if name == "Wood" or name == "WoodPlanks" then
-		return "wood"
-	end
-	if name == "Metal" or name == "DiamondPlate" or name == "CorrodedMetal" or name == "Foil" then
-		return "steel"
-	end
-	if
-		name == "Grass"
-		or name == "Ground"
-		or name == "Mud"
-		or name == "Sand"
-		or name == "Snow"
-		or name == "LeafyGrass"
-	then
-		return "soil"
-	end
-	return "concrete"
-end
+Timeline.material = ImpactMaterial.of
 return Timeline

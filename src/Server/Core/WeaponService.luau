@@ -18,7 +18,7 @@
 --   * Ở căn cứ (D-089, GĐ2.1): chỉ trong khu tập bắn (thuộc tính InShootingRange trên nhân vật, server đặt) mới
 --     cầm súng và dao lên tay; ngoài khu tay không cầm vũ khí (đèn pin vẫn cầm được). Ra vào khu thì món trên tay
 --     đổi ngay.
---   * Khu tập bắn (GĐ2.7, D-214): khẩu đang cầm dùng băng tập riêng (Range.practice), bắn vẫn vơi, thay đạn không tốn viên
+--   * Khu tập bắn (GĐ2.7, D-214): khẩu đang cầm dùng băng tập riêng (Firing.practice), bắn vẫn vơi, thay đạn không tốn viên
 --     nào. Băng thật và đạn trong túi giữ nguyên, ra khỏi khu là bỏ băng tập. Đạn trúng bia (tag RangeTarget, Contracts/BaseMarkers) thì báo dấu trúng như trúng người, phần trên cùng
 --     của bia là đầu. Ở căn cứ không ai mất máu (CombatService.canDamage), nên đạn bay xuyên người chơi khác.
 
@@ -44,12 +44,12 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
 local Audio = require(ReplicatedStorage.Shared.Config.GunAudio)
-local Timeline = require(ReplicatedStorage.Shared.View.GunAudioTimeline)
+local ImpactMaterial = require(ReplicatedStorage.Shared.Core.ImpactMaterial)
 local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
-local Range = require(ReplicatedStorage.Shared.Systems.Range)
+local Firing = require(ReplicatedStorage.Shared.Core.Firing)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local VisionMath = require(ReplicatedStorage.Shared.Core.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
@@ -75,7 +75,7 @@ type State = {
 	lastShot: number,
 	trial: Types.Stack?, -- súng thử của menu chỉnh súng, thay cho món ở ô đang chọn
 	drawEnds: number?, -- còn đang cầm súng lên tới lúc này (os.clock); nil là đã cầm xong
-	practice: { [string]: Types.Stack }, -- băng tập trong khu tập bắn, theo uid khẩu súng (Range.practice)
+	practice: { [string]: Types.Stack }, -- băng tập trong khu tập bắn, theo uid khẩu súng (Firing.practice)
 	light: string?, -- uid món đèn đang cầm trên tay (D-083); nil là đang cầm vũ khí của ô `slot`
 	lastHeld: string?, -- giá trị Held, HeldItem đã đặt lần trước, để báo onHeldChanged khi đổi
 	lastHeldItem: string?,
@@ -200,7 +200,7 @@ local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDe
 	local state = stateOf(player)
 	if gun and state.trial == nil and Place.role() == "base" then
 		local ammo = if (stack.mag or 0) > 0 then stack.magAmmo else nil
-		stack = Range.practice(
+		stack = Firing.practice(
 			stack,
 			state.practice[stack.uid],
 			gun.magazine,
@@ -508,7 +508,7 @@ local function stepBullets(dt: number)
 		then
 			-- Bia khu tập bắn: dấu trúng như trúng người (xuyên, không hạ gục); viên đạn dừng ở bia.
 			local headshot =
-				Range.isHeadshot(result.Position.Y, hitPart.Position.Y, hitPart.Size.Y, Base.range.headHeight)
+				Firing.isHeadshot(result.Position.Y, hitPart.Position.Y, hitPart.Size.Y, Base.range.headHeight)
 			Net.event("HitConfirm"):FireClient(bullet.player, headshot, false, true)
 			impact(bullet, result.Position, "target")
 			table.remove(bullets, index)
@@ -574,7 +574,7 @@ local function stepBullets(dt: number)
 				continue
 			end
 		else
-			impact(bullet, result.Position, Timeline.material(result.Material.Name))
+			impact(bullet, result.Position, ImpactMaterial.of(result.Material.Name))
 		end
 		table.remove(bullets, index)
 	end
@@ -627,7 +627,7 @@ local function onFire(player: Player, origin: any, direction: any)
 		return
 	end
 	local usesAmmo = not infiniteAmmo[player]
-	if not Range.canFire(stack.mag, usesAmmo) then
+	if not Firing.canFire(stack.mag, usesAmmo) then
 		return
 	end
 	state.fireDue = due
@@ -638,7 +638,7 @@ local function onFire(player: Player, origin: any, direction: any)
 	local ammo = loadedAmmo(stack, gun) or pickOf(stack, gun)
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then stack.mag else nil)
 	for _ = 1, rounds do
-		stack.mag = Range.afterShot(stack.mag, usesAmmo)
+		stack.mag = Firing.afterShot(stack.mag, usesAmmo)
 		if stack.mag == 0 then
 			stack.magLock = nil
 		end

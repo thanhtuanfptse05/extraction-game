@@ -5,7 +5,7 @@
 --   * Xác người chơi: đồng đội không lục được xác đồng đội; tổ đội khác lục được mọi đồ họ mất.
 --   * Đồng hồ PvP về 0 -> chưa rút tính là chết.
 
-local RaidLayout = require("../Core/RaidLayout")
+local RaidLayout = require("./RaidLayout")
 
 export type SquadAssignment = {
 	spawnIndex: number,

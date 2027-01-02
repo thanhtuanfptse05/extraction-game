@@ -5,6 +5,7 @@
 --   * Tổng kết: số địch đã hạ, giá trị đồ kiếm thêm so với lúc vào trận (chết thì 0), thời gian trận.
 --     Đồ mang vào trận không tính (Tuán chọn 16/12).
 
+local Inventory = require("./Inventory")
 local RaidLayout = require("./RaidLayout")
 local Types = require("../Contracts/Types")
 
@@ -34,6 +35,52 @@ function Raid.stepExtract(waited: number?, inside: boolean, dt: number, need: nu
 	end
 	local now = (waited or 0) + dt
 	return now, now >= need - 1e-6 -- chừa sai số khi cộng dồn số lẻ
+end
+
+-- Trích bản sao mọi món sẽ mất khi chết (không sửa `inv`): trang bị trừ KEEP_ON_DEATH, ô balo và ngăn dùng nhanh.
+function Raid.lostOnDeath(inv: Types.Inventory): { Types.Stack }
+	local out: { Types.Stack } = {}
+	for slot, stack in inv.equipment do
+		if table.find(Raid.KEEP_ON_DEATH, slot) == nil then
+			table.insert(out, Inventory.copyStack(stack))
+		end
+	end
+	local cellKeys: { number } = {}
+	for index in inv.cells do
+		table.insert(cellKeys, index)
+	end
+	table.sort(cellKeys)
+	for _, index in cellKeys do
+		table.insert(out, Inventory.copyStack(inv.cells[index]))
+	end
+	local quickKeys: { number } = {}
+	for index in inv.quick do
+		table.insert(quickKeys, index)
+	end
+	table.sort(quickKeys)
+	for _, index in quickKeys do
+		table.insert(out, Inventory.copyStack(inv.quick[index]))
+	end
+	return out
+end
+
+-- Phần của `stacks` mà đội khác được lục từ hòm xác người chơi (bản sao, không sửa `stacks`). Đồ mang mác khóa
+-- không lục được từ xác (D-052) và mất hẳn khi chết (D-082); đạn khóa trong băng của một khẩu súng thường cũng
+-- vậy, nên khẩu súng vào hòm với băng rỗng.
+function Raid.corpseLoot(stacks: { Types.Stack }): { Types.Stack }
+	local out: { Types.Stack } = {}
+	for _, stack in stacks do
+		if stack.lock == nil then
+			local copy = Inventory.copyStack(stack)
+			if copy.magLock ~= nil then
+				copy.mag = 0
+				copy.magAmmo = nil
+				copy.magLock = nil
+			end
+			table.insert(out, copy)
+		end
+	end
+	return out
 end
 
 -- Chết: bỏ mọi thứ trừ các ô trang bị trong KEEP_ON_DEATH và ô an toàn. Sửa thẳng túi đồ, trả về số món đã mất.

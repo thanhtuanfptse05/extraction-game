@@ -16,6 +16,7 @@ local ActionService = require(script.Parent.Parent.Core.ActionService)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local CombatService = require(script.Parent.Parent.Core.CombatService)
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local MapService = require(script.Parent.Parent.Core.MapService)
 local QuestService = require(script.Parent.QuestService)
 
@@ -88,6 +89,22 @@ end
 
 function QuestRaidService:Init()
 	Net.event("QuestZoneInteract")
+	-- Kết quả trận của một người chơi (bước của RaidService, chạy trước khi hồ sơ ghi hết trận): chốt nhiệm vụ.
+	Events.onStep("RaidOutcome", function(info: {
+		player: Player,
+		outcome: string,
+		startTotals: { [string]: number }?,
+		totals: { [string]: number }?,
+		mapId: string?,
+	})
+		if info.outcome == "extracted" then
+			if info.startTotals and info.totals then
+				QuestService.onRaidExtract(info.player, info.startTotals, info.totals, info.mapId)
+			end
+		else
+			QuestService.onRaidDeath(info.player)
+		end
+	end)
 end
 
 function QuestRaidService:Start()

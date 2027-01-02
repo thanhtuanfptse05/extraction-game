@@ -18,7 +18,7 @@
 --     vẫn dùng đúng các Remote TakeItem, TakeAll, PutItem, MoveItem, SplitStack, QuickMove và ContainerView.
 --   * Ở căn cứ (D-089, GĐ2.1): không vứt đồ ra đất (DropItem bị từ chối, newDrop trả nil); thay vào đó là thùng rác
 --     (Remote TrashItem, chỉ ở căn cứ): món bỏ vào bị xóa hẳn cả chồng trong một giao dịch có ghi nhật ký, kể cả món
---     trong vật đang mở (rương kho, hòm nhận đồ). Đồ nhiệm vụ không xóa được (Shared/Systems/Trash).
+--     trong vật đang mở (rương kho, hòm nhận đồ). Đồ nhiệm vụ không xóa được (Shared/Core/Trash).
 --   * Mọi lệnh đều được server kiểm: đúng kiểu, đang mở đúng vật chứa, còn đứng gần, còn sống.
 --   * Mọi lần chuyển đồ, bốc đồ, vứt đồ là một giao dịch (TransactionService, GĐ0.3).
 
@@ -45,9 +45,9 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
 local PlacesConfig = require(ReplicatedStorage.Shared.Config.Places)
 local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
-local PvpMatch = require(ReplicatedStorage.Shared.Systems.PvpMatch)
+local PvpMatch = require(ReplicatedStorage.Shared.Core.PvpMatch)
 local Travel = require(ReplicatedStorage.Shared.Core.Travel)
-local Trash = require(ReplicatedStorage.Shared.Systems.Trash)
+local Trash = require(ReplicatedStorage.Shared.Core.Trash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local ActionService = require(script.Parent.ActionService)
@@ -751,12 +751,26 @@ end
 -- Chạy một thao tác chuyển đồ trong một giao dịch: túi đồ, cộng vật đang mở nếu có.
 -- `needsContainer`: thao tác đụng vật đang mở thì phải đang mở một vật còn trong tầm.
 -- Chặn cả đổi ô, chuyển nhanh, tách chồng và vứt vào rương công cộng.
-local Relief = require(ReplicatedStorage.Shared.Systems.Relief)
-local removed: { [Player]: { [string]: number } } = {}
-function ContainerService.takeTransfers(player: Player)
-	local counts = removed[player]
-	removed[player] = nil
-	return counts
+-- Theo dõi một lần chuyển đồ: hệ thống vệ tinh đăng ký một hàm, được gọi ngay trước giao dịch với túi đồ lúc đó;
+-- hàm trả về (nếu có) được gọi sau khi giao dịch thành công. Lõi không biết ai theo dõi (hiện có: cứu trợ, ReliefService).
+export type MoveWatch = (player: Player, inv: Types.Inventory) -> (() -> ())?
+local moveWatches: { MoveWatch } = {}
+function ContainerService.watchMoves(watch: MoveWatch)
+	table.insert(moveWatches, watch)
+end
+local function beginMove(player: Player, inv: Types.Inventory): () -> ()
+	local after: { () -> () } = {}
+	for _, watch in moveWatches do
+		local done = watch(player, inv)
+		if done then
+			table.insert(after, done)
+		end
+	end
+	return function()
+		for _, done in after do
+			done()
+		end
+	end
 end
 local function publicSafe(list: { Types.Stack }?): boolean
 	if list and Place.role() ~= "base" then
@@ -783,16 +797,12 @@ local function runMove(player: Player, reason: string, needsContainer: boolean, 
 		table.insert(places, viewedPlace(player, target, list))
 	end
 	local ctx = contextOf(player, inv, target, list)
-	local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
+	local moved = beginMove(player, inv)
 	local done = TransactionService.run(player, reason, places, function()
 		return apply(ctx) and publicSafe(list)
 	end)
 	if done then
-		if before then
-			local counts = removed[player] or {}
-			Relief.transfer(counts, before, Relief.snapshot(inv))
-			removed[player] = counts
-		end
+		moved()
 
 		sourceChanged(player, target)
 	end
@@ -879,16 +889,12 @@ function ContainerService:Start()
 			return
 		end
 		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
-		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
+		local moved = beginMove(player, inv)
 		local done = TransactionService.run(player, "take", places, function()
 			return InventoryMove.take(ctx, index) > 0
 		end)
 		if done then
-			if before then
-				local counts = removed[player] or {}
-				Relief.transfer(counts, before, Relief.snapshot(inv))
-				removed[player] = counts
-			end
+			moved()
 
 			InventoryService.changed(player)
 			sourceChanged(player, target)
@@ -905,16 +911,12 @@ function ContainerService:Start()
 		end
 		local ctx = contextOf(player, inv, target, list)
 		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
-		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
+		local moved = beginMove(player, inv)
 		local done = TransactionService.run(player, "take_all", places, function()
 			return InventoryMove.takeAll(ctx) > 0
 		end)
 		if done then
-			if before then
-				local counts = removed[player] or {}
-				Relief.transfer(counts, before, Relief.snapshot(inv))
-				removed[player] = counts
-			end
+			moved()
 
 			InventoryService.changed(player)
 			sourceChanged(player, target)
@@ -934,16 +936,12 @@ function ContainerService:Start()
 		end
 		local ctx = contextOf(player, inv, target, list)
 		local places = { TransactionService.body(player, inv), viewedPlace(player, target, list) }
-		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
+		local moved = beginMove(player, inv)
 		local done = TransactionService.run(player, "put", places, function()
 			return InventoryMove.put(ctx, from, key) and publicSafe(list)
 		end)
 		if done then
-			if before then
-				local counts = removed[player] or {}
-				Relief.transfer(counts, before, Relief.snapshot(inv))
-				removed[player] = counts
-			end
+			moved()
 
 			InventoryService.changed(player)
 			sourceChanged(player, target)
@@ -967,16 +965,12 @@ function ContainerService:Start()
 			return
 		end
 		local places = { TransactionService.body(player, inv), drop.place }
-		local before = if Place.role() == "raid" then Relief.snapshot(inv) else nil
+		local moved = beginMove(player, inv)
 		local done = TransactionService.run(player, "drop", places, function()
 			return Inventory.putInto(drop.list, inv, Items.byId, Config.baseCells, from, key) and publicSafe(drop.list)
 		end)
 		if done then
-			if before then
-				local counts = removed[player] or {}
-				Relief.transfer(counts, before, Relief.snapshot(inv))
-				removed[player] = counts
-			end
+			moved()
 
 			InventoryService.changed(player)
 		end
@@ -1089,7 +1083,6 @@ function ContainerService:Start()
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
-		removed[player] = nil
 		viewing[player] = nil
 		sourceViews[player] = nil
 	end)

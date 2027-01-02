@@ -11,6 +11,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.Parent.Core.CombatService)
+local Events = require(script.Parent.Parent.Core.Events)
 
 local CombatFeedbackService = { Places = { "raid" } }
 
@@ -33,6 +34,10 @@ function CombatFeedbackService:Init()
 end
 
 function CombatFeedbackService:Start()
+	-- Tiếng nổ của đồ ném (ThrowableService chạy bước "Explosion").
+	Events.onStep("Explosion", function(info: { position: Vector3, source: Model?, radius: number })
+		CombatFeedbackService.sound(info.position, info.source, info.radius, "explosion")
+	end)
 	CombatService.onHit(function(info: Types.HitInfo)
 		if info.damage <= 0 then
 			return

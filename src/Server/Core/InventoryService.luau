@@ -31,6 +31,7 @@ local Profile = require(ReplicatedStorage.Shared.Core.Profile)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.DataService)
+local Events = require(script.Parent.Events)
 local TransactionService = require(script.Parent.TransactionService)
 
 local InventoryService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
@@ -125,56 +126,12 @@ function InventoryService.load(player: Player): Types.Inventory?
 		DataService.saveBody(player, loaded) -- món đã sang hòm không được còn trong hồ sơ của túi
 	end
 	inventories[player] = loaded
-	local tray = data.pendingTrade
-	if tray and #tray > 0 then
-		local Trade = require(ReplicatedStorage.Shared.Systems.Trade)
-		TransactionService.run(player, "trade_recover", {
-			TransactionService.body(player, loaded),
-			TransactionService.stacks("pendingTrade", tray),
-			TransactionService.stacks("mailbox", data.mailbox),
-		}, function()
-			Trade.restore(loaded, tray, data.mailbox)
-			return true, nil
-		end)
-	end
-	local pending = data.pendingSale
-	if pending and #pending > 0 then
-		local Shop = require(ReplicatedStorage.Shared.Systems.Shop)
-		TransactionService.run(player, "shop_recover", {
-			TransactionService.body(player, loaded),
-			TransactionService.stacks("pendingSale", pending),
-			TransactionService.stacks("mailbox", data.mailbox),
-		}, function()
-			Shop.restore(loaded, pending, data.mailbox)
-			return true, nil
-		end)
-	end
-	local history = data.relief
-	if history and history.pending and Place.role() == "base" then
-		local Relief = require(ReplicatedStorage.Shared.Systems.Relief)
-		local now = os.time()
-		if not Relief.eligible(data, loaded, now) then
-			history.pending = nil
-		elseif
-			TransactionService.run(
-				player,
-				"relief",
-				{ TransactionService.stacks("mailbox", data.mailbox) },
-				function(tx)
-					for _, stack in Relief.package() do
-						table.insert(data.mailbox, stack)
-						tx:create(stack.id, stack.count, "relief")
-					end
-					return true, nil
-				end
-			)
-		then
-			history.pending = nil
-			history.sentAt = now
-			history.sentRaid = history.raids
-			Net.event("Notice"):FireClient(player, { key = "starter.aid" })
-		end
-	end
+	-- Hai bước nối lúc nạp túi đồ (docs/kien-truc.md mục 3.5), lõi chờ từng bước xong rồi mới ghi hồ sơ:
+	--   "InventoryRecover": tính năng trả lại đồ còn kẹt ở khay tạm của nó (khay giao dịch, khay bán hàng).
+	--   "InventoryLoaded": túi đồ đã đủ; tính năng xét việc phát đồ (gói cứu trợ).
+	local info = { player = player, data = data, inventory = loaded }
+	Events.step("InventoryRecover", info)
+	Events.step("InventoryLoaded", info)
 	-- Ghi lại ngay: món vừa cất vào orphans không được nằm ở hai chỗ nếu server sập trước giao dịch đầu tiên.
 	DataService.saveBody(player, loaded)
 	InventoryService.changed(player)

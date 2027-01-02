@@ -12,12 +12,12 @@ local ThrowMath = require(ReplicatedStorage.Shared.Core.ThrowMath)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.CombatService)
+local Events = require(script.Parent.Events)
+local HazardService = require(script.Parent.HazardService)
 local InventoryService = require(script.Parent.InventoryService)
 local RaidService = require(script.Parent.RaidService)
-local TransactionService = require(script.Parent.TransactionService)
-
-local EnemyService = require(script.Parent.Parent.Systems.EnemyService)
 local StatusService = require(script.Parent.StatusService)
+local TransactionService = require(script.Parent.TransactionService)
 local ThrowableService = { Places = { "raid" } }
 
 local STEP_DT = ThrowMath.STEP_DT
@@ -128,13 +128,8 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 	local sourceChar = thrower.Character
 
 	if spec.effect == "frag" then
-		EnemyService.explosion(pos, sourceChar, ThrowMath.EXPLOSION_NOISE_RANGE)
-		require(script.Parent.Parent.Presentation.CombatFeedbackService).sound(
-			pos,
-			sourceChar,
-			ThrowMath.EXPLOSION_NOISE_RANGE,
-			"explosion"
-		)
+		-- Tiếng nổ: AI địch và phần phản hồi tiếng tự nghe bước này (docs/kien-truc.md mục 3.5).
+		Events.step("Explosion", { position = pos, source = sourceChar, radius = ThrowMath.EXPLOSION_NOISE_RANGE })
 		Net.event("ThrowEffect"):FireAllClients("frag", pos, spec.radius, 0, nil)
 		for _, target in collectTargets(thrower, pos, spec.radius) do
 			local root = rootOf(target.model)
@@ -145,7 +140,7 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 			end
 		end
 	elseif spec.effect == "smoke" then
-		EnemyService.registerHazard("smoke", pos, spec.radius, spec.duration)
+		HazardService.register("smoke", pos, spec.radius, spec.duration)
 		Net.event("ThrowEffect"):FireAllClients("smoke", pos, spec.radius, spec.duration, nil)
 	elseif spec.effect == "stun" then
 		for _, target in collectTargets(thrower, pos, spec.radius) do
@@ -169,7 +164,7 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 		Net.event("ThrowEffect"):FireAllClients("stun_flash", pos, spec.radius, 0.5, nil)
 	elseif spec.effect == "fire" then
 		Net.event("ThrowEffect"):FireAllClients("fire", pos, spec.radius, spec.duration, nil)
-		EnemyService.registerHazard("fire", pos, spec.radius, spec.duration)
+		HazardService.register("fire", pos, spec.radius, spec.duration)
 		startFire(thrower, pos, spec)
 	end
 end
@@ -220,7 +215,7 @@ local function simulateThrow(thrower: Player, spec: Types.ThrowableSpec, origin:
 				velocity = Vector3.zero
 				landed = true
 				if spec.effect == "frag" then
-					warning = EnemyService.registerHazard("frag", pos, spec.radius, MAX_FLIGHT)
+					warning = HazardService.register("frag", pos, spec.radius, MAX_FLIGHT)
 				end
 			else
 				pos = nextPos
@@ -232,7 +227,7 @@ local function simulateThrow(thrower: Player, spec: Types.ThrowableSpec, origin:
 	end
 
 	if warning then
-		EnemyService.clearHazard(warning)
+		HazardService.clear(warning)
 	end
 	part:Destroy()
 	triggerEffect(thrower, spec, pos)

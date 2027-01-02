@@ -6,8 +6,8 @@
 --     không xóa được. Món trong vật đang mở (rương kho, hòm nhận đồ) cũng xóa được, kể cả hòm chỉ lấy ra.
 
 local Types = require("../Contracts/Types")
-local Inventory = require("../Core/Inventory")
-local InventoryMove = require("../Core/InventoryMove")
+local Inventory = require("./Inventory")
+local InventoryMove = require("./InventoryMove")
 
 local Trash = {}
 
