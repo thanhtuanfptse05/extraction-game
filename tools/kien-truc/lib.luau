@@ -427,27 +427,4 @@ function Lib.scan(root: string): Scan
 	return result
 end
 
--- So kết quả quét với danh sách nền: `added` là vi phạm mới, `gone` là dòng nền đã hết vi phạm.
-function Lib.diff(actual: { string }, baseline: { string }): ({ string }, { string })
-	local inBaseline: { [string]: boolean } = {}
-	for _, item in baseline do
-		inBaseline[item] = true
-	end
-	local inActual: { [string]: boolean } = {}
-	local added: { string } = {}
-	for _, item in actual do
-		inActual[item] = true
-		if not inBaseline[item] then
-			table.insert(added, item)
-		end
-	end
-	local gone: { string } = {}
-	for _, item in baseline do
-		if not inActual[item] then
-			table.insert(gone, item)
-		end
-	end
-	return added, gone
-end
-
 return Lib

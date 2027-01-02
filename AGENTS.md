@@ -139,8 +139,8 @@ Luật kiến trúc đầy đủ ở `docs/kien-truc.md`. Đọc tệp đó trư
 - **Không đường tắt.** Hệ thống và Hiển thị không ghi vào trạng thái của Lõi; gửi lệnh vào đúng đường ống (đồ và tiền: `TransactionService.run`; sát thương: `CombatService`; các đường ống còn lại ở mục 3.3 của `docs/kien-truc.md`).
 - **Dùng lại trước.** Ý mới thì thử thêm dòng vào bảng dữ liệu hoặc ghép mảnh đã có, trước khi viết luật mới.
 - **Khóa lõi.** Cần thêm module vào Lõi thì sửa mục 3 của `docs/kien-truc.md` trong cùng PR và nêu ở đầu mô tả PR.
-- Máy kiểm: `tests/Layers.spec.luau` chạy cùng `lune run tests/run`. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`. Vi phạm có từ trước nằm ở `tools/kien-truc/nen.luau`, chỉ được ngắn lại (sửa xong một chỗ thì chạy `lune run tools/kien-truc/kiem-toan ghi-nen`). **Không thêm dòng vào danh sách nền để qua test.**
-- Việc xếp lại code cũ cho đúng 4 lớp đang làm theo phiếu `docs/demos/GD0.7-kien-truc-4-lop.md` (8 đợt). Đang ở đợt nào: bảng giữ việc trong `docs/TIEN-DO.md`.
+- Máy kiểm: `tests/Layers.spec.luau` chạy cùng `lune run tests/run`. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`. Mọi mục phải bằng 0: danh sách nền đã xóa khi xong đợt 7 (02/01/2027), không còn chỗ ghi nợ. **Vi phạm thì sửa code, không nới máy kiểm để qua test.**
+- Việc xếp lại code cũ cho đúng 4 lớp làm theo phiếu `docs/demos/GD0.7-kien-truc-4-lop.md` (8 đợt). Đợt nào đã vào `main` và phần nào còn mở: bảng "Tiến độ" của phiếu và bảng giữ việc trong `docs/TIEN-DO.md`.
 
 ## Cấu trúc
 
@@ -164,7 +164,7 @@ src/Shared/Localization/           bảng chuỗi en/vi (Strings) và logic thu�
 scripts/                           script Lune (xuất CSV dịch, kiểm place...)
 tests/                             test Lune: tests/*.spec.luau
 tools/                             công cụ kiểm, dựng và đóng gói
-tools/kien-truc/                   bảng xếp lớp, danh sách nền và lệnh kiểm toán kiến trúc
+tools/kien-truc/                   bảng xếp lớp, máy quét và lệnh kiểm toán kiến trúc
 ```
 
 Thêm Service, Controller hay màn UI: chỉ tạo file mới trong đúng thư mục, không sửa file "tổng". Service đặt vào thư mục của lớp nó thuộc về; chưa chắc lớp nào thì đọc mục 1 của `docs/kien-truc.md`.

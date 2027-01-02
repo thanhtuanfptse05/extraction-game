@@ -38,7 +38,7 @@ Hai luật riêng của Roblox đứng trên cả bốn lớp:
 - **Server quyết định.** Lõi và Hệ thống chỉ chạy thật trên server. Client chỉ gửi lệnh và hiển thị (SYSTEMS-R01, R02).
 - **Client được đoán trước, không được quyết.** Di chuyển, ngắm, giật súng cần phản hồi tức thì nên client được tính trước, nhưng phải gọi đúng hàm thuần trong `Shared/Core` mà server cũng dùng, và kết quả của server thắng.
 
-**Bài kiểm tra không màn hình:** xóa `src/Client` và `src/Server/Presentation` thì `Shared/Core`, `Server/Core` vẫn phải nạp được, và một trận đầy đủ (vào trận, nhặt đồ, trúng đạn, gục, rút) chạy được bằng test Lune.
+**Bài kiểm tra không màn hình:** xóa `src/Client` và `src/Server/Presentation` thì `Shared/Core`, `Server/Core` vẫn phải nạp được, và một trận đầy đủ (vào trận, nhặt đồ, trúng đạn, gục, được cứu, rút) chạy được bằng test Lune. Bài đó là `tests/HeadlessRaid.spec.luau`: nó chỉ dùng module của lớp Dữ liệu và Lõi, và tự kiểm cả chuỗi `require` của mình không chạm lớp trên. Phần `Server/Core` cần engine nên chưa nạp được ngoài Roblox; bài này phủ phần luật thuần mà các service đó gọi.
 
 ## 2. Năm nguyên lý
 
@@ -196,7 +196,7 @@ Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật
 
 ## 5. Kiểm toán
 
-Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`):
+Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`; xem bằng tay: `lune run tools/kien-truc/kiem-toan`, còn mục khác 0 thì lệnh thoát mã 1). Mọi mục phải bằng 0, không có danh sách ghi nợ:
 
 - Không tệp nào ở lớp dưới `require` tệp ở lớp trên. Lớp Dữ liệu chỉ gọi Dữ liệu. Đồ nghề (`Util`) chỉ gọi đồ nghề và Dữ liệu.
 - `humanoid.Health` chỉ được ghi trong tệp của đường ống máu. (Ví tiền và túi đồ đã có `TransactionService` tự soát; kiểm ghi thẳng hồ sơ thêm ở đợt 3.)

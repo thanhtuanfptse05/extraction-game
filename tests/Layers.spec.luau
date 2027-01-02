@@ -1,12 +1,11 @@
 --!strict
--- Hàng rào kiến trúc (docs/kien-truc.md mục 5, phiếu GĐ0.7): bốn lớp phụ thuộc một chiều, máu chỉ ghi ở một cửa,
--- tệp dữ liệu không có hàm, luật thuần không dùng engine. Vi phạm có từ trước nằm ở tools/kien-truc/nen.luau và chỉ
--- được ngắn lại; vi phạm MỚI làm test này đỏ. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`.
+-- Hàng rào kiến trúc (docs/kien-truc.md mục 5, phiếu GĐ0.7): bốn lớp phụ thuộc một chiều, máu và hồ sơ chỉ ghi ở
+-- một cửa, lớp khác không gọi hàm của tệp dữ liệu, luật thuần không dùng engine, hệ thống vệ tinh không gọi thẳng
+-- nhau. Mọi mục phải bằng 0: vi phạm làm test này đỏ. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`.
 local fs = require("@lune/fs")
 
 local Lib = require("../tools/kien-truc/lib")
 local Lop = require("../tools/kien-truc/lop")
-local Nen = require("../tools/kien-truc/nen")
 
 local function show(list: { string }): string
 	local head = table.move(list, 1, math.min(#list, 10), 1, {})
@@ -219,35 +218,20 @@ return function(t)
 		)
 	end)
 
+	-- Danh sách nền đã xóa khi xong đợt 7 của phiếu GĐ0.7: từ nay mọi mục phải bằng 0, không còn chỗ ghi nợ.
 	local checks: { { string | { string } } } = {
-		{ "requires", "lớp dưới gọi lớp trên", scan.requires, Nen.requires },
-		{ "healthWriters", "ghi thẳng máu ngoài đường ống", scan.healthWriters, Nen.healthWriters },
-		{
-			"profileWriters",
-			"ghi thẳng hồ sơ ngoài giao dịch và DataService.update",
-			scan.profileWriters,
-			Nen.profileWriters,
-		},
-		{
-			"dataFunctions",
-			"hàm của tệp dữ liệu bị lớp trên gọi",
-			scan.dataFunctions,
-			Nen.dataFunctions,
-		},
-		{ "engineInPure", "luật thuần dùng engine", scan.engineInPure, Nen.engineInPure },
-		{ "systemsCross", "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross, Nen.systemsCross },
+		{ "lớp dưới gọi lớp trên", scan.requires },
+		{ "ghi thẳng máu ngoài đường ống", scan.healthWriters },
+		{ "ghi thẳng hồ sơ ngoài giao dịch và DataService.update", scan.profileWriters },
+		{ "hàm của tệp dữ liệu bị lớp trên gọi", scan.dataFunctions },
+		{ "luật thuần dùng engine", scan.engineInPure },
+		{ "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross },
 	}
 	for _, check in checks do
-		local name = check[2] :: string
-		local added, gone = Lib.diff(check[3] :: { string }, check[4] :: { string })
-		t.test(`không có vi phạm mới: {name}`, function()
-			t.ok(#added == 0, `vi phạm mới, sửa code (không thêm vào danh sách nền):{show(added)}`)
-		end)
-		t.test(`danh sách nền không còn dòng đã sửa xong: {name}`, function()
-			t.ok(
-				#gone == 0,
-				`đã hết vi phạm, chạy "lune run tools/kien-truc/kiem-toan ghi-nen" để bỏ dòng:{show(gone)}`
-			)
+		local name = check[1] :: string
+		local found = check[2] :: { string }
+		t.test(`không có vi phạm: {name}`, function()
+			t.ok(#found == 0, `vi phạm kiến trúc, sửa code:{show(found)}`)
 		end)
 	end
 end
