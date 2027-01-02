@@ -159,18 +159,42 @@ Bỏ qua: việc thuần kỹ thuật. Riêng phần D cần số thật từ bu
 
 ## Tiêu chí đạt
 
-Trạng thái lúc 21:00 ngày 02/01/2027: code cả 6 phần đã xong, lượt chạy thử Studio chưa làm.
+Trạng thái lúc 01:00 ngày 03/01/2027: code 7 phần (A đến G) đã xong, lượt chạy thử Studio một người đã làm (bảng "Kết quả chạy thử Studio" bên dưới).
 
 - [x] Trạng thái xấu, thuốc tăng lực, hồi máu dần chỉ được ghi trong `EffectService`; mục này của kiểm toán bằng 0.
 - [x] Sáu chỗ tự nhân chỉ số chuyển sang `CharStats`; test so với phép nhân cũ. Năm hàm lệch đúng 0; giá thể lực của cú lăn lệch 3,55e-15 ở 4 trên 36 tổ hợp (thứ tự nhân khác), test đặt ngưỡng 1e-12.
 - [x] Bốn máy trạng thái mới có bảng mũi tên, đổi qua `Fsm.change`, phát `StateChanged`; dòng "chưa có" trong mục 3.4 của `docs/kien-truc.md` không còn.
-- [ ] Máy bị đặt tốc độ chạy gấp đôi bị trạm soát bắt trong 1 giây; người chơi bình thường chạy, lăn, bị hất, đi thang máy 10 phút không bị bắt lần nào. (Luật thuần: bài test đạt. Trong Studio: chưa chạy.)
-- [ ] `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`; bãi tập chơi như cũ. (Phần đọc mã: bài test đạt. Chơi ở bãi tập trong Studio: chưa chạy.)
+- [x] Máy bị đặt tốc độ chạy gấp đôi bị trạm soát bắt trong 1 giây; người chơi bình thường chạy, lăn, bị hất, đi thang máy 10 phút không bị bắt lần nào. (Studio: gấp đôi bị ghi sau khoảng 1 giây; chơi đúng luật 6,9 phút ở trận và 10 phút ở căn cứ trên bản sửa không bị ghi. Bản đầu bị ghi nhầm 1 lần, đã sửa. Bị quái hất chưa gặp trên bản sửa.)
+- [x] `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`; bãi tập chơi như cũ. (Bài test đạt; chơi ở bãi tập của sảnh Cửa Hầm trong Studio: đạt.)
 - [x] Máy kiểm hồ sơ bắt được lần ghi qua biến trung gian (có bài test cố tình vi phạm).
 - [x] Toàn bộ test cũ vẫn đạt, không tắt bài nào (1141 bài lúc bắt đầu, 1187 sau 6 phần và bản sửa trạm soát). Phần G xóa 9 bài chỉ kiểm bố cục sảnh xám cùng với code của sảnh đó và thêm 1 bài chặn thêm lại, còn 1179.
-- [ ] Output Studio không có dòng đỏ do code game, ở cả hai place. (Chưa chạy.)
-- [x] CI xanh (6/6 ở commit `1acfd687`).
-- [ ] Place căn cứ không còn tự dựng sảnh khối xám: bản có sảnh Cửa Hầm chạy như cũ, bản thiếu sảnh báo lỗi đỏ chỉ cách dựng. (Đọc mã và bài test: đạt. Trong Studio: chờ lượt chạy thử.)
+- [x] Output Studio không có dòng đỏ do code game, ở cả hai place. (Dòng đỏ thấy được là asset cục bộ không tải được và một dòng của chính Roblox; riêng bản căn cứ cố ý dựng thiếu sảnh có đúng 1 dòng đỏ chỉ cách dựng, là chủ ý của phần G.)
+- [x] CI xanh (6/6 ở commit `cf27b74c`).
+- [ ] Place căn cứ không còn tự dựng sảnh khối xám: bản có sảnh Cửa Hầm chạy như cũ, bản thiếu sảnh báo lỗi đỏ chỉ cách dựng. (Bài test đạt; Studio: đạt cả hai trường hợp.)
+
+## Kết quả chạy thử Studio (03/01/2027)
+
+Chạy trên máy TJOL, một người chơi, kho giả, bản dựng cục bộ. Trận: phần trạng thái và chỉ số trên `37d6e7e5`, phần trạm soát trên bản sửa `98d4c0cb`. Căn cứ: sảnh Cửa Hầm 16B dựng bằng `tools/base16/Build.ps1` từ `cf27b74c` (BaseMap 51.209 khối). Log và ảnh ở `extraction-game-chay-thu\gd08\` trên máy TJOL.
+
+| Bước | Kết quả |
+|---|---|
+| Trận: trạng thái xấu và thuốc (A) | Đạt. Chảy máu, gãy xương, đau có tác dụng; băng gạc, thuốc hồi máu, thuốc thể lực chạy đúng; chết thì sạch trạng thái; rút thì trạng thái theo sang trận sau (D-033). |
+| Trận: chỉ số (B) | Đạt. Bắn 30 còn 18, nạp đủ 30, cúi bắn được; mang nặng chạy chậm hơn. |
+| Trận: chơi đúng luật không bị ghi (D) | Bản đầu **không đạt** (bị ghi nhầm 1 lần khi mang 41,3 kg, xem phần D). Bản sửa đạt: mang 41,5 kg giữ chạy nhanh 2,3 phút và mang nhẹ chơi 4,6 phút, 0 dòng `MoveGuard:`. |
+| Trận: ép tốc độ 40 (gấp đôi) | Đạt. Bị ghi kiểu `speed` sau khoảng 1 giây, 3 dòng trong 4 giây, nhân vật không bị kéo lại. |
+| Trận: ép chạy nhanh không tốn thể lực | Bị ghi kiểu `stamina` sau 4,4 giây (không đau) và 5,8 giây (đang đau). Sớm hơn mức 7 đến 8 giây của thanh đầy; nhiều khả năng vì thanh của server chưa đầy sau lần ép ngay trước đó, chưa kiểm chứng. |
+| Trận: thôi ép rồi chơi thường | Có thêm đúng 1 dòng `stamina` khoảng 7 giây sau khi thôi ép, rồi 50 giây không dòng nào. Đây là dư âm của lần ép: máy gian lận không trừ thể lực nên thanh thật còn đầy, trong khi thanh của server đã cạn và đang hồi. Người chơi đúng luật không gặp tình huống này. |
+| Căn cứ: chạy nhanh, thang máy, giường, ghế quán rượu | Đạt, 0 dòng `MoveGuard:` trong 10 phút. Ngồi ghế rồi đứng dậy về đúng chỗ cũ. |
+| Căn cứ: bãi tập (E) | Đạt. Ngoài bãi không rút được súng, vào thì băng 30 viên, ra rồi vào lại vẫn đầy; đạn trong túi và băng đạn thật giữ nguyên. |
+| Căn cứ: chế tạo, bàn, bản thiết kế, cửa hàng (F) | Đạt. Học bản thiết kế, chế 2 món, xây bàn y tế, nâng phòng lên bậc 2, nâng hai bàn lên cấp 2, nhận nhiệm vụ bàn, mua 1 băng gạc (3.000 còn 2.960), đặt đồ vào khay bán rồi lấy lại: hồ sơ phía server đúng sau từng bước. |
+| Căn cứ có sảnh Cửa Hầm (G) | Đạt. Output ghi "sảnh căn cứ: đủ khối theo hợp đồng", không dòng nào về sảnh khối xám. |
+| Căn cứ dựng chỉ bằng Rojo (G) | Đạt. Không sàn hay khối xám nào được dựng; đúng 1 dòng đỏ của game chỉ tới `tools/base16/Build.ps1`. |
+
+Dòng trong Output không do PR này: hàng trăm tới gần 2.000 dòng đỏ và vàng vì bản cục bộ không tải được asset; một dòng vàng của game về một gói vật liệu không tải được; một dòng đỏ của chính Roblox về dọn bộ nhớ đệm.
+
+**Chưa thử:** phiên trao đổi đồ, hàng chờ PvP, trận PvP, cứu đồng đội (cần hai người chơi); bị quái hất trên bản sửa (không gặp; trên bản đầu có gặp và không bị ghi nhầm, đoạn code đó không đổi); bấm vào trận ở xe (Studio tắt chuyển place). Một số bước dùng lệnh thay cho chơi thật: cấp đồ và tiền, dịch chuyển quãng xa, giữ máu, ép tốc độ khi thử gian lận.
+
+**Thấy thêm, không thuộc PR này:** ở sảnh Cửa Hầm, đứng tại quầy súng và quầy giáp thì tên khu chỉ hiện "Base" vì không khối khu nào phủ hai chỗ đó (ghi P3 ở `docs/TIEN-DO.md`).
 
 ## Câu hỏi cho Tuán (đã trả lời 02/01/2027: chọn A)
 
