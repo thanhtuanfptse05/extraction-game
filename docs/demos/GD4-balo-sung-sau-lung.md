@@ -18,7 +18,7 @@ Nhìn nhân vật từ sau lưng thấy đúng balo đang đeo và súng ôm sá
 | Bắn trong khu | Băng tập vơi dần như thật. Hết thì nạp, dự trữ ghi ∞, không lấy đạn trong túi. |
 | Đổi loại đạn trong khu | Chỉ đổi ở băng tập. |
 | Ra khỏi khu, chết, hay thoát game | Băng tập bỏ đi. Súng có đúng số đạn và loại đạn như lúc vào. |
-| Không balo | Hai súng bắt chéo, nòng chúc xuống, áp sát lưng hoặc tấm lưng của giáp. Khẩu thứ hai tì lên khẩu thứ nhất. |
+| Không balo | Hai súng bắt chéo, nòng chúc xuống, áp sát lưng hoặc tấm lưng của giáp. Khẩu thứ hai lún nửa bề dày vào khẩu thứ nhất (Tuán 11:27: “kiểu xuyên qua 1 nửa ý, để vẫn mang cảm giác súng trước chồng lên súng sau nhưng mà ko bị xa lưng quá”). |
 | Có balo | Súng dựng đứng kẹp sát hai bên túi, nòng chúc xuống. Giáp ẩn tấm lưng. |
 | Ngồi xổm, ngồi ghế | Súng dài tự nâng lên để nòng không cắm đất, không xuyên ghế; đứng dậy thì về chỗ cũ. |
 | Súng sau lưng có phụ kiện | Hiện đúng phụ kiện đang lắp. |
@@ -42,7 +42,7 @@ Bản căn cứ cục bộ, kho giả, ở commit 9df7552d:
 
 - Trường bắn: ngoài khu bấm 1, 2 súng không ra tay. Trong khu băng M4A1 30 viên, bắn hết rồi nạp lại hai lần, đổi loại đạn được. Ra khỏi khu, M4A1 vẫn 17 viên, Glock 5 viên, đạn trong túi không đổi. Ra vào khu bằng dịch chuyển, chưa đi bộ qua cửa.
 - 21/21 balo là model thật, đủ hai mảnh và ảnh màu, không quay ngược.
-- Súng: khẩu thứ nhất lún 0,04 stud vào lưng hoặc giáp, đúng mức đặt. Có balo thì cả hai khẩu áp lưng. Không balo, khẩu thứ hai cách lưng khoảng 0,24 stud vì nằm trên khẩu thứ nhất.
+- Súng: khẩu thứ nhất lún 0,04 stud vào lưng hoặc giáp, đúng mức đặt. Có balo thì cả hai khẩu áp lưng. Không balo, khẩu thứ hai cách lưng khoảng 0,24 stud vì nằm trên khẩu thứ nhất; sau đó đã sửa cho lún một nửa.
 - Chạy: tay chạm nhẹ vào súng ở 6 đến 15% số mẫu, sâu nhất 0,3 stud. Lăn: không chạm.
 - Lỗi tìm thấy: ngồi xổm và ngồi ghế thì nòng súng dài cắm xuống đất, xuyên ghế. Đã sửa, chờ thử lại.
 

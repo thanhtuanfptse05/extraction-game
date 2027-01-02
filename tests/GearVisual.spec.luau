@@ -103,8 +103,8 @@ return function(t)
 				"thân súng ở ngoài lưng"
 			)
 		end
-		-- Khẩu thứ hai tì lên khẩu thứ nhất, không xa hơn bề dày một khẩu.
-		t.ok(GearVisual.stacked(rule, RIFLE) < RIFLE.right - RIFLE.left)
+		-- Khẩu thứ hai lún nửa bề dày vào khẩu thứ nhất.
+		t.ok(near(GearVisual.stacked(rule, RIFLE), (RIFLE.right - RIFLE.left) / 2))
 	end)
 
 	t.test(

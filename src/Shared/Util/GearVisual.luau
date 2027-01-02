@@ -28,7 +28,7 @@ export type Pose = { pos: Vec3, right: Vec3, up: Vec3, back: Vec3 }
 export type BackGun = {
 	longPart: number,
 	press: number,
-	overlap: number,
+	stack: number,
 	tilt: number,
 	grip: number,
 	height: number,
@@ -144,9 +144,9 @@ function GearVisual.across(rule: BackGun, box: GunBox, side: number, surface: nu
 	)
 end
 
--- Khẩu thứ hai nằm trên khẩu thứ nhất cách lưng thêm bao nhiêu.
+-- Khẩu thứ hai cách lưng thêm bao nhiêu: lún nửa bề dày vào khẩu thứ nhất, vẫn thấy chồng lên mà không xa lưng.
 function GearVisual.stacked(rule: BackGun, box: GunBox): number
-	return math.max(0, box.right - box.left - rule.overlap)
+	return (box.right - box.left) * rule.stack
 end
 
 -- Đeo balo: súng dựng đứng kẹp bên hông túi, nòng chúc xuống, lưng súng áp vào mặt lưng `surface`, băng đạn quay ra
