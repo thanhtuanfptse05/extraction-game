@@ -51,7 +51,7 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | Mức | Lỗi |
 |---|---|
 | P3 | Căn cứ: Trạm rửa giày lệch 0,14 stud về phía bắc so với bản quy hoạch. |
-| Cần thử | Các lỗi trong [phiếu sửa 02/01](demos/GD4-sua-loi-02-01.md): đã sửa mã và có test, chưa thử trong Studio. |
+| Cần thử | Các lỗi trong [phiếu sửa 02/01](demos/GD4-sua-loi-02-01.md): đã thử Studio một người. Còn hai người chơi thật, điện thoại thật, và nghe tiếng vỏ đạn cùng hình. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
