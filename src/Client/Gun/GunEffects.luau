@@ -5,6 +5,7 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
 local GunEffects = {}
 
@@ -42,7 +43,7 @@ function GunEffects.flash(at: CFrame, folder: Instance)
 end
 
 -- `at`: cửa thoát vỏ, +X là bên phải súng. `length`: vỏ dài bao nhiêu stud.
-function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: Instance)
+function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: Instance, id: string)
 	local config = Guns.case
 	if live >= config.most then
 		return
@@ -53,12 +54,31 @@ function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: 
 	shell.Shape = Enum.PartType.Cylinder
 	plain(shell)
 	shell.CanCollide = true
+	shell.CanTouch = true
 	shell.CollisionGroup = "Default"
 	shell.Material = Enum.Material.Metal
 	shell.Color = Color3.fromRGB(184, 144, 60)
 	shell.Size = Vector3.new(length, length * 0.28, length * 0.28)
 	shell.CFrame = at * CFrame.Angles(0, math.rad(90), 0)
 	shell.Parent = folder
+	local landed = false
+	shell.Touched:Connect(function(surface)
+		if landed or not surface.Anchored or not surface.CanCollide or surface:IsDescendantOf(folder) then
+			return
+		end
+		landed = true
+		local material = surface.Material
+		if surface:IsA("Terrain") then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Include
+			params.FilterDescendantsInstances = { surface }
+			local result = workspace:Raycast(shell.Position + Vector3.yAxis, -Vector3.yAxis * 2, params)
+			if result then
+				material = result.Material
+			end
+		end
+		AudioController.casing(id, shell.Position, material)
+	end)
 	shell.AssemblyLinearVelocity = velocity
 		+ at:VectorToWorldSpace(
 			Vector3.new(config.speed * random:NextNumber(0.8, 1.2), config.up * random:NextNumber(0.7, 1.2), 1.5)

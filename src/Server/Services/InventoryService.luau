@@ -354,7 +354,7 @@ function InventoryService:Start()
 		if done then
 			InventoryService.changed(player)
 		end
-		Net.event("GunAttachmentResult"):FireClient(player, gunUid, done)
+		Net.event("GunAttachmentResult"):FireClient(player, gunUid, done, partUid ~= nil)
 	end)
 end
 
