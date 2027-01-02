@@ -1,7 +1,7 @@
 --!strict
--- Nạp model 11 NPC căn cứ từ Roblox vào ReplicatedStorage.Models (mẫu `npc_<mã>`); máy người chơi đặt mẫu vào chỗ NPC
+-- Nạp model 11 NPC căn cứ và người ngoại cảnh (D-217) từ Roblox vào ReplicatedStorage.Models (mẫu `npc_<mã>`); máy người chơi đặt mẫu vào chỗ NPC
 -- và cho cử động (Controllers/NpcController). Mã asset: Models/NpcIds, bảng mảnh và khớp: Models/NpcParts, cả hai
--- sinh bởi tools/models/npc/ghi_npc.py. Chưa có mã hay nạp lỗi thì NPC đó vẫn là khối có biển tên như trước.
+-- sinh bởi tools/models/npc/ghi_npc.py. Người ngoại cảnh (Models/NpcCrowdParts) nạp sau, từng người một. Chưa có mã hay nạp lỗi thì NPC đó vẫn là khối có biển tên như trước.
 
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,11 +9,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local GunAlign = require(ReplicatedStorage.Shared.Models.GunAlign)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local NpcCrowd = require(ReplicatedStorage.Shared.Config.NpcCrowd)
+local NpcCrowdParts = require(ReplicatedStorage.Shared.Models.NpcCrowdParts)
 local NpcIds = require(ReplicatedStorage.Shared.Models.NpcIds)
 local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
 local NpcParts = require(ReplicatedStorage.Shared.Models.NpcParts)
 
 local MAX_ERROR = 0.02 -- tâm các mảnh lệch hơn mức này thì tệp nạp về không phải model mong đợi
+local RETRY_AFTER = 5 -- giây, thử lại một lần khi nạp người ngoại cảnh lỗi
 
 local NpcModelService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
@@ -29,14 +32,13 @@ local function modelsFolder(): Folder
 end
 
 -- Mẫu dựng theo trục của thân: gốc giữa hai bàn chân, mặt trước -Z. Trả nil kèm lý do khi tệp không dùng được.
-local function assemble(id: string, container: Instance): (Model?, string?)
+local function assemble(id: string, npc: NpcParts.Npc, container: Instance): (Model?, string?)
 	local found: { [string]: MeshPart } = {}
 	for _, item in container:GetDescendants() do
 		if item:IsA("MeshPart") then
 			found[item.Name] = item
 		end
 	end
-	local npc = NpcParts[id]
 	local expected, actual = {}, {}
 	for name, mesh in npc.meshes do
 		local part = found[name]
@@ -81,32 +83,54 @@ local function assemble(id: string, container: Instance): (Model?, string?)
 	return model, nil
 end
 
-function NpcModelService:Start()
-	if not Npcs.enabled then
-		return
+-- Nạp một người vào `folder`. Trả false khi Roblox không trả tệp về (có thể thử lại).
+local function load(id: string, npc: NpcParts.Npc, asset: number, folder: Folder): boolean
+	local ok, result = pcall(InsertService.LoadAsset, InsertService, asset)
+	if not ok then
+		Log.error(`NPC {id}: nạp asset {asset} lỗi: {result}`)
+		return false
 	end
-	local folder = modelsFolder()
-	for id in NpcParts do
+	local container = result :: Instance
+	local model, problem = assemble(id, npc, container)
+	container:Destroy()
+	if model == nil then
+		Log.error(`NPC {id}: không dùng được asset {asset}: {problem}`)
+		return true
+	end
+	model.Parent = folder
+	return true
+end
+
+local function loadCrowd(folder: Folder)
+	local missing = 0
+	for id, npc in NpcCrowdParts do
 		local asset = NpcIds[id]
 		if asset == nil then
-			Log.warn(`NPC {id}: chưa có mã asset, giữ khối có biển tên`)
-			continue
+			missing += 1
+		elseif not load(id, npc, asset, folder) then
+			task.wait(RETRY_AFTER)
+			load(id, npc, asset, folder)
 		end
-		task.spawn(function()
-			local ok, result = pcall(InsertService.LoadAsset, InsertService, asset)
-			if not ok then
-				Log.error(`NPC {id}: nạp asset {asset} lỗi: {result}`)
-				return
+	end
+	if missing > 0 then
+		Log.warn(`người ngoại cảnh: {missing} kiểu chưa có mã asset, không hiện`)
+	end
+end
+
+function NpcModelService:Start()
+	local folder = modelsFolder()
+	if Npcs.enabled then
+		for id, npc in NpcParts do
+			local asset = NpcIds[id]
+			if asset == nil then
+				Log.warn(`NPC {id}: chưa có mã asset, giữ khối có biển tên`)
+				continue
 			end
-			local container = result :: Instance
-			local model, problem = assemble(id, container)
-			container:Destroy()
-			if model == nil then
-				Log.error(`NPC {id}: không dùng được asset {asset}: {problem}`)
-				return
-			end
-			model.Parent = folder
-		end)
+			task.spawn(load, id, npc, asset, folder)
+		end
+	end
+	if NpcCrowd.enabled then
+		task.spawn(loadCrowd, folder)
 	end
 end
 

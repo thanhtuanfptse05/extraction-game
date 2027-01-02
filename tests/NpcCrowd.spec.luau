@@ -3,6 +3,7 @@
 
 local NpcCrowd = require("../src/Shared/Config/NpcCrowd")
 local NpcCrowdParts = require("../src/Shared/Models/NpcCrowdParts")
+local NpcCrowdPick = require("../src/Shared/Util/NpcCrowdPick")
 local NpcCrowdPlaces = require("../src/Shared/Data/NpcCrowdPlaces")
 local NpcIdle = require("../src/Shared/Util/NpcIdle")
 local NpcWalk = require("../src/Shared/Util/NpcWalk")
@@ -96,5 +97,21 @@ return function(t: any)
 		local sum = NpcWalk.add({ Dau = { x = 1, y = 2, z = 3 } } :: NpcIdle.Pose, pose, 1)
 		t.eq(sum.Dau.y, 2)
 		t.eq(sum.ChanT.x, pose.ChanT.x)
+	end)
+
+	t.test("chọn người gần nhất, không quá số người của máy và không quá xa", function()
+		local chosen = NpcCrowdPick.pick({ 50, 10, 90, 30, 20 }, {}, { limit = 3, range = 80 }, 8)
+		t.ok(chosen[2] and chosen[5] and chosen[4])
+		t.ok(chosen[1] == nil and chosen[3] == nil)
+		local few = NpcCrowdPick.pick({ 50, 90 }, {}, { limit = 3, range = 80 }, 8)
+		t.ok(few[1] and few[2] == nil)
+	end)
+
+	t.test("người đang hiện được giữ thêm một đoạn để không chớp", function()
+		local view = { limit = 1, range = 80 }
+		t.ok(NpcCrowdPick.pick({ 20, 16 }, { [1] = true }, view, 8)[1])
+		t.ok(NpcCrowdPick.pick({ 20, 10 }, { [1] = true }, view, 8)[2])
+		t.ok(NpcCrowdPick.pick({ 86 }, { [1] = true }, view, 8)[1])
+		t.ok(NpcCrowdPick.pick({ 86 }, {}, view, 8)[1] == nil)
 	end)
 end

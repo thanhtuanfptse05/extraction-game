@@ -1,5 +1,5 @@
 --!strict
--- Người ngoại cảnh của căn cứ (phiếu docs/demos/GD4-npc-ngoai-canh.md, D-214): động tác đứng và dáng đi của N12 đến N41.
+-- Người ngoại cảnh của căn cứ (phiếu docs/demos/GD4-npc-ngoai-canh.md, D-217): động tác đứng và dáng đi của N12 đến N41.
 -- Chỗ đứng và tuyến đi: Data/NpcCrowdPlaces. Mọi số là TẠM. Cách đọc bảng động tác: Util/NpcIdle.
 -- Module dùng chung giữa Studio và Lune.
 
@@ -9,6 +9,21 @@ local NpcWalk = require("../Util/NpcWalk")
 type Track = NpcIdle.Track
 
 local NpcCrowd = {}
+
+NpcCrowd.enabled = true -- chỉ hiện khi model đã có mã asset (Models/NpcIds)
+
+-- Số người hiện cùng lúc trên một máy. Một người khoảng 6.600 tam giác tính cả viền.
+NpcCrowd.view = {
+	full = { limit = 40, range = 150 }, -- máy tính
+	light = { limit = 16, range = 80 }, -- điện thoại, máy tính bảng, hoặc đồ họa đặt ở mức thấp
+	lightQuality = 3, -- mức đồ họa tự đặt (1 đến 10) từ đây trở xuống tính là máy yếu
+	keep = 8, -- stud, người đang hiện được giữ thêm để không chớp ở ranh giới
+	every = 0.4, -- giây giữa hai lần chọn lại
+	perFrame = 2, -- người dựng mới tối đa mỗi khung hình
+	spare = 2, -- bản chép để dành cho mỗi kiểu người
+	groundSlack = 1.2, -- stud, mặt sàn lệch bảng quá mức này thì theo bảng
+	probeEvery = 0.2, -- giây giữa hai lần dò sàn của người đi lại
+}
 
 -- Ngó hai bên: mỗi người một nhịp nên đám đông không quay đầu cùng lúc.
 local function look(deg: number, on: number, off: number, delay: number?): Track
