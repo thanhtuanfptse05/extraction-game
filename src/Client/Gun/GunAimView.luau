@@ -141,7 +141,8 @@ function GunAimView.place(
 	rise: number,
 	kick: number,
 	shot: number,
-	elapsed: number
+	elapsed: number,
+	pump: boolean?
 )
 	local config = Guns.aimKick
 	local at = camera
@@ -151,7 +152,8 @@ function GunAimView.place(
 	view.at = at
 	local moved, hidden = view.rest, nil :: { [string]: boolean }?
 	if shot > 0 then
-		local clip = view.gun.library.clips.fire
+		local clips = view.gun.library.clips
+		local clip = if pump and clips.firePump then clips.firePump else clips.fire
 		moved, hidden = GunMotion.pose(view.gun, clip, GunClip.actionFrame(clip, shot, elapsed))
 	end
 	for _, item in view.items do

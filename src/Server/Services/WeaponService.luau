@@ -43,6 +43,8 @@ local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
+local Audio = require(ReplicatedStorage.Shared.Config.GunAudio)
+local Timeline = require(ReplicatedStorage.Shared.Util.GunAudioTimeline)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -80,6 +82,7 @@ type State = {
 }
 
 type Bullet = {
+	impacts: { [string]: boolean },
 	position: Vector3,
 	direction: Vector3,
 	speed: number,
@@ -333,15 +336,25 @@ function WeaponService.onShot(callback: (Vector3, Model?, number) -> ())
 end
 
 -- Cho một viên đạn (hay một viên chì) bay. `ammo`: id món đạn (quyết định cấp xuyên).
+type ShotSound = { id: string, muted: boolean, both: boolean, pump: boolean }
+
+local function closeTo(player: Player, position: Vector3, range: number): boolean
+	local character = player.Character
+	return character ~= nil and (character:GetPivot().Position - position).Magnitude <= range
+end
+
 local function spawnBullet(
 	shooter: Model?,
 	player: Player?,
 	origin: Vector3,
 	direction: Vector3,
 	gun: Types.GunDef,
-	ammo: string?
+	ammo: string?,
+	audio: ShotSound?,
+	impacts: { [string]: boolean }
 )
 	table.insert(bullets, {
+		impacts = impacts,
 		position = origin,
 		direction = direction.Unit,
 		speed = gun.bulletSpeed,
@@ -362,7 +375,14 @@ local function spawnBullet(
 	local shotEvent = Net.event("ShotFired")
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			shotEvent:FireClient(other, shooter, origin, direction.Unit, gun.bulletSpeed, gun.range)
+			local info: (ShotSound | boolean)? = false
+			if audio then
+				local radius = if audio.muted then Audio.suppressedDistance else Audio.maxDistance
+				info = if closeTo(other, origin, radius * (other:GetAttribute(Attributes.HearingMul) or 1))
+					then audio
+					else nil
+			end
+			shotEvent:FireClient(other, shooter, origin, direction.Unit, gun.bulletSpeed, gun.range, info)
 		end
 	end
 end
@@ -396,17 +416,31 @@ function WeaponService.fireGun(
 	origin: Vector3,
 	direction: Vector3,
 	gun: Types.GunDef,
-	ammo: string?
+	ammo: string?,
+	muted: boolean?,
+	both: boolean?,
+	pump: boolean?
 )
+	local audio: ShotSound = { id = gun.id, muted = muted == true, both = both == true, pump = pump == true }
+	local impacts: { [string]: boolean } = {}
 	local pellets = math.max(1, gun.pellets or 1)
 	if pellets == 1 then
-		spawnBullet(shooter, player, origin, direction, gun, ammo)
+		spawnBullet(shooter, player, origin, direction, gun, ammo, audio, impacts)
 	else
 		local look = CFrame.lookAt(Vector3.zero, direction.Unit)
 		local wide, tall = CombatMath.pelletCone(gun)
-		for _ = 1, pellets do
+		for pellet = 1, pellets do
 			local yaw, pitch = CombatMath.ovalOffset(wide, tall, random:NextNumber(), random:NextNumber())
-			spawnBullet(shooter, player, origin, (look * CFrame.Angles(pitch, yaw, 0)).LookVector, gun, ammo)
+			spawnBullet(
+				shooter,
+				player,
+				origin,
+				(look * CFrame.Angles(pitch, yaw, 0)).LookVector,
+				gun,
+				ammo,
+				if pellet == 1 then audio else nil,
+				impacts
+			)
 		end
 	end
 	for _, callback in shotListeners do
@@ -436,6 +470,19 @@ function WeaponService.enemyFire(
 	WeaponService.fireGun(shooter, nil, origin, spreadDirection, gun, ammo)
 end
 
+-- Nhiều viên chì cùng trúng một loại bề mặt chỉ báo một lần cho người ở gần.
+local function impact(bullet: Bullet, position: Vector3, key: string)
+	if bullet.impacts[key] then
+		return
+	end
+	bullet.impacts[key] = true
+	for _, listener in Players:GetPlayers() do
+		if closeTo(listener, position, Audio.impactDistance) then
+			Net.event("GunSound"):FireClient(listener, key, position)
+		end
+	end
+end
+
 local function stepBullets(dt: number)
 	for index = #bullets, 1, -1 do
 		local bullet = bullets[index]
@@ -463,6 +510,7 @@ local function stepBullets(dt: number)
 			local headshot =
 				Range.isHeadshot(result.Position.Y, hitPart.Position.Y, hitPart.Size.Y, Base.range.headHeight)
 			Net.event("HitConfirm"):FireClient(bullet.player, headshot, false, true)
+			impact(bullet, result.Position, "target")
 			table.remove(bullets, index)
 			continue
 		end
@@ -507,6 +555,9 @@ local function stepBullets(dt: number)
 				end
 				continue
 			end
+			if hit.hit then
+				impact(bullet, result.Position, if hit.penetrated == false then "armor" else "body")
+			end
 			if hit.hit and bullet.player then
 				Net.event("HitConfirm"):FireClient(bullet.player, headshot, hit.killed, hit.penetrated ~= false)
 			end
@@ -522,6 +573,8 @@ local function stepBullets(dt: number)
 				end
 				continue
 			end
+		else
+			impact(bullet, result.Position, Timeline.material(result.Material.Name))
 		end
 		table.remove(bullets, index)
 	end
@@ -593,7 +646,18 @@ local function onFire(player: Player, origin: any, direction: any)
 	ActionService.cancel(player)
 	-- Có tường giữa đầu và điểm bắn (client sửa gửi điểm bắn bên kia tường): đạn bay từ đầu, trúng tường.
 	local from = if WeaponService.wallBetween(head.Position, origin) then head.Position else origin
-	WeaponService.fireGun(character, player, from, dir, CombatMath.volley(gun, rounds, Config.bothBarrelsMul), ammo)
+	local look = LiveGuns.look(gun.id, AttachmentItems.selection(stack))
+	WeaponService.fireGun(
+		character,
+		player,
+		from,
+		dir,
+		CombatMath.volley(gun, rounds, Config.bothBarrelsMul),
+		ammo,
+		look ~= nil and look.dau == "giam_thanh",
+		rounds > 1,
+		mode == "pump"
+	)
 	sendState(player)
 end
 
@@ -834,6 +898,7 @@ local function onSwitchAmmo(player: Player, tier: any)
 	if Place.role() == "base" and stateOf(player).trial == nil then
 		stack.magAmmo = pick -- băng tập không lấy đạn trong túi nên đổi loại đạn ngay
 	end
+	Net.event("GunSound"):FireClient(player, "ammo")
 	sendState(player)
 end
 
@@ -1041,6 +1106,7 @@ end
 
 function WeaponService:Init()
 	Net.event("ShotFired")
+	Net.event("GunSound")
 	Net.event("WeaponState")
 end
 
