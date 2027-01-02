@@ -61,7 +61,6 @@ export type WeaponState = {
 	-- Chỉ có trong lần gửi ngay sau lần thay đạn đã trả đạn cũ khỏi băng (đổi cấp đạn); `dropped` viên không vừa
 	-- balo đã vào rương đồ rơi (Contracts/Remotes, WeaponState).
 	unloaded: { ammo: string, count: number, dropped: number }?,
-	devPractice: boolean?,
 	devInfiniteAmmo: boolean?,
 	trial: boolean?, -- đang cầm súng thử của menu chỉnh súng: thay đạn không tốn đạn
 }
@@ -257,7 +256,6 @@ end
 local function shoot(gun: Types.GunDef)
 	local mode: Types.FireMode = modeOf(gun)
 	local usesAmmo = not state.devInfiniteAmmo
-		and (Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true)
 	local rounds = CombatMath.roundsPerShot(mode, if usesAmmo then state.mag else nil)
 	gun = CombatMath.volley(gun, rounds, Config.bothBarrelsMul)
 	local model, _, head = character()
@@ -352,7 +350,6 @@ local function step(dt: number)
 		end
 		local reloading = state.reloadEnds ~= nil and now < (state.reloadEnds :: number)
 		local usesAmmo = not state.devInfiniteAmmo
-			and (Range.usesAmmo(Place.role()) or state.trial == true or state.devPractice == true)
 		if reloading and gun.reloadPerShell and (state.mag or 0) > 0 then
 			reloading = false -- nạp từng viên: bắn là ngắt nạp
 		end
@@ -430,8 +427,7 @@ end
 local function refreshAvailable()
 	local model = (Players.LocalPlayer :: Player).Character
 	local allowed = Place.role() ~= "base"
-		or state.trial == true
-		or state.devPractice == true -- súng thử của menu dev ra tay ở mọi chỗ
+		or state.trial == true -- súng thử của menu dev ra tay ở mọi chỗ
 		or (model ~= nil and model:GetAttribute(Attributes.InShootingRange) == true)
 	if model and model:GetAttribute(Attributes.Downed) == true then
 		allowed = false

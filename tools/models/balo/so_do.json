@@ -1,0 +1,695 @@
+{
+ "gear_backpack_bl1": {
+  "source": "assets/source/balo/bl01-BaloTuiRutVaiBo.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.241,
+     1.449,
+     0.655
+    ],
+    "center": [
+     -0.0,
+     3.1245,
+     0.8475
+    ],
+    "tris": 2196
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.2216,
+     1.7211,
+     1.2746
+    ],
+    "center": [
+     -0.0,
+     3.2729,
+     -0.0135
+    ],
+    "tris": 688
+   }
+  ]
+ },
+ "gear_backpack_bl2": {
+  "source": "assets/source/balo/bl02-BaloDiHoc.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.55,
+     1.8669,
+     0.8142
+    ],
+    "center": [
+     0.047,
+     3.2134,
+     0.8871
+    ],
+    "tris": 1683
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1415,
+     1.7545,
+     1.2804
+    ],
+    "center": [
+     -0.0,
+     3.2566,
+     -0.0223
+    ],
+    "tris": 858
+   }
+  ]
+ },
+ "gear_backpack_bl3": {
+  "source": "assets/source/balo/bl03-BaloGuiMay.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.7672,
+     2.5653,
+     1.1574
+    ],
+    "center": [
+     -0.0296,
+     3.2525,
+     1.0488
+    ],
+    "tris": 2736
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1414,
+     1.756,
+     1.2704
+    ],
+    "center": [
+     -0.0,
+     3.2573,
+     -0.0198
+    ],
+    "tris": 680
+   }
+  ]
+ },
+ "gear_backpack_bl4": {
+  "source": "assets/source/balo/bl04-BaloTuiDeoCheo.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.1141,
+     1.414,
+     0.6225
+    ],
+    "center": [
+     0.0995,
+     3.1154,
+     0.7912
+    ],
+    "tris": 1239
+   },
+   {
+    "name": "Quai",
+    "size": [
+     1.8255,
+     2.0067,
+     1.2446
+    ],
+    "center": [
+     -0.1738,
+     3.1023,
+     -0.0102
+    ],
+    "tris": 344
+   }
+  ]
+ },
+ "gear_backpack_bl5": {
+  "source": "assets/source/balo/bl05-BaloConCoc.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.6118,
+     1.9481,
+     0.9102
+    ],
+    "center": [
+     -0.1257,
+     3.1541,
+     0.9349
+    ],
+    "tris": 2411
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1414,
+     1.756,
+     1.2786
+    ],
+    "center": [
+     -0.0,
+     3.2573,
+     -0.0232
+    ],
+    "tris": 826
+   }
+  ]
+ },
+ "gear_backpack_bl6": {
+  "source": "assets/source/balo/bl06-BaloTuiTrong.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     2.4974,
+     1.4658,
+     1.2457
+    ],
+    "center": [
+     -0.0,
+     3.3571,
+     1.1223
+    ],
+    "tris": 1853
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1414,
+     1.756,
+     1.2704
+    ],
+    "center": [
+     -0.0,
+     3.2573,
+     -0.0198
+    ],
+    "tris": 782
+   }
+  ]
+ },
+ "gear_backpack_bl7": {
+  "source": "assets/source/balo/bl07-BaloTuiKhoCuonMieng.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.189,
+     2.285,
+     0.8844
+    ],
+    "center": [
+     0.0088,
+     3.2125,
+     0.9271
+    ],
+    "tris": 1763
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1415,
+     1.7545,
+     1.2797
+    ],
+    "center": [
+     -0.0,
+     3.2566,
+     -0.0227
+    ],
+    "tris": 858
+   }
+  ]
+ },
+ "gear_backpack_bl8": {
+  "source": "assets/source/balo/bl08-BaloDayChun.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.6492,
+     2.1387,
+     0.7926
+    ],
+    "center": [
+     -0.0203,
+     3.1493,
+     0.8762
+    ],
+    "tris": 2080
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0538,
+     1.2801
+    ],
+    "center": [
+     -0.0,
+     3.1069,
+     -0.0225
+    ],
+    "tris": 1242
+   }
+  ]
+ },
+ "gear_backpack_bl9": {
+  "source": "assets/source/balo/bl09-BaloKhungNhom.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.724,
+     2.8139,
+     0.9084
+    ],
+    "center": [
+     -0.0,
+     3.3354,
+     0.9598
+    ],
+    "tris": 3533
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl10": {
+  "source": "assets/source/balo/bl10-BaloTuiNuocChayBo.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.1392,
+     1.8847,
+     1.6581
+    ],
+    "center": [
+     0.0653,
+     3.2428,
+     0.176
+    ],
+    "tris": 1987
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1414,
+     1.7545,
+     1.2738
+    ],
+    "center": [
+     -0.0,
+     3.2566,
+     -0.0181
+    ],
+    "tris": 878
+   }
+  ]
+ },
+ "gear_backpack_bl11": {
+  "source": "assets/source/balo/bl11-BaloHaiNgan.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.8169,
+     2.1243,
+     0.8003
+    ],
+    "center": [
+     -0.0064,
+     3.1622,
+     0.91
+    ],
+    "tris": 2039
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl12": {
+  "source": "assets/source/balo/bl12-BaloLeoNuiTuyet.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     2.23,
+     2.89,
+     1.0282
+    ],
+    "center": [
+     -0.0,
+     3.375,
+     0.9551
+    ],
+    "tris": 4288
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl13": {
+  "source": "assets/source/balo/bl13-BaloMaiRua.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.4001,
+     1.8789,
+     0.72
+    ],
+    "center": [
+     -0.0,
+     3.2394,
+     0.89
+    ],
+    "tris": 3385
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1415,
+     1.7545,
+     1.2804
+    ],
+    "center": [
+     -0.0,
+     3.2566,
+     -0.0223
+    ],
+    "tris": 858
+   }
+  ]
+ },
+ "gear_backpack_bl14": {
+  "source": "assets/source/balo/bl14-BaloCuuHo.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     2.0206,
+     2.2922,
+     1.055
+    ],
+    "center": [
+     -0.0813,
+     3.1959,
+     1.0075
+    ],
+    "tris": 3013
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl15": {
+  "source": "assets/source/balo/bl15-BaloVungCuc.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.8618,
+     2.962,
+     1.0504
+    ],
+    "center": [
+     -0.0006,
+     3.461,
+     0.9849
+    ],
+    "tris": 4424
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl16": {
+  "source": "assets/source/balo/bl16-BaloLuoiVat.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.5579,
+     1.8552,
+     0.5125
+    ],
+    "center": [
+     -0.0,
+     3.2474,
+     0.7765
+    ],
+    "tris": 1083
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1414,
+     1.7545,
+     1.2801
+    ],
+    "center": [
+     -0.0,
+     3.2566,
+     -0.0225
+    ],
+    "tris": 858
+   }
+  ]
+ },
+ "gear_backpack_bl17": {
+  "source": "assets/source/balo/bl17-BaloDienDai.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.5501,
+     3.48,
+     0.8848
+    ],
+    "center": [
+     -0.085,
+     3.82,
+     0.9523
+    ],
+    "tris": 2916
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl18": {
+  "source": "assets/source/balo/bl18-BaloGiaThoHang.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.8056,
+     3.1032,
+     1.089
+    ],
+    "center": [
+     0.01,
+     3.4513,
+     1.0496
+    ],
+    "tris": 2473
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ },
+ "gear_backpack_bl19": {
+  "source": "assets/source/balo/bl19-BaloCanhUng.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     2.151,
+     2.2015,
+     0.636
+    ],
+    "center": [
+     -0.0,
+     3.2108,
+     0.8278
+    ],
+    "tris": 1872
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.1415,
+     1.7546,
+     1.2816
+    ],
+    "center": [
+     -0.0,
+     3.2566,
+     -0.0217
+    ],
+    "tris": 890
+   }
+  ]
+ },
+ "gear_backpack_bl20": {
+  "source": "assets/source/balo/bl20-BaloVayTeTe.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     1.836,
+     2.4686,
+     0.9366
+    ],
+    "center": [
+     -0.0,
+     3.2643,
+     0.9032
+    ],
+    "tris": 7077
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.2782
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0234
+    ],
+    "tris": 1210
+   }
+  ]
+ },
+ "gear_backpack_bl21": {
+  "source": "assets/source/balo/bl21-BaloNhaDiDong.glb",
+  "pieces": [
+   {
+    "name": "Tui",
+    "size": [
+     2.3378,
+     3.5606,
+     1.2052
+    ],
+    "center": [
+     0.0274,
+     3.5683,
+     1.0724
+    ],
+    "tris": 4280
+   },
+   {
+    "name": "Quai",
+    "size": [
+     2.18,
+     2.0554,
+     1.278
+    ],
+    "center": [
+     -0.0,
+     3.1077,
+     -0.0235
+    ],
+    "tris": 1178
+   }
+  ]
+ }
+}
