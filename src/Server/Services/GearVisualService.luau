@@ -6,7 +6,9 @@
 --   * Model lấy từ Models/Spawner (luồng đưa model vào game): model thật khi đã nạp, chưa có thì khối xám đúng cỡ;
 --     model thật nạp xong thì tự thay.
 --   * Hai điểm súng sau lưng (BackWeapon1Attachment, BackWeapon2Attachment, hợp đồng Contracts/Assets) do service
---     này tạo trong UpperTorso, vị trí theo Config/GearVisual, đẩy ra sau theo độ dày balo đang đeo.
+--     này tạo trong UpperTorso và đặt theo từng khẩu (D-215): không balo thì bắt chéo áp lưng (hay áp tấm lưng của
+--     giáp), có balo thì kẹp hai bên túi. Súng sau lưng mang đúng phụ kiện đang lắp.
+--   * Balo đeo ngoài giáp (D-216): bỏ tấm lưng của giáp, dời túi ra sau và nới quai (Config.packFit).
 --   * Model không va chạm, không nặng, tia không trúng (Spawner.preparePart): đạn trúng đúng thân, đầu như cũ.
 
 local CollectionService = game:GetService("CollectionService")
@@ -21,18 +23,26 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local CombatService = require(script.Parent.CombatService)
+local HeldVisualService = require(script.Parent.HeldVisualService)
 local InventoryService = require(script.Parent.InventoryService)
 local PlayerAppearance = require(script.Parent.PlayerAppearance)
 
 local GearVisualService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local FOLDER_NAME = "Gear"
+local BACK_POINT = "BodyBackAttachment"
+-- Tên mảnh trong model: tấm lưng và giáp vai (chỉ bản nặng có) của giáp, túi và quai của balo.
+local ARMOR_BACK, ARMOR_SHOULDER = "Lung", "VaiP"
+local PACK_BAG, PACK_STRAP = "Tui", "Quai"
 
 type Worn = {
 	pieces: { GearVisual.Piece },
 	folder: Folder,
 	stopReady: { () -> () },
 }
+
+-- Phụ kiện đang lắp của từng ô súng (khe = lựa chọn).
+type Looks = { [string]: { [string]: string } }
 
 local worn: { [Model]: Worn } = {}
 
@@ -56,32 +66,16 @@ local function upperTorso(character: Model): BasePart?
 	return if part and part:IsA("BasePart") then part else nil
 end
 
--- Đặt (hay dời) hai điểm súng sau lưng trong UpperTorso. `depth` là độ dày balo đang đeo (0 khi không đeo).
-local function placeBackPoints(character: Model, depth: number)
-	local torso = upperTorso(character)
-	if torso == nil then
-		return
+-- Điểm súng sau lưng trong UpperTorso (tạo khi chưa có).
+local function backAttachment(torso: BasePart, name: string): Attachment
+	local existing = torso:FindFirstChild(name)
+	if existing and existing:IsA("Attachment") then
+		return existing
 	end
-	for _, entry in BACK_POINTS do
-		local name = entry.name
-		local base = Config.backPoints[entry.slot]
-		if base then
-			local point = GearVisual.backPoint(base, depth)
-			local existing = torso:FindFirstChild(name)
-			local attachment: Attachment
-			if existing and existing:IsA("Attachment") then
-				attachment = existing
-			else
-				attachment = Instance.new("Attachment")
-				attachment.Name = name
-				attachment.Parent = torso
-			end
-			-- Nòng súng (-Z của model) chỉ lên trên qua vai, rồi nghiêng trong mặt phẳng lưng.
-			attachment.CFrame = CFrame.new(point.x, point.y, point.z)
-				* CFrame.Angles(0, 0, math.rad(point.tilt))
-				* CFrame.Angles(math.rad(90), 0, 0)
-		end
-	end
+	local attachment = Instance.new("Attachment")
+	attachment.Name = name
+	attachment.Parent = torso
+	return attachment
 end
 
 local function clear(character: Model)
@@ -96,18 +90,14 @@ local function clear(character: Model)
 	worn[character] = nil
 end
 
--- Dựng một món lên người. Trả model đã gắn (nil khi món không có model).
-local function wear(character: Model, folder: Folder, piece: GearVisual.Piece): Model?
+-- Dựng model của một món, chưa gắn lên người (nil khi món không có model).
+local function make(character: Model, piece: GearVisual.Piece, look: { [string]: string }?): Model?
 	local def = Items.byId[piece.item]
-	if def == nil then
-		return nil
-	end
-	local model = Spawner.spawnForItem(def)
+	local model = if def then Spawner.spawnForItem(def, nil, look) else nil
 	if model == nil then
 		return nil
 	end
 	model:SetAttribute("GearSlot", piece.slot)
-	local target = backTarget(piece.anchor)
 	if character:GetAttribute("EnemyId") ~= nil and (piece.slot == "head" or piece.slot == "armor") then
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local scale = humanoid
@@ -116,68 +106,137 @@ local function wear(character: Model, folder: Folder, piece: GearVisual.Piece): 
 			model:ScaleTo(scale.Value)
 		end
 	end
-	model.Parent = folder
-	if not Spawner.attach(model, character, target) then
-		model:Destroy()
-		Log.warn(`Đồ trên người: thiếu điểm gắn cho {piece.item} ({piece.anchor}) trên {character.Name}`)
-		return nil
-	end
 	return model
 end
 
--- Balo nhô ra sau lưng bao nhiêu (stud) để đẩy súng sau lưng ra ngoài balo. Đo khung bao balo đã gắn trong
--- UpperTorso: model balo bọc quanh thân, nên bề dày cả khung bao (GetExtentsSize) lớn hơn phần nhô ra nhiều.
-local function backpackDepth(character: Model, model: Model?): number
-	local torso = upperTorso(character)
-	if model == nil or torso == nil then
-		return 0
+local function put(character: Model, folder: Folder, piece: GearVisual.Piece, model: Model)
+	model.Parent = folder
+	if not Spawner.attach(model, character, backTarget(piece.anchor)) then
+		model:Destroy()
+		Log.warn(`Đồ trên người: thiếu điểm gắn cho {piece.item} ({piece.anchor}) trên {character.Name}`)
 	end
-	local box, size = model:GetBoundingBox()
-	local bare = torso:FindFirstChild("BodyBackAttachment")
-	local point = model:FindFirstChild("BodyBackAttachment", true)
-	local piece = point and point.Parent
-	local relative: CFrame
-	if bare and bare:IsA("Attachment") and point and point:IsA("Attachment") and piece and piece:IsA("BasePart") then
-		-- Theo mối hàn (Spawner.attach): mảnh balo nằm ở anchor * point⁻¹ trong UpperTorso. Không đọc vị trí thế giới
-		-- để khỏi phụ thuộc lúc mối hàn đã kéo balo về chỗ hay chưa.
-		relative = bare.CFrame * point.CFrame:Inverse() * piece.CFrame:ToObjectSpace(box)
-	else
-		relative = torso.CFrame:ToObjectSpace(box)
-	end
-	-- Nửa bề dày theo trục z của UpperTorso, kể cả khi khung bao xoay lệch.
-	local halfZ = (
-		math.abs(relative.RightVector.Z) * size.X
-		+ math.abs(relative.UpVector.Z) * size.Y
-		+ math.abs(relative.LookVector.Z) * size.Z
-	) / 2
-	local bareBack = if bare and bare:IsA("Attachment") then bare.Position.Z else torso.Size.Z / 2
-	return GearVisual.packDepth(relative.Position.Z, halfZ, bareBack)
 end
 
-local function build(character: Model, pieces: { GearVisual.Piece })
+local function childPart(model: Model?, name: string): BasePart?
+	local part = model and model:FindFirstChild(name)
+	return if part and part:IsA("BasePart") then part else nil
+end
+
+-- Tâm của một mảnh gắn vào lưng, tính trong UpperTorso. Đọc theo điểm gắn nên không phụ thuộc mối hàn đã kéo mảnh
+-- về chỗ hay chưa.
+local function onBack(part: BasePart, bare: Vector3): Vector3
+	local point = part:FindFirstChild(BACK_POINT)
+	return if point and point:IsA("Attachment") then bare - point.Position else bare
+end
+
+-- Balo đeo ngoài giáp: dời túi ra sau, nới quai quanh giữa thân.
+local function fitPack(pack: Model, fit: GearVisual.PackFit, bare: Vector3)
+	local bag, strap = childPart(pack, PACK_BAG), childPart(pack, PACK_STRAP)
+	local bagPoint = bag and bag:FindFirstChild(BACK_POINT)
+	if bagPoint and bagPoint:IsA("Attachment") then
+		bagPoint.Position -= Vector3.new(0, 0, fit.back)
+	end
+	local strapPoint = strap and strap:FindFirstChild(BACK_POINT)
+	if strap and strapPoint and strapPoint:IsA("Attachment") then
+		local grow = Vector3.new(fit.strap[1], fit.strap[2], fit.strap[3])
+		local waist = Vector3.new(0, bare.Y, 0) -- giữa thân, gốc của model balo
+		local center = bare - strapPoint.Position
+		strap.Size *= grow
+		strapPoint.Position = bare - (waist + (center - waist) * grow)
+	end
+end
+
+-- Hộp bao từng bộ phận của súng trong hệ tọa độ điểm Grip.
+local function gunBox(model: Model): GearVisual.GunBox?
+	local grip = model:FindFirstChild(Assets.HELD_POINTS.grip, true)
+	if not (grip and grip:IsA("Attachment")) then
+		return nil
+	end
+	local parts = {}
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and part.Transparency < 1 then
+			local at, half = grip.WorldCFrame:ToObjectSpace(part.CFrame), part.Size / 2
+			local right, up, look = at.RightVector, at.UpVector, at.LookVector
+			local reach = Vector3.new(
+				math.abs(right.X) * half.X + math.abs(up.X) * half.Y + math.abs(look.X) * half.Z,
+				math.abs(right.Y) * half.X + math.abs(up.Y) * half.Y + math.abs(look.Y) * half.Z,
+				math.abs(right.Z) * half.X + math.abs(up.Z) * half.Y + math.abs(look.Z) * half.Z
+			)
+			local low, high = at.Position - reach, at.Position + reach
+			table.insert(parts, { low = { low.X, low.Y, low.Z }, high = { high.X, high.Y, high.Z } })
+		end
+	end
+	return GearVisual.gunBox(parts, Config.backGun.longPart)
+end
+
+local function poseCFrame(pose: GearVisual.Pose): CFrame
+	local function vector(v: { number }): Vector3
+		return Vector3.new(v[1], v[2], v[3])
+	end
+	return CFrame.fromMatrix(vector(pose.pos), vector(pose.right), vector(pose.up), vector(pose.back))
+end
+
+local function build(character: Model, pieces: { GearVisual.Piece }, looks: Looks)
 	clear(character)
-	if #pieces == 0 then
-		placeBackPoints(character, 0)
+	local torso = upperTorso(character)
+	if #pieces == 0 or torso == nil then
 		return
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
 	local entry: Worn = { pieces = pieces, folder = folder, stopReady = {} }
 	worn[character] = entry
-	-- Đặt súng ngoài cả tấm giáp lưng và balo. Chỉ công bố sau khi hàn xong.
-	local depth = 0
+	local point = torso:FindFirstChild(BACK_POINT)
+	local bare = if point and point:IsA("Attachment") then point.Position else Vector3.new(0, 0, torso.Size.Z / 2)
+
+	local models: { [string]: Model } = {}
 	for _, piece in pieces do
-		if not backTarget(piece.anchor) then
-			local model = wear(character, folder, piece)
-			if piece.anchor == "back" or piece.anchor == "body" then
-				depth = math.max(depth, backpackDepth(character, model))
-			end
+		local model = make(character, piece, looks[piece.slot])
+		if model then
+			models[piece.slot] = model
 		end
 	end
-	placeBackPoints(character, depth)
+	local armor: Model?, pack: Model? = models.armor, models.backpack
+	local surface = bare.Z
+	if pack then
+		if armor then
+			local fit = if armor:FindFirstChild(ARMOR_SHOULDER) then Config.packFit.heavy else Config.packFit.light
+			local plate = armor:FindFirstChild(ARMOR_BACK)
+			if plate then
+				plate:Destroy()
+			end
+			fitPack(pack, fit, bare)
+			surface += fit.back
+		end
+	else
+		local plate = childPart(armor, ARMOR_BACK)
+		if plate then
+			surface = onBack(plate, bare).Z + plate.Size.Z / 2
+		end
+	end
+
+	-- Chỉ công bố sau khi hàn xong.
+	local bag = childPart(pack, PACK_BAG)
 	for _, piece in pieces do
-		if backTarget(piece.anchor) then
-			wear(character, folder, piece)
+		local model = models[piece.slot]
+		local target = backTarget(piece.anchor)
+		if model and target then
+			local side = if piece.anchor == "back_gun_1" then 1 else -1
+			local box = gunBox(model)
+			if box then
+				local pose
+				if bag then
+					local edge = side * onBack(bag, bare).X + bag.Size.X / 2
+					pose = GearVisual.beside(Config.backGun, box, side, edge, surface)
+				else
+					pose = GearVisual.across(Config.backGun, box, side, surface)
+					surface += GearVisual.stacked(Config.backGun, box)
+				end
+				backAttachment(torso, target).CFrame = poseCFrame(pose)
+			end
+		end
+		if model then
+			put(character, folder, piece, model)
 		end
 	end
 	folder.Parent = character
@@ -191,7 +250,7 @@ local function build(character: Model, pieces: { GearVisual.Piece })
 				entry.stopReady,
 				Spawner.onReady(modelId, function()
 					if worn[character] == entry then
-						build(character, pieces)
+						build(character, pieces, looks)
 					end
 				end)
 			)
@@ -199,16 +258,15 @@ local function build(character: Model, pieces: { GearVisual.Piece })
 	end
 end
 
-local function refresh(character: Model, pieces: { GearVisual.Piece })
+local function refresh(character: Model, pieces: { GearVisual.Piece }, looks: Looks)
 	local entry = worn[character]
 	if entry and GearVisual.same(entry.pieces, pieces) then
 		return
 	end
 	if entry == nil and #pieces == 0 then
-		placeBackPoints(character, 0)
 		return
 	end
-	build(character, pieces)
+	build(character, pieces, looks)
 end
 
 -- Người chơi: đọc ô trang bị và món đang cầm.
@@ -220,14 +278,22 @@ local function refreshPlayer(player: Player)
 	end
 	local inv = InventoryService.get(player)
 	local equipment: { [string]: string } = {}
+	local looks: Looks = {}
+	local lookKeys: { [string]: string } = {}
 	if inv then
 		for slot, stack in inv.equipment do
 			equipment[slot] = stack.id
+			local def = Items.byId[stack.id]
+			local look, key = HeldVisualService.lookOf(if def then def.weapon else nil, stack)
+			if look then
+				looks[slot] = look
+				lookKeys[slot] = key
+			end
 		end
 	end
 	PlayerAppearance.hair(character, equipment.head ~= nil, equipment.armor ~= nil)
 	local held = character:GetAttribute(Attributes.Held)
-	refresh(character, GearVisual.plan(equipment, if type(held) == "string" then held else nil))
+	refresh(character, GearVisual.plan(equipment, if type(held) == "string" then held else nil, lookKeys), looks)
 end
 
 local function onCharacter(player: Player, character: Model)
@@ -285,7 +351,7 @@ local function onEnemy(model: Model)
 	if helmet then
 		equipment.head = helmet.id
 	end
-	refresh(model, GearVisual.plan(equipment, nil))
+	refresh(model, GearVisual.plan(equipment, nil), {})
 	model.AncestryChanged:Connect(function(_, parent)
 		if parent == nil then
 			clear(model)

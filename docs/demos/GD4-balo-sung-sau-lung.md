@@ -1,0 +1,43 @@
+# Phiếu demo GĐ4: Balo khi đeo, súng sau lưng, băng tập ở trường bắn
+
+- **Mã task:** GĐ4-BALO-SUNG
+- **Người làm:** Claude (luồng "Sửa lỗi và cải thiện game")
+- **Nhánh:** `claude/project-thread-p7oh2x`
+- **Bản thiết kế đã duyệt:** [súng ép sát, kiểu A](../design/GD4/balo-sung/sung-sau-lung-ep-sat.png), [balo cùng giáp](../design/GD4/balo-sung/balo-cung-giap.png), [21 balo khi đeo](../design/GD4/balo-sung/balo-khi-deo.png); model balo duyệt ở D-121, D-122
+- **Trạng thái:** Đã duyệt. Tuán 02/01/2027, 10:47: “model balo khi đeo chưa có”, “khi đeo súng ra sau lưng thì vị trí đặt rồi là các thứ của nó chưa được ổn”, “vẫn bán súng được ngoài trường bắn […] có thể nạp đạn vô hạn, và sau khi ra khỏi thì số đạn trong băng giống với lúc vào”. 10:55: “kiểu A, nhưng mà nó phải xếp sát vào cơ”. 11:00, thẻ chọn: “Tải lên và cấp quyền” cho 21 balo.
+
+## Mục tiêu
+Nhìn nhân vật từ sau lưng thấy đúng balo đang đeo và súng ôm sát người. Tập bắn thoải mái mà không mất viên đạn nào.
+
+## Luật (D-214, D-215, D-216)
+
+| Lúc nào | Điều gì xảy ra |
+|---|---|
+| Ở căn cứ, ngoài khu tập bắn | Không tài khoản nào cầm hay bắn được súng, kể cả tài khoản dev. Súng thử lấy từ bảng chỉnh súng của dev vẫn cầm được mọi chỗ. |
+| Bước vào khu | Mỗi khẩu có băng tập riêng, đầy đạn, đúng loại đạn đang nạp. Băng thật được cất nguyên. |
+| Bắn trong khu | Băng tập vơi dần như thật. Hết thì nạp, dự trữ ghi ∞, không lấy đạn trong túi. |
+| Đổi loại đạn trong khu | Chỉ đổi ở băng tập. |
+| Ra khỏi khu, chết, hay thoát game | Băng tập bỏ đi. Súng có đúng số đạn và loại đạn như lúc vào. |
+| Không balo | Hai súng bắt chéo, nòng chúc xuống, áp sát lưng hoặc tấm lưng của giáp. Khẩu thứ hai tì lên khẩu thứ nhất. |
+| Có balo | Súng dựng đứng kẹp sát hai bên túi, nòng chúc xuống. Giáp ẩn tấm lưng. |
+| Súng sau lưng có phụ kiện | Hiện đúng phụ kiện đang lắp. |
+
+Ở căn cứ, phím xem súng cũng chỉ dùng được khi cầm súng, nên chỉ xem được trong khu tập bắn.
+
+## Cách làm
+- Nguyên nhân gốc của lỗi trường bắn: `WeaponService.devPractice` cho tài khoản dev và chủ game cầm súng mọi chỗ ở căn cứ và trừ đạn thật. Đã bỏ. Băng tập: `Util/Range.practice`, giữ trong `WeaponService`, không ghi vào túi đồ.
+- Súng sau lưng: `Util/GearVisual` đo thân súng (bỏ qua tay kéo, thước ngắm, băng đạn) rồi ép mặt súng vào lưng. Nguyên nhân gốc của lỗi hở: bản cũ đẩy súng ra sau bằng cả bề dày balo và đặt theo chỗ cầm, không theo cỡ từng khẩu.
+- Balo: `tools/models/balo/dong_goi.py` đóng gói, `tools/models/tai_len.py` tải lên, `tools/models/ghi_danh_muc.py` ghi danh mục.
+
+## Cách xem (Tuán tự làm)
+1. Vào căn cứ, đeo balo và hai súng, xoay camera ra sau lưng. Thử không giáp, giáp nhẹ, giáp nặng.
+2. Đổi vài balo khác cấp: mỗi cái một hình riêng.
+3. Ngoài trường bắn bấm phím súng: súng không ra tay.
+4. Ghi lại số đạn trong băng, vào trường bắn, bắn hết băng, nạp vài lần, rồi đi ra. Số đạn trong băng và trong túi như lúc vào.
+
+## Tiêu chí đạt
+- [ ] 21 balo hiện đúng model, không khối xám
+- [ ] Súng không hở khỏi lưng, giáp hoặc túi
+- [ ] Ngoài trường bắn không cầm được súng; ra khỏi khu thì đạn y như lúc vào
+- [ ] Output Studio không có dòng đỏ mới
+- [ ] CI xanh

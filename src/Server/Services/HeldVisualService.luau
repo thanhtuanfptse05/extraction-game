@@ -47,8 +47,9 @@ local function clear(character: Model)
 	end
 end
 
--- Phụ kiện đang lắp trên một món, và chuỗi để biết khi nào phải dựng lại ("" là như model gốc).
-local function lookOf(weapon: string?, stack: Types.Stack): ({ [string]: string }?, string)
+-- Phụ kiện đang lắp trên một món, và chuỗi để biết khi nào phải dựng lại ("" là như model gốc). Súng sau lưng
+-- (GearVisualService) cũng dùng, để cất súng đi vẫn thấy đúng phụ kiện.
+function HeldVisualService.lookOf(weapon: string?, stack: Types.Stack): ({ [string]: string }?, string)
 	local look = if weapon then LiveGuns.look(weapon, AttachmentItems.selection(stack)) else nil
 	if look == nil then
 		return nil, ""
@@ -78,7 +79,7 @@ function refresh(player: Player, character: Model)
 		return
 	end
 	local def = Items.byId[stack.id]
-	local look, lookKey = lookOf(if def then def.weapon else nil, stack)
+	local look, lookKey = HeldVisualService.lookOf(if def then def.weapon else nil, stack)
 	if current and current:GetAttribute("ItemId") == stack.id and (current:GetAttribute("Look") or "") == lookKey then
 		return
 	end

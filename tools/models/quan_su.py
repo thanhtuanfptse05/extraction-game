@@ -1,4 +1,4 @@
-"""Map approved QS15 GLBs and icons to existing GT/MU inventory IDs."""
+"""Map approved QS15 GLBs and icons to existing GT/MU inventory IDs, and the 21 approved packs (D-121, D-122) to BL IDs."""
 import hashlib
 import json
 from pathlib import Path
@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "assets/source/giap-mu/quan-su-v2"
 ICONS = ROOT / "assets/export/icons/giap-mu/quan-su-v2"
 BOOK = Path(__file__).parent / "giap/dong_bo/roblox.json"
+PACKS = Path(__file__).parent / "balo/so_do.json"  # tools/models/balo/dong_goi.py
 
 # QS15 block R15, in stud. Each row gives the bone centre in bind pose,
 # then the local socket position. The worn piece origin is relative to the bone.
@@ -61,4 +62,26 @@ def replace_gear(models):
                            # ColorMap dependencies returned by the imported QS15 packages.
                            colorMap=129572337909571 if item.startswith("gear_armor_") else 89684640050502))
     assert len(result) == len(models) + 10
+    return result
+
+
+def add_packs(models, uploads):
+    """Hai mảnh Tui và Quai cùng gắn vào BodyBackAttachment; điểm gắn ghi theo Tui (Models/Shape.wornPoint)."""
+    bone, base, socket = SOCKETS["BodyBackAttachment"]
+    at = [x + y for x, y in zip(base, socket)]
+    result = [m for m in models if m.get("loai") != "balo"]  # bốn balo tạm GĐ1 thôi dùng
+    for item, data in json.loads(PACKS.read_text(encoding="utf-8")).items():
+        pieces = [dict(name=p["name"], size=p["size"], center=p["center"], bodyPoint="BodyBackAttachment") for p in data["pieces"]]
+        bag = pieces[0]
+        edge = lambda axis, sign: max(sign * p["center"][axis] + p["size"][axis] / 2 for p in pieces)
+        entry = dict(id=item, kind="worn", size=[edge(a, 1) + edge(a, -1) for a in range(3)],
+                     tris=sum(p["tris"] for p in data["pieces"]), pieces=pieces,
+                     points={"BodyBackAttachment": dict(piece=bag["name"], pos=[x - y for x, y in zip(at, bag["center"])], rot=[0, 0, 0])},
+                     source=f"assets/export/balo/{item}.glb")
+        upload = uploads.get(f"balo/{item}.glb", {})
+        if upload.get("state") == "xong":
+            # Không gán mã cũ cho tệp đã đổi nội dung.
+            assert hashlib.sha1((ROOT / entry["source"]).read_bytes()).hexdigest() == upload["sha"], item
+            entry["assetId"] = int(upload["assetId"])
+        result.append(entry)
     return result

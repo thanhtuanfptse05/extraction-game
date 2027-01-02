@@ -167,15 +167,17 @@ function Shape.scaleFactor(expected: Vec3, actual: Vec3, tolerance: number?): nu
 	return mean
 end
 
--- Kính tách riêng để trong suốt, cùng gắn vào HatAttachment của mũ.
--- Hai mảnh dùng chung một điểm trên đầu nhưng có tâm hộp bao khác nhau.
+-- Mảnh phụ gắn chung một điểm thân với mảnh chính, chỉ khác tâm hộp bao: kính của mũ (tách riêng để trong suốt),
+-- quai của balo (tách riêng để nới ra khi đeo ngoài giáp).
+local SHARED_POINT = { Kinh = "HatAttachment", Quai = "BodyBackAttachment" }
+
 function Shape.wornPoint(entry: ModelEntry, piece: Assets.ModelPiece, centers: { [string]: Vec3 }?): Assets.ModelPoint?
 	local key = piece.bodyPoint
 	local point = if key then entry.points[key] else nil
 	if not point or point.piece == piece.name then
 		return point
 	end
-	if key ~= "HatAttachment" or piece.name ~= "Kinh" or not centers then
+	if key == nil or SHARED_POINT[piece.name] ~= key or not centers then
 		return nil
 	end
 	local a, b = centers[point.piece], centers[piece.name]

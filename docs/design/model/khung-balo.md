@@ -4,7 +4,7 @@ Hình 21 balo: Tuán duyệt ngày 25/12/2026 (D-121), bản xem https://claude.
 
 Ảnh neo: `khung-balo-mau.png`. Bản xem model: https://claude.ai/artifact/6WCH8MWNwwYKPDZ69gD2M6
 
-**Chưa đưa vào Roblox.** Số có chữ TẠM chưa đo trên điện thoại. Không theo bộ phong cách môi trường ở `style/`.
+**Đưa vào game từ 02/01/2027 (D-216)** bằng `tools/models/balo/dong_goi.py`: mỗi balo hai mảnh `Tui` và `Quai`, viền nhập chung vào mảnh, chỉ dùng ảnh màu. Số có chữ TẠM chưa đo trên điện thoại. Không theo bộ phong cách môi trường ở `style/`.
 
 ## Chất
 

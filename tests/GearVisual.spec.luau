@@ -49,25 +49,89 @@ return function(t)
 		t.eq(anchors(GearVisual.plan(withRig, "gun1")), "armor>body,head>head,backpack>back,gun2>back_gun_2")
 	end)
 
-	t.test("súng sau lưng đẩy ra sau theo độ dày balo", function()
-		local base = Config.backPoints.gun1
-		t.eq(GearVisual.backPoint(base, 0).z, base.z)
-		t.eq(GearVisual.backPoint(base, 1.3).z, base.z + 1.3)
-		t.eq(GearVisual.backPoint(base, 1.3).tilt, base.tilt)
+	local rule = Config.backGun
+	-- Súng dài 5,4 stud: thân dày 0,26, tay kéo thò phải 0,1, thước ngắm cao hơn thân 0,2, băng đạn thò xuống.
+	local RIFLE = GearVisual.gunBox({
+		{ low = { -0.13, 0.1, -1.5 }, high = { 0.13, 0.6, 1.4 } },
+		{ low = { -0.05, 0.3, -4 }, high = { 0.05, 0.5, -1 } },
+		{ low = { 0.13, 0.4, -0.6 }, high = { 0.23, 0.5, -0.4 } },
+		{ low = { -0.05, 0.6, -0.5 }, high = { 0.05, 0.8, -0.3 } },
+		{ low = { -0.06, -1, -1 }, high = { 0.06, 0.2, -0.5 } },
+	}, rule.longPart)
+
+	-- Một điểm của súng (hệ Grip) nằm ở đâu trong UpperTorso.
+	local function place(pose: GearVisual.Pose, point: { number }): { number }
+		local out = {}
+		for axis = 1, 3 do
+			out[axis] = pose.pos[axis]
+				+ pose.right[axis] * point[1]
+				+ pose.up[axis] * point[2]
+				+ pose.back[axis] * point[3]
+		end
+		return out
+	end
+	local function near(a: number, b: number): boolean
+		return math.abs(a - b) < 1e-6
+	end
+
+	t.test(
+		"khung thân súng bỏ qua tay kéo, thước ngắm, băng đạn nhưng giữ đủ chiều dài",
+		function()
+			t.eq(RIFLE.left, -0.13)
+			t.eq(RIFLE.right, 0.13)
+			t.eq(RIFLE.top, 0.6)
+			t.eq(RIFLE.front, -4)
+			t.eq(RIFLE.back, 1.4)
+			-- Súng ngắn không có bộ phận dài: lấy cả khẩu.
+			t.eq(GearVisual.gunBox({ { low = { -0.1, -0.3, -1 }, high = { 0.1, 0.5, 0 } } }, rule.longPart).right, 0.1)
+		end
+	)
+
+	t.test("không balo: hai súng chéo nhau, nòng chúc xuống, mặt súng ép vào lưng không hở", function()
+		for _, side in { 1, -1 } do
+			local pose = GearVisual.across(rule, RIFLE, side, 0.5)
+			local face = if side > 0 then RIFLE.left else RIFLE.right
+			local muzzle, stock = place(pose, { face, 0, RIFLE.front }), place(pose, { face, 0, RIFLE.back })
+			t.ok(
+				near(muzzle[3], 0.5 - rule.press) and near(stock[3], 0.5 - rule.press),
+				"chạm lưng suốt chiều dài"
+			)
+			t.ok(muzzle[2] < stock[2], "nòng ở dưới")
+			t.ok(stock[1] * side > 0, "báng về phía vai của ô súng đó")
+			t.ok(
+				place(pose, { if side > 0 then RIFLE.right else RIFLE.left, 0, 0 })[3] > 0.5,
+				"thân súng ở ngoài lưng"
+			)
+		end
+		-- Khẩu thứ hai tì lên khẩu thứ nhất, không xa hơn bề dày một khẩu.
+		t.ok(GearVisual.stacked(rule, RIFLE) < RIFLE.right - RIFLE.left)
 	end)
 
 	t.test(
-		"balo bọc quanh thân: chỉ tính phần nhô ra sau lưng, không tính cả bề dày khung bao",
+		"có balo: súng kẹp sát hai bên túi, lưng súng áp vào người, băng đạn quay ra sau",
 		function()
-			-- Balo 70L của danh mục: khung bao sâu 2,69 stud, tâm cách tâm UpperTorso 0,50 về sau (dây đeo vòng ra trước
-			-- ngực), lưng trần ở 0,519. Mặt sau balo ở 0,50 + 1,345 = 1,845, nên nhô ra sau lưng 1,326 stud.
-			local depth = GearVisual.packDepth(0.50, 2.69 / 2, 0.519)
-			t.ok(math.abs(depth - 1.326) < 1e-6)
-			t.ok(depth < 2.69)
-			-- Balo nằm trong lưng (khung bao không vượt lưng trần) thì không đẩy.
-			t.eq(GearVisual.packDepth(0.1, 0.3, 0.519), 0)
+			for _, side in { 1, -1 } do
+				local pose = GearVisual.beside(rule, RIFLE, side, 0.8, 0.6)
+				local inner = if side > 0 then RIFLE.left else RIFLE.right
+				local point = place(pose, { inner, RIFLE.top, 0 })
+				t.ok(near(point[1], side * (0.8 - rule.tuck)), "chạm hông túi")
+				t.ok(near(point[3], 0.6 - rule.press), "chạm lưng")
+				t.ok(place(pose, { 0, -1, -0.7 })[3] > 0.6, "băng đạn ra sau")
+			end
 		end
 	)
+
+	t.test("súng dài quá thì nâng lên, nòng không chạm đất", function()
+		local long = { left = -0.1, right = 0.1, top = 0.5, front = -5.5, back = 1.3 }
+		local pose = GearVisual.beside(rule, long, 1, 0.8, 0.5)
+		t.ok(near(place(pose, { 0, 0, long.front })[2], rule.floor))
+	end)
+
+	t.test("đổi phụ kiện trên súng sau lưng thì dựng lại", function()
+		local a = GearVisual.plan(FULL, nil, { gun1 = "kinh=holo" })
+		t.ok(GearVisual.same(a, GearVisual.plan(FULL, nil, { gun1 = "kinh=holo" })))
+		t.ok(not GearVisual.same(a, GearVisual.plan(FULL, nil, {})))
+	end)
 
 	t.test("so hai danh sách để chỉ dựng lại khi đồ đổi", function()
 		local a = GearVisual.plan(FULL, "gun1")
