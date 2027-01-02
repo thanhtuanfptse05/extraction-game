@@ -1,4 +1,277 @@
 {
+ "balo/gear_backpack_bl1.glb": {
+  "assetId": "84518260420334",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "701fd7c2474c022fc9d1a24d335109bfdc7732cc",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl10.glb": {
+  "assetId": "93072432721483",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "848d251014cccb6ef59cd912790d1846a93ece9c",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl11.glb": {
+  "assetId": "96363769708754",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8a9612d8829cf406dbb5fe47a57614bcc064b46b",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl12.glb": {
+  "assetId": "130968363282613",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "00a009f01d973ac93221fe8721e32102d2db00cc",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl13.glb": {
+  "assetId": "107855095656469",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8099d85cbc6efaa34b16cf59e545b9f1c3040565",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl14.glb": {
+  "assetId": "114164383478149",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "a1dda37c41d903ea0669f6b97e4de1c8b5667004",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl15.glb": {
+  "assetId": "118925961249599",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "a2ed07eae6d3d8c0c4e3deae545430cfc9fb35ef",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl16.glb": {
+  "assetId": "91113210193558",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "b47b8c31c05423b56f6e94f4b63778ab75d606d5",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl17.glb": {
+  "assetId": "121444480034668",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "d336c4ead39622bd5971d98a7b054441930e65fa",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl18.glb": {
+  "assetId": "127947186783164",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "e1999c930fa65d8eb7bafee909c2b51b16d080bd",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl19.glb": {
+  "assetId": "90721336619202",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "10b763337165eedcfeabeccfdf35340a86e206a9",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl2.glb": {
+  "assetId": "125928150656913",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "190086a233b629cf57d019260601ae0e6af77f08",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl20.glb": {
+  "assetId": "99978109807276",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "bbf250e58b81f83d7627ba8423013178c13c99e5",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl21.glb": {
+  "assetId": "94324579177968",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "451f6cd9a9af5e3f451c46cd29890e6b0e402af3",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl3.glb": {
+  "assetId": "118515644413862",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "bc0bf84478dfe3ea9cf982e2f222e29cfe87efdf",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl4.glb": {
+  "assetId": "86209470744123",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "b82143897bffb6816f3c39dfc918148c75328830",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl5.glb": {
+  "assetId": "102075526401907",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "20ee34078b12cc950d464ec434089e0be9879ed3",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl6.glb": {
+  "assetId": "86220863060324",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "569f557141b5d115b7b75d24276d5493cc6bfe9f",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl7.glb": {
+  "assetId": "121037802295989",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "abff0317d13a8d287e1792b4935dbb986020d523",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl8.glb": {
+  "assetId": "114260648210134",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "d1025edbd484a357d5c8d40476c70385d6e51c01",
+  "state": "xong",
+  "type": "Model"
+ },
+ "balo/gear_backpack_bl9.glb": {
+  "assetId": "98713275812239",
+  "duyet": "Approved",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "a2a2239dbb08987bf10451f8df56ad5b8e8f8c79",
+  "state": "xong",
+  "type": "Model"
+ },
  "icons/ammo_mg.png": {
   "assetId": "95161628841661",
   "duyet": "Approved",

@@ -928,6 +928,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.1245, -0.3475 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 84518260420334,
 		source = "assets/export/balo/gear_backpack_bl1.glb",
 	},
 	{
@@ -942,6 +943,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { -0.047, -0.2134, -0.3871 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 125928150656913,
 		source = "assets/export/balo/gear_backpack_bl2.glb",
 	},
 	{
@@ -956,6 +958,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.0296, -0.2525, -0.5488 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 118515644413862,
 		source = "assets/export/balo/gear_backpack_bl3.glb",
 	},
 	{
@@ -970,6 +973,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { -0.0995, -0.1154, -0.2912 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 86209470744123,
 		source = "assets/export/balo/gear_backpack_bl4.glb",
 	},
 	{
@@ -984,6 +988,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.1257, -0.1541, -0.4349 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 102075526401907,
 		source = "assets/export/balo/gear_backpack_bl5.glb",
 	},
 	{
@@ -998,6 +1003,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.3571, -0.6223 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 86220863060324,
 		source = "assets/export/balo/gear_backpack_bl6.glb",
 	},
 	{
@@ -1012,6 +1018,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { -0.0088, -0.2125, -0.4271 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 121037802295989,
 		source = "assets/export/balo/gear_backpack_bl7.glb",
 	},
 	{
@@ -1026,6 +1033,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.0203, -0.1493, -0.3762 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 114260648210134,
 		source = "assets/export/balo/gear_backpack_bl8.glb",
 	},
 	{
@@ -1040,6 +1048,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.3354, -0.4598 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 98713275812239,
 		source = "assets/export/balo/gear_backpack_bl9.glb",
 	},
 	{
@@ -1054,6 +1063,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { -0.0653, -0.2428, 0.324 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 93072432721483,
 		source = "assets/export/balo/gear_backpack_bl10.glb",
 	},
 	{
@@ -1068,6 +1078,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.0064, -0.1622, -0.41 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 96363769708754,
 		source = "assets/export/balo/gear_backpack_bl11.glb",
 	},
 	{
@@ -1082,6 +1093,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.375, -0.4551 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 130968363282613,
 		source = "assets/export/balo/gear_backpack_bl12.glb",
 	},
 	{
@@ -1096,6 +1108,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2394, -0.39 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 107855095656469,
 		source = "assets/export/balo/gear_backpack_bl13.glb",
 	},
 	{
@@ -1110,6 +1123,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.0813, -0.1959, -0.5075 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 114164383478149,
 		source = "assets/export/balo/gear_backpack_bl14.glb",
 	},
 	{
@@ -1124,6 +1138,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.0006, -0.461, -0.4849 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 118925961249599,
 		source = "assets/export/balo/gear_backpack_bl15.glb",
 	},
 	{
@@ -1138,6 +1153,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2474, -0.2765 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 91113210193558,
 		source = "assets/export/balo/gear_backpack_bl16.glb",
 	},
 	{
@@ -1152,6 +1168,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0.085, -0.82, -0.4523 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 121444480034668,
 		source = "assets/export/balo/gear_backpack_bl17.glb",
 	},
 	{
@@ -1166,6 +1183,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { -0.01, -0.4513, -0.5496 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 127947186783164,
 		source = "assets/export/balo/gear_backpack_bl18.glb",
 	},
 	{
@@ -1180,6 +1198,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2108, -0.3278 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 90721336619202,
 		source = "assets/export/balo/gear_backpack_bl19.glb",
 	},
 	{
@@ -1194,6 +1213,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { 0, -0.2643, -0.4032 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 99978109807276,
 		source = "assets/export/balo/gear_backpack_bl20.glb",
 	},
 	{
@@ -1208,6 +1228,7 @@ local list: { Assets.ModelEntry } = {
 		points = {
 			BodyBackAttachment = { piece = "Tui", pos = { -0.0274, -0.5683, -0.5724 }, rot = { 0, 0, 0 } },
 		},
+		assetId = 94324579177968,
 		source = "assets/export/balo/gear_backpack_bl21.glb",
 	},
 }
