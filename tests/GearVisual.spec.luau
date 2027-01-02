@@ -135,6 +135,13 @@ return function(t)
 				local lift = GearVisual.lift(rule, pose, RIFLE, drop)
 				t.ok(lift > 0)
 				t.ok(near(place(pose, { 0, 0, RIFLE.front })[2] + lift, rule.floor + drop))
+				-- Bắt chéo thì mép trên của nòng mới là chỗ thấp nhất.
+				for _, side in { 1, -1 } do
+					local leaning = GearVisual.across(rule, RIFLE, side, 0.5)
+					local raised = GearVisual.lift(rule, leaning, RIFLE, drop)
+					local low = place(leaning, { 0, RIFLE.top, RIFLE.front })[2] + raised
+					t.ok(low >= rule.floor + drop - 1e-6)
+				end
 			end
 			local pistol = { left = -0.1, right = 0.1, top = 0.5, front = -1.2, back = 0.2 }
 			t.eq(GearVisual.lift(rule, GearVisual.beside(rule, pistol, 1, 0.8, 0.5), pistol, rule.sit), 0)

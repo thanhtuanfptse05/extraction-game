@@ -164,7 +164,8 @@ end
 -- Ngồi thì thân hạ xuống `drop` stud: nâng súng lên bao nhiêu để nòng không cắm đất hay xuyên ghế. Súng ngắn, hay
 -- khẩu còn cao hơn mức đó, thì giữ nguyên.
 function GearVisual.lift(rule: BackGun, pose: Pose, box: GunBox, drop: number): number
-	local muzzle = pose.pos[2] + pose.back[2] * box.front
+	-- Súng nghiêng thì mép trên của nòng thấp hơn trục Grip.
+	local muzzle = pose.pos[2] + pose.back[2] * box.front + math.min(0, pose.up[2] * box.top)
 	return math.max(0, rule.floor + drop - muzzle)
 end
 

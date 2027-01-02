@@ -42,9 +42,9 @@ Bản căn cứ cục bộ, kho giả, ở commit 9df7552d:
 
 - Trường bắn: ngoài khu bấm 1, 2 súng không ra tay. Trong khu băng M4A1 30 viên, bắn hết rồi nạp lại hai lần, đổi loại đạn được. Ra khỏi khu, M4A1 vẫn 17 viên, Glock 5 viên, đạn trong túi không đổi. Ra vào khu bằng dịch chuyển, chưa đi bộ qua cửa.
 - 21/21 balo là model thật, đủ hai mảnh và ảnh màu, không quay ngược.
-- Súng: khẩu thứ nhất lún 0,04 stud vào lưng hoặc giáp, đúng mức đặt. Có balo thì cả hai khẩu áp lưng. Không balo, khẩu thứ hai cách lưng khoảng 0,24 stud vì nằm trên khẩu thứ nhất; sau đó đã sửa cho lún một nửa.
+- Súng: khẩu thứ nhất lún 0,04 stud vào lưng hoặc giáp, đúng mức đặt. Có balo thì cả hai khẩu áp lưng. Không balo, khẩu thứ hai cách lưng khoảng 0,24 stud vì nằm trên khẩu thứ nhất; sửa cho lún một nửa, đo lại còn 0,15 (M4A1 và AWM) và 0,13 (AK-47 và Glock), không thấy nhấp nháy trong ảnh tĩnh.
 - Chạy: tay chạm nhẹ vào súng ở 6 đến 15% số mẫu, sâu nhất 0,3 stud. Lăn: không chạm.
-- Lỗi tìm thấy: ngồi xổm và ngồi ghế thì nòng súng dài cắm xuống đất, xuyên ghế. Đã sửa, chờ thử lại.
+- Lỗi tìm thấy: ngồi xổm và ngồi ghế thì nòng súng dài cắm xuống đất, xuyên ghế. Đã sửa và thử lại lúc đeo balo: nòng cao hơn mặt đường và mặt ghế 0,06 đến 0,33 stud, đổi đồ lúc đang ngồi vẫn đúng, đứng dậy về đúng chỗ cũ. Không balo thì nòng còn lún 0,2 đến 0,3 stud vì súng nằm nghiêng; đã sửa tiếp (tính theo mép trên của nòng), chờ thử lại.
 
 ## Tiêu chí đạt
 - [ ] 21 balo hiện đúng model, không khối xám
