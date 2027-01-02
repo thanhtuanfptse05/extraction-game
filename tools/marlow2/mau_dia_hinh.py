@@ -108,43 +108,44 @@ def hill_colors(hill,rows):
             split(face,c,rows)
         bands.append(shade)
     return np.mean(bands,axis=0)
-hills=load('hills')
-levels=[]
-for j in range(0,len(hills),7):
-    rows=[]
-    for hill in hills[j:j+7]:
-        levels.append(hill_colors(hill,rows))
-    assert len(rows)==120*len(hills[j:j+7])
-    save('hill%02d'%(j//7), rows)
-assert (np.diff(np.array(levels),axis=1)<0).all()
-save('levels',np.round(levels,2).tolist())
-print('87 hills, luma',np.mean(levels,axis=0).round(1))
-# Triangles by the verge use the turf, soil, yard or sand that touches that segment.
-ground=load('walk')
-lines=[sh.LineString(r[1]) for r in ground]
-widths=np.array([r[0]*.5 for r in ground])
-def verge(face):
-    foot=face[np.argmin(face[:,1])]
-    x,z=foot[0],foot[2]
-    p=sh.Point(x,z)
-    index=int(np.argmin(sh.distance(lines,p)-widths))
-    center=lines[index].interpolate(lines[index].project(p))
-    delta=np.array([x-center.x,z-center.y])
-    n=delta/max(.01,np.linalg.norm(delta))
-    values=[grass(x+k*n[0],z+k*n[1]) for k in (.3,1.4,2.8)]
-    local=np.mean(values,axis=0)
-    road=color('duong_dam') if index else mix(color('da_dam'),color('dat_nen'),.65)
-    ratio=np.clip(face[:,1].mean()/.4,0,1)
-    return mix(local,road,(.46+.22*ratio) if native(local) else (.28+.31*ratio))
-total=0
-for j in range(load("meta")["count"]):
-    key='road%02d'%j
-    rows=[]
-    for r in load(key):
-        if r[0]!=4:
-            continue
-        f=np.reshape(r[1:],(3,3))
-        split(f,verge(f),rows)
-    total+=len(rows)
-    save(key,rows)
-print('verges',total)
+if __name__ == "__main__":
+    hills=load('hills')
+    levels=[]
+    for j in range(0,len(hills),7):
+        rows=[]
+        for hill in hills[j:j+7]:
+            levels.append(hill_colors(hill,rows))
+        assert len(rows)==120*len(hills[j:j+7])
+        save('hill%02d'%(j//7), rows)
+    assert (np.diff(np.array(levels),axis=1)<0).all()
+    save('levels',np.round(levels,2).tolist())
+    print('87 hills, luma',np.mean(levels,axis=0).round(1))
+    # Triangles by the verge use the turf, soil, yard or sand that touches that segment.
+    ground=load('walk')
+    lines=[sh.LineString(r[1]) for r in ground]
+    widths=np.array([r[0]*.5 for r in ground])
+    def verge(face):
+        foot=face[np.argmin(face[:,1])]
+        x,z=foot[0],foot[2]
+        p=sh.Point(x,z)
+        index=int(np.argmin(sh.distance(lines,p)-widths))
+        center=lines[index].interpolate(lines[index].project(p))
+        delta=np.array([x-center.x,z-center.y])
+        n=delta/max(.01,np.linalg.norm(delta))
+        values=[grass(x+k*n[0],z+k*n[1]) for k in (.3,1.4,2.8)]
+        local=np.mean(values,axis=0)
+        road=color('duong_dam') if index else mix(color('da_dam'),color('dat_nen'),.65)
+        ratio=np.clip(face[:,1].mean()/.4,0,1)
+        return mix(local,road,(.46+.22*ratio) if native(local) else (.28+.31*ratio))
+    total=0
+    for j in range(load("meta")["count"]):
+        key='road%02d'%j
+        rows=[]
+        for r in load(key):
+            if r[0]!=4:
+                continue
+            f=np.reshape(r[1:],(3,3))
+            split(f,verge(f),rows)
+        total+=len(rows)
+        save(key,rows)
+    print('verges',total)

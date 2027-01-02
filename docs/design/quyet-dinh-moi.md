@@ -545,3 +545,4 @@ Nguồn CX-001 ở `79d4d504`, CX-006–008 ở `d0cb29b0`, CX-023 ở `44f7e3f4
 
 > Ghi chú bản thử riêng ngày 02/01/2027, không thêm mã CX. Tuán duyệt [địa hình của Marlow Lake 2](../demos/GD5-marlow-2-dia-hinh.md) sau khi xem bản 2D. “ok giờ dựng bản này lên Roblox Studio vào place Marlow Lake 2 cho tôi chơi thử đi, giữ nguyên map cũ nhé.” Chỉ thử trực tiếp tại 78227367823729.
 > Tuán chỉ định màu cho bản thử 16. “nối hoặc vẽ lại cả màu sắc xung quanh nữa, các khối cao thì màu nó đậm dần từ nền lên mà ?”
+> Tuán yêu cầu chỉnh dáng gò và kiểm tra trong Play ở Marlow Lake 2. “màu nó chia thì ổn nhưng sắp xếp hình khối phải kiểu tự nhiên, trông ngẫu nhiên hơn cơ ( như ngọn núi ý chứ hiện tại nhìn nó như kiểu bị làm ra chứ ko phải tự nhiên có ) và giờ vào play test thử xem ở góc nhìn người chơi mấy cái mỏm đất với đường đi nhìn đã tự nhiên chưa, chụp vài góc cho tôi xem”
