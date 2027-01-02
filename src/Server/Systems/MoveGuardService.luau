@@ -161,7 +161,7 @@ function MoveGuardService:Start()
 		local now = os.clock()
 		rollStart[player] = now
 		if character then
-			MoveGuard.spend(stateOf(player, now), rules(player, character).rollCost, guard)
+			MoveGuard.spend(stateOf(player, now), rules(player, character).rollCost)
 		end
 	end)
 	-- Đồ hồi thể lực (ItemUseService qua CombatService.addStamina).
@@ -169,7 +169,7 @@ function MoveGuardService:Start()
 		local player = info.player :: Player
 		local character = player.Character
 		if character and type(info.amount) == "number" then
-			MoveGuard.addStamina(stateOf(player, os.clock()), info.amount, rules(player, character).stamina, guard)
+			MoveGuard.addStamina(stateOf(player, os.clock()), info.amount, rules(player, character).stamina)
 		end
 	end)
 

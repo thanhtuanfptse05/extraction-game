@@ -103,7 +103,7 @@ export type MoveGuardConfig = {
 	interval: number, -- giây giữa hai lần đo
 	slack: number, -- phần nới thêm trên tốc độ luật cho phép (0,25 là 25%)
 	strikes: number, -- số lần đo vượt liên tiếp thì ghi lại
-	staminaSlack: number, -- điểm thể lực server cho thiếu trước khi coi là chạy nhanh lúc đã cạn
+	staminaSlack: number, -- sau khi cạn, số điểm được thiếu so với mức chạy lại mà chưa coi là vượt
 	settle: number, -- giây bỏ qua sau khi server tự dời nhân vật
 	rollMargin: number, -- giây nới trước và sau cú lăn
 	enforce: boolean, -- true: kéo nhân vật về chỗ hợp lệ gần nhất; false: chỉ ghi lại

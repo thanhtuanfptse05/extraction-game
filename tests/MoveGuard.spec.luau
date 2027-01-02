@@ -87,11 +87,16 @@ return function(t)
 			Stamina.step(client, STEP, true, Movement.sprintCost, 1, stamina)
 		end
 		t.ok(math.abs(state.stamina - client.value) < 1e-9, "thanh của server lệch thanh của máy người chơi")
+		-- Hồi: server dùng nghiệm đúng, máy người chơi cộng từng khung hình nên thấp hơn một chút, không bao giờ cao hơn.
 		walk(state, Movement.walkSpeed, 6)
-		for _ = 1, 6 do
-			Stamina.step(client, STEP, false, Movement.sprintCost, 1, stamina)
+		for _ = 1, 6 * 15 do
+			Stamina.step(client, STEP / 15, false, Movement.sprintCost, 1, stamina)
 		end
-		t.ok(math.abs(state.stamina - client.value) < 1e-9, "hồi khi đi bộ lệch máy người chơi")
+		t.ok(
+			state.stamina >= client.value,
+			"thanh của server không được thấp hơn thanh của máy người chơi"
+		)
+		t.ok(state.stamina - client.value < 0.5, "hồi khi đi bộ lệch máy người chơi quá nửa điểm")
 	end)
 
 	t.test("chạy gấp đôi tốc độ cho phép bị báo trong 1 giây", function()
@@ -129,7 +134,7 @@ return function(t)
 
 	t.test("thể lực của server cạn mà vẫn chạy nhanh thì bị báo kiểu stamina", function()
 		local state = fresh()
-		-- 100 điểm, 15 điểm mỗi giây: cạn sau 6,67 giây; phần cho thiếu thêm 1,33 giây nữa.
+		-- 100 điểm, 15 điểm mỗi giây: cạn sau 6,67 giây.
 		local list = walk(state, Movement.sprintSpeed, 60)
 		local firstBad, report = nil, nil
 		for index, verdict in list do
@@ -140,32 +145,35 @@ return function(t)
 				report = index
 			end
 		end
-		local allowed = (stamina.max + guard.staminaSlack) / Movement.sprintCost
+		local allowed = stamina.max / Movement.sprintCost
 		t.ok(firstBad ~= nil, "phải có lần vượt")
 		t.eq(list[firstBad :: number].kind, "stamina")
 		t.ok(
 			math.abs((firstBad :: number - 1) * STEP - allowed) <= STEP,
-			"lần vượt đầu phải ngay sau phần cho thiếu"
+			"lần vượt đầu phải ngay sau khi cạn"
 		)
 		t.eq(report, firstBad :: number + guard.strikes - 1)
-		t.ok(state.stamina >= -guard.staminaSlack - 1e-9, "thanh của server không xuống quá phần cho thiếu")
+		t.eq(state.stamina, 0)
 	end)
 
 	t.test("cạn rồi nghỉ tới mức chạy lại thì chạy nhanh tiếp không vượt", function()
 		local state = fresh()
-		walk(state, Movement.sprintSpeed, 40) -- 10 giây: cạn cả phần cho thiếu
+		walk(state, Movement.sprintSpeed, 28) -- 7 giây: cạn
 		t.eq(state.exhausted, true)
 		t.eq(walk(state, Movement.sprintSpeed, 1)[1].kind, "stamina")
-		-- Đứng yên tới khi thanh của server qua mức chạy lại (đã dời xuống phần cho thiếu).
+		t.ok(
+			guard.staminaSlack < stamina.resprintAt,
+			"phần cho thiếu phải nhỏ hơn mức chạy lại, không thì cạn rồi vẫn chạy được ngay"
+		)
+		-- Đứng yên tới khi thanh của server tới mức chạy lại (được thiếu `staminaSlack` điểm).
 		local loops = 0
 		while state.stamina + guard.staminaSlack < stamina.resprintAt and loops < 200 do
-			t.eq(state.exhausted, true)
-			walk(state, 0, 1)
+			t.eq(walk(state, 0, 1)[1].kind, "ok")
 			loops += 1
 		end
 		t.ok(loops > 0, "phải cần nghỉ ít nhất một nhịp")
-		t.eq(state.exhausted, false)
 		t.eq(walk(state, Movement.sprintSpeed, 1)[1].kind, "ok")
+		t.eq(state.exhausted, false)
 	end)
 
 	t.test("ở căn cứ chạy nhanh không tốn thể lực nên không bao giờ cạn", function()
@@ -191,7 +199,7 @@ return function(t)
 		local fast = rollSpeed * (1 + guard.slack) - 0.01
 		t.eq(walk(state, fast, 1)[1].kind, "speed") -- không có cú lăn thì là vượt
 		walk(state, 0, 1)
-		MoveGuard.spend(state, 30, guard)
+		MoveGuard.spend(state, 30)
 		local before = state.stamina
 		local rolled = walk(state, fast, 2, { rollSpeed = rollSpeed })
 		t.eq(kinds(rolled), "ok ok")
@@ -210,14 +218,15 @@ return function(t)
 
 	t.test("giá cú lăn và đồ hồi thể lực đổi thanh của server", function()
 		local state = fresh()
-		MoveGuard.spend(state, 30, guard)
+		MoveGuard.spend(state, 30)
 		t.eq(state.stamina, stamina.max - 30)
-		MoveGuard.addStamina(state, 10, stamina, guard)
+		MoveGuard.addStamina(state, 10, stamina)
 		t.eq(state.stamina, stamina.max - 20)
-		MoveGuard.addStamina(state, 500, stamina, guard)
+		MoveGuard.addStamina(state, 500, stamina)
 		t.eq(state.stamina, stamina.max)
-		MoveGuard.spend(state, 10000, guard)
-		t.eq(state.stamina, -guard.staminaSlack)
+		MoveGuard.spend(state, 10000)
+		t.eq(state.stamina, 0)
+		t.eq(state.exhausted, false) -- lăn không làm cạn
 	end)
 
 	t.test(
@@ -260,6 +269,147 @@ return function(t)
 				math.abs(MoveStats.staminaCostMul(pained) - 1.5 * 0.7 * 1.25) < 1e-12,
 				"đau, thuốc, balo nhân với nhau"
 			)
+		end
+	)
+
+	-- Lỗi thấy khi chạy thử Studio 02/01/2027: mang nặng, giữ chạy nhanh khoảng 35 giây (cạn, đi bộ, tự chạy lại nhiều
+	-- vòng) thì bị ghi nhầm kiểu stamina. Hai bài dưới mô phỏng người chơi đúng luật: máy người chơi chạy Stamina.step
+	-- 60 lần mỗi giây; server đo mỗi 0,25 giây, lệch pha. `hold` là giữ chạy nhanh suốt, không thì bấm nhả ngẫu nhiên.
+	-- `jitter` là số giây mỗi lần đo tới sớm hoặc muộn (vị trí lệch đi tốc độ nhân với chừng đó).
+	local function honest(
+		jitter: number,
+		hold: boolean,
+		count: (
+			tierIndex: number,
+			extraCost: number,
+			run: number,
+			flagged: number,
+			reports: number
+		) -> ()
+	)
+		local seed = 12345
+		local function random(): number
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return seed / 2147483648
+		end
+		local frame = 1 / 60
+		for tierIndex, tier in Movement.tiers do
+			for _, extraCost in { 1, 1.5, 2 } do
+				for run = 1, 4 do
+					local client = Stamina.new(stamina)
+					local state = MoveGuard.new(0, stamina)
+					local walkLimit = Movement.walkSpeed * tier.speed
+					local sprintLimit = Movement.sprintSpeed * tier.speed
+					local costMul = tier.cost * extraCost
+					local x, now = 0, 0
+					local nextSample = random() * STEP
+					local wants, toggleAt = true, 0
+					local flagged, reports = 0, 0
+					while now < 600 do
+						if not hold and now >= toggleAt then
+							wants = not wants
+							toggleAt = now + 0.1 + random() * 1.5
+						end
+						local sprinting = wants and Stamina.canSprint(client)
+						Stamina.step(client, frame, sprinting, Movement.sprintCost, costMul, stamina)
+						local speed = if sprinting then sprintLimit else walkLimit
+						x += speed * frame
+						now += frame
+						if now >= nextSample then
+							nextSample += STEP
+							local verdict = MoveGuard.measure(state, {
+								now = now,
+								at = { x = x + speed * (random() * 2 - 1) * jitter, y = 3, z = 0 },
+								walkLimit = walkLimit,
+								sprintLimit = sprintLimit,
+								rollSpeed = nil,
+								moved = false,
+								sprintCost = Movement.sprintCost * costMul,
+								stamina = stamina,
+							}, guard)
+							if verdict.kind ~= "ok" and verdict.kind ~= "skip" then
+								flagged += 1
+							end
+							if verdict.report then
+								reports += 1
+							end
+							if jitter == 0 and state.stamina < client.value - 1e-6 then
+								flagged += 1 -- thanh của server phải luôn là cận trên
+							end
+						end
+					end
+					count(tierIndex, extraCost, run, flagged, reports)
+				end
+			end
+		end
+	end
+
+	t.test(
+		"người chơi đúng luật chạy nhanh 10 phút ở mọi mức cân nặng: không lần đo nào vượt, thanh server luôn là cận trên",
+		function()
+			for _, hold in { true, false } do
+				local bad = {}
+				honest(0, hold, function(tierIndex, extraCost, run, flagged)
+					if flagged > 0 then
+						table.insert(bad, `bậc {tierIndex} x{extraCost} lượt {run}: {flagged} lần`)
+					end
+				end)
+				t.eq(table.concat(bad, "; "), "")
+			end
+		end
+	)
+
+	t.test(
+		"người chơi đúng luật, mạng tới sớm muộn 30 mili giây mỗi lần đo: không bị ghi lần nào",
+		function()
+			for _, hold in { true, false } do
+				local bad = {}
+				honest(0.03, hold, function(tierIndex, extraCost, run, _flagged, reports)
+					if reports > 0 then
+						table.insert(bad, `bậc {tierIndex} x{extraCost} lượt {run}: bị ghi {reports} lần`)
+					end
+				end)
+				t.eq(table.concat(bad, "; "), "")
+			end
+		end
+	)
+
+	t.test(
+		"phần chạy nhanh của một lần đo lấy mức thấp nhất giải thích được quãng đường",
+		function()
+			local walkLimit, sprintLimit = Movement.walkSpeed, Movement.sprintSpeed
+			t.eq(MoveGuard.sprintShare(0, walkLimit, sprintLimit, guard), 0)
+			t.eq(MoveGuard.sprintShare(walkLimit * (1 + guard.slack), walkLimit, sprintLimit, guard), 0)
+			t.eq(MoveGuard.sprintShare(sprintLimit, walkLimit, sprintLimit, guard), 1)
+			t.eq(MoveGuard.sprintShare(sprintLimit * 1.2, walkLimit, sprintLimit, guard), 1)
+			-- Nửa lần đo chạy nhanh, nửa đi bộ: phần tính được không vượt quá một nửa thật.
+			local half = MoveGuard.sprintShare((walkLimit + sprintLimit) / 2, walkLimit, sprintLimit, guard)
+			t.ok(half > 0 and half <= 0.5, "phải là cận dưới của phần chạy nhanh thật")
+		end
+	)
+
+	t.test(
+		"máy không bao giờ hết thể lực (chạy nhanh mãi) vẫn bị ghi ở mọi mức cân nặng",
+		function()
+			for _, tier in Movement.tiers do
+				local state = fresh()
+				local cost = Movement.sprintCost * tier.cost
+				local list = walk(state, Movement.sprintSpeed * tier.speed, 60, {
+					walkLimit = Movement.walkSpeed * tier.speed,
+					sprintLimit = Movement.sprintSpeed * tier.speed,
+					sprintCost = cost,
+				})
+				local report = nil
+				for index, verdict in list do
+					if verdict.report then
+						report = index
+						break
+					end
+				end
+				t.ok(report ~= nil, "phải bị ghi")
+				local seconds = (report :: number) * STEP
+				t.ok(seconds <= stamina.max / cost + guard.strikes * STEP + STEP, `ghi muộn: {seconds} giây`)
+			end
 		end
 	)
 
