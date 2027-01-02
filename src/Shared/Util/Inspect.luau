@@ -1,6 +1,7 @@
 --!strict
 local Inspect = {}
 local codes = require("../Config/InspectTimes")
+local Press = require("../Config/InspectPress")
 
 function Inspect.code(id: string): string?
 	local code = string.match(id, "^item_gd4_(%l%l%d%d)$")
@@ -32,5 +33,25 @@ function Inspect.owned(inv: any, uid: any): string?
 		end
 	end
 	return nil
+end
+
+-- 0: tay đang đỡ món, 1: tay đang bấm vào món.
+function Inspect.press(code: string, side: "right" | "left", time: number): number
+	local entry = Press[code]
+	local keys = if entry then entry[side] else nil
+	if not keys then
+		return 0
+	end
+	for i, key in keys do
+		if time < key[1] then
+			local before = keys[i - 1]
+			if not before then
+				return key[2]
+			end
+			local t = (time - before[1]) / (key[1] - before[1])
+			return before[2] + (key[2] - before[2]) * (t * t * (3 - 2 * t))
+		end
+	end
+	return keys[#keys][2]
 end
 return Inspect

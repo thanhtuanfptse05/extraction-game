@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Medical)
 local Medical = require(ReplicatedStorage.Shared.Util.Medical)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local NpcTalk = require(ReplicatedStorage.Shared.Util.NpcTalk)
 
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
@@ -40,7 +41,8 @@ local function nearHealer(player: Player): boolean
 	local limit = Config.interactRange + Config.interactSlack
 	for part in healerParts do
 		if part.Parent then
-			if (part.Position - root.Position).Magnitude <= limit + part.Size.Magnitude / 2 then
+			local reach = NpcTalk.reach(part:GetAttribute("TalkRange"), limit)
+			if (part.Position - root.Position).Magnitude <= reach + part.Size.Magnitude / 2 then
 				return true
 			end
 		else
@@ -181,7 +183,7 @@ local function attachHealerPrompt(instance: Instance)
 	prompt.KeyboardKeyCode = Enum.KeyCode.F
 	prompt.HoldDuration = 0
 	prompt.RequiresLineOfSight = false
-	prompt.MaxActivationDistance = Config.interactRange
+	prompt.MaxActivationDistance = NpcTalk.range(part:GetAttribute("TalkRange"), Config.interactRange)
 	prompt.Parent = part
 end
 

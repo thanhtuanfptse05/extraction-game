@@ -34,6 +34,7 @@ local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
 local GunMotion = require(script.Parent.Parent.Gun.GunMotion)
 local Classic = require(script.Parent.Parent.Gun.ClassicArms)
 local GunRig = require(script.Parent.Parent.Gun.GunRig)
+local InspectHold = require(script.Parent.Parent.Gun.InspectHold)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -84,6 +85,8 @@ type State = {
 	observedInspect: number?,
 	rollMark: any,
 	reloadMark: any,
+	hold: number, -- 0 đến 1: đang chuyển sang dáng khoe súng (chỉ với người khác)
+	carry: GunMotion.Carry?,
 	spinSince: number?, -- nòng quay (M134) bắt đầu lấy đà lúc nào
 }
 
@@ -288,6 +291,8 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		fire = nil,
 		rollMark = if player == Players.LocalPlayer then false else character:GetAttribute(Attributes.RollUntil),
 		reloadMark = nil,
+		hold = 0,
+		carry = nil,
 		spinSince = nil,
 	}
 	-- Coalesce a whole replication batch. Refresh before animating or framing
@@ -663,14 +668,47 @@ end
 
 -- HR and HL describe palm origins. A block hand ends at its contact point.
 -- Ease out of the attachment when the clip deliberately takes a hand away.
-local function contact(frame: CFrame, main: BasePart?, name: string): CFrame
+-- Also returns how close the hand is to that point (0 to 1).
+local function contact(frame: CFrame, main: BasePart?, name: string): (CFrame, number)
 	local point = main and main:FindFirstChild(name)
 	if not point or not point:IsA("Attachment") then
-		return frame
+		return frame, 0
 	end
 	local delta = point.Position - frame.Position
-	local weight = math.clamp((1.05 - delta.Magnitude) / 0.43, 0, 1)
-	return frame + delta * (weight * weight * (3 - 2 * weight))
+	local near = math.clamp((1.05 - delta.Magnitude) / 0.43, 0, 1)
+	local weight = near * near * (3 - 2 * near)
+	return frame + delta * weight, weight
+end
+
+-- Dáng khoe súng của người khác: chuyển dần vào và ra, bị ngắt thì về nhanh.
+local HOLD_EASE, HOLD_CUT = 0.3, 0.1
+local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: number): InspectHold.Contacts?
+	local action = state.action
+	if action and action.kind == "inspect" then
+		state.hold = math.min(1, state.hold + dt / HOLD_EASE)
+	else
+		local busy = action ~= nil or state.fire ~= nil or state.character:GetAttribute(Attributes.Aiming) == true
+		state.hold = math.max(0, state.hold - dt / (if busy then HOLD_CUT else HOLD_EASE))
+	end
+	local main = state.grip.Part1
+	if state.hold <= 0 or not main then
+		return nil
+	end
+	local right = contact(GunModels.poseCFrame(upper.HR, 1), main, "Grip")
+	local left, support = contact(GunModels.poseCFrame(upper.HL, 1), main, "Support")
+	local magazine
+	left, magazine = GunMotion.magazineHold(state.gun, left, frame)
+	local grip, rest = main:FindFirstChild("Grip"), main:FindFirstChild("Support")
+	return {
+		weight = state.hold * state.hold * (3 - 2 * state.hold),
+		right = right.Position,
+		left = left.Position,
+		support = support,
+		magazine = magazine,
+		long = grip ~= nil and rest ~= nil and grip:IsA("Attachment") and rest:IsA("Attachment") and (
+			grip.Position - rest.Position
+		).Magnitude > 0.7,
+	}
 end
 
 local function update(player: Player, dt: number)
@@ -909,17 +947,27 @@ local function update(player: Player, dt: number)
 		rightContact = contact(GunModels.poseCFrame(upper.HR, 1), active.grip.Part1, "Grip")
 		leftContact = contact(GunModels.poseCFrame(upper.HL, 1), active.grip.Part1, "Support")
 	end
+	local hold = if mine then nil else holdOf(active, upper, partFrame, dt)
+	local tip: Vector3?
 	if active.rig.classic then
-		Classic.weapon(active.rig, upper, active.pitch, active.grip)
+		tip = Classic.weapon(active.rig, upper, active.pitch, active.grip, hold)
 	else
-		GunRig.apply(active.rig, lower, upper, {
+		tip = GunRig.apply(active.rig, lower, upper, {
 			pitch = active.pitch,
 			inspecting = action ~= nil and action.kind == "inspect",
+			hold = hold,
 			lift = lift,
 			turn = if spin ~= 0 or lowerKey == "roll" or lowerKey == "rollBack" then 0 else active.turn,
 			spin = spin,
 		}, active.grip)
 	end
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	active.carry = if tip
+			and hold
+			and torso
+			and torso:IsA("BasePart")
+		then { torso = torso, tip = tip, weight = hold.magazine * hold.weight }
+		else nil
 	GunMotion.apply(
 		active.gun,
 		partClip,
@@ -942,7 +990,7 @@ function GunAnimController:Start()
 				and other.action.kind == "inspect"
 				and other.grip.Part1
 			then
-				GunMotion.alignInspect(other.gun, other.grip.Part1)
+				GunMotion.alignInspect(other.gun, other.grip.Part1, other.carry)
 			end
 		end
 		local view, fit = replica, arms

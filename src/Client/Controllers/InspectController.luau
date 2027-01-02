@@ -67,7 +67,7 @@ local function createView(): ViewportFrame
 	view.LightDirection = Vector3.new(0.6, -1, -0.65)
 	view.Parent = gui
 	local lens = Instance.new("Camera")
-	lens.FieldOfView = 48
+	lens.FieldOfView = Rig.FOV
 	lens.CFrame = CFrame.identity
 	lens.Parent = view
 	view.CurrentCamera = lens
@@ -147,7 +147,7 @@ function Controller:Start()
 				if owner ~= model then
 					owner = model
 					Camera.setOverride(function()
-						return root.CFrame * CFrame.new(0, 1.55, 0), 48
+						return root.CFrame * CFrame.new(0, 1.55, 0), Rig.FOV
 					end)
 					InspectHud.hide()
 					for _, obj in model:GetDescendants() do

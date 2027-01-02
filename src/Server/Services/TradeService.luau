@@ -17,6 +17,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Trade)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local NpcTalk = require(ReplicatedStorage.Shared.Util.NpcTalk)
 local Trade = require(ReplicatedStorage.Shared.Util.Trade)
 local TradeSeats = require(ReplicatedStorage.Shared.Util.TradeSeats)
 
@@ -652,9 +653,10 @@ local function attachKeeperPrompt(instance: Instance)
 	prompt.KeyboardKeyCode = Enum.KeyCode.F
 	prompt.HoldDuration = 0
 	prompt.RequiresLineOfSight = false
-	prompt.MaxActivationDistance = Config.interactRange
+	local range = NpcTalk.range(part:GetAttribute("TalkRange"), Config.interactRange)
+	prompt.MaxActivationDistance = range
 	prompt.Triggered:Connect(function(player: Player)
-		if near(player, part, Config.interactRange) then
+		if near(player, part, range) then
 			Net.event("Notice"):FireClient(player, { key = "trade.keeper.info" })
 		end
 	end)

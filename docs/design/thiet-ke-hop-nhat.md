@@ -307,6 +307,9 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 - NPC nhiệm vụ khởi đầu phát gói khởi đầu (D-012). Người mới xuất hiện lần đầu cạnh NPC này (D-018).
 - Chủ quán rượu giải thích cách giao dịch và phí, không bán hàng (D-018).
 - NPC sự kiện giữ các món giới hạn kiểu kỷ niệm hoặc theo mùa, tách khỏi sáu thương nhân (D-018).
+- NPC gọi theo nghề, nhìn là biết bán gì hay làm gì; không có tên riêng, tính cách hay lời thoại (D-189). Cả 11 NPC dùng thân khối Roblox như người chơi và mặc đồ nghề theo [bảng đã duyệt](model/npc-can-cu.png); NPC sự kiện đổi đồ theo mùa (D-190).
+- Chỗ đứng trong căn cứ 16B theo [bảng vị trí](GD4/npc-vi-tri.jpg), cách 1 (D-213): NPC vũ khí và NPC trang bị ở phòng súng và phòng giáp trong hầm; nhu yếu phẩm, vật liệu, linh tinh và thu mua tụm ở góc trái khu chợ; NPC sự kiện đứng giữa khu sự kiện.
+- NPC ở quầy đứng bên trong quầy, người chơi chỉ tới được trước quầy. Phím F chỉ hiện khi đứng phía trước NPC, trong khoảng cho phép (14 stud, TẠM) và camera nhìn vào NPC (D-211).
 - Không có NPC sửa đồ hay NPC chế đồ, vì hai việc đó làm ở bàn (D-018).
 - Nhiệm vụ lên mức quen thuộc của mỗi thương nhân là bài dạy về nhóm hàng của NPC đó. Bảng ghép NPC với bài dạy nằm ở tài liệu Đề xuất bàn, trạm, khu và NPC của căn cứ, mã N1 (D-018).
 
@@ -472,7 +475,7 @@ Tên, mã và chỉ số từng món nằm trong danh mục của nhóm. Mọi c
 | Đồ ném và cận chiến | 8 đồ ném, 3 vũ khí cận chiến | [Danh mục đồ ném và cận chiến](GD4/danh-muc/do-nem-can-chien.md) | D-127, D-129, D-130 |
 | Súng và phụ kiện | 20 khẩu, 86 phụ kiện | [Bảng số súng](GD4/sung/bang-so.md), `docs/tasks/GD4-chinh-sung.md` | D-125, D-126, D-128, D-141 |
 
-- Đồ sưu tầm dùng để bán, tháo lấy nguyên liệu, hoặc giữ cho nhiệm vụ và nâng cấp. 14 món bậc 7 có động tác ngắm món đồ, làm được cả trong trận lẫn căn cứ, người ở gần đều thấy (D-108, D-111). Động tác này (Inspect) chỉ có cho súng và 14 món sưu tầm bậc 7, mở bằng nút mắt trên HUD; tay là hình khối chung cho mọi nhân vật, lấy màu của nhân vật (D-169). Khi Inspect súng, người cầm thấy tay khối có bàn tay, cẳng tay và bắp tay chuyển động ở cổ tay và khuỷu (D-202).
+- Đồ sưu tầm dùng để bán, tháo lấy nguyên liệu, hoặc giữ cho nhiệm vụ và nâng cấp. 14 món bậc 7 có động tác ngắm món đồ, làm được cả trong trận lẫn căn cứ, người ở gần đều thấy (D-108, D-111). Động tác này (Inspect) chỉ có cho súng và 14 món sưu tầm bậc 7, mở bằng nút mắt trên HUD; tay là khối kiểu R15 chung cho mọi nhân vật, lấy màu của nhân vật, không có ngón; người cầm súng thấy bàn tay, cẳng tay và bắp tay rời, có tay áo; người cầm món cấp 7 thấy tay khối vuông thẳng, chỉ đỡ hoặc bấm; người ngoài thấy tay nhân vật duỗi ra trước và súng cầm ngang trước ngực (D-169, D-202, D-212).
 - Hoạt ảnh dùng chung: đồ tiêu hao có 4 (cứu thương, tăng sức, ăn, uống), đồ ném và cận chiến có 3 (rút chốt rồi ném, châm lửa rồi ném, vung cận chiến) (D-113, D-130).
 - Icon mọi món theo một kiểu hoạt hình viền đậm (D-110). Riêng icon 20 khẩu súng và 86 phụ kiện vẽ theo mẫu C, góc ngang, không cần giống hệt model; mọi icon khác giữ bộ đã tạo ban đầu (D-170). Icon đạn: mỗi nhóm đạn một hình hộp riêng in bóng khẩu súng đại diện, màu hộp theo nhóm, ô nền trắng, cấp chỉ hiện ở vạch đáy (D-143). Model đồ bậc 7, ống tiêm, giáp, mũ và balo tô màu phẳng, viền đậm; súng, đồ ném và vũ khí cận chiến là khối vát cạnh sắc, không viền (D-111, D-119, D-125, D-129).
 - Danh mục GĐ4 là bộ vật phẩm duy nhất của game: đồ demo cũ đã xóa, mã cũ trong hồ sơ đổi sang mã mới (D-164).
