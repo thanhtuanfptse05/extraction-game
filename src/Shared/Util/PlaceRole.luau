@@ -9,7 +9,7 @@ local PlaceRole = {}
 -- trả qua hàm của bảng; giá trị luôn được kiểm bằng isRole.
 export type Role = string
 
-export type Ids = { base: number, raid: number }
+export type Ids = { base: number, raid: number, raidByMap: { [string]: number }? }
 
 export type Config = {
 	dev: Ids,
@@ -24,6 +24,23 @@ function PlaceRole.isRole(value: any): boolean
 	return value == "base" or value == "raid"
 end
 
+function PlaceRole.isRaid(ids: Ids, placeId: number): boolean
+	if placeId == 0 then
+		return false
+	end
+	if ids.raid == placeId then
+		return true
+	end
+	if ids.raidByMap then
+		for _, id in ids.raidByMap do
+			if id == placeId then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Vai của một PlaceId theo Config/Places (game Dev hoặc game chính). nil: không có trong bảng.
 -- PlaceId 0 (file place chưa publish) không bao giờ khớp, kể cả khi bảng còn số 0.
 function PlaceRole.ofPlaceId(config: Config, placeId: number): Role?
@@ -33,7 +50,7 @@ function PlaceRole.ofPlaceId(config: Config, placeId: number): Role?
 	for _, ids in { config.dev, config.main } do
 		if ids.base == placeId then
 			return "base"
-		elseif ids.raid == placeId then
+		elseif PlaceRole.isRaid(ids, placeId) then
 			return "raid"
 		end
 	end

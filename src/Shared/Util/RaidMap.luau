@@ -44,7 +44,11 @@ local function ticketMap(): string?
 			local ticket = if ok
 				then RaidTicket.validate(value, player.UserId, os.time(), PlacesConfig.ticket.maxAge)
 				else nil
-			if ticket and Config.maps[ticket.pick.map] then
+			if
+				ticket
+				and Config.maps[ticket.pick.map]
+				and Travel.targetOf(PlacesConfig, game.PlaceId, "raid", ticket.pick.map) == game.PlaceId
+			then
 				ticketLevel = ticket.pick.level
 				return ticket.pick.map
 			end

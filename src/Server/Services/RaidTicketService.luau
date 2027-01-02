@@ -20,6 +20,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Place = require(ReplicatedStorage.Shared.Util.Place)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidTicket = require(ReplicatedStorage.Shared.Util.RaidTicket)
+local Travel = require(ReplicatedStorage.Shared.Util.Travel)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local RaidTicketService = {}
@@ -125,13 +126,29 @@ local function settle(player: Player, ticket: Types.RaidTicket)
 	end
 end
 
+-- Play trực tiếp hoặc thiếu vé: chọn đúng map riêng của place, không đổi mặc định ở sảnh.
+local function localPick(): Types.RaidPick
+	local mapId = workspace:GetAttribute(RaidMaps.attribute)
+	if
+		type(mapId) == "string"
+		and RaidMaps.catalog[mapId]
+		and RaidMaps.catalog[mapId].levels[RaidMaps.defaultPick.level]
+		and Travel.targetOf(Config, game.PlaceId, "raid", mapId) == game.PlaceId
+	then
+		local pick = table.clone(RaidMaps.defaultPick)
+		pick.map = mapId
+		return pick
+	end
+	return RaidMaps.defaultPick
+end
+
 local function offline(player: Player): Types.RaidTicket
 	local ids: { number } = {}
 	for _, other in Players:GetPlayers() do
 		table.insert(ids, other.UserId)
 	end
 	local together = workspace:GetAttribute("StudioSquad") == true
-	return RaidTicket.offline(ids, player.UserId, together, RaidMaps.defaultPick, os.time())
+	return RaidTicket.offline(ids, player.UserId, together, localPick(), os.time())
 end
 
 local function load(player: Player)
@@ -144,7 +161,11 @@ local function load(player: Player)
 		end)
 		if ok and value ~= nil then
 			local ticket, reason = RaidTicket.validate(value, player.UserId, os.time(), Config.ticket.maxAge)
-			if ticket and RaidTicket.accepts(currentRaid, ticket) then
+			if
+				ticket
+				and Travel.targetOf(Config, game.PlaceId, "raid", ticket.pick.map) == game.PlaceId
+				and RaidTicket.accepts(currentRaid, ticket)
+			then
 				pcall(function()
 					store():RemoveAsync(key)
 				end)
@@ -162,8 +183,7 @@ local function load(player: Player)
 		return
 	end
 	Log.warn(`{player.Name}: không có thông tin trận dùng được ({why}), đi một mình`)
-	local solo =
-		RaidTicket.offline({ player.UserId }, player.UserId, false, currentPick or RaidMaps.defaultPick, os.time())
+	local solo = RaidTicket.offline({ player.UserId }, player.UserId, false, currentPick or localPick(), os.time())
 	solo.raid = currentRaid or solo.raid
 	settle(player, solo)
 end

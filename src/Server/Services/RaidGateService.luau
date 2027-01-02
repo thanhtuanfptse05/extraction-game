@@ -136,6 +136,7 @@ local function onNewRaid(player: Player)
 		VitalsService.save(member)
 	end
 	local raid = HttpService:GenerateGUID(false)
+	local picked = table.clone(squad.pick)
 	if not RaidTicketService.issue(squad, raid, BaseRegistryService.number()) then
 		starting[squad.id] = nil
 		for _, member in members do
@@ -150,6 +151,9 @@ local function onNewRaid(player: Player)
 		again == nil
 		or still == nil
 		or #still ~= #members
+		or again.pick.map ~= picked.map
+		or again.pick.level ~= picked.level
+		or again.pick.mode ~= picked.mode
 		or not Squad.canStart(again, player.UserId, RaidPick.maxSquad(catalog, again.pick))
 		or #SquadService.fails(again) > 0
 	then
@@ -171,7 +175,7 @@ local function onNewRaid(player: Player)
 			notify(member, "base.raid_failed")
 			SquadService.back(member)
 		end
-		if PlaceService.send(member, "raid", { reservedId = raid, onFail = failed }) then
+		if PlaceService.send(member, "raid", { reservedId = raid, raidMap = picked.map, onFail = failed }) then
 			sent += 1
 		else
 			notify(member, "base.raid_failed")

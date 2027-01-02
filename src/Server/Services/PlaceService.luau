@@ -38,6 +38,8 @@ export type SendOptions = {
 	reserved: boolean?,
 	-- Id server riêng dùng chung cho cả tổ đội (GĐ3.3). Có thì thay cho `reserved`.
 	reservedId: string?,
+	-- Mã trên vé của server, không nhận PlaceId từ máy người chơi.
+	raidMap: string?,
 	-- JobId của một server căn cứ cụ thể (GĐ3.2). Không vào được server đó thì thôi, không sang server khác.
 	instanceId: string?,
 	-- Gọi khi hết lần thử mà vẫn không chuyển được (người chơi còn ở server này).
@@ -168,7 +170,7 @@ function PlaceService.send(player: Player, role: PlaceRole.Role, options: SendOp
 	if pending[player] or DataService.isTraveling(player) then
 		return false
 	end
-	local placeId = Travel.targetOf(Config, game.PlaceId, role)
+	local placeId = Travel.targetOf(Config, game.PlaceId, role, if options then options.raidMap else nil)
 	if placeId == nil then
 		Log.warn(`chưa có PlaceId của place {role} trong Config/Places`)
 		return false

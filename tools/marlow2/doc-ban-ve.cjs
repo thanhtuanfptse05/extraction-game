@@ -1,0 +1,6 @@
+const fs = require("node:fs")
+const { apDung } = require("../ban-2d/phuong_an.js")
+const plan = require("./phuong-an.json")
+const source = JSON.parse(fs.readFileSync(process.argv[2], "utf8"))
+const { P, so } = apDung(source, { ...plan, place: "ho-marlow" })
+process.stdout.write(JSON.stringify({ P, so }))

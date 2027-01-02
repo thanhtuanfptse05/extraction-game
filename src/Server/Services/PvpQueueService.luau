@@ -245,7 +245,12 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 			end
 			VitalsService.save(member)
 		end
-		if not RaidTicketService.issue(squad, raidId, BaseRegistryService.number()) then
+		if
+			squad.pick.map ~= match.map
+			or squad.pick.level ~= match.level
+			or squad.pick.mode ~= "pvp"
+			or not RaidTicketService.issue(squad, raidId, BaseRegistryService.number())
+		then
 			for _, member in members do
 				notify(member, "base.raid_failed")
 			end
@@ -258,7 +263,7 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 				notify(member, "base.raid_failed")
 				SquadService.back(member)
 			end
-			if PlaceService.send(member, "raid", { reservedId = raidId, onFail = failed }) then
+			if PlaceService.send(member, "raid", { reservedId = raidId, raidMap = match.map, onFail = failed }) then
 				sent += 1
 			else
 				notify(member, "base.raid_failed")

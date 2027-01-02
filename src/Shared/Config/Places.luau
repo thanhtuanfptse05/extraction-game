@@ -4,16 +4,24 @@
 --   * Place trận (raid): mỗi trận một server riêng.
 -- Vai của place đang chạy do Util/Place quyết, theo bảng này và PlaceRole trong file place.
 
+local PlaceRole = require("../Util/PlaceRole")
 local BaseMarkers = require("../Contracts/BaseMarkers")
+
+local MARLOW = 136080559577270
 
 return {
 	-- PlaceId của từng place. 0 = chưa có.
 	-- Game Dev: experience "Extraction Dev" Tuán tạo ngày 19/12/2026.
 	-- Căn cứ là place bắt đầu của experience (người chơi vào game là tới đây, D-027; Roblox không cho đổi
 	-- place bắt đầu). Trận là Marlow Lake (DM4).
-	dev = { base = 132677191436065, raid = 136080559577270 },
+	dev = {
+		base = 132677191436065,
+		raid = MARLOW,
+		-- Đích do server tra theo mã đã duyệt ở bảng trận. Map thử dùng chung place đầu.
+		raidByMap = { map08_new = MARLOW, test = MARLOW, marlow2 = 78227367823729 } :: { [string]: number },
+	} :: PlaceRole.Ids,
 	-- Game chính: chưa tạo.
-	main = { base = 0, raid = 0 },
+	main = { base = 0, raid = 0 } :: PlaceRole.Ids,
 	-- Vai khi không nhận ra place (file place cũ chưa có PlaceRole, PlaceId chưa ghi ở trên):
 	-- chạy như place trận, đúng như chặng A chạy trong một place.
 	fallbackRole = "raid",
