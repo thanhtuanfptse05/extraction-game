@@ -1,7 +1,7 @@
 --!strict
 -- Đồ hiện trên nhân vật (GĐ1.5; D-019, D-026).
 local Config = require("../src/Shared/Config/GearVisual")
-local GearVisual = require("../src/Shared/Util/GearVisual")
+local GearVisual = require("../src/Shared/View/GearVisual")
 
 local function anchors(pieces: { GearVisual.Piece }): string
 	local list = {}

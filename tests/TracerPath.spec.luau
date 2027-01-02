@@ -1,5 +1,5 @@
 --!strict
-local TracerPath = require("../src/Shared/Util/TracerPath")
+local TracerPath = require("../src/Shared/View/TracerPath")
 
 type Point = TracerPath.Point
 

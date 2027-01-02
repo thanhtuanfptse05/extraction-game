@@ -4,9 +4,9 @@
 -- Độ bền tối đa (ItemDef.durability), chùm sáng và tốc độ hao (ItemDef.light) của từng món đèn nằm trong dữ liệu
 -- vật phẩm (src/Shared/Data/ItemGroups/Lights.luau), không nằm ở đây.
 
-local Types = require("../Util/Light")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
-local Light: Types.Config = {
+local Light: ConfigTypes.LightConfig = {
 	drainTestMul = 1, -- chỉ để thử: đặt 30 để đèn hết nhanh
 
 	-- Lộ vị trí: trời tối hẳn thì lính thấy người bật đèn xa gấp đôi (ban ngày không đổi).

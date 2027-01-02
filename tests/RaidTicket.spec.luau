@@ -1,7 +1,7 @@
 --!strict
 -- Thông tin trận gửi từ server căn cứ sang server trận (hợp đồng GĐ3.0): tạo, kiểm, nhận cùng trận.
 local RaidMaps = require("../src/Shared/Config/RaidMaps")
-local RaidTicket = require("../src/Shared/Util/RaidTicket")
+local RaidTicket = require("../src/Shared/Core/RaidTicket")
 local Types = require("../src/Shared/Contracts/Types")
 
 local NOW = 1_800_000_000

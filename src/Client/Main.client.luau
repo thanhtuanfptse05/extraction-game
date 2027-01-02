@@ -8,7 +8,7 @@ ReplicatedStorage:WaitForChild("Shared")
 local GameVersion = require(ReplicatedStorage.Shared.GameVersion)
 local Loader = require(ReplicatedStorage.Shared.Util.Loader)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
 
 local role = Place.role()
 local count = Loader.run(script.Parent:WaitForChild("Controllers"), role)

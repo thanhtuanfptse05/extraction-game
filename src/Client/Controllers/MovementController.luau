@@ -8,7 +8,7 @@
 -- A4: ngắm đi chậm 40%; lăn né báo server để đạn và đòn không trúng.
 -- A6: trọng lượng thật từ túi đồ; đang dùng đồ thì đi chậm, đang mở rương hay đang xem đồ trong rương thì đứng yên;
 --     chạy nhanh hoặc lăn khi đang dùng đồ thì ngắt việc đó.
--- GĐ1.5: thời gian chờ lăn né tính từ lúc bắt đầu lăn (Util/Stamina.rollReadyIn), HUD hiện lúc chờ.
+-- GĐ1.5: thời gian chờ lăn né tính từ lúc bắt đầu lăn (Shared/Core/Stamina.rollReadyIn), HUD hiện lúc chờ.
 -- GĐ1.4: trạng thái xấu do server ghi vào thuộc tính nhân vật (Contracts/Attributes): gãy xương đi chậm,
 --     không chạy nhanh, không lăn; đau tốn thể lực hơn. Server vẫn tự kiểm lăn né.
 -- GĐ3.10 (D-106): bấm để ngồi, bấm lại để đứng. Ngồi thì đi chậm; bấm chạy nhanh hoặc lăn là đứng dậy. Đứng dưới
@@ -20,16 +20,16 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
-local Crouch = require(ReplicatedStorage.Shared.Util.Crouch)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
-local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
+local MoveStats = require(ReplicatedStorage.Shared.Core.MoveStats)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local Shove = require(ReplicatedStorage.Shared.Util.Shove)
-local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
-local Survival = require(ReplicatedStorage.Shared.Util.Survival)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local Shove = require(ReplicatedStorage.Shared.Core.Shove)
+local Stamina = require(ReplicatedStorage.Shared.Core.Stamina)
+local Survival = require(ReplicatedStorage.Shared.Core.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local CameraController = require(script.Parent.CameraController)
 
@@ -82,17 +82,11 @@ local function effectiveCapacity(): number
 end
 
 local function effectiveStaminaConfig(): Stamina.Config
-	local maxMul = statusNumber(Attributes.BuffStaminaMaxMul)
-	local regenMul = statusNumber(Attributes.BuffStaminaRegenMul)
-	if maxMul == 1 and regenMul == 1 then
-		return Config.stamina
-	end
-	return {
-		max = Config.stamina.max * maxMul,
-		regenFull = Config.stamina.regenFull * regenMul,
-		regenEmpty = Config.stamina.regenEmpty * regenMul,
-		resprintAt = Config.stamina.resprintAt,
-	}
+	return Stamina.buffed(
+		Config.stamina,
+		statusNumber(Attributes.BuffStaminaMaxMul),
+		statusNumber(Attributes.BuffStaminaRegenMul)
+	)
 end
 
 function MovementController.status(): Status
@@ -182,22 +176,19 @@ end
 -- Đói hoặc khát cạn (A8): thể lực tốn gấp đôi. Server ghi hai thanh vào thuộc tính nhân vật.
 -- Đau (GĐ1.4): mọi hành động tốn thể lực hơn. Ở căn cứ chạy nhanh và lăn không tốn (Tuán 22/12).
 local function costMul(): number
-	local placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace) * packMul
-	if placeMul == 0 then
-		return 0
-	end
 	local model = character
-	if model == nil then
-		return placeMul
-	end
-	local pain = statusNumber(Attributes.StatusStaminaMul)
-	local tonic = statusNumber(Attributes.BuffStaminaCostMul)
-	local hunger = model:GetAttribute("Hunger")
-	local thirst = model:GetAttribute("Thirst")
-	if type(hunger) ~= "number" or type(thirst) ~= "number" then
-		return pain * tonic * placeMul
-	end
-	return Survival.staminaMul(hunger, thirst, SurvivalConfig) * pain * tonic * placeMul
+	local hunger = if model then model:GetAttribute("Hunger") else nil
+	local thirst = if model then model:GetAttribute("Thirst") else nil
+	return MoveStats.staminaCostMul({
+		placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace),
+		packMul = packMul,
+		painMul = statusNumber(Attributes.StatusStaminaMul),
+		tonicMul = statusNumber(Attributes.BuffStaminaCostMul),
+		survivalMul = if type(hunger) == "number" and type(thirst) == "number"
+			then Survival.staminaMul(hunger, thirst, SurvivalConfig)
+			else nil,
+		hasCharacter = model ~= nil,
+	})
 end
 
 -- Gục, nằm giường hay ngồi ghế giao dịch: không tự di chuyển, không cúi, không lăn.
@@ -365,27 +356,24 @@ local function step(dt: number)
 		Net.event("CancelAction"):FireServer()
 	end
 
-	local base = if sprinting then Config.sprintSpeed else Config.walkSpeed
-	local mul = tier.speed * statusNumber(Attributes.StatusSpeedMul) * gunMoveMul
-	if spinning then
-		mul *= Combat.spinWalkMul
-	end
-	if not sprinting then
-		mul *= Crouch.walkMul(crouching, Config.crouch.walkMul, aiming, gunAimMul)
-	end
-	if job == "use" and not sprinting then
-		mul *= InventoryConfig.useWalkMul
-	elseif job == "open" then
-		mul = 0
-	end
-	if still then
-		mul = 0
-	end
+	-- Tính lại từ số gốc mỗi khung hình bằng công thức chung (Shared/Core/MoveStats, Modifiers).
 	-- Người gục nằm yên, không bò (D-101); nằm giường và ngồi ghế cũng đứng yên.
-	if pinned() then
-		mul = 0
-	end
-	humanoid.WalkSpeed = base * mul
+	humanoid.WalkSpeed = MoveStats.walkSpeed({
+		base = if sprinting then Config.sprintSpeed else Config.walkSpeed,
+		sprinting = sprinting,
+		weightMul = tier.speed,
+		statusMul = statusNumber(Attributes.StatusSpeedMul),
+		gunMul = gunMoveMul,
+		spinning = spinning,
+		spinMul = Combat.spinWalkMul,
+		crouching = crouching,
+		crouchMul = Config.crouch.walkMul,
+		aiming = aiming,
+		aimMul = gunAimMul,
+		job = job,
+		useMul = InventoryConfig.useWalkMul,
+		blocked = still or pinned(),
+	})
 
 	local status = MovementController.status()
 	local low = status.stamina < status.staminaMax / 2

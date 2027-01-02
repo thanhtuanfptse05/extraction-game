@@ -1,8 +1,8 @@
 --!strict
 -- Lời mời vào tổ đội (GĐ3.2; D-013, D-101): ai mời được ai, hết hạn sau 30 giây, nhận một lời thì bỏ các lời khác.
 local Config = require("../src/Shared/Config/Squad")
-local Squad = require("../src/Shared/Util/Squad")
-local SquadInvites = require("../src/Shared/Util/SquadInvites")
+local Squad = require("../src/Shared/Systems/Squad")
+local SquadInvites = require("../src/Shared/Systems/SquadInvites")
 
 local A, B, C, D = 100, 200, 300, 400
 local EASY: Squad.Pick = { map = "map08", level = "easy", mode = "pve" }

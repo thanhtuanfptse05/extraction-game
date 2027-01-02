@@ -1,13 +1,13 @@
 --!strict
--- Map trận theo bảng (Util/RaidLayout, Config/RaidMaps, Config/Map08): chọn map, và lớp game của MAP08 đặt đúng
+-- Map trận theo bảng (Shared/Core/RaidLayout, Config/RaidMaps, Config/Map08): chọn map, và lớp game của MAP08 đặt đúng
 -- trang đặt điểm ngày 23/12 (phiếu DM3: 6 điểm vào ghép điểm rút, 38 điểm địch ba cấp, 566 hòm cấp 1 đến 4).
 
 local LootTables = require("../src/Shared/Data/LootTables")
 local Map08 = require("../src/Shared/Config/Map08")
-local MinimapShapes = require("../src/Shared/Util/MinimapShapes")
-local RaidLayout = require("../src/Shared/Util/RaidLayout")
+local MinimapShapes = require("../src/Shared/View/MinimapShapes")
+local RaidLayout = require("../src/Shared/Core/RaidLayout")
 local RaidMaps = require("../src/Shared/Config/RaidMaps")
-local RaidPlan = require("../src/Shared/Util/RaidPlan")
+local RaidPlan = require("../src/Shared/Core/RaidPlan")
 local Strings = require("../src/Shared/Localization/Strings")
 local TestMap = require("../src/Shared/Config/TestMap")
 

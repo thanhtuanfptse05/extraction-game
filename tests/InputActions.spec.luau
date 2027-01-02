@@ -1,6 +1,6 @@
 --!strict
 -- Bảng hành động dùng chung cho phím và cảm ứng (GĐ2.0, D-097).
-local InputActions = require("../src/Shared/Util/InputActions")
+local InputActions = require("../src/Shared/View/InputActions")
 local UIActions = require("../src/Shared/Contracts/UIActions")
 
 return function(t)

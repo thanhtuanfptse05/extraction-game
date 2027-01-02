@@ -21,7 +21,7 @@ local c = p.Character
 local sp = require(sh.Models.Spawner)
 local gm = require(sh.Models.GunModels)
 local gc = require(sh.Models.GunClip)
-local act = require(sh.Util.InputActions)
+local act = require(sh.View.InputActions)
 local list = {}
 for _, g in require(sh.Config.Guns).byItem do
 	table.insert(list, g)

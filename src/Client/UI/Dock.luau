@@ -5,14 +5,14 @@
 --     cầm súng lên, dòng thông tin súng và thanh vũ khí nằm trong cột góc dưới phải, căn phải (Dock.corner).
 --   * Điện thoại (UI/InputMode.touchOnly): dải trạng thái rồi thanh vũ khí (rộng Config/Hud.dock.phoneWidth). Cột
 --     đặt tâm ở giữa khoảng trống mà cụm nút cảm ứng để lại ở đáy (UI/Touch/Space) và co lại khi khoảng trống hẹp
---     hơn (Util/DockFit; lỗi P1 22/12 màn 780 x 360: thanh vũ khí đè nút thay đạn và nút dùng nhanh).
+--     hơn (Shared/View/DockFit; lỗi P1 22/12 màn 780 x 360: thanh vũ khí đè nút thay đạn và nút dùng nhanh).
 -- Dùng: Dock.slot(Dock.order.weapon, "Weapon") trả về một khung tự co theo nội dung, đặt nội dung vào đó. Phần nằm
 -- ở cột nào do Dock chọn theo kiểu máy lúc gọi; HUD dựng lại khi đổi kiểu máy (UI/HudSwap) nên gọi lại là đúng cột.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local DockFit = require(ReplicatedStorage.Shared.Util.DockFit)
+local DockFit = require(ReplicatedStorage.Shared.View.DockFit)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local InputMode = require(script.Parent.InputMode)
 local Scale = require(script.Parent.Kit.Scale)

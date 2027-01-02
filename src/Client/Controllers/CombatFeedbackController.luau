@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
-local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
+local CombatHudMath = require(ReplicatedStorage.Shared.Systems.CombatHudMath)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local TweenService = game:GetService("TweenService")
 local Net = require(ReplicatedStorage.Shared.Util.Net)

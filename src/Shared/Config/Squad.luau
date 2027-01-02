@@ -1,6 +1,6 @@
 --!strict
--- Tổ đội, lời mời và điều kiện vào trận (phiếu GĐ3.2, GĐ3.4). Logic thuần ở Util/Squad, Util/SquadInvites,
--- Util/EntryRules. Trần, sàn giá trị, giới hạn cấp và số người tối đa của từng map và mức độ nằm ở Config/RaidMaps.
+-- Tổ đội, lời mời và điều kiện vào trận (phiếu GĐ3.2, GĐ3.4). Logic thuần ở Shared/Systems/Squad, Shared/Systems/SquadInvites,
+-- Shared/Systems/EntryRules. Trần, sàn giá trị, giới hạn cấp và số người tối đa của từng map và mức độ nằm ở Config/RaidMaps.
 
 return {
 	-- Lời mời vào tổ đội hết hạn sau chừng này giây (D-101, số của Tuán).

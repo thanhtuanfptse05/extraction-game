@@ -1,6 +1,6 @@
 --!strict
 -- Dấu đồng đội gục bám mép màn (bản vẽ GĐ3.1-4).
-local EdgeMark = require("../src/Shared/Util/EdgeMark")
+local EdgeMark = require("../src/Shared/View/EdgeMark")
 
 local function near(a: number, b: number): boolean
 	return math.abs(a - b) < 1e-6

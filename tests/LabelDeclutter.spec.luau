@@ -1,6 +1,6 @@
 --!strict
 -- Biển tên khu ở căn cứ chồng nhau khi nhìn từ bãi xe (chạy thử GĐ2 22/12): giữ biển gần, ẩn biển xa bị đè.
-local LabelDeclutter = require("../src/Shared/Util/LabelDeclutter")
+local LabelDeclutter = require("../src/Shared/View/LabelDeclutter")
 
 local function sign(id: string, x: number, y: number, depth: number, onScreen: boolean?): LabelDeclutter.Sign
 	return { id = id, x = x, y = y, width = 200, height = 40, depth = depth, onScreen = onScreen ~= false }

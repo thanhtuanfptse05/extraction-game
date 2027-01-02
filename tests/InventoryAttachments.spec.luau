@@ -1,11 +1,11 @@
 --!strict
 local serde = require("@lune/serde")
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryAttachments = require("../src/Shared/Util/InventoryAttachments")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryAttachments = require("../src/Shared/Core/InventoryAttachments")
 local Items = require("../src/Shared/Data/Items")
-local LiveGuns = require("../src/Shared/Util/LiveGuns")
-local Profile = require("../src/Shared/Util/Profile")
-local Transaction = require("../src/Shared/Util/Transaction")
+local LiveGuns = require("../src/Shared/Core/LiveGuns")
+local Profile = require("../src/Shared/Core/Profile")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Types = require("../src/Shared/Contracts/Types")
 
 local defs = Items.byId

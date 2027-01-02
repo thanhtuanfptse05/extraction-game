@@ -3,9 +3,9 @@
 -- chọn khu đang đứng theo khối khu, và không hệ nào ngoài bản dựng khối xám đọc tọa độ trong Config/Base.
 local fs = require("@lune/fs")
 
-local BaseMapCheck = require("../src/Shared/Util/BaseMapCheck")
+local BaseMapCheck = require("../src/Shared/Systems/BaseMapCheck")
 local BaseMarkers = require("../src/Shared/Contracts/BaseMarkers")
-local BaseZone = require("../src/Shared/Util/BaseZone")
+local BaseZone = require("../src/Shared/Systems/BaseZone")
 local Places = require("../src/Shared/Config/Places")
 local Strings = require("../src/Shared/Localization/Strings")
 
@@ -136,8 +136,8 @@ return function(t)
 	t.test("chỉ bản dựng khối xám đọc tọa độ của Config/Base", function()
 		-- Các file khác chỉ được đọc thông số không phải tọa độ (spawnSpread, respawnDelay, range.headHeight...).
 		local allowed: { [string]: boolean } = {
-			["src/Server/Services/BaseMapService.luau"] = true,
-			["src/Shared/Util/BaseLayout.luau"] = true,
+			["src/Server/Systems/BaseMapService.luau"] = true,
+			["src/Shared/Systems/BaseLayout.luau"] = true,
 			["src/Shared/Config/Base.luau"] = true,
 		}
 		local layoutWords =

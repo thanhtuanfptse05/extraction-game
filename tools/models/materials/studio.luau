@@ -4,7 +4,7 @@
 -- TexturePack thì dừng, đợi hết giới hạn, chỉ xóa mẫu thiếu trong Lab và chạy tiếp.
 assert(game.GameId == 0 and game.PlaceId == 0 and not game:GetService("RunService"):IsRunning(), "Local Edit only")
 local shared = game:GetService("ReplicatedStorage").Shared
-local loading = require(shared.Util.ModelLoading)
+local loading = require(shared.View.ModelLoading)
 local ids = {}
 for _, e in require(shared.Models.Catalog).list do
 	if e.assetId then

@@ -1,7 +1,7 @@
 --!strict
 -- Tổ đội trận (GĐ3.2, GĐ3.3; D-013, D-101, luật Tuán 23/12): thêm người, rời, trao quyền trưởng, trưởng thoát thì
 -- quyền tự chuyển, sẵn sàng ở bãi xe, vào trận và chờ đồng đội về.
-local Squad = require("../src/Shared/Util/Squad")
+local Squad = require("../src/Shared/Systems/Squad")
 
 local A, B, C = 100, 200, 300
 local EASY: Squad.Pick = { map = "map08", level = "easy", mode = "pve" }
@@ -15,10 +15,10 @@ end
 
 return function(t)
 	t.test("10.01 CX-029: mời ba người, rời, lập lại, giới hạn cấp và chỗ xuất hiện", function()
-		local Invites = require("../src/Shared/Util/SquadInvites")
+		local Invites = require("../src/Shared/Systems/SquadInvites")
 		local Maps = require("../src/Shared/Config/RaidMaps")
-		local Pick = require("../src/Shared/Util/RaidPick")
-		local Layout = require("../src/Shared/Util/RaidLayout")
+		local Pick = require("../src/Shared/Systems/RaidPick")
+		local Layout = require("../src/Shared/Core/RaidLayout")
 		for _, level in { "normal", "hard" } do
 			local pick = { map = Maps.defaultPick.map, level = level, mode = "pve" }
 			local max = Pick.maxSquad({ maps = Maps.catalog, panel = Maps.panel }, pick)

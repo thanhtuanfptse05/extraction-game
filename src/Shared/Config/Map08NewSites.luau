@@ -6,7 +6,7 @@
 --   * Hòm có `top` là ứng viên hòm cấp 4 (số là trọng số bốc, POI nóng cao hơn), `topLook` là mẫu khi trúng;
 --     không trúng thì là hòm cấp 3.
 
-local RaidLayout = require("../Util/RaidLayout")
+local MapTypes = require("../Contracts/MapTypes")
 
 -- Hòm có `tier` lấy đồ theo cấp, bảng `loot` chỉ để đủ trường.
 local function crate(
@@ -18,8 +18,8 @@ local function crate(
 	y: number,
 	top: number?,
 	topLook: string?,
-	topAt: RaidLayout.Point?
-): RaidLayout.Crate
+	topAt: MapTypes.Point?
+): MapTypes.Crate
 	return {
 		x = x,
 		z = z,
@@ -35,7 +35,7 @@ local function crate(
 end
 
 -- Điểm vào: khuất mắt và xa mọi chỗ địch. `extracts`: điểm rút xa nhất và tầm trung ở bờ bên kia theo đường đi bộ (D-103).
-local spawns: { RaidLayout.Spawn } = {
+local spawns: { MapTypes.Spawn } = {
 	{ x = 1755.25, z = -619.75, lookX = 1768.5, lookZ = -654.5, extracts = { 6, 5 } }, -- V1: đi bộ 2958 và 2288 stud
 	{ x = 1830.25, z = -58.75, lookX = 1816.5, lookZ = -94.5, extracts = { 5, 4 } }, -- V2: đi bộ 3028 và 2304 stud
 	{ x = 2040.25, z = 838.25, lookX = 2044.5, lookZ = 824.5, extracts = { 4, 5 } }, -- V3: đi bộ 2963 và 2052 stud
@@ -44,7 +44,7 @@ local spawns: { RaidLayout.Spawn } = {
 	{ x = 2739.25, z = 733.25, lookX = 2705.5, lookZ = 689.5, extracts = { 1, 2 } }, -- V6: đi bộ 2978 và 1700 stud
 }
 
-local extracts: { RaidLayout.Extract } = {
+local extracts: { MapTypes.Extract } = {
 	{ x = 2374.79, z = -690.9, camp = { x = 2376.25, z = -697.75, turn = 348 } }, -- R1
 	{ x = 1832.62, z = -194.51, camp = { x = 1839.25, z = -196.75, turn = 288.7 } }, -- R2
 	{ x = 2340.34, z = 777.8, camp = { x = 2334.25, z = 781.25, turn = 119.5 } }, -- R3
@@ -54,7 +54,7 @@ local extracts: { RaidLayout.Extract } = {
 }
 
 -- Trạm rút (tram.py): bố cục chung cho mọi điểm rút, theo hệ của trạm.
-local extractCamp: RaidLayout.ExtractCamp = {
+local extractCamp: MapTypes.ExtractCamp = {
 	folder = "MapCamp",
 	own = {
 		{ model = "san_dat", x = 0, z = 0, turn = 0, y = 0 },
@@ -81,7 +81,7 @@ local extractCamp: RaidLayout.ExtractCamp = {
 	beam = { x = 5.6, z = -0.2, y = 5.6 },
 }
 
-local sites: { RaidLayout.Site } = {
+local sites: { MapTypes.Site } = {
 	{
 		name = "P01", -- Ga hàng
 		level = "large",

@@ -134,34 +134,40 @@ Chi tiết ở `docs/OWNERSHIP.md`. Tóm tắt:
 
 Luật kiến trúc đầy đủ ở `docs/kien-truc.md`. Đọc tệp đó trước khi thêm tính năng hay module. Tóm tắt:
 
-- Code chia 4 lớp, lớp dưới không gọi lớp trên: **Dữ liệu** (hợp đồng, bảng số) → **Lõi** (trạng thái và luật của trận) → **Hệ thống** (tính năng xoay quanh lõi: nhiệm vụ, cửa hàng, phòng riêng, tổ đội, AI địch) → **Hiển thị** (UI, model, hình, tiếng, điều khiển). Tệp nào thuộc lớp nào: `tools/kien-truc/lop.luau`. Thêm tệp mới vào `Shared/Util` hay `Server/Services` thì thêm tên nó vào bảng đó trong cùng PR.
+- Code chia 4 lớp, lớp dưới không gọi lớp trên: **Dữ liệu** (hợp đồng, bảng số) → **Lõi** (trạng thái và luật của trận) → **Hệ thống** (tính năng xoay quanh lõi: nhiệm vụ, cửa hàng, phòng riêng, tổ đội, AI địch) → **Hiển thị** (UI, model, hình, tiếng, điều khiển). Mỗi lớp có thư mục riêng (bảng ở mục 1 của `docs/kien-truc.md`, máy đọc ở `tools/kien-truc/lop.luau`): thêm module thì đặt nó vào thư mục của lớp nó thuộc về.
 - **Dữ liệu trước, logic sau.** Phiếu demo của tính năng mới ghi: kiểu dữ liệu mới, lệnh, đường ống đi qua, sự kiện phát ra (mục cùng tên trong `docs/demos/_TEMPLATE.md`).
 - **Không đường tắt.** Hệ thống và Hiển thị không ghi vào trạng thái của Lõi; gửi lệnh vào đúng đường ống (đồ và tiền: `TransactionService.run`; sát thương: `CombatService`; các đường ống còn lại ở mục 3.3 của `docs/kien-truc.md`).
 - **Dùng lại trước.** Ý mới thì thử thêm dòng vào bảng dữ liệu hoặc ghép mảnh đã có, trước khi viết luật mới.
 - **Khóa lõi.** Cần thêm module vào Lõi thì sửa mục 3 của `docs/kien-truc.md` trong cùng PR và nêu ở đầu mô tả PR.
-- Máy kiểm: `tests/Layers.spec.luau` chạy cùng `lune run tests/run`. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`. Vi phạm có từ trước nằm ở `tools/kien-truc/nen.luau`, chỉ được ngắn lại (sửa xong một chỗ thì chạy `lune run tools/kien-truc/kiem-toan ghi-nen`). **Không thêm dòng vào danh sách nền để qua test.**
-- Việc xếp lại code cũ cho đúng 4 lớp đang làm theo phiếu `docs/demos/GD0.7-kien-truc-4-lop.md` (8 đợt). Đang ở đợt nào: bảng giữ việc trong `docs/TIEN-DO.md`.
+- Máy kiểm: `tests/Layers.spec.luau` chạy cùng `lune run tests/run`. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`. Mọi mục phải bằng 0: danh sách nền đã xóa khi xong đợt 7 (02/01/2027), không còn chỗ ghi nợ. **Vi phạm thì sửa code, không nới máy kiểm để qua test.**
+- Việc xếp lại code cũ cho đúng 4 lớp làm theo phiếu `docs/demos/GD0.7-kien-truc-4-lop.md` (8 đợt). Đợt nào đã vào `main` và phần nào còn mở: bảng "Tiến độ" của phiếu và bảng giữ việc trong `docs/TIEN-DO.md`.
 
 ## Cấu trúc
 
 ```
-src/Server/Main.server.luau        điểm vào server, tự nạp Services/
-src/Server/Services/               mỗi Service một file, trả về bảng có Init/Start
+src/Server/Main.server.luau        điểm vào server, tự nạp ba thư mục lớp bên dưới
+src/Server/Core/                   service của Lõi: trạng thái và đường ống của trận
+src/Server/Systems/                service của Hệ thống: tính năng xoay quanh lõi
+src/Server/Presentation/           service của Hiển thị: gắn model, hình, tiếng
+                                   (mỗi Service một file, trả về bảng có Init/Start)
 src/Client/Main.client.luau        điểm vào client, tự nạp Controllers/
 src/Client/Controllers/            mỗi Controller một file
 src/Client/UI/                     màn hình UI
 src/Shared/Contracts/              hợp đồng chung (Types, Assets, Ids, Version, Remotes, UIActions)
 src/Shared/Config/                 thông số; số nào chưa chốt thì ghi TẠM
 src/Shared/Data/                   dữ liệu game, khai báo kiểu từ Contracts/Types
-src/Shared/Util/                   Loader, Log, Text (module dịch), tiện ích
+src/Shared/Core/                   luật thuần của Lõi và khung lõi (EventBus, Pipeline, Modifiers, Fsm)
+src/Shared/Systems/                luật thuần của từng tính năng
+src/Shared/View/                   phép tính của màn hình, dùng chung cho client
+src/Shared/Util/                   đồ nghề không có luật chơi: Loader, Log, Net, Text (module dịch)...
 src/Shared/Localization/           bảng chuỗi en/vi (Strings) và logic thuần (Format)
 scripts/                           script Lune (xuất CSV dịch, kiểm place...)
 tests/                             test Lune: tests/*.spec.luau
 tools/                             công cụ kiểm, dựng và đóng gói
-tools/kien-truc/                   bảng xếp lớp, danh sách nền và lệnh kiểm toán kiến trúc
+tools/kien-truc/                   bảng xếp lớp, máy quét và lệnh kiểm toán kiến trúc
 ```
 
-Thêm Service, Controller hay màn UI: chỉ tạo file mới trong đúng thư mục, không sửa file "tổng".
+Thêm Service, Controller hay màn UI: chỉ tạo file mới trong đúng thư mục, không sửa file "tổng". Service đặt vào thư mục của lớp nó thuộc về; chưa chắc lớp nào thì đọc mục 1 của `docs/kien-truc.md`.
 
 Game có hai place dùng chung một bộ code (`docs/places.md`): place căn cứ (`base.project.json`) và place trận (`default.project.json`). Service hay Controller chỉ chạy ở một place thì khai báo trong bảng của nó: `local X = { Places = { "raid" } }`; không khai báo là chạy ở mọi place. Sửa cây Rojo thì sửa cả hai file project (test Lune bắt lệch).
 

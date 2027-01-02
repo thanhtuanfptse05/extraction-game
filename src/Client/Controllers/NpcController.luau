@@ -13,9 +13,9 @@ local Workspace = game:GetService("Workspace")
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
-local NpcIdle = require(ReplicatedStorage.Shared.Util.NpcIdle)
+local NpcIdle = require(ReplicatedStorage.Shared.View.NpcIdle)
 local NpcParts = require(ReplicatedStorage.Shared.Models.NpcParts)
-local NpcRig = require(ReplicatedStorage.Shared.Util.NpcRig)
+local NpcRig = require(ReplicatedStorage.Shared.View.NpcRig)
 
 type Figure = {
 	id: string,

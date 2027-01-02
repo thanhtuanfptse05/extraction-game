@@ -1,7 +1,7 @@
 --!strict
 -- Chỗ quái và trại nhỏ tránh điểm vào đã bốc (chạy thử GĐ2 22/12: quái ở chỗ 5 sinh cách điểm vào 6 chừng 45 stud,
 -- cắn chết người chơi đứng yên sau 11 giây). Luật: RaidPlan bỏ chỗ gần hơn TestMap.enemyMinDistanceFromSpawn (TẠM).
-local RaidPlan = require("../src/Shared/Util/RaidPlan")
+local RaidPlan = require("../src/Shared/Core/RaidPlan")
 local TestMap = require("../src/Shared/Config/TestMap")
 
 local function sequence(values: { number })

@@ -1,7 +1,7 @@
 --!strict
 -- Logic thuần cho model của các món (phiếu docs/demos/GD1.7-dua-model-vao-game.md). Test bằng Lune
 -- (tests/Models.spec.luau). Phần cần engine (dựng Part, nạp asset, gắn lên người) ở Models/Spawner.luau và
--- Server/Services/ModelService.luau; cả hai lấy số từ đây.
+-- Server/Presentation/ModelService.luau; cả hai lấy số từ đây.
 --   * Món có `ItemDef.model` và có mục trong danh mục: dùng mục đó (model thật khi đã nạp, khối xám khi chưa).
 --   * Món không có model (đèn pin, mũ đèn trong GĐ1): mục dự phòng theo nhóm món, khối xám cỡ TẠM.
 --   * Model nạp từ Roblox lệch cỡ: cùng tỉ lệ ở cả ba trục thì co về đúng cỡ danh mục; lệch trục (xoay sai,

@@ -10,15 +10,20 @@
 --   * Một người nghe lỗi không chặn người nghe khác; lỗi được báo qua `onError` (mặc định: bỏ qua).
 --   * Đăng ký trong lúc đang phát thì lần phát đó chưa gọi tới; gỡ trong lúc đang phát thì không bị gọi nữa.
 --   * Người nghe được phát tiếp sự kiện khác. Lồng quá `MAX_DEPTH` tầng là vòng lặp: báo lỗi và dừng nhánh đó.
+--   * `run` (tùy chọn): cách gọi một người nghe. Mặc định gọi thẳng và bắt lỗi. Trong Roblox, bus của server
+--     đưa vào `task.spawn` để mỗi người nghe chạy trong luồng riêng và được phép chờ, như các hàm đăng ký cũ.
 
 export type Handler = (payload: any) -> ()
 
 type Listener = { handler: Handler, active: boolean, once: boolean }
 
+export type Runner = (handler: Handler, payload: any) -> ()
+
 export type Bus = {
 	listeners: { [string]: { Listener } },
 	depth: number,
 	onError: (event: string, message: string) -> (),
+	run: Runner?,
 }
 
 local EventBus = {}
@@ -27,8 +32,8 @@ EventBus.MAX_DEPTH = 32
 
 local function ignore(_event: string, _message: string) end
 
-function EventBus.new(onError: ((event: string, message: string) -> ())?): Bus
-	return { listeners = {}, depth = 0, onError = onError or ignore }
+function EventBus.new(onError: ((event: string, message: string) -> ())?, run: Runner?): Bus
+	return { listeners = {}, depth = 0, onError = onError or ignore, run = run }
 end
 
 local function add(bus: Bus, event: string, handler: Handler, once: boolean): () -> ()
@@ -93,12 +98,17 @@ function EventBus.emit(bus: Bus, event: string, payload: any): number
 			end
 			called += 1
 			local handler = listener.handler
-			local ok, message = pcall(function(): nil
-				handler(payload)
-				return nil
-			end)
-			if not ok then
-				bus.onError(event, tostring(message))
+			local run = bus.run
+			if run then
+				run(handler, payload)
+			else
+				local ok, message = pcall(function(): nil
+					handler(payload)
+					return nil
+				end)
+				if not ok then
+					bus.onError(event, tostring(message))
+				end
 			end
 		end
 	end

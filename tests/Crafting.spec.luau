@@ -1,8 +1,8 @@
 --!strict
-local Craft = require("../src/Shared/Util/Crafting")
+local Craft = require("../src/Shared/Systems/Crafting")
 local Items = require("../src/Shared/Data/Items")
-local Inventory = require("../src/Shared/Util/Inventory")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Inventory = require("../src/Shared/Core/Inventory")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Config = require("../src/Shared/Config/Inventory")
 
 return function(t)

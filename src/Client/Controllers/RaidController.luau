@@ -11,7 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local LootController = require(script.Parent.LootController)

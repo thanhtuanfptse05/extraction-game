@@ -9,9 +9,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local ProgressionConfig = require(ReplicatedStorage.Shared.Config.Progression)
-local Progression = require(ReplicatedStorage.Shared.Util.Progression)
+local Progression = require(ReplicatedStorage.Shared.Systems.Progression)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Compact = require(script.Parent.SkillTreeCompact)
 local ScreenDim = require(script.Parent.ScreenDim)
@@ -816,7 +816,7 @@ function SkillTreeScreen.create(onAction: (action: string, arg: string?) -> ()):
 
 		titleLabel.Text = Text.get("skills.title")
 		subLabel.Text = Text.get("skills.header.subtitle", {
-			key = Keys.inputFor("skills") or "K",
+			key = KeyHint.inputFor("skills") or "K",
 		})
 		if view.level >= view.maxLevel then
 			xpHeaderLabel.Text = Text.get("skills.header.level_max", {

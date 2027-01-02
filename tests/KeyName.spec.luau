@@ -1,7 +1,7 @@
 --!strict
 -- Ô gợi ý phím Enter, Esc, Tab trống khi chạy thử GĐ2 (22/12): GetStringForKeyCode trả chuỗi rỗng với phím không
 -- gõ ra chữ. KeyName cho khóa chuỗi tên phím trong trường hợp đó.
-local KeyName = require("../src/Shared/Util/KeyName")
+local KeyName = require("../src/Shared/View/KeyName")
 local Strings = require("../src/Shared/Localization/Strings")
 
 return function(t)

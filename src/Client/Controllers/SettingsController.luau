@@ -9,9 +9,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Settings = require(ReplicatedStorage.Shared.Util.Settings)
+local Settings = require(ReplicatedStorage.Shared.Systems.Settings)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local AudioController = require(script.Parent.AudioController)

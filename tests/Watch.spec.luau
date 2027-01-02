@@ -1,8 +1,8 @@
 --!strict
 -- Xem theo đồng đội (phiếu GĐ3.6; bản vẽ GĐ3.1 bảng 5).
 local Config = require("../src/Shared/Config/Downed")
-local Downed = require("../src/Shared/Util/Downed")
-local Watch = require("../src/Shared/Util/Watch")
+local Downed = require("../src/Shared/Core/Downed")
+local Watch = require("../src/Shared/Core/Watch")
 
 local RULES: Downed.Rules = Config
 

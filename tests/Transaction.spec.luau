@@ -1,9 +1,9 @@
 --!strict
 -- Lớp giao dịch (GĐ0.3): không mất, không nhân đôi đồ hay tiền, kể cả khi lỗi giữa chừng (P0).
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Kit = require("../src/Shared/Data/Kit")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Transaction = require("../src/Shared/Core/Transaction")
 
 local defs = Items.byId
 local BASE = 6
@@ -357,7 +357,7 @@ return function(t)
 					t.eq(start[id] or 0, n, `tổng {id}`)
 				end
 			end
-			t.eq(counts.invalid, 0, "các thao tác của Util/Inventory luôn qua kiểm")
+			t.eq(counts.invalid, 0, "các thao tác của Shared/Core/Inventory luôn qua kiểm")
 			t.ok(counts.ok > 0 and counts.error > 0, "có cả giao dịch xong và giao dịch lỗi")
 		end
 	)

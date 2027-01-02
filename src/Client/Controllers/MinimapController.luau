@@ -1,6 +1,6 @@
 --!strict
 -- Bản đồ nhỏ góc trên phải và bản đồ toàn màn ở cả hai place (kế hoạch A7, D-010; bản vẽ GĐ1.6-9a, 9b, 9d, 9f, 9g).
--- Hình tĩnh do place cấp (Util/MinimapShapes): place trận lấy bảng map đang dùng (Util/RaidMap), căn cứ lấy các
+-- Hình tĩnh do place cấp (Shared/View/MinimapShapes): place trận lấy bảng map đang dùng (Shared/Core/RaidMap), căn cứ lấy các
 -- khối khu mang tag
 -- BaseZone (Contracts/BaseMarkers), nên sảnh dựng lại không phải sửa file này.
 -- Bản đồ toàn màn: mở bằng bấm hay chạm bản đồ nhỏ, hoặc hành động map (phím M). Đóng bằng nút ✕, map lần nữa, bấm
@@ -17,15 +17,15 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
-local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
+local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local PvpMatch = require(ReplicatedStorage.Shared.Util.PvpMatch)
-local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
+local MinimapShapes = require(ReplicatedStorage.Shared.View.MinimapShapes)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local PvpMatch = require(ReplicatedStorage.Shared.Core.PvpMatch)
+local RaidLayout = require(ReplicatedStorage.Shared.Core.RaidLayout)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
-local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local MapScreen = require(script.Parent.Parent.UI.MapScreen)

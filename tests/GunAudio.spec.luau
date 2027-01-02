@@ -5,7 +5,7 @@ local Guns = require("../src/Shared/Config/Guns")
 local Combat = require("../src/Shared/Config/Combat")
 local Defs = require("../src/Shared/Data/GunDefs")
 local Clip = require("../src/Shared/Models/GunClip")
-local Timeline = require("../src/Shared/Util/GunAudioTimeline")
+local Timeline = require("../src/Shared/View/GunAudioTimeline")
 local TestKit = require("./TestKit")
 
 local function library(id: string): Clip.Library

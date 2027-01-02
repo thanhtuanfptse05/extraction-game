@@ -9,7 +9,7 @@ local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local BagView = require(ReplicatedStorage.Shared.View.BagView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Button = require(script.Parent.Kit.Button)
 local Cell = require(script.Parent.Kit.Cell)

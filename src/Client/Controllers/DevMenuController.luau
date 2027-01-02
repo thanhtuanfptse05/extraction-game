@@ -7,18 +7,18 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local DevEconomy = require(ReplicatedStorage.Shared.Core.DevEconomy)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
-local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Travel = require(ReplicatedStorage.Shared.Core.Travel)
 
 local DevMenu = require(script.Parent.Parent.UI.DevMenu)
 local MiniHud = require(script.Parent.Parent.UI.DevMiniHud)
 local ConfigPanel = require(script.Parent.Parent.UI.DevConfigPanel)
 local Bits = require(script.Parent.Parent.UI.DevBits)
-local Schema = require(ReplicatedStorage.Shared.Config.DevSchema)
+local Schema = require(ReplicatedStorage.Shared.Core.DevSchema)
 local Panels = require(script.Parent.Parent.UI.DevItemPanels)
 
 local Controller = {}

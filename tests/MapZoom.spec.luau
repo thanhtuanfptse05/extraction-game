@@ -1,7 +1,7 @@
 --!strict
--- Phóng to, kéo bản đồ toàn màn (Util/MapZoom).
+-- Phóng to, kéo bản đồ toàn màn (Shared/View/MapZoom).
 
-local MapZoom = require("../src/Shared/Util/MapZoom")
+local MapZoom = require("../src/Shared/View/MapZoom")
 
 return function(t)
 	local function near(a: number, b: number, what: string?)

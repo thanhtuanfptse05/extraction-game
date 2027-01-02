@@ -61,18 +61,32 @@ function Fsm.targets(machine: Machine): { string }
 	return table.clone(machine.def.transitions[machine.state] or {})
 end
 
+-- Có mũi tên từ `from` tới `to` trong định nghĩa không. Dùng cho nơi giữ trạng thái trong trường riêng của mình.
+function Fsm.allows(def: Def, from: string, to: string): boolean
+	local targets = def.transitions[from]
+	return targets ~= nil and def.transitions[to] ~= nil and table.find(targets, to) ~= nil
+end
+
+-- Xét một lần chuyển mà không cần máy: được thì trả về bản ghi thay đổi, không thì nil và lý do. Nơi gọi tự ghi
+-- trạng thái mới vào chỗ nó đang giữ (ví dụ `member.state`) sau khi nhận được bản ghi.
+function Fsm.change(def: Def, from: string, to: string, now: number?): (Change?, string?)
+	if def.transitions[to] == nil then
+		return nil, `{def.name}: không có trạng thái "{to}"`
+	end
+	if not Fsm.allows(def, from, to) then
+		return nil, `{def.name}: không được chuyển từ "{from}" sang "{to}"`
+	end
+	return { machine = def.name, from = from, to = to, at = now or 0 }, nil
+end
+
 -- Chuyển trạng thái. Được thì trả về bản ghi thay đổi; không có mũi tên thì trả về nil và lý do, máy giữ nguyên.
 function Fsm.go(machine: Machine, to: string, now: number?): (Change?, string?)
-	if machine.def.transitions[to] == nil then
-		return nil, `{machine.def.name}: không có trạng thái "{to}"`
+	local change, reason = Fsm.change(machine.def, machine.state, to, now or machine.since)
+	if change == nil then
+		return nil, reason
 	end
-	if not Fsm.can(machine, to) then
-		return nil, `{machine.def.name}: không được chuyển từ "{machine.state}" sang "{to}"`
-	end
-	local at = now or machine.since
-	local change: Change = { machine = machine.def.name, from = machine.state, to = to, at = at }
 	machine.state = to
-	machine.since = at
+	machine.since = change.at
 	return change, nil
 end
 

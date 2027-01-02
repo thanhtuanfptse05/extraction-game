@@ -3,18 +3,18 @@
 
 local Config = require("../src/Shared/Config/Inventory")
 local Data = require("../src/Shared/Data/DevLoot")
-local DevCrates = require("../src/Shared/Util/DevCrates")
-local DevEconomy = require("../src/Shared/Util/DevEconomy")
-local Ids = require("../src/Shared/Contracts/Ids")
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryMove = require("../src/Shared/Util/InventoryMove")
+local DevCrates = require("../src/Shared/Core/DevCrates")
+local DevEconomy = require("../src/Shared/Core/DevEconomy")
+local IdCheck = require("../src/Shared/Util/IdCheck")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local Items = require("../src/Shared/Data/Items")
-local LootRoll = require("../src/Shared/Util/LootRoll")
-local Profile = require("../src/Shared/Util/Profile")
+local LootRoll = require("../src/Shared/Core/LootRoll")
+local Profile = require("../src/Shared/Core/Profile")
 local RoomObjects = require("../src/Shared/Data/RoomObjects")
-local Stash = require("../src/Shared/Util/Stash")
+local Stash = require("../src/Shared/Systems/Stash")
 local Strings = require("../src/Shared/Localization/Strings")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Types = require("../src/Shared/Contracts/Types")
 
 local defs = table.clone(Items.byId)
@@ -35,7 +35,7 @@ return function(t)
 		local seen: { [string]: boolean } = {}
 		for _, entry in Data.list do
 			local def = entry.def
-			t.ok(Ids.isValid(def.id) and not seen[def.id] and Strings[def.nameKey] ~= nil, def.id)
+			t.ok(IdCheck.isValid(def.id) and not seen[def.id] and Strings[def.nameKey] ~= nil, def.id)
 			seen[def.id] = true
 			t.eq(DevEconomy.byCode[entry.code], entry)
 			counts[def.kind] += 1

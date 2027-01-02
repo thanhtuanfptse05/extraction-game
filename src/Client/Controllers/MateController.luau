@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local MateView = require(ReplicatedStorage.Shared.Util.MateView)
+local MateView = require(ReplicatedStorage.Shared.View.MateView)
 local DownController = require(script.Parent.DownController)
 local HudSwap = require(script.Parent.Parent.UI.HudSwap)
 local MateCards = require(script.Parent.Parent.UI.MateCards)

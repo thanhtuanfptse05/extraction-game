@@ -4,7 +4,7 @@
 local r = require("@lune/roblox")
 local fs = require("@lune/fs")
 local args = require("@lune/process").args
-local Loading = require("../../../src/Shared/Util/ModelLoading")
+local Loading = require("../../../src/Shared/View/ModelLoading")
 local input = assert(args[1], "lune run tools/models/materials/export <lab.rbxl>")
 local game = r.deserializePlace(fs.readFile(input))
 local source = game:GetService("ServerStorage"):FindFirstChild("FieldSurfaces")

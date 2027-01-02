@@ -1,6 +1,6 @@
 --!strict
-local DayNightMath = require("../src/Shared/Util/DayNightMath")
-local RaidPlan = require("../src/Shared/Util/RaidPlan")
+local DayNightMath = require("../src/Shared/View/DayNightMath")
+local RaidPlan = require("../src/Shared/Core/RaidPlan")
 local DayNight = require("../src/Shared/Config/DayNight")
 
 local function near(a: number, b: number): boolean

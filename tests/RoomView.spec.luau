@@ -1,6 +1,6 @@
 --!strict
 -- Chế độ Xây dựng: khung chọn món không che ô sàn.
-local RoomView = require("../src/Shared/Util/RoomView")
+local RoomView = require("../src/Shared/View/RoomView")
 
 -- Cùng số với UI/BuildRoomScreen: cột danh mục, khung chọn món cao nhất (nâng giường), phòng bậc 5.
 local function input(w: number, h: number, room: { number }): RoomView.Input

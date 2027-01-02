@@ -19,7 +19,7 @@ return table.freeze({
 	-- Lăn né: server coi là đang lăn trong khoảng này (giây), đạn và đòn không trúng
 	rollInvulnerable = 0.4,
 	rollCooldown = 0.9,
-	-- TẠM: server tự tính thể lực cho lăn né (Util/RollGuard); thiếu dưới chừng này vẫn cho qua vì độ trễ mạng.
+	-- TẠM: server tự tính thể lực cho lăn né (Shared/Core/RollGuard); thiếu dưới chừng này vẫn cho qua vì độ trễ mạng.
 	rollSlack = 5,
 	-- Hình nộm thử bắn: hồi đầy máu sau bao lâu không bị bắn
 	dummyRegenDelay = 3,
@@ -45,7 +45,7 @@ return table.freeze({
 	-- Tâm ngắm: độ rộng nhỏ nhất (pixel)
 	crosshairMinGap = 4,
 
-	-- Giáp gặp đòn và sửa giáp (D-019, phiếu GĐ1.2). Phép tính ở Util/Armor.
+	-- Giáp gặp đòn và sửa giáp (D-019, phiếu GĐ1.2). Phép tính ở Shared/Core/Armor.
 	armor = table.freeze({
 		-- TẠM (GĐ1): đạn bằng cấp giáp thì 80% sát thương lọt qua (D-019: "trừ đi một chút").
 		equalPass = 0.8,

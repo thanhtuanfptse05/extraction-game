@@ -1,8 +1,8 @@
 --!strict
 -- Điều kiện vào trận (GĐ3.4; D-013, D-014, D-020, D-048, D-067, D-087, luật Tuán 23/12): giới hạn cấp (cả ô an toàn,
 -- cả đạn trong băng), giáp thân tối thiểu, sàn và trần giá trị, món mòn rẻ hơn, một người thiếu thì cả tổ đội dừng.
-local EntryRules = require("../src/Shared/Util/EntryRules")
-local Inventory = require("../src/Shared/Util/Inventory")
+local EntryRules = require("../src/Shared/Systems/EntryRules")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Types = require("../src/Shared/Contracts/Types")
 
 type Stack = Types.Stack

@@ -1,7 +1,7 @@
 --!strict
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Text = require(Shared.Util.Text)
-local Filter = require(Shared.Util.ShopFilter)
+local Filter = require(Shared.View.ShopFilter)
 local U = require(script.Parent.UIComponents)
 local B = require(script.Parent.UITheme).Button
 local P = require(script.Parent.UITheme).Palette

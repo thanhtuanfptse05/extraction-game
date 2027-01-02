@@ -5,7 +5,7 @@ local fs = require("@lune/fs")
 local Catalog = require("../src/Shared/Models/Catalog")
 local Icons = require("../src/Shared/Models/Icons")
 local Items = require("../src/Shared/Data/Items")
-local AttachmentItems = require("../src/Shared/Data/ItemGroups/AttachmentItems")
+local AttachmentParts = require("../src/Shared/Core/AttachmentParts")
 
 -- Món còn chưa có model nên chưa có icon (bản vẽ 5a mục 4): ô hiện tên ngắn.
 -- Hai kiện nội thất dùng tên từ RoomObjects, chưa có ảnh riêng.
@@ -86,9 +86,9 @@ return function(t)
 			local has = (Catalog.byId[model] ~= nil and Catalog.byId[model].iconId ~= nil) or Icons.image(id) ~= nil
 			if def.kind == "attachment" then
 				-- Phụ kiện được xem từ mesh; các lựa chọn chỉ có số hiện bằng tên.
-				local visual = AttachmentItems.visual(id)
+				local visual = AttachmentParts.visual(id)
 				if visual then
-					t.ok(AttachmentItems.definition(visual.gun, id) ~= nil, `{id}: hình sai mẫu súng`)
+					t.ok(AttachmentParts.definition(visual.gun, id) ~= nil, `{id}: hình sai mẫu súng`)
 				end
 			elseif WITHOUT[id] then
 				t.ok(not has, `{id}: đã có icon, bỏ khỏi danh sách chưa có`)

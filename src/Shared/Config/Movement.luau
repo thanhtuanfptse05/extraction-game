@@ -2,7 +2,7 @@
 -- Thông số camera, di chuyển, thể lực, trọng lượng (bản giao phần 1, D-005; phiếu A2).
 -- TẠM: mọi con số là thông số chỉnh khi test, Tuán chưa cho số. Sửa ở đây, không sửa trong code.
 
-local Types = require("../Util/Stamina")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
 local Movement = {
 	-- Camera theo D-095 (bản của bên làm map, Tuán chọn 22/12): sau lưng 4 stud, lệch phải 1,25, góc nhìn 65 độ
@@ -45,7 +45,7 @@ local Movement = {
 		legSwing = 0.4, -- chân đung đưa theo hoạt ảnh đi còn bấy nhiêu phần, để bàn chân không lún sâu dưới đất
 	},
 
-	-- Đứng dưới đất, không leo lên đồ vật (Util/Ground, GroundController). Mọi số TẠM, đơn vị stud.
+	-- Đứng dưới đất, không leo lên đồ vật (Shared/Core/Ground, GroundController). Mọi số TẠM, đơn vị stud.
 	ground = {
 		step = 0.5, -- vật cao hơn chừng này thì chặn như tường (sàn nhà, sàn bến cao 0,4 vẫn bước lên được); phải thấp hơn limit, nếu không người bị nâng lên rồi kéo về liên tục, thấy như rung
 		limit = 0.6, -- chân cao hơn mặt sàn map quá chừng này thì đưa về chỗ đứng gần nhất (sàn nhà, sàn bến cao 0,4; để 1,9 thì kẹt trên sườn đá)
@@ -54,7 +54,7 @@ local Movement = {
 		teleport = 8,
 	},
 
-	-- Súng trước camera khi ngắm góc nhìn thứ nhất (D-106, giống PUBG). Số TẠM, đơn vị stud (Util/AimView).
+	-- Súng trước camera khi ngắm góc nhìn thứ nhất (D-106, giống PUBG). Số TẠM, đơn vị stud (Shared/View/AimView).
 	aimView = {
 		gap = 0.1, -- đỉnh súng thấp hơn tâm màn
 		rear = 0.7, -- đuôi súng cách camera
@@ -67,7 +67,7 @@ local Movement = {
 		regenFull = 20, -- mỗi giây khi gần đầy
 		regenEmpty = 8, -- mỗi giây khi cạn; ở giữa đổi dần theo phần trăm còn lại
 		resprintAt = 20, -- cạn rồi thì hồi tới mức này mới chạy lại được
-	} :: Types.Config,
+	} :: ConfigTypes.StaminaConfig,
 
 	carryCapacity = 30, -- kg, balo cộng thêm ở A6
 	-- Nhẹ dưới 50%, Trung bình dưới 80%, Nặng tới 100%, Quá tải trên 100%.
@@ -76,7 +76,7 @@ local Movement = {
 		{ key = "hud.weight_tier.medium", below = 0.8, speed = 0.95, cost = 1.25 },
 		{ key = "hud.weight_tier.heavy", below = 1.000001, speed = 0.8, cost = 1.6 },
 		{ key = "hud.weight_tier.overloaded", below = math.huge, speed = 0.4, cost = 2.5 },
-	} :: { Types.Tier },
+	} :: { ConfigTypes.WeightTier },
 }
 
 return Movement

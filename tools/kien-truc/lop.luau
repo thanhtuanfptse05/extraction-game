@@ -9,9 +9,8 @@
 --   util    đồ nghề không có luật chơi. Ai cũng gọi được; util chỉ được gọi util và data.
 --   entry   điểm vào (Main): gọi được mọi lớp, không ai gọi nó.
 --
--- `folders`: xếp theo thư mục, tiền tố dài hơn thắng. `modules`: xếp từng tệp, thắng `folders`.
--- `modules` chỉ cần cho hai thư mục còn trộn lớp (Shared/Util, Server/Services). Sau đợt 2 của GĐ0.7
--- mỗi lớp có thư mục riêng và phần `modules` được xóa.
+-- `folders`: xếp theo thư mục, tiền tố dài hơn thắng. Từ đợt 2 của GĐ0.7 mỗi lớp có thư mục riêng, nên thêm
+-- một module chỉ cần đặt nó vào đúng thư mục. `modules`: ngoại lệ xếp từng tệp, thắng `folders`; giữ càng ít càng tốt.
 -- `engine`: module dùng chung được phép dùng engine (game, workspace, Instance). Module khác trong
 -- lớp core và systems của Shared phải thuần để test bằng Lune.
 
@@ -24,263 +23,70 @@ local folders: { [string]: Layer } = {
 	["src/Shared/Localization/"] = "data",
 	["src/Shared/GameVersion.luau"] = "data",
 	["src/Shared/Core/"] = "core",
+	["src/Shared/Systems/"] = "systems",
+	["src/Shared/View/"] = "view",
+	["src/Shared/Util/"] = "util",
 	["src/Shared/Models/"] = "view",
+	["src/Server/Core/"] = "core",
+	["src/Server/Systems/"] = "systems",
+	["src/Server/Presentation/"] = "view",
 	["src/Client/"] = "view",
 	["src/Client/Main.client.luau"] = "entry",
 	["src/Server/Main.server.luau"] = "entry",
 	["src/Server/ModelAssets.luau"] = "view",
 }
 
-local sharedUtil: { [Layer]: { string } } = {
-	core = {
-		"Armor",
-		"CombatMath",
-		"ConsumableBuffs",
-		"CrateLook",
-		"CrateTiers",
-		"Crouch",
-		"DevCrates",
-		"DevEconomy",
-		"Downed",
-		"DropChest",
-		"ExtractCamp",
-		"Grid",
-		"Ground",
-		"GroundSkirt",
-		"GunStats",
-		"GunTuning",
-		"HealOverTime",
-		"Inventory",
-		"InventoryAttachments",
-		"InventoryMove",
-		"LegacyItems",
-		"LiveGuns",
-		"LootRoll",
-		"MapRay",
-		"MedDurability",
-		"Place",
-		"Profile",
-		"Raid",
-		"RaidLayout",
-		"RaidMap",
-		"RaidPlan",
-		"RaidTicket",
-		"RepairKit",
-		"RollGuard",
-		"Shove",
-		"Stamina",
-		"Status",
-		"Survival",
-		"ThrowMath",
-		"Transaction",
-		"Travel",
-		"TuningSets",
-		"VisionMath",
-		"Vitals",
-		"Watch",
-	},
-	systems = {
-		"BaseLayout",
-		"BaseMapCheck",
-		"BaseSites",
-		"BaseZone",
-		"BenchRepair",
-		"Blueprints",
-		"CombatHudMath",
-		"Crafting",
-		"DevBagSnapshot",
-		"EnemySense",
-		"EnemyTactics",
-		"EntryRules",
-		"GearRack",
-		"Headset",
-		"Inspect",
-		"Medical",
-		"MobileHud",
-		"MonsterTactics",
-		"NpcTalk",
-		"Progression",
-		"PvpAntiCheat",
-		"PvpMatch",
-		"PvpQueue",
-		"QuestZones",
-		"Quests",
-		"RaidGate",
-		"RaidPick",
-		"Range",
-		"Relief",
-		"RoomGrid",
-		"RoomPlace",
-		"RoomSession",
-		"RoomUpgrade",
-		"Settings",
-		"Shop",
-		"SoldierGear",
-		"Squad",
-		"SquadCodec",
-		"SquadInvites",
-		"SquadView",
-		"Starter",
-		"Stash",
-		"Trade",
-		"TradeSeats",
-		"Trash",
-	},
-	view = {
-		"AimView",
-		"BagView",
-		"CallReplay",
-		"CameraFade",
-		"CloudField",
-		"DayNightMath",
-		"DevTools",
-		"DockFit",
-		"EdgeMark",
-		"GearVisual",
-		"GunAudioTimeline",
-		"HitMark",
-		"HudView",
-		"InputActions",
-		"KeyName",
-		"LabelDeclutter",
-		"LeafFade",
-		"Light",
-		"LootPick",
-		"MapZoom",
-		"MateView",
-		"MinimapShapes",
-		"ModelLoading",
-		"NpcCrowdPick",
-		"NpcIdle",
-		"NpcRig",
-		"NpcWalk",
-		"QuickPick",
-		"RoomView",
-		"ShopFilter",
-		"SquadPanel",
-		"TouchLayout",
-		"TouchMath",
-		"TracerPath",
-	},
-	util = {
-		"ErrorLog",
-		"Loader",
-		"Log",
-		"Net",
-		"PartReach",
-		"PlaceRole",
-		"RateLimit",
-		"Text",
-	},
-}
-
-local services: { [Layer]: { string } } = {
-	core = {
-		"ActionService",
-		"BaseRegistryService",
-		"CombatService",
-		"ConsumableBuffService",
-		"ContainerService",
-		"DataService",
-		"DeathCase",
-		"DownService",
-		"InventoryService",
-		"ItemUseService",
-		"LiveConfig",
-		"MapService",
-		"PlaceService",
-		"PlayerAppearance",
-		"RaidService",
-		"RaidTicketService",
-		"Rig",
-		"StanceService",
-		"StandUp",
-		"StatusBaseService",
-		"StatusService",
-		"SurvivalService",
-		"ThrowableService",
-		"TransactionService",
-		"VitalsService",
-		"WeaponService",
-	},
-	systems = {
-		"BaseMapService",
-		"BaseSpawnService",
-		"BenchRepairService",
-		"BlueprintService",
-		"CraftingService",
-		"DayNightService",
-		"DevConfigService",
-		"DevEconomyService",
-		"DummyService",
-		"EnemyService",
-		"ErrorReportService",
-		"GunTuningService",
-		"HeadsetService",
-		"LightService",
-		"MailboxNotifyService",
-		"MedicalService",
-		"MonsterBrain",
-		"MonsterRig",
-		"PingService",
-		"ProgressionRaidService",
-		"ProgressionService",
-		"PvpAntiCheatService",
-		"PvpQueueService",
-		"QuestRaidService",
-		"QuestService",
-		"RaidGateService",
-		"RangeService",
-		"RepairService",
-		"RoomService",
-		"SettingsService",
-		"ShopService",
-		"SquadService",
-		"SquadStoreService",
-		"StarterService",
-		"StashService",
-		"TradeService",
-	},
-	view = {
-		"CombatFeedbackService",
-		"GearVisualService",
-		"GunModelService",
-		"HeldVisualService",
-		"InspectService",
-		"ModelService",
-		"NpcModelService",
-	},
-}
-
 local modules: { [string]: Layer } = {
 	-- Phép định dạng chuỗi thuần nằm cạnh bảng chuỗi: là đồ nghề, không phải dữ liệu.
 	["src/Shared/Localization/Format.luau"] = "util",
 }
-for layer, names in sharedUtil do
-	for _, name in names do
-		modules[`src/Shared/Util/{name}.luau`] = layer
-	end
-end
-for layer, names in services do
-	for _, name in names do
-		modules[`src/Server/Services/{name}.luau`] = layer
-	end
-end
 
 local engine: { string } = {
-	"src/Shared/Util/BaseSites.luau",
-	"src/Shared/Util/CrateLook.luau",
-	"src/Shared/Util/ExtractCamp.luau",
-	"src/Shared/Util/GroundSkirt.luau",
-	"src/Shared/Util/MapRay.luau",
-	"src/Shared/Util/Place.luau",
-	"src/Shared/Util/RaidGate.luau",
-	"src/Shared/Util/RaidMap.luau",
-	"src/Shared/Util/Shove.luau",
+	"src/Shared/Core/CrateLook.luau",
+	"src/Shared/Core/ExtractCamp.luau",
+	"src/Shared/Core/GroundSkirt.luau",
+	"src/Shared/Core/MapRay.luau",
+	"src/Shared/Core/Place.luau",
+	"src/Shared/Core/RaidMap.luau",
+	"src/Shared/Core/Shove.luau",
+	"src/Shared/Systems/BaseSites.luau",
+	"src/Shared/Systems/RaidGate.luau",
+}
+
+-- Cửa ghi của từng đường ống (docs/kien-truc.md mục 3.3): chỉ các tệp này được ghi thẳng vào trạng thái đó.
+local gates = {
+	-- Humanoid.Health và Humanoid.MaxHealth.
+	health = { "src/Server/Core/HealthService.luau" },
+	-- Hồ sơ người chơi: DataService.update cho mọi thay đổi không phải đồ và tiền; đồ và tiền qua TransactionService.run.
+	profile = { "src/Server/Core/DataService.luau", "src/Server/Core/TransactionService.luau" },
+}
+
+-- Nhóm tính năng của lớp Hệ thống: một tính năng chia ra nhiều tệp. Các tệp cùng nhóm được gọi thẳng nhau; khác
+-- nhóm thì đi qua lõi (bước nối và sự kiện của Server/Core/Events, giao diện do lõi giữ như StationHost).
+-- Thêm tệp vào một nhóm chỉ khi nó là một phần của chính tính năng đó, không phải để qua máy kiểm.
+local S = "src/Server/Systems/"
+local features: { [string]: { string } } = {
+	-- AI địch: bộ điều khiển, bộ não quái và khung xương quái.
+	enemy = { S .. "EnemyService.luau", S .. "MonsterBrain.luau", S .. "MonsterRig.luau" },
+	-- Kinh nghiệm và cấp: phần chung và phần chỉ chạy trong trận.
+	progression = { S .. "ProgressionService.luau", S .. "ProgressionRaidService.luau" },
+	-- Nhiệm vụ: phần chung và phần chỉ chạy trong trận.
+	quest = { S .. "QuestService.luau", S .. "QuestRaidService.luau" },
+	-- Lập đội và vào trận: tổ đội, kho tổ đội giữa các server, hàng chờ PvP, cổng vào trận.
+	squad = {
+		S .. "SquadService.luau",
+		S .. "SquadStoreService.luau",
+		S .. "PvpQueueService.luau",
+		S .. "RaidGateService.luau",
+	},
+	-- Menu DEV: bảng chỉnh chung, chỉnh kinh tế, chỉnh súng.
+	dev = { S .. "DevConfigService.luau", S .. "DevEconomyService.luau", S .. "GunTuningService.luau" },
 }
 
 return {
 	folders = folders,
 	modules = modules,
 	engine = engine,
+	gates = gates,
+	features = features,
 }

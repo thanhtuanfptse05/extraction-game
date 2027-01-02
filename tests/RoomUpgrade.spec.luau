@@ -1,8 +1,8 @@
 --!strict
 local CraftingConfig = require("../src/Shared/Config/Crafting")
 local RoomConfig = require("../src/Shared/Config/Room")
-local RoomGrid = require("../src/Shared/Util/RoomGrid")
-local RoomUpgrade = require("../src/Shared/Util/RoomUpgrade")
+local RoomGrid = require("../src/Shared/Systems/RoomGrid")
+local RoomUpgrade = require("../src/Shared/Systems/RoomUpgrade")
 
 return function(t)
 	t.test(

@@ -97,7 +97,7 @@ Pha 1 có bốn điểm vào từ F2. Bản Roblox dùng lại khung, thẻ đ�
 |---|---|---|
 | Client | `UI/DevConfigPanel.luau` | `UI/DevMenu.luau`, `UI/DevItemPanels.luau`, `Controllers/DevMenuController.luau`, `Controllers/CombatController.luau` |
 | Server | `Services/DevConfigService.luau`, `Services/LiveConfig.luau` | `Services/DataService.luau`, `Services/DevEconomyService.luau`, `Services/GunTuningService.luau`, `Services/CombatService.luau`, `Services/ContainerService.luau`, `Services/RaidService.luau`, `Services/WeaponService.luau` |
-| Shared | `Config/DevSchema.luau`, `Util/DevBagSnapshot.luau` | `Config/GunTuning.luau`, `Config/Keys.luau`, `Contracts/Remotes.luau`, `Localization/DevItemStrings.luau`, `Util/GunTuning.luau` |
+| Shared | `Core/DevSchema.luau`, `Util/DevBagSnapshot.luau` | `Config/GunTuning.luau`, `Config/Keys.luau`, `Contracts/Remotes.luau`, `Localization/DevItemStrings.luau`, `Util/GunTuning.luau` |
 | Kiểm thử | `tests/DevMenu.spec.luau` | `tests/GunTuning.spec.luau` |
 | Tài liệu | Phiếu này, demo HTML và bốn ảnh trong GD4 | `docs/TIEN-DO.md`, `docs/design/quyet-dinh-moi.md` |
 

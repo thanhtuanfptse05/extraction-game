@@ -82,7 +82,7 @@ local heavySoldier: Types.EnemyDef = {
 
 -- Năm con quái của Hồ Marlow (GĐ5.6, docs/design/GD5/quai.md): thú thật bị biến đổi, mọc vỏ sừng và gai xương.
 -- Mỗi con có một cấp; vỏ thân và cấp xuyên của đòn đều đúng bằng cấp đó (D-192). Vỏ không vỡ, bắn đầu luôn xuyên.
--- Cách đánh (vòng vây, cú húc, tiếng hú, cú vồ, gầm dọa) ở Config/Monsters và Server/Services/MonsterBrain.
+-- Cách đánh (vòng vây, cú húc, tiếng hú, cú vồ, gầm dọa) ở Config/Monsters và Server/Systems/MonsterBrain.
 -- Ở đây `damage`, `attackRange`, `attackCooldown`, `statusTraits` là của đòn chính.
 
 -- 4. Sói: đi bầy, vây quanh, thay phiên chạy ngang cắn một cái.

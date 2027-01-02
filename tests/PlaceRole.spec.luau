@@ -9,8 +9,13 @@ local PlaceRole = require("../src/Shared/Util/PlaceRole")
 local BASE = Config.dev.base
 local RAID = Config.dev.raid
 
--- Thư mục mà Loader nạp, và module ở đó bắt buộc chạy ở mọi place.
-local FOLDERS = { "src/Server/Services", "src/Client/Controllers" }
+-- Các nhóm thư mục mà Loader nạp chung một lượt (server: ba thư mục lớp; client: Controllers),
+-- và module ở đó bắt buộc chạy ở mọi place.
+local SERVER_LAYERS = { "Core", "Systems", "Presentation" }
+local FOLDERS = {
+	{ "src/Server/Core", "src/Server/Systems", "src/Server/Presentation" },
+	{ "src/Client/Controllers" },
+}
 local EVERY_PLACE = {
 	"DataService",
 	"ErrorReportService",
@@ -21,26 +26,35 @@ local EVERY_PLACE = {
 
 type Module = { name: string, places: { string }?, requires: { string } }
 
-local function readModules(folder: string): { [string]: Module }
+local function readModules(folders: { string }): { [string]: Module }
 	local modules: { [string]: Module } = {}
-	for _, file in fs.readDir(folder) do
-		local name = string.match(file, "^(.+)%.luau$")
-		if name then
-			local source = fs.readFile(`{folder}/{file}`)
-			local places: { string }? = nil
-			local list = string.match(source, "Places%s*=%s*(%b{})")
-			if list then
-				local found = {}
-				for role in string.gmatch(list, '"([^"]*)"') do
-					table.insert(found, role)
+	for _, folder in folders do
+		for _, file in fs.readDir(folder) do
+			local name = string.match(file, "^(.+)%.luau$")
+			if name then
+				local source = fs.readFile(`{folder}/{file}`)
+				local places: { string }? = nil
+				local list = string.match(source, "Places%s*=%s*(%b{})")
+				if list then
+					local found = {}
+					for role in string.gmatch(list, '"([^"]*)"') do
+						table.insert(found, role)
+					end
+					places = found
 				end
-				places = found
+				local requires = {}
+				-- Cùng thư mục lớp: script.Parent.X. Khác thư mục lớp: script.Parent.Parent.<Lớp>.X.
+				for other in string.gmatch(source, "require%(script%.Parent%.([%w_]+)%)") do
+					table.insert(requires, other)
+				end
+				for layer, other in string.gmatch(source, "require%(script%.Parent%.Parent%.([%w_]+)%.([%w_]+)%)") do
+					if table.find(SERVER_LAYERS, layer) then
+						table.insert(requires, other)
+					end
+				end
+				assert(modules[name] == nil, `hai module trùng tên {name}`)
+				modules[name] = { name = name, places = places, requires = requires }
 			end
-			local requires = {}
-			for other in string.gmatch(source, "require%(script%.Parent%.([%w_]+)%)") do
-				table.insert(requires, other)
-			end
-			modules[name] = { name = name, places = places, requires = requires }
 		end
 	end
 	return modules
@@ -162,7 +176,7 @@ return function(t)
 		for _, folder in FOLDERS do
 			for name, module in readModules(folder) do
 				local runs, problem = PlaceRole.runsIn(module.places, nil)
-				t.ok(runs and problem == nil, `{folder}/{name}: {problem or ""}`)
+				t.ok(runs and problem == nil, `{table.concat(folder, ", ")}: {name}: {problem or ""}`)
 			end
 		end
 	end)
@@ -174,7 +188,7 @@ return function(t)
 				local need = roleSet(module.places)
 				for _, other in module.requires do
 					local dependency = modules[other]
-					t.ok(dependency ~= nil, `{name} require {other} không có trong {folder}`)
+					t.ok(dependency ~= nil, `{name} require {other} không có trong {table.concat(folder, ", ")}`)
 					local have = roleSet((dependency :: Module).places)
 					for role in need do
 						t.ok(have[role], `{name} chạy ở place {role} nhưng {other} thì không`)

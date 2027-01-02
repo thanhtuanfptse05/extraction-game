@@ -1,10 +1,10 @@
 --!strict
 -- Rút, chết, tổng kết (A7, D-010).
 local Format = require("../src/Shared/Localization/Format")
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Kit = require("../src/Shared/Data/Kit")
-local Raid = require("../src/Shared/Util/Raid")
+local Raid = require("../src/Shared/Core/Raid")
 
 local POINTS = { { x = 170, z = -170 }, { x = -170, z = 170 } }
 

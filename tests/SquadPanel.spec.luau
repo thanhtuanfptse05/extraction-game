@@ -1,8 +1,8 @@
 --!strict
 -- Nội dung bảng điều khiển ở bãi xe (GĐ3.2 đến 3.4; bản vẽ GĐ3.1-1a, 1b, 2): ai chọn được trận, mức nào chọn được,
 -- dòng điều kiện kèm số của mình, ai thiếu gì, nút Vào trận hay Sẵn sàng và khi nào mở.
-local SquadPanel = require("../src/Shared/Util/SquadPanel")
-local RaidPick = require("../src/Shared/Util/RaidPick")
+local SquadPanel = require("../src/Shared/View/SquadPanel")
+local RaidPick = require("../src/Shared/Systems/RaidPick")
 local Types = require("../src/Shared/Contracts/Types")
 
 local CATALOG: RaidPick.Catalog = {

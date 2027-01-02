@@ -1,5 +1,5 @@
 --!strict
-local Fade = require("../src/Shared/Util/CameraFade")
+local Fade = require("../src/Shared/View/CameraFade")
 local Cam = require("../src/Shared/Config/Movement").camera
 
 return function(t)

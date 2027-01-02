@@ -3,7 +3,7 @@
 --   * Nhân vật của mình: hạ Humanoid.HipHeight nên cả thân thấp xuống thật (núp sau vật chắn được), camera theo thân
 --     nên mắt cũng thấp theo. Roblox gửi vị trí thân cho server và người khác.
 --   * Chân: gập hông, gối, cổ chân chồng lên hoạt ảnh đang chạy, để bàn chân vẫn ở mặt đất. Chưa cần hoạt ảnh riêng.
--- Người khác ngồi: đọc thuộc tính Crouching (StanceService). Phép tính ở Util/Crouch, số ở Config/Movement.crouch.
+-- Người khác ngồi: đọc thuộc tính Crouching (StanceService). Phép tính ở Shared/Core/Crouch, số ở Config/Movement.crouch.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,7 +11,7 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
-local Crouch = require(ReplicatedStorage.Shared.Util.Crouch)
+local Crouch = require(ReplicatedStorage.Shared.Core.Crouch)
 local MovementController = require(script.Parent.MovementController)
 
 local CrouchController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)

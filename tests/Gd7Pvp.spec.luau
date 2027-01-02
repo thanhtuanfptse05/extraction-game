@@ -1,13 +1,13 @@
 --!strict
 -- Kiểm thử khung cơ chế PvP GĐ7 (CX-026, D-023..D-029, D-056, D-060, D-064, D-073).
 
-local CombatMath = require("../src/Shared/Util/CombatMath")
-local Inventory = require("../src/Shared/Util/Inventory")
-local PvpAntiCheat = require("../src/Shared/Util/PvpAntiCheat")
+local CombatMath = require("../src/Shared/Core/CombatMath")
+local Inventory = require("../src/Shared/Core/Inventory")
+local PvpAntiCheat = require("../src/Shared/Systems/PvpAntiCheat")
 local PvpConfig = require("../src/Shared/Config/Pvp")
-local PvpMatch = require("../src/Shared/Util/PvpMatch")
-local PvpQueue = require("../src/Shared/Util/PvpQueue")
-local Raid = require("../src/Shared/Util/Raid")
+local PvpMatch = require("../src/Shared/Core/PvpMatch")
+local PvpQueue = require("../src/Shared/Systems/PvpQueue")
+local Raid = require("../src/Shared/Core/Raid")
 local Types = require("../src/Shared/Contracts/Types")
 
 return function(t)

@@ -1,5 +1,5 @@
 --!strict
-local VisionMath = require("../src/Shared/Util/VisionMath")
+local VisionMath = require("../src/Shared/Core/VisionMath")
 local Vision = require("../src/Shared/Config/Vision")
 
 local function v(x: number, z: number)

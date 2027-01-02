@@ -4,7 +4,7 @@
 -- đặt chữ theo ngôn ngữ người chơi qua khóa chuỗi.
 --   * Bấm F ở xe: gửi RaidPanelOpen; server kiểm đứng gần xe rồi gửi SquadState(open = true), bảng mở.
 --   * Bảng vẽ theo bản tổ đội server gửi (SquadController) cộng số của chính mình tính từ túi đồ ở máy này
---     (Util/EntryRules: cấp cao nhất, giáp thân, giá trị). Server vẫn xét lại điều kiện khi vào trận.
+--     (Shared/Systems/EntryRules: cấp cao nhất, giáp thân, giá trị). Server vẫn xét lại điều kiện khi vào trận.
 --   * Nút trong bảng gửi Remote: SquadPick, SquadReady, NewRaid, InviteListOpen, SquadInvite, SquadGiveLead,
 --     SquadLeave. Danh sách mời mở đè lên cột Tổ đội.
 --   * Đi xa khỏi xe, chết, mở menu Roblox hay server báo đóng: bảng và danh sách mời đóng.
@@ -15,15 +15,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Places)
-local EntryRules = require(ReplicatedStorage.Shared.Util.EntryRules)
+local EntryRules = require(ReplicatedStorage.Shared.Systems.EntryRules)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
-local RaidPick = require(ReplicatedStorage.Shared.Util.RaidPick)
+local RaidPick = require(ReplicatedStorage.Shared.Systems.RaidPick)
 local SquadConfig = require(ReplicatedStorage.Shared.Config.Squad)
-local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local SquadPanel = require(ReplicatedStorage.Shared.View.SquadPanel)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
-local Travel = require(ReplicatedStorage.Shared.Util.Travel)
+local Travel = require(ReplicatedStorage.Shared.Core.Travel)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local RaidPanel = require(script.Parent.Parent.UI.RaidPanel)

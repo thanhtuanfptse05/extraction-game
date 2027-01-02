@@ -6,7 +6,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Raid = require(ReplicatedStorage.Shared.Util.Raid)
+local Raid = require(ReplicatedStorage.Shared.Core.Raid)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local T = require(script.Parent.UITheme)

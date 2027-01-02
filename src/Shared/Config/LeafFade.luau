@@ -1,5 +1,5 @@
 --!strict
--- Tán cây mờ đi khi nằm giữa camera và người chơi (Util/LeafFade, LeafFadeController). Mọi số TẠM, đơn vị stud.
+-- Tán cây mờ đi khi nằm giữa camera và người chơi (Shared/View/LeafFade, LeafFadeController). Mọi số TẠM, đơn vị stud.
 -- Khối tán của từng loại cây: đỉnh, bán kính ở đáy và ở đỉnh đo từ model. Cây không có ở đây thì không mờ.
 -- Đáy khối (`from`) cố ý thấp hơn đáy tán thật (thông 8, cây tròn 7,1 đến 8,5) và như nhau ở mọi cây: camera ở góc nhìn
 -- thường cao khoảng 6 stud, nên lại gần cây nào thì cây đó mờ (Tuán 26/12: thông tán cao phải mờ như cây tán tròn).

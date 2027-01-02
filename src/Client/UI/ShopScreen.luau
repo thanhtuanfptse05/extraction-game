@@ -3,7 +3,7 @@
 local Materials = require(script.Parent.MaterialsShop)
 local ScreenDim = require(script.Parent.ScreenDim)
 local T = require(script.Parent.UITheme)
-local Filter = require(game:GetService("ReplicatedStorage").Shared.Util.ShopFilter)
+local Filter = require(game:GetService("ReplicatedStorage").Shared.View.ShopFilter)
 local Input = game:GetService("UserInputService")
 local Screen = {}
 function Screen.create(request: (string, any?, number?) -> ())

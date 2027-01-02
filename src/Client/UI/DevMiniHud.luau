@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Shared
-local Schema = require(Shared.Config.DevSchema)
+local Schema = require(Shared.Core.DevSchema)
 local Text = require(Shared.Util.Text)
 
 local Bits = require(script.Parent.DevBits)

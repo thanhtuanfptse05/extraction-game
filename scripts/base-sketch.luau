@@ -5,7 +5,7 @@
 local fs = require("@lune/fs")
 
 local Base = require("../src/Shared/Config/Base")
-local BaseLayout = require("../src/Shared/Util/BaseLayout")
+local BaseLayout = require("../src/Shared/Systems/BaseLayout")
 local Strings = require("../src/Shared/Localization/Strings")
 
 local SCALE = 4 -- điểm ảnh mỗi stud

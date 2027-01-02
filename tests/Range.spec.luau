@@ -1,8 +1,8 @@
 --!strict
 -- Khu tập bắn ở căn cứ (GĐ2.7, D-089, D-214): trong hay ngoài khu, trúng đầu bia, băng tập tách khỏi khẩu thật.
 local Base = require("../src/Shared/Config/Base")
-local BaseLayout = require("../src/Shared/Util/BaseLayout")
-local Range = require("../src/Shared/Util/Range")
+local BaseLayout = require("../src/Shared/Systems/BaseLayout")
+local Range = require("../src/Shared/Systems/Range")
 
 return function(t)
 	t.test("trong khối: cả ba trục trong nửa kích thước; mặt khối tính là trong", function()

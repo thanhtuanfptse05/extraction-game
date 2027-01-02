@@ -1,6 +1,6 @@
 --!strict
-local AimView = require("../src/Shared/Util/AimView")
-local Crouch = require("../src/Shared/Util/Crouch")
+local AimView = require("../src/Shared/View/AimView")
+local Crouch = require("../src/Shared/Core/Crouch")
 local Movement = require("../src/Shared/Config/Movement")
 
 local function near(a: number, b: number): boolean

@@ -1,7 +1,7 @@
 --!strict
 -- Bản ghi tổ đội lưu ở MemoryStore (GĐ3.2): khóa số thành danh sách, đọc lại kiểm hình dạng.
-local Squad = require("../src/Shared/Util/Squad")
-local SquadCodec = require("../src/Shared/Util/SquadCodec")
+local Squad = require("../src/Shared/Systems/Squad")
+local SquadCodec = require("../src/Shared/Systems/SquadCodec")
 
 local A, B = 100, 200
 local EASY: Squad.Pick = { map = "map08", level = "easy", mode = "pve" }

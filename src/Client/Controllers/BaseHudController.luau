@@ -1,6 +1,6 @@
 --!strict
 -- Nhãn khu vực ở căn cứ (bản vẽ GĐ2.6 bảng 4a chú thích 1, bảng 4b ô 4): góc trên trái ghi "Căn cứ" và tên khu đang
--- đứng (khối có tag BaseZone, Util/BaseSites.zoneAt; docs/base-map.md), trong khu tập bắn ghi "Khu tập bắn · Bắn bia không tốn đạn" (thuộc tính InShootingRange do
+-- đứng (khối có tag BaseZone, Shared/Systems/BaseSites.zoneAt; docs/base-map.md), trong khu tập bắn ghi "Khu tập bắn · Bắn bia không tốn đạn" (thuộc tính InShootingRange do
 -- server đặt, GĐ2.7). Ngoài các khu chỉ còn "Căn cứ". Trong phòng riêng (thuộc tính RoomOwner khác 0) nhãn ẩn: luồng
 -- phòng riêng vẽ nhãn phòng ở cùng góc (bản vẽ 3b). Báo ngắn (UI/Toast) dời xuống ngay dưới nhãn.
 -- GĐ3.2: thẻ tổ đội (UI/SquadChip) đứng dưới nhãn, báo ngắn dưới thẻ.
@@ -9,8 +9,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local BaseSites = require(ReplicatedStorage.Shared.Util.BaseSites)
-local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local BaseSites = require(ReplicatedStorage.Shared.Systems.BaseSites)
+local SquadPanel = require(ReplicatedStorage.Shared.View.SquadPanel)
 local BaseHud = require(script.Parent.Parent.UI.BaseHud)
 local SquadChip = require(script.Parent.Parent.UI.SquadChip)
 local Toast = require(script.Parent.Parent.UI.Toast)

@@ -198,7 +198,7 @@ lib.TryOn.OnServerEvent:Connect(function(p, key)
 		local id = (s.selected - 1 + (if key == "Equals" then 1 else -1)) % 12 + 1
 		s.GT, s.MU = id, id
 	elseif full and key == "G" and game.PlaceId == 0 then
-		local weapons = require(game.ServerScriptService.Server.Services.WeaponService)
+		local weapons = require(game.ServerScriptService.Server.Core.WeaponService)
 		local id
 		for k, name in require(Storage.Shared.Config.Guns).byItem do
 			if name == "m4a1" then

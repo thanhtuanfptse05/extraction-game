@@ -12,7 +12,7 @@ local c = game.Players.LocalPlayer.Character
 local cam = workspace.CurrentCamera
 local rs = game:GetService("RunService")
 local sh = game.ReplicatedStorage.Shared
-local gm, gc, act = require(sh.Models.GunModels), require(sh.Models.GunClip), require(sh.Util.InputActions)
+local gm, gc, act = require(sh.Models.GunModels), require(sh.Models.GunClip), require(sh.View.InputActions)
 
 local function helmet()
 	return c.DesertPreview["MU" .. c:GetAttribute("DesertHelmet")].Than

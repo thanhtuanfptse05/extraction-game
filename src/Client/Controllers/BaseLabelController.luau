@@ -4,7 +4,7 @@
 -- (BillboardGui) theo ngôn ngữ người chơi và đổi chữ khi đổi ngôn ngữ.
 -- TẠM tới khi có bản vẽ: chữ trắng kiểu "chữ trên cảnh game" của bộ khung mẫu C (Kit/Label có viền), không khung nền.
 -- Tên khu treo cao, nhìn từ xa; tên NPC ngay trên đầu, chỉ hiện khi đứng gần.
--- Tên khu chồng nhau trên màn hình thì chỉ hiện biển gần hơn (Util/LabelDeclutter; chạy thử GĐ2 22/12: từ bãi xe
+-- Tên khu chồng nhau trên màn hình thì chỉ hiện biển gần hơn (Shared/View/LabelDeclutter; chạy thử GĐ2 22/12: từ bãi xe
 -- nhìn vào, tên các khu đè lên nhau).
 
 local CollectionService = game:GetService("CollectionService")
@@ -12,7 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
-local LabelDeclutter = require(ReplicatedStorage.Shared.Util.LabelDeclutter)
+local LabelDeclutter = require(ReplicatedStorage.Shared.View.LabelDeclutter)
 
 local Label = require(script.Parent.Parent.UI.Kit.Label)
 local Tokens = require(script.Parent.Parent.UI.Kit.Tokens)

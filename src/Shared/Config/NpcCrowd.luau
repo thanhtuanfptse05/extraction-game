@@ -1,12 +1,11 @@
 --!strict
 -- Người ngoại cảnh của căn cứ (phiếu docs/demos/GD4-npc-ngoai-canh.md, D-217): động tác đứng và dáng đi của N12 đến N41.
--- Chỗ đứng và tuyến đi: Data/NpcCrowdPlaces. Mọi số là TẠM. Cách đọc bảng động tác: Util/NpcIdle.
+-- Chỗ đứng và tuyến đi: Data/NpcCrowdPlaces. Mọi số là TẠM. Cách đọc bảng động tác: Shared/View/NpcIdle.
 -- Module dùng chung giữa Studio và Lune.
 
-local NpcIdle = require("../Util/NpcIdle")
-local NpcWalk = require("../Util/NpcWalk")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
-type Track = NpcIdle.Track
+type Track = ConfigTypes.NpcTrack
 
 local NpcCrowd = {}
 
@@ -79,8 +78,8 @@ NpcCrowd.idle = {
 } :: { [string]: { Track } }
 
 -- Dáng đi. Tay cầm đồ chỉ nhúc nhích nhẹ.
-local ADULT: NpcWalk.Gait = { swing = 27, arms = 5 }
-local CHILD: NpcWalk.Gait = { swing = 30, arms = 6 }
+local ADULT: ConfigTypes.NpcGait = { swing = 27, arms = 5 }
+local CHILD: ConfigTypes.NpcGait = { swing = 30, arms = 6 }
 NpcCrowd.gait = {
 	n16 = ADULT,
 	n24 = { swing = 25, arms = 3 },
@@ -95,7 +94,7 @@ NpcCrowd.gait = {
 	n39 = { swing = 24, arms = 4 },
 	n40 = { swing = 24, arms = 4 },
 	n41 = { swing = 24, arms = 4 },
-} :: { [string]: NpcWalk.Gait }
+} :: { [string]: ConfigTypes.NpcGait }
 
 -- Khớp giữ yên: gậy của bà cụ chống xuống đất; chĩa của nông dân chống đất khi đứng; tay bố giữ chân con.
 NpcCrowd.still = {
@@ -104,10 +103,5 @@ NpcCrowd.still = {
 	n32 = { TayT = true, TayP = true },
 	n33 = { TayT = true, TayP = true },
 } :: { [string]: { [string]: boolean } }
-
--- Mã của bảng động tác: bản đổi màu (n32b) dùng chung với bản gốc.
-function NpcCrowd.kind(id: string): string
-	return string.match(id, "^n%d+") :: string
-end
 
 return NpcCrowd

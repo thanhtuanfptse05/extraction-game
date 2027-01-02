@@ -9,7 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 
 local Button = require(script.Parent.Kit.Button)
 local InputMode = require(script.Parent.InputMode)

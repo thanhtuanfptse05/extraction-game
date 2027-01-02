@@ -1,12 +1,11 @@
 --!strict
--- Hàng rào kiến trúc (docs/kien-truc.md mục 5, phiếu GĐ0.7): bốn lớp phụ thuộc một chiều, máu chỉ ghi ở một cửa,
--- tệp dữ liệu không có hàm, luật thuần không dùng engine. Vi phạm có từ trước nằm ở tools/kien-truc/nen.luau và chỉ
--- được ngắn lại; vi phạm MỚI làm test này đỏ. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`.
+-- Hàng rào kiến trúc (docs/kien-truc.md mục 5, phiếu GĐ0.7): bốn lớp phụ thuộc một chiều, máu và hồ sơ chỉ ghi ở
+-- một cửa, lớp khác không gọi hàm của tệp dữ liệu, luật thuần không dùng engine, hệ thống vệ tinh không gọi thẳng
+-- nhau. Mọi mục phải bằng 0: vi phạm làm test này đỏ. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`.
 local fs = require("@lune/fs")
 
 local Lib = require("../tools/kien-truc/lib")
 local Lop = require("../tools/kien-truc/lop")
-local Nen = require("../tools/kien-truc/nen")
 
 local function show(list: { string }): string
 	local head = table.move(list, 1, math.min(#list, 10), 1, {})
@@ -53,9 +52,13 @@ return function(t)
 		t.eq(Lib.layerOf("src/Shared/Localization/Format.luau"), "util")
 		t.eq(Lib.layerOf("src/Client/UI/BagScreen.luau"), "view")
 		t.eq(Lib.layerOf("src/Client/Main.client.luau"), "entry")
-		t.eq(Lib.layerOf("src/Server/Services/TransactionService.luau"), "core")
-		t.eq(Lib.layerOf("src/Server/Services/QuestService.luau"), "systems")
-		t.eq(Lib.layerOf("src/Server/Services/GearVisualService.luau"), "view")
+		t.eq(Lib.layerOf("src/Server/Core/TransactionService.luau"), "core")
+		t.eq(Lib.layerOf("src/Server/Systems/QuestService.luau"), "systems")
+		t.eq(Lib.layerOf("src/Server/Presentation/GearVisualService.luau"), "view")
+		t.eq(Lib.layerOf("src/Shared/Core/Inventory.luau"), "core")
+		t.eq(Lib.layerOf("src/Shared/Systems/Quests.luau"), "systems")
+		t.eq(Lib.layerOf("src/Shared/View/BagView.luau"), "view")
+		t.eq(Lib.layerOf("src/Shared/Util/Log.luau"), "util")
 		t.eq(Lib.layerOf("src/Nowhere/X.luau"), nil)
 	end)
 
@@ -73,10 +76,11 @@ return function(t)
 	end)
 
 	t.test("lần được tệp đích của mọi kiểu require đang dùng", function()
-		local file = "src/Server/Services/QuestService.luau"
+		local file = "src/Server/Systems/QuestService.luau"
 		local code =
 			'local ReplicatedStorage = game:GetService("ReplicatedStorage")\nlocal Shared = ReplicatedStorage:WaitForChild("Shared")\n'
-		t.eq(Lib.resolve("script.Parent.DataService", file, code), "src/Server/Services/DataService.luau")
+		t.eq(Lib.resolve("script.Parent.Parent.Core.DataService", file, code), "src/Server/Core/DataService.luau")
+		t.eq(Lib.resolve("script.Parent.QuestRaidService", file, code), "src/Server/Systems/QuestRaidService.luau")
 		t.eq(Lib.resolve("ReplicatedStorage.Shared.Util.Log", file, code), "src/Shared/Util/Log.luau")
 		t.eq(Lib.resolve("Shared.Config.Combat", file, code), "src/Shared/Config/Combat.luau")
 		t.eq(
@@ -84,11 +88,42 @@ return function(t)
 			"src/Shared/Contracts/Types.luau"
 		)
 		t.eq(
-			Lib.resolve('"../Contracts/Types"', "src/Shared/Util/Inventory.luau", ""),
+			Lib.resolve('"../Contracts/Types"', "src/Shared/Core/Inventory.luau", ""),
 			"src/Shared/Contracts/Types.luau"
 		)
 		t.eq(Lib.resolve("script.Parent.KhongCo", file, code), nil)
 	end)
+
+	t.test(
+		"nhận ra dòng gán thẳng vào hồ sơ, bỏ qua dòng nằm trong giao dịch hoặc cửa hồ sơ",
+		function()
+			t.eq(Lib.writesProfile("local function f(data)\n\tdata.settings = clean\nend\n"), true)
+			t.eq(Lib.writesProfile("local function f(data)\n\tdata.room.level += 1\nend\n"), true)
+			t.eq(Lib.writesProfile("local function f(data)\n\tdata.chests[uid] = {}\nend\n"), true)
+			t.eq(
+				Lib.writesProfile("local function f(data)\n\tif data.money == 0 then\n\t\treturn\n\tend\nend\n"),
+				false
+			)
+			t.eq(
+				Lib.writesProfile(
+					"local ok = TransactionService.run(player, reason, {}, function(tx)\n\tdata.money -= cost\n\treturn true\nend, data)\n"
+				),
+				false
+			)
+			t.eq(
+				Lib.writesProfile(
+					"TransactionService.run(\n\tplayer,\n\treason,\n\tfunction(tx)\n\t\tif ok then\n\t\t\tdata.money -= cost\n\t\tend\n\tend\n)\n"
+				),
+				false
+			)
+			t.eq(
+				Lib.writesProfile(
+					'DataService.update(player, "settings", function(profile)\n\tprofile.settings = clean\nend)\n'
+				),
+				false
+			)
+		end
+	)
 
 	t.test("bảng xếp lớp không còn tên tệp đã xóa hay đổi tên", function()
 		local missing: { string } = {}
@@ -102,8 +137,68 @@ return function(t)
 				table.insert(missing, path)
 			end
 		end
+		for _, paths in Lop.gates :: { [string]: { string } } do
+			for _, path in paths do
+				if not fs.isFile(path) then
+					table.insert(missing, path)
+				end
+			end
+		end
+		for _, paths in Lop.features :: { [string]: { string } } do
+			for _, path in paths do
+				if not fs.isFile(path) then
+					table.insert(missing, path)
+				end
+			end
+		end
 		t.ok(#missing == 0, `tools/kien-truc/lop.luau ghi tệp không tồn tại:{show(missing)}`)
 	end)
+
+	t.test("máy dò hàm của tệp dữ liệu: thấy hàm đưa ra ngoài và tên biến của module", function()
+		local data = table.concat({
+			"local Keys = {}",
+			"local function build(x) return x end",
+			"function Keys.inputFor(action) return build(action) end",
+			"Keys.other = function(a) return a end",
+			"return Keys",
+		}, "\n")
+		local names = Lib.exportedFunctions(data)
+		table.sort(names)
+		t.eq(table.concat(names, ","), "inputFor,other")
+		local user = table.concat({
+			"local Keys = require(ReplicatedStorage.Shared.Config.Keys)",
+			'local byId = require("../Data/Items").byId',
+			'local Both = if script then require(script.Parent.A) else require("./A")',
+		}, "\n")
+		local got: { string } = {}
+		for _, alias in Lib.requireAliases(user) do
+			table.insert(got, alias.name)
+		end
+		t.eq(table.concat(got, ","), "Keys,Both,Both")
+	end)
+
+	t.test(
+		"nhóm tính năng: chỉ gồm tệp của lớp Hệ thống phía server, mỗi tệp một nhóm",
+		function()
+			local seen: { [string]: string } = {}
+			local wrong: { string } = {}
+			for name, paths in Lop.features :: { [string]: { string } } do
+				t.ok(#paths >= 2, `nhóm {name} phải có từ hai tệp`)
+				for _, path in paths do
+					if string.sub(path, 1, #"src/Server/Systems/") ~= "src/Server/Systems/" then
+						table.insert(wrong, `{path} (nhóm {name}) không nằm trong src/Server/Systems`)
+					elseif seen[path] then
+						table.insert(wrong, `{path} nằm ở hai nhóm: {seen[path]} và {name}`)
+					end
+					seen[path] = name
+				end
+			end
+			t.ok(#wrong == 0, show(wrong))
+			t.ok(Lib.sameFeature("src/Server/Systems/QuestRaidService.luau", "src/Server/Systems/QuestService.luau"))
+			t.ok(not Lib.sameFeature("src/Server/Systems/ShopService.luau", "src/Server/Systems/QuestService.luau"))
+			t.ok(not Lib.sameFeature("src/Server/Systems/ShopService.luau", "src/Server/Systems/StashService.luau"))
+		end
+	)
 
 	local scan = Lib.scan("src")
 
@@ -123,24 +218,20 @@ return function(t)
 		)
 	end)
 
+	-- Danh sách nền đã xóa khi xong đợt 7 của phiếu GĐ0.7: từ nay mọi mục phải bằng 0, không còn chỗ ghi nợ.
 	local checks: { { string | { string } } } = {
-		{ "requires", "lớp dưới gọi lớp trên", scan.requires, Nen.requires },
-		{ "healthWriters", "ghi thẳng máu ngoài đường ống", scan.healthWriters, Nen.healthWriters },
-		{ "dataFunctions", "tệp dữ liệu có hàm", scan.dataFunctions, Nen.dataFunctions },
-		{ "engineInPure", "luật thuần dùng engine", scan.engineInPure, Nen.engineInPure },
-		{ "systemsCross", "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross, Nen.systemsCross },
+		{ "lớp dưới gọi lớp trên", scan.requires },
+		{ "ghi thẳng máu ngoài đường ống", scan.healthWriters },
+		{ "ghi thẳng hồ sơ ngoài giao dịch và DataService.update", scan.profileWriters },
+		{ "hàm của tệp dữ liệu bị lớp trên gọi", scan.dataFunctions },
+		{ "luật thuần dùng engine", scan.engineInPure },
+		{ "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross },
 	}
 	for _, check in checks do
-		local name = check[2] :: string
-		local added, gone = Lib.diff(check[3] :: { string }, check[4] :: { string })
-		t.test(`không có vi phạm mới: {name}`, function()
-			t.ok(#added == 0, `vi phạm mới, sửa code (không thêm vào danh sách nền):{show(added)}`)
-		end)
-		t.test(`danh sách nền không còn dòng đã sửa xong: {name}`, function()
-			t.ok(
-				#gone == 0,
-				`đã hết vi phạm, chạy "lune run tools/kien-truc/kiem-toan ghi-nen" để bỏ dòng:{show(gone)}`
-			)
+		local name = check[1] :: string
+		local found = check[2] :: { string }
+		t.test(`không có vi phạm: {name}`, function()
+			t.ok(#found == 0, `vi phạm kiến trúc, sửa code:{show(found)}`)
 		end)
 	end
 end

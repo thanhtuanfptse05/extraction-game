@@ -38,7 +38,7 @@ Hai luật riêng của Roblox đứng trên cả bốn lớp:
 - **Server quyết định.** Lõi và Hệ thống chỉ chạy thật trên server. Client chỉ gửi lệnh và hiển thị (SYSTEMS-R01, R02).
 - **Client được đoán trước, không được quyết.** Di chuyển, ngắm, giật súng cần phản hồi tức thì nên client được tính trước, nhưng phải gọi đúng hàm thuần trong `Shared/Core` mà server cũng dùng, và kết quả của server thắng.
 
-**Bài kiểm tra không màn hình:** xóa `src/Client` và `src/Server/Presentation` thì `Shared/Core`, `Server/Core` vẫn phải nạp được, và một trận đầy đủ (vào trận, nhặt đồ, trúng đạn, gục, rút) chạy được bằng test Lune.
+**Bài kiểm tra không màn hình:** xóa `src/Client` và `src/Server/Presentation` thì `Shared/Core`, `Server/Core` vẫn phải nạp được, và một trận đầy đủ (vào trận, nhặt đồ, trúng đạn, gục, được cứu, rút) chạy được bằng test Lune. Bài đó là `tests/HeadlessRaid.spec.luau`: nó chỉ dùng module của lớp Dữ liệu và Lõi, và tự kiểm cả chuỗi `require` của mình không chạm lớp trên. Phần `Server/Core` cần engine nên chưa nạp được ngoài Roblox; bài này phủ phần luật thuần mà các service đó gọi.
 
 ## 2. Năm nguyên lý
 
@@ -72,7 +72,7 @@ Hai luật riêng của Roblox đứng trên cả bốn lớp:
 | Đồ đặt trong phòng | `Data/RoomObjects` | `Types.RoomObjectDef` | |
 | Lệnh mạng | `Contracts/Remotes` (121 Remote) | kiểu tham số từng Remote | |
 
-Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm trong 12 tệp dữ liệu sang lớp 2 và chuyển kiểu mà 18 tệp `Config` đang lấy từ module luật về `Contracts/Types`, để lớp 1 chỉ còn bảng và không gọi ai.
+Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTypes` (mây, đèn, cách đeo đồ, thể lực, dáng NPC, trạng thái xấu) và `Contracts/MapTypes` (bố cục map); không bảng nào trong `Config` còn require lên module luật. Tệp dữ liệu không đưa ra hàm cho lớp khác gọi: phần tra cứu nằm ở lớp trên (`Core/AttachmentParts`, `Core/PvpMatch`, `Systems/Progression.xpNeeded`, `View/KeyHint`, `View/NpcIdle`, `Util/IdCheck`), tệp dữ liệu đưa ra bảng đã dựng sẵn (`AttachmentItems.parts`, `ShopItems.idByCode`). Hàm `local` chỉ dùng để dựng bảng lúc nạp thì được ở lại (`LootTables`, `Strings`, `Items`, `NpcCrowd`, tệp sinh `Map08NewSites`). Máy kiểm đếm đúng trường hợp bị cấm: hàm của tệp dữ liệu mà tệp ở lớp khác gọi.
 
 ### 3.3. Đường ống
 
@@ -80,44 +80,112 @@ Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm
 |---|---|---|---|---|---|
 | **Đồ và tiền** | chuyển, nhặt, vứt, dùng, mua, bán, chế, trao đổi, chết | đủ chỗ, đủ tiền, đúng trạng thái | giá theo độ tin cậy, thuế (khi có) | ghi túi, rương, ví, soát không mất không nhân đôi, phát `onCommit` | **Có:** `TransactionService.run`. Mọi chỗ đổi tiền đã nằm trong giao dịch. |
 | **Sát thương** | một đòn trúng | còn sống, được phép đánh, không đang lăn | vùng trúng, cấp đạn so cấp giáp, cự ly, trúng đầu | trừ máu và độ bền giáp, phát `onHit`, `onDamaged`, `onKilled` | **Có:** `CombatService.strike` và `damage`. |
-| **Máu và chỉ số sống** | hồi máu, đặt máu, đói, khát, thể lực | còn sống, không vượt trần | hệ số từ trạng thái, thuốc, giường | ghi chỉ số, phát tin | **Thiếu:** `humanoid.Health` bị ghi thẳng ở 7 service. Phải gom về một cửa. |
-| **Trạng thái và hiệu ứng** | gắn, gỡ một nhãn (chảy máu, gãy xương, choáng, đau, thuốc tăng lực, mệt) | luật leo mức, luật chồng | thời hạn, căn cứ tạm dừng | ghi danh sách nhãn, phát tin | **Một phần:** luật thuần có trong `Status`, `ConsumableBuffs`; chưa có cửa chung và chưa phát tin chung. |
-| **Hồ sơ người chơi** | cộng kinh nghiệm, tiến độ nhiệm vụ, bậc phòng, cài đặt | đúng điều kiện | hệ số thưởng | ghi hồ sơ, phát tin | **Thiếu:** `QuestService`, `RoomService`, `MedicalService`, `SettingsService` ghi thẳng vào hồ sơ. |
+| **Máu và chỉ số sống** | hồi máu, đặt máu, đổi máu tối đa, đặt lại lúc xuất hiện | số hợp lệ, không hồi cho nhân vật đã hết máu | chưa có luật nào (thêm bằng `Pipeline.addModifier(HealthService.pipeline, ...)`) | ghi `Humanoid.Health`, `MaxHealth`, phát `HealthChanged` | **Có (máu):** `HealthService.set`, `heal`, `setMax`, `reset`. Không tệp nào khác ghi thẳng máu (máy kiểm chặn). Đói, khát, thể lực còn đi riêng ở `SurvivalService`. |
+| **Trạng thái và hiệu ứng** | gắn, gỡ một nhãn (chảy máu, gãy xương, choáng, đau, thuốc tăng lực, mệt) | luật leo mức, luật chồng | thời hạn, căn cứ tạm dừng | ghi danh sách nhãn, phát tin | **Một phần:** luật thuần có trong `Status`, `ConsumableBuffs`; đã phát `StatusChanged`, `BuffChanged`; chưa có cửa chung. |
+| **Hồ sơ người chơi** | bậc phòng, cài đặt, giá treo, khay chờ, hoàn tác tiến độ | hồ sơ đang mở | chưa có luật nào | gọi hàm sửa, phát `ProfileChanged` | **Có:** `DataService.update`. Đồ và tiền vẫn đi qua `TransactionService.run`. Máy kiểm chặn dòng gán thẳng `data.x = ...` ngoài hai cửa này. |
 
 ### 3.4. Trạng thái loại trừ và trạng thái cộng dồn
 
 **FSM (mỗi lúc đúng một trạng thái):**
 
-| FSM | Trạng thái | Hiện trạng |
-|---|---|---|
-| Vòng đời người chơi trong trận | `up`, `down`, `dead`, `out` | Có trong `Util/Downed`, chuyển theo luật D-101 |
-| Việc đang làm | rảnh, `open`, `use` (và sửa, cứu, soi súng) | Có trong `ActionService`, ghi bằng thuộc tính `Busy` |
-| Vòng đời trận | chờ vào, đang chơi, đang rút, kết thúc (`extracted`, `dead`) | Rải trong `RaidService`, `RaidTicketService`, chưa thành một máy |
-| Mức báo động của địch | `idle`, `suspicious`, `alerted` | Có trong `Util/EnemyTactics` |
-| Trận PvP, hàng chờ, bàn trao đổi, phiên phòng riêng | theo từng tính năng | Có, mỗi nơi một kiểu viết |
+| FSM | Trạng thái | Bảng mũi tên | Nơi đổi trạng thái |
+|---|---|---|---|
+| Vòng đời người chơi trong trận | `up`, `down`, `dead`, `out` | `Core/States.life` | Hàm `move` trong `Shared/Core/Downed` (luật D-101, D-102). `DownService` phát `StateChanged` |
+| Trận của một người chơi | `in_raid`, `extracted`, `dead` | `Core/States.raid` | `RaidService.finish`: kết thúc đúng một lần |
+| Việc đang làm | `idle`, `busy` (loại việc đi kèm trong bản tin) | `Core/States.action` | `ActionService`: việc mới tới thì việc cũ về rảnh trước |
+| Chế độ AI của địch | `idle`, `investigate`, `combat`, `return` | `Systems/EnemyTactics.modes` | Hàm `setMode` trong `EnemyService`. Dấu trên đầu (`idle`, `suspicious`, `alerted`) suy ra từ chế độ, không phải máy riêng |
+| Trận PvP, hàng chờ, bàn trao đổi, phiên phòng riêng | theo từng tính năng | chưa có | Mỗi nơi một kiểu viết, chưa chuyển sang khung chung |
 
-Việc của đợt tái cấu trúc: các máy trên dùng chung một khung `Core/Fsm` có bảng mũi tên cho phép, để chuyển sai là lỗi thấy ngay.
+Khung chung là `Shared/Core/Fsm`. Nơi giữ trạng thái trong trường riêng của mình (ví dụ `member.state`) xét lần chuyển bằng `Fsm.change(bảng, từ, tới)`: có mũi tên thì nhận bản ghi thay đổi rồi mới ghi, không có thì bị từ chối kèm lý do. Thêm một trạng thái hay một mũi tên là sửa bảng, không thêm phép gán ở nơi khác. Bốn máy trên phát `StateChanged` lên bus mỗi lần đổi.
 
 **Nhãn và hệ số (cộng dồn được):** trạng thái xấu, thuốc tăng lực và mệt, bậc cân nặng, giáp nặng, phụ kiện súng, tư thế (cúi, ngắm), kỹ năng đã học, bậc phòng. Hiện mỗi chỉ số tự nhân chuỗi hệ số riêng (tốc độ chạy nằm trong `MovementController`). Việc của đợt tái cấu trúc: một hàm `Core/Modifiers` duy nhất theo công thức ở mục 2, client và server cùng gọi.
 
 ### 3.5. Danh mục sự kiện lõi
 
-Đã có dưới dạng hàm đăng ký riêng của từng service. Đợt tái cấu trúc chuyển chúng lên một bus chung, giữ nguyên dữ liệu kèm theo:
+Bus chung của server là `Server/Core/Events`. Có hai cách nối:
 
-| Sự kiện | Dữ liệu | Ai đang nghe (đếm trên `main`) |
-|---|---|---|
-| `TransactionCommitted` (nay `TransactionService.onCommit`) | người chơi, lý do, món đổi, tiền đổi | túi đồ, hộp thư, vòng trận, phòng riêng |
-| `InventoryChanged` (nay `InventoryService.onChanged`) | người chơi | chế tạo, hình trang bị, tai nghe, hình súng cầm, trạm y tế, phòng riêng, súng |
-| `PlayerLeaving` (nay `InventoryService.onLeaving`) | người chơi | vòng trận |
-| `Hit` (nay `CombatService.onHit`) | `Types.HitInfo` | trạng thái xấu, phản hồi trúng đạn |
-| `Damaged`, `Killed` (nay `CombatService.onDamaged`, `onKilled`) | đích, sát thương, nguồn | địch, bia tập, soi súng, kinh nghiệm, nhiệm vụ, vòng trận, trạng thái xấu |
-| `Shot` (nay `WeaponService.onShot`) | người bắn, súng | địch nghe tiếng, phản hồi trúng đạn |
-| `RaidStarted` (nay `MapService.onRaid`) | map, mức khó | địch, bia tập |
-| `TicketArrived` (nay `RaidTicketService.onTicket`) | vé vào trận | gục và cứu, vòng trận, kho tổ đội |
+- **Sự kiện** (`Events.on`, `Events.emit`): lõi báo một việc đã xảy ra rồi đi tiếp. Mỗi người nghe chạy trong luồng riêng.
+- **Bước nối** (`Events.onStep`, `Events.step`): lõi chạy một bước và chờ mọi người nghe xong rồi mới đi tiếp, theo thứ tự đăng ký (thứ tự `Init`, tức theo tên module). Người nghe lỗi thì ghi log, lõi đi tiếp. Dùng khi phần việc của tính năng phải xong trước bước kế của lõi, ví dụ chốt nhiệm vụ trước khi ghi hồ sơ cuối trận.
 
-Hai chỗ đang đi ngược chiều: `RaidService` (lõi) gọi thẳng `QuestService.onRaidExtract`, `onRaidDeath` và `ProgressionService`. Sau tái cấu trúc, vòng trận chỉ phát `RaidExtracted`, `RaidDeath`; nhiệm vụ và kinh nghiệm tự nghe.
+Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`...) vẫn dùng được; chúng nay chỉ là tên gọi khác của `Events.on` với đúng sự kiện bên dưới.
 
-Sự kiện mới cần thêm: `VitalsChanged`, `StatusChanged`, `ProfileChanged`, `StateChanged` (cho mọi FSM).
+**Sự kiện**
+
+| Sự kiện | Dữ liệu | Ai phát | Hàm đăng ký cũ |
+|---|---|---|---|
+| `StateChanged` | `machine` (`Life`, `Raid`, `Action`, `EnemyMode`), `subject` (người chơi hoặc model địch), `from`, `to`, `at`; riêng `Action` thêm `kind` | `DownService`, `RaidService`, `ActionService`, `EnemyService` | (mới, chưa ai nghe) |
+| `TransactionCompleted` | `player`, `entry` | `TransactionService` | `onCommit` |
+| `InventoryChanged` | `player` | `InventoryService` | `onChanged` |
+| `Hit` | `Types.HitInfo` | `CombatService` | `onHit` |
+| `Damaged` | `target`, `amount`, `source` | `CombatService` | `onDamaged` |
+| `Killed` | `target`, `source` | `CombatService` | `onKilled` |
+| `Rolled` | `player` | `CombatService` | `onRoll` |
+| `CharacterSetup` | `character` | `CombatService` | `onSetup` |
+| `Shot` | `position`, `shooter`, `noise` | `WeaponService` | `onShot` |
+| `HeldChanged` | `player` | `WeaponService` | `onHeldChanged` |
+| `RaidBuilt` | `plan`, `folder` | `MapService` | `onRaid` |
+| `TicketChanged` | `player`, `ticket` | `RaidTicketService` | `onTicket` |
+| `PvpKillScored` | `killer`, `victim`, `xp` | `RaidService` | `onPvpKill` |
+| `ActionCancelRequested` | `player` | `ActionService` | `onCancelRequest` |
+| `HealthChanged` | `humanoid`, `model`, `kind`, `reason`, `before`, `after`, `max` | `HealthService` | |
+| `ProfileChanged` | `player`, `reason` | `DataService` | |
+| `StatusChanged` | `player`, `ids`, `stunLeft` | `StatusService` | |
+| `BuffChanged` | `player`, `reason` | `ConsumableBuffService` | |
+
+**Bước nối**
+
+| Bước | Dữ liệu | Ai chạy | Ai nghe, làm gì |
+|---|---|---|---|
+| `MatchStarted` | `matchId` | `RaidService`, khi dựng ván mới | `DayNightService`: đặt lại giờ |
+| `RaidJoined` | `player`, `raidId` | `RaidService`, trước khi hồ sơ lưu cờ trong trận | `ProgressionRaidService`: đặt lại kinh nghiệm của trận. `ReliefService`: chụp túi đồ làm mốc |
+| `RaidOutcome` | `player`, `outcome`, `startTotals`, `totals`, `mapId` | `RaidService`, trước khi ghi hết trận | `QuestRaidService`: chốt nhiệm vụ |
+| `RaidSettling` | `player`, `outcome`, `raidId`, `seconds`, `inventory` | `RaidService`, trước khi ghi túi đồ | `ReliefService`: chấm trận vào lịch sử cứu trợ |
+| `RaidSummary` | `player`, `outcome`, `summary` (người nghe được điền `summary.xp`) | `RaidService`, trước khi gửi màn tổng kết | `ProgressionRaidService`: cộng kinh nghiệm rút, điền `xp` |
+| `PvpLoss` | `matchId`, `victimId`, `killerId`, `stacks` | `RaidService`, khi một người chơi mất đồ vì người chơi khác | `PvpAntiCheatService`: ghi sổ hoàn đồ |
+| `PvpKill` | `killer`, `victim`, `xp` | `RaidService` | `ProgressionRaidService`: cộng kinh nghiệm |
+| `InventoryRecover` | `player`, `data`, `inventory` | `InventoryService`, lúc nạp túi đồ | `RecoveryService`: trả đồ kẹt ở khay giao dịch, khay bán hàng |
+| `InventoryLoaded` | `player`, `data`, `inventory` | `InventoryService`, sau bước trên | `ReliefService`: xét và gửi gói cứu trợ |
+| `InventoryLeaving` | `player`, `inventory` | `InventoryService`, khi người chơi rời, trước khi gỡ túi đồ | `RaidService`: hòm xác PvP (qua `onLeaving`) |
+| `Explosion` | `position`, `source`, `radius` | `ThrowableService` | `EnemyService`: địch nghe tiếng. `CombatFeedbackService`: tiếng nổ |
+| `BaseAction` | `player`, `action` | `ShopService`, `StashService` | `QuestService`: ghi tiến độ nhiệm vụ |
+| `XpReward` | `player`, `amount` | `StarterService` | `ProgressionService`: cộng kinh nghiệm |
+| `ProgressChanged` | `player` | `QuestService` | `ProgressionService`: gửi lại màn tiến độ |
+| `QuestsChanged` | `player` | `StarterService` | `QuestService`: gửi lại sổ nhiệm vụ |
+
+Ngoài bus còn ba chỗ lõi giữ giao diện để tính năng nối vào mà không cần biết nhau:
+
+- `Core/StationHost`: các trạm ở căn cứ hỏi "người chơi có đang dùng được trạm của mình không, trạm ở đâu" và báo trạm đổi. `RoomService` là bên cung cấp.
+- `Core/HazardService`: vùng khói, lửa, lựu đạn sắp nổ. Đồ ném ghi, AI địch đọc.
+- `ContainerService.watchMoves`: tính năng theo dõi một lần chuyển đồ (trước và sau giao dịch). Cứu trợ dùng để đếm món đã chuyển ra ngoài.
+
+### 3.6. Nhóm tính năng của lớp Hệ thống
+
+Một tính năng có thể chia ra nhiều tệp. Các tệp cùng nhóm được gọi thẳng nhau; khác nhóm thì đi qua lõi (sự kiện, bước nối, giao diện ở mục 3.5). Máy kiểm đọc nhóm ở `tools/kien-truc/lop.luau`, mục `features`:
+
+| Nhóm | Tệp |
+|---|---|
+| AI địch | `EnemyService`, `MonsterBrain`, `MonsterRig` |
+| Kinh nghiệm | `ProgressionService`, `ProgressionRaidService` |
+| Nhiệm vụ | `QuestService`, `QuestRaidService` |
+| Lập đội và vào trận | `SquadService`, `SquadStoreService`, `PvpQueueService`, `RaidGateService` |
+| Menu DEV | `DevConfigService`, `DevEconomyService`, `GunTuningService` |
+
+Thêm tệp vào một nhóm chỉ khi nó là một phần của chính tính năng đó.
+
+### 3.7. Module thêm vào Lõi trong đợt GĐ0.7
+
+Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật chơi mới; chúng gom việc đã có về một chỗ.
+
+| Module | Việc |
+|---|---|
+| `Shared/Core/EventBus`, `Pipeline`, `Modifiers`, `Fsm` | Khung lõi của đợt 1 |
+| `Shared/Core/States` | Bảng mũi tên của vòng đời người chơi, trận, việc đang làm |
+| `Shared/Core/Firing`, `ImpactMaterial` | Phần luật bắn và chất liệu trúng đạn tách khỏi module của lớp trên |
+| `Shared/Core/AttachmentParts` | Tra phụ kiện của một khẩu súng (trước là hàm trong tệp dữ liệu) |
+| `Shared/Core/PvpMatch`, `Trash`, `DevSchema` | Chuyển về từ `Systems` và `Config` vì lõi dùng chúng |
+| `Server/Core/Events` | Bus sự kiện và bước nối của server |
+| `Server/Core/HealthService` | Cửa duy nhất ghi máu |
+| `Server/Core/HazardService`, `StationHost` | Hai giao diện lõi giữ để tính năng nối vào (mục 3.5) |
 
 ## 4. Luật làm việc cho AI
 
@@ -128,14 +196,14 @@ Sự kiện mới cần thêm: `VitalsChanged`, `StatusChanged`, `ProfileChanged
 
 ## 5. Kiểm toán
 
-Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`):
+Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`; xem bằng tay: `lune run tools/kien-truc/kiem-toan`, còn mục khác 0 thì lệnh thoát mã 1). Mọi mục phải bằng 0, không có danh sách ghi nợ:
 
 - Không tệp nào ở lớp dưới `require` tệp ở lớp trên. Lớp Dữ liệu chỉ gọi Dữ liệu. Đồ nghề (`Util`) chỉ gọi đồ nghề và Dữ liệu.
 - `humanoid.Health` chỉ được ghi trong tệp của đường ống máu. (Ví tiền và túi đồ đã có `TransactionService` tự soát; kiểm ghi thẳng hồ sơ thêm ở đợt 3.)
-- Tệp ở lớp Dữ liệu không có hàm.
+- Tệp ở lớp khác không gọi hàm của tệp ở lớp Dữ liệu. Tệp dữ liệu đưa ra bảng; hàm `local` để dựng bảng lúc nạp thì được.
 - Luật thuần dùng chung (lớp Lõi và Hệ thống trong `src/Shared`) không dùng `game`, `workspace`, `Instance`, trừ các module nối engine ghi tên trong danh sách `engine` của `tools/kien-truc/lop.luau`.
 - Service hệ thống vệ tinh không gọi thẳng service hệ thống khác.
 
-Tệp nào thuộc lớp nào ghi ở `tools/kien-truc/lop.luau`. Chỗ phá luật có từ trước ghi ở `tools/kien-truc/nen.luau`; danh sách đó chỉ được ngắn lại và phải trống khi xong đợt 7. Xem hiện trạng: `lune run tools/kien-truc/kiem-toan chi-tiet`.
+Lớp của một tệp tính theo thư mục nó nằm (bảng ở mục 1; máy đọc ở `tools/kien-truc/lop.luau`). Tài liệu viết trước 02/01/2027 còn ghi đường dẫn cũ `Shared/Util/X` và `Server/Services/X`; chỗ mới của từng module tra ở `tools/kien-truc/bang-chuyen.luau`. Chỗ phá luật có từ trước ghi ở `tools/kien-truc/nen.luau`; danh sách đó chỉ được ngắn lại và phải trống khi xong đợt 7. Xem hiện trạng: `lune run tools/kien-truc/kiem-toan chi-tiet`.
 
 Người kiểm sau mỗi 3 đến 5 tính năng: có đoạn luật nào bị chép ở hai nơi không, có chỉ số cộng dồn nào không tính lại từ gốc không.

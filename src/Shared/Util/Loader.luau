@@ -1,6 +1,7 @@
 --!strict
--- Nạp mọi ModuleScript trong một thư mục (Services hoặc Controllers).
+-- Nạp mọi ModuleScript trong một hay nhiều thư mục (các thư mục lớp của server, hoặc Controllers của client).
 -- Muốn thêm Service/Controller mới: chỉ cần đặt file vào đúng thư mục, không sửa file nào khác.
+-- Thứ tự nạp theo tên module, không theo thư mục: chuyển một module sang thư mục lớp khác không đổi thứ tự chạy.
 --
 -- Mỗi module trả về một bảng, có thể có:
 --   Places      : danh sách place được chạy, ví dụ { "raid" } (phiếu GĐ0.5, docs/places.md).
@@ -25,27 +26,33 @@ type Entry = {
 
 local Loader = {}
 
-local function collect(folder: Instance): { ModuleScript }
+local function collect(folders: { Instance }): { ModuleScript }
 	local found: { ModuleScript } = {}
-	for _, child in folder:GetDescendants() do
-		if child:IsA("ModuleScript") then
-			table.insert(found, child)
+	for _, folder in folders do
+		for _, child in folder:GetDescendants() do
+			if child:IsA("ModuleScript") then
+				table.insert(found, child)
+			end
 		end
 	end
 	table.sort(found, function(a: ModuleScript, b: ModuleScript): boolean
+		if a.Name ~= b.Name then
+			return a.Name < b.Name
+		end
 		return a:GetFullName() < b:GetFullName()
 	end)
 	return found
 end
 
--- Nạp và khởi động các module trong folder.
--- role: vai của place đang chạy (Util/Place). Có thì chỉ chạy module hợp vai; nil thì chạy hết.
+-- Nạp và khởi động các module trong một thư mục hoặc một danh sách thư mục.
+-- role: vai của place đang chạy (Core/Place). Có thì chỉ chạy module hợp vai; nil thì chạy hết.
 -- Trả về số module chạy được.
-function Loader.run(folder: Instance, role: PlaceRole.Role?): number
+function Loader.run(folder: Instance | { Instance }, role: PlaceRole.Role?): number
 	local entries: { Entry } = {}
 	local skipped: { string } = {}
+	local folders: { Instance } = if typeof(folder) == "Instance" then { folder } else folder
 
-	for _, moduleScript in collect(folder) do
+	for _, moduleScript in collect(folders) do
 		local ok, result = pcall(require, moduleScript)
 		if not ok then
 			Log.error(`Không nạp được {moduleScript.Name}: {result}`)

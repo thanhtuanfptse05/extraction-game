@@ -1,7 +1,7 @@
 --!strict
 -- Nút dùng nhanh trên điện thoại chọn "món đang cần nhất" (GĐ2.9, thứ tự và ngưỡng TẠM trong Config/Touch).
 local Config = require("../src/Shared/Config/Touch")
-local QuickPick = require("../src/Shared/Util/QuickPick")
+local QuickPick = require("../src/Shared/View/QuickPick")
 
 local defs: any = {
 	bandage = { id = "bandage", use = { duration = 2, cures = { "bleed" } } },

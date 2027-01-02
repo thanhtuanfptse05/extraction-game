@@ -1,8 +1,8 @@
 --!strict
--- Tán cây mờ đi khi che giữa camera và người chơi (Util/LeafFade, Config/LeafFade).
+-- Tán cây mờ đi khi che giữa camera và người chơi (Shared/View/LeafFade, Config/LeafFade).
 
 local Config = require("../src/Shared/Config/LeafFade")
-local LeafFade = require("../src/Shared/Util/LeafFade")
+local LeafFade = require("../src/Shared/View/LeafFade")
 local Movement = require("../src/Shared/Config/Movement")
 
 local PINE = Config.trees.pine_a

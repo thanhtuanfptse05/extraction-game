@@ -1,6 +1,6 @@
 --!strict
 -- Dấu trúng quanh tâm ngắm (D-019, bản vẽ GĐ1.6-3b ô 3).
-local HitMark = require("../src/Shared/Util/HitMark")
+local HitMark = require("../src/Shared/View/HitMark")
 
 local function hit(headshot: boolean, killed: boolean, penetrated: boolean): HitMark.Hit
 	return { headshot = headshot, killed = killed, penetrated = penetrated }

@@ -10,7 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local BagView = require(ReplicatedStorage.Shared.View.BagView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
 local U = require(script.Parent.UIComponents)

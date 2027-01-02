@@ -1,7 +1,7 @@
 -- Run in a fresh LocalScript in PlayerGui after equipping the preview M4A1.
 local player = game:GetService("Players").LocalPlayer
 local actor = player.Character
-local input = require(game.ReplicatedStorage.Shared.Util.InputActions)
+local input = require(game.ReplicatedStorage.Shared.View.InputActions)
 local tryOn = game.ReplicatedStorage.DesertFit.TryOn
 local camera = workspace.CurrentCamera
 local step = game:GetService("RunService")

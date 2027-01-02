@@ -1,6 +1,6 @@
 --!strict
 -- Phím và chuột trên PC cho từng hành động của Contracts/UIActions (GĐ2.8, bản vẽ GĐ1.6-9c). KeyboardController
--- đọc bảng này và chỉ gọi Util/InputActions.trigger; chữ phím trên HUD (KeyLabel) cũng lấy từ đây.
+-- đọc bảng này và chỉ gọi Shared/View/InputActions.trigger; chữ phím trên HUD (KeyLabel) cũng lấy từ đây.
 -- `input`: tên trong Enum.KeyCode hoặc Enum.UserInputType (chuỗi để test Lune đọc được).
 -- `arg`: tham số gửi kèm (ô vũ khí, số trên ô dùng nhanh).
 -- `priority = "high"`: đăng ký ở mức ưu tiên cao của ContextActionService (đè phím mặc định của Roblox).
@@ -50,15 +50,5 @@ Keys.bindings = {
 	{ action = "quests", input = "J" }, -- TẠM: mở hoặc đóng bảng nhiệm vụ đang nhận (GĐ4.2)
 	{ action = "dev_menu", input = "F2" }, -- TẠM: menu dev, chỉ có ở bản Dev
 } :: { Binding }
-
--- Phím (tên trong Enum.KeyCode) của một hành động, để vẽ chữ phím trên HUD. arg nil = dòng đầu tiên của hành động.
-function Keys.inputFor(action: string, arg: any?): string?
-	for _, binding in Keys.bindings do
-		if binding.action == action and (arg == nil or binding.arg == arg) then
-			return binding.input
-		end
-	end
-	return nil
-end
 
 return table.freeze(Keys)

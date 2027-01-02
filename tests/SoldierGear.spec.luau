@@ -4,7 +4,7 @@
 local Config = require("../src/Shared/Config/Enemies")
 local Enemies = require("../src/Shared/Data/Enemies")
 local Items = require("../src/Shared/Data/Items")
-local SoldierGear = require("../src/Shared/Util/SoldierGear")
+local SoldierGear = require("../src/Shared/Systems/SoldierGear")
 local Weapons = require("../src/Shared/Data/Weapons")
 
 local function always(value: number): () -> number

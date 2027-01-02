@@ -1,6 +1,6 @@
 --!strict
-local M = require("../src/Shared/Util/MobileHud")
-local Settings = require("../src/Shared/Util/Settings")
+local M = require("../src/Shared/Systems/MobileHud")
+local Settings = require("../src/Shared/Systems/Settings")
 return function(t)
 	t.test("HUD 19 nút và hai vòng nằm trong vùng an toàn", function()
 		for _, d in

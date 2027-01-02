@@ -1,6 +1,6 @@
 --!strict
-local Armor = require("../src/Shared/Util/Armor")
-local BenchRepair = require("../src/Shared/Util/BenchRepair")
+local Armor = require("../src/Shared/Core/Armor")
+local BenchRepair = require("../src/Shared/Systems/BenchRepair")
 local BlueprintsConfig = require("../src/Shared/Config/Blueprints")
 local CombatConfig = require("../src/Shared/Config/Combat")
 return function(t)

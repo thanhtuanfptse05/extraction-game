@@ -1,6 +1,6 @@
 --!strict
 -- Túi đồ (A6): không mất đồ, không nhân đôi đồ (P0), đúng luật ô và xếp chồng.
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Kit = require("../src/Shared/Data/Kit")
 

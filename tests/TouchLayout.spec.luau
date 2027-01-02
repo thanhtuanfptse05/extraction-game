@@ -2,7 +2,7 @@
 -- Chia đáy màn điện thoại giữa cụm nút cảm ứng và cụm giữa đáy (lỗi P1 22/12, màn 780 x 360).
 local Config = require("../src/Shared/Config/Touch")
 local Hud = require("../src/Shared/Config/Hud")
-local TouchLayout = require("../src/Shared/Util/TouchLayout")
+local TouchLayout = require("../src/Shared/View/TouchLayout")
 
 type Rect = { x0: number, y0: number, x1: number, y1: number }
 

@@ -1,18 +1,18 @@
 --!strict
 -- GĐ2.5 (phiếu docs/demos/GD2.5-roi-tran-la-chet.md; D-010, D-035, D-063): 10 trận liên tiếp của một người chơi,
--- trộn rút, chết và rời giữa trận, chạy bằng đúng logic thuần mà server dùng (Util/Profile, Util/Inventory,
--- Util/Transaction, Util/Raid). Sau mỗi trận:
+-- trộn rút, chết và rời giữa trận, chạy bằng đúng logic thuần mà server dùng (Shared/Core/Profile, Shared/Core/Inventory,
+-- Shared/Core/Transaction, Shared/Core/Raid). Sau mỗi trận:
 --   * đồ trên người lúc vào trận cộng các dòng nhật ký giao dịch của trận đó bằng đồ trên người lúc hết trận;
 --   * đóng gói vào hồ sơ rồi mở lại (sang server khác) không mất, không đổi món nào;
 --   * không uid nào nằm hai chỗ (trên người, ô an toàn, thùng trong trận), không món nào có uid trùng giữa các trận;
 --   * rời giữa trận (thoát, rớt mạng, server sập sau khi hồ sơ đã ghi dấu vào trận) thì lần tải sau tính là chết:
 --     chỉ còn dao và ô an toàn, lastRaid là "dead".
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Kit = require("../src/Shared/Data/Kit")
-local Profile = require("../src/Shared/Util/Profile")
-local Raid = require("../src/Shared/Util/Raid")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Profile = require("../src/Shared/Core/Profile")
+local Raid = require("../src/Shared/Core/Raid")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Types = require("../src/Shared/Contracts/Types")
 
 local defs = Items.byId

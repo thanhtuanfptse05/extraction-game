@@ -1,7 +1,7 @@
 --!strict
 -- Cần di chuyển, khóa chạy, vành tiến độ, hỗ trợ ngắm, chọn ô bằng ngón kéo (GĐ2.9, bản vẽ GĐ1.6-9b, 9c).
 local Config = require("../src/Shared/Config/Touch")
-local TouchMath = require("../src/Shared/Util/TouchMath")
+local TouchMath = require("../src/Shared/View/TouchMath")
 
 local STICK = Config.stick
 local R = 60

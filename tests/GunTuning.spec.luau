@@ -2,10 +2,10 @@
 -- Menu chỉnh súng của bản Dev (GĐ4-SÚNG phần 3): số sửa được, giới hạn, bản lưu, ai được mở.
 local Attachments = require("../src/Shared/Data/Attachments")
 local Config = require("../src/Shared/Config/GunTuning")
-local GunTuning = require("../src/Shared/Util/GunTuning")
+local GunTuning = require("../src/Shared/Core/GunTuning")
 local Places = require("../src/Shared/Config/Places")
 local Strings = require("../src/Shared/Localization/Strings")
-local TuningSets = require("../src/Shared/Util/TuningSets")
+local TuningSets = require("../src/Shared/Core/TuningSets")
 local Weapons = require("../src/Shared/Data/Weapons")
 
 local M4 = "wpn_m4a1"

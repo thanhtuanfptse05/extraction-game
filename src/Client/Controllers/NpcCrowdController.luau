@@ -19,11 +19,11 @@ local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 local NpcCrowd = require(ReplicatedStorage.Shared.Config.NpcCrowd)
 local NpcCrowdParts = require(ReplicatedStorage.Shared.Models.NpcCrowdParts)
-local NpcCrowdPick = require(ReplicatedStorage.Shared.Util.NpcCrowdPick)
+local NpcCrowdPick = require(ReplicatedStorage.Shared.View.NpcCrowdPick)
 local NpcCrowdPlaces = require(ReplicatedStorage.Shared.Data.NpcCrowdPlaces)
-local NpcIdle = require(ReplicatedStorage.Shared.Util.NpcIdle)
-local NpcRig = require(ReplicatedStorage.Shared.Util.NpcRig)
-local NpcWalk = require(ReplicatedStorage.Shared.Util.NpcWalk)
+local NpcIdle = require(ReplicatedStorage.Shared.View.NpcIdle)
+local NpcRig = require(ReplicatedStorage.Shared.View.NpcRig)
+local NpcWalk = require(ReplicatedStorage.Shared.View.NpcWalk)
 local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
 
 type Body = { model: Model, pieces: { NpcRig.Piece } }
@@ -60,7 +60,7 @@ local textures: { [string]: boolean } = {} -- kiểu người: false là đang t
 local function add(id: string, position: Vector3, yaw: number, walker: NpcWalk.Walker?)
 	table.insert(people, {
 		id = id,
-		kind = NpcCrowd.kind(id),
+		kind = NpcIdle.kind(id),
 		position = position,
 		yaw = yaw,
 		offset = #people * 1.7,

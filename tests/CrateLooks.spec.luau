@@ -25,7 +25,7 @@ return function(t: any)
 				t.eq(#lid.pivot, 3)
 				t.ok(
 					string.find(part, "_") == nil,
-					`{name}: tên phần {part} có gạch dưới thì Util/CrateLook tách sai`
+					`{name}: tên phần {part} có gạch dưới thì Shared/Core/CrateLook tách sai`
 				)
 				local axis = lid.axis
 				if axis then

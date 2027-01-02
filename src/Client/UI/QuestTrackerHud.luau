@@ -8,7 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local QuestsData = require(ReplicatedStorage.Shared.Data.Quests)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
@@ -128,7 +128,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 				then Text.get("quest.hud.open_count", { count = activeCount })
 				else Text.get("quest.hud.open")
 			if not touch then
-				local key = Keys.inputFor("quests") or "J"
+				local key = KeyHint.inputFor("quests") or "J"
 				openLabel = `[{key}] {openLabel}`
 			end
 
@@ -246,7 +246,7 @@ function QuestTrackerHud.create(callbacks: Callbacks): Hud
 				end)
 				minBtn.Parent = tools
 
-				local key = Keys.inputFor("quests") or "J"
+				local key = KeyHint.inputFor("quests") or "J"
 				local jBtn = Instance.new("TextButton")
 				jBtn.Font = Enum.Font.BuilderSansBold
 				jBtn.AutoLocalize = false

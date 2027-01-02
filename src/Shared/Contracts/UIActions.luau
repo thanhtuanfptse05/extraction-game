@@ -1,6 +1,6 @@
 --!strict
 -- Tên các hành động của người chơi mà bàn phím, chuột và nút cảm ứng cùng gọi (D-027, D-097; GĐ2.0, bản vẽ GĐ1.6-9a
--- đến 9d). Mỗi hành động có đúng một bên LÀM (controller đăng ký bằng Util/InputActions.bind); bàn phím và màn cảm
+-- đến 9d). Mỗi hành động có đúng một bên LÀM (controller đăng ký bằng Shared/View/InputActions.bind); bàn phím và màn cảm
 -- ứng chỉ GỌI (InputActions.trigger), không gọi thẳng vào controller. Thêm hành động: thêm một dòng ở đây, nhắn
 -- luồng điều phối GĐ2.
 --

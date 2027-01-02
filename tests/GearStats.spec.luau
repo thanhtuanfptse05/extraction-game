@@ -1,8 +1,8 @@
 --!strict
 -- Thông số trang bị hiện trong thẻ món và có tác dụng (Tuán báo 01/01/2027; trang-bi.md L7, L8, D-157).
 local fs = require("@lune/fs")
-local BagView = require("../src/Shared/Util/BagView")
-local Inventory = require("../src/Shared/Util/Inventory")
+local BagView = require("../src/Shared/View/BagView")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 
 local function rowsOf(id: string): { [string]: number }

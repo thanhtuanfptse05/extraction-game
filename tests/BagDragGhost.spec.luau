@@ -2,7 +2,7 @@
 -- Bóng món khi kéo phải nằm đúng dưới con trỏ. Lỗi P2 tìm thấy khi chụp màn PC ngày 23/12: bóng nằm dưới con trỏ
 -- khoảng 58 px (độ cao thanh trên của Roblox) vì vị trí của InputObject bị cộng thêm GuiInset. Như lỗi P1 ngày 22/12
 -- (tests/BagCardPress.spec.luau): InputObject.Position và AbsolutePosition cùng tính từ dưới thanh trên.
-local BagView = require("../src/Shared/Util/BagView")
+local BagView = require("../src/Shared/View/BagView")
 
 local ORIGIN = { x = 0, y = 0 }
 local SIZE = { x = 1920, y = 1022 }

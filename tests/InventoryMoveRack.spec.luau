@@ -1,8 +1,8 @@
 --!strict
 -- Hợp đồng GĐ2.0: giá treo bộ đồ (D-089, bản vẽ GĐ2.6 bản 2) là chỗ "rack" của InventoryMove.
 -- Không mất, không nhân đôi đồ; balo hay túi đeo ngực còn đồ bên trong thì không tách riêng khỏi người hay giá.
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryMove = require("../src/Shared/Util/InventoryMove")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local InventoryConfig = require("../src/Shared/Config/Inventory")
 local Items = require("../src/Shared/Data/Items")
 

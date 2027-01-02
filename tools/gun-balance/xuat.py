@@ -116,7 +116,7 @@ def data_sung():
         d+='\t'+lua(g,1)+',\n'
     return d+'}\n\nreturn list\n'
 def data_mon():
-    d=DAU_TEP+"-- Phụ kiện của từng khẩu (GĐ4-SÚNG). Số là phần đổi so với đồ gốc trên súng: percent nhân dồn, add cộng thẳng\n-- (Util/GunStats). `look`: khe và lựa chọn trong Models/GunParts; thiếu là món chưa có hình.\n\n"
+    d=DAU_TEP+"-- Phụ kiện của từng khẩu (GĐ4-SÚNG). Số là phần đổi so với đồ gốc trên súng: percent nhân dồn, add cộng thẳng\n-- (Shared/Core/GunStats). `look`: khe và lựa chọn trong Models/GunParts; thiếu là món chưa có hình.\n\n"
     d+='local Types = require("../Contracts/Types")\n\nlocal byGun: { [string]: { Types.AttachmentDef } } = {\n'
     for s in S:
         ds=[]

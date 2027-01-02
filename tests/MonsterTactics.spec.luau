@@ -7,10 +7,10 @@ local LootTables = require("../src/Shared/Data/LootTables")
 local Map08New = require("../src/Shared/Config/Map08New")
 local MonsterLook = require("../src/Shared/Config/MonsterLook")
 local Monsters = require("../src/Shared/Config/Monsters")
-local MonsterTactics = require("../src/Shared/Util/MonsterTactics")
+local MonsterTactics = require("../src/Shared/Systems/MonsterTactics")
 local Movement = require("../src/Shared/Config/Movement")
-local RaidLayout = require("../src/Shared/Util/RaidLayout")
-local RaidPlan = require("../src/Shared/Util/RaidPlan")
+local RaidLayout = require("../src/Shared/Core/RaidLayout")
+local RaidPlan = require("../src/Shared/Core/RaidPlan")
 local TestKit = require("./TestKit")
 
 -- Số ngẫu nhiên lặp lại được.

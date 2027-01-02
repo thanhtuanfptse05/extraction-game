@@ -3,8 +3,8 @@
 -- món nằm hẳn trong ngăn, ngăn nhận mọi món như ô balo, tính nặng, túi đeo ngực thêm ngăn,
 -- tháo hay đổi túi thì đồ ở ngăn thừa sang ô balo trống, không đủ chỗ thì không cho.
 local Config = require("../src/Shared/Config/Inventory")
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryMove = require("../src/Shared/Util/InventoryMove")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local Items = require("../src/Shared/Data/Items")
 
 local defs = Items.byId

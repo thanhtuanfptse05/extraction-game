@@ -1,6 +1,6 @@
 --!strict
 -- Chọn giữa nhiều thứ lục được ở gần nhau (GĐ1.1, D-026, D-051 G17).
-local LootPick = require("../src/Shared/Util/LootPick")
+local LootPick = require("../src/Shared/View/LootPick")
 
 local function p(x: number, z: number)
 	return { x = x, y = 0, z = z }

@@ -1,7 +1,7 @@
 --!strict
 -- Dữ liệu bảng điều khiển và danh sách mời gửi xuống máy người chơi (GĐ3.2, GĐ3.3).
-local Squad = require("../src/Shared/Util/Squad")
-local SquadView = require("../src/Shared/Util/SquadView")
+local Squad = require("../src/Shared/Systems/Squad")
+local SquadView = require("../src/Shared/Systems/SquadView")
 
 local A, B, C, D, E = 100, 200, 300, 400, 500
 local EASY: Squad.Pick = { map = "map08", level = "easy", mode = "pve" }

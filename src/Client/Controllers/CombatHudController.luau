@@ -18,16 +18,16 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local HudView = require(ReplicatedStorage.Shared.Util.HudView)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
-local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local HudView = require(ReplicatedStorage.Shared.View.HudView)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
+local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
 local LightConfig = require(ReplicatedStorage.Shared.Config.Light)
-local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
+local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
@@ -66,7 +66,7 @@ end
 
 -- Phím của một hành động theo Config/Keys (GĐ2.8).
 local function keyOf(action: string, arg: any?): Enum.KeyCode
-	return (Enum.KeyCode :: any)[Keys.inputFor(action, arg) or "Unknown"]
+	return (Enum.KeyCode :: any)[KeyHint.inputFor(action, arg) or "Unknown"]
 end
 
 local SLOT_KEYS = { keyOf("weapon", "gun1"), keyOf("weapon", "gun2"), keyOf("weapon", "melee") }

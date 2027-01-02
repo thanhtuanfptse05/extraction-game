@@ -1,5 +1,5 @@
 --!strict
--- Lúc chơi thì đọc qua Util/LiveGuns, vì menu chỉnh súng của bản Dev có thể đang đổi số.
+-- Lúc chơi thì đọc qua Shared/Core/LiveGuns, vì menu chỉnh súng của bản Dev có thể đang đổi số.
 -- Mọi con số là thông số TẠM, chỉnh khi chơi thử.
 
 local GunDefs = require("./GunDefs")

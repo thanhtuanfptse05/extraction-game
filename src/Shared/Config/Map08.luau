@@ -1,14 +1,14 @@
 --!strict
 -- MAP08 (bản Map08-R8 của bên làm map, place nguồn "Map Game 1") chép vào place trận Map1 cho bản demo.
--- Hình học nằm sẵn trong place ở Workspace.Map08; bảng này chỉ là lớp game đặt lên trên (Util/RaidLayout).
+-- Hình học nằm sẵn trong place ở Workspace.Map08; bảng này chỉ là lớp game đặt lên trên (Shared/Core/RaidLayout).
 -- Lớp game (điểm vào, điểm rút, điểm địch, hòm) lấy từ trang "Đặt điểm MAP08" do Tuán đặt: Config/Map08Sites
 -- (phiếu DM3, thay bản giao map tạm 23/12 của phiếu DM1). TẠM, chưa khóa vào Nhật ký thiết kế.
 -- Hệ tọa độ: X sang đông, -Z lên bắc, mặt sàn Y = -0,11. Giữa hồ khoảng (2360, -160).
 
 local Map08Sites = require("./Map08Sites")
-local RaidLayout = require("../Util/RaidLayout")
+local MapTypes = require("../Contracts/MapTypes")
 
-local Map08: RaidLayout.Layout = {
+local Map08: MapTypes.Layout = {
 	id = "map08",
 	worldFolder = "Map08",
 	-- Tia nhóm MapRay đi qua khối giới hạn vô hình (nhóm MapLimits) của map, theo ma trận va chạm của place (D-094).
@@ -223,7 +223,7 @@ local Map08: RaidLayout.Layout = {
 		{ kind = "label", x = 3296, z = 671, w = 1, d = 1, labelKey = "map.poi.p15" },
 		{ kind = "label", x = 2470, z = 519, w = 1, d = 1, labelKey = "map.poi.p16" },
 		{ kind = "label", x = 2850, z = -438, w = 1, d = 1, labelKey = "map.poi.p17" },
-	} :: { RaidLayout.MinimapShape },
+	} :: { MapTypes.MinimapShape },
 }
 
 return Map08

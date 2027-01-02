@@ -134,17 +134,21 @@ for _, entry in Loot.list do
 		itemKeys[entry.def.id] = key
 	end
 end
+-- Mã kinh tế -> mã món; mã lạ là lỗi của bảng icon.
+local function codeToId(code: string): string
+	return assert(ShopItems.idByCode[code], "Missing GĐ4 item " .. code)
+end
 local groups = { "CT", "CN", "TS", "DA", "NU", "SG", "SM", "NM", "CC", "TN", "BL" }
 for key in UploadedIcons do
 	local prefix = string.upper(string.sub(key, 1, 2))
 	if table.find(groups, prefix) and string.match(key, "^%a%a%d+%a?$") then
 		local code = string.gsub(string.upper(key), "^BL0", "BL")
-		itemKeys[ShopItems.itemId(code)] = key
+		itemKeys[codeToId(code)] = key
 	end
 end
 for prefix, stem in { GT = "giap-", MU = "mu-" } :: { [string]: string } do
 	for index, variant in { "q1", "q2", "q3a", "q3b", "q4a", "q4b", "q5a", "q5b", "q6a", "q6b", "q7a", "q7b" } do
-		itemKeys[ShopItems.itemId(prefix .. index)] = stem .. variant
+		itemKeys[codeToId(prefix .. index)] = stem .. variant
 	end
 end
 

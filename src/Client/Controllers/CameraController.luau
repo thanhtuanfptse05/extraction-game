@@ -2,7 +2,7 @@
 -- Camera góc thứ ba sau lưng nhân vật (bản giao phần 1, D-005; phiếu A2).
 --   * Chuột khóa giữa màn hình, xoay chuột là xoay camera. Giữ Alt trái để nhả chuột.
 --   * Lăn chuột thu phóng trong khoảng hẹp (D-095: đang cố định). Tường chặn camera; vật nấp thấp (tag "Cover",
---     GĐ1.5) và giới hạn vô hình của map (Util/MapRay) thì không.
+--     GĐ1.5) và giới hạn vô hình của map (Shared/Core/MapRay) thì không.
 --   * Ngắm: góc nhìn thứ nhất (D-091), camera về mắt nhân vật và ẩn thân mình.
 --   * Nhân vật luôn quay mặt theo hướng camera, kể cả khi bước lùi, bước ngang.
 -- Thông số: Shared/Config/Movement.luau (tạm).
@@ -15,10 +15,10 @@ local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
-local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
+local CombatHudMath = require(ReplicatedStorage.Shared.Systems.CombatHudMath)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
-local CameraFade = require(ReplicatedStorage.Shared.Util.CameraFade)
-local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local CameraFade = require(ReplicatedStorage.Shared.View.CameraFade)
+local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
 local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
 local InputMode = require(script.Parent.Parent.UI.InputMode)

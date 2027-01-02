@@ -6,8 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
-local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
-local TracerPath = require(ReplicatedStorage.Shared.Util.TracerPath)
+local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
+local TracerPath = require(ReplicatedStorage.Shared.View.TracerPath)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
 local COLOR = Color3.fromRGB(255, 226, 150)
@@ -72,7 +72,7 @@ local function point(v: Vector3): TracerPath.Point
 end
 
 -- Vẽ một vệt đạn. Viên đạn thật đi từ `origin` theo `direction` và dừng ở vật đầu tiên chắn đường; vệt đạn bay từ
--- đầu nòng `muzzle` tới đúng chỗ đó (Util/TracerPath). Không có `muzzle` thì vẽ từ `origin`.
+-- đầu nòng `muzzle` tới đúng chỗ đó (Shared/View/TracerPath). Không có `muzzle` thì vẽ từ `origin`.
 function Tracers.fire(
 	ignore: Instance?,
 	origin: Vector3,

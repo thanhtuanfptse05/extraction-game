@@ -1,7 +1,7 @@
 --!strict
 -- Một lớp chung trong CoreUISafeInsets, cùng hình học khi chơi và chỉnh.
 local Shared = game:GetService("ReplicatedStorage").Shared
-local M = require(Shared.Util.MobileHud)
+local M = require(Shared.Systems.MobileHud)
 local Space = require(script.Parent.Space)
 local Surface = {}
 type Entry = { id: string, root: CanvasGroup, face: GuiObject, draw: ((number, number, number, number) -> ())? }

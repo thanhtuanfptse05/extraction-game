@@ -1,5 +1,5 @@
 --!strict
-local H = require("../src/Shared/Util/Headset")
+local H = require("../src/Shared/Systems/Headset")
 local items = require("../src/Shared/Data/Items")
 return function(t)
 	t.test("Tai nghe mũ thật 1–7 kể cả độ bền 0", function()

@@ -4,7 +4,7 @@
 -- Dữ liệu là `view.repair` của CraftView: { money, rows = BenchRepair.rows(...) }. Tệp này chỉ vẽ vào màn
 -- CraftScreen (cùng khung 1190 x 770) và gọi lại khi người chơi chọn món hoặc bấm Sửa.
 local Shared = game:GetService("ReplicatedStorage").Shared
-local BenchRepair = require(Shared.Util.BenchRepair)
+local BenchRepair = require(Shared.Systems.BenchRepair)
 local Items = require(Shared.Data.Items)
 local Text = require(Shared.Util.Text)
 local U = require(script.Parent.UIComponents)

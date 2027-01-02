@@ -9,9 +9,9 @@ local Config = require("../src/Shared/Config/Enemies")
 local Enemies = require("../src/Shared/Data/Enemies")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Strings = require("../src/Shared/Localization/Strings")
-local Armor = require("../src/Shared/Util/Armor")
-local CombatMath = require("../src/Shared/Util/CombatMath")
-local EnemyTactics = require("../src/Shared/Util/EnemyTactics")
+local Armor = require("../src/Shared/Core/Armor")
+local CombatMath = require("../src/Shared/Core/CombatMath")
+local EnemyTactics = require("../src/Shared/Systems/EnemyTactics")
 
 return function(t)
 	t.test(

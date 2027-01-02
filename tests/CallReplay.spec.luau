@@ -1,6 +1,6 @@
 --!strict
 -- HUD dựng lại khi đổi kiểu máy (UI/HudSwap): bản mới nhận lại trạng thái gần nhất, không nhận lại báo ngắn.
-local CallReplay = require("../src/Shared/Util/CallReplay")
+local CallReplay = require("../src/Shared/View/CallReplay")
 
 local function fake(log: { string })
 	return {

@@ -8,12 +8,12 @@
 --     khu hòm, 3 chỗ đầu cạnh hòm cấp cao nhất; điểm trung trong 26 stud, điểm nhỏ trong 13 stud.
 --   * Đồ trong hòm theo cấp hòm (`tier`, RaidLayout.crateLoot); `loot` ở đây chỉ dùng khi hòm không ghi cấp.
 
-local RaidLayout = require("../Util/RaidLayout")
+local MapTypes = require("../Contracts/MapTypes")
 
 local BASIC = "loot_crate_basic"
 local GOOD = "loot_crate_camp_big"
 
-local spawns: { RaidLayout.Spawn } = {
+local spawns: { MapTypes.Spawn } = {
 	{ x = 2087, z = 66, lookX = 2087.5, lookZ = 41, extracts = { 4, 5 } }, -- V1: xa nhất R4 (2910 stud đi bộ), tầm trung R5 (2418)
 	{ x = 2310.5, z = -689, lookX = 2285.5, lookZ = -686.5, extracts = { 6, 5 } }, -- V2: xa nhất R6 (2328 stud đi bộ), tầm trung R5 (1746)
 	{ x = 1777.5, z = 614, lookX = 1792.5, lookZ = 634, extracts = { 4, 5 } }, -- V3: xa nhất R4 (2613 stud đi bộ), tầm trung R5 (2121)
@@ -22,7 +22,7 @@ local spawns: { RaidLayout.Spawn } = {
 	{ x = 3147, z = -39, lookX = 3150.5, lookZ = -14, extracts = { 1, 2 } }, -- V7: xa nhất R1 (2659 stud đi bộ), tầm trung R2 (2290)
 }
 
-local extracts: { RaidLayout.Extract } = {
+local extracts: { MapTypes.Extract } = {
 	{ x = 2030, z = -161 }, -- R1
 	{ x = 1796, z = 441.5 }, -- R2
 	{ x = 1817.5, z = -646.5 }, -- R3
@@ -31,7 +31,7 @@ local extracts: { RaidLayout.Extract } = {
 	{ x = 3163.5, z = 492.5 }, -- R6
 }
 
-local sites: { RaidLayout.Site } = {
+local sites: { MapTypes.Site } = {
 	{
 		name = "L1", -- P08
 		level = "large",

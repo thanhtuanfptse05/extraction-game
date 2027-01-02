@@ -7,11 +7,11 @@
 --   * Vuốt nửa phải màn, hoặc kéo ngón trên nút bắn, để xoay camera (CameraController.turn). Ngắm thì có hỗ trợ
 --     ngắm nhẹ về địch gần tâm (Config/Touch.aimAssist, TẠM).
 --   * Thay đạn: chạm là thay; giữ hay kéo thì mở vòng chọn cấp đạn, thả trên ô nào thì thay cấp đó.
---   * Dùng nhanh: nút hiện "món đang cần nhất" (Util/QuickPick); chạm là dùng; giữ thì mở vòng các ngăn.
+--   * Dùng nhanh: nút hiện "món đang cần nhất" (Shared/View/QuickPick); chạm là dùng; giữ thì mở vòng các ngăn.
 --   * Tương tác: vật InteractController đang nhắm (hành động "interact"), không có thì nhắc bấm (ProximityPrompt)
 --     đang hiện. Trên máy cảm ứng giao diện nhắc bấm mặc định bị ẩn, chữ việc sẽ làm nằm cạnh nút.
 --   * Ẩn hết khi đang mở một màn phủ cả màn (túi đồ, rương...).
--- Thông số: Shared/Config/Touch.luau, Config/MobileHud và Util/MobileHud.
+-- Thông số: Shared/Config/Touch.luau, Config/MobileHud và Shared/Systems/MobileHud.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -22,23 +22,23 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local BagView = require(ReplicatedStorage.Shared.View.BagView)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
-local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
-local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
+local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Light = require(ReplicatedStorage.Shared.Util.Light)
-local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
+local Light = require(ReplicatedStorage.Shared.View.Light)
+local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local QuickPick = require(ReplicatedStorage.Shared.Util.QuickPick)
-local Status = require(ReplicatedStorage.Shared.Util.Status)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local QuickPick = require(ReplicatedStorage.Shared.View.QuickPick)
+local Status = require(ReplicatedStorage.Shared.Core.Status)
 local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
-local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
+local TouchMath = require(ReplicatedStorage.Shared.View.TouchMath)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CameraController = require(script.Parent.CameraController)
@@ -436,7 +436,7 @@ function TouchController:Start()
 	Surface.bind("quest", quests, setQuest)
 	local function refreshQuest()
 		local b, state = Surface.layout()
-		local r = require(ReplicatedStorage.Shared.Util.MobileHud).box(b, "quest", state.quest)
+		local r = require(ReplicatedStorage.Shared.Systems.MobileHud).box(b, "quest", state.quest)
 		setQuest(quests.Size.X.Offset, 0, r.w, r.h)
 	end
 	quests:GetAttributeChangedSignal("Progress"):Connect(refreshQuest)

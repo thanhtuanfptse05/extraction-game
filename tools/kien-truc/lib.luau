@@ -4,10 +4,13 @@
 --
 -- Bốn phép kiểm:
 --   requires      tệp ở lớp dưới gọi tệp ở lớp trên (bảng xếp lớp: tools/kien-truc/lop.luau).
---   healthWriters tệp ghi thẳng `.Health =` của Humanoid.
---   dataFunctions tệp ở lớp data có hàm.
+--   profileWriters tệp server gán thẳng vào hồ sơ (`data.x = ...`) ngoài giao dịch và ngoài cửa hồ sơ (Lop.gates.profile).
+--   healthWriters tệp ghi thẳng `.Health =` hay `.MaxHealth =` của Humanoid mà không phải cửa ghi máu (Lop.gates.health).
+--   dataFunctions hàm của một tệp ở lớp data mà tệp ở lớp khác gọi: "tệp dữ liệu: tên hàm <- tệp gọi". Hàm chỉ để
+--                 dựng bảng lúc nạp (hàm local, hoặc hàm chỉ các tệp dữ liệu khác gọi) thì được.
 --   engineInPure  tệp dùng chung ở lớp core, systems dùng engine mà không nằm trong danh sách cho phép.
---   systemsCross  service ở lớp systems gọi thẳng service systems khác (đợt 4 chuyển sang sự kiện).
+--   systemsCross  service ở lớp systems gọi thẳng service systems thuộc tính năng khác (cùng nhóm trong
+--                 `Lop.features` thì được).
 
 local fs = require("@lune/fs")
 
@@ -19,6 +22,7 @@ export type Scan = {
 	files: number,
 	requires: { string }, -- "tệp gọi -> tệp bị gọi"
 	healthWriters: { string },
+	profileWriters: { string },
 	dataFunctions: { string },
 	engineInPure: { string },
 	systemsCross: { string }, -- "service gọi -> service bị gọi"
@@ -29,6 +33,7 @@ export type Scan = {
 local Lib = {}
 
 local EXTERNAL = "<ngoài repo>"
+Lib.EXTERNAL = EXTERNAL
 local SERVER = "src/Server/"
 
 local RANK: { [string]: number } = { data = 1, core = 2, systems = 3, view = 4 }
@@ -110,11 +115,14 @@ local function normalize(path: string): string
 	return table.concat(parts, "/")
 end
 
-local function asFile(path: string): string?
-	if fs.isFile(`{path}.luau`) then
+type IsFile = (path: string) -> boolean
+
+local function asFile(path: string, isFile: IsFile?): string?
+	local check: IsFile = isFile or fs.isFile
+	if check(`{path}.luau`) then
 		return `{path}.luau`
 	end
-	if fs.isFile(`{path}/init.luau`) then
+	if check(`{path}/init.luau`) then
 		return `{path}/init.luau`
 	end
 	return nil
@@ -147,6 +155,18 @@ function Lib.requireExprs(code: string): { string }
 end
 
 -- Đưa các cách viết về dạng chuỗi tên nối bằng dấu chấm.
+-- Tệp thuộc nhóm tính năng nào (Lop.features); nil: không thuộc nhóm nào.
+local featureOf: { [string]: string } = {}
+for name, paths in Lop.features :: { [string]: { string } } do
+	for _, path in paths do
+		featureOf[path] = name
+	end
+end
+
+function Lib.sameFeature(a: string, b: string): boolean
+	return featureOf[a] ~= nil and featureOf[a] == featureOf[b]
+end
+
 local function dotted(expr: string): string
 	local text = string.gsub(expr, "%s+", "")
 	text = string.gsub(text, 'game:GetService%("([%w_]+)"%)', "%1")
@@ -202,23 +222,58 @@ local function resolveInstance(expr: string, file: string, code: string, depth: 
 end
 
 -- Tệp đích của một biểu thức require. Trả về đường dẫn tệp, EXTERNAL, hoặc nil khi không lần ra.
-function Lib.resolve(expr: string, file: string, code: string): string?
+-- `isFile`: cách hỏi "tệp này có không". Mặc định hỏi ổ đĩa; tools/kien-truc/chuyen.luau đưa vào một cây tệp giả
+-- để lần require theo vị trí trước hoặc sau khi chuyển thư mục.
+function Lib.resolve(expr: string, file: string, code: string, isFile: IsFile?): string?
 	local literal = string.match(expr, '^%s*"([^"]+)"%s*$')
 	if literal then
 		if string.sub(literal, 1, 1) == "@" then
 			return EXTERNAL
 		end
-		return asFile(normalize(`{dirname(file)}/{literal}`))
+		return asFile(normalize(`{dirname(file)}/{literal}`), isFile)
 	end
 	local path = resolveInstance(expr, file, code, 0)
 	if path == nil or path == EXTERNAL then
 		return path
 	end
-	return asFile(path)
+	return asFile(path, isFile)
 end
 
-local function hasFunction(code: string): boolean
-	return string.find(code, "%f[%w_]function%f[^%w_]") ~= nil
+-- Tên các hàm mà một tệp đưa ra ngoài: `function M.ten(`, `function M:ten(`, `M.ten = function(`.
+function Lib.exportedFunctions(code: string): { string }
+	local names: { string } = {}
+	local seen: { [string]: boolean } = {}
+	local function add(name: string)
+		if not seen[name] then
+			seen[name] = true
+			table.insert(names, name)
+		end
+	end
+	for name in string.gmatch(code, "%f[%w_]function%s+[%w_]+[%.:]([%w_]+)%s*%(") do
+		add(name)
+	end
+	for name in string.gmatch(code, "[%w_]+%.([%w_]+)%s*=%s*function%s*%(") do
+		add(name)
+	end
+	return names
+end
+
+-- Các tên mà một tệp đặt cho module nó require: { tên biến, biểu thức require }. Chỉ tính dòng
+-- `local Ten = require(...)` lấy cả module (không lấy một trường con như `require(...).byId`).
+function Lib.requireAliases(code: string): { { name: string, expr: string } }
+	local out: { { name: string, expr: string } } = {}
+	for _, line in string.split(code, "\n") do
+		local name, rhs = string.match(line, "^%s*local%s+([%w_]+)[^=]*=%s*(.+)$")
+		if name and rhs and string.find(rhs, "%f[%w_]require%s*%(") then
+			local tail = string.match(rhs, "%)([^%)]*)$") or ""
+			if not string.find(tail, "^%s*%.") then
+				for _, expr in Lib.requireExprs(rhs) do
+					table.insert(out, { name = name, expr = expr })
+				end
+			end
+		end
+	end
+	return out
 end
 
 local function usesEngine(code: string): boolean
@@ -229,7 +284,47 @@ local function usesEngine(code: string): boolean
 end
 
 local function writesHealth(code: string): boolean
-	return string.find(code, "%.Health%s*[%+%-]?=[^=]") ~= nil
+	return string.find(code, "%.Health%s*[%+%-]?=[^=]") ~= nil or string.find(code, "%.MaxHealth%s*[%+%-]?=[^=]") ~= nil
+end
+
+-- Tệp có dòng gán thẳng vào hồ sơ (`data.x = ...`, `data.x.y += ...`) nằm ngoài một giao dịch
+-- (`TransactionService.run(`) và ngoài cửa hồ sơ (`.update(`). Dò theo thụt lề: dòng gán được tính là nằm trong
+-- đường ống khi một dòng bao ngoài nó mở một trong hai lời gọi đó. Không thấy được lần sửa qua bảng con đã lấy ra
+-- biến khác (`local racks = data.racks; racks[uid] = ...`).
+function Lib.writesProfile(source: string): boolean
+	local lines = string.split(source, "\n")
+	local function indent(line: string): number
+		return #(string.match(line, "^[\t ]*") :: string)
+	end
+	for index, line in lines do
+		local isWrite = string.match(line, "^%s*data[%.%[][%w_%.%[%]\"']*%s*[%+%-%*/]?=[^=]") ~= nil
+			and string.match(line, "^%s*%-%-") == nil
+		if isWrite then
+			local level = indent(line)
+			local inside = false
+			for back = index - 1, 1, -1 do
+				local above = lines[back]
+				if string.match(above, "%S") and indent(above) < level then
+					level = indent(above)
+					if
+						string.find(above, "TransactionService.run(", 1, true)
+						or string.find(above, ".update(", 1, true)
+						or string.find(above, "Transactions.run(", 1, true)
+					then
+						inside = true
+						break
+					end
+					if level == 0 then
+						break
+					end
+				end
+			end
+			if not inside then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 function Lib.scan(root: string): Scan
@@ -242,12 +337,15 @@ function Lib.scan(root: string): Scan
 		files = 0,
 		requires = {},
 		healthWriters = {},
+		profileWriters = {},
 		dataFunctions = {},
 		engineInPure = {},
 		systemsCross = {},
 		unresolved = {},
 		unassigned = {},
 	}
+	local dataExports: { [string]: { string } } = {}
+	local dataUses: { { file: string, code: string, name: string, target: string } } = {}
 	for _, file in Lib.listFiles(root) do
 		result.files += 1
 		local code = Lib.stripComments(fs.readFile(file))
@@ -274,17 +372,32 @@ function Lib.scan(root: string): Scan
 					and targetLayer == "systems"
 					and string.sub(file, 1, #SERVER) == SERVER
 					and string.sub(target, 1, #SERVER) == SERVER
+					and not Lib.sameFeature(file, target)
 				then
 					table.insert(result.systemsCross, `{file} -> {target}`)
 				end
 			end
 		end
 
-		if writesHealth(code) then
+		if
+			string.sub(file, 1, #SERVER) == SERVER
+			and not table.find(Lop.gates.profile, file)
+			and Lib.writesProfile(code)
+		then
+			table.insert(result.profileWriters, file)
+		end
+		if writesHealth(code) and not table.find(Lop.gates.health, file) then
 			table.insert(result.healthWriters, file)
 		end
-		if layer == "data" and hasFunction(code) then
-			table.insert(result.dataFunctions, file)
+		if layer == "data" then
+			dataExports[file] = Lib.exportedFunctions(code)
+		else
+			for _, alias in Lib.requireAliases(code) do
+				local target = Lib.resolve(alias.expr, file, code)
+				if target and target ~= EXTERNAL and Lib.layerOf(target) == "data" then
+					table.insert(dataUses, { file = file, code = code, name = alias.name, target = target })
+				end
+			end
 		end
 		if
 			(layer == "core" or layer == "systems")
@@ -295,33 +408,23 @@ function Lib.scan(root: string): Scan
 			table.insert(result.engineInPure, file)
 		end
 	end
+	local seenUse: { [string]: boolean } = {}
+	for _, use in dataUses do
+		for _, fn in dataExports[use.target] or {} do
+			if string.find(use.code, "%f[%w_]" .. use.name .. "%." .. fn .. "%f[^%w_]") then
+				local line = `{use.target}: {fn} <- {use.file}`
+				if not seenUse[line] then
+					seenUse[line] = true
+					table.insert(result.dataFunctions, line)
+				end
+			end
+		end
+	end
+	table.sort(result.dataFunctions)
 	for _, list in { result.requires, result.systemsCross, result.unresolved, result.unassigned } do
 		table.sort(list)
 	end
 	return result
-end
-
--- So kết quả quét với danh sách nền: `added` là vi phạm mới, `gone` là dòng nền đã hết vi phạm.
-function Lib.diff(actual: { string }, baseline: { string }): ({ string }, { string })
-	local inBaseline: { [string]: boolean } = {}
-	for _, item in baseline do
-		inBaseline[item] = true
-	end
-	local inActual: { [string]: boolean } = {}
-	local added: { string } = {}
-	for _, item in actual do
-		inActual[item] = true
-		if not inBaseline[item] then
-			table.insert(added, item)
-		end
-	end
-	local gone: { string } = {}
-	for _, item in baseline do
-		if not inActual[item] then
-			table.insert(gone, item)
-		end
-	end
-	return added, gone
 end
 
 return Lib

@@ -4,7 +4,7 @@
 local InsertService = game:GetService("InsertService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Config = require(Shared.Config.ModelLoading)
-local Loading = require(Shared.Util.ModelLoading)
+local Loading = require(Shared.View.ModelLoading)
 local Log = require(Shared.Util.Log)
 local templates = script.Parent:FindFirstChild("FieldSurfaces")
 local enqueue = Loading.queue(Config.parallel, Config.interval, function(f)

@@ -14,7 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local Survival = require(ReplicatedStorage.Shared.Util.Survival)
+local Survival = require(ReplicatedStorage.Shared.Core.Survival)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Bar = require(script.Parent.Kit.Bar)
 local Label = require(script.Parent.Kit.Label)

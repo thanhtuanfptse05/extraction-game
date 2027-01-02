@@ -1,5 +1,5 @@
 --!strict
-local EnemySense = require("../src/Shared/Util/EnemySense")
+local EnemySense = require("../src/Shared/Systems/EnemySense")
 local Enemies = require("../src/Shared/Data/Enemies")
 
 local soldier = Enemies.byId[Enemies.soldier]

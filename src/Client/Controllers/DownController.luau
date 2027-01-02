@@ -15,8 +15,9 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Downed)
-local EdgeMark = require(ReplicatedStorage.Shared.Util.EdgeMark)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local Downed = require(ReplicatedStorage.Shared.Core.Downed)
+local EdgeMark = require(ReplicatedStorage.Shared.View.EdgeMark)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local DownHud = require(script.Parent.Parent.UI.DownHud)
@@ -137,7 +138,7 @@ function DownController:Start()
 	-- PC: F và X chỉ bị giữ ở đây khi có việc (đè hành động interact, cancel ở mức ưu tiên cao, như phím riêng của một
 	-- màn; KeyboardController).
 	local function keyOf(action: string, fallback: string): Enum.KeyCode
-		return (Enum.KeyCode :: any)[Keys.inputFor(action) or fallback] :: Enum.KeyCode
+		return (Enum.KeyCode :: any)[KeyHint.inputFor(action) or fallback] :: Enum.KeyCode
 	end
 	local function bindRevive(on: boolean)
 		if on == reviveBound then
@@ -255,8 +256,16 @@ function DownController:Start()
 			local flat = if root
 				then ((mateRoot.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
 				else math.huge
-			local height = if root then math.abs(mateRoot.Position.Y - root.Position.Y) else math.huge
-			if flat <= Config.reviveRange and height <= Config.reviveHeight and flat < nearestDistance then
+			-- Cùng một phép đo với server (`DownService` nhận lệnh cứu): gần đủ thì mới hiện nút cứu.
+			local at, mateAt = if root then root.Position else nil, mateRoot.Position
+			local reach = at ~= nil
+				and Downed.reviveReach(
+					{ x = at.X, y = at.Y, z = at.Z },
+					{ x = mateAt.X, y = mateAt.Y, z = mateAt.Z },
+					Config.reviveRange,
+					Config.reviveHeight
+				)
+			if reach and flat < nearestDistance then
 				nearest = other
 				nearestDistance = flat
 			end
