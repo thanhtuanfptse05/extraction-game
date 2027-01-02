@@ -1,5 +1,7 @@
 # Phiếu demo GĐ2.1: Căn cứ khối xám, các hệ của người chơi chạy ở căn cứ
 
+> **Đã gỡ ngày 03/01/2027.** Sảnh khối xám của phiếu này là map cũ; sảnh của game là Cửa Hầm (`tools/base16/README.md`). Code tự dựng sảnh xám, bảng số `Config/Base` của nó và `scripts/base-sketch.luau` đã xóa theo lời Tuán (phiếu GĐ0.8 phần G). Phiếu giữ lại làm lịch sử.
+
 - **Mã task:** GĐ2.1
 - **Người làm:** Claude (luồng "GĐ2 căn cứ và vòng trận")
 - **Nhánh:** `claude/gd2-can-cu-khoi-xam` (phần 1: khối xám, xe, điểm hiện), `claude/gd2-he-nguoi-choi-can-cu` (phần 2: các hệ của người chơi ở căn cứ, thùng rác, cùng GĐ2.3). PR đặt base vào `main`, merge sau PR 90 (hợp đồng GĐ2.0).

@@ -128,9 +128,10 @@ local function deliver(player: Player, msg: any, ack: () -> ())
 	if not ok then
 		return
 	end
-	receipts[msg.id] = os.time()
 	DataService.update(player, "pvp_refund", function(profile)
-		profile.pvpRefunds = receipts
+		local list = profile.pvpRefunds or {}
+		list[msg.id] = os.time()
+		profile.pvpRefunds = list
 	end)
 	ack()
 	Net.event("Notice"):FireClient(player, { key = "pvp.refund_delivered", args = { count = #msg.items } })

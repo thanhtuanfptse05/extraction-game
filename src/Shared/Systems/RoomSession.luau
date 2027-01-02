@@ -14,6 +14,7 @@
 --   * Chủ phòng thu lời mời thì người đó, nếu đang ở trong phòng, về sảnh thang máy.
 --   * Mỗi người một chỗ đặt phòng (số thứ tự nhỏ nhất còn trống); rời căn cứ thì trả chỗ.
 
+local Fsm = require("../Core/Fsm")
 local Types = require("../Contracts/Types")
 
 export type Access = Types.RoomAccess
@@ -24,7 +25,11 @@ export type State = {
 	slotOf: { [number]: number }, -- userId -> chỗ đặt phòng
 	invites: { [number]: { [number]: boolean } }, -- chủ phòng -> những người được mời
 	inside: { [number]: number }, -- userId -> chủ của phòng người đó đang đứng
+	moves: { Move }, -- các lần đổi chỗ đứng chưa được báo ra ngoài (RoomSession.takeMoves)
 }
+
+-- Một lần đổi chỗ đứng: từ sảnh vào phòng, từ phòng ra sảnh, hay từ phòng này sang phòng khác.
+export type Move = { userId: number, from: string, to: string, owner: number? }
 
 export type Entry = { owner: number, access: Access }
 
@@ -32,8 +37,44 @@ local RoomSession = {}
 
 local ACCESS_ORDER: { [Access]: number } = { own = 1, friend = 2, invited = 3 }
 
+-- Chỗ đứng của một người ở căn cứ (docs/kien-truc.md mục 3.4): ngoài sảnh, hoặc trong một phòng riêng.
+RoomSession.places = Fsm.define({
+	name = "RoomPlace",
+	initial = "hall",
+	transitions = {
+		hall = { "room" },
+		room = { "hall", "room" },
+	},
+})
+
 function RoomSession.new(): State
-	return { slotOwner = {}, slotOf = {}, invites = {}, inside = {} }
+	return { slotOwner = {}, slotOf = {}, invites = {}, inside = {}, moves = {} }
+end
+
+-- Nơi duy nhất ghi `state.inside`. `owner` nil là ra sảnh. Không đổi gì thì không ghi lại.
+local function place(state: State, userId: number, owner: number?)
+	local current = state.inside[userId]
+	if current == owner then
+		return
+	end
+	local from = if current then "room" else "hall"
+	local to = if owner then "room" else "hall"
+	if Fsm.change(RoomSession.places, from, to) == nil then
+		return
+	end
+	if owner then
+		state.inside[userId] = owner
+	else
+		state.inside[userId] = nil
+	end
+	table.insert(state.moves, { userId = userId, from = from, to = to, owner = owner })
+end
+
+-- Lấy các lần đổi chỗ đứng từ lần gọi trước, theo thứ tự xảy ra, và xóa sổ. Server dùng để phát `StateChanged`.
+function RoomSession.takeMoves(state: State): { Move }
+	local moves = state.moves
+	state.moves = {}
+	return moves
 end
 
 -- Người chơi vào server căn cứ: cấp chỗ đặt phòng. Gọi lại khi đã có chỗ thì trả về chỗ cũ.
@@ -75,9 +116,9 @@ end
 function RoomSession.leave(state: State, userId: number): { number }
 	local sendBack = RoomSession.guestsOf(state, userId)
 	for _, guest in sendBack do
-		state.inside[guest] = nil
+		place(state, guest, nil)
 	end
-	state.inside[userId] = nil
+	place(state, userId, nil)
 	state.invites[userId] = nil
 	local slot = state.slotOf[userId]
 	if slot then
@@ -176,7 +217,7 @@ function RoomSession.uninvite(state: State, owner: number, guest: number, isFrie
 	end
 	list[guest] = nil
 	if state.inside[guest] == owner and RoomSession.access(state, guest, owner, isFriend) == nil then
-		state.inside[guest] = nil
+		place(state, guest, nil)
 		return true, true
 	end
 	return true, false
@@ -186,14 +227,14 @@ end
 function RoomSession.enter(state: State, viewer: number, owner: number, isFriend: IsFriend): Access?
 	local access: Access? = RoomSession.access(state, viewer, owner, isFriend)
 	if access then
-		state.inside[viewer] = owner
+		place(state, viewer, owner)
 	end
 	return access
 end
 
 -- Ra sảnh thang máy (hay đi khỏi phòng bằng cách khác).
 function RoomSession.exit(state: State, viewer: number)
-	state.inside[viewer] = nil
+	place(state, viewer, nil)
 end
 
 -- Chủ của phòng người này đang đứng; nil: không ở trong phòng nào.

@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local AudioConfig = require(ReplicatedStorage.Shared.Config.GunAudio)
@@ -321,10 +322,12 @@ local function play(state: State, kind: string, name: string, seconds: number?, 
 	local count, interval = nil :: number?, nil :: number?
 	local weapon = state.weapon
 	if kind == "reload" and weapon and weapon.reloadPerShell and seconds then
-		local mul = state.character:GetAttribute(Attributes.BuffReloadMul)
-		local buff = if type(mul) == "number" and mul > 0 then mul else 1
+		local buff = CharStats.mul(state.character:GetAttribute(Attributes.BuffReloadMul))
 		interval = weapon.reloadTime
-		count = math.max(1, math.round((seconds / buff - CombatConfig.shellReloadOpen) / weapon.reloadTime))
+		count = math.max(
+			1,
+			math.round((CharStats.reloadBase(seconds, buff) - CombatConfig.shellReloadOpen) / weapon.reloadTime)
+		)
 	end
 	state.action = {
 		audio = Timeline.action(state.gun.id, kind, clip, rate, count, CombatConfig.shellReloadOpen, interval),

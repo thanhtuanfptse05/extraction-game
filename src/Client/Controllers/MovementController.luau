@@ -24,12 +24,12 @@ local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
+local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local MoveStats = require(ReplicatedStorage.Shared.Core.MoveStats)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
 local Shove = require(ReplicatedStorage.Shared.Core.Shove)
 local Stamina = require(ReplicatedStorage.Shared.Core.Stamina)
-local Survival = require(ReplicatedStorage.Shared.Core.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local CameraController = require(script.Parent.CameraController)
 
@@ -78,11 +78,11 @@ local function statusFlag(name: string): boolean
 end
 
 local function effectiveCapacity(): number
-	return capacity * statusNumber(Attributes.BuffCapacityMul)
+	return CharStats.capacity(capacity, statusNumber(Attributes.BuffCapacityMul))
 end
 
 local function effectiveStaminaConfig(): Stamina.Config
-	return Stamina.buffed(
+	return CharStats.stamina(
 		Config.stamina,
 		statusNumber(Attributes.BuffStaminaMaxMul),
 		statusNumber(Attributes.BuffStaminaRegenMul)
@@ -177,18 +177,16 @@ end
 -- Đau (GĐ1.4): mọi hành động tốn thể lực hơn. Ở căn cứ chạy nhanh và lăn không tốn (Tuán 22/12).
 local function costMul(): number
 	local model = character
-	local hunger = if model then model:GetAttribute("Hunger") else nil
-	local thirst = if model then model:GetAttribute("Thirst") else nil
-	return MoveStats.staminaCostMul({
-		placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace),
-		packMul = packMul,
-		painMul = statusNumber(Attributes.StatusStaminaMul),
-		tonicMul = statusNumber(Attributes.BuffStaminaCostMul),
-		survivalMul = if type(hunger) == "number" and type(thirst) == "number"
-			then Survival.staminaMul(hunger, thirst, SurvivalConfig)
+	return MoveStats.staminaCostMul(MoveStats.costInput(
+		if model
+			then function(name: string): any
+				return model:GetAttribute(name)
+			end
 			else nil,
-		hasCharacter = model ~= nil,
-	})
+		Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace),
+		packMul,
+		SurvivalConfig
+	))
 end
 
 -- Gục, nằm giường hay ngồi ghế giao dịch: không tự di chuyển, không cúi, không lăn.

@@ -23,6 +23,7 @@ local Armor = require(ReplicatedStorage.Shared.Core.Armor)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local DownedConfig = require(ReplicatedStorage.Shared.Config.Downed)
+local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -506,6 +507,7 @@ function CombatService.addStamina(player: Player, amount: number)
 	if guard then
 		RollGuard.add(guard, os.clock(), amount, Movement.stamina)
 	end
+	Events.emit("StaminaAdded", { player = player, amount = amount })
 end
 
 function CombatService.onRoll(callback: (Player) -> ())
@@ -590,15 +592,19 @@ function CombatService:Start()
 		end
 		local guard = rollGuards[player] or RollGuard.new(now, Movement.stamina)
 		rollGuards[player] = guard
-		local cost = Movement.rollCost * Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace)
-		local cfg = Stamina.buffed(
+		-- Tính lại từ số gốc mỗi lần bằng công thức chung (Shared/Core/CharStats, Modifiers).
+		local cfg = CharStats.stamina(
 			Movement.stamina,
-			(character:GetAttribute(Attributes.BuffStaminaMaxMul) :: number?) or 1,
-			(character:GetAttribute(Attributes.BuffStaminaRegenMul) :: number?) or 1
+			CharStats.mul(character:GetAttribute(Attributes.BuffStaminaMaxMul)),
+			CharStats.mul(character:GetAttribute(Attributes.BuffStaminaRegenMul))
 		)
-		cost *= (character:GetAttribute(Attributes.BuffStaminaCostMul) :: number?) or 1
 		local inv = InventoryService.get(player)
-		cost *= if inv then Inventory.staminaMul(inv, Items.byId) else 1
+		local cost = CharStats.rollCost({
+			base = Movement.rollCost,
+			placeMul = Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace),
+			tonicMul = CharStats.mul(character:GetAttribute(Attributes.BuffStaminaCostMul)),
+			packMul = if inv then Inventory.staminaMul(inv, Items.byId) else 1,
+		})
 		if not RollGuard.try(guard, now, cost, Config.rollSlack, cfg) then
 			return
 		end

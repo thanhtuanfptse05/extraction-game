@@ -1,14 +1,14 @@
 --!strict
 -- Hợp đồng của sảnh căn cứ (place căn cứ): mọi hệ tìm chỗ trong sảnh qua tag CollectionService và thuộc tính trên khối,
--- không đọc tọa độ. Sảnh khối xám của BaseMapService chỉ là một bản dựng mẫu theo đúng hợp đồng này; sảnh dựng tay
--- (folder "BaseMap" trong Workspace) thay được từng phần mà không hỏng phần khác, miễn khối mới mang cùng tag và
+-- không đọc tọa độ. Sảnh là folder "BaseMap" trong Workspace (bản Cửa Hầm, tools/base16/README.md); sảnh
+-- thay được từng phần mà không hỏng phần khác, miễn khối mới mang cùng tag và
 -- thuộc tính. Chi tiết, khối nào bắt buộc và thiếu thì sao: docs/base-map.md. Kiểm sảnh: Shared/Systems/BaseMapCheck.
 -- Tuán 22/12: "mọi thứ phải làm theo kiểu module hóa... thay thế 1 phần ko làm ảnh hưởng tới các phần khác".
 -- Module dùng chung giữa Studio và Lune: không dùng game/script.
 
 local BaseMarkers = {}
 
--- Tên folder chứa sảnh dựng tay trong Workspace. Có folder này thì BaseMapService không dựng khối xám.
+-- Tên folder chứa sảnh trong Workspace. Thiếu folder này thì BaseMapService báo lỗi đỏ; không có gì được dựng thay.
 BaseMarkers.Folder = "BaseMap"
 
 BaseMarkers.Tags = {

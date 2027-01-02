@@ -6,6 +6,8 @@
 --   * Chết hoặc rời server: xóa sạch cả HoT lẫn buff ống tăng sức.
 --   * Ghi các thuộc tính `Attributes.Buff*` lên nhân vật cho MovementController, CombatController, WeaponService,
 --     StatusService đọc.
+--   * Thuốc và bể hồi máu nằm ở cửa chung (Server/Core/EffectService, phiếu GĐ0.8): tệp này chỉ đọc lại, đặt thuộc
+--     tính khi nghe `EffectChanged`, chạy nhịp hồi máu và gửi lệnh xóa khi chết, gục.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,31 +15,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Consumables = require(ReplicatedStorage.Shared.Config.Consumables)
 local ConsumableBuffs = require(ReplicatedStorage.Shared.Core.ConsumableBuffs)
-local HealOverTime = require(ReplicatedStorage.Shared.Core.HealOverTime)
 
 local CombatService = require(script.Parent.CombatService)
+local EffectService = require(script.Parent.EffectService)
 local Events = require(script.Parent.Events)
 
-type Entry = {
-	hot: HealOverTime.State,
-	buffs: ConsumableBuffs.State,
-}
-
 local ConsumableBuffService = { Places = { "base", "raid" } }
-
-local entries: { [Player]: Entry } = {}
-
-local function getOrCreate(player: Player): Entry
-	local entry = entries[player]
-	if entry == nil then
-		entry = {
-			hot = HealOverTime.new(),
-			buffs = ConsumableBuffs.new(),
-		}
-		entries[player] = entry
-	end
-	return entry
-end
 
 local function setAttr(model: Model, name: string, value: any)
 	if model:GetAttribute(name) ~= value then
@@ -61,64 +44,22 @@ local function syncAttributes(model: Model, effects: ConsumableBuffs.Effects)
 	setAttr(model, Attributes.BuffFatigued, if effects.fatigued then true else nil)
 end
 
-function ConsumableBuffService.addMedHeal(player: Player, amount: number, rate: number)
-	if amount <= 0 or rate <= 0 then
+local BUFF_KINDS: { [string]: boolean } = { stim = true, tonic = true, clear_buffs = true }
+
+-- Cửa vừa gắn hay xóa thuốc của một người chơi: đặt lại thuộc tính trên nhân vật ngay.
+local function onEffect(result: EffectService.Result)
+	local player = result.subject
+	if not BUFF_KINDS[result.kind] or typeof(player) ~= "Instance" or not player:IsA("Player") then
 		return
 	end
-	local entry = getOrCreate(player)
-	HealOverTime.add(entry.hot, amount, rate)
-end
-
-function ConsumableBuffService.pendingHeal(player: Player): number
-	local entry = entries[player]
-	return if entry then HealOverTime.pending(entry.hot) else 0
-end
-
-function ConsumableBuffService.clearHeal(player: Player)
-	local entry = entries[player]
-	if entry then
-		HealOverTime.clear(entry.hot)
-	end
-end
-
-function ConsumableBuffService.applyStim(player: Player, spec: Consumables.StimSpec)
-	local entry = getOrCreate(player)
-	local now = os.clock()
-	ConsumableBuffs.applyStim(entry.buffs, spec, now)
 	local char = player.Character
 	if char then
-		syncAttributes(char, ConsumableBuffs.compute(entry.buffs, now))
-	end
-	Events.emit("BuffChanged", { player = player, reason = "stim" })
-end
-
-function ConsumableBuffService.applyEnergyTonic(player: Player)
-	local entry = getOrCreate(player)
-	local now = os.clock()
-	ConsumableBuffs.applyEnergyTonic(entry.buffs, now)
-	local char = player.Character
-	if char then
-		syncAttributes(char, ConsumableBuffs.compute(entry.buffs, now))
-	end
-	Events.emit("BuffChanged", { player = player, reason = "tonic" })
-end
-
-function ConsumableBuffService.clearAll(player: Player)
-	local entry = entries[player]
-	if entry then
-		HealOverTime.clear(entry.hot)
-		ConsumableBuffs.clearAll(entry.buffs)
-		local char = player.Character
-		if char then
-			syncAttributes(char, ConsumableBuffs.compute(entry.buffs, os.clock()))
-		end
-		Events.emit("BuffChanged", { player = player, reason = "clear" })
+		syncAttributes(char, EffectService.buffs(player))
 	end
 end
 
-function ConsumableBuffService.effectsOf(player: Player): ConsumableBuffs.Effects
-	local entry = getOrCreate(player)
-	return ConsumableBuffs.compute(entry.buffs, os.clock())
+function ConsumableBuffService:Init()
+	Events.on("EffectChanged", onEffect)
 end
 
 function ConsumableBuffService:Start()
@@ -126,13 +67,12 @@ function ConsumableBuffService:Start()
 		local hum = character:WaitForChild("Humanoid", 10)
 		if hum and hum:IsA("Humanoid") then
 			hum.Died:Connect(function()
-				ConsumableBuffService.clearAll(player)
+				EffectService.run({ kind = "clear_buffs", subject = player, model = character })
 			end)
 		end
 	end
 
 	local function onPlayer(player: Player)
-		getOrCreate(player)
 		player.CharacterAdded:Connect(function(char: Model)
 			watchCharacter(player, char)
 		end)
@@ -145,9 +85,6 @@ function ConsumableBuffService:Start()
 		onPlayer(player)
 	end
 	Players.PlayerAdded:Connect(onPlayer)
-	Players.PlayerRemoving:Connect(function(player: Player)
-		entries[player] = nil
-	end)
 
 	task.spawn(function()
 		local last = os.clock()
@@ -156,26 +93,26 @@ function ConsumableBuffService:Start()
 			local now = os.clock()
 			local dt = now - last
 			last = now
-			for player, entry in entries do
+			for _, player in Players:GetPlayers() do
 				local char = player.Character
 				if char == nil or char.Parent == nil then
 					continue
 				end
-				local effects = ConsumableBuffs.compute(entry.buffs, now)
+				local effects = EffectService.buffs(player)
 				syncAttributes(char, effects)
 
 				if CombatService.isDowned(char) then
 					-- T13 & CX-027 A3: gục hủy phần HoT cứu thương nhưng vẫn giữ buff ống tăng sức.
-					HealOverTime.clear(entry.hot)
+					EffectService.run({ kind = "heal_clear", subject = player, model = char })
 					continue
 				end
 				if not CombatService.isAlive(char) then
-					HealOverTime.clear(entry.hot)
+					EffectService.run({ kind = "heal_clear", subject = player, model = char })
 					continue
 				end
 				local hum = CombatService.humanoidOf(char)
 				if hum then
-					local gain = HealOverTime.step(entry.hot, dt, hum.Health, hum.MaxHealth, effects.regenPerSec)
+					local gain = EffectService.tickHeal(player, dt, hum.Health, hum.MaxHealth, effects.regenPerSec)
 					if gain > 0 then
 						CombatService.heal(char, gain)
 					end

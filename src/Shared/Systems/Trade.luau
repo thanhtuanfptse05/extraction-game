@@ -9,6 +9,7 @@ local Types = require("../Contracts/Types")
 local Grid = require("../Core/Grid")
 local Inventory = require("../Core/Inventory")
 local Shop = require("./Shop")
+local Fsm = require("../Core/Fsm")
 local Transaction = require("../Core/Transaction")
 
 type Stack = Types.Stack
@@ -30,6 +31,20 @@ export type Evaluation = {
 }
 
 local Trade = {}
+
+-- Giai đoạn của một phiên ở bàn trao đổi (docs/kien-truc.md mục 3.4): đang xếp đồ; cả hai đã sẵn sàng và đang đếm
+-- ngược; đã đổi xong; đã đóng (có người đứng dậy, rời game, chết, hoặc không chốt được). Ai đổi khay hay bỏ sẵn sàng
+-- lúc đang đếm thì về lại xếp đồ.
+Trade.phases = Fsm.define({
+	name = "Trade",
+	initial = "editing",
+	transitions = {
+		editing = { "countdown", "closed" },
+		countdown = { "editing", "done", "closed" },
+		done = {},
+		closed = {},
+	},
+})
 
 function Trade.newSide(): Side
 	return { items = {}, cash = 0, ready = false }

@@ -31,7 +31,7 @@ return {
 	-- Giây giữ chỗ cho người nhận lời từ căn cứ khác đang được chuyển sang; quá hạn (họ thoát game giữa chừng) thì bỏ
 	-- khỏi tổ đội, để tổ đội không kẹt một người không bao giờ tới. TẠM.
 	arriveTimeout = 60,
-	-- Khu được tính là bãi xe (khối khu có thuộc tính ZoneId, Config/Base.zones). Không có khu này thì tính theo
+	-- Khu được tính là bãi xe (khối khu của sảnh có thuộc tính ZoneId, docs/base-map.md). Không có khu này thì tính theo
 	-- khoảng bấm của nhắc ở xe.
 	carParkZone = "carpark",
 

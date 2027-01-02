@@ -133,32 +133,21 @@ return function(t)
 		t.eq(Places.gate.tag, Tags.RaidGate)
 	end)
 
-	t.test("chỉ bản dựng khối xám đọc tọa độ của Config/Base", function()
-		-- Các file khác chỉ được đọc thông số không phải tọa độ (spawnSpread, respawnDelay, range.headHeight...).
-		local allowed: { [string]: boolean } = {
-			["src/Server/Systems/BaseMapService.luau"] = true,
-			["src/Shared/Systems/BaseLayout.luau"] = true,
-			["src/Shared/Config/Base.luau"] = true,
-		}
-		local layoutWords =
-			{ "%.zones", "%.spawns", "%.car%.", "%.elevator%.", "%.floor", "%.loop", "%.spurs", "range%.targets" }
-		local function walk(dir: string)
-			for _, name in fs.readDir(dir) do
-				local path = `{dir}/{name}`
-				if fs.isDir(path) then
-					walk(path)
-				elseif string.match(name, "%.luau$") and not allowed[path] then
-					local source = fs.readFile(path)
-					local base = string.match(source, "local (%w+) = require%([^\n]*Config%.Base%)")
-						or string.match(source, 'local (%w+) = require%("[^"]*Config/Base"%)')
-					if base then
-						for _, word in layoutWords do
-							t.eq(string.find(source, base .. word) == nil, true, `{path} đọc {base}{word}`)
-						end
-					end
-				end
+	-- Sảnh khối xám tự dựng (GĐ2.1) đã gỡ ngày 03/01/2027 theo lời Tuán: sảnh của game là Cửa Hầm, có sẵn trong place.
+	t.test(
+		"không còn code tự dựng sảnh khối xám và không còn tọa độ sảnh trong Config/Base",
+		function()
+			local Base: any = require("../src/Shared/Config/Base")
+			for _, key in { "zones", "spawns", "car", "elevator", "floor", "loop", "spurs" } do
+				t.eq(Base[key], nil, `Config/Base còn {key}`)
 			end
+			t.eq(Base.range.targets, nil)
+			local service = fs.readFile("src/Server/Systems/BaseMapService.luau")
+			t.eq(string.find(service, "Instance.new", 1, true), nil, "BaseMapService không được tạo khối nào")
+			t.ok(
+				string.find(service, "tools/base16/Build.ps1", 1, true) ~= nil,
+				"thiếu sảnh thì phải chỉ cách dựng"
+			)
 		end
-		walk("src")
-	end)
+	)
 end

@@ -39,4 +39,15 @@ States.action = Fsm.define({
 	},
 })
 
+-- Trận PvP của một server trận: chưa có trận, đồng hồ đang chạy, hết giờ (D-023). Ván mới thì về lại từ đầu.
+States.pvp = Fsm.define({
+	name = "PvpMatch",
+	initial = "idle",
+	transitions = {
+		idle = { "running" },
+		running = { "ended", "idle" },
+		ended = { "idle" },
+	},
+})
+
 return States

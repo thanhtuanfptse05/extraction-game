@@ -65,7 +65,7 @@ local function place(marker: BasePart, id: string, template: Model)
 		offset = count * 1.7,
 	}
 	figures[marker] = figure
-	marker.Transparency = 1 -- khối xám của sảnh mẫu nhường chỗ cho model
+	marker.Transparency = 1 -- khối mốc của sảnh nhường chỗ cho model
 	model.Parent = folder
 end
 

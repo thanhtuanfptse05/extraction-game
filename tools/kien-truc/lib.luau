@@ -5,6 +5,7 @@
 -- Bốn phép kiểm:
 --   requires      tệp ở lớp dưới gọi tệp ở lớp trên (bảng xếp lớp: tools/kien-truc/lop.luau).
 --   profileWriters tệp server gán thẳng vào hồ sơ (`data.x = ...`) ngoài giao dịch và ngoài cửa hồ sơ (Lop.gates.profile).
+--   effectWriters tệp gọi hàm ghi của Status, ConsumableBuffs, HealOverTime mà không phải cửa trạng thái (Lop.gates.effects).
 --   healthWriters tệp ghi thẳng `.Health =` hay `.MaxHealth =` của Humanoid mà không phải cửa ghi máu (Lop.gates.health).
 --   dataFunctions hàm của một tệp ở lớp data mà tệp ở lớp khác gọi: "tệp dữ liệu: tên hàm <- tệp gọi". Hàm chỉ để
 --                 dựng bảng lúc nạp (hàm local, hoặc hàm chỉ các tệp dữ liệu khác gọi) thì được.
@@ -22,6 +23,7 @@ export type Scan = {
 	files: number,
 	requires: { string }, -- "tệp gọi -> tệp bị gọi"
 	healthWriters: { string },
+	effectWriters: { string },
 	profileWriters: { string },
 	dataFunctions: { string },
 	engineInPure: { string },
@@ -287,44 +289,160 @@ local function writesHealth(code: string): boolean
 	return string.find(code, "%.Health%s*[%+%-]?=[^=]") ~= nil or string.find(code, "%.MaxHealth%s*[%+%-]?=[^=]") ~= nil
 end
 
--- Tệp có dòng gán thẳng vào hồ sơ (`data.x = ...`, `data.x.y += ...`) nằm ngoài một giao dịch
--- (`TransactionService.run(`) và ngoài cửa hồ sơ (`.update(`). Dò theo thụt lề: dòng gán được tính là nằm trong
--- đường ống khi một dòng bao ngoài nó mở một trong hai lời gọi đó. Không thấy được lần sửa qua bảng con đã lấy ra
--- biến khác (`local racks = data.racks; racks[uid] = ...`).
-function Lib.writesProfile(source: string): boolean
-	local lines = string.split(source, "\n")
-	local function indent(line: string): number
-		return #(string.match(line, "^[\t ]*") :: string)
-	end
-	for index, line in lines do
-		local isWrite = string.match(line, "^%s*data[%.%[][%w_%.%[%]\"']*%s*[%+%-%*/]?=[^=]") ~= nil
-			and string.match(line, "^%s*%-%-") == nil
-		if isWrite then
-			local level = indent(line)
-			local inside = false
-			for back = index - 1, 1, -1 do
-				local above = lines[back]
-				if string.match(above, "%S") and indent(above) < level then
-					level = indent(above)
-					if
-						string.find(above, "TransactionService.run(", 1, true)
-						or string.find(above, ".update(", 1, true)
-						or string.find(above, "Transactions.run(", 1, true)
-					then
-						inside = true
-						break
-					end
-					if level == 0 then
-						break
-					end
-				end
-			end
-			if not inside then
+-- Hàm ghi của ba module luật trạng thái và thuốc. Chỉ cửa trạng thái (Shared/Core/Effects) được gọi; nơi khác gửi
+-- lệnh vào cửa (Server/Core/EffectService) và đọc lại bằng các hàm chỉ đọc (Status.effects, Status.pack...).
+local EFFECT_WRITES: { [string]: { string } } = {
+	Status = { "apply", "cure", "cureAll", "applyMed", "clear", "step", "unpack" },
+	ConsumableBuffs = { "applyStim", "applyEnergyTonic", "clearAll", "step", "compute" },
+	HealOverTime = { "add", "clear", "step" },
+}
+
+function Lib.writesEffects(code: string): boolean
+	for module, names in EFFECT_WRITES do
+		for _, name in names do
+			if string.find(code, `%f[%w_]{module}%.{name}%s*%(`) ~= nil then
 				return true
 			end
 		end
 	end
 	return false
+end
+
+-- Tệp có dòng gán thẳng vào hồ sơ (`data.x = ...`, `data.x.y += ...`) nằm ngoài một giao dịch
+-- (`TransactionService.run(`) và ngoài cửa hồ sơ (`.update(`). Dò theo thụt lề: dòng gán được tính là nằm trong
+-- đường ống khi một dòng bao ngoài nó mở một trong hai lời gọi đó. Không thấy được lần sửa qua bảng con đã lấy ra
+-- biến khác (`local racks = data.racks; racks[uid] = ...`).
+-- Các dòng ghi thẳng vào hồ sơ ngoài giao dịch và ngoài cửa hồ sơ: "số dòng: nội dung". Nhận ra ba kiểu ghi:
+--   * gán vào hồ sơ: `data.x = ...`, `data.x[k] += ...` (`data` là tên quy ước; biến lấy từ `DataService.get(` cũng tính);
+--   * gán qua biến trung gian lấy ra từ hồ sơ: `local room = data.room` rồi `room.level = 2`; biến của vòng lặp trên
+--     một bảng của hồ sơ (`for _, entry in data.list do`) cũng là biến trung gian, và biến lấy từ biến trung gian cũng vậy;
+--   * `table.insert`, `table.remove`, `table.clear`, `table.sort` lên hồ sơ hay lên biến trung gian.
+-- Biến trung gian có hiệu lực tới hết khối khai báo nó (đo bằng độ thụt dòng; mã đã qua stylua). Gán lại chính biến
+-- đó (`room = nil`, `count += 1`) không phải ghi hồ sơ.
+function Lib.profileWrites(source: string): { string }
+	local lines = string.split(source, "\n")
+	local function indent(line: string): number
+		return #(string.match(line, "^[\t ]*") :: string)
+	end
+	-- Tên đang trỏ vào hồ sơ và độ thụt của khối nó sống trong đó.
+	local names: { [string]: number } = { data = -1 }
+	local function rooted(expr: string): boolean
+		local head, follow = string.match(expr, "^([%a_][%w_]*)%s*([%.%[]?)")
+		return head ~= nil and names[head] ~= nil and follow ~= ""
+	end
+	-- Tên mà tệp này đặt cho TransactionService (`local Tx = require(...TransactionService)`).
+	local runCalls: { string } = { "TransactionService.run(", "Transactions.run(" }
+	for alias in string.gmatch(source, "local%s+([%a_][%w_]*)%s*=%s*require%([^\n]-TransactionService%)") do
+		table.insert(runCalls, alias .. ".run(")
+	end
+	local function opensGate(line: string): boolean
+		if string.find(line, ".update(", 1, true) then
+			return true
+		end
+		for _, call in runCalls do
+			if string.find(line, call, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+	-- Dòng `index` có nằm trong hàm đưa cho giao dịch hay cửa hồ sơ không: lần ngược lên các dòng thụt ít hơn. Lời gọi
+	-- viết trên nhiều dòng (`run(player, {` ... `}, function(tx)`) thì dòng mở đầu của nó thụt ngang dòng `}, function`.
+	local function insideGate(index: number): boolean
+		local level = indent(lines[index])
+		local head: number? = nil -- đang tìm dòng mở đầu của một lời gọi nhiều dòng ở độ thụt này
+		for back = index - 1, 1, -1 do
+			local above = lines[back]
+			if not string.match(above, "%S") then
+				continue
+			end
+			local depth = indent(above)
+			if head ~= nil and depth == head and not string.match(above, "^%s*[%}%)%]]") then
+				if opensGate(above) then
+					return true
+				end
+				head = nil
+			end
+			if depth < level then
+				level = depth
+				head = nil
+				if opensGate(above) then
+					return true
+				end
+				if string.match(above, "^%s*[%}%)%]]") then
+					head = depth
+				elseif level == 0 then
+					return false
+				end
+			end
+		end
+		return false
+	end
+	-- Tên mà tệp này đặt cho DataService: biến lấy từ `<tên>.get(` là hồ sơ.
+	local getCalls: { string } = { "DataService.get(" }
+	for alias in string.gmatch(source, "local%s+([%a_][%w_]*)%s*=%s*require%([^\n]-DataService%)") do
+		table.insert(getCalls, alias .. ".get(")
+	end
+	local function readsProfile(value: string): boolean
+		for _, call in getCalls do
+			if string.sub(value, 1, #call) == call then
+				return true
+			end
+		end
+		return false
+	end
+	local found: { string } = {}
+	for index, line in lines do
+		if not string.match(line, "%S") or string.match(line, "^%s*%-%-") then
+			continue
+		end
+		local level = indent(line)
+		for name, scope in names do
+			if scope > level then
+				names[name] = nil -- khối khai báo biến này đã đóng
+			end
+		end
+		local code = string.gsub(line, "%-%-.*$", "")
+
+		-- Biến trung gian mới.
+		local name, value = string.match(code, "^%s*local%s+([%a_][%w_]*)[^=]-=%s*(.+)$")
+		if name and value then
+			if readsProfile(value) or rooted(value) then
+				names[name] = level
+			elseif names[name] ~= nil and name ~= "data" then
+				names[name] = nil -- cùng tên nhưng nay trỏ vào thứ khác
+			end
+		end
+		local _, item, list = string.match(code, "^%s*for%s+([%a_][%w_]*)%s*,%s*([%a_][%w_]*)%s+in%s+(.-)%s+do%s*$")
+		if item and list then
+			local inner = string.match(list, "^i?pairs%((.+)%)$") or list
+			if rooted(inner) or names[inner] ~= nil then
+				names[item] = level + 1
+			end
+		end
+
+		-- Ghi.
+		local isWrite = false
+		local target = string.match(code, "^%s*([%a_][%w_]*)[%.%[][^=]-%s*[%+%-%*/%%%^]?=[^=]")
+			or string.match(code, "^%s*([%a_][%w_]*)[%.%[][^=]-%s*%.%.=")
+		if target and names[target] ~= nil then
+			isWrite = true
+		end
+		for fn, arg in string.gmatch(code, "table%.(%a+)%(%s*([%a_][%w_]*)") do
+			if (fn == "insert" or fn == "remove" or fn == "clear" or fn == "sort") and names[arg] ~= nil then
+				isWrite = true
+			end
+		end
+		if isWrite and not insideGate(index) then
+			local text = string.gsub(line, "^%s+", "")
+			table.insert(found, `{index}: {text}`)
+		end
+	end
+	return found
+end
+
+function Lib.writesProfile(source: string): boolean
+	return #Lib.profileWrites(source) > 0
 end
 
 function Lib.scan(root: string): Scan
@@ -337,6 +455,7 @@ function Lib.scan(root: string): Scan
 		files = 0,
 		requires = {},
 		healthWriters = {},
+		effectWriters = {},
 		profileWriters = {},
 		dataFunctions = {},
 		engineInPure = {},
@@ -388,6 +507,9 @@ function Lib.scan(root: string): Scan
 		end
 		if writesHealth(code) and not table.find(Lop.gates.health, file) then
 			table.insert(result.healthWriters, file)
+		end
+		if Lib.writesEffects(code) and not table.find(Lop.gates.effects, file) then
+			table.insert(result.effectWriters, file)
 		end
 		if layer == "data" then
 			dataExports[file] = Lib.exportedFunctions(code)

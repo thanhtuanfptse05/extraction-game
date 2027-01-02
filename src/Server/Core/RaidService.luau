@@ -50,6 +50,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
+local Relocate = require(script.Parent.Relocate)
 local TransactionService = require(script.Parent.TransactionService)
 local VitalsService = require(script.Parent.VitalsService)
 
@@ -80,6 +81,24 @@ local states: { [Player]: State } = {}
 local matchId: string = HttpService:GenerateGUID(false)
 local raidMode: Types.RaidMode = "pve"
 local pvpEndsAt: number? = nil
+local pvpPhase: string = States.pvp.initial -- giai đoạn của trận PvP trên server này (Core/States.pvp)
+
+-- Đổi giai đoạn của trận PvP theo bảng mũi tên, rồi phát `StateChanged`. Đang ở đúng giai đoạn đó thì thôi.
+local function setPvpPhase(to: string)
+	if pvpPhase == to then
+		return
+	end
+	local change, reason = Fsm.change(States.pvp, pvpPhase, to, os.clock())
+	if change == nil then
+		Log.warn(`RaidService: {reason}`)
+		return
+	end
+	pvpPhase = to
+	Events.emit(
+		"StateChanged",
+		{ machine = change.machine, subject = matchId, from = change.from, to = change.to, at = change.at }
+	)
+end
 
 -- Móc khung nhiệm vụ & tiến trình PvP (GĐ7.3, D-056): gọi khi `killer` hạ `victim` với mức XP tạm.
 function RaidService.onPvpKill(callback: (killer: Player, victim: Player, xp: number) -> ())
@@ -105,10 +124,12 @@ local function refreshRaidMode()
 			local mapId = if pick then pick.map else MapService.layout().id
 			pvpEndsAt = workspace:GetServerTimeNow() + PvpMatch.matchDurationFor(mapId)
 			ReplicatedStorage:SetAttribute(Attributes.PvpEndsAt, pvpEndsAt)
+			setPvpPhase("running")
 		end
 	else
 		pvpEndsAt = nil
 		ReplicatedStorage:SetAttribute(Attributes.PvpEndsAt, nil)
+		setPvpPhase("idle")
 	end
 end
 
@@ -319,6 +340,7 @@ local function startRaid(player: Player)
 		end
 	end
 	if not someoneInRaid and states[player] ~= nil then
+		setPvpPhase("idle") -- ván cũ khép lại trước khi đổi mã ván
 		matchId = HttpService:GenerateGUID(false)
 		pvpEndsAt = nil
 		MapService.newRaid()
@@ -364,6 +386,7 @@ end
 local function checkExtraction(dt: number)
 	-- GĐ7.2 (D-023): đồng hồ PvP về 0 -> ai chưa rút tính là chết.
 	if raidMode == "pvp" and PvpMatch.isExpired(pvpEndsAt, workspace:GetServerTimeNow()) then
+		setPvpPhase("ended")
 		for player, state in states do
 			if state.status == "in_raid" then
 				Net.event("Notice"):FireClient(player, { key = "pvp.time_up" })
@@ -432,7 +455,7 @@ function RaidService.devExtract(player: Player, move: boolean): boolean
 		if not hit then
 			return false
 		end
-		character:PivotTo(CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
+		Relocate.pivot(character, CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
 	elseif Raid.insideAny(root.Position.X, root.Position.Z, points, MapService.layout().extractionRadius) then
 		finish(player, "extracted")
 	else

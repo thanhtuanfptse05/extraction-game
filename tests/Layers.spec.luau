@@ -95,6 +95,21 @@ return function(t)
 	end)
 
 	t.test(
+		"nhận ra tệp gọi hàm ghi của trạng thái xấu và thuốc, bỏ qua hàm chỉ đọc",
+		function()
+			t.eq(Lib.writesEffects("Status.apply(entry.state, id, Config)"), true)
+			t.eq(Lib.writesEffects("local cured = Status.cureAll (state)"), true)
+			t.eq(Lib.writesEffects("ConsumableBuffs.applyStim(entry.buffs, spec, now)"), true)
+			t.eq(Lib.writesEffects("local effects = ConsumableBuffs.compute(entry.buffs, now)"), true)
+			t.eq(Lib.writesEffects("HealOverTime.add(entry.hot, amount, rate)"), true)
+			t.eq(Lib.writesEffects("local effects = Status.effects(state, active, Config)"), false)
+			t.eq(Lib.writesEffects("Status.pack(state); Status.list(state); Status.medUseful(state, use)"), false)
+			t.eq(Lib.writesEffects("HealOverTime.pending(state)"), false)
+			t.eq(Lib.writesEffects("RaidStatus.apply(x); MyStatus.cure(y)"), false)
+		end
+	)
+
+	t.test(
 		"nhận ra dòng gán thẳng vào hồ sơ, bỏ qua dòng nằm trong giao dịch hoặc cửa hồ sơ",
 		function()
 			t.eq(Lib.writesProfile("local function f(data)\n\tdata.settings = clean\nend\n"), true)
@@ -124,6 +139,68 @@ return function(t)
 			)
 		end
 	)
+
+	-- Phiếu GĐ0.8 phần F: lần ghi đi qua biến trung gian lấy ra từ hồ sơ cũng là ghi hồ sơ.
+	t.test("nhận ra lần ghi hồ sơ qua biến trung gian, table.insert, table.remove", function()
+		local function f(body: string): string
+			return "local function f(player)\n\tlocal data = DataService.get(player)\n" .. body .. "end\n"
+		end
+		-- Cố tình vi phạm: từng kiểu phải bị bắt.
+		t.eq(Lib.writesProfile(f("\tlocal room = data.room\n\troom.level = 2\n")), true)
+		t.eq(Lib.writesProfile(f("\tlocal room = data.room\n\troom.level += 1\n")), true)
+		t.eq(Lib.writesProfile(f("\tlocal list = data.quests or {}\n\tlist[id] = true\n")), true)
+		t.eq(Lib.writesProfile(f("\tlocal list: { string } = data.mailbox\n\ttable.insert(list, stack)\n")), true)
+		t.eq(Lib.writesProfile(f("\ttable.insert(data.mailbox, stack)\n")), true)
+		t.eq(Lib.writesProfile(f("\tlocal old = table.remove(data.mailbox, 1)\n")), true)
+		t.eq(Lib.writesProfile(f("\ttable.clear(data.pendingSale)\n")), true)
+		-- Biến lấy từ biến trung gian, và biến của vòng lặp trên một bảng của hồ sơ.
+		t.eq(Lib.writesProfile(f("\tlocal room = data.room\n\tlocal st = room.stations\n\tst[kind] = state\n")), true)
+		t.eq(Lib.writesProfile(f("\tfor _, chest in data.chests do\n\t\tchest.cells = {}\n\tend\n")), true)
+		t.eq(Lib.writesProfile(f("\tfor _, entry in ipairs(data.log) do\n\t\tentry.seen = true\n\tend\n")), true)
+		-- Hồ sơ mang tên khác `data`, lấy qua tên tắt của DataService.
+		local aliased = "local Data = require(script.Parent.Parent.Core.DataService)\n"
+			.. "local function f(player)\n\tlocal d = Data.get(player)\n\td.blueprints = learned\nend\n"
+		t.eq(Lib.writesProfile(aliased), true)
+		t.eq(#Lib.profileWrites(f("\tlocal room = data.room\n\troom.level = 2\n\troom.name = nil\n")), 2)
+
+		-- Không phải ghi hồ sơ.
+		t.eq(Lib.writesProfile(f("\tlocal level = data.room.level\n\tlevel += 1\n")), false) -- gán lại chính biến
+		t.eq(Lib.writesProfile(f("\tlocal room = data.room\n\tif room.level == 2 then\n\t\treturn\n\tend\n")), false)
+		t.eq(Lib.writesProfile(f("\tlocal copy = table.clone(data.mailbox)\n\ttable.insert(copy, stack)\n")), false)
+		-- Hết khối thì biến trung gian hết hiệu lực: tên trùng ở hàm khác không bị bắt nhầm.
+		t.eq(
+			Lib.writesProfile(
+				f("\tlocal room = data.room\n") .. "local function g()\n\tlocal room = {}\n\troom.level = 2\nend\n"
+			),
+			false
+		)
+		-- Trong giao dịch hoặc cửa hồ sơ thì được, kể cả khi lời gọi viết trên nhiều dòng hay dùng tên tắt.
+		t.eq(
+			Lib.writesProfile(
+				f(
+					"\tlocal pending = data.pendingSale\n\tTransactionService.run(player, reason, {\n\t\tplaces,\n\t}, function(tx)\n\t\ttable.insert(pending, stack)\n\t\treturn true\n\tend)\n"
+				)
+			),
+			false
+		)
+		t.eq(
+			Lib.writesProfile(
+				"local Tx = require(script.Parent.Parent.Core.TransactionService)\n"
+					.. f(
+						"\tlocal box = data.mailbox\n\tTx.run(player, reason, places, function(tx)\n\t\ttable.insert(box, stack)\n\tend)\n"
+					)
+			),
+			false
+		)
+		t.eq(
+			Lib.writesProfile(
+				f(
+					'\tlocal room = data.room\n\tDataService.update(player, "room", function(profile)\n\t\troom.level = 2\n\tend)\n'
+				)
+			),
+			false
+		)
+	end)
 
 	t.test("bảng xếp lớp không còn tên tệp đã xóa hay đổi tên", function()
 		local missing: { string } = {}
@@ -222,6 +299,7 @@ return function(t)
 	local checks: { { string | { string } } } = {
 		{ "lớp dưới gọi lớp trên", scan.requires },
 		{ "ghi thẳng máu ngoài đường ống", scan.healthWriters },
+		{ "ghi thẳng trạng thái xấu, thuốc ngoài cửa EffectService", scan.effectWriters },
 		{ "ghi thẳng hồ sơ ngoài giao dịch và DataService.update", scan.profileWriters },
 		{ "hàm của tệp dữ liệu bị lớp trên gọi", scan.dataFunctions },
 		{ "luật thuần dùng engine", scan.engineInPure },

@@ -1,7 +1,8 @@
 --!strict
 -- Khu tập bắn ở căn cứ (GĐ2.7, D-089, D-214): trong hay ngoài khu, trúng đầu bia, băng tập tách khỏi khẩu thật.
+local fs = require("@lune/fs")
+
 local Base = require("../src/Shared/Config/Base")
-local BaseLayout = require("../src/Shared/Systems/BaseLayout")
 local Range = require("../src/Shared/Systems/Range")
 
 return function(t)
@@ -77,14 +78,28 @@ return function(t)
 		t.eq(other.mag, 0)
 	end)
 
-	t.test("bia và khối phủ khu nằm trong khu tập bắn của Config/Base", function()
-		local zone = BaseLayout.zone(Base, "range")
-		t.ok(zone ~= nil, "có khu tập bắn")
-		local rect = BaseLayout.zoneRect(zone :: any)
-		for _, target in Base.range.targets do
-			t.ok(BaseLayout.containsPoint(rect, target.x, target.z), "bia trong khu")
-		end
+	t.test("thông số khu tập bắn của Config/Base hợp lệ", function()
 		t.ok(Base.range.checkEvery > 0 and Base.range.checkEvery <= 1, "xét trong ngoài khu ít nhất mỗi giây")
-		t.ok(Base.range.headHeight > 0 and Base.range.headHeight < Base.range.targetSize.y)
+		t.ok(
+			Base.range.headHeight > 0 and Base.range.headHeight < 5,
+			"phần đầu phải thấp hơn bia cỡ người"
+		)
+	end)
+
+	-- Phiếu GĐ0.8 phần E: bãi tập là một tính năng nối vào lõi, đường bắn của lõi không biết tới nó.
+	t.test("WeaponService không còn chữ nào về bãi tập", function()
+		local source = fs.readFile("src/Server/Core/WeaponService.luau")
+		for _, word in { "practice", "Practice", "InShootingRange", "RangeTarget", "ShootingRange" } do
+			t.eq(string.find(source, word, 1, true), nil, word)
+		end
+		local range = fs.readFile("src/Server/Systems/RangeService.luau")
+		t.ok(
+			string.find(range, "WeaponService.setLoaner", 1, true) ~= nil,
+			"RangeService phải đăng ký nguồn cho mượn"
+		)
+		t.ok(
+			string.find(range, '"BulletHitPart"', 1, true) ~= nil,
+			"RangeService phải nghe bước đạn chạm vật"
+		)
 	end)
 end

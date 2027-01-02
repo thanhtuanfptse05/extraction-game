@@ -16,6 +16,7 @@ local DataService = require(script.Parent.Parent.Core.DataService)
 local HealthService = require(script.Parent.Parent.Core.HealthService)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local StationHost = require(script.Parent.Parent.Core.StationHost)
+local EffectService = require(script.Parent.Parent.Core.EffectService)
 local StatusBaseService = require(script.Parent.Parent.Core.StatusBaseService)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 local VitalsService = require(script.Parent.Parent.Core.VitalsService)
@@ -108,7 +109,7 @@ local function handleTreat(player: Player, selected: any)
 		VitalsService.save(player)
 	end
 	if #quote.statuses > 0 then
-		StatusBaseService.cure(player, quote.statuses)
+		EffectService.cure(player, quote.statuses)
 	end
 	sendClinicView(player, "done")
 end

@@ -4,11 +4,11 @@ Sảnh căn cứ (place căn cứ) được làm theo kiểu module (Tuán, 22/1
 
 - Tên tag và thuộc tính: `src/Shared/Contracts/BaseMarkers.luau`. Đây là nơi duy nhất ghi các tên này.
 - Hệ tìm chỗ: `src/Shared/Util/BaseSites.luau` (điểm hiện, khu đang đứng). Phần kiểm: `src/Shared/Util/BaseMapCheck.luau`.
-- Sảnh khối xám (`BaseMapService`, bảng số `Config/Base`) chỉ là **một bản dựng mẫu** theo đúng hợp đồng này. Place có folder `Workspace.BaseMap` thì khối xám không được dựng, và sảnh trong folder đó được dùng.
+- Sảnh là folder `Workspace.BaseMap` có sẵn trong place căn cứ: bản **Cửa Hầm**, do `tools/base16/Build.ps1` đặt vào (`tools/base16/README.md`). `BaseMapService` không dựng gì, chỉ kiểm sảnh theo hợp đồng này lúc bắt đầu. Place dựng chỉ bằng Rojo thì không có sảnh và Output báo lỗi đỏ kèm cách dựng. Sảnh khối xám tự dựng của GĐ2.1 là map cũ, đã gỡ ngày 03/01/2027 theo lời Tuán.
 
 ## Cách thay sảnh
 
-1. Dựng sảnh mới trong folder `Workspace.BaseMap` của place căn cứ. Có thể chỉ thay từng phần: chép bản khối xám ra (Play, chép folder `BaseMap`, Stop, dán vào Workspace), rồi đổi từng khối.
+1. Dựng sảnh mới trong folder `Workspace.BaseMap` của place căn cứ. Có thể chỉ thay từng phần: giữ các khối khác của sảnh đang dùng, đổi từng khối.
 2. Gắn tag và thuộc tính theo bảng dưới. Trong Studio: chọn khối, mở Properties, dùng mục Tags và Attributes.
 3. Kiểm:
    - Trong Studio: bấm Play, xem Output. Server ghi `sảnh căn cứ: đủ khối theo hợp đồng`, hoặc liệt kê từng khối thiếu và khối sai (dòng đỏ là lỗi, dòng vàng là cảnh báo).
@@ -62,4 +62,4 @@ Phòng riêng, rương kho, hòm nhận đồ, giá treo, giường và gói kh�
 
 ## Thông số không phải tọa độ
 
-Các thông số sau vẫn ở `Config/Base`, dùng cho mọi sảnh: `spawnSpread`, `respawnDelay`, `range.headHeight`, `range.checkEvery`. Mọi số còn lại trong `Config/Base` chỉ dùng cho bản dựng khối xám. Test `tests/BaseMapCheck.spec.luau` chặn việc hệ khác đọc tọa độ trong `Config/Base`.
+`Config/Base` chỉ còn các thông số dùng cho mọi sảnh: `spawnSpread`, `respawnDelay`, `range.headHeight`, `range.checkEvery`. Không còn tọa độ nào của sảnh trong code; test `tests/BaseMapCheck.spec.luau` chặn việc thêm lại.

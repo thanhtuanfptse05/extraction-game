@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local Fsm = require(ReplicatedStorage.Shared.Core.Fsm)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
@@ -23,6 +24,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local BaseRegistryService = require(script.Parent.Parent.Core.BaseRegistryService)
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local PlaceService = require(script.Parent.Parent.Core.PlaceService)
 local RaidTicketService = require(script.Parent.Parent.Core.RaidTicketService)
@@ -34,6 +36,30 @@ local PvpQueueService = { Places = { "base" } }
 local queueState = PvpQueue.new()
 local platforms: { [Player]: Types.Platform } = {}
 local launching: { [string]: boolean } = {}
+local phases: { [string]: string } = {} -- giai đoạn của từng tổ đội với hàng chờ; thiếu là "idle" (PvpQueue.phases)
+
+-- Đổi giai đoạn của một tổ đội theo bảng mũi tên, rồi phát `StateChanged`. Đang ở đúng giai đoạn đó thì thôi.
+local function setPhase(squadId: string, to: string): boolean
+	local from = phases[squadId] or PvpQueue.phases.initial
+	if from == to then
+		return true
+	end
+	local change, reason = Fsm.change(PvpQueue.phases, from, to, os.clock())
+	if change == nil then
+		Log.warn(`PvpQueueService: {reason}`)
+		return false
+	end
+	if to == PvpQueue.phases.initial then
+		phases[squadId] = nil
+	else
+		phases[squadId] = to
+	end
+	Events.emit(
+		"StateChanged",
+		{ machine = change.machine, subject = squadId, from = change.from, to = change.to, at = change.at }
+	)
+	return true
+end
 
 local function notify(player: Player, key: string)
 	Net.event("Notice"):FireClient(player, { key = key })
@@ -83,6 +109,7 @@ function PvpQueueService.cancelSquad(squadId: string, noticeKey: string?)
 	if removed == nil then
 		return
 	end
+	setPhase(squadId, "idle")
 	for _, userId in removed.members do
 		local member = Players:GetPlayerByUserId(userId)
 		if member and member.Parent == Players then
@@ -162,6 +189,7 @@ function PvpQueueService.join(player: Player): boolean
 	if not PvpQueue.enqueue(queueState, entry) then
 		return false
 	end
+	setPhase(squad.id, "queued")
 	broadcastState(members, entry)
 	for _, member in members do
 		notify(member, "pvp.queue_joined")
@@ -202,6 +230,7 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 		local leader = Players:GetPlayerByUserId(entry.members[1])
 		local squad = leader and SquadService.get(leader)
 		if squad == nil or squad.id ~= entry.squadId then
+			setPhase(entry.squadId, "idle")
 			continue
 		end
 		local members = presentMembers(squad)
@@ -219,6 +248,7 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 				end
 			end
 			SquadService.refresh(squad)
+			setPhase(entry.squadId, "idle")
 			continue
 		end
 		launching[squad.id] = true
@@ -237,6 +267,7 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 				notify(member, "base.raid_failed")
 			end
 			launching[squad.id] = nil
+			setPhase(squad.id, "idle")
 			continue
 		end
 		for _, member in members do
@@ -251,6 +282,7 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 				notify(member, "base.raid_failed")
 			end
 			launching[squad.id] = nil
+			setPhase(squad.id, "idle")
 			continue
 		end
 		local sent = 0
@@ -274,6 +306,7 @@ local function launchMatch(match: PvpQueue.ReadyMatch)
 			end
 		end
 		launching[squad.id] = nil
+		setPhase(squad.id, "idle")
 	end
 	Log.info(
 		`PvP match {raidId}: mở ({match.reason}) với {#validSquads} tổ đội ({match.map}, {match.platform})`
@@ -336,6 +369,9 @@ function PvpQueueService:Start()
 			end
 			local ready = PvpQueue.popReadyMatches(queueState, now, PvpMatch.maxSquadsFor, PvpConfig.queueWaitSeconds)
 			for _, match in ready do
+				for _, entry in match.entries do
+					setPhase(entry.squadId, "launching")
+				end
 				task.spawn(launchMatch, match)
 			end
 		end
