@@ -21,12 +21,12 @@ local Place = require(ReplicatedStorage.Shared.Core.Place)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidTicket = require(ReplicatedStorage.Shared.Core.RaidTicket)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+local Events = require(script.Parent.Events)
 
 local RaidTicketService = {}
 
 local tickets: { [Player]: Types.RaidTicket } = {}
 local waiting: { [Player]: { thread } } = {}
-local listeners: { (Player, Types.RaidTicket) -> () } = {}
 local currentRaid: string? = nil
 local currentPick: Types.RaidPick? = nil
 
@@ -97,7 +97,9 @@ end
 
 -- Gọi `callback(player, ticket)` mỗi khi một người có bản (cả những người đã có trước khi đăng ký).
 function RaidTicketService.onTicket(callback: (Player, Types.RaidTicket) -> ())
-	table.insert(listeners, callback)
+	Events.on("TicketChanged", function(info: any)
+		callback(info.player, info.ticket)
+	end)
 	for player, ticket in tickets do
 		task.spawn(callback, player, ticket)
 	end
@@ -120,9 +122,7 @@ local function settle(player: Player, ticket: Types.RaidTicket)
 			task.spawn(thread)
 		end
 	end
-	for _, callback in listeners do
-		task.spawn(callback, player, ticket)
-	end
+	Events.emit("TicketChanged", { player = player, ticket = ticket })
 end
 
 local function offline(player: Player): Types.RaidTicket
@@ -180,9 +180,7 @@ local function onPlayer(player: Player)
 					table.insert(old.members, player.UserId)
 					table.sort(old.members)
 					old.leader = old.members[1]
-					for _, callback in listeners do
-						task.spawn(callback, other, old)
-					end
+					Events.emit("TicketChanged", { player = other, ticket = old })
 				end
 			end
 		end

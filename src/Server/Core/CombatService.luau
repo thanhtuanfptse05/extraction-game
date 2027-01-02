@@ -34,6 +34,7 @@ local RollGuard = require(ReplicatedStorage.Shared.Core.RollGuard)
 local Stamina = require(ReplicatedStorage.Shared.Core.Stamina)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local Events = require(script.Parent.Events)
 local HealthService = require(script.Parent.HealthService)
 local InventoryService = require(script.Parent.InventoryService)
 
@@ -94,9 +95,6 @@ local COMBATANT_TAG = "Combatant"
 local invulnerable: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local CombatService = { Places = { "base", "raid" } } -- căn cứ: không ai gây sát thương (docs/places.md)
 
-local killedListeners: { (Model, Model?) -> () } = {}
-local damagedListeners: { (Model, number, Model?) -> () } = {}
-local hitListeners: { (Types.HitInfo) -> () } = {}
 local rollStarted: { [Player]: number } = {}
 local rollGuards: { [Player]: RollGuard.State } = {} -- thể lực server tự tính cho lăn né
 -- Giáp của lính, hình nộm, quái theo vùng. Người chơi không nằm ở đây: đọc ô armor, head trong túi đồ.
@@ -269,13 +267,9 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 	if killed and Players:GetPlayerFromCharacter(target) then
 		Log.info(`{target.Name} chết do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
-	for _, callback in damagedListeners do
-		task.spawn(callback, target, amount, source)
-	end
+	Events.emit("Damaged", { target = target, amount = amount, source = source })
 	if killed then
-		for _, callback in killedListeners do
-			task.spawn(callback, target, source)
-		end
+		Events.emit("Killed", { target = target, source = source })
 	end
 	return killed
 end
@@ -458,9 +452,7 @@ function CombatService.strike(strike: Strike): HitResult
 				)}`
 		)
 	end
-	for _, callback in hitListeners do
-		task.spawn(callback, info)
-	end
+	Events.emit("Hit", info)
 	return {
 		hit = true,
 		killed = killed,
@@ -472,7 +464,7 @@ end
 
 -- Gọi `callback(HitInfo)` sau mỗi đòn trúng của vũ khí (StatusService gây trạng thái xấu, GĐ1.4).
 function CombatService.onHit(callback: (Types.HitInfo) -> ())
-	table.insert(hitListeners, callback)
+	Events.on("Hit", callback)
 end
 
 -- Mất máu không do ai gây ra và không né được bằng lăn (đói khát, SurvivalService). Vẫn đi qua gục (GĐ3.5).
@@ -496,11 +488,15 @@ function CombatService.applyStatus(target: Model, status: string)
 end
 
 function CombatService.onKilled(callback: (Model, Model?) -> ())
-	table.insert(killedListeners, callback)
+	Events.on("Killed", function(info: any)
+		callback(info.target, info.source)
+	end)
 end
 
 function CombatService.onDamaged(callback: (Model, number, Model?) -> ())
-	table.insert(damagedListeners, callback)
+	Events.on("Damaged", function(info: any)
+		callback(info.target, info.amount, info.source)
+	end)
 end
 
 -- Bắt đầu lăn né (máy người chơi gửi lên). Server giữ nhịp, không cho lăn liên tục.
@@ -512,16 +508,18 @@ function CombatService.addStamina(player: Player, amount: number)
 	end
 end
 
-local rollListeners: { (Player) -> () } = {}
 function CombatService.onRoll(callback: (Player) -> ())
-	table.insert(rollListeners, callback)
+	Events.on("Rolled", function(info: any)
+		callback(info.player)
+	end)
 end
 
 -- Gọi `callback(character)` sau khi nhân vật người chơi được đặt máu tối đa (VitalsService đặt lại máu mang
 -- theo người ở đây).
-local setupListeners: { (Model) -> () } = {}
 function CombatService.onSetup(callback: (Model) -> ())
-	table.insert(setupListeners, callback)
+	Events.on("CharacterSetup", function(info: any)
+		callback(info.character)
+	end)
 end
 
 local function setupCharacter(character: Model)
@@ -545,9 +543,7 @@ local function setupCharacter(character: Model)
 			end
 		end)
 	end
-	for _, callback in setupListeners do
-		task.spawn(callback, character)
-	end
+	Events.emit("CharacterSetup", { character = character })
 end
 
 function CombatService:Init()
@@ -608,9 +604,7 @@ function CombatService:Start()
 		end
 		rollStarted[player] = now
 		character:SetAttribute("RollUntil", now + Config.rollInvulnerable)
-		for _, callback in rollListeners do
-			task.spawn(callback, player)
-		end
+		Events.emit("Rolled", { player = player })
 	end)
 end
 

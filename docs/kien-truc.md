@@ -72,7 +72,7 @@ Hai luật riêng của Roblox đứng trên cả bốn lớp:
 | Đồ đặt trong phòng | `Data/RoomObjects` | `Types.RoomObjectDef` | |
 | Lệnh mạng | `Contracts/Remotes` (121 Remote) | kiểu tham số từng Remote | |
 
-Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm trong 12 tệp dữ liệu sang lớp 2 và chuyển kiểu mà 18 tệp `Config` đang lấy từ module luật về `Contracts/Types`, để lớp 1 chỉ còn bảng và không gọi ai.
+Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTypes` (mây, đèn, cách đeo đồ, thể lực, dáng NPC, trạng thái xấu) và `Contracts/MapTypes` (bố cục map); không bảng nào trong `Config` còn require lên module luật. Còn lại của lớp này: gom phần hàm đang nằm trong 11 tệp dữ liệu sang lớp 2 (đợt 5).
 
 ### 3.3. Đường ống
 
@@ -102,22 +102,76 @@ Việc của đợt tái cấu trúc: các máy trên dùng chung một khung `C
 
 ### 3.5. Danh mục sự kiện lõi
 
-Đã có dưới dạng hàm đăng ký riêng của từng service. Đợt tái cấu trúc chuyển chúng lên một bus chung, giữ nguyên dữ liệu kèm theo:
+Bus chung của server là `Server/Core/Events`. Có hai cách nối:
 
-| Sự kiện | Dữ liệu | Ai đang nghe (đếm trên `main`) |
-|---|---|---|
-| `TransactionCommitted` (nay `TransactionService.onCommit`) | người chơi, lý do, món đổi, tiền đổi | túi đồ, hộp thư, vòng trận, phòng riêng |
-| `InventoryChanged` (nay `InventoryService.onChanged`) | người chơi | chế tạo, hình trang bị, tai nghe, hình súng cầm, trạm y tế, phòng riêng, súng |
-| `PlayerLeaving` (nay `InventoryService.onLeaving`) | người chơi | vòng trận |
-| `Hit` (nay `CombatService.onHit`) | `Types.HitInfo` | trạng thái xấu, phản hồi trúng đạn |
-| `Damaged`, `Killed` (nay `CombatService.onDamaged`, `onKilled`) | đích, sát thương, nguồn | địch, bia tập, soi súng, kinh nghiệm, nhiệm vụ, vòng trận, trạng thái xấu |
-| `Shot` (nay `WeaponService.onShot`) | người bắn, súng | địch nghe tiếng, phản hồi trúng đạn |
-| `RaidStarted` (nay `MapService.onRaid`) | map, mức khó | địch, bia tập |
-| `TicketArrived` (nay `RaidTicketService.onTicket`) | vé vào trận | gục và cứu, vòng trận, kho tổ đội |
+- **Sự kiện** (`Events.on`, `Events.emit`): lõi báo một việc đã xảy ra rồi đi tiếp. Mỗi người nghe chạy trong luồng riêng.
+- **Bước nối** (`Events.onStep`, `Events.step`): lõi chạy một bước và chờ mọi người nghe xong rồi mới đi tiếp, theo thứ tự đăng ký (thứ tự `Init`, tức theo tên module). Người nghe lỗi thì ghi log, lõi đi tiếp. Dùng khi phần việc của tính năng phải xong trước bước kế của lõi, ví dụ chốt nhiệm vụ trước khi ghi hồ sơ cuối trận.
 
-Hai chỗ đang đi ngược chiều: `RaidService` (lõi) gọi thẳng `QuestService.onRaidExtract`, `onRaidDeath` và `ProgressionService`. Sau tái cấu trúc, vòng trận chỉ phát `RaidExtracted`, `RaidDeath`; nhiệm vụ và kinh nghiệm tự nghe.
+Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`...) vẫn dùng được; chúng nay chỉ là tên gọi khác của `Events.on` với đúng sự kiện bên dưới.
 
-Bus chung của server là `Server/Core/Events` (`Events.on`, `Events.emit`); mỗi người nghe chạy trong luồng riêng. Sự kiện đã phát trên bus: `HealthChanged` (`humanoid`, `model`, `kind`, `reason`, `before`, `after`, `max`), `ProfileChanged` (`player`, `reason`), `StatusChanged` (`player`, `ids`, `stunLeft`), `BuffChanged` (`player`, `reason`). Còn thiếu: `StateChanged` cho các FSM.
+**Sự kiện**
+
+| Sự kiện | Dữ liệu | Ai phát | Hàm đăng ký cũ |
+|---|---|---|---|
+| `TransactionCompleted` | `player`, `entry` | `TransactionService` | `onCommit` |
+| `InventoryChanged` | `player` | `InventoryService` | `onChanged` |
+| `Hit` | `Types.HitInfo` | `CombatService` | `onHit` |
+| `Damaged` | `target`, `amount`, `source` | `CombatService` | `onDamaged` |
+| `Killed` | `target`, `source` | `CombatService` | `onKilled` |
+| `Rolled` | `player` | `CombatService` | `onRoll` |
+| `CharacterSetup` | `character` | `CombatService` | `onSetup` |
+| `Shot` | `position`, `shooter`, `noise` | `WeaponService` | `onShot` |
+| `HeldChanged` | `player` | `WeaponService` | `onHeldChanged` |
+| `RaidBuilt` | `plan`, `folder` | `MapService` | `onRaid` |
+| `TicketChanged` | `player`, `ticket` | `RaidTicketService` | `onTicket` |
+| `PvpKillScored` | `killer`, `victim`, `xp` | `RaidService` | `onPvpKill` |
+| `ActionCancelRequested` | `player` | `ActionService` | `onCancelRequest` |
+| `HealthChanged` | `humanoid`, `model`, `kind`, `reason`, `before`, `after`, `max` | `HealthService` | |
+| `ProfileChanged` | `player`, `reason` | `DataService` | |
+| `StatusChanged` | `player`, `ids`, `stunLeft` | `StatusService` | |
+| `BuffChanged` | `player`, `reason` | `ConsumableBuffService` | |
+
+**Bước nối**
+
+| Bước | Dữ liệu | Ai chạy | Ai nghe, làm gì |
+|---|---|---|---|
+| `MatchStarted` | `matchId` | `RaidService`, khi dựng ván mới | `DayNightService`: đặt lại giờ |
+| `RaidJoined` | `player`, `raidId` | `RaidService`, trước khi hồ sơ lưu cờ trong trận | `ProgressionRaidService`: đặt lại kinh nghiệm của trận. `ReliefService`: chụp túi đồ làm mốc |
+| `RaidOutcome` | `player`, `outcome`, `startTotals`, `totals`, `mapId` | `RaidService`, trước khi ghi hết trận | `QuestRaidService`: chốt nhiệm vụ |
+| `RaidSettling` | `player`, `outcome`, `raidId`, `seconds`, `inventory` | `RaidService`, trước khi ghi túi đồ | `ReliefService`: chấm trận vào lịch sử cứu trợ |
+| `RaidSummary` | `player`, `outcome`, `summary` (người nghe được điền `summary.xp`) | `RaidService`, trước khi gửi màn tổng kết | `ProgressionRaidService`: cộng kinh nghiệm rút, điền `xp` |
+| `PvpLoss` | `matchId`, `victimId`, `killerId`, `stacks` | `RaidService`, khi một người chơi mất đồ vì người chơi khác | `PvpAntiCheatService`: ghi sổ hoàn đồ |
+| `PvpKill` | `killer`, `victim`, `xp` | `RaidService` | `ProgressionRaidService`: cộng kinh nghiệm |
+| `InventoryRecover` | `player`, `data`, `inventory` | `InventoryService`, lúc nạp túi đồ | `RecoveryService`: trả đồ kẹt ở khay giao dịch, khay bán hàng |
+| `InventoryLoaded` | `player`, `data`, `inventory` | `InventoryService`, sau bước trên | `ReliefService`: xét và gửi gói cứu trợ |
+| `InventoryLeaving` | `player`, `inventory` | `InventoryService`, khi người chơi rời, trước khi gỡ túi đồ | `RaidService`: hòm xác PvP (qua `onLeaving`) |
+| `Explosion` | `position`, `source`, `radius` | `ThrowableService` | `EnemyService`: địch nghe tiếng. `CombatFeedbackService`: tiếng nổ |
+| `BaseAction` | `player`, `action` | `ShopService`, `StashService` | `QuestService`: ghi tiến độ nhiệm vụ |
+| `XpReward` | `player`, `amount` | `StarterService` | `ProgressionService`: cộng kinh nghiệm |
+| `ProgressChanged` | `player` | `QuestService` | `ProgressionService`: gửi lại màn tiến độ |
+| `QuestsChanged` | `player` | `StarterService` | `QuestService`: gửi lại sổ nhiệm vụ |
+
+Ngoài bus còn ba chỗ lõi giữ giao diện để tính năng nối vào mà không cần biết nhau:
+
+- `Core/StationHost`: các trạm ở căn cứ hỏi "người chơi có đang dùng được trạm của mình không, trạm ở đâu" và báo trạm đổi. `RoomService` là bên cung cấp.
+- `Core/HazardService`: vùng khói, lửa, lựu đạn sắp nổ. Đồ ném ghi, AI địch đọc.
+- `ContainerService.watchMoves`: tính năng theo dõi một lần chuyển đồ (trước và sau giao dịch). Cứu trợ dùng để đếm món đã chuyển ra ngoài.
+
+Còn thiếu: `StateChanged` cho các FSM.
+
+### 3.6. Nhóm tính năng của lớp Hệ thống
+
+Một tính năng có thể chia ra nhiều tệp. Các tệp cùng nhóm được gọi thẳng nhau; khác nhóm thì đi qua lõi (sự kiện, bước nối, giao diện ở mục 3.5). Máy kiểm đọc nhóm ở `tools/kien-truc/lop.luau`, mục `features`:
+
+| Nhóm | Tệp |
+|---|---|
+| AI địch | `EnemyService`, `MonsterBrain`, `MonsterRig` |
+| Kinh nghiệm | `ProgressionService`, `ProgressionRaidService` |
+| Nhiệm vụ | `QuestService`, `QuestRaidService` |
+| Lập đội và vào trận | `SquadService`, `SquadStoreService`, `PvpQueueService`, `RaidGateService` |
+| Menu DEV | `DevConfigService`, `DevEconomyService`, `GunTuningService` |
+
+Thêm tệp vào một nhóm chỉ khi nó là một phần của chính tính năng đó.
 
 ## 4. Luật làm việc cho AI
 

@@ -42,9 +42,7 @@ InventoryService.baseCells = Config.baseCells
 local BASE_SAVE_EVERY = 10 -- giây (TẠM): ở căn cứ ghi lại túi đồ đều đặn, xem Start
 
 local inventories: { [Player]: Types.Inventory } = {}
-local leavingListeners: { (Player, Types.Inventory) -> () } = {}
 local startTotals: { [Player]: { [string]: number } } = {}
-local listeners: { (Player) -> () } = {}
 
 -- Băng đạn đầy cho súng trong bộ đồ mẫu, nạp đạn cấp thấp nhất cùng loại đạn của súng.
 local function fullMag(id: string): (number?, string?)
@@ -60,7 +58,9 @@ end
 
 -- Gọi `callback` khi một người chơi rời server, lúc túi đồ của họ còn đọc được.
 function InventoryService.onLeaving(callback: (Player, Types.Inventory) -> ())
-	table.insert(leavingListeners, callback)
+	Events.onStep("InventoryLeaving", function(info: any)
+		callback(info.player, info.inventory)
+	end)
 end
 
 function InventoryService.get(player: Player): Types.Inventory?
@@ -100,13 +100,13 @@ function InventoryService.changed(player: Player)
 			weight = Inventory.weight(inv, Items.byId),
 			staminaMul = Inventory.staminaMul(inv, Items.byId),
 		})
-	for _, callback in listeners do
-		task.spawn(callback, player)
-	end
+	Events.emit("InventoryChanged", { player = player })
 end
 
 function InventoryService.onChanged(callback: (Player) -> ())
-	table.insert(listeners, callback)
+	Events.on("InventoryChanged", function(info: any)
+		callback(info.player)
+	end)
 end
 
 -- Đọc túi đồ từ hồ sơ (một lần mỗi lượt vào server). nil: hồ sơ chưa mở.
@@ -223,12 +223,7 @@ function InventoryService:Start()
 		-- vì thứ tự chạy của các PlayerRemoving riêng lẻ không bảo đảm.
 		local leavingInv = inventories[player]
 		if leavingInv then
-			for _, callback in leavingListeners do
-				local ok, err = pcall(callback :: any, player, leavingInv)
-				if not ok then
-					Log.warn(`onLeaving của {player.Name} lỗi: {err}`)
-				end
-			end
+			Events.step("InventoryLeaving", { player = player, inventory = leavingInv })
 		end
 		inventories[player] = nil
 		startTotals[player] = nil

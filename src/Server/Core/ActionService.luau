@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Events = require(script.Parent.Events)
 
 export type Spec = {
 	kind: string, -- "open" | "use"
@@ -79,12 +80,12 @@ function ActionService.cancel(player: Player)
 	end
 end
 
-local cancelRequests: { (Player) -> () } = {}
-
 -- Gọi `callback(player)` khi người chơi bấm hủy (nút hủy hay phím X, Remote CancelAction; bản vẽ GĐ1.6-9e), sau khi
 -- việc đang chạy ở đây đã hủy. Các việc có thanh tiến độ ở chỗ khác (thay đạn) tự hủy trong callback.
 function ActionService.onCancelRequest(callback: (Player) -> ())
-	table.insert(cancelRequests, callback)
+	Events.on("ActionCancelRequested", function(info: any)
+		callback(info.player)
+	end)
 end
 
 function ActionService:Init()
@@ -94,9 +95,7 @@ end
 function ActionService:Start()
 	Net.on("CancelAction", function(player: Player)
 		ActionService.cancel(player)
-		for _, callback in cancelRequests do
-			task.spawn(callback, player)
-		end
+		Events.emit("ActionCancelRequested", { player = player })
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		running[player] = nil

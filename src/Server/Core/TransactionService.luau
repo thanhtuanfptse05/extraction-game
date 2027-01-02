@@ -17,6 +17,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Transaction = require(ReplicatedStorage.Shared.Core.Transaction)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local Events = require(script.Parent.Events)
 local DataService = require(script.Parent.DataService)
 
 export type Place = Transaction.Place
@@ -26,7 +27,6 @@ export type Entry = Transaction.Entry
 local TransactionService = {}
 
 local history: { [Player]: { Entry } } = {}
-local listeners: { (Player, Entry) -> () } = {}
 
 local function validatePlace(place: Place): { string }
 	if place.kind == "inventory" then
@@ -99,9 +99,7 @@ function TransactionService.run(
 			Log.info(Transaction.describe(entry))
 		end
 		for _, who in involved do
-			for _, callback in listeners do
-				task.spawn(callback, who, entry)
-			end
+			Events.emit("TransactionCompleted", { player = who, entry = entry })
 		end
 		return true
 	elseif outcome == "aborted" then
@@ -119,7 +117,9 @@ function TransactionService.history(player: Player): { Entry }
 end
 
 function TransactionService.onCommit(callback: (Player, Entry) -> ())
-	table.insert(listeners, callback)
+	Events.on("TransactionCompleted", function(info: any)
+		callback(info.player, info.entry)
+	end)
 end
 
 function TransactionService:Start()

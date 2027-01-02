@@ -54,6 +54,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local VisionMath = require(ReplicatedStorage.Shared.Core.VisionMath)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
+local Events = require(script.Parent.Events)
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
@@ -106,8 +107,6 @@ local WeaponService = { Places = { "base", "raid" } } -- căn cứ: vũ khí ch�
 local infiniteAmmo: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local states: { [Player]: State } = {}
 local bullets: { Bullet } = {}
-local shotListeners: { (Vector3, Model?, number) -> () } = {}
-local heldListeners: { (Player) -> () } = {}
 local random = Random.new()
 
 local function stateOf(player: Player): State
@@ -290,9 +289,7 @@ local function sendState(player: Player, unloaded: Unloaded?)
 	if heldName ~= state.lastHeld or heldItem ~= state.lastHeldItem then
 		state.lastHeld = heldName
 		state.lastHeldItem = heldItem
-		for _, callback in heldListeners do
-			task.spawn(callback, player)
-		end
+		Events.emit("HeldChanged", { player = player })
 	end
 	Net.event("WeaponState"):FireClient(player, {
 		slot = if lamp then "light" else state.slot,
@@ -332,7 +329,9 @@ end
 -- Gọi `callback(vị trí, người bắn, độ ồn)` mỗi khi có tiếng súng (kẻ địch nghe, A5). Độ ồn là bán kính nghe
 -- được, stud (GunDef.noise, D-022).
 function WeaponService.onShot(callback: (Vector3, Model?, number) -> ())
-	table.insert(shotListeners, callback)
+	Events.on("Shot", function(info: any)
+		callback(info.position, info.shooter, info.noise)
+	end)
 end
 
 -- Cho một viên đạn (hay một viên chì) bay. `ammo`: id món đạn (quyết định cấp xuyên).
@@ -443,9 +442,7 @@ function WeaponService.fireGun(
 			)
 		end
 	end
-	for _, callback in shotListeners do
-		task.spawn(callback, origin, shooter, gun.noise)
-	end
+	Events.emit("Shot", { position = origin, shooter = shooter, noise = gun.noise })
 end
 
 -- Lính bắn: lệch thêm `extraSpread` độ (kém chính xác hơn người chơi). `ammo`: món đạn của lính (cấp xuyên).
@@ -1101,7 +1098,9 @@ end
 
 -- Gọi `callback(player)` mỗi khi món trên tay đổi (thuộc tính Held hoặc HeldItem trên nhân vật đổi).
 function WeaponService.onHeldChanged(callback: (Player) -> ())
-	table.insert(heldListeners, callback)
+	Events.on("HeldChanged", function(info: any)
+		callback(info.player)
+	end)
 end
 
 function WeaponService:Init()

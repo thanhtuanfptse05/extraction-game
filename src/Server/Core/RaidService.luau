@@ -75,14 +75,15 @@ end
 local RaidService = { Places = { "raid" } } -- chỉ chạy ở place trận (docs/places.md)
 
 local states: { [Player]: State } = {}
-local pvpKillListeners: { (Player, Player, number) -> () } = {}
 local matchId: string = HttpService:GenerateGUID(false)
 local raidMode: Types.RaidMode = "pve"
 local pvpEndsAt: number? = nil
 
 -- Móc khung nhiệm vụ & tiến trình PvP (GĐ7.3, D-056): gọi khi `killer` hạ `victim` với mức XP tạm.
 function RaidService.onPvpKill(callback: (killer: Player, victim: Player, xp: number) -> ())
-	table.insert(pvpKillListeners, callback)
+	Events.on("PvpKillScored", function(info: any)
+		callback(info.killer, info.victim, info.xp)
+	end)
 end
 
 function RaidService.mode(): Types.RaidMode
@@ -151,9 +152,7 @@ local function pvpAftermath(player: Player, lostStacks: { Types.Stack }, deathPo
 			kState.pvpKills += 1
 			-- Kinh nghiệm hạ người chơi tự cộng (ProgressionRaidService nghe bước này).
 			Events.step("PvpKill", { killer = killer, victim = player, xp = PvpConfig.xpPerPlayerKill })
-			for _, cb in pvpKillListeners do
-				task.spawn(cb, killer, player, PvpConfig.xpPerPlayerKill)
-			end
+			Events.emit("PvpKillScored", { killer = killer, victim = player, xp = PvpConfig.xpPerPlayerKill })
 		end
 	end
 	CombatService.clearPlayerKiller(player)

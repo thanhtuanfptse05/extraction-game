@@ -37,6 +37,7 @@ local RaidLayout = require(ReplicatedStorage.Shared.Core.RaidLayout)
 local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidPlan = require(ReplicatedStorage.Shared.Core.RaidPlan)
+local Events = require(script.Parent.Events)
 
 local WALL_GREY = Color3.fromRGB(150, 150, 150)
 local COVER_GREY = Color3.fromRGB(125, 125, 125)
@@ -52,7 +53,6 @@ MapService.plan = nil :: RaidPlan.Plan?
 local mapFolder: Folder? = nil
 local warnedCamp = false
 local random = Random.new()
-local raidListeners: { (RaidPlan.Plan, Folder) -> () } = {}
 -- Điểm rút đang mở của trận (RaidLayout.openExtracts theo điểm vào đã bốc).
 local openExtracts: { RaidLayout.Extract } = {}
 -- GĐ7 (D-023): trong PvP mỗi tổ đội có tổ hợp điểm vào + điểm rút riêng, không dùng chung.
@@ -425,7 +425,9 @@ end
 
 -- Gọi `callback(plan, mapFolder)` mỗi khi một trận mới dựng xong (kẻ địch, hình nộm dùng).
 function MapService.onRaid(callback: (RaidPlan.Plan, Folder) -> ())
-	table.insert(raidListeners, callback)
+	Events.on("RaidBuilt", function(info: any)
+		callback(info.plan, info.folder)
+	end)
 end
 
 -- Chỗ đứng của từng người quanh điểm vào (RaidLayout.seat), người tới trước giữ chỗ trước; trận mới thì xếp lại.
@@ -626,9 +628,7 @@ function MapService.newRaid()
 	local folder = build(plan)
 	mapFolder = folder
 	ReplicatedStorage:SetAttribute(RaidMaps.spawnAttribute, plan.spawn)
-	for _, callback in raidListeners do
-		task.spawn(callback, plan, folder)
-	end
+	Events.emit("RaidBuilt", { plan = plan, folder = folder })
 	if sites then
 		local names: { string } = {}
 		local present: { number } = plan.sites or {}
