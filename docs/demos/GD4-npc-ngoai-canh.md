@@ -19,8 +19,8 @@ Căn cứ có người ở thật: gia đình, người bán hàng, lính gác, 
 **Bước 2, code đã viết, chưa chạy trong Studio**
 - Nạp model và đặt người trong căn cứ. Máy tính hiện tối đa 40 người trong 150 stud; điện thoại hoặc đồ họa thấp tối đa 16 người trong 80 stud (TẠM).
 - Người đi lại tính theo giờ server nên mọi máy thấy họ ở cùng một chỗ.
-- Chưa có model trên Roblox thì không ai hiện, game chạy như cũ.
-- Tải 36 model lên Roblox và cấp quyền Use cho game Dev. Việc này cần lời riêng của Tuán, lời cho 11 NPC trước không dùng lại.
+- Kiểu nào không nạp được model thì kiểu đó không hiện, game chạy như cũ.
+- Đã tải 36 model lên Roblox, cả 36 được duyệt, và cấp quyền Use cho game Dev và tài khoản Studio (Tuán, 02/01/2027, 11:19: “đồng ý tải và cấp quyền 36 NPC”).
 - Thử Studio trên bản sao căn cứ, rồi PR.
 
 ## Không làm trong task này
