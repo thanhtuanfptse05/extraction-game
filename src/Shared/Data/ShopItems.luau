@@ -36,6 +36,8 @@ for code, id in codes do
 	byId[id] = code
 end
 ShopItems.codeById = table.freeze(byId)
+-- Mã kinh tế -> mã món (chiều ngược của `codeById`).
+ShopItems.idByCode = table.freeze(codes)
 
 function ShopItems.build(): { Entry }
 	local entries: { Entry } = {}

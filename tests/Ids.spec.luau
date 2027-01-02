@@ -1,10 +1,10 @@
 --!strict
-local Ids = require("../src/Shared/Contracts/Ids")
+local IdCheck = require("../src/Shared/Util/IdCheck")
 
 return function(t)
 	t.test("ID đúng quy ước được chấp nhận", function()
 		for _, id in { "char_player", "wpn_m4a1", "enemy_soldier_basic", "prop_loot_crate", "ammo_rifle" } do
-			t.ok(Ids.isValid(id), `{id} phải hợp lệ`)
+			t.ok(IdCheck.isValid(id), `{id} phải hợp lệ`)
 		end
 	end)
 
@@ -24,13 +24,13 @@ return function(t)
 				string.rep("a", 50),
 			}
 		do
-			t.ok(not Ids.isValid(id), `{id} phải bị từ chối`)
+			t.ok(not IdCheck.isValid(id), `{id} phải bị từ chối`)
 		end
 	end)
 
 	t.test("kindOf trả đúng loại", function()
-		t.eq(Ids.kindOf("wpn_knife"), "wpn")
-		t.eq(Ids.kindOf("enemy_beast_basic"), "enemy")
-		t.eq(Ids.kindOf("sai"), nil)
+		t.eq(IdCheck.kindOf("wpn_knife"), "wpn")
+		t.eq(IdCheck.kindOf("enemy_beast_basic"), "enemy")
+		t.eq(IdCheck.kindOf("sai"), nil)
 	end)
 end

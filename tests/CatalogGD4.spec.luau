@@ -15,7 +15,7 @@ return function(t)
 	t.test(
 		"CX-053: phụ kiện GĐ4 lắp đúng súng, không bán đồ mẫu hoặc khóa theo quan hệ",
 		function()
-			local parts = require("../src/Shared/Data/ItemGroups/AttachmentItems")
+			local parts = require("../src/Shared/Core/AttachmentParts")
 			local count = 0
 			local seen = {}
 			for _, row in require("../src/Shared/Data/ShopStock") do

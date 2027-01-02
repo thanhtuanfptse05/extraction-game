@@ -155,6 +155,29 @@ return function(t)
 		t.ok(#missing == 0, `tools/kien-truc/lop.luau ghi tệp không tồn tại:{show(missing)}`)
 	end)
 
+	t.test("máy dò hàm của tệp dữ liệu: thấy hàm đưa ra ngoài và tên biến của module", function()
+		local data = table.concat({
+			"local Keys = {}",
+			"local function build(x) return x end",
+			"function Keys.inputFor(action) return build(action) end",
+			"Keys.other = function(a) return a end",
+			"return Keys",
+		}, "\n")
+		local names = Lib.exportedFunctions(data)
+		table.sort(names)
+		t.eq(table.concat(names, ","), "inputFor,other")
+		local user = table.concat({
+			"local Keys = require(ReplicatedStorage.Shared.Config.Keys)",
+			'local byId = require("../Data/Items").byId',
+			'local Both = if script then require(script.Parent.A) else require("./A")',
+		}, "\n")
+		local got: { string } = {}
+		for _, alias in Lib.requireAliases(user) do
+			table.insert(got, alias.name)
+		end
+		t.eq(table.concat(got, ","), "Keys,Both,Both")
+	end)
+
 	t.test(
 		"nhóm tính năng: chỉ gồm tệp của lớp Hệ thống phía server, mỗi tệp một nhóm",
 		function()
@@ -205,7 +228,12 @@ return function(t)
 			scan.profileWriters,
 			Nen.profileWriters,
 		},
-		{ "dataFunctions", "tệp dữ liệu có hàm", scan.dataFunctions, Nen.dataFunctions },
+		{
+			"dataFunctions",
+			"hàm của tệp dữ liệu bị lớp trên gọi",
+			scan.dataFunctions,
+			Nen.dataFunctions,
+		},
 		{ "engineInPure", "luật thuần dùng engine", scan.engineInPure, Nen.engineInPure },
 		{ "systemsCross", "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross, Nen.systemsCross },
 	}

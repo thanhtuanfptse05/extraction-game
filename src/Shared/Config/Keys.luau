@@ -51,14 +51,4 @@ Keys.bindings = {
 	{ action = "dev_menu", input = "F2" }, -- TẠM: menu dev, chỉ có ở bản Dev
 } :: { Binding }
 
--- Phím (tên trong Enum.KeyCode) của một hành động, để vẽ chữ phím trên HUD. arg nil = dòng đầu tiên của hành động.
-function Keys.inputFor(action: string, arg: any?): string?
-	for _, binding in Keys.bindings do
-		if binding.action == action and (arg == nil or binding.arg == arg) then
-			return binding.input
-		end
-	end
-	return nil
-end
-
 return table.freeze(Keys)

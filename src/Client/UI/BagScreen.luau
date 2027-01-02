@@ -9,7 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Blueprints = require(ReplicatedStorage.Shared.Systems.Blueprints)
 local BagView = require(ReplicatedStorage.Shared.View.BagView)
-local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
+local AttachmentParts = require(ReplicatedStorage.Shared.Core.AttachmentParts)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local Grid = require(ReplicatedStorage.Shared.Core.Grid)
@@ -171,7 +171,7 @@ local function attachmentIcon(id: string): ((GuiObject) -> ())?
 	if cached then
 		return cached
 	end
-	local visual = AttachmentItems.visual(id)
+	local visual = AttachmentParts.visual(id)
 	local model = if visual then Guns.byItem[visual.gun] else nil
 	if visual and model then
 		local look = visual.look

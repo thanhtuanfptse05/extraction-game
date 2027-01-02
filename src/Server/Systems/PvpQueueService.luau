@@ -14,6 +14,7 @@ local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
+local PvpMatch = require(ReplicatedStorage.Shared.Core.PvpMatch)
 local PvpQueue = require(ReplicatedStorage.Shared.Systems.PvpQueue)
 local RaidGate = require(ReplicatedStorage.Shared.Systems.RaidGate)
 local RaidPick = require(ReplicatedStorage.Shared.Systems.RaidPick)
@@ -333,7 +334,7 @@ function PvpQueueService:Start()
 			for _, id in invalid do
 				PvpQueueService.cancelSquad(id, "pvp.queue_left")
 			end
-			local ready = PvpQueue.popReadyMatches(queueState, now, PvpConfig.maxSquadsFor, PvpConfig.queueWaitSeconds)
+			local ready = PvpQueue.popReadyMatches(queueState, now, PvpMatch.maxSquadsFor, PvpConfig.queueWaitSeconds)
 			for _, match in ready do
 				task.spawn(launchMatch, match)
 			end

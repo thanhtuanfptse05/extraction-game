@@ -21,6 +21,9 @@ export type NodeDef = {
 local ProgressionConfig = {}
 
 ProgressionConfig.maxLevel = 30 -- TẠM: lên từ Lv.2..30 nhận 29 điểm kỹ năng
+-- XP cần để lên từ cấp 1 sang cấp 2, và phần cộng thêm cho mỗi cấp sau đó (TẠM). Công thức: Shared/Systems/Progression.xpNeeded.
+ProgressionConfig.xpBase = 200
+ProgressionConfig.xpPerLevel = 150
 ProgressionConfig.respecCostPerPoint = 200 -- TẠM: phí rút điểm tại căn cứ (tiền/điểm)
 
 -- Nguồn XP trong trận (TẠM, D-017).
@@ -48,12 +51,6 @@ ProgressionConfig.branches = table.freeze({
 	"survival",
 	"scavenging",
 } :: { BranchId })
-
--- XP cần để lên từ `level` sang `level + 1` (TẠM).
-function ProgressionConfig.xpForLevel(level: number): number
-	local clamped = math.max(1, math.floor(level))
-	return 200 + (clamped - 1) * 150
-end
 
 -- Khung sơ đồ tỏa tròn từ trung tâm CORE ra 3 nhánh × 6 nút × 3 bậc = 54 điểm tối đa (CX-023).
 local nodes: { NodeDef } = {

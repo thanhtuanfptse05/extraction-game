@@ -6,7 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local CancelState = require(script.Parent.CancelState)
 local ProgressState = require(script.Parent.ProgressState)
@@ -140,7 +140,7 @@ function ProgressHud.create(parent: Instance): Hud
 	})
 	timeLabel.instance.AnchorPoint = Vector2.new(1, 0)
 	timeLabel.instance.Position = UDim2.fromScale(1, 0)
-	local cancel = RedButton.create("Cancel", CANCEL_SIZE, Keys.inputFor("cancel"), row)
+	local cancel = RedButton.create("Cancel", CANCEL_SIZE, KeyHint.inputFor("cancel"), row)
 	cancel.instance.LayoutOrder = 2
 	cancel.onClick(function()
 		InputActions.trigger("cancel", "begin")

@@ -16,7 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local BagView = require(ReplicatedStorage.Shared.View.BagView)
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -35,7 +35,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 -- Phím của ngăn 1..Config.quickMax: phím của hành động quick_use có arg là số trên ô (BagView.quickKey; Config/Keys).
 local KEYS: { Enum.KeyCode } = {}
 for slot = 1, Config.quickMax do
-	local name = Keys.inputFor("quick_use", BagView.quickKey(slot))
+	local name = KeyHint.inputFor("quick_use", BagView.quickKey(slot))
 	KEYS[slot] = if name then (Enum.KeyCode :: any)[name] else nil
 end
 local BAR_CORNER = 16
@@ -197,7 +197,7 @@ function QuickBarController:Start()
 		InputActions.trigger("bag", "begin")
 	end)
 	local function setBagKey()
-		local name = Keys.inputFor("bag")
+		local name = KeyHint.inputFor("bag")
 		bagCell.setCornerValue(
 			if name and not InputMode.touchOnly() then KeyLabel((Enum.KeyCode :: any)[name]) else nil
 		)

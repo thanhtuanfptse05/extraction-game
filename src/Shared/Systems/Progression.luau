@@ -32,8 +32,10 @@ function Progression.ensure(progress: Profile.Progress): Profile.Progress
 	return progress
 end
 
+-- XP cần để lên từ `level` sang `level + 1`.
 function Progression.xpNeeded(level: number): number
-	return Config.xpForLevel(level)
+	local clamped = math.max(1, math.floor(level))
+	return Config.xpBase + (clamped - 1) * Config.xpPerLevel
 end
 
 -- Cộng XP (có hỗ trợ hệ số nhân `xpMultiplier` cho đồ tăng tốc GĐ8.3).
@@ -56,7 +58,7 @@ function Progression.addXp(progress: Profile.Progress, amount: number, xpMultipl
 	progress.xp += gained
 	local levelsGained = 0
 	while progress.level < Config.maxLevel do
-		local need = Config.xpForLevel(progress.level)
+		local need = Progression.xpNeeded(progress.level)
 		if progress.xp < need then
 			break
 		end

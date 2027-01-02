@@ -101,7 +101,7 @@ local function refreshRaidMode()
 	if mode == "pvp" then
 		if pvpEndsAt == nil then
 			local mapId = if pick then pick.map else MapService.layout().id
-			pvpEndsAt = workspace:GetServerTimeNow() + PvpConfig.matchDurationFor(mapId)
+			pvpEndsAt = workspace:GetServerTimeNow() + PvpMatch.matchDurationFor(mapId)
 			ReplicatedStorage:SetAttribute(Attributes.PvpEndsAt, pvpEndsAt)
 		end
 	else

@@ -1,6 +1,6 @@
 --!strict
 -- Dữ liệu mẫu chặng A: id đúng quy ước, khóa chuỗi có trong bảng, tham chiếu chéo có thật.
-local Ids = require("../src/Shared/Contracts/Ids")
+local IdCheck = require("../src/Shared/Util/IdCheck")
 local Strings = require("../src/Shared/Localization/Strings")
 local Items = require("../src/Shared/Data/Items")
 local Weapons = require("../src/Shared/Data/Weapons")
@@ -49,7 +49,7 @@ return function(t)
 	t.test("vật phẩm: id đúng quy ước, có tên en/vi, số hợp lệ", function()
 		for id, def in Items.byId do
 			t.eq(def.id, id)
-			t.ok(Ids.isValid(id), id)
+			t.ok(IdCheck.isValid(id), id)
 			t.ok(Strings[def.nameKey] ~= nil, `thiếu khóa {def.nameKey}`)
 			t.ok(def.stack >= 1 and def.weight >= 0 and def.value >= 0, id)
 			if def.weapon then
@@ -115,7 +115,7 @@ return function(t)
 
 	t.test("kẻ địch: id, tên, súng, bảng đồ có thật", function()
 		for id, def in Enemies.byId do
-			t.ok(Ids.isValid(id), id)
+			t.ok(IdCheck.isValid(id), id)
 			t.ok(Strings[def.nameKey] ~= nil, `thiếu khóa {def.nameKey}`)
 			t.ok(LootTables.byId[def.loot] ~= nil, def.loot)
 			if def.weapon then
@@ -351,7 +351,7 @@ return function(t)
 	t.test("model: mã model đúng luật, mục danh mục đủ điểm gắn hợp lệ", function()
 		for id, def in Items.byId do
 			if def.model then
-				t.ok(Ids.isValid(def.model), `{id}: mã model {def.model} sai luật`)
+				t.ok(IdCheck.isValid(def.model), `{id}: mã model {def.model} sai luật`)
 				t.ok(Assets.KIND_BY_ITEM[def.kind] ~= nil, `{id}: nhóm {def.kind} không có model`)
 			end
 		end
@@ -359,7 +359,7 @@ return function(t)
 			return #v == 3 and type(v[1]) == "number" and type(v[2]) == "number" and type(v[3]) == "number"
 		end
 		for _, entry in Catalog.list do
-			t.ok(Ids.isValid(entry.id), `danh mục model: mã {entry.id} sai luật`)
+			t.ok(IdCheck.isValid(entry.id), `danh mục model: mã {entry.id} sai luật`)
 			t.ok(isVec3(entry.size) and entry.tris > 0 and #entry.pieces >= 1, entry.id)
 			local pieces: { [string]: boolean } = {}
 			for _, piece in entry.pieces do

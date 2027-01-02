@@ -13,13 +13,13 @@ return function(t: any)
 		local count = #NpcCrowdPlaces.stands
 		for _, stand in NpcCrowdPlaces.stands do
 			t.ok(NpcCrowdParts[stand.id] ~= nil, stand.id)
-			t.ok(NpcCrowd.idle[NpcCrowd.kind(stand.id)] ~= nil, stand.id)
+			t.ok(NpcCrowd.idle[NpcIdle.kind(stand.id)] ~= nil, stand.id)
 		end
 		for _, walk in NpcCrowdPlaces.walks do
 			count += #walk.walkers
 			for _, walker in walk.walkers do
 				local parts = NpcCrowdParts[walker.id]
-				t.ok(NpcCrowd.gait[NpcCrowd.kind(walker.id)] ~= nil, walker.id)
+				t.ok(NpcCrowd.gait[NpcIdle.kind(walker.id)] ~= nil, walker.id)
 				t.ok(parts.joints.ChanT ~= nil and parts.joints.ChanP ~= nil, `{walker.id} chưa tách chân`)
 			end
 		end
@@ -41,7 +41,7 @@ return function(t: any)
 
 	t.test("động tác chỉ dùng khớp có thật", function()
 		for id, parts in NpcCrowdParts do
-			for _, track in NpcCrowd.idle[NpcCrowd.kind(id)] do
+			for _, track in NpcCrowd.idle[NpcIdle.kind(id)] do
 				t.ok(parts.joints[track.joint] ~= nil, `{id} không có khớp {track.joint}`)
 			end
 			local low = math.huge
@@ -124,7 +124,7 @@ return function(t: any)
 				local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
 				for _, item in walk.walkers do
 					local who = NpcWalk.walker(route, item.share, item.side)
-					local kind = NpcCrowd.kind(item.id)
+					local kind = NpcIdle.kind(item.id)
 					local leg = NpcCrowdParts[item.id].joints.ChanT.at[2]
 					local dt = 1 / 60
 					local swing = math.rad(math.min(42, NpcCrowd.gait[kind].swing * math.max(1, walk.speed / 5.5)))
@@ -175,7 +175,7 @@ return function(t: any)
 				local joints = NpcCrowdParts[item.id].joints
 				local hips = { ChanT = joints.ChanT.at, ChanP = joints.ChanP.at }
 				local leg = joints.ChanT.at[2]
-				local gait = NpcCrowd.gait[NpcCrowd.kind(item.id)]
+				local gait = NpcCrowd.gait[NpcIdle.kind(item.id)]
 				local feet = NpcWalk.feet()
 				local dt = 1 / 60
 				local before: { down: string, x: { [string]: number }, z: { [string]: number } }?

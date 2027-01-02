@@ -5,6 +5,7 @@
 --   * Xác người chơi: đồng đội không lục được xác đồng đội; tổ đội khác lục được mọi đồ họ mất.
 --   * Đồng hồ PvP về 0 -> chưa rút tính là chết.
 
+local PvpConfig = require("../Config/Pvp")
 local RaidLayout = require("./RaidLayout")
 
 export type SquadAssignment = {
@@ -125,6 +126,15 @@ end
 
 function PvpMatch.isExpired(endsAt: number?, now: number): boolean
 	return endsAt ~= nil and now >= endsAt
+end
+
+-- Số tổ đội tối đa và thời lượng một trận PvP của một map (bảng ở Config/Pvp; map không ghi riêng thì dùng mặc định).
+function PvpMatch.maxSquadsFor(mapId: string): number
+	return PvpConfig.maxSquadsByMap[mapId] or PvpConfig.defaultMaxSquads
+end
+
+function PvpMatch.matchDurationFor(mapId: string): number
+	return PvpConfig.matchDurationByMap[mapId] or PvpConfig.defaultMatchDuration
 end
 
 return PvpMatch

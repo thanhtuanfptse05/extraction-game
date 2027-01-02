@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local LabelDeclutter = require(ReplicatedStorage.Shared.View.LabelDeclutter)
 local MapZoom = require(ReplicatedStorage.Shared.View.MapZoom)
 local MinimapShapes = require(ReplicatedStorage.Shared.View.MinimapShapes)
@@ -314,7 +314,7 @@ function MapScreen.create(parent: Instance): MapScreen
 	sub.instance.LayoutOrder = 1
 	sub.instance.AutomaticSize = Enum.AutomaticSize.Y
 	sub.instance.Size = UDim2.fromScale(1, 0)
-	local closeButton = RedButton.create("Close", look.button, Keys.inputFor("map"), header)
+	local closeButton = RedButton.create("Close", look.button, KeyHint.inputFor("map"), header)
 	closeButton.instance.AnchorPoint = Vector2.new(1, 0.5)
 	closeButton.instance.Position = UDim2.new(1, -20, 0.5, 0)
 

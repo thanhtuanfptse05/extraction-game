@@ -4,6 +4,7 @@
 local BagView = require("../src/Shared/View/BagView")
 local InventoryConfig = require("../src/Shared/Config/Inventory")
 local Keys = require("../src/Shared/Config/Keys")
+local KeyHint = require("../src/Shared/View/KeyHint")
 local UIActions = require("../src/Shared/Contracts/UIActions")
 
 return function(t)
@@ -18,19 +19,19 @@ return function(t)
 
 	t.test("mọi hành động đều có phím trên PC", function()
 		for _, def in UIActions.list do
-			t.eq(Keys.inputFor(def.name) ~= nil, true, def.name)
+			t.eq(KeyHint.inputFor(def.name) ~= nil, true, def.name)
 		end
 	end)
 
 	t.test("ba ô vũ khí và mọi ngăn dùng nhanh có phím riêng", function()
-		t.eq(Keys.inputFor("weapon", "gun1"), "One")
-		t.eq(Keys.inputFor("weapon", "gun2"), "Two")
-		t.eq(Keys.inputFor("weapon", "melee"), "Three")
+		t.eq(KeyHint.inputFor("weapon", "gun1"), "One")
+		t.eq(KeyHint.inputFor("weapon", "gun2"), "Two")
+		t.eq(KeyHint.inputFor("weapon", "melee"), "Three")
 		for slot = 1, InventoryConfig.quickMax do
-			t.eq(Keys.inputFor("quick_use", BagView.quickKey(slot)) ~= nil, true, `ngăn {slot}`)
+			t.eq(KeyHint.inputFor("quick_use", BagView.quickKey(slot)) ~= nil, true, `ngăn {slot}`)
 		end
-		t.eq(Keys.inputFor("quick_use", 4), "Four")
-		t.eq(Keys.inputFor("quick_use", 0), "Zero")
+		t.eq(KeyHint.inputFor("quick_use", 4), "Four")
+		t.eq(KeyHint.inputFor("quick_use", 0), "Zero")
 	end)
 
 	t.test("Space luôn bị nuốt (không còn nhảy), Tab và F chỉ nuốt khi có bên nhận", function()

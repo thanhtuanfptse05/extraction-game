@@ -61,7 +61,7 @@ local rows: { { string | { string } } } = {
 	{ "Lớp dưới gọi lớp trên", scan.requires },
 	{ "Tệp ghi thẳng máu ngoài cửa HealthService", scan.healthWriters },
 	{ "Tệp ghi thẳng hồ sơ ngoài giao dịch và cửa DataService.update", scan.profileWriters },
-	{ "Tệp dữ liệu có hàm", scan.dataFunctions },
+	{ "Hàm của tệp dữ liệu bị lớp trên gọi", scan.dataFunctions },
 	{ "Luật thuần dùng engine ngoài danh sách cho phép", scan.engineInPure },
 	{ "Hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross },
 }

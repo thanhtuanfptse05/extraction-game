@@ -6,7 +6,8 @@
 --   requires      tệp ở lớp dưới gọi tệp ở lớp trên (bảng xếp lớp: tools/kien-truc/lop.luau).
 --   profileWriters tệp server gán thẳng vào hồ sơ (`data.x = ...`) ngoài giao dịch và ngoài cửa hồ sơ (Lop.gates.profile).
 --   healthWriters tệp ghi thẳng `.Health =` hay `.MaxHealth =` của Humanoid mà không phải cửa ghi máu (Lop.gates.health).
---   dataFunctions tệp ở lớp data có hàm.
+--   dataFunctions hàm của một tệp ở lớp data mà tệp ở lớp khác gọi: "tệp dữ liệu: tên hàm <- tệp gọi". Hàm chỉ để
+--                 dựng bảng lúc nạp (hàm local, hoặc hàm chỉ các tệp dữ liệu khác gọi) thì được.
 --   engineInPure  tệp dùng chung ở lớp core, systems dùng engine mà không nằm trong danh sách cho phép.
 --   systemsCross  service ở lớp systems gọi thẳng service systems thuộc tính năng khác (cùng nhóm trong
 --                 `Lop.features` thì được).
@@ -238,8 +239,41 @@ function Lib.resolve(expr: string, file: string, code: string, isFile: IsFile?):
 	return asFile(path, isFile)
 end
 
-local function hasFunction(code: string): boolean
-	return string.find(code, "%f[%w_]function%f[^%w_]") ~= nil
+-- Tên các hàm mà một tệp đưa ra ngoài: `function M.ten(`, `function M:ten(`, `M.ten = function(`.
+function Lib.exportedFunctions(code: string): { string }
+	local names: { string } = {}
+	local seen: { [string]: boolean } = {}
+	local function add(name: string)
+		if not seen[name] then
+			seen[name] = true
+			table.insert(names, name)
+		end
+	end
+	for name in string.gmatch(code, "%f[%w_]function%s+[%w_]+[%.:]([%w_]+)%s*%(") do
+		add(name)
+	end
+	for name in string.gmatch(code, "[%w_]+%.([%w_]+)%s*=%s*function%s*%(") do
+		add(name)
+	end
+	return names
+end
+
+-- Các tên mà một tệp đặt cho module nó require: { tên biến, biểu thức require }. Chỉ tính dòng
+-- `local Ten = require(...)` lấy cả module (không lấy một trường con như `require(...).byId`).
+function Lib.requireAliases(code: string): { { name: string, expr: string } }
+	local out: { { name: string, expr: string } } = {}
+	for _, line in string.split(code, "\n") do
+		local name, rhs = string.match(line, "^%s*local%s+([%w_]+)[^=]*=%s*(.+)$")
+		if name and rhs and string.find(rhs, "%f[%w_]require%s*%(") then
+			local tail = string.match(rhs, "%)([^%)]*)$") or ""
+			if not string.find(tail, "^%s*%.") then
+				for _, expr in Lib.requireExprs(rhs) do
+					table.insert(out, { name = name, expr = expr })
+				end
+			end
+		end
+	end
+	return out
 end
 
 local function usesEngine(code: string): boolean
@@ -310,6 +344,8 @@ function Lib.scan(root: string): Scan
 		unresolved = {},
 		unassigned = {},
 	}
+	local dataExports: { [string]: { string } } = {}
+	local dataUses: { { file: string, code: string, name: string, target: string } } = {}
 	for _, file in Lib.listFiles(root) do
 		result.files += 1
 		local code = Lib.stripComments(fs.readFile(file))
@@ -353,8 +389,15 @@ function Lib.scan(root: string): Scan
 		if writesHealth(code) and not table.find(Lop.gates.health, file) then
 			table.insert(result.healthWriters, file)
 		end
-		if layer == "data" and hasFunction(code) then
-			table.insert(result.dataFunctions, file)
+		if layer == "data" then
+			dataExports[file] = Lib.exportedFunctions(code)
+		else
+			for _, alias in Lib.requireAliases(code) do
+				local target = Lib.resolve(alias.expr, file, code)
+				if target and target ~= EXTERNAL and Lib.layerOf(target) == "data" then
+					table.insert(dataUses, { file = file, code = code, name = alias.name, target = target })
+				end
+			end
 		end
 		if
 			(layer == "core" or layer == "systems")
@@ -365,6 +408,19 @@ function Lib.scan(root: string): Scan
 			table.insert(result.engineInPure, file)
 		end
 	end
+	local seenUse: { [string]: boolean } = {}
+	for _, use in dataUses do
+		for _, fn in dataExports[use.target] or {} do
+			if string.find(use.code, "%f[%w_]" .. use.name .. "%." .. fn .. "%f[^%w_]") then
+				local line = `{use.target}: {fn} <- {use.file}`
+				if not seenUse[line] then
+					seenUse[line] = true
+					table.insert(result.dataFunctions, line)
+				end
+			end
+		end
+	end
+	table.sort(result.dataFunctions)
 	for _, list in { result.requires, result.systemsCross, result.unresolved, result.unassigned } do
 		table.sort(list)
 	end

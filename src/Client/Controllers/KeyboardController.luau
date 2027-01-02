@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 
 local KeyboardController = {}
 
@@ -73,7 +74,7 @@ end
 
 -- Trả về tên phím đang gán cho hành động `action` (ưu tiên phím người chơi đã đổi).
 function KeyboardController.keyFor(action: string): string
-	return overrides[action] or Keys.inputFor(action) or ""
+	return overrides[action] or KeyHint.inputFor(action) or ""
 end
 
 function KeyboardController:Start()

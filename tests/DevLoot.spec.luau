@@ -5,7 +5,7 @@ local Config = require("../src/Shared/Config/Inventory")
 local Data = require("../src/Shared/Data/DevLoot")
 local DevCrates = require("../src/Shared/Core/DevCrates")
 local DevEconomy = require("../src/Shared/Core/DevEconomy")
-local Ids = require("../src/Shared/Contracts/Ids")
+local IdCheck = require("../src/Shared/Util/IdCheck")
 local Inventory = require("../src/Shared/Core/Inventory")
 local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local Items = require("../src/Shared/Data/Items")
@@ -35,7 +35,7 @@ return function(t)
 		local seen: { [string]: boolean } = {}
 		for _, entry in Data.list do
 			local def = entry.def
-			t.ok(Ids.isValid(def.id) and not seen[def.id] and Strings[def.nameKey] ~= nil, def.id)
+			t.ok(IdCheck.isValid(def.id) and not seen[def.id] and Strings[def.nameKey] ~= nil, def.id)
 			seen[def.id] = true
 			t.eq(DevEconomy.byCode[entry.code], entry)
 			counts[def.kind] += 1

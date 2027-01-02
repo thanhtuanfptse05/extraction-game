@@ -15,7 +15,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
+local AttachmentParts = require(ReplicatedStorage.Shared.Core.AttachmentParts)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
@@ -50,7 +50,7 @@ end
 -- Phụ kiện đang lắp trên một món, và chuỗi để biết khi nào phải dựng lại ("" là như model gốc). Súng sau lưng
 -- (GearVisualService) cũng dùng, để cất súng đi vẫn thấy đúng phụ kiện.
 function HeldVisualService.lookOf(weapon: string?, stack: Types.Stack): ({ [string]: string }?, string)
-	local look = if weapon then LiveGuns.look(weapon, AttachmentItems.selection(stack)) else nil
+	local look = if weapon then LiveGuns.look(weapon, AttachmentParts.selection(stack)) else nil
 	if look == nil then
 		return nil, ""
 	end

@@ -1,6 +1,6 @@
 --!strict
 -- Lắp và tháo trong một giao dịch kho đồ. Mỗi phụ kiện giữ UID qua cả hai thao tác.
-local AttachmentItems = require("../Data/ItemGroups/AttachmentItems")
+local AttachmentParts = require("./AttachmentParts")
 local Grid = require("./Grid")
 local Inventory = require("./Inventory")
 local LiveGuns = require("./LiveGuns")
@@ -30,7 +30,7 @@ function InventoryAttachments.change(
 	if partUid then
 		for index, stack in inv.cells do
 			if index <= count and stack.uid == partUid and stack.lock == nil then
-				local part = AttachmentItems.definition(weapon, stack.id)
+				local part = AttachmentParts.definition(weapon, stack.id)
 				if not part or part.slot ~= slot then
 					return false
 				end

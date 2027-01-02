@@ -17,7 +17,7 @@
 --     mới từ `Inventory.newUid` (server đặt nguồn uid lúc khởi động, test dùng bộ đếm).
 
 local Config = require("../Config/Inventory")
-local AttachmentItems = require("../Data/ItemGroups/AttachmentItems")
+local AttachmentParts = require("./AttachmentParts")
 local Types = require("../Contracts/Types")
 local Grid = require("./Grid")
 
@@ -915,7 +915,7 @@ function Inventory.validate(inv: Inventory, defs: Defs, baseCells: number, safeC
 			table.insert(problems, `{where}: đồ nhiệm vụ thiếu id nhiệm vụ`)
 		end
 		for slot, attached in stack.attachments or EMPTY_ATTACHMENTS do
-			local part = if def.weapon then AttachmentItems.definition(def.weapon, attached.id) else nil
+			local part = if def.weapon then AttachmentParts.definition(def.weapon, attached.id) else nil
 			if def.kind ~= "gun" or not part or part.slot ~= slot then
 				table.insert(problems, `{where}: phụ kiện không tương thích {attached.id}`)
 			end

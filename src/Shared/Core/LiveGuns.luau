@@ -5,7 +5,7 @@
 
 local Types = require("../Contracts/Types")
 local Weapons = require("../Data/Weapons")
-local AttachmentItems = require("../Data/ItemGroups/AttachmentItems")
+local AttachmentParts = require("./AttachmentParts")
 local GunTuning = require("./GunTuning")
 local TuningSets = require("./TuningSets")
 
@@ -61,7 +61,7 @@ function LiveGuns.look(id: string, parts: { [string]: string }?): { [string]: st
 end
 
 function LiveGuns.forStack(id: string?, stack: Types.Stack): Types.GunDef?
-	return LiveGuns.get(id, AttachmentItems.selection(stack))
+	return LiveGuns.get(id, AttachmentParts.selection(stack))
 end
 
 -- Đặt số đang dùng cho một khẩu thật; `gun` nil là về số gốc.

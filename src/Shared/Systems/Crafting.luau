@@ -27,7 +27,7 @@ local function idFor(code: string): string
 	if code == "Q3" then
 		return "item_hide"
 	end
-	return ShopItems.itemId(code)
+	return assert(ShopItems.idByCode[code], "Missing GĐ4 item " .. code)
 end
 
 local function costs(parts: { { code: string, count: number } }): Cost?

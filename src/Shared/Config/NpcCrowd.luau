@@ -104,9 +104,4 @@ NpcCrowd.still = {
 	n33 = { TayT = true, TayP = true },
 } :: { [string]: { [string]: boolean } }
 
--- Mã của bảng động tác: bản đổi màu (n32b) dùng chung với bản gốc.
-function NpcCrowd.kind(id: string): string
-	return string.match(id, "^n%d+") :: string
-end
-
 return NpcCrowd

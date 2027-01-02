@@ -61,4 +61,9 @@ function NpcIdle.pose(lists: { { Track } }, still: { [string]: boolean }?, t: nu
 	return pose
 end
 
+-- Mã của bảng động tác: bản đổi màu (n32b) dùng chung với bản gốc.
+function NpcIdle.kind(id: string): string
+	return string.match(id, "^n%d+") :: string
+end
+
 return NpcIdle

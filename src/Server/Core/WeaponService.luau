@@ -41,7 +41,7 @@ local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
+local AttachmentParts = require(ReplicatedStorage.Shared.Core.AttachmentParts)
 local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
 local Audio = require(ReplicatedStorage.Shared.Config.GunAudio)
 local ImpactMaterial = require(ReplicatedStorage.Shared.Core.ImpactMaterial)
@@ -296,7 +296,7 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		item = if lamp then lamp.id elseif stack then stack.id else nil,
 		mag = if stack and gun then stack.mag or 0 else nil,
 		magazine = if gun then gun.magazine else nil,
-		parts = if gun and stack then AttachmentItems.selection(stack) else nil,
+		parts = if gun and stack then AttachmentParts.selection(stack) else nil,
 		reserve = if gun and inv then (if upcoming then Inventory.countOf(inv, upcoming) else 0) else nil,
 		reloadLeft = if state.reloadEnds then math.max(0, state.reloadEnds - os.clock()) else nil,
 		reloadTotal = if state.reloadEnds then state.reloadTotal else nil,
@@ -643,7 +643,7 @@ local function onFire(player: Player, origin: any, direction: any)
 	ActionService.cancel(player)
 	-- Có tường giữa đầu và điểm bắn (client sửa gửi điểm bắn bên kia tường): đạn bay từ đầu, trúng tường.
 	local from = if WeaponService.wallBetween(head.Position, origin) then head.Position else origin
-	local look = LiveGuns.look(gun.id, AttachmentItems.selection(stack))
+	local look = LiveGuns.look(gun.id, AttachmentParts.selection(stack))
 	WeaponService.fireGun(
 		character,
 		player,

@@ -60,7 +60,7 @@ local textures: { [string]: boolean } = {} -- kiểu người: false là đang t
 local function add(id: string, position: Vector3, yaw: number, walker: NpcWalk.Walker?)
 	table.insert(people, {
 		id = id,
-		kind = NpcCrowd.kind(id),
+		kind = NpcIdle.kind(id),
 		position = position,
 		yaw = yaw,
 		offset = #people * 1.7,

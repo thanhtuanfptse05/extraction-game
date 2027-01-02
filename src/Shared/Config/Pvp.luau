@@ -37,12 +37,4 @@ PvpConfig.antiCheatRefundWindowDays = 7 -- cửa sổ 7 ngày gần nhất (TẠ
 PvpConfig.antiCheatMaxLogEntries = 200 -- số bản ghi giữ tối đa trong bộ nhớ một server (TẠM)
 PvpConfig.antiCheatStoreName = "PvpAntiCheat_v1"
 
-function PvpConfig.maxSquadsFor(mapId: string): number
-	return PvpConfig.maxSquadsByMap[mapId] or PvpConfig.defaultMaxSquads
-end
-
-function PvpConfig.matchDurationFor(mapId: string): number
-	return PvpConfig.matchDurationByMap[mapId] or PvpConfig.defaultMatchDuration
-end
-
 return table.freeze(PvpConfig)

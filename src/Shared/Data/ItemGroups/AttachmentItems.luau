@@ -23,31 +23,6 @@ local function itemId(gun: string, part: Types.AttachmentDef): string
 	return if part.slot == "sight" or part.slot == "muzzle" then shared else shared .. "_" .. gun
 end
 
-function AttachmentItems.definition(gun: string, id: string): Types.AttachmentDef?
-	for _, part in Attachments[gun] or EMPTY do
-		if itemId(gun, part) == id then
-			return part
-		end
-	end
-	return nil
-end
-
-function AttachmentItems.selection(stack: Types.Stack): { [string]: string }?
-	local parts = stack.attachments
-	if not parts or next(parts) == nil then
-		return nil
-	end
-	local selected: { [string]: string } = {}
-	for slot, part in parts do
-		selected[slot] = string.match(part.id, "^item_att_(.-)_wpn_") or string.sub(part.id, #"item_att_" + 1)
-	end
-	return selected
-end
-
-function AttachmentItems.visual(id: string): { gun: string, look: { [string]: string } }?
-	return visuals[id]
-end
-
 for _, gun in Weapons.order do
 	for _, part in Attachments[gun] or EMPTY do
 		local id = itemId(gun, part)
@@ -73,6 +48,21 @@ for _, gun in Weapons.order do
 	end
 end
 
+-- Món phụ kiện của từng khẩu: mã súng -> mã món -> phần. Hai phần của một khẩu trùng mã món thì lấy phần đứng trước.
+local parts: { [string]: { [string]: Types.AttachmentDef } } = {}
+for gun, defs in Attachments do
+	local byId: { [string]: Types.AttachmentDef } = {}
+	for _, part in defs do
+		local id = itemId(gun, part)
+		if byId[id] == nil then
+			byId[id] = part
+		end
+	end
+	parts[gun] = byId
+end
+
 AttachmentItems.byItem = recorded
 AttachmentItems.list = list
+AttachmentItems.parts = parts
+AttachmentItems.visuals = visuals
 return AttachmentItems

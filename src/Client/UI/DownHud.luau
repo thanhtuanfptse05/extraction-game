@@ -11,7 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local ChatSpace = require(script.Parent.ChatSpace)
 local Bar = require(script.Parent.Kit.Bar)
@@ -347,7 +347,7 @@ function DownHud.create(parent: Instance): Hud
 	hintList.Padding = UDim.new(0, 6)
 	hintList.Parent = hint
 	if not touch then
-		local key = KeyChip(Keys.inputFor("cancel") or "X", hint)
+		local key = KeyChip(KeyHint.inputFor("cancel") or "X", hint)
 		key.LayoutOrder = 1
 	end
 	local hintText = Label.create({
@@ -423,7 +423,7 @@ function DownHud.create(parent: Instance): Hud
 	promptList.SortOrder = Enum.SortOrder.LayoutOrder
 	promptList.Padding = UDim.new(0, 6)
 	promptList.Parent = prompt
-	local promptKey = KeyChip(Keys.inputFor("interact") or "F", prompt)
+	local promptKey = KeyChip(KeyHint.inputFor("interact") or "F", prompt)
 	promptKey.LayoutOrder = 1
 	local promptText =
 		Label.create({ name = "Text", style = "tiny", bold = true, color = frameText(), parent = prompt })

@@ -2,7 +2,7 @@
 -- Màn phụ kiện của một khẩu súng trên người. Server xác nhận từng giao dịch.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
+local AttachmentParts = require(ReplicatedStorage.Shared.Core.AttachmentParts)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
@@ -128,7 +128,7 @@ function BagAttachments.create(parent: GuiObject)
 				UDim2.fromScale(1, 1),
 				UDim2.fromOffset(0, 0),
 				nil,
-				LiveGuns.look(weapon, AttachmentItems.selection(stack))
+				LiveGuns.look(weapon, AttachmentParts.selection(stack))
 			)
 		end
 		local serial = 1
@@ -178,7 +178,7 @@ function BagAttachments.create(parent: GuiObject)
 				if available.lock or seen[available.id] then
 					continue
 				end
-				local attachment = AttachmentItems.definition(weapon, available.id)
+				local attachment = AttachmentParts.definition(weapon, available.id)
 				if attachment and attachment.slot == slot then
 					hasCompatible = true
 					seen[available.id] = true

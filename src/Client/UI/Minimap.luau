@@ -8,7 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local MateView = require(ReplicatedStorage.Shared.View.MateView)
 local MinimapShapes = require(ReplicatedStorage.Shared.View.MinimapShapes)
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
@@ -234,7 +234,7 @@ function Minimap.create(parent: Instance): Minimap
 	local hitRound = Instance.new("UICorner")
 	hitRound.CornerRadius = UDim.new(0.5, 0)
 	hitRound.Parent = hit
-	local chip = KeyChip(Keys.inputFor("map") :: string, panel)
+	local chip = KeyChip(KeyHint.inputFor("map") :: string, panel)
 	chip.AnchorPoint = Vector2.new(0.5, 0.5)
 	chip.Position = UDim2.fromScale(0.5, 1)
 	chip.ZIndex = 9

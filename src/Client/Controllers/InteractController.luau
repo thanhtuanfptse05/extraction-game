@@ -22,7 +22,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Inventory)
 local CrateLook = require(ReplicatedStorage.Shared.Core.CrateLook)
 local LootPick = require(ReplicatedStorage.Shared.View.LootPick)
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
-local Keys = require(ReplicatedStorage.Shared.Config.Keys)
+local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
@@ -36,7 +36,7 @@ local UIState = require(script.Parent.Parent.UI.UIState)
 local InputMode = require(script.Parent.Parent.UI.InputMode)
 
 local CONTAINER_TAG = "Container"
-local INTERACT_KEY = (Enum.KeyCode :: any)[Keys.inputFor("interact") or "F"] :: Enum.KeyCode -- chữ phím trong nhắc (Config/Keys)
+local INTERACT_KEY = (Enum.KeyCode :: any)[KeyHint.inputFor("interact") or "F"] :: Enum.KeyCode -- chữ phím trong nhắc (Config/Keys)
 local FACING_COS = math.cos(math.rad(60)) -- phải quay về phía vật trong khoảng này
 local HIGHLIGHT_RANGE = 70
 
