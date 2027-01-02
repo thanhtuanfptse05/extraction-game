@@ -130,6 +130,18 @@ Chi tiết ở `docs/OWNERSHIP.md`. Tóm tắt:
 - **Không bao giờ đụng `assets/maps/`** (của Tuán). CI chặn.
 - Tệp luật và CI (`AGENTS.md`, `CLAUDE.md`, `docs/OWNERSHIP.md`, `.github/`, `.claude/`, `.roblox-kb/`, tệp cấu hình ở gốc) chỉ sửa khi Tuán giao đúng việc đó hoặc việc đang làm bắt buộc phải sửa. Nêu rõ ở đầu mô tả PR để Tuán duyệt. CI in cảnh báo cho các tệp này.
 
+## Kiến trúc 4 lớp (Tuán chốt 02/01/2027, D-218)
+
+Luật kiến trúc đầy đủ ở `docs/kien-truc.md`. Đọc tệp đó trước khi thêm tính năng hay module. Tóm tắt:
+
+- Code chia 4 lớp, lớp dưới không gọi lớp trên: **Dữ liệu** (hợp đồng, bảng số) → **Lõi** (trạng thái và luật của trận) → **Hệ thống** (tính năng xoay quanh lõi: nhiệm vụ, cửa hàng, phòng riêng, tổ đội, AI địch) → **Hiển thị** (UI, model, hình, tiếng, điều khiển). Tệp nào thuộc lớp nào: `tools/kien-truc/lop.luau`. Thêm tệp mới vào `Shared/Util` hay `Server/Services` thì thêm tên nó vào bảng đó trong cùng PR.
+- **Dữ liệu trước, logic sau.** Phiếu demo của tính năng mới ghi: kiểu dữ liệu mới, lệnh, đường ống đi qua, sự kiện phát ra (mục cùng tên trong `docs/demos/_TEMPLATE.md`).
+- **Không đường tắt.** Hệ thống và Hiển thị không ghi vào trạng thái của Lõi; gửi lệnh vào đúng đường ống (đồ và tiền: `TransactionService.run`; sát thương: `CombatService`; các đường ống còn lại ở mục 3.3 của `docs/kien-truc.md`).
+- **Dùng lại trước.** Ý mới thì thử thêm dòng vào bảng dữ liệu hoặc ghép mảnh đã có, trước khi viết luật mới.
+- **Khóa lõi.** Cần thêm module vào Lõi thì sửa mục 3 của `docs/kien-truc.md` trong cùng PR và nêu ở đầu mô tả PR.
+- Máy kiểm: `tests/Layers.spec.luau` chạy cùng `lune run tests/run`. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`. Vi phạm có từ trước nằm ở `tools/kien-truc/nen.luau`, chỉ được ngắn lại (sửa xong một chỗ thì chạy `lune run tools/kien-truc/kiem-toan ghi-nen`). **Không thêm dòng vào danh sách nền để qua test.**
+- Việc xếp lại code cũ cho đúng 4 lớp đang làm theo phiếu `docs/demos/GD0.7-kien-truc-4-lop.md` (8 đợt). Đang ở đợt nào: bảng giữ việc trong `docs/TIEN-DO.md`.
+
 ## Cấu trúc
 
 ```
@@ -146,6 +158,7 @@ src/Shared/Localization/           bảng chuỗi en/vi (Strings) và logic thu�
 scripts/                           script Lune (xuất CSV dịch, kiểm place...)
 tests/                             test Lune: tests/*.spec.luau
 tools/                             công cụ kiểm, dựng và đóng gói
+tools/kien-truc/                   bảng xếp lớp, danh sách nền và lệnh kiểm toán kiến trúc
 ```
 
 Thêm Service, Controller hay màn UI: chỉ tạo file mới trong đúng thư mục, không sửa file "tổng".

@@ -24,14 +24,22 @@ Xong việc này thì toàn bộ code nằm đúng 4 lớp (Dữ liệu, Lõi, H
 | Tệp test Lune, số dòng `require` trỏ vào `Shared/Util` | 132 tệp, 245 dòng |
 | Tệp trong `tools/`, `scripts/` có ghi đường dẫn `src/...` | 32 |
 | Service gọi thẳng service khác | 208 lần |
-| Gọi ngược chiều theo cách chia ở Phụ lục A (lớp dưới gọi lớp trên) | 10 |
-| Hệ thống vệ tinh gọi thẳng nhau | 19 |
+| Lớp dưới gọi lớp trên (đo bằng `lune run tools/kien-truc/kiem-toan`) | 36: 18 chỗ trong code, 18 chỗ tệp `Config` lấy kiểu từ module luật |
+| Service hệ thống vệ tinh gọi thẳng nhau | 21 |
 | Service ghi thẳng `humanoid.Health` | 7 |
 | Service ghi thẳng vào hồ sơ người chơi ngoài đường ống | 4 |
-| Tệp dữ liệu có hàm | 4 |
-| Module trong `Shared/Util` dùng engine | 10 |
+| Tệp dữ liệu có hàm | 12 |
+| Module luật dùng chung được phép dùng engine | 9 (danh sách trong `tools/kien-truc/lop.luau`) |
 | `Shared` tham chiếu `Server` hoặc `Client` | 0 |
 | Chỗ đổi tiền nằm ngoài giao dịch | 0 |
+
+## Tiến độ
+
+| Đợt | Trạng thái | PR | Số đo khi xong |
+|---|---|---|---|
+| 0 | Xong 02/01/2027, chờ merge | 213 | `tests/Layers.spec.luau` 19 bài đạt. Danh sách nền: 36 chỗ lớp dưới gọi lớp trên, 7 tệp ghi thẳng máu, 12 tệp dữ liệu có hàm, 21 chỗ hệ thống gọi thẳng nhau, 0 luật thuần dùng engine ngoài danh sách. |
+| 1 | Xong 02/01/2027, chờ merge | 213 | 49 bài test mới cho `EventBus` (10), `Fsm` (11), `Modifiers` (13), `Pipeline` (15). Cả bộ 1.117 trên 1.117 đạt. Chưa module nào của game gọi tới bốn module này. |
+| 2 đến 7 | Chưa làm | | |
 
 ## Sẽ làm
 
@@ -43,8 +51,8 @@ Tám đợt. Mỗi đợt một PR, game chạy được sau từng đợt, toà
 | **1. Khung lõi** | Bốn module thuần mới, có test, chưa ai dùng: `EventBus`, `Pipeline` (kiểm, điều chỉnh, ghi, phát tin), `Modifiers` (công thức cộng, phần trăm, nhân, kẹp), `Fsm` (bảng mũi tên cho phép). | Không | Ít nhất 40 bài test mới đạt. |
 | **2. Chuyển thư mục** | `Shared/Util` tách thành `Core`, `Systems`, `View`, `Util`. `Server/Services` tách thành `Core`, `Systems`, `Presentation`. Sửa 712 + 245 dòng `require` và 32 tệp công cụ bằng một script chạy lại được (`tools/kien-truc/chuyen.luau`). Không sửa một dòng logic nào. | Không | Hai bản dựng ra đủ. Số module nạp ở mỗi place bằng đúng trước khi chuyển. Danh sách nền về lớp tính theo thư mục thật. |
 | **3. Đường ống máu, trạng thái, hồ sơ** | 7 service thôi ghi thẳng máu, 4 service thôi ghi thẳng hồ sơ. Trạng thái xấu và thuốc thành nhãn qua một cửa. Tốc độ chạy và các chỉ số cộng dồn tính bằng `Modifiers`. | Không (test chứng minh số cũ bằng số mới) | Số chỗ ghi thẳng về 0. Test so từng chỉ số trước và sau, lệch 0. |
-| **4. Cắt dây gọi ngược** | Lõi thôi gọi Hệ thống và Hiển thị (10 chỗ): vòng trận phát sự kiện, nhiệm vụ, kinh nghiệm, chống gian lận tự nghe. Hệ thống vệ tinh thôi gọi thẳng nhau (19 chỗ). Các hàm `onXxx` riêng chuyển lên bus chung. | Không | Gọi ngược về 0. Test: tháo từng hệ thống vệ tinh ra, lõi vẫn nạp. |
-| **5. FSM** | Vòng đời trận, vòng đời người chơi (đứng, gục, chết, đã rút), việc đang làm, báo động của địch dùng chung khung `Fsm`. Gom hàm trong 4 tệp dữ liệu sang lõi. | Không | Mỗi máy có test đủ mọi mũi tên, mũi tên sai bị từ chối. |
+| **4. Cắt dây gọi ngược** | Lõi thôi gọi Hệ thống và Hiển thị (18 chỗ trong code): vòng trận phát sự kiện, nhiệm vụ, kinh nghiệm, chống gian lận tự nghe. Hệ thống vệ tinh thôi gọi thẳng nhau (21 chỗ, trừ các cặp cùng một tính năng). Các hàm `onXxx` riêng chuyển lên bus chung. | Không | Gọi ngược về 0. Test: tháo từng hệ thống vệ tinh ra, lõi vẫn nạp. |
+| **5. FSM** | Vòng đời trận, vòng đời người chơi (đứng, gục, chết, đã rút), việc đang làm, báo động của địch dùng chung khung `Fsm`. Gom hàm trong 12 tệp dữ liệu sang lõi; chuyển kiểu mà 18 tệp `Config` đang lấy từ module luật về `Contracts/Types`. | Không | Mỗi máy có test đủ mọi mũi tên, mũi tên sai bị từ chối. |
 | **6. Client** | Soát 66 controller: chỗ nào tự tính luật thì đổi sang gọi hàm thuần dùng chung với server. Client chỉ gửi lệnh, đọc trạng thái, nghe sự kiện. | Không | Danh sách chỗ client tự tính luật về 0, hoặc ghi rõ là đoán trước có server soát. |
 | **7. Kiểm toán cuối** | Test "một trận không màn hình": vào trận, nhặt đồ, trúng đạn, gục, được cứu, rút, chạy bằng Lune chỉ với Lõi. Lệnh `lune run tools/kien-truc/kiem-toan` in bảng 5 mục kiểm toán. Danh sách nền trống và bị xóa. | Không | Test trận không màn hình đạt. Kiểm toán 5/5. |
 
@@ -113,17 +121,35 @@ Của cả việc (đánh dấu khi xong đợt 7):
 2. **Duyệt theo cách nào?** Hiểu theo "tổng tái cấu trúc 1 thể": làm liền cả 8 đợt. Mỗi đợt vẫn là một PR riêng để hoàn tác được từng đợt, Tuán merge (hoặc cho phép merge trên thẻ) từng PR.
 3. **Cách chia service ở Phụ lục A:** Tuán không yêu cầu đổi. Giữ như đề xuất; đổi sau vẫn được vì bảng xếp lớp là một tệp dữ liệu.
 
-## Phụ lục A: xếp 69 tệp của `Server/Services` vào ba lớp
+## Phụ lục A: xếp lớp (bản đang dùng: `tools/kien-truc/lop.luau`)
 
-**Lõi (24):** giữ trạng thái và luật mà thiếu nó thì không có trận.
-`DataService`, `TransactionService`, `InventoryService`, `ContainerService`, `CombatService`, `VitalsService`, `SurvivalService`, `StatusService`, `StatusBaseService`, `ConsumableBuffService`, `ItemUseService`, `ActionService`, `WeaponService`, `ThrowableService`, `DownService`, `RaidService`, `RaidTicketService`, `PlaceService`, `MapService`, `LiveConfig`, `BaseRegistryService`, `StanceService`, `DeathCase`, `StandUp`.
+Bảng dưới chép từ `tools/kien-truc/lop.luau` lúc xong đợt 0. Tệp đó là bản gốc; đổi lớp của một module là sửa một dòng ở đó.
 
-**Hệ thống (35):** tính năng xoay quanh lõi, tháo ra thì lõi vẫn chạy.
-`QuestService`, `QuestRaidService`, `ProgressionService`, `ProgressionRaidService`, `ShopService`, `CraftingService`, `BlueprintService`, `BenchRepairService`, `RepairService`, `MedicalService`, `StashService`, `StarterService`, `TradeService`, `RoomService`, `SquadService`, `SquadStoreService`, `PvpQueueService`, `PvpAntiCheatService`, `RaidGateService`, `EnemyService`, `MonsterBrain`, `MonsterRig`, `DummyService`, `RangeService`, `InspectService`, `PingService`, `DayNightService`, `LightService`, `MailboxNotifyService`, `SettingsService`, `BaseSpawnService`, `ErrorReportService`, `DevConfigService`, `DevEconomyService`, `GunTuningService`.
+### 69 tệp của `Server/Services`
 
-**Hiển thị phía server (10):** gắn model, hình, tiếng cho mọi người cùng thấy.
-`GearVisualService`, `HeldVisualService`, `GunModelService`, `ModelService`, `NpcModelService`, `CombatFeedbackService`, `HeadsetService`, `PlayerAppearance`, `Rig`, `BaseMapService`.
+**Lõi (26):** giữ trạng thái và luật mà thiếu nó thì không có trận.
+`ActionService`, `BaseRegistryService`, `CombatService`, `ConsumableBuffService`, `ContainerService`, `DataService`, `DeathCase`, `DownService`, `InventoryService`, `ItemUseService`, `LiveConfig`, `MapService`, `PlaceService`, `PlayerAppearance`, `RaidService`, `RaidTicketService`, `Rig`, `StanceService`, `StandUp`, `StatusBaseService`, `StatusService`, `SurvivalService`, `ThrowableService`, `TransactionService`, `VitalsService`, `WeaponService`.
 
-**10 chỗ gọi ngược chiều theo cách chia này:** `RaidService` gọi `QuestService`, `ProgressionService`, `PvpAntiCheatService`, `DayNightService`, `PlayerAppearance`; `ThrowableService` gọi `EnemyService`, `CombatFeedbackService`; `EnemyService` và `DummyService` gọi `Rig`; `BaseSpawnService` gọi `PlayerAppearance`.
+**Hệ thống (36):** tính năng xoay quanh lõi, tháo ra thì lõi vẫn chạy.
+`BaseMapService`, `BaseSpawnService`, `BenchRepairService`, `BlueprintService`, `CraftingService`, `DayNightService`, `DevConfigService`, `DevEconomyService`, `DummyService`, `EnemyService`, `ErrorReportService`, `GunTuningService`, `HeadsetService`, `LightService`, `MailboxNotifyService`, `MedicalService`, `MonsterBrain`, `MonsterRig`, `PingService`, `ProgressionRaidService`, `ProgressionService`, `PvpAntiCheatService`, `PvpQueueService`, `QuestRaidService`, `QuestService`, `RaidGateService`, `RangeService`, `RepairService`, `RoomService`, `SettingsService`, `ShopService`, `SquadService`, `SquadStoreService`, `StarterService`, `StashService`, `TradeService`.
 
-Bảng xếp 132 module của `Shared/Util` làm ở đợt 0, theo luật: module chỉ client dùng và chỉ tính cho màn hình vào `View`; module là luật của lõi vào `Core`; module là luật của một tính năng vệ tinh vào `Systems`; đồ nghề không có luật chơi ở lại `Util`.
+**Hiển thị phía server (7):** gắn model, hình, tiếng cho mọi người cùng thấy.
+`CombatFeedbackService`, `GearVisualService`, `GunModelService`, `HeldVisualService`, `InspectService`, `ModelService`, `NpcModelService`.
+
+Khác đề xuất lúc viết phiếu, sau khi đo bằng máy: `Rig` và `PlayerAppearance` về Lõi (dựng thân nhân vật là tạo thực thể, không phải trang trí); `BaseMapService` và `HeadsetService` về Hệ thống; `InspectService` (soi súng) về Hiển thị.
+
+### 132 module của `Shared/Util`
+
+**Lõi (45):** `Armor`, `CombatMath`, `ConsumableBuffs`, `CrateLook`, `CrateTiers`, `Crouch`, `DevCrates`, `DevEconomy`, `Downed`, `DropChest`, `ExtractCamp`, `Grid`, `Ground`, `GroundSkirt`, `GunStats`, `GunTuning`, `HealOverTime`, `Inventory`, `InventoryAttachments`, `InventoryMove`, `LegacyItems`, `LiveGuns`, `LootRoll`, `MapRay`, `MedDurability`, `Place`, `Profile`, `Raid`, `RaidLayout`, `RaidMap`, `RaidPlan`, `RaidTicket`, `RepairKit`, `RollGuard`, `Shove`, `Stamina`, `Status`, `Survival`, `ThrowMath`, `Transaction`, `Travel`, `TuningSets`, `VisionMath`, `Vitals`, `Watch`.
+
+**Hệ thống (45):** `BaseLayout`, `BaseMapCheck`, `BaseSites`, `BaseZone`, `BenchRepair`, `Blueprints`, `CombatHudMath`, `Crafting`, `DevBagSnapshot`, `EnemySense`, `EnemyTactics`, `EntryRules`, `GearRack`, `Headset`, `Inspect`, `Medical`, `MobileHud`, `MonsterTactics`, `NpcTalk`, `Progression`, `PvpAntiCheat`, `PvpMatch`, `PvpQueue`, `QuestZones`, `Quests`, `RaidGate`, `RaidPick`, `Range`, `Relief`, `RoomGrid`, `RoomPlace`, `RoomSession`, `RoomUpgrade`, `Settings`, `Shop`, `SoldierGear`, `Squad`, `SquadCodec`, `SquadInvites`, `SquadView`, `Starter`, `Stash`, `Trade`, `TradeSeats`, `Trash`.
+
+**Hiển thị (34):** `AimView`, `BagView`, `CallReplay`, `CameraFade`, `CloudField`, `DayNightMath`, `DevTools`, `DockFit`, `EdgeMark`, `GearVisual`, `GunAudioTimeline`, `HitMark`, `HudView`, `InputActions`, `KeyName`, `LabelDeclutter`, `LeafFade`, `Light`, `LootPick`, `MapZoom`, `MateView`, `MinimapShapes`, `ModelLoading`, `NpcCrowdPick`, `NpcIdle`, `NpcRig`, `NpcWalk`, `QuickPick`, `RoomView`, `ShopFilter`, `SquadPanel`, `TouchLayout`, `TouchMath`, `TracerPath`.
+
+**Đồ nghề (8):** `ErrorLog`, `Loader`, `Log`, `Net`, `PartReach`, `PlaceRole`, `RateLimit`, `Text`.
+
+Các module chỉnh số trong menu dev (`DevEconomy`, `DevCrates`, `GunTuning`, `TuningSets`) xếp vào Lõi vì lõi đọc số đang chỉnh từ đó; các service mở menu (`DevConfigService`, `DevEconomyService`, `GunTuningService`) ở Hệ thống.
+
+### 18 chỗ lõi gọi ngược lên trong code (đợt 4 cắt)
+
+`RaidService` gọi `QuestService`, `ProgressionService`, `PvpAntiCheatService`, `DayNightService` và các luật `PvpMatch`, `PvpAntiCheat`, `Relief`; `ContainerService` gọi `PvpMatch`, `Relief`, `Trash`; `InventoryService` gọi `Relief`, `Shop`, `Trade`; `MapService` gọi `PvpMatch`; `ThrowableService` gọi `EnemyService`, `CombatFeedbackService`; `WeaponService` gọi `Range`, `GunAudioTimeline`. Danh sách đầy đủ kèm 18 chỗ của `Config`: `tools/kien-truc/nen.luau`.

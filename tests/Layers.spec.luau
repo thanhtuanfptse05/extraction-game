@@ -1,0 +1,146 @@
+--!strict
+-- Hàng rào kiến trúc (docs/kien-truc.md mục 5, phiếu GĐ0.7): bốn lớp phụ thuộc một chiều, máu chỉ ghi ở một cửa,
+-- tệp dữ liệu không có hàm, luật thuần không dùng engine. Vi phạm có từ trước nằm ở tools/kien-truc/nen.luau và chỉ
+-- được ngắn lại; vi phạm MỚI làm test này đỏ. Xem cả danh sách: `lune run tools/kien-truc/kiem-toan chi-tiet`.
+local fs = require("@lune/fs")
+
+local Lib = require("../tools/kien-truc/lib")
+local Lop = require("../tools/kien-truc/lop")
+local Nen = require("../tools/kien-truc/nen")
+
+local function show(list: { string }): string
+	local head = table.move(list, 1, math.min(#list, 10), 1, {})
+	local more = if #list > 10 then `\n      ... và {#list - 10} dòng nữa` else ""
+	return "\n      " .. table.concat(head, "\n      ") .. more
+end
+
+return function(t)
+	t.test("luật gọi giữa các lớp: lớp trên gọi lớp dưới, không ngược lại", function()
+		t.ok(Lib.allowed("view", "systems"))
+		t.ok(Lib.allowed("view", "core"))
+		t.ok(Lib.allowed("systems", "core"))
+		t.ok(Lib.allowed("core", "data"))
+		t.ok(Lib.allowed("core", "core"))
+		t.ok(not Lib.allowed("core", "systems"), "lõi không được gọi hệ thống")
+		t.ok(not Lib.allowed("core", "view"), "lõi không được gọi hiển thị")
+		t.ok(not Lib.allowed("systems", "view"), "hệ thống không được gọi hiển thị")
+	end)
+
+	t.test(
+		"lớp dữ liệu chỉ gọi dữ liệu; đồ nghề chỉ gọi đồ nghề và dữ liệu",
+		function()
+			t.ok(Lib.allowed("data", "data"))
+			t.ok(not Lib.allowed("data", "util"))
+			t.ok(not Lib.allowed("data", "core"))
+			t.ok(Lib.allowed("util", "util"))
+			t.ok(Lib.allowed("util", "data"))
+			t.ok(not Lib.allowed("util", "core"))
+			t.ok(Lib.allowed("core", "util"))
+			t.ok(Lib.allowed("view", "util"))
+		end
+	)
+
+	t.test("điểm vào gọi được mọi lớp, không ai gọi điểm vào", function()
+		t.ok(Lib.allowed("entry", "view"))
+		t.ok(Lib.allowed("entry", "core"))
+		t.ok(not Lib.allowed("view", "entry"))
+		t.ok(not Lib.allowed("util", "entry"))
+	end)
+
+	t.test("xếp lớp theo tệp thắng xếp lớp theo thư mục, tiền tố dài hơn thắng", function()
+		t.eq(Lib.layerOf("src/Shared/Config/Combat.luau"), "data")
+		t.eq(Lib.layerOf("src/Shared/Localization/Strings.luau"), "data")
+		t.eq(Lib.layerOf("src/Shared/Localization/Format.luau"), "util")
+		t.eq(Lib.layerOf("src/Client/UI/BagScreen.luau"), "view")
+		t.eq(Lib.layerOf("src/Client/Main.client.luau"), "entry")
+		t.eq(Lib.layerOf("src/Server/Services/TransactionService.luau"), "core")
+		t.eq(Lib.layerOf("src/Server/Services/QuestService.luau"), "systems")
+		t.eq(Lib.layerOf("src/Server/Services/GearVisualService.luau"), "view")
+		t.eq(Lib.layerOf("src/Nowhere/X.luau"), nil)
+	end)
+
+	t.test("bỏ chú thích trước khi đọc, lấy trọn biểu thức require có ngoặc lồng", function()
+		local code = Lib.stripComments(table.concat({
+			"-- require(script.Parent.Ghost)",
+			"--[[ require(script.Parent.Ghost2) ]]",
+			'local A = require("./A")',
+			'local B = require(game:GetService("ReplicatedStorage").Shared.Util.Log)',
+		}, "\n"))
+		local exprs = Lib.requireExprs(code)
+		t.eq(#exprs, 2)
+		t.eq(exprs[1], '"./A"')
+		t.eq(exprs[2], 'game:GetService("ReplicatedStorage").Shared.Util.Log')
+	end)
+
+	t.test("lần được tệp đích của mọi kiểu require đang dùng", function()
+		local file = "src/Server/Services/QuestService.luau"
+		local code =
+			'local ReplicatedStorage = game:GetService("ReplicatedStorage")\nlocal Shared = ReplicatedStorage:WaitForChild("Shared")\n'
+		t.eq(Lib.resolve("script.Parent.DataService", file, code), "src/Server/Services/DataService.luau")
+		t.eq(Lib.resolve("ReplicatedStorage.Shared.Util.Log", file, code), "src/Shared/Util/Log.luau")
+		t.eq(Lib.resolve("Shared.Config.Combat", file, code), "src/Shared/Config/Combat.luau")
+		t.eq(
+			Lib.resolve('game:GetService("ReplicatedStorage").Shared.Contracts.Types', file, code),
+			"src/Shared/Contracts/Types.luau"
+		)
+		t.eq(
+			Lib.resolve('"../Contracts/Types"', "src/Shared/Util/Inventory.luau", ""),
+			"src/Shared/Contracts/Types.luau"
+		)
+		t.eq(Lib.resolve("script.Parent.KhongCo", file, code), nil)
+	end)
+
+	t.test("bảng xếp lớp không còn tên tệp đã xóa hay đổi tên", function()
+		local missing: { string } = {}
+		for path in Lop.modules do
+			if not fs.isFile(path) then
+				table.insert(missing, path)
+			end
+		end
+		for _, path in Lop.engine do
+			if not fs.isFile(path) then
+				table.insert(missing, path)
+			end
+		end
+		t.ok(#missing == 0, `tools/kien-truc/lop.luau ghi tệp không tồn tại:{show(missing)}`)
+	end)
+
+	local scan = Lib.scan("src")
+
+	t.test("mọi tệp trong src/ đều đã xếp lớp", function()
+		t.ok(
+			#scan.unassigned == 0,
+			`tệp chưa có trong tools/kien-truc/lop.luau (thêm vào đúng lớp):{show(scan.unassigned)}`
+		)
+	end)
+
+	t.test("mọi lệnh require đều lần ra tệp đích", function()
+		t.ok(
+			#scan.unresolved == 0,
+			`không lần ra tệp đích, viết require theo một trong các kiểu đang dùng:{show(
+				scan.unresolved
+			)}`
+		)
+	end)
+
+	local checks: { { string | { string } } } = {
+		{ "requires", "lớp dưới gọi lớp trên", scan.requires, Nen.requires },
+		{ "healthWriters", "ghi thẳng máu ngoài đường ống", scan.healthWriters, Nen.healthWriters },
+		{ "dataFunctions", "tệp dữ liệu có hàm", scan.dataFunctions, Nen.dataFunctions },
+		{ "engineInPure", "luật thuần dùng engine", scan.engineInPure, Nen.engineInPure },
+		{ "systemsCross", "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross, Nen.systemsCross },
+	}
+	for _, check in checks do
+		local name = check[2] :: string
+		local added, gone = Lib.diff(check[3] :: { string }, check[4] :: { string })
+		t.test(`không có vi phạm mới: {name}`, function()
+			t.ok(#added == 0, `vi phạm mới, sửa code (không thêm vào danh sách nền):{show(added)}`)
+		end)
+		t.test(`danh sách nền không còn dòng đã sửa xong: {name}`, function()
+			t.ok(
+				#gone == 0,
+				`đã hết vi phạm, chạy "lune run tools/kien-truc/kiem-toan ghi-nen" để bỏ dòng:{show(gone)}`
+			)
+		end)
+	end
+end

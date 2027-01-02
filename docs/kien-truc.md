@@ -72,7 +72,7 @@ Hai luật riêng của Roblox đứng trên cả bốn lớp:
 | Đồ đặt trong phòng | `Data/RoomObjects` | `Types.RoomObjectDef` | |
 | Lệnh mạng | `Contracts/Remotes` (121 Remote) | kiểu tham số từng Remote | |
 
-Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm trong 4 tệp dữ liệu (`Items`, `LootTables`, `ShopItems`, `AttachmentItems`) sang lớp 2, để lớp 1 chỉ còn bảng.
+Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm trong 12 tệp dữ liệu sang lớp 2 và chuyển kiểu mà 18 tệp `Config` đang lấy từ module luật về `Contracts/Types`, để lớp 1 chỉ còn bảng và không gọi ai.
 
 ### 3.3. Đường ống
 
@@ -128,11 +128,14 @@ Sự kiện mới cần thêm: `VitalsChanged`, `StatusChanged`, `ProfileChanged
 
 ## 5. Kiểm toán
 
-Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`, làm ở đợt 0):
+Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`):
 
-- Không tệp nào ở lớp dưới `require` tệp ở lớp trên.
-- `humanoid.Health`, ví tiền, túi đồ, hồ sơ chỉ được ghi trong các tệp của đường ống tương ứng.
-- Tệp ở lớp 1 không có hàm.
-- `Shared/Core` và `Shared/Systems` không dùng `game`, `workspace`, `Instance`.
+- Không tệp nào ở lớp dưới `require` tệp ở lớp trên. Lớp Dữ liệu chỉ gọi Dữ liệu. Đồ nghề (`Util`) chỉ gọi đồ nghề và Dữ liệu.
+- `humanoid.Health` chỉ được ghi trong tệp của đường ống máu. (Ví tiền và túi đồ đã có `TransactionService` tự soát; kiểm ghi thẳng hồ sơ thêm ở đợt 3.)
+- Tệp ở lớp Dữ liệu không có hàm.
+- Luật thuần dùng chung (lớp Lõi và Hệ thống trong `src/Shared`) không dùng `game`, `workspace`, `Instance`, trừ các module nối engine ghi tên trong danh sách `engine` của `tools/kien-truc/lop.luau`.
+- Service hệ thống vệ tinh không gọi thẳng service hệ thống khác.
+
+Tệp nào thuộc lớp nào ghi ở `tools/kien-truc/lop.luau`. Chỗ phá luật có từ trước ghi ở `tools/kien-truc/nen.luau`; danh sách đó chỉ được ngắn lại và phải trống khi xong đợt 7. Xem hiện trạng: `lune run tools/kien-truc/kiem-toan chi-tiet`.
 
 Người kiểm sau mỗi 3 đến 5 tính năng: có đoạn luật nào bị chép ở hai nơi không, có chỉ số cộng dồn nào không tính lại từ gốc không.
