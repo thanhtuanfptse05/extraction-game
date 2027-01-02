@@ -10,7 +10,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi Tuán chơi thử. Các PR tới 207 đã vào `main`. Căn cứ v168 đã lên game Dev ngày 02/01 (Tuán bấm Publish 10:46), gồm 11 NPC và 461 gói vật liệu; map trận publish 11:06 cùng ngày, từ bản nháp v88 (`main` tại `e5ff23d8`). PR 208 đã vào `main` (balo khi đeo, súng sau lưng, băng tập ở trường bắn: [phiếu](demos/GD4-balo-sung-sau-lung.md), D-214 đến D-216), chưa publish. Đang làm: gộp âm thanh súng của `codex/gd4-sung-am-thanh` để publish chung một lần (Tuán chọn trên thẻ 02/01) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử. PR 208 đến 210 đã vào `main` (`9174b5c2`) và lên game Dev ngày 02/01: căn cứ v176 (13:57), trận v90 (14:07). Đang làm: sửa các lỗi còn mở theo lời Tuán “xem còn gì sửa hết di” ([phiếu](demos/GD4-sua-loi-02-01.md)) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 | Người ngoại cảnh ở căn cứ (D-217, [phiếu](demos/GD4-npc-ngoai-canh.md)): 36 model nhẹ, động tác đứng và đi, 161 chỗ đứng cùng 15 tuyến trên bản 2D đã xong. 36 model đã tải lên Roblox và cấp quyền cho game Dev. Đã thử Studio một lượt, không có lỗi script; đã sửa chân trượt. PR 209 đã vào `main` 13:42 ngày 02/01, lên game cùng lần Publish kế. Còn: xem lại bước chân trong Studio, thử điện thoại thật. 11 NPC có chức năng (PR 200) đã vào `main` và đã lên game Dev ngày 02/01 | Claude | `claude/project-thread-5oxwe0` | 02/01/2027 |
 | Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), PR 201 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”): đợt 1 và 2 đã xong, chờ Tuán xem [báo cáo](design/map-moi/ban-2d/bao-cao-dot-2.md). Bản dùng chung cho mọi phiên đặt ở `Roblox Design\Ban-2D` trên máy, thay đổi ghi vào `thay-doi.js`. Hồ Marlow đã sửa được từng món như Sảnh (02/01). Còn lại: đo 20 món Hồ Marlow trong Studio; phần còn lại của đợt 3 và đợt 4 chưa duyệt | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 
@@ -51,16 +51,10 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | Mức | Lỗi |
 |---|---|
 | P3 | Căn cứ: Trạm rửa giày lệch 0,14 stud về phía bắc so với bản quy hoạch. |
-| P3 | Chế độ Xây dựng trên PC: lời báo nâng phòng hiện đè lên thẻ phòng ở đầu cột trong lúc nó hiện. |
-| P3 | Chế độ Xây dựng, phòng bậc 5, cửa sổ 1100 × 600: bảng món đang chọn che 2 ô ở góc dưới phải (1280 × 720 thì không). |
-| P3 | Thẻ Sửa của Bàn Trang Bị trên điện thoại: số cấp trên ảnh món chỉ cao 6 điểm. |
 | P3 | Căn cứ, tầng trệt hai buồng thang: khe hẹp giữa mép nam cầu thang và tường nam (trục X cách tâm khoảng 174 đến 183), đi lệch mép thang thì rơi xuống, vẫn tự đi ra được. |
 | P3 | Căn cứ, tường nam buồng thang phía Đông: hình tường có khe ngang ở độ cao khoảng 14 đến 15 stud, nhìn qua thấy phía ngoài. Người không qua được. |
 | P3 | Người ngoài nhìn Inspect AK-47 và RPK: lúc mở nắp súng, nắp chìm vào ngực gần 0,5 stud. |
-| P3 | Người ngoài nhìn Inspect, nhân vật dáng gầy: băng đạn rời hở khỏi đầu tay trái khoảng 0,24 stud (ước tính), vì độ cao đặt băng trong `GunMotion.alignInspect` chưa theo cỡ tay. |
-| P3 | Inspect súng, góc người cầm: nhân vật có lưới tay ngoài bảng `block` của `InspectArms.luau` (ví dụ 7430070991) thì tay là khối trơn màu da, không có tay áo dù đang mặc áo. |
-| P3 | AUG thay đạn lúc hết đạn: băng rỗng rơi ra không được vẽ, khoảng 1,2 giây đầu không thấy băng nào (có từ trước; `GunLoadout.actual` bỏ qua băng rỗng). |
-| P3 | Đứng lưng sát tường rồi Inspect súng: súng bị mờ theo nhân vật, tay và băng đạn rời thì không (có từ trước). |
+| Cần thử | Chín lỗi trong [phiếu sửa 02/01](demos/GD4-sua-loi-02-01.md): đã sửa mã và có test, chưa thử trong Studio. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
@@ -303,7 +297,8 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 ## 8. Tình trạng các bản chạy
 
-- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `81fb1ba4`, Tuán publish 01/01/2027 khoảng 23:05: căn cứ v154, trận Marlow Lake v86 (place đổi tên từ "Map Test 1" ngày 01/01/2027). Căn cứ tải về khớp 712 script; bản trận chỉ so trước khi publish. Quay lại bản trước: căn cứ v153, trận v85 (`f45664a`).
+- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `9174b5c2`, Tuán publish 02/01/2027: căn cứ v176 (13:57), trận Marlow Lake v90 (14:07). Quay lại bản trước: căn cứ v168, trận v88.
+- Bản 01/01: `main` tại `81fb1ba4`, Tuán publish 01/01/2027 khoảng 23:05: căn cứ v154, trận Marlow Lake v86 (place đổi tên từ "Map Test 1" ngày 01/01/2027). Căn cứ tải về khớp 712 script; bản trận chỉ so trước khi publish. Quay lại bản trước: căn cứ v153, trận v85 (`f45664a`).
 - Bản trước đó: `main` tại `258fd446`, publish 01/01/2027 khoảng 17:00: căn cứ v151 (Cửa Hầm 16B, 1.260 mesh trên Roblox), trận Map Test 1 v83 (`map08_new`). 698 script mỗi place khớp bản dựng. Tuán chọn trên thẻ "Làm hết, Claude publish luôn" cho đúng lần này; các lần sau vẫn theo luật Publish do Tuán bấm.
 - Đã vào thử căn cứ online: HUD, balo, quầy hàng, icon hiện. **Chưa thử online:** đi xe vào trận và về, màn Xem kỹ, hai người chơi. Quay lại bản cũ: căn cứ v148, trận v82. Bản căn cứ online dựng bằng `tools/base16/cloud.luau`.
 - Game Dev cần bật Experience Settings > Security > Allow Mesh / Image APIs (Tuán đã bật 01/01); tắt thì icon và màn Xem kỹ không hiện online.

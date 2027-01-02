@@ -1076,11 +1076,17 @@ local function update(player: Player, dt: number)
 		}, active.grip)
 	end
 	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local hand = character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")
 	active.carry = if tip
 			and hold
 			and torso
 			and torso:IsA("BasePart")
-		then { torso = torso, tip = tip, weight = hold.magazine * hold.weight }
+		then {
+			torso = torso,
+			tip = tip,
+			weight = hold.magazine * hold.weight,
+			thick = if hand and hand:IsA("BasePart") then hand.Size.Z / 2 else 0.5,
+		}
 		else nil
 	GunMotion.apply(
 		active.gun,
@@ -1121,6 +1127,10 @@ function GunAnimController:Start()
 			if part.Parent then
 				part.LocalTransparencyModifier = 1
 			end
+		end
+		-- Lưng sát tường thì camera làm mờ cả nhân vật, kể cả súng; lúc khoe chỉ còn súng và hai tay nên luôn vẽ rõ.
+		for _, piece in state.gun.pieces do
+			piece.part.LocalTransparencyModifier = 0
 		end
 		Hands.weapon(fit, camera.CFrame, main.CFrame, rightContact, leftContact)
 		view.Parent = camera

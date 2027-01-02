@@ -33,6 +33,7 @@ local Toast = {}
 local holder: Frame? = nil
 local entries: { Entry } = {}
 local top = Hud.toast.top -- đỉnh chồng báo; căn cứ đẩy xuống dưới nhãn khu vực (Toast.setTop)
+local leftEdge: number? = nil -- px màn hình: mép trái của chồng báo trên PC khi có cột che góc (Toast.setLeft)
 local counter = 0
 local uiScale: UIScale? = nil
 
@@ -62,7 +63,13 @@ local function placeStack()
 	else
 		frame.AnchorPoint = Vector2.new(0, 0)
 		-- Ở căn cứ mức đặt (Toast.setTop) nằm dưới nhãn khu, nên báo cũng không đè nhãn phòng góc trên trái.
-		frame.Position = UDim2.fromOffset(Hud.toast.left, top)
+		local left = leftEdge
+		if left then
+			local gui = frame:FindFirstAncestorOfClass("ScreenGui")
+			local scale = if uiScale then math.max(uiScale.Scale, 0.01) else 1
+			left = math.max(0, left - (if gui then gui.AbsolutePosition.X else 0)) / scale
+		end
+		frame.Position = UDim2.fromOffset(left or Hud.toast.left, top)
 		if list then
 			list.HorizontalAlignment = Enum.HorizontalAlignment.Left
 		end
@@ -188,6 +195,14 @@ end
 function Toast.setTop(y: number)
 	top = y
 	placeStack()
+end
+
+-- Mép trái của chồng báo trên PC (px màn hình), để không đè cột bên trái của một màn toàn cảnh. nil: về chỗ thường.
+function Toast.setLeft(x: number?)
+	if leftEdge ~= x then
+		leftEdge = x
+		placeStack()
+	end
 end
 
 -- Hiện một báo ngắn. `key` là khóa chuỗi (Localization/Strings), `args` là tham số có tên.

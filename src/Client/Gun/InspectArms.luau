@@ -15,16 +15,19 @@ export type Segments = {
 	upperElbow: Attachment,
 }
 
--- Only copy the classic block meshes. A package can have very different UVs,
--- proportions, accessories or skinning. The block fallback keeps identical contacts.
-local block: { [string]: string } = {
-	LeftHand = "1699715537",
-	RightHand = "1699715557",
-	LeftUpperArm = "1699715550",
-	LeftLowerArm = "1699715541",
-	RightUpperArm = "1699715576",
-	RightLowerArm = "1699715562",
-}
+-- Copy the avatar's own arm meshes so sleeves and skin match what others see.
+-- Every R15 arm maps the same classic shirt template, whatever its mesh id, and
+-- PlayerAppearance keeps block proportions, so resizing barely distorts them.
+-- A mesh without rig attachments or far from an arm's shape falls back to a plain block.
+local function usable(part: BasePart, name: string): boolean
+	local size = part.Size
+	local side = math.max(size.X, size.Z)
+	if side > 2.2 * math.min(size.X, size.Z) then
+		return false
+	end
+	local joint = if string.find(name, "Hand", 1, true) then "WristRigAttachment" else "ElbowRigAttachment"
+	return part:FindFirstChild((if string.sub(name, 1, 4) == "Left" then "Left" else "Right") .. joint) ~= nil
+end
 -- In a block R15 the elbow pivots sit well inside both meshes. Preserve
 -- their normalised locations when sizing camera arms. End-to-end boxes
 -- leave a visible step and stretch the shirt across the elbow.
@@ -47,7 +50,7 @@ end
 local function segment(model: Model, view: Model, name: string, skin: Color3): BasePart
 	local src = model:FindFirstChild(name)
 	local obj: BasePart
-	if src and src:IsA("MeshPart") and src.Archivable and string.match(src.MeshId, "%d+$") == block[name] then
+	if src and src:IsA("MeshPart") and src.Archivable and usable(src, name) then
 		obj = src:Clone()
 		-- Retain the attachment coordinates until the scaled pivots are known.
 		for _, child in obj:GetChildren() do

@@ -17,7 +17,6 @@ local GearVisual = {
 		floor = -2.85, -- đầu nòng thấp nhất (cách đất 0,35 stud)
 		tuck = 0.06, -- ép súng vào hông túi
 		crouch = 1, -- ngồi xổm: nòng phải cao thêm chừng này (GearVisual.lift)
-		sit = 1.4, -- ngồi ghế
 	} :: Types.BackGun,
 	-- Balo đeo ngoài giáp (docs/design/model/khung-balo.md, mục "Đeo cùng giáp"). TẠM.
 	packFit = {

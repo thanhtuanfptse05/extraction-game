@@ -20,7 +20,7 @@ export type Kit = {
 	button: (Instance, string, number, number, number, number, () -> (), string?) -> any,
 	box: (Instance, number, number, number, number) -> Frame,
 	scroll: (Instance, number, number, number, number) -> ScrollingFrame,
-	item: (Instance, string, number, number, number) -> any,
+	item: (Instance, string, number, number, number, number?) -> any,
 }
 
 local WORN = Color3.fromHex("E3A32B")
@@ -29,6 +29,7 @@ local LOST = Color3.fromHex("5A606B")
 local BROKEN_BG = Color3.fromHex("FDEAEA")
 local RIGHT = Enum.TextXAlignment.Right
 local COMPACT_TEXT = 1.35
+local COMPACT_CHIP = 1.8 -- ô số cấp trên ảnh món của điện thoại: số cao khoảng 11 điểm thay vì 6
 
 local function tr(key: string, args: { [string]: any }?): string
 	return Text.get(`craft.repair_{key}`, args)
@@ -70,7 +71,7 @@ local function listRow(
 			rim.Thickness = 3
 		end
 	end
-	kit.item(card, row.id, 10, math.floor((h - 70) / 2) - 1, 70)
+	kit.item(card, row.id, 10, math.floor((h - 70) / 2) - 1, 70, if f > 1 then COMPACT_CHIP else nil)
 	local nameH = math.floor(30 * f)
 	kit.text(card, Text.get(Items.byId[row.id].nameKey), 92, 5, 372, nameH, math.floor(21 * f))
 	local valueW = math.floor(100 * f)
@@ -194,7 +195,7 @@ function RepairPane.render(
 		end)
 	end
 
-	kit.item(detail, chosen.id, 18, 13, 76)
+	kit.item(detail, chosen.id, 18, 13, 76, if compact then COMPACT_CHIP else nil)
 	kit.text(detail, Text.get(Items.byId[chosen.id].nameKey), 110, 11, 456, 76, px(30), true)
 	local function pair(title: string, value: string, y: number, color: Color3?): TextLabel
 		kit.text(detail, title, 18, y, px(200), px(30), px(21), false, P.TextMutedDark)
