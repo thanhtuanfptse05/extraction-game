@@ -1105,7 +1105,7 @@ local function update(player: Player, dt: number)
 		partFrame,
 		root.CFrame * CFrame.new(0, lift, 0),
 		Tracers.folder(),
-		action ~= nil and action.kind == "inspect"
+		action ~= nil and (action.kind == "inspect" or active.upper.from ~= nil)
 	)
 	if mine and inspecting and arms then
 		leftContact = GunMotion.magazineContact(active.gun, leftContact, partFrame)
@@ -1115,13 +1115,14 @@ end
 function GunAnimController:Start()
 	RunService:BindToRenderStep("GunInspectArms", Enum.RenderPriority.Camera.Value + 4, function()
 		for player, other in states do
-			if
-				player ~= Players.LocalPlayer
-				and other.action
-				and other.action.kind == "inspect"
-				and other.grip.Part1
-			then
-				GunMotion.alignInspect(other.gun, other.grip.Part1, other.carry)
+			local action, main = other.action, other.grip.Part1
+			if action and main then
+				if action.kind ~= "inspect" then
+					-- Súng còn đang chuyển sang dáng của đoạn mới: vật rời đi theo súng, không theo chỗ cuối của dáng.
+					GunMotion.alignInspect(other.gun, main)
+				elseif player ~= Players.LocalPlayer then
+					GunMotion.alignInspect(other.gun, main, other.carry)
+				end
 			end
 		end
 		local view, fit = replica, arms

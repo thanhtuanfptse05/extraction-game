@@ -127,7 +127,8 @@ local function clearLoose(gun: Gun, keep: { [any]: boolean }?)
 end
 
 -- Áp một khung lên khẩu trên tay. `clip` nil là về thế nghỉ. `origin`: gốc để đặt vật rời (HumanoidRootPart, đã bù
--- phần hạ người khi ngồi).
+-- phần hạ người khi ngồi). `riding`: vật rời đi theo súng (Inspect, hoặc súng còn đang chuyển dáng), chỗ đặt thật do
+-- alignInspect tính sau khi súng đã vào chỗ.
 -- Rebuild the authoring rig in nen_hoat_anh.py. Prop tracks are root-relative,
 -- but the rendered weapon moves with the player's arm length and shoulder.
 local function referenceGun(gun: Gun, clip: GunClip.Clip, frame: number): CFrame
@@ -262,7 +263,7 @@ function GunMotion.apply(
 	frame: number,
 	origin: CFrame,
 	folder: Instance,
-	inspecting: boolean?
+	riding: boolean?
 )
 	local moved: { [string]: CFrame }, hidden: { [string]: boolean } = {}, {}
 	if clip then
@@ -317,7 +318,7 @@ function GunMotion.apply(
 				local track: GunClip.Track = { "", prop[4], prop[5], prop[6] }
 				local pose = GunClip.sample(gun.library, track, frame)
 				local sample = GunModels.poseCFrame(pose, 1)
-				if inspecting then
+				if riding then
 					local base = reference or referenceGun(gun, clip, frame)
 					reference = base
 					item.relative = base:ToObjectSpace(sample) * item.where
