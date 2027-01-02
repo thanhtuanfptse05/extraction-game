@@ -1,0 +1,131 @@
+# Phiếu demo GĐ0.8: làm nốt 5 phần còn mở sau đợt tái cấu trúc
+
+- **Mã task:** GĐ0.8
+- **Người làm:** Claude
+- **Nhánh:** `claude/project-thread-5w3rsp` (nhánh duy nhất phiên này được đẩy lên, như GĐ0.7)
+- **Brief:** mục "Phần còn mở sau 8 đợt" của [phiếu GĐ0.7](GD0.7-kien-truc-4-lop.md); luật ở [`docs/kien-truc.md`](../kien-truc.md) (D-218)
+- **Bản thiết kế đã duyệt:** không có UI hay model mới
+- **Trạng thái:** Chờ duyệt
+
+Tuán chọn "Làm hết cả 5 phần" trên thẻ lúc 19:50 ngày 02/01/2027. Phiếu này ghi từng phần sẽ đổi gì để Tuán duyệt trước khi sửa code. Năm phần trong phiếu GĐ0.7 ứng với các mục dưới đây: phần 1 là A và B, phần 2 là C, phần 3 là D, phần 4 là E, phần 5 là F.
+
+## Mục tiêu
+
+Xong việc này thì bốn dòng "một phần" và "chưa có" còn lại trong `docs/kien-truc.md` thành "có": trạng thái xấu và thuốc chỉ được ghi ở một cửa, mọi chỉ số cộng dồn của nhân vật tính bằng một công thức, bốn máy trạng thái còn lại có bảng mũi tên, server tự soát tốc độ chạy và thể lực, `WeaponService` thôi chứa code riêng của bãi tập.
+
+**Người chơi không thấy gì khác**, trừ phần C (soát tốc độ) chỉ tác động lên máy đã bị sửa.
+
+## Hiện trạng đo được (02/01/2027, `main` `dd5727ff`)
+
+| Phần | Đang thế nào |
+|---|---|
+| A. Trạng thái xấu và thuốc | Ba nơi giữ và tự ghi: `StatusService` (trận, 7 chỗ ghi), `StatusBaseService` (căn cứ, 4 chỗ ghi), `ConsumableBuffService` (thuốc tăng lực, hồi máu dần; 9 chỗ ghi). Bốn service khác gọi vào ba nơi đó: `ThrowableService` (choáng), `ItemUseService` (thuốc), `MedicalService` (chữa ở NPC), `PlaceService`. Luật miễn nhiễm (thuốc giảm đau chặn "đau", thuốc cầm máu chặn "chảy máu") nằm lẫn trong `StatusService.inflict`. |
+| B. Chỉ số cộng dồn | Chỉ tốc độ đi và hệ số tốn thể lực dùng `Modifiers` (`Core/MoveStats`). Còn tự nhân riêng: độ tản (`CombatController`, `WeaponService.enemyFire`), thời gian thay đạn (`WeaponService`, `GunAnimController`), trần và tốc độ hồi thể lực (`Stamina.buffed` ở 2 nơi), sức mang (`MovementController`), giá thể lực của cú lăn (`CombatService`). Độ giật hiện không có hệ số nào theo nhân vật, chỉ theo khẩu và phụ kiện (`GunStats.fit`). |
+| C. Máy trạng thái | Bàn trao đổi suy ra giai đoạn từ `ready` và `countdownEnds`. Hàng chờ PvP suy ra từ việc tổ đội có trong bảng hay không. Trận PvP là một mốc giờ `pvpEndsAt` trong `RaidService`. Phòng riêng là bảng "ai đang đứng trong phòng ai". Không nơi nào có bảng mũi tên, không nơi nào phát `StateChanged`. |
+| D. Tốc độ chạy và thể lực | Máy người chơi tự đặt `Humanoid.WalkSpeed` và tự trừ thể lực khi chạy nhanh. Server chỉ soát thể lực của cú lăn (`RollGuard`, phiếu GĐ3.11 đã ghi phần chạy nhanh để sau). Máy bị sửa chạy nhanh mãi được. |
+| E. Bãi tập trong `WeaponService` | `WeaponService` (lõi) tự giữ băng đạn tập (`state.practice`), tự đọc thuộc tính `InShootingRange` và tự xử lý đạn trúng bia (tag `RangeTarget`). `RangeService` (hệ thống) chỉ đặt thuộc tính. |
+| Máy kiểm hồ sơ | Không thấy được chỗ ghi qua bảng con đã lấy ra biến khác (`local racks = data.racks; racks[uid] = ...`). |
+
+## Sẽ làm
+
+Một PR, sáu commit theo thứ tự dưới đây, mỗi commit qua đủ lệnh kiểm. Chạy thử trong Studio một lần ở cuối.
+
+### A. Một cửa cho trạng thái xấu và thuốc
+
+1. Service lõi mới `Server/Core/EffectService` giữ toàn bộ trạng thái xấu, thuốc tăng lực và hồi máu dần của người chơi và của địch, cho cả hai place. Nó có một đường ống `Pipeline` với các lệnh: gây trạng thái, chữa, gắn thuốc tăng lực, thêm hồi máu dần, xóa hết, nhịp thời gian.
+2. Luật miễn nhiễm và luật "còn sống, đang trong trận mới bị dính" thành bước kiểm của đường ống. Luật leo mức, luật chồng, thời hạn giữ nguyên ở `Shared/Core/Status`, `ConsumableBuffs`, `HealOverTime` (không đổi một dòng luật nào).
+3. `StatusService`, `StatusBaseService`, `ConsumableBuffService` thôi giữ trạng thái: phần còn lại của chúng (bốc thăm khi trúng đòn, ghi về hồ sơ lúc rút, đồ y tế) gửi lệnh vào cửa. Bốn service đang gọi ba nơi đó chuyển sang gọi cửa.
+4. Máy kiểm thêm mục thứ 9: tệp gọi hàm ghi của `Status`, `ConsumableBuffs`, `HealOverTime` mà không phải cửa. Phải bằng 0.
+5. Bản tin `StatusChanged`, `BuffChanged` giữ nguyên tên và dữ liệu, do cửa phát.
+
+### B. Chỉ số cộng dồn tính bằng một công thức
+
+1. Module thuần mới `Shared/Core/CharStats`: độ tản, thời gian thay đạn, thông số thể lực, sức mang, giá thể lực của cú lăn. Mỗi chỉ số gom các hệ số đang có thành ba phần rồi gọi `Modifiers.compute`, như `MoveStats` đang làm.
+2. Sáu nơi tự nhân ở bảng trên chuyển sang gọi `CharStats`. Client và server cùng gọi một hàm nên không lệch nhau được.
+3. Test so từng chỉ số với chuỗi phép nhân cũ trên mọi tổ hợp hệ số, độ lệch phải bằng 0 (cách đã làm với `MoveStats` ở đợt 3).
+4. `GunStats.fit` (phụ kiện lên súng) giữ nguyên: nó có công thức riêng đã chỉnh số cho 20 khẩu, đổi sang khung chung không làm code chắc hơn.
+
+### C. Bốn máy trạng thái còn lại
+
+| Máy | Trạng thái | Bảng đặt ở | Nơi đổi |
+|---|---|---|---|
+| Bàn trao đổi | `editing`, `countdown`, `done`, `closed` | `Systems/Trade.phases` | `TradeService` |
+| Hàng chờ PvP của một tổ đội | `idle`, `queued`, `launching` | `Systems/PvpQueue.phases` | `PvpQueueService` |
+| Trận PvP | `running`, `ended` | `Core/States.pvp` | `RaidService` |
+| Chỗ đứng ở căn cứ | `hall`, `room` (kèm chủ phòng) | `Systems/RoomSession.places` | `RoomService` |
+
+Mũi tên lấy đúng theo cách game đang chạy, không thêm không bớt. Mỗi nơi đổi qua `Fsm.change` và phát `StateChanged` như bốn máy đã làm ở đợt 5. Test cho từng mũi tên có và một mũi tên không có của mỗi máy.
+
+### D. Server soát tốc độ chạy và thể lực khi chạy nhanh
+
+1. Luật thuần mới `Shared/Systems/MoveGuard` và service `Server/Systems/MoveGuardService` (lớp Hệ thống: tháo ra thì game vẫn chạy).
+2. Mỗi 0,25 giây server đo quãng đường ngang của từng người chơi, so với tốc độ tối đa mà luật cho phép lúc đó (tính bằng chính `MoveStats` từ cân nặng, trạng thái xấu, khẩu đang cầm; cú lăn được cộng quãng riêng).
+3. Server giữ một thanh thể lực riêng cho từng người: thấy chạy nhanh thì trừ như máy người chơi trừ, còn lại thì hồi. Thanh của server đã cạn mà vẫn chạy nhanh là vượt.
+4. Lúc server tự dời nhân vật (xuất hiện, rút, thang máy, giường, ghế, bị quái hất) thì bỏ qua lần đo đó. Các chỗ server dời người chơi (hiện 19 chỗ `PivotTo` ở 10 tệp server, một số dời vật không phải người chơi; đếm lại khi làm) đi qua một hàm chung của lõi để trạm soát biết.
+5. Vượt 4 lần đo liên tiếp (1 giây) thì ghi log, phát bản tin `MoveSuspect` (chống gian lận PvP nghe được). Có kéo nhân vật lại hay không: xem câu hỏi 1.
+6. Mọi số (nhịp đo, độ nới 25%, số lần liên tiếp, độ nới thể lực) đặt ở `Config/Movement.guard`, ghi TẠM.
+7. `RollGuard` của cú lăn giữ nguyên.
+
+### E. Bãi tập ra khỏi `WeaponService`
+
+1. `WeaponService` có hai điểm móc do lõi giữ: nguồn băng đạn thay thế cho khẩu đang cầm, và bước nối khi đạn chạm một vật không phải nhân vật.
+2. `RangeService` đăng ký vào hai điểm đó và giữ băng tập, luật trúng bia. `WeaponService` không còn chữ nào về bãi tập.
+3. Chơi ở bãi tập không đổi: bắn vơi băng, thay đạn không tốn, ra khỏi khu là bỏ băng tập, trúng bia hiện dấu.
+
+### F. Máy kiểm hồ sơ
+
+Máy kiểm theo dõi thêm biến lấy ra từ hồ sơ (`local x = data.y`) và coi phép gán, `table.insert`, `table.remove` lên biến đó là ghi hồ sơ. Chỗ nào lộ ra thì chuyển vào `DataService.update`, không thêm ngoại lệ.
+
+## Dữ liệu, lệnh, đường ống, sự kiện
+
+- **Dữ liệu mới:** `Config/Movement.guard` (số TẠM của phần D). Bảng mũi tên của 4 máy. Không đổi `Contracts/Types`, không đổi Remote nào, không tăng version hợp đồng.
+- **Lệnh:** lệnh nội bộ vào `EffectService` (gây, chữa, gắn thuốc, hồi máu dần, xóa, nhịp). Không có Remote mới.
+- **Đường ống đi qua:** trạng thái và hiệu ứng (mới, phần A). Máu vẫn qua `HealthService`, đồ và tiền vẫn qua `TransactionService.run`.
+- **Sự kiện phát ra:** `StatusChanged`, `BuffChanged` (giữ nguyên); `StateChanged` cho 4 máy mới (`trade`, `pvp_queue`, `pvp_match`, `room`); `MoveSuspect` `{ player, kind, over }`; bản tin khi server dời nhân vật.
+- **Thuộc lớp nào:** `Server/Core/EffectService`, `Shared/Core/CharStats` là Lõi (**thêm module vào Lõi**: sửa mục 3 của `docs/kien-truc.md` trong cùng PR và nêu ở đầu mô tả PR). `MoveGuard`, `MoveGuardService` là Hệ thống.
+
+## Không làm trong task này
+
+- Không đổi luật chơi, số cân bằng, UI, chữ hiển thị, Remote, dữ liệu lưu của người chơi.
+- Không đổi `GunStats.fit` và `RollGuard`.
+- Không khóa hay phạt người chơi ở phần D; chỉ ghi lại, hoặc kéo lại nếu Tuán chọn.
+- Không publish, không đụng game Dev online, không đụng `assets/maps/`.
+
+## File sẽ sửa
+
+- Mới: `src/Server/Core/EffectService.luau`, `src/Shared/Core/CharStats.luau`, `src/Shared/Systems/MoveGuard.luau`, `src/Server/Systems/MoveGuardService.luau`, test tương ứng trong `tests/`.
+- Sửa: `src/Server/Core/{StatusService,StatusBaseService,ConsumableBuffService,ItemUseService,ThrowableService,PlaceService,WeaponService,CombatService,RaidService,Rig}.luau` và các tệp lõi đang dời nhân vật; `src/Server/Systems/{MedicalService,RangeService,TradeService,PvpQueueService,RoomService,BaseSpawnService}.luau`; `src/Shared/Core/States.luau`; `src/Shared/Systems/{Trade,PvpQueue,RoomSession}.luau`; `src/Client/Controllers/{CombatController,GunAnimController,MovementController}.luau`; `src/Shared/Config/Movement.luau`.
+- Máy kiểm và tài liệu: `tools/kien-truc/{lib,lop,kiem-toan}.luau`, `tests/Layers.spec.luau`, `docs/kien-truc.md`, `docs/TIEN-DO.md`, phiếu này và phiếu GĐ0.7.
+
+## Cách xem (Tuán tự làm)
+
+1. `git checkout claude/project-thread-5w3rsp`, chạy `lune run tests/run`: mọi bài đạt. `lune run tools/kien-truc/kiem-toan`: 9 mục đều bằng 0.
+2. Mở place trận trong Studio, Play. Để lính bắn trúng: dính chảy máu, máu tụt dần. Dùng băng gạc: hết chảy máu. Dùng ống tăng lực: thanh thể lực dài ra. Mọi thứ như trước.
+3. Chạy nhanh tới cạn thể lực rồi đi bộ, lăn vài lần: không bị giật lùi lần nào, Output không có dòng `MoveSuspect`.
+4. Mở place căn cứ, vào bãi tập: bắn, thay đạn, bắn bia như trước. Ngồi ghế quán rượu, vào thang máy lên phòng: như trước.
+
+## Bằng chứng đính trong PR
+
+Output `lune run tests/run`, kiểm kiểu, hai bản dựng, kiểm toán 9 mục; bảng số "trước và sau" của từng phần; Output và ảnh của lượt chạy thử trên máy TJOL (trận và căn cứ), gồm một lượt cố tình đặt tốc độ chạy gấp đôi để thấy trạm soát bắt được.
+
+## Giả thuyết cần thử
+
+Bỏ qua: việc thuần kỹ thuật. Riêng phần D cần số thật từ buổi chơi thử nhiều người (nhất là điện thoại mạng chậm) trước khi tin vào các ngưỡng.
+
+## Tiêu chí đạt
+
+- [ ] Trạng thái xấu, thuốc tăng lực, hồi máu dần chỉ được ghi trong `EffectService`; mục 9 của kiểm toán bằng 0.
+- [ ] Sáu chỗ tự nhân chỉ số chuyển sang `CharStats`; test so với phép nhân cũ lệch 0.
+- [ ] Bốn máy trạng thái mới có bảng mũi tên, đổi qua `Fsm.change`, phát `StateChanged`; dòng "chưa có" trong mục 3.4 của `docs/kien-truc.md` không còn.
+- [ ] Máy bị đặt tốc độ chạy gấp đôi bị trạm soát bắt trong 1 giây; người chơi bình thường chạy, lăn, bị hất, đi thang máy 10 phút không bị bắt lần nào.
+- [ ] `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`; bãi tập chơi như cũ.
+- [ ] Máy kiểm hồ sơ bắt được lần ghi qua biến trung gian (có bài test cố tình vi phạm).
+- [ ] Toàn bộ test cũ vẫn đạt, không xóa hay tắt bài nào.
+- [ ] Output Studio không có dòng đỏ do code game, ở cả hai place.
+- [ ] CI xanh.
+
+## Câu hỏi cho Tuán
+
+1. **Người chơi bị bắt chạy quá tốc độ thì server làm gì?** Đây là luật mới nên cần Tuán chọn.
+   - A. Chỉ ghi lại (log và bản tin cho phần chống gian lận). Có sẵn công tắc trong `Config` để bật kéo lại sau khi chơi thử nhiều người cho thấy không bắt nhầm. **Mình nghiêng về A**, vì ngưỡng chưa có số thật từ điện thoại mạng chậm, kéo nhầm người chơi thật là lỗi khó chịu hơn nhiều so với để lọt một lúc.
+   - B. Kéo nhân vật về chỗ hợp lệ gần nhất ngay từ bây giờ.
