@@ -29,6 +29,7 @@ export type Scan = {
 local Lib = {}
 
 local EXTERNAL = "<ngoài repo>"
+Lib.EXTERNAL = EXTERNAL
 local SERVER = "src/Server/"
 
 local RANK: { [string]: number } = { data = 1, core = 2, systems = 3, view = 4 }
@@ -110,11 +111,14 @@ local function normalize(path: string): string
 	return table.concat(parts, "/")
 end
 
-local function asFile(path: string): string?
-	if fs.isFile(`{path}.luau`) then
+type IsFile = (path: string) -> boolean
+
+local function asFile(path: string, isFile: IsFile?): string?
+	local check: IsFile = isFile or fs.isFile
+	if check(`{path}.luau`) then
 		return `{path}.luau`
 	end
-	if fs.isFile(`{path}/init.luau`) then
+	if check(`{path}/init.luau`) then
 		return `{path}/init.luau`
 	end
 	return nil
@@ -202,19 +206,21 @@ local function resolveInstance(expr: string, file: string, code: string, depth: 
 end
 
 -- Tệp đích của một biểu thức require. Trả về đường dẫn tệp, EXTERNAL, hoặc nil khi không lần ra.
-function Lib.resolve(expr: string, file: string, code: string): string?
+-- `isFile`: cách hỏi "tệp này có không". Mặc định hỏi ổ đĩa; tools/kien-truc/chuyen.luau đưa vào một cây tệp giả
+-- để lần require theo vị trí trước hoặc sau khi chuyển thư mục.
+function Lib.resolve(expr: string, file: string, code: string, isFile: IsFile?): string?
 	local literal = string.match(expr, '^%s*"([^"]+)"%s*$')
 	if literal then
 		if string.sub(literal, 1, 1) == "@" then
 			return EXTERNAL
 		end
-		return asFile(normalize(`{dirname(file)}/{literal}`))
+		return asFile(normalize(`{dirname(file)}/{literal}`), isFile)
 	end
 	local path = resolveInstance(expr, file, code, 0)
 	if path == nil or path == EXTERNAL then
 		return path
 	end
-	return asFile(path)
+	return asFile(path, isFile)
 end
 
 local function hasFunction(code: string): boolean
