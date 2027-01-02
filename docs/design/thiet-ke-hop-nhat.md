@@ -638,6 +638,7 @@ Phong cách, model và bản vẽ UI thuộc luồng Thiết kế UI và Luồng
 - Để trả được đồ, game cần ghi lại mỗi người mất gì trong mỗi trận PvP và biết ai bị khóa vì gian lận (Claude nêu khi chốt D-029).
 - Server sập hoặc lỗi của game giữa trận thì không trả đồ. Chi tiết: mục 6 (D-063, D-081).
 - Tạm thời báo gian lận bằng nút báo cáo sẵn có của Roblox, báo lỗi qua nhóm cộng đồng (D-029).
+- Server tự soát tốc độ chạy và thể lực khi chạy nhanh. Máy chạy quá tốc độ luật cho phép thì chỉ bị ghi lại, chưa bị kéo lại; công tắc bật kéo lại nằm trong `Config`, bật sau khi chơi thử nhiều người cho thấy không bắt nhầm. Ngưỡng là số tạm (D-219).
 - Tiếng Anh là ngôn ngữ chính và là ngôn ngữ mặc định của game; tiếng Việt viết tay, các ngôn ngữ khác để Roblox tự dịch (D-029, D-166).
 - Menu Dev là công cụ thử, chỉ có ở game Dev: bản 2 giữ 4 tab, đi từ món tới chỉnh số; cấp và xóa đồ chỉ với hồ sơ thử; chỉ có trên PC, ẩn hẳn trên điện thoại (D-136, D-147).
 

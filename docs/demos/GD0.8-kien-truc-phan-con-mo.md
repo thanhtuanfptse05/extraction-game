@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/project-thread-5w3rsp` (nhánh duy nhất phiên này được đẩy lên, như GĐ0.7)
 - **Brief:** mục "Phần còn mở sau 8 đợt" của [phiếu GĐ0.7](GD0.7-kien-truc-4-lop.md); luật ở [`docs/kien-truc.md`](../kien-truc.md) (D-218)
 - **Bản thiết kế đã duyệt:** không có UI hay model mới
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (Tuán chọn "Duyệt, quá tốc độ chỉ ghi lại" trên thẻ lúc 20:00 ngày 02/01/2027; D-219)
 
 Tuán chọn "Làm hết cả 5 phần" trên thẻ lúc 19:50 ngày 02/01/2027. Phiếu này ghi từng phần sẽ đổi gì để Tuán duyệt trước khi sửa code. Năm phần trong phiếu GĐ0.7 ứng với các mục dưới đây: phần 1 là A và B, phần 2 là C, phần 3 là D, phần 4 là E, phần 5 là F.
 
@@ -62,7 +62,7 @@ Mũi tên lấy đúng theo cách game đang chạy, không thêm không bớt. 
 2. Mỗi 0,25 giây server đo quãng đường ngang của từng người chơi, so với tốc độ tối đa mà luật cho phép lúc đó (tính bằng chính `MoveStats` từ cân nặng, trạng thái xấu, khẩu đang cầm; cú lăn được cộng quãng riêng).
 3. Server giữ một thanh thể lực riêng cho từng người: thấy chạy nhanh thì trừ như máy người chơi trừ, còn lại thì hồi. Thanh của server đã cạn mà vẫn chạy nhanh là vượt.
 4. Lúc server tự dời nhân vật (xuất hiện, rút, thang máy, giường, ghế, bị quái hất) thì bỏ qua lần đo đó. Các chỗ server dời người chơi (hiện 19 chỗ `PivotTo` ở 10 tệp server, một số dời vật không phải người chơi; đếm lại khi làm) đi qua một hàm chung của lõi để trạm soát biết.
-5. Vượt 4 lần đo liên tiếp (1 giây) thì ghi log, phát bản tin `MoveSuspect` (chống gian lận PvP nghe được). Có kéo nhân vật lại hay không: xem câu hỏi 1.
+5. Vượt 4 lần đo liên tiếp (1 giây) thì ghi log, phát bản tin `MoveSuspect` (chống gian lận PvP nghe được). Không kéo nhân vật lại (Tuán chọn, D-219); công tắc `enforce` trong `Config/Movement.guard` để tắt, phần kéo lại vẫn được viết và test sẵn.
 6. Mọi số (nhịp đo, độ nới 25%, số lần liên tiếp, độ nới thể lực) đặt ở `Config/Movement.guard`, ghi TẠM.
 7. `RollGuard` của cú lăn giữ nguyên.
 
@@ -124,7 +124,7 @@ Bỏ qua: việc thuần kỹ thuật. Riêng phần D cần số thật từ bu
 - [ ] Output Studio không có dòng đỏ do code game, ở cả hai place.
 - [ ] CI xanh.
 
-## Câu hỏi cho Tuán
+## Câu hỏi cho Tuán (đã trả lời 02/01/2027: chọn A)
 
 1. **Người chơi bị bắt chạy quá tốc độ thì server làm gì?** Đây là luật mới nên cần Tuán chọn.
    - A. Chỉ ghi lại (log và bản tin cho phần chống gian lận). Có sẵn công tắc trong `Config` để bật kéo lại sau khi chơi thử nhiều người cho thấy không bắt nhầm. **Mình nghiêng về A**, vì ngưỡng chưa có số thật từ điện thoại mạng chậm, kéo nhầm người chơi thật là lỗi khó chịu hơn nhiều so với để lọt một lúc.
