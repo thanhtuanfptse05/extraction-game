@@ -3,7 +3,7 @@
 local Downed = require("../src/Shared/Core/Downed")
 local EnemyTactics = require("../src/Shared/Systems/EnemyTactics")
 local Fsm = require("../src/Shared/Core/Fsm")
-local Stamina = require("../src/Shared/Core/Stamina")
+local CharStats = require("../src/Shared/Core/CharStats")
 local States = require("../src/Shared/Core/States")
 
 local RULES: Downed.Rules = {
@@ -180,8 +180,8 @@ return function(t)
 
 	t.test("thể lực có thuốc: hệ số 1 giữ nguyên bảng, hệ số khác nhân đúng ba số", function()
 		local base = { max = 100, regenFull = 10, regenEmpty = 4, resprintAt = 20 }
-		t.ok(Stamina.buffed(base, 1, 1) == base, "không thuốc thì dùng lại đúng bảng gốc")
-		local out = Stamina.buffed(base, 1.2, 1.5)
+		t.ok(CharStats.stamina(base, 1, 1) == base, "không thuốc thì dùng lại đúng bảng gốc")
+		local out = CharStats.stamina(base, 1.2, 1.5)
 		t.eq(out.max, 120)
 		t.eq(out.regenFull, 15)
 		t.eq(out.regenEmpty, 6)

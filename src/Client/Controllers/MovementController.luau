@@ -24,6 +24,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
 local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
+local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local MoveStats = require(ReplicatedStorage.Shared.Core.MoveStats)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
@@ -78,11 +79,11 @@ local function statusFlag(name: string): boolean
 end
 
 local function effectiveCapacity(): number
-	return capacity * statusNumber(Attributes.BuffCapacityMul)
+	return CharStats.capacity(capacity, statusNumber(Attributes.BuffCapacityMul))
 end
 
 local function effectiveStaminaConfig(): Stamina.Config
-	return Stamina.buffed(
+	return CharStats.stamina(
 		Config.stamina,
 		statusNumber(Attributes.BuffStaminaMaxMul),
 		statusNumber(Attributes.BuffStaminaRegenMul)

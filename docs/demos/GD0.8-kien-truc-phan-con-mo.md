@@ -50,6 +50,8 @@ Một PR, sáu commit theo thứ tự dưới đây, mỗi commit qua đủ lệ
 3. Test so từng chỉ số với chuỗi phép nhân cũ trên mọi tổ hợp hệ số, độ lệch phải bằng 0 (cách đã làm với `MoveStats` ở đợt 3).
 4. `GunStats.fit` (phụ kiện lên súng) giữ nguyên: nó có công thức riêng đã chỉnh số cho 20 khẩu, đổi sang khung chung không làm code chắc hơn.
 
+**Đã làm (02/01/2027).** `Shared/Core/CharStats` có `spread`, `reloadSeconds` (và `reloadBase` tính ngược cho phần hình), `capacity`, `stamina`, `rollCost`, `mul` (đọc một thuộc tính hệ số). Các nơi đã chuyển: `CombatController` (độ tản), `WeaponService` (độ tản của lính, ba chỗ nhân thời gian thay đạn), `GunAnimController`, `MovementController` (sức mang, thông số thể lực), `CombatService` (thông số thể lực và giá cú lăn). `Stamina.buffed` thay bằng `CharStats.stamina`. Thêm 5 bài test so với phép nhân cũ: độ tản 180 tổ hợp, thay đạn, sức mang, thông số thể lực đều **lệch 0**. Riêng giá thể lực của cú lăn ở server: 4 trên 36 tổ hợp lệch 3,6 × 10⁻¹⁵ (chữ số cuối của số thực), vì công thức chung nhân các hệ số với nhau trước rồi mới nhân vào giá gốc; 32 tổ hợp còn lại lệch 0. Mức lệch này không làm đổi kết quả lăn được hay không.
+
 ### C. Bốn máy trạng thái còn lại
 
 | Máy | Trạng thái | Bảng đặt ở | Nơi đổi |

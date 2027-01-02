@@ -21,6 +21,7 @@ local RunService = game:GetService("RunService")
 
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
+local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
@@ -180,14 +181,14 @@ function CombatController.currentSpread(): number
 		else 0
 	local posture = CombatMath.posture(speed, Movement.walkSpeed, MovementController.isSprinting())
 	local model = Players.LocalPlayer.Character
-	local statusMul = if model then model:GetAttribute(Attributes.StatusSpreadMul) else nil
-	local buffMul = if model then model:GetAttribute(Attributes.BuffSpreadMul) else nil
-	local mul = (if type(statusMul) == "number" and statusMul > 0 then statusMul else 1)
-		* (if type(buffMul) == "number" and buffMul > 0 then buffMul else 1)
-	if MovementController.isCrouching() then
-		mul *= Movement.crouch.spreadMul -- ngồi bắn chuẩn hơn (D-106)
-	end
-	return CombatMath.spread(gun, posture, CameraController.aimProgress(), bloom, Config.aimBloomMul) * mul
+	-- Tính lại từ số gốc mỗi lần bằng công thức chung (Shared/Core/CharStats, Modifiers).
+	return CharStats.spread({
+		base = CombatMath.spread(gun, posture, CameraController.aimProgress(), bloom, Config.aimBloomMul),
+		statusMul = CharStats.mul(if model then model:GetAttribute(Attributes.StatusSpreadMul) else nil),
+		buffMul = CharStats.mul(if model then model:GetAttribute(Attributes.BuffSpreadMul) else nil),
+		crouching = MovementController.isCrouching(),
+		crouchMul = Movement.crouch.spreadMul, -- ngồi bắn chuẩn hơn (D-106)
+	})
 end
 
 function CombatController.isAiming(): boolean

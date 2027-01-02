@@ -37,6 +37,7 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
+local CharStats = require(ReplicatedStorage.Shared.Core.CharStats)
 local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
@@ -455,10 +456,14 @@ function WeaponService.enemyFire(
 	extraSpread: number,
 	ammo: string?
 )
-	local statusMul = shooter:GetAttribute(Attributes.StatusSpreadMul)
-	local mul = if type(statusMul) == "number" and statusMul > 0 then statusMul else 1
 	local yaw, pitch = CombatMath.coneOffset(
-		((gun.spread.aim or gun.spread.stand) + extraSpread) * mul,
+		CharStats.spread({
+			base = (gun.spread.aim or gun.spread.stand) + extraSpread,
+			statusMul = CharStats.mul(shooter:GetAttribute(Attributes.StatusSpreadMul)),
+			buffMul = 1,
+			crouching = false,
+			crouchMul = 1,
+		}),
 		random:NextNumber(),
 		random:NextNumber()
 	)
@@ -802,9 +807,9 @@ local function onReload(player: Player)
 	state.reloadToken += 1
 	local token = state.reloadToken
 	local reloadChar = player.Character
-	local reloadMulAttr = if reloadChar then reloadChar:GetAttribute(Attributes.BuffReloadMul) else nil
-	local reloadMul = if type(reloadMulAttr) == "number" and reloadMulAttr > 0 then reloadMulAttr else 1
-	local total = CombatMath.reloadSeconds(gun, count, Config.shellReloadOpen) * reloadMul
+	-- Tính lại từ số gốc bằng công thức chung (Shared/Core/CharStats, Modifiers).
+	local reloadMul = CharStats.mul(if reloadChar then reloadChar:GetAttribute(Attributes.BuffReloadMul) else nil)
+	local total = CharStats.reloadSeconds(CombatMath.reloadSeconds(gun, count, Config.shellReloadOpen), reloadMul)
 	state.reloadTotal = total
 	state.reloadEnds = os.clock() + total
 	sendState(player)
@@ -862,9 +867,9 @@ local function onReload(player: Player)
 		return
 	end
 	task.spawn(function()
-		task.wait(Config.shellReloadOpen * reloadMul)
+		task.wait(CharStats.reloadSeconds(Config.shellReloadOpen, reloadMul))
 		for index = 1, count do
-			task.wait(gun.reloadTime * reloadMul)
+			task.wait(CharStats.reloadSeconds(gun.reloadTime, reloadMul))
 			if state.reloadToken ~= token or not finish(index == count) then
 				return
 			end
