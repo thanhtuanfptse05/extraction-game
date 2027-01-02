@@ -29,6 +29,8 @@ if __name__ == "__main__":
     p.add_argument("--ra", required=True)
     p.add_argument("--dong")
     p.add_argument("--glb", default=GLB)
+    p.add_argument("--goc", type=float, default=24)
+    p.add_argument("--thu", action="store_true", help="ảnh nhỏ, nhanh")
     a = p.parse_args()
     for ma in a.ma:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,7 +41,7 @@ if __name__ == "__main__":
             if o.type == "MESH" and o.name.endswith("_Vien"):
                 o.data.materials.clear()
                 o.data.materials.append(vien)
-        d, c = chup.canh(False)
+        d, c = chup.canh(a.thu)
         s = bpy.context.scene
         if not a.dong:
             for ten, goc in (("truoc", 24), ("sau", 204)):
@@ -50,11 +52,15 @@ if __name__ == "__main__":
         s.render.resolution_x, s.render.resolution_y, s.cycles.samples = 240, 304, 4
         s.render.use_persistent_data = True
         s.render.film_transparent = False
-        chup.nhin(c, d, 24, 16.5)
+        chup.nhin(c, d, a.goc, 16.5)
         goc0 = {o.name[5:]: o.matrix_basis.copy() for o in bpy.data.objects if o.name.startswith("Khop_")}
         with open(a.dong, encoding="utf-8") as f:
             khung = json.load(f)[ma]
+        goc_re = {o: o.location.z for o in bpy.data.objects if o.parent is None and o.type in ("EMPTY", "MESH") and (o.children or o.name.startswith("Khop_"))}
         for i, tu in enumerate(khung):
+            ha = tu.pop("ha", 0)
+            for o, z in goc_re.items():
+                o.location.z = z + ha
             for ten, g in tu.items():
                 bpy.data.objects["Khop_" + ten].matrix_basis = goc0[ten] @ xoay(g)
             s.render.filepath = os.path.join(a.ra, f"{ma}-{i:03d}.png")
