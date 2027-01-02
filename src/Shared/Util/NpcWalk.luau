@@ -56,7 +56,9 @@ local ROUND_TIME = 0.3 -- giây, người chạy nhanh thì bo rộng hơn
 local SAMPLES = 8 -- số điểm lấy trung bình quanh chỗ đang đứng để bo góc
 local EASY_SPEED = 5.5 -- stud/giây, nhanh hơn thì sải chân dài hơn
 local MAX_SWING = 42 -- độ
-local MAX_SIDE = 0.45 -- phần của chân dài, chân dang ngang xa nhất
+local MAX_SIDE = 0.4 -- phần của chân dài, chân dang ra ngoài xa nhất
+local MAX_CROSS = 0.12 -- phần của chân dài, chân nghiêng vào trong nhiều nhất, để hai chân không chồng nhau
+local REST_SPEED = 0.6 -- stud/giây, lúc đứng lại hai bàn chân thu về ngay dưới hông
 local MAX_REACH = 0.76 -- phần của chân dài, bàn chân trụ bị bỏ xa hông hơn mức này thì kéo theo
 local GRAIN = 0.25 -- stud, khoảng cách giữa hai mốc đo quãng đi thật
 
@@ -236,7 +238,8 @@ end
 
 -- Giữ bàn chân trụ đúng một chỗ trên đất kể cả khi người đang xoay: sửa góc hai chân trong `pose`, trả độ hạ người mới.
 --   * Chân trụ nghiêng về chỗ đã đặt. Chân kia đi tiếp từ chỗ vừa nhấc lên và về đúng nhịp bước trước khi chạm đất.
---   * `hips`: khớp hông của hai chân theo trục của thân; các số còn lại như NpcWalk.pose.
+--   * Đứng lại thì hai bàn chân thu dần về dưới hông.
+--   * `dt`: giây từ khung hình trước. `hips`: khớp hông của hai chân theo trục của thân; các số còn lại như NpcWalk.pose.
 function NpcWalk.plant(
 	feet: Feet,
 	pose: NpcIdle.Pose,
@@ -244,7 +247,8 @@ function NpcWalk.plant(
 	at: Place,
 	hips: { [string]: { number } },
 	leg: number,
-	slope: number
+	slope: number,
+	dt: number
 ): number
 	local sin, cos = math.sin(math.rad(at.yaw)), math.cos(math.rad(at.yaw))
 	-- Trục của thân: phải (cos, -sin), trước (-sin, -cos).
@@ -274,19 +278,28 @@ function NpcWalk.plant(
 		feet.down = down
 	end
 
+	local rest = REST_SPEED * dt * (1 - at.moving)
+	local function settle(right: number, front: number): (number, number)
+		local far = math.sqrt(right * right + front * front)
+		local keep = if far > rest then 1 - rest / far else 0
+		return right * keep, front * keep
+	end
 	local drop = 0
 	for _, name in { down, up } do
 		local hip = hips[name]
 		local right, front
 		if name == down then
 			right, front = toBody(feet.spotX, feet.spotZ)
-			right -= hip[1]
-			front += hip[3]
+			local goal = planned(name)
+			right, front = settle(right - hip[1], front + hip[3] - goal)
+			front += goal
 		else
+			feet.offX, feet.offZ = settle(feet.offX, feet.offZ)
 			right = feet.offX * (1 - stride.share)
 			front = planned(name) + feet.offZ * (1 - stride.share)
 		end
-		right = math.clamp(right, -MAX_SIDE * leg, MAX_SIDE * leg)
+		local out = if hip[1] < 0 then -1 else 1
+		right = out * math.clamp(right * out, -MAX_CROSS * leg, MAX_SIDE * leg)
 		local far = math.sqrt(right * right + front * front)
 		if far > MAX_REACH * leg then
 			right *= MAX_REACH * leg / far

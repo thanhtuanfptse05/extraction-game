@@ -83,9 +83,11 @@ Thử Studio lượt 2, mã `e782539d`, bản sao căn cứ trên máy, một ng
 
 | Chỗ còn lỗi | Cách sửa |
 |---|---|
-| Người vừa hiện thiếu đầu hoặc tay khoảng 0,3 giây | Dựng sâu dưới đất 0,6 giây cho đủ mảnh rồi mới lên chỗ đứng |
+| Người vừa hiện thiếu đầu hoặc tay khoảng 0,3 giây | Kiểu người mới gặp lần đầu nằm trong khung nhìn 0,5 giây mà gần như trong suốt cho máy vẽ đủ mảnh, rồi hiện rõ dần trong 0,25 giây |
 | Chân trượt 1,17 stud/giây lúc quay đầu | Bàn chân trụ giữ nguyên chỗ đã đặt, chân nghiêng theo |
 | Một khung hình mọi người đi cùng nhảy khoảng 2 stud khi giờ server được chỉnh | Đuổi dần theo giờ server, lệch quá 2 giây mới nhận ngay |
+
+Lượt 3, mã `bb10016e`: trượt khi rẽ và quay đầu còn trung bình 0,09 stud/giây. Cách đầu tiên cho lỗi thiếu mảnh (dựng dưới đất 0,6 giây) không đủ, vì máy chỉ vẽ thứ nằm trong khung nhìn; bảng trên ghi cách mới. Sửa thêm: đứng nghỉ thì hai chân thu về thẳng, lúc xoay hai chân không chồng nhau. Tính toán mỗi khung hình khi có 40 người: trung bình 1,16 ms trên máy tính.
 
 Chấp nhận: chân là một khối cứng, không có gối và cổ chân, nên lúc bước dài mũi hoặc gót lún khoảng 0,2 stud.
 

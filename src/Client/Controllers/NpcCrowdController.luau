@@ -3,8 +3,8 @@
 --   * Chỗ đứng và tuyến: Data/NpcCrowdPlaces. Mẫu `npc_<mã>` do NpcModelService nạp; chưa có mẫu thì người đó không hiện.
 --   * Mỗi máy chỉ dựng người ở gần camera (Config/NpcCrowd.view), máy cảm ứng và máy đặt đồ họa thấp dựng ít hơn.
 --   * Người đi lại tính theo giờ server, nên mọi máy thấy họ ở cùng một chỗ mà không gửi gì qua mạng.
---   * Kiểu người nào tải xong ảnh bề mặt rồi mới dựng, và người mới dựng nằm dưới đất một lúc rồi mới lên chỗ đứng: để không
---     thấy người màu xám hay thiếu đầu, thiếu tay.
+--   * Kiểu người nào tải xong ảnh bề mặt rồi mới dựng. Kiểu mới gặp lần đầu thì gần như trong suốt thêm một lúc, rồi mọi
+--     người đều hiện rõ dần: để không thấy người màu xám hay thiếu đầu, thiếu tay.
 --   * Chỉ để nhìn: không va chạm, không phím F.
 --   * Chỗ đứng đo trên sảnh 16B đã xếp quầy theo D-213, nên chờ thấy khối NPC có TalkRange rồi mới chạy.
 
@@ -42,7 +42,7 @@ type Person = {
 	at: NpcWalk.Place?, -- của khung hình này, khi là người đi lại
 	body: Body?,
 	feet: NpcWalk.Feet,
-	warmUntil: number, -- trước lúc này thì còn nằm dưới đất
+	ghost: number, -- độ trong suốt đang dùng, 0 là hiện rõ
 	placed: boolean, -- đã đặt vào chỗ đứng từ lúc hiện ra
 }
 
@@ -55,6 +55,7 @@ local folder: Folder
 local models: Instance
 local groundParams = RaycastParams.new()
 local pickedAt = 0
+local warmed: { [string]: number } = {} -- kiểu người: đã nằm trong khung nhìn bao nhiêu giây
 local clock: number? = nil -- giờ chung để tính chỗ người đi lại
 local textures: { [string]: boolean } = {} -- kiểu người: false là đang tải ảnh bề mặt, true là xong
 
@@ -74,7 +75,7 @@ local function add(id: string, position: Vector3, yaw: number, walker: NpcWalk.W
 		at = nil,
 		body = nil,
 		feet = NpcWalk.feet(),
-		warmUntil = 0,
+		ghost = 0,
 		placed = false,
 	})
 end
@@ -151,6 +152,26 @@ local function textured(id: string, template: Instance): boolean
 	return textures[id]
 end
 
+local function ghost(person: Person, body: Body, amount: number)
+	person.ghost = amount
+	for _, piece in body.pieces do
+		piece.part.LocalTransparencyModifier = amount
+	end
+end
+
+-- Cho một người hiện rõ dần, khi kiểu người đó đã được vẽ thử đủ lâu.
+local function reveal(person: Person, body: Body, camera: Camera, dt: number)
+	local seen = warmed[person.id] or 0
+	if seen < NpcCrowd.view.warm then
+		local _, inside = camera:WorldToViewportPoint(person.position + Vector3.new(0, 2, 0))
+		if inside then
+			warmed[person.id] = seen + dt
+		end
+		return
+	end
+	ghost(person, body, math.max(0, person.ghost - dt / NpcCrowd.view.fade))
+end
+
 local function show(person: Person): boolean
 	local parts = NpcCrowdParts[person.id]
 	local stock = spare[person.id]
@@ -167,14 +188,8 @@ local function show(person: Person): boolean
 	end
 	person.body = body
 	person.feet = NpcWalk.feet()
-	person.warmUntil = os.clock() + NpcCrowd.view.warm
 	person.placed = false
-	local below = CFrame.new(person.position - Vector3.new(0, NpcCrowd.view.warmDepth, 0))
-	for _, piece in body.pieces do
-		local at = parts.joints[piece.joint].at
-		piece.part.CFrame = below * CFrame.new(at[1], at[2], at[3]) * piece.rest
-	end
-	body.model.Parent = folder
+	ghost(person, body, NpcCrowd.view.warmGhost)
 	return true
 end
 
@@ -234,35 +249,33 @@ local function step(dt: number)
 	local eye = camera.CFrame.Position
 	local now = os.clock()
 	local serverTime = tick(dt)
-	for _, person in people do
+	local picking = now - pickedAt >= NpcCrowd.view.every
+	for index, person in people do
 		local walker = person.walker
-		if walker then
+		if walker and (picking or shown[index]) then
 			local at = NpcWalk.place(walker, serverTime)
 			person.at = at
 			person.position = Vector3.new(at.x, person.position.Y, at.z)
 			person.yaw = at.yaw
 		end
 	end
-	if now - pickedAt >= NpcCrowd.view.every then
+	if picking then
 		pickedAt = now
 		pick(eye)
 	end
 
 	local parts: { BasePart } = {}
 	local cframes: { CFrame } = {}
-	local fresh = 0
+	local fresh: { Body } = {}
 	for index in shown do
 		local person = people[index]
-		if person.body == nil then
-			if fresh < NpcCrowd.view.perFrame and show(person) then
-				fresh += 1
-			end
-			continue
-		end
-		if now < person.warmUntil then
+		if person.body == nil and (#fresh >= NpcCrowd.view.perFrame or not show(person)) then
 			continue
 		end
 		local body = person.body :: Body
+		if person.placed and person.ghost > 0 then
+			reveal(person, body, camera, dt)
+		end
 		local walker, at = person.walker, person.at
 		local far = (person.position - eye).Magnitude > Npcs.animateDistance
 		if person.placed and far and walker == nil then
@@ -297,7 +310,7 @@ local function step(dt: number)
 				still
 			)
 			local hips = { ChanT = joints.ChanT.at, ChanP = joints.ChanP.at }
-			drop = NpcWalk.plant(person.feet, stepPose, stride, at, hips, joints.ChanT.at[2], slope)
+			drop = NpcWalk.plant(person.feet, stepPose, stride, at, hips, joints.ChanT.at[2], slope, dt)
 			local idle = NpcIdle.pose({ Npcs.common, NpcCrowd.idle[person.kind] }, still, time, 0)
 			-- Đang đi thì bớt động tác đứng.
 			pose = NpcWalk.add(stepPose, idle, 1 - at.moving * 0.7)
@@ -307,11 +320,22 @@ local function step(dt: number)
 		local root = CFrame.new(person.position.X, person.ground + drop, person.position.Z)
 			* CFrame.Angles(0, math.rad(person.yaw), 0)
 		local solved = NpcRig.frames(joints, root, pose)
-		person.placed = true
+		if not person.placed then
+			-- Đặt vào đúng chỗ trước khi đưa vào cảnh, để không thấy người đứng ở gốc bản đồ.
+			person.placed = true
+			for _, piece in body.pieces do
+				piece.part.CFrame = solved[piece.joint] * piece.rest
+			end
+			table.insert(fresh, body)
+			continue
+		end
 		for _, piece in body.pieces do
 			table.insert(parts, piece.part)
 			table.insert(cframes, solved[piece.joint] * piece.rest)
 		end
+	end
+	for _, body in fresh do
+		body.model.Parent = folder
 	end
 	if #parts > 0 then
 		Workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)

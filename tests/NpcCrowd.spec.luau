@@ -179,11 +179,11 @@ return function(t: any)
 				local feet = NpcWalk.feet()
 				local dt = 1 / 60
 				local before: { down: string, x: { [string]: number }, z: { [string]: number } }?
-				local slid, jump, time = 0, 0, 0
+				local slid, jump, time, rested = 0, 0, 0, 0
 				for step = 0, math.ceil(route.period / dt) do
 					local at = NpcWalk.place(who, step * dt)
 					local pose, _, stride = NpcWalk.pose(gait, leg, walk.speed, at.along, at.stretch, 0)
-					local drop = NpcWalk.plant(feet, pose, stride, at, hips, leg, 0)
+					local drop = NpcWalk.plant(feet, pose, stride, at, hips, leg, 0, dt)
 					-- Chỗ bàn chân tính lại từ góc khớp, như lúc dựng hình.
 					local yaw = math.rad(at.yaw)
 					local x, z = {}, {}
@@ -193,6 +193,17 @@ return function(t: any)
 						local back = hip[3] - leg * math.cos(roll) * math.sin(pitch)
 						x[name] = at.x + math.cos(yaw) * right + math.sin(yaw) * back
 						z[name] = at.z - math.sin(yaw) * right + math.cos(yaw) * back
+						if at.moving == 0 then
+							rested += dt
+							if rested > 2 then
+								t.ok(
+									math.abs(pitch) + math.abs(roll) < 1e-3,
+									`{item.id} đứng nghỉ mà chân nghiêng`
+								)
+							end
+						else
+							rested = 0
+						end
 						if name == stride.down then
 							local height = leg + drop - leg * math.cos(roll) * math.cos(pitch)
 							t.ok(math.abs(height) < 1e-6, `{item.id} chân trụ cách đất {height}`)
