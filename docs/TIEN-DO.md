@@ -10,7 +10,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi Tuán chơi thử. PR 197 và 199 đã vào `main` và đã lên game Dev. PR 202 và 204 đã vào `main` ngày 02/01, chưa lên game Dev. Hai PR này và PR tay Inspect do Claude merge theo lời Tuán ngày 02/01: “tự merge đi”, rồi chọn “Merge cả hai khi đạt” (chỉ cho đợt này). Đang làm: tay khi Inspect súng và món cấp 7 ([phiếu](demos/GD4-tay-inspect.md), D-212) | Claude | `claude/gd4-tay-inspect` | 01/01/2027 |
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử. PR 197 và 199 đã vào `main` và đã lên game Dev. PR 202 và 204 đã vào `main` ngày 02/01, chưa lên game Dev. Hai PR này và PR tay Inspect do Claude merge theo lời Tuán ngày 02/01: “tự merge đi”, rồi chọn “Merge cả hai khi đạt” (chỉ cho đợt này). PR 205, tay khi Inspect súng và món cấp 7 ([phiếu](demos/GD4-tay-inspect.md), D-212), đã thử đạt. Việc tiếp: đưa cả ba PR lên hai place của game Dev, Tuán bấm Publish | Claude | `claude/gd4-tay-inspect` | 01/01/2027 |
 | Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), PR 201 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”): đợt 1 và 2 đã xong, chờ Tuán xem [báo cáo](design/map-moi/ban-2d/bao-cao-dot-2.md). Bản dùng chung cho mọi phiên đặt ở `Roblox Design\Ban-2D` trên máy, thay đổi ghi vào `thay-doi.js`. Hồ Marlow đã sửa được từng món như Sảnh (02/01). Còn lại: đo 20 món Hồ Marlow trong Studio; phần còn lại của đợt 3 và đợt 4 chưa duyệt | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 
 - **01/01/2027.** PR tổng 193 (toàn bộ đợt Codex, rà soát, sửa P0 và lỗi kiểu) đã vào `main`; PR 183 đến 192 đã đóng kèm ghi chú. Việc mới mở nhánh mới từ `main`. Đợt sửa thứ hai (ba P2, hai P3, các chỗ lệch L2 đến L5) đã vào `main` bằng PR 194; giao diện L6 bằng PR 195.
@@ -53,6 +53,7 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | P3 | Căn cứ, tường nam buồng thang phía Đông: hình tường có khe ngang ở độ cao khoảng 14 đến 15 stud, nhìn qua thấy phía ngoài. Người không qua được. |
 | P3 | Người ngoài nhìn Inspect AK-47 và RPK: lúc mở nắp súng, nắp chìm vào ngực gần 0,5 stud. |
 | P3 | Người ngoài nhìn Inspect, nhân vật dáng gầy: băng đạn rời hở khỏi đầu tay trái khoảng 0,24 stud (ước tính), vì độ cao đặt băng trong `GunMotion.alignInspect` chưa theo cỡ tay. |
+| P3 | Inspect súng, góc người cầm: nhân vật có lưới tay ngoài bảng `block` của `InspectArms.luau` (ví dụ 7430070991) thì tay là khối trơn màu da, không có tay áo dù đang mặc áo. |
 | P3 | AUG thay đạn lúc hết đạn: băng rỗng rơi ra không được vẽ, khoảng 1,2 giây đầu không thấy băng nào (có từ trước; `GunLoadout.actual` bỏ qua băng rỗng). |
 | P3 | Đứng lưng sát tường rồi Inspect súng: súng bị mờ theo nhân vật, tay và băng đạn rời thì không (có từ trước). |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |

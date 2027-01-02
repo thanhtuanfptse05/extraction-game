@@ -49,3 +49,5 @@ Một máy, kho giả, không lưu. Góc người ngoài dựng trên cùng máy
 | `check-inspect-guns`, `check-inspect-arms` | `93a9ec16` | 20/20 khẩu đạt (tay vuông, trước khi đổi về tay ba khúc); 9835 mẫu đạt |
 | Giáp mũ cấp 3: mặc sẵn, cởi, mặc giữa lúc Inspect | `93a9ec16` | Ẩn đủ và hiện lại đủ (22/22, 18/18, 22/22) |
 | Output | `93a9ec16` | 0 dòng đỏ |
+| Bản cuối, người cầm súng dùng tay ba khúc: `check-inspect-guns`, `check-inspect-arms` | `a5df7677` | 20/20 khẩu đạt, cổ tay và khuỷu hở không quá 0,001 stud; 9835 mẫu đạt |
+| Bản cuối, người ngoài: M4A1, UZI, AUG; 3 lần đổi súng rồi Inspect; món mn30, dt31 | `a5df7677` | Xoay tối đa 8,6 độ một khung; 0 khung hiện hai băng; cổ tay lệch tối đa 0,1 độ, khuỷu tối đa 42 độ |
