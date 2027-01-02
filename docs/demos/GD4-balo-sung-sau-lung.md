@@ -20,6 +20,7 @@ Nhìn nhân vật từ sau lưng thấy đúng balo đang đeo và súng ôm sá
 | Ra khỏi khu, chết, hay thoát game | Băng tập bỏ đi. Súng có đúng số đạn và loại đạn như lúc vào. |
 | Không balo | Hai súng bắt chéo, nòng chúc xuống, áp sát lưng hoặc tấm lưng của giáp. Khẩu thứ hai tì lên khẩu thứ nhất. |
 | Có balo | Súng dựng đứng kẹp sát hai bên túi, nòng chúc xuống. Giáp ẩn tấm lưng. |
+| Ngồi xổm, ngồi ghế | Súng dài tự nâng lên để nòng không cắm đất, không xuyên ghế; đứng dậy thì về chỗ cũ. |
 | Súng sau lưng có phụ kiện | Hiện đúng phụ kiện đang lắp. |
 
 Ở căn cứ, phím xem súng cũng chỉ dùng được khi cầm súng, nên chỉ xem được trong khu tập bắn.
@@ -34,6 +35,16 @@ Nhìn nhân vật từ sau lưng thấy đúng balo đang đeo và súng ôm sá
 2. Đổi vài balo khác cấp: mỗi cái một hình riêng.
 3. Ngoài trường bắn bấm phím súng: súng không ra tay.
 4. Ghi lại số đạn trong băng, vào trường bắn, bắn hết băng, nạp vài lần, rồi đi ra. Số đạn trong băng và trong túi như lúc vào.
+
+## Kết quả chạy thử (02/01/2027)
+
+Bản căn cứ cục bộ, kho giả, ở commit 9df7552d:
+
+- Trường bắn: ngoài khu bấm 1, 2 súng không ra tay. Trong khu băng M4A1 30 viên, bắn hết rồi nạp lại hai lần, đổi loại đạn được. Ra khỏi khu, M4A1 vẫn 17 viên, Glock 5 viên, đạn trong túi không đổi. Ra vào khu bằng dịch chuyển, chưa đi bộ qua cửa.
+- 21/21 balo là model thật, đủ hai mảnh và ảnh màu, không quay ngược.
+- Súng: khẩu thứ nhất lún 0,04 stud vào lưng hoặc giáp, đúng mức đặt. Có balo thì cả hai khẩu áp lưng. Không balo, khẩu thứ hai cách lưng khoảng 0,24 stud vì nằm trên khẩu thứ nhất.
+- Chạy: tay chạm nhẹ vào súng ở 6 đến 15% số mẫu, sâu nhất 0,3 stud. Lăn: không chạm.
+- Lỗi tìm thấy: ngồi xổm và ngồi ghế thì nòng súng dài cắm xuống đất, xuyên ghế. Đã sửa, chờ thử lại.
 
 ## Tiêu chí đạt
 - [ ] 21 balo hiện đúng model, không khối xám

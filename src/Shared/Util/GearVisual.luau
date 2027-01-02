@@ -34,6 +34,8 @@ export type BackGun = {
 	height: number,
 	floor: number,
 	tuck: number,
+	crouch: number,
+	sit: number,
 }
 -- Nới balo cho ôm ngoài giáp: `back` dời túi ra sau (stud), `strap` là tỉ lệ nới quai (ngang, cao, trước sau).
 export type PackFit = { back: number, strap: Vec3 }
@@ -157,6 +159,13 @@ function GearVisual.beside(rule: BackGun, box: GunBox, side: number, edge: numbe
 		{ face, box.top, (box.front + box.back) / 2 },
 		{ side * (edge - rule.tuck), middle(rule, box, 1), surface - rule.press }
 	)
+end
+
+-- Ngồi thì thân hạ xuống `drop` stud: nâng súng lên bao nhiêu để nòng không cắm đất hay xuyên ghế. Súng ngắn, hay
+-- khẩu còn cao hơn mức đó, thì giữ nguyên.
+function GearVisual.lift(rule: BackGun, pose: Pose, box: GunBox, drop: number): number
+	local muzzle = pose.pos[2] + pose.back[2] * box.front
+	return math.max(0, rule.floor + drop - muzzle)
 end
 
 -- Hai danh sách có khác nhau không (để chỉ dựng lại khi đồ trên người đổi).

@@ -35,8 +35,10 @@ local BACK_POINT = "BodyBackAttachment"
 local ARMOR_BACK, ARMOR_SHOULDER = "Lung", "VaiP"
 local PACK_BAG, PACK_STRAP = "Tui", "Quai"
 
+type BackGun = { weld: Weld, at: CFrame, pose: GearVisual.Pose, box: GearVisual.GunBox }
 type Worn = {
 	pieces: { GearVisual.Piece },
+	guns: { BackGun },
 	folder: Folder,
 	stopReady: { () -> () },
 }
@@ -176,6 +178,34 @@ local function poseCFrame(pose: GearVisual.Pose): CFrame
 	return CFrame.fromMatrix(vector(pose.pos), vector(pose.right), vector(pose.up), vector(pose.back))
 end
 
+-- Mối hàn giữ súng vào điểm sau lưng (Spawner.attach).
+local function backWeld(model: Model, torso: BasePart): Weld?
+	for _, item in model:GetDescendants() do
+		if item:IsA("Weld") and item.Part0 == torso then
+			return item
+		end
+	end
+	return nil
+end
+
+-- Ngồi xổm hay ngồi ghế thì nâng súng sau lưng lên để nòng không cắm đất, không xuyên ghế; đứng dậy thì trả về.
+local function settle(character: Model)
+	local entry = worn[character]
+	if entry == nil then
+		return
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local rule = Config.backGun
+	local drop = if humanoid and humanoid.Sit
+		then rule.sit
+		elseif character:GetAttribute(Attributes.Crouching) == true then rule.crouch
+		else 0
+	for _, gun in entry.guns do
+		local lift = if drop > 0 then GearVisual.lift(rule, gun.pose, gun.box, drop) else 0
+		gun.weld.C0 = gun.at + Vector3.new(0, lift, 0)
+	end
+end
+
 local function build(character: Model, pieces: { GearVisual.Piece }, looks: Looks)
 	clear(character)
 	local torso = upperTorso(character)
@@ -184,7 +214,7 @@ local function build(character: Model, pieces: { GearVisual.Piece }, looks: Look
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
-	local entry: Worn = { pieces = pieces, folder = folder, stopReady = {} }
+	local entry: Worn = { pieces = pieces, guns = {}, folder = folder, stopReady = {} }
 	worn[character] = entry
 	local point = torso:FindFirstChild(BACK_POINT)
 	local bare = if point and point:IsA("Attachment") then point.Position else Vector3.new(0, 0, torso.Size.Z / 2)
@@ -220,6 +250,7 @@ local function build(character: Model, pieces: { GearVisual.Piece }, looks: Look
 	for _, piece in pieces do
 		local model = models[piece.slot]
 		local target = backTarget(piece.anchor)
+		local gun: { at: CFrame, pose: GearVisual.Pose, box: GearVisual.GunBox }? = nil
 		if model and target then
 			local side = if piece.anchor == "back_gun_1" then 1 else -1
 			local box = gunBox(model)
@@ -232,13 +263,20 @@ local function build(character: Model, pieces: { GearVisual.Piece }, looks: Look
 					pose = GearVisual.across(Config.backGun, box, side, surface)
 					surface += GearVisual.stacked(Config.backGun, box)
 				end
-				backAttachment(torso, target).CFrame = poseCFrame(pose)
+				local at = poseCFrame(pose)
+				backAttachment(torso, target).CFrame = at
+				gun = { at = at, pose = pose, box = box }
 			end
 		end
 		if model then
 			put(character, folder, piece, model)
+			local weld = if gun then backWeld(model, torso) else nil
+			if gun and weld then
+				table.insert(entry.guns, { weld = weld, at = gun.at, pose = gun.pose, box = gun.box })
+			end
 		end
 	end
+	settle(character)
 	folder.Parent = character
 
 	-- Model thật nạp xong sau khi đã hiện khối xám: dựng lại một lần.
@@ -303,6 +341,18 @@ local function onCharacter(player: Player, character: Model)
 	ready[character] = false
 	character:GetAttributeChangedSignal(Attributes.Held):Connect(function()
 		refreshPlayer(player)
+	end)
+	character:GetAttributeChangedSignal(Attributes.Crouching):Connect(function()
+		settle(character)
+	end)
+	task.spawn(function()
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid and humanoid:IsA("Humanoid") then
+			humanoid:GetPropertyChangedSignal("Sit"):Connect(function()
+				settle(character)
+			end)
+			settle(character)
+		end
 	end)
 	-- CharacterAdded có thể đến trước các khớp và tóc. Thử lại khi mảnh còn thiếu tới.
 	local function sync()
