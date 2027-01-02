@@ -239,13 +239,14 @@ export type LootTable = {
 }
 
 export type EnemyKind = "soldier" | "monster"
-export type EnemyRole = "scout" | "rifleman" | "heavy" | "hound" | "boar" | "alpha" | "boss"
+export type EnemyRole = "scout" | "rifleman" | "heavy" | "hound" | "boar" | "alpha" | "wolf" | "lynx" | "bear" | "boss"
 export type RewardTier = "normal" | "elite" | "boss"
 
 export type EnemyDef = {
 	id: string,
 	kind: EnemyKind,
-	role: EnemyRole?, -- vai chiến thuật GĐ5.1 (CX-024)
+	role: EnemyRole?, -- vai chiến thuật GĐ5.1 (CX-024), cách đánh của quái (GĐ5.6)
+	level: number?, -- quái: cấp của con đó; vỏ thân và cấp xuyên bằng cấp (D-192)
 	nameKey: string,
 	health: number,
 	walkSpeed: number,
@@ -270,11 +271,12 @@ export type EnemyDef = {
 	penTier: number?,
 	hide: { tier: number, durability: number }?, -- kiểu cũ (độ bền chung), giữ tương thích
 	shellTier: number?, -- GĐ5.1 (CX-024): vỏ tự nhiên chỉ che thân, không vỡ; trúng đầu xuyên 100%
-	chargeRange: { min: number, max: number }?, -- heo bọc giáp: cự ly lao húc thẳng (TẠM)
-	chargeSpeedMul: number?, -- hệ số tốc độ lúc lao húc (TẠM)
+	chargeRange: { min: number, max: number }?, -- lợn rừng: cự ly lao húc thẳng (TẠM)
+	chargeSpeedMul: number?, -- kiểu cũ, không dùng từ GĐ5.6 (tốc độ lao ở Config/Monsters)
 	chargeCooldown: number?, -- hồi chiêu lao húc (TẠM)
-	callPackRange: number?, -- thú đầu đàn: bán kính gọi bầy quái gần đó (TẠM)
+	callPackRange: number?, -- sói đầu đàn: tiếng hú gọi sói trong bán kính này (TẠM)
 	rewardTier: RewardTier?, -- tầng rơi đồ & XP tạm (CX-024)
+	rewardXp: number?, -- kinh nghiệm riêng của con này; thiếu thì theo tầng (TẠM)
 	isBoss: boolean?, -- khung chờ Trùm (thiết kế Trùm chi tiết sau)
 	statusTraits: { StatusTrait }?, -- quái: đặc tính gây trạng thái xấu của đòn cắn (D-021)
 }

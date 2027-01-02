@@ -303,7 +303,7 @@ local function site(
 	for _, list in { s.spots, squads or {} } do
 		for _, spot in list do
 			if s.enemy == "monster" then
-				marker(folder, "MonsterAt", spot.x, spot.z)
+				marker(folder, "MonsterAt", spot.x, spot.z, { site = s.name, key = s.poolKey or s.level })
 			else
 				marker(folder, "SoldierSpot", spot.x, spot.z, { camp = if s.enemy == "heavy" then "big" else "small" })
 			end

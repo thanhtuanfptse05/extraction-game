@@ -108,6 +108,9 @@ local Attributes = {
 	EnemyLastHit = "EnemyLastHit", -- workspace:GetServerTimeNow() lúc trúng đòn gần nhất (hiện thanh máu 5s, D-025)
 	EnemyArmorTier = "EnemyArmorTier", -- cấp giáp thân hiện tại của lính (0 hoặc thiếu = không giáp)
 	EnemyShellTier = "EnemyShellTier", -- cấp vỏ thân vĩnh viễn của quái (0 hoặc thiếu = không vỏ, đầu luôn xuyên 100%)
+	-- Động tác quái đang làm (GĐ5.6): "bite_ready", "bite", "howl", "warn", "stunned"... Thiếu là bình thường.
+	-- Đặt: MonsterBrain. Đọc: MonsterPoseController (dáng của khối tạm, vòng báo cú dậm).
+	EnemyAct = "EnemyAct",
 	RewardTier = "RewardTier", -- "normal" | "elite" | "boss" (TẠM)
 	RewardXp = "RewardXp", -- XP thưởng khi hạ (TẠM)
 	IsBoss = "IsBoss", -- true nếu là Trùm (khung chờ thiết kế Trùm sau)
