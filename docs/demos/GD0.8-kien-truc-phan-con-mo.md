@@ -102,6 +102,12 @@ Mũi tên lấy đúng theo cách game đang chạy, không thêm không bớt. 
 
 Máy kiểm theo dõi thêm biến lấy ra từ hồ sơ (`local x = data.y`) và coi phép gán, `table.insert`, `table.remove` lên biến đó là ghi hồ sơ. Chỗ nào lộ ra thì chuyển vào `DataService.update`, không thêm ngoại lệ.
 
+**Đã làm (02/01/2027).** `Lib.profileWrites` thay cho phép dò cũ, có bài test cố tình vi phạm (12 kiểu phải bị bắt, 7 kiểu không được bắt nhầm). Ngoài điều phiếu ghi, máy kiểm còn theo: biến của vòng lặp trên một bảng của hồ sơ, `table.clear` và `table.sort`, hồ sơ mang tên khác `data` (biến lấy từ `DataService.get`, kể cả khi tệp đặt tên tắt cho `DataService`), và nhận ra giao dịch gọi qua tên tắt (`Tx.run`) hay viết trên nhiều dòng.
+- Chạy trên mã của `main`, máy kiểm mới lộ ra **10 dòng ghi thẳng ở 3 tệp** mà máy cũ không thấy: `CraftingService` 7 dòng (dòng trạng thái của bàn chế: tạo dòng, mở nhiệm vụ nâng cấp, ghi tiến độ nhiệm vụ, lên cấp), `BlueprintService` 2 dòng (ghi bản thiết kế đã học), `PvpAntiCheatService` 1 dòng (ghi biên nhận hoàn đồ). Cả 10 đã chuyển vào `DataService.update`; thêm lời gọi `Grid.place` lúc đặt bàn chế (máy kiểm không thấy, mình đọc ra) cũng đã vào cửa. Sau khi sửa: 0.
+- Luật chơi không đổi. Khác biệt duy nhất: mỗi lần ghi nay phát `ProfileChanged` (chưa ai nghe).
+- **Giới hạn của máy kiểm** (ghi ở mục 5 của `docs/kien-truc.md`): không thấy lần ghi nằm trong hàm khác nhận bảng của hồ sơ làm tham số.
+- Chế đồ, nâng bàn chế, học bản thiết kế chưa chạy lại trong Studio sau khi sửa (làm ở lượt chạy thử cuối phiếu).
+
 ## Dữ liệu, lệnh, đường ống, sự kiện
 
 - **Dữ liệu mới:** `Config/Movement.guard` (số TẠM của phần D). Bảng mũi tên của 4 máy. Không đổi `Contracts/Types`, không đổi Remote nào, không tăng version hợp đồng.

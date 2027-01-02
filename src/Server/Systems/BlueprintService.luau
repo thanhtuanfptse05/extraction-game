@@ -56,8 +56,12 @@ function Service:Start()
 		if not done then
 			return
 		end
-		learned[recipe] = true
-		d.blueprints = learned
+		local learnedId = recipe
+		Data.update(player, "learn_blueprint", function(profile)
+			local list = profile.blueprints or {}
+			list[learnedId] = true
+			profile.blueprints = list
+		end)
 		if from == "container" then
 			Container.saveOpenChest(player)
 		end

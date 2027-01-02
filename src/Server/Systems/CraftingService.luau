@@ -21,6 +21,9 @@ local Data = require(script.Parent.Parent.Core.DataService)
 local Bags = require(script.Parent.Parent.Core.InventoryService)
 local Container = require(script.Parent.Parent.Core.ContainerService)
 local Tx = require(script.Parent.Parent.Core.TransactionService)
+
+type Station = { level: number, mission: { [string]: boolean }? }
+
 local Service = { Places = { "base" } }
 
 type Placement = { x: number, y: number, turn: number }
@@ -71,16 +74,30 @@ local function action(
 		end
 	end
 
+	-- Sửa dòng trạng thái của trạm này trong hồ sơ. Mọi lần ghi đi qua cửa hồ sơ (DataService.update); dòng chưa có
+	-- thì tạo dòng đầu (`first`, mặc định cấp 1).
+	local function editStation(reason: string, edit: ((entry: Station) -> ())?, first: Station?)
+		Data.update(player, reason, function(profile)
+			local list = profile.room.stations or {}
+			profile.room.stations = list
+			local entry = list[kind] or first or { level = 1, mission = nil }
+			list[kind] = entry
+			if edit then
+				edit(entry)
+			end
+		end)
+	end
+	local function saved(): Station?
+		local current = Data.get(player)
+		local all = if current then current.room.stations else nil
+		return if all then all[kind] else nil
+	end
+	-- Trạm đã đặt mà hồ sơ chưa có dòng trạng thái: ghi dòng đầu. Đang đặt trạm mới thì chưa ghi gì.
+	if not building and saved() == nil then
+		editStation("craft_station")
+	end
 	local rooms = data.room
-	local stations = rooms.stations or {}
-	local state = stations[kind]
-	if not state then
-		state = { level = 1, mission = nil }
-	end
-	if not building then
-		rooms.stations = stations
-		stations[kind] = state
-	end
+	local state: Station = saved() or { level = 1, mission = nil }
 	local level = state.level
 	local recipes: { Craft.Recipe } = if mode == "craft" then Craft.catalog(kind) else {}
 	if kind ~= "bench_salvage" then
@@ -113,7 +130,7 @@ local function action(
 	end
 	local function progress(): number
 		local n = 0
-		for _ in state.mission or {} do
+		for _ in (state.mission or {}) :: { [string]: boolean } do
 			n += 1
 		end
 		return math.min(n, 3)
@@ -202,7 +219,9 @@ local function action(
 	end
 	if command == "mission" and mode == "upgrade" and level == 2 and kind ~= "bench_basic" then
 		if not state.mission then
-			state.mission = {}
+			editStation("craft_mission", function(entry)
+				entry.mission = entry.mission or {}
+			end)
 		end
 		send(nil)
 		return
@@ -257,18 +276,26 @@ local function action(
 	if done then
 		if chosen then
 			if state.mission and progress() < 3 and chosen.level == 2 then
-				state.mission[chosen.code] = true
+				local code = chosen.code
+				editStation("craft_mission", function(entry)
+					if entry.mission then
+						entry.mission[code] = true
+					end
+				end)
 			end
 		elseif building and placement then
 			local placed: Profile.RoomObject =
 				{ uid = Http:GenerateGUID(false), kind = kind, x = placement.x, y = placement.y, turn = placement.turn }
-			assert(Grid.place(rooms, Objects.byId, size, placed))
-			rooms.stations = stations
-			stations[kind] = state
+			Data.update(player, "craft_build", function(profile)
+				assert(Grid.place(profile.room, Objects.byId, size, placed))
+			end)
+			editStation("craft_build", nil, state)
 			Room.added(player, placed)
 			installed = true
 		else
-			state.level += 1
+			editStation("craft_upgrade", function(entry)
+				entry.level += 1
+			end)
 			Room.changed(player)
 		end
 		Data.saveBody(player, bag)
