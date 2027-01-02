@@ -125,6 +125,8 @@ local function npc(parent: Instance, zone: Config.Zone, def: Config.Npc)
 	body:SetAttribute("NpcId", def.id)
 	body:SetAttribute(Attr.NameKey, def.nameKey)
 	body:SetAttribute(Attr.LabelKind, "npc")
+	local look = cframe.LookVector
+	body:SetAttribute(Attr.FaceYaw, math.deg(math.atan2(-look.X, -look.Z)))
 	CollectionService:AddTag(body, Tags.Label)
 	if def.tag then
 		CollectionService:AddTag(body, def.tag)

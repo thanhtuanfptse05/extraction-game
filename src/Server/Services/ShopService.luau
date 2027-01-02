@@ -8,6 +8,7 @@ local Net = require(Shared.Util.Net)
 local Grid = require(Shared.Util.Grid)
 local Inventory = require(Shared.Util.Inventory)
 local Config = require(Shared.Config.Inventory)
+local NpcTalk = require(Shared.Util.NpcTalk)
 local Items = require(Shared.Data.Items)
 local Travel = require(Shared.Util.Travel)
 local Places = require(Shared.Config.Places)
@@ -30,7 +31,10 @@ local function near(player: Player, part: BasePart): boolean
 		and humanoid ~= nil
 		and humanoid.Health > 0
 		and part:IsDescendantOf(workspace)
-		and (root.Position - part.Position).Magnitude <= Config.closeRange
+		and (root.Position - part.Position).Magnitude <= NpcTalk.reach(
+			part:GetAttribute("TalkRange"),
+			Config.closeRange
+		)
 		and not Data.isTraveling(player)
 end
 local function level(player: Player, id: string): number
@@ -252,7 +256,7 @@ function Service:Start()
 			prompt.ObjectText = ""
 			prompt.KeyboardKeyCode = Enum.KeyCode.F
 			prompt.RequiresLineOfSight = false
-			prompt.MaxActivationDistance = Config.interactRange
+			prompt.MaxActivationDistance = NpcTalk.range(part:GetAttribute("TalkRange"), Config.interactRange)
 			prompt.Triggered:Connect(function(player)
 				if sessions[player] then
 					return

@@ -22,6 +22,7 @@ local TAG = BaseMarkers.Tags.Label
 local ZONE_DISTANCE = 220
 local NPC_DISTANCE = 45
 local NPC_OFFSET = 3.6 -- stud trên tâm khối NPC (khối cao 5 stud)
+local NPC_TOWARD = 3 -- stud, kéo tên NPC về phía người xem để mái quầy không che mất chữ
 local DECLUTTER_EVERY = 0.1 -- giây giữa hai lần xét biển tên khu chồng nhau
 local DECLUTTER_GAP = 6 -- điểm ảnh trống tối thiểu giữa hai biển tên khu
 
@@ -52,6 +53,7 @@ local function attach(instance: Instance, playerGui: Instance)
 	-- dịch dài hơn (luật đa ngôn ngữ: ít nhất 40%); chữ tự co dãn theo nội dung (AutomaticSize của Kit/Label).
 	board.Size = if isZone then UDim2.fromOffset(520, 64) else UDim2.fromOffset(360, 40)
 	board.StudsOffsetWorldSpace = if isZone then Vector3.zero else Vector3.new(0, NPC_OFFSET, 0)
+	board.StudsOffset = if isZone then Vector3.zero else Vector3.new(0, 0, NPC_TOWARD)
 
 	local text = Label.create({
 		name = "Name",
