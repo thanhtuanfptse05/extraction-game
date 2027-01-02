@@ -41,6 +41,8 @@ local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local DataService = require(script.Parent.DataService)
 local Events = require(script.Parent.Events)
+local Fsm = require(ReplicatedStorage.Shared.Core.Fsm)
+local States = require(ReplicatedStorage.Shared.Core.States)
 local PlayerAppearance = require(script.Parent.PlayerAppearance)
 local DownService = require(script.Parent.DownService)
 local LiveConfig = require(script.Parent.LiveConfig)
@@ -161,10 +163,19 @@ end
 -- Kết thúc trận của một người chơi: dừng mọi việc đang làm, gửi màn tổng kết.
 local function finish(player: Player, outcome: "extracted" | "dead")
 	local state = states[player]
-	if state == nil or state.status ~= "in_raid" then
+	if state == nil then
+		return
+	end
+	-- Trận của một người kết thúc đúng một lần: đã rút hoặc đã chết thì không còn mũi tên nào (`States.raid`).
+	local change = Fsm.change(States.raid, state.status, outcome, os.clock())
+	if change == nil then
 		return
 	end
 	state.status = outcome
+	Events.emit(
+		"StateChanged",
+		{ machine = change.machine, subject = player, from = change.from, to = change.to, at = change.at }
+	)
 	-- Từ đây tới khi hồ sơ ghi xong, túi đồ còn đang đổi: NewRaid và ReturnToBase chờ cờ này tắt.
 	state.settling = true
 	-- Tổ đội: đồng đội đang gục mà không còn ai đứng thì chết theo (D-102).
@@ -320,7 +331,7 @@ local function startRaid(player: Player)
 	end
 	refreshRaidMode()
 	states[player] = {
-		status = "in_raid",
+		status = States.raid.initial :: Types.RaidStatus,
 		startedAt = os.clock(),
 		kills = 0,
 		pvpKills = 0,

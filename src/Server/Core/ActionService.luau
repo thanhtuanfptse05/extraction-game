@@ -10,6 +10,9 @@ local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Events = require(script.Parent.Events)
+local Fsm = require(ReplicatedStorage.Shared.Core.Fsm)
+local Log = require(ReplicatedStorage.Shared.Util.Log)
+local States = require(ReplicatedStorage.Shared.Core.States)
 
 export type Spec = {
 	kind: string, -- "open" | "use"
@@ -46,9 +49,27 @@ function ActionService.current(player: Player): string?
 	return if action then action.kind else nil
 end
 
+-- Rảnh hay đang bận được suy ra từ `running`; mọi lần đổi đi theo mũi tên của `States.action` rồi báo lên bus.
+local function shift(player: Player, to: "idle" | "busy", kind: string): boolean
+	local from = if running[player] then "busy" else "idle"
+	local change, reason = Fsm.change(States.action, from, to, os.clock())
+	if change == nil then
+		Log.warn(`ActionService: {reason}`)
+		return false
+	end
+	Events.emit(
+		"StateChanged",
+		{ machine = change.machine, subject = player, from = from, to = to, at = change.at, kind = kind }
+	)
+	return true
+end
+
 -- Bắt đầu một việc; việc cũ (nếu có) bị hủy.
 function ActionService.start(player: Player, spec: Spec)
 	ActionService.cancel(player)
+	if not shift(player, "busy", spec.kind) then
+		return
+	end
 	local action: Running = table.clone(spec) :: any
 	action.startedAt = os.clock()
 	action.elapsed = 0
@@ -61,6 +82,10 @@ function ActionService.start(player: Player, spec: Spec)
 end
 
 local function finish(player: Player)
+	local action = running[player]
+	if action == nil or not shift(player, "idle", action.kind) then
+		return
+	end
 	running[player] = nil
 	local character = player.Character
 	if character then

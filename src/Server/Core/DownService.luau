@@ -26,6 +26,8 @@ local Watch = require(ReplicatedStorage.Shared.Core.Watch)
 
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
+local Events = require(script.Parent.Events)
+local States = require(ReplicatedStorage.Shared.Core.States)
 local ContainerService = require(script.Parent.ContainerService)
 local HealthService = require(script.Parent.HealthService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
@@ -41,6 +43,7 @@ local DownService = { Places = { "raid" } }
 local squads: { [string]: Downed.Squad } = {}
 local keyOf: { [Player]: string } = {} -- tổ đội của người đã vào trận
 local byId: { [string]: Player } = {} -- id trong Downed (userId dạng chuỗi) -> Player, kể cả người đã rời server
+local lifeSeen: { [string]: Downed.State } = {} -- trạng thái đã báo lần gần nhất của từng người (publishLife)
 local holds: { [Player]: Hold } = {}
 local giving: { [Player]: boolean? } = {}
 local watching: { [Player]: Player } = {}
@@ -158,7 +161,28 @@ local function clearDownAttributes(character: Model)
 	character:SetAttribute(Attributes.ReviveEndsAt, 0)
 end
 
+-- Báo `StateChanged` đúng một lần cho mỗi lần một người đổi trạng thái đứng, gục, chết, đã rút. Luật đổi nằm ở
+-- `Shared/Core/Downed` (theo `States.life`); ở đây chỉ so với lần báo trước để phát bản tin.
+local function publishLife(squad: Downed.Squad)
+	for _, id in squad.order do
+		local member = squad.members[id]
+		local seen: Downed.State? = lifeSeen[id]
+		if seen == member.state then
+			continue
+		end
+		local state: Downed.State = member.state
+		lifeSeen[id] = state
+		if seen ~= nil then
+			Events.emit(
+				"StateChanged",
+				{ machine = States.life.name, subject = byId[id], from = seen, to = state, at = os.clock() }
+			)
+		end
+	end
+end
+
 local function apply(squad: Downed.Squad, events: { Downed.Event })
+	publishLife(squad)
 	if #events == 0 then
 		return
 	end
@@ -253,6 +277,8 @@ local function place(player: Player, fresh: boolean)
 	Downed.add(squad, id, if fresh then nil else member)
 	keyOf[player] = key
 	byId[id] = player
+	-- Vào trận mới hay đổi tổ đội là điểm bắt đầu để so, không phải một lần đổi trạng thái.
+	lifeSeen[id] = squad.members[id].state
 	broadcast(squad)
 end
 
@@ -275,6 +301,7 @@ function DownService.extracted(player: Player)
 		-- Rút khi cả tổ đội còn đứng thì không có sự kiện nào, nhưng thẻ đồng đội vẫn phải thành "Đã rút"
 		-- (lỗi P2 chạy thử 23/12: apply thoát sớm khi không có sự kiện nên không gửi MateList).
 		if #events == 0 then
+			publishLife(squad)
 			broadcast(squad)
 			refreshWatch(squad)
 		else

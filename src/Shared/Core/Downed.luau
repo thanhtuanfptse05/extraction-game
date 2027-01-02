@@ -9,6 +9,9 @@
 -- Tổ đội GĐ3 có 2 người; "không còn ai đứng" là cách viết chung để tổ đội 3 người sau này dùng lại.
 -- Module này chỉ giữ trạng thái và trả về sự kiện; server (RaidService) áp sự kiện lên nhân vật, túi đồ, màn hình.
 
+local Fsm = require("./Fsm")
+local States = require("./States")
+
 export type State = "up" | "down" | "dead" | "out" -- đứng, gục, chết, đã rút
 export type DeathReason =
 	"alone" -- hết máu khi không còn đồng đội nào đứng (gồm đi một mình)
@@ -50,6 +53,16 @@ export type Event = {
 export type Point = { x: number, y: number, z: number }
 
 local Downed = {}
+
+-- Mọi lần đổi trạng thái của một người đi qua đây: chỉ theo mũi tên của `States.life`. Trả về false khi không có
+-- mũi tên (ví dụ người đã chết), trạng thái giữ nguyên.
+local function move(member: Member, to: State): boolean
+	if Fsm.change(States.life, member.state, to) == nil then
+		return false
+	end
+	member.state = to
+	return true
+end
 
 -- Tổ đội mới lúc vào trận: mọi người đứng, chưa gục lần nào. Một người là đi một mình.
 function Downed.new(ids: { string }): Squad
@@ -152,7 +165,9 @@ local function kill(squad: Squad, id: string, reason: DeathReason, events: { Eve
 		return
 	end
 	stopRevive(member, id, events)
-	member.state = "dead"
+	if not move(member, "dead") then
+		return
+	end
 	member.giveUp = 0
 	table.insert(events, { kind = "dead", id = id, reason = reason })
 end
@@ -186,8 +201,7 @@ function Downed.zeroHealth(squad: Squad, id: string, rules: Rules): { Event }
 		kill(squad, id, "alone", events)
 	elseif member.downs >= rules.maxDowns then
 		kill(squad, id, "max_downs", events)
-	else
-		member.state = "down"
+	elseif move(member, "down") then
 		member.downs += 1
 		member.bleed = rules.bleedOut
 		member.reviver = nil
@@ -207,8 +221,9 @@ function Downed.extracted(squad: Squad, id: string): { Event }
 	if member == nil or member.state ~= "up" then
 		return events
 	end
-	member.state = "out"
-	settle(squad, events)
+	if move(member, "out") then
+		settle(squad, events)
+	end
 	return events
 end
 
@@ -293,9 +308,8 @@ function Downed.step(squad: Squad, dt: number, rules: Rules): { Event }
 		end
 		if member.reviver ~= nil then
 			member.revive += dt
-			if member.revive >= rules.reviveTime - 1e-6 then
+			if member.revive >= rules.reviveTime - 1e-6 and move(member, "up") then
 				local by = member.reviver
-				member.state = "up"
 				member.reviver = nil
 				member.revive = 0
 				member.bleed = 0

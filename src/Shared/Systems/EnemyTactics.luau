@@ -6,6 +6,8 @@
 --   * Phản ứng với đồ ném: khói che tầm nhìn (segment–sphere), né vùng lửa, tản chạy tránh lựu đạn nổ.
 --   * Nhịp lao húc thẳng của Heo bọc giáp và tầng XP thưởng (mọi số đều TẠM).
 
+local Fsm = require("../Core/Fsm")
+
 export type AlertState = "idle" | "suspicious" | "alerted"
 export type SquadRole = "cover" | "flank"
 
@@ -16,6 +18,19 @@ export type TargetCandidate = {
 }
 
 local EnemyTactics = {}
+
+-- Chế độ AI của một con địch: đứng hoặc đi tuần, đi xem tiếng động, giao chiến, đi về chỗ. Đang giao chiến thì
+-- chỉ thôi bằng cách đi về chỗ: không bỏ ngang sang đi xem tiếng động hay đứng yên.
+EnemyTactics.modes = Fsm.define({
+	name = "EnemyMode",
+	initial = "idle",
+	transitions = {
+		idle = { "investigate", "combat", "return" },
+		investigate = { "idle", "combat", "return" },
+		combat = { "return" },
+		["return"] = { "idle", "investigate", "combat" },
+	},
+})
 
 -- Chuyển chế độ AI sang trạng thái dấu trên đầu: nhìn thấy/giao chiến = ! ("alerted"),
 -- nghe tiếng/tìm vị trí cuối = ? ("suspicious"), nhàn/quay về = "idle".

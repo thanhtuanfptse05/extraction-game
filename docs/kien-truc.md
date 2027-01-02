@@ -72,7 +72,7 @@ Hai luật riêng của Roblox đứng trên cả bốn lớp:
 | Đồ đặt trong phòng | `Data/RoomObjects` | `Types.RoomObjectDef` | |
 | Lệnh mạng | `Contracts/Remotes` (121 Remote) | kiểu tham số từng Remote | |
 
-Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTypes` (mây, đèn, cách đeo đồ, thể lực, dáng NPC, trạng thái xấu) và `Contracts/MapTypes` (bố cục map); không bảng nào trong `Config` còn require lên module luật. Còn lại của lớp này: gom phần hàm đang nằm trong 11 tệp dữ liệu sang lớp 2 (đợt 5).
+Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTypes` (mây, đèn, cách đeo đồ, thể lực, dáng NPC, trạng thái xấu) và `Contracts/MapTypes` (bố cục map); không bảng nào trong `Config` còn require lên module luật. Tệp dữ liệu không đưa ra hàm cho lớp khác gọi: phần tra cứu nằm ở lớp trên (`Core/AttachmentParts`, `Core/PvpMatch`, `Systems/Progression.xpNeeded`, `View/KeyHint`, `View/NpcIdle`, `Util/IdCheck`), tệp dữ liệu đưa ra bảng đã dựng sẵn (`AttachmentItems.parts`, `ShopItems.idByCode`). Hàm `local` chỉ dùng để dựng bảng lúc nạp thì được ở lại (`LootTables`, `Strings`, `Items`, `NpcCrowd`, tệp sinh `Map08NewSites`). Máy kiểm đếm đúng trường hợp bị cấm: hàm của tệp dữ liệu mà tệp ở lớp khác gọi.
 
 ### 3.3. Đường ống
 
@@ -88,15 +88,15 @@ Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTyp
 
 **FSM (mỗi lúc đúng một trạng thái):**
 
-| FSM | Trạng thái | Hiện trạng |
-|---|---|---|
-| Vòng đời người chơi trong trận | `up`, `down`, `dead`, `out` | Có trong `Shared/Core/Downed`, chuyển theo luật D-101 |
-| Việc đang làm | rảnh, `open`, `use` (và sửa, cứu, soi súng) | Có trong `ActionService`, ghi bằng thuộc tính `Busy` |
-| Vòng đời trận | chờ vào, đang chơi, đang rút, kết thúc (`extracted`, `dead`) | Rải trong `RaidService`, `RaidTicketService`, chưa thành một máy |
-| Mức báo động của địch | `idle`, `suspicious`, `alerted` | Có trong `Shared/Systems/EnemyTactics` |
-| Trận PvP, hàng chờ, bàn trao đổi, phiên phòng riêng | theo từng tính năng | Có, mỗi nơi một kiểu viết |
+| FSM | Trạng thái | Bảng mũi tên | Nơi đổi trạng thái |
+|---|---|---|---|
+| Vòng đời người chơi trong trận | `up`, `down`, `dead`, `out` | `Core/States.life` | Hàm `move` trong `Shared/Core/Downed` (luật D-101, D-102). `DownService` phát `StateChanged` |
+| Trận của một người chơi | `in_raid`, `extracted`, `dead` | `Core/States.raid` | `RaidService.finish`: kết thúc đúng một lần |
+| Việc đang làm | `idle`, `busy` (loại việc đi kèm trong bản tin) | `Core/States.action` | `ActionService`: việc mới tới thì việc cũ về rảnh trước |
+| Chế độ AI của địch | `idle`, `investigate`, `combat`, `return` | `Systems/EnemyTactics.modes` | Hàm `setMode` trong `EnemyService`. Dấu trên đầu (`idle`, `suspicious`, `alerted`) suy ra từ chế độ, không phải máy riêng |
+| Trận PvP, hàng chờ, bàn trao đổi, phiên phòng riêng | theo từng tính năng | chưa có | Mỗi nơi một kiểu viết, chưa chuyển sang khung chung |
 
-Việc của đợt tái cấu trúc: các máy trên dùng chung một khung `Core/Fsm` có bảng mũi tên cho phép, để chuyển sai là lỗi thấy ngay.
+Khung chung là `Shared/Core/Fsm`. Nơi giữ trạng thái trong trường riêng của mình (ví dụ `member.state`) xét lần chuyển bằng `Fsm.change(bảng, từ, tới)`: có mũi tên thì nhận bản ghi thay đổi rồi mới ghi, không có thì bị từ chối kèm lý do. Thêm một trạng thái hay một mũi tên là sửa bảng, không thêm phép gán ở nơi khác. Bốn máy trên phát `StateChanged` lên bus mỗi lần đổi.
 
 **Nhãn và hệ số (cộng dồn được):** trạng thái xấu, thuốc tăng lực và mệt, bậc cân nặng, giáp nặng, phụ kiện súng, tư thế (cúi, ngắm), kỹ năng đã học, bậc phòng. Hiện mỗi chỉ số tự nhân chuỗi hệ số riêng (tốc độ chạy nằm trong `MovementController`). Việc của đợt tái cấu trúc: một hàm `Core/Modifiers` duy nhất theo công thức ở mục 2, client và server cùng gọi.
 
@@ -113,6 +113,7 @@ Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`
 
 | Sự kiện | Dữ liệu | Ai phát | Hàm đăng ký cũ |
 |---|---|---|---|
+| `StateChanged` | `machine` (`Life`, `Raid`, `Action`, `EnemyMode`), `subject` (người chơi hoặc model địch), `from`, `to`, `at`; riêng `Action` thêm `kind` | `DownService`, `RaidService`, `ActionService`, `EnemyService` | (mới, chưa ai nghe) |
 | `TransactionCompleted` | `player`, `entry` | `TransactionService` | `onCommit` |
 | `InventoryChanged` | `player` | `InventoryService` | `onChanged` |
 | `Hit` | `Types.HitInfo` | `CombatService` | `onHit` |
@@ -157,8 +158,6 @@ Ngoài bus còn ba chỗ lõi giữ giao diện để tính năng nối vào mà
 - `Core/HazardService`: vùng khói, lửa, lựu đạn sắp nổ. Đồ ném ghi, AI địch đọc.
 - `ContainerService.watchMoves`: tính năng theo dõi một lần chuyển đồ (trước và sau giao dịch). Cứu trợ dùng để đếm món đã chuyển ra ngoài.
 
-Còn thiếu: `StateChanged` cho các FSM.
-
 ### 3.6. Nhóm tính năng của lớp Hệ thống
 
 Một tính năng có thể chia ra nhiều tệp. Các tệp cùng nhóm được gọi thẳng nhau; khác nhóm thì đi qua lõi (sự kiện, bước nối, giao diện ở mục 3.5). Máy kiểm đọc nhóm ở `tools/kien-truc/lop.luau`, mục `features`:
@@ -173,6 +172,21 @@ Một tính năng có thể chia ra nhiều tệp. Các tệp cùng nhóm đư�
 
 Thêm tệp vào một nhóm chỉ khi nó là một phần của chính tính năng đó.
 
+### 3.7. Module thêm vào Lõi trong đợt GĐ0.7
+
+Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật chơi mới; chúng gom việc đã có về một chỗ.
+
+| Module | Việc |
+|---|---|
+| `Shared/Core/EventBus`, `Pipeline`, `Modifiers`, `Fsm` | Khung lõi của đợt 1 |
+| `Shared/Core/States` | Bảng mũi tên của vòng đời người chơi, trận, việc đang làm |
+| `Shared/Core/Firing`, `ImpactMaterial` | Phần luật bắn và chất liệu trúng đạn tách khỏi module của lớp trên |
+| `Shared/Core/AttachmentParts` | Tra phụ kiện của một khẩu súng (trước là hàm trong tệp dữ liệu) |
+| `Shared/Core/PvpMatch`, `Trash`, `DevSchema` | Chuyển về từ `Systems` và `Config` vì lõi dùng chúng |
+| `Server/Core/Events` | Bus sự kiện và bước nối của server |
+| `Server/Core/HealthService` | Cửa duy nhất ghi máu |
+| `Server/Core/HazardService`, `StationHost` | Hai giao diện lõi giữ để tính năng nối vào (mục 3.5) |
+
 ## 4. Luật làm việc cho AI
 
 1. **Dữ liệu trước, logic sau.** Phiếu demo của tính năng mới có mục: kiểu dữ liệu mới, lệnh, đường ống đi qua, sự kiện phát ra. Duyệt phiếu xong mới viết code.
@@ -186,7 +200,7 @@ Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`):
 
 - Không tệp nào ở lớp dưới `require` tệp ở lớp trên. Lớp Dữ liệu chỉ gọi Dữ liệu. Đồ nghề (`Util`) chỉ gọi đồ nghề và Dữ liệu.
 - `humanoid.Health` chỉ được ghi trong tệp của đường ống máu. (Ví tiền và túi đồ đã có `TransactionService` tự soát; kiểm ghi thẳng hồ sơ thêm ở đợt 3.)
-- Tệp ở lớp Dữ liệu không có hàm.
+- Tệp ở lớp khác không gọi hàm của tệp ở lớp Dữ liệu. Tệp dữ liệu đưa ra bảng; hàm `local` để dựng bảng lúc nạp thì được.
 - Luật thuần dùng chung (lớp Lõi và Hệ thống trong `src/Shared`) không dùng `game`, `workspace`, `Instance`, trừ các module nối engine ghi tên trong danh sách `engine` của `tools/kien-truc/lop.luau`.
 - Service hệ thống vệ tinh không gọi thẳng service hệ thống khác.
 

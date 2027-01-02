@@ -32,6 +32,7 @@ local GroundSkirt = require(ReplicatedStorage.Shared.Core.GroundSkirt)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
+local Fsm = require(ReplicatedStorage.Shared.Core.Fsm)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local LootRoll = require(ReplicatedStorage.Shared.Core.LootRoll)
@@ -438,6 +439,26 @@ local function playerTargets(): { Model }
 	return result
 end
 
+-- Mọi lần đổi chế độ AI đi qua đây: chỉ theo mũi tên của `EnemyTactics.modes`, rồi báo lên bus. Gọi lại đúng chế độ
+-- đang có thì không tính là đổi. Trả về false khi không có mũi tên, chế độ giữ nguyên.
+local function setMode(brain: Brain, to: MonsterBrain.Mode): boolean
+	local from = brain.mode
+	if from == to then
+		return true
+	end
+	local change, reason = Fsm.change(EnemyTactics.modes, from, to, os.clock())
+	if change == nil then
+		Log.warn(`EnemyService: {brain.def.id} {reason}`)
+		return false
+	end
+	brain.mode = to
+	Events.emit(
+		"StateChanged",
+		{ machine = change.machine, subject = brain.model, from = from, to = to, at = change.at }
+	)
+	return true
+end
+
 local function enterCombat(brain: Brain, target: Model, position: Vector3, now: number)
 	local wasCombat = brain.mode == "combat" and brain.target == target
 	if not wasCombat then
@@ -447,7 +468,7 @@ local function enterCombat(brain: Brain, target: Model, position: Vector3, now: 
 		brain.peekPos = nil
 		brain.coverPos = nil
 	end
-	brain.mode = "combat"
+	setMode(brain, "combat")
 	brain.target = target
 	brain.lastSeen = now
 	brain.lastSeenPos = position
@@ -464,7 +485,7 @@ local function callAllies(caller: Brain, target: Model, position: Vector3, now: 
 			continue
 		end
 		if (other.root.Position - caller.root.Position).Magnitude <= Config.callRange then
-			other.mode = "investigate"
+			setMode(other, "investigate")
 			other.modeSince = now
 			other.target = target
 			other.lastSeen = now
@@ -504,7 +525,7 @@ end
 
 local function goHome(brain: Brain)
 	MonsterBrain.calm(brain)
-	brain.mode = "return"
+	setMode(brain, "return")
 	brain.modeSince = os.clock()
 	brain.target = nil
 	brain.sawSince = nil
@@ -763,7 +784,7 @@ local function think(brain: Brain, now: number)
 
 	if brain.mode == "investigate" then
 		if follow(brain) then
-			brain.mode = "idle"
+			setMode(brain, "idle")
 			syncAlert(brain)
 			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
 		end
@@ -782,7 +803,7 @@ local function think(brain: Brain, now: number)
 			stop(brain) -- không về được tới chỗ: đứng nghỉ tại đây, lần đi tuần sau lại hướng về chỗ của mình
 		end
 		if tired or follow(brain) then
-			brain.mode = "idle"
+			setMode(brain, "idle")
 			syncAlert(brain)
 			MonsterBrain.settle(brain)
 			brain.idleUntil = now + random:NextNumber(Config.idlePause.min, Config.idlePause.max)
@@ -822,7 +843,7 @@ local function onShot(position: Vector3, shooter: Model?, noise: number?)
 				random:NextNumber(),
 				random:NextNumber()
 			)
-			brain.mode = "investigate"
+			setMode(brain, "investigate")
 			brain.modeSince = now
 			brain.lastSeenPos = nil
 			brain.lastSeen = now
