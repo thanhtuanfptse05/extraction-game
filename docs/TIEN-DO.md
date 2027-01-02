@@ -10,8 +10,7 @@ Bên nào đang mở thì làm chính, mỗi lúc chỉ một bên sửa một v
 
 | Việc | Bên giữ | Nhánh | Từ ngày |
 |---|---|---|---|
-| Nhận lỗi và sửa cơ chế khi Tuán chơi thử. PR 208 đến 210 đã vào `main` (`9174b5c2`) và lên game Dev ngày 02/01: căn cứ v176 (13:57), trận v90 (14:07). Đang làm: sửa các lỗi còn mở theo lời Tuán “xem còn gì sửa hết di” ([phiếu](demos/GD4-sua-loi-02-01.md)) | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
-| Người ngoại cảnh ở căn cứ (D-217, [phiếu](demos/GD4-npc-ngoai-canh.md)): 36 model nhẹ, động tác đứng và đi, 161 chỗ đứng cùng 15 tuyến trên bản 2D đã xong. 36 model đã tải lên Roblox và cấp quyền cho game Dev. Đã thử Studio một lượt, không có lỗi script; đã sửa chân trượt. PR 209 đã vào `main` và lên game Dev ngày 02/01 (căn cứ v176). PR 211 sửa ba lỗi hình P3: chân trượt khi dừng hoặc rẽ, lún chân trên dốc, người xa hiện xám. Còn mở một lỗi P3: lần đầu vào game, người ở gần có thể trắng xám hoặc thiếu mảnh dưới nửa giây (phân tích trong phiếu). Còn: thử điện thoại thật. 11 NPC có chức năng (PR 200) đã vào `main` và đã lên game Dev ngày 02/01 | Claude | `claude/project-thread-5oxwe0` | 02/01/2027 |
+| Nhận lỗi và sửa cơ chế khi Tuán chơi thử. Các PR tới 212 đã vào `main` (`3480822a`) và lên game Dev ngày 02/01: căn cứ v178 (15:50), trận v91 (16:01), gồm 13 lỗi theo lời Tuán “xem còn gì sửa hết di” ([phiếu](demos/GD4-sua-loi-02-01.md)). Chờ Tuán chơi thử | Claude | `claude/project-thread-p7oh2x` | 01/01/2027 |
 | Bản 2D đúng tỉ lệ cho mọi place ([phiếu](demos/GD5-ban-2d-moi-map.md), PR 201 đã vào `main` ngày 02/01, Claude merge theo lời Tuán “tự merge đi”): đợt 1 và 2 đã xong, chờ Tuán xem [báo cáo](design/map-moi/ban-2d/bao-cao-dot-2.md). Bản dùng chung cho mọi phiên đặt ở `Roblox Design\Ban-2D` trên máy, thay đổi ghi vào `thay-doi.js`. Hồ Marlow đã sửa được từng món như Sảnh (02/01). Còn lại: đo 20 món Hồ Marlow trong Studio; phần còn lại của đợt 3 và đợt 4 chưa duyệt | Claude | `claude/project-thread-fesw5a` | 01/01/2027 |
 | GĐ5.6 cơ chế năm con quái với khối tạm ([phiếu](demos/GD5.6-nam-con-quai.md), PR 198 vào `main` ngày 02/01, Claude merge theo lựa chọn “Claude merge luôn” của Tuán trên thẻ). Đã thử ba lần trong Studio trên Hồ Marlow. Còn lại: Tuán chơi thử bằng súng thật và điện thoại, chỉnh số; model, hoạt ảnh, tiếng kêu của năm con chưa có. Chưa lên game Dev | Claude | `claude/project-thread-wv25j0` | 01/01/2027 |
 
@@ -53,6 +52,7 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 |---|---|
 | P3 | Căn cứ: Trạm rửa giày lệch 0,14 stud về phía bắc so với bản quy hoạch. |
 | Cần thử | Các lỗi trong [phiếu sửa 02/01](demos/GD4-sua-loi-02-01.md): đã thử Studio một người. Còn hai người chơi thật, điện thoại thật, và nghe tiếng vỏ đạn cùng hình. |
+| P3 | Căn cứ: lần đầu vào game, người ngoại cảnh ở gần có thể trắng xám hoặc thiếu mảnh dưới nửa giây. Tuán đã chấp nhận; phân tích ở [phiếu](demos/GD4-npc-ngoai-canh.md). Còn thử điện thoại thật. |
 | Cần thử | Thoát game giữa trận PvP (hòm xác, điểm hạ) và bấm Về căn cứ ngay lúc chết: phần nối engine chưa có test, thử với hai tài khoản. |
 | Cần thử | Cấp hòm theo mức ở Hồ Marlow: mức Khó đã đo trong Studio (254 hòm, đúng một hòm cấp 7). Còn mức Thường và cảm giác khi chơi thật. |
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
@@ -295,7 +295,7 @@ Ngoài súng, game vẫn chạy bằng đồ mẫu của GĐ1. Đồ rơi và g�
 
 ## 8. Tình trạng các bản chạy
 
-- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `9174b5c2`, Tuán publish 02/01/2027: căn cứ v176 (13:57), trận Marlow Lake v90 (14:07). Quay lại bản trước: căn cứ v168, trận v88.
+- **Game Dev riêng tư "Extraction Dev"** chạy `main` tại `3480822a`, Tuán publish 02/01/2027: căn cứ v178 (15:50), trận Marlow Lake v91 (16:01). Quay lại bản trước: căn cứ v176, trận v90. Không dùng nháp căn cứ v177.
 - Bản 01/01: `main` tại `81fb1ba4`, Tuán publish 01/01/2027 khoảng 23:05: căn cứ v154, trận Marlow Lake v86 (place đổi tên từ "Map Test 1" ngày 01/01/2027). Căn cứ tải về khớp 712 script; bản trận chỉ so trước khi publish. Quay lại bản trước: căn cứ v153, trận v85 (`f45664a`).
 - Bản trước đó: `main` tại `258fd446`, publish 01/01/2027 khoảng 17:00: căn cứ v151 (Cửa Hầm 16B, 1.260 mesh trên Roblox), trận Map Test 1 v83 (`map08_new`). 698 script mỗi place khớp bản dựng. Tuán chọn trên thẻ "Làm hết, Claude publish luôn" cho đúng lần này; các lần sau vẫn theo luật Publish do Tuán bấm.
 - Đã vào thử căn cứ online: HUD, balo, quầy hàng, icon hiện. **Chưa thử online:** đi xe vào trận và về, màn Xem kỹ, hai người chơi. Quay lại bản cũ: căn cứ v148, trận v82. Bản căn cứ online dựng bằng `tools/base16/cloud.luau`.
