@@ -60,6 +60,7 @@ Chi tiết, nguyên nhân gốc và kịch bản thử ở [kết quả rà soá
 | P2 | Mua bán và chế tạo chỉ bật ở game Dev; phải mở cho game chính trước khi phát hành. |
 | P3 | Hàm khóa kẻ gian lận chưa có nơi gọi; cần thiết kế lệnh quản trị trước. |
 | P3 | Hòm cấp 6 và 7 ở Hồ Marlow cắm vào tường tới 0,35 stud tại P01, P04, P06, P08, P09, P11, P14, P16; hòm cấp 5 mức Thường 0,55 stud tại P04, P09; bốn hòm cấp 3 chạm đồ bày ở P02, P03, P06. |
+| P3 | Balo: bắn vài viên rồi mở túi thì ô súng vẫn ghi số đạn cũ (ví dụ 30/30 sau khi bắn 9 viên), trong khi góc màn hình ghi đúng 21. Thay đạn xong thì ô súng đúng lại. Nguyên nhân thấy trong code: `WeaponService` trừ đạn khi bắn nhưng chỉ báo túi đồ đổi lúc thay đạn. Có từ trước đợt tái cấu trúc; thấy khi chạy thử ngày 02/01, chưa sửa. |
 
 Tám chỗ lệch L1 đến L8: Tuán đã chọn ngày 01/01 (D-174 đến D-177). Đã làm: cấp hòm theo ba mức (L2), bậc phòng cho bàn chế (L3), vật liệu nâng giường (L4), kinh nghiệm hạ Trùm (L5), giao diện nâng phòng và sửa giáp ([phiếu](demos/GD4-nang-phong-sua-giap-ui.md), L6). Còn lại: rương 15 và 30 ô làm sau (L1); phần dính Robux để tới khi game xong (L7); nguồn 12 mã trang bị cấp 7 để sau (L8). Mốc 50 trận khó của D-140 cần đo lại vì mỗi trận Khó nay có một hòm cấp 7.
 
