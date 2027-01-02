@@ -54,11 +54,11 @@ def doc(tep):
     return khop, manh
 
 
-def main():
-    dong = [DAU.format("Mảnh và khớp của 11 NPC căn cứ (stud), đo từ tệp .glb. Khớp: Dau quay ở cổ, Tay ở vai, Cang ở khuỷu; T là trái, P là phải.")]
+def bang(tep_ra, dau, ds):
+    dong = [DAU.format(dau)]
     dong.append("export type Vec3 = { number }\nexport type Joint = { parent: string?, at: Vec3 }\n")
     dong.append("export type Mesh = { joint: string, center: Vec3, size: Vec3, outline: string? }\nexport type Npc = { joints: { [string]: Joint }, meshes: { [string]: Mesh } }\n\nreturn {\n")
-    for tep in sorted(glob.glob(TEP + "/n*.glb")):
+    for tep in ds:
         khop, manh = doc(tep)
         dong.append(f"\t{os.path.basename(tep)[:-4]} = {{\n\t\tjoints = {{\n")
         for t, (c, v) in sorted(khop.items()):
@@ -68,8 +68,15 @@ def main():
             dong.append(f'\t\t\t{t} = {{ joint = "{k}", center = {so(tam)}, size = {so(co)}' + (f', outline = "{vien}"' if vien else "") + " },\n")
         dong.append("\t\t},\n\t},\n")
     dong.append("} :: { [string]: Npc }\n")
-    with open(RA + "/NpcParts.luau", "w", encoding="utf-8") as f:
+    with open(os.path.join(RA, tep_ra), "w", encoding="utf-8") as f:
         f.write("".join(dong))
+
+
+def main():
+    tat = sorted(glob.glob(TEP + "/n*.glb"))
+    dau = lambda t: int("".join(c for c in os.path.basename(t) if c.isdigit()))
+    bang("NpcParts.luau", "Mảnh và khớp của 11 NPC căn cứ (stud), đo từ tệp .glb. Khớp: Dau quay ở cổ, Tay ở vai, Cang ở khuỷu; T là trái, P là phải.", [t for t in tat if dau(t) < 12])
+    bang("NpcCrowdParts.luau", "Mảnh và khớp của người ngoại cảnh N12 đến N41 (stud), đo từ tệp .glb. Như NpcParts, thêm Chan quay ở hông cho người đi lại.", [t for t in tat if dau(t) >= 12])
     s = {}
     if os.path.exists(TEP + "/tai_len.json"):
         with open(TEP + "/tai_len.json", encoding="utf-8") as f:

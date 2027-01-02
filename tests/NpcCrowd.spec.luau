@@ -1,0 +1,100 @@
+--!strict
+-- Người ngoại cảnh của căn cứ: chỗ đứng và tuyến (Data/NpcCrowdPlaces), động tác (Config/NpcCrowd), bước đi (Util/NpcWalk).
+
+local NpcCrowd = require("../src/Shared/Config/NpcCrowd")
+local NpcCrowdParts = require("../src/Shared/Models/NpcCrowdParts")
+local NpcCrowdPlaces = require("../src/Shared/Data/NpcCrowdPlaces")
+local NpcIdle = require("../src/Shared/Util/NpcIdle")
+local NpcWalk = require("../src/Shared/Util/NpcWalk")
+
+return function(t: any)
+	t.test("161 người, ai cũng có model và động tác", function()
+		local count = #NpcCrowdPlaces.stands
+		for _, stand in NpcCrowdPlaces.stands do
+			t.ok(NpcCrowdParts[stand.id] ~= nil, stand.id)
+			t.ok(NpcCrowd.idle[NpcCrowd.kind(stand.id)] ~= nil, stand.id)
+		end
+		for _, walk in NpcCrowdPlaces.walks do
+			count += #walk.walkers
+			for _, walker in walk.walkers do
+				local parts = NpcCrowdParts[walker.id]
+				t.ok(NpcCrowd.gait[NpcCrowd.kind(walker.id)] ~= nil, walker.id)
+				t.ok(parts.joints.ChanT ~= nil and parts.joints.ChanP ~= nil, `{walker.id} chưa tách chân`)
+			end
+		end
+		t.eq(count, 161)
+	end)
+
+	t.test("không ai đứng chồng lên ai", function()
+		local stands = NpcCrowdPlaces.stands
+		for i = 1, #stands do
+			for j = i + 1, #stands do
+				local a, b = stands[i], stands[j]
+				if math.abs(a.y - b.y) < 5 then
+					local gap = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+					t.ok(gap > 2.4, `{a.id} và {b.id} cách nhau {gap}`)
+				end
+			end
+		end
+	end)
+
+	t.test("động tác chỉ dùng khớp có thật", function()
+		for id, parts in NpcCrowdParts do
+			for _, track in NpcCrowd.idle[NpcCrowd.kind(id)] do
+				t.ok(parts.joints[track.joint] ~= nil, `{id} không có khớp {track.joint}`)
+			end
+			local low = math.huge
+			for _, mesh in parts.meshes do
+				if mesh.outline == nil then
+					low = math.min(low, mesh.center[2] - mesh.size[2] / 2)
+				end
+			end
+			t.ok(math.abs(low) < 0.1, `{id} chân ở {low}`)
+		end
+	end)
+
+	t.test("đi hết vòng thì về chỗ cũ, không nhảy cóc, không quay ngoắt", function()
+		for _, walk in NpcCrowdPlaces.walks do
+			local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
+			for _, walker in walk.walkers do
+				local first = NpcWalk.place(route, 0, walker.share, walker.side)
+				local last = NpcWalk.place(route, route.period, walker.share, walker.side)
+				t.ok(math.abs(first.x - last.x) + math.abs(first.z - last.z) < 0.01, walker.id)
+				local before = first
+				local dt = 1 / 30
+				for step = 1, math.ceil(route.period / dt) do
+					local now = NpcWalk.place(route, step * dt, walker.share, walker.side)
+					local gone = math.sqrt((now.x - before.x) ^ 2 + (now.z - before.z) ^ 2)
+					t.ok(gone < walk.speed * dt * 2.2, `{walker.id} nhảy {gone} stud`)
+					local turn = math.abs((now.yaw - before.yaw + 180) % 360 - 180)
+					t.ok(turn < 40, `{walker.id} quay {turn} độ trong một khung`)
+					before = now
+				end
+			end
+		end
+	end)
+
+	t.test("dừng đúng số giây ở chỗ nghỉ, lúc đứng thì chân không bước", function()
+		local route = NpcWalk.route({ { 0, 0 }, { 30, 0 }, { 30, 30 }, { 0, 30 } }, 6, { 0.25, 0.75 }, 4)
+		local still = 0
+		for step = 0, math.floor(route.period * 100) - 1 do
+			local _, moving = NpcWalk.travel(route, step / 100)
+			if moving == 0 then
+				still += 0.01
+			end
+		end
+		t.ok(math.abs(still - 8) < 0.1, `đứng {still} giây`)
+		local pose, bob = NpcWalk.pose(NpcCrowd.gait.n16, 12.3, 0)
+		t.eq(pose.ChanT.x, 0)
+		t.eq(math.abs(bob), 0)
+	end)
+
+	t.test("hai chân đưa ngược nhau, tay cầm đồ giữ yên", function()
+		local pose = NpcWalk.pose(NpcCrowd.gait.n32, 0.8, 1, NpcCrowd.still.n32)
+		t.ok(pose.ChanT.x > 5 and math.abs(pose.ChanT.x + pose.ChanP.x) < 1e-6)
+		t.ok(pose.TayT == nil and pose.TayP == nil)
+		local sum = NpcWalk.add({ Dau = { x = 1, y = 2, z = 3 } } :: NpcIdle.Pose, pose, 1)
+		t.eq(sum.Dau.y, 2)
+		t.eq(sum.ChanT.x, pose.ChanT.x)
+	end)
+end
