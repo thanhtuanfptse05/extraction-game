@@ -5,6 +5,7 @@ import argparse
 import os
 
 import npc as N  # noqa: I001  (nạp bpy qua nguoi)
+import npc_nen  # noqa: F401  (thêm N12 đến N31)
 import bpy
 import dung
 import numpy as np
@@ -119,6 +120,7 @@ if __name__ == "__main__":
     p.add_argument("ma", nargs="*")
     p.add_argument("--ra", default="/tmp/npc")
     p.add_argument("--thu", action="store_true")
+    p.add_argument("--truoc", action="store_true", help="chỉ chụp mặt trước")
     a = p.parse_args()
     for ma in a.ma or N.NPC:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -128,7 +130,7 @@ if __name__ == "__main__":
         mm, mv = vat_lieu()
         n = luoi(mm, mv)
         d, c = canh(a.thu)
-        for ten, goc in (("truoc", 24), ("sau", 204)):
+        for ten, goc in (("truoc", 24), ("sau", 204))[: 1 if a.truoc else 2]:
             nhin(c, d, goc)
             bpy.context.scene.render.filepath = os.path.join(a.ra, f"{ma}-{ten}.png")
             bpy.ops.render.render(write_still=True)
