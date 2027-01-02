@@ -133,7 +133,7 @@ Máy kiểm theo dõi thêm biến lấy ra từ hồ sơ (`local x = data.y`) v
 
 1. `git checkout claude/project-thread-5w3rsp`, chạy `lune run tests/run`: mọi bài đạt. `lune run tools/kien-truc/kiem-toan`: 9 mục đều bằng 0.
 2. Mở place trận trong Studio, Play. Để lính bắn trúng: dính chảy máu, máu tụt dần. Dùng băng gạc: hết chảy máu. Dùng ống tăng lực: thanh thể lực dài ra. Mọi thứ như trước.
-3. Chạy nhanh tới cạn thể lực rồi đi bộ, lăn vài lần: không bị giật lùi lần nào, Output không có dòng `MoveSuspect`.
+3. Chạy nhanh tới cạn thể lực rồi đi bộ, lăn vài lần: không bị giật lùi lần nào, Output không có dòng `MoveGuard` (dòng log của trạm soát khi phát tin `MoveSuspect`).
 4. Mở place căn cứ, vào bãi tập: bắn, thay đạn, bắn bia như trước. Ngồi ghế quán rượu, vào thang máy lên phòng: như trước.
 
 ## Bằng chứng đính trong PR
