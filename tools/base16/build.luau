@@ -169,10 +169,17 @@ assert(shadePosts == 40, "Expected four camera-safe posts on each of ten shades"
 block(physical, "Rail", F(0, 17.08, -55.38), V(48, 3.2, 0.26), true)
 -- Ba tường tầng trệt của hai buồng thang hai đầu hầm: hình có, khối va chạm gốc chỉ từ y 15 trở lên.
 -- Đo trong Studio 01/01/2027: mặt trong |x| 189,6, z -73,7 và -51,3; mặt ngoài 190, -74,5 và -50,5.
+local seal = RGB(186, 170, 168) -- gần màu tường kề, so lại trong game
 for name, s in { East = 1, West = -1 } do
 	block(physical, "StairEnd" .. name, F(s * 189.8, 7.5, -62.5), V(0.4, 15, 24), true)
 	block(physical, "StairNorth" .. name, F(s * 180.5, 7.5, -74.1), V(19, 15, 0.8), true)
 	block(physical, "StairSouth" .. name, F(s * 180.5, 7.5, -50.9), V(19, 15, 0.8), true)
+	-- Khe rộng 1,45 giữa mép nam bậc thang và tường: khối vô hình, mặt bắc trùng mép bậc. Đo 02/01/2027.
+	block(physical, "StairGap" .. name, F(s * 177, 7.74, -52.025), V(12, 14.52, 1.45), true)
+	-- Ba tường này hở một dải ngang y 14,24 đến 14,76 nhìn ra ngoài: thanh bít lùi 0,05 sau mặt tường.
+	block(props, "StairSealSouth" .. name, F(s * 180.3, 14.5, -50.9), V(18.5, 0.62, 0.7), false, seal)
+	block(props, "StairSealNorth" .. name, F(s * 180.3, 14.5, -74.1), V(18.5, 0.62, 0.7), false, seal)
+	block(props, "StairSealEnd" .. name, F(s * 189.82, 14.5, -62.5), V(0.34, 0.62, 23.8), false, seal)
 end
 local function light(anchor, range, power)
 	local lamp = make("PointLight", "Practical", anchor)
