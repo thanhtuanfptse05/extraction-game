@@ -59,6 +59,14 @@ local gates = {
 	health = { "src/Server/Core/HealthService.luau" },
 	-- Hồ sơ người chơi: DataService.update cho mọi thay đổi không phải đồ và tiền; đồ và tiền qua TransactionService.run.
 	profile = { "src/Server/Core/DataService.luau", "src/Server/Core/TransactionService.luau" },
+	-- Trạng thái xấu, thuốc tăng lực, hồi máu dần: cửa là Shared/Core/Effects (server bọc ở Server/Core/EffectService).
+	-- Ba module luật gọi lẫn hàm của chính mình nên cũng nằm trong danh sách.
+	effects = {
+		"src/Shared/Core/Effects.luau",
+		"src/Shared/Core/Status.luau",
+		"src/Shared/Core/ConsumableBuffs.luau",
+		"src/Shared/Core/HealOverTime.luau",
+	},
 }
 
 -- Nhóm tính năng của lớp Hệ thống: một tính năng chia ra nhiều tệp. Các tệp cùng nhóm được gọi thẳng nhau; khác

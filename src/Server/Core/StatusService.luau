@@ -10,6 +10,9 @@
 --   * Theo về căn cứ: vào trận thì đọc từ hồ sơ rồi xóa bản trong hồ sơ (thoát giữa trận là chết, D-010, nên
 --     hồ sơ không được giữ trạng thái của trận đang chơi); rút thì ghi lại; chết thì xóa hết.
 --   * Hết trận (rút hay chết) thì hậu quả dừng.
+--   * Trạng thái nằm ở cửa chung (Server/Core/EffectService, phiếu GĐ0.8): tệp này gửi lệnh vào cửa và chỉ đọc lại.
+--     Ai gây hay chữa trạng thái (đòn trúng, lựu đạn choáng, đồ y tế, ống tăng sức) cũng qua cửa đó; tệp này nghe
+--     bản tin `EffectChanged` để đặt hậu quả lên nhân vật và gửi danh sách cho máy người chơi.
 -- Logic thuần ở Shared/Core/Status (test Lune), số tạm ở Config/Status.
 
 local Players = game:GetService("Players")
@@ -20,11 +23,13 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
 local Config = require(ReplicatedStorage.Shared.Config.Status)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local Pipeline = require(ReplicatedStorage.Shared.Core.Pipeline)
 local Status = require(ReplicatedStorage.Shared.Core.Status)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
+local EffectService = require(script.Parent.EffectService)
 local Events = require(script.Parent.Events)
 local HealthService = require(script.Parent.HealthService)
 local ItemUseService = require(script.Parent.ItemUseService)
@@ -35,8 +40,9 @@ local StatusService = { Places = { "raid" } } -- chỉ chạy ở place trận (
 
 local TICK = 0.5 -- giây giữa hai nhịp
 
+type Subject = Player | Model
+
 type Entry = {
-	state: Status.State,
 	baseMaxHealth: number,
 	sentKey: string?, -- gói đã gửi lần trước (người chơi), để chỉ gửi khi đổi
 }
@@ -45,6 +51,11 @@ local players: { [Player]: Entry } = {}
 local others: { [Model]: Entry } = {}
 local saved: { [Player]: boolean } = {} -- đã ghi trạng thái vào hồ sơ khi rút
 local random = Random.new()
+local NONE: Status.State = Status.new() -- để đọc khi cửa chưa có gì về nhân vật; không bao giờ bị sửa
+
+local function stateOf(subject: Subject): Status.State
+	return EffectService.status(subject) or NONE
+end
 
 local function roll(): number
 	return random:NextNumber()
@@ -63,18 +74,9 @@ local function isActive(player: Player?): boolean
 	return RaidService.status(player) == "in_raid"
 end
 
-local function entryOf(model: Model): (Entry?, Player?)
-	local player = Players:GetPlayerFromCharacter(model)
-	if player then
-		return players[player], player
-	end
-	return others[model], nil
-end
-
 local function newEntry(model: Model?): Entry
 	local humanoid = if model then CombatService.humanoidOf(model) else nil
 	return {
-		state = Status.new(),
 		baseMaxHealth = if humanoid then humanoid.MaxHealth else CombatConfig.maxHealth,
 	}
 end
@@ -87,8 +89,8 @@ end
 
 -- Đặt hậu quả lên model: thuộc tính (thiếu = bình thường) và máu tối đa.
 -- TS5 (BuffPainGuard, D-112 / CX-027): khi gãy xương vẫn cho phép chạy nhanh (StatusNoSprint = nil), nhưng vẫn chặn lăn.
-local function applyEffects(model: Model, entry: Entry, active: boolean)
-	local effects = Status.effects(entry.state, active, Config)
+local function applyEffects(model: Model, subject: Subject, entry: Entry, active: boolean)
+	local effects = Status.effects(stateOf(subject), active, Config)
 	local painGuard = model:GetAttribute(Attributes.BuffPainGuard) == true
 	local canSprint = effects.canSprint or painGuard
 	setAttribute(model, Attributes.StatusSpeedMul, if effects.speedMul ~= 1 then effects.speedMul else nil)
@@ -108,12 +110,13 @@ end
 
 -- Gửi danh sách trạng thái cho máy người chơi khi có đổi (choáng gửi số giây còn lại, máy tự đếm lùi).
 local function send(player: Player, entry: Entry, force: boolean?)
-	local packed = Status.pack(entry.state)
+	local state = stateOf(player)
+	local packed = Status.pack(state)
 	local ids = {}
 	for _, item in packed do
 		table.insert(ids, item.id)
 	end
-	local stunLeft = if entry.state.stunLeft > 0 then entry.state.stunLeft else nil
+	local stunLeft = if state.stunLeft > 0 then state.stunLeft else nil
 	local key = table.concat(ids, ",")
 	-- Choáng đang đếm thì máy người chơi tự đếm lùi: chỉ gửi lại khi danh sách đổi hay vừa dính lại (force).
 	if not force and key == entry.sentKey then
@@ -124,76 +127,81 @@ local function send(player: Player, entry: Entry, force: boolean?)
 	for _, item in packed do
 		table.insert(list, { id = item.id, left = item.left })
 	end
+	-- Bản tin `StatusChanged` cho phần còn lại của game do cửa phát (Shared/Core/Effects).
 	Net.event("StatusState"):FireClient(player, list, stunLeft)
-	-- Bản tin cho phần còn lại của game (docs/kien-truc.md mục 3.5): danh sách nhãn trạng thái xấu vừa đổi.
-	Events.emit("StatusChanged", { player = player, ids = ids, stunLeft = stunLeft })
 end
 
 local function refresh(model: Model, entry: Entry, player: Player?, force: boolean?)
-	applyEffects(model, entry, isActive(player))
+	applyEffects(model, player or model, entry, isActive(player))
 	if player then
 		send(player, entry, force)
 	end
 end
 
--- Thêm trạng thái lên một model (đòn trúng). Trả về các trạng thái vừa thêm.
-function StatusService.inflict(model: Model, ids: { string }, stunSeconds: number?): { string }
-	if #ids == 0 or not CombatService.isAlive(model) then
-		return {}
-	end
-	local found, player = entryOf(model)
-	if found == nil and player then
-		return {} -- hồ sơ chưa đọc xong
-	end
-	if player and not isActive(player) then
-		return {}
-	end
-	local entry: Entry = found or newEntry(model)
-	if player == nil then
-		others[model] = entry
-	end
-	local added: { string } = {}
-	for _, id in ids do
-		if
-			(id == "pain" and model:GetAttribute(Attributes.BuffPainGuard))
-			or (id == "bleeding" and model:GetAttribute(Attributes.BuffClotting))
-		then
-			continue
-		end
-		local previous = entry.state.stunLeft
-		if Status.apply(entry.state, id, Config) then
-			table.insert(added, id)
-		end
-		if id == "stun" and stunSeconds then
-			entry.state.stunLeft = math.max(previous, stunSeconds)
-		end
-	end
-	local stunned = table.find(ids, "stun") ~= nil
-	if #added > 0 or stunned then
-		refresh(model, entry, player, true)
-		Log.info(`Trạng thái xấu trên {model.Name}: {table.concat(ids, ", ")}`)
-	end
-	return added
-end
-
--- Chữa trên người chơi. `ids` nil là chữa hết. Trả về các trạng thái đã chữa.
-function StatusService.cure(player: Player, ids: { string }?): { string }
-	local entry = players[player]
-	local model = modelOf(player)
-	if entry == nil then
-		return {}
-	end
-	local cured = if ids then Status.cure(entry.state, ids) else Status.cureAll(entry.state)
-	if #cured > 0 and model then
-		refresh(model, entry, player, true)
-	end
-	return cured
-end
-
 -- Trạng thái đang có của người chơi (cho màn khác đọc, ví dụ icon trong balo).
 function StatusService.list(player: Player): { string }
-	local entry = players[player]
-	return if entry then Status.list(entry.state) else {}
+	return if players[player] then Status.list(stateOf(player)) else {}
+end
+
+-- Bước kiểm thêm vào cửa: chỉ nhân vật còn sống mới dính trạng thái mới; người chơi thì hồ sơ phải đọc xong và
+-- đang trong trận.
+local function canInflict(command: EffectService.Command): string?
+	if command.kind ~= "inflict" then
+		return nil
+	end
+	local model = command.model
+	if typeof(model) ~= "Instance" or not model:IsA("Model") or not CombatService.isAlive(model) then
+		return "dead"
+	end
+	local player = Players:GetPlayerFromCharacter(model)
+	if player then
+		if players[player] == nil then
+			return "loading"
+		end
+		if not isActive(player) then
+			return "inactive"
+		end
+	end
+	return nil
+end
+
+-- Cửa vừa ghi xong một lệnh gây hay chữa: đặt hậu quả lên nhân vật, gửi danh sách cho máy người chơi.
+local function onEffect(result: EffectService.Result)
+	if result.kind ~= "inflict" and result.kind ~= "cure" then
+		return
+	end
+	local subject = result.subject
+	if typeof(subject) ~= "Instance" then
+		return
+	end
+	local changed = #result.ids > 0 or result.stunned
+	if subject:IsA("Player") then
+		local entry = players[subject]
+		local model = modelOf(subject)
+		if entry == nil or model == nil or not changed then
+			return
+		end
+		refresh(model, entry, subject, true)
+	elseif subject:IsA("Model") and result.kind == "inflict" then
+		local entry = others[subject]
+		if entry == nil then
+			entry = newEntry(subject)
+			others[subject] = entry
+		end
+		if not changed then
+			return
+		end
+		refresh(subject, entry, nil, true)
+	else
+		return
+	end
+	if result.kind == "inflict" then
+		local names = table.clone(result.ids)
+		if result.stunned and not table.find(names, "stun") then
+			table.insert(names, "stun")
+		end
+		Log.info(`Trạng thái xấu trên {subject.Name}: {table.concat(names, ", ")}`)
+	end
 end
 
 local function onHit(info: Types.HitInfo)
@@ -203,25 +211,27 @@ local function onHit(info: Types.HitInfo)
 		traits = info.statusTraits,
 	}, roll, Config)
 	if #ids > 0 then
-		StatusService.inflict(info.target, ids)
+		EffectService.inflict(info.target, ids)
 	end
 end
 
 local function onKilled(model: Model)
-	local entry, player = entryOf(model)
+	local player = Players:GetPlayerFromCharacter(model)
 	if player then
 		if RaidService.status(player) == "extracted" then
 			return -- đã rút xong mới chết: trạng thái đã ghi vào hồ sơ theo về căn cứ (D-033), không xóa
 		end
+		local entry = players[player]
 		if entry then
-			Status.clear(entry.state)
-			applyEffects(model, entry, false)
+			EffectService.run({ kind = "clear_status", subject = player, model = model })
+			applyEffects(model, player, entry, false)
 			send(player, entry, true)
 		end
 		-- D-043: chết thì xóa hết, cả trong hồ sơ.
 		DataService.setStatuses(player, {})
-	elseif entry then
+	elseif others[model] then
 		others[model] = nil
+		EffectService.drop(model)
 	end
 end
 
@@ -235,11 +245,12 @@ local function onPlayer(player: Player)
 	end
 	local list = DataService.getStatuses(player)
 	local entry = newEntry(nil)
-	entry.state = Status.unpack(list)
+	EffectService.run({ kind = "load_status", subject = player, list = list })
 	players[player] = entry
 	DataService.setStatuses(player, {})
-	if not Status.isEmpty(entry.state) then
-		Log.info(`{player.Name} vào trận với trạng thái: {table.concat(Status.list(entry.state), ", ")}`)
+	local state = stateOf(player)
+	if not Status.isEmpty(state) then
+		Log.info(`{player.Name} vào trận với trạng thái: {table.concat(Status.list(state), ", ")}`)
 	end
 	local model = modelOf(player)
 	if model then
@@ -270,10 +281,10 @@ local function tick(dt: number)
 		elseif RaidService.status(player) == "extracted" and not saved[player] then
 			-- Rút: trạng thái theo về căn cứ (D-033).
 			saved[player] = true
-			DataService.setStatuses(player, Status.pack(entry.state))
+			DataService.setStatuses(player, Status.pack(stateOf(player)))
 		end
 		if model and CombatService.isAlive(model) then
-			local bleed = Status.step(entry.state, dt, active, Config)
+			local bleed = EffectService.tickStatus(player, dt, active)
 			if bleed > 0 then
 				CombatService.drain(model, bleed) -- không phải đòn đánh: lăn né không tránh được
 			end
@@ -285,14 +296,15 @@ local function tick(dt: number)
 	for model, entry in others do
 		if model.Parent == nil or not CombatService.isAlive(model) then
 			others[model] = nil
+			EffectService.drop(model)
 			continue
 		end
-		local bleed = Status.step(entry.state, dt, true, Config)
+		local bleed = EffectService.tickStatus(model, dt, true)
 		if bleed > 0 then
 			CombatService.damage(model, bleed, nil)
 		end
 		if CombatService.isAlive(model) then
-			applyEffects(model, entry, true)
+			applyEffects(model, model, entry, true)
 		end
 	end
 end
@@ -300,8 +312,7 @@ end
 -- Đồ y tế: chữa khi dùng xong. Món chỉ chữa trạng thái (không hồi máu) mà người dùng không có trạng thái đó
 -- thì không cho dùng, để khỏi phí món (cách hiểu 11 của phiếu GĐ1.4; logic ở Shared/Core/Status, căn cứ dùng chung).
 local function canUseMed(player: Player, def: Types.ItemDef): boolean
-	local entry = players[player]
-	return Status.medUseful(if entry then entry.state else nil, def.use)
+	return Status.medUseful(if players[player] then EffectService.status(player) else nil, def.use)
 end
 
 local function onMedDone(player: Player, def: Types.ItemDef)
@@ -310,23 +321,16 @@ local function onMedDone(player: Player, def: Types.ItemDef)
 		return
 	end
 	if use.cureAll then
-		StatusService.cure(player, nil)
+		EffectService.cure(player, nil)
 	elseif use.cures then
-		StatusService.cure(player, use.cures)
+		EffectService.cure(player, use.cures)
 	end
 end
 
 function StatusService:Init()
 	Net.event("StatusState")
-	ItemUseService.setStatusProvider({
-		getState = function(player: Player): Status.State?
-			local entry = players[player]
-			return if entry then entry.state else nil
-		end,
-		cure = function(player: Player, ids: { string })
-			StatusService.cure(player, ids)
-		end,
-	})
+	Pipeline.addValidator(EffectService.pipeline, "raid_status", canInflict)
+	Events.on("EffectChanged", onEffect)
 	ItemUseService.registerUse("med", { canUse = canUseMed, onDone = onMedDone })
 end
 

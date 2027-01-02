@@ -95,6 +95,21 @@ return function(t)
 	end)
 
 	t.test(
+		"nhận ra tệp gọi hàm ghi của trạng thái xấu và thuốc, bỏ qua hàm chỉ đọc",
+		function()
+			t.eq(Lib.writesEffects("Status.apply(entry.state, id, Config)"), true)
+			t.eq(Lib.writesEffects("local cured = Status.cureAll (state)"), true)
+			t.eq(Lib.writesEffects("ConsumableBuffs.applyStim(entry.buffs, spec, now)"), true)
+			t.eq(Lib.writesEffects("local effects = ConsumableBuffs.compute(entry.buffs, now)"), true)
+			t.eq(Lib.writesEffects("HealOverTime.add(entry.hot, amount, rate)"), true)
+			t.eq(Lib.writesEffects("local effects = Status.effects(state, active, Config)"), false)
+			t.eq(Lib.writesEffects("Status.pack(state); Status.list(state); Status.medUseful(state, use)"), false)
+			t.eq(Lib.writesEffects("HealOverTime.pending(state)"), false)
+			t.eq(Lib.writesEffects("RaidStatus.apply(x); MyStatus.cure(y)"), false)
+		end
+	)
+
+	t.test(
 		"nhận ra dòng gán thẳng vào hồ sơ, bỏ qua dòng nằm trong giao dịch hoặc cửa hồ sơ",
 		function()
 			t.eq(Lib.writesProfile("local function f(data)\n\tdata.settings = clean\nend\n"), true)
@@ -222,6 +237,7 @@ return function(t)
 	local checks: { { string | { string } } } = {
 		{ "lớp dưới gọi lớp trên", scan.requires },
 		{ "ghi thẳng máu ngoài đường ống", scan.healthWriters },
+		{ "ghi thẳng trạng thái xấu, thuốc ngoài cửa EffectService", scan.effectWriters },
 		{ "ghi thẳng hồ sơ ngoài giao dịch và DataService.update", scan.profileWriters },
 		{ "hàm của tệp dữ liệu bị lớp trên gọi", scan.dataFunctions },
 		{ "luật thuần dùng engine", scan.engineInPure },

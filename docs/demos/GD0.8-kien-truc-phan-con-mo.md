@@ -38,6 +38,11 @@ Một PR, sáu commit theo thứ tự dưới đây, mỗi commit qua đủ lệ
 4. Máy kiểm thêm mục thứ 9: tệp gọi hàm ghi của `Status`, `ConsumableBuffs`, `HealOverTime` mà không phải cửa. Phải bằng 0.
 5. Bản tin `StatusChanged`, `BuffChanged` giữ nguyên tên và dữ liệu, do cửa phát.
 
+**Đã làm (02/01/2027).** Cửa là `Shared/Core/Effects` (luật thuần, test Lune) và `Server/Core/EffectService` (bọc cho server). Ba service cũ không còn giữ trạng thái; bốn service gọi vào chúng nay gọi cửa. Máy kiểm mới chạy trên code trước phần này bắt đúng 3 tệp (`StatusService`, `StatusBaseService`, `ConsumableBuffService`), nay 0. Thêm 14 bài test (13 cho cửa, 1 cho máy kiểm). Ba điểm khác phiếu hoặc khác trước, đều không đổi luật:
+- Thời gian trôi (chảy máu, choáng đếm lùi, bể hồi máu, ống hết giờ) không đi qua đường ống như một lệnh mà do chính cửa chạy, để bus không nhận một bản tin mỗi nửa giây cho mỗi nhân vật.
+- Miễn nhiễm của ống giảm đau và ống cầm máu trước đọc thuộc tính trên nhân vật (cập nhật theo nhịp), nay đọc thẳng thuốc đang có. Ống hết giờ thì hết miễn nhiễm đúng lúc, không trễ tới một nhịp như trước.
+- `StatusChanged` và `BuffChanged` có thêm trường `subject`, và `StatusChanged` nay phát cho cả địch và ở cả căn cứ. Chưa nơi nào nghe hai bản tin này.
+
 ### B. Chỉ số cộng dồn tính bằng một công thức
 
 1. Module thuần mới `Shared/Core/CharStats`: độ tản, thời gian thay đạn, thông số thể lực, sức mang, giá thể lực của cú lăn. Mỗi chỉ số gom các hệ số đang có thành ba phần rồi gọi `Modifiers.compute`, như `MoveStats` đang làm.

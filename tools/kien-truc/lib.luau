@@ -5,6 +5,7 @@
 -- Bốn phép kiểm:
 --   requires      tệp ở lớp dưới gọi tệp ở lớp trên (bảng xếp lớp: tools/kien-truc/lop.luau).
 --   profileWriters tệp server gán thẳng vào hồ sơ (`data.x = ...`) ngoài giao dịch và ngoài cửa hồ sơ (Lop.gates.profile).
+--   effectWriters tệp gọi hàm ghi của Status, ConsumableBuffs, HealOverTime mà không phải cửa trạng thái (Lop.gates.effects).
 --   healthWriters tệp ghi thẳng `.Health =` hay `.MaxHealth =` của Humanoid mà không phải cửa ghi máu (Lop.gates.health).
 --   dataFunctions hàm của một tệp ở lớp data mà tệp ở lớp khác gọi: "tệp dữ liệu: tên hàm <- tệp gọi". Hàm chỉ để
 --                 dựng bảng lúc nạp (hàm local, hoặc hàm chỉ các tệp dữ liệu khác gọi) thì được.
@@ -22,6 +23,7 @@ export type Scan = {
 	files: number,
 	requires: { string }, -- "tệp gọi -> tệp bị gọi"
 	healthWriters: { string },
+	effectWriters: { string },
 	profileWriters: { string },
 	dataFunctions: { string },
 	engineInPure: { string },
@@ -287,6 +289,25 @@ local function writesHealth(code: string): boolean
 	return string.find(code, "%.Health%s*[%+%-]?=[^=]") ~= nil or string.find(code, "%.MaxHealth%s*[%+%-]?=[^=]") ~= nil
 end
 
+-- Hàm ghi của ba module luật trạng thái và thuốc. Chỉ cửa trạng thái (Shared/Core/Effects) được gọi; nơi khác gửi
+-- lệnh vào cửa (Server/Core/EffectService) và đọc lại bằng các hàm chỉ đọc (Status.effects, Status.pack...).
+local EFFECT_WRITES: { [string]: { string } } = {
+	Status = { "apply", "cure", "cureAll", "applyMed", "clear", "step", "unpack" },
+	ConsumableBuffs = { "applyStim", "applyEnergyTonic", "clearAll", "step", "compute" },
+	HealOverTime = { "add", "clear", "step" },
+}
+
+function Lib.writesEffects(code: string): boolean
+	for module, names in EFFECT_WRITES do
+		for _, name in names do
+			if string.find(code, `%f[%w_]{module}%.{name}%s*%(`) ~= nil then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Tệp có dòng gán thẳng vào hồ sơ (`data.x = ...`, `data.x.y += ...`) nằm ngoài một giao dịch
 -- (`TransactionService.run(`) và ngoài cửa hồ sơ (`.update(`). Dò theo thụt lề: dòng gán được tính là nằm trong
 -- đường ống khi một dòng bao ngoài nó mở một trong hai lời gọi đó. Không thấy được lần sửa qua bảng con đã lấy ra
@@ -337,6 +358,7 @@ function Lib.scan(root: string): Scan
 		files = 0,
 		requires = {},
 		healthWriters = {},
+		effectWriters = {},
 		profileWriters = {},
 		dataFunctions = {},
 		engineInPure = {},
@@ -388,6 +410,9 @@ function Lib.scan(root: string): Scan
 		end
 		if writesHealth(code) and not table.find(Lop.gates.health, file) then
 			table.insert(result.healthWriters, file)
+		end
+		if Lib.writesEffects(code) and not table.find(Lop.gates.effects, file) then
+			table.insert(result.effectWriters, file)
 		end
 		if layer == "data" then
 			dataExports[file] = Lib.exportedFunctions(code)

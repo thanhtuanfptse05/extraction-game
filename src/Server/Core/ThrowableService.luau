@@ -16,7 +16,7 @@ local Events = require(script.Parent.Events)
 local HazardService = require(script.Parent.HazardService)
 local InventoryService = require(script.Parent.InventoryService)
 local RaidService = require(script.Parent.RaidService)
-local StatusService = require(script.Parent.StatusService)
+local EffectService = require(script.Parent.EffectService)
 local TransactionService = require(script.Parent.TransactionService)
 local ThrowableService = { Places = { "raid" } }
 
@@ -154,7 +154,7 @@ local function triggerEffect(thrower: Player, spec: Types.ThrowableSpec, pos: Ve
 						"StunUntil",
 						math.max((target.model:GetAttribute("StunUntil") :: number?) or 0, os.clock() + stunSec)
 					)
-					StatusService.inflict(target.model, { "stun" }, stunSec)
+					EffectService.inflict(target.model, { "stun" }, stunSec)
 					if target.player then
 						Net.event("ThrowEffect"):FireClient(target.player, "stun", pos, spec.radius, stunSec, stunSec)
 					end

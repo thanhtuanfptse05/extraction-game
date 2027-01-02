@@ -27,11 +27,10 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MedDurability = require(ReplicatedStorage.Shared.Core.MedDurability)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
-local Status = require(ReplicatedStorage.Shared.Core.Status)
 
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
-local ConsumableBuffService = require(script.Parent.ConsumableBuffService)
+local EffectService = require(script.Parent.EffectService)
 local InventoryService = require(script.Parent.InventoryService)
 local SurvivalService = require(script.Parent.SurvivalService)
 local TransactionService = require(script.Parent.TransactionService)
@@ -54,19 +53,8 @@ export type UseHandler = {
 -- Chỗ của món được bấm dùng.
 export type Source = { place: string, key: number }
 
-export type StatusProvider = {
-	getState: (player: Player) -> Status.State?,
-	cure: (player: Player, ids: { string }) -> (),
-}
-
 local lowStamina: { [Player]: Model? } = setmetatable({}, { __mode = "k" }) :: any
 local handlers: { [string]: UseHandler } = {}
-local statusProvider: StatusProvider? = nil
-
--- StatusService (trận) và StatusBaseService (căn cứ) đăng ký cầu đọc/chữa trạng thái cho MedDurability (D-112).
-function ItemUseService.setStatusProvider(provider: StatusProvider)
-	statusProvider = provider
-end
 
 -- Gắn cách dùng riêng cho một nhóm món. Mỗi nhóm một bên giữ; gắn hai lần là lỗi.
 function ItemUseService.registerUse(kind: Types.ItemKind, handler: UseHandler)
@@ -157,15 +145,19 @@ local function useItem(player: Player, id: string, source: Source?)
 					return
 				end
 				InventoryService.changed(player)
-				ConsumableBuffService.applyStim(player, stimSpec)
+				EffectService.run({
+					kind = "stim",
+					subject = player,
+					model = character,
+					spec = stimSpec,
+					now = os.clock(),
+				})
 				-- CX-027 A4: TS5 xóa hẳn Đau đang có; TS6 cầm ngay chảy máu.
-				if statusProvider then
-					if stimSpec.painGuard then
-						statusProvider.cure(player, { "pain" })
-					end
-					if stimSpec.clotting then
-						statusProvider.cure(player, { "bleeding" })
-					end
+				if stimSpec.painGuard then
+					EffectService.cure(player, { "pain" })
+				end
+				if stimSpec.clotting then
+					EffectService.cure(player, { "bleeding" })
 				end
 			end,
 		})
@@ -206,13 +198,13 @@ local function useItem(player: Player, id: string, source: Source?)
 					return
 				end
 				local curDur = stack.durability or medSpec.durability
-				local curStatus = if statusProvider then statusProvider.getState(player) else nil
+				local curStatus = EffectService.status(player)
 				local plan = MedDurability.planUse(
 					medSpec,
 					curDur,
 					hum.Health,
 					hum.MaxHealth,
-					ConsumableBuffService.pendingHeal(player),
+					EffectService.pendingHeal(player),
 					if lowStamina[player] == character and Place.role() ~= "base" then 0 else MovementConfig.stamina.max,
 					MovementConfig.stamina.max,
 					curStatus
@@ -240,18 +232,24 @@ local function useItem(player: Player, id: string, source: Source?)
 					return
 				end
 				InventoryService.changed(player)
-				if #plan.cured > 0 and statusProvider then
-					statusProvider.cure(player, plan.cured)
+				if #plan.cured > 0 then
+					EffectService.cure(player, plan.cured)
 				end
 				if plan.healAmount > 0 then
-					ConsumableBuffService.addMedHeal(player, plan.healAmount, plan.healRate)
+					EffectService.run({
+						kind = "heal_add",
+						subject = player,
+						model = character,
+						amount = plan.healAmount,
+						rate = plan.healRate,
+					})
 				end
 				if plan.staminaAmount > 0 then
 					CombatService.addStamina(player, plan.staminaAmount)
 					Net.event("ItemEffect"):FireClient(player, { stamina = plan.staminaAmount })
 				end
 				if plan.energyBuff then
-					ConsumableBuffService.applyEnergyTonic(player)
+					EffectService.run({ kind = "tonic", subject = player, now = os.clock() })
 				end
 			end,
 		})
@@ -299,7 +297,7 @@ local function useItem(player: Player, id: string, source: Source?)
 			Net.event("ItemEffect"):FireClient(player, { stamina = use.stamina })
 		end
 		if Consumables.energyDrinks[id] then
-			ConsumableBuffService.applyEnergyTonic(player)
+			EffectService.run({ kind = "tonic", subject = player, now = os.clock() })
 		end
 		if handler and handler.onDone then
 			handler.onDone(player, def)

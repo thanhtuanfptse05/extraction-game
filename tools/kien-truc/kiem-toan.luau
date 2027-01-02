@@ -15,6 +15,7 @@ local rows: { { string | { string } } } = {
 	{ "Lệnh require không lần ra tệp đích", scan.unresolved },
 	{ "Lớp dưới gọi lớp trên", scan.requires },
 	{ "Tệp ghi thẳng máu ngoài cửa HealthService", scan.healthWriters },
+	{ "Tệp ghi thẳng trạng thái xấu, thuốc ngoài cửa EffectService", scan.effectWriters },
 	{ "Tệp ghi thẳng hồ sơ ngoài giao dịch và cửa DataService.update", scan.profileWriters },
 	{ "Hàm của tệp dữ liệu bị lớp trên gọi", scan.dataFunctions },
 	{ "Luật thuần dùng engine ngoài danh sách cho phép", scan.engineInPure },

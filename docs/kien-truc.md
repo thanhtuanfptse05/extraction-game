@@ -81,7 +81,7 @@ Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTyp
 | **Đồ và tiền** | chuyển, nhặt, vứt, dùng, mua, bán, chế, trao đổi, chết | đủ chỗ, đủ tiền, đúng trạng thái | giá theo độ tin cậy, thuế (khi có) | ghi túi, rương, ví, soát không mất không nhân đôi, phát `onCommit` | **Có:** `TransactionService.run`. Mọi chỗ đổi tiền đã nằm trong giao dịch. |
 | **Sát thương** | một đòn trúng | còn sống, được phép đánh, không đang lăn | vùng trúng, cấp đạn so cấp giáp, cự ly, trúng đầu | trừ máu và độ bền giáp, phát `onHit`, `onDamaged`, `onKilled` | **Có:** `CombatService.strike` và `damage`. |
 | **Máu và chỉ số sống** | hồi máu, đặt máu, đổi máu tối đa, đặt lại lúc xuất hiện | số hợp lệ, không hồi cho nhân vật đã hết máu | chưa có luật nào (thêm bằng `Pipeline.addModifier(HealthService.pipeline, ...)`) | ghi `Humanoid.Health`, `MaxHealth`, phát `HealthChanged` | **Có (máu):** `HealthService.set`, `heal`, `setMax`, `reset`. Không tệp nào khác ghi thẳng máu (máy kiểm chặn). Đói, khát, thể lực còn đi riêng ở `SurvivalService`. |
-| **Trạng thái và hiệu ứng** | gắn, gỡ một nhãn (chảy máu, gãy xương, choáng, đau, thuốc tăng lực, mệt) | luật leo mức, luật chồng | thời hạn, căn cứ tạm dừng | ghi danh sách nhãn, phát tin | **Một phần:** luật thuần có trong `Status`, `ConsumableBuffs`; đã phát `StatusChanged`, `BuffChanged`; chưa có cửa chung. |
+| **Trạng thái và hiệu ứng** | gây, chữa, xóa trạng thái xấu; đọc từ hồ sơ; gắn ống tăng sức, buff tăng lực; thêm, hủy bể hồi máu dần | lệnh đủ dữ liệu; service của place thêm bước kiểm (trận: còn sống, hồ sơ đọc xong, đang trong trận; căn cứ: không ai dính trạng thái mới) | miễn nhiễm của ống giảm đau và ống cầm máu | gọi luật ở `Status`, `ConsumableBuffs`, `HealOverTime`, phát `EffectChanged`, `StatusChanged`, `BuffChanged` | **Có:** `EffectService.run`, `inflict`, `cure` (luật và nơi giữ trạng thái ở `Shared/Core/Effects`). Thời gian trôi do chính cửa chạy (`tickStatus`, `tickHeal`, `buffs`). Máy kiểm chặn mọi tệp khác gọi hàm ghi của ba module luật. Hậu quả lên nhân vật (thuộc tính, máu tối đa, gói gửi máy người chơi, ghi hồ sơ) do `StatusService`, `StatusBaseService`, `ConsumableBuffService` làm khi nghe `EffectChanged`. |
 | **Hồ sơ người chơi** | bậc phòng, cài đặt, giá treo, khay chờ, hoàn tác tiến độ | hồ sơ đang mở | chưa có luật nào | gọi hàm sửa, phát `ProfileChanged` | **Có:** `DataService.update`. Đồ và tiền vẫn đi qua `TransactionService.run`. Máy kiểm chặn dòng gán thẳng `data.x = ...` ngoài hai cửa này. |
 
 ### 3.4. Trạng thái loại trừ và trạng thái cộng dồn
@@ -129,8 +129,9 @@ Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`
 | `ActionCancelRequested` | `player` | `ActionService` | `onCancelRequest` |
 | `HealthChanged` | `humanoid`, `model`, `kind`, `reason`, `before`, `after`, `max` | `HealthService` | |
 | `ProfileChanged` | `player`, `reason` | `DataService` | |
-| `StatusChanged` | `player`, `ids`, `stunLeft` | `StatusService` | |
-| `BuffChanged` | `player`, `reason` | `ConsumableBuffService` | |
+| `EffectChanged` | `kind`, `subject`, `model`, `ids`, `stunned` | `EffectService` (mỗi lệnh ghi xong) | |
+| `StatusChanged` | `subject`, `player`, `ids`, `stunLeft` | `EffectService` (danh sách trạng thái xấu của một nhân vật đổi; `subject` là Player hoặc Model của địch) | |
+| `BuffChanged` | `subject`, `player`, `reason` | `EffectService` | |
 
 **Bước nối**
 
@@ -187,6 +188,12 @@ Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật
 | `Server/Core/HealthService` | Cửa duy nhất ghi máu |
 | `Server/Core/HazardService`, `StationHost` | Hai giao diện lõi giữ để tính năng nối vào (mục 3.5) |
 
+### 3.8. Module thêm vào Lõi trong đợt GĐ0.8
+
+| Module | Việc |
+|---|---|
+| `Shared/Core/Effects`, `Server/Core/EffectService` | Cửa duy nhất ghi trạng thái xấu, thuốc tăng lực, hồi máu dần (mục 3.3) |
+
 ## 4. Luật làm việc cho AI
 
 1. **Dữ liệu trước, logic sau.** Phiếu demo của tính năng mới có mục: kiểu dữ liệu mới, lệnh, đường ống đi qua, sự kiện phát ra. Duyệt phiếu xong mới viết code.
@@ -200,6 +207,7 @@ Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`; xem bằng tay: `l
 
 - Không tệp nào ở lớp dưới `require` tệp ở lớp trên. Lớp Dữ liệu chỉ gọi Dữ liệu. Đồ nghề (`Util`) chỉ gọi đồ nghề và Dữ liệu.
 - `humanoid.Health` chỉ được ghi trong tệp của đường ống máu. (Ví tiền và túi đồ đã có `TransactionService` tự soát; kiểm ghi thẳng hồ sơ thêm ở đợt 3.)
+- Hàm ghi của `Status`, `ConsumableBuffs`, `HealOverTime` chỉ được gọi trong cửa trạng thái `Shared/Core/Effects`.
 - Tệp ở lớp khác không gọi hàm của tệp ở lớp Dữ liệu. Tệp dữ liệu đưa ra bảng; hàm `local` để dựng bảng lúc nạp thì được.
 - Luật thuần dùng chung (lớp Lõi và Hệ thống trong `src/Shared`) không dùng `game`, `workspace`, `Instance`, trừ các module nối engine ghi tên trong danh sách `engine` của `tools/kien-truc/lop.luau`.
 - Service hệ thống vệ tinh không gọi thẳng service hệ thống khác.

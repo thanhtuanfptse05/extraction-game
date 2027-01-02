@@ -29,7 +29,7 @@ local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
 local Travel = require(ReplicatedStorage.Shared.Core.Travel)
 
 local BaseRegistryService = require(script.Parent.BaseRegistryService)
-local ConsumableBuffService = require(script.Parent.ConsumableBuffService)
+local EffectService = require(script.Parent.EffectService)
 local DataService = require(script.Parent.DataService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
 
@@ -178,7 +178,7 @@ function PlaceService.send(player: Player, role: PlaceRole.Role, options: SendOp
 		return false
 	end
 	-- T13 & CX-027 A1: chuyển place (vào trận từ căn cứ hoặc rời trận) hủy phần hồi máu dần chưa kịp hồi.
-	ConsumableBuffService.clearHeal(player)
+	EffectService.run({ kind = "heal_clear", subject = player })
 	local teleportOptions = Instance.new("TeleportOptions")
 	local reservedId = options and options.reservedId
 	local instanceId = options and options.instanceId
