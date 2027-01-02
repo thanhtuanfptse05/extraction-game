@@ -3,8 +3,10 @@
 -- Mỗi chỉ số tính lại từ số gốc mỗi lần, bằng đúng một công thức: Modifiers.compute. Tệp này chỉ gom các hệ số
 -- đang có hiệu lực thành ba phần (cộng thẳng, phần trăm, nhân riêng). Test: tests/MoveStats.spec.luau so từng số
 -- với chuỗi phép nhân mà MovementController từng tự viết.
+local Attributes = require("../Contracts/Attributes")
 local Crouch = require("./Crouch")
 local Modifiers = require("./Modifiers")
+local Survival = require("./Survival")
 
 export type WalkInput = {
 	base: number, -- tốc độ gốc của kiểu đi hiện tại (đi thường hoặc chạy nhanh)
@@ -57,6 +59,43 @@ end
 -- Tốc độ đi đặt lên Humanoid.
 function MoveStats.walkSpeed(input: WalkInput): number
 	return Modifiers.compute(input.base, { add = 0, percent = 0, mul = MoveStats.walkMul(input) })
+end
+
+local function positive(value: any): number
+	return if type(value) == "number" and value > 0 then value else 1
+end
+
+-- Gom các hệ số tốn thể lực của một nhân vật từ thuộc tính của nó. Máy người chơi (MovementController) và trạm soát
+-- của server (MoveGuardService) cùng gọi, nên hai bên luôn đọc cùng một bộ thuộc tính. `read` trả giá trị một thuộc
+-- tính của nhân vật; nil là chưa có nhân vật.
+function MoveStats.costInput(
+	read: ((string) -> any)?,
+	placeMul: number,
+	packMul: number,
+	survival: Survival.Config
+): CostInput
+	if read == nil then
+		return {
+			placeMul = placeMul,
+			packMul = packMul,
+			painMul = 1,
+			tonicMul = 1,
+			survivalMul = nil,
+			hasCharacter = false,
+		}
+	end
+	-- Đói hoặc khát cạn (A8): thể lực tốn gấp đôi. Server ghi hai thanh vào thuộc tính nhân vật.
+	local hunger, thirst = read("Hunger"), read("Thirst")
+	return {
+		placeMul = placeMul,
+		packMul = packMul,
+		painMul = positive(read(Attributes.StatusStaminaMul)),
+		tonicMul = positive(read(Attributes.BuffStaminaCostMul)),
+		survivalMul = if type(hunger) == "number" and type(thirst) == "number"
+			then Survival.staminaMul(hunger, thirst, survival)
+			else nil,
+		hasCharacter = true,
+	}
 end
 
 -- Hệ số nhân vào mọi lần tốn thể lực (lăn, chạy nhanh).

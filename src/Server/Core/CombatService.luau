@@ -507,6 +507,7 @@ function CombatService.addStamina(player: Player, amount: number)
 	if guard then
 		RollGuard.add(guard, os.clock(), amount, Movement.stamina)
 	end
+	Events.emit("StaminaAdded", { player = player, amount = amount })
 end
 
 function CombatService.onRoll(callback: (Player) -> ())

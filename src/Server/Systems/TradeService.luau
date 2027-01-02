@@ -27,6 +27,7 @@ local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
 local Events = require(script.Parent.Parent.Core.Events)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
+local Relocate = require(script.Parent.Parent.Core.Relocate)
 local StandUp = require(script.Parent.Parent.Core.StandUp)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
@@ -516,6 +517,7 @@ local function handleSit(player: Player, target: any)
 	}
 	markSeat(seat, player)
 	character:SetAttribute(Attributes.Seated, true)
+	Relocate.mark(character) -- ngồi vào ghế là server dời nhân vật
 	seat:Sit(humanoid)
 	openSession(place.table)
 end

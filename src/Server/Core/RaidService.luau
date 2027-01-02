@@ -50,6 +50,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local MapService = require(script.Parent.MapService)
 local PlaceService = require(script.Parent.PlaceService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
+local Relocate = require(script.Parent.Relocate)
 local TransactionService = require(script.Parent.TransactionService)
 local VitalsService = require(script.Parent.VitalsService)
 
@@ -454,7 +455,7 @@ function RaidService.devExtract(player: Player, move: boolean): boolean
 		if not hit then
 			return false
 		end
-		character:PivotTo(CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
+		Relocate.pivot(character, CFrame.new(hit.Position + Vector3.new(0, 4, 0)))
 	elseif Raid.insideAny(root.Position.X, root.Position.Z, points, MapService.layout().extractionRadius) then
 		finish(player, "extracted")
 	else

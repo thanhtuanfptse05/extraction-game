@@ -30,7 +30,6 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
 local Shove = require(ReplicatedStorage.Shared.Core.Shove)
 local Stamina = require(ReplicatedStorage.Shared.Core.Stamina)
-local Survival = require(ReplicatedStorage.Shared.Core.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local CameraController = require(script.Parent.CameraController)
 
@@ -178,18 +177,16 @@ end
 -- Đau (GĐ1.4): mọi hành động tốn thể lực hơn. Ở căn cứ chạy nhanh và lăn không tốn (Tuán 22/12).
 local function costMul(): number
 	local model = character
-	local hunger = if model then model:GetAttribute("Hunger") else nil
-	local thirst = if model then model:GetAttribute("Thirst") else nil
-	return MoveStats.staminaCostMul({
-		placeMul = Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace),
-		packMul = packMul,
-		painMul = statusNumber(Attributes.StatusStaminaMul),
-		tonicMul = statusNumber(Attributes.BuffStaminaCostMul),
-		survivalMul = if type(hunger) == "number" and type(thirst) == "number"
-			then Survival.staminaMul(hunger, thirst, SurvivalConfig)
+	return MoveStats.staminaCostMul(MoveStats.costInput(
+		if model
+			then function(name: string): any
+				return model:GetAttribute(name)
+			end
 			else nil,
-		hasCharacter = model ~= nil,
-	})
+		Stamina.placeCostMul(Place.role(), Config.staminaCostByPlace),
+		packMul,
+		SurvivalConfig
+	))
 end
 
 -- Gục, nằm giường hay ngồi ghế giao dịch: không tự di chuyển, không cúi, không lăn.

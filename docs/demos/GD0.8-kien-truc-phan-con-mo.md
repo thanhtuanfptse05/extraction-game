@@ -77,6 +77,17 @@ Mũi tên lấy đúng theo cách game đang chạy, không thêm không bớt. 
 6. Mọi số (nhịp đo, độ nới 25%, số lần liên tiếp, độ nới thể lực) đặt ở `Config/Movement.guard`, ghi TẠM.
 7. `RollGuard` của cú lăn giữ nguyên.
 
+**Đã làm (02/01/2027).** Luật thuần `Shared/Systems/MoveGuard` (16 bài test), service `Server/Systems/MoveGuardService` chạy ở cả hai place, số ở `Config/Movement.guard` (đều TẠM), module lõi mới `Server/Core/Relocate`.
+- Tốc độ cho phép tính bằng `MoveStats.walkSpeed` từ bậc cân nặng, trạng thái xấu và khẩu đang cầm (`WeaponService.moveMul`). Cúi, ngắm, xoay nòng chỉ máy người chơi biết, nên server lấy theo hướng nhanh nhất.
+- Giá thể lực khi chạy nhanh: phần gom hệ số từ thuộc tính nhân vật chuyển vào `MoveStats.costInput`, máy người chơi và server cùng gọi (trước đó đoạn này nằm trong `MovementController`).
+- Thanh thể lực của server được thiếu 20 điểm so với máy người chơi (`staminaSlack`): 100 điểm chạy hết sau 6,7 giây, server báo từ giây thứ 8 trở đi nếu vẫn chạy nhanh.
+- Chạy gấp đôi tốc độ cho phép: bị báo ở lần đo thứ 4, tức trong 1 giây (có bài test).
+- Cú lăn server đã nhận được tính theo tốc độ cú lăn (25 stud mỗi giây) trong suốt cú lăn và 0,25 giây trước sau; lúc lăn thanh của server hồi như máy người chơi.
+- Server dời người chơi ở 8 chỗ `PivotTo` (hiện ở căn cứ, vào trận 2 chỗ, thang máy, nằm giường, phòng rộng ra, rút về điểm rút, đứng dậy khỏi ghế hay giường), cả 8 đã đi qua `Relocate.pivot`; ngồi ghế giao dịch và bị quái hất gọi `Relocate.mark`. 11 chỗ còn lại trong 19 chỗ đếm lúc viết phiếu dời hòm, ghế, lính và quái, không phải người chơi. Hai chỗ `DownService` đặt người gục nằm xuống và dựng dậy không đổi vị trí ngang nên giữ nguyên. Bài test quét mã chặn chỗ `PivotTo` mới lên nhân vật ngoài `Relocate`.
+- Công tắc `enforce` đang tắt (D-219). Khi bật, lần báo kèm chỗ hợp lệ gần nhất và service đặt nhân vật về đó qua `Relocate.pivot`; phần chọn chỗ có bài test, phần đặt nhân vật chưa chạy trong Studio vì công tắc tắt.
+- **Chưa bắt được:** một cú dịch chuyển tức thời lẻ (một lần đo vượt rồi đi bình thường), vì luật đòi 4 lần liên tiếp để mạng giật không bị ghi nhầm. Đi xuyên tường và bay không thuộc phần này.
+- Thêm bản tin `StaminaAdded` (đồ hồi thể lực) để thanh của server cộng theo.
+
 ### E. Bãi tập ra khỏi `WeaponService`
 
 1. `WeaponService` có hai điểm móc do lõi giữ: nguồn băng đạn thay thế cho khẩu đang cầm, và bước nối khi đạn chạm một vật không phải nhân vật.

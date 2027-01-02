@@ -40,6 +40,7 @@ local Stash = require(ReplicatedStorage.Shared.Systems.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local Events = require(script.Parent.Parent.Core.Events)
+local Relocate = require(script.Parent.Parent.Core.Relocate)
 local StationHost = require(script.Parent.Parent.Core.StationHost)
 local DataService = require(script.Parent.Parent.Core.DataService)
 local HealthService = require(script.Parent.Parent.Core.HealthService)
@@ -395,7 +396,7 @@ end
 local function teleport(player: Player, cframe: CFrame?)
 	local character = player.Character
 	if character and cframe then
-		character:PivotTo(cframe)
+		Relocate.pivot(character, cframe)
 	end
 end
 
@@ -499,7 +500,7 @@ local function lieOn(part: BasePart, character: Model, humanoid: Humanoid, root:
 	local at = part.Position + Vector3.new(0, part.Size.Y / 2 + root.Size.Z / 2 + 0.1, 0)
 	humanoid.PlatformStand = true
 	root.Anchored = true
-	character:PivotTo(CFrame.lookAt(at, at + Vector3.yAxis, head))
+	Relocate.pivot(character, CFrame.lookAt(at, at + Vector3.yAxis, head))
 	return at
 end
 
@@ -910,7 +911,7 @@ function RoomService:Start()
 		for guest, owner in standingIn do
 			local character = guest.Character
 			if owner == player.UserId and character then
-				character:PivotTo(character:GetPivot() + shift)
+				Relocate.pivot(character, character:GetPivot() + shift)
 			end
 		end
 		local newSize = RoomGrid.size(nextLv)

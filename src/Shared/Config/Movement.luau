@@ -77,6 +77,18 @@ local Movement = {
 		{ key = "hud.weight_tier.heavy", below = 1.000001, speed = 0.8, cost = 1.6 },
 		{ key = "hud.weight_tier.overloaded", below = math.huge, speed = 0.4, cost = 2.5 },
 	} :: { ConfigTypes.WeightTier },
+
+	-- Server soát tốc độ chạy và thể lực khi chạy nhanh (D-219, phiếu GĐ0.8 phần D; Shared/Systems/MoveGuard).
+	-- Mọi số TẠM: cần số thật từ buổi chơi thử nhiều người, nhất là điện thoại mạng chậm, trước khi tin.
+	guard = {
+		interval = 0.25, -- giây giữa hai lần đo
+		slack = 0.25, -- quãng đường được nới thêm 25% so với tốc độ luật cho phép
+		strikes = 4, -- vượt chừng này lần đo liên tiếp (1 giây) thì ghi lại
+		staminaSlack = 20, -- điểm thể lực server cho thiếu trước khi coi là chạy nhanh lúc đã cạn
+		settle = 0.5, -- giây bỏ qua sau khi server tự dời nhân vật, chờ máy người chơi nhận chỗ mới
+		rollMargin = 0.25, -- giây nới trước và sau cú lăn
+		enforce = false, -- D-219 (Tuán 02/01/2027): quá tốc độ chỉ ghi lại. Bật thì kéo nhân vật về chỗ hợp lệ gần nhất.
+	} :: ConfigTypes.MoveGuardConfig,
 }
 
 return Movement

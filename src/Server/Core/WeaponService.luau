@@ -211,6 +211,13 @@ local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDe
 	return stack, gun, Weapons.melee[weaponId]
 end
 
+-- Hệ số tốc độ đi và chạy của khẩu đang cầm (GunDef.moveMul); 1 khi không cầm súng. Máy người chơi lấy cùng số
+-- này từ khẩu nó đang cầm (CombatController.refreshGun).
+function WeaponService.moveMul(player: Player): number
+	local _, gun = held(player)
+	return if gun then gun.moveMul else 1
+end
+
 -- Cấp xuyên của một món đạn (cấp của món, D-019). Không rõ thì cấp 1.
 local function tierOf(ammoId: string?): number
 	local def = if ammoId then Items.byId[ammoId] else nil

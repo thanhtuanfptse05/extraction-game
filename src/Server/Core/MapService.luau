@@ -38,6 +38,7 @@ local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 local RaidMaps = require(ReplicatedStorage.Shared.Config.RaidMaps)
 local RaidPlan = require(ReplicatedStorage.Shared.Core.RaidPlan)
 local Events = require(script.Parent.Events)
+local Relocate = require(script.Parent.Relocate)
 
 local WALL_GREY = Color3.fromRGB(150, 150, 150)
 local COVER_GREY = Color3.fromRGB(125, 125, 125)
@@ -545,12 +546,12 @@ local function placeCharacter(character: Model)
 			Log.warn(`MapService: tải vùng quanh điểm vào lỗi: {err}`)
 		end
 		if character.Parent then
-			character:PivotTo(target)
+			Relocate.pivot(character, target)
 			rootPart.Anchored = false
 		end
 		return
 	end
-	character:PivotTo(target)
+	Relocate.pivot(character, target)
 end
 
 -- Dựng lại map với các khu ngẫu nhiên mới (A7 gọi khi vào trận mới).

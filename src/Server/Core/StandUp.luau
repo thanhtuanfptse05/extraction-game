@@ -9,16 +9,19 @@ local BEFORE_MOVE = 0.15 -- giây từ lúc gỡ ghế tới lúc đặt chỗ m
 local BEFORE_RELEASE = 0.3 -- giây từ lúc đặt chỗ mới tới lúc thả thân
 local MOVED = 1 -- stud: trong lúc chờ mà thân đã được đưa đi xa hơn chừng này thì không kéo về nữa
 
+local Relocate = require(script.Parent.Relocate)
+
 local StandUp = {}
 
 function StandUp.at(character: Model, humanoid: Humanoid, root: BasePart, place: CFrame, attribute: string)
 	local from = root.Position
+	Relocate.mark(character, BEFORE_MOVE)
 	root.Anchored = true
 	humanoid.Sit = false
 	humanoid.PlatformStand = false
 	task.delay(BEFORE_MOVE, function()
 		if humanoid.Health > 0 and (root.Position - from).Magnitude <= MOVED then
-			character:PivotTo(place)
+			Relocate.pivot(character, place)
 			task.wait(BEFORE_RELEASE)
 		end
 		root.Anchored = false

@@ -23,6 +23,7 @@ local Shove = require(ReplicatedStorage.Shared.Core.Shove)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.Parent.Core.CombatService)
+local Relocate = require(script.Parent.Parent.Core.Relocate)
 
 -- Một bầy: các con sinh ra ở cùng một chỗ.
 export type Pack = {
@@ -233,6 +234,7 @@ local function push(target: Model, direction: Vector3)
 	end
 	local player = Players:GetPlayerFromCharacter(target)
 	if player then
+		Relocate.mark(target, Config.toss.pushTime) -- cú hất do server ra lệnh, không phải người chơi tự chạy
 		Net.event("Shove"):FireClient(player, direction, Config.toss.push, Config.toss.pushTime)
 		return
 	end

@@ -26,6 +26,7 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local DataService = require(script.Parent.Parent.Core.DataService)
 local PlayerAppearance = require(script.Parent.Parent.Core.PlayerAppearance)
+local Relocate = require(script.Parent.Parent.Core.Relocate)
 
 local BaseSpawnService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 
@@ -94,7 +95,7 @@ local function spawn(player: Player)
 	if player.Parent ~= Players or character == nil or character.Parent == nil then
 		return
 	end
-	character:PivotTo(cframe)
+	Relocate.pivot(character, cframe)
 	Log.info(`{player.Name}: hiện ở căn cứ ({where})`)
 	if not arrived[player] then
 		arrived[player] = true

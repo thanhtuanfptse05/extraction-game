@@ -122,7 +122,9 @@ Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`
 | `Hit` | `Types.HitInfo` | `CombatService` | `onHit` |
 | `Damaged` | `target`, `amount`, `source` | `CombatService` | `onDamaged` |
 | `Killed` | `target`, `source` | `CombatService` | `onKilled` |
-| `Rolled` | `player` | `CombatService` | `onRoll` |
+| `Rolled` | `player` | `CombatService` | `onRoll`; `MoveGuardService` nghe thẳng |
+| `StaminaAdded` | `player`, `amount` | `CombatService.addStamina` (đồ hồi thể lực) | `MoveGuardService` |
+| `MoveSuspect` | `player`, `kind` (`speed`, `stamina`), `over` (tốc độ đo được chia tốc độ cho phép) | `MoveGuardService` (lớp Hệ thống, D-219) | (chưa ai nghe; chống gian lận PvP nghe được) |
 | `CharacterSetup` | `character` | `CombatService` | `onSetup` |
 | `Shot` | `position`, `shooter`, `noise` | `WeaponService` | `onShot` |
 | `HeldChanged` | `player` | `WeaponService` | `onHeldChanged` |
@@ -197,6 +199,7 @@ Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật
 |---|---|
 | `Shared/Core/Effects`, `Server/Core/EffectService` | Cửa duy nhất ghi trạng thái xấu, thuốc tăng lực, hồi máu dần (mục 3.3) |
 | `Shared/Core/CharStats` | Chỉ số cộng dồn của nhân vật ngoài di chuyển: độ tản, thời gian thay đạn, sức mang, thông số thể lực, giá thể lực của cú lăn (mục 3.4) |
+| `Server/Core/Relocate` | Nơi duy nhất server tự đặt chỗ cho nhân vật người chơi (`Relocate.pivot`) và ghi nhận một lần dời không phải `PivotTo` (`Relocate.mark`: ngồi ghế, bị quái hất). Ai cần biết lần đổi chỗ nào do server làm thì hỏi `Relocate.movedUntil` (trạm soát di chuyển dùng) |
 
 ## 4. Luật làm việc cho AI
 
@@ -204,6 +207,7 @@ Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật
 2. **Không đường tắt.** Lớp 3 và lớp 4 không ghi vào trạng thái của lớp 2. Gửi lệnh vào đúng đường ống.
 3. **Dùng lại trước.** Ý mới thì thử thêm dòng vào bảng dữ liệu hoặc ghép mảnh khả năng đã có, trước khi viết luật mới.
 4. **Khóa lõi.** Cần thêm module vào lớp 2 thì dừng, sửa mục 3 của tệp này trong cùng PR và nêu ở đầu mô tả PR.
+5. **Server dời nhân vật người chơi thì gọi `Relocate.pivot`**, không tự `PivotTo` (`tests/MoveGuard.spec.luau` bắt). Việc dời không phải `PivotTo` thì gọi `Relocate.mark` trước. Thiếu bước này, trạm soát di chuyển (`MoveGuardService`, D-219) ghi nhầm người chơi là chạy quá tốc độ.
 
 ## 5. Kiểm toán
 
