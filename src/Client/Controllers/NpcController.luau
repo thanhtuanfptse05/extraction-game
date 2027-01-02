@@ -117,6 +117,9 @@ local function attach(instance: Instance)
 	if id == nil or not instance:IsA("BasePart") then
 		return
 	end
+	if instance:GetAttribute(BaseMarkers.Attributes.TalkRange) == nil then
+		return -- khối chưa được đặt theo bảng vị trí (D-213): giữ nguyên biển tên như cũ
+	end
 	local models = ReplicatedStorage:WaitForChild(Assets.FOLDER)
 	local name = `npc_{id}`
 	local template = models:FindFirstChild(name)

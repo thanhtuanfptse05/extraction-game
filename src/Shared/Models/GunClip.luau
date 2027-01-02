@@ -182,6 +182,13 @@ function GunClip.isHidden(entry: { any }, frame: number): boolean
 	return false
 end
 
+-- Mảnh rời (băng đạn, viên đạn trên tay) có mặt ở khung này không. Làm tròn khung giống isHidden, để mảnh trên súng ẩn
+-- đúng lúc mảnh rời hiện ra và hiện lại đúng lúc mảnh rời mất.
+function GunClip.isLoose(prop: Prop, frame: number): boolean
+	local index = math.floor(frame + 0.5)
+	return index >= prop[2] and index <= prop[3]
+end
+
 -- Khung phát bắn thứ `shot` (đếm từ 1) và khung nổ kế tiếp. Bắn quá số phát có sẵn thì xoay vòng trong loạt giữa đoạn;
 -- phát cuối của đoạn để dành cho lúc ngừng bắn (súng tự nạp có thể khóa nòng ở phát đó).
 function GunClip.shotFrame(clip: Clip, shot: number): (number, number?)
