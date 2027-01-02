@@ -37,6 +37,7 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local AimViewController = require(script.Parent.AimViewController)
 local CameraController = require(script.Parent.CameraController)
+local AudioController = require(script.Parent.AudioController)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
 local MiniInput = require(script.Parent.Parent.UI.DevMiniInput)
@@ -278,7 +279,15 @@ local function shoot(gun: Types.GunDef)
 	Net.event("Fire"):FireServer(origin, final)
 	-- Góc nhìn thứ nhất thấy bản súng trước camera, góc sau lưng thấy súng trên tay nhân vật.
 	local muzzle = AimViewController.muzzlePosition() or heldMuzzle(model)
-	AimViewController.shot()
+	local parts = LiveGuns.look(gun.id, state.parts)
+	AudioController.shot(
+		Guns.byItem[gun.id],
+		parts ~= nil and parts.dau == "giam_thanh",
+		rounds > 1,
+		muzzle or origin,
+		true
+	)
+	AimViewController.shot(if mode == "pump" then CombatMath.fireInterval(CombatMath.rpmOf(gun, mode)) else nil)
 	for _, callback in shootListeners do
 		callback(final)
 	end
@@ -480,13 +489,24 @@ function CombatController:Start()
 	end)
 
 	Net.event("ShotFired").OnClientEvent
-		:Connect(function(shooter: any, origin: any, direction: any, speed: any, range: any)
+		:Connect(function(shooter: any, origin: any, direction: any, speed: any, range: any, audio: any)
 			if typeof(origin) ~= "Vector3" or typeof(direction) ~= "Vector3" then
 				return
 			end
 			local ignore = if typeof(shooter) == "Instance" then shooter else nil
 			local muzzle = if ignore then heldMuzzle(ignore) else nil
-			Tracers.fire(ignore, origin, direction, tonumber(speed) or 600, tonumber(range) or 400, muzzle)
+			if type(audio) == "table" then
+				AudioController.shot(Guns.byItem[audio.id], audio.muted, audio.both, muzzle or origin, false)
+			end
+			Tracers.fire(
+				ignore,
+				origin,
+				direction,
+				tonumber(speed) or 600,
+				tonumber(range) or 400,
+				muzzle,
+				audio ~= false
+			)
 		end)
 
 	bind("fire", function(begin: boolean)
