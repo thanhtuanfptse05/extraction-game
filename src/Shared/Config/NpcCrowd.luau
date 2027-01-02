@@ -74,22 +74,22 @@ NpcCrowd.idle = {
 } :: { [string]: { Track } }
 
 -- Dáng đi. Tay cầm đồ chỉ nhúc nhích nhẹ.
-local ADULT: NpcWalk.Gait = { swing = 27, stride = 3.6, arms = 5, bob = 0.1 }
-local CHILD: NpcWalk.Gait = { swing = 30, stride = 2.6, arms = 6, bob = 0.08 }
+local ADULT: NpcWalk.Gait = { swing = 27, arms = 5 }
+local CHILD: NpcWalk.Gait = { swing = 30, arms = 6 }
 NpcCrowd.gait = {
 	n16 = ADULT,
-	n24 = { swing = 25, stride = 3.4, arms = 3, bob = 0.1 },
+	n24 = { swing = 25, arms = 3 },
 	n26 = ADULT,
-	n27 = { swing = 38, stride = 3.2, arms = 12, bob = 0.14 }, -- chạy chơi
-	n28 = { swing = 20, stride = 2.8, arms = 3, bob = 0.07 },
-	n32 = { swing = 24, stride = 3.3, arms = 0, bob = 0.08 },
-	n33 = { swing = 18, stride = 2.6, arms = 0, bob = 0.06 },
+	n27 = { swing = 38, arms = 12 }, -- chạy chơi
+	n28 = { swing = 20, arms = 3 },
+	n32 = { swing = 24, arms = 0 },
+	n33 = { swing = 18, arms = 0 },
 	n34 = CHILD,
-	n35 = { swing = 27, stride = 3, arms = 5, bob = 0.09 },
+	n35 = { swing = 27, arms = 5 },
 	n38 = ADULT,
-	n39 = { swing = 24, stride = 3.3, arms = 4, bob = 0.09 },
-	n40 = { swing = 24, stride = 3.3, arms = 4, bob = 0.09 },
-	n41 = { swing = 24, stride = 3.3, arms = 4, bob = 0.1 },
+	n39 = { swing = 24, arms = 4 },
+	n40 = { swing = 24, arms = 4 },
+	n41 = { swing = 24, arms = 4 },
 } :: { [string]: NpcWalk.Gait }
 
 -- Khớp giữ yên: gậy của bà cụ chống xuống đất; chĩa của nông dân chống đất khi đứng; tay bố giữ chân con.

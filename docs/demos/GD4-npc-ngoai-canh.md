@@ -16,7 +16,7 @@ Căn cứ có người ở thật: gia đình, người bán hàng, lính gác, 
 - 161 người: 138 đứng và 23 đi trên 15 tuyến. Chỗ đứng và tuyến đo bằng lưới đi lại 0,5 stud của căn cứ 16B, gồm cả hai tầng hầm.
 - Trang 2D xem từng người và người đi lại theo đúng tốc độ.
 
-**Bước 2, code đã viết, chưa chạy trong Studio**
+**Bước 2, code đã viết và đã thử Studio một lượt (kết quả ở dưới)**
 - Nạp model và đặt người trong căn cứ. Máy tính hiện tối đa 40 người trong 150 stud; điện thoại hoặc đồ họa thấp tối đa 16 người trong 80 stud (TẠM).
 - Người đi lại tính theo giờ server nên mọi máy thấy họ ở cùng một chỗ.
 - Kiểu nào không nạp được model thì kiểu đó không hiện, game chạy như cũ.
@@ -51,6 +51,24 @@ Căn cứ có người ở thật: gia đình, người bán hàng, lính gác, 
 | Đông nhất trong bán kính 120 stud | 38 người, khoảng 253 nghìn tam giác |
 
 Giả định: lưới lấy từ dữ liệu bản 2D của căn cứ 16B, có tính bốn quầy đã dời của D-213. Hai dòng cuối tính người đi lại ở điểm đầu tuyến. Chưa đo trên điện thoại.
+
+## Kết quả thử Studio, lượt 1 (02/01/2027)
+Bản sao căn cứ 168 trên máy, code `3da44e06`, một người chơi, giao diện máy tính.
+
+| Việc thử | Kết quả |
+|---|---|
+| Chỗ đứng và tuyến, 5.388 điểm đo | Không chỗ nào thiếu sàn; tuyến đi không chạm vật. Hai người đứng chạm nhẹ chân tháp và cột đèn: đã dời |
+| Nạp 47 mẫu NPC | Đủ sau 42,5 giây. Không có lỗi script hay dòng đỏ của NPC. Có dòng đỏ tải gói vật liệu của súng, không do việc này |
+| Số người hiện | Quảng trường và hầm 40, chợ 38, xóm 28, cửa khu chỉ huy 26, cổng Nam 17 |
+| Ảnh gần | Màu đủ, chân chạm đất, mặt quay về phía đi |
+| Chín người đi, 15 giây | Không nhảy cóc, đứng lại đúng chỗ nghỉ. Chân trượt khoảng 2 stud/giây: đã sửa bằng cách tính lại bước chân, test Lune đo được trượt bằng 0 khi đi đều |
+| Đi xa rồi quay lại | 170 lần hiện, không lần nào ở gốc bản đồ, không chớp |
+| 11 NPC có chức năng | Vẫn cử động, F mở được hai quầy đã thử |
+| Khung hình ở chợ, 10 giây | 16,66 ms khi có 37 người, 16,67 ms khi tắt; cả hai chạm giới hạn 60 khung/giây nên chưa nói được về máy yếu |
+
+Sau lượt này còn đổi: hai đứa trẻ chạy chậm lại từ 9 xuống 7 stud/giây, góc rẽ bo rộng hơn, bé gái chạy trong hầm mặc màu khác bé gái đứng gần.
+
+**Chưa thử:** bước chân mới trong Studio, điện thoại, hai người chơi. Người bán nước ở chợ bị dãy chai trên quầy che gần hết, để lại vì đổi chỗ phải nhìn trong Studio.
 
 ## Giả thuyết cần thử
 Người mới vào căn cứ thấy nơi này có người sống, và vẫn phân biệt được người trang trí với NPC có phím F.

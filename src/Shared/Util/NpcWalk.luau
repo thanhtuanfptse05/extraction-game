@@ -18,15 +18,17 @@ export type Route = {
 export type Place = { x: number, z: number, yaw: number, distance: number, moving: number }
 export type Gait = {
 	swing: number, -- độ, biên độ đưa chân
-	stride: number, -- stud một chu kỳ hai bước
 	arms: number, -- độ, biên độ đưa tay (nhỏ khi tay cầm đồ)
-	bob: number, -- stud, nhún người
 }
 
 local NpcWalk = {}
 
 local EASE = 0.7 -- giây lấy đà và dừng lại
 local ROUND = 1.6 -- stud, bo góc rẽ
+local ROUND_TIME = 0.3 -- giây, người chạy nhanh thì bo rộng hơn
+local SAMPLES = 8 -- số điểm lấy trung bình quanh chỗ đang đứng để bo góc
+local EASY_SPEED = 5.5 -- stud/giây, nhanh hơn thì sải chân dài hơn
+local MAX_SWING = 42 -- độ
 
 function NpcWalk.route(points: { { number } }, speed: number, stops: { number }?, rest: number?): Route
 	local at, length = {}, 0
@@ -101,44 +103,62 @@ end
 -- Chỗ đứng và hướng mặt của một người. `share`: lệch trước bao nhiêu phần vòng; `side`: lệch sang phải bao nhiêu stud.
 function NpcWalk.place(route: Route, t: number, share: number, side: number): Place
 	local distance, moving = NpcWalk.travel(route, t + share * route.period)
-	local ax, az = NpcWalk.point(route, distance - ROUND)
-	local bx, bz = NpcWalk.point(route, distance + ROUND)
-	local x, z = NpcWalk.point(route, distance)
+	-- Chỗ đứng là trung bình của đoạn đường quanh đó, nên hướng đi đúng bằng dây cung nối hai đầu đoạn.
+	local round = math.max(ROUND, route.speed * ROUND_TIME)
+	local ax, az = NpcWalk.point(route, distance - round)
+	local bx, bz = NpcWalk.point(route, distance + round)
+	local x, z = 0, 0
+	for index = 1, SAMPLES do
+		local px, pz = NpcWalk.point(route, distance + round * ((2 * index - 1) / SAMPLES - 1))
+		x += px / SAMPLES
+		z += pz / SAMPLES
+	end
 	local dx, dz = bx - ax, bz - az
 	local long = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
 	dx, dz = dx / long, dz / long
 	return {
-		x = (ax + bx + 2 * x) / 4 - dz * side,
-		z = (az + bz + 2 * z) / 4 + dx * side,
+		x = x - dz * side,
+		z = z + dx * side,
 		yaw = math.deg(math.atan2(-dx, -dz)),
 		distance = distance,
 		moving = moving,
 	}
 end
 
--- Góc khớp khi bước; trả thêm độ nhún (stud). `still`: khớp giữ yên vì tay cầm đồ.
+-- Góc khớp khi bước; trả thêm độ hạ người (stud). `leg`: stud từ hông xuống đất; `still`: khớp giữ yên vì tay cầm đồ.
+-- Chân trụ lùi đúng bằng quãng người đi tới nên bàn chân đứng yên trên đất; chân kia đưa ra trước trong lúc đó.
 function NpcWalk.pose(
 	gait: Gait,
+	leg: number,
+	speed: number,
 	distance: number,
 	moving: number,
 	still: { [string]: boolean }?
 ): (NpcIdle.Pose, number)
-	local phase = 2 * math.pi * distance / gait.stride
-	local swing = math.sin(phase) * moving
+	local top = math.min(MAX_SWING, gait.swing * math.max(1, speed / EASY_SPEED))
+	local reach = leg * math.sin(math.rad(top)) -- bàn chân đưa xa nhất, tính từ dưới hông
+	local step = 2 * reach -- một bước
+	local phase = (distance / step) % 2
+	local leftDown = phase < 1
+	local share = phase % 1
+	local planted = reach * (1 - 2 * share) * moving
+	local swinging = reach * (2 * share * share * (3 - 2 * share) - 1) * moving
+	local left = math.deg(math.asin((if leftDown then planted else swinging) / leg))
+	local right = math.deg(math.asin((if leftDown then swinging else planted) / leg))
+	local swing = math.clamp((left - right) / (2 * top), -1, 1)
 	local pose: NpcIdle.Pose = {
-		ChanT = { x = gait.swing * swing, y = 0, z = 0 },
-		ChanP = { x = -gait.swing * swing, y = 0, z = 0 },
+		ChanT = { x = left, y = 0, z = 0 },
+		ChanP = { x = right, y = 0, z = 0 },
 		TayT = { x = -gait.arms * swing, y = 0, z = 0 },
 		TayP = { x = gait.arms * swing, y = 0, z = 0 },
-		Than = { x = 0, y = 2.5 * swing, z = 0 },
 	}
 	if still then
 		for joint in still do
 			pose[joint] = nil
 		end
 	end
-	-- Chân đưa xa nhất thì người thấp nhất.
-	return pose, -gait.bob * swing * swing
+	-- Chân trụ nghiêng thì hông thấp xuống, để bàn chân vẫn chạm đất.
+	return pose, math.sqrt(leg * leg - planted * planted) - leg
 end
 
 -- Cộng hai bộ góc (động tác đứng và bước chân).

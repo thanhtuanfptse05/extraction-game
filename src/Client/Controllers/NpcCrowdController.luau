@@ -195,12 +195,14 @@ local function step(dt: number)
 		person.ground += (floor - person.ground) * (if person.placed then math.min(1, dt * 10) else 1)
 
 		local still = NpcCrowd.still[person.kind]
+		local joints = NpcCrowdParts[person.id].joints
 		local time = now + person.offset
 		local pose: NpcIdle.Pose
 		local drop = 0
 		if route then
 			local at = NpcWalk.place(route, serverTime, person.share, person.side)
-			local stepPose, bob = NpcWalk.pose(NpcCrowd.gait[person.kind], at.distance, at.moving, still)
+			local stepPose, bob =
+				NpcWalk.pose(NpcCrowd.gait[person.kind], joints.ChanT.at[2], route.speed, at.distance, at.moving, still)
 			local idle = NpcIdle.pose({ Npcs.common, NpcCrowd.idle[person.kind] }, still, time, 0)
 			-- Đang đi thì bớt động tác đứng.
 			pose = NpcWalk.add(stepPose, idle, 1 - at.moving * 0.7)
@@ -210,7 +212,7 @@ local function step(dt: number)
 		end
 		local root = CFrame.new(person.position.X, person.ground + drop, person.position.Z)
 			* CFrame.Angles(0, math.rad(person.yaw), 0)
-		local solved = NpcRig.frames(NpcCrowdParts[person.id].joints, root, pose)
+		local solved = NpcRig.frames(joints, root, pose)
 		if not person.placed then
 			-- Đặt vào đúng chỗ trước khi cho hiện, để không thấy người đứng ở gốc bản đồ.
 			person.placed = true

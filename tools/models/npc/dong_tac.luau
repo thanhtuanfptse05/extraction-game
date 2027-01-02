@@ -6,6 +6,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
+local NpcCrowdParts = require("../../../src/Shared/Models/NpcCrowdParts")
 local NpcIdle = require("../../../src/Shared/Util/NpcIdle")
 local NpcCrowd = require("../../../src/Shared/Config/NpcCrowd")
 local NpcWalk = require("../../../src/Shared/Util/NpcWalk")
@@ -16,8 +17,10 @@ local out: { [string]: { NpcIdle.Pose } } = {}
 if process.args[3] == "di" then
 	for id, gait in NpcCrowd.gait do
 		out[id] = {}
+		local leg = NpcCrowdParts[id].joints.ChanT.at[2]
+		local stride = 4 * leg * math.sin(math.rad(gait.swing))
 		for frame = 0, frames - 1 do
-			local pose, drop = NpcWalk.pose(gait, frame / frames * gait.stride, 1, NpcCrowd.still[id])
+			local pose, drop = NpcWalk.pose(gait, leg, 1, frame / frames * stride, 1, NpcCrowd.still[id])
 			table.insert(out[id], pose);
 			(out[id][frame + 1] :: any).ha = drop
 		end
