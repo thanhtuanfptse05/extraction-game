@@ -4,7 +4,7 @@ local Crates = require("../src/Shared/Core/DevCrates")
 local Shop = require("../src/Shared/Systems/Shop")
 local Loadouts = require("../src/Shared/Config/DevLoadouts")
 local Items = require("../src/Shared/Data/Items")
-local Schema = require("../src/Shared/Config/DevSchema")
+local Schema = require("../src/Shared/Core/DevSchema")
 local Snapshot = require("../src/Shared/Systems/DevBagSnapshot")
 local Types = require("../src/Shared/Contracts/Types")
 

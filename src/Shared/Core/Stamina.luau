@@ -1,19 +1,10 @@
 --!strict
 -- Logic thuần cho thể lực và mức trọng lượng (bản giao phần 1). Test bằng Lune.
 
-export type Tier = {
-	key: string, -- khóa chuỗi tên mức
-	below: number, -- mức áp dụng khi tỉ lệ trọng lượng / sức mang nhỏ hơn số này
-	speed: number, -- nhân với tốc độ
-	cost: number, -- nhân với thể lực tốn khi chạy nhanh và lăn
-}
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type Tier = ConfigTypes.WeightTier
 
-export type Config = {
-	max: number,
-	regenFull: number, -- mỗi giây khi gần đầy
-	regenEmpty: number, -- mỗi giây khi cạn; ở giữa thì nội suy theo phần trăm còn lại
-	resprintAt: number,
-}
+export type Config = ConfigTypes.StaminaConfig
 
 export type State = {
 	value: number,

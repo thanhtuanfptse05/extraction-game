@@ -1,9 +1,9 @@
 --!strict
 -- Mây khối của trận (Tuán 25/12: mây phải là khối thật, không phải hình vẽ trên ảnh trời). Mọi số ở đây là TẠM.
 
-local CloudField = require("../View/CloudField")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
-local Clouds: CloudField.Config = {
+local Clouds: ConfigTypes.CloudConfig = {
 	folder = "MapSky", -- thư mục mẫu mây trong ReplicatedStorage, do công cụ dựng map đặt; không có thì không có mây
 	rows = 7, -- số hàng và cột mây trong một ô trời
 	span = 3600, -- cạnh ô trời, stud; ô lặp lại khắp nơi (Shared/View/CloudField)

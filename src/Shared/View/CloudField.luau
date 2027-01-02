@@ -6,19 +6,8 @@
 
 local CloudField = {}
 
-export type Config = {
-	folder: string,
-	rows: number,
-	span: number,
-	heightMin: number,
-	heightMax: number,
-	scaleMin: number,
-	scaleMax: number,
-	speed: number,
-	fade: number,
-	pull: number,
-	color: { number }, -- đỏ, lục, lam 0 đến 255
-}
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type Config = ConfigTypes.CloudConfig
 
 export type Cloud = {
 	kind: number, -- mẫu mây thứ mấy, từ 1

@@ -10,22 +10,12 @@
 
 local Types = require("../Contracts/Types")
 
--- Chỗ đặt chùm sáng: x ngang (dương là bên phải), y cao, z (âm là phía trước), stud; chúc xuống `tilt` độ.
-export type Mount = { x: number, y: number, z: number, tilt: number }
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type Mount = ConfigTypes.LightMount
 
-export type Config = {
-	drainTestMul: number,
-	revealRangeMul: number, -- trời tối hẳn: kẻ địch thấy người bật đèn xa gấp chừng này
-	tick: number, -- giây giữa hai lần trừ độ bền (server)
-	syncSteps: number, -- gửi túi đồ cho máy người chơi mỗi khi độ bền qua một nấc (20 nấc = mỗi 5%)
-	lowFraction: number, -- dưới mức này thanh độ bền đổi cam (bản vẽ GĐ1.6 bản 3b mục 4)
-	hand: Mount, -- đèn pin trên tay, tính từ HumanoidRootPart
-	head: Mount, -- mũ có đèn, tính từ Head
-	-- Icon của chỉ báo đèn: ký tự emoji tạm (không phải chữ cần dịch) tới khi ảnh icon theo bản vẽ được tải lên.
-	icons: { hand: Icon, head: Icon },
-}
+export type Config = ConfigTypes.LightConfig
 
-export type Icon = { glyph: string, asset: string? }
+export type Icon = ConfigTypes.LightIcon
 
 -- Món đèn đang dùng được của một người: đèn pin đang cầm (`where` = "hand"), không thì mũ có đèn ở ô đội đầu
 -- ("head").

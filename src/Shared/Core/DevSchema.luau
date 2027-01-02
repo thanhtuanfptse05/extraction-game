@@ -1,8 +1,10 @@
 --!strict
-local DevCrates = if script then require(script.Parent.Parent.Core.DevCrates) else require("../Core/DevCrates")
+-- Bảng mô tả mọi thông số chỉnh được trong menu DEV, dựng từ các bảng gốc và luật của Lõi (hòm, kinh tế, súng).
+-- Tệp này có hàm và gọi luật nên thuộc lớp Lõi, không phải bảng thông số (docs/kien-truc.md mục 2).
+local DevCrates = if script then require(script.Parent.DevCrates) else require("./DevCrates")
 local Data = if script then require(script.Parent.Parent.Data.DevLoot) else require("../Data/DevLoot")
-local Economy = if script then require(script.Parent.Parent.Core.DevEconomy) else require("../Core/DevEconomy")
-local GunTuning = if script then require(script.Parent.Parent.Core.GunTuning) else require("../Core/GunTuning")
+local Economy = if script then require(script.Parent.DevEconomy) else require("./DevEconomy")
+local GunTuning = if script then require(script.Parent.GunTuning) else require("./GunTuning")
 
 export type Field = {
 	key: string,

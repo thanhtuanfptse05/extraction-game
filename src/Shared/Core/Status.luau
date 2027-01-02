@@ -32,17 +32,8 @@ export type State = {
 	heavyWound: boolean,
 }
 
-export type Config = {
-	bleedPerSecond: number,
-	traumaPainAt: number,
-	traumaHeavyAt: number,
-	stunDuration: number,
-	stunSpreadMul: number,
-	painStaminaMul: number,
-	fractureSpeedMul: number,
-	heavyWoundMaxHealthCut: number,
-	chanceTestMul: number,
-}
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type Config = ConfigTypes.StatusConfig
 
 -- Hậu quả đang chạy. Ở căn cứ (active = false) mọi thứ về trung tính.
 export type Effects = {

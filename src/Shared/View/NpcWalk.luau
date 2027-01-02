@@ -43,10 +43,8 @@ export type Feet = {
 	atX: { [string]: number }, -- chỗ hai bàn chân ở khung hình trước, theo thế giới
 	atZ: { [string]: number },
 }
-export type Gait = {
-	swing: number, -- độ, biên độ đưa chân
-	arms: number, -- độ, biên độ đưa tay (nhỏ khi tay cầm đồ)
-}
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type Gait = ConfigTypes.NpcGait
 
 local NpcWalk = {}
 

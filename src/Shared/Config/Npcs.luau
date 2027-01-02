@@ -4,9 +4,9 @@
 -- z dương là nghiêng sang trái (tay phải dang ra, tay trái khép vào). Cách đọc bảng: Shared/View/NpcIdle.
 -- Module dùng chung giữa Studio và Lune.
 
-local NpcIdle = require("../View/NpcIdle")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
-type Track = NpcIdle.Track
+type Track = ConfigTypes.NpcTrack
 
 local Npcs = {}
 

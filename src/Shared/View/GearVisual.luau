@@ -24,20 +24,9 @@ type Vec3 = { number }
 export type GunBox = { left: number, right: number, top: number, front: number, back: number }
 -- Chỗ đặt điểm Grip trong UpperTorso: gốc và ba trục của súng.
 export type Pose = { pos: Vec3, right: Vec3, up: Vec3, back: Vec3 }
--- Cách đeo súng (Config/GearVisual.backGun).
-export type BackGun = {
-	longPart: number,
-	press: number,
-	stack: number,
-	tilt: number,
-	grip: number,
-	height: number,
-	floor: number,
-	tuck: number,
-	crouch: number,
-}
--- Nới balo cho ôm ngoài giáp: `back` dời túi ra sau (stud), `strap` là tỉ lệ nới quai (ngang, cao, trước sau).
-export type PackFit = { back: number, strap: Vec3 }
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type BackGun = ConfigTypes.BackGun
+export type PackFit = ConfigTypes.PackFit
 
 local GUN_SLOTS = { "gun1", "gun2" }
 local BACK_GUN: { [string]: Anchor } = { gun1 = "back_gun_1", gun2 = "back_gun_2" }

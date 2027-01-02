@@ -6,9 +6,9 @@
 
 local Map08NewSites = require("./Map08NewSites")
 local Map08Walk = require("./Map08Walk")
-local RaidLayout = require("../Core/RaidLayout")
+local MapTypes = require("../Contracts/MapTypes")
 
-local Map08New: RaidLayout.Layout = table.clone(Map08Walk)
+local Map08New: MapTypes.Layout = table.clone(Map08Walk)
 Map08New.id = "map08_new"
 -- CX-030, TẠM: Bến cá P07, điểm đi được ở Kho cá. Hai nhiệm vụ dùng chung quest_zone.
 Map08New.questZone = { x = 2129.75, z = -57.25 }

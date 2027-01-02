@@ -18,7 +18,7 @@ local DevMenu = require(script.Parent.Parent.UI.DevMenu)
 local MiniHud = require(script.Parent.Parent.UI.DevMiniHud)
 local ConfigPanel = require(script.Parent.Parent.UI.DevConfigPanel)
 local Bits = require(script.Parent.Parent.UI.DevBits)
-local Schema = require(ReplicatedStorage.Shared.Config.DevSchema)
+local Schema = require(ReplicatedStorage.Shared.Core.DevSchema)
 local Panels = require(script.Parent.Parent.UI.DevItemPanels)
 
 local Controller = {}

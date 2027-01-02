@@ -5,18 +5,8 @@
 --   * Có `on` và `off`: làm trong `on` giây rồi nghỉ `off` giây, lặp lại, lệch `delay` giây; vào ra êm.
 --   * `when`: "near" chỉ làm khi có người ở gần, "far" chỉ làm khi không có ai.
 
-export type Track = {
-	joint: string,
-	axis: string, -- "x" | "y" | "z"
-	deg: number,
-	period: number?,
-	phase: number?, -- phần của chu kỳ, 0 đến 1
-	hold: boolean?,
-	on: number?,
-	off: number?,
-	delay: number?,
-	when: string?,
-}
+local ConfigTypes = require("../Contracts/ConfigTypes")
+export type Track = ConfigTypes.NpcTrack
 export type Angles = { x: number, y: number, z: number }
 export type Pose = { [string]: Angles }
 

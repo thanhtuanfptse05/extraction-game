@@ -3,10 +3,9 @@
 -- Chỗ đứng và tuyến đi: Data/NpcCrowdPlaces. Mọi số là TẠM. Cách đọc bảng động tác: Shared/View/NpcIdle.
 -- Module dùng chung giữa Studio và Lune.
 
-local NpcIdle = require("../View/NpcIdle")
-local NpcWalk = require("../View/NpcWalk")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
-type Track = NpcIdle.Track
+type Track = ConfigTypes.NpcTrack
 
 local NpcCrowd = {}
 
@@ -79,8 +78,8 @@ NpcCrowd.idle = {
 } :: { [string]: { Track } }
 
 -- Dáng đi. Tay cầm đồ chỉ nhúc nhích nhẹ.
-local ADULT: NpcWalk.Gait = { swing = 27, arms = 5 }
-local CHILD: NpcWalk.Gait = { swing = 30, arms = 6 }
+local ADULT: ConfigTypes.NpcGait = { swing = 27, arms = 5 }
+local CHILD: ConfigTypes.NpcGait = { swing = 30, arms = 6 }
 NpcCrowd.gait = {
 	n16 = ADULT,
 	n24 = { swing = 25, arms = 3 },
@@ -95,7 +94,7 @@ NpcCrowd.gait = {
 	n39 = { swing = 24, arms = 4 },
 	n40 = { swing = 24, arms = 4 },
 	n41 = { swing = 24, arms = 4 },
-} :: { [string]: NpcWalk.Gait }
+} :: { [string]: ConfigTypes.NpcGait }
 
 -- Khớp giữ yên: gậy của bà cụ chống xuống đất; chĩa của nông dân chống đất khi đứng; tay bố giữ chân con.
 NpcCrowd.still = {

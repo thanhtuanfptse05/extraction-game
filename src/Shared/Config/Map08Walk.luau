@@ -4,7 +4,7 @@
 -- Chỉ dùng khi đặt thuộc tính RaidMap = "map08_walk" trên Workspace ở chế độ Edit; không có trong bảng điều khiển.
 
 local Map08 = require("./Map08")
-local RaidLayout = require("../Core/RaidLayout")
+local MapTypes = require("../Contracts/MapTypes")
 
 -- Ảnh chụp thẳng từ trên xuống từ dữ liệu dựng map (tools/map-rework/ban-do/anh_ban_do.py), phủ đúng `bounds` của Map08.
 -- Bốn ô theo hàng, từ trái sang phải rồi từ trên xuống; đổi map thì chụp, tải lại và thay bốn mã này.
@@ -36,7 +36,7 @@ local DETAIL: { string } = {
 }
 
 -- Tên 17 khu, đặt ngay trên mép bắc của khu theo mặt bằng mới.
-local LABELS: { RaidLayout.MinimapShape } = {
+local LABELS: { MapTypes.MinimapShape } = {
 	{ kind = "label", x = 1570, z = -866, w = 1, d = 1, labelKey = "map.poi.p01" },
 	{ kind = "label", x = 1973, z = -726, w = 1, d = 1, labelKey = "map.poi.p02" },
 	{ kind = "label", x = 2342, z = -530, w = 1, d = 1, labelKey = "map.poi.p03" },
@@ -56,7 +56,7 @@ local LABELS: { RaidLayout.MinimapShape } = {
 	{ kind = "label", x = 2831, z = -426, w = 1, d = 1, labelKey = "map.poi.p17" },
 }
 
-local Map08Walk: RaidLayout.Layout = table.clone(Map08)
+local Map08Walk: MapTypes.Layout = table.clone(Map08)
 Map08Walk.id = "map08_walk"
 Map08Walk.sites = {}
 Map08Walk.sitePoolUsed = nil

@@ -13,7 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.GunTuning)
-local Schema = require(ReplicatedStorage.Shared.Config.DevSchema)
+local Schema = require(ReplicatedStorage.Shared.Core.DevSchema)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local GunTuning = require(ReplicatedStorage.Shared.Core.GunTuning)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)

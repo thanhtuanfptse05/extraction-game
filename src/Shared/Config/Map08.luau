@@ -6,9 +6,9 @@
 -- Hệ tọa độ: X sang đông, -Z lên bắc, mặt sàn Y = -0,11. Giữa hồ khoảng (2360, -160).
 
 local Map08Sites = require("./Map08Sites")
-local RaidLayout = require("../Core/RaidLayout")
+local MapTypes = require("../Contracts/MapTypes")
 
-local Map08: RaidLayout.Layout = {
+local Map08: MapTypes.Layout = {
 	id = "map08",
 	worldFolder = "Map08",
 	-- Tia nhóm MapRay đi qua khối giới hạn vô hình (nhóm MapLimits) của map, theo ma trận va chạm của place (D-094).
@@ -223,7 +223,7 @@ local Map08: RaidLayout.Layout = {
 		{ kind = "label", x = 3296, z = 671, w = 1, d = 1, labelKey = "map.poi.p15" },
 		{ kind = "label", x = 2470, z = 519, w = 1, d = 1, labelKey = "map.poi.p16" },
 		{ kind = "label", x = 2850, z = -438, w = 1, d = 1, labelKey = "map.poi.p17" },
-	} :: { RaidLayout.MinimapShape },
+	} :: { MapTypes.MinimapShape },
 }
 
 return Map08

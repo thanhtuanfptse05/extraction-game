@@ -2,7 +2,7 @@
 -- Thông số camera, di chuyển, thể lực, trọng lượng (bản giao phần 1, D-005; phiếu A2).
 -- TẠM: mọi con số là thông số chỉnh khi test, Tuán chưa cho số. Sửa ở đây, không sửa trong code.
 
-local Types = require("../Core/Stamina")
+local ConfigTypes = require("../Contracts/ConfigTypes")
 
 local Movement = {
 	-- Camera theo D-095 (bản của bên làm map, Tuán chọn 22/12): sau lưng 4 stud, lệch phải 1,25, góc nhìn 65 độ
@@ -67,7 +67,7 @@ local Movement = {
 		regenFull = 20, -- mỗi giây khi gần đầy
 		regenEmpty = 8, -- mỗi giây khi cạn; ở giữa đổi dần theo phần trăm còn lại
 		resprintAt = 20, -- cạn rồi thì hồi tới mức này mới chạy lại được
-	} :: Types.Config,
+	} :: ConfigTypes.StaminaConfig,
 
 	carryCapacity = 30, -- kg, balo cộng thêm ở A6
 	-- Nhẹ dưới 50%, Trung bình dưới 80%, Nặng tới 100%, Quá tải trên 100%.
@@ -76,7 +76,7 @@ local Movement = {
 		{ key = "hud.weight_tier.medium", below = 0.8, speed = 0.95, cost = 1.25 },
 		{ key = "hud.weight_tier.heavy", below = 1.000001, speed = 0.8, cost = 1.6 },
 		{ key = "hud.weight_tier.overloaded", below = math.huge, speed = 0.4, cost = 2.5 },
-	} :: { Types.Tier },
+	} :: { ConfigTypes.WeightTier },
 }
 
 return Movement
