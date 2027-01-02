@@ -16,7 +16,7 @@ local Objects = require(RS.Data.RoomObjects)
 local Places = require(RS.Config.Places)
 local Profile = require(RS.Core.Profile)
 local Travel = require(RS.Core.Travel)
-local Room = require(script.Parent.RoomService)
+local Room = require(script.Parent.Parent.Core.StationHost)
 local Data = require(script.Parent.Parent.Core.DataService)
 local Bags = require(script.Parent.Parent.Core.InventoryService)
 local Container = require(script.Parent.Parent.Core.ContainerService)
@@ -63,7 +63,7 @@ local function action(
 		return
 	end
 	if mode == "craft" then
-		local part = Room.stationPart(player, target)
+		local part = Room.part(player, target)
 		if not part or (char:GetPivot().Position - part.Position).Magnitude > Config.closeDistance then
 			Net.event("CraftView"):FireClient(player, nil)
 			Net.event("Notice"):FireClient(player, { key = "interact.notice.far" })
@@ -265,11 +265,11 @@ local function action(
 			assert(Grid.place(rooms, Objects.byId, size, placed))
 			rooms.stations = stations
 			stations[kind] = state
-			Room.stationAdded(player, placed)
+			Room.added(player, placed)
 			installed = true
 		else
 			state.level += 1
-			Room.stationChanged(player)
+			Room.changed(player)
 		end
 		Data.saveBody(player, bag)
 		Bags.changed(player)

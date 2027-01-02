@@ -22,6 +22,7 @@ local Quests = require(ReplicatedStorage.Shared.Systems.Quests)
 
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
@@ -306,7 +307,8 @@ local function handleAction(player: Player, action: any, questId: any)
 			return Quests.claim(tx, data, inv, def, now, Items.byId, InventoryConfig.baseCells)
 		end)
 		if ok then
-			require(script.Parent.ProgressionService).sync(player)
+			-- Phần thưởng có kinh nghiệm: màn tiến độ tự gửi lại (ProgressionService nghe bước này).
+			Events.step("ProgressChanged", { player = player })
 			sendState(player, true, { kind = "claimed", questId = def.id })
 		end
 	elseif action == "reclaim" then
@@ -357,6 +359,14 @@ local function scanBoardCandidate(instance: Instance)
 end
 
 function QuestService:Init()
+	-- Tính năng khác báo một việc ở căn cứ (mua, bán, cất đồ vào rương): ghi tiến độ nhiệm vụ.
+	Events.onStep("BaseAction", function(info: { player: Player, action: string })
+		QuestService.recordBaseAction(info.player, info.action)
+	end)
+	-- Tính năng khác vừa đổi sổ nhiệm vụ trong hồ sơ (gói khởi đầu): gửi lại cho người chơi.
+	Events.onStep("QuestsChanged", function(info: { player: Player })
+		QuestService.sync(info.player)
+	end)
 	Net.event("QuestState")
 end
 

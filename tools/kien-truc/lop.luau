@@ -61,9 +61,32 @@ local gates = {
 	profile = { "src/Server/Core/DataService.luau", "src/Server/Core/TransactionService.luau" },
 }
 
+-- Nhóm tính năng của lớp Hệ thống: một tính năng chia ra nhiều tệp. Các tệp cùng nhóm được gọi thẳng nhau; khác
+-- nhóm thì đi qua lõi (bước nối và sự kiện của Server/Core/Events, giao diện do lõi giữ như StationHost).
+-- Thêm tệp vào một nhóm chỉ khi nó là một phần của chính tính năng đó, không phải để qua máy kiểm.
+local S = "src/Server/Systems/"
+local features: { [string]: { string } } = {
+	-- AI địch: bộ điều khiển, bộ não quái và khung xương quái.
+	enemy = { S .. "EnemyService.luau", S .. "MonsterBrain.luau", S .. "MonsterRig.luau" },
+	-- Kinh nghiệm và cấp: phần chung và phần chỉ chạy trong trận.
+	progression = { S .. "ProgressionService.luau", S .. "ProgressionRaidService.luau" },
+	-- Nhiệm vụ: phần chung và phần chỉ chạy trong trận.
+	quest = { S .. "QuestService.luau", S .. "QuestRaidService.luau" },
+	-- Lập đội và vào trận: tổ đội, kho tổ đội giữa các server, hàng chờ PvP, cổng vào trận.
+	squad = {
+		S .. "SquadService.luau",
+		S .. "SquadStoreService.luau",
+		S .. "PvpQueueService.luau",
+		S .. "RaidGateService.luau",
+	},
+	-- Menu DEV: bảng chỉnh chung, chỉnh kinh tế, chỉnh súng.
+	dev = { S .. "DevConfigService.luau", S .. "DevEconomyService.luau", S .. "GunTuningService.luau" },
+}
+
 return {
 	folders = folders,
 	modules = modules,
 	engine = engine,
 	gates = gates,
+	features = features,
 }

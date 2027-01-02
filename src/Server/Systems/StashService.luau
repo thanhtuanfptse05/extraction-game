@@ -28,8 +28,8 @@ local Stash = require(ReplicatedStorage.Shared.Systems.Stash)
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
-local QuestService = require(script.Parent.QuestService)
-local RoomService = require(script.Parent.RoomService)
+local StationHost = require(script.Parent.Parent.Core.StationHost)
+local Events = require(script.Parent.Parent.Core.Events)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
 local StashService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
@@ -38,7 +38,7 @@ local SLACK = 2 -- stud cộng thêm vào khoảng bấm khi server kiểm (lệ
 
 -- Vật thuộc phòng của chính người chơi, và người đó đang đứng trong phòng mình.
 local function ownTarget(player: Player, target: Instance): boolean
-	return target:GetAttribute(Attributes.RoomOwner) == player.UserId and RoomService.canUse(player)
+	return target:GetAttribute(Attributes.RoomOwner) == player.UserId and StationHost.canUse(player)
 end
 
 local function uidOf(target: Instance): string?
@@ -85,7 +85,8 @@ local function chestChanged(player: Player, target: Instance, view: any)
 	if chest then
 		Stash.save(chest, view.list)
 		if next(view.list) ~= nil then
-			QuestService.recordBaseAction(player, "stash_item")
+			-- Nhiệm vụ tự ghi việc này (QuestService nghe bước "BaseAction").
+			Events.step("BaseAction", { player = player, action = "stash_item" })
 		end
 	end
 end

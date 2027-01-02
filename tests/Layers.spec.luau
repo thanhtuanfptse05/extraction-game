@@ -145,8 +145,38 @@ return function(t)
 				end
 			end
 		end
+		for _, paths in Lop.features :: { [string]: { string } } do
+			for _, path in paths do
+				if not fs.isFile(path) then
+					table.insert(missing, path)
+				end
+			end
+		end
 		t.ok(#missing == 0, `tools/kien-truc/lop.luau ghi tệp không tồn tại:{show(missing)}`)
 	end)
+
+	t.test(
+		"nhóm tính năng: chỉ gồm tệp của lớp Hệ thống phía server, mỗi tệp một nhóm",
+		function()
+			local seen: { [string]: string } = {}
+			local wrong: { string } = {}
+			for name, paths in Lop.features :: { [string]: { string } } do
+				t.ok(#paths >= 2, `nhóm {name} phải có từ hai tệp`)
+				for _, path in paths do
+					if string.sub(path, 1, #"src/Server/Systems/") ~= "src/Server/Systems/" then
+						table.insert(wrong, `{path} (nhóm {name}) không nằm trong src/Server/Systems`)
+					elseif seen[path] then
+						table.insert(wrong, `{path} nằm ở hai nhóm: {seen[path]} và {name}`)
+					end
+					seen[path] = name
+				end
+			end
+			t.ok(#wrong == 0, show(wrong))
+			t.ok(Lib.sameFeature("src/Server/Systems/QuestRaidService.luau", "src/Server/Systems/QuestService.luau"))
+			t.ok(not Lib.sameFeature("src/Server/Systems/ShopService.luau", "src/Server/Systems/QuestService.luau"))
+			t.ok(not Lib.sameFeature("src/Server/Systems/ShopService.luau", "src/Server/Systems/StashService.luau"))
+		end
+	)
 
 	local scan = Lib.scan("src")
 

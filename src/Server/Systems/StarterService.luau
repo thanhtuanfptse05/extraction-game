@@ -19,8 +19,8 @@ local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
-local QuestService = require(script.Parent.QuestService)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
 local StarterService = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
@@ -124,15 +124,19 @@ local function claim(player: Player)
 	if not done then
 		return
 	end
-	Profile.takeStarterClaim(data)
-	q.active["q_start_01"] = nil
-	q.done.q_start_01 = true
-	if q.pinned == "q_start_01" then
-		q.pinned = nil
-	end
-	require(script.Parent.ProgressionService).awardXp(player, Rewards.xp or 0)
+	DataService.update(player, "starter_claim", function(profile)
+		Profile.takeStarterClaim(profile)
+		local quests = profile.quests
+		quests.active["q_start_01"] = nil
+		quests.done.q_start_01 = true
+		if quests.pinned == "q_start_01" then
+			quests.pinned = nil
+		end
+	end)
+	-- Kinh nghiệm của phần thưởng do ProgressionService cộng, sổ nhiệm vụ do QuestService gửi lại (hai bước nối).
+	Events.step("XpReward", { player = player, amount = Rewards.xp or 0 })
 	InventoryService.changed(player)
-	QuestService.sync(player)
+	Events.step("QuestsChanged", { player = player })
 	if mailed > 0 then
 		Log.info(`{player.Name}: gói khởi đầu, {mailed} chồng không vừa balo vào hòm nhận đồ`)
 	end

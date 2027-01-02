@@ -8,7 +8,8 @@
 --   healthWriters tệp ghi thẳng `.Health =` hay `.MaxHealth =` của Humanoid mà không phải cửa ghi máu (Lop.gates.health).
 --   dataFunctions tệp ở lớp data có hàm.
 --   engineInPure  tệp dùng chung ở lớp core, systems dùng engine mà không nằm trong danh sách cho phép.
---   systemsCross  service ở lớp systems gọi thẳng service systems khác (đợt 4 chuyển sang sự kiện).
+--   systemsCross  service ở lớp systems gọi thẳng service systems thuộc tính năng khác (cùng nhóm trong
+--                 `Lop.features` thì được).
 
 local fs = require("@lune/fs")
 
@@ -153,6 +154,18 @@ function Lib.requireExprs(code: string): { string }
 end
 
 -- Đưa các cách viết về dạng chuỗi tên nối bằng dấu chấm.
+-- Tệp thuộc nhóm tính năng nào (Lop.features); nil: không thuộc nhóm nào.
+local featureOf: { [string]: string } = {}
+for name, paths in Lop.features :: { [string]: { string } } do
+	for _, path in paths do
+		featureOf[path] = name
+	end
+end
+
+function Lib.sameFeature(a: string, b: string): boolean
+	return featureOf[a] ~= nil and featureOf[a] == featureOf[b]
+end
+
 local function dotted(expr: string): string
 	local text = string.gsub(expr, "%s+", "")
 	text = string.gsub(text, 'game:GetService%("([%w_]+)"%)', "%1")
@@ -323,6 +336,7 @@ function Lib.scan(root: string): Scan
 					and targetLayer == "systems"
 					and string.sub(file, 1, #SERVER) == SERVER
 					and string.sub(target, 1, #SERVER) == SERVER
+					and not Lib.sameFeature(file, target)
 				then
 					table.insert(result.systemsCross, `{file} -> {target}`)
 				end

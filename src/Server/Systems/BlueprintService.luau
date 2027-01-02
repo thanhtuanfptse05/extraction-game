@@ -6,7 +6,7 @@ local Net = require(RS.Util.Net)
 local Types = require(RS.Contracts.Types)
 local Data = require(script.Parent.Parent.Core.DataService)
 local Bags = require(script.Parent.Parent.Core.InventoryService)
-local Room = require(script.Parent.RoomService)
+local Room = require(script.Parent.Parent.Core.StationHost)
 local Container = require(script.Parent.Parent.Core.ContainerService)
 local Tx = require(script.Parent.Parent.Core.TransactionService)
 local Service = { Places = { "base" } }

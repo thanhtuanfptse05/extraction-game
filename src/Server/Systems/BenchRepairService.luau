@@ -15,7 +15,7 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.Parent.Core.DataService)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
-local RoomService = require(script.Parent.RoomService)
+local StationHost = require(script.Parent.Parent.Core.StationHost)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
 local BenchRepairService = { Places = { "base" } }
@@ -28,7 +28,7 @@ local function nearGearBench(player: Player, data: any): boolean
 	end
 	for _, obj in data.room.objects do
 		if obj.kind == "bench_gear" then
-			local part = RoomService.stationPart(player, obj.uid)
+			local part = StationHost.part(player, obj.uid)
 			if part and (root.Position - part.Position).Magnitude <= BlueprintsConfig.benchRepair.interactRange then
 				return true
 			end
@@ -57,7 +57,7 @@ function BenchRepairService:Start()
 		if
 			not humanoid
 			or humanoid.Health <= 0
-			or not RoomService.canUse(player)
+			or not StationHost.canUse(player)
 			or DataService.isTraveling(player)
 		then
 			return

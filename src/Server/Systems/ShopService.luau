@@ -16,7 +16,7 @@ local Quests = require(Shared.Systems.Quests)
 local Types = require(Shared.Contracts.Types)
 local Data = require(script.Parent.Parent.Core.DataService)
 local Bags = require(script.Parent.Parent.Core.InventoryService)
-local QuestService = require(script.Parent.QuestService)
+local Events = require(script.Parent.Parent.Core.Events)
 local Transactions = require(script.Parent.Parent.Core.TransactionService)
 local Service = { Places = { "base" } }
 local stalls =
@@ -231,7 +231,8 @@ local function action(player: Player, token: any, op: any, arg: any, count: any)
 		if done then
 			if op == "confirm" then
 				table.clear(s.cart)
-				QuestService.recordBaseAction(player, if selling then "sell_item" else "buy_item")
+				-- Nhiệm vụ tự ghi việc này (QuestService nghe bước "BaseAction").
+				Events.step("BaseAction", { player = player, action = if selling then "sell_item" else "buy_item" })
 			end
 			Bags.changed(player)
 			send(player, s, if op == "confirm" then "success" else nil)

@@ -11,6 +11,7 @@ local Place = require(ReplicatedStorage.Shared.Core.Place)
 local Progression = require(ReplicatedStorage.Shared.Systems.Progression)
 
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
@@ -197,6 +198,14 @@ local function handleUseBook(player: Player, itemId: any)
 end
 
 function ProgressionService:Init()
+	-- Tính năng khác thưởng kinh nghiệm (gói khởi đầu): cộng ở đây.
+	Events.onStep("XpReward", function(info: { player: Player, amount: number })
+		ProgressionService.awardXp(info.player, info.amount)
+	end)
+	-- Tính năng khác vừa đổi tiến độ trong hồ sơ (nhận thưởng nhiệm vụ): gửi lại cho người chơi.
+	Events.onStep("ProgressChanged", function(info: { player: Player })
+		ProgressionService.sync(info.player)
+	end)
 	Net.event("ProgressAction")
 	Net.event("ProgressState")
 end

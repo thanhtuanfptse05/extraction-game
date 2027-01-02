@@ -15,7 +15,7 @@ local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
 local HealthService = require(script.Parent.Parent.Core.HealthService)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
-local RoomService = require(script.Parent.RoomService)
+local StationHost = require(script.Parent.Parent.Core.StationHost)
 local StatusBaseService = require(script.Parent.Parent.Core.StatusBaseService)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 local VitalsService = require(script.Parent.Parent.Core.VitalsService)
@@ -114,7 +114,7 @@ local function handleTreat(player: Player, selected: any)
 end
 
 local function handleBedUpgrade(player: Player)
-	if not RoomService.canUse(player) then
+	if not StationHost.canUse(player) then
 		Net.event("Notice"):FireClient(player, { key = "interact.notice.unavailable" })
 		return
 	end
@@ -145,7 +145,7 @@ local function handleBedUpgrade(player: Player)
 		end)
 	end
 	if ok and nextLevel then
-		RoomService.stationChanged(player)
+		StationHost.changed(player)
 		InventoryService.changed(player)
 		local character = player.Character
 		if character then

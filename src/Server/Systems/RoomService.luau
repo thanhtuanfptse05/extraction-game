@@ -39,6 +39,7 @@ local RoomUpgrade = require(ReplicatedStorage.Shared.Systems.RoomUpgrade)
 local Stash = require(ReplicatedStorage.Shared.Systems.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local StationHost = require(script.Parent.Parent.Core.StationHost)
 local DataService = require(script.Parent.Parent.Core.DataService)
 local HealthService = require(script.Parent.Parent.Core.HealthService)
 local StandUp = require(script.Parent.Parent.Core.StandUp)
@@ -704,6 +705,13 @@ function RoomService.standingIn(player: Player): number
 end
 
 function RoomService:Init()
+	-- Phòng riêng là nơi đặt trạm: các tính năng trạm hỏi qua StationHost của lõi, không require thẳng tệp này.
+	StationHost.provide({
+		canUse = RoomService.canUse,
+		part = RoomService.stationPart,
+		changed = RoomService.stationChanged,
+		added = RoomService.stationAdded,
+	})
 	for _, name in { "ElevatorList", "RoomState" } do
 		Net.event(name)
 	end
