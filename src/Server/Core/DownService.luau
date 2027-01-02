@@ -161,6 +161,10 @@ local function clearDownAttributes(character: Model)
 	character:SetAttribute(Attributes.ReviveEndsAt, 0)
 end
 
+local function point(v: Vector3): Downed.Point
+	return { x = v.X, y = v.Y, z = v.Z }
+end
+
 -- Báo `StateChanged` đúng một lần cho mỗi lần một người đổi trạng thái đứng, gục, chết, đã rút. Luật đổi nằm ở
 -- `Shared/Core/Downed` (theo `States.life`); ở đây chỉ so với lần báo trước để phát bản tin.
 local function publishLife(squad: Downed.Squad)
@@ -358,8 +362,9 @@ local function onReviveHold(player: Player, on: any, target: any)
 	if root == nil or mateRoot == nil or not CombatService.isTargetable(player.Character) then
 		return
 	end
-	local flat = (root.Position - mateRoot.Position) * Vector3.new(1, 0, 1)
-	if flat.Magnitude > Config.reviveRange or math.abs(root.Position.Y - mateRoot.Position.Y) > Config.reviveHeight then
+	if
+		not Downed.reviveReach(point(root.Position), point(mateRoot.Position), Config.reviveRange, Config.reviveHeight)
+	then
 		return
 	end
 	if not Downed.startRevive(squad, idOf(player), idOf(mate)) then
@@ -403,10 +408,6 @@ local function onWatchMate(player: Player, target: any)
 	end
 	watching[player] = mate
 	player.ReplicationFocus = rootOf(mate.Character)
-end
-
-local function point(v: Vector3): Downed.Point
-	return { x = v.X, y = v.Y, z = v.Z }
 end
 
 local function tick(dt: number)

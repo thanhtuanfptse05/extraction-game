@@ -82,17 +82,11 @@ local function effectiveCapacity(): number
 end
 
 local function effectiveStaminaConfig(): Stamina.Config
-	local maxMul = statusNumber(Attributes.BuffStaminaMaxMul)
-	local regenMul = statusNumber(Attributes.BuffStaminaRegenMul)
-	if maxMul == 1 and regenMul == 1 then
-		return Config.stamina
-	end
-	return {
-		max = Config.stamina.max * maxMul,
-		regenFull = Config.stamina.regenFull * regenMul,
-		regenEmpty = Config.stamina.regenEmpty * regenMul,
-		resprintAt = Config.stamina.resprintAt,
-	}
+	return Stamina.buffed(
+		Config.stamina,
+		statusNumber(Attributes.BuffStaminaMaxMul),
+		statusNumber(Attributes.BuffStaminaRegenMul)
+	)
 end
 
 function MovementController.status(): Status

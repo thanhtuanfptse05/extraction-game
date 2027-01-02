@@ -13,6 +13,19 @@ export type State = {
 
 local Stamina = {}
 
+-- Thông số thể lực sau khi nhân hệ số của thuốc tăng lực: trần thể lực nhân `maxMul`, hai tốc độ hồi nhân
+-- `regenMul`. Client dùng để đoán trước thanh thể lực, server dùng để soát cú lăn; hai bên phải ra cùng một số.
+function Stamina.buffed(config: Config, maxMul: number, regenMul: number): Config
+	if maxMul == 1 and regenMul == 1 then
+		return config
+	end
+	local out = table.clone(config)
+	out.max = config.max * maxMul
+	out.regenFull = config.regenFull * regenMul
+	out.regenEmpty = config.regenEmpty * regenMul
+	return out
+end
+
 function Stamina.new(config: Config): State
 	return { value = config.max, exhausted = false }
 end

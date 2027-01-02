@@ -591,11 +591,11 @@ function CombatService:Start()
 		local guard = rollGuards[player] or RollGuard.new(now, Movement.stamina)
 		rollGuards[player] = guard
 		local cost = Movement.rollCost * Stamina.placeCostMul(Place.role(), Movement.staminaCostByPlace)
-		local cfg = table.clone(Movement.stamina)
-		cfg.max *= (character:GetAttribute(Attributes.BuffStaminaMaxMul) :: number?) or 1
-		local regen = (character:GetAttribute(Attributes.BuffStaminaRegenMul) :: number?) or 1
-		cfg.regenFull *= regen
-		cfg.regenEmpty *= regen
+		local cfg = Stamina.buffed(
+			Movement.stamina,
+			(character:GetAttribute(Attributes.BuffStaminaMaxMul) :: number?) or 1,
+			(character:GetAttribute(Attributes.BuffStaminaRegenMul) :: number?) or 1
+		)
 		cost *= (character:GetAttribute(Attributes.BuffStaminaCostMul) :: number?) or 1
 		local inv = InventoryService.get(player)
 		cost *= if inv then Inventory.staminaMul(inv, Items.byId) else 1

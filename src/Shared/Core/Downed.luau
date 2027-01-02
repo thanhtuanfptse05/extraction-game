@@ -269,6 +269,13 @@ function Downed.stopRevive(squad: Squad, target: string): { Event }
 	return events
 end
 
+-- Người cứu có đủ gần để bắt đầu cứu không: cách người gục không quá `range` stud đo theo mặt đất và không lệch
+-- cao quá `height` stud (không cứu xuyên sàn). Server dùng để nhận lệnh cứu, client dùng để hiện nút cứu.
+function Downed.reviveReach(from: Point, target: Point, range: number, height: number): boolean
+	local dx, dz = target.x - from.x, target.z - from.z
+	return dx * dx + dz * dz <= range * range and math.abs(target.y - from.y) <= height
+end
+
 -- Việc cứu còn giữ được không: người cứu lệch khỏi chỗ đứng lúc bắt đầu không quá `reviveMove` stud và cách
 -- người gục không quá `reviveRange` stud. Đo theo mặt đất (x, z).
 function Downed.reviveHolds(start: Point, now: Point, target: Point, rules: Rules): boolean

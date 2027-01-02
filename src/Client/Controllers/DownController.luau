@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Downed)
+local Downed = require(ReplicatedStorage.Shared.Core.Downed)
 local EdgeMark = require(ReplicatedStorage.Shared.View.EdgeMark)
 local KeyHint = require(ReplicatedStorage.Shared.View.KeyHint)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -255,8 +256,16 @@ function DownController:Start()
 			local flat = if root
 				then ((mateRoot.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
 				else math.huge
-			local height = if root then math.abs(mateRoot.Position.Y - root.Position.Y) else math.huge
-			if flat <= Config.reviveRange and height <= Config.reviveHeight and flat < nearestDistance then
+			-- Cùng một phép đo với server (`DownService` nhận lệnh cứu): gần đủ thì mới hiện nút cứu.
+			local at, mateAt = if root then root.Position else nil, mateRoot.Position
+			local reach = at ~= nil
+				and Downed.reviveReach(
+					{ x = at.X, y = at.Y, z = at.Z },
+					{ x = mateAt.X, y = mateAt.Y, z = mateAt.Z },
+					Config.reviveRange,
+					Config.reviveHeight
+				)
+			if reach and flat < nearestDistance then
 				nearest = other
 				nearestDistance = flat
 			end
