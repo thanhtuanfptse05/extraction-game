@@ -13,6 +13,14 @@ Một hai câu: xong việc này thì có thêm gì.
 ## Sẽ làm
 Danh sách cụ thể, có số đo (stud, số tam giác, giây, số viên đạn...). Với asset: kèm ảnh tham khảo hoặc phác khối.
 
+## Dữ liệu, lệnh, đường ống, sự kiện (với tính năng mới)
+Theo `docs/kien-truc.md`. Bỏ qua với việc chỉ có hình, tài liệu hoặc sửa lỗi nhỏ.
+- **Dữ liệu mới:** bảng nào trong `Data/` hay `Config/`, kiểu nào trong `Contracts/Types`.
+- **Lệnh:** Remote hay lệnh nội bộ nào làm đổi trạng thái.
+- **Đường ống đi qua:** đồ và tiền, sát thương, máu và chỉ số sống, trạng thái, hồ sơ. Kiểm gì, điều chỉnh gì.
+- **Sự kiện phát ra:** tên và dữ liệu kèm theo; ai nghe.
+- **Thuộc lớp nào:** tệp mới nằm ở lớp nào trong `tools/kien-truc/lop.luau`.
+
 ## Không làm trong task này
 Những thứ dễ bị hiểu nhầm là có trong task.
 
