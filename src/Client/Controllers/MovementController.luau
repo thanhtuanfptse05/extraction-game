@@ -8,7 +8,7 @@
 -- A4: ngắm đi chậm 40%; lăn né báo server để đạn và đòn không trúng.
 -- A6: trọng lượng thật từ túi đồ; đang dùng đồ thì đi chậm, đang mở rương hay đang xem đồ trong rương thì đứng yên;
 --     chạy nhanh hoặc lăn khi đang dùng đồ thì ngắt việc đó.
--- GĐ1.5: thời gian chờ lăn né tính từ lúc bắt đầu lăn (Util/Stamina.rollReadyIn), HUD hiện lúc chờ.
+-- GĐ1.5: thời gian chờ lăn né tính từ lúc bắt đầu lăn (Shared/Core/Stamina.rollReadyIn), HUD hiện lúc chờ.
 -- GĐ1.4: trạng thái xấu do server ghi vào thuộc tính nhân vật (Contracts/Attributes): gãy xương đi chậm,
 --     không chạy nhanh, không lăn; đau tốn thể lực hơn. Server vẫn tự kiểm lăn né.
 -- GĐ3.10 (D-106): bấm để ngồi, bấm lại để đứng. Ngồi thì đi chậm; bấm chạy nhanh hoặc lăn là đứng dậy. Đứng dưới
@@ -20,16 +20,16 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
-local Crouch = require(ReplicatedStorage.Shared.Util.Crouch)
+local Crouch = require(ReplicatedStorage.Shared.Core.Crouch)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local InventoryConfig = require(ReplicatedStorage.Shared.Config.Inventory)
-local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local Shove = require(ReplicatedStorage.Shared.Util.Shove)
-local Stamina = require(ReplicatedStorage.Shared.Util.Stamina)
-local Survival = require(ReplicatedStorage.Shared.Util.Survival)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local Shove = require(ReplicatedStorage.Shared.Core.Shove)
+local Stamina = require(ReplicatedStorage.Shared.Core.Stamina)
+local Survival = require(ReplicatedStorage.Shared.Core.Survival)
 local SurvivalConfig = require(ReplicatedStorage.Shared.Config.Survival)
 local CameraController = require(script.Parent.CameraController)
 

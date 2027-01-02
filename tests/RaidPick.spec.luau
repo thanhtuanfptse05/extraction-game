@@ -1,7 +1,7 @@
 --!strict
 -- Lựa chọn trận ở bảng điều khiển (GĐ3.3; D-002, D-003, D-013, D-014): map hiện theo game, mức độ map có, PvP khóa,
 -- server không tin lựa chọn client gửi.
-local RaidPick = require("../src/Shared/Util/RaidPick")
+local RaidPick = require("../src/Shared/Systems/RaidPick")
 
 local CATALOG: RaidPick.Catalog = {
 	maps = {

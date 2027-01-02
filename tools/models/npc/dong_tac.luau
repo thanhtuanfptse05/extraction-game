@@ -7,9 +7,9 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 
 local NpcCrowdParts = require("../../../src/Shared/Models/NpcCrowdParts")
-local NpcIdle = require("../../../src/Shared/Util/NpcIdle")
+local NpcIdle = require("../../../src/Shared/View/NpcIdle")
 local NpcCrowd = require("../../../src/Shared/Config/NpcCrowd")
-local NpcWalk = require("../../../src/Shared/Util/NpcWalk")
+local NpcWalk = require("../../../src/Shared/View/NpcWalk")
 local Npcs = require("../../../src/Shared/Config/Npcs")
 
 local path, frames = process.args[1], tonumber(process.args[2]) :: number

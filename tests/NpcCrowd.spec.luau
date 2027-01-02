@@ -1,12 +1,12 @@
 --!strict
--- Người ngoại cảnh của căn cứ: chỗ đứng và tuyến (Data/NpcCrowdPlaces), động tác (Config/NpcCrowd), bước đi (Util/NpcWalk).
+-- Người ngoại cảnh của căn cứ: chỗ đứng và tuyến (Data/NpcCrowdPlaces), động tác (Config/NpcCrowd), bước đi (Shared/View/NpcWalk).
 
 local NpcCrowd = require("../src/Shared/Config/NpcCrowd")
 local NpcCrowdParts = require("../src/Shared/Models/NpcCrowdParts")
-local NpcCrowdPick = require("../src/Shared/Util/NpcCrowdPick")
+local NpcCrowdPick = require("../src/Shared/View/NpcCrowdPick")
 local NpcCrowdPlaces = require("../src/Shared/Data/NpcCrowdPlaces")
-local NpcIdle = require("../src/Shared/Util/NpcIdle")
-local NpcWalk = require("../src/Shared/Util/NpcWalk")
+local NpcIdle = require("../src/Shared/View/NpcIdle")
+local NpcWalk = require("../src/Shared/View/NpcWalk")
 
 return function(t: any)
 	t.test("161 người, ai cũng có model và động tác", function()

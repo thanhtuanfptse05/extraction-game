@@ -9,7 +9,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
-local BaseMapCheck = require("../src/Shared/Util/BaseMapCheck")
+local BaseMapCheck = require("../src/Shared/Systems/BaseMapCheck")
 local BaseMarkers = require("../src/Shared/Contracts/BaseMarkers")
 local Strings = require("../src/Shared/Localization/Strings")
 

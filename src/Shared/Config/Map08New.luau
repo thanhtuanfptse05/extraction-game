@@ -6,7 +6,7 @@
 
 local Map08NewSites = require("./Map08NewSites")
 local Map08Walk = require("./Map08Walk")
-local RaidLayout = require("../Util/RaidLayout")
+local RaidLayout = require("../Core/RaidLayout")
 
 local Map08New: RaidLayout.Layout = table.clone(Map08Walk)
 Map08New.id = "map08_new"

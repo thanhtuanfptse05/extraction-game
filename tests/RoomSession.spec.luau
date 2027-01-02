@@ -1,7 +1,7 @@
 --!strict
 -- Phòng riêng trong server căn cứ (GĐ2.2; D-012, D-089): ai thấy phòng nào ở thang máy, bạn bè vào chỉ nhìn, người
 -- lạ phải được mời, chủ phòng rời căn cứ thì hết mời và khách về sảnh, chỉ chủ phòng dùng đồ trong phòng.
-local RoomSession = require("../src/Shared/Util/RoomSession")
+local RoomSession = require("../src/Shared/Systems/RoomSession")
 
 local OWNER, FRIEND, STRANGER, OTHER = 100, 200, 300, 400
 

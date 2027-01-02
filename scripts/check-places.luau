@@ -14,6 +14,9 @@ local PLACES = {
 	{ file = "build/ExtractionGame-Base.rbxl", role = "base" },
 }
 
+-- Thư mục lớp của server (docs/kien-truc.md). Main.server nạp cả ba.
+local SERVER_LAYERS = { "Core", "Systems", "Presentation" }
+
 local problems: { string } = {}
 
 local function need(ok: boolean, message: string)
@@ -38,13 +41,20 @@ for _, place in PLACES do
 	need(shared ~= nil, `{place.file}: thiếu ReplicatedStorage.Shared`)
 	local server = game:GetService("ServerScriptService"):FindFirstChild("Server")
 	need(server ~= nil and server:FindFirstChild("Main") ~= nil, `{place.file}: thiếu Server.Main`)
-	need(server ~= nil and server:FindFirstChild("Services") ~= nil, `{place.file}: thiếu Server.Services`)
+	local count = 0
+	for _, layer in SERVER_LAYERS do
+		local folder = server and server:FindFirstChild(layer)
+		need(folder ~= nil, `{place.file}: thiếu Server.{layer}`)
+		if folder then
+			count += #folder:GetChildren()
+		end
+	end
+	need(server == nil or server:FindFirstChild("Services") == nil, `{place.file}: còn thư mục Server.Services cũ`)
 	local scripts = game:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
 	local client = scripts and scripts:FindFirstChild("Client")
 	need(client ~= nil and client:FindFirstChild("Controllers") ~= nil, `{place.file}: thiếu Client.Controllers`)
 	if #problems == 0 then
-		local count = #(server :: any).Services:GetChildren()
-		print(`{place.file}: PlaceRole = {place.role}, {count} module trong Services`)
+		print(`{place.file}: PlaceRole = {place.role}, {count} module server trong {table.concat(SERVER_LAYERS, ", ")}`)
 	end
 end
 

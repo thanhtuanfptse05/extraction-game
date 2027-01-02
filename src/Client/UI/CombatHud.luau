@@ -4,7 +4,7 @@
 -- offset Roblox ở UIScale 1 (Kit/Scale).
 --   * Tâm ngắm: bốn vạch, khoảng hở bằng đúng độ lệch hiện tại của súng; mờ khi đang cầm súng lên.
 --   * Dấu trúng: X trắng (xuyên hoặc không giáp), X xanh xám có khiên (bị giáp chặn), X đỏ to (hạ gục), thêm vòng
---     tròn khi trúng đầu; súng nhiều viên gộp một dấu kèm số viên (Util/HitMark, Config/Hud.hitMark).
+--     tròn khi trúng đầu; súng nhiều viên gộp một dấu kèm số viên (Shared/View/HitMark, Config/Hud.hitMark).
 --   * Cụm vũ khí: thanh ba ô vũ khí (UI/WeaponBar) trong cột đáy màn (UI/Dock).
 --     PC (bản vẽ 3a mục 8 và bản 8; Tuán chọn lại 23/12 thay vị trí giữa đáy của 9a): góc dưới phải; trên thanh là
 --     dòng tên súng và chip chế độ bắn kèm phím, cột cấp đạn (mũi tên sang cấp sẽ nạp khi khác) kèm phím, số viên
@@ -17,8 +17,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local HitMark = require(ReplicatedStorage.Shared.Util.HitMark)
-local HudView = require(ReplicatedStorage.Shared.Util.HudView)
+local HitMark = require(ReplicatedStorage.Shared.View.HitMark)
+local HudView = require(ReplicatedStorage.Shared.View.HudView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)

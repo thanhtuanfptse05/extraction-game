@@ -1,5 +1,5 @@
 --!strict
-local RoomGrid = require("../src/Shared/Util/RoomGrid")
+local RoomGrid = require("../src/Shared/Systems/RoomGrid")
 local RoomObjects = require("../src/Shared/Data/RoomObjects")
 return function(t)
 	t.test("RoomObjects giữ khung Bàn Nâng Cấp (bench_upgrade) đặt được lên lưới phòng", function()

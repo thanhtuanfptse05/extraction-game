@@ -2,7 +2,7 @@
 -- Đèn pin cầm tay và mũ có đèn (GĐ1.5; D-014, D-020, D-057, D-083).
 local Config = require("../src/Shared/Config/Light")
 local Types = require("../src/Shared/Contracts/Types")
-local Light = require("../src/Shared/Util/Light")
+local Light = require("../src/Shared/View/Light")
 
 local DEFS: { [string]: Types.ItemDef } = {
 	flash = {

@@ -5,7 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local CancelState = require(script.Parent.Parent.UI.CancelState)
 local Toast = require(script.Parent.Parent.UI.Toast)

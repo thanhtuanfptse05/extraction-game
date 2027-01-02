@@ -11,7 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local ProgressionConfig = require(ReplicatedStorage.Shared.Config.Progression)
-local Progression = require(ReplicatedStorage.Shared.Util.Progression)
+local Progression = require(ReplicatedStorage.Shared.Systems.Progression)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Compact = require(script.Parent.SkillTreeCompact)
 local ScreenDim = require(script.Parent.ScreenDim)

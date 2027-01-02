@@ -2,7 +2,7 @@
 -- Các place trong một game (phiếu GĐ0.5). Cách dùng: docs/places.md.
 --   * Place căn cứ (base): server chung, người chơi vào game là tới đây.
 --   * Place trận (raid): mỗi trận một server riêng.
--- Vai của place đang chạy do Util/Place quyết, theo bảng này và PlaceRole trong file place.
+-- Vai của place đang chạy do Shared/Core/Place quyết, theo bảng này và PlaceRole trong file place.
 
 local BaseMarkers = require("../Contracts/BaseMarkers")
 

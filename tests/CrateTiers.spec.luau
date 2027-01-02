@@ -1,12 +1,12 @@
 --!strict
--- Cấp hòm theo mức độ của trận (Util/CrateTiers; Tuán chốt 01/01/2027): mỗi mức trên Dễ nâng mọi hòm một cấp, các
+-- Cấp hòm theo mức độ của trận (Shared/Core/CrateTiers; Tuán chốt 01/01/2027): mỗi mức trên Dễ nâng mọi hòm một cấp, các
 -- điểm trúng hòm xịn ra cấp trong ngoặc, riêng một điểm mỗi trận ra cấp cao nhất.
 
 local CrateLooks = require("../src/Shared/Config/CrateLooks")
-local CrateTiers = require("../src/Shared/Util/CrateTiers")
+local CrateTiers = require("../src/Shared/Core/CrateTiers")
 local Map08New = require("../src/Shared/Config/Map08New")
-local RaidLayout = require("../src/Shared/Util/RaidLayout")
-local RaidPlan = require("../src/Shared/Util/RaidPlan")
+local RaidLayout = require("../src/Shared/Core/RaidLayout")
+local RaidPlan = require("../src/Shared/Core/RaidPlan")
 
 -- Số ngẫu nhiên có hạt giống, để bài test chạy lại ra cùng kết quả.
 local function seeded(seed: number): (number, number) -> number

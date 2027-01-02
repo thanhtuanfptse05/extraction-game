@@ -1,5 +1,5 @@
 --!strict
-local Inspect = require("../src/Shared/Util/Inspect")
+local Inspect = require("../src/Shared/Systems/Inspect")
 local Press = require("../src/Shared/Config/InspectPress")
 local Times = require("../src/Shared/Config/InspectTimes")
 local Items = require("../src/Shared/Data/Items")

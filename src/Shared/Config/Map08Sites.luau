@@ -8,7 +8,7 @@
 --     khu hòm, 3 chỗ đầu cạnh hòm cấp cao nhất; điểm trung trong 26 stud, điểm nhỏ trong 13 stud.
 --   * Đồ trong hòm theo cấp hòm (`tier`, RaidLayout.crateLoot); `loot` ở đây chỉ dùng khi hòm không ghi cấp.
 
-local RaidLayout = require("../Util/RaidLayout")
+local RaidLayout = require("../Core/RaidLayout")
 
 local BASIC = "loot_crate_basic"
 local GOOD = "loot_crate_camp_big"

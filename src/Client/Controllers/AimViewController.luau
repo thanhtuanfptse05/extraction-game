@@ -3,24 +3,24 @@
 -- Lúc ngắm, CameraController ẩn cả thân mình, nên ở đây chép khẩu đang cầm (model HeldItem của HeldVisualService)
 -- thành một bản chỉ máy này thấy, đặt theo camera: đỉnh súng ngay dưới tâm ngắm, nòng chỉ đúng hướng nhìn.
 -- Súng tháo lắp (thuộc tính Gun): Client/Gun/GunAimView đặt mắt đúng sau kính đang lắp, có tâm ngắm theo kính.
--- Chỉ là hình: đạn thật và tia ngắm không đổi; vệt đạn vẽ từ đầu nòng của bản này. Số ở Config/Movement.aimView, phép tính ở Util/AimView.
+-- Chỉ là hình: đạn thật và tia ngắm không đổi; vệt đạn vẽ từ đầu nòng của bản này. Số ở Config/Movement.aimView, phép tính ở Shared/View/AimView.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local AimView = require(ReplicatedStorage.Shared.Util.AimView)
+local AimView = require(ReplicatedStorage.Shared.View.AimView)
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Config = require(ReplicatedStorage.Shared.Config.Movement)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local CameraController = require(script.Parent.CameraController)
 local GunAimView = require(script.Parent.Parent.Gun.GunAimView)
 local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
 local Reticle = require(script.Parent.Parent.UI.Reticle)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
 local AudioController = require(script.Parent.AudioController)
-local Timeline = require(ReplicatedStorage.Shared.Util.GunAudioTimeline)
+local Timeline = require(ReplicatedStorage.Shared.View.GunAudioTimeline)
 local AudioConfig = require(ReplicatedStorage.Shared.Config.GunAudio)
 
 local AimViewController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)

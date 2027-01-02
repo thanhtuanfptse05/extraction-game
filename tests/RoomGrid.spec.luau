@@ -1,8 +1,8 @@
 --!strict
 -- Lưới ô phòng riêng (GĐ2.2): đặt, dời, xoay, không chồng lấn, không ra ngoài lưới, phòng mặc định.
 local Config = require("../src/Shared/Config/Room")
-local Profile = require("../src/Shared/Util/Profile")
-local RoomGrid = require("../src/Shared/Util/RoomGrid")
+local Profile = require("../src/Shared/Core/Profile")
+local RoomGrid = require("../src/Shared/Systems/RoomGrid")
 local RoomObjects = require("../src/Shared/Data/RoomObjects")
 
 local defs = RoomObjects.byId

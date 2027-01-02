@@ -1,6 +1,6 @@
 --!strict
 -- Vai của place: căn cứ (base) hay trận (raid), và module nào chạy ở place nào (phiếu GĐ0.5).
--- Logic thuần, không đụng engine, test bằng tests/PlaceRole.spec.luau. Phần đọc engine ở Util/Place.
+-- Logic thuần, không đụng engine, test bằng tests/PlaceRole.spec.luau. Phần đọc engine ở Shared/Core/Place.
 -- Cách dùng: docs/places.md.
 
 local PlaceRole = {}

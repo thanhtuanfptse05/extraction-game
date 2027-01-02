@@ -3,7 +3,7 @@
 -- TẠM (GĐ1): thiết kế chưa có giá trị cho các số này; Tuán chọn để thông số tạm, chỉnh khi chơi thử (19/12).
 -- Tỉ lệ gây trạng thái nằm trong dữ liệu của từng vũ khí và từng loại quái, không nằm ở đây.
 
-local Types = require("../Util/Status")
+local Types = require("../Core/Status")
 
 local Status: Types.Config = {
 	-- Chảy máu: mất máu mỗi giây cho tới khi băng (máu đầy 100 thì khoảng 100 giây là chết).

@@ -1,7 +1,7 @@
 --!strict
 -- Gục và cứu (phiếu GĐ3.5; D-101, D-102): luật Tuán chốt 23/12.
 local Config = require("../src/Shared/Config/Downed")
-local Downed = require("../src/Shared/Util/Downed")
+local Downed = require("../src/Shared/Core/Downed")
 local Remotes = require("../src/Shared/Contracts/Remotes")
 
 local RULES: Downed.Rules = Config

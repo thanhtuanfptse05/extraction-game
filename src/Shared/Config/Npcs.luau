@@ -1,10 +1,10 @@
 --!strict
 -- NPC căn cứ (phiếu docs/demos/GD4-npc-can-cu.md): model của từng vai, hướng đứng và động tác đứng. Mọi số là TẠM.
 -- Góc theo độ quanh khớp, trục của thân: x dương là đưa tay ra trước hoặc ngẩng đầu, y dương là quay sang trái,
--- z dương là nghiêng sang trái (tay phải dang ra, tay trái khép vào). Cách đọc bảng: Util/NpcIdle.
+-- z dương là nghiêng sang trái (tay phải dang ra, tay trái khép vào). Cách đọc bảng: Shared/View/NpcIdle.
 -- Module dùng chung giữa Studio và Lune.
 
-local NpcIdle = require("../Util/NpcIdle")
+local NpcIdle = require("../View/NpcIdle")
 
 type Track = NpcIdle.Track
 
@@ -45,7 +45,7 @@ Npcs.faceYaw = {
 	event = 180,
 } :: { [string]: number }
 
--- Phím F ở NPC có thuộc tính TalkRange (Util/NpcTalk). Mọi số là TẠM.
+-- Phím F ở NPC có thuộc tính TalkRange (Shared/Systems/NpcTalk). Mọi số là TẠM.
 Npcs.talk = {
 	maxRange = 30, -- stud, TalkRange lớn hơn thì coi như đặt sai
 	slack = 3, -- stud server cộng thêm cho lệch mạng

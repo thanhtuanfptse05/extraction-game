@@ -1,7 +1,7 @@
 --!strict
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
-local Loading = require("../src/Shared/Util/ModelLoading")
+local Loading = require("../src/Shared/View/ModelLoading")
 
 return function(t)
 	t.test("Model: chỉ lên lịch lại lỗi tạm thời, không đoán sai số trong asset ID", function()

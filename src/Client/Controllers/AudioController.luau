@@ -11,7 +11,7 @@ local Players = game:GetService("Players")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local AudioConfig = require(ReplicatedStorage.Shared.Config.Audio)
 local Config = require(ReplicatedStorage.Shared.Config.GunAudio)
-local Timeline = require(ReplicatedStorage.Shared.Util.GunAudioTimeline)
+local Timeline = require(ReplicatedStorage.Shared.View.GunAudioTimeline)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 
 local AudioController = {}

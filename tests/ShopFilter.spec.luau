@@ -1,6 +1,6 @@
 --!strict
-local Filter = require("../src/Shared/Util/ShopFilter")
-local Shop = require("../src/Shared/Util/Shop")
+local Filter = require("../src/Shared/View/ShopFilter")
+local Shop = require("../src/Shared/Systems/Shop")
 local Items = require("../src/Shared/Data/Items")
 local Strings = require("../src/Shared/Localization/Strings")
 

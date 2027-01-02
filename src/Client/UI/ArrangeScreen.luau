@@ -4,7 +4,7 @@
 --   * Bấm một món để chọn, kéo để dời, R xoay 90 độ, B hay nút Xong để thoát. Chỗ định đặt viền xanh là đặt được,
 --     viền đỏ là không (đè món khác, ra ngoài lưới, chặn lối ra cửa); thả ở chỗ đỏ thì món về chỗ cũ. Chỗ cũ của món
 --     đang dời hiện mờ tới khi đặt xong.
---   * Kiểm trước trên máy bằng Util/RoomGrid (cùng luật với server); server vẫn kiểm lại (RoomMoveObject).
+--   * Kiểm trước trên máy bằng Shared/Systems/RoomGrid (cùng luật với server); server vẫn kiểm lại (RoomMoveObject).
 --   * Bảng bên phải: món đang chọn (tên, số ô chiếm, số ô đồ của rương), nút Xoay R và Xong B, cỡ lưới.
 
 local Players = game:GetService("Players")
@@ -12,8 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Room)
-local Profile = require(ReplicatedStorage.Shared.Util.Profile)
-local RoomGrid = require(ReplicatedStorage.Shared.Util.RoomGrid)
+local Profile = require(ReplicatedStorage.Shared.Core.Profile)
+local RoomGrid = require(ReplicatedStorage.Shared.Systems.RoomGrid)
 local RoomObjects = require(ReplicatedStorage.Shared.Data.RoomObjects)
 local Button = require(script.Parent.Kit.Button)
 local Dashed = require(script.Parent.Dashed)

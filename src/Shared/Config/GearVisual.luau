@@ -3,12 +3,12 @@
 -- x sang phải, y lên trên (giữa thân cao 3,2 stud so với chân), z dương là ra sau lưng.
 -- Model và cỡ của giáp, balo, súng lấy từ danh mục model (Models/Spawner); ở đây chỉ có cách đặt.
 
-local Types = require("../Util/GearVisual")
+local Types = require("../View/GearVisual")
 
 local GearVisual = {
 	-- Súng không cầm trên tay. Số TẠM, theo bản vẽ Tuán duyệt 02/01/2027.
 	backGun = {
-		longPart = 1.05, -- bộ phận dài từ mức này mới tính vào bề dày súng (Util/GearVisual.gunBox)
+		longPart = 1.05, -- bộ phận dài từ mức này mới tính vào bề dày súng (Shared/View/GearVisual.gunBox)
 		press = 0.04, -- ép lún vào mặt lưng, để không hở
 		stack = 0.5, -- khẩu chéo thứ hai lún vào khẩu thứ nhất, chỉ nhô ra thêm phần này của bề dày khẩu thứ nhất
 		tilt = 28, -- độ nghiêng khi bắt chéo, không đeo balo

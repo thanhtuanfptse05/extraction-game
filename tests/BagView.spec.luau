@@ -1,13 +1,13 @@
 --!strict
 -- Màn túi đồ và lục đồ (GĐ1.1 đợt 2, bản vẽ GĐ1.6 đã duyệt): ô đồ hiện gì, bảng giữa có dòng và nút gì,
 -- đoán trước kéo thả có được không mà không đổi túi thật.
-local BagView = require("../src/Shared/Util/BagView")
+local BagView = require("../src/Shared/View/BagView")
 local Combat = require("../src/Shared/Config/Combat")
 local Config = require("../src/Shared/Config/Inventory")
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Movement = require("../src/Shared/Config/Movement")
-local RepairKit = require("../src/Shared/Util/RepairKit")
+local RepairKit = require("../src/Shared/Core/RepairKit")
 
 local defs = Items.byId
 local BASE = 6

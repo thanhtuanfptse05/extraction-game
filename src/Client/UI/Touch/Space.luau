@@ -1,13 +1,13 @@
 --!strict
 -- Khoảng trống ở đáy màn mà cụm nút cảm ứng để lại cho cụm giữa đáy (UI/Dock), do TouchController tính bằng
--- Util/TouchLayout.freeBottom mỗi khi màn đổi cỡ hay cụm nút bật, tắt. nil: cụm nút không hiện (máy tính, màn
+-- Shared/View/TouchLayout.freeBottom mỗi khi màn đổi cỡ hay cụm nút bật, tắt. nil: cụm nút không hiện (máy tính, màn
 -- đang mở che cụm), cụm giữa đáy đặt như cũ.
 --   Space.get() -> TouchLayout.Band?   (left, right: x trên màn; width)
 --   Space.onChanged(fn)                gọi lại mỗi khi khoảng trống đổi
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local TouchLayout = require(ReplicatedStorage.Shared.Util.TouchLayout)
+local TouchLayout = require(ReplicatedStorage.Shared.View.TouchLayout)
 
 local Space = {}
 

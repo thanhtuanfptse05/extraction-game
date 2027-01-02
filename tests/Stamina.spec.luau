@@ -1,5 +1,5 @@
 --!strict
-local Stamina = require("../src/Shared/Util/Stamina")
+local Stamina = require("../src/Shared/Core/Stamina")
 local Movement = require("../src/Shared/Config/Movement")
 
 local config = Movement.stamina

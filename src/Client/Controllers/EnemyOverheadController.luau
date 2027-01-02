@@ -10,7 +10,7 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Enemies)
 local Enemies = require(ReplicatedStorage.Shared.Data.Enemies)
-local EnemyTactics = require(ReplicatedStorage.Shared.Util.EnemyTactics)
+local EnemyTactics = require(ReplicatedStorage.Shared.Systems.EnemyTactics)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local EnemyOverheadController = { Places = { "raid" } }

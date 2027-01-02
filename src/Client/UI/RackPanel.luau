@@ -11,7 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Grid = require(ReplicatedStorage.Shared.Util.Grid)
+local Grid = require(ReplicatedStorage.Shared.Core.Grid)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)

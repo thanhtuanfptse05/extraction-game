@@ -112,7 +112,7 @@ local function build(base)
 	if full then
 		local util = storage.Shared.Util
 		local fade = util:FindFirstChild("CameraFade") or make("ModuleScript", "CameraFade", util)
-		fade.Source = fs.readFile("src/Shared/Util/CameraFade.luau")
+		fade.Source = fs.readFile("src/Shared/View/CameraFade.luau")
 		storage.Shared.Config.Movement.Source = fs.readFile("src/Shared/Config/Movement.luau")
 		starter.StarterPlayerScripts.Client.Controllers.CameraController.Source =
 			fs.readFile("src/Client/Controllers/CameraController.luau")

@@ -3,7 +3,7 @@
 local fs = require("@lune/fs")
 
 local Config = require("../src/Shared/Config/Places")
-local Travel = require("../src/Shared/Util/Travel")
+local Travel = require("../src/Shared/Core/Travel")
 
 local BASE = Config.dev.base
 local RAID = Config.dev.raid
@@ -18,8 +18,8 @@ return function(t)
 	t.test("10.02: hai chiều Dev và vé Marlow Lake áp dụng cho cả ba người", function()
 		local cfg = require("../src/Shared/Config/Places")
 		local maps = require("../src/Shared/Config/RaidMaps")
-		local squad = require("../src/Shared/Util/Squad")
-		local ticket = require("../src/Shared/Util/RaidTicket")
+		local squad = require("../src/Shared/Systems/Squad")
+		local ticket = require("../src/Shared/Core/RaidTicket")
 		local base, raid = 132677191436065, 136080559577270
 		t.eq(Travel.targetOf(cfg, base, "raid"), raid)
 		t.eq(Travel.targetOf(cfg, raid, "base"), base)

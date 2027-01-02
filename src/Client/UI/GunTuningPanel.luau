@@ -7,12 +7,12 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
+local GunTuning = require(ReplicatedStorage.Shared.Core.GunTuning)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Tuning = require(ReplicatedStorage.Shared.Config.GunTuning)
-local TuningSets = require(ReplicatedStorage.Shared.Util.TuningSets)
+local TuningSets = require(ReplicatedStorage.Shared.Core.TuningSets)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 local Button = require(script.Parent.Kit.Button)

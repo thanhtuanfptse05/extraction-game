@@ -1,14 +1,14 @@
 --!strict
 -- Rương kho (GĐ2.2): cất, lấy, xếp chồng như balo, đầy thì không cất thêm; đổi qua lại dạng hồ sơ không mất
--- không nhân đôi đồ. Luật chuyển đồ là của Util/InventoryMove (`containerCells`, hợp đồng GĐ2.0); test ở đây
+-- không nhân đôi đồ. Luật chuyển đồ là của Shared/Core/InventoryMove (`containerCells`, hợp đồng GĐ2.0); test ở đây
 -- chạy đúng đường rương kho sẽ đi: hồ sơ -> Stash.open -> InventoryMove trong giao dịch -> Stash.save.
 local Config = require("../src/Shared/Config/Inventory")
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryMove = require("../src/Shared/Util/InventoryMove")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local Items = require("../src/Shared/Data/Items")
 local RoomObjects = require("../src/Shared/Data/RoomObjects")
-local Stash = require("../src/Shared/Util/Stash")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Stash = require("../src/Shared/Systems/Stash")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Types = require("../src/Shared/Contracts/Types")
 
 local defs = Items.byId

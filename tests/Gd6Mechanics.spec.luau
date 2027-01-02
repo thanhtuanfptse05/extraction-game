@@ -3,8 +3,8 @@
 -- (chỉ ĐT), hỗ trợ ngắm nhẹ 2 lớp (chỉ ĐT), phân loại Ping tổ đội và bảng âm thanh 4 kênh.
 
 local AudioConfig = require("../src/Shared/Config/Audio")
-local CombatHudMath = require("../src/Shared/Util/CombatHudMath")
-local Settings = require("../src/Shared/Util/Settings")
+local CombatHudMath = require("../src/Shared/Systems/CombatHudMath")
+local Settings = require("../src/Shared/Systems/Settings")
 local SettingsConfig = require("../src/Shared/Config/Settings")
 local UIActions = require("../src/Shared/Contracts/UIActions")
 

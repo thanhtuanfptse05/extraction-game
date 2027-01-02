@@ -1,6 +1,6 @@
 --!strict
 -- Bản đồ nhỏ góc trên phải (bản vẽ GĐ1.6-9a, 9b, 9d; D-010): khung tròn nền xanh nhạt, người chơi luôn ở giữa,
--- bắc ở trên, mũi tên chỉ hướng nhìn. Hình tĩnh do place cấp qua setShapes (Util/MinimapShapes: ảnh tổng thể nhìn
+-- bắc ở trên, mũi tên chỉ hướng nhìn. Hình tĩnh do place cấp qua setShapes (Shared/View/MinimapShapes: ảnh tổng thể nhìn
 -- từ trên xuống hoặc vật cản, điểm rút ở trận; các khu ở căn cứ). Chấm đỏ: địch đang thấy trên màn hình (D-025,
 -- bản vẽ docs/design/GD3-ban-do). Không hiện rương.
 -- Trục: x của thế giới sang phải, z của thế giới xuống dưới. Khung tròn thấy Config/Hud.minimap.viewStuds stud.
@@ -9,8 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
-local MateView = require(ReplicatedStorage.Shared.Util.MateView)
-local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
+local MateView = require(ReplicatedStorage.Shared.View.MateView)
+local MinimapShapes = require(ReplicatedStorage.Shared.View.MinimapShapes)
 local RaidConfig = require(ReplicatedStorage.Shared.Config.Raid)
 local InputMode = require(script.Parent.InputMode)
 local KeyChip = require(script.Parent.KeyChip)

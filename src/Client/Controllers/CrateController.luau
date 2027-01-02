@@ -1,14 +1,14 @@
 --!strict
 -- Hình hòm loot (Tuán duyệt 26/12): viền màu theo cấp, nắp mở lúc có người lục và để mở tới hết trận.
 -- Server chỉ có khối va chạm vô hình mang tên mẫu (MapService); máy này đặt hình vào trong khối khi hòm tải về tới. Hòm chưa
--- mở dùng bộ mảnh gộp, chỉ hòm đã mở mới dựng từng phần rời (Util/CrateLook), nên cả map gần 300 hòm vẫn ít mảnh.
+-- mở dùng bộ mảnh gộp, chỉ hòm đã mở mới dựng từng phần rời (Shared/Core/CrateLook), nên cả map gần 300 hòm vẫn ít mảnh.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
+local CrateLook = require(ReplicatedStorage.Shared.Core.CrateLook)
 local CrateLooks = require(ReplicatedStorage.Shared.Config.CrateLooks)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 

@@ -3,10 +3,10 @@
 -- TẠM: vị trí và kích thước là thông số chỉnh khi test. Sửa bảng này là đổi map.
 -- Toạ độ x, z theo stud, tâm map ở (0, 0). Map phẳng một tầng, không chỗ nào phải nhảy.
 
--- Cùng kiểu với các map khác (Util/RaidLayout); Config/RaidMaps chọn map cho trận. Giữ map này để thử: đặt thuộc tính
+-- Cùng kiểu với các map khác (Shared/Core/RaidLayout); Config/RaidMaps chọn map cho trận. Giữ map này để thử: đặt thuộc tính
 -- RaidMap = "test" trên Workspace của place (Edit, trước Play) là chơi map xám kể cả ở place đã có MAP08.
 
-local RaidLayout = require("../Util/RaidLayout")
+local RaidLayout = require("../Core/RaidLayout")
 
 export type Point = RaidLayout.Point
 export type Block = RaidLayout.Block

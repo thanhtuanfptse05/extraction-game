@@ -39,7 +39,7 @@ local function muc(cha: Instance, ten: string): Folder
 	return f
 end
 
--- Hai nhóm va chạm mà code game dựa vào (Util/MapRay): MapLimits chỉ chặn người, tia MapRay bay qua.
+-- Hai nhóm va chạm mà code game dựa vào (Shared/Core/MapRay): MapLimits chỉ chặn người, tia MapRay bay qua.
 function D.nhom()
 	for _, ten in { "MapLimits", "MapRay" } do
 		if not PhysicsService:IsCollisionGroupRegistered(ten) then

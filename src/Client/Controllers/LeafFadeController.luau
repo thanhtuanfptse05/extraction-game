@@ -1,5 +1,5 @@
 --!strict
--- Lại gần cây thì tán che màn hình (camera chui lên giữa lá khi cúi nhìn): làm mờ đúng cây đó trên máy mình. Chỉ là hình: đạn, địch và người khác không đổi. Logic ở Util/LeafFade, thông số ở Config/LeafFade.
+-- Lại gần cây thì tán che màn hình (camera chui lên giữa lá khi cúi nhìn): làm mờ đúng cây đó trên máy mình. Chỉ là hình: đạn, địch và người khác không đổi. Logic ở Shared/View/LeafFade, thông số ở Config/LeafFade.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7,8 +7,8 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.LeafFade)
-local LeafFade = require(ReplicatedStorage.Shared.Util.LeafFade)
-local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local LeafFade = require(ReplicatedStorage.Shared.View.LeafFade)
+local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 
 local LeafFadeController = { Places = { "raid" } }
 

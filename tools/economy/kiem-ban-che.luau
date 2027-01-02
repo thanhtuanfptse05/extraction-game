@@ -1,9 +1,9 @@
 --!strict
 -- Audit the recipes and prices that the Dev server actually enables.
 local Items = require("../../src/Shared/Data/Items")
-local Craft = require("../../src/Shared/Util/Crafting")
-local Shop = require("../../src/Shared/Util/Shop")
-local Inventory = require("../../src/Shared/Util/Inventory")
+local Craft = require("../../src/Shared/Systems/Crafting")
+local Shop = require("../../src/Shared/Systems/Shop")
+local Inventory = require("../../src/Shared/Core/Inventory")
 local Config = require("../../src/Shared/Config/Crafting")
 local RecipeData = require("../../src/Shared/Data/CraftRecipes")
 
@@ -102,7 +102,7 @@ assert(#leaks == 0, "Profitable NPC crafting loop")
 assert(#missingCraft == 0 and #missingSalvage == 0, "A demo recipe is missing an item definition")
 
 -- CX-048: giá mỗi lượt chế không còn chứa bản vẽ.
-local Blueprints = require("../../src/Shared/Util/Blueprints")
+local Blueprints = require("../../src/Shared/Systems/Blueprints")
 local totalGuns = 0
 for _, recipe in byStation.bench_weapon do
 	if Blueprints.requiresBlueprint(recipe.id) then

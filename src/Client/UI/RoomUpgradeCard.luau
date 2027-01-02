@@ -7,7 +7,7 @@
 -- Số liệu là RoomUpgrade.card (logic thuần, có test). Tệp này chỉ vẽ.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Crafting = require(Shared.Config.Crafting)
-local RoomUpgrade = require(Shared.Util.RoomUpgrade)
+local RoomUpgrade = require(Shared.Systems.RoomUpgrade)
 local Text = require(Shared.Util.Text)
 local U = require(script.Parent.UIComponents)
 local T = require(script.Parent.UITheme)

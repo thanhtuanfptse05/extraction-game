@@ -8,7 +8,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local MateView = require(ReplicatedStorage.Shared.Util.MateView)
+local MateView = require(ReplicatedStorage.Shared.View.MateView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local TouchConfig = require(ReplicatedStorage.Shared.Config.Touch)
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)

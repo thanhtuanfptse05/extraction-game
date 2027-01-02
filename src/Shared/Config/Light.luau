@@ -4,7 +4,7 @@
 -- Độ bền tối đa (ItemDef.durability), chùm sáng và tốc độ hao (ItemDef.light) của từng món đèn nằm trong dữ liệu
 -- vật phẩm (src/Shared/Data/ItemGroups/Lights.luau), không nằm ở đây.
 
-local Types = require("../Util/Light")
+local Types = require("../View/Light")
 
 local Light: Types.Config = {
 	drainTestMul = 1, -- chỉ để thử: đặt 30 để đèn hết nhanh

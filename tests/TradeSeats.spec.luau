@@ -1,7 +1,7 @@
 --!strict
 -- Ghế giao dịch ở quán rượu (D-181).
 local Config = require("../src/Shared/Config/Trade")
-local Seats = require("../src/Shared/Util/TradeSeats")
+local Seats = require("../src/Shared/Systems/TradeSeats")
 
 return function(t)
 	t.test("D-181: một người ngồi thì chưa có cặp, đủ hai người mới có", function()

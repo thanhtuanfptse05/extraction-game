@@ -8,7 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local HudView = require(ReplicatedStorage.Shared.Util.HudView)
+local HudView = require(ReplicatedStorage.Shared.View.HudView)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)

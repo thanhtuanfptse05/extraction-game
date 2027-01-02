@@ -1,8 +1,8 @@
 --!strict
--- NPC căn cứ: động tác đứng (Util/NpcIdle), bảng vai (Config/Npcs) và bảng mảnh sinh từ tệp .glb (Models/NpcParts).
+-- NPC căn cứ: động tác đứng (Shared/View/NpcIdle), bảng vai (Config/Npcs) và bảng mảnh sinh từ tệp .glb (Models/NpcParts).
 
 local Base = require("../src/Shared/Config/Base")
-local NpcIdle = require("../src/Shared/Util/NpcIdle")
+local NpcIdle = require("../src/Shared/View/NpcIdle")
 local NpcParts = require("../src/Shared/Models/NpcParts")
 local Npcs = require("../src/Shared/Config/Npcs")
 

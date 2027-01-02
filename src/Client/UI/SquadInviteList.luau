@@ -3,13 +3,13 @@
 -- chỗ trống của bảng điều khiển, đè lên cột Tổ đội. Hai thẻ Bạn bè và Cùng căn cứ; mỗi dòng tên, đang ở đâu, nút
 -- Mời. Mời rồi thì nút thành "Đã mời · 24 s" (đếm ở máy này). Người trong trận, không mở game, đã có tổ đội: mờ,
 -- không có nút.
---   * Rộng 380 (điện thoại 330), đệm 14 (8 10). Nội dung tính ở Util/SquadPanel.inviteList (có test).
+--   * Rộng 380 (điện thoại 330), đệm 14 (8 10). Nội dung tính ở Shared/View/SquadPanel.inviteList (có test).
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local SquadPanel = require(ReplicatedStorage.Shared.View.SquadPanel)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local InputMode = require(script.Parent.InputMode)

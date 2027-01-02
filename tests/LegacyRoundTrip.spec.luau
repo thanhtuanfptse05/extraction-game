@@ -8,10 +8,10 @@ end
 local function encode(x: any): string
 	return serde.encode("json", x)
 end
-local Profile = require("../src/Shared/Util/Profile")
+local Profile = require("../src/Shared/Core/Profile")
 local Items = require("../src/Shared/Data/Items")
-local Settings = require("../src/Shared/Util/Settings")
-local B = require("../src/Shared/Util/Blueprints")
+local Settings = require("../src/Shared/Systems/Settings")
+local B = require("../src/Shared/Systems/Blueprints")
 local function check(d: any, change: boolean): any
 	local ok, changed = Profile.migrate(d)
 	assert(ok and changed == change and d.version == 4, "migration")

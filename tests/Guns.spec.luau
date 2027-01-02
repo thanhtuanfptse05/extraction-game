@@ -1,7 +1,7 @@
 --!strict
 -- Phép tính của sáu nhóm súng (D-022, phiếu GĐ1.3): giảm theo cự ly, chế độ bắn, cầm súng lên,
 -- đổi cấp đạn, xuyên nhiều mục tiêu.
-local CombatMath = require("../src/Shared/Util/CombatMath")
+local CombatMath = require("../src/Shared/Core/CombatMath")
 local Assets = require("../src/Shared/Contracts/Assets")
 local Catalog = require("../src/Shared/Models/Catalog")
 local Config = require("../src/Shared/Config/Combat")

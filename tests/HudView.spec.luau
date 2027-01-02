@@ -1,8 +1,8 @@
 --!strict
 -- Cụm vũ khí và thẻ giáp trên HUD (bản vẽ GĐ1.6 bản 8).
-local HudView = require("../src/Shared/Util/HudView")
+local HudView = require("../src/Shared/View/HudView")
 local Hud = require("../src/Shared/Config/Hud")
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 
 local defs = Items.byId

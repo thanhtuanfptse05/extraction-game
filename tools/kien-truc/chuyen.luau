@@ -233,6 +233,17 @@ local function fixMentions(text: string, dotted: boolean): (string, number)
 	-- Chuỗi require do công cụ sinh ra: "../Util/X" viết từ một thư mục con của src/Shared.
 	text, count = replaceNamed(text, '"../Util', "/", sharedFolder, '"..')
 	total += count
+	-- Cách viết tắt trong chú thích: "Util/Profile" (không có Shared/ đứng trước).
+	local short = 0
+	text = string.gsub(text, "%f[%w_/]Util/([%w_]+)", function(name: string): string?
+		local folder = sharedFolder[name]
+		if folder == nil or folder == "Util" then
+			return nil
+		end
+		short += 1
+		return `Shared/{folder}/{name}`
+	end)
+	total += short
 	if dotted then
 		text, count = replaceNamed(text, "Shared.Util", ".", sharedFolder, "Shared")
 		total += count

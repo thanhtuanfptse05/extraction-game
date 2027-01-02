@@ -4,11 +4,11 @@
 local serde = require("@lune/serde")
 
 local Config = require("../src/Shared/Config/Combat")
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
-local Profile = require("../src/Shared/Util/Profile")
-local RepairKit = require("../src/Shared/Util/RepairKit")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Profile = require("../src/Shared/Core/Profile")
+local RepairKit = require("../src/Shared/Core/RepairKit")
+local Transaction = require("../src/Shared/Core/Transaction")
 
 local defs = Items.byId
 local tuning = Config.armor

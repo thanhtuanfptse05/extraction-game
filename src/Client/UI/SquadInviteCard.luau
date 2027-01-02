@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local SquadConfig = require(ReplicatedStorage.Shared.Config.Squad)
-local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local SquadPanel = require(ReplicatedStorage.Shared.View.SquadPanel)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local ChatSpace = require(script.Parent.ChatSpace)

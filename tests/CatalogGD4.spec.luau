@@ -5,10 +5,10 @@
 local Items = require("../src/Shared/Data/Items")
 local ShopItems = require("../src/Shared/Data/ShopItems")
 local Weapons = require("../src/Shared/Data/Weapons")
-local ThrowMath = require("../src/Shared/Util/ThrowMath")
+local ThrowMath = require("../src/Shared/Core/ThrowMath")
 
 local Catalog = require("../src/Shared/Data/ItemGroups/CatalogGD4")
-local Shop = require("../src/Shared/Util/Shop")
+local Shop = require("../src/Shared/Systems/Shop")
 local Loot = require("../src/Shared/Data/DevLoot")
 
 return function(t)
@@ -48,7 +48,7 @@ return function(t)
 		end
 	)
 	t.test("CX-053: chuyển hồ sơ v3 một lần, giữ mã cá thể, khóa và phụ kiện", function()
-		local Profile = require("../src/Shared/Util/Profile")
+		local Profile = require("../src/Shared/Core/Profile")
 		local gun = {
 			uid = "a",
 			id = "wpn_rifle_sample",

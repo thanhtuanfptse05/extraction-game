@@ -1,6 +1,6 @@
 --!strict
 -- Thẻ đồng đội và chấm trên bản đồ nhỏ (bản vẽ GĐ3.1-3).
-local MateView = require("../src/Shared/Util/MateView")
+local MateView = require("../src/Shared/View/MateView")
 
 local function near(a: number, b: number): boolean
 	return math.abs(a - b) < 1e-6

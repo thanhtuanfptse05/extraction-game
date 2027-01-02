@@ -2,8 +2,8 @@
 -- Nút và thùng rác của màn túi đồ ở căn cứ (D-089, bản vẽ GĐ2.6 bảng 1a chú thích 6, 1b): Vứt thành Xóa, đồ nhiệm vụ
 -- thì Xóa mờ có lý do; kéo vào thùng rác được với mọi món trừ đồ nhiệm vụ, kể cả món trong rương kho và hòm chỉ lấy
 -- ra. Đoán trước không được đổi túi thật.
-local BagView = require("../src/Shared/Util/BagView")
-local Inventory = require("../src/Shared/Util/Inventory")
+local BagView = require("../src/Shared/View/BagView")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 
 local defs = Items.byId

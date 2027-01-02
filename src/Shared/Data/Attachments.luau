@@ -1,7 +1,7 @@
 --!strict
 -- SINH BỞI tools/gun-balance/xuat.py, không sửa tay. Sửa số ở tools/gun-balance/ rồi chạy lại.
 -- Phụ kiện của từng khẩu (GĐ4-SÚNG). Số là phần đổi so với đồ gốc trên súng: percent nhân dồn, add cộng thẳng
--- (Util/GunStats). `look`: khe và lựa chọn trong Models/GunParts; thiếu là món chưa có hình.
+-- (Shared/Core/GunStats). `look`: khe và lựa chọn trong Models/GunParts; thiếu là món chưa có hình.
 
 local Types = require("../Contracts/Types")
 

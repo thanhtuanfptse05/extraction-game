@@ -13,8 +13,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
-local BagView = require(ReplicatedStorage.Shared.Util.BagView)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local BagView = require(ReplicatedStorage.Shared.View.BagView)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -42,8 +42,8 @@ local BAR_CORNER = 16
 local BAR_PADDING = 6
 local BAR_LIP = 4
 
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local ThrowMath = require(ReplicatedStorage.Shared.Util.ThrowMath)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local ThrowMath = require(ReplicatedStorage.Shared.Core.ThrowMath)
 local QuickBarController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 QuickBarController.keys = KEYS

@@ -1,14 +1,14 @@
 --!strict
 -- D-178: súng lớn chiếm 2 ô và xoay được. Mọi thao tác giữ đúng tổng số đồ và không để món nào đè lên nhau.
-local Grid = require("../src/Shared/Util/Grid")
-local BagView = require("../src/Shared/Util/BagView")
-local GearRack = require("../src/Shared/Util/GearRack")
+local Grid = require("../src/Shared/Core/Grid")
+local BagView = require("../src/Shared/View/BagView")
+local GearRack = require("../src/Shared/Systems/GearRack")
 local GunDefs = require("../src/Shared/Data/GunDefs")
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
-local Move = require("../src/Shared/Util/InventoryMove")
-local Profile = require("../src/Shared/Util/Profile")
-local Trade = require("../src/Shared/Util/Trade")
+local Move = require("../src/Shared/Core/InventoryMove")
+local Profile = require("../src/Shared/Core/Profile")
+local Trade = require("../src/Shared/Systems/Trade")
 local TradeConfig = require("../src/Shared/Config/Trade")
 
 local defs = Items.byId

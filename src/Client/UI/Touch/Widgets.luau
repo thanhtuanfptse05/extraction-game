@@ -8,7 +8,7 @@ local TextService = game:GetService("TextService")
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Config = require(ReplicatedStorage.Shared.Config.Touch)
-local TouchMath = require(ReplicatedStorage.Shared.Util.TouchMath)
+local TouchMath = require(ReplicatedStorage.Shared.View.TouchMath)
 local Art = require(script.Parent.Parent.DevCollectibleIcons)
 local P = require(script.Parent.Parent.UITheme).Palette
 local Tokens = require(script.Parent.Parent.Kit.Tokens)

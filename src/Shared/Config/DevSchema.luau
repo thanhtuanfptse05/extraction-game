@@ -1,8 +1,8 @@
 --!strict
-local DevCrates = if script then require(script.Parent.Parent.Util.DevCrates) else require("../Util/DevCrates")
+local DevCrates = if script then require(script.Parent.Parent.Core.DevCrates) else require("../Core/DevCrates")
 local Data = if script then require(script.Parent.Parent.Data.DevLoot) else require("../Data/DevLoot")
-local Economy = if script then require(script.Parent.Parent.Util.DevEconomy) else require("../Util/DevEconomy")
-local GunTuning = if script then require(script.Parent.Parent.Util.GunTuning) else require("../Util/GunTuning")
+local Economy = if script then require(script.Parent.Parent.Core.DevEconomy) else require("../Core/DevEconomy")
+local GunTuning = if script then require(script.Parent.Parent.Core.GunTuning) else require("../Core/GunTuning")
 
 export type Field = {
 	key: string,

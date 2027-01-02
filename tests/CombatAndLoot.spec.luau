@@ -1,11 +1,11 @@
 --!strict
-local CombatMath = require("../src/Shared/Util/CombatMath")
-local LootRoll = require("../src/Shared/Util/LootRoll")
+local CombatMath = require("../src/Shared/Core/CombatMath")
+local LootRoll = require("../src/Shared/Core/LootRoll")
 local RateLimit = require("../src/Shared/Util/RateLimit")
 local Weapons = require("../src/Shared/Data/Weapons")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Items = require("../src/Shared/Data/Items")
-local RaidLayout = require("../src/Shared/Util/RaidLayout")
+local RaidLayout = require("../src/Shared/Core/RaidLayout")
 
 local rifle = Weapons.guns.wpn_m4a1
 

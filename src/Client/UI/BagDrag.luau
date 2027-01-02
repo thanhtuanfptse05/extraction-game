@@ -12,7 +12,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local BagView = require(ReplicatedStorage.Shared.Util.BagView)
+local BagView = require(ReplicatedStorage.Shared.View.BagView)
 local BagCell = require(script.Parent.BagCell)
 local Cell = require(script.Parent.Kit.Cell)
 local SlotGrid = require(script.Parent.SlotGrid)

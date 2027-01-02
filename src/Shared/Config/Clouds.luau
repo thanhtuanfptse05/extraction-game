@@ -1,12 +1,12 @@
 --!strict
 -- Mây khối của trận (Tuán 25/12: mây phải là khối thật, không phải hình vẽ trên ảnh trời). Mọi số ở đây là TẠM.
 
-local CloudField = require("../Util/CloudField")
+local CloudField = require("../View/CloudField")
 
 local Clouds: CloudField.Config = {
 	folder = "MapSky", -- thư mục mẫu mây trong ReplicatedStorage, do công cụ dựng map đặt; không có thì không có mây
 	rows = 7, -- số hàng và cột mây trong một ô trời
-	span = 3600, -- cạnh ô trời, stud; ô lặp lại khắp nơi (Util/CloudField)
+	span = 3600, -- cạnh ô trời, stud; ô lặp lại khắp nơi (Shared/View/CloudField)
 	-- Cao độ và cỡ đi cùng nhau: hạ cả hai theo một tỷ lệ thì đứng yên nhìn vẫn vậy, nhưng khi chạy mây lùi lại nhanh hơn.
 	-- Đáy mây từng ở 1200 đến 1500 stud: chạy cả đoạn dài mây vẫn đứng nguyên, trông như dính vào màn hình (Tuán 25/12).
 	heightMin = 400, -- đáy mây so với mặt sàn của map

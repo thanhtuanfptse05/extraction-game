@@ -1,7 +1,7 @@
 --!strict
 -- Ai làm mất máu ai (CombatMath.canDamage, dùng trong CombatService.canDamage). Ở căn cứ không ai làm hại ai
 -- (D-089, GĐ2.7): người chơi bắn nhau trong khu tập bắn cũng không mất máu.
-local CombatMath = require("../src/Shared/Util/CombatMath")
+local CombatMath = require("../src/Shared/Core/CombatMath")
 
 return function(t)
 	t.test("căn cứ: không ai mất máu, kể cả người chơi bắn người chơi", function()

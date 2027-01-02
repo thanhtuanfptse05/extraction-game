@@ -1,7 +1,7 @@
 --!strict
--- Mây khối trên trời của trận (Util/CloudField, Config/Clouds).
+-- Mây khối trên trời của trận (Shared/View/CloudField, Config/Clouds).
 
-local CloudField = require("../src/Shared/Util/CloudField")
+local CloudField = require("../src/Shared/View/CloudField")
 local Config = require("../src/Shared/Config/Clouds")
 
 local KINDS = 4

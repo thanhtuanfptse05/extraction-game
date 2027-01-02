@@ -1,7 +1,7 @@
 --!strict
 -- Đói và khát (A8).
 local Config = require("../src/Shared/Config/Survival")
-local Survival = require("../src/Shared/Util/Survival")
+local Survival = require("../src/Shared/Core/Survival")
 
 local function near(a: number, b: number): boolean
 	return math.abs(a - b) < 1e-6

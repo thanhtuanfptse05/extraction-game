@@ -1,13 +1,13 @@
 --!strict
--- Lớp địch và hòm của map Hồ Marlow mới (Config/Map08New) và phần bốc của nó trong Util/RaidPlan: toán đổi chỗ đứng
+-- Lớp địch và hòm của map Hồ Marlow mới (Config/Map08New) và phần bốc của nó trong Shared/Core/RaidPlan: toán đổi chỗ đứng
 -- mỗi trận, trại, ổ, toán trên đường, nhóm trong rừng mở một phần, hòm cấp 4 bốc trong các chỗ ứng viên.
 
 local CrateLooks = require("../src/Shared/Config/CrateLooks")
 local LootTables = require("../src/Shared/Data/LootTables")
 local Map08New = require("../src/Shared/Config/Map08New")
-local RaidLayout = require("../src/Shared/Util/RaidLayout")
+local RaidLayout = require("../src/Shared/Core/RaidLayout")
 local RaidMaps = require("../src/Shared/Config/RaidMaps")
-local RaidPlan = require("../src/Shared/Util/RaidPlan")
+local RaidPlan = require("../src/Shared/Core/RaidPlan")
 
 type Point = RaidLayout.Point
 

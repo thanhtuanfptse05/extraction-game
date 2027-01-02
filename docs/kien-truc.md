@@ -90,10 +90,10 @@ Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm
 
 | FSM | Trạng thái | Hiện trạng |
 |---|---|---|
-| Vòng đời người chơi trong trận | `up`, `down`, `dead`, `out` | Có trong `Util/Downed`, chuyển theo luật D-101 |
+| Vòng đời người chơi trong trận | `up`, `down`, `dead`, `out` | Có trong `Shared/Core/Downed`, chuyển theo luật D-101 |
 | Việc đang làm | rảnh, `open`, `use` (và sửa, cứu, soi súng) | Có trong `ActionService`, ghi bằng thuộc tính `Busy` |
 | Vòng đời trận | chờ vào, đang chơi, đang rút, kết thúc (`extracted`, `dead`) | Rải trong `RaidService`, `RaidTicketService`, chưa thành một máy |
-| Mức báo động của địch | `idle`, `suspicious`, `alerted` | Có trong `Util/EnemyTactics` |
+| Mức báo động của địch | `idle`, `suspicious`, `alerted` | Có trong `Shared/Systems/EnemyTactics` |
 | Trận PvP, hàng chờ, bàn trao đổi, phiên phòng riêng | theo từng tính năng | Có, mỗi nơi một kiểu viết |
 
 Việc của đợt tái cấu trúc: các máy trên dùng chung một khung `Core/Fsm` có bảng mũi tên cho phép, để chuyển sai là lỗi thấy ngay.
@@ -136,6 +136,6 @@ Máy kiểm ở mỗi PR (test Lune `tests/Layers.spec.luau`):
 - Luật thuần dùng chung (lớp Lõi và Hệ thống trong `src/Shared`) không dùng `game`, `workspace`, `Instance`, trừ các module nối engine ghi tên trong danh sách `engine` của `tools/kien-truc/lop.luau`.
 - Service hệ thống vệ tinh không gọi thẳng service hệ thống khác.
 
-Tệp nào thuộc lớp nào ghi ở `tools/kien-truc/lop.luau`. Chỗ phá luật có từ trước ghi ở `tools/kien-truc/nen.luau`; danh sách đó chỉ được ngắn lại và phải trống khi xong đợt 7. Xem hiện trạng: `lune run tools/kien-truc/kiem-toan chi-tiet`.
+Lớp của một tệp tính theo thư mục nó nằm (bảng ở mục 1; máy đọc ở `tools/kien-truc/lop.luau`). Tài liệu viết trước 02/01/2027 còn ghi đường dẫn cũ `Shared/Util/X` và `Server/Services/X`; chỗ mới của từng module tra ở `tools/kien-truc/bang-chuyen.luau`. Chỗ phá luật có từ trước ghi ở `tools/kien-truc/nen.luau`; danh sách đó chỉ được ngắn lại và phải trống khi xong đợt 7. Xem hiện trạng: `lune run tools/kien-truc/kiem-toan chi-tiet`.
 
 Người kiểm sau mỗi 3 đến 5 tính năng: có đoạn luật nào bị chép ở hai nơi không, có chỉ số cộng dồn nào không tính lại từ gốc không.

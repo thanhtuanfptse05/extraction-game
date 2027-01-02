@@ -4,9 +4,9 @@ local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
 local Attachments = require("../src/Shared/Data/Attachments")
-local GunStats = require("../src/Shared/Util/GunStats")
+local GunStats = require("../src/Shared/Core/GunStats")
 local Guns = require("../src/Shared/Config/Guns")
-local LiveGuns = require("../src/Shared/Util/LiveGuns")
+local LiveGuns = require("../src/Shared/Core/LiveGuns")
 local Strings = require("../src/Shared/Localization/Strings")
 local Weapons = require("../src/Shared/Data/Weapons")
 

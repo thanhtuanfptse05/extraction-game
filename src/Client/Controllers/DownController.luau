@@ -15,7 +15,7 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Downed)
-local EdgeMark = require(ReplicatedStorage.Shared.Util.EdgeMark)
+local EdgeMark = require(ReplicatedStorage.Shared.View.EdgeMark)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 

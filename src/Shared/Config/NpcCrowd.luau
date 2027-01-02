@@ -1,10 +1,10 @@
 --!strict
 -- Người ngoại cảnh của căn cứ (phiếu docs/demos/GD4-npc-ngoai-canh.md, D-217): động tác đứng và dáng đi của N12 đến N41.
--- Chỗ đứng và tuyến đi: Data/NpcCrowdPlaces. Mọi số là TẠM. Cách đọc bảng động tác: Util/NpcIdle.
+-- Chỗ đứng và tuyến đi: Data/NpcCrowdPlaces. Mọi số là TẠM. Cách đọc bảng động tác: Shared/View/NpcIdle.
 -- Module dùng chung giữa Studio và Lune.
 
-local NpcIdle = require("../Util/NpcIdle")
-local NpcWalk = require("../Util/NpcWalk")
+local NpcIdle = require("../View/NpcIdle")
+local NpcWalk = require("../View/NpcWalk")
 
 type Track = NpcIdle.Track
 

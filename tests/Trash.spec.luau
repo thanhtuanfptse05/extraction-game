@@ -1,9 +1,9 @@
 --!strict
 -- Thùng rác ở căn cứ (D-089, bản vẽ GĐ2.6 bảng 1): món bỏ vào bị gỡ ra cả chồng, đồ nhiệm vụ thì không,
 -- balo đang đeo còn đồ trong ô thêm thì không; lưới ô của rương kho: ô đó trống, món khác nằm yên.
-local Inventory = require("../src/Shared/Util/Inventory")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
-local Trash = require("../src/Shared/Util/Trash")
+local Trash = require("../src/Shared/Systems/Trash")
 
 local defs = Items.byId
 local BASE = 6

@@ -66,7 +66,7 @@ export type ItemUse = {
 }
 
 -- Đồ sửa giáp (D-019, D-055): sửa giáp thân hay giáp đầu, hồi bao nhiêu độ bền khi cùng cấp với giáp.
--- Cấp của đồ sửa là `rank` của món. Luật giảm độ hồi theo chênh cấp nằm ở Util/Armor (luồng giáp).
+-- Cấp của đồ sửa là `rank` của món. Luật giảm độ hồi theo chênh cấp nằm ở Shared/Core/Armor (luồng giáp).
 export type RepairSpec = {
 	target: "armor" | "helmet",
 	points: number,
@@ -149,7 +149,7 @@ export type Falloff = {
 
 -- Đặc tính gây trạng thái xấu của một đòn (D-021): súng, dao, quái. Chỉ đòn xuyên giáp hoặc trúng chỗ không
 -- giáp mới tung tỉ lệ. "bleeding", "fracture" là trạng thái thẳng; "trauma" là chấn thương, mức (choáng, đau,
--- vết thương nặng) do độ mạnh của đòn quyết định (luật ở Util/Status, luồng trạng thái xấu).
+-- vết thương nặng) do độ mạnh của đòn quyết định (luật ở Shared/Core/Status, luồng trạng thái xấu).
 export type StatusTrait = {
 	status: string, -- "bleeding" | "fracture" | "trauma" (chuỗi thường vì luau-lsp nới kiểu chữ trong bảng; test kiểm)
 	chance: number, -- 0..1
@@ -198,7 +198,7 @@ export type GunDef = {
 	statusTraits: { StatusTrait }?,
 }
 
--- Phụ kiện (GĐ4-SÚNG): năm chỗ gắn. Món nào cũng được một mặt, mất một mặt. Phép tính ở Util/GunStats.
+-- Phụ kiện (GĐ4-SÚNG): năm chỗ gắn. Món nào cũng được một mặt, mất một mặt. Phép tính ở Shared/Core/GunStats.
 export type AttachmentSlot = "sight" | "muzzle" | "barrel" | "stock" | "magazine"
 export type AttachmentDef = {
 	id: string, -- "muzzle_suppressor"; duy nhất trong một khẩu, một mã ở hai khẩu có thể khác số
@@ -549,7 +549,7 @@ export type InviteTarget = {
 }
 
 -- Thông tin trận server căn cứ gửi sang server trận (không đi qua máy người chơi). Mỗi người một bản, khóa theo
--- userId (Util/RaidTicket, RaidTicketService). Mọi người cùng `raid` vào cùng một server riêng.
+-- userId (Shared/Core/RaidTicket, RaidTicketService). Mọi người cùng `raid` vào cùng một server riêng.
 export type RaidTicket = {
 	raid: string, -- ReservedServerId của trận
 	squad: string, -- id tổ đội; đi một mình cũng có

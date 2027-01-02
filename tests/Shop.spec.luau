@@ -1,8 +1,8 @@
 --!strict
 local Items = require("../src/Shared/Data/Items")
-local Inventory = require("../src/Shared/Util/Inventory")
-local Shop = require("../src/Shared/Util/Shop")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Inventory = require("../src/Shared/Core/Inventory")
+local Shop = require("../src/Shared/Systems/Shop")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Config = require("../src/Shared/Config/Inventory")
 return function(t)
 	t.test("D-118: đèn cũ vẫn đọc được nhưng không còn bán", function()

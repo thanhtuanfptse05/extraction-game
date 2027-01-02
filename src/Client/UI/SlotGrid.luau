@@ -1,7 +1,7 @@
 --!strict
 -- Chỗ đặt ô đồ trên lưới có món 2 ô (D-178; bản vẽ docs/design/GD4/GD4-1-sung-2-o.png bảng A, C): vị trí, cỡ ô của
--- súng lớn nằm ngang hay xoay dọc, và khung xanh đỏ khi kéo (bảng B). Luật xếp nằm ở Shared/Util/Grid.
-local Grid = require(game:GetService("ReplicatedStorage").Shared.Util.Grid)
+-- súng lớn nằm ngang hay xoay dọc, và khung xanh đỏ khi kéo (bảng B). Luật xếp nằm ở Shared/Core/Grid.
+local Grid = require(game:GetService("ReplicatedStorage").Shared.Core.Grid)
 local Cell = require(script.Parent.Kit.Cell)
 local U = require(script.Parent.UIComponents)
 local T = require(script.Parent.UITheme)

@@ -1,6 +1,6 @@
 --!strict
 -- Phím và chuột trên PC cho từng hành động của Contracts/UIActions (GĐ2.8, bản vẽ GĐ1.6-9c). KeyboardController
--- đọc bảng này và chỉ gọi Util/InputActions.trigger; chữ phím trên HUD (KeyLabel) cũng lấy từ đây.
+-- đọc bảng này và chỉ gọi Shared/View/InputActions.trigger; chữ phím trên HUD (KeyLabel) cũng lấy từ đây.
 -- `input`: tên trong Enum.KeyCode hoặc Enum.UserInputType (chuỗi để test Lune đọc được).
 -- `arg`: tham số gửi kèm (ô vũ khí, số trên ô dùng nhanh).
 -- `priority = "high"`: đăng ký ở mức ưu tiên cao của ContextActionService (đè phím mặc định của Roblox).

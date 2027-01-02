@@ -2,7 +2,7 @@
 -- Hợp đồng của sảnh căn cứ (place căn cứ): mọi hệ tìm chỗ trong sảnh qua tag CollectionService và thuộc tính trên khối,
 -- không đọc tọa độ. Sảnh khối xám của BaseMapService chỉ là một bản dựng mẫu theo đúng hợp đồng này; sảnh dựng tay
 -- (folder "BaseMap" trong Workspace) thay được từng phần mà không hỏng phần khác, miễn khối mới mang cùng tag và
--- thuộc tính. Chi tiết, khối nào bắt buộc và thiếu thì sao: docs/base-map.md. Kiểm sảnh: Util/BaseMapCheck.
+-- thuộc tính. Chi tiết, khối nào bắt buộc và thiếu thì sao: docs/base-map.md. Kiểm sảnh: Shared/Systems/BaseMapCheck.
 -- Tuán 22/12: "mọi thứ phải làm theo kiểu module hóa... thay thế 1 phần ko làm ảnh hưởng tới các phần khác".
 -- Module dùng chung giữa Studio và Lune: không dùng game/script.
 
@@ -48,7 +48,7 @@ BaseMarkers.Attributes = {
 	-- Hướng mặt của NPC (độ quanh trục đứng, 0 là nhìn về -Z). Không có thì theo Config/Npcs.faceYaw.
 	FaceYaw = "FaceYaw",
 	-- Khoảng hiện phím F của NPC (stud). Có thuộc tính này thì F chỉ hiện khi đứng trước mặt NPC và nhìn vào NPC
-	-- (Util/NpcTalk). Không có thì theo khoảng của từng hệ.
+	-- (Shared/Systems/NpcTalk). Không có thì theo khoảng của từng hệ.
 	TalkRange = "TalkRange",
 }
 

@@ -3,7 +3,7 @@
 --   * Viền sáng quanh vật chứa chỉ hiện khi vật nằm trong vùng nhìn rõ và không bị che (D-009).
 --   * Đứng gần, quay về phía vật: hiện gợi ý phím F. Bấm F: server bắt đầu mở (1,5 giây) hoặc mở ngay.
 --   * Từ hai thứ lục được trở lên trước mặt: gợi ý thành danh sách cạnh tâm ngắm (bản vẽ GĐ1.6 bản 2b);
---     lăn chuột đổi dòng (camera không thu phóng lúc đó), F hoặc bấm một dòng để mở. Thứ tự: Util/LootPick.
+--     lăn chuột đổi dòng (camera không thu phóng lúc đó), F hoặc bấm một dòng để mở. Thứ tự: Shared/View/LootPick.
 --   * Thanh tiến trình dưới tâm ngắm khi đang lục hoặc dùng đồ.
 --   * Căn cứ (GĐ2.6 bản vẽ 3b khung 3): rương, hòm, giá trong phòng của người khác (thuộc tính RoomOwner khác mình)
 --     không có viền, không có gợi ý. Server vẫn tự từ chối mở.
@@ -15,13 +15,13 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
-local QuestZones = require(ReplicatedStorage.Shared.Util.QuestZones)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
+local QuestZones = require(ReplicatedStorage.Shared.Systems.QuestZones)
 local Config = require(ReplicatedStorage.Shared.Config.Inventory)
-local CrateLook = require(ReplicatedStorage.Shared.Util.CrateLook)
-local LootPick = require(ReplicatedStorage.Shared.Util.LootPick)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local CrateLook = require(ReplicatedStorage.Shared.Core.CrateLook)
+local LootPick = require(ReplicatedStorage.Shared.View.LootPick)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)

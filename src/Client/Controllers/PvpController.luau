@@ -16,9 +16,9 @@ local RunService = game:GetService("RunService")
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
 local PvpConfig = require(ReplicatedStorage.Shared.Config.Pvp)
-local Raid = require(ReplicatedStorage.Shared.Util.Raid)
+local Raid = require(ReplicatedStorage.Shared.Core.Raid)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 

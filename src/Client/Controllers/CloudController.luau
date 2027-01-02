@@ -1,15 +1,15 @@
 --!strict
 -- Mây khối trôi trên trời của trận. Máy người chơi tự tạo, vì vật đặt trong map ở xa thì StreamingEnabled không tải về.
 -- Mây chỉ để nhìn: không va chạm, không chặn tia (đạn, camera), không đổ bóng.
--- Chỗ và cỡ: Util/CloudField. Thông số: Config/Clouds.
+-- Chỗ và cỡ: Shared/View/CloudField. Thông số: Config/Clouds.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local CloudField = require(ReplicatedStorage.Shared.Util.CloudField)
+local CloudField = require(ReplicatedStorage.Shared.View.CloudField)
 local Config = require(ReplicatedStorage.Shared.Config.Clouds)
-local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 
 local CloudController = { Places = { "raid" } }
 

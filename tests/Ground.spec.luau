@@ -1,7 +1,7 @@
 --!strict
--- Đứng dưới đất, không leo lên đồ vật (Util/Ground, Config/Movement.ground).
+-- Đứng dưới đất, không leo lên đồ vật (Shared/Core/Ground, Config/Movement.ground).
 
-local Ground = require("../src/Shared/Util/Ground")
+local Ground = require("../src/Shared/Core/Ground")
 local Movement = require("../src/Shared/Config/Movement")
 
 local C = Movement.ground

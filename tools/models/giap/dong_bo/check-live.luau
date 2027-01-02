@@ -10,11 +10,11 @@ assert(
 )
 local sh = game.ReplicatedStorage.Shared
 local function check()
-	local sv = game.ServerScriptService.Server.Services
+	local sv = game.ServerScriptService.Server.Core
 	local items = require(sh.Data.Items).byId
 	local shop = require(sh.Data.ShopItems)
 	local inv = require(sv.InventoryService)
-	local bag = require(sh.Util.Inventory)
+	local bag = require(sh.Core.Inventory)
 	local txs = require(sv.TransactionService)
 	local function fit(p, armor, head)
 		local body = assert(inv.get(p), "no test inventory")

@@ -5,7 +5,7 @@
 --     Vào trận ở đáy. Bảng rộng 1120.
 --   * Điện thoại (máy chỉ cảm ứng): hai cột bằng nhau, bảng rộng 756: trái Bản đồ, Mức độ, Chế độ; phải Điều kiện
 --     (khung đỏ thay chỗ khi thiếu), Tổ đội, nút. Nút Rời tổ đội nằm trên đầu khung Tổ đội.
---   * Nội dung tính ở Util/SquadPanel (logic thuần, có test); ở đây chỉ vẽ và nối nút. Chữ đã dịch sẵn, tên người
+--   * Nội dung tính ở Shared/View/SquadPanel (logic thuần, có test); ở đây chỉ vẽ và nối nút. Chữ đã dịch sẵn, tên người
 --     không dịch. ScreenGui tắt AutoLocalize.
 --   * Phím (PC): F bấm nút lớn (Vào trận hay Sẵn sàng); Esc mở menu Roblox nên bảng đóng như bấm ✕.
 --   * Chữ dài (tiếng Đức...) xuống dòng: mọi dòng chữ dài đặt wrap, khung cao theo chữ.
@@ -15,7 +15,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local SquadPanel = require(ReplicatedStorage.Shared.View.SquadPanel)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local InputMode = require(script.Parent.InputMode)
@@ -41,7 +41,7 @@ export type RaidPanel = {
 	open: (handlers: Handlers) -> (),
 	close: () -> (),
 	isOpen: () -> boolean,
-	-- Vẽ lại theo nội dung mới (Util/SquadPanel.build). `pick` là lựa chọn hiện tại để tính lựa chọn mới khi bấm.
+	-- Vẽ lại theo nội dung mới (Shared/View/SquadPanel.build). `pick` là lựa chọn hiện tại để tính lựa chọn mới khi bấm.
 	render: (model: SquadPanel.Model, pick: Types.RaidPick, catalog: any) -> (),
 	-- Khung ngoài của bảng (danh sách mời đặt cạnh đó).
 	frame: () -> Frame,

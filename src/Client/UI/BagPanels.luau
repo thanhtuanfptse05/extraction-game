@@ -1,7 +1,7 @@
 --!strict
 local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 local Shared = game:GetService("ReplicatedStorage").Shared
-local BagView = require(Shared.Util.BagView)
+local BagView = require(Shared.View.BagView)
 local Config = require(Shared.Config.Inventory)
 local KeyLabel = require(script.Parent.KeyLabel)
 local U = require(script.Parent.UIComponents)

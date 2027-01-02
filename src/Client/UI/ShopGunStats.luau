@@ -2,7 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Text = require(Shared.Util.Text)
 local Items = require(Shared.Data.Items)
-local LiveGuns = require(Shared.Util.LiveGuns)
+local LiveGuns = require(Shared.Core.LiveGuns)
 local U = require(script.Parent.UIComponents)
 local Stats = {}
 function Stats.draw(card: Frame, stack: any, small: boolean, y: number)

@@ -10,11 +10,11 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local BeamConfig = require(ReplicatedStorage.Shared.Config.ExtractBeam)
-local ExtractCamp = require(ReplicatedStorage.Shared.Util.ExtractCamp)
-local RaidLayout = require(ReplicatedStorage.Shared.Util.RaidLayout)
-local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local ExtractCamp = require(ReplicatedStorage.Shared.Core.ExtractCamp)
+local RaidLayout = require(ReplicatedStorage.Shared.Core.RaidLayout)
+local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 
--- Nhóm va chạm chỉ chặn người, tia đạn và tầm nhìn bay qua (Util/MapRay): bàn, giá da chỉ mình thấy thì không được chắn
+-- Nhóm va chạm chỉ chặn người, tia đạn và tầm nhìn bay qua (Shared/Core/MapRay): bàn, giá da chỉ mình thấy thì không được chắn
 -- đạn của người khác.
 local PEOPLE_ONLY = "MapLimits"
 

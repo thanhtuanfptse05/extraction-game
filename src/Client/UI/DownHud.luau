@@ -6,7 +6,7 @@
 --   * Người cứu: gợi ý "[F] Giữ để cứu {name}" dưới tâm ngắm (PC; điện thoại là chữ cạnh nút tương tác), bảng tiến độ
 --     "Đang cứu {name}" với vạch xanh, dòng "Thả ra để dừng".
 --   * Dấu gục của đồng đội: vòng đỏ có hình người nằm, giây còn lại; ngoài tầm nhìn thì bám mép màn kèm mũi tên và
---     khoảng cách (Util/EdgeMark).
+--     khoảng cách (Shared/View/EdgeMark).
 -- Mọi chữ qua khóa chuỗi; khung tự giãn theo chữ. Màn chỉ vẽ theo `View`; DownController tính số.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

@@ -1,7 +1,7 @@
 --!strict
-local Downed = require("../src/Shared/Util/Downed")
+local Downed = require("../src/Shared/Core/Downed")
 local DownedConfig = require("../src/Shared/Config/Downed")
-local Watch = require("../src/Shared/Util/Watch")
+local Watch = require("../src/Shared/Core/Watch")
 
 return function(t)
 	t.test(

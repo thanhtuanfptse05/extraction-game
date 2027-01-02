@@ -1,6 +1,6 @@
 --!strict
 -- Máu, đói, khát qua lần rút (D-043, phiếu GĐ2.3): rút giữ nguyên, chết hay không có thì đầy.
-local Vitals = require("../src/Shared/Util/Vitals")
+local Vitals = require("../src/Shared/Core/Vitals")
 
 local LIMITS = { maxHealth = 100, survivalMax = 100 }
 

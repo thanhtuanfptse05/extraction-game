@@ -1,13 +1,13 @@
 --!strict
--- Hình trên bản đồ nhỏ (Util/MinimapShapes, GĐ2.8).
+-- Hình trên bản đồ nhỏ (Shared/View/MinimapShapes, GĐ2.8).
 
-local MinimapShapes = require("../src/Shared/Util/MinimapShapes")
+local MinimapShapes = require("../src/Shared/View/MinimapShapes")
 local TestMap = require("../src/Shared/Config/TestMap")
 
 return function(t)
 	t.test("07.01: chỉ hiện dấu riêng của người đang làm nhiệm vụ", function()
 		local map = require("../src/Shared/Config/Map08New")
-		local z = require("../src/Shared/Util/QuestZones")
+		local z = require("../src/Shared/Systems/QuestZones")
 		for _, active in { true, false, true, false } do
 			local count = 0
 			for _, s in MinimapShapes.fromRaidMap(map, 1, active) do

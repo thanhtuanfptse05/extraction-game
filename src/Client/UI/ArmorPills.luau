@@ -9,7 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
-local HudView = require(ReplicatedStorage.Shared.Util.HudView)
+local HudView = require(ReplicatedStorage.Shared.View.HudView)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Art = require(script.Parent.DevCollectibleIcons)
 local Label = require(script.Parent.Kit.Label)

@@ -1,8 +1,8 @@
 --!strict
 -- Túi đồ đầy đủ (GĐ1.1): kéo thả, tách chồng, chuyển nhanh. Không mất đồ, không nhân đôi đồ (P0),
 -- đúng luật ô trang bị, ô an toàn, số ô balo.
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryMove = require("../src/Shared/Util/InventoryMove")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local Items = require("../src/Shared/Data/Items")
 
 local defs = Items.byId
@@ -78,7 +78,7 @@ return function(t)
 			inv.cells[1] = nil
 			inv.safe[2] = stack
 			t.eq(#Inventory.validate(inv, defs, BASE, SAFE) > 0, true)
-			local P = require("../src/Shared/Util/Profile")
+			local P = require("../src/Shared/Core/Profile")
 			local restored, orphans = P.unpackInventory(P.packInventory(inv), defs)
 			t.eq(restored.safe[2], nil)
 			t.eq(#orphans, 0)

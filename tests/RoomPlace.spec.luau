@@ -1,6 +1,6 @@
 --!strict
 -- Chỗ đặt dãy phòng và chỗ về sảnh tính từ mốc của map căn cứ, không từ tọa độ sảnh (docs/base-map.md).
-local RoomPlace = require("../src/Shared/Util/RoomPlace")
+local RoomPlace = require("../src/Shared/Systems/RoomPlace")
 
 local function v(x: number, y: number, z: number): RoomPlace.Vec
 	return { x = x, y = y, z = z }

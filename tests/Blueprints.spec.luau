@@ -1,5 +1,5 @@
 --!strict
-local B = require("../src/Shared/Util/Blueprints")
+local B = require("../src/Shared/Systems/Blueprints")
 local Shop = require("../src/Shared/Data/ShopItems")
 local trade = require("../src/Shared/Data/DevLoot").trade
 return function(t)

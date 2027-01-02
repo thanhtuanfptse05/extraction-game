@@ -4,7 +4,7 @@
 -- Chỉ dùng khi đặt thuộc tính RaidMap = "map08_walk" trên Workspace ở chế độ Edit; không có trong bảng điều khiển.
 
 local Map08 = require("./Map08")
-local RaidLayout = require("../Util/RaidLayout")
+local RaidLayout = require("../Core/RaidLayout")
 
 -- Ảnh chụp thẳng từ trên xuống từ dữ liệu dựng map (tools/map-rework/ban-do/anh_ban_do.py), phủ đúng `bounds` của Map08.
 -- Bốn ô theo hàng, từ trái sang phải rồi từ trên xuống; đổi map thì chụp, tải lại và thay bốn mã này.

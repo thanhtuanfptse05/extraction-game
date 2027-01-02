@@ -14,10 +14,10 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Movement).ground
-local Ground = require(ReplicatedStorage.Shared.Util.Ground)
-local GroundSkirt = require(ReplicatedStorage.Shared.Util.GroundSkirt)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local RaidMap = require(ReplicatedStorage.Shared.Util.RaidMap)
+local Ground = require(ReplicatedStorage.Shared.Core.Ground)
+local GroundSkirt = require(ReplicatedStorage.Shared.Core.GroundSkirt)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local RaidMap = require(ReplicatedStorage.Shared.Core.RaidMap)
 
 local GroundController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 

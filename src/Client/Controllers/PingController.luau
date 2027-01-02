@@ -9,8 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
-local CombatHudMath = require(ReplicatedStorage.Shared.Util.CombatHudMath)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local CombatHudMath = require(ReplicatedStorage.Shared.Systems.CombatHudMath)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 

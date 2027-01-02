@@ -1,8 +1,8 @@
 --!strict
 -- Hợp đồng GĐ2.0: vật đang mở là lưới ô cố định (rương kho, D-012) hoặc chỉ lấy ra (hòm nhận đồ, D-018).
 -- Không mất đồ, không nhân đôi đồ (P0); món trong rương nằm yên ở ô của nó; rương đầy thì không cất thêm.
-local Inventory = require("../src/Shared/Util/Inventory")
-local InventoryMove = require("../src/Shared/Util/InventoryMove")
+local Inventory = require("../src/Shared/Core/Inventory")
+local InventoryMove = require("../src/Shared/Core/InventoryMove")
 local Items = require("../src/Shared/Data/Items")
 
 local defs = Items.byId

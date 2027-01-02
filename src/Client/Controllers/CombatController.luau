@@ -8,10 +8,10 @@
 --   * Choáng (StatusSpreadMul do StatusService đặt trên nhân vật) nhân độ lệch.
 --   * Độ lệch theo tư thế (đứng, đi, chạy nhanh), nâng ngắm dần thì chụm dần về spread.aim, bắn liên tục tản thêm, có giật.
 --   * GĐ4-SÚNG: đang chạy nhanh mà bóp cò thì chờ giơ súng (sprintFireDelay); M134 chờ quay nòng (spinUpTime). Server đo
---     cùng thời gian đó từ Remote Trigger. Số súng đọc qua Util/LiveGuns.
+--     cùng thời gian đó từ Remote Trigger. Số súng đọc qua Shared/Core/LiveGuns.
 --   * Máy người chơi vẽ vệt đạn ngay, từ đầu nòng tới chỗ viên đạn chạm; server cho viên đạn bay thật và quyết định trúng hay trượt.
 --   * Căn cứ (GĐ2.7): súng chỉ lên tay trong khu tập bắn (server quyết); ở đó bắn không tốn đạn, băng rỗng vẫn bắn
---     (Util/Range).
+--     (Shared/Systems/Range).
 -- Thông số: Data/Weapons (từng súng), Config/Combat (chung).
 
 local Players = game:GetService("Players")
@@ -21,17 +21,17 @@ local RunService = game:GetService("RunService")
 
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
-local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local CombatMath = require(ReplicatedStorage.Shared.Core.CombatMath)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
-local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
-local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
+local LiveGuns = require(ReplicatedStorage.Shared.Core.LiveGuns)
+local MapRay = require(ReplicatedStorage.Shared.Core.MapRay)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
-local Place = require(ReplicatedStorage.Shared.Util.Place)
-local Range = require(ReplicatedStorage.Shared.Util.Range)
+local Place = require(ReplicatedStorage.Shared.Core.Place)
+local Range = require(ReplicatedStorage.Shared.Systems.Range)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 local Weapons = require(ReplicatedStorage.Shared.Data.Weapons)
 

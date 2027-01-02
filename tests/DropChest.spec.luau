@@ -1,6 +1,6 @@
 --!strict
 -- Rương đồ rơi (GĐ1.1, D-026, D-030, D-051 G16).
-local DropChest = require("../src/Shared/Util/DropChest")
+local DropChest = require("../src/Shared/Core/DropChest")
 
 local function p(x: number, z: number)
 	return { x = x, y = 0, z = z }

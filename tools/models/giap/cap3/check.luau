@@ -22,7 +22,7 @@ local function verify(role)
 		local function sameSource(module, path)
 			assert(module.Source:gsub("\r", "") == fs.readFile(path):gsub("\r", ""), "Outdated " .. path)
 		end
-		sameSource(rs.Shared.Util.CameraFade, "src/Shared/Util/CameraFade.luau")
+		sameSource(rs.Shared.View.CameraFade, "src/Shared/View/CameraFade.luau")
 		sameSource(rs.Shared.Config.Movement, "src/Shared/Config/Movement.luau")
 		sameSource(
 			starter.StarterPlayerScripts.Client.Controllers.CameraController,

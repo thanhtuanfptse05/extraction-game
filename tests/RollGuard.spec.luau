@@ -1,8 +1,8 @@
 --!strict
 local Combat = require("../src/Shared/Config/Combat")
 local Movement = require("../src/Shared/Config/Movement")
-local RollGuard = require("../src/Shared/Util/RollGuard")
-local Stamina = require("../src/Shared/Util/Stamina")
+local RollGuard = require("../src/Shared/Core/RollGuard")
+local Stamina = require("../src/Shared/Core/Stamina")
 
 local config = Movement.stamina
 local FRAME = 1 / 60

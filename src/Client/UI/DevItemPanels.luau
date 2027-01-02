@@ -5,8 +5,8 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Data = require(ReplicatedStorage.Shared.Data.DevLoot)
-local DevCrates = require(ReplicatedStorage.Shared.Util.DevCrates)
-local DevEconomy = require(ReplicatedStorage.Shared.Util.DevEconomy)
+local DevCrates = require(ReplicatedStorage.Shared.Core.DevCrates)
+local DevEconomy = require(ReplicatedStorage.Shared.Core.DevEconomy)
 local Spawner = require(ReplicatedStorage.Shared.Models.Spawner)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
@@ -24,7 +24,7 @@ local PAPER = Color3.fromHex(Tokens.color.white)
 local OUTLINE = Color3.fromHex(Tokens.color.outline)
 local Loadouts = require(ReplicatedStorage.Shared.Config.DevLoadouts)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local DevTools = require(ReplicatedStorage.Shared.Util.DevTools)
+local DevTools = require(ReplicatedStorage.Shared.View.DevTools)
 
 local RESULT_KEYS: { [string]: string } = {
 	test_only = "dev.quick.test_only",

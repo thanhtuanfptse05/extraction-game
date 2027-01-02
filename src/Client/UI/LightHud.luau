@@ -12,7 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Light)
-local Light = require(ReplicatedStorage.Shared.Util.Light)
+local Light = require(ReplicatedStorage.Shared.View.Light)
 local Dock = require(script.Parent.Dock)
 local InputMode = require(script.Parent.InputMode)
 local Bar = require(script.Parent.Kit.Bar)

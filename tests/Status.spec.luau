@@ -1,7 +1,7 @@
 --!strict
 -- Trạng thái xấu (GĐ1.4, D-021, D-033, D-043, D-069).
 local Config = require("../src/Shared/Config/Status")
-local Status = require("../src/Shared/Util/Status")
+local Status = require("../src/Shared/Core/Status")
 
 type Trait = Status.Trait
 

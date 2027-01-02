@@ -1,11 +1,11 @@
 --!strict
 -- Bàn phím và chuột trên PC (GĐ2.8 + GĐ6.4 đổi phím trong Cài đặt).
--- Mỗi phím trong Config/Keys (hoặc phím người chơi đã đổi qua setOverrides) gọi Util/InputActions.trigger.
+-- Mỗi phím trong Config/Keys (hoặc phím người chơi đã đổi qua setOverrides) gọi Shared/View/InputActions.trigger.
 
 local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
 
 local KeyboardController = {}

@@ -1,7 +1,7 @@
 --!strict
 -- Bảng phím PC (Config/Keys, GĐ2.8): mọi hành động của Contracts/UIActions có phím, không phím nào trùng, và tham
 -- số khớp với bên làm (ô vũ khí, số trên ô dùng nhanh).
-local BagView = require("../src/Shared/Util/BagView")
+local BagView = require("../src/Shared/View/BagView")
 local InventoryConfig = require("../src/Shared/Config/Inventory")
 local Keys = require("../src/Shared/Config/Keys")
 local UIActions = require("../src/Shared/Contracts/UIActions")

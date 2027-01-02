@@ -7,8 +7,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local MateView = require(ReplicatedStorage.Shared.Util.MateView)
-local SquadPanel = require(ReplicatedStorage.Shared.Util.SquadPanel)
+local MateView = require(ReplicatedStorage.Shared.View.MateView)
+local SquadPanel = require(ReplicatedStorage.Shared.View.SquadPanel)
 local Dashed = require(script.Parent.Dashed)
 local KeyChip = require(script.Parent.KeyChip)
 local T = require(script.Parent.UITheme)

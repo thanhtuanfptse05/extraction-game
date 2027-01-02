@@ -53,9 +53,13 @@ return function(t)
 		t.eq(Lib.layerOf("src/Shared/Localization/Format.luau"), "util")
 		t.eq(Lib.layerOf("src/Client/UI/BagScreen.luau"), "view")
 		t.eq(Lib.layerOf("src/Client/Main.client.luau"), "entry")
-		t.eq(Lib.layerOf("src/Server/Services/TransactionService.luau"), "core")
-		t.eq(Lib.layerOf("src/Server/Services/QuestService.luau"), "systems")
-		t.eq(Lib.layerOf("src/Server/Services/GearVisualService.luau"), "view")
+		t.eq(Lib.layerOf("src/Server/Core/TransactionService.luau"), "core")
+		t.eq(Lib.layerOf("src/Server/Systems/QuestService.luau"), "systems")
+		t.eq(Lib.layerOf("src/Server/Presentation/GearVisualService.luau"), "view")
+		t.eq(Lib.layerOf("src/Shared/Core/Inventory.luau"), "core")
+		t.eq(Lib.layerOf("src/Shared/Systems/Quests.luau"), "systems")
+		t.eq(Lib.layerOf("src/Shared/View/BagView.luau"), "view")
+		t.eq(Lib.layerOf("src/Shared/Util/Log.luau"), "util")
 		t.eq(Lib.layerOf("src/Nowhere/X.luau"), nil)
 	end)
 
@@ -73,10 +77,11 @@ return function(t)
 	end)
 
 	t.test("lần được tệp đích của mọi kiểu require đang dùng", function()
-		local file = "src/Server/Services/QuestService.luau"
+		local file = "src/Server/Systems/QuestService.luau"
 		local code =
 			'local ReplicatedStorage = game:GetService("ReplicatedStorage")\nlocal Shared = ReplicatedStorage:WaitForChild("Shared")\n'
-		t.eq(Lib.resolve("script.Parent.DataService", file, code), "src/Server/Services/DataService.luau")
+		t.eq(Lib.resolve("script.Parent.Parent.Core.DataService", file, code), "src/Server/Core/DataService.luau")
+		t.eq(Lib.resolve("script.Parent.QuestRaidService", file, code), "src/Server/Systems/QuestRaidService.luau")
 		t.eq(Lib.resolve("ReplicatedStorage.Shared.Util.Log", file, code), "src/Shared/Util/Log.luau")
 		t.eq(Lib.resolve("Shared.Config.Combat", file, code), "src/Shared/Config/Combat.luau")
 		t.eq(
@@ -84,7 +89,7 @@ return function(t)
 			"src/Shared/Contracts/Types.luau"
 		)
 		t.eq(
-			Lib.resolve('"../Contracts/Types"', "src/Shared/Util/Inventory.luau", ""),
+			Lib.resolve('"../Contracts/Types"', "src/Shared/Core/Inventory.luau", ""),
 			"src/Shared/Contracts/Types.luau"
 		)
 		t.eq(Lib.resolve("script.Parent.KhongCo", file, code), nil)

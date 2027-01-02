@@ -1,7 +1,7 @@
 --!strict
 -- Đổi cấp đạn và thay đạn đúng cấp (D-020, D-054, phiếu GĐ1.2 mục 9).
-local CombatMath = require("../src/Shared/Util/CombatMath")
-local Inventory = require("../src/Shared/Util/Inventory")
+local CombatMath = require("../src/Shared/Core/CombatMath")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Types = require("../src/Shared/Contracts/Types")
 

@@ -1,11 +1,11 @@
 --!strict
-local I = require("../src/Shared/Util/Inventory")
-local R = require("../src/Shared/Util/Relief")
-local Profile = require("../src/Shared/Util/Profile")
-local Shop = require("../src/Shared/Util/Shop")
+local I = require("../src/Shared/Core/Inventory")
+local R = require("../src/Shared/Systems/Relief")
+local Profile = require("../src/Shared/Core/Profile")
+local Shop = require("../src/Shared/Systems/Shop")
 local Items = require("../src/Shared/Data/Items").byId
 local Config = require("../src/Shared/Config/Relief")
-local Starter = require("../src/Shared/Util/Starter")
+local Starter = require("../src/Shared/Systems/Starter")
 local ammo = "ammo_pistol_t1"
 local function ready(n: number)
 	local d = Profile.template()

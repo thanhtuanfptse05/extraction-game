@@ -2,14 +2,14 @@
 -- CX-063. Shared purchase and sale layout.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Items = require(Shared.Data.Items)
-local Shop = require(Shared.Util.Shop)
+local Shop = require(Shared.Systems.Shop)
 local Text = require(Shared.Util.Text)
 local Stats = require(script.Parent.ShopGunStats)
 local Bag = require(script.Parent.BagScreen)
 local T = require(script.Parent.UITheme)
 local U = require(script.Parent.UIComponents)
 local P, B = T.Palette, T.Button
-local Filter = require(Shared.Util.ShopFilter)
+local Filter = require(Shared.View.ShopFilter)
 local ScrollList = require(script.Parent.ScrollList)
 local TopbarGap = require(script.Parent.TopbarGap)
 local Toolbar = require(script.Parent.ShopToolbar)

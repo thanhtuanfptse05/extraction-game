@@ -1,6 +1,6 @@
 # Lớp giao dịch đồ và tiền
 
-Phiếu GĐ0.3. Code: `src/Shared/Util/Transaction.luau` (logic thuần), `src/Server/Services/TransactionService.luau`, test `tests/Transaction.spec.luau`.
+Phiếu GĐ0.3. Code: `src/Shared/Core/Transaction.luau` (logic thuần), `src/Server/Core/TransactionService.luau`, test `tests/Transaction.spec.luau`.
 
 ## Luật
 

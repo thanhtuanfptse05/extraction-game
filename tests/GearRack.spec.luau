@@ -2,11 +2,11 @@
 -- Giá treo bộ đồ (GĐ2.2, D-089): "Mặc" đổi cả bộ giữa người và giá, đồ trong balo đi theo balo, không mất
 -- không nhân đôi món nào; dao, ô an toàn, ô balo gốc và ngăn dùng nhanh cố định ở lại người.
 local Config = require("../src/Shared/Config/Inventory")
-local GearRack = require("../src/Shared/Util/GearRack")
-local Inventory = require("../src/Shared/Util/Inventory")
+local GearRack = require("../src/Shared/Systems/GearRack")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
-local Profile = require("../src/Shared/Util/Profile")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Profile = require("../src/Shared/Core/Profile")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Types = require("../src/Shared/Contracts/Types")
 
 local defs = Items.byId

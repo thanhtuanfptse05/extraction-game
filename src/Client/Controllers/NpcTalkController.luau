@@ -1,5 +1,5 @@
 --!strict
--- Phím F ở NPC chỉ hiện khi người chơi đứng trước quầy và camera nhìn vào NPC (D-211, luật ở Util/NpcTalk).
+-- Phím F ở NPC chỉ hiện khi người chơi đứng trước quầy và camera nhìn vào NPC (D-211, luật ở Shared/Systems/NpcTalk).
 -- Nhắc bấm do hệ của từng NPC tạo (cửa hàng, chữa trị, khởi đầu, chủ quán). Ở đây chỉ chỉnh khoảng hiện của nhắc đó trên
 -- máy người chơi: không đủ điều kiện thì đặt 0. Không đụng `Enabled`, vì các hệ kia dùng nó lúc mở bảng.
 
@@ -10,7 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
-local NpcTalk = require(ReplicatedStorage.Shared.Util.NpcTalk)
+local NpcTalk = require(ReplicatedStorage.Shared.Systems.NpcTalk)
 
 local NpcTalkController = { Places = { "base" } } -- chỉ chạy ở place căn cứ (docs/places.md)
 

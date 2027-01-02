@@ -39,7 +39,10 @@ Xong việc này thì toàn bộ code nằm đúng 4 lớp (Dữ liệu, Lõi, H
 |---|---|---|---|
 | 0 | Xong 02/01/2027, chờ merge | 213 | `tests/Layers.spec.luau` 19 bài đạt. Danh sách nền: 36 chỗ lớp dưới gọi lớp trên, 7 tệp ghi thẳng máu, 12 tệp dữ liệu có hàm, 21 chỗ hệ thống gọi thẳng nhau, 0 luật thuần dùng engine ngoài danh sách. |
 | 1 | Xong 02/01/2027, chờ merge | 213 | 49 bài test mới cho `EventBus` (10), `Fsm` (11), `Modifiers` (13), `Pipeline` (15). Cả bộ 1.117 trên 1.117 đạt. Chưa module nào của game gọi tới bốn module này. |
-| 2 đến 7 | Chưa làm | | |
+| 2 | Xong 02/01/2027, chờ merge | 213 | `tools/kien-truc/chuyen.luau` chuyển 193 tệp (124 module dùng chung, 69 tệp service), viết lại 823 dòng `require` và 290 đường dẫn trong chuỗi, chú thích. Đồ thị `require` trước và sau giống nhau từng dòng (2.993 dòng). Nội dung 201 tệp ngoài dòng `require` và chú thích không đổi (so mã băm). Hai bản dựng đủ 69 module server như trước. Lune 1.117 trên 1.117, kiểm kiểu 0 lỗi. Danh sách nền giữ nguyên 36, 7, 12, 21. Sửa tay 4 chỗ: `Loader` nhận nhiều thư mục và xếp thứ tự theo tên module (thứ tự chạy giữ nguyên như trước), `Main.server`, `scripts/check-places`, `tests/PlaceRole.spec`. Chưa chạy Play trên máy TJOL. |
+| 3 đến 7 | Chưa làm | | |
+
+**Làm khác phiếu ở một điểm, theo lời Tuán 02/01/2027 17:09** ("cứ làm đủ hết toàn bộ đi, rồi để tối tôi sẽ quay lại xem kết quả toàn bộ luôn"): phiếu ghi mỗi đợt một PR, nhưng Tuán không merge giữa chừng và phiên này chỉ được đẩy lên một nhánh, nên các đợt xếp nối nhau trên PR 213, mỗi đợt một nhóm commit riêng có tên đợt ở đầu. Muốn bỏ một đợt thì hoàn tác đúng nhóm commit của đợt đó.
 
 ## Sẽ làm
 

@@ -6,7 +6,7 @@
 --   * Hòm có `top` là ứng viên hòm cấp 4 (số là trọng số bốc, POI nóng cao hơn), `topLook` là mẫu khi trúng;
 --     không trúng thì là hòm cấp 3.
 
-local RaidLayout = require("../Util/RaidLayout")
+local RaidLayout = require("../Core/RaidLayout")
 
 -- Hòm có `tier` lấy đồ theo cấp, bảng `loot` chỉ để đủ trường.
 local function crate(

@@ -1,11 +1,11 @@
 --!strict
--- Phím F ở NPC (Util/NpcTalk) và công cụ đặt NPC vào sảnh 16B (tools/base16/npc_places).
+-- Phím F ở NPC (Shared/Systems/NpcTalk) và công cụ đặt NPC vào sảnh 16B (tools/base16/npc_places).
 
 local roblox = require("@lune/roblox")
 
 local BaseMarkers = require("../src/Shared/Contracts/BaseMarkers")
 local NpcPlaces = require("../tools/base16/npc_places")
-local NpcTalk = require("../src/Shared/Util/NpcTalk")
+local NpcTalk = require("../src/Shared/Systems/NpcTalk")
 local Npcs = require("../src/Shared/Config/Npcs")
 
 local function v(x: number, y: number, z: number): NpcTalk.Vec

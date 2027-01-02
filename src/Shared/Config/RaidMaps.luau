@@ -1,5 +1,5 @@
 --!strict
--- Các map trận và cách chọn map cho một trận (Util/RaidLayout.pick, Util/RaidMap).
+-- Các map trận và cách chọn map cho một trận (Shared/Core/RaidLayout.pick, Shared/Core/RaidMap).
 --   1. Server riêng nhận layout từ vé trận. Nếu thiếu vé, Workspace của place có thuộc tính chuỗi RaidMap (đặt trong Edit, trước Play) trùng một tên dưới đây: dùng map đó.
 --      Ví dụ RaidMap = "test" để thử map xám ở place đã có MAP08.
 --   2. Không thì map dựng sẵn đầu tiên trong `order` mà Workspace có thư mục hình học của nó (Map08...).
@@ -9,7 +9,7 @@
 local Map08 = require("./Map08")
 local Map08New = require("./Map08New")
 local Map08Walk = require("./Map08Walk")
-local RaidLayout = require("../Util/RaidLayout")
+local RaidLayout = require("../Core/RaidLayout")
 local TestMap = require("./TestMap")
 local Types = require("../Contracts/Types")
 
@@ -37,7 +37,7 @@ return {
 			},
 		},
 	} :: { [string]: Types.RaidMapInfo },
-	-- Thứ tự map trong bảng điều khiển (Util/RaidPick.visible). Map chỉ có ở game Dev tự ẩn ở game chính.
+	-- Thứ tự map trong bảng điều khiển (Shared/Systems/RaidPick.visible). Map chỉ có ở game Dev tự ẩn ở game chính.
 	panel = { "map08_new", "test" },
 	-- Lựa chọn khi chưa ai chọn gì (người mới, tổ đội mới).
 	defaultPick = { map = "map08_new", level = "easy", mode = "pve" } :: Types.RaidPick,

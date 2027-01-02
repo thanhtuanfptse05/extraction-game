@@ -1,13 +1,13 @@
 --!strict
 local Config = require("../src/Shared/Config/Inventory")
-local GearRack = require("../src/Shared/Util/GearRack")
-local Inventory = require("../src/Shared/Util/Inventory")
+local GearRack = require("../src/Shared/Systems/GearRack")
+local Inventory = require("../src/Shared/Core/Inventory")
 local Items = require("../src/Shared/Data/Items")
 local Kit = require("../src/Shared/Data/Kit")
-local Profile = require("../src/Shared/Util/Profile")
-local Starter = require("../src/Shared/Util/Starter")
-local Stash = require("../src/Shared/Util/Stash")
-local Transaction = require("../src/Shared/Util/Transaction")
+local Profile = require("../src/Shared/Core/Profile")
+local Starter = require("../src/Shared/Systems/Starter")
+local Stash = require("../src/Shared/Systems/Stash")
+local Transaction = require("../src/Shared/Core/Transaction")
 local Types = require("../src/Shared/Contracts/Types")
 
 local defs = Items.byId

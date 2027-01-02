@@ -14,7 +14,7 @@ local RunService = game:GetService("RunService")
 
 local QuestsConfig = require(ReplicatedStorage.Shared.Config.Quests)
 local QuestsData = require(ReplicatedStorage.Shared.Data.Quests)
-local InputActions = require(ReplicatedStorage.Shared.Util.InputActions)
+local InputActions = require(ReplicatedStorage.Shared.View.InputActions)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 

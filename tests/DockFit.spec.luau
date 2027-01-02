@@ -2,10 +2,10 @@
 -- Cụm giữa đáy (UI/Dock) trên điện thoại nằm trong khoảng trống cụm nút cảm ứng để lại, không chồng nút nào ở đáy
 -- (lỗi P1 22/12, màn 780 x 360). Cùng năm cỡ màn với tests/TouchLayout.spec.
 local Config = require("../src/Shared/Config/Touch")
-local DockFit = require("../src/Shared/Util/DockFit")
+local DockFit = require("../src/Shared/View/DockFit")
 local Hud = require("../src/Shared/Config/Hud")
 local Style = require("../src/Client/UI/Kit/Style")
-local TouchLayout = require("../src/Shared/Util/TouchLayout")
+local TouchLayout = require("../src/Shared/View/TouchLayout")
 
 type Rect = { x0: number, y0: number, x1: number, y1: number }
 

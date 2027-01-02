@@ -1,6 +1,6 @@
 --!strict
 -- Giáp gặp đòn và sửa giáp (D-019, phiếu GĐ1.2): đủ ba trường hợp ở mọi cặp cấp, mòn, sửa.
-local Armor = require("../src/Shared/Util/Armor")
+local Armor = require("../src/Shared/Core/Armor")
 local Config = require("../src/Shared/Config/Combat")
 
 local tuning: Armor.Tuning = Config.armor

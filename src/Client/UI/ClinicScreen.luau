@@ -10,7 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MedicalConfig = require(ReplicatedStorage.Shared.Config.Medical)
-local Medical = require(ReplicatedStorage.Shared.Util.Medical)
+local Medical = require(ReplicatedStorage.Shared.Systems.Medical)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local FitScreen = require(script.Parent.FitScreen)
 local InputMode = require(script.Parent.InputMode)

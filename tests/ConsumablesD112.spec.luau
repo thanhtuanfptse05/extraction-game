@@ -2,10 +2,10 @@
 -- Kiểm thử cơ chế Đồ cứu thương độ bền, Hồi máu dần (HoT) & Ống tiêm tăng sức (D-112 T1–T15, CX-027 A1–A5).
 
 local Consumables = require("../src/Shared/Config/Consumables")
-local ConsumableBuffs = require("../src/Shared/Util/ConsumableBuffs")
-local HealOverTime = require("../src/Shared/Util/HealOverTime")
-local MedDurability = require("../src/Shared/Util/MedDurability")
-local Status = require("../src/Shared/Util/Status")
+local ConsumableBuffs = require("../src/Shared/Core/ConsumableBuffs")
+local HealOverTime = require("../src/Shared/Core/HealOverTime")
+local MedDurability = require("../src/Shared/Core/MedDurability")
+local Status = require("../src/Shared/Core/Status")
 
 return function(t)
 	t.test("08.03 CN4: 5 điểm hồi còn lại không được làm tròn thành một nhịp 50 HP/s", function()
@@ -17,7 +17,7 @@ return function(t)
 	end)
 	t.test("Danh mục thật có đủ 19 thuốc, 9 ống, hai đồ uống và đúng độ bền", function()
 		local Items = require("../src/Shared/Data/Items")
-		local I = require("../src/Shared/Util/Inventory")
+		local I = require("../src/Shared/Core/Inventory")
 		local n, m = 0, 0
 		for id, spec in Consumables.meds do
 			local def = Items.byId[id]

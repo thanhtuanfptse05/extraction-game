@@ -1,7 +1,7 @@
 --!strict
 -- Dùng đồ y tế với trạng thái xấu (cách hiểu 11 của phiếu GĐ1.4), dùng chung cho trận và căn cứ (GĐ2.1: ở căn cứ
 -- trạng thái tạm dừng nhưng thuốc vẫn chữa được).
-local Status = require("../src/Shared/Util/Status")
+local Status = require("../src/Shared/Core/Status")
 
 return function(t)
 	t.test(

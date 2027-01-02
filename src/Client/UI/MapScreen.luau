@@ -2,10 +2,10 @@
 -- Bản đồ toàn màn (bản vẽ docs/design/GD3-ban-do, Tuán duyệt 23/12, thay 9f và 9g). Bảng khung kem giữa màn, nền
 -- sau tối đi, game không dừng. Bên trái là bản đồ vuông thấy cả map, bắc ở trên, không xoay. Bên phải: tiêu đề, tên
 -- place, nút đóng tròn đỏ (PC kèm chữ phím M), chú thích chỉ những thứ có trên bản đồ đang xem.
--- Map có ảnh tổng thể (RaidLayout.picture) thì nền là ảnh và phóng to được (Util/MapZoom): nút + và −, lăn chuột,
+-- Map có ảnh tổng thể (RaidLayout.picture) thì nền là ảnh và phóng to được (Shared/View/MapZoom): nút + và −, lăn chuột,
 -- chụm hai ngón, kéo để xem chỗ khác. Chữ, dấu là hình của game nằm trên ảnh nên giữ nguyên cỡ khi phóng to và theo
 -- ngôn ngữ người chơi. Điện thoại thấy cả map thì ẩn tên khu, phóng to mới hiện.
--- Hình do place cấp (Util/MinimapShapes), như bản đồ nhỏ. Mở, đóng, tự đóng do MinimapController quyết.
+-- Hình do place cấp (Shared/View/MinimapShapes), như bản đồ nhỏ. Mở, đóng, tự đóng do MinimapController quyết.
 -- Khác bản vẽ vì giới hạn UI của Roblox: khung trại lớn và vòng bản đồ nhỏ là nét liền (UIStroke không có nét đứt).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,9 +13,9 @@ local UserInputService = game:GetService("UserInputService")
 
 local Hud = require(ReplicatedStorage.Shared.Config.Hud)
 local Keys = require(ReplicatedStorage.Shared.Config.Keys)
-local LabelDeclutter = require(ReplicatedStorage.Shared.Util.LabelDeclutter)
-local MapZoom = require(ReplicatedStorage.Shared.Util.MapZoom)
-local MinimapShapes = require(ReplicatedStorage.Shared.Util.MinimapShapes)
+local LabelDeclutter = require(ReplicatedStorage.Shared.View.LabelDeclutter)
+local MapZoom = require(ReplicatedStorage.Shared.View.MapZoom)
+local MinimapShapes = require(ReplicatedStorage.Shared.View.MinimapShapes)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 local InputMode = require(script.Parent.InputMode)
 local Label = require(script.Parent.Kit.Label)

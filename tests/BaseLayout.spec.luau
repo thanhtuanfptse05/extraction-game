@@ -1,7 +1,7 @@
 --!strict
 -- Căn cứ khối xám (GĐ2.1): bố cục theo luật của thiết kế (D-018), điểm hiện nằm đúng khu.
 local Base = require("../src/Shared/Config/Base")
-local BaseLayout = require("../src/Shared/Util/BaseLayout")
+local BaseLayout = require("../src/Shared/Systems/BaseLayout")
 
 local function copy(value: any): any
 	if type(value) ~= "table" then
