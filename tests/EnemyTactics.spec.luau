@@ -15,7 +15,7 @@ local EnemyTactics = require("../src/Shared/Util/EnemyTactics")
 
 return function(t)
 	t.test(
-		"đủ 6 kiểu kẻ địch GĐ5.1 (3 Lính, 3 Quái), đủ tên en/vi và bảng loot tồn tại",
+		"đủ 3 kiểu Lính (GĐ5.1) và 5 con Quái (GĐ5.6), đủ tên en/vi và bảng loot tồn tại",
 		function()
 			local soldiers, monsters = 0, 0
 			for _, def in Enemies.byId do
@@ -28,7 +28,7 @@ return function(t)
 				end
 			end
 			t.eq(soldiers, 3)
-			t.eq(monsters, 3)
+			t.eq(monsters, 5)
 			t.ok(LootTables.byId.loot_boss_corpse ~= nil)
 		end
 	)

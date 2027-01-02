@@ -55,6 +55,12 @@ local Remotes: { [string]: RemoteSpec } = {
 		},
 	},
 
+	-- GĐ5.6: bị đẩy (lợn rừng hất nanh). Máy người chơi giữ quyền di chuyển nên tự áp cú đẩy.
+	Shove = {
+		direction = "toClient",
+		args = { "direction: Vector3 (đơn vị, nằm ngang)", "distance: number", "duration: number" },
+	},
+
 	-- Lục đồ và túi đồ (A6)
 	Interact = { direction = "toServer", args = { "target: Instance" }, rate = 6 },
 	CancelAction = { direction = "toServer", args = {}, rate = 10 },

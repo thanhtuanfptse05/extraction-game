@@ -3,7 +3,7 @@ local EnemySense = require("../src/Shared/Util/EnemySense")
 local Enemies = require("../src/Shared/Data/Enemies")
 
 local soldier = Enemies.byId[Enemies.soldier]
-local monster = Enemies.byId[Enemies.monster]
+local monster = Enemies.byId[Enemies.wolf]
 
 return function(t)
 	t.test("ban đêm lính nhìn ngắn đi 40%, quái không đổi", function()
