@@ -15,13 +15,13 @@ local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local Npcs = require(ReplicatedStorage.Shared.Config.Npcs)
 local NpcIdle = require(ReplicatedStorage.Shared.Util.NpcIdle)
 local NpcParts = require(ReplicatedStorage.Shared.Models.NpcParts)
+local NpcRig = require(ReplicatedStorage.Shared.Util.NpcRig)
 
-type Piece = { part: BasePart, joint: string, rest: CFrame }
 type Figure = {
 	id: string,
 	model: Model,
 	root: CFrame,
-	pieces: { Piece },
+	pieces: { NpcRig.Piece },
 	near: number,
 	placed: boolean, -- đã đặt vào chỗ đứng ít nhất một lần
 	offset: number, -- giây lệch nhau giữa các NPC
@@ -47,55 +47,13 @@ local function groundBelow(marker: BasePart): number
 	return if hit then hit.Position.Y else marker.Position.Y - Npcs.standHeight
 end
 
--- Khung của từng khớp: khớp con đi theo khớp cha. Trả về khung sau khi xoay, tính cả chỗ đứng.
-local function frames(id: string, root: CFrame, pose: NpcIdle.Pose): { [string]: CFrame }
-	local joints = NpcParts[id].joints
-	local out: { [string]: CFrame } = {}
-	local function solve(name: string): CFrame
-		local known = out[name]
-		if known then
-			return known
-		end
-		local joint = joints[name]
-		local at = Vector3.new(joint.at[1], joint.at[2], joint.at[3])
-		local frame: CFrame
-		if joint.parent then
-			local parent = joints[joint.parent].at
-			frame = solve(joint.parent) * CFrame.new(at - Vector3.new(parent[1], parent[2], parent[3]))
-		else
-			frame = root * CFrame.new(at)
-		end
-		local angles = pose[name]
-		if angles then
-			frame *= CFrame.Angles(math.rad(angles.x), math.rad(angles.y), math.rad(angles.z))
-		end
-		out[name] = frame
-		return frame
-	end
-	for name in joints do
-		solve(name)
-	end
-	return out
-end
-
 local function place(marker: BasePart, id: string, template: Model)
 	local yaw = marker:GetAttribute(BaseMarkers.Attributes.FaceYaw)
 	if type(yaw) ~= "number" then
 		yaw = Npcs.faceYaw[marker:GetAttribute("NpcId") :: string] or 0
 	end
 	local foot = Vector3.new(marker.Position.X, groundBelow(marker), marker.Position.Z)
-	local model = template:Clone()
-	local npc = NpcParts[id]
-	local pieces: { Piece } = {}
-	for name, mesh in npc.meshes do
-		local part = model:FindFirstChild(name) :: BasePart
-		local at = npc.joints[mesh.joint].at
-		table.insert(pieces, {
-			part = part,
-			joint = mesh.joint,
-			rest = CFrame.new(-at[1], -at[2], -at[3]) * part.CFrame,
-		})
-	end
+	local model, pieces = NpcRig.clone(template, NpcParts[id])
 	count += 1
 	local figure: Figure = {
 		id = id,
@@ -169,7 +127,7 @@ local function step(dt: number)
 			now + figure.offset,
 			figure.near * figure.near * (3 - 2 * figure.near)
 		)
-		local solved = frames(figure.id, figure.root, pose)
+		local solved = NpcRig.frames(NpcParts[figure.id].joints, figure.root, pose)
 		for _, piece in figure.pieces do
 			table.insert(parts, piece.part)
 			table.insert(cframes, solved[piece.joint] * piece.rest)

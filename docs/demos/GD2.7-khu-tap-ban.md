@@ -8,6 +8,8 @@
 - **Trạng thái:** Đã duyệt theo phiếu giai đoạn `docs/demos/GD2-can-cu-phong-kho.md` (Tuán trả lời 22/12: "1 B tập bắn ko tốn đạn"). Làm ở đợt 3; không dừng chờ ở phiếu con.
 - **Đóng giai đoạn (22/12):** xong, đã vào main (PR 97). Còn một mục chưa thử bằng tay: hai người chơi bắn nhau ở căn cứ. Xem mục "Kết quả".
 
+> **02/01/2027, D-214 sửa luật đạn.** Băng tập riêng cho mỗi khẩu, bắn vẫn vơi, nạp không giới hạn, băng thật giữ nguyên. Chi tiết: [GD4-balo-sung-sau-lung](GD4-balo-sung-sau-lung.md).
+
 ## Mục tiêu
 Ở căn cứ chỉ trong khu tập bắn mới rút súng và bắn được, bắn vào bia, không tốn đạn. Bước ra khỏi khu thì súng về lưng.
 

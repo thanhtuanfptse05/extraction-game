@@ -16,10 +16,38 @@ from than import _guong  # noqa: E402
 MUC = "2A2F3E/b"
 CANH = Hinh(0.47, 0.47, 6, tam=(1.5, 0))
 CHAN = Hinh(0.47, 0.48, 6, tam=(0.5, 0))
+CHIA_CHAN = [False]  # người đi lại: tách ChanT, ChanP quay ở hông
 VAY = Hinh(0.99, 0.5, 12, co=[(0.7, 1.1, 1.2, 0), (2.1, 1, 1, 0)])  # tà áo, tạp dề quanh hai chân
 
 
+def _ghi_chan(ham):
+    """Mọi khối ốm theo chân được ghi lại, để tách thành hai phần ChanT và ChanP."""
+    def f(*a, **k):
+        n = len(K.VO)
+        ra = ham(*a, **k)
+        for v in K.VO[n:]:
+            v["chan"] = True
+        return ra
+
+    return f
+
+
+for _t in ("khoi", "om", "tam", "vong", "dai", "doc", "vo"):
+    if hasattr(CHAN, _t):
+        setattr(CHAN, _t, _ghi_chan(getattr(CHAN, _t)))
+
+
+def tach_chan():
+    """Gọi sau khi dựng xong một người đi lại."""
+    for v in K.VO:
+        if v.get("chan") and v["phan"] == "Than":
+            v["phan"] = "ChanT" if sum(p[0] for p in v["dinh"]) > 0 else "ChanP"
+
+
 def than(ao, quan, giay="3A3230/x", da="E3B48C"):
+    if CHIA_CHAN[0]:
+        for ten, x in (("ChanT", 0.5), ("ChanP", -0.5)):
+            K.PHAN[ten] = {"cha": "Than", "goc": tuple(K.NGAN[-1] @ Vector((x, 0, 1.95)))}
     THAN.khoi([(1.98, -0.06), (2.04, 0), (3.94, 0), (4.0, -0.06)], ao)
     hai_ben(lambda: CHAN.khoi([(0.3, 0), (1.93, 0), (1.97, -0.03)], quan))
     hai_ben(lambda: CHAN.khoi([(0, 0.03), (0.06, 0.05), (0.34, 0.05), (0.38, 0)], giay))

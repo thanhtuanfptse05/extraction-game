@@ -141,5 +141,509 @@
   "sha": "910705a94e0c40c54b1578af3fbd057a1333e3bb",
   "state": "xong",
   "type": "Model"
+ },
+ "n12.glb": {
+  "assetId": "73534957015822",
+  "duyet": "Approved",
+  "op": "operations/86e292f0-8cd2-41bc-b0f0-fc2c06268ec9",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4b0c64e712a46fea58e0f90e1fab9458e96d47ac",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n13.glb": {
+  "assetId": "137281328143317",
+  "duyet": "Approved",
+  "op": "operations/db5f546b-66fc-4f50-8fc0-02115f6f2010",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "d17ffd1af9e9f8ad6db66a43bf893a0fe9270afb",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n14.glb": {
+  "assetId": "104088326339099",
+  "duyet": "Approved",
+  "op": "operations/39aa6f07-983c-4c93-8905-023c15e03675",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "0fc4b9d59a66925eff741c7a389eeb8e65a72f8b",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n15.glb": {
+  "assetId": "109476875305773",
+  "duyet": "Approved",
+  "op": "operations/b4d280b5-46e0-45fc-9702-d1bb3dd36502",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "ad3ac551fb560d2e8944dd03fb1f9cebcd8f9401",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n16.glb": {
+  "assetId": "133092063064777",
+  "duyet": "Approved",
+  "op": "operations/cc7d4490-a63a-418a-8483-e911af4dffd4",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "d7611316e66bd858a3faf8f778602e013d13cf67",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n17.glb": {
+  "assetId": "74380185154398",
+  "duyet": "Approved",
+  "op": "operations/eef50600-4d78-4da6-a0d8-e65454bcdeec",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "9abd45b2ad5e917fe2634a97796f44af3c92faff",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n18.glb": {
+  "assetId": "131599768664812",
+  "duyet": "Approved",
+  "op": "operations/11938c4f-bcbe-4cc7-bb19-d74f47c6dc0e",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "b35cc8244e496e445a8a0adffdd6d16a54eff36b",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n19.glb": {
+  "assetId": "119937072115230",
+  "duyet": "Approved",
+  "op": "operations/deb16038-0028-4b0f-b81c-4d13d458708b",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "f7948c175e2548f3e2ca7d9a20073d96771c9ee9",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n20.glb": {
+  "assetId": "114430759336258",
+  "duyet": "Approved",
+  "op": "operations/244f1384-48ef-4c68-8c5a-14ff5e33c7d9",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "eb74d646d8727ddccea9b9acb96a0452cf53ab50",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n21.glb": {
+  "assetId": "81657844928040",
+  "duyet": "Approved",
+  "op": "operations/a1bca291-8fe1-4649-a7cc-28c9140a293d",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "3ff0b136da74f0eb45b1dd6b0a63da1f598ed075",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n22.glb": {
+  "assetId": "81708659049803",
+  "duyet": "Approved",
+  "op": "operations/030b5902-c49c-4a7f-94d1-c3c6222cb432",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8d579f0c4d539f2263b9c4dfddbed4e9f500b186",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n23.glb": {
+  "assetId": "127671540081557",
+  "duyet": "Approved",
+  "op": "operations/06acf54f-248c-4598-976e-78d6d3d90e1d",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "195d3e0ce07ad82b1092d957c3642a59803ffc10",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n24.glb": {
+  "assetId": "92224788299343",
+  "duyet": "Approved",
+  "op": "operations/b01b3cc6-70d4-488a-b842-db205640da0e",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "835cf3ddcab0bb68b58983c5f4929208192ec691",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n25.glb": {
+  "assetId": "75020935339764",
+  "duyet": "Approved",
+  "op": "operations/e395c075-b8b8-4159-9347-20da5a000cf8",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "d41001c5bb1a75aa80b8c62cc795eae87d9c0f03",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n26.glb": {
+  "assetId": "132730846881813",
+  "duyet": "Approved",
+  "op": "operations/bb1e8e48-fb34-4f41-a085-cbf9dedab4b4",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "11259b316bfc7df2ac7067fdad4c08f97944fdf5",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n27.glb": {
+  "assetId": "115442218036005",
+  "duyet": "Approved",
+  "op": "operations/755b93f9-7f82-4879-a9be-48bd5779e132",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4fdf6456fffe2a23980446b4ea144f5a3020ac5a",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n28.glb": {
+  "assetId": "83691161164445",
+  "duyet": "Approved",
+  "op": "operations/b47fe04c-7288-4b25-b48e-e4aa43e63d9c",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "ac07b6ab9f377d3a40add57a6ed8e06da428576c",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n29.glb": {
+  "assetId": "72551433417905",
+  "duyet": "Approved",
+  "op": "operations/a6e87e07-f74e-4daf-ad7b-766689eb2340",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "16db4cd19c9bd917c9b464095014f41700a98f48",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n30.glb": {
+  "assetId": "129803471829808",
+  "duyet": "Approved",
+  "op": "operations/eb61c7de-ca68-4824-a8a4-bbd98223081f",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "a09e118c523969885b5af5539842cce056293c60",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n31.glb": {
+  "assetId": "125660030941219",
+  "duyet": "Approved",
+  "op": "operations/90e4d264-b77a-4186-9792-18c28b4b4be2",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "ce4ecba14ec1b4dd299ff98a71b1910899dbdbb2",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n32.glb": {
+  "assetId": "72495684746749",
+  "duyet": "Approved",
+  "op": "operations/abd15efe-ab00-4197-bb5f-5fe96360a2f0",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4d49d8931a7fde46b044dd59c0bd7b9d7ab1b4f6",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n32b.glb": {
+  "assetId": "79947617132479",
+  "duyet": "Approved",
+  "op": "operations/b5b07a30-289a-49d5-9c75-f68ddd53da6a",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "3ded532c68293bb17de0516c39995e1ecaef3dcd",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n33.glb": {
+  "assetId": "118198350795575",
+  "duyet": "Approved",
+  "op": "operations/dcce9d43-f7f3-44df-a7a3-b658f85e23c3",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "2d6952586f4b8b65dd4168f5774c430675d2ec26",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n33b.glb": {
+  "assetId": "110806163016345",
+  "duyet": "Approved",
+  "op": "operations/a3a732f4-e7ec-4fef-a186-5b98d1dc9636",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "be754e81f99c106bdfdb30aa68bb802f87d78339",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n34.glb": {
+  "assetId": "116872640363008",
+  "duyet": "Approved",
+  "op": "operations/9eae25b9-82ac-4355-b00f-0971520cbce8",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "b17f7454d48fda2720e9efa7011eeec9b86bd370",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n34b.glb": {
+  "assetId": "82422106482636",
+  "duyet": "Approved",
+  "op": "operations/e1d9e870-64fd-4826-a0c5-042781c57745",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "67fd23b72d3a3ae7fefb6baf6fca162a563b7a1e",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n35.glb": {
+  "assetId": "89783372687194",
+  "duyet": "Approved",
+  "op": "operations/1f597567-b6e2-4d4b-bb56-43dfec9b76d0",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4694da08a38343fe012d59609368fceb5dbf4a58",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n35b.glb": {
+  "assetId": "73986788090817",
+  "duyet": "Approved",
+  "op": "operations/9e2b7921-9254-4894-a75e-136e7a98ad44",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "45c8112304243b07b6dab40a17d84d567ef80a8f",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n36.glb": {
+  "assetId": "99397088323935",
+  "duyet": "Approved",
+  "op": "operations/0c6d4c68-fc85-4b04-9fde-85aa6e093426",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "4221dd600997eaededc6363f0e7606559e4f602d",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n37.glb": {
+  "assetId": "78684023578709",
+  "duyet": "Approved",
+  "op": "operations/a05819c1-d55f-4b2c-a83e-d34e33592191",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "e330726fbba5d98d034ac9c26d88422354dcede8",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n38.glb": {
+  "assetId": "105911424980894",
+  "duyet": "Approved",
+  "op": "operations/100fe5ed-3f98-4db7-ad55-7be23fa42297",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8e3098790535da98da6e88d92f493f2801eb37fb",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n38b.glb": {
+  "assetId": "73353014611203",
+  "duyet": "Approved",
+  "op": "operations/1753a695-3560-4c1f-bb72-a24e75668233",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "67f10588053e63fcc03b003cbb22f35a49b66fae",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n39.glb": {
+  "assetId": "92973185715527",
+  "duyet": "Approved",
+  "op": "operations/fd3e587f-0d2b-4129-90ec-9c671f3e9f11",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "79241884830f3c885d61864befcec51745debdfc",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n39b.glb": {
+  "assetId": "110662936912583",
+  "duyet": "Approved",
+  "op": "operations/da0b6736-2872-4e73-89db-32d8c20f3eb1",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "c6f92446183b2adfe1e748a3e3c96d5365b59174",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n40.glb": {
+  "assetId": "81222001847117",
+  "duyet": "Approved",
+  "op": "operations/ed0b7514-bbe1-408b-a17d-12b2bc5682ed",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "8f37e0660d71e88f4f1b92ef7fcf53962c258a4d",
+  "state": "xong",
+  "type": "Model"
+ },
+ "n41.glb": {
+  "assetId": "85446073830168",
+  "duyet": "Approved",
+  "op": "operations/db06cf8c-0170-466a-82f8-c9c752548ac5",
+  "quyen": [
+   "10788644661"
+  ],
+  "quyen_nguoi": [
+   "12146229636"
+  ],
+  "sha": "2e6309cebc87b5650d2aabd74906d1173d521380",
+  "state": "xong",
+  "type": "Model"
  }
 }

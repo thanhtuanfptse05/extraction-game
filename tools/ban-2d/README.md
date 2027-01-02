@@ -20,6 +20,15 @@ node tools/ban-2d/thu_ban.js build/Ban-quy-hoach-2D.html <đọc căn cứ> <đ�
 
 `dung_ban.py` cần bàn Cửa Hầm đã dựng (`tools/quy-hoach`, xem README ở đó) và kết quả `chay_do.js`, `chay_so.js` của cả hai place trong thư mục tạm. Bàn dựng ra nặng 57 MB nên nằm trong `build/`, không vào repo. Tệp place và tệp đọc cũng không vào repo.
 
+**Người ngoại cảnh ở căn cứ** (D-217):
+
+```
+python3 tools/ban-2d/xep_nguoi.py                      # xếp người lên lưới đi lại 0,5 stud, ghi nguoi-can-cu.json và NpcCrowdPlaces.luau
+python3 tools/ban-2d/trang_nguoi.py <thư mục ra> <ảnh người>...   # trang 2D có người đi lại
+```
+
+Muốn dời ai thì sửa chỗ mong muốn ở đầu `xep_nguoi.py` rồi chạy lại; không sửa tay hai tệp sinh ra.
+
 ## Bản dùng chung trên máy Tuán
 
 `%USERPROFILE%\Downloads\FreeTime\Roblox Design\Ban-2D\` là bản mọi phiên cùng dùng. Bàn có ba map: Sảnh game, Hồ Marlow (đang chạy) và Hồ Marlow 3 (bản thiết kế lại, xem mục dưới). Mỗi lần mở trang chỉ nạp một map trận; bấm sang map trận khác thì trang tự tải lại. Thay đổi bố cục nằm trong `thay-doi.js` cạnh trang; trang đọc tệp đó mỗi lần mở nên ai mở cũng thấy như nhau. Phiên được giao sửa bố cục làm theo `HUONG-DAN-AI.md`. Cả hai map đều sửa tay được trên trang: kéo, xoay, thêm, xóa từng món; riêng Hồ Marlow nắn được cả đường, nước, đồi. Sửa xong thì bấm **Lưu vào tệp** và chọn `thay-doi.js`.

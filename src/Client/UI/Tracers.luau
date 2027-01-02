@@ -8,10 +8,19 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local TracerPath = require(ReplicatedStorage.Shared.Util.TracerPath)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
 local COLOR = Color3.fromRGB(255, 226, 150)
 
-type Tracer = { part: BasePart, origin: Vector3, direction: Vector3, speed: number, length: number, travelled: number }
+type Tracer = {
+	part: BasePart,
+	origin: Vector3,
+	direction: Vector3,
+	speed: number,
+	length: number,
+	travelled: number,
+	pass: boolean?,
+}
 
 local Tracers = {}
 
@@ -34,7 +43,16 @@ end
 local function step(dt: number)
 	for index = #active, 1, -1 do
 		local tracer = active[index]
+		local before = tracer.travelled
 		tracer.travelled += tracer.speed * dt
+		local camera = workspace.CurrentCamera
+		if tracer.pass and camera then
+			local closest = (camera.CFrame.Position - tracer.origin):Dot(tracer.direction)
+			if closest > before and closest <= math.min(tracer.length, tracer.travelled) then
+				tracer.pass = false
+				AudioController.flyby(tracer.origin + tracer.direction * closest)
+			end
+		end
 		if tracer.travelled >= tracer.length then
 			tracer.part:Destroy()
 			table.remove(active, index)
@@ -61,7 +79,8 @@ function Tracers.fire(
 	direction: Vector3,
 	speed: number,
 	range: number,
-	muzzle: Vector3?
+	muzzle: Vector3?,
+	pass: boolean?
 )
 	if not started then
 		started = true
@@ -94,10 +113,15 @@ function Tracers.fire(
 	part.Size = Vector3.new(Config.tracerWidth, Config.tracerWidth, 0.05)
 	part.CFrame = CFrame.lookAt(start, start + along)
 	part.Parent = folder
-	table.insert(
-		active,
-		{ part = part, origin = start, direction = along, speed = speed, length = path.length, travelled = 0 }
-	)
+	table.insert(active, {
+		part = part,
+		origin = start,
+		direction = along,
+		speed = speed,
+		length = path.length,
+		travelled = 0,
+		pass = pass,
+	})
 end
 
 return Tracers
