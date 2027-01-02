@@ -162,8 +162,33 @@ end
 
 -- Keep the palm near the surface of the installed magazine. The clip was
 -- authored with a single magazine size. Ease in/out at the two handoffs.
--- Also returns how firmly the hand holds the loose magazine (0 to 1).
-function GunMotion.magazineContact(gun: Gun, hand: CFrame, frame: number): (CFrame, number)
+function GunMotion.magazineContact(gun: Gun, hand: CFrame, frame: number): CFrame
+	local choice = gun.loadout.dan
+	if not choice then
+		return hand
+	end
+	for track, item in gun.loose do
+		local cf = item.relative
+		if not cf or item.instance.Name ~= "dan_" .. choice then
+			continue
+		end
+		local half = item.instance.Size * 0.5
+		local point = cf:PointToObjectSpace(hand.Position)
+		-- Keep the block hand on the magazine during its roll, even near
+		-- the bevels of a curved magazine. Leave the release keys untouched.
+		local inset = (half - Vector3.one * 0.09):Max(half * 0.45)
+		local delta = cf * point:Max(-inset):Min(inset) - hand.Position
+		if (point:Max(-half):Min(half) - point).Magnitude >= 1 then
+			return hand
+		end
+		local t = math.clamp(math.min(frame - track[2], track[3] - frame) / 5, 0, 1)
+		return hand + delta * (t * t * (3 - 2 * t))
+	end
+	return hand
+end
+
+-- Như trên nhưng cho người ngoài nhìn: thêm mức tay đang giữ băng đạn rời (0 đến 1), để đặt băng lên đầu tay.
+function GunMotion.magazineHold(gun: Gun, hand: CFrame, frame: number): (CFrame, number)
 	local item, track = looseMagazine(gun)
 	local cf = item and item.relative
 	if not item or not cf then

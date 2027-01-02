@@ -1,13 +1,15 @@
 --!strict
--- Hai tay khi Inspect. Người cầm thấy tay khối vuông R15 giơ lên từ mép dưới màn hình, chỉ đỡ hoặc bấm, không có ngón
--- (D-212). Người ngoài thấy tay thật của nhân vật, dáng theo Gun/InspectHold.
+-- Hai tay khi Inspect. Người cầm súng thấy tay ba khúc của Gun/InspectArms (D-202, Tuán chọn giữ ngày 02/01/2027).
+-- Người cầm món cấp 7 thấy tay khối vuông R15 giơ lên từ mép dưới màn hình, chỉ đỡ hoặc bấm, không có ngón (D-212).
+-- Người ngoài thấy tay thật của nhân vật, dáng theo Gun/InspectHold.
 local RunService = game:GetService("RunService")
 local GunRig = require(script.Parent.Gun.GunRig)
 local Classic = require(script.Parent.Gun.ClassicArms)
+local CameraArms = require(script.Parent.Gun.InspectArms)
 local InspectHold = require(script.Parent.Gun.InspectHold)
 local Inspect = require(game:GetService("ReplicatedStorage").Shared.Util.Inspect)
 local Hands = {}
-type Limb = { hand: BasePart, forearm: BasePart, source: BasePart? }
+type Limb = { hand: BasePart, forearm: BasePart, source: BasePart?, segments: CameraArms.Segments? }
 export type State = {
 	rig: GunRig.Arms?,
 	classic: Classic.Rig?,
@@ -18,8 +20,6 @@ export type State = {
 	r: Vector3?, -- đầu tay trong hệ thân trên
 	l: Vector3?,
 }
--- Mức tay đang chạm súng (0 đến 1), để tay nhích khỏi thân súng đúng lúc.
-export type Touch = { right: number, left: number, magazine: number }
 
 local WIDTH = 0.64
 local PALM = 0.3
@@ -44,33 +44,42 @@ local function block(name: string, size: Vector3, view: Model): BasePart
 	return part
 end
 
-local function limb(model: Model, view: Model, torso: BasePart, side: string): Limb
+local function limb(model: Model, view: Model, torso: BasePart, side: string, weapon: boolean?): Limb
 	local source = get(model, side .. "Hand")
 		or get(model, side .. " Arm")
 		or get(model, side .. "LowerArm")
 		or get(model, side .. "UpperArm")
+	local color = (source or get(model, "Head") or torso).Color
+	if weapon then
+		local pieces = CameraArms.make(model, view, side, color)
+		return { hand = pieces.palm, forearm = pieces.lower, source = source, segments = pieces }
+	end
 	local made: Limb = {
 		hand = block(side .. " Hand", Vector3.new(WIDTH, PALM, WIDTH), view),
 		forearm = block(side .. " Arm", Vector3.new(WIDTH * 0.97, 4, WIDTH * 0.97), view),
 		source = source,
 	}
-	local color = (source or get(model, "Head") or torso).Color
 	made.hand.Color = color
 	made.forearm.Color = color
 	return made
 end
 
-function Hands.new(model: Model, view: Model?): State?
+-- `weapon`: tay của người cầm súng, không phải món cấp 7.
+function Hands.new(model: Model, view: Model?, weapon: boolean?): State?
 	local torso = get(model, "UpperTorso") or get(model, "Torso") or get(model, "HumanoidRootPart")
 	if not torso then
 		return nil
 	end
 	if view then
-		return {
+		local camera: State = {
 			torso = torso,
-			right = limb(model, view, torso, "Right"),
-			left = limb(model, view, torso, "Left"),
+			right = limb(model, view, torso, "Right", weapon),
+			left = limb(model, view, torso, "Left", weapon),
 		}
+		if weapon then
+			CameraArms.dress(model, view)
+		end
+		return camera
 	end
 	local rig = GunRig.arms(model)
 	local classic = if not rig then Classic.new(model) else nil
@@ -116,24 +125,15 @@ local function raise(arm: Limb, camera: CFrame, tip: Vector3, side: number, fov:
 end
 
 -- Tay của người cầm súng. `right`, `left` là chỗ chạm trong hệ súng.
-function Hands.weapon(
-	state: State,
-	camera: CFrame,
-	fov: number,
-	gun: CFrame,
-	right: Vector3,
-	left: Vector3,
-	touch: Touch
-)
+function Hands.weapon(state: State, camera: CFrame, gun: CFrame, right: CFrame, left: CFrame)
 	local view = camera:ToObjectSpace(gun)
-	if state.right then
-		-- Báng súng nằm trong khối bàn tay.
-		raise(state.right, camera, view * right + Vector3.new(0, 0.16 * touch.right - 0.02, 0), 1, fov)
-	end
-	if state.left then
-		-- Súng gác lên đầu tay trái, băng đạn thì chìm một phần trong tay.
-		local free = 0.05 + 0.07 * touch.magazine
-		raise(state.left, camera, view * left + Vector3.new(0, free + (-0.02 - free) * touch.left, 0), -1, fov)
+	for side, arm in { [1] = state.right, [-1] = state.left } do
+		if arm and arm.segments then
+			if arm.source and arm.source.Parent then
+				arm.hand.Color = arm.source.Color
+			end
+			CameraArms.pose(arm.segments, camera, view * (if side == 1 then right else left), side)
+		end
 	end
 end
 

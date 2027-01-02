@@ -96,7 +96,7 @@ local function verify(role)
 			assert(seen["GT" .. i] and seen["MU" .. i], i)
 		end
 		assert(world:GetAttribute("DesertFitFull"))
-		assert(starter.StarterPlayerScripts.Client.Gun:FindFirstChild("InspectHold"))
+		assert(starter.StarterPlayerScripts.Client.Gun:FindFirstChild("InspectArms"))
 	end
 	assert(total == (if full then 62 else 10), "Rigid clusters")
 	print(role, version, total, "verified clusters,", blocked, "guarded store modules")

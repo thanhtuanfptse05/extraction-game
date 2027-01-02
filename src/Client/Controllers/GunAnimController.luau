@@ -96,7 +96,6 @@ local replica: Model? = nil
 local arms: Hands.State? = nil
 local rightContact = CFrame.identity
 local leftContact = CFrame.identity
-local touch: Hands.Touch = { right = 1, left = 1, magazine = 0 }
 local hiddenParts: { [BasePart]: number } = {}
 local addedDuringInspect: RBXScriptConnection?
 local removedDuringInspect: RBXScriptConnection?
@@ -476,7 +475,7 @@ local function hideForInspect(state: State)
 	-- Keep the same camera arms for every rig.
 	local view = Instance.new("Model")
 	view.Name = "GunInspectArms"
-	local fitted = Hands.new(state.character, view)
+	local fitted = Hands.new(state.character, view, true)
 	if fitted and fitted.right and fitted.left then
 		arms = fitted
 		replica = view
@@ -698,7 +697,7 @@ local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: numb
 	local right = contact(GunModels.poseCFrame(upper.HR, 1), main, "Grip")
 	local left, support = contact(GunModels.poseCFrame(upper.HL, 1), main, "Support")
 	local magazine
-	left, magazine = GunMotion.magazineContact(state.gun, left, frame)
+	left, magazine = GunMotion.magazineHold(state.gun, left, frame)
 	local grip, rest = main:FindFirstChild("Grip"), main:FindFirstChild("Support")
 	return {
 		weight = state.hold * state.hold * (3 - 2 * state.hold),
@@ -945,8 +944,8 @@ local function update(player: Player, dt: number)
 	local upper =
 		blend(active.upper, upperKey, sample(active.gun.library, upperClip, upperFrame, GunRig.UPPER), fade, dt)
 	if mine and inspecting and arms then
-		rightContact, touch.right = contact(GunModels.poseCFrame(upper.HR, 1), active.grip.Part1, "Grip")
-		leftContact, touch.left = contact(GunModels.poseCFrame(upper.HL, 1), active.grip.Part1, "Support")
+		rightContact = contact(GunModels.poseCFrame(upper.HR, 1), active.grip.Part1, "Grip")
+		leftContact = contact(GunModels.poseCFrame(upper.HL, 1), active.grip.Part1, "Support")
 	end
 	local hold = if mine then nil else holdOf(active, upper, partFrame, dt)
 	local tip: Vector3?
@@ -978,7 +977,7 @@ local function update(player: Player, dt: number)
 		action ~= nil and action.kind == "inspect"
 	)
 	if mine and inspecting and arms then
-		leftContact, touch.magazine = GunMotion.magazineContact(active.gun, leftContact, partFrame)
+		leftContact = GunMotion.magazineContact(active.gun, leftContact, partFrame)
 	end
 end
 
@@ -1009,15 +1008,7 @@ function GunAnimController:Start()
 				part.LocalTransparencyModifier = 1
 			end
 		end
-		Hands.weapon(
-			fit,
-			camera.CFrame,
-			camera.FieldOfView,
-			main.CFrame,
-			rightContact.Position,
-			leftContact.Position,
-			touch
-		)
+		Hands.weapon(fit, camera.CFrame, main.CFrame, rightContact, leftContact)
 		view.Parent = camera
 	end)
 	Players.PlayerRemoving:Connect(function(player)

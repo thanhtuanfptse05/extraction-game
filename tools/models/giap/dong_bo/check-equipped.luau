@@ -47,6 +47,10 @@ local function run()
 					assert(obj.LocalTransparencyModifier > 0.98, "visible " .. obj.Name)
 				end
 			end
+			local shirt = c:FindFirstChildOfClass("Shirt")
+			if shirt and shirt.ShirtTemplate ~= "" then
+				assert(a:FindFirstChildOfClass("Shirt") and a.Humanoid.RigType == Enum.HumanoidRigType.R15, "bad shirt")
+			end
 			local _, inside = cam:WorldToViewportPoint(main.Position)
 			if not inside then
 				miss += 1
@@ -84,7 +88,7 @@ local function run()
 				)
 			end
 			for _, s in { "Left", "Right" } do
-				local h, l = a[s .. " Hand"], a[s .. " Arm"]
+				local h, l, u = a[s .. "Hand"], a[s .. "LowerArm"], a[s .. "UpperArm"]
 				if
 					h.Color ~= c[s .. "Hand"].Color
 					or c[s .. "Hand"].LocalTransparencyModifier < 0.99
@@ -92,9 +96,11 @@ local function run()
 				then
 					skin += 1
 				end
-				-- Khe giữa bàn tay và cẳng tay chỉ 0,015 stud.
-				local wrist = h.CFrame * Vector3.new(0, -h.Size.Y / 2, 0)
-				if (l.CFrame * Vector3.new(0, l.Size.Y / 2, 0) - wrist).Magnitude > 0.02 then
+				local wrist, elbow = s .. "WristRigAttachment", s .. "ElbowRigAttachment"
+				if
+					(h[wrist].WorldPosition - l[wrist].WorldPosition).Magnitude > 0.001
+					or (u[elbow].WorldPosition - l[elbow].WorldPosition).Magnitude > 0.001
+				then
 					gap += 1
 				end
 			end

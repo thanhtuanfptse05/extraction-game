@@ -91,8 +91,14 @@ local function run(g)
 			end
 			last = pos
 			for _, side in { "Right", "Left" } do
-				local arm = a[side .. " Arm"]
-				for _, segment in { arm, a[side .. " Hand"] } do
+				local arm = a[side .. "Hand"]
+				local fore = a[side .. "LowerArm"]
+				local upper = a[side .. "UpperArm"]
+				local grip = arm[side .. "GripAttachment"]
+				local wrist, elbow = side .. "WristRigAttachment", side .. "ElbowRigAttachment"
+				assert((arm[wrist].WorldPosition - fore[wrist].WorldPosition).Magnitude <= 0.001, "Wrist gap")
+				assert((fore[elbow].WorldPosition - upper[elbow].WorldPosition).Magnitude <= 0.001, "Elbow gap")
+				for _, segment in { arm, fore, upper } do
 					assert(
 						not segment.CanCollide and not segment.CanQuery and not segment.CanTouch and segment.Anchored,
 						"Physical camera arm"
@@ -102,7 +108,7 @@ local function run(g)
 				if arm.Color ~= hand.Color or hand.LocalTransparencyModifier < 0.99 then
 					colors += 1
 				end
-				local tip = a[side .. " Hand"].Position
+				local tip = grip.WorldPosition
 				local _, ok = cam:WorldToViewportPoint(tip)
 				if not ok then
 					off += 1
