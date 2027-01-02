@@ -53,8 +53,17 @@ local engine: { string } = {
 	"src/Shared/Systems/RaidGate.luau",
 }
 
+-- Cửa ghi của từng đường ống (docs/kien-truc.md mục 3.3): chỉ các tệp này được ghi thẳng vào trạng thái đó.
+local gates = {
+	-- Humanoid.Health và Humanoid.MaxHealth.
+	health = { "src/Server/Core/HealthService.luau" },
+	-- Hồ sơ người chơi: DataService.update cho mọi thay đổi không phải đồ và tiền; đồ và tiền qua TransactionService.run.
+	profile = { "src/Server/Core/DataService.luau", "src/Server/Core/TransactionService.luau" },
+}
+
 return {
 	folders = folders,
 	modules = modules,
 	engine = engine,
+	gates = gates,
 }

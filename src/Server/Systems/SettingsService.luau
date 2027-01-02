@@ -18,7 +18,9 @@ local function send(player: Player)
 		return
 	end
 	local clean = Settings.sanitize(data.settings)
-	data.settings = clean
+	DataService.update(player, "settings", function(profile)
+		profile.settings = clean
+	end)
 	Net.event("SettingsState"):FireClient(player, clean)
 end
 
@@ -34,7 +36,9 @@ function SettingsService:Start()
 			return
 		end
 		local clean = Settings.sanitize(raw)
-		data.settings = clean
+		DataService.update(player, "settings", function(profile)
+			profile.settings = clean
+		end)
 		Net.event("SettingsState"):FireClient(player, clean)
 		Net.event("Notice"):FireClient(player, { key = "settings.saved" })
 	end)

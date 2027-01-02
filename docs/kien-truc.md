@@ -80,9 +80,9 @@ Việc của đợt tái cấu trúc ở lớp này: gom phần hàm đang nằm
 |---|---|---|---|---|---|
 | **Đồ và tiền** | chuyển, nhặt, vứt, dùng, mua, bán, chế, trao đổi, chết | đủ chỗ, đủ tiền, đúng trạng thái | giá theo độ tin cậy, thuế (khi có) | ghi túi, rương, ví, soát không mất không nhân đôi, phát `onCommit` | **Có:** `TransactionService.run`. Mọi chỗ đổi tiền đã nằm trong giao dịch. |
 | **Sát thương** | một đòn trúng | còn sống, được phép đánh, không đang lăn | vùng trúng, cấp đạn so cấp giáp, cự ly, trúng đầu | trừ máu và độ bền giáp, phát `onHit`, `onDamaged`, `onKilled` | **Có:** `CombatService.strike` và `damage`. |
-| **Máu và chỉ số sống** | hồi máu, đặt máu, đói, khát, thể lực | còn sống, không vượt trần | hệ số từ trạng thái, thuốc, giường | ghi chỉ số, phát tin | **Thiếu:** `humanoid.Health` bị ghi thẳng ở 7 service. Phải gom về một cửa. |
-| **Trạng thái và hiệu ứng** | gắn, gỡ một nhãn (chảy máu, gãy xương, choáng, đau, thuốc tăng lực, mệt) | luật leo mức, luật chồng | thời hạn, căn cứ tạm dừng | ghi danh sách nhãn, phát tin | **Một phần:** luật thuần có trong `Status`, `ConsumableBuffs`; chưa có cửa chung và chưa phát tin chung. |
-| **Hồ sơ người chơi** | cộng kinh nghiệm, tiến độ nhiệm vụ, bậc phòng, cài đặt | đúng điều kiện | hệ số thưởng | ghi hồ sơ, phát tin | **Thiếu:** `QuestService`, `RoomService`, `MedicalService`, `SettingsService` ghi thẳng vào hồ sơ. |
+| **Máu và chỉ số sống** | hồi máu, đặt máu, đổi máu tối đa, đặt lại lúc xuất hiện | số hợp lệ, không hồi cho nhân vật đã hết máu | chưa có luật nào (thêm bằng `Pipeline.addModifier(HealthService.pipeline, ...)`) | ghi `Humanoid.Health`, `MaxHealth`, phát `HealthChanged` | **Có (máu):** `HealthService.set`, `heal`, `setMax`, `reset`. Không tệp nào khác ghi thẳng máu (máy kiểm chặn). Đói, khát, thể lực còn đi riêng ở `SurvivalService`. |
+| **Trạng thái và hiệu ứng** | gắn, gỡ một nhãn (chảy máu, gãy xương, choáng, đau, thuốc tăng lực, mệt) | luật leo mức, luật chồng | thời hạn, căn cứ tạm dừng | ghi danh sách nhãn, phát tin | **Một phần:** luật thuần có trong `Status`, `ConsumableBuffs`; đã phát `StatusChanged`, `BuffChanged`; chưa có cửa chung. |
+| **Hồ sơ người chơi** | bậc phòng, cài đặt, giá treo, khay chờ, hoàn tác tiến độ | hồ sơ đang mở | chưa có luật nào | gọi hàm sửa, phát `ProfileChanged` | **Có:** `DataService.update`. Đồ và tiền vẫn đi qua `TransactionService.run`. Máy kiểm chặn dòng gán thẳng `data.x = ...` ngoài hai cửa này. |
 
 ### 3.4. Trạng thái loại trừ và trạng thái cộng dồn
 
@@ -117,7 +117,7 @@ Việc của đợt tái cấu trúc: các máy trên dùng chung một khung `C
 
 Hai chỗ đang đi ngược chiều: `RaidService` (lõi) gọi thẳng `QuestService.onRaidExtract`, `onRaidDeath` và `ProgressionService`. Sau tái cấu trúc, vòng trận chỉ phát `RaidExtracted`, `RaidDeath`; nhiệm vụ và kinh nghiệm tự nghe.
 
-Sự kiện mới cần thêm: `VitalsChanged`, `StatusChanged`, `ProfileChanged`, `StateChanged` (cho mọi FSM).
+Bus chung của server là `Server/Core/Events` (`Events.on`, `Events.emit`); mỗi người nghe chạy trong luồng riêng. Sự kiện đã phát trên bus: `HealthChanged` (`humanoid`, `model`, `kind`, `reason`, `before`, `after`, `max`), `ProfileChanged` (`player`, `reason`), `StatusChanged` (`player`, `ids`, `stunLeft`), `BuffChanged` (`player`, `reason`). Còn thiếu: `StateChanged` cho các FSM.
 
 ## 4. Luật làm việc cho AI
 

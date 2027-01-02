@@ -34,6 +34,7 @@ local RollGuard = require(ReplicatedStorage.Shared.Core.RollGuard)
 local Stamina = require(ReplicatedStorage.Shared.Core.Stamina)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local HealthService = require(script.Parent.HealthService)
 local InventoryService = require(script.Parent.InventoryService)
 
 export type Side = "player" | "enemy" | "dummy"
@@ -261,7 +262,7 @@ local function apply(target: Model, amount: number, source: Model?): boolean
 		after, killed = DownedConfig.downedHealth, false
 		Log.info(`{target.Name} gục do {sourceText(target, source)}, đòn cuối mất {amount} máu`)
 	end
-	humanoid.Health = after
+	HealthService.set(humanoid, after, "damage")
 	if amount > 0 and CombatService.sideOf(target) == "enemy" then
 		target:SetAttribute(Attributes.EnemyLastHit, workspace:GetServerTimeNow())
 	end
@@ -485,7 +486,7 @@ end
 function CombatService.heal(target: Model, amount: number)
 	local humanoid = CombatService.humanoidOf(target)
 	if humanoid and humanoid.Health > 0 and not CombatService.isDowned(target) then
-		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + amount)
+		HealthService.heal(humanoid, amount, "heal")
 	end
 end
 
@@ -529,8 +530,7 @@ local function setupCharacter(character: Model)
 	if humanoid == nil or not humanoid:IsA("Humanoid") then
 		return
 	end
-	humanoid.MaxHealth = Config.maxHealth
-	humanoid.Health = Config.maxHealth
+	HealthService.reset(humanoid, Config.maxHealth, "spawn")
 	humanoid.BreakJointsOnDeath = false
 	-- Máu không tự hồi: bỏ script hồi máu mặc định của Roblox. Script chưa có thì chờ nó trong nền, để máu mang
 	-- theo người được đặt ngay, không trễ theo lần chờ này.

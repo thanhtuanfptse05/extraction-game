@@ -95,6 +95,37 @@ return function(t)
 		t.eq(Lib.resolve("script.Parent.KhongCo", file, code), nil)
 	end)
 
+	t.test(
+		"nhận ra dòng gán thẳng vào hồ sơ, bỏ qua dòng nằm trong giao dịch hoặc cửa hồ sơ",
+		function()
+			t.eq(Lib.writesProfile("local function f(data)\n\tdata.settings = clean\nend\n"), true)
+			t.eq(Lib.writesProfile("local function f(data)\n\tdata.room.level += 1\nend\n"), true)
+			t.eq(Lib.writesProfile("local function f(data)\n\tdata.chests[uid] = {}\nend\n"), true)
+			t.eq(
+				Lib.writesProfile("local function f(data)\n\tif data.money == 0 then\n\t\treturn\n\tend\nend\n"),
+				false
+			)
+			t.eq(
+				Lib.writesProfile(
+					"local ok = TransactionService.run(player, reason, {}, function(tx)\n\tdata.money -= cost\n\treturn true\nend, data)\n"
+				),
+				false
+			)
+			t.eq(
+				Lib.writesProfile(
+					"TransactionService.run(\n\tplayer,\n\treason,\n\tfunction(tx)\n\t\tif ok then\n\t\t\tdata.money -= cost\n\t\tend\n\tend\n)\n"
+				),
+				false
+			)
+			t.eq(
+				Lib.writesProfile(
+					'DataService.update(player, "settings", function(profile)\n\tprofile.settings = clean\nend)\n'
+				),
+				false
+			)
+		end
+	)
+
 	t.test("bảng xếp lớp không còn tên tệp đã xóa hay đổi tên", function()
 		local missing: { string } = {}
 		for path in Lop.modules do
@@ -105,6 +136,13 @@ return function(t)
 		for _, path in Lop.engine do
 			if not fs.isFile(path) then
 				table.insert(missing, path)
+			end
+		end
+		for _, paths in Lop.gates :: { [string]: { string } } do
+			for _, path in paths do
+				if not fs.isFile(path) then
+					table.insert(missing, path)
+				end
 			end
 		end
 		t.ok(#missing == 0, `tools/kien-truc/lop.luau ghi tệp không tồn tại:{show(missing)}`)
@@ -131,6 +169,12 @@ return function(t)
 	local checks: { { string | { string } } } = {
 		{ "requires", "lớp dưới gọi lớp trên", scan.requires, Nen.requires },
 		{ "healthWriters", "ghi thẳng máu ngoài đường ống", scan.healthWriters, Nen.healthWriters },
+		{
+			"profileWriters",
+			"ghi thẳng hồ sơ ngoài giao dịch và DataService.update",
+			scan.profileWriters,
+			Nen.profileWriters,
+		},
 		{ "dataFunctions", "tệp dữ liệu có hàm", scan.dataFunctions, Nen.dataFunctions },
 		{ "engineInPure", "luật thuần dùng engine", scan.engineInPure, Nen.engineInPure },
 		{ "systemsCross", "hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross, Nen.systemsCross },

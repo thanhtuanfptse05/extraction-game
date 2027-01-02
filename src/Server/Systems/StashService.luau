@@ -111,17 +111,21 @@ local function rackOf(player: Player, data: Profile.Data, uid: string): any
 	-- Giá chỉ có ô của balo: các ô gốc là của người (Shared/Systems/GearRack).
 	local rack, orphans, overflow = Profile.unpackInventory(packed, Items.byId, InventoryConfig.baseCells + 1)
 	if keep(player, orphans, overflow) then
-		local racks = data.racks or {}
-		racks[uid] = Profile.packInventory(rack)
-		data.racks = racks
+		DataService.update(player, "rack", function(profile)
+			local racks = profile.racks or {}
+			racks[uid] = Profile.packInventory(rack)
+			profile.racks = racks
+		end)
 	end
 	return rack
 end
 
-local function saveRack(data: Profile.Data, uid: string, rack: any)
-	local racks = data.racks or {}
-	racks[uid] = if GearRack.isEmpty(rack) then nil else Profile.packInventory(rack)
-	data.racks = racks
+local function saveRack(player: Player, uid: string, rack: any)
+	DataService.update(player, "rack", function(profile)
+		local racks = profile.racks or {}
+		racks[uid] = if GearRack.isEmpty(rack) then nil else Profile.packInventory(rack)
+		profile.racks = racks
+	end)
 end
 
 -- Giá đang mở trên màn túi đồ của từng người: bảng túi đồ của giá là đúng bảng ContainerService đang giữ, để
@@ -154,7 +158,7 @@ local function rackChanged(player: Player, target: Instance, view: any)
 	local uid = uidOf(target)
 	local data = DataService.get(player)
 	if uid and data and view.rack then
-		saveRack(data, uid, view.rack)
+		saveRack(player, uid, view.rack)
 	end
 end
 
@@ -210,7 +214,7 @@ local function onRackWear(player: Player, uid: any)
 		return false, "rack.nothing_to_swap" -- i18n-ignore: lý do giao dịch, chỉ ghi log
 	end)
 	if done then
-		saveRack(data, uid, rack)
+		saveRack(player, uid, rack)
 		InventoryService.changed(player)
 		ContainerService.resend(player)
 	elseif full then

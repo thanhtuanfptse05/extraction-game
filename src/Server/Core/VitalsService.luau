@@ -20,6 +20,7 @@ local Vitals = require(ReplicatedStorage.Shared.Core.Vitals)
 
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
+local HealthService = require(script.Parent.HealthService)
 local SurvivalService = require(script.Parent.SurvivalService)
 
 local VitalsService = { Places = { "base", "raid" } } -- mỗi place một cách (docs/places.md)
@@ -45,7 +46,7 @@ end
 function VitalsService.apply(character: Model, vitals: Types.Vitals)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
-		humanoid.Health = math.min(humanoid.MaxHealth, vitals.health)
+		HealthService.set(humanoid, vitals.health, "restore")
 	end
 	SurvivalService.set(character, vitals.hunger, vitals.thirst)
 end

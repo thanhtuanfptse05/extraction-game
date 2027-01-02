@@ -351,7 +351,11 @@ local function startRaid(player: Player)
 	-- Chơi tiếp ngay trong Studio bỏ qua lần xét ở căn cứ, vẫn giữ lịch sử.
 	local data = DataService.get(player)
 	if data and data.relief then
-		data.relief.pending = nil
+		DataService.update(player, "relief_seen", function(profile)
+			if profile.relief then
+				profile.relief.pending = nil
+			end
+		end)
 	end
 	states[player].resultId = Inventory.newUid()
 	ContainerService.takeTransfers(player)

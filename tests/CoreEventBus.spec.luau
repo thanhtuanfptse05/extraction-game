@@ -135,6 +135,22 @@ return function(t)
 		t.eq(table.concat(order, ","), "killed,loot")
 	end)
 
+	t.test("có `run` thì bus gọi người nghe qua `run`, đúng thứ tự và đúng dữ liệu", function()
+		local ran: { string } = {}
+		local bus = EventBus.new(nil, function(handler, payload)
+			table.insert(ran, "run")
+			handler(payload)
+		end)
+		EventBus.on(bus, "Hit", function(info)
+			table.insert(ran, `a{info.n}`)
+		end)
+		EventBus.on(bus, "Hit", function(info)
+			table.insert(ran, `b{info.n}`)
+		end)
+		t.eq(EventBus.emit(bus, "Hit", { n = 3 }), 2)
+		t.eq(table.concat(ran, ","), "run,a3,run,b3")
+	end)
+
 	t.test("vòng lặp sự kiện bị chặn ở độ sâu tối đa và được báo lỗi", function()
 		local errors = 0
 		local bus = EventBus.new(function()

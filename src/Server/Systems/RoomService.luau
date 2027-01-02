@@ -40,6 +40,7 @@ local Stash = require(ReplicatedStorage.Shared.Systems.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local DataService = require(script.Parent.Parent.Core.DataService)
+local HealthService = require(script.Parent.Parent.Core.HealthService)
 local StandUp = require(script.Parent.Parent.Core.StandUp)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
 
@@ -557,7 +558,7 @@ local function heal(dt: number)
 			local level = if data then Medical.bedLevel(data) else 1
 			local rate = Medical.bedStats(level).healthPerSecond
 			-- D-100: đầy máu vẫn nằm tới khi người chơi dậy (F, di chuyển, ra khỏi phòng).
-			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + rate * dt)
+			HealthService.heal(humanoid, rate * dt, "bed")
 		end
 	end
 end
@@ -575,7 +576,9 @@ local function prepare(player: Player, data: Profile.Data)
 	for _, object in data.room.objects do
 		local def = RoomObjects.byId[object.kind]
 		if def and def.kind == "chest" and data.chests[object.uid] == nil then
-			data.chests[object.uid] = Stash.new(object.kind)
+			DataService.update(player, "room_chest", function(profile)
+				profile.chests[object.uid] = Stash.new(object.kind)
+			end)
 		end
 	end
 	local problems = RoomGrid.validate(data.room, RoomObjects.byId)
@@ -869,7 +872,9 @@ function RoomService:Start()
 		if not committed then
 			return
 		end
-		data.room.level = nextLv
+		DataService.update(player, "room_level", function(profile)
+			profile.room.level = nextLv
+		end)
 		oldRoom.model:Destroy()
 		local newRoom = build(player.UserId, oldRoom.slot, data)
 		built[player.UserId] = newRoom

@@ -27,6 +27,7 @@ local Watch = require(ReplicatedStorage.Shared.Core.Watch)
 local ActionService = require(script.Parent.ActionService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
+local HealthService = require(script.Parent.HealthService)
 local RaidTicketService = require(script.Parent.RaidTicketService)
 
 -- Một lần giữ F của người cứu: cứu ai, đứng ở đâu lúc bắt đầu.
@@ -191,7 +192,7 @@ local function apply(squad: Downed.Squad, events: { Downed.Event })
 				local humanoid = CombatService.humanoidOf(character)
 				if humanoid then
 					character:SetAttribute("CombatDefeat", nil)
-					humanoid.Health = Downed.reviveHealth(humanoid.MaxHealth, RULES)
+					HealthService.set(humanoid, Downed.reviveHealth(humanoid.MaxHealth, RULES), "revive")
 				end
 				standUp(character)
 			end
@@ -218,7 +219,7 @@ local function apply(squad: Downed.Squad, events: { Downed.Event })
 				-- Hết máu theo đường thường thì máu đã là 0; các lý do khác (hết giờ, bỏ cuộc, đồng đội ra) đặt ở đây,
 				-- Humanoid.Died báo RaidService.
 				if humanoid and humanoid.Health > 0 then
-					humanoid.Health = 0
+					HealthService.set(humanoid, 0, "down_dead")
 				end
 			end
 			Log.info(`{if player then player.Name else event.id} chết hẳn ({event.reason or "?"})`)

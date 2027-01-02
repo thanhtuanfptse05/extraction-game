@@ -45,6 +45,7 @@ local VisionMath = require(ReplicatedStorage.Shared.Core.VisionMath)
 local CombatService = require(script.Parent.Parent.Core.CombatService)
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DeathCase = require(script.Parent.Parent.Core.DeathCase)
+local HealthService = require(script.Parent.Parent.Core.HealthService)
 local MapService = require(script.Parent.Parent.Core.MapService)
 local MonsterBrain = require(script.Parent.MonsterBrain)
 local MonsterRig = require(script.Parent.MonsterRig)
@@ -966,8 +967,7 @@ local function spawnEnemy(def: Types.EnemyDef, position: Vector3, pack: MonsterB
 		model:Destroy()
 		return
 	end
-	humanoid.MaxHealth = def.health
-	humanoid.Health = def.health
+	HealthService.reset(humanoid, def.health, "spawn")
 	humanoid.WalkSpeed = def.walkSpeed
 	model:SetAttribute("EnemyId", def.id)
 	model:SetAttribute(Attributes.EnemyFaction, def.kind)

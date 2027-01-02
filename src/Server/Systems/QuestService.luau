@@ -155,8 +155,10 @@ local function runQuestTx(
 	end
 	local ok = TransactionService.run(player, reason, places, apply, data)
 	if not ok then
-		data.progress = oldProgress
-		data.quests = oldQuests
+		DataService.update(player, "quest_rollback", function(profile)
+			profile.progress = oldProgress
+			profile.quests = oldQuests
+		end)
 	end
 	if ok then
 		InventoryService.changed(player)

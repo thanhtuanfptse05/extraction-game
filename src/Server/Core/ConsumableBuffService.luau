@@ -16,6 +16,7 @@ local ConsumableBuffs = require(ReplicatedStorage.Shared.Core.ConsumableBuffs)
 local HealOverTime = require(ReplicatedStorage.Shared.Core.HealOverTime)
 
 local CombatService = require(script.Parent.CombatService)
+local Events = require(script.Parent.Events)
 
 type Entry = {
 	hot: HealOverTime.State,
@@ -88,6 +89,7 @@ function ConsumableBuffService.applyStim(player: Player, spec: Consumables.StimS
 	if char then
 		syncAttributes(char, ConsumableBuffs.compute(entry.buffs, now))
 	end
+	Events.emit("BuffChanged", { player = player, reason = "stim" })
 end
 
 function ConsumableBuffService.applyEnergyTonic(player: Player)
@@ -98,6 +100,7 @@ function ConsumableBuffService.applyEnergyTonic(player: Player)
 	if char then
 		syncAttributes(char, ConsumableBuffs.compute(entry.buffs, now))
 	end
+	Events.emit("BuffChanged", { player = player, reason = "tonic" })
 end
 
 function ConsumableBuffService.clearAll(player: Player)
@@ -109,6 +112,7 @@ function ConsumableBuffService.clearAll(player: Player)
 		if char then
 			syncAttributes(char, ConsumableBuffs.compute(entry.buffs, os.clock()))
 		end
+		Events.emit("BuffChanged", { player = player, reason = "clear" })
 	end
 end
 

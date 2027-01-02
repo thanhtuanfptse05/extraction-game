@@ -25,6 +25,8 @@ local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
+local Events = require(script.Parent.Events)
+local HealthService = require(script.Parent.HealthService)
 local ItemUseService = require(script.Parent.ItemUseService)
 local PlaceService = require(script.Parent.PlaceService)
 local RaidService = require(script.Parent.RaidService)
@@ -99,7 +101,7 @@ local function applyEffects(model: Model, entry: Entry, active: boolean)
 		-- Vết thương nặng hạ máu tối đa; máu đang có cao hơn thì Roblox tự hạ theo. Không ai chết vì việc này.
 		local wanted = Status.maxHealth(entry.baseMaxHealth, effects)
 		if humanoid.MaxHealth ~= wanted then
-			humanoid.MaxHealth = wanted
+			HealthService.setMax(humanoid, wanted, "status")
 		end
 	end
 end
@@ -123,6 +125,8 @@ local function send(player: Player, entry: Entry, force: boolean?)
 		table.insert(list, { id = item.id, left = item.left })
 	end
 	Net.event("StatusState"):FireClient(player, list, stunLeft)
+	-- Bản tin cho phần còn lại của game (docs/kien-truc.md mục 3.5): danh sách nhãn trạng thái xấu vừa đổi.
+	Events.emit("StatusChanged", { player = player, ids = ids, stunLeft = stunLeft })
 end
 
 local function refresh(model: Model, entry: Entry, player: Player?, force: boolean?)

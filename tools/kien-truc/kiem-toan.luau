@@ -11,7 +11,7 @@ local Lib = require("./lib")
 local fs = require("@lune/fs")
 
 local NEN = "tools/kien-truc/nen.luau"
-local KEYS = { "requires", "healthWriters", "dataFunctions", "engineInPure", "systemsCross" }
+local KEYS = { "requires", "healthWriters", "profileWriters", "dataFunctions", "engineInPure", "systemsCross" }
 
 local detail = process.args[1] == "chi-tiet"
 local scan = Lib.scan("src")
@@ -59,7 +59,8 @@ local rows: { { string | { string } } } = {
 	{ "Tệp chưa xếp lớp", scan.unassigned },
 	{ "Lệnh require không lần ra tệp đích", scan.unresolved },
 	{ "Lớp dưới gọi lớp trên", scan.requires },
-	{ "Tệp ghi thẳng máu (.Health =)", scan.healthWriters },
+	{ "Tệp ghi thẳng máu ngoài cửa HealthService", scan.healthWriters },
+	{ "Tệp ghi thẳng hồ sơ ngoài giao dịch và cửa DataService.update", scan.profileWriters },
 	{ "Tệp dữ liệu có hàm", scan.dataFunctions },
 	{ "Luật thuần dùng engine ngoài danh sách cho phép", scan.engineInPure },
 	{ "Hệ thống vệ tinh gọi thẳng nhau", scan.systemsCross },

@@ -13,6 +13,7 @@ local NpcTalk = require(ReplicatedStorage.Shared.Systems.NpcTalk)
 
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
+local HealthService = require(script.Parent.Parent.Core.HealthService)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local RoomService = require(script.Parent.RoomService)
 local StatusBaseService = require(script.Parent.Parent.Core.StatusBaseService)
@@ -103,7 +104,7 @@ local function handleTreat(player: Player, selected: any)
 	end
 
 	if quote.healHealth then
-		humanoid.Health = humanoid.MaxHealth
+		HealthService.set(humanoid, humanoid.MaxHealth, "clinic")
 		VitalsService.save(player)
 	end
 	if #quote.statuses > 0 then
@@ -139,7 +140,9 @@ local function handleBedUpgrade(player: Player)
 		return done, why
 	end)
 	if not ok then
-		data.room.bedLevel = oldLevel
+		DataService.update(player, "bed_rollback", function(profile)
+			profile.room.bedLevel = oldLevel
+		end)
 	end
 	if ok and nextLevel then
 		RoomService.stationChanged(player)

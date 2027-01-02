@@ -223,7 +223,9 @@ local function sideFor(player: Player): Trade.Side?
 	if left and #left > 0 then
 		side.items = left
 	else
-		data.pendingTrade = side.items
+		DataService.update(player, "trade_pending", function(profile)
+			profile.pendingTrade = side.items
+		end)
 	end
 	return side
 end

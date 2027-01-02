@@ -12,6 +12,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CombatService = require(script.Parent.Parent.Core.CombatService)
+local HealthService = require(script.Parent.Parent.Core.HealthService)
 local MapService = require(script.Parent.Parent.Core.MapService)
 local Rig = require(script.Parent.Parent.Core.Rig)
 
@@ -73,8 +74,7 @@ local function spawnDummy(slot: number)
 	end
 	local humanoid = dummy:FindFirstChildOfClass("Humanoid")
 	if humanoid then
-		humanoid.MaxHealth = Config.maxHealth
-		humanoid.Health = Config.maxHealth
+		HealthService.reset(humanoid, Config.maxHealth, "spawn")
 	end
 	CombatService.register(dummy, "dummy")
 	if slot > 0 then

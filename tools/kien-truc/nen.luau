@@ -42,15 +42,8 @@ return {
 		"src/Shared/Config/Status.luau -> src/Shared/Core/Status.luau",
 		"src/Shared/Config/TestMap.luau -> src/Shared/Core/RaidLayout.luau",
 	},
-	healthWriters = {
-		"src/Server/Core/CombatService.luau",
-		"src/Server/Core/DownService.luau",
-		"src/Server/Systems/DummyService.luau",
-		"src/Server/Systems/EnemyService.luau",
-		"src/Server/Systems/MedicalService.luau",
-		"src/Server/Systems/RoomService.luau",
-		"src/Server/Core/VitalsService.luau",
-	},
+	healthWriters = {},
+	profileWriters = {},
 	dataFunctions = {
 		"src/Shared/Config/DevSchema.luau",
 		"src/Shared/Config/Keys.luau",

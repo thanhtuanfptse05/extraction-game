@@ -4,7 +4,8 @@
 --
 -- Bốn phép kiểm:
 --   requires      tệp ở lớp dưới gọi tệp ở lớp trên (bảng xếp lớp: tools/kien-truc/lop.luau).
---   healthWriters tệp ghi thẳng `.Health =` của Humanoid.
+--   profileWriters tệp server gán thẳng vào hồ sơ (`data.x = ...`) ngoài giao dịch và ngoài cửa hồ sơ (Lop.gates.profile).
+--   healthWriters tệp ghi thẳng `.Health =` hay `.MaxHealth =` của Humanoid mà không phải cửa ghi máu (Lop.gates.health).
 --   dataFunctions tệp ở lớp data có hàm.
 --   engineInPure  tệp dùng chung ở lớp core, systems dùng engine mà không nằm trong danh sách cho phép.
 --   systemsCross  service ở lớp systems gọi thẳng service systems khác (đợt 4 chuyển sang sự kiện).
@@ -19,6 +20,7 @@ export type Scan = {
 	files: number,
 	requires: { string }, -- "tệp gọi -> tệp bị gọi"
 	healthWriters: { string },
+	profileWriters: { string },
 	dataFunctions: { string },
 	engineInPure: { string },
 	systemsCross: { string }, -- "service gọi -> service bị gọi"
@@ -235,7 +237,47 @@ local function usesEngine(code: string): boolean
 end
 
 local function writesHealth(code: string): boolean
-	return string.find(code, "%.Health%s*[%+%-]?=[^=]") ~= nil
+	return string.find(code, "%.Health%s*[%+%-]?=[^=]") ~= nil or string.find(code, "%.MaxHealth%s*[%+%-]?=[^=]") ~= nil
+end
+
+-- Tệp có dòng gán thẳng vào hồ sơ (`data.x = ...`, `data.x.y += ...`) nằm ngoài một giao dịch
+-- (`TransactionService.run(`) và ngoài cửa hồ sơ (`.update(`). Dò theo thụt lề: dòng gán được tính là nằm trong
+-- đường ống khi một dòng bao ngoài nó mở một trong hai lời gọi đó. Không thấy được lần sửa qua bảng con đã lấy ra
+-- biến khác (`local racks = data.racks; racks[uid] = ...`).
+function Lib.writesProfile(source: string): boolean
+	local lines = string.split(source, "\n")
+	local function indent(line: string): number
+		return #(string.match(line, "^[\t ]*") :: string)
+	end
+	for index, line in lines do
+		local isWrite = string.match(line, "^%s*data[%.%[][%w_%.%[%]\"']*%s*[%+%-%*/]?=[^=]") ~= nil
+			and string.match(line, "^%s*%-%-") == nil
+		if isWrite then
+			local level = indent(line)
+			local inside = false
+			for back = index - 1, 1, -1 do
+				local above = lines[back]
+				if string.match(above, "%S") and indent(above) < level then
+					level = indent(above)
+					if
+						string.find(above, "TransactionService.run(", 1, true)
+						or string.find(above, ".update(", 1, true)
+						or string.find(above, "Transactions.run(", 1, true)
+					then
+						inside = true
+						break
+					end
+					if level == 0 then
+						break
+					end
+				end
+			end
+			if not inside then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 function Lib.scan(root: string): Scan
@@ -248,6 +290,7 @@ function Lib.scan(root: string): Scan
 		files = 0,
 		requires = {},
 		healthWriters = {},
+		profileWriters = {},
 		dataFunctions = {},
 		engineInPure = {},
 		systemsCross = {},
@@ -286,7 +329,14 @@ function Lib.scan(root: string): Scan
 			end
 		end
 
-		if writesHealth(code) then
+		if
+			string.sub(file, 1, #SERVER) == SERVER
+			and not table.find(Lop.gates.profile, file)
+			and Lib.writesProfile(code)
+		then
+			table.insert(result.profileWriters, file)
+		end
+		if writesHealth(code) and not table.find(Lop.gates.health, file) then
 			table.insert(result.healthWriters, file)
 		end
 		if layer == "data" and hasFunction(code) then

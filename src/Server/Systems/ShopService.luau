@@ -150,7 +150,9 @@ local function action(player: Player, token: any, op: any, arg: any, count: any)
 		return
 	end
 	local pending = data.pendingSale or {}
-	data.pendingSale = pending
+	Data.update(player, "shop_pending", function(profile)
+		profile.pendingSale = pending
+	end)
 	local selling = s.id == "buyer"
 	local message = "changed"
 	if not selling and op == "add" then

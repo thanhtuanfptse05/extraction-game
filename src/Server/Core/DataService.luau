@@ -24,12 +24,15 @@ local Config = require(ReplicatedStorage.Shared.Config.Data)
 local Format = require(ReplicatedStorage.Shared.Localization.Format)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Pipeline = require(ReplicatedStorage.Shared.Core.Pipeline)
 local Place = require(ReplicatedStorage.Shared.Core.Place)
 local Inventory = require(ReplicatedStorage.Shared.Core.Inventory)
 local Profile = require(ReplicatedStorage.Shared.Core.Profile)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 local Strings = require(ReplicatedStorage.Shared.Localization.Strings)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
+
+local Events = require(script.Parent.Events)
 
 type Data = Profile.Data
 
@@ -89,6 +92,33 @@ function DataService.get(player: Player): Data?
 		return session.Data
 	end
 	return nil
+end
+
+-- Đường ống hồ sơ (docs/kien-truc.md mục 3.3, phiếu GĐ0.7 đợt 3): cửa ghi hồ sơ cho mọi thay đổi không phải đồ và
+-- tiền (đồ và tiền đi qua TransactionService.run).
+--   Kiểm      hồ sơ đang mở
+--   Ghi       gọi `mutate(hồ sơ)`: nơi duy nhất được sửa
+--   Phát tin  "ProfileChanged" trên Events: { player, reason }
+local profilePipeline = Pipeline.new({
+	name = "Profile",
+	event = "ProfileChanged",
+	bus = Events.bus,
+	validate = function(command: { player: Player }): string?
+		return if DataService.get(command.player) == nil then "closed" else nil
+	end,
+	commit = function(command: { player: Player, reason: string, mutate: (Data) -> () })
+		command.mutate(DataService.get(command.player) :: Data)
+		return { player = command.player, reason = command.reason }
+	end,
+})
+
+DataService.profilePipeline = profilePipeline
+
+-- Sửa hồ sơ qua đường ống. `reason` nói việc gì (để log và để người nghe lọc). Trả về false nếu hồ sơ không mở.
+--   DataService.update(player, "settings", function(profile) profile.settings = clean end)
+function DataService.update(player: Player, reason: string, mutate: (profile: Data) -> ()): boolean
+	local ok = Pipeline.run(profilePipeline, { player = player, reason = reason, mutate = mutate })
+	return ok
 end
 
 -- Chờ tới khi hồ sơ tải xong. Trả về nil nếu người chơi rời hoặc bị đuổi trước đó.
