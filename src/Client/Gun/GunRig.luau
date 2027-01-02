@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GunClip = require(ReplicatedStorage.Shared.Models.GunClip)
 local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
+local InspectHold = require(script.Parent.InspectHold)
 
 export type Poses = { [string]: GunClip.Pose }
 type Joint = { object: any, c0: CFrame, c1: CFrame }
@@ -33,6 +34,7 @@ export type Rig = {
 }
 export type Options = {
 	inspecting: boolean?,
+	hold: InspectHold.Contacts?, -- dáng khoe súng cho người ngoài nhìn
 	pitch: number, -- ngẩng (dương), radian: thân trên chịu một nửa, súng và đầu chịu nửa còn lại
 	lift: number, -- HumanoidRootPart đang bị hạ bấy nhiêu stud (ngồi)
 	turn: number, -- hông và chân xoay về hướng đi, radian
@@ -142,23 +144,32 @@ local function basis(first: Vector3, second: Vector3): CFrame
 	return CFrame.fromMatrix(Vector3.zero, first, second, first:Cross(second))
 end
 
--- Tay hai đoạn: đưa cổ tay tới `target`, khuỷu nhô về phía `pole` (pole ngắn hơn STRAIGHT: khuỷu duỗi quá thẳng).
-local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3, hand: CFrame, limit: boolean?): CFrame
+-- Tay hai đoạn: hướng cánh tay trên và cẳng tay để đầu tay tới `target`, khuỷu nhô về phía `pole` (pole ngắn hơn
+-- STRAIGHT: khuỷu duỗi quá thẳng). `extra` nối dài cẳng tay, để bàn tay thẳng hàng cũng được tính vào tầm với.
+local function bendArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3, extra: number): (CFrame?, CFrame?)
 	local shoulder = torso * limb.shoulder.c0.Position
 	local toward = target - shoulder
 	local distance = toward.Magnitude
 	if distance < 1e-3 then
-		return hand.Rotation
+		return nil, nil
 	end
 	local upper, lower = limb.upper, limb.lower
 	local side = upper.X + lower.X
 	local a = math.abs(upper.Y)
 	local b = math.sqrt(lower.Y ^ 2 + lower.Z ^ 2)
+	if a < 0.001 or b < 0.001 then
+		return nil, nil
+	end
+	if extra > 0 then
+		local grow = (b + extra) / b
+		lower = Vector3.new(lower.X, lower.Y * grow, lower.Z * grow)
+		b += extra
+	end
 	local lean = math.atan2(lower.Z, -lower.Y)
 	local longest = math.sqrt(side * side + (a + b) ^ 2) - 0.003
 	local shortest = math.sqrt(side * side + (a - b) ^ 2) + 0.02
-	if a < 0.001 or b < 0.001 or shortest >= longest then
-		return hand.Rotation
+	if shortest >= longest then
+		return nil, nil
 	end
 	local reach = math.clamp(distance, shortest, longest)
 	local open = math.acos(math.clamp((reach * reach - side * side - a * a - b * b) / (2 * a * b), -1, 1))
@@ -177,7 +188,14 @@ local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3
 		out = direction:Cross(if math.abs(direction.X) < 0.9 then Vector3.xAxis else Vector3.yAxis)
 	end
 	local upperTurn = basis(direction, out.Unit) * basis(whole, across):Inverse()
-	local lowerTurn = upperTurn * hinge
+	return upperTurn, upperTurn * hinge
+end
+
+local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3, hand: CFrame, limit: boolean?): CFrame
+	local upperTurn, lowerTurn = bendArm(limb, torso, target, pole, 0)
+	if not upperTurn or not lowerTurn then
+		return hand.Rotation
+	end
 	turnTo(limb.shoulder, torso, upperTurn)
 	turnTo(limb.elbow, upperTurn, lowerTurn)
 	local palm = hand.Rotation
@@ -197,8 +215,57 @@ local function solveArm(limb: Arm, torso: CFrame, target: Vector3, pole: Vector3
 	return palm
 end
 
+-- Đưa đầu bàn tay tới `tip` (hệ thân trên), cổ tay thẳng. Trả về CFrame bàn tay trong hệ đó.
+local function reachTip(limb: Arm, tip: Vector3, side: number, extra: number): CFrame?
+	local pole = Vector3.new(InspectHold.POLE.X * side, InspectHold.POLE.Y, InspectHold.POLE.Z)
+	local upperTurn, lowerTurn = bendArm(limb, CFrame.identity, tip, pole, extra)
+	if not upperTurn or not lowerTurn then
+		return nil
+	end
+	turnTo(limb.shoulder, CFrame.identity, upperTurn)
+	turnTo(limb.elbow, upperTurn, lowerTurn)
+	turnTo(limb.wrist, lowerTurn, lowerTurn)
+	local elbow = limb.shoulder.c0.Position + upperTurn * limb.upper
+	local wrist = elbow + lowerTurn * limb.lower
+	return lowerTurn.Rotation + (wrist - lowerTurn * limb.wrist.c1.Position)
+end
+
+-- Tay này dài gấp bao nhiêu lần khung chuẩn, tính cả bàn tay.
+local function armScale(limb: Arm, extra: number): number
+	local upper, lower = limb.upper, limb.lower
+	local straight = math.abs(upper.Y) + math.sqrt(lower.Y ^ 2 + lower.Z ^ 2) + extra
+	return math.sqrt((upper.X + lower.X) ^ 2 + straight ^ 2) / InspectHold.LONGEST
+end
+
+-- Dáng khoe súng: trộn từ tư thế vừa ghi. Trả về đầu tay trái trong hệ thân trên, để đặt băng đạn lên.
+local function holdGun(rig: Rig, turn: CFrame, hold: InspectHold.Contacts, grip: Motor6D?): Vector3
+	local extra = InspectHold.HAND * rig.reach
+	local before: { [any]: CFrame } = {}
+	for _, limb in { rig.right, rig.left } do
+		for _, item in { limb.shoulder, limb.elbow, limb.wrist } do
+			before[item.object] = item.object.Transform
+		end
+	end
+	local gun, rightTip, leftTip = InspectHold.gun(
+		rig.right.shoulder.c0.Position,
+		rig.left.shoulder.c0.Position,
+		armScale(rig.right, extra),
+		turn,
+		hold
+	)
+	local hand = reachTip(rig.right, rightTip, 1, extra)
+	reachTip(rig.left, leftTip, -1, extra)
+	for object, transform in before do
+		object.Transform = transform:Lerp(object.Transform, hold.weight)
+	end
+	if grip and hand then
+		grip.Transform = grip.Transform:Lerp(grip.C0:Inverse() * hand:ToObjectSpace(gun) * grip.C1, hold.weight)
+	end
+	return leftTip
+end
+
 -- Đặt cả người theo hai lớp rãnh. `grip` là Motor6D nối bàn tay phải với súng (nil thì bỏ qua).
-function GunRig.apply(rig: Rig, lower: Poses, upper: Poses, options: Options, grip: Motor6D?)
+function GunRig.apply(rig: Rig, lower: Poses, upper: Poses, options: Options, grip: Motor6D?): Vector3?
 	-- Mọi CFrame dưới đây tính trong hệ của HumanoidRootPart.
 	local spin = CFrame.Angles(0, options.spin, 0)
 	local rest = rig.base.c0 * rig.base.c1:Inverse()
@@ -254,6 +321,10 @@ function GunRig.apply(rig: Rig, lower: Poses, upper: Poses, options: Options, gr
 		end
 		grip.Transform = grip.C0:Inverse() * contact * grip.C1
 	end
+	if options.hold and options.hold.weight > 0 then
+		return holdGun(rig, torso:ToObjectSpace(gun).Rotation, options.hold, grip)
+	end
+	return nil
 end
 
 -- Trả nhân vật về cho hoạt ảnh mặc định.
@@ -294,18 +365,18 @@ function GunRig.arms(character: Model): Arms?
 		reach = math.clamp((math.abs(right.upper.Y) + math.abs(right.lower.Y)) / ARM, 0.6, 1.6),
 	}
 end
-function GunRig.poseHands(rig: Arms, torso: CFrame, right: CFrame, left: CFrame)
-	for side, limb in { [1] = rig.right, [-1] = rig.left } do
-		local hand = if side == 1 then right else left
-		solveArm(
-			limb,
-			torso,
-			hand * limb.wrist.c1.Position,
-			torso:VectorToWorldSpace(Vector3.new(side * 0.48, -0.78, 0.22)),
-			hand,
-			true
-		)
-	end
+
+-- Hai vai trong hệ thân trên và độ dài tay so với khung chuẩn.
+function GunRig.shoulders(rig: Arms): (Vector3, Vector3, number)
+	return rig.right.shoulder.c0.Position,
+		rig.left.shoulder.c0.Position,
+		armScale(rig.right, InspectHold.HAND * rig.reach)
+end
+-- Hai đầu tay tới `right`, `left` (hệ thân trên).
+function GunRig.reachHands(rig: Arms, right: Vector3, left: Vector3)
+	local extra = InspectHold.HAND * rig.reach
+	reachTip(rig.right, right, 1, extra)
+	reachTip(rig.left, left, -1, extra)
 end
 function GunRig.releaseHands(rig: Arms)
 	for _, limb in { rig.right, rig.left } do

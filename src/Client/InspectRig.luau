@@ -4,7 +4,7 @@ local AssetService = game:GetService("AssetService")
 local Encoding = game:GetService("EncodingService")
 local Data = script.Parent.InspectData
 local Hands = require(script.Parent.InspectHands)
-local Rig = {}
+local Rig = { FOV = 48 } -- góc nhìn của người cầm
 local FPS = 15
 local function unpackData(name: string): buffer
 	-- require động: tên module dữ liệu chỉ biết lúc chạy, bộ kiểm kiểu không lần theo được.
@@ -31,7 +31,7 @@ export type Scene = {
 	layer: MeshPart?,
 	offset: Vector3?,
 	hands: Hands.State?,
-	handles: boolean?,
+	code: string,
 	part: MeshPart?,
 	center: Vector3?,
 	sampled: number?,
@@ -145,7 +145,7 @@ end
 function Rig.load(scene: Scene, code: string)
 	local mesh = assert(AssetService:CreateEditableMesh(), "EditableMesh budget")
 	scene.mesh = mesh
-	scene.handles = code == "dc31"
+	scene.code = code
 	local b = unpackData(code .. "Clip")
 	local peak = buffer.readu8(b, 1)
 	local image = AssetService:CreateEditableImage({ Size = Vector2.new(256, 192) })
@@ -236,6 +236,7 @@ function Rig.new(): Scene
 	local model = Instance.new("Model")
 	model.Name = "InspectDisplay"
 	return {
+		code = "",
 		hidden = {},
 		model = model,
 		pieces = {},
@@ -443,7 +444,7 @@ function Rig.play(scene: Scene, base: CFrame, time: number, firstPerson: boolean
 		if not firstPerson then
 			origin = Hands.base(scene.hands, r, l)
 		end
-		Hands.pose(scene.hands, origin, r, l, scene.handles == true)
+		Hands.pose(scene.hands, origin, r, l, scene.code, time, Rig.FOV)
 	end
 	local frame = math.floor(t * 2)
 	if frame ~= scene.sampled then

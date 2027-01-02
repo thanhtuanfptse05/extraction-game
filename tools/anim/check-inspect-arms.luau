@@ -38,19 +38,18 @@ local hands = require(c.InspectHands)
 
 local count, tip, turn = 0, -100, 0
 local function check(arm, last)
-	local palm = arm.palm
-	assert(
-		palm:IsA("Part") and palm.Shape == Enum.PartType.Block and palm.Size == Vector3.new(0.64, 3.95, 0.64),
-		"Unexpected arm geometry"
-	)
-	local part = palm
-	local top = part.CFrame * Vector3.new(0, part.Size.Y / 2, 0)
+	local hand, forearm = arm.hand, arm.forearm
+	for _, part in { hand, forearm } do
+		assert(part:IsA("Part") and part.Shape == Enum.PartType.Block, "Unexpected arm geometry")
+	end
+	assert(hand.Size == Vector3.new(0.64, 0.3, 0.64), "Unexpected hand size")
+	local top = forearm.CFrame * Vector3.new(0, -forearm.Size.Y / 2, 0)
 	tip = math.max(tip, top.Y - top.Z * math.tan(math.rad(24)))
 	if last then
-		local _, delta = last:ToObjectSpace(palm.CFrame):ToAxisAngle()
+		local _, delta = last:ToObjectSpace(hand.CFrame):ToAxisAngle()
 		turn = math.max(turn, math.deg(delta))
 	end
-	return palm.CFrame
+	return hand.CFrame
 end
 for code in require(game.ReplicatedStorage.Shared.Config.InspectTimes) do
 	local s = rig.new()
@@ -60,9 +59,17 @@ for code in require(game.ReplicatedStorage.Shared.Config.InspectTimes) do
 		local v = Instance.new("Model")
 		local h = assert(hands.new(m, v))
 		local lastR, lastL
-		assert(#v:GetChildren() == 2, "Extra arm pieces")
+		assert(#v:GetChildren() == 4, "Extra arm pieces")
 		for i, sample in s.samples do
-			hands.pose(h, sample.camera:Inverse(), sample.poses[s.count - 1], sample.poses[s.count], s.handles == true)
+			hands.pose(
+				h,
+				sample.camera:Inverse(),
+				sample.poses[s.count - 1],
+				sample.poses[s.count],
+				code,
+				(i - 1) / 15,
+				rig.FOV
+			)
 			lastR = check(h.right, lastR)
 			lastL = check(h.left, lastL)
 			if j == 1 then
