@@ -101,6 +101,7 @@ type State = {
 	reloadMark: any,
 	hold: number, -- 0 đến 1: đang chuyển sang dáng khoe súng (chỉ với người khác)
 	carry: GunMotion.Carry?,
+	rear: { Vector3 }?, -- góc phần sau súng, tính một lần cho mỗi bộ mảnh
 	spinSince: number?, -- nòng quay (M134) bắt đầu lấy đà lúc nào
 	motor: Sound?,
 	motorPhase: string?,
@@ -386,6 +387,7 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		reloadMark = nil,
 		hold = 0,
 		carry = nil,
+		rear = nil,
 		spinSince = nil,
 		contacts = {},
 	}
@@ -781,6 +783,7 @@ end
 
 -- Dáng khoe súng của người khác: chuyển dần vào và ra, bị ngắt thì về nhanh.
 local HOLD_EASE, HOLD_CUT = 0.3, 0.1
+local CHEST_GAP = 0.3 -- chừa cho tấm giáp ngực
 local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: number): InspectHold.Contacts?
 	local action = state.action
 	if action and action.kind == "inspect" then
@@ -798,9 +801,16 @@ local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: numb
 	local magazine
 	left, magazine = GunMotion.magazineHold(state.gun, left, frame)
 	local grip, rest = main:FindFirstChild("Grip"), main:FindFirstChild("Support")
+	local hold = if grip and grip:IsA("Attachment") then grip.Position else right.Position
+	local rear = state.rear or GunMotion.rearCorners(state.gun, hold)
+	state.rear = rear
+	local torso = state.character:FindFirstChild("UpperTorso") or state.character:FindFirstChild("Torso")
 	return {
+		rear = rear,
+		front = -(if torso and torso:IsA("BasePart") then torso.Size.Z / 2 else 0.5) - CHEST_GAP,
 		weight = state.hold * state.hold * (3 - 2 * state.hold),
 		right = right.Position,
+		grip = hold,
 		left = left.Position,
 		support = support,
 		magazine = magazine,
@@ -832,6 +842,7 @@ local function update(player: Player, dt: number)
 	end
 	if active.partsChanged then
 		active.gun.pieces = GunMotion.collectPieces(model)
+		active.rear = nil
 		active.muzzle = attachmentOf(model, "Muzzle")
 		active.eject = attachmentOf(model, "Eject")
 		active.partsChanged = false

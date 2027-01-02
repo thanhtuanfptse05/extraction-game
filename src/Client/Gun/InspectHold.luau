@@ -8,10 +8,13 @@ local InspectHold = {}
 export type Contacts = {
 	weight: number, -- 0 là dáng cầm của hoạt ảnh, 1 là dáng khoe
 	right: Vector3, -- chỗ tay phải chạm, trong hệ súng
+	grip: Vector3, -- tay cầm, trong hệ súng
 	left: Vector3, -- chỗ tay trái chạm (đã tính băng đạn), trong hệ súng
 	support: number, -- tay trái đang đỡ thân súng tới mức nào
 	magazine: number, -- tay trái đang cầm băng đạn rời tới mức nào
 	long: boolean, -- súng cầm hai tay
+	rear: { Vector3 }, -- các góc phần sau súng, trong hệ súng
+	front: number, -- mặt ngực, z trong hệ thân trên: phần sau súng phải nằm trước mặt này
 }
 
 InspectHold.HAND = 0.25 -- từ cổ tay tới đầu bàn tay
@@ -26,6 +29,9 @@ local SHORT = CFrame.lookAt(Vector3.zero, Vector3.new(-0.5, 0.1, -0.86))
 local KEEP = 0.35
 local MOST = math.rad(26)
 local FADE = math.rad(60)
+local ROOM = 0.5 -- lấn chừng này thì bỏ hẳn góc xoay của hoạt ảnh
+local FOLLOW = 0.6 -- súng nhích theo tay phải nhiều nhất
+local PUSH = 0.3 -- đưa súng ra trước nhiều nhất, để tay còn chạm súng
 
 -- Kéo đầu tay về vùng mà một cánh tay gần thẳng với tới được.
 local function natural(shoulder: Vector3, side: number, tip: Vector3, scale: number): Vector3
@@ -53,9 +59,24 @@ function InspectHold.gun(
 	local angle = math.acos(math.clamp((trace - 1) / 2, -1, 1))
 	-- Gần 180 độ thì trục xoay lật chiều, nên góc giữ lại phải về 0 ở đó, không thì súng giật sang phía kia.
 	local most = MOST * math.clamp((math.pi - angle) / FADE, 0, 1)
-	local frame = base:Lerp(turn.Rotation, math.min(KEEP, most / math.max(angle, 0.01)))
 	local spot = rightShoulder + GRIP * scale
-	local gun = frame + (spot - frame * contacts.right)
+	-- Tay phải rời tay cầm đi kéo khóa nòng thì súng chỉ nhích theo một đoạn, không lùi cả khẩu vào ngực.
+	local away = contacts.right - contacts.grip
+	local anchor = contacts.grip + away * math.min(1, FOLLOW / math.max(away.Magnitude, 0.01))
+	-- Phần sau súng lấn qua mặt ngực bao nhiêu (stud).
+	local function over(frame: CFrame): number
+		local most = 0
+		for _, corner in contacts.rear do
+			most = math.max(most, spot.Z + (frame * (corner - anchor)).Z - contacts.front)
+		end
+		return most
+	end
+	-- Càng lấn thì càng giữ ít góc xoay của hoạt ảnh; vẫn còn lấn thì đưa súng ra trước.
+	local keep = math.min(KEEP, most / math.max(angle, 0.01))
+	keep *= 1 - math.min(1, over(base:Lerp(turn.Rotation, keep)) / ROOM)
+	local frame = base:Lerp(turn.Rotation, keep)
+	spot -= Vector3.new(0, 0, math.min(PUSH, over(frame)))
+	local gun = frame + (spot - frame * anchor)
 	local axis = frame.LookVector
 	-- Bàn tay là khối lớn: lùi về phía người để không nuốt thân súng.
 	local function toward(point: Vector3, shoulder: Vector3, distance: number): Vector3
@@ -63,7 +84,7 @@ function InspectHold.gun(
 		back -= axis * back:Dot(axis)
 		return if back.Magnitude > 0.01 then point + back.Unit * distance else point
 	end
-	local right = natural(rightShoulder, 1, toward(spot, rightShoulder, 0.06), scale)
+	local right = natural(rightShoulder, 1, toward(gun * contacts.right, rightShoulder, 0.06), scale)
 	local left = toward(gun * contacts.left, leftShoulder, 0.12 + 0.22 * contacts.support)
 	left = natural(leftShoulder, -1, left:Lerp(leftShoulder + MAGAZINE * scale, contacts.magazine), scale)
 	return gun, right, left

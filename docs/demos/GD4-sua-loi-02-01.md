@@ -19,6 +19,9 @@ Sửa các lỗi đang ghi ở `docs/TIEN-DO.md` và các lỗi thấy khi thử
 | Inspect súng, người ngoài thấy băng đạn hở khỏi tay (dáng gầy) | Độ cao đặt băng là số cố định | Lấy theo bề dày bàn tay |
 | Lưng sát tường rồi Inspect: súng mờ, tay không mờ | Mức mờ của camera còn giữ trên súng | Lúc khoe súng luôn vẽ rõ |
 | AUG thay đạn lúc hết đạn: không thấy băng rỗng rơi | Băng rỗng là lưới thứ hai, không nằm trên khẩu nên bị bỏ qua | `GunLoadout.spare` lấy bản hết đạn của băng đang lắp |
+| Thay đạn và bắn khô: băng rời hiện lệch khỏi súng (AUG 1 stud, M4A1 2,1 stud; có từ 31/12, mọi khẩu có băng rời) | Chỗ đặt vật rời thiếu chỗ lắp của mảnh trên súng | Cộng chỗ lắp của mảnh (`GunMotion.makeLoose`) |
+| Người ngoài nhìn Inspect: AK-47, RPK và vài khẩu dài áp vào ngực tới 0,36 stud | Tay phải rời tay cầm đi kéo khóa nòng thì cả khẩu lùi theo tay; góc xoay của hoạt ảnh cũng đưa báng vào người | Súng chỉ nhích theo tay một đoạn, và bớt góc xoay khi phần sau súng gần ngực (`InspectHold`) |
+| Căn cứ: khe 1,45 stud cạnh cầu thang và khe ngang trên tường ở hai buồng thang | Khối va chạm và lưới tường thiếu hai dải đó | Thêm khối bít mỗi bên (`tools/base16/build.luau`) |
 | Xây dựng trên PC: lời báo đè thẻ phòng | Báo luôn nằm góc trên trái | Trong chế độ này báo nằm cạnh cột (`Toast.setLeft`) |
 | Xây dựng, cửa sổ 1100 × 600: khung chọn món che 2 ô | Phòng nằm giữa phần còn lại, không tính khung góc phải | Đẩy phòng sang trái vừa đủ (`Util/RoomView`) |
 | Thẻ Sửa trên điện thoại: số cấp cao 6 điểm | Cả cửa sổ bị thu nhỏ | Ô số cấp to gấp 1,8 ở bản điện thoại |
