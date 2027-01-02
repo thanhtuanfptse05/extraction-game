@@ -3,6 +3,7 @@ vào src/Shared/Models/UploadedIcons.luau để game chạy ngoài Studio hiện
 """
 
 import json
+from quan_su import kits
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +19,10 @@ def main():
             continue
         stem = Path(rel).stem.lower()
         by_rel[stem] = int(entry["assetId"])
+
+    for item, data, _, image in kits():
+        by_rel[Path(data["icon"]).stem] = image
+        by_rel[item] = image
 
     lines = [
         "--!strict",

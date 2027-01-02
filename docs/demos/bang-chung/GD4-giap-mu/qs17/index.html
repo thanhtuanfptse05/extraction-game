@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QS17 · PBR và ảnh màu dự phòng</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1520px;background:#10161e;color:#f5f6fa;padding:clamp(14px,3vw,42px);font:16px/1.4 system-ui}
+h1{font-size:clamp(24px,3vw,38px);line-height:1.2;margin:7px 0 10px}p{color:#c5cfdc;margin:10px 0 18px}b,a{color:#ffc457}b{font-size:13px;letter-spacing:.11em}
+nav,.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}
+button{cursor:pointer;border:1px solid #46505e;font:600 14px system-ui;border-radius:7px;padding:9px 14px;background:#202b39;color:inherit}
+button:hover,button:focus-visible{border-color:#ffc457}button[aria-pressed=true]{color:#161b22;background:#ffc457;border-color:#ffc457}
+figure{margin:0;--cut:50%;position:relative;isolation:isolate;overflow:hidden;border-radius:10px;background:#19232c;aspect-ratio:1360/685}
+figure img{display:block;width:100%;height:auto}#second{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+figure:after{content:"";position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#ffcb53;pointer-events:none}
+figure input{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+figure:focus-within{outline:2px solid #ffc457}summary{cursor:pointer}
+.row{display:flex;justify-content:space-between;margin:8px 0}.row a{font-size:14px;font-weight:600}
+#slider{flex:1;min-width:80px;accent-color:#ffc457;cursor:ew-resize}
+@media(max-width:650px){button{font-size:12px;padding:8px}p{font-size:14px}}
+</style>
+<b>EXTRACTION GAME &nbsp; / &nbsp; QS17</b>
+<h1>PBR và chất liệu dự phòng</h1>
+<p>Ảnh chụp trực tiếp trong Roblox Studio. Chọn cảnh rồi kéo vạch vàng để so độ bóng trên cùng một vùng. Nút dưới ảnh cho xem trọn từng bản.</p>
+<nav aria-label="Chọn góc nhìn"><button data-id="base">Chính diện · Base</button>
+<button data-id="detail">Vai và ngực · Base</button>
+<button data-id="visor">Mũ · Base</button>
+<button data-id="gun">Cầm súng · Raid</button>
+<button data-id="profile">M4A1 · Raid</button>
+<button data-id="helmet">Mũ · Raid</button>
+<button data-id="front">Trước vai · Raid</button>
+<button data-id="back">Balo · Raid</button></nav>
+<div class="row"><a id="left" href="basePbr.jpg">↗ PBR</a><a id="right" href="baseColor.jpg">Dự phòng ↗</a></div>
+<figure id="view">
+<img id="first" alt="PBR" src="basePbr.jpg">
+<img id="second" alt="Dự phòng" src="baseColor.jpg">
+<input type="range" min="0" max="100" value="50" id="overlay" aria-label="Phần trăm PBR">
+</figure>
+<div class="buttons"><button data-cut="100">PBR</button><input type="range" id="slider" aria-label="Kéo để đối chiếu"><button data-cut="0">Dự phòng</button><button data-cut="50">Chia đôi</button></div>
+<p id="note"></p>
+<script>
+const byId=id=>document.getElementById(id)
+function cut(n){byId('view').style.setProperty('--cut',n+'%'); for(const id of ['overlay','slider'])byId(id).value=n}
+function scene(k){
+ for(const b of document.querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===k)
+ byId('first').src=byId('left').href=k+'Pbr.jpg'
+ byId('second').src=byId('right').href=k+'Color.jpg'
+ byId('note').textContent=k==='profile'?'Mẫu chụp nghiêng dùng bản sao khẩu M4A1 đang cầm, giữ cố định trong Raid để nhìn rõ thân súng.':k==='back'?'Balo chỉ dùng ảnh màu. Hãy so mảng sáng trên mũ và vai.':'Ảnh dự phòng được chụp sau khi giả lập tín hiệu lỗi tải gói trên máy khách. Hình học, màu sơn và góc nhìn giữ nguyên.'
+}
+for(const b of document.querySelectorAll('[data-id]'))b.onclick=()=>scene(b.dataset.id)
+for(const b of document.querySelectorAll('[data-cut]'))b.onclick=()=>cut(b.dataset.cut)
+for(const id of ['overlay','slider'])byId(id).oninput=e=>cut(e.target.value)
+scene('base')
+</script>
+</html>

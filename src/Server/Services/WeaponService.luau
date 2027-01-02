@@ -18,8 +18,8 @@
 --   * Ở căn cứ (D-089, GĐ2.1): chỉ trong khu tập bắn (thuộc tính InShootingRange trên nhân vật, server đặt) mới
 --     cầm súng và dao lên tay; ngoài khu tay không cầm vũ khí (đèn pin vẫn cầm được). Ra vào khu thì món trên tay
 --     đổi ngay.
---   * Khu tập bắn (GĐ2.7, Tuán 22/12): bắn không tốn đạn (băng không vơi, băng rỗng vẫn bắn, thay đạn không làm gì;
---     Util/Range). Đạn trúng bia (tag RangeTarget, Contracts/BaseMarkers) thì báo dấu trúng như trúng người, phần trên cùng
+--   * Khu tập bắn (GĐ2.7, D-214): khẩu đang cầm dùng băng tập riêng (Range.practice), bắn vẫn vơi, thay đạn không tốn viên
+--     nào. Băng thật và đạn trong túi giữ nguyên, ra khỏi khu là bỏ băng tập. Đạn trúng bia (tag RangeTarget, Contracts/BaseMarkers) thì báo dấu trúng như trúng người, phần trên cùng
 --     của bia là đầu. Ở căn cứ không ai mất máu (CombatService.canDamage), nên đạn bay xuyên người chơi khác.
 
 --   * GĐ4-SÚNG: số súng đọc qua Util/LiveGuns (menu chỉnh súng đổi được lúc đang chơi). Máy người chơi báo bóp cò, nhả
@@ -39,13 +39,12 @@ local Base = require(ReplicatedStorage.Shared.Config.Base)
 local BaseMarkers = require(ReplicatedStorage.Shared.Contracts.BaseMarkers)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
-local GunTuning = require(ReplicatedStorage.Shared.Util.GunTuning)
-local GunTuningConfig = require(ReplicatedStorage.Shared.Config.GunTuning)
-local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Inventory = require(ReplicatedStorage.Shared.Util.Inventory)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local AttachmentItems = require(ReplicatedStorage.Shared.Data.ItemGroups.AttachmentItems)
 local LiveGuns = require(ReplicatedStorage.Shared.Util.LiveGuns)
+local Audio = require(ReplicatedStorage.Shared.Config.GunAudio)
+local Timeline = require(ReplicatedStorage.Shared.Util.GunAudioTimeline)
 local MapRay = require(ReplicatedStorage.Shared.Util.MapRay)
 local Movement = require(ReplicatedStorage.Shared.Config.Movement)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
@@ -76,12 +75,14 @@ type State = {
 	lastShot: number,
 	trial: Types.Stack?, -- súng thử của menu chỉnh súng, thay cho món ở ô đang chọn
 	drawEnds: number?, -- còn đang cầm súng lên tới lúc này (os.clock); nil là đã cầm xong
+	practice: { [string]: Types.Stack }, -- băng tập trong khu tập bắn, theo uid khẩu súng (Range.practice)
 	light: string?, -- uid món đèn đang cầm trên tay (D-083); nil là đang cầm vũ khí của ô `slot`
 	lastHeld: string?, -- giá trị Held, HeldItem đã đặt lần trước, để báo onHeldChanged khi đổi
 	lastHeldItem: string?,
 }
 
 type Bullet = {
+	impacts: { [string]: boolean },
 	position: Vector3,
 	direction: Vector3,
 	speed: number,
@@ -126,6 +127,7 @@ local function stateOf(player: Player): State
 		readyAt = 0,
 		lastShot = -math.huge,
 		trial = nil,
+		practice = {},
 		drawEnds = nil,
 	}
 	states[player] = created
@@ -167,24 +169,19 @@ end
 -- Súng hoặc dao đang cầm: (chồng đồ trên ô trang bị, chỉ số súng, chỉ số dao). Đang cầm đèn thì không có vũ khí
 -- nào trên tay (không bắn, không thay đạn, không đánh dao).
 -- Ở căn cứ: chỉ trong khu tập bắn mới cầm vũ khí lên tay (D-089).
-local function devPractice(player: Player): boolean
-	local owner = if game.CreatorType == Enum.CreatorType.User then game.CreatorId else 0
-	return Place.role() == "base"
-		and GunTuning.allowed(Places, GunTuningConfig, game.PlaceId, RunService:IsStudio(), owner, player.UserId)
-end
-
 local function armed(player: Player): boolean
 	local seated = player.Character
 	if seated and seated:GetAttribute(Attributes.Seated) == true then
 		return false -- ngồi ghế giao dịch thì cất súng (D-181), kể cả khi thử súng bằng menu dev
 	end
-	if Place.role() ~= "base" or stateOf(player).trial ~= nil or devPractice(player) then
+	if Place.role() ~= "base" or stateOf(player).trial ~= nil then
 		return true
 	end
 	local character = player.Character
 	return character ~= nil and character:GetAttribute(Attributes.InShootingRange) == true
 end
 
+-- Súng ở căn cứ là bản có băng tập, không phải món thật trong túi (D-214).
 local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDef?)
 	local inv = InventoryService.get(player)
 	if inv == nil or stateOf(player).light ~= nil or not armed(player) then
@@ -199,7 +196,19 @@ local function held(player: Player): (Types.Stack?, Types.GunDef?, Types.MeleeDe
 	if weaponId == nil then
 		return stack, nil, nil
 	end
-	return stack, LiveGuns.forStack(weaponId, stack), Weapons.melee[weaponId]
+	local gun = LiveGuns.forStack(weaponId, stack)
+	local state = stateOf(player)
+	if gun and state.trial == nil and Place.role() == "base" then
+		local ammo = if (stack.mag or 0) > 0 then stack.magAmmo else nil
+		stack = Range.practice(
+			stack,
+			state.practice[stack.uid],
+			gun.magazine,
+			ammo or Inventory.lowestAmmo(Items.byId, gun.ammoType)
+		)
+		state.practice[stack.uid] = stack
+	end
+	return stack, gun, Weapons.melee[weaponId]
 end
 
 -- Cấp xuyên của một món đạn (cấp của món, D-019). Không rõ thì cấp 1.
@@ -301,7 +310,6 @@ local function sendState(player: Player, unloaded: Unloaded?)
 		unloaded = unloaded,
 		trial = if state.trial then true else nil,
 		devInfiniteAmmo = infiniteAmmo[player] == true,
-		devPractice = if devPractice(player) then true else nil,
 	})
 end
 
@@ -328,15 +336,25 @@ function WeaponService.onShot(callback: (Vector3, Model?, number) -> ())
 end
 
 -- Cho một viên đạn (hay một viên chì) bay. `ammo`: id món đạn (quyết định cấp xuyên).
+type ShotSound = { id: string, muted: boolean, both: boolean, pump: boolean }
+
+local function closeTo(player: Player, position: Vector3, range: number): boolean
+	local character = player.Character
+	return character ~= nil and (character:GetPivot().Position - position).Magnitude <= range
+end
+
 local function spawnBullet(
 	shooter: Model?,
 	player: Player?,
 	origin: Vector3,
 	direction: Vector3,
 	gun: Types.GunDef,
-	ammo: string?
+	ammo: string?,
+	audio: ShotSound?,
+	impacts: { [string]: boolean }
 )
 	table.insert(bullets, {
+		impacts = impacts,
 		position = origin,
 		direction = direction.Unit,
 		speed = gun.bulletSpeed,
@@ -357,7 +375,14 @@ local function spawnBullet(
 	local shotEvent = Net.event("ShotFired")
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			shotEvent:FireClient(other, shooter, origin, direction.Unit, gun.bulletSpeed, gun.range)
+			local info: (ShotSound | boolean)? = false
+			if audio then
+				local radius = if audio.muted then Audio.suppressedDistance else Audio.maxDistance
+				info = if closeTo(other, origin, radius * (other:GetAttribute(Attributes.HearingMul) or 1))
+					then audio
+					else nil
+			end
+			shotEvent:FireClient(other, shooter, origin, direction.Unit, gun.bulletSpeed, gun.range, info)
 		end
 	end
 end
@@ -391,17 +416,31 @@ function WeaponService.fireGun(
 	origin: Vector3,
 	direction: Vector3,
 	gun: Types.GunDef,
-	ammo: string?
+	ammo: string?,
+	muted: boolean?,
+	both: boolean?,
+	pump: boolean?
 )
+	local audio: ShotSound = { id = gun.id, muted = muted == true, both = both == true, pump = pump == true }
+	local impacts: { [string]: boolean } = {}
 	local pellets = math.max(1, gun.pellets or 1)
 	if pellets == 1 then
-		spawnBullet(shooter, player, origin, direction, gun, ammo)
+		spawnBullet(shooter, player, origin, direction, gun, ammo, audio, impacts)
 	else
 		local look = CFrame.lookAt(Vector3.zero, direction.Unit)
 		local wide, tall = CombatMath.pelletCone(gun)
-		for _ = 1, pellets do
+		for pellet = 1, pellets do
 			local yaw, pitch = CombatMath.ovalOffset(wide, tall, random:NextNumber(), random:NextNumber())
-			spawnBullet(shooter, player, origin, (look * CFrame.Angles(pitch, yaw, 0)).LookVector, gun, ammo)
+			spawnBullet(
+				shooter,
+				player,
+				origin,
+				(look * CFrame.Angles(pitch, yaw, 0)).LookVector,
+				gun,
+				ammo,
+				if pellet == 1 then audio else nil,
+				impacts
+			)
 		end
 	end
 	for _, callback in shotListeners do
@@ -431,6 +470,19 @@ function WeaponService.enemyFire(
 	WeaponService.fireGun(shooter, nil, origin, spreadDirection, gun, ammo)
 end
 
+-- Nhiều viên chì cùng trúng một loại bề mặt chỉ báo một lần cho người ở gần.
+local function impact(bullet: Bullet, position: Vector3, key: string)
+	if bullet.impacts[key] then
+		return
+	end
+	bullet.impacts[key] = true
+	for _, listener in Players:GetPlayers() do
+		if closeTo(listener, position, Audio.impactDistance) then
+			Net.event("GunSound"):FireClient(listener, key, position)
+		end
+	end
+end
+
 local function stepBullets(dt: number)
 	for index = #bullets, 1, -1 do
 		local bullet = bullets[index]
@@ -458,6 +510,7 @@ local function stepBullets(dt: number)
 			local headshot =
 				Range.isHeadshot(result.Position.Y, hitPart.Position.Y, hitPart.Size.Y, Base.range.headHeight)
 			Net.event("HitConfirm"):FireClient(bullet.player, headshot, false, true)
+			impact(bullet, result.Position, "target")
 			table.remove(bullets, index)
 			continue
 		end
@@ -502,6 +555,9 @@ local function stepBullets(dt: number)
 				end
 				continue
 			end
+			if hit.hit then
+				impact(bullet, result.Position, if hit.penetrated == false then "armor" else "body")
+			end
 			if hit.hit and bullet.player then
 				Net.event("HitConfirm"):FireClient(bullet.player, headshot, hit.killed, hit.penetrated ~= false)
 			end
@@ -517,6 +573,8 @@ local function stepBullets(dt: number)
 				end
 				continue
 			end
+		else
+			impact(bullet, result.Position, Timeline.material(result.Material.Name))
 		end
 		table.remove(bullets, index)
 	end
@@ -568,9 +626,7 @@ local function onFire(player: Player, origin: any, direction: any)
 	if not allowed then
 		return
 	end
-	-- Khu tập bắn ở căn cứ: không tốn đạn, băng rỗng vẫn bắn (Util/Range).
 	local usesAmmo = not infiniteAmmo[player]
-		and (Range.usesAmmo(Place.role()) or state.trial ~= nil or devPractice(player))
 	if not Range.canFire(stack.mag, usesAmmo) then
 		return
 	end
@@ -590,7 +646,18 @@ local function onFire(player: Player, origin: any, direction: any)
 	ActionService.cancel(player)
 	-- Có tường giữa đầu và điểm bắn (client sửa gửi điểm bắn bên kia tường): đạn bay từ đầu, trúng tường.
 	local from = if WeaponService.wallBetween(head.Position, origin) then head.Position else origin
-	WeaponService.fireGun(character, player, from, dir, CombatMath.volley(gun, rounds, Config.bothBarrelsMul), ammo)
+	local look = LiveGuns.look(gun.id, AttachmentItems.selection(stack))
+	WeaponService.fireGun(
+		character,
+		player,
+		from,
+		dir,
+		CombatMath.volley(gun, rounds, Config.bothBarrelsMul),
+		ammo,
+		look ~= nil and look.dau == "giam_thanh",
+		rounds > 1,
+		mode == "pump"
+	)
 	sendState(player)
 end
 
@@ -709,9 +776,6 @@ local function load(
 end
 
 local function onReload(player: Player)
-	if not Range.usesAmmo(Place.role()) and stateOf(player).trial == nil and not devPractice(player) then
-		return -- khu tập bắn: băng không vơi, không có gì để thay
-	end
 	local state = stateOf(player)
 	local reloadCharacter = player.Character
 	if
@@ -730,10 +794,10 @@ local function onReload(player: Player)
 	if not CombatMath.drawn(os.clock(), state.drawEnds) then
 		return
 	end
-	-- Súng thử: không lấy đạn trong túi, thay xong là đầy băng.
-	local trial = state.trial ~= nil
+	-- Súng thử và băng tập trong khu tập bắn: không lấy đạn trong túi, thay xong là đầy băng.
+	local free = state.trial ~= nil or Place.role() == "base"
 	local first = planFor(inv, stack, gun)
-	local count = if trial then gun.magazine - (stack.mag or 0) elseif first then first.load else 0
+	local count = if free then gun.magazine - (stack.mag or 0) elseif first then first.load else 0
 	if count <= 0 then
 		return
 	end
@@ -769,7 +833,7 @@ local function onReload(player: Player)
 			return false
 		end
 		local unloaded: Unloaded? = nil
-		if trial then
+		if free then
 			currentStack.mag = if currentGun.reloadPerShell
 				then math.min(currentGun.magazine, (currentStack.mag or 0) + 1)
 				else currentGun.magazine
@@ -831,6 +895,10 @@ local function onSwitchAmmo(player: Player, tier: any)
 		return
 	end
 	stack.ammoPick = pick
+	if Place.role() == "base" and stateOf(player).trial == nil then
+		stack.magAmmo = pick -- băng tập không lấy đạn trong túi nên đổi loại đạn ngay
+	end
+	Net.event("GunSound"):FireClient(player, "ammo")
 	sendState(player)
 end
 
@@ -1038,6 +1106,7 @@ end
 
 function WeaponService:Init()
 	Net.event("ShotFired")
+	Net.event("GunSound")
 	Net.event("WeaponState")
 end
 
@@ -1072,7 +1141,11 @@ function WeaponService:Start()
 		player.CharacterAdded:Connect(function(character: Model)
 			-- Căn cứ: vào hay ra khỏi khu tập bắn thì cầm vũ khí lên (chờ như đổi ô) hay cất đi.
 			character:GetAttributeChangedSignal(Attributes.InShootingRange):Connect(function()
-				if player.Character ~= character or stateOf(player).light ~= nil or devPractice(player) then
+				if player.Character ~= character then
+					return
+				end
+				stateOf(player).practice = {} -- ra khỏi khu: bỏ băng tập; vào lại là băng đầy mới
+				if stateOf(player).light ~= nil then
 					return
 				end
 				cancelReload(player)
@@ -1093,6 +1166,7 @@ function WeaponService:Start()
 			state.drawEnds = nil
 			state.light = nil
 			state.trial = nil
+			state.practice = {}
 			releaseTrigger(player)
 			-- Nhân vật mới chưa có thuộc tính Held: báo lại món trên tay cho bên nghe onHeldChanged.
 			state.lastHeld = nil

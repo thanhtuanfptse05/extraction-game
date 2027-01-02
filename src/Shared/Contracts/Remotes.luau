@@ -26,8 +26,17 @@ local Remotes: { [string]: RemoteSpec } = {
 	Aim = { direction = "toServer", args = { "aiming: boolean" }, rate = 10 }, -- người khác thấy giơ súng lên mặt
 	ShotFired = {
 		direction = "toClient",
-		args = { "shooter: Instance?", "origin: Vector3", "direction: Vector3", "speed: number", "range: number" },
+		-- Chỉ đường đầu mang {id, muted, both, pump} trong tầm nghe. false là viên chì tiếp theo.
+		args = {
+			"shooter: Instance?",
+			"origin: Vector3",
+			"direction: Vector3",
+			"speed: number",
+			"range: number",
+			"audio: (table | boolean)?",
+		},
 	},
+	GunSound = { direction = "toClient", args = { "key: string", "position: Vector3?" } },
 	-- GĐ1.0: thêm `penetrated` (D-019) để dấu trúng báo xuyên hay bị giáp chặn. Thiếu nghĩa là xuyên.
 	HitConfirm = {
 		direction = "toClient",
@@ -69,7 +78,7 @@ local Remotes: { [string]: RemoteSpec } = {
 		args = { "gunUid: string", "slot: string", "partUid: string?", "mountedUid: string?" },
 		rate = 6,
 	},
-	GunAttachmentResult = { direction = "toClient", args = { "gunUid: string", "ok: boolean" } },
+	GunAttachmentResult = { direction = "toClient", args = { "gunUid: string", "ok: boolean", "installed: boolean?" } },
 	UnequipItem = { direction = "toServer", args = { "slot: string" }, rate = 10 },
 	DropItem = {
 		direction = "toServer",

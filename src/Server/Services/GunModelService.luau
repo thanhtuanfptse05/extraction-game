@@ -6,7 +6,7 @@
 --   * Hướng: khẩu nạp xong đầu tiên cho biết bộ nhập đã xoay model mấy phần tư vòng (Models/GunAlign); mọi tệp
 --     xuất cùng một cách nên dùng chung kết quả đó (bộ kính nhỏ và gần gốc, tự nó không đủ để đo).
 
-local InsertService = game:GetService("InsertService")
+local ModelAssets = require(script.Parent.Parent.ModelAssets)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
@@ -20,7 +20,6 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local GunModelService = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
 local MAX_ERROR = 0.02 -- tâm các mảnh lệch hơn mức này thì tệp nạp về không phải model mong đợi
-local PARALLEL = 6 -- số asset nạp cùng lúc
 
 local function meshesOf(id: string): { [string]: GunLoadout.Mesh }
 	if id == GunModels.SIGHTS then
@@ -41,7 +40,7 @@ local function modelsFolder(): Folder
 end
 
 local function fetch(id: string): { [string]: MeshPart }?
-	local ok, result = pcall(InsertService.LoadAsset, InsertService, GunIds[id])
+	local ok, result = ModelAssets.load(GunIds[id])
 	if not ok then
 		Log.error(`súng {id}: nạp asset {GunIds[id]} lỗi: {result}`)
 		return nil
@@ -97,11 +96,7 @@ local function store(id: string, found: { [string]: MeshPart }, turns: number)
 			table.insert(missing, name)
 			continue
 		end
-		for _, child in part:GetChildren() do
-			if not child:IsA("SurfaceAppearance") then
-				child:Destroy()
-			end
-		end
+		ModelAssets.finish(part, nil)
 		local toGun = back * part.CFrame.Rotation
 		-- Cỡ ghi theo trục của súng; đổi sang trục của lưới.
 		local size = toGun:Inverse():VectorToWorldSpace(Vector3.new(mesh.size[1], mesh.size[2], mesh.size[3]))
@@ -145,9 +140,6 @@ function GunModelService:Start()
 	local quarter: number = turns
 	local running = 0
 	for _, id in queue do
-		while running >= PARALLEL do
-			task.wait()
-		end
 		running += 1
 		task.spawn(function()
 			local found = fetch(id)

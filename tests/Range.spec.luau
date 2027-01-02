@@ -1,6 +1,5 @@
 --!strict
--- Khu tập bắn ở căn cứ (GĐ2.7, D-089, Tuán 22/12: "tập bắn ko tốn đạn"): trong hay ngoài khu, trúng đầu bia,
--- bắn không tốn đạn ở căn cứ còn trong trận vẫn tốn.
+-- Khu tập bắn ở căn cứ (GĐ2.7, D-089, D-214): trong hay ngoài khu, trúng đầu bia, băng tập tách khỏi khẩu thật.
 local Base = require("../src/Shared/Config/Base")
 local BaseLayout = require("../src/Shared/Util/BaseLayout")
 local Range = require("../src/Shared/Util/Range")
@@ -25,19 +24,57 @@ return function(t)
 		t.eq(Range.isHeadshot(0.5, 0.5, 1, 3), true, "đầu cao hơn cả bia: cả bia là đầu")
 	end)
 
-	t.test("căn cứ không tốn đạn, băng rỗng vẫn bắn; trận tốn đạn như cũ", function()
-		local free = Range.usesAmmo("base")
-		t.eq(free, false)
-		t.eq(Range.canFire(0, free), true)
-		t.eq(Range.canFire(nil, free), true)
-		t.eq(Range.afterShot(12, free), 12, "băng không vơi")
-		t.eq(Range.afterShot(0, free), 0)
+	t.test(
+		"bắn vơi băng, băng rỗng thì không bắn được; nút đạn vô hạn của menu dev thì không vơi",
+		function()
+			t.eq(Range.canFire(0, true), false)
+			t.eq(Range.canFire(1, true), true)
+			t.eq(Range.afterShot(12, true), 11)
+			t.eq(Range.canFire(0, false), true)
+			t.eq(Range.afterShot(12, false), 12)
+		end
+	)
 
-		local raid = Range.usesAmmo("raid")
-		t.eq(raid, true)
-		t.eq(Range.canFire(0, raid), false)
-		t.eq(Range.canFire(1, raid), true)
-		t.eq(Range.afterShot(12, raid), 11)
+	t.test("băng tập: vào khu là đầy, bắn và đổi đạn không đụng khẩu thật (D-214)", function()
+		local real: any = {
+			uid = "a",
+			id = "wpn_x",
+			count = 1,
+			mag = 7,
+			magAmmo = "ammo_3",
+			magLock = "quest",
+			ammoPick = "ammo_4",
+			fireMode = "auto",
+			attachments = { scope = { uid = "s", id = "att_s" } },
+		}
+		local clip: any = Range.practice(real, nil, 30, "ammo_3")
+		t.eq(clip.uid, "a")
+		t.eq(clip.mag, 30)
+		t.eq(clip.magAmmo, "ammo_3")
+		t.eq(clip.magLock, nil)
+		t.eq(clip.fireMode, "auto")
+		t.eq(clip.attachments, real.attachments)
+
+		clip.mag = 4
+		clip.magAmmo = "ammo_1"
+		clip.fireMode = "semi"
+		real.attachments = nil
+		local again: any = Range.practice(real, clip, 20, "ammo_3")
+		t.eq(again.mag, 4, "băng tập giữ số viên đang còn")
+		t.eq(again.magAmmo, "ammo_1")
+		t.eq(again.fireMode, "semi")
+		t.eq(again.attachments, nil, "tháo phụ kiện thì bản tập tháo theo")
+		t.eq(real.mag, 7)
+		t.eq(real.magAmmo, "ammo_3")
+		t.eq(real.magLock, "quest")
+		t.eq(real.ammoPick, "ammo_4")
+		t.eq(real.fireMode, "auto")
+
+		clip.mag = 30
+		t.eq(Range.practice(real, clip, 20, "ammo_3").mag, 20, "tháo băng lớn: không quá sức chứa mới")
+		local other: any = { uid = "b", id = "wpn_x", count = 1, mag = 0 }
+		t.eq(Range.practice(other, clip, 20, "ammo_1").mag, 20, "khẩu khác có băng riêng")
+		t.eq(other.mag, 0)
 	end)
 
 	t.test("bia và khối phủ khu nằm trong khu tập bắn của Config/Base", function()

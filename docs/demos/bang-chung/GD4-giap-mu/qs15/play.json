@@ -1,0 +1,600 @@
+{
+  "pairs": [
+    {
+      "pair": "front",
+      "before": {
+        "dist": 8.461360931396484,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "87.9599991, 154.653992, 283.339996, 0.330773771, -0.0747260451, 0.940746903, 0, 0.996860027, 0.0791832656, -0.943710029, -0.0261917468, 0.32973519",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 28.999998092651367,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      },
+      "after": {
+        "dist": 8.461360931396484,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "87.9599991, 154.653992, 283.339996, 0.330773771, -0.0747260451, 0.940746903, 0, 0.996860027, 0.0791832656, -0.943710029, -0.0261917468, 0.32973519",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 28.999998092651367,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      }
+    },
+    {
+      "pair": "low",
+      "before": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      },
+      "after": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      }
+    },
+    {
+      "pair": "wall",
+      "before": {
+        "dist": 0.849992573261261,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 4.93999481, 82.8210297, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0.4333382844924927,
+        "parts": {
+          "MU12Than": 0.4333382844924927,
+          "GT12VaiP": 0.4333382844924927,
+          "GT12Lung": 0.4333382844924927,
+          "GT12Dai": 0.4333382844924927,
+          "GT12Than": 0.4333382844924927,
+          "GT12VaiT": 0.4333382844924927
+        }
+      },
+      "after": {
+        "dist": 0.849992573261261,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 4.93999481, 82.8210297, 1, 0, 0, 0, 0.965925813, 0.258819073, 0, -0.258819073, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 1,
+        "parts": {
+          "MU12Than": 1,
+          "GT12VaiP": 1,
+          "GT12Lung": 1,
+          "GT12Dai": 1,
+          "GT12Than": 1,
+          "GT12VaiT": 1
+        }
+      }
+    },
+    {
+      "pair": "walllight",
+      "before": {
+        "dist": 0.849992573261261,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 4.93999481, 82.8210297, 1, 0, 0, 0, 0.965925813, 0.258819073, 0, -0.258819073, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 11,
+        "inspect": false,
+        "head": 0.4333382844924927,
+        "parts": {
+          "GT11Than": 0.4333382844924927,
+          "GT11Lung": 0.4333382844924927,
+          "GT11Dai": 0.4333382844924927,
+          "MU11Than": 0.4333382844924927
+        }
+      },
+      "after": {
+        "dist": 0.849992573261261,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 4.93999481, 82.8210297, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 11,
+        "inspect": false,
+        "head": 1,
+        "parts": {
+          "GT11Than": 1,
+          "GT11Lung": 1,
+          "GT11Dai": 1,
+          "MU11Than": 1
+        }
+      }
+    },
+    {
+      "pair": "out",
+      "before": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819073, 0, -0.258819073, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      },
+      "after": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      }
+    },
+    {
+      "pair": "aim",
+      "before": {
+        "dist": 0,
+        "quality": "Enum.QualityLevel.Automatic",
+        "at": "-18, 4.22000027, 82, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 54,
+        "armor": 12,
+        "inspect": false,
+        "head": 1,
+        "parts": {
+          "MU12Than": 1,
+          "GT12VaiP": 1,
+          "GT12Lung": 1,
+          "GT12Dai": 1,
+          "GT12Than": 1,
+          "GT12VaiT": 1
+        }
+      },
+      "after": {
+        "dist": 0,
+        "quality": "Enum.QualityLevel.Automatic",
+        "at": "-18, 4.22000027, 82, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 54,
+        "armor": 12,
+        "inspect": false,
+        "head": 1,
+        "parts": {
+          "MU12Than": 1,
+          "GT12VaiP": 1,
+          "GT12Lung": 1,
+          "GT12Dai": 1,
+          "GT12Than": 1,
+          "GT12VaiT": 1
+        }
+      }
+    },
+    {
+      "pair": "sand",
+      "before": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 4,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "GT4VaiP": 0,
+          "GT4Than": 0,
+          "GT4Lung": 0,
+          "GT4VaiT": 0,
+          "GT4Dai": 0,
+          "MU4Than": 0
+        }
+      },
+      "after": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 4,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "GT4VaiP": 0,
+          "GT4Than": 0,
+          "GT4Lung": 0,
+          "GT4VaiT": 0,
+          "GT4Dai": 0,
+          "MU4Than": 0
+        }
+      }
+    },
+    {
+      "pair": "steel",
+      "before": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 10,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU10Than": 0,
+          "GT10VaiT": 0,
+          "GT10Than": 0,
+          "GT10VaiP": 0,
+          "GT10Lung": 0,
+          "GT10Dai": 0
+        }
+      },
+      "after": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level03",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 10,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU10Than": 0,
+          "GT10VaiT": 0,
+          "GT10Than": 0,
+          "GT10VaiP": 0,
+          "GT10Lung": 0,
+          "GT10Dai": 0
+        }
+      }
+    },
+    {
+      "pair": "frontHQ",
+      "before": {
+        "dist": 8.461360931396484,
+        "quality": "Enum.QualityLevel.Level21",
+        "at": "87.9599991, 154.653992, 283.339996, 0.330773771, -0.0747260451, 0.940746903, 0, 0.996860027, 0.0791832656, -0.943710029, -0.0261917468, 0.32973519",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 28.999998092651367,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      },
+      "after": {
+        "dist": 8.461360931396484,
+        "quality": "Enum.QualityLevel.Level21",
+        "at": "87.9599991, 154.653992, 283.339996, 0.330773771, -0.0747260451, 0.940746903, 0, 0.996860027, 0.0791832656, -0.943710029, -0.0261917468, 0.32973519",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 28.999998092651367,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      }
+    },
+    {
+      "pair": "high",
+      "before": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level21",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      },
+      "after": {
+        "dist": 3.999997615814209,
+        "quality": "Enum.QualityLevel.Level21",
+        "at": "-16.75, 5.75527668, 85.8637009, 1, 0, 0, 0, 0.965925813, 0.258819044, 0, -0.258819044, 0.965925813",
+        "ready": true,
+        "gun": "m4a1",
+        "fov": 65,
+        "armor": 12,
+        "inspect": false,
+        "head": 0,
+        "parts": {
+          "MU12Than": 0,
+          "GT12VaiP": 0,
+          "GT12Lung": 0,
+          "GT12Dai": 0,
+          "GT12Than": 0,
+          "GT12VaiT": 0
+        }
+      }
+    }
+  ],
+  "aimSwap": {
+    "result": "PASS",
+    "rows": [
+      [
+        12,
+        0,
+        0,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        2,
+        4,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        3,
+        4,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        4,
+        6,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        5,
+        5,
+        0,
+        0
+      ],
+      [
+        5,
+        0,
+        0,
+        6,
+        7,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        0,
+        7,
+        5,
+        0,
+        0
+      ],
+      [
+        7,
+        0,
+        0,
+        8,
+        7,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        9,
+        4,
+        0,
+        0
+      ],
+      [
+        9,
+        0,
+        0,
+        10,
+        6,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0,
+        11,
+        4,
+        0,
+        0
+      ],
+      [
+        11,
+        0,
+        0,
+        12,
+        6,
+        0,
+        0
+      ]
+    ]
+  },
+  "wall": {
+    "result": "PASS",
+    "rows": [
+      [
+        "open",
+        4,
+        65,
+        6,
+        0,
+        0
+      ],
+      [
+        "wall",
+        2.3,
+        65,
+        6,
+        0,
+        0
+      ],
+      [
+        "wall",
+        1.57,
+        65,
+        6,
+        0.5,
+        0
+      ],
+      [
+        "wall",
+        0.85,
+        65,
+        6,
+        1,
+        0
+      ],
+      [
+        "wall",
+        0.5,
+        65,
+        6,
+        1,
+        0
+      ],
+      [
+        "aim",
+        0,
+        54,
+        6,
+        1,
+        0
+      ],
+      [
+        "release",
+        0.5,
+        65,
+        6,
+        1,
+        0
+      ],
+      [
+        "inspect",
+        1.89,
+        65,
+        6,
+        1,
+        0
+      ],
+      [
+        "back",
+        4,
+        65,
+        6,
+        0,
+        0
+      ]
+    ]
+  }
+}

@@ -8,7 +8,7 @@
 --   * Đặt mảnh theo tâm danh mục, thêm điểm gắn, gỡ mọi script lẫn trong gói.
 -- Chưa nạp xong, nạp lỗi hay chưa có assetId: Models/Spawner trả khối xám đúng cỡ, game vẫn chạy.
 
-local InsertService = game:GetService("InsertService")
+local ModelAssets = require(script.Parent.Parent.ModelAssets)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Assets = require(ReplicatedStorage.Shared.Contracts.Assets)
@@ -78,19 +78,12 @@ local function assemble(entry: ModelEntry, container: Instance): (Model?, string
 			Log.warn(`model {entry.id}.{piece.name}: cỡ nạp về {size} lệch danh mục, co x{factor}`)
 			mesh.Size = size * factor
 		end
-		if texture and mesh.TextureID == "" then
-			local applied = pcall(function()
-				mesh.TextureID = `rbxassetid://{texture}`
-			end)
-			if not applied then
-				Log.warn(`model {entry.id}.{piece.name}: không gán được texture dự phòng {texture}`)
-			end
+		if entry.source and string.sub(entry.source, -4) == ".glb" then
+			mesh.Color = Color3.new(1, 1, 1)
+			mesh.Material = Enum.Material.SmoothPlastic
+			mesh.Transparency = if piece.name == "Kinh" then 0.35 else 0
 		end
-		for _, child in mesh:GetChildren() do
-			if not child:IsA("SurfaceAppearance") then
-				child:Destroy()
-			end
-		end
+		ModelAssets.finish(mesh, texture)
 		mesh.Name = piece.name
 		mesh.CFrame = CFrame.new(vector(piece.center))
 		Spawner.preparePart(mesh)
@@ -105,7 +98,7 @@ local function load(entry: ModelEntry)
 	if assetId == nil then
 		return
 	end
-	local ok, result = pcall(InsertService.LoadAsset, InsertService, assetId)
+	local ok, result = ModelAssets.load(assetId)
 	if not ok then
 		Log.error(`model {entry.id}: nạp asset {assetId} lỗi: {result}`)
 		return
@@ -152,8 +145,9 @@ function ModelService:Start()
 				pending -= 1
 				if pending == 0 then
 					local ready = 0
-					for _, child in folder:GetChildren() do
-						if child:GetAttribute("ModelReal") == true then
+					for _, item in Catalog.list do
+						local child = folder:FindFirstChild(item.id)
+						if child and child:GetAttribute("ModelReal") == true then
 							ready += 1
 						end
 					end

@@ -45,6 +45,11 @@ BaseMarkers.Attributes = {
 	NameKey = "NameKey",
 	-- Loại biển tên: một trong LabelKinds.
 	LabelKind = "LabelKind",
+	-- Hướng mặt của NPC (độ quanh trục đứng, 0 là nhìn về -Z). Không có thì theo Config/Npcs.faceYaw.
+	FaceYaw = "FaceYaw",
+	-- Khoảng hiện phím F của NPC (stud). Có thuộc tính này thì F chỉ hiện khi đứng trước mặt NPC và nhìn vào NPC
+	-- (Util/NpcTalk). Không có thì theo khoảng của từng hệ.
+	TalkRange = "TalkRange",
 }
 
 -- "carpark": sau mỗi trận (rút, chết, thoát giữa trận) và khi chưa có điểm khác. "starter": người mới, cạnh NPC

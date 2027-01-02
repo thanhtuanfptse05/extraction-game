@@ -99,8 +99,8 @@ local function scroll(parent: Instance, x: number, y: number, w: number, h: numb
 	place(f, parent, x, y, w, h)
 	return f
 end
-local function item(parent: Instance, id: string, x: number, y: number, size: number)
-	local cell = Cell.create({ name = "ItemPicture", width = size, parent = parent })
+local function item(parent: Instance, id: string, x: number, y: number, size: number, chipScale: number?)
+	local cell = Cell.create({ name = "ItemPicture", width = size, chipScale = chipScale, parent = parent })
 	cell.instance.Position = UDim2.fromOffset(x, y)
 	local view = Bag.viewOf({ id = id, uid = "", count = 1 })
 	-- A recipe has no live magazine or durability. Quantities have their own labels.

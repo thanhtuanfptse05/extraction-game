@@ -95,6 +95,46 @@ return function(t: any)
 		end
 	end)
 
+	t.test("AUG thay đạn lúc hết đạn: băng rơi ra là bản hết đạn của băng đang lắp", function()
+		local gun = parts("aug")
+		for choice, mesh in
+			{
+				trong = "dan_trong_rong",
+				trong_dai = "dan_trong_dai_rong",
+				den = "dan_den",
+				trong_rong = "dan_trong_rong",
+			}
+		do
+			local item = assert(GunLoadout.spare(gun, { dan = choice }, "dan_trong_rong"))
+			t.eq(item.mesh, mesh)
+		end
+		t.eq(GunLoadout.spare(gun, {}, "dan_trong_rong"), nil)
+		t.eq(GunLoadout.spare(gun, { dan = "trong" }, "dan_trong"), nil)
+	end)
+
+	t.test("mọi vật rời trong hoạt ảnh đều vẽ được với bộ phụ kiện mặc định", function()
+		for _, id in ids do
+			local gun = parts(id)
+			local loadout = GunLoadout.clean(gun, nil)
+			local seen = {}
+			for _, item in GunLoadout.place(gun, shared, loadout) do
+				seen[item.name] = true
+			end
+			for name, clip in library(id).clips do
+				for _, prop in clip.props do
+					-- Kẹp đạn Kar98k chỉ là khe, không có lưới riêng.
+					if type(prop[1]) == "string" and gun.meshes[prop[1]] then
+						local known = GunLoadout.actual(gun, loadout, prop[1])
+						t.ok(
+							if known then seen[known] else GunLoadout.spare(gun, loadout, prop[1]) ~= nil,
+							`{id}.{name}: không vẽ được {prop[1]}`
+						)
+					end
+				end
+			end
+		end
+	end)
+
 	t.test("lắp hãm giật thì đầu nòng dài ra", function()
 		local gun = parts("m4a1")
 		local plain = GunLoadout.muzzle(gun, GunLoadout.place(gun, shared, GunLoadout.clean(gun, nil)))
@@ -194,6 +234,25 @@ return function(t: any)
 			end
 		end
 	)
+
+	t.test("Inspect: băng đạn trên súng và băng rời không bao giờ cùng hiện", function()
+		local checked = 0
+		for _, id in ids do
+			local clip = library(id).clips.inspect
+			for _, prop in clip.props do
+				for _, entry in clip.hidden do
+					if entry[1] == prop[1] then
+						checked += 1
+						for step = 0, clip.n * 4 do
+							local both = GunClip.isLoose(prop, step / 4) and not GunClip.isHidden(entry, step / 4)
+							t.ok(not both, `{id} {prop[1]} khung {step / 4}`)
+						end
+					end
+				end
+			end
+		end
+		t.ok(checked >= 15, tostring(checked))
+	end)
 
 	t.test("mọi khẩu và bộ dùng chung có mã asset", function()
 		for _, id in ids do

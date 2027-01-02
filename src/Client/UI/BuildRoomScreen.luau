@@ -22,6 +22,7 @@ local U = require(script.Parent.UIComponents)
 local Panel = require(script.Parent.Kit.Panel)
 local RoomIcon = require(script.Parent.RoomIcon)
 local RoomUpgrade = require(Shared.Util.RoomUpgrade)
+local RoomView = require(Shared.Util.RoomView)
 local RoomUpgradeCard = require(script.Parent.RoomUpgradeCard)
 local Art = require(script.Parent.DevCollectibleIcons)
 local Spawner = require(Shared.Models.Spawner)
@@ -63,6 +64,8 @@ local EDGE = 16 -- px màn hình chừa ở mép trên, dưới của cột danh
 local FIELD_OF_VIEW = 41
 local RISE, DROP = 10, 7 -- khung bảng nhô lên trên và xuống dưới phần nội dung
 local COLUMN, SIDE = 345, 300 -- bề rộng cột danh mục và khung chọn món, trước khi co
+local SIDE_TALLEST = 224 -- khung chọn món cao nhất (giường còn nâng được): phòng chừa sẵn chỗ này
+local VIEW = Vector3.new(0.80, 1.38, 1.12) -- hướng từ giữa phòng tới camera
 local COMPACT_HEIGHT = 469 -- cột danh mục trên màn thấp: danh mục cuộn trong phần còn lại
 local CUTAWAY = { WallFrontLeft = true, WallFrontRight = true, WallRight = true, ElevatorDoor = true, Mailbox = true }
 
@@ -259,6 +262,13 @@ function BuildRoomScreen.create(actions: Actions)
 	--   * Màn cao: cột danh mục bên trái, dưới hàng nút đó; khung chọn món ở góc dưới phải.
 	--   * Màn thấp (điện thoại): một cột sát mép phải cho chữ và nút đủ to; đang chọn món thì khung chọn thay danh mục.
 	local viewFrom, viewTo = 0, 1
+	local viewMove = 0 -- phòng lệch sang trái để khung chọn món không che ô sàn (Util/RoomView)
+	local function viewOffset(extent: Vector2, state: Room): Vector3
+		-- Phòng nằm giữa phần màn không bị bảng che (viewFrom tới viewTo), lùi xa thêm khi phần đó hẹp.
+		local aspect = extent.X / math.max(1, extent.Y)
+		local size = math.max(state.width, state.depth) * CELL
+		return VIEW * (size * math.max(1, 1.1 / ((viewTo - viewFrom) * aspect)))
+	end
 	local function arrangePanels()
 		local camera = workspace.CurrentCamera
 		if not camera then
@@ -276,6 +286,8 @@ function BuildRoomScreen.create(actions: Actions)
 			right.AnchorPoint = Vector2.zero
 			right.Position = UDim2.fromOffset(x, EDGE / 2 + RISE * rs.Scale)
 			viewFrom, viewTo = 0, x / extent.X
+			viewMove = 0
+			Toast.setLeft(nil)
 		else
 			local top = (if free.Height > 0 then free.Height else 58) + 4
 			local height = catalogBottom + 51 + cardShift() + RISE + DROP
@@ -285,6 +297,23 @@ function BuildRoomScreen.create(actions: Actions)
 			right.AnchorPoint = Vector2.new(1, 1)
 			right.Position = UDim2.new(1, -24, 1, -26)
 			viewFrom, viewTo = (24 + COLUMN * ls.Scale) / extent.X, 1
+			if room then
+				local offset = viewOffset(extent, room)
+				viewMove = RoomView.move({
+					screenWidth = extent.X,
+					screenHeight = extent.Y,
+					fov = FIELD_OF_VIEW,
+					from = viewFrom,
+					to = viewTo,
+					width = room.width * CELL,
+					depth = room.depth * CELL,
+					offset = { offset.X, offset.Y, offset.Z },
+					panelLeft = extent.X - 24 - SIDE * rs.Scale,
+					panelTop = extent.Y - 26 - (SIDE_TALLEST + RISE) * rs.Scale,
+				})
+			end
+			-- Báo ngắn nằm cạnh cột, không đè thẻ phòng.
+			Toast.setLeft(viewFrom * extent.X + 14)
 		end
 	end
 	local function resize()
@@ -806,15 +835,12 @@ function BuildRoomScreen.create(actions: Actions)
 			Run:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 20, function()
 				local extent = camera.ViewportSize
 				local aspect = extent.X / math.max(1, extent.Y)
-				local size = math.max(state.width, state.depth) * CELL
-				-- Phòng nằm giữa phần màn không bị bảng che (viewFrom tới viewTo), lùi xa thêm khi phần đó hẹp.
-				local distance = size * math.max(1, 1.1 / ((viewTo - viewFrom) * aspect))
-				local offset = Vector3.new(0.80, 1.38, 1.12) * distance
+				local offset = viewOffset(extent, state)
 				local pose = CFrame.lookAt(origin + offset, origin)
 				local halfWidth = math.tan(math.rad(FIELD_OF_VIEW / 2)) * aspect * offset.Magnitude
 				camera.CameraType = Enum.CameraType.Scriptable
 				camera.FieldOfView = FIELD_OF_VIEW
-				camera.CFrame = pose - pose.RightVector * halfWidth * (viewFrom + viewTo - 1)
+				camera.CFrame = pose - pose.RightVector * halfWidth * (viewFrom + viewTo - 1 - 2 * viewMove)
 				camera.Focus = CFrame.new(origin)
 			end)
 			gui.Enabled = true
@@ -844,6 +870,7 @@ function BuildRoomScreen.create(actions: Actions)
 		end,
 		hide = function()
 			gui.Enabled = false
+			Toast.setLeft(nil)
 			Run:UnbindFromRenderStep(STEP)
 			if sizeConnection then
 				sizeConnection:Disconnect()

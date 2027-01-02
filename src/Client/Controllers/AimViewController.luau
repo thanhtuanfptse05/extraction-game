@@ -19,6 +19,9 @@ local GunAimView = require(script.Parent.Parent.Gun.GunAimView)
 local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
 local Reticle = require(script.Parent.Parent.UI.Reticle)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
+local AudioController = require(script.Parent.AudioController)
+local Timeline = require(ReplicatedStorage.Shared.Util.GunAudioTimeline)
+local AudioConfig = require(ReplicatedStorage.Shared.Config.GunAudio)
 
 local AimViewController = { Places = { "base", "raid" } } -- căn cứ và trận (docs/places.md)
 
@@ -44,6 +47,7 @@ local gunFar = false -- khẩu đang dựng ở nấc nào
 local farStage = false -- nấc xa của kính hai nấc
 local shot, shotAt, kick = 0, 0, 0
 local casePending: number? = nil
+local pump, shotRate = false, 1
 
 local function hide(source: Model, amount: number?)
 	for _, item in source:GetDescendants() do
@@ -106,14 +110,24 @@ local function updateGun(source: Model, camera: Camera, blend: number, dt: numbe
 	end
 	local raised = (blend - SHOW_FROM) / (1 - SHOW_FROM)
 	kick *= math.exp(-Guns.aimKick.recover * dt)
-	GunAimView.place(shown, camera.CFrame, raised, Config.aimView.rise, kick, shot, os.clock() - shotAt)
+	GunAimView.place(
+		shown,
+		camera.CFrame,
+		raised,
+		Config.aimView.rise,
+		kick,
+		shot,
+		(os.clock() - shotAt) * shotRate,
+		pump
+	)
 	if casePending and os.clock() >= casePending then
 		casePending = nil
 		GunEffects.case(
 			shown.at * CFrame.new(shown.eject),
 			Vector3.zero,
 			0.45 * shown.gun.library.scale,
-			Tracers.folder()
+			Tracers.folder(),
+			shown.gun.id
 		)
 	end
 	local reticle = shown.reticle
@@ -214,17 +228,22 @@ function AimViewController.isShown(): boolean
 end
 
 -- Vừa bắn một phát (CombatController gọi): súng giật, khóa nòng chạy, lửa đầu nòng, vỏ đạn.
-function AimViewController.shot()
+function AimViewController.shot(pumpInterval: number?)
 	local now = os.clock()
 	shot = if now - shotAt < 1.6 then shot + 1 else 1
 	shotAt = now
 	kick = 1
 	local shown = gunView
+	pump, shotRate = false, 1
 	if shown and shown.model.Parent then
+		local clip = shown.gun.library.clips.firePump
+		if pumpInterval and clip then
+			pump, shotRate = true, Timeline.fireRate(clip, pumpInterval)
+		end
 		GunEffects.flash(shown.at * CFrame.new(shown.muzzle), Tracers.folder())
 		-- Súng kéo khóa từng phát thì vỏ văng lúc đã hạ súng, GunAnimController vẽ.
 		if not Guns.keepsCase[shown.gun.id] and not Guns.cycle[shown.gun.id] then
-			casePending = now
+			casePending = now + (if pump then AudioConfig.pumpEject / shotRate else 0)
 		end
 	end
 end
@@ -236,6 +255,7 @@ function AimViewController:Start()
 	InputActions.bind("sight_mode", function(actionState: InputActions.State)
 		if actionState == "begin" and gunView and GunAimView.hasTwoStages(gunView.gun.loadout) then
 			farStage = not farStage
+			AudioController.gun("kit", "zoom", nil)
 		end
 	end)
 end

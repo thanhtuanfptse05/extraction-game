@@ -11,6 +11,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Kit = require(ReplicatedStorage.Shared.Config.Relief).kit
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
+local NpcTalk = require(ReplicatedStorage.Shared.Util.NpcTalk)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local Starter = require(ReplicatedStorage.Shared.Util.Starter)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
@@ -57,8 +58,11 @@ local function nearNpc(player: Player): boolean
 	end
 	for _, instance in CollectionService:GetTagged(NPC_TAG) do
 		local part = partOf(instance)
-		if part and (part.Position - root.Position).Magnitude <= RANGE + SLACK + part.Size.Magnitude / 2 then
-			return true
+		if part then
+			local reach = NpcTalk.reach(part:GetAttribute("TalkRange"), RANGE + SLACK)
+			if (part.Position - root.Position).Magnitude <= reach + part.Size.Magnitude / 2 then
+				return true
+			end
 		end
 	end
 	return false
@@ -149,7 +153,7 @@ local function addPrompt(instance: Instance)
 	prompt.KeyboardKeyCode = Enum.KeyCode.F
 	prompt.HoldDuration = 0
 	prompt.RequiresLineOfSight = false
-	prompt.MaxActivationDistance = RANGE
+	prompt.MaxActivationDistance = NpcTalk.range(part:GetAttribute("TalkRange"), RANGE)
 	prompt.Parent = part
 end
 

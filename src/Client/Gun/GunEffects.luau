@@ -3,8 +3,10 @@
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
 local GunEffects = {}
 
@@ -42,7 +44,7 @@ function GunEffects.flash(at: CFrame, folder: Instance)
 end
 
 -- `at`: cửa thoát vỏ, +X là bên phải súng. `length`: vỏ dài bao nhiêu stud.
-function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: Instance)
+function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: Instance, id: string)
 	local config = Guns.case
 	if live >= config.most then
 		return
@@ -59,6 +61,22 @@ function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: 
 	shell.Size = Vector3.new(length, length * 0.28, length * 0.28)
 	shell.CFrame = at * CFrame.Angles(0, math.rad(90), 0)
 	shell.Parent = folder
+	-- Khối trong map tắt CanTouch nên không có sự kiện Touched: mỗi khung dò đoạn vỏ vừa bay qua và ngay dưới nó.
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { folder }
+	params.RespectCanCollide = true
+	local last = at.Position
+	local watch: RBXScriptConnection
+	watch = RunService.Heartbeat:Connect(function()
+		local now = shell.Position
+		local result = workspace:Raycast(last, now - last - Vector3.yAxis * length, params)
+		last = now
+		if result and result.Instance.Anchored then
+			watch:Disconnect()
+			AudioController.casing(id, now, result.Material)
+		end
+	end)
 	shell.AssemblyLinearVelocity = velocity
 		+ at:VectorToWorldSpace(
 			Vector3.new(config.speed * random:NextNumber(0.8, 1.2), config.up * random:NextNumber(0.7, 1.2), 1.5)
@@ -67,6 +85,7 @@ function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: 
 		Vector3.new(random:NextNumber(-20, 20), random:NextNumber(-25, 25), random:NextNumber(-20, 20))
 	task.delay(config.seconds, function()
 		live -= 1
+		watch:Disconnect()
 		shell:Destroy()
 	end)
 end

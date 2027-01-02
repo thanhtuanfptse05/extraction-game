@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extraction Game · Giáp, mũ và camera</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--panel:#19212b;--border:#35414e;--fine:#acbacc;--lime:#cff478;--warm:#ffb797}
+body{margin:0;background:#10161e;color:#f3f6fc;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(1500px,96%);margin:auto;padding:22px 0}
+header,.tools,footer,.info,nav,.labels{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.tools,footer,.info,.labels{justify-content:space-between}
+header{padding-bottom:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.6vw,36px);font-weight:680;letter-spacing:-.7px}
+h2{font-size:21px}
+small{display:block;text-transform:uppercase;font-weight:700;color:var(--lime);letter-spacing:2px}
+#meta,footer,.count{color:var(--fine);font-variant-numeric:tabular-nums}
+button,a{color:inherit;font:inherit;font-size:14px;cursor:pointer}
+a{text-underline-offset:3px}
+button{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:7px 12px}
+button:hover{background:#293647}
+button[aria-pressed=true]{color:#111822;background:var(--lime);border-color:var(--lime);font-weight:600}
+:focus-visible{outline:3px solid #66bbff;outline-offset:3px}
+nav{padding-bottom:16px;border-bottom:1px solid var(--border)}
+.tools{padding:12px 0}
+.group{display:flex;flex-wrap:wrap;gap:5px}
+#frame{background:#141c26;border:1px solid var(--border);padding:12px;border-radius:9px}
+.info{padding:0 2px 7px}
+.labels{font-size:15px;font-weight:650}
+.labels span:first-child{color:var(--warm)}
+.labels span:last-child{color:var(--lime)}
+#images{--cut:50%;--scale:1;display:grid;position:relative;isolation:isolate;overflow:hidden;margin-top:7px;grid-template-columns:1fr}
+img{width:100%;height:auto;display:block;grid-area:1/1;transform:scale(var(--scale));transform-origin:var(--x,50%) var(--y,50%)}
+.cell{overflow:hidden;grid-area:1/1;aspect-ratio:1360/685}
+#older{z-index:1;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#knob{position:absolute;z-index:2;top:0;bottom:0;left:var(--cut);border-left:2px solid #fff;filter:drop-shadow(0 0 2px #0007)}
+#knob:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#f6f7fa;color:#151c24;border-radius:50%;font:bold 24px/36px Arial;text-align:center;width:36px;height:36px}
+input{position:absolute;opacity:0;z-index:3;cursor:ew-resize;left:-10px;top:0;width:calc(100% + 20px);height:100%;margin:0;touch-action:pan-y}
+#images:has(input:focus-visible){outline:2px solid #66bbff;outline-offset:2px}
+[data-mode=side] #images{grid-template-columns:1fr 1fr;gap:10px}
+[data-mode=side] .cell{grid-area:auto}
+[data-mode=side] #older{clip-path:none}
+[data-mode=side] .labels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+main:not([data-mode=split]) #knob,main:not([data-mode=split]) input,[data-mode=old] #newer,[data-mode=new] #older,[data-mode=old] .labels span:last-child,[data-mode=new] .labels span:first-child{display:none}
+[data-mode=old] #older{clip-path:none}
+#hint{margin-top:13px;font-size:16px}
+footer{border-top:1px solid var(--border);margin-top:16px;padding-top:12px;font-size:13px}
+footer div{display:flex;gap:16px}
+@media(max-width:700px){main{width:94%}button{padding:6px 8px}#frame{padding:7px}nav{gap:4px}.labels,#meta{font-size:13px}h2{font-size:17px}}
+body.print main{width:100%;padding:0}
+body.print #frame{border:none;border-radius:0;padding:28px}
+body.print .labels,body.print #images{gap:20px}
+body.print .labels{font-size:36px}
+body.print .info{padding:0 0 12px}
+body.print #meta,body.print h2{font-size:38px}
+</style>
+<main data-mode="split">
+<header><div><small>Extraction Game &nbsp; / &nbsp; Roblox Studio · Base</small><h1>Giáp, mũ và camera</h1></div>
+<div class="group"><button id="prev" aria-label="Góc trước">←</button><button id="next" aria-label="Góc sau">→</button></div></header>
+<nav aria-label="Chọn ảnh"></nav>
+<section class="tools">
+<div class="group">
+<button data-view="split">Kéo so</button><button data-view="side">Cạnh nhau</button>
+<button data-view="old">Trước</button><button data-view="new">Sau</button>
+</div>
+<span id="count" class="count"></span>
+<div class="group"><button id="zoom">Phóng 2×</button><button id="reset">Đặt lại</button></div>
+</section>
+<section id="frame">
+<div class="info"><h2 aria-live="polite"></h2><span id="meta"></span></div>
+<div class="labels"><span>Trước · QS14</span><span>Sau · QS15</span></div>
+<div id="images">
+<div class="cell" id="older"><img alt="Trước khi sửa"></div>
+<div class="cell" id="newer"><img alt="Sau khi sửa"></div>
+<div id="knob"></div><input type="range" min="0" max="1000" value="500" aria-label="Kéo để thay đổi phần ảnh trước và sau">
+</div>
+</section>
+<p id="hint"></p>
+<footer><span id="help"></span><div><a id="origA" target="_blank">Ảnh gốc trước</a><a id="origB" target="_blank">Ảnh gốc sau</a></div></footer>
+</main>
+<script>
+const scenes = [
+  ["front","Cận cảnh","Cấp 7 nặng · Mặt trước","Mức 03 · 29°","So mép trên của tấm ngực, khóa vuông trên mũ và cạnh vát ở hai vai. Phần giữa tấm ngực vẫn liền."],
+  ["low","Sau vai","Cấp 7 nặng · Góc thứ ba","Mức 03 · 65°","Quan sát viền tấm lưng và mép dưới vành mũ ở khoảng cách chơi 4 stud. Cạnh chéo mảnh vẫn có bậc ở mức thấp."],
+  ["wall","Sát tường","Cấp 7 nặng · Sát tường","Mức 03 · 65° · 0,85 stud","Một tấm chắn tạm phía sau người chơi ép camera lại gần. Ở bản mới, mũ và vai không còn phủ lên tâm ngắm."],
+  ["walllight","Sát tường nhẹ","Cấp 7 nhẹ · Sát tường","Mức 03 · 65° · 0,85 stud","Cùng phép thử với bản giáp nhẹ. Khi đứng sát vật cản, người chơi vẫn thấy được bàn và lối đi."],
+  ["out","Rời tường","Cấp 7 nặng · Rời tường","Mức 03 · 65° · 4 stud","Khi dỡ vật cản, nhân vật, mũ và hai tầng giáp vai hiện lại."],
+  ["aim","Qua thước ngắm","Cấp 7 nặng · Ngắm M4A1","Tự động · 54°","Khi ngắm ở góc thứ nhất, mũ và giáp của người mặc đã ẩn đúng ở cả hai bản."],
+  ["sand","Cấp 3","Cấp 3 nặng · Góc thứ ba","Mức 03 · 65°","So cạnh mũ màu cát, vai và các tấm bảo vệ lưng. Hai ảnh cùng khoảng cách 4 stud."],
+  ["steel","Cấp 6","Cấp 6 nặng · Góc thứ ba","Mức 03 · 65°","So phần sáng trên các tấm kim loại và đường cong mũ ở khoảng cách 4 stud."],
+  ["frontHQ","Cận cảnh 21","Cấp 7 nặng · Mặt trước","Mức 21 · 29°","Cùng góc cận cảnh trên nhân vật R15 trong Base ở mức đồ họa cao. So vùng giáp tiếp giáp với viền vàng."],
+  ["high","Sau vai 21","Cấp 7 nặng · Góc thứ ba","Mức 21 · 65°","Ở mức đồ họa cao, so vùng chuyển sáng tối trên vai và khóa lưng. Dùng ảnh gốc để xem đúng độ phân giải."]
+];
+const $=s=>document.querySelector(s), main=$('main'), img=$('#images'), range=$('input');
+const params=new URLSearchParams(location.search);
+let index=0,zoomed=false;
+function slide(){img.style.setProperty('--cut',range.value/10+'%');range.setAttribute('aria-valuetext',range.value/10+'% trước')}
+function focus(x,y){img.style.setProperty('--x',x+'%');img.style.setProperty('--y',y+'%')}
+function zoom(on){
+  zoomed=on;img.style.setProperty('--scale',on?2:1);
+  $('#zoom').setAttribute('aria-pressed',on);
+  $('#help').textContent=on?'Di chuột hoặc chạm vào vùng cần xem.':'Dùng phím ← → để đổi góc. Chọn Kéo so rồi kéo vạch trắng để đối chiếu.';
+  focus(50,50);
+}
+function reset(){range.value=500;slide();zoom(false)}
+function mode(m){
+  main.dataset.mode=m;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===m));
+}
+function show(n){
+  index=(n+scenes.length)%scenes.length;
+  const [k,name,title,meta,hint]=scenes[index];
+  $('h2').textContent=title;$('#meta').textContent=meta;$('#hint').textContent=hint;
+  $('#count').textContent=(index+1)+' / '+scenes.length;
+  $('#older img').src=$('#origA').href='before_'+k+'.jpg';
+  $('#newer img').src=$('#origB').href='after_'+k+'.jpg';
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  focus(50,50);
+}
+scenes.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s[1];b.onclick=()=>show(i);$('nav').append(b)});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>mode(b.dataset.view));
+$('#prev').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
+$('#zoom').onclick=()=>zoom(!zoomed);$('#reset').onclick=reset;
+range.oninput=slide;
+document.addEventListener('keydown',e=>{
+  if(e.target===range||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowLeft')show(index-1);
+  if(e.key==='ArrowRight')show(index+1);
+});
+function move(e){
+  if(!zoomed||e.buttons===1&&main.dataset.mode==='split')return;
+  const box=(e.target.closest('.cell')||img).getBoundingClientRect();
+  focus((e.clientX-box.left)/box.width*100,(e.clientY-box.top)/box.height*100);
+}
+img.addEventListener('pointermove',move);
+img.addEventListener('pointerdown',move);
+if(params.has('print'))document.body.classList.add('print');
+mode(params.has('print')?'side':'split');reset();
+show(Math.max(0,scenes.findIndex(s=>s[0]===params.get('pair'))));
+</script>
+</html>

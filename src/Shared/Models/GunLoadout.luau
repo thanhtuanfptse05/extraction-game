@@ -205,6 +205,35 @@ function GunLoadout.actual(parts: Parts, loadout: Loadout, name: string): string
 	return name
 end
 
+-- Vật rời mà `actual` không thấy trên khẩu: bản thứ hai của món đang lắp, chỉ hiện lúc rơi ra (băng AUG đã hết đạn).
+-- "dan_trong_rong" là bản hết đạn của "dan_trong"; đang lắp băng khác thì lấy bản hết đạn của băng đó, không có thì
+-- lấy chính băng đang lắp.
+function GunLoadout.spare(parts: Parts, loadout: Loadout, name: string): Placed?
+	for _, slotName in parts.order do
+		local original, current = parts.loadout[slotName], loadout[slotName]
+		local prefix = if original then `{slotName}_{original}` else nil
+		if prefix and current and string.sub(name, 1, #prefix + 1) == prefix .. "_" then
+			local own = `{slotName}_{current}`
+			local key = own .. string.sub(name, #prefix + 1)
+			local mesh = if parts.meshes[key] then key else own
+			local info = parts.meshes[mesh]
+			if info == nil then
+				return nil
+			end
+			return {
+				name = mesh,
+				mesh = info.copy or mesh,
+				shared = false,
+				at = parts.at[mesh],
+				scale = 1,
+				glass = info.glass == true,
+				info = info,
+			}
+		end
+	end
+	return nil
+end
+
 -- Đầu nòng: điểm trước nhất của nòng và món đầu nòng, trên trục nòng.
 function GunLoadout.muzzle(parts: Parts, placed: { Placed }): Vec3
 	local point = parts.points.MuzzlePoint

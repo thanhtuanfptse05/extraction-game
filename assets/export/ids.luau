@@ -1,5 +1,26 @@
 -- sinh boi tai_len.py; dung: "rbxassetid://" .. ID. Model vao thanh Package (Toolbox > Inventory > My Packages)
 return {
+	["balo/gear_backpack_bl1"] = 84518260420334, -- Model, duyet: Approved
+	["balo/gear_backpack_bl10"] = 93072432721483, -- Model, duyet: Approved
+	["balo/gear_backpack_bl11"] = 96363769708754, -- Model, duyet: Approved
+	["balo/gear_backpack_bl12"] = 130968363282613, -- Model, duyet: Approved
+	["balo/gear_backpack_bl13"] = 107855095656469, -- Model, duyet: Approved
+	["balo/gear_backpack_bl14"] = 114164383478149, -- Model, duyet: Approved
+	["balo/gear_backpack_bl15"] = 118925961249599, -- Model, duyet: Approved
+	["balo/gear_backpack_bl16"] = 91113210193558, -- Model, duyet: Approved
+	["balo/gear_backpack_bl17"] = 121444480034668, -- Model, duyet: Approved
+	["balo/gear_backpack_bl18"] = 127947186783164, -- Model, duyet: Approved
+	["balo/gear_backpack_bl19"] = 90721336619202, -- Model, duyet: Approved
+	["balo/gear_backpack_bl2"] = 125928150656913, -- Model, duyet: Approved
+	["balo/gear_backpack_bl20"] = 99978109807276, -- Model, duyet: Approved
+	["balo/gear_backpack_bl21"] = 94324579177968, -- Model, duyet: Approved
+	["balo/gear_backpack_bl3"] = 118515644413862, -- Model, duyet: Approved
+	["balo/gear_backpack_bl4"] = 86209470744123, -- Model, duyet: Approved
+	["balo/gear_backpack_bl5"] = 102075526401907, -- Model, duyet: Approved
+	["balo/gear_backpack_bl6"] = 86220863060324, -- Model, duyet: Approved
+	["balo/gear_backpack_bl7"] = 121037802295989, -- Model, duyet: Approved
+	["balo/gear_backpack_bl8"] = 114260648210134, -- Model, duyet: Approved
+	["balo/gear_backpack_bl9"] = 98713275812239, -- Model, duyet: Approved
 	["icons/ammo_mg"] = 95161628841661, -- Image, duyet: Approved
 	["icons/ammo_pistol"] = 139249025123207, -- Image, duyet: Approved
 	["icons/ammo_rifle"] = 139379389283421, -- Image, duyet: Approved

@@ -49,7 +49,11 @@ return function(t)
 				end
 			end
 			if #entry.pieces > 1 then
-				t.eq(entry.pieces[1].bodyPoint, "BodyFrontAttachment", `{entry.id}: mảnh đầu`)
+				local socket = if string.match(entry.id, "^gear_helmet_")
+					then "HatAttachment"
+					elseif string.match(entry.id, "^gear_backpack_") then "BodyBackAttachment"
+					else "BodyFrontAttachment"
+				t.eq(entry.pieces[1].bodyPoint, socket, `{entry.id}: mảnh đầu`)
 			end
 		end
 	end)
@@ -76,8 +80,18 @@ return function(t)
 			return
 		end
 		for _, entry in Catalog.list do
-			t.ok(fs.isFile(`assets/export/models/{entry.id}.fbx`), `{entry.id}: thiếu FBX`)
-			t.ok(fs.isFile(`assets/export/icons/{entry.id}.png`), `{entry.id}: thiếu icon`)
+			if entry.source and string.sub(entry.source, -4) == ".glb" then
+				local key = require("../src/Shared/Models/Icons").itemKey(entry.id)
+				t.ok(fs.isFile(entry.source), `{entry.id}: thiếu GLB`)
+				local pack = string.match(entry.id, "^gear_backpack_bl(%d+)$")
+				local icon = if pack
+					then string.format("balo/bl%02d", tonumber(pack) :: number)
+					else `giap-mu/quan-su-v2/{key}`
+				t.ok(fs.isFile(`assets/export/icons/{icon}.png`), `{entry.id}: thiếu icon`)
+			else
+				t.ok(fs.isFile(`assets/export/models/{entry.id}.fbx`), `{entry.id}: thiếu FBX`)
+				t.ok(fs.isFile(`assets/export/icons/{entry.id}.png`), `{entry.id}: thiếu icon`)
+			end
 		end
 	end)
 
@@ -124,6 +138,28 @@ return function(t)
 
 	t.test("model: tên MeshPart trong gói nạp về", function()
 		t.eq(Shape.meshName(Catalog.byId.wpn_rifle_sample, "Main"), "wpn_rifle_sample")
-		t.eq(Shape.meshName(Catalog.byId.gear_armor_t5, "Pauldron_L"), "gear_armor_t5_Pauldron_L")
+		t.eq(Shape.meshName(Catalog.byId.gear_armor_t5, "Than"), "Than")
+		t.eq(Shape.meshName(Catalog.byId.gear_armor_gt8, "VaiT"), "VaiT")
+		local shell = Catalog.byId.gear_helmet_t4
+		local visor = Shape.wornPoint(shell, shell.pieces[2], Catalog.centers[shell.id])
+		t.ok(visor and visor.piece == "Kinh" and close(visor.pos[3], 0.6764, 0.0002))
+	end)
+
+	t.test("model: 21 balo đã duyệt, hai mảnh Tui và Quai cùng gắn vào lưng (D-216)", function()
+		for index = 1, 21 do
+			local id = `gear_backpack_bl{index}`
+			local entry = Catalog.byId[id]
+			t.eq(Items.byId[id].model, id, "món dùng đúng model của mình")
+			t.eq(entry.pieces[1].name, "Tui")
+			t.eq(entry.pieces[2].name, "Quai")
+			-- Điểm gắn của hai mảnh là cùng một chỗ trên lưng.
+			local centers = Catalog.centers[id]
+			for axis = 1, 3 do
+				local bag = Shape.wornPoint(entry, entry.pieces[1], centers) :: any
+				local strap = Shape.wornPoint(entry, entry.pieces[2], centers) :: any
+				t.ok(close(bag.pos[axis] + centers.Tui[axis], strap.pos[axis] + centers.Quai[axis], 0.0002), id)
+			end
+			t.ok(centers.Tui[3] > centers.Quai[3], "túi ở sau lưng")
+		end
 	end)
 end

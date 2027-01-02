@@ -20,7 +20,8 @@ local Movement = {
 		pitchMax = 50,
 		-- Camera bị tường đẩy gần hơn số này thì nhân vật mờ dần. Camera chỉ cách 4 stud nên phải nhỏ hơn hẳn,
 		-- không thì chạm vật nhỏ nhất đã mờ (bản giao map, mục 6).
-		fadeBelow = 1.5,
+		fadeBelow = 1.82, -- TẠM QS15, bắt đầu chuyển khi tường ép camera
+		hideBelow = 1.32, -- TẠM QS15, ẩn hẳn trước khi camera chạm lớp vai trên
 	},
 
 	walkSpeed = 12,

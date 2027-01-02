@@ -16,6 +16,9 @@ local RunService = game:GetService("RunService")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local CombatMath = require(ReplicatedStorage.Shared.Util.CombatMath)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.Combat)
+local AudioConfig = require(ReplicatedStorage.Shared.Config.GunAudio)
+local Timeline = require(ReplicatedStorage.Shared.Util.GunAudioTimeline)
 local GunClip = require(ReplicatedStorage.Shared.Models.GunClip)
 local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
@@ -28,12 +31,14 @@ local Net = require(ReplicatedStorage.Shared.Util.Net)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
 local CameraController = require(script.Parent.CameraController)
+local AudioController = require(script.Parent.AudioController)
 local CombatController = require(script.Parent.CombatController)
 local CrouchController = require(script.Parent.CrouchController)
 local GunEffects = require(script.Parent.Parent.Gun.GunEffects)
 local GunMotion = require(script.Parent.Parent.Gun.GunMotion)
 local Classic = require(script.Parent.Parent.Gun.ClassicArms)
 local GunRig = require(script.Parent.Parent.Gun.GunRig)
+local InspectHold = require(script.Parent.Parent.Gun.InspectHold)
 local MovementController = require(script.Parent.MovementController)
 local Tracers = require(script.Parent.Parent.UI.Tracers)
 local UIState = require(script.Parent.Parent.UI.UIState)
@@ -51,6 +56,7 @@ type Layer = {
 	last: GunRig.Poses?,
 }
 type Action = {
+	audio: Timeline.Plan,
 	kind: string, -- "reload" | "draw" | "roll" | "mode" | "dry" | "inspect"
 	name: string,
 	clip: GunClip.Clip,
@@ -58,7 +64,16 @@ type Action = {
 	rate: number,
 	spin: number, -- lăn sang ngang: cả người xoay về hướng lăn
 }
-type Fire = { shot: number, at: number, rate: number, cased: boolean, pitch: number, stopped: number? }
+type Fire = {
+	shot: number,
+	at: number,
+	rate: number,
+	cased: boolean,
+	pitch: number,
+	stopped: number?,
+	pump: boolean,
+	audio: Timeline.Plan?,
+}
 type State = {
 	player: Player,
 	character: Model,
@@ -67,6 +82,9 @@ type State = {
 	gun: GunMotion.Gun,
 	model: Model,
 	grip: Motor6D,
+	partsChanged: boolean,
+	partAdded: RBXScriptConnection?,
+	partRemoved: RBXScriptConnection?,
 	muzzle: Attachment?,
 	eject: Attachment?,
 	weapon: Types.GunDef?,
@@ -81,7 +99,14 @@ type State = {
 	observedInspect: number?,
 	rollMark: any,
 	reloadMark: any,
+	hold: number, -- 0 đến 1: đang chuyển sang dáng khoe súng (chỉ với người khác)
+	carry: GunMotion.Carry?,
+	rear: { Vector3 }?, -- góc phần sau súng, tính một lần cho mỗi bộ mảnh
 	spinSince: number?, -- nòng quay (M134) bắt đầu lấy đà lúc nào
+	motor: Sound?,
+	motorPhase: string?,
+	aiming: boolean?,
+	contacts: { [Sound]: { plan: Timeline.Plan, at: number } },
 }
 
 local states: { [Player]: State } = {}
@@ -91,6 +116,8 @@ local arms: Hands.State? = nil
 local rightContact = CFrame.identity
 local leftContact = CFrame.identity
 local hiddenParts: { [BasePart]: number } = {}
+local addedDuringInspect: RBXScriptConnection?
+local removedDuringInspect: RBXScriptConnection?
 
 local bodies: { [GunClip.Clip]: { [string]: GunClip.Track } } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -154,6 +181,14 @@ local function attachmentOf(model: Model, name: string): Attachment?
 end
 
 local function restoreHidden()
+	if addedDuringInspect then
+		addedDuringInspect:Disconnect()
+		addedDuringInspect = nil
+	end
+	if removedDuringInspect then
+		removedDuringInspect:Disconnect()
+		removedDuringInspect = nil
+	end
 	for part, value in hiddenParts do
 		if part.Parent then
 			part.LocalTransparencyModifier = value
@@ -184,6 +219,61 @@ local function stopInspect()
 	end
 end
 
+local function source(state: State): Vector3?
+	return if state.player == Players.LocalPlayer then nil else state.rig.root.Position
+end
+
+-- Tiếng cơ khí có thể bắt đầu trước lúc chốt chạm. Hủy cả phần lấy đà nếu đổi động tác.
+local function cancelPending(state: State, now: number, all: boolean)
+	for sound, contact in state.contacts do
+		local current = (state.action and state.action.audio == contact.plan)
+			or (state.fire and state.fire.audio == contact.plan)
+		if all or not current then
+			AudioController.stop(sound)
+			state.contacts[sound] = nil
+		elseif now >= contact.at or sound.Parent == nil then
+			state.contacts[sound] = nil
+		end
+	end
+end
+
+local function advance(state: State, plan: Timeline.Plan, elapsed: number, dt: number)
+	if plan.next > #plan.events then
+		return
+	end
+	Timeline.advance(plan, elapsed, function(key, skip, remaining)
+		local sound = AudioController.gun(state.gun.id, key, source(state), { skip = skip })
+		if sound and remaining > 0 then
+			state.contacts[sound] = { plan = plan, at = os.clock() + remaining }
+		end
+	end, dt)
+end
+
+local function spinSound(state: State, spinning: boolean)
+	local fire = state.fire
+	local phase = if fire and not fire.stopped then "hold" elseif spinning and not fire then "start" else nil
+	if phase == state.motorPhase then
+		local sound = state.motor
+		if sound and sound.Parent and sound.Parent:IsA("Attachment") then
+			sound.Parent.WorldPosition = state.rig.root.Position
+		end
+		return
+	end
+	AudioController.stop(state.motor)
+	local old = state.motorPhase
+	state.motorPhase = phase
+	if phase == "hold" then
+		state.motor = AudioController.gun(state.gun.id, phase, source(state), { loop = true })
+	elseif phase == "start" then
+		local seconds = if state.weapon then state.weapon.spinUpTime or 1 else 1
+		state.motor = AudioController.gun(state.gun.id, phase, source(state), { speed = 1 / math.max(0.05, seconds) })
+	elseif old == "start" then
+		state.motor = AudioController.gun(state.gun.id, "cancel", source(state), { skip = AudioConfig.spinCancel })
+	else
+		state.motor = AudioController.gun(state.gun.id, "stop", source(state))
+	end
+end
+
 local function drop(player: Player)
 	local state = states[player]
 	if state == nil then
@@ -193,6 +283,22 @@ local function drop(player: Player)
 		stopInspect()
 	end
 	states[player] = nil
+	cancelPending(state, os.clock(), true)
+	AudioController.stop(state.motor)
+	if
+		state.character.Parent
+		and state.humanoid.Health > 0
+		and player.Character == state.character
+		and player.Parent
+	then
+		AudioController.gun("kit", "stow", source(state))
+	end
+	if state.partAdded then
+		state.partAdded:Disconnect()
+	end
+	if state.partRemoved then
+		state.partRemoved:Disconnect()
+	end
 	CrouchController.setDriven(player, false)
 	GunMotion.destroy(state.gun)
 	if state.character.Parent then
@@ -211,12 +317,22 @@ local function play(state: State, kind: string, name: string, seconds: number?, 
 		return false
 	end
 	local length = GunClip.seconds(clip)
+	local rate = if seconds and seconds > 0.05 then length / seconds else 1
+	local count, interval = nil :: number?, nil :: number?
+	local weapon = state.weapon
+	if kind == "reload" and weapon and weapon.reloadPerShell and seconds then
+		local mul = state.character:GetAttribute(Attributes.BuffReloadMul)
+		local buff = if type(mul) == "number" and mul > 0 then mul else 1
+		interval = weapon.reloadTime
+		count = math.max(1, math.round((seconds / buff - CombatConfig.shellReloadOpen) / weapon.reloadTime))
+	end
 	state.action = {
+		audio = Timeline.action(state.gun.id, kind, clip, rate, count, CombatConfig.shellReloadOpen, interval),
 		kind = kind,
 		name = name,
 		clip = clip,
 		started = os.clock(),
-		rate = if seconds and seconds > 0.05 then length / seconds else 1,
+		rate = rate,
 		spin = spin or 0,
 	}
 	return true
@@ -255,6 +371,7 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		gun = gun,
 		model = model,
 		grip = grip,
+		partsChanged = false,
 		muzzle = attachmentOf(model, "Muzzle"),
 		eject = attachmentOf(model, "Eject"),
 		weapon = weapon,
@@ -268,8 +385,21 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		fire = nil,
 		rollMark = if player == Players.LocalPlayer then false else character:GetAttribute(Attributes.RollUntil),
 		reloadMark = nil,
+		hold = 0,
+		carry = nil,
+		rear = nil,
 		spinSince = nil,
+		contacts = {},
 	}
+	-- Coalesce a whole replication batch. Refresh before animating or framing
+	-- the weapon, without scanning its hierarchy every frame.
+	local function invalidate(item: Instance)
+		if item:IsA("BasePart") or item.Name == "GunPart" or item:IsA("Attachment") then
+			state.partsChanged = true
+		end
+	end
+	state.partAdded = model.DescendantAdded:Connect(invalidate)
+	state.partRemoved = model.DescendantRemoving:Connect(invalidate)
 	states[player] = state
 	CrouchController.setDriven(player, not rig.classic)
 	-- Cả lần cất món cũ và cầm súng lên (WeaponService), để tay giơ xong đúng lúc bắn được.
@@ -299,7 +429,7 @@ local function find(player: Player): (Model?, Humanoid?, Model?)
 end
 
 -- Một phát vừa nổ. `direction` để người khác thấy súng chỉ đúng hướng ngẩng, cúi.
-local function onShot(player: Player, direction: Vector3?)
+local function onShot(player: Player, direction: Vector3?, pumpMode: boolean)
 	local state = states[player]
 	if state == nil then
 		return
@@ -309,7 +439,9 @@ local function onShot(player: Player, direction: Vector3?)
 	elseif state.action and state.action.kind == "inspect" then
 		state.action = nil
 	end
-	local clip = state.gun.library.clips.fire
+	local clips = state.gun.library.clips
+	local pump = pumpMode and clips.firePump ~= nil
+	local clip = if pump then clips.firePump else clips.fire
 	local now = os.clock()
 	local fire = state.fire
 	local shot = 1
@@ -318,12 +450,14 @@ local function onShot(player: Player, direction: Vector3?)
 	end
 	-- Khẩu phải kéo khóa mỗi phát: súng bắn nhanh hơn đoạn dựng thì chạy nhanh lên cho kịp.
 	local rate = 1
-	local at, following = GunClip.shotFrame(clip, shot)
-	if Guns.cycle[state.gun.id] and following and state.weapon then
-		rate = math.max(1, (following - at) / GunClip.FPS / CombatMath.fireInterval(state.weapon.rpm))
+	if (Guns.cycle[state.gun.id] or pump) and state.weapon then
+		local rpm = if pump then CombatMath.rpmOf(state.weapon, "pump") else state.weapon.rpm
+		rate = Timeline.fireRate(clip, CombatMath.fireInterval(rpm))
 	end
 	local pitch = if direction then math.asin(math.clamp(direction.Unit.Y, -1, 1)) else 0
-	state.fire = { shot = shot, at = now, rate = rate, cased = false, pitch = pitch, stopped = nil }
+	local cycle = if pump or Guns.cycle[state.gun.id] then Timeline.cycle(state.gun.id, rate) else nil
+	state.fire =
+		{ shot = shot, at = now, rate = rate, cased = false, pitch = pitch, stopped = nil, pump = pump, audio = cycle }
 	if state.action and state.action.kind ~= "roll" then
 		state.action = nil
 	end
@@ -441,22 +575,33 @@ local function hideForInspect(state: State)
 	-- Keep the same camera arms for every rig.
 	local view = Instance.new("Model")
 	view.Name = "GunInspectArms"
-	local fitted = Hands.new(state.character, view)
+	local fitted = Hands.new(state.character, view, true)
 	if fitted and fitted.right and fitted.left then
 		arms = fitted
 		replica = view
 	else
 		view:Destroy()
 	end
-	for _, item in state.character:GetDescendants() do
-		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) then
-			continue
+	-- Equipment and accessories can finish loading or change during the clip.
+	local function hide(item: Instance)
+		if not item:IsA("BasePart") or item:IsDescendantOf(state.model) or hiddenParts[item] ~= nil then
+			return
 		end
 		local isArm = item.Parent == state.character and (item.Name:match("Arm$") or item.Name:match("Hand$"))
 		if arms or not isArm then
 			hiddenParts[item] = item.LocalTransparencyModifier
 			item.LocalTransparencyModifier = 1
 		end
+	end
+	addedDuringInspect = state.character.DescendantAdded:Connect(hide)
+	removedDuringInspect = state.character.DescendantRemoving:Connect(function(item)
+		if item:IsA("BasePart") and hiddenParts[item] ~= nil then
+			item.LocalTransparencyModifier = hiddenParts[item]
+			hiddenParts[item] = nil
+		end
+	end)
+	for _, item in state.character:GetDescendants() do
+		hide(item)
 	end
 end
 
@@ -598,7 +743,7 @@ local function shellAt(state: State, fire: Fire, now: number)
 	if fire.cased or Guns.keepsCase[state.gun.id] then
 		return
 	end
-	local delay = (Guns.cycle[state.gun.id] or 0) / fire.rate
+	local delay = (if fire.pump then AudioConfig.pumpEject else Guns.cycle[state.gun.id] or 0) / fire.rate
 	if now - fire.at < delay then
 		return
 	end
@@ -609,7 +754,8 @@ local function shellAt(state: State, fire: Fire, now: number)
 			eject.WorldCFrame,
 			state.rig.root.AssemblyLinearVelocity,
 			0.45 * state.gun.library.scale,
-			Tracers.folder()
+			Tracers.folder(),
+			state.gun.id
 		)
 	end
 end
@@ -623,14 +769,55 @@ end
 
 -- HR and HL describe palm origins. A block hand ends at its contact point.
 -- Ease out of the attachment when the clip deliberately takes a hand away.
-local function contact(frame: CFrame, main: BasePart?, name: string): CFrame
+-- Also returns how close the hand is to that point (0 to 1).
+local function contact(frame: CFrame, main: BasePart?, name: string): (CFrame, number)
 	local point = main and main:FindFirstChild(name)
 	if not point or not point:IsA("Attachment") then
-		return frame
+		return frame, 0
 	end
 	local delta = point.Position - frame.Position
-	local weight = math.clamp((1.05 - delta.Magnitude) / 0.43, 0, 1)
-	return frame + delta * (weight * weight * (3 - 2 * weight))
+	local near = math.clamp((1.05 - delta.Magnitude) / 0.43, 0, 1)
+	local weight = near * near * (3 - 2 * near)
+	return frame + delta * weight, weight
+end
+
+-- Dáng khoe súng của người khác: chuyển dần vào và ra, bị ngắt thì về nhanh.
+local HOLD_EASE, HOLD_CUT = 0.3, 0.1
+local CHEST_GAP = 0.3 -- chừa cho tấm giáp ngực
+local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: number): InspectHold.Contacts?
+	local action = state.action
+	if action and action.kind == "inspect" then
+		state.hold = math.min(1, state.hold + dt / HOLD_EASE)
+	else
+		local busy = action ~= nil or state.fire ~= nil or state.character:GetAttribute(Attributes.Aiming) == true
+		state.hold = math.max(0, state.hold - dt / (if busy then HOLD_CUT else HOLD_EASE))
+	end
+	local main = state.grip.Part1
+	if state.hold <= 0 or not main then
+		return nil
+	end
+	local right = contact(GunModels.poseCFrame(upper.HR, 1), main, "Grip")
+	local left, support = contact(GunModels.poseCFrame(upper.HL, 1), main, "Support")
+	local magazine
+	left, magazine = GunMotion.magazineHold(state.gun, left, frame)
+	local grip, rest = main:FindFirstChild("Grip"), main:FindFirstChild("Support")
+	local hold = if grip and grip:IsA("Attachment") then grip.Position else right.Position
+	local rear = state.rear or GunMotion.rearCorners(state.gun, hold)
+	state.rear = rear
+	local torso = state.character:FindFirstChild("UpperTorso") or state.character:FindFirstChild("Torso")
+	return {
+		rear = rear,
+		front = -(if torso and torso:IsA("BasePart") then torso.Size.Z / 2 else 0.5) - CHEST_GAP,
+		weight = state.hold * state.hold * (3 - 2 * state.hold),
+		right = right.Position,
+		grip = hold,
+		left = left.Position,
+		support = support,
+		magazine = magazine,
+		long = grip ~= nil and rest ~= nil and grip:IsA("Attachment") and rest:IsA("Attachment") and (
+			grip.Position - rest.Position
+		).Magnitude > 0.7,
+	}
 end
 
 local function update(player: Player, dt: number)
@@ -653,6 +840,13 @@ local function update(player: Player, dt: number)
 	if active == nil then
 		return
 	end
+	if active.partsChanged then
+		active.gun.pieces = GunMotion.collectPieces(model)
+		active.rear = nil
+		active.muzzle = attachmentOf(model, "Muzzle")
+		active.eject = attachmentOf(model, "Eject")
+		active.partsChanged = false
+	end
 	local now = os.clock()
 	local mine = player == Players.LocalPlayer
 	local clips = active.gun.library.clips
@@ -663,6 +857,12 @@ local function update(player: Player, dt: number)
 		then MovementController.isCrouching()
 		else character:GetAttribute(Attributes.Crouching) == true
 	local aiming = if mine then CombatController.isAiming() else character:GetAttribute(Attributes.Aiming) == true
+	if active.aiming ~= aiming then
+		if aiming or active.aiming ~= nil then
+			AudioController.gun("kit", if aiming then "aim" else "lower", source(active))
+		end
+		active.aiming = aiming
+	end
 	local velocity = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
 	local speed = math.sqrt(velocity.X ^ 2 + velocity.Z ^ 2)
 	local moving = speed > Guns.walkFrom
@@ -736,8 +936,11 @@ local function update(player: Player, dt: number)
 
 	local action = active.action
 	local actionFrame = 0
+	cancelPending(active, now, false)
 	if action then
-		actionFrame = (now - action.started) * action.rate * GunClip.FPS
+		local elapsed = math.max(0, now - action.started)
+		actionFrame = Timeline.frame(action.audio, elapsed, elapsed * action.rate * GunClip.FPS)
+		advance(active, action.audio, elapsed, dt)
 		if actionFrame >= action.clip.n - 1 then
 			if action.kind == "inspect" and mine then
 				stopInspect()
@@ -808,7 +1011,10 @@ local function update(player: Player, dt: number)
 	end
 	if fire then
 		local elapsed = (now - fire.at) * fire.rate
-		local clip = clips.fire
+		local clip = if fire.pump then clips.firePump else clips.fire
+		if fire.audio then
+			advance(active, fire.audio, now - fire.at, dt)
+		end
 		if Guns.spin[active.gun.id] then
 			local frame = fireSpin(active, clip, fire, now)
 			if frame then
@@ -818,11 +1024,11 @@ local function update(player: Player, dt: number)
 				active.fire = nil
 			end
 		else
-			local aimed = aiming and clips.fireAim ~= nil
+			local aimed = aiming and not fire.pump and clips.fireAim ~= nil
 			local body = if aimed then clips.fireAim else clip
 			local frame = GunClip.fireFrame(body, fire.shot, elapsed)
 			partClip, partFrame = clip, GunClip.actionFrame(clip, fire.shot, elapsed)
-			local over = frame >= body.n - 1 or (running and now - fire.at > Guns.fireHoldRunning)
+			local over = frame >= body.n - 1 or (running and not fire.audio and now - fire.at > Guns.fireHoldRunning)
 			if over then
 				active.fire = nil
 				partClip = nil
@@ -831,6 +1037,9 @@ local function update(player: Player, dt: number)
 			end
 		end
 		shellAt(active, fire, now)
+	end
+	if Guns.spin[active.gun.id] then
+		spinSound(active, active.spinSince ~= nil)
 	end
 	local lowerKey, lowerClip, lowerFrame, spin = name, moveClip, moveFrame, 0
 	if action then
@@ -863,24 +1072,40 @@ local function update(player: Player, dt: number)
 		rightContact = contact(GunModels.poseCFrame(upper.HR, 1), active.grip.Part1, "Grip")
 		leftContact = contact(GunModels.poseCFrame(upper.HL, 1), active.grip.Part1, "Support")
 	end
+	local hold = if mine then nil else holdOf(active, upper, partFrame, dt)
+	local tip: Vector3?
 	if active.rig.classic then
-		Classic.weapon(active.rig, upper, active.pitch, active.grip)
+		tip = Classic.weapon(active.rig, upper, active.pitch, active.grip, hold)
 	else
-		GunRig.apply(active.rig, lower, upper, {
+		tip = GunRig.apply(active.rig, lower, upper, {
 			pitch = active.pitch,
 			inspecting = action ~= nil and action.kind == "inspect",
+			hold = hold,
 			lift = lift,
 			turn = if spin ~= 0 or lowerKey == "roll" or lowerKey == "rollBack" then 0 else active.turn,
 			spin = spin,
 		}, active.grip)
 	end
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local hand = character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")
+	active.carry = if tip
+			and hold
+			and torso
+			and torso:IsA("BasePart")
+		then {
+			torso = torso,
+			tip = tip,
+			weight = hold.magazine * hold.weight,
+			thick = if hand and hand:IsA("BasePart") then hand.Size.Z / 2 else 0.5,
+		}
+		else nil
 	GunMotion.apply(
 		active.gun,
 		partClip,
 		partFrame,
 		root.CFrame * CFrame.new(0, lift, 0),
 		Tracers.folder(),
-		action ~= nil and action.kind == "inspect"
+		action ~= nil and (action.kind == "inspect" or active.upper.from ~= nil)
 	)
 	if mine and inspecting and arms then
 		leftContact = GunMotion.magazineContact(active.gun, leftContact, partFrame)
@@ -890,13 +1115,14 @@ end
 function GunAnimController:Start()
 	RunService:BindToRenderStep("GunInspectArms", Enum.RenderPriority.Camera.Value + 4, function()
 		for player, other in states do
-			if
-				player ~= Players.LocalPlayer
-				and other.action
-				and other.action.kind == "inspect"
-				and other.grip.Part1
-			then
-				GunMotion.alignInspect(other.gun, other.grip.Part1)
+			local action, main = other.action, other.grip.Part1
+			if action and main then
+				if action.kind ~= "inspect" then
+					-- Súng còn đang chuyển sang dáng của đoạn mới: vật rời đi theo súng, không theo chỗ cuối của dáng.
+					GunMotion.alignInspect(other.gun, main)
+				elseif player ~= Players.LocalPlayer then
+					GunMotion.alignInspect(other.gun, main, other.carry)
+				end
 			end
 		end
 		local view, fit = replica, arms
@@ -914,6 +1140,10 @@ function GunAnimController:Start()
 				part.LocalTransparencyModifier = 1
 			end
 		end
+		-- Lưng sát tường thì camera làm mờ cả nhân vật, kể cả súng; lúc khoe chỉ còn súng và hai tay nên luôn vẽ rõ.
+		for _, piece in state.gun.pieces do
+			piece.part.LocalTransparencyModifier = 0
+		end
 		Hands.weapon(fit, camera.CFrame, main.CFrame, rightContact, leftContact)
 		view.Parent = camera
 	end)
@@ -923,28 +1153,52 @@ function GunAnimController:Start()
 	end)
 	LiveGuns.onChanged(refreshWeapons)
 	CombatController.onShoot(function(direction: Vector3)
-		onShot(Players.LocalPlayer :: Player, direction)
+		onShot(Players.LocalPlayer :: Player, direction, CombatController.state().fireMode == "pump")
 	end)
 	CombatController.onDry(function()
 		local state = states[Players.LocalPlayer :: Player]
 		if state and state.action == nil then
 			play(state, "dry", "dry")
+		elseif not state then
+			local item = CombatController.state().item
+			if item and Guns.byItem[item] then
+				AudioController.gun(Guns.byItem[item], "dry", nil)
+			end
 		end
 	end)
-	Net.event("ShotFired").OnClientEvent:Connect(function(shooter: any, _: any, direction: any)
-		local player = if typeof(shooter) == "Instance" and shooter:IsA("Model")
-			then Players:GetPlayerFromCharacter(shooter)
-			else nil
-		if player and player ~= Players.LocalPlayer then
-			onShot(player, if typeof(direction) == "Vector3" then direction else nil)
-		end
-	end)
+	Net.event("ShotFired").OnClientEvent
+		:Connect(function(shooter: any, _: any, direction: any, _speed: any, _range: any, audio: any)
+			if audio == false then
+				return
+			end
+			local player = if typeof(shooter) == "Instance" and shooter:IsA("Model")
+				then Players:GetPlayerFromCharacter(shooter)
+				else nil
+			if player and player ~= Players.LocalPlayer then
+				onShot(
+					player,
+					if typeof(direction) == "Vector3" then direction else nil,
+					type(audio) == "table" and audio.pump == true
+				)
+			end
+		end)
 	local mode: string? = nil
+	local item, slot = nil :: string?, nil :: string?
 	CombatController.onState(function(incoming)
 		local state = states[Players.LocalPlayer :: Player]
-		if state and mode and incoming.fireMode and incoming.fireMode ~= mode and state.action == nil then
-			play(state, "mode", "mode")
+		if
+			state
+			and item == incoming.item
+			and slot == incoming.slot
+			and mode
+			and incoming.fireMode
+			and incoming.fireMode ~= mode
+		then
+			if state.action or not play(state, "mode", "mode") then
+				AudioController.gun(state.gun.id, "selector", nil)
+			end
 		end
+		item, slot = incoming.item, incoming.slot
 		mode = incoming.fireMode
 	end)
 	InputActions.bind("inspect", function(actionState: InputActions.State)
