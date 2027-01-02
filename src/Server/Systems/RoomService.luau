@@ -39,6 +39,7 @@ local RoomUpgrade = require(ReplicatedStorage.Shared.Systems.RoomUpgrade)
 local Stash = require(ReplicatedStorage.Shared.Systems.Stash)
 local Types = require(ReplicatedStorage.Shared.Contracts.Types)
 
+local Events = require(script.Parent.Parent.Core.Events)
 local StationHost = require(script.Parent.Parent.Core.StationHost)
 local DataService = require(script.Parent.Parent.Core.DataService)
 local HealthService = require(script.Parent.Parent.Core.HealthService)
@@ -72,6 +73,20 @@ type Built = {
 }
 
 local session = RoomSession.new()
+
+-- Báo ra bus các lần đổi chỗ đứng vừa ghi trong phiên (RoomSession.places): từ sảnh vào phòng, ra sảnh, sang phòng khác.
+local function announceMoves()
+	for _, move in RoomSession.takeMoves(session) do
+		Events.emit("StateChanged", {
+			machine = RoomSession.places.name,
+			subject = Players:GetPlayerByUserId(move.userId) or move.userId,
+			from = move.from,
+			to = move.to,
+			at = os.clock(),
+			owner = move.owner,
+		})
+	end
+end
 local built: { [number]: Built } = {}
 local friendPairs: { [string]: boolean } = {}
 local panelOpen: { [Player]: boolean } = {}
@@ -530,6 +545,7 @@ local function check()
 			if now == 0 then
 				RoomSession.exit(session, player.UserId)
 			end
+			announceMoves()
 			if now ~= 0 then
 				standingIn[player] = now
 			else
@@ -651,6 +667,7 @@ local function onLeave(player: Player)
 	standUp(player)
 	standingIn[player] = nil
 	local guests = RoomSession.leave(session, player.UserId)
+	announceMoves()
 	for _, guest in guests do
 		local other = playerOf(guest)
 		if other then
@@ -807,6 +824,7 @@ function RoomService:Start()
 			return
 		end
 		local removed, sendBack = RoomSession.uninvite(session, player.UserId, target :: number, isFriend)
+		announceMoves()
 		if sendBack then
 			local guest = playerOf(target :: number)
 			if guest then

@@ -63,6 +63,10 @@ Một PR, sáu commit theo thứ tự dưới đây, mỗi commit qua đủ lệ
 
 Mũi tên lấy đúng theo cách game đang chạy, không thêm không bớt. Mỗi nơi đổi qua `Fsm.change` và phát `StateChanged` như bốn máy đã làm ở đợt 5. Test cho từng mũi tên có và một mũi tên không có của mỗi máy.
 
+**Đã làm (02/01/2027).** Bốn bảng và nơi đổi như bảng trên, thêm 5 bài test (so đủ danh sách mũi tên của từng bảng, và sổ ghi lần đổi chỗ đứng của phòng riêng). Hai điểm khác bảng trên:
+- Trận PvP có thêm trạng thái `idle` (server trận chưa có trận PvP, hoặc ván vừa khép lại), vì `running` và `ended` không tả được lúc đó.
+- Với hàng chờ PvP và trận PvP, bảng mũi tên đi kèm các biến đã có (`launching`, hàng chờ, `pvpEndsAt`) chứ chưa thay chúng: lần chuyển không có mũi tên thì ghi cảnh báo vào log, các biến cũ vẫn chạy như trước. Với bàn trao đổi, đếm ngược chỉ bắt đầu khi bảng cho phép. Với phòng riêng, hàm `place` là nơi duy nhất ghi ai đứng trong phòng nào.
+
 ### D. Server soát tốc độ chạy và thể lực khi chạy nhanh
 
 1. Luật thuần mới `Shared/Systems/MoveGuard` và service `Server/Systems/MoveGuardService` (lớp Hệ thống: tháo ra thì game vẫn chạy).

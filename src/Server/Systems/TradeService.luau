@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attributes = require(ReplicatedStorage.Shared.Contracts.Attributes)
 local Config = require(ReplicatedStorage.Shared.Config.Trade)
+local Fsm = require(ReplicatedStorage.Shared.Core.Fsm)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Net = require(ReplicatedStorage.Shared.Util.Net)
 local NpcTalk = require(ReplicatedStorage.Shared.Systems.NpcTalk)
@@ -24,6 +25,7 @@ local TradeSeats = require(ReplicatedStorage.Shared.Systems.TradeSeats)
 local ActionService = require(script.Parent.Parent.Core.ActionService)
 local ContainerService = require(script.Parent.Parent.Core.ContainerService)
 local DataService = require(script.Parent.Parent.Core.DataService)
+local Events = require(script.Parent.Parent.Core.Events)
 local InventoryService = require(script.Parent.Parent.Core.InventoryService)
 local StandUp = require(script.Parent.Parent.Core.StandUp)
 local TransactionService = require(script.Parent.Parent.Core.TransactionService)
@@ -36,6 +38,7 @@ type Session = {
 	sideB: Trade.Side,
 	countdownEnds: number?,
 	token: number,
+	phase: string, -- giai đoạn của phiên, theo bảng mũi tên Trade.phases
 }
 
 -- Một người đang ngồi. `back`: chỗ đứng trước khi ngồi, đứng dậy thì về đó.
@@ -200,10 +203,28 @@ local function restoreSide(player: Player, side: Trade.Side)
 	end
 end
 
+-- Đổi giai đoạn của phiên theo bảng mũi tên (Shared/Systems/Trade.phases), rồi phát `StateChanged`.
+local function setPhase(session: Session, to: string): boolean
+	local change, reason = Fsm.change(Trade.phases, session.phase, to, os.clock())
+	if change == nil then
+		Log.warn(`TradeService: {reason}`)
+		return false
+	end
+	session.phase = to
+	Events.emit(
+		"StateChanged",
+		{ machine = change.machine, subject = session.table, from = change.from, to = change.to, at = change.at }
+	)
+	return true
+end
+
 -- Đóng phiên và trả đồ cho cả hai bên. Không đụng tới việc ngồi.
 local function closeSession(session: Session)
 	session.token += 1
 	session.countdownEnds = nil
+	if session.phase ~= "done" and session.phase ~= "closed" then
+		setPhase(session, "closed")
+	end
 	if sessions[session.table] == session then
 		sessions[session.table] = nil
 	end
@@ -255,6 +276,7 @@ local function openSession(tableIndex: number)
 		sideB = sideB,
 		countdownEnds = nil,
 		token = 0,
+		phase = Trade.phases.initial,
 	}
 	sessions[tableIndex] = session
 	broadcast(session)
@@ -386,6 +408,7 @@ local function completeSession(session: Session, token: number)
 	end
 	InventoryService.changed(pA)
 	InventoryService.changed(pB)
+	setPhase(session, "done")
 	closeSession(session) -- khay đã rỗng, chỉ để đóng phiên
 	notice(pA, "trade.notice.done")
 	notice(pB, "trade.notice.done")
@@ -393,6 +416,9 @@ local function completeSession(session: Session, token: number)
 end
 
 local function startCountdown(session: Session)
+	if not setPhase(session, "countdown") then
+		return
+	end
 	session.token += 1
 	local token = session.token
 	session.countdownEnds = os.clock() + Config.countdownSeconds
@@ -416,6 +442,7 @@ local function stopCountdown(session: Session)
 	if session.countdownEnds ~= nil then
 		session.token += 1
 		session.countdownEnds = nil
+		setPhase(session, "editing")
 	end
 end
 

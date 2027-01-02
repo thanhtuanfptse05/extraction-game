@@ -5,6 +5,7 @@
 --   * Đi một mình và tổ đội nhiều người chung hàng chờ.
 --   * Mở trận ngay khi đủ số tổ đội của map HOẶC tổ đội chờ lâu nhất hết `waitSeconds` (kể cả chỉ 1 tổ đội).
 
+local Fsm = require("../Core/Fsm")
 local Types = require("../Contracts/Types")
 
 export type Entry = {
@@ -31,6 +32,18 @@ export type State = {
 }
 
 local PvpQueue = {}
+
+-- Một tổ đội với hàng chờ PvP (docs/kien-truc.md mục 3.4): chưa xếp hàng; đang chờ ghép; đã ghép và đang được đưa
+-- vào trận. Đưa xong hay không đưa được đều về lại từ đầu.
+PvpQueue.phases = Fsm.define({
+	name = "PvpQueue",
+	initial = "idle",
+	transitions = {
+		idle = { "queued" },
+		queued = { "idle", "launching" },
+		launching = { "idle" },
+	},
+})
 
 function PvpQueue.new(): State
 	return {

@@ -94,11 +94,14 @@ Kiểu của bảng thông số mà luật đọc nằm ở `Contracts/ConfigTyp
 | Trận của một người chơi | `in_raid`, `extracted`, `dead` | `Core/States.raid` | `RaidService.finish`: kết thúc đúng một lần |
 | Việc đang làm | `idle`, `busy` (loại việc đi kèm trong bản tin) | `Core/States.action` | `ActionService`: việc mới tới thì việc cũ về rảnh trước |
 | Chế độ AI của địch | `idle`, `investigate`, `combat`, `return` | `Systems/EnemyTactics.modes` | Hàm `setMode` trong `EnemyService`. Dấu trên đầu (`idle`, `suspicious`, `alerted`) suy ra từ chế độ, không phải máy riêng |
-| Trận PvP, hàng chờ, bàn trao đổi, phiên phòng riêng | theo từng tính năng | chưa có | Mỗi nơi một kiểu viết, chưa chuyển sang khung chung |
+| Trận PvP của một server trận | `idle`, `running`, `ended` | `Core/States.pvp` | Hàm `setPvpPhase` trong `RaidService`: đồng hồ chạy, hết giờ, ván mới về đầu |
+| Hàng chờ PvP của một tổ đội | `idle`, `queued`, `launching` | `Systems/PvpQueue.phases` | Hàm `setPhase` trong `PvpQueueService` |
+| Phiên ở bàn trao đổi | `editing`, `countdown`, `done`, `closed` | `Systems/Trade.phases` | Hàm `setPhase` trong `TradeService` |
+| Chỗ đứng ở căn cứ | `hall`, `room` (kèm chủ phòng) | `Systems/RoomSession.places` | Hàm `place` trong `Shared/Systems/RoomSession`, nơi duy nhất ghi `inside`; `RoomService` phát `StateChanged` từ sổ `takeMoves` |
 
-Khung chung là `Shared/Core/Fsm`. Nơi giữ trạng thái trong trường riêng của mình (ví dụ `member.state`) xét lần chuyển bằng `Fsm.change(bảng, từ, tới)`: có mũi tên thì nhận bản ghi thay đổi rồi mới ghi, không có thì bị từ chối kèm lý do. Thêm một trạng thái hay một mũi tên là sửa bảng, không thêm phép gán ở nơi khác. Bốn máy trên phát `StateChanged` lên bus mỗi lần đổi.
+Khung chung là `Shared/Core/Fsm`. Nơi giữ trạng thái trong trường riêng của mình (ví dụ `member.state`) xét lần chuyển bằng `Fsm.change(bảng, từ, tới)`: có mũi tên thì nhận bản ghi thay đổi rồi mới ghi, không có thì bị từ chối kèm lý do. Thêm một trạng thái hay một mũi tên là sửa bảng, không thêm phép gán ở nơi khác. Tám máy trên phát `StateChanged` lên bus mỗi lần đổi.
 
-**Nhãn và hệ số (cộng dồn được):** trạng thái xấu, thuốc tăng lực và mệt, bậc cân nặng, giáp nặng, phụ kiện súng, tư thế (cúi, ngắm), kỹ năng đã học, bậc phòng. Hiện mỗi chỉ số tự nhân chuỗi hệ số riêng (tốc độ chạy nằm trong `MovementController`). Việc của đợt tái cấu trúc: một hàm `Core/Modifiers` duy nhất theo công thức ở mục 2, client và server cùng gọi.
+**Nhãn và hệ số (cộng dồn được):** trạng thái xấu, thuốc tăng lực và mệt, bậc cân nặng, giáp nặng, phụ kiện súng, tư thế (cúi, ngắm), kỹ năng đã học, bậc phòng. Chỉ số của nhân vật tính lại từ số gốc mỗi lần bằng một công thức, `Modifiers.compute` (mục 2), client và server cùng gọi: tốc độ đi và hệ số tốn thể lực ở `Shared/Core/MoveStats`; độ tản, thời gian thay đạn, sức mang, thông số thể lực, giá thể lực của cú lăn ở `Shared/Core/CharStats`. Chỉ số mới của nhân vật thì thêm hàm vào hai tệp này, không tự nhân ở nơi dùng. Phụ kiện lên súng có công thức riêng ở `Core/GunStats.fit` (giữ nguyên).
 
 ### 3.5. Danh mục sự kiện lõi
 
@@ -113,7 +116,7 @@ Các hàm đăng ký cũ (`CombatService.onKilled`, `InventoryService.onChanged`
 
 | Sự kiện | Dữ liệu | Ai phát | Hàm đăng ký cũ |
 |---|---|---|---|
-| `StateChanged` | `machine` (`Life`, `Raid`, `Action`, `EnemyMode`), `subject` (người chơi hoặc model địch), `from`, `to`, `at`; riêng `Action` thêm `kind` | `DownService`, `RaidService`, `ActionService`, `EnemyService` | (mới, chưa ai nghe) |
+| `StateChanged` | `machine` (`Life`, `Raid`, `Action`, `EnemyMode`, `PvpMatch`, `PvpQueue`, `Trade`, `RoomPlace`), `subject` (người chơi, model địch, mã ván, mã tổ đội, số bàn), `from`, `to`, `at`; riêng `Action` thêm `kind`, `RoomPlace` thêm `owner` | `DownService`, `RaidService`, `ActionService`, `EnemyService`, `PvpQueueService`, `TradeService`, `RoomService` | (chưa ai nghe) |
 | `TransactionCompleted` | `player`, `entry` | `TransactionService` | `onCommit` |
 | `InventoryChanged` | `player` | `InventoryService` | `onChanged` |
 | `Hit` | `Types.HitInfo` | `CombatService` | `onHit` |
@@ -193,6 +196,7 @@ Ghi ở đây theo luật khóa lõi (mục 4). Không module nào đặt luật
 | Module | Việc |
 |---|---|
 | `Shared/Core/Effects`, `Server/Core/EffectService` | Cửa duy nhất ghi trạng thái xấu, thuốc tăng lực, hồi máu dần (mục 3.3) |
+| `Shared/Core/CharStats` | Chỉ số cộng dồn của nhân vật ngoài di chuyển: độ tản, thời gian thay đạn, sức mang, thông số thể lực, giá thể lực của cú lăn (mục 3.4) |
 
 ## 4. Luật làm việc cho AI
 
