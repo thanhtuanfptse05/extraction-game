@@ -65,11 +65,11 @@ function InspectHold.gun(
 	local anchor = contacts.grip + away * math.min(1, FOLLOW / math.max(away.Magnitude, 0.01))
 	-- Phần sau súng lấn qua mặt ngực bao nhiêu (stud).
 	local function over(frame: CFrame): number
-		local most = 0
+		local deepest = 0
 		for _, corner in contacts.rear do
-			most = math.max(most, spot.Z + (frame * (corner - anchor)).Z - contacts.front)
+			deepest = math.max(deepest, spot.Z + (frame * (corner - anchor)).Z - contacts.front)
 		end
-		return most
+		return deepest
 	end
 	-- Càng lấn thì càng giữ ít góc xoay của hoạt ảnh; vẫn còn lấn thì đưa súng ra trước.
 	local keep = math.min(KEEP, most / math.max(angle, 0.01))
