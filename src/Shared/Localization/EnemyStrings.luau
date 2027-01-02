@@ -9,14 +9,29 @@ export type Entry = {
 
 local EnemyStrings: { [string]: Entry } = {
 	["enemy.enemy_monster_alpha.name"] = {
-		en = "Alpha Stalker",
-		vi = "Thú săn đầu đàn",
-		context = "GĐ5.1 beast archetype (pack leader with permanent T3 body shell)",
+		en = "Alpha Wolf",
+		vi = "Sói đầu đàn",
+		context = "Monster name: pack leader, howls to call wolves",
+	},
+	["enemy.enemy_monster_bear.name"] = {
+		en = "Bear",
+		vi = "Gấu",
+		context = "Monster name: rare and strongest, warns before attacking",
 	},
 	["enemy.enemy_monster_boar.name"] = {
-		en = "Armored Boar",
-		vi = "Heo rừng bọc giáp",
-		context = "GĐ5.1 beast archetype (charging beast with permanent T2 body shell)",
+		en = "Wild Boar",
+		vi = "Lợn rừng",
+		context = "Monster name: charges in a straight line",
+	},
+	["enemy.enemy_monster_lynx.name"] = {
+		en = "Lynx",
+		vi = "Linh miêu",
+		context = "Monster name: hides in a bush and pounces",
+	},
+	["enemy.enemy_monster_wolf.name"] = {
+		en = "Wolf",
+		vi = "Sói",
+		context = "Monster name: hunts in a pack",
 	},
 	["enemy.enemy_soldier_scout.name"] = {
 		en = "Scout Soldier",

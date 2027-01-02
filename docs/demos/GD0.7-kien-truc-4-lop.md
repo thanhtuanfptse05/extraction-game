@@ -5,7 +5,7 @@
 - **Nhánh:** `claude/project-thread-5w3rsp` (phiếu này); mỗi đợt một nhánh riêng `claude/gd0.7-dot-<số>`
 - **Brief:** không có
 - **Bản thiết kế đã duyệt:** không cần (không có UI, không có model). Bản kiến trúc đi kèm: [`docs/kien-truc.md`](../kien-truc.md), chờ duyệt cùng phiếu này.
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (Tuán, 02/01/2027 16:40, trả lời thẻ "Duyệt phiếu tái cấu trúc GĐ0.7 và bắt đầu theo cách nào?": "mấy cái kia tôi thấy xong hết rồi mà nó chưa gộp các thứ à, thế giờ đốc thúc tất cả làm đi rồi ta tổng tái cấu trúc 1 thể"). Cách hiểu: các luồng khác đưa hết việc vào `main` trước, rồi làm liền cả 8 đợt, không dừng chờ phiếu riêng từng đợt; vẫn dừng hỏi khi phải làm khác phiếu.
 
 ## Mục tiêu
 
@@ -13,17 +13,17 @@ Lời Tuán ngày 02/01/2027: "tôi cũng muốn tái cấu trúc lại toàn b�
 
 Xong việc này thì toàn bộ code nằm đúng 4 lớp (Dữ liệu, Lõi, Hệ thống, Hiển thị) theo bản mẫu 5 nguyên lý Tuán gửi, lớp dưới không gọi lớp trên, mọi thay đổi trạng thái đi qua đường ống, và CI tự chặn mọi PR phá các luật đó. **Người chơi không thấy gì khác:** không đổi luật chơi, không đổi số, không đổi giao diện.
 
-## Số đo hiện trạng (`main` tại `3480822a`)
+## Số đo hiện trạng (`main` tại `3ba26f74`, sau khi PR 198 vào)
 
 | Thứ đo | Số |
 |---|---|
-| Tệp Luau trong `src`, số dòng | 740 tệp, 142.531 dòng |
-| Service trên server, đang nằm chung một thư mục | 67 |
-| Module trong `Shared/Util`, trộn luật chơi, phép tính màn hình và đồ nghề | 129 (41 chỉ server dùng, 34 chỉ client dùng, 51 cả hai, 4 chỉ test dùng) |
-| Dòng `require` trỏ vào `Shared/Util` trong `src` | 706 |
-| Tệp test Lune, số dòng `require` trỏ vào `Shared/Util` | 134 tệp, 242 dòng |
+| Tệp Luau trong `src`, số dòng | 747 tệp, 144.407 dòng |
+| Tệp trong `Server/Services`, đang nằm chung một thư mục | 69 (67 service và 2 module của quái) |
+| Module trong `Shared/Util`, trộn luật chơi, phép tính màn hình và đồ nghề | 132 |
+| Dòng `require` trỏ vào `Shared/Util` trong `src` | 712 |
+| Tệp test Lune, số dòng `require` trỏ vào `Shared/Util` | 132 tệp, 245 dòng |
 | Tệp trong `tools/`, `scripts/` có ghi đường dẫn `src/...` | 32 |
-| Service gọi thẳng service khác | 203 lần |
+| Service gọi thẳng service khác | 208 lần |
 | Gọi ngược chiều theo cách chia ở Phụ lục A (lớp dưới gọi lớp trên) | 10 |
 | Hệ thống vệ tinh gọi thẳng nhau | 19 |
 | Service ghi thẳng `humanoid.Health` | 7 |
@@ -35,17 +35,17 @@ Xong việc này thì toàn bộ code nằm đúng 4 lớp (Dữ liệu, Lõi, H
 
 ## Sẽ làm
 
-Tám đợt. Mỗi đợt một PR, game chạy được sau từng đợt, 942 bài test Lune hiện có phải đạt sau từng đợt.
+Tám đợt. Mỗi đợt một PR, game chạy được sau từng đợt, toàn bộ bài test Lune hiện có (1.049 bài) phải đạt sau từng đợt.
 
 | Đợt | Việc | Đổi hành vi game? | Đo bằng gì khi xong |
 |---|---|---|---|
-| **0. Luật và hàng rào** | `docs/kien-truc.md` có hiệu lực, `AGENTS.md` dẫn tới nó, mẫu phiếu thêm mục "Dữ liệu, lệnh, đường ống, sự kiện". Bảng xếp lớp cho đủ 67 service và 129 module. Test `tests/Layers.spec.luau` chặn vi phạm **mới**; vi phạm cũ ghi vào một danh sách nền chỉ được ngắn lại. Thêm dòng D vào nhật ký. | Không | Test mới đạt. Danh sách nền khớp các số ở bảng trên. |
+| **0. Luật và hàng rào** | `docs/kien-truc.md` có hiệu lực, `AGENTS.md` dẫn tới nó, mẫu phiếu thêm mục "Dữ liệu, lệnh, đường ống, sự kiện". Bảng xếp lớp cho đủ 69 tệp trong `Server/Services` và 132 module của `Shared/Util`. Test `tests/Layers.spec.luau` chặn vi phạm **mới**; vi phạm cũ ghi vào một danh sách nền chỉ được ngắn lại. Thêm dòng D vào nhật ký. | Không | Test mới đạt. Danh sách nền khớp các số ở bảng trên. |
 | **1. Khung lõi** | Bốn module thuần mới, có test, chưa ai dùng: `EventBus`, `Pipeline` (kiểm, điều chỉnh, ghi, phát tin), `Modifiers` (công thức cộng, phần trăm, nhân, kẹp), `Fsm` (bảng mũi tên cho phép). | Không | Ít nhất 40 bài test mới đạt. |
-| **2. Chuyển thư mục** | `Shared/Util` tách thành `Core`, `Systems`, `View`, `Util`. `Server/Services` tách thành `Core`, `Systems`, `Presentation`. Sửa 706 + 242 dòng `require` và 32 tệp công cụ bằng một script chạy lại được (`tools/kien-truc/chuyen.luau`). Không sửa một dòng logic nào. | Không | Hai bản dựng ra đủ. Số module nạp ở mỗi place bằng đúng trước khi chuyển. Danh sách nền về lớp tính theo thư mục thật. |
+| **2. Chuyển thư mục** | `Shared/Util` tách thành `Core`, `Systems`, `View`, `Util`. `Server/Services` tách thành `Core`, `Systems`, `Presentation`. Sửa 712 + 245 dòng `require` và 32 tệp công cụ bằng một script chạy lại được (`tools/kien-truc/chuyen.luau`). Không sửa một dòng logic nào. | Không | Hai bản dựng ra đủ. Số module nạp ở mỗi place bằng đúng trước khi chuyển. Danh sách nền về lớp tính theo thư mục thật. |
 | **3. Đường ống máu, trạng thái, hồ sơ** | 7 service thôi ghi thẳng máu, 4 service thôi ghi thẳng hồ sơ. Trạng thái xấu và thuốc thành nhãn qua một cửa. Tốc độ chạy và các chỉ số cộng dồn tính bằng `Modifiers`. | Không (test chứng minh số cũ bằng số mới) | Số chỗ ghi thẳng về 0. Test so từng chỉ số trước và sau, lệch 0. |
 | **4. Cắt dây gọi ngược** | Lõi thôi gọi Hệ thống và Hiển thị (10 chỗ): vòng trận phát sự kiện, nhiệm vụ, kinh nghiệm, chống gian lận tự nghe. Hệ thống vệ tinh thôi gọi thẳng nhau (19 chỗ). Các hàm `onXxx` riêng chuyển lên bus chung. | Không | Gọi ngược về 0. Test: tháo từng hệ thống vệ tinh ra, lõi vẫn nạp. |
 | **5. FSM** | Vòng đời trận, vòng đời người chơi (đứng, gục, chết, đã rút), việc đang làm, báo động của địch dùng chung khung `Fsm`. Gom hàm trong 4 tệp dữ liệu sang lõi. | Không | Mỗi máy có test đủ mọi mũi tên, mũi tên sai bị từ chối. |
-| **6. Client** | Soát 65 controller: chỗ nào tự tính luật thì đổi sang gọi hàm thuần dùng chung với server. Client chỉ gửi lệnh, đọc trạng thái, nghe sự kiện. | Không | Danh sách chỗ client tự tính luật về 0, hoặc ghi rõ là đoán trước có server soát. |
+| **6. Client** | Soát 66 controller: chỗ nào tự tính luật thì đổi sang gọi hàm thuần dùng chung với server. Client chỉ gửi lệnh, đọc trạng thái, nghe sự kiện. | Không | Danh sách chỗ client tự tính luật về 0, hoặc ghi rõ là đoán trước có server soát. |
 | **7. Kiểm toán cuối** | Test "một trận không màn hình": vào trận, nhặt đồ, trúng đạn, gục, được cứu, rút, chạy bằng Lune chỉ với Lõi. Lệnh `lune run tools/kien-truc/kiem-toan` in bảng 5 mục kiểm toán. Danh sách nền trống và bị xóa. | Không | Test trận không màn hình đạt. Kiểm toán 5/5. |
 
 Sau mỗi đợt có đổi code đang chạy (đợt 2 đến 7), ngoài test còn chạy một lượt Play trên máy TJOL ở cả hai place theo danh sách cố định: vào căn cứ, mở rương kho, mua một món, sửa giáp, vào trận, bắn, nhặt đồ, dùng thuốc, gục, rút về. Output không có dòng đỏ.
@@ -105,25 +105,25 @@ Của cả việc (đánh dấu khi xong đợt 7):
 - [ ] Chơi một vòng đầy đủ ở căn cứ và trong trận: không khác gì trước, Output Studio không có dòng đỏ.
 - [ ] CI xanh.
 
-Của PR này: Tuán đọc được kế hoạch và bản kiến trúc, trả lời các câu hỏi, ghi "Đã duyệt".
 
-## Câu hỏi cho Tuán
 
-1. **Khi nào chạy đợt 2 (chuyển thư mục)?** A: làm đợt 0 và 1 ngay, đợt 2 chờ các nhánh đang mở vào `main` (mình nghiêng về A). B: dừng mọi luồng khác, làm tái cấu trúc trước rồi mới làm tiếp tính năng. C: làm đợt 0 và 1, còn lại để sau khi nghiệm thu GĐ4.
-2. **Duyệt theo cách nào?** A: duyệt phiếu này là duyệt đợt 0 và 1; mỗi đợt sau có phiếu ngắn riêng chờ duyệt (mình nghiêng về A). B: duyệt phiếu này là duyệt cả 8 đợt, mình làm liên tục và chỉ dừng khi gặp thứ phải làm khác phiếu.
-3. **Cách chia service ở Phụ lục A có chỗ nào bạn muốn đổi không?** Ví dụ AI địch đang xếp vào Hệ thống, ném lựu đạn xếp vào Lõi.
+## Câu hỏi cho Tuán (đã trả lời 02/01/2027)
 
-## Phụ lục A: đề xuất xếp 67 service vào ba lớp
+1. **Khi nào chạy đợt chuyển thư mục?** Tuán: các luồng khác đưa hết việc vào `main` trước, rồi tái cấu trúc một thể. Tình trạng lúc 16:50 ngày 02/01: PR 198 (quái) đã vào `main`, PR 206 (Hồ Marlow 3) Tuán cho bỏ, âm thanh súng đã vào bằng PR 210. Còn một việc đang dở không cản được: nhánh `codex/tiep-quan-gd5-marlow-2` của Codex (Hồ Marlow 2, chỉ đụng `Shared/Config`, một test và `tools/`; `Config` không bị chuyển).
+2. **Duyệt theo cách nào?** Hiểu theo "tổng tái cấu trúc 1 thể": làm liền cả 8 đợt. Mỗi đợt vẫn là một PR riêng để hoàn tác được từng đợt, Tuán merge (hoặc cho phép merge trên thẻ) từng PR.
+3. **Cách chia service ở Phụ lục A:** Tuán không yêu cầu đổi. Giữ như đề xuất; đổi sau vẫn được vì bảng xếp lớp là một tệp dữ liệu.
+
+## Phụ lục A: xếp 69 tệp của `Server/Services` vào ba lớp
 
 **Lõi (24):** giữ trạng thái và luật mà thiếu nó thì không có trận.
 `DataService`, `TransactionService`, `InventoryService`, `ContainerService`, `CombatService`, `VitalsService`, `SurvivalService`, `StatusService`, `StatusBaseService`, `ConsumableBuffService`, `ItemUseService`, `ActionService`, `WeaponService`, `ThrowableService`, `DownService`, `RaidService`, `RaidTicketService`, `PlaceService`, `MapService`, `LiveConfig`, `BaseRegistryService`, `StanceService`, `DeathCase`, `StandUp`.
 
-**Hệ thống (33):** tính năng xoay quanh lõi, tháo ra thì lõi vẫn chạy.
-`QuestService`, `QuestRaidService`, `ProgressionService`, `ProgressionRaidService`, `ShopService`, `CraftingService`, `BlueprintService`, `BenchRepairService`, `RepairService`, `MedicalService`, `StashService`, `StarterService`, `TradeService`, `RoomService`, `SquadService`, `SquadStoreService`, `PvpQueueService`, `PvpAntiCheatService`, `RaidGateService`, `EnemyService`, `DummyService`, `RangeService`, `InspectService`, `PingService`, `DayNightService`, `LightService`, `MailboxNotifyService`, `SettingsService`, `BaseSpawnService`, `ErrorReportService`, `DevConfigService`, `DevEconomyService`, `GunTuningService`.
+**Hệ thống (35):** tính năng xoay quanh lõi, tháo ra thì lõi vẫn chạy.
+`QuestService`, `QuestRaidService`, `ProgressionService`, `ProgressionRaidService`, `ShopService`, `CraftingService`, `BlueprintService`, `BenchRepairService`, `RepairService`, `MedicalService`, `StashService`, `StarterService`, `TradeService`, `RoomService`, `SquadService`, `SquadStoreService`, `PvpQueueService`, `PvpAntiCheatService`, `RaidGateService`, `EnemyService`, `MonsterBrain`, `MonsterRig`, `DummyService`, `RangeService`, `InspectService`, `PingService`, `DayNightService`, `LightService`, `MailboxNotifyService`, `SettingsService`, `BaseSpawnService`, `ErrorReportService`, `DevConfigService`, `DevEconomyService`, `GunTuningService`.
 
 **Hiển thị phía server (10):** gắn model, hình, tiếng cho mọi người cùng thấy.
 `GearVisualService`, `HeldVisualService`, `GunModelService`, `ModelService`, `NpcModelService`, `CombatFeedbackService`, `HeadsetService`, `PlayerAppearance`, `Rig`, `BaseMapService`.
 
 **10 chỗ gọi ngược chiều theo cách chia này:** `RaidService` gọi `QuestService`, `ProgressionService`, `PvpAntiCheatService`, `DayNightService`, `PlayerAppearance`; `ThrowableService` gọi `EnemyService`, `CombatFeedbackService`; `EnemyService` và `DummyService` gọi `Rig`; `BaseSpawnService` gọi `PlayerAppearance`.
 
-Bảng xếp 129 module của `Shared/Util` làm ở đợt 0, theo luật: module chỉ client dùng và chỉ tính cho màn hình vào `View`; module là luật của lõi vào `Core`; module là luật của một tính năng vệ tinh vào `Systems`; đồ nghề không có luật chơi ở lại `Util`.
+Bảng xếp 132 module của `Shared/Util` làm ở đợt 0, theo luật: module chỉ client dùng và chỉ tính cho màn hình vào `View`; module là luật của lõi vào `Core`; module là luật của một tính năng vệ tinh vào `Systems`; đồ nghề không có luật chơi ở lại `Util`.

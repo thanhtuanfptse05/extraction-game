@@ -60,7 +60,7 @@ return function(t)
 		local tagged = DevCrates.roll(7, "YT", "ĐT", lowest, { collectible = 100, cash = 0, tagBonus = 0 })
 		t.eq(byId[tagged[1].id].category, "YT")
 		t.eq(byId[tagged[2].id].category, "ĐT")
-		t.eq(DevCrates.tier("loot_monster_corpse"), nil)
+		t.eq(DevCrates.tier("loot_monster_wolf"), nil)
 	end)
 
 	t.test("đồ GĐ4 từ hòm đi qua balo, hồ sơ sau khi rút và rương mà giữ nguyên UID", function()

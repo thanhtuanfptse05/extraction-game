@@ -1,6 +1,6 @@
-# Kiến trúc của game (bản nháp chờ Tuán duyệt)
+# Kiến trúc của game
 
-> **Trạng thái: bản nháp.** Tệp này đi cùng phiếu [GD0.7](demos/GD0.7-kien-truc-4-lop.md). Chưa có hiệu lực cho tới khi Tuán duyệt phiếu. Khi có hiệu lực, `AGENTS.md` sẽ dẫn tới tệp này và mọi tính năng mới phải theo nó.
+> **Có hiệu lực từ 02/01/2027** (Tuán duyệt phiếu [GD0.7](demos/GD0.7-kien-truc-4-lop.md)). Mục 3 tả cả thứ đã có lẫn thứ các đợt tái cấu trúc sẽ làm; chỗ nào ghi "Thiếu" hay "Một phần" là chưa xong. Tệp này được sửa trong cùng PR với mỗi đợt.
 >
 > Nguồn: bản mẫu 5 nguyên lý Tuán gửi ngày 02/01/2027 ("tôi cũng muốn tái cấu trúc lại toàn bộ để có 1 cái nền tảng chắc chắn cho tựa game"). Mục 1 và 2 giữ nguyên ý của bản mẫu, viết lại cho Roblox. Mục 3 điền theo code thật trên `main` tại `3480822a`.
 
