@@ -117,7 +117,7 @@ Của cả việc (đánh dấu khi xong đợt 7):
 - [x] Test "một trận không màn hình" đạt bằng Lune.
 - [ ] Tháo thử `QuestService` hoặc `ShopService`, game vẫn vào trận, bắn, nhặt, rút được. **Mới kiểm tĩnh** (không tệp nào còn gọi tới chúng); chưa chạy game thật.
 - [x] Toàn bộ test cũ vẫn đạt, không xóa hay tắt bài nào. (1.049 bài lúc bắt đầu, nay 1.141. Chỉ bỏ 6 bài sổ sách của danh sách nền do chính việc này viết ở đợt 0.)
-- [ ] Chơi một vòng đầy đủ ở căn cứ và trong trận: không khác gì trước, Output Studio không có dòng đỏ. **Chưa làm ở đợt nào từ 2 đến 7**: phiên cloud không có Studio. Đây là việc phải làm trước khi merge PR 215.
+- [ ] Chơi một vòng đầy đủ ở căn cứ và trong trận: không khác gì trước, Output Studio không có dòng đỏ. **Mới thử nạp game (02/01/2027, máy TJOL, commit `5cf0f35b` so với `main` `c0cb3af6`):** bản dựng bằng Rojo của cả hai place Play được, đứng yên 46 đến 61 giây; trận chạy 57 service (main 51), căn cứ 62 (main 57), phần tăng là các module lõi mới; controller bằng nhau (50 và 52). Output không có dòng đỏ nào do code game ở cả bốn lượt (không có "required recursively", "is not a valid member", "attempt to call a nil value", "attempt to index nil", không có dòng `[Game]` mức lỗi); mọi dòng đỏ là texture không tải được, `main` cũng có. Bản dựng này chạy map thử và căn cứ khối xám, không có Hồ Marlow hay Cửa Hầm. Output bốn lượt ở `extraction-game-chay-thu\gd07`. **Chưa làm:** chơi đủ vòng (mở rương, mua, sửa giáp, bắn, nhặt, dùng thuốc, gục, rút) ở hai place thật. Việc này cần làm trước hoặc ngay sau khi merge PR 215.
 - [ ] CI xanh. (Xem ở PR 215.)
 
 Phần còn mở sau 8 đợt, để Tuán chọn làm tiếp hay không:
