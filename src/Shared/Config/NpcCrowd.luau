@@ -22,7 +22,10 @@ NpcCrowd.view = {
 	perFrame = 2, -- người dựng mới tối đa mỗi khung hình
 	spare = 2, -- bản chép để dành cho mỗi kiểu người
 	groundSlack = 1.2, -- stud, mặt sàn lệch bảng quá mức này thì theo bảng
-	probeEvery = 0.2, -- giây giữa hai lần dò sàn của người đi lại
+	probeStep = 0.2, -- stud, người đi lại đi thêm chừng này thì dò sàn lại
+	probeReach = 0.8, -- stud, dò sàn ở trước và sau thân chừng này để biết độ dốc
+	settle = 12, -- mỗi giây, tốc độ người đi lại nâng hạ theo mặt sàn
+	texturePatience = 10, -- giây, chờ ảnh bề mặt của một kiểu người; quá thì vẫn cho hiện
 }
 
 -- Ngó hai bên: mỗi người một nhịp nên đám đông không quay đầu cùng lúc.

@@ -70,6 +70,15 @@ Sau lượt này còn đổi: hai đứa trẻ chạy chậm lại từ 9 xuốn
 
 **Chưa thử:** bước chân mới trong Studio, điện thoại, hai người chơi. Người bán nước ở chợ bị dãy chai trên quầy che gần hết, để lại vì đổi chỗ phải nhìn trong Studio.
 
+## Sửa sau khi lên game (02/01/2027)
+Căn cứ v176 đã có người ngoại cảnh. Tuán, 14:07: “đăng rồi đấy, xem còn gì sửa hết di”.
+
+| Lỗi (P3) | Nguyên nhân | Cách sửa |
+|---|---|---|
+| Chân trượt nhẹ khi dừng hoặc rẽ | Lúc dừng chỉ thu nhỏ góc chân trong khi người vẫn đi; lúc rẽ bo góc thì người đi ít hơn số đo trên tuyến | Mỗi chặng vừa đủ số bước nên dừng đúng lúc hai chân đứng thẳng; bước chân tính theo quãng người đó thật sự đi |
+| Lính tuần lún hoặc hở chân khoảng 0,2 stud | Mặt sàn chỉ dò ở giữa thân, mỗi 0,2 giây; trên dốc thì chân trước lún, chân sau hở | Dò trước và sau thân mỗi 0,2 stud, chân nghiêng theo dốc |
+| Người ở xa hiện xám một lúc | Người hiện ra trước khi ảnh bề mặt tải xong | Tải xong ảnh của kiểu người đó rồi mới cho hiện, chờ tối đa 10 giây |
+
 ## Giả thuyết cần thử
 Người mới vào căn cứ thấy nơi này có người sống, và vẫn phân biệt được người trang trí với NPC có phím F.
 

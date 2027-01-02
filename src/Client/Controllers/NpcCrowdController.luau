@@ -3,10 +3,12 @@
 --   * Chỗ đứng và tuyến: Data/NpcCrowdPlaces. Mẫu `npc_<mã>` do NpcModelService nạp; chưa có mẫu thì người đó không hiện.
 --   * Mỗi máy chỉ dựng người ở gần camera (Config/NpcCrowd.view), máy cảm ứng và máy đặt đồ họa thấp dựng ít hơn.
 --   * Người đi lại tính theo giờ server, nên mọi máy thấy họ ở cùng một chỗ mà không gửi gì qua mạng.
+--   * Kiểu người nào tải xong ảnh bề mặt rồi mới hiện, để không thấy người màu xám.
 --   * Chỉ để nhìn: không va chạm, không phím F.
 --   * Chỗ đứng đo trên sảnh 16B đã xếp quầy theo D-213, nên chờ thấy khối NPC có TalkRange rồi mới chạy.
 
 local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -31,11 +33,12 @@ type Person = {
 	yaw: number,
 	offset: number, -- giây lệch nhau giữa các người
 	floor: number?, -- mặt sàn đo được
+	rise: number, -- độ dốc đo được theo hướng đi, độ
 	ground: number, -- cao độ chân đang đứng, đuổi dần theo mặt sàn
-	probedAt: number,
-	route: NpcWalk.Route?,
-	share: number,
-	side: number,
+	slope: number, -- độ dốc đang dùng, đuổi dần theo `rise`
+	probedFrom: Vector3,
+	walker: NpcWalk.Walker?,
+	at: NpcWalk.Place?, -- của khung hình này, khi là người đi lại
 	body: Body?,
 	placed: boolean, -- đã đặt vào chỗ đứng từ lúc hiện ra
 }
@@ -49,8 +52,9 @@ local folder: Folder
 local models: Instance
 local groundParams = RaycastParams.new()
 local pickedAt = 0
+local textures: { [string]: boolean } = {} -- kiểu người: false là đang tải ảnh bề mặt, true là xong
 
-local function add(id: string, position: Vector3, yaw: number, route: NpcWalk.Route?, share: number, side: number)
+local function add(id: string, position: Vector3, yaw: number, walker: NpcWalk.Walker?)
 	table.insert(people, {
 		id = id,
 		kind = NpcCrowd.kind(id),
@@ -58,11 +62,12 @@ local function add(id: string, position: Vector3, yaw: number, route: NpcWalk.Ro
 		yaw = yaw,
 		offset = #people * 1.7,
 		floor = nil,
+		rise = 0,
 		ground = position.Y,
-		probedAt = 0,
-		route = route,
-		share = share,
-		side = side,
+		slope = 0,
+		probedFrom = position,
+		walker = walker,
+		at = nil,
 		body = nil,
 		placed = false,
 	})
@@ -70,14 +75,16 @@ end
 
 local function build()
 	for _, stand in NpcCrowdPlaces.stands do
-		add(stand.id, Vector3.new(stand.x, stand.y, stand.z), stand.yaw, nil, 0, 0)
+		add(stand.id, Vector3.new(stand.x, stand.y, stand.z), stand.yaw, nil)
 	end
 	for _, walk in NpcCrowdPlaces.walks do
 		local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
-		for _, walker in walk.walkers do
-			local start = NpcWalk.place(route, 0, walker.share, walker.side)
-			add(walker.id, Vector3.new(start.x, walk.y, start.z), start.yaw, route, walker.share, walker.side)
+		for _, who in walk.walkers do
+			local walker = NpcWalk.walker(route, who.share, who.side)
+			local start = NpcWalk.place(walker, 0)
+			add(who.id, Vector3.new(start.x, walk.y, start.z), start.yaw, walker)
 		end
+		task.wait() -- đo một tuyến mất vài mili giây: chia ra nhiều khung hình
 	end
 end
 
@@ -93,13 +100,49 @@ local function view(): NpcCrowdPick.View
 	return NpcCrowd.view.full
 end
 
--- Mặt sàn dưới chân. Chỉ nhận chỗ gần cao độ trong bảng, để không ai đứng lên thùng hàng hay mái che.
-local function probe(person: Person, now: number)
-	person.probedAt = now
+-- Mặt sàn ở một chỗ. Chỉ nhận chỗ gần cao độ trong bảng, để không ai đứng lên thùng hàng hay mái che.
+local function floorAt(at: Vector3): number?
 	local slack = NpcCrowd.view.groundSlack
-	local from = person.position + Vector3.new(0, slack, 0)
-	local hit = Workspace:Raycast(from, Vector3.new(0, -2 * slack, 0), groundParams)
-	person.floor = if hit then hit.Position.Y else person.position.Y
+	local hit = Workspace:Raycast(at + Vector3.new(0, slack, 0), Vector3.new(0, -2 * slack, 0), groundParams)
+	return if hit then hit.Position.Y else nil
+end
+
+local function probe(person: Person)
+	person.probedFrom = person.position
+	local walker, at = person.walker, person.at
+	if walker == nil or at == nil then
+		person.floor = floorAt(person.position) or person.position.Y
+		return
+	end
+	-- Người nâng hạ dần nên luôn chậm hơn mặt sàn một chút: dò lệch lên trước đúng chừng đó thì vừa khớp.
+	local ahead = CFrame.Angles(0, math.rad(person.yaw), 0).LookVector
+	local lead = walker.route.speed * at.moving / NpcCrowd.view.settle + NpcCrowd.view.probeStep / 2
+	local reach = NpcCrowd.view.probeReach
+	local front = floorAt(person.position + ahead * (lead + reach))
+	local back = floorAt(person.position + ahead * (lead - reach))
+	if front and back then
+		person.floor = (front + back) / 2
+		person.rise = math.deg(math.atan2(front - back, 2 * reach))
+	else
+		person.floor = front or back or person.position.Y
+		person.rise = 0
+	end
+end
+
+-- Ảnh bề mặt của một kiểu người đã có trên máy chưa; chưa thì bắt đầu tải.
+local function textured(id: string, template: Instance): boolean
+	local state = textures[id]
+	if state == nil then
+		textures[id] = false
+		task.delay(NpcCrowd.view.texturePatience, function()
+			textures[id] = true
+		end)
+		task.spawn(function()
+			ContentProvider:PreloadAsync({ template })
+			textures[id] = true
+		end)
+	end
+	return textures[id]
 end
 
 local function show(person: Person): boolean
@@ -108,7 +151,7 @@ local function show(person: Person): boolean
 	if body == nil then
 		local template = models:FindFirstChild(`npc_{person.id}`)
 		local parts = NpcCrowdParts[person.id]
-		if template == nil or not NpcRig.ready(template, parts) then
+		if template == nil or not NpcRig.ready(template, parts) or not textured(person.id, template) then
 			return false
 		end
 		local model, pieces = NpcRig.clone(template :: Model, parts)
@@ -161,9 +204,10 @@ local function step(dt: number)
 	local now = os.clock()
 	local serverTime = Workspace:GetServerTimeNow()
 	for _, person in people do
-		local route = person.route
-		if route then
-			local at = NpcWalk.place(route, serverTime, person.share, person.side)
+		local walker = person.walker
+		if walker then
+			local at = NpcWalk.place(walker, serverTime)
+			person.at = at
 			person.position = Vector3.new(at.x, person.position.Y, at.z)
 			person.yaw = at.yaw
 		end
@@ -182,27 +226,38 @@ local function step(dt: number)
 			continue
 		end
 		local body = person.body :: Body
-		local route = person.route
+		local walker, at = person.walker, person.at
 		local far = (person.position - eye).Magnitude > Npcs.animateDistance
-		if person.placed and far and route == nil then
+		if person.placed and far and walker == nil then
 			continue
 		end
-		if person.floor == nil or (route ~= nil and now - person.probedAt > NpcCrowd.view.probeEvery) then
-			probe(person, now)
+		if
+			person.floor == nil
+			or not person.placed
+			or (person.position - person.probedFrom).Magnitude > NpcCrowd.view.probeStep
+		then
+			probe(person)
 		end
-		local floor = person.floor :: number
 		-- Đang đi mà lên xuống bậc thì nâng dần, không giật.
-		person.ground += (floor - person.ground) * (if person.placed then math.min(1, dt * 10) else 1)
+		local follow = if person.placed then 1 - math.exp(-dt * NpcCrowd.view.settle) else 1
+		person.ground += (person.floor :: number - person.ground) * follow
+		person.slope += (person.rise - person.slope) * follow
 
 		local still = NpcCrowd.still[person.kind]
 		local joints = NpcCrowdParts[person.id].joints
 		local time = now + person.offset
 		local pose: NpcIdle.Pose
 		local drop = 0
-		if route then
-			local at = NpcWalk.place(route, serverTime, person.share, person.side)
-			local stepPose, bob =
-				NpcWalk.pose(NpcCrowd.gait[person.kind], joints.ChanT.at[2], route.speed, at.distance, at.moving, still)
+		if walker and at then
+			local stepPose, bob = NpcWalk.pose(
+				NpcCrowd.gait[person.kind],
+				joints.ChanT.at[2],
+				walker.route.speed,
+				at.along,
+				at.stretch,
+				person.slope * at.moving, -- đứng lại thì chân thẳng
+				still
+			)
 			local idle = NpcIdle.pose({ Npcs.common, NpcCrowd.idle[person.kind] }, still, time, 0)
 			-- Đang đi thì bớt động tác đứng.
 			pose = NpcWalk.add(stepPose, idle, 1 - at.moving * 0.7)

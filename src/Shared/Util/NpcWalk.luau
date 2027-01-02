@@ -15,7 +15,20 @@ export type Route = {
 	rest: number, -- giây mỗi lần đứng lại
 	period: number, -- giây một vòng, tính cả lúc đứng lại
 }
-export type Place = { x: number, z: number, yaw: number, distance: number, moving: number }
+export type Walker = {
+	route: Route,
+	share: number, -- đi trước bao nhiêu phần vòng
+	side: number, -- stud, lệch sang phải của tuyến
+	real: { number }, -- stud người này thật sự đi được tới từng mốc GRAIN của tuyến: chỗ rẽ bo góc nên ngắn hơn tuyến
+}
+export type Place = {
+	x: number,
+	z: number,
+	yaw: number,
+	moving: number, -- 0 đứng yên, 1 đi đều
+	along: number, -- stud đã đi từ lần đứng trước
+	stretch: number, -- stud từ lần đứng trước tới lần đứng sau
+}
 export type Gait = {
 	swing: number, -- độ, biên độ đưa chân
 	arms: number, -- độ, biên độ đưa tay (nhỏ khi tay cầm đồ)
@@ -29,6 +42,7 @@ local ROUND_TIME = 0.3 -- giây, người chạy nhanh thì bo rộng hơn
 local SAMPLES = 8 -- số điểm lấy trung bình quanh chỗ đang đứng để bo góc
 local EASY_SPEED = 5.5 -- stud/giây, nhanh hơn thì sải chân dài hơn
 local MAX_SWING = 42 -- độ
+local GRAIN = 0.25 -- stud, khoảng cách giữa hai mốc đo quãng đi thật
 
 function NpcWalk.route(points: { { number } }, speed: number, stops: { number }?, rest: number?): Route
 	local at, length = {}, 0
@@ -68,18 +82,19 @@ function NpcWalk.point(route: Route, distance: number): (number, number)
 	return a[1] + (b[1] - a[1]) * share, a[2] + (b[2] - a[2]) * share
 end
 
--- Quãng đường đã đi sau `t` giây của một vòng, và độ mạnh của bước chân (0 đứng yên, 1 đi đều).
-function NpcWalk.travel(route: Route, t: number): (number, number)
+-- Quãng đường đã đi sau `t` giây của một vòng, và độ mạnh của bước chân (0 đứng yên, 1 đi đều). Trả thêm chặng đang
+-- đi: đầu chặng và độ dài, tính theo tuyến; quãng đường có thể vượt quá một vòng để luôn nằm trong chặng.
+function NpcWalk.travel(route: Route, t: number): (number, number, number, number)
 	local count = #route.stops
 	if count == 0 then
-		return (t * route.speed) % route.length, 1
+		return (t * route.speed) % route.length, 1, 0, route.length
 	end
 	local left = t % route.period
 	for index, start in route.stops do
 		local finish = route.stops[index + 1] or route.stops[1] + route.length
 		local leg = finish - start
 		if left < route.rest then
-			return start % route.length, 0
+			return start, 0, start, leg
 		end
 		left -= route.rest
 		local time = leg / route.speed + EASE
@@ -93,16 +108,15 @@ function NpcWalk.travel(route: Route, t: number): (number, number)
 			else
 				s = route.speed * (left - EASE / 2)
 			end
-			return (start + s) % route.length, math.clamp(math.min(left, time - left) / EASE, 0, 1)
+			return start + s, math.clamp(math.min(left, time - left) / EASE, 0, 1), start, leg
 		end
 		left -= time
 	end
-	return route.stops[1] % route.length, 0
+	return route.stops[1], 0, route.stops[1], (route.stops[2] or route.stops[1] + route.length) - route.stops[1]
 end
 
--- Chỗ đứng và hướng mặt của một người. `share`: lệch trước bao nhiêu phần vòng; `side`: lệch sang phải bao nhiêu stud.
-function NpcWalk.place(route: Route, t: number, share: number, side: number): Place
-	local distance, moving = NpcWalk.travel(route, t + share * route.period)
+-- Chỗ đứng ở quãng đường `distance` và hướng đi (véc tơ dài 1).
+local function spot(route: Route, distance: number, side: number): (number, number, number, number)
 	-- Chỗ đứng là trung bình của đoạn đường quanh đó, nên hướng đi đúng bằng dây cung nối hai đầu đoạn.
 	local round = math.max(ROUND, route.speed * ROUND_TIME)
 	local ax, az = NpcWalk.point(route, distance - round)
@@ -116,39 +130,77 @@ function NpcWalk.place(route: Route, t: number, share: number, side: number): Pl
 	local dx, dz = bx - ax, bz - az
 	local long = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
 	dx, dz = dx / long, dz / long
+	return x - dz * side, z + dx * side, dx, dz
+end
+
+function NpcWalk.walker(route: Route, share: number, side: number): Walker
+	local count = math.max(1, math.ceil(route.length / GRAIN))
+	local real = { 0 }
+	local x, z = spot(route, 0, side)
+	for index = 1, count do
+		local nx, nz = spot(route, index / count * route.length, side)
+		real[index + 1] = real[index] + math.sqrt((nx - x) ^ 2 + (nz - z) ^ 2)
+		x, z = nx, nz
+	end
+	return { route = route, share = share, side = side, real = real }
+end
+
+-- Stud người đó thật sự đi được khi tuyến tính là `distance`.
+local function gone(walker: Walker, distance: number): number
+	local real = walker.real
+	local count = #real - 1
+	local laps = distance // walker.route.length
+	local at = (distance - laps * walker.route.length) / walker.route.length * count
+	local index = math.min(count - 1, math.floor(at))
+	local low, high = real[index + 1], real[index + 2]
+	return laps * real[count + 1] + low + (high - low) * (at - index)
+end
+
+-- Chỗ đứng, hướng mặt và chặng đang đi của một người ở giây `t`.
+function NpcWalk.place(walker: Walker, t: number): Place
+	local route = walker.route
+	local distance, moving, start, leg = NpcWalk.travel(route, t + walker.share * route.period)
+	local x, z, dx, dz = spot(route, distance, walker.side)
+	local from = gone(walker, start)
 	return {
-		x = x - dz * side,
-		z = z + dx * side,
+		x = x,
+		z = z,
 		yaw = math.deg(math.atan2(-dx, -dz)),
-		distance = distance,
 		moving = moving,
+		along = gone(walker, distance) - from,
+		stretch = gone(walker, start + leg) - from,
 	}
 end
 
--- Góc khớp khi bước; trả thêm độ hạ người (stud). `leg`: stud từ hông xuống đất; `still`: khớp giữ yên vì tay cầm đồ.
--- Chân trụ lùi đúng bằng quãng người đi tới nên bàn chân đứng yên trên đất; chân kia đưa ra trước trong lúc đó.
+-- Góc khớp khi bước; trả thêm độ hạ người (stud). `leg`: stud từ hông xuống đất; `slope`: độ dốc của mặt đất, dương là
+-- lên dốc; `still`: khớp giữ yên vì tay cầm đồ.
+--   * Chân trụ lùi đúng bằng quãng người đi tới nên bàn chân đứng yên trên đất; chân kia đưa ra trước trong lúc đó.
+--   * Sải chân chỉnh một chút để mỗi chặng vừa đủ số bước: lúc bắt đầu đi và lúc dừng hai chân đều đứng thẳng.
+--   * Trên dốc thì cả hai chân nghiêng theo dốc, nên bàn chân trước và sau cùng nằm trên mặt dốc.
 function NpcWalk.pose(
 	gait: Gait,
 	leg: number,
 	speed: number,
-	distance: number,
-	moving: number,
+	along: number,
+	stretch: number,
+	slope: number,
 	still: { [string]: boolean }?
 ): (NpcIdle.Pose, number)
 	local top = math.min(MAX_SWING, gait.swing * math.max(1, speed / EASY_SPEED))
-	local reach = leg * math.sin(math.rad(top)) -- bàn chân đưa xa nhất, tính từ dưới hông
-	local step = 2 * reach -- một bước
-	local phase = (distance / step) % 2
-	local leftDown = phase < 1
+	local usual = 2 * leg * math.sin(math.rad(top)) -- một bước
+	local step = stretch / math.max(1, math.round(stretch / usual))
+	local reach = math.min(step / 2, leg * 0.9) -- bàn chân đưa xa nhất, tính từ dưới hông
+	local phase = (if step > 0 then along / step else 0) + 0.5
+	local leftDown = phase % 2 < 1
 	local share = phase % 1
-	local planted = reach * (1 - 2 * share) * moving
-	local swinging = reach * (2 * share * share * (3 - 2 * share) - 1) * moving
-	local left = math.deg(math.asin((if leftDown then planted else swinging) / leg))
-	local right = math.deg(math.asin((if leftDown then swinging else planted) / leg))
+	local planted = reach * (1 - 2 * share)
+	local swinging = reach * (2 * share * share * (3 - 2 * share) - 1)
+	local back, front = math.deg(math.asin(planted / leg)), math.deg(math.asin(swinging / leg))
+	local left, right = if leftDown then back else front, if leftDown then front else back
 	local swing = math.clamp((left - right) / (2 * top), -1, 1)
 	local pose: NpcIdle.Pose = {
-		ChanT = { x = left, y = 0, z = 0 },
-		ChanP = { x = right, y = 0, z = 0 },
+		ChanT = { x = left + slope, y = 0, z = 0 },
+		ChanP = { x = right + slope, y = 0, z = 0 },
 		TayT = { x = -gait.arms * swing, y = 0, z = 0 },
 		TayP = { x = gait.arms * swing, y = 0, z = 0 },
 	}
@@ -158,7 +210,7 @@ function NpcWalk.pose(
 		end
 	end
 	-- Chân trụ nghiêng thì hông thấp xuống, để bàn chân vẫn chạm đất.
-	return pose, math.sqrt(leg * leg - planted * planted) - leg
+	return pose, math.sqrt(leg * leg - planted * planted) / math.cos(math.rad(slope)) - leg
 end
 
 -- Cộng hai bộ góc (động tác đứng và bước chân).

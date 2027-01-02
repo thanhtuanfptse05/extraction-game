@@ -58,13 +58,14 @@ return function(t: any)
 		for _, walk in NpcCrowdPlaces.walks do
 			local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
 			for _, walker in walk.walkers do
-				local first = NpcWalk.place(route, 0, walker.share, walker.side)
-				local last = NpcWalk.place(route, route.period, walker.share, walker.side)
+				local who = NpcWalk.walker(route, walker.share, walker.side)
+				local first = NpcWalk.place(who, 0)
+				local last = NpcWalk.place(who, route.period)
 				t.ok(math.abs(first.x - last.x) + math.abs(first.z - last.z) < 0.01, walker.id)
 				local before = first
 				local dt = 1 / 30
 				for step = 1, math.ceil(route.period / dt) do
-					local now = NpcWalk.place(route, step * dt, walker.share, walker.side)
+					local now = NpcWalk.place(who, step * dt)
 					local gone = math.sqrt((now.x - before.x) ^ 2 + (now.z - before.z) ^ 2)
 					t.ok(gone < walk.speed * dt * 2.2, `{walker.id} nhảy {gone} stud`)
 					local turn = math.abs((now.yaw - before.yaw + 180) % 360 - 180)
@@ -85,14 +86,15 @@ return function(t: any)
 			end
 		end
 		t.ok(math.abs(still - 8) < 0.1, `đứng {still} giây`)
-		local pose, bob = NpcWalk.pose(NpcCrowd.gait.n16, 1.95, 5.5, 12.3, 0)
-		t.eq(pose.ChanT.x, 0)
-		t.eq(math.abs(bob), 0)
+		local pose, bob = NpcWalk.pose(NpcCrowd.gait.n16, 1.95, 5.5, 0, 37, 0)
+		t.ok(math.abs(pose.ChanT.x) < 1e-6 and math.abs(pose.ChanP.x) < 1e-6 and math.abs(bob) < 1e-6)
+		local ended = NpcWalk.pose(NpcCrowd.gait.n16, 1.95, 5.5, 37, 37, 0)
+		t.ok(math.abs(ended.ChanT.x) < 1e-6 and math.abs(ended.ChanP.x) < 1e-6, "dừng mà chân còn dang")
 	end)
 
 	t.test("hai chân đưa ngược nhau, tay cầm đồ giữ yên", function()
-		local pose = NpcWalk.pose(NpcCrowd.gait.n32, 1.95, 5, 0.1, 1, NpcCrowd.still.n32)
-		t.ok(pose.ChanT.x > 5 and pose.ChanP.x < -5)
+		local pose = NpcWalk.pose(NpcCrowd.gait.n32, 1.95, 5, 1, 40, 0, NpcCrowd.still.n32)
+		t.ok(pose.ChanT.x * pose.ChanP.x < 0 and math.abs(pose.ChanT.x) > 5)
 		t.ok(pose.TayT == nil and pose.TayP == nil)
 		local sum = NpcWalk.add({ Dau = { x = 1, y = 2, z = 3 } } :: NpcIdle.Pose, pose, 1)
 		t.eq(sum.Dau.y, 2)
@@ -116,44 +118,68 @@ return function(t: any)
 	end)
 
 	t.test(
-		"chân trụ đứng yên trên đất khi đi đều, ở cả đường thẳng lẫn đường thật",
+		"bàn chân trụ đứng yên trên đất ở mọi đoạn: đi đều, lấy đà, dừng lại, rẽ, lên xuống dốc",
 		function()
-			for id, gait in NpcCrowd.gait do
-				local leg = NpcCrowdParts[id].joints.ChanT.at[2]
-				for _, speed in { 5, 7 } do
-					local before
-					for step = 0, 400 do
-						local d = step * 0.02
-						local pose, drop = NpcWalk.pose(gait, leg, speed, d, 1)
-						local lowest, spot, name = math.huge, 0, ""
-						for _, joint in { "ChanT", "ChanP" } do
-							local angle = math.rad(pose[joint].x)
-							local height = leg + drop - leg * math.cos(angle)
-							if height < lowest - 1e-9 then
-								lowest, spot, name = height, d + leg * math.sin(angle), joint
-							end
-						end
-						t.ok(math.abs(lowest) < 1e-6, `{id} chân cách đất {lowest}`)
-						if before and before.name == name then
-							t.ok(math.abs(before.spot - spot) < 1e-6, `{id} trượt {spot - before.spot}`)
-						end
-						before = { name = name, spot = spot }
-					end
-				end
-			end
-			-- Trên tuyến thật: hướng mặt trùng hướng đi.
 			for _, walk in NpcCrowdPlaces.walks do
 				local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
-				for step = 0, math.ceil(route.period * 10) do
-					local a = NpcWalk.place(route, step / 10, 0, 0)
-					local b = NpcWalk.place(route, step / 10 + 0.01, 0, 0)
-					local dx, dz = b.x - a.x, b.z - a.z
-					if math.sqrt(dx * dx + dz * dz) > 0.02 then
-						local off = math.abs((math.deg(math.atan2(-dx, -dz)) - a.yaw + 180) % 360 - 180)
-						t.ok(off < 20, `lệch hướng đi {off} độ`)
+				for _, item in walk.walkers do
+					local who = NpcWalk.walker(route, item.share, item.side)
+					local kind = NpcCrowd.kind(item.id)
+					local leg = NpcCrowdParts[item.id].joints.ChanT.at[2]
+					local dt = 1 / 60
+					local swing = math.rad(math.min(42, NpcCrowd.gait[kind].swing * math.max(1, walk.speed / 5.5)))
+					local usual = 2 * leg * math.sin(swing)
+					local before: { x: number, z: number, count: number, spot: number }?
+					local worst = 0
+					for step = 0, math.ceil(route.period / dt) do
+						local now = NpcWalk.place(who, step * dt)
+						local pose = NpcWalk.pose(NpcCrowd.gait[kind], leg, walk.speed, now.along, now.stretch, 0)
+						-- Bước thứ mấy của chặng: bước chẵn chân trái trụ, bước lẻ chân phải.
+						local count =
+							math.floor(now.along / now.stretch * math.max(1, math.round(now.stretch / usual)) + 0.5)
+						local down = if count % 2 == 0 then pose.ChanT else pose.ChanP
+						local spot = leg * math.sin(math.rad(down.x))
+						if before and before.count == count then
+							local went = math.sqrt((now.x - before.x) ^ 2 + (now.z - before.z) ^ 2)
+							worst = math.max(worst, math.abs(went + spot - before.spot))
+						end
+						before = { x = now.x, z = now.z, count = count, spot = spot }
 					end
+					t.ok(worst < 0.025, `{item.id} trượt {worst} stud trong một khung`)
 				end
 			end
 		end
 	)
+
+	t.test("trên dốc cả hai bàn chân nằm trên mặt dốc", function()
+		local leg, gait = 1.95, NpcCrowd.gait.n16
+		for _, slope in { -12, 0, 12 } do
+			for step = 0, 100 do
+				local pose, drop = NpcWalk.pose(gait, leg, 5.5, step * 0.1, 40, slope)
+				local lowest = math.huge
+				for _, joint in { "ChanT", "ChanP" } do
+					local angle = math.rad(pose[joint].x)
+					local ground = leg * math.sin(angle) * math.tan(math.rad(slope))
+					lowest = math.min(lowest, leg + drop - leg * math.cos(angle) - ground)
+				end
+				t.ok(math.abs(lowest) < 1e-6, `dốc {slope}: chân cách đất {lowest}`)
+			end
+		end
+	end)
+
+	t.test("mặt quay đúng hướng đang đi", function()
+		for _, walk in NpcCrowdPlaces.walks do
+			local route = NpcWalk.route(walk.points, walk.speed, walk.stops, walk.rest)
+			local who = NpcWalk.walker(route, 0, 0)
+			for step = 0, math.ceil(route.period * 10) do
+				local a = NpcWalk.place(who, step / 10)
+				local b = NpcWalk.place(who, step / 10 + 0.01)
+				local dx, dz = b.x - a.x, b.z - a.z
+				if math.sqrt(dx * dx + dz * dz) > 0.02 then
+					local off = math.abs((math.deg(math.atan2(-dx, -dz)) - a.yaw + 180) % 360 - 180)
+					t.ok(off < 20, `lệch hướng đi {off} độ`)
+				end
+			end
+		end
+	end)
 end
