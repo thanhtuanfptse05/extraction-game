@@ -309,6 +309,7 @@ Phần team căn cứ (clan) của mục 10 để sau khi game hoàn chỉnh, kh
 - NPC sự kiện giữ các món giới hạn kiểu kỷ niệm hoặc theo mùa, tách khỏi sáu thương nhân (D-018).
 - NPC gọi theo nghề, nhìn là biết bán gì hay làm gì; không có tên riêng, tính cách hay lời thoại (D-189). Cả 11 NPC dùng thân khối Roblox như người chơi và mặc đồ nghề theo [bảng đã duyệt](model/npc-can-cu.png); NPC sự kiện đổi đồ theo mùa (D-190).
 - Chỗ đứng trong căn cứ 16B theo [bảng vị trí](GD4/npc-vi-tri.jpg), cách 1 (D-213): NPC vũ khí và NPC trang bị ở phòng súng và phòng giáp trong hầm; nhu yếu phẩm, vật liệu, linh tinh và thu mua tụm ở góc trái khu chợ; NPC sự kiện đứng giữa khu sự kiện.
+- Ngoài 11 NPC có chức năng, căn cứ có 161 người ngoại cảnh thuộc 30 kiểu: chỉ huy, lính gác và tuần tra, người bán ở quầy trang trí, thợ, dân cư và gia đình, ở cả ngoài trời và trong hầm; 23 người trong số đó đi lại theo tuyến (D-217). Họ không có phím F. Hình: [20 kiểu](model/npc-ngoai-canh.png), [10 kiểu dân cư](model/npc-dan-cu.png).
 - NPC ở quầy đứng bên trong quầy, người chơi chỉ tới được trước quầy. Phím F chỉ hiện khi đứng phía trước NPC, trong khoảng cho phép (14 stud, TẠM) và camera nhìn vào NPC (D-211).
 - Không có NPC sửa đồ hay NPC chế đồ, vì hai việc đó làm ở bàn (D-018).
 - Nhiệm vụ lên mức quen thuộc của mỗi thương nhân là bài dạy về nhóm hàng của NPC đó. Bảng ghép NPC với bài dạy nằm ở tài liệu Đề xuất bàn, trạm, khu và NPC của căn cứ, mã N1 (D-018).

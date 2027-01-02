@@ -21,6 +21,7 @@ PHAN = {}  # tên phần -> thông tin khớp
 HIEN = ["Than"]
 DUNG = (90, 0, 0)  # đặt hình đùn đứng, mặt quay về trước
 NHE = [False]  # bản nhẹ cho điện thoại: số cạnh theo bán kính, vát một đoạn
+HUU_NHE = [0.45]  # bản nhẹ: phần tam giác giữ lại của khối hữu cơ
 SAI = 0.005  # bản nhẹ: cung tròn lệch tối đa ngần này so với tròn thật (đơn vị món, món cao khoảng 2)
 
 
@@ -327,7 +328,7 @@ def huu_co(cac_cau, mau, o=0.05, lam_min=6, tam_giac=2600, **k):
     """Khối hữu cơ liền: nhiều cầu (tâm, bán kính, tỉ lệ) hòa vào nhau rồi làm mịn."""
     import bpy
 
-    tam_giac = tam_giac * 0.45 if NHE[0] else tam_giac
+    tam_giac = tam_giac * HUU_NHE[0] if NHE[0] else tam_giac
     bm = bmesh.new()
     for c, r, s in cac_cau:
         t = bmesh.new()
