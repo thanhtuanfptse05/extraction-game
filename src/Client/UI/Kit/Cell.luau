@@ -43,6 +43,7 @@ export type Options = {
 	name: string,
 	width: number?, -- mặc định 62
 	height: number?, -- mặc định bằng width
+	chipScale: number?, -- phóng to ô số cấp khi cả cửa sổ bị thu nhỏ (thẻ Sửa trên điện thoại); mặc định 1
 	layoutOrder: number?,
 	parent: Instance?,
 	-- Ngăn dùng nhanh (bản vẽ GĐ1.6 bản 6, Tuán 20/12 "toàn bộ phải có màu giống nhau"): ô luôn trắng, có đồ
@@ -393,6 +394,11 @@ function Cell.create(options: Options): Cell
 	chipStroke.Color = Color3.fromHex(Tokens.color.outline)
 	chipStroke.Thickness = 2
 	chipStroke.Parent = chip
+	if options.chipScale then
+		local grow = Instance.new("UIScale")
+		grow.Scale = options.chipScale
+		grow.Parent = chip
+	end
 	chip.Parent = face
 	local chipLabel = Label.create({
 		name = "Number",

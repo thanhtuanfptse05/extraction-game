@@ -3,6 +3,7 @@
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Guns = require(ReplicatedStorage.Shared.Config.Guns)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -54,30 +55,27 @@ function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: 
 	shell.Shape = Enum.PartType.Cylinder
 	plain(shell)
 	shell.CanCollide = true
-	shell.CanTouch = true
 	shell.CollisionGroup = "Default"
 	shell.Material = Enum.Material.Metal
 	shell.Color = Color3.fromRGB(184, 144, 60)
 	shell.Size = Vector3.new(length, length * 0.28, length * 0.28)
 	shell.CFrame = at * CFrame.Angles(0, math.rad(90), 0)
 	shell.Parent = folder
-	local landed = false
-	shell.Touched:Connect(function(surface)
-		if landed or not surface.Anchored or not surface.CanCollide or surface:IsDescendantOf(folder) then
-			return
+	-- Khối trong map tắt CanTouch nên không có sự kiện Touched: mỗi khung dò đoạn vỏ vừa bay qua và ngay dưới nó.
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { folder }
+	params.RespectCanCollide = true
+	local last = at.Position
+	local watch: RBXScriptConnection
+	watch = RunService.Heartbeat:Connect(function()
+		local now = shell.Position
+		local result = workspace:Raycast(last, now - last - Vector3.yAxis * length, params)
+		last = now
+		if result and result.Instance.Anchored then
+			watch:Disconnect()
+			AudioController.casing(id, now, result.Material)
 		end
-		landed = true
-		local material = surface.Material
-		if surface:IsA("Terrain") then
-			local params = RaycastParams.new()
-			params.FilterType = Enum.RaycastFilterType.Include
-			params.FilterDescendantsInstances = { surface }
-			local result = workspace:Raycast(shell.Position + Vector3.yAxis, -Vector3.yAxis * 2, params)
-			if result then
-				material = result.Material
-			end
-		end
-		AudioController.casing(id, shell.Position, material)
 	end)
 	shell.AssemblyLinearVelocity = velocity
 		+ at:VectorToWorldSpace(
@@ -87,6 +85,7 @@ function GunEffects.case(at: CFrame, velocity: Vector3, length: number, folder: 
 		Vector3.new(random:NextNumber(-20, 20), random:NextNumber(-25, 25), random:NextNumber(-20, 20))
 	task.delay(config.seconds, function()
 		live -= 1
+		watch:Disconnect()
 		shell:Destroy()
 	end)
 end

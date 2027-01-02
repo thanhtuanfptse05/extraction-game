@@ -11,7 +11,8 @@ local GunModels = require(ReplicatedStorage.Shared.Models.GunModels)
 type Piece = { part: BasePart, motor: Motor6D, shown: number }
 type Loose = { instance: BasePart, where: CFrame, relative: CFrame? }
 -- Băng đạn rời đang nằm trên đầu tay trái của người đang khoe súng (chỉ người ngoài thấy).
-export type Carry = { torso: BasePart, tip: Vector3, weight: number }
+-- `thick`: nửa bề dày bàn tay, để băng nằm trên mặt tay của mọi vóc người.
+export type Carry = { torso: BasePart, tip: Vector3, weight: number, thick: number }
 export type Gun = {
 	id: string,
 	model: Model,
@@ -98,14 +99,14 @@ end
 local function makeLoose(gun: Gun, what: any): Loose?
 	if type(what) == "string" then
 		local name = GunMotion.nameOf(gun, what)
-		local item = if name then gun.placed[name] else nil
+		local item = if name then gun.placed[name] else GunLoadout.spare(gun.parts, gun.loadout, what)
 		local piece = if item then GunModels.clonePiece(item, gun.id, gun.library.scale) else nil
 		if item == nil or piece == nil then
 			return nil
 		end
-		local center, scale = item.info.center, item.scale * gun.library.scale
-		-- Rãnh của vật rời đã gồm chỗ lắp của mảnh, chỉ còn tâm lưới.
-		local where = CFrame.new(center[1] * scale, center[2] * scale, center[3] * scale) * piece.CFrame.Rotation
+		-- Rãnh của vật rời là chỗ của cả khẩu súng lúc mảnh còn lắp, nên phải cộng chỗ lắp của mảnh (lúc nhả băng, rãnh
+		-- trùng gốc súng ở mọi khẩu).
+		local where = GunModels.placement(item, gun.library.scale) * piece.CFrame.Rotation
 		return { instance = piece :: BasePart, where = where }
 	end
 	local part = Instance.new("Part")
@@ -126,7 +127,8 @@ local function clearLoose(gun: Gun, keep: { [any]: boolean }?)
 end
 
 -- Áp một khung lên khẩu trên tay. `clip` nil là về thế nghỉ. `origin`: gốc để đặt vật rời (HumanoidRootPart, đã bù
--- phần hạ người khi ngồi).
+-- phần hạ người khi ngồi). `riding`: vật rời đi theo súng (Inspect, hoặc súng còn đang chuyển dáng), chỗ đặt thật do
+-- alignInspect tính sau khi súng đã vào chỗ.
 -- Rebuild the authoring rig in nen_hoat_anh.py. Prop tracks are root-relative,
 -- but the rendered weapon moves with the player's arm length and shoulder.
 local function referenceGun(gun: Gun, clip: GunClip.Clip, frame: number): CFrame
@@ -145,6 +147,25 @@ local function referenceGun(gun: Gun, clip: GunClip.Clip, frame: number): CFrame
 		end
 	end
 	return CFrame.new(0, -0.8, 0) * lower * CFrame.new(0, 0.2, 0) * upper * CFrame.new(1, 1.363, 0) * weapon
+end
+
+-- Góc của mọi mảnh nằm sau điểm `grip` (hệ súng), để biết phần sau súng có chạm ngực không.
+function GunMotion.rearCorners(gun: Gun, grip: Vector3): { Vector3 }
+	local list = {}
+	for _, piece in gun.pieces do
+		local where, half = piece.motor.C1:Inverse(), piece.part.Size / 2
+		for x = -1, 1, 2 do
+			for y = -1, 1, 2 do
+				for z = -1, 1, 2 do
+					local corner = where * (half * Vector3.new(x, y, z))
+					if corner.Z > grip.Z then
+						table.insert(list, corner)
+					end
+				end
+			end
+		end
+	end
+	return list
 end
 
 -- Băng đạn đang rời khỏi súng, nếu có, và rãnh của nó trong hoạt ảnh.
@@ -224,7 +245,9 @@ function GunMotion.alignInspect(gun: Gun, main: BasePart, carry: Carry?)
 			+ math.abs(frame.UpVector.Y) * size.Y
 			+ math.abs(frame.LookVector.Y) * size.Z
 		local torso = carry.torso.CFrame
-		local target = torso * carry.tip + Vector3.new(0, 0.44 + height * 0.45, 0) - torso.LookVector * 0.02
+		local target = torso * carry.tip
+			+ Vector3.new(0, carry.thick - 0.06 + height * 0.45, 0)
+			- torso.LookVector * 0.02
 		shift = (target - frame.Position) * carry.weight
 	end
 	for _, item in gun.loose do
@@ -240,7 +263,7 @@ function GunMotion.apply(
 	frame: number,
 	origin: CFrame,
 	folder: Instance,
-	inspecting: boolean?
+	riding: boolean?
 )
 	local moved: { [string]: CFrame }, hidden: { [string]: boolean } = {}, {}
 	if clip then
@@ -295,14 +318,10 @@ function GunMotion.apply(
 				local track: GunClip.Track = { "", prop[4], prop[5], prop[6] }
 				local pose = GunClip.sample(gun.library, track, frame)
 				local sample = GunModels.poseCFrame(pose, 1)
-				if inspecting then
+				if riding then
 					local base = reference or referenceGun(gun, clip, frame)
 					reference = base
-					local name = if type(prop[1]) == "string" then GunMotion.nameOf(gun, prop[1]) else nil
-					local mounted = if name then gun.pieces[name] else nil
-					-- Named tracks move the full mounted piece, including the socket offset.
-					local where = if mounted then mounted.motor.C1:Inverse() else item.where
-					item.relative = base:ToObjectSpace(sample) * where
+					item.relative = base:ToObjectSpace(sample) * item.where
 				else
 					item.relative = nil
 					item.instance.CFrame = origin * sample * item.where

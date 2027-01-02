@@ -128,10 +128,10 @@ return function(t)
 	end)
 
 	t.test(
-		"ngồi xổm, ngồi ghế: súng dài được nâng cho nòng khỏi cắm đất, súng ngắn giữ nguyên",
+		"ngồi xổm: súng dài được nâng cho nòng khỏi cắm đất, súng ngắn giữ nguyên",
 		function()
 			local pose = GearVisual.beside(rule, RIFLE, 1, 0.8, 0.5)
-			for _, drop in { rule.crouch, rule.sit } do
+			for _, drop in { rule.crouch } do
 				local lift = GearVisual.lift(rule, pose, RIFLE, drop)
 				t.ok(lift > 0)
 				t.ok(near(place(pose, { 0, 0, RIFLE.front })[2] + lift, rule.floor + drop))
@@ -144,7 +144,7 @@ return function(t)
 				end
 			end
 			local pistol = { left = -0.1, right = 0.1, top = 0.5, front = -1.2, back = 0.2 }
-			t.eq(GearVisual.lift(rule, GearVisual.beside(rule, pistol, 1, 0.8, 0.5), pistol, rule.sit), 0)
+			t.eq(GearVisual.lift(rule, GearVisual.beside(rule, pistol, 1, 0.8, 0.5), pistol, rule.crouch), 0)
 		end
 	)
 

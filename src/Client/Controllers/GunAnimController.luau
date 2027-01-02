@@ -101,6 +101,7 @@ type State = {
 	reloadMark: any,
 	hold: number, -- 0 đến 1: đang chuyển sang dáng khoe súng (chỉ với người khác)
 	carry: GunMotion.Carry?,
+	rear: { Vector3 }?, -- góc phần sau súng, tính một lần cho mỗi bộ mảnh
 	spinSince: number?, -- nòng quay (M134) bắt đầu lấy đà lúc nào
 	motor: Sound?,
 	motorPhase: string?,
@@ -386,6 +387,7 @@ local function start(player: Player, character: Model, humanoid: Humanoid, model
 		reloadMark = nil,
 		hold = 0,
 		carry = nil,
+		rear = nil,
 		spinSince = nil,
 		contacts = {},
 	}
@@ -781,6 +783,7 @@ end
 
 -- Dáng khoe súng của người khác: chuyển dần vào và ra, bị ngắt thì về nhanh.
 local HOLD_EASE, HOLD_CUT = 0.3, 0.1
+local CHEST_GAP = 0.3 -- chừa cho tấm giáp ngực
 local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: number): InspectHold.Contacts?
 	local action = state.action
 	if action and action.kind == "inspect" then
@@ -798,9 +801,16 @@ local function holdOf(state: State, upper: GunRig.Poses, frame: number, dt: numb
 	local magazine
 	left, magazine = GunMotion.magazineHold(state.gun, left, frame)
 	local grip, rest = main:FindFirstChild("Grip"), main:FindFirstChild("Support")
+	local hold = if grip and grip:IsA("Attachment") then grip.Position else right.Position
+	local rear = state.rear or GunMotion.rearCorners(state.gun, hold)
+	state.rear = rear
+	local torso = state.character:FindFirstChild("UpperTorso") or state.character:FindFirstChild("Torso")
 	return {
+		rear = rear,
+		front = -(if torso and torso:IsA("BasePart") then torso.Size.Z / 2 else 0.5) - CHEST_GAP,
 		weight = state.hold * state.hold * (3 - 2 * state.hold),
 		right = right.Position,
+		grip = hold,
 		left = left.Position,
 		support = support,
 		magazine = magazine,
@@ -832,6 +842,7 @@ local function update(player: Player, dt: number)
 	end
 	if active.partsChanged then
 		active.gun.pieces = GunMotion.collectPieces(model)
+		active.rear = nil
 		active.muzzle = attachmentOf(model, "Muzzle")
 		active.eject = attachmentOf(model, "Eject")
 		active.partsChanged = false
@@ -1076,11 +1087,17 @@ local function update(player: Player, dt: number)
 		}, active.grip)
 	end
 	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local hand = character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")
 	active.carry = if tip
 			and hold
 			and torso
 			and torso:IsA("BasePart")
-		then { torso = torso, tip = tip, weight = hold.magazine * hold.weight }
+		then {
+			torso = torso,
+			tip = tip,
+			weight = hold.magazine * hold.weight,
+			thick = if hand and hand:IsA("BasePart") then hand.Size.Z / 2 else 0.5,
+		}
 		else nil
 	GunMotion.apply(
 		active.gun,
@@ -1088,7 +1105,7 @@ local function update(player: Player, dt: number)
 		partFrame,
 		root.CFrame * CFrame.new(0, lift, 0),
 		Tracers.folder(),
-		action ~= nil and action.kind == "inspect"
+		action ~= nil and (action.kind == "inspect" or active.upper.from ~= nil)
 	)
 	if mine and inspecting and arms then
 		leftContact = GunMotion.magazineContact(active.gun, leftContact, partFrame)
@@ -1098,13 +1115,14 @@ end
 function GunAnimController:Start()
 	RunService:BindToRenderStep("GunInspectArms", Enum.RenderPriority.Camera.Value + 4, function()
 		for player, other in states do
-			if
-				player ~= Players.LocalPlayer
-				and other.action
-				and other.action.kind == "inspect"
-				and other.grip.Part1
-			then
-				GunMotion.alignInspect(other.gun, other.grip.Part1, other.carry)
+			local action, main = other.action, other.grip.Part1
+			if action and main then
+				if action.kind ~= "inspect" then
+					-- Súng còn đang chuyển sang dáng của đoạn mới: vật rời đi theo súng, không theo chỗ cuối của dáng.
+					GunMotion.alignInspect(other.gun, main)
+				elseif player ~= Players.LocalPlayer then
+					GunMotion.alignInspect(other.gun, main, other.carry)
+				end
 			end
 		end
 		local view, fit = replica, arms
@@ -1121,6 +1139,10 @@ function GunAnimController:Start()
 			if part.Parent then
 				part.LocalTransparencyModifier = 1
 			end
+		end
+		-- Lưng sát tường thì camera làm mờ cả nhân vật, kể cả súng; lúc khoe chỉ còn súng và hai tay nên luôn vẽ rõ.
+		for _, piece in state.gun.pieces do
+			piece.part.LocalTransparencyModifier = 0
 		end
 		Hands.weapon(fit, camera.CFrame, main.CFrame, rightContact, leftContact)
 		view.Parent = camera

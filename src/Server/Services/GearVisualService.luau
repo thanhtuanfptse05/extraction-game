@@ -35,7 +35,13 @@ local BACK_POINT = "BodyBackAttachment"
 local ARMOR_BACK, ARMOR_SHOULDER = "Lung", "VaiP"
 local PACK_BAG, PACK_STRAP = "Tui", "Quai"
 
-type BackGun = { weld: Weld, at: CFrame, pose: GearVisual.Pose, box: GearVisual.GunBox }
+type BackGun = {
+	weld: Weld,
+	at: CFrame,
+	pose: GearVisual.Pose,
+	box: GearVisual.GunBox,
+	shown: { [BasePart]: number }, -- độ trong gốc của từng mảnh
+}
 type Worn = {
 	pieces: { GearVisual.Piece },
 	guns: { BackGun },
@@ -188,7 +194,8 @@ local function backWeld(model: Model, torso: BasePart): Weld?
 	return nil
 end
 
--- Ngồi xổm hay ngồi ghế thì nâng súng sau lưng lên để nòng không cắm đất, không xuyên ghế; đứng dậy thì trả về.
+-- Ngồi xổm thì nâng súng sau lưng lên để nòng không cắm đất. Ngồi ghế thì ẩn súng, không thì súng xuyên tựa ghế
+-- (TẠM, 02/01/2027). Đứng dậy thì trả về.
 local function settle(character: Model)
 	local entry = worn[character]
 	if entry == nil then
@@ -196,13 +203,14 @@ local function settle(character: Model)
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local rule = Config.backGun
-	local drop = if humanoid and humanoid.Sit
-		then rule.sit
-		elseif character:GetAttribute(Attributes.Crouching) == true then rule.crouch
-		else 0
+	local seated = humanoid ~= nil and humanoid.Sit
+	local drop = if character:GetAttribute(Attributes.Crouching) == true then rule.crouch else 0
 	for _, gun in entry.guns do
 		local lift = if drop > 0 then GearVisual.lift(rule, gun.pose, gun.box, drop) else 0
 		gun.weld.C0 = gun.at + Vector3.new(0, lift, 0)
+		for part, transparency in gun.shown do
+			part.Transparency = if seated then 1 else transparency
+		end
 	end
 end
 
@@ -272,7 +280,13 @@ local function build(character: Model, pieces: { GearVisual.Piece }, looks: Look
 			put(character, folder, piece, model)
 			local weld = if gun then backWeld(model, torso) else nil
 			if gun and weld then
-				table.insert(entry.guns, { weld = weld, at = gun.at, pose = gun.pose, box = gun.box })
+				local shown: { [BasePart]: number } = {}
+				for _, part in model:GetDescendants() do
+					if part:IsA("BasePart") then
+						shown[part] = part.Transparency
+					end
+				end
+				table.insert(entry.guns, { weld = weld, at = gun.at, pose = gun.pose, box = gun.box, shown = shown })
 			end
 		end
 	end
