@@ -110,6 +110,17 @@ Máy kiểm theo dõi thêm biến lấy ra từ hồ sơ (`local x = data.y`) v
 - **Giới hạn của máy kiểm** (ghi ở mục 5 của `docs/kien-truc.md`): không thấy lần ghi nằm trong hàm khác nhận bảng của hồ sơ làm tham số.
 - Chế đồ, nâng bàn chế, học bản thiết kế chưa chạy lại trong Studio sau khi sửa (làm ở lượt chạy thử cuối phiếu).
 
+### G. Gỡ sảnh khối xám cũ (thêm ngày 03/01/2027 theo lời Tuán)
+
+Lời Tuán, 03/01/2027 00:31, khi thấy lượt chạy thử Studio hiện sảnh khối xám: "cái base xám đang tạo hiện tại là map cũ rồi, nó phải xóa đi rồi cơ. cái sảnh game mới là cái khác". Phần này làm theo lời đó, ngoài 6 phần đã duyệt lúc đầu.
+
+**Đã làm (03/01/2027).**
+- `BaseMapService` không còn dựng gì (bỏ khoảng 270 dòng dựng sàn, tường, khu, NPC khối, xe, thang máy, bia). Nó chỉ kiểm sảnh `Workspace.BaseMap` theo hợp đồng `docs/base-map.md`. Place thiếu sảnh (dựng chỉ bằng Rojo) thì Output báo lỗi đỏ kèm cách dựng bản Cửa Hầm (`tools/base16/Build.ps1`), không có gì được dựng thay.
+- `Config/Base` chỉ còn 4 thông số dùng cho mọi sảnh (`range.headHeight`, `range.checkEvery`, `spawnSpread`, `respawnDelay`); toàn bộ tọa độ của sảnh xám đã xóa. `Shared/Systems/BaseLayout` chỉ còn phép rải người quanh điểm hiện. `scripts/base-sketch.luau` (vẽ sơ đồ sảnh xám) đã xóa.
+- Test: 9 bài chỉ kiểm bố cục sảnh xám đã xóa cùng code của nó (bộ test từ 1187 còn 1179); bài "bia nằm trong khu tập bắn của Config/Base" rút còn phần thông số; bài NPC lấy danh sách 11 vai trực tiếp thay cho bảng khu của sảnh xám; thêm bài chặn việc thêm lại code dựng sảnh hay tọa độ sảnh vào `Config/Base`.
+- Hệ quả cần biết: từ nay muốn thử căn cứ trong Studio thì phải dùng bản có sảnh Cửa Hầm. Bản dựng của CI và của phiên cloud (chỉ Rojo) không có sảnh; CI không chạy game nên không ảnh hưởng.
+- Không đụng: phòng riêng (vẫn là khối tạm do `RoomService` dựng), map thử khối xám của place trận (`Config/TestMap`), các khối tạm của món chưa có model.
+
 ## Dữ liệu, lệnh, đường ống, sự kiện
 
 - **Dữ liệu mới:** `Config/Movement.guard` (số TẠM của phần D). Bảng mũi tên của 4 máy. Không đổi `Contracts/Types`, không đổi Remote nào, không tăng version hợp đồng.
@@ -156,9 +167,10 @@ Trạng thái lúc 21:00 ngày 02/01/2027: code cả 6 phần đã xong, lượt
 - [ ] Máy bị đặt tốc độ chạy gấp đôi bị trạm soát bắt trong 1 giây; người chơi bình thường chạy, lăn, bị hất, đi thang máy 10 phút không bị bắt lần nào. (Luật thuần: bài test đạt. Trong Studio: chưa chạy.)
 - [ ] `WeaponService` không còn chữ `practice`, `InShootingRange`, `RangeTarget`; bãi tập chơi như cũ. (Phần đọc mã: bài test đạt. Chơi ở bãi tập trong Studio: chưa chạy.)
 - [x] Máy kiểm hồ sơ bắt được lần ghi qua biến trung gian (có bài test cố tình vi phạm).
-- [x] Toàn bộ test cũ vẫn đạt, không xóa hay tắt bài nào (1141 bài lúc bắt đầu, nay 1183).
+- [x] Toàn bộ test cũ vẫn đạt, không tắt bài nào (1141 bài lúc bắt đầu, 1187 sau 6 phần và bản sửa trạm soát). Phần G xóa 9 bài chỉ kiểm bố cục sảnh xám cùng với code của sảnh đó và thêm 1 bài chặn thêm lại, còn 1179.
 - [ ] Output Studio không có dòng đỏ do code game, ở cả hai place. (Chưa chạy.)
 - [x] CI xanh (6/6 ở commit `1acfd687`).
+- [ ] Place căn cứ không còn tự dựng sảnh khối xám: bản có sảnh Cửa Hầm chạy như cũ, bản thiếu sảnh báo lỗi đỏ chỉ cách dựng. (Đọc mã và bài test: đạt. Trong Studio: chờ lượt chạy thử.)
 
 ## Câu hỏi cho Tuán (đã trả lời 02/01/2027: chọn A)
 

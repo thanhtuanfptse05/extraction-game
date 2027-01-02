@@ -1,5 +1,5 @@
 --!strict
--- Tên khu và tên NPC khối xám ở căn cứ (phiếu docs/demos/GD2.1-can-cu-khoi-xam.md). Server đặt khóa chuỗi vào thuộc
+-- Tên khu và tên NPC ở căn cứ (docs/base-map.md). Server đặt khóa chuỗi vào thuộc
 -- tính "NameKey" của khối mang tag "BaseLabel" (Contracts/BaseMarkers, docs/base-map.md); máy người chơi gắn một bảng chữ nổi
 -- (BillboardGui) theo ngôn ngữ người chơi và đổi chữ khi đổi ngôn ngữ.
 -- TẠM tới khi có bản vẽ: chữ trắng kiểu "chữ trên cảnh game" của bộ khung mẫu C (Kit/Label có viền), không khung nền.

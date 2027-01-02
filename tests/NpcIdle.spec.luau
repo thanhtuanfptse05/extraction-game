@@ -1,7 +1,6 @@
 --!strict
 -- NPC căn cứ: động tác đứng (Shared/View/NpcIdle), bảng vai (Config/Npcs) và bảng mảnh sinh từ tệp .glb (Models/NpcParts).
 
-local Base = require("../src/Shared/Config/Base")
 local NpcIdle = require("../src/Shared/View/NpcIdle")
 local NpcParts = require("../src/Shared/Models/NpcParts")
 local Npcs = require("../src/Shared/Config/Npcs")
@@ -9,19 +8,28 @@ local Npcs = require("../src/Shared/Config/Npcs")
 return function(t: any)
 	t.test("mọi NPC của căn cứ trừ hai đồ vật đều có model riêng", function()
 		local used = {}
-		for _, zone in Base.zones do
-			for _, npc in zone.npcs do
-				if npc.id == "quest_board" or npc.id == "trade_table" then
-					continue
-				end
-				local id = Npcs.models[npc.id]
-				t.ok(id ~= nil, npc.id)
-				t.ok(used[id] == nil, `{npc.id} dùng trùng model {id}`)
-				t.ok(NpcParts[id] ~= nil, id)
-				t.ok(Npcs.idle[id] ~= nil, id)
-				t.ok(Npcs.faceYaw[npc.id] ~= nil, npc.id)
-				used[id] = true
-			end
+		-- 11 vai NPC của sảnh (sáu thương nhân, sự kiện, nhiệm vụ khởi đầu, đồ y tế, chữa trị, chủ quán rượu).
+		local roles = {
+			"misc",
+			"weapons",
+			"gear",
+			"supplies",
+			"materials",
+			"buyer",
+			"event",
+			"starter",
+			"medic_trader",
+			"healer",
+			"tavern_keeper",
+		}
+		for _, role in roles do
+			local id = Npcs.models[role]
+			t.ok(id ~= nil, role)
+			t.ok(used[id] == nil, `{role} dùng trùng model {id}`)
+			t.ok(NpcParts[id] ~= nil, id)
+			t.ok(Npcs.idle[id] ~= nil, id)
+			t.ok(Npcs.faceYaw[role] ~= nil, role)
+			used[id] = true
 		end
 	end)
 

@@ -27,8 +27,8 @@ return {
 	teleportFloodedDelay = 15,
 	-- Studio: mặc định không chuyển place. StudioRaidTravel trên Workspace cho phép thử bằng kho riêng.
 	travelInStudio = false,
-	-- Cổng vào trận ở căn cứ: mọi nhắc bấm phím (ProximityPrompt) mang tag này. GĐ2.1: nhắc nằm trên xe ở bãi xe
-	-- (vị trí, cỡ xe, khoảng bấm ở Config/Base.car); căn cứ thật chỉ cần đặt tag này lên nhắc của xe.
+	-- Cổng vào trận ở căn cứ: mọi nhắc bấm phím (ProximityPrompt) mang tag này. Nhắc nằm trên xe ở bãi xe của
+	-- sảnh (docs/base-map.md): sảnh chỉ cần đặt tag này lên nhắc của xe.
 	-- Thông tin trận server căn cứ gửi sang server trận (hợp đồng GĐ3.0, RaidTicketService). Số TẠM.
 	ticket = {
 		store = "RaidTicket", -- tên HashMap trong MemoryStore
