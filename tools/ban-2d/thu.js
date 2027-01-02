@@ -239,5 +239,5 @@ test('thay-doi.js: ghi một map thì phần chữ đầu tệp và map kia còn
   const chu = require('fs').readFileSync(require('path').join(__dirname, 'thay-doi.js'), 'utf8')
   const a = PA.ghiTep(chu, 'ho-marlow', 'x', [{ mon: 1, dx: 2, ghi: 'thử "ngoặc"' }]), b = PA.ghiTep(a, 'can-cu', 'y', [{ xoa: [3] }])
   A.equal(b.slice(0, b.indexOf('window.')), chu.slice(0, chu.indexOf('window.')))
-  A.deepEqual(PA.docTep(b), { 'can-cu': { ban: 'y', sua: [{ xoa: [3] }] }, 'ho-marlow': { ban: 'x', sua: [{ mon: 1, dx: 2, ghi: 'thử "ngoặc"' }] }, 'ho-marlow-3': { ban: 'b4d08810', sua: [] } })
+  A.deepEqual(PA.docTep(b), { 'can-cu': { ban: 'y', sua: [{ xoa: [3] }] }, 'ho-marlow': { ban: 'x', sua: [{ mon: 1, dx: 2, ghi: 'thử "ngoặc"' }] }, 'ho-marlow-3': { ban: '8fb11f55', sua: [] } })
 })

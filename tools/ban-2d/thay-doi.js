@@ -16,6 +16,6 @@ window.THAY_DOI = {
   ] },
   "ho-marlow": { "ban": "7bc0adf9", "sua": [
   ] },
-  "ho-marlow-3": { "ban": "b4d08810", "sua": [
+  "ho-marlow-3": { "ban": "8fb11f55", "sua": [
   ] },
 }

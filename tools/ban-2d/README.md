@@ -37,7 +37,7 @@ node tools/ban-2d/chay_do.js ho-marlow-3 <thư mục tạm>       # đo bằng c
 python3 tools/ban-2d/dung_ban.py --va <bàn đã dựng> <ra.html> <thư mục tạm> [gói.json]   # đưa vào bàn đã dựng mà không cần bàn gốc
 ```
 
-`tao_marlow3.py` giữ khung (hồ, sông, đồi, cầu, đường, nhà) và xếp lại vật đặt trên đó; `marlow3_giu.js` để lại món đang cắt đường nhìn dài hoặc là chỗ nấp duy nhất; `marlow3_dich.py` đặt lại chỗ địch ngoài khu. Mọi số trong `LUAT` là đề xuất cho tới khi Tuán chốt. Map trận mới trên bàn khai ở `TRAN_DS` (`ban.js`), `THIET_KE` (`dung_ban.py`) và `MA` (`vung.js`).
+`tao_marlow3.py` giữ khung (hồ, sông, đồi, cầu, nhà; đường nắn ở 8 chỗ theo bảng `NAN`) và xếp lại vật đặt trên đó, không để vật chắn nào trong lòng đường; `marlow3_giu.js` để lại món đang cắt đường nhìn dài hoặc là chỗ nấp duy nhất; `marlow3_dich.py` đặt lại chỗ địch ngoài khu. Mọi số trong `LUAT` là đề xuất cho tới khi Tuán chốt. Map trận mới trên bàn khai ở `TRAN_DS` (`ban.js`), `THIET_KE` (`dung_ban.py`) và `MA` (`vung.js`).
 
 ## Làm mới dữ liệu khi bố cục đổi
 

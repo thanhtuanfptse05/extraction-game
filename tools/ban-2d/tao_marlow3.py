@@ -1,4 +1,4 @@
-"""Dựng bản 2D "Hồ Marlow 3" từ bản Hồ Marlow đang chạy: giữ khung (hồ, sông, đồi, cầu, đường, nhà),
+"""Dựng bản 2D "Hồ Marlow 3" từ bản Hồ Marlow đang chạy: giữ khung (hồ, sông, đồi, cầu, nhà; đường nắn ở vài chỗ, bảng NAN),
 xếp lại mọi thứ đặt trên đó theo luật ghi ở docs/design/map-moi/ban-2d/ho-marlow-3.md.
 
     python3 tools/ban-2d/tao_marlow3.py [thư mục ghi nhật ký]
@@ -17,7 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import substring, unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -36,8 +36,8 @@ LUAT = dict(
     # ven đường
     tram_cach=60,                  # chỗ nấp ven đường cách nhau từ 60 stud dọc đường
     tram_mon=2,
-    lan_trong=6,                   # vật chắn tầm nhìn trên đường chừa một làn từ 6 stud (ngưỡng hành lang), đường rộng thì nửa lòng đường
-    so_le=18,                      # hai vật chắn so le cách nhau 18 stud dọc đường
+    nan_dai=60,                    # khúc lượn của đường dài 60 stud mỗi bên tâm; lệch vừa đủ để mỏm đá đứng ở tim đường cũ
+    le_trong=1.5,                  # lòng đường luôn trống: mọi vật chắn đứng cách mép đường từ 1,5 stud
     linh_nap=12,                   # chỗ lính đứng ngoài trời có vật nấp trong 12 stud (địch tìm chỗ nấp từ 12 stud, Config/Enemies.coverSearchMin)
     hom_dua=3,                     # hòm ngoài trời đang dựa vào một vật trong 3 stud thì vật đó ở lại
     nap_xa=40,                     # không chỗ đi được nào cách vật che quá 40 stud (chạy 2 giây)
@@ -201,39 +201,171 @@ def san_khu(B):
                 B.bo(i, "khu: vật nấp đứng riêng quá dày", True)
 
 
-# ---------------------------------------------------------------- 2. chỗ nấp ven đường
-def so_le(B, k, s, ds, ci, mau0="hay_stack"):
-    """Đặt một cặp vật chắn so le trên đường k tại vị trí s: mỗi món chắn một bên, chừa một làn đi. Trả về hai chỉ số món."""
+# ---------------------------------------------------------------- 0. nắn đường
+# Lòng đường để trống thì một đoạn đường thẳng dài chỉ còn một cách cắt đường nhìn: cho đường lượn quanh một mỏm đá.
+# Mỗi dòng: tên đường, tâm khúc lượn trên tim đường cũ (x, z), độ lệch sang bên (dương là bên trái theo chiều vẽ đường).
+# Bảng này do `python3 tools/ban-2d/tao_marlow3.py --tim-nan` tìm ra (đoạn nào còn đường nhìn quá ngưỡng thì thêm một khúc lượn ở giữa), rồi chép cố định vào đây.
+NAN = [
+    ["Trục bắc", 1777.4, -658.9, -16.7],  # đoạn thẳng 528 stud từ Ga hàng tới Xưởng cưa: hai khúc lượn ngược bên nhau
+    ["Trục bắc", 1865.9, -626.7, 13.2],
+    ["Trục nam", 2011.9, 671.2, 15.7],    # đoạn thẳng 445 stud giữa Làng tre và cầu nam
+    ["Trục bắc", 2736.3, -617.1, 16.7],   # đường vào cầu bắc từ phía đông, 355 stud
+    ["Trục nam", 1549.8, -462.9, 15.7],   # đoạn bắc nam phía tây, nhìn thẳng vào sân Ga hàng
+    ["Trục nam", 2325.8, 742.0, -15.7],   # đường vào cầu nam từ phía tây, 353 stud
+    ["Trục bắc", 3198.6, 347.9, 16.7],    # đoạn bắc nam qua Xưởng máy, 325 stud
+    ["Làng tre", 1620.8, 714.7, -2.5, 20],  # nhích 2,5 stud trên 40 stud để mép đường thôi cắt qua một cột hiên (có từ bản đang chạy); không thêm đá
+]
+if os.environ.get("M3_NAN"):
+    NAN = json.load(open(os.environ["M3_NAN"], encoding="utf8"))
+
+
+def lech_nan(B, k, ngang=True):
+    """Độ lệch vừa đủ để mỏm đá đứng ở tim đường cũ mà vẫn cách mép đường mới một khoảng lề. Đá nằm ngang đường thì che rộng hơn nhưng đường phải lệch nhiều hơn."""
+    kh = B.M["rock_c"]["khung"]
+    return B.P["duong"][k]["rong"] / 2 + LUAT["le_trong"] + (max(-kh[0], kh[2]) if ngang else max(-kh[1], kh[3])) + 0.3
+
+
+def uon(t, s0, lech, w, buoc=6.0):
+    """Tim đường t lượn sang bên quanh vị trí s0: lệch nhiều nhất ở s0, về 0 ở s0 ± w. Trả về dãy điểm mới và hàm dịch một điểm bất kỳ theo khúc lượn."""
+    def dich(s):
+        return lech * math.cos(math.pi * (s - s0) / (2 * w)) ** 2 if abs(s - s0) < w else 0.0
+
+    def phap(s):
+        a, b = t.interpolate(max(0, s - 1)), t.interpolate(min(t.length, s + 1))
+        d = math.hypot(b.x - a.x, b.y - a.y) or 1
+        return -(b.y - a.y) / d, (b.x - a.x) / d
+
+    ss = sorted({0.0, t.length} | {t.project(Point(p)) for p in t.coords if abs(t.project(Point(p)) - s0) >= w} | set(np.arange(s0 - w, s0 + w + 0.01, buoc)))
+    diem = []
+    for s in ss:
+        g, (nx, nz) = t.interpolate(s), phap(s)
+        diem.append([round(g.x + nx * dich(s), 1), round(g.y + nz * dich(s), 1)])
+    return diem, dich, phap
+
+
+def cho_nan(B, k, s0, da_co=()):
+    """Khúc lượn ở vị trí s0 của đường k có đặt được không; trả về độ lệch (đã chọn bên) hoặc None."""
     P, L = B.P, LUAT
-    t, rong = B.tim[k], P["duong"][k]["rong"]
-    r, lan = rong / 2, max(L["lan_trong"], rong / 2)
-    cap = []
-    for thu, dau in ((0, 1), (1, -1)):
-        s2 = min(t.length - 2, max(2, s + (thu - 0.5) * L["so_le"]))
-        g, a, b = t.interpolate(s2), t.interpolate(s2 - 1), t.interpolate(s2 + 1)
-        tx, tz = b.x - a.x, b.y - a.y
-        d = math.hypot(tx, tz) or 1
-        nx, nz = -tz / d * dau, tx / d * dau
-        mau = B.mon[ds[thu]][0] if thu < len(ds) else B.mon[ds[0]][0] if ds else mau0
-        kh = B.M[mau]["khung"]
-        ngang = kh[2] - kh[0] >= kh[3] - kh[1]
-        nua = max(kh[2] - kh[0], kh[3] - kh[1]) / 2
-        goc = math.degrees(math.atan2(nz, nx)) - (0 if ngang else 90)
-        u = -r + lan + nua  # mép trong cách mép đường bên kia đúng một làn
-        x, z = g.x + nx * u, g.y + nz * u
-        if thu < len(ds):
-            B.dat(ds[thu], x, z, goc)
-            cap.append(ds[thu])
+    t, w, r = B.tim[k], L["nan_dai"], P["duong"][k]["rong"] / 2
+    if s0 - w < 15 or s0 + w > t.length - 15:
+        return None
+    vung = substring(t, s0 - w, s0 + w)
+    g = t.interpolate(s0)
+    if any(vung.distance(B.tim[j]) < 25 for j in range(len(B.tim)) if j != k):
+        return None
+    if any(B.khu[i] is not None and c["loai"] == "khu" and B.khu[i].distance(vung) < 15 for i, c in enumerate(P["cum"])):
+        return None
+    if any(Point(c["x"], c["z"]).distance(vung) < c["dai"] / 2 + 20 for c in P["cau"]):  # đường vào cầu phải thẳng
+        return None
+    vr = [Point(d["x"], d["z"]) for d in P["diem"] if d["loai"] in ("vao", "rut")]
+    if any(p.distance(vung) < 25 for p in vr):
+        return None
+    dau_cam = set()
+    for x, z, l, k2 in da_co:  # hai khúc lượn sát nhau chỉ được khi lượn ngược bên nhau (thành chữ S)
+        kc = math.hypot(g.x - x, g.y - z)
+        if kc < 1.5 * w or (kc < 2 * w + 20 and k2 != k):
+            return None
+        if kc < 2 * w + 20:
+            dau_cam.add(1 if l > 0 else -1)
+    for ngang in (True, False):
+        tot = None
+        for dau in (1, -1):
+            if dau in dau_cam:
+                continue
+            lech = dau * lech_nan(B, k, ngang)
+            moi = LineString(uon(t, s0, lech, w)[0])
+            hl = substring(moi, max(0, s0 - w - 5), min(moi.length, s0 + w + 5))
+            if not B.thap.contains(hl.buffer(r + 4)) or hl.buffer(r + 4).intersects(B.cung) or any(p.distance(hl) < 30 for p in vr):
+                continue
+            xa = min(moi.distance(B.doi), moi.distance(B.nuoc))
+            if tot is None or xa > tot[0]:
+                tot = (xa, lech)
+        if tot:
+            return tot[1]
+    return None
+
+
+def nan_duong(B):
+    P, L = B.P, LUAT
+    B.nan = []
+    B.cung = unary_union([B.hinh[i] for i, m in enumerate(B.mon) if B.q(m)["nhom"] == "nha" or (m[0] in GIU and B.q(m)["chan"])] + [LineString([c["a"], c["b"]]).buffer(3) for c in P["cua"]])
+    ten = [d["ten"] for d in P["duong"]]
+    for tn, x, z, lech, *them in NAN:
+        k = ten.index(tn)
+        t, w, r = B.tim[k], (them[0] if them else L["nan_dai"]), P["duong"][k]["rong"] / 2
+        s0 = t.project(Point(x, z))
+        diem, dich, phap = uon(t, s0, lech, w)
+        g, (nx, nz) = t.interpolate(s0), phap(s0)
+        if not them:  # khúc lượn ngắn (có ghi chiều dài riêng) chỉ để tránh một vật có sẵn, không thêm mỏm đá
+            B.nan.append(dict(k=k, x=g.x, z=g.y, goc=math.degrees(math.atan2(nz, nx)), lech=lech, ngang=abs(lech) >= lech_nan(B, k) - 0.05))
+        for i, m in enumerate(B.mon):  # đồ ven đường (cụm V, cột đèn, biển) đi theo đường
+            if not (P["cum"][m[5]]["ma"] == "V" or m[0] in ("lamp", "pole", "sign_board")):
+                continue
+            p = Point(m[1], m[2])
+            s = t.project(p)
+            if abs(s - s0) < w and t.distance(p) < r + 14 and min(range(len(B.tim)), key=lambda j: B.tim[j].distance(p)) == k:
+                ax, az = phap(s)
+                B.dat(i, m[1] + ax * dich(s), m[2] + az * dich(s))
+        P["duong"][k]["diem"] = diem
+        B.tim[k] = LineString(diem)
+        B.ly_do["đường: nắn một khúc lượn quanh mỏm đá, thay vật chắn giữa đường (nắn)" if not them else "đường: nắn nhẹ mép đường tránh cột nhà có sẵn (nắn)"] += 1
+    B.duong = unary_union([t.buffer(r["rong"] / 2) for t, r in zip(B.tim, P["duong"])])
+    B.tim_chung = unary_union(B.tim)
+
+
+def moc_nan(B):
+    """Mỏm đá ở mỗi khúc lượn: đứng đúng chỗ tim đường cũ, nằm ngang hướng đường, nên cắt đường nhìn dọc đoạn thẳng."""
+    ci = next(i for i, c in enumerate(B.P["cum"]) if c["ma"] == "V")
+    for n in B.nan:
+        cho = Point(n["x"], n["z"]).buffer(9)
+        for i, m in enumerate(B.mon):
+            if B.song[i] and B.q(m)["chan"] and B.q(m)["nhom"] not in ("nha",) and B.hinh[i].intersects(cho):
+                B.bo(i, "đường: dọn chỗ cho mỏm đá ở khúc lượn")
+        B.them("rock_c", round(n["x"], 1), round(n["z"], 1), round((n["goc"] + (0 if n["ngang"] else 90)) % 360, 1), ci, "đường: mỏm đá ở khúc lượn, cắt đường nhìn dọc đường (thêm)")
+        a = math.radians(n["goc"])
+        dau = -1 if n["lech"] > 0 else 1  # đá nhỏ nằm phía xa đường mới
+        xa = 10.5 if n["ngang"] else 7.5
+        B.them("rock_a", round(n["x"] + math.cos(a) * dau * xa + math.sin(a) * 2, 1), round(n["z"] + math.sin(a) * dau * xa - math.cos(a) * 2, 1), round((n["goc"] + 25) % 360, 1), ci, "đường: mỏm đá ở khúc lượn, cắt đường nhìn dọc đường (thêm)")
+
+
+def don_long_duong(B):
+    """Vật chắn nào còn chạm lòng đường (kể cả chỉ lấn mép) thì nhích ra lề; không nhích được thì bỏ. Cầu và nhà giữ nguyên.
+    Món đã bỏ mà nằm trong lòng đường thì không bước nào sau đó được để lại nữa, dù nó đang cắt một đường nhìn."""
+    P = B.P
+    for i in range(len(B.mon)):
+        if not B.song[i] and B.phuc[i] and B.hinh[i].distance(B.duong) < 0.5:
+            B.phuc[i] = 0
+    cau = unary_union([Point(c["x"], c["z"]).buffer(c["dai"] / 2 + 6) for c in P["cau"]])
+    for i, m in enumerate(B.mon):
+        q = B.q(m)
+        if not B.song[i] or not q["chan"] or q["nhom"] in ("nha", "linh", "quai", "hom", "vao", "rut") or not B.hinh[i].intersects(B.duong) or cau.contains(Point(m[1], m[2])):
+            continue
+        p = Point(m[1], m[2])
+        k = min(range(len(B.tim)), key=lambda j: B.tim[j].distance(p))
+        g = B.tim[k].interpolate(B.tim[k].project(p))
+        d = math.hypot(p.x - g.x, p.y - g.y) or 1
+        ux, uz = (p.x - g.x) / d, (p.y - g.y) / d
+        for buoc in np.arange(0.5, 8.01, 0.5):
+            h = B.khoi([m[0], m[1] + ux * buoc, m[2] + uz * buoc] + list(m[3:]))
+            if h.distance(B.duong) >= 0.5:
+                break
         else:
-            cap.append(B.them(mau, x, z, goc, ci, "ven đường: thêm món cho cặp vật chắn so le (thêm)"))
-    return cap
+            B.bo(i, "ven đường: vật giữa lòng đường, lề không còn chỗ")
+            continue
+        if B.thap.contains(h) or m[0] in GIU:
+            B.dat(i, round(m[1] + ux * buoc, 2), round(m[2] + uz * buoc, 2))
+            B.ly_do["đường: nhích vật lấn mép đường ra lề (dời)"] += 1
+        else:
+            B.bo(i, "ven đường: vật giữa lòng đường, lề không còn chỗ")
 
 
+# ---------------------------------------------------------------- 2. chỗ nấp ven đường
 def ven_duong(B):
     P, L = B.P, LUAT
     ci = next(i for i, c in enumerate(P["cum"]) if c["ma"] == "V")
     ds = [i for i, m in enumerate(B.mon) if m[5] == ci]
-    thong, trong = [], []  # (đường, vị trí dọc đường, món)
+    thong = []  # (đường, vị trí dọc đường, món)
+    tr = STRtree(B.hinh)
     for i in ds:
         m, p = B.mon[i], Point(B.mon[i][1], B.mon[i][2])
         k = min(range(len(B.tim)), key=lambda j: B.tim[j].distance(p))
@@ -250,33 +382,21 @@ def ven_duong(B):
             if B.loai(m) == "vun":
                 B.bo(i, "ven đường: đồ vụn trong lòng đường")
                 continue
-            if abs(lech) - nua < r - 3:  # lấn sâu: vật cắt đường nhìn thật
-                trong.append((k, s, i))
+            # lòng đường luôn trống (Tuán, 02/01: "nhiều cái đồ tự đặt giữa đường"): món lấn vào thì đẩy hẳn ra lề, lề không còn chỗ thì bỏ
+            xong = False
+            for dau in ((1, -1) if lech >= 0 else (-1, 1)):
+                x, z = g.x + nx * dau * (r + L["le_trong"] + nua), g.y + nz * dau * (r + L["le_trong"] + nua)
+                h = B.khoi([m[0], x, z, m[3], 0, ci])
+                if B.thap.contains(h) and not any(j != i and B.song[j] and B.q(B.mon[j])["chan"] and B.hinh[j].distance(h) < 1 for j in tr.query(h.buffer(1))):
+                    B.dat(i, x, z)
+                    B.ly_do["ven đường: đẩy món lấn lòng đường ra lề (dời)"] += 1
+                    xong = True
+                    break
+            if not xong:
+                B.bo(i, "ven đường: vật giữa lòng đường, lề không còn chỗ")
                 continue
-            dau = 1 if lech >= 0 else -1  # chỉ chờm mép: đẩy hẳn ra lề
-            B.dat(i, g.x + nx * dau * (r + 1 + nua), g.y + nz * dau * (r + 1 + nua))
-            B.ly_do["ven đường: đẩy món chờm mép đường ra lề (dời)"] += 1
         thong.append((k, s, i))
-    # vật cắt đường nhìn: mỗi chỗ thành một cặp so le, mỗi món chắn một bên và chừa một làn đi
-    trong.sort()
-    cho = []
-    B.cap = {}
-    B.cho_so_le = []
-    for k, s, i in trong:
-        if cho and cho[-1][0] == k and s - cho[-1][1] < 40:
-            cho[-1][2].append(i)
-        else:
-            cho.append([k, s, [i]])
-    for k, s, ds in cho:
-        ds.sort(key=lambda i: -B.dt(B.mon[i]))
-        for i in ds[2:]:
-            B.bo(i, "ven đường: thừa ở chỗ cắt đường nhìn")
-        a, b = so_le(B, k, s, ds[:2], ci)
-        # cặp nào không còn cắt đường nhìn dài nào thì bước giữ lại sẽ không lấy lại
-        B.cap[a], B.cap[b] = b, a
-        B.cho_so_le.append((k, s, a, b))
-        B.bo(a, "ven đường: vật chắn trong lòng đường không còn cắt đường nhìn nào", True)
-        B.bo(b, "ven đường: vật chắn trong lòng đường không còn cắt đường nhìn nào", True)
+    B.cap = {}  # bản trước ghép vật chắn giữa đường thành cặp; nay không còn cặp nào
     giu = []
     for k, s, i in sorted(thong, key=lambda q: (B.loai(B.mon[q[2]]) == "vun", -B.dt(B.mon[q[2]]), q[2])):
         if B.loai(B.mon[i]) == "vun":
@@ -438,7 +558,7 @@ def linh_hom(B):
                    and abs(B.mon[j][1] - m[1]) < 40 and abs(B.mon[j][2] - m[2]) < 40 and B.hinh[j].distance(h) <= xa]
             if not gan or any(B.song[j] for j in gan):
                 continue
-            ung = [j for j in gan if j in bo]
+            ung = [j for j in gan if j in bo and B.hinh[j].distance(B.duong) >= 0.5]
             if ung:
                 j = min(ung, key=lambda j: B.hinh[j].distance(h))
                 B.song[j] = True
@@ -447,44 +567,61 @@ def linh_hom(B):
 
 
 def cat_tia(B):
-    """Đường nhìn dài còn sót sau bước giữ lại: đặt một mỏm đá chắn ngang ở chỗ đất trống gần giữa tia; tia chạy trong lòng đường thì đặt cặp so le."""
+    """Đường nhìn dài còn sót sau bước giữ lại: đặt một vật che ở chỗ đất trống gần giữa tia, không bao giờ trong lòng đường.
+    Ngoài khu là mỏm đá (xoay ngang hoặc dọc tia, xê sang bên tối đa 6 stud để né mép đường); trong sân khu là đúng loại vật lớn của khu đó."""
     P, L = B.P, LUAT
-    ci_v = next(i for i, c in enumerate(P["cum"]) if c["ma"] == "V")
     ci_r = next(i for i, c in enumerate(P["cum"]) if c["ma"] == "R1")
     khu = unary_union([k for k in B.khu if k is not None])
+    poi = [(i, B.khu[i]) for i, c in enumerate(P["cum"]) if c["loai"] == "khu" and B.khu[i] is not None]
+    khac = unary_union([B.khu[i] for i, c in enumerate(P["cum"]) if c["loai"] != "khu" and B.khu[i] is not None])  # trại, hang
+    mau_khu = {}
+    for i, _ in poi:
+        dem = collections.Counter(m[0] for j, m in enumerate(B.mon) if m[5] == i and B.q(m)["nhom"] == "do" and m[0] not in GIU and B.dt(m) >= 20 and any(c[1] < 4.5 < c[2] for c in B.q(m)["chan"]))
+        if dem:
+            mau_khu[i] = sorted(dem.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     vr = [Point(d["x"], d["z"]) for d in P["diem"] if d["loai"] in ("vao", "rut")]
     cua = unary_union([LineString([c["a"], c["b"]]).buffer(L["loi_cua"]) for c in P["cua"]])
-    dich = unary_union([Point(m[1], m[2]) for m in B.mon if B.q(m)["nhom"] in ("linh", "quai", "hom")]).buffer(4)  # không đặt đá lên chỗ lính, quái, hòm
-    for vong_lap in range(40):
-        if not B.tia_con:
+    dich = unary_union([Point(m[1], m[2]) for m in B.mon if B.q(m)["nhom"] in ("linh", "quai", "hom")]).buffer(4)  # không đặt lên chỗ lính, quái, hòm
+    bo_tay = set()  # tia đã thử mà không có chỗ đặt vật che: không thử lại
+    for vong_lap in range(400):
+        con = [t for t in B.tia_con if tuple(t) not in bo_tay]
+        B.tia_sot = [t for t in B.tia_con if tuple(t) in bo_tay]
+        if not con:
             return
         song = [i for i in range(len(B.mon)) if B.song[i] and B.q(B.mon[i])["chan"]]
         tr = STRtree([B.hinh[i] for i in song])
-        x, z, a, r = max(B.tia_con, key=lambda t: t[3])
+        x, z, a, r = max(con, key=lambda t: t[3])
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        tia = LineString([(x, z), (x + c * r, z + s * r)])
         dat = False
-        for t in sorted(range(50, int(r) - 40, 4), key=lambda t: abs(t - r / 2)):
+        for t in sorted(range(24, int(r) - 24, 4), key=lambda t: abs(t - r / 2)):  # cắt ở đâu cũng được, miễn hai nửa còn lại đều dưới ngưỡng
             px, pz = x + c * t, z + s * t
-            m = ["rock_c", round(px, 1), round(pz, 1), round((a + 90) % 360, 1), 0.0, ci_r]
-            h = B.khoi(m)
-            if not B.thap.contains(h) or h.distance(B.duong) < 1.5 or khu.distance(h) < 6 or cua.intersects(h) or dich.intersects(h) or min(p.distance(h) for p in vr) < 40:
+            trong = next((i for i, g in poi if g.distance(Point(px, pz)) < 10), None)  # trong sân khu hoặc sát ranh khu
+            if trong is not None and trong not in mau_khu:
                 continue
-            if any(B.hinh[song[j]].distance(h) < 3 for j in tr.query(h.buffer(3))):
-                continue
-            B.them(*m[:4], ci_r, "đường nhìn: thêm mỏm đá cắt đường nhìn dài (thêm)")
-            dat = True
-            break
-        if not dat:  # tia nằm trong lòng đường
-            for t in sorted(range(50, int(r) - 40, 4), key=lambda t: abs(t - r / 2)):
-                p = Point(x + c * t, z + s * t)
-                k = min(range(len(B.tim)), key=lambda j: B.tim[j].distance(p))
-                if B.tim[k].distance(p) < P["duong"][k]["rong"] / 2 and khu.distance(p) > 10:
-                    so_le(B, k, B.tim[k].project(p), [], ci_v)
+            mau, cum = (mau_khu[trong], trong) if trong is not None else ("rock_c", ci_r)
+            kh = B.M[mau]["khung"]
+            for goc, xe in ((a + 90, (kh[2] - kh[0]) / 2 - 1.5), (a, (kh[3] - kh[1]) / 2 - 1)):
+                for le in sorted(np.arange(-xe, xe + 0.01, 2), key=abs):
+                    m = [mau, round(px - s * le, 1), round(pz + c * le, 1), round(goc % 360, 1), 0.0, cum]
+                    h = B.khoi(m)
+                    if not h.intersects(tia) or not B.thap.contains(h) or h.distance(B.duong) < L["le_trong"] or cua.intersects(h) or dich.intersects(h) or min(p.distance(h) for p in vr) < 28:
+                        continue
+                    if trong is None and khu.distance(h) < 6:
+                        continue
+                    if trong is not None and (B.phong.distance(h) < 4 or khac.distance(h) < 6):
+                        continue
+                    if any(B.hinh[song[j]].distance(h) < (4 if trong is not None else 3) for j in tr.query(h.buffer(4))):
+                        continue
+                    B.them(*m[:4], cum, "đường nhìn: thêm %s cắt đường nhìn dài (thêm)" % ("vật lớn của khu" if trong is not None else "mỏm đá"))
                     dat = True
                     break
+                if dat:
+                    break
+            if dat:
+                break
         if not dat:
-            B.tia_sot = getattr(B, "tia_sot", []) + [[x, z, a, r]]
-            B.tia_con = [q for q in B.tia_con if q != [x, z, a, r]]
+            bo_tay.add((x, z, a, r))
             continue
         if not hasattr(B, "phuc_goc"):
             B.phuc_goc = list(B.phuc)
@@ -542,12 +679,14 @@ def ghi(B, ten="ho-marlow-3"):
 
 def main(nhat_ky=None):
     B = Ban(doc("ho-marlow.json"))
+    nan_duong(B)
     san_khu(B)
     ven_duong(B)
-    B.so_le = so_le
     marlow3_dich.dat_lai(B, LUAT)
     rung(B)
     da(B)
+    moc_nan(B)
+    don_long_duong(B)
     giu_lai(B)
     linh_hom(B)
     cat_tia(B)
@@ -564,7 +703,58 @@ def main(nhat_ky=None):
     if nhat_ky:
         with open(os.path.join(nhat_ky, "ly-do.json"), "w", encoding="utf8") as f:
             json.dump(dict(B.ly_do), f, ensure_ascii=False, indent=1)
+        with open(os.path.join(nhat_ky, "tia-sot.json"), "w", encoding="utf8") as f:
+            json.dump(getattr(B, "tia_sot", []), f)
+    return B
+
+
+def tim_nan(nhat_ky, tiep=False):
+    """Tìm bảng NAN: dựng, xem đường nhìn nào còn quá ngưỡng mà không vật ở lề nào cắt được, thêm một khúc lượn ở gần giữa tia dài nhất, dựng lại."""
+    import subprocess
+    global NAN
+    tep, bo_qua = os.path.join(nhat_ky, "nan.json"), set()
+    NAN = doc_tep(tep) if tiep and os.path.exists(tep) else []
+    for vong_lap in range(30):
+        with open(tep, "w", encoding="utf8") as f:
+            json.dump(NAN, f, ensure_ascii=False)
+        subprocess.run([sys.executable, os.path.abspath(__file__), nhat_ky], env=dict(os.environ, M3_NAN=tep), check=True, stdout=subprocess.DEVNULL)
+        tia = sorted({tuple(t) for t in doc_tep(os.path.join(nhat_ky, "tia-sot.json"))} - bo_qua, key=lambda t: -t[3])
+        print("vòng", vong_lap, "khúc lượn", len(NAN), "tia còn", len(tia), tia[:1])
+        if not tia:
+            break
+        B = Ban(doc("ho-marlow.json"))
+        nan_duong(B)
+        them = None
+        for x, z, a, r in tia:
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            for d in sorted(np.arange(40, r - 40, 8), key=lambda d: abs(d - r / 2)):
+                p = Point(x + c * d, z + s * d)
+                k = min(range(len(B.tim)), key=lambda j: B.tim[j].distance(p))
+                if B.tim[k].distance(p) > B.P["duong"][k]["rong"] / 2 + 6:
+                    continue
+                s0 = B.tim[k].project(p)
+                lech = cho_nan(B, k, s0, [(n["x"], n["z"], n["lech"], n["k"]) for n in B.nan])
+                if lech:
+                    g = B.tim[k].interpolate(s0)
+                    them = [B.P["duong"][k]["ten"], round(g.x, 1), round(g.y, 1), round(lech, 1)]
+                    break
+            if them:
+                break
+            bo_qua.add((x, z, a, r))
+        if not them:
+            print("không còn chỗ đặt khúc lượn; tia không cắt được:", len(bo_qua))
+            break
+        NAN.append(them)
+    print(json.dumps(NAN, ensure_ascii=False))
+
+
+def doc_tep(p):
+    with open(p, encoding="utf8") as f:
+        return json.load(f)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    if sys.argv[1:2] == ["--tim-nan"]:
+        tim_nan(sys.argv[2], "--tiep" in sys.argv)
+    else:
+        main(*sys.argv[1:2])

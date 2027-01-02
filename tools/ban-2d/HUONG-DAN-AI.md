@@ -34,7 +34,7 @@ Dòng ghi sai thì trang giữ bản cũ của map đó và hiện dòng nào sa
 
 - x sang đông, z xuống nam. Góc theo độ, thuận chiều kim đồng hồ nhìn từ trên.
 - Số món là số gốc, không đổi khi xóa hay thêm món. Món mới thêm chưa có số: muốn đổi thì sửa chính dòng `them` của nó.
-- Hồ Marlow 3 lấy khung của Hồ Marlow (hồ, sông, đồi, cầu, đường, nhà, 17 khu) rồi dọn vật và đặt lại chỗ địch theo luật ghi ở `docs/design/map-moi/ban-2d/ho-marlow-3.md` trong repo game. Số món của nó là số riêng, không trùng số món của Hồ Marlow. Thêm vật vào đó thì giữ các luật ấy: lối cửa trống 12 stud, lòng đường chừa một làn, cây ở đất thấp đứng thành lùm.
+- Hồ Marlow 3 lấy khung của Hồ Marlow (hồ, sông, đồi, cầu, nhà, 17 khu; đường nắn thêm vài khúc lượn) rồi dọn vật và đặt lại chỗ địch theo luật ghi ở `docs/design/map-moi/ban-2d/ho-marlow-3.md` trong repo game. Số món của nó là số riêng, không trùng số món của Hồ Marlow. Thêm vật vào đó thì giữ các luật ấy: lối cửa trống 12 stud, lòng đường để trống (vật chắn cách mép đường từ 1,5 stud), cây ở đất thấp đứng thành lùm.
 - Hồ Marlow có đủ mọi model của map, cộng hòm, chỗ đứng của lính, quái, điểm vào và điểm rút. Tất cả đều là món có số, dời, xoay, đổi mẫu, xóa, thêm như nhau. Đường, nước, đồi, đường lính tuần sửa bằng các dòng riêng, ghi ở đầu `thay-doi.js`.
 - Nhà gồm nhiều mảnh tường. Dời nhà thì dùng `nha`, dời khu thì dùng `cum`; cửa, hòm, chỗ lính đi theo. Khu không kéo theo đường, nước và đồi.
 - Ở Sảnh game chưa đổi được đường và ranh giới bằng cách này. Cần thì nói với Tuán.

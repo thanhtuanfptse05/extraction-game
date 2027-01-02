@@ -64,17 +64,10 @@ def chon(B, G, L):
         if lech(a, b) >= 110:  # miệng hang quay lưng vào đồi, đường ở phía trước
             ung["hang"].append((G.X[j, i], G.Z[j, i], dict(goc=a)))
     ung["quai"] = [(G.X[j, i], G.Z[j, i], {}) for j, i in zip(*np.nonzero(quai))]
-    # toán trên đường: đứng ở một chốt chắn so le có sẵn (vật chắn là chỗ nấp của cả hai bên), xa cầu
+    # toán trên đường: đứng ở lề đường sau một ụ bao cát, xa cầu; lòng đường để trống
     ung["toan"] = []
-    co_san = [(k, s, a, b) for k, s, a, b in B.cho_so_le]
-    for k, t in enumerate(B.tim):  # mọi điểm dọc đường, cách nhau 12 stud; chỗ nào đã có chốt chắn so le thì dùng luôn chốt đó
+    for k, t in enumerate(B.tim):  # mọi điểm dọc đường, cách nhau 12 stud
         for s in np.arange(30, t.length - 30, 12):
-            gan = min(co_san, key=lambda q: abs(q[1] - s) if q[0] == k else 1e9, default=None)
-            cap = None
-            if gan and gan[0] == k and abs(gan[1] - s) < 6:
-                s, cap = gan[1], (gan[2], gan[3])
-            elif gan and gan[0] == k and abs(gan[1] - s) < 45:  # sát một chốt khác: hai chốt chồng nhau sẽ bịt đường
-                continue
             g = t.interpolate(s)
             j, i = G.o(g.x, g.y)
             if not (G.d_vao[j, i] >= L["vao_dich"] and G.d_rut[j, i] >= L["rut_dich"] and G.d_poi[j, i] >= L["dich_khu"]):
@@ -83,7 +76,7 @@ def chon(B, G, L):
                 continue
             if sum(q.distance(g) < 25 for q in B.tim) > 1:  # không đứng ngay ngã ba: ngã ba là chỗ người chơi chọn hướng
                 continue
-            ung["toan"].append((g.x, g.y, dict(k=k, s=float(s), cap=cap)))
+            ung["toan"].append((g.x, g.y, dict(k=k, s=float(s))))
     can = dict(trai=8, hang=7, quai=10, toan=8)
     A = {t: np.array([[u[0], u[1]] for u in ung[t]]) for t in ung}
     nen_diem = {}
@@ -189,7 +182,7 @@ def dat_lai(B, L):
             elif t == "hang":  # miệng hang quay lưng vào đồi
                 mieng = next(B.mon[i] for i in mon if B.mon[i][0] == "den_mouth")
                 a = them["goc"] - math.degrees(math.atan2(mieng[2] - tam[1], mieng[1] - tam[0]))
-            elif t == "toan":  # đứng ở lề, cạnh chốt chắn
+            elif t == "toan":  # đứng ở lề, sau ụ bao cát
                 tim, r = B.tim[them["k"]], P["duong"][them["k"]]["rong"] / 2
                 g, g2 = tim.interpolate(them["s"]), tim.interpolate(them["s"] + 1)
                 tx, tz = g2.x - g.x, g2.y - g.y
@@ -199,21 +192,27 @@ def dat_lai(B, L):
                     j, i = G.o(nx, nz)
                     if G.thap[j, i] and G.d_doi[j, i] > 4 and G.d_nuoc[j, i] > 4:
                         break
-                if not them["cap"]:  # chưa có chốt chắn: dựng một cặp bao cát so le
-                    them["cap"] = B.so_le(B, them["k"], them["s"], [], ci["V"], "sandbags")
-                    B.ly_do["ven đường: thêm món cho cặp vật chắn so le (thêm)"] -= 2
-                    B.ly_do["địch: chốt bao cát so le cho toán trên đường (thêm)"] += 2
-                for i in them["cap"]:  # chốt chắn của toán luôn được giữ
-                    if not B.song[i]:
-                        B.song[i], B.phuc[i] = True, 0
-                        B.ly_do[B.vi[i]] -= 1
-                        B.ly_do["ven đường: chốt chắn so le có toán lính đứng (giữ)"] += 1
+                # lòng đường để trống: toán đứng ở lề, sau một ụ bao cát đặt dọc mép đường (không chắn ngang đường)
+                kh = B.M["sandbags"]["khung"]
+                dai = kh[2] - kh[0] >= kh[3] - kh[1]
+                sau = min(kh[2] - kh[0], kh[3] - kh[1]) / 2
+                ux, uz = (nx - g.x) / (r + 5), (nz - g.y) / (r + 5)
+                bx, bz = g.x + ux * (r + L["le_trong"] + sau), g.y + uz * (r + L["le_trong"] + sau)
+                B.them("sandbags", round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(tz, tx)) + (0 if dai else 90), 1), ci["V"], "địch: ụ bao cát ở lề cho toán trên đường (thêm)")
+                nx, nz = g.x + ux * (r + L["le_trong"] + 2 * sau + 3), g.y + uz * (r + L["le_trong"] + 2 * sau + 3)
             moi_tam = (round(float(nx), 2), round(float(nz), 2))
             for i in mon:
                 m = B.mon[i]
                 x, z = xoay((m[1], m[2]), tam, moi_tam, a)
                 B.dat(i, x, z, m[3] + a if B.q(m)["nhom"] not in ("linh", "quai") else 0)
             c = P["cum"][k]
+            if t == "toan":  # không lính nào của toán đứng trong lòng đường: ai còn trong đường thì lùi ra sau ụ bao cát
+                for i in mon:
+                    m = B.mon[i]
+                    for lui in range(12):
+                        if B.tim[them["k"]].distance(Point(m[1], m[2])) >= r + 2.5:
+                            break
+                        B.dat(i, m[1] + ux, m[2] + uz)
             if c.get("vung"):
                 c["vung"] = [[v for p in zip(q[0::2], q[1::2]) for v in xoay(p, tam, moi_tam, a)] for q in c["vung"]]
                 B.khu[k] = unary_union([Polygon(list(zip(q[0::2], q[1::2]))) for q in c["vung"]])
